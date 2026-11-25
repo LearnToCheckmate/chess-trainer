@@ -1,0 +1,21 @@
+{
+ "job": "the-mastery-plan-sheet-cannot-be-opened-since-the-home-coach-card-stopped-rendering-2026-11-25",
+ "about": "q28 pick A: the slim coach line on Home opens the coach's plan sheet. Graded by gate 248 TC-R451 at kunal761, 320x568 and 375x679: a player's tap on the line, the sheet over Home, the folded Mastery plan opened by a tap, a Run row reachable by the sheet's scroller. NOT COVERED: the Pro and last-free-preview paths, the at-risk line.",
+ "gate": "gates/regress/248-coach-plan-opens-from-home.js",
+ "env": {},
+ "checks": [
+  "^TC-R451 "
+ ],
+ "build": "always",
+ "situations": [
+  {"name": "kunal761", "match": "^TC-R451 kunal761 "},
+  {"name": "320x568", "match": "^TC-R451 se "},
+  {"name": "375x679", "match": "^TC-R451 kunal "}
+ ],
+ "breaks": [
+  {"name": "the-coach-line-tap-does-nothing", "patch": "breaks/248-the-coach-line-tap-does-nothing.diff",
+   "why": "the coach line's tap handler is removed (it only dismisses an at-risk streak), so nothing opens the plan sheet - the state since #314",
+   "mustFailIn": ["kunal761", "320x568", "375x679"]}
+ ],
+ "timeoutSec": 1200
+}
