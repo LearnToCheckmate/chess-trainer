@@ -1128,7 +1128,7 @@ const HOME_ROSTER=[
   {id:'tile-puzzles',  kind:'screen', lands:'puzzle'},
   {id:'tile-review',   kind:'screen', lands:'review'},
   {id:'tile-play',     kind:'screen', lands:'play'},
-  {id:'coachline',     kind:'screen', lands:'lesson'},
+  {id:'coachline',     kind:'sheet'                }, // RE-KEYED [#553 B3, q28 pick A; Amber: flags/amber-553-coach-line-opens-the-plan]: the line opens the coach's plan sheet over Home (it went straight to the suggested lesson); gate 248 asserts the sheet
   {id:'home-look',     kind:'sheet'                }, // the Look and feel picker, [data-ct="look"], drawn over Home
   {id:'stylerow',      kind:'sheet'                },
   {id:'home-preview',  kind:'sheet'                }, // 🎬 the preview gallery (dev)
@@ -1149,7 +1149,7 @@ const HOME_ROSTER_EARNED=[
   {id:'tile-puzzles',  kind:'screen', lands:'puzzle'},
   {id:'tile-review',   kind:'screen', lands:'review'},
   {id:'tile-play',     kind:'screen', lands:'play'},
-  {id:'coachline',     kind:'screen', lands:'lesson'},
+  {id:'coachline',     kind:'sheet'                }, // RE-KEYED [#553 B3, q28 pick A; Amber: flags/amber-553-coach-line-opens-the-plan]: the line opens the coach's plan sheet over Home (it went straight to the suggested lesson); gate 248 asserts the sheet
   {id:'home-look',     kind:'sheet'                },
   {id:'stylerow',      kind:'sheet'                },
   {id:'home-preview',  kind:'sheet'                },
