@@ -18,6 +18,8 @@
 //  (5) zero app errors.
 // KNOW ITS LIMIT: the Pro path and the last-free-preview path (the upgrade message) are not driven; the streak-at-risk line (which
 // dismisses) is not seeded.
+// CONTROL-RECORD: f411047c 2026-11-25 total=19 red=12 scope=trial:e6d0152cfb26 how=#553 B3 THE SUBJECT REMOVED: the coach line's tap handler removed (it only dismisses an at-risk streak) - at all three geometries the sheet, the Mastery plan row, the Run denominator and the reachable Run line red (4 x 3); 19/0 with it (trial 59fa96395060)
+// CONTROL-RECORD: f411047c 2026-11-25 total=19 red=12 scope=trial:fd0ec4f8c336 how=#553 B3 the tree before (13e6b5a7's app: the line goes straight to the suggested lesson) - the same 12 red
 const L=require('../lib');const H=require('../drive/home');
 const LINE=/^\u{1F393} .* open$/u;
 // THE SLATE IS SEEDED: a Run button belongs to a lesson on his Mastery slate (ct_coachtargets), and a fresh store's slate is empty ('Empty:
