@@ -162,24 +162,24 @@ L.run(async()=>{
     const badL=ls.filter(x=>/[▶◀⏮⏭⏸▸◂►]/.test(x.t)||x.svg>0);
     L.say(ls.length===3&&badL.length===0,'TC-R411 375x761 lesson-video every coach link carries no play sign, text or drawn ('+(badL.length?badL.map(x=>JSON.stringify(x.t)).join(', '):ls.length+' of '+ls.length)+')',badL);
     await b.close();}
-  /* #553 card 90: 'Run' in the Mastery plan CANNOT BE REACHED BY A PLAYER ON THIS TREE - the plan sheet opens only from the Home coach
-     card (_coach in chess.jsx), and nothing renders _coach (measured: no 'Your coach' element on Home at 375x761; the two setCoachOpen(true)
-     calls are both inside it). So this reads the BUNDLE UNDER TEST instead of a screen, and says so: the Run button's text carries no play
-     sign. A denominator first (the button is in the bundle at all), then the sign. */
+  /* #553 card 90, MOVED TO THE REAL ROUTE [#553 B3, q28 pick A; amber flags/amber-553-coach-line-opens-the-plan]: this block read the Run
+     button out of the BUNDLE, because nothing a player could tap opened the Mastery plan sheet (the Home coach card that held its only route
+     was not rendered after #314). The slim coach line on Home now opens it, so the Run buttons are read on the SCREEN: Home on a fresh store,
+     the coach line tapped by a player's tap, the plan sheet's buttons whose text ends 'Run'. A denominator first (the sheet shows a Run
+     button at all), then the sign. Gate 248 owns the route itself. */
   if(!ONLY.length||ONLY.includes('coach-run')){
-    const src=require('fs').readFileSync(process.env.CT_APP||require('path').join(L.ROOT,'app.js'),'utf8');
-    // esbuild writes the sign as an escape ("\u25B6 Run") and minifies coachRun's name, so the button is its string literal. The forms the sign can
-    // take in a bundle: the escape (all esbuild emits for non-ASCII, measured: 5 escapes and 0 literal characters in t2), the literal character
-    // (a bundle built without escaping), and either one followed by the emoji variation selector U+FE0F. Each form is in both patterns below.
-    const runs=/Mastery plan/.test(src)?(src.match(/"(\\u25B6(\\uFE0F)? |\u25b6\ufe0f? )?Run"/gi)||[]):[];
-    L.say(runs.length>=1,'TC-R411 bundle coach-run DENOMINATOR the Mastery plan Run button is in the bundle ('+runs.length+')',{n:runs.length});
+    const b=await L.launch({geo:'kunal761',name:'g227-coach-run'});let runs=[],err='';
+    try{await b.open();await b.settle(1000);await require('../drive/home').fresh(b);await require('../drive/home').tapBtn(b,/^\u{1F393} .* open$/u,1500);
+      runs=await b.page.evaluate(()=>[...document.querySelectorAll('button')].map(x=>(x.innerText||'').replace(/\s+/g,' ').trim()).filter(t=>/(^|\s)Run$/.test(t)).map(t=>JSON.stringify(t)));}
+    catch(e){err=String(e.message||e).split('\n')[0].slice(0,140);}
+    L.say(b.errs.length===0,'TC-R411 375x761 coach-run zero app errors on the route to the plan sheet',b.errs.slice(0,3));await b.close();
+    L.say(runs.length>=1,'TC-R411 375x761 coach-run DENOMINATOR the Mastery plan sheet, opened from the Home coach line, shows its Run button(s) ('+runs.length+(err?'; '+err:'')+')',{n:runs.length,err});
     const signed=/\\u25B6(\\uFE0F)?\s*Run\b|\u25b6\ufe0f?\s*Run\b/i;
     // THE PATTERN'S OWN BOTH-WAYS CORPUS (the negated-regex-guards rule for a pattern bound to a name, as gates 16, 29, 33 and 65 do): it must
     // match every form the sign can take before Run, and reject Run without it and the sign before other words.
     const SGN_YES=['"\\u25B6 Run"','"\\u25b6 Run"','"\\u25B6\\uFE0F Run"','"\u25b6 Run"','"\u25b6\ufe0f Run"'],SGN_NO=['"Run"','"Running"','"\\u25B6 Watch"','"\\u25B6 Runs"'];
     const sgnBad=[...SGN_YES.filter(x=>!signed.test(x)).map(x=>'missed '+x),...SGN_NO.filter(x=>signed.test(x)).map(x=>'matched '+x)];
     L.say(sgnBad.length===0,'TC-R411 bundle coach-run the play-sign pattern matches all '+SGN_YES.length+' forms of the sign before Run (escaped, literal, each with and without U+FE0F) and none of '+SGN_NO.length+' look-alikes',sgnBad);
-    L.note('TC-R411 coach-run is read from the bundle, not a screen: the Mastery plan sheet is not reachable by a player on this tree (nothing renders the Home coach card)');
-    if(runs.length>=1)L.say(!signed.test(src),'TC-R411 bundle coach-run the Run button carries no play sign ('+runs.length+' Run literal(s) found; the sign '+(signed.test(src)?'IS before Run: '+(src.match(signed)||[''])[0]:'before none')+')',{n:runs.length});   // over nothing it does not run: the DENOMINATOR line above is red then
+    if(runs.length>=1)L.say(runs.every(t=>!signed.test(t)),'TC-R411 375x761 coach-run every Run button on the plan sheet carries no play sign ('+runs.join(', ')+')',{runs});   // over nothing it does not run: the DENOMINATOR line above is red then
   }
 });
