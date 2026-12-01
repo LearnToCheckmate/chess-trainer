@@ -1,0 +1,13 @@
+diff --git a/gates/gates.sh b/gates/gates.sh
+index 7a1fac7c..05714ba6 100644
+--- a/gates/gates.sh
++++ b/gates/gates.sh
+@@ -160,7 +160,7 @@ assert_falls(){ # <register.tsv> <log>
+        sec=="" && /^(PASS|FAIL) fastgate-drive /{ got["fastgate-drive"]++; seen["fastgate-drive"]=1; next }
+        sec=="" && /^    fastgate-drive: SKIPPED/{ fdskip=1; next }
+        sec!="" && /^(PASS|FAIL) /{ got[sec]++ }
+-       END{ for(k in pin){ if(k=="fastgate-drive" && fdskip) continue; if(!(k in seen)) printf "ABSENT %s %d\n",k,pin[k]; else if(got[k]+0<pin[k]) printf "FELL %s %d %d\n",k,pin[k],got[k]+0 } }' "$1" "$2" | sort
++       END{ for(k in pin){ if(!(k in seen)){ if(k=="fastgate-drive" && fdskip) continue; printf "ABSENT %s %d\n",k,pin[k] } else if(got[k]+0<pin[k]) printf "FELL %s %d %d\n",k,pin[k],got[k]+0 } }' "$1" "$2" | sort
+ }
+ # #554 [jobs/a-pinned-fastgate-drive-count-reads-fell-when-the-unit-layer-times-out-2026-11-27]: the SKIPPED exemption now
+ # covers FELL as well as ABSENT. A layer killed at its ceiling prints its ok lines AND the SKIPPED line, so until #554 a timeout
