@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9e496455..800b407b 100644
+index bac52d4f..dbf8ba2b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15103,7 +15103,7 @@ function AppMain(){
-              glyph shrinks, the target does not), drawn at 28 so their ink matches the row's 19px emoji (gate 157 TC-IR-02); their accessible names stay 'Previous card' / 'Next card'. The width they
-              give back goes to the three helpers. The row's height is the 44 it was (the job's own note: the 44 floor keeps the height). */
-           const _nb=(pr)=>({...navBtn(pr),flex:'0 0 46px',minWidth:46,minHeight:44,padding:0,display:'inline-flex',alignItems:'center',justifyContent:'center'});
+@@ -15333,7 +15333,7 @@ function AppMain(){
+               <RowBtn ct="pz-line-fwd" label="Next move of the line" dis={ii>=L0.chk.plies.length-1} onClick={()=>{stop();pzLineGo(ii+1);}}><LineTri dir="right"/></RowBtn>
+               <RowBtn ct="drill-next" label="Next card" onClick={()=>{stop();nextOnline();}}><NavTri dir="right"/></RowBtn>
+             </div>);}
 -          return(<div data-ct="drill-row" style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))' /* batch 13: five equal columns, the helpers' box spans three, so all five buttons are one size */,gap:6,width:'100%',alignItems:'stretch'}}>
 +          return(<div data-ct="drill-row" style={{position:'relative',top:pzRail?0:56,display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))' /* batch 13: five equal columns, the helpers' box spans three, so all five buttons are one size */,gap:6,width:'100%',alignItems:'stretch'}}>
              <div style={{position:'relative',display:'grid',gridColumn:'span 3',minWidth:0}}>
