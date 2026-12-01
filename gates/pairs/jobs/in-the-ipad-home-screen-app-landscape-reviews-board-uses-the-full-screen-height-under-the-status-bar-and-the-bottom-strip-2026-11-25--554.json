@@ -1,0 +1,10 @@
+{
+ "job": "in-the-ipad-home-screen-app-landscape-reviews-board-uses-the-full-screen-height-under-the-status-bar-and-the-bottom-strip-2026-11-25",
+ "about": "#554: on a tablet held sideways in the installed app, Review's board sits between the status bar and the bottom strip with no page scroll (gate 270). NOT covered: his iPad itself (Chromium with CDP insets here).",
+ "gate": "gates/regress/270-ipad-landscape-review-between-the-strips.js",
+ "checks": ["TC-R467"],
+ "build": "auto",
+ "situations": [{"name": "tablets", "match": "installed sideways"}, {"name": "phone", "match": "phone sideways"}],
+ "breaks": [{"name": "the-tablet-board-takes-the-full-height", "patch": "breaks/270-the-tablet-board-takes-the-full-height.diff", "why": "the sideways tablet board is sized to the full page height again", "mustFailIn": ["tablets"]}],
+ "timeoutSec": 2400
+}
