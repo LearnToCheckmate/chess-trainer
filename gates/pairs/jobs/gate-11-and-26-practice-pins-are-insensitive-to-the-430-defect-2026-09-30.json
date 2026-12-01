@@ -1,0 +1,18 @@
+{
+ "job": "gate-11-and-26-practice-pins-are-insensitive-to-the-430-defect-2026-09-30",
+ "about": "Gate 11's TC-LS-046b: the lesson practice MOVES header row is one line at the two no-headroom geometries (375x520, 320x540) the job's fix names, where the ruling's control label still wraps it. NOT covered: gate 26's lesson-practice block (gate 26 runs at about 846 of its 900 seconds; left in the job's whatIsLeft).",
+ "gate": "gates/regress/11-lesson.js",
+ "checks": ["TC-LS-046b "],
+ "build": "auto",
+ "situations": [
+  {"name": "375x520", "match": "^375x520 "},
+  {"name": "320x540", "match": "^320x540 "}
+ ],
+ "breaks": [
+  {"name": "the-copy-chip-takes-a-long-label", "patch": "breaks/11-the-copy-chip-takes-a-long-label.diff",
+   "why": "the ruling's control: the Copy chip reads 'Copy every move of this game', which wraps the MOVES row", "mustFailIn": ["375x520", "320x540"]},
+  {"name": "the-copy-chip-grows-wide", "patch": "breaks/11-the-copy-chip-grows-wide.diff",
+   "why": "the Copy chip's cell grows 200px wide, so the MOVES row has no room for one line", "mustFailIn": ["375x520", "320x540"]}
+ ],
+ "timeoutSec": 2400
+}
