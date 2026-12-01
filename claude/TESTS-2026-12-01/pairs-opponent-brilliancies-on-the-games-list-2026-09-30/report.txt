@@ -1,0 +1,9 @@
+GRADING MACHINE --job opponent-brilliancies-on-the-games-list-2026-09-30  2026-12-01T22:38:21.373Z  base 3d53923aeba3
+
+CHECKED  opponent-brilliancies-on-the-games-list-2026-09-30  (gates/regress/73-review-list-filter.js)
+   PASSED     real  375x730 5/5  bundle e3b890a9593b  194s  log gates/pairs/logs/20261201T222523Z/opponent-brilliancies-on-the-games-list-2026-09-30/real.log
+   CAUGHT     break:the-opponent-marker-is-never-shown  375x730 2 FAIL  bundle b6cfbf2c9d63  192s  log gates/pairs/logs/20261201T222523Z/opponent-brilliancies-on-the-games-list-2026-09-30/break_the-opponent-marker-is-never-shown.log
+   CAUGHT     break:the-opponent-marker-is-on-every-row  375x730 1 FAIL  bundle 92209c69cf05  190s  log gates/pairs/logs/20261201T222523Z/opponent-brilliancies-on-the-games-list-2026-09-30/break_the-opponent-marker-is-on-every-row.log
+   CAUGHT     break:the-opponents-brilliant-joins-his-count  375x730 1 FAIL  bundle cb9646dfbabc  191s  log gates/pairs/logs/20261201T222523Z/opponent-brilliancies-on-the-games-list-2026-09-30/break_the-opponents-brilliant-joins-his-count.log
+
+ALL CHECKED (1 job)
