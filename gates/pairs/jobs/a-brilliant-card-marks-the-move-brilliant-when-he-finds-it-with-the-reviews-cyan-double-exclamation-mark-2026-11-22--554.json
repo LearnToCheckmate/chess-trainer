@@ -1,0 +1,15 @@
+{
+ "job": "a-brilliant-card-marks-the-move-brilliant-when-he-finds-it-with-the-reviews-cyan-double-exclamation-mark-2026-11-22",
+ "about": "#554: a solved brilliant card shows the review's own Brilliant badge on its square, and no praise line (gate 168 TC-R233s). NOT covered: the kind's one-line meaning above the explanation (job 108).",
+ "gate": "gates/regress/168-brilliant-famous-games.js",
+ "checks": ["TC-R233s"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761 "},
+  {"name": "320x568", "match": "^se "}
+ ],
+ "breaks": [
+  {"name": "no-mark-on-a-solved-brilliant-card", "patch": "breaks/168-no-mark-on-a-solved-brilliant-card.diff", "why": "the solved card draws no badge", "mustFailIn": ["kunal761", "320x568"]}
+ ],
+ "timeoutSec": 3600
+}

@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index a74f844f..f8d429e4 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11171,7 +11171,7 @@ function AppMain(){
+      review's own badge on the square - Brilliant's colour and !! from GRADE_LADDER, its burst ring and its label - drawn by the review's own code.
+      No praise line comes back (his removal of 23 Sep, #547 item (110), stands). */
+   const BRIL_MARK=(()=>{const g=GRADE_LADDER.find(x=>x[0]==='Brilliant');return {label:'Brilliant',c:g?g[1]:'#22d3ee',i:g?g[2]:'!!'};})();
+-  const _drillBrilMark=mode==='puzzle'&&!!curPuz&&!!curPuz.brill&&puzSolved;
++  const _drillBrilMark=false;
+   /* #549 item (29): the plies of THIS PLAYER where a brilliant move was available and not played (sfGradePly's mbril: the engine's best
+      move graded by the same gate and rule). Book moves and the opponent's moves are left out; an unknown player colour (a pasted game)
+      marks both sides, as regradeGame counts both. One list, read by the move-line chip and by the eval graph's rings. Off unless MISSED_BRIL. */
