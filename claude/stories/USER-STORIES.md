@@ -3015,3 +3015,10 @@ As a player reviewing one of my long games, the review reaches its summary even 
 *Added #553 B1, jobs/the-lesson-board-paints-half-width-for-its-first-half-second-on-entry-2026-11-25 (re-titled: Review's analysis-wait flash at the board floor). Amber: flags/amber-553-review-fit-loop-off-while-analysing.*
 As a player who reviews a game and then starts another analysis, the waiting screen shows its board at its own size and the review's board comes in at its own size; no frame in between paints a board smaller than the waiting screen's, however the new analysis was started.
 - From the moment the second import starts to the settled review, no frame paints a board narrower than the waiting screen's own size at 375x679 and 375x812. (TC-R441)
+
+
+### US-R258 Tapping the slim coach line on Home opens the Mastery plan
+*Added #553 B3, jobs/the-mastery-plan-sheet-cannot-be-opened-since-the-home-coach-card-stopped-rendering-2026-11-25; his q28 pick A, 25 Nov 2026. Amber: flags/amber-553-coach-line-opens-the-plan. Related: US-HM-09 (the coach line's one row and its at-risk wording, unchanged).*
+As a player on Home, tapping the coach line opens my coach's plan - Today's plan, the training rows and the Mastery plan with its Run rows - over Home, and the suggested lesson is one tap further, as the plan's Coach's pick.
+- From Home at his phone, the small phone and the shorter column, a tap on the coach line opens the plan sheet, and its Run rows can be scrolled to and tapped. (TC-R451)
+
