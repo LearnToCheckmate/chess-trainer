@@ -23,6 +23,18 @@
    "cpBefore": 145, "cpAfter": 135, "cp2": 44, "best": "d3f5",
    "brilliant": false,
    "plain": "You take the pawn on f5"
+  },
+  {
+   "id": "EX03",
+   "label": "20.Nxg6",
+   "source": "his game, Chess.com Game Review screenshot (jobs/review-missed-a-brilliant-that-chess-com-gives-2026-11-20; FEN rebuilt by the orchestrator, checked legal); the moves around it: ...Nh4 Ng4 20.Nxg6 fxg6",
+   "chesscom": "Brilliant, +7.87 (\"You found the right idea by sacrificing your knight!\")",
+   "fen": "r1nqrb2/pb3pk1/1p1p2pp/3Pp3/2P3nN/1P1B2N1/P1QB1PPP/R3R1K1 w - - 0 20",
+   "san": "Nxg6",
+   "cpBefore": 382, "cpAfter": 352, "cp2": 371, "best": "h4g6",
+   "asSecond": {"what": "the orchestrator's Stockfish (one thread, 8 s, depth 23) put 20.Bxg6 first at +5.69 and 20.Nxg6 second at +4.83", "cpBefore": 569, "cpAfter": 483, "cp2": 483, "best": "d3g6"},
+   "brilliant": true,
+   "give": "You give up the knight for a pawn"
   }
  ]
 }

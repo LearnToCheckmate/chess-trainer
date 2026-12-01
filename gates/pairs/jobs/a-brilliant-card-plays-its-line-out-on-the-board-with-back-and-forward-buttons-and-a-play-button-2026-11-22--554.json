@@ -1,0 +1,20 @@
+{
+ "job": "a-brilliant-card-plays-its-line-out-on-the-board-with-back-and-forward-buttons-and-a-play-button-2026-11-22",
+ "about": "#554 seat B3, batch 15 item 114: a solved brilliant card plays its line out on the board from one row (his Desk card 70 answer (2), symbols option 1), driven on the famous Lasker v Thomas card at kunal761 and 320x568. NOT covered: his own cards' engine line (needs the analysis engine in the browser; the same player), his look.",
+ "gate": "gates/regress/272-brilliant-card-plays-its-line.js",
+ "checks": ["TC-R511[a-f] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761 "},
+  {"name": "se", "match": "^se "}
+ ],
+ "breaks": [
+  {"name": "no-one-row", "patch": "breaks/272-no-one-row.diff",
+   "why": "the solved card keeps the old five-slot row: no move arrows, no circled Play in the middle", "mustFailIn": ["kunal761", "se"]},
+  {"name": "play-stands-still", "patch": "breaks/272-play-stands-still.diff",
+   "why": "Play stops at once instead of running the line", "mustFailIn": ["kunal761", "se"]},
+  {"name": "the-line-row-grows", "patch": "breaks/272-the-line-row-grows.diff",
+   "why": "the one row is 52 tall, so the solve moves the controls (the board is sacred: a row that can appear must keep its box)", "mustFailIn": ["kunal761", "se"]}
+ ],
+ "timeoutSec": 2400
+}

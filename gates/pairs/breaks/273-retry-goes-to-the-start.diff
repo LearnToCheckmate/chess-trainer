@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 7efbba8a..2c9f5e7c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11375,5 +11375,5 @@ function AppMain(){
+     const c=L0.chk,ii=L0.i==null?-1:L0.i,me=c.start.turn==='w'?'b':'w';const here=ii<0?c.start:c.plies[ii].g;
+     return !!here&&!!c.plies[ii+1]&&gameRef.current&&gameRef.current.turn===me&&toFEN(here)===toFEN(gameRef.current);};
+-  const pzRetry=()=>{const o=pzOnRef.current;if(!o)return false;setPzOn(null);pzLineGo(o.at);return true;};
++  const pzRetry=()=>{const o=pzOnRef.current;if(!o)return false;setPzOn(null);pzLineGo(-1);return true;};
+   const analyseFromDrill=()=>{const p=curPuz;if(!p||!p.pos||!puzSolved||!mistakeMode)return;let g0=null;try{g0=fromFEN(toFEN(p.pos));}catch(e){g0=null;}if(!g0)return;
+     drillAnaRef.current={pos:drillPosRef.current,review,reviewView,ply,flip,pending:true};

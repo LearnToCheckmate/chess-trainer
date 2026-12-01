@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2a998bd3..5d752beb 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15254,5 +15254,5 @@ function AppMain(){
+              symbol. Seven equal columns in the same 44-tall row, so nothing changes height when the card is solved. */
+           if(puzSolved&&pzLine&&pzLine.kind==='line'){const L0=pzLine,ii=L0.i==null?-1:L0.i,stop=()=>setPzPlay(false);
+-            return(<div data-ct="drill-row" data-line="1" style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:4,width:'100%',alignItems:'stretch'}}>
++            return(<div data-ct="drill-row" data-line="1" style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:4,width:'100%',alignItems:'stretch',minHeight:52}}>
+               <RowBtn ct="drill-prev" label="Previous card" dis={!_hp} onClick={()=>{stop();if(_hp)prevMistake();}}><NavTri dir="left"/></RowBtn>
+               <RowBtn ct="pz-line-back" label="Previous move of the line" dis={ii<0} onClick={()=>{stop();pzLineGo(ii-1);}}><LineTri dir="left"/></RowBtn>
