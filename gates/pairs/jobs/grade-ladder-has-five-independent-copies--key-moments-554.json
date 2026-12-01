@@ -1,7 +1,7 @@
 {
  "job": "grade-ladder-has-five-independent-copies",
  "about": "#554's answer to the job's whatIsLeft (the key moments still read the raw cls): Review's Next key moment counts and lands only on plies whose chip shows a key grade, never a ply badged Book. NOT covered: grades on screens other than Review.",
- "gate": "gates/regress/255-key-moments-are-the-grades-the-chip-shows.js",
+ "gate": "gates/regress/257-key-moments-are-the-grades-the-chip-shows.js",
  "checks": ["TC-R461"],
  "build": "auto",
  "situations": [

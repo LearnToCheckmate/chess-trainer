@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/255-key-moments-are-the-grades-the-chip-shows.js - REVIEW'S 'NEXT KEY MOMENT' JUMPS ONLY TO PLIES WHOSE CHIP SHOWS A KEY
+// gates/regress/257-key-moments-are-the-grades-the-chip-shows.js - REVIEW'S 'NEXT KEY MOMENT' JUMPS ONLY TO PLIES WHOSE CHIP SHOWS A KEY
 // GRADE, NEVER TO A PLY BADGED BOOK. TC-R461a..c.
 //
 // WHY [#554; jobs/grade-ladder-has-five-independent-copies, whatIsLeft "the key-moments chips still paint the raw a.cls"]. #422 made effCls
