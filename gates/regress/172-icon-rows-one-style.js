@@ -27,7 +27,11 @@
 // CT_G172_ONLY=<comma list of row keys> runs only those rows (a subset is never the whole gate).
 // CONTROL-RECORD: f62b2460 2026-11-19 total=341 red=174 scope=trial:73dbc284724b how=THE SUBJECT REMOVED: the branch's start (f62b2460, built as base) - every row red for its own reason: words on the game rows, the puzzle and solved rows, Tactics, Strategy, the lesson demo and practice rows and the menu's Share (b); the puzzle, solved, drill, Strategy, game-over, lesson practice and footer rows of two sizes (c; the footer's Play 52 beside 44); the bordered gradient faces (d); Previous/Next drawn as white chevrons or words and the game's Back/Forward as filled triangles (e). 16 of the 174 are the se lesson-demo rows this gate no longer runs (they fold into the bar there), so the current scope reads about 158 red. The real tree (trial 5f278df801f2, drill re-run after its grid) is green: 317/4 on a1b7be1236cf with the drill's flex row 64/76 wide, fixed, then drill 25/0
 const L=require('../lib');
-const P=require('../drive/play'),Z=require('../drive/puzzles'),D=require('../drive/lesson'),M=require('../drive/menu');
+const P=require('../drive/play'),Z=require('../drive/puzzles'),D=require('../drive/lesson'),M=require('../drive/menu');const RV=require('../drive/review');
+// #554 item 59 (his q1 pick A, 30 Nov): the three rows that still had words - Game review's bottom row, and a PHONE held sideways at game
+// over and in a puzzle - are rows here now. A sideways row is reached upright and then turned to 812x375 (gate 256's way), so it runs at
+// kunal761 only.
+const SIDE=async(b)=>{await b.page.setViewportSize({width:812,height:375});await b.settle(1400);};
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7','d2d7'];
 const DSTORE={ct_mymistakes:FENS.map((f,i)=>({fen:f,uci:UCIS[i],label:'Blunder',played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:'Blunder',drop:25}})),ct_pool:'3'};
 const drill=async(b)=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(900);};
@@ -51,6 +55,9 @@ const ROWS=[
   ['lesson-footer',b=>D.states['demo-m4'](b),[['Close lesson'],['Back a move'],['Play or pause'],['Forward a move'],['More for this lesson']],{step:['Back a move','Forward a move']}],
   ['lesson-practice',b=>D.states['practice-wrong'](b),[['Flip board','Flip'],['Hints'],['Try again']],{}],
   ['lesson-complete',b=>D.states['practice-complete'](b),[['Flip board','Flip'],['Hints'],['Next lesson*']],{nav:['Next lesson*']}],
+  ['review-row',b=>RV.states['moves-ply10'](b),[['Previous move'],['Next key moment*','No key moments*'],['Analyze this position'],['Next move']],{step:['Previous move','Next move']}],
+  ['play-over-sideways',async b=>{await P.states['cpu-resigned'](b);await SIDE(b);},[['Review'],['Rematch'],['New game'],['More']],{},null,'kunal761'],
+  ['puzzle-sideways',async b=>{await Z.states['train-step1'](b);await SIDE(b);},[['Previous puzzle'],['Hint'],['Show move'],['Reset'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,'kunal761'],
   ['menu-share',b=>M.states['menu-discover'](b),[['Share Chess Trainer','Share','Share Chess Trainer'],['Send feedback','Feedback']],{}],
 ];
 const SKINS=[['classic',{}],['medieval',{ct_skin:'2'},true]];
