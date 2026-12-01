@@ -106,10 +106,12 @@ whose only evidence is a pre-#485 log rests on that inference. If a re-derivatio
 log cannot tell you whether the pin or the face moved; re-measure on the current instrument instead of reasoning
 from the old log.
 
-**Whether a pre-#485 log may still be CITED as the calibration source for a pinned number is not decided here.**
-It is a policy question for the orchestrator (job
-`jobs/the-harness-has-two-font-regimes-and-no-archived-log-can-say-which-one-produced-it-2026-10-06`, and the
-related `jobs/no-push-authority-tool-can-see-which-fontconfig-produced-a-gate-log-2026-10-06`).
+**THE RULE, DECIDED AT #554 (q22, answer A; docs/run-answers orchestrator-B15-Q22-RULING-2026-12-01): a pre-#485 log
+may be cited for what it CONTAINS - assertion ids, PASS lines, footers, counts, which element a line names - but a
+TEXT-DERIVED PINNED NUMBER (a width, a height, a line count) needs a log that carries a `fontconfig:` line, or a fresh
+measurement on the current instrument.** A pin whose only source is a pre-#485 log is re-measured, not argued from it.
+(Jobs: `jobs/the-harness-has-two-font-regimes-and-no-archived-log-can-say-which-one-produced-it-2026-10-06`, and the
+related `jobs/no-push-authority-tool-can-see-which-fontconfig-produced-a-gate-log-2026-10-06`.)
 `decisions/an-off-calibration-suite-may-not-push-2026-10-27` governs whether a NEW suite may push; it does not
 say what an archived log may be cited for. One live citation of this kind, found at #549 by grepping
 `gates/regress/*.js` for archived log names below 485: `gates/regress/26-invariants.js` (search `451-all-RED.log`)
@@ -120,4 +122,4 @@ POST-#485 SOURCE BESIDE IT:** `551c-all.log` (fontconfig `gates/fonts.conf` -> D
 `gates/regress/*.js` for every archived log name below 485: the other hits (`26-invariants.js` `423-all.log`,
 `81-gatelog-covers-shipped-bundle.js`, `219-case-row-counts-match-their-log.js`, `249-gallery-walk-...js` `451-all.log`)
 cite a log for what it CONTAINS (assertion ids, PASS lines, footers), not as the calibration of a text-derived number,
-so no live gate's pinned number now rests on a pre-#485 log alone. The policy question above is still the orchestrator's.
+so no live gate's pinned number now rests on a pre-#485 log alone, which is what the rule above asks.
