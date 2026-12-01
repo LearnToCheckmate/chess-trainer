@@ -15,7 +15,7 @@
 //           inside the note box that takes pointer events (the box itself or its text) - not the moves panel or the board.
 //  TC-R470c a real tap on the bottom edge of that 44 square (22 below the chip's centre, the worst case) opens the full-note sheet, and the
 //           board is where it was before the tap (top and width).
-// CONTROL-RECORD: (written after the control run; see the commit that adds it)
+// CONTROL-RECORD: 68ee05b0 2026-12-01 total=37 red=18 scope=trial:96c417628f2c how=#554 B2, the tree before the fix (the more chip at bottom:6, its 44 square 4 past the note box) - TC-R470b square-inside and hit-test, and TC-R470c the tap on its bottom edge, red at all three geometries in both states; on the fix a2eb18e3d20f 37/0
 const L=require('../lib');const D=require('../drive/lesson');
 const GEOS=(process.env.CT_G255_GEOS||'kunal761,short375,se').split(',').filter(Boolean);
 const STATES=[['practice-m0 hints on',async b=>{await D.states['practice-m0'](b);await b.settle(600);await D.tapBtn(b,/^Hints$/,400);await b.settle(600);}],
