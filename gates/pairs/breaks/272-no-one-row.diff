@@ -1,11 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2a998bd3..b44255ae 100644
+index bac52d4f..29b4a923 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15253,5 +15253,5 @@ function AppMain(){
+@@ -15323,7 +15323,7 @@ function AppMain(){
+              everything on ONE row, from the ends inwards - previous and next card (the hollow NavTri with its bar) at the extremes, then the
               move arrows (solid LineTri), Analyze (search) and Reset, and the circled Play in the middle (Pause while it plays), the only blue
               symbol. Seven equal columns in the same 44-tall row, so nothing changes height when the card is solved. */
--          if(puzSolved&&pzLine&&pzLine.kind==='line'){const L0=pzLine,ii=L0.i==null?-1:L0.i,stop=()=>setPzPlay(false);
-+          if(false&&puzSolved&&pzLine&&pzLine.kind==='line'){const L0=pzLine,ii=L0.i==null?-1:L0.i,stop=()=>setPzPlay(false);
+-          if(puzSolved&&pzLine&&pzLine.kind==='line'){const L0=pzLine,ii=L0.i==null?-1:L0.i,stop=()=>{setPzPlay(false);setPzOn(null);};
++          if(false&&puzSolved&&pzLine&&pzLine.kind==='line'){const L0=pzLine,ii=L0.i==null?-1:L0.i,stop=()=>{setPzPlay(false);setPzOn(null);};
              return(<div data-ct="drill-row" data-line="1" style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:4,width:'100%',alignItems:'stretch'}}>
                <RowBtn ct="drill-prev" label="Previous card" dis={!_hp} onClick={()=>{stop();if(_hp)prevMistake();}}><NavTri dir="left"/></RowBtn>
+               <RowBtn ct="pz-line-back" label="Previous move of the line" dis={ii<0} onClick={()=>{stop();pzLineGo(ii-1);}}><LineTri dir="left"/></RowBtn>

@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 0456c559..9148b167 100644
+index bac52d4f..226e51bb 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15312,7 +15312,7 @@ function AppMain(){
+@@ -15698,7 +15698,7 @@ function AppMain(){
              history, the panel's minimum grows by 67px, and the fit loop takes it out of the board. Every play
              measurement before this one was taken at move 0, which is the configuration that never shows it. On
              phones the row's own Back / Forward buttons already do this job, so the nav row and the hint are wide-only. */}
 -        {mode==='play'&&playHist.length>0&&!_pFill&&(()=>{const n=playHist.length;const cur=pvIdx==null?n:pvIdx;const nb=(lbl,on,dis,lab)=>(<button key={lab||(typeof lbl==='string'?lbl:(dis?'d':'e')+String(on).length)} aria-label={lab} title={lab} disabled={dis} className={landGraph?"ct-hitmv2":"ct-hitmv"} onClick={on} style={{display:'inline-flex',alignItems:'center',justifyContent:'center',flex:1,...(landGraph?{minWidth:44,padding:0}:null) /* #550 a38, antagonist A F1: never under 44 wide - the sideways rail is 340 wide (minRail 320), which fits four of these, LIVE and MOVES */,minHeight:30,borderRadius:8,background:dis?'rgba(255,255,255,.04)':'rgba(255,255,255,.09)',border:'1px solid rgba(255,255,255,.18)',color:dis?'rgba(255,255,255,.28)':'#fff',fontSize:'clamp(15px,3.6vw,17px)',fontWeight:800,cursor:dis?'default':'pointer'}}>{lbl}</button>);return(
 +        {mode==='play'&&playHist.length>0&&!_pFill&&(()=>{const n=playHist.length;const cur=pvIdx==null?n:pvIdx;const nb=(lbl,on,dis,lab)=>(<button key={lab||(typeof lbl==='string'?lbl:(dis?'d':'e')+String(on).length)} aria-label={lab} title={lab} disabled={dis} onClick={on} style={{display:'inline-flex',alignItems:'center',justifyContent:'center',flex:1,...(landGraph?{minWidth:44,padding:0}:null) /* #550 a38, antagonist A F1: never under 44 wide - the sideways rail is 340 wide (minRail 320), which fits four of these, LIVE and MOVES */,minHeight:30,borderRadius:8,background:dis?'rgba(255,255,255,.04)':'rgba(255,255,255,.09)',border:'1px solid rgba(255,255,255,.18)',color:dis?'rgba(255,255,255,.28)':'#fff',fontSize:'clamp(15px,3.6vw,17px)',fontWeight:800,cursor:dis?'default':'pointer'}}>{lbl}</button>);return(
            <div style={{display:'flex',alignItems:'center',gap:landGraph?4:6,marginBottom:6}}>
-           {landGraph&&(<span data-ct="moves-head" style={{flex:'0 0 auto',fontSize:11,color:'rgba(255,255,255,.4)',letterSpacing:1.2,fontFamily:'monospace'}}>MOVES</span>)}{/* #550 a36 */}
+           {landGraph&&(<span data-ct="moves-head" style={{flex:'0 0 auto',fontSize:11,color:'rgba(255,255,255,.62)',letterSpacing:1.2,fontFamily:'monospace'}}>MOVES</span>)}{/* #550 a36 */}
              {nb(<StepEnd size={19} dir="left"/>,()=>setPvIdx(0),cur===0,'First move')}
