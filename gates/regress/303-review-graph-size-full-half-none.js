@@ -11,7 +11,7 @@
 //  c  none draws no graph at all;
 //  d  a device with only ct_evalgraph '0' starts at none (the old off carries over), and ct_evalgraph follows ct_graphsize;
 //  e  the menu row steps Full -> Half -> Off -> Full, reading FULL, HALF, OFF.
-// CONTROL-RECORD: (pending)
+// CONTROL-RECORD: c348e80f 2026-12-01 total=6 red=4 scope=trial:e55c2199af5d how=#554 his q14: THE TREE BEFORE THE SETTING (f153fdbb's chess.jsx, an on/off graph row; the gate as run is c348e80f) - TC-R544b (half 64 of 64), TC-R544c (none 64), TC-R544d (no ct_graphsize) and TC-R544e (the row reads ON, OFF) red at kunal761; the denominator and zero errors green. The setting 6/0 (trial 1fa4395cfac5)
 const L=require('../lib');const R=require('../drive/review');const M=require('../drive/menu');
 const gh=(b)=>b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-graph-band"] [data-ct="eval-graph"] svg');return s?Math.round(s.getBoundingClientRect().height):0;});
 L.run(async()=>{
