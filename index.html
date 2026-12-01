@@ -186,7 +186,15 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       tourJoin:function(id,p){ return this._tourJoin ? this._tourJoin(id,p) : Promise.reject(new Error('cloud-not-ready')); },
       tourUpdate:function(id,patch){ return this._tourUpdate ? this._tourUpdate(id,patch) : Promise.resolve(); },
       deleteAccount:function(){ return this._deleteAccount ? this._deleteAccount() : Promise.reject(new Error('cloud-not-ready')); },
-      idToken:function(){ return this._idToken ? this._idToken() : Promise.resolve(null); }
+      idToken:function(){ return this._idToken ? this._idToken() : Promise.resolve(null); },
+      /* #554 item 99 (jobs/feedback-relay-to-a-dead-file; the orchestrator's ruling orchestrator-B15-Q18-RULING-2026-12-01): a feedback note to
+         Firestore feedback/{id} and its picture to Storage feedback/{uid}/{id}.png|svg, for a signed-in player. chess.jsx calls this only when its
+         FB_CLOUD_SEND is true, which it is not until Kunal has published firestore.rules and storage.rules himself. Rejects when signed out. */
+      feedbackSend:function(d,file){ return this._feedbackSend ? this._feedbackSend(d,file) : Promise.reject(new Error('cloud-not-ready')); },
+      /* the document exactly as firestore.rules' feedback block accepts it: these seven keys and no others, the owner's uid, the sizes capped.
+         Pure, so gate 298 checks the shape without a network. */
+      fbDoc:function(uid,d,picture){ d=d||{}; return { uid:String(uid||''), note:String(d.note||'').slice(0,4000), ctx:String(d.ctx||'').slice(0,1000),
+        ts:(typeof d.ts==='number'&&isFinite(d.ts))?d.ts:Date.now(), build:String(d.build||'').slice(0,60), picture:picture?String(picture).slice(0,200):null, status:'open' }; }
     };
   </script>
   <script type="module">
@@ -249,6 +257,15 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       };
       C._signOut = function(){ return signOut(auth); };
       C._idToken = function(){ const u=auth.currentUser; return u ? u.getIdToken() : Promise.resolve(null); };   // #550 SEC-10: the feedback relay's only credential
+      /* #554 item 99: see CTCloud.feedbackSend above. The picture goes first, so the note can name it; a picture that fails to upload does not
+         stop the note (it is sent with picture null). The id is the uid and the time, so a note can never overwrite another player's. */
+      C._feedbackSend = async function(d,file){ const u=auth.currentUser; if(!u) throw new Error('signed-out');
+        const id=u.uid+'-'+((d&&d.ts)||Date.now())+'-'+Math.random().toString(36).slice(2,8); let path=null;
+        if(file&&file.size&&file.size<5*1024*1024&&/^image\/(png|svg\+xml)$/.test(file.type||'')){
+          const p='feedback/'+u.uid+'/'+id+(file.type==='image/png'?'.png':'.svg');
+          try{ const st=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js");   /* loaded only when a note is sent, so the app's load and sign-in never wait on it */
+            await st.uploadBytes(st.ref(st.getStorage(app),p),file,{contentType:file.type}); path=p; }catch(e){ path=null; } }
+        await setDoc(doc(db,'feedback',id),C.fbDoc(u.uid,d,path)); return id; };
       C._load    = async function(){ const u=auth.currentUser; if(!u) return null; const snap=await getDoc(doc(db,'users',u.uid)); return snap.exists()?snap.data():null; };
       C._save    = async function(d){ const u=auth.currentUser; if(!u) return; await setDoc(doc(db,'users',u.uid), Object.assign({}, d, {updatedAt:Date.now()}), {merge:true}); };
       let _gu=null;

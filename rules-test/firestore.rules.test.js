@@ -177,3 +177,22 @@ test('an unknown collection is denied', async () => {
   await assertFails(setDoc(doc(as('u-a'), 'anything/x'), {a: 1}));
   await assertFails(getDoc(doc(as('u-a'), 'anything/x')));
 });
+
+// ── feedback (#554 item 99, jobs/feedback-relay-to-a-dead-file): a signed-in player may only CREATE a note, under their own uid, in the
+// shape index.html's CTCloud.fbDoc builds; nobody reads, lists, changes or deletes one from the app. Written, not run here (no emulator).
+test('feedback: create only, own uid, the app\'s shape', async () => {
+  const ok = {uid: 'u-a', note: 'the board jumped', ctx: 'build=#554 · screen=home', ts: 1, build: '#554', picture: null, status: 'open'};
+  await assertSucceeds(setDoc(doc(as('u-a'), 'feedback/u-a-1-abc'), ok));
+  await assertSucceeds(setDoc(doc(as('u-a'), 'feedback/u-a-2-abc'), Object.assign({}, ok, {picture: 'feedback/u-a/u-a-2-abc.png'})));
+  await assertFails(setDoc(doc(as(null), 'feedback/x-1'), ok));                                              // signed out
+  await assertFails(setDoc(doc(as('u-b'), 'feedback/u-b-1-abc'), ok));                                       // another player's uid
+  await assertFails(setDoc(doc(as('u-a'), 'feedback/u-b-1-abc'), ok));                                       // an id that is not the writer's
+  await assertFails(setDoc(doc(as('u-a'), 'feedback/u-a-3-abc'), Object.assign({}, ok, {extra: 1})));        // a key the app never sends
+  await assertFails(setDoc(doc(as('u-a'), 'feedback/u-a-4-abc'), Object.assign({}, ok, {note: ''})));         // an empty note
+  await assertFails(setDoc(doc(as('u-a'), 'feedback/u-a-5-abc'), Object.assign({}, ok, {picture: 'feedback/u-b/x.png'})));   // another's folder
+  await seed((db) => setDoc(doc(db, 'feedback/u-a-9-abc'), ok));
+  await assertFails(getDoc(doc(as('u-a'), 'feedback/u-a-9-abc')));
+  await assertFails(getDocs(collection(as('u-a'), 'feedback')));
+  await assertFails(updateDoc(doc(as('u-a'), 'feedback/u-a-9-abc'), {note: 'changed'}));
+  await assertFails(deleteDoc(doc(as('u-a'), 'feedback/u-a-9-abc')));
+});
