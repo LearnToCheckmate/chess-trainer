@@ -7,9 +7,20 @@
 # writes the reason into each row that changed, so a fall reaches main only in a commit whose diff names it and says
 # why. A rise needs recording too (so the next fall is measured from the new level), and costs one command.
 #   record <full-log> '<why>'   rewrite the register from the log's gate sections ("=== <gate> ===", counting PASS and FAIL lines in each)
+#   record-gates <subset-log> '<why>' <gate>...   [#554] rewrite ONLY the named gates' rows from a SUBSET re-run of them
+#                               (gates.sh '#N' '<gates>' after a red full run's fixes), so the next full run does not go red on the record alone
+#   check <log>                 [#554] the record check on its own: every gate section in the log against its pin; exit 1 on any fall
 #   show                        print the register's rows
 #   --selftest                  the controls, in a scratch copy
 # The register's columns: label, count, the build whose log set it, the reason the row last changed.
+# WHY record-gates AND check [#554, decisions/the-check-count-record-is-updated-from-the-re-run-of-fixed-gates-before-the-next-full-run-
+# 2026-11-27; jobs/the-check-count-record-is-updated-from-the-re-run-of-fixed-gates-2026-12-01]: batch 14's second full run went red on this
+# register ALONE, because its fixes changed some gates' counts and `record` accepts only a full log. He: "do the recordkeeping check after
+# the fail run itself". So after a red run and its fixes: re-run the fixed gates as a subset, `record-gates` that log for those gates
+# (each changed row carries the reason, as `record` writes it), then `check` the subset log before launching the next full run. Only a
+# SUBSET OK log is taken (a red re-run is not a count to pin), only the gates named are touched, and a named gate with no section in the
+# log is refused rather than written as 0.
+# CONTROL-RECORD: d8c59d04 2026-12-01 total=16 red=3 scope=copy:assertcount.sh how=#554 n82: the subset-only refusal removed (record-gates takes any log) - R10, R11 red (and R15, which then reads a pin the red log wrote); separately the fall comparison in check removed - R15 red. check over claude/agents/gatelogs/553c-all.log: 206 gates, 206 at their pin
 set -uo pipefail
 G="$(cd "$(dirname "$0")" && pwd)"; REG="${CT_ACREG:-$G/assertion-counts.tsv}"
 
@@ -38,6 +49,43 @@ record(){ # <log> <why>
   mv "$tmp" "$REG"; echo "assertcount: recorded $(grep -vc '^#' "$REG") gate(s) from $log into $REG"
 }
 
+counts(){ # <log> -> "gate<TAB>count" for every gate section (pass + fail lines), the same counting as record
+  awk '/^=== [^ ]+ ===/{ sec=$0; sub(/^=== /,"",sec); sub(/ ===.*/,"",sec); if(!(sec in got)){ got[sec]=0; ord[++no]=sec }; next }
+       sec!="" && /^(PASS|FAIL) /{ got[sec]++ }
+       END{ for(i=1;i<=no;i++) printf "%s\t%d\n",ord[i],got[ord[i]] }' "$1"
+}
+record_gates(){ # <subset-log> <why> <gate>...
+  local log="$1" why="$2" bn REG="${CT_ACREG:-$REG}"; shift 2
+  [ -f "$log" ] || { echo "assertcount: no such log: $log"; return 2; }
+  [ -n "$why" ] && [ "$why" != "-" ] || { echo "assertcount: a reason is required - the reason is the point"; return 2; }
+  [ $# -gt 0 ] || { echo "assertcount: name the gates to record (the ones the fixes changed)"; return 2; }
+  [ -f "$REG" ] || { echo "assertcount: no register at $REG - record-gates edits rows, it does not start a register"; return 2; }
+  grep -q '^SUBSET OK ' "$log" || { echo "assertcount: $log is not a green SUBSET log (no 'SUBSET OK' line) - a red re-run is not a count to pin, and a full log goes to 'record'"; return 2; }
+  bn="$(grep -m1 -oE '^gates.sh #[0-9]+[a-z]?' "$log" | sed 's/^gates.sh //')"; bn="${bn:-$(grep -m1 -oE '^SUBSET OK #[0-9]+[a-z]?' "$log" | sed 's/^SUBSET OK //')}"; bn="${bn:-unknown}"
+  local C; C="$(counts "$log")"; local g miss=""
+  for g in "$@"; do printf '%s\n' "$C" | awk -F'\t' -v g="$g" '$1==g{f=1} END{exit !f}' || miss="$miss $g"; done
+  [ -z "$miss" ] || { echo "assertcount: named gate(s) with no section in $log:$miss - nothing recorded"; return 2; }
+  local tmp; tmp="$(mktemp)" || return 2
+  awk -F'\t' -v why="$why" -v bn="$bn" -v names="$*" -v cnt="$C" '
+    BEGIN{ n=split(names,a," "); for(i=1;i<=n;i++) want[a[i]]=1; m=split(cnt,l,"\n"); for(i=1;i<=m;i++){ split(l[i],p,"\t"); if(p[1]!="") got[p[1]]=p[2] } }
+    /^[[:space:]]*#/ || NF<2 { print; next }
+    ($1 in want){ seen[$1]=1; if($2+0==got[$1]+0) print; else printf "%s\t%d\t%s\t%s\n",$1,got[$1],bn,"was "$2": "why; next }
+    { print }
+    END{ for(k in want) if(!(k in seen)) printf "%s\t%d\t%s\t%s\n",k,got[k],bn,"new: "why }' "$REG" > "$tmp"
+  { grep '^#' "$tmp"; grep -v '^#' "$tmp" | sort; } > "$tmp.s" && mv "$tmp.s" "$REG"; rm -f "$tmp"
+  echo "assertcount: recorded $# gate(s) from the subset log $log into $REG:"; for g in "$@"; do grep -P "^\Q$g\E\t" "$REG" | sed 's/^/  /'; done
+}
+check(){ # <log>: every gate section against its pin
+  local log="$1" REG="${CT_ACREG:-$REG}"
+  [ -f "$log" ] || { echo "assertcount: no such log: $log"; return 2; }
+  [ -f "$REG" ] || { echo "assertcount: no register at $REG"; return 2; }
+  local C; C="$(counts "$log")"; [ -n "$C" ] || { echo "assertcount: $log has no gate sections - a check over nothing passes nothing"; return 2; }
+  printf '%s\n' "$C" | awk -F'\t' -v reg="$REG" '
+    BEGIN{ while((getline line < reg)>0){ if(line ~ /^[[:space:]]*#/) continue; split(line,p,"\t"); if(p[1]!="") pin[p[1]]=p[2] } }
+    { n++; if(!($1 in pin)){ printf "  NEW   %s %d (no pin yet)\n",$1,$2; next } if($2+0<pin[$1]+0){ printf "  FELL  %s %d < pinned %d\n",$1,$2,pin[$1]; fell++ } else if($2+0>pin[$1]+0) printf "  ROSE  %s %d > pinned %d\n",$1,$2,pin[$1]; else ok++ }
+    END{ printf "assertcount check: %d gate(s) in the log, %d at their pin, %d fell\n",n,ok,fell; exit (fell>0) }'
+}
+
 selftest(){
   local T pass=0 fail=0 out
   T="$(mktemp -d 2>/dev/null)" || { echo "selftest: no scratch"; return 2; }
@@ -56,12 +104,28 @@ selftest(){
   printf 'gates.sh #902  bundle x\nPASS fastgate-drive H1 [TC-SUITE-057]  (exit 0)\nPASS fastgate-drive H2 [TC-SUITE-058]  (exit 0)\n=== ALPHA ===\nPASS 1\nPASS 2\nPASS 3\nPASS 4\nPASS 5\n=== BETA ===\nPASS 1\nGATES GREEN #902\n' > "$T/d.log"
   CT_ACREG="$T/r.tsv" record "$T/d.log" "the unit layer joins" >/dev/null
   ck "R7 (#553) the fastgate-drive unit layer is recorded under its own label, its lines not counted into a gate" "$(grep -c "^fastgate-drive	2	#902	new: the unit layer joins$" "$T/r.tsv")/$(grep '^ALPHA' "$T/r.tsv" | cut -f2)" "1/5"
+  # [#554] record-gates and check
+  printf 'gates.sh #903  bundle x\nSUBSET RUN: 1 of 9 gates - BETA\n=== BETA ===\nPASS 1\nPASS 2\nPASS 3\nPASS 4\nSUBSET OK #903 \xe2\x80\x94 NOT A PUSH GATE (1 gates ran: BETA)\n' > "$T/s.log"
+  cp "$T/r.tsv" "$T/r0.tsv"; CT_ACREG="$T/r.tsv" record_gates "$T/s.log" "BETA gained one in the fix" BETA >/dev/null
+  ck "R8 record-gates rewrites the named gate from a SUBSET OK log, naming the old number and the reason" "$(grep '^BETA' "$T/r.tsv")" "$(printf 'BETA\t4\t#903\twas 1: BETA gained one in the fix')"
+  ck "R9 ... and leaves every other row as it was" "$(grep '^ALPHA' "$T/r.tsv")" "$(grep '^ALPHA' "$T/r0.tsv")"
+  printf 'gates.sh #904\n=== BETA ===\nPASS 1\nSUBSET RED #904 (BETA)\n' > "$T/sr.log"
+  CT_ACREG="$T/r.tsv" record_gates "$T/sr.log" "x" BETA >/dev/null 2>&1; ck "R10 a SUBSET RED log is refused (exit 2)" "$?" 2
+  CT_ACREG="$T/r.tsv" record_gates "$T/b.log" "x" BETA >/dev/null 2>&1; ck "R11 a full log is refused by record-gates (it goes to record)" "$?" 2
+  CT_ACREG="$T/r.tsv" record_gates "$T/s.log" "x" GAMMA >/dev/null 2>&1; ck "R12 a named gate with no section in the log is refused, not written as 0" "$?" 2
+  CT_ACREG="$T/r.tsv" record_gates "$T/s.log" "" BETA >/dev/null 2>&1; ck "R13 no reason, no record" "$?" 2
+  CT_ACREG="$T/r.tsv" check "$T/s.log" >/dev/null; ck "R14 check: a log at its pins exits 0" "$?" 0
+  printf '=== BETA ===\nPASS 1\nPASS 2\n' > "$T/f.log"
+  out="$(CT_ACREG="$T/r.tsv" check "$T/f.log")"; ck "R15 check: a gate below its pin exits 1 and names it" "$?/$(printf '%s' "$out" | grep -c 'FELL  BETA 2 < pinned 4')" "1/1"
+  : > "$T/e.log"; CT_ACREG="$T/r.tsv" check "$T/e.log" >/dev/null 2>&1; ck "R16 check over a log with no gate sections is refused (exit 2)" "$?" 2
   echo "assertcount selftest: $pass pass / $fail fail"; [ "$fail" -eq 0 ]
 }
 
 case "${1:-}" in
   record) shift; record "${1:-}" "${2:-}"; exit $? ;;
+  record-gates) shift; L="${1:-}"; W="${2:-}"; shift 2 2>/dev/null; record_gates "$L" "$W" "$@"; exit $? ;;
+  check) shift; check "${1:-}"; exit $? ;;
   show) grep -v '^#' "$REG"; exit $? ;;
   --selftest) selftest; exit $? ;;
-  *) echo "usage: $0 record <full-log> '<why>' | show | --selftest"; exit 2 ;;
+  *) echo "usage: $0 record <full-log> '<why>' | record-gates <subset-log> '<why>' <gate>... | check <log> | show | --selftest"; exit 2 ;;
 esac
