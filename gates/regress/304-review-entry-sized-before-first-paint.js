@@ -22,6 +22,7 @@
 //  TC-R547b no recorded frame of the route has the page over the screen by more than half a pixel (the largest is printed).
 //  TC-R547c once the moves view's board is first painted it does not change width (no 375 -> 357 -> 341 sequence).
 // KNOW ITS LIMIT: headless Chromium; one entry route (the gallery's straight import is gate 15's walk, which notes every transient).
+// CONTROL-RECORD: f03f0be7 2026-12-01 total=21 red=3 scope=trial:04f454662912 how=#554 B3 item 103: the head before the fix (90ec2ca8's chess.jsx, the fit loop alone, trimming after paint) - TC-R547b red at kunal route L (over 20 then 2, 375.03 -> 357.03), kunal route P (the same) and se route P (over 45); every TC-R547a/c and kunal761 line green; the fix 21/0 on trial 60865ff9f61f
 const L=require('../lib');const RV=require('../drive/review');const LS=require('../drive/lesson');const P=require('../drive/play');
 const GEOS=(process.env.CT_G304_GEOS||'kunal,se,kunal761').split(',');
 const RECF=()=>{window.__g304=[];const t0=performance.now();let on=true;window.__g304Stop=()=>{on=false;};
