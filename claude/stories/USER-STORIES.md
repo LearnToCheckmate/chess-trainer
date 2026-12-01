@@ -2077,6 +2077,19 @@ above all the one way out of it.
 - The gallery's close control is at least 44x44, and every full-width action button on it is at least 44 tall, at 320x568,
   375x730 and 375x568. The header row does not grow to pay for it. (TC-GL-004)
 
+### US-GL-08 Every check that waits on my look plays itself in the gallery, captioned, to its end
+*Added #554 (B2, jobs/spec-docs-frozen-at-373, its standing check: `verify-log.sh --citations` arm (8) read gate 250 quoting US-GL-08,
+defined nowhere). The id is the one gate 250's author chose at #554 (B3, batch 15 n26); US-GL-03 to US-GL-07 are not used. The words
+come from gate 250's own header and Kunal's rule of 16 Nov 2026 that anything he needs to check is set up in the Preview gallery
+first, so all he does is record.*
+As the person who checks on my own phone what a sandbox cannot see, I open one card in the Preview gallery for a part of the app and
+it plays every check that waits on me, one step at a time, with the bar at the top naming each check as it plays, so a recording I
+send shows each check under its own caption and nothing is left for me to set up.
+- Each card is in the gallery's ask queue, labelled '<n> · <ID> · ' (LSN, DRL, PLY, RVW, LST). (TC-GL-020)
+- Every step's caption shows, in the card's order, with words that name its check. (TC-GL-021)
+- The card runs to its end: 'End of card' shows last and then the bar goes. (TC-GL-022)
+- The screen under each caption is the screen that check is about. (TC-GL-023)
+
 ### US-R74 Only my own accounts feed my drills
 *Added #547, from jobs/games-list-card-whose-game-and-layout-2026-09-21 and Kunal's Desk answer 'per-account' on drill-own-games-only (22 Sep 2026).*
 As a player who imports other people's games to look at, I mark which imported accounts are mine, and only mine feed my
