@@ -72,6 +72,19 @@ L.run(async()=>{
   // #545 item (83): 375x730, then CLAUDE.md's figure for the device, was in NO block of this gate, so the #395 footer
   // fix he reported was asserted only at geometries that are not his. It is added here; the board-fit lines below
   // run there too. R19 has since settled 375x761 as his phone [#549 item (23)]: this column is the superseded one.
+  // TC-LS-046b [#554; jobs/gate-11-and-26-practice-pins-are-insensitive-to-the-430-defect-2026-09-30, the orchestrator's 15 Nov gap]: #550's
+  // icon-only chips and short-phone fold gave the practice MOVES row headroom again at every geometry TC-LS-046 runs, so the ruling's control
+  // label ('Copy every move of this game') stopped wrapping it there and TC-LS-046 stayed green over it. It still wraps the row at the two
+  // no-headroom geometries the job's fix names, 375x520 and 320x540, so the same height is asserted there.
+  for(const [name,g] of [['375x520',{w:375,h:520,safe:''}],['320x540',{w:320,h:540,safe:''}]]){
+    const b=await L.launch({geo:g,name:'lesson-'+name+'-practice-row',store:{}});await b.open();let ok=true;
+    try{await D.states['practice-m0'](b);await b.settle(600);}catch(e){ok=false;}
+    const mh=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="moves-copy"]');const r=c&&c.parentElement&&c.parentElement.parentElement;
+      if(!r)return null;const q=r.getBoundingClientRect();return {h:Math.round(q.height*10)/10,w:Math.round(q.width),text:(r.innerText||'').replace(/\s+/g,' ').trim()};});
+    L.say(ok&&!!mh&&/^MOVES\b/.test(mh.text),name+' practice-m0: TC-LS-046b PRECONDITION the MOVES header row was found by the Copy chip and reads MOVES',mh);
+    L.say(!!mh&&mh.h<=30,name+' practice-m0: TC-LS-046b the MOVES header row is ONE line at a no-headroom geometry ('+(mh&&mh.h)+'px, ceiling 30)',mh);
+    await b.close();
+  }
   for(const [name,g] of [['320x568',{w:320,h:568,safe:''}],['360x640',{w:360,h:640,safe:''}],['375x667',{w:375,h:667,safe:''}],['375x730',L.GEOS.kunal730]]){
     const W73={}; // TC-R73 [#547 item (59)]: the board width in each of the two states, for the transition assertion below
     for(const st of ['demo-end','practice-m0']){
