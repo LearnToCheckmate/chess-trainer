@@ -143,11 +143,11 @@ async function blockK(){
   let r0=null,ok0=false;for(let i=0;i<25;i++){r0=await rd();if(REC_GAMES.every(g=>rowTxt(r0,g.re)))break;await b.settle(1000);}
   const rows=REC_GAMES.map(g=>rowTxt(r0,g.re));
   L.say(r0.games>=1&&inProg(S,'kunal2023').length>=1,tag+' DENOMINATOR the Review screen is up with his finished game ('+r0.games+') and chess.com was asked for his games in progress ('+inProg(S,'kunal2023').length+')',{requests:S.hits.map(h=>h.u.replace('https://api.chess.com/pub/player/',''))});
-  REC_GAMES.forEach((g,i)=>L.say(!!rows[i]&&/Daily/.test(rows[i])&&new RegExp('\\b'+g.np+' moves played\\b').test(rows[i])&&rows[i].indexOf(g.turn)>=0,tag+' recorded game '+(i+1)+' is listed by its players\' names, Daily, '+g.np+' moves played, '+g.turn+': "'+(rows[i]||'absent')+'"',{row:rows[i]}));
+  REC_GAMES.forEach((g,i)=>L.say(!!rows[i]&&/Daily/.test(rows[i])&&new RegExp('\\b'+Math.ceil(g.np/2)+' moves played\\b').test(rows[i])&&rows[i].indexOf(g.turn)>=0,tag+' recorded game '+(i+1)+' is listed by its players\' names, Daily, '+Math.ceil(g.np/2)+' moves played ('+g.np+' plies; #554 counts moves as Chess.com does), '+g.turn+': "'+(rows[i]||'absent')+'"',{row:rows[i]}));
   let tapped=false;try{const el=b.page.locator('button',{hasText:REC_GAMES[0].re}).first();await el.evaluate(e=>e.scrollIntoView({block:'center'}));await b.settle(400);const bx=await el.boundingBox();const cx=bx.x+bx.width/2,cy=bx.y+bx.height/2;
     const hit=await el.evaluate((e,p)=>{const h=document.elementFromPoint(p[0],p[1]);return !!h&&e.contains(h);},[cx,cy]);if(hit){await b.page.mouse.click(cx,cy);tapped=true;}}catch(e){L.note(tag+' tap: '+String(e).replace(/\s+/g,' ').slice(0,200));}
   const w=await until(b,r=>r.summary&&r.plies!=null,180000);const r=w.r;
-  L.say(tapped&&w.ok&&r.plies===46&&/opponent-fixture vs Kunal2023/i.test(r.sumText)&&/In progress/.test(r.sumText)&&/\b46 moves so far/.test(r.sumText),tag+' a tap on recorded game 1 opens its review: '+r.plies+' plies graded, the summary "'+r.sumText.slice(0,120)+'"',{tapped,ok:w.ok,plies:r.plies});
+  L.say(tapped&&w.ok&&r.plies===46&&/opponent-fixture vs Kunal2023/i.test(r.sumText)&&/In progress/.test(r.sumText)&&/\b23 moves so far/.test(r.sumText),tag+' a tap on recorded game 1 opens its review: '+r.plies+' plies graded, the summary "'+r.sumText.slice(0,120)+'"',{tapped,ok:w.ok,plies:r.plies});
   L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));await b.close();
 }
 L.run(async()=>{
@@ -171,7 +171,7 @@ L.run(async()=>{
     const S={hits:[],plies:6};const b=await L.launch({geo,name:'liverev-'+geo+'-on',store:{...STORE,ct_live_review:'1'}});await b.ctx.addInitScript(recordPos);await stub(b,S);await b.open();await b.tile('Review');
     const w0=await until(b,r=>!!(r.A&&r.B&&r.C),20000);const r0=w0.r;await b.shot('g176-'+geo+'-list');
     if(L.say(w0.ok&&r0.games>=2,tag+' TC-R247c SWITCH ON: the three games in progress are listed above the finished games ('+r0.games+'), each by its players\' names',{A:r0.A&&r0.A.text,B:r0.B&&r0.B.text,C:r0.C&&r0.C.text,body:w0.ok?'':r0.body.slice(0,300)})){
-      L.say(/Daily/.test(r0.A.text)&&/\b6 moves played\b/.test(r0.A.text)&&/White to move/.test(r0.A.text)&&!r0.A.off,tag+' TC-R247c the game nobody of his plays reads Daily, 6 moves played, White to move: "'+r0.A.text+'"',{});
+      L.say(/Daily/.test(r0.A.text)&&/\b3 moves played\b/.test(r0.A.text)&&/White to move/.test(r0.A.text)&&!r0.A.off,tag+' TC-R247c the game nobody of his plays reads Daily, 3 moves played (6 plies), White to move: "'+r0.A.text+'"',{});
       L.say(inProg(S,'gateme').length===1&&inProg(S,'gatefriend').length===1&&inProg(S).length===2,tag+' TC-R247c from one request per followed account to /pub/player/<u>/games (2), B listed once though both lists carry it',{requests:inProg(S).map(h=>h.u)});
       // layout
       const rows=[r0.A,r0.B,r0.C];const bad=[];rows.forEach((x,i)=>{if(x.rect.l<-0.5||x.rect.r>r0.vw+0.5)bad.push('row '+i+' '+x.rect.l+'..'+x.rect.r);if(x.rect.h<44-0.6)bad.push('row '+i+' height '+x.rect.h);x.texts.forEach(t=>{if(t.fs<13.5-0.01)bad.push('row '+i+' "'+t.t.slice(0,24)+'" '+t.fs+'px');if(t.cut&&!t.ell)bad.push('row '+i+' "'+t.t.slice(0,24)+'" cut with no ellipsis');});});
@@ -188,7 +188,7 @@ L.run(async()=>{
           const hit=await el.evaluate((e,p)=>{const h=document.elementFromPoint(p[0],p[1]);return !!h&&e.contains(h);},[cx,cy]);   // the row itself is under the finger (Playwright's own click refuses an aria-disabled button)
           if(hit){await b.page.mouse.click(cx,cy);tapped=true;}else L.note('tap '+k+': the row is not what is under its own centre');}catch(e){L.note('tap '+k+': '+String(e).replace(/\s+/g,' ').slice(0,300));}
         const wk=await until(b,r=>r.summary&&r.plies!=null,150000);const r=wk.r;const mine=r.pos.slice(p0).filter(f=>r4.indexOf(rank4(f))>=0).length;
-        L.say(tapped&&wk.ok&&r.plies===np&&nm.test(r.sumText)&&/In progress/.test(r.sumText)&&new RegExp('\\b'+np+' moves so far').test(r.sumText)&&!WAITS.test(r.sumText)&&mine>=1,tag+' TC-R247d TC-R261 OWN GAME LIVE: a tap on game '+k+' (scrolled on screen, tapped where a finger would) opens its review - '+np+' plies graded, the summary names its players and reads In progress, '+np+' moves so far - and '+mine+' of its positions reached a Stockfish worker',{tapped,ok:wk.ok,plies:r.plies,sum:r.sumText.slice(0,160),mine});
+        L.say(tapped&&wk.ok&&r.plies===np&&nm.test(r.sumText)&&/In progress/.test(r.sumText)&&new RegExp('\\b'+Math.ceil(np/2)+' moves so far').test(r.sumText)&&!WAITS.test(r.sumText)&&mine>=1,tag+' TC-R247d TC-R261 OWN GAME LIVE: a tap on game '+k+' (scrolled on screen, tapped where a finger would) opens its review - '+np+' plies graded, the summary names its players and reads In progress, '+Math.ceil(np/2)+' moves so far ('+np+' plies) - and '+mine+' of its positions reached a Stockfish worker',{tapped,ok:wk.ok,plies:r.plies,sum:r.sumText.slice(0,160),mine});
         try{const bk=b.page.locator('[data-ct="rev-back"]');if(await bk.count()){await bk.first().click();await b.settle(700);}await b.tapText(/Back to games/);}catch(e){try{await b.page.locator('[aria-label="Back to games"]').first().click();}catch(e2){L.note('back from '+k+': '+String(e2).slice(0,120));}}
         const wb=await until(b,x=>!x.summary&&!!(x.A&&x.B&&x.C),20000);
         L.say(wb.ok,tag+' TC-R247d TC-R261 and back on the games list from game '+k+'\'s review, the three games in progress are listed again',{summary:wb.r.summary,A:!!wb.r.A,B:!!wb.r.B,C:!!wb.r.C});
@@ -198,7 +198,7 @@ L.run(async()=>{
       try{const el=b.page.locator('button',{hasText:/gatefriend vs Stranger99/}).first();await el.scrollIntoViewIfNeeded();await el.click({timeout:4000});}catch(e){L.note('tap A: '+String(e).replace(/\s+/g,' ').slice(0,900));}
       S.plies=8;   // the next answer about gatefriend carries one more move by each side
       const w1=await until(b,r=>r.summary&&r.plies!=null,150000);const r1=w1.r;
-      if(L.say(w1.ok&&r1.plies===6&&r1.rvWhite==='gatefriend'&&/gatefriend vs Stranger99/.test(r1.sumText)&&/In progress/.test(r1.sumText)&&/\b6 moves so far/.test(r1.sumText),tag+' TC-R247e the game in progress opens as a review: 6 plies graded, the summary names the players and reads "In progress · 6 moves so far"',{ok:w1.ok,plies:r1.plies,sum:r1.sumText.slice(0,160)})){
+      if(L.say(w1.ok&&r1.plies===6&&r1.rvWhite==='gatefriend'&&/gatefriend vs Stranger99/.test(r1.sumText)&&/In progress/.test(r1.sumText)&&/\b3 moves so far/.test(r1.sumText),tag+' TC-R247e the game in progress opens as a review: 6 plies graded, the summary names the players and reads "In progress · 3 moves so far" (6 plies)',{ok:w1.ok,plies:r1.plies,sum:r1.sumText.slice(0,160)})){
         const e4=r1.pos.filter(f=>/P/.test(rank4(f))&&OWN_RANK4.indexOf(rank4(f))<0).length;
         L.say(e4>=6,tag+' TC-R247e the recorder sees the engine at work on A: '+e4+' positions of games opened 1.e4 were posted to Stockfish workers',{posted:r1.pos.length});
         const ag=await L.acctGames(b.page);const held=[];Object.keys(ag.map||{}).forEach(id=>(ag.map[id]||[]).forEach(g=>{if(/\[Result\s+"\*"\]/.test(g.pgn||'')||/Stranger99|OtherPerson/i.test(JSON.stringify(g)))held.push(id);}));
@@ -206,7 +206,7 @@ L.run(async()=>{
         const ll1=await liveLine(b);
         L.say(liveLineOk(ll1),tag+' TC-R247j THE SUMMARY\'S IN-PROGRESS WORDS ARE NEVER BROKEN: "'+(ll1&&ll1.moves?ll1.moves.t:'?')+'" sits on one line and "'+(ll1&&ll1.at?ll1.at.t:'?')+'" on one line, neither cut',ll1);
         // ── f: it grows, with no tap ──
-        const w2=await until(b,r=>r.plies===8&&/\b8 moves so far/.test(r.sumText),80000);const r2=w2.r;
+        const w2=await until(b,r=>r.plies===8&&/\b4 moves so far/.test(r.sumText),80000);const r2=w2.r;
         L.say(w2.ok&&r2.summary,tag+' TC-R247f THE REVIEW GROWS: with no tap, '+Math.round(w2.ms/1000)+'s after the fixture gained a move by each side the open summary reads 8 moves and the review holds 8 graded plies',{plies:r2.plies,sum:r2.sumText.slice(0,160),waitedMs:w2.ms});
         if(w2.ok){const ll2=await liveLine(b);
           L.say(liveLineOk(ll2)&&!!ll1&&ll1.h!=null&&ll2.h===ll1.h,tag+' TC-R247j and as it grows to 8 moves the words stay whole and their block keeps its height ('+(ll1&&ll1.h)+' then '+(ll2&&ll2.h)+'px)',{before:ll1,after:ll2});}
