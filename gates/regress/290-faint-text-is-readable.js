@@ -1,0 +1,37 @@
+'use strict';
+// gates/regress/290-faint-text-is-readable.js - THE REALLY FAINT TEXT IS READABLE: ON THE SCREENS HIS FAINT-TEXT PICK NAMED, NO TEXT READS UNDER
+// 4.5 TO 1 (3 TO 1 LARGE), AT HIS PHONE AND THE SMALL ONE, IN BOTH SKINS. TC-R530a..b.
+//
+// WHY [#554; jobs/the-really-faint-text-made-readable-leaving-the-board-letters-and-switched-off-buttons-2026-11-18, his pick on
+// questions/FAINT-TEXT, 9:15pm EST Tue 17 Nov 2026: "Fix the really faint ones; leave the board letters and switched off buttons"]. The
+// 16 Nov sweep and its list live in the claude.ai project, not here; this gate measures the screens itself with gates/contrast.js (gate
+// 144's compositor over every visible text element, the same measure as `CT_SWEEP_MEASURE=contrast node gates/drive/sweep.js`).
+// WHAT IT ASSERTS, for each state below at kunal761 and se, Classic and Playful (Playful as lib's Pro stand-in):
+//  a  DENOMINATOR the state's drive step ran and the measure read text on it (seen > 0);
+//  b  nothing in `low`: every visible text element at or over its line, leaving out (as his pick says, and counted by the measure) the
+//     board's a-h / 1-8 letters, text in a switched-off button, icons (text with no letter or digit) and text another element covers.
+//     ONE NAMED EXCEPTION: the 'G' of the Google sign-in mark (rgb(66,133,244) on white, 3.56:1) is Google's own colour, which the job
+//     says to leave if it may not change - it may not (Google's sign-in branding).
+// The `unsure` readings (text drawn outside the box it was composited against, e.g. the puzzle road's labels under their nodes) are
+// printed, not asserted: the compositor cannot measure them, and crediting or failing them would both be a guess.
+// KNOW ITS LIMIT: the screens below are the ones the job and the 1 Dec sweep (704 runs over every drive state, scratchpad log, summarised
+// on the job) found faint text on; a NEW faint text on another screen is the sweep's to find, not this gate's.
+const L=require('../lib');const fs=require('fs'),path=require('path');const {COMP,LOW}=require('../contrast');
+const src=fs.readFileSync(path.join(L.ROOT,'chess.jsx'),'utf8');
+const skinIdx=(key)=>{const a=src.indexOf('const SKINS=[');const keys=[...src.slice(a,src.indexOf('\n];',a)).matchAll(/\{ key:'([a-z]+)'/g)].map(m=>m[1]);return keys.indexOf(key);};
+const SKIN={classic:{store:{ct_skin:String(skinIdx('classic'))},pro:false},playful:{store:{ct_skin:String(skinIdx('playful'))},pro:true}};
+const STATES=['home.home','home.discover-menu','home.discover-openings','play.setup','play.setup-bots','menu.menu-play-live','review.list-stored','review.summary-scrolled','review.moves-last','review.moves-ply5','review.moves-ply10','lesson.openings-list','lesson.practice-complete','puzzles.train-hint'];
+const ONLY=(process.env.CT_G290_ONLY||'').split(',').filter(Boolean);
+const GOOGLE=(x)=>x.t==='G'&&x.ink==='rgb(66, 133, 244)';
+const withTimeout=(p,ms,what)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(what+': timed out after '+ms+' ms')),ms))]);
+L.run(async()=>{
+  for(const geo of ['kunal761','se'])for(const sk of ['classic','playful']){const K=SKIN[sk];
+    for(const id of STATES){const tag=geo+' '+sk+' '+id;if(ONLY.length&&!ONLY.some(o=>tag.indexOf(o)>=0))continue;const [m,s]=id.split('.');const M=require('../drive/'+m);
+      const b=await L.launch({geo,name:'290',store:K.store,pro:K.pro});let r=null,err=null;
+      try{await b.open();await withTimeout(M.states[s](b),90000,id);await b.settle(800);await b.page.evaluate(COMP);r=await b.page.evaluate(LOW);}catch(e){err=String(e&&e.message||e).slice(0,160);}
+      L.say(!!r&&r.seen>0,tag+': TC-R530a DENOMINATOR reached, '+(r?r.seen:0)+' text elements read'+(err?' ('+err+')':''),r&&r.left);
+      const low=r?r.low.filter(x=>!GOOGLE(x)):null;
+      L.say(!!low&&low.length===0,tag+': TC-R530b no text under its line ('+(low?low.length:'?')+(low&&low.length?': '+low.slice(0,4).map(x=>'"'+x.t.slice(0,24)+'" '+x.ratio+':1 '+x.ink+' on '+x.bg+(x.ct?' ['+x.ct+']':'')).join('; '):'')+')',low);
+      if(r&&r.unsure&&r.unsure.length)L.note(tag+': unsure (not measured): '+r.unsure.map(x=>'"'+x.t.slice(0,16)+'" outside '+x.outside).join(', '));
+      await b.browser.close();}}
+});

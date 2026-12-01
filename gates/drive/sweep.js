@@ -37,19 +37,7 @@ const SMALL=`(()=>{const bd=[...document.querySelectorAll('div')].filter(d=>/rep
 // a hidden surface under a sheet, which no one can read anyway). A low reading whose text sits OUTSIDE the box of an ancestor
 // whose background the compositor used (a label drawn under its node, a positioned badge) is listed apart as `unsure`, never as low and
 // never as fine: the compositor walks the DOM, not the paint, so it measured that text against a surface it is not drawn on.
-const COMP=(()=>{try{const s144=fs.readFileSync(path.join(L.ROOT,'gates','regress','144-readable-everywhere.js'),'utf8');return new Function('return `'+/const COMP=`([\s\S]*?)`;\n/.exec(s144)[1]+'`')();}catch(e){return null;}})();
-const LOW=`(()=>{const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\\(8,/.test(d.style.gridTemplateColumns||''));let seen=0;const left={coords:0,off:0,covered:0,icons:0};const low=[];const unsure=[];
-  for(const el of document.querySelectorAll('body *')){if(el.closest('svg'))continue;const txt=[...el.childNodes].filter(c=>c.nodeType===3).map(c=>c.textContent).join('').trim();if(!txt)continue;
-    const r=el.getBoundingClientRect();if(r.width<=0||r.height<=0||r.bottom<=0||r.right<=0||r.left>=innerWidth||r.top>=innerHeight)continue;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||+cs.opacity===0||cs.display==='none')continue;
-    seen++;if(bd.some(g=>g.contains(el))&&/^[a-h1-8]$/.test(txt)){left.coords++;continue;}
-    if(!/[\\p{L}\\p{N}]/u.test(txt)){left.icons++;continue;}
-    const btn=el.closest('button,[role="button"]');if(btn&&(btn.disabled||btn.getAttribute('aria-disabled')==='true')){left.off++;continue;}
-    const cx=Math.min(innerWidth-1,Math.max(0,r.left+r.width/2)),cy=Math.min(innerHeight-1,Math.max(0,r.top+r.height/2));const h=document.elementFromPoint(cx,cy);if(h&&!(h===el||el.contains(h)||h.contains(el))){left.covered++;continue;}
-    const f=parseFloat(cs.fontSize),w=parseInt(cs.fontWeight,10)||400;const large=f>=24||(f>=18.66&&w>=700);const line=large?3:4.5;
-    let m=null;try{m=window.__ctCR(el);}catch(e){}if(!m||m.ratio>=line)continue;
-    let outside=null;{const tx=r.left+r.width/2,ty=r.top+r.height/2;for(let n=el.parentElement;n&&n!==document.body;n=n.parentElement){const ns=getComputedStyle(n);const painted=(ns.backgroundImage&&ns.backgroundImage!=='none')||!/rgba\\(\\d+, \\d+, \\d+, 0\\)|transparent/.test(ns.backgroundColor);if(!painted)continue;const q=n.getBoundingClientRect();if(tx<q.left||tx>q.right||ty<q.top||ty>q.bottom){outside=(n.getAttribute('data-ct')||n.tagName.toLowerCase());break;}if(/rgb\\(/.test(ns.backgroundColor)&&!/rgba/.test(ns.backgroundColor))break;}}
-    const c=el.closest('[data-ct]');(outside?unsure:low).push({outside,t:txt.slice(0,40),ratio:m.ratio,line,px:Math.round(f*10)/10,ct:c?c.getAttribute('data-ct'):null,ink:m.ink,inkEff:m.inkEff,bg:m.bg});}
-  return {seen,left,low,unsure};})()`;
+const {COMP,LOW}=require('../contrast');
 const want=process.env.CT_SWEEP_STATES?new Set(list('CT_SWEEP_STATES','')):null;
 const todo=[];
 for(const m of MODS){const M=require('./'+m);const S=M.states||{};for(const s of Object.keys(S)){const id=m+'.'+s;if(!want||want.has(id))todo.push({m,s,id,fn:S[s],signedOut:(M.signedOut||[]).includes(s)});}}
