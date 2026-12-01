@@ -2347,3 +2347,4 @@ never built is accepted the same way; that residual is
 | TC-R534h | US-R166 | Gate 293: the board at the demo's 2...Nc6, its end and practice. | The same top and width in all three (it never moves between the demo and practice) and the screen's width: 375 at kunal761, 320 at 320x568. | gate 293 | #554 |
 | TC-R534i | US-R166 | Gate 293, each run. | Zero app errors. | gate 293 | #554 |
 | TC-R534j | US-R166 | Gate 293 at kunal761 Classic: the King's Gambit at the demo's end. | The same screen: the same order top to bottom, one moves line, the count row naming Gambits & Traps. | gate 293 | #554 |
+| TC-R534k | US-R166 | Gate 293, the demo states: Now I'll try it. | The picture's amber, rgb(240,180,41), with dark ink at least 4.5 to 1 (9.9 built), in Classic and Playful alike - which also keeps Play the only blue control (card 70; it was the theme accent, blue in Classic). | gate 293 | #554 |

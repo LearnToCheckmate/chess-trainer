@@ -22,7 +22,9 @@
 //  g  the count row reads "Lesson 1 of M" (M the openings), its previous-lesson triangle switched off, both triangles NavTri and not blue;
 //     its next triangle opens lesson 2 (a different name, "Lesson 2 of M") and the previous triangle then brings back the Italian Game;
 //  h  the board does not move between the demo and practice, and keeps the screen's width (375 at kunal761, 320 at se);
-//  i  zero app errors.
+//  i  zero app errors;
+//  k  Now I'll try it is the picture's amber (240,180,41) with dark ink, at least 4.5 to 1, in both skins - which also keeps Play the only blue
+//     control (card 70; the lead's ruling: it was the theme accent, blue in Classic).
 // Plus TC-R534j at kunal761 Classic: a gambit's lesson is the same screen (the count row names Gambits & Traps).
 // KNOW ITS LIMIT: it drives the Italian Game (and the King's Gambit for j); other lessons share the code path, not this gate's eyes. Sideways
 // lessons are not this layout and are not asserted here.
@@ -35,6 +37,7 @@ const DEMO7=["Now I'll try it",'Back a move','Play or pause','Forward a move','F
 const DEMO5=["Now I'll try it",'Back a move','Play or pause','Forward a move','More for this lesson'];
 const PRAC=['Flip board','Hints','Try again','Analyze this line','More for this lesson'];
 const SHOTS=process.env.CT_Q116_SHOTS||'';
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return Math.round(((Math.max(x,y)+0.05)/(Math.min(x,y)+0.05))*100)/100;};
 const lum=(c)=>{const v=(String(c).match(/[\d.]+/g)||[]).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4));return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2];};
 const read=(b)=>b.page.evaluate(()=>{
   const R=(e)=>{if(!e)return null;const r=e.getBoundingClientRect();return {t:Math.round(r.top*10)/10,b:Math.round(r.bottom*10)/10,l:Math.round(r.left*10)/10,r:Math.round(r.right*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10};};
@@ -43,7 +46,7 @@ const read=(b)=>b.page.evaluate(()=>{
   const line=q('[data-ct="lesson-moves-line"]');
   const mv=line?[...line.querySelectorAll('[data-lm-ply]')].map(e=>{const r=e.getBoundingClientRect();return {k:+e.getAttribute('data-lm-ply'),st:e.getAttribute('data-lm-state'),san:(e.textContent||'').trim(),top:Math.round(r.top),color:getComputedStyle(e).color};}):[];
   const row=q('[data-ct="lesson-icon-row"]');
-  const btns=row?[...row.querySelectorAll('button')].map(x=>({n:x.getAttribute('aria-label')||'',...R(x)})):[];
+  const btns=row?[...row.querySelectorAll('button')].map(x=>({n:x.getAttribute('aria-label')||'',bg:getComputedStyle(x).backgroundColor,ink:getComputedStyle(x).color,...R(x)})):[];
   const prev=q('[data-ct="lesson-prev-lesson"]'),next=q('[data-ct="lesson-next-lesson"]');const inFoot=!!q('[data-ct="lesson-footer"] [data-ct="lesson-count-row"]');
   const tri=(e)=>{const s=e&&e.querySelector('svg[data-icon]');const p=s&&s.querySelector('polygon');return s?{icon:s.getAttribute('data-icon'),fill:p&&p.getAttribute('fill'),stroke:p&&p.getAttribute('stroke')}:null;};
   const close=q('[data-ct="lesson-close"]');const ctrls=[...document.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(x).visibility!=='hidden';});
@@ -85,6 +88,8 @@ L.run(async()=>{
         // g: on a short phone (under 700 tall) the count row is the More sheet's first row (the board is sacred), so it is read there
         if(r.fold){try{await b.page.click('[data-ct="lesson-footer"] button[aria-label="More for this lesson"]',{timeout:3000});await b.settle(500);const r2=await read(b);r.countTxt=r2.countTxt;r.prev=r2.prev;r.next=r2.next;
           await b.page.mouse.click(8,8);await b.settle(400);}catch(e){L.note(t+'the More sheet: '+String(e).slice(0,120));}}
+        if(!prac){const h=r.btns.find(x=>x.n==="Now I'll try it");const cr=h?ratio(h.bg,h.ink):0;
+          L.say(!!h&&/^rgb\(240, 180, 41\)$/.test(h.bg)&&cr>=4.5,t+'TC-R534k Now I\'ll try it is the picture\'s amber with dark ink in every skin ('+(h&&h.bg)+' / '+(h&&h.ink)+', '+cr+':1, at least 4.5) - which also keeps Play the only blue (card 70)',h);}
         const nT=r.next&&r.next.tri,pT=r.prev&&r.prev.tri;
         L.say(/^Lesson 1 of \d{2,3}\b/.test(r.countTxt)&&/Openings/.test(r.countTxt)&&!!r.prev&&r.prev.dis&&!!r.next&&!r.next.dis&&/^Next lesson: /.test(r.next.lab||'')&&!!nT&&nT.icon==='nav-right'&&nT.fill==='none'&&/^#fff/i.test(nT.stroke||'')&&!!pT&&pT.icon==='nav-left'&&r.next.w>=44,
           t+'TC-R534g ('+(r.fold?'in the More sheet, a short phone':'under the icon row')+') "'+r.countTxt+'", previous switched off ('+(r.prev&&r.prev.dis)+'), next "'+(r.next&&r.next.lab)+'", both NavTri, hollow and white ('+JSON.stringify(nT)+')');
