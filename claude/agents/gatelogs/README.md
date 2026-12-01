@@ -113,4 +113,11 @@ related `jobs/no-push-authority-tool-can-see-which-fontconfig-produced-a-gate-lo
 `decisions/an-off-calibration-suite-may-not-push-2026-10-27` governs whether a NEW suite may push; it does not
 say what an archived log may be cited for. One live citation of this kind, found at #549 by grepping
 `gates/regress/*.js` for archived log names below 485: `gates/regress/26-invariants.js` (search `451-all-RED.log`)
-identifies the element behind a pinned height at short375 from that pre-#485 log.
+identifies the element behind a pinned height at short375 from that pre-#485 log. **SINCE #554 THAT CITATION HAS A
+POST-#485 SOURCE BESIDE IT:** `551c-all.log` (fontconfig `gates/fonts.conf` -> DejaVu Sans, playwright 1.63.0, chromium
+157.0.8103.78), search `invariant 3, short375: height(s) 31 come ONLY`, names the same element on the current instrument
+(31px there, not 16 - the exclusion is keyed by the label, so the height moving changes nothing). Re-swept at #554 over
+`gates/regress/*.js` for every archived log name below 485: the other hits (`26-invariants.js` `423-all.log`,
+`81-gatelog-covers-shipped-bundle.js`, `219-case-row-counts-match-their-log.js`, `249-gallery-walk-...js` `451-all.log`)
+cite a log for what it CONTAINS (assertion ids, PASS lines, footers), not as the calibration of a text-derived number,
+so no live gate's pinned number now rests on a pre-#485 log alone. The policy question above is still the orchestrator's.

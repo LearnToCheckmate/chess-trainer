@@ -1992,6 +1992,11 @@ L.run(async()=>{
     // element with a pin justified by another. A height contributed ONLY by a responsive-label control is therefore printed
     // and not compared; a height that ALSO has a non-responsive member (320's 16 is Roadmap and Try again together) is still
     // compared. The glyph is not unguarded: invariant 2's PIN_ROWS pins the practice row's heights at every geometry.
+    // THE IDENTIFICATION ON A LOG THAT RECORDS ITS FACE [#554 B3; jobs/the-harness-has-two-font-regimes-and-no-archived-log-
+    // can-say-which-one-produced-it-2026-10-06]: 451-all-RED.log is pre-#485 and cannot say which font measured it. The same
+    // element is named on 551c-all.log (fontconfig: gates/fonts.conf -> "DejaVu Sans", playwright 1.63.0, chromium
+    // 157.0.8103.78; bundle dd8b009fc3f8), search 'invariant 3, short375: height(s) 31 come ONLY': at short375 the bare-glyph
+    // "Try again" reads 31px there, not 16, and the exclusion still holds because it is keyed by LABEL, not by height.
     const RESPONSIVE_ICON_LABELS=['Try again'];
     const respOnly=iconKeys.filter(k=>[...ivIcon[String(k)]].every(l=>RESPONSIVE_ICON_LABELS.includes(l)));
     if(respOnly.length) L.note('    invariant 3, '+g+': height(s) '+respOnly.join(', ')+' come ONLY from a responsive-label control ('+RESPONSIVE_ICON_LABELS.join(', ')+') and are printed, not compared [#545]');
