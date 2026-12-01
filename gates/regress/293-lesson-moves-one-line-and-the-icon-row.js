@@ -26,6 +26,7 @@
 // Plus TC-R534j at kunal761 Classic: a gambit's lesson is the same screen (the count row names Gambits & Traps).
 // KNOW ITS LIMIT: it drives the Italian Game (and the King's Gambit for j); other lessons share the code path, not this gate's eyes. Sideways
 // lessons are not this layout and are not asserted here.
+// CONTROL-RECORD: 33b2b008 2026-12-01 total=134 red=121 scope=trial:fcb228ea9ec7 how=#554 item 116: THE TREE BEFORE THE CHANGE (aec6e635's chess.jsx, src cd337accb349: the note box above the board, Now I'll try it and Flip under it, the several-line MOVES box, Close in the foot, no count row) - TC-R534a..g red at both phones and both skins (no top row, no moves line, no count row; Close not first; the row's order), TC-R534j red; TC-R534h and TC-R534i green there, the board being 375 and 320 on that tree too, which is the lead's 'same board as today' check. The fix 134/0 (trial a07b4ad23cc8)
 const L=require('../lib');const D=require('../drive/lesson');const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(process.env.CT_SRC||path.join(L.ROOT,'chess.jsx'),'utf8');
 const skinIdx=(key)=>{const a=src.indexOf('const SKINS=[');const keys=[...src.slice(a,src.indexOf('\n];',a)).matchAll(/\{ key:'([a-z]+)'/g)].map(m=>m[1]);return keys.indexOf(key);};
