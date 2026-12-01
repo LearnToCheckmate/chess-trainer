@@ -3569,7 +3569,12 @@ function drillRankWarm(pos,onDone){
   return ()=>{stop=true;};
 }
 const DRILL_ACCEPT=['Brilliant','Best','Excellent'];   /* Kunal's design: accept and reveal at Excellent or better; Good does NOT reveal */
-/* #549 item (97) SHIPS SWITCHED OFF, AS job (28) SHIPPED ITS RULE (BRIL_RULE_DEFAULT). Job (106) measured the grader above
+/* DEAD PATH - DO NOT SWITCH ON [#554, docs/run-answers orchestrator-B15-RULE-50-2026-12-01; jobs/drill-grading-uses-a-shallow-local-search-2026-10-01].
+   The local quick grade - DRILL_GRADE, DRILL_GRADE_DEFAULT, gradeDrillMove, drillRankWarm and the ct_drill_grade switch - FAILED MEASUREMENT
+   (84.8% disagreement with the deep review, below) and must not be switched on, on any device. The drill takes its accepts and bands from
+   the deep review's alt2 stored on the card (see the comment at 'the deep review's, stored on the card at capture'). Deleting this path,
+   with gate 17's drill-grade arithmetic (its control record kept), is its own job for batch 16; it is kept here only until then.
+   #549 item (97) SHIPS SWITCHED OFF, AS job (28) SHIPPED ITS RULE (BRIL_RULE_DEFAULT). Job (106) measured the grader above
    over 30 of Kunal's games, 132 drill cards (gates/measure-drill-grade-disagreement.js, 13e1513): the depth-3 grade
    disagrees with the review's label on 112 of 132 (84.8%), and where the trust check passes 38 of 95 moves the deep
    review called a Mistake or a Blunder grade Excellent or better - so a player trying an equally bad alternative could
