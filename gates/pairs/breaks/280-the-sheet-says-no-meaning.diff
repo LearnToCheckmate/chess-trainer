@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 80c2ca48..a2aee59b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13488,7 +13488,7 @@ function AppMain(){
+             const extra=all.length===0&&sel.length===0?[...FOL,...CL]/* q2: with none of his own, Practice all is everything on offer */:[...extraF,...(selC.length?CL.filter(c=>brilKinds(c).some(k=>selC.indexOf(k)>=0)).map(c=>({...c,_kind:brilKinds(c).find(k=>selC.indexOf(k)>=0)}))/* #554 n108: a famous card dealt under a kind he picked names THAT kind (the King hunt deck's Lasker card is primarily a queen sacrifice) */:[])];
+             const n=all.filter(keep).length+extra.length;
+             /* #554 n108 (jobs/every-brilliant-kind-says-what-it-means-in-one-plain-sentence-in-the-kinds-sheet-and-on-each-card-2026-11-22): a kind picked on a shelf says what it means, one line under that shelf's chips */
+-            const kindMeans=(pre)=>{const ks=ORDK.filter(kd=>sel.indexOf(pre+kd)>=0&&BRIL_KIND_MEANING[kd]);return ks.length?(<div data-ct="bril-kind-means" style={{marginTop:6,display:'flex',flexDirection:'column',gap:4}}>{ks.map(kd=>(<div key={kd} data-ct="bril-kind-mean" data-kd={kd} style={{fontSize:13.5,lineHeight:1.35,color:'rgba(255,255,255,.85)'}}><span style={{fontWeight:800,color:'#fff'}}>{(BRIL_KIND_NAME[kd]||kd)+': '}</span>{BRIL_KIND_MEANING[kd]}</div>))}</div>):null;};
++            const kindMeans=(pre)=>{const ks=ORDK.filter(kd=>sel.indexOf(pre+kd)>=0&&BRIL_KIND_MEANING[kd]);return false?(<div data-ct="bril-kind-means" style={{marginTop:6,display:'flex',flexDirection:'column',gap:4}}>{ks.map(kd=>(<div key={kd} data-ct="bril-kind-mean" data-kd={kd} style={{fontSize:13.5,lineHeight:1.35,color:'rgba(255,255,255,.85)'}}><span style={{fontWeight:800,color:'#fff'}}>{(BRIL_KIND_NAME[kd]||kd)+': '}</span>{BRIL_KIND_MEANING[kd]}</div>))}</div>):null;};
+             const tog=(k)=>setBrilLib(b=>{const cur=(b&&b.sel)||[];return {...b,sel:cur.indexOf(k)>=0?cur.filter(x=>x!==k):(cur.length>=BRIL_LIB_MAX?cur:[...cur,k])};});
+             const ORDK=[...BRIL_MOTIF_ORDER,'sacrifice'];
+             const clK=ORDK.map(kd=>[kd,CL.filter(c=>brilKinds(c).indexOf(kd)>=0).length,!mineK.has(kd)]).filter(x=>x[1]>0).sort((a,b)=>(b[2]?1:0)-(a[2]?1:0));
