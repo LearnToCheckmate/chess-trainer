@@ -1936,7 +1936,7 @@ JS
     if grep -q '^SC-FOOTER-OK$' "$d/out" && ! grep -q 'command not found' "$d/out" && grep -q '^RAN_AS=\.gates-run-self-' "$d/out"; then echo PROTECTED; else echo CORRUPTED; fi
     echo "LEFT=$(ls -a "$d" | grep -c '^\.gates-run-')"
   }
-  st SC0-the-self-copy-block-was-cut-out-of-this-file "$( [ -n "$sc_blk" ] && printf '%s\n' "$sc_blk" | grep -q 'exec env CT_GATES_SELFCOPY=' && echo yes || echo no )" yes
+  st SC0-the-self-copy-block-was-cut-out-of-this-file "$( [ -n "$sc_blk" ] && grep -q 'exec env CT_GATES_SELFCOPY=' <<<"$sc_blk" && echo yes || echo no )" yes
   sc_a="$(sc_run with '')"; sc_b="$(sc_run with CT_GATES_NO_COPY=1)"; sc_c="$(sc_run without '')"
   st SC1-a-mid-run-edit-cannot-reach-a-run-from-its-self-copy "$(printf '%s\n' "$sc_a" | head -1)" PROTECTED
   st SC2-control-CT_GATES_NO_COPY-1-is-corrupted-by-the-same-edit "$(printf '%s\n' "$sc_b" | head -1)" CORRUPTED
