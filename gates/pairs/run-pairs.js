@@ -9,6 +9,7 @@
 //   node gates/pairs/run-pairs.js --job <id>      one job, from gates/pairs/jobs/<id>.json
 //   node gates/pairs/run-pairs.js --all           every job in gates/pairs/jobs/
 //   node gates/pairs/run-pairs.js --selftest      the machine's own test (fixture gates, no browser, well under 10 minutes)
+//   node gates/pairs/run-pairs.js --apply-check   every break of every job applies to the base, nothing built or run (seconds)
 //   options: --base <ref> (default HEAD: the COMMITTED tree is what is graded, never uncommitted edits), --keep (leave the
 //            worktrees for a look), --flip <1-4> (selftest only: reverse one expectation, which must turn it red),
 //            --only <real|break-name,...> (run only those tries of a job; a partial run is never CHECKED, see below)
@@ -27,8 +28,8 @@ const BUILD_INPUTS=/^(chess\.jsx|gates\/entry\.jsx)$/;   // what gates/build.sh 
 const ERR_RE=/\b(error|exception|cannot|could not|not found|missing|threw|throws?|ENOENT|TypeError|ReferenceError|SyntaxError|RangeError|timed? ?out|unhandled|refused|crash(ed)?)\b/i;
 const SCRUB=['CT_APP','CT_PIN','CT_EXPECT','CT_SHOTS','CT_OUT','CT_INPUTS_OUT','GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_OBJECT_DIRECTORY'];
 
-function args(argv){const o={_:[]};for(let i=0;i<argv.length;i++){const a=argv[i];if(a==='--all'||a==='--selftest'||a==='--keep')o[a.slice(2)]=true;
-  else if(a==='--job'||a==='--base'||a==='--flip'||a==='--only')o[a.slice(2)]=argv[++i];else o._.push(a);}return o;}
+function args(argv){const o={_:[]};for(let i=0;i<argv.length;i++){const a=argv[i];if(a==='--all'||a==='--selftest'||a==='--keep'||a==='--apply-check')o[a.slice(2)]=true;
+  else if(a==='--job'||a==='--base'||a==='--flip'||a==='--only'||a==='--jobs-dir')o[a.slice(2)]=argv[++i];else o._.push(a);}return o;}
 const sh=(cmd,a,opt)=>cp.spawnSync(cmd,a,Object.assign({encoding:'utf8',maxBuffer:256*1024*1024},opt||{}));
 const git=(a,cwd)=>sh('git',a,{cwd:cwd||ROOT});
 const rel=p=>path.relative(ROOT,p);
@@ -212,9 +213,35 @@ function selftest(opt){
   out.push(ok?'SELFTEST OK':'SELFTEST FAILED');console.log(out.join('\n'));return ok;
 }
 
+// ── THE STANDING APPLY CHECK [#554, jobs/pairs-break-patches-go-stale-as-later-merges-move-their-context-2026-11-24] ──────────
+// A break is cut against one tree and merges since move its context, so at the landing head run-pairs reads ERROR (the patch does
+// not apply) instead of CHECKED or BLIND. #553 re-cut 19 by hand. This asks the question for EVERY break of EVERY job in seconds,
+// building nothing: one worktree of the base, `git apply --check` per break, plus a check that the patch would change something.
+// STALE and EMPTY are red; a job file that does not load is red; no breaks at all is red (a check over nothing passes nothing).
+// Run it after the last merge of a batch, before THE PRE-CHECK; exit 0 only when every break applies.
+function applyCheck(o){
+  const jd=o['jobs-dir']?path.resolve(o['jobs-dir']):path.join(HERE,'jobs');const base=o.base||'HEAD';
+  const files=fs.readdirSync(jd).filter(f=>f.endsWith('.json')).sort().map(f=>path.join(jd,f));
+  const t=mkTree(base,'apply-check');if(t.err){console.log('APPLY CHECK ERROR '+t.err);return false;}
+  let n=0;const bad=[];
+  try{for(const f of files){let j;try{j=loadJob(f);j._root=o['jobs-dir']?path.dirname(jd):HERE;}catch(e){bad.push('UNREADABLE '+path.basename(f)+': '+trim(e.message,120));continue;}
+      if(j._bad.length){bad.push('BADJOB '+path.basename(f)+': '+j._bad.join('; '));continue;}
+      for(const b of j.breaks){n++;const p=patchPath(j,b);
+        if(!fs.existsSync(p)){bad.push('MISSING '+j.job+' / '+b.name+': '+rel(p));continue;}
+        const c=git(['apply','--check','--whitespace=nowarn',p],t.dir);
+        if(c.status!==0){bad.push('STALE '+path.basename(f,'.json')+' / '+b.name+': '+trim((c.stderr||c.stdout).split('\n')[0],150));continue;}
+        const st=git(['apply','--numstat','--whitespace=nowarn',p],t.dir);const ch=String(st.stdout||'').split('\n').reduce((k,l)=>{const m=/^(\d+)\t(\d+)\t/.exec(l);return k+(m?(+m[1])+(+m[2]):0);},0);if(ch===0)bad.push('EMPTY '+path.basename(f,'.json')+' / '+b.name+': the patch changes nothing');}}}
+  finally{rmTree(t.dir,false);}
+  bad.forEach(x=>console.log(x));
+  const ok=n>0&&bad.length===0;
+  console.log((ok?'APPLY CHECK OK':'APPLY CHECK RED')+': '+n+' breaks over '+files.length+' job files at '+base+' ('+git(['rev-parse','--short=8',base]).stdout.trim()+'), '+bad.length+' red'+(n===0?' (no breaks found: a check over nothing is red)':''));
+  return ok;
+}
+
 function main(){
   const o=args(process.argv.slice(2));fs.mkdirSync(LOGS,{recursive:true});
   if(o.selftest){process.exit(selftest(o)?0:1);}
+  if(o['apply-check']){process.exit(applyCheck(o)?0:1);}
   let files=[];const jd=path.join(HERE,'jobs');
   if(o.all)files=fs.readdirSync(jd).filter(f=>f.endsWith('.json')).sort().map(f=>path.join(jd,f));
   else if(o.job){const f=path.join(jd,o.job.replace(/\.json$/,'')+'.json');if(!fs.existsSync(f)){console.error('no job file '+rel(f));process.exit(1);}files=[f];}

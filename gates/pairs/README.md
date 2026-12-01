@@ -17,7 +17,15 @@ It runs apart from the full suite: `gates/gates.sh` does not call it, and it cha
 node gates/pairs/run-pairs.js --job <id>     # one job, gates/pairs/jobs/<id>.json
 node gates/pairs/run-pairs.js --all          # every job in gates/pairs/jobs/
 node gates/pairs/run-pairs.js --selftest     # the machine's own test: fixture gates, no browser, about 10 seconds
+node gates/pairs/run-pairs.js --apply-check  # every break of every job still applies to the base: nothing built or run, ~6 s
 ```
+
+**Run `--apply-check` after the last merge of a batch, before THE PRE-CHECK** (#554). A break is cut against one tree and later
+merges move its context, so at the landing head the job reads ERROR instead of CHECKED; #553 re-cut 19 by hand and #554 found 19
+more stale on its own fixes. It prints one `STALE`, `EMPTY`, `MISSING` or `BADJOB` line per bad break and exits 0 only when every
+break applies (and there is at least one). Re-cut a STALE break with the SAME mutation (the same `+`/`-` lines where the code still
+has them) and re-run its job. Its controls: `bash gates/pairs/selftest/apply-check-selftest.sh` (5 arms; `--jobs-dir <dir>` points
+it at another jobs dir).
 
 Options: `--base <ref>` grades that commit (default `HEAD`); `--keep` leaves the worktrees under `gates/pairs/.work/`;
 `--only real,<break>` runs some tries only (the job then reads PARTIAL at best, never CHECKED);
