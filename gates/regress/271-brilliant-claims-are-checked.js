@@ -26,6 +26,7 @@
 // CONTROL-RECORD: dbc3abc6 2026-12-01 total=23 red=12 scope=pairs:explanation-claims-are-checked-before-they-are-shown-2026-12-01--554 how=break every-take-is-refused: the Opera Game, the BRIL_CLASSICS cards, the rook-on-f1 control and the classics count red
 // CONTROL-RECORD: dbc3abc6 2026-12-01 total=7 red=3 scope=pairs:the-brilliant-rule-does-not-grade-famous-brilliant-moves-brilliant-2026-11-19--554 how=break an-attacked-piece-counts-as-lost (clause E without the safe-square test): TC-R490c's three famous moves red
 // CONTROL-RECORD: dbc3abc6 2026-12-01 total=7 red=3 scope=pairs:the-brilliant-rule-does-not-grade-famous-brilliant-moves-brilliant-2026-11-19--554 how=break the-piece-left-is-priced-net: TC-R490b's three 21.Rxa8 lines red
+// CONTROL-RECORD: 9e2fb486 2026-12-01 total=34 red=22 scope=env:CT_SRC=chess.jsx-of-a4182f6e-md5-7c9b0ced4ccc how=#554 B3, TC-R490f re-pinned to the 64 MB re-recording of kunal-40-evals.json (21 Brilliants at this tree): the tree before the take test, on the new recording - TC-R490f red on both lines (the checker line and the re-pinned 21-with-7...Nxe5-gone line: 7...Nxe5 Brilliant and 10...Bxa2 absent at that tree), 22 red as on the 16 MB recording; this tree 34 pass / 0 fail
 const L=require('../lib');
 const E=require('../engine-extract.js');
 const M=require('../measure-brilliant-554.js');
@@ -111,13 +112,18 @@ L.run(async()=>{
   // ── f. THE MEASURE OVER HIS OWN GAMES (item 83 part 3): Brilliant sentences that fail the checker, driven to zero ─────────────
   {const K=M.corpusK();const fails=K.rows.filter(x=>/CLAIM FAILS|claim ERR/.test(x));
    L.say(K.plies===2405,'TC-R490f PRECONDITION his 39 games replay with their recorded numbers ('+K.plies+' plies)');
-   L.say(K.rows.length>0&&fails.length===0,'TC-R490f over his own games no Brilliant sentence fails the checker ('+fails.length+' of '+K.rows.length+'; on the tree before #554 B3 it was 2 of 20)',fails);
+   L.say(K.rows.length>0&&fails.length===0,'TC-R490f over his own games no Brilliant sentence fails the checker ('+fails.length+' of '+K.rows.length+'; on the tree before #554 B3 it was 2 of 20 on the 16 MB recording, 1 of 21 on the 64 MB one)',fails);
    /* PINNED WITH THE MEASURED REASON (gates/measure-brilliant-554.js, chess.jsx 7c9b0ced4ccc before, d8bb82a95f9b after): 20 Brilliants
       before, 19 after. Two leave because taking the piece loses more than it wins - 174150686016 7...Nxe5 (Nxe5 Nxe5 Bxd1: the queen) and
       996009534 36.Bh6+ (the take loses 5 for 3) - and one arrives with the capture pricing, 174109203248 10...Bxa2 (the d6 bishop left,
       3 less the pawn taken). Nothing else in his games moves. */
    const has1=(s)=>K.rows.some(x=>x.indexOf(s)>=0);
-   L.say(K.rows.length===19&&!has1('174150686016 7...Nxe5')&&!has1('996009534 36.Bh6+')&&has1('174109203248 10...Bxa2'),'TC-R490f his games: 19 Brilliants (20 before): 7...Nxe5 and 36.Bh6+ leave on the take test, 10...Bxa2 arrives on the capture pricing',K.rows);}
+   /* RE-PINNED #554 B3 (jobs/a-long-endgame-position-takes-90-to-160-seconds-at-the-reviews-depth-16-2026-11-25): kunal-40-evals.json was re-recorded
+      at the review's 64 MB table (his q10 answer B; 1934 of 2445 recorded evaluations moved). On the 16 MB recording this read 19 (20 before the
+      take test): 7...Nxe5 and 36.Bh6+ left, 10...Bxa2 arrived. On the 64 MB recording: 21 at this tree and 21 on the tree before (a4182f6e) -
+      7...Nxe5 still leaves on the take test and 10...Bxa2 still arrives; 36.Bh6+ is not Brilliant on the 64 MB numbers at either tree, and
+      16.Bd4 (174109203248) and 17...Qf5 (174188369534) are Brilliant at both. */
+   L.say(K.rows.length===21&&!has1('174150686016 7...Nxe5')&&!has1('996009534 36.Bh6+')&&has1('174109203248 10...Bxa2'),'TC-R490f his games: 21 Brilliants (21 before, on the 64 MB recording): 7...Nxe5 leaves on the take test, 10...Bxa2 arrives on the capture pricing, 36.Bh6+ is Brilliant at neither',K.rows);}
 
   // ── g. the famous games and the chess.com Brilliants: nothing lost by accident ─────────────────────────────────────────────
   {const Cc=await M.corpusC(false);const F=M.corpusF();

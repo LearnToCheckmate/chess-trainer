@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0c054179..3f7d2d0a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3693,7 +3693,7 @@ const revCacheKey=(base,lv)=>{const l=revLevel(lv);return l>0?(base+'-d'+(16+REV
+ const gdepthAll=()=>{try{const o=JSON.parse(localStorage.getItem('ct_gdepth')||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}};
+ /* #554, jobs/a-long-endgame-position-takes-90-to-160-seconds-at-the-reviews-depth-16-2026-11-25, his q10 answer B (1 Dec): the review engines' table,
+    pool and single-worker path alike. Measured at 16 MB vs 64 on game 29 of kunal-40: 196 s vs 118 s, 86 of 104 evaluations and 15 grades moved. */
+-const REVIEW_HASH_MB=64;
++const REVIEW_HASH_MB=16;
+ const GRADE_VER=(BRIL_RULE===3?4:BRIL_RULE===2?2:1)+(GRADES2?10:0);   /* #554 (his q9 answer A, 1 Dec): rule 3 counts 4 since #554's take test and claim checker changed what it grades (seat B3, items 83/84/109), so every saved review re-grades once and shows its changes the next time it is opened - 14 by default. ONE bump for both of #554's grade changes (his q10 note: 'not twice'): the 64 MB table (REVIEW_HASH_MB) changes new searches only; saved reviews re-grade from their cached evaluations. */   // #550 items (17) and (20): the ones digit is the brilliant rule (3 rule 3, the default; 2 the #549 rule; 1 the old one), plus 10 with item (20)'s grades on - so 13 by default
+ const gradeVerOf=(st)=>(st&&st.gv!==undefined)?st.gv:1;
+ /* A cached tally is usable when its grading version is the current one. A src:'review' tally is ALSO left
