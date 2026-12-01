@@ -24,6 +24,7 @@
 // CONTROL-RECORD: 76d9e736 2026-11-19 total=64 red=19 scope=trial:6bfadae53cbc how=batch 13 break C (g168-shelf-does-not-read-the-line.diff): brilKinds withholds the line, so King hunt, Deflection, Drawing the king out and Clearance vanish from the shelf - node TC-R233g, and TC-R233i, j, l, m at both sizes red
 // CONTROL-RECORD: 76d9e736 2026-11-19 total=64 red=4 scope=trial:40c573dddcd1 how=batch 13 control D (not a pairs break): the Practice button scrolls away with the shelves (the sheet scrolls as one box) - both TC-R233k button lines red at both sizes (button at 923-971 of 761, 952-1000 of 568)
 // CONTROL-RECORD: 76d9e736 2026-11-19 total=64 red=2 scope=trial:e922f8502f5f how=batch 13 control E (not a pairs break): starting a deck writes the famous cards into his own stored list - TC-R233m 'the famous moves are not his' red at both sizes (6 stored, 4 of theirs)
+// CONTROL-RECORD: ecc1f082 2026-12-01 total=69 red=4 scope=trial:5353187a8ec5 how=#554 n100: the tree before (a solved brilliant card draws no badge) - both TC-R233s lines red at kunal761 and se (no badge read); the other 65 green
 const L=require('../lib');
 const E=require('../engine-extract.js');
 const M=require('../make-brilliancy-classics.js');
