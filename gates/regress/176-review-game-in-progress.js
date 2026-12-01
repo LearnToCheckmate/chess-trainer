@@ -75,8 +75,9 @@ const inProg=(S,u)=>S.hits.filter(h=>/\/pub\/player\/[^/]+\/games$/.test(h.u)&&(
 const toMove=(S)=>S.hits.filter(h=>/\/games\/to-move/.test(h.u)).length;
 const pages=(S)=>S.hits.filter(h=>!/^https:\/\/api\.chess\.com\/pub\//.test(h.u)).length;
 const read=(b)=>b.page.evaluate(()=>{const q=e=>{const x=e.getBoundingClientRect();return {l:x.left,t:x.top,r:x.right,b:x.bottom,w:x.width,h:x.height};};const body=document.body.innerText||'';
-  // a game in progress is found by its players' names in a button's text, whatever hook it carries
-  const btns=[...document.querySelectorAll('button')].filter(e=>e.getBoundingClientRect().width>0);
+  // a game in progress is found by its players' names in a button's text, whatever hook it carries (a button or, since #554 gave each card a
+  // depth button inside it, a div with a button's role, as the finished cards are)
+  const btns=[...document.querySelectorAll('button,[role="button"]')].filter(e=>e.getBoundingClientRect().width>0);
   const rowOf=(re)=>{const e=btns.find(x=>re.test((x.innerText||'').replace(/\s+/g,' ')));if(!e)return null;const texts=[...e.querySelectorAll('span')].map(s=>({t:s.textContent.trim(),fs:parseFloat(getComputedStyle(s).fontSize),cut:s.scrollWidth>s.clientWidth+1,ell:getComputedStyle(s).textOverflow==='ellipsis'}));
     return {text:(e.innerText||'').replace(/\s+/g,' ').trim(),rect:q(e),texts,off:e.getAttribute('aria-disabled')==='true'};};
   const sec=document.querySelector('[data-ct="live-section"]');const rv=window.__ctReview;const sum=document.querySelector('[data-ct="rev-summary"]');
@@ -104,7 +105,7 @@ const stripCount=(b)=>b.page.evaluate(()=>{const s=document.querySelector('[data
 // are inside it, above the first finished game - they scroll with his games, as batch 14 built it. Until #553 it read the box's scroller
 // height and asserted the page did not scroll.
 const boxRead=(b)=>b.page.evaluate(()=>{const box=document.querySelector('[data-ct="glist-box"]');const row=document.querySelector('[data-ct="game-row"]');
-  const live=[...document.querySelectorAll('button')].find(e=>/moves played/.test(e.innerText||''));
+  const live=[...document.querySelectorAll('button,[role="button"]')].find(e=>/moves played/.test(e.innerText||''));
   if(!box)return {top:null,flat:null,liveIn:null};const q=box.getBoundingClientRect();
   return {top:Math.round(q.top*10)/10,flat:box.scrollHeight<=box.clientHeight+1,oy:getComputedStyle(box).overflowY,liveIn:live?(box.contains(live)&&!!row&&live.getBoundingClientRect().bottom<=row.getBoundingClientRect().top+0.5):null};});
 // THE SUMMARY'S IN-PROGRESS WORDS, found by what they say (no hook): the moves ("In progress ... so far") and the time it was checked
@@ -140,12 +141,12 @@ async function blockK(){
   await b.open();await b.tile('Review');
   L.say(REC.games.length===2,tag+' PRECONDITION the recorded response holds two games in progress ('+REC.games.length+')');
   const rowTxt=(r,re)=>{const e=(r._rows||[]).find(t=>re.test(t));return e||null;};
-  const rd=async()=>{const r=await read(b);r._rows=await b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(e=>e.getBoundingClientRect().width>0).map(e=>(e.innerText||'').replace(/\s+/g,' ').trim()));return r;};
+  const rd=async()=>{const r=await read(b);r._rows=await b.page.evaluate(()=>[...document.querySelectorAll('button,[role="button"]')].filter(e=>e.getBoundingClientRect().width>0).map(e=>(e.innerText||'').replace(/\s+/g,' ').trim()));return r;};
   let r0=null,ok0=false;for(let i=0;i<25;i++){r0=await rd();if(REC_GAMES.every(g=>rowTxt(r0,g.re)))break;await b.settle(1000);}
   const rows=REC_GAMES.map(g=>rowTxt(r0,g.re));
   L.say(r0.games>=1&&inProg(S,'kunal2023').length>=1,tag+' DENOMINATOR the Review screen is up with his finished game ('+r0.games+') and chess.com was asked for his games in progress ('+inProg(S,'kunal2023').length+')',{requests:S.hits.map(h=>h.u.replace('https://api.chess.com/pub/player/',''))});
   REC_GAMES.forEach((g,i)=>L.say(!!rows[i]&&/Daily/.test(rows[i])&&new RegExp('\\b'+Math.ceil(g.np/2)+' moves played\\b').test(rows[i])&&rows[i].indexOf(g.turn)>=0,tag+' recorded game '+(i+1)+' is listed by its players\' names, Daily, '+Math.ceil(g.np/2)+' moves played ('+g.np+' plies; #554 counts moves as Chess.com does), '+g.turn+': "'+(rows[i]||'absent')+'"',{row:rows[i]}));
-  let tapped=false;try{const el=b.page.locator('button',{hasText:REC_GAMES[0].re}).first();await el.evaluate(e=>e.scrollIntoView({block:'center'}));await b.settle(400);const bx=await el.boundingBox();const cx=bx.x+bx.width/2,cy=bx.y+bx.height/2;
+  let tapped=false;try{const el=b.page.locator('button,[role="button"]',{hasText:REC_GAMES[0].re}).first();await el.evaluate(e=>e.scrollIntoView({block:'center'}));await b.settle(400);const bx=await el.boundingBox();const cx=bx.x+bx.width/2,cy=bx.y+bx.height/2;
     const hit=await el.evaluate((e,p)=>{const h=document.elementFromPoint(p[0],p[1]);return !!h&&e.contains(h);},[cx,cy]);if(hit){await b.page.mouse.click(cx,cy);tapped=true;}}catch(e){L.note(tag+' tap: '+String(e).replace(/\s+/g,' ').slice(0,200));}
   const w=await until(b,r=>r.summary&&r.plies!=null,180000);const r=w.r;
   L.say(tapped&&w.ok&&r.plies===46&&/opponent-fixture vs Kunal2023/i.test(r.sumText)&&/In progress/.test(r.sumText)&&/\b23 moves so far/.test(r.sumText),tag+' a tap on recorded game 1 opens its review: '+r.plies+' plies graded, the summary "'+r.sumText.slice(0,120)+'"',{tapped,ok:w.ok,plies:r.plies});
@@ -185,7 +186,7 @@ L.run(async()=>{
       L.say(!WAITS.test(r0.B.text)&&!WAITS.test(r0.C.text)&&!WAITS.test(r0.A.text)&&/Daily/.test(r0.B.text)&&/\b2 moves played\b/.test(r0.B.text)&&/White to move/.test(r0.B.text)&&!r0.B.off&&/Daily/.test(r0.C.text)&&/\b1 move played\b/.test(r0.C.text)&&/White to move/.test(r0.C.text)&&!r0.C.off,tag+' TC-R247d TC-R261 OWN GAME LIVE: each game one of his accounts plays in reads like any game in progress, with no wait line - the one that came in on the friend\'s list ("'+r0.B.text+'") and the one from his own ("'+r0.C.text+'")',{B:r0.B.text,C:r0.C.text,A:r0.A.text});
       for(const [k,re,nm,np,r4] of [['B',/gatefriend vs GateMe/,/gatefriend vs GateMe/i,4,['3P4','2PP4']],['C',/GateMe vs OtherPerson/,/GateMe vs OtherPerson/i,2,['2P5']]]){
         const p0=(await read(b)).pos.length;
-        let tapped=false;try{const el=b.page.locator('button',{hasText:re}).first();await el.evaluate(e=>e.scrollIntoView({block:'center'}));await b.settle(400);const bx=await el.boundingBox();const cx=bx.x+bx.width/2,cy=bx.y+bx.height/2;
+        let tapped=false;try{const el=b.page.locator('button,[role="button"]',{hasText:re}).first();await el.evaluate(e=>e.scrollIntoView({block:'center'}));await b.settle(400);const bx=await el.boundingBox();const cx=bx.x+bx.width/2,cy=bx.y+bx.height/2;
           const hit=await el.evaluate((e,p)=>{const h=document.elementFromPoint(p[0],p[1]);return !!h&&e.contains(h);},[cx,cy]);   // the row itself is under the finger (Playwright's own click refuses an aria-disabled button)
           if(hit){await b.page.mouse.click(cx,cy);tapped=true;}else L.note('tap '+k+': the row is not what is under its own centre');}catch(e){L.note('tap '+k+': '+String(e).replace(/\s+/g,' ').slice(0,300));}
         const wk=await until(b,r=>r.summary&&r.plies!=null,150000);const r=wk.r;const mine=r.pos.slice(p0).filter(f=>r4.indexOf(rank4(f))>=0).length;
@@ -196,7 +197,7 @@ L.run(async()=>{
       }
       // ── e: A opens ──
       const before=r0;   // the list as first shown, before B, C or A was opened, so e's nothing-kept line covers his own games too
-      try{const el=b.page.locator('button',{hasText:/gatefriend vs Stranger99/}).first();await el.scrollIntoViewIfNeeded();await el.click({timeout:4000});}catch(e){L.note('tap A: '+String(e).replace(/\s+/g,' ').slice(0,900));}
+      try{const el=b.page.locator('button,[role="button"]',{hasText:/gatefriend vs Stranger99/}).first();await el.scrollIntoViewIfNeeded();await el.click({timeout:4000});}catch(e){L.note('tap A: '+String(e).replace(/\s+/g,' ').slice(0,900));}
       S.plies=8;   // the next answer about gatefriend carries one more move by each side
       const w1=await until(b,r=>r.summary&&r.plies!=null,150000);const r1=w1.r;
       if(L.say(w1.ok&&r1.plies===6&&r1.rvWhite==='gatefriend'&&/gatefriend vs Stranger99/.test(r1.sumText)&&/In progress/.test(r1.sumText)&&/\b3 moves so far/.test(r1.sumText),tag+' TC-R247e the game in progress opens as a review: 6 plies graded, the summary names the players and reads "In progress · 3 moves so far" (6 plies)',{ok:w1.ok,plies:r1.plies,sum:r1.sumText.slice(0,160)})){
@@ -233,5 +234,20 @@ L.run(async()=>{
     await b.close();
   }
   if(!process.env.CT_G176_GEO||process.env.CT_G176_GEO.split(',').includes('kunal761'))await blockK();
+  // ── m [#554, decisions/games-in-progress-get-a-deep-review-choice-2026-11-27; jobs/games-in-progress-the-quick-and-deep-review-choice-2026-12-01]:
+  // every card under Games in progress carries the finished cards' depth button; picking Deep on his own game C opens its review at Deep.
+  if(!process.env.CT_G176_GEO||process.env.CT_G176_GEO.split(',').includes('kunal761')){const tag='kunal761';
+    const S={hits:[],plies:6};const b=await L.launch({geo:'kunal761',name:'liverev-depth',store:{...STORE,ct_live_review:'1'}});await stub(b,S);await b.open();await b.tile('Review');
+    const w0=await until(b,r=>!!(r.A&&r.B&&r.C),20000);
+    const deps=w0.ok?await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="live-row"]')].map(r=>{const d=r.querySelector('[data-ct="live-depth"]');const f=d&&d.querySelector('[data-ct="live-depth-face"]');const q=f&&f.getBoundingClientRect();const t=d&&d.getBoundingClientRect();return {own:r.dataset.own,face:f?f.textContent:'',fw:q?q.width:0,th:t?t.height:0};})):[];
+    L.say(w0.ok&&deps.length===3&&deps.every(d=>/^Quick/.test(d.face)&&d.th>=44-0.6),tag+' TC-R247m every game in progress carries the depth button, Quick by default, its tap box 44 tall ('+deps.map(d=>d.face+' '+Math.round(d.th)).join(', ')+')',{deps});
+    let picked=false,menu=[];try{const row=b.page.locator('[data-ct="live-row"]',{hasText:/GateMe vs OtherPerson/}).first();await row.scrollIntoViewIfNeeded();await row.locator('[data-ct="live-depth"]').click({timeout:5000});await b.settle(500);
+      menu=await b.page.evaluate(()=>[...document.querySelectorAll('[role="menuitem"],[role="menuitemradio"]')].map(e=>(e.innerText||'').replace(/\s+/g,' ').trim()).filter(Boolean));
+      await b.page.locator('[role="menuitem"],[role="menuitemradio"]',{hasText:/^Deep\b/}).first().click({timeout:5000});picked=true;}catch(e){L.note(tag+' m: '+String(e).replace(/\s+/g,' ').slice(0,200));}
+    L.say(picked&&menu.length>=4,tag+' TC-R247m its menu offers the levels finished games get ('+menu.map(x=>x.split(' ')[0]).join(', ')+') and Deep was picked',{menu});
+    const wk=await until(b,r=>r.summary&&r.plies!=null,200000);const lv=await b.page.evaluate(()=>{const r=window.__ctReview;return r&&r.engine?{level:r.engine.level,depth:r.engine.depth,live:!!(r.meta&&r.meta.live)}:null;});
+    L.say(wk.ok&&!!lv&&lv.level===1&&lv.depth===18&&lv.live&&/In progress/.test(wk.r.sumText),tag+' TC-R247m the game in progress opens its review at Deep (level '+(lv&&lv.level)+', depth '+(lv&&lv.depth)+', in progress)',{lv,sum:wk.r.sumText&&wk.r.sumText.slice(0,120)});
+    L.say(b.errs.length===0,tag+' TC-R247m zero app errors',b.errs.slice(0,3));
+    await b.close();}
 },'176-review-game-in-progress');
 // SELECTOR-OPENED: live-section reading=presence the layout line (TC-R247h) needs the section's own box, so a missing hook reads null and reds; the two absence lines (a, b) also read the page's words and the route's request count, which no hook feeds

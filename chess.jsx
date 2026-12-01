@@ -9408,7 +9408,7 @@ function AppMain(){
   const liveListRefresh=async()=>{const us=liveOwnNames('',ccAccts,{});   /* every followed Chess.com account, his or not, one at a time */
     for(const u of us){const r=await liveAsk(u);if(r&&r.games)liveByRef.current[u]=r.games;}
     liveMerge();};
-  const liveOpen=(g)=>{if(!liveOn||liveReviewWaits(g,liveOwnRef.current))return;setPgnText(g.pgn);setLiveStat({at:liveAtRef.current[g.from]||Date.now()});liveCurRef.current=g.url;importGame(g.pgn,{live:{url:g.url,from:g.from}});};
+  const liveOpen=(g,lv)=>{if(!liveOn||liveReviewWaits(g,liveOwnRef.current))return;setPgnText(g.pgn);setLiveStat({at:liveAtRef.current[g.from]||Date.now()});liveCurRef.current=g.url;importGame(g.pgn,{live:{url:g.url,from:g.from},...(lv?{depth:lv}:{})});};   /* #554: lv, the level picked on its card (0 Quick) */
   const liveTick=async()=>{const rv=liveRevRef.current,lv=rv&&rv.meta&&rv.meta.live;
     if(!liveOn||!lv||liveBusyRef.current||analyzingRef.current||(typeof document!=='undefined'&&document.hidden))return;
     const r=await liveAsk(lv.from);if(!r||liveCurRef.current!==lv.url)return;
@@ -9430,10 +9430,21 @@ function AppMain(){
       if(liveGames===null)return <div data-ct="live-note" role="status" style={_txt}>{'Asking Chess.com for games in progress\u2026'}</div>;
       if(!liveGames.length)return <div data-ct="live-note" style={_txt}>No Daily games in progress on the Chess.com accounts you follow. Chess.com publishes a live game only once it has ended.</div>;
       return liveGames.map(g=>{const h=parsePGNHeaders(g.pgn)||{};const _w=liveReviewWaits(g,liveOwnRef.current);const n=Math.ceil(parsePGN(g.pgn).length/2);   /* #554, his ask of 27 Nov (his Daily game after 41...f6 read '82 moves played'): MOVES as Chess.com counts them, not plies - a full move is White's and Black's, so 82 plies are 41 moves and 81 are 41 too (White has made his 41st) */
-        return(<button key={g.url} data-ct="live-row" data-own={_w?'1':'0'} aria-disabled={_w?'true':undefined} onClick={_w?undefined:()=>liveOpen(g)} style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:2,width:'100%',minHeight:44,padding:'8px 12px',borderRadius:14,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:_w?'default':'pointer',textAlign:'left',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+        /* #554, decisions/games-in-progress-get-a-deep-review-choice-2026-11-27 (jobs/games-in-progress-the-quick-and-deep-review-choice-2026-12-01):
+           every card here gets the finished cards' depth button and menu (Quick, Deep, Deepest...), still only behind the developer switch.
+           A button may not hold a button, so the card is a div with a button's role, as the finished cards are. */
+        const _lk='live:'+g.url;const _llv=revLevel(gDepth[_lk]);
+        return(<div key={g.url} role="button" tabIndex={_w?-1:0} data-ct="live-row" data-own={_w?'1':'0'} aria-disabled={_w?'true':undefined} onClick={_w?undefined:()=>liveOpen(g,_llv)} onKeyDown={e=>{if(_w)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();liveOpen(g,_llv);}}} style={{display:'flex',flexDirection:'row',alignItems:'center',gap:8,width:'100%',minHeight:44,padding:'8px 12px',borderRadius:14,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:_w?'default':'pointer',textAlign:'left',fontFamily:"'Segoe UI',system-ui,sans-serif",boxSizing:'border-box'}}>
+          <span style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:2,flex:'1 1 auto',minWidth:0}}>
           <span data-ct="live-names" style={{fontSize:15,fontWeight:700,maxWidth:'100%',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{(h.White||g.white||'White')+' vs '+(h.Black||g.black||'Black')}</span>
           <span data-ct="live-sub" style={{fontSize:'clamp(13.5px,2.9vw,14.5px)',color:'rgba(255,255,255,.7)',lineHeight:1.4}}>{_w?'Your game. Its review opens when it ends.':(tcLabel(g.tc)+' \u00b7 '+n+(n===1?' move':' moves')+' played \u00b7 '+(g.turn==='b'?'Black':'White')+' to move')}</span>
-        </button>);});})()}
+          </span>
+          {!_w&&(<button data-ct="live-depth" data-level={_llv} aria-haspopup="menu" aria-expanded={depthMenu&&depthMenu.key===_lk?'true':'false'} aria-label={'Review depth: '+REV_DEPTHS[_llv].name}
+            onClick={e=>{e.stopPropagation();if(depthMenu&&depthMenu.key===_lk){setDepthMenu(null);return;}const f=e.currentTarget.firstElementChild||e.currentTarget;const r=f.getBoundingClientRect();const W=Math.min(248,vp.w-16),H=46+44*REV_DEPTHS.length;const left=Math.max(8,Math.min(vp.w-8-W,r.right-W));const below=r.bottom+6+H<=vp.h-8;setDepthMenu({key:_lk,g,live:true,left,top:below?r.bottom+6:Math.max(8,r.top-6-H),w:W});}}
+            style={{flexShrink:0,padding:'7px 0',margin:'-7px 0',background:'none',border:'none',cursor:'pointer',position:'relative',zIndex:1}}>
+            <span data-ct="live-depth-face" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),minHeight:0,height:30,width:vp.w<360?88:100,boxSizing:'border-box',padding:0,borderRadius:9,fontSize:15,fontWeight:800,letterSpacing:0,gap:4}}>{REV_DEPTHS[_llv].name}<span aria-hidden="true">{'\u25be'}</span></span>
+          </button>)}
+        </div>);});})()}
   </div>);
   const _liveUrl=(liveOn&&mode==='analyze'&&review&&review.meta&&review.meta.live)?review.meta.live.url:null;liveRevRef.current=_liveUrl?review:null;
   useEffect(()=>{liveCurRef.current=_liveUrl;if(!_liveUrl)return;const t=setInterval(()=>{try{liveTickRef.current&&liveTickRef.current();}catch(e){}},5000);return ()=>clearInterval(t);},[_liveUrl]);   /* asked only while that review is open; liveAsk spaces the requests */
@@ -14024,7 +14035,7 @@ function AppMain(){
                   their rough times, the game's current one ticked. Picking another level stores it for that game and runs its review at
                   that depth; picking the current one, or a tap outside, only closes the menu. Fixed to the viewport, so the list's own
                   scroll box cannot cut it; a scroll or a resize closes it rather than leave it hanging off its button. */}
-              {depthMenu&&<DepthMenu m={depthMenu} cur={Math.max(revLevel(gDepth[depthMenu.key]),(()=>{const _s=(gameStatsRef.current||{})[depthMenu.key];return (_s&&_s.src==='review'&&_s.dp!=null)?revLevel(_s.dp):0;})())} onClose={()=>setDepthMenu(null)} onPick={(l)=>{const m=depthMenu;setDepthMenu(null);if(l!==revLevel(gDepth[m.key])){setGameDepth(m.key,l);pickCcGame(m.g,l);}}}/>}
+              {depthMenu&&<DepthMenu m={depthMenu} cur={Math.max(revLevel(gDepth[depthMenu.key]),(()=>{const _s=(gameStatsRef.current||{})[depthMenu.key];return (_s&&_s.src==='review'&&_s.dp!=null)?revLevel(_s.dp):0;})())} onClose={()=>setDepthMenu(null)} onPick={(l)=>{const m=depthMenu;setDepthMenu(null);if(m.live){setGameDepth(m.key,l);liveOpen(m.g,l);return;}/* #554: a game in progress opens its review at the level picked */if(l!==revLevel(gDepth[m.key])){setGameDepth(m.key,l);pickCcGame(m.g,l);}}}/>}
               {/* #549 item (78) work[3]: the list pages in the OLDEST direction by an explicit tap, at its end, never by scrolling
                   [Amber: flags/amber-549-review-load-older-games]. Shown only while acctCanGrow says a walk would bring something. 
                   WHILE THE WALK RUNS (olderBusy) the busy control stays and "Show N more" is withheld: acctStore publishes the merged rows

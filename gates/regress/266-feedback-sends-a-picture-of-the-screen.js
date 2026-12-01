@@ -20,7 +20,7 @@
 //     shared from here; Copy is still there.
 // KNOW ITS LIMIT: a stubbed share sheet, and Chromium's rendering of the foreignObject. iOS Safari may refuse the PNG (then the picture is
 // the SVG); his phone check after the landing is the proof the decision asks for.
-// CONTROL-RECORD: (pending)
+// CONTROL-RECORD: 21ca5a7e 2026-12-01 total=11 red=8 scope=trial:a70f058b866b how=#554 n80: the tree before (no picture, no Share, the old line) - every picture line, TC-R463c, TC-R463d, both TC-R463f lines and TC-R463e's line red; the zero-errors and no-share precondition lines green
 const L=require('../lib');const M=require('../drive/menu');
 const STUB=()=>{window.__shareCalls=[];const f=(o)=>{window.__shareCalls.push({text:o&&o.text,files:(o&&o.files||[]).map(x=>({name:x.name,type:x.type,size:x.size}))});return Promise.resolve();};
   try{Object.defineProperty(Navigator.prototype,'share',{value:f,configurable:true,writable:true});Object.defineProperty(Navigator.prototype,'canShare',{value:(o)=>!!(o&&o.files&&o.files.length),configurable:true,writable:true});}catch(e){}};
