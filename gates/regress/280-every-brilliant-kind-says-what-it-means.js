@@ -13,8 +13,12 @@
 //     (the kind last picked) - DENOMINATOR: before any pick, no meaning line; King hunt unpicked, the line is Deflection's;
 //  c  the line is on screen with no scroll, inside the sheet, above the Practice button. The first draft put it under the shelf's chips,
 //     where at 375x761 it sat below the fold (seen in the picture for his Desk card, not by this gate's then width-only check);
-//  d  the King hunt deck practised and its first card solved (Qh5-h7, Edward Lasker v Thomas), the solved box opens with 'King hunt: ' and
-//     its sentence, ABOVE the card's own explanation (its words 'The queen is given up' come after it). The card names the kind he PICKED:
+//  d  the King hunt deck practised and its first card solved (Qh5-h7, Edward Lasker v Thomas). On a phone at least 740 tall the goal line
+//     above the board (spent once the card is solved, and reserved two or three lines in this drill) reads 'King hunt: ' and its sentence,
+//     whole, and the explanation box opens with the card's own explanation; under 740 (a one-line goal, which the solved message covers there) the
+//     sentence follows the explanation in the box; the board does not move either way. R18: the first version opened the BOX with the kind
+//     line, and gates 118, 123 and 181 went red on the merged tree (seat B3 measured it: at kunal761 0 of the explanation's 3 lines showed
+//     in the box's window) - so the sentence moved to the goal slot. The card names the kind he PICKED:
 //     that card's first kind is Queen sacrifice, and the first draft named it so under the King hunt deck - found by this assertion, fixed by
 //     dealing a famous card with the kind it was chosen under (_kind).
 // CONTROL-RECORD: e061f3e4 2026-12-01 total=14 red=9 scope=trial:c86583298fcd how=#554 n108: the tree before (no BRIL_KIND_MEANING, no meaning line, no kind line on the card), CT_SRC its chess.jsx - TC-R468a and, at both phones, both TC-R468b, TC-R468c and TC-R468d red; the denominators and zero errors green. The fix 14/0 (trial f620bea74335); gate 168 69/0 on it
@@ -40,12 +44,18 @@ L.run(async()=>{
     L.say(!!m1&&m1.length===1&&m1[0].kd==='king-hunt'&&m1[0].tx===want&&m1[0].inSheet,T+'TC-R468b with Deflection then King hunt picked, the sheet shows the LAST kind\'s sentence: "'+(m1&&m1[0]&&m1[0].tx)+'"',m1);
     L.say(!!m2&&m2.length===1&&m2[0].kd==='deflection'&&m2[0].tx===('Deflection: '+(MEAN['deflection']||'')),T+'TC-R468b unpicking King hunt shows the kind still picked, Deflection ('+(m2&&m2[0]&&m2[0].kd)+')',m2);
     L.say(!!m1&&m1.length===1&&m1[0].on&&m1[0].above,T+'TC-R468c the line is on screen with no scroll, above the Practice button ('+(m1&&m1[0]&&(m1[0].t+'-'+m1[0].b+', Practice at '+m1[0].goT))+')',m1);
-    let d=null;
-    try{await b.page.locator('[data-ct="bril-lib-go"]').click({timeout:3000});await b.settle(1500);await b.move('h5','h7',0);await b.settle(2500);
-      d=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-msg-text"]');const k=document.querySelector('[data-ct="pz-kind-line"]');
-        return {all:t?(t.innerText||'').replace(/\s+/g,' ').trim():null,kind:k?(k.innerText||'').replace(/\s+/g,' ').trim():null,first:!!(t&&k&&t.firstElementChild===k)};});}catch(e){L.note(T+'drill: '+String(e).slice(0,160));}
+    let d=null,bd0=null,bd1=null;
+    try{await b.page.locator('[data-ct="bril-lib-go"]').click({timeout:3000});await b.settle(1500);bd0=await b.board();await b.move('h5','h7',0);await b.settle(2500);bd1=await b.board();
+      d=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-msg-text"]');const k=document.querySelector('[data-ct="pz-kind-line"]');const g=document.querySelector('[data-ct="pz-kind-goal"]');
+        const top=document.querySelector('[data-ct="pz-top"]');
+        return {all:t?(t.innerText||'').replace(/\s+/g,' ').trim():null,kind:k?(k.innerText||'').replace(/\s+/g,' ').trim():null,goal:g?(g.textContent||'').replace(/\s+/g,' ').trim():null,
+          goalCut:g?g.scrollHeight-g.clientHeight:null,top:top?(top.innerText||'').replace(/\s+/g,' ').trim():null,vh:innerHeight};});}catch(e){L.note(T+'drill: '+String(e).slice(0,160));}
     const iK=d&&d.all?d.all.indexOf(want):-1,iW=d&&d.all?d.all.indexOf('The queen is given up'):-1;
-    L.say(!!d&&d.kind===want&&d.first&&iK===0&&iW>iK,T+'TC-R468d the solved card opens with "'+want+'" above its explanation (at '+iK+', the explanation at '+iW+')',d);
+    const tall=!!d&&d.vh>=740;
+    if(tall){L.say(!!d&&d.goal===want&&d.goalCut!==null&&d.goalCut<=1,T+'TC-R468d solved, the goal line above the board now reads "'+(d&&d.goal)+'" (the kind he picked), whole ('+(d&&d.goalCut)+'px cut)',d);
+      L.say(!!d&&iK<0&&iW>=0&&iW<=3,T+'TC-R468d ... and the explanation box opens with the card\'s own explanation, not the kind line (explanation at '+iW+', kind line at '+iK+')',d);}
+    else L.say(!!d&&iW>=0&&d.kind===want&&iK>iW,T+'TC-R468d on a phone under 740 tall (a one-line goal, which the solved message covers) the meaning follows the card\'s own explanation in the box (explanation at '+iW+', kind line at '+iK+')',d);
+    L.say(!!bd0&&!!bd1&&Math.abs(bd0.y-bd1.y)<0.5&&Math.abs(bd0.w-bd1.w)<0.5,T+'TC-R468d the board did not move when the card was solved and the kind appeared',{bd0,bd1});
     L.say(b.errs.length===0,T+'TC-R468 zero app errors',b.errs.slice(0,3));
     await b.browser.close();}
 });
