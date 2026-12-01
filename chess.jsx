@@ -6782,7 +6782,7 @@ function AppMain(){
   const modeRef=useRef(mode); modeRef.current=mode;
   useEffect(()=>{if(mode==='analyze'&&!homeScreen)setRevReady(null);},[mode,homeScreen]);   /* #553: the ready banner goes once he is on Review (opened it himself or by its Open) */
   useLayoutEffect(()=>{if(!analyzing||mode!=='analyze'||homeScreen)return;const el=anaWaitRef.current;if(!el)return;const bd=el.querySelector('[data-ct="ana-board"]');if(!bd)return;   /* #553: see anaBs */
-    const tb=document.querySelector('[data-ct="tabbar"]');const rt=document.getElementById('root');const lim=(tb&&!tb.dataset.side)?tb.getBoundingClientRect().top:window.innerHeight;
+    const tb=document.querySelector('[data-ct="tabbar"]');const rt=document.getElementById('root');const _wh=window.__ctFullH||window.innerHeight;const lim=(tb&&!tb.dataset.side)?tb.getBoundingClientRect().top:_wh;   /* #554 item 1: the bottom of what is painted - the shell's screen height in the installed app (812 on his phone), not the 761 page, or the waiting board stops 51pt short */
     const r=el.getBoundingClientRect();const cur=bd.getBoundingClientRect().height;const sy=rt?rt.scrollTop:0;
     /* the room is the smaller of two, in page terms so a list scrolled down before the tap does not count: between the panel's end and
        the tab bar (8px kept), and between the end of what the page lays out after the panel (the column's room for the tab bar) and the
@@ -6791,7 +6791,7 @@ function AppMain(){
        again only for a new review or a new window size. */
     let fb=0;const walk=(e,d)=>{for(const c of e.children){const cs=getComputedStyle(c);if(cs.position==='fixed'||cs.position==='absolute')continue;if(!c.contains(el)){const q=c.getBoundingClientRect();if(q.height>0)fb=Math.max(fb,q.bottom);}if(d<4)walk(c,d+1);}};if(rt)walk(rt,0);
     let pb=0;for(let a=el.parentElement;a&&a!==rt;a=a.parentElement)pb+=parseFloat(getComputedStyle(a).paddingBottom)||0;   /* the holding boxes' own bottom padding comes after it all */
-    const room=Math.min(lim-8-(r.bottom+sy),window.innerHeight-(Math.max(fb,r.bottom)+pb+sy));const key=[vp.w,vp.h,anaView?anaView.plies.length:0].join('x');
+    const room=Math.min(lim-8-(r.bottom+sy),_wh-(Math.max(fb,r.bottom)+pb+sy));const key=[vp.w,vp.h,anaView?anaView.plies.length:0].join('x');
     const f=anaFitRef.current;const n=(f&&f.key===key)?f.n:0;if(n>=4||(room>=0&&room<=2)){anaFitRef.current={key,n:4};return;}anaFitRef.current={key,n:n+1};   /* #553 jobs/gate-15-exp-card-leaves-review-20px-over-for-11-to-13-seconds-at-375x679-2026-11-25: it stopped at |room|<=2, so a room of -1.8 kept the page 1.8px over for the whole review at 375x679 (680.75 in 679); a negative room is never close enough */
     const want=Math.floor(Math.max(112,cur+room));if(room<0?want<cur:Math.abs(want-cur)>1)setAnaBs(want);},[analyzing,mode,homeScreen,vp.w,vp.h,anaFail,anaBs,anaView]);
   const opponentRef=useRef(opponent); opponentRef.current=opponent;
@@ -7665,9 +7665,9 @@ function AppMain(){
   useEffect(()=>{
     const measure=()=>{const w=Math.min(window.innerWidth||9999,(document.documentElement&&document.documentElement.clientWidth)||9999,(rootRef.current&&rootRef.current.clientWidth)||9999);if(w&&w>0&&w<9999)setVw(w);setVp({w:window.innerWidth||360,h:window.__ctFullH||window.innerHeight||800});};
     measure();const t1=setTimeout(measure,120);const t2=setTimeout(measure,400);
-    window.addEventListener('resize',measure);window.addEventListener('orientationchange',measure);
+    window.addEventListener('resize',measure);window.addEventListener('orientationchange',measure);window.addEventListener('ct-shell',measure);   /* #554 item 1: index.html's shell now re-fits after the head (the inset or the page height can arrive late on an installed iPhone app) and says so with ct-shell, which no resize accompanies */
     let ro;if(window.ResizeObserver&&rootRef.current){ro=new ResizeObserver(measure);ro.observe(rootRef.current);}
-    return()=>{clearTimeout(t1);clearTimeout(t2);window.removeEventListener('resize',measure);window.removeEventListener('orientationchange',measure);if(ro)ro.disconnect();};
+    return()=>{clearTimeout(t1);clearTimeout(t2);window.removeEventListener('resize',measure);window.removeEventListener('orientationchange',measure);window.removeEventListener('ct-shell',measure);if(ro)ro.disconnect();};
   },[]);
 
   // While a piece is actually being dragged, swallow touchmove so the page (or the
@@ -12767,6 +12767,7 @@ function AppMain(){
                 try{const mm=(typeof window!=='undefined'&&window.matchMedia)?window.matchMedia('(display-mode: standalone)'):null;st=((mm&&mm.matches)||(typeof navigator!=='undefined'&&navigator.standalone===true))?'installed app':'browser tab';}catch(e){}
                 return 'inner '+window.innerWidth+'x'+window.innerHeight+'  vv '+vv+'  app '+st;})()}</div>
               <div>{/* #550: whether index.html's full-screen shell took the screen height (the installed-app case) */'shell '+((typeof window!=='undefined'&&window.__ctFullH)?('full '+window.__ctFullH):'page')}</div>
+              <div>{/* #554 item 1: what each pass of index.html's shell fit saw (why, page, screen, top inset, answer), so a readout from his phone shows why it is on or off */'fit '+((typeof window!=='undefined'&&window.__ctFitLog)?(window.__ctFitLog.length>4?[window.__ctFitLog[0]].concat(window.__ctFitLog.slice(-3)):window.__ctFitLog).join(' | '):'n/a')}</div>
               <div>{'safe top '+safeTop+'  bottom '+safeBot+'  trim '+boardTrim}</div>
               <div>{'board '+Math.round(boardPx)+'  square '+SQ+'  gap '+Math.round((vw-boardPx)/2)+' each side'+(gridRect?('  painted '+Math.round(gridRect.w)+'x'+Math.round(gridRect.h)):'') /* #374: the painted height beside the computed width - Kunal's #372 recording showed rank 1 at 60% height at game over, which no width can show */}</div>
               {plyLogRef.current.length>0&&<div style={{opacity:.85}}>{'ply log '+plyLogRef.current.slice(-3).map(x=>x.to+(x.sinceInput>=0?('@'+(x.sinceInput>1500?'NO-INPUT-':'')+Math.round(x.sinceInput/100)/10+'s'):'')).join('  ')}</div>}{/* #375: the last three ply changes and how long after the last touch each one happened - k12 */}
@@ -14013,7 +14014,7 @@ function AppMain(){
         const _leftTxt=_left==null?(_ab+' in all'):(_left<60?'less than a minute left':('about '+Math.round(_left/60)+' minute'+(Math.round(_left/60)===1?'':'s')+' left'));
         const _k=Math.min(N,Math.max(1,Math.round(progress*(N+1))));
         const _ci=av?Math.max(0,Math.min(N,anaCur)):0;const _pos=av?av.positions[_ci]:null;const _lm=(av&&_ci>0&&av.plies[_ci-1])?av.plies[_ci-1].move:null;const _fl=!!(av&&av.flip);
-        const _bsMax=Math.min(boardPx,vp.w-16);const _bs=anaBs?Math.min(_bsMax,anaBs):Math.min(_bsMax,240);const _sq=_bs/8;const _gp=vp.h<640?6:9;
+        const _bsMax=Math.min(boardPx,vp.w-16);const _bs=anaBs?Math.min(_bsMax,anaBs):_bsMax;   /* #554 item 1 (the review waiting board's 240 cap, decisions/the-screen-fit-and-board-size-job-goes-first-in-batch-15-2026-11-27): before its pre-paint fit it started at 240 whatever the screen; it starts at the full width now and the fit (anaBs, before paint) only takes off what the screen cannot hold */const _sq=_bs/8;const _gp=vp.h<640?6:9;
         const _rank=pzRank(pzSolvedMap);const _act=Math.min(_rank,PZ_TIERS.length-1);const _pzi=pzNextInTier(pzSolvedMap,_act);const _pz=PZ[_pzi];const _dTd=(daily&&daily.date===dstr(new Date()))?(daily.count||0):0;
         const _tryPz=()=>{setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMistakeMode(false);setOpenIdx(null);setMode('puzzle');pzEnterBrowse(_pzi,_act);};
         const _xI=(<svg viewBox="0 0 24 24" width={16} height={16} aria-hidden="true" style={{display:'block'}}><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none"/></svg>);

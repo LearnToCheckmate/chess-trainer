@@ -86,30 +86,61 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
 
   <!-- #550: the full-screen shell (see the html.ct-fullh rule above). Runs before app.js so the app's first measure sees it. -->
   <script>
+    /* #554 batch 15 item 1 (jobs/a-51-point-strip-at-the-bottom-of-every-page-is-never-painted-on-kunals-phone-2026-11-11, reopened;
+       decisions/the-screen-fit-and-board-size-job-goes-first-in-batch-15-2026-11-27). His Layout readout of 27 Nov read screen 375x812,
+       inner 375x761, installed app, safe 51 and 31 - the exact signature - and "shell page": the shell never switched on. It decided ONCE,
+       here in the head, and required the page's shortfall to EQUAL the top inset read through env(); a reading that is not final yet at
+       that moment (the inset, or the page height) turned it off for good, because an installed app gets no resize afterwards. Now:
+       (1) NO PATTERN TO MATCH. An installed iPhone app (navigator.standalone, which only iOS has) is drawn from the top of its screen,
+       so whatever height iOS hands the page, the rest of the screen below it is ours to paint: any page short of the screen by up to a
+       fifth of it takes the screen height, whatever phone, whatever inset. Elsewhere (Android and desktop installs, whose system bars
+       really do take that room) the old exact match on the inset still decides, and a browser tab never changes.
+       (2) IT RE-FITS WHENEVER THE SIZE OR THE READINGS CAN CHANGE: on resize, orientation, the visual viewport, load, pageshow, a return
+       to the app, and at timed passes in the first seconds, and it tells the app (event ct-shell) when its answer changes.
+       (3) IT KEEPS ITS READINGS (window.__ctFitLog), which the Layout readout prints, so the next readout from his phone says what each
+       pass saw. Gate 252. */
     (function(){
+      var log=[],last=null;window.__ctFitLog=log;
       function topInset(){
         try{var o=(localStorage.getItem('ct_safe')||'').split(',').map(Number);if(o.length===2&&o[0]>=0&&o[0]<120)return o[0];}catch(e){}
         try{var p=document.createElement('div');p.style.cssText='position:absolute;left:0;top:0;height:env(safe-area-inset-top,0px);width:1px;visibility:hidden;pointer-events:none';document.documentElement.appendChild(p);var h=p.getBoundingClientRect().height;p.parentNode.removeChild(p);return Math.round(h);}catch(e){return 0;}
       }
+      function iosApp(){
+        try{if(localStorage.getItem('ct_fullh')==='1')return true;}catch(e){} /* dev only: stands in for an installed iPhone app */
+        try{return navigator.standalone===true;}catch(e){return false;}
+      }
       function standalone(){
-        try{if(localStorage.getItem('ct_fullh')==='1')return true;}catch(e){} /* dev and gate only: Chromium is never an installed iOS app */
-        try{if(navigator.standalone===true)return true;if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return true;}catch(e){}
+        if(iosApp())return true;
+        try{if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return true;}catch(e){}
         return false;
       }
-      function fit(){
-        var d=document.documentElement,on=false,full=0;
+      function fit(why){
+        var d=document.documentElement,on=false,full=0,W=0,H=0,t=-1,gap=0;
         try{
-          var W=window.innerWidth,H=window.innerHeight,sw=screen.width||0,sh=screen.height||0;
-          full=W<H?Math.max(sw,sh):Math.min(sw,sh);
-          var gap=full-H,t=topInset();
-          /* the exact signature, and nothing looser: an installed app, upright, short by the top inset and by nothing else */
-          on=standalone()&&W<H&&gap>0&&gap<120&&Math.abs(gap-t)<=2;
+          W=window.innerWidth;H=window.innerHeight;var sw=screen.width||0,sh=screen.height||0;
+          full=W<H?Math.max(sw,sh):Math.min(sw,sh);gap=full-H;t=topInset();
+          on=standalone()&&gap>0&&gap<=Math.round(full*0.2)&&(iosApp()||Math.abs(gap-t)<=2);
         }catch(e){on=false;}
         if(on){d.style.setProperty('--ct-full-h',full+'px');d.classList.add('ct-fullh');window.__ctFullH=full;}
         else{d.classList.remove('ct-fullh');d.style.removeProperty('--ct-full-h');window.__ctFullH=0;}
+        var key=(on?full:0)+'';
+        if(log.length>=12)log.splice(1,1);
+        log.push(why+' '+W+'x'+H+' s'+full+' t'+t+(on?' full':' page'));
+        if(last!==null&&key!==last){try{window.dispatchEvent(new Event('ct-shell'));}catch(e){}}
+        last=key;
       }
-      fit();
-      window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,60);});
+      fit('head');
+      var later=function(why){return function(){fit(why);};};
+      window.addEventListener('resize',later('resize'));
+      window.addEventListener('orientationchange',function(){setTimeout(later('turn'),60);setTimeout(later('turn2'),400);});
+      try{if(window.visualViewport)window.visualViewport.addEventListener('resize',later('vv'));}catch(e){}
+      document.addEventListener('DOMContentLoaded',later('ready'));
+      window.addEventListener('load',later('load'));
+      window.addEventListener('pageshow',later('show'));
+      document.addEventListener('visibilitychange',function(){if(!document.hidden)fit('back');});
+      [150,600,1500,3500].forEach(function(ms){setTimeout(later('t'+ms),ms);});
+      /* the top inset has no event of its own: a hidden probe as tall as env(safe-area-inset-top), watched, re-fits when it changes */
+      try{if(window.ResizeObserver){var q=document.createElement('div');q.setAttribute('aria-hidden','true');q.style.cssText='position:fixed;left:0;top:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';document.documentElement.appendChild(q);var seen=false;new ResizeObserver(function(){if(seen)fit('inset');seen=true;}).observe(q);}}catch(e){}
     })();
   </script>
   <!-- Cloud bridge: defined before app.js so the app can always call it. -->
