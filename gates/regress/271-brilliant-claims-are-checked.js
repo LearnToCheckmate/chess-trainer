@@ -27,6 +27,7 @@
 // CONTROL-RECORD: dbc3abc6 2026-12-01 total=7 red=3 scope=pairs:the-brilliant-rule-does-not-grade-famous-brilliant-moves-brilliant-2026-11-19--554 how=break an-attacked-piece-counts-as-lost (clause E without the safe-square test): TC-R490c's three famous moves red
 // CONTROL-RECORD: dbc3abc6 2026-12-01 total=7 red=3 scope=pairs:the-brilliant-rule-does-not-grade-famous-brilliant-moves-brilliant-2026-11-19--554 how=break the-piece-left-is-priced-net: TC-R490b's three 21.Rxa8 lines red
 // CONTROL-RECORD: bfadcbc3 2026-12-01 total=34 red=22 scope=env:CT_SRC=chess.jsx-of-a4182f6e-md5-7c9b0ced4ccc how=#554 B3, the gate as committed at bfadcbc3 (TC-R490f re-pinned to the 64 MB re-recording of kunal-40-evals.json (21 Brilliants at this tree)) run with CT_SRC = the tree before the take test (a4182f6e's chess.jsx), on the new recording - TC-R490f red on both lines (the checker line and the re-pinned 21-with-7...Nxe5-gone line: 7...Nxe5 Brilliant and 10...Bxa2 absent at that tree), 22 red as on the 16 MB recording; this tree 34 pass / 0 fail
+// CONTROL-RECORD: adb76d37 2026-12-01 total=38 red=3 scope=env:CT_SRC=chess.jsx-of-04dd9174-md5-ed8c208ce1c2 how=#554 B3 item 69, the gate as committed at adb76d37 against the tree before the Q11 rule (04dd9174's chess.jsx): the three TC-R490h lines red - 35...Qxc7 Brilliant, 16.exf4 Brilliant, 6...Bxf2+ Great; every other line green
 const L=require('../lib');
 const E=require('../engine-extract.js');
 const M=require('../measure-brilliant-554.js');
