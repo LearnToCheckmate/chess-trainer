@@ -7824,6 +7824,30 @@ function AppMain(){
     fitRefitRef.current=0;
     if(movesPanelRef.current)fitPanelHRef.current=Math.round(movesPanelRef.current.getBoundingClientRect().height);
   },[fitPass,fitWake,wide,mode,openIdx,_geoKey,learnPhase,openStep,demoPly,curNote,openMsg,lessonHintTxt,noteOpen,sqShow,_fitOver]);
+  /* #554 B3 item 103 (jobs/review-entry-paints-two-frames-before-its-fit-loop-shrinks-the-board-2026-11-24): REVIEW'S BOARD IS SIZED
+     BEFORE ITS FIRST PAINT. The loop below trims from an animation-frame tick AFTER paint, so on entry to the compact Review (an import
+     that lands in it, Analyze from a game, a stored game opened) the frames it corrects were painted: MEASURED at #554 by gate 15's
+     frame recorder on the walk, trial 04f454662912, RVW-1 and PLY-4 over 20 for 49-78ms at 375x679 and over 45 for 10-27ms at 320x568.
+     This is #522's lesson refit applied to that one moment: on the commit where the Review fit screen turns ON (same predicate as the
+     loop's Review half), measure with _fitOver and take the loop's own step (ceil(over/8)*8+8, margin and all) in synchronous
+     layout-effect passes until the screen fits, so the converged trim is the one the loop would have reached and the loop then has
+     nothing to do. It also takes the loop's geometry reset first and records the geometry, or the loop's reset (fitGeoRef '' after
+     the off-branch) would put the trim back to 0 on the next effect and paint the overshoot anyway. Content changes inside Review
+     stay the loop's (a ply change, the engine line): only the entry commit is refitted here. */
+  const [revPrePass,setRevPrePass]=useState(0);
+  const revPreOnRef=useRef(false),revPreNRef=useRef(0);
+  useLayoutEffect(()=>{
+    const on=!wide&&!(mode==='analyze'&&analyzing)&&inReview&&revCompact;
+    if(!on){revPreOnRef.current=false;revPreNRef.current=0;return;}
+    if(!revPreOnRef.current){
+      revPreOnRef.current=true;revPreNRef.current=1;
+      if(fitGeoRef.current!==_geoKey){fitGeoRef.current=_geoKey;playFreshTrimRef.current=null;fitLeftRef.current=null;
+        if(boardTrimRef.current!==0){setBoardTrim(0);setRevPrePass(p=>p+1);return;}}
+    }else if(revPreNRef.current===0)return;
+    const over=_fitOver();
+    if(over>0&&revPreNRef.current<12){revPreNRef.current++;setBoardTrim(t=>Math.min(600,t+Math.ceil(over/8)*8+8));setRevPrePass(p=>p+1);return;}
+    revPreNRef.current=0;
+  },[revPrePass,wide,mode,analyzing,inReview,revCompact,_geoKey,_fitOver]);
   useLayoutEffect(()=>{
     // #436 THE LOOP DOES NOT RUN IN LANDSCAPE, because there it can only do harm. MEASURED on the shipped
     // #435 bundle, live game vs Pip, at three landscape widths, comparing a fresh landscape launch against a
