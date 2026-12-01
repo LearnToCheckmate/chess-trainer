@@ -3022,3 +3022,13 @@ As a player who reviews a game and then starts another analysis, the waiting scr
 As a player on Home, tapping the coach line opens my coach's plan - Today's plan, the training rows and the Mastery plan with its Run rows - over Home, and the suggested lesson is one tap further, as the plan's Coach's pick.
 - From Home at his phone, the small phone and the shorter column, a tap on the coach line opens the plan sheet, and its Run rows can be scrolled to and tapped. (TC-R451)
 
+
+### US-R259 The lesson note's "more" chip is easy to hit
+*Added #554 B2, jobs/the-lesson-complete-more-control-is-a-62x22-tap-target-2026-11-27 (the #553 auditor's finding).*
+As a player reading a lesson note that does not fit its box, a tap on the small "more" chip - and anywhere in the 44-point square round it - opens the whole note.
+- At his phone, the small phone and the shorter column, the 44 square round the chip lies inside the note box and a tap on its bottom edge opens the note; the board does not move. (TC-R470a..c)
+
+### US-R260 The Play moves panel's step buttons are easy to hit when the phone is sideways
+*Added #554 B2, jobs/sideways-play-moves-panel-transport-buttons-are-30-tall-with-a-30-tap-2026-11-25 (filed by #553 seat B2).*
+As a player with the phone sideways, a tap on or just beside the First, Previous, Next or Last move buttons under the move list steps the game; each takes a tap over at least 44 points of height though it is drawn 30 tall, and the rail and the board do not move.
+- At 812x375, 730x375, 844x390 and 667x375, in a game against the computer and in Pass & Play, each of the four buttons takes a tap over at least 44, and a tap just above or below one steps. (TC-R471a..c)

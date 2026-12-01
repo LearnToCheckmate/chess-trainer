@@ -18,6 +18,7 @@
 //  TC-R347 the board's top and width are the same as at move 1 with hints off, in every state; after a move, the confirm line is painted
 //          or the more chip is up (the confirm is one tap away).
 // CONTROL-RECORD: c96d84c5 2026-11-24 total=43 red=4 scope=trial:3284aff7b649 how=#553 B1, the tree before the fix (hint clamped at two lines) - TC-R346 'the hint is read whole' red at kunal761 after c3 (scrollHeight 57 against 38) and at se after Nf3, Bc4 and c3; on the fix cd23a620459f 43/0
+// CONTROL-RECORD: 89b7c024 2026-12-01 total=45 red=2 scope=trial:64398675c0fd how=#554 B2 jobs/gate-214-certifies-the-hints-on-warning-painted-while-only-its-first-line-rect-is-checked-2026-11-27, the prompt's line clamp removed (display block, no -webkit-line-clamp): the warning wraps to three lines, one inside the note box, no ellipsis - the new TC-R346 every-line-rect line red at kunal761 and se (1 of 3 rects inside, clamp none); the old first-line line stays green there, which is the blind spot; the real code passes both geometries (pairs real run d594efe9a22b, 13 of 13 TC-R346 lines at each)
 const L=require('../lib');const D=require('../drive/lesson');
 const GEOS=(process.env.CT_G214_GEOS||'kunal761,se').split(',').filter(Boolean);
 const OWN=[['e2','e4'],['g1','f3'],['f1','c4'],['c2','c3']];
@@ -37,7 +38,11 @@ L.run(async()=>{
           span:[+hr.top.toFixed(1),+hr.bottom.toFixed(1)],box:[+q.top.toFixed(1),+q.bottom.toFixed(1)],lines:rs.map(r=>Math.round(r.top)+'-'+Math.round(r.bottom)).join(','),
           inSpan:rs.length>0&&rs.every(r=>r.top>=hr.top-0.5&&r.bottom<=hr.bottom+0.5),inBox:rs.length>0&&rs.every(r=>r.top>=q.top-0.5&&r.bottom<=q.bottom+0.5),
           prompt:pr?{text:(pr.textContent||'').trim().slice(0,70),shown:pr.getBoundingClientRect().height>0,clamp:pr.getAttribute('data-clamp')}:null,
-          more:!!n.querySelector('[data-ct="lesson-note-more"]'),lh,warn:(()=>{const w=n.querySelector('[data-ct="lesson-hint-warn"]');if(!w)return null;const g2=document.createRange();g2.selectNodeContents(w);const r2=[...g2.getClientRects()].filter(r=>r.width>0.5);return {text:(w.textContent||'').trim(),painted:r2.length>0&&r2[0].top>=q.top-0.5&&r2[0].bottom<=q.bottom+0.5};})()};});
+          more:!!n.querySelector('[data-ct="lesson-note-more"]'),lh,warn:(()=>{const w=n.querySelector('[data-ct="lesson-hint-warn"]');if(!w)return null;const g2=document.createRange();g2.selectNodeContents(w);const r2=[...g2.getClientRects()].filter(r=>r.width>0.5);const ins=r=>r.top>=q.top-0.5&&r.bottom<=q.bottom+0.5;const pb=pr?pr.getBoundingClientRect():null;const pcs=pr?getComputedStyle(pr):null;
+          return {text:(w.textContent||'').trim(),painted:r2.length>0&&ins(r2[0]),rects:r2.map(r=>Math.round(r.top)+'-'+Math.round(r.bottom)).join(','),nRects:r2.length,nIn:r2.filter(ins).length,
+            // #554 B2 [jobs/gate-214-certifies-the-hints-on-warning-painted-while-only-its-first-line-rect-is-checked-2026-11-27]: the rects that are NOT inside the box must be
+            // cut by the prompt's own line clamp (a clamp is set, the prompt has more than it shows, and each cut rect lies below the prompt's box), which draws the ellipsis
+            cutByClamp:!!pr&&r2.filter(r=>!ins(r)).every(r=>r.top>=pb.bottom-0.5)&&pcs.webkitLineClamp!=='none'&&pr.scrollHeight>pr.clientHeight+1,promptClamp:pcs&&pcs.webkitLineClamp,promptSh:pr&&pr.scrollHeight,promptCh:pr&&pr.clientHeight};})()};});
       await D.tapBtn(b,/^Hints$/,400);await b.settle(500);
       for(let i=0;i<=OWN.length;i++){
         const tag=i===0?'move 1':('after '+['e4','Nf3','Bc4','c3'][i-1]);
@@ -48,7 +53,9 @@ L.run(async()=>{
         if(i===0){
           // move 1 [amber-553-hint-takes-the-third-line]: the line under the hint carries the hints-on warning the player just triggered, so it
           // keeps its line; the hint is whole, or (only where it needs a third line) clamped at exactly two lines with the 'more' chip up
-          L.say(!!s.warn&&/Hints are on/.test(s.warn.text)&&s.warn.painted&&!!s.prompt&&s.prompt.shown,geo+' move 1: TC-R346 the hints-on warning keeps its line and is painted inside the box',{warn:s.warn,prompt:s.prompt});
+          L.say(!!s.warn&&/Hints are on/.test(s.warn.text)&&s.warn.painted&&!!s.prompt&&s.prompt.shown,geo+' move 1: TC-R346 the hints-on warning keeps its line and its first line is painted inside the box',{warn:s.warn,prompt:s.prompt});
+          // #554 B2: EVERY line of the warning is inside the box, or the part that is not is cut by the prompt's line clamp (an ellipsis shows) - the first line alone said nothing about the others
+          L.say(!!s.warn&&s.warn.nRects>0&&(s.warn.nIn===s.warn.nRects||s.warn.cutByClamp),geo+' move 1: TC-R346 every line rect of the hints-on warning is inside the note box, or the rest is cut by the prompt\'s clamp with its ellipsis ('+(s.warn&&s.warn.nIn)+' of '+(s.warn&&s.warn.nRects)+' rects inside, rects '+(s.warn&&s.warn.rects)+', clamp '+(s.warn&&s.warn.promptClamp)+', prompt scrolls '+(s.warn&&s.warn.promptSh)+' in '+(s.warn&&s.warn.promptCh)+')',s.warn);
           L.say(!!s.words&&s.inBox&&(s.sh<=s.ch+1||(Math.abs(s.ch-2*s.lh)<=1&&s.more)),geo+' move 1: TC-R346 the hint is whole, or clamped at exactly two lines with the more chip (scrollHeight '+s.sh+', shows '+s.ch+' at line '+s.lh+', more '+s.more+')',{lines:s.lines});
         }else
         L.say(!!s.words&&s.sh<=s.ch+1&&s.inSpan&&s.inBox,geo+' '+tag+': TC-R346 the hint is read whole without a tap - not clamped (scrollHeight '+s.sh+' against '+s.ch+', '+s.needLines+' line(s), clamp '+s.clampCss+'), its lines '+s.lines+' inside the span '+JSON.stringify(s.span)+' and the note box '+JSON.stringify(s.box),{prompt:s.prompt,more:s.more});

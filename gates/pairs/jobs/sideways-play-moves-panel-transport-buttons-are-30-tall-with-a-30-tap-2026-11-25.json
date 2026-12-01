@@ -1,0 +1,72 @@
+{
+ "job": "sideways-play-moves-panel-transport-buttons-are-30-tall-with-a-30-tap-2026-11-25",
+ "about": "Gate 256 (TC-R471a..c) is run whole and graded in each of eight situations: vs the computer after four plies (the eval graph up) and Pass & Play after 1.f3, each at 812x375, 730x375, 844x390 and 667x375. In each the Play moves panel's First, Previous, Next and Last move buttons are on screen drawn 30 tall, a hit test down each centre line finds an unbroken run of at least 44 rows containing the drawn box, a real tap 4 below Previous move steps back and a real tap 6 above Next move steps forward, and the board has not moved. NOT COVERED, said rather than implied: the buttons' drawn size (30, deliberately unchanged); a real finger's contact patch; portrait (the row is wide-only there); the 812x375 screen's real insets (0/21 and 59 each side, which the gate does not emulate: it sets the viewport only); the Analyze and Copy chips above the row, whose own tap boxes this change leaves alone (gate 53's N4 is not part of this pair).",
+ "gate": "gates/regress/256-play-transport-tap-44.js",
+ "checks": [
+  "TC-R471"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "812x375 cpu-4ply",
+   "match": "^812x375 cpu-4ply: "
+  },
+  {
+   "name": "812x375 pp-1",
+   "match": "^812x375 pp-1: "
+  },
+  {
+   "name": "730x375 cpu-4ply",
+   "match": "^730x375 cpu-4ply: "
+  },
+  {
+   "name": "730x375 pp-1",
+   "match": "^730x375 pp-1: "
+  },
+  {
+   "name": "844x390 cpu-4ply",
+   "match": "^844x390 cpu-4ply: "
+  },
+  {
+   "name": "844x390 pp-1",
+   "match": "^844x390 pp-1: "
+  },
+  {
+   "name": "667x375 cpu-4ply",
+   "match": "^667x375 cpu-4ply: "
+  },
+  {
+   "name": "667x375 pp-1",
+   "match": "^667x375 pp-1: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "no-tap-area",
+   "patch": "breaks/g256-no-tap-area.diff",
+   "why": "the four buttons lose their tap-area class: each takes a tap over its drawn 30 (or 31) again, in every situation",
+   "mustFailIn": [
+    "812x375 cpu-4ply",
+    "812x375 pp-1",
+    "730x375 cpu-4ply",
+    "730x375 pp-1",
+    "844x390 cpu-4ply",
+    "844x390 pp-1",
+    "667x375 cpu-4ply",
+    "667x375 pp-1"
+   ]
+  },
+  {
+   "name": "panel-clips-at-30",
+   "patch": "breaks/g256-panel-clips-at-30.diff",
+   "why": "the sideways-with-graph panel goes back to a 30-tall scroller: it clips the tap area that hangs out of its row, so the buttons take about 31 again - but only where that panel is used (vs the computer), not in Pass & Play",
+   "mustFailIn": [
+    "812x375 cpu-4ply",
+    "730x375 cpu-4ply",
+    "844x390 cpu-4ply",
+    "667x375 cpu-4ply"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6f07ac56..ccad2d4b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9932,6 +9932,7 @@ function AppMain(){
+     if(!mv){QDEPTH=2;mv=bestMove(g0,3,0);}
+     if(!mv)return;
+     if(toFEN(gameRef.current)!==f0)return;   /* the position moved on while the engine thought */
++    await new Promise(r=>setTimeout(r,10000));
+     setPlayHintMv(mv);if(coachLive){_coachAsk('h',playHist.length+1);setCoachEngTxt('');}
+     let r=null;try{r=concreteRead(g0,mv);}catch(e){r=null;}
+     setPlayHintTxt(r&&r.hint?r.hint:'');

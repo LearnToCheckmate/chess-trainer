@@ -1,0 +1,26 @@
+{
+ "job": "gate-214-certifies-the-hints-on-warning-painted-while-only-its-first-line-rect-is-checked-2026-11-27",
+ "about": "Gate 214's TC-R346 lines are graded at his phone 375x761 and at 320x568 (CT_G214_GEOS one geometry per run): at move 1 with Hints on, the warning's first line is inside the note box AND every line rect of it is inside the box or the rest is cut by the prompt's line clamp (the ellipsis). NOT COVERED, said rather than implied: 375x568 (short375), where the warning's first line is already below the note box on the shipped bundle - the new line passes there (the whole warning is cut by the clamp) and the first-line line stays red, an app finding left open in the job, so that geometry is not a situation here because the real code does not pass it; the hint words and board lines (TC-R346 later moves, TC-R347), which this change did not touch.",
+ "gate": "gates/regress/214-lesson-hint-words-whole.js",
+ "checks": ["TC-R346 "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "env": {"CT_G214_GEOS": "kunal761"}},
+  {"name": "se 320x568", "env": {"CT_G214_GEOS": "se"}}
+ ],
+ "breaks": [
+  {
+   "name": "prompt-unclamped",
+   "patch": "breaks/g214-prompt-unclamped.diff",
+   "why": "the lesson prompt line loses its line clamp: the hints-on warning wraps to three lines of which only the first is inside the note box, and no ellipsis shows - the first line alone is painted, which is all the old check read",
+   "mustFailIn": ["kunal761", "se 320x568"]
+  },
+  {
+   "name": "warning-removed",
+   "patch": "breaks/g214-warning-removed.diff",
+   "why": "the hints-on warning is not rendered at all",
+   "mustFailIn": ["kunal761", "se 320x568"]
+  }
+ ],
+ "timeoutSec": 900
+}

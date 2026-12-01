@@ -1,0 +1,27 @@
+{
+ "job": "the-lesson-complete-more-control-is-a-62x22-tap-target-2026-11-27",
+ "about": "Gate 255 (TC-R470a..c) is run whole and graded at his phone 375x761, the shorter column 375x568 and 320x568: the lesson note's more chip, with Hints on at move 1 and on the finished line, has the 44 square round it inside the note box, a hit test over that square lands on the note box or its text, and a tap on its bottom edge opens the full note without the board moving. NOT COVERED, said rather than implied: the chip's own drawn size (62.8 x 21.8, unchanged: the tap is the note box under it, a span with no pointer events); the full-note sheet's own layout; landscape and desktop widths (the note box is the same 75 tall there but the gate does not visit them); a real finger's contact patch, which a mouse click at one point cannot model.",
+ "gate": "gates/regress/255-lesson-note-more-tap.js",
+ "checks": ["TC-R470"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761 "},
+  {"name": "short375", "match": "^short375 "},
+  {"name": "se 320x568", "match": "^se "}
+ ],
+ "breaks": [
+  {
+   "name": "chip-back-down",
+   "patch": "breaks/g255-chip-back-down.diff",
+   "why": "the chip returns to bottom:6, where it was: its centre is 17.6 above the note box's bottom edge, so the 44 square round it runs 4 past the box, onto the moves panel, and a tap on its bottom edge opens nothing",
+   "mustFailIn": ["kunal761", "short375", "se 320x568"]
+  },
+  {
+   "name": "note-tap-does-nothing",
+   "patch": "breaks/g255-note-tap-does-nothing.diff",
+   "why": "the note box's onClick does nothing: the chip is drawn and the hit test still lands on the note, but a tap no longer opens the full note",
+   "mustFailIn": ["kunal761", "short375", "se 320x568"]
+  }
+ ],
+ "timeoutSec": 900
+}

@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6f07ac56..ef035d69 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9922,6 +9922,7 @@ function AppMain(){
+      else the old search; and one line from concreteRead in the status slot above the board. Against a PERSON - online or Pass and
+      Play - there is no hint at all: the audit's rule, no hint or engine text in a live game against a person. */
+   const requestHint=async()=>{
++    return;
+     if(mode!=='play')return;
+     if(opponent!=='computer')return;
+     if(getStatus(game)==='checkmate'||getStatus(game)==='stalemate')return;
