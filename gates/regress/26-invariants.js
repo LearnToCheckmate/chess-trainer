@@ -1531,7 +1531,12 @@ L.run(async()=>{
     let ivSignalled=0, ivRows=0, ivCtls=0, ivNested=0, ivSvgKid=0, ivCovered=0, ivBoardExcluded=0, ivSeenPins=new Set(), ivIcon={}, ivAllH=new Set(), ivSmall=new Map();
     for(const [name,go] of WALK){
       let reached=true, res=null;
-      try{ await go(b); }catch(e){ reached=false; L.say(false,g+' '+name+': the state could not be reached at all - every ink assertion on this screen is UNRUN, not green',String(e).slice(0,140)); }
+      try{ await go(b); /* #554 item 30: the Review's best-line cards (card 100's engine-on reading) arrive from their own engine after the
+           state is reached, and a card under rev-compact's fold is an occluded control - so a screen measured before they land and one
+           measured after read different occlusion counts (kunal730 rev-best-ply30 read 0 on one run and 1 on the next, 65779a3a). The walk
+           waits, up to 15s, for rev-lines to leave 'pending' wherever it is mounted, so the count is taken in one state, the settled one. */
+           await b.page.waitForFunction(()=>{const e=document.querySelector('[data-ct="rev-lines"]');return !e||e.getAttribute('data-state')!=='pending';},null,{timeout:15000}).catch(()=>{});
+           await b.settle(300); }catch(e){ reached=false; L.say(false,g+' '+name+': the state could not be reached at all - every ink assertion on this screen is UNRUN, not green',String(e).slice(0,140)); }
       if(!reached) continue;
       await b.settle(450);
       visits.set(name,(visits.get(name)||0)+1);
