@@ -26,6 +26,7 @@
 // ON THE FIX: 25 pass, 0 fail on trial 22e93713aaa9 (B2 worktree, importGame _cachedNow + meta.switchTo), 1 Dec 2026: the cached line and
 // the cached game each opened their review with the lesson (or the games list) on screen until the review's own frame.
 // CONTROL-RECORD: 960cbda8 2026-12-01 total=25 red=12 scope=trial:2657a0e44de7 how=#554 B2 the lead head before the fix: TC-R484 (both routes) and TC-R485/TC-R486 red at 375x679, 375x761 and 375x812 - the waiting board 238/320/359 painted 2 frames between the tap and the review on each route
+// CONTROL-RECORD: 3aa02d5a 2026-12-01 total=25 red=12 scope=trial:06d4037fc9cd how=#554 item 97 re-key (seat B5, tapAnalyzeLine): 3aa02d5a's tree with the pairs break a-cached-import-raises-the-wait-screen (the cached test always no) - TC-R484/R485 route L and TC-R484/R486 route G red at 375x679, 375x761 and 375x812, so the re-keyed route L still reddens; the same tree unbroken 25/0 (trial 6a89b75c0752, and ed2d9a4463cd)
 const L=require('../lib');const RV=require('../drive/review');const LS=require('../drive/lesson');
 const fs=require('fs'),path=require('path');
 const FX=path.join(__dirname,'..','fixtures','kunal');
