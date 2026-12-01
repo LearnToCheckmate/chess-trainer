@@ -22,6 +22,7 @@
 // with its denominator, not the scores. A Stockfish review is not this gate's (gate 20's TC-R09d).
 // KNOW ITS LIMIT TOO: on this machine the built-in engine stores +-99 only on the mate-delivered ply, so the bare-M branch (a stored
 // +-99 with no mate on the board and none in one) is changed in the code but not reached by these inputs.
+// CONTROL-RECORD: cf5a2a84 2026-12-01 total=15 red=4 scope=trial:4961bc54493d how=#554 B3 item 31: the tree before the fix (e6cd8a6c's chess.jsx, the built-in review's label clamped to +-9.9) - TC-R548b and TC-R548d red at kunal761 and 320x568 (the blunder game's plies 9-16 print +9.9 for 11.4 to 15.15); the fix 15/0 on trial 270fcb0c7232
 const L=require('../lib');
 const LASKER='[Event "London"] [White "Edward Lasker"] [Black "George Thomas"] [Result "1-0"] 1. d4 e6 2. Nf3 f5 3. Nc3 Nf6 4. Bg5 Be7 5. Bxf6 Bxf6 6. e4 fxe4 7. Nxe4 b6 8. Ne5 O-O 9. Bd3 Bb7 10. Qh5 Qe7 11. Qxh7+ Kxh7 12. Nxf6+ Kh6 13. Neg4+ Kg5 14. h4+ Kf4 15. g3+ Kf3 16. Be2+ Kg2 17. Rh2+ Kg1 18. Kd2# 1-0';
 const BIG='[Event "Queen and two knights"] [White "W"] [Black "B"] [Result "*"] 1. e4 e5 2. Nf3 Qh4 3. Nxh4 Nf6 4. Qf3 Ng4 5. Qxg4 Nc6 6. Nf3 Nb4 7. a3 Nd5 8. exd5 a6 *';
