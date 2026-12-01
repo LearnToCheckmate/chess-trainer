@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 16cbcf0a..57337fc0 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10583,7 +10583,7 @@ function AppMain(){
+         const notes=explainLine(fen,r.pv.slice(0,moves.length),moves.length,no)||[];
+         const n0=notes[0];const bare=(x)=>String(x||'').replace(/^\d+(\.|\u2026)+\s*/,'');
+         const idea=(n0&&n0.why?(bare(n0.san)+' '+n0.why+'. '):'')+(evalWords(cpW)?evalWords(cpW)+'.':'');
+-        cards.push({pv:r.pv.slice(0,moves.length),moves,states,sans,txt,cpW,idea:idea.trim(),notes:notes.map(x=>(x.why?(x.san+' '+x.why):x.san))});
++        cards.push({pv:r.pv.slice(0,moves.length),moves,states,sans,txt,cpW,idea:'A strong line for '+(pos.turn==='w'?'White':'Black')+'.',notes:notes.map(x=>(x.why?(x.san+' '+x.why):x.san))});
+       }catch(e){}}
+       const v={fen,rows:cards};revLinesCacheRef.current[fen]=v;setRevLines(v);});
+     return()=>{dead=true;};
