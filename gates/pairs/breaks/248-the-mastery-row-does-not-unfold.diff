@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 45a90c43..329a16d1 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11953,3 +11953,3 @@ function AppMain(){
+                 return(<>
+-                <button onClick={()=>setCoachPlanOpen(v=>!v)} style={{width:'100%',display:'flex',alignItems:'center',gap:10,padding:'12px 13px',background:'transparent',border:'none',color:'#fff',cursor:'pointer',textAlign:'left'}}>
++                <button onClick={()=>{}} style={{width:'100%',display:'flex',alignItems:'center',gap:10,padding:'12px 13px',background:'transparent',border:'none',color:'#fff',cursor:'pointer',textAlign:'left'}}>
+                   <span style={{flexShrink:0,fontSize:20,lineHeight:1}}>📋</span>
