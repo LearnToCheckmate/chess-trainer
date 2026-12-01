@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index dee241f0..d2f34ec0 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6350,7 +6350,7 @@ function AppMain(){
+   const [fbOpen,setFbOpen]=useState(false); const [fbText,setFbText]=useState(''); const [fbSent,setFbSent]=useState(false); const [fbCopied,setFbCopied]=useState(false);
+   /* #554: the picture taken as the sheet opens (ctCaptureScreen); fbShot is {w,h,svg,png} or null while it is made */
+   const fbShotRef=useRef(null);const [fbShot,setFbShot]=useState(null);const [fbShared,setFbShared]=useState(false);
+-  const openFeedback=()=>{fbShotRef.current=null;setFbShot(null);setFbShared(false);const p=ctCaptureScreen();setFbOpen(true);p.then(r=>{fbShotRef.current=r;setFbShot(r);if(typeof window!=='undefined')window.__ctFbShot=r;}).catch(()=>{});};
++  const openFeedback=()=>{fbShotRef.current=null;setFbShot(null);setFbShared(false);const p=Promise.resolve(null);setFbOpen(true);p.then(r=>{fbShotRef.current=r;setFbShot(r);if(typeof window!=='undefined')window.__ctFbShot=r;}).catch(()=>{});};
+   const [learnPlans,setLearnPlans]=useState('');
+   const [learnIdea,setLearnIdea]=useState('');
+   const [learnArrows,setLearnArrows]=useState(null);

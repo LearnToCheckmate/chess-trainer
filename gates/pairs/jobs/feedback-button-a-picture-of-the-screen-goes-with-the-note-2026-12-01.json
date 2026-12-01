@@ -1,0 +1,14 @@
+{
+ "job": "feedback-button-a-picture-of-the-screen-goes-with-the-note-2026-12-01",
+ "about": "#554: the feedback sheet takes a picture of the screen under it and Share sends it with the note. NOT covered: iOS Safari's own drawing of the picture and its share sheet (his phone check).",
+ "gate": "gates/regress/266-feedback-sends-a-picture-of-the-screen.js",
+ "checks": ["TC-R463"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761"}
+ ],
+ "breaks": [
+  {"name": "no-picture-is-taken", "patch": "breaks/266-no-picture-is-taken.diff", "why": "opening the sheet takes no picture, so there is nothing to share", "mustFailIn": ["kunal761"]}
+ ],
+ "timeoutSec": 1800
+}

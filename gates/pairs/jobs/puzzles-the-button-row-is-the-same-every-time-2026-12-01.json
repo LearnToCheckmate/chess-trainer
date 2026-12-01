@@ -1,0 +1,15 @@
+{
+ "job": "puzzles-the-button-row-is-the-same-every-time-2026-12-01",
+ "about": "#554: the Puzzles row is the same five buttons every time; solved, Hint and Show are switched off and Reset stays live. NOT covered: the daily row (drill-row, phone) beyond its code change, and the mistakes drill (a37's solved row, unchanged).",
+ "gate": "gates/regress/267-puzzle-row-the-same-five-every-time.js",
+ "checks": ["TC-R464"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761: "},
+  {"name": "320x568", "match": "^se: "}
+ ],
+ "breaks": [
+  {"name": "a-solved-puzzle-drops-three", "patch": "breaks/267-a-solved-puzzle-drops-three.diff", "why": "a solved puzzle drops Hint, Show and Reset from the row again", "mustFailIn": ["kunal761", "320x568"]}
+ ],
+ "timeoutSec": 1800
+}

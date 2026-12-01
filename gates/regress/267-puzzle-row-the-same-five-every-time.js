@@ -1,0 +1,39 @@
+'use strict';
+// gates/regress/267-puzzle-row-the-same-five-every-time.js - THE PUZZLE BUTTON ROW IS THE SAME FIVE BUTTONS EVERY TIME: SOLVED, HINT AND SHOW
+// ARE SWITCHED OFF AND RESET STAYS LIVE. TC-R464a..c.
+//
+// WHY [#554, his screenshots of 8:59pm and 9:00pm Fri 27 Nov; jobs/puzzles-the-button-row-is-the-same-every-time-2026-12-01; amber
+// flags/amber-554-puzzle-row-always-five]. On some puzzles only Back and Next showed, and all five after going forward and back: a solved
+// puzzle dropped Hint, Show and Reset from the Puzzles row (and a solved daily hid them), so a puzzle that opened solved showed two buttons.
+// WHAT IT ASSERTS, at kunal761 and 320x568 (se), each state reached by gates/drive/puzzles.js and the row found by its buttons' names:
+//  a  on a training puzzle (train) the row is Previous puzzle, Hint, Show move, Reset, Next puzzle, all live;
+//  b  solved (train-solved), the row is the SAME five names in the same order and the same boxes (within 1px), Hint and Show switched off
+//     (disabled), Reset and the two triangles live;
+//  c  a tap on the switched-off Hint changes nothing (no hint text appears); Reset brings the puzzle back unsolved (Hint live again).
+// CONTROL-RECORD: (pending)
+const L=require('../lib');const Z=require('../drive/puzzles');
+const NAMES=['Previous puzzle','Hint','Show move','Reset','Next puzzle'];
+const row=(b)=>b.page.evaluate((NAMES)=>{const r=document.querySelector('[data-ct="pz-row"]');if(!r)return null;
+  return [...r.querySelectorAll('button')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&getComputedStyle(x).visibility!=='hidden';}).map(x=>{const q=x.getBoundingClientRect();
+    return {name:x.getAttribute('aria-label')||'',dis:x.disabled,x:Math.round(q.x*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};});},NAMES);
+const msg=(b)=>b.page.evaluate(()=>((document.body.innerText||'').match(/💡/g)||[]).length);
+L.run(async()=>{
+  for(const geo of ['kunal761','se']){const T=geo+': ';
+    const b=await L.launch({geo,name:'267-'+geo,store:{ct_pool:'1'}});let ok=true;
+    try{await b.open();await Z.states['train'](b);await b.settle(800);}catch(e){ok=false;L.note(T+'train: '+String(e).slice(0,140));}
+    const r0=ok?await row(b):null;
+    L.say(!!r0&&JSON.stringify(r0.map(x=>x.name))===JSON.stringify(NAMES)&&r0.every(x=>!x.dis),T+'TC-R464a an unsolved puzzle\'s row is the five, all live: '+(r0?r0.map(x=>x.name+(x.dis?'(off)':'')).join(', '):'none'),r0);
+    let ok2=true;try{await Z.states['train-solved'](b);await b.settle(1000);}catch(e){ok2=false;L.note(T+'train-solved: '+String(e).slice(0,140));}
+    const r1=ok2?await row(b):null;const sol=ok2&&await b.page.evaluate(()=>/Solved/.test(document.body.innerText||''));
+    L.say(ok2&&sol&&!!r1,T+'TC-R464 PRECONDITION the puzzle was solved (the screen says Solved) and the row read',{sol,r1});
+    const sameBoxes=!!r0&&!!r1&&r0.length===r1.length&&r0.every((x,i)=>Math.abs(x.x-r1[i].x)<=1&&Math.abs(x.w-r1[i].w)<=1&&Math.abs(x.h-r1[i].h)<=1);
+    L.say(!!r1&&JSON.stringify(r1.map(x=>x.name))===JSON.stringify(NAMES)&&sameBoxes,T+'TC-R464b solved, the row is the same five in the same boxes: '+(r1?r1.map(x=>x.name).join(', '):'none'),{r0,r1});
+    const st=r1?Object.fromEntries(r1.map(x=>[x.name,x.dis])):{};
+    L.say(!!r1&&st['Hint']===true&&st['Show move']===true&&st['Reset']===false&&st['Previous puzzle']===false&&st['Next puzzle']===false,T+'TC-R464b Hint and Show are switched off, Reset and the triangles live ('+JSON.stringify(st)+')',st);
+    let quiet=null,back=null;try{const had=await msg(b);await b.page.locator('[data-ct="pz-row"] button[aria-label="Hint"]').click({force:true,timeout:3000});await b.settle(400);quiet=(await msg(b))===had;
+      await b.page.locator('[data-ct="pz-row"] button[aria-label="Reset"]').click({timeout:3000});await b.settle(900);const r2=await row(b);back=!!r2&&r2.every(x=>!x.dis);}catch(e){L.note(T+'taps: '+String(e).slice(0,140));}
+    L.say(quiet===true,T+'TC-R464c a tap on the switched-off Hint shows no hint',{quiet});
+    L.say(back===true,T+'TC-R464c Reset brings the puzzle back unsolved, all five live again',{back});
+    L.say(b.errs.length===0,T+'TC-R464 zero app errors',b.errs.slice(0,3));
+    await b.browser.close();}
+});

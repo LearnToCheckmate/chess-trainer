@@ -1,0 +1,14 @@
+{
+ "job": "games-in-progress-the-quick-and-deep-review-choice-2026-12-01",
+ "about": "#554: every game in progress carries the depth button, and picking Deep opens its review at Deep (gate 176 TC-R247m, kunal761).",
+ "gate": "gates/regress/176-review-game-in-progress.js",
+ "checks": ["TC-R247m"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761 "}
+ ],
+ "breaks": [
+  {"name": "no-depth-on-games-in-progress", "patch": "breaks/176-no-depth-on-games-in-progress.diff", "why": "the games-in-progress cards lose their depth button", "mustFailIn": ["kunal761"]}
+ ],
+ "timeoutSec": 3600
+}

@@ -1,0 +1,15 @@
+diff --git a/chess.jsx b/chess.jsx
+index dee241f0..1d76616f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14876,8 +14876,8 @@ function AppMain(){
+           {/* #554, his screenshots of 8:59pm and 9:00pm Fri 27 Nov (jobs/puzzles-the-button-row-is-the-same-every-time-2026-12-01): the row is the same
+               five every time. Solved, Hint and Show are drawn switched off (there is nothing left to hint) and Reset stays live to try it again;
+               before, a solved puzzle dropped all three, so a puzzle that opened solved showed only the two triangles. Amber: flags/amber-554-puzzle-row-always-five */}
+-          {(<>
+-            <RowBtn ct="pz-hint" label="Hint" dis={puzSolved} onClick={()=>{if(puzSolved)return;const _h=((!wide&&vp.h<700)?(p.motif+(p.level?' \u00b7 '+p.level:'')+': '):'')+pzText(p).hint;/* #550 a42: on a short upright phone the motif and level chips live behind the Hint */setPzHintMsg('💡 '+_h);setPuzMsg('💡 '+_h);}}><RowIcon name="hint"/></RowBtn>
++          {!puzSolved&&(<>
++            <RowBtn ct="pz-hint" label="Hint" onClick={()=>{const _h=((!wide&&vp.h<700)?(p.motif+(p.level?' \u00b7 '+p.level:'')+': '):'')+pzText(p).hint;/* #550 a42: on a short upright phone the motif and level chips live behind the Hint */setPzHintMsg('💡 '+_h);setPuzMsg('💡 '+_h);}}><RowIcon name="hint"/></RowBtn>
+             <RowBtn ct="pz-show" label="Show move" dis={puzSolved} onClick={()=>{if(puzSolved)return;setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}}><RowIcon name="show"/></RowBtn>
+             <RowBtn ct="pz-reset" label="Reset" onClick={()=>loadPuzzle(puzIdx)}><RowIcon name="reset"/></RowBtn>
+           </>)}
