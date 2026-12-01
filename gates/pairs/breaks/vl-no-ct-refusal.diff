@@ -1,0 +1,13 @@
+diff --git a/gates/verify-log.sh b/gates/verify-log.sh
+index 7b409ac9..60234e69 100755
+--- a/gates/verify-log.sh
++++ b/gates/verify-log.sh
+@@ -1480,7 +1480,7 @@ CTN="$(bash "$CTSV" --named "$LOG" "$(cd "$(dirname "$0")/.." && pwd)" 2>&1)"; C
+ case "$CTRC" in
+   0) ;;
+   3) echo "NOTE: $LOG carries no 'ct environment:' line (written before #554), so its CT_* environment is unrecorded";;
+-  1) echo "REFUSED: $LOG was launched with a CT_* SCOPING variable set, so some gates ran FEWER cases:"; printf '%s\n' "$CTN" | sed 's/^/    /'; exit 1;;
++  1) ;;
+   *) echo "REFUSED: gates/ct-scoping-vars.sh could not check $LOG's CT_* environment (exit $CTRC): $CTN"; exit 1;;
+ esac
+ LAST="$(tail -1 "$LOG")"

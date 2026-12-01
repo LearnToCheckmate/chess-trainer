@@ -1,0 +1,17 @@
+{
+ "job": "a-full-suite-records-and-refuses-ct-scoping-variables-that-shrink-a-gate-2026-11-20",
+ "about": "#554 (B2). A full suite writes its launch CT_* environment into the log header and refuses to start when a CT_* SCOPING variable is set (gates.sh ct_scoping_refusal); verify-log.sh (9c) refuses a log whose header names one; the register is derived from the gates by gates/ct-scoping-vars.sh. The graded lines are gates.sh --selftest's CT1..CT11. No browser and no bundle: the situation is the tree. Breaks: the refusal always clears, verify-log's refusal arm emptied, the register typed instead of derived.",
+ "gate": "gates/gates.sh",
+ "cmd": ["bash", "-c", "bash gates/gates.sh --selftest 2>&1 | sed -n 's/^SELFTEST \\(PASS\\|FAIL\\) \\(CT[0-9]\\)/\\1 CT-SCOPE \\2/p'"],
+ "checks": ["^CT-SCOPE "],
+ "build": "never",
+ "situations": [
+  {"name": "this tree", "env": {}}
+ ],
+ "breaks": [
+  {"name": "ct-refusal-always-clears", "patch": "breaks/ct-refusal-always-clears.diff", "why": "ct_scoping_refusal returns 0 whatever ct-scoping-vars.sh answers, so a full run with CT_G15_ONLY set starts and can end green", "mustFailIn": ["this tree"]},
+  {"name": "vl-no-ct-refusal", "patch": "breaks/vl-no-ct-refusal.diff", "why": "verify-log.sh's (9c) arm for a named scoping variable is emptied, so a log launched with one authorises a push", "mustFailIn": ["this tree"]},
+  {"name": "ct-register-typed", "patch": "breaks/ct-register-typed.diff", "why": "the register is three typed names instead of being derived from the gates, so a new gate's switch is never refused", "mustFailIn": ["this tree"]}
+ ],
+ "timeoutSec": 1200
+}
