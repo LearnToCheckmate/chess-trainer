@@ -13,7 +13,7 @@
 //  b  a game with a key grade outside the book (1. g4 graded Mistake): the count is the chip count, at least one (the DENOMINATOR: the
 //     button is live and has somewhere to go);
 //  c  ... and every 'Next key moment' tap lands on a ply whose chip shows a key grade.
-// CONTROL-RECORD: (pending)
+// CONTROL-RECORD: e35d73ab 2026-12-01 total=13 red=2 scope=trial:d042a886588e how=#554 n60: the tree before (keyPlies on the raw cls) - both TC-R461a lines red ('Next key moment (1)' on two games whose every chip reads Book); preconditions, denominators, 461b and 461c green
 const L=require('../lib');const R=require('../drive/review');
 const KS=['Brilliant','Great','Miss','Mistake','Blunder','Inaccuracy'];
 const GAMES=[

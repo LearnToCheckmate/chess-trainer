@@ -1,0 +1,16 @@
+{
+ "job": "grade-ladder-has-five-independent-copies",
+ "about": "#554's answer to the job's whatIsLeft (the key moments still read the raw cls): Review's Next key moment counts and lands only on plies whose chip shows a key grade, never a ply badged Book. NOT covered: grades on screens other than Review.",
+ "gate": "gates/regress/255-key-moments-are-the-grades-the-chip-shows.js",
+ "checks": ["TC-R461"],
+ "build": "auto",
+ "situations": [
+  {"name": "book-games", "match": "^kunal761 book-"},
+  {"name": "key-game", "match": "^kunal761 g4 "}
+ ],
+ "breaks": [
+  {"name": "key-moments-read-the-raw-grade", "patch": "breaks/255-key-moments-read-the-raw-grade.diff",
+   "why": "keyPlies back on o.cls.label, so a book move the engine calls an Inaccuracy is a key moment its own chip calls Book", "mustFailIn": ["book-games"]}
+ ],
+ "timeoutSec": 2400
+}
