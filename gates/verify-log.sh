@@ -2354,6 +2354,50 @@ elif [ "$MANIERA" -eq 1 ]; then
   exit 1
 fi
 
+# (6c) THE ASSERTION COUNT RATCHET'S VERDICT [#554 item 46, seat B5; jobs/a-deleted-assertion-inside-a-gate-is-invisible-in-a-green-
+# run-2026-10-10, its whatIsLeft (c): "verify-log.sh does not read the assertion-counts line"]. From #545 every full gates.sh run prints
+# ONE assertion-count verdict after the last gate section: "assertion counts: no gate below its pin ..." when no gate emitted fewer
+# assertions than gates/assertion-counts.tsv pins, or "ASSERTION COUNT FELL" / "ASSERTION COUNT NOT CHECKED" (a fall, a pinned gate
+# gone, a register row gone against HEAD, or no register at all), and in those cases gates.sh withholds GATES GREEN. A log that
+# carries GATES GREEN beside a FELL or NOT CHECKED verdict was assembled by something other than gates.sh, and a #545-or-later log
+# that carries NO verdict line is the same shape as the manifest line deleted (#461's F1): the ratchet either did not run or its
+# word was removed - so both are REFUSED here, not reported. Logs footed #544 and earlier legitimately carry none (MEASURED over
+# claude/agents/gatelogs/: every archived log footed #545 to #553 carries the clean line, every one footed #544 or lower carries
+# none) and are reported NOT CHECKED. THE LIMIT, said plainly: this reads the verdict gates.sh computed; it cannot recount a
+# gate's assertions against the register, because an archived log is judged with whatever register is on this tree (the #419 limit).
+ACERA=0
+case "${FOOT#\#}" in ''|*[!0-9]*) ACERA=0;; *) [ "${FOOT#\#}" -ge 545 ] && ACERA=1;; esac
+ACCHECK="absent"; ACLINE=""
+ACN="$(grep -n -m1 -E '^(assertion counts: no gate below its pin|ASSERTION COUNT (FELL|NOT CHECKED))' "$LOG" | cut -d: -f1 || true)"
+ACLASTSEC="$(grep -n '^=== ' "$LOG" | tail -1 | cut -d: -f1 || true)"
+if [ -n "$ACN" ]; then
+  ACLINE="$(sed -n "${ACN}p" "$LOG")"
+  if grep -q '^ASSERTION COUNT' <<<"$ACLINE"; then
+    echo "REFUSED (assertion counts): $LOG carries GATES GREEN beside an assertion-count verdict that withholds it:"
+    echo "  $ACLINE"
+    echo "  gates.sh never prints both, so this log was not written by one gates.sh run. Re-gate."
+    exit 1
+  fi
+  if grep -qE '^ASSERTION COUNT (FELL|NOT CHECKED)' "$LOG"; then
+    echo "REFUSED (assertion counts): $LOG carries a clean assertion-count line AND a fall or a NOT CHECKED one - two verdicts, so"
+    echo "  neither can be believed. Re-gate."
+    exit 1
+  fi
+  if [ -n "$ACLASTSEC" ] && [ "$ACN" -lt "$ACLASTSEC" ]; then
+    echo "REFUSED (assertion counts): $LOG's assertion-count verdict (line $ACN) sits ABOVE its last gate section (line $ACLASTSEC)."
+    echo "  gates.sh writes it after every gate has run, so a verdict above a section did not count that section. Re-gate."
+    exit 1
+  fi
+  ACCHECK="ran"
+elif [ "$ACERA" -eq 1 ]; then
+  echo "REFUSED (assertion counts): $LOG is footed $FOOT and carries NO assertion-count verdict."
+  echo "  Every full gates.sh run from #545 prints one after the last gate ('assertion counts: no gate below its pin ...', or"
+  echo "  'ASSERTION COUNT FELL' / 'NOT CHECKED', which withhold GATES GREEN). Its absence means the ratchet did not run or its"
+  echo "  word was removed, and nothing here can then say no gate lost an assertion. (Logs footed #544 and earlier carry none and"
+  echo "  are reported NOT CHECKED, not refused.)"
+  exit 1
+fi
+
 # (7) --on-main: does this green describe the tree that SHIPS? Opt-in; see the note in the header.
 if [ "$ONMAIN" -eq 1 ]; then
   REF="$(grep -o '^ref: HEAD [0-9a-f]\{7,40\}' "$LOG" | tail -1 | awk '{print $3}' || true)"
@@ -2633,6 +2677,12 @@ case "$ANCHORCHECK" in
        echo "                 carry none because they predate the anchor; it says nothing about whether a required"
        echo "                 gate vanished when this suite ran. A log that REPORTS its anchor as NOT CHECKED is"
        echo "                 refused above rather than reported here." ;;
+esac
+case "$ACCHECK" in
+  ran) echo "    ${ACLINE}" ;;
+  *)   echo "    assertion counts: NOT CHECKED - this log carries no assertion-count verdict. Builds up to #544 wrote none, so it"
+       echo "                      says nothing about whether a gate lost an assertion. A #545-or-later log reaching this branch"
+       echo "                      would have been refused above, not reported here." ;;
 esac
 case "$MANICHECK" in
   ran) echo "    manifest: $MANIFOOT" ;;
