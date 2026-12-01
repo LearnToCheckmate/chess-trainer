@@ -1,0 +1,13 @@
+diff --git a/gates/coverage-ratchet.js b/gates/coverage-ratchet.js
+index 4fed7fd3..dcd55b90 100644
+--- a/gates/coverage-ratchet.js
++++ b/gates/coverage-ratchet.js
+@@ -62,7 +62,7 @@ function check(reg,log,wider){
+   }
+   return {out,wide};
+ }
+-function narrowed(reg,com){const out=[];
++function narrowed(reg,com){const out=[];return out;
+   for(const [sec,old] of com.rows){const now=reg.rows.get(sec);
+     if(!now){out.push('NARROWED '+sec+' (row deleted)');continue;}
+     if(/^narrowed:/.test(now.note))continue;

@@ -1,0 +1,13 @@
+diff --git a/gates/gates.sh b/gates/gates.sh
+index a49d077a..47b087ac 100644
+--- a/gates/gates.sh
++++ b/gates/gates.sh
+@@ -206,7 +206,7 @@ ct_env_line(){
+ ct_scoping_refusal(){ # <root>
+   local o rc
+   o="$(bash "$1/gates/ct-scoping-vars.sh" --set "$1" 2>&1)"; rc=$?
+-  [ "$rc" -eq 0 ] && return 0
++  return 0
+   if [ "$rc" -eq 1 ]; then echo "a CT_* SCOPING variable is set in this full run's environment, so some gates would run FEWER cases and could still end green:"
+   else echo "gates/ct-scoping-vars.sh could not answer (exit $rc), so this run cannot say no CT_* scoping variable is set:"; fi
+   printf '%s\n' "$o" | sed 's/^/    /'

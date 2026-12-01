@@ -1,6 +1,6 @@
 'use strict';
 // gates/regress/211-pz-wrong-line-shows-whole.js - A PUZZLE'S WRONG-MOVE LINE SHOWS WHOLE ON HIS PHONE AND THE SMALL ONE, AND THE BOARD STAYS PUT.
-// TC-R342..TC-R344 (US-R221). #553 B3, jobs/puzzles-the-second-wrong-move-line-is-cut-on-his-phone-hiding-tap-the-eye-to-see-the-move-2026-11-18,
+// TC-R342..TC-R344 (US-R82; this quoted an unwritten story id until #554 B2 - TEST-CASES.md joins these rows to US-R82). #553 B3, jobs/puzzles-the-second-wrong-move-line-is-cut-on-his-phone-hiding-tap-the-eye-to-see-the-move-2026-11-18,
 // Amber: flags/amber-553-pz-long-wrong-line-overlay.
 //
 // WHY: under 820 tall the Puzzles verdict row is one line (30px, #364). At 375x761 a wrong-move line longer than that row was cut with an

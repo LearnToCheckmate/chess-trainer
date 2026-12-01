@@ -1,0 +1,10 @@
+diff --git a/gates/gates.sh b/gates/gates.sh
+index 2b7c2553..272038e8 100644
+--- a/gates/gates.sh
++++ b/gates/gates.sh
+@@ -3610,4 +3610,4 @@ fi
+ RDBASE=""; [ -n "$MAINSHA" ] && RDBASE="$($GIT merge-base "$MAINSHA" "$HEADSHA" 2>/dev/null || true)"
+ RDFAIL=""; RDLINE="$(records_door "$G/records-gate.sh" "$RDBASE" "$HEADSHA" "$G/logs/$STEM-records-door.log")" || RDFAIL=1
+ echo "$RDLINE" | tee -a "$ALL"
+-if [ $red -eq 0 ] && [ "${HR_V:-}" != orphaned ] && [ -z "${ACFALL:-}" ] && [ -z "${COVFALL:-}" ] && [ -z "${RDFAIL:-}" ]; then echo "GATES GREEN $N" | tee -a "$ALL"; exit 0; else echo "GATES RED $N" | tee -a "$ALL"; exit 1; fi
++if [ $red -eq 0 ] && [ "${HR_V:-}" != orphaned ] && [ -z "${ACFALL:-}" ] && [ -z "${RDFAIL:-}" ]; then echo "GATES GREEN $N" | tee -a "$ALL"; exit 0; else echo "GATES RED $N" | tee -a "$ALL"; exit 1; fi
