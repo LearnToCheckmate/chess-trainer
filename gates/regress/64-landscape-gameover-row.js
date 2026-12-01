@@ -282,9 +282,14 @@ L.run(async()=>{
      await P.states['cpu-4ply'](b);
      await rotate(b,g);
      const live=await rowOf(b,ROW);const before=await sigOf(b);
-     const tapped=await tapTitle(b,'Hint',1400);const after=await sigOf(b);
+     // #554 B2, jobs/gate-64-c0-reads-the-board-a-fixed-1400ms-after-tapping-hint-and-went-red-once-at-844x390-2026-11-26: this read the board a fixed
+     // 1400 ms after the tap and went red once on a loaded machine. The Hint needs an engine answer (requestHint: ensureAna, then a 700 ms search) before it paints
+     // a square. MEASURED on the #554 trial bundle at 730x375 and 844x390: 746-849 ms idle (8 runs), 855-1151 ms with six busy loops on four cores (6 runs).
+     // So it now polls the signature every 100 ms up to HINT_CEIL, and the assertion is unchanged: the signature MUST move. 5000 ms is 4.3x the slowest measured paint.
+     const HINT_CEIL=5000;const tapped=await tapTitle(b,'Hint',100);let after=await sigOf(b);const t0=Date.now();
+     while(tapped&&after===before&&Date.now()-t0<HINT_CEIL){await b.settle(100);after=await sigOf(b);}
      L.say(tapped&&after!==before,
-       G+'C0 INSTRUMENT VALIDATION: tapping Hint in a LIVE vs-Computer landscape game MOVES the 64-square signature',{tapped,moved:after!==before});
+       G+'C0 INSTRUMENT VALIDATION: tapping Hint in a LIVE vs-Computer landscape game MOVES the 64-square signature (polled up to 5000 ms, not a fixed sleep)',{tapped,moved:after!==before,paintedAfterMs:after!==before?Date.now()-t0+100:null});
      L.say(live.labels.indexOf('Hint')>=0&&live.labels.indexOf('Review')<0,
        G+'C6 OVER-APPLICATION CONTROL: a LIVE vs-Computer landscape game still offers Hint and NOT Review',{labels:live.labels.join(',')});
      const lec=await eloChrome(b);
