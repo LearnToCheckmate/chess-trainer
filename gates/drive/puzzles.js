@@ -22,14 +22,14 @@
 //   train              ▶ Start training: PZ[0], nothing played
 //   train-show         👁 Show (the solution squares highlighted, the 👁 message in the verdict box)
 //   train-step1        Re8+ played: '✓ Re8+ — good! Now finish it.' and Black's reply Rf8 auto-played
-//   train-solved       Rxf8# played: '🎉 Solved! …', the row is ‹ | Next ›
+//   train-solved       Rxf8# played: '🎉 Solved! …'; the row is Previous move, Hint (off), Show move (off), Reset, Next move (off), the count row under it (#554 item 117)
 //   train-solved-next  Next › from the solved puzzle
 //   train-fail         a wrong legal move (Re7): the ✗ message
 //   train-fail-reset   ↺ Reset after the wrong move
 //   train-hint         💡 Hint: the hint takes over the header row (pz-hint-head)
 //   train-hint-show    … then 👁 Show (the header goes back to ‹ Roadmap, the 👁 line in the verdict box)
 //   train-next-before  the Next chevron BEFORE solving (A-10)
-//   train-prev         the Previous chevron from the tier's first puzzle
+//   train-prev         the Previous puzzle triangle from the tier's first puzzle: switched off since #554 item 117 (his Q27), so the tap changes nothing
 //   train-back         back to the roadmap from the training puzzle (the corner button 'Back to Roadmap'; '‹ Roadmap' before #550 FMT-A-02)
 //   free-play          🧩 Free play — browse any puzzle (from the roadmap; header 'Free play · ✓ 0')
 //   free-play-next     … then the Next chevron (PZ[1], Black to move: the board flips)

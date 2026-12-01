@@ -351,7 +351,11 @@ L.run(async()=>{
         const i0=await at();
         if(!L.say(ok&&i0===T0.start+1,'TC-R84 '+label+' PRECONDITION a fresh store starts training on the first tier\'s first puzzle ('+i0+' of '+ord.N+', tier 1 spans '+(T0.start+1)+'..'+T0.end+')',{i0,start:T0.start+1,end:T0.end})){await b.close();continue;}
         let t1=true;try{await Z.tapAria(b,'Previous puzzle',700);}catch(e){t1=false;}const i1=await at();
-        L.say(t1&&i1===T0.end,'TC-R84 '+label+' Previous from the tier\'s FIRST puzzle wraps to the tier\'s LAST ('+i1+'), not to the end of the whole pool ('+ord.N+')',{i1,want:T0.end});
+        /* RE-PINNED [#554 item 117, his Q27 'At the first puzzle there is no previous puzzle: its triangle is switched off, never a wrap to the hardest';
+           jobs/puzzles-icon-buttons-previous-and-next-puzzle-triangles-and-the-solved-banner-glow-and-sound-2026-11-18]: Previous from the tier's first
+           puzzle is switched off and STAYS there. It read 'wraps to the tier's LAST' (#547 item (120)), which still kept it out of the whole pool's end;
+           gate 292 TC-R533c holds the switched-off triangle. */
+        L.say(t1&&i1===T0.start+1,'TC-R84 '+label+' Previous from the tier\'s FIRST puzzle stays on it ('+i1+'): no wrap, neither to the tier\'s last ('+T0.end+') nor to the end of the whole pool ('+ord.N+')',{i1,want:T0.start+1});
         let t2=true;try{await Z.tapAria(b,'Next puzzle',700);}catch(e){t2=false;}const i2=await at();
         L.say(t2&&i2!=null&&i2>=T0.start+1&&i2<=T0.end,'TC-R84 '+label+' and Next from the tier\'s last puzzle stays in the tier ('+i2+', within '+(T0.start+1)+'..'+T0.end+')',{i2});
         await b.close();}

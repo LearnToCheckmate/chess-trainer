@@ -99,7 +99,7 @@ const ROWS={
   puzzle:{enter:b=>PZ.states['train'](b),members:[['Previous puzzle','[data-ct="pz-bottom"] button[aria-label="Previous puzzle"]','only'],
     ['Hint','[data-ct="pz-bottom"] button[aria-label="Hint"]','only'],['Show','[data-ct="pz-bottom"] button[aria-label="Show move"]','only'],
     ['Reset','[data-ct="pz-bottom"] button[aria-label="Reset"]','only']   /* batch 13 (jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18): the row is icons only, so each is an icon alone found by its name */,['Next puzzle','[data-ct="pz-bottom"] button[aria-label="Next puzzle"]','only']]},
-  solved:{enter:b=>PZ.states['train-solved'](b),members:[['Previous puzzle','[data-ct="pz-bottom"] button[aria-label="Previous puzzle"]','only'],
+  solved:{enter:b=>PZ.states['train-solved'](b),members:[['Previous move','[data-ct="pz-bottom"] button[aria-label="Previous move"]','only'] /* #554 item 117 (his Q27): the row's ends step the puzzle's moves; Previous move is live once a move is played, so its solid triangle is read here beside Reset and the count row's hollow triangles */,['Reset','[data-ct="pz-bottom"] button[aria-label="Reset"]','only'],['Previous puzzle','[data-ct="pz-bottom"] button[aria-label="Previous puzzle"]','only'],
     ['Next','[data-ct="pz-bottom"] button[aria-label="Next puzzle"]','only']]},
   drill:{store:DSTORE,enter:async b=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="drill-row"]').waitFor({state:'visible',timeout:15000});await b.settle(900);},
     members:[['Hint','[data-ct="drill-row"] button[aria-label="Hint"]','only'],['Show move','[data-ct="drill-row"] button[aria-label="Show move"]','only'],

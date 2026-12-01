@@ -1310,6 +1310,7 @@ function playSfx(kind){
     else if(kind==='castle'){_sfxTone(ctx,'triangle',250,t,0.05,0.11,200);_sfxTone(ctx,'triangle',250,t+0.08,0.05,0.11,200);}
     else if(kind==='check'){_sfxTone(ctx,'square',1080,t,0.06,0.085,1080);_sfxTone(ctx,'square',1480,t+0.085,0.085,0.085,1480);}
     else if(kind==='promote'){[523,659,784,1047].forEach(function(f,i){_sfxTone(ctx,'triangle',f,t+i*0.065,0.11,0.10);});}
+    else if(kind==='solved'){[784,988,1319].forEach(function(f,i){_sfxTone(ctx,'sine',f,t+i*0.085,0.16,0.12);});}   /* #554 item 117: the puzzle-solved chime, three rising notes, about 0.33s */
     else if(kind==='end'){[392,330,262].forEach(function(f,i){_sfxTone(ctx,'sine',f,t+i*0.13,0.22,0.11);});}
   }catch(e){}
 }
@@ -4305,7 +4306,7 @@ const PZ_PIN='23123';   // ← unlock code: enter on the roadmap to open all tie
 /* #547 item (120), jobs/puzzles-previous-from-the-first-puzzle-wraps-to-the-hardest-2026-09-28: Previous used puzIdx-1 over the
    WHOLE pool, so from a tier's first puzzle a beginner landed on 890/890 (Expert, 2799) under the Novice chip. In tier training it
    now wraps inside the tier, as pzNextInTier already does at the tier's end. */
-const pzPrevInTier=(t,idx)=>{const tier=PZ_TIERS[t];if(!tier)return idx-1;return (idx-1<tier.start||idx-1>=tier.end)?tier.end-1:idx-1;};
+const pzPrevInTier=(t,idx)=>{const tier=PZ_TIERS[t];if(!tier)return Math.max(0,idx-1);if(idx-1<tier.start)return tier.start;return idx-1>=tier.end?tier.end-1:idx-1;};   /* #554 item 117 (his Q27): never a wrap - from the tier's first puzzle it stays there (the phone rows switch Previous off) */
 const pzSolvedInTier=(solved,t)=>PZ_TIERS[t].ids.reduce((n,id)=>n+(solved[id]?1:0),0);
 // current rank = number of fully-completed tiers (0..8). Active/unlocked tier = min(rank, last).
 function pzRank(solved){let r=0;for(let t=0;t<PZ_TIERS.length;t++){if(pzSolvedInTier(solved,t)>=PZ_TIERS[t].need)r=t+1;else break;}return r;}
@@ -6830,6 +6831,13 @@ function AppMain(){
   const [puzStep,setPuzStep]=useState(0);
   const [puzMsg,setPuzMsg]=useState('');
   const [puzSolved,setPuzSolved]=useState(false);
+  /* #554 item 117, jobs/puzzles-icon-buttons-previous-and-next-puzzle-triangles-and-the-solved-banner-glow-and-sound-2026-11-18 (his
+     Q27 'Accept as shown', 17 Nov): THE PUZZLE'S OWN MOVES CAN BE STEPPED. pzHistRef holds every position the puzzle has been in on
+     this visit ({g,last}, the start first; the effect beside the stack measure appends one whenever the live board changes), and
+     pzAt is the one being looked at (null = the live position, where moves are played). Stepping back shows an earlier position
+     without touching puzStep, puzSolved or the message, so stepping forward to the end returns to exactly where he was; no move
+     can be played on an earlier position (humanCanMove). pzWinRef is the winning move and the position after it, for the glow. */
+  const [pzAt,setPzAt]=useState(null);const pzAtRef=useRef(null);const pzHistRef=useRef([]);const [pzHistN,setPzHistN]=useState(0);const pzWinRef=useRef(null);
   const [puzReveal,setPuzReveal]=useState(false);
   /* #547 item (121), jobs/pz-solved-explanation-longest-curated-still-overruns-the-new-box-2026-09-28: the solved verdict box scrolls
      (overflow-y auto) but said nothing when its text ran past it - the longest curated explanation painted 177 of 247 characters
@@ -7164,6 +7172,9 @@ function AppMain(){
   const _blActive=!!(inReview&&bestLineBoard&&!anaMode);
   const _blLast=(()=>{if(!_blActive)return null;const h=bestLineBoard.history||[],h0=((review&&review.positions[ply-1]&&review.positions[ply-1].history)||[]).length;return h.length>h0?h[h.length-1].move:null;})();
   const boardLast=inReview?(_blActive?_blLast:(ply>0?review.plies[ply-1].move:null)):(inDemo?demoSt.last:((_pvLive||_lpLive)?((boardGame.history&&boardGame.history.length)?boardGame.history[boardGame.history.length-1].move:null):lastMv));
+  /* #554 item 117 (his FB-10, Q27): THE WINNING MOVE GLOWS once a puzzle is solved - its two squares, as the picture draws them - while the
+     board shows the solved position or one after it (stepping back before the winning move takes the glow away with the move). */
+  const _pzGlow=(mode==='puzzle'&&pzView==='browse'&&puzSolved&&pzWinRef.current)?(()=>{const w=pzWinRef.current;if(pzAt==null)return w.mv;const wi=pzHistRef.current.findIndex(h=>h.fen===w.fen);return (wi>=0&&wi<=pzAt)?w.mv:null;})():null;
   // Arrows shown on the board during the demo: the move just played (amber) + any idea arrows (blue)
   const boardArrows=useMemo(()=>{
     if(!inDemo)return [];
@@ -8495,6 +8506,7 @@ function AppMain(){
   // ── Puzzles ──
   const loadPuzzle=(idx)=>{
     const n=PZ.length;const i=((idx%n)+n)%n;const p=PZ[i];const g=fromFEN(p.fen);
+    finishTokRef.current++;pzHistRef.current=[];pzAtRef.current=null;setPzAt(null);setPzHistN(0);pzWinRef.current=null;   /* #554 item 117: a new or reset puzzle starts its own history (and a finish still playing from the last one stops) */
     setPuzIdx(i);setCurPuz(p);setPuzStep(0);setPuzMsg('');setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);{const _k='pz:'+i;pzShownRef.current=!!(pzShownRef.current&&pzKeyRef.current===_k);pzKeyRef.current=_k;}/* Show then Reset then play used to earn a full solve */setPuzSide(g.turn);
     setGame(g);setLastMv(null);setFlip(g.turn==='b');UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
   };
@@ -9923,6 +9935,7 @@ function AppMain(){
        better than letting a piece be lifted and silently refused. */
     if(modeRef.current==='play'&&playEndRef.current)return;
     if(modeRef.current==='puzzle'){
+      if(pzAtRef.current!=null){UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}   /* #554 item 117: the commit layer's half of humanCanMove's guard */
       if(puzSolvedRef.current){if(pzPlayOnRef.current&&pzPlayOnRef.current(g,mv))return;UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
       const p=curPuzRef.current;const step=puzStepRef.current;
       if(!p||step>=p.sol.length){UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
@@ -9956,6 +9969,7 @@ function AppMain(){
         if(isMate||s>=p.sol.length||matchesAlso){
           drillGradedAcceptRef.current=!!((graded&&grade.accept)||matchesAlt2);   /* #549 item (97), #457 ground 2: set BEFORE setPuzSolved, because the delete effect keys on puzSolved */
           setPuzStep(p.sol.length);setPuzSolved(true);setPzBurst(Date.now());setTimeout(()=>setPzBurst(0),1200);
+          pzWinRef.current={mv,fen:toFEN(ng)};if(!p.ext&&!pzShownRef.current)playSfx('solved');   /* #554 item 117 (his FB-10 and Q27): the winning move glows and a short sound plays once on a solve; playSfx is silent with sound off in the menu (SFX_ON), and a finish with the answer shown is not a solve */
           const alt=isMate&&!matchesLine;
           /* #426 antagonist A, finding 2: when the stored solution is a mate and the player finds a
              DIFFERENT mate, this prepends 28 characters and the drill's new explanation then overflows the
@@ -9999,7 +10013,7 @@ function AppMain(){
           // never noise, and it is the case Kunal actually named (the Fishing Pole queen).
           if(!isMate){const _fl=finishLine(ng,4);
             if(_fl.length&&getStatus(_fl[_fl.length-1].g)==='checkmate')playFinish(_fl);}
-        }else{setPuzMsg('✓ '+played+': good! Now finish it.');const rep=p.reply&&p.reply[step];if(rep){setTimeout(()=>{const omv=findMoveBySAN(ng,rep);if(omv){setGame(g2=>makeMove(g2,omv));setLastMv(omv);}setPuzStep(s);},450);}else setPuzStep(s);}
+        }else{setPuzMsg('✓ '+played+': good! Now finish it.');const rep=p.reply&&p.reply[step];if(rep){setTimeout(()=>{const omv=findMoveBySAN(ng,rep);if(omv){if(pzAtRef.current!=null&&modeRef.current==='puzzle'){/* #554 item 117: he stepped back inside the 450ms; the reply joins the history and the board stays on the position he is looking at */{const _rg=makeMove(ng,omv);pzHistRef.current.push({g:_rg,last:omv,fen:toFEN(_rg)});}setPzHistN(pzHistRef.current.length);}else{setGame(g2=>makeMove(g2,omv));setLastMv(omv);}}setPuzStep(s);},450);}else setPuzStep(s);}
         repaint();
       /* #460, THE SECOND HALF OF THE SAME CLASS, and it was my own class sweep that was wrong rather than
          this site that was hidden. I first counted the class as "call sites of onlineSolved" and got 1 of 1.
@@ -10465,7 +10479,7 @@ function AppMain(){
 
   const humanCanMove=()=>{
     if(modeRef.current==='analyze'){if(!anaModeRef.current)return false;const st=getStatus(gameRef.current);return st!=='checkmate'&&st!=='stalemate';}
-    if(modeRef.current==='puzzle')return (!puzSolvedRef.current&&gameRef.current.turn===puzSideRef.current)||!!(puzSolvedRef.current&&pzCanOnRef.current&&pzCanOnRef.current());   /* #554 B3 item 120: playing on after a solved brilliant card's move */
+    if(modeRef.current==='puzzle')return pzAtRef.current==null&&((!puzSolvedRef.current&&gameRef.current.turn===puzSideRef.current)||!!(puzSolvedRef.current&&pzCanOnRef.current&&pzCanOnRef.current()));   /* #554 item 117: never on an earlier position he stepped back to */   /* #554 B3 item 120: playing on after a solved brilliant card's move */
     if(getStatus(gameRef.current)==='checkmate'||getStatus(gameRef.current)==='stalemate')return false;
     /* #439: and the line above is only HALF the question. getStatus reads the BOARD, so it catches checkmate and
        stalemate and misses every ending that is not on the board - resign, a clock flag, and the #414 auto-draws by
@@ -10622,7 +10636,8 @@ function AppMain(){
     const step=()=>{
       if(finishTokRef.current!==tok||i>=list.length)return;
       const {mv,g}=list[i++];
-      setGame(g); setLastMv(mv);
+      if(modeRef.current==='puzzle'&&pzAtRef.current!=null){pzHistRef.current.push({g,last:mv,fen:toFEN(g)});setPzHistN(pzHistRef.current.length);}   /* #554 item 117: stepped back while the finish plays - it joins the history, the board stays where he is */
+      else{setGame(g); setLastMv(mv);}
       setTimeout(step,780);
     };
     setTimeout(step,1000);            // a beat first, so the solved message lands before the board moves
@@ -11098,6 +11113,14 @@ function AppMain(){
      bar absent for the whole game - which is the defensible claim and the weaker one.
      Amber record: flags/amber-435-landscape-game-over-matches-portrait */
   const _hideTabs=(mode==='play'&&!_psLay&&opponent)||(inReview&&revCompact&&reviewView!=='summary');
+  /* #554 item 117: the puzzle's history. Every new LIVE position on the browse screen is appended (the start, his moves, the replies, a
+     finish); nothing is appended while he looks at an earlier one (the reply and the finish add theirs themselves then). pzStepTo shows
+     position i; the last index is the live one, so stepping to it hands the board back to play. */
+  useEffect(()=>{if(mode!=='puzzle'||pzView!=='browse'||pzAtRef.current!=null)return;const H=pzHistRef.current;let f='';try{f=toFEN(game);}catch(e){return;}
+    if(H.length&&H[H.length-1].fen===f)return;H.push({g:game,last:lastMv,fen:f});setPzHistN(H.length);},[game,lastMv,mode,pzView]);
+  const pzStepTo=(i)=>{const H=pzHistRef.current;if(i<0||i>=H.length)return;const live=i===H.length-1;pzAtRef.current=live?null:i;setPzAt(live?null:i);
+    setGame(H[i].g);setLastMv(H[i].last);setPuzReveal(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
+  const pzStepBy=(d)=>{const H=pzHistRef.current;const cur=pzAtRef.current==null?H.length-1:pzAtRef.current;pzStepTo(cur+d);};
   // #338: keep pzStackH in step with the text above / controls below the puzzle board. Their widths do NOT depend on the board, so this cannot feed back into itself.
   useEffect(()=>{
     if(!pzLow){if(pzStackH!==0)setPzStackH(0);return;}
@@ -15175,7 +15198,7 @@ function AppMain(){
         </div>
       </div>);})()}
       {mode==='puzzle'&&pzView==='browse'&&(()=>{const p=curPuz||PZ[puzIdx];return(
-      <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':8 /* #550 a8: in the sideways rail the buttons sit at its foot */,width:wide?'100%':Math.min(vw-8,440) /* #550 lesson-practice-small-defects (4): sideways the panel fills its side column (it stopped at 440 of 520 at 1920 and 2560 wide) */,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:9}}>
+      <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':8 /* #550 a8: in the sideways rail the buttons sit at its foot */,width:wide?'100%':Math.min(vw-8,440) /* #550 lesson-practice-small-defects (4): sideways the panel fills its side column (it stopped at 440 of 520 at 1920 and 2560 wide) */,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:(!wide||(pzRail&&vp.h<500))?6:9 /* #554 item 117: the count row under the buttons sits 6 under them, the gap between the buttons themselves */}}>
         {/* #364: ONE control row on phones. Kunal's phone (375 wide, 679 of usable height) had the puzzle board
             squeezed to 198px with 89px of black each side, because two stacked button rows (44 + 52 + gap) plus a
             74px verdict box and the roadmap header left it nowhere to go. The height cap was doing exactly what
@@ -15183,19 +15206,36 @@ function AppMain(){
             row as Hint/Show/Reset, which is also how his chess.com screenshot lays its row out. iPad keeps two rows. */}
         {(!wide||(pzRail&&vp.h<500) /* #554 item 59, his q1 pick A (30 Nov): a PHONE held sideways takes the same five icons as the upright row (it had Hint, Show, Reset and Prev, Next in words); an iPad keeps its two rows */)?(<div data-ct="pz-row" style={{display:'flex',gap:6,width:'100%',alignItems:'stretch'}}>
           {/* batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18: the phone puzzle row is RowBtn, icons only.
-              Previous and Next go to another PUZZLE, so they are the blue NavTri (never the white step arrow); a solved puzzle keeps the same two
-              buttons. Hint, Show and Reset keep their names in aria-label. */}
-          <RowBtn ct="pz-prev" label="Previous puzzle" onClick={()=>loadPuzzle(pzTrainTierRef.current!=null?pzPrevInTier(pzTrainTierRef.current,puzIdx):puzIdx-1)}><NavTri dir="left"/></RowBtn>
-          {/* #554, his screenshots of 8:59pm and 9:00pm Fri 27 Nov (jobs/puzzles-the-button-row-is-the-same-every-time-2026-12-01): the row is the same
-              five every time. Solved, Hint and Show are drawn switched off (there is nothing left to hint) and Reset stays live to try it again;
-              before, a solved puzzle dropped all three, so a puzzle that opened solved showed only the two triangles. Amber: flags/amber-554-puzzle-row-always-five */}
-          {(<>
-            <RowBtn ct="pz-hint" label="Hint" dis={puzSolved} onClick={()=>{if(puzSolved)return;const _h=((!wide&&vp.h<700)?(p.motif+(p.level?' \u00b7 '+p.level:'')+': '):'')+pzText(p).hint;/* #550 a42: on a short upright phone the motif and level chips live behind the Hint */setPzHintMsg('💡 '+_h);setPuzMsg('💡 '+_h);}}><RowIcon name="hint"/></RowBtn>
-            <RowBtn ct="pz-show" label="Show move" dis={puzSolved} onClick={()=>{if(puzSolved)return;setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}}><RowIcon name="show"/></RowBtn>
+              #554, his screenshots of 8:59pm and 9:00pm Fri 27 Nov (jobs/puzzles-the-button-row-is-the-same-every-time-2026-12-01): the row is the same
+              five every time; solved, Hint and Show are drawn switched off and Reset stays live. Amber: flags/amber-554-puzzle-row-always-five.
+              #554 item 117 (his Q27 'Accept as shown', 17 Nov; jobs/puzzles-icon-buttons-previous-and-next-puzzle-triangles-and-the-solved-banner-glow-and-sound-2026-11-18):
+              the ends of the row STEP THE PUZZLE'S MOVES (card 70's solid StepArrow, pzStepBy); going to another puzzle moved to the count row
+              under it. Back is off at the start, Forward off on the live position. Hint and Show from an earlier position return to it first. */}
+          {(()=>{const _n=pzHistN,_at=pzAt;const _cur=_at==null?_n-1:_at;const _live=()=>{if(pzAtRef.current!=null)pzStepTo(pzHistRef.current.length-1);};return(<>
+            <RowBtn ct="pz-stepback" label="Previous move" dis={_cur<=0} onClick={()=>pzStepBy(-1)}><StepArrow dir="left"/></RowBtn>
+            <RowBtn ct="pz-hint" label="Hint" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();const _h=((!wide&&vp.h<700)?(p.motif+(p.level?' \u00b7 '+p.level:'')+': '):'')+pzText(p).hint;/* #550 a42: on a short upright phone the motif and level chips live behind the Hint */setPzHintMsg('💡 '+_h);setPuzMsg('💡 '+_h);}}><RowIcon name="hint"/></RowBtn>
+            <RowBtn ct="pz-show" label="Show move" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}}><RowIcon name="show"/></RowBtn>
             <RowBtn ct="pz-reset" label="Reset" onClick={()=>loadPuzzle(puzIdx)}><RowIcon name="reset"/></RowBtn>
-          </>)}
-          <RowBtn ct="pz-next" label="Next puzzle" onClick={()=>{if(pzTrainTierRef.current!=null)loadPuzzle(pzNextInTier(pzSolvedRef.current,pzTrainTierRef.current,puzIdx+1));else loadPuzzle(puzIdx+1);}}><NavTri dir="right"/></RowBtn>
-        </div>):(<>
+            <RowBtn ct="pz-stepfwd" label="Next move" dis={_at==null} onClick={()=>pzStepBy(1)}><StepArrow dir="right"/></RowBtn>
+          </>);})()}
+        </div>):null}
+        {(!wide||(pzRail&&vp.h<500))&&(()=>{
+          /* #554 item 117 (his FB-13: 'Puzzle 3 of 10' under the buttons, another symbol for moving between puzzles; FB-09: the next and the
+             previous puzzle): THE COUNT ROW. Card 70's item symbol (the hollow NavTri with a bar, not blue - the orchestrator's q8 ruling over the
+             picture's blue) either side of 'Puzzle N of M', each triangle the row's own box (the same flex column, so it lines up with the step
+             arrows above and is the same size). In tier training N and M count the tier; in free play, the whole pack. On the first puzzle
+             Previous is switched off - never a wrap to the hardest (jobs/puzzles-previous-from-the-first-puzzle-wraps-to-the-hardest-2026-09-28).
+             Solved, the line under the count says so, inside the same 44 so nothing moves. */
+          const _t=pzTrainTierRef.current!=null?PZ_TIERS[pzTrainTierRef.current]:null;const _first=_t?_t.start:0;const _N=puzIdx-_first+1,_M=_t?(_t.end-_t.start):PZ.length;const _atFirst=puzIdx<=_first;
+          return(<div data-ct="pz-count-row" style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))' /* the row above's five columns: a triangle under each step arrow, the count over the middle three */,gap:6,width:'100%',alignItems:'stretch'}}>
+            <RowBtn ct="pz-prev" label="Previous puzzle" dis={_atFirst} onClick={()=>{if(_atFirst)return;loadPuzzle(puzIdx-1);}}><NavTri dir="left"/></RowBtn>
+            <div data-ct="pz-count" aria-live="polite" style={{gridColumn:'2 / 5',minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1.15,whiteSpace:'nowrap',overflow:'hidden'}}>
+              <span data-ct="pz-count-txt" style={{fontSize:(vw<=340?15:16),fontWeight:800,color:'#fff'}}>Puzzle {_N} of {_M}</span>
+              {puzSolved&&<span data-ct="pz-count-solved" style={{fontSize:12,fontWeight:700,color:'#86d99a'}}>solved</span>}
+            </div>
+            <RowBtn ct="pz-next" label="Next puzzle" onClick={()=>{if(pzTrainTierRef.current!=null)loadPuzzle(pzNextInTier(pzSolvedRef.current,pzTrainTierRef.current,puzIdx+1));else loadPuzzle(puzIdx+1);}}><NavTri dir="right"/></RowBtn>
+          </div>);})()}
+        {(!wide||(pzRail&&vp.h<500))?null:(<>
         {!puzSolved&&(()=>{/* #550 a8: in the sideways rail the three sit on ONE row (flex, no wrap), with shorter words where the column is narrow */const _rb=pzRail?{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),flex:'1 1 0',minWidth:0,padding:'9px 4px',minHeight:44,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}:btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff');const _nar=pzRail&&sideW<380 /* #550 helper B: at 844x390 the column is 358 and '👁 Show move' needs 121 of its 113 */;const _xn=pzRail&&sideW<230;/* #550 helper B (same job, whatIsLeft): at 667x375 the column is 200, each of the three is 61 wide and '💡 Hint', '👁 Show' and '↺ Reset' need 65 to 68, so Show and Reset were cut at their edges; there the glyph sits over its word, which fits in the same 44 height */const _rbx=_xn?{..._rb,whiteSpace:'pre',fontSize:12,lineHeight:1.15,padding:'3px 2px'}:_rb;return(<div style={{display:'flex',gap:pzRail?6:7,flexWrap:pzRail?'nowrap':'wrap',justifyContent:'center',...(pzRail?{width:'100%'}:null)}}>
           <button onClick={()=>{const _h=pzText(p).hint;setPzHintMsg('💡 '+_h);setPuzMsg('💡 '+_h);}} aria-label="Hint" style={_rbx}>{_xn?'💡\nHint':'💡 Hint'}</button>
           <button onClick={()=>{setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}} aria-label="Show move" style={_rbx}>{_xn?'👁\nShow':_nar?'👁 Show':'👁 Show move'}</button>
@@ -15371,7 +15411,7 @@ function AppMain(){
         </>)}
       </div>));})()}
 
-      <style>{`@keyframes pzfadeout{0%,70%{opacity:1}100%{opacity:0}}@keyframes pzpop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes pzbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}@keyframes pzfloat{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(70px) rotate(45deg);opacity:0}}@keyframes pzflash{0%{transform:scale(.97);opacity:.45}100%{transform:scale(1);opacity:1}}`}</style>
+      <style>{`@keyframes pzfadeout{0%,70%{opacity:1}100%{opacity:0}}@keyframes pzpop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes pzbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}@keyframes pzfloat{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(70px) rotate(45deg);opacity:0}}@keyframes pzflash{0%{transform:scale(.97);opacity:.45}100%{transform:scale(1);opacity:1}}@keyframes pzglow{0%{opacity:.35}100%{opacity:1}}`}</style>
 
       {pzCelebrate&&(<div data-ct="pz-celebrate" /* #549 item (37): a hook so a gate can name the rank-up layer (jobs/suite-never-asserts-after-a-success-2026-09-27 theFix (4)); gate 39 TC-PZ-RANKUP finds it by its text first and checks the hook second */ onClick={()=>setPzCelebrate(null)} style={{position:'fixed',inset:0,background:'rgba(8,10,20,.74)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:80,padding:20}}>
         <div onClick={e=>e.stopPropagation()} style={{position:'relative',textAlign:'center',background:'linear-gradient(160deg,rgba(44,48,78,.98),rgba(20,22,38,.98))',border:'1px solid rgba(var(--acr),.55)',borderRadius:22,padding:'30px 26px',maxWidth:360,width:'100%',boxShadow:'0 18px 64px rgba(0,0,0,.55)',animation:'pzpop .45s cubic-bezier(.18,1.35,.5,1)',overflow:'hidden'}}>
@@ -15875,6 +15915,7 @@ function AppMain(){
               const isDragSrc=drag&&drag.from[0]===ar&&drag.from[1]===ac&&dragging;
               const isPre=mode==='play'&&!_pvLive&&preMv&&((preMv.fr===ar&&preMv.fc===ac)||(preMv.tr===ar&&preMv.tc===ac));const isBox=sqShow&&kpInfo&&kpInfo.cells.has(ar+'-'+ac);
               return(<div key={sq} style={{width:SQ,height:SQ,background:isLight?TH.light:TH.dark,position:'relative',display:'flex',alignItems:'center',justifyContent:'center',overflow:'hidden',boxShadow:boardDepth?'inset 0 0 0 0.5px rgba(0,0,0,.13), inset 0 2px 3px rgba(255,255,255,.13), inset 0 -3px 6px rgba(0,0,0,.2)':'none',touchAction:'none'}}>
+                {_pzGlow&&((_pzGlow.tr===ar&&_pzGlow.tc===ac)||(_pzGlow.fr===ar&&_pzGlow.fc===ac))&&<div data-ct="pz-win-glow" data-glow={(_pzGlow.tr===ar&&_pzGlow.tc===ac)?'to':'from'} style={{position:'absolute',inset:0,borderRadius:Math.max(3,SQ*.1),boxShadow:'inset 0 0 0 '+Math.max(2,Math.round(SQ*.06))+'px #57f287, inset 0 0 '+Math.round(SQ*.32)+'px rgba(87,242,135,.85)',pointerEvents:'none',zIndex:2,animation:'pzglow .6s ease-in-out 3 alternate' /* three pulses, then it stays lit (no endless animation under a gate's settle) */}}/>}
                 {(isSel||isLast)&&<div style={{position:'absolute',inset:0,background:isSel?HL_SEL:((inReview&&curCls&&!_blActive)?curCls.c+'4d':HL_LAST),pointerEvents:'none',zIndex:1}}/>}
                 {isBox&&<div style={{position:'absolute',inset:0,background:kpInfo.catches?'rgba(110,214,110,.26)':'rgba(255,170,60,.26)',boxShadow:'inset 0 0 0 1px '+(kpInfo.catches?'rgba(110,214,110,.55)':'rgba(255,170,60,.55)'),pointerEvents:'none',zIndex:0}}/>}
                  {isPre&&<div style={{position:'absolute',inset:0,background:HL_PRE,pointerEvents:'none',zIndex:1}}/>}
