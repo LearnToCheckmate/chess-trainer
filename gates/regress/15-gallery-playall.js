@@ -284,7 +284,7 @@ const STATE_CARDS=[{id:'k10',hold:13000},{id:'k8',hold:8000},{id:3,hold:7000},{i
    engine line and its why) is a REVIEW card, so all four of its captions paint the review board. Measured on trial t6: the walk's only
    board-painting captions are EXP, EXP-1, EXP-2 and EXP-3, at both geometries. Pinned, so the board-conditioned checks stop being inert
    for this walk and a caption of EXP that LOSES its board reds rather than passing as 'boardless'. */
-const EXPECT_BOARD=['LSN','LSN-1','LSN-2','LSN-3','LSN-4','LSN-5','LSN-6','LSN-7','LSN-8','DRL','DRL-1','DRL-2','DRL-3','DRL-4','DRL-5','DRL-6','DRL-7','DRL-8','DRL-9','PLY-2','PLY-3','PLY-4','RVW','RVW-1','RVW-2','RVW-3','RVW-4','RVW-5','RVW-6','RVW-7','RVW-8','LST-7','LST-8','DSK','SPD'];   /* #554 B3: every caption of the five look cards that paints a board, measured on the walk (see the card notes in the #554 log): PLY's Look and feel sheet, menu and Home, and LST's list, paint none */ const _EXPECT_BOARD_553=['EXP','EXP-1','EXP-2','EXP-3','AUD','DSK','SPD'];   /* #550: IPAD walked screens with boards; #553 B1: AUD (a puzzle, a lesson, the review) and DSK (IPAD's walk) do, and so does SPD - measured 25 Nov (07:32Z run): its row tap opens the stored Opera game that EXP, AUD and DSK imported earlier in the walk, so 'no caption painted a board where this commit pins none' read red on SPD until it was pinned here */
+const EXPECT_BOARD=['LSN','LSN-1','LSN-2','LSN-3','LSN-4','LSN-5','LSN-6','LSN-7','LSN-8','DRL','DRL-1','DRL-2','DRL-3','DRL-4','DRL-5','DRL-6','DRL-7','DRL-8','DRL-9','PLY','PLY-1','PLY-2','PLY-3','PLY-4','RVW','RVW-1','RVW-2','RVW-3','RVW-4','RVW-5','RVW-6','RVW-7','RVW-8','DSK','SPD'];   /* #554 B3: every caption of the five look cards that paints a board, measured on the walk (see the card notes in the #554 log): PLY's Look and feel sheet, menu and Home, and LST's list, paint none */ /* RE-PINNED by the resumed B3 seat (1 Dec, trial c341c35fcda5, 375x679): PLY and PLY-1 measure DRL's drill board (375.03) under the Look and feel sheet; PLY-5 and PLY-6 none, since PLY-5 now leaves the review; LST-7 and LST-8 none - this walk has no stored games, so LST-7 has no row to open and the list stays up (gate 250 seeds games and reads LST-7's review) */ const _EXPECT_BOARD_553=['EXP','EXP-1','EXP-2','EXP-3','AUD','DSK','SPD'];   /* #550: IPAD walked screens with boards; #553 B1: AUD (a puzzle, a lesson, the review) and DSK (IPAD's walk) do, and so does SPD - measured 25 Nov (07:32Z run): its row tap opens the stored Opera game that EXP, AUD and DSK imported earlier in the walk, so 'no caption painted a board where this commit pins none' read red on SPD until it was pinned here */
 /* #553 B1: THE WALK EXCUSALS, EARNED BY MEASUREMENT AND PINNED PER CARD ID (the lead's condition). IPAD, a walk across screens under one
    caption, was excused from two checks: the board's size across the walk (SHRINK) and pages that may scroll on the way (SCROLL). A card
    gets an excusal here only if gate 15 run with it OFF (CT_G15_NO_EXCUSE=<ids>, a measurement switch, printed loudly) reds exactly that
@@ -596,10 +596,12 @@ L.run(async()=>{
     const seen=[];let done=false;const scrolled=[],shrunk=[],pageScroll=[],unsettled=[],cards=[];
     let cur=null,base=null,raced=0,sampled=0,lateBase=0;
     let lastSample=Date.now();
-    for(let i=0;i<8000;i++){                                  // runaway guard only; the walk breaks on RECORDING COMPLETE
+    for(let i=0;i<16000;i++){                                 // runaway guard only; the walk breaks on RECORDING COMPLETE
       // #553 B1: was 4000, which ended the walk before card 5 once AUD (100 s) and SPD (60 s) joined - measured with the walk excusals
       // off (CT_G15_NO_EXCUSE=AUD,DSK,SPD, 06:56Z): DSK began about 246 s in and 'card 5 never appeared' at both geometries. The walk is
       // now about 420 s; the guard still only stops a walk that never ends, and 'the run ends on RECORDING COMPLETE' still asserts it ended.
+      // #554 B3 (resumed seat): 8000 -> 16000. The five look cards made the walk about 560 s and 8000 ended it at SPD, before RECORDING COMPLETE
+      // (48 captions seen, trial c341c35fcda5).
       const cap=await CAP(b);
       if(cap&&cap!==cur){
         cur=cap;seen.push(cap);
