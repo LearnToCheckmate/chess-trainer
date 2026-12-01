@@ -1,0 +1,14 @@
+{
+ "job": "scan-the-screen-shows-the-servers-own-message-2026-12-01",
+ "about": "#554: the server's own sentence on the scan screen (n74). NOT covered: a real board reader (the function is stubbed here; it needs Kunal's deploy after the landing).",
+ "gate": "gates/regress/28-scan-client.js",
+ "checks": ["^TC-SC-050 "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal730", "match": "."}
+ ],
+ "breaks": [
+  {"name": "the-server-sentence-is-dropped", "patch": "breaks/28-the-server-sentence-is-dropped.diff", "why": "the catch shows 'Please try again' for every server error again", "mustFailIn": ["kunal730"]}
+ ],
+ "timeoutSec": 2400
+}

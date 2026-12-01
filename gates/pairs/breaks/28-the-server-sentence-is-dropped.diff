@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0e513584..08fd54ac 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10103,7 +10103,7 @@ function AppMain(){
+            with 'Please try again', so neither he nor a check could tell which happened. A message that is a SENTENCE (a space in it, ending in
+            . ! or ?) is shown as the server wrote it; a bare code word (internal, deadline-exceeded) keeps the line below. */
+         const _said=(typeof m==='string'&&/\s/.test(m.trim())&&/[.!?]$/.test(m.trim())&&m.length<=200)?m.trim():'';
+-        setScanMsg(_unauth?'Sign in first to scan a board.':(m==='cloud-not-ready'||_undeployed)?'Board scanning is not available right now. Set the position up by hand.'   /* #550 TXT-13: no message tells a player about the server setup */:_said?_said:'Could not read the board right now. Please try again.');
++        setScanMsg(_unauth?'Sign in first to scan a board.':(m==='cloud-not-ready'||_undeployed)?'Board scanning is not available right now. Set the position up by hand.'   /* #550 TXT-13: no message tells a player about the server setup */:'Could not read the board right now. Please try again.');
+       }
+     };
+     img.onerror=()=>{ try{URL.revokeObjectURL(url);}catch(_){} setScanBusy(false); setScanMsg('Could not open that image.'); };

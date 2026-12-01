@@ -1,0 +1,14 @@
+{
+ "job": "scan-the-board-reader-waits-about-two-minutes-2026-12-01",
+ "about": "#554: the app's half of the two-minute read: the still-reading note (n73); the function's limits are gate 126's TC-R202f and TC-R202i, controlled by its CONTROL-RECORD. NOT covered: a real board reader (the function is stubbed here; it needs Kunal's deploy after the landing).",
+ "gate": "gates/regress/28-scan-client.js",
+ "checks": ["^TC-SC-051 "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal730", "match": "."}
+ ],
+ "breaks": [
+  {"name": "no-still-reading-note", "patch": "breaks/28-no-still-reading-note.diff", "why": "a read still going after 20 s says nothing new", "mustFailIn": ["kunal730"]}
+ ],
+ "timeoutSec": 2400
+}
