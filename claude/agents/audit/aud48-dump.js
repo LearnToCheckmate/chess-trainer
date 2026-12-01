@@ -1,5 +1,5 @@
 // claude/agents/audit/aud48-dump.js - jobs/app-audit-findings-2026-11-11 (item 48): per state, a DOM dump (every visible control's box, text under 12.5px, ellipsised text, inner scrollers, page overflow, tabs, screen text) as OUT/<state>.json plus a screenshot OUT/<state>.png.
-// Run from the repo root: OUT=<dir> CT_APP=<bundle> CT_SRC=<the chess.jsx it was built from> [ST=state,state] node claude/agents/audit/aud48-dump.js  (ST narrows the run; one browser at a time).
+// Run from gates/ (as the #554 dumps were): OUT=<dir> CT_APP=<bundle> CT_SRC=<the chess.jsx it was built from> [ST=state,state] node ../claude/agents/audit/aud48-dump.js  (ST narrows the run; one browser at a time).
 const G=require('path').join(__dirname,'..','..','..','gates')+'/';const L=require(G+'lib');const H=require(G+'drive/home');const M=require(G+'drive/menu');
 const LS=require(G+'drive/lesson');const PZ=require(G+'drive/puzzles');const R=require(G+'drive/review');const P=require(G+'drive/play');
 const fs=require('fs');const OUT=process.env.OUT;
