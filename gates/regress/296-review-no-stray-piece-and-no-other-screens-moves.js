@@ -21,6 +21,7 @@
 //  e  on the list, and on the waiting screen read five times over three seconds (DENOMINATOR: the progress strip is up), no moves panel and no
 //     text carrying the puzzle's moves;
 //  f  zero app errors through the puzzle and the wait.
+// CONTROL-RECORD: 44ce4d70 2026-12-01 total=25 red=8 scope=trial:62a57a9bd5a1 how=#554 items 76 and 78, THE TREE BEFORE THE FIX (8048dc15's chess.jsx, src 7940d0001cbc): TC-R537b's piece count red at kunal761 and se, both waits (29 painted, 28 in the position - the best line's queen left on b3, over 1) and TC-R537e red on the list and the waiting screen at both (the moves panel with 'Re8+'); the king line stays green there (the leftover on this route is a queen - KNOW ITS LIMIT: his king case is the same mechanism on another game); the fix 25/0 (trial 6aee8243ce95)
 const L=require('../lib');const R=require('../drive/review');const Z=require('../drive/puzzles');
 const read=(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;
   const gr=g.getBoundingClientRect();

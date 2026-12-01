@@ -1,0 +1,18 @@
+{
+ "job": "review-waiting-screen-moves-box-shows-another-screens-moves-2026-12-01",
+ "about": "Gate 296 (TC-R537d..f): the training puzzle solved (Re8+ Rf8 Rxf8#), then the Review list and a pasted game's waiting screen (pool 1) carry no moves panel and none of the puzzle's moves. The same gate carries item 76 (TC-R537a..c), checked by its own pairs file. NOT COVERED: the Opera Game route of his second recording (the same panel, any screen's game).",
+ "gate": "gates/regress/296-review-no-stray-piece-and-no-other-screens-moves.js",
+ "env": {},
+ "checks": ["TC-R537[def] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761 "},
+  {"name": "se 320x568", "match": "^se "}
+ ],
+ "breaks": [
+  {"name": "moves-panel-on-the-review-tab", "patch": "breaks/554-q76-moves-panel-on-the-review-tab.diff",
+   "why": "outside a review the moves panel draws the board's game again, so the Review list and the waiting screen show the solved puzzle's line",
+   "mustFailIn": ["kunal761", "se 320x568"]}
+ ],
+ "timeoutSec": 900
+}

@@ -1,0 +1,18 @@
+{
+ "job": "review-a-second-white-king-drawn-that-is-not-in-the-game-2026-12-01",
+ "about": "Gate 296 (TC-R537a..c): the Opera Game's review at 6...Nf6, Best, then Next 1.2s and 1.6s into the playback; 2s later the board paints exactly the position's pieces, no glide piece left over it, each king once. The same gate carries item 78 (TC-R537d..f), checked by its own pairs file. NOT COVERED: his own game (not in the repo); the leftover on this route is a queen, his was a king - the same mechanism.",
+ "gate": "gates/regress/296-review-no-stray-piece-and-no-other-screens-moves.js",
+ "env": {},
+ "checks": ["TC-R537[abc] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761 "},
+  {"name": "se 320x568", "match": "^se "}
+ ],
+ "breaks": [
+  {"name": "glide-piece-left-on-a-ply-change", "patch": "breaks/554-q76-glide-piece-left-on-a-ply-change.diff",
+   "why": "a ply change no longer clears the best line's glide piece, so the piece it was sliding stays painted on the next ply's board (his second king)",
+   "mustFailIn": ["kunal761", "se 320x568"]}
+ ],
+ "timeoutSec": 900
+}
