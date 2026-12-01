@@ -12,7 +12,9 @@
 #   bash gates/gate-series.sh --selftest          its controls, as a command (fixtures and the busy loop; no browser)
 #   bash gates/gate-series.sh --check-gates "<list>"   exit 0 if every gate is a series gate with a file, else 2
 #   THE SERIES GATES are SERIES_GATES below, and --gates refuses any other: 20-review and 26-invariants (the default) and
-#   48-lesson-flow (for jobs/gates-26-and-48-are-looked-at-for-flakiness-2026-11-15; added at #553 on the lead's order).
+#   48-lesson-flow (for jobs/gates-26-and-48-are-looked-at-for-flakiness-2026-11-15; added at #553 on the lead's order), and
+#   247-invariants-unswept-states-every-ply-and-the-band (#554: the half of gate 26 #553 split off, so the 20-run series of
+#   jobs/gate-26-runs-at-846-of-its-900-seconds-make-it-finish-well-inside-its-limit-2026-11-25 can run both halves).
 #   exit 0 every run green | 1 at least one run not GREEN | 2 refused (usage, not quiet, no bundle, wrong busy pid)
 #
 # WHAT EACH HALF IS
@@ -46,7 +48,7 @@
 # is one container's reading on one day - the TSV names the container (hostname, nproc) so two series can be compared.
 set -u
 G="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(dirname "$G")"
-SERIES_GATES="20-review 26-invariants 48-lesson-flow"
+SERIES_GATES="20-review 26-invariants 48-lesson-flow 247-invariants-unswept-states-every-ply-and-the-band"
 check_gates() {  # every named gate is a series gate AND has its file; prints why on refusal
   local g ok=0
   [ $# -gt 0 ] || { echo "gate-series: no gates named" >&2; return 2; }
@@ -93,6 +95,7 @@ selftest() {
   # and a real gate that is not a series gate is refused, so the list is a list and not a pass-through.
   check_gates 48-lesson-flow 2>/dev/null; ck S9-gate-48-lesson-flow-is-a-series-gate "$?" 0
   check_gates 20-review 26-invariants 2>/dev/null; ck S10-and-so-are-gates-20-and-26 "$?" 0
+  check_gates 247-invariants-unswept-states-every-ply-and-the-band 2>/dev/null; ck S10b-and-gate-247-the-split-off-half-of-26 "$?" 0   # #554
   check_gates 11-lesson 2>/dev/null; ck S11-a-real-gate-not-in-the-series-is-refused "$?" 2
   wait 2>/dev/null; rm -rf "$T"
   if [ $bad -eq 0 ]; then echo "gate-series selftest: OK"; else echo "gate-series selftest: FAILED"; fi
