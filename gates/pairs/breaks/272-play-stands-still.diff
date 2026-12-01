@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2a998bd3..5013fc27 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11318,5 +11318,5 @@ function AppMain(){
+   useEffect(()=>{if(!pzPlay)return;const L0=pzLine;if(!L0||!L0.chk||!puzSolved){setPzPlay(false);return;}
+     const i=L0.i==null?-1:L0.i;if(i>=L0.chk.plies.length-1){setPzPlay(false);return;}
+-    const t=setTimeout(()=>pzLineGo(i+1),i<0?250:900);return()=>clearTimeout(t);},[pzPlay,pzLine,puzSolved]);
++    const t=setTimeout(()=>setPzPlay(false),i<0?250:900);return()=>clearTimeout(t);},[pzPlay,pzLine,puzSolved]);
+   const pzLinePlay=()=>{const L0=pzLine;if(!L0)return;if(pzPlay){setPzPlay(false);return;}
+     if(L0.i!=null&&L0.i>=L0.chk.plies.length-1)pzLineGo(-1);setPzPlay(true);};

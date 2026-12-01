@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2a998bd3..b44255ae 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15253,5 +15253,5 @@ function AppMain(){
+              move arrows (solid LineTri), Analyze (search) and Reset, and the circled Play in the middle (Pause while it plays), the only blue
+              symbol. Seven equal columns in the same 44-tall row, so nothing changes height when the card is solved. */
+-          if(puzSolved&&pzLine&&pzLine.kind==='line'){const L0=pzLine,ii=L0.i==null?-1:L0.i,stop=()=>setPzPlay(false);
++          if(false&&puzSolved&&pzLine&&pzLine.kind==='line'){const L0=pzLine,ii=L0.i==null?-1:L0.i,stop=()=>setPzPlay(false);
+             return(<div data-ct="drill-row" data-line="1" style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:4,width:'100%',alignItems:'stretch'}}>
+               <RowBtn ct="drill-prev" label="Previous card" dis={!_hp} onClick={()=>{stop();if(_hp)prevMistake();}}><NavTri dir="left"/></RowBtn>
