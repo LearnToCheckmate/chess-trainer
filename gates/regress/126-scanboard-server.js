@@ -12,6 +12,7 @@
 // CONTROL-RECORD: ee833ef 2026-11-12 total=9 red=1 scope=env:CT_FN_SRC=spec-prompt how=#550 item (32): functions/index.js with the spec's own prompt (refuses an unknown orientation) - TC-R202d red alone
 // CONTROL-RECORD: ee833ef 2026-11-12 total=1 red=1 scope=env:CT_FN_SRC=pre-scanboard how=#550 item (32): functions/index.js before scanBoard - the precondition red, nothing else runs
 // CONTROL-RECORD: a78020c 2026-11-19 total=18 red=1 scope=pairs:functions-run-on-node-22-because-node-20-was-retired-2026-11-16 how=batch 13: functions/package.json with engines.node "20", and again with engines removed - TC-R202h red alone in each
+// CONTROL-RECORD: 7de75fad 2026-12-01 total=21 red=3 scope=src:a143b62e50d1 how=#554 n73: the tree before (functions/index.js 50000 in 60, index.html's call with no timeout) run with this gate - TC-R202f (50000ms, 60), TC-R202i the app's call (Firebase's default) and TC-R202i the timed-out read (internal, 'not answering') red; the dropped-connection line and the rest green
 const L=require('../lib');
 const path=require('path');
 const Module=require('module');
