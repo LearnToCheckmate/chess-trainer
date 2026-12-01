@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index bd80cee0..f51f7e56 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11610,5 +11610,5 @@ function AppMain(){
+     {at:26000,id:'DRL-4',l:'Show move: the advantage bar reads before and after the move',fn:()=>_dom('[aria-label="Show move"]')},
+     {at:33000,id:'DRL-5',l:'Next: Prev and Next sit clear of the tab bar',fn:()=>_dom('[data-ct="drill-next"]')},
+-    {at:40000,id:'DRL-6',l:'Your brilliant moves: the counter opens a chooser of card numbers',fn:()=>{startBrilliant();setTimeout(()=>_dom('[data-ct="drill-counter"]'),2000);}},
++    {at:40000,id:'DRL-6',l:'Your brilliant moves: the counter opens a chooser of card numbers',fn:()=>{startBrilliant();}},
+     {at:47000,id:'DRL-7',l:'The last number picked: that card is on the board',fn:()=>{const n=[...document.querySelectorAll('[data-ct="drill-pick-n"]')];if(n.length)n[n.length-1].click();}},
+     {at:53000,id:'DRL-8',l:'Show move: the explanation, and more shows all of it',fn:()=>{_dom('[aria-label="Show move"]');setTimeout(()=>_dom('[data-ct="pz-msg-more"]'),3000);}},

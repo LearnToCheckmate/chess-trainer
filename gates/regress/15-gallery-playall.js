@@ -215,8 +215,11 @@ const TOL=0.6, HOLD=250, WIN=900, STEP=50, TICK=60;
    orchestrator-B14-Q26-RULING-2026-11-24): IPAD leaves the queue under CLAUDE.md's Parked line ("The iPad, entirely, until the phone
    layout is settled. Do not spend a run on it and do not ask about it again."), and three cards join: 3 AUD (his page picks of 14 Nov),
    4 DSK (his desktop look at 1920x1080 and 1440x900, on the retired IPAD card's walk) and 5 SPD (speed with his own games). */
-const PINNED_IDS='1 SCR|2 EXP|3 AUD|4 DSK|5 SPD';   /* #550 hold-landing (6): his iPad card, every screen the desktop and tablet rule touches */ //   /* #550 item (11): EXP, the plain-words engine reading, joined as card 3 (card 2 since a29) */
-const EXPECTED_N=5;   // #550 hold-landing (6): + 3 IPAD; #553 B1: IPAD out, AUD, DSK and SPD in
+/* #554 B3, batch 15 n26 (jobs/set-up-the-jobs-that-wait-on-his-look-as-preview-gallery-cards-2026-11-30): EXP and AUD leave the queue (the
+   orchestrator told him they can wait) and the five cards for the 35 jobs that wait on his look join, in an order that keeps DSK's
+   baseline a Review board as before (RVW and LST end on the Opera review): 2 LSN, 3 DRL, 4 PLY, 5 RVW, 6 LST; DSK and SPD renumber. */
+const PINNED_IDS='1 SCR|2 LSN|3 DRL|4 PLY|5 RVW|6 LST|7 DSK|8 SPD';   /* #550 hold-landing (6): his iPad card, every screen the desktop and tablet rule touches */ //   /* #550 item (11): EXP, the plain-words engine reading, joined as card 3 (card 2 since a29) */
+const EXPECTED_N=8;   // #550 hold-landing (6): + 3 IPAD; #553 B1: IPAD out, AUD, DSK and SPD in; #554 B3: EXP and AUD out, LSN DRL PLY RVW LST in
 /* #451: WHICH PINNED CARDS SHOW A BOARD, AS AN EXPLICIT TWO-SIDED PIN - and this is the assertion that would
    otherwise have gone quietly vacuous when the card set changed, which is the fault this file is full of warnings
    about. Until #451 every SC card drove a board screen, so "every caption except Starting showed a board" was a
@@ -281,7 +284,7 @@ const STATE_CARDS=[{id:'k10',hold:13000},{id:'k8',hold:8000},{id:3,hold:7000},{i
    engine line and its why) is a REVIEW card, so all four of its captions paint the review board. Measured on trial t6: the walk's only
    board-painting captions are EXP, EXP-1, EXP-2 and EXP-3, at both geometries. Pinned, so the board-conditioned checks stop being inert
    for this walk and a caption of EXP that LOSES its board reds rather than passing as 'boardless'. */
-const EXPECT_BOARD=['EXP','EXP-1','EXP-2','EXP-3','AUD','DSK','SPD'];   /* #550: IPAD walked screens with boards; #553 B1: AUD (a puzzle, a lesson, the review) and DSK (IPAD's walk) do, and so does SPD - measured 25 Nov (07:32Z run): its row tap opens the stored Opera game that EXP, AUD and DSK imported earlier in the walk, so 'no caption painted a board where this commit pins none' read red on SPD until it was pinned here */
+const EXPECT_BOARD=['LSN','LSN-1','LSN-2','LSN-3','LSN-4','LSN-5','LSN-6','LSN-7','LSN-8','DRL','DRL-1','DRL-2','DRL-3','DRL-4','DRL-5','DRL-6','DRL-7','DRL-8','DRL-9','PLY-2','PLY-3','PLY-4','RVW','RVW-1','RVW-2','RVW-3','RVW-4','RVW-5','RVW-6','RVW-7','RVW-8','LST-7','LST-8','DSK','SPD'];   /* #554 B3: every caption of the five look cards that paints a board, measured on the walk (see the card notes in the #554 log): PLY's Look and feel sheet, menu and Home, and LST's list, paint none */ const _EXPECT_BOARD_553=['EXP','EXP-1','EXP-2','EXP-3','AUD','DSK','SPD'];   /* #550: IPAD walked screens with boards; #553 B1: AUD (a puzzle, a lesson, the review) and DSK (IPAD's walk) do, and so does SPD - measured 25 Nov (07:32Z run): its row tap opens the stored Opera game that EXP, AUD and DSK imported earlier in the walk, so 'no caption painted a board where this commit pins none' read red on SPD until it was pinned here */
 /* #553 B1: THE WALK EXCUSALS, EARNED BY MEASUREMENT AND PINNED PER CARD ID (the lead's condition). IPAD, a walk across screens under one
    caption, was excused from two checks: the board's size across the walk (SHRINK) and pages that may scroll on the way (SCROLL). A card
    gets an excusal here only if gate 15 run with it OFF (CT_G15_NO_EXCUSE=<ids>, a measurement switch, printed loudly) reds exactly that
@@ -299,7 +302,7 @@ const WALK_EXCUSE={
      because a review was still in state (jobs/the-lesson-board-paints-half-width-for-its-first-half-second-on-entry-2026-11-25,
      re-titled; fixed by the fit loop staying off while analysing; gate 243 TC-R441 holds it per frame).
      No shrink excusal at 375x812, where the lesson board settles at the full 375. */
-  AUD:{scroll:'the Puzzles road and the Openings list scroll by design (measured 25 Nov, see above)',shrinkFloor:{kunal:341.03-TOL}},
+  /* #554 B3: AUD left the queue, so its excusals went with it (the measurement above is kept as the record). */
   /* DSK: NO SCROLL excusal (measured with its excusals off: no scroll episode). SHRINK is BOUNDED, at 375x679 only (the lead's ruling,
      25 Nov): DSK's baseline is the previous card's leftover board (375) and its re-import's review settles at 341.03 there - Review's own
      settled board at 375x679, the size EXP's own review settles at (341.03 at t=24061 in the 08:43Z whole-walk recording on the fix

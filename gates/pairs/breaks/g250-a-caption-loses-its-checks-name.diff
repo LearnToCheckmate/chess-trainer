@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index bd80cee0..9a09c303 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11608,5 +11608,5 @@ function AppMain(){
+     {at:8000,id:'DRL-2',l:'Turn the phone sideways now: Prev and Next puzzle are clear of the tab bar. Then upright again',fn:()=>setPuzMsg('')},
+     {at:18000,id:'DRL-3',l:'Practice your mistakes: the hint names this position\'s idea',fn:()=>{startMistakes();setTimeout(()=>_dom('[aria-label="Hint"]'),2500);}},
+-    {at:26000,id:'DRL-4',l:'Show move: the advantage bar reads before and after the move',fn:()=>_dom('[aria-label="Show move"]')},
++    {at:26000,id:'DRL-4',l:'Show move',fn:()=>_dom('[aria-label="Show move"]')},
+     {at:33000,id:'DRL-5',l:'Next: Prev and Next sit clear of the tab bar',fn:()=>_dom('[data-ct="drill-next"]')},
+     {at:40000,id:'DRL-6',l:'Your brilliant moves: the counter opens a chooser of card numbers',fn:()=>{startBrilliant();setTimeout(()=>_dom('[data-ct="drill-counter"]'),2000);}},
