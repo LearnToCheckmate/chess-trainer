@@ -69,7 +69,7 @@ async function measure(b,geo,st){
 
 L.run(async()=>{
   for(const [geo,states] of PLAN){
-    let b=await L.launch({geo,name:'audit-play-'+geo});await b.open();
+    let b=await L.launch(L.geoOpts({geo,name:'audit-play-'+geo}));await b.open();
     M(geo,'boot','stamp',await b.stamp());
     for(const st of states){
       const errsBefore=b.errs.length;
@@ -78,7 +78,7 @@ L.run(async()=>{
       if(/more$/.test(st))await P.closeSheet(b);
       if(b.errs.length>errsBefore)M(geo,st,'newErrs',b.errs.slice(errsBefore,errsBefore+3));
       // the Online sign-in screen has no way back: reload; if the reload does not mount, start a fresh browser
-      if(st==='online-continue'){const t0=Date.now();let ok=true;try{await b.open();}catch(e){ok=false;}M(geo,st,'reload.mountMs',ok?(Date.now()-t0):'TIMEOUT '+(Date.now()-t0));if(!ok){await b.close();b=await L.launch({geo,name:'audit-play-'+geo+'-2'});await b.open();}}
+      if(st==='online-continue'){const t0=Date.now();let ok=true;try{await b.open();}catch(e){ok=false;}M(geo,st,'reload.mountMs',ok?(Date.now()-t0):'TIMEOUT '+(Date.now()-t0));if(!ok){await b.close();b=await L.launch(L.geoOpts({geo,name:'audit-play-'+geo+'-2'}));await b.open();}}
     }
     await b.close();
   }

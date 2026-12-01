@@ -244,7 +244,7 @@ L.run(async()=>{
        below the fold again, which is the screen a player with an account actually reaches. */
     const _R=require('../drive/review');
     const SEEDED={ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':[0,1,2].map(i=>({src:'cc',acct:'jsmiller1112',pgn:_R.PGN_OPERA,white:'Jsmiller1112',black:'Opp'+i,wr:'win',tc:'blitz',date:Date.now()-86400000*(i+1)}))}};
-    const b=await L.launch({geo,name:'reach-'+geo,store:SEEDED});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'reach-'+geo,store:SEEDED}));await b.open();
     await b.tile('Review');await b.settle(700);
 
     const bf=await scan(b);
@@ -330,7 +330,7 @@ L.run(async()=>{
   // 375 is measured too and asserted to be UNCHANGED by that fix, because Kunal's Z-06 condition is that fixing
   // 320 must not move the larger screens.
   for(const geo of ['se','kunal730']){
-    const b=await L.launch({geo,name:'pzhdr-'+geo,store:{}});
+    const b=await L.launch(L.geoOpts({geo,name:'pzhdr-'+geo,store:{}}));
     await b.open();
     await Z.states['train'](b);await b.settle(500);
     const row=await b.page.evaluate(()=>{
@@ -398,7 +398,7 @@ L.run(async()=>{
     await b.settle(1200);
   };
   for(const geo of ['se','kunal730']){
-    const b=await L.launch({geo,name:'pzonline-'+geo,store:{}});
+    const b=await L.launch(L.geoOpts({geo,name:'pzonline-'+geo,store:{}}));
     await b.open();
     await openOnline(b);
     const row=await b.page.evaluate(()=>{

@@ -142,7 +142,7 @@ L.run(async()=>{
 
   // ---- TC-RL-011 at two more geometries, abandoned as soon as the progress screen is measured ------------
   for(const g of [{k:'se',label:'320x568'},{k:{w:390,h:844},label:'390x844'}]){
-    const c=await L.launch({geo:g.k,name:'tcrl-b1-'+g.label,store:{ct_pool:'3'}});
+    const c=await L.launch({geo:L.geoKey(g.k),name:'tcrl-b1-'+g.label,store:{ct_pool:'3'}});
     await c.open();
     await startAnalysis(c,R.PGN_OPERA);
     await c.settle(1200);

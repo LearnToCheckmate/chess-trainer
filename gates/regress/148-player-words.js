@@ -76,7 +76,7 @@ L.run(async()=>{
          onScreen:r.width>1&&r.bottom>0&&r.top<innerHeight,tileH:Math.round(bt.getBoundingClientRect().height*10)/10};}return o;},LONG);
    const whole=(c)=>!!c&&c.sw<=c.cw&&c.h<=c.line+1.5;
    for(const CS of CASES){const {geo,tag}=CS;const WANT={[geo]:CS.want};
-    const b=await L.launch({geo,name:'pw148-fit-'+tag,dev:false});if(CS.S!==1)await TS.install(b,CS.S);await b.open();await b.settle(400);
+    const b=await L.launch(L.geoOpts({geo,name:'pw148-fit-'+tag,dev:false}));if(CS.S!==1)await TS.install(b,CS.S);await b.open();await b.settle(400);
     if(CS.S!==1){const ts=await TS.stats(b);L.say(ts.scale===CS.S&&ts.scaled>10,tag+' TC-R224o PRECONDITION the text is x'+CS.S+' ('+ts.scaled+' elements scaled)',ts);}
     const c=await caps(b);const d=c.learn;
     L.say(!!d&&d.onScreen&&['puzzle','analyze','play'].every(k=>c[k]&&c[k].text.length>3),tag+' TC-R224o PRECONDITION Home is on screen with its four tile captions ('+['learn','puzzle','analyze','play'].map(k=>c[k]?c[k].text:'missing').join(' | ')+')',c);

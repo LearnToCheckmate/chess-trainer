@@ -8,7 +8,7 @@ const P=require('../drive/play');
 const TAG=process.env.CT_TAG||'x';
 
 L.run(async()=>{
-  const b=await L.launch({geo:{w:375,h:730,safe:'',label:'375x730'},name:'render469-'+TAG});
+  const b=await L.launch(L.geoOpts({geo:{w:375,h:730,safe:'',label:'375x730'},name:'render469-'+TAG}));
   await b.open();
   L.note(TAG+': bundle stamp '+(await b.stamp()));
   // a live 3-ply Pass & Play game, left by the house, then back in through the Play tile

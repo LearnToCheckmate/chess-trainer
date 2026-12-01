@@ -21,7 +21,7 @@ const sample=(b,ms)=>b.page.evaluate((ms)=>new Promise(res=>{const out=[];const 
   out.push(m.join(','));if(performance.now()-t0<ms)requestAnimationFrame(f);else res([...new Set(out)]);};requestAnimationFrame(f);}),ms);
 L.run(async()=>{
   for(const [gn,geo] of [['375x761','kunal761'],['320x568','se'],['390x844','390']]){
-    const b=await L.launch({geo,name:'menu162'});await b.open();await b.settle(800);
+    const b=await L.launch(L.geoOpts({geo,name:'menu162'}));await b.open();await b.settle(800);
     const seen={};seen.Home=await sample(b,600);
     const acct=await b.page.evaluate(()=>{const m=document.querySelector('[data-ct="home-menu"]');const a=[...document.querySelectorAll('button')].find(x=>/^(Account|Sign in)$/.test(x.getAttribute('title')||''));if(!m||!a)return null;const q=m.getBoundingClientRect(),r=a.getBoundingClientRect();
       return {m:[q.left,q.top,q.right,q.bottom].map(v=>Math.round(v)),a:[r.left,r.top,r.right,r.bottom].map(v=>Math.round(v)),vw:innerWidth};});

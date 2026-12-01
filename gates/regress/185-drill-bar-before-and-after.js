@@ -30,6 +30,9 @@
 //  f  a new card hides the bar again; no console errors
 // KNOW ITS LIMIT: headless Chromium, the single-thread Stockfish worker; values are read once settled (depth 12), and only their sign
 // and scale are pinned. His own look on the phone is his.
+// CONTROL-RECORD: 8b321011 2026-12-01 total=39 red=10 scope=trial:13b9eb14113d how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/puzzles-the-advantage-bar-shows-before-and-after-your-move-2026-11-19.json): break bar-only-on-a-solve, the bar comes up only on a solve or Show move again, as before the fix: a wrong move shows nothing, so 'every result, right or wrong' fails - situation ? of: 375x761 kunal761 (ct_safe 51,31), with 375 and 430 text sizes 5 FAIL, 320x568, with 320 at 125% 5 FAIL; real 375x761 kunal761 (ct_safe 51,31), with 375 and 430 text sizes 21/21, 320x568, with 320 at 125% 17/17
+// CONTROL-RECORD: 8b321011 2026-12-01 total=39 red=6 scope=trial:ed80de264920 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/puzzles-the-advantage-bar-shows-before-and-after-your-move-2026-11-19.json): break before-read-from-after, the 'before' value reads the position after his move, so it shows after -> after and never where it was: a wrong move reads negative before - situation ? of: 375x761 kunal761 (ct_safe 51,31), with 375 and 430 text sizes 3 FAIL, 320x568, with 320 at 125% 3 FAIL; real 375x761 kunal761 (ct_safe 51,31), with 375 and 430 text sizes 21/21, 320x568, with 320 at 125% 17/17
+// CONTROL-RECORD: 8b321011 2026-12-01 total=39 red=4 scope=trial:a7c829b431b2 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/puzzles-the-advantage-bar-shows-before-and-after-your-move-2026-11-19.json): break bar-up-while-he-thinks, the bar is drawn as soon as the card's own position is searched, before he moves: it gives the hint his pick rules out - situation ? of: 375x761 kunal761 (ct_safe 51,31), with 375 and 430 text sizes 2 FAIL, 320x568, with 320 at 125% 2 FAIL; real 375x761 kunal761 (ct_safe 51,31), with 375 and 430 text sizes 21/21, 320x568, with 320 at 125% 17/17
 const L=require('../lib.js');
 
 const CARDS=[{fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1',uci:'b2b7',label:'Brilliant',ts:1791000000000,last:null,why:'Card W.'},
@@ -41,7 +44,7 @@ L.run(async()=>{
   for(const G of [{n:'kunal761',geo:'kunal761',zoom:[{w:300,h:609,t:'375@125%'},{w:750,h:1522,t:'375@50%'},{w:573,h:1243,t:'430x932@75%'}]},
                   {n:'320x568',geo:{w:320,h:568,safe:''},zoom:[{w:256,h:454,t:'320@125%'}]}]){
     const tag=G.n;
-    const b=await L.launch({geo:G.geo,name:'drill-before-after-'+G.n,store:{ct_mybrilliancies:CARDS,ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}});
+    const b=await L.launch({geo:L.geoKey(G.geo),name:'drill-before-after-'+G.n,store:{ct_mybrilliancies:CARDS,ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}});
     await b.open();await b.tile('Review');await b.settle(700);
     let ok=true;try{await b.tapText(/can you spot them again\?/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});}catch(e){ok=false;}
     await b.settle(800);

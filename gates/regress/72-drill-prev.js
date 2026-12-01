@@ -122,7 +122,10 @@ async function idx(b){return b.page.evaluate(()=>{const t=document.querySelector
 async function state(b){return b.page.evaluate(()=>{const vis=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};
   const btns=[...document.querySelectorAll('button')].filter(vis).map(x=>(x.innerText||'').replace(/\s+/g,' ').trim());
   const t=document.querySelector('[data-ct="pz-top"]');
-  const verdict=t?[...t.querySelectorAll('div,span')].filter(e=>e.children.length===0&&/\u{1F389}/u.test(e.innerText||'')).map(e=>(e.innerText||'').replace(/\s+/g,' ').trim()):[];
+  /* #554 B3 (the 77 follow-on): the verdict is read from the element whose OWN text carries it, not only from a leaf - since fda24563 (n108)
+     a brilliant card's solved box holds the 🎉 sentence as a bare text node beside the kind line's div (pz-kind-line), so no leaf carries it */
+  const own=(e)=>[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.nodeValue).join('');
+  const verdict=t?[...t.querySelectorAll('div,span')].filter(e=>/\u{1F389}/u.test(e.children.length===0?(e.innerText||''):own(e))).map(e=>(e.children.length===0?(e.innerText||''):own(e)).replace(/\s+/g,' ').trim()):[];
   const pv=document.querySelector('[data-ct="drill-prev"]');
   const pvr=pv?pv.getBoundingClientRect():null;
   /* #550 item (66): the drill's Hint is an icon under 430 wide, so 'asking' reads its accessible name too - and only while it is VISIBLE, which is
@@ -161,7 +164,7 @@ L.run(async()=>{
   for(const d of DRILLS){
     for(const G of GS){
       const tag=d.k+' @ '+G.n;
-      const b=await L.launch({geo:{w:G.g.w,h:G.g.h,safe:G.g.safe},name:'drill-prev-'+d.k+'-'+G.n,store:d.store});
+      const b=await L.launch({geo:L.geoKey({w:G.g.w,h:G.g.h,safe:G.g.safe}),name:'drill-prev-'+d.k+'-'+G.n,store:d.store});
       await b.open();
       if(d.k==='mistakes'&&G===GS[0])L.note('bundle on the page: '+(await b.stamp()));
       await b.tile('Review');await b.settle(700);
@@ -279,7 +282,7 @@ L.run(async()=>{
   const PLAYABLE=2;
   for(const G of GS){
     const tag='unplayable-rows @ '+G.n;
-    const b=await L.launch({geo:{w:G.g.w,h:G.g.h,safe:G.g.safe},name:'drill-prev-bad-'+G.n,store:{ct_mymistakes:BAD,ct_pool:'3'}});
+    const b=await L.launch({geo:L.geoKey({w:G.g.w,h:G.g.h,safe:G.g.safe}),name:'drill-prev-bad-'+G.n,store:{ct_mymistakes:BAD,ct_pool:'3'}});
     await b.open();await b.tile('Review');await b.settle(700);
     try{await b.tapText(/find the move you missed/,{wait:1800});}catch(e){
       L.say(false,'TC-R47 B0 '+tag+' the drill entry card was not reachable, so this block measured nothing',{err:e.message.slice(0,90)});
@@ -330,7 +333,7 @@ L.run(async()=>{
     const tag='brilliancy card @ '+G.n;
     const CR=[{fen:FENS[0],uci:UCIS[0],label:'Brilliant',ts:1791000000000,last:null,why:'You gave up a piece and it still worked (card 1).'},
               {fen:FENS[1],uci:UCIS[1],label:'Brilliant',ts:1791000001000,last:null}];
-    const b=await L.launch({geo:{w:G.g.w,h:G.g.h,safe:G.g.safe},name:'drill-bril-card-'+G.n,store:{ct_mybrilliancies:CR,ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}});
+    const b=await L.launch({geo:L.geoKey({w:G.g.w,h:G.g.h,safe:G.g.safe}),name:'drill-bril-card-'+G.n,store:{ct_mybrilliancies:CR,ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}});
     await b.open();await b.tile('Review');await b.settle(700);
     let ok=true;try{await b.tapText(/can you spot them again\?/,{wait:1800});await b.page.locator('[data-ct="pz-float"]').waitFor({state:'visible',timeout:15000});}catch(e){ok=false;}
     await b.settle(600);
@@ -340,7 +343,8 @@ L.run(async()=>{
       /* #550 #432 sweep round 5: a message counted by WHAT IT IS as well as by the pz-msg hook (#547, added with this block) - a painted box laid
          over the goal card (position absolute inside pz-float) carrying any text - so C6 and C7's 'no message' do not read only the hook */
       const mW=f?[...f.querySelectorAll('*')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0&&getComputedStyle(x).position==='absolute'&&getComputedStyle(x).visibility!=='hidden'&&(x.innerText||'').trim().length>0;}).length:-1;
-      return {float:fr?Math.round(fr.height):null,lines:f?f.innerText.split('\n').map(x=>x.trim()).filter(Boolean):[],msg:m?m.innerText.trim():null,msgW:mW,
+      const mt=m&&(m.querySelector('[data-ct="pz-msg-text"]')||m);const verd=mt?[...mt.childNodes].filter(x=>x.nodeType===3).map(x=>x.nodeValue).join('').trim():null;   // #554 B3: the verdict sentence alone - the box also carries the kind line (n108)
+      return {float:fr?Math.round(fr.height):null,lines:f?f.innerText.split('\n').map(x=>x.trim()).filter(Boolean):[],msg:m?m.innerText.trim():null,verd,msgW:mW,
               chips:f?[...f.querySelectorAll('span')].map(x=>(x.innerText||'').trim()).filter(Boolean):[],
               board:gr?{w:Math.round(gr.width),top:Math.round(gr.top)}:null,vw:innerWidth};});
     const c1=await rd();
@@ -351,7 +355,7 @@ L.run(async()=>{
     await b.move(UCIS[0].slice(0,2),UCIS[0].slice(2,4),900);await b.settle(1100);
     const s1=await rd();
     L.say(s1.msgW>0,'TC-R80 C4 PRECONDITION '+tag+' the message count by what it is sees the verdict when it is up ('+s1.msgW+'), so its 0 at C6 and C7 is a reading',{msgW:s1.msgW});
-    L.say(s1.msg==='\u{1F389} You gave up a piece and it still worked (card 1).','TC-R80 C4 '+tag+' the verdict is the move\'s own explanation and nothing else - no "That\'s your brilliant move. Nicely done."',{msg:s1.msg});
+    L.say(s1.verd==='\u{1F389} You gave up a piece and it still worked (card 1).','TC-R80 C4 '+tag+' the verdict is the move\'s own explanation and nothing else - no "That\'s your brilliant move. Nicely done."',{verd:s1.verd,msg:s1.msg});
     L.say(!!s1.board&&s1.board.top===c1.board.top&&s1.board.w===c1.board.w,'TC-R80 C5 '+tag+' the board does not move when the verdict appears',{before:c1.board,after:s1.board});
     let nx=true;try{await b.page.locator('[data-ct="drill-next"]').click();}catch(e){nx=false;}await b.settle(1200);
     const c2=await rd();
@@ -373,7 +377,7 @@ L.run(async()=>{
     const DR=[{fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1',uci:'b2b7',label:'Brilliant',ts:1791000000000,last:null,why:'White card.'},
               {fen:'4k3/1q6/8/8/8/8/8/4K3 b - - 0 1',uci:'b7b2',label:'Brilliant',ts:1791000001000,last:null,why:'Black card.'},
               {fen:'4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1',uci:'c2c7',label:'Brilliant',ts:1791000002000,last:null,why:'Shown card.'}];
-    const b=await L.launch({geo:{w:G.g.w,h:G.g.h,safe:G.g.safe},name:'drill-evalbar-'+G.n,store:{ct_mybrilliancies:DR,ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}});
+    const b=await L.launch({geo:L.geoKey({w:G.g.w,h:G.g.h,safe:G.g.safe}),name:'drill-evalbar-'+G.n,store:{ct_mybrilliancies:DR,ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}});
     await b.open();await b.tile('Review');await b.settle(700);
     let ok=true;try{await b.tapText(/can you spot them again\?/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});}catch(e){ok=false;}
     await b.settle(600);
@@ -410,7 +414,7 @@ L.run(async()=>{
   // ════════ BLOCK E - TC-R92 (US-R94), #547 item (147): THE END OF THE DRILL IS A STATE, NOT AN EXIT ════════
   // Pre-fix Next from the last card left the drill (pz-top null, no board, the Review landing). Two mistakes, both solved, then Next.
   {const ER=[{fen:FENS[0],uci:UCIS[0],label:'Blunder',played:'Kd1',ts:1791000000000,last:null,why:'w1'},{fen:FENS[1],uci:UCIS[1],label:'Blunder',played:'Kd1',ts:1791000001000,last:null,why:'w2'}];
-   const b=await L.launch({geo:{w:375,h:730,safe:''},name:'drill-end',store:{ct_mymistakes:ER,ct_pool:'3'}});await b.open();
+   const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'drill-end',store:{ct_mymistakes:ER,ct_pool:'3'}});await b.open();
    let ok=true;try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(600);
      await b.move(UCIS[0].slice(0,2),UCIS[0].slice(2,4),900);await b.settle(900);await tap(b,'drill-next',1000);await b.move(UCIS[1].slice(0,2),UCIS[1].slice(2,4),900);await b.settle(900);}catch(e){ok=false;}
    const q=await idx(b);
@@ -427,7 +431,7 @@ L.run(async()=>{
   // 'White to move — you played here, a blunder.' with the word gone. And the '✓ solved before' chip must not appear on the FIRST
   // solve of a card never seen: pre-fix it was gated on the very map the solve writes. Both located by text, not by a new hook.
   {const FR=[{fen:FENS[2],uci:UCIS[2],label:'Blunder',ts:1791000000000,last:null,why:'f1'}];
-   const b=await L.launch({geo:{w:375,h:730,safe:''},name:'drill-truths',store:{ct_mymistakes:FR,ct_pool:'3'}});await b.open();
+   const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'drill-truths',store:{ct_mymistakes:FR,ct_pool:'3'}});await b.open();
    let ok=true;try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(600);}catch(e){ok=false;}
    const rd=()=>b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');const tx=t?(t.innerText||'').replace(/\s+/g,' '):'';
      return {goal:(tx.match(/(White|Black) to move[^.]*\.[^.]*\./)||[''])[0],chip:/solved before/.test(document.body.innerText||'')};});
@@ -446,7 +450,7 @@ L.run(async()=>{
   // Block F's chip lines cannot fail on a drill card (since #460 a drill solve writes nothing to the solved map - measured: both
   // bundles PASS there). The defect lives on Lichess puzzles, where the solve writes the very map the chip read. Stub the daily
   // puzzle with a one-move mate never seen (empty store), solve it, and the chip must stay absent.
-  {const b=await L.launch({geo:{w:375,h:730,safe:''},name:'drill-truths-lichess',store:{ct_pool:'3'}});
+  {const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'drill-truths-lichess',store:{ct_pool:'3'}});
    await b.ctx.route(/lichess\.org\/api\/puzzle/,route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({game:{pgn:'e4 e5 Bc4 Nc6 Qh5 Nf6'},puzzle:{id:'r96aa',initialPly:5,solution:['h5f7'],rating:900,themes:['mateIn1']}})}));
    await b.open();
    let ok=true;try{await b.tile('Puzzles');await b.settle(700);const _h=await b.page.evaluateHandle(()=>[...document.querySelectorAll('button')].find(x=>/Online puzzles \(Lichess\)/.test(x.innerText||''))||null);const _el=_h.asElement();if(!_el)throw new Error('no Online puzzles button');await _el.scrollIntoViewIfNeeded();await _el.click();/* below the fold on the roadmap: tapText landed on nothing */await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(600);}catch(e){ok=false;}
@@ -489,7 +493,7 @@ L.run(async()=>{
   // the board at all 16 points, the box is a real scroller whose last line is reachable, and the back-rank answer solves.
   {const BR=[{fen:'6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1',uci:'d1d8',label:'Brilliant',played:'Rd8#',ts:1791000000000,last:null}];
    for(const [w,h] of [[320,568],[375,568],[375,730]]){const tag=w+'x'+h;
-     const b=await L.launch({geo:{w,h,safe:''},name:'drill-hint-board-'+tag,store:{ct_mybrilliancies:BR,ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}});await b.open();
+     const b=await L.launch({geo:L.geoKey({w,h,safe:''}),name:'drill-hint-board-'+tag,store:{ct_mybrilliancies:BR,ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}});await b.open();
      let ok=true;try{await b.tile('Review');await b.settle(700);await b.tapText(/can you spot them again\?/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(600);/* #550 item (66): the drill's Hint is an icon under 430 wide, so it is tapped by its accessible name */await b.page.locator('button[aria-label="Hint"]:visible').first().click({timeout:3000});await b.page.waitForTimeout(700);}catch(e){ok=false;}
      // #550 jobs/brilliant-drill-explanation-is-never-fully-readable-on-kunals-phone-2026-11-13: the message's text now scrolls in an inner box
      // (pz-msg-text) whose window is whole lines; the scroller asserted below is that box where it exists, the message itself before it
@@ -519,7 +523,7 @@ L.run(async()=>{
     const VR=[{fen:FENS[0],uci:UCIS[0],label:'Blunder',played:'',ts:1791000000000,last:null,why:'w1'},
               {fen:FENS[1],uci:UCIS[1],label:'Inaccuracy',played:'exd8=Q+',ts:1791000001000,last:null,why:'w2'},
               {fen:FENS[2],uci:UCIS[2],label:'Mistake',played:'Kd1',ts:1791000002000,last:null,why:'w3'}];
-    const b=await L.launch({geo:G2.g,name:'drill-goalwrap-'+G2.n,store:{ct_mymistakes:VR,ct_pool:'3'}});await b.open();
+    const b=await L.launch({geo:L.geoKey(G2.g),name:'drill-goalwrap-'+G2.n,store:{ct_mymistakes:VR,ct_pool:'3'}});await b.open();
     const rd=()=>b.page.evaluate(()=>{const gr=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(e=>e.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
       const gl=[...document.querySelectorAll('div')].find(d=>d.children.length===0&&/^\u{1F3AF}/u.test((d.innerText||'').trim()));
       return {top:gr?Math.round(gr.top*10)/10:null,goalH:gl?Math.round(gl.getBoundingClientRect().height):null,goal:gl?(gl.innerText||'').trim().slice(0,90):null};});
@@ -541,7 +545,7 @@ L.run(async()=>{
   // lands on the same card number out of the same total, still solved.
   for(const G of GS){
     const tag='mistakes @ '+G.n;
-    const b=await L.launch({geo:{w:G.g.w,h:G.g.h,safe:G.g.safe},name:'drill-analyse-'+G.n,store:{ct_mymistakes:rows('Blunder'),ct_pool:'3'}});
+    const b=await L.launch({geo:L.geoKey({w:G.g.w,h:G.g.h,safe:G.g.safe}),name:'drill-analyse-'+G.n,store:{ct_mymistakes:rows('Blunder'),ct_pool:'3'}});
     await b.open();await b.tile('Review');await b.settle(700);
     let ok=true;try{await b.tapText(/find the move you missed/,{wait:1800});}catch(e){ok=false;}
     L.say(ok,'TC-R106 PRECONDITION '+tag+' the mistakes drill opened');
@@ -586,7 +590,7 @@ L.run(async()=>{
   // TC-R106 A9 [#548 round-2 antagonist A veto]: THE ANALYSIS BOARD NUMBERS ITS LINES FROM THE CARD'S MOVE, NOT FROM 1. Every fixture above
   // is a White card at move 1, which is why A4's shape check could not see that a FEN-built position read '1.' on every card. This one is
   // BLACK to move at move 20 (the card's own `no`), so a line from move 1 reads '1...' and a right one '20...' - in the row AND the reading.
-  {const b=await L.launch({geo:{w:375,h:761,safe:'51,31'},name:'drill-analyse-no20',store:{ct_mymistakes:[{fen:'4k3/1q6/8/8/8/8/8/4K3 b - - 0 1',no:20,uci:'b7b2',label:'Blunder',played:'Kd8',ts:1791000000000,last:null,why:'the queen comes down',hint:'look down the file'}],ct_pool:'3'}});
+  {const b=await L.launch({geo:L.geoKey({w:375,h:761,safe:'51,31'}),name:'drill-analyse-no20',store:{ct_mymistakes:[{fen:'4k3/1q6/8/8/8/8/8/4K3 b - - 0 1',no:20,uci:'b7b2',label:'Blunder',played:'Kd8',ts:1791000000000,last:null,why:'the queen comes down',hint:'look down the file'}],ct_pool:'3'}});
    await b.open();await b.tile('Review');await b.settle(700);let ok=true;try{await b.tapText(/find the move you missed/,{wait:1800});}catch(e){ok=false;}
    if(ok){await b.move('b7','b2',900);await b.settle(1200);}
    const r=ok?await tap(b,'drill-analyse',2500):{hit:false};
@@ -603,7 +607,7 @@ L.run(async()=>{
   // A10: leaving the drill board by ⋯ -> New game must not carry the analysis board into the next game - it did (rev-row1 Undo/Exit on a fresh import).
   {const R72=require('../drive/review');
    const card={fen:'4k3/1q6/8/8/8/8/8/4K3 b - - 0 1',uci:'b7b2',ts:1791000000000,last:null,why:'the queen comes down',hint:'look down the file'};
-   const openAna=async(store,enter)=>{const b=await L.launch({geo:{w:375,h:761,safe:'51,31'},name:'drill-analyse-'+Object.keys(store)[0],store:Object.assign({ct_pool:'3'},store)});
+   const openAna=async(store,enter)=>{const b=await L.launch({geo:L.geoKey({w:375,h:761,safe:'51,31'}),name:'drill-analyse-'+Object.keys(store)[0],store:Object.assign({ct_pool:'3'},store)});
      await b.open();await b.tile('Review');await b.settle(700);let ok=true;try{await b.tapText(enter,{wait:1800});}catch(e){ok=false;}
      if(ok){await b.move('b7','b2',900);await b.settle(1200);}const r=ok?await tap(b,'drill-analyse',2500):{hit:false};
      let row='';if(r.hit){for(let k=0;k<40&&!/[KQRBN][a-h1-8x]|[a-h][1-8]/.test(row.replace(/^\S+\s*/,''));k++){await b.page.waitForTimeout(500);row=await b.page.evaluate(()=>((document.querySelector('[data-ct="rev-engline"]')||{}).innerText||'').replace(/\s+/g,' '));}}
@@ -629,7 +633,7 @@ L.run(async()=>{
   // drillGo stamp practisedAt, but the FIRST card of every session is opened by startMistakes through loadExternal and was never stamped,
   // and the 150 cap ran only on the review merge, so a store arriving over it was kept whole. Both are read from the STORE, not the screen.
   {const J=FENS[0];
-   const b=await L.launch({geo:{w:375,h:761,safe:'51,31'},name:'drill-pool-stamp',store:{ct_mymistakes:rows('Blunder'),ct_pool:'3'}});
+   const b=await L.launch({geo:L.geoKey({w:375,h:761,safe:'51,31'}),name:'drill-pool-stamp',store:{ct_mymistakes:rows('Blunder'),ct_pool:'3'}});
    await b.open();await b.tile('Review');await b.settle(700);let ok=true;try{await b.tapText(/find the move you missed/,{wait:1800});}catch(e){ok=false;}
    await b.settle(800);const p=ok?await idx(b):null;
    const st=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_mymistakes')||'[]');}catch(e){return null;}});
@@ -642,7 +646,7 @@ L.run(async()=>{
    await b.close();}
   {const mk=i=>({fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 '+(i+1),uci:'b2b7',label:'Blunder',played:'Kd1',ts:1791000000000-i*1000,last:null,why:'w'+i,hint:'h'+i,...(i>=10&&i<20?{practisedAt:1791000000000}:{})});
    const CAP=300;const seed=Array.from({length:CAP+10},(_,i)=>mk(i));   // newest first: index CAP+9 is the oldest; ten practised rows at 10..19. #554 B2 item 91: his answer moved the cap from 150 to 300
-   const b=await L.launch({geo:{w:375,h:761,safe:'51,31'},name:'drill-pool-cap-on-load',store:{ct_mymistakes:seed,ct_pool:'3'}});
+   const b=await L.launch({geo:L.geoKey({w:375,h:761,safe:'51,31'}),name:'drill-pool-cap-on-load',store:{ct_mymistakes:seed,ct_pool:'3'}});
    await b.open();await b.settle(1500);
    const st=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_mymistakes')||'null');}catch(e){return null;}});
    L.say(Array.isArray(st)&&st.length>0,'TC-R108 A4pre the stored list reads back after boot',{stored:st&&st.length});
@@ -655,12 +659,12 @@ L.run(async()=>{
   // delete nothing, and say why when none can. A row is unplayable when puzzleFromMistake refuses it (no king, an illegal move).
   {const BADROW=(i)=>({fen:'8/8/8/8/8/8/8/'+(i?'7K':'K7')+' w - - 0 1',uci:'a1a2',label:'Blunder',played:'Kd1',ts:1790000000000-i,last:null,why:'x',hint:'x'});
    const cardSub=async(b)=>b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(e=>/Practice your mistakes/.test(e.innerText||''));return x?(x.innerText||'').replace(/\s+/g,' ').trim():null;});
-   {const b=await L.launch({geo:{w:375,h:761,safe:'51,31'},name:'drill-pool-playable-count',store:{ct_mymistakes:[...rows('Blunder'),BADROW(0),BADROW(1)],ct_pool:'3'}});
+   {const b=await L.launch({geo:L.geoKey({w:375,h:761,safe:'51,31'}),name:'drill-pool-playable-count',store:{ct_mymistakes:[...rows('Blunder'),BADROW(0),BADROW(1)],ct_pool:'3'}});
     await b.open();await b.tile('Review');await b.settle(800);const t=await cardSub(b);
     L.say(!!t,'TC-R177 A1 PRECONDITION the Practice your mistakes card is on the Review screen for a store of '+(N+2)+' rows, 2 of them unplayable',{t});
     L.say(!!t&&new RegExp('\\b'+N+' positions? from your reviewed games').test(t),'TC-R177 A1 the card counts the '+N+' rows the drill can play, not the '+(N+2)+' stored',{t});
     await b.close();}
-   {const b=await L.launch({geo:{w:375,h:761,safe:'51,31'},name:'drill-pool-none-playable',store:{ct_mymistakes:[BADROW(0),BADROW(1)],ct_pool:'3'}});
+   {const b=await L.launch({geo:L.geoKey({w:375,h:761,safe:'51,31'}),name:'drill-pool-none-playable',store:{ct_mymistakes:[BADROW(0),BADROW(1)],ct_pool:'3'}});
     await b.open();await b.tile('Review');await b.settle(800);const t=await cardSub(b);
     L.say(!!t&&/None of your 2 saved positions can be played yet/.test(t),'TC-R177 A2 with nothing playable the card says so, with the count it holds, instead of offering a drill it cannot serve',{t});
     let tapped=true;try{await b.tapText(/^Practice your mistakes/,{wait:600});}catch(e){tapped=false;}
@@ -676,7 +680,7 @@ L.run(async()=>{
   // smallest: tap the counter (found by its TEXT 'i of N' inside pz-top, never by a hook this build adds), choose the last number in
   // the chooser (found as a button whose whole text is that number), and the drill is on that card; Prev then steps back one.
   for(const D of DRILLS)for(const geo of ['kunal761','se']){
-   const b=await L.launch({geo,name:'drill-jump-'+D.k+'-'+geo,store:D.store});await b.open();await b.tile('Review');await b.settle(700);
+   const b=await L.launch({geo:L.geoKey(geo),name:'drill-jump-'+D.k+'-'+geo,store:D.store});await b.open();await b.tile('Review');await b.settle(700);
    let ok=true;try{await b.tapText(D.enter,{wait:1800});}catch(e){ok=false;}await b.settle(800);
    const p0=ok?await idx(b):null;const tag=L.GEOS[geo].w+'x'+L.GEOS[geo].h+' '+D.k;
    L.say(ok&&!!p0&&p0.i===1&&p0.n===N,tag+': TC-R178 PRECONDITION the drill opened on card 1 of '+N,{p0});
@@ -712,7 +716,7 @@ L.run(async()=>{
     for(const g0 of (process.env.CT_G72_M_GEOS?process.env.CT_G72_M_GEOS.split(','):L.TA7)){
       const gm=/^(\d+)x(\d+)$/.exec(g0),g=gm?{w:+gm[1],h:+gm[2],safe:''}:g0;
       const tag=d.k+' @ '+(gm?g0:L.GEOS[g0].label);
-      const b=await L.launch({geo:g,name:'drill-rest-'+d.k+'-'+g0,store:d.store});await b.open();
+      const b=await L.launch({geo:L.geoKey(g),name:'drill-rest-'+d.k+'-'+g0,store:d.store});await b.open();
       let ok=true;try{await b.tile('Review');await b.settle(700);await b.tapText(d.enter,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(600);}catch(e){ok=false;}
       if(L.say(ok,'TC-R181 '+tag+': PRECONDITION the drill opened')){
         const r=await atRest(b);
@@ -741,4 +745,5 @@ L.run(async()=>{
 // SELECTOR-OPENED: drill-eval-fill control=10a6b21 read only inside the bar's own record (fill width), and the bar's absence lines no longer rest on the hooks; same c72 control
 // SELECTOR-OPENED: drill-eval-num control=10a6b21 the number is also read by its painted text (evw), so a renamed hook cannot pass D1/D5; same c72 control
 // CONTROL-RECORD: 04eb57c 2026-11-14 total=359 red=10 scope=trial:8591b0e75fd6 how=#550 #432 sweep round 5 (a drill message counted by what it is): c72, pz-msg renamed AND a bare celebration message drawn over the goal card on every brilliant-drill card (a why-less card arrives showing it) - C6 red at both geometries (1 message box over the goal), C7 red; the hook-keyed version (9833d07) on the same bundle is 349/8 with C6 GREEN at both geometries beside the bare message (lines ['🎉'], msg null) and C7 red only through its goal-line words; on t0 6925a0ca4de2 359/0
+// CONTROL-RECORD: 11295617 2026-12-01 total=306 red=11 scope=trial:0a5f4c71325a how=#554 B3, the verdict read from an element's OWN text (state()) and TC-R80 C4 compared on the verdict sentence alone (verd), not the box that now also holds the kind line (n108, fda24563): the drills' solved sentence printed without its 🎉 - TC-R47 A8 red for mistakes and brilliant at kunal761 and 320x568, TC-R80 C4 red at 375x730 and 320x568, TC-R96 PRECONDITION and TC-R106 PRECONDITION/A8 red; on the unmutated trial 7d138805ad83 the gate reads 359 pass / 0 fail, where the leaf-only reader and the whole-box C4 read 329 pass / 4 fail (TC-R47 A8 brilliant x2, TC-R80 C4 x2)
 // SELECTOR-OPENED: pz-msg control=04eb57c round 5: C6 and C7 also count the message box by what it is; c72 renamed the hook and drew a bare message on arrival, C6 red where the hook-keyed C6 was green

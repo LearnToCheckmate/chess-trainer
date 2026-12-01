@@ -285,7 +285,7 @@ L.run(async()=>{
       // (Qxf7#, f3-f7) must not move the board either. It was red on the fixed-reserve bundle at 3 of 3 geometries tried.
       for(const path of ['wrong','hint','solved']){
         const tag=g.label+' '+K.kind+' '+path;
-        const b=await L.launch({geo:{w:g.w,h:g.h,safe:''},name:'dv-'+g.w+'x'+g.h+'-'+K.kind+'-'+path,store:{[K.key]:CARD(K.kind==='brilliant'?'Brilliant':'Mistake')}});
+        const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h,safe:''}),name:'dv-'+g.w+'x'+g.h+'-'+K.kind+'-'+path,store:{[K.key]:CARD(K.kind==='brilliant'?'Brilliant':'Mistake')}});
         await b.open();
         if(path==='wrong'&&K.kind==='mistake'&&g.w===375&&g.h===730)L.note('page stamp '+(await b.stamp()));
         await b.tapCt('tile-ic-analyze');await b.settle(500);   // data-ct tile-ic-analyze (chess.jsx); the tile's text label is absent at 320 wide
@@ -359,7 +359,7 @@ L.run(async()=>{
   // CONTROL-RECORD: 7982ed8 2026-11-06 total=195 red=7 scope=trial:9c336e41077f how=pz-msg position relative (in-flow) only for a 💡 hint after a ✗ verdict in the same session - TC-DR-03 spread line red at 7 of 7 geometries, every fresh-launch pair green; good trial 4ef89c1d3467 195/0
   for(const g of GEOS){
     const tag=g.label+' TC-DR-03 sequence';
-    const b=await L.launch({geo:{w:g.w,h:g.h,safe:''},name:'dv-seq-'+g.w+'x'+g.h,store:{ct_mymistakes:CARD('Mistake')}});
+    const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h,safe:''}),name:'dv-seq-'+g.w+'x'+g.h,store:{ct_mymistakes:CARD('Mistake')}});
     await b.open();
     await b.tapCt('tile-ic-analyze');await b.settle(500);
     await b.tapText(/^Practice your mistakes/);await b.settle(900);
@@ -396,7 +396,7 @@ L.run(async()=>{
     // #550: wc marks the card as already graded. Without it the a41 Home re-grade finds Ra2 (mate in one missed, still a rook up) is a Miss,
     // not a Mistake or Blunder, and removes the card before the drill opens - measured on t164: TC-DR-02's precondition red at se and kunal730.
     const MIST1=[{fen:'6k1/5ppp/8/8/8/8/5PPP/R6K w - - 0 1',uci:'h1g1',label:'Mistake',played:'Ra2',why:'The king needed air.',wc:{g:'Mistake',drop:15,v:1}}];
-    const b=await L.launch({geo,name:'drill-altmate-'+geo,store:{ct_mymistakes:MIST1,ct_pool:'3'}});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'drill-altmate-'+geo,store:{ct_mymistakes:MIST1,ct_pool:'3'}});await b.open();
     await b.tile('Review');await b.settle(900);
     let ok=true;try{await b.tapText(/find the move you missed/,{wait:1800});await b.settle(800);await b.move('a1','a8',900);await b.settle(1200);}catch(e){ok=false;}
     const r=await b.page.evaluate(()=>{const t=document.body.innerText||'';const m=[...document.querySelectorAll('div')].filter(d=>/that works too/i.test(d.textContent||'')&&![...d.children].some(c=>/that works too/i.test(c.textContent||''))).pop();

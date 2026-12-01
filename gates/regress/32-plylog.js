@@ -62,7 +62,7 @@ const toReview=async(b)=>{
 
 L.run(async()=>{
   for(const geo of ['kunal730','kunal']){
-    const b=await L.launch({geo,name:'plylog-'+geo,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'plylog-'+geo,store:{ct_pool:'3'}}));await b.open();
     // an ordinary user: the switch is off. Step plies, then turn the readout on and look at the same render.
     await toReview(b);await step(b,4);
     let r=await openReadout(b);

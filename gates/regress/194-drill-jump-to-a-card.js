@@ -60,7 +60,7 @@ const next=async(b)=>{try{await b.page.locator('[data-ct="drill-next"]').click({
 const prev=async(b)=>{try{await b.page.locator('[data-ct="drill-prev"]').click({timeout:4000});}catch(e){return false;}await b.settle(900);return true;};
 L.run(async()=>{
   for(const D of DRILLS)for(const [gn,geo] of [['375x761','kunal761'],['320x568','se']]){const tag=gn+' '+D.k;
-    const b=await L.launch({geo,name:'g194-'+D.k+'-'+geo,store:D.store});await b.open();await b.tile('Review');await b.settle(700);
+    const b=await L.launch(L.geoOpts({geo,name:'g194-'+D.k+'-'+geo,store:D.store}));await b.open();await b.tile('Review');await b.settle(700);
     let ok=true;try{await b.tapText(D.enter,{wait:1800});}catch(e){ok=false;}await b.settle(900);
     const p0=ok?await idx(b):null;
     // the reference walk: card k's board, for k = 1..N

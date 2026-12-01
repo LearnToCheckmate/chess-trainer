@@ -246,7 +246,7 @@ L.run(async()=>{
 // Three geometries, including the 568 floor and Kunal's real phone (charter: one width is not a test).
 // =========================================================================================================
 if(blk('A'))for(const g of geos){
-  const b=await L.launch({geo:g.k,name:'mn-a-'+g.n});await b.open();
+  const b=await L.launch({geo:L.geoKey(g.k),name:'mn-a-'+g.n});await b.open();
   const before=await b.page.evaluate(()=>!!document.querySelector('[data-ct="menu-sheet"]'));
   L.say(before===false,g.n+': TC-MN-001 the menu sheet is NOT in the DOM until ☰ is pressed - it is conditionally rendered, not merely hidden, so nothing behind it can be measured through it');
   await b.tapCt('home-menu',700);
@@ -281,7 +281,7 @@ if(blk('A'))for(const g of geos){
 // =========================================================================================================
 if(blk('N'))for(const [gk,gn] of [['kunal761','375x761'],['se','320x568'],['short375','375x568']])for(const dev of [true,false]){
   const tag=gn+(dev?'':' player');
-  const b=await L.launch({geo:gk,name:'mn-n-'+gn+(dev?'':'-player'),dev});await b.open();
+  const b=await L.launch({geo:L.geoKey(gk),name:'mn-n-'+gn+(dev?'':'-player'),dev});await b.open();
   await b.tapCt('home-menu',700);
   const f=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="menu-sheet"]');if(!s)return null;
     return {sh:s.scrollHeight,ch:s.clientHeight,h:Math.round(s.getBoundingClientRect().height),vh:innerHeight};});
@@ -307,7 +307,7 @@ if(blk('N'))for(const [gk,gn] of [['kunal761','375x761'],['se','320x568'],['shor
 // geometry, so this block is the one that decides whether the second half of the settings screen exists.
 // =========================================================================================================
 if(blk('B'))for(const g of geos){
-  const b=await L.launch({geo:g.k,name:'mn-b-'+g.n});await b.open();
+  const b=await L.launch({geo:L.geoKey(g.k),name:'mn-b-'+g.n});await b.open();
   await b.tapCt('home-menu',700);
   const stamp=await REACH(b,'Build ');
   // #550 jobs/build-menu-one-screen RE-PIN of TC-MN-007/008/009: the menu fits one screen, so the foot is ON SCREEN AT REST at all
@@ -435,7 +435,7 @@ if(blk('C')){
 // A settings screen that forgets is not a settings screen. The reload is a real b.open(), not a state reset.
 // =========================================================================================================
 if(blk('D'))for(const g of [{k:'se',n:'320x568'},{k:'kunal730',n:'375x730'}]){
-  const b=await L.launch({geo:g.k,name:'mn-d-'+g.n});await b.open();
+  const b=await L.launch({geo:L.geoKey(g.k),name:'mn-d-'+g.n});await b.open();
   await b.tapCt('home-menu',700);
   await TAP(b,'Sound',300);
   await CTTAP(b,'menu-evalbar-off',300);   // #550: was 'Cell depth & texture', which moved to the Look screen
@@ -505,7 +505,7 @@ if(blk('E')){
 // not hardcoded, so the gate keeps working when a palette is retuned and still fails when the wiring breaks.
 // =========================================================================================================
 if(blk('F'))for(const g of [{k:'se',n:'320x568'},{k:'kunal730',n:'375x730'}]){
-  const b=await L.launch({geo:g.k,name:'mn-f-'+g.n});await b.open();
+  const b=await L.launch({geo:L.geoKey(g.k),name:'mn-f-'+g.n});await b.open();
   await b.tapCt('home-menu',700);
   await b.tapCt('menu-look',800);
   const st=await b.page.evaluate(()=>{
@@ -620,7 +620,7 @@ if(blk('G')){
 // NEEDS-KUNAL question (MENU-LANE Q1), not a guess made by this gate.
 // =========================================================================================================
 if(blk('H'))for(const g of [{k:'se',n:'320x568'},{k:'kunal730',n:'375x730'}]){
-  const b=await L.launch({geo:g.k,name:'mn-h-'+g.n});await b.open();
+  const b=await L.launch({geo:L.geoKey(g.k),name:'mn-h-'+g.n});await b.open();
   await b.tapCt('home-menu',700);
   const acct=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="menu-sheet"]');
     const btn=[...s.querySelectorAll('button')].find(x=>/Sign in with Google|Sign-in unavailable here/.test(x.innerText||''));
@@ -677,7 +677,7 @@ if(blk('H'))for(const g of [{k:'se',n:'320x568'},{k:'kunal730',n:'375x730'}]){
 // =========================================================================================================
 if(blk('R'))for(const geo of ['kunal761','kunal730','se']){
   const MD=require('../drive/menu');
-  const b=await L.launch({geo,name:'menu-readout-'+geo});await b.open();
+  const b=await L.launch({geo:L.geoKey(geo),name:'menu-readout-'+geo});await b.open();
   await MD.states['menu-readout'](b);await b.settle(500);
   const r=await b.page.evaluate(()=>{
     const els=[...document.querySelectorAll('div,pre')].filter(e=>{const t=e.innerText||'';return /inner\s*\d+x\d+/.test(t)&&/safe top/.test(t)&&/board \d/.test(t);});
@@ -705,7 +705,7 @@ if(blk('R'))for(const geo of ['kunal761','kunal730','se']){
 // modal, so it must have a way out besides its own X - a tap outside it, and Escape. Both read from the sheet being
 // GONE from the DOM, each after a separate precondition that it was open, at the landscape phone and at his phone.
 if(blk('X'))for(const g of [{k:{w:730,h:375,safe:'',label:'730x375'},n:'730x375'},{k:'kunal730',n:'375x730'}]){
-  const b=await L.launch({geo:g.k,name:'mn-x-'+g.n});await b.open();
+  const b=await L.launch({geo:L.geoKey(g.k),name:'mn-x-'+g.n});await b.open();
   const up=()=>b.page.evaluate(()=>!!document.querySelector('[data-ct="menu-sheet"]'));
   await b.tapCt('home-menu',700);const o1=await up();
   L.say(o1,g.n+': TC-MN-046 PRECONDITION the menu sheet is open before the outside tap',{open:o1});
@@ -744,7 +744,7 @@ const YGEOS=(process.env.CT_MN_Y_GEOS||'730x375,844x390').split(',').map(s=>s.tr
 for(const YG of YGEOS){
 const LAND=YG.k;
 if(blk('Y')){
-  const b=await L.launch({geo:LAND,name:'mn-y-over-'+YG.n});await b.open();
+  const b=await L.launch({geo:L.geoKey(LAND),name:'mn-y-over-'+YG.n});await b.open();
   const up=()=>b.page.evaluate(()=>!!document.querySelector('[data-ct="menu-sheet"]'));
   // #550 [jobs/five-gates-enter-their-state-by-tapping-a-dev-gallery-card-2026-10-01]: the game-over screen by the PLAYER'S route - Scholar's
   // mate in Pass & Play (drive/play.js pp-scholar-mate) - not b.card('k10',2600) + settle(10500), the gallery's scripted game.
@@ -767,7 +767,7 @@ if(blk('Y')){
   await b.close();
 }
 if(blk('Y')){
-  const b=await L.launch({geo:LAND,name:'mn-y-reach-'+YG.n});await b.open();
+  const b=await L.launch({geo:L.geoKey(LAND),name:'mn-y-reach-'+YG.n});await b.open();
   await b.tapCt('home-menu',700);
   const sh0=await SHEET(b);
   const ids=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="menu-sheet"]');if(!s)return 0;
@@ -796,7 +796,7 @@ if(blk('Y')){
 // the span pills (spans with a pointer cursor and no button above them) and the Strength range input. Every one of them must be brought
 // fully inside the sheet's visible box by finger drags and hit-test to itself at its centre.
 if(blk('Y')){
-  const b=await L.launch({geo:LAND,name:'mn-y-over-reach-'+YG.n});await b.open();
+  const b=await L.launch({geo:L.geoKey(LAND),name:'mn-y-over-reach-'+YG.n});await b.open();
   // #550 [jobs/five-gates-enter-their-state-by-tapping-a-dev-gallery-card-2026-10-01]: the game-over screen by the PLAYER'S route - Scholar's
   // mate in Pass & Play (drive/play.js pp-scholar-mate) - not b.card('k10',2600) + settle(10500), the gallery's scripted game.
   await require('../drive/play').states['pp-scholar-mate'](b);
@@ -858,7 +858,7 @@ if(blk('S')){
   // chosen. Found by label, not by any hook.
   {const MD=require('../drive/menu');
    for(const g of [L.GEOS.kunal730,{w:320,h:568,safe:''}]){
-    const b=await L.launch({geo:g,name:'menu-owl-'+g.w});await b.open();let ok=true;
+    const b=await L.launch({geo:L.geoKey(g),name:'menu-owl-'+g.w});await b.open();let ok=true;
     try{await MD.states['menu-bottom'](b);await b.settle(500);}catch(e){ok=false;}
     const looks=await b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>/^(Side part|Receding|Balding|Combed back|Owl)$/.test((x.innerText||'').trim())).map(x=>{const q=x.getBoundingClientRect();return {t:(x.innerText||'').trim(),svg:!!x.querySelector('svg'),l:Math.round(q.left),r:Math.round(q.right),vw:innerWidth};}));
     const tag=g.w+'x'+g.h;
@@ -903,7 +903,7 @@ if(blk('S')){
   if(blk('O2')){const MD=require('../drive/menu');
    const NAMES=['Side part','Receding','Balding','Combed back','Owl'];
    for(const geo of ['se','kunal','390']){
-    const b=await L.launch({geo,name:'menu-owl-'+geo});await b.open();let ok=true;
+    const b=await L.launch({geo:L.geoKey(geo),name:'menu-owl-'+geo});await b.open();let ok=true;
     try{await MD.states['menu-bottom'](b);await b.settle(500);}catch(e){ok=false;}
     const m=await b.page.evaluate((names)=>{const tiles=names.map(t=>{const x=[...document.querySelectorAll('button')].find(e=>(e.innerText||'').trim()===t);if(!x)return {t,miss:true};
         const r=x.getBoundingClientRect();let cut=false;for(const el of [x,...x.querySelectorAll('*')]){if(el.children.length===0&&(el.textContent||'').trim()&&el.scrollWidth>el.clientWidth+0.5)cut=true;}
@@ -936,7 +936,7 @@ if(blk('S')){
 // half a pixel in) must hit-test to THIS row and not a neighbour - so two extended areas cannot overlap without one of them going red.
 // =========================================================================================================
 if(blk('T'))for(const [gk,gn] of [['kunal761','375x761'],['se','320x568']]){
-  const b=await L.launch({geo:gk,name:'mn-t-'+gn});await b.open();
+  const b=await L.launch({geo:L.geoKey(gk),name:'mn-t-'+gn});await b.open();
   await b.tapCt('home-menu',700);
   const PROBE=(src)=>b.page.evaluate((src)=>{const sh=document.querySelector('[data-ct="menu-sheet"]');if(!sh)return null;const re=new RegExp('^('+src+')$');
     const el=[...sh.querySelectorAll('button')].find(x=>[...x.querySelectorAll('span')].some(s=>re.test((s.textContent||'').trim()))||re.test((x.textContent||'').replace(/^G/,'').trim()));
@@ -980,7 +980,7 @@ if(blk('T'))for(const [gk,gn] of [['kunal761','375x761'],['se','320x568']]){
 // one screen and the foot button under the links keep its own 44.
 // =========================================================================================================
 if(blk('L'))for(const [gk,gn] of [['kunal761','375x761'],['se','320x568']]){
-  const b=await L.launch({geo:gk,name:'mn-l-'+gn});await b.open();
+  const b=await L.launch({geo:L.geoKey(gk),name:'mn-l-'+gn});await b.open();
   await b.tapCt('home-menu',700);
   const r=await b.page.evaluate(()=>{const sh=document.querySelector('[data-ct="menu-sheet"]');if(!sh)return null;
     const links=[...sh.querySelectorAll('a')].filter(a=>/^(Privacy|Terms|Refunds|Delete account)$/.test((a.textContent||'').trim()));

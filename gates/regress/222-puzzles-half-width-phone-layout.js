@@ -17,6 +17,9 @@
 // TC-R369 COMPUTER LAYOUT at 1280x800 and 1920x1080: every control lies to the right of the board, on screen, none overlapping, no scroll.
 // TC-R370 RESIZE: one window walked from 1000x1080 to 1180x1000 in 20px steps and back - the layout changes exactly once each way; and
 //         jiggled 10px either side of square (1000x1000 <-> 1010x1000 <-> 990x1000, four times) it never changes.
+// CONTROL-RECORD: 8b321011 2026-12-01 total=33 red=8 scope=trial:a1ecb57a548e how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/puzzles-in-a-computer-window-at-half-width-switch-to-the-phone-layout-below-a-set-width-2026-11-18.json): break half-widths-keep-two-sides, the switch moved so low (wider than 3/4 of the height) that 960x1080, 840x1050 and 720x900 keep the two-sided computer layout - his report - situation ? of: half widths 6 FAIL, resize 2 FAIL; real half widths 15/15, kunal761 5/5, computer windows 8/8, resize 4/4
+// CONTROL-RECORD: 8b321011 2026-12-01 total=33 red=3 scope=trial:52a04f549bac how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/puzzles-in-a-computer-window-at-half-width-switch-to-the-phone-layout-below-a-set-width-2026-11-18.json): break wide-windows-get-the-phone-layout, the switch moved so high (1.7 times the height) that a 1280x800 window gets the phone layout - situation ? of: computer windows 1 FAIL, resize 2 FAIL; real half widths 15/15, kunal761 5/5, computer windows 8/8, resize 4/4
+// CONTROL-RECORD: 8b321011 2026-12-01 total=33 red=1 scope=trial:1ee55904684f how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/puzzles-in-a-computer-window-at-half-width-switch-to-the-phone-layout-below-a-set-width-2026-11-18.json): break no-dead-band-at-square, DSK-12's dead band gone, so a 10px drag either side of square flips the whole page back and forth - situation ? of: resize 1 FAIL; real half widths 15/15, kunal761 5/5, computer windows 8/8, resize 4/4
 const L=require('../lib');
 const Z=require('../drive/puzzles');
 const PHONE=[['960x1080',{w:960,h:1080,safe:'',label:'960x1080 half of 1920x1080'}],['840x1050',{w:840,h:1050,safe:'',label:'840x1050 half of 1680x1050'}],['720x900',{w:720,h:900,safe:'',label:'720x900 half of 1440x900'}],['375x761','kunal761']];
@@ -33,7 +36,7 @@ const tidy=(m)=>{const cs=Object.values(m.c).filter(Boolean);const on=cs.every(x
 L.run(async()=>{
   for(const [nm,geo,want] of [...PHONE.map(x=>[...x,'phone']),...COMPUTER.map(x=>[...x,'computer'])]){
     const id=want==='phone'?'TC-R368':'TC-R369';
-    const b=await L.launch({geo,name:'g222-'+nm});await b.open();let ok=true;try{await Z.states['train'](b);await b.settle(1200);}catch(e){ok=false;L.note(nm+': drive threw '+String(e).slice(0,120));}
+    const b=await L.launch({geo:L.geoKey(geo),name:'g222-'+nm});await b.open();let ok=true;try{await Z.states['train'](b);await b.settle(1200);}catch(e){ok=false;L.note(nm+': drive threw '+String(e).slice(0,120));}
     const m=await read(b);const k=kind(m),t=tidy(m);
     L.say(ok&&!!m.bd&&Object.values(m.c).every(Boolean),nm+' '+id+' PRECONDITION the puzzle board and its five controls are up',{bd:m.bd,c:m.c});
     L.say(k===want,nm+' '+id+' the '+want+' layout: '+(want==='phone'?'every control under the board':'every control right of the board')+' (read: '+k+')',{bd:m.bd,c:m.c});
@@ -41,7 +44,7 @@ L.run(async()=>{
     L.say(t.on&&t.ov===0&&t.scroll<=1,nm+' '+id+' all five on screen, none over another or the board, and the page does not scroll ('+JSON.stringify(t)+')',t);
     L.say(b.errs.length===0,nm+' '+id+' zero app errors',b.errs.slice(0,2));await b.close();
   }
-  { const b=await L.launch({geo:{w:1000,h:1080,safe:'',label:'1000x1080 resize walk'},name:'g222-resize'});await b.open();let ok=true;try{await Z.states['train'](b);await b.settle(1000);}catch(e){ok=false;}
+  { const b=await L.launch({geo:L.geoKey({w:1000,h:1080,safe:'',label:'1000x1080 resize walk'}),name:'g222-resize'});await b.open();let ok=true;try{await Z.states['train'](b);await b.settle(1000);}catch(e){ok=false;}
     const at=async(w,h)=>{await b.page.setViewportSize({width:w,height:h});await b.settle(1200);const a=kind(await read(b));await b.settle(500);const c=kind(await read(b));return a===c?a:'unsettled';};
     const up=[],down=[];for(let w=1000,h=1080;w<=1180;w+=20,h=Math.max(1000,h-10))up.push(await at(w,h));for(let w=1180,h=1000;w>=1000;w-=20,h=Math.min(1080,h+10))down.push(await at(w,h));
     const flips=(s)=>s.slice(1).filter((x,i)=>x!==s[i]).length;

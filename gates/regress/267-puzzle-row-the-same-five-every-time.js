@@ -20,7 +20,7 @@ const row=(b)=>b.page.evaluate((NAMES)=>{const r=document.querySelector('[data-c
 const msg=(b)=>b.page.evaluate(()=>((document.body.innerText||'').match(/💡/g)||[]).length);
 L.run(async()=>{
   for(const geo of ['kunal761','se']){const T=geo+': ';
-    const b=await L.launch({geo,name:'267-'+geo,store:{ct_pool:'1'}});let ok=true;
+    const b=await L.launch(L.geoOpts({geo,name:'267-'+geo,store:{ct_pool:'1'}}));let ok=true;
     try{await b.open();await Z.states['train'](b);await b.settle(800);}catch(e){ok=false;L.note(T+'train: '+String(e).slice(0,140));}
     const r0=ok?await row(b):null;
     L.say(!!r0&&JSON.stringify(r0.map(x=>x.name))===JSON.stringify(NAMES)&&r0.every(x=>!x.dis),T+'TC-R464a an unsolved puzzle\'s row is the five, all live: '+(r0?r0.map(x=>x.name+(x.dis?'(off)':'')).join(', '):'none'),r0);

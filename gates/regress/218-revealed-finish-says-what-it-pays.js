@@ -34,7 +34,7 @@ L.run(async()=>{
     const tag=L.GEOS[geo].w+'x'+L.GEOS[geo].h;
     // the yardstick: an unaided solve of the same puzzle
     let paid=null;
-    {const b=await L.launch({geo,name:'r218-plain-'+geo,store:{}});await b.open();
+    {const b=await L.launch(L.geoOpts({geo,name:'r218-plain-'+geo,store:{}}));await b.open();
       await Z.states['train'](b);await b.settle(500);const p0=await prog(b);
       await b.move('e1','e8',1300);await b.settle(500);await b.move('e8','f8',1300);await b.settle(900);
       const p1=await prog(b),line=await closing(b);
@@ -42,7 +42,7 @@ L.run(async()=>{
       paid={xp:p1.xp-p0.xp,streak:p1.streak-p0.streak};
       await b.close();}
     // the revealed finish
-    {const b=await L.launch({geo,name:'r218-shown-'+geo,store:{}});await b.open();
+    {const b=await L.launch(L.geoOpts({geo,name:'r218-shown-'+geo,store:{}}));await b.open();
       await Z.states['train'](b);await b.settle(500);const p0=await prog(b);
       await b.move('e1','e8',1300);await b.settle(500);
       let tapped=true;try{await Z.tapAria(b,'Show move',600);}catch(e){tapped=false;}

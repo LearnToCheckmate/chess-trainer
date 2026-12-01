@@ -15,6 +15,9 @@
 //   TC-R287 the card's depth menu ticks Deep (the held level), once only.
 //   TC-R288 the face is still 30px tall and its word is not cut (scrollWidth <= clientWidth), the card's own height unchanged by the kept note.
 //   TC-R289 zero app errors.
+// CONTROL-RECORD: df02593e 2026-12-01 total=15 red=4 scope=trial:0eb23933d06f how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/picking-quick-after-a-deeper-review-keeps-the-deeper-grades-under-the-quick-label-2026-11-20.json): break the-card-shows-the-last-pick, the card goes back to showing the last pick, so after Deep then Quick it reads Quick beside a Deep review - situation ? of: 375x761 kunal761 (ct_safe 51,31) 2 FAIL, 320x568 2 FAIL; real 375x761 kunal761 (ct_safe 51,31) 7/7, 320x568 7/7
+// CONTROL-RECORD: df02593e 2026-12-01 total=15 red=2 scope=trial:7e57fea668af how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/picking-quick-after-a-deeper-review-keeps-the-deeper-grades-under-the-quick-label-2026-11-20.json): break the-kept-note-is-never-said, the card reads Deep but nothing says the Quick pick was set aside (no data-kept, no aria note) - situation ? of: 375x761 kunal761 (ct_safe 51,31) 1 FAIL, 320x568 1 FAIL; real 375x761 kunal761 (ct_safe 51,31) 7/7, 320x568 7/7
+// CONTROL-RECORD: df02593e 2026-12-01 total=15 red=2 scope=trial:d9f2e8ca5eae how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/picking-quick-after-a-deeper-review-keeps-the-deeper-grades-under-the-quick-label-2026-11-20.json): break the-menu-ticks-the-pick, the card's menu ticks the last pick (Quick) while the card reads Deep - situation ? of: 375x761 kunal761 (ct_safe 51,31) 1 FAIL, 320x568 1 FAIL; real 375x761 kunal761 (ct_safe 51,31) 7/7, 320x568 7/7
 const L=require('../lib');const R=require('../drive/review');
 const D0=1763000000000,DAY=86400000;const ME=['cc','jsmiller1112','Jsmiller1112'];
 const G=[{src:'cc',acct:ME[1],white:ME[2],black:'DukeKarl',wr:'win',tc:'blitz',date:D0-DAY,pgn:R.PGN_OPERA},
@@ -24,7 +27,7 @@ const cards=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="ga
   return {face:f.textContent.replace(/[^A-Za-z]/g,''),level:bt.getAttribute('data-level'),kept:bt.getAttribute('data-kept'),aria:bt.getAttribute('aria-label'),h:fr.height,sw:f.scrollWidth,cw:f.clientWidth,rowH:r.getBoundingClientRect().height};}));
 L.run(async()=>{
   for(const [gn,geo] of [['kunal761','kunal761'],['320x568','se']]){
-    const b=await L.launch({geo,name:'g191-'+geo,store:STORE});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'g191-'+geo,store:STORE}));await b.open();
     let ok=false,eng=null,row=null,menu=null,c=null,c0=null;
     const pick=async(l)=>{await b.page.locator('[data-ct="game-depth"]').first().click();await b.settle(400);await b.page.locator('[data-ct="depth-opt"][data-level="'+l+'"]').click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(900);};
     try{await b.tile('Review');await b.settle(1300);c0=await cards(b);

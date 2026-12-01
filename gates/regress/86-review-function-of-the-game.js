@@ -70,7 +70,7 @@ function slowEngine(cfg){try{
 
 async function reviewOnce(tag,opts){
   const lo={geo:'kunal761',name:'g86-'+tag,store:{ct_pool:'3'}};if(opts.engineFail)lo.engineFail=opts.engineFail;
-  const b=await L.launch(lo);
+  const b=await L.launch(L.geoOpts(lo));
   if(opts.slow)await b.ctx.addInitScript(slowEngine,opts.slow);
   await b.open();
   await b.page.evaluate(()=>{try{localStorage.removeItem('ct_evalcache');}catch(e){}});

@@ -28,7 +28,7 @@ const ORDER=['drill-prev','pz-line-back','drill-analyse','pz-line-play','drill-r
 L.run(async()=>{
   L.say(LINE.length===14,'TC-R511 PRECONDITION the Lasker v Thomas card stores the game\'s 14 moves to mate ('+LINE.length+')');
   for(const geo of GEOS){
-    const b=await L.launch({geo,name:'bril-line-'+geo,store:{ct_mybrilliancies:GG,ct_bril_reset_v1:'1',ct_pool:'3'}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'bril-line-'+geo,store:{ct_mybrilliancies:GG,ct_bril_reset_v1:'1',ct_pool:'3'}}));await b.open();
     const chip=async(k)=>{const el=b.page.locator('[data-ct="bril-ckind"][data-k="'+k+'"], [data-ct="bril-kind"][data-k="'+k+'"]').first();await el.scrollIntoViewIfNeeded({timeout:3000}).catch(()=>{});await el.click({timeout:3000}).catch(()=>{});await b.settle(250);};
     let ok=true;try{await b.tile('Review');await b.settle(800);await b.page.locator('[data-ct="bril-tile"]').click({timeout:4000});await b.settle(700);
       await chip('classic|king-hunt');await chip('played|greek-gift');

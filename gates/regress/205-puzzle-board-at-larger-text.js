@@ -28,7 +28,7 @@ L.run(async()=>{
   for(const g of GEOS){
     const base={};
     for(const S of SCALES){
-      const b=await L.launch({geo:g,name:'pz205-'+g+'-'+S});await TS.install(b,S);await b.open();let ok=true;
+      const b=await L.launch(L.geoOpts({geo:g,name:'pz205-'+g+'-'+S}));await TS.install(b,S);await b.open();let ok=true;
       try{await Z.states['train'](b);await b.settle(900);}catch(e){ok=false;}
       const m1=ok?await rd(b):null;await b.settle(700);const m2=ok?await rd(b):null;const st=await TS.stats(b);
       const tag=g+' text x'+S;

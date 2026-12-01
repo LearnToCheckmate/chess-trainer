@@ -72,7 +72,7 @@ const toEnd=(b)=>b.page.evaluate(()=>{
 L.run(async()=>{
   for(const geo of ['se','kunal','kunal730','390','430']){
     L.note('--- '+geo);
-    const b=await L.launch({geo,name:'revsheet-'+geo,store:{ct_pool:'3',ct_revmig339:'1',ct_revCompact:'1'}});
+    const b=await L.launch(L.geoOpts({geo,name:'revsheet-'+geo,store:{ct_pool:'3',ct_revmig339:'1',ct_revCompact:'1'}}));
     await b.open();
     await b.tile('Review');
     await b.page.locator('textarea').first().fill(PGN);

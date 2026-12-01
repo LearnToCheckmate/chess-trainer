@@ -4864,14 +4864,14 @@ function graphMark(m,x,y){const r=m.r,k='rgba(0,0,0,.55)';
   if(m.shape==='triangle')return <path d={'M'+(x-r)+','+(y-r*0.8)+' L'+(x+r)+','+(y-r*0.8)+' L'+x+','+(y+r)+' Z'} fill={m.c} stroke={k} strokeWidth="1"/>;
   return <circle cx={x} cy={y} r={r} fill={m.c} stroke={k} strokeWidth="1"/>;}
 const GRAPH_SLIM_MIN=24;   /* #554 item 115 (his Q26 and FB-08): the graph slims down under an explanation and still marks where you are; it was left out under 40px of room. 24 leaves a 16px drawing, the Q26-v2 slim panel's height. Under that it still gives way: nothing is drawn over text and the board never moves */
-const GRAPH_FILL={white:'#e9e7e1',black:'#1d1f25',mid:'#7d828c',edge:'#14161c'};   /* #554 item 115: White's side light, Black's dark (Q26-v2) */
+const GRAPH_FILL={white:'#e9e7e1',black:'#1d1f25',mid:'#7d828c',edge:'#14161c',line:'#8a8f98'};   /* #554 item 115: White's side light, Black's dark (Q26-v2) */
 function EvalGraph({analysis,plies,ply,onJump,width:askW,height,missed,bookN}){
   const svgRef=useRef(null);const [bw,setBw]=useState(0);
   /* #553, jobs/the-review-graphs-last-ply-marker-is-clipped-to-a-sliver-by-the-svg-edge-2026-11-19: the box this svg is LAID OUT in can be narrower than the width it was asked for (375x761: 369 for 375; 320x568: 290 for 320; the more sheet 8% under), and an svg with no viewBox does not shrink its drawing, it clips it - the last ply, drawn at x = width, lost 18 of its 24px. So the drawing is made at the width the svg actually gets (read after layout, kept up to date by a ResizeObserver), and its plies span [GX, W-GX], GX = the 24px hit circle's radius, so every mark lies wholly inside the box at its true 24px size. The line, area, cursor and tap-to-ply mapping all use that one x. */
   useLayoutEffect(()=>{const el=svgRef.current;if(!el)return;const m=()=>{const w=el.getBoundingClientRect().width;setBw(w>1?Math.round(w*100)/100:0);};m();let ro=null;try{ro=new ResizeObserver(m);ro.observe(el);}catch(e){}return()=>{try{ro&&ro.disconnect();}catch(e){}};},[askW,height]);
   const width=bw>0?Math.min(askW,bw):askW;
   const H=height||72,n=analysis.length;if(!n)return null;
-  const GX=Math.min(12,width/8),pad=Math.min(7,H/4);   /* the vertical pad keeps the painted shape (radius up to 4.8 and a 1px stroke) off the top and bottom edges too */
+  const GX=Math.min(12,width/8),pad=Math.min(7,Math.max(5.5,H/4));   /* #554 item 115: the slim graph (17px at 320x568) made H/4 4.25, under the largest mark's 4.8 radius and its stroke, so a Blunder ring at the top crossed the box by 0.55 (gate 200 TC-R300c); 5.5 is that radius plus the stroke */   /* the vertical pad keeps the painted shape (radius up to 4.8 and a 1px stroke) off the top and bottom edges too */
   const xAt=(i)=>GX+(i/(n-1||1))*(width-2*GX);
   const pt=(i)=>{const e=Math.max(-6,Math.min(6,analysis[i].evalAfter));const x=xAt(i);const y=H/2-(e/6)*(H/2-pad);return[x,y];};
   const pts=analysis.map((_,i)=>pt(i));
@@ -4889,6 +4889,7 @@ function EvalGraph({analysis,plies,ply,onJump,width:askW,height,missed,bookN}){
       <rect data-ct="eval-graph-black" x="0" y="0" width={width} height={H} fill={GRAPH_FILL.black}/>
       <path data-ct="eval-graph-white" d={`M0,${H} L0,${pts[0][1].toFixed(1)} `+pts.map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')+` L${width},${pts[n-1][1].toFixed(1)} L${width},${H} Z`} fill={GRAPH_FILL.white}/>
       <line x1="0" y1={H/2} x2={width} y2={H/2} stroke={GRAPH_FILL.mid} strokeWidth="1" strokeDasharray="4 3"/>
+      <path data-ct="eval-graph-line" d={line} fill="none" stroke={GRAPH_FILL.line} strokeWidth="1.5"/>{/* #554 item 115: a thin grey edge along the line, readable on both fills; it also keeps the plotted values readable from the svg (gate 127) */}
       {analysis.map((a,i)=>{const L=effLabel(a.cls,i,bookN||0);/* #550 item (5), jobs/grade-ladder-has-five-independent-copies: the dots paint the grade the badge and the strip show, so a book ply carries no raw grade here either */const m=GRAPH_MARK[L];if(!m)return null;const p=pt(i);const go=()=>onJump(i+1);const nm=L+', move '+(Math.floor(i/2)+1)+(i%2?' (Black)':' (White)');
         /* readability check A11Y-10, A11Y-15 and A11Y-16 (Kunal's pick 12 Nov): a grade dot was meaning by COLOUR ALONE (radius 4 / 3.6 / 3.4 / 2.6,
            and under deuteranopia Blunder, Miss, Mistake and Inaccuracy fall within 8.5 of one another), a 5x5px target, and unreachable by keyboard.

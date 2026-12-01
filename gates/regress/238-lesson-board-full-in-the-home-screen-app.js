@@ -20,6 +20,7 @@
 //          state was reached with a board on screen.
 //  TC-R417 the board is at least 90% of the screen's width in every state (the bug read 51..60%).
 //  TC-R418 Puzzles (Start training) and the Puzzles board in the same shell, the other fit screen the job names: at least 90% wide.
+// CONTROL-RECORD: 0a700b8d 2026-12-01 total=43 red=32 scope=trial:044e260b11b2 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/the-lesson-board-shrinks-to-half-width-in-the-home-screen-app-because-fit-measures-against-761-not-812-2026-11-24.json): break fit-measures-the-layout-viewport-again, _fitOver measures against documentElement.clientHeight (the 761 layout viewport) again, so in the 812 shell it reads 51 over at every trim and the lesson board shrinks to 192 - the job's defect, as main 1c777c56 ships it - situation ? of: 375x812 16 FAIL, 320x568 16 FAIL; real 375x812 16/16, 320x568 16/16
 const L=require('../lib');const D=require('../drive/lesson');const Z=require('../drive/puzzles');
 const SH=(w,h,t,bt)=>({geo:{w,h:h-t,safe:'',label:w+'x'+h+' Home Screen app'},screen:{w,h},realInsets:t+','+bt,store:{ct_fullh:'1'}});
 const PHONES=[['375x812',SH(375,812,51,31)],['320x568',SH(320,568,20,0)],['390x844',SH(390,844,47,34)],['430x932',SH(430,932,59,34)]];
@@ -33,7 +34,7 @@ L.run(async()=>{
   for(const [pn,opts] of PHONES){
     if(ONLY&&!ONLY.includes(pn))continue;
     for(const [grp,which,ln] of LESSONS){
-      const tag=pn+' '+ln;const b=await L.launch(Object.assign({},opts,{name:'g238-'+pn}));await b.open();const seen=[];let err=null;
+      const tag=pn+' '+ln;const b=await L.launch(L.geoOpts(Object.assign({},opts,{name:'g238-'+pn})));await b.open();const seen=[];let err=null;
       try{
         await D.openLesson(b,grp,which);await b.settle(900);seen.push(['intro',await read(b)]);
         await D.startDemoPaused(b);await b.settle(900);seen.push(['demo at ply 0',await read(b)]);
@@ -45,7 +46,7 @@ L.run(async()=>{
       for(const [s,m] of seen){const r=m.board?m.board/m.vw:0;
         L.say(r>=MIN,tag+' '+s+': TC-R417 the lesson board is '+m.board+' of '+m.vw+' ('+Math.round(r*1000)/10+'%), at least '+(MIN*100)+'% of the width',m);}
       await b.close();}
-    {const tag=pn+' Puzzles';const b=await L.launch(Object.assign({},opts,{name:'g238-pz-'+pn}));await b.open();let m=null,err=null;
+    {const tag=pn+' Puzzles';const b=await L.launch(L.geoOpts(Object.assign({},opts,{name:'g238-pz-'+pn})));await b.open();let m=null,err=null;
       try{await Z.states['train'](b);await b.settle(1500);m=await read(b);}catch(e){err=String(e).slice(0,160);}
       const r=m&&m.board?m.board/m.vw:0;
       L.say(!err&&!!m&&m.shell&&m.fullH===opts.screen.h&&r>=MIN,tag+': TC-R418 in the same shell the Puzzles board is '+(m&&m.board)+' of '+(m&&m.vw)+' ('+Math.round(r*1000)/10+'%), at least '+(MIN*100)+'% of the width',{err,m});

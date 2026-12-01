@@ -18,7 +18,7 @@ async function state(b,name,fn){
   console.log('   data-ct: '+cts.slice(0,40).join(' '));
 }
 L.run(async()=>{
-  const b=await L.launch({geo,name:'vocab'});await b.open();
+  const b=await L.launch(L.geoOpts({geo,name:'vocab'}));await b.open();
   await state(b,'home',async()=>{});
   await state(b,'discover',async()=>{await b.tile('Discover');});
   await state(b,'puzzles-roadmap',async()=>{await b.home();await b.tile('Puzzles');});

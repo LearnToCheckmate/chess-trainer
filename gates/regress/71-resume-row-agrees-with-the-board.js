@@ -106,7 +106,7 @@ for(const g of GEOS){
   /* ── BLOCK A: THE AFFORDANCE STILL WORKS. The other half of block B, and without it B is satisfied by a row
      that never renders - which would silently undo the whole point of #469. ── */
   {
-    const b=await L.launch({geo:{w:g.w,h:g.h},name:'b71-live-'+G}); await b.open();
+    const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b71-live-'+G}); await b.open();
     await liveGame(b);
     const row=await b.text('[data-ct="play-moverow"]');
     const plies=await P.plies(b);
@@ -137,7 +137,7 @@ for(const g of GEOS){
      the trap CLAUDE.md records at #432/#433. The predicate is now an identity test and this block is what
      holds it to that - C1 is RED on a length-only predicate and GREEN on the shipped one. ── */
   {
-    const b=await L.launch({geo:{w:g.w,h:g.h},name:'b71-coin-'+G}); await b.open();
+    const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b71-coin-'+G}); await b.open();
     await P.states['pp-m0'](b);
     await b.move('f2','f3'); await b.move('e7','e5');          // TWO plies, not three: that is the whole point
     await b.page.evaluate(()=>{window.__ctLive=1;});
@@ -175,7 +175,7 @@ for(const g of GEOS){
 
   /* ── BLOCK B: THE DEFECT. A lesson replaces the board; the row must not go on offering the game. ── */
   {
-    const b=await L.launch({geo:{w:g.w,h:g.h},name:'b71-stale-'+G}); await b.open();
+    const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b71-stale-'+G}); await b.open();
     await liveGame(b);
     // prove the row is up FIRST, so its later absence is a change and not a constant
     await openSheet(b);

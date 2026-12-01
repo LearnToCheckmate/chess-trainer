@@ -36,7 +36,7 @@ async function drive(b){await Z.states['train'](b);await b.settle(800);const bd=
 L.run(async()=>{
   for(const geo of GEOS)for(const sk of SKINS){
     const gn=L.GEOS[geo].w+'x'+L.GEOS[geo].h,tag=gn+' '+sk,med=sk==='medieval';
-    const b=await L.launch({geo,name:'g259-'+geo+'-'+sk,...(med?{pro:true}:{}),store:med?{ct_skin:'2'}:{}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'g259-'+geo+'-'+sk,...(med?{pro:true}:{}),store:med?{ct_skin:'2'}:{}}));await b.open();
     let r=null;try{r=await drive(b);}catch(e){L.note(tag+': drive threw: '+String(e&&e.message||e).slice(0,160));}
     const cb=await chipsBot(b).catch(()=>null);
     const top=r&&r.bd?r.bd.y:null;
@@ -52,7 +52,7 @@ L.run(async()=>{
   }
   for(const geo of SHORT_GEOS)for(const sk of SKINS){
     const gn=L.GEOS[geo].w+'x'+L.GEOS[geo].h,tag=gn+' '+sk,med=sk==='medieval';
-    const b=await L.launch({geo,name:'g259s-'+geo+'-'+sk,...(med?{pro:true}:{}),store:med?{ct_skin:'2'}:{}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'g259s-'+geo+'-'+sk,...(med?{pro:true}:{}),store:med?{ct_skin:'2'}:{}}));await b.open();
     let r=null;try{r=await drive(b);}catch(e){L.note(tag+': drive threw: '+String(e&&e.message||e).slice(0,160));}
     const top=r&&r.bd?r.bd.y:null;
     L.say(!!r&&top!=null&&r.out.every(ls=>ls.length===1&&ls[0].ct==='pz-overlay'),tag+': TC-R500 PRECONDITION two wrong moves (Kf1, Kf1) each painted one cross line, as the short-phone overlay (pz-overlay); board top '+top,r&&r.out);

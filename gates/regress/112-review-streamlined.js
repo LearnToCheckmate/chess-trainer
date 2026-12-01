@@ -33,7 +33,7 @@ const read=(b)=>b.page.evaluate(()=>{const q=s=>{const e=document.querySelector(
     titles:bd?[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom<=bd.top+0.5&&/^(Game review|Analysis)$/.test((e.innerText||'').trim());}).length:-1};});
 L.run(async()=>{
   for(const G of GEOS){const tag=G.label||G.g;
-    const b=await L.launch({geo:G.g,name:'stream-'+tag,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch({geo:L.geoKey(G.g),name:'stream-'+tag,store:{ct_pool:'3'}});await b.open();
     let ok=true;try{await R.importPgn(b,R.PGN_OPERA);await b.tapText(/^Start review ›$/,{wait:900});await R.goPly(b,19);await b.settle(900);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,140));}
     const m=ok?await read(b):null;
     L.say(ok&&!!m&&!!m.board,tag+': TC-R192 DENOMINATOR the review is at 10.Nxb5 and the board is measured',m&&m.board);
@@ -41,7 +41,7 @@ L.run(async()=>{
     L.say(!!m.evh&&!m.evv&&(G.w==null||Math.abs(m.board.w-G.w)<0.6),tag+': TC-R192a the eval bar is above the board and the board is '+(G.w==null?'as wide as the height allows':'the screen\'s full '+G.w)+' ('+m.board.w+')',{board:m.board,evh:m.evh,evv:m.evv});
     L.say(!!m.pb&&!!m.strip&&m.strip.y>=m.pb.b-0.5&&m.strip.y-m.pb.b<=12&&!!m.cmp&&m.cmp.y>=m.strip.b-0.5,tag+': TC-R192b the move strip is straight under the bottom player bar ('+(m.strip&&m.pb&&Math.round((m.strip.y-m.pb.b)*10)/10)+'px) and the explanation under the strip',{pb:m.pb,strip:m.strip,cmp:m.cmp});
     const order=m.btns.map(x=>x.l);
-    L.say(/* RE-PINNED [#554 item 115, his Q26 and FB-08]: six - First and Last at the ends */order.length===6&&/^First move$/.test(order[0])&&/^Previous move$/.test(order[1])&&/key moment/i.test(order[2])&&/^Analyze/.test(order[3])&&/^Next move$/.test(order[4])&&/^Last move$/.test(order[5])&&m.btns.every(x=>x.h>=43.5&&x.y>=0&&x.b<=m.vh+0.5)&&!!m.cmp&&m.tb.y>=m.cmp.b-0.5,tag+': TC-R192c the toolbar is Back, Key move, Analyze, Forward (Analyze between the star and Forward, A3-1), each 44px or taller, on screen and below the explanation ('+order.join(' | ')+')',{btns:m.btns,cmp:m.cmp,tb:m.tb});
+    L.say(/* RE-PINNED [#554 item 115, his Q26 and FB-08]: six - First and Last at the ends */order.length===6&&/^First move$/.test(order[0])&&/^Previous move$/.test(order[1])&&/key moment/i.test(order[2])&&/^Analyze/.test(order[3])&&/^Next move$/.test(order[4])&&/^Last move$/.test(order[5])&&m.btns.every(x=>x.h>=43.5&&x.y>=0&&x.b<=m.vh+0.5)&&!!m.cmp&&m.tb.y>=m.cmp.b-0.5,tag+': TC-R192c the toolbar is First, Back, Key move, Analyze, Forward, Last (Analyze between the star and Forward, A3-1), each 44px or taller, on screen and below the explanation ('+order.join(' | ')+')',{btns:m.btns,cmp:m.cmp,tb:m.tb});
     L.say((G.head?(!!m.head&&m.titles>0):(!m.head&&m.titles===0))&&m.backs===1&&m.mores===1,tag+': TC-R192d '+(G.head?'the header row is there':'no header row on a short screen')+' (by hook, and by its title words above the board: '+m.titles+') and exactly one back and one more are on screen ('+m.backs+', '+m.mores+')',{head:m.head,titles:m.titles,backs:m.backs,mores:m.mores});
     const seen=[];const pin=async(why)=>{const x=await read(b);seen.push({why,y:x.board&&Math.round(x.board.y*100)/100,w:x.board&&x.board.w});};
     await pin('ply 19');await R.goPly(b,0);await pin('ply 0');await R.goPly(b,33);await pin('ply 33');await R.goPly(b,19);
@@ -57,4 +57,5 @@ L.run(async()=>{
 },'112-review-streamlined');
 // SELECTOR-OPENED: rev-toolbar reading=presence round 4: TC-R192c needs its four buttons in order
 // CONTROL-RECORD: 0a7dc6b 2026-11-14 total=25 red=3 scope=trial:9afd1496d3bb how=#550 #432 sweep round 5 (the header counted by its title words): c112, rev-head renamed AND the header row drawn on every phone height (revHead=revStream) - TC-R192d red at all three geometries, se the defect itself (title words above the board 1); the hook-keyed version (29bb4ce) on the same bundle is 23/2 with se TC-R192d GREEN (its two reds are the presence half at kunal761 and 390x844, reading the missing hook); on t0 6925a0ca4de2 25/0
+// CONTROL-RECORD: 23e51d07 2026-12-01 total=25 red=3 scope=trial:10bd1785202d how=#554 item 115 (his Q26 and FB-08): THE TREE BEFORE THE CHANGE, 2638e3af's chess.jsx (the four-button toolbar) built as a trial, CT_SRC that chess.jsx (the gate as run is 23e51d07) - TC-R192c's six-button order red at kunal761, 390x844 and se; every other line green. The fix 25/0 (trial 1777e7944e0a)
 // SELECTOR-OPENED: rev-head control=0a7dc6b round 5: the short-screen absence half also counts the header by its title words; c112 renamed the hook and drew the header at se, red

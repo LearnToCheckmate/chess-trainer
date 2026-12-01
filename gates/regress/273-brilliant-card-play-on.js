@@ -24,7 +24,7 @@ const GEOS=(process.env.CT_G273_GEOS||'kunal761,se').split(',');
 L.run(async()=>{
   L.say(!!EVG&&EVG.line.join(' ')==='Nxe7 Qxd7+ Kxd7 Bf5+ Ke8 Bd7+ Kf8 Bxe7#'&&!!LAS&&LAS.line.length===14,'TC-R512 PRECONDITION the two famous cards and their stored lines');
   for(const geo of GEOS){
-    const open=async(card)=>{const b=await L.launch({geo,name:'bril-on-'+geo,store:{ct_mybrilliancies:[card],ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}});await b.open();
+    const open=async(card)=>{const b=await L.launch(L.geoOpts({geo,name:'bril-on-'+geo,store:{ct_mybrilliancies:[card],ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}}));await b.open();
       let ok=true;try{await b.tile('Review');await b.settle(800);await b.page.locator('[data-ct="bril-tile"]').click({timeout:4000});await b.settle(1500);}catch(e){ok=false;}return {b,ok};};
     const box=(b)=>b.page.evaluate(()=>{const g=(s)=>{const e=document.querySelector(s);return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;};const m=document.querySelector('[data-ct="pz-msg"]');
       const rs=document.querySelector('[data-ct="drill-reset-solved"]');const bd=document.querySelector('[data-ct="rev-badge"]');

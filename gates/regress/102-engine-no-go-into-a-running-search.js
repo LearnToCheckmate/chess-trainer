@@ -44,7 +44,7 @@ const read=(b)=>b.page.evaluate(()=>window.__wk.filter(r=>r.gos>0).map(r=>({id:r
 const NG_GEO=process.env.CT_NOGO_GEO||'kunal761',NG_THR=+(process.env.CT_NOGO_THROTTLE||1);
 L.run(async()=>{
   for(const walk of (process.env.CT_NOGO_WALKS||'review,play').split(',')){
-    const b=await L.launch({geo:NG_GEO,name:'nogo-'+walk,store:{ct_pool:'3'}});await b.ctx.addInitScript(WRAP);await b.open();
+    const b=await L.launch(L.geoOpts({geo:NG_GEO,name:'nogo-'+walk,store:{ct_pool:'3'}}));await b.ctx.addInitScript(WRAP);await b.open();
     if(NG_THR>1){try{const c=await b.page.context().newCDPSession(b.page);await c.send('Emulation.setCPUThrottlingRate',{rate:NG_THR});L.note(walk+': CPU throttled '+NG_THR+'x (CDP), a slower-device stand-in');}catch(e){L.note(walk+': CPU throttle refused: '+String(e).slice(0,80));}}
     let ok=true;try{
       if(walk==='review'){await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,1);await b.settle(400);

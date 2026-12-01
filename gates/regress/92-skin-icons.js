@@ -39,7 +39,7 @@ L.run(async()=>{
      name or WxH; default kunal761, his phone), so the pair can grade it at 320x568 too. Every rendered line carries its geometry. */
   const GQ=process.env.CT_G92_GEO||'kunal761';const GM=/^(\d+)x(\d+)$/.exec(GQ);
   const GEO=GM?{w:+GM[1],h:+GM[2],safe:''}:GQ;const GN=GM?GQ:(L.GEOS[GQ]?L.GEOS[GQ].w+'x'+L.GEOS[GQ].h:GQ);
-  const b=await L.launch({geo:GEO,name:'skin-rows',store:{}});await b.open();
+  const b=await L.launch(L.geoOpts({geo:GEO,name:'skin-rows',store:{}}));await b.open();
   /* #550 test-system helper A: the Skin rows left the menu sheet at 471b3e7 (build-menu-one-screen) for their own Style sheet
      (skinOpen, opened from Look and feel's 'Style' row), so menu-discover no longer reaches them and 057c read 0 rows. The route is
      drive/menu's own menu-skin-pro path up to the sheet: Look and feel, then Style. And the row's two icons are now
@@ -59,7 +59,7 @@ L.run(async()=>{
   // reads back) and all four tiles were found. Then no two skins paint the same four glyphs.
   const homes=[];
   for(let i=0;i<(SK?SK.length:3);i++){
-    const h=await L.launch({geo:GEO,name:'skin-home-'+i,pro:true,store:{ct_skin:String(i)}});   /* pro: Playful and Medieval are Pro skins, so without a subscriber Home paints Classic whatever ct_skin says (skEff) */await h.open();await h.settle(600);
+    const h=await L.launch(L.geoOpts({geo:GEO,name:'skin-home-'+i,pro:true,store:{ct_skin:String(i)}}));   /* pro: Playful and Medieval are Pro skins, so without a subscriber Home paints Classic whatever ct_skin says (skEff) */await h.open();await h.settle(600);
     const r=await h.page.evaluate(()=>{const want=['Discover','Puzzles','Review','Play'];const out={};
       for(const w of want){const x=[...document.querySelectorAll('button')].find(e=>{const q=e.getBoundingClientRect();if(q.width<1)return false;
         const kids=[...e.children];return kids.length>=2&&(kids[1].innerText||'').trim()===w;});

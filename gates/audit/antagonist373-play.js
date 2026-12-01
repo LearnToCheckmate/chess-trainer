@@ -9,7 +9,7 @@ const panelState=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data
 const edgeProbe=(b,ct)=>b.page.evaluate((id)=>{const e=document.querySelector('[data-ct="'+id+'"]');if(!e)return null;const r=e.getBoundingClientRect();const cx=r.left+r.width/2;const who=(x,y)=>{const t=document.elementFromPoint(x,y);if(!t)return 'none';if(t===e||e.contains(t))return 'self';const bt=t.closest('button,a,[data-ct]');return (bt?(bt.getAttribute('data-ct')||(bt.innerText||'').trim().slice(0,14)):t.tagName)+'';};const span=e.querySelector('span');const sr=span?span.getBoundingClientRect():null;return {h:Math.round(r.height*10)/10,top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,chipH:sr&&Math.round(sr.height*10)/10,atTop1:who(cx,r.top+1),atBot1:who(cx,r.bottom-1),aboveTop:who(cx,r.top-2),belowBot:who(cx,r.bottom+2),atMid:who(cx,r.top+r.height/2)};},ct);
 L.run(async()=>{
   for(const [tag,geo,store] of GEOS){
-    const b=await L.launch({geo,name:'ant-play-'+tag,store});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'ant-play-'+tag,store}));await b.open();
     // 0 plies: Pass & Play, move 0, Moves shown
     try{
       await P.states['pp-m0'](b);await b.settle(300);

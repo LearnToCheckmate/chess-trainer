@@ -121,7 +121,7 @@ async function measure(b,geo,st){
 L.run(async()=>{
   fs.mkdirSync(process.env.CT_SHOTS,{recursive:true});
   for(const [geo,states] of PLAN){
-    const b=await L.launch({geo,name:'audit-home-'+geo});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'audit-home-'+geo}));await b.open();
     console.log('# '+geo+' '+JSON.stringify(b.geo)+' stamp '+(await b.stamp()));
     for(const st of states){try{await H.states[st](b);await measure(b,geo,st);}catch(e){M(geo,st,'THREW',String(e).slice(0,200));try{await b.shot(geo+'-'+st+'-threw');}catch(_){}}}
     await b.close();

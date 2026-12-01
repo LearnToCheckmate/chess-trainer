@@ -183,7 +183,7 @@ L.run(async()=>{
    const r=await read(b);L.say(r.shown&&r.gs[gk]&&r.gs[gk].gv===1,'kunal761: TC-R130 H0b with no rule key (rule 3, the default since #550) the version-1 review opens the Grading changed sheet and is not touched before he answers ("'+r.text.slice(0,70)+'")',{shown:r.shown,gv:r.gs[gk]&&r.gs[gk].gv});
    await b.close();}
   for(const geo of ['kunal761','se']){
-    {const b=await L.launch({geo,name:'r105-confirm-'+geo,store:store(1)});await b.open();await b.tile('Review');await b.settle(1500);
+    {const b=await L.launch(L.geoOpts({geo,name:'r105-confirm-'+geo,store:store(1)}));await b.open();await b.tile('Review');await b.settle(1500);
      const r=await read(b);
      L.say(r.shown,geo+': TC-R129 H4 a review graded by an older build opens the "Grading changed" sheet on the games list before anything changes',r.text.slice(0,160));
      L.say(r.gs[gk]&&r.gs[gk].gv===1&&r.gs[gk].bril===1,geo+': TC-R129 H5 while the sheet is up the stored tally is UNCHANGED (gv '+(r.gs[gk]&&r.gs[gk].gv)+', bril '+(r.gs[gk]&&r.gs[gk].bril)+')');
@@ -197,13 +197,13 @@ L.run(async()=>{
      L.say(want.filter(w=>w.to==='Brilliant').every(w=>r2.mb.some(x=>x.fen===w.fen)),geo+': TC-R129 H10 every new Brilliant joins the practice list with its sentence ('+r2.mb.length+' cards: '+r2.mb.map(x=>x.why).join(' / ').slice(0,200)+')');
      L.say(b.errs.length===0,geo+': TC-R129 H11 zero app errors',b.errs.slice(0,2));
      await b.close();}
-    {const b=await L.launch({geo,name:'r105-later-'+geo,store:store(1)});await b.open();await b.tile('Review');await b.settle(1500);
+    {const b=await L.launch(L.geoOpts({geo,name:'r105-later-'+geo,store:store(1)}));await b.open();await b.tile('Review');await b.settle(1500);
      const r=await read(b);L.say(r.shown,geo+': TC-R130 H12 PRECONDITION the sheet is up');
      if(r.shown){await tapAns(b,'^Not now$','regrade-later');await b.settle(500);}
      const r2=await read(b);
      L.say(!r2.shown&&r2.gs[gk]&&r2.gs[gk].gv===1&&r2.gs[gk].bril===1&&r2.mb.length===0,geo+': TC-R130 H13 Not now keeps every stored verdict as it was (gv '+(r2.gs[gk]&&r2.gs[gk].gv)+', bril '+(r2.gs[gk]&&r2.gs[gk].bril)+', cards '+r2.mb.length+')');
      await b.close();}
-    {const b=await L.launch({geo,name:'r105-current-'+geo,store:store(2)});await b.open();await b.tile('Review');await b.settle(1500);
+    {const b=await L.launch(L.geoOpts({geo,name:'r105-current-'+geo,store:store(2)}));await b.open();await b.tile('Review');await b.settle(1500);
      const r=await read(b);L.say(!r.shown&&r.gs[gk]&&r.gs[gk].bril===1,geo+': TC-R130 H14 a review already graded under this version opens NO sheet and is not touched');
      await b.close();}
   }

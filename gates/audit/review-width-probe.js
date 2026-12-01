@@ -10,7 +10,7 @@ const geo=process.argv[2]||'kunal';
 const info=async(b)=>{const m=await b.metrics();const bars=await b.page.evaluate(()=>['pbar-top','pbar-bottom','eval-bar-v','rev-move-line','rev-why','rev-row1','strip-row'].map(k=>{const e=document.querySelector('[data-ct="'+k+'"]');if(!e)return k+':none';const r=e.getBoundingClientRect();return k+':'+Math.round(r.top)+'+'+Math.round(r.height)+'x'+Math.round(r.width);}).join(' '));const ml=await b.rect('[data-ct="rev-move-line"]');return {board:m.board,over:m.over.over,ply:ml&&(ml.text.match(/(\d+)\/(\d+)/)||[])[0],bars};};
 const importPgn=async(b,pgn)=>{await b.home();await b.tile('Review');await b.page.locator('textarea').first().fill(pgn);await b.tapText(/^⚡ Analyze Game$/,{wait:300});await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000});await b.settle(700);};
 L.run(async()=>{
-  const b=await L.launch({geo,name:'probe',store:{ct_pool:'3'}});await b.open();
+  const b=await L.launch(L.geoOpts({geo,name:'probe',store:{ct_pool:'3'}}));await b.open();
   // path A: headers PGN, Start review, then First move
   await importPgn(b,PGN_H);await b.tapText(/^Start review/,{wait:1200});let r=await info(b);L.note('A1 start review (headers PGN): '+JSON.stringify(r));
   await b.page.locator('[aria-label="First move"]').first().click();await b.settle(900);r=await info(b);L.note('A2 after First move: '+JSON.stringify(r));await b.shot('probe-'+geo+'-A2');

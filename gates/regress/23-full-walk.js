@@ -43,7 +43,7 @@ const WANT=['BUILD','HOME','MENU','LOOK','PLAY-SETUP','PLAY-LIVE'];
 const cap=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rec-cap"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
 L.run(async()=>{
   for(const geo of ['kunal730','se']){
-    const b=await L.launch({geo,name:'full-walk-'+geo});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'full-walk-'+geo}));await b.open();
     // the gallery is reached from the home dev row, which is exactly what must NOT be in the recording
     const dev=await b.rect('[data-ct="home-devrow"]');
     L.say(!!dev,geo+': the dev row is on the home screen BEFORE any recording (non-empty companion - the absence check below is vacuous without this)',dev&&dev.text);

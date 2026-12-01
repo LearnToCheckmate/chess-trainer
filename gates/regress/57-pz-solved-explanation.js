@@ -142,7 +142,7 @@ L.run(async()=>{
     if(ONLY.length&&!ONLY.some(o=>label.indexOf(o)===0))continue;
     for(const [state,kind] of [['train-solved','short 35-char verdict'],['long-solved','long 150-char verdict']]){
       const tag=label+' / '+kind;
-      const b=await L.launch({geo,name:'pz57-'+geo.w+'x'+geo.h+'-'+state});await b.open();
+      const b=await L.launch({geo:L.geoKey(geo),name:'pz57-'+geo.w+'x'+geo.h+'-'+state});await b.open();
       const stamp=await b.stamp();
       L.note(tag+'  bundle on the page: '+stamp);
 
@@ -345,7 +345,7 @@ L.run(async()=>{
     // sibling control the job's classSwept names - must also stay in the tier. Tier bounds come from chess.jsx via pzOrder.
     if(ord&&ord.T&&ord.T[0]){const T0=ord.T[0];
       for(const [label,geo] of [['375x730',{w:375,h:730,safe:''}],['320x568',{w:320,h:568,safe:''}]]){
-        const b=await L.launch({geo,name:'pz57-r84-'+geo.w+'x'+geo.h});await b.open();
+        const b=await L.launch({geo:L.geoKey(geo),name:'pz57-r84-'+geo.w+'x'+geo.h});await b.open();
         const at=()=>b.page.evaluate((N)=>{const t=document.querySelector('[data-ct="pz-top"]');const m=t&&new RegExp('\\b(\\d+)\\s*/\\s*'+N+'\\b').exec(t.innerText||'');return m?+m[1]:null;},ord.N);
         let ok=true;try{await Z.states['train'](b);await b.settle(500);}catch(e){ok=false;}
         const i0=await at();
@@ -361,7 +361,7 @@ L.run(async()=>{
     if(at>=0&&ti>=0){
       const seed=ord.PZ.slice(0,ord.T[ti].start+9).map(q=>q.id);const startAt=seed.length;
       for(const [label,geo] of [['375x761 real',{w:375,h:761,safe:'51,31'}],['320x568',{w:320,h:568,safe:''}],['390x844',{w:390,h:844,safe:''}]]){
-        const b=await L.launch({geo,name:'pz57-r58-'+geo.w+'x'+geo.h});await b.open();
+        const b=await L.launch({geo:L.geoKey(geo),name:'pz57-r58-'+geo.w+'x'+geo.h});await b.open();
         let ok=true;
         try{await Z.seedSolved(b,seed);await Z.startTraining(b);for(let k=startAt;k<at;k++)await Z.tapAria(b,'Next puzzle',120);await b.settle(500);}catch(e){ok=false;}
         const top=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');return t?(t.innerText||'').replace(/\s+/g,' '):'';});

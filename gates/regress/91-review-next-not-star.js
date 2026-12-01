@@ -25,7 +25,7 @@ const R=require('../drive/review');
 
 (async()=>{
   for(const geo of ['kunal761','se']){
-    const b=await L.launch({geo,name:'next-'+geo,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'next-'+geo,store:{ct_pool:'3'}}));await b.open();
     let ok=true;
     try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,10);}catch(e){ok=false;L.say(false,geo+': TC-R176a the Review move screen at ply 10 was reached',String(e).slice(0,200));}
     if(ok){

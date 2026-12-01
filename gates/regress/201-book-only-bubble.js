@@ -18,6 +18,8 @@
 // glyph and its sentence), never by a hook this build added. TC-R301a PRECONDITION White reads "Not scored" and Coach's take says the game never
 // left the book. TC-R301b the bubble says all moves were book and none graded, and points at no list ("key moments", "below show", "See them
 // below"), and does not claim accuracy ("accurate"). TC-R301c the Opera Game (graded moves) never reads as a book game.
+// CONTROL-RECORD: df02593e 2026-12-01 total=17 red=4 scope=trial:3bcaba4d348b how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/a-review-of-a-book-only-game-says-the-key-moments-below-show-where-it-turned-and-there-are-none-2026-11-19.json): break book-branch-for-not-lost-gone, the new branch is removed: a won or drawn game with nothing graded falls through to 'Solid, accurate game throughout.' again - situation ? of: kunal761 2 FAIL, se 320x568 2 FAIL; real kunal761 5/5, se 320x568 5/5
+// CONTROL-RECORD: df02593e 2026-12-01 total=17 red=2 scope=trial:911b917fc5f5 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/a-review-of-a-book-only-game-says-the-key-moments-below-show-where-it-turned-and-there-are-none-2026-11-19.json): break lost-says-key-moments-below, the lost branch says 'A tough one. The key moments below show where it turned.' again, with no key moments to show - the defect as found - situation ? of: kunal761 1 FAIL, se 320x568 1 FAIL; real kunal761 5/5, se 320x568 5/5
 const L=require('../lib');
 const RV=require('../drive/review');
 const mk=(res)=>'[Event "gate 201"]\n[White "Bookwhite201"]\n[Black "Bookblack201"]\n[Result "'+res+'"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 '+res;
@@ -34,7 +36,7 @@ L.run(async()=>{
   for(const geo of ['kunal761','se']){
     for(const [nm,res,wr] of CASES){
       const G=geo+' '+nm+' ';
-      const b=await L.launch({geo,name:'g201-'+nm+'-'+geo,store:ACCT('bookwhite201',mk(res),'Bookwhite201','Bookblack201',wr)});await b.open();let ok=true;
+      const b=await L.launch(L.geoOpts({geo,name:'g201-'+nm+'-'+geo,store:ACCT('bookwhite201',mk(res),'Bookwhite201','Bookblack201',wr)}));await b.open();let ok=true;
       try{await openFromList(b);}catch(e){ok=false;L.note('201 '+nm+' '+String(e).slice(0,120));}
       const r=ok?await sumRead(b):null;
       L.say(ok&&!!r&&!!r.bub&&/^-/.test(r.acc||'')&&/never left the opening book/.test(r.coach||''),G+'TC-R301a PRECONDITION the book-only game ('+nm+') reviewed as White shows the bubble, White is "Not scored" ('+(r&&r.acc)+') and Coach\'s take says the game never left the book',r);
@@ -44,7 +46,7 @@ L.run(async()=>{
       if(nm==='won'&&process.env.CT_G201_SHOT){await b.page.evaluate(()=>{const bub=[...document.querySelectorAll('[data-ct="rev-summary"] div')].find(d=>d.children.length===2&&(d.firstElementChild.textContent||'').trim()==='\u{1F4AC}');if(!bub)return;const q=bub.getBoundingClientRect();const d=document.createElement('div');d.style.cssText='position:fixed;pointer-events:none;z-index:99999;border:2px solid red;left:'+(q.left-3)+'px;top:'+(q.top-3)+'px;width:'+(q.width+6)+'px;height:'+(q.height+6)+'px';document.body.appendChild(d);});await b.shot(process.env.CT_G201_SHOT+'-'+geo);}
       await b.close();}
     {const G=geo+' graded ';
-     const b=await L.launch({geo,name:'g201-opera-'+geo,store:ACCT('dukekarlcountisouard99',RV.PGN_OPERA,'Jsmiller1112','DukeKarlCountIsouard99','loss')});await b.open();let ok=true;
+     const b=await L.launch(L.geoOpts({geo,name:'g201-opera-'+geo,store:ACCT('dukekarlcountisouard99',RV.PGN_OPERA,'Jsmiller1112','DukeKarlCountIsouard99','loss')}));await b.open();let ok=true;
      try{await openFromList(b);}catch(e){ok=false;L.note('201 opera '+String(e).slice(0,120));}
      const r=ok?await sumRead(b):null;
      L.say(ok&&!!r&&!!r.bub,G+'TC-R301c PRECONDITION the Opera Game (graded moves) shows a bubble',r);

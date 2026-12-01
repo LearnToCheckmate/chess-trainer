@@ -17,7 +17,7 @@ async function bandUnder(b,tag){
 L.run(async()=>{
   if(!process.env.CT_LS058_ONLY&&!process.env.CT_LS061_ONLY&&!process.env.CT_LS064_ONLY){
   for(const geo of ['kunal','390']){
-    const b=await L.launch({geo,name:'lesson-'+geo});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'lesson-'+geo});await b.open();
     // THE ROUTE IN IS THE PLAYER'S, NOT A DEV GALLERY CARD [#550; jobs/five-gates-enter-their-state-by-tapping-a-dev-gallery-card-
     // 2026-10-01]. Cards 3 and 4 (k11) opened the King's Gambit lesson by LIB index; drive/lesson.js kg-demo-end and kg-practice-m0
     // reach the same two screens the way a player does: Discover -> Gambits -> King's Gambit -> Got it, the demo stepped to its end,
@@ -82,7 +82,7 @@ L.run(async()=>{
   // the moves line itself. Read at the same two no-headroom geometries, at the demo's END, where the whole line is in it and wider than its
   // box: its height and its moves' tops.
   for(const [name,g] of [['375x520',{w:375,h:520,safe:''}],['320x540',{w:320,h:540,safe:''}]]){
-    const b=await L.launch({geo:g,name:'lesson-'+name+'-moves-line',store:{}});await b.open();let ok=true;
+    const b=await L.launch({geo:L.geoKey(g),name:'lesson-'+name+'-moves-line',store:{}});await b.open();let ok=true;
     try{await D.states['demo-end'](b);await b.settle(600);}catch(e){ok=false;}
     const mh=await b.page.evaluate(()=>{const r=document.querySelector('[data-ct="lesson-moves-line"]');if(!r)return null;const q=r.getBoundingClientRect();
       const tops=[...new Set([...r.querySelectorAll('[data-lm-ply]')].map(e=>Math.round(e.getBoundingClientRect().top)))];
@@ -94,7 +94,7 @@ L.run(async()=>{
   for(const [name,g] of [['320x568',{w:320,h:568,safe:''}],['360x640',{w:360,h:640,safe:''}],['375x667',{w:375,h:667,safe:''}],['375x730',L.GEOS.kunal730]]){
     const W73={}; // TC-R73 [#547 item (59)]: the board width in each of the two states, for the transition assertion below
     for(const st of ['demo-end','practice-m0']){
-      const b=await L.launch({geo:g,name:'lesson-'+name+'-'+st,store:{}});await b.open();
+      const b=await L.launch({geo:L.geoKey(g),name:'lesson-'+name+'-'+st,store:{}});await b.open();
       await D.states[st](b);await b.settle(600);
       const m=await b.page.evaluate(()=>{
         const root=document.getElementById('root');let bottom=0;
@@ -308,7 +308,7 @@ L.run(async()=>{
   for(const tg of [{n:'375x536',g:{w:375,h:536,safe:''}},{n:'320x540',g:{w:320,h:540,safe:''}}]){
     // (a) the wrong state, where the old selector is shown unable to match.
     {
-      const b=await L.launch({geo:tg.g,name:'tryagain-ctl-'+tg.n});await b.open();
+      const b=await L.launch({geo:L.geoKey(tg.g),name:'tryagain-ctl-'+tg.n});await b.open();
       await D.states['practice-wrong'](b);
       const seen=await b.page.evaluate(()=>[...document.querySelectorAll('button')]
         .map(e=>({t:(e.innerText||'').replace(/\s+/g,' ').trim(),a:e.getAttribute('aria-label')||'',w:+e.getBoundingClientRect().width.toFixed(1)}))
@@ -324,7 +324,7 @@ L.run(async()=>{
     }
     // (b) the state itself, which is the thing the job asks to be shown reachable.
     {
-      const b=await L.launch({geo:tg.g,name:'tryagain-'+tg.n});await b.open();
+      const b=await L.launch({geo:L.geoKey(tg.g),name:'tryagain-'+tg.n});await b.open();
       let threw=null;
       try{ await D.states['practice-tryagain'](b); }catch(e){ threw=String((e&&e.message)||e).slice(0,120); }
       L.say(threw===null,'TC-R64c T2 '+tg.n+' D.states[\'practice-tryagain\'] REACHES ITS STATE instead of throwing - tapBtn throws when its target is absent, which is how this state failed silently rather than loudly',{threw});
@@ -403,7 +403,7 @@ L.run(async()=>{
         const txt=(e.innerText||'').trim();
         return {a:lab,glyph:!e.querySelector('svg')&&txt.length>0&&txt.length<=2,fs:parseFloat(st.fontSize),rad:st.borderTopLeftRadius,
           bw:parseFloat(st.borderTopWidth)||0,mh:st.minHeight,ff:st.fontFamily,w:+r.width.toFixed(1),h:+r.height.toFixed(1)};}).filter(Boolean);},sel);
-    let rv=null;{const b=await L.launch({geo,name:'ls051-review-'+geo,store:RV.SEED});await b.open();
+    let rv=null;{const b=await L.launch({geo:L.geoKey(geo),name:'ls051-review-'+geo,store:RV.SEED});await b.open();
       try{await RV.states['moves-ply10'](b);await b.settle(500);rv=await read('[data-ct="rev-row1"] > button')(b);}catch(e){rv=null;}
       await b.close();}
     /* #550 round-3 suite (386d5b5): since a21 the phone Review row is the streamlined TOOLBAR - Previous, Key move, Analyze, Next
@@ -416,7 +416,7 @@ L.run(async()=>{
     L.say(rg.length>=3,dim+': TC-LS-051 DENOMINATOR the Review transport row shows its controls at ply 10 ('+rg.map(k=>k.a).join(' | ')+')',rv);
     const FIG=Math.min(26,Math.max(21,0.054*G.w));
     for(const st of ['demo-end','practice-m0']){
-      const b=await L.launch({geo,name:'ls051-lesson-'+geo+'-'+st,store:{}});await b.open();
+      const b=await L.launch({geo:L.geoKey(geo),name:'ls051-lesson-'+geo+'-'+st,store:{}});await b.open();
       let lf=null;try{await D.states[st](b);await b.settle(600);lf=await read('button[aria-label]')(b);}catch(e){lf=null;}
       await b.close();
       lf=(lf||[]).filter(k=>/^(Back a move|Forward a move|Play or pause|Close lesson|More for this lesson)$/.test(k.a));
@@ -502,7 +502,7 @@ L.run(async()=>{
   // characters, as the cut was by characters) as the last lesson; the label must carry every character and paint inside its box.
   for(const geo of ['se','kunal761']){
     const G=L.GEOS[geo],dim=G.w+'x'+G.h;
-    const b=await L.launch({geo,name:'r152e-'+geo,store:{}});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'r152e-'+geo,store:{}});await b.open();
     const pick=await b.page.evaluate(()=>{const C=window.CTLESSONS||{};const all=[];for(const k of Object.keys(C))for(const o of (C[k]||[]))all.push(o.name);
       const nm=all.slice().sort((a,c)=>c.length-a.length)[0];return {nm,i:all.indexOf(nm),n:all.length};});
     await b.page.evaluate((i)=>{localStorage.setItem('ct_lastlesson',String(i));},pick.i);await b.open();await b.settle(900);
@@ -565,7 +565,7 @@ L.run(async()=>{
   for(const geo of ['se','short375','w360','kunal761','390']){
     const G=L.GEOS[geo],dim=G.w+'x'+G.h;
     for(const [st,card] of [['demo-end','kg-demo-end'],['practice','kg-practice-m0']]){   // #550: the player's route, was cards 3 and 4
-      const b=await L.launch({geo,name:'r152-'+geo+'-'+st});await b.open();
+      const b=await L.launch({geo:L.geoKey(geo),name:'r152-'+geo+'-'+st});await b.open();
       await D.states[card](b);await b.settle(600);
       const r=await b.page.evaluate(()=>{
         const names=[];const C=window.CTLESSONS||{};for(const k of Object.keys(C))for(const o of (C[k]||[]))if(o&&o.name)names.push(o.name);
@@ -640,7 +640,7 @@ L.run(async()=>{
   if(!process.env.CT_LS061_ONLY&&!process.env.CT_LS064_ONLY){
     const PIN058={kunal761:{max:54},se:{max:101}};   // RE-MEASURED #550 helper app A (cg10) on f4199b8's tree, bundle 742ea8a24cb8: 54 and 101 of 2253 in the fixed 3.96em (57px) scroller; were 67 and 119 of 2262 on trial b195c3c10627 (a 75px box with a 59px scroller)
     for(const geo of Object.keys(PIN058)){
-      const b=await L.launch({geo,name:'lesson-notefit-'+geo});await b.open();
+      const b=await L.launch({geo:L.geoKey(geo),name:'lesson-notefit-'+geo});await b.open();
       let ok=true;try{await D.states['demo-m1'](b);await b.settle(500);}catch(e){ok=false;L.say(false,'TC-LS-058 '+geo+' the lesson demo was reached (drive/lesson demo-m1)',String(e).slice(0,160));}
       if(ok){
         const m=await b.page.evaluate(()=>{const box=document.querySelector('[data-ct="lesson-note"]');const sc=box&&box.firstElementChild;if(!sc)return null;
@@ -699,7 +699,7 @@ L.run(async()=>{
   // CONTROL-RECORD: 016ccda 2026-11-14 total=31 red=1 scope=env:CT_LS061_ONLY=1 how=trial:b9a8a2e6a55b, the tip 016ccda before the count fix - TC-LS-061c 'the count is painted whole' red at se (1 of 5 ends at 226.5, + the 14.5px ellipsis past the 234 line end: the clamp painted '1 of …'); kunal761 green; on b9385584684e 31/0, full gate 274/0
   if(!process.env.CT_LS058_ONLY&&!process.env.CT_LS064_ONLY){
     for(const geo of ['kunal761','se']){
-      const b=await L.launch({geo,name:'lesson-hintwords-'+geo,store:{}});await b.open();
+      const b=await L.launch({geo:L.geoKey(geo),name:'lesson-hintwords-'+geo,store:{}});await b.open();
       let ok=true;try{await D.states['practice-m0'](b);await b.settle(600);}catch(e){ok=false;L.say(false,'TC-LS-061 '+geo+' practice-m0 was reached',String(e).slice(0,160));}
       if(ok){
         const read=()=>b.page.evaluate(()=>{const n=document.querySelector('[data-ct="lesson-note"]');const w=document.querySelector('[data-ct="lesson-hint-warn"]');const hw=document.querySelector('[data-ct="lesson-hint-words"]');
@@ -779,7 +779,7 @@ L.run(async()=>{
   if(!process.env.CT_LS058_ONLY&&!process.env.CT_LS061_ONLY){
     const lc=(t)=>{t=String(t||'').trim();return t?t.charAt(0).toLowerCase()+t.slice(1).replace(/\.?$/,'.'):'';};
     for(const geo of ['kunal761','se']){
-      const b=await L.launch({geo,name:'lesson-why-'+geo,store:{}});await b.open();
+      const b=await L.launch({geo:L.geoKey(geo),name:'lesson-why-'+geo,store:{}});await b.open();
       let ok=true;try{await D.states['practice-m0'](b);await b.settle(600);}catch(e){ok=false;L.say(false,'TC-LS-064 '+geo+' practice-m0 was reached',String(e).slice(0,160));}
       if(ok){
         const read=()=>b.page.evaluate(()=>{const n=document.querySelector('[data-ct="lesson-note"]');const w=document.querySelector('[data-ct="lesson-hint-warn"]');const hw=document.querySelector('[data-ct="lesson-hint-words"]');

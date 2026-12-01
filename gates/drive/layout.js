@@ -215,7 +215,7 @@ async function run(which){
     if(!cells.length)throw new Error('CT_G177_CELLS matches no cell of the '+which+' launch');
     myCells=cells.map(c=>c.id);
     const base=L.GEOS[LN.geo];
-    const b=await L.launch({geo:LN.geo,name:'g177-'+LN.name});await b.open();
+    const b=await L.launch(L.geoOpts({geo:LN.geo,name:'g177-'+LN.name}));await b.open();
     let lastDrv=null;
     for(const [name,drv,st,wantsBoard] of wanted){
       const ps=perState[name]=perState[name]||{reached:0,failed:[],cells:0,minTexts:1e9,boards:0,wantsBoard};

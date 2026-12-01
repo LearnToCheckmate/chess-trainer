@@ -25,7 +25,7 @@ const next=(b)=>b.page.locator('[aria-label="Next puzzle"]').first().click().the
 const prev=(b)=>b.page.locator('[aria-label="Previous puzzle"]').first().click().then(()=>b.settle(450));
 L.run(async()=>{
   for(const [tag,geo] of [['se','se'],['kunal','kunal'],['430','430']]){
-    const b=await L.launch({geo,name:'ant-solve-'+tag});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'ant-solve-'+tag}));await b.open();
     try{
       await b.tile('Puzzles');await b.tapText(/^(Start training|Train next puzzle)/,{wait:900});
       const a0=await sig(b);const m=await solve(b,tag);

@@ -114,7 +114,7 @@ L.run(async()=>{
   // the whole body again at kunal730, labelled 'pool1', so its assertions are counted separately.
   for(const [geo,pool] of [['kunal761','3'],['kunal730','3'],['se','3'],['kunal730','1']]){
     const G=geo+(pool==='1'?' pool1':'');
-    const b=await L.launch({geo,name:'coach-'+geo+(pool==='1'?'-pool1':''),store:{ct_pool:pool}});
+    const b=await L.launch(L.geoOpts({geo,name:'coach-'+geo+(pool==='1'?'-pool1':''),store:{ct_pool:pool}}));
     const W=WANT[geo];
     // Count the Workers the page constructs, so the pool-1 column is PROVED to be a different configuration and not a
     // relabelled copy of the pool-3 one (#385: assert the state was actually reached).

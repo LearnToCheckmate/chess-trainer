@@ -30,6 +30,9 @@
 // CT_195_NODE_ONLY=1 runs part N alone; CT_195_GEOS=kunal761,se picks part B's geometries.
 'use strict';
 const fs=require('fs'),path=require('path');
+// CONTROL-RECORD: 8b321011 2026-12-01 total=34 red=3 scope=trial:3e7c35f74265 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/when-the-app-says-mate-in-n-show-the-moves-on-the-board-2026-11-19.json): break mate-length-not-checked, mateLineCheck no longer checks that the mating side's moves number N: a line that mates sooner or later than the words say passes (N+1 copies accepted in node; the queen-up card that falsely claims 'mate in 2' offers Pla - situation ? of: node: the check over 411 engine lines 1 FAIL, 375x761 kunal761 (ct_safe 51,31) 1 FAIL, 320x568 1 FAIL; real node: the check over 411 engine lines 5/5, 375x761 kunal761 (ct_safe 51,31) 14/14, 320x568 14/14
+// CONTROL-RECORD: 8b321011 2026-12-01 total=34 red=4 scope=trial:781ee9b28822 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/when-the-app-says-mate-in-n-show-the-moves-on-the-board-2026-11-19.json): break board-not-stepped, the step buttons move the marker in the line and the words but not the board: the painted squares stay on the position after his move - situation ? of: 375x761 kunal761 (ct_safe 51,31) 2 FAIL, 320x568 2 FAIL; real node: the check over 411 engine lines 5/5, 375x761 kunal761 (ct_safe 51,31) 14/14, 320x568 14/14
+// CONTROL-RECORD: 8b321011 2026-12-01 total=12 red=2 scope=trial:fb5128224442 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/when-the-app-says-mate-in-n-show-the-moves-on-the-board-2026-11-19.json): break named-reply-left-out-of-the-line, the reply the words name (Kxg5) is left out of the line given to the check, so his card's line never passes and Play never appears - situation ? of: 375x761 kunal761 (ct_safe 51,31) 1 FAIL, 320x568 1 FAIL; real node: the check over 411 engine lines 5/5, 375x761 kunal761 (ct_safe 51,31) 14/14, 320x568 14/14
 const L=require('../lib');
 const E=require('../engine-extract');
 const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','mate-lines.json'),'utf8'));
@@ -69,7 +72,7 @@ function partN(){
 }
 
 async function partB(geo,tag){
-  const b=await L.launch({geo,name:'mate-line-'+tag,store:{ct_mybrilliancies:CARDS,ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}});
+  const b=await L.launch(L.geoOpts({geo,name:'mate-line-'+tag,store:{ct_mybrilliancies:CARDS,ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}}));
   await b.open();await b.tile('Review');await b.settle(700);
   let ok=true;try{await b.tapText(/can you spot them again\?/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});}catch(e){ok=false;}
   await b.settle(900);

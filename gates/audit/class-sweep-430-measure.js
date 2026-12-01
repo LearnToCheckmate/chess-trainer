@@ -21,8 +21,8 @@ const MEAS=(sel)=>(b)=>b.page.evaluate((sel)=>{const el=typeof sel==='string'?ev
  const rg=document.createRange();rg.selectNodeContents(el);const ir=rg.getBoundingClientRect();
  return {prevTag:prev&&prev.tagName,prevCt:prev&&prev.getAttribute('data-ct'),box:[Math.round(r.top*10)/10,Math.round(r.bottom*10)/10],prev:p&&[Math.round(p.top*10)/10,Math.round(p.bottom*10)/10],overlapPx:p?Math.round(Math.max(0,p.bottom-r.top)*10)/10:null,ink:[Math.round(ir.top*10)/10,Math.round(ir.bottom*10)/10],inkOverlapPx:p?Math.round(Math.max(0,p.bottom-ir.top)*10)/10:null,rows,self,stolenBySibling:stolen,pe:getComputedStyle(el).pointerEvents};},sel);
 (async()=>{const GEOS=['se','kunal','kunal730','kunal761','390','430','short375'];
-for(const g of GEOS){const b=await L.launch({geo:g,name:'p60a'});await b.open();await P.states['setup'](b);await b.settle(600);
+for(const g of GEOS){const b=await L.launch(L.geoOpts({geo:g,name:'p60a'}));await b.open();await P.states['setup'](b);await b.settle(600);
  const r=await MEAS("document.querySelector('[data-ct=\"setup-start\"]')&&document.querySelector('[data-ct=\"setup-start\"]').nextElementSibling")(b);console.log('CAPTION',g,JSON.stringify(r));await b.close();}
-for(const g of GEOS){const b=await L.launch({geo:g,name:'p60b'});await b.open();await Z.states['roadmap'](b);await b.settle(500);
+for(const g of GEOS){const b=await L.launch(L.geoOpts({geo:g,name:'p60b'}));await b.open();await Z.states['roadmap'](b);await b.settle(500);
  const inp=b.page.locator('input[placeholder="🔑 Unlock code"]').first();let ok=true;try{await inp.scrollIntoViewIfNeeded();await inp.fill('9');await inp.press('Enter');}catch(e){ok=false;}
  const r=await MEAS("[...document.querySelectorAll('div')].find(d=>d.children.length===0&&/^Wrong code/.test((d.textContent||'').trim()))")(b);console.log('PINERR',g,ok,JSON.stringify(r));await b.close();}})();

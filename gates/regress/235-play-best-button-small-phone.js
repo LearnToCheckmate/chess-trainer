@@ -17,6 +17,9 @@
 //  TC-R403 a tap on it opens the Moves sheet with the BEST row (role status, aria-label "Best moves") painted on screen, holding at least one
 //          move, and the button reads pressed; the board does not move (its top and width are the same before and after, to 0.6px).
 //  TC-R404 a second tap closes the sheet: the BEST row is no longer painted (not visible), the button reads not pressed, the board unmoved.
+// CONTROL-RECORD: bdcb9ea7 2026-12-01 total=4 red=1 scope=trial:d00b4d7ce60a how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/short-upright-boards-sized-to-height-2026-11-12--play-best-button-small-phone.json): break no-best-button, the Best button is never shown - batch 13 as built (option 4), the BEST row reachable only through Moves - situation se of: se 1 FAIL; real se 7/7, kunal761-absent 1/1
+// CONTROL-RECORD: bdcb9ea7 2026-12-01 total=8 red=1 scope=trial:3cd66dd50ca1 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/short-upright-boards-sized-to-height-2026-11-12--play-best-button-small-phone.json): break best-opens-nothing, the button is drawn but its tap does nothing, so the BEST row never shows - situation se of: se 1 FAIL; real se 7/7, kunal761-absent 1/1
+// CONTROL-RECORD: bdcb9ea7 2026-12-01 total=8 red=1 scope=trial:4dbd3874cc03 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/short-upright-boards-sized-to-height-2026-11-12--play-best-button-small-phone.json): break the-gaps-stay-six, the row keeps its 6px gaps, so seven 44-wide buttons need 344 of a 320 screen and run off its edge - situation se of: se 1 FAIL; real se 7/7, kunal761-absent 1/1
 const L=require('../lib');const P=require('../drive/play');
 const GEO=process.env.CT_G235_GEO||'se';
 const FEN0='r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';
@@ -29,7 +32,7 @@ const bestRow=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('[
 const boardAt=async(b)=>{const d=await b.board();return d?{y:d.y,w:d.w}:null;};
 L.run(async()=>{
   const tag=GEO+': ';
-  const b=await L.launch({geo:GEO,name:'g235-'+GEO,store:{ct_pool:'3'}});await b.open();
+  const b=await L.launch(L.geoOpts({geo:GEO,name:'g235-'+GEO,store:{ct_pool:'3'}}));await b.open();
   const st=await require('../drive/scan').through(b,{fen:FEN0,turn:'w',side:'w',kind:'Play',settle:1600});
   if(st!=='ok'){L.say(false,tag+'TC-R402 PRECONDITION the scan route started a game',st);await b.close();return;}
   await b.move('f1','c4',0);await P.waitPlies(b,2,20000);await b.settle(2500);

@@ -227,7 +227,7 @@ async function preview(b,tag){
 L.run(async()=>{
   for(const geo of ['kunal730','se']){
     // MATE at both geometries: the job's notChecked asks for a second geometry and SIT could not get one.
-    const b=await L.launch({geo,store:{ct_pool:'3'},name:'pfh-mate-'+geo});
+    const b=await L.launch(L.geoOpts({geo,store:{ct_pool:'3'},name:'pfh-mate-'+geo}));
     await b.open(); L.note('bundle '+(await b.stamp())+'  '+b.geo.w+'x'+b.geo.h);
     try{ await terminal(b,MATE,'mate','mate@'+geo); }
     catch(e){ L.say(false,'mate@'+geo+': harness threw (NOT an app result)',String(e&&e.stack||e).slice(0,180)); }

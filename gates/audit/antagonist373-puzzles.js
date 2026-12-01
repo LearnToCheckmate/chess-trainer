@@ -24,7 +24,7 @@ async function solveCurrent(b,tag){
 }
 L.run(async()=>{
   for(const [tag,geo] of GEOS){
-    const b=await L.launch({geo,name:'ant-puz-'+tag});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'ant-puz-'+tag}));await b.open();
     try{
       await b.tile('Puzzles');await b.tapText(/^(Start training|Train next puzzle)/,{wait:900});
       const s0=await sig(b);const seen=[s0];let dead=0,wrapAt=-1;

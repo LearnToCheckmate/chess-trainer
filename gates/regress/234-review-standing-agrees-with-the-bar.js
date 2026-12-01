@@ -20,6 +20,8 @@
 // dropped 'about even', and the move is REGRADED (Opera ply 12: Inaccuracy with 'White is clearly better.' behind the tap, cut: 'Black's
 // good move', Excellent). An arm asserting 'no standing clause' there passed on a break that restored the old 0 default (pairs BLIND),
 // so it was removed rather than counted. The live path never stores a null (a failed search stores the static eval). Reported as a finding.
+// CONTROL-RECORD: 6d559f1d 2026-12-01 total=5 red=1 scope=trial:b6a78e046fb5 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/a-missing-eval-and-a-level-position-print-the-same-sentence-2026-09-29.json): break the-standing-names-the-wrong-side, the standing clause names the other side as better (a sign error between the stored analysis and the words) - situation kunal761 of: kunal761 1 FAIL, se 1 FAIL; real kunal761 4/4, se 4/4
+// CONTROL-RECORD: 6d559f1d 2026-12-01 total=5 red=2 scope=trial:813d6e248ffa how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/a-missing-eval-and-a-level-position-print-the-same-sentence-2026-09-29.json): break the-standing-reads-pawns-as-centipawns, the standing clause divides a pawn value by 100 (the #385 scale error), so every ply reads 'about even' beside a bar that is not - situation kunal761 of: kunal761 2 FAIL, se 2 FAIL; real kunal761 4/4, se 4/4
 const L=require('../lib');const RV=require('../drive/review');
 const GEO=process.env.CT_G234_GEO||'kunal761';
 const STAND=/(?:^|\. )(?:(White|Black) is (winning|clearly better|a little better)|(The game is about even))\./;
@@ -32,7 +34,7 @@ function disagree(c,v){if(!c||v==null)return null;const a=Math.abs(v);
   return null;}
 L.run(async()=>{
   const tag=GEO+': ';
-  const b=await L.launch({geo:GEO,name:'g234-'+GEO,store:{ct_pool:'3',ct_evalgraph:'0'}});await b.open();
+  const b=await L.launch(L.geoOpts({geo:GEO,name:'g234-'+GEO,store:{ct_pool:'3',ct_evalgraph:'0'}}));await b.open();
   await RV.importPgn(b,RV.PGN_OPERA);await RV.startReview(b);
   const engOff=!(await b.rect('[data-ct="rev-engline"]'));
   L.say(engOff,tag+'TC-R399 PRECONDITION the engine line is off, so the eval bar is not rendering it and the cross-check is independent',{engOff});

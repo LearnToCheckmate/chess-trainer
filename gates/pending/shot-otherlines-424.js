@@ -21,7 +21,7 @@ const BOX=()=>{
 };
 (async()=>{
  for(const [name,w,h] of [['320x568',320,568],['375x730',375,730]]){
-  const b=await L.launch({geo:{w,h,safe:'',label:name},name:'shot-'+TAG+'-'+name});
+  const b=await L.launch(L.geoOpts({geo:{w,h,safe:'',label:name},name:'shot-'+TAG+'-'+name}));
   await b.open();
   try{
    await D.states['demo-end'](b);

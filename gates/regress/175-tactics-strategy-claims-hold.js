@@ -298,7 +298,7 @@ const click=async(b,sq)=>{const c=await b.sqCenter(sq);await b.page.mouse.click(
 L.run(async()=>{
   for(const geo of GEOS){
     const g=geo+' ';
-    const b=await L.launch({geo,name:'g175-'+geo});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'g175-'+geo});await b.open();
     let reached=true;try{await D.states['tactics'](b);await b.settle(700);}catch(e){reached=false;}
     const first=reached?await readTac(b):{};
     if(!L.say(reached&&first.kind==='tactics-idea'&&TAC.length===13&&STR.length===18,g+'TC-R246d PRECONDITION Tactics is on screen and the bundle carries 13 Tactics rows and 18 Strategy rows ('+TAC.length+', '+STR.length+')',{reached,kind:first.kind})){await b.close();continue;}
@@ -414,7 +414,7 @@ L.run(async()=>{
   }
   // ── TC-R246e: SIDEWAYS (a short phone turned, 568x320) the column beside the board has no spare height, so the line must not move anything ──
   if(!process.env.CT_G175_NO_SIDEWAYS){const g='sideways568x320 ';
-    const b=await L.launch({geo:{w:568,h:320,safe:'',label:'568x320'},name:'g175-side'});await b.open();let reached=true;try{await D.states['tactics'](b);await b.settle(900);}catch(e){reached=false;}
+    const b=await L.launch({geo:L.geoKey({w:568,h:320,safe:'',label:'568x320'}),name:'g175-side'});await b.open();let reached=true;try{await D.states['tactics'](b);await b.settle(900);}catch(e){reached=false;}
     const rd=()=>b.page.evaluate(()=>new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const q=document.querySelector('[data-ct="tactics-board"]');const bd=q?q.getBoundingClientRect():null;
       const w=[...document.querySelectorAll('span,div')].find(e=>(e.textContent||'').trim()&&![...e.children].some(c=>(c.textContent||'').trim())&&getComputedStyle(e).color==='rgb(240, 162, 78)')   /* #553 pick B: the line may hold two empty float spans (the chip's room on its last line); found by its words, as before */;const wr=w?w.getBoundingClientRect():null;
       let sc=w;while(sc&&!/(auto|scroll)/.test(getComputedStyle(sc).overflowY))sc=sc.parentElement;const sr=sc?sc.getBoundingClientRect():null;

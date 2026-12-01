@@ -151,7 +151,7 @@ const TOL=2;
 const SIG=e=>{const c=getComputedStyle(e);return [c.borderTopLeftRadius,c.borderTopWidth+' '+c.borderTopStyle,c.backgroundImage,c.boxShadow,c.minHeight,c.paddingLeft+' '+c.paddingRight,c.fontFamily,c.fontWeight,c.letterSpacing].join(' | ');};
 const REFSIG={};
 async function refSig(geo){if(REFSIG[geo]!==undefined)return REFSIG[geo];
-  const b=await L.launch({geo,name:'icon-rows-ref-'+geo});await b.open();let r=null;
+  const b=await L.launch(L.geoOpts({geo,name:'icon-rows-ref-'+geo}));await b.open();let r=null;
   try{await R.states['moves-ply31'](b);await b.settle(600);
     r=await b.page.evaluate((sig)=>{const f=new Function('return '+sig)();const bs=[...document.querySelectorAll('[data-ct="rev-row1"] button')].filter(e=>e.getBoundingClientRect().width>0);
       const sigs=[...new Set(bs.map(f))];return {n:bs.length,sigs};},SIG.toString());}catch(e){L.note&&L.note('ref enter failed: '+e.message);}
@@ -163,7 +163,7 @@ L.run(async()=>{
   for(const geo of geos)for(const [rk,row] of Object.entries(ROWS)){
     if(only&&!only.includes(rk))continue;if(row.geo&&row.geo!==geo)continue;const tag=geo+' '+rk;
     const members=row.members.filter(m=>!m[4]||m[4]===geo);   // a member's 5th field: the only geometry it exists at
-    const b=await L.launch({geo,name:'icon-rows-'+rk+'-'+geo,store:row.store});await b.open();let entered=true;
+    const b=await L.launch(L.geoOpts({geo,name:'icon-rows-'+rk+'-'+geo,store:row.store}));await b.open();let entered=true;
     try{await row.enter(b);}catch(e){entered=false;L.note&&L.note('enter failed: '+e.message);}
     const got=[];
     for(const [lab,sel,which,word] of members){const loc=b.page.locator(sel).filter({visible:true});

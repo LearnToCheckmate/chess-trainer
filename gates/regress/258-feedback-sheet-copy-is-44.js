@@ -11,7 +11,7 @@
 // CONTROL-RECORD: f9f6cd4a 2026-12-01 total=9 red=2 scope=trial:3a7aae7925a6 how=#554 AUD-H18: the tree before (Copy for Claude without minHeight 44) - both TC-R462a lines red, 305x40 at kunal761 and 250x40 at se
 const L=require('../lib');const M=require('../drive/menu');
 L.run(async()=>{
-  for(const geo of ['kunal761','se']){const b=await L.launch({geo,name:'258-'+geo,store:{ct_pool:'1'}});let ok=true;
+  for(const geo of ['kunal761','se']){const b=await L.launch(L.geoOpts({geo,name:'258-'+geo,store:{ct_pool:'1'}}));let ok=true;
     try{await b.open();await M.states['feedback-home'](b);await b.settle(700);}catch(e){ok=false;L.note(geo+': '+String(e).slice(0,140));}
     const r=ok?await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^Copy for Claude$/.test((x.innerText||'').trim()));if(!e)return null;const q=e.getBoundingClientRect();return {w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10,top:Math.round(q.top*10)/10,bottom:Math.round(q.bottom*10)/10,vh:innerHeight};}):null;
     L.say(!!r&&r.top>=0&&r.top<r.vh,geo+': TC-R462 PRECONDITION the feedback sheet is open with Copy for Claude on screen',r);

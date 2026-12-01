@@ -1453,7 +1453,7 @@ L.run(async()=>{
      n40]: the ROW_PIN for a lesson screen infers a wrap from a COUNT of control rows and none of this file's geometries is a no-headroom one,
      so the lesson moves line is read by its own height at 320x540 - the geometry gate 11's TC-LS-046b uses - at the demo's end, where the
      whole line is in it. CT_INV_ONLY_12B=1 runs this block alone (its control runs). */
-  {const b=await L.launch({geo:{w:320,h:540,safe:''},name:'inv-12b-320x540',store:{}});
+  {const b=await L.launch({geo:'w320h540',name:'inv-12b-320x540',store:{}});
     try{await b.open();await LS.states['demo-end'](b);await b.settle(600);
       const mh=await b.page.evaluate(()=>{const r=document.querySelector('[data-ct="lesson-moves-line"]');if(!r)return null;const q=r.getBoundingClientRect();
         const tops=[...new Set([...r.querySelectorAll('[data-lm-ply]')].map(e=>Math.round(e.getBoundingClientRect().top)))];
@@ -1510,7 +1510,7 @@ L.run(async()=>{
     // the Review player bar's name, with the reference game's Black side pasted under its historical name (OPERA_BLACK_LONG), which
     // runs past the bar at 375 where 'DukeKarlCountIsouard99' (198px in a box that grows to 198) does not.
     R.operaBlack(OPERA_BLACK_AT[g]||null);
-    const b=await L.launch({geo:g,store:R.SEED,name:'inv-'+g});
+    const b=await L.launch(L.geoOpts({geo:g,store:R.SEED,name:'inv-'+g}));
     await b.open();
     L.note(g+' ('+L.GEOS[g].label+')  stamp '+(await b.stamp()));
     let totalRows=0, totalSkipped=0, totalSr=0, srPaths=new Set(), seenAny=0, totalSpill=0, nowrapSeen=0, totalTransient=0, measuredScreens=0, measuredSet=[];
@@ -2125,3 +2125,4 @@ L.run(async()=>{
 // ON THE REAL TREE after the split: 519 pass, 0 fail, 412.3 s and 403.7 s (two runs, trial 18aaa1612b8d, branch at da731670, 25 Nov 2026).
 // CONTROL-RECORD: da731670 2026-11-25 total=177 red=6 scope=CT_INV_GEOS=short375;trial:52ca2a9b93e4 how=#553 B2, this gate's first control after the split: the gates-26-and-48 pair's break home-tab-icon-4px-larger (the Home tab icon 26px, not 22) - TC-INV-02a and TC-INV-02e red at puzzles, pz-solved and pz-rankup (gates/pairs/logs, the 2026-11-25 15:20Z run)
 // CONTROL-RECORD: da731670 2026-11-25 total=161 red=6 scope=CT_INV_GEOS=kunal730;trial:52ca2a9b93e4 how=#553 B2, the same run and break at kunal730: TC-INV-02a and TC-INV-02e red at puzzles, pz-solved and pz-rankup
+// CONTROL-RECORD: 4f01913f 2026-12-01 total=519 red=7 scope=trial:10bd1785202d how=#554 item 115 (his Q26 and FB-08): THE TREE BEFORE THE CHANGE, 2638e3af's chess.jsx (the four-button review row) built as a trial, CT_SRC that chess.jsx (the gate as run is 4f01913f) - the seven re-pins red: the occluded-control pins of rev-summary and rev-more-sheet at se, kunal730 and short375, and short375's TC-INV-01b undersized set (four buttons at 77.5/88 against the six at 52.5 pinned); every other line green. The fix 519/0 (trial 8ecf5c409eba)

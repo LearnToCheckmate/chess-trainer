@@ -17,11 +17,14 @@
 //          moves-copy by elementFromPoint; and no point of the list's visible box does either.
 //  TC-R394 each button still answers: every point of its painted chip hits it, and so does every point of its tap box ABOVE the list's
 //          top edge (the part that covers nothing); the box is still at least 44 wide.
+// CONTROL-RECORD: bdcb9ea7 2026-12-01 total=13 red=4 scope=trial:11c962737321 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/copy-chip-flash-slides-analyze-under-the-finger-2026-09-29.json): break the-list-under-the-chips, the list loses its stacking, so the tap boxes' lower band covers the first line of moves again (the defect) - situation ? of: 375x761 kunal761 (ct_safe 51,31), lesson demo end 2 FAIL, 320x568, endgame lesson demo end 2 FAIL; real 375x761 kunal761 (ct_safe 51,31), lesson demo end 6/6, 320x568, endgame lesson demo end 6/6
+// CONTROL-RECORD: bdcb9ea7 2026-12-01 total=13 red=4 scope=trial:7e730fb25bb2 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/copy-chip-flash-slides-analyze-under-the-finger-2026-09-29.json): break the-chips-raised-above-the-list, the two buttons are raised above the list (zIndex 3), which takes the list's first line back the other way - situation ? of: 375x761 kunal761 (ct_safe 51,31), lesson demo end 2 FAIL, 320x568, endgame lesson demo end 2 FAIL; real 375x761 kunal761 (ct_safe 51,31), lesson demo end 6/6, 320x568, endgame lesson demo end 6/6
+// CONTROL-RECORD: bdcb9ea7 2026-12-01 total=13 red=4 scope=trial:ac73d084ca01 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/copy-chip-flash-slides-analyze-under-the-finger-2026-09-29.json): break the-list-rises-into-the-chips, an overreaching fix: the list moved up 12px over the chips, so part of each painted chip answers as the list - situation ? of: 375x761 kunal761 (ct_safe 51,31), lesson demo end 2 FAIL, 320x568, endgame lesson demo end 2 FAIL; real 375x761 kunal761 (ct_safe 51,31), lesson demo end 6/6, 320x568, endgame lesson demo end 6/6
 const L=require('../lib');const D=require('../drive/lesson');
 const SPECS=[{geo:'kunal761',lbl:'375x761',state:'demo-end'},{geo:'se',lbl:'320x568',state:'endgame-demo-end'}];
 L.run(async()=>{
   for(const sp of SPECS){const P=sp.lbl+' '+sp.state+' ';
-    const b=await L.launch({geo:sp.geo,name:'231-'+sp.geo});await b.open();
+    const b=await L.launch(L.geoOpts({geo:sp.geo,name:'231-'+sp.geo}));await b.open();
     let ok=true;try{await D.states[sp.state](b);await b.settle(900);}catch(e){ok=false;L.note(P+'drive: '+String(e).slice(0,140));}
     const m=ok?await b.page.evaluate(()=>{
       const an=document.querySelector('[data-ct="moves-analyze"]'),cp=document.querySelector('[data-ct="moves-copy"]');if(!an||!cp)return {err:'no buttons'};

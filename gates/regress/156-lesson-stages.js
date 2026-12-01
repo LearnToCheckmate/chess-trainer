@@ -154,7 +154,7 @@ L.run(async()=>{
 
   // ════════ browser ════════ each block runs in its own launch and a throw is its own red, so one missing control cannot hide the rest
   const geo='kunal761';
-  const block=async(tag,name,fn)=>{let b=null;try{b=await L.launch({geo,name});await b.open();await fn(b);}catch(e){L.say(false,tag+' could not run to the end: '+String(e&&e.message||e).slice(0,160));}finally{if(b)try{await b.close();}catch(e){}}};
+  const block=async(tag,name,fn)=>{let b=null;try{b=await L.launch(L.geoOpts({geo,name}));await b.open();await fn(b);}catch(e){L.say(false,tag+' could not run to the end: '+String(e&&e.message||e).slice(0,160));}finally{if(b)try{await b.close();}catch(e){}}};
   // play a white move by SAN and take the lone king's answer from the note; a move that is not legal here is reported, never tapped
   const mkPlayer=(b)=>{const P={g:E.fromFEN(START)};
     P.play=async(san)=>{const m=bySan(E,P.g,san);if(!m)return '(not legal here: '+san+')';const n=await tapMove(b,E,P.g,m);if(/^✗/.test(n))return n;P.g=E.makeMove(P.g,m);const rs=(n.match(/answers (\S+?)\./)||[])[1];const rm=rs&&bySan(E,P.g,rs);if(rm)P.g=E.makeMove(P.g,rm);return n;};

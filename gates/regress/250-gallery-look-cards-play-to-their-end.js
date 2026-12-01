@@ -107,7 +107,7 @@ const CAP=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="re
 (async()=>{
   for(const geo of GEOS){
     const g=geo==='se'?'320x568':(geo==='kunal761'?'375x761':geo);
-    const b=await L.launch({geo,name:'g250-'+g,store:STORE});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'g250-'+g,store:STORE}));await b.open();
     for(const C of CARDS){
       if(ONLY.length&&!ONLY.includes(C.id))continue;
       const tag=g+' '+C.id+': ';

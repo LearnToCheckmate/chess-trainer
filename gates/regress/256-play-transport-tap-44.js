@@ -42,7 +42,7 @@ L.run(async()=>{
     const g=ALL[gk];if(!g){L.note(gk+': not a sideways geometry this gate knows (812x375, 730x375, 844x390, 667x375) - NOT CHECKED');continue;}
     for(const [sname,state] of STATES){
       const tag=gk+' '+sname;
-      const b=await L.launch({geo:PORT,name:'g256-'+gk+'-'+sname});await b.open();let ok=true;
+      const b=await L.launch({geo:L.geoKey(PORT),name:'g256-'+gk+'-'+sname});await b.open();let ok=true;
       try{await P.states[state](b);await b.page.setViewportSize({width:g.w,height:g.h});await b.settle(1400);}catch(e){ok=false;L.say(false,tag+': TC-R471a the state was reached',String(e).slice(0,160));}
       if(ok){
         const s=await read(b);const bd0=await b.board();

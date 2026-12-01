@@ -547,7 +547,7 @@ L.run(async()=>{
   L.note('geometries: '+GEOS.map(g=>g[0]).join(' ')+(pick.length?'  (CT_G15_GEOS subset)':'')+(NC?'   NEGATIVE CONTROL '+NC+' at card '+NC_CARD:''));
   // WALK-BODY-BEGIN: this loop is BYTE-IDENTICAL in gates/regress/15-gallery-playall.js and gates/regress/249-gallery-walk-375x812-and-the-gallery-blocks.js (#553 split); gate 249 asserts the md5 of the text between these two markers matches
   for(const [lab,geo] of GEOS){
-    const b=await L.launch({geo,name:'playall-'+lab,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'playall-'+lab,store:{ct_pool:'3'}});await b.open();
     /* #451: the pin reads the ASK QUEUE, not every card in the gallery. The gallery also renders the eight fixed
        states the harness drives, and those are NOT asks - see chess.jsx const TS. BOTH populations are asserted
        below, so this pin does not rest solely on the data-ct scoping that one commit introduced (#432: a check that
@@ -799,7 +799,7 @@ L.run(async()=>{
   const SGEOS=pick.length?SALL.filter(a=>pick.includes(a[0])):SALL;
   for(const [slab,sgeo] of SGEOS){
     if(process.env.CT_G15_NOBOARD==='1'){L.note('block S skipped by CT_G15_NOBOARD=1');break;}
-    const b=await L.launch({geo:sgeo,name:'states-'+slab,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch({geo:L.geoKey(sgeo),name:'states-'+slab,store:{ct_pool:'3'}});await b.open();
     let sawAny=0,settledAny=0;const shrunkS=[],noBaseS=[],boardlessS=[],unreachedS=[];
     for(const sc of STATE_CARDS){
       /* #451: THE TAP IS GUARDED, per this project's #393 rule - b.card() throws when its target is absent, and an

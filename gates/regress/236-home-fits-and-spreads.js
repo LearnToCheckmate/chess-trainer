@@ -39,7 +39,7 @@ const read=(b)=>b.page.evaluate(()=>{const sc=document.querySelector('[data-ct="
 L.run(async()=>{
   for(const geo of CASES){const GE=typeof geo==='string'?L.GEOS[geo]:geo;const lbl=GE.w+'x'+GE.h;const SMALL=GE.w===320&&GE.h===568,HIS=GE.w===375&&GE.h===761;
    for(const who of ['returning','fresh']){const P=lbl+' '+who+' ';
-    const b=await L.launch({geo,name:'236-'+lbl+'-'+who,store:STORES[who],dev:false});await b.open();await b.settle(2500);   // the PLAYER's Home: the developer tools add a dev row and the build stamp under the colours and style row
+    const b=await L.launch({geo:L.geoKey(geo),name:'236-'+lbl+'-'+who,store:STORES[who],dev:false});await b.open();await b.settle(2500);   // the PLAYER's Home: the developer tools add a dev row and the build stamp under the colours and style row
     const m=await read(b);
     L.say(!!m&&m.n===BASE[who].length+1&&m.lastHasLook,P+'TC-R413 DENOMINATOR Home is up with its '+(BASE[who].length+1)+' items and the colours and style row last ('+(m?m.n:0)+' items)',m);
     if(m&&SMALL){

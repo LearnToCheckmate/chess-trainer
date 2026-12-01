@@ -48,7 +48,7 @@ L.run(async()=>{
   for(const geo of (process.env.CT_S08_GEOS||'kunal761,se').split(',')){
     for(const li of LISTS){
       const tag=geo+' '+li.name+': ';
-      const b=await L.launch({geo,name:'lib-'+li.name+'-'+geo,store:{}});await b.open();
+      const b=await L.launch(L.geoOpts({geo,name:'lib-'+li.name+'-'+geo,store:{}}));await b.open();
       let ok=true;try{await H.states[li.state](b);await b.settle(400);}catch(e){ok=false;L.say(false,tag+'TC-S08a the list was reached',String(e).slice(0,160));}
       if(ok){
         const u=await read(b);

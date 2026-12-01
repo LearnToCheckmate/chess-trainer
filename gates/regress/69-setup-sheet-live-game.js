@@ -133,7 +133,7 @@ async function liveGameThenSheet(b,n){
 L.run(async()=>{
   for(const g of (ONLY?GEOS.filter(x=>x.k===ONLY):GEOS)){
    try{
-    const b=await L.launch({geo:{w:g.w,h:g.h,safe:'',label:g.k},name:'setupsheet-'+g.k});
+    const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h,safe:'',label:g.k}),name:'setupsheet-'+g.k});
     await b.open();
     if(g.k===KUNAL)L.note('page stamp at '+KUNAL+': '+(await b.stamp()));
 
@@ -200,7 +200,7 @@ L.run(async()=>{
   // ── A7p: THE EVAL BAR IS PRESENT IN A REAL vs-COMPUTER GAME, so A7 is not a vacuous absence ──────
   // Separate process-level browser, Kunal's geometry only: A7's instrument must be shown able to be present.
   try{
-    const b=await L.launch({geo:{w:375,h:730,safe:'',label:KUNAL},name:'setupsheet-evalbar-present'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:'',label:KUNAL}),name:'setupsheet-evalbar-present'});
     await b.open();
     await P.states['cpu-1e4'](b);
     await b.settle(1200);
@@ -212,7 +212,7 @@ L.run(async()=>{
   // ── B: THE SECOND INSTANCE OF THE CLASS - the adaptive strength ──────────────────────────────────
   // No viewport term in the expression, so Kunal's geometry only and the job's notChecked says the same.
   try{
-    const b=await L.launch({geo:{w:375,h:730,safe:'',label:KUNAL},name:'setupsheet-elo'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:'',label:KUNAL}),name:'setupsheet-elo'});
     await b.open();
     await b.page.evaluate(()=>{try{localStorage.setItem('ct_elo','800');}catch(e){}});
     await b.page.reload(); await b.settle(1200);
@@ -250,7 +250,7 @@ L.run(async()=>{
   // the unguarded exit by default - which is part of why nothing had noticed it.
   for(const g of (ONLY?GEOS.filter(x=>x.k===ONLY):GEOS.filter(x=>x.k===KUNAL))){
    try{
-    const b=await L.launch({geo:{w:g.w,h:g.h,safe:'',label:g.k},name:'setupsheet-homedoor-'+g.k});
+    const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h,safe:'',label:g.k}),name:'setupsheet-homedoor-'+g.k});
     await b.open();
     const live=await liveGameThenSheet(b,1);
     L.say(live.plies===1,'D1p ['+g.k+'] premise: a live 1-ply game with the sheet open (got '+live.plies+')');
@@ -288,7 +288,7 @@ L.run(async()=>{
   // -> ‹ Home -> back -> Pass & Play tile -> the row returns -> Resume restored opponent='online', and the
   // board was replaced by "Play a friend online / Sign in with Google" with only ‹ Back out of it.
   try{
-    const b=await L.launch({geo:{w:375,h:730,safe:'',label:KUNAL},name:'setupsheet-onlinedoor'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:'',label:KUNAL}),name:'setupsheet-onlinedoor'});
     await b.open();
     const live=await liveGameThenSheet(b,1);
     L.say(live.plies===1,'E1p premise: a live 1-ply game with the sheet open (got '+live.plies+')');
@@ -328,7 +328,7 @@ L.run(async()=>{
   //      app.js while the log tag still claims a control bundle. Not a gate problem, but it cost B nine
   //      minutes and it is why every control result in this file names the md5 the launch banner printed.
   try{
-    const b=await L.launch({geo:{w:375,h:730,safe:'',label:KUNAL},name:'setupsheet-colourchip'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:'',label:KUNAL}),name:'setupsheet-colourchip'});
     await b.open();
     const live=await liveGameThenSheet(b,2);
     L.say(live.plies===2,'F1p premise: a live 2-ply Pass & Play game with the sheet open (got '+live.plies+')');
@@ -367,7 +367,7 @@ L.run(async()=>{
   // CONTROL-RECORD: 558424b 2026-11-13 total=17 red=5 scope=blocks:K how=[scope repaired #550 test-system helper B: written 'block:K trial:08869263d133', two tokens and 'block' for the vocabulary's 'blocks', which made the line unparsable; the trial bundle is 08869263d133] #550 item (58): the tree before the pending sheet state (the sheet's tiles write the live opponent) - K3 red at kunal761 and se (bars '-0.2 🤖 Computer 1500 0:00' / '♚ You', the eval bar painted), K2 over() red at both (73.6 -> 81.6, 155.6 -> 144.6), K2 board red at se (312 -> 288; at kunal761 the bar sits above the board and the width held at 368); K1 and K4 green; on trial 8030065fed0f 17 of 17 green
   for(const geo of ['kunal761','se']){
    try{
-    const b=await L.launch({geo,name:'setupsheet-pending-'+geo});
+    const b=await L.launch({geo:L.geoKey(geo),name:'setupsheet-pending-'+geo});
     await b.open();
     const live=await liveGameThenSheet(b,1);
     const behind=async()=>{const m=await b.metrics();const ev=await evalBar(b);const br=await bars(b);return {w:m.board?m.board.w:null,flip:m.board?m.board.flip:null,over:m.over!=null?(typeof m.over==='object'?m.over.over:m.over):null,ev,top:br.top,bottom:br.bottom};};
@@ -398,7 +398,7 @@ L.run(async()=>{
 
   // ── C: POSITIVE CONTROL. The guard must not stop the engine on the legitimate path. ──────────────
   try{
-    const b=await L.launch({geo:{w:375,h:730,safe:'',label:KUNAL},name:'setupsheet-start-still-works'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:'',label:KUNAL}),name:'setupsheet-start-still-works'});
     await b.open();
     await P.states['setup-black'](b);             // Computer + Black on a FRESH sheet (no live game)
     L.say(await sheetUp(b)===true,'C1p the sheet is up with Computer + Black selected, which is the state C2 starts from');

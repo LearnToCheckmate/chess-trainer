@@ -50,7 +50,7 @@ L.run(async()=>{
   // q44 Play setup both ways (p, q) and its 'Choose your opponent' screen (v). The Review list (q45) and Look and feel (q50) come next.
   const RUNS=[...PAGES.map(p=>[p,'kunal761','kunal761']),...PAGES.filter(p=>/^[pqrsv]$/.test(p[0])).map(p=>[p,'se','320x568'])];   /* #550 q50: Look and feel (s) fits 320x568 too */   // #550 q44: Play setup both ways and its opponent screen fit 320x568 too
   for(const [[id,nm,go,wre,last],geo,gn] of RUNS){const tag='TC-INV-08'+id+' '+nm+' '+gn;
-    const b=await L.launch({geo,dev:false,name:'fit159-'+id,store:{ct_pool:'3'}});await b.open();let ok=true;
+    const b=await L.launch(L.geoOpts({geo,dev:false,name:'fit159-'+id,store:{ct_pool:'3'}}));await b.open();let ok=true;
     try{await go(b);await b.settle(1200);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,140));}
     const up=await b.page.evaluate((src)=>new RegExp(src,'i').test(document.body.innerText||''),wre.source);
     L.say(ok&&up,tag+' DENOMINATOR the page is up (its words are on screen)',{ok,up});

@@ -171,7 +171,7 @@ L.run(async()=>{
   for(const [t,ok] of NOTE_CORPUS){const got=t.length>0&&noteSaysPgn(t)&&!noteEstimatesRating(t);
     L.say(got===ok,'21e-CORPUS the SOURCE predicate '+(ok?'ACCEPTS':'REJECTS')+' "'+(t||'<empty>').slice(0,70)+'"',{want:ok,got});}
   // ---- fixture 1: the game carries WhiteElo 1523 / BlackElo 1487 -------------------------------------
-  const b=await L.launch({geo:{w:375,h:730},name:'rating-hdr',store:{ct_pool:'3'}});await b.open();
+  const b=await L.launch({geo:L.geoKey({w:375,h:730}),name:'rating-hdr',store:{ct_pool:'3'}});await b.open();
   L.note('bundle stamp on the page: '+await b.stamp());
   if(await importFixture(b,R.PGN_OPERA,'headers')){
     for(const g of G){
@@ -236,7 +236,7 @@ L.run(async()=>{
   await b.close();
 
   // ---- fixture 2: the same game with the rating headers removed ---------------------------------------
-  const c=await L.launch({geo:{w:375,h:730},name:'rating-nohdr',store:{ct_pool:'3'}});await c.open();
+  const c=await L.launch({geo:L.geoKey({w:375,h:730}),name:'rating-nohdr',store:{ct_pool:'3'}});await c.open();
   if(await importFixture(c,PGN_NOELO,'no headers')){
     // ALL SEVEN GEOMETRIES, NOT THREE [#546, item (22); jobs/gate58-21e-pins-the-sentence-shape-not-the-clause-2026-09-29,
     // whose case asks for 3 fixtures x 7 geometries]. The resize is in-page, so the four extra cells cost seconds.
@@ -256,7 +256,7 @@ L.run(async()=>{
   await c.close();
 
   // ---- fixture 3: ONE side carries a rating, the other is [BlackElo "?"] ------------------------------
-  const d=await L.launch({geo:{w:375,h:730},name:'rating-oneside',store:{ct_pool:'3'}});await d.open();
+  const d=await L.launch({geo:L.geoKey({w:375,h:730}),name:'rating-oneside',store:{ct_pool:'3'}});await d.open();
   if(await importFixture(d,PGN_ONESIDE,'one side rated')){
     for(const g of G){                                       // all seven [#546, item (22)], as fixture 2 above
       await d.page.setViewportSize({width:g.w,height:g.h});await d.settle(500);
@@ -287,7 +287,7 @@ L.run(async()=>{
 
   // ---- fixture 4: TWO games pasted at once, game 1 rated 1523/1487 and game 2 rated 2111/2099 -----------
   L.say(TWO_EXPECT.w===HDR.w&&TWO_EXPECT.b===HDR.b,'TC-R56 the two-game fixture: game 1 parsed from the text up to game 2 carries '+TWO_EXPECT.w+'/'+TWO_EXPECT.b+' and game 2 carries '+TWO_OTHER.w+'/'+TWO_OTHER.b,{expect:TWO_EXPECT});
-  const e=await L.launch({geo:{w:375,h:730},name:'rating-twogame',store:{ct_pool:'3'}});await e.open();
+  const e=await L.launch({geo:L.geoKey({w:375,h:730}),name:'rating-twogame',store:{ct_pool:'3'}});await e.open();
   if(await importFixture(e,PGN_TWO,'two games pasted')){
     for(const g of G){
       await e.page.setViewportSize({width:g.w,height:g.h});await e.settle(500);

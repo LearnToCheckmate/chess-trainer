@@ -173,7 +173,7 @@ L.run(async()=>{
   L.say(geos.every(Boolean),'TC-LS-055 PRECONDITION L.GEOS has the three sizes the card names (375x761 with insets, 320x568, 390x844)',geos);
   const E=require('../engine-extract.js');const BOOK=['Be5','Kd7','Kd5','Kc8','Kd6','Kb7','Kc5','Kc8','Bb5','Kb7','Bg3','Kc8','Kb6','Kd8','Bh4+','Kc8','Bf6','Kb8','Ba6','Ka8','Bb7+','Kb8','Be5#'];
   for(const geo of geos.filter(Boolean)){
-    const b=await L.launch({geo,name:'g84-free-'+geo});await b.open();L.note(geo+': bundle stamp '+(await b.stamp()));
+    const b=await L.launch(L.geoOpts({geo,name:'g84-free-'+geo}));await b.open();L.note(geo+': bundle stamp '+(await b.stamp()));
     const demoW=await openPractice(b);
     await pins(b,geo,'at practice move 1',demoW);
     const t0=(await D.noteText(b))||'';
@@ -202,7 +202,7 @@ L.run(async()=>{
 
   // ════════ TC-LS-056: the refusals, at 375x761 ════════
   if(geos[0]){const geo=geos[0];
-    const b=await L.launch({geo,name:'g84-refuse-'+geo});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'g84-refuse-'+geo}));await b.open();
     await openPractice(b);await sfInit(b);
     await D.tapBtn(b,/^Hints$/,400);
     const hs=await hintSquares(b);L.say(!!hs&&hs.join(',')==='d4,e5','TC-LS-056 '+geo+': on the book line the hint paints the book move Be5 (d4, e5)',hs);

@@ -743,7 +743,13 @@ if(geo==='short320'){b();}"
   chk C61-a4c-and-never-names-the-bare-word 0 bash -c '[ "$(env CT_ROOT="$1" CT_A4CEIL=9 bash "$0" 2>&1 | grep -cx "  gates/regress/zz-a4.js:short")" = 0 ]' "$RUNME" "$q"
   # C62 [#553 B3]: gates/lib.js geoIs(key,w,h), which the A4 sites moved to at #553, is the old key comparison exactly: every GEOS
   # entry has its own w x h, so geoIs(k,w,h) is true for k and for no other key, and false for a non-key ('land', an object, undefined).
-  chk C62-geoIs-is-the-key-comparison-over-the-real-GEOS 0 node -e 'const L=require(process.argv[1]+"/gates/lib.js");const K=Object.keys(L.GEOS);let bad=[];for(const k of K){const g=L.GEOS[k];for(const j of K)if(L.geoIs(j,g.w,g.h)!==(j===k))bad.push(k+"/"+j);if(L.geoIs({w:g.w,h:g.h},g.w,g.h))bad.push("object "+k);}if(L.geoIs("land",320,568)||L.geoIs(undefined,320,568))bad.push("non-key");if(K.length<5||bad.length){console.error(bad);process.exit(1);}' "$ROOT"
+  # WIDENED AT #554 [B3, item 111 part (2); jobs/entry-two-the-coverage-ratchet-2026-10-10]: GEOS now names every size a gate launches
+  # at, and THREE SIZES CARRY TWO KEYS told apart by ct_safe alone (375x761: kunal761 and w375h761; 730x375: w730h375 and w730h375i; 375x730: kunal730 and w375h730i).
+  # geoIs asks the SIZE, so it is true for both twins; what keeps it the old key comparison at every A4 site is that a twin which is
+  # not the first key of its size is never QUOTED in a gate (it is reached only by L.geoKey resolving an inline object, and geoIs
+  # is false on an object). So C62 now asserts: geoIs(j,w,h) is true exactly for the keys of that w x h; two keys of one size differ
+  # in ct_safe; no gates/regress file quotes a later twin; and a non-key is false. CONTROL: quoting 'w375h761' in a gate reddens it.
+  chk C62-geoIs-is-the-key-comparison-over-the-real-GEOS 0 node -e 'const fs=require("fs");const L=require(process.argv[1]+"/gates/lib.js");const K=Object.keys(L.GEOS);const sz=k=>L.GEOS[k].w+"x"+L.GEOS[k].h;let bad=[];for(const k of K){const g=L.GEOS[k];for(const j of K){if(L.geoIs(j,g.w,g.h)!==(sz(j)===sz(k)))bad.push(k+"/"+j);if(j!==k&&sz(j)===sz(k)&&(L.GEOS[j].safe||"")===(L.GEOS[k].safe||""))bad.push("same size and safe "+k+"/"+j);}if(L.geoIs({w:g.w,h:g.h},g.w,g.h))bad.push("object "+k);}const D=process.argv[1]+"/gates/regress/";const code=fs.readdirSync(D).filter(f=>/\.js$/.test(f)).map(f=>fs.readFileSync(D+f,"utf8").replace(/\/\*[\s\S]*?\*\//g,"").replace(/\/\/[^\n]*/g,"")).join("\n");for(const k of K){if(K.find(j=>sz(j)===sz(k))===k)continue;if(new RegExp("[\"\x27]"+k+"[\"\x27]").test(code))bad.push("quoted twin "+k);}if(L.geoIs("land",320,568)||L.geoIs(undefined,320,568))bad.push("non-key");if(K.length<5||bad.length){console.error(bad);process.exit(1);}' "$ROOT"
 
   # THE EMPTY DENOMINATORS. Both must read NOT CHECKED and UNSOUND - never a pass - because all three A4
   # checks are asserted over these two sets [R51/the empty-denominator class].
