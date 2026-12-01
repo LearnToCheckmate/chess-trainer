@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 6aae764f..fcd6cf6b 100644
+index 02617ba8..f2ba7b15 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7248,5 +7248,5 @@ function AppMain(){
-      count 22 fewer (the bar's 17 + 5); otherwise the same steps in the same fixed order: the bars at 32, the gaps closed, the move list behind
-      its Moves button. Amber: flags/amber-554-pass-and-play-board-full-width. */
+@@ -7250,5 +7250,5 @@ function AppMain(){
+      and a new screen size starts again from the first. Nothing in a game changes the board's size, so a game never moves a step: 320x568 in
+      Safari, where the board was already 320, stays as it was. Amber: flags/amber-554-pass-and-play-board-full-width. */
 -  const playUpPP=mode==='play'&&opponent==='human'&&!wide&&!_psLay&&vp.w<600;
 +  const playUpPP=false;
+   const [ppTier,setPpTier]=useState({key:'',n:0});const _ppKey=vp.w+'x'+vp.h;const _ppN=ppTier.key===_ppKey?ppTier.n:0;
    const playFit=useMemo(()=>{const F=(o)=>Object.assign({thin:false,tight:false,noMoves:false},o);if(!playUp&&!playUpPP)return F({});
-     const C=(o)=>PLAY_ROWS-(playUp?0:22)-(o.thin?PLAY_ROWS_BARS:0)-(o.tight?PLAY_ROWS_GAPS:0)-(o.noMoves?PLAY_ROWS_MOVES:0);
