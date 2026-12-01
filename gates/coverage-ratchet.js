@@ -26,7 +26,7 @@
 // KNOW ITS LIMIT: it pins what the harness was HANDED (launch options), not what a gate asserted there, and `states=` is not
 // recorded. Part (2) of theFIX is done since #554 B3: launch() refuses an inline {w,h} and every geometry is a GEOS name, so the
 // inline:WxH tokens the register was seeded with are read as A SIZE: a GEOS key of that w x h covers one (check, narrowed, and the
-// WIDER surplus), and nothing else does. `record` then writes the key. Two keys share a size (kunal761 and w375h761; w730h375 and
+// WIDER surplus), and nothing else does. `record` then writes the key. Two keys share a size (kunal761 and w375h761; kunal730 and w375h730i; w730h375 and
 // w730h375i, told apart by ct_safe): either covers the inline token, because that token never carried the insets. Controls CR14-CR17.
 // THE REGISTER WAS SEEDED from claude/agents/gatelogs/553c-all.log (GATES GREEN #553, the newest full green log in the repo): 204 rows,
 // and `check` over that log exits 0. Gates changed since its gated tree (3bdbc3b9) were read for launch() changes: every one ADDS a

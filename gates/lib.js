@@ -97,7 +97,8 @@ w414:{w:414,h:896,safe:'',label:'414x896 (TA-7)',why:'a member of THE DRILL SEVE
 // NAMED, so launch() can refuse an inline geometry and this table is the only geometry vocabulary. Named, not swept: each is the size
 // some gate already launched at (gates/coverage-pins.tsv's inline:WxH tokens from the #553 full log, the {w,h} literals in gates/,
 // and the computed tables of gates 252, 253 and 270). Key w<W>h<H>; a trailing i is the same size WITH ct_safe 51,31. TWO SIZES
-// HAVE TWO KEYS, told apart by safe only: 375x761 (kunal761 with insets, w375h761 bare) and 730x375 (w730h375, w730h375i).
+// HAVE TWO KEYS, told apart by safe only: 375x761 (kunal761 with insets, w375h761 bare), 730x375 (w730h375, w730h375i) and 375x730
+// (kunal730 bare, w375h730i with insets - gate 63 computes it, which the static sweep missed and the after-run of gate 63 caught).
 w320h520:{w:320,h:520,safe:'',label:'320x520',why:'a phone 320x520 that gates 48, 53 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w320h540:{w:320,h:540,safe:'',label:'320x540',why:'a phone 320x540 that gates 11, 48, 53, 75 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w320h548:{w:320,h:548,safe:'',label:'320x548',why:'a phone 320x548 that gates 184, 228, 238, 252, 253 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
@@ -118,6 +119,7 @@ w700h1000:{w:700,h:1000,safe:'',label:'700x1000',why:'a tablet or desktop window
 w720h900:{w:720,h:900,safe:'',label:'720x900',why:'a tablet or desktop window 720x900 that gate 222 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w730h375:{w:730,h:375,safe:'',label:'730x375',why:'a sideways phone or tablet 730x375 that gates 16, 39, 47, 48, 62, 63 and 12 more wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w730h375i:{w:730,h:375,safe:'51,31',label:'730x375 with ct_safe 51,31',why:'a sideways phone or tablet 730x375 with insets 51,31 that gates 48, 63 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w375h730i:{w:375,h:730,safe:'51,31',label:'375x730 with ct_safe 51,31',why:'a phone 375x730 with insets 51,31 that gate 63 computes (its land730i column opened portrait, then rotated) and wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w761h375:{w:761,h:375,safe:'',label:'761x375',why:'a sideways phone or tablet 761x375 that gates 113, 114, 120, 121, 122, 127 and 9 more wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w812h375:{w:812,h:375,safe:'',label:'812x375',why:'a sideways phone or tablet 812x375 that gates 184, 245, 256, 270 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w820h1180:{w:820,h:1180,safe:'',label:'820x1180',why:'a tablet or desktop window 820x1180 that gates 141, 171 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},

@@ -744,7 +744,7 @@ if(geo==='short320'){b();}"
   # C62 [#553 B3]: gates/lib.js geoIs(key,w,h), which the A4 sites moved to at #553, is the old key comparison exactly: every GEOS
   # entry has its own w x h, so geoIs(k,w,h) is true for k and for no other key, and false for a non-key ('land', an object, undefined).
   # WIDENED AT #554 [B3, item 111 part (2); jobs/entry-two-the-coverage-ratchet-2026-10-10]: GEOS now names every size a gate launches
-  # at, and TWO SIZES CARRY TWO KEYS told apart by ct_safe alone (375x761: kunal761 and w375h761; 730x375: w730h375 and w730h375i).
+  # at, and THREE SIZES CARRY TWO KEYS told apart by ct_safe alone (375x761: kunal761 and w375h761; 730x375: w730h375 and w730h375i; 375x730: kunal730 and w375h730i).
   # geoIs asks the SIZE, so it is true for both twins; what keeps it the old key comparison at every A4 site is that a twin which is
   # not the first key of its size is never QUOTED in a gate (it is reached only by L.geoKey resolving an inline object, and geoIs
   # is false on an object). So C62 now asserts: geoIs(j,w,h) is true exactly for the keys of that w x h; two keys of one size differ
