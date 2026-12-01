@@ -92,8 +92,9 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
        here in the head, and required the page's shortfall to EQUAL the top inset read through env(); a reading that is not final yet at
        that moment (the inset, or the page height) turned it off for good, because an installed app gets no resize afterwards. Now:
        (1) NO PATTERN TO MATCH. An installed iPhone app (navigator.standalone, which only iOS has) is drawn from the top of its screen,
-       so whatever height iOS hands the page, the rest of the screen below it is ours to paint: any page short of the screen by up to a
-       fifth of it takes the screen height, whatever phone, whatever inset. Elsewhere (Android and desktop installs, whose system bars
+       so whatever height iOS hands the page, the rest of the screen below it is ours to paint: any page short of the screen by no more
+       than a status bar can be (80, above the 59-62 of the tallest Dynamic Island) takes the screen height, whatever phone, whatever
+       inset; a page short by more (139 in gate 90's TC-INV-14e: a keyboard, say) is left alone. Elsewhere (Android and desktop installs, whose system bars
        really do take that room) the old exact match on the inset still decides, and a browser tab never changes.
        (2) IT RE-FITS WHENEVER THE SIZE OR THE READINGS CAN CHANGE: on resize, orientation, the visual viewport, load, pageshow, a return
        to the app, and at timed passes in the first seconds, and it tells the app (event ct-shell) when its answer changes.
@@ -119,7 +120,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         try{
           W=window.innerWidth;H=window.innerHeight;var sw=screen.width||0,sh=screen.height||0;
           full=W<H?Math.max(sw,sh):Math.min(sw,sh);gap=full-H;t=topInset();
-          on=standalone()&&gap>0&&gap<=Math.round(full*0.2)&&(iosApp()||Math.abs(gap-t)<=2);
+          on=standalone()&&gap>0&&gap<=80&&(iosApp()||Math.abs(gap-t)<=2);
         }catch(e){on=false;}
         if(on){d.style.setProperty('--ct-full-h',full+'px');d.classList.add('ct-fullh');window.__ctFullH=full;}
         else{d.classList.remove('ct-fullh');d.style.removeProperty('--ct-full-h');window.__ctFullH=0;}
