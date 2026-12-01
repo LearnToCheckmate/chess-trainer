@@ -1,4 +1,5 @@
 // regress/39-pz-streak.js  Z-04 (Kunal, choice "Streak"). THE ONLY GUARD ON THIS CHANGE.
+// CONTROL-RECORD: c39e5681 2026-12-01 total=239 red=4 scope=trial:5af36d16a9ab how=#554 n42 (jobs/puzzle-screen-celebration-overlaps-and-dead-space-2026-09-24): the tree before the fix (burst at zIndex 9500, the short phone's goal card keeping the prompt) - the two new TC-PZ-BURST lines red at se and w375h667 (34 and 33 frames with confetti over pz-overlay; card '🎯 White to move: mate in 2'), the rest green
 // CONTROL-RECORD: 75f9025 2026-11-11 total=229 red=2 scope=trial:ae0f65399b7d how=#550 answer a10: the tree before the revealed-finish wording, whose line still reads 'not counted as solved' - R4c red at kunal730 and kunal761, everything else green; the a10 bundle 2f43024ddf91 reads 229 pass, 0 fail
 // CONTROL-RECORD: 4b8fd17 2026-11-24 total=233 red=2 scope=trial:d13f5471d778 how=#553 B2, after closing() stopped cutting the line at 120 characters: ' - nicely done.' put back after the a10 prefix of the revealed line - R4b red at kunal730 and kunal761, everything else green (before the widening R4b stayed green on this control, the 15 Nov checker's finding); the tree's bundle 4f79c24f88a7 reads 233 pass 0 fail
 // CONTROL-RECORD: 24f4294 2026-11-11 total=227 red=13 scope=trial:851f1d7f8d6e how=#550 item (23): the training card's pz-top given marginTop 40 when solved (the board pushed down on the first solve) - TC-PZ-SOLVED39 red at kunal761 and 320x568 with the board-top lines it moves; every other line green
@@ -255,10 +256,11 @@ L.run(async()=>{
     const b=await L.launch({geo,name:'pz-burst-'+geo});await b.open();let ok=true;
     try{await Z.states['train-step1'](b);}catch(e){ok=false;}
     await b.page.evaluate(()=>{window.__bs=[];window.__bstop=false;const R=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom];};
-      const tick=()=>{if(window.__bstop)return;const L=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='9500'&&d.style.pointerEvents==='none');   /* by STRUCTURE (the burst's own fixed layer), not by the data-ct #548 adds (#432) */
+      const tick=()=>{if(window.__bstop)return;const L=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.pointerEvents==='none'&&d.children.length>=8&&[...d.children].every(c=>c.tagName==='SPAN'&&/ctFall/.test(c.style.animation||'')));   /* by STRUCTURE (the burst's own fixed layer of falling spans), not by the data-ct #548 adds (#432); #554: no longer by zIndex 9500, which the fix moved under pz-overlay */
         if(L){const top=document.querySelector('[data-ct="pz-top"]');const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(R).sort((a,b)=>(b[2]-b[0])-(a[2]-a[0]))[0];
           const vis=[...L.querySelectorAll('span')].map(R).map(r=>{const c=L.getBoundingClientRect();return [Math.max(r[0],c.left),Math.max(r[1],c.top),Math.min(r[2],c.right),Math.min(r[3],c.bottom)];}).filter(r=>r[2]-r[0]>0.5&&r[3]-r[1]>0.5);
-          window.__bs.push({top:top?R(top):null,board:bd||null,p:vis});}
+          const ov=document.querySelector('[data-ct="pz-overlay"]');const ovz=ov?(+getComputedStyle(ov).zIndex||0):null;const lz=+getComputedStyle(L).zIndex||0;
+          window.__bs.push({top:top?R(top):null,board:bd||null,p:vis,ov:ov?R(ov):null,ovAbove:ov?(ovz>lz):null});}
         requestAnimationFrame(tick);};requestAnimationFrame(tick);});
     if(ok){await b.move('e8','f8',0);await b.settle(1400);}
     const S=await b.page.evaluate(()=>{window.__bstop=true;return window.__bs;});
@@ -269,6 +271,17 @@ L.run(async()=>{
     L.say(S.length>0&&over.length===0,geo+': TC-PZ-BURST no painted confetti piece intersects the top box (prompt and verdict text) in any frame',{framesOverTop:over.length,frames:S.length,first:over[0]||null});
     const out=S.filter(f=>f.board&&f.p.some(p=>p[0]<f.board[0]-1||p[1]<f.board[1]-1||p[2]>f.board[2]+1||p[3]>f.board[3]+1));
     L.say(S.length>0&&out.length===0,geo+': TC-PZ-BURST every painted piece lies inside the board rect - the layer is the board\'s size and clips at its edges',{framesOutside:out.length,first:out[0]||null});
+    // #554 (jobs/puzzle-screen-celebration-overlaps-and-dead-space-2026-09-24, the orchestrator's 15 Nov gap (2)): on a short phone the verdict
+    // shows in pz-overlay over the board's foot, inside the board rect, so the burst could paint on it (zIndex 9500 over 60). Every frame in
+    // which a piece meets the overlay's rect must have the overlay stacked above the burst layer; and (gap (1)) once solved on a short phone the
+    // goal card no longer reads the puzzle's prompt beside the overlay's 'Solved!'.
+    const ovMet=S.filter(f=>f.ov&&f.p.some(p=>hit(p,f.ov)));
+    if(geo!=='430'){
+      L.say(S.some(f=>f.ov),geo+': TC-PZ-BURST DENOMINATOR the verdict overlay (pz-overlay) was on screen during the burst ('+S.filter(f=>f.ov).length+' frames)',{frames:S.length});
+      L.say(ovMet.every(f=>f.ovAbove===true),geo+': TC-PZ-BURST no confetti paints on the verdict overlay: in the '+ovMet.length+' frame(s) where a piece meets it, the overlay is stacked above the burst',{bad:ovMet.filter(f=>f.ovAbove!==true).length});
+      const card=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].filter(d=>/^\u{1F3AF} /u.test((d.textContent||'').trim())&&d.children.length===0)[0];return e?(e.textContent||'').trim():null;});
+      L.say(!!card&&/^\u{1F3AF} Solved$/u.test(card),geo+': TC-PZ-BURST once solved on a short phone the goal card says Solved, not the prompt ("'+card+'")',{card});
+    }
     L.say(b.errs.length===0,geo+': TC-PZ-BURST no console errors',{errs:b.errs.slice(0,2)});
     await b.close();
   }
