@@ -10,7 +10,7 @@
 //  b  solved (train-solved), the row is the SAME five names in the same order and the same boxes (within 1px), Hint and Show switched off
 //     (disabled), Reset and the two triangles live;
 //  c  a tap on the switched-off Hint changes nothing (no hint text appears); Reset brings the puzzle back unsolved (Hint live again).
-// CONTROL-RECORD: (pending)
+// CONTROL-RECORD: b52648db 2026-12-01 total=15 red=8 scope=trial:9f2fa950a2a7 how=#554 n79: the tree before (a solved puzzle drops Hint, Show and Reset) - at both phones TC-R464b's two lines and both TC-R464c lines red (the row read Previous, Next); TC-R464a, the solved precondition and zero errors green. The fix 15/0 (trial 5353187a8ec5)
 const L=require('../lib');const Z=require('../drive/puzzles');
 const NAMES=['Previous puzzle','Hint','Show move','Reset','Next puzzle'];
 const row=(b)=>b.page.evaluate((NAMES)=>{const r=document.querySelector('[data-ct="pz-row"]');if(!r)return null;
