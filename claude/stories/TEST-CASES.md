@@ -2372,3 +2372,7 @@ never built is accepted the same way; that residual is
 | TC-R538d | US-R261 | Gate 297, off then on. | The board's width and top agree within 0.5px. | `gates/regress/297-review-best-three-lines-as-cards.js` | #554 |
 | TC-R538e | US-R261 | Gate 297: tap card 1, then the next and previous triangles. | The board changes on the tap and on next, returns on previous, and the note under the card differs between the two moves. | `gates/regress/297-review-best-three-lines-as-cards.js` | #554 |
 | TC-R538f | US-R261 | Gate 297: every launch. | Zero app errors. | `gates/regress/297-review-best-three-lines-as-cards.js` | #554 |
+| TC-R542a | US-R166 | Gate 301: the Game review summary at 1180x820, 1366x1024 and kunal761. | DENOMINATOR: the summary is up and the main board grid exists. | gate 301 | #554 |
+| TC-R542b | US-R166 | Gate 301, same: while the summary is up. | The main board is not drawn (visibility hidden), so no engine can show it through the summary (his iPad screenshot of 1 Dec: pieces over the summary, no squares). Control: visible. | gate 301 | #554 |
+| TC-R542c | US-R166 | Gate 301, same. | The main board grid is its own stacking context (isolation isolate), so its pieces are never ordered against the page. Control: auto. | gate 301 | #554 |
+| TC-R542d | US-R166 | Gate 301: after Start review. | The board is drawn again and the summary is gone. | gate 301 | #554 |

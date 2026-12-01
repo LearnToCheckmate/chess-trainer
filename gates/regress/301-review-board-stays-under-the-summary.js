@@ -15,7 +15,7 @@
 //  d  after Start review the board is drawn again (visibility visible) and the summary is gone.
 // At 1180x820 and 1366x1024 (iPad sizes held sideways) and kunal761. KNOW ITS LIMIT: the WebKit paint itself is checked on his iPad, with
 // the Layout readout he was asked for; this gate checks the guard, not WebKit.
-// CONTROL-RECORD: (pending)
+// CONTROL-RECORD: b2c4cf1a 2026-12-01 total=15 red=6 scope=trial:9915c191e430 how=#554 his q3 iPad screenshot: THE TREE BEFORE THE FIX (31b037d6's chess.jsx, the board grid with no stacking context and drawn under the summary; the gate as run is b2c4cf1a) - TC-R542b (visibility visible under the summary) and TC-R542c (isolation auto) red at 1180x820, 1366x1024 and kunal761; the denominators, TC-R542d and zero errors green. The fix 15/0 (trial 32a9ab1c12b7)
 const L=require('../lib');const R=require('../drive/review');
 const read=(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8/.test(d.style.gridTemplateColumns||'')&&d.style.touchAction==='none');
   const m=g[0];const s=document.querySelector('[data-ct="rev-summary"]');const cs=m?getComputedStyle(m):null;
