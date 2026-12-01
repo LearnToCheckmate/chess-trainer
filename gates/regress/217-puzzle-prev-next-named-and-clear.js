@@ -25,7 +25,7 @@ const SIZES=[{k:{w:730,h:375,safe:''},n:'730x375'},{k:{w:844,h:390,safe:''},n:'8
 const only=process.env.CT_G217_GEOS?process.env.CT_G217_GEOS.split(','):null;
 L.run(async()=>{
   for(const g of SIZES){if(only&&only.indexOf(g.n)<0)continue;const tag=g.n;
-    const b=await L.launch({geo:g.k,name:'pz217-'+g.n});await b.open();
+    const b=await L.launch({geo:L.geoKey(g.k),name:'pz217-'+g.n});await b.open();
     let ok=true;try{await Z.states['train'](b);await b.settle(500);}catch(e){ok=false;L.note(tag+': the train state threw: '+String(e).slice(0,140));}
     const m=ok?await b.page.evaluate(()=>{
       const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0;};

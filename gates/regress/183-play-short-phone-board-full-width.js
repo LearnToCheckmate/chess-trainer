@@ -40,7 +40,7 @@ const read=(b)=>b.page.evaluate(()=>{const R=e=>{if(!e)return null;const r=e.get
     mp:mp?{rect:R(mp),sheet:mp.getAttribute('data-sheet')==='1',pos:cs.position,vis:cs.visibility,txt:(mp.innerText||'').replace(/\s+/g,' ').trim().slice(0,80)}:null};});
 L.run(async()=>{
   for(const [name,geo] of PHONES)for(const st of ['cpu-4ply','cpu-resigned']){const tag=name+' '+(st==='cpu-4ply'?'vs Pip at 4 plies':'resigned');
-    const b=await L.launch({geo,name:'g183-'+name+'-'+st});await b.open();let ok=true;
+    const b=await L.launch({geo:L.geoKey(geo),name:'g183-'+name+'-'+st});await b.open();let ok=true;
     try{await P.states[st](b);await b.settle(900);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,160));}
     const m=await read(b);
     L.say(ok&&!!m.board&&!!m.top&&!!m.bot&&!!m.tb&&!!m.mp,'TC-R260 '+tag+': DENOMINATOR - the state was reached and the board, both player bars, the button row and the move list were found',{ok,board:m.board,mp:!!m.mp});

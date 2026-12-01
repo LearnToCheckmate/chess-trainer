@@ -33,7 +33,7 @@ const tidy=(m)=>{const cs=Object.values(m.c).filter(Boolean);const on=cs.every(x
 L.run(async()=>{
   for(const [nm,geo,want] of [...PHONE.map(x=>[...x,'phone']),...COMPUTER.map(x=>[...x,'computer'])]){
     const id=want==='phone'?'TC-R368':'TC-R369';
-    const b=await L.launch({geo,name:'g222-'+nm});await b.open();let ok=true;try{await Z.states['train'](b);await b.settle(1200);}catch(e){ok=false;L.note(nm+': drive threw '+String(e).slice(0,120));}
+    const b=await L.launch({geo:L.geoKey(geo),name:'g222-'+nm});await b.open();let ok=true;try{await Z.states['train'](b);await b.settle(1200);}catch(e){ok=false;L.note(nm+': drive threw '+String(e).slice(0,120));}
     const m=await read(b);const k=kind(m),t=tidy(m);
     L.say(ok&&!!m.bd&&Object.values(m.c).every(Boolean),nm+' '+id+' PRECONDITION the puzzle board and its five controls are up',{bd:m.bd,c:m.c});
     L.say(k===want,nm+' '+id+' the '+want+' layout: '+(want==='phone'?'every control under the board':'every control right of the board')+' (read: '+k+')',{bd:m.bd,c:m.c});
@@ -41,7 +41,7 @@ L.run(async()=>{
     L.say(t.on&&t.ov===0&&t.scroll<=1,nm+' '+id+' all five on screen, none over another or the board, and the page does not scroll ('+JSON.stringify(t)+')',t);
     L.say(b.errs.length===0,nm+' '+id+' zero app errors',b.errs.slice(0,2));await b.close();
   }
-  { const b=await L.launch({geo:{w:1000,h:1080,safe:'',label:'1000x1080 resize walk'},name:'g222-resize'});await b.open();let ok=true;try{await Z.states['train'](b);await b.settle(1000);}catch(e){ok=false;}
+  { const b=await L.launch({geo:L.geoKey({w:1000,h:1080,safe:'',label:'1000x1080 resize walk'}),name:'g222-resize'});await b.open();let ok=true;try{await Z.states['train'](b);await b.settle(1000);}catch(e){ok=false;}
     const at=async(w,h)=>{await b.page.setViewportSize({width:w,height:h});await b.settle(1200);const a=kind(await read(b));await b.settle(500);const c=kind(await read(b));return a===c?a:'unsettled';};
     const up=[],down=[];for(let w=1000,h=1080;w<=1180;w+=20,h=Math.max(1000,h-10))up.push(await at(w,h));for(let w=1180,h=1000;w>=1000;w-=20,h=Math.min(1080,h+10))down.push(await at(w,h));
     const flips=(s)=>s.slice(1).filter((x,i)=>x!==s[i]).length;

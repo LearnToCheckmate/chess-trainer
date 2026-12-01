@@ -240,7 +240,7 @@ async function runFixture(geo,name,pgn,acc){
      prefix, computed independently of the app, and the table names positions no lesson does (NOBOOK's 1.a3 d5 reads Book 1 with it:
      measured red here on trial t10). So this gate seeds the table OFF and keeps its oracle honest; the table's own count is pinned
      game for game against chess.com by gate 87 (TC-R158, TC-R160, TC-R161), which is where the shipped default is checked. */
-  const b=await L.launch({geo,name:'rgc-'+tag,store:{ct_pool:'3',ct_book_table:'0'}});
+  const b=await L.launch({geo:L.geoKey(geo),name:'rgc-'+tag,store:{ct_pool:'3',ct_book_table:'0'}});
   await openReview(b,pgn);
 
   const rows=await b.page.evaluate(ROWS,LBL);
@@ -456,7 +456,7 @@ async function classicRun(acc){
 // the graph's width, the app's own xs()); a mark is found by its ink (#ec5c4e), not by any hook.
 async function barGraphRun(){
   const tag='SCHOLAR-700x1000';
-  const b=await L.launch({geo:{w:700,h:1000,safe:'',label:'700x1000'},name:'rgc-bar-graph',store:{ct_pool:'3'}});
+  const b=await L.launch({geo:L.geoKey({w:700,h:1000,safe:'',label:'700x1000'}),name:'rgc-bar-graph',store:{ct_pool:'3'}});
   await openReview(b,FIX.SCHOLAR);
   await b.tapText(/^Start review/,{wait:900}).catch(()=>{});await b.settle(900);
   const g=await b.page.evaluate(()=>{const bar=document.querySelector('[data-ct="pbar-bottom"]');const sv=bar&&bar.querySelector('svg[data-ct="eval-graph"]');if(!sv)return null;

@@ -193,7 +193,7 @@ L.run(async()=>{
  let firstWrapped=null;
  for(const [state,g,wraps,why] of COLS2){
   const tag=g.label+' ['+state+']';
-  const b=await L.launch({geo:g,name:'lesson-hit-area-'+g.w+'x'+g.h+'-'+state});await b.open();
+  const b=await L.launch({geo:L.geoKey(g),name:'lesson-hit-area-'+g.w+'x'+g.h+'-'+state});await b.open();
   L.note(tag+': bundle stamp in the page = '+(await b.stamp())+'   | '+why);
   await D.states[state](b);
   await b.settle(400);

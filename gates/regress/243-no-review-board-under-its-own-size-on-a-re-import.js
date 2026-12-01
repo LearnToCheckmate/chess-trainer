@@ -36,7 +36,7 @@ const REC=()=>{window.__g243=[];window.__g243Fresh={};const t0=performance.now()
     if(!last||last.w!==w||last.aw!==aw||last.id!==id)window.__g243.push({t:Math.round(performance.now()-t0),w,aw,id});if(on)requestAnimationFrame(f);};requestAnimationFrame(f);};
 L.run(async()=>{
   for(const [lab,geo] of GEOS){
-    const b=await L.launch({geo,name:'g243-'+lab,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'g243-'+lab,store:{ct_pool:'3'}});await b.open();
     let err=null,done=false,rec=[],fresh={},ids=[];
     try{
       await b.home();const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:15000});await gb.click();await b.settle(500);

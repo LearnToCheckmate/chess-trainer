@@ -199,7 +199,7 @@ L.run(async()=>{
 
    // ===== B0 + B6: the LIVE landscape game. Instrument validation, and the over-application control. =====
    {
-    const b=await L.launch({geo:PORT,name:'l64-live-'+g.w+k.id});await b.open();
+    const b=await L.launch({geo:L.geoKey(PORT),name:'l64-live-'+g.w+k.id});await b.open();
     try{
       await b.tile('Play');await b.tapText(/^Pass & Play$/);await b.tapText(/^Start game$/,{wait:900});
       await b.move('e2','e4',450);await b.move('e7','e5',450);await b.settle(400);
@@ -228,7 +228,7 @@ L.run(async()=>{
 
    // ===== B1-B5: the finished game, reached in PORTRAIT and rotated =====
    {
-    const b=await L.launch({geo:PORT,name:'l64-over-'+g.w+k.id});await b.open();
+    const b=await L.launch({geo:L.geoKey(PORT),name:'l64-over-'+g.w+k.id});await b.open();
     try{
       await k.drive(b);
       // B7: the portrait fix #437 shipped must still hold, before we rotate
@@ -277,7 +277,7 @@ L.run(async()=>{
   const G='land '+g.w+'x'+g.h+' C: ';
   // C0/C6: the LIVE vs-Computer landscape game - instrument validation and the over-application control
   {
-   const b=await L.launch({geo:PORT,name:'l64-cpulive-'+g.w});await b.open();
+   const b=await L.launch({geo:L.geoKey(PORT),name:'l64-cpulive-'+g.w});await b.open();
    try{
      await P.states['cpu-4ply'](b);
      await rotate(b,g);
@@ -300,7 +300,7 @@ L.run(async()=>{
   }
   // C1-C5: vs Computer, RESIGNED (playEnd, and NOT ply-keyed, so this is the state that persisted through Back)
   {
-   const b=await L.launch({geo:PORT,name:'l64-cpuover-'+g.w});await b.open();
+   const b=await L.launch({geo:L.geoKey(PORT),name:'l64-cpuover-'+g.w});await b.open();
    try{
      await P.states['cpu-resigned'](b);
      await rotate(b,g);
@@ -337,7 +337,7 @@ L.run(async()=>{
  // viewport with the whole control row at y 350-401 - measured on main c7f6a1228e43. A Pass & Play fool's mate is played to the end,
  // then the board and every control in the row are read: both inside the viewport, and the row hit-testable at its own centres.
  for(const g of [{w:568,h:320},{w:480,h:320}]){
-  const b=await L.launch({geo:{w:g.w,h:g.h,safe:''},name:'l64-320tall-'+g.w});await b.open();const G='land '+g.w+'x'+g.h+' 320-TALL: ';
+  const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h,safe:''}),name:'l64-320tall-'+g.w});await b.open();const G='land '+g.w+'x'+g.h+' 320-TALL: ';
   try{
    await b.tile('Play');await b.tapText(/^Pass & Play$/);await b.tapText(/^Start game$/,{wait:900});
    const live=await rowOf(b,ROW);

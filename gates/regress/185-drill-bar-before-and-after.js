@@ -40,7 +40,7 @@ L.run(async()=>{
   for(const G of [{n:'kunal761',geo:'kunal761',zoom:[{w:300,h:609,t:'375@125%'},{w:750,h:1522,t:'375@50%'},{w:573,h:1243,t:'430x932@75%'}]},
                   {n:'320x568',geo:{w:320,h:568,safe:''},zoom:[{w:256,h:454,t:'320@125%'}]}]){
     const tag=G.n;
-    const b=await L.launch({geo:G.geo,name:'drill-before-after-'+G.n,store:{ct_mybrilliancies:CARDS,ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}});
+    const b=await L.launch({geo:L.geoKey(G.geo),name:'drill-before-after-'+G.n,store:{ct_mybrilliancies:CARDS,ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}});
     await b.open();await b.tile('Review');await b.settle(700);
     let ok=true;try{await b.tapText(/can you spot them again\?/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});}catch(e){ok=false;}
     await b.settle(800);

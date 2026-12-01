@@ -44,7 +44,7 @@ const read=(b)=>b.page.evaluate(()=>{
 L.run(async()=>{
   for(const [tag,geo] of GEOS){
     const G=tag+' ';
-    const b=await L.launch({geo,name:'g200-'+tag,store:{ct_pool:'3'}});await b.open();let ok=true;
+    const b=await L.launch({geo:L.geoKey(geo),name:'g200-'+tag,store:{ct_pool:'3'}});await b.open();let ok=true;
     try{await RV.importPgn(b,SCHOLAR,240000);}catch(e){ok=false;L.note('200 import '+String(e).slice(0,120));}
     let r=ok?await read(b):null;
     const gotLast=(x)=>!!x&&x.dots.some(d=>/move 4 \(White\)/.test(d.name||''));

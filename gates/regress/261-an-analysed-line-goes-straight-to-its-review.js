@@ -49,7 +49,7 @@ async function lineTap(b){await b.home();await LS.openLesson(b,'Openings',0);awa
 L.run(async()=>{
   for(const [gn,geo] of GEOS){
     // ROUTE L
-    {const b=await L.launch({geo,name:'g261l-'+gn,store:{ct_pool:'3'}});await b.open();
+    {const b=await L.launch({geo:L.geoKey(geo),name:'g261l-'+gn,store:{ct_pool:'3'}});await b.open();
       let r1=null,r2=null,err=null;try{r1=await lineTap(b);r2=await lineTap(b);}catch(e){err=String(e.message||e).slice(0,160);}
       L.say(!err&&!!r1&&!!r2&&r1.rec.some(x=>x.aw)&&r1.path!=='cache'&&r2.path==='cache',gn+': TC-R484 DENOMINATOR route L: the first Analyze this line painted the waiting screen ('+(r1&&r1.path)+'), the second took the cache path ('+(r2&&r2.path)+')',{err,p1:r1&&r1.path,p2:r2&&r2.path});
       const pre=r2?untilReview(r2.rec):[];
@@ -59,7 +59,7 @@ L.run(async()=>{
       L.say(b.errs.length===0,gn+': TC-R484 route L zero app errors',b.errs.slice(0,3));await b.close();}
     // ROUTE G
     {const fx=RECJ.games[tag(G,'Link')];
-      const b=await L.launch({geo,name:'g261g-'+gn,store:{ct_pool:'3',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':[{src:'cc',acct:'kunal2023',pgn:G,white:tag(G,'White'),black:tag(G,'Black'),wr:'win',tc:'blitz',date:Date.now()-3600000}]}}});
+      const b=await L.launch({geo:L.geoKey(geo),name:'g261g-'+gn,store:{ct_pool:'3',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':[{src:'cc',acct:'kunal2023',pgn:G,white:tag(G,'White'),black:tag(G,'Black'),wr:'win',tc:'blitz',date:Date.now()-3600000}]}}});
       await b.open();await b.tile('Review');await b.settle(800);let rec=[],p=null,err=null;
       try{await RV.toList(b);await b.settle(400);
         await b.page.evaluate(([k,e])=>{localStorage.setItem('ct_evalcache',JSON.stringify({[k]:Object.assign({},e,{at:Date.now()})}));},[fx.key,fx.entry]);

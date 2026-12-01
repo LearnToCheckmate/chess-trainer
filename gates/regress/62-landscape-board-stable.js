@@ -69,7 +69,7 @@ L.run(async()=>{
   const fresh={};
   for(const g of LAND){
     const tag='A@'+g.w+'x'+g.h;
-    const b=await L.launch({geo:{w:g.w,h:g.h,safe:''},name:'land-stable-'+g.w,store:{ct_pool:'3'}});
+    const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h,safe:''}),name:'land-stable-'+g.w,store:{ct_pool:'3'}});
     await b.open();
     const vp=await b.page.evaluate(()=>innerWidth+'x'+innerHeight);
     L.say(vp===g.w+'x'+g.h,tag+'0: the viewport really is landscape - a harness self-check, because every assertion below is about the branch `wide` selects and not about the app',{viewport:vp});
@@ -118,7 +118,7 @@ L.run(async()=>{
   // 375x730 the width-bound board is edge to edge (353.03 -> 375.03) and at 375x568 the height-bound one gives the bar's 22px (296 -> 272).
   for(const [geo,want,label] of [['short375',352.00 /* #550 a35: short portrait kept the bar beside (296). batch 13, his q29 answer (20 Nov 2026, 'The run's picks'), which reverses a35: playFit puts the bar above on a short upright phone vs the computer, so the height-bound board is 352 (measured in the #552 suite, 552-all.log) */,'375x568, where HEIGHT binds and the trim can actually move the board'],
                                  ['kunal730',375.03,"375x730, Kunal's own phone, where WIDTH binds"]]){
-    const b=await L.launch({geo,name:'land-stable-portrait-'+geo,store:{ct_pool:'3'}});
+    const b=await L.launch({geo:L.geoKey(geo),name:'land-stable-portrait-'+geo,store:{ct_pool:'3'}});
     await b.open();await liveGame(b);
     const pw=await boardW(b),po=await b.over();
     L.say(pw!==null&&Math.abs(pw-want)<0.05&&po.over<=0,

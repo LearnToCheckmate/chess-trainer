@@ -92,7 +92,7 @@ const reachable=(b,sel)=>b.page.evaluate((s)=>{
 
 L.run(async()=>{
   for(const g of [{k:'kunal730',label:'375x730'},{k:'se',label:'320x568'},{k:{w:390,h:844},label:'390x844'}]){
-    const b=await L.launch({geo:g.k,name:'devrow-'+g.label,store:{ct_pool:'3'}});
+    const b=await L.launch({geo:L.geoKey(g.k),name:'devrow-'+g.label,store:{ct_pool:'3'}});
     await b.home(); await b.settle(700);
 
     for(const [name,sel] of SELS){

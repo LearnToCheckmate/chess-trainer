@@ -371,7 +371,7 @@ async function rowsSettled(b,nAccts){
 }
 async function input(seed,n,geo,name,thin){
   const state={seed,hits:[],refuse:false,thin:thin||null};
-  const b=await L.launch({geo,store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name});
+  const b=await L.launch({geo:L.geoKey(geo),store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name});
   await stub(b,state);
   await b.open();
   await b.tile('Review'); await b.settle(1800);                 // account 1 arrives on the auto-fetch
@@ -430,7 +430,7 @@ function A18GEO(){const g=process.env.CT_G61_A18_GEO;if(!g)return {w:375,h:730,s
 async function blockA18(){
     const LIU='listubuser';let liHits=0;
     const state={seed:'b',hits:[],refuse:false,thin:{months:24,per:5}};
-    const b=await L.launch({geo:A18GEO(),store:{ct_ccuser:ACCTS[0],ct_liuser:LIU,ct_accts:'[]',ct_acctgames:'{}'},name:'mixed-source'});
+    const b=await L.launch({geo:L.geoKey(A18GEO()),store:{ct_ccuser:ACCTS[0],ct_liuser:LIU,ct_accts:'[]',ct_acctgames:'{}'},name:'mixed-source'});
     await stub(b,state);
     await b.ctx.route(/lichess\.org\/api\/games\/user\//,route=>{liHits++;const lines=[];
       for(let i=0;i<200;i++){const dd=String(1+i%27).padStart(2,'0');
@@ -496,7 +496,7 @@ async function blockA10(){
                   {n:41,expect:null,why:'one row above the legacy cap: the cheapest case where a row count is not a cap'},
                   {n:9,expect:null,why:'below any cap this app has shipped, so nothing is known to have been cut'}]){
     const rows=[];for(let i=0;i<t.n;i++)rows.push({src:'cc',acct:'me',pgn:PGN,white:'me',black:'opp'+i,wr:'win',tc:'blitz',date:Date.UTC(2026,7,1+(i%28),12,0,0)});
-    const b=await L.launch({geo:A10GEO(),name:'legacy-'+t.n,store:{ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows}}});
+    const b=await L.launch({geo:L.geoKey(A10GEO()),name:'legacy-'+t.n,store:{ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows}}});
     await b.open(); await b.tile('Review'); await b.settle(1200);
     const r=await READ(b);
     // #474 THE TAG IS BUILT FROM THE FIXTURE'S OWN FACTS AND NEVER FROM A CONSTANT SENTENCE.
@@ -731,7 +731,7 @@ async function blockA10(){
     const PGN='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2026.08.01"]\n[White "me"]\n[Black "opp"]\n[Result "1-0"]\n[TimeControl "180"]\n\n'+MOVES+'\n';
     for(const t of ROWS){
       const rows=[];for(let i=0;i<t.n;i++)rows.push({src:'cc',acct:'me',pgn:PGN,white:'me',black:'opp'+i,wr:'win',tc:'blitz',date:Date.UTC(2026,7,1+(i%28),12,0,0)});
-      const b=await L.launch({geo:{w:375,h:730,safe:''},name:'returning-'+t.n,
+      const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'returning-'+t.n,
         store:{ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows}}});
       await b.open(); await b.tile('Review'); await b.settle(1200);
       const r=await READ(b);
@@ -761,7 +761,7 @@ async function blockA10(){
   //    disagree the only sentence true of all of them names BOTH.
   {
     const state={seed:'b',hits:[],refuse:false,mixed:{thin:ACCTS[0],per:5,months:24,busyPer:60}};
-    const b=await L.launch({geo:{w:375,h:730,safe:''},store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'mixed-bounds'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'mixed-bounds'});
     await stub(b,state); await b.open();
     await b.tile('Review'); await b.settle(1800);                       // acct1 = thin, months-bound
     await b.page.locator('input[placeholder="Chess.com username"]').fill(ACCTS[1]);
@@ -821,7 +821,7 @@ async function blockA10(){
     const SPARSE=[[2023,11],[2024,1],[2024,6],[2025,2],[2025,9],[2026,3],[2026,8],[2026,9]];   // oldest first
     const PER=5, TAKEN=Math.min(GMONTHS,SPARSE.length);
     const state={seed:'b',hits:[],refuse:false,sparse:{list:SPARSE,per:PER}};
-    const b=await L.launch({geo:{w:375,h:730,safe:''},store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'sparse-8-over-28'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'sparse-8-over-28'});
     await stub(b,state); await b.open(); await b.tile('Review'); await b.settle(2200);
     const r=await READ(b); r.hitCount=state.hits.length;
     const tag='SPARSE '+SPARSE.length+' archive entries over 28 calendar months, '+PER+' games each';
@@ -881,7 +881,7 @@ async function blockA10(){
   {
     const PER=5, MONTHS=3, FAILM=NEWEST.y+'/'+String(NEWEST.m-1).padStart(2,'0');   // the middle month
     const state={seed:'b',hits:[],refuse:false,thin:{months:MONTHS,per:PER},fail:FAILM};
-    const b=await L.launch({geo:{w:375,h:730,safe:''},store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'gap-503-midwalk'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'gap-503-midwalk'});
     await stub(b,state); await b.open(); await b.tile('Review'); await b.settle(2200);
     const r=await READ(b); r.hitCount=state.hits.length;
     const tag='GAP: '+MONTHS+' months x '+PER+' with '+FAILM+' answering 503';
@@ -904,7 +904,7 @@ async function blockA10(){
   {
     const PER=5, MONTHS=3, EMPTYM=NEWEST.y+'/'+String(NEWEST.m-1).padStart(2,'0');
     const state={seed:'b',hits:[],refuse:false,thin:{months:MONTHS,per:PER},empty:EMPTYM};
-    const b=await L.launch({geo:{w:375,h:730,safe:''},store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'gap-empty-month'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'gap-empty-month'});
     await stub(b,state); await b.open(); await b.tile('Review'); await b.settle(2200);
     const r=await READ(b); r.hitCount=state.hits.length;
     const tag='GAP: '+MONTHS+' months x '+PER+' with '+EMPTYM+' answering 200 and an EMPTY games array';
@@ -927,7 +927,7 @@ async function blockA10(){
     const PGN='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2026.08.01"]\n[White "me"]\n[Black "opp"]\n[Result "1-0"]\n[TimeControl "180"]\n\n'+MOVES+'\n';
     const legacy=[];for(let i=0;i<40;i++)legacy.push({src:'cc',acct:'kunalold',pgn:PGN,white:'kunalold',black:'opp'+i,wr:'win',tc:'blitz',date:Date.UTC(2026,7,1+(i%28),12,0,0)});
     const state={seed:'b',hits:[],refuse:false,thin:{months:T1_MONTHS,per:THIN_PER}};
-    const b=await L.launch({geo:{w:375,h:730,safe:''},name:'legacy-plus-months',
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'legacy-plus-months',
       // #549 item (103): kunalold is stamped as fetched just now, so the once-a-day follow refresh (A24) leaves it alone and this
       // block still reads a legacy store beside one fetched account - which is its subject - and not a refreshed legacy store.
       store:{ct_ccuser:ACCTS[0],ct_accts:['cc:kunalold'],ct_acctgames:{'cc:kunalold':legacy},ct_acctfresh:{'cc:kunalold':{ok:Date.now(),at:Date.now()}}}});
@@ -986,7 +986,7 @@ async function blockA10(){
   {
     const EXACT_MONTHS=4, EXACT_PER=MIN_CAP/EXACT_MONTHS;          // 4 x 50 = 200, exactly the cap
     const state={seed:'b',hits:[],refuse:false,thin:{months:EXACT_MONTHS,per:EXACT_PER}};
-    const b=await L.launch({geo:{w:375,h:730,safe:''},store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'exact-cap-exhausted'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'exact-cap-exhausted'});
     await stub(b,state); await b.open(); await b.tile('Review'); await b.settle(2600);
     const r=await READ(b); r.hitCount=state.hits.length;
     const tag='EXACT CAP: '+EXACT_MONTHS+' entries x '+EXACT_PER+' = '+MIN_CAP+' games, the index exhausted and nothing left behind';
@@ -1060,7 +1060,7 @@ async function blockA10(){
   const keysOf=(r)=>{const ks=[];Object.keys(r.idbMap||{}).forEach(id=>(r.idbMap[id]||[]).forEach(g=>ks.push((g.src||'')+':'+(g.date||0)+':'+(g.white||'')+':'+(g.black||''))));return ks;};
   {
     const state={seed:'c',hits:[],refuse:false};
-    const b=await L.launch({geo:{w:375,h:730,safe:''},store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'merge-outage'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'merge-outage'});
     await stub(b,state);
     const r0=await refresh(b,state,{});
     // #549 item (32) THE BAD MORNING MOVED ONE MONTH NEWER, AND THE REASON IS THE FIX. The second walk used to put its 5 games in
@@ -1082,7 +1082,7 @@ async function blockA10(){
   }
   {
     const state={seed:'c',hits:[],refuse:false};
-    const b=await L.launch({geo:{w:375,h:730,safe:''},store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'merge-grow'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'merge-grow'});
     await stub(b,state);
     const tag='TC-R119 MERGE, A CLEAN NETWORK';
     const r0=await refresh(b,state,{});
@@ -1118,7 +1118,7 @@ async function blockA10(){
     const PGN='[Event "Live Chess"]\n[Site "Chess.com"]\n[White "me"]\n[Black "opp"]\n[Result "1-0"]\n\n'+MOVES+'\n';
     const mk=(i,day)=>({src:'cc',acct:'me',pgn:PGN,white:'me',black:'mig'+i,wr:'win',tc:'blitz',date:Date.UTC(2026,6,day,12,i%60,0)});
     const rows=[];for(let i=0;i<50;i++)rows.push(mk(i,1+(i%28)));
-    const b=await L.launch({geo:{w:375,h:730,safe:''},store:{ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows}},name:'migrate'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows}},name:'migrate'});
     await b.open();await b.tile('Review');await b.settle(1200);
     const r=await READ(b);const tag='TC-R120 MIGRATION, 50 games in localStorage from an earlier build';
     L.say(r.rows===50,'A21-0 vacuity '+tag+': the 50 stored games are on screen',{rows:r.rows});
@@ -1140,7 +1140,7 @@ async function blockA10(){
     // screen went on counting 400 while the store held 200 - and after a reload an account chip read 0. The writer's
     // RETURN VALUE is what the screen must show, and the account it could not keep must be said.
     const state={seed:'c',hits:[],refuse:false};
-    const b=await L.launch({geo:{w:375,h:730,safe:''},store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'store-full'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'store-full'});
     await b.ctx.addInitScript(()=>{try{Object.defineProperty(window,'indexedDB',{value:undefined,configurable:true});}catch(e){}});
     await stub(b,state);
     const r0=await refresh(b,state,{});
@@ -1171,7 +1171,7 @@ async function blockA10(){
     //    kept, because the walk said nothing about anything older than what it held). Bytes are the stub's response bodies.
     //    Nothing leaves the container: the same ctx.route stub as above answers every request.
     const state={seed:'c',hits:[],refuse:false};
-    const b=await L.launch({geo:{w:375,h:730,safe:''},store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'refresh-cost'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'refresh-cost'});
     await stub(b,state);
     let bytes=0;b.page.on('response',async(res)=>{if(!/api\.chess\.com/.test(res.url()))return;try{bytes+=(await res.body()).length;}catch(e){}});
     const months=(hs)=>hs.filter(h=>/games\/\d{4}\/\d{2}$/.test(h)).map(h=>h.slice(-7));
@@ -1229,7 +1229,7 @@ async function blockA10(){
     const state={seed:'c',hits:[],refuse:false};
     // #549 item (103): gateold is stamped as fetched just now, so the once-a-day follow refresh (A24) leaves it alone and this block's
     // OLDEST account still holds exactly its seeded games when the failure is injected (unstamped it is refreshed to 170 and A31-0 reds).
-    const b=await L.launch({geo:{w:375,h:730,safe:''},store:{ct_ccuser:ACCTS[0],ct_accts:[OLDID],ct_acctgames:{[OLDID]:oldRows()},ct_acctfresh:{[OLDID]:{ok:Date.now(),at:Date.now()}}},name:'idb-fail-'+cfg.kind+cfg.rw});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:[OLDID],ct_acctgames:{[OLDID]:oldRows()},ct_acctfresh:{[OLDID]:{ok:Date.now(),at:Date.now()}}},name:'idb-fail-'+cfg.kind+cfg.rw});
     await b.ctx.addInitScript(SEAM);await stub(b,state);
     const tag='TC-R143 A2-R5, '+cfg.rw+' '+(cfg.kind==='quota'?'QuotaExceededError':'UnknownError')+' on the write after a refresh, with '+OLD+' ('+OLDN+' games) held as the OLDEST account';
     const r0=await refresh(b,state,{});
@@ -1258,7 +1258,7 @@ async function blockA10(){
     // on which IndexedDB will not open used to load {} and present the held account with no games and no word about it; and
     // removing the account in that session deleted it from localStorage only, so its IndexedDB record came back next launch.
     const state={seed:'c',hits:[],refuse:true};
-    const b=await L.launch({geo:{w:375,h:730,safe:''},store:{ct_accts:[OLDID],ct_acctgames:{[OLDID]:oldRows()}},name:'idb-unreadable'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_accts:[OLDID],ct_acctgames:{[OLDID]:oldRows()}},name:'idb-unreadable'});
     await b.ctx.addInitScript(SEAM);await stub(b,state);
     const tag='TC-R144 A3-R5, IndexedDB will not open on a launch after the migration, with '+OLD+' ('+OLDN+' games) held';
     await b.open();await b.tile('Review');await b.settle(1200);
@@ -1300,7 +1300,7 @@ async function blockA10(){
     const BOX='cc:'+ACCTS[0];
     const boxRows=oldRows().slice(0,5).map(g=>({...g,acct:ACCTS[0],white:ACCTS[0]}));
     const state={seed:'c',hits:[],refuse:true};
-    const b=await L.launch({geo:{w:375,h:730,safe:''},store:{ct_ccuser:ACCTS[0],ct_accts:[OLDID,BOX],ct_acctgames:{[OLDID]:oldRows(),[BOX]:boxRows},ct_acctcap:{[OLDID]:'months',[BOX]:'all'},ct_acctfresh:{[OLDID]:{ok:Date.now(),at:Date.now()}}},name:'idb-unread-store'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:[OLDID,BOX],ct_acctgames:{[OLDID]:oldRows(),[BOX]:boxRows},ct_acctcap:{[OLDID]:'months',[BOX]:'all'},ct_acctfresh:{[OLDID]:{ok:Date.now(),at:Date.now()}}},name:'idb-unread-store'});
     await b.ctx.addInitScript(SEAM);await stub(b,state);
     const tag='TC-R174 B1-F/B2-F, a box-account fetch on a launch whose IndexedDB will not open, with '+OLD+' (bound months) and '+ACCTS[0]+' (bound all) held';
     const LSR=()=>b.page.evaluate(()=>{const j=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return 'unparsable';}};return {accts:j('ct_accts'),cap:j('ct_acctcap'),g:localStorage.getItem('ct_acctgames'),m:localStorage.getItem('ct_acctgames_migrated')};});
@@ -1337,7 +1337,7 @@ async function blockA10(){
     const FA='gatefollowa',FC='gatefollowc',FAID='cc:'+FA,FCID='cc:'+FC,HR=3600e3,NOW=Date.now(),DELAY=4000;
     const held=(who)=>[30,29,28].map(d=>({src:'cc',acct:who,pgn:'[Event "Live Chess"]\n[Site "Chess.com"]\n[White "'+who+'"]\n[Black "'+who+'_held'+d+'"]\n[Result "1-0"]\n\n'+MOVES+'\n',white:who,black:who+'_held'+d,wr:'win',tc:'blitz',date:Date.UTC(2026,7,d,12,0,0)}));
     const state={seed:'c',hits:[],refuse:false};
-    const b=await L.launch({geo:{w:375,h:730,safe:''},store:{ct_accts:[FAID,FCID],ct_acctgames:{[FAID]:held(FA),[FCID]:held(FC)},ct_acctfresh:{[FCID]:{ok:NOW-50*HR,at:NOW-50*HR},[FAID]:{ok:NOW-2*HR,at:NOW-2*HR}}},name:'remove-mid-walk'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_accts:[FAID,FCID],ct_acctgames:{[FAID]:held(FA),[FCID]:held(FC)},ct_acctfresh:{[FCID]:{ok:NOW-50*HR,at:NOW-50*HR},[FAID]:{ok:NOW-2*HR,at:NOW-2*HR}}},name:'remove-mid-walk'});
     await stub(b,state);
     const asked=[];   // month requests as they ARRIVE (the stub records a hit only when the held request reaches it)
     await b.ctx.route(/api\.chess\.com.*games\/\d{4}\/\d{2}$/,async(route)=>{asked.push(route.request().url().replace('https://api.chess.com/pub/player/',''));await new Promise(r=>setTimeout(r,DELAY));await route.fallback();});
@@ -1435,7 +1435,7 @@ async function blockA10(){
   const sweep=GEOS7;
   for(const g of sweep){
     const state={seed:'c',hits:[],refuse:false};
-    const b=await L.launch({geo:{w:g.w,h:g.h,safe:''},store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'fit-'+g.w+'x'+g.h});
+    const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'fit-'+g.w+'x'+g.h});
     await stub(b,state); await b.open(); await b.tile('Review'); await b.settle(1800);
     const m=await b.page.evaluate(()=>{
       const rows=[...document.querySelectorAll('[data-ct="game-row"]')];
@@ -1504,7 +1504,7 @@ async function blockA10(){
   {
     const PER=5, MONTHS=3, FAILM=NEWEST.y+'/'+String(NEWEST.m-1).padStart(2,'0');
     const state={seed:'b',hits:[],refuse:false,thin:{months:MONTHS,per:PER},fail:FAILM};
-    const b=await L.launch({geo:{w:375,h:730,safe:''},store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'gap-recovered'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'gap-recovered'});
     await stub(b,state); await b.open(); await b.tile('Review'); await b.settle(2200);
     const r1=await READ(b);
     const tag='RECOVERED: '+MONTHS+' months x '+PER+' with '+FAILM+' answering 503, then 200 after a reload';

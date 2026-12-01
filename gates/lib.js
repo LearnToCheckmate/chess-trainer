@@ -823,6 +823,19 @@ async function acctGames(page){
 // so a renamed key cannot silently make a branch unreachable. Every GEOS entry has its own w x h (geoIs-selftest in
 // gates/audit/r19-phone-geometry.sh checks it), so geoIs(k,320,568) is true exactly when k is the key the old k==='se' named; a value that
 // is not a key string (an object, 'land', undefined) is false, as the old string comparison was.
+/* #554 B3, item 111 part (2) WORK IN PROGRESS (jobs/entry-two-the-coverage-ratchet-2026-10-10): geoKey(geo) is the GEOS NAME of a
+   geometry. A name passes through; an inline {w,h,safe,screen} object resolves to the GEOS key with the same w, h, safe and screen.
+   NOT YET DONE: the names for the inline sizes the gates use are not added, so an object with no matching key is RETURNED AS IT IS and
+   launch() still takes it - nothing refuses an inline geometry yet, and no gate's launch changes. The gates' launch calls already go
+   through it (wrapped mechanically), so the next step is the GEOS names and then the refusal in launch().
+   WHY IT RETURNS EVERY OBJECT UNCHANGED FOR NOW: resolving one to a key changes its COVERAGE token (inline:375x730 -> kunal730), which the
+   coverage ratchet (gates/coverage-pins.tsv) reads as NARROWER until it learns that a key of the same w x h covers an inline:WxH token.
+   geoKeyOf is the resolver for that next step; geoKey is a pure pass-through until then. */
+function geoKey(geo){return geo;}
+function geoKeyOf(geo){if(geo==null||typeof geo==='string')return geo;if(typeof geo!=='object')return geo;
+  const sc=(a,b)=>(!a&&!b)||(!!a&&!!b&&a.w===b.w&&a.h===b.h);
+  for(const k of Object.keys(GEOS)){const g=GEOS[k];if(g.w===geo.w&&g.h===geo.h&&(g.safe||'')===(geo.safe||'')&&sc(g.screen,geo.screen))return k;}
+  return geo;}
 const geoIs=(geo,w,h)=>{if(typeof geo!=='string'||!Object.prototype.hasOwnProperty.call(GEOS,geo))return false;const g=GEOS[geo];return g.w===w&&g.h===h;};
 const HOME_SCREEN_APP={geo:{w:375,h:761,safe:'',label:'375x812 Home Screen app: 761 layout viewport, the 812 shell, real insets 51/31'},screen:{w:375,h:812},realInsets:'51,31',store:{ct_fullh:'1'}};
-module.exports={geoIs,HOME_SCREEN_APP,coverageRecord,coverageLine,gameOverArms,gameOverLine,launch,serve,say,note,done,run,GEOS,TA7,ROOT,SHOTS,NET_NOISE,observedInputs,GRADES,INK_RECT,acctGames,readReview};
+module.exports={geoKey,geoKeyOf,geoIs,HOME_SCREEN_APP,coverageRecord,coverageLine,gameOverArms,gameOverLine,launch,serve,say,note,done,run,GEOS,TA7,ROOT,SHOTS,NET_NOISE,observedInputs,GRADES,INK_RECT,acctGames,readReview};

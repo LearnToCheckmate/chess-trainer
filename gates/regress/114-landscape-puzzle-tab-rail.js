@@ -20,7 +20,7 @@ const L=require('../lib');
 const SIZES=[[761,375],[730,375],[844,390],[667,375]];
 L.run(async()=>{
   for(const [W,H] of SIZES){const tag=W+'x'+H;
-    const b=await L.launch({geo:{w:W,h:H,safe:''},name:'pzrail-'+W});await b.open();
+    const b=await L.launch({geo:L.geoKey({w:W,h:H,safe:''}),name:'pzrail-'+W});await b.open();
     let ok=true;try{await b.tile('Puzzles');await b.settle(900);try{await b.tapText(/^(▶ )?(Continue|Start|Solve|Next puzzle)/i,{wait:900});}catch(e){}await b.settle(900);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,120));}
     const m=ok?await b.page.evaluate(()=>{const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8/.test(d.style.gridTemplateColumns)).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
       const tb=document.querySelector('[data-ct="tabbar"]');const t=tb?tb.getBoundingClientRect():null;

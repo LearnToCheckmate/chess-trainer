@@ -32,7 +32,7 @@ const read=(b)=>b.page.evaluate(()=>{const q=s=>{const e=document.querySelector(
     titles:bd?[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom<=bd.top+0.5&&/^(Game review|Analysis)$/.test((e.innerText||'').trim());}).length:-1};});
 L.run(async()=>{
   for(const G of GEOS){const tag=G.label||G.g;
-    const b=await L.launch({geo:G.g,name:'stream-'+tag,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch({geo:L.geoKey(G.g),name:'stream-'+tag,store:{ct_pool:'3'}});await b.open();
     let ok=true;try{await R.importPgn(b,R.PGN_OPERA);await b.tapText(/^Start review ›$/,{wait:900});await R.goPly(b,19);await b.settle(900);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,140));}
     const m=ok?await read(b):null;
     L.say(ok&&!!m&&!!m.board,tag+': TC-R192 DENOMINATOR the review is at 10.Nxb5 and the board is measured',m&&m.board);

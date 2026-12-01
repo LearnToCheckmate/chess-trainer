@@ -27,7 +27,7 @@ const SIZES=[[1920,970],[1440,780],[1366,648],[1280,600],[960,970],[820,1180],['
 L.run(async()=>{
   for(const sz of SIZES){
     const geo=typeof sz[0]==='string'?sz[0]:{w:sz[0],h:sz[1],safe:'',label:sz[0]+'x'+sz[1]};const tag=geo.label||geo;
-    const b=await L.launch({geo,name:'home141'});await b.open();await b.settle(1500);
+    const b=await L.launch({geo:L.geoKey(geo),name:'home141'});await b.open();await b.settle(1500);
     const m=await b.page.evaluate(()=>{const tiles={};for(const w of ['Discover','Puzzles','Review','Play']){const e=[...document.querySelectorAll('div')].find(d=>d.children.length===0&&d.textContent.trim()===w&&d.getBoundingClientRect().width>0);if(e){const r=e.getBoundingClientRect();tiles[w]={cx:Math.round((r.left+r.right)/2),cy:Math.round((r.top+r.bottom)/2)};}}
       /* found from the tiles, not from the hooks this build adds (#432): the column is the nearest ancestor of the Discover tile with a max-width,
          the scroller the nearest ancestor that is position:fixed */
@@ -47,7 +47,7 @@ L.run(async()=>{
   // column, centred, on any window wider than 660. Found by words: the tile labels and the tab labels.
   for(const sz of [[1920,970],[1440,780],[1280,600],['kunal761']]){
     const geo=typeof sz[0]==='string'?sz[0]:{w:sz[0],h:sz[1],safe:'',label:sz[0]+'x'+sz[1]};const tag=geo.label||geo;
-    const b=await L.launch({geo,name:'disc141'});await b.open();let ok=true;try{await b.tile('Discover');}catch(e){ok=false;}await b.settle(1500);
+    const b=await L.launch({geo:L.geoKey(geo),name:'disc141'});await b.open();let ok=true;try{await b.tile('Discover');}catch(e){ok=false;}await b.settle(1500);
     const m=await b.page.evaluate(()=>{const lab=(w)=>[...document.querySelectorAll('div,span')].filter(d=>d.children.length===0&&(d.textContent||'').trim()===w&&d.getBoundingClientRect().width>0);
       const tile=lab('Endgames')[0];const tabs=['Home','Discover','Puzzles','Review','Play'].map(w=>{const e=[...document.querySelectorAll('button')].find(x=>(x.innerText||'').trim()===w&&x.getBoundingClientRect().width>0&&x.getBoundingClientRect().top>innerHeight-90);return e?e.getBoundingClientRect():null;});
       return {vw:innerWidth,vh:innerHeight,endB:tile?Math.round(tile.getBoundingClientRect().bottom):null,tabT:tabs[0]?Math.round(tabs[0].top):null,tabL:tabs[0]?Math.round(tabs[0].left):null,tabR:tabs[4]?Math.round(tabs[4].right):null};});
@@ -61,7 +61,7 @@ L.run(async()=>{
   // list button above the tab bar.
   for(const sz of [[1920,970],['kunal761']]){
     const geo=typeof sz[0]==='string'?sz[0]:{w:sz[0],h:sz[1],safe:'',label:sz[0]+'x'+sz[1]};const tag=geo.label||geo;
-    const b=await L.launch({geo,name:'lists141'});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'lists141'});await b.open();
     const widest=()=>b.page.evaluate(()=>{let w=0,l=0,r=0;for(const d of document.getElementById('root').querySelectorAll('button')){const q=d.getBoundingClientRect();if(q.top>innerHeight-80||q.height<=40)continue;if(q.width>w&&q.width<innerWidth-2){w=q.width;l=q.left;r=q.right;}}return {w:Math.round(w),c:Math.round((l+r)/2),vw:innerWidth};});
     let ok=true,op=null,rm=null;try{await b.tile('Discover');await b.settle(800);await b.tapText(/^Openings$/,{wait:900});op=await widest();await b.tile('Puzzles');await b.settle(900);rm=await widest();}catch(e){ok=false;}
     L.say(ok&&!!op&&!!rm&&op.w>0&&rm.w>0,tag+': TC-R217 PRECONDITION the Openings list and the Puzzles roadmap opened, their rows read',{op,rm});

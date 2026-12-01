@@ -497,7 +497,7 @@ async function fingerDrag(b,x,y0,y1){
 for(const geo of GEOS){
   // ── A: INSTRUMENT VALIDATION. Assert the state was reached and the mechanism is as claimed, BEFORE B. ───
   {
-    const b=await L.launch({geo,name:'74A-'+geo});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'74A-'+geo});await b.open();
     L.note(geo+': bundle stamp in the page = '+(await b.stamp()));
     const o=await openHeld(b,'Openings',4);
     L.say(o.ok,'74 A1a ['+geo+'] the intro card opens on a named lesson row ('+o.name+')',o);
@@ -532,7 +532,7 @@ for(const geo of GEOS){
   // ── B and C: the headline over a RANGE of lessons, and the consequence by a real tap ────────────────────
   let measured=0,lost=0,reachingTheBar=0,capBound=0;const lostDetail=[];
   for(const ls of LESSONS){
-    const b=await L.launch({geo,name:'74B-'+geo+'-'+ls.group+ls.row});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'74B-'+geo+'-'+ls.group+ls.row});await b.open();
     const o=await openHeld(b,ls.group,ls.row);
     if(!o.ok){L.say(false,'74 B0 ['+geo+'] could not reach '+ls.group+' row '+ls.row+' - a state this gate asserts over must be reachable, so this is a RED and not a skip',o);await b.close();continue;}
     L.say(ls.name.test(o.name||''),'74 B0b ['+geo+'] '+ls.group+' row '+ls.row+' is still '+ls.name+' ('+o.name+') - if the lesson list is reordered this gate must say so rather than silently measure another card',{got:o.name});
@@ -716,7 +716,7 @@ for(const geo of GEOS){
 // D RUNS ONLY WHERE THE PANEL ACTUALLY SCROLLS, because where it does not there is no gesture to hold and the
 // assertion would be a positive control. That is reported as a NOTE, never credited as a PASS.
 for(const geo of GEOS){
-  const b=await L.launch({geo,name:'74D-'+geo});await b.open();
+  const b=await L.launch({geo:L.geoKey(geo),name:'74D-'+geo});await b.open();
   const o=await openPlain(b,'Openings',43);   // #549 item (65): was 45 until the duplicate Petrov row above it was removed; 43 since #550 a13 removed a row above it. NOT openHeld: its click would hold the card and void D2
   if(!o.ok){L.say(false,'74 D0 ['+geo+'] could not reach Openings row 43 (Petroff) for the hold-on-scroll check',o);await b.close();continue;}
   // #550 a13: block D had NO name check, so when a13 removed a row above it the block silently opened Pirc Defense (no scroll room) and only
@@ -983,7 +983,7 @@ L.say(VACUOUS.length<GEOS.length,
  const CARDS=[['Openings',/^Petroff/,{w:320,h:568,safe:''},'320x568'],['Gambits',/^King'?s Gambit/,{w:320,h:568,safe:''},'320x568'],
               ['Gambits',/^Albin/,{w:320,h:568,safe:''},'320x568'],['Openings',/^Italian/,{w:730,h:375,safe:''},'730x375']];
  for(const [grp,re,geo,gn] of CARDS){const tag='TC-LS-047 '+String(re).replace(/[\/^]/g,'').replace("'?","'")+' @'+gn;
-  const b=await L.launch({geo,name:'ls047-'+gn});await b.open();let ok=true;
+  const b=await L.launch({geo:L.geoKey(geo),name:'ls047-'+gn});await b.open();let ok=true;
   try{await DL.group(b,grp);await DL.openRow(b,re);await b.settle(700);}catch(e){ok=false;}
   const m=ok?await b.page.evaluate(()=>{const got=[...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim()));if(!got)return null;
     const card=got.parentElement,r=got.getBoundingClientRect(),c=card.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);

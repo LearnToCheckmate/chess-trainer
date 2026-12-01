@@ -22,7 +22,7 @@ const GEO_ALL={kunal761:'kunal761','375x667':{w:375,h:667,safe:'',label:'375x667
 const GEOS=(process.env.CT_G125_GEOS||'kunal761,375x667').split(',').filter(k=>GEO_ALL[k]).map(k=>[k,GEO_ALL[k]]);
 L.run(async()=>{
   for(const [nm,go] of SCREENS)for(const [gn,geo] of GEOS){const tag=gn+' '+nm;
-    const b=await L.launch({geo,name:'idle-wake-'+gn,store:{ct_pool:'3'}});await b.open();let ok=true;try{await go(b);await b.settle(1500);}catch(e){ok=false;}
+    const b=await L.launch({geo:L.geoKey(geo),name:'idle-wake-'+gn,store:{ct_pool:'3'}});await b.open();let ok=true;try{await go(b);await b.settle(1500);}catch(e){ok=false;}
     const fresh=await bw(b);
     await b.page.evaluate(()=>{const root=document.getElementById('root');const d=document.createElement('div');d.id='ct-idle-wake-kick';d.style.cssText='height:120px;flex:0 0 120px';root.firstElementChild.prepend(d);});
     await b.page.waitForTimeout(2500);const shrunk=await bw(b);
