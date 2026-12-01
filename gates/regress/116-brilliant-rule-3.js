@@ -44,8 +44,11 @@ L.run(async()=>{
    L.say(!!a2&&a2.ok===true,'TC-R194b A0 PRECONDITION rule 2 calls 1.Kf1 Brilliant at loss 200, +3 after (the 220 cap)',pick(a2));
    L.say(!!a3&&a3.ok===false&&a3.lossWin>=8.2096,'TC-R194b A1 rule 3 does not: it costs '+(a3&&a3.lossWin)+' points of win chance, an Inaccuracy',pick(a3));
    L.say(!!a0&&a0.ok===true&&a0.lossWin===0,'TC-R194b A2 the same move at loss 0 IS Brilliant under rule 3 (lossWin '+(a0&&a0.lossWin)+')',pick(a0));
-   const ax=G(HANG,'g1','f1',200,3.0,5.0,null,3,{lossWin:4.0}).g;
-   L.say(!!ax&&ax.ok===true&&ax.lossWin===4,'TC-R194b A3 a lossWin handed in by the review (sfGradePly\'s _wd) is the one read: 4.0 passes',pick(ax));}
+   /* RE-PINNED #554 B3 item 69, his q20 answer A: clause A's line is the top of the Excellent band, 3.6754 (BRIL_A_LOSS), so the handed-in
+      lossWin that passes is 3.0 and 4.0 (Good) is now refused - both sides of the new line. */
+   const ax=G(HANG,'g1','f1',200,3.0,5.0,null,3,{lossWin:3.0}).g,ay=G(HANG,'g1','f1',200,3.0,5.0,null,3,{lossWin:4.0}).g;
+   L.say(!!ax&&ax.ok===true&&ax.lossWin===3,'TC-R194b A3 a lossWin handed in by the review (sfGradePly\'s _wd) is the one read: 3.0 passes',pick(ax));
+   L.say(!!ay&&ay.ok===false&&ay.lossWin===4&&E.BRIL_A_LOSS===E.CLS_BANDS[1][0]&&E.BRIL_A_LOSS===3.6754,'TC-R194b A4 and 4.0, a Good move\'s loss, is not Brilliant: clause A\'s line is the top of the Excellent band, 3.6754 (BRIL_A_LOSS '+E.BRIL_A_LOSS+')',pick(ay));}
 
   // ── B. A PIECE SAVED IS NOT A PIECE OFFERED (originPre) ──────────────────────────────────────────────────────────────────────
   // Knight d4 attacked by the e5 pawn and bishop c4 by the b5 pawn: 1.Nf3 saves the knight and leaves the bishop, which was lost anyway.

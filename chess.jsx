@@ -2955,7 +2955,12 @@ const BRIL_NEEDED=7.0;   // condition 4: a next best at or above this leaves the
    move: gapWin), and K (a counter-capture under a forking check). On the design's numbers it takes 33 of chess.com's 33 Brilliants in
    his 42 saved reviews with 12 to 15 extras. Its switch is on the menu's New features section (NEW_FEATURES, 'bril-rule'):
    ct_bril_rule='1' turns it off (the rule the app graded by before), '2' keeps the #549 rule for one device. */
-const BRIL_A=8.2096;     // clause A, E and K: the top of the Good band (CLS_BANDS[2][0]) in win percent
+const BRIL_A=8.2096;     // clauses E and K: the top of the Good band (CLS_BANDS[2][0]) in win percent
+/* #554 B3, item 69, his q20 answer A (the strict dial; docs/run-answers ... build__1796085192000-q20): CLAUSE A IS NEVER WORSE THAN EXCELLENT -
+   a Brilliant loses less win chance than the top of the Excellent band (CLS_BANDS[1][0], 3.6754), not the Good band's 8.2096. Measured on
+   the 42 saved reviews: chess.com's 33 Brilliants all kept (the most any of them loses is 3.4), the extras 16 -> 9 (22.f3, 11...Nb3,
+   13.Qf3, 38...Kb5, 17.Bxh7+, 10...Nxe5 and 14...a6 leave, each 4.22 to 7.08); his 196 games 125 fires -> 106. E and K keep BRIL_A. */
+const BRIL_A_LOSS=3.6754;
 const BRIL_RULE_DEFAULT=3;
 // #550 jobs/suite-never-asserts-after-a-success-2026-09-27 theFix (4): the lesson bank celebration's auto-clear delay, as a test seam.
 // ct_celebrate_ms unset -> 2800 (shipped behaviour); '0' -> never auto-clear, so a gate can assert on the state after the success; any other positive number -> that delay.
@@ -3216,7 +3221,7 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
   const isSac3=sac>=2;
   const cap=(isSac3&&evAfter>=1.2)?220:90;
   const needed=rule===3?true:(evNext==null||evNext<BRIL_NEEDED);
-  const ok=rule===3?(isSac3 && loss<cap && lossWin<BRIL_A && evAfter>=BRIL_FLOOR):rule===2?(loss<cap && isSac && evAfter>=BRIL_FLOOR && needed):(loss<cap && isSac && evAfter>=0.8 && evBefore>-1.0 && evBefore<4.5);
+  const ok=rule===3?(isSac3 && loss<cap && lossWin<BRIL_A_LOSS && evAfter>=BRIL_FLOOR):rule===2?(loss<cap && isSac && evAfter>=BRIL_FLOOR && needed):(loss<cap && isSac && evAfter>=0.8 && evBefore>-1.0 && evBefore<4.5);
   return {ok, rule, lossWin:lossWin==null?null:Math.round(lossWin*100)/100, gapWin:gapWin==null?null:(gapWin===Infinity?null:Math.round(gapWin*100)/100), hangAge, originPre, chk:chkV, hang:Math.round(hang*10)/10, hangT, hangSq, loss:Math.round(loss), sac:Math.round(sac*10)/10, given:Math.round(given*10)/10, evAfter:Math.round(evAfter*100)/100, evBefore:Math.round(evBefore*100)/100, cap, isSac:rule===3?isSac3:isSac,
     needed, evNext:evNext==null?null:Math.round(evNext*100)/100, arm, gT, gSq, capT, sacLand:Math.round(sacLand*10)/10, escape, take};   // sacLand: the landing-square arm alone, which is the whole of the pre-#549 measure
 }
