@@ -1914,6 +1914,34 @@ JS
   st CV3-an-ABSENT-coverage-register-withholds-it-too "$(grep -c '^  COVFALL="NOREGISTER"; echo' "$SF")" 1
   st CV4-the-real-register-holds-against-the-log-it-was-recorded-from "$(node "$SG/coverage-ratchet.js" check "$SG/coverage-pins.tsv" "$SG/../claude/agents/gatelogs/553c-all.log" >/dev/null 2>&1; echo $?)" 0
   st CT9-every-run-writes-the-ct-environment-line "$(grep -c '^echo "ct environment: \$(printf' "$SF")" 1
+  # SC1-SC4 [#554, jobs/a-control-set-can-score-full-marks-with-its-own-subject-deleted-2026-10-02, gap 1 (the TC-RS-002b port)]:
+  # THE SELF-COPY PRELUDE ABOVE IS EXERCISED, NOT READ. Until this arm, `gates.sh --selftest` scored full marks with that block
+  # deleted (429/0 both ways, measured by the orchestrator's checker on 15 Nov). A stub is built from THIS FILE's real block, cut
+  # out by its own first and last lines (the CT_GATES_SELFCOPY unlink and the closing esac), then: say which file ran, sleep 2,
+  # print a footer. 1s in, the stub is REWRITTEN IN PLACE (same inode, `cat >`) with 30 junk lines above the sleep. Run from its
+  # self-copy, the run never sees the edit; run from the file itself, bash resumes at its old byte offset inside the junk and
+  # prints 'command not found' (the #461 failure, reproduced in miniature). SC1 the real block protects; SC2 and SC3 are its
+  # controls, which MUST read corrupted: CT_GATES_NO_COPY=1, and the stub with the block cut out; SC4 nothing is left behind.
+  # SUBJECT REMOVED [CLAUDE.md, a new control set is run against the tree with its own subject removed]: this file with the self-copy
+  # block cut out, run as gates/.gates-run-ctlsc.sh --selftest on 2026-12-01: 478/2, SC0 (no block found) and SC1 (CORRUPTED) red, SC2-SC4
+  # green; the real file 480/0.
+  sc_blk="$(awk '/^if \[ -n "\$\{CT_GATES_SELFCOPY:-\}" \] && \[ "\$0" = "\$CT_GATES_SELFCOPY" \]/{on=1} on{print} on&&/^esac$/{exit}' "$SF")"
+  sc_run(){ # $1 = with|without the block, $2 = extra env (or empty); prints PROTECTED or CORRUPTED, and leftovers
+    local d="$ST_T/sc$$-$1-${2:-none}"; d="${d//=/_}"; mkdir -p "$d"; local f="$d/gates.sh"
+    { echo '#!/bin/bash'; [ "$1" = with ] && printf '%s\n' "$sc_blk"; echo 'echo "RAN_AS=$(basename "$0")"'; echo 'sleep 2'; echo 'echo SC-FOOTER-OK'; } > "$f"
+    ( if [ -n "${2:-}" ]; then env "$2" bash "$f" sc-arg; else bash "$f" sc-arg; fi ) > "$d/out" 2>&1 &
+    local pid=$!; sleep 1
+    { echo '#!/bin/bash'; [ "$1" = with ] && printf '%s\n' "$sc_blk"; for i in $(seq 1 30); do echo "sc_junk_line_${i}_xxxxxxxxxxxxxxxxxxxxxxxx"; done; echo 'echo "RAN_AS=$(basename "$0")"'; echo 'sleep 2'; echo 'echo SC-FOOTER-OK'; } > "$f.new"; cat "$f.new" > "$f"; rm -f "$f.new"
+    wait "$pid" 2>/dev/null
+    if grep -q '^SC-FOOTER-OK$' "$d/out" && ! grep -q 'command not found' "$d/out" && grep -q '^RAN_AS=\.gates-run-self-' "$d/out"; then echo PROTECTED; else echo CORRUPTED; fi
+    echo "LEFT=$(ls -a "$d" | grep -c '^\.gates-run-')"
+  }
+  st SC0-the-self-copy-block-was-cut-out-of-this-file "$( [ -n "$sc_blk" ] && printf '%s\n' "$sc_blk" | grep -q 'exec env CT_GATES_SELFCOPY=' && echo yes || echo no )" yes
+  sc_a="$(sc_run with '')"; sc_b="$(sc_run with CT_GATES_NO_COPY=1)"; sc_c="$(sc_run without '')"
+  st SC1-a-mid-run-edit-cannot-reach-a-run-from-its-self-copy "$(printf '%s\n' "$sc_a" | head -1)" PROTECTED
+  st SC2-control-CT_GATES_NO_COPY-1-is-corrupted-by-the-same-edit "$(printf '%s\n' "$sc_b" | head -1)" CORRUPTED
+  st SC3-control-the-block-cut-out-is-corrupted-by-it "$(printf '%s\n' "$sc_c" | head -1)" CORRUPTED
+  st SC4-and-the-self-copy-leaves-nothing-behind "$(printf '%s\n' "$sc_a" | sed -n '2p')" LEFT=0
   echo "SELFTEST $st_p pass / $st_f fail"
   [ "$st_f" -eq 0 ] || exit 1
   exit 0
