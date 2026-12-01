@@ -2,8 +2,8 @@
 //   PER CONTROL ROW (TC-INV-02a..g, #423), 3 THE ICON SIZE SET (TC-INV-03, 03b, 03c, #423) AND 4 NO TEXT CUT BY ITS OWN CLIPPING ANCESTOR (4, 4b).
 //   [#554, jobs/widen-the-input-space part (e): this line read 'INVARIANT 4' alone from the gate's first version, and all three visual
 //   invariants have run here since #423 and #545. KNOW ITS GEOMETRIES: se, kunal730 and short375 (ALL_GEOS below) - NOT his kunal761.
-//   Measured at #554 (CT_INV_GEOS=kunal761, trial 70bd81b282ba, 131 s alone at load 7): 113 pass, 1 red - TC-INV-03's 375 set gains
-//   17 there, a glyph on Home's dev row that the 730 page leaves below the fold. Adding kunal761 waits on
+//   Measured at #554 (CT_INV_GEOS=kunal761, trial 949cc16e8ff6, 131 s at load 7): 113 pass, 1 red - TC-INV-03's 375 set gains
+//   17 there (which glyph is not yet traced; it is not in the 730 page's set). Adding kunal761 waits on
 //   jobs/gate-26-runs-at-846-of-its-900-seconds-make-it-finish-well-inside-its-limit-2026-11-25, since another 131 s does not fit.]
 // ── TC-INV CASE IDS ARE EMITTED BY THIS GATE, AND THIS COMMENT IS THE REASON ─────────────────────────
 //   [#553, jobs/five-of-ten-423-spec-items-are-not-singular-2026-09-27: four claims that shared an id now carry their own -
