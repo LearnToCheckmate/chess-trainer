@@ -3007,7 +3007,7 @@ function brilCheckArm(pos,pl,g2,mc){
    (the recapture on the same square included). Free when SOME capture has back <= won. Material only: a mate after the capture is the
    point of a brilliancy (16.Qb8+ Nxb8 17.Rd8#) and is never counted as the taker's loss. Returns {free, won, back, by} for the capture
    that costs the taker least; free with back 0 when there is no capture at all (nothing to refuse). */
-function brilTakeFree(g2,r,c){
+function brilTakeFree(g2,r,c,basePos){
   const tgt=g2&&g2.board[r]&&g2.board[r][c];const none={free:true,won:0,back:0,by:null};if(!tgt)return none;
   let caps;try{caps=getLegal(g2).filter(m=>m&&m.tr===r&&m.tc===c);}catch(e){return none;}
   if(!caps.length)return none;
@@ -3017,11 +3017,39 @@ function brilTakeFree(g2,r,c){
     for(const m of L){const q=g.board[m.tr]&&g.board[m.tr][m.tc];if(!q||q.c===side||q.t==='k')continue;let g4=null;try{g4=makeMove({...g,turn:side},m);}catch(e){g4=null;}if(!g4)continue;
       let v=0;try{v=(SEEVAL[q.t]||0)-seeSq(g4,m.tr,m.tc,g4.turn);}catch(e){v=0;}const k=m.fr*512+m.fc*64+m.tr*8+m.tc;if(!o.has(k)||o.get(k)<v)o.set(k,v);}
     return o;};
-  const pre=gainsIn(g2,me);
+  const pre=basePos?gainsIn({...basePos,turn:me},me):gainsIn(g2,me);   // #554 B3 item 69: with basePos, a threat the MOVE created is charged to the take
   for(const cm of caps){let g3;try{g3=makeMove(g2,cm);}catch(e){g3=null;}if(!g3)continue;
     let back=0;try{for(const [k,v] of gainsIn(g3,me)){if(pre.has(k)&&pre.get(k)>=v)continue;if(v>back)back=v;}}catch(e){back=0;}
     if(!best||back<best.back)best={free:back<=won,won,back,by:rc2sq(cm.fr,cm.fc)};}
   return best||none;
+}
+/* #554 B3, item 69 (jobs/one-brilliant-rule-with-its-sentence-replaces-twelve-items-2026-11-03; docs/run-answers
+   orchestrator-B15-Q11-RULING-2026-12-01, its named case 184628225358 16.exf4, which Chess.com grades Great, not Brilliant): A PIECE LEFT
+   EN PRISE IS NOT GIVEN WHEN THE MOVE ATTACKS SOMETHING AS VALUABLE IN RETURN. 16.exf4 takes the rook and leaves the queen on d1 to the f3
+   bishop, but the pawn now on f4 attacks Black's queen on g5: Bxd1 fxg5 is a queen for a queen, so the queen was never offered.
+   brilTakeFree cannot see it, rightly by its own rule (fxg5 was a threat before the take, so the take did not cause it). This asks the
+   board instead: the most the mover could win with one capture after its move, on a target it could not win before the move (seeSq
+   pricing, value less what the recapture takes back). 21.Rxa8 (Chess.com Brilliant) threatens nothing of the queen's worth and keeps
+   its hanging queen; the landing arm is not asked. */
+function brilNewThreat(pos,g2,mc){
+  const gains=(g)=>{const o=new Map();let L=[];try{L=getLegal({...g,turn:mc,ep:g.turn===mc?g.ep:null});}catch(e){L=[];}
+    for(const m of L){const q=g.board[m.tr]&&g.board[m.tr][m.tc];if(!q||q.c===mc||q.t==='k')continue;let g4=null;try{g4=makeMove({...g,turn:mc},m);}catch(e){g4=null;}if(!g4)continue;
+      let v=0;try{v=(SEEVAL[q.t]||0)-seeSq(g4,m.tr,m.tc,g4.turn);}catch(e){v=0;}const k=m.tr*8+m.tc;if(!o.has(k)||o.get(k)<v)o.set(k,v);}
+    return o;};
+  const out=[];let before;try{before=gains(pos);}catch(e){before=new Map();}
+  try{for(const [k,v] of gains(g2)){if(v<=0)continue;if((before.get(k)||0)>0)continue;out.push({r:Math.floor(k/8),c:k%8,v,sq:rc2sq(Math.floor(k/8),k%8)});}}catch(e){}
+  return out.sort((a,b)=>b.v-a.v);
+}
+/* The counter-attack is an answer to the gift only when EVERY capture of the gift leaves it standing: a capture made BY the threatened
+   piece takes it out of the threat (25.Bf6 in Torre-Lasker: the queen on h4 that Bf6 attacks is the piece that takes on h5), and then
+   the piece was offered after all. */
+function brilCounterHolds(g2,r,c,nt){
+  const tgt=g2.board[r]&&g2.board[r][c];if(!tgt)return null;const need=SEEVAL[tgt.t]||0;
+  const big=(nt||[]).filter(x=>x.v>=need);if(!big.length)return null;
+  let caps;try{caps=getLegal(g2).filter(m=>m&&m.tr===r&&m.tc===c);}catch(e){return null;}
+  if(!caps.length)return null;
+  for(const cm of caps){if(big.every(x=>x.r===cm.fr&&x.c===cm.fc))return null;}   // this capture is made by the only threatened piece
+  return big[0];
 }
 /* #554 B3, jobs/the-brilliant-rule-does-not-grade-famous-brilliant-moves-brilliant-2026-11-19, his pick B on q25
    (docs/run-answers orchestrator-B14-Q25-PICK-B-2026-11-25): "A piece counts as already lost only when it had no safe square." Clause E
@@ -3144,8 +3172,18 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
     if(r3.inChk)land=0;                                   // D
     // E, #554 B3 (q25 pick B): a piece that could be won where it stood counts as already lost only when it had no safe square
     if(originPre>=3&&gapWin<BRIL_A){escape=brilHasEscape(pos,pl);if(!escape)land=0;}
+    /* #554 B3, item 69 (the Q11 ruling's named case 174331795882 35...Qxc7, which Chess.com grades Good): a piece that could be won where it
+       stood AND had a safe square, and that TAKES THE PIECE THAT ATTACKED IT, is an exchange - the attacker for the attacked - and counts as a
+       sacrifice only when it is at least as good as the next best move. 35...Qxc7 takes the rook that attacked the queen and is taken back by
+       the bishop while a better move kept the queen (gapWin -2.04). Nezhmetdinov's 12.Qxf6 takes its attacker too and is the best move (gapWin
+       0.92), so it stays; 20.Nxg6 (his game, item 112) and Aronian's 23...Be3 do not take an attacker and are not asked. */
+    if(escape===true&&gapWin<0&&r3.capV>0){let _byIt=false;try{_byIt=!!(pos.board[pl.tr][pl.tc]&&moveHits(pos.board,pl.tr,pl.tc,pl.fr,pl.fc));}catch(e){_byIt=false;}if(_byIt)land=0;}
     // T, #554 B3 (item 83): the piece on the landing square is given only if the opponent can take it without losing more than it wins
-    if(land>=2){const tf=brilTakeFree(r3.g2,pl.tr,pl.tc);if(!tf.free){take={sq:rc2sq(pl.tr,pl.tc),won:tf.won,back:tf.back};land=0;}}
+    /* #554 B3, item 69 (the Q11 ruling's named case 185887758904 6...Bxf2+, his own, which Chess.com grades Brilliant; the lead's pick B on
+       q15): A CHECK IS NOT ASKED THE TAKE TEST. The bishop gives check, so taking it is the king's forced reply, not a free choice, and what
+       the take then costs (Qxd1, the queen the king no longer guards) is the point of the sacrifice, not a reason it was not one. */
+    const _chkMove=(()=>{try{return isInCheck(r3.g2.board,mc==='w'?'b':'w');}catch(e){return false;}})();
+    if(land>=2&&!_chkMove){const tf=brilTakeFree(r3.g2,pl.tr,pl.tc);if(!tf.free){take={sq:rc2sq(pl.tr,pl.tc),won:tf.won,back:tf.back};land=0;}}
     let h=0;
     if(!r3.inChk&&hangSq){
       /* T on the hanging arm: when the most valuable piece left cannot be taken for free, the next one is asked. And #554 B3 (item 84,
@@ -3155,10 +3193,12 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
       const cand=[];
       for(let r=0;r<8;r++)for(let c=0;c<8;c++){if(r===pl.tr&&c===pl.tc)continue;const p=r3.g2.board[r][c];if(!p||p.c!==mc||p.t==='k')continue;
         let v=0;try{v=seeSq(r3.g2,r,c,r3.g2.turn);}catch(e){v=0;}if(v>0)cand.push({r,c,v,t:p.t});}
-      const price=(x)=>r3.capV>0?Math.max(x.v,SEEVAL[x.t]||0):x.v;
+      const price=(x)=>r3.capV>0?Math.max(x.v,SEEVAL[x.t]||0):x.v;let _nt=null;
       cand.sort((a,b)=>price(b)-price(a));
       for(const x of cand){const hx=Math.max(0,price(x)-r3.capV-r3.pg-originPre);   // B
         if(hx<2)break;
+        if(_nt===null)_nt=brilNewThreat(pos,r3.g2,mc);
+        {const t2=brilTakeFree(r3.g2,x.r,x.c,pos);if(x.t==='q'&&t2.won>0&&t2.back>=t2.won){if(!take)take={sq:rc2sq(x.r,x.c),won:t2.won,back:t2.back,counter:true};continue;}}   // item 69: a QUEEN left whose taking loses the taker's queen to a threat the move made - a queen trade offered, not a gift (16.exf4); a lesser piece left with a counter-threat stays a sacrifice (Immortal 10.g4, Nezhmetdinov 24.f4)
         const tf=brilTakeFree(r3.g2,x.r,x.c);
         if(!tf.free){if(!take)take={sq:rc2sq(x.r,x.c),won:tf.won,back:tf.back};continue;}
         h=hx;hang=x.v;hangT=x.t;hangSq=rc2sq(x.r,x.c);break;}

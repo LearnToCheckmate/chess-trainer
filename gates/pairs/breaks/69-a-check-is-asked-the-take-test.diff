@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 03b6e622..9f15ed52 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3177,7 +3177,7 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
+        q15): A CHECK IS NOT ASKED THE TAKE TEST. The bishop gives check, so taking it is the king's forced reply, not a free choice, and what
+        the take then costs (Qxd1, the queen the king no longer guards) is the point of the sacrifice, not a reason it was not one. */
+     const _chkMove=(()=>{try{return isInCheck(r3.g2.board,mc==='w'?'b':'w');}catch(e){return false;}})();
+-    if(land>=2&&!_chkMove){const tf=brilTakeFree(r3.g2,pl.tr,pl.tc);if(!tf.free){take={sq:rc2sq(pl.tr,pl.tc),won:tf.won,back:tf.back};land=0;}}
++    if(land>=2){const tf=brilTakeFree(r3.g2,pl.tr,pl.tc);if(!tf.free){take={sq:rc2sq(pl.tr,pl.tc),won:tf.won,back:tf.back};land=0;}}
+     let h=0;
+     if(!r3.inChk&&hangSq){
+       /* T on the hanging arm: when the most valuable piece left cannot be taken for free, the next one is asked. And #554 B3 (item 84,

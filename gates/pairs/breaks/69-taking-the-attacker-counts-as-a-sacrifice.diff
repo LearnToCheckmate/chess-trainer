@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 03b6e622..97f944c2 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3171,7 +3171,7 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
+        sacrifice only when it is at least as good as the next best move. 35...Qxc7 takes the rook that attacked the queen and is taken back by
+        the bishop while a better move kept the queen (gapWin -2.04). Nezhmetdinov's 12.Qxf6 takes its attacker too and is the best move (gapWin
+        0.92), so it stays; 20.Nxg6 (his game, item 112) and Aronian's 23...Be3 do not take an attacker and are not asked. */
+-    if(escape===true&&gapWin<0&&r3.capV>0){let _byIt=false;try{_byIt=!!(pos.board[pl.tr][pl.tc]&&moveHits(pos.board,pl.tr,pl.tc,pl.fr,pl.fc));}catch(e){_byIt=false;}if(_byIt)land=0;}
++    if(escape===true&&gapWin<0&&r3.capV>0){let _byIt=false;try{_byIt=!!(pos.board[pl.tr][pl.tc]&&moveHits(pos.board,pl.tr,pl.tc,pl.fr,pl.fc));}catch(e){_byIt=false;}}
+     // T, #554 B3 (item 83): the piece on the landing square is given only if the opponent can take it without losing more than it wins
+     /* #554 B3, item 69 (the Q11 ruling's named case 185887758904 6...Bxf2+, his own, which Chess.com grades Brilliant; the lead's pick B on
+        q15): A CHECK IS NOT ASKED THE TAKE TEST. The bishop gives check, so taking it is the king's forced reply, not a free choice, and what

@@ -1,0 +1,14 @@
+{
+ "job": "one-brilliant-rule-with-its-sentence-replaces-twelve-items-2026-11-03",
+ "about": "#554 (B3), the Q11 ruling's three named cases (docs/run-answers orchestrator-B15-Q11-RULING-2026-12-01) graded as Chess.com grades them on the Brilliant question: 185887758904 6...Bxf2+ Brilliant (a check is not asked the take test), 184628225358 16.exf4 Great (a queen trade offered is not a gift), 174331795882 35...Qxc7 not Brilliant (taking its own attacker is an exchange unless it is at least as good as the next best). Graded by gate 271 block i on the games' own numbers (gates/fixtures/q11-named-brilliant-cases.json), node only. NOT COVERED: the 42 saved reviews and his 196 games (gates/measure-brilliant-one-rule.js --rule3 measures them); the convergence index (gates/measure-grading-convergence.js, in the browser).",
+ "gate": "gates/regress/271-brilliant-claims-are-checked.js",
+ "checks": ["^TC-R490h "],
+ "build": "never",
+ "situations": [{"name": "this tree", "env": {}}],
+ "breaks": [
+  {"name": "a-check-is-asked-the-take-test", "patch": "breaks/69-a-check-is-asked-the-take-test.diff", "why": "the landing arm's take test runs on a checking move again: 6...Bxf2+ falls back to Great", "mustFailIn": ["this tree"]},
+  {"name": "a-queen-trade-offered-counts-as-a-gift", "patch": "breaks/69-a-queen-trade-offered-counts-as-a-gift.diff", "why": "a queen left en prise counts as given even when taking it loses the taker's queen: 16.exf4 is Brilliant again", "mustFailIn": ["this tree"]},
+  {"name": "taking-the-attacker-counts-as-a-sacrifice", "patch": "breaks/69-taking-the-attacker-counts-as-a-sacrifice.diff", "why": "an attacked piece that takes its own attacker counts as a sacrifice even when a better move kept it: 35...Qxc7 is Brilliant again", "mustFailIn": ["this tree"]}
+ ],
+ "timeoutSec": 900
+}
