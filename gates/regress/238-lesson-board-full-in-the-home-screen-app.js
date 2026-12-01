@@ -20,6 +20,7 @@
 //          state was reached with a board on screen.
 //  TC-R417 the board is at least 90% of the screen's width in every state (the bug read 51..60%).
 //  TC-R418 Puzzles (Start training) and the Puzzles board in the same shell, the other fit screen the job names: at least 90% wide.
+// CONTROL-RECORD: 0a700b8d 2026-12-01 total=43 red=32 scope=trial:044e260b11b2 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/the-lesson-board-shrinks-to-half-width-in-the-home-screen-app-because-fit-measures-against-761-not-812-2026-11-24.json): break fit-measures-the-layout-viewport-again, _fitOver measures against documentElement.clientHeight (the 761 layout viewport) again, so in the 812 shell it reads 51 over at every trim and the lesson board shrinks to 192 - the job's defect, as main 1c777c56 ships it - situation ? of: 375x812 16 FAIL, 320x568 16 FAIL; real 375x812 16/16, 320x568 16/16
 const L=require('../lib');const D=require('../drive/lesson');const Z=require('../drive/puzzles');
 const SH=(w,h,t,bt)=>({geo:{w,h:h-t,safe:'',label:w+'x'+h+' Home Screen app'},screen:{w,h},realInsets:t+','+bt,store:{ct_fullh:'1'}});
 const PHONES=[['375x812',SH(375,812,51,31)],['320x568',SH(320,568,20,0)],['390x844',SH(390,844,47,34)],['430x932',SH(430,932,59,34)]];
