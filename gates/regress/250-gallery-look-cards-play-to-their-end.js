@@ -24,7 +24,9 @@
 // CT_G250_GEOS (default kunal761,se) and CT_G250_CARDS (default all five, comma list of ids) narrow the run; gates/pairs runs PLY and DRL.
 // STEPS THAT NEED HIM (turn the phone sideways, Airplane mode) are captioned and pinned here like any other; what he sees then is his.
 // CONTROL-RECORD: 2c71be5a 2026-12-01 total=13 red=10 scope=trial:c99ccda23e3f how=#554 B3, THE SUBJECT REMOVED: the five look cards deleted from SC (EXP and AUD already gone) - every card's TC-GL-020 precondition red at kunal761 and 320x568, the font pin and the two zero-errors lines green
-// Real code (#554 B3, 1 Dec 2026): 175/4 on trial b08fb252fab4 before the eight seeded games (LST-4/5: no Filter under seven games), then CT_G250_CARDS=LST 39/0 with them; the earlier trial 0bd74c8dcbc5 read 165/14 (RVW-6 left the line on because the card had switched it on; LST had no games) and both were fixed in the cards and the seed.
+// Real code (#554 B3, 1 Dec 2026): 175/4 on trial b08fb252fab4 before the eight seeded games (LST-4/5: no Filter under seven games), then CT_G250_CARDS=LST 39/0 with them; the earlier trial 0bd74c8dcbc5 read 165/14 (RVW-6 left the line on because the card had switched it on; LST had no games) and both were fixed in the cards and the seed. Resumed seat (after the restart): trial d937e11b581a of 1d779ffe read 107/4 - PLY-4 now analyses by its
+// button, the review summary (fixed, zIndex 500) stayed over Home after PLY ended, so RVW and LST could not be opened (TC-GL-020 red, both
+// geometries); PLY-5 now leaves the review first (0a1147b6), and trial c341c35fcda5 reads 179/0.
 const L=require('../lib');
 const GEOS=(process.env.CT_G250_GEOS||'kunal761,se').split(',').map(s=>s.trim()).filter(Boolean);
 const vis=`const vis=(e)=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&getComputedStyle(e).visibility!=='hidden';};`;
