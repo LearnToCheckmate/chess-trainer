@@ -15,7 +15,11 @@
  "breaks": [
   {"name": "the-coach-line-tap-does-nothing", "patch": "breaks/248-the-coach-line-tap-does-nothing.diff",
    "why": "the coach line's tap handler is removed (it only dismisses an at-risk streak), so nothing opens the plan sheet - the state since #314",
-   "mustFailIn": ["kunal761", "320x568", "375x679"]}
+   "mustFailIn": ["kunal761", "320x568", "375x679"]},
+  {"name": "the-mastery-row-does-not-unfold", "patch": "breaks/248-the-mastery-row-does-not-unfold.diff",
+   "why": "the sheet opens but its Mastery plan row's tap does nothing, so the Run rows never appear", "mustFailIn": ["kunal761", "320x568", "375x679"]},
+  {"name": "the-plan-sheet-sits-under-home", "patch": "breaks/248-the-plan-sheet-sits-under-home.diff",
+   "why": "the plan sheet is mounted but under Home's full-screen layer (z-index 300, not 540)", "mustFailIn": ["kunal761", "320x568", "375x679"]}
  ],
  "timeoutSec": 1200
 }
