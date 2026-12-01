@@ -1,0 +1,16 @@
+{
+ "job": "the-puzzle-wrong-move-banner-covers-the-top-of-the-board-on-his-phone-since-553-and-rank-8-on-short-phones-2026-11-27",
+ "about": "#554 (B2), item 95, his Desk answer C: on a short phone (375x679, 320x568) the wrong-move note (pz-overlay) sits ABOVE the board, growing up from its top edge over the puzzle header and goal line, whole and on screen, and the board keeps its rect (TC-R500, TC-R501). The break puts the note back over the top of the board (a42's top:_br.top+6). The 375x761 half is the sibling file --554.json.",
+ "gate": "gates/regress/259-pz-wrong-line-clears-the-board.js",
+ "checks": ["TC-R50[01]"],
+ "build": "auto",
+ "situations": [
+  {"name": "375x679", "match": "^375x679 "},
+  {"name": "320x568", "match": "^320x568 "}
+ ],
+ "breaks": [
+  {"name": "short-note-back-over-the-board", "patch": "breaks/259-short-note-back-over-the-board.diff",
+   "why": "the short-phone note goes back to top:_br.top+6, over rank 8 by 58.4px (76.6px for the two-line message at 320x568)", "mustFailIn": ["375x679", "320x568"]}
+ ],
+ "timeoutSec": 2400
+}

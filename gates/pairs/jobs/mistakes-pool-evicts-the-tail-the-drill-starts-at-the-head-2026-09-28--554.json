@@ -1,0 +1,14 @@
+{
+ "job": "mistakes-pool-evicts-the-tail-the-drill-starts-at-the-head-2026-09-28",
+ "about": "#554 (B2), item 91, his answer: the saved-mistakes list holds 300 (MISTAKES_CAP), practised cards dropped first and then the oldest. Graded on gate 72 block J (TC-R108 A4-A6): a store arriving with 310 rows is held at 300 on load, the ten dropped are the ten practised, the oldest unpractised and the newest both survive. The break puts the cap back to 150. NOT COVERED: grouping by type (filed as its own job).",
+ "gate": "gates/regress/72-drill-prev.js",
+ "checks": ["^TC-R108 A[456] "],
+ "build": "auto",
+ "situations": [
+  {"name": "load", "match": "^TC-R108 A[456] "}
+ ],
+ "breaks": [
+  {"name": "mistakes-cap-back-to-150", "patch": "breaks/72-mistakes-cap-back-to-150.diff", "why": "the cap goes back to 150, so a store of 310 is cut to 150 on load (and practised-first no longer explains which 160 went)", "mustFailIn": ["load"]}
+ ],
+ "timeoutSec": 3600
+}
