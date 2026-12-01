@@ -28,6 +28,7 @@
 //  TC-R540e once the explanation is final the button is gone (left ON before that, so a mode that sticks is seen): the row is back to six
 //           at the gap it had before (8 at 360 and up), and the final words are painted.
 //  TC-R540f zero app errors.
+// CONTROL-RECORD: 4047edc0 2026-12-01 total=41 red=15 scope=trial:6c09ce0ef558 how=#554 item 106, THE TREE BEFORE (1f68f966's chess.jsx: no graph button), CT_G299_GEOS=kunal761,390,short375,w360,se - TC-R540a, c and e red at all five (no button, no graph in the box, the left-on mode never seen); real bundle 55f6aa85d530 41/0
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G299_GEOS||'kunal761,se').split(',').filter(Boolean);
 const PLY=19;
