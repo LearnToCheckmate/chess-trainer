@@ -1,4 +1,5 @@
 // regress/18-drill-credit-provenance.js   TC-R42 (US-R32): a DRILL SOLVE IS NOT A LICHESS SOLVE.
+// CONTROL-RECORD: 283c2367 2026-12-01 total=60 red=3 scope=trial:3d69acd35f6e how=#554 B3 (the verdict reader reads an element's OWN text since item 108 put the kind's meaning beside it): a scratch copy of this gate playing d2-d4 instead of the stored d2-d5 - TC-R42 A2[1..3] red, the reader reading the app's '✗ Qd4 hangs the queen' each time; the head with the old reader read null (A2[1..3] and E5 red, 56/4) on this trial and on 2ee1c897's (3f69daaac777); the fix 60/0
 //
 // THE DEFECT, measured on origin/main 50a21b7 before the fix and reproduced by block A below.
 // chess.jsx's solve path ends:  if(p.ext){onlineSolved(p); setPuzMsg('🎉 '+...)}
@@ -101,8 +102,12 @@ const mineIds=(s)=>Object.keys((s&&s.onlineIds)||{}).filter(k=>/(^|:)mine:/.test
 // structurally because that box carries no data-ct (jobs/pz-verdict-box-has-no-data-ct); gate 51 does the
 // same and says so, and the charter forbids inventing a selector.
 const verdict=(b)=>b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)return null;
-  const all=[...top.querySelectorAll('div,span')].filter(e=>e.children.length===0&&/^(?:🎉|✗|👁|💡)/.test((e.innerText||'').trim()));
-  return all.length?(all[all.length-1].innerText||'').replace(/\s+/g,' ').trim():null;});
+  // #554 B3 (item 58's acceptance at the head): since item 108 the solved brilliant card's box holds the kind's meaning as a CHILD of the
+  // element whose own text is the verdict, so 'childless' found nothing and A2/E5 read null on a solve that happened. The verdict is the
+  // element's OWN text (its text nodes), whatever children sit beside it; a childless box reads exactly as before.
+  const own=(e)=>[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').replace(/\s+/g,' ').trim();
+  const all=[...top.querySelectorAll('div,span')].filter(e=>/^(?:🎉|✗|👁|💡)/.test(own(e)));
+  return all.length?own(all[all.length-1]):null;});
 
 L.run(async()=>{
   // ================= LAUNCH 1: both drills, after one real review =====================================
