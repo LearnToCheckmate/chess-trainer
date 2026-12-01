@@ -1,0 +1,17 @@
+{
+ "job": "moves-print-with-piece-icons-in-place-of-the-letters-2026-12-01",
+ "about": "#554 item 84, his q2 pick A: moves shown on screen print a piece icon in place of the letter; text meant to be copied out keeps the letters. Graded by gate 295 (TC-R536a..f): the Review strip and move line, a puzzle message, the Play move list and the lesson move line at kunal761 and 320x568 in Classic and Playful, and Copy moves' clipboard text pasted back into Review at kunal761. NOT COVERED by a break: the other render sites sanTx serves (the explanation, best line, engine line, hints, Tactics, the scan) - the gate samples five; his look on the phone.",
+ "gate": "gates/regress/295-moves-print-piece-icons-and-copy-keeps-letters.js",
+ "checks": ["TC-R536"],
+ "build": "always",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761 "},
+  {"name": "320x568", "match": "^se "}
+ ],
+ "breaks": [
+  {"name": "the-strip-keeps-the-letters", "patch": "breaks/295-the-strip-keeps-the-letters.diff", "why": "the Review move strip prints its moves with letters again", "mustFailIn": ["kunal761", "320x568"]},
+  {"name": "the-letter-painted-beside-the-icon", "patch": "breaks/295-the-letter-painted-beside-the-icon.diff", "why": "the icon is drawn but the letter is painted beside it too (Nf3 reads as a knight and an N)", "mustFailIn": ["kunal761", "320x568"]},
+  {"name": "the-copy-takes-the-icons", "patch": "breaks/295-the-copy-takes-the-icons.diff", "why": "Copy moves writes piece figurines in place of the letters, so the PGN pasted into Chess.com no longer reads", "mustFailIn": ["kunal761"]}
+ ],
+ "timeoutSec": 3600
+}

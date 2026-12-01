@@ -51,7 +51,7 @@ const LAP=[[1280,600],[1366,648],[1440,780]];
 const ALL=[...LAP,[1920,970],[2560,1320]];
 const rail=(b)=>b.page.evaluate(()=>{const r=document.querySelector('.ctside');if(!r||getComputedStyle(r).display!=='flex')return null;const q=r.getBoundingClientRect();
   const fold=[...document.querySelectorAll('button')].find(x=>/^♟ Other lines \(\d+\)/.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>0);
-  const br=[...r.querySelectorAll('div')].find(d=>d.children.length===0&&(d.innerText||'').trim()==='Branches from this opening');
+  const br=[...r.querySelectorAll('div')].find(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&(d.innerText||'').trim()==='Branches from this opening');
   const f=[...document.querySelectorAll('div')].find(d=>getComputedStyle(d).position==='fixed'&&d.getBoundingClientRect().bottom>=innerHeight-1&&[...d.querySelectorAll('button')].some(x=>/Play or pause|More for this lesson/.test(x.getAttribute('aria-label')||'')));
   const fr=f?f.getBoundingClientRect():null;
   return {over:r.scrollHeight-r.clientHeight,l:Math.round(q.left),r:Math.round(q.right),fold:fold?(fold.innerText||'').trim():null,branches:!!br,foot:fr?{l:Math.round(fr.left),r:Math.round(fr.right)}:null};});

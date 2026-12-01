@@ -32,7 +32,7 @@ L.run(async()=>{
     const b=await L.launch({geo:L.geoKey(geo),name:'setup142'});await b.open();let ok=true;try{await P.states['setup'](b);}catch(e){ok=false;}await b.settle(700);
     const m=await b.page.evaluate(()=>{const R=(e)=>{const r=e.getBoundingClientRect();return {l:Math.round(r.left),r:Math.round(r.right),t:Math.round(r.top),b:Math.round(r.bottom),w:Math.round(r.width)};};
       const st=[...document.querySelectorAll('button')].find(x=>/^Start game$/.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>0);
-      const lab=(re)=>{const e=[...document.querySelectorAll('div')].find(d=>d.children.length===0&&re.test((d.textContent||'').trim())&&d.getBoundingClientRect().width>0);return e?R(e):null;};
+      const lab=(re)=>{const e=[...document.querySelectorAll('div')].find(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&re.test((d.textContent||'').trim())&&d.getBoundingClientRect().width>0);return e?R(e):null;};
       let sc=st;while(sc&&getComputedStyle(sc).position!=='fixed')sc=sc.parentElement;
       let col=st;while(col&&!(col.style&&col.style.maxWidth))col=col.parentElement;
       return {vw:innerWidth,vh:innerHeight,start:st?R(st):null,over:sc?sc.scrollHeight-sc.clientHeight:null,opp:lab(/^Opponent$/i),pa:lab(/^Play as$/i),tc:(()=>{const e=[...document.querySelectorAll('[aria-label]')].find(x=>/^Time control$/i.test(x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().width>0);return e?R(e):null;})(),col:col?{...R(col),max:col.style.maxWidth}:null};});

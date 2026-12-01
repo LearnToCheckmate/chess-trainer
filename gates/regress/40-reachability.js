@@ -121,7 +121,7 @@ const scan=(b)=>b.page.evaluate(()=>{
 // The named text, reached the way a finger would: only user-scrollable ancestors, never scrollIntoView.
 const reach=(b,re)=>b.page.evaluate((src)=>{
   const r=new RegExp(src[0],src[1]);
-  const el=[...document.querySelectorAll('*')].find(e=>e.children.length===0&&r.test(e.textContent||''));
+  const el=[...document.querySelectorAll('*')].find(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&r.test(e.textContent||''));
   if(!el)return {found:false};
   const r0=el.getBoundingClientRect();
   const scs=[];let p=el.parentElement;

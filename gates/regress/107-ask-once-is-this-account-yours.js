@@ -36,7 +36,7 @@ async function fetchAcct(b,name){
 // build as this gate, are a fallback only. Keyed on the hook alone, every "the question is gone" / "does not ask again" line read
 // PASS on any bundle where the question still showed under another name - the #432 costume (an absence check through the fix's hole).
 const ask=(b)=>b.page.evaluate(()=>{const vis=x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0;};
-  const leaf=[...document.querySelectorAll('body *')].find(x=>x.children.length===0&&/^Is \S+ your account\?$/.test((x.textContent||'').trim())&&vis(x));
+  const leaf=[...document.querySelectorAll('body *')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/^Is \S+ your account\?$/.test((x.textContent||'').trim())&&vis(x));
   let e=null;if(leaf){e=leaf.parentElement;while(e&&e.querySelectorAll('button').length<2)e=e.parentElement;}
   if(!e)e=document.querySelector('[data-ct="acct-ask"]');if(!e)return null;
   const r=x=>{const q=x.getBoundingClientRect();return {l:Math.round(q.left),r:Math.round(q.right),h:Math.round(q.height)};};
@@ -44,7 +44,7 @@ const ask=(b)=>b.page.evaluate(()=>{const vis=x=>{const q=x.getBoundingClientRec
   const y=bt.find(x=>/^Yes, it.s mine$/.test((x.innerText||'').trim()))||e.querySelector('[data-ct="acct-ask-yes"]'),n=bt.find(x=>/^No$/.test((x.innerText||'').trim()))||e.querySelector('[data-ct="acct-ask-no"]');
   return {txt:e.innerText.replace(/\s+/g,' '),yes:y?r(y):null,no:n?r(n):null,vw:innerWidth,byText:!!leaf};});
 const tapAnswer=(b,answer)=>b.page.evaluate((a)=>{const re=a==='yes'?/^Yes, it.s mine$/:/^No$/;
-  const leaf=[...document.querySelectorAll('body *')].find(x=>x.children.length===0&&/^Is \S+ your account\?$/.test((x.textContent||'').trim()));
+  const leaf=[...document.querySelectorAll('body *')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/^Is \S+ your account\?$/.test((x.textContent||'').trim()));
   let e=leaf&&leaf.parentElement;while(e&&e.querySelectorAll('button').length<2)e=e.parentElement;
   const t=(e?[...e.querySelectorAll('button')].find(x=>re.test((x.innerText||'').trim())):null)||document.querySelector('[data-ct="acct-ask-'+a+'"]');if(!t)return false;t.click();return true;},answer);
 const store=(b,k)=>b.page.evaluate((k)=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}},k);

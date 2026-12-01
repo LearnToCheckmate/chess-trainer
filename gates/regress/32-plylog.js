@@ -35,10 +35,10 @@ const openMenu=async(b)=>{
 const openReadout=async(b)=>{
   await openMenu(b);
   return b.page.evaluate(()=>{
-    const anchor=[...document.querySelectorAll('div')].find(d=>d.children.length===0&&/what THIS device computes/.test(d.innerText||''));
+    const anchor=[...document.querySelectorAll('div')].find(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/what THIS device computes/.test(d.innerText||''));
     if(!anchor)return {shown:false,plyLine:null};
     const box=anchor.parentElement;
-    const ply=[...box.querySelectorAll('div')].find(d=>d.children.length===0&&/^ply log /.test((d.innerText||'').trim()));
+    const ply=[...box.querySelectorAll('div')].find(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^ply log /.test((d.innerText||'').trim()));
     return {shown:true,plyLine:ply?(ply.innerText||'').trim():null};
   });
 };
@@ -70,9 +70,9 @@ L.run(async()=>{
     L.say(r.shown===false,geo+': with the switch off there is no Layout readout block in the menu');
     L.say(await toggle(b),geo+': the Layout readout row was tapped (a missed tap is a red here, not a throw that ends the gate)');
     r=await b.page.evaluate(()=>{
-      const anchor=[...document.querySelectorAll('div')].find(d=>d.children.length===0&&/what THIS device computes/.test(d.innerText||''));
+      const anchor=[...document.querySelectorAll('div')].find(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/what THIS device computes/.test(d.innerText||''));
       if(!anchor)return {shown:false,plyLine:null};
-      const ply=[...anchor.parentElement.querySelectorAll('div')].find(d=>d.children.length===0&&/^ply log /.test((d.innerText||'').trim()));
+      const ply=[...anchor.parentElement.querySelectorAll('div')].find(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^ply log /.test((d.innerText||'').trim()));
       return {shown:true,plyLine:ply?(ply.innerText||'').trim():null};
     });
     L.say(r.shown===true,geo+': tapping Layout readout shows the readout block');
@@ -92,9 +92,9 @@ L.run(async()=>{
     L.say(r.shown===false,geo+': switching it off hides the readout again');
     await toggle(b);
     const after=await b.page.evaluate(()=>{
-      const anchor=[...document.querySelectorAll('div')].find(d=>d.children.length===0&&/what THIS device computes/.test(d.innerText||''));
+      const anchor=[...document.querySelectorAll('div')].find(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/what THIS device computes/.test(d.innerText||''));
       if(!anchor)return null;
-      const ply=[...anchor.parentElement.querySelectorAll('div')].find(d=>d.children.length===0&&/^ply log /.test((d.innerText||'').trim()));
+      const ply=[...anchor.parentElement.querySelectorAll('div')].find(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^ply log /.test((d.innerText||'').trim()));
       return ply?(ply.innerText||'').trim():null;
     });
     L.say(after===null,geo+': plies stepped while it was off again left nothing behind (the buffer is cleared)',after);

@@ -207,7 +207,7 @@ const HSPILL=(b)=>b.page.evaluate(()=>{
   return {vw,docScrollW:document.documentElement.scrollWidth,bad:bad.slice(0,5)};});
 
 const FOOT=(b)=>b.page.evaluate(()=>{const s=document.querySelector('[data-ct="setup-sheet"]');if(!s)return null;
-  const d=[...s.querySelectorAll('div')].filter(x=>x.children.length===0&&/·/.test(x.innerText||'')&&!/^Build/.test((x.innerText||'').trim()));
+  const d=[...s.querySelectorAll('div')].filter(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/·/.test(x.innerText||'')&&!/^Build/.test((x.innerText||'').trim()));
   return d.length?d[d.length-1].innerText.replace(/\s+/g,' ').trim():null;});
 const START_LABEL=(b)=>b.page.evaluate(()=>{const s=document.querySelector('[data-ct="setup-sheet"]');if(!s)return null;
   const bs=[...s.querySelectorAll('button')].filter(x=>{const q=x.getBoundingClientRect();return q.width>1&&q.height>1;});

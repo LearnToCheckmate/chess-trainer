@@ -171,3 +171,4 @@
 234	233	raise	2026-12-01	554	build__1796085192000	gate 301 (his q3 iPad screenshot: the Review board under the summary)	-	758bbb492d7d
 235	234	raise	2026-12-01	554	build__1796085192000	gate 298 (item 99, B5) joins the floor after the merge	-	1d6e9b9ad49e
 236	235	raise	2026-12-01	554	build__1796085192000	#554 his q14 graph size: full, half or none (TC-R544a..e)	-	5de8264b847c
+237	236	raise	2026-12-01	554	build__1796085192000	#554 item 84 (TC-R536a..f): moves shown on screen print a piece icon in place of the letter; the copy keeps the letters and still reads as a game	-	9fc585bee196

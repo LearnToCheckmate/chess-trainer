@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4454,7 +4454,7 @@
+ const _SAN_NAME={K:'king',Q:'queen',R:'rook',B:'bishop',N:'knight'};
+ function SanGlyph({p}){   /* the art is the span's background (an <img> or an absolutely placed letter would be a block box, and the page's text would read 'N\nf3');
+      the letter is inline text at font size 0, so the page reads 'Nf3' and selecting the move copies 'Nf3' */
+-  return(<span data-san-piece={p} role="img" aria-label={_SAN_NAME[p]} style={{display:'inline-block',width:'1.1em',height:'1.1em',verticalAlign:'-0.2em',margin:'0 .02em 0 -.04em',backgroundImage:'url("'+(_ACTIVE_PIECES||PIECE_IMG)['w'+p.toLowerCase()]+'")',backgroundSize:'contain',backgroundRepeat:'no-repeat',backgroundPosition:'center',filter:'var(--pcfilter)'}}><span style={{fontSize:0,color:'transparent'}}>{p}</span></span>);
++  return(<span data-san-piece={p} role="img" aria-label={_SAN_NAME[p]} style={{display:'inline-block',width:'1.1em',height:'1.1em',verticalAlign:'-0.2em',margin:'0 .02em 0 -.04em',backgroundImage:'url("'+(_ACTIVE_PIECES||PIECE_IMG)['w'+p.toLowerCase()]+'")',backgroundSize:'contain',backgroundRepeat:'no-repeat',backgroundPosition:'center',filter:'var(--pcfilter)'}}><span style={{fontSize:'.9em',color:'inherit'}}>{p}</span></span>);
+ }
+ function sanTx(x){
+   if(typeof x!=='string'||!/[KQRBN]/.test(x))return x;

@@ -27,7 +27,7 @@ const Z=require('../drive/puzzles');
 const GEOS=(process.env.CT_G259_GEOS||'kunal761,kunal730').split(',');
 const SKINS=(process.env.CT_G259_SKINS||'classic,medieval').split(',');
 const SHORT_GEOS=(process.env.CT_G259_SHORT||'kunal,se').split(',').filter(Boolean);
-const lines=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('div,span')].filter(e=>e.children.length===0&&/^✗/.test((e.textContent||'').trim())).map(e=>{
+const lines=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^✗/.test((e.textContent||'').trim())).map(e=>{
   const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(!(r.width>0&&r.height>0)||cs.visibility==='hidden'||cs.display==='none')return null;
   return {t:e.textContent.trim(),ct:e.getAttribute('data-ct'),top:+r.top.toFixed(1),bot:+r.bottom.toFixed(1),h:+r.height.toFixed(1),op:+cs.opacity,sh:e.scrollHeight,ch:e.clientHeight};}).filter(Boolean));
 const chipsBot=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="pz-chips"]');if(!e)return null;const r=e.getBoundingClientRect();return r.height>0?+r.bottom.toFixed(1):null;});

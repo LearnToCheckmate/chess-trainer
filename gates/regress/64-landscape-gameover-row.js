@@ -247,7 +247,7 @@ L.run(async()=>{
       if(k.id!=='M')L.note(G+'B8 NOT RUN on '+k.id+' and not counted: this drive dismisses the result card before the rotate, so there is no headline to measure');
       /* #550 a23 (his Option A): sideways, the result is the rail's card (land-result) and no card is drawn on the board, so the word must
          lie inside ITS card and inside the viewport; the board clause applies to the on-board card, which is now portrait's only. */
-      else {const w=await b.page.evaluate(()=>{const lr=document.querySelector('[data-ct="land-result"]');const c=lr||document.querySelector('[data-ct="result-card"]');if(!c)return null;const h=[...c.querySelectorAll('div')].find(d=>d.children.length===0&&(d.textContent||'').trim());
+      else {const w=await b.page.evaluate(()=>{const lr=document.querySelector('[data-ct="land-result"]');const c=lr||document.querySelector('[data-ct="result-card"]');if(!c)return null;const h=[...c.querySelectorAll('div')].find(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&(d.textContent||'').trim());
          const t=h&&[...h.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());const rg=document.createRange();if(t)rg.selectNodeContents(t);const r=t?rg.getBoundingClientRect():null;
          const cr=c.getBoundingClientRect();const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((a,b)=>b.width-a.width)[0];
          return {word:t?t.nodeValue.trim():null,ink:r&&[Math.round(r.left*10)/10,Math.round(r.right*10)/10],card:[Math.round(cr.left*10)/10,Math.round(cr.right*10)/10],board:lr?[0,innerWidth]:(g&&[Math.round(g.left*10)/10,Math.round(g.right*10)/10]),inRail:!!lr};});

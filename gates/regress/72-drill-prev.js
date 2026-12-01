@@ -125,7 +125,7 @@ async function state(b){return b.page.evaluate(()=>{const vis=e=>{const r=e.getB
   /* #554 B3 (the 77 follow-on): the verdict is read from the element whose OWN text carries it, not only from a leaf - since fda24563 (n108)
      a brilliant card's solved box holds the 🎉 sentence as a bare text node beside the kind line's div (pz-kind-line), so no leaf carries it */
   const own=(e)=>[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.nodeValue).join('');
-  const verdict=t?[...t.querySelectorAll('div,span')].filter(e=>/\u{1F389}/u.test(e.children.length===0?(e.innerText||''):own(e))).map(e=>(e.children.length===0?(e.innerText||''):own(e)).replace(/\s+/g,' ').trim()):[];
+  const verdict=t?[...t.querySelectorAll('div,span')].filter(e=>/\u{1F389}/u.test((typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)?(e.innerText||''):own(e))).map(e=>((typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)?(e.innerText||''):own(e)).replace(/\s+/g,' ').trim()):[];
   const pv=document.querySelector('[data-ct="drill-prev"]');
   const pvr=pv?pv.getBoundingClientRect():null;
   /* #550 item (66): the drill's Hint is an icon under 430 wide, so 'asking' reads its accessible name too - and only while it is VISIBLE, which is
@@ -525,7 +525,7 @@ L.run(async()=>{
               {fen:FENS[2],uci:UCIS[2],label:'Mistake',played:'Kd1',ts:1791000002000,last:null,why:'w3'}];
     const b=await L.launch({geo:L.geoKey(G2.g),name:'drill-goalwrap-'+G2.n,store:{ct_mymistakes:VR,ct_pool:'3'}});await b.open();
     const rd=()=>b.page.evaluate(()=>{const gr=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(e=>e.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
-      const gl=[...document.querySelectorAll('div')].find(d=>d.children.length===0&&/^\u{1F3AF}/u.test((d.innerText||'').trim()));
+      const gl=[...document.querySelectorAll('div')].find(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^\u{1F3AF}/u.test((d.innerText||'').trim()));
       return {top:gr?Math.round(gr.top*10)/10:null,goalH:gl?Math.round(gl.getBoundingClientRect().height):null,goal:gl?(gl.innerText||'').trim().slice(0,90):null};});
     let ok=true;const seen=[];
     try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(700);

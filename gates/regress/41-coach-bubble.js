@@ -136,7 +136,7 @@ L.run(async()=>{
     // ── THE PRECONDITION. Without this the absence assertions below are worthless. ───────────────────
     const why=await rect(b,'[data-ct="rev-why-txt"]');
     L.say(!!why&&why.text.length>20,G+': PRECONDITION - ply 31 has a coach sentence, so the removed bubble would have had something to say here',why&&why.text.slice(0,50));
-    const st=await b.page.evaluate(()=>({ana:[...document.querySelectorAll('*')].some(e=>/Exit analysis/.test(e.textContent||'')&&e.children.length===0)}));
+    const st=await b.page.evaluate(()=>({ana:[...document.querySelectorAll('*')].some(e=>/Exit analysis/.test(e.textContent||'')&&(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0))}));
     L.say(!st.ana,G+': PRECONDITION - not in analysis mode, the one state the bubble was always hidden in anyway',st);
 
     // ── THE REMOVAL ITSELF ──────────────────────────────────────────────────────────────────────────

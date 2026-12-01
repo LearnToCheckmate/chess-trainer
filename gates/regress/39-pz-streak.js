@@ -227,7 +227,7 @@ L.run(async()=>{
     const geo=typeof g0==='object'?(g0.w+'x'+g0.h):g0;
     const b=await L.launch({geo:L.geoKey(g0),name:'pz-hint-keep-'+geo});await b.open();
     const rd=()=>b.page.evaluate(()=>{const h=document.querySelector('[data-ct="pz-hint-head"]');const t=document.querySelector('[data-ct="pz-top"]');
-      const x=t?[...t.querySelectorAll('div,span')].filter(e=>e.children.length===0&&/^✗/.test((e.innerText||'').trim())).map(e=>e.innerText.trim()):[];const hl=t?[...t.querySelectorAll('div,span')].filter(e=>e.children.length===0&&/^\u{1F4A1}/u.test((e.innerText||'').trim())):[];
+      const x=t?[...t.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^✗/.test((e.innerText||'').trim())).map(e=>e.innerText.trim()):[];const hl=t?[...t.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^\u{1F4A1}/u.test((e.innerText||'').trim())):[];
       /* #549 (46): the hint is found by WHAT IT SAYS (a leaf in pz-top starting 💡), pz-hint-head first - not by the hook alone, which on the pre-#549 landscape rail does not exist, so the control would only have failed the precondition */
       return {head:h?(h.innerText||'').trim():(hl.length?hl[0].innerText.trim():null),x};});
     let ok=true,m0=null;try{await Z.states['train'](b);await b.settle(400);m0=await b.metrics();await Z.tapBtn(b,/^(💡 Hint|Hint)$/,600);await b.settle(400);}catch(e){ok=false;}
@@ -280,7 +280,7 @@ L.run(async()=>{
     if(geo!=='430'){
       L.say(S.some(f=>f.ov),geo+': TC-PZ-BURST DENOMINATOR the verdict overlay (pz-overlay) was on screen during the burst ('+S.filter(f=>f.ov).length+' frames)',{frames:S.length});
       L.say(ovMet.every(f=>f.ovAbove===true),geo+': TC-PZ-BURST no confetti paints on the verdict overlay: in the '+ovMet.length+' frame(s) where a piece meets it, the overlay is stacked above the burst',{bad:ovMet.filter(f=>f.ovAbove!==true).length});
-      const card=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].filter(d=>/^\u{1F3AF} /u.test((d.textContent||'').trim())&&d.children.length===0)[0];return e?(e.textContent||'').trim():null;});
+      const card=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].filter(d=>/^\u{1F3AF} /u.test((d.textContent||'').trim())&&(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0))[0];return e?(e.textContent||'').trim():null;});
       L.say(!!card&&/^\u{1F3AF} Solved$/u.test(card),geo+': TC-PZ-BURST once solved on a short phone the goal card says Solved, not the prompt ("'+card+'")',{card});
     }
     L.say(b.errs.length===0,geo+': TC-PZ-BURST no console errors',{errs:b.errs.slice(0,2)});
@@ -295,7 +295,7 @@ L.run(async()=>{
     const b=await L.launch({geo:'kunal730',name:'pz-tier-'+st});await b.open();let ok=true;
     try{await Z.states[st](b);await b.settle(400);}catch(e){ok=false;}
     const h=await b.page.evaluate(()=>{const btn=[...document.querySelectorAll('button')].find(x=>/^(Start training|Train next puzzle)$/.test((x.innerText||'').trim()));if(!btn)return null;
-      const card=btn.parentElement;const bolds=[...card.querySelectorAll('div')].filter(d=>d.children.length===0&&parseInt(getComputedStyle(d).fontWeight)>=800&&(d.innerText||'').trim());return bolds.length?(bolds[0].innerText||'').trim():null;});
+      const card=btn.parentElement;const bolds=[...card.querySelectorAll('div')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&parseInt(getComputedStyle(d).fontWeight)>=800&&(d.innerText||'').trim());return bolds.length?(bolds[0].innerText||'').trim():null;});
     L.say(ok&&!!h,'TC-PZ-TIER '+st+' PRECONDITION the roadmap card is on screen and its heading was read',{h});
     L.say(!!h&&want.test(h)&&!/^(Novice|Apprentice)$/.test(h),'TC-PZ-TIER '+st+': the roadmap heading names the TIER and the progress into it ("'+h+'"), not a bare rank name',{h});
     await b.close();
@@ -327,7 +327,7 @@ L.run(async()=>{
         /* #554 item 117 (the lead's ruling of 1 Dec): on a short phone (under 700 tall) the row's middle is Previous puzzle, the count over the
            chip, Next puzzle - so the last child is the Next puzzle triangle, and the chip is found by its words inside the row (the tier's
            'n/need', or Free play's), still by structure and not by a hook */
-        if(k&&k.tagName==='BUTTON'){k=[...r.querySelectorAll('span')].find(x=>x.children.length===0&&/(\d+\/\d+|Free play · ✓ \d+)$/.test((x.innerText||'').trim()))||null;}
+        if(k&&k.tagName==='BUTTON'){k=[...r.querySelectorAll('span')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/(\d+\/\d+|Free play · ✓ \d+)$/.test((x.innerText||'').trim()))||null;}
         if(!k)return null;const q=k.getBoundingClientRect();
         // the fraction's ink: a Range over the 'n/need' characters of the chip's text node
         let fr=null;const w=document.createTreeWalker(k,NodeFilter.SHOW_TEXT);let tn;while((tn=w.nextNode())){const m=/\d+\/\d+$/.exec(tn.data);if(m){const rg=document.createRange();rg.setStart(tn,m.index);rg.setEnd(tn,tn.data.length);const rr=rg.getBoundingClientRect();fr={txt:m[0],left:Math.round(rr.left*100)/100,right:Math.round(rr.right*100)/100,w:Math.round(rr.width*100)/100};}}
@@ -427,11 +427,11 @@ L.run(async()=>{
   // ('RANK UP!' inside a position:fixed ancestor), never only by the data-ct hook this build adds, so the hook check is its own line
   // and a bundle without the hook still has its overlap and board assertions measured. train-solved's verdict hit test and board
   // pin are gate 57's G and A (TC-PZ-01); the card's no-timer rule is gate 57's TC-R82; this block is the rankup half of the job.
-  const pzLayer=(b)=>b.page.evaluate(()=>{const leaf=[...document.querySelectorAll('div')].find(d=>d.children.length===0&&/^RANK UP!$/.test((d.textContent||'').trim()));
+  const pzLayer=(b)=>b.page.evaluate(()=>{const leaf=[...document.querySelectorAll('div')].find(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^RANK UP!$/.test((d.textContent||'').trim()));
     if(!leaf)return null;let e=leaf;while(e&&getComputedStyle(e).position!=='fixed')e=e.parentElement;if(!e)return {fixed:false};
     const r=e.getBoundingClientRect();return {fixed:true,ct:e.getAttribute('data-ct'),z:getComputedStyle(e).zIndex,cover:r.width>=innerWidth-1&&r.height>=innerHeight-1};});
   const pzVerdictHit=(b)=>b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');if(!t)return null;
-    const leaf=[...t.querySelectorAll('div,span')].filter(d=>d.children.length===0&&/^\u{1F389}/u.test((d.innerText||'').trim())).pop();if(!leaf)return {found:false};
+    const leaf=[...t.querySelectorAll('div,span')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^\u{1F389}/u.test((d.innerText||'').trim())).pop();if(!leaf)return {found:false};
     const rg=document.createRange();rg.selectNodeContents(leaf);const rs=[...rg.getClientRects()].filter(r=>r.width>0&&r.height>0);
     const pts=rs.slice(0,2).map(r=>[r.left+Math.min(8,r.width/2),r.top+r.height/2]);
     const hits=pts.map(([x,y])=>{const h=document.elementFromPoint(x,y);return {x:Math.round(x),y:Math.round(y),self:!!h&&(h===leaf||leaf.contains(h)),got:h?(h.getAttribute('data-ct')||h.tagName):null};});
@@ -460,7 +460,7 @@ L.run(async()=>{
   // gate 57]: THE ORDINARY SOLVE IN THIS GATE TOO. After the first training puzzle is solved (state 'train-solved'), the board keeps the
   // unsolved card's rect and the verdict is on top at its first lines - the same two readings as TC-PZ-RANKUP, on the common success.
   const pzSolvedHit=(b)=>b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');if(!t)return null;
-    const leaf=[...t.querySelectorAll('div,span')].filter(d=>d.children.length===0&&/^\u{1F389}/u.test((d.innerText||'').trim())).pop();if(!leaf)return {found:false};
+    const leaf=[...t.querySelectorAll('div,span')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^\u{1F389}/u.test((d.innerText||'').trim())).pop();if(!leaf)return {found:false};
     const rg=document.createRange();rg.selectNodeContents(leaf);const rs=[...rg.getClientRects()].filter(r=>r.width>0&&r.height>0);
     const hits=rs.slice(0,2).map(r=>{const x=r.left+Math.min(8,r.width/2),y=r.top+r.height/2;const h=document.elementFromPoint(x,y);return {x:Math.round(x),y:Math.round(y),self:!!h&&(h===leaf||leaf.contains(h)),got:h?(h.getAttribute('data-ct')||h.tagName):null};});
     return {found:true,hits};});
