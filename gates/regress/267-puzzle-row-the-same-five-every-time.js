@@ -13,7 +13,8 @@
 //  c  a tap on the switched-off Hint changes nothing (no hint text appears); Reset brings the puzzle back unsolved (Hint live again).
 // CONTROL-RECORD: b52648db 2026-12-01 total=15 red=8 scope=trial:9f2fa950a2a7 how=#554 n79: the tree before (a solved puzzle drops Hint, Show and Reset) - at both phones TC-R464b's two lines and both TC-R464c lines red (the row read Previous, Next); TC-R464a, the solved precondition and zero errors green. The fix 15/0 (trial 5353187a8ec5)
 const L=require('../lib');const Z=require('../drive/puzzles');
-const NAMES=['Previous puzzle','Hint','Show move','Reset','Next puzzle'];
+const NAMES=['Previous move','Hint','Show move','Reset','Next move'];   /* RE-PINNED [#554 item 117, his Q27; jobs/puzzles-icon-buttons-previous-and-next-puzzle-triangles-and-the-solved-banner-glow-and-sound-2026-11-18]: the row's ends step the puzzle's MOVES now (card 70's solid StepArrow) and the previous and next puzzle moved to the count row under it (gate 292). Was Previous puzzle, Hint, Show move, Reset, Next puzzle. The step ends are off where there is nowhere to step (Previous move at the start, Next move on the live position), so 'live' below reads Hint, Show and Reset */
+const LIVE=['Hint','Show move','Reset'];
 const row=(b)=>b.page.evaluate((NAMES)=>{const r=document.querySelector('[data-ct="pz-row"]');if(!r)return null;
   return [...r.querySelectorAll('button')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&getComputedStyle(x).visibility!=='hidden';}).map(x=>{const q=x.getBoundingClientRect();
     return {name:x.getAttribute('aria-label')||'',dis:x.disabled,x:Math.round(q.x*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};});},NAMES);
@@ -23,18 +24,18 @@ L.run(async()=>{
     const b=await L.launch(L.geoOpts({geo,name:'267-'+geo,store:{ct_pool:'1'}}));let ok=true;
     try{await b.open();await Z.states['train'](b);await b.settle(800);}catch(e){ok=false;L.note(T+'train: '+String(e).slice(0,140));}
     const r0=ok?await row(b):null;
-    L.say(!!r0&&JSON.stringify(r0.map(x=>x.name))===JSON.stringify(NAMES)&&r0.every(x=>!x.dis),T+'TC-R464a an unsolved puzzle\'s row is the five, all live: '+(r0?r0.map(x=>x.name+(x.dis?'(off)':'')).join(', '):'none'),r0);
+    L.say(!!r0&&JSON.stringify(r0.map(x=>x.name))===JSON.stringify(NAMES)&&r0.filter(x=>LIVE.includes(x.name)).every(x=>!x.dis),T+'TC-R464a an unsolved puzzle\'s row is the five, Hint, Show and Reset live: '+(r0?r0.map(x=>x.name+(x.dis?'(off)':'')).join(', '):'none'),r0);
     let ok2=true;try{await Z.states['train-solved'](b);await b.settle(1000);}catch(e){ok2=false;L.note(T+'train-solved: '+String(e).slice(0,140));}
     const r1=ok2?await row(b):null;const sol=ok2&&await b.page.evaluate(()=>/Solved/.test(document.body.innerText||''));
     L.say(ok2&&sol&&!!r1,T+'TC-R464 PRECONDITION the puzzle was solved (the screen says Solved) and the row read',{sol,r1});
     const sameBoxes=!!r0&&!!r1&&r0.length===r1.length&&r0.every((x,i)=>Math.abs(x.x-r1[i].x)<=1&&Math.abs(x.w-r1[i].w)<=1&&Math.abs(x.h-r1[i].h)<=1);
     L.say(!!r1&&JSON.stringify(r1.map(x=>x.name))===JSON.stringify(NAMES)&&sameBoxes,T+'TC-R464b solved, the row is the same five in the same boxes: '+(r1?r1.map(x=>x.name).join(', '):'none'),{r0,r1});
     const st=r1?Object.fromEntries(r1.map(x=>[x.name,x.dis])):{};
-    L.say(!!r1&&st['Hint']===true&&st['Show move']===true&&st['Reset']===false&&st['Previous puzzle']===false&&st['Next puzzle']===false,T+'TC-R464b Hint and Show are switched off, Reset and the triangles live ('+JSON.stringify(st)+')',st);
+    L.say(!!r1&&st['Hint']===true&&st['Show move']===true&&st['Reset']===false&&st['Previous move']===false&&st['Next move']===true,T+'TC-R464b Hint and Show are switched off, Reset and Previous move live, Next move off on the live position ('+JSON.stringify(st)+')',st);
     let quiet=null,back=null;try{const had=await msg(b);await b.page.locator('[data-ct="pz-row"] button[aria-label="Hint"]').click({force:true,timeout:3000});await b.settle(400);quiet=(await msg(b))===had;
-      await b.page.locator('[data-ct="pz-row"] button[aria-label="Reset"]').click({timeout:3000});await b.settle(900);const r2=await row(b);back=!!r2&&r2.every(x=>!x.dis);}catch(e){L.note(T+'taps: '+String(e).slice(0,140));}
+      await b.page.locator('[data-ct="pz-row"] button[aria-label="Reset"]').click({timeout:3000});await b.settle(900);const r2=await row(b);back=!!r2&&r2.filter(x=>LIVE.includes(x.name)).every(x=>!x.dis);}catch(e){L.note(T+'taps: '+String(e).slice(0,140));}
     L.say(quiet===true,T+'TC-R464c a tap on the switched-off Hint shows no hint',{quiet});
-    L.say(back===true,T+'TC-R464c Reset brings the puzzle back unsolved, all five live again',{back});
+    L.say(back===true,T+'TC-R464c Reset brings the puzzle back unsolved, Hint, Show and Reset live again',{back});
     L.say(b.errs.length===0,T+'TC-R464 zero app errors',b.errs.slice(0,3));
     await b.browser.close();}
 });

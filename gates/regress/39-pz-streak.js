@@ -322,14 +322,20 @@ L.run(async()=>{
     for(const [st,want] of chipStates){
       const b=await L.launch({geo:L.geoKey(geo),name:'pz-chip-'+geo+'-'+st});await b.open();let ok=true;
       try{if(st==='rank1-train'){await Z.states['roadmap-rank1'](b);await Z.tapBtn(b,/^(Start training|Train next puzzle)$/,900);}else await Z.states[st](b);await b.settle(500);}catch(e){ok=false;}
-      const c=await b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');const r=top&&top.querySelector('div');const k=r&&[...r.children].filter(x=>(x.getAttribute('aria-label')||'')!=='Menu and settings').pop();   /* re-keyed by formatting audit FMT-A-02, Kunal's pick 12 Nov: the row now ends in the 44x44 menu, so the chip is the last child that is not the menu (was lastElementChild) */
+      const c=await b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');const r=top&&top.querySelector('div');let k=r&&[...r.children].filter(x=>(x.getAttribute('aria-label')||'')!=='Menu and settings').pop();   /* re-keyed by formatting audit FMT-A-02, Kunal's pick 12 Nov: the row now ends in the 44x44 menu, so the chip is the last child that is not the menu (was lastElementChild) */
+        /* #554 item 117 (the lead's ruling of 1 Dec): on a short phone (under 700 tall) the row's middle is Previous puzzle, the count over the
+           chip, Next puzzle - so the last child is the Next puzzle triangle, and the chip is found by its words inside the row (the tier's
+           'n/need', or Free play's), still by structure and not by a hook */
+        if(k&&k.tagName==='BUTTON'){k=[...r.querySelectorAll('span')].find(x=>x.children.length===0&&/(\d+\/\d+|Free play · ✓ \d+)$/.test((x.innerText||'').trim()))||null;}
         if(!k)return null;const q=k.getBoundingClientRect();
         // the fraction's ink: a Range over the 'n/need' characters of the chip's text node
         let fr=null;const w=document.createTreeWalker(k,NodeFilter.SHOW_TEXT);let tn;while((tn=w.nextNode())){const m=/\d+\/\d+$/.exec(tn.data);if(m){const rg=document.createRange();rg.setStart(tn,m.index);rg.setEnd(tn,tn.data.length);const rr=rg.getBoundingClientRect();fr={txt:m[0],left:Math.round(rr.left*100)/100,right:Math.round(rr.right*100)/100,w:Math.round(rr.width*100)/100};}}
         const cn=k.previousElementSibling;   // #550 AUD-L18: the counter, the chip's left neighbour
         return {cnt:cn&&cn!==k?{t:(cn.innerText||'').replace(/\s+/g,' ').trim(),sw:cn.scrollWidth,cw:cn.clientWidth}:null,t:(k.innerText||'').replace(/\s+/g,' ').trim(),sw:k.scrollWidth,cw:k.clientWidth,left:Math.round(q.left*100)/100,right:Math.round(q.right*100)/100,h:Math.round(r.getBoundingClientRect().height*100)/100,vw:innerWidth,fr};});
       L.say(ok&&!!c&&!!c.t,'TC-PZ-CHIP '+geo+' '+st+' PRECONDITION the puzzle header row is on screen and its last chip was read',{c});
-      L.say(!!c&&want.test(c.t)&&!/✓/.test(c.t),'TC-PZ-CHIP '+geo+' '+st+': the header chip names the TIER and the progress into it ("'+(c&&c.t)+'"), not the tier name beside the all-time solved count',{c});
+      /* #554 item 117: at 320x568 the chip sits under 'Puzzle N of M' in the top row and drops its icon to stay whole (112 wide); the tier and the progress are still asserted */
+      const want2=isSE(geo)?new RegExp(want.source.replace(/^\^(\\S\+|🌱) /,'^(?:\\S+ )?')):want;
+      L.say(!!c&&want2.test(c.t)&&!/✓/.test(c.t),'TC-PZ-CHIP '+geo+' '+st+': the header chip names the TIER and the progress into it ("'+(c&&c.t)+'"), not the tier name beside the all-time solved count',{c});
       L.say(!!c&&c.sw<=c.cw+0.5,'TC-PZ-CHIP '+geo+' '+st+': chip not cut - scrollWidth '+(c&&c.sw)+' <= clientWidth '+(c&&c.cw),{c});
       L.say(!!c&&!!c.fr&&c.fr.w>0&&c.fr.right<=c.right+0.5&&c.right<=c.vw+0.5,'TC-PZ-CHIP '+geo+' '+st+': the fraction "'+(c&&c.fr&&c.fr.txt)+'" is painted inside the chip - ink right '+(c&&c.fr&&c.fr.right)+' <= chip right '+(c&&c.right)+' <= viewport '+(c&&c.vw)+' (header row '+(c&&c.h)+'px)',{c});
       // #550 AUD-L18 (P2): the audit measured '1 / 890 · ✓ solv…' cut (139 in 121) after a solve; at this state on the pre-fix t74 it read
