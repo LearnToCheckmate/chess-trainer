@@ -69,6 +69,15 @@ const DOTS=(labels)=>{const s=document.querySelector('[data-ct="rev-summary"]');
 
 // Two elements paint the same grade colour at different alphas ('...22' behind the chip, solid on the badge), so
 // compare the HUE and not the string: normalise each rgb/rgba to its colour ratios.
+// #554 item 119: the move strip and the chip's WORD paint two grades in a lighter ink of the same family (GRADE_INK in chess.jsx:
+// Great #5d93e8 -> #93b9f3, Forced #9aa6b2 -> #b4bec8), because the grade colour itself read under 4.5:1 as text. The chip's
+// BACKGROUND keeps the grade colour, so the strip is compared with the ink the app derives FROM that colour, read from chess.jsx.
+const GRADE_INK_MAP=(()=>{const out=[];try{const src=require('fs').readFileSync(process.env.CT_SRC||require('path').join(__dirname,'..','..','chess.jsx'),'utf8');
+  const m=/const GRADE_INK=\(c\)=>\(\{([^}]*)\}\)/.exec(src);if(!m)return out;
+  const hx=(h)=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  for(const k of m[1].matchAll(/'(#[0-9a-f]{6})':'(#[0-9a-f]{6})'/gi))out.push({from:hx(k[1]),to:hx(k[2])});}catch(e){}return out;})();
+function inkOf(chip){const v=(String(chip).match(/[\d.]+/g)||[]).slice(0,3).map(Number);
+  const hit=GRADE_INK_MAP.find(e=>e.from.every((c,i)=>Math.abs(c-v[i])<1.5));return hit?'rgb('+hit.to.join(', ')+')':chip;}
 function sameHue(a,b){
   const p=(x)=>{const m=String(x).match(/[\d.]+/g);if(!m)return null;const v=m.slice(0,3).map(Number);const s=v[0]+v[1]+v[2];return s?v.map(c=>c/s):null;};
   const A=p(a),B=p(b); if(!A||!B)return true;          // unreadable: not a finding, say nothing
@@ -355,13 +364,13 @@ async function runFixture(geo,name,pgn,acc){
       if(cols.badge&&!sameHue(cols.chip,cols.badge))colourBad.push(mv+' '+bg.label+': chip '+cols.chip+' vs board badge '+cols.badge);
       if(cols.playout&&!sameHue(cols.chip,cols.playout))colourBad.push(mv+' '+bg.label+': chip '+cols.chip+' vs play-it-out button '+cols.playout);
       // THE MOVE STRIP [#549 item (1)]: it colours only the six notable grades and paints every other ply with the neutral
-      // current-ply wash rgba(255,216,77,.28). So it is painted iff the BADGE's grade is notable, and when painted its ink
+      // current-ply wash rgba(255,216,77,.2) (.28 until #554 item 119). So it is painted iff the BADGE's grade is notable, and when painted its ink
       // is the chip's hue. A book ply whose raw grade is Inaccuracy painted orange beside a grey Book chip is the defect.
       const NOTABLE=['Brilliant','Great','Miss','Inaccuracy','Mistake','Blunder'];
       if(!cols.strip)colourBad.push(mv+' '+bg.label+': the move strip has no current ply this gate can read');
-      else{const neutral=/^rgba\(255, 216, 77, 0\.28\)$/.test(cols.strip.bg);const want=NOTABLE.indexOf(bg.label)>=0;
+      else{const neutral=/^rgba\(255, 216, 77, 0\.2\)$/.test(cols.strip.bg);   /* #554 item 119: the neutral wash is .2 (it was .28, where Black's light-blue move read 4.02:1 on it) */const want=NOTABLE.indexOf(bg.label)>=0;
         if(want===neutral)colourBad.push(mv+' '+bg.label+': move strip '+(neutral?'unpainted':'painted '+cols.strip.color)+' ('+cols.strip.txt+') for a '+(want?'notable':'non-notable')+' grade');
-        else if(want&&!sameHue(cols.chip,cols.strip.color))colourBad.push(mv+' '+bg.label+': chip '+cols.chip+' vs move strip '+cols.strip.color);}
+        else if(want&&!sameHue(inkOf(cols.chip),cols.strip.color))colourBad.push(mv+' '+bg.label+': chip '+cols.chip+' vs move strip '+cols.strip.color);}
     }
   }
   L.say(missing.length===0,tag+' A3 every one of the '+visited+' reviewed plies paints a badge this gate can read'+(missing.length?' -- '+missing.slice(0,3).join(' | '):''));
