@@ -365,7 +365,7 @@ if(blk('C')){
     // #550 jobs/build-menu-one-screen: 'Evaluation bar' and 'Eval bar sits' are ONE row now (TC-MN-012/014 below, by segment), and
     // 'Cell depth & texture' lives on the Look screen only (TC-MN-013 below). The Evaluation graph and Layout overlay rows sit behind
     // the foot line, which MORE() opens before the sweep.
-    ['Evaluation graph',             'ct_evalgraph', 'ON','OFF',                       '1','0',  'TC-MN-015'],   // #547 item (56): ON by default now, so its first tap turns it OFF. #550 wording check TXT-08: renamed from 'Eval graph in the player bars' ('ON · try it in Review' / 'OFF · option C')
+    // #554 his q14 (card 112): the Evaluation graph row is THREE-way now (Full, Half, Off), asserted as TC-MN-015 below the loop.
     ['Layout overlay',               'ct_layoutgrid','OFF','drawn on screen',          '0','1',  'TC-MN-016'],
   ];
   const b=await L.launch({geo:'kunal730',name:'mn-c'});await b.open();
@@ -381,6 +381,12 @@ if(blk('C')){
       '375x730: '+tc+' "'+label+'" reads "'+offTxt+'" at its default, one tap makes it "'+onTxt+'" and writes '+key+'='+onLS+', and a second tap puts both back. The stored string is what matters: it is what Play, Review and Puzzles read on their next render',
       {row:[r0&&r0.value,r1&&r1.value,r2&&r2.value],ls:[ls0,ls1,ls2]});
   }
+  // TC-MN-015 [#554 re-pin, his q14: "a setting so each player chooses the graph's size: full, half or none"]: the Evaluation graph row
+  // steps Full -> Half -> Off -> Full. ct_graphsize holds the size; ct_evalgraph (synced to an account, gate 145) follows on/off.
+  {const st=[];for(let i=0;i<4;i++){const r=await ROW(b,'Evaluation graph');st.push([r&&r.value,await LS(b,'ct_graphsize'),await LS(b,'ct_evalgraph')]);if(i<3)await TAP(b,'Evaluation graph',300);}
+    const want=[['FULL','full','1'],['HALF','half','1'],['OFF','none','0'],['FULL','full','1']];
+    L.say(JSON.stringify(st)===JSON.stringify(want),
+      '375x730: TC-MN-015 "Evaluation graph" reads "FULL" at its default, one tap makes it "HALF" (ct_graphsize=half, ct_evalgraph stays 1), a second "OFF" (none, ct_evalgraph=0), and a third puts it back to "FULL"',st);}
   // Layout readout is the one switch with NO persisted key - it is deliberately per-session (chess.jsx has no
   // effect writing it), so it is asserted as such rather than being quietly left out of the table.
   const lr0=await ROW(b,'Layout readout');
