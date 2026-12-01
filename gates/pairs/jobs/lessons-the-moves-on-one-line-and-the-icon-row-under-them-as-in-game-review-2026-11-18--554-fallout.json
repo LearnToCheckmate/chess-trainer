@@ -1,0 +1,18 @@
+{
+ "job": "lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18",
+ "about": "#554 item 116 fallout (seat B5): gate 109 re-keyed to what a lesson has since Q28 - the moves row's icon chips on a sideways lesson (761x375, 844x390), the foot row's Analyze this line icon at kunal761, and the ⋯ sheet's Analyze and Copy rows (44 floor) at 320x568. NOT COVERED: gate 53's sideways columns (its own control, recorded in the gate).",
+ "gate": "gates/regress/109-moves-chips-icon-only.js",
+ "checks": ["TC-R189[a-e] "],
+ "build": "always",
+ "situations": [
+  {"name": "761x375", "match": "^w761h375: TC-R189"},
+  {"name": "844x390", "match": "^w844h390: TC-R189"},
+  {"name": "kunal761", "match": "^kunal761: TC-R189"},
+  {"name": "320x568", "match": "^se: TC-R189"}
+ ],
+ "breaks": [
+  {"name": "the-sheet-rows-lose-the-44-floor", "patch": "breaks/109-the-sheet-rows-lose-the-44-floor.diff", "why": "the lesson ⋯ sheet's Analyze this line and Copy moves rows go back to 39 tall, under the 44 floor", "mustFailIn": ["320x568"]},
+  {"name": "copys-tap-box-reaches-over-analyzes", "patch": "breaks/109-copys-tap-box-reaches-over-analyzes.diff", "why": "the sideways moves row's Copy chip's tap box reaches 20px over Analyze's, so a tap on Analyze can fire Copy", "mustFailIn": ["761x375", "844x390"]}
+ ],
+ "timeoutSec": 1200
+}

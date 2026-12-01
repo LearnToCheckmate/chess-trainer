@@ -1,0 +1,23 @@
+{
+ "job": "review-a-small-switch-shows-the-eval-graph-in-place-of-a-coming-explanation-2026-11-20",
+ "about": "#554 item 106, his q12 A: while a Brilliant or Great move's explanation is still coming, a graph button shows the eval graph in that box (one tap the graph, another the words; the words the default; gone once the explanation is final). On Review's bottom row where seven fit at 44 (364 and up, gaps 6), in the explanation box's corner below that. Graded by gate 299 on the Opera game at ply 19 (10.Nxb5!!) at kunal761, 390x844, 375x568 (the thin row), 360x640 and 320x568. NOT COVERED: plies whose explanation never waits (there is no button there by design), the landscape and tablet reviews (revStream is phones under 600 wide), and his look on his phone.",
+ "gate": "gates/regress/299-review-graph-button-while-the-explanation-is-coming.js",
+ "env": {"CT_G299_GEOS": "kunal761,390,short375,w360,se"},
+ "checks": ["TC-R540[a-f] "],
+ "build": "always",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761 TC-R540"},
+  {"name": "390x844", "match": "^390 TC-R540"},
+  {"name": "375x568 thin row", "match": "^short375 TC-R540"},
+  {"name": "360x640", "match": "^w360 TC-R540"},
+  {"name": "320x568", "match": "^se TC-R540"}
+ ],
+ "breaks": [
+  {"name": "the-button-never-shows", "patch": "breaks/299-the-button-never-shows.diff", "why": "the switch is never offered: the coming explanation keeps the graph out with no way to see it (batch 13 as built)", "mustFailIn": ["kunal761", "390x844", "375x568 thin row", "360x640", "320x568"]},
+  {"name": "the-graph-stays-out-of-the-box", "patch": "breaks/299-the-graph-stays-out-of-the-box.diff", "why": "the button hides the words but the band still holds the coming reason's box, so no graph appears in it", "mustFailIn": ["kunal761", "390x844", "375x568 thin row", "360x640", "320x568"]},
+  {"name": "the-graph-outlives-the-coming-words", "patch": "breaks/299-the-graph-outlives-the-coming-words.diff", "why": "the graph mode is not tied to the coming explanation, so with it left on the final words stay hidden", "mustFailIn": ["kunal761", "390x844", "375x568 thin row", "360x640", "320x568"]},
+  {"name": "the-row-keeps-its-8px-gaps", "patch": "breaks/299-the-row-keeps-its-8px-gaps.diff", "why": "the seventh button joins the row without closing the gaps to 6, so all seven are 43.9 wide at 375, under 44", "mustFailIn": ["kunal761"]},
+  {"name": "the-corner-tap-reaches-the-row", "patch": "breaks/299-the-corner-tap-reaches-the-row.diff", "why": "the corner button is centred on the one-line box, so its 44 tap area reaches into the bottom row and steals the top of its buttons", "mustFailIn": ["320x568"]}
+ ],
+ "timeoutSec": 1500
+}
