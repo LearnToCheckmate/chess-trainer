@@ -1,0 +1,46 @@
+'use strict';
+// gates/regress/255-key-moments-are-the-grades-the-chip-shows.js - REVIEW'S 'NEXT KEY MOMENT' JUMPS ONLY TO PLIES WHOSE CHIP SHOWS A KEY
+// GRADE, NEVER TO A PLY BADGED BOOK. TC-R461a..c.
+//
+// WHY [#554; jobs/grade-ladder-has-five-independent-copies, whatIsLeft "the key-moments chips still paint the raw a.cls"]. #422 made effCls
+// the one definition of the grade a ply is SHOWN as, and left keyPlies reading the raw cls on purpose. Measured on #554's tree before the fix,
+// at kunal761: after 1. e4 e5 2. Nf3 f5 3. Nxe5 the toolbar read 'Next key moment (1)' and every tap landed on '2… f5 ≡ Book'; after
+// 1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7 it landed on '1… e5 ≡ Book best Nf6' - a key moment the chip on the same ply says is a book move. keyPlies
+// now reads effLabel (amber-554-key-moments-skip-book).
+// WHAT IT ASSERTS, for three short games imported and reviewed at kunal761 (each ply's chip read by walking the moves):
+//  a  the two book-prefix games: the key-moment count equals the number of plies whose chip shows a key grade (Brilliant, Great, Miss,
+//     Mistake, Blunder, Inaccuracy) - zero for both - and no chip-Book ply is counted;
+//  b  a game with a key grade outside the book (1. g4 graded Mistake): the count is the chip count, at least one (the DENOMINATOR: the
+//     button is live and has somewhere to go);
+//  c  ... and every 'Next key moment' tap lands on a ply whose chip shows a key grade.
+// CONTROL-RECORD: (pending)
+const L=require('../lib');const R=require('../drive/review');
+const KS=['Brilliant','Great','Miss','Mistake','Blunder','Inaccuracy'];
+const GAMES=[
+  {tag:'book-1',moves:'1. d4 e5 2. dxe5 Nc6 3. Nf3 Qe7',n:6,key:false},
+  {tag:'book-2',moves:'1. e4 e5 2. Nf3 f5 3. Nxe5 Qf6',n:6,key:false},
+  {tag:'g4',moves:'1. g4 d5 2. Bg2 c6 3. h3 e5',n:6,key:true},
+];
+const ONLY=(process.env.CT_G255_ONLY||'').split(',').filter(Boolean);
+const line=(b)=>b.page.evaluate(()=>((document.querySelector('[data-ct="rev-move-line"]')||{}).innerText||'').replace(/\s+/g,' ').trim());
+const gradeOf=(t)=>{for(const k of KS.concat(['Book','Best','Excellent','Good','Forced']))if(new RegExp('\\b'+k+'\\b').test(t))return k;return '?';};
+L.run(async()=>{
+  for(const G of GAMES){if(ONLY.length&&!ONLY.includes(G.tag))continue;const T='kunal761 '+G.tag+' ('+G.moves+'): ';
+    const b=await L.launch({geo:'kunal761',name:'255-'+G.tag,store:{ct_pool:'3'}});let ok=true;
+    try{await b.open();await R.importPgn(b,'[Event "T"]\n[White "A"]\n[Black "B"]\n[Result "*"]\n\n'+G.moves+' *',180000);await R.startReview(b);}catch(e){ok=false;L.note(T+String(e).slice(0,160));}
+    const chips=[];if(ok)for(let p=1;p<=G.n;p++){try{await R.goPly(b,p);await b.settle(900);chips.push(gradeOf(await line(b)));}catch(e){chips.push('ERR');}}
+    const want=chips.filter(c=>KS.includes(c)).length;
+    const title=ok?await b.page.evaluate(()=>[...document.querySelectorAll('button')].map(x=>x.getAttribute('title')||x.getAttribute('aria-label')||'').find(t=>/key moment/i.test(t))||''):'';
+    const m=/\((\d+)\)/.exec(title);const got=m?+m[1]:(/No key moments/.test(title)?0:-1);
+    L.say(ok&&chips.length===G.n&&!chips.includes('ERR')&&!chips.includes('?'),T+'TC-R461 PRECONDITION the game was reviewed and every ply\'s chip read: '+chips.join(' '),{chips});
+    if(!G.key){
+      L.say(ok&&chips.includes('Book'),T+'TC-R461a DENOMINATOR the game opens in book (a chip reads Book)',{chips});
+      L.say(ok&&got===want&&got===0,T+'TC-R461a the key-moment count ('+got+', "'+title+'") equals the plies whose chip shows a key grade ('+want+'): no Book ply is a key moment',{title,want});
+    }else{
+      L.say(ok&&want>=1&&got===want,T+'TC-R461b the key-moment count ('+got+', "'+title+'") is the chip count ('+want+'), at least one',{title,want});
+      const seen=[];for(let k=0;k<Math.max(1,want)+1;k++){try{await b.page.locator('button[title^="Next key moment"],button[aria-label^="Next key moment"]').last().click({timeout:8000});await b.settle(600);seen.push(gradeOf(await line(b)));}catch(e){seen.push('ERR');break;}}
+      L.say(seen.length>0&&seen.every(g=>KS.includes(g)),T+'TC-R461c every Next key moment tap lands on a key grade: '+seen.join(' '),{seen});
+    }
+    L.say(b.errs.length===0,T+'TC-R461 zero app errors',b.errs.slice(0,3));
+    await b.browser.close();}
+});
