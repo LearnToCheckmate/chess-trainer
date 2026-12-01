@@ -50,7 +50,7 @@ const read=(b,row)=>b.page.evaluate((row)=>{
   return {ins,paint,safeB,nRows:rows.length,btns,board,taps};},row);
 L.run(async()=>{
   for(const [shape,st,opts,want] of RUNS){const tag=shape+' '+st;let b=null,m=null,err=null;
-    try{const o=Object.assign({name:'g245-'+shape},opts);b=await L.launch(o);
+    try{const o=Object.assign({name:'g245-'+shape},opts);b=await L.launch(L.geoOpts(o));
       if(want.cdp){const cdp=await b.ctx.newCDPSession(b.page);await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:want.cdp});}
       await b.open();
       if(st.startsWith('rev-')){await RV.importPgn(b,RV.PGN_OPERA,180000);await RV.startReview(b);await b.settle(800);}

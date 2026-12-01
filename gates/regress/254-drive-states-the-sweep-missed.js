@@ -30,7 +30,7 @@ L.run(async()=>{
       const M=require('../drive/'+m);
       if(K.pro&&(M.signedOut||[]).includes(s)){L.say(true,tag+': TC-SUITE-254c a signed-out state, N/A in the signed-in '+sk+' skin');continue;}
       let b=null,err='',skinNow=null;
-      try{b=await L.launch({geo,name:'254-'+geo+'-'+sk+'-'+s,store:K.store,pro:K.pro});await b.open();await withTimeout(M.states[s](b),90000,id);
+      try{b=await L.launch(L.geoOpts({geo,name:'254-'+geo+'-'+sk+'-'+s,store:K.store,pro:K.pro}));await b.open();await withTimeout(M.states[s](b),90000,id);
         skinNow=await b.page.evaluate(()=>{try{return localStorage.getItem('ct_skin');}catch(e){return null;}});}
       catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,160);}
       L.say(!err,tag+': TC-SUITE-254a the drive step reaches its state'+(err?(' - '+err):''),err||null);

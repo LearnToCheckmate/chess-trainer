@@ -1754,15 +1754,35 @@ M16PY
   # theFIX part (1)]. A probe drives the REAL L.launch three times with a bundle path that does not exist, so each launch records
   # its geometry and configuration and then throws at the bundle read, before any browser starts: the call site in launch() is
   # what is exercised, not a copy. Nothing reads the line yet (parts 2-4 are not done); these pin its content and its place.
-  printf "'use strict';const L=require(process.env.ST_LIB);L.run(async()=>{for(const o of [{geo:'kunal761'},{geo:{w:320,h:568},engineFail:'pool',store:{ct_pool:1,ct_a:2}},{geo:'kunal761',dev:false}]){try{await L.launch(Object.assign({app:'/nonexistent/cov-probe-app.js'},o));}catch(e){}}L.say(true,'probe');},'COVPROBE');\n" > "$ST_T/cov1.js"
+  printf "'use strict';const L=require(process.env.ST_LIB);L.run(async()=>{for(const o of [{geo:'kunal761'},{geo:{w:320,h:568},engineFail:'pool',store:{ct_pool:1,ct_a:2}},{geo:'kunal761',dev:false}]){try{await L.launch(L.geoOpts(Object.assign({app:'/nonexistent/cov-probe-app.js'},o)));}catch(e){}}L.say(true,'probe');},'COVPROBE');\n" > "$ST_T/cov1.js"
   printf "'use strict';const L=require(process.env.ST_LIB);L.run(async()=>{L.say(true,'no launch');},'COVNONE');\n" > "$ST_T/cov2.js"
   ( cd "$ST_T" && ST_LIB="$SG/lib.js" timeout 60 node "$ST_T/cov1.js" ) > "$ST_T/cov1.out" 2>&1
   ( cd "$ST_T" && ST_LIB="$SG/lib.js" timeout 60 node "$ST_T/cov2.js" ) > "$ST_T/cov2.out" 2>&1
-  st COV1-launch-records-each-geometry-and-configuration-once "$(grep '^COVERAGE ' "$ST_T/cov1.out")" "COVERAGE COVPROBE geos=kunal761,inline:320x568 configs=default,engineFail=pool+store=ct_a+ct_pool,dev=off"
+  st COV1-launch-records-each-geometry-and-configuration-once "$(grep '^COVERAGE ' "$ST_T/cov1.out")" "COVERAGE COVPROBE geos=kunal761,se configs=default,engineFail=pool+store=ct_a+ct_pool,dev=off"
   st COV2-one-COVERAGE-line-per-gate "$(grep -c '^COVERAGE ' "$ST_T/cov1.out")" 1
   st COV3-and-it-sits-immediately-before-the-pass-fail-footer "$(grep -A1 '^COVERAGE ' "$ST_T/cov1.out" | tail -1)" "COVPROBE: 1 pass, 0 fail"
   st COV4-a-gate-that-launched-nothing-reports-dashes-never-a-geometry "$(grep '^COVERAGE ' "$ST_T/cov2.out")" "COVERAGE COVNONE geos=- configs=-"
   st COV5-and-the-line-is-not-read-as-a-gate-footer-by-verify-log "$(grep -cE '^[^ ].*: [0-9]+ pass, [0-9]+ fail$' "$ST_T/cov1.out")" 1
+  # ── COV6 TO COV8: CONTROL (d) OF jobs/entry-two-the-coverage-ratchet-2026-10-10 [#554 B3, item 111 part (2)]. An inline {w,h}
+  # handed to the REAL L.launch is refused AT THE HARNESS, before it records a geometry or reads a bundle - even one GEOS has
+  # (375x761 with insets is kunal761), because the refusal is of the FORM; L.geoKey resolves an object to its one key and throws on
+  # a size GEOS lacks; and every GEOS entry resolves back to itself, so no two keys share a w, h and ct_safe. COV1 above now reaches
+  # 320x568 through L.geoOpts, which is how the gates do. CONTROL: with launch()'s refusal line deleted, COV6a and COV6b go red
+  # (the inline object launches, is recorded as inline:375x761, and fails later at the bundle read with another message).
+  cat > "$ST_T/cov3.js" <<'COVJS'
+'use strict';const L=require(process.env.ST_LIB);
+L.run(async()=>{let m='none';try{await L.launch({app:'/nonexistent/cov-probe-app.js',geo:{w:375,h:761,safe:'51,31'}});}catch(e){m=String(e.message||e);}
+  console.log('COV6 '+(/^L\.launch: an inline geometry is refused/.test(m)?'refused':'not refused: '+m.slice(0,80)));
+  let t='none';try{L.geoKey({w:333,h:444,safe:''});}catch(e){t=String(e.message||e);}
+  console.log('COV7 '+L.geoKey({w:375,h:761,safe:'51,31'})+' '+L.geoKey({w:375,h:761})+' '+L.geoKey({w:730,h:375,safe:'51,31'})+' '+L.geoKey('se')+' '+(/^L\.geoKey: no GEOS key is 333x444/.test(t)?'throws':'no throw'));
+  const K=Object.keys(L.GEOS),bad=K.filter(k=>L.geoKey(L.GEOS[k])!==k);console.log('COV8 '+K.length+' keys, '+bad.length+' not their own'+(bad.length?': '+bad.join(' '):''));
+  L.say(true,'probe');},'COVREFUSE');
+COVJS
+  ( cd "$ST_T" && ST_LIB="$SG/lib.js" timeout 60 node "$ST_T/cov3.js" ) > "$ST_T/cov3.out" 2>&1
+  st COV6a-an-inline-geometry-is-refused-at-launch-not-at-the-manifest "$(grep '^COV6 ' "$ST_T/cov3.out")" "COV6 refused"
+  st COV6b-and-nothing-is-recorded-for-it "$(grep '^COVERAGE ' "$ST_T/cov3.out")" "COVERAGE COVREFUSE geos=- configs=-"
+  st COV7-geoKey-resolves-an-object-to-its-one-key-and-throws-on-a-size-GEOS-lacks "$(grep '^COV7 ' "$ST_T/cov3.out")" "COV7 kunal761 w375h761 w730h375i se throws"
+  st COV8-every-GEOS-entry-resolves-to-itself "$(grep '^COV8 ' "$ST_T/cov3.out" | sed 's/^COV8 [0-9]* keys, //')" "0 not their own"
   # ── GO1 TO GO5: THE GAME-OVER COMPOSITION RULE [#550 helper A; jobs/no-gate-mates-a-game-and-then-steps-the-ply-2026-09-30].
   # Probes drive the REAL L.gameOverArms with a fake game (read/back/forward over a ply counter, no browser), so what is
   # exercised is the harness's own stepping, its step assertions and done()'s both-endings verdict - not a copy of them.

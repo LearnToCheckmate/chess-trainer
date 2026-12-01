@@ -27,7 +27,7 @@ const LINE=/^\u{1F393} .* open$/u;
 const SLATE=['Italian Game'];
 L.run(async()=>{
   for(const geo of ['kunal761','se','kunal']){
-    const tag='TC-R451 '+geo;const b=await L.launch({geo,name:'g248-'+geo,store:{ct_coachtargets:SLATE}});
+    const tag='TC-R451 '+geo;const b=await L.launch(L.geoOpts({geo,name:'g248-'+geo,store:{ct_coachtargets:SLATE}}));
     let ok=true;try{await b.open();await b.settle(1000);await H.fresh(b);}catch(e){ok=false;L.note(tag+' did not reach Home: '+String(e.message||e).slice(0,140));}
     // (1) the line, scrolled into Home's scroller, hit-tested at its centre
     const hit=ok?await b.page.evaluate((src)=>{const re=new RegExp(src,'u');const el=[...document.querySelectorAll('button')].find(x=>re.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1);

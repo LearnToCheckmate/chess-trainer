@@ -21,7 +21,7 @@
 const L=require('../lib');const R=require('../drive/review'),P=require('../drive/play');
 const PH={se:{n:'320x568',w:320,sh:568,h:548,it:20,ib:0},s667:{n:'375x667',w:375,sh:667,h:647,it:20,ib:0},his:{n:'375x812',w:375,sh:812,h:761,it:51,ib:31}};
 const ONLY=(process.env.CT_G253_ONLY||'').split(',').filter(Boolean);
-async function launch(p,nm){const b=await L.launch({geo:{w:p.w,h:p.h,safe:'',label:p.n+' installed'},screen:{w:p.w,h:p.sh},name:'253-'+nm,store:{ct_pool:'3'}});
+async function launch(p,nm){const b=await L.launch({geo:L.geoKey({w:p.w,h:p.h,safe:'',label:p.n+' installed'}),screen:{w:p.w,h:p.sh},name:'253-'+nm,store:{ct_pool:'3'}});
   await b.ctx.addInitScript(()=>{try{Object.defineProperty(Navigator.prototype,'standalone',{get(){return true;},configurable:true});}catch(e){}});
   const cdp=await b.ctx.newCDPSession(b.page);await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:p.it,bottom:p.ib,left:0,right:0}});return b;}
 const read=(b)=>b.page.evaluate(()=>{const q=s=>document.querySelector('[data-ct="'+s+'"]');const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x*10)/10,t:Math.round(r.top*10)/10,b:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10};};

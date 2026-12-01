@@ -33,7 +33,7 @@ const D=require('../drive/play');
 
 // Drive to a live game against a named bot, recording every Worker.postMessage from before the app starts.
 async function traffic(geo,botName){
-  const b=await L.launch({geo,name:'handshake-'+botName.toLowerCase()});
+  const b=await L.launch(L.geoOpts({geo,name:'handshake-'+botName.toLowerCase()}));
   await b.page.addInitScript(()=>{
     window.__uci=[];
     const P=Worker.prototype.postMessage;

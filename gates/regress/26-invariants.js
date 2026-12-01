@@ -1496,7 +1496,7 @@ L.run(async()=>{
     // the Review player bar's name, with the reference game's Black side pasted under its historical name (OPERA_BLACK_LONG), which
     // runs past the bar at 375 where 'DukeKarlCountIsouard99' (198px in a box that grows to 198) does not.
     R.operaBlack(OPERA_BLACK_AT[g]||null);
-    const b=await L.launch({geo:g,store:R.SEED,name:'inv-'+g});
+    const b=await L.launch(L.geoOpts({geo:g,store:R.SEED,name:'inv-'+g}));
     await b.open();
     L.note(g+' ('+L.GEOS[g].label+')  stamp '+(await b.stamp()));
     let totalRows=0, totalSkipped=0, totalSr=0, srPaths=new Set(), seenAny=0, totalSpill=0, nowrapSeen=0, totalTransient=0, measuredScreens=0, measuredSet=[];

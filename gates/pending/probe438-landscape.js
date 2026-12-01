@@ -83,7 +83,7 @@ async function report(b,tag){
 L.run(async()=>{
   // ---------- ROUTE 1: portrait -> mate -> rotate (the route a real phone takes) ----------
   {
-    const b=await L.launch({geo:{w:375,h:730,safe:''},name:'p438-rot'});await b.open();
+    const b=await L.launch(L.geoOpts({geo:{w:375,h:730,safe:''},name:'p438-rot'}));await b.open();
     await mate(b);
     console.log('\n================ ROUTE 1: mated in PORTRAIT 375x730, then rotated ================');
     await report(b,'portrait 375x730, TERMINAL PLY (control)');
@@ -116,7 +116,7 @@ L.run(async()=>{
 
   // ---------- ROUTE 2: a LIVE landscape game, as the control for the row and the rail ----------
   {
-    const b=await L.launch({geo:{w:375,h:730,safe:''},name:'p438-live'});await b.open();
+    const b=await L.launch(L.geoOpts({geo:{w:375,h:730,safe:''},name:'p438-live'}));await b.open();
     await b.tile('Play');await b.tapText(/^Pass & Play$/);await b.tapText(/^▶ Start game$/,{wait:900});
     await b.move('e2','e4',450);await b.move('e7','e5',450);await b.settle(400);
     await b.page.setViewportSize({width:730,height:375});await b.settle(1400);

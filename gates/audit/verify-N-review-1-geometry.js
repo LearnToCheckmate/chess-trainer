@@ -16,7 +16,7 @@ const full=process.argv[3]==='full';
 const result={};
 L.run(async()=>{
   for(const g of geos){
-    const b=await L.launch({geo:GEOS[g],store:{ct_pool:'3'},name:'verify-N-review-1-'+g});
+    const b=await L.launch(L.geoOpts({geo:GEOS[g],store:{ct_pool:'3'},name:'verify-N-review-1-'+g}));
     const pe=[];let cur='boot';
     b.page.on('pageerror',e=>{pe.push({t:new Date().toISOString().slice(11,19),state:cur,msg:String(e&&e.message||e).slice(0,120),stack:String(e&&e.stack||'').replace(/\s+/g,' ').slice(0,260)});});
     await b.open();

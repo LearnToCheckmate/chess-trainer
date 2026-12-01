@@ -150,7 +150,7 @@ L.run(async()=>{
     return {txt:t?t.textContent:null,say:t?t.getAttribute('data-say'):null,bl:bl?(bl.innerText||'').replace(/\s+/g,' ').trim():null,fit};});
   const fits=(f)=>!!f&&(f.sh<=f.ch+0.5||(!!f.clamp&&f.ch<=Math.ceil(f.clamp*f.lh)+1));
   for(const geo of ['kunal761','se']){const G=geo+' ';
-    const b=await L.launch({geo,store:{ct_pool:'3'},name:'g187-'+geo});await b.open();let ok=true;
+    const b=await L.launch(L.geoOpts({geo,store:{ct_pool:'3'},name:'g187-'+geo}));await b.open();let ok=true;
     try{await RV.importPgn(b,RV.PGN_OPERA,240000);await RV.startReview(b);}catch(e){ok=false;}
     L.say(ok,G+'TC-R264d PRECONDITION the Opera Game is reviewed and its move screen is open');
     if(ok){

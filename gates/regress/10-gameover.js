@@ -10,7 +10,7 @@
 const L=require('../lib');
 L.run(async()=>{
   for(const geo of ['kunal','390']){
-    const b=await L.launch({geo,name:'gameover-'+geo});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'gameover-'+geo}));await b.open();
     // THE ROUTE IN IS THE PLAYER'S, NOT A DEV GALLERY CARD [#550; jobs/five-gates-enter-their-state-by-tapping-a-dev-gallery-card-
     // 2026-10-01]. This was b.card('k10',2600) - the gallery's scripted Scholar's mate against the dev-only 'demo' opponent, sampled
     // two plies in and again 10.5s later. It now plays the same game by hand: Home -> Play -> Pass & Play -> Start, 1.e4 e5 (the

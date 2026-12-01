@@ -40,7 +40,7 @@ async function start(b){await b.page.locator('textarea').first().fill(R.PGN_OPER
 async function clearStore(b){await b.page.evaluate(()=>{try{localStorage.removeItem('ct_evalcache');localStorage.removeItem('ct_anapart');}catch(e){}});}
 L.run(async()=>{
   for(const G of GEOS){const P=(LBL[G]||G)+' ';
-    const b=await L.launch({geo:G,name:'230-wait-'+G,store:{ct_pool:'1'}});
+    const b=await L.launch(L.geoOpts({geo:G,name:'230-wait-'+G,store:{ct_pool:'1'}}));
     await b.open();await b.tile('Review');await clearStore(b);
     // ── review 1: watch it, ask to stop, keep going, then stop ──
     await start(b);

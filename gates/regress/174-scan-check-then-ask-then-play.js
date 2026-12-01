@@ -103,7 +103,7 @@ async function plainBoard(b){await P.states['cpu-m0'](b);await b.settle(400);ret
 
 async function screens(geo,skin,sstore,pro){
   const T=geo+' '+skin+' TC-R244';
-  const b=await L.launch({geo,name:'g174-'+skin+'-'+geo,pro:!!pro,store:{ct_pool:'3',...sstore}});await b.open();
+  const b=await L.launch({geo:L.geoKey(geo),name:'g174-'+skin+'-'+geo,pro:!!pro,store:{ct_pool:'3',...sstore}});await b.open();
   let stage='the plain game';
   try{
     const plain=await plainBoard(b);
@@ -257,7 +257,7 @@ const sideRead=(b)=>b.page.evaluate((DLG)=>{const d=document.querySelector(DLG);
     restL:Math.round(Math.min(...rs.map(r=>r.left))*10)/10,restR:Math.round(Math.max(...rs.map(r=>r.right))*10)/10,restB:Math.round(Math.max(...rs.map(r=>r.bottom))*10)/10,restT:Math.round(Math.min(...rs.map(r=>r.top))*10)/10,n:els.length};},'[role="dialog"][aria-label="Check the board"],[role="dialog"][aria-label^="Who moves next"]');
 async function sideways(geo){
   const [w,h]=geo.split('x').map(Number);const T='side'+geo+' TC-R244s';
-  const b=await L.launch({geo:{w,h,safe:'',label:geo+' (sideways / desktop)'},name:'g174-side-'+geo,store:{ct_pool:'3'}});await b.open();
+  const b=await L.launch({geo:L.geoKey({w,h,safe:'',label:geo+' (sideways / desktop)'}),name:'g174-side-'+geo,store:{ct_pool:'3'}});await b.open();
   let stage='the scan';
   try{
     await S.scan(b,{fen:ITALIAN+' w KQkq - 0 1',orientation:'white-bottom'});
@@ -288,7 +288,7 @@ async function sideways(geo){
 // every Stockfish worker fails: the row ranks with the app's own search and says so
 async function noEngine(geo){
   const T=geo+' no-engine TC-R244';
-  const b=await L.launch({geo,name:'g174-noeng-'+geo,engineFail:'all',store:{ct_pool:'3'}});await b.open();
+  const b=await L.launch({geo:L.geoKey(geo),name:'g174-noeng-'+geo,engineFail:'all',store:{ct_pool:'3'}});await b.open();
   try{
     const st=await S.through(b,{fen:CORNER+' w - - 0 1',turn:'w',side:'w',kind:'Analyze',settle:1500});
     const ef=await b.engineFail();

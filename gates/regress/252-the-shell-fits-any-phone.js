@@ -44,7 +44,7 @@ const shot=(b)=>b.page.evaluate(()=>{
     log:(window.__ctFitLog||[]).slice()};});
 async function launch(P,mode){
   // mode 'ios' = an installed iPhone app, 'tab' = a browser tab, 'android' = an Android-style install
-  const b=await L.launch({geo:{w:P.w,h:P.h,safe:'',label:P.n+' '+mode},screen:{w:P.w,h:P.sh},name:'252-'+mode+'-'+P.n,store:{ct_pool:'1'}});
+  const b=await L.launch({geo:L.geoKey({w:P.w,h:P.h,safe:'',label:P.n+' '+mode}),screen:{w:P.w,h:P.sh},name:'252-'+mode+'-'+P.n,store:{ct_pool:'1'}});
   if(mode==='ios')await b.ctx.addInitScript(()=>{try{Object.defineProperty(Navigator.prototype,'standalone',{get(){return true;},configurable:true});}catch(e){}});
   if(mode==='android')await b.ctx.addInitScript(()=>{try{const mm=window.matchMedia.bind(window);window.matchMedia=(q)=>{const r=mm(q);if(/display-mode:\s*standalone/.test(q))return {matches:true,media:q,onchange:null,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){},dispatchEvent(){return false;}};return r;};}catch(e){}});
   await b.open();

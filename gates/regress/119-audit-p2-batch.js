@@ -35,7 +35,7 @@ L.run(async()=>{
   // almost unreadable; it still took taps, the paths being pointer-events none, so a hit test cannot see this). Measured as PAINT: the lowest
   // point any of the road's drawings reaches, cut at the road's own edge when the road clips, against the top of Free play.
   {const Z=require('../drive/puzzles');
-   for(const geo of ['kunal761','se']){const b=await L.launch({geo,name:'aud-l15-'+geo,store:{}});await b.open();let ok=true;
+   for(const geo of ['kunal761','se']){const b=await L.launch(L.geoOpts({geo,name:'aud-l15-'+geo,store:{}}));await b.open();let ok=true;
     try{await Z.states['roadmap-bottom'](b);await b.settle(700);}catch(e){ok=false;}
     const r=await b.page.evaluate(()=>{const fp=[...document.querySelectorAll('button')].find(x=>/Free play/.test(x.innerText||''));if(!fp)return null;
       let road=fp.previousElementSibling;while(road&&!road.querySelector('svg'))road=road.previousElementSibling;if(!road)return {fp:true,road:false};

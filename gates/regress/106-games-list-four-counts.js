@@ -62,7 +62,7 @@ L.run(async()=>{
   const g1=mk(1,1757000001000),g2=mk(2,1757000002000);const gk=g=>g.src+':'+g.date+':'+g.white+':'+g.black;
   const TALLY={[gk(g1)]:{bril:1,great:5,best:3,grt:2,inacc:0,mist:4,blun:1,src:'review'},[gk(g2)]:{bril:0,great:4,inacc:0,mist:1,blun:2,src:'review'}};
   for(const geo of ['kunal761','se']){
-    const b=await L.launch({geo,name:'four-counts-'+geo,store:{ct_ccuser:'',ct_liuser:'',ct_accts:['cc:alpha'],ct_acctgames:{'cc:alpha':[g2,g1]},ct_gamestats:TALLY}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'four-counts-'+geo,store:{ct_ccuser:'',ct_liuser:'',ct_accts:['cc:alpha'],ct_acctgames:{'cc:alpha':[g2,g1]},ct_gamestats:TALLY}}));await b.open();
     try{await b.tile('Review');await b.settle(1200);}catch(e){L.note(geo+' open: '+String(e).slice(0,100));}
     const rows=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="game-row"]')].map(r=>r.innerText.replace(/\s+/g,' ')));
     const i1=rows.findIndex(t=>/opp1\b/.test(t)),i2=rows.findIndex(t=>/opp2\b/.test(t));
@@ -103,7 +103,7 @@ L.run(async()=>{
        sub:sub?{sw:sub.scrollWidth,cw:sub.clientWidth,lines:lines(sub),t:sub.textContent}:null,cnt:bx.length===4?{sw:Math.max(...bx.map(e=>e.scrollWidth-e.clientWidth)),cw:0,tops:new Set(bx.map(e=>Math.round(e.getBoundingClientRect().top))).size,t:bx.map(e=>e.textContent.replace(/\s+/g,' ').trim()).join(' ')}:null,
        word,btn:row.tagName==='BUTTON'||row.getAttribute('role')==='button',h:+rr.height.toFixed(1)};}),ALL);
    for(const geo of ['kunal761','se']){
-    const b=await L.launch({geo,name:'whose-game-'+geo,store:{ct_ccuser:'',ct_liuser:'',ct_accts:Object.keys(GAMES),ct_acctgames:GAMES,ct_gamestats:T,ct_acctmine:{'cc:peter-patzer':false},ct_acctasked:{'cc:kunal2023':1,'cc:kunalschess':1,'cc:peter-patzer':1}}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'whose-game-'+geo,store:{ct_ccuser:'',ct_liuser:'',ct_accts:Object.keys(GAMES),ct_acctgames:GAMES,ct_gamestats:T,ct_acctmine:{'cc:peter-patzer':false},ct_acctasked:{'cc:kunal2023':1,'cc:kunalschess':1,'cc:peter-patzer':1}}}));await b.open();
     try{await b.tile('Review');await b.settle(1500);}catch(e){L.note(geo+' open: '+String(e).slice(0,100));}
     const C=await readCards(b);const byOpp=Object.fromEntries(C.filter(c=>c.opp).map(c=>[c.opp,c]));
     L.say(C.length===5&&ALL.every(g=>byOpp[g.opp]),geo+': TC-R187e DENOMINATOR all five fixture games are on the list, each found by its opponent ('+C.length+' rows: '+C.map(c=>c.opp).join(', ')+')',{C});

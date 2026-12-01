@@ -64,7 +64,7 @@ L.run(async()=>{
     return {sw:e.scrollWidth,cw:e.clientWidth,sh:e.scrollHeight,ch:e.clientHeight,l:Math.round(r.left*10)/10,r:Math.round(r.right*10)/10,vw:innerWidth,op:getComputedStyle(e).opacity};});
   for(const geo of ['kunal761','se']){
     for(const c of REPLY){
-      const b=await L.launch({geo,name:'reply130',store:{ct_pool:'3'}});await b.open();
+      const b=await L.launch(L.geoOpts({geo,name:'reply130',store:{ct_pool:'3'}}));await b.open();
       await scanInto(b,c.fen);const st=await start(b);await b.settle(1500);
       const s0=(await P.status(b)).txt;
       L.say(st==='ok'&&!c.want.test(s0||''),'TC-R206d '+geo+' '+c.tag+' PRECONDITION the position is on against the computer and the slot does not already carry the line ("'+(s0||'')+'")',{st,s0});

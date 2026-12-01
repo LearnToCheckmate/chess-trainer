@@ -63,7 +63,7 @@ L.run(async()=>{
   let errs=0;
   for(const c of CASES){
     const S=SIDE[c.s],tag=c.s+'/'+c.g;
-    const b=await L.launch({geo:GEO,name:'castle-'+c.s+'-'+c.g});await b.open();
+    const b=await L.launch(L.geoOpts({geo:GEO,name:'castle-'+c.s+'-'+c.g}));await b.open();
     const p0=await setup(b,c.s);
     const pre={k:await pieceAt(b,S.k),kd:await pieceAt(b,S.kd),r:await pieceAt(b,S.r),rd:await pieceAt(b,S.rd),row:await moverow(b)};
     L.say(p0===S.plies&&!!pre.k&&!!pre.r&&pre.kd===null&&pre.rd===null&&pre.k!==pre.r,
@@ -82,7 +82,7 @@ L.run(async()=>{
   // NEGATIVE CONTROL: an illegal king drag must change nothing. Without it, C1-C3 could be satisfied by an input layer
   // that teleports whatever is dragged wherever it is dropped.
   {
-    const S=SIDE.wk;const b=await L.launch({geo:GEO,name:'castle-nc-illegal'});await b.open();
+    const S=SIDE.wk;const b=await L.launch(L.geoOpts({geo:GEO,name:'castle-nc-illegal'}));await b.open();
     const p0=await setup(b,'wk');
     const pre={k:await pieceAt(b,'e1'),a5:await pieceAt(b,'a5'),row:await moverow(b)};
     await drag(b,'e1','a5');await b.settle(500);

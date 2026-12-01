@@ -70,7 +70,7 @@ L.run(async()=>{
 
   // ================= A. THE INSTRUMENT, PROVED ON A LIVE GAME BEFORE IT IS TRUSTED =================
   {
-    const b=await L.launch({geo,name:'gk-live-'+geo});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'gk-live-'+geo});await b.open();
     /* #550 HEX-R-10: there is no Hint against a person any more (Pass & Play's is disabled), so the instrument is validated where a Hint
        works - a live game against the computer, four plies in - and the Hint is now the engine's move, so it is read up to 4s after the tap. */
     await require('../drive/play').states['cpu-4ply'](b);await b.settle(400);
@@ -107,7 +107,7 @@ L.run(async()=>{
   ];
 
   for(const k of kinds){
-    const b=await L.launch({geo,name:'gk-'+k.name.replace(/ /g,'-')+'-'+geo});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'gk-'+k.name.replace(/ /g,'-')+'-'+geo});await b.open();
     await b.tile('Play');await b.tapText(/^Pass & Play$/);await b.tapText(/^Start game$/,{wait:900});
     // Read the LIVE sheet first, at ply 0 where the game is plainly playable. This is the positive control that
     // assertion 10's set difference is taken against; without it the absence check is a search for a word.
@@ -239,7 +239,7 @@ L.run(async()=>{
  });
  for(const [glab,gv] of [['kunal730','kunal730'],['se','se'],['land730',{w:730,h:375,safe:'',label:'730x375'}],['land730i',{w:730,h:375,safe:'51,31',label:'730x375 insets 51,31'}]]){
    const land=typeof gv==='object';
-   const b=await L.launch({geo:land?{w:375,h:730,safe:gv.safe,label:'375x730 then rotated to '+gv.label}:gv,name:'gk-E-'+glab});await b.open();
+   const b=await L.launch({geo:L.geoKey(land?{w:375,h:730,safe:gv.safe,label:'375x730 then rotated to '+gv.label}:gv),name:'gk-E-'+glab});await b.open();
    await b.tile('Play');await b.tapText(/^Pass & Play$/);await b.tapText(/^Start game$/,{wait:900});
    await b.move('f2','f3',500);await b.move('e7','e5',500);await b.move('g2','g4',500);await b.move('d8','h4',500);await b.settle(1100);
    if(land){await b.page.setViewportSize({width:gv.w,height:gv.h});await b.settle(1500);}   // the insets ride on the launch (ct_safe), as on a real phone
@@ -308,7 +308,7 @@ L.run(async()=>{
  for(const [glab,gv] of [['kunal730','kunal730'],['se','se'],['land730',{w:730,h:375,safe:'',label:'730x375'}],['land730i',{w:730,h:375,safe:'51,31',label:'730x375 insets 51,31'}]]){
    const land=typeof gv==='object';
    const G='F '+glab+': ';
-   const b=await L.launch({geo:land?{w:375,h:730,safe:gv.safe,label:'375x730 then rotated to '+gv.label}:gv,name:'gk-F-'+glab});await b.open();
+   const b=await L.launch({geo:L.geoKey(land?{w:375,h:730,safe:gv.safe,label:'375x730 then rotated to '+gv.label}:gv),name:'gk-F-'+glab});await b.open();
    let live=null;
    try{
      /* batch 13 (jobs/scan-check-the-board-first-then-who-moves-and-which-side-then-play-or-analyze-2026-11-18): the scan route runs through Check the

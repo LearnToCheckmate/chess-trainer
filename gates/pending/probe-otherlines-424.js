@@ -30,7 +30,7 @@ const box=(p,ms,label)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(ne
  for(const [name,w,h] of GEOS){
   let b=null;
   try{
-   b=await L.launch({geo:{w,h,safe:'',label:name},name:'probe-'+name});
+   b=await L.launch(L.geoOpts({geo:{w,h,safe:'',label:name},name:'probe-'+name}));
    await b.open();
    await box(D.states['demo-end'](b),60000,'reach demo-end');
    const m=await b.metrics();

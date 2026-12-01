@@ -197,7 +197,7 @@ L.run(async()=>{
   // ══ 1-6: the live screen, vs Computer, at three widths ══════════════════════════════════════════════
   for(const geo of ['se','kunal730','390']){
     const W=CPU[geo];
-    const b=await L.launch({geo,name:'play-'+geo,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'play-'+geo,store:{ct_pool:'3'}}));await b.open();
     await P.states['cpu-m0'](b);
 
     // --- TC-PL-005/006: at move 0 there is nothing to step through.
@@ -323,7 +323,7 @@ L.run(async()=>{
   // half of each is already pinned per geometry above. Kunal's own phone. ══════════════════════════════
   {
     const geo='kunal730',W=CPU[geo];
-    const b=await L.launch({geo,name:'play-hintflip',store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'play-hintflip',store:{ct_pool:'3'}}));await b.open();
     await P.states['cpu-4ply'](b);
 
     // --- TC-PL-014/015/016 (US-PL-07)
@@ -442,7 +442,7 @@ L.run(async()=>{
   // ══ 10: game over. Fool's mate in Pass & Play, at two widths. ════════════════════════════════════════
   for(const geo of ['se','kunal730']){
     const W=PP[geo];
-    const b=await L.launch({geo,name:'play-over-'+geo,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'play-over-'+geo,store:{ct_pool:'3'}}));await b.open();
     await P.states['pp-m0'](b);
     const mid=await b.metrics();
     L.say(!!mid.board&&near(mid.board.w,W.bw)&&near(mid.board.left,W.bx),geo+': the Pass & Play board is '+W.bw+' wide at x='+W.bx+' - wider than the vs-Computer board, which gives 18px to the eval bar',{measured:mid.board,want:W});
@@ -661,7 +661,7 @@ L.run(async()=>{
        gates/drive/play.js has none), and the harness rule that would run every game-over assertion at both
        plies by default, which lives in gates/lib.js and is outside the process-build allow-list. Both stay on
        the job with reasons. */
-    const c=await L.launch({geo,name:'play-over-card-'+geo,store:{ct_pool:'3'}});await c.open();
+    const c=await L.launch(L.geoOpts({geo,name:'play-over-card-'+geo,store:{ct_pool:'3'}}));await c.open();
     await P.states['pp-mate'](c);
     const t0=Date.now();
     // THE GRID SPLIT BY SHAPE [#545, item (69)]: square cells (within 1.5px of board/8 on both axes) against every
@@ -725,7 +725,7 @@ L.run(async()=>{
     const slot=async(x)=>{const s=await P.status(x);return s?s.txt:null;};
     const reader=(x)=>async()=>({ply:await plyCount(x),slot:await slot(x),row:(await rowBtns(x)).map(r=>r.t).join(','),card:await x.text('[data-ct="result-card"]')});
     const stepper=(x)=>({back:()=>P.tapBtn(x,/^Back$/,500),forward:()=>P.tapBtn(x,/^Forward$/,500)});
-    const b=await L.launch({geo,name:'play-over-status-'+geo,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'play-over-status-'+geo,store:{ct_pool:'3'}}));await b.open();
     await P.states['pp-m0'](b);
     const live=[];
     for(const [f,t] of LINE){await b.move(f,t,350);live.push(await slot(b));}
@@ -746,7 +746,7 @@ L.run(async()=>{
     L.say(b.errs.length===0,geo+': zero app errors across the check-then-mate game and its round trip',b.errs.slice(0,3));
     await b.close();
 
-    const r=await L.launch({geo,name:'play-resign-status-'+geo,store:{ct_pool:'3'}});await r.open();
+    const r=await L.launch(L.geoOpts({geo,name:'play-resign-status-'+geo,store:{ct_pool:'3'}}));await r.open();
     await P.states['cpu-resigned-with-moves'](r);
     await r.settle(4200);
     const g=await L.gameOverArms('cpu-resigned-with-moves',Object.assign({ending:'resign',steps:1,read:reader(r)},stepper(r)));
@@ -768,7 +768,7 @@ L.run(async()=>{
   // reach the states their names claim. This section drives the arm itself rather than through that helper.
   {
     const geo='kunal730',W=CPU[geo];
-    const b=await L.launch({geo,name:'play-resign',store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'play-resign',store:{ct_pool:'3'}}));await b.open();
     await P.states['cpu-m0'](b);
     await P.tapBtn(b,/^More$/,700);
     const live=await sheetRows(b);
@@ -865,7 +865,7 @@ L.run(async()=>{
     const DRIVE_TAIL_MS=1100;     // gates/drive/play.js S['cpu-resigned'], the settle after the second tap.
     const CLOCK_MARGIN_MS=250;    // headroom, so a slow container reddens on the CLOCK line and says why.
     const CARD_BUDGET_MS=CARD_UNMOUNT_MS-CLOCK_MARGIN_MS;
-    const b=await L.launch({geo,name:'play-resign-card',store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'play-resign-card',store:{ct_pool:'3'}}));await b.open();
     const t0=Date.now();
     await P.states['cpu-resigned-with-moves'](b);
     const tRet=Date.now(),driveMs=tRet-t0;
@@ -994,7 +994,7 @@ L.run(async()=>{
   // 1.e4 e5 2.Nf3 Nc6 3.Bc4 at 375x730 and 320x568. Before the opening is named the row's middle shows the app name; once it is named
   // the middle shows it and the app name is faded out - the SAME box, so the board's top and width do not move across the swap.
   for(const geo of ['kunal730','se']){
-    const b=await L.launch({geo,name:'play-chrome-fade-'+geo});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'play-chrome-fade-'+geo}));await b.open();
     const mid=()=>b.page.evaluate(()=>{const a=document.querySelector('[data-ct="chrome-app"]'),o=document.querySelector('[data-ct="play-opening"]');
       const gr=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(e=>e.getBoundingClientRect()).sort((x,c)=>c.width-x.width)[0];
       return {app:a?+getComputedStyle(a).opacity:null,op:o?+getComputedStyle(o).opacity:null,txt:o?(o.innerText||'').trim():null,bt:gr?+gr.top.toFixed(1):null,bw:gr?+gr.width.toFixed(2):null};});

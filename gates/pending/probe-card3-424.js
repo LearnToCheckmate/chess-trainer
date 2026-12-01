@@ -9,7 +9,7 @@ const L=require('../lib');
  for(const [name,w,h] of [['320x568',320,568],['375x568',375,568],['375x730',375,730]]){
   let b=null;
   try{
-   b=await L.launch({geo:{w,h,safe:'',label:name},name:'card3-'+name,store:{ct_pool:'3'}});
+   b=await L.launch(L.geoOpts({geo:{w,h,safe:'',label:name},name:'card3-'+name,store:{ct_pool:'3'}}));
    await b.open();await b.card(3,2500);
    const r=await b.page.evaluate(()=>{
     const el=document.querySelector('[data-ct="lesson-lines"]');

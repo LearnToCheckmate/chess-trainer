@@ -6,7 +6,7 @@ const L=require('../lib');
 const GEOS=[['se','se'],['430','430'],['land',{w:844,h:390,safe:'',label:'844x390 landscape'}],['kunal','kunal']];
 L.run(async()=>{
   for(const [tag,geo] of GEOS){
-    const b=await L.launch({geo,name:'ant-menu-'+tag});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'ant-menu-'+tag}));await b.open();
     const vh=b.geo.h,vw=b.geo.w;
     // A-04: the ☰ itself, what covers it, and what it overlaps
     const hm=await b.rect('[data-ct="home-menu"]');

@@ -11,7 +11,7 @@ const PGN_BL='[Event "Bl"] [White "A"] [Black "B"] [Result "*"] 1. e4 e5 2. Qh5 
 const inside=(b,sel)=>b.page.evaluate((s)=>{const e=document.querySelector(s);if(!e)return null;const g=[...document.querySelectorAll('div')].find(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||''));const R=g.getBoundingClientRect();const r=e.getBoundingClientRect();return {left:Math.round(r.left*10)/10,right:Math.round(r.right*10)/10,bl:Math.round(R.left*10)/10,br:Math.round(R.right*10)/10,outR:Math.round((r.right-R.right)*10)/10,outL:Math.round((R.left-r.left)*10)/10,text:(e.innerText||'').trim()};},sel);
 L.run(async()=>{
   for(const geo of ['kunal','se']){
-    const b=await L.launch({geo,name:'anta-'+geo,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'anta-'+geo,store:{ct_pool:'3'}}));await b.open();
     await b.tile('Review');await b.page.locator('textarea').first().fill(PGN_BL);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
     await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000});await b.settle(500);
     await b.tapText(/^Start review/,{wait:800});await require('../drive/review').navTap(b,'First move');await b.settle(300);

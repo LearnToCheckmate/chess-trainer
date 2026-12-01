@@ -119,7 +119,7 @@ L.run(async()=>{
   if(process.env.CT_SRC){L.note('CT_SRC set: browser blocks C-F skipped');return;}
   // ── C. PUZZLES: Re7 on the first library puzzle, the one-line row ──────────────────────────────────────────────────────────────
   {const Z=require('../drive/puzzles');
-   for(const geo of ['kunal761','se']){const b=await L.launch({geo,name:'say-why-pz-'+geo});await b.open();let ok=true;
+   for(const geo of ['kunal761','se']){const b=await L.launch(L.geoOpts({geo,name:'say-why-pz-'+geo}));await b.open();let ok=true;
     try{await Z.states['train-fail'](b);await b.settle(400);}catch(e){ok=false;}
     const r=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div,span')].filter(x=>x.children.length===0&&/^✗/.test((x.innerText||'').trim()))[0];return e?{t:e.innerText.trim(),cut:e.scrollWidth>e.clientWidth+1}:null;});
     L.say(ok&&!!r,'TC-R200c '+geo+' PRECONDITION the wrong move Re7 was played and a ✗ line is on screen',r);
@@ -157,7 +157,7 @@ L.run(async()=>{
   for(const [geo,id,fen,ps,bs,want] of [...SIX.map(x=>['kunal761',...x]),...SIX.filter(x=>x[4]).map(x=>['se',...x])]){
     const p=E.fromFEN(fen);const bm=E.findMoveBySAN(p,bs),pm=E.findMoveBySAN(p,ps);const uci=E.rc2sq(bm.fr,bm.fc)+E.rc2sq(bm.tr,bm.tc);
     const row={fen,uci,label:'Mistake',played:ps,ts:1791000000000,last:null,why:bs+' was stronger.',hint:'h',wc:{g:'Mistake',drop:15,v:1}};
-    const b=await L.launch({geo,name:'say-why-card-'+id+'-'+geo,store:{ct_mymistakes:[row,{...row,ts:1791000001000,fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1',uci:'b2b7',played:'Kd1'}],ct_pool:'3'}});await b.open();let ok=true;
+    const b=await L.launch(L.geoOpts({geo,name:'say-why-card-'+id+'-'+geo,store:{ct_mymistakes:[row,{...row,ts:1791000001000,fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1',uci:'b2b7',played:'Kd1'}],ct_pool:'3'}}));await b.open();let ok=true;
     try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(2500);
       ok=await b.page.evaluate((ps)=>((document.querySelector('[data-ct="pz-top"]')||{}).innerText||'').includes('you played '+ps+' here'),ps);
       await b.move(E.rc2sq(pm.fr,pm.fc),E.rc2sq(pm.tr,pm.tc),0);}catch(e){ok=false;}
@@ -184,7 +184,7 @@ L.run(async()=>{
    L.say(LONG.length>=String(E.replyWhy(E.makeMove(p0,mvOf(p0,'e8','d8')),mvOf(E.makeMove(p0,mvOf(p0,'e8','d8')),'f1','b5'),{cp:300,mate:null})||'').length+40,'TC-R211 PRECONDITION the planted line ('+LONG.length+' characters) is longer than a real engine reason (gate B5) by 40 or more');
    for(const geo of ['kunal761','se']){
     const row={fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1',uci:'b2b7',label:'Blunder',played:'Kd1',ts:1791000000000,last:null,why:'w',hint:'h',wc:{g:'Blunder',drop:30,v:1}};
-    const b=await L.launch({geo,name:'say-why-long-'+geo,store:{ct_mymistakes:[row,{...row,ts:1791000001000,fen:'4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1',uci:'c2c7'}],ct_pool:'3'}});await b.open();let ok=true;
+    const b=await L.launch(L.geoOpts({geo,name:'say-why-long-'+geo,store:{ct_mymistakes:[row,{...row,ts:1791000001000,fen:'4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1',uci:'c2c7'}],ct_pool:'3'}}));await b.open();let ok=true;
     try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(2500);await b.move('e1','d1',0);await b.settle(1500);}catch(e){ok=false;}
     const bd0=await b.board();
     const planted=ok&&await b.page.evaluate((LONG)=>{const e=document.querySelector('[data-ct="pz-msg"]');if(!e)return false;const t=e.querySelector('[data-ct="pz-msg-text"]')||e;const tn=[...t.childNodes].find(n=>n.nodeType===3);if(!tn)return false;tn.textContent=LONG;e.dispatchEvent(new Event('scroll'));return true;},LONG);

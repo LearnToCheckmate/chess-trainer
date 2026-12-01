@@ -161,7 +161,7 @@ L.run(async()=>{
     let offBox=null;
     // ── 1 and 2: the switch off, and a player with the key ──
     for(const [nm,opts,what] of [['a',{store:{...STORE}},'SWITCH OFF (developer tools on, the switch not set)'],['b',{dev:false,store:{...STORE,ct_live_review:'1'}},'A PLAYER WITH THE KEY SET (no developer tools, ct_live_review 1)']]){
-      const S={hits:[],plies:6};const b=await L.launch({geo,name:'liverev-'+geo+'-'+nm,...opts});await stub(b,S);await b.open();await b.tile('Review');await b.settle(2500);
+      const S={hits:[],plies:6};const b=await L.launch(L.geoOpts({geo,name:'liverev-'+geo+'-'+nm,...opts}));await stub(b,S);await b.open();await b.tile('Review');await b.settle(2500);
       const w=await until(b,r=>r.games>=2,15000);const r=w.r;
       if(L.say(w.ok&&S.hits.some(h=>/games\/archives$/.test(h.u)),tag+' TC-R247'+nm+' DENOMINATOR '+what+': the Review screen is up with the finished games of both accounts ('+r.games+') and chess.com was asked for their archives',{games:r.games,requests:S.hits.map(h=>h.u.replace('https://api.chess.com/pub/player/',''))})){
         await b.settle(3000);const r2=await read(b);
@@ -172,7 +172,7 @@ L.run(async()=>{
       await b.close();
     }
     // ── 3: the switch on ──
-    const S={hits:[],plies:6};const b=await L.launch({geo,name:'liverev-'+geo+'-on',store:{...STORE,ct_live_review:'1'}});await b.ctx.addInitScript(recordPos);await stub(b,S);await b.open();await b.tile('Review');
+    const S={hits:[],plies:6};const b=await L.launch(L.geoOpts({geo,name:'liverev-'+geo+'-on',store:{...STORE,ct_live_review:'1'}}));await b.ctx.addInitScript(recordPos);await stub(b,S);await b.open();await b.tile('Review');
     const w0=await until(b,r=>!!(r.A&&r.B&&r.C),20000);const r0=w0.r;await b.shot('g176-'+geo+'-list');
     if(L.say(w0.ok&&r0.games>=2,tag+' TC-R247c SWITCH ON: the three games in progress are listed above the finished games ('+r0.games+'), each by its players\' names',{A:r0.A&&r0.A.text,B:r0.B&&r0.B.text,C:r0.C&&r0.C.text,body:w0.ok?'':r0.body.slice(0,300)})){
       L.say(/Daily/.test(r0.A.text)&&/\b3 moves played\b/.test(r0.A.text)&&/White to move/.test(r0.A.text)&&!r0.A.off,tag+' TC-R247c the game nobody of his plays reads Daily, 3 moves played (6 plies), White to move: "'+r0.A.text+'"',{});

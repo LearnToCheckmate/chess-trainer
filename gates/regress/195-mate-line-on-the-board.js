@@ -69,7 +69,7 @@ function partN(){
 }
 
 async function partB(geo,tag){
-  const b=await L.launch({geo,name:'mate-line-'+tag,store:{ct_mybrilliancies:CARDS,ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}});
+  const b=await L.launch(L.geoOpts({geo,name:'mate-line-'+tag,store:{ct_mybrilliancies:CARDS,ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}}));
   await b.open();await b.tile('Review');await b.settle(700);
   let ok=true;try{await b.tapText(/can you spot them again\?/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});}catch(e){ok=false;}
   await b.settle(900);

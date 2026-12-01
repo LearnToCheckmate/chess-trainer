@@ -90,7 +90,7 @@ const bd=async(b)=>{const x=await b.board();return x?{w:Math.round(x.w*100)/100,
 
 L.run(async()=>{
   // ===== PHASE 1: the app captures its own mistakes from a real review. gate 51's route. =============
-  const h=await L.launch({geo:{w:375,h:730,safe:''},name:'mdv-capture',store:ACCT});await h.open();
+  const h=await L.launch(L.geoOpts({geo:{w:375,h:730,safe:''},name:'mdv-capture',store:ACCT}));await h.open();
   L.note('bundle on the page: '+await h.stamp());
   L.note('GEOMETRIES THIS RUN: '+GEOS.map(g=>g.n).join(', ')+(process.env.CT_GEOMDV?('   *** NARROWED by CT_GEOMDV ***'):'   (full seven)'));
   await h.tile('Review');await h.settle(700);
@@ -122,7 +122,7 @@ L.run(async()=>{
         const f=f0+df, r=r0+dr; if(f<0||f>7||r<1||r>8)continue;
         const sq=String.fromCharCode(97+f)+r; if(sq!==m.uci.slice(2,4))ring.push(from+sq);
       }
-      const c=await L.launch({geo:{w:g.w,h:g.h,safe:''},name:'mdv-'+g.n.replace(/\s+/g,'_')+'-'+i,store:{ct_mymistakes:[m],ct_pool:'3'}});
+      const c=await L.launch(L.geoOpts({geo:{w:g.w,h:g.h,safe:''},name:'mdv-'+g.n.replace(/\s+/g,'_')+'-'+i,store:{ct_mymistakes:[m],ct_pool:'3'}}));
       await c.open();await c.tile('Review');await c.settle(700);
       await c.tapText(/find the move you missed/,{wait:1500});
       await c.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});
@@ -142,7 +142,7 @@ L.run(async()=>{
             hint={state:'hint',box:await readBox(c),board:await bd(c),reset:await readReset(c)};}catch(e){hint={state:'hint',err:e.message.slice(0,60)};}
       }
       // solved: a fresh page, because a wrong answer may have changed the card's state
-      const s=await L.launch({geo:{w:g.w,h:g.h,safe:''},name:'mdv-'+g.n.replace(/\s+/g,'_')+'-'+i+'-solved',store:{ct_mymistakes:[m],ct_pool:'3'}});
+      const s=await L.launch(L.geoOpts({geo:{w:g.w,h:g.h,safe:''},name:'mdv-'+g.n.replace(/\s+/g,'_')+'-'+i+'-solved',store:{ct_mymistakes:[m],ct_pool:'3'}}));
       await s.open();await s.tile('Review');await s.settle(700);
       await s.tapText(/find the move you missed/,{wait:1500});
       await s.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await s.settle(600);

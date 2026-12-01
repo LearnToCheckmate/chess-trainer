@@ -54,7 +54,7 @@ async function column(b,tag,taps){
 }
 L.run(async()=>{
   const geo={w:1063,h:1134,safe:'',label:'1063x1134 (a 1063x1267 window at 150%)'};
-  {const b=await L.launch({geo,dpr:1.5,name:'rev-hold-1063',store:{ct_pool:'3',ct_evalgraph:'1'}});await b.open();
+  {const b=await L.launch({geo:L.geoKey(geo),dpr:1.5,name:'rev-hold-1063',store:{ct_pool:'3',ct_evalgraph:'1'}});await b.open();
     let ok=true;try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,4);await b.settle(1500);}catch(e){ok=false;}
     L.say(ok,'TC-R211 PRECONDITION the Opera Game is reviewed and on ply 4 at 1063x1134');
     const lay=await b.page.evaluate(()=>({tb:!!document.querySelector('[data-ct="rev-row1"][data-tb]'),cmp:!!document.querySelector('[data-ct="rev-compact"]')}));

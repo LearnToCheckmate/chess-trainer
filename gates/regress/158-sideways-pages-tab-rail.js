@@ -39,7 +39,7 @@ const read=(b,wre)=>b.page.evaluate((src)=>{const vw=innerWidth,vh=innerHeight;c
 L.run(async()=>{
   for(const [W,Hh] of PHONES){const tag=W+'x'+Hh;
     for(const [nm,go,wre] of PAGES){const t2=nm+' '+tag;
-      const b=await L.launch({geo:{w:W,h:Hh,safe:'',label:tag},name:'side158',store:{ct_pool:'3'}});await b.ctx.addInitScript('window.TABSRC='+TABS.toString());await b.open();let ok=true;
+      const b=await L.launch({geo:L.geoKey({w:W,h:Hh,safe:'',label:tag}),name:'side158',store:{ct_pool:'3'}});await b.ctx.addInitScript('window.TABSRC='+TABS.toString());await b.open();let ok=true;
       try{await go(b);await b.settle(900);}catch(e){ok=false;L.note(t2+': '+String(e).slice(0,140));}
       const m=await read(b,wre);
       L.say(ok&&!!m.reached,'TC-PZ-LAND4 '+t2+' DENOMINATOR the page is reached (its words are on screen)',{reached:m.reached,err:m.err});
@@ -52,7 +52,7 @@ L.run(async()=>{
       L.say(b.errs.length===0,'TC-PZ-LAND4 '+t2+' zero app errors',b.errs.slice(0,3));await b.close();}
   }
   for(const [W,Hh] of [[667,375],[730,375],[844,390]]){const tag='puzzle '+W+'x'+Hh;
-    const b=await L.launch({geo:{w:W,h:Hh,safe:'',label:tag},name:'side158pz'});await b.open();let ok=true;try{await Z.states.train(b);await b.settle(1200);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,140));}
+    const b=await L.launch({geo:L.geoKey({w:W,h:Hh,safe:'',label:tag}),name:'side158pz'});await b.open();let ok=true;try{await Z.states.train(b);await b.settle(1200);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,140));}
     const m=await b.page.evaluate(()=>{const tb=document.querySelector('[data-ct="tabbar"]');const t=tb?tb.getBoundingClientRect():null;
       const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0;};
       const row=[...document.querySelectorAll('[data-ct="pz-toprow"]')].find(vis);
@@ -66,7 +66,7 @@ L.run(async()=>{
     L.say(m.tab!=null&&m.kids.length>=3&&m.kids.every(k=>k.r<=m.tab+0.5)&&m.menuHit===true,'TC-PZ-LAND4d '+tag+' back, the chip ('+(m.chip&&m.chip.w)+') and the menu end left of the rail at '+m.tab+' and the menu hit-tests to itself (rights '+m.kids.map(k=>k.r).join('/')+'; menu '+(m.menuHit?'hits':'COVERED')+')',m.kids);
     L.say(m.hs.every(x=>!x.miss&&x.sw<=x.cw&&x.r<=m.tab+0.5),'TC-PZ-LAND4d '+tag+' Hint, Show move and Reset show all their words ('+m.hs.map(x=>x.miss?x.n+' MISSING':'"'+x.txt+'" '+x.sw+'/'+x.cw).join(', ')+')',m.hs);
     L.say(b.errs.length===0,'TC-PZ-LAND4d '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
-  {const b=await L.launch({geo:{w:1280,h:800,safe:'',label:'1280x800'},name:'side158dsk',store:{ct_pool:'3'}});await b.ctx.addInitScript('window.TABSRC='+TABS.toString());await b.open();let ok=true;try{await H.states.discover(b);await b.settle(900);}catch(e){ok=false;}
+  {const b=await L.launch({geo:L.geoKey({w:1280,h:800,safe:'',label:'1280x800'}),name:'side158dsk',store:{ct_pool:'3'}});await b.ctx.addInitScript('window.TABSRC='+TABS.toString());await b.open();let ok=true;try{await H.states.discover(b);await b.settle(900);}catch(e){ok=false;}
     const m=await read(b,/What do you want to learn/);
     L.say(ok&&m.reached&&!!m.tab&&m.tab.w>600&&m.tab.y>m.vh/2,'TC-PZ-LAND4e Discover at 1280x800 keeps the bottom tab bar (DSK-06) ('+(m.tab?m.tab.w+' wide at y '+m.tab.y:'none')+')',m.tab);
     await b.close();}

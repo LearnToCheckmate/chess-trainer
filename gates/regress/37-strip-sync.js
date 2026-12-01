@@ -143,7 +143,7 @@ L.run(async()=>{
   for(const r of runs){
     const tag=r.geo+'/compact'+r.compact;
     L.note('--- '+tag+': '+r.what);
-    const b=await L.launch({geo:r.geo,name:'strip-'+r.geo+'-c'+r.compact,store:{ct_pool:'3',ct_revmig339:'1',ct_revCompact:r.compact}});
+    const b=await L.launch(L.geoOpts({geo:r.geo,name:'strip-'+r.geo+'-c'+r.compact,store:{ct_pool:'3',ct_revmig339:'1',ct_revCompact:r.compact}}));
     await b.open();
     await reviewed(b);
 

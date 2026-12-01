@@ -25,7 +25,7 @@ const DRILLS=[{k:'mistakes',enter:/find the move you missed/,store:{ct_mymistake
 const GEOS=[['320x568','se'],['375x761','kunal761'],['390x844','390']];
 L.run(async()=>{
   for(const [gn,geo] of GEOS)for(const d of DRILLS){const tag=gn+' '+d.k;
-    const b=await L.launch({geo,name:'drill-arrows-'+d.k,store:d.store});await b.open();let ok=true;
+    const b=await L.launch(L.geoOpts({geo,name:'drill-arrows-'+d.k,store:d.store}));await b.open();let ok=true;
     try{await b.tile('Review');await b.settle(700);await b.tapText(d.enter,{wait:1800});await b.page.locator('[data-ct="drill-row"]').waitFor({state:'visible',timeout:15000});await b.settle(900);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,140));}
     const r=await b.page.evaluate(()=>{const row=document.querySelector('[data-ct="drill-row"]');const one=(ct)=>{const e=document.querySelector('[data-ct="'+ct+'"]');if(!e)return null;const q=e.getBoundingClientRect();
         const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return {w:+q.width.toFixed(1),h:+q.height.toFixed(1),txt:(e.innerText||'').replace(/\s+/g,' ').trim(),svg:!!e.querySelector('svg'),al:e.getAttribute('aria-label'),self:!!h&&(h===e||e.contains(h))};};

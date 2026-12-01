@@ -24,7 +24,7 @@ const GEOS=(process.env.CT_G214_GEOS||'kunal761,se').split(',').filter(Boolean);
 const OWN=[['e2','e4'],['g1','f3'],['f1','c4'],['c2','c3']];
 L.run(async()=>{
   for(const geo of GEOS){
-    const b=await L.launch({geo,name:'g214-'+geo,store:{}});await b.open();let ok=true;
+    const b=await L.launch(L.geoOpts({geo,name:'g214-'+geo,store:{}}));await b.open();let ok=true;
     try{await D.states['practice-m0'](b);await b.settle(600);}catch(e){ok=false;L.say(false,geo+': TC-R346 practice-m0 was reached',String(e).slice(0,160));}
     if(ok){
       const bd0=await b.board();

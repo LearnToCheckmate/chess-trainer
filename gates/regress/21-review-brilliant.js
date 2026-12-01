@@ -1067,7 +1067,7 @@ L.run(async()=>{
   // sheet's first lines (Opera ply 12: lines at 340, 360 and 387 under a sheet spanning 327 to 504). Every text line of the open sheet must
   // hit-test to the sheet, at se and kunal761, on ply 12 and ply 19. The denominator first: the sheet opened and has lines.
   {const RVs=require('../drive/review');
-   for(const geo of ['se','kunal761']){const t=await L.launch({geo,name:'review-sheet-'+geo,store:{ct_pool:'3'}});await t.open();
+   for(const geo of ['se','kunal761']){const t=await L.launch(L.geoOpts({geo,name:'review-sheet-'+geo,store:{ct_pool:'3'}}));await t.open();
      try{await RVs.ensureReview(t,'opera');await RVs.startReview(t);}catch(e){}
      for(const ply of [12,19]){let r=null;try{await RVs.goPly(t,ply);await t.settle(1800);
          const has=await t.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-why-txt"]');return !!(e&&e.getAttribute('data-more'));});

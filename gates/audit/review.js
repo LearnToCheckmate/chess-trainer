@@ -94,7 +94,7 @@ L.run(async()=>{
   const summary=[];
   for(const [gname,list] of PLAN){
     if(only&&!only.test(gname))continue;
-    const b=await L.launch({geo:GEOS[gname],store:{ct_pool:'3'},name:'audit-review-'+gname});
+    const b=await L.launch(L.geoOpts({geo:GEOS[gname],store:{ct_pool:'3'},name:'audit-review-'+gname}));
     b._ctPageErrs=[];b.page.on('pageerror',e=>{b._ctPageErrs.push(new Date().toISOString().slice(11,19)+' '+String(e&&e.message||e)+' :: '+String(e&&e.stack||'').replace(/\s+/g,' ').slice(0,300));});
     await b.open();
     M(gname,'boot','stamp',await b.stamp());

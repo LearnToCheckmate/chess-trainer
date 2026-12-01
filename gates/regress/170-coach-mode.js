@@ -91,7 +91,7 @@ const GEOS=(process.env.CT_G170_GEO?[process.env.CT_G170_GEO]:['kunal761','se'])
 L.run(async()=>{
   for(const geo of GEOS){
     const T=(id)=>geo+' TC-R235'+id+' ';const T2=(id)=>geo+' TC-R252'+id+' ';
-    const b=await L.launch({geo,name:'coach170-'+geo,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'coach170-'+geo,store:{ct_pool:'3'}}));await b.open();
     // ── a. the New Game sheet: Coach mode is chosen with the level, on the Computer's sheet ─────────────────────────────────────────
     await P.states['setup'](b);await b.settle(300);
     const sw0=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="setup-coach"]');if(!e)return null;const r=e.getBoundingClientRect();return {on:e.getAttribute('aria-checked'),txt:(e.innerText||'').replace(/\s+/g,' ').trim(),h:Math.round(r.height*10)/10,w:Math.round(r.width*10)/10,l:r.left,r:r.right,vw:innerWidth,fit:e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1&&[...e.children].every(c=>{const q=c.getBoundingClientRect();return q.left>=r.left-0.5&&q.right<=r.right+0.5;})};});
@@ -252,7 +252,7 @@ L.run(async()=>{
       L.say(up.length===1&&up[0].pgn.indexOf('1. e4 {'+NOTE1+'}')>=0&&up[0].notes===1,T2('c')+'device 1, signing in, backs its saved coach game up to the account with its note ('+up.length+' game'+(up.length===1?'':'s')+(up[0]?', '+up[0].notes+' note, the PGN '+(up[0].pgn.indexOf('{'+NOTE1+'}')>=0?'carries':'does NOT carry')+' it':'')+')',up.map(x=>({id:x.id,n:x.n,notes:x.notes})));
       // device 2 has a coach game of its own, older, that device 1 never saw
       const OWN={id:'cdev2own',at:Date.now()-86400000,pgn:'[White "You"]\n[Black "Pip"]\n[Result "*"]\n[CTCoach "on"]\n\n1. d4 {Device two note} d5 *',uc:'w',w:'You',b:'Pip',res:'*',n:2,notes:1};
-      b2=await L.launch({geo,name:'coach170-dev2',store:{ct_pool:'3',ct_coachgames:[OWN]}});await b2.open();
+      b2=await L.launch(L.geoOpts({geo,name:'coach170-dev2',store:{ct_pool:'3',ct_coachgames:[OWN]}}));await b2.open();
       await signIn(b2,acct,'gate-uid-170');let pulled=null;for(let i=0;i<24;i++){await b2.settle(500);pulled=await b2.page.evaluate(()=>window.__ctSyncPulled||null);if(pulled)break;}
       let st2=await saved(b2);
       L.say(!!pulled&&!!st2&&st2.length===2&&st2.some(x=>x.id===up[0].id&&x.pgn.indexOf('{'+NOTE1+'}')>=0)&&st2.some(x=>x.id===OWN.id),T2('c')+'device 2 takes the account\'s coach game, its note in it, and keeps its own: '+(st2?st2.length:0)+' saved ('+(st2||[]).map(x=>x.w+' vs '+x.b+' '+x.notes+' note').join('; ')+')',{pulled,ids:(st2||[]).map(x=>x.id)});

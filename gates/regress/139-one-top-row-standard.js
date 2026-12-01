@@ -69,7 +69,7 @@ L.run(async()=>{
   //    screen width at x 0, and the lobby's last control (Join) is reachable by scrolling the app's scroller (below the fold is not
   //    unreachable) and ends on screen (the lobby shows no tab bar; above it if one is shown). Found by its words ('Play online', 'Join'), not by a hook.
   for(const [gn,geo] of [['kunal761','kunal761'],['320x568','se']]){const tag='online lobby '+gn;
-   const b=await L.launch({geo,name:'top139-lobby',store:{ct_pool:'3'}});await b.ctx.addInitScript(STUB);await b.open();let ok=true;
+   const b=await L.launch({geo:L.geoKey(geo),name:'top139-lobby',store:{ct_pool:'3'}});await b.ctx.addInitScript(STUB);await b.open();let ok=true;
    try{await P.states['online-continue'](b);await b.page.waitForFunction(()=>/Play online/.test(document.body.innerText||''),{timeout:15000});await b.settle(1500);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,120));}
    const r=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
      const root=document.getElementById('root');root.scrollTop=root.scrollHeight;const j=[...document.querySelectorAll('button')].find(x=>(x.innerText||'').trim()==='Join'&&x.getBoundingClientRect().width>0);
@@ -143,7 +143,7 @@ L.run(async()=>{
   //    grade counts are buttons (a tap jumps to that grade's first move). They were 28 tall at a 34 pitch, so no 44 tap fitted. Every enabled
   //    count is scrolled to the middle of the summary's own scroller (so the pinned footer is not over it) and hit-tested down its centre
   //    line: the span that answers with THAT count must be 44, at kunal761 and 320x568. The count's own box stays 28.
-  for(const gk of ['kunal761','se']){const b=await L.launch({geo:gk,name:'top139-gradecount-'+gk,store:{ct_pool:'3'}});await b.open();let ok=true;try{await R.states.summary(b);await b.settle(900);}catch(e){ok=false;}
+  for(const gk of ['kunal761','se']){const b=await L.launch({geo:L.geoKey(gk),name:'top139-gradecount-'+gk,store:{ct_pool:'3'}});await b.open();let ok=true;try{await R.states.summary(b);await b.settle(900);}catch(e){ok=false;}
    const r=await b.page.evaluate(()=>{const head=document.querySelector('[data-ct="grade-head"]');if(!head)return null;const list=head.parentElement;
      let sc=list;while(sc&&!(sc.scrollHeight>sc.clientHeight+1&&/auto|scroll/.test(getComputedStyle(sc).overflowY)))sc=sc.parentElement;if(!sc)return null;
      const out=[];for(const bt of [...list.querySelectorAll('button')].filter(x=>!x.disabled)){let q=bt.getBoundingClientRect();const sq=sc.getBoundingClientRect();sc.scrollTop+=(q.top+q.height/2)-(sq.top+sq.height/2);q=bt.getBoundingClientRect();
@@ -155,7 +155,7 @@ L.run(async()=>{
   if(process.env.CT_139_CG_ONLY)return;   // CT_139_CG_ONLY=1 runs the #550 cg blocks (TC-R215s..) alone
   const fams=new Set();
   for(const [gn,geo] of GEOS)for(const [nm,go,title,hasBack] of SCREENS){const tag=nm+' '+gn;
-    const b=await L.launch({geo,name:'top139',store:{ct_pool:'3'}});await b.open();let ok=true;try{await go(b);await b.settle(900);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,120));}
+    const b=await L.launch({geo:L.geoKey(geo),name:'top139',store:{ct_pool:'3'}});await b.open();let ok=true;try{await go(b);await b.settle(900);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,120));}
     const c=await corners(b,title);
     L.say(ok,'TC-R215 '+tag+' PRECONDITION the screen is reached',{ok});
     const inBar=nm==='Review board'&&gOf(geo).h<700;   // on a short phone Review keeps back and ⋯ inside its top player bar (#351, no header row); they are the standard size there, at the bar's edge
@@ -191,14 +191,14 @@ L.run(async()=>{
    const m=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^menu and settings$/i.test(x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().width>0);if(!e)return null;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {w:r.width,h:r.height,br:s.borderRadius,bg:s.backgroundColor};});
    L.say(!!m&&m.w>=43.5&&m.h>=43.5&&m.br==='12px'&&/0\.08\)$/.test(m.bg),'TC-R215a Home kunal761 the menu is the standard 44x44 square button, radius 12, white 8% ('+JSON.stringify(m)+')',m);await b.close();}
   // sideways: the fixed corner buttons
-  for(const [nm,go] of [['Discover',b=>H.states.discover(b)],['Puzzles roadmap',b=>Z.states.roadmap(b)]]){const b=await L.launch({geo:LAND,name:'top139-land'});await b.open();try{await go(b);await b.settle(900);}catch(e){}
+  for(const [nm,go] of [['Discover',b=>H.states.discover(b)],['Puzzles roadmap',b=>Z.states.roadmap(b)]]){const b=await L.launch({geo:L.geoKey(LAND),name:'top139-land'});await b.open();try{await go(b);await b.settle(900);}catch(e){}
    const c=await corners(b,null);
    // #550 helper B (jobs/landscape-puzzle-prev-next-unnamed-and-under-the-tab-bar-2026-11-03): sideways these pages take the right-hand tab rail (gate 158), so
    // the right EDGE the menu keeps its 8 from is the rail's left edge, read here from the painted rail (0 when the tab bar is a bottom row)
    const rw=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="tabbar"][data-side="1"]');return t?+(innerWidth-t.getBoundingClientRect().left).toFixed(1):0;});const mr=c.menu?+(c.menu.r-rw).toFixed(1):null;
    L.say(ok44(c.menu)&&at8(mr),'TC-R215a '+nm+' 761x375 sideways the menu is >=44x44 at 8 from the right edge'+(rw?' of the page (the tab rail starts '+rw+' from the screen edge)':'')+' ('+(c.menu?c.menu.w+'x'+c.menu.h+' at '+mr:'none')+')',{menu:c.menu,rail:rw});await b.close();}
   // Tactics and Strategy: one board top, full width, 44pt actions, the answer over the board
-  for(const [gn,geo] of GEOS){const b=await L.launch({geo,name:'top139-tac'});await b.open();let ok=true;try{await D.states.tactics(b);await b.settle(900);}catch(e){ok=false;}
+  for(const [gn,geo] of GEOS){const b=await L.launch({geo:L.geoKey(geo),name:'top139-tac'});await b.open();let ok=true;try{await D.states.tactics(b);await b.settle(900);}catch(e){ok=false;}
     const rd=()=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
       const act=[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>0&&/^(Hint|Show answer|Next motif →|‹ Prev|Next ›|Next motif|Previous idea|Next idea)$/.test((x.innerText||'').trim()||x.getAttribute('aria-label')||'')).map(x=>({t:(x.innerText||'').trim()||x.getAttribute('aria-label')||'',/* batch 13: icons-only RowBtn, named by aria-label */h:+x.getBoundingClientRect().height.toFixed(1)}));
       const root=document.getElementById('root');return {top:g?+g.top.toFixed(1):null,w:g?+g.width.toFixed(1):null,bottom:g?g.bottom:null,act,sh:root.scrollHeight-root.clientHeight,vw:innerWidth};});
@@ -216,7 +216,7 @@ L.run(async()=>{
     L.say(!!s&&s.act.length===2&&s.act.every(x=>Math.abs(x.h-44)<=0.5),'TC-R215c Strategy '+gn+' Prev and Next are 44 high ('+(s&&s.act.map(x=>x.t+' '+x.h).join(', '))+')',s&&s.act);
     L.say(b.errs.length===0,'TC-R215 Tactics '+gn+' zero app errors',b.errs.slice(0,3));await b.close();}
   // the lesson's bottom bar: X first, ⋯ last, one ⋯, in demo and practice; the short phone fold
-  for(const [gn,geo] of GEOS)for(const st of ['demo-m1','demo-end','practice-m0']){const tag='lesson '+st+' '+gn;const b=await L.launch({geo,name:'top139-les',store:{ct_pool:'3'}});await b.open();let ok=true;try{await D.states[st](b);await b.settle(1200);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,120));}
+  for(const [gn,geo] of GEOS)for(const st of ['demo-m1','demo-end','practice-m0']){const tag='lesson '+st+' '+gn;const b=await L.launch({geo:L.geoKey(geo),name:'top139-les',store:{ct_pool:'3'}});await b.open();let ok=true;try{await D.states[st](b);await b.settle(1200);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,120));}
     const r=await b.page.evaluate(()=>{const vw=innerWidth;const f=[...document.querySelectorAll('button[aria-label]')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.top>innerHeight-110&&getComputedStyle(x.parentElement).position==='fixed';}).sort((a,c)=>a.getBoundingClientRect().left-c.getBoundingClientRect().left).map(x=>x.getAttribute('aria-label'));
       const dots=[...document.querySelectorAll('button')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0&&/^[⋯]$/.test((x.innerText||'').trim());}).length;
       const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];const root=document.getElementById('root');
@@ -256,7 +256,7 @@ L.run(async()=>{
    // the board on the tree before this build (trial 9f4f6f823150, the branch tip): the floor, never smaller (his board rule)
    const FLOOR={kunal761:375,'375x667':375,'320x568':320,land:375},FLOOR_MK_SE=288;
    for(const [gn,geo] of [...GEOS,['land',LAND]])for(const [nm,go,st,word] of PZS){const tag=nm+' '+gn;const up=gn!=='land';
-    const b=await L.launch({geo,name:'top139-pz',store:{ct_pool:'3',...st}});await b.open();let ok=true;try{await go(b);await b.settle(1000);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,120));}
+    const b=await L.launch({geo:L.geoKey(geo),name:'top139-pz',store:{ct_pool:'3',...st}});await b.open();let ok=true;try{await go(b);await b.settle(1000);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,120));}
     const c=await corners(b,null);
     const r=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];const root=document.getElementById('root');
       const ctr=document.querySelector('[data-ct="drill-counter"]');const q=ctr&&ctr.getBoundingClientRect();return {w:g?+g.width.toFixed(1):null,sh:root.scrollHeight-root.clientHeight,ctr:q&&q.width>0?+q.height.toFixed(1):null};});
@@ -285,7 +285,7 @@ L.run(async()=>{
     if(!els.length)return null;const L=Math.min(...els.map(e=>e.getBoundingClientRect().left)),R=Math.max(...els.map(e=>e.getBoundingClientRect().right));return {l:+L.toFixed(1),r:+(vw-R).toFixed(1),n:els.length};});
   for(const gn of ['kunal761','320x568']){const geo=GEOS.find(g=>g[0]===gn)[1];
    for(const [nm,go] of [['Home',b=>H.states.home(b)],['Openings list',b=>D.states['openings-list'](b)],['Puzzles roadmap',b=>Z.states.roadmap(b)],['Review list',b=>R.states['list-stored'](b)]]){
-    const b=await L.launch({geo,name:'top139-gut'});await b.open();try{await go(b);await b.settle(800);}catch(e){}
+    const b=await L.launch({geo:L.geoKey(geo),name:'top139-gut'});await b.open();try{await go(b);await b.settle(800);}catch(e){}
     const e=await edges(b);L.say(!!e&&Math.abs(e.l-12)<=1&&Math.abs(e.r-12)<=1,'TC-R215n '+nm+' '+gn+' the page sits 12 from each screen edge ('+(e?e.l+' / '+e.r:'nothing measured')+')',e);await b.close();}}
   {const b=await L.launch({geo:'kunal761',name:'top139-rows'});await b.open();const rh={};
    for(const [nm,st] of [['Openings','openings-list'],['Gambits','gambits-list']]){try{await D.states[st](b);await b.settle(700);}catch(e){}

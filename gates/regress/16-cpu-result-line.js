@@ -152,7 +152,7 @@ L.run(async()=>{
   // Resign is the fastest deterministic decisive termination vs the computer and it is one of the two the
   // auditor measured; it sets eloMsg because 500-50 = 450 != 500, which is the state under test.
   for(const [tag,geo] of [['A','kunal730'],['B','se']]){
-    const b=await L.launch({geo,name:'cpu-result-'+geo,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'cpu-result-'+geo,store:{ct_pool:'3'}});await b.open();
     await P.states['setup'](b);await P.pickBot(b,'Pip');await P.tapBtn(b,/^Start game$/,900);
     await b.settle(250);
     await resign(b);
@@ -286,7 +286,7 @@ L.run(async()=>{
   for(const [tag,geo] of [['G','kunal730'],['H','short375'],['I','se']]){
     for(const ending of ['mate','resign']){
       const t=tag+(ending==='mate'?'m':'r');
-      const b=await L.launch({geo,name:'back-keeps-result-'+geo+'-'+ending,store:{ct_pool:'3'}});await b.open();
+      const b=await L.launch({geo:L.geoKey(geo),name:'back-keeps-result-'+geo+'-'+ending,store:{ct_pool:'3'}});await b.open();
       if(ending==='mate')await P.states['pp-mate'](b);       // 1.f3 e5 2.g4 Qh4# in Pass & Play
       else{await P.states['pp-m0'](b);                      // TWO PLIES FIRST, and that is not decoration:
         await b.move('f2','f3');await b.settle(250);        // resigning at move 0 leaves NOWHERE for Back to
@@ -398,7 +398,7 @@ L.run(async()=>{
   // defect. B came at the bundle blind, by design, and so could not know the clause; that is the cost of the
   // blind door and not a fault in the pass. Its FOURTH point was right and is this block.
   for(const [tag,geo] of [['J','kunal730'],['K','se']]){
-    const b=await L.launch({geo,name:'card-is-ply-keyed-'+geo,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'card-is-ply-keyed-'+geo,store:{ct_pool:'3'}});await b.open();
     await P.states['setup-passplay'](b);await P.tapStart(b,900);await P.ensureMovesShown(b);
     for(const [f,t] of [['e2','e4'],['e7','e5'],['f1','c4'],['b8','c6'],['d1','h5'],['g8','f6'],['h5','f7']]) await b.move(f,t,200);
     await b.settle(400);                                   // INSIDE the ~3s window, deliberately
@@ -474,7 +474,7 @@ L.run(async()=>{
   // than counted as evidence.
   for(const [tag,opp] of [['E','cpu'],['F','pp']]){
     const geo={w:730,h:375,safe:''};
-    const b=await L.launch({geo,name:'result-land-'+opp,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'result-land-'+opp,store:{ct_pool:'3'}});await b.open();
     const vpw=await b.page.evaluate(()=>innerWidth+'x'+innerHeight);
     L.say(vpw==='730x375',tag+'0 730x375: the viewport really is landscape - asserted because `wide` is a computed flag and every other assertion in this block is about the branch it selects',{viewport:vpw});
     if(opp==='pp'){await P.states['pp-m0'](b);}
@@ -603,7 +603,7 @@ L.run(async()=>{
   // TC-PL-045 (US-PL-17), #547 item (126): IN THE LANDSCAPE RAIL THE RESULT ROW CANNOT BE SCROLLED AWAY. The rail scrolls (380 vs 216
   // at 730x375 after a resign); pre-fix the row went y 68 -> 16 (cut by the rail's clip at 26) -> -96 as it scrolled. Measured
   // against the rail's own clip box at scrollTop 0, 52 and the end - not against the viewport, which would excuse the cut.
-  {const b=await L.launch({geo:{w:730,h:375,safe:'',label:'730x375'},name:'cpu-result-rail-pin'});await b.open();
+  {const b=await L.launch({geo:L.geoKey({w:730,h:375,safe:'',label:'730x375'}),name:'cpu-result-rail-pin'});await b.open();
    let ok=true;try{await P.states['cpu-resigned'](b);await b.settle(1500);}catch(e){ok=false;}
    /* #550 a23: sideways, the finished game's result is the land-result card (head, sub and its Back/Forward chevrons) above the moves,
       and the rail's play-context row is not laid out there; the card is what must never scroll away, so it is the one read when present. */
@@ -620,7 +620,7 @@ L.run(async()=>{
   // TC-PL-046 (US-PL-18), #547 item (127): THE REVIEW OF A GAME YOU JUST PLAYED NAMES THE OPPONENT AND THE RESULT. Pre-fix its
   // header read 'White vs Black' with no result, where an imported PGN on the same screen reads '<White> vs <Black> · 1-0'.
   for(const geo of ['kunal730','se']){
-   const b=await L.launch({geo,name:'cpu-review-header-'+geo});await b.open();
+   const b=await L.launch({geo:L.geoKey(geo),name:'cpu-review-header-'+geo});await b.open();
    let ok=true;try{await P.states['cpu-resigned'](b);await b.settle(1500);await P.closeSheet(b).catch(()=>{}); /* #548 item (92): (8,8) is the top row's Home now */await b.settle(400);await P.tapBtn(b,/^(🔍 )?Review$/,1200);
      await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(800);}catch(e){ok=false;}
    const lines=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-summary"]');return s?(s.innerText||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,6):[];});
@@ -644,7 +644,7 @@ L.run(async()=>{
         const r=await b.page.evaluate(()=>!!document.querySelector('[data-ct="result-card"]'));if(r)break;}}},
   ];
   for(const k of ends)for(const geo of k.geos){
-   const b=await L.launch({geo,name:'review-ended-'+k.id+'-'+geo});await b.open();
+   const b=await L.launch({geo:L.geoKey(geo),name:'review-ended-'+k.id+'-'+geo});await b.open();
    let ok=true;try{await k.drive(b);await b.settle(1500);await P.closeSheet(b).catch(()=>{});await b.settle(400);
      await P.tapBtn(b,/^(🔍 )?Review$/,1200);
      await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(800);}catch(e){ok=false;}
@@ -717,7 +717,7 @@ L.run(async()=>{
      return {nb:blk.length,nw:wht.length,blackOk:blk.filter(i=>(getComputedStyle(i).filter.match(/drop-shadow\(/g)||[]).length>=2).length,
        whiteWithWhiteShadow:wht.filter(i=>wsh(getComputedStyle(i).filter)>0).length,sample:blk[0]?getComputedStyle(blk[0]).filter:null};});
    for(const geo of ['kunal730','se'])for(const skin of ['classic','merida','chessnut','spatial']){
-     const b=await L.launch({geo,name:'piece-shadow-'+skin+'-'+geo,store:{ct_pieceSet:skin}});await b.open();
+     const b=await L.launch({geo:L.geoKey(geo),name:'piece-shadow-'+skin+'-'+geo,store:{ct_pieceSet:skin}});await b.open();
      let ok=true;try{await P.states['pp-m0'](b);await b.settle(600);}catch(e){ok=false;}
      const r=await read(b);const tag=geo+' '+skin+': TC-PL-049b ';
      if(L.say(ok&&r.nb===16&&r.nw===16,tag+'PRECONDITION the start position paints 16 black and 16 white image pieces',{nb:r.nb,nw:r.nw}))
@@ -750,7 +750,7 @@ L.run(async()=>{
    const MED=(f)=>/^drop-shadow\(rgba\(0, 0, 0, 0\.45\) 0px 2px 2px\)$/.test(f);
    const wsh=(f)=>(f.match(/drop-shadow\(rgba\(255, 255, 255/g)||[]).length, nds=(f)=>(f.match(/drop-shadow\(/g)||[]).length;
    for(const geo of ['kunal761','se']){
-     const b=await L.launch({geo,name:'piece-shadow-medieval-'+geo,pro:true,store:{ct_skin:'2'}});await b.open();let ok=true;
+     const b=await L.launch({geo:L.geoKey(geo),name:'piece-shadow-medieval-'+geo,pro:true,store:{ct_skin:'2'}});await b.open();let ok=true;
      try{await P.states['pp-m0'](b);await b.settle(600);}catch(e){ok=false;}
      const r=await b.page.evaluate(()=>{const root=[...document.querySelectorAll('div')].find(d=>(d.getAttribute('style')||'').includes('--pcfilter'));
        const all=[...document.querySelectorAll('img')].filter(i=>{const q=i.getBoundingClientRect();return q.width>2&&q.height>2&&/var\(--pcfilter\)/.test(i.getAttribute('style')||'');});

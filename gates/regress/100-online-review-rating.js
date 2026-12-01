@@ -33,7 +33,7 @@ const STUB=()=>{
 
 L.run(async()=>{
   for(const geo of ['kunal761','se']){
-    const b=await L.launch({geo,name:'online-rating-'+geo,store:{ct_pool:'3'}});await b.ctx.addInitScript(STUB);await b.open('index.html?g=ABCDE');
+    const b=await L.launch(L.geoOpts({geo,name:'online-rating-'+geo,store:{ct_pool:'3'}}));await b.ctx.addInitScript(STUB);await b.open('index.html?g=ABCDE');
     let ok=true;try{await b.page.waitForSelector('[data-ct="pbar-rating-w"],[data-ct="pbar-rating-b"]',{timeout:20000});await b.settle(800);}catch(e){ok=false;}
     const bars=ok?await b.page.evaluate(()=>{const t=s=>{const e=document.querySelector(s);return e?e.textContent.trim():null;};return {w:t('[data-ct="pbar-rating-w"]'),b:t('[data-ct="pbar-rating-b"]')};}):{};
     L.say(ok&&/^\d{3,4}$/.test(bars.w||'')&&/^\d{3,4}$/.test(bars.b||'')&&bars.w!==bars.b,geo+': TC-R57 DENOMINATOR the finished online game is on screen and its player bars print two different ratings (White '+bars.w+', Black '+bars.b+')',bars);

@@ -28,7 +28,7 @@ const read=(b)=>b.page.evaluate(()=>{const R=(e)=>{if(!e)return null;const q=e.g
   return {board:R(grid),top:R(top),bot:R(bot),nImg:imgs.length,pTop:imgs.length?+Math.min(...imgs.map(q=>q.top)).toFixed(1):null,pBot:imgs.length?+Math.max(...imgs.map(q=>q.bottom)).toFixed(1):null};});
 L.run(async()=>{
   for(const [gn,geo] of [['375x568','short375'],['320x568','se'],['375x761','kunal761']]){
-    const b=await L.launch({geo,name:'g208-'+geo,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'g208-'+geo,store:{ct_pool:'3'}}));await b.open();
     for(const st of ['cpu-m0','cpu-4ply']){const tag=gn+' '+st;let ok=true;
       try{await P.states[st](b);await b.settle(900);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,140));}
       const m=await read(b);

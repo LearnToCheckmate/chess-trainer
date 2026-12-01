@@ -29,7 +29,7 @@ const bestRow=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('[
 const boardAt=async(b)=>{const d=await b.board();return d?{y:d.y,w:d.w}:null;};
 L.run(async()=>{
   const tag=GEO+': ';
-  const b=await L.launch({geo:GEO,name:'g235-'+GEO,store:{ct_pool:'3'}});await b.open();
+  const b=await L.launch(L.geoOpts({geo:GEO,name:'g235-'+GEO,store:{ct_pool:'3'}}));await b.open();
   const st=await require('../drive/scan').through(b,{fen:FEN0,turn:'w',side:'w',kind:'Play',settle:1600});
   if(st!=='ok'){L.say(false,tag+'TC-R402 PRECONDITION the scan route started a game',st);await b.close();return;}
   await b.move('f1','c4',0);await P.waitPlies(b,2,20000);await b.settle(2500);

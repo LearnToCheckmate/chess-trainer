@@ -122,7 +122,7 @@ L.run(async()=>{
 
   for(const g of (ONLY?GEOS.filter(x=>x.k===ONLY):GEOS)){
     // ── the live side ──────────────────────────────────────────────────────────────────────────────
-    const b=await L.launch({geo:{w:g.w,h:g.h,safe:'',label:g.k},name:'resume-live-'+g.k});
+    const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h,safe:'',label:g.k}),name:'resume-live-'+g.k});
     await b.open();
     if(g.k===KUNAL)L.note('page stamp at '+KUNAL+': '+(await b.stamp()));
     const st=await liveThenPlayTile(b);
@@ -136,7 +136,7 @@ L.run(async()=>{
     L.say(live.present===true,g.k+': E2 the Play tile opens the setup sheet over the live game',{h:live.h});
 
     // ── the control side: a second browser, no game ever, same opponent selected ────────────────────
-    const c=await L.launch({geo:{w:g.w,h:g.h,safe:'',label:g.k},name:'resume-fresh-'+g.k});
+    const c=await L.launch({geo:L.geoKey({w:g.w,h:g.h,safe:'',label:g.k}),name:'resume-fresh-'+g.k});
     await c.open();
     const fresh=await freshSheet(c);
     L.say(fresh.present===true,g.k+': E3 the control sheet is reached with Pass & Play selected',{h:fresh.h});
@@ -219,7 +219,7 @@ L.run(async()=>{
     // B measured "2 moves played" over `1.e4 1...d5`, "3" over `1.f3 1...e5 2.g4` and "4" over a two-move
     // mate - a factor of about two. The move row is NOT a readout fed by the thing under test (#389): it is
     // the live game's own move list, rendered from playHist, and it is readable behind the sheet.
-    const b=await L.launch({geo:{w:375,h:730,safe:'',label:KUNAL},name:'resume-count-375x730'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:'',label:KUNAL}),name:'resume-count-375x730'});
     await b.open();
     await P.states['pp-m0'](b);
     await b.move('e2','e4'); await b.move('d7','d5'); await b.settle(350);
@@ -245,7 +245,7 @@ L.run(async()=>{
     // G3 - A FINISHED GAME IS NOT "in progress". Driven through fool's mate, with the game-over chrome
     // asserted FIRST so the state is proved reached rather than assumed (#385: when asserting X is absent in
     // state S, prove S was reached).
-    const b=await L.launch({geo:{w:375,h:730,safe:'',label:KUNAL},name:'resume-mate-375x730'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:'',label:KUNAL}),name:'resume-mate-375x730'});
     await b.open();
     await P.states['pp-m0'](b);
     await b.move('f2','f3'); await b.move('e7','e5'); await b.move('g2','g4'); await b.move('d8','h4');
@@ -281,7 +281,7 @@ L.run(async()=>{
     // exact second-disagreeing-condition the #466 comment beside the committer warns about), B from the
     // surface (play-moverow goes null the moment the tile is tapped, so the row was offering a screen that is
     // no longer mounted and delivering a Google sign-in wall, silently, two taps from Home).
-    const b=await L.launch({geo:{w:375,h:730,safe:'',label:KUNAL},name:'resume-online-375x730'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:'',label:KUNAL}),name:'resume-online-375x730'});
     await b.open();
     await P.states['pp-m0'](b);
     await b.move('e2','e4'); await b.move('d7','d5'); await b.settle(350);

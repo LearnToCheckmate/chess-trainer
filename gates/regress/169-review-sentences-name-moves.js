@@ -215,7 +215,7 @@ L.run(async()=>{
     return {t:(e.innerText||'').replace(/\s+/g,' ').trim(),l:Math.round(r.left),r:Math.round(r.right),sw:e.scrollWidth,cw:e.clientWidth,vw:window.innerWidth};});
   for(const geo of ['kunal761','se']){const G=geo+' ';
     // game 1: the 13-ply Alekhine
-    {const b=await L.launch({geo,store:{ct_pool:'3'},name:'g169-a-'+geo});await b.open();let ok=true;try{await RV.importPgn(b,G1,240000);await RV.startReview(b);}catch(e){ok=false;}
+    {const b=await L.launch(L.geoOpts({geo,store:{ct_pool:'3'},name:'g169-a-'+geo}));await b.open();let ok=true;try{await RV.importPgn(b,G1,240000);await RV.startReview(b);}catch(e){ok=false;}
      L.say(ok,G+'TC-R234m PRECONDITION the 13-ply game is reviewed and its move screen is open');
      if(ok){await RV.goPly(b,4);await b.page.waitForTimeout(500);const p4=await read(b);
        L.say(!!p4.why&&GOOD.test(p4.move||'')&&/^(An opening move( \([^)]*\))?\.|Black’s (best|good) move\.|Fine\.) It moves Black’s knight away from White’s pawn on e5\b/.test(p4.why),G+'TC-R234m ply 4, 2...Nd5 (chip: '+((GOOD.exec(p4.move||'')||[])[0]||'none')+'): the knight moves away from the pawn on e5 - "'+p4.why+'"',p4);
@@ -229,7 +229,7 @@ L.run(async()=>{
        L.say(!!pw&&/^e4 [a-z]/.test(pw),G+'TC-R234m ply 1, the why pill pressed on 1.e4: its words start "e4", never "E4" - "'+pw+'"',pw);}
      await b.close();}
     // game 2: the Opera Game
-    {const b=await L.launch({geo,store:{ct_pool:'3'},name:'g169-o-'+geo});await b.open();let ok=true;try{await RV.importPgn(b,RV.PGN_OPERA,240000);}catch(e){ok=false;}
+    {const b=await L.launch(L.geoOpts({geo,store:{ct_pool:'3'},name:'g169-o-'+geo}));await b.open();let ok=true;try{await RV.importPgn(b,RV.PGN_OPERA,240000);}catch(e){ok=false;}
      const co=ok?await coachTxt(b):null;
      L.say(!!co&&/The toughest moment was 15\.\.\.Nxd7 \(a game-deciding swing\)\. It allows mate in two: 16\.Qb8 with check, Nxb8 17\.Rd8 mate\./.test(co.t)&&!/[+#]/.test(co.t)&&co.l>=0&&co.r<=co.vw&&co.sw<=co.cw+1,G+'TC-R234n the summary\'s Coach\'s take names 15...Nxd7 with its number and the mate it allowed, inside the screen ('+(co?co.l+'..'+co.r+' of '+co.vw:'none')+') - "'+(co&&co.t)+'"',co);
      if(ok&&L.geoIs(geo,375,761)&&process.env.CT_G169_SHOT)await b.shot(process.env.CT_G169_SHOT+'-coach');
@@ -264,7 +264,7 @@ L.run(async()=>{
     return {bub:tx(bub&&bub.lastElementChild),coach:tx(c&&c.nextElementSibling),blN:btn?+(btn.textContent||'').trim():null,box,acc:tx(document.querySelector('[data-ct="rev-acc-w"]'))};});
   const openFromList=async(b)=>{await b.tile('Review');await b.settle(700);await b.page.locator('[data-ct="game-row"]').first().click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(1500);};
   for(const geo of ['kunal761','se']){const G=geo+' ';
-    {const b=await L.launch({geo,name:'g169-bub-o-'+geo,store:ACCT('dukekarlcountisouard99',RV.PGN_OPERA,'Jsmiller1112','DukeKarlCountIsouard99','loss')});await b.open();let ok=true;
+    {const b=await L.launch(L.geoOpts({geo,name:'g169-bub-o-'+geo,store:ACCT('dukekarlcountisouard99',RV.PGN_OPERA,'Jsmiller1112','DukeKarlCountIsouard99','loss')}));await b.open();let ok=true;
      try{await openFromList(b);}catch(e){ok=false;L.note('TC-R251c '+String(e).slice(0,120));}
      const r=ok?await sumRead(b):null;
      L.say(ok&&!!r&&!!r.bub&&r.blN!=null,G+'TC-R251c PRECONDITION the Opera Game reviewed as Black from the games list shows the bubble and Black\'s Blunder count ('+(r&&r.blN)+')',r);
@@ -279,7 +279,7 @@ L.run(async()=>{
            chip=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="rev-move-line"]')].find(x=>{const q=x.getBoundingClientRect();return q.width>1&&q.height>1;});return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});}catch(e){L.note('TC-R251c tap '+String(e).slice(0,100));}
          L.say(!!chip&&/(\bBlunder\b|\?\?)/.test(chip),G+'TC-R251c the pointer is true: a tap on Black\'s Blunder count opens a move graded Blunder, by its name or its ?? mark ("'+chip+'")',chip);}}
      await b.close();}
-    {const b=await L.launch({geo,name:'g169-bub-b-'+geo,store:ACCT('bookwhite169',BOOK,'Bookwhite169','Bookblack169','loss')});await b.open();let ok=true;
+    {const b=await L.launch(L.geoOpts({geo,name:'g169-bub-b-'+geo,store:ACCT('bookwhite169',BOOK,'Bookwhite169','Bookblack169','loss')}));await b.open();let ok=true;
      try{await openFromList(b);}catch(e){ok=false;L.note('TC-R251c book '+String(e).slice(0,120));}
      const r=ok?await sumRead(b):null;
      L.say(ok&&!!r&&!!r.bub&&/^-/.test(r.acc||'')&&/never left the opening book/.test(r.coach||''),G+'TC-R251c PRECONDITION the book-only game reviewed as White shows the bubble, White is "Not scored" ('+(r&&r.acc)+') and Coach\'s take says the game never left the book',r);

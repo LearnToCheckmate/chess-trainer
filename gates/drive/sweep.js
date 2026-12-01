@@ -50,7 +50,7 @@ const withTimeout=(p,ms,what)=>Promise.race([p,new Promise((_,rej)=>setTimeout((
     for(const t of todo){const tag=geo+' '+sk+' '+t.id;
       if(t.signedOut&&K.pro){na++;console.log('SWEEP N/A  '+tag+' - a signed-out state; the '+sk+' runs are signed in (Pro stand-in)');continue;}
       let b=null;const ts=Date.now();
-      try{b=await L.launch({geo,name:'sweep',store:K.store,pro:K.pro});await b.open();await withTimeout(t.fn(b),TMO,t.id);
+      try{b=await L.launch(L.geoOpts({geo,name:'sweep',store:K.store,pro:K.pro}));await b.open();await withTimeout(t.fn(b),TMO,t.id);
         const skinNow=await b.page.evaluate(()=>{try{return localStorage.getItem('ct_skin');}catch(e){return null;}});
         if(skinNow!==K.store.ct_skin)throw new Error('the run left the '+sk+' skin (ct_skin '+skinNow+')');
         ok++;console.log('SWEEP OK   '+tag+' ('+Math.round((Date.now()-ts)/1000)+' s)');

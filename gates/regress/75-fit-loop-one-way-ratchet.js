@@ -175,7 +175,7 @@ const toPractice=(b)=>b.page.evaluate(()=>{
   if(!t)return false; t.click(); return true;});
 
 const armInner=async(geo,px)=>{
-  const b=await L.launch({geo});
+  const b=await L.launch({geo:L.geoKey(geo)});
   await b.open();
   await D.states['endgame-demo-end'](b);
   await b.settle(900);
@@ -454,7 +454,7 @@ const SAMPLER=()=>{
 // loaded one-task, 0 idle in both orders - because a post-click repaint would not care about load.]
 
 const framesArmInner=async(geo,px)=>{
-  const b=await L.launch({geo});
+  const b=await L.launch({geo:L.geoKey(geo)});
   await b.open();
   await D.states['endgame-demo-end'](b);
   await b.settle(900);
@@ -573,7 +573,7 @@ L.run(async()=>{
     for(const [n,g] of [['320x540',{w:320,h:540,safe:''}],['375x568',L.GEOS.short375]]){
       const W={},WK={},WKP={},PADM={};
       for(const [route,pad] of [['fresh',0],['lesson-to-lesson',0],['play-to-lesson',0],['fresh',PADPX],['lesson-to-lesson',PADPX],['play-to-lesson',PADPX]]){
-        const b=await L.launch({geo:g,name:'d12-'+n+'-'+route+(pad?'-pad':'')});await b.open();let ok=true;
+        const b=await L.launch({geo:L.geoKey(g),name:'d12-'+n+'-'+route+(pad?'-pad':'')});await b.open();let ok=true;
         if(pad)await b.page.addStyleTag({content:'[data-ct="moves-panel"]{padding:'+pad+'px !important}'});
         try{
           if(route==='lesson-to-lesson'){await D.openLesson(b,'Openings',0);await D.startDemoPaused(b);await b.settle(600);await D.tapBtn(b,/^Close lesson$/,500).catch(()=>{});
@@ -633,7 +633,7 @@ L.run(async()=>{
     const tapMoves=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>(x.innerText||'').trim()==='Moves'||(x.getAttribute('aria-label')||'').trim()==='Moves');if(!e)return false;e.click();return true;});
     for(const c of PCELLS){
       const R={};
-      const b=await L.launch({geo:c.g,name:'d15-'+c.n,store:{ct_pool:'3'}});
+      const b=await L.launch({geo:L.geoKey(c.g),name:'d15-'+c.n,store:{ct_pool:'3'}});
       try{
         await b.open();await P.states[c.st||'cpu-m0'](b);await b.settle(c.st?800:500);
         R.fresh=await bw(b);
@@ -676,7 +676,7 @@ L.run(async()=>{
     const STEP=8;
     for(const c of RCELLS){
       const R={};
-      const b=await L.launch({geo:c.g,name:'d16-'+c.n,store:{ct_pool:'3'}});
+      const b=await L.launch({geo:L.geoKey(c.g),name:'d16-'+c.n,store:{ct_pool:'3'}});
       try{
         await b.open();await RV.states['moves-ply10'](b);await b.settle(900);
         R.fresh=await bw(b);
@@ -717,7 +717,7 @@ L.run(async()=>{
     const STEP=8,SAME=1,FRAMES=90,SMALL=20;
     for(const c of SCELLS){
       const R={};
-      const b=await L.launch({geo:c.g,name:'d17-'+c.n,store:{ct_pool:'3'}});
+      const b=await L.launch({geo:L.geoKey(c.g),name:'d17-'+c.n,store:{ct_pool:'3'}});
       try{
         await b.open();await P.states['cpu-4ply'](b);await b.settle(800);
         R.fresh=await bw(b);
@@ -761,7 +761,7 @@ L.run(async()=>{
     const FRAMES=90,MAXOVF=3,SAME=1;
     for(const c of PCELLS){
       const R={};
-      const b=await L.launch({geo:c.g,name:'d18-'+c.n,store:{ct_pool:'3'}});
+      const b=await L.launch({geo:L.geoKey(c.g),name:'d18-'+c.n,store:{ct_pool:'3'}});
       try{
         await b.open();await Z.states['train'](b);await b.settle(1200);
         R.fresh=await bw(b);R.vw=c.g.w;

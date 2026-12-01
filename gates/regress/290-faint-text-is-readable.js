@@ -28,7 +28,7 @@ const withTimeout=(p,ms,what)=>Promise.race([p,new Promise((_,rej)=>setTimeout((
 L.run(async()=>{
   for(const geo of ['kunal761','se'])for(const sk of ['classic','playful']){const K=SKIN[sk];
     for(const id of STATES){const tag=geo+' '+sk+' '+id;if(ONLY.length&&!ONLY.some(o=>tag.indexOf(o)>=0))continue;const [m,s]=id.split('.');const M=require('../drive/'+m);
-      const b=await L.launch({geo,name:'290',store:K.store,pro:K.pro});let r=null,err=null;
+      const b=await L.launch(L.geoOpts({geo,name:'290',store:K.store,pro:K.pro}));let r=null,err=null;
       try{await b.open();await withTimeout(M.states[s](b),90000,id);await b.settle(800);await b.page.evaluate(COMP);r=await b.page.evaluate(LOW);}catch(e){err=String(e&&e.message||e).slice(0,160);}
       L.say(!!r&&r.seen>0,tag+': TC-R530a DENOMINATOR reached, '+(r?r.seen:0)+' text elements read'+(err?' ('+err+')':''),r&&r.left);
       const low=r?r.low.filter(x=>!GOOGLE(x)):null;

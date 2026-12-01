@@ -204,7 +204,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
 
   // ---------- A. the instrument, and B. the More sheet's New game row ----------
   {
-    const b=await L.launch({geo:{w:g.w,h:g.h},name:'b70-more-'+G}); await b.open();
+    const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-more-'+G}); await b.open();
     const p0=await liveGame(b,3);
     L.say(p0===3,G+' A0 ARRIVAL: Pass & Play reaches 3 plies, so every "nothing changed" below is a measurement and not a tap that missed',{plies:p0,row:await moverow(b)});
     await openMore(b);
@@ -237,7 +237,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
 
   // ---------- C. the Game-setup pills, D. the key, H. the reserved row ----------
   {
-    const b=await L.launch({geo:{w:g.w,h:g.h},name:'b70-pills-'+G}); await b.open();
+    const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-pills-'+G}); await b.open();
     const p0=await liveGame(b,3);
     L.say(p0===3,G+' C0 ARRIVAL: 3 plies before the menu is opened',{plies:p0});
     await openMenu(b);
@@ -294,7 +294,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
 
   // ---------- I. the arm does not survive leaving the sheet ----------
   {
-    const b=await L.launch({geo:{w:g.w,h:g.h},name:'b70-disarm-'+G}); await b.open();
+    const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-disarm-'+G}); await b.open();
     const p0=await liveGame(b,3);
     await openMenu(b);
     const keys=Object.keys(await pills(b));
@@ -315,7 +315,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
 
   // ---------- E. no friction when there is nothing to lose ----------
   {
-    const b=await L.launch({geo:{w:g.w,h:g.h},name:'b70-nofriction-'+G}); await b.open();
+    const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-nofriction-'+G}); await b.open();
     await P.states['pp-m0'](b);
     const p0=await P.plies(b);
     L.say(p0===0,G+' E0 ARRIVAL: a fresh Pass & Play game, 0 plies',{plies:p0});
@@ -345,7 +345,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
 
   // ---------- F. a FINISHED game is guarded too, G. Rematch is not ----------
   {
-    const b=await L.launch({geo:{w:g.w,h:g.h},name:'b70-mate-'+G}); await b.open();
+    const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-mate-'+G}); await b.open();
     const p0=await liveGame(b,4);
     const res0=await resultText(b);
     L.say(p0===4&&res0.length>0,G+' F0 ARRIVAL: fool\'s mate reached, 4 plies, and the screen states a result',{plies:p0,result:res0.slice(0,3)});
@@ -361,7 +361,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
       L.say(okF2&&p2===0,G+' F2 and the second tap does start the new game: plies 0',{tapped:okF2,plies:p2});
     }else{for(const id of ['F1','F1b','F2'])L.say(false,G+' '+id+' NOT RUN',{plies:p0,rows:(rows||[]).map(r=>r.t)});}
     // G. the CONTROL: Rematch is deliberately NOT guarded and must still work on one tap.
-    const b2=await L.launch({geo:{w:g.w,h:g.h},name:'b70-rematch-'+G}); await b2.open();
+    const b2=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-rematch-'+G}); await b2.open();
     const q0=await liveGame(b2,4);
     L.say(q0===4,G+' G0 ARRIVAL: a second mated game for the Rematch control',{plies:q0});
     let tapped=true;
@@ -387,7 +387,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
   // over all of it. PIECE COUNT is the signature: the opening array has 32 and any real mid-game position fewer,
   // so "the position survived" is a number rather than a look.
   {
-    const b=await L.launch({geo:{w:g.w,h:g.h},name:'b70-loaded-'+G}); await b.open();
+    const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-loaded-'+G}); await b.open();
     let reached=false;
     try{ await R.states['moves-ply10'](b);
          await b.tapCt('rev-more',500);                        // gate 55's own route into the ⋯ sheet
@@ -419,7 +419,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
   // 3-ply game running and took the move row from "1.f3 1...e5 2.g4" to empty on ONE tap. The comment is
   // withdrawn in chess.jsx and the site now goes through guardReset.
   {
-    const b=await L.launch({geo:{w:g.w,h:g.h},name:'b70-lesson-'+G}); await b.open();
+    const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-lesson-'+G}); await b.open();
     await P.states['pp-m0'](b);
     const START=await placement(b);              // this session's own opening array, not a constant
     await b.move('f2','f3'); await b.move('e7','e5'); await b.move('g2','g4'); await b.settle(450);
@@ -448,7 +448,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
      sentence that is false. Neither antagonist found it, because it was in the code I wrote in answer to them.
      This is the assertion that would have. */
   {
-    const b=await L.launch({geo:{w:g.w,h:g.h},name:'b70-lesson-nogame-'+G}); await b.open();
+    const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-lesson-nogame-'+G}); await b.open();
     let at=false; try{ await LE.states['practice-more'](b); at=true; }catch(e){}
     const lab=async()=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="learn-play-position"]');return e?(e.innerText||'').trim():null;});
     const l0=at?await lab():null;
@@ -464,7 +464,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
   // X0 [#550 item (75)]: the setup sheet's Start over a live game - the fourth replacing control, guarded since #469 and driven by no
   // block here until now. Arm it, read its text, and tap the SAME element again: the confirm target is the control that was tapped.
   {
-    const b=await L.launch({geo:{w:g.w,h:g.h},name:'b70-start-'+G}); await b.open();
+    const b=await L.launch({geo:L.geoKey({w:g.w,h:g.h}),name:'b70-start-'+G}); await b.open();
     const p0=await liveGame(b,3);
     let t1=null,p2=null,ok=false;
     try{await b.home();await b.tile('Play');await b.settle(600);
@@ -488,11 +488,11 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
      5c here. */
   {const WY='Tap again to discard your game';
    const YG='kunal761';const ylist=[];
-   {const b=await L.launch({geo:YG,name:'b70-y-keys'});await b.open();let ks=[];
+   {const b=await L.launch({geo:L.geoKey(YG),name:'b70-y-keys'});await b.open();let ks=[];
     try{await P.states['cpu-4ply'](b);await openMenu(b);ks=Object.keys(await pills(b));}catch(e){L.note('Y keys: '+String(e).slice(0,120));}
     await b.close();
     L.say(ks.length>=14,'TC-R45c Y DENOMINATOR over a live game vs the computer the Game-setup sheet shows '+ks.length+' pills, each driven below on its own game ('+ks.join(', ')+')',ks);
-    for(const k of ks){const c=await L.launch({geo:YG,name:'b70-y'});await c.open();let r={k,ok:false};
+    for(const k of ks){const c=await L.launch({geo:L.geoKey(YG),name:'b70-y'});await c.open();let r={k,ok:false};
       try{await P.states['cpu-4ply'](c);const p0=await P.plies(c);await openMenu(c);
         const t1=await tryTap(()=>tapPill(c,k));const a=await pills(c);const am=Object.keys(a).filter(x=>amber(a[x].bg));const p1=await P.plies(c);const w=await warnRow(c);
         const t2=await tryTap(()=>tapPill(c,k));await c.settle(700);const p2=await P.plies(c);

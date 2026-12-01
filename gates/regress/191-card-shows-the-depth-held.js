@@ -24,7 +24,7 @@ const cards=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="ga
   return {face:f.textContent.replace(/[^A-Za-z]/g,''),level:bt.getAttribute('data-level'),kept:bt.getAttribute('data-kept'),aria:bt.getAttribute('aria-label'),h:fr.height,sw:f.scrollWidth,cw:f.clientWidth,rowH:r.getBoundingClientRect().height};}));
 L.run(async()=>{
   for(const [gn,geo] of [['kunal761','kunal761'],['320x568','se']]){
-    const b=await L.launch({geo,name:'g191-'+geo,store:STORE});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'g191-'+geo,store:STORE}));await b.open();
     let ok=false,eng=null,row=null,menu=null,c=null,c0=null;
     const pick=async(l)=>{await b.page.locator('[data-ct="game-depth"]').first().click();await b.settle(400);await b.page.locator('[data-ct="depth-opt"][data-level="'+l+'"]').click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(900);};
     try{await b.tile('Review');await b.settle(1300);c0=await cards(b);

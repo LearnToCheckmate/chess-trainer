@@ -25,7 +25,7 @@ const games=[];for(let i=0;i<40;i++)games.push({src:'cc',acct:'jsmiller1112',pgn
 const STORE={ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':games},ct_pool:'3',ct_bril_reset_v1:'1'};
 L.run(async()=>{
   for(const [gn,geo] of [['375x761','kunal761'],['320x568','se']]){const tag='TC-INV-08w Review games list '+gn;
-    const b=await L.launch({geo,dev:false,name:'glist164',store:STORE});await b.open();let ok=true;
+    const b=await L.launch(L.geoOpts({geo,dev:false,name:'glist164',store:STORE}));await b.open();let ok=true;
     try{await b.tile('Review');await b.settle(1500);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,120));}
     const m=await b.page.evaluate(()=>{const rows=[...document.querySelectorAll('[data-ct="game-row"]')];if(!rows.length)return {rows:0};
       let box=document.querySelector('[data-ct="glist-box"]');if(!box){box=rows[0].parentElement;while(box&&!/auto|scroll/.test(getComputedStyle(box).overflowY))box=box.parentElement;}

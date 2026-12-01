@@ -98,7 +98,7 @@ const STATES=[
 L.run(async()=>{
   const report={};
   for(const geo of ['se','kunal730']){
-    const b=await L.launch({geo,name:'width-'+geo,store:{ct_pool:'3'}});
+    const b=await L.launch(L.geoOpts({geo,name:'width-'+geo,store:{ct_pool:'3'}}));
     const rows=[];
     for(const [name,go] of STATES){
       try{

@@ -32,7 +32,7 @@ const M=()=>{
  for(const [name,w,h,st] of CASES){
   let b=null;
   try{
-   b=await L.launch({geo:{w,h,safe:'',label:name},name:'v-'+name.replace(/ /g,'')});
+   b=await L.launch(L.geoOpts({geo:{w,h,safe:'',label:name},name:'v-'+name.replace(/ /g,'')}));
    await b.open(); await D.states[st](b);
    const m=await b.metrics(), r=await b.page.evaluate(M);
    if(r.err){console.log(name,'->',r.err);continue;}

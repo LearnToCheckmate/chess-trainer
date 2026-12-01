@@ -45,7 +45,7 @@ async function openReview(b,tag){
 // (A) one real scaled window
 async function scaled(w,h,sc,opts){
   const tag=w+'x'+h+' @'+sc;
-  const b=await L.launch({geo:{w,h,safe:'',label:tag+' real scaled window'},realScale:sc,name:'mov143-'+w+'x'+h,store:{ct_pool:'3',ct_evalgraph:'1'}});await b.open();
+  const b=await L.launch({geo:L.geoKey({w,h,safe:'',label:tag+' real scaled window'}),realScale:sc,name:'mov143-'+w+'x'+h,store:{ct_pool:'3',ct_evalgraph:'1'}});await b.open();
   const vp=await b.page.evaluate(()=>({ih:innerHeight,iw:innerWidth,dpr:devicePixelRatio,ch:document.documentElement.clientHeight,root:Math.round(document.getElementById('root').getBoundingClientRect().height*1000)/1000}));
   L.say(Math.abs(vp.dpr-sc)<1e-6&&vp.iw===w&&vp.ih===h,tag+': TC-R219 PRECONDITION the window really runs at scale '+sc+' and is '+w+'x'+h+' CSS px (dpr '+vp.dpr+', '+vp.iw+'x'+vp.ih+', #root '+vp.root+', clientHeight '+vp.ch+')',vp);
   if(opts.frac)L.say(Math.abs(vp.root-Math.round(vp.root))>0.1,tag+': TC-R219 PRECONDITION 100dvh is fractional here (#root '+vp.root+' against clientHeight '+vp.ch+') - the condition MOV-01 needs',vp);
@@ -69,7 +69,7 @@ async function scaled(w,h,sc,opts){
 // (B) sideways Review
 async function sideways(geo){
   const tag=geo.w+'x'+geo.h+' sideways';
-  const b=await L.launch({geo,name:'mov143-side-'+geo.w,store:{ct_pool:'3',ct_evalgraph:'1'}});await b.open();
+  const b=await L.launch({geo:L.geoKey(geo),name:'mov143-side-'+geo.w,store:{ct_pool:'3',ct_evalgraph:'1'}});await b.open();
   if(!(await openReview(b,tag))){await b.close();return;}
   const side=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-count"]'));
   L.say(side,tag+': TC-R219 PRECONDITION this is the sideways Review (the counter rev-count sits at the end of the toolbar row)',{side});
@@ -97,7 +97,7 @@ async function sideways(geo){
 // (C) MOV-05: the sideways lesson in practice - Flip, Hints and Try again keep their place after the first correct move
 const LS=require('../drive/lesson');const P=require('../drive/play');const PZ=require('../drive/puzzles');
 async function lessonSide(w,h){const tag=w+'x'+h+' sideways lesson';
-  const b=await L.launch({geo:{w,h,safe:'',label:w+'x'+h},name:'mov143-les-'+w});await b.open();let ok=true;
+  const b=await L.launch({geo:L.geoKey({w,h,safe:'',label:w+'x'+h}),name:'mov143-les-'+w});await b.open();let ok=true;
   try{await LS.states['practice-m0'](b);await b.settle(900);}catch(e){ok=false;}
   const rd=()=>b.page.evaluate(()=>{const r=document.querySelector('.ctside');if(!r||getComputedStyle(r).display!=='flex')return null;const o={};
     for(const x of r.querySelectorAll('button')){const k=(x.getAttribute('aria-label')||x.innerText||'').trim();if(/^(Flip board|Hints|↻ Try again|Try again)$/.test(k)){const q=x.getBoundingClientRect();o[k]=Math.round(q.top*10)/10;}}return o;});
@@ -110,7 +110,7 @@ async function lessonSide(w,h){const tag=w+'x'+h+' sideways lesson';
   L.say(b.errs.length===0,tag+': TC-R219 zero app errors',b.errs.slice(0,3));await b.close();}
 // (D) MOV-06: the sideways Play rail - the bottom player bar sits at the rail's foot from move 0, through a Moves toggle and the end of the game
 async function playRail(w,h){const tag=w+'x'+h+' sideways Play';
-  const b=await L.launch({geo:{w,h,safe:'',label:w+'x'+h},name:'mov143-play-'+w});await b.open();
+  const b=await L.launch({geo:L.geoKey({w,h,safe:'',label:w+'x'+h}),name:'mov143-play-'+w});await b.open();
   const bb=()=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="pbar-bottom"]');const q=e&&e.getBoundingClientRect();return q?Math.round(q.top*10)/10:null;});
   let ok=true;try{await P.states['pp-m0'](b);await b.settle(800);}catch(e){ok=false;}
   const side=await b.page.evaluate(()=>{const r=document.querySelector('.ctside');return !!r&&getComputedStyle(r).display==='flex';});
@@ -125,7 +125,7 @@ async function playRail(w,h){const tag=w+'x'+h+' sideways Play';
 // (F) lesson-practice-small-defects (4) [#550 lead]: on a wide desktop window the sideways Puzzles panels fill their side column (at 1920 and 2560 wide
 // both stopped at 440 of the 520 column, an 80px empty band before the rail). Read: pz-top and pz-bottom against their own parent column.
 async function pzWide(w,h){const tag=w+'x'+h+' sideways Puzzles';
-  const b=await L.launch({geo:{w,h,safe:'',label:w+'x'+h},name:'mov143-pzw-'+w});await b.open();let ok=true;
+  const b=await L.launch({geo:L.geoKey({w,h,safe:'',label:w+'x'+h}),name:'mov143-pzw-'+w});await b.open();let ok=true;
   try{await PZ.startTraining(b);await b.settle(900);}catch(e){ok=false;}
   const r=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]'),bt=document.querySelector('[data-ct="pz-bottom"]');if(!t||!bt)return null;
     const c=t.parentElement.getBoundingClientRect(),q=t.getBoundingClientRect(),z=bt.getBoundingClientRect();const f=x=>Math.round(x*10)/10;
@@ -135,7 +135,7 @@ async function pzWide(w,h){const tag=w+'x'+h+' sideways Puzzles';
     tag+': TC-R219j the top and bottom panels fill the side column, no empty band before the rail (column '+(r&&r.col)+', top '+(r&&r.top)+', bottom '+(r&&r.bot)+')',r);
   L.say(b.errs.length===0,tag+': TC-R219 zero app errors',b.errs.slice(0,3));await b.close();}
 async function pzSide(w,h){const tag=w+'x'+h+' sideways Puzzles';
-  const b=await L.launch({geo:{w,h,safe:'',label:w+'x'+h},name:'mov143-pz-'+w});await b.open();let ok=true;
+  const b=await L.launch({geo:L.geoKey({w,h,safe:'',label:w+'x'+h}),name:'mov143-pz-'+w});await b.open();let ok=true;
   try{await PZ.startTraining(b);await b.settle(900);}catch(e){ok=false;}
   const rd=()=>b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');const q=t&&t.getBoundingClientRect();const hint=[...document.querySelectorAll('span')].some(s=>/^💡/.test((s.innerText||'').trim())&&s.getBoundingClientRect().width>0);return q?{h:Math.round(q.height*10)/10,top:Math.round(q.top),hint}:null;});
   const a=await rd();L.say(ok&&!!a&&!a.hint,tag+': TC-R219 PRECONDITION a puzzle is up sideways, no hint showing ('+JSON.stringify(a)+')',a);

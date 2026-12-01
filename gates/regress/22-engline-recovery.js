@@ -499,7 +499,7 @@ L.run(async()=>{
   // switched off again after each block: the race and handshake blocks above and below keep their fresh analyses, because there
   // the review's own workers and their load are part of the case.
   {const R=require('../drive/review');R.shareAnalysis(true);
-   for(const geo of ['kunal730','se']){const b=await L.launch({geo,store:R.SEED,name:'engwhy-'+geo});await b.open();let ok=true;
+   for(const geo of ['kunal730','se']){const b=await L.launch(L.geoOpts({geo,store:R.SEED,name:'engwhy-'+geo}));await b.open();let ok=true;
     try{await R.states['moves-ply10'](b);await R.engineSet(b,true);await b.page.waitForFunction(()=>{const e=document.querySelector('[data-ct="rev-engline"]');return !!e&&/\d\.\S/.test(e.innerText||'');},{timeout:60000});await b.settle(500);}catch(e){ok=false;}
     const bd=()=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(e=>e.getBoundingClientRect()).sort((x,c)=>c.width-x.width)[0];return g?[+g.top.toFixed(1),+g.width.toFixed(1)]:null;});
     const b0=await bd();
@@ -666,7 +666,7 @@ L.run(async()=>{
   // left out ON PURPOSE: there the reservation would cost the board 14px for good, so the app does not reserve and the board still
   // shrinks 334 -> 320 on the toggle - the job's named remainder, not a pass.
   {const R=require('../drive/review');R.shareAnalysis(true);   // the shared analysis: see TC-R105 above
-   for(const geo of ['se','short375','w375h667','kunal761']){const b=await L.launch({geo,store:{...R.SEED,ct_pool:'3'},name:'engtoggle-'+geo});await b.open();let ok=true;
+   for(const geo of ['se','short375','w375h667','kunal761']){const b=await L.launch(L.geoOpts({geo,store:{...R.SEED,ct_pool:'3'},name:'engtoggle-'+geo}));await b.open();let ok=true;
     const bd=()=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(e=>e.getBoundingClientRect()).sort((x,c)=>c.width-x.width)[0];return g?{top:+g.top.toFixed(2),w:+g.width.toFixed(2),eng:!!document.querySelector('[data-ct="rev-engline"]')}:null;});
     let b0=null,b1=null,b2=null;
     try{await R.states['moves-ply10'](b);await R.engineSet(b,false);await b.settle(800);b0=await bd();

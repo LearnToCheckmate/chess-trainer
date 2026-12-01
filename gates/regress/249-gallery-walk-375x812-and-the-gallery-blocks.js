@@ -511,7 +511,7 @@ async function inject(b,kind){
    centre that must open the menu sheet with the bar still held. CT_G15_ONLY=HM runs this block alone. */
 async function blockHM(){
   for(const [glab,ggeo] of [['375x761','kunal761'],['320x568','se'],['730x375',{w:730,h:375,safe:''}]]){
-    const b=await L.launch({geo:ggeo,name:'held-menu-'+glab,store:{ct_pool:'3',ct_schold:'1'}});await b.open();
+    const b=await L.launch({geo:L.geoKey(ggeo),name:'held-menu-'+glab,store:{ct_pool:'3',ct_schold:'1'}});await b.open();
     await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
     const card=b.page.locator('button[data-ct="ask-card"]',{hasText:'RVW'}).first();   /* #554 B3: RVW replaces EXP and opens the same game in Review the same way */
     const found=await card.count();
@@ -562,7 +562,7 @@ L.run(async()=>{
   L.note('geometries: '+GEOS.map(g=>g[0]).join(' ')+(pick.length?'  (CT_G15_GEOS subset)':'')+(NC?'   NEGATIVE CONTROL '+NC+' at card '+NC_CARD:''));
   // WALK-BODY-BEGIN: this loop is BYTE-IDENTICAL in gates/regress/15-gallery-playall.js and gates/regress/249-gallery-walk-375x812-and-the-gallery-blocks.js (#553 split); gate 249 asserts the md5 of the text between these two markers matches
   for(const [lab,geo] of GEOS){
-    const b=await L.launch({geo,name:'playall-'+lab,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'playall-'+lab,store:{ct_pool:'3'}});await b.open();
     /* #451: the pin reads the ASK QUEUE, not every card in the gallery. The gallery also renders the eight fixed
        states the harness drives, and those are NOT asks - see chess.jsx const TS. BOTH populations are asserted
        below, so this pin does not rest solely on the data-ct scoping that one commit introduced (#432: a check that
@@ -800,7 +800,7 @@ L.run(async()=>{
      is correct and is not a cut (CLAUDE.md: "below the fold is not unreachable", two false P0s). What must never
      happen is a card's ink running past the viewport, which nothing can recover. */
   for(const [glab,ggeo] of [['320x568','se'],['375x730 (Kunal)','kunal730'],['375x568 (wide-and-short)','short375']]){
-    const b=await L.launch({geo:ggeo,name:'cards-'+ggeo,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch({geo:L.geoKey(ggeo),name:'cards-'+ggeo,store:{ct_pool:'3'}});await b.open();
     await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
     /* #451: F1's negative control, because two of its four assertions went GREEN against the #450 bundle and an
        assertion not yet shown able to fail is not evidence. CT_G15_NC=cardwide forces a card box wider than the
@@ -1144,7 +1144,7 @@ L.run(async()=>{
      the way gates 62, 64 and 16 drive landscape, as a {w,h,safe} geo, so M6 and M6b (TC-GL-008) now read it there too, and
      M6c reads the bar against EVERY button on that 375-tall screen rather than only the bottom quarter, as a recorded measurement. */
   if(MANUAL_CARD)for(const [glab,ggeo] of [['320x568','se'],['375x568','short375'],['730x375',{w:730,h:375,safe:''}]]){
-    const b=await L.launch({geo:ggeo,name:'hide-'+glab,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch({geo:L.geoKey(ggeo),name:'hide-'+glab,store:{ct_pool:'3'}});await b.open();
     await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
     const card=b.page.locator('button[data-ct="ask-card"]',{hasText:MANUAL_CARD}).first();
     if(await card.count()>0){
@@ -1267,7 +1267,7 @@ L.run(async()=>{
      hides the Preview gallery button while a card's instruction bar is up (the hide is kept, bounded by the bar's timer - the
      orchestrator's ruling on item (120)), so b.card(2) straight after b.card(1) timed out at 375x730 and 320x568. gates/lib.js's
      card() now waits the bar out; this is the harness's own control over that path. */
-  for(const geo of ['kunal730','se']){const b=await L.launch({geo,name:'two-cards-'+geo});await b.open();
+  for(const geo of ['kunal730','se']){const b=await L.launch({geo:L.geoKey(geo),name:'two-cards-'+geo});await b.open();
     let ok1=true,ok2=true;try{await b.card(1,2500);}catch(e){ok1=false;}
     const t0=Date.now();try{await b.card(2,2500);}catch(e){ok2=false;}
     L.say(ok1,geo+': TC-GL-009 PRECONDITION state card 1 was reached');

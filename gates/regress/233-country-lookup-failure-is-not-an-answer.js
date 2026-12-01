@@ -26,7 +26,7 @@ const has=(o,k)=>Object.prototype.hasOwnProperty.call(o||{},k);
 
 L.run(async()=>{
   const tag=GEO+': ';
-  const b=await L.launch({geo:GEO,name:'g233-'+GEO,store:{ct_pool:'3',ct_evalgraph:'0'}});
+  const b=await L.launch(L.geoOpts({geo:GEO,name:'g233-'+GEO,store:{ct_pool:'3',ct_evalgraph:'0'}}));
   const reqs=[];b.page.on('request',r=>{const m=/api\.chess\.com\/pub\/player\/([^/?#]+)$/.exec(r.url());if(m)reqs.push(decodeURIComponent(m[1]));});
   await b.open();
   const who=(from)=>{const s=reqs.slice(from);return {morphy:s.filter(u=>u==='morphy').length,duke:s.filter(u=>u==='duke karl / count isouard').length};};

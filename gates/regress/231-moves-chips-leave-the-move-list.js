@@ -21,7 +21,7 @@ const L=require('../lib');const D=require('../drive/lesson');
 const SPECS=[{geo:'kunal761',lbl:'375x761',state:'demo-end'},{geo:'se',lbl:'320x568',state:'endgame-demo-end'}];
 L.run(async()=>{
   for(const sp of SPECS){const P=sp.lbl+' '+sp.state+' ';
-    const b=await L.launch({geo:sp.geo,name:'231-'+sp.geo});await b.open();
+    const b=await L.launch(L.geoOpts({geo:sp.geo,name:'231-'+sp.geo}));await b.open();
     let ok=true;try{await D.states[sp.state](b);await b.settle(900);}catch(e){ok=false;L.note(P+'drive: '+String(e).slice(0,140));}
     const m=ok?await b.page.evaluate(()=>{
       const an=document.querySelector('[data-ct="moves-analyze"]'),cp=document.querySelector('[data-ct="moves-copy"]');if(!an||!cp)return {err:'no buttons'};

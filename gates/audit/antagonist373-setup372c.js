@@ -8,7 +8,7 @@ const measure=(b)=>b.page.evaluate(()=>{const sg=[...document.querySelectorAll('
 L.run(async()=>{
   const stamp=[];
   for(const [tag,geo] of [['kunal','kunal'],['se','se'],['430','430']]){
-    const b=await L.launch({geo,name:'ant-setup372c-'+tag});await b.open();stamp[0]=await b.stamp();
+    const b=await L.launch(L.geoOpts({geo,name:'ant-setup372c-'+tag}));await b.open();stamp[0]=await b.stamp();
     try{await P.states['setup-bot-viktor'](b);await P.tapBtn(b,/^Black$/,250);try{await b.tapText(/^1 min$/,{wait:250});}catch(e){}await P.scrollSheetTop(b);await b.settle(300);
       const info=await measure(b);L.say(!!info&&info.over<=0,tag+' '+stamp[0]+': A-13 Computer+Viktor+Black+1min sheet does not scroll (over '+(info&&info.over)+'; Start game bottom '+(info&&info.start&&info.start.bottom)+', build line bottom '+(info&&info.build&&info.build.bottom)+' of '+b.geo.h+')',info);
     }catch(e){L.say(false,tag+': computer threw',String(e).slice(0,160));}

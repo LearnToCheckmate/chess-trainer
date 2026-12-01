@@ -212,7 +212,7 @@ const n2=(v)=>Math.round(v*100)/100;
 // The Play half. Returns the one pair the cross-state invariant needs, or null if the bar never appeared.
 async function playAt(geo){
   const vw=L.GEOS[geo].w, tag=geo;
-  const b=await L.launch({geo,name:'evalbar-'+geo,store:{ct_evalmig361:'1',ct_evalmig550:'1',ct_evalunder:'0',ct_pool:'3'}});await b.open();
+  const b=await L.launch(L.geoOpts({geo,name:'evalbar-'+geo,store:{ct_evalmig361:'1',ct_evalmig550:'1',ct_evalunder:'0',ct_pool:'3'}}));await b.open();
 
   // --- Play vs Computer, move 0
   await P.states['cpu-m0'](b);await b.settle(500);

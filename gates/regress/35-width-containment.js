@@ -261,7 +261,7 @@ const W_OF=(g)=>g==='land844'?844:L.GEOS[g].w;
 L.run(async()=>{
   const report={};
   for(const geo of COLS){
-    const b=await L.launch({geo:GEO_OF(geo),name:'width-'+geo,store:{ct_pool:'3'}});
+    const b=await L.launch({geo:L.geoKey(GEO_OF(geo)),name:'width-'+geo,store:{ct_pool:'3'}});
     const rows=[];
     for(const [name,go] of STATES){
       try{

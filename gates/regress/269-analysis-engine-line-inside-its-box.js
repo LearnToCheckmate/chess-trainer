@@ -16,7 +16,7 @@
 const L=require('../lib');const R=require('../drive/review');
 L.run(async()=>{
   for(const geo of ['kunal761','se']){const T=geo+': ';
-    const b=await L.launch({geo,name:'269-'+geo,store:{ct_pool:'3'}});let ok=true;
+    const b=await L.launch(L.geoOpts({geo,name:'269-'+geo,store:{ct_pool:'3'}}));let ok=true;
     try{await b.open();await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,19);await b.settle(800);await b.page.locator('[data-ct="rev-fab"]').first().click({timeout:5000});
       const t0=Date.now();while(Date.now()-t0<15000){if(await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-engline"]');return !!e&&/\d+\.\.\.|\d+\.\s/.test(e.innerText||'');}))break;await b.page.waitForTimeout(250);}
       await b.settle(1500);}catch(e){ok=false;L.note(T+String(e).slice(0,160));}

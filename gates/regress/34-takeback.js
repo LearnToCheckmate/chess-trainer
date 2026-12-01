@@ -132,7 +132,7 @@ const HOLD_BESTMOVE=()=>{try{const W0=window.Worker;if(!W0||W0.__ctHeld)return;
 L.run(async()=>{
  for(const C of COLS){
   const geo=C.geo, T=geo+'/pool '+(C.pool||'unset')+(C.fail?'/engineFail '+C.fail:'')+': ';
-  const b=await L.launch(Object.assign({geo,name:'takeback-'+geo+'-'+(C.pool||'unset')+(C.fail?'-'+C.fail:''),store:C.pool?{ct_pool:C.pool}:{}},C.fail?{engineFail:C.fail}:{}));await b.open();
+  const b=await L.launch(L.geoOpts(Object.assign({geo,name:'takeback-'+geo+'-'+(C.pool||'unset')+(C.fail?'-'+C.fail:''),store:C.pool?{ct_pool:C.pool}:{}},C.fail?{engineFail:C.fail}:{})));await b.open();
 
   // --- move 0 vs Computer: the row exists (opponent is computer) but there is nothing to give back.
   await P.states['cpu-m0'](b);
@@ -213,7 +213,7 @@ L.run(async()=>{
   // pool that ct_pool sizes, so a pool width selects nothing here [read from chess.jsx, the computer-move effect].
   for(const geo of ['kunal730','se']){
     const T='held stockfish/'+geo+': ';
-    const bh=await L.launch({geo,name:'takeback-held-'+geo,store:{}});
+    const bh=await L.launch(L.geoOpts({geo,name:'takeback-held-'+geo,store:{}}));
     await bh.ctx.addInitScript(HOLD_BESTMOVE);await bh.open();
     const hooked=await bh.page.evaluate(()=>!!(window.Worker&&window.Worker.__ctHeld));
     L.say(hooked,T+'the bestmove hold is installed in the page (window.Worker is the harness subclass), so a NOT REACHED below is the app and not the harness',{hooked});
@@ -241,7 +241,7 @@ L.run(async()=>{
   const geo='kunal730';
 
   // --- PASS & PLAY: "Computer only". The More sheet opens here too, so this is the half that is easy to miss.
-  const b2=await L.launch({geo,name:'takeback-passplay',store:{ct_pool:'3'}});await b2.open();
+  const b2=await L.launch(L.geoOpts({geo,name:'takeback-passplay',store:{ct_pool:'3'}}));await b2.open();
   await P.states['setup-passplay'](b2);
   await b2.tapText(/^Start game$/,{wait:900});
   await b2.move('e2','e4',500);await b2.move('e7','e5',500);await b2.settle(400);
