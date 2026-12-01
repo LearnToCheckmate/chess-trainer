@@ -1,29 +1,88 @@
 {
  "job": "gate-211s-other-geometry-override-can-never-pass-because-its-pins-carry-two-geometries-2026-11-27",
- "about": "Gate 211 (a puzzle's wrong-move line shows whole and the board stays put; TC-R342..344) is run in the CLASSIC skin at each geometry its CT_G211_GEOS override takes in this suite's columns: his phone 375x761, 320x568, and the three that used to read 'top undefined, width undefined' - 375x568 (short375), 390x844 and 375x679 (kunal). The real code must pass at all five (before, the three were red on TC-R344's pin alone). NOT COVERED, said rather than implied: the medieval skin (CT_G211_SKINS=classic here to keep a try short; the gate's default runs both); the NOT CHECKED branch for a geometry with no pin (a note line, no PASS or FAIL - none of these five takes it, and a pair needs a checked line to read; it was exercised by hand on the unpinned 375x568 run before the pins were added: 4 lines were red then, 0 FAIL and a note now); geometries outside L.GEOS; the pins themselves (a pin that is wrong by a pixel is caught only by a build that moves the board).",
+ "about": "Gate 211 (a puzzle's wrong-move line shows whole and the board stays put; TC-R342..344) is run in the CLASSIC skin at each geometry its CT_G211_GEOS override takes in this suite's columns: his phone 375x761, 320x568, and the three that used to read 'top undefined, width undefined' - 375x568 (short375), 390x844 and 375x679 (kunal). The real code must pass at all five (before, the three were red on TC-R344's pin alone). NOT COVERED, said rather than implied: the medieval skin (CT_G211_SKINS=classic here to keep a try short; the gate's default runs both); the NOT CHECKED branch for a geometry with no pin (a note line, no PASS or FAIL - none of these five takes it, and a pair needs a checked line to read; it was exercised by hand on the unpinned 375x568 run before the pins were added: 4 lines were red then, 0 FAIL and a note now); geometries outside L.GEOS; the pins themselves (a pin that is wrong by a pixel is caught only by a build that moves the board). #554 B2 (the orchestrator's verdict, item 86): the pin line's three branches are one pure function, pinVerdict, driven by selftest arms S1-S4 at the head of every run (the NOT CHECKED branch included); two breaks, one per branch that can be wrong.",
  "gate": "gates/regress/211-pz-wrong-line-shows-whole.js",
- "env": {"CT_G211_SKINS": "classic"},
- "checks": ["TC-R34"],
+ "env": {
+  "CT_G211_SKINS": "classic"
+ },
+ "checks": [
+  "TC-R34"
+ ],
  "build": "auto",
  "situations": [
-  {"name": "kunal761", "env": {"CT_G211_GEOS": "kunal761"}},
-  {"name": "se 320x568", "env": {"CT_G211_GEOS": "se"}},
-  {"name": "short375", "env": {"CT_G211_GEOS": "short375"}},
-  {"name": "390x844", "env": {"CT_G211_GEOS": "390"}},
-  {"name": "kunal 375x679", "env": {"CT_G211_GEOS": "kunal"}}
+  {
+   "name": "kunal761",
+   "env": {
+    "CT_G211_GEOS": "kunal761"
+   }
+  },
+  {
+   "name": "se 320x568",
+   "env": {
+    "CT_G211_GEOS": "se"
+   }
+  },
+  {
+   "name": "short375",
+   "env": {
+    "CT_G211_GEOS": "short375"
+   }
+  },
+  {
+   "name": "390x844",
+   "env": {
+    "CT_G211_GEOS": "390"
+   }
+  },
+  {
+   "name": "kunal 375x679",
+   "env": {
+    "CT_G211_GEOS": "kunal"
+   }
+  }
  ],
  "breaks": [
   {
    "name": "wrong-line-never-overlaid",
    "patch": "breaks/g211-wrong-line-never-overlaid.diff",
    "why": "a wrong-move line too long for the one-line verdict row is never moved to the whole-line overlay: at his phone it is cut with an ellipsis and loses 'Tap the eye to see the move' (the defect gate 211 was written for)",
-   "mustFailIn": ["kunal761"]
+   "mustFailIn": [
+    "kunal761"
+   ]
   },
   {
    "name": "overlay-in-flow",
    "patch": "breaks/g211-overlay-in-flow.diff",
    "why": "the wrong-move overlay sits in the page flow instead of over the board: it pushes the board down when it appears (red wherever the overlay is used: the short columns, not his phone or 390x844 where the row is not one line)",
-   "mustFailIn": ["se 320x568", "short375", "kunal 375x679"]
+   "mustFailIn": [
+    "se 320x568",
+    "short375",
+    "kunal 375x679"
+   ]
+  },
+  {
+   "name": "no-pin-reads-red",
+   "patch": "breaks/g211-no-pin-reads-red.diff",
+   "why": "pinVerdict's NOT CHECKED branch goes back to fail: a geometry with no pin is red again (the job's defect); the gate's selftest arm S4 catches it at every geometry",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568",
+    "short375",
+    "390x844",
+    "kunal 375x679"
+   ]
+  },
+  {
+   "name": "pin-always-passes",
+   "patch": "breaks/g211-pin-always-passes.diff",
+   "why": "pinVerdict's pinned branch passes whatever the board read, so a board moved off its measured pin, or never read, is certified; selftest arms S2 and S3 catch it",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568",
+    "short375",
+    "390x844",
+    "kunal 375x679"
+   ]
   }
  ],
  "timeoutSec": 1200
