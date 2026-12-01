@@ -16,6 +16,7 @@
 // DENOMINATOR per size: the puzzle screen is reached and the board is measured.
 // CONTROL-RECORD: dfdbe8a 2026-11-11 total=21 red=12 scope=trial:2f17c3b52792 how=#550 answer a8: the tree before the tab rail (the bottom tab row, a 280 board, Prev and Next below the fold) - TC-PZ-LAND3a, b and c red at all four sizes; the denominators and the error lines green. On t58 21 of 21 green
 // CONTROL-RECORD: 386d5b5 2026-11-11 total=21 red=12 scope=trial:2f17c3b52792 how=the same pre-rail tree re-run on the gate whose tab-word regexes now accept the words with their emoji (antagonist A round 3, A3-10): TC-PZ-LAND3a, b and c red at all four sizes, as before; the denominators and error lines green
+// CONTROL-RECORD: 4d56abed 2026-12-01 total=21 red=1 scope=trial:f39ad64b333d how=#554 B4b: the lead head before the fix (item 59's five-icon row and item 117's grid count row in a 200 column at 667x375) - TC-PZ-LAND3c red at 667x375 (Next move 597-641 and Next puzzle 562-606 under the tab rail from 597); 761, 730 and 844 green. The fix (the steps join the puzzle triangles on the second row under 244 wide) 21/0 (trial a0fb83d523a4)
 const L=require('../lib');
 const SIZES=[[761,375],[730,375],[844,390],[667,375]];
 L.run(async()=>{
@@ -24,7 +25,7 @@ L.run(async()=>{
     let ok=true;try{await b.tile('Puzzles');await b.settle(900);try{await b.tapText(/^(▶ )?(Continue|Start|Solve|Next puzzle)/i,{wait:900});}catch(e){}await b.settle(900);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,120));}
     const m=ok?await b.page.evaluate(()=>{const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8/.test(d.style.gridTemplateColumns)).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
       const tb=document.querySelector('[data-ct="tabbar"]');const t=tb?tb.getBoundingClientRect():null;
-      const want=[['Roadmap',/Roadmap|Journey/],['Hint',/^(💡 )?Hint$/],['Show',/^(👁 )?Show( move)?$/],['Reset',/^(↺ )?Reset$/],['Prev',/^Previous puzzle$/],['Next',/^Next puzzle$/]];   // A3-11: matched by what each SAYS (aria-label or text), so the tree before a8 is found too - its red is the fold, not a missing hook
+      const want=[['Roadmap',/Roadmap|Journey/],['Hint',/^(💡 )?Hint$/],['Show',/^(👁 )?Show( move)?$/],['Reset',/^(↺ )?Reset$/],['Prev',/^Previous puzzle$/],['Next',/^Next puzzle$/],['Previous move',/^Previous move$/],['Next move',/^Next move$/]];   /* #554 B4b: the two step arrows (item 117) are buttons of the rail too, held to the same rule - at 667x375 item 59's five-icon row put Next move at 597-641, under the tab rail */   // A3-11: matched by what each SAYS (aria-label or text), so the tree before a8 is found too - its red is the fold, not a missing hook
       const btn=(re)=>[...document.querySelectorAll('button')].find(x=>{const r=x.getBoundingClientRect();return r.width>0&&r.height>0&&(re.test(x.getAttribute('aria-label')||'')||re.test((x.innerText||'').trim()));});
       const bs=want.map(([k,re])=>{const e=btn(re);if(!e)return {k,miss:true};const r=e.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {k,h:r.height,y:r.top,b:r.bottom,r:r.right,hit:!!hit&&(hit===e||e.contains(hit))};});
       const rail=document.querySelector('.ctside');
@@ -33,7 +34,7 @@ L.run(async()=>{
     if(m&&m.board){
       L.say(!!m.tab&&m.tab.x>m.vw/2&&m.tab.h>=m.vh-1&&m.tab.n===5&&m.board.b<=m.vh+0.5,tag+': TC-PZ-LAND3a the five tabs are a full-height rail on the right edge ('+(m.tab&&(Math.round(m.tab.x)+'..'+Math.round(m.tab.x+m.tab.w)+', '+Math.round(m.tab.h)+' tall'))+'), not a row under the board',m.tab);
       L.say(m.board.w>=352&&m.board.y>=0&&m.board.b<=m.vh+0.5&&!!m.tab&&m.board.r<=m.tab.x+0.5,tag+': TC-PZ-LAND3b the board is '+Math.round(m.board.w)+' tall, on screen and left of the tab rail',{board:m.board,tab:m.tab});
-      L.say(m.bs.every(x=>!x.miss&&x.h>=43.5&&x.y>=0&&x.b<=m.vh+0.5&&x.hit&&(!m.tab||x.r<=m.tab.x+0.5))&&!!m.rail&&m.rail.sh-m.rail.ch<=1,tag+': TC-PZ-LAND3c Roadmap, Hint, Show move, Reset, Prev and Next are on screen, 44px or taller, hit-testable and left of the rail, and the panel does not scroll ('+m.bs.map(x=>x.miss?x.k+' MISSING':x.k+' '+Math.round(x.h)).join(', ')+'; '+(m.rail&&(m.rail.sh+'/'+m.rail.ch))+')',{bs:m.bs,rail:m.rail});
+      L.say(m.bs.every(x=>!x.miss&&x.h>=43.5&&x.y>=0&&x.b<=m.vh+0.5&&x.hit&&(!m.tab||x.r<=m.tab.x+0.5))&&!!m.rail&&m.rail.sh-m.rail.ch<=1,tag+': TC-PZ-LAND3c Roadmap, Hint, Show move, Reset, Prev and Next (and the two step arrows) are on screen, 44px or taller, hit-testable and left of the rail, and the panel does not scroll ('+m.bs.map(x=>x.miss?x.k+' MISSING':x.k+' '+Math.round(x.h)).join(', ')+'; '+(m.rail&&(m.rail.sh+'/'+m.rail.ch))+')',{bs:m.bs,rail:m.rail});
     }
     L.say(b.errs.length===0,tag+': TC-PZ-LAND3 zero app errors',b.errs.slice(0,3));
     await b.close();

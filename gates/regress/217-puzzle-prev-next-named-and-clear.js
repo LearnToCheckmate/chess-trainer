@@ -18,6 +18,7 @@
 //          at REST: nothing is scrolled first, so a pair that is only reachable after a scroll is red.
 //  TC-R355b a real mouse tap at Next's centre changes the position on the board, and a real tap at Prev's centre brings the first back.
 // CONTROL-RECORD: 0b17d54 2026-11-24 total=36 red=12 scope=trial:df4719c8bd5f how=#553 B2, the pair gates/pairs/jobs/landscape-puzzle-prev-next-unnamed-and-under-the-tab-bar-2026-11-03.json: the sideways pair's row moved 60px down (position relative, top 60) - TC-R355a Prev and Next and TC-R355b red at 730x375, 844x390, 667x375 and 761x375, upright green; the aria-labels removed (trial:65186643fed3) reds TC-R354 and TC-R355b (the second tap finds Prev by its name) at the four sideways sizes; Next without from (trial:0381a205e925, the tree before #553) reds TC-R355b alone at the four; the tree (trial:fac6db05d4e9) 36/0. Pairs verdict CHECKED at base 0b17d54
+// CONTROL-RECORD: 4d56abed 2026-12-01 total=37 red=1 scope=trial:f39ad64b333d how=#554 B4b: the lead head before the fix (the count row's grid gave 35px columns in the 200 column at 667x375) - TC-R355a Next red at 667x375 (562-606, under the tab rail from 597); the sideways pair found by its hollow triangles at every size. The fix 37/0 (trial a0fb83d523a4). Before the re-key (the pair found by '\u2039 Prev' words) the same tree read 9 red: TC-R353/354 at the four sideways sizes, a finder blind since item 59
 const L=require('../lib');
 const Z=require('../drive/puzzles');
 const SIZES=[{k:{w:730,h:375,safe:''},n:'730x375'},{k:{w:844,h:390,safe:''},n:'844x390'},{k:{w:667,h:375,safe:''},n:'667x375'},
@@ -32,8 +33,11 @@ L.run(async()=>{
       const bs=[...document.querySelectorAll('button')].filter(vis);
       const side=innerWidth>innerHeight;
       // found by what it IS, not by the name under test
-      const fp=side?bs.filter(x=>/^‹ Prev$/.test((x.innerText||'').trim())):[...document.querySelectorAll('[data-ct="pz-prev"]')].filter(vis);
-      const fn=side?bs.filter(x=>/^Next ›$/.test((x.innerText||'').trim())):[...document.querySelectorAll('[data-ct="pz-next"]')].filter(vis);
+      /* RE-KEYED [#554 B4b; item 59, his q1 pick A: sideways the pair is icons, no longer the painted '‹ Prev' / 'Next ›']: sideways the
+         pair is found by WHAT IT DRAWS - card 70's item symbol, the hollow triangle with a bar, its direction from the side the bar is on */
+      const navOf=(x)=>{const sv=x.querySelector('svg');if(!sv)return null;const pg=sv.querySelector('polygon'),rc=sv.querySelector('rect');if(!pg||!rc)return null;const cs=getComputedStyle(pg);if(!(cs.fill==='none'||/rgba\(0, 0, 0, 0\)/.test(cs.fill)))return null;const pb=pg.getBBox(),rb=rc.getBBox();return (rb.x+rb.width/2)<(pb.x+pb.width/2)?'left':'right';};
+      const fp=side?bs.filter(x=>navOf(x)==='left'):[...document.querySelectorAll('[data-ct="pz-prev"]')].filter(vis);
+      const fn=side?bs.filter(x=>navOf(x)==='right'):[...document.querySelectorAll('[data-ct="pz-next"]')].filter(vis);
       const np=bs.filter(x=>x.getAttribute('aria-label')==='Previous puzzle'),nn=bs.filter(x=>x.getAttribute('aria-label')==='Next puzzle');
       const tb=document.querySelector('[data-ct="tabbar"]');const t=tb?tb.getBoundingClientRect():null;
       const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
@@ -45,7 +49,7 @@ L.run(async()=>{
         samePrev:fp.length===1&&np.length===1&&fp[0]===np[0],sameNext:fn.length===1&&nn.length===1&&fn[0]===nn[0],
         tab:t?{x:+t.left.toFixed(1),y:+t.top.toFixed(1),r:+t.right.toFixed(1),b:+t.bottom.toFixed(1)}:null,
         prev:one(fp[0]||np[0]),next:one(fn[0]||nn[0])};}):null;
-    L.say(ok&&!!m&&m.board&&m.fp===1&&m.fn===1,tag+': TC-R353 DENOMINATOR the puzzle screen is up, the board measured, and one Prev and one Next found by what they are ('+(m&&(m.side?'their words':'their row'))+')',m&&{board:m.board,fp:m.fp,fn:m.fn});
+    L.say(ok&&!!m&&m.board&&m.fp===1&&m.fn===1,tag+': TC-R353 DENOMINATOR the puzzle screen is up, the board measured, and one Prev and one Next found by what they are ('+(m&&(m.side?'the hollow triangle each draws':'their row'))+')',m&&{board:m.board,fp:m.fp,fn:m.fn});
     if(m&&m.prev&&m.next){
       L.say(m.np===1&&m.nn===1&&m.samePrev&&m.sameNext,tag+': TC-R354 the pair is named "Previous puzzle" / "Next puzzle", once each, on the buttons found',{np:m.np,nn:m.nn,samePrev:m.samePrev,sameNext:m.sameNext});
       const good=(x)=>x.x>=-0.5&&x.y>=-0.5&&x.r<=m.vw+0.5&&x.b<=m.vh+0.5&&x.h>=43.5&&!x.underTab&&x.hit;
