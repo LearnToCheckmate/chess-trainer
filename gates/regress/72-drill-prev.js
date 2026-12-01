@@ -122,7 +122,10 @@ async function idx(b){return b.page.evaluate(()=>{const t=document.querySelector
 async function state(b){return b.page.evaluate(()=>{const vis=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};
   const btns=[...document.querySelectorAll('button')].filter(vis).map(x=>(x.innerText||'').replace(/\s+/g,' ').trim());
   const t=document.querySelector('[data-ct="pz-top"]');
-  const verdict=t?[...t.querySelectorAll('div,span')].filter(e=>e.children.length===0&&/\u{1F389}/u.test(e.innerText||'')).map(e=>(e.innerText||'').replace(/\s+/g,' ').trim()):[];
+  /* #554 B3 (the 77 follow-on): the verdict is read from the element whose OWN text carries it, not only from a leaf - since fda24563 (n108)
+     a brilliant card's solved box holds the 🎉 sentence as a bare text node beside the kind line's div (pz-kind-line), so no leaf carries it */
+  const own=(e)=>[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.nodeValue).join('');
+  const verdict=t?[...t.querySelectorAll('div,span')].filter(e=>/\u{1F389}/u.test(e.children.length===0?(e.innerText||''):own(e))).map(e=>(e.children.length===0?(e.innerText||''):own(e)).replace(/\s+/g,' ').trim()):[];
   const pv=document.querySelector('[data-ct="drill-prev"]');
   const pvr=pv?pv.getBoundingClientRect():null;
   /* #550 item (66): the drill's Hint is an icon under 430 wide, so 'asking' reads its accessible name too - and only while it is VISIBLE, which is
@@ -340,7 +343,8 @@ L.run(async()=>{
       /* #550 #432 sweep round 5: a message counted by WHAT IT IS as well as by the pz-msg hook (#547, added with this block) - a painted box laid
          over the goal card (position absolute inside pz-float) carrying any text - so C6 and C7's 'no message' do not read only the hook */
       const mW=f?[...f.querySelectorAll('*')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0&&getComputedStyle(x).position==='absolute'&&getComputedStyle(x).visibility!=='hidden'&&(x.innerText||'').trim().length>0;}).length:-1;
-      return {float:fr?Math.round(fr.height):null,lines:f?f.innerText.split('\n').map(x=>x.trim()).filter(Boolean):[],msg:m?m.innerText.trim():null,msgW:mW,
+      const mt=m&&(m.querySelector('[data-ct="pz-msg-text"]')||m);const verd=mt?[...mt.childNodes].filter(x=>x.nodeType===3).map(x=>x.nodeValue).join('').trim():null;   // #554 B3: the verdict sentence alone - the box also carries the kind line (n108)
+      return {float:fr?Math.round(fr.height):null,lines:f?f.innerText.split('\n').map(x=>x.trim()).filter(Boolean):[],msg:m?m.innerText.trim():null,verd,msgW:mW,
               chips:f?[...f.querySelectorAll('span')].map(x=>(x.innerText||'').trim()).filter(Boolean):[],
               board:gr?{w:Math.round(gr.width),top:Math.round(gr.top)}:null,vw:innerWidth};});
     const c1=await rd();
@@ -351,7 +355,7 @@ L.run(async()=>{
     await b.move(UCIS[0].slice(0,2),UCIS[0].slice(2,4),900);await b.settle(1100);
     const s1=await rd();
     L.say(s1.msgW>0,'TC-R80 C4 PRECONDITION '+tag+' the message count by what it is sees the verdict when it is up ('+s1.msgW+'), so its 0 at C6 and C7 is a reading',{msgW:s1.msgW});
-    L.say(s1.msg==='\u{1F389} You gave up a piece and it still worked (card 1).','TC-R80 C4 '+tag+' the verdict is the move\'s own explanation and nothing else - no "That\'s your brilliant move. Nicely done."',{msg:s1.msg});
+    L.say(s1.verd==='\u{1F389} You gave up a piece and it still worked (card 1).','TC-R80 C4 '+tag+' the verdict is the move\'s own explanation and nothing else - no "That\'s your brilliant move. Nicely done."',{verd:s1.verd,msg:s1.msg});
     L.say(!!s1.board&&s1.board.top===c1.board.top&&s1.board.w===c1.board.w,'TC-R80 C5 '+tag+' the board does not move when the verdict appears',{before:c1.board,after:s1.board});
     let nx=true;try{await b.page.locator('[data-ct="drill-next"]').click();}catch(e){nx=false;}await b.settle(1200);
     const c2=await rd();
@@ -741,4 +745,5 @@ L.run(async()=>{
 // SELECTOR-OPENED: drill-eval-fill control=10a6b21 read only inside the bar's own record (fill width), and the bar's absence lines no longer rest on the hooks; same c72 control
 // SELECTOR-OPENED: drill-eval-num control=10a6b21 the number is also read by its painted text (evw), so a renamed hook cannot pass D1/D5; same c72 control
 // CONTROL-RECORD: 04eb57c 2026-11-14 total=359 red=10 scope=trial:8591b0e75fd6 how=#550 #432 sweep round 5 (a drill message counted by what it is): c72, pz-msg renamed AND a bare celebration message drawn over the goal card on every brilliant-drill card (a why-less card arrives showing it) - C6 red at both geometries (1 message box over the goal), C7 red; the hook-keyed version (9833d07) on the same bundle is 349/8 with C6 GREEN at both geometries beside the bare message (lines ['🎉'], msg null) and C7 red only through its goal-line words; on t0 6925a0ca4de2 359/0
+// CONTROL-RECORD: 11295617 2026-12-01 total=306 red=11 scope=trial:0a5f4c71325a how=#554 B3, the verdict read from an element's OWN text (state()) and TC-R80 C4 compared on the verdict sentence alone (verd), not the box that now also holds the kind line (n108, fda24563): the drills' solved sentence printed without its 🎉 - TC-R47 A8 red for mistakes and brilliant at kunal761 and 320x568, TC-R80 C4 red at 375x730 and 320x568, TC-R96 PRECONDITION and TC-R106 PRECONDITION/A8 red; on the unmutated trial 7d138805ad83 the gate reads 359 pass / 0 fail, where the leaf-only reader and the whole-box C4 read 329 pass / 4 fail (TC-R47 A8 brilliant x2, TC-R80 C4 x2)
 // SELECTOR-OPENED: pz-msg control=04eb57c round 5: C6 and C7 also count the message box by what it is; c72 renamed the hook and drew a bare message on arrival, C6 red where the hook-keyed C6 was green
