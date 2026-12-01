@@ -9,14 +9,16 @@
 // WHAT IT ASSERTS:
 //  a  (node, chess.jsx through gates/engine-extract.js) every kind in BRIL_KIND_NAME has a sentence: a capital first, a full stop last,
 //     at most 20 words; and no sentence for a kind the app does not have;
-//  b  (kunal761, se) in the sheet, picking King hunt on the famous-games shelf shows one line under that shelf, 'King hunt: ' and its
-//     sentence - DENOMINATOR: before the pick, no meaning line is shown; unpicking it takes the line away;
-//  c  the line is inside the screen's width and inside the sheet's scroller;
+//  b  (kunal761, se) in the sheet, Deflection then King hunt picked on the famous-games shelf: one line, 'King hunt: ' and its sentence
+//     (the kind last picked) - DENOMINATOR: before any pick, no meaning line; King hunt unpicked, the line is Deflection's;
+//  c  the line is on screen with no scroll, inside the sheet, above the Practice button. The first draft put it under the shelf's chips,
+//     where at 375x761 it sat below the fold (seen in the picture for his Desk card, not by this gate's then width-only check);
 //  d  the King hunt deck practised and its first card solved (Qh5-h7, Edward Lasker v Thomas), the solved box opens with 'King hunt: ' and
 //     its sentence, ABOVE the card's own explanation (its words 'The queen is given up' come after it). The card names the kind he PICKED:
 //     that card's first kind is Queen sacrifice, and the first draft named it so under the King hunt deck - found by this assertion, fixed by
 //     dealing a famous card with the kind it was chosen under (_kind).
-// CONTROL-RECORD: e061f3e4 2026-12-01 total=14 red=7 scope=trial:c86583298fcd how=#554 n108: the tree before (no BRIL_KIND_MEANING, no meaning line, no kind line on the card), CT_SRC its chess.jsx - TC-R468a, both TC-R468b pick lines, both TC-R468c and both TC-R468d red; the denominators, the unpick lines and zero errors green. The fix 14/0 (trial d628bf27e5a4); gate 168 69/0 on it
+// CONTROL-RECORD: e061f3e4 2026-12-01 total=14 red=9 scope=trial:c86583298fcd how=#554 n108: the tree before (no BRIL_KIND_MEANING, no meaning line, no kind line on the card), CT_SRC its chess.jsx - TC-R468a and, at both phones, both TC-R468b, TC-R468c and TC-R468d red; the denominators and zero errors green. The fix 14/0 (trial f620bea74335); gate 168 69/0 on it
+// CONTROL-RECORD: 06493e72 2026-12-01 total=14 red=4 scope=trial:3ab0248aac2d how=#554 n108: the first draft (the line under the shelf's chips, every picked kind) - both TC-R468b last-kind lines and both TC-R468c red (the line at 716-753 below the Practice button at 697 at kunal761, 493-548 at se)
 const L=require('../lib');const E=require('../engine-extract.js');
 const MEAN=E.BRIL_KIND_MEANING||{},NAME=E.BRIL_KIND_NAME||{};
 L.run(async()=>{
@@ -26,18 +28,18 @@ L.run(async()=>{
   const KH=MEAN['king-hunt']||'(no sentence)';
   for(const geo of ['kunal761','se']){const T=geo+': ';
     const b=await L.launch({geo,name:'280-'+geo,store:{ct_bril_reset_v1:'1',ct_pool:'3'}});let ok=true;
-    const means=()=>b.page.evaluate(()=>{const sc=document.querySelector('[data-ct="bril-lib-scroll"]');const q=sc&&sc.getBoundingClientRect();
+    const means=()=>b.page.evaluate(()=>{const go=document.querySelector('[data-ct="bril-lib-go"]');const g=go&&go.getBoundingClientRect();const lib=document.querySelector('[data-ct="bril-lib"]');
       return [...document.querySelectorAll('[data-ct="bril-kind-mean"]')].map(e=>{const r=e.getBoundingClientRect();return {kd:e.getAttribute('data-kd'),tx:(e.innerText||'').replace(/\s+/g,' ').trim(),
-        in:r.left>=-0.5&&r.right<=innerWidth+0.5&&!!q&&r.left>=q.left-0.5&&r.right<=q.right+0.5,shelf:!!e.closest('[data-ct="bril-classics"]')};});});
+        on:r.top>=-0.5&&r.bottom<=innerHeight+0.5&&r.left>=-0.5&&r.right<=innerWidth+0.5&&r.height>0,above:!!g&&r.bottom<=g.top+0.5,inSheet:!!lib&&lib.contains(e),t:Math.round(r.top),b:Math.round(r.bottom),goT:g?Math.round(g.top):null};});});
     const chip=async(k)=>{const el=b.page.locator('[data-ct="bril-ckind"][data-k="'+k+'"]').first();await el.scrollIntoViewIfNeeded({timeout:3000}).catch(()=>{});await el.click({timeout:3000});await b.settle(400);};
     let m0=null,m1=null,m2=null;
     try{await b.open();await b.tile('Review');await b.settle(800);await b.page.locator('[data-ct="bril-tile"]').click({timeout:4000});await b.settle(700);
-      m0=await means();await chip('classic|king-hunt');m1=await means();await chip('classic|king-hunt');m2=await means();await chip('classic|king-hunt');}catch(e){ok=false;L.note(T+'sheet: '+String(e).slice(0,160));}
+      m0=await means();await chip('classic|deflection');await chip('classic|king-hunt');m1=await means();await chip('classic|king-hunt');m2=await means();await chip('classic|deflection');await chip('classic|king-hunt');}catch(e){ok=false;L.note(T+'sheet: '+String(e).slice(0,160));}
     L.say(ok&&!!m0&&m0.length===0,T+'TC-R468b DENOMINATOR the sheet is open and, with nothing picked, no meaning line shows ('+(m0&&m0.length)+')',m0);
     const want='King hunt: '+KH;
-    L.say(!!m1&&m1.length===1&&m1[0].kd==='king-hunt'&&m1[0].tx===want&&m1[0].shelf,T+'TC-R468b picking King hunt shows its sentence under the famous-games shelf: "'+(m1&&m1[0]&&m1[0].tx)+'"',m1);
-    L.say(!!m2&&m2.length===0,T+'TC-R468b unpicking it takes the line away ('+(m2&&m2.length)+')',m2);
-    L.say(!!m1&&m1.length===1&&m1[0].in,T+'TC-R468c the line is inside the screen and the sheet\'s width',m1);
+    L.say(!!m1&&m1.length===1&&m1[0].kd==='king-hunt'&&m1[0].tx===want&&m1[0].inSheet,T+'TC-R468b with Deflection then King hunt picked, the sheet shows the LAST kind\'s sentence: "'+(m1&&m1[0]&&m1[0].tx)+'"',m1);
+    L.say(!!m2&&m2.length===1&&m2[0].kd==='deflection'&&m2[0].tx===('Deflection: '+(MEAN['deflection']||'')),T+'TC-R468b unpicking King hunt shows the kind still picked, Deflection ('+(m2&&m2[0]&&m2[0].kd)+')',m2);
+    L.say(!!m1&&m1.length===1&&m1[0].on&&m1[0].above,T+'TC-R468c the line is on screen with no scroll, above the Practice button ('+(m1&&m1[0]&&(m1[0].t+'-'+m1[0].b+', Practice at '+m1[0].goT))+')',m1);
     let d=null;
     try{await b.page.locator('[data-ct="bril-lib-go"]').click({timeout:3000});await b.settle(1500);await b.move('h5','h7',0);await b.settle(2500);
       d=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-msg-text"]');const k=document.querySelector('[data-ct="pz-kind-line"]');
