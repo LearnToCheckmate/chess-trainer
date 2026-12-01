@@ -67,6 +67,10 @@ L.run(async()=>{
         const room=16;
         if(geo==='se'&&!r.g){L.note(t+'no graph at 320x568: '+(r.tbTop-r.stripBot)+'px between the moves line and the row, and the three line cards take 44 of it (q19 C; KNOW ITS LIMIT)');continue;}
         L.say(!!r.g&&r.g.h>=room&&r.stripBot!=null&&r.g.t>=r.stripBot-0.5&&r.tbTop!=null&&r.g.b<=r.tbTop+0.5,t+'TC-R532c the graph is drawn between the moves line ('+r.stripBot+') and the row ('+r.tbTop+'), at least '+room+' tall ('+(r.g?r.g.t+'-'+r.g.b+', '+r.g.h:'none')+')',r.g);
+        /* #554 B4h (the lead's call, 1 Dec): what q19 C IS at his phone - the band under the moves line holds the three line cards, and the graph
+           is under them. The floor of 16 above cannot tell C from the cards-off tree (64 and 26 there, 17 here), so this line is the one that can. */
+        if(geo==='kunal761'){const lc=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="rev-line-card"]')].filter(e=>{const q=e.getBoundingClientRect();return q.width>0&&q.height>0;}).map(e=>{const q=e.getBoundingClientRect();return {t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10};}));
+          L.say(lc.length===3&&r.stripBot!=null&&!!r.g&&lc.every(c=>c.t>=r.stripBot-0.5&&c.b<=r.g.t+0.5),t+'TC-R532c q19 C: three line cards sit between the moves line ('+r.stripBot+') and the graph ('+(r.g?r.g.t:'none')+'): '+JSON.stringify(lc),{lc,stripBot:r.stripBot,g:r.g});}
         const fr=(r.black&&r.white)?ratio(hexRgb(r.white),hexRgb(r.black)):0;
         L.say(fr>=3&&lum(hexRgb(r.white))>lum(hexRgb(r.black))&&r.dashAfter,t+'TC-R532d White\'s side light, Black\'s side dark, '+fr+':1 apart (at least 3), the dashed middle line over both ('+r.white+' / '+r.black+', dash after: '+r.dashAfter+')',{white:r.white,black:r.black});
         if(ply>0){const y=r.cur?ratio(hexRgb(r.cur),hexRgb(r.black||'#000000')):0,e=r.edge?ratio(hexRgb(r.edge),hexRgb(r.white||'#ffffff')):0;
