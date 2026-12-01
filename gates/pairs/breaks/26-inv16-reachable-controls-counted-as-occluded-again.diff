@@ -1,13 +1,13 @@
 diff --git a/gates/regress/26-invariants.js b/gates/regress/26-invariants.js
-index 8842afdd..a9d9c31f 100644
+index 7741e8f2..10be11b3 100644
 --- a/gates/regress/26-invariants.js
 +++ b/gates/regress/26-invariants.js
-@@ -1585,7 +1585,7 @@ L.run(async()=>{
+@@ -1595,7 +1595,7 @@ L.run(async()=>{
             REACH_ALL_PIN - so a control a finger can scroll to is no longer counted as excluded anywhere, and one that stops being
             reachable reddens the count AND the reach pin. Its precondition (every occluded control was picked) is its own line. */
          else if(iv.covered>0){
 -          _reachVs=await b.page.evaluate(REACH,{});_reachN=_reachVs.filter(v=>v.reachable).length;await b.settle(200);
 +          _reachVs=await b.page.evaluate(REACH,{});_reachN=0;await b.settle(200);
+           INV16_SEEN.add(rk);
            for(const v of _reachVs) if(v.reachable) L.note('      REACH '+v.lab+' at rest hits '+v.hitAtRest+' -> REACHABLE by scrolling '+v.via+' on '+v.axis+' (moved '+v.moved+'px)');
            L.say(_reachVs.length===iv.covered, g+' '+name+': TC-INV-16 PRECONDITION the reach verdict was taken over every control occluded at rest ('+_reachVs.length+' of '+iv.covered+')',{picked:_reachVs.length,covered:iv.covered});
-           if(Object.prototype.hasOwnProperty.call(REACH_ALL_PIN,rk)) L.say(_reachN===REACH_ALL_PIN[rk], g+' '+name+': TC-INV-16 exactly '+REACH_ALL_PIN[rk]+' of the '+iv.covered+' controls occluded at rest are reachable by a finger (its scroller, scrolled, brings its centre on screen where it hit-tests to the control itself) and come off the excluded count',
