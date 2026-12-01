@@ -71,8 +71,8 @@ const STATES=[
   ['play-over',b=>P.states['cpu-resigned'](b),['move']],
   ['passplay',b=>P.states['pp-1'](b),['move']],
   ['play-desk',b=>P.states['cpu-4ply'](b),['move'],['desk']],
-  ['puzzle',b=>Z.states['train-step1'](b),['item','reset']],
-  ['puzzle-solved',b=>Z.states['train-solved'](b),['item']],
+  ['puzzle',b=>Z.states['train-step1'](b),['move','item','reset']],   /* #554 item 117 (his Q27): the puzzle row's ends step the puzzle's moves (Previous move, Next move), the count row's triangles switch puzzles */
+  ['puzzle-solved',b=>Z.states['train-solved'](b),['move','item','reset']],
   ['drill',drill,['item','reset'],null,DSTORE],
   ['tactics-answered',answered,['item']],
   ['strategy',strategy,['item']],

@@ -1,0 +1,17 @@
+{
+ "job": "puzzles-icon-buttons-previous-and-next-puzzle-triangles-and-the-solved-banner-glow-and-sound-2026-11-18",
+ "about": "#554 item 117 (his Q27): the puzzle row steps the puzzle's moves, Puzzle N of M under it between the previous and next puzzle triangles (Previous off on the first puzzle, never a wrap), and a solve glows the winning move and plays one short sound (none with sound off). Both phones, both skins. NOT covered: the iPad's two rows (parked), the sideways phone rail (gate 172's puzzle-sideways row), and a Preview gallery card (not built: a solve there would write his real puzzle progress).",
+ "gate": "gates/regress/292-puzzles-step-the-moves-count-row-glow-and-sound.js",
+ "checks": ["TC-R533"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761 "},
+  {"name": "320x568", "match": "^se "}
+ ],
+ "breaks": [
+  {"name": "previous-wraps-to-the-last", "patch": "breaks/292-previous-wraps-to-the-last.diff", "why": "Previous puzzle is never switched off and from the tier's first puzzle it wraps to the tier's last", "mustFailIn": ["kunal761", "320x568"]},
+  {"name": "the-glow-on-the-wrong-square", "patch": "breaks/292-the-glow-on-the-wrong-square.diff", "why": "the glow paints only the square the winning move came from, not the winning square", "mustFailIn": ["kunal761", "320x568"]},
+  {"name": "reset-gone-after-the-solve", "patch": "breaks/292-reset-gone-after-the-solve.diff", "why": "a solved puzzle drops Reset from the row", "mustFailIn": ["kunal761", "320x568"]}
+ ],
+ "timeoutSec": 2400
+}

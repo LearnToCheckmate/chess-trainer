@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index bac52d4f..3d3469f1 100644
+index 0c054179..6139b46a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -4863,7 +4863,7 @@ function graphMark(m,x,y){const r=m.r,k='rgba(0,0,0,.55)';
@@ -8,6 +8,6 @@ index bac52d4f..3d3469f1 100644
    return <circle cx={x} cy={y} r={r} fill={m.c} stroke={k} strokeWidth="1"/>;}
 -const GRAPH_SLIM_MIN=24;   /* #554 item 115 (his Q26 and FB-08): the graph slims down under an explanation and still marks where you are; it was left out under 40px of room. 24 leaves a 16px drawing, the Q26-v2 slim panel's height. Under that it still gives way: nothing is drawn over text and the board never moves */
 +const GRAPH_SLIM_MIN=40;   /* #554 item 115 (his Q26 and FB-08): the graph slims down under an explanation and still marks where you are; it was left out under 40px of room. 24 leaves a 16px drawing, the Q26-v2 slim panel's height. Under that it still gives way: nothing is drawn over text and the board never moves */
- const GRAPH_FILL={white:'#e9e7e1',black:'#1d1f25',mid:'#7d828c',edge:'#14161c'};   /* #554 item 115: White's side light, Black's dark (Q26-v2) */
+ const GRAPH_FILL={white:'#e9e7e1',black:'#1d1f25',mid:'#7d828c',edge:'#14161c',line:'#8a8f98'};   /* #554 item 115: White's side light, Black's dark (Q26-v2) */
  function EvalGraph({analysis,plies,ply,onJump,width:askW,height,missed,bookN}){
    const svgRef=useRef(null);const [bw,setBw]=useState(0);
