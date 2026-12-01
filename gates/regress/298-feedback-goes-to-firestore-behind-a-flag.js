@@ -20,6 +20,8 @@
 //  e  zero app errors.
 // KNOW ITS LIMIT: the rules are checked as TEXT here (the Firestore and Storage emulators are not in this container); their behaviour is
 // written as emulator cases in rules-test/firestore.rules.test.js, to run before publishing. The real write needs Kunal's deploy.
+// CONTROL-RECORD: c36ff7a7 2026-12-01 total=7 red=4 scope=trial:874866b8e744 how=#554 item 99, TODAY'S TREE (04dd9174, run from a worktree of it so its index.html and rules are the ones read): TC-R539c red (no CTCloud.fbDoc), both TC-R539d red (no feedback block in firestore.rules, no storage.rules), TC-R539e red (the refused clipboard's unhandled page error); TC-R539a and the flag-off TC-R539b green there (nothing left the device before either); the fix 7/0 flag off (trial f9326ad48a0c) and 7/0 on the flag-on trial (44c07e78080f, CT_G298_FLAG=on), where TC-R539b reads one well-formed call
+// CONTROL-RECORD: c36ff7a7 2026-12-01 total=7 red=1 scope=trial:44c07e78080f how=#554 item 99, the flag left ON in a build read as the shipped one (no CT_G298_FLAG): TC-R539b red - CTCloud.feedbackSend called once where the shipped build must call it never
 const L=require('../lib');const M=require('../drive/menu');const fs=require('fs'),path=require('path');
 const ON=process.env.CT_G298_FLAG==='on';
 const KEYS=['build','ctx','note','picture','status','ts','uid'];

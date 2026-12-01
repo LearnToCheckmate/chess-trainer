@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 18e971ca..313b0f43 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13,7 +13,7 @@ const LOG_ENDPOINT = "";
+    window.CTCloud.feedbackSend (index.html) - for a signed-in player only, who may only CREATE (firestore.rules, storage.rules). SWITCHED OFF
+    until Kunal has published those two rules files in the Firebase console himself: then this one constant turns to true in a build. Until
+    then nothing leaves the device and it keeps its last 50 notes, as before. Gate 298 TC-R539a..e. */
+-const FB_CLOUD_SEND = false;
++const FB_CLOUD_SEND = true;
+ /* #553 (jobs/one-set-of-navigation-symbols-means-one-thing-everywhere-in-the-app-2026-11-23; run-answers orchestrator-B14-Q14-2026-11-24, his
+    pick A): the worded start buttons carry no play sign - Start game, Continue, Got it, play, Play this position (and its vs Computer form),
+    Start training / Train next puzzle, the review's why chip and the gallery's Play - so the play sign means only playing a line (gate 227). */
