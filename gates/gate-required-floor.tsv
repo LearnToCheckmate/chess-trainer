@@ -166,3 +166,4 @@
 229	228	raise	2026-12-01	554	build__1796085192000	#554 item 117 (TC-R533a..h): Puzzles (Q27) - the row steps the puzzle's moves, Puzzle N of M under it between the puzzle triangles, the solve glows the winning move and sounds once	-	0a2213df25c4
 230	229	raise	2026-12-01	554	build__1796085192000	gate 294 (B3, item 107): his long endgame game reviewed with bounded engine work, renumbered from 292	-	8d5ae7b93b01
 231	230	raise	2026-12-01	554	build__1796085192000	gate 293 (item 116, B5) joins the floor after the merge with items 117 and 107	-	3d114ef687ca
+232	231	raise	2026-12-01	554	build__1796085192000	#554 items 76 and 78 (TC-R537a..f)	-	e53073dddf07

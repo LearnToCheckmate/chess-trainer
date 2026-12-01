@@ -1,0 +1,73 @@
+'use strict';
+// gates/regress/296-review-no-stray-piece-and-no-other-screens-moves.js - REVIEW: NO PIECE IS LEFT ON THE BOARD BY THE BEST LINE'S PLAYBACK, AND
+// THE WAITING SCREEN SHOWS NO OTHER SCREEN'S MOVES. TC-R537a..f.
+//
+// WHY [#554 items 76 and 78]:
+//  76, jobs/review-a-second-white-king-drawn-that-is-not-in-the-game-2026-12-01 - his two screenshots of 27 Nov, ply 78 of his game with
+//      kvigchess: a second white king on d2. The cause: the best line's playback (Best, why, a missed brilliant) slides each move with the board's
+//      one glide piece and clears it 470ms later only if its token still holds; a ply change bumped the token and left the glide piece painted on
+//      the new ply's board. Reproduced on the Opera Game: 6...Nf6, Best, Next 1.2s later -> a second white queen on b3 over 7.Qb3 (29 pieces
+//      painted, 28 in the position). His game is not in the repo; the route and the leftover are the same.
+//  78, jobs/review-waiting-screen-moves-box-shows-another-screens-moves-2026-12-01 - his recordings of 27 Nov: the waiting screen's MOVES box
+//      showed the Mate in 2 puzzle's line. Reproduced: solve the training puzzle (Re8+ Rf8 Rxf8#), open Review, paste a game, Analyze - the
+//      waiting screen carries "MOVES 1. Re8+ Rf8 2. Rxf8#" under "Analyzing move 1 of 7". The cause: outside a review the moves panel drew the
+//      board's game, which is whatever the last screen left.
+// WHAT IT ASSERTS, at kunal761 and se:
+//  a  DENOMINATOR the Opera Game's review at 6...Nf6 (12/33) shows its Best chip, and after Best and then Next the review is at 13/33;
+//  b  with Next tapped 1.2s and 1.6s into the playback (while it slides), 2s later the board paints exactly the position's pieces - as many as
+//     window.__ctReview.positions[13] holds, one white king and one black king - and no glide piece is left over the board;
+//  c  zero app errors in the review;
+//  d  DENOMINATOR the training puzzle was solved (the board's game holds Re8+ and Rxf8#) and the Review list is open;
+//  e  on the list, and on the waiting screen read five times over three seconds (DENOMINATOR: the progress strip is up), no moves panel and no
+//     text carrying the puzzle's moves;
+//  f  zero app errors through the puzzle and the wait.
+// CONTROL-RECORD: 44ce4d70 2026-12-01 total=25 red=8 scope=trial:62a57a9bd5a1 how=#554 items 76 and 78, THE TREE BEFORE THE FIX (8048dc15's chess.jsx, src 7940d0001cbc): TC-R537b's piece count red at kunal761 and se, both waits (29 painted, 28 in the position - the best line's queen left on b3, over 1) and TC-R537e red on the list and the waiting screen at both (the moves panel with 'Re8+'); the king line stays green there (the leftover on this route is a queen - KNOW ITS LIMIT: his king case is the same mechanism on another game); the fix 25/0 (trial 6aee8243ce95)
+const L=require('../lib');const R=require('../drive/review');const Z=require('../drive/puzzles');
+const read=(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;
+  const gr=g.getBoundingClientRect();
+  const imgs=[...g.parentElement.querySelectorAll('img')].filter(i=>{const r=i.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;const s=getComputedStyle(i);return r.width>8&&cx>gr.left&&cx<gr.right&&cy>gr.top&&cy<gr.bottom&&s.opacity!=='0'&&s.visibility!=='hidden';});
+  const over=imgs.filter(i=>!!i.closest('[style*="translate"]')).length;
+  // the kings, by the image the board paints on each king's own square in the position (white K, black k): each must be painted exactly once
+  const srcAt=(r,c)=>{const sq=g.children[r*8+c];const im=sq&&sq.querySelector('img');return im?im.getAttribute('src'):null;};
+  const rv=window.__ctReview;const cnt=[...document.querySelectorAll('span,div')].map(e=>(e.childElementCount===0?(e.textContent||'').trim():'')).find(t=>/^\d+\/\d+$/.test(t))||null;
+  const ply=cnt?+cnt.split('/')[0]:null;const pos=rv&&rv.positions&&ply!=null?rv.positions[ply]:null;
+  let want=null,wk=null,kings=null;if(pos&&pos.board){want=0;wk=0;const ks=[];pos.board.forEach((row,r)=>row.forEach((p,c)=>{if(p){want++;if(p.t==='K'||p.t==='k'){wk++;ks.push([r,c]);}}}));
+    const fl=!!(rv&&rv.flip);kings=ks.map(([r,c])=>{const s=srcAt(fl?7-r:r,fl?7-c:c);return s?imgs.filter(i=>i.getAttribute('src')===s).length:0;});}
+  return {painted:imgs.length,over,kings,want,wantKings:wk,cnt};});
+const PUZ=/Re8\+|Rxf8#/;
+L.run(async()=>{
+  for(const geo of ['kunal761','se']){
+    {const b=await L.launch({geo,name:'296-stray-'+geo});const T=geo+' ';
+      try{await b.open();await R.ensureReview(b,'opera');await R.startReview(b);
+        for(const wait of [1200,1600]){let r0=null,r1=null,chip=false,err=null;
+          try{await R.goPly(b,12);await b.settle(800);r0=await read(b);chip=(await b.page.locator('[data-ct="rev-best"]').count())>0;
+            if(chip){await b.page.click('[data-ct="rev-best"]');await b.page.waitForTimeout(wait);await b.page.click('[data-ct="rev-row1"] button[aria-label="Next move"]');await b.settle(2000);r1=await read(b);}}catch(e){err=String(e&&e.message||e).slice(0,140);}
+          const t=T+'Best then Next '+wait+'ms in: ';
+          L.say(!!r0&&r0.cnt==='12/33'&&chip&&!!r1&&r1.cnt==='13/33',t+'TC-R537a DENOMINATOR the review was at 12/33 with its Best chip ('+chip+') and Next took it to '+(r1&&r1.cnt)+(err?' '+err:''),{r0,r1});
+          if(!r1)continue;
+          L.say(r1.want!=null&&r1.painted===r1.want&&r1.over===0,t+'TC-R537b the board paints exactly the position\'s pieces ('+r1.painted+' painted, '+r1.want+' in the position at '+r1.cnt+') and no glide piece is left over it ('+r1.over+')',r1);
+          L.say(Array.isArray(r1.kings)&&r1.kings.length===2&&r1.kings.every(n=>n===1),t+'TC-R537b ... each king painted exactly once ('+JSON.stringify(r1.kings)+', the image on each king\'s own square counted over the board)',r1);
+        }
+        L.say(b.errs.length===0,T+'TC-R537c zero app errors in the review',b.errs.slice(0,3));
+      }catch(e){L.say(false,T+'TC-R537a the run reached the review ('+String(e).slice(0,140)+')');}
+      await b.browser.close();}
+    {const b=await L.launch({geo,name:'296-wait-'+geo,store:{ct_pool:'1'}});const T=geo+' ';
+      try{await b.open();await Z.states['train-solved'](b);
+        const solved=await b.page.evaluate(()=>/Re8\+[\s\S]*Rxf8#|🎉/.test(document.body.innerText||''));
+        await b.home();await b.tile('Review');await b.settle(800);
+        const onList=(await b.page.locator('textarea').count())>0;
+        const listRead=await b.page.evaluate(()=>({panel:!!document.querySelector('[data-ct="moves-panel"]'),txt:document.body.innerText||''}));
+        L.say(solved&&onList,T+'TC-R537d DENOMINATOR the training puzzle was solved (Re8+ ... Rxf8#) and the Review list is open (textarea '+onList+')',{solved,onList});
+        L.say(!listRead.panel&&!PUZ.test(listRead.txt),T+'TC-R537e on the Review list no moves panel and none of the puzzle\'s moves (panel '+listRead.panel+')',{panel:listRead.panel,hit:(listRead.txt.match(PUZ)||[])[0]||null});
+        await b.page.locator('textarea').fill(R.PGN_CORNER.replace('2026.09.02','2026.09.04'));await b.settle(150);
+        await b.tapText(/^⚡ Analyze [Gg]ame$/);
+        let seen=0,bad=[];for(let i=0;i<5;i++){await b.page.waitForTimeout(600);
+          const w=await b.page.evaluate(()=>({strip:!!document.querySelector('[data-ct="ana-strip"]'),panel:!!document.querySelector('[data-ct="moves-panel"]'),txt:document.body.innerText||''}));
+          if(w.strip){seen++;if(w.panel||/Re8\+|Rxf8#/.test(w.txt))bad.push({i,panel:w.panel,hit:(w.txt.match(/Re8\+|Rxf8#/)||[])[0]||null});}}
+        L.say(seen>=3,T+'TC-R537e DENOMINATOR the waiting screen was up for at least three of the five reads ('+seen+')',{seen});
+        L.say(seen>=3&&bad.length===0,T+'TC-R537e the waiting screen shows no moves panel and none of the puzzle\'s moves ('+(bad.length?JSON.stringify(bad[0]):'none in '+seen+' reads')+')',bad);
+        L.say(b.errs.length===0,T+'TC-R537f zero app errors through the puzzle and the wait',b.errs.slice(0,3));
+      }catch(e){L.say(false,T+'TC-R537d the run reached the waiting screen ('+String(e).slice(0,140)+')');}
+      await b.browser.close();}
+  }
+});
