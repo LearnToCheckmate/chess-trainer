@@ -39,7 +39,7 @@ async function oneRun(name,opts){
   const det=await b.page.evaluate(()=>{try{return localStorage.getItem('ct_engdet');}catch(e){return 'unreadable';}});
   // #554 TC-R228g: the review itself - every ply's grade and loss, both sides' accuracy, and how the engine computed it (window.__ctReview)
   const rv=await b.page.evaluate(()=>{const r=window.__ctReview;if(!r||!r.analysis)return null;const S=r.summary||{};
-    return {grades:r.analysis.map(a=>(a&&a.cls&&a.cls.label)||'-').join(' '),loss:r.analysis.map(a=>a&&a.loss!=null?Math.round(a.loss*1000)/1000:'-').join(','),
+    return {n:r.analysis.length,plies:(r.plies||[]).length,grades:r.analysis.map(a=>(a&&a.cls&&a.cls.label)||'-').join(' '),loss:r.analysis.map(a=>a&&a.loss!=null?Math.round(a.loss*1000)/1000:'-').join(','),
       accW:S.w&&S.w.accuracy,accB:S.b&&S.b.accuracy,eng:r.engine?{path:r.engine.path,retried:r.engine.retried,abandoned:r.engine.abandoned,cached:r.engine.cached,depth:r.engine.depth}:null};});
   await b.close();return {ok,head,why,eng,det,rv};
 }
@@ -98,7 +98,7 @@ L.run(async()=>{
   // ordinary suite asserted is that two reviews of one game, quiet and busy, are EQUAL. Every run above is a full fresh review of the
   // Opera Game, so this compares them whole: each ply's grade and loss, and both accuracies, with no search abandoned in any run.
   const rvs=runs.map(r=>r.rv);
-  L.say(rvs.every(v=>v&&v.eng&&v.eng.path==='pool'&&v.eng.cached===false&&v.grades.split(' ').length===34),'TC-R228g PRECONDITION every run ('+runs.length+') computed a fresh review on the worker pool, 34 plies graded: '+rvs.map(v=>v&&v.eng?v.eng.path+(v.eng.cached?'/cached':''):'none').join(','),{eng:rvs.map(v=>v&&v.eng)});
+  L.say(rvs.every(v=>v&&v.eng&&v.eng.path==='pool'&&v.eng.cached===false&&v.n===v.plies&&v.n===33),'TC-R228g PRECONDITION every run ('+runs.length+') computed a fresh review on the worker pool with every one of the Opera Game\'s 33 plies graded: '+rvs.map(v=>v&&v.eng?v.eng.path+(v.eng.cached?'/cached':'')+' '+v.n+'/'+v.plies:'none').join(','),{eng:rvs.map(v=>v&&v.eng)});
   L.say(rvs.every(v=>v&&v.eng&&v.eng.abandoned===0),'TC-R228g no search was abandoned in any run, quiet or busy (abandoned per run: '+rvs.map(v=>v&&v.eng?v.eng.abandoned:'?').join(',')+'; retried: '+rvs.map(v=>v&&v.eng?v.eng.retried:'?').join(',')+')',{eng:rvs.map(v=>v&&v.eng)});
   const r0=rvs[0]||{};const same=(v)=>!!v&&v.grades===r0.grades&&v.loss===r0.loss&&v.accW===r0.accW&&v.accB===r0.accB;
   L.say(!!r0.grades&&rvs.filter((v,i)=>runs[i].arm==='quiet').every(same),'TC-R228g quiet machine: all '+quiet.length+' reviews are the same review - every grade and loss, White '+r0.accW+' and Black '+r0.accB,{quiet:rvs.filter((v,i)=>runs[i].arm==='quiet').map(v=>v&&[v.accW,v.accB,v.grades])});
