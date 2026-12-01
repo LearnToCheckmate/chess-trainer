@@ -3022,3 +3022,8 @@ As a player who reviews a game and then starts another analysis, the waiting scr
 As a player on Home, tapping the coach line opens my coach's plan - Today's plan, the training rows and the Mastery plan with its Run rows - over Home, and the suggested lesson is one tap further, as the plan's Coach's pick.
 - From Home at his phone, the small phone and the shorter column, a tap on the coach line opens the plan sheet, and its Run rows can be scrolled to and tapped. (TC-R451)
 
+
+### US-R259 The lesson note's "more" chip is easy to hit
+*Added #554 B2, jobs/the-lesson-complete-more-control-is-a-62x22-tap-target-2026-11-27 (the #553 auditor's finding).*
+As a player reading a lesson note that does not fit its box, a tap on the small "more" chip - and anywhere in the 44-point square round it - opens the whole note.
+- At his phone, the small phone and the shorter column, the 44 square round the chip lies inside the note box and a tap on its bottom edge opens the note; the board does not move. (TC-R470a..c)
