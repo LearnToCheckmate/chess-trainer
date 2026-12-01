@@ -1,8 +1,17 @@
 diff --git a/chess.jsx b/chess.jsx
-index f8bc6e2..603ccb5 100644
+index 612253da..21eb297e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15357,7 +15357,7 @@ function AppMain(){
+@@ -16157,7 +16157,7 @@ function AppMain(){
+             <button onClick={()=>{setLessonMore(false);startPractice(learnLine,learnLabel);}} title="Now I'll try it" aria-label="Now I'll try it" data-ct="lesson-try" style={{...footBtnStyle({flex:'1 1 0'}),background:LESSON_TRY_AMBER,color:LESSON_TRY_INK}}><span style={{display:'inline-flex',filter:'grayscale(1) brightness(0.18)' /* the hand drawn in the dark ink, as the picture's: the colour emoji is yellow and all but vanished on the amber (gate 157 TC-IR-02 read 15x18 of ink against the row's 19-20) */}}><IconGlyph g={'\u270B'} em={LF_EM.hand}/></span></button>{/* #554 item 116: the picture's amber (Q28-v3.png), which also keeps Play the only blue control (card 70) - an amber face with dark ink, the same in every skin (the theme accent is blue in Classic). Gate 293 TC-R534k */}
+             <FootBtn onClick={()=>{setDemoPlaying(false);setDemoPly(p=>Math.max(0,p-1));}} label="Back a move" flex="1 1 0"><StepArrow dir="left"/></FootBtn>
+             <FootBtn onClick={()=>{if(demoPly>=learnLine.length){setDemoPly(0);setDemoPlaying(true);}else setDemoPlaying(p=>!p);}} label="Play or pause" flex="1 1 0">{demoPlaying?<PauseCircle size={27} ink={19.5}/>:(demoPly>=learnLine.length?<RowIcon name="reset"/>:<PlayCircle size={27} ink={19.5}/>)}</FootBtn>
+-            <FootBtn onClick={()=>{setDemoPlaying(false);setDemoPly(p=>Math.min(learnLine.length,p+1));}} label="Forward a move" flex="1 1 0"><StepArrow dir="right"/></FootBtn>
++            <FootBtn onClick={()=>{setDemoPlaying(false);setDemoPly(p=>Math.min(learnLine.length,p+1));}} label="Forward a move" flex="1 1 0"><StepArrow dir="right" size={34}/></FootBtn>
+             {lessonRow7&&<RowBtn ct="lesson-row-flip" onClick={()=>setFlip(f=>!f)} label="Flip board" flex="1 1 0"><RowIcon name="flip"/></RowBtn>}
+             {lessonRow7&&<RowBtn ct="lesson-row-analyze" onClick={analyzeLine} dis={_anaDis} label="Analyze this line" flex="1 1 0"><RowIcon name="analyze"/></RowBtn>}
+           </>)}
+@@ -16170,7 +16170,7 @@ function AppMain(){
          {/* #550 FMT-A-05 (Kunal's pick 12 Nov): the close X is ALWAYS far left of this bar and ⋯ always far right, in demo, practice and finish */}<FootBtn onClick={()=>{setLessonMore(false);setOpenIdx(null);}} label="Close lesson"><IconGlyph g={'\u2715'} em={LF_EM.x}/></FootBtn>
          {learnPhase!=='practice'&&(<><FootBtn onClick={()=>{setDemoPlaying(false);setDemoPly(p=>Math.max(0,p-1));}} label="Back a move"><StepArrow dir="left"/></FootBtn>
          <FootBtn onClick={()=>{if(demoPly>=learnLine.length){setDemoPly(0);setDemoPlaying(true);}else setDemoPlaying(p=>!p);}} label="Play or pause">{/* batch 13 (icons-only rows): 44 wide like the rest of the bar, one size per row. #553 nav symbols (card 70): Play is the circled triangle, the one blue symbol, on the row's plain face; while it plays the blue circled pause; at the end of the line the curled arrow (replay), not blue. Amber: flags/amber-553-nav-symbols */}{demoPlaying?<PauseCircle size={27} ink={19.5}/>:(demoPly>=learnLine.length?<RowIcon name="reset"/>:<PlayCircle size={27} ink={19.5}/>)}</FootBtn>
