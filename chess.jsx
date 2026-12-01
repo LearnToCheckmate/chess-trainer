@@ -11620,7 +11620,7 @@ function AppMain(){
     {at:1500,id:'PLY-1',l:'Look and feel: Playful and Classic each show their own icons'},
     {at:8000,id:'PLY-2',l:'A game four moves in: the board sits between the two player bars and stays full size',fn:()=>{setLookOpen(false);_autogame(['e4','e5','Nf3','Nc6']);}},
     {at:20000,id:'PLY-3',l:'A game from a set-up position: 3. Bc4 Nf6, numbered from move 3',fn:()=>_autogame(['Bc4','Nf6'],'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3')},
-    {at:30000,id:'PLY-4',l:'Analyze it: the review strip reads 3. Bc4 Nf6, not 1.',fn:()=>analyzeLine()},
+    {at:30000,id:'PLY-4',l:'Analyze it: the review strip reads 3. Bc4 Nf6, not 1.',fn:()=>{_dom('[data-ct="play-more"]');setTimeout(()=>_dom('[data-ct="moves-analyze"]'),900);}},   /* by its button, as his finger would: a step's closure is the render the card was tapped in, so analyzeLine() there read the old board */
     {at:42000,id:'PLY-5',l:'The menu: turn the phone sideways, tap outside the sheet, it closes. Then upright again',fn:()=>{setHomeScreen(true);setMenuOpen(true);}},
     {at:55000,id:'PLY-6',l:'End of card',fn:()=>setMenuOpen(false)},
    ], h:58000},
