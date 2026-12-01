@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 7ce3d998..6507d04b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8097,5 +8097,5 @@ function AppMain(){
+     let seen=0; for(const k of keys) if(k===cur) seen++;
+     if(insufficientMaterial(game.board))return 'material';   // #547 item (106)
+-    if(deadPosition(game))return 'dead';   // #549 item (92): a frozen king-and-pawn position, see deadPosition
++    if(false&&deadPosition(game))return 'dead';   // #549 item (92): a frozen king-and-pawn position, see deadPosition
+     if(seen>=3)return 'repetition';
+     const h=game.history||[];

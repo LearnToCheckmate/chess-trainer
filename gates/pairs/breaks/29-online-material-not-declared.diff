@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+index 7ce3d998..c17e1fc1 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9843,5 +9843,4 @@ function AppMain(){
+       /* #549 item (92): the same rule draws a local game ends on, declared by the mover's client exactly as stalemate is one line up
+          (there is no server game logic). Both clients render the result from the pushed record, so they cannot disagree. */
+-      else if(insufficientMaterial(ng.board)){push.result='1/2-1/2';push.status='over';push.endBy='material';}
+       else if(deadPosition(ng)){push.result='1/2-1/2';push.status='over';push.endBy='dead';}
+       if(window.CTCloud)window.CTCloud.gamePush(og.id,push).catch(err=>{const c=(err&&(err.code||err.message))||'error';void c;setOnlineInfo('Move not saved ('+(ctOffline()?'you are offline':'the connection dropped')+'). Play the move again once you are connected.');   /* #550: no message asks a player to change the database rules */});
