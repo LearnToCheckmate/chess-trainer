@@ -33,7 +33,7 @@
 //     real solve must still remove it. C10: a card the depth-2 search cannot grade honestly (the benchmark's own
 //     position, where it rates the stored Qb4+ a Mistake and Kunal's game Mistake cxb5 best) falls back to the flat
 //     string, so his own mistake is never told it is the best move.
-// C6 (the lichess: leak guard) and C8 (the eval bar) stay NOTES, for the reasons their comments give.
+// C6 (the lichess: leak guard) stays a NOTE, for the reason its comment gives. C8 (the eval bar) is ASSERTED since #554 (C8a..C8e).
 // THE GRADER SHIPS SWITCHED OFF (#549, jobs/drill-accepts-one-move-only after job (106)'s measurement: the depth-3
 // grade disagrees with the review on 84.8% of 132 cards). So every C assertion runs with ct_drill_grade='1' SEEDED
 // into localStorage by L.launch's addInitScript (`store`), and the D block below runs with NOTHING seeded and asserts
@@ -87,10 +87,21 @@ const verdict=(b)=>b.page.evaluate(async()=>{
     overflows:el.scrollHeight>el.clientHeight+1,lastAtRest:atRest,lastAtBottom:atBottom,box:{top:Math.round(r.top),h:Math.round(r.height)}};});
 const screenText=(b)=>b.page.evaluate(()=>{const r=document.getElementById('root');return (r?r.innerText:'').replace(/\s+/g,' ').trim();});
 const storeLen=(b)=>b.page.evaluate(()=>{try{return (JSON.parse(localStorage.getItem('ct_mymistakes')||'[]')||[]).length;}catch(e){return -1;}});
+// C8 [#554 B3, item 58]: the drill's own advantage bar, data-ct drill-eval in the drill's top row (#547 item (111), Kunal's top-bar
+// ruling answers/drill-eval-bar-placement-2026-10-10; #553 'Before and after'). The old reader asked for eval-bar-v / eval-bar-h,
+// the REVIEW screen's two renderers, which the drill never draws - so its note read 'would be FAIL' over a bar that was there.
 const evalBarOnDrill=(b)=>b.page.evaluate(()=>{
-  const v=document.querySelector('[data-ct="eval-bar-v"]'),h=document.querySelector('[data-ct="eval-bar-h"]');
-  const vis=(e)=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};
-  return {v:vis(v),h:vis(h)};});
+  const e=document.querySelector('[data-ct="drill-eval"]'),row=document.querySelector('[data-ct="pz-toprow"]');
+  const bf=document.querySelector('[data-ct="drill-eval-before"]'),af=document.querySelector('[data-ct="drill-eval-after"]');
+  const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
+  const R=(x)=>Math.round(x*10)/10;const er=e&&e.getBoundingClientRect(),rr=row&&row.getBoundingClientRect(),gr=g&&g.getBoundingClientRect();
+  return {bar:(e&&er.width>1&&er.height>1)?{top:R(er.top),bottom:R(er.bottom),l:R(er.left),r:R(er.right),h:R(er.height),
+      inRow:!!rr&&er.top>=rr.top-0.5&&er.bottom<=rr.bottom+0.5,before:bf?bf.innerText.trim():null,after:af?af.innerText.trim():null,
+      label:e.getAttribute('aria-label')}:null,
+    board:gr?{top:R(gr.top),w:R(gr.width)}:null,vw:innerWidth};});
+// the bar's values are a live engine read: poll until both are numbers (or 20s), as gate 185's settled() does
+const barNum=(t)=>{t=String(t||'').replace('\u2212','-').trim();if(/^#$/.test(t))return 99;if(/^-#$/.test(t))return -99;let m=t.match(/^(-?)M(\d+)$/);if(m)return m[1]?-50:50;m=t.match(/^([+-]?\d+(\.\d+)?)$/);return m?parseFloat(m[1]):null;};
+const barSettled=async(b)=>{let r=await evalBarOnDrill(b);for(let k=0;k<40&&(!r.bar||barNum(r.bar.before)==null||barNum(r.bar.after)==null);k++){await b.page.waitForTimeout(500);r=await evalBarOnDrill(b);}return r;};
 const fmt=(r)=>r?(Math.round(r.x*10)/10+','+Math.round(r.y*10)/10+' '+Math.round(r.w*10)/10):'none';
 const same=(a,c)=>!!a&&!!c&&Math.abs(a.x-c.x)<0.6&&Math.abs(a.y-c.y)<0.6&&Math.abs(a.w-c.w)<0.6;
 
@@ -102,7 +113,8 @@ async function drillPlay(b,uci){
   await b.move(uci.slice(0,2),uci.slice(2,4),900);await b.settle(1200);
   const after=await b.board();
   await b.settle(400);
-  return {v:await verdict(b),screen:await screenText(b),bar,before,after,left:await storeLen(b)};
+  const v=await verdict(b),screen=await screenText(b),left=await storeLen(b);
+  return {v,screen,bar,barAfter:await barSettled(b),before,after,left};
 }
 
 // the pre-(97) flat answers, copied from 13e1513's chess.jsx (the else branch of doMove's puzzle solve), short form
@@ -147,9 +159,20 @@ L.run(async()=>{
   L.say(alt.left===1,'C5b a GRADED accept RETAINS the card, so the move the player missed is still drilled (#457 ground 2; cards left '+alt.left+')');
   L.say(/leaves you|straight back/.test(T(bad))&&/Blunder|Mistake|Inaccuracy/.test(T(bad)),'C5c the hung rook (h5h7) is told its band and its consequence',T(bad));
 
-  // C8 KUNAL'S SECOND ASK, 2026-09-20: "This thing also needs a review bar on the side." NOT ASSERTED: an AMBER
-  // board-width decision, jobs/drill-eval-bar-is-an-amber-board-width-decision-2026-10-01. The measurement prints.
-  L.note('C8 NOT ASSERTED (would be '+((stored.bar.v||stored.bar.h)?'PASS':'FAIL')+'): eval bar on the drill board, '+JSON.stringify(stored.bar)+'. See jobs/drill-eval-bar-is-an-amber-board-width-decision-2026-10-01.');
+  // C8 KUNAL'S SECOND ASK, 2026-09-20: "This thing also needs a review bar on the side." ASSERTED SINCE #554 [B3, item 58]. It was a
+  // note while the placement was an amber board-width question (jobs/drill-eval-bar-is-an-amber-board-width-decision-2026-10-01,
+  // closed superseded 13 Oct); he ruled top-bar (answers/drill-eval-bar-placement-2026-10-10), #547 item (111) built it in the drill's
+  // top row, and #553 made it 'Before and after' (hidden while he thinks). Gate 185 covers it on the brilliant-moves drill only; these
+  // lines cover it on THIS job's drill, the mistakes drill. The values are pinned to FACTS OF THE POSITION, not to a sibling readout:
+  // White to move wins an undefended queen, so 'before' is White well ahead; after Rdxd5 White is two rooks up; after h5h7?? the
+  // back rank is open and Qxd1 mates (the bar measured -M1 at #554), so 'after' is negative for him.
+  {const pre=stored.bar,a=stored.barAfter,w=bad.barAfter;
+   const s0=barNum(a.bar&&a.bar.before),s1=barNum(a.bar&&a.bar.after),b0=barNum(w.bar&&w.bar.before),b1=barNum(w.bar&&w.bar.after);
+   L.say(!!pre.board&&pre.bar===null,'C8a TC-R545 the mistakes drill shows NO advantage bar while he thinks (his #553 pick: no hint before the move)',pre);
+   L.say(!!a.bar&&a.bar.inRow&&!!a.board&&a.bar.bottom<=a.board.top+0.5&&a.bar.l>=-0.5&&a.bar.r<=a.vw+0.5,'C8b TC-R545 after the stored solve the drill-eval bar is painted, inside the top row and above the board (top-bar ruling): bar '+(a.bar&&(a.bar.top+'..'+a.bar.bottom+' x '+a.bar.l+'..'+a.bar.r))+', board top '+(a.board&&a.board.top),a);
+   L.say(s0!=null&&s1!=null&&s0>=3&&s1>=3,'C8c TC-R545 after Rdxd5 it reads before -> after from HIS side, both White well ahead (at least +3): '+s0+' -> '+s1,{label:a.bar&&a.bar.label});
+   L.say(!!w.bar&&b0!=null&&b1!=null&&b0>=3&&b1<=-2,'C8d TC-R545 after the WRONG move h5h7 the bar is up too ("every result, right or wrong"): before positive (at least +3), after h5h7?? (Qxd1 mates on the back rank) NEGATIVE (at most -2): '+b0+' -> '+b1,{label:w.bar&&w.bar.label});
+   L.say(!!pre.board&&!!a.board&&pre.board.top===a.board.top&&pre.board.w===a.board.w,'C8e TC-R545 the bar costs the board nothing: board top '+(pre.board&&pre.board.top)+' -> '+(a.board&&a.board.top)+', width '+(pre.board&&pre.board.w)+' -> '+(a.board&&a.board.w),{pre:pre.board,after:a.board});}
   // C6 THE LEAK GUARD, the lichess: path must NOT change: NOT ASSERTED. The only route to a lichess: puzzle that is
   // not mine: fetches a pack over the network and the harness blocks egress (jobs/drill-grading-leak-guard-has-no-
   // harness-route-2026-09-28). The guard in the code is p.mine, which only puzzleFromMistake sets.
