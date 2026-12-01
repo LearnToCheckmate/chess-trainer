@@ -48,7 +48,7 @@ const read=(b)=>b.page.evaluate(()=>{
     cur:cur?cur.getAttribute('stroke'):null,edge:edge&&edge.tagName==='line'?edge.getAttribute('stroke'):null,cnt,thin:!!(row&&row.closest('[data-ct="rev-toolbar"]')&&btns.length&&btns[0].h<40)};});
 L.run(async()=>{
   for(const geo of ['kunal761','se'])for(const sk of ['classic','playful']){const K=SKIN[sk];
-    const b=await L.launch({geo,name:'291',store:K.store,pro:K.pro});const T=geo+' '+sk+' ';
+    const b=await L.launch(L.geoOpts({geo,name:'291',store:K.store,pro:K.pro}));const T=geo+' '+sk+' ';
     try{await b.open();
       for(const ply of [0,10,5]){let r=null,err=null;
         try{await R.ensureReview(b,"opera");await R.startReview(b);await R.goPly(b,ply);await b.settle(1200);r=await read(b);}catch(e){err=String(e&&e.message||e).slice(0,140);}
