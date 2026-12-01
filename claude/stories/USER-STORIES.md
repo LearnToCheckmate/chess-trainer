@@ -799,24 +799,16 @@ being cut off, and the board does not move underneath me while I read it.
   A2 "board width equals the value measured on #427 per geometry" - and NC2 is the naive fix that moves the board
   15px at 375x730 and 56.5px at 390x844)
 - And nothing is pushed off the bottom of the screen. (TC-R20 F, `L.over() <= 0`)
-- **And the room for it comes FROM THE GOAL CARD, which has done its job by the time I have solved the puzzle.
-  THIS CLAUSE IS ASSERTED BY NOTHING TODAY.** Split out of the bullet above on 2026-10-03 because it was the LEAD
-  claim of a three-claim bullet and the only one no cited assertion reads: TC-R20 A, A2 and F cannot tell room
-  taken from the goal card from room taken from the board's container or from the verdict's own font, so a build
-  that finds the space the wrong way goes green against the clause written to stop it. What would decide it, and
-  it costs no new run time because it rides the 14 states TC-R20 already drives (7 geometries x 2 verdict
-  lengths): across the solve, the goal card's own height DECREASES by at least the reserved verdict parent's
-  height increase, within 1px - and it must go red on NC2 (reserved height removed, md5 94a389d21fb6), which
-  #427 already built, so the negative control exists. That is a TC-R20 amendment and a gate line, both outside
-  this file. (jobs/two-of-us-r17s-clauses-are-decided-by-something-other-than-what-they-say-2026-09-29)
-- **IF the goal card is still present**, its goal line fits in full: giving its space away must not truncate it
-  instead. (TC-R20 H.) Stated as the conditional it actually is, 2026-10-03. It read "the goal card ends up
-  either gone or still showing its goal in full", and TC-R20 H is "the goal card is absent OR its goal-line has
-  `scrollWidth <= clientWidth+1` and fits its own height" - a disjunction BOTH fix routes satisfy, so a build
-  that DELETES the goal card outright passed at every geometry and so did one that kept it intact. Whether the
-  goal card goes or stays is Kunal's decision and is not settled here; writing the clause as a conditional means
-  deleting the card is a SPEC CHANGE rather than a silent pass. The `OR` comes out of TC-R20 H once the route is
-  chosen - that half is in `claude/stories/TEST-CASES.md`, not here.
+- **And the room for it comes FROM THE GOAL CARD, which has done its job by the time I have solved the puzzle.** On a phone
+  at least 700 tall the explanation box covers the hidden goal card's place, within 1px on every side (TC-R20 H3, #554); on a
+  shorter phone the explanation goes over the board instead, which is his a42 pick (#550), and H3 is not asserted there.
+  [R18, #554: this bullet read 'THIS CLAUSE IS ASSERTED BY NOTHING TODAY'; true until #554's H3, written on 2026-10-03.]
+- **The goal card stays in its place, hidden, once the puzzle is solved:** it is HIDDEN (visibility:hidden) with its height held
+  open, so its space goes to the explanation and nothing below it moves (TC-R20 H and H2). This is the route Kunal chose on 22 Sep
+  2026 ('let the explanation take the goal card's space once a puzzle is solved', yes). [R18, #554: this bullet was the conditional
+  'IF the goal card is still present, its goal line fits in full', written 2026-10-03 while the route was thought undecided, and
+  TC-R20 H was the disjunction 'the goal card is absent OR its goal line fits', which both fix routes satisfied. The disjunction left
+  TC-R20 H at #550 (item (118)); this clause now names the route, so deleting the card is a spec change, never a silent pass.]
   (jobs/two-of-us-r17s-clauses-are-decided-by-something-other-than-what-they-say-2026-09-29)
 
 ### US-R18 The rating on my review summary is the rating the game carries
