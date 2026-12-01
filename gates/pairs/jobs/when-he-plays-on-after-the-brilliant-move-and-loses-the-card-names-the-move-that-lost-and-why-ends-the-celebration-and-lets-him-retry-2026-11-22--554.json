@@ -1,0 +1,20 @@
+{
+ "job": "when-he-plays-on-after-the-brilliant-move-and-loses-the-card-names-the-move-that-lost-and-why-ends-the-celebration-and-lets-him-retry-2026-11-22",
+ "about": "#554 seat B3, batch 15 item 120: playing on after the brilliant move on a solved card with a line - his 21.fxe7 on evergreen:20Rxe7 named with why, marked ??, the celebration ended, the curled arrow back to after 20...Nxe7; the line's move right; 18.O-O-O# on the Lasker card as good as 18.Kd2#. NOT covered: his own cards' line (the engine's, the same player), his look.",
+ "gate": "gates/regress/273-brilliant-card-play-on.js",
+ "checks": ["TC-R512[a-e] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761 "},
+  {"name": "se", "match": "^se "}
+ ],
+ "breaks": [
+  {"name": "a-losing-move-counts-as-right", "patch": "breaks/273-a-losing-move-counts-as-right.diff",
+   "why": "every move off the line is called as good as the line's, so 21.fxe7 is praised while Black mates", "mustFailIn": ["kunal761", "se"]},
+  {"name": "retry-goes-to-the-start", "patch": "breaks/273-retry-goes-to-the-start.diff",
+   "why": "the curled arrow goes back to the position after his brilliant move, not to where he went wrong", "mustFailIn": ["kunal761", "se"]},
+  {"name": "why-says-nothing-of-the-checks", "patch": "breaks/273-why-says-nothing-of-the-checks.diff",
+   "why": "the why never says every move here must be a check", "mustFailIn": ["kunal761", "se"]}
+ ],
+ "timeoutSec": 2400
+}

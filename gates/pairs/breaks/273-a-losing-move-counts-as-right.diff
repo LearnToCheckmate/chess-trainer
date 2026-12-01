@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 7efbba8a..e492408e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11359,5 +11359,5 @@ function AppMain(){
+     const L1=pzLineRef.current;if(!L1||L1.key!==L0.key)return;
+     if(!res){setPzOn({open:true,at:ii,san:myNo,say:'✓ '+myNo+' is off the line, and the engine could not judge it here. Tap the curled arrow to go back.'});return;}
+-    if(res.drop<BRIL_A){setPzOn({good:true,at:ii,san:myNo,say:'✓ '+myNo+' works too: the engine rates it as good as '+sans[ii+1]+'. The line stops here.'});return;}
++    if(true||res.drop<BRIL_A){setPzOn({good:true,at:ii,san:myNo,say:'✓ '+myNo+' works too: the engine rates it as good as '+sans[ii+1]+'. The line stops here.'});return;}
+     const O=me==='w'?'Black':'White';let why='';
+     try{const r0=res.mine.line[0];const rm=r0?uciToMove(ng,r0):null;

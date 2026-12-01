@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 7efbba8a..de060013 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11366,5 +11366,5 @@ function AppMain(){
+         else if(res.mine.v<=-99000)why=O+' has a forced mate, starting '+rs+'.';
+         else why=O+' answers '+rs+', and the engine rates the position '+((-res.mine.v)>=0?'+':'')+((-res.mine.v)/100).toFixed(1)+' for '+O+'.';}}catch(e){why='';}
+-    const gaveCheck=isInCheck(ng.board,ng.turn);let allChecks=true,n=0;for(let j=ii+1;j<c.plies.length;j+=2){n++;if(!/[+#]$/.test(c.plies[j].san))allChecks=false;}
++    const gaveCheck=isInCheck(ng.board,ng.turn);let allChecks=false,n=0;for(let j=ii+1;j<c.plies.length;j+=2){n++;if(!/[+#]$/.test(c.plies[j].san))allChecks=false;}
+     const must=(!gaveCheck&&n>=2&&allChecks)?' Every move here must be a check.':'';
+     const lead=myNo+(gaveCheck?' loses.':' gives no check, and it loses.');
