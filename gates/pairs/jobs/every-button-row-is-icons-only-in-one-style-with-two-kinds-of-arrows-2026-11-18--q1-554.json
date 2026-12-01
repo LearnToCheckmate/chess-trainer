@@ -2,17 +2,49 @@
  "job": "every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18",
  "about": "#554 item 59, his q1 pick A: graded by gate 172's three new rows (TC-R531).",
  "gate": "gates/regress/172-icon-rows-one-style.js",
- "env": {"CT_G172_ONLY": "review-row,play-over-sideways,puzzle-sideways"},
- "checks": ["TC-R237"],
+ "env": {
+  "CT_G172_ONLY": "review-row,play-over-sideways,puzzle-sideways"
+ },
+ "checks": [
+  "TC-R237[a-e] "
+ ],
  "build": "auto",
  "situations": [
-  {"name": "kunal761", "match": "^375x761 "},
-  {"name": "320x568", "match": "^320x568 "}
+  {
+   "name": "kunal761",
+   "match": "^TC-R237[a-e] 375x761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^TC-R237[a-e] 320x568 "
+  }
  ],
  "breaks": [
-  {"name": "the-review-row-keeps-its-words", "patch": "breaks/172-the-review-row-keeps-its-words.diff", "why": "Key move and Analyze keep their words under the icons", "mustFailIn": ["kunal761", "320x568"]},
-  {"name": "the-sideways-game-over-keeps-its-words", "patch": "breaks/172-the-sideways-game-over-keeps-its-words.diff", "why": "the sideways game over's Rematch keeps its word", "mustFailIn": ["kunal761"]},
-  {"name": "the-sideways-puzzle-keeps-its-words", "patch": "breaks/172-the-sideways-puzzle-keeps-its-words.diff", "why": "a phone held sideways keeps the worded Hint/Show/Reset and Prev/Next rows", "mustFailIn": ["kunal761"]}
+  {
+   "name": "the-review-row-keeps-its-words",
+   "patch": "breaks/172-the-review-row-keeps-its-words.diff",
+   "why": "Key move and Analyze keep their words under the icons",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-sideways-game-over-keeps-its-words",
+   "patch": "breaks/172-the-sideways-game-over-keeps-its-words.diff",
+   "why": "the sideways game over's Rematch keeps its word",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-sideways-puzzle-keeps-its-words",
+   "patch": "breaks/172-the-sideways-puzzle-keeps-its-words.diff",
+   "why": "a phone held sideways keeps the worded Hint/Show/Reset and Prev/Next rows",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
  ],
  "timeoutSec": 3000
 }
