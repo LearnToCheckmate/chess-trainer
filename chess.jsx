@@ -3714,9 +3714,19 @@ const _tallyBucket=(L)=>L==='Brilliant'?'bril':(L==='Best'||L==='Great')?'great'
    lists every move whose Brilliant verdict differs, game order, with both labels; `delta` is the tally change (new minus old,
    the player's buckets, plus obril for the opponent's brilliants), applied to the stored tally rather than replacing it, so a
    count graded by an older build in some other respect is not silently rewritten here. Pure. */
+/* #554, jobs/sfgradeply-reads-a-missing-stored-evaluation-as-zero-so-a-ply-is-graded-level-2026-11-24: A CACHED REVIEW WITH A HOLE IS NOT A
+   REVIEW. sfGradePly does arithmetic on evW[i] and evW[i+1], so a missing one (null or undefined) read as 0 - a level position - and the ply was
+   graded on it: Opera ply 12, Inaccuracy with "White is clearly better.", read "Black's good move", Excellent, with that one evaluation gone.
+   The cache is now taken only when every evaluation is a finite number (a checkmate position may be missing: the #371 patch fills it from the
+   position), so a review with a hole is searched again and the regrade preview declines it rather than invent a grade. */
+function evCacheWhole(c,N,positions){
+  if(!c||!c.evW||c.evW.length!==N+1)return false;
+  for(let i=0;i<=N;i++){const v=c.evW[i];if(typeof v==='number'&&isFinite(v))continue;let mate=false;try{mate=!!(positions&&positions[i]&&getStatus(positions[i])==='checkmate');}catch(e){}if(!mate)return false;}
+  return true;
+}
 function regradeGame(res,cache,userColor,rule,oldVer){   // oldVer: the stored tally's GRADE_VER (#550 item 17: a v2 review's old grade is rule 2's, not the v1 rule's)
   if(!res||!res.plies||!res.plies.length||!cache||!cache.evW)return null;
-  const N=res.plies.length;if(cache.evW.length!==N+1)return null;
+  const N=res.plies.length;if(cache.evW.length!==N+1)return null;if(!evCacheWhole(cache,N,res.positions))return null;   /* #554: a hole is not read as 0 */
   const evW=cache.evW.slice();
   for(let i=0;i<=N;i++){const _p=res.positions[i];try{if(_p&&getStatus(_p)==='checkmate')evW[i]=(_p.turn==='w')?-99950:99950;}catch(e){}}   // the #371 read patch importGame applies
   const changes=[],delta={bril:0,great:0,inacc:0,mist:0,blun:0,obril:0,best:0,grt:0},rows=[];
@@ -8671,7 +8681,7 @@ function AppMain(){
     const _ev1=(fen,mt,d,f)=>sfEval1(fen,mt,d+_dx,f);   // the single-worker search at this review's depth: Quick's 16 plus the level's extra plies, the pool's own sum
     const _ckEarly=_ckOf(_lv);
     const _c0=evalCacheAll()[_ckEarly];
-    const useSF=(_c0&&_c0.evW&&_c0.evW.length===res.plies.length+1)?true:await (async()=>{/* #550 item (90): the wait for Stockfish (up to REVIEW_ENGINE_WAIT, 120s at rest) is SHOWN, not silent */const _ready=!!(sfAnaRef.current&&sfAnaReadyRef.current);if(!_ready)setAnaLoadAt(Date.now());try{return await ensureAna(REVIEW_ENGINE_WAIT);}finally{setAnaLoadAt(0);}})();
+    const useSF=(_c0&&evCacheWhole(_c0,res.plies.length,res.positions))?true:await (async()=>{/* #550 item (90): the wait for Stockfish (up to REVIEW_ENGINE_WAIT, 120s at rest) is SHOWN, not silent */const _ready=!!(sfAnaRef.current&&sfAnaReadyRef.current);if(!_ready)setAnaLoadAt(Date.now());try{return await ensureAna(REVIEW_ENGINE_WAIT);}finally{setAnaLoadAt(0);}})();
     if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}   /* #553: stopped while the engine was loading */
     const _eng={path:useSF?'pool':'builtin',workers:0,retried:0,abandoned:0,cached:false,level:_lv,depth:16+_dx};   // #549 item (30): how this review was computed, for the harness (review.engine)
     let out=[];
@@ -8682,7 +8692,7 @@ function AppMain(){
       // NOTE: never change this tag without a reason. Bumping it from sf18b to sf18c in #343 silently threw away
       // every review Kunal had cached, which is why a repeat review suddenly took a minute again.
       const _ck=_ckEarly;const _hit=evalCacheGet(_ck);
-      if(_hit&&_hit.evW&&_hit.evW.length===N+1){
+      if(_hit&&evCacheWhole(_hit,N,res.positions)){   /* #554: a cache with a missing evaluation is searched again, never graded as level */
         for(let i=0;i<=N;i++){evW[i]=_hit.evW[i];ev2W[i]=_hit.ev2W?_hit.ev2W[i]:null;if(i<N){bU[i]=_hit.bU?_hit.bU[i]:null;aU[i]=_hit.aU?_hit.aU[i]:null;}}
         /* #371: reviews cached before the mate-0 fix hold the mated side as the winner at a checkmate; the position itself says who is mated, so patch on read rather than throw the cache away (the #343 lesson) */
         for(let i=0;i<=N;i++){const _p=res.positions[i];try{if(_p&&getStatus(_p)==='checkmate')evW[i]=(_p.turn==='w')?-99950:99950;}catch(e){}}
