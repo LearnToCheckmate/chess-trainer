@@ -226,6 +226,26 @@ service cloud.firestore {
       allow get: if true;
     }
 
+    // ── feedback/{id}: a note sent from the app's feedback sheet (#554 item 99, jobs/feedback-relay-to-a-dead-file; the orchestrator's ruling
+    // orchestrator-B15-Q18-RULING-2026-12-01). A signed-in player may only CREATE one, under their own uid, in exactly the shape the app's
+    // CTCloud.fbDoc builds (index.html); nobody may read, list, change or delete one from the app - the notes are read in the Firebase
+    // console (or by whoever Kunal names to sweep the folder), which bypasses these rules. The picture, when there is one, is in Storage under
+    // feedback/{uid}/ (storage.rules) and `picture` may only name a path there.
+    match /feedback/{id} {
+      allow create: if signedIn()
+        && request.resource.data.uid == me()
+        && id.matches(me() + '-.*')
+        && request.resource.data.keys().hasOnly(['uid', 'note', 'ctx', 'ts', 'build', 'picture', 'status'])
+        && shortStr(request.resource.data.note, 4000) && request.resource.data.note.size() > 0
+        && shortStr(request.resource.data.ctx, 1000)
+        && request.resource.data.ts is number
+        && shortStr(request.resource.data.build, 60)
+        && (request.resource.data.picture == null
+            || (shortStr(request.resource.data.picture, 200) && request.resource.data.picture.matches('feedback/' + me() + '/.*')))
+        && request.resource.data.status == 'open';
+      allow read, update, delete: if false;
+    }
+
     // Everything else: denied (rules deny by default; written out so nobody wonders).
     match /{document=**} {
       allow read, write: if false;

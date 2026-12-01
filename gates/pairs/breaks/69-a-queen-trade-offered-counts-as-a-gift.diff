@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 03b6e622..1b898c08 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3192,7 +3192,7 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
+       for(const x of cand){const hx=Math.max(0,price(x)-r3.capV-r3.pg-originPre);   // B
+         if(hx<2)break;
+         if(_nt===null)_nt=brilNewThreat(pos,r3.g2,mc);
+-        {const t2=brilTakeFree(r3.g2,x.r,x.c,pos);if(x.t==='q'&&t2.won>0&&t2.back>=t2.won){if(!take)take={sq:rc2sq(x.r,x.c),won:t2.won,back:t2.back,counter:true};continue;}}   // item 69: a QUEEN left whose taking loses the taker's queen to a threat the move made - a queen trade offered, not a gift (16.exf4); a lesser piece left with a counter-threat stays a sacrifice (Immortal 10.g4, Nezhmetdinov 24.f4)
++        {const t2=brilTakeFree(r3.g2,x.r,x.c,pos);if(false){if(!take)take={sq:rc2sq(x.r,x.c),won:t2.won,back:t2.back,counter:true};continue;}}   // item 69: a QUEEN left whose taking loses the taker's queen to a threat the move made - a queen trade offered, not a gift (16.exf4); a lesser piece left with a counter-threat stays a sacrifice (Immortal 10.g4, Nezhmetdinov 24.f4)
+         const tf=brilTakeFree(r3.g2,x.r,x.c);
+         if(!tf.free){if(!take)take={sq:rc2sq(x.r,x.c),won:tf.won,back:tf.back};continue;}
+         h=hx;hang=x.v;hangT=x.t;hangSq=rc2sq(x.r,x.c);break;}

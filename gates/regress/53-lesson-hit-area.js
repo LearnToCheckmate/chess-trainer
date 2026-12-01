@@ -169,7 +169,29 @@ const appState=(b)=>b.page.evaluate(([CP])=>{
           stillInLesson:!!document.querySelector('[data-ct="moves-analyze"]')};
 },[CP]);
 
+/* RE-KEYED AT #554 [item 116 fallout; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18,
+   seat B5, the lead's call of 1 Dec]: since item 116 (Q28) an UPRIGHT phone lesson has NO MOVES row - the moves are one line under
+   the board and Analyze this line is the foot row's icon (or, under 360 wide, a row of the lesson's ⋯ sheet with Copy moves), so
+   the eight upright columns below measured a row that is not there (the DENOMINATOR red at 375x520, then a throw). The row this
+   gate is about - MOVES, then the Analyze and Copy chips with their negative margins - still exists in a lesson on a SIDEWAYS phone
+   (the wide rail), so THE COLUMNS MOVE THERE: the smallest sideways phone (568x320), his phone sideways (761x375) and 667x375,
+   844x390 between and beyond, at the demo end. Not in practice: a sideways lesson in practice has no MOVES row (measured at 568x320 on
+   trial 998e9bf8c163: neither chip in the DOM). The rail scrolls, so the row is first brought on screen by scrolling its nearest
+   finger-scrollable ancestor (never scrollIntoView) - a chip under the rail's fold read every ink row 'lost' to whatever is painted there. Play has no such row (its Analyze and Copy are worded rows
+   of the More sheet, gate 30), so it is not the retarget. The upright foot row's own hit areas are invariant 2's in gate 26. The
+   old upright columns are kept below as COLS_UPRIGHT_HISTORY, not run. */
+const bring=(b)=>b.page.evaluate(async()=>{const e=document.querySelector('[data-ct="moves-analyze"]');if(!e)return false;
+  for(let a=e.parentElement;a&&a!==document.documentElement;a=a.parentElement){const s=getComputedStyle(a);if((s.overflowY==='auto'||s.overflowY==='scroll')&&a.scrollHeight>a.clientHeight+1){
+    const ar=a.getBoundingClientRect(),er=e.getBoundingClientRect();if(er.bottom>Math.min(ar.bottom,innerHeight)-2||er.top<Math.max(ar.top,0))a.scrollTop+=er.top+er.height/2-(ar.top+a.clientHeight/2);}}
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return true;});
 const COLS=[
+  // state,                geo,                                                 wraps, why this column is here
+  ['endgame-demo-end',{w:568,h:320,safe:'',label:'568x320'},              false,'the smallest sideways phone: the narrowest rail the row sits in'],
+  ['endgame-demo-end',{w:667,h:375,safe:'',label:'667x375'},              false,'a small phone sideways'],
+  ['endgame-demo-end',{w:761,h:375,safe:'',label:'761x375'},              false,"his phone sideways (375x761 turned)"],
+  ['endgame-demo-end',{w:844,h:390,safe:'',label:'844x390'},              false,'a wider phone sideways'],
+];
+const COLS_UPRIGHT_HISTORY=[   // NOT RUN since #554 item 116 (see above)
   // state,                geo,                                                 wraps, why this column is here
   ['endgame-demo-end',{w:375,h:520,safe:'',label:'375x520'},              true ,'the demo end at the short corner: board 192.00'],
   ['endgame-demo-end',{w:320,h:520,safe:'',label:'320x520'},              true ,'narrow AND short - the worst case, and the column every published number was measured at'],
@@ -197,6 +219,7 @@ L.run(async()=>{
   L.note(tag+': bundle stamp in the page = '+(await b.stamp())+'   | '+why);
   await D.states[state](b);
   await b.settle(400);
+  await bring(b);   // #554: the sideways rail scrolls; bring the row on screen the way a finger would
   const h=await hit(b);
   const m=await b.metrics();
 
@@ -212,7 +235,7 @@ L.run(async()=>{
     ' ink rows are lost to another control (TARGET 0; this is the assertion, and it is what must reach zero - '+
     'NOT the 14.00px overlap, which is a symptom that a -8px margin would move without fixing anything). '+
     'Sampled at integer y over [ceil(inkTop), floor(inkBot)) down the button\'s own centre line; ink '+
-    h.anInkTop+'..'+h.anInkBot+', lost rows '+(h.anLostYs.join(',')||'none'),
+    h.anInkTop+'..'+h.anInkBot+', lost rows '+((h.anLostYs||[]).join(',')||'none'),
     {anInkLost:h.anInkLost,anInkRows:h.anInkRows,lostYs:h.anLostYs,target:0});
 
   // ── A3. THE ASSERTION, backwards. Written against NC4 before it was needed: a zIndex patch moves the
@@ -345,6 +368,7 @@ L.run(async()=>{
        'itself at all. N2c is not run at this column and is not counted as a pass.');
      // CONTROL-RECORD: 5b1e1bb 2026-11-06 total=98 red=2 scope=full how=#549 item (47) HEAD bundle 6a8ec1a5582d with Copy live at move 0: TC-LS-048 red at 320x568 and 375x568
      // CONTROL-RECORD: ae81691 2026-11-12 total=98 red=2 scope=trial:be4912afac1e how=#550 re-control of the gate as it stands today (ASSERTIONS-MOVED; main's own bundle leaves it green): the Copy chip left live with no moves (_cpDis forced false, the #549 item (47) defect) on today's tree - first red: 320x568 [practice-m0]: TC-LS-048 with no move played the Copy chip is
+     // CONTROL-RECORD: bf82b579 2026-12-01 total=53 red=4 scope=trial:1168a0ae62fc how=#554 item 116 fallout re-key to the sideways columns (seat B5): this tree with moves-copy's left margin -7px -> -27px so its tap box reaches 20px over Analyze's - N3 in the flash state red at 568x320, 667x375, 761x375 and 844x390. The tree before item 116 (29daa8c2, trial dbceec659901) reads 53/0 too, as it should: the sideways row did not change; on the upright columns it measured before, bf82b579's own bundle read 0 pass (DENOMINATOR red, then a throw). This tree: 53/0 (trial 998e9bf8c163)
      // ── TC-LS-048 (US-R101), #549 item (47), folded jobs/copy-chip-is-a-live-control-that-does-nothing-with-no-moves-2026-09-29.
      //    The same empty history that makes the flash unreachable made the chip a full-size LIVE control that did
      //    nothing on a tap. It must now SAY so: the button is disabled and its label is drawn dimmed. Kept at

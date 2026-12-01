@@ -35,12 +35,12 @@ top edge, at 375x761 (kunal761), on the trial bundles before (`73dbc284724b`, f6
 | Moves panel header (lessons, Play) | Analyze this line, Copy moves | #550 a6 | already icon-only CHIPS, kept small at Kunal's word ("making those buttons icons and making them smaller", 11 Nov); not a RowBtn row |
 | Home dev row (`home-devrow`) | 🎬 gallery, 💬 feedback | #550 | already icons only (developer only) |
 
-## Held, not in this part
+## Held, not in this part (the first two rows are done at #554 and kept here so the list stays one list)
 
 | row | why |
 |---|---|
-| Game review: the transport row (`rev-*`, FootBtn), Analyze, the eval band and summary | **held: B2 on the Review screen** (batch 13). FootBtn already carries the shared style; its step arrows and words are the lead's later part. The new gate lists it as excluded with that note. |
-| The sideways (landscape) layouts: the game-over four (`land-over-btns`: Review, Rematch, New game, More), the puzzle rail's words, the landscape result Back/Forward | not reached in this part; Kunal's "Option A" for the sideways game over (a23) gave those four their words, so changing them is his call. |
+| Game review: the transport row (`rev-*`, FootBtn), Analyze, the eval band and summary | **DONE at #554 (item 59, his q1 pick A; item 115): no longer held.** The row is six icons in the shared style - First, Back, Key move, Analyze, Forward, Last (StepEnd and StepArrow white arrows, `vp.w<360?6:8` gap) - with the eval band between the moves and the row. Checked by gate 172 row `review-row` (TC-R237a-d; CONTROL-RECORD e6aeb3ac, 24 of 47 red on the tree before) and gate 291 (TC-R532a-f; CONTROL-RECORD e01b0abc, 46 of 65 red). |
+| The sideways (landscape) layouts: the game-over four (`land-over-btns`: Review, Rematch, New game, More), the puzzle rail's words, the landscape result Back/Forward | **DONE at #554 (item 59, his q1 pick A, which overrides a23's words): icons only in the shared style.** Sideways game over: four RowBtn icons (row `play-over-sideways`); sideways puzzle row: Hint, Show, Reset as icons and Previous/Next as the blue NavTri triangles (row `puzzle-sideways`; at 667x375 the steps join the triangles on a second row). Checked by gate 172 (TC-R237a-d; CONTROL-RECORD e6aeb3ac, 24 of 47 red on the tree before). |
 | Scan (setup sheet's "📷 Scan with camera", "🖼 Upload a photo") | Q30 redraws Scan (its own job). |
 | Review list | Q25 redraws it; its row is "?" (icon) and **"⚡ Analyze game"** (a start button, words kept). |
 

@@ -1,0 +1,14 @@
+diff --git a/firestore.rules b/firestore.rules
+index 21391555..594782f1 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -243,7 +243,8 @@ service cloud.firestore {
+         && (request.resource.data.picture == null
+             || (shortStr(request.resource.data.picture, 200) && request.resource.data.picture.matches('feedback/' + me() + '/.*')))
+         && request.resource.data.status == 'open';
+-      allow read, update, delete: if false;
++      allow read: if signedIn();
++      allow update, delete: if false;
+     }
+ 
+     // Everything else: denied (rules deny by default; written out so nobody wonders).

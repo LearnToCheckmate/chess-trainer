@@ -27,6 +27,7 @@
 // CONTROL-RECORD: dbc3abc6 2026-12-01 total=7 red=3 scope=pairs:the-brilliant-rule-does-not-grade-famous-brilliant-moves-brilliant-2026-11-19--554 how=break an-attacked-piece-counts-as-lost (clause E without the safe-square test): TC-R490c's three famous moves red
 // CONTROL-RECORD: dbc3abc6 2026-12-01 total=7 red=3 scope=pairs:the-brilliant-rule-does-not-grade-famous-brilliant-moves-brilliant-2026-11-19--554 how=break the-piece-left-is-priced-net: TC-R490b's three 21.Rxa8 lines red
 // CONTROL-RECORD: bfadcbc3 2026-12-01 total=34 red=22 scope=env:CT_SRC=chess.jsx-of-a4182f6e-md5-7c9b0ced4ccc how=#554 B3, the gate as committed at bfadcbc3 (TC-R490f re-pinned to the 64 MB re-recording of kunal-40-evals.json (21 Brilliants at this tree)) run with CT_SRC = the tree before the take test (a4182f6e's chess.jsx), on the new recording - TC-R490f red on both lines (the checker line and the re-pinned 21-with-7...Nxe5-gone line: 7...Nxe5 Brilliant and 10...Bxa2 absent at that tree), 22 red as on the 16 MB recording; this tree 34 pass / 0 fail
+// CONTROL-RECORD: adb76d37 2026-12-01 total=38 red=3 scope=env:CT_SRC=chess.jsx-of-04dd9174-md5-ed8c208ce1c2 how=#554 B3 item 69, the gate as committed at adb76d37 against the tree before the Q11 rule (04dd9174's chess.jsx): the three TC-R490h lines red - 35...Qxc7 Brilliant, 16.exf4 Brilliant, 6...Bxf2+ Great; every other line green
 const L=require('../lib');
 const E=require('../engine-extract.js');
 const M=require('../measure-brilliant-554.js');
@@ -148,4 +149,19 @@ L.run(async()=>{
    const e2=N&&gradeEntry(Object.assign({},N,N.asSecond));const g2=e2&&e2.r.gate;
    L.say(!!e2&&e2.r.cls.label==='Brilliant'&&g2.lossWin<8.2096,'TC-R510a and when 20.Bxg6 is the engine\'s first line (the depth-23 numbers, loss '+(g2&&g2.loss)+', lossWin '+(g2&&g2.lossWin)+'): still Brilliant ('+(e2&&e2.r.cls.label)+')',pick(g2));
    L.say(!!g&&g.ok===true&&E.brilGiveTxt(g,false)===N.give&&(!has('brilClaimCheck')||E.brilClaimCheck(e.pos,e.m,g,null).give),'TC-R510a the Brilliant sentence it is shown with, checked on the board: "'+(g?E.brilGiveTxt(g,false):'')+'"');}
+  // ── i. THE Q11 RULING'S THREE NAMED CASES (#554 B3, item 69; docs/run-answers orchestrator-B15-Q11-RULING-2026-12-01) ──────────────
+  // Each graded as the app grades a review ply - its game replayed, gradeHist over the game's own numbers (gates/fixtures/q11-named-
+  // brilliant-cases.json: the app's engine, depth 16, Hash 64) - and held to Chess.com's grade on the Brilliant question:
+  //   174331795882 35...Qxc7 (Chess.com Good): the queen takes the rook that attacked it and is taken back while a better move kept it - not Brilliant
+  //   184628225358 16.exf4 (Chess.com Great): the queen left on d1 is a queen trade offered (exf4 hits the g5 queen) - not Brilliant, Great
+  //   185887758904 6...Bxf2+ (Chess.com Brilliant, his own): a check is not asked the take test - Brilliant
+  {const Q=require('../fixtures/q11-named-brilliant-cases.json').games;
+   const gradeQ=(gid)=>{const G=Q[gid];const R=E.loadSANs(E.parsePGN(G.pgn));const i=R.plies.findIndex((p,k)=>(Math.floor(k/2)+1+(k%2?'...':'.')+p.san)===G.ply);if(i<0)return null;
+     const evW=G.ev.map(x=>x[0]),ev2W=G.ev.map(x=>x[1]),bU=G.ev.map(x=>x[2]),aU=G.ev.map(x=>x[3]);const h=E.gradeHist(R,evW,bU,i);
+     return E.sfGradePly(R.positions[i],R.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,false,h);};
+   const a=gradeQ('174331795882'),b=gradeQ('184628225358'),c=gradeQ('185887758904');
+   L.say(!!a&&!!b&&!!c,'TC-R490h PRECONDITION the three named plies replay from their games (35...Qxc7, 16.exf4, 6...Bxf2+)');
+   L.say(!!a&&a.cls.label!=='Brilliant','TC-R490h 174331795882 35...Qxc7 is not Brilliant, as Chess.com grades it (Good): the queen takes its attacker and is taken back while a better move kept it ('+(a&&a.cls.label)+')',a&&pick(a.gate));
+   L.say(!!b&&b.cls.label==='Great','TC-R490h 184628225358 16.exf4 is Great, as Chess.com grades it: the queen left on d1 is a queen trade offered, not a gift ('+(b&&b.cls.label)+')',b&&pick(b.gate));
+   L.say(!!c&&c.cls.label==='Brilliant','TC-R490h 185887758904 6...Bxf2+ is Brilliant, as Chess.com grades it: a check is not asked the take test ('+(c&&c.cls.label)+')',c&&pick(c.gate));}
 },'271-brilliant-claims-are-checked');

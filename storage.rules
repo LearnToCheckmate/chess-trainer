@@ -1,0 +1,26 @@
+rules_version = '2';
+// Chess Trainer - Cloud Storage security rules.
+//
+// #554 item 99 (jobs/feedback-relay-to-a-dead-file; the orchestrator's ruling orchestrator-B15-Q18-RULING-2026-12-01): the only thing the app
+// stores in Storage is the picture of the screen that goes with a feedback note, under feedback/{uid}/{file}. A signed-in player may only
+// CREATE a file in their OWN folder, a PNG or SVG under 5 MB; nobody may read, list, overwrite or delete one from the app. The pictures are
+// read in the Firebase console (Storage > feedback), which bypasses these rules. Everything else is denied.
+//
+// NOT DEPLOYED BY ANY BUILD RUN. Kunal publishes it himself in the Firebase console (Storage > Rules), or with
+//   firebase deploy --only storage
+// on his own machine. Until he has, the app's send stays off (chess.jsx FB_CLOUD_SEND = false).
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /feedback/{uid}/{file} {
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|svg\\+xml)');
+      allow read, update, delete: if false;
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

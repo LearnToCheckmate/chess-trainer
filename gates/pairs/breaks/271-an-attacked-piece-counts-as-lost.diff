@@ -1,11 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index f2a4187f..09d3f803 100644
+index c9e74045..cb3d87d9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3103,5 +3103,5 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
+@@ -3171,7 +3171,7 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
+     let land=sacLand;
      if(r3.inChk)land=0;                                   // D
      // E, #554 B3 (q25 pick B): a piece that could be won where it stood counts as already lost only when it had no safe square
 -    if(originPre>=3&&gapWin<BRIL_A){escape=brilHasEscape(pos,pl);if(!escape)land=0;}
 +    if(originPre>=3&&gapWin<BRIL_A){escape=brilHasEscape(pos,pl);land=0;}
-     // T, #554 B3 (item 83): the piece on the landing square is given only if the opponent can take it without losing more than it wins
-     if(land>=2){const tf=brilTakeFree(r3.g2,pl.tr,pl.tc);if(!tf.free){take={sq:rc2sq(pl.tr,pl.tc),won:tf.won,back:tf.back};land=0;}}
+     /* #554 B3, item 69 (the Q11 ruling's named case 174331795882 35...Qxc7, which Chess.com grades Good): a piece that could be won where it
+        stood AND had a safe square, and that TAKES THE PIECE THAT ATTACKED IT, is an exchange - the attacker for the attacked - and counts as a
+        sacrifice only when it is at least as good as the next best move. 35...Qxc7 takes the rook that attacked the queen and is taken back by

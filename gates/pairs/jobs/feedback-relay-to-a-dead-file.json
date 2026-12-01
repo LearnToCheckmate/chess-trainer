@@ -1,0 +1,23 @@
+{
+ "job": "feedback-relay-to-a-dead-file",
+ "about": "Gate 298 (TC-R539a..e), the orchestrator's ruling B15-Q18: the feedback sheet's send keeps the device's last 50 and, in the shipped build (FB_CLOUD_SEND false), calls nothing; CTCloud.fbDoc builds the document the rules allow; firestore.rules lets the signed-in owner only CREATE feedback/{id} and storage.rules only create in their own feedback/{uid}/. NOT COVERED: the real Firestore and Storage writes (they need Kunal's publish of the rules; rules-test/firestore.rules.test.js carries the emulator cases); the flag-on path is the test-only trial CT_G298_FLAG=on, run outside these pairs.",
+ "gate": "gates/regress/298-feedback-goes-to-firestore-behind-a-flag.js",
+ "env": {},
+ "checks": ["TC-R539[a-e] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761 and the rules text", "match": "TC-R539"}
+ ],
+ "breaks": [
+  {"name": "the-send-switched-on", "patch": "breaks/554-q99-the-send-switched-on.diff",
+   "why": "the shipped build sends notes to Firestore before Kunal has published the rules",
+   "mustFailIn": ["kunal761 and the rules text"]},
+  {"name": "the-device-keeps-every-note", "patch": "breaks/554-q99-the-device-keeps-every-note.diff",
+   "why": "the device no longer caps its notes at the last 50",
+   "mustFailIn": ["kunal761 and the rules text"]},
+  {"name": "the-rules-let-a-player-read-feedback", "patch": "breaks/554-q99-the-rules-let-a-player-read-feedback.diff",
+   "why": "firestore.rules lets any signed-in player read every feedback note",
+   "mustFailIn": ["kunal761 and the rules text"]}
+ ],
+ "timeoutSec": 600
+}

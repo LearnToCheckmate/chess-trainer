@@ -3038,3 +3038,22 @@ As a player reading a lesson note that does not fit its box, a tap on the small 
 *Added #554 B2, jobs/sideways-play-moves-panel-transport-buttons-are-30-tall-with-a-30-tap-2026-11-25 (filed by #553 seat B2).*
 As a player with the phone sideways, a tap on or just beside the First, Previous, Next or Last move buttons under the move list steps the game; each takes a tap over at least 44 points of height though it is drawn 30 tall, and the rail and the board do not move.
 - At 812x375, 730x375, 844x390 and 667x375, in a game against the computer and in Pass & Play, each of the four buttons takes a tap over at least 44, and a tap just above or below one steps. (TC-R471a..c)
+
+
+### US-R261 Review shows the best three lines and the idea behind each, as cards
+*Added #554 B3, jobs/review-shows-the-best-three-lines-and-their-ideas-as-line-cards-2026-12-01 (his card 100, pick A). Built in the reading that removes nothing, pending his word: the cards come with the engine line, under it in the review band.*
+As a player reviewing a game with the engine line on, I see the engine's best three lines of the position on screen as cards - each with its rank, its first move and score, the line, and one sentence on its idea read off the line - and the board shows their first moves as numbered arrows; a tap plays a line on the board, and the solid triangles step it with a note at each move. The board does not shrink or move.
+- With the engine line off, no cards and no numbered arrows. (TC-R538a)
+- With it on, three cards ranked 1-3, each with a score, a line of four to six moves and an idea that starts with its own first move. (TC-R538b)
+- Three numbered arrows on the board. (TC-R538c)
+- The board's width and top are unchanged. (TC-R538d)
+- A tap plays line 1; the triangles step it on and back, a note per move. (TC-R538e)
+
+### US-R262 While a move's explanation is still coming, a button shows the eval graph in its place
+*Added #554 B2, jobs/review-a-small-switch-shows-the-eval-graph-in-place-of-a-coming-explanation-2026-11-20 (his comment on Q50; q4; q12 A, 1 Dec 2026).*
+As a player reviewing a game, when a Brilliant or Great move's explanation is still coming, I can tap a graph button to see the eval graph in the explanation's box instead, and tap it again for the words; the words stay the default. The button is on the bottom row where seven buttons fit at 44 wide (364 wide and up), and in the explanation box's corner below that; it goes when the explanation is final.
+- The button is there while the explanation is coming: on the bottom row as one of seven, 44 wide or more, 6 apart (364 and up), or in the box's corner (under 364). (TC-R540a)
+- Before any tap, the words. (TC-R540b)
+- One tap: the graph in the box, the words hidden, the review not jumped. (TC-R540c)
+- Another tap: the words again. (TC-R540d)
+- Once the explanation is final, the button is gone and the row is six again. (TC-R540e)

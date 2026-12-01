@@ -309,7 +309,20 @@ const WALK_EXCUSE={
      bundle; the final run at 10:57Z read DSK 375.03 -> 341 at t=244286..245743). Before the fit loop stayed off while analysing, that
      re-import painted the 192 floor and grew back past 341, so the sampler never read it. It may go down to that settled review board and
      NO lower. No shrink excusal at 375x812, where the review board settles at the full 375. */
-  DSK:{shrinkFloor:{kunal:341.03-TOL}},
+  /* #554 B3 (gate 15's se walk reds, fallout of the batch-15 queue): AT 320x568 (se, walked only when CT_G15_GEOS names it - the pairs
+     file and a seat's check, not the suite's default) DSK's shrink is BOUNDED at 280, MEASURED per frame on the DSK card alone (lead head
+     b6a8b00e, trial 104dce2882ad, 1 Dec): lesson 320, Puzzles 320, then the game against the computer 320 -> 296 -> 280 in 32ms and held
+     there for its 12 s (a game's board between two player bars at 320x568 - a legitimate size of another screen), then the review
+     import: the waiting screen, and the review summary's board at 265.03 (Review's settled board at 320x568, as 341.03 is at 375x679),
+     then the moves view at 320. With the floor at 280 the walk read 320 -> 265 (t=405918 ms on, the review summary), so the bound is
+     Review's settled board: it may go down to 265.03 and NO lower.
+     THE GAME'S 320 -> 296 -> 280 IS NOT ONE SCREEN'S SETTLED SIZES: measured per frame, Play's own board paints 320 (page over 28) and 296
+     (over 4) before the fit loop settles it at 280, about 28ms - a board jump on entering a game that has moves, which origin/main 939d00d3
+     paints the same way (so it predates #554). This floor hides nothing the shrink check could see: the check samples steady frames, so
+     its se red was the lesson's 320 baseline against Play's settled 280 and the summary's 265, never the jump. The jump is
+     jobs/play-entry-paints-two-frames-before-its-fit-loop-shrinks-the-board-at-320x568-2026-12-01, and the frame recorder above notes it
+     as a cleared transient. */
+  DSK:{shrinkFloor:{kunal:341.03-TOL,se:265.03-TOL}},
   /* SPD, MEASURED (07:32Z run): SCROLL earned - it ends on the Puzzles road, which scrolls by design (1115.6px at 375x812, still over at
      the end of the record because the road is its last screen: the SPD-10 glow check). No shrink: it paints one board, the stored game. */
   SPD:{scroll:'it ends on the Puzzles road, which scrolls by design (measured 25 Nov, see above)'},
@@ -864,3 +877,4 @@ L.run(async()=>{
 // SELECTOR-OPENED: ask-card control=fb7bfc7 round 5: Q's queue-length line also counts the cards by their mode badges; c15 renamed the hook and drew three cards in the empty queue, red
 // SELECTOR-OPENED: rec-cap-done reading=presence round 5: M5b requires the Hide control by this hook before M6/M7 read or tap it, M7's own absence check reads rec-cap (#451, not this pair), and the block is NOT RUN since a29 (MANUAL_CARD null), so no line reads the hook on any bundle today
 // CONTROL-RECORD: d71d2831 2026-11-25 total=56 red=1 scope=trial:34084b86698a how=#553 B1, the split's control for this half: e370bd84 with gates/pairs/breaks/g15-wait-fit-stops-on-a-negative-room.diff (the waiting screen's fit stops at |room|<=2 again) - reds 'kunal: no card leaves the page scrolling' (EXP at 375x679, 20px, 16372 ms) and nothing else; the same tree unbroken (1982df233185) read 56/0 in 487.2 s, 19:17-19:25Z
+// CONTROL-RECORD: 1b94a61e 2026-12-01 total=46 red=1 scope=env:CT_G15_GEOS=se how=#554 B3 gate 15's se walk reds: DSK's se shrink floor (WALK_EXCUSE DSK se 265.03) switched off by the measurement switch CT_G15_NO_EXCUSE=DSK on trial 26d29c99d750 (lead 1b94a61e) - 'no board shrinks inside a card' red (DSK 320 -> 280, the game's settled board); with the floor 46/0

@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index a394963b..9e7ed0a0 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10664,7 +10664,7 @@ function AppMain(){
+      was moving stayed painted on the new ply's board for good (measured: the Opera Game at 6...Nf6, Best, Next 1.2s later - a second white queen
+      on b3 over 7.Qb3; his king on d2 is the same leftover). Every place the token is bumped now also takes the glide piece and its hidden source
+      square away. Gate 296 TC-R537a..c. */
+-  useEffect(()=>{bestLineTokenRef.current++;setAnim(null);setSlideFromHide(false);setBestLineBoard(null);setBestLineSan('');setBestSay('');setPlayWhy('');setAnaMode(false);setAnaHist([]);_engRestore();},[ply]);
++  useEffect(()=>{bestLineTokenRef.current++;setBestLineBoard(null);setBestLineSan('');setBestSay('');setPlayWhy('');setAnaMode(false);setAnaHist([]);_engRestore();},[ply]);
+   useEffect(()=>{if(!anaMode)setAnaFwd([]);},[anaMode]);   // #553: the stepped-past moves belong to one analysis board
+   /* #548 item (109): ENTER the analysis board once the one-position review is on screen. Declared AFTER the [ply] effect above on
+      purpose: that one turns analysis off on every ply change, and setPly(0) is one, so this must run later in the same flush. */
