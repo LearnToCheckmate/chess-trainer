@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions DEPEND on that branch: the coach sentence at every ply is written from the review's grades.
 // gates/regress/120-coach-sentence-fits-portrait.js - TC-R118 (US-R03 clause), THE COACH SENTENCE FITS ITS BOX AT EVERY PLY, 375 WIDE.
 //
 // WHY [#550 round-4 suite]: TC-R118 was block U of gates/regress/22-engline-recovery.js (#550 item (55), jobs/the-coach-sentence-is-

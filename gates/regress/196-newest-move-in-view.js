@@ -1,3 +1,4 @@
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions DEPEND on that branch: drill analysis lists the engine's best line beside the moves he plays.
 // gates/regress/196-newest-move-in-view.js - EVERY MOVE LIST KEEPS THE NEWEST MOVE IN VIEW; DRILL ANALYSIS LISTS THE MOVES HE PLAYS
 // #553, batch 14 entry 28, jobs/every-move-list-keeps-the-newest-move-in-view-and-drill-analysis-lists-your-moves-2026-11-19, story US-R206,
 // cases TC-R294..TC-R297. Amber flags/amber-553-drill-analysis-moves.

@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: it measures the feedback sheet.
 // gates/regress/258-feedback-sheet-copy-is-44.js - THE FEEDBACK SHEET'S COPY BUTTON MEETS THE 44 FLOOR AND THE SHEET STILL FITS. TC-R462a..b.
 //
 // WHY [#554; jobs/app-audit-findings-2026-11-11, finding AUD-H18 (P3)]. The audit of 11 Nov measured the feedback sheet's close at 30x30 and

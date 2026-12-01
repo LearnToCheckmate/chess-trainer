@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: it measures the review board's size frame by frame after a move.
 // gates/regress/135-review-board-holds-its-size.js - THE REVIEW BOARD KEEPS ONE SIZE AFTER A MOVE. US-R143 / TC-R211a..d.
 //
 // WHY [#550, Kunal 12 Nov, Review on his computer: "Every time I click on the next move button at the bottom right, the board keeps

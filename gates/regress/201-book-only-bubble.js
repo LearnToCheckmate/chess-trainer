@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: every ply is a book ply, so no engine grade enters the bubble it reads.
 // gates/regress/201-book-only-bubble.js - THE REVIEW SUMMARY'S SPEECH BUBBLE IS HONEST ABOUT A GAME THAT NEVER LEFT THE OPENING BOOK.
 // #553, batch 14 entry 38, jobs/a-review-of-a-book-only-game-says-the-key-moments-below-show-where-it-turned-and-there-are-none-2026-11-19,
 // story US-R211, case TC-R301. Amber flags/amber-553-book-only-bubble-not-lost.

@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: it measures board widths in the installed app.
 // gates/regress/253-short-boards-full-width-in-the-home-screen-app.js - ON A SHORT PHONE'S HOME SCREEN APP, REVIEW AND PASS & PLAY GIVE THE
 // BOARD THE FULL WIDTH; PHONES WITH A HOME INDICATOR KEEP THEIR BOTTOM BAND. TC-R460a..f, US-R174.
 //

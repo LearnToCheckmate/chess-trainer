@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: it measures the review board on tablets.
 // gates/regress/270-ipad-landscape-review-between-the-strips.js - IN THE INSTALLED APP ON A TABLET HELD SIDEWAYS, REVIEW'S BOARD SITS BETWEEN
 // THE STATUS BAR AND THE BOTTOM STRIP, WITH NO PAGE SCROLL; A PHONE HELD SIDEWAYS KEEPS ITS FULL-HEIGHT BOARD. TC-R467a..c.
 //

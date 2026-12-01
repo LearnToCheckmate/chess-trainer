@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: it measures the games list page and box.
 // gates/regress/164-review-list-fixed-page.js - THE REVIEW GAMES LIST: SINCE #553 THE PAGE SCROLLS AS ONE AND THE GAMES BOX IS NO SCROLLER. TC-INV-08w.
 // RE-PINNED AT #553 B1 [jobs/the-review-list-scrolls-the-whole-page-or-the-list-under-a-fixed-top-decided-on-the-desk-with-pictures-first-2026-
 // 11-22]: Kunal picked 'whole-page' on Desk card 69 (4:08pm EST Mon 23 Nov 2026), which REVERSES the q45 fixed page this gate was written for, so

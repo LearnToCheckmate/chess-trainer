@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: it measures board sizes on each screen.
 // gates/regress/128-board-as-big-as-the-screen.js - THE BOARD IS AS BIG AS THE SCREEN ALLOWS, SIDEWAYS ON EVERY SCREEN AND ON THE ONLINE GAME
 // UPRIGHT. US-R136 / TC-R204a..d.
 //

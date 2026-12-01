@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: it reads the puzzle button row.
 // gates/regress/267-puzzle-row-the-same-five-every-time.js - THE PUZZLE BUTTON ROW IS THE SAME FIVE BUTTONS EVERY TIME: SOLVED, HINT AND SHOW
 // ARE SWITCHED OFF AND RESET STAYS LIVE. TC-R464a..c.
 //

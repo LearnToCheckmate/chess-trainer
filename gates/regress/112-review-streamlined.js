@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: it measures the review layout (board, move list, toolbar) at one ply, not any engine number.
 // gates/regress/112-review-streamlined.js - THE STREAMLINED REVIEW: BOARD EDGE TO EDGE, THE MOVE LIST UNDER IT, A BOTTOM TOOLBAR. TC-R192a..e, US-R125.
 //
 // WHY [#550, answer a21 of directOpening_2026_11_11_batch10; Kunal on the Desk, B10-Q21: "Option B: the move list under the board";

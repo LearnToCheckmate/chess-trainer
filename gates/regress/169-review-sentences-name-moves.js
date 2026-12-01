@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions DEPEND on that branch: every sentence it checks is written from the review's engine analysis.
 // gates/regress/169-review-sentences-name-moves.js - THE REVIEW'S SENTENCES NAME WHAT THE MOVES DO. US-R163 / TC-R234a..n.
 //
 // WHY [batch 13, jobs/review-sentences-name-what-the-moves-do-2026-11-12, the remainder: docs/hint-audit-2026-11-12 HEX-R-02, -06, -07, -08

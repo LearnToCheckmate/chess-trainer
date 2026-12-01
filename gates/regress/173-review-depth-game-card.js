@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions DEPEND on that branch: it runs a review at the picked depth.
 // gates/regress/173-review-depth-game-card.js - THE THREE ROW GAME CARD, ITS DEPTH BUTTON AND MENU, AND A REVIEW AT THE PICKED DEPTH. TC-R242a..h, US-R170.
 //
 // WHY [batch 13; jobs/review-depth-per-game-on-the-new-game-card-2026-11-15; decisions/review-depth-is-picked-per-game-with-a-chip-and-a-row-

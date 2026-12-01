@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: it measures the board while an import is analysing, not the analysis.
 // gates/regress/243-no-review-board-under-its-own-size-on-a-re-import.js - A NEW IMPORT WHILE A REVIEW IS STILL IN STATE NEVER PAINTS A BOARD
 // UNDER THE WAITING SCREEN'S OWN SIZE, ON ANY FRAME. TC-R441; US-R254.
 //

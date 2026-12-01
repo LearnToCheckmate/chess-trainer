@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions DEPEND on that branch: it toggles the live engine line and measures the board around it.
 // gates/regress/209-engine-line-toggle-at-360.js - AT 360x640 THE ENGINE LINE MOVES NOTHING ON THE BOARD, AND LEAVING ANALYSIS TURNS IT OFF.
 // US-R219 / TC-R333..334.
 //

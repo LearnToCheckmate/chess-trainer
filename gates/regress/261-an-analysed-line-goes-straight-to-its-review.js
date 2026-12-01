@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions DEPEND on that branch: its first Analyze runs a fresh analysis whose waiting screen it asserts (the second takes the cache).
 // gates/regress/261-an-analysed-line-goes-straight-to-its-review.js - A LINE OR GAME WHOSE ANALYSIS IS ALREADY CACHED OPENS ITS REVIEW WITH NO
 // WAITING SCREEN AND NO OTHER BOARD IN BETWEEN, ON ANY FRAME. TC-R484..TC-R486 (US-R254).
 //

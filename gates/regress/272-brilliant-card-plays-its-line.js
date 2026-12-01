@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: the line a solved card plays is stored on the card.
 // gates/regress/272-brilliant-card-plays-its-line.js - A SOLVED BRILLIANT CARD PLAYS ITS LINE OUT ON THE BOARD, ON ONE ROW: CARD ARROWS
 // AT THE ENDS, MOVE ARROWS INSIDE THEM, ANALYZE AND RESET, AND THE CIRCLED PLAY IN THE MIDDLE. US-R127 / TC-R511a..f.
 //

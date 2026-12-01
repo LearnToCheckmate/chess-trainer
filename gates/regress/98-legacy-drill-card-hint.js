@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: the hint is computed from the position, not searched.
 // gates/regress/98-legacy-drill-card-hint.js - A DRILL CARD SAVED WITH NO HINT GETS ITS OWN, NOT "LOOK FOR THE MOST FORCING". TC-R183a..b, US-R116.
 //
 // WHY [#550, item (89) of directOpening_2026_11_11_batch10; jobs/a-legacy-drill-card-with-no-stored-hint-shows-a-generic-look-for-the-

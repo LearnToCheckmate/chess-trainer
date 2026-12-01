@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: it measures the board between the player bars.
 // gates/regress/208-play-board-between-the-bars.js - AGAINST THE COMPUTER THE BOARD SITS BETWEEN ITS TWO PLAYER BARS, ON NEITHER. US-R218 / TC-R328..329.
 //
 // WHY [#553 B1, jobs/at-375x568-the-board-overlaps-the-top-of-the-bottom-player-bar-against-the-bot-2026-11-07]: #549's run notes filed, from

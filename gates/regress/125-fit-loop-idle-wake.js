@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: it measures the board fit after a transient overflow.
 // gates/regress/125-fit-loop-idle-wake.js - A TRANSIENT OVERFLOW THAT ENDS WITH NO RE-RENDER NO LONGER LEAVES THE BOARD SHRUNK. US-R133 / TC-R201a..c, TC-R401 (se, with CT_G125_GEOS).
 //
 // WHY [#550 item (91), jobs/a-transient-overflow-that-ends-without-a-re-render-leaves-the-board-shrunk-on-tall-phones-2026-11-07, #549's

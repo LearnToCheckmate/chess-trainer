@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: it reads the bundled famous-game Brilliants and their tags, with no search.
 // gates/regress/168-brilliant-famous-games.js - THE BRILLIANT LIBRARY'S FAMOUS-GAMES SHELF, AND THE KINDS THAT READ THE LINE. US-R162 / TC-R233a..m.
 //
 // WHY [batch 13, jobs/brilliancy-library-and-motif-coverage-2026-09-23; Kunal, 23 Sep 2026: "we might also want to give a whole set of

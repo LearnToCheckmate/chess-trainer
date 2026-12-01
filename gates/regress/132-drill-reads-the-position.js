@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: the hint and verdict are read from the position by concreteRead, not from a search.
 // gates/regress/132-drill-reads-the-position.js - THE MISTAKES DRILL'S HINT AND VERDICT SAY WHAT IS IN THE POSITION, AND A SOLVED CARD
 // KEEPS RESET. US-R140 / TC-R208a..d.
 //

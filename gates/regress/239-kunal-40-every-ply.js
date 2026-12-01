@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: the engine output for the forty games is recorded and seeded, so no search decides what it asserts.
 // gates/regress/239-kunal-40-every-ply.js - THE REVIEW'S CONTENT HOLDS ON EVERY PLY OF FORTY OF HIS OWN GAMES. US-R246 / TC-R420..424.
 //
 // WHY [#553 B3, jobs/widen-the-input-space Part 1 and Part 2 (corpusChoice: settled 18 Sep, docs/fixtures-kunal-40)]: the review lane was

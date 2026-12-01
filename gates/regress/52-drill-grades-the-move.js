@@ -1,3 +1,4 @@
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: its fixture's equality needs no engine (its own header says why).
 // regress/52-drill-grades-the-move.js   TC-R147 (US-R108): the mistakes drill must GRADE the move the player
 // actually made, not string-match it against the one move it stored.
 //

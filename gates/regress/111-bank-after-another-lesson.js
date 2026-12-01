@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: it plays a lesson line and reads the banking note: no engine search enters what it asserts.
 // gates/regress/111-bank-after-another-lesson.js - ANOTHER LESSON UNLOCKS A SECOND BANK TODAY; A CLEAN HINTS-ON RUN OFFERS "BANK IT". TC-R191a..d, US-R124.
 //
 // WHY [#550, answer a33 of directOpening_2026_11_11_batch10; Kunal on build__1794388896663-q33, 11 Nov 2026: "build both. Finishing a

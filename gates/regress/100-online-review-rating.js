@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: it compares the ratings on the review summary with the player bars, which come from the game record, not from any search.
 // gates/regress/100-online-review-rating.js - THE REVIEW OF AN ONLINE GAME SHOWS THE RATINGS THE PLAYER BARS SHOW. TC-R57 (US-R46).
 //
 // WHY [#550, item (93) of directOpening_2026_11_11_batch10; jobs/played-game-review-shows-no-rating-though-the-app-holds-one-2026-09-28].
