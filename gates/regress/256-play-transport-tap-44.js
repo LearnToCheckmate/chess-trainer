@@ -16,7 +16,7 @@
 //  TC-R471b each button's tap height is at least 44 and the rows that answer as it are one unbroken run containing its drawn box.
 //  TC-R471c a real tap 4 below the drawn bottom edge of Previous move steps back one move (the panel's 'Move n/m' reading changes), a real tap 6 above
 //           the drawn top edge of Next move steps forward again to LIVE, and the board's top and width are the same before and after.
-// CONTROL-RECORD: (written after the control run; see the commit that adds it)
+// CONTROL-RECORD: 1a6f7234 2026-12-01 total=73 red=40 scope=trial:96c417628f2c how=#554 B2, the tree before the fix (no tap area on the four buttons, the sideways-with-graph panel a 30-tall scroller): the TC-R471b tap-height lines red at all four sideways geometries in both states (31 rows in the graph panel, the drawn 30 plus a border pixel in Pass and Play) and the TC-R471c step-back lines red; on the fix ebe3967aa058 73/0
 const L=require('../lib');const P=require('../drive/play');
 const PORT={w:375,h:730,safe:''};
 const ALL={'812x375':{w:812,h:375},'730x375':{w:730,h:375},'844x390':{w:844,h:390},'667x375':{w:667,h:375}};
