@@ -1449,6 +1449,20 @@ const ALL_GEOS=['se','kunal730','short375'];
 const GEOS=process.env.CT_INV_GEOS?process.env.CT_INV_GEOS.split(','):ALL_GEOS;
 
 L.run(async()=>{
+  /* TC-INV-12b [#554 item 116 and the half of jobs/gate-11-and-26-practice-pins-are-insensitive-to-the-430-defect-2026-09-30 left at #554
+     n40]: the ROW_PIN for a lesson screen infers a wrap from a COUNT of control rows and none of this file's geometries is a no-headroom one,
+     so the lesson moves line is read by its own height at 320x540 - the geometry gate 11's TC-LS-046b uses - at the demo's end, where the
+     whole line is in it. CT_INV_ONLY_12B=1 runs this block alone (its control runs). */
+  {const b=await L.launch({geo:{w:320,h:540,safe:''},name:'inv-12b-320x540',store:{}});
+    try{await b.open();await LS.states['demo-end'](b);await b.settle(600);
+      const mh=await b.page.evaluate(()=>{const r=document.querySelector('[data-ct="lesson-moves-line"]');if(!r)return null;const q=r.getBoundingClientRect();
+        const tops=[...new Set([...r.querySelectorAll('[data-lm-ply]')].map(e=>Math.round(e.getBoundingClientRect().top)))];
+        return {h:Math.round(q.height*10)/10,n:r.querySelectorAll('[data-lm-ply]').length,tops,sw:r.scrollWidth,cw:r.clientWidth};});
+      L.say(!!mh&&mh.n>=8&&mh.sw>mh.cw,'320x540 lesson-demo: TC-INV-12b PRECONDITION the lesson moves line was found with the whole line in it ('+(mh&&mh.n)+' moves) and wider than its box ('+(mh&&mh.sw)+' > '+(mh&&mh.cw)+')',mh);
+      L.say(!!mh&&mh.h<=32&&mh.tops.length===1,'320x540 lesson-demo: TC-INV-12b the lesson moves line is ONE line at a no-headroom geometry ('+(mh&&mh.h)+'px, ceiling 32; its moves on '+(mh&&mh.tops.length)+' row(s))',mh);
+    }catch(e){L.say(false,'320x540 lesson-demo: TC-INV-12b the run reached the demo end ('+String(e).slice(0,140)+')');}
+    await b.browser.close();}
+  if(process.env.CT_INV_ONLY_12B){L.note('!! CT_INV_ONLY_12B - TC-INV-12b alone, NOT a coverage run');return;}
   if(process.env.CT_INV_GEOS) L.note('!! CT_INV_GEOS='+process.env.CT_INV_GEOS+' - GEOMETRY-NARROWED RUN, NOT full coverage. '+GEOS.length+' of '+ALL_GEOS.length+' geometries.');
   /* THE SCREEN-WALK COVERAGE LEDGER AND ITS NEGATIVE CONTROL.
      Landed at the 2026-10-03 process burst from jobs/gate26-negative-control, which routes
@@ -1528,11 +1542,18 @@ L.run(async()=>{
       // MOVES row's wrap from a COUNT of control rows, which a wrap that keeps both chips in one flex line cannot move. So the
       // MOVES header row is read by its own HEIGHT - found as the grandparent of the Copy chip (moves-copy, #430's hook, not
       // this build's) - and must be one line: 23px measured at se, kunal730 and short375 on #549; two lines measure 46+.
-      if(name==='lesson-practice'){
-        const mh=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="moves-copy"]');const r=c&&c.parentElement&&c.parentElement.parentElement;
-          if(!r)return null;const q=r.getBoundingClientRect();return {h:Math.round(q.height*10)/10,w:Math.round(q.width),text:(r.innerText||'').replace(/\s+/g,' ').trim().slice(0,60)};});
-        L.say(!!mh&&/^MOVES\b/.test(mh.text),g+' '+name+': TC-INV-12 PRECONDITION the MOVES header row was found by the Copy chip and reads MOVES',mh);
-        L.say(!!mh&&mh.h<=30,g+' '+name+': TC-INV-12 the MOVES header row is ONE line ('+(mh&&mh.h)+'px, ceiling 30; two lines measure 46+) - the wrap #430 removed, asserted at its own height rather than inferred from the row count',mh);
+      // RE-KEYED [#554 item 116; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18, and the half of
+      // jobs/gate-11-and-26-practice-pins-are-insensitive-to-the-430-defect-2026-09-30 left at #554 n40]: on an upright phone the lesson's MOVES
+      // header row and its Copy chip are gone (Q28: the moves on ONE line under the board, Copy in the More sheet), so the row #430 wrapped no
+      // longer exists. What can wrap now is the moves line itself, and it is read by its own HEIGHT and by its moves' tops - on lesson-demo,
+      // the demo's END, where the whole line (ten moves) is in it and is wider than its box, so a line allowed to wrap would wrap. The same
+      // assertion at a NO-HEADROOM geometry (320x540) is TC-INV-12b, at the top of this file's run.
+      if(name==='lesson-demo'){
+        const mh=await b.page.evaluate(()=>{const r=document.querySelector('[data-ct="lesson-moves-line"]');if(!r)return null;const q=r.getBoundingClientRect();
+          const tops=[...new Set([...r.querySelectorAll('[data-lm-ply]')].map(e=>Math.round(e.getBoundingClientRect().top)))];
+          return {h:Math.round(q.height*10)/10,n:r.querySelectorAll('[data-lm-ply]').length,tops,sw:r.scrollWidth,cw:r.clientWidth};});
+        L.say(!!mh&&mh.n>=8&&mh.sw>mh.cw,g+' '+name+': TC-INV-12 PRECONDITION the lesson moves line was found with the whole line in it ('+(mh&&mh.n)+' moves) and wider than its box ('+(mh&&mh.sw)+' > '+(mh&&mh.cw)+')',mh);
+        L.say(!!mh&&mh.h<=32&&mh.tops.length===1,g+' '+name+': TC-INV-12 the lesson moves line is ONE line ('+(mh&&mh.h)+'px, ceiling 32; its moves on '+(mh&&mh.tops.length)+' row(s))',mh);
       }
       if(Object.prototype.hasOwnProperty.call(ROW_PIN,rk)){
         L.say(iv.rows.length===ROW_PIN[rk], g+' '+name+': the screen still presents the '+ROW_PIN[rk]+' side-by-side control rows it presented on #423 - pinned per screen because the headline assertion below is satisfied by an empty set, and a floor over the whole sweep had 14 rows of slack to hide a screen going silent in',

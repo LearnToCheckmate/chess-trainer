@@ -77,13 +77,18 @@ L.run(async()=>{
   // icon-only chips and short-phone fold gave the practice MOVES row headroom again at every geometry TC-LS-046 runs, so the ruling's control
   // label ('Copy every move of this game') stopped wrapping it there and TC-LS-046 stayed green over it. It still wraps the row at the two
   // no-headroom geometries the job's fix names, 375x520 and 320x540, so the same height is asserted there.
+  // RE-KEYED [#554 item 116; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18]: on an upright phone
+  // the MOVES header row and its Copy chip are gone (Q28: the moves on ONE line under the board, Copy in the More sheet), so what can wrap is
+  // the moves line itself. Read at the same two no-headroom geometries, at the demo's END, where the whole line is in it and wider than its
+  // box: its height and its moves' tops.
   for(const [name,g] of [['375x520',{w:375,h:520,safe:''}],['320x540',{w:320,h:540,safe:''}]]){
-    const b=await L.launch({geo:g,name:'lesson-'+name+'-practice-row',store:{}});await b.open();let ok=true;
-    try{await D.states['practice-m0'](b);await b.settle(600);}catch(e){ok=false;}
-    const mh=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="moves-copy"]');const r=c&&c.parentElement&&c.parentElement.parentElement;
-      if(!r)return null;const q=r.getBoundingClientRect();return {h:Math.round(q.height*10)/10,w:Math.round(q.width),text:(r.innerText||'').replace(/\s+/g,' ').trim()};});
-    L.say(ok&&!!mh&&/^MOVES\b/.test(mh.text),name+' practice-m0: TC-LS-046b PRECONDITION the MOVES header row was found by the Copy chip and reads MOVES',mh);
-    L.say(!!mh&&mh.h<=30,name+' practice-m0: TC-LS-046b the MOVES header row is ONE line at a no-headroom geometry ('+(mh&&mh.h)+'px, ceiling 30)',mh);
+    const b=await L.launch({geo:g,name:'lesson-'+name+'-moves-line',store:{}});await b.open();let ok=true;
+    try{await D.states['demo-end'](b);await b.settle(600);}catch(e){ok=false;}
+    const mh=await b.page.evaluate(()=>{const r=document.querySelector('[data-ct="lesson-moves-line"]');if(!r)return null;const q=r.getBoundingClientRect();
+      const tops=[...new Set([...r.querySelectorAll('[data-lm-ply]')].map(e=>Math.round(e.getBoundingClientRect().top)))];
+      return {h:Math.round(q.height*10)/10,n:r.querySelectorAll('[data-lm-ply]').length,tops,sw:r.scrollWidth,cw:r.clientWidth};});
+    L.say(ok&&!!mh&&mh.n>=8&&mh.sw>mh.cw,name+' demo-end: TC-LS-046b PRECONDITION the moves line was found with the whole line in it ('+(mh&&mh.n)+' moves) and wider than its box ('+(mh&&mh.sw)+' > '+(mh&&mh.cw)+')',mh);
+    L.say(!!mh&&mh.h<=32&&mh.tops.length===1,name+' demo-end: TC-LS-046b the moves line is ONE line at a no-headroom geometry ('+(mh&&mh.h)+'px, ceiling 32; its moves on '+(mh&&mh.tops.length)+' row(s))',mh);
     await b.close();
   }
   for(const [name,g] of [['320x568',{w:320,h:568,safe:''}],['360x640',{w:360,h:640,safe:''}],['375x667',{w:375,h:667,safe:''}],['375x730',L.GEOS.kunal730]]){
@@ -108,11 +113,14 @@ L.run(async()=>{
       // cheaper fix]: assert the MOVES header row's HEIGHT directly - one line, 23px measured at #548 at 320x568 and 375x730 -
       // rather than inferring the wrap from the board width, which has 24px of slack and stayed green against the pre-#430 label.
       // The row is found as the grandparent of the Copy chip (moves-copy is the chip's own hook from #430, not this build's).
-      if(st==='practice-m0'){
-        const mh=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="moves-copy"]');const r=c&&c.parentElement&&c.parentElement.parentElement;
-          if(!r)return null;const q=r.getBoundingClientRect();return {h:Math.round(q.height*10)/10,w:Math.round(q.width),text:(r.innerText||'').replace(/\s+/g,' ').trim()};});
-        L.say(!!mh&&/^MOVES\b/.test(mh.text),tag+': TC-LS-046 PRECONDITION the MOVES header row was found by the Copy chip and reads MOVES',mh);
-        L.say(!!mh&&mh.h<=30,tag+': TC-LS-046 the MOVES header row is ONE line ('+(mh&&mh.h)+'px, ceiling 30; two lines measure 46+) - the wrap #430 removed, asserted at its own height',mh);
+      // RE-KEYED [#554 item 116, Q28]: the MOVES header row and its Copy chip left the upright lesson; the moves are ONE line under the board,
+      // read at the demo's end (the whole line in it) by its height and its moves' tops.
+      if(st==='demo-end'){
+        const mh=await b.page.evaluate(()=>{const r=document.querySelector('[data-ct="lesson-moves-line"]');if(!r)return null;const q=r.getBoundingClientRect();
+          const tops=[...new Set([...r.querySelectorAll('[data-lm-ply]')].map(e=>Math.round(e.getBoundingClientRect().top)))];
+          return {h:Math.round(q.height*10)/10,n:r.querySelectorAll('[data-lm-ply]').length,tops};});
+        L.say(!!mh&&mh.n>=8,tag+': TC-LS-046 PRECONDITION the moves line was found with the whole line in it ('+(mh&&mh.n)+' moves)',mh);
+        L.say(!!mh&&mh.h<=32&&mh.tops.length===1,tag+': TC-LS-046 the moves line is ONE line ('+(mh&&mh.h)+'px, ceiling 32; its moves on '+(mh&&mh.tops.length)+' row(s))',mh);
       }
       L.say(!!m.board,tag+': the lesson board is on screen',m.board);
       // THIS ONE DOES NOT DISCRIMINATE, and it is kept only because it is true and explains the shape.
