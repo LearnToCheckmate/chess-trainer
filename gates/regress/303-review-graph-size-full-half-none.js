@@ -5,6 +5,7 @@
 // his answer to q14 (card 112, docs/run-answers orchestrator-B15-DESK-ANSWERS-Q12-TO-Q19-2026-12-01 part 3): "a setting so each player
 // chooses the graph's size: full, half or none"]. The menu's Evaluation graph row (menu-evalgraph) steps Full, Half, Off; it is stored as
 // ct_graphsize on the device, and the synced ct_evalgraph keeps following on/off so an account's 'off' still comes down (gate 145).
+//  f  the synced ct_evalgraph wins: '0' over a stored full or half is none; a stored none under '1' is full (TC-R544f).
 // WHAT IT ASSERTS, at kunal761, on the Opera Game's review at the start (where the graph has its full room):
 //  a  DENOMINATOR with ct_graphsize full the graph is drawn and at least 40 tall (item 115's start-of-review graph);
 //  b  half draws it at about half that height (40 to 60 per cent of full, never under 16);
@@ -27,6 +28,13 @@ L.run(async()=>{
   {const b=await L.launch({geo:'kunal761',name:'303-legacy',store:{ct_evalgraph:'0'}});let g=null;
     try{await b.open();g=await b.page.evaluate(()=>({gs:localStorage.getItem('ct_graphsize'),eg:localStorage.getItem('ct_evalgraph')}));}catch(e){}
     L.say(!!g&&g.gs==='none'&&g.eg==='0'&&H.full_eg==='1'&&H.half_eg==='1'&&H.none_eg==='0','kunal761: TC-R544d an old "off" starts at none, and the synced on/off follows the size ('+JSON.stringify(g)+', full '+H.full_eg+', half '+H.half_eg+', none '+H.none_eg+')',{g,H});
+    await b.browser.close();}
+  // TC-R544f [#554, found by gate 20 TC-R12b]: ct_evalgraph is the on/off an account syncs, so a '0' arriving on a device that already
+  // stored a size switches the graph off; and a stored 'none' under a synced '1' reads as full.
+  for(const [st,want,tag] of [[{ct_graphsize:'full',ct_evalgraph:'0'},0,'full+0'],[{ct_graphsize:'half',ct_evalgraph:'0'},0,'half+0'],[{ct_graphsize:'none',ct_evalgraph:'1'},1,'none+1']]){
+    const b=await L.launch({geo:'kunal761',name:'303-sync-'+tag,store:st});let h=null;
+    try{await b.open();await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,0);await b.settle(1200);h=await gh(b);}catch(e){L.note(tag+': '+String(e).slice(0,140));}
+    L.say(h!=null&&(want?h>=40:h===0),'kunal761: TC-R544f the synced on/off wins over a stored size ('+tag+': graph '+h+', want '+(want?'drawn':'none')+')',{st,h});
     await b.browser.close();}
   {const b=await L.launch({geo:'kunal761',name:'303-menu',store:{ct_graphsize:'full'}});const seen=[];
     try{await b.open();await M.states['menu-discover'](b);

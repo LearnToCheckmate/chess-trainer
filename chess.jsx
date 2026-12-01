@@ -6254,7 +6254,7 @@ function AppMain(){
      graphSize is 'full' | 'half' | 'none' (ct_graphsize, this device); evalGraph stays as the on/off every caller already reads, and ct_evalgraph
      (the synced key, SYNC_PREF_DEFAULT) keeps following it, so an account that turned the graph off still brings it down off. A device that
      has only ct_evalgraph starts at full (on) or none (off). */
-  const [graphSize,setGraphSize]=useState(()=>{try{const g=localStorage.getItem('ct_graphsize');if(g==='full'||g==='half'||g==='none')return g;return localStorage.getItem('ct_evalgraph')==='0'?'none':'full';}catch{return 'full';}});
+  const [graphSize,setGraphSize]=useState(()=>{try{/* #554 his q14: ct_evalgraph is the on/off an account syncs, so its '0' always wins (gate 20 TC-R12b, gate 303 TC-R544f); ct_graphsize keeps the size while the graph is on, and a stored 'none' under a synced '1' reads as full */const eg=localStorage.getItem('ct_evalgraph');if(eg==='0')return 'none';const g=localStorage.getItem('ct_graphsize');if(g==='full'||g==='half')return g;if(g==='none')return eg==='1'?'full':'none';return 'full';}catch{return 'full';}});
   const evalGraph=graphSize!=='none';
   const setEvalGraph=useCallback((f)=>setGraphSize(g=>{const cur=g!=='none';const nv=typeof f==='function'?f(cur):f;return nv?(g==='none'?'full':g):'none';}),[]);
   useEffect(()=>{try{localStorage.setItem('ct_graphsize',graphSize);localStorage.setItem('ct_evalgraph',graphSize==='none'?'0':'1');}catch{}},[graphSize]);
