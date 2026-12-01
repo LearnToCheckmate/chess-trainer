@@ -37,7 +37,11 @@ async function oneRun(name,opts){
   const why=ok?await whyFull(b):'';
   const eng=await b.page.evaluate(()=>(window.__engRec||[]).map(r=>({url:r.url,searches:r.searches})));
   const det=await b.page.evaluate(()=>{try{return localStorage.getItem('ct_engdet');}catch(e){return 'unreadable';}});
-  await b.close();return {ok,head,why,eng,det};
+  // #554 TC-R228g: the review itself - every ply's grade and loss, both sides' accuracy, and how the engine computed it (window.__ctReview)
+  const rv=await b.page.evaluate(()=>{const r=window.__ctReview;if(!r||!r.analysis)return null;const S=r.summary||{};
+    return {grades:r.analysis.map(a=>(a&&a.cls&&a.cls.label)||'-').join(' '),loss:r.analysis.map(a=>a&&a.loss!=null?Math.round(a.loss*1000)/1000:'-').join(','),
+      accW:S.w&&S.w.accuracy,accB:S.b&&S.b.accuracy,eng:r.engine?{path:r.engine.path,retried:r.engine.retried,abandoned:r.engine.abandoned,cached:r.engine.cached,depth:r.engine.depth}:null};});
+  await b.close();return {ok,head,why,eng,det,rv};
 }
 const timed=r=>{const out=[];for(const w of r.eng)for(const s of w.searches)if(!/^go depth /.test(s.go)||/movetime/.test(s.go))out.push(s);return out;};
 const gos=r=>{const out=[];for(const w of r.eng)for(const s of w.searches)out.push(s.go);return out;};
@@ -88,4 +92,15 @@ L.run(async()=>{
   L.say(/If \.\.\.Nxd7, 14\.Bxe7/.test(whys[0]||''),'TC-R228e PRECONDITION the ply-25 sentence carries its refutation: '+JSON.stringify((whys[0]||'').slice(0,90)),{why:whys[0]});
   L.say(whys.every(w=>w===whys[0]),'TC-R228e what the player reads is the same: the ply-25 sentence is byte-identical in all '+runs.length+' runs ('+new Set(whys).size+' distinct)',{distinct:[...new Set(whys)].map(w=>w.slice(0,120))});
   L.say(runs.every(r=>r.det==='1'),'TC-R228b every test run had ct_engdet = 1 seeded by the harness',runs.map(r=>r.det));
+  // ── TC-R228g [#554, jobs/under-concurrent-load-a-review-table-group-is-abandoned-and-three-plies-and-an-accuracy-differ-2026-11-07]:
+  // THE REVIEW ITSELF IS THE SAME UNDER LOAD. #549's run notes measured a table group abandoned under concurrent load and three plies
+  // plus White's accuracy (67.3 v 67.9) differing. #550 made an abandoned group stop the review instead (gate 110); what no gate in the
+  // ordinary suite asserted is that two reviews of one game, quiet and busy, are EQUAL. Every run above is a full fresh review of the
+  // Opera Game, so this compares them whole: each ply's grade and loss, and both accuracies, with no search abandoned in any run.
+  const rvs=runs.map(r=>r.rv);
+  L.say(rvs.every(v=>v&&v.eng&&v.eng.path==='pool'&&v.eng.cached===false&&v.grades.split(' ').length===34),'TC-R228g PRECONDITION every run ('+runs.length+') computed a fresh review on the worker pool, 34 plies graded: '+rvs.map(v=>v&&v.eng?v.eng.path+(v.eng.cached?'/cached':''):'none').join(','),{eng:rvs.map(v=>v&&v.eng)});
+  L.say(rvs.every(v=>v&&v.eng&&v.eng.abandoned===0),'TC-R228g no search was abandoned in any run, quiet or busy (abandoned per run: '+rvs.map(v=>v&&v.eng?v.eng.abandoned:'?').join(',')+'; retried: '+rvs.map(v=>v&&v.eng?v.eng.retried:'?').join(',')+')',{eng:rvs.map(v=>v&&v.eng)});
+  const r0=rvs[0]||{};const same=(v)=>!!v&&v.grades===r0.grades&&v.loss===r0.loss&&v.accW===r0.accW&&v.accB===r0.accB;
+  L.say(!!r0.grades&&rvs.filter((v,i)=>runs[i].arm==='quiet').every(same),'TC-R228g quiet machine: all '+quiet.length+' reviews are the same review - every grade and loss, White '+r0.accW+' and Black '+r0.accB,{quiet:rvs.filter((v,i)=>runs[i].arm==='quiet').map(v=>v&&[v.accW,v.accB,v.grades])});
+  L.say(!!r0.grades&&rvs.filter((v,i)=>runs[i].arm==='busy').every(same),'TC-R228g busy machine ('+ncpu+' cores spinning): all '+busy.length+' reviews equal the quiet one - accuracies '+rvs.filter((v,i)=>runs[i].arm==='busy').map(v=>v?v.accW+'/'+v.accB:'?').join(' ')+', '+rvs.filter((v,i)=>runs[i].arm==='busy'&&!same(v)).length+' differ',{busy:rvs.filter((v,i)=>runs[i].arm==='busy').map(v=>v&&[v.accW,v.accB,v.grades,v.loss])});
 },'166-engine-repeatable');
