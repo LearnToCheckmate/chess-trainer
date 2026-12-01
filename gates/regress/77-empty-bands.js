@@ -282,3 +282,4 @@ L.run(async()=>{
   L.note('    OVER 60px at 375x761 real (REPORTED, not asserted): '+over.length+' of '+table.length+(over.length?' - '+over.join(', '):''));
 },'77-empty-bands');
 // CONTROL-RECORD: 2eda297 2026-11-13 total=129 red=4 scope=trial:bccde4af4e6d how=#550 lead: t181, the tree before the brilliant drill took the goal reserve - TC-S07 drill brilliant asked/wrong/hint/solved red at 375x761 real (86.2px band at 587.8-674); with the reserve on phones >=740 tall (t183 d3fde42f0182) 129/0, gate 72 357/0, gate 123 21/0
+// CONTROL-RECORD: 14f5d9f3 2026-12-01 total=164 red=2 scope=trial:2718a3bff759 how=#554 n47 (the moves-ply0 promotion): pairs break 77-no-graph-at-move-0 (the Review band's graph not drawn at ply 0) - both promoted moves-ply0 lines at 375x761 real red (box and painted); main 939d00d3 is green on them too (37), so main is no control for this promotion

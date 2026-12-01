@@ -1,0 +1,14 @@
+{
+ "job": "eval-graph-into-the-band",
+ "about": "#554: gate 77 promotes review moves-ply0 (its whatIsLeft C): the largest empty band at 375x761 real is at most 60 (37 today). NOT covered: the analysis state's growth at 320x568 and 375x812 (part D, reported, not asserted).",
+ "gate": "gates/regress/77-empty-bands.js",
+ "checks": ["review moves-ply0 @375x761 real: (PROMOTED|PAINTED)"],
+ "build": "auto",
+ "situations": [
+  {"name": "375x761-real", "match": "@375x761 real"}
+ ],
+ "breaks": [
+  {"name": "no-graph-at-move-0", "patch": "breaks/77-no-graph-at-move-0.diff", "why": "the Review band's graph is not drawn at ply 0, so move 0 leaves a 73px empty band", "mustFailIn": ["375x761-real"]}
+ ],
+ "timeoutSec": 3600
+}
