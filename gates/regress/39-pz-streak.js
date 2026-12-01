@@ -36,6 +36,7 @@
 // CONTROL-RECORD: 5e332e7 2026-11-06 total=155 red=6 scope=trial:8a52b0ceaa57 how=#549 item (37) control ncB: the rank-up Continue does nothing - TC-PZ-RANKUP layer-gone and verdict-on-top lines red at all three
 // CONTROL-RECORD: 2e50b37 2026-11-06 total=221 red=2 scope=full how=#549 item (25) A3-R2 pre-fix bundle, run-branch HEAD 2bea40d (chip sticky inside the rail, over Show), trial md5 f1f932adbd41; red: TC-PZ-LAND2 'at rest the chip covers no control' at 730x375 (110/266) and 844x390 (289/418). Fixed trial 80ae56967728: 221/0.
 'use strict';
+// CONTROL-RECORD: e6aeb3ac 2026-12-01 total=239 red=10 scope=trial:1ced2b7d3ef6 how=#554 B4b: THE WORDED SIDEWAYS ROWS BACK - the tree before item 59 (e6aeb3ac, '\u2039 Prev' / 'Next \u203a' in words, no icon), CT_SRC its chess.jsx: TC-PZ-LAND's two lines and TC-PZ-LAND2's precondition, fold and on-screen lines red at 730x375 and 844x390 (no hollow triangle with a bar to find); the icon rows on the fix 239/0 (trial a0fb83d523a4), where the lead head 4d56abed read 12 red with the old word finder
 const L=require('../lib');
 /* #550 helper A, r19 audit A4 [jobs/r19-phone-geometry-audit-is-red-on-the-branch-and-a4c-reads-short-as-a-dead-geos-key-2026-11-14]:
    a geometry is asked by its ENTRY (w, h), never its key or label, so a renamed GEOS key throws here instead of silently skipping a branch. */
@@ -389,9 +390,12 @@ L.run(async()=>{
   for(const g of [{w:730,h:375,safe:''},{w:844,h:390,safe:''}]){
     const b=await L.launch({geo:L.geoKey(g),name:'pz-land-'+g.w});await b.open();let ok=true;
     try{await Z.states['train'](b);await b.settle(400);}catch(e){ok=false;}
-    const r=await b.page.evaluate(()=>{const bs=[...document.querySelectorAll('button')];const f=(re)=>bs.filter(x=>re.test((x.innerText||'').trim()));
-      return {prev:f(/^‹ Prev$/).map(x=>x.getAttribute('aria-label')),next:f(/^Next ›$/).map(x=>x.getAttribute('aria-label'))};});
-    L.say(ok&&r.prev.length===1&&r.next.length===1,g.w+'x'+g.h+': TC-PZ-LAND PRECONDITION the landscape puzzle screen shows one ‹ Prev and one Next ›',r);
+    /* RE-KEYED [#554 B4b; item 59, his q1 pick A (30 Nov): a phone held sideways takes the upright row's icons, so the pair no longer paints
+       '‹ Prev' / 'Next ›']: the pair is found by WHAT IT DRAWS - card 70's item symbol, the hollow triangle with a bar at its outer end,
+       its direction read from which side the bar is on - never by the name under test. Visible buttons only. */
+    const r=await b.page.evaluate(()=>{const navOf=(x)=>{const sv=x.querySelector('svg');if(!sv)return null;const pg=sv.querySelector('polygon'),rc=sv.querySelector('rect');if(!pg||!rc)return null;const cs=getComputedStyle(pg);if(!(cs.fill==='none'||/rgba\(0, 0, 0, 0\)/.test(cs.fill)))return null;const pb=pg.getBBox(),rb=rc.getBBox();return (rb.x+rb.width/2)<(pb.x+pb.width/2)?'left':'right';};const bs=[...document.querySelectorAll('button')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0;});const f=(d)=>bs.filter(x=>navOf(x)===d);
+      return {prev:f('left').map(x=>x.getAttribute('aria-label')),next:f('right').map(x=>x.getAttribute('aria-label'))};});
+    L.say(ok&&r.prev.length===1&&r.next.length===1,g.w+'x'+g.h+': TC-PZ-LAND PRECONDITION the landscape puzzle screen shows one previous-item and one next-item triangle (hollow, with a bar)',r);
     L.say(r.prev[0]==='Previous puzzle'&&r.next[0]==='Next puzzle',g.w+'x'+g.h+': TC-PZ-LAND the landscape pair is named "Previous puzzle" / "Next puzzle", as in portrait',r);
     // TC-PZ-LAND2 [#549, item (25); same job]: THE '▾ More below' CHIP SITS AT THE BOTTOM OF THE RAIL, NOT THE TOP, AND TAPPING IT
     // BRINGS THE PAIR ON SCREEN. The pair starts below the rail's fold here (the rail clips at 296.5, the pair at 329.5 at 730x375),
@@ -401,10 +405,10 @@ L.run(async()=>{
        the right and the board took the height, so the puzzle panel FITS - nothing is below its fold, there is no 'More below' chip to show,
        and Prev and Next are on screen at rest. The four TC-PZ-LAND2 lines now assert that, on the same states; the chip's own position
        (its #549 subject) can no longer arise here and is not asserted. */
-    const rc=await b.page.evaluate(()=>{const m=document.querySelector('[data-ct="rail-more"]');const f=(re)=>[...document.querySelectorAll('button')].find(x=>{const r=x.getBoundingClientRect();return r.width>0&&r.height>0&&re.test((x.innerText||'').trim());});
-      const prev=f(/^‹ Prev$/),next=f(/^Next ›$/);let sc=prev&&prev.parentElement;while(sc&&!/auto|scroll/.test(getComputedStyle(sc).overflowY))sc=sc.parentElement;
+    const rc=await b.page.evaluate(()=>{const navOf=(x)=>{const sv=x.querySelector('svg');if(!sv)return null;const pg=sv.querySelector('polygon'),rc=sv.querySelector('rect');if(!pg||!rc)return null;const cs=getComputedStyle(pg);if(!(cs.fill==='none'||/rgba\(0, 0, 0, 0\)/.test(cs.fill)))return null;const pb=pg.getBBox(),rb=rc.getBBox();return (rb.x+rb.width/2)<(pb.x+pb.width/2)?'left':'right';};const m=document.querySelector('[data-ct="rail-more"]');const vis=x=>{const r=x.getBoundingClientRect();return r.width>0&&r.height>0;};const f=(re)=>[...document.querySelectorAll('button')].find(x=>vis(x)&&(re.test((x.innerText||'').trim())||re.test((x.getAttribute('aria-label')||'').trim())));
+      const nb=(d)=>[...document.querySelectorAll('button')].find(x=>vis(x)&&navOf(x)===d);const prev=nb('left'),next=nb('right');let sc=prev&&prev.parentElement;while(sc&&!/auto|scroll/.test(getComputedStyle(sc).overflowY))sc=sc.parentElement;
       const R=sc?sc.getBoundingClientRect():null;const self=(e)=>{if(!e)return null;const r=e.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {y:[r.top,r.bottom],self:!!h&&(h===e||e.contains(h)),inView:r.top>=0&&r.bottom<=innerHeight+0.5&&(!R||r.bottom<=R.bottom+0.5)};};
-      const sh=f(/^👁 Show( move)?$/);let show=null;
+      const sh=f(/^(👁 )?Show( move)?$/);   /* the icon row's Show has no words; its name, as the row's other gates read it */let show=null;
       if(sh){const s=sh.getBoundingClientRect();const hc=document.elementFromPoint(s.left+s.width/2,s.top+s.height/2);let n=0,ok=0;
         for(let x=s.left+1;x<s.right-1;x+=4)for(let y=s.top+1;y<s.bottom-1;y+=4){n++;const h=document.elementFromPoint(x,y);if(h&&(h===sh||sh.contains(h)))ok++;}
         show={rect:[s.left,s.right,s.top,s.bottom],centreSelf:!!hc&&(hc===sh||sh.contains(hc)),n,ok};}

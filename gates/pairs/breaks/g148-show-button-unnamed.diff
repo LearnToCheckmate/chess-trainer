@@ -1,13 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3c161bae..96bce1c6 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15230,7 +15230,7 @@ function AppMain(){
-           {(()=>{const _n=pzHistN,_at=pzAt;const _cur=_at==null?_n-1:_at;const _live=()=>{if(pzAtRef.current!=null)pzStepTo(pzHistRef.current.length-1);};return(<>
-             <RowBtn ct="pz-stepback" label="Previous move" dis={_cur<=0} onClick={()=>pzStepBy(-1)}><StepArrow dir="left"/></RowBtn>
+@@ -15230,7 +15230,7 @@
+           {(()=>{const _n=pzHistN,_at=pzAt;const _cur=_at==null?_n-1:_at;const _live=()=>{if(pzAtRef.current!=null)pzStepTo(pzHistRef.current.length-1);};const _nr=wide&&pzRail&&vp.h<500&&sideW<244;return(<>
+             {!_nr&&<RowBtn ct="pz-stepback" label="Previous move" dis={_cur<=0} onClick={()=>pzStepBy(-1)}><StepArrow dir="left"/></RowBtn>}
              <RowBtn ct="pz-hint" label="Hint" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();const _h=((!wide&&vp.h<700)?(p.motif+(p.level?' \u00b7 '+p.level:'')+': '):'')+pzText(p).hint;/* #550 a42: on a short upright phone the motif and level chips live behind the Hint */setPzHintMsg('💡 '+_h);setPuzMsg('💡 '+_h);}}><RowIcon name="hint"/></RowBtn>
 -            <RowBtn ct="pz-show" label="Show move" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}}><RowIcon name="show"/></RowBtn>
 +            <RowBtn ct="pz-show" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}}><RowIcon name="show"/></RowBtn>
              <RowBtn ct="pz-reset" label="Reset" onClick={()=>loadPuzzle(puzIdx)}><RowIcon name="reset"/></RowBtn>
-             <RowBtn ct="pz-stepfwd" label="Next move" dis={_at==null} onClick={()=>pzStepBy(1)}><StepArrow dir="right"/></RowBtn>
+             {!_nr&&<RowBtn ct="pz-stepfwd" label="Next move" dis={_at==null} onClick={()=>pzStepBy(1)}><StepArrow dir="right"/></RowBtn>}
            </>);})()}

@@ -13513,7 +13513,8 @@ function AppMain(){
       {railed&&learnPlansBox}
       {null}
       {railed&&learnVideoBox}{railed&&learnBranchesBox}
-      {inReview&&reviewView==='summary'&&review.summary&&(()=>{const S=review.summary;const ORD=S.userColor==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};   /* #550 item (94): his side first, for every column block of the summary */const CATS=GRADE_LADDER.map(g=>[g[0],g[1]]);   /* #547 item (84): derived, not re-listed */const sides=[['w','White'],['b','Black']];return(
+      {/* #554 B4b (gate 146 TC-R222b): NOT WHILE A NEW REVIEW IS BEING GRADED. 'Grade it again with Stockfish' starts a fresh review of the same game while the old one is still the review on screen, and this summary is fixed at zIndex 500, so it covered the waiting screen and the tap looked dead until the new review replaced it - up to REVIEW_ENGINE_WAIT (120s) while Stockfish loads. The waiting screen now shows, and the new summary comes back when it is done. */}
+      {inReview&&reviewView==='summary'&&review.summary&&!analyzing&&(()=>{const S=review.summary;const ORD=S.userColor==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};   /* #550 item (94): his side first, for every column block of the summary */const CATS=GRADE_LADDER.map(g=>[g[0],g[1]]);   /* #547 item (84): derived, not re-listed */const sides=[['w','White'],['b','Black']];return(
         <div data-ct="rev-summary" style={{position:'fixed',inset:0,zIndex:500,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'stretch',boxSizing:'border-box',paddingTop:'max('+safeTop+'px, env(safe-area-inset-top,0px))'/* #547 item (107): the SCROLLER starts below the status bar - the inset used to be padding INSIDE it, which scrolled away and let the Coach's take run under the bar */,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
           {/* #393 (uat390-review-summary-menu-covered): THE SUMMARY HAD NO WAY INTO THE MENU. This panel is
               position:fixed inset:0 zIndex:500 and opaque, so the shared header row - and the ☰ in it - is
@@ -15227,12 +15228,12 @@ function AppMain(){
               #554 item 117 (his Q27 'Accept as shown', 17 Nov; jobs/puzzles-icon-buttons-previous-and-next-puzzle-triangles-and-the-solved-banner-glow-and-sound-2026-11-18):
               the ends of the row STEP THE PUZZLE'S MOVES (card 70's solid StepArrow, pzStepBy); going to another puzzle moved to the count row
               under it. Back is off at the start, Forward off on the live position. Hint and Show from an earlier position return to it first. */}
-          {(()=>{const _n=pzHistN,_at=pzAt;const _cur=_at==null?_n-1:_at;const _live=()=>{if(pzAtRef.current!=null)pzStepTo(pzHistRef.current.length-1);};return(<>
-            <RowBtn ct="pz-stepback" label="Previous move" dis={_cur<=0} onClick={()=>pzStepBy(-1)}><StepArrow dir="left"/></RowBtn>
+          {(()=>{const _n=pzHistN,_at=pzAt;const _cur=_at==null?_n-1:_at;const _live=()=>{if(pzAtRef.current!=null)pzStepTo(pzHistRef.current.length-1);};const _nr=wide&&pzRail&&vp.h<500&&sideW<244;return(<>
+            {!_nr&&<RowBtn ct="pz-stepback" label="Previous move" dis={_cur<=0} onClick={()=>pzStepBy(-1)}><StepArrow dir="left"/></RowBtn>}
             <RowBtn ct="pz-hint" label="Hint" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();const _h=((!wide&&vp.h<700)?(p.motif+(p.level?' \u00b7 '+p.level:'')+': '):'')+pzText(p).hint;/* #550 a42: on a short upright phone the motif and level chips live behind the Hint */setPzHintMsg('💡 '+_h);setPuzMsg('💡 '+_h);}}><RowIcon name="hint"/></RowBtn>
             <RowBtn ct="pz-show" label="Show move" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}}><RowIcon name="show"/></RowBtn>
             <RowBtn ct="pz-reset" label="Reset" onClick={()=>loadPuzzle(puzIdx)}><RowIcon name="reset"/></RowBtn>
-            <RowBtn ct="pz-stepfwd" label="Next move" dis={_at==null} onClick={()=>pzStepBy(1)}><StepArrow dir="right"/></RowBtn>
+            {!_nr&&<RowBtn ct="pz-stepfwd" label="Next move" dis={_at==null} onClick={()=>pzStepBy(1)}><StepArrow dir="right"/></RowBtn>}
           </>);})()}
         </div>):null}
         {((!wide&&vp.h>=700)||(pzRail&&vp.h<500))&&(()=>{
@@ -15245,6 +15246,19 @@ function AppMain(){
           /* NOT ON A SHORT UPRIGHT PHONE (under 700 tall): there the row cost the board 31px at 320x568 (320 to 289), and the board is sacred
              (CLAUDE.md), so the lead's ruling of 1 Dec built the board rule, not the picture: the triangles and the count fold into the top row. */
           const {N:_N,M:_M,atFirst:_atFirst}=pzCountOf();
+          /* #554 B4b, the lead's ruling (option 3) on jobs item 59 and item 117: a phone held sideways whose column is under 244 wide (667x375:
+             200) cannot hold five 44 icons (244 with their gaps) - Next move ran to 641 under the tab rail from 597, and the count row's grid
+             gave 35px columns, so Next puzzle sat at 562-606 under it too (gates 217 TC-R355a, 114 TC-PZ-LAND3c). There the steps join the
+             puzzle triangles on this row - Previous puzzle, Previous move, Next move, Next puzzle, 4 x 44 + 3 x 6 = 194 - Hint, Show and Reset
+             keep the row above, and the N of M text is left out at that size. Card 70 governs what each symbol means, not its row; the board
+             does not move and every button stays 44x44. */
+          if(wide&&pzRail&&vp.h<500&&sideW<244){const _at=pzAt,_cur=_at==null?pzHistN-1:_at;
+            return(<div data-ct="pz-count-row" style={{display:'flex',gap:6,width:'100%',alignItems:'stretch'}}>
+              <RowBtn ct="pz-prev" label="Previous puzzle" dis={_atFirst} onClick={pzGoPrev}><NavTri dir="left"/></RowBtn>
+              <RowBtn ct="pz-stepback" label="Previous move" dis={_cur<=0} onClick={()=>pzStepBy(-1)}><StepArrow dir="left"/></RowBtn>
+              <RowBtn ct="pz-stepfwd" label="Next move" dis={_at==null} onClick={()=>pzStepBy(1)}><StepArrow dir="right"/></RowBtn>
+              <RowBtn ct="pz-next" label="Next puzzle" onClick={pzGoNext}><NavTri dir="right"/></RowBtn>
+            </div>);}
           return(<div data-ct="pz-count-row" style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))' /* the row above's five columns: a triangle under each step arrow, the count over the middle three */,gap:6,width:'100%',alignItems:'stretch'}}>
             <RowBtn ct="pz-prev" label="Previous puzzle" dis={_atFirst} onClick={pzGoPrev}><NavTri dir="left"/></RowBtn>
             <div data-ct="pz-count" aria-live="polite" style={{gridColumn:'2 / 5',minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1.15,whiteSpace:'nowrap',overflow:'hidden'}}>
