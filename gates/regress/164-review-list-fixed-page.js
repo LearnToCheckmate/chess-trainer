@@ -18,6 +18,7 @@
 //      for 320x568, where the short-phone compaction gives the box about 140px). The box's height is printed at both sizes.
 //  (c) TC-INV-08w only the box scrolls, and it reaches its last game: the box overflows, and scrolling the box itself to its end brings the
 //      last row fully into the box's visible part, where it takes a tap.
+// CONTROL-RECORD: b4c55fe9 2026-12-01 total=17 red=6 scope=trial:72411869b214 how=#554 B2 item 38 back-fill: the games box made a capped scroller again (glist-box given maxHeight min(46vh,340px) and overflowY auto, the q45 shape #553 reversed) - the page-scrolls, not-capped and FILTER OPEN box lines red at 375x761 and 320x568; real bundle dbc4b7e688e5 17/0
 const L=require('../lib');const R=require('../drive/review');
 const DAY=86400000;
 const games=[];for(let i=0;i<40;i++)games.push({src:'cc',acct:'jsmiller1112',pgn:R.PGN_OPERA,white:'Jsmiller1112',black:'Opponent'+i,wr:(i%3?'win':'checkmated'),tc:'blitz',date:Date.now()-(i+1)*DAY});

@@ -37,7 +37,7 @@
 // KNOW ITS LIMIT: headless Chromium with Chromium's own inset override, not iOS Safari; ct_fullh stands in for navigator.standalone; one
 // game at normal text size. His own look on the phone is his. His picture also showed the GAME REVIEW title row, which this launch does not
 // draw (revFit counts the insets and drops it); the empty band under the explanation and the narrowed board are what it reproduces.
-// CONTROL-RECORD: see gates/pairs/jobs/short-upright-boards-sized-to-height-2026-11-12--review-in-the-home-screen-app.json (the grading
+// CONTROL (pairs, not in the control-audit format): see gates/pairs/jobs/short-upright-boards-sized-to-height-2026-11-12--review-in-the-home-screen-app.json (the grading
 // machine's breaks) and the before reading in the job's commit: on the shipped #552 bundle the app launch reads 343.03 at all three plies
 // against Play's 375.03, x 16, rev-compact 562..750 with its text ending at 651.
 const L=require('../lib');

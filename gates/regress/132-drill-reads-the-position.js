@@ -14,6 +14,8 @@
 // move played on the board, then Reset tapped on the solved card.
 // The #550 a41 fixture change (wc on the seeded cards) re-keys no assertion; the CONTROL-RECORD below still stands for what the gate asserts.
 // KNOW ITS LIMIT: three positions; concreteRead's coverage over real cards is a measurement on the job, not this gate.
+// CONTROL-RECORD: b4c55fe9 2026-12-01 total=23 red=3 scope=trial:482329f7f075 how=#554 B2 item 38 back-fill: the drill keeps a card's STORED hint whenever it has one (if(m.hint||...) for if(m.hint&&!...)), so an old card's generic line is not re-read - the three TC-R208a hint lines red; real bundle dbc4b7e688e5 23/0
+// CONTROL-RECORD: b4c55fe9 2026-12-01 total=23 red=6 scope=trial:145383a21e64 how=#554 B2 item 38 back-fill: the solved mistakes card's Reset button (drill-reset-solved beside Analyse) removed - TC-R208c and TC-R208d red on all three cards
 const L=require('../lib');
 const GENERIC=/No tactic to spot here|Look for the most forcing or solid option/;
 const CARDS=[

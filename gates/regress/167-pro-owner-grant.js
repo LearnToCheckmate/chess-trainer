@@ -9,6 +9,8 @@
 // themselves are proven by the emulator test in rules-test/firestore.rules.test.js ('ownerGrants: ...'), which the grading machine
 // runs (gates/pairs/jobs/kunals-own-account-gets-pro-without-paying-2026-11-17.json); this gate also checks the rule's text.
 // KNOW ITS LIMIT: whether his phone opens Pro once he adds his grant is his phone check after the landing (docs/run-questions).
+// CONTROL-RECORD: b4c55fe9 2026-12-01 total=22 red=2 scope=env:CT_HTML_SRC=c1-loose how=#554 B2 item 38 back-fill: index.html's grant read loosened from d.pro===true to !!d.pro (index.html md5 88f0afdbe5d3) - the two TC-R230b lines for a string and a number grant red; real tree 22/0
+// CONTROL-RECORD: b4c55fe9 2026-12-01 total=22 red=5 scope=env:CT_HTML_SRC=c2-nogrant how=#554 B2 item 38 back-fill: the ownerGrants listener removed from C._proWatch (index.html md5 9104742946ec) - TC-R230a grant path, TC-R230b grant true, TC-R230c, TC-R230d and TC-R230e red
 const L=require('../lib');const fs=require('fs');const path=require('path');
 const ROOT=path.join(__dirname,'..','..');
 const HTML=fs.readFileSync(process.env.CT_HTML_SRC||path.join(ROOT,'index.html'),'utf8');
