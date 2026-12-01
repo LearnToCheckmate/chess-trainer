@@ -13,7 +13,7 @@
 //     again: the second review does NOT come from the cache (review.engine.cached false) - DENOMINATOR: the first review's own re-open with
 //     the cache whole DOES come from the cache;
 //  c  and every ply's grade in the second review equals the fresh review's (ply 12 among them) - no ply graded on a missing evaluation.
-// CONTROL-RECORD: (pending)
+// CONTROL-RECORD: ef84055b 2026-12-01 total=9 red=5 scope=trial:865ab182e00f how=#554 n105: the tree before - CT_SRC the parent's chess.jsx (no evCacheWhole: the three TC-R465a lines red, regradeGame threw on the hole) and its bundle: with evW[12] missing the review came from the cache and ply 12 read Excellent where the fresh review reads Inaccuracy (TC-R465b and TC-R465c red), the job's own measurement; the precondition, the whole-cache denominator and zero errors green
 const L=require('../lib');const R=require('../drive/review');
 L.run(async()=>{
   // ── a: node ──
