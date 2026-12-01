@@ -1,0 +1,40 @@
+{
+ "job": "game-review-six-icons-and-the-key-moves-graph-between-the-moves-and-the-buttons-light-for-white-dark-for-black-2026-11-18",
+ "about": "#554 item 115, his Q26 (Q26-v2.png): graded by gate 291 (TC-R532).",
+ "gate": "gates/regress/291-review-six-icons-and-the-light-dark-graph.js",
+ "checks": [
+  "TC-R532[a-f] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^se "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-old-grey-and-black-fills",
+   "patch": "breaks/291-the-old-grey-and-black-fills.diff",
+   "why": "White's side drawn grey over Black's dark again (1.3 to 1), his 11:41pm note",
+   "mustFailIn": ["kunal761", "320x568"]
+  },
+  {
+   "name": "first-and-last-missing",
+   "patch": "breaks/291-first-and-last-missing.diff",
+   "why": "the row is back to four icons, no First or Last (his FB-08 note)",
+   "mustFailIn": ["kunal761", "320x568"]
+  },
+  {
+   "name": "the-graph-only-at-the-start",
+   "patch": "breaks/291-the-graph-only-at-the-start.diff",
+   "why": "the graph gives way under 40px again, so it is gone under every explanation",
+   "mustFailIn": ["kunal761"]
+  }
+ ],
+ "timeoutSec": 3000
+}
