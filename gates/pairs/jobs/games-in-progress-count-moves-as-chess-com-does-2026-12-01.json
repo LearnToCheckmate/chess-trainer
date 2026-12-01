@@ -1,0 +1,15 @@
+{
+ "job": "games-in-progress-count-moves-as-chess-com-does-2026-12-01",
+ "about": "#554: the games-in-progress list (and the in-progress review line) count moves as Chess.com does, 41 not 82. Graded on gate 176's list lines (TC-R247c, TC-R247d and the recorded games).",
+ "gate": "gates/regress/176-review-game-in-progress.js",
+ "checks": ["moves played"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761 "},
+  {"name": "320x568", "match": "^se "}
+ ],
+ "breaks": [
+  {"name": "the-list-counts-plies", "patch": "breaks/176-the-list-counts-plies.diff", "why": "the list prints the PGN's ply count again (82 for a 41-move game)", "mustFailIn": ["kunal761", "320x568"]}
+ ],
+ "timeoutSec": 3600
+}

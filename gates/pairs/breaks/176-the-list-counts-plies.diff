@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 509c3a31..7b1dd879 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9407,7 +9407,7 @@ function AppMain(){
+       if(!ccAccts.some(id=>/^cc:./.test(id)))return <div data-ct="live-note" style={_txt}>Follow a Chess.com account above to see its Daily games in progress.</div>;
+       if(liveGames===null)return <div data-ct="live-note" role="status" style={_txt}>{'Asking Chess.com for games in progress\u2026'}</div>;
+       if(!liveGames.length)return <div data-ct="live-note" style={_txt}>No Daily games in progress on the Chess.com accounts you follow. Chess.com publishes a live game only once it has ended.</div>;
+-      return liveGames.map(g=>{const h=parsePGNHeaders(g.pgn)||{};const _w=liveReviewWaits(g,liveOwnRef.current);const n=Math.ceil(parsePGN(g.pgn).length/2);   /* #554, his ask of 27 Nov (his Daily game after 41...f6 read '82 moves played'): MOVES as Chess.com counts them, not plies - a full move is White's and Black's, so 82 plies are 41 moves and 81 are 41 too (White has made his 41st) */
++      return liveGames.map(g=>{const h=parsePGNHeaders(g.pgn)||{};const _w=liveReviewWaits(g,liveOwnRef.current);const n=parsePGN(g.pgn).length;   /* #554, his ask of 27 Nov (his Daily game after 41...f6 read '82 moves played'): MOVES as Chess.com counts them, not plies - a full move is White's and Black's, so 82 plies are 41 moves and 81 are 41 too (White has made his 41st) */
+         return(<button key={g.url} data-ct="live-row" data-own={_w?'1':'0'} aria-disabled={_w?'true':undefined} onClick={_w?undefined:()=>liveOpen(g)} style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:2,width:'100%',minHeight:44,padding:'8px 12px',borderRadius:14,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:_w?'default':'pointer',textAlign:'left',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+           <span data-ct="live-names" style={{fontSize:15,fontWeight:700,maxWidth:'100%',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{(h.White||g.white||'White')+' vs '+(h.Black||g.black||'Black')}</span>
+           <span data-ct="live-sub" style={{fontSize:'clamp(13.5px,2.9vw,14.5px)',color:'rgba(255,255,255,.7)',lineHeight:1.4}}>{_w?'Your game. Its review opens when it ends.':(tcLabel(g.tc)+' \u00b7 '+n+(n===1?' move':' moves')+' played \u00b7 '+(g.turn==='b'?'Black':'White')+' to move')}</span>
