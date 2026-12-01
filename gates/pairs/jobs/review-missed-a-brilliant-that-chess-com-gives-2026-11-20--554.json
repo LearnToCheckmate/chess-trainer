@@ -1,0 +1,15 @@
+{
+ "job": "review-missed-a-brilliant-that-chess-com-gives-2026-11-20",
+ "about": "#554 seat B3, item 112: his 20.Nxg6 (Chess.com Brilliant +7.87) was refused by clause E alone (the h4 knight could be won where it stood and the next best was as good); his pick B on q25 (a piece is already lost only when it had no safe square), built for item 109, makes it Brilliant, as the engine's first line and as its second. NOT covered: Chess.com's own engine depth.",
+ "gate": "gates/regress/271-brilliant-claims-are-checked.js",
+ "checks": ["TC-R510a "],
+ "build": "never",
+ "situations": [
+  {"name": "node", "match": "^TC-R510"}
+ ],
+ "breaks": [
+  {"name": "an-attacked-piece-counts-as-lost", "patch": "breaks/271-an-attacked-piece-counts-as-lost.diff",
+   "why": "clause E back to 'attacked is lost': 20.Nxg6 reads Best again, as it did before #554", "mustFailIn": ["node"]}
+ ],
+ "timeoutSec": 900
+}

@@ -19,6 +19,7 @@
 // (21.Rxa8 and the constructed 12.Bxf5, on the app engine's own numbers); the famous games with the app engine's kept numbers
 // (gates/fixtures/brilliancy-classics-engine.json, written by gates/measure-brilliant-554.js --search); his 39 games with the review's
 // recorded numbers (gates/fixtures/kunal/kunal-40-evals.json). No browser: every line is a node line, so the bundle is not read.
+// CONTROL-RECORD: 2ee1c897 2026-12-01 total=34 red=22 scope=env:CT_SRC=chess.jsx-of-a4182f6e(md5 7c9b0ced4ccc) how=#554 B3 item 112: the tree before, with block h added - the 19 reds above plus TC-R510a's three lines (20.Nxg6 Best, refused by clause E alone); on chess.jsx 270b97ecffcc (2ee1c897) 34/0
 // ON THE REAL TREE: 31/0 on chess.jsx d8bb82a95f9b (commit 4cb9b7bd), 1 Dec 2026.
 // CONTROL-RECORD: a4182f6e 2026-12-01 total=31 red=19 scope=env:CT_SRC=chess.jsx-of-a4182f6e(md5 7c9b0ced4ccc) how=#554 B3: THE TREE BEFORE - 12.Bxf5 Brilliant, 21.Rxa8 Excellent (sac 1), the three famous queen moves Best, no checker (the stored-sentence lines read 'You give up the bishop for a pawn'), his games 2 of 20 claims failing, classics 75; green there by design are the preconditions, the rook-on-f1 control position, the Opera/BRIL_CLASSICS/13-fixed-tests keep lines (they are what a break that refuses every take reddens - pair break every-take-is-refused, 12 red)
 // CONTROL-RECORD: dbc3abc6 2026-12-01 total=23 red=6 scope=pairs:explanation-claims-are-checked-before-they-are-shown-2026-12-01--554 how=break the-take-test-is-gone (brilTakeFree calls every take free): TC-R490a, e and f red
@@ -47,7 +48,7 @@ const sentence=(pos,m,gate)=>{const a={cls:{label:'Brilliant'},loss:0,evalAfter:
   const r=E.reviewText(a,{label:'Brilliant',userColor:pos.turn,pos,ply:{move:m,san:E.toSAN(pos,m,E.applyMove(pos.board,m))},nextPos:E.makeMove(pos,m),moveNo:12,maxw:150});return r?(r.line||''):'';};
 
 L.run(async()=>{
-  L.say(LIB.length===2&&Object.keys(KEPT).length>1000,'TC-R490 PRECONDITION the library holds its 2 entries and the kept classics numbers are present ('+LIB.length+', '+Object.keys(KEPT).length+' positions)');
+  L.say(LIB.length===3&&Object.keys(KEPT).length>1000,'TC-R490 PRECONDITION the library holds its 3 entries and the kept classics numbers are present ('+LIB.length+', '+Object.keys(KEPT).length+' positions)');
   const BX=LIB.find(x=>x.id==='EX02'),RA=LIB.find(x=>x.id==='EX01');
 
   // ── a. 12.Bxf5 (the constructed position): THE MUST-NOT-FIRE TEST ────────────────────────────────────────────────────────────
@@ -130,4 +131,15 @@ L.run(async()=>{
    L.say(Cc.rows.length===84&&was.every(w=>Cc.rows.some(x=>x.indexOf(w+' ')===0)),'TC-R490g the famous games: 84 Brilliants (75 before, none lost; the reference moves all still there)',Cc.rows.length);
    L.say(Cc.rows.every(x=>!/CLAIM FAILS/.test(x)),'TC-R490g no famous-games Brilliant sentence fails the checker');
    L.say(BEFORE.games&&Object.values(BEFORE.games).reduce((s,x)=>s+x.brilliant.length,0)===Cc.rows.length,'TC-R490g the classics record (brilliancy-classics-measured.json) agrees with this tree\'s grade ('+Object.values(BEFORE.games||{}).reduce((s,x)=>s+x.brilliant.length,0)+')');}
+  // ── h. 20.Nxg6 (his game, Chess.com Brilliant +7.87): jobs/review-missed-a-brilliant-that-chess-com-gives-2026-11-20 ─────────
+  // WHY WE MISSED IT, measured on the tree before #554 B3 (chess.jsx 7c9b0ced4ccc, app engine depth 16, Nxg6 the engine's first line):
+  // Best, refused by clause E ALONE - the h4 knight could be won where it stood (originPre 3, the d8 queen) and the next best is as good
+  // (gapWin -1.16). The knight had safe squares, so his pick B on q25 already makes it Brilliant; this block holds it there, both with
+  // the app engine's numbers and with the orchestrator's depth-23 numbers where 20.Bxg6 is first and 20.Nxg6 second (a sound sacrifice
+  // that wins clearly but is not the engine's first choice still counts: lossWin is under clause A's 8.21).
+  {const N=LIB.find(x=>x.id==='EX03');const e=N&&gradeEntry(N);const g=e&&e.r.gate;
+   L.say(!!e&&e.r.cls.label==='Brilliant'&&g.originPre===3&&g.escape===true,'TC-R510a 20.Nxg6 is Brilliant on the app engine\'s numbers (the engine\'s first line): the h4 knight was attacked (originPre '+(g&&g.originPre)+') but had a safe square (escape '+(g&&g.escape)+') ('+(e&&e.r.cls.label)+')',pick(g));
+   const e2=N&&gradeEntry(Object.assign({},N,N.asSecond));const g2=e2&&e2.r.gate;
+   L.say(!!e2&&e2.r.cls.label==='Brilliant'&&g2.lossWin<8.2096,'TC-R510a and when 20.Bxg6 is the engine\'s first line (the depth-23 numbers, loss '+(g2&&g2.loss)+', lossWin '+(g2&&g2.lossWin)+'): still Brilliant ('+(e2&&e2.r.cls.label)+')',pick(g2));
+   L.say(!!g&&g.ok===true&&E.brilGiveTxt(g,false)===N.give&&(!has('brilClaimCheck')||E.brilClaimCheck(e.pos,e.m,g,null).give),'TC-R510a the Brilliant sentence it is shown with, checked on the board: "'+(g?E.brilGiveTxt(g,false):'')+'"');}
 },'271-brilliant-claims-are-checked');
