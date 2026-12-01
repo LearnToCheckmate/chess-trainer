@@ -144,7 +144,13 @@ const DR=(k,path)=>async(b)=>{const card=DRCARD[k];if(!card)throw new Error('PHA
   await b.tapText(k==='mistakes'?/find the move you missed/:/can you spot them again\?/,{wait:1800});
   await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});
   const leaf=(re)=>b.page.evaluate((src)=>{const re=new RegExp(src,'u');const t=document.querySelector('[data-ct="pz-top"]');if(!t)return '';
-    const c=[...t.querySelectorAll('div,span')].filter(e=>e.children.length===0&&re.test((e.innerText||'').trim()));return c.length?(c[c.length-1].innerText||'').trim():'';},re.source);
+    const own=(e)=>[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.nodeValue).join('').trim();
+    const c=[...t.querySelectorAll('div,span')].filter(e=>e.children.length===0?re.test((e.innerText||'').trim()):re.test(own(e)));return c.length?(e=>e.children.length===0?(e.innerText||'').trim():own(e))(c[c.length-1]):'';},re.source);
+  /* #554 B3 (the lead's 77 red, 'drill brilliant solved' at all three columns): a verdict is read from the element whose OWN text carries it,
+     not only from a leaf. Since fda24563 (n108) the solved box holds the 🎉 sentence as a bare text node beside the kind line's div
+     (pz-kind-line), so pz-msg-text has an element child and no LEAF starts with 🎉 - the card was accepted and the verdict painted
+     (probe on 7d138805ad83: "🎉 You gave up the knight for a pawn. If cxb5, Bxb5+ and you are winning." then "Sacrifice: ..."), and
+     the leaf-only reader said it was not. The sentence stays a direct text node because gates 118 and 124 find it that way. */
   if(path==='wrong'){const w=wrongFor(card);await b.move(w.slice(0,2),w.slice(2,4),900);await b.settle(1100);
     if(!(await leaf(/^✗/)))throw new Error('wrong move '+w+' played and no ✗ verdict rendered - the wrong-move state was not entered');}
   if(path==='hint'){const _hb=b.page.locator('button[aria-label="Hint"]:visible');if(await _hb.count())await _hb.first().click({timeout:4000});else await b.tapText(/^\u{1F4A1} Hint$/u);await b.page.waitForTimeout(900);   /* #550 item (66): the drills' Hint is an icon named by aria-label on phones; the text form stays for any wider screen */
@@ -284,3 +290,4 @@ L.run(async()=>{
 },'77-empty-bands');
 // CONTROL-RECORD: 2eda297 2026-11-13 total=129 red=4 scope=trial:bccde4af4e6d how=#550 lead: t181, the tree before the brilliant drill took the goal reserve - TC-S07 drill brilliant asked/wrong/hint/solved red at 375x761 real (86.2px band at 587.8-674); with the reserve on phones >=740 tall (t183 d3fde42f0182) 129/0, gate 72 357/0, gate 123 21/0
 // CONTROL-RECORD: 14f5d9f3 2026-12-01 total=164 red=2 scope=trial:2718a3bff759 how=#554 n47 (the moves-ply0 promotion): pairs break 77-no-graph-at-move-0 (the Review band's graph not drawn at ply 0) - both promoted moves-ply0 lines at 375x761 real red (box and painted); main 939d00d3 is green on them too (37), so main is no control for this promotion
+// CONTROL-RECORD: 4f01913f 2026-12-01 total=158 red=12 scope=trial:0a5f4c71325a how=#554 B3, the drill verdict read from the element's OWN text (leaf() above): the drills' solved sentence printed without its 🎉 (chess.jsx `const _m=_mb?(''+_mb):''`) - TC-S07 drill mistakes solved and drill brilliant solved red at all three columns (REACHED and MEASURED, 2 each x 3 x 2 = 12), every other state green; the same gate on the unmutated trial 7d138805ad83 reads 164 pass / 0 fail, where the leaf-only reader found 0 leaves starting with 🎉 (the lead's six reds)
