@@ -1,0 +1,26 @@
+{
+ "job": "gate-64-c0-reads-the-board-a-fixed-1400ms-after-tapping-hint-and-went-red-once-at-844x390-2026-11-26",
+ "about": "Gate 64's C0 line (the instrument validation: tapping Hint in a LIVE vs-Computer landscape game moves the 64-square signature) is graded at 730x375 and 844x390, in a whole run of the gate. The line now polls for the paint up to 5000 ms instead of reading at a fixed 1400 ms. NOT COVERED, said rather than implied: the flake itself - it went red once in a suite and did not reproduce, so no pair can show the old fixed read going red on a slow machine; the break that stands for it is a Hint that paints 10 s late, past the 5 s ceiling; every other line of gate 64 (they are not checked here).",
+ "gate": "gates/regress/64-landscape-gameover-row.js",
+ "checks": ["C0 INSTRUMENT VALIDATION"],
+ "build": "auto",
+ "situations": [
+  {"name": "730x375", "match": "^land 730x375 C: "},
+  {"name": "844x390", "match": "^land 844x390 C: "}
+ ],
+ "breaks": [
+  {
+   "name": "hint-does-nothing",
+   "patch": "breaks/g64-hint-does-nothing.diff",
+   "why": "requestHint returns at once: tapping Hint leaves the board alone, which is the thing C0 exists to prove it can see",
+   "mustFailIn": ["730x375", "844x390"]
+  },
+  {
+   "name": "hint-paints-after-ten-seconds",
+   "patch": "breaks/g64-hint-paints-after-ten-seconds.diff",
+   "why": "the hint's square paints 10 s after the tap, past the 5 s ceiling the gate waits: the poll gives up and the signature has not moved",
+   "mustFailIn": ["730x375", "844x390"]
+  }
+ ],
+ "timeoutSec": 1500
+}
