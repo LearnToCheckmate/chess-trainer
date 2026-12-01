@@ -167,3 +167,4 @@
 230	229	raise	2026-12-01	554	build__1796085192000	gate 294 (B3, item 107): his long endgame game reviewed with bounded engine work, renumbered from 292	-	8d5ae7b93b01
 231	230	raise	2026-12-01	554	build__1796085192000	gate 293 (item 116, B5) joins the floor after the merge with items 117 and 107	-	3d114ef687ca
 232	231	raise	2026-12-01	554	build__1796085192000	#554 items 76 and 78 (TC-R537a..f)	-	e53073dddf07
+233	232	raise	2026-12-01	554	build__1796085192000	gate 297 (card 100, B3) joins the floor after the merge with gate 296	-	ba2371e4c8fd

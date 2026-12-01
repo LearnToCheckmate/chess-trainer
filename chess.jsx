@@ -4348,7 +4348,9 @@ function arrowEls(x1,y1,x2,y2,color,SQ,key){
 function _Arrows({arrows,SQ,flip,boardPx}){
   if(!arrows||!arrows.length)return null;
   return(<svg width={boardPx} height={boardPx} style={{position:'absolute',top:0,left:0,pointerEvents:'none',zIndex:4}}>
-    {arrows.map((a,i)=>{const[fr,fc]=a.from,[tr,tc]=a.to;const Rf=flip?7-fr:fr,Cf=flip?7-fc:fc,Rt=flip?7-tr:tr,Ct=flip?7-tc:tc;return arrowEls((Cf+0.5)*SQ,(Rf+0.5)*SQ,(Ct+0.5)*SQ,(Rt+0.5)*SQ,a.color||'var(--ac)',SQ,i);})}
+    {arrows.map((a,i)=>{const[fr,fc]=a.from,[tr,tc]=a.to;const Rf=flip?7-fr:fr,Cf=flip?7-fc:fc,Rt=flip?7-tr:tr,Ct=flip?7-tc:tc;const el=arrowEls((Cf+0.5)*SQ,(Rf+0.5)*SQ,(Ct+0.5)*SQ,(Rt+0.5)*SQ,a.color||'var(--ac)',SQ,i);
+      if(!a.n)return el;const bx=(Ct+0.5)*SQ+SQ*0.28,by=(Rt+0.5)*SQ-SQ*0.28,r=SQ*0.17;   /* #554 B3 card 100: a numbered arrow carries its rank at the head */
+      return(<g key={'n'+i} data-arrow-n={a.n}>{el}<circle cx={bx} cy={by} r={r} fill="#15181f" stroke={a.color} strokeWidth={SQ*0.04}/><text x={bx} y={by} textAnchor="middle" dominantBaseline="central" fontSize={SQ*0.22} fontWeight="800" fill="#fff">{a.n}</text></g>);})}
   </svg>);
 }
 // Match a drop/click square to a legal target — castling also triggers when
@@ -5258,6 +5260,38 @@ function makeScanBest(){
     if(msg.startsWith('info')&&msg.indexOf(' score ')!==-1&&msg.indexOf(' pv ')!==-1&&msg.indexOf('bound')===-1){
       const pm=msg.match(/ multipv (\d+)/),fm=msg.match(/ pv (\S+)/),cm=msg.match(/score cp (-?\d+)/),mm=msg.match(/score mate (-?\d+)/);
       if(fm&&(cm||mm))c.rows[pm?parseInt(pm[1],10):1]={uci:fm[1],cp:cm?parseInt(cm[1],10):null,mate:mm?parseInt(mm[1],10):null};
+    }else if(msg.startsWith('bestmove')){clearTimeout(S.to);S.cur=null;
+      if(S.next){start();return;}
+      const out=Object.keys(c.rows).map(Number).sort((a,b)=>a-b).slice(0,3).map(k=>c.rows[k]);
+      try{c.cb(out.length?out:null);}catch(_e){}}
+  };
+  return {
+    ask(fen,cb){if(S.dead){cb(null);return;}
+      S.next={fen,cb};
+      if(!S.w){try{const w=new Worker('./stockfish-18-lite-single.js');w.onmessage=onMsg;w.onerror=fail;S.w=w;w.postMessage('uci');w.postMessage('setoption name MultiPV value 3');w.postMessage('setoption name Hash value 16');w.postMessage('isready');
+          clearTimeout(S.to);S.to=setTimeout(()=>{if(!S.ready)fail();},9000);}catch(e){fail();}return;}
+      if(S.cur){try{S.w.postMessage('stop');}catch(e){fail();}}else start();},
+    close(){clearTimeout(S.to);S.cur=null;S.next=null;S.ready=false;try{if(S.w)S.w.terminate();}catch(e){}S.w=null;S.dead=false;}
+  };
+}
+/* #554 B3, jobs/review-shows-the-best-three-lines-and-their-ideas-as-line-cards-2026-12-01 (his card 100, pick A): THE BEST THREE LINES OF
+   THE POSITION ON SCREEN, from an engine of their own, as makeScanBest above and for its reason (the review's and the game's workers abort
+   one another and run MultiPV 1 or 2). MultiPV 3, a cleared table per question (ucinewgame), engDetSearch(BEST_LINES_MS) - a node count
+   under test, so a gate reads the same three lines every run. cb(rows): [{pv:[uci...] up to 6, cp, mate}] best first, scores from the
+   MOVER's side, or null when the engine cannot answer. One search at a time; a newer question stops the running one. */
+const BEST_LINES_MS=1500;
+function makeBestLines(){
+  const S={w:null,ready:false,dead:false,cur:null,next:null,to:null};
+  const fail=()=>{S.dead=true;clearTimeout(S.to);const c=S.cur,n=S.next;S.cur=null;S.next=null;try{if(S.w)S.w.terminate();}catch(e){}S.w=null;const q=n||c;if(q)try{q.cb(null);}catch(e){}};
+  const start=()=>{const q=S.next;if(!q||!S.w||!S.ready||S.cur)return;S.next=null;S.cur={fen:q.fen,cb:q.cb,rows:{}};
+    clearTimeout(S.to);S.to=setTimeout(fail,20000);
+    try{S.w.postMessage('ucinewgame');S.w.postMessage('position fen '+q.fen);S.w.postMessage(engDetSearch(BEST_LINES_MS));}catch(e){fail();}};
+  const onMsg=(e)=>{const msg=String(e.data||'');
+    if(msg==='readyok'){S.ready=true;start();return;}
+    const c=S.cur;if(!c)return;
+    if(msg.startsWith('info')&&msg.indexOf(' score ')!==-1&&msg.indexOf(' pv ')!==-1&&msg.indexOf('bound')===-1){
+      const pm=msg.match(/ multipv (\d+)/),pv=(msg.split(' pv ')[1]||'').trim().split(/\s+/).filter(Boolean).slice(0,6),cm=msg.match(/score cp (-?\d+)/),mm=msg.match(/score mate (-?\d+)/);
+      if(pv.length&&(cm||mm))c.rows[pm?parseInt(pm[1],10):1]={pv,cp:cm?parseInt(cm[1],10):null,mate:mm?parseInt(mm[1],10):null};
     }else if(msg.startsWith('bestmove')){clearTimeout(S.to);S.cur=null;
       if(S.next){start();return;}
       const out=Object.keys(c.rows).map(Number).sort((a,b)=>a-b).slice(0,3).map(k=>c.rows[k]);
@@ -6819,7 +6853,9 @@ function AppMain(){
      forward again. A new move that is not the next one replaces them. Amber: flags/amber-553-drill-analysis-moves */
   const [anaFwd,setAnaFwd]=useState([]);
   const [engWhy,setEngWhy]=useState(false);   // #548 item (114): the plain-words reading of the engine line, opened by a tap
-  const [engLine,setEngLine]=useState(null);       // {txt, cp, line} for the current ply
+  const [engLine,setEngLine]=useState(null);
+  /* #554 B3 card 100 (pick A): the best three lines of the position on screen, as cards in the review band while the engine line is on */
+  const [revLines,setRevLines]=useState(null);const [revLineSel,setRevLineSel]=useState(null);const bestLinesRef=useRef(null);const revLinesCacheRef=useRef({});       // {txt, cp, line} for the current ply
   const engCacheRef=useRef({});                    // fen -> {txt,cp,line}, so stepping back and forth never re-runs the engine
   const bestLineTokenRef=useRef(0);
   const [slideFromHide,setSlideFromHide]=useState(false);
@@ -10520,7 +10556,40 @@ function AppMain(){
     return findMoveBySAN(game,learnLine[openStep]);},[mode,learnPhase,openIdx,openStep,game,showHint,revealHint,learnLine,puzReveal,puzSolved,curPuz,puzStep,playHintMv,opponent,pvIdx,freeSt]);
   // Best move arrow in review
   // #341: engine analysis of the position on screen. One Stockfish call per position, cached by FEN, so stepping back and forth is free.
-  useEffect(()=>{setEngWhy(false);},[ply,anaMode,engOn,mode]);   // #548 item (114): the reading belongs to one position; a new one closes it
+  useEffect(()=>{setEngWhy(false);},[ply,anaMode,engOn,mode]);
+  /* #554 B3, jobs/review-shows-the-best-three-lines-and-their-ideas-as-line-cards-2026-12-01 (his card 100, pick A; built in the reading that
+     removes nothing, pending his word on the other: the cards come with the engine line, under it in the review band, which scrolls, so the
+     board neither shrinks nor moves). Each card is one engine line of the position on screen (makeBestLines: MultiPV 3); its words come from
+     the line itself - explainLine (what each move does, read off the board) and evalWords (the score) - never written by hand. */
+  useEffect(()=>{setRevLineSel(null);},[ply,anaMode,engOn,mode]);
+  useEffect(()=>{
+    if(!engOn||!inReview||anaMode||!review||!review.positions){setRevLines(null);return;}
+    const pos=review.positions[ply];if(!pos){setRevLines(null);return;}
+    let legal=[];try{legal=getLegal(pos);}catch(e){}
+    if(!legal.length){setRevLines(null);return;}
+    const fen=toFEN(pos);const hit=revLinesCacheRef.current[fen];if(hit){setRevLines(hit);return;}
+    let dead=false;setRevLines({fen,rows:null});
+    if(!bestLinesRef.current)bestLinesRef.current=makeBestLines();
+    bestLinesRef.current.ask(fen,(rows)=>{if(dead)return;if(!rows){setRevLines({fen,rows:[],failed:true});return;}
+      const sgn=pos.turn==='w'?1:-1;const no=Math.floor((((pos&&Array.isArray(pos.history))?pos.history.length:ply)+((review&&review.plyBase)||0))/2)+1;
+      const cards=[];
+      for(const r of rows){try{
+        const mW=r.mate!=null?mateW(r.mate,sgn):null;const cpW=mW!=null?(mW>0?99:-99):(r.cp!=null?sgn*r.cp/100:null);
+        const txt=mW!=null?mateLbl(mW):(cpW==null?'':((cpW>0?'+':'')+cpW.toFixed(1)));
+        const moves=[],states=[pos],sans=[];let g=pos,num=no,first=true;
+        for(const u of r.pv){const mv=uciToMove(g,u);if(!mv)break;const san=toSAN(g,mv,applyMove(g.board,mv));const wt=g.turn==='w';
+          sans.push(((review&&review.noNum)?'':(wt?(num+'.'):(first?(num+'...'):'')))+san);if(!wt)num++;first=false;moves.push(mv);g=makeMove(g,mv);states.push(g);}
+        if(!moves.length)continue;
+        const notes=explainLine(fen,r.pv.slice(0,moves.length),moves.length,no)||[];
+        const n0=notes[0];const bare=(x)=>String(x||'').replace(/^\d+(\.|\u2026)+\s*/,'');
+        const idea=(n0&&n0.why?(bare(n0.san)+' '+n0.why+'. '):'')+(evalWords(cpW)?evalWords(cpW)+'.':'');
+        cards.push({pv:r.pv.slice(0,moves.length),moves,states,sans,txt,cpW,idea:idea.trim(),notes:notes.map(x=>(x.why?(x.san+' '+x.why):x.san))});
+      }catch(e){}}
+      const v={fen,rows:cards};revLinesCacheRef.current[fen]=v;setRevLines(v);});
+    return()=>{dead=true;};
+  },[engOn,inReview,anaMode,review,ply]);
+  useEffect(()=>()=>{try{if(bestLinesRef.current)bestLinesRef.current.close();}catch(e){}},[]);
+  const revLineGo=(k,i)=>{const c=revLines&&revLines.rows&&revLines.rows[k];if(!c)return;const j=Math.max(0,Math.min(c.moves.length,i));bestLineTokenRef.current++;setRevLineSel({k,i:j});setBestLineBoard(j===0?null:c.states[j]);};   // #548 item (114): the reading belongs to one position; a new one closes it
   useEffect(()=>{
     if(!engOn||!inReview||!review||!review.positions){setEngLine(null);return;}
     const pos=anaMode?game:review.positions[ply];if(!pos){setEngLine(null);return;}
@@ -14765,6 +14834,26 @@ function AppMain(){
               {engLine&&<span data-ct="rev-engline-moves" style={{...(anaMode?{flex:'1 1 0px',minWidth:0,overflowWrap:'anywhere'}:{flex:'0 0 auto'}),color:'var(--ac2)',fontWeight:700,fontFamily:'ui-monospace,Menlo,monospace'}}>{engLine.line||'…'}</span>}</>)}
             </div>)}
           </div>);})()}
+          {engOn&&!anaMode&&revLines&&(<div data-ct="rev-lines" data-state={revLines.rows==null?'pending':(revLines.rows.length?'ready':'none')} style={{display:'flex',flexDirection:'column',gap:6,marginTop:6}}>
+            {/* #554 B3 card 100 (pick A): THE BEST THREE LINES AS CARDS - rank, first move, the line, the score, the idea in one sentence read off
+                the line; a tap plays it on the board and the solid triangles step it, with a note at each move. In the band, which scrolls. */}
+            {revLines.rows==null&&<div data-ct="rev-lines-wait" style={{fontSize:'clamp(13px,2.8vw,14.5px)',color:'rgba(255,255,255,.62)'}}>The engine is finding the best three lines…</div>}
+            {revLines.rows&&revLines.rows.map((c,k)=>{const on=!!(revLineSel&&revLineSel.k===k);const i=on?revLineSel.i:0;return(
+              <div key={revLines.fen+k} data-ct="rev-line-card" data-rank={k+1} data-on={on?'1':undefined} style={{border:'1px solid '+(on?'rgba(240,180,41,.75)':'rgba(255,255,255,.14)'),borderRadius:10,background:'rgba(255,255,255,.04)',padding:'5px 8px',boxSizing:'border-box'}}>
+                <div role="button" tabIndex={0} aria-label={'Play line '+(k+1)+': '+c.sans.join(' ')} onClick={()=>revLineGo(k,1)} onKeyDown={(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();revLineGo(k,1);}}} style={{display:'flex',alignItems:'center',gap:7,minHeight:44,cursor:'pointer'}}>
+                  <span data-ct="rev-line-rank" style={{flex:'0 0 auto',width:20,height:20,borderRadius:10,display:'inline-flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:800,color:'#111',background:k===0?'#f0b429':'#c8c8d0'}}>{k+1}</span>
+                  <span data-ct="rev-line-moves" style={{flex:'1 1 auto',minWidth:0,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',fontFamily:'ui-monospace,Menlo,monospace',fontSize:'clamp(12.5px,2.7vw,14px)',color:'rgba(255,255,255,.8)'}}><b style={{color:'#fff'}}>{c.sans[0]}</b>{c.sans.length>1?' '+c.sans.slice(1).join(' '):''}</span>
+                  <span data-ct="rev-line-score" style={{flex:'0 0 auto',fontWeight:800,fontSize:'clamp(12.5px,2.7vw,14px)',color:'var(--ac2)'}}>{c.txt}</span>
+                  <span style={{flex:'0 0 auto',display:'inline-flex'}}><PlayCircle size={24}/></span>
+                </div>
+                <div data-ct="rev-line-idea" style={{fontSize:'clamp(12.5px,2.7vw,14px)',color:'rgba(255,255,255,.78)',lineHeight:1.3,paddingBottom:3}}>{c.idea}</div>
+                {on&&(<div data-ct="rev-line-step" style={{display:'flex',alignItems:'center',gap:6,paddingTop:2}}>
+                  <button data-ct="rev-line-prev" aria-label="Previous move of the line" disabled={i<=0} onClick={()=>revLineGo(k,i-1)} style={{flex:'0 0 auto',width:44,height:44,display:'inline-flex',alignItems:'center',justifyContent:'center',background:ROW_BTN_BG,border:0,borderRadius:12,opacity:i<=0?.4:1}}><StepArrow dir="left" size={24}/></button>
+                  <span data-ct="rev-line-note" style={{flex:'1 1 auto',minWidth:0,fontSize:'clamp(12.5px,2.7vw,14px)',color:'#fff',lineHeight:1.3}}>{i===0?'The position now. Step forward to play the line.':(c.notes[i-1]||c.sans[i-1])}</span>
+                  <button data-ct="rev-line-next" aria-label="Next move of the line" disabled={i>=c.moves.length} onClick={()=>revLineGo(k,i+1)} style={{flex:'0 0 auto',width:44,height:44,display:'inline-flex',alignItems:'center',justifyContent:'center',background:ROW_BTN_BG,border:0,borderRadius:12,opacity:i>=c.moves.length?.4:1}}><StepArrow dir="right" size={24}/></button>
+                </div>)}
+              </div>);})}
+          </div>)}
           {devOn&&showGates&&(curAnno&&curAnno.gate?(()=>{const G=curAnno.gate;return(<div style={{fontSize:'clamp(12px,2.3vw,12.5px)',fontFamily:'monospace',color:'rgba(255,255,255,.85)',background:'rgba(0,0,0,.28)',border:'1px solid rgba(255,255,255,.14)',borderRadius:9,padding:'6px 10px',textAlign:'center'}}>loss {G.loss} · sac {G.sac} · evAfter {G.evAfter} · evBefore {G.evBefore} · cap {G.cap} · {G.ok?'!! passes':'no'}</div>);})():null)}
           {revStream&&evalGraph&&review&&review.analysis&&review.analysis.length>1&&(<div key={'band'+(anaMode?1:0)+':'+ply+':'+(engOn?1:0)+(showBest?1:0)} ref={revBandRef} data-to='[data-ct="rev-toolbar"]' /* #550 round 6 (gate 20 TC-R72): measured to the toolbar's own top, so the graph never reaches 4px into it */ data-ink={anaMode?undefined:'1'} /* #550 a21: in analysis too - its row hides the reason, and the room it leaves (81px at 375x761, gate 77) is the graph's, not an empty band */ data-ct="rev-graph-band" style={{position:'relative',width:'100%',height:0,flex:'0 0 0px'}}>{(revBandH-revBandOff)>=GRAPH_SLIM_MIN&&(<div data-ct="eval-graph" style={{position:'absolute',left:0,top:revBandOff,width:'100%',height:revBandH-revBandOff,display:'flex',alignItems:'center',justifyContent:'center'}}><EvalGraph analysis={review.analysis} bookN={(review&&review.summary&&review.summary.book)||0} plies={review.plies} ply={ply} missed={revMissed} onJump={(p)=>{setRevAuto(false);setPly(Math.max(0,Math.min(review.plies.length,p)));}} width={Math.round(boardPx)} height={Math.min(84,revBandH-revBandOff-8)}/></div>)}</div>)}
         </div>
@@ -16031,7 +16120,7 @@ function AppMain(){
                 over the board. On a desktop there is a panel to put it in; on a phone there is not, and
                 copying the pattern onto the board is what produced this.
                 SCOPE IS REVIEW ONLY. The lesson screen's note box sits ABOVE its board, not on it. */}
-            <Arrows arrows={[...(reviewBest?[...boardArrows,{from:[reviewBest.fr,reviewBest.fc],to:[reviewBest.tr,reviewBest.tc],color:'#5bd16a'}]:boardArrows),...(demoBest?[{from:[demoBest.fr,demoBest.fc],to:[demoBest.tr,demoBest.tc],color:'#5bd16a'}]:[])]} SQ={SQ} flip={flip} boardPx={boardPx}/>
+            <Arrows arrows={[...(reviewBest?[...boardArrows,{from:[reviewBest.fr,reviewBest.fc],to:[reviewBest.tr,reviewBest.tc],color:'#5bd16a'}]:boardArrows),...(demoBest?[{from:[demoBest.fr,demoBest.fc],to:[demoBest.tr,demoBest.tc],color:'#5bd16a'}]:[]),...((inReview&&engOn&&!anaMode&&!bestLineBoard&&revLines&&revLines.rows)?revLines.rows.map((c,k)=>({from:[c.moves[0].fr,c.moves[0].fc],to:[c.moves[0].tr,c.moves[0].tc],color:k===0?'#f0b429':'rgba(200,200,208,.9)',n:k+1})).reverse():[])]} SQ={SQ} flip={flip} boardPx={boardPx}/>
             {anim&&anim.piece&&(()=>{const sCol=flip?7-anim.from[1]:anim.from[1],sRow=flip?7-anim.from[0]:anim.from[0],dCol=flip?7-anim.to[1]:anim.to[1],dRow=flip?7-anim.to[0]:anim.to[0];const x=(animTo?dCol:sCol)*SQ,y=(animTo?dRow:sRow)*SQ;return(<div style={{position:'absolute',top:0,left:0,width:SQ,height:SQ,transform:`translate(${x}px,${y}px)`,transition:animTo?'transform .42s ease-in-out':'none',zIndex:5,pointerEvents:'none'}}><span style={{display:'block',transform:'scale(1.06)'}}><Piece t={anim.piece.t} color={anim.piece.c} sz={SQ} useFallback={fallback} onFail={onPieceFail}/></span></div>);})()}{((inReview&&curAnno&&curCls)||_drillBrilMark)&&boardLast&&!_blActive&&(()=>{const B=inReview?curCls:(_drillLost?LOST_MARK:BRIL_MARK);const dCol=flip?7-boardLast.tc:boardLast.tc,dRow=flip?7-boardLast.tr:boardLast.tr;const x=dCol*SQ,y=dRow*SQ;const bs=Math.round(SQ*0.46);const big=B.label==='Brilliant';const emph=big||B.label==='Blunder';const showLabel=emph;return(<div key={'rvov'+ply} style={{position:'absolute',top:0,left:0,width:boardPx,height:boardPx,zIndex:7,pointerEvents:'none'}}>{big&&<div style={{position:'absolute',left:x+SQ/2-SQ/2,top:y+SQ/2-SQ/2,width:SQ,height:SQ,borderRadius:'50%',border:'3px solid '+B.c,animation:'brilburst .6s ease-out both'}}/>}{showLabel&&<div data-ct="rev-badge-label" style={{position:'absolute',...(()=>{/* #547 item (170), jobs on the verdict chip painting over the word pill ('Blund'): the pill was centred on the square and the round badge sits on its top-right corner, so they overlapped (18x13px at 375x730). The pill now sits BESIDE the badge as one unit - right-aligned just left of it, or just right of it where the left has no room - with its width measured, not guessed. */const _fs=Math.max(12,Math.round(SQ*0.2)) /* #553 q23: the pill's own 12px minimum, so its measured width is the drawn one */;let _tw=B.label.length*_fs*0.62;try{const c=window.__ctPillMC||(window.__ctPillMC=document.createElement('canvas').getContext('2d'));c.font="900 "+_fs+"px 'Segoe UI',system-ui,sans-serif";_tw=c.measureText(B.label).width;}catch(e){}const _pw=Math.ceil(_tw)+16+2;const _bl=Math.min(boardPx-bs-1,x+SQ-bs*0.62);const _lft=_bl-3-_pw;return {left:(_lft>=1?_lft:Math.min(boardPx-_pw-1,_bl+bs+3))};})(),top:Math.max(1,y-Math.round(SQ*0.32)),whiteSpace:'nowrap'}}>{/* #374 (antagonist on #373): the pop animation's final keyframe (scale(1) rotate(0)) replaced this element's translateX(-50%), so the label sat anchored at its left edge and ran off the h-file by 16px; the animation now lives on an inner span and the centring transform stays put */}<span style={{display:'inline-block',background:B.c,color:'#fff',fontWeight:900,fontSize:Math.max(12,Math.round(SQ*0.2)) /* #553 q23: min was 9 */,padding:'2px 8px',borderRadius:20,boxShadow:'0 2px 7px rgba(0,0,0,.5)',textShadow:'0 1px 2px rgba(0,0,0,.45)',animation:'iconpop .4s cubic-bezier(.34,1.56,.64,1) both'}}>{B.label}</span></div>}<div data-ct="rev-badge" style={{position:'absolute',left:Math.min(boardPx-bs-1,x+SQ-bs*0.62),top:Math.max(1,y-bs*0.38) /* #373 (audit A-09): the grid clips at its edge (overflow hidden for the rounded corners), so on rank 8 and the h-file the badge lost ~4px; it is clamped inside the board now */,width:bs,height:bs,borderRadius:'50%',background:B.c,border:'2.5px solid #fff',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:big?('0 0 10px 3px '+B.c):'0 2px 5px rgba(0,0,0,.55)',animation:emph?'iconpop .4s cubic-bezier(.34,1.56,.64,1) both':'none'}}><span style={{fontSize:Math.max(12,Math.round(bs*(B.i.length>1?0.46:0.6))) /* #553 q23: 12px minimum (was 11 at 320x568) */,fontWeight:900,color:'#fff',lineHeight:1,letterSpacing:B.i.length>1?-0.5:0}}>{B.i}</span></div></div>);})()}{inReview&&review&&ply===review.plies.length&&review.plies.length>0&&review.headers&&review.headers.Result&&review.headers.Result!=='*'&&(()=>{const R=review.headers.Result;const isDraw=R==='1/2-1/2';const wWon=R==='1-0';const lastSan=(review.plies[review.plies.length-1].san)||'';const isMate=/#/.test(lastSan);const head=isDraw?'Draw':(wWon?'White won':'Black won');const sub=isDraw?'½-½':(isMate?'by checkmate':'game over');const bg=wWon?'linear-gradient(160deg,#fff,#dde2e9)':isDraw?'rgba(12,14,20,.94)':'linear-gradient(160deg,#1b1f2a,#0a0c12)';const bd=wWon?'#c6ccd6':'#ffd84d';const hc=wWon?'#161922':'#fff';const sc2=wWon?'#3a4150':'rgba(255,255,255,.86)';return(<div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',pointerEvents:'none',zIndex:9}}><div style={{background:bg,border:'2px solid '+bd,borderRadius:14,padding:'10px 20px',textAlign:'center',boxShadow:'0 12px 44px rgba(0,0,0,.7)'}}><div style={{fontSize:'clamp(17px,4.6vw,28px)',fontWeight:800,color:hc,lineHeight:1.05}}>{head}</div><div style={{fontSize:'clamp(14px,2.7vw,15px)',fontWeight:800,color:sc2,marginTop:3}}>{sub}</div></div></div>);})()}
             {mode==='play'&&opponent!=='online'&&gameResult&&!resultCardGone&&!_pvLive&&!landPlay&&(()=>{/* #473 ANTAGONIST B's UPHELD VETO: `&&!_pvLive`. THE CARD IS A PLY-KEYED THING AND THE STATUS LINE IS A GAME-KEYED ONE, AND THIS BUILD'S FIRST BUNDLE GOT THAT SPLIT WRONG IN ONE DIRECTION. Making `gameResult` game-keyed (which the status row needs, and which is the whole point of this build) also handed the CARD a non-null result at every previewed ply, so inside the ~3s before the fade a Back tap left the card PAINTED OVER THE BOARD on a position that is not the result position. MEASURED by antagonist B at the shipped-surface door and RE-MEASURED independently by this build before the veto was upheld: at 375x730, Scholar's mate 1.e4 e5 2.Bc4 Nc6 3.Qh5 Nf6 4.Qxf7#, one Back tap at t+836ms leaves the card at x=95.9 y=237.8 w=183.2 h=69 while the move row reads "2...Nc6 3.Qh5 3...Nf6" - two readouts of the same quantity 150px apart saying different things. B's pixel diff put >=83% of the pixels of EIGHT squares replaced, three of them holding pieces (e4 pawn, c4 bishop, e5 pawn), so it is opaque paint and not a transform artifact. The shipped #471 bundle reads card=null there, so it WAS a regression this build introduced. `_pvLive` (:2892) is the app's OWN predicate for "a Back/Forward preview is active" and is used rather than a new one. NOTE WHAT IS DELIBERATELY NOT CHANGED: the resign and clock-flag paths leak the same card at a previewed ply on BOTH bundles - B measured it as pre-existing, so it is filed rather than folded in here, because `playEnd` is not ply-keyed and bringing it into this gate is a behaviour change of its own. */const ww=_winSide==='w',bw=_winSide==='b';const bg=ww?'linear-gradient(160deg,#ffffff,#dde2e9)':bw?'linear-gradient(160deg,#1b1f2a,#0a0c12)':'rgba(10,12,18,.9)';const bd=ww?'#c6ccd6':bw?'#ffd84d':'rgba(255,255,255,.55)';const hc=ww?'#161922':'#fff';const sc=ww?'#3a4150':bw?'#ffd84d':'rgba(255,255,255,.85)';return(<div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',pointerEvents:'none',zIndex:8,opacity:resultCardFade?0:1,transition:'opacity .6s ease'}}><div data-ct="result-card" style={{background:bg,border:'2px solid '+bd,borderRadius:16,padding:'12px 20px',textAlign:'center',boxShadow:'0 12px 48px rgba(0,0,0,.7)',maxWidth:'86%'}}><div style={{fontSize:Math.min(Math.max(20,vp.w*0.052),40,boardPx*0.095),fontWeight:800,color:hc,letterSpacing:.5,lineHeight:1.05,whiteSpace:'nowrap'}}>{gameResult.head}</div>{/* #547 item (92): the word is sized from the BOARD it must fit as well as the viewport - 5.2vw alone gave 38px on a 730-wide landscape screen whose board is 216, and the player read 'Checkma'. Portrait is unchanged (20px at 375). */}<div style={{fontSize:'clamp(14px,3vw,18px)',fontWeight:800,color:sc,marginTop:4}}>{gameResult.sub}</div></div></div>);})()}
             {opponent==='online'&&onlineGame&&(()=>{const og=onlineGame;const mn=(og.notice&&og.notice.for===myColor)?og.notice:null;const incDraw=(og.drawBy&&og.drawBy!==myColor&&!og.result);if(!mn||og.result||incDraw)return null;return(<div style={{position:'absolute',top:0,left:0,right:0,display:'flex',justifyContent:'center',padding:8,zIndex:10,pointerEvents:'auto'}}><div onClick={onlineDismissNotice} style={{background:'rgba(236,154,144,.96)',borderRadius:11,padding:'9px 14px',boxShadow:'0 8px 24px rgba(0,0,0,.5)',fontSize:'clamp(14px,3vw,15.5px)',fontWeight:800,color:'#2a1410',cursor:'pointer'}}>{mn.msg}　✕</div></div>);})()}
