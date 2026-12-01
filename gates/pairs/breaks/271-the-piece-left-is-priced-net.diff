@@ -1,11 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index f2a4187f..58cb8cc1 100644
+index c9e74045..7f303357 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3115,5 +3115,5 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
+@@ -3193,7 +3193,7 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
+       const cand=[];
        for(let r=0;r<8;r++)for(let c=0;c<8;c++){if(r===pl.tr&&c===pl.tc)continue;const p=r3.g2.board[r][c];if(!p||p.c!==mc||p.t==='k')continue;
          let v=0;try{v=seeSq(r3.g2,r,c,r3.g2.turn);}catch(e){v=0;}if(v>0)cand.push({r,c,v,t:p.t});}
--      const price=(x)=>r3.capV>0?Math.max(x.v,SEEVAL[x.t]||0):x.v;
-+      const price=(x)=>x.v;
+-      const price=(x)=>r3.capV>0?Math.max(x.v,SEEVAL[x.t]||0):x.v;let _nt=null;
++      const price=(x)=>x.v;let _nt=null;
        cand.sort((a,b)=>price(b)-price(a));
        for(const x of cand){const hx=Math.max(0,price(x)-r3.capV-r3.pg-originPre);   // B
+         if(hx<2)break;
