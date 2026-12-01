@@ -181,7 +181,7 @@ const STATES=[
 // #549 item (18), jobs/bench-discover-is-57-per-cent-empty-2026-09-30: HOME DISCOVER PROMOTED in the same commit as its fix, per the rule
 // above. On the #549 base (md5 14ea26b79b33) it read 89 @379.2-468.2 at 375x761 real; the fix (rows measured against the real tab bar,
 // icon at 0.64 of the row) reads 52 @381.7-433.7. 375x730 (78) and 375x812 (119) stay reported, as the rule says.
-const PROMOTED77=['home discover','puzzles train','puzzles train-solved','puzzles train-fail','puzzles train-hint','review moves-ply10','review moves-last','review analysis'];
+const PROMOTED77=['home discover','puzzles train','puzzles train-solved','puzzles train-fail','puzzles train-hint','review moves-ply10','review moves-last','review analysis','review moves-ply0'];   // moves-ply0 PROMOTED at #554 (jobs/eval-graph-into-the-band, its whatIsLeft C): 37 at 375x761 real on #554's tree (71 at #550)
 // PAINT_REPORT77: promoted states whose PAINTED reading is reported, not asserted - see the PAINTED READING note above PAINT. Empty means every promoted state is asserted on paint too.
 const PAINT_REPORT77=[];
 // THE PAINTED READING [#550 helper lessons, jobs/drills-leave-a-141px-empty-band-at-375x761-while-gate-77-reads-50-2026-11-14].
@@ -258,7 +258,7 @@ L.run(async()=>{
       // PROMOTED [#547 items (87), (56)/(184)]: states measured at or under 60px at 375x761 real are now ASSERTED there, per the
       // promotion rule above. Measured on the #547 trial: train-solved 49 (was 89.4, item 87 centres the verdict card), review
       // moves-ply10 25.1, moves-last 42, analysis 11 (were 68.5/68.5/99, the graph moved into the band), puzzles train 46.6,
-      // train-fail and train-hint 15.5 (already under). Rankup and review moves-ply0 (71) stay report-only; Discover was promoted at #549 (see PROMOTED77).
+      // train-fail and train-hint 15.5 (already under). Rankup stays report-only; review moves-ply0 (71 at #550) was promoted at #554 at 37; Discover was promoted at #549 (see PROMOTED77).
       if(c.real&&PROMOTED77.indexOf(label)>=0)L.say(!!bg&&bg[2]<=60,cs+' '+label+' @'+c.n+': PROMOTED - the largest empty band is at most 60px (Kunal\'s rule, adopted 11 Oct): '+(bg?bg[2]+' @'+bg[0]+'-'+bg[1]:'none'),{largest:bg&&bg[2],at:bg&&(bg[0]+'-'+bg[1])});
       // THE PAINTED READING, asserted where the box reading is (PROMOTED states, 375x761 real) [#550 helper lessons]. Its own denominator
       // first: the scan found the app ground (a screen with no uniform row has no ground and would report no band at all).
