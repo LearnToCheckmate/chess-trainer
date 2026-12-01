@@ -12,6 +12,9 @@
 //   TC-R308 c  no visible button still paints the OLD light blue rgb(91,155,213) as its fill: the migration is complete on this screen
 //   TC-R309 a  every other theme: its accent buttons keep the accent as the fill and the dark ink rgb(11,13,16), no shadow
 //   TC-R309 b  Ocean's other buttons (no accent fill) carry no text shadow and keep their own ink: the shadow is for the primary only
+// CONTROL-RECORD: bdcb9ea7 2026-12-01 total=22 red=5 scope=trial:c4639fa4a2f8 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/primary-blue-buttons-get-white-text-on-a-deeper-blue-2026-11-15.json): break ocean-has-no-fill, Ocean's fill is gone, so the buttons are the old light blue again with dark ink - situation ? of: kunal761 1 FAIL, small (320x568) 1 FAIL; real kunal761 5/5, small (320x568) 5/5
+// CONTROL-RECORD: bdcb9ea7 2026-12-01 total=30 red=8 scope=trial:7e637740a2a3 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/primary-blue-buttons-get-white-text-on-a-deeper-blue-2026-11-15.json): break dark-ink-on-the-deep-fill, the ink is still chosen from the accent, so near-black text sits on the deep blue - situation ? of: kunal761 4 FAIL, small (320x568) 4 FAIL; real kunal761 5/5, small (320x568) 5/5
+// CONTROL-RECORD: bdcb9ea7 2026-12-01 total=26 red=4 scope=trial:6ef6aff639ff how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/primary-blue-buttons-get-white-text-on-a-deeper-blue-2026-11-15.json): break analyze-button-kept-on-the-old-fill, the Analyze game button is left painting the accent (migrated button by button, one missed), so it is light blue with white ink - situation ? of: kunal761 1 FAIL, small (320x568) 1 FAIL; real kunal761 5/5, small (320x568) 5/5
 const L=require('../lib');
 const fs=require('fs'),path=require('path');
 const APP=process.env.CT_APP||path.join(__dirname,'..','..','app.js');
