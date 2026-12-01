@@ -1,3 +1,5 @@
 at	sha	rule change	games	distance	accMAE panel	accSigned panel	accMAE api	accSigned api	bril dist	blun dist	book dist
 2026-11-07T03:30:29Z	204b502	baseline, trial bundle a025a7ad1755 rule 1	32	1265	11.40	7.01	11.17	6.77	10	29	69
 2026-11-07T03:30:29Z	204b502	baseline, trial bundle a025a7ad1755 rule 2	32	1259	11.40	7.01	11.17	6.77	13	29	69
+2026-12-01T06:33:48Z	06493e72	#554 before the take test (rule 3 as #553 left it), 16 MB, trial d1391d8d1122	32	904	4.82	2.51	4.77	2.27	10	42	57
+2026-12-01T06:33:48Z	1c58db90	#554 rule 3 with seat B3 take test and claim checker (items 83/84/109), 16 MB, trial 4ad55ffc8846	32	908	4.82	2.51	4.77	2.27	11	42	57

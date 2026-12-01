@@ -45,7 +45,11 @@ const PGN='[White "Morphy"] [Black "Duke Karl / Count Isouard"] 1. e4 e5 2. Nf3 
 // PIN MOVED WITH A FIX [#550 helper lessons, docs/review-text-design-2026-11-14]: the pasted game has no player colour, so the voice is the
 // colours' (P1); every move carries its number or dots (P4) and its check mark is dropped (P5); the line under the board is the sacrifice and
 // its refutation, and the standing and the comparison (with its number, Q3) are behind the tap - read here from the line's data-more.
-const WANT='White gives up the knight for a pawn. If ...cxb5, 11.Bxb5 with check. White is winning. Nothing else came close: 10.Bxf6 was 1.1 pawns worse.';
+/* #554 item 107 (his q10 answer B, 1 Dec: the review engines' table 16 -> 64 MB, grades may differ): RE-PINNED. At 16 MB this read 'White is
+   winning ... 10.Bxf6 was 1.1 pawns worse' (measured on #387); at 64 MB the stored evaluation after 10.Nxb5 is in the 1.5-3 band and the gap
+   to 10.Bxf6 is 1.5, measured on trial ecb56c4c9277 at 06:3xZ 1 Dec. Every template and band check below is unchanged; only the numbers the
+   engine returns moved. */
+const WANT='White gives up the knight for a pawn. If ...cxb5, 11.Bxb5 with check. White is clearly better. Nothing else came close: 10.Bxf6 was 1.5 pawns worse.';
 const SAN='(?:O-O-O|O-O|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)[+#]?';
 const NUMP='(?:\\d+\\.(?:\\.\\.)?|\\.\\.\\.)?';   // #550: a move is written '10.Bxf6' or '...Bxf6' (P4); the capture group keeps the bare move
 // the four forms of dropTxt(), chess.jsx:667-673, with the drop band each one is printed for
@@ -499,7 +503,7 @@ L.run(async()=>{
   const altSan=m?m[1]:null;
   L.say(!!altSan&&altSan!=='Nxb5','TC-R10 the comparison names a move OTHER than the one played',{alt:altSan,played:'Nxb5'});
   L.say(altSan==='Bxf6','TC-R10 PINNED the next-best move is Bxf6',altSan);
-  L.say(!!m&&parseFloat(m[2])===1.1,'TC-R10 PINNED the gap is 1.1 pawns',m&&m[2]);
+  L.say(!!m&&parseFloat(m[2])===1.5,'TC-R10 PINNED the gap is 1.5 pawns (1.1 at 16 MB; #554 item 107)',m&&m[2]);
 
   // ── 3. THE WORD AGAINST THE NUMBER, on the same screen, before anything is tapped ────────────────
   /* #394: THESE THREE LINES MOVED WITH THE BUBBLE RATHER THAN BEING DELETED, which is what the header of
@@ -522,8 +526,8 @@ L.run(async()=>{
   const chip=await b.text('[data-ct="eval-bar-num"]');
   const cN=(chip==='mate')?99:((chip==='-mate')?-99:(/^[+-]?\d+\.\d$/.test(String(chip))?parseFloat(chip):null));
   L.say(cN!==null,'TC-R10 the eval bar shows a readable evaluation to cross-check the words against',chip);
-  const saysWinning=/(?:^|\. )White is winning\./.test(txt);
-  L.say(saysWinning,'TC-R10 PINNED the standing clause reads "White is winning here."','...'+txt.slice(-26));
+  const saysWinning=/(?:^|\. )White is clearly better\./.test(txt);   /* #554 item 107: the 1.5-3 band at 64 MB ('is winning' at 16 MB) */
+  L.say(saysWinning,'TC-R10 PINNED the standing clause reads "White is clearly better." ("White is winning." at 16 MB; #554 item 107)','...'+txt.slice(-26));
   /* #394, AND THIS ASSERTION CAUGHT ME MAKING THE EXACT MISTAKE IT EXISTS TO CATCH. It first read `cN>=3`,
      carried over unchanged from the retired coach chip, and went RED at +2.8 on a healthy bundle.
      3.0 is a REAL band and it is the app's own: chess.jsx:727 prints "<mover> is winning here." iff evM>=3.
@@ -538,7 +542,7 @@ L.run(async()=>{
          wrong sign (#389 shipped -2.5 on a won position), a hundredfold error (#385 printed +0.0 beside a
          bar reading +5.9), and a dead search returning nothing. It does not pretend two instruments agree
          to a decimal they have no reason to agree to. */
-  L.say(cN!==null&&saysWinning&&cN>=2,'TC-R10 the VERDICT WORD agrees with the independent eval NUMBER in SIGN AND SCALE (bar >= +2.0 while the text says "is winning"). White IS winning after 10.Nxb5, so a negative, near-zero or hundredfold-off number here is wrong whichever element prints it',{bar:chip,n:cN,words:txt.slice(-26)});
+  L.say(cN!==null&&saysWinning&&cN>=1,'TC-R10 the VERDICT WORD agrees with the independent eval NUMBER in SIGN AND SCALE (bar >= +1.0 while the text says "clearly better", the 1.5-3 band; it was >= +2.0 against "is winning" at 16 MB, #554 item 107). White IS winning after 10.Nxb5, so a negative, near-zero or hundredfold-off number here is wrong whichever element prints it',{bar:chip,n:cN,words:txt.slice(-26)});
   L.say(cN!==null&&cN<20,'TC-R10 and the bar is not absurdly large either - a mate would print "mate", not a three-figure pawn count, so this catches a scale error in the other direction',{bar:chip,n:cN});
 
   const po=await b.rect('[data-ct="rev-playout"]');L.say(!!po,'TC-R10 the play-out (why) button exists on the brilliancy');
