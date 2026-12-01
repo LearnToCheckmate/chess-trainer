@@ -168,7 +168,8 @@ L.run(async()=>{
      the coach line tapped by a player's tap, the plan sheet's buttons whose text ends 'Run'. A denominator first (the sheet shows a Run
      button at all), then the sign. Gate 248 owns the route itself. */
   if(!ONLY.length||ONLY.includes('coach-run')){
-    const b=await L.launch({geo:'kunal761',name:'g227-coach-run',store:{ct_coachtargets:['Italian Game']}});   // a Run row belongs to a lesson on his slate; a fresh slate is empty (gate 248 seeds the same)let runs=[],err='';
+    const b=await L.launch({geo:'kunal761',name:'g227-coach-run',store:{ct_coachtargets:['Italian Game']}});   // a Run row belongs to a lesson on his slate; a fresh slate is empty (gate 248 seeds the same)
+    let runs=[],err='';
     try{await b.open();await b.settle(1000);await require('../drive/home').fresh(b);await require('../drive/home').tapBtn(b,/^\u{1F393} .* open$/u,1500);await require('../drive/home').tapBtn(b,/MASTERY PLAN/i,900);   /* the plan is a folded row on the sheet */
       runs=await b.page.evaluate(()=>[...document.querySelectorAll('button')].map(x=>(x.innerText||'').replace(/\s+/g,' ').trim()).filter(t=>/(^|\s)Run$/.test(t)).map(t=>JSON.stringify(t)));}
     catch(e){err=String(e.message||e).split('\n')[0].slice(0,140);}
