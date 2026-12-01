@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index fe59040c..1902536f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8617,7 +8617,7 @@ function AppMain(){
+        for, so the waiting screen is not shown: measured on the lead head 2657a0e44de7, a cached game opened from the games list painted the
+        waiting board (238 at 375x679, 320 at 375x761) for 550 to 700 ms before the review's own. The review is set as one step when it is ready;
+        if it fails, the failure panel still shows (catch, below). */
+-    const _cachedNow=(()=>{if(_grow||_deep)return false;try{const lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0));const kb=evalCacheKey(res.plies,_st.fen);const all=evalCacheAll();
++    const _cachedNow=(()=>{if(true)return false;try{const lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0));const kb=evalCacheKey(res.plies,_st.fen);const all=evalCacheAll();
+       for(let l=REV_DEPTHS.length-1;l>=lv0;l--){const c=all[revCacheKey(kb,l)];if(c&&c.evW&&c.evW.length===res.plies.length+1)return true;}}catch(e){}return false;})();
+     if(_grow||_deep||_cachedNow)analyzingRef.current=true;else{setAnaFail(null);setAnalyzing(true);setProgress(0);}
+     if(_cachedNow)setAnaFail(null);else _swGo();

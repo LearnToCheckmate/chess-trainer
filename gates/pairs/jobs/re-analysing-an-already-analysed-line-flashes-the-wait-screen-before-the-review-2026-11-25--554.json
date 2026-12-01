@@ -1,0 +1,19 @@
+{
+ "job": "re-analysing-an-already-analysed-line-flashes-the-wait-screen-before-the-review-2026-11-25",
+ "about": "#554 (B2). A line or game whose engine output is cached opens its review with no waiting screen and no other board in between: a lesson's Analyze this line twice (route L) and a cached game from the games list (route G), per frame at 375x679, 375x761 and 375x812 (gate 261, TC-R484..R486). Breaks: the cached test switched off (the waiting screen is back) and Analyze this line switching to Review before the review exists (the Review landing paints in between). NOT COVERED: the review's own fit-loop steps after it paints (its own job).",
+ "gate": "gates/regress/261-an-analysed-line-goes-straight-to-its-review.js",
+ "checks": ["TC-R48[456]"],
+ "build": "auto",
+ "situations": [
+  {"name": "375x679", "match": "^375x679: "},
+  {"name": "375x761", "match": "^375x761: "},
+  {"name": "375x812", "match": "^375x812: "}
+ ],
+ "breaks": [
+  {"name": "a-cached-import-raises-the-wait-screen", "patch": "breaks/261-a-cached-import-raises-the-wait-screen.diff",
+   "why": "the cached test always answers no, so every import raises the analysis-wait screen and its board, as before #554", "mustFailIn": ["375x679", "375x761", "375x812"]},
+  {"name": "analyze-this-line-switches-before-the-review", "patch": "breaks/261-analyze-this-line-switches-before-the-review.diff",
+   "why": "Analyze this line switches to Review at the tap again, so the Review landing (no board) paints between the lesson and the cached review", "mustFailIn": ["375x679", "375x761", "375x812"]}
+ ],
+ "timeoutSec": 3600
+}
