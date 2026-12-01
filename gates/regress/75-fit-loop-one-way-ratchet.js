@@ -122,6 +122,7 @@
 // citing R19 as the authority FOR 730 cites it against itself. #507 removed that exact miscitation from gate
 // 73 and this file's first draft reproduced it; both antagonists caught it.
 
+// CONTROL-RECORD: 42635194 2026-12-01 total=236 red=11 scope=trial:abd871cf75b3 how=#554 item 116 re-key, THE RATCHET'S RELEASE REMOVED: the lesson's fit wake (the moves-panel ResizeObserver) returns before observing, so a transient that leaves the flow cannot wake the refit and the trim stays where it latched - TC-R64 A9 THE BOARD COMES BACK red at the re-keyed 320x520 and at 375x568, and D8, D9b and D9 red at 320x540, 375x568 and the re-keyed 375x761 140; B0 at 320x520 and D13 at 375x761 140 green there (the regime and the engagement hold on both trees); the fix 236/0 (trial 3a3ace5469c8)
 // CONTROL-RECORD: 1888a7d 2026-10-29 total=121 red=20 scope=trial:745743860a42 how=the #522 refit's idle branch resets the trim and bumps the rAF loop (setFitBump) instead of converging before paint, so the full-size board is painted on entry and on removal; reddens D4 D6 D7 D9 at both short cells, A9 x2, C9 x2, and D6 D8 D9b D9 at both of Kunal's cells [#545 item (34)]
 // CONTROL-RECORD: bd4ecb7 2026-11-07 total=224 red=4 scope=trial:92b3a14f2064 how=the fit loop's non-Play growth branch (else if(over<-24), #364) deleted and nothing else - the compact Review board stays shrunk after the transient, TC-R64-D16 THE REVIEW BOARD COMES BACK red at all four cells (208 vs 264 at 375x568 and 320x568, 299.03 vs 349.03 at 375x667, 255.03 vs 349.03 at 375x761); D15 and D17 stay green [#549 item (96)]
 // CONTROL-RECORD: aba4af0 2026-11-07 total=236 red=2 scope=trial:358042b5d8c1 how=the aba4af0 bundle itself, whose fit-loop growth branch outside Play and the compact Review is not clamped at the width-cap trim, so a width-bound puzzle launch parks the trim at -480 - reddens TC-R64-D18 THE OVERFLOW AFTER A PUZZLE MOVE IS TAKEN OUT AT ONCE at both cells (10 of 90 frames at 375x730 peak 28px, 10 at 375x761 peak 17px) and nothing else [#549 run fix fixpz]
@@ -139,7 +140,11 @@ const D=require('../drive/lesson.js');
 
 // [geometry label, geo, the SMALL transient that latches here or 0 if none, the LARGE transient that does]
 const CELLS=[
-  {n:'320x540', g:{w:320,h:540,safe:''}, small:16,  large:null},
+  /* RE-KEYED [#554 item 116, the lead's note on 234/2 at 9915c191e430]: Q28 freed height under the lesson board, so at 320x540 the clean practice
+     board is now WIDTH-bound (320 = the screen) and B0's height-bound regime no longer occurs there. 320x520 is: measured on trial 3a3ace5469c8 the
+     clean board is 303.19 (height-bound), the moves panel has 4px of slack, and the 16px transient takes the practice board to 287.19 and the
+     removal gives back 303.19 - so the cell's latch is still exercised. 375x568 is unchanged (342.88, 12px of slack, 16px -> 326.88). */
+  {n:'320x520', g:{w:320,h:520,safe:''}, small:16,  large:null},
   {n:'375x568', g:L.GEOS.short375,       small:16,  large:null},
   {n:'375x730', g:L.GEOS.kunal730,       small:16,  large:88 },
   {n:'375x761', g:L.GEOS.kunal761,       small:16,  large:120},
@@ -418,7 +423,11 @@ const DCELLS=[
   // wake it. #548 raised the cap to forty (chess.jsx, search CAPPED AT FORTY PASSES). The fixed bundle sweeps clean
   // at 64, 80, 96, 100, 104, 108, 112, 120 and 140px here. `engage` makes the cell prove the transient bit: a cell
   // whose transient no longer costs board would otherwise go green on a bundle that never exercised the latch.
-  {n:'375x761 104', g:L.GEOS.kunal761,   px:104, engage:true},
+  /* RE-KEYED [#554 item 116]: Q28's layout gives the moves panel 126px of slack under the explanation at 375x761 (measured on trial 3a3ace5469c8),
+     so 104px is absorbed and never reaches the fit (practice 375.03 with and without it, the lead's D13 red). 140px does: the practice board
+     settles at 350.23 with it in the flow and comes back to 375.03 when it goes - the width-bound dead zone the cell was written for, now
+     past the panel's slack. */
+  {n:'375x761 140', g:L.GEOS.kunal761,   px:140, engage:true},
 ];
 
 // the painted board, measured exactly as gates/lib.js board() does: the widest div whose own
