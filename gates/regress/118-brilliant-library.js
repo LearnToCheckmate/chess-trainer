@@ -95,7 +95,7 @@ L.run(async()=>{
       const vis=L.filter(x=>x.b>vr.top+0.5&&x.t<vr.bottom-0.5);
       return {txt:(e.innerText||'').trim(),n:L.length,vis:vis.length,whole:vis.every(x=>x.t>=vr.top-0.5&&x.b<=vr.bottom+0.5),
         all:L.every(x=>x.t>=er.top-0.5&&x.b<=er.bottom+0.5&&x.b<=innerHeight&&x.r<=innerWidth),chip:mo?(mo.innerText||'').trim():null,
-        cover:m?vis.filter(x=>x.l<m.right&&x.r>m.left&&x.t<m.bottom&&x.b>m.top).length:0,box:Math.round(er.height),lines:L.map(x=>Math.round(x.t)+'-'+Math.round(x.b)).join(',')};});
+        kindBelow:(()=>{const k=document.querySelector('[data-ct="pz-kind-line"]');if(!k)return false;const q=k.getBoundingClientRect();return q.top>=vr.bottom-0.5;})(),cover:m?vis.filter(x=>x.l<m.right&&x.r>m.left&&x.t<m.bottom&&x.b>m.top).length:0,box:Math.round(er.height),lines:L.map(x=>Math.round(x.t)+'-'+Math.round(x.b)).join(',')};});
     const f=await rd();
     L.say(ok&&!!f&&/Rd8 is mate/.test(f.txt)&&f.n>=2&&!!bd0,id+' '+geo+' PRECONDITION the Opera Game\'s Qb8+ was solved and its explanation runs to '+(f&&f.n)+' lines in a '+(f&&f.box)+'px box',f);
     // #550 lead: since the brilliant drill took the goal reserve on phones >=740 tall (2eda297/7d838bb) the message box at kunal761 is 80px and
@@ -109,7 +109,7 @@ L.run(async()=>{
     if(FITS)L.note(id+' '+geo+' open/fold NOT RUN: the explanation fits whole here, so there is no fold to open'); else L.say(!!o&&o.all&&o.vis===o.n&&o.cover===0,id+' '+geo+' one tap on it shows the whole explanation: every line inside the message and the screen, none under the chip ('+JSON.stringify(o)+')',o);
     const bd1=await b.board();
     if(!FITS&&o){await b.page.locator('[data-ct="pz-msg-more"]').click().catch(()=>{});await b.settle(500);}const c=await rd();
-    if(!FITS)L.say(!!c&&c.whole&&c.vis<c.n&&/more/.test(c.chip||''),id+' '+geo+' a second tap folds it again to whole lines',c);
+    if(!FITS)L.say(!!c&&c.whole&&(c.vis<c.n||c.kindBelow)&&/more/.test(c.chip||''),id+' '+geo+' a second tap folds it again to whole lines'+(c&&c.vis>=c.n&&c.kindBelow?' (the explanation whole, the kind\'s meaning folded under it: #554 n108 puts it after the explanation)':''),c);
     const bd2=await b.board();
     L.say(!!bd0&&!!bd1&&!!bd2&&[bd1,bd2].every(x=>Math.abs(x.y-bd0.y)<0.5&&Math.abs(x.w-bd0.w)<0.5),id+' '+geo+' the board did not move (solve, open, fold)',{bd0,bd1,bd2});
     L.say(b.errs.length===0,id+' '+geo+' zero app errors',b.errs.slice(0,3));await b.close();}
