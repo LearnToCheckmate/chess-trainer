@@ -1,0 +1,16 @@
+{
+ "job": "app-audit-findings-2026-11-11",
+ "about": "#554's AUD-H18 (P3): the feedback sheet's Copy for Claude meets the 44 floor. NOT covered: the audit's other findings.",
+ "gate": "gates/regress/258-feedback-sheet-copy-is-44.js",
+ "checks": ["TC-R462"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761: "},
+  {"name": "320x568", "match": "^se: "}
+ ],
+ "breaks": [
+  {"name": "copy-back-to-40", "patch": "breaks/258-copy-back-to-40.diff",
+   "why": "the Copy button loses its minHeight and is 40 tall again", "mustFailIn": ["kunal761", "320x568"]}
+ ],
+ "timeoutSec": 1200
+}
