@@ -17,6 +17,7 @@
 //         375x761; top 104, width 320 at 320x568 (measured on the head bundle 1b7693770035 before the fix and on the fix), so a fix that made
 //         room by moving or shrinking the board is red even though the board does not move BETWEEN the two readings.
 // CT_G211_GEOS=kunal761,se  CT_G211_SKINS=classic,medieval narrow a run (a subset is never the whole gate).
+// CONTROL-RECORD: 53703f73 2026-12-01 total=36 red=3 scope=trial:b5749ca3e5a0 how=#554 B2 jobs/gate-211s-other-geometry-override-can-never-pass-because-its-pins-carry-two-geometries-2026-11-27, the wrong-move overlay in the page flow (position relative): run at CT_G211_GEOS=kunal761,se,short375,390,kunal in the classic skin, TC-R344 board-keeps-its-rect red at 320x568, 375x568 and 375x679 where the overlay is used; the same run on the real code passes all five geometries (before the pins, three of them were red on the pin line alone: 'top undefined, width undefined')
 const L=require('../lib');
 const Z=require('../drive/puzzles');
 const GEOS=(process.env.CT_G211_GEOS||'kunal761,se').split(',');
