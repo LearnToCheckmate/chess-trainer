@@ -312,6 +312,12 @@ L.run(async()=>{
   {
     const fs=require('fs'),path=require('path');
     const SRCP=process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx');
+    /* #554 item 117 (the lead's ruling of 1 Dec): on a short phone the header's 'n / 890' gave way to 'Puzzle N of M' over the tier chip, so
+       the puzzle's place in the whole pool is read from either: 'n / N' as before, else the tier named in the chip (its order in chess.jsx's
+       _RANKS) plus N. 1-based, as the header's n is. */
+    function absIdx(top,ord){const m=new RegExp('\\b(\\d+)\\s*/\\s*'+ord.N+'\\b').exec(top);if(m)return +m[1];
+      const c=/Puzzle (\d+) of (\d+)/.exec(top);if(!c)return null;const k=ord.names.findIndex(n=>new RegExp('\\b'+n+' \\d+/\\d+').test(top));
+      return (k>=0&&ord.T[k]&&ord.T[k].end-ord.T[k].start===+c[2])?ord.T[k].start+(+c[1]):null;}
     function pzOrder(src){
       const a=src.indexOf('const PUZZLES=[');let i=src.indexOf('[',a),d=0,j=i;
       for(;j<src.length;j++){const c=src[j];if(c==='"'||c==="'"||c==='`'){const q=c;j++;while(j<src.length&&src[j]!==q){if(src[j]==='\\')j++;j++;}continue;}if(c==='[')d++;else if(c===']'){d--;if(d===0)break;}}
@@ -322,7 +328,8 @@ L.run(async()=>{
       const PZ=CUR.concat(GEN).sort((x,y)=>x.rating-y.rating);
       const K=(src.match(/const _RANKS=\[(.*?)\];/)[1].match(/\['/g)||[]).length,N=PZ.length,T=[];
       for(let k=0;k<K;k++){const s=Math.round(N*k/K),e=Math.round(N*(k+1)/K);T.push({start:s,end:e,ids:PZ.slice(s,e).map(p=>p.id)});}
-      return {PZ,T,N,K};
+      const names=[...src.match(/const _RANKS=\[(.*?)\];/)[1].matchAll(/\['([^']+)'/g)].map(x=>x[1]);
+      return {PZ,T,N,K,names};
     }
     // TC-R82 unit layer (#547 item (115)): the onlineInfo split, read out of chess.jsx. No browser can raise these lines here
     // (they need a live online game), so this checks the CLASSIFIER against every literal the source can print: each
@@ -346,7 +353,7 @@ L.run(async()=>{
     if(ord&&ord.T&&ord.T[0]){const T0=ord.T[0];
       for(const [label,geo] of [['375x730',{w:375,h:730,safe:''}],['320x568',{w:320,h:568,safe:''}]]){
         const b=await L.launch({geo:L.geoKey(geo),name:'pz57-r84-'+geo.w+'x'+geo.h});await b.open();
-        const at=()=>b.page.evaluate((N)=>{const t=document.querySelector('[data-ct="pz-top"]');const m=t&&new RegExp('\\b(\\d+)\\s*/\\s*'+N+'\\b').exec(t.innerText||'');return m?+m[1]:null;},ord.N);
+        const at=async()=>absIdx(await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');return t?(t.innerText||'').replace(/\s+/g,' '):'';}),ord);
         let ok=true;try{await Z.states['train'](b);await b.settle(500);}catch(e){ok=false;}
         const i0=await at();
         if(!L.say(ok&&i0===T0.start+1,'TC-R84 '+label+' PRECONDITION a fresh store starts training on the first tier\'s first puzzle ('+i0+' of '+ord.N+', tier 1 spans '+(T0.start+1)+'..'+T0.end+')',{i0,start:T0.start+1,end:T0.end})){await b.close();continue;}
@@ -369,7 +376,7 @@ L.run(async()=>{
         let ok=true;
         try{await Z.seedSolved(b,seed);await Z.startTraining(b);for(let k=startAt;k<at;k++)await Z.tapAria(b,'Next puzzle',120);await b.settle(500);}catch(e){ok=false;}
         const top=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');return t?(t.innerText||'').replace(/\s+/g,' '):'';});
-        L.say(ok&&new RegExp('\\b'+(at+1)+'\\s*/\\s*'+ord.N+'\\b').test(top)&&/Smothered mate|mate in 2/i.test(top),'TC-R58 '+label+' PRECONDITION the screen is on c7: header '+(at+1)+'/'+ord.N+', mate in 2',{top:top.slice(0,140)});
+        L.say(ok&&absIdx(top,ord)===at+1&&/Smothered mate|mate in 2/i.test(top),'TC-R58 '+label+' PRECONDITION the screen is on c7: header '+(at+1)+'/'+ord.N+', mate in 2',{top:top.slice(0,140)});
         await b.move('d5','g8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('h6','f7',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1500);
         // TC-R82 (US-R77), #547 item (115): the rank-up card EXPLAINS, so it must still be up after 10s with no interaction (it
         // had a 5000ms timer) and go only on its Continue. Run at the first geometry; the presence check is its own line.
