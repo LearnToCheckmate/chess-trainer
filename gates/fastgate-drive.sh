@@ -2658,8 +2658,20 @@ H71F=gates/control-covered-floor.tsv
 # #550 lead, 2:1xpm ET Sat 14 Nov: the fixture gate was 23-full-walk, which 395f50d gave a CONTROL-RECORD (COVERED, row 47 of the
 # floor), so H71 went red in the final suite with nothing to refuse. 18-drill-credit-provenance reads NONE on 0473182 (control-audit.js).
 # A hard-coded gate drifts as gates gain records: batch 11 should pick the fixture gate from control-audit.js NONE at run time.
-printf '18-drill-credit-provenance\tfastgate-drive.sh H71 fixture, never pushed: a gate with no CONTROL-RECORD\n' >> "$C/$H71F"
-commit_case "H71 a floor row for 18-drill-credit-provenance, which the control audit reads NONE"
+# #554 B2 [item 87's run, 1 Dec 2026]: AND IT DRIFTED AGAIN - 49b63345 (B3 n18) gave 18-drill-credit-provenance its CONTROL-RECORD, so its
+# floor row was legitimate and the door rightly passed it (FAIL H71, exit 0 FAST GATE GREEN), and after #554 item 38 the audit reads NONE
+# for no gate at all. So the fixture gate is now PICKED AT RUN TIME, as the note above asked: the first gate the clone's own control audit
+# reads as neither COVERED nor PARTIAL (NONE, ASSERTIONS-MOVED, BAD-RECORD, NO-LOG - control-floor refuses a floor row for any of them)
+# and that the floor does not already name. No such gate is a case that cannot be built, and it says so (FAIL, never a quiet ok).
+H71G="$( cd "$C" && node gates/control-audit.js 2>/dev/null | node -e '
+  const fs=require("fs");const out=fs.readFileSync(0,"utf8").split("\n");
+  const names=fs.readdirSync("gates/regress").filter(f=>/\.js$/.test(f)).map(f=>f.replace(/\.js$/,"")).sort((a,b)=>b.length-a.length);
+  const floor=new Set(fs.readFileSync(process.argv[1],"utf8").split("\n").map(l=>l.split("\t")[0]));
+  for(const l of out){if(!/^  [0-9]/.test(l)||/sound record|partial/.test(l))continue;const t=l.slice(2);const g=names.find(n=>t.startsWith(n));
+    if(g&&!floor.has(g)){process.stdout.write(g);break;}}' "$H71F" 2>/dev/null || true )"
+[ -n "$H71G" ] || H71G="(none: the audit reads every gate COVERED or PARTIAL)"
+printf '%s\tfastgate-drive.sh H71 fixture, never pushed: a gate the control audit does not read COVERED or PARTIAL\n' "$H71G" >> "$C/$H71F"
+commit_case "H71 a floor row for $H71G, which the control audit does not read COVERED or PARTIAL"
 # THE SUBSTRING IS THE DOOR'S OWN REFUSAL OF THE ROW, NOT control-floor's "FELL" LINE [#550 test-system helper A]: the records
 # binary shows the door's LAST FOUR lines, and since contract-asserts runs after control-floor the FELL line is pushed out of them.
 # #550 lead: THE REFUSAL LINE CAN FALL OUT OF THE LAST FOUR TOO. control-floor prints a "NOT ON THE FLOOR ... (not a refusal)"
@@ -2667,7 +2679,7 @@ commit_case "H71 a floor row for 18-drill-credit-provenance, which the control a
 # fast tier's tail -4 showed only the notes, the summary and contract-asserts, and H71 went red in the final suite with
 # the door refusing correctly. The summary line control-floor always prints last is what this case now reads.
 if probe 1 "records: RED" "control-floor: " " pass / 1 fail"; then
-  note "  ok  H71 [$(tc H71)]  (exit 1, records: RED, the door refused on control-floor: 18-drill-credit-provenance is on the floor and reads NONE)"
+  note "  ok  H71 [$(tc H71)]  (exit 1, records: RED, the door refused on control-floor: $H71G is on the floor and the audit does not read it covered)"
   OK=$((OK+1))
 else
   note "  FAIL H71 [$(tc H71)]  exit $PROBE_RC, expected 1 records: RED with the door refusing on control-floor"
