@@ -1,0 +1,21 @@
+'use strict';
+// gates/regress/258-feedback-sheet-copy-is-44.js - THE FEEDBACK SHEET'S COPY BUTTON MEETS THE 44 FLOOR AND THE SHEET STILL FITS. TC-R462a..b.
+//
+// WHY [#554; jobs/app-audit-findings-2026-11-11, finding AUD-H18 (P3)]. The audit of 11 Nov measured the feedback sheet's close at 30x30 and
+// 'Copy for Claude' at 305x40. Re-measured on #554's tree at 375x761: the close is no longer under 44, the Copy button still 305x40 - the one
+// control under the floor on that sheet. It gets minHeight 44.
+// WHAT IT ASSERTS, at 375x761 (kunal761) and 320x568 (se), the sheet opened from Home (drive menu feedback-home):
+//  a  'Copy for Claude' is at least 44 tall (and the sheet was reached: the button is on screen);
+//  b  nothing in the sheet is pushed off screen: the button's bottom is inside the viewport.
+// CONTROL-RECORD: (pending)
+const L=require('../lib');const M=require('../drive/menu');
+L.run(async()=>{
+  for(const geo of ['kunal761','se']){const b=await L.launch({geo,name:'258-'+geo,store:{ct_pool:'1'}});let ok=true;
+    try{await b.open();await M.states['feedback-home'](b);await b.settle(700);}catch(e){ok=false;L.note(geo+': '+String(e).slice(0,140));}
+    const r=ok?await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^Copy for Claude$/.test((x.innerText||'').trim()));if(!e)return null;const q=e.getBoundingClientRect();return {w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10,top:Math.round(q.top*10)/10,bottom:Math.round(q.bottom*10)/10,vh:innerHeight};}):null;
+    L.say(!!r&&r.top>=0&&r.top<r.vh,geo+': TC-R462 PRECONDITION the feedback sheet is open with Copy for Claude on screen',r);
+    L.say(!!r&&r.h>=44,geo+': TC-R462a Copy for Claude is '+(r&&r.w)+'x'+(r&&r.h)+', at least 44 tall (it was 305x40)',r);
+    L.say(!!r&&r.bottom<=r.vh,geo+': TC-R462b and it ends inside the screen ('+(r&&r.bottom)+' of '+(r&&r.vh)+')',r);
+    L.say(b.errs.length===0,geo+': TC-R462 zero app errors',b.errs.slice(0,3));
+    await b.browser.close();}
+});
