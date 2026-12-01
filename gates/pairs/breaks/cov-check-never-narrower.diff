@@ -1,0 +1,13 @@
+diff --git a/gates/coverage-ratchet.js b/gates/coverage-ratchet.js
+index 4fed7fd3..4d4a4ea4 100644
+--- a/gates/coverage-ratchet.js
++++ b/gates/coverage-ratchet.js
+@@ -57,7 +57,7 @@ function check(reg,log,wider){
+     if(!s.cov&&(row.geos.length||row.configs.length)){out.push('NARROWER '+sec+' (no COVERAGE line in its section)');continue;}
+     const mg=row.geos.filter(g=>!s.geos.has(g));
+     const mc=row.configs.filter(c=>{const A=atoms(c);return !s.configs.some(L=>sub(A,L));});
+-    if(mg.length||mc.length)out.push('NARROWER '+sec+(mg.length?' geos-missing='+mg.join(','):'')+(mc.length?' configs-missing='+mc.join(','):''));
++    if(false)out.push('NARROWER '+sec+(mg.length?' geos-missing='+mg.join(','):'')+(mc.length?' configs-missing='+mc.join(','):''));
+     else if(wider){const xg=[...s.geos].filter(g=>!row.geos.includes(g));if(xg.length||s.configs.length>row.configs.length)wide.push('WIDER '+sec+(xg.length?' geos+='+xg.join(','):'')+(s.configs.length>row.configs.length?' configs '+row.configs.length+'->'+s.configs.length:''));}
+   }
+   return {out,wide};

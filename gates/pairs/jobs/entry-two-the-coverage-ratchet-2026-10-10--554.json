@@ -1,0 +1,17 @@
+{
+ "job": "entry-two-the-coverage-ratchet-2026-10-10",
+ "about": "#554 (B2). The coverage ratchet: gates/coverage-ratchet.js holds every gate section's COVERAGE line to its row in gates/coverage-pins.tsv, and gates.sh withholds GATES GREEN on a narrower gate, an absent pinned gate or a row narrowed without a reason (COVFALL). Graded lines: the ratchet's own --selftest (CR1..CR13) and gates.sh --selftest's CV1..CV4. No browser: the situation is the tree. Breaks: check() never reporting NARROWER, narrowed() never reporting, and the green line ignoring COVFALL. NOT COVERED: theFIX part (2), launch() refusing an inline {w,h}.",
+ "gate": "gates/coverage-ratchet.js",
+ "cmd": ["bash", "-c", "node gates/coverage-ratchet.js --selftest 2>&1 | sed -n 's/^COVRATCHET \\(PASS\\|FAIL\\) /\\1 COV-RATCHET /p'; bash gates/gates.sh --selftest 2>&1 | sed -n 's/^SELFTEST \\(PASS\\|FAIL\\) \\(CV[0-9]\\)/\\1 COV-RATCHET \\2/p'"],
+ "checks": ["^COV-RATCHET "],
+ "build": "never",
+ "situations": [
+  {"name": "this tree", "env": {}}
+ ],
+ "breaks": [
+  {"name": "cov-check-never-narrower", "patch": "breaks/cov-check-never-narrower.diff", "why": "check() never reports a gate that dropped a pinned geometry or configuration", "mustFailIn": ["this tree"]},
+  {"name": "cov-narrowed-never-reports", "patch": "breaks/cov-narrowed-never-reports.diff", "why": "narrowed() never reports a row narrowed by hand, so the register can be cut to match a narrower gate", "mustFailIn": ["this tree"]},
+  {"name": "cov-green-line-ignores-covfall", "patch": "breaks/cov-green-line-ignores-covfall.diff", "why": "gates.sh prints GATES GREEN whatever the coverage check found", "mustFailIn": ["this tree"]}
+ ],
+ "timeoutSec": 1200
+}
