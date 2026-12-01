@@ -12,7 +12,7 @@
 //  (a) TC-R192a the board is as wide as the screen where the width binds (375 at kunal761, 390 at 390x844) and the eval bar is the
 //      horizontal one above it (eval-bar-h, no eval-bar-v).
 //  (b) TC-R192b the move strip is straight under the bottom player bar (within 12px), and the explanation (rev-compact) under the strip.
-//  (c) TC-R192c the toolbar is Back, Key move, Analyze, Forward (his mockup's two middle buttons swapped so the star is not beside Forward - A3-1), every button at least 44px tall, on screen and below rev-compact.
+//  (c) TC-R192c the toolbar is First, Back, Key move, Analyze, Forward, Last (his mockup's two middle buttons swapped so the star is not beside Forward - A3-1), every button at least 44px tall, on screen and below rev-compact.
 //  (d) TC-R192d the header row (rev-head: back, Game Review, more) is there at 700px tall and over, and on a shorter screen back and more
 //      sit in the top player bar instead - either way exactly one back and one more are on screen.
 //  (e) TC-R192e the board does not move: its width and top are the same at plies 0, 19 and 33, after the engine line is switched on
@@ -41,7 +41,7 @@ L.run(async()=>{
     L.say(!!m.evh&&!m.evv&&(G.w==null||Math.abs(m.board.w-G.w)<0.6),tag+': TC-R192a the eval bar is above the board and the board is '+(G.w==null?'as wide as the height allows':'the screen\'s full '+G.w)+' ('+m.board.w+')',{board:m.board,evh:m.evh,evv:m.evv});
     L.say(!!m.pb&&!!m.strip&&m.strip.y>=m.pb.b-0.5&&m.strip.y-m.pb.b<=12&&!!m.cmp&&m.cmp.y>=m.strip.b-0.5,tag+': TC-R192b the move strip is straight under the bottom player bar ('+(m.strip&&m.pb&&Math.round((m.strip.y-m.pb.b)*10)/10)+'px) and the explanation under the strip',{pb:m.pb,strip:m.strip,cmp:m.cmp});
     const order=m.btns.map(x=>x.l);
-    L.say(order.length===4&&/^Previous move$/.test(order[0])&&/key moment/i.test(order[1])&&/^Analyze/.test(order[2])&&/^Next move$/.test(order[3])&&m.btns.every(x=>x.h>=43.5&&x.y>=0&&x.b<=m.vh+0.5)&&!!m.cmp&&m.tb.y>=m.cmp.b-0.5,tag+': TC-R192c the toolbar is Back, Key move, Analyze, Forward (Analyze between the star and Forward, A3-1), each 44px or taller, on screen and below the explanation ('+order.join(' | ')+')',{btns:m.btns,cmp:m.cmp,tb:m.tb});
+    L.say(/* RE-PINNED [#554 item 115, his Q26 and FB-08]: six - First and Last at the ends */order.length===6&&/^First move$/.test(order[0])&&/^Previous move$/.test(order[1])&&/key moment/i.test(order[2])&&/^Analyze/.test(order[3])&&/^Next move$/.test(order[4])&&/^Last move$/.test(order[5])&&m.btns.every(x=>x.h>=43.5&&x.y>=0&&x.b<=m.vh+0.5)&&!!m.cmp&&m.tb.y>=m.cmp.b-0.5,tag+': TC-R192c the toolbar is Back, Key move, Analyze, Forward (Analyze between the star and Forward, A3-1), each 44px or taller, on screen and below the explanation ('+order.join(' | ')+')',{btns:m.btns,cmp:m.cmp,tb:m.tb});
     L.say((G.head?(!!m.head&&m.titles>0):(!m.head&&m.titles===0))&&m.backs===1&&m.mores===1,tag+': TC-R192d '+(G.head?'the header row is there':'no header row on a short screen')+' (by hook, and by its title words above the board: '+m.titles+') and exactly one back and one more are on screen ('+m.backs+', '+m.mores+')',{head:m.head,titles:m.titles,backs:m.backs,mores:m.mores});
     const seen=[];const pin=async(why)=>{const x=await read(b);seen.push({why,y:x.board&&Math.round(x.board.y*100)/100,w:x.board&&x.board.w});};
     await pin('ply 19');await R.goPly(b,0);await pin('ply 0');await R.goPly(b,33);await pin('ply 33');await R.goPly(b,19);
