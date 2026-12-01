@@ -693,7 +693,7 @@ function syncMerge(k,lv,cv,lm,cm,mm){
     let out=[...byId.entries()].filter(([id])=>syncAlive(S,id));
     if(SYNC_SETS[k]){const at=(id)=>(S[id]&&+S[id][0])||0;out=out.map((e,i)=>[e,i]).sort((x,y)=>(at(y[0][0])-at(x[0][0]))||(x[1]-y[1])).map(z=>z[0]);}
     let arr=out.map(e=>e[1]);if(k==='ct_coachgames')arr=arr.filter(x=>x&&typeof x==='object'&&typeof x.pgn==='string').sort((a,b)=>(+b.at||0)-(+a.at||0)).slice(0,COACH_KEEP);   /* batch 13 q14: newest first, the last 30, as the device keeps them */
-    if(k==='ct_mymistakes')arr=capMistakes(arr,150);if(k==='ct_mybrilliancies')arr=arr.slice(0,80);if(k==='ct_followbril')arr=arr.slice(0,FOLLOW_BRIL_MAX);
+    if(k==='ct_mymistakes')arr=capMistakes(arr,MISTAKES_CAP);if(k==='ct_mybrilliancies')arr=arr.slice(0,80);if(k==='ct_followbril')arr=arr.slice(0,FOLLOW_BRIL_MAX);
     const s=JSON.stringify(arr);return (s===lv||(lv==null&&s==='[]'))?null:s;}
   const lEmpty=lv==null||(!lt&&syncIsDefault(k,lv));
   if(lEmpty)return lv===cv?null:cv;
@@ -1076,6 +1076,10 @@ function winDrop(beforeW,afterW,mover){
    prepended), so "oldest" is the tail. An entry is practised once the drill has served it (drillGo stamps practisedAt). The
    old rule was `.slice(0,cap)`, which cut the tail whatever it held - and the drill walks from the head, so the tail was the
    part never served (the job measured 600 entries lost unserved over 40 sessions at 20 captures and 5 solves each). */
+/* #554 B2 item 91, his Desk answer of 1 Dec 2026 (B14-Q9 settled by the orchestrator's B15 run-answers): the saved-mistakes list holds 300, not
+   150 - measured at #554: 390 bytes a card, so 300 cards are about 117 KB of the synced document (1 MiB) and parse in 0.2 ms. Past 300 the rule
+   is unchanged: practised cards go first, then the oldest. One constant for the four places that apply it (load, review merge, sync, push). */
+const MISTAKES_CAP=300;
 function capMistakes(list,cap){
   if(!Array.isArray(list)||list.length<=cap)return list;
   const out=list.slice();
@@ -5832,7 +5836,7 @@ function AppMain(){
       case 'ct_gdepth':if(o&&typeof o==='object'&&!Array.isArray(o))setGDepth(o);break;   /* #553 */
       case 'ct_achv':if(Array.isArray(o))setAchv(o);break;
       case 'ct_mybrilliancies':if(Array.isArray(o))setMyBrilliant(o);break;
-      case 'ct_mymistakes':if(Array.isArray(o))setMyMistakes(capMistakes(o,150));break;
+      case 'ct_mymistakes':if(Array.isArray(o))setMyMistakes(capMistakes(o,MISTAKES_CAP));break;
       case 'ct_train':if(o&&typeof o==='object')setTrainMastery(migTrain(o));break;
       case 'ct_lastlesson':{const n=parseInt(v);if(!isNaN(n))setLastLesson(n);break;}
       case 'ct_daily3':if(o&&o.date)setDaily3(o);break;
@@ -6764,7 +6768,7 @@ function AppMain(){
   const [pzPin,setPzPin]=useState('');              // PIN input box
   const [pzPinErr,setPzPinErr]=useState('');
   const [curPuz,setCurPuz]=useState(null);          // puzzle currently on the board (roadmap or external)
-  const [myMistakes,setMyMistakes]=useState(()=>{try{const v=localStorage.getItem('ct_mymistakes');return v?capMistakes(JSON.parse(v),150):[];}catch{return [];}});   /* #549 item (15): the 150 cap on load too, not only on the review merge - a store arriving over it (an earlier build, a sync) is trimmed by the same rule, practised first, then oldest */
+  const [myMistakes,setMyMistakes]=useState(()=>{try{const v=localStorage.getItem('ct_mymistakes');return v?capMistakes(JSON.parse(v),MISTAKES_CAP):[];}catch{return [];}});   /* #549 item (15): the 150 cap on load too, not only on the review merge - a store arriving over it (an earlier build, a sync) is trimmed by the same rule, practised first, then oldest */
   const [mistakeMode,setMistakeMode]=useState(false); // practicing your own mistakes (uses the puzzle player, bypasses the puzzle paywall)
   const myMistakesRef=useRef([]); const mistakeQueueRef=useRef([]); const mistakeIdxRef=useRef(0);
   /* #475 WHICH DRILL CARDS THE PLAYER SOLVED IN **THIS** DRILL SESSION, keyed on the card id
@@ -9017,7 +9021,7 @@ function AppMain(){
             return Object.keys(patch).length?{...x,...patch}:x;});
           const seen=new Set(prev.map(x=>x.fen));const add=caps.filter(c=>!seen.has(c.fen));
           const changed=add.length||up.some((x,i)=>x!==prev[i]);
-          return changed?capMistakes([...add,...up],150):prev;});   /* #548 item (132): practised first, then oldest */
+          return changed?capMistakes([...add,...up],MISTAKES_CAP):prev;});   /* #548 item (132): practised first, then oldest */
         if(bril.length)setMyBrilliant(prev=>{const seen=new Set(prev.map(x=>x.fen));const add=bril.filter(c=>!seen.has(c.fen));
           /* #550 HEX-T-08: a card already in the deck that still closes on the generic phrase takes the fresh capture's line when the same position
              is reviewed again (the mistakes merge above does the same for a missing why); nothing else about it changes */
