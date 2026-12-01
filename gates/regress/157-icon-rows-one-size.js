@@ -111,26 +111,27 @@ const ROWS={
   // buttons on trial f5fa39bac951 and the two ink scans (this gate's and the checker's) agree to the pixel; the box is the wrong one.
   // A member's 5th field names the only geometry it exists at: on a short phone (se) 'Now I'll try it' folds into the demo bar, and the
   // practice row folds into the footer (one bar), so the practice rows are two rows at kunal761 and one at se.
-  lessondemo:{tol:1,enter:b=>LS.states['demo-m0'](b),members:[['Close','[data-ct="lesson-footer"] button[aria-label="Close lesson"]','only'],['Back','[data-ct="lesson-footer"] button[aria-label="Back a move"]','only'],
+  // RE-PINNED [#554 item 116; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18, Q28]: on an upright
+  // phone the lesson's foot row is the demo's Now I'll try it, Back, Play, Forward, Flip, Analyze, More (Flip and Analyze only at 360 wide or more:
+  // at se they are rows in the More sheet) and practice's Flip, Hints, Try again (or Next or Bank it), Analyze, More - one row at every height,
+  // so the old separate practice row (lessonrow) is gone. Close left the row for the top-left corner (lesson-top), a row of one, so it is not a
+  // member here; its glyph is the RowIcon close at the row's ink size.
+  lessondemo:{tol:1,enter:b=>LS.states['demo-m0'](b),members:[['Try it','[data-ct="lesson-footer"] button[aria-label="Now I\'ll try it"]','only'],['Back','[data-ct="lesson-footer"] button[aria-label="Back a move"]','only'],
     ['Play','[data-ct="lesson-footer"] button[aria-label="Play or pause"]','only'],['Forward','[data-ct="lesson-footer"] button[aria-label="Forward a move"]','only'],
-    ['Try it','[data-ct="lesson-footer"] button[aria-label="Now I\'ll try it"]','only',null,'se'],['More','[data-ct="lesson-footer"] button[aria-label="More for this lesson"]','only']]},
-  lessonend:{tol:1,enter:b=>LS.states['demo-end'](b),members:[['Close','[data-ct="lesson-footer"] button[aria-label="Close lesson"]','only'],['Back','[data-ct="lesson-footer"] button[aria-label="Back a move"]','only'],
+    ['Flip','[data-ct="lesson-footer"] button[aria-label="Flip board"]','only',null,'kunal761'],['Analyze','[data-ct="lesson-footer"] button[aria-label="Analyze this line"]','only',null,'kunal761'],['More','[data-ct="lesson-footer"] button[aria-label="More for this lesson"]','only']]},
+  lessonend:{tol:1,enter:b=>LS.states['demo-end'](b),members:[['Try it','[data-ct="lesson-footer"] button[aria-label="Now I\'ll try it"]','only'],['Back','[data-ct="lesson-footer"] button[aria-label="Back a move"]','only'],
     ['Replay','[data-ct="lesson-footer"] button[aria-label="Play or pause"]','only'],['Forward','[data-ct="lesson-footer"] button[aria-label="Forward a move"]','only'],
-    ['Try it','[data-ct="lesson-footer"] button[aria-label="Now I\'ll try it"]','only',null,'se'],['More','[data-ct="lesson-footer"] button[aria-label="More for this lesson"]','only']]},
+    ['Flip','[data-ct="lesson-footer"] button[aria-label="Flip board"]','only',null,'kunal761'],['Analyze','[data-ct="lesson-footer"] button[aria-label="Analyze this line"]','only',null,'kunal761'],['More','[data-ct="lesson-footer"] button[aria-label="More for this lesson"]','only']]},
   // while the demo plays the Play button carries ⏸ (painted 9x12 beside the others' 19 before it was scaled; probe on trial e664a9a2543b)
   lessonplay:{tol:1,enter:async b=>{await LS.states['demo-m0'](b);await b.settle(400);await b.page.locator('[data-ct="lesson-footer"] button[aria-label="Play or pause"]').click();await b.page.waitForTimeout(150);
       /* #553 card 70: the pause is the blue circled pause (svg data-icon line-pause) now, no longer the ⏸ glyph; either reads as 'it is playing' */
       const t=await b.page.locator('[data-ct="lesson-footer"] button[aria-label="Play or pause"]').evaluate(e=>(e.innerText||'')+'|'+[...e.querySelectorAll('[data-icon]')].map(x=>x.getAttribute('data-icon')).join(','));if(!/\u23F8|line-pause/.test(t))throw new Error('Play tapped and the button does not show the pause ('+t+')');},
-    members:[['Close','[data-ct="lesson-footer"] button[aria-label="Close lesson"]','only'],['Pause','[data-ct="lesson-footer"] button[aria-label="Play or pause"]','only'],
+    members:[['Back','[data-ct="lesson-footer"] button[aria-label="Back a move"]','only'],['Pause','[data-ct="lesson-footer"] button[aria-label="Play or pause"]','only'],
       ['More','[data-ct="lesson-footer"] button[aria-label="More for this lesson"]','only']]},
-  lessonfoot:{tol:1,enter:b=>LS.states['practice-m0'](b),members:[['Close','[data-ct="lesson-footer"] button[aria-label="Close lesson"]','only'],
-    ['Flip','[data-ct="lesson-footer"] button[aria-label="Flip board"]','only',null,'se'],['Hints','[data-ct="lesson-footer"] button[aria-label="Hints"]','only',null,'se'],
-    ['Try again','[data-ct="lesson-footer"] button[aria-label="Try again"]','only',null,'se'],['More','[data-ct="lesson-footer"] button[aria-label="More for this lesson"]','only']]},
-  lessonrow:{tol:1,geo:'kunal761',enter:b=>LS.states['practice-m0'](b),members:[['Flip','button[aria-label="Flip board"]','only'],['Hints','button[aria-label="Hints"]','only'],
-    ['Try again','button[aria-label="Try again"]','only']]},
-  lessondone:{tol:1,enter:b=>LS.states['practice-complete'](b),members:[['Flip','button[aria-label="Flip board"]','only'],['Hints','button[aria-label="Hints"]','only'],
-    ['Next','button[aria-label^="Next lesson:"]','only'],
-    ['Close','[data-ct="lesson-footer"] button[aria-label="Close lesson"]','only',null,'se'],['More','[data-ct="lesson-footer"] button[aria-label="More for this lesson"]','only',null,'se']]},
+  lessonfoot:{tol:1,enter:b=>LS.states['practice-m0'](b),members:[['Flip','[data-ct="lesson-footer"] button[aria-label="Flip board"]','only'],['Hints','[data-ct="lesson-footer"] button[aria-label="Hints"]','only'],
+    ['Try again','[data-ct="lesson-footer"] button[aria-label="Try again"]','only'],['Analyze','[data-ct="lesson-footer"] button[aria-label="Analyze this line"]','only'],['More','[data-ct="lesson-footer"] button[aria-label="More for this lesson"]','only']]},
+  lessondone:{tol:1,enter:b=>LS.states['practice-complete'](b),members:[['Flip','[data-ct="lesson-footer"] button[aria-label="Flip board"]','only'],['Hints','[data-ct="lesson-footer"] button[aria-label="Hints"]','only'],
+    ['Next','[data-ct="lesson-footer"] button[aria-label^="Next lesson:"]','only'],['More','[data-ct="lesson-footer"] button[aria-label="More for this lesson"]','only']]},
   // a clean run with Hints on offers '✓ Bank it' in the same slot (gate 111 TC-R191d's route: practice, Hints on at move 0, the Italian line)
   lessonbank:{tol:1,store:{ct_pool:'3'},enter:async b=>{await LS.states['practice-m0'](b);await LS.tapBtn(b,/^Hints$/,400);
       for(const [f,t] of [['e2','e4'],['g1','f3'],['f1','c4'],['c2','c3'],['d2','d3']]){await b.move(f,t,1100);if(/Complete!/.test((await LS.noteText(b))||''))break;}

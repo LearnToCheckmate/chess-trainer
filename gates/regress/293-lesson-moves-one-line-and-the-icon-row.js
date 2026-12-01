@@ -12,7 +12,8 @@
 // WHAT IT ASSERTS, at kunal761 and se, Classic and Playful, in the Italian Game's demo at its start, at 2...Nc6 and at its end, and in practice:
 //  a  DENOMINATOR the state was reached (the note box names the ply) and every part of the screen exists;
 //  b  Close is the top-left control, beside the lesson's name, above the board, at least 44 wide;
-//  c  the order top to bottom: the top row, the board, the moves line, the explanation, the icon row, the Lesson N of M row;
+//  c  the order top to bottom: the top row, the board, the moves line, the explanation, the icon row, the Lesson N of M row (under 700 tall
+//     the count row is the More sheet's first row instead - the lead's ruling, the board is sacred - and is read there for g);
 //  d  the moves are ONE line: the line is at most 32 tall and every move in it shares one top - with, at the demo's end, the whole line
 //     (ten moves) in it and wider than the box (so a line allowed to wrap would wrap);
 //  e  the coming moves are greyed: in the demo the moves after the current one are drawn darker than the ones played, the current move is
@@ -42,13 +43,13 @@ const read=(b)=>b.page.evaluate(()=>{
   const mv=line?[...line.querySelectorAll('[data-lm-ply]')].map(e=>{const r=e.getBoundingClientRect();return {k:+e.getAttribute('data-lm-ply'),st:e.getAttribute('data-lm-state'),san:(e.textContent||'').trim(),top:Math.round(r.top),color:getComputedStyle(e).color};}):[];
   const row=q('[data-ct="lesson-footer"]');
   const btns=row?[...row.querySelectorAll('button')].map(x=>({n:x.getAttribute('aria-label')||'',...R(x)})):[];
-  const prev=q('[data-ct="lesson-prev-lesson"]'),next=q('[data-ct="lesson-next-lesson"]');
+  const prev=q('[data-ct="lesson-prev-lesson"]'),next=q('[data-ct="lesson-next-lesson"]');const inFoot=!!q('[data-ct="lesson-foot"] [data-ct="lesson-count-row"]');
   const tri=(e)=>{const s=e&&e.querySelector('svg[data-icon]');const p=s&&s.querySelector('polygon');return s?{icon:s.getAttribute('data-icon'),fill:p&&p.getAttribute('fill'),stroke:p&&p.getAttribute('stroke')}:null;};
   const close=q('[data-ct="lesson-close"]');const ctrls=[...document.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(x).visibility!=='hidden';});
   const firstCtl=ctrls.slice().sort((a,b2)=>{const A=a.getBoundingClientRect(),B=b2.getBoundingClientRect();return (Math.round(A.top/8)-Math.round(B.top/8))||(A.left-B.left);})[0];
   return {vw:innerWidth,top:R(q('[data-ct="lesson-top"]')),name:(q('[data-ct="lesson-name"]')||{}).textContent||null,nameR:R(q('[data-ct="lesson-name"]')),close:R(close),closeLab:close&&close.getAttribute('aria-label'),firstIsClose:!!(firstCtl&&firstCtl===close),
     board:R(g),line:R(line),lineSW:line?line.scrollWidth:0,lineCW:line?line.clientWidth:0,mv,note:R(q('[data-ct="lesson-note"]')),noteTxt:((q('[data-ct="lesson-note"]')||{}).innerText||'').trim().slice(0,60),
-    row:R(row),btns,count:R(q('[data-ct="lesson-count-row"]')),countTxt:((q('[data-ct="lesson-count"]')||{}).innerText||'').replace(/\s+/g,' ').trim(),
+    row:R(row),btns,inFoot,fold:innerHeight<700,count:R(q('[data-ct="lesson-count-row"]')),countTxt:((q('[data-ct="lesson-count"]')||{}).innerText||'').replace(/\s+/g,' ').trim(),
     prev:prev?{dis:prev.disabled,lab:prev.getAttribute('aria-label'),tri:tri(prev),...R(prev)}:null,next:next?{dis:next.disabled,lab:next.getAttribute('aria-label'),tri:tri(next),...R(next)}:null};});
 const notePly=(t)=>{if(/Press Play/.test(t))return 0;const m=String(t).match(/^(\d+)(\.|…)\s*(\S+?)(:|$)/);return m?{p:m[2]==='.'?2*(+m[1])-1:2*(+m[1]),san:m[3]}:null;};
 const below=(a,b)=>!!(a&&b)&&b.t>=a.b-0.5;
@@ -67,7 +68,7 @@ L.run(async()=>{
         if(SHOTS&&geo==='kunal761'&&sk==='classic'){try{await b.page.screenshot({path:path.join(SHOTS,'554-q116-'+st+'.png')});}catch(e){}}
         L.say(!!r.close&&r.firstIsClose&&r.closeLab==='Close lesson'&&r.close.w>=44&&r.close.l<=12&&!!r.board&&r.close.b<=r.board.t+0.5&&!!r.nameR&&Math.abs((r.nameR.t+r.nameR.b)/2-(r.close.t+r.close.b)/2)<=4&&r.nameR.l>=r.close.r-0.5&&r.name==='Italian Game',
           t+'TC-R534b Close is the top-left control (first: '+r.firstIsClose+', '+(r.close&&r.close.l+','+r.close.t+' '+r.close.w+'x'+r.close.h)+'), above the board, the name "'+r.name+'" beside it',{close:r.close,name:r.nameR});
-        L.say(below(r.top,r.board)&&below(r.board,r.line)&&below(r.line,r.note)&&below(r.note,r.row)&&below(r.row,r.count),
+        L.say(below(r.top,r.board)&&below(r.board,r.line)&&below(r.line,r.note)&&below(r.note,r.row)&&(r.fold?(!r.count&&!r.inFoot):(r.inFoot&&below(r.row,r.count))),
           t+'TC-R534c top to bottom: top row '+(r.top&&r.top.b)+' | board '+(r.board&&r.board.t+'-'+r.board.b)+' | moves line '+(r.line&&r.line.t+'-'+r.line.b)+' | explanation '+(r.note&&r.note.t+'-'+r.note.b)+' | icon row '+(r.row&&r.row.t+'-'+r.row.b)+' | count '+(r.count&&r.count.t));
         const tops=[...new Set(r.mv.map(m=>m.top))];
         L.say(!!r.line&&r.line.h<=32&&tops.length<=1,t+'TC-R534d the moves are ONE line ('+(r.line&&r.line.h)+'px tall, ceiling 32; '+r.mv.length+' moves on '+tops.length+' row(s))',{h:r.line&&r.line.h,tops});
@@ -80,14 +81,18 @@ L.run(async()=>{
         const names=r.btns.map(x=>x.n);const want=prac?PRAC:(r.vw>=360?DEMO7:DEMO5);const ord=names.length===want.length&&want.every((w,i)=>names[i]===w);
         const bad=r.btns.filter(x=>x.w<44||x.h<44||x.l<-0.5||x.r>r.vw+0.5);
         L.say(ord&&bad.length===0,t+'TC-R534f the icon row in Q28\'s order ('+names.join(' | ')+'), each at least 44x44 on the screen ('+r.btns.map(x=>x.w+'x'+x.h).join(', ')+')',{want,bad});
+        // g: on a short phone (under 700 tall) the count row is the More sheet's first row (the board is sacred), so it is read there
+        if(r.fold){try{await b.page.click('[data-ct="lesson-footer"] button[aria-label="More for this lesson"]',{timeout:3000});await b.settle(500);const r2=await read(b);r.countTxt=r2.countTxt;r.prev=r2.prev;r.next=r2.next;
+          await b.page.mouse.click(8,8);await b.settle(400);}catch(e){L.note(t+'the More sheet: '+String(e).slice(0,120));}}
         const nT=r.next&&r.next.tri,pT=r.prev&&r.prev.tri;
         L.say(/^Lesson 1 of \d{2,3}\b/.test(r.countTxt)&&/Openings/.test(r.countTxt)&&!!r.prev&&r.prev.dis&&!!r.next&&!r.next.dis&&/^Next lesson: /.test(r.next.lab||'')&&!!nT&&nT.icon==='nav-right'&&nT.fill==='none'&&/^#fff/i.test(nT.stroke||'')&&!!pT&&pT.icon==='nav-left'&&r.next.w>=44,
-          t+'TC-R534g "'+r.countTxt+'", previous switched off ('+(r.prev&&r.prev.dis)+'), next "'+(r.next&&r.next.lab)+'", both NavTri, hollow and white ('+JSON.stringify(nT)+')');
+          t+'TC-R534g ('+(r.fold?'in the More sheet, a short phone':'under the icon row')+') "'+r.countTxt+'", previous switched off ('+(r.prev&&r.prev.dis)+'), next "'+(r.next&&r.next.lab)+'", both NavTri, hollow and white ('+JSON.stringify(nT)+')');
       }
       // g: the triangles' targets
-      let a=null,c=null,e2=null;try{await D.states['demo-m0'](b);await b.settle(500);a=await read(b);await b.page.click('[data-ct="lesson-next-lesson"]');await b.settle(1200);
+      let a=null,c=null,e2=null;try{await D.states['demo-m0'](b);await b.settle(500);a=await read(b);if(a.fold){await b.page.click('[data-ct="lesson-footer"] button[aria-label="More for this lesson"]');await b.settle(500);a=await read(b);}await b.page.click('[data-ct="lesson-next-lesson"]');await b.settle(1200);
         c=await read(b);
         const gotIt=b.page.locator('button',{hasText:/^Got it/});if(await gotIt.count())await gotIt.first().click({timeout:3000});await b.settle(400);   // the next lesson opens with its intro card up, over the foot
+        if(c.fold){await b.page.click('[data-ct="lesson-footer"] button[aria-label="More for this lesson"]');await b.settle(500);c=await read(b);}
         await b.page.click('[data-ct="lesson-prev-lesson"]',{timeout:3000});await b.settle(1200);e2=await read(b);}catch(e){L.note(T+'triangles: '+String(e).slice(0,160));}
       const M=a&&(a.countTxt.match(/of (\d+)/)||[])[1];
       L.say(!!c&&c.name&&c.name!=='Italian Game'&&new RegExp('^Lesson 2 of '+M+'\\b').test(c.countTxt)&&c.prev&&!c.prev.dis,T+'TC-R534g the next triangle opens the NEXT lesson ("'+(c&&c.name)+'", "'+(c&&c.countTxt)+'"), not the same one, and its previous triangle is switched on');
