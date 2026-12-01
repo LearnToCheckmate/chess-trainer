@@ -1887,6 +1887,9 @@ JS
   # CT1-CT9 [#554 B2, jobs/a-full-suite-records-and-refuses-ct-scoping-variables-that-shrink-a-gate-2026-11-20]: the CT_* scoping
   # refusal, driven through the real functions over the real register (CT1-CT4) and over fixture trees (CT5-CT7), and its two call
   # sites read from this file (CT8, CT9). Each env is built with env -i so the selftest's own environment cannot leak a name in.
+  # CONTROLS (#554 B2, 1 Dec 2026, on 7245dd6d, the selftest 471/0): (a) ct_scoping_refusal returning 0 always - CT1, CT1b, CT4 red
+  # (468/3); (b) verify-log.sh's (9c) refusal arm emptied - CT10 red (470/1); (c) the register TYPED as three fixed names instead of
+  # derived - CT5, CT6, CT7 red (468/3). Pairs: gates/pairs/jobs/a-full-suite-records-and-refuses-ct-scoping-variables-...--554.json.
   ctr(){ env -i PATH="$PATH" HOME="${HOME:-/tmp}" "$@" bash -c 'source <(sed -n "/^ct_env_line(){/,/^}/p;/^ct_scoping_refusal(){/,/^}/p" "$0"); ct_scoping_refusal "$1" >/dev/null; echo $?' "$SF" "$SG/.."; }
   st CT1-a-scoping-variable-refuses-a-full-run "$(ctr CT_G15_ONLY=walk)" 1
   st CT1b-and-a-source-substitution-refuses-it-too "$(ctr CT_SRC=/tmp/x.jsx)" 1
