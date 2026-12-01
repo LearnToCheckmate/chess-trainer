@@ -1,0 +1,30 @@
+'use strict';
+// gates/regress/269-analysis-engine-line-inside-its-box.js - ON THE ANALYSIS BOARD THE ENGINE LINE'S DRAWN ROWS ARE NEVER CUT BY THE
+// EXPLANATION BOX: EVERY ROW IS INSIDE rev-compact'S VISIBLE BOX. TC-R466a..b.
+//
+// WHY [#554; jobs/review-analyze-engine-line-is-cut-through-its-glyphs-by-rev-compact-on-kunals-phone-since-553-2026-11-27]. Found by #553's
+// auditor: Opera Game, ply 19 (10.Nxb5), Analyze. At 375x761 rev-compact is 589-699 and scrolls (sh 125, ch 110); the engine line wraps to two
+// rows under its caption and the last crossed the box's bottom edge at 699 ('13. Bxb5+' as half-height glyphs above Undo/Exit); at 320x568
+// the first row lost 3.4px and the rest were hidden. New in #553. The fix takes the close condition's third way: when the line is switched on
+// or changes, the box scrolls just far enough that the line's last row is inside it.
+// WHAT IT ASSERTS, at kunal761 and se, the Opera Game reviewed, ply 19, Analyze tapped, the engine line shown:
+//  a  DENOMINATOR the engine line is drawn (rev-engline with a move in it, at least one line box) inside an open rev-compact;
+//  b  every line box of rev-engline (Range client rects) lies inside rev-compact's visible box, within 0.5px - no row straddles its edge.
+// CONTROL: main's #553 bundle must red it (the job's own control).
+// CONTROL-RECORD: origin/main 2026-12-01 total=6 red=2 scope=trial:d8dd567c060b how=#554 n104: main's #553 bundle (939d00d3, the job's own control) - TC-R466b red at both phones: at kunal761 2 of 6 rows outside 589-699 (673.4-708.5, 692-707: the auditor's numbers), at se 6 of 6 outside 452-515; the denominators green. The fix 6/0 (trial 84df79cad4db)
+const L=require('../lib');const R=require('../drive/review');
+L.run(async()=>{
+  for(const geo of ['kunal761','se']){const T=geo+': ';
+    const b=await L.launch({geo,name:'269-'+geo,store:{ct_pool:'3'}});let ok=true;
+    try{await b.open();await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,19);await b.settle(800);await b.page.locator('[data-ct="rev-fab"]').first().click({timeout:5000});
+      const t0=Date.now();while(Date.now()-t0<15000){if(await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-engline"]');return !!e&&/\d+\.\.\.|\d+\.\s/.test(e.innerText||'');}))break;await b.page.waitForTimeout(250);}
+      await b.settle(1500);}catch(e){ok=false;L.note(T+String(e).slice(0,160));}
+    const r=ok?await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="rev-compact"]'),el=document.querySelector('[data-ct="rev-engline"]');if(!c||!el)return {c:!!c,el:!!el};
+      const cb=c.getBoundingClientRect();const rg=document.createRange();rg.selectNodeContents(el);const rs=[...rg.getClientRects()].filter(x=>x.height>0&&x.width>0);
+      const out=rs.filter(x=>x.top<cb.top-0.5||x.bottom>cb.bottom+0.5).map(x=>Math.round(x.top*10)/10+'-'+Math.round(x.bottom*10)/10);
+      return {c:true,el:true,box:Math.round(cb.top*10)/10+'-'+Math.round(cb.bottom*10)/10,n:rs.length,out,txt:(el.innerText||'').replace(/\s+/g,' ').slice(0,80)};}):null;
+    L.say(!!r&&r.el&&r.n>0&&/\d+\.\.\.|\d+\.\s/.test(r.txt||''),T+'TC-R466a DENOMINATOR the engine line is drawn in the box on the analysis board at ply 19 ('+(r&&r.n)+' line boxes: "'+(r&&r.txt)+'")',r);
+    L.say(!!r&&r.n>0&&r.out.length===0,T+'TC-R466b every engine-line row lies inside rev-compact\'s visible box '+(r&&r.box)+' ('+(r&&r.out?r.out.length:'?')+' of '+(r&&r.n)+' outside'+(r&&r.out&&r.out.length?': '+r.out.join(', '):'')+')',r);
+    L.say(b.errs.length===0,T+'TC-R466 zero app errors',b.errs.slice(0,3));
+    await b.browser.close();}
+});

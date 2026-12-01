@@ -6714,6 +6714,14 @@ function AppMain(){
      box, "Don't change the size just allow the player to scroll through the text" - but nothing said there was more: the audit saw a
      sentence cut after a line and a half with no sign. pzMsgMore says so: a fade at the foot and a 'more' chip that scrolls, sized as before. */
   const revCmpRef=useRef(null);const [revCmpMore,setRevCmpMore]=useState(false);const _revCmpMeasure=()=>{const e=revCmpRef.current;const m=!!e&&e.scrollHeight>e.clientHeight+1&&e.scrollTop+e.clientHeight<e.scrollHeight-1;setRevCmpMore(v=>v===m?v:m);};
+  /* #554, jobs/review-analyze-engine-line-is-cut-through-its-glyphs-by-rev-compact-on-kunals-phone-since-553-2026-11-27 (the close condition's
+     third way): on the analysis board the engine line wraps under its caption and the explanation box (rev-compact) scrolls, so at 375x761
+     its last row sat across the box's bottom edge ('13. Bxb5+' as half-height glyphs above Undo/Exit) and at 320x568 rows were hidden. When
+     the line is switched on or changes, the box scrolls just far enough that the line's last row is inside it - what batch 13's comment
+     here already promised ("a line just switched on is on screen and not under the buttons"). Only downward, and only by what is needed. */
+  useEffect(()=>{if(!anaMode||!engOn)return;const t=setTimeout(()=>{try{const box=revCmpRef.current;if(!box)return;const el=box.querySelector('[data-ct="rev-engline"]');if(!el)return;
+    const rg=document.createRange();rg.selectNodeContents(el);const rs=[...rg.getClientRects()].filter(x=>x.height>0);if(!rs.length)return;const bot=Math.max(...rs.map(x=>x.bottom)),top=Math.min(...rs.map(x=>x.top));
+    const bb=box.getBoundingClientRect();const need=bot-bb.bottom;if(need>0.5){const room=top-bb.top;box.scrollTop+=Math.ceil(Math.min(need+1,Math.max(0,room)+need));}}catch(e){}},120);return ()=>clearTimeout(t);},[anaMode,engOn,engLine]);
   useEffect(()=>{_revCmpMeasure();});   // every render: the explanation's content changes with the ply, the engine line and the best line
   const pzMsgRef=useRef(null);const [pzMsgMore,setPzMsgMore]=useState(false);
   /* #550 jobs/brilliant-drill-explanation-is-never-fully-readable-on-kunals-phone-2026-11-13: on a brilliancy card the goal card is ONE line,
