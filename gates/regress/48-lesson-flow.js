@@ -450,7 +450,14 @@ const DEMO={se:{w:320,left:0}/* #550 a42: was 270.9 at 24.6 - the rows under the
    check that this moved because the chrome shrank rather than because something started stealing width.
    kunal730 and 390 are width-bound at 375 and 390 and do not move. */
 const PRAC={se:{w:320,left:0}/* #550 a42: was 270.9 at 24.6 *//* #547 item (124): was 254.9 at 32.6 - the practice-only progress strip (4px + an 8px gap) no longer takes layout, so practice is the demo's own square */,kunal730:{w:375,left:0},'390':{w:390,left:0}};
-const BOARD_TOP=92, NOTE_H=75, FOOT_H=61;
+// RE-PINNED [#554 item 116; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18, Q28]: on an upright phone
+// the lesson is laid out like Game review - the 44 top row (Close and the name) above the board, so the board starts at 48 (2 + 44 + 2) and not
+// under the 75 note box (the note is under the moves line now, still 75); the foot is the icon row (6 + 44 + 4 + its 1px border = 55) and, at
+// 700 tall or more, the Lesson N of M row under it (3 + 44 more = 102). Close is the top row's, so the foot carries no ✕.
+const BOARD_TOP=48, NOTE_H=75, FOOT_H_SHORT=55, FOOT_H_TALL=102;
+const FOOT_H_OF=(vh)=>SHORT(vh)?FOOT_H_SHORT:FOOT_H_TALL;
+const ICON_ROW=(btns)=>(btns||[]).filter(a=>!/^(Previous|Next) lesson/.test(a));   // the icon row's names, the count row's two triangles left out
+const COUNT_ROW=(btns)=>(btns||[]).filter(a=>/^(Previous|Next) lesson/.test(a));
 const LINE=['1. e4','1… e5','2. Nf3','2… Nc6','3. Bc4','3… Bc5','4. c3','4… Nf6','5. d3','5… d6']; // LIB 0, the Italian Game
 const ROW=['Flip board','Hints','Try again'];   // #550 FMT-A-05: one ⋯ per screen - the row's own ⋯ (More actions) went into the bar's ⋯ sheet
 // #550 item (47): TC-INV-05c's sweep, one helper so every state the main loop visits runs it (US-INV-05 bullet 3 names no state, and the
@@ -506,7 +513,7 @@ L.run(async()=>{
     L.say(!!m0.board&&near(m0.board.w,Dm.w)&&near(m0.board.left,Dm.left),
       geo+': the demo board is '+Dm.w+' wide at left '+Dm.left+' - the measured size for this geometry, not merely the size it was a moment ago',{measured:m0.board,want:Dm});
     L.say(!!m0.board&&near(m0.board.top,BOARD_TOP,1),
-      geo+': the demo board top is '+BOARD_TOP+'. This is the one number that is the SAME in every column - the note box above it is fixed at '+NOTE_H+', so the board starts in the same place on a 320 phone and a 390 one',m0.board&&m0.board.top);
+      geo+': the demo board top is '+BOARD_TOP+'. This is the one number that is the SAME in every column - the top row above it is fixed at 44, so the board starts in the same place on a 320 phone and a 390 one',m0.board&&m0.board.top);
 
     // --- TC-LS-003/004: nothing scrolls. Rule 1: over() is the bottom-most laid-out child of #root, not
     // scrollHeight; docScroll is asserted to be ZERO rather than read for a conclusion.
@@ -525,10 +532,12 @@ L.run(async()=>{
 
     // --- TC-LS-007: the footer. Rule 4 - L.over() cannot see it, so it is measured on its own.
     const f0=await footer(b);
-    L.say(!!f0&&near(f0.h,FOOT_H),geo+': the lesson footer is '+FOOT_H+' tall',f0&&f0.h);
+    const FOOT_H=FOOT_H_OF(vh);
+    L.say(!!f0&&near(f0.h,FOOT_H),geo+': the lesson footer is '+FOOT_H+' tall ('+(SHORT(vh)?'the icon row; under 700 tall the Lesson N of M row is in the More sheet':'the icon row and the Lesson N of M row')+')',f0&&f0.h);
     L.say(!!f0&&near(f0.bottom,vh)&&near(f0.top,vh-FOOT_H),geo+': and is pinned to the bottom of the viewport (top '+(f0&&f0.top)+' = '+vh+' - '+FOOT_H+')',f0);
-    L.say(!!f0&&f0.btns.join(',')==='Close lesson,Back a move,Play or pause,Forward a move,'+(SHORT(vh)?"Now I'll try it,":'')+'More for this lesson',
-      geo+': in the demo the footer carries the ✕ FIRST, the transport, '+(SHORT(vh)?"Now I'll try it (a42), ":'')+'and the ⋯ LAST (#550 FMT-A-05)',f0&&f0.btns.join(','));
+    const DEMO_ROW="Now I'll try it,Back a move,Play or pause,Forward a move,"+(vw>=360?'Flip board,Analyze this line,':'')+'More for this lesson';
+    L.say(!!f0&&ICON_ROW(f0.btns).join(',')===DEMO_ROW&&COUNT_ROW(f0.btns).length===(SHORT(vh)?0:2),
+      geo+': in the demo the foot row is Q28\'s - Now I\'ll try it, the transport, '+(vw>=360?'Flip, Analyze, ':'')+'and the ⋯ LAST'+(SHORT(vh)?'':', with the previous and next lesson under it'),f0&&f0.btns.join(','));
 
     // --- TC-LS-008: THE ASSERTION L.over() CANNOT MAKE. over() <= 0 above says the column ends at the
     // viewport; it says nothing about the 61px of it the fixed footer covers. Every laid-out control must end
@@ -586,7 +595,11 @@ L.run(async()=>{
        (chess.jsx, boardPx<340). Found by sweeping the whole suite for expectations derived from a geometry name
        or the viewport - see the run report for what the sweep actually found, because the list it started from
        was wrong about two of the three gates it named. */
-    SKIP=SHORT(vh)?'short phone: the demo row is in the bar, #550 a42':null;
+    // RE-KEYED [#554 item 116, Q28]: on an upright phone there is no row under the board at any height - Now I'll try it and Flip are in the
+    // foot row and Other lines is a More-sheet row (asserted below, TC-LS-014) - so the demo row's own measurements below do not run; what is
+    // asserted instead is that the row is GONE and its controls are where Q28 put them.
+    L.say(!(await b.rect('[data-ct="lesson-demo-row"]'))&&!(await b.rect('[data-ct="lesson-lines"]')),geo+': the row under the board is gone on an upright phone (Q28) - no lesson-demo-row and no Other lines button under the board');
+    SKIP='upright phone: the demo row folded into the foot row, #554 item 116 (Q28)';
     const lines=await b.rect('[data-ct="lesson-lines"]');
     const lTxt=((lines&&lines.text)||'').trim();
     const dmBoard=(await b.metrics()).board;
@@ -709,8 +722,11 @@ L.run(async()=>{
     say(r0.length===3&&r0.every(x=>near(x.h,44)),geo+': every button on it is 44 tall',r0.map(x=>x.a+':'+x.h).join(' '));
     say(r0.length===3&&r0.every(x=>x.x>=-0.6&&x.right<=vw+0.6),
       geo+': and the whole row is inside the viewport BEFORE any tap. #384: the flexible ↻ button defaulted to min-width:auto, refused to shrink, and pushed the ⋯ 3.1px off a 320 screen with no page scroll to recover it',{left:r0[0]&&r0[0].x,right:r0[3]&&r0[2].right,vw});
-    say(r0.length===3&&near(r0[0].x,Pr.left)&&near(r0[2].right,Pr.left+Pr.w),
-      geo+': the row is the board\'s own width ('+Pr.left+' to '+(Pr.left+Pr.w)+')',{rowLeft:r0[0]&&r0[0].x,rowRight:r0[2]&&r0[2].right});
+    // RE-KEYED [#554 item 116, Q28]: the three are the first three of the ONE foot row (then Analyze and More), which runs the screen's width
+    // inside the foot's 8px gutters - not the board's width under the board, where the row used to be.
+    const fr0=await b.page.evaluate(()=>{const r=document.querySelector('[data-ct="lesson-icon-row"]');const q=r&&r.getBoundingClientRect();return q?{l:Math.round(q.left*100)/100,r:Math.round(q.right*100)/100}:null;});
+    say(r0.length===3&&!!fr0&&near(fr0.l,8)&&near(fr0.r,vw-8)&&near(r0[0].x,fr0.l)&&r0[2].right<fr0.r-2*44,
+      geo+': the row is the foot row, the screen\'s width less its 8px gutters (8 to '+(vw-8)+'), the three first and Analyze and More after them',{row:fr0,first:r0[0]&&r0[0].x,third:r0[2]&&r0[2].right});
     /* #384's other half: the label shortens when it does not fit and ONLY then. THIS EXPECTATION USED TO READ
        `vw<=340`, WHICH IS THE VIEWPORT, AND THE VIEWPORT NEVER DECIDED IT - the same fault #406 fixed in the
        app for six sites and in gate 35's own label assertion, sitting here unfixed in the expectation. The row
@@ -766,9 +782,9 @@ L.run(async()=>{
       geo+': the practice board is '+Pr.w+' wide at left '+Pr.left+', top '+BOARD_TOP+(Pr.w===Dm.w?' - the SAME square as the demo\'s '+Dm.w+' (#547 (124): the progress strip no longer takes layout)':' - a different square from the demo\'s '+Dm.w),{measured:p0.board,want:Pr});
     L.say(p0.over.over<=0,geo+': nothing scrolls in practice either',p0.over);
     const fp=await footer(b);
-    L.say(!!fp&&fp.btns.join(',')===(SHORT(vh)?'Close lesson,Flip board,Hints,Try again,More for this lesson':'Close lesson,More for this lesson'),
-      geo+': in practice the footer drops the transport and carries ✕ and ⋯'+(SHORT(vh)?' with the practice row between them (a42)':' only')+' - there is no demo to step through',fp&&fp.btns.join(','));
-    L.say(!!fp&&near(fp.h,FOOT_H)&&near(fp.bottom,vh),geo+': and it is the same '+FOOT_H+'px bar pinned to the same place, so the screen does not jump when the phase changes',fp);
+    L.say(!!fp&&ICON_ROW(fp.btns).join(',')==='Flip board,Hints,Try again,Analyze this line,More for this lesson'&&COUNT_ROW(fp.btns).length===(SHORT(vh)?0:2),
+      geo+': in practice the foot row drops the transport and carries the practice row, Analyze and ⋯ - there is no demo to step through',fp&&fp.btns.join(','));
+    L.say(!!fp&&near(fp.h,FOOT_H_OF(vh))&&near(fp.bottom,vh),geo+': and it is the same '+FOOT_H_OF(vh)+'px bar pinned to the same place, so the screen does not jump when the phase changes',fp);
     const lo=await laidOut(b);
     L.say(lo.length>0&&lo.every(x=>!x.underFoot),geo+': no practice control is hidden under the fixed footer',lo.filter(x=>x.underFoot).map(x=>x.t+'@'+x.bottom).join(' ')||'none of '+lo.length);
     L.say(lo.length>0&&lo.every(x=>x.own),geo+': and each one is hit-testable at its centre',lo.filter(x=>!x.own).map(x=>x.t).join(' ')||'all '+lo.length);
@@ -1511,24 +1527,14 @@ L.run(async()=>{
    L.note(geo+': bundle stamp in the page = '+(await b.stamp()));
    await D.states['demo-m0'](b);
    await b.settle(400);
-   const _wf=await flipRow(b), _wm=await b.metrics();
-   L.say(_wf.found===true&&_wf.hasLines===false,
-     geo+' [demo-m0]: the demo row is in its ⟳ Flip branch ABOVE the rowNarrow boundary - board '+(_wm.board&&_wm.board.w)+', which is the state every lesson shows at every ply before its demo ends, and which no assertion reached before #427',
-     {found:_wf.found,hasLines:_wf.hasLines,board:_wm.board&&_wm.board.w,kids:_wf.kids});
-   /* RE-KEYED [batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18]: the 244.77 pin was the min-content of the words '⟳ Flip' beside
-      'Now I\'ll try it'; the second cell is now one 58px icon, so what this asserts is that the row holds its own min-content, with the number printed. */
-   L.say(_wf.found&&_wf.needed<=_wf.rowW+0.5,
-     geo+' [demo-m0]: the row needs '+_wf.needed+'px and is '+_wf.rowW+' wide (it was pinned at '+FLIP_NEEDED_WIDE+' when the second cell carried words), EIGHTEEN PIXELS MORE than the '+FLIP_NEEDED+' the narrow columns pin, because above rowNarrow this button\'s padding is 9px/15px and not 9px/6px. The narrow constant is rowNarrow-only and the band formula does not reach here.',
-     {needed:_wf.needed,pinned:FLIP_NEEDED_WIDE,narrow:FLIP_NEEDED,fs:_wf.fs});
-   L.say(_wf.found&&_wf.past<=0.5,
-     geo+' [demo-m0]: and it is inside its own row ('+_wf.btnR+' against a row ending at '+_wf.rowR+') - the row is wide enough here, which is why this branch has never been reported as a defect at his geometry',
-     {past:_wf.past,btnR:_wf.btnR,rowR:_wf.rowR,needed:_wf.needed,rowW:_wf.rowW});
-   /* THE SLACK, PINNED AT ZERO. Not a defect and not excused: a pin on a quantity that is FINE, because it is
-      fine by exactly 0.00px on his own phone and the next change to this row spends a margin that does not
-      exist. This is the "reserve the space" half of CLAUDE.md's board rule pointed at a control row. */
-   L.say(_wf.found&&_wf.btnR<=_wf.vw+0.6&&_wf.docSW<=_wf.vw+0.6,
-     geo+' [demo-m0]: and the row ends '+Math.round((_wf.vw-_wf.btnR)*100)/100+'px from the viewport edge, with nothing scrolling (docScrollWidth '+_wf.docSW+' against '+_wf.vw+'). At 375 that slack is ZERO - correct today, and pinned because there is no margin left for the next change to this row.',
-     {btnR:_wf.btnR,vw:_wf.vw,slack:Math.round((_wf.vw-_wf.btnR)*100)/100,docSW:_wf.docSW});
+   const _wm=await b.metrics();
+   /* RE-KEYED [#554 item 116, Q28]: the demo row under the board (Now I'll try it beside Flip) is gone on an upright phone; Flip is one of the foot
+      row's icons at 360 wide and up (here 375 and 390). So what is asserted at demo-m0 above rowNarrow is that Flip is in the foot row, 44 wide or
+      more, inside the screen, and that no row under the board exists for the old min-content and slack pins to measure. */
+   const _ff=await b.page.evaluate(()=>{const f=document.querySelector('[data-ct="lesson-icon-row"] button[aria-label="Flip board"]');const r=f&&f.getBoundingClientRect();
+     return {flip:r?{l:Math.round(r.left*100)/100,r:Math.round(r.right*100)/100,w:Math.round(r.width*100)/100}:null,row:!!document.querySelector('[data-ct="lesson-demo-row"]'),vw:innerWidth,docSW:document.documentElement.scrollWidth};});
+   L.say(!_ff.row&&!!_ff.flip&&_ff.flip.w>=44&&_ff.flip.l>=0&&_ff.flip.r<=_ff.vw+0.5&&_ff.docSW<=_ff.vw,
+     geo+' [demo-m0]: board '+(_wm.board&&_wm.board.w)+': no row under the board, and Flip is in the foot row ('+JSON.stringify(_ff.flip)+'), at least 44 wide and inside the '+_ff.vw+' screen, nothing scrolling sideways (Q28)',_ff);
    await b.shot('lesson-flip-wide-'+geo);
    await b.close();
  }
@@ -1685,10 +1691,10 @@ L.run(async()=>{
  for(const geo of ['kunal761','kunal730','kunal','se','390','430']){
    const b=await L.launch({geo:L.geoKey(geo),name:'lesson-actrow-'+geo});await b.open();
    let ok=true;try{await D.states['demo-end'](b);await b.settle(1200);}catch(e){ok=false;}
-   const r=await b.page.evaluate(()=>{const RES=[/try it/i,innerHeight<700?/^More for this lesson$/:/Other lines|Flip/i,/Analyze$/,/Copy/];   /* #550 re-keyed (formatting audit FMT-A-05, Kunal's pick 12 Nov; a42): on a short phone Now I'll try it is a bar button and Other lines is behind the bar's ⋯ */const vis=[...document.querySelectorAll('button')].filter(x=>{const q=x.getBoundingClientRect();return q.width>2&&q.height>2;});
+   const r=await b.page.evaluate(()=>{const RES=innerWidth>=360?[/try it/i,/^Flip board$/,/^Analyze this line$/,/^More for this lesson$/]:[/try it/i,/^Back a move$/,/^Forward a move$/,/^More for this lesson$/];   /* RE-KEYED [#554 item 116, Q28]: the action row is the foot row - Now I'll try it, Flip and Analyze (under 360 wide those two are More-sheet rows, so the transport is read there), More; Copy is a More-sheet row */   /* #550 re-keyed (formatting audit FMT-A-05, Kunal's pick 12 Nov; a42): on a short phone Now I'll try it is a bar button and Other lines is behind the bar's ⋯ */const vis=[...document.querySelectorAll('button')].filter(x=>{const q=x.getBoundingClientRect();return q.width>2&&q.height>2;});
      return {vh:innerHeight,c:RES.map(re=>{const x=vis.find(y=>re.test((y.innerText||'').trim())||re.test((y.getAttribute('aria-label')||'').trim().split(' ')[0])||re.test((y.getAttribute('aria-label')||'').trim()));   /* #550 a6: Analyze and Copy are icon-only, named by aria-label */if(!x)return {re:String(re),found:false};const q=x.getBoundingClientRect();const e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);
        return {re:String(re),found:true,top:Math.round(q.top),bot:Math.round(q.bottom),on:q.top>=-0.5&&q.bottom<=innerHeight+0.5&&!!e&&(e===x||x.contains(e))};})};});
-   L.say(ok&&r.c.every(x=>x.found),geo+': TC-R78c PRECONDITION the demo reached its end and all four action-row controls are in the DOM',r);
+   L.say(ok&&r.c.every(x=>x.found),geo+': TC-R78c PRECONDITION the demo reached its end and all four foot-row controls this width carries are in the DOM',r);
    L.say(r.c.length===4&&r.c.every(x=>x.found&&x.on),geo+': TC-R78c every action-row control is on screen at rest and hit-tests to itself ('+r.c.map(x=>x.re+' '+(x.found?x.top+'..'+x.bot+(x.on?'':' OFF'):'absent')).join('; ')+' of '+r.vh+')',r);
    await b.close();
  }
@@ -1697,13 +1703,13 @@ L.run(async()=>{
  for(const geo of ['kunal730','se']){
    const b=await L.launch({geo:L.geoKey(geo),name:'lesson-try-still-'+geo});await b.open();
    const rd=()=>b.page.evaluate(()=>{const gs=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width);const g=gs[0]&&gs[0].getBoundingClientRect();
-     const head=[...document.querySelectorAll('div,span')].find(e=>e.children.length===0&&/^MOVES$/i.test((e.innerText||'').trim()));const an=[...document.querySelectorAll('button')].find(x=>/Analyze$/.test((x.innerText||'').trim())||/^Analyze/.test(x.getAttribute('aria-label')||''));   // #550 a6: icon-only, named by aria-label
+     const head=document.querySelector('[data-ct="lesson-moves-line"]');const an=document.querySelector('[data-ct="lesson-note"]');   // RE-KEYED [#554 item 116, Q28]: the MOVES head and its Analyze chip left the upright lesson; what sits under the board now is the one-line moves row and the explanation, so those are what must not move
      const r=n=>n?Math.round(n.getBoundingClientRect().top*10)/10:null;return {bw:g?Math.round(g.width*10)/10:null,bt:g?Math.round(g.top*10)/10:null,bb:g?g.bottom:null,head:r(head),an:r(an)};});
    let ok=true;try{await D.states['demo-end'](b);await b.settle(900);}catch(e){ok=false;}const a0=await rd();
    try{await D.tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,500);await b.settle(900);}catch(e){ok=false;}const a1=await rd();
-   if(!L.say(ok&&a0.bw&&a0.head!=null&&a0.an!=null&&a1.head!=null,geo+': TC-LS-039 PRECONDITION demo end and practice move 0 were both reached, with the board, MOVES head and Analyze found',{a0,a1})){await b.close();continue;}
+   if(!L.say(ok&&a0.bw&&a0.head!=null&&a0.an!=null&&a1.head!=null,geo+': TC-LS-039 PRECONDITION demo end and practice move 0 were both reached, with the board, the moves line and the explanation found',{a0,a1})){await b.close();continue;}
    L.say(a1.bw===a0.bw&&a1.bt===a0.bt,geo+': TC-LS-039 the board keeps its size and place across "Now I\'ll try it" ('+a0.bw+' at '+a0.bt+' -> '+a1.bw+' at '+a1.bt+')',{a0,a1});
-   L.say(a1.head===a0.head&&a1.an===a0.an,geo+': TC-LS-039 and the MOVES head and the Analyze row do not move ('+a0.head+'/'+a0.an+' -> '+a1.head+'/'+a1.an+')',{a0,a1});
+   L.say(a1.head===a0.head&&a1.an===a0.an,geo+': TC-LS-039 and the moves line and the explanation do not move ('+a0.head+'/'+a0.an+' -> '+a1.head+'/'+a1.an+')',{a0,a1});
    const pg=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="lesson-progress"]')||[...document.querySelectorAll('div')].find(d=>d.style.height==='4px'&&d.firstElementChild&&/width/.test(d.firstElementChild.getAttribute('style')||''));if(!e)return null;const r=e.getBoundingClientRect();return {top:r.top,h:r.height,w:r.width};});
    L.say(!!pg&&pg.h>=3&&pg.w>100&&pg.top>=a1.bb-0.5,geo+': TC-LS-039 the practice progress strip is still painted, below the board',pg);
    await b.close();
@@ -1712,14 +1718,17 @@ L.run(async()=>{
  // '✓ Copied!', grew 28px leftwards, and slid Analyze from under the finger (375x730: Analyze 261.6..323 -> 233.6..294.9).
  for(const geo of ['kunal730','se']){
    const b=await L.launch({geo:L.geoKey(geo),name:'lesson-copy-still-'+geo});await b.open();
-   const rd=()=>b.page.evaluate(()=>{const f=s=>{const e=document.querySelector('[data-ct="'+s+'"]');if(!e)return null;const r=(e.querySelector('span')||e).getBoundingClientRect();return [Math.round(r.left*10)/10,Math.round(r.right*10)/10];};
-     const cp=document.querySelector('[data-ct="moves-copy"]');return {an:f('moves-analyze'),cp:f('moves-copy'),said:cp?(cp.innerText||'').replace(/\s+/g,' ').trim():null,vw:innerWidth,vh:innerHeight};});
-   let ok=true;try{await D.states['demo-end'](b);await b.settle(800);}catch(e){ok=false;}
+   /* RE-KEYED [#554 item 116, Q28]: the Copy chip left the upright lesson with the MOVES head; Copy moves is a More-sheet row. What #547's
+      fix guarded still stands: firing Copy moves nothing - the sheet stays up with the acknowledgement in the row he tapped, and the foot row
+      under it keeps every button's exact x-range. */
+   const rd=()=>b.page.evaluate(()=>{const row=[...document.querySelectorAll('[data-ct="lesson-icon-row"] button')].map(x=>{const r=x.getBoundingClientRect();return (x.getAttribute('aria-label')||'')+':'+Math.round(r.left*10)/10+'..'+Math.round(r.right*10)/10;});
+     const cp=document.querySelector('[data-ct="lesson-sheet-copy"]');return {row,cp:cp?(()=>{const r=cp.getBoundingClientRect();return [Math.round(r.top*10)/10,Math.round(r.height*10)/10];})():null,said:cp?(cp.innerText||'').replace(/\s+/g,' ').trim():null,vw:innerWidth,vh:innerHeight};});
+   let ok=true;try{await D.states['demo-end'](b);await b.settle(800);await D.tapBtn(b,/^More for this lesson$/,600);}catch(e){ok=false;}
    const a0=await rd();
-   if(!L.say(ok&&!!a0.an&&!!a0.cp,geo+': TC-LS-040 PRECONDITION the lesson\'s Analyze and Copy chips are on screen at the demo end',a0)){await b.close();continue;}
-   await b.page.click('[data-ct="moves-copy"]');await b.page.waitForTimeout(250);const a1=await rd();
-   L.say(/Copied|Copy failed/.test(a1.said||''),geo+': TC-LS-040 PRECONDITION the tap fired Copy - its acknowledgement is up ("'+a1.said+'")',a1);
-   L.say(JSON.stringify(a1.an)===JSON.stringify(a0.an)&&JSON.stringify(a1.cp)===JSON.stringify(a0.cp),geo+': TC-LS-040 Analyze and the Copy chip keep their exact x-range while the acknowledgement shows - nothing slides under the finger',{before:a0,after:a1});
+   if(!L.say(ok&&!!a0.cp&&a0.said==='Copy moves'&&a0.row.length>=5,geo+': TC-LS-040 PRECONDITION the More sheet is up at the demo end with its Copy moves row, the foot row under it',a0)){await b.close();continue;}
+   await b.page.click('[data-ct="lesson-sheet-copy"]');await b.page.waitForTimeout(250);const a1=await rd();
+   L.say(/Copied|Copy failed/.test(a1.said||''),geo+': TC-LS-040 PRECONDITION the tap fired Copy - its acknowledgement is up in the row he tapped ("'+a1.said+'")',a1);
+   L.say(JSON.stringify(a1.row)===JSON.stringify(a0.row)&&!!a1.cp&&!!a0.cp&&a1.cp[1]===a0.cp[1],geo+': TC-LS-040 the foot row keeps every button\'s exact x-range and the Copy row its height while the acknowledgement shows - nothing slides under the finger (the row\'s top is not compared: the click scrolls the sheet to it)',{before:a0,after:a1});
    L.say(b.errs.length===0,geo+': TC-LS-040 no console errors',{errs:b.errs.slice(0,2)});
    await b.close();
  }
@@ -1744,7 +1753,7 @@ L.run(async()=>{
  // is about, so the drive's held open is deliberately not used.
  {const b=await L.launch({geo:'kunal730',name:'lesson-intro-waits'});await b.open();
   let ok=true;try{await D.group(b,'Openings');const rw=await D.rows(b);await b.page.mouse.click(Math.round(b.geo.w/2),rw[0].y+rw[0].h/2);}catch(e){ok=false;}
-  const st=()=>b.page.evaluate(()=>({card:!![...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim())),ply:(document.body.innerText.match(/\b\d+\.\s*[KQRBN]?[a-h]?x?[a-h][1-8]/g)||[]).length}));
+  const st=()=>b.page.evaluate(()=>({card:!![...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim())),ply:(()=>{const ml=document.querySelector('[data-ct="lesson-moves-line"]');return ml?ml.querySelectorAll('[data-lm-state="past"],[data-lm-state="cur"]').length:(document.body.innerText.match(/\b\d+\.\s*[KQRBN]?[a-h]?x?[a-h][1-8]/g)||[]).length;})()}));   /* RE-KEYED [#554 item 116, Q28]: the moves line shows the coming moves too (greyed), so a move PLAYED is one marked past or current */
   await b.page.waitForTimeout(800);const s0=await st();
   if(L.say(ok&&s0.card,'375x730: TC-LS-042 PRECONDITION opening the first lesson raised its intro card',s0)){
     await b.page.waitForTimeout(5200);const s1=await st();
