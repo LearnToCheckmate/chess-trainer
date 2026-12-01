@@ -7176,7 +7176,7 @@ function AppMain(){
      336 at 375x720 here). ct_safe (the gate's stand-in for the insets) sets the numbers without the padding a phone's real insets
      add, so the room is the whole height there (safeFake). */
   const _revRoom=vp.h-(safeFake?0:(safeTop+safeBot));
-  const revFit=useMemo(()=>{const F=(o)=>Object.assign({head:false,bars32:false,lines:3,tight:false,thin:false},o);if(!revStream)return F({});
+  const revFit=useMemo(()=>{const F=(o)=>Object.assign({head:false,bars32:false,lines:3,tight:false,thin:false,flush:false},o);if(!revStream)return F({});
     const short=vp.h<640;const C=(o)=>REV_ROWS+(o.head?REV_ROWS_HEAD:0)-(short?28:(o.bars32?REV_ROWS_BARS:0))-(3-o.lines)*REV_ROWS_LINE+(o.lines===1?3:0)-(o.tight?REV_ROWS_GAPS:0)-(o.thin?REV_ROWS_THIN:0);   /* one line keeps 20, not 17: the engine line, which takes its place when switched on, is 20 tall, and 3px over the floor put it under the box's fade (and its explainer under the mask, gate 22 TC-R105 at 320x568) */
     const order=[];if(vp.h>=700){order.push([F({head:true}),6],[F({head:true,lines:2}),6]);}
     order.push([F({}),2],[F({bars32:true}),2],[F({bars32:true,lines:2}),2],[F({bars32:true,lines:1}),2],[F({bars32:true,lines:1,tight:true}),2]);
@@ -7185,7 +7185,13 @@ function AppMain(){
     /* #553 card 74: the thin row only where the tightest rows still leave the board SHORT of the width (320x568 from its Home Screen icon:
        548 - 247 = 301); a phone that falls a pixel or two short of the margin (320x568 in Safari: 321) keeps the 44 row, as before */
     if(_revRoom-last.rows>=vw-2)return last;
-    const thin=F({bars32:true,lines:1,tight:true,thin:true});thin.rows=C(thin);return thin;},[revStream,vp.h,vw,_revRoom]);
+    const thin=F({bars32:true,lines:1,tight:true,thin:true});thin.rows=C(thin);
+    /* #554 batch 15 item 2 (jobs/short-upright-boards-sized-to-height-2026-11-12, reopened; decisions/the-screen-fit-and-board-size-job-goes-first-
+       in-batch-15-2026-11-27): the thin row still left 320x568 from its Home Screen icon 7px short (313 of 320), while the column kept 8px of
+       bottom padding under the toolbar on a phone with no home indicator. On such a phone (bottom inset 0) that 8px goes to the board too:
+       313 -> 320. A phone with a home indicator keeps it, since there the 8 is part of the indicator's band. */
+    if(_revRoom-thin.rows>=vw-2||safeBot>=1)return thin;
+    const flush=F({bars32:true,lines:1,tight:true,thin:true,flush:true});flush.rows=thin.rows-8;return flush;},[revStream,vp.h,vw,_revRoom,safeBot]);
   const revHead=revStream&&revFit.head;
   /* #550 answer a23 (Kunal on the Desk, B10-Q23: "Option A: the board on the left, everything else on the right";
      jobs/the-landscape-result-line-lives-in-a-scroller-that-can-take-it-off-screen-2026-09-29, mockup 550-70-mock-A761.png): SIDEWAYS
@@ -7236,11 +7242,17 @@ function AppMain(){
      (a move, the end, a Moves tap) can switch it and move the board. Pass & Play and online games are not changed, and neither is a game
      where the menu's Eval bar row is set to Beside or Off (his own choice; playFit then leaves every row as it was). */
   const playUp=mode==='play'&&opponent==='computer'&&!wide&&!_psLay&&vp.w<600&&evalUnder&&!hideEval;
-  const playFit=useMemo(()=>{const F=(o)=>Object.assign({thin:false,tight:false,noMoves:false},o);if(!playUp)return F({});
-    const C=(o)=>PLAY_ROWS-(o.thin?PLAY_ROWS_BARS:0)-(o.tight?PLAY_ROWS_GAPS:0)-(o.noMoves?PLAY_ROWS_MOVES:0);
+  /* #554 batch 15 item 2 (jobs/short-upright-boards-sized-to-height-2026-11-12, reopened; decisions/the-board-is-as-big-as-the-screen-allows-on-every-
+     screen-2026-11-11): PASS & PLAY TAKES THE SAME ORDER. Measured on the item-1 shell, installed, Pass & Play's board was 371 of 375 at 375x667 and
+     288 of 320 at 320x568 (the game against the computer: 375 and 320), because the q29 order above left it out. It has no eval bar, so its rows
+     count 22 fewer (the bar's 17 + 5); otherwise the same steps in the same fixed order: the bars at 32, the gaps closed, the move list behind
+     its Moves button. Amber: flags/amber-554-pass-and-play-board-full-width. */
+  const playUpPP=mode==='play'&&opponent==='human'&&!wide&&!_psLay&&vp.w<600;
+  const playFit=useMemo(()=>{const F=(o)=>Object.assign({thin:false,tight:false,noMoves:false},o);if(!playUp&&!playUpPP)return F({});
+    const C=(o)=>PLAY_ROWS-(playUp?0:22)-(o.thin?PLAY_ROWS_BARS:0)-(o.tight?PLAY_ROWS_GAPS:0)-(o.noMoves?PLAY_ROWS_MOVES:0);
     const order=[F({}),F({thin:true}),F({thin:true,tight:true}),F({thin:true,tight:true,noMoves:true})];
     for(const o of order){if(_revRoom-C(o)>=vw){o.rows=C(o);return o;}}
-    const last=order[order.length-1];last.rows=C(last);return last;},[playUp,vw,_revRoom]);
+    const last=order[order.length-1];last.rows=C(last);return last;},[playUp,playUpPP,vw,_revRoom]);
   const [playMovesSheet,setPlayMovesSheet]=useState(false);   /* the move list's sheet where playFit.noMoves (the Moves button opens it; 'best' when the Best button did, #553 card 82) */
   useEffect(()=>{if(!playFit.noMoves)setPlayMovesSheet(false);},[playFit.noMoves]);
   const evalAbove=evalUnder&&!wide&&((vp.h/Math.max(1,vp.w))>=EVAL_ABOVE_MIN_RATIO||playUp||(vp.w>440&&vp.h-328>=vp.w-22));
@@ -11356,7 +11368,7 @@ function AppMain(){
   },[curAnno,inReview,review,ply]);
 
   return(
-    <div ref={rootRef} style={{'--ac':TH.accent,'--acf':TH.fill||TH.accent,'--acInk':acInkFor(TH.fill||TH.accent),'--acSh':acInkFor(TH.fill||TH.accent)==='#ffffff'?'0 1px 1px rgba(0,0,0,.25)':'none' /* readability check A11Y-02 */,'--ac2':TH.accent2,'--acr':TH.rgb,'--ok':'#3ecf7a','--gold':'#f0c24d','--warn':'#e0a83a','--bad':'#e85d4a','--r':'12px','--head':headFont,'--pcfilter':SK.pcf||'brightness(1)' /* #547 item (160): was 'none', and 'none drop-shadow(...)' is an INVALID filter list, so every black piece silently lost both white separation shadows; brightness(1) is a no-op that combines */,minHeight:'var(--ct-full-h,100dvh)'/* #550 check gap cg1: the installed-app shell's screen height when it sets one, so a screen with no tab bar (Pass and Play, the compact review) reaches the bottom edge too */,width:'100%',maxWidth:'100vw',overflowX:'hidden',background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:railed?'center':'flex-start',paddingTop:wide?(sideFull?'env(safe-area-inset-top,0px)':'calc(env(safe-area-inset-top,0px) + 6px)'):(_edge?'calc(env(safe-area-inset-top,0px) + 2px)':'calc(env(safe-area-inset-top,0px) + 8px)'),paddingLeft:_edge?'env(safe-area-inset-left,0px)':'calc(env(safe-area-inset-left,0px) + 3px)',paddingRight:_edge?'env(safe-area-inset-right,0px)':(pageRail?'calc(env(safe-area-inset-right,0px) + '+(TAB_RAIL_W+3)+'px)':'calc(env(safe-area-inset-right,0px) + 3px)'),paddingBottom:wide?(sideFull?0:6):((pzLow&&!_hideTabs&&!sideRail)?0:8) /* batch 14 item 3 (amber flags/amber-553-mistakes-drill-short-fit): on an upright puzzle screen the tab bar's reserve (order 99) is the last thing in the column and the fixed bar covers it, so these 8 sat under the bar; SQ's puzzle heightCap counts the same 0 */,fontFamily:"'Segoe UI',system-ui,sans-serif",userSelect:'none',WebkitUserSelect:'none',color:'#fff',transition:'background .3s'}}>
+    <div ref={rootRef} style={{'--ac':TH.accent,'--acf':TH.fill||TH.accent,'--acInk':acInkFor(TH.fill||TH.accent),'--acSh':acInkFor(TH.fill||TH.accent)==='#ffffff'?'0 1px 1px rgba(0,0,0,.25)':'none' /* readability check A11Y-02 */,'--ac2':TH.accent2,'--acr':TH.rgb,'--ok':'#3ecf7a','--gold':'#f0c24d','--warn':'#e0a83a','--bad':'#e85d4a','--r':'12px','--head':headFont,'--pcfilter':SK.pcf||'brightness(1)' /* #547 item (160): was 'none', and 'none drop-shadow(...)' is an INVALID filter list, so every black piece silently lost both white separation shadows; brightness(1) is a no-op that combines */,minHeight:'var(--ct-full-h,100dvh)'/* #550 check gap cg1: the installed-app shell's screen height when it sets one, so a screen with no tab bar (Pass and Play, the compact review) reaches the bottom edge too */,width:'100%',maxWidth:'100vw',overflowX:'hidden',background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:railed?'center':'flex-start',paddingTop:wide?(sideFull?'env(safe-area-inset-top,0px)':'calc(env(safe-area-inset-top,0px) + 6px)'):(_edge?'calc(env(safe-area-inset-top,0px) + 2px)':'calc(env(safe-area-inset-top,0px) + 8px)'),paddingLeft:_edge?'env(safe-area-inset-left,0px)':'calc(env(safe-area-inset-left,0px) + 3px)',paddingRight:_edge?'env(safe-area-inset-right,0px)':(pageRail?'calc(env(safe-area-inset-right,0px) + '+(TAB_RAIL_W+3)+'px)':'calc(env(safe-area-inset-right,0px) + 3px)'),paddingBottom:wide?(sideFull?0:6):((pzLow&&!_hideTabs&&!sideRail)||(revStream&&revFit.flush)?0:8) /* batch 14 item 3 (amber flags/amber-553-mistakes-drill-short-fit): on an upright puzzle screen the tab bar's reserve (order 99) is the last thing in the column and the fixed bar covers it, so these 8 sat under the bar; SQ's puzzle heightCap counts the same 0 */,fontFamily:"'Segoe UI',system-ui,sans-serif",userSelect:'none',WebkitUserSelect:'none',color:'#fff',transition:'background .3s'}}>
       {tourOpen&&(()=>{
         const FMT={roundrobin:{label:'Round robin',tc:{init:300,inc:3},blurb:'Everyone plays everyone'},knockout:{label:'Knockout',tc:{init:600,inc:5},blurb:'Single elimination bracket'},swiss:{label:'Swiss',tc:{init:300,inc:0},blurb:'Paired by score, fixed rounds'}};
         const me=cloudUser?{uid:cloudUser.uid,name:cloudUser.name||'Player',photo:cloudUser.photo||''}:null;
