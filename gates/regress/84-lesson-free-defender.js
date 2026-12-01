@@ -28,6 +28,7 @@
 // CONTROL-RECORD: 8652829 2026-11-06 total=55 red=17 scope=trial:13835aeec175 how=startPractice sets the free run off (on:false&&...), so the lesson practises the script again - every TC-LS-055 move/strip/Bc4+/reply line red at all three sizes and TC-LS-056 red (Bf6 refused as "isn't the line", no mate, no loosening reached); the run stops early, hence total 55
 // CONTROL-RECORD: 8652829 2026-11-06 total=94 red=6 scope=trial:2457021b0763 how=freeNetVerdict's slack widened to K+30 and its lost-mate arm disabled (K<=-1), bundle and CT_SRC - TC-LS-054 looser x2 and lost-mate red, TC-LS-056 the loosening move (Kd7, mate 4 to none) ACCEPTED and the run's last three lines red
 // CONTROL-RECORD: f8fb292 2026-11-13 total=97 red=2 scope=trial:37af39a67536 how=#550 HEX-T-15: the branch tip bundle t0 (before the kept-move note and the named reply) - both TC-LS-063 lines red at kunal761 (no note after Be5 Kd7; the refusal names no reply); every TC-LS-054..056 line green
+// CONTROL-RECORD: 603bf4c2 2026-12-01 total=100 red=3 scope=trial:b6a6b31055a2 how=#554 B3 the gate as committed at 603bf4c2, i.e. WITHOUT the driver's table (its worker on Stockfish's default 16 MB) against the head's bundle, whose analysis worker the free defender uses is sent 64 MB since e6aeb3ac: TC-LS-077 red at kunal761, se and 390 (1 king reply of 11 differs at each); with the driver given the app's table (this commit) the same bundle reads 100/0. Bisected: the 603bf4c2 gate on the head with ONLY that worker's Hash line removed (trial 2d68a6a8972f) reads 100/0, so e6aeb3ac's Hash on ensureAna's worker is the whole cause
 'use strict';
 const L=require('../lib');
 const D=require('../drive/lesson');
@@ -87,7 +88,16 @@ async function pins(b,geo,when,demoW){
   L.say(m.over.over<=0&&sw===m.vw,'TC-LS-055 '+geo+' '+when+': no page scroll (over '+m.over.over+', scrollWidth '+sw+' of '+m.vw+')');
 }
 // The white side, played by a Stockfish of the gate's own in the page - a separate worker, so it shares nothing with the app's.
-async function sfInit(b){await b.page.evaluate(()=>{window.__g84=new Worker('./stockfish-18-lite-single.js');window.__g84o=[];window.__g84.onmessage=e=>window.__g84o.push(String(e.data));window.__g84.postMessage('uci');window.__g84.postMessage('isready');});
+/* #554 B3 (the lead's TC-LS-077 red, 3 of 3 geometries): THE DRIVER'S TABLE IS THE APP'S. The free defender searches on the app's analysis
+   worker (ensureAna + sfBestLine), and since e6aeb3ac (item 107, his q10 answer B) that worker is sent 'setoption name Hash value
+   '+REVIEW_HASH_MB (64); before, it kept Stockfish's default 16 MB, which is what this driver's own worker still had. A node-count search
+   from a cleared table is repeatable for ONE table size but not across sizes, so one king reply in eleven came out differently: the
+   app's reply was a legitimate, repeatable choice of its own engine, and the driver was predicting a different engine. The size is read
+   from the same source the free-run helpers are (CT_SRC, else chess.jsx): REVIEW_HASH_MB when the tree has it, else 16 (a tree before
+   e6aeb3ac sent no Hash to that worker). A wrapper records what the page's own workers are sent, printed beside it (APP_HASH note). */
+const APP_HASH=(()=>{try{const m=/^const REVIEW_HASH_MB=(\d+);/m.exec(fs.readFileSync(process.env.CT_SRC||path.join(ROOT,'chess.jsx'),'utf8'));return m?+m[1]:16;}catch(e){return 16;}})();
+const hashSeen=(b)=>b.page.evaluate(()=>(window.__g84h||[]).slice());
+async function sfInit(b){await b.page.evaluate((hm)=>{window.__g84=new Worker('./stockfish-18-lite-single.js');window.__g84o=[];window.__g84.onmessage=e=>window.__g84o.push(String(e.data));window.__g84.postMessage('uci');window.__g84.postMessage('setoption name Hash value '+hm);window.__g84.postMessage('isready');},APP_HASH);
   for(let i=0;i<100;i++){await b.page.waitForTimeout(100);if(await b.page.evaluate(()=>window.__g84o.includes('readyok')))return true;}return false;}
 // #551 batch 12 (jobs/gate-84-holds-on-a-busy-machine-2026-11-15): THE GATE'S ENGINE IS REPEATABLE AND READS THE APP'S OWN VERDICT.
 // THE CAUSE, from the 30 runs on main ffc8fa2 (overnight 16 Nov and the 20 of 17 Nov, claude/TESTS-2026-11-17/gate84/): 7 of 20 runs red,
@@ -178,7 +188,7 @@ L.run(async()=>{
   L.say(geos.every(Boolean),'TC-LS-055 PRECONDITION L.GEOS has the three sizes the card names (375x761 with insets, 320x568, 390x844)',geos);
   const E=require('../engine-extract.js');const BOOK=['Be5','Kd7','Kd5','Kc8','Kd6','Kb7','Kc5','Kc8','Bb5','Kb7','Bg3','Kc8','Kb6','Kd8','Bh4+','Kc8','Bf6','Kb8','Ba6','Ka8','Bb7+','Kb8','Be5#'];
   for(const geo of geos.filter(Boolean)){
-    const b=await L.launch(L.geoOpts({geo,name:'g84-free-'+geo}));await b.open();L.note(geo+': bundle stamp '+(await b.stamp()));
+    const b=await L.launch(L.geoOpts({geo,name:'g84-free-'+geo}));await b.ctx.addInitScript(()=>{const RW=window.Worker;window.__g84h=[];function W(u,o){const w=new RW(u,o);const pm=w.postMessage.bind(w);w.postMessage=(m)=>{const t=String(m);if(t.startsWith('setoption name Hash'))window.__g84h.push(t.replace(/\D+/g,''));return pm(m);};return w;}W.prototype=RW.prototype;window.Worker=W;});await b.open();L.note(geo+': bundle stamp '+(await b.stamp()));
     const demoW=await openPractice(b);
     await pins(b,geo,'at practice move 1',demoW);
     const t0=(await D.noteText(b))||'';
@@ -195,6 +205,7 @@ L.run(async()=>{
     await pins(b,geo,'after the first exchange',demoW);
     const R=await driveToMate(b,E,g,2,{H:X.H,K:v1.M});replies.push(...R.replies);
     L.note('    TC-LS-055 '+geo+': the driver set aside '+R.predictedRefused+' engine choice(s) the app would have refused; the app refused '+R.refused+'; its replies differed from the predicted ones '+R.replyMismatch+' time(s) (0 means the driver and the app searched alike)');
+    L.note('APP_HASH '+geo+': the driver searches with a '+APP_HASH+' MB table; the page\'s workers were sent Hash '+((await hashSeen(b)).join(', ')||'nothing')+' (the gate\'s own worker is one of them)');
     L.say(R.replyMismatch===0&&R.replies.length>0,'TC-LS-077 '+geo+': the driver predicts the app exactly - every king reply the app played ('+R.replies.length+') is the one the driver\'s copy of the app\'s search returned ('+R.replyMismatch+' differ), so no move it plays can be refused by a search it did not foresee',{mismatch:R.replyMismatch,setAside:R.predictedRefused});
     const diff=replies.filter(x=>E.cleanSAN(x.san)!==E.cleanSAN(BOOK[x.ply]||''));
     L.say(diff.length>=1,'TC-LS-055 '+geo+': the defender\'s replies are its own - '+diff.length+' of '+replies.length+' differ from the script\'s move at that ply',replies.map(x=>x.ply+':'+x.san).join(' '));
