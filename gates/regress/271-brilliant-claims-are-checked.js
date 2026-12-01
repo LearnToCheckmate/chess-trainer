@@ -148,4 +148,19 @@ L.run(async()=>{
    const e2=N&&gradeEntry(Object.assign({},N,N.asSecond));const g2=e2&&e2.r.gate;
    L.say(!!e2&&e2.r.cls.label==='Brilliant'&&g2.lossWin<8.2096,'TC-R510a and when 20.Bxg6 is the engine\'s first line (the depth-23 numbers, loss '+(g2&&g2.loss)+', lossWin '+(g2&&g2.lossWin)+'): still Brilliant ('+(e2&&e2.r.cls.label)+')',pick(g2));
    L.say(!!g&&g.ok===true&&E.brilGiveTxt(g,false)===N.give&&(!has('brilClaimCheck')||E.brilClaimCheck(e.pos,e.m,g,null).give),'TC-R510a the Brilliant sentence it is shown with, checked on the board: "'+(g?E.brilGiveTxt(g,false):'')+'"');}
+  // ── i. THE Q11 RULING'S THREE NAMED CASES (#554 B3, item 69; docs/run-answers orchestrator-B15-Q11-RULING-2026-12-01) ──────────────
+  // Each graded as the app grades a review ply - its game replayed, gradeHist over the game's own numbers (gates/fixtures/q11-named-
+  // brilliant-cases.json: the app's engine, depth 16, Hash 64) - and held to Chess.com's grade on the Brilliant question:
+  //   174331795882 35...Qxc7 (Chess.com Good): the queen takes the rook that attacked it and is taken back while a better move kept it - not Brilliant
+  //   184628225358 16.exf4 (Chess.com Great): the queen left on d1 is a queen trade offered (exf4 hits the g5 queen) - not Brilliant, Great
+  //   185887758904 6...Bxf2+ (Chess.com Brilliant, his own): a check is not asked the take test - Brilliant
+  {const Q=require('../fixtures/q11-named-brilliant-cases.json').games;
+   const gradeQ=(gid)=>{const G=Q[gid];const R=E.loadSANs(E.parsePGN(G.pgn));const i=R.plies.findIndex((p,k)=>(Math.floor(k/2)+1+(k%2?'...':'.')+p.san)===G.ply);if(i<0)return null;
+     const evW=G.ev.map(x=>x[0]),ev2W=G.ev.map(x=>x[1]),bU=G.ev.map(x=>x[2]),aU=G.ev.map(x=>x[3]);const h=E.gradeHist(R,evW,bU,i);
+     return E.sfGradePly(R.positions[i],R.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,false,h);};
+   const a=gradeQ('174331795882'),b=gradeQ('184628225358'),c=gradeQ('185887758904');
+   L.say(!!a&&!!b&&!!c,'TC-R490h PRECONDITION the three named plies replay from their games (35...Qxc7, 16.exf4, 6...Bxf2+)');
+   L.say(!!a&&a.cls.label!=='Brilliant','TC-R490h 174331795882 35...Qxc7 is not Brilliant, as Chess.com grades it (Good): the queen takes its attacker and is taken back while a better move kept it ('+(a&&a.cls.label)+')',a&&pick(a.gate));
+   L.say(!!b&&b.cls.label==='Great','TC-R490h 184628225358 16.exf4 is Great, as Chess.com grades it: the queen left on d1 is a queen trade offered, not a gift ('+(b&&b.cls.label)+')',b&&pick(b.gate));
+   L.say(!!c&&c.cls.label==='Brilliant','TC-R490h 185887758904 6...Bxf2+ is Brilliant, as Chess.com grades it: a check is not asked the take test ('+(c&&c.cls.label)+')',c&&pick(c.gate));}
 },'271-brilliant-claims-are-checked');
