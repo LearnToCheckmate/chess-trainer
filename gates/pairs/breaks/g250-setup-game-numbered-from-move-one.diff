@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index bd80cee0..e59c2520 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11512,5 +11512,5 @@ function AppMain(){
+         const _autogame=(SCRIPT_IN,FEN)=>{   /* #554 B3: FEN, a game from a set-up position (card PLY), started as the scan route starts one */
+           setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('play');setOpponent('demo');setPColor('w');setTimeCtrl(null);timeCtrlRef.current=null;setFlip(false);
+-          fullReset(FEN?fromFEN(FEN):initGame());if(FEN)playStartFenRef.current=FEN;
++          fullReset(FEN?fromFEN(FEN):initGame());
+           const SCRIPT=SCRIPT_IN||['e4','e5','Bc4','Nc6','Qh5','Nf6','Qxf7'];
+           let g=FEN?fromFEN(FEN):initGame(),i=0;

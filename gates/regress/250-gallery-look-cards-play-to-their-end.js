@@ -1,0 +1,148 @@
+'use strict';
+// gates/regress/250-gallery-look-cards-play-to-their-end.js - THE FIVE GALLERY CARDS FOR HIS LOOKS PLAY EVERY CHECK, CAPTIONED, TO THEIR END.
+// TC-GL-020..023, US-GL-08.
+//
+// WHY [#554 B3, batch 15 n26; jobs/set-up-the-jobs-that-wait-on-his-look-as-preview-gallery-cards-2026-11-30]. 35 built jobs wait on his
+// look on his phone, and his rule of 16 Nov 2026 is that anything he needs to check is set up in the Preview gallery first, so all he does is
+// record. #554 put them on five self-playing cards (chess.jsx, the ask queue SC): LSN (lessons and Tactics), DRL (puzzles and the two
+// drills), PLY (play and the look), RVW (a game's review) and LST (the Review list). Each card plays one step per check and the bar at the
+// top names the check as it plays (the step id, e.g. 'LSN-3', and its words); the last step reads 'End of card'. A recording he sends is
+// only worth anything if every check's caption shows, in order, over the screen that check is about, and the card runs to its end.
+//
+// WHAT IT READS: the bundle under test (CT_APP), at 375x761 with his insets (kunal761) and 320x568 (se), with the mistakes and brilliant
+// drills seeded with three legal cards each (gate 194's positions), so the drill steps have something to open. Each card is tapped on its
+// own in the gallery (as he taps one), and the instruction bar ([data-ct="rec-cap"]) is read every 250ms until it goes.
+//  TC-GL-020 PRECONDITION the card is in the gallery's ask queue, found by its label '<n> · <ID> · '.
+//  TC-GL-021 every step's caption appears, in the card's order, with the words this file pins for it (the words name the check, so a
+//            caption that loses its check's name is red here, not only a missing step).
+//  TC-GL-022 the card reaches its end: the 'End of card' step shows last and then the bar goes, within the card's hold plus 15 s.
+//  TC-GL-023 the screen each step names is the screen on show under its caption: per step, a DOM reading of that screen (the lesson
+//            footer, the hint words, the Tactics board, the drill counter and its chooser, the Look and feel sheet, the review strip
+//            reading '3. Bc4' for the set-up game, the menu sheet, the review summary, the engine line, the games list ...), true at
+//            some sample of the step ('any') or at its last sample ('last', where the step's point is that a thing has gone).
+//  and zero app errors.
+// CT_G250_GEOS (default kunal761,se) and CT_G250_CARDS (default all five, comma list of ids) narrow the run; gates/pairs runs PLY and DRL.
+// STEPS THAT NEED HIM (turn the phone sideways, Airplane mode) are captioned and pinned here like any other; what he sees then is his.
+// CONTROL-RECORD: 2c71be5a 2026-12-01 total=13 red=10 scope=trial:c99ccda23e3f how=#554 B3, THE SUBJECT REMOVED: the five look cards deleted from SC (EXP and AUD already gone) - every card's TC-GL-020 precondition red at kunal761 and 320x568, the font pin and the two zero-errors lines green
+// Real code (#554 B3, 1 Dec 2026): 175/4 on trial b08fb252fab4 before the eight seeded games (LST-4/5: no Filter under seven games), then CT_G250_CARDS=LST 39/0 with them; the earlier trial 0bd74c8dcbc5 read 165/14 (RVW-6 left the line on because the card had switched it on; LST had no games) and both were fixed in the cards and the seed. Resumed seat (after the restart): trial d937e11b581a of 1d779ffe read 107/4 - PLY-4 now analyses by its
+// button, the review summary (fixed, zIndex 500) stayed over Home after PLY ended, so RVW and LST could not be opened (TC-GL-020 red, both
+// geometries); PLY-5 now leaves the review first (0a1147b6), and trial c341c35fcda5 reads 179/0.
+const L=require('../lib');
+const GEOS=(process.env.CT_G250_GEOS||'kunal761,se').split(',').map(s=>s.trim()).filter(Boolean);
+const vis=`const vis=(e)=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&getComputedStyle(e).visibility!=='hidden';};`;
+const q=(sel)=>`(()=>{${vis}return [...document.querySelectorAll('${sel}')].some(vis);})()`;
+// the app's own text, WITHOUT the instruction bar: the bar carries the step's words, and a reading that included them would find the
+// check's own caption (PLY-4's '3. Bc4' read itself on the first pairs run, BLIND on the move-one break - the check and the thing
+// checked were the same object)
+const txt=(re)=>`(()=>{const r=document.getElementById('root');if(!r)return false;const c=document.querySelector('[data-ct="rec-cap"]');const all=r.innerText||'';const cap=c&&r.contains(c)?(c.innerText||''):'';return ${re}.test(cap?all.split(cap).join(' '):all);})()`;
+// THE CARDS: id, the label's number, its hold, and per step the words its caption must carry and the reading of its screen.
+const CARDS=[
+ {id:'LSN',n:2,h:66000,steps:[
+  {id:'LSN-1',w:/footer icons are one size/,chk:q('[data-ct="lesson-footer"]')},
+  {id:'LSN-2',w:/Copy tapped: the chip flashes and Analyze stays/,chk:txt('/Copied/i')},
+  {id:'LSN-3',w:/Practice with hints on: the hint words sit inside the note box/,chk:`(()=>{${vis}const e=document.querySelector('[data-ct="lesson-hint-words"]');return vis(e)&&(e.innerText||'').trim().length>3;})()`},
+  {id:'LSN-4',w:/Two Bishops Mate from your Home Screen icon: the board is full width/,chk:`(()=>{const e=document.querySelector('[data-ct="lesson-name"]');return !!e&&/Two Bishops/.test(e.innerText||'');})()`},
+  {id:'LSN-5',w:/Tactics: the Pawn fork card/,chk:q('[data-ct="tactics-board"]')},
+  {id:'LSN-6',w:/Strategy: the positions match their words/,chk:q('[data-ct="tactics-board"]')},
+  {id:'LSN-7',w:/Airplane mode ON now: the offline words/,chk:q('[data-ct="lesson-footer"]')},
+  {id:'LSN-8',w:/Airplane mode off again\. End of card/,end:true},
+ ]},
+ {id:'DRL',n:3,h:66000,steps:[
+  {id:'DRL-1',w:/A puzzle with its hint: the hint reads whole/,chk:txt('/\\u{1F4A1}/u')},
+  {id:'DRL-2',w:/sideways now: Prev and Next puzzle are clear of the tab bar/,chk:q('[data-ct="pz-top"]')},
+  {id:'DRL-3',w:/Practice your mistakes: the hint names this position's idea/,chk:`(()=>{const t=document.querySelector('[data-ct="pz-top"]');return !!document.querySelector('[data-ct="drill-counter"]')&&!!t&&/\\b\\d+ of 3\\b/.test(t.innerText||'');})()`},
+  {id:'DRL-4',w:/Show move: the advantage bar reads before and after/,chk:q('[data-ct="drill-counter"]')},
+  {id:'DRL-5',w:/Next: Prev and Next sit clear of the tab bar/,chk:`(()=>{const t=document.querySelector('[data-ct="pz-top"]');return !!t&&/\\b2 of 3\\b/.test(t.innerText||'');})()`},
+  {id:'DRL-6',w:/Your brilliant moves: the counter opens a chooser/,chk:q('[data-ct="drill-pick"]')},
+  {id:'DRL-7',w:/The last number picked: that card is on the board/,chk:`(()=>{const t=document.querySelector('[data-ct="pz-top"]');return !!t&&/\\b3 of 3\\b/.test(t.innerText||'')&&!document.querySelector('[data-ct="drill-pick"]');})()`,mode:'last'},
+  {id:'DRL-8',w:/Show move: the explanation, and more shows all of it/,chk:q('[data-ct="drill-counter"]')},
+  {id:'DRL-9',w:/^End of card$/,end:true},
+ ]},
+ {id:'PLY',n:4,h:58000,steps:[
+  {id:'PLY-1',w:/Look and feel: Playful and Classic each show their own icons/,chk:q('[data-ct="look"]')},
+  {id:'PLY-2',w:/A game four moves in: the board sits between the two player bars/,chk:q('[data-ct="play-toolbar"],[data-ct="play-ctlrow"]')},
+  {id:'PLY-3',w:/A game from a set-up position: 3\. Bc4 Nf6, numbered from move 3/,chk:q('[data-ct="play-toolbar"],[data-ct="play-ctlrow"]')},
+  {id:'PLY-4',w:/Analyze it: the review strip reads 3\. Bc4 Nf6, not 1\./,chk:`(()=>[...document.querySelectorAll('[data-ct="strip-row"]')].some(e=>/\\b3\\.\\s*Bc4\\b/.test(e.innerText||'')))()`},
+  {id:'PLY-5',w:/The menu: turn the phone sideways, tap outside the sheet/,chk:q('[data-ct="menu-sheet"]')},
+  {id:'PLY-6',w:/^End of card$/,end:true},
+ ]},
+ {id:'RVW',n:5,h:100000,steps:[
+  {id:'RVW-1',w:/While it analyses: the waiting line says what it waits for/,chk:txt('/analy[sz]|engine|Loading/i')},
+  {id:'RVW-2',w:/Summary: White and Black over their numbers; Best, Excellent and Good/,chk:q('[data-ct="rev-summary"]')},
+  {id:'RVW-3',w:/Move 7: the sentence under the board says what the moves do/,chk:`(()=>{const e=document.querySelector('[data-ct="rev-why-txt"]');return !!e&&(e.innerText||'').trim().length>8;})()`},
+  {id:'RVW-4',w:/Next tapped: one move on, never the star/,chk:q('[data-ct="rev-why-txt"]')},
+  {id:'RVW-5',w:/The engine line on: its moves come in/,chk:q('[data-ct="rev-engline"]')},
+  {id:'RVW-6',w:/Engine line off, the analysis board, then Exit: the engine line stays off/,chk:`(()=>{${vis}return ![...document.querySelectorAll('[data-ct="rev-engline"]')].some(vis)&&![...document.querySelectorAll('button')].some(b=>(b.innerText||'').trim()==='\\u2715 Exit analysis');})()`,mode:'last'},
+  {id:'RVW-7',w:/sideways now: the sentence under the board shows both lines whole/,chk:q('[data-ct="rev-why-txt"]')},
+  {id:'RVW-8',w:/^End of card$/,end:true},
+ ]},
+ {id:'LST',n:6,h:60000,steps:[
+  {id:'LST-1',w:/The Review list: Analyze game near the top, Your games with its search box/,chk:q('[data-ct="games-section"]')},
+  {id:'LST-2',w:/A game card: three rows and its depth button/,chk:q('[data-ct="depth-menu"]')},
+  {id:'LST-3',w:/Fetch and Analyze game: white words on the deeper blue/,chk:`(()=>!document.querySelector('[data-ct="depth-menu"]'))()`,mode:'last'},
+  {id:'LST-4',w:/Filter: the Result and Time control chips, and the N of M count/,chk:q('[data-ct="gf-res-win"]')},
+  {id:'LST-5',w:/Won picked: only your wins/,chk:q('[data-ct="gf-res-win"][aria-pressed="true"]')},
+  {id:'LST-6',w:/The foot of the list: the line that says how many games are shown/,chk:q('[data-ct="games-section"]')},
+  {id:'LST-7',w:/Your newest game: each player's flag beside the name/,chk:`(()=>!document.querySelector('[data-ct="games-section"]')&&!!document.querySelector('[data-ct="rev-summary"],[data-ct="rev-head"],[data-ct="pbar-top"]'))()`},
+  {id:'LST-8',w:/^End of card$/,end:true},
+ ]},
+];
+const ONLY=(process.env.CT_G250_CARDS||'').split(',').map(s=>s.trim()).filter(Boolean);
+// gate 194's legal drill positions, three of them: black king e8, a white queen on rank 2, the answer is the queen up its file
+const SEED=['a','b','c'].map((f,i)=>{const fi='abcdefgh'.indexOf(f);const r2=(fi>0?String(fi):'')+'Q'+(7-fi>0?String(7-fi):'');return {fen:'4k3/8/8/8/8/8/'+r2+'/4K3 w - - 0 1',uci:f+'2'+f+'7'};});
+const rows=(label)=>SEED.map((s,i)=>({fen:s.fen,uci:s.uci,label,played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the king (card '+(i+1)+')',hint:'look up the file (card '+(i+1)+')',wc:label==='Blunder'?{g:'Blunder',drop:25}:undefined}));
+// card LST reads his stored games: eight, in gate 215's offline shape (ct_acctgames, nothing fetched); the newest is a short real game so
+// its row opens a review
+const pg=(w,bl,res,mv)=>['[Event "Game"]','[Date "2026.09.01"]','[White "'+w+'"]','[Black "'+bl+'"]','[Result "'+res+'"]','',mv||''].join('\n');
+const GAMES=[{src:'cc',acct:'alpha',white:'alpha',black:'opp1',wr:'win',tc:'blitz',date:1757000003000,pgn:pg('alpha','opp1','1-0','1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0')},
+ {src:'cc',acct:'alpha',white:'opp2',black:'alpha',wr:'draw',tc:'rapid',date:1757000002000,pgn:pg('opp2','alpha','1/2-1/2')},
+ {src:'cc',acct:'alpha',white:'alpha',black:'opp3',wr:'resigned',tc:'bullet',date:1757000001000,pgn:pg('alpha','opp3','0-1')}];
+// the Filter button shows only over more than six games (chess.jsx, gf-toggle: ccGames.length>6), so five more, headers only
+for(let i=4;i<=8;i++)GAMES.push({src:'cc',acct:'alpha',white:'alpha',black:'opp'+i,wr:i%2?'win':'draw',tc:'blitz',date:1757000000000-i*1000,pgn:pg('alpha','opp'+i,i%2?'1-0':'1/2-1/2')});
+const STORE={ct_pool:'3',ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0',
+  ct_ccuser:'',ct_liuser:'',ct_accts:['cc:alpha'],ct_acctgames:{'cc:alpha':GAMES}};
+const CAP=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rec-cap"]');if(!e)return null;const d=e.querySelectorAll(':scope > div');
+  const head=d.length>=2?(d[d.length-2].innerText||''):'';const body=d.length>=1?(d[d.length-1].innerText||''):'';return {head:head.replace(/\s+/g,' ').trim(),body:body.replace(/\s+/g,' ').trim()};});
+(async()=>{
+  for(const geo of GEOS){
+    const g=geo==='se'?'320x568':(geo==='kunal761'?'375x761':geo);
+    const b=await L.launch({geo,name:'g250-'+g,store:STORE});await b.open();
+    for(const C of CARDS){
+      if(ONLY.length&&!ONLY.includes(C.id))continue;
+      const tag=g+' '+C.id+': ';
+      // wait out any previous card's bar, then open the gallery from Home
+      await b.page.waitForFunction(()=>!document.querySelector('[data-ct="rec-cap"]'),null,{timeout:30000}).catch(()=>{});
+      await b.home();
+      let opened=false;try{const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:8000});await gb.click();await b.settle(500);opened=true;}catch(e){}
+      const card=b.page.locator('button[data-ct="ask-card"]').filter({hasText:new RegExp('^'+C.n+' \u00b7 '+C.id+' \u00b7 ')});
+      const found=opened?await card.count():0;
+      L.say(found===1,tag+'TC-GL-020 PRECONDITION the card is in the ask queue as "'+C.n+' \u00b7 '+C.id+' \u00b7 ..." ('+found+' found)',{opened,found});
+      if(found!==1){try{await (await b.galleryClose()).click({timeout:2000});}catch(e){}continue;}
+      await card.first().click();const t0=Date.now();
+      const seen=[];const res={};let gone=false,goneAt=null;
+      while(Date.now()-t0<C.h+15000){
+        const c=await CAP(b).catch(()=>null);
+        if(!c){if(seen.length){gone=true;goneAt=Date.now()-t0;break;}await b.settle(250);continue;}
+        const m=/\u00b7\s([A-Z]{3}-\d+)\s\u00b7/.exec(' '+c.head+' ');const sid=m?m[1]:null;
+        if(sid&&(!seen.length||seen[seen.length-1].id!==sid))seen.push({id:sid,words:c.body,at:Date.now()-t0});
+        const st=sid&&C.steps.find(s=>s.id===sid);
+        if(st&&st.chk){const v=await b.page.evaluate(st.chk).catch(()=>false);const r=res[sid]||(res[sid]={any:false,last:false,n:0});r.n++;if(v)r.any=true;r.last=!!v;}
+        await b.settle(250);
+      }
+      const ids=seen.map(s=>s.id);
+      const want=C.steps.map(s=>s.id);
+      L.say(JSON.stringify(ids)===JSON.stringify(want),tag+'TC-GL-021 every step\'s caption showed, in the card\'s order ('+ids.length+' of '+want.length+': '+ids.join(',')+')',{seen:seen.map(s=>s.id+'@'+s.at)});
+      for(const st of C.steps){
+        const s=seen.find(x=>x.id===st.id);
+        L.say(!!s&&st.w.test(s.words),tag+'TC-GL-021 '+st.id+' is captioned with the words that name its check',{want:String(st.w),got:s?s.words:null});
+        if(st.chk){const r=res[st.id];const ok=!!r&&(st.mode==='last'?r.last:r.any);
+          L.say(ok,tag+'TC-GL-023 '+st.id+' plays over the screen its caption names ('+(st.mode==='last'?'at its last sample':'at some sample')+', '+(r?r.n:0)+' samples)',{r});}
+      }
+      const last=seen[seen.length-1];const endStep=C.steps.find(s=>s.end);
+      L.say(!!last&&last.id===endStep.id&&endStep.w.test(last.words)&&gone,tag+'TC-GL-022 the card reaches its end: "'+(last?last.words:'-')+'" shows last and the bar then goes ('+(goneAt===null?'never':goneAt+'ms')+', hold '+C.h+'ms)',{last,gone,goneAt});
+    }
+    L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,g+': zero app errors across the cards',b.errs.slice(0,3));
+    await b.close();
+  }
+  L.done();
+})().catch(e=>{L.say(false,'gate 250 threw: '+String(e&&e.stack||e).slice(0,400));L.done();});

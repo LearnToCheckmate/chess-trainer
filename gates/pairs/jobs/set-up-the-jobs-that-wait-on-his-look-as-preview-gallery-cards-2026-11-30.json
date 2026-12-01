@@ -1,0 +1,24 @@
+{
+ "job": "set-up-the-jobs-that-wait-on-his-look-as-preview-gallery-cards-2026-11-30",
+ "about": "The five Preview gallery cards for the 35 jobs that wait on his look (#554 B3, batch 15 n26): gate 250 taps a card on its own and reads the instruction bar until it goes - every step's caption in order, the words naming its check, the screen under it, and the 'End of card' step last. Graded here on cards PLY (play and the look, with the set-up-position game) and DRL (puzzles and the two drills), at 375x761 with his insets and 320x568. NOT covered here: LSN, RVW and LST (the full gate runs them; RVW alone is 100 s a geometry), what he sees on his own phone (fonts, Apple emoji, the Home Screen app, turning the phone, Airplane mode - the captions ask him), and the walk of all eight cards (gates 15 and 249 pin the queue).",
+ "gate": "gates/regress/250-gallery-look-cards-play-to-their-end.js",
+ "env": {"CT_G250_CARDS": "PLY,DRL"},
+ "checks": ["^(375x761|320x568) (PLY|DRL): TC-GL-02[0-3] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^375x761 "},
+  {"name": "small", "match": "^320x568 "}
+ ],
+ "breaks": [
+  {"name": "setup-game-numbered-from-move-one", "patch": "breaks/g250-setup-game-numbered-from-move-one.diff",
+   "why": "card PLY's set-up game no longer carries its start position's move number (the start FEN is the board's own, '... 0 1'), so its analysis reads 1. Bc4 Nf6 - the check PLY-4 names (a game from a set-up position numbered from its own move)",
+   "mustFailIn": ["kunal761", "small"]},
+  {"name": "the-chooser-is-never-opened", "patch": "breaks/g250-the-chooser-is-never-opened.diff",
+   "why": "card DRL's step 6 opens Your brilliant moves but never taps its counter, so the caption names the chooser over a screen without it and step 7 picks no card",
+   "mustFailIn": ["kunal761", "small"]},
+  {"name": "a-caption-loses-its-checks-name", "patch": "breaks/g250-a-caption-loses-its-checks-name.diff",
+   "why": "card DRL's step 4 is captioned only 'Show move', so the recording no longer names the advantage-bar check it plays",
+   "mustFailIn": ["kunal761", "small"]}
+ ],
+ "timeoutSec": 1500
+}

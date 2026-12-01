@@ -1,0 +1,21 @@
+diff --git a/chess.jsx b/chess.jsx
+index 78cca572..567d46da 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11637,16 +11637,4 @@ function AppMain(){
+     {at:97000,id:'RVW-8',l:'End of card'},
+    ], h:100000},
+-  {id:"LST",c:"The Review list with your games: seven checks",l:"6 · LST · The Review list with your own games: seven checks, one after another", n:"Use your own phone with your games in it. Press play and screen-record. It shows the Review list (the page scrolls as one), a game card's depth button, the blue buttons, the Filter with Result and Time control chips and the count, the line at the foot of the list, and your newest game's review with each player's flag. The bar at the top names each check as it plays.",
+-   r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;},300);},
+-   steps:[
+-    {at:1500,id:'LST-1',l:'The Review list: Analyze game near the top, Your games with its search box, the page scrolls as one'},
+-    {at:8000,id:'LST-2',l:'A game card: three rows and its depth button (Quick, Deep, Deeper, Deepest)',fn:()=>_dom('[data-ct="game-depth"]')},
+-    {at:15000,id:'LST-3',l:'Fetch and Analyze game: white words on the deeper blue',fn:()=>setDepthMenu(null)},
+-    {at:21000,id:'LST-4',l:'Filter: the Result and Time control chips, and the N of M count',fn:()=>_dom('[data-ct="gf-toggle"]')},
+-    {at:28000,id:'LST-5',l:'Won picked: only your wins, and the count says how many of all',fn:()=>_dom('[data-ct="gf-res-win"]')},
+-    {at:35000,id:'LST-6',l:'The foot of the list: the line that says how many games are shown',fn:()=>{_dom('[data-ct="gf-res-win"]');_dom('[data-ct="gf-toggle"]');const R=document.getElementById('root');if(R)R.scrollTo({top:R.scrollHeight,behavior:'smooth'});}},
+-    {at:43000,id:'LST-7',l:'Your newest game: each player\'s flag beside the name',fn:()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;setTimeout(()=>_dom('[data-ct="game-row"]'),600);}},
+-    {at:56000,id:'LST-8',l:'End of card'},
+-   ], h:60000},
+   /* #553 B1, jobs/load-the-550-phone-checks-into-the-preview-gallery-2026-11-16, the orchestrator's q26 ruling (run-answers
+      orchestrator-B14-Q26-RULING-2026-11-24). His rule of 16 Nov: "Anything I need to check should be setup and put there first".
