@@ -13,14 +13,14 @@
 //     (the kind last picked) - DENOMINATOR: before any pick, no meaning line; King hunt unpicked, the line is Deflection's;
 //  c  the line is on screen with no scroll, inside the sheet, above the Practice button. The first draft put it under the shelf's chips,
 //     where at 375x761 it sat below the fold (seen in the picture for his Desk card, not by this gate's then width-only check);
-//  d  the King hunt deck practised and its first card solved (Qh5-h7, Edward Lasker v Thomas). On a phone at least 740 tall the goal line
-//     above the board (spent once the card is solved, and reserved two or three lines in this drill) reads 'King hunt: ' and its sentence,
-//     whole, and the explanation box opens with the card's own explanation; under 740 (a one-line goal, which the solved message covers there) the
-//     sentence follows the explanation in the box; the board does not move either way. R18: the first version opened the BOX with the kind
-//     line, and gates 118, 123 and 181 went red on the merged tree (seat B3 measured it: at kunal761 0 of the explanation's 3 lines showed
-//     in the box's window) - so the sentence moved to the goal slot. The card names the kind he PICKED:
-//     that card's first kind is Queen sacrifice, and the first draft named it so under the King hunt deck - found by this assertion, fixed by
-//     dealing a famous card with the kind it was chosen under (_kind).
+//  d  the King hunt deck practised and its first card solved (Qh5-h7, Edward Lasker v Thomas): the solved message box holds the card's own
+//     explanation first and then 'King hunt: ' and its sentence; with the box opened (more) or scrolled, that line is on screen and is what a
+//     finger hits at its own place (a hit test, not a read of its text); the board does not move. R18, TWICE: the first version opened the
+//     BOX with the kind line, and gates 118, 123 and 181 went red on the merged tree (seat B3: at kunal761 0 of the explanation's 3 lines
+//     showed in the box's window); the second put it in the solved goal line, and this gate PASSED it on its text and its clip while the
+//     solved message box floats over that line at every phone height - the Desk picture showed it. Hence the hit test. The card names the
+//     kind he PICKED: that card's first kind is Queen sacrifice, and the first draft named it so under the King hunt deck - found by this
+//     assertion, fixed by dealing a famous card with the kind it was chosen under (_kind).
 // CONTROL-RECORD: e061f3e4 2026-12-01 total=14 red=9 scope=trial:c86583298fcd how=#554 n108: the tree before (no BRIL_KIND_MEANING, no meaning line, no kind line on the card), CT_SRC its chess.jsx - TC-R468a and, at both phones, both TC-R468b, TC-R468c and TC-R468d red; the denominators and zero errors green. The fix 14/0 (trial f620bea74335); gate 168 69/0 on it
 // CONTROL-RECORD: 06493e72 2026-12-01 total=14 red=4 scope=trial:3ab0248aac2d how=#554 n108: the first draft (the line under the shelf's chips, every picked kind) - both TC-R468b last-kind lines and both TC-R468c red (the line at 716-753 below the Practice button at 697 at kunal761, 493-548 at se)
 const L=require('../lib');const E=require('../engine-extract.js');
@@ -51,10 +51,10 @@ L.run(async()=>{
         return {all:t?(t.innerText||'').replace(/\s+/g,' ').trim():null,kind:k?(k.innerText||'').replace(/\s+/g,' ').trim():null,goal:g?(g.textContent||'').replace(/\s+/g,' ').trim():null,
           goalCut:g?g.scrollHeight-g.clientHeight:null,top:top?(top.innerText||'').replace(/\s+/g,' ').trim():null,vh:innerHeight};});}catch(e){L.note(T+'drill: '+String(e).slice(0,160));}
     const iK=d&&d.all?d.all.indexOf(want):-1,iW=d&&d.all?d.all.indexOf('The queen is given up'):-1;
-    const tall=!!d&&d.vh>=740;
-    if(tall){L.say(!!d&&d.goal===want&&d.goalCut!==null&&d.goalCut<=1,T+'TC-R468d solved, the goal line above the board now reads "'+(d&&d.goal)+'" (the kind he picked), whole ('+(d&&d.goalCut)+'px cut)',d);
-      L.say(!!d&&iK<0&&iW>=0&&iW<=3,T+'TC-R468d ... and the explanation box opens with the card\'s own explanation, not the kind line (explanation at '+iW+', kind line at '+iK+')',d);}
-    else L.say(!!d&&iW>=0&&d.kind===want&&iK>iW,T+'TC-R468d on a phone under 740 tall (a one-line goal, which the solved message covers) the meaning follows the card\'s own explanation in the box (explanation at '+iW+', kind line at '+iK+')',d);
+    L.say(!!d&&iW>=0&&d.kind===want&&iK>iW,T+'TC-R468d the solved box holds the card\'s own explanation first, then "'+want+'" (explanation at '+iW+', kind line at '+iK+')',d);
+    let seen=null;try{const more=b.page.locator('[data-ct="pz-msg-more"]');if(await more.count()){await more.first().click({timeout:3000});await b.settle(600);}
+      seen=await b.page.evaluate(()=>{const k=document.querySelector('[data-ct="pz-kind-line"]');if(!k)return null;k.scrollIntoView({block:'nearest'});const r=k.getBoundingClientRect();const x=r.left+Math.min(40,r.width/2),y=r.top+Math.min(9,r.height/2);const h=document.elementFromPoint(x,y);return {hit:!!h&&(h===k||k.contains(h)),top:Math.round(r.top),bottom:Math.round(r.bottom),vh:innerHeight,on:r.top>=0&&r.bottom<=innerHeight};});}catch(e){L.note(T+'more: '+String(e).slice(0,120));}
+    L.say(!!seen&&seen.hit&&seen.on,T+'TC-R468d ... and it can be SEEN: with the box opened (more) or scrolled, the kind line is on screen and is what a finger hits at its own place ('+(seen?seen.top+'-'+seen.bottom+', hit '+seen.hit:'none')+')',seen);
     L.say(!!bd0&&!!bd1&&Math.abs(bd0.y-bd1.y)<0.5&&Math.abs(bd0.w-bd1.w)<0.5,T+'TC-R468d the board did not move when the card was solved and the kind appeared',{bd0,bd1});
     L.say(b.errs.length===0,T+'TC-R468 zero app errors',b.errs.slice(0,3));
     await b.browser.close();}
