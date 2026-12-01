@@ -11,7 +11,7 @@
 // in between.
 // WHAT IT READS: the bundle under test (CT_APP), at 375x679 (kunal), 375x761 (kunal761) and 375x812, with a requestAnimationFrame recorder
 // of the widest 8-column grid, the ana-wait element, the review summary and the first 70 characters of the screen's text on every frame.
-//  ROUTE L (the job's): Learn -> Openings, lesson 1, demo paused and played to its end, 'Analyze this line' (moves-analyze); Home; the same
+//  ROUTE L (the job's): Learn -> Openings, lesson 1, demo paused and played to its end, 'Analyze this line' (moves-analyze until item 116; now lesson-row-analyze, see tapAnalyzeLine); Home; the same
 //  lesson to its end again; 'Analyze this line' again - the line is now cached.
 //  ROUTE G: a game stored under cc:kunal2023 (game 1 of gates/fixtures/kunal/kunal-40.pgn) with its recorded engine output seeded, opened
 //  from the games list (the cache path).
@@ -42,9 +42,16 @@ const RECF=()=>{window.__g261=[];const t0=performance.now();let on=true;window._
     const last=window.__g261[window.__g261.length-1];if(!last||last.w!==w||last.aw!==aw||last.rs!==rs||last.gl!==gl||last.tx!==tx)window.__g261.push({t:Math.round(performance.now()-t0),w,aw,rs,gl,tx});if(on)requestAnimationFrame(f);};requestAnimationFrame(f);};
 const untilReview=(rec)=>{const i=rec.findIndex(x=>x.rs);return i<0?rec:rec.slice(0,i);};
 const eng=(b)=>b.page.evaluate(()=>window.__ctReview&&window.__ctReview.engine&&window.__ctReview.engine.path);
+// #554 item 97 re-key (seat B5): since item 116 (Q28) the lesson's 'Analyze this line' is the foot row's icon (lesson-row-analyze)
+// on these phones, or a row in the lesson's ⋯ sheet (lesson-sheet-analyze) where the row has no room; moves-analyze is no longer in a
+// lesson. The tap goes to whichever the screen shows, and a screen with none of them throws, so the DENOMINATOR line goes red.
+async function tapAnalyzeLine(b){
+  for(const ct of ['lesson-row-analyze','moves-analyze']){const l=b.page.locator('[data-ct="'+ct+'"]').last();if(await l.isVisible().catch(()=>false)){await b.tapCt(ct);return ct;}}
+  const more=b.page.locator('button[aria-label^="More for th"]').last();if(await more.isVisible().catch(()=>false)){await more.click();await b.settle(400);await b.tapCt('lesson-sheet-analyze');return 'lesson-sheet-analyze';}
+  throw new Error('no Analyze this line control on the lesson screen');}
 async function lineTap(b){await b.home();await LS.openLesson(b,'Openings',0);await LS.startDemoPaused(b);await LS.toEnd(b);
   const tx0=await b.page.evaluate(()=>(document.getElementById('root').innerText||'').replace(/\s+/g,' ').slice(0,70));const bd=await b.board();
-  await b.page.evaluate(RECF);await b.tapCt('moves-analyze');
+  await b.page.evaluate(RECF);await tapAnalyzeLine(b);
   await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000});await b.settle(600);
   const rec=await b.page.evaluate(()=>{window.__g261Stop();return window.__g261;});return {rec,tx0,w0:bd?Math.round(bd.w*100)/100:null,path:await eng(b)};}
 L.run(async()=>{
