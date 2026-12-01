@@ -1,18 +1,47 @@
 {
  "job": "draws-insufficient-material-and-dead-positions",
- "about": "Gate 29's (I) and (J): the draw by insufficient material and by a dead position, driven through the app on ten of the case's twelve inputs (six offline through the [FEN] route, four online material cases against the seeded store). NOT covered: the two dead positions ONLINE (no seed yet), and Firestore itself (the store stands in).",
+ "about": "Gate 29's (I) and (J): the draw by insufficient material and by a dead position, driven through the app on all twelve of the case's inputs - six offline through the [FEN] route (K v K, KN v K, KB v K, KB v KB on one colour, the locked chain, the interlocked walls) and six online against the seeded store (the same six, each a legal game from the start). NOT covered: Firestore itself (the store stands in) and Kunal's two-phone check.",
  "gate": "gates/regress/29-draws.js",
- "checks": ["TC-PL-066 \\(I\\) ", "TC-PL-067 \\(J\\) "],
+ "checks": [
+  "TC-PL-066 \\(I\\) ",
+  "TC-PL-067 \\(J\\) "
+ ],
  "build": "auto",
  "situations": [
-  {"name": "offline", "match": "^TC-PL-066 \\(I\\) "},
-  {"name": "online", "match": "^TC-PL-067 \\(J\\) "}
+  {
+   "name": "offline",
+   "match": "^TC-PL-066 \\(I\\) "
+  },
+  {
+   "name": "online",
+   "match": "^TC-PL-067 \\(J\\) "
+  }
  ],
  "breaks": [
-  {"name": "online-material-not-declared", "patch": "breaks/29-online-material-not-declared.diff",
-   "why": "the mover's client no longer pushes the insufficient-material draw with the move, so an online game reduced to bare material plays on", "mustFailIn": ["online"]},
-  {"name": "local-dead-position-not-called", "patch": "breaks/29-local-dead-position-not-called.diff",
-   "why": "the local game's end check never calls a dead position, so the locked chain and the interlocked walls play on", "mustFailIn": ["offline"]}
+  {
+   "name": "online-material-not-declared",
+   "patch": "breaks/29-online-material-not-declared.diff",
+   "why": "the mover's client no longer pushes the insufficient-material draw with the move, so an online game reduced to bare material plays on",
+   "mustFailIn": [
+    "online"
+   ]
+  },
+  {
+   "name": "local-dead-position-not-called",
+   "patch": "breaks/29-local-dead-position-not-called.diff",
+   "why": "the local game's end check never calls a dead position, so the locked chain and the interlocked walls play on",
+   "mustFailIn": [
+    "offline"
+   ]
+  },
+  {
+   "name": "online-dead-not-declared",
+   "patch": "breaks/29-online-dead-not-declared.diff",
+   "why": "the mover's client no longer pushes the dead-position draw with the move, so an online game with a locked chain plays on",
+   "mustFailIn": [
+    "online"
+   ]
+  }
  ],
  "timeoutSec": 3000
 }
