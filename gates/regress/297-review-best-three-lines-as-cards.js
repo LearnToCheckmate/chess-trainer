@@ -1,44 +1,76 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62]: every launch here passes ct_pool '3'.
-// gates/regress/297-review-best-three-lines-as-cards.js - REVIEW SHOWS THE BEST THREE LINES AS CARDS, EACH WITH ITS IDEA, AND PLAYS ONE OUT.
-// US-R261 / TC-R538a..f. #554 B3, jobs/review-shows-the-best-three-lines-and-their-ideas-as-line-cards-2026-12-01 (his card 100, pick A),
-// BUILT IN THE READING THAT REMOVES NOTHING, pending his word on the other: the cards come with the engine line (the ⋯ sheet's 'Analyze with
-// the engine'), under it in the review band, which scrolls; with the engine line off Review is as it was.
-// WHAT IT READS: the bundle under test (CT_APP), the Opera game after 9...b5 (ply 18, White to play), at kunal761 and 320x568.
-//  TC-R538a engine line off: no line cards, no numbered arrows - Review as it was.
-//  TC-R538b engine line on: three cards, ranked 1, 2, 3, each with a score, a line of four to six moves, and an idea sentence that starts
-//           with its own first move (the words come from the line - explainLine and evalWords - never written by hand).
+// gates/regress/297-review-best-three-lines-as-cards.js - REVIEW SHOWS THE BEST THREE LINES AS SHORT CARDS AT EVERY POSITION, THE GRADE AND
+// THE EXPLANATION IN A SHEET, AND PLAYS A LINE OUT. US-R261 / TC-R538a..f.
+// RE-KEYED TO HIS q19 PICK C [#554, docs/run-answers orchestrator-B15-DESK-ANSWERS-Q12-TO-Q19-2026-12-01 part 7: "three short one-line cards
+// (rank, first move, score) at every position, with the grade row and the explanation moved into a sheet so all three fit"; the lead's calls of
+// 1 Dec: side by side in one 44px row under 360 wide, stacked as drawn on his phone; the graph slims to what is left; the 'why' chip at the end
+// of the move strip and a tap on the current move open the sheet]. It was B3's engine-on reading of card 100 (pick A), kept below as history.
+// WHAT IT READS: the bundle under test (CT_APP), the Opera game at the start, after 4.dxe5 (ply 7) and after 9...b5 (ply 18), engine line OFF,
+// then ON, at kunal761 and 320x568.
+//  TC-R538a at each of the three positions, engine line off: three short cards, ranked 1, 2, 3, each a first move and a score, ALL THREE IN
+//           VIEW - under the move strip and above the button row, inside the screen - stacked 27 tall at 375x761, side by side 44 tall at 320x568;
+//           and no grade row and no explanation in the band.
+//  TC-R538b the grade sheet: the 'why' chip opens it with the move's grade row and its explanation; a tap on the current move in the strip opens
+//           it too; its cross closes it.
 //  TC-R538c the board shows the three first moves as numbered arrows (1, 2, 3).
-//  TC-R538d the board's width and top are the same with the cards as without them (the board is sacred: the band scrolls, the board does not).
-//  TC-R538e a tap on card 1 plays its first move on the board, the solid triangles step the line on and back, and each move has a note.
+//  TC-R538d the board is untouched: 375 wide at 118 at 375x761, 320 wide at 58 at 320x568 - the figures of the tree before (8048dc15, 1f68f966),
+//           at every position, with the engine line on and with a line open.
+//  TC-R538e a tap on card 1 plays its first move on the board, the card shows its idea sentence (it starts with that move), the solid triangles
+//           step the line on (another note) and back, and the cross brings the three cards back; with the engine line on there are still three.
 //  TC-R538f zero app errors.
-// ON THE REAL TREE: 13 pass, 0 fail on trial c9a6d06f092a (e076c0ab's chess.jsx), 1 Dec 2026.
-// CONTROL-RECORD: e076c0ab 2026-12-01 total=13 red=6 scope=trial:ea0b95315140 how=#554 B3 the gate as committed at e076c0ab against the tree before the change (8048dc15's chess.jsx, no line cards): TC-R538b, TC-R538c and TC-R538e red at kunal761 and 320x568; TC-R538a, d, f and the font pin green
+// HISTORY (B3, card 100 pick A): ON THE REAL TREE: 13 pass, 0 fail on trial c9a6d06f092a (e076c0ab's chess.jsx), 1 Dec 2026.
+// HISTORY (B3, card 100 pick A): CONTROL-RECORD: e076c0ab 2026-12-01 total=13 red=6 scope=trial:ea0b95315140 how=#554 B3 the gate as committed at e076c0ab against the tree before the change (8048dc15's chess.jsx, no line cards): TC-R538b, TC-R538c and TC-R538e red at kunal761 and 320x568; TC-R538a, d, f and the font pin green
 const L=require('../lib');const R=require('../drive/review');
+const BOARD={kunal761:{w:375,top:118},se:{w:320,top:58}};
 const read=(b)=>b.page.evaluate(()=>{
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];const r=g&&g.getBoundingClientRect();
   const pos=g?[...g.children].slice(0,64).map(k=>{const im=k.querySelector('img');return im?(im.getAttribute('src')||'').slice(-24):'.';}).join('|'):null;
-  const cards=[...document.querySelectorAll('[data-ct="rev-line-card"]')].map(c=>({rank:c.getAttribute('data-rank'),moves:(c.querySelector('[data-ct="rev-line-moves"]')||{}).innerText||'',score:((c.querySelector('[data-ct="rev-line-score"]')||{}).innerText||'').trim(),idea:((c.querySelector('[data-ct="rev-line-idea"]')||{}).innerText||'').trim(),note:((c.querySelector('[data-ct="rev-line-note"]')||{}).innerText||'').trim()}));
-  return {board:r?{w:+r.width.toFixed(1),top:+r.top.toFixed(1)}:null,pos,cards,arrows:[...document.querySelectorAll('[data-arrow-n]')].map(a=>a.getAttribute('data-arrow-n')).sort().join(','),state:(document.querySelector('[data-ct="rev-lines"]')||{getAttribute:()=>null}).getAttribute('data-state')};});
+  const R=(e)=>{if(!e)return null;const q=e.getBoundingClientRect();return {t:Math.round(q.top),b:Math.round(q.bottom),l:Math.round(q.left),r:Math.round(q.right),h:Math.round(q.height)};};
+  const strip=R(document.querySelector('[data-ct="strip-row"]')),tb=R(document.querySelector('[data-ct="rev-toolbar"]'));
+  const cards=[...document.querySelectorAll('[data-ct="rev-line-card"]')].map(c=>({rank:c.getAttribute('data-rank'),on:c.getAttribute('data-on')==='1',first:((c.querySelector('[data-ct="rev-line-first"]')||{}).innerText||'').trim(),
+    score:((c.querySelector('[data-ct="rev-line-score"]')||{}).innerText||'').trim(),idea:((c.querySelector('[data-ct="rev-line-idea"]')||{}).innerText||'').trim(),box:R(c)}));
+  const band=document.querySelector('[data-ct="rev-compact"]');const sheet=document.querySelector('[data-ct="rev-grade-sheet"]');
+  return {board:r?{w:+r.width.toFixed(1),top:+r.top.toFixed(1)}:null,pos,cards,strip,tb,vw:innerWidth,vh:innerHeight,
+    arrows:[...document.querySelectorAll('[data-arrow-n]')].map(a=>a.getAttribute('data-arrow-n')).sort().join(','),state:(document.querySelector('[data-ct="rev-lines"]')||{getAttribute:()=>null}).getAttribute('data-state'),
+    gradeInBand:!!(band&&(band.querySelector('[data-ct="rev-move-line"]')||band.querySelector('[data-ct="rev-why"]'))),
+    sheet:sheet?{grade:!!sheet.querySelector('[data-ct="rev-move-line"]'),why:((sheet.querySelector('[data-ct="rev-why-txt"]')||{}).innerText||'').trim().slice(0,80)}:null,
+    note:((document.querySelector('[data-ct="rev-line-note"]')||{}).innerText||'').trim()};});
+const waitReady=async(b)=>{let r=null;for(let i=0;i<40;i++){await b.page.waitForTimeout(400);r=await read(b);if(r.state==='ready'||r.state==='none'||r.state==='open')break;}return r;};
+const boardOk=(r,geo)=>!!r&&!!r.board&&Math.abs(r.board.w-BOARD[geo].w)<0.6&&Math.abs(r.board.top-BOARD[geo].top)<0.6;
 L.run(async()=>{
   for(const geo of ['kunal761','se']){
     const b=await L.launch({geo,name:'g297-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
-    try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,18);await b.settle(1200);}catch(e){ok=false;L.note(geo+': review not reached: '+String(e).slice(0,120));}
-    const off=await read(b);
-    L.say(ok&&!!off.board&&off.cards.length===0&&off.arrows==='','TC-R538a '+geo+': with the engine line off there are no line cards and no numbered arrows (Review as it was)',{cards:off.cards.length,arrows:off.arrows,board:off.board});
-    let on=null;try{await R.engineSet(b,true);for(let i=0;i<40;i++){await b.page.waitForTimeout(500);on=await read(b);if(on.state==='ready'||on.state==='none')break;}}catch(e){L.note(geo+': engine line not switched on: '+String(e).slice(0,120));}
-    on=on||{cards:[],arrows:''};
-    const bare=(s)=>String(s||'').replace(/^\d+(\.\.\.|\.|…)/,'');
-    const cardOk=(c,k)=>c.rank===String(k+1)&&/^(?:[+-]?\d+\.\d|-?M\d+|1-0|0-1)$/.test(c.score)&&(()=>{const n=c.moves.trim().split(/\s+/).length;return n>=4&&n<=6;})()&&c.idea.length>10&&c.idea.indexOf(bare(c.moves.trim().split(/\s+/)[0]))===0;
-    L.say(on.cards.length===3&&on.cards.every(cardOk),'TC-R538b '+geo+': three line cards, ranked 1-3, each with a score, a line of four to six moves and an idea that starts with its own first move',on.cards);
-    L.say(on.arrows==='1,2,3','TC-R538c '+geo+': the board shows the three first moves as numbered arrows ('+(on.arrows||'none')+')');
-    L.say(!!off.board&&!!on.board&&Math.abs(on.board.w-off.board.w)<0.5&&Math.abs(on.board.top-off.board.top)<0.5,'TC-R538d '+geo+': the board keeps its width and top with the cards ('+JSON.stringify(off.board)+' -> '+JSON.stringify(on.board)+')');
-    let s1=null,s2=null,s0=null;
-    try{await b.page.locator('[data-ct="rev-line-card"][data-rank="1"] [role="button"]').click();await b.settle(700);s1=await read(b);
-      await b.page.locator('[data-ct="rev-line-next"]').click();await b.settle(500);s2=await read(b);
-      await b.page.locator('[data-ct="rev-line-prev"]').click();await b.settle(500);s0=await read(b);}catch(e){L.note(geo+': the line could not be played: '+String(e).slice(0,120));}
-    const n1=s1&&s1.cards[0]?s1.cards[0].note:'',n2=s2&&s2.cards[0]?s2.cards[0].note:'';
-    L.say(!!s1&&!!s2&&!!s0&&s1.pos!==on.pos&&s2.pos!==s1.pos&&s0.pos===s1.pos&&n1.length>3&&n2.length>3&&n1!==n2,'TC-R538e '+geo+': a tap on card 1 plays its first move, the triangles step the line on and back, and each move has its own note ("'+n1+'" / "'+n2+'")',{played:s1&&s1.pos!==on.pos,stepped:s2&&s1&&s2.pos!==s1.pos,back:s0&&s1&&s0.pos===s1.pos});
+    try{await R.ensureReview(b,'opera');await R.startReview(b);}catch(e){ok=false;L.note(geo+': review not reached: '+String(e).slice(0,120));}
+    const side=geo==='se';const boards=[];
+    for(const ply of [0,7,18]){let r=null;try{await R.goPly(b,ply);await b.settle(600);r=await waitReady(b);}catch(e){L.note(geo+' ply '+ply+': '+String(e).slice(0,100));}
+      r=r||{cards:[]};boards.push(r);const t='TC-R538a '+geo+' ply '+ply+': ';
+      const inView=(c)=>!!c.box&&!!r.strip&&!!r.tb&&c.box.t>=r.strip.b-0.5&&c.box.b<=r.tb.t+0.5&&c.box.l>=-0.5&&c.box.r<=r.vw+0.5;
+      const shape=(c)=>side?c.box.h===44:c.box.h===27;
+      const row=side?(r.cards.length===3&&r.cards.every(c=>Math.abs(c.box.t-r.cards[0].box.t)<1)):(r.cards.length===3&&r.cards[1].box.t>=r.cards[0].box.b&&r.cards[2].box.t>=r.cards[1].box.b);
+      L.say(ok&&r.cards.length===3&&r.cards.every((c,k)=>c.rank===String(k+1)&&c.first.length>=2&&/^(?:[+-]?\d+\.\d|-?M\d+|1-0|0-1)$/.test(c.score))&&r.cards.every(inView)&&r.cards.every(shape)&&row&&!r.gradeInBand,
+        t+'three short cards ranked 1-3, a first move and a score each, all three in view under the strip and above the buttons ('+(side?'side by side, 44 tall':'stacked, 27 tall')+'), no grade row or explanation in the band ('+r.cards.map(c=>c.rank+' '+c.first+' '+c.score+' @'+(c.box&&c.box.t)+'-'+(c.box&&c.box.b)).join(' | ')+'; strip ends '+(r.strip&&r.strip.b)+', buttons start '+(r.tb&&r.tb.t)+')',{cards:r.cards,gradeInBand:r.gradeInBand});
+      L.say(r.arrows==='1,2,3','TC-R538c '+geo+' ply '+ply+': the board shows the three first moves as numbered arrows ('+(r.arrows||'none')+')');
+    }
+    L.say(boards.length===3&&boards.every(r=>boardOk(r,geo)),'TC-R538d '+geo+': the board is untouched at every position - '+BOARD[geo].w+' wide at '+BOARD[geo].top+', the tree before\'s figures ('+boards.map(r=>r.board&&(r.board.w+'@'+r.board.top)).join(', ')+')');
+    // b: the sheet, at ply 7
+    let s1=null,s2=null,s3=null;try{await R.goPly(b,7);await b.settle(600);await b.page.click('[data-ct="rev-why-chip"]');await b.settle(500);s1=await read(b);
+      await b.page.click('[data-ct="rev-grade-close"]');await b.settle(400);s2=await read(b);
+      await b.page.evaluate(()=>{const cur=[...document.querySelectorAll('[data-mstrip] [role="button"]')].find(e=>/rgba\(240|var\(--ac\)|outline/.test(e.getAttribute('style')||'')&&e.getBoundingClientRect().width>0);return null;});
+      await b.page.locator('[data-mstrip] [role="button"]').nth(6).click();await b.settle(500);s3=await read(b);if(s3.sheet)await b.page.click('[data-ct="rev-grade-close"]');await b.settle(300);}catch(e){L.note(geo+' sheet: '+String(e).slice(0,140));}
+    L.say(!!s1&&!!s1.sheet&&s1.sheet.grade&&s1.sheet.why.length>10&&!!s2&&!s2.sheet&&!!s3&&!!s3.sheet,'TC-R538b '+geo+': the why chip opens the sheet with the grade row and the explanation ("'+(s1&&s1.sheet&&s1.sheet.why)+'"), its cross closes it, and a tap on the current move opens it too ('+(!!(s3&&s3.sheet))+')',{s1:s1&&s1.sheet,closed:!!(s2&&!s2.sheet),viaStrip:!!(s3&&s3.sheet)});
+    // e: play line 1 at ply 18
+    let p0=null,p1=null,p2=null,p3=null,p4=null;
+    try{await R.goPly(b,18);await b.settle(600);p0=await waitReady(b);await b.page.locator('[data-ct="rev-line-card"][data-rank="1"]').click();await b.settle(700);p1=await read(b);
+      await b.page.click('[data-ct="rev-line-next"]');await b.settle(500);p2=await read(b);
+      await b.page.click('[data-ct="rev-line-prev"]');await b.settle(500);p3=await read(b);
+      await b.page.click('[data-ct="rev-line-close"]');await b.settle(500);p4=await read(b);}catch(e){L.note(geo+' line: '+String(e).slice(0,140));}
+    const f1=p0&&p0.cards[0]?p0.cards[0].first.replace(/^\d+(\.\.\.|\.|…)/,''):'';
+    L.say(!!p1&&!!p2&&!!p3&&!!p4&&p1.pos!==p0.pos&&p1.cards.length===1&&p1.cards[0].on&&p1.cards[0].idea.indexOf(f1)===0&&p1.cards[0].idea.length>f1.length+5&&p2.pos!==p1.pos&&p2.note!==p1.note&&p3.pos===p1.pos&&p4.cards.length===3&&p4.pos===p0.pos,
+      'TC-R538e '+geo+': card 1 plays its first move on the board with its idea ("'+(p1&&p1.cards[0]&&p1.cards[0].idea)+'"), the triangles step the line on ("'+(p2&&p2.note)+'") and back, and the cross brings the three back',{played:p1&&p0&&p1.pos!==p0.pos,stepped:p2&&p1&&p2.pos!==p1.pos,back:p3&&p1&&p3.pos===p1.pos,three:p4&&p4.cards.length});
+    L.say(!!p1&&boardOk(p1,geo),'TC-R538d '+geo+': and with a line open ('+(p1&&p1.board&&(p1.board.w+'@'+p1.board.top))+')');
+    let on=null;try{await R.engineSet(b,true);await R.gradeSheet(b,false);await b.settle(500);on=await waitReady(b);}catch(e){L.note(geo+' engine on: '+String(e).slice(0,120));}
+    L.say(!!on&&on.cards.length===3&&!on.gradeInBand&&boardOk(on,geo),'TC-R538e '+geo+': with the engine line on, still three cards, no grade row in the band, the board untouched ('+(on&&on.cards.length)+' cards, '+(on&&on.board&&(on.board.w+'@'+on.board.top))+')');
     L.say(b.errs.length===0,'TC-R538f '+geo+': zero app errors',b.errs.slice(0,3));
     await b.close();
   }
