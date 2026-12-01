@@ -6518,6 +6518,12 @@ function AppMain(){
      its one question (Stop review / Keep going). revReady is the "Your review is ready" banner, for a review that finished while he
      was on another screen. */
   const [anaView,setAnaView]=useState(null);const [anaCur,setAnaCur]=useState(0);const [anaClock,setAnaClock]=useState(null);
+  /* #554, his recording of 1:09pm Fri 27 Nov (jobs/review-waiting-board-plays-the-game-in-order-2026-12-01): the waiting board followed
+     anaCur, the group the pool finished LAST, and the pool's workers finish groups out of order - so the board jumped between the parts being
+     checked and then sat still. It now plays the game from move 1 IN ORDER: anaShow steps one ply at a time, every ANA_STEP_MS, toward the
+     point the review's progress has reached, and waits there; a resumed review walks up from move 1 to where it already is. */
+  const ANA_STEP_MS=600;const [anaShow,setAnaShow]=useState(0);const anaTgtRef=useRef(0);
+  useEffect(()=>{if(!analyzing||!anaView)return;const t=setInterval(()=>setAnaShow(x=>x<anaTgtRef.current?x+1:x),ANA_STEP_MS);return ()=>clearInterval(t);},[analyzing,anaView]);
   const anaStopRef=useRef(null);const [anaStopAsk,setAnaStopAsk]=useState(false);const [revReady,setRevReady]=useState(null);
   const [anaTick,setAnaTick]=useState(0);
   /* #553: the waiting screen's board takes the height the rest of the screen leaves (measured before paint, once per review and per window
@@ -8620,7 +8626,7 @@ function AppMain(){
        failure panel: "The review stopped before it finished." with Try again (the same game, from the start) and Back to games. */
     const _anaStop={on:false};if(_deep)deepStopRef.current=_anaStop;
     const _main=!_deep&&!_grow;   /* #553 (long reviews): the review the waiting screen shows - not a deeper pass behind an open review, not a growth */
-    if(_main){anaStopRef.current=_anaStop;setAnaStopAsk(false);setAnaView(null);setAnaCur(0);setAnaClock(null);setRevReady(null);}
+    if(_main){anaStopRef.current=_anaStop;setAnaStopAsk(false);setAnaView(null);setAnaCur(0);setAnaShow(0);setAnaClock(null);setRevReady(null);}
     const _setP=(f)=>{if(_deep){if(deepStopRef.current===_anaStop)setDeepRun(d=>d?{...d,f}:d);}else setProgress(f);};   /* #553: a deeper pass reports to its own line, never to the analysing panel */
     try{
     /* #549 item (30), jobs/review-accuracy-and-grade-counts-depend-on-machine-load-2026-10-04: WHICH GRADER REVIEWS THE GAME MUST NOT
@@ -14039,7 +14045,7 @@ function AppMain(){
         const _now=Date.now()+anaTick*0;let _left=null;if(anaClock&&progress>=anaClock.p+0.05&&_now-anaClock.t>=3000)_left=(_now-anaClock.t)/(progress-anaClock.p)*(1-progress)/1000;
         const _leftTxt=_left==null?(_ab+' in all'):(_left<60?'less than a minute left':('about '+Math.round(_left/60)+' minute'+(Math.round(_left/60)===1?'':'s')+' left'));
         const _k=Math.min(N,Math.max(1,Math.round(progress*(N+1))));
-        const _ci=av?Math.max(0,Math.min(N,anaCur)):0;const _pos=av?av.positions[_ci]:null;const _lm=(av&&_ci>0&&av.plies[_ci-1])?av.plies[_ci-1].move:null;const _fl=!!(av&&av.flip);
+        anaTgtRef.current=Math.min(N,Math.round(progress*(N+1)));const _ci=av?Math.max(0,Math.min(N,anaShow)):0;   /* #554: the board walks the game in order (anaShow), not the group finished last (anaCur) */const _pos=av?av.positions[_ci]:null;const _lm=(av&&_ci>0&&av.plies[_ci-1])?av.plies[_ci-1].move:null;const _fl=!!(av&&av.flip);
         const _bsMax=Math.min(boardPx,vp.w-16);const _bs=anaBs?Math.min(_bsMax,anaBs):_bsMax;   /* #554 item 1 (the review waiting board's 240 cap, decisions/the-screen-fit-and-board-size-job-goes-first-in-batch-15-2026-11-27): before its pre-paint fit it started at 240 whatever the screen; it starts at the full width now and the fit (anaBs, before paint) only takes off what the screen cannot hold */const _sq=_bs/8;const _gp=vp.h<640?6:9;
         const _rank=pzRank(pzSolvedMap);const _act=Math.min(_rank,PZ_TIERS.length-1);const _pzi=pzNextInTier(pzSolvedMap,_act);const _pz=PZ[_pzi];const _dTd=(daily&&daily.date===dstr(new Date()))?(daily.count||0):0;
         const _tryPz=()=>{setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMistakeMode(false);setOpenIdx(null);setMode('puzzle');pzEnterBrowse(_pzi,_act);};

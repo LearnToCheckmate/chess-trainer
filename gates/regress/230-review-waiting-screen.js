@@ -110,4 +110,18 @@ L.run(async()=>{
     L.say(b.errs.length===0,P+'TC-R386 zero app errors',b.errs.slice(0,3));
     await b.close();
   }
+  // ── TC-R392 [#554, his recording of 1:09pm Fri 27 Nov; jobs/review-waiting-board-plays-the-game-in-order-2026-12-01]: with the worker POOL
+  // (three workers, as a phone with cores has; the block above runs one, where groups finish in order anyway) the waiting board plays the
+  // game from move 1 IN ORDER - every change of data-ply is one ply forward - and it moves through the game rather than sitting still.
+  if(!process.env.CT_G230_GEOS||process.env.CT_G230_GEOS.split(',').includes('kunal761')){const P='375x761 pool 3: ';
+    const b=await L.launch({geo:'kunal761',name:'230-order',store:{ct_pool:'3'}});await b.open();await b.tile('Review');await clearStore(b);await start(b);
+    const seq=[];const t0=Date.now();let done=false;
+    while(Date.now()-t0<45000){const x=await b.page.evaluate(()=>{const bd=document.querySelector('[data-ct="ana-board"]');return {ply:bd?+bd.dataset.ply:null,sum:!!document.querySelector('[data-ct="rev-summary"]')};});
+      if(x.sum){done=true;break;}if(x.ply!=null&&(!seq.length||seq[seq.length-1]!==x.ply))seq.push(x.ply);await b.page.waitForTimeout(120);}
+    const steps=seq.slice(1).map((v,i)=>v-seq[i]);
+    L.say(seq.length>=6,P+'TC-R392 DENOMINATOR the waiting board was read changing at least 6 times before the review ended ('+seq.length+' positions: '+seq.slice(0,40).join(',')+')',{seq});
+    L.say(seq.length>0&&seq[0]<=1,P+'TC-R392 it starts at the game\'s first move (first position read: '+seq[0]+')',{first:seq[0]});
+    L.say(seq.length>=2&&steps.every(d=>d===1),P+'TC-R392 every change is one move forward, in order - no jump between the parts being checked (steps: '+[...new Set(steps)].join(',')+')',{steps});
+    L.say(b.errs.length===0,P+'TC-R392 zero app errors',b.errs.slice(0,3));
+    await b.close();}
 },'230-review-waiting-screen');
