@@ -55,6 +55,11 @@ cp "$SRC" "$TD/gates/verify-log.sh"; chmod +x "$TD/gates/verify-log.sh"
 # held-predicate.sh is the evaluator verify-log.sh's (10d) arm calls beside the register; without it every field-8
 # predicate reads NOT EVALUATED here, which is how the first draft of case F8 passed for the wrong reason [#546].
 [ -r "$HERE/held-predicate.sh" ] && cp "$HERE/held-predicate.sh" "$TD/gates/held-predicate.sh"
+# ct-scoping-vars.sh is what verify-log.sh's (9c) arm calls (#554, 7245dd6d); without it every case exited 1 on "could not check ...
+# CT_* environment (exit 127)" and the selftest read 91 FAIL, the real green included [#554 B3, landing fallout]. It derives its register
+# from the gates that read the names, so those are linked in read-only (a register of nothing exits 2, which is also a refusal).
+[ -r "$HERE/ct-scoping-vars.sh" ] && cp "$HERE/ct-scoping-vars.sh" "$TD/gates/ct-scoping-vars.sh"
+for _l in regress drive lib.js build.sh gates.sh; do [ -e "$HERE/$_l" ] && ln -s "$HERE/$_l" "$TD/gates/$_l"; done
 VL="$TD/gates/verify-log.sh"
 
 # The bundle the fixture log says it gated. app.js in the sandbox is fabricated to have exactly that md5 is NOT
@@ -282,6 +287,9 @@ mkdir -p "$OM/gates" "$OM/logs"
 cp "$VL" "$OM/gates/verify-log.sh"; chmod +x "$OM/gates/verify-log.sh"
 cp "$TD/app.js" "$OM/app.js"          # same bytes, so DISKMD5 and --this-bundle mean the same thing here
 for f in gate-manifest.tsv held-trees.tsv; do [ -r "$TD/gates/$f" ] && cp "$TD/gates/$f" "$OM/gates/$f"; done
+# (9c)'s ct-scoping-vars.sh and the gates its register is derived from, as in the main sandbox above [#554 B3, landing fallout]
+[ -r "$HERE/ct-scoping-vars.sh" ] && cp "$HERE/ct-scoping-vars.sh" "$OM/gates/ct-scoping-vars.sh"
+for _l in regress drive lib.js build.sh gates.sh; do [ -e "$HERE/$_l" ] && ln -s "$HERE/$_l" "$OM/gates/$_l"; done
 git init -q "$OM" 2>/dev/null
 git -C "$OM" config user.email selftest@example.com; git -C "$OM" config user.name selftest
 git -C "$OM" symbolic-ref HEAD refs/heads/main 2>/dev/null
@@ -606,6 +614,11 @@ cp "$SRC" "$SK/gates/verify-log.sh"; chmod +x "$SK/gates/verify-log.sh"
 [ -r "$HERE/held-trees.tsv" ] && cp "$HERE/held-trees.tsv" "$SK/gates/held-trees.tsv"
 cp "$TD/app.js" "$SK/app.js"
 printf '// a one-assertion gate for the --this-suite cases\nL.say("J fixture", true);\n' > "$SK/gates/regress/01-selftest-gate.js"
+# A second fixture gate reads one CT_* name, so (9c)'s ct-scoping-vars.sh, committed in this suite too, derives a non-empty register
+# (a register of nothing exits 2, a refusal) - and it is a SEPARATE file so J4, which deletes 01, still reaches the --this-suite arm
+# [#554 B3, landing fallout: every J case read 'could not check ... CT_* environment' before this].
+printf '// reads one CT_* name for the ct-scoping register\nconst ONLY=process.env.CT_SELFTEST_ONLY;\nL.say("J reader", true);\n' > "$SK/gates/regress/09-selftest-reader.js"
+[ -r "$HERE/ct-scoping-vars.sh" ] && cp "$HERE/ct-scoping-vars.sh" "$SK/gates/ct-scoping-vars.sh"
 printf '#!/usr/bin/env bash\n# a stand-in gates.sh; never executed by these cases\n' > "$SK/gates/gates.sh"
 printf '#!/usr/bin/env bash\n# a stand-in gatemanifest.sh; never executed by these cases\n' > "$SK/gates/gatemanifest.sh"
 SKG=(git -C "$SK" --git-dir="$SK/.git" --work-tree="$SK")

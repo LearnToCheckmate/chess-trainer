@@ -1405,8 +1405,11 @@ PYF8
     echo "PASS selftest: FL24 sync REFUSES a swap and sends you to the leaving door (exit $rc)"; pass=$((pass+1))
   else echo "FAIL selftest: FL24 sync accepted a swap at constant count (exit $rc)"; echo "$out" | sed 's/^/      /' | tail -5; fail=$((fail+1)); fi
   rm -f "$T/regress/26-invariants.js"
+  # 'writes no lower row' is a DELTA, not an absolute 0 [#554 B3, landing fallout]: the copied live register carries the legitimate
+  # 'lower' row of gate 297's retirement (#554, 1b94a61e), so the old absolute test read that real row as this retire's and went red.
+  lw0="$(awk -F'\t' '!/^[[:space:]]*#/ && $3=="lower"{c++} END{print c+0}' "$T/gate-required-floor.tsv")"
   out="$(CT_BUILD=#549 CT_RUNID=selftest "$T/gatemanifest.sh" retire 26-invariants.js 'an honest retire over the swap' 2>&1)"; rc=$?
-  if [ "$rc" -ne 0 ] && grep -q 'is not the one the floor' <<<"$out" && [ "$(awk -F'\t' '!/^[[:space:]]*#/ && $3=="lower"{c++} END{print c+0}' "$T/gate-required-floor.tsv")" = 0 ]; then
+  if [ "$rc" -ne 0 ] && grep -q 'is not the one the floor' <<<"$out" && [ "$(awk -F'\t' '!/^[[:space:]]*#/ && $3=="lower"{c++} END{print c+0}' "$T/gate-required-floor.tsv")" = "$lw0" ]; then
     echo "PASS selftest: FL25 a retire over a pending swap is REFUSED and writes no 'lower' row, so it cannot launder the swap (exit $rc)"; pass=$((pass+1))
   else echo "FAIL selftest: FL25 a retire recorded a swapped set as one gate leaving (exit $rc)"; echo "$out" | sed 's/^/      /' | tail -5; fail=$((fail+1)); fi
   fi
