@@ -856,8 +856,12 @@ came from subtracting the status bar twice. Keep 375x679 as a shorter-phone colu
   the tree WITHOUT the fix or arm it exists for - the change reverted, the arm stubbed, the guard's condition defanged - and
   records that the set went red there, by name. Examples in this batch: gates/audit/verify-patch-set.sh C103/C104 with
   ps_undeclared_hunks stubbed; records-gate's C9d/C10/C11 mutation arms. And the counter-example, kept so it is not
-  repeated: gates/control-audit.js (7b) stays GREEN with its new total>0 refusal removed (the full-scope mismatch fires
-  first), so that refusal is NOT shown able to fail and its outcome says so. A set that has only ever been run over the
+  repeated: gates/control-audit.js (7b) stayed GREEN with its new total>0 refusal removed (the full-scope mismatch fired
+  first), so that refusal was NOT shown able to fail. **THAT WAS TRUE WHEN WRITTEN AND IS FALSE SINCE d62103d (13 Nov) [R18,
+  #554; jobs/a-control-set-can-score-full-marks-with-its-own-subject-deleted-2026-10-02, the orchestrator's 15 Nov gap 2]:**
+  measured on #554's tree, `node gates/control-audit.js --selftest` reads 44/0, and with the refusal line (`if (!(r.total >
+  0))`, control-audit.js:232) deleted it reads 40/4 - (7b) and (7d) red, and (10)/(10b) name them - so the refusal IS now
+  shown able to fail, and the sentence stays here only as the history of a control that was added. A set that has only ever been run over the
   tree that contains its subject has not been shown able to fail. (The
   prompts/common R36 fourth admission test that says the same is the orchestrator's edit.)
 - **THE IMPRESSIVE ARGUMENT IS NOT THE SOUND ONE, AND THE CONTROL THAT TELLS YOU WHICH IS CHEAPER THAN THE
