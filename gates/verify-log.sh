@@ -1470,6 +1470,19 @@ fi
 if grep -q '^SUBSET RUN:' "$LOG"; then
   echo "REFUSED: $LOG is a SUBSET run and cannot authorise a push"; sed -n '2,3p' "$LOG"; exit 1
 fi
+# (9c) [#554 B2, jobs/a-full-suite-records-and-refuses-ct-scoping-variables-that-shrink-a-gate-2026-11-20] a full log whose header
+# 'ct environment:' line names a CT_* SCOPING variable ran some gates on fewer cases, whatever its footer says. gates.sh refuses to
+# start such a run; this refuses the log too, so a run launched by a harness without that refusal (or a hand-edited one) cannot
+# authorise a push. The register is DERIVED by gates/ct-scoping-vars.sh from the gates that read the names, at verify time. A log
+# written before #554 carries no such line and is NOTED, not refused: nothing then recorded the environment either way.
+CTSV="$(cd "$(dirname "$0")" && pwd)/ct-scoping-vars.sh"
+CTN="$(bash "$CTSV" --named "$LOG" "$(cd "$(dirname "$0")/.." && pwd)" 2>&1)"; CTRC=$?
+case "$CTRC" in
+  0) ;;
+  3) echo "NOTE: $LOG carries no 'ct environment:' line (written before #554), so its CT_* environment is unrecorded";;
+  1) echo "REFUSED: $LOG was launched with a CT_* SCOPING variable set, so some gates ran FEWER cases:"; printf '%s\n' "$CTN" | sed 's/^/    /'; exit 1;;
+  *) echo "REFUSED: gates/ct-scoping-vars.sh could not check $LOG's CT_* environment (exit $CTRC): $CTN"; exit 1;;
+esac
 LAST="$(tail -1 "$LOG")"
 if ! [[ "$LAST" =~ ^GATES\ GREEN\ (#[0-9]{3,4})$ ]]; then
   echo "REFUSED: $LOG does not end with a clean 'GATES GREEN #NNN'"; echo "  last line: $LAST"; exit 1

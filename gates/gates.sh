@@ -187,6 +187,33 @@ register_rows_gone(){ # <register.tsv> <committed copy>
        { if($0 ~ /^[[:space:]]*#/ || NF<2) next; if(!($1 in have)) printf "GONE %s\n",$1 }' "$1" "$2" | sort
 }
 
+# ct_env_line / ct_scoping_refusal [#554 B2, jobs/a-full-suite-records-and-refuses-ct-scoping-variables-that-shrink-a-gate-2026-11-20,
+# flags/antagonist-a-552 finding 3]. About seventy gates read a CT_* switch that runs fewer cases (CT_G15_ONLY, CT_HM_BLOCKS, a
+# geometry list, CT_G20_LANE_A_ONLY) or substitutes the thing under test (CT_SRC), and scale their own guards down with it, so a
+# full suite launched with one in its environment dropped cases and still ended GATES GREEN; nothing recorded or refused it.
+# ct_env_line prints every CT_* variable of the environment it is given on stdin (env's NAME=VALUE lines) as one line,
+# NAME=VALUE with the value cut at 60 and its spaces made '_', or '(none)'; the log header carries it as 'ct environment: ...'
+# for every run. ct_scoping_refusal <root> asks gates/ct-scoping-vars.sh --set, whose register is DERIVED from the gates that
+# read the names (never typed), and returns 0 only when no scoping variable is set: 1 names them, and any other answer (the
+# register empty or the script missing) is a refusal too, because a check that could not run is not a clearance.
+# Called for a FULL run only - a subset is the place for a scoping switch and can never print GATES GREEN anyway.
+# verify-log.sh refuses a full log whose 'ct environment:' line names one. Defined above --selftest so the selftest drives these.
+ct_env_line(){
+  local out="" k v
+  while IFS='=' read -r k v; do [ -z "$k" ] && continue; v="${v:0:60}"; out="$out ${k}=${v// /_}"; done < <(grep -E '^CT_[A-Z0-9_]+=' | sort)
+  [ -n "$out" ] && printf '%s\n' "${out# }" || echo '(none)'
+}
+ct_scoping_refusal(){ # <root>
+  local o rc
+  o="$(bash "$1/gates/ct-scoping-vars.sh" --set "$1" 2>&1)"; rc=$?
+  [ "$rc" -eq 0 ] && return 0
+  if [ "$rc" -eq 1 ]; then echo "a CT_* SCOPING variable is set in this full run's environment, so some gates would run FEWER cases and could still end green:"
+  else echo "gates/ct-scoping-vars.sh could not answer (exit $rc), so this run cannot say no CT_* scoping variable is set:"; fi
+  printf '%s\n' "$o" | sed 's/^/    /'
+  echo "  Unset it (env -u NAME, or a fresh shell) and launch again; a scoped run is a SUBSET (gates.sh '#NNN' '<gates>'). The register is gates/ct-scoping-vars.sh."
+  return 1
+}
+
 # records_door <records-gate.sh> <base-sha> <head-sha> <detail-file>: THE ONE DOOR, CALLED FROM THE FULL-SUITE PATH [#550;
 # jobs/build-one-door-for-every-non-gate-check-2026-10-10, theFIX part (2b), "the full-suite path calling this door after
 # gates/gates.sh finishes"]. Until this, gates/records-gate.sh ran only inside gates/fastgate.sh, so a commit that paid the full
@@ -1857,12 +1884,34 @@ JS
   st UD6-a-subset-run-is-silent-with-both-absent "$(st_ud '' '' 'x')" '0 0 0 0'
   st UD7-the-two-absent-branches-are-in-the-file-once-each "$(grep -c '^if \[ -z "\$SUBSET" \] && \[ ! -f "\$UNITJS" \]; then$' "$SF") $(grep -c '^if \[ -z "\$SUBSET" \] && \[ ! -f "\$HGSH" \]; then$' "$SF")" '1 1'
   st UD8-the-real-unit-scripts-are-where-the-blocks-look "$( [ -f "$SG/unit-drill-why.js" ] && [ -f "$SG/unit-held-guard.sh" ] && echo both )" both
+  # CT1-CT9 [#554 B2, jobs/a-full-suite-records-and-refuses-ct-scoping-variables-that-shrink-a-gate-2026-11-20]: the CT_* scoping
+  # refusal, driven through the real functions over the real register (CT1-CT4) and over fixture trees (CT5-CT7), and its two call
+  # sites read from this file (CT8, CT9). Each env is built with env -i so the selftest's own environment cannot leak a name in.
+  ctr(){ env -i PATH="$PATH" HOME="${HOME:-/tmp}" "$@" bash -c 'source <(sed -n "/^ct_env_line(){/,/^}/p;/^ct_scoping_refusal(){/,/^}/p" "$0"); ct_scoping_refusal "$1" >/dev/null; echo $?' "$SF" "$SG/.."; }
+  st CT1-a-scoping-variable-refuses-a-full-run "$(ctr CT_G15_ONLY=walk)" 1
+  st CT1b-and-a-source-substitution-refuses-it-too "$(ctr CT_SRC=/tmp/x.jsx)" 1
+  st CT2-no-CT-variable-is-a-clearance "$(ctr)" 0
+  st CT3-a-harness-variable-alone-is-a-clearance "$(ctr CT_APP=/tmp/a.js CT_RUNID=build__1 CT_EXPECT='#1')" 0
+  st CT4-the-refusal-names-the-variable "$(env -i PATH="$PATH" CT_HM_BLOCKS=A bash -c 'source <(sed -n "/^ct_scoping_refusal(){/,/^}/p" "$0"); ct_scoping_refusal "$1"' "$SF" "$SG/.." | grep -c '^    CT_HM_BLOCKS=A$')" 1
+  ctfx(){ # $1 = a fixture gate body; prints the register of a scratch tree holding that one gate
+    local d="$ST_T/ctfx$RANDOM"; mkdir -p "$d/gates/regress" "$d/gates/drive"; cp "$SG/ct-scoping-vars.sh" "$d/gates/"; : > "$d/gates/lib.js"; : > "$d/gates/build.sh"; : > "$d/gates/gates.sh"
+    [ -n "$1" ] && printf '%s\n' "$1" > "$d/gates/regress/1-fx.js"; bash "$d/gates/ct-scoping-vars.sh" "$d" 2>/dev/null; echo "rc=$?"; }
+  st CT5-the-register-is-derived-from-the-gates-that-read-the-names "$(ctfx $'const o=process.env.CT_ZZ_ONLY;\n// CT_ZZ_COMMENTED on a comment line\n * CT_ZZ_BLOCK inside a block comment' | tr '\n' ' ')" "CT_ZZ_ONLY rc=0 "
+  st CT6-a-name-on-a-comment-line-only-is-not-in-it "$(ctfx "// const o=process.env.CT_ZZ_ONLY;" | tr '\n' ' ')" "rc=2 "
+  st CT7-an-empty-register-is-a-refusal-not-a-clearance "$(ctfx "" | tr '\n' ' ')" "rc=2 "
+  st CT7b-the-env-line-records-every-CT-variable-and-says-none "$(printf 'CT_B=two words\nPATH=/x\nCT_A=1\n' | ct_env_line) | $(printf 'PATH=/x\n' | ct_env_line)" "CT_A=1 CT_B=two_words | (none)"
+  st CT8-the-full-run-calls-the-refusal-once-and-stops-without-green "$(grep -c '^  CTSC_WHY="\$(ct_scoping_refusal "\$ROOT")" || { echo "GATES RED \$N — REFUSED BEFORE ANY GATE RAN: \$CTSC_WHY" | tee -a "\$ALL"; exit 1; }$' "$SF")" 1
+  ctvl(){ printf 'gates.sh #554  bundle x  md5 0\nct environment: %s\nPASS a\nregression assertions (PASS lines): 1\nGATES GREEN #554\n' "$1" > "$ST_T/ctvl.log"; bash "$SG/verify-log.sh" "$ST_T/ctvl.log" 2>&1 | grep -c "launched with a CT_\* SCOPING variable set"; }
+  st CT10-verify-log-refuses-a-full-log-launched-with-a-scoping-variable "$(ctvl 'CT_G15_ONLY=walk CT_APP=/x.js')" 1
+  st CT11-and-does-not-refuse-one-launched-with-harness-variables-only "$(ctvl 'CT_APP=/x.js CT_RUNID=build__1')" 0
+  st CT9-every-run-writes-the-ct-environment-line "$(grep -c '^echo "ct environment: \$(printf' "$SF")" 1
   echo "SELFTEST $st_p pass / $st_f fail"
   [ "$st_f" -eq 0 ] || exit 1
   exit 0
 fi
 N="${1:-}"; [[ "$N" =~ ^#[0-9]{3,4}$ ]] || { echo "usage: gates/gates.sh '#373' ['20-review 21-review-brilliant']"; exit 1; }
 SUBSET="${2:-}"
+CT_ENV0="$(env)"   # [#554 B2] the environment as it was LAUNCHED, before this script exports CT_APP, CT_EXPECT and CT_SHOTS to its gates
 # [suite-split; batch 13] CT_PART=K/N runs part K of N of the full roster on this machine (gates/suite-resume.sh, sr_plan),
 # journaled, its log named <number>-p<K>of<N>-all.log, and ends PART OK / PART RED - never GATES GREEN. Refused here, before
 # the lock and the log, when it is malformed, on a subset, or beside CT_RESUME. Join the parts with gates/suite-split.sh.
@@ -1954,6 +2003,11 @@ echo "gates.sh $N  bundle $APP  md5 $BUNDLE_MD5  $(date '+%Y-%m-%d %H:%M:%S %Z')
 read -r FB_N FB_P <<<"$(foreign_browsers)"   # [#546, item (39)] before this suite has started any browser
 if [ "${FB_N:-0}" -gt 0 ]; then echo "browsers at launch: ${FB_N} Chromium process(es) NOT started by this suite (pids ${FB_P}) - settle-based assertions in this run share the CPU with them" | tee -a "$ALL"
 else echo "browsers at launch: 0 Chromium processes besides this suite's own" | tee -a "$ALL"; fi
+# [#554 B2] every CT_* variable this run was launched with, on every run; a FULL run with a scoping one set stops here (ct_scoping_refusal)
+echo "ct environment: $(printf '%s\n' "$CT_ENV0" | ct_env_line)" | tee -a "$ALL"
+if [ -z "$SUBSET" ]; then
+  CTSC_WHY="$(ct_scoping_refusal "$ROOT")" || { echo "GATES RED $N — REFUSED BEFORE ANY GATE RAN: $CTSC_WHY" | tee -a "$ALL"; exit 1; }
+fi
 # WHICH TREE IS THIS, SAMPLED NOW AND NOT AT THE END. The #417 antagonist broke the first version of the ref
 # line below by pointing out that it read `git rev-parse HEAD` when the run FINISHED: this very build's suite
 # started at 12:41:53Z against an uncommitted tree and HEAD moved at 12:43:38Z, 105 seconds in, so the log would
