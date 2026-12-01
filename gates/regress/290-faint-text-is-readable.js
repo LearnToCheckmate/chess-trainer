@@ -16,6 +16,7 @@
 // printed, not asserted: the compositor cannot measure them, and crediting or failing them would both be a guess.
 // KNOW ITS LIMIT: the screens below are the ones the job and the 1 Dec sweep (704 runs over every drive state, scratchpad log, summarised
 // on the job) found faint text on; a NEW faint text on another screen is the sweep's to find, not this gate's.
+// CONTROL-RECORD: 06493e72 2026-12-01 total=113 red=52 scope=trial:d1391d8d1122 how=#554 item 119: the tree before the faint-text passes (06493e72's chess.jsx, unchanged to c0afba0e) - TC-R530b red on 27 runs at kunal761 and 25 at se across both skins (the build lines, Play setup's sub-lines, the review summary's notes and skills, the games list's counts, the openings descriptions, the menu's notes, the White openings count, Great and Book as text); every denominator green. The fix 113/0 (trial 4ad55ffc8846, 1c58db90)
 const L=require('../lib');const fs=require('fs'),path=require('path');const {COMP,LOW}=require('../contrast');
 const src=fs.readFileSync(path.join(L.ROOT,'chess.jsx'),'utf8');
 const skinIdx=(key)=>{const a=src.indexOf('const SKINS=[');const keys=[...src.slice(a,src.indexOf('\n];',a)).matchAll(/\{ key:'([a-z]+)'/g)].map(m=>m[1]);return keys.indexOf(key);};
