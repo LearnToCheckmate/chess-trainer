@@ -2,16 +2,48 @@
  "job": "every-brilliant-kind-says-what-it-means-in-one-plain-sentence-in-the-kinds-sheet-and-on-each-card-2026-11-22",
  "about": "#554: graded by 280-every-brilliant-kind-says-what-it-means (TC-R468).",
  "gate": "gates/regress/280-every-brilliant-kind-says-what-it-means.js",
- "checks": ["TC-R468"],
+ "checks": [
+  "TC-R468"
+ ],
  "build": "auto",
  "situations": [
-  {"name": "kunal761", "match": "^kunal761: "},
-  {"name": "320x568", "match": "^se: "}
+  {
+   "name": "kunal761",
+   "match": "^kunal761: "
+  },
+  {
+   "name": "320x568",
+   "match": "^se: "
+  }
  ],
  "breaks": [
-  {"name": "the-card-says-no-kind", "patch": "breaks/280-the-card-says-no-kind.diff", "why": "the solved card shows no kind line after its explanation", "mustFailIn": ["kunal761", "320x568"]},
-  {"name": "the-card-names-its-first-kind", "patch": "breaks/280-the-card-names-its-first-kind.diff", "why": "a famous card dealt under King hunt names its own first kind (Queen sacrifice)", "mustFailIn": ["kunal761", "320x568"]},
-  {"name": "the-sheet-says-no-meaning", "patch": "breaks/280-the-sheet-says-no-meaning.diff", "why": "a picked kind shows no meaning line in the sheet", "mustFailIn": ["kunal761", "320x568"]}
+  {
+   "name": "the-card-says-no-kind",
+   "patch": "breaks/280-the-card-says-no-kind.diff",
+   "why": "the solved card shows no kind line after its explanation",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-card-names-its-first-kind",
+   "patch": "breaks/280-the-card-names-its-first-kind.diff",
+   "why": "a famous card dealt under King hunt names its own first kind (Queen sacrifice)",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-sheet-shows-a-meaning",
+   "patch": "breaks/280-the-sheet-shows-a-meaning.diff",
+   "why": "the kinds sheet shows the last-picked kind's sentence again (his q5 answer: only on the solved card)",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  }
  ],
  "timeoutSec": 2400
 }
