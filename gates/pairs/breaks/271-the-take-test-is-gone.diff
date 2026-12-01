@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index f2a4187f..9393d503 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2970,5 +2970,5 @@ function brilTakeFree(g2,r,c){
+   const tgt=g2&&g2.board[r]&&g2.board[r][c];const none={free:true,won:0,back:0,by:null};if(!tgt)return none;
+   let caps;try{caps=getLegal(g2).filter(m=>m&&m.tr===r&&m.tc===c);}catch(e){return none;}
+-  if(!caps.length)return none;
++  if(!caps.length||true)return none;
+   const won=SEEVAL[tgt.t]||0,opp2=g2.turn,me=opp2==='w'?'b':'w';let best=null;
+   // what the mover could win with one capture already, had the opponent passed: a loss the take did not cause is not charged to it

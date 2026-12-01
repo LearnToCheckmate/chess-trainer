@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index f2a4187f..6ba2ca47 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2980,5 +2980,5 @@ function brilTakeFree(g2,r,c){
+   for(const cm of caps){let g3;try{g3=makeMove(g2,cm);}catch(e){g3=null;}if(!g3)continue;
+     let back=0;try{for(const [k,v] of gainsIn(g3,me)){if(pre.has(k)&&pre.get(k)>=v)continue;if(v>back)back=v;}}catch(e){back=0;}
+-    if(!best||back<best.back)best={free:back<=won,won,back,by:rc2sq(cm.fr,cm.fc)};}
++    if(!best||back<best.back)best={free:false,won,back,by:rc2sq(cm.fr,cm.fc)};}
+   return best||none;
+ }
