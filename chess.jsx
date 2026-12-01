@@ -13704,9 +13704,8 @@ function AppMain(){
             const extraF=FOL.filter(c=>sel.indexOf(folKey(c))>=0);
             const extra=all.length===0&&sel.length===0?[...FOL,...CL]/* q2: with none of his own, Practice all is everything on offer */:[...extraF,...(selC.length?CL.filter(c=>brilKinds(c).some(k=>selC.indexOf(k)>=0)).map(c=>({...c,_kind:brilKinds(c).find(k=>selC.indexOf(k)>=0)}))/* #554 n108: a famous card dealt under a kind he picked names THAT kind (the King hunt deck's Lasker card is primarily a queen sacrifice) */:[])];
             const n=all.filter(keep).length+extra.length;
-            /* #554 n108 (jobs/every-brilliant-kind-says-what-it-means-in-one-plain-sentence-in-the-kinds-sheet-and-on-each-card-2026-11-22): the kind last picked says what it means, in one line between the shelves and the Practice button: always on screen, and no chip moves under his finger when it appears (the first draft put it under the shelf's chips, below the fold at 375x761) */
-            const kindMeans=()=>{const last=sel.length?sel[sel.length-1]:null;const kd=last?last.slice(last.lastIndexOf('|')+1):null;if(!kd||!BRIL_KIND_MEANING[kd])return null;
-              return(<div data-ct="bril-kind-mean" data-kd={kd} style={{flexShrink:0,marginTop:8,fontSize:13.5,lineHeight:1.35,color:'rgba(255,255,255,.85)'}}><span style={{fontWeight:800,color:'#fff'}}>{(BRIL_KIND_NAME[kd]||kd)+': '}</span>{BRIL_KIND_MEANING[kd]}</div>);};
+            /* #554 n108: his q5 answer (1 Dec, 'Keep only on the solved card'): the kinds sheet shows no meaning line; the sentence is on the solved card only. */
+            
             const tog=(k)=>setBrilLib(b=>{const cur=(b&&b.sel)||[];return {...b,sel:cur.indexOf(k)>=0?cur.filter(x=>x!==k):(cur.length>=BRIL_LIB_MAX?cur:[...cur,k])};});
             const ORDK=[...BRIL_MOTIF_ORDER,'sacrifice'];
             const clK=ORDK.map(kd=>[kd,CL.filter(c=>brilKinds(c).indexOf(kd)>=0).length,!mineK.has(kd)]).filter(x=>x[1]>0).sort((a,b)=>(b[2]?1:0)-(a[2]?1:0));
@@ -13738,7 +13737,6 @@ function AppMain(){
                   </div>);})}
               </div>)}
               </div>
-              {kindMeans()}
               <button data-ct="bril-lib-go" disabled={n===0} onClick={()=>{const S=sel.slice(),X=extra.slice();setBrilLib(null);startBrilliant(S.length?((c)=>S.indexOf(keyOf(c))>=0):null,X);}} style={{width:'100%',minHeight:48,flexShrink:0,marginTop:8,borderRadius:14,border:'none',background:'linear-gradient(135deg,#22d3ee,#0e7490)',color:'#04202a',fontSize:16,fontWeight:800,cursor:'pointer',fontFamily:'inherit'}}>{sel.length?('Practice these '+n):('Practice all '+n)}</button>
             </div></div>);})()}
           {/* #550 helper B, q45 (a) - the lead's ruling under Kunal's a42 (collapse rows, keep everything): on a short phone (under 700 tall) the card

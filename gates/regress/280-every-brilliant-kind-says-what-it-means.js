@@ -9,10 +9,10 @@
 // WHAT IT ASSERTS:
 //  a  (node, chess.jsx through gates/engine-extract.js) every kind in BRIL_KIND_NAME has a sentence: a capital first, a full stop last,
 //     at most 20 words; and no sentence for a kind the app does not have;
-//  b  (kunal761, se) in the sheet, Deflection then King hunt picked on the famous-games shelf: one line, 'King hunt: ' and its sentence
-//     (the kind last picked) - DENOMINATOR: before any pick, no meaning line; King hunt unpicked, the line is Deflection's;
-//  c  the line is on screen with no scroll, inside the sheet, above the Practice button. The first draft put it under the shelf's chips,
-//     where at 375x761 it sat below the fold (seen in the picture for his Desk card, not by this gate's then width-only check);
+//  b  (kunal761, se) his q5 answer, 1 Dec ('Keep only on the solved card'): with King hunt picked in the kinds sheet (DENOMINATOR: the
+//     sheet open, the chip pressed) the sheet shows NO kind sentence, by its words (its innerText) and by its old hook (bril-kind-mean);
+//  c  none with nothing picked, nor after unpicking. (Until 1 Dec the sheet showed the last-picked kind's sentence above Practice; its
+//     first draft sat under the chips, below the fold at 375x761 - both records below are history.)
 //  d  the King hunt deck practised and its first card solved (Qh5-h7, Edward Lasker v Thomas): the solved message box holds the card's own
 //     explanation first and then 'King hunt: ' and its sentence; with the box opened (more) or scrolled, that line is on screen and is what a
 //     finger hits at its own place (a hit test, not a read of its text); the board does not move. R18, TWICE: the first version opened the
@@ -23,6 +23,7 @@
 //     assertion, fixed by dealing a famous card with the kind it was chosen under (_kind).
 // CONTROL-RECORD: e061f3e4 2026-12-01 total=14 red=9 scope=trial:c86583298fcd how=#554 n108: the tree before (no BRIL_KIND_MEANING, no meaning line, no kind line on the card), CT_SRC its chess.jsx - TC-R468a and, at both phones, both TC-R468b, TC-R468c and TC-R468d red; the denominators and zero errors green. The fix 14/0 (trial f620bea74335); gate 168 69/0 on it
 // CONTROL-RECORD: 06493e72 2026-12-01 total=14 red=4 scope=trial:3ab0248aac2d how=#554 n108: the first draft (the line under the shelf's chips, every picked kind) - both TC-R468b last-kind lines and both TC-R468c red (the line at 716-753 below the Practice button at 697 at kunal761, 493-548 at se)
+// CONTROL-RECORD: 1c58db90 2026-12-01 total=16 red=4 scope=trial:f76d8daf2c82 how=#554 n108, his q5 answer (1 Dec, 'Keep only on the solved card'): the tree before taking the sheet line out - both TC-R468b answer lines and both TC-R468c lines red (the sheet showed King hunt's, then Deflection's sentence); the fix 16/0 (trial 6cf4075f225d)
 const L=require('../lib');const E=require('../engine-extract.js');
 const MEAN=E.BRIL_KIND_MEANING||{},NAME=E.BRIL_KIND_NAME||{};
 L.run(async()=>{
@@ -39,11 +40,12 @@ L.run(async()=>{
     let m0=null,m1=null,m2=null;
     try{await b.open();await b.tile('Review');await b.settle(800);await b.page.locator('[data-ct="bril-tile"]').click({timeout:4000});await b.settle(700);
       m0=await means();await chip('classic|deflection');await chip('classic|king-hunt');m1=await means();await chip('classic|king-hunt');m2=await means();await chip('classic|deflection');await chip('classic|king-hunt');}catch(e){ok=false;L.note(T+'sheet: '+String(e).slice(0,160));}
-    L.say(ok&&!!m0&&m0.length===0,T+'TC-R468b DENOMINATOR the sheet is open and, with nothing picked, no meaning line shows ('+(m0&&m0.length)+')',m0);
     const want='King hunt: '+KH;
-    L.say(!!m1&&m1.length===1&&m1[0].kd==='king-hunt'&&m1[0].tx===want&&m1[0].inSheet,T+'TC-R468b with Deflection then King hunt picked, the sheet shows the LAST kind\'s sentence: "'+(m1&&m1[0]&&m1[0].tx)+'"',m1);
-    L.say(!!m2&&m2.length===1&&m2[0].kd==='deflection'&&m2[0].tx===('Deflection: '+(MEAN['deflection']||'')),T+'TC-R468b unpicking King hunt shows the kind still picked, Deflection ('+(m2&&m2[0]&&m2[0].kd)+')',m2);
-    L.say(!!m1&&m1.length===1&&m1[0].on&&m1[0].above,T+'TC-R468c the line is on screen with no scroll, above the Practice button ('+(m1&&m1[0]&&(m1[0].t+'-'+m1[0].b+', Practice at '+m1[0].goT))+')',m1);
+    const sheetHas=()=>b.page.evaluate((s)=>{const lib=document.querySelector('[data-ct="bril-lib"]');return {lib:!!lib,has:!!lib&&(lib.innerText||'').replace(/\s+/g,' ').indexOf(s)>=0,pressed:!!document.querySelector('[data-ct="bril-ckind"][data-k="classic|king-hunt"][aria-pressed="true"]')};},KH);
+    let sh=null;try{sh=await sheetHas();}catch(e){L.note(T+'sheet pick: '+String(e).slice(0,120));}
+    L.say(ok&&!!sh&&sh.lib&&sh.pressed,T+'TC-R468b DENOMINATOR the kinds sheet is open with King hunt picked',sh);
+    L.say(!!sh&&!sh.has&&!!m1&&m1.length===0,T+'TC-R468b his q5 answer ("Keep only on the solved card"): the sheet shows no kind sentence, by its words and by its hook ('+(sh&&sh.has)+', '+(m1&&m1.length)+')',{sh,m1});
+    L.say(!!m0&&m0.length===0&&!!m2&&m2.length===0,T+'TC-R468c ... with nothing picked and after unpicking, none either',{m0,m2});
     let d=null,bd0=null,bd1=null;
     try{await b.page.locator('[data-ct="bril-lib-go"]').click({timeout:3000});await b.settle(1500);bd0=await b.board();await b.move('h5','h7',0);await b.settle(2500);bd1=await b.board();
       d=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-msg-text"]');const k=document.querySelector('[data-ct="pz-kind-line"]');const g=document.querySelector('[data-ct="pz-kind-goal"]');
