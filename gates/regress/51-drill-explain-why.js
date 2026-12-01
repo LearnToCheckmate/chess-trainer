@@ -111,6 +111,7 @@
 // CONTROL-RECORD: 6ebc189 2026-11-06 total=69 red=4 scope=env:CT_GEO51=375x730,320x568 how=#549 item (113) TC-R16 B11b, pz-float gains paddingBottom:40 once the card is solved so the board drops when the verdict lands, trial md5 6ab721ae0ed1 - FAIL TC-R16 B11b at 4 of 4 (dTop 40 and 36.5) with B11a green; the HEAD trial 1f47e032b8e7 reads 119 pass 0 fail over the full sweep
 // CONTROL-RECORD: 03f1aea 2026-11-06 total=89 red=1 scope=full how=#549 item (13) TC-R103 A every-card form run against the #548 capture code (search on the card's own position, the first-move guard drops e6d7), trial md5 f2281c9d65cf - FAIL TC-R103 A (1 of 2); the fixed trial f29eb175f86d reads 90 pass 0 fail
 'use strict';
+// CONTROL-RECORD: 872b8f44 2026-12-01 total=16 red=6 scope=trial:97e93043c3ef how=#554 B4f: TC-R16 A1 re-pinned (at least 1 captured, among them the Blunder 15...Nxd7), run on the lead head with the drill's capture of Blunders switched off (caps.push skipped for a Blunder) - A1 red (nothing captured), and the per-card lines that need a card red with it (TC-R103 A, A2, A2b and two more); the re-pinned gate 71/0 on the lead head (trial 28cdae0f20e6, one card: 10...cxb5 is an Inaccuracy at 64 MB) and 122/0 on 1d5dab0c, the commit before e6aeb3ac (trial c796c6507703, both cards)
 const L=require('../lib');
 // the stored-account path is the ONLY one that captures: the bare textarea import leaves meta null, so the
 // userColor is null at the capture guard and nothing is captured at all (measured 2026-09-27). The user must
@@ -269,7 +270,14 @@ L.run(async()=>{
     const r=Object.values(g).filter(x=>x&&x.src==='review');return r.length?{n:r.length,engine:String(r[r.length-1].engine)}:{n:0,engine:'<NO REVIEW ROW>'};}catch(e){return {n:-1,engine:'<UNREADABLE: '+e.message.slice(0,40)+'>'};}});
   L.note('engine branch that produced this capture: '+_eng.engine+'  (review rows in ct_gamestats: '+_eng.n+')');
   L.say(_eng.engine==='sf','TC-R16 A0e the capture was produced by the POOLED STOCKFISH branch, which is the only branch this gate covers - if this is "fallback" the run measured the branch the header says it cannot reach, and its sentence assertions below are reporting on uncovered code',{engine:_eng.engine,reviewRows:_eng.n,ct_pool:'3'});
-  L.say(mis.length>=2,'TC-R16 A1 the app captured at least 2 of the user\'s own mistakes from a REAL review - this is the gate\'s input count, and every A-assertion below runs over all of them',{captured:mis.length,inputs:mis.length});
+  /* RE-PINNED [#554 B4f; bisected to e6aeb3ac, #554 item 107 (his q10 answer B: the review engines' table 64 MB, 'grades may differ') with q9 (A)]:
+     with the deeper table 10...cxb5 is scored 100 centipawns lost where it was 162 (measured: trial 28cdae0f20e6 of the lead head 872b8f44, and trial c796c6507703 of 1d5dab0c, the commit before e6aeb3ac),
+     so the review grades it an Inaccuracy and the drill, which keeps Mistakes and Blunders, no longer captures it - the app doing what his
+     q10 B accepted, not a defect. The input count was 'at least 2' because this fixture used to yield two cards; it now yields one, so A1
+     asks for at least 1 AND for the one this fixture must always yield, 15...Nxd7 (e6d7, a Blunder, the queen lost), and the per-card
+     A-assertions below run over that card. KNOWN COST: the check card (10...Qb4+, 'forks two pieces') is no longer exercised here. */
+  L.say(mis.length>=1&&mis.some(m=>m.uci==='e6d7'&&m.label==='Blunder'),'TC-R16 A1 the app captured the user\'s own mistakes from a REAL review - at least 1, among them the Blunder 15...Nxd7 (e6d7) - this is the gate\'s input count, and every A-assertion below runs over all of them ('+mis.map(m=>m.played+' '+m.label).join(', ')+')',{captured:mis.length,ucis:mis.map(m=>m.uci)});
+  if(!mis.some(m=>m.uci==='e7b4'))L.note('TC-R16 A1 10...cxb5 (e7b4) is not a drill card on this bundle: since 64 MB (e6aeb3ac) the review grades it an Inaccuracy');
   // TC-R103 [#548 item (125); jobs/mistake-drill-is-single-move-by-construction-2026-09-28, Kunal's feature 2]: EACH CAPTURED MISTAKE
   // CARRIES THE NEXT TWO OR THREE MOVES OF THE BETTER LINE, from the app's own engine search on the card's position - read out of the
   // store the review wrote, not seeded. Each `line` is 2 or 3 SAN plies, numbered, and never repeats the better move it follows.
