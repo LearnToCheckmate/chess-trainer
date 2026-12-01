@@ -6520,9 +6520,9 @@ function AppMain(){
   const [anaView,setAnaView]=useState(null);const [anaCur,setAnaCur]=useState(0);const [anaClock,setAnaClock]=useState(null);
   /* #554, his recording of 1:09pm Fri 27 Nov (jobs/review-waiting-board-plays-the-game-in-order-2026-12-01): the waiting board followed
      anaCur, the group the pool finished LAST, and the pool's workers finish groups out of order - so the board jumped between the parts being
-     checked and then sat still. It now plays the game from move 1 IN ORDER: anaShow steps one ply at a time, every ANA_STEP_MS, toward the
+     checked and then sat still. It now plays the game from move 1 IN ORDER: anaShow steps one ply at a time, every ANA_STEP_MS (300: at 600 a Quick review of the Opera Game reached 30 per cent with the board on move 7), toward the
      point the review's progress has reached, and waits there; a resumed review walks up from move 1 to where it already is. */
-  const ANA_STEP_MS=600;const [anaShow,setAnaShow]=useState(0);const anaTgtRef=useRef(0);
+  const ANA_STEP_MS=300;const [anaShow,setAnaShow]=useState(0);const anaTgtRef=useRef(0);
   useEffect(()=>{if(!analyzing||!anaView)return;const t=setInterval(()=>setAnaShow(x=>x<anaTgtRef.current?x+1:x),ANA_STEP_MS);return ()=>clearInterval(t);},[analyzing,anaView]);
   const anaStopRef=useRef(null);const [anaStopAsk,setAnaStopAsk]=useState(false);const [revReady,setRevReady]=useState(null);
   const [anaTick,setAnaTick]=useState(0);
