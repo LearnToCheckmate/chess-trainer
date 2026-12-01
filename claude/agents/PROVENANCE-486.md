@@ -60,3 +60,26 @@ That is a second, separate gap from the missing trailer, and the fix for the tra
 a lane can add a `Claude-Session` trailer only if it knows its own session, and these lanes did not
 record one anywhere a later reader can reach. Recorded on the job above so that whoever adds the
 trailer check also adds the session to the lane's own ledger row.
+
+<a id="554"></a>
+## #554: four seat merges with git's default message (added 2026-12-01T23:41:07Z by the #554 lead, run build__1796085192000)
+
+Four merge commits on #554's per-run branches carry no `Claude-Session` trailer. Each was a seat
+merging the lead branch `claude/exciting-noether-6skurd` into its own seat branch with git's default
+merge message. All four are signed (one `gpgsig` header each) and were already pushed when
+`gates/audit/assert-commit-provenance.sh trailer` named them, so amending them would mean rewriting
+pushed history. **Unlike #486's four, the session IS known:** every seat of #554 is a subagent of the
+lead session, so the authoring session of all four is https://claude.ai/code/session_01RC45u3BDiUPS99Yv38ogfG.
+
+| sha | committed | seat | subject |
+|---|---|---|---|
+| `b48689e2` | 2026-12-01T14:19:45+00:00 | B2 | Merge remote-tracking branch 'origin/claude/exciting-noether-6skurd' into claude/exciting-noether-6skurd-b2g |
+| `320e21f4` | 2026-12-01T20:53:35+00:00 | B5 | Merge branch 'claude/exciting-noether-6skurd' of https://github.com/LearnToCheckmate/chess-trainer into claude/exciting-noether-6skurd-b5h |
+| `ef63360f` | 2026-12-01T22:13:27+00:00 | B5 | Merge branch 'claude/exciting-noether-6skurd' of https://github.com/LearnToCheckmate/chess-trainer into claude/exciting-noether-6skurd-b5h |
+| `82198cf1` | 2026-12-01T22:25:16+00:00 | B5 | Merge branch 'claude/exciting-noether-6skurd' of https://github.com/LearnToCheckmate/chess-trainer into claude/exciting-noether-6skurd-b5h |
+
+These rows are also in `gates/provenance-rows.tsv`, which `assert-commit-provenance.sh` reads since
+#554. With it, the trailer clause passes these four by their full sha and says so in its count line:
+"held by a provenance row, NOT by a trailer". A row never holds the signature clause. The script's
+selftest arms P9 to P12b test the route. P12b is the control: with the row lookup removed, a commit
+held by a row refuses.
