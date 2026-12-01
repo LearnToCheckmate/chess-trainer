@@ -1,8 +1,8 @@
 {
  "job": "every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18",
- "about": "Every button row icons only in one shared style (RowBtn on footBtnStyle), with white step arrows (StepArrow) for moves and blue triangles (NavTri) for the previous or next item. Graded by gate 172 (TC-R237a..e) on a trial bundle at 375x761 with his insets and at 320x568, in the Classic and Medieval skins, over four of its rows (the game's row vs the computer after four plies, the puzzle row after a first move, the solved puzzle, Strategy) - the whole gate runs fifteen rows and is the suite's. NOT COVERED: the game-review screen (held: B2 on the Review screen, batch 13), the sideways layouts, Apple emoji ink and his phone.",
+ "about": "Every button row icons only in one shared style (RowBtn on footBtnStyle), with white step arrows (StepArrow) for moves and blue triangles (NavTri) for the previous or next item. Graded by gate 172 (TC-R237a..e) on a trial bundle at 375x761 with his insets and at 320x568, in the Classic and Medieval skins, over four of its rows (the game's row vs the computer after four plies, the puzzle row after a first move, the solved puzzle, Strategy; on 320x568 the puzzle step row and the top row's two puzzle triangles, puzzle-short and puzzle-short-top, since #554 item 117 moved the triangles into the top row on a short phone) - the whole gate runs fifteen rows and is the suite's. NOT COVERED: the game-review screen (held: B2 on the Review screen, batch 13), the sideways layouts, Apple emoji ink and his phone.",
  "gate": "gates/regress/172-icon-rows-one-style.js",
- "env": {"CT_G172_ONLY": "play-live,puzzle,puzzle-solved,strategy"},
+ "env": {"CT_G172_ONLY": "play-live,puzzle,puzzle-solved,puzzle-short,puzzle-short-top,strategy"},
  "checks": ["TC-R237[a-e] "],
  "build": "always",
  "situations": [
