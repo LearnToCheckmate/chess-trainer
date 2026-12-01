@@ -5327,6 +5327,13 @@ function makeScanBest(){
    under test, so a gate reads the same three lines every run. cb(rows): [{pv:[uci...] up to 6, cp, mate}] best first, scores from the
    MOVER's side, or null when the engine cannot answer. One search at a time; a newer question stops the running one. */
 const BEST_LINES_MS=1500;
+/* #554 lead, Brilliant PARKED for this run (docs/run-answers orchestrator-B15-PARK-BRILLIANT-AND-TWO-HOUR-RULE-2026-12-01; card 100 is on its list):
+   the engine-on line cards below are SWITCHED OFF. Measured by seat B3's bisect: at e076c0ab they put a 270-287px block (three rev-line-cards)
+   in Review's band with the engine on, and the page stays 205px over at 375x679 and 257px at 320x568 for as long as the engine is on
+   (gate 15 RVW-5); gate 26 reads 'Play line 1' under rev-row1 at kunal730. His q19 answer (C, three short cards) replaced this reading
+   and is built on claude/exciting-noether-6skurd-b5e (f704bda7), unmerged. Turning this on again is card 100's next pass, with gate 297
+   (retired here) restored from git. */
+const REV_LINE_CARDS_ON=false;
 function makeBestLines(){
   const S={w:null,ready:false,dead:false,cur:null,next:null,to:null};
   const fail=()=>{S.dead=true;clearTimeout(S.to);const c=S.cur,n=S.next;S.cur=null;S.next=null;try{if(S.w)S.w.terminate();}catch(e){}S.w=null;const q=n||c;if(q)try{q.cb(null);}catch(e){}};
@@ -10640,7 +10647,7 @@ function AppMain(){
      the line itself - explainLine (what each move does, read off the board) and evalWords (the score) - never written by hand. */
   useEffect(()=>{setRevLineSel(null);},[ply,anaMode,engOn,mode]);
   useEffect(()=>{
-    if(!engOn||!inReview||anaMode||!review||!review.positions){setRevLines(null);return;}
+    if(!REV_LINE_CARDS_ON||!engOn||!inReview||anaMode||!review||!review.positions){setRevLines(null);return;}
     const pos=review.positions[ply];if(!pos){setRevLines(null);return;}
     let legal=[];try{legal=getLegal(pos);}catch(e){}
     if(!legal.length){setRevLines(null);return;}

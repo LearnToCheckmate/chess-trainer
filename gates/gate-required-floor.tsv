@@ -173,3 +173,4 @@
 236	235	raise	2026-12-01	554	build__1796085192000	#554 his q14 graph size: full, half or none (TC-R544a..e)	-	5de8264b847c
 237	236	raise	2026-12-01	554	build__1796085192000	gate 299 (item 106, B2) joins the floor after the merge	-	a7112551e174
 238	237	raise	2026-12-01	554	build__1796085192000	gate 304 (item 103, B3) joins the floor after the merge	-	96b8f850b75e
+237	238	lower	2026-12-01	554	build__1796085192000	retire 297-review-best-three-lines-as-cards.js at 554 (build__1796085192000): Brilliant parked for this run (orchestrator-B15-PARK-BRILLIANT-AND-TWO-HOUR-RULE-2026-12-01): card 100's engine-on line cards are switched off (REV_LINE_CARDS_ON=false) after B3's bisect measured them overflowing Review by 205-257px (gate 15 RVW-5); restore this gate from git with card 100's next pass	297-review-best-three-lines-as-cards.js	9d3ef146324e
