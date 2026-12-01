@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 261fe79f..97bb09f4 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14697,7 +14697,7 @@ function AppMain(){
+         /* #550 a21: in the streamlined view the row is the BOTTOM TOOLBAR of his picked mockup - Back, Analyze, Key move, Forward -
+            pinned to the foot of the screen; First, Last and Auto-play move to the more sheet. In analysis it stays the analysis row. */
+         const _tbLbl=(ic,t)=>ic;   /* #554 item 59, his q1 pick A (30 Nov): icons only on every height (the words under Key move and Analyze came from a21); each name stays in aria-label */   /* thin: the icon alone, its name in aria-label */
+-        const _tb=(anaMode?_row1:(<div data-ct="rev-row1" data-tb="1" style={{display:'flex',gap:((vp.w<360||_whyRow)?6:8) /* #554 item 115: six at 320 - (320-20-5x6)/6 = 45, over 44. #554 item 106 (his q12 A): with the graph button, seven at 6 apart - 45.6 at 375 */,alignItems:'stretch'}}>{/* #550 antagonist A round 3, A3-1: Key move is NOT beside Forward - item (2) was the star 6pt from next; Analyze sits between them */}
++        const _tb=(anaMode?_row1:(<div data-ct="rev-row1" data-tb="1" style={{display:'flex',gap:(vp.w<360?6:8) /* #554 item 115: six at 320 - (320-20-5x6)/6 = 45, over 44. #554 item 106 (his q12 A): with the graph button, seven at 6 apart - 45.6 at 375 */,alignItems:'stretch'}}>{/* #550 antagonist A round 3, A3-1: Key move is NOT beside Forward - item (2) was the star 6pt from next; Analyze sits between them */}
+             {/* #550 round-3 suite, gate 26 TC-INV-02a: ONE glyph height across the toolbar - chevrons, star and Analyze all 20px (they were 22, text and 17) */}
+             {cb(<StepEnd size={20} dir="left"/>,()=>{setRevAuto(false);setPly(0);},0,false,'First move')}{/* #554 item 115 (his FB-08 note: "add a way to get to the first and the last move played also so those are two extra buttons"): six icons - first, back, key move, analyze, forward, last (Q26-v2), card 70's StepEnd */}
+             {cb(<StepArrow size={20} dir="left"/>,()=>{setRevAuto(false);setPly(p=>Math.max(0,p-1));},0,false,'Previous move')}

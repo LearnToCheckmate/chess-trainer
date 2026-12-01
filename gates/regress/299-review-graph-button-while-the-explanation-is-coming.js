@@ -1,0 +1,85 @@
+'use strict';
+// gates/regress/299-review-graph-button-while-the-explanation-is-coming.js - WHILE A MOVE'S EXPLANATION IS STILL COMING, A GRAPH BUTTON SHOWS
+// THE EVAL GRAPH IN THAT BOX; THE WORDS STAY THE DEFAULT. TC-R540a..f, US-R85.
+//
+// WHY [#554 item 106, jobs/review-a-small-switch-shows-the-eval-graph-in-place-of-a-coming-explanation-2026-11-20]: batch 13 keeps the eval
+// graph out of the explanation box while a Brilliant or Great move's explanation is still coming (his Q50 pick, gate 247 TC-R239). His comment
+// asked for a small switch to see the graph there instead, the built behaviour staying the default; his q4 asked why it should not sit on the
+// bottom row; his q12 A (Desk, 1 Dec 2026, docs/run-answers orchestrator-B15-DESK-ANSWERS-Q12-TO-Q19-2026-12-01 part 1): on the bottom row on
+// his phone and wider (the row's gaps close from 8 to 6, seven at 45.6 wide), in the explanation box's corner on phones under 360 wide.
+// WHY 364 AND NOT 360 [#554 item 106, the lead's approval 1 Dec 2026, after the measurement]: the row's content is the screen less 20 (10 each side),
+// so seven buttons with 6 between are (w-20-36)/7 wide - 45.6 at 375, but 43.4 at 360, under the 44 minimum his q4 set ('every button at the 44
+// minimum'). So the button joins the row only from 364 wide, where seven are 44.0, and 360 to 363 take the box's corner as under 360 does. No
+// button is ever drawn under 44 wide.
+// WHAT IT READS: the bundle under test (CT_APP), the Opera Game (drive/review's seed), jumped to a ply whose explanation waits for its
+// refutation clause (19, 10.Nxb5!!: gate 247's PEND_PLIES), at CT_G299_GEOS (kunal761 and se by default; the pairs file adds 390x844 and
+// short375). The whole sequence runs inside the page in one evaluate, timed by animation frames, because the explanation is only coming for
+// about 1.3 s: a driver round trip per tap could miss it on a busy machine. "Still coming" is read from the TEXT (the reason grows to its final
+// words), not only from the app's own data-pending mark, so a build that never marks it is red rather than vacuous.
+//  TC-R540 PRECONDITION the jump reached ply 19 and its explanation was still coming (the reason later grew to its final text).
+//  TC-R540a while it is coming the graph button is there - on the bottom row where seven fit at 44 (364 wide and up; his q12 said 360, and at
+//           360 seven would be 43.4), as one of SEVEN buttons, each at least 44 wide (44 tall, or card 74's thin 32 where the row is thin),
+//           on screen, not overlapping, 6 apart; under 364 in the explanation box's corner with its 44 tap ending above the bottom row - and its
+//           centre takes the tap (hit test).
+//  TC-R540b the default is the words: before any tap the reason is painted and no eval graph sits inside its box.
+//  TC-R540c one tap shows the graph in the box: the reason is hidden and the eval graph is drawn with its top inside the reason's box; the
+//           tap does not jump the review (the same ply, the board's rect unmoved to 0.6px).
+//  TC-R540d another tap shows the words again: the reason painted, no graph in its box, still the same ply.
+//  TC-R540e once the explanation is final the button is gone (left ON before that, so a mode that sticks is seen): the row is back to six
+//           at the gap it had before (8 at 360 and up), and the final words are painted.
+//  TC-R540f zero app errors.
+// CONTROL-RECORD: 4047edc0 2026-12-01 total=41 red=15 scope=trial:6c09ce0ef558 how=#554 item 106, THE TREE BEFORE (1f68f966's chess.jsx: no graph button), CT_G299_GEOS=kunal761,390,short375,w360,se - TC-R540a, c and e red at all five (no button, no graph in the box, the left-on mode never seen); real bundle 55f6aa85d530 41/0
+const L=require('../lib');const R=require('../drive/review');
+const GEOS=(process.env.CT_G299_GEOS||'kunal761,se').split(',').filter(Boolean);
+const PLY=19;
+L.run(async()=>{
+  for(const g of GEOS){const tag=g+' ';
+    const b=await L.launch(L.geoOpts({geo:g,store:R.SEED,name:'g299-'+g}));await b.open();let r=null,err=null;
+    try{
+      await R.states['moves-ply0'](b);await R.goPly(b,0);await b.settle(500);
+      r=await b.page.evaluate(async(n)=>{
+        const raf=()=>new Promise(res=>requestAnimationFrame(()=>res()));const sleep=(ms)=>new Promise(res=>setTimeout(res,ms));
+        const RC=(e)=>{if(!e)return null;const q=e.getBoundingClientRect();return {l:+q.left.toFixed(1),t:+q.top.toFixed(1),r:+q.right.toFixed(1),b:+q.bottom.toFixed(1),w:+q.width.toFixed(1),h:+q.height.toFixed(1)};};
+        const board=()=>{const gs=[...document.querySelectorAll('div')].filter(d=>{const c=getComputedStyle(d).gridTemplateColumns||'';return c!=='none'&&c.trim().split(/\s+/).length===8;});gs.sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width);return RC(gs[0]);};
+        const count=()=>{const c=document.querySelector('[data-ct="rev-compact"]');const m=c&&/\b(\d+)\/(\d+)\b/.exec(c.innerText||'');return m?+m[1]:null;};
+        const snap=()=>{const tx=document.querySelector('[data-ct="rev-why-txt"]');const w=document.querySelector('[data-ct="rev-why"]');const gr=document.querySelector('[data-ct="eval-graph"]');
+          const row=document.querySelector('[data-ct="rev-row1"]');const bs=row?[...row.querySelectorAll('button')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0;}).map(x=>({lab:x.getAttribute('aria-label')||'',...RC(x)})):[];
+          const btn=document.querySelector('[data-ct="rev-why-graph"]');const br=btn?RC(btn):null;
+          let hit=null;if(br&&br.w>0){const h=document.elementFromPoint(br.l+br.w/2,br.t+br.h/2);hit=!!h&&(h===btn||btn.contains(h));}
+          const txr=RC(tx),grr=(gr&&gr.getBoundingClientRect().height>0)?RC(gr):null;
+          return {txt:tx?(tx.textContent||'').trim():'',pend:!!tx&&tx.getAttribute('data-pending')==='1',vis:tx?getComputedStyle(tx).visibility:null,tx:txr,why:RC(w),graph:grr,
+            graphInBox:!!(grr&&txr&&grr.t<txr.b-0.5&&grr.b>txr.t+0.5),row:bs,gap:row?parseFloat(getComputedStyle(row).columnGap||getComputedStyle(row).gap)||0:null,rowR:RC(row),
+            btn:br,btnInRow:!!(btn&&row&&row.contains(btn)),btnInWhy:!!(btn&&w&&(w.contains(btn)||(br&&br.t>=RC(w).t-0.5&&br.b<=RC(w).b+0.5))),hit,
+            label:btn?btn.getAttribute('aria-label'):null,board:board(),ply:count(),vw:innerWidth};};
+        const before=snap();
+        const s=document.querySelectorAll('[data-mstrip] span[style*="cursor: pointer"]');if(!s.length||n>s.length)throw new Error('ply '+n+' is past the strip ('+s.length+' moves)');
+        s[n-1].click();await raf();await raf();
+        const t0=performance.now();let s0=snap();while(!s0.btn&&performance.now()-t0<900){await raf();s0=snap();}
+        const t1=Math.round(performance.now()-t0);
+        const tap=async()=>{const x=document.querySelector('[data-ct="rev-why-graph"]');if(x)x.click();await raf();await raf();await raf();return snap();};
+        const s1=await tap();const s2=await tap();const s3=await tap();   /* s3: left ON, to see whether it outlives the coming explanation */
+        const tA=Math.round(performance.now()-t0);
+        let last=snap(),changed=0;const T=performance.now();while(performance.now()-T<9000){await sleep(100);const z=snap();if(z.txt!==last.txt)changed++;last=z;if(!z.pend&&!z.btn&&changed>0&&performance.now()-T>800)break;}
+        await sleep(600);const fin=snap();
+        return {before,s0,s1,s2,s3,fin,t1,tA,grew:fin.txt!==s0.txt&&fin.txt.indexOf(s0.txt.replace(/\.$/,''))===0};},PLY);
+    }catch(e){err=String(e&&e.message||e).slice(0,200);}
+    const ok=!!r&&!err;
+    L.say(ok&&r.s0.ply===PLY&&r.s0.pend&&r.grew,tag+'TC-R540 PRECONDITION the jump reached ply '+PLY+' and its explanation was still coming (marked, then grown to its final words)',ok?{ply:r.s0.ply,pend:r.s0.pend,first:r.s0.txt,final:r.fin.txt,at:r.t1,tapsBy:r.tA}:err);
+    if(!ok){L.say(b.errs.length===0,tag+'TC-R540f zero app errors',b.errs.slice(0,3));await b.close();continue;}
+    const {s0,s1,s2,s3,fin}=r;const wide=s0.vw>=364;   /* seven fit the bottom row at 44 with 6 between from 364 (45.6 at 375, 43.4 at 360) */
+    const thin=s0.row.length>0&&s0.row.every(x=>Math.abs(x.h-32)<0.6);   /* card 74's thin row (REV_THIN_BTN): 32 tall by design where the rows give way, as gate 291 reads it */
+    L.say(s1.pend&&s2.pend,tag+'TC-R540 PRECONDITION both taps landed while the explanation was still coming (else c and d prove nothing)',{s1:s1.pend,s2:s2.pend});
+    if(wide){const bs=s0.row;let over=0;for(let i=1;i<bs.length;i++)if(bs[i].l<bs[i-1].r-0.5)over++;
+      L.say(!!s0.btn&&s0.btnInRow&&bs.length===7&&bs.every(x=>x.w>=44-0.05&&(thin||x.h>=44-0.05)&&x.l>=-0.5&&x.r<=s0.vw+0.5)&&over===0&&Math.abs(s0.gap-6)<0.01&&s0.hit,
+        tag+'TC-R540a the graph button is on the bottom row: seven buttons, each 44 or more, on screen, apart, 6 between, and it takes the tap ('+bs.map(x=>x.lab.split(' ')[0]+' '+x.w).join(', ')+'; gap '+s0.gap+')',{row:bs,gap:s0.gap,hit:s0.hit});}
+    else L.say(!!s0.btn&&!s0.btnInRow&&s0.btnInWhy&&s0.btn.w>=44-0.05&&s0.btn.h>=44-0.05&&s0.btn.r<=s0.vw+0.5&&s0.hit&&!!s0.rowR&&s0.btn.b<=s0.rowR.t+0.5&&s0.row.length===6,
+        tag+'TC-R540a under 364 the graph button sits in the explanation box\'s corner, 44 or more, on screen, takes the tap, its tap area ends above the bottom row, and the row stays six',{btn:s0.btn,why:s0.why,rowTop:s0.rowR&&s0.rowR.t,hit:s0.hit,row:s0.row.length});
+    L.say(s0.vis==='visible'&&!s0.graphInBox,tag+'TC-R540b the default is the words: the coming reason is painted and no eval graph sits in its box',{vis:s0.vis,graph:s0.graph,tx:s0.tx});
+    const still=(a)=>a.ply===PLY&&a.board&&s0.board&&Math.abs(a.board.t-s0.board.t)<=0.6&&Math.abs(a.board.w-s0.board.w)<=0.6;
+    L.say(s1.vis==='hidden'&&s1.graphInBox&&still(s1),tag+'TC-R540c one tap shows the graph in the reason\'s box (the words hidden) and does not jump the review',{vis:s1.vis,graph:s1.graph,tx:s1.tx,ply:s1.ply,board:s1.board});
+    L.say(s2.vis==='visible'&&!s2.graphInBox&&still(s2),tag+'TC-R540d another tap shows the words again, no graph in the box, the same ply',{vis:s2.vis,graph:s2.graph,ply:s2.ply});
+    L.say(s3.vis==='hidden'&&!fin.btn&&fin.vis==='visible'&&!fin.pend&&fin.row.length===6&&Math.abs(fin.gap-(s0.vw>=360?8:6))<0.01&&fin.txt.length>s0.txt.length,
+      tag+'TC-R540e once the explanation is final the button is gone, the row is six again at its own gap ('+fin.gap+'), and the final words are painted (left on before: '+s3.vis+')',{fin:{btn:fin.btn,vis:fin.vis,row:fin.row.length,gap:fin.gap,txt:fin.txt}});
+    L.say(b.errs.length===0,tag+'TC-R540f zero app errors',b.errs.slice(0,3));await b.close();
+  }
+},'299-review-graph-button-while-the-explanation-is-coming');
