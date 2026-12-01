@@ -4460,7 +4460,8 @@ function sanTx(x){
   if(typeof x!=='string'||!/[KQRBN]/.test(x))return x;
   const out=[];let last=0,k=0,m;SAN_PIECE_RE.lastIndex=0;
   while((m=SAN_PIECE_RE.exec(x))){const at=m.index+m[1].length;if(at>last)out.push(x.slice(last,at));out.push(<SanGlyph key={'sg'+(k++)} p={m[2]}/>);last=at+1;}
-  if(!k)return x;if(last<x.length)out.push(x.slice(last));return out;
+  if(!k)return x;if(last<x.length)out.push(x.slice(last));
+  return <span>{out}</span>;   /* ONE inline box: a move printed straight into a flex row (the best chip, a button) would otherwise split into flex items - the icon, the gap, then 'xd7' - and the page text would read 'Q' and 'xd7' apart (gate 22 TC-R109 read the best chip as 'xd7') */
 }
 function _Piece({t,color,sz,ghost,useFallback,onFail}){
   const style={width:sz,height:sz,display:'block',opacity:ghost?0.3:1,pointerEvents:'none',flexShrink:0};
