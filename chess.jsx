@@ -7664,7 +7664,7 @@ function AppMain(){
     return()=>clearInterval(id);},[wide,inReview,revCompact,mode,playSetup,pzView,_fitOver]);
   const sideW=wide?Math.max(200,Math.min(vp.w-boardPx-20-(pzRail?TAB_RAIL_W+14:0),520)):RAIL;   // #550 a8: the sideways Puzzles rail leaves room for the tab rail
   // outerRowStyle / sideColStyle are defined after showBoard (they need railed = wide && showBoard)
-  const analyzeLine=()=>{const h=boardGame.history;if(!h||!h.length)return;const _pm=pgnMovesFrom(h.map(x=>x.san),mode==='play'?playStartFenRef.current:null);let s=_pm.tags+(_pm.tags?'\n':'')+_pm.text;   /* #550 item (88): a set-up game carries its FEN */setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');importGame(s);};
+  const analyzeLine=()=>{const h=boardGame.history;if(!h||!h.length)return;const _pm=pgnMovesFrom(h.map(x=>x.san),mode==='play'?playStartFenRef.current:null);let s=_pm.tags+(_pm.tags?'\n':'')+_pm.text;   /* #550 item (88): a set-up game carries its FEN */importGame(s,{switchTo:()=>{setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');}});};   /* #554 B2: the switch to Review is the import's to make (see _sw in importGame) */
   /* #430: THESE FLASH LABELS NOW HAVE A WIDTH BUDGET, which they did not before. The chip renames itself in
      place, and since #430 the MOVES row fits on ONE line by fitting exactly - so a long flash label re-wraps the
      row and brings back the hit-area P0 in a state the gate measures around. MEASURED at 600 12px Arial on the
@@ -8592,16 +8592,19 @@ function AppMain(){
 
   const importGame=async(pgnArg,meta)=>{
     const text=(typeof pgnArg==='string')?pgnArg:pgnText;
+    /* #554 B2: a caller that would switch to Review before the review exists (Analyze this line) passes the switch as meta.switchTo; it runs
+       at once unless the game's output is cached, when it runs with the finished review, so no other Review screen paints in between. */
+    const _sw=(meta&&typeof meta.switchTo==='function')?meta.switchTo:null;let _swDone=false;const _swGo=()=>{if(_sw&&!_swDone){_swDone=true;_sw();}};
     setPgnErr('');
     /* #549 item (66): a set-up game starts from its [FEN] header (pgnStart); only a header that cannot be read is refused, with a
        sentence that names it. #547 refused every set-up game here, because the review could only start from the opening position. */
     const _st=pgnStart(text);
-    if(_st.err){setPgnErr(_st.err);if(meta&&meta.key)setCcErr(_st.err);/* #547 antagonist A on (78): from the games list the paste-box error sits below the list, so the tap looked like it did nothing */;return;}
+    if(_st.err){_swGo();setPgnErr(_st.err);if(meta&&meta.key)setCcErr(_st.err);/* #547 antagonist A on (78): from the games list the paste-box error sits below the list, so the tap looked like it did nothing */;return;}
     const _pb=_st.game?_st.plyBase:0;   // the plies before the review's first position: move numbers and movers follow the header
     const sans=parsePGN(text);
-    if(sans.length===0){setPgnErr('No moves found: paste a PGN or a list of moves like "1. e4 e5 2. Nf3".');return;}
+    if(sans.length===0){_swGo();setPgnErr('No moves found: paste a PGN or a list of moves like "1. e4 e5 2. Nf3".');return;}
     const res=loadSANs(sans,_st.game);
-    if(res.plies.length===0){setPgnErr(res.error||'Could not read any moves.');return;}
+    if(res.plies.length===0){_swGo();setPgnErr(res.error||'Could not read any moves.');return;}
     const headers=parsePGNHeaders(text);
     if(!res.ok)setPgnErr(`Couldn't read past move ${res.plies.length+1}: ${res.error} Analyzed the first ${res.plies.length} half-moves only: check that move in your PGN.`);
     /* batch 13 (games in progress): a review GROWING with a new move is recomputed behind the open review - no progress panel, the
@@ -8609,7 +8612,15 @@ function AppMain(){
     const _grow=!!(meta&&meta.live&&meta.live.grow);
     const _deep=!!(meta&&meta.deeper)&&!_grow;   /* #553: a deeper pass of the open review, run behind it (no progress panel; the 'Going deeper' line) */
     if(!_grow)stopDeep();   /* #553: any other review, or a second deeper pick, stops a deeper pass still running */
-    if(_grow||_deep)analyzingRef.current=true;else{setAnaFail(null);setAnalyzing(true);setProgress(0);}
+    /* #554 B2 (jobs/re-analysing-an-already-analysed-line-flashes-the-wait-screen-before-the-review-2026-11-25): a game whose engine output is
+       already cached at the level asked for (or deeper - the same test the review makes below to take the cache path) has nothing to wait
+       for, so the waiting screen is not shown: measured on the lead head 2657a0e44de7, a cached game opened from the games list painted the
+       waiting board (238 at 375x679, 320 at 375x761) for 550 to 700 ms before the review's own. The review is set as one step when it is ready;
+       if it fails, the failure panel still shows (catch, below). */
+    const _cachedNow=(()=>{if(_grow||_deep)return false;try{const lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0));const kb=evalCacheKey(res.plies,_st.fen);const all=evalCacheAll();
+      for(let l=REV_DEPTHS.length-1;l>=lv0;l--){const c=all[revCacheKey(kb,l)];if(c&&c.evW&&c.evW.length===res.plies.length+1)return true;}}catch(e){}return false;})();
+    if(_grow||_deep||_cachedNow)analyzingRef.current=true;else{setAnaFail(null);setAnalyzing(true);setProgress(0);}
+    if(_cachedNow)setAnaFail(null);else _swGo();
     await new Promise(r=>setTimeout(r,30));
     /* #550 a32: THE ANALYSIS RUNS INSIDE ONE try. Before this, anything that threw in here - or a table group that failed on every
        engine after all its retries (it was stored from a partial or static score and the review shown as if it were whole) - left the
@@ -9017,9 +9028,10 @@ function AppMain(){
       setReview(_rv);setLastReview(_rv);if(typeof window!=='undefined')window.__ctReview=_rv;return;}
     if(anaStopRef.current!==_anaStop)return;   /* #553: stopped by him (the Stop control) - his games list stays */
     anaStopRef.current=null;
+    const _swNow=!_swDone&&!!_sw;_swGo();   /* #554 B2: a deferred switch to Review lands with the review itself */
     setReview(_rv);setLastReview(_rv);setReviewView('summary');
     /* #553 (card 71, mock-up 3): finished while he was on another screen - the "Your review is ready" banner, on whatever screen he is on */
-    if(modeRef.current!=='analyze'||homeScreenRef.current){const _h=headers||{};const _uc=meta&&meta.userColor;setRevReady({who:_uc==='w'?('Game vs '+(_h.Black||'Black')):_uc==='b'?('Game vs '+(_h.White||'White')):((_h.White||'White')+' vs '+(_h.Black||'Black'))});}
+    if(!_swNow&&(modeRef.current!=='analyze'||homeScreenRef.current)){const _h=headers||{};const _uc=meta&&meta.userColor;setRevReady({who:_uc==='w'?('Game vs '+(_h.Black||'Black')):_uc==='b'?('Game vs '+(_h.White||'White')):((_h.White||'White')+' vs '+(_h.Black||'Black'))});}
     if(typeof window!=='undefined')window.__ctReview=_rv; /* #549 item (55), jobs/widen-the-input-space: the harness seam - review.analysis is React state, so a per-ply invariant over a real review needs one page.evaluate per game instead of one tap per ply. Read-only, invisible to a player. */
     setPly(0);setFlip((meta&&meta.userColor==='b')?true:false);setAnalyzing(false);setProgress(1);
     }catch(e){
@@ -9029,6 +9041,7 @@ function AppMain(){
       if(_grow){analyzingRef.current=false;return;}   /* batch 13: a growth that failed leaves the open review as it is; the next check tries again */
       if(typeof window!=='undefined')window.__ctAnaFail={why:(e&&e.ctEngine)?'engine':'error',msg:String((e&&e.message)||e).slice(0,160)};   // harness seam, read-only
       setAnaFail({pgn:text,meta:meta||null,why:(e&&e.ctEngine)?'engine':'error'});
+      if(_cachedNow){_swGo();setAnalyzing(true);}   /* #554 B2: a cached review never raised the waiting screen, so the failure panel (shown under analyzing) is raised here */
     }
   };
   const resetReview=()=>{/* final-read antagonist A veto: New game must not carry the analysis board (or a drill's one-position review state) into the next game */stopDeep();/* #553: leaving the review stops its deeper pass */anaModeRef.current=false;setAnaMode(false);setAnaHist([]);_engRestore();drillAnaRef.current=null;setRevAuto(false);setReview(null);setPgnText('');setPgnErr('');setPly(0);setCcErr('');/* #553 B1 (card 69): no scroll to the Your games line here any more - the list comes back at its own place (glistPlaceRef); with the page
