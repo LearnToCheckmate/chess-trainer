@@ -1,0 +1,19 @@
+{
+ "job": "puzzle-screen-celebration-overlaps-and-dead-space-2026-09-24",
+ "about": "#554's answer to the orchestrator's 15 Nov gap on the short phones (a42 route): the solved goal card reads Solved (not the prompt) and the solve burst stays under the verdict overlay. NOT covered: the tall route's verdict box (gate 57) and his phone look (q24).",
+ "gate": "gates/regress/39-pz-streak.js",
+ "checks": ["TC-PZ-BURST "],
+ "build": "auto",
+ "situations": [
+  {"name": "320x568", "match": "^se: "},
+  {"name": "375x667", "match": "^w375h667: "},
+  {"name": "430", "match": "^430: "}
+ ],
+ "breaks": [
+  {"name": "the-burst-paints-on-the-verdict", "patch": "breaks/39-the-burst-paints-on-the-verdict.diff",
+   "why": "the burst back at zIndex 9500, over pz-overlay, so the confetti paints on the verdict text", "mustFailIn": ["320x568", "375x667"]},
+  {"name": "the-card-keeps-the-prompt", "patch": "breaks/39-the-card-keeps-the-prompt.diff",
+   "why": "the solved goal card on a short phone keeps the prompt beside the overlay's Solved!", "mustFailIn": ["320x568", "375x667"]}
+ ],
+ "timeoutSec": 2400
+}
