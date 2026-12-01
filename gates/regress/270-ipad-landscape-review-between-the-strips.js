@@ -16,7 +16,7 @@ const TABS=[{n:'1180x820',w:1180,h:820},{n:'1080x810',w:1080,h:810},{n:'1366x102
 const read=(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];const q=g&&g.getBoundingClientRect();
   const pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top)';document.body.appendChild(pr);const it=pr.getBoundingClientRect().height;pr.style.cssText='position:fixed;bottom:0;height:env(safe-area-inset-bottom)';const ib=pr.getBoundingClientRect().height;pr.remove();
   const rt=document.getElementById('root');return {t:q?Math.round(q.top*100)/100:null,b:q?Math.round(q.bottom*100)/100:null,h:q?Math.round(q.height*100)/100:null,ih:innerHeight,it,ib,scroll:rt?rt.scrollHeight-rt.clientHeight:null};});
-async function open(p,ins,stand){const b=await L.launch({geo:{w:p.w,h:p.h,safe:'',label:p.n},screen:{w:p.w,h:p.h},name:'270-'+p.n,store:{ct_pool:'3'}});
+async function open(p,ins,stand){const b=await L.launch({geo:L.geoKey({w:p.w,h:p.h,safe:'',label:p.n}),screen:{w:p.w,h:p.h},name:'270-'+p.n,store:{ct_pool:'3'}});
   if(stand)await b.ctx.addInitScript(()=>{try{Object.defineProperty(Navigator.prototype,'standalone',{get(){return true;},configurable:true});}catch(e){}});
   const cdp=await b.ctx.newCDPSession(b.page);await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:ins});
   let ok=true;try{await b.open();await R.states['moves-ply10'](b);await b.settle(1500);}catch(e){ok=false;L.note(p.n+': '+String(e).slice(0,140));}return {b,ok};}

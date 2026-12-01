@@ -279,7 +279,7 @@ async function blockCDE(geo){
   const g=L.GEOS[geo]?L.GEOS[geo].w+'x'+L.GEOS[geo].h:geo;  // #544: derived from the geometry, not from its name - see blockI below
   // C1 vs Computer, resigned
   {
-    const b=await L.launch({geo,name:'65C1-'+geo});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'65C1-'+geo});await b.open();
     await P.states['cpu-resigned'](b);
     const cd=await card(b),p0=await plies(b);
     L.say(/Resign/i.test(cd||''),'C0 ['+g+'] the vs-Computer game is resigned',{card:cd});
@@ -291,7 +291,7 @@ async function blockCDE(geo){
   }
   // C2 Pass & Play, resigned
   {
-    const b=await L.launch({geo,name:'65C2-'+geo});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'65C2-'+geo});await b.open();
     await P.states['pp-1'](b);
     await resignHere(b);
     const cd=await card(b),p0=await plies(b);
@@ -332,7 +332,7 @@ async function blockCDE(geo){
   // The BOARD half is the half that is reachable today, and the board half is where the measured defect was:
   // the gate's own header records "THE BOARD, which the job does not name at all" as a second, separate hole.
   {
-    const b=await L.launch({geo,name:'65C3-'+geo});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'65C3-'+geo});await b.open();
     await P.states['cpu-black'](b);
     const pStart=await plies(b),rStart=await row(b),bdStart=await b.board();
     // C3a THE CELL IS THE CELL, asserted and not assumed. Two independent readings, because the whole value of
@@ -372,7 +372,7 @@ async function blockCDE(geo){
   }
   // D THE PREDICATE CONTROL: a mated game already refused, on both bundles
   {
-    const b=await L.launch({geo,name:'65D-'+geo});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'65D-'+geo});await b.open();
     await P.states['pp-mate'](b);
     const p0=await plies(b),cd=await card(b);
     L.say(/Checkmate/i.test(cd||''),'D0 ['+g+'] the game is mated',{card:cd});
@@ -384,7 +384,7 @@ async function blockCDE(geo){
   }
   // E THE OVER-APPLICATION CONTROLS: a live game still plays, and a live promotion still completes
   {
-    const b=await L.launch({geo,name:'65E-'+geo});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'65E-'+geo});await b.open();
     await P.states['pp-m0'](b);
     const p0=await plies(b);
     await b.move('e2','e4',400);
@@ -595,7 +595,7 @@ const LAND={w:730,h:375,safe:'',label:'730x375 = landscape'};
 const vp=(b)=>b.page.evaluate(()=>({w:innerWidth,h:innerHeight}));
 
 async function blockH(){
-  const b=await L.launch({geo:LAND,name:'65H'});await b.open();
+  const b=await L.launch({geo:L.geoKey(LAND),name:'65H'});await b.open();
   const v=await vp(b);
   L.say(v.w===730&&v.h===375,'H00 INSTRUMENT: the viewport really is 730x375 landscape',v);
   await ppClock(b);
@@ -823,7 +823,7 @@ async function blockI(geoKey){
   const G=L.GEOS[geoKey]||LAND;
   const isLand=G.w>G.h;
   const tag=G.w+'x'+G.h;
-  const b=await L.launch({geo:isLand?LAND:geoKey,name:'65I-'+(isLand?'land':'port')});await b.open();
+  const b=await L.launch({geo:L.geoKey(isLand?LAND:geoKey),name:'65I-'+(isLand?'land':'port')});await b.open();
   const v=await vp(b);
   L.say(v.w===G.w&&v.h===G.h,'I00 ['+tag+'] INSTRUMENT: the viewport really is '+tag,v);
   await P.states['cpu-clock-m0'](b);
@@ -978,7 +978,7 @@ async function blockI(geoKey){
 // ════════════════════════════════════════════════════════════════════════════════════════════════
 async function blockJ(geo){
   const g=L.GEOS[geo]?L.GEOS[geo].label:geo;
-  const b=await L.launch({geo,name:'65J-'+geo});await b.open();
+  const b=await L.launch({geo:L.geoKey(geo),name:'65J-'+geo});await b.open();
   await P.states['pp-m0'](b);
 
   // BOTH queen sprites off the START position, before a move, so J2 and J4 have a basis and J0c can
@@ -1038,7 +1038,7 @@ async function blockJ(geo){
 
   // J4 THE OVER-APPLICATION CONTROL, in its own browser: a WHITE promotion must still show WHITE's pieces.
   {
-    const c=await L.launch({geo,name:'65J4-'+geo});await c.open();
+    const c=await L.launch({geo:L.geoKey(geo),name:'65J4-'+geo});await c.open();
     await P.states['pp-m0'](c);
     const wq2=await pieceAt(c,'d1'), wr=await pieceAt(c,'a1'), wb=await pieceAt(c,'c1'), wn=await pieceAt(c,'b1');
     const bq2=await pieceAt(c,'d8');
@@ -1152,7 +1152,7 @@ const CONTRAST=String.raw`(()=>{
 async function blockJS(){
   const geo='kunal730', g=L.GEOS[geo].label;
   // BLACK promotes, with the symbol set selected before the app loads.
-  const b=await L.launch({geo,name:'65JS',store:{ct_pieceSet:'symbol'}});await b.open();
+  const b=await L.launch({geo:L.geoKey(geo),name:'65JS',store:{ct_pieceSet:'symbol'}});await b.open();
   await P.states['pp-m0'](b);
   const boardImgs=await b.page.evaluate(()=>{
     const gg=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||''));
@@ -1175,7 +1175,7 @@ async function blockJS(){
   await b.close();
   // WHITE, the over-application control: fixing black must not cost white its legibility.
   {
-    const c=await L.launch({geo,name:'65JSw',store:{ct_pieceSet:'symbol'}});await c.open();
+    const c=await L.launch({geo:L.geoKey(geo),name:'65JSw',store:{ct_pieceSet:'symbol'}});await c.open();
     await P.states['pp-m0'](c);
     for(const [f,t] of [['e2','e4'],['d7','d5'],['e4','d5'],['c7','c6'],['d5','c6'],['a7','a6'],['c6','b7'],['a6','a5']])
       await c.move(f,t,220);
@@ -1304,7 +1304,7 @@ async function blockL(geo){
   // checker's sideNote]: this block ran at the superseded 730 column only. It now runs at kunal761 too (375x761 with insets
   // 51/31, R19's settled size), one more 60-second flag. The 730 lines keep their exact text; the 761 lines carry '375x761' after the case id.
   const T=L.geoIs(geo,375,730)?'TC-PL-054':'TC-PL-054 375x761';const G=L.GEOS[geo];
-  const b=await L.launch({geo,name:'65L-port-'+geo});await b.open();
+  const b=await L.launch({geo:L.geoKey(geo),name:'65L-port-'+geo});await b.open();
   const v=await vp(b);
   L.say(v.w===G.w&&v.h===G.h,T+' L00 INSTRUMENT: the viewport really is '+G.w+'x'+G.h,v);
   await P.states['cpu-black-clock'](b);

@@ -64,7 +64,7 @@ const tapBtn=async(b,re)=>b.page.evaluate((src)=>{const r=new RegExp(src[0],src[
 L.run(async()=>{
   for(const [geo,wantH] of [['kunal730',30],['se',30],['390',74]]){
     // ---- no streak yet: the fresh-store case, which is what a new user sees
-    const b=await L.launch({geo,name:'pzstreak-'+geo,store:{}});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'pzstreak-'+geo,store:{}});await b.open();
     await Z.states['train'](b);await b.settle(400);
     const before=await b.metrics();
     const empty=await box(b);const emptyW=await fillWords(b);
@@ -126,7 +126,7 @@ L.run(async()=>{
     await b.close();
 
     // ---- a real streak: the branch his one-word answer actually names
-    const b2=await L.launch({geo,name:'pzstreak-live-'+geo,store:{}});await b2.open();
+    const b2=await L.launch({geo:L.geoKey(geo),name:'pzstreak-live-'+geo,store:{}});await b2.open();
     await b2.page.evaluate((k)=>localStorage.setItem(k,JSON.stringify({solved:{},streak:4,best:6,xp:40,online:0,onlineIds:{}})),PZKEY);
     await b2.open();
     await b2.tile('Puzzles');await b2.settle(600);
@@ -170,7 +170,7 @@ L.run(async()=>{
   for(const geo of ['kunal730','kunal761']){
     for(const shown of [false,true]){
       const tag=geo+(shown?' shown':' unaided');
-      const b=await L.launch({geo,name:'pzreveal-'+geo+(shown?'-shown':'-plain'),store:{}});await b.open();
+      const b=await L.launch({geo:L.geoKey(geo),name:'pzreveal-'+geo+(shown?'-shown':'-plain'),store:{}});await b.open();
       await Z.states['train'](b);await b.settle(500);
       const p0=await prog(b);
       await b.move('e1','e8',1300);await b.settle(500);
@@ -201,7 +201,7 @@ L.run(async()=>{
     // reveal with it, so a revealed answer replayed from the start earned a full solve. The reveal belongs to the PUZZLE.
     {
       const tag=geo+' shown-then-reset';
-      const b=await L.launch({geo,name:'pzreveal-reset-'+geo,store:{}});await b.open();
+      const b=await L.launch({geo:L.geoKey(geo),name:'pzreveal-reset-'+geo,store:{}});await b.open();
       await Z.states['train'](b);await b.settle(500);
       const p0=await prog(b);
       const okS=await tapBtn(b,/^\u{1F441} Show( move)?$/u);await b.settle(400);
@@ -224,7 +224,7 @@ L.run(async()=>{
   // board's rect read before the hint and after the second wrong move at every geometry.
   for(const g0 of ['kunal730','se',{w:730,h:375,safe:''},{w:844,h:390,safe:''}]){
     const geo=typeof g0==='object'?(g0.w+'x'+g0.h):g0;
-    const b=await L.launch({geo:g0,name:'pz-hint-keep-'+geo});await b.open();
+    const b=await L.launch({geo:L.geoKey(g0),name:'pz-hint-keep-'+geo});await b.open();
     const rd=()=>b.page.evaluate(()=>{const h=document.querySelector('[data-ct="pz-hint-head"]');const t=document.querySelector('[data-ct="pz-top"]');
       const x=t?[...t.querySelectorAll('div,span')].filter(e=>e.children.length===0&&/^✗/.test((e.innerText||'').trim())).map(e=>e.innerText.trim()):[];const hl=t?[...t.querySelectorAll('div,span')].filter(e=>e.children.length===0&&/^\u{1F4A1}/u.test((e.innerText||'').trim())):[];
       /* #549 (46): the hint is found by WHAT IT SAYS (a leaf in pz-top starting 💡), pz-hint-head first - not by the hook alone, which on the pre-#549 landscape rail does not exist, so the control would only have failed the precondition */
@@ -253,7 +253,7 @@ L.run(async()=>{
   // rule). Then: no piece intersects the top box, and every piece lies inside the board's rect (the layer is clipped to it).
   // Control: main's c7f6a1228e43, whose burst is viewport-wide from 16% of the height, reddens the overlap line here.
   for(const geo of ['se','w375h667','430']){
-    const b=await L.launch({geo,name:'pz-burst-'+geo});await b.open();let ok=true;
+    const b=await L.launch({geo:L.geoKey(geo),name:'pz-burst-'+geo});await b.open();let ok=true;
     try{await Z.states['train-step1'](b);}catch(e){ok=false;}
     await b.page.evaluate(()=>{window.__bs=[];window.__bstop=false;const R=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom];};
       const tick=()=>{if(window.__bstop)return;const L=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.pointerEvents==='none'&&d.children.length>=8&&[...d.children].every(c=>c.tagName==='SPAN'&&/ctFall/.test(c.style.animation||'')));   /* by STRUCTURE (the burst's own fixed layer of falling spans), not by the data-ct #548 adds (#432); #554: no longer by zIndex 9500, which the fix moved under pz-overlay */
@@ -320,7 +320,7 @@ L.run(async()=>{
     ['rank1-train',/^\S+ Apprentice 0\/10$/]];
   for(const geo of ['kunal761','kunal730','390','se']){
     for(const [st,want] of chipStates){
-      const b=await L.launch({geo,name:'pz-chip-'+geo+'-'+st});await b.open();let ok=true;
+      const b=await L.launch({geo:L.geoKey(geo),name:'pz-chip-'+geo+'-'+st});await b.open();let ok=true;
       try{if(st==='rank1-train'){await Z.states['roadmap-rank1'](b);await Z.tapBtn(b,/^(Start training|Train next puzzle)$/,900);}else await Z.states[st](b);await b.settle(500);}catch(e){ok=false;}
       const c=await b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');const r=top&&top.querySelector('div');const k=r&&[...r.children].filter(x=>(x.getAttribute('aria-label')||'')!=='Menu and settings').pop();   /* re-keyed by formatting audit FMT-A-02, Kunal's pick 12 Nov: the row now ends in the 44x44 menu, so the chip is the last child that is not the menu (was lastElementChild) */
         if(!k)return null;const q=k.getBoundingClientRect();
@@ -350,7 +350,7 @@ L.run(async()=>{
   // not a discriminating arm and is kept only as a second reading.
   for(const geo of ['kunal730','se']){
     for(const st of ['train-show']){   // train-hint highlights no labelled square on puzzle 1 (measured: 0 of 16 at both geometries), so only Show is a real input
-      const b=await L.launch({geo,name:'pz-lbl-'+geo+'-'+st});await b.open();let ok=true;
+      const b=await L.launch({geo:L.geoKey(geo),name:'pz-lbl-'+geo+'-'+st});await b.open();let ok=true;
       try{await Z.states[st](b);await b.settle(500);}catch(e){ok=false;}
       const labs=ok?await b.page.evaluate(()=>{const gr=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!gr)return [];
         const _over=[...document.querySelectorAll('body *')].filter(e=>{if(gr.contains(e)||e.contains(gr))return false;const cs=getComputedStyle(e);if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<0.05)return false;const bg=cs.backgroundColor;return bg&&bg!=='rgba(0, 0, 0, 0)';}).map(e=>{const q=e.getBoundingClientRect();return {l:q.left,r:q.right,t:q.top,b:q.bottom};}).filter(q=>q.r>q.l&&q.b>q.t);
@@ -381,7 +381,7 @@ L.run(async()=>{
   // PREV/NEXT PAIR HAS THE SAME ACCESSIBLE NAMES AS IN PORTRAIT. Found by their visible text ('‹ Prev', 'Next ›'), then their
   // aria-label read; on main the landscape pair carried none, so the puzzles driver's tapAria states failed there.
   for(const g of [{w:730,h:375,safe:''},{w:844,h:390,safe:''}]){
-    const b=await L.launch({geo:g,name:'pz-land-'+g.w});await b.open();let ok=true;
+    const b=await L.launch({geo:L.geoKey(g),name:'pz-land-'+g.w});await b.open();let ok=true;
     try{await Z.states['train'](b);await b.settle(400);}catch(e){ok=false;}
     const r=await b.page.evaluate(()=>{const bs=[...document.querySelectorAll('button')];const f=(re)=>bs.filter(x=>re.test((x.innerText||'').trim()));
       return {prev:f(/^‹ Prev$/).map(x=>x.getAttribute('aria-label')),next:f(/^Next ›$/).map(x=>x.getAttribute('aria-label'))};});
@@ -427,7 +427,7 @@ L.run(async()=>{
     const hits=pts.map(([x,y])=>{const h=document.elementFromPoint(x,y);return {x:Math.round(x),y:Math.round(y),self:!!h&&(h===leaf||leaf.contains(h)),got:h?(h.getAttribute('data-ct')||h.tagName):null};});
     return {found:true,news:/⬆ Rank up/.test(leaf.textContent||''),hits};});
   for(const geo of ['kunal761','kunal730','se']){
-    const b=await L.launch({geo,name:'pz-rankup-'+geo,store:{}});await b.open();let ok=true,m0=null,m1=null,lay=null,m2=null,vh=null,gone=null;
+    const b=await L.launch({geo:L.geoKey(geo),name:'pz-rankup-'+geo,store:{}});await b.open();let ok=true,m0=null,m1=null,lay=null,m2=null,vh=null,gone=null;
     try{await Z.seedSolved(b,Z.FIRST9);await Z.startTraining(b);await b.settle(500);m0=await b.metrics();
       const goal=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');return t?(t.innerText||''):'';});
       if(!/mate in 2/.test(goal))throw new Error('expected PZ[9], got '+goal.replace(/\s+/g,' ').slice(0,80));
@@ -455,7 +455,7 @@ L.run(async()=>{
     const hits=rs.slice(0,2).map(r=>{const x=r.left+Math.min(8,r.width/2),y=r.top+r.height/2;const h=document.elementFromPoint(x,y);return {x:Math.round(x),y:Math.round(y),self:!!h&&(h===leaf||leaf.contains(h)),got:h?(h.getAttribute('data-ct')||h.tagName):null};});
     return {found:true,hits};});
   for(const geo of ['kunal761','se']){
-    const b=await L.launch({geo,name:'pz-solved39-'+geo,store:{}});await b.open();let ok=true,m0=null,m1=null,vh=null;
+    const b=await L.launch({geo:L.geoKey(geo),name:'pz-solved39-'+geo,store:{}});await b.open();let ok=true,m0=null,m1=null,vh=null;
     try{await Z.states['train-step1'](b);await b.settle(400);m0=await b.metrics();await b.move('e8','f8',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1600);m1=await b.metrics();vh=await pzSolvedHit(b);}
     catch(e){ok=false;L.note(geo+': TC-PZ-SOLVED39 drive threw: '+String(e.message).slice(0,120));}
     L.say(ok&&!!m0&&!!m0.board&&!!vh&&vh.found,geo+': TC-PZ-SOLVED39 PRECONDITION the first training puzzle was measured before its last move and solved (a verdict starting with the party mark)',{board0:m0&&m0.board,vh});

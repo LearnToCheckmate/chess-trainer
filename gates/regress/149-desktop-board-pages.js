@@ -75,7 +75,7 @@ L.run(async()=>{
   // (a2) TC-R225i Puzzles sideways on a computer window: the tab rail is part of the centred group (rule.md item 3), so there is no empty band
   //      between the column and the rail (121px at 1920x1080 with the rail at right:0), and the window's left and right margins match.
   for(const [w,h] of (process.env.CT_149_TAC_ONLY?[]:BAND)){const tag=w+'x'+h;   // CT_149_TAC_ONLY=1 runs the Tactics blocks (a, a3) alone
-    const b=await L.launch({geo:G(w,h),name:'dsk149-pz'});await b.open();let ok=true;try{await b.tile('Puzzles');await b.settle(900);try{await b.tapText(/^(▶ )?(Continue|Start|Solve|Next puzzle)/i,{wait:900});}catch(e){}await b.settle(900);}catch(e){ok=false;}
+    const b=await L.launch({geo:L.geoKey(G(w,h)),name:'dsk149-pz'});await b.open();let ok=true;try{await b.tile('Puzzles');await b.settle(900);try{await b.tapText(/^(▶ )?(Continue|Start|Solve|Next puzzle)/i,{wait:900});}catch(e){}await b.settle(900);}catch(e){ok=false;}
     const m=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((x,y)=>y.width-x.width)[0];
       const c=document.querySelector('.ctside');const cr=c&&getComputedStyle(c).display!=='none'?c.getBoundingClientRect():null;if(!g||!cr)return null;return {vw:innerWidth,board:{l:Math.round(g.left),r:Math.round(g.right)},col:{l:Math.round(cr.left),r:Math.round(cr.right)}};});
     const tr=m?await tabRail(b):null;
@@ -84,7 +84,7 @@ L.run(async()=>{
     L.say(b.errs.length===0,tag+': TC-R225 zero app errors (Puzzles)',b.errs.slice(0,3));await b.close();}
   // (a) Tactics & strategy
   for(const [w,h] of BAND){const tag=w+'x'+h;
-    const b=await L.launch({geo:G(w,h),name:'dsk149-tac'});await b.open();let ok=true;try{await LS.states['tactics'](b);await b.settle(1200);}catch(e){ok=false;}
+    const b=await L.launch({geo:L.geoKey(G(w,h)),name:'dsk149-tac'});await b.open();let ok=true;try{await LS.states['tactics'](b);await b.settle(1200);}catch(e){ok=false;}
     const m=await b.page.evaluate(()=>{const tb=(t)=>[...document.querySelectorAll('button')].find(x=>(x.innerText||'').trim()===t&&x.getBoundingClientRect().width>0);
       const a=tb('Tactics')||tb('🎯 Tactics'),s=tb('Strategy')||tb('♟ Strategy');const bars=[...document.querySelectorAll('button')].filter(x=>/^(🎯 )?Tactics$|^(♟ )?Strategy$/.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>0).map(x=>x.getBoundingClientRect());
       const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((x,y)=>y.width-x.width)[0];
@@ -97,13 +97,13 @@ L.run(async()=>{
     if(ok)await oneMenu(b,tag);
     L.say(b.errs.length===0,tag+': TC-R225 zero app errors (Tactics)',b.errs.slice(0,3));await b.close();}
   for(const [w,h] of [[1280,720],[1440,900],[761,375]]){const tag=w+'x'+h;
-    const b=await L.launch({geo:G(w,h),name:'dsk149-tac1'});await b.open();let ok=true;try{await LS.states['tactics'](b);await b.settle(1200);}catch(e){ok=false;}
+    const b=await L.launch({geo:L.geoKey(G(w,h)),name:'dsk149-tac1'});await b.open();let ok=true;try{await LS.states['tactics'](b);await b.settle(1200);}catch(e){ok=false;}
     L.say(ok,tag+': TC-R225k PRECONDITION Tactics & strategy is up sideways',null);if(ok)await oneMenu(b,tag);
     L.say(b.errs.length===0,tag+': TC-R225k zero app errors (Tactics)',b.errs.slice(0,3));await b.close();}
   if(process.env.CT_149_TAC_ONLY)return;
   // (b)(c) the lesson column
   for(const [w,h] of [...LAP,[1920,970]]){const tag=w+'x'+h;
-    const b=await L.launch({geo:G(w,h),name:'dsk149-les'});await b.open();
+    const b=await L.launch({geo:L.geoKey(G(w,h)),name:'dsk149-les'});await b.open();
     for(const st of ['demo-end','practice-m0']){let ok=true;try{await LS.states[st](b);await b.settle(1200);}catch(e){ok=false;}
       const m=await rail(b);L.say(ok&&!!m,tag+' '+st+': TC-R225 PRECONDITION the sideways lesson is up, its column found',m);if(!m)continue;
       if(h<900){L.say(m.over<=1,tag+' '+st+': TC-R225b the column beside the board does not scroll ('+m.over+'px over)',m);
@@ -118,7 +118,7 @@ L.run(async()=>{
   // and menu buttons (found by their aria-labels) end at least 6px above the first bordered box of the lesson column (the note box), wherever
   // the two overlap across; and no '☰' glyph is painted anywhere but inside a menu button (the checker saw a faint one above Home).
   for(const [w,h] of [[1280,620],[1366,700],[1100,800],[1440,900]]){const tag=w+'x'+h;
-    const b=await L.launch({geo:G(w,h),name:'dsk149-corner'});await b.open();
+    const b=await L.launch({geo:L.geoKey(G(w,h)),name:'dsk149-corner'});await b.open();
     for(const st of ['demo-end','practice-m0']){let ok=true;try{await LS.states[st](b);await b.settle(1000);}catch(e){ok=false;}
       const m=await b.page.evaluate(()=>{const bt=[...document.querySelectorAll('button')].filter(x=>/^(Home|Menu and settings)$/.test(x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().width>0).map(x=>x.getBoundingClientRect());
         const col=document.querySelector('.ctside');if(!col||!bt.length)return null;
@@ -140,7 +140,7 @@ L.run(async()=>{
   // column, cut to the column's own clip (its top and bottom), must not meet a corner button; and its denominator first (both buttons
   // and the column found, the column scrolled - a column at scroll 0 cannot show this defect). The stray menu glyph is re-asked here.
   for(const [w,h] of [[667,375],[761,375],[844,390],[932,430]]){const tag=w+'x'+h;
-    const b=await L.launch({geo:G(w,h),name:'dsk149-phone-side'});await b.open();let ok=true;
+    const b=await L.launch({geo:L.geoKey(G(w,h)),name:'dsk149-phone-side'});await b.open();let ok=true;
     try{await LS.states['practice-m0'](b);await b.settle(1000);}catch(e){ok=false;}
     // TC-R225n [#550 helper lessons, the sideways 'Your move' prompt]: 'Now I'll try it' sits below the column's fold here, so reaching it
     // scrolls the column (the drive's tap does, as a finger would); practice must still OPEN on its prompt. Read before anything else scrolls.
@@ -168,7 +168,7 @@ L.run(async()=>{
     L.say(b.errs.length===0,tag+': TC-R225m zero app errors',b.errs.slice(0,3));await b.close();}
   // (d) the Review More sheet, (e) the Review corner slot
   for(const [w,h] of [...LAP,[1920,970],['kunal761']]){const ph=typeof w==='string'&&isPhone(w);const tag=ph?w:w+'x'+h;
-    const b=await L.launch({geo:ph?w:G(w,h),name:'dsk149-rev',store:{ct_pool:'3'}});await b.open();let ok=true;
+    const b=await L.launch({geo:L.geoKey(ph?w:G(w,h)),name:'dsk149-rev',store:{ct_pool:'3'}});await b.open();let ok=true;
     try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,6);await b.settle(900);}catch(e){ok=false;}
     L.say(ok,tag+': TC-R225 PRECONDITION the Opera Game is reviewed, ply 6');
     if(!ph){const c=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pbar-top"]');const m=document.querySelector('button[aria-label="Menu and settings"]');if(!t||!m)return null;return {bar:Math.round(t.getBoundingClientRect().right),menu:Math.round(m.getBoundingClientRect().left)};});
@@ -182,14 +182,14 @@ L.run(async()=>{
     L.say(b.errs.length===0,tag+': TC-R225 zero app errors (Review)',b.errs.slice(0,3));await b.close();}
   // (e) the corner slot in a game
   for(const [w,h] of [...ALL,[761,375]]){const tag=w+'x'+h;
-    const b=await L.launch({geo:G(w,h),name:'dsk149-play'});await b.open();
+    const b=await L.launch({geo:L.geoKey(G(w,h)),name:'dsk149-play'});await b.open();
     for(const st of ['cpu-4ply','pp-m0']){let ok=true;try{await P.states[st](b);await b.settle(900);}catch(e){ok=false;}
       const c=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pbar-top"]');const hm=document.querySelector('button[aria-label="Home"]');if(!t||!hm)return null;return {bar:Math.round(t.getBoundingClientRect().right*10)/10,home:Math.round(hm.getBoundingClientRect().left*10)/10};});
       L.say(ok&&!!c,tag+' '+st+': TC-R225 PRECONDITION the sideways game is up, its top bar and Home button found',c);
       if(c)L.say(c.bar<=c.home-4,tag+' '+st+': TC-R225f the top player bar ends at least 4px before the anchored Home button (bar '+c.bar+', Home '+c.home+')',c);}
     L.say(b.errs.length===0,tag+': TC-R225 zero app errors (Play)',b.errs.slice(0,3));await b.close();}
   // (f) the dead band at square
-  { const b=await L.launch({geo:G(1100,1000),name:'dsk149-band'});await b.open();let ok=true;try{await P.states['cpu-4ply'](b);await b.settle(900);}catch(e){ok=false;}
+  { const b=await L.launch({geo:L.geoKey(G(1100,1000)),name:'dsk149-band'});await b.open();let ok=true;try{await P.states['cpu-4ply'](b);await b.settle(900);}catch(e){ok=false;}
     const side=()=>b.page.evaluate(()=>{const r=document.querySelector('.ctside');return !!r&&getComputedStyle(r).display==='flex';});
     const seq=[];for(const [w,h] of [[1100,1000],[990,1000],[900,1000],[1010,1000],[1100,1000]]){await b.page.setViewportSize({width:w,height:h});await b.settle(700);seq.push([w+'x'+h,await side()]);}
     L.say(ok&&seq[0][1]===true&&seq[2][1]===false,'TC-R225 PRECONDITION a game against the computer is sideways at 1100x1000 and upright at 900x1000 ('+JSON.stringify(seq)+')',seq);

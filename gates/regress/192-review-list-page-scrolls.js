@@ -76,7 +76,7 @@ function read(){
 L.run(async()=>{
   for(const g0 of GEOS){const geo=/^\d+x\d+$/.test(g0)?{w:+g0.split('x')[0],h:+g0.split('x')[1],safe:''}:g0;
     const gn=L.geoIs(g0,375,761)?'375x761':L.geoIs(g0,320,568)?'320x568':g0;
-    const b=await L.launch({geo,dev:false,name:'g192-'+gn,store:STORE});await b.open();let ok=true;
+    const b=await L.launch({geo:L.geoKey(geo),dev:false,name:'g192-'+gn,store:STORE});await b.open();let ok=true;
     // TC-R437 [#553 B3, SPD-06]: every animation frame from the tap until 3 s later, the number of game rows drawn (a rAF loop installed BEFORE
     // the tap; rows found by data-ct="game-row", which the tree before carries too, so the control reads the same way).
     await b.page.evaluate(()=>{window.__g437=[];const t0=performance.now();const f=()=>{window.__g437.push(document.querySelectorAll('[data-ct="game-row"]').length);if(performance.now()-t0<3000)requestAnimationFrame(f);};requestAnimationFrame(f);});

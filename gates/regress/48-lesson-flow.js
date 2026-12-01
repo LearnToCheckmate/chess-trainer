@@ -497,7 +497,7 @@ L.run(async()=>{
 
   // ══ A. THE DEMO PHASE ════════════════════════════════════════════════════════════════════════════════
   {
-    const b=await L.launch({geo,name:'lesson-flow-demo-'+geo});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'lesson-flow-demo-'+geo});await b.open();
     L.note(geo+': bundle stamp in the page = '+(await b.stamp()));
     await D.states['demo-m0'](b);
 
@@ -666,7 +666,7 @@ L.run(async()=>{
 
   // ══ B. THE LONG NOTE - the overflow boundary and the way out of it ═══════════════════════════════════
   {
-    const b=await L.launch({geo,name:'lesson-flow-longnote-'+geo});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'lesson-flow-longnote-'+geo});await b.open();
     await D.states['longnote'](b);          // Endgames → Back-Rank Mate, ply 1: the longest 1-ply note
     const n=await note(b);
     const before=await b.metrics();
@@ -697,7 +697,7 @@ L.run(async()=>{
 
   // ══ C. PRACTICE ═════════════════════════════════════════════════════════════════════════════════════
   {
-    const b=await L.launch({geo,name:'lesson-flow-practice-'+geo});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'lesson-flow-practice-'+geo});await b.open();
     await D.states['practice-m0'](b);
     await ctlSweep(b,geo,'practice-m0');
 
@@ -890,7 +890,7 @@ L.run(async()=>{
            : geo==='320x520' ? {w:320,h:520,safe:'',label:'320x520 = narrow AND short: the worst case of both rows'}
            : geo==='320x540' ? {w:320,h:540,safe:'',label:'320x540 = inside the overflow band, not at its floor'} : geo;
    const vw = typeof g==='object' ? g.w : L.GEOS[g].w;
-   const b=await L.launch({geo:g,name:'lesson-flow-wideshort-'+geo});await b.open();
+   const b=await L.launch({geo:L.geoKey(g),name:'lesson-flow-wideshort-'+geo});await b.open();
    L.note(geo+': bundle stamp in the page = '+(await b.stamp()));
    await D.states['practice-m0'](b);
    /* CONTROLLED, #410, with a one-line trial bundle: chess.jsx:6161's demo label keyed back to `vp.w<NARROW`
@@ -1507,7 +1507,7 @@ L.run(async()=>{
  const FLIP_NEEDED_WIDE=244.77;   // the same row above rowNarrow: +18.00 of horizontal padding, measured
  SKIP=null;
  for(const geo of ['kunal730','390']){
-   const b=await L.launch({geo,name:'lesson-flip-wide-'+geo});await b.open();
+   const b=await L.launch({geo:L.geoKey(geo),name:'lesson-flip-wide-'+geo});await b.open();
    L.note(geo+': bundle stamp in the page = '+(await b.stamp()));
    await D.states['demo-m0'](b);
    await b.settle(400);
@@ -1536,7 +1536,7 @@ L.run(async()=>{
  // to leave a row byte-identical to the row at move 0. Preconditions first, each its own line: the practice line really completed
  // (the Complete! note is on screen), then the slot names a next lesson, is not cut, and the tap opens THAT lesson.
  for(const geo of ['kunal730','se']){
-   const b=await L.launch({geo,name:'lesson-next-'+geo});await b.open();
+   const b=await L.launch({geo:L.geoKey(geo),name:'lesson-next-'+geo});await b.open();
    let ok=true;try{await D.states['practice-complete'](b);await b.settle(800);}catch(e){ok=false;}
    const done=await b.page.evaluate(()=>/Complete!/.test(document.body.innerText||''));
    L.say(ok&&done,geo+': TC-LS-036 PRECONDITION the practice line was played to its end and the Complete! note is on screen',{ok,done});
@@ -1562,7 +1562,7 @@ L.run(async()=>{
  // SAYS WHAT A HINT COSTS, AND A CLEAN FIRST RUN BANKS A DAY. A fresh store (no ct_hintprefs, no ct_learnprog), so the default is
  // what is read. The hint itself is unchanged and is not re-tested here.
  for(const geo of ['kunal730','se']){
-   const b=await L.launch({geo,name:'lesson-warn-'+geo,store:{}});await b.open();
+   const b=await L.launch({geo:L.geoKey(geo),name:'lesson-warn-'+geo,store:{}});await b.open();
    let ok=true;try{await D.states['practice-m0'](b);await b.settle(600);}catch(e){ok=false;}
    const st=await b.page.evaluate(()=>{const h=document.querySelector('button[aria-label="Hints"]');const w=document.querySelector('[data-ct="lesson-hint-warn"]');
      let hp=null;try{hp=localStorage.getItem('ct_hintprefs');}catch(e){}
@@ -1618,7 +1618,7 @@ L.run(async()=>{
  // taller than the screen): the cap was 100vh, so the card ran 0..375 over the status bar and the home indicator.
  {
    const g={w:730,h:375,safe:'51,31',label:'730x375 insets 51,31'};
-   const b=await L.launch({geo:g,name:'lesson-intro-cap'});await b.open();
+   const b=await L.launch({geo:L.geoKey(g),name:'lesson-intro-cap'});await b.open();
    let ok=true;try{await D.states['intro'](b);await b.settle(700);}catch(e){ok=false;}
    const r=await b.page.evaluate(()=>{const o=[...document.querySelectorAll('div')].find(d=>getComputedStyle(d).zIndex==='472');if(!o)return null;const p=o.firstElementChild;const q=p.getBoundingClientRect();return {top:q.top,bottom:q.bottom,vh:innerHeight,sh:p.scrollHeight,ch:p.clientHeight};});
    L.say(ok&&!!r&&r.sh>r.ch,'730x375 insets: TC-R77 PRECONDITION the intro card is up and its cap BINDS (content '+(r&&r.sh)+' > box '+(r&&r.ch)+'), so this is the state the job is about',r);
@@ -1636,7 +1636,7 @@ L.run(async()=>{
  // and the side column is railed, with the try-it control at 663..707 against 320. And TC-R78b/c widen the one-control check
  // to the job's whole prescription: every control in the action row, at the six portrait geometries and both landscape ones.
  for(const g of [{w:956,h:440,safe:'',label:'956x440'},{w:568,h:320,safe:'',label:'568x320'}]){
-   const n=g.w+'x'+g.h;const b=await L.launch({geo:g,name:'lesson-railmore-'+n});await b.open();
+   const n=g.w+'x'+g.h;const b=await L.launch({geo:L.geoKey(g),name:'lesson-railmore-'+n});await b.open();
    let ok=true;try{await D.states['demo-end'](b);await b.settle(1500);}catch(e){ok=false;}
    const rd=()=>b.page.evaluate(()=>{const t=[...document.querySelectorAll('button')].find(x=>/try it/i.test(x.innerText||''));const m=document.querySelector('[data-ct="rail-more"]');const q=t&&t.getBoundingClientRect();const mq=m&&m.getBoundingClientRect();
      const h=m&&document.elementFromPoint(mq.left+mq.width/2,mq.top+mq.height/2);return {tryBot:q?q.bottom:null,vh:innerHeight,more:!!m,moreOn:!!mq&&mq.top>=0&&mq.bottom<=innerHeight,moreSelf:!!(m&&h&&(h===m||m.contains(h)))};});
@@ -1683,7 +1683,7 @@ L.run(async()=>{
  // Analyze and Copy must lie inside the viewport and hit-test to itself at its centre (not under the bottom bar). Measured on the
  // #549 trial bundle: lowest is Copy at 566 of 679 (375x679) and 461 of 568 (320x568).
  for(const geo of ['kunal761','kunal730','kunal','se','390','430']){
-   const b=await L.launch({geo,name:'lesson-actrow-'+geo});await b.open();
+   const b=await L.launch({geo:L.geoKey(geo),name:'lesson-actrow-'+geo});await b.open();
    let ok=true;try{await D.states['demo-end'](b);await b.settle(1200);}catch(e){ok=false;}
    const r=await b.page.evaluate(()=>{const RES=[/try it/i,innerHeight<700?/^More for this lesson$/:/Other lines|Flip/i,/Analyze$/,/Copy/];   /* #550 re-keyed (formatting audit FMT-A-05, Kunal's pick 12 Nov; a42): on a short phone Now I'll try it is a bar button and Other lines is behind the bar's ⋯ */const vis=[...document.querySelectorAll('button')].filter(x=>{const q=x.getBoundingClientRect();return q.width>2&&q.height>2;});
      return {vh:innerHeight,c:RES.map(re=>{const x=vis.find(y=>re.test((y.innerText||'').trim())||re.test((y.getAttribute('aria-label')||'').trim().split(' ')[0])||re.test((y.getAttribute('aria-label')||'').trim()));   /* #550 a6: Analyze and Copy are icon-only, named by aria-label */if(!x)return {re:String(re),found:false};const q=x.getBoundingClientRect();const e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);
@@ -1695,7 +1695,7 @@ L.run(async()=>{
  // TC-LS-039 (US-R83), #547 item (124): 'NOW I'LL TRY IT' MOVES NOTHING. Pre-fix the practice progress strip (4px + the column's 8px
  // gap) existed only in practice: at 375x730 the MOVES head and Analyze dropped 12px; at 320x568 the board shrank 270.9 -> 254.9.
  for(const geo of ['kunal730','se']){
-   const b=await L.launch({geo,name:'lesson-try-still-'+geo});await b.open();
+   const b=await L.launch({geo:L.geoKey(geo),name:'lesson-try-still-'+geo});await b.open();
    const rd=()=>b.page.evaluate(()=>{const gs=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width);const g=gs[0]&&gs[0].getBoundingClientRect();
      const head=[...document.querySelectorAll('div,span')].find(e=>e.children.length===0&&/^MOVES$/i.test((e.innerText||'').trim()));const an=[...document.querySelectorAll('button')].find(x=>/Analyze$/.test((x.innerText||'').trim())||/^Analyze/.test(x.getAttribute('aria-label')||''));   // #550 a6: icon-only, named by aria-label
      const r=n=>n?Math.round(n.getBoundingClientRect().top*10)/10:null;return {bw:g?Math.round(g.width*10)/10:null,bt:g?Math.round(g.top*10)/10:null,bb:g?g.bottom:null,head:r(head),an:r(an)};});
@@ -1711,7 +1711,7 @@ L.run(async()=>{
  // TC-LS-040 (US-R84), #547 item (125): FIRING COPY MOVES NOTHING ELSE IN THE ROW. Pre-fix the right-anchored chip became
  // '✓ Copied!', grew 28px leftwards, and slid Analyze from under the finger (375x730: Analyze 261.6..323 -> 233.6..294.9).
  for(const geo of ['kunal730','se']){
-   const b=await L.launch({geo,name:'lesson-copy-still-'+geo});await b.open();
+   const b=await L.launch({geo:L.geoKey(geo),name:'lesson-copy-still-'+geo});await b.open();
    const rd=()=>b.page.evaluate(()=>{const f=s=>{const e=document.querySelector('[data-ct="'+s+'"]');if(!e)return null;const r=(e.querySelector('span')||e).getBoundingClientRect();return [Math.round(r.left*10)/10,Math.round(r.right*10)/10];};
      const cp=document.querySelector('[data-ct="moves-copy"]');return {an:f('moves-analyze'),cp:f('moves-copy'),said:cp?(cp.innerText||'').replace(/\s+/g,' ').trim():null,vw:innerWidth,vh:innerHeight};});
    let ok=true;try{await D.states['demo-end'](b);await b.settle(800);}catch(e){ok=false;}
@@ -1727,7 +1727,7 @@ L.run(async()=>{
  // flag, so wrong move -> Try again -> finish read 'Flawless · this line is Learned ✓' and stored a learned day in ct_learnprog.
  // The clean run still banking is TC-LS-037's half; this is the other.
  for(const geo of ['kunal730']){
-   const b=await L.launch({geo,name:'lesson-tryagain-miss-'+geo});await b.open();
+   const b=await L.launch({geo:L.geoKey(geo),name:'lesson-tryagain-miss-'+geo});await b.open();
    let ok=true;try{await D.states['practice-wrong'](b);await b.settle(500);}catch(e){ok=false;}
    const w0=await D.noteText(b);
    if(!L.say(ok&&/isn.t the line|Not the book move|The book move is|Try again\./ /* #550 HEX-T-12 */.test(w0||''),geo+': TC-LS-041 PRECONDITION a wrong move was played and the note says so',{note:w0})){await b.close();continue;}

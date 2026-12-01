@@ -253,7 +253,7 @@ function forcingKind(fen,uci){
 const FORCING_HINT=/forcing|\bcheck|captur|material to be taken|ends the game|promot|closer to the end|uncover/i;
 L.run(async()=>{
   // ===== PHASE 1: THE CAPTURE. A real review, by the app, into localStorage. =============================
-  const b=await L.launch({geo:{w:375,h:730,safe:''},name:'drill-explain',store:ACCT});await b.open();
+  const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'drill-explain',store:ACCT});await b.open();
   const stamp=await b.stamp();L.note('bundle on the page: '+stamp);
   L.note('GEOMETRIES THIS RUN: '+GEOS.map(g=>g.n).join(', ')+(process.env.CT_GEO51?('   *** NARROWED by CT_GEO51='+process.env.CT_GEO51+' - this run does NOT cover the full sweep ***'):'   (full sweep)'));
   L.note('SPLIT: content assertions run at '+CONTENT_GEO+' only (no viewport term in the sentence); B6/B7/B8 (the FIT) run at every geometry above.');
@@ -411,7 +411,7 @@ L.run(async()=>{
   if(N>0){
     const legacy={...mis[0]};delete legacy.why;delete legacy.hint;
     legacy.ts=1600000000000;legacy.played=String(mis[0].played||'');legacy.last=mis[0].last||null;
-    const b2=await L.launch({geo:{w:375,h:730,safe:''},name:'drill-explain-merge',store:{...ACCT,ct_mymistakes:[legacy]}});await b2.open();
+    const b2=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'drill-explain-merge',store:{...ACCT,ct_mymistakes:[legacy]}});await b2.open();
     L.note('PHASE 1B seeded a legacy row: fen='+String(legacy.fen).slice(0,40)+'...  why=<STRIPPED>  hint=<STRIPPED>  ts='+legacy.ts);
     await b2.tile('Review');await b2.settle(700);
     await b2.page.locator('[data-ct="game-row"]').first().click();
@@ -469,7 +469,7 @@ L.run(async()=>{
     const seen=[],hints=[];const isC=(g.content===true);let quietN=0;
     for(let i=0;i<N;i++){
       // ONE entry seeded, so the drill opens on it: deterministic, and no 'solved before' carry-over.
-      const c=await L.launch({geo:{w:g.w,h:g.h,safe:''},name:'drill-'+g.n.replace(/\s+/g,'_')+'-'+i,store:{ct_mymistakes:[_graded(mis[i])],ct_pool:'3'}});await c.open();
+      const c=await L.launch({geo:L.geoKey({w:g.w,h:g.h,safe:''}),name:'drill-'+g.n.replace(/\s+/g,'_')+'-'+i,store:{ct_mymistakes:[_graded(mis[i])],ct_pool:'3'}});await c.open();
       await c.tile('Review');await c.settle(700);
       const r=await drillSolve(c,mis[i]);
       if(!r.box){L.say(false,'TC-R16 B0['+(i+1)+'] '+g.n+' the verdict box was not on screen after solving - nothing to measure');await c.close();continue;}
@@ -533,7 +533,7 @@ L.run(async()=>{
   // (precondition), the review must actually finish (precondition), and then neither pool may gain a row.
   {
     const ID='cc:dukekarlcountisouard99';
-    const c=await L.launch({geo:{w:375,h:730,safe:''},name:'drill-not-mine',store:{...ACCT,ct_acctmine:{[ID]:false},ct_mymistakes:[],ct_mybrilliancies:[]}});await c.open();
+    const c=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'drill-not-mine',store:{...ACCT,ct_acctmine:{[ID]:false},ct_mymistakes:[],ct_mybrilliancies:[]}});await c.open();
     await c.tile('Review');await c.settle(700);
     const chip=await c.page.evaluate(()=>{const e=document.querySelector('[data-ct="acct-mine"]');return e?{t:(e.innerText||'').trim(),p:e.getAttribute('aria-pressed')}:null;});
     L.say(!!chip&&chip.t==='not mine'&&chip.p==='false','TC-R74 PRECONDITION the account chip reads "not mine" - the switch the player sets is on screen, and set',chip);

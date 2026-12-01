@@ -41,7 +41,7 @@ L.run(async()=>{
   for(const [geo,tag] of GEOS){
     const shot={};
     for(const st of ['train','train-hint','train-fail','train-step1','train-solved']){
-      const b=await L.launch({geo,name:'msg140'});await b.open();let ok=true;try{await Z.states[st](b);}catch(e){ok=false;L.note(tag+' '+st+': '+String(e).slice(0,120));}await b.settle(250);
+      const b=await L.launch({geo:L.geoKey(geo),name:'msg140'});await b.open();let ok=true;try{await Z.states[st](b);}catch(e){ok=false;L.note(tag+' '+st+': '+String(e).slice(0,120));}await b.settle(250);
       shot[st]=ok?await snap(b):null;
       if(st==='train-fail'&&ok){await b.page.waitForTimeout(3500);shot['train-fail-later']=await snap(b);}
       L.say(b.errs.length===0,tag+': TC-R216 '+st+' zero app errors',b.errs.slice(0,3));await b.close();}
@@ -65,7 +65,7 @@ L.run(async()=>{
   // the mistakes drill: the same rule, on a seeded card (marked already re-graded, so the a41 pass leaves it)
   const card={fen:'r5k1/3r1p1p/3p2pP/pp1Pp3/4R3/5N2/Pn3PP1/1R4K1 b - - 0 1',uci:'b2a4',label:'Mistake',played:'Nd3',ts:1791000000000,last:null,wc:{g:'Mistake',drop:20}};
   for(const [geo,tag] of GEOS){
-    const b=await L.launch({geo,name:'msg140d',store:{ct_mymistakes:[card],ct_pool:'3'}});await b.open();let ok=true;
+    const b=await L.launch({geo:L.geoKey(geo),name:'msg140d',store:{ct_mymistakes:[card],ct_pool:'3'}});await b.open();let ok=true;
     try{await b.tile('Review');await b.settle(900);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(700);}catch(e){ok=false;}
     const s0=ok?await snap(b):null;L.say(!!s0&&!!s0.board,tag+': TC-R216 PRECONDITION the mistakes drill opened with a board',s0&&s0.board);
     const steps=[['hint',async()=>{const h=b.page.locator('button[aria-label="Hint"]:visible');if(await h.count())await h.first().click({timeout:4000});await b.settle(700);}],

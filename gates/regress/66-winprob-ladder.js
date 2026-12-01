@@ -291,7 +291,7 @@ L.run(async()=>{
   const B_WORKERS={};
   const blockB=async(pool,sfx)=>{
   const say=(ok,m,d)=>L.say(ok,m+sfx,d), note=(m)=>L.note(m+sfx);
-  const b=await L.launch({geo:{w:375,h:730},name:'winprob-ladder-pool'+pool,store:{ct_pool:pool}});
+  const b=await L.launch({geo:L.geoKey({w:375,h:730}),name:'winprob-ladder-pool'+pool,store:{ct_pool:pool}});
   // Count the Workers the page constructs (gate 41's method, #545 item (50)), so the pool-1 column is PROVED to be a
   // different configuration rather than assumed from the store key.
   await b.page.addInitScript(()=>{const Wk=window.Worker;let n=0;window.__ctWorkers=()=>n;
@@ -391,7 +391,7 @@ L.run(async()=>{
     {id:'E1',want:'Mistake',ply:17,pgn:'[Event "#545 mate rung Mistake"]\n[White "W"]\n[Black "B"]\n[Result "0-1"]\n\n1. a4 e5 2. Ra3 Bxa3 3. b3 Bb4 4. Nh3 d5 5. Ng5 Qxg5 6. Bb2 a6 7. Bxe5 Qxe5 8. f3 Qg5 9. g4 Qh4# 0-1'},
     {id:'E2',want:'Inaccuracy',ply:29,pgn:'[Event "#545 mate rung Inaccuracy"]\n[White "W"]\n[Black "B"]\n[Result "0-1"]\n\n1. a4 e5 2. Ra3 Bxa3 3. b3 Bb4 4. Nh3 d5 5. Ng5 Qxg5 6. Bb2 a6 7. Bxe5 Qxe5 8. Nc3 Qg5 9. Ne4 dxe4 10. f3 Nf6 11. c3 Bd6 12. Qc2 O-O 13. Qd1 Nc6 14. c4 Re8 15. g4 Qh4# 0-1'}];
   for(const g of RUNGS){
-    const e=await L.launch({geo:{w:375,h:730},name:'winprob-rung-'+g.id,store:{ct_pool:'3'}});
+    const e=await L.launch({geo:L.geoKey({w:375,h:730}),name:'winprob-rung-'+g.id,store:{ct_pool:'3'}});
     await e.open(); await e.home(); await e.tile('Review');
     await e.page.locator('textarea').first().fill(g.pgn);
     await e.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
@@ -448,7 +448,7 @@ L.run(async()=>{
     let h=5381;const ks=F_SANS.join(' ')+'|sf18c';for(let i=0;i<ks.length;i++)h=((h<<5)+h+ks.charCodeAt(i))>>>0;
     const key='g'+h.toString(36)+'-'+N;
     const nul=n=>new Array(n).fill(null);
-    const f=await L.launch({geo:{w:375,h:730},name:'winprob-bands'+(_g2pass?'':'-g1'),store:{...(_g2pass?{}:{ct_grades2:'0'}),ct_pool:'3',ct_evalcache:JSON.stringify({[key]:{evW,ev2W:nul(N+1),bU:nul(N),aU:nul(N),at:1}})}});
+    const f=await L.launch({geo:L.geoKey({w:375,h:730}),name:'winprob-bands'+(_g2pass?'':'-g1'),store:{...(_g2pass?{}:{ct_grades2:'0'}),ct_pool:'3',ct_evalcache:JSON.stringify({[key]:{evW,ev2W:nul(N+1),bU:nul(N),aU:nul(N),at:1}})}});
     await f.open(); await f.home(); await f.settle(2500); await f.tile('Review');
     await f.page.locator('textarea').first().fill(pg);
     await f.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});

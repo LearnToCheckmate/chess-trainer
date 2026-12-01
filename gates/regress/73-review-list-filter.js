@@ -479,7 +479,7 @@ function mkTap(b,READ){
   // ══ BLOCK A. THE SHIPPED SCREEN'S OWN DEFECT, keyed on nothing this build added, so it runs on both
   //    bundles and its red on the shipped bundle is evidence rather than a missing selector.
   {
-    const b=await L.launch({geo:GEO,store:STORE,name:'A-silent-filter'});
+    const b=await L.launch({geo:L.geoKey(GEO),store:STORE,name:'A-silent-filter'});
     await b.open(); await b.tile('Review'); await b.settle(1200); await openF(b);
     const base=await READ(b);
     L.say(base.rows===7,'A1 the seven seeded games are listed before any filtering',{rows:base.rows,opps:base.opps.length});
@@ -507,7 +507,7 @@ function mkTap(b,READ){
 
   // ══ BLOCK B. THE NEW CHIPS. Not controlled by the shipped bundle - see the header.
   {
-    const b=await L.launch({geo:GEO,store:STORE,name:'B-chips'});
+    const b=await L.launch({geo:L.geoKey(GEO),store:STORE,name:'B-chips'});
     await b.open(); await b.tile('Review'); await b.settle(1200); await openF(b);
     const base=await READ(b);
     L.say(base.filFound,'B0 a filter row is on screen at 7 games',{found:base.filFound,chips:base.chips.length});
@@ -632,7 +632,7 @@ function mkTap(b,READ){
   // ══ BLOCK C. THE HONESTY OF A FILTER OVER A PARTLY COMPUTED TALLY. This is the block that exists because
   //    the obvious implementation of this feature reproduces the complaint that opened the job.
   {
-    const b=await L.launch({geo:GEO,store:STORE,name:'C-coverage'});
+    const b=await L.launch({geo:L.geoKey(GEO),store:STORE,name:'C-coverage'});
     await b.open(); await b.tile('Review'); await b.settle(1200); await openF(b);
     const base=await READ(b);
     L.say(!base.ungFound,'C0 with no grade filter on, no coverage line is shown (it is not noise on the default screen)',{line:base.ungraded});
@@ -858,7 +858,7 @@ function mkTap(b,READ){
   {
     const A=[G[0],G[1]].map(row), Bv=G.slice(2).map(row);   // alpha 2, beta 5 -> 7 loaded, over the threshold
     const T2={};[...A,...Bv].forEach(g=>{T2[g.src+':'+g.date+':'+g.white+':'+g.black]={bril:0,great:1,inacc:0,mist:0,blun:(g.black==='opp5'?2:0),src:'est',gv:GV_NOW};/* #550: stamped current, as block B's */});
-    const b=await L.launch({geo:GEO,name:'D-strand',store:{ct_ccuser:'',ct_liuser:'',
+    const b=await L.launch({geo:L.geoKey(GEO),name:'D-strand',store:{ct_ccuser:'',ct_liuser:'',
       ct_accts:['cc:alpha','cc:beta'],ct_acctgames:{'cc:alpha':A,'cc:beta':Bv},ct_gamestats:T2}});
     await b.open(); await b.tile('Review'); await b.settle(1200); await openF(b);
     const tapD=mkTap(b,READ);
@@ -967,7 +967,7 @@ function mkTap(b,READ){
   {
     const T3={};
     TALLYSTALE.forEach(([g,st])=>{T3[gk(g)]=st;});
-    const b=await L.launch({geo:GEO,name:'E-gradever',store:{ct_ccuser:'',ct_liuser:'',
+    const b=await L.launch({geo:L.geoKey(GEO),name:'E-gradever',store:{ct_ccuser:'',ct_liuser:'',
       ct_accts:['cc:alpha','cc:beta'],
       ct_acctgames:{'cc:alpha':G.slice(0,4).map(row),'cc:beta':G.slice(4).map(row)},
       ct_gamestats:T3}});
@@ -1075,7 +1075,7 @@ function mkTap(b,READ){
       const APPGV=(fin[K2b]||{}).gv;
       const SEED={};Object.keys(fin).forEach(k=>{SEED[k]={...fin[k]};});
       SEED[K2b]={bril:7,great:7,inacc:7,mist:7,blun:7,src:'est',gv:APPGV};
-      const b2=await L.launch({geo:GEO,name:'E-steady',store:{ct_ccuser:'',ct_liuser:'',
+      const b2=await L.launch({geo:L.geoKey(GEO),name:'E-steady',store:{ct_ccuser:'',ct_liuser:'',
         ct_accts:['cc:alpha','cc:beta'],
         ct_acctgames:{'cc:alpha':G.slice(0,4).map(row),'cc:beta':G.slice(4).map(row)},
         ct_gamestats:SEED}});
@@ -1107,7 +1107,7 @@ function mkTap(b,READ){
       TALLYSTALE.forEach(([g,st])=>{T4[gk(g)]={...st};});
       T4[gk(G[5])]={bril:0,great:1,inacc:0,mist:0,blun:1,src:'est',gv:999};  // never gradeable: no moves
       T4[gk(G[6])]={bril:0,great:1,inacc:0,mist:0,blun:0,src:'est'};          // unstamped => usable
-      const b3=await L.launch({geo:GEO,name:'E-coverage',store:{ct_ccuser:'',ct_liuser:'',
+      const b3=await L.launch({geo:L.geoKey(GEO),name:'E-coverage',store:{ct_ccuser:'',ct_liuser:'',
         ct_accts:['cc:alpha','cc:beta'],
         ct_acctgames:{'cc:alpha':G.slice(0,4).map(row),'cc:beta':G.slice(4).map(row)},
         ct_gamestats:T4}});
@@ -1241,7 +1241,7 @@ function mkTap(b,READ){
   {
     for(const gname of ['se','kunal730','kunal761']){
       const g=L.GEOS[gname];
-      const b=await L.launch({geo:g,store:STORE,name:'F-reserve-'+gname});
+      const b=await L.launch({geo:L.geoKey(g),store:STORE,name:'F-reserve-'+gname});
       await b.open(); await b.tile('Review'); await b.settle(1200); await openF(b);
       const tapF=mkTap(b,READ);
       const pre=await READ(b);
@@ -1350,7 +1350,7 @@ function mkTap(b,READ){
        falls rather than rises - said plainly because a falling assertion count normally means weakening. */
     for(const gname of ['kunal730','kunal761']){
       const g=L.GEOS[gname];
-      const b=await L.launch({geo:g,store:STORE4,name:'G-reserve4-'+gname});
+      const b=await L.launch({geo:L.geoKey(g),store:STORE4,name:'G-reserve4-'+gname});
       await b.open(); await b.tile('Review'); await b.settle(1200); await openF(b);
       const tapG=mkTap(b,READ);
       const pre=await READ(b);
@@ -1499,7 +1499,7 @@ function mkTap(b,READ){
   // list again, because a filter that survives the trip is the silently narrowed list the feature was built to cure.
   // Two arrivals first: the chip really narrowed the list, and we really left and came back.
   {
-    const b=await L.launch({geo:GEO,store:STORE,name:'R-per-visit'});
+    const b=await L.launch({geo:L.geoKey(GEO),store:STORE,name:'R-per-visit'});
     await b.open(); await b.tile('Review'); await b.settle(1200); await openF(b);
     const tap=mkTap(b,READ);
     const base=await READ(b);
@@ -1562,7 +1562,7 @@ function mkTap(b,READ){
    /* #550 item (72): the row HEIGHT half is an ASSERTION now (Kunal's B9C-LIST-TALLY: the brilliant pill below Won, so the counts keep to
       one line), and the case runs at 375x761 and 320x568 as well as 375x730 - the shipped bundle measured 78 -> 124 and 78 -> 140 there. */
    for(const geo of ['kunal730','kunal761','se']){
-   const b=await L.launch({geo,name:'r76-jump-'+geo,store:{ct_ccuser:'me',ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows},ct_pool:'3'}});await b.open();await b.tile('Review');
+   const b=await L.launch({geo:L.geoKey(geo),name:'r76-jump-'+geo,store:{ct_ccuser:'me',ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows},ct_pool:'3'}});await b.open();await b.tile('Review');
    const seen=[];for(let k=0;k<60;k++){const r=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="game-row"]');if(!e)return null;const q=e.getBoundingClientRect();
      const t=!!e.querySelector('[data-ct="gstat-est"],[data-ct="gstat-rev"]');return {top:Math.round(q.top),h:Math.round(q.height),tally:t};});if(r)seen.push(r);await b.page.waitForTimeout(150);}
    const pre=seen.filter(x=>!x.tally),post=seen.filter(x=>x.tally);
@@ -1595,7 +1595,7 @@ function mkTap(b,READ){
   // main has no marker at all, so the presence line reds there for the right reason. g1 (own bril 1) gets obril:1; g2 gets obril:0.
   {
     const T=JSON.parse(JSON.stringify(TALLY));T[gk(G[0])].obril=1;T[gk(G[1])].obril=0;
-    const b=await L.launch({geo:GEO,name:'G-oppbril',store:Object.assign({},STORE,{ct_gamestats:T})});
+    const b=await L.launch({geo:L.geoKey(GEO),name:'G-oppbril',store:Object.assign({},STORE,{ct_gamestats:T})});
     await b.open(); await b.tile('Review'); await b.settle(1200); await openF(b);
     const r=await b.page.evaluate(()=>{const rows=[...document.querySelectorAll('[data-ct="game-row"]')];
       return rows.map(x=>{const t=(x.innerText||'').replace(/\s+/g,' ');const m=[...x.querySelectorAll('[aria-label]')].filter(e=>/opponent played a brilliant/i.test(e.getAttribute('aria-label')));
@@ -1645,7 +1645,7 @@ function mkTap(b,READ){
   {const src=require('fs').readFileSync(require('path').join(__dirname,'20-review.js'),'utf8');const OPERA=eval(src.match(/^const PGN=(.*);$/m)[1]);
    const rows=[];for(let i=0;i<10;i++)rows.push({src:'cc',acct:'me',pgn:OPERA.replace('Morphy','me').replace('1858.11.02','2026.08.'+String(1+i).padStart(2,'0')).replace('Duke Karl / Count Isouard','opp'+i),white:'me',black:'opp'+i,wr:'win',tc:'blitz',date:1789000000000+i*1e6});
    for(const geo of ['kunal761','kunal']){
-    const b=await L.launch({geo,name:'I-tallied-fold-'+geo,store:{ct_ccuser:'',ct_liuser:'',ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows},ct_pool:'3'}});
+    const b=await L.launch({geo:L.geoKey(geo),name:'I-tallied-fold-'+geo,store:{ct_ccuser:'',ct_liuser:'',ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows},ct_pool:'3'}});
     await b.open();await b.tile('Review');
     const M=()=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="game-row"]');const q=e?e.getBoundingClientRect():null;
       const tb=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).position==='fixed'&&/Discover/.test(d.innerText||'')&&/Puzzles/.test(d.innerText||'')).map(d=>d.getBoundingClientRect().top).sort((a,c)=>c-a)[0];
@@ -1706,7 +1706,7 @@ function mkTap(b,READ){
    const H25='Abcdefghijklmnopqrstuvwxy';
    for(const geo of ['se','kunal761','w440']){
     const G=L.GEOS[geo],dim=G.w+'x'+G.h;
-    const b=await L.launch({geo,name:'r153-'+geo,store:RV.SEED});await b.open();await b.tile('Review');await b.settle(1200);
+    const b=await L.launch({geo:L.geoKey(geo),name:'r153-'+geo,store:RV.SEED});await b.open();await b.tile('Review');await b.settle(1200);
     const r=await b.page.evaluate((H25)=>{
       const full=(e)=>{if(!e)return null;const q=e.getBoundingClientRect();const rg=document.createRange();rg.selectNodeContents(e);const rs=[...rg.getClientRects()].filter(x=>x.width>0);
         const L0=Math.min(...rs.map(x=>x.left)),R0=Math.max(...rs.map(x=>x.right)),T0=Math.min(...rs.map(x=>x.top)),B0=Math.max(...rs.map(x=>x.bottom));
@@ -1745,7 +1745,7 @@ function mkTap(b,READ){
        inside that line's box or wholly out of it, never cut through; and both cards one height. */
     let s3=null;
     if(r.three){const A25='Zyxwvutsrqponmlkjihgfedcb';const D=Date.UTC(2026,8,30,12);const mk3=(w)=>({src:'li',acct:A25,white:w?A25:H25,black:w?H25:A25,wr:'win',tc:'correspondence',date:D-(w?0:86400000),pgn:'[White "'+(w?A25:H25)+'"]\n[Black "'+(w?H25:A25)+'"]\n[Result "1-0"]\n\n1. e4 e5 1-0'});
-      const b3=await L.launch({geo,name:'r153c3-'+geo,store:{ct_ccuser:'',ct_liuser:'',ct_accts:['li:'+A25],ct_acctgames:{['li:'+A25]:[mk3(true),mk3(false)]},ct_acctasked:{['li:'+A25]:1}}});await b3.open();await b3.tile('Review');await b3.settle(1200);
+      const b3=await L.launch({geo:L.geoKey(geo),name:'r153c3-'+geo,store:{ct_ccuser:'',ct_liuser:'',ct_accts:['li:'+A25],ct_acctgames:{['li:'+A25]:[mk3(true),mk3(false)]},ct_acctasked:{['li:'+A25]:1}}});await b3.open();await b3.tile('Review');await b3.settle(1200);
       s3=await b3.page.evaluate(([A25,H25])=>[...document.querySelectorAll('[data-ct="game-row"]')].map(row=>{const q1=(k)=>row.querySelector('[data-ct="'+k+'"]');const opp=q1('game-opp'),src=q1('game-src'),sub=q1('game-sub');if(!opp||!src||!sub)return {one:false,why:'a part is missing'};
         const rr=row.getBoundingClientRect(),inR=(x,b)=>x.left>=b.left-0.5&&x.right<=b.right+0.5&&x.top>=b.top-0.5&&x.bottom<=b.bottom+0.5;const st=getComputedStyle(opp);const oq=opp.getBoundingClientRect(),sr=src.getBoundingClientRect(),sq=sub.getBoundingClientRect();
         const oppOne=opp.textContent===H25&&oq.width>10&&oq.height<=24&&inR(oq,rr)&&(opp.scrollWidth<=opp.clientWidth||(st.textOverflow==='ellipsis'&&st.overflow==='hidden'));

@@ -24,7 +24,7 @@ const board=(b)=>b.page.evaluate(()=>{const bd=[...document.querySelectorAll('di
 L.run(async()=>{
   // A. a fresh store: the bar above, the board the full width, at his phone and two wider ones
   for(const geo of ['kunal761',{w:375,h:730,safe:'',label:'375x730'},{w:430,h:932,safe:'',label:'430x932'}]){
-    const b=await L.launch({geo,name:'r48-fresh',store:{ct_pool:'3'}});await b.open();let ok=true;
+    const b=await L.launch({geo:L.geoKey(geo),name:'r48-fresh',store:{ct_pool:'3'}});await b.open();let ok=true;
     try{await P.states['cpu-m0'](b);await b.settle(900);}catch(e){ok=false;}
     const r=await board(b);const g=typeof geo==='string'?geo:geo.label;
     L.say(ok&&r.w!==null,'TC-R198a '+g+' PRECONDITION a game against the computer is on screen with its board',r);
@@ -49,12 +49,12 @@ L.run(async()=>{
   // D. batch 13, q29 (reversing a35's short-portrait half): a short portrait screen has the bar ABOVE and the board the full width; landscape
   //    puts it on the board's right, upright, as a35 said
   for(const [g,want] of [[{w:320,h:568,safe:'',label:'320x568'},320],[{w:375,h:667,safe:'',label:'375x667'},375]]){
-    const b=await L.launch({geo:g,name:'r198-short',store:{ct_pool:'3'}});await b.open();let ok=true;try{await P.states['cpu-m0'](b);await b.settle(900);}catch(e){ok=false;}
+    const b=await L.launch({geo:L.geoKey(g),name:'r198-short',store:{ct_pool:'3'}});await b.open();let ok=true;try{await P.states['cpu-m0'](b);await b.settle(900);}catch(e){ok=false;}
     const r=await board(b);
     L.say(ok&&r.above&&!r.beside&&Math.abs(r.w-want)<=1,'TC-R198d '+g.label+' a short portrait screen has the bar ABOVE and the board the full width, '+want+' (batch 13, his q29; beside left 298 and 353): '+r.w,r);
     await b.close();}
   for(const g of [{w:761,h:375,safe:'',label:'761x375'},{w:730,h:375,safe:'',label:'730x375'}]){
-    const b=await L.launch({geo:g,name:'r198-land',store:{ct_pool:'3'}});await b.open();let ok=true;try{await P.states['cpu-m0'](b);await b.settle(900);}catch(e){ok=false;}
+    const b=await L.launch({geo:L.geoKey(g),name:'r198-land',store:{ct_pool:'3'}});await b.open();let ok=true;try{await P.states['cpu-m0'](b);await b.settle(900);}catch(e){ok=false;}
     const r=await b.page.evaluate(()=>{const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
       const v=document.querySelector('[data-ct="eval-bar-v"]'),h=document.querySelector('[data-ct="eval-bar-h"]');const q=v&&v.getBoundingClientRect();
       return {board:bd?[Math.round(bd.left),Math.round(bd.right)]:null,v:q?[Math.round(q.left),Math.round(q.right),Math.round(q.height)]:null,h:!!h,upright:!!q&&q.height>q.width,sw:document.documentElement.scrollWidth,vw:innerWidth};});

@@ -223,7 +223,7 @@ L.run(async()=>{
   // PHASE 1 [#549 item (21)]: the app captures the drill cards. Its own two assertions, so an empty harvest is a RED and never a quiet
   // "no drill states" (CLAUDE.md, "before asserting a property of a collection, assert the collection is non-empty").
   for(const [k,u,wr,key] of [['mistakes','dukekarlcountisouard99','loss','ct_mymistakes'],['brilliant','jsmiller1112','win','ct_mybrilliancies']]){
-    let got=[],err=null;const b=await L.launch({geo:{w:375,h:730,safe:''},name:'eb-capture-'+k,store:ACCT77(u,wr)});
+    let got=[],err=null;const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'eb-capture-'+k,store:ACCT77(u,wr)});
     try{await b.open();await b.tile('Review');await b.settle(700);
       await b.page.locator('[data-ct="game-row"]').first().click();
       await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(1200);
@@ -238,7 +238,7 @@ L.run(async()=>{
     const row={label,cs};
     for(const c of COLS){
       let m=null,err=null,ink=0,pm=null;
-      const b=await L.launch({geo:c.geo,store:Object.assign({ct_pool:'3'},typeof store==='function'?(store()||{}):store),name:'eb-'+label.replace(/ /g,'-')+'-'+c.n.split(' ')[0]});
+      const b=await L.launch({geo:L.geoKey(c.geo),store:Object.assign({ct_pool:'3'},typeof store==='function'?(store()||{}):store),name:'eb-'+label.replace(/ /g,'-')+'-'+c.n.split(' ')[0]});
       try{
         if(c.real){const cdp=await b.ctx.newCDPSession(b.page);await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:51,bottom:31,left:0,right:0}});}
         await b.open();

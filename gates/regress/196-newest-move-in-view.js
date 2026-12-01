@@ -66,7 +66,7 @@ const paintedOcc=async(b,flip)=>{const bd=await boardOf(b);if(!bd)return null;re
 // ── TC-R294..296: drill Analysis ──────────────────────────────────────────────────────────────────────────────────────────────────
 async function drill(G){
   const tag=G.tag;
-  const b=await L.launch({geo:G.geo,name:'g196-drill-'+tag,store:{ct_pool:'3',ct_mymistakes:[{fen:START,no:1,uci:'e2e4',label:'Mistake',ts:1791000000000,last:null,why:'the centre is open',hint:'take the centre'}]}});
+  const b=await L.launch({geo:L.geoKey(G.geo),name:'g196-drill-'+tag,store:{ct_pool:'3',ct_mymistakes:[{fen:START,no:1,uci:'e2e4',label:'Mistake',ts:1791000000000,last:null,why:'the centre is open',hint:'take the centre'}]}});
   await b.open();await b.tile('Review');await b.settle(700);
   let ok=true;try{await b.tapText(/find the move you missed/,{wait:1800});await b.move('e2','e4',900);await b.page.locator('[data-ct="drill-analyse"]').waitFor({state:'visible',timeout:15000});await b.tapCt('drill-analyse',1500);await b.page.locator('[data-ct="rev-row1"]').waitFor({state:'visible',timeout:10000});}catch(e){ok=false;}
   await b.settle(900);
@@ -159,7 +159,7 @@ const LISTS_SRC=`(want)=>{const inView=eval(${JSON.stringify(IN_VIEW_SRC)});cons
 
 // ── TC-R297 Pass & Play ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function play(G){
-  const tag=G.tag;const b=await L.launch({geo:G.geo,name:'g196-pp-'+tag,store:{ct_pool:'3'}});await b.open();
+  const tag=G.tag;const b=await L.launch({geo:L.geoKey(G.geo),name:'g196-pp-'+tag,store:{ct_pool:'3'}});await b.open();
   let ok=true;try{await P.states['pp-m0'](b);}catch(e){ok=false;}
   const sheet=await P.movesSheet(b);
   const lists=(want)=>b.page.evaluate((a)=>eval(a[0])(a[1]),[LISTS_SRC,want]);
@@ -188,7 +188,7 @@ async function play(G){
 
 // ── TC-R297 Review ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function review(G){
-  const tag=G.tag;const b=await L.launch({geo:G.geo,name:'g196-rev-'+tag,store:{ct_pool:'3'}});await b.open();
+  const tag=G.tag;const b=await L.launch({geo:L.geoKey(G.geo),name:'g196-rev-'+tag,store:{ct_pool:'3'}});await b.open();
   let ok=true;try{await R.importPgn(b,PGN,300000);await R.startReview(b);}catch(e){ok=false;}
   const cur=()=>b.page.evaluate((src)=>{const inView=eval(src);const s=document.querySelector('[data-mstrip]');if(!s)return null;const ch=[...s.querySelectorAll('span[role="button"]')];const c=ch.find(x=>/bold|700/.test(getComputedStyle(x).fontWeight));
     return {n:ch.length,idx:c?ch.indexOf(c):-1,san:c?(c.innerText||'').trim():null,view:c?inView(c):null};},IN_VIEW_SRC);

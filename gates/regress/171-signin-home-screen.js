@@ -56,7 +56,7 @@ export async function signOut(){A.currentUser=null;subs.forEach(cb=>cb(null));}
 export async function reauthenticateWithPopup(){} export async function deleteUser(){}
 `};
 async function launch(geo,mode,name){
-  const b=await L.launch({geo,name});
+  const b=await L.launch({geo:L.geoKey(geo),name});
   await b.ctx.route(u=>u.href.startsWith(GS),r=>{const f=r.request().url().slice(GS.length);const body=STUB[f];
     return body!=null?r.fulfill({status:200,contentType:'application/javascript',body}):r.abort();});
   await b.ctx.addInitScript((m)=>{if(m!=='standalone')return;try{Object.defineProperty(Navigator.prototype,'standalone',{configurable:true,get(){return true;}});}catch(e){}

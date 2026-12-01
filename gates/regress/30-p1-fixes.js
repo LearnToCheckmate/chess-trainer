@@ -13,7 +13,7 @@ const L=require('../lib');
 const gridSig=(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].find(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||''));if(!g)return '';return [...g.children].slice(0,64).map(c=>{const im=c.querySelector('img');return im?im.getAttribute('src').slice(-12):'';}).join('|');});
 L.run(async()=>{
   for(const geo of ['kunal','390']){
-    const b=await L.launch({geo,name:'p1-'+geo});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'p1-'+geo});await b.open();
     // A-04
     const hm=await b.rect('[data-ct="home-menu"]');
     L.say(!!hm&&hm.w>=40&&hm.h>=40,geo+': A-04 Home has a ☰ button of at least 40px',hm);
@@ -98,7 +98,7 @@ L.run(async()=>{
     await b.close();
   }
   // A-13 where it is real: a 640px-tall phone (at 375x679 the sheet fitted before the fix; at 320x568 it scrolls either way)
-  {const b=await L.launch({geo:{w:375,h:640,safe:'',label:'375x640'},name:'p1-640'});await b.open();await b.tile('Play');await b.tapText(/^Pass & Play$/);await b.settle(500);
+  {const b=await L.launch({geo:L.geoKey({w:375,h:640,safe:'',label:'375x640'}),name:'p1-640'});await b.open();await b.tile('Play');await b.tapText(/^Pass & Play$/);await b.settle(500);
    const ov=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="setup-sheet"]');const p=s&&s.parentElement;return p?Math.round(p.scrollHeight-p.clientHeight):null;});
    L.say(ov!==null&&ov<=0,'375x640: A-13 the Pass & Play setup sheet does not scroll (overflow '+ov+', was 16 on #372)');
    // TC-PL-044 (#547): item (1) put ' (src <12 hex>)' in the stamp; the line wrapped to two and A-13 above went 12 over. The line must stay ONE
