@@ -1,17 +1,49 @@
 {
  "job": "review-shows-the-best-three-lines-and-their-ideas-as-line-cards-2026-12-01",
- "about": "#554 (B3), his card 100 pick A in the reading that removes nothing: with the engine line on, Review's band holds three line cards for the position on screen (rank, first move, line of four to six moves, score, an idea sentence read off the line), the board shows numbered arrows, and a tap plays a line with the triangles and a note per move; the board keeps its width and top. Graded by gate 297 on the Opera game after 9...b5 at kunal761 and 320x568. NOT COVERED: the other reading (cards at every position) and his look; positions with fewer than three legal lines.",
+ "about": "#554 card 100 as his q19 C (seat B5, cards back on): on an upright phone Review shows three short line cards (rank, first move, score) at every position, engine line on or off - stacked 27px at 375x761, side by side in one 44 row at 320x568 - with the grade row and explanation in a sheet (the why chip or a tap on the current move); numbered arrows 1-3; a tap plays a line with the stepping triangles and its idea sentence; the board untouched. Graded by gate 305 (gate 297 re-keyed to C, restored under a new number) at kunal761 and 320x568. Breaks re-cut on the C tree with the same mutations. NOT COVERED: his look.",
  "gate": "gates/regress/305-review-best-three-lines-as-cards-q19c.js",
- "checks": ["^TC-R538[a-f] "],
+ "checks": [
+  "^TC-R538[a-f] "
+ ],
  "build": "always",
  "situations": [
-  {"name": "kunal761", "match": "^TC-R538[a-f] kunal761"},
-  {"name": "320x568", "match": "^TC-R538[a-f] se"}
+  {
+   "name": "kunal761",
+   "match": "^TC-R538[a-f] kunal761"
+  },
+  {
+   "name": "320x568",
+   "match": "^TC-R538[a-f] se"
+  }
  ],
  "breaks": [
-  {"name": "the-idea-is-written-by-hand", "patch": "breaks/297-the-idea-is-written-by-hand.diff", "why": "every card says the same invented sentence instead of reading its idea off its own line", "mustFailIn": ["kunal761", "320x568"]},
-  {"name": "the-arrows-carry-no-number", "patch": "breaks/297-the-arrows-carry-no-number.diff", "why": "the three arrows are drawn without their rank", "mustFailIn": ["kunal761", "320x568"]},
-  {"name": "the-line-never-reaches-the-board", "patch": "breaks/297-the-line-never-reaches-the-board.diff", "why": "a tap selects the card and steps its note, but the board never shows the line", "mustFailIn": ["kunal761", "320x568"]}
+  {
+   "name": "the-idea-is-written-by-hand",
+   "patch": "breaks/297-the-idea-is-written-by-hand.diff",
+   "why": "every card says the same invented sentence instead of reading its idea off its own line",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-arrows-carry-no-number",
+   "patch": "breaks/297-the-arrows-carry-no-number.diff",
+   "why": "the three arrows are drawn without their rank",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-line-never-reaches-the-board",
+   "patch": "breaks/297-the-line-never-reaches-the-board.diff",
+   "why": "a tap selects the card and steps its note, but the board never shows the line",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  }
  ],
  "timeoutSec": 1200
 }
