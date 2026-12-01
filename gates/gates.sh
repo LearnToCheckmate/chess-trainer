@@ -1907,6 +1907,12 @@ JS
   ctvl(){ printf 'gates.sh #554  bundle x  md5 0\nct environment: %s\nPASS a\nregression assertions (PASS lines): 1\nGATES GREEN #554\n' "$1" > "$ST_T/ctvl.log"; bash "$SG/verify-log.sh" "$ST_T/ctvl.log" 2>&1 | grep -c "launched with a CT_\* SCOPING variable set"; }
   st CT10-verify-log-refuses-a-full-log-launched-with-a-scoping-variable "$(ctvl 'CT_G15_ONLY=walk CT_APP=/x.js')" 1
   st CT11-and-does-not-refuse-one-launched-with-harness-variables-only "$(ctvl 'CT_APP=/x.js CT_RUNID=build__1')" 0
+  # CV1-CV3 [#554 B2, jobs/entry-two-the-coverage-ratchet-2026-10-10]: the coverage ratchet's own controls pass, the green line is
+  # withheld on COVFALL, and an absent register sets it.
+  st CV1-the-coverage-ratchet-selftest-is-green "$(node "$SG/coverage-ratchet.js" --selftest 2>&1 | tail -1 | grep -c ' 0 fail$')" 1
+  st CV2-a-narrowed-coverage-withholds-the-green-line "$(grep -c '^if \[ \$red -eq 0 \] && .* \[ -z "\${COVFALL:-}" \] && .*then echo "GATES GREEN' "$SF")" 1
+  st CV3-an-ABSENT-coverage-register-withholds-it-too "$(grep -c '^  COVFALL="NOREGISTER"; echo' "$SF")" 1
+  st CV4-the-real-register-holds-against-the-log-it-was-recorded-from "$(node "$SG/coverage-ratchet.js" check "$SG/coverage-pins.tsv" "$SG/../claude/agents/gatelogs/553c-all.log" >/dev/null 2>&1; echo $?)" 0
   st CT9-every-run-writes-the-ct-environment-line "$(grep -c '^echo "ct environment: \$(printf' "$SF")" 1
   echo "SELFTEST $st_p pass / $st_f fail"
   [ "$st_f" -eq 0 ] || exit 1
@@ -3579,10 +3585,29 @@ else
   ACFALL="NOREGISTER"
   echo "ASSERTION COUNT NOT CHECKED - gates/assertion-counts.tsv is absent, so this run is not a push gate (a register that could not be read is not a clearance)" | tee -a "$ALL"
 fi
+# #554 B2, jobs/entry-two-the-coverage-ratchet-2026-10-10 (parts 3 and 4): THE COVERAGE RATCHET. Every gate's COVERAGE line (gates/lib.js,
+# what launch() was handed) is held to its row in gates/coverage-pins.tsv: a gate that dropped a pinned geometry or configuration, a pinned
+# gate gone from the log, or a row that lost one against HEAD's committed register with no 'narrowed:' note withholds GATES GREEN, as
+# ACFALL does. Covering MORE is allowed and printed. gates/coverage-ratchet.js has the rules and its own controls (--selftest).
+COVREG="$G/coverage-pins.tsv"; COVFALL=""
+if [ -f "$COVREG" ]; then
+  COVFALL="$(node "$G/coverage-ratchet.js" check "$COVREG" "$ALL" 2>&1)" && COVFALL=""
+  COVCOMMIT="$(mktemp)"; if $GIT show HEAD:gates/coverage-pins.tsv > "$COVCOMMIT" 2>/dev/null; then
+    COVN="$(node "$G/coverage-ratchet.js" narrowed "$COVREG" "$COVCOMMIT" 2>&1)" || COVFALL="$(printf '%s\n%s' "$COVFALL" "${COVN:-narrowed check exit non-zero}" | sed '/^$/d')"; fi; rm -f "$COVCOMMIT"
+  if [ -n "$COVFALL" ]; then
+    echo "COVERAGE NARROWED - a gate visited less than gates/coverage-pins.tsv pins, or a row lost a geometry or configuration with no reason, so this run is not a push gate. If it is deliberate: node gates/coverage-ratchet.js record gates/coverage-pins.tsv <a green log> '#NNN' --narrow '<why>'" | tee -a "$ALL"
+    printf '%s\n' "$COVFALL" | sed 's/^/    /' | tee -a "$ALL"
+  else
+    COVW="$(node "$G/coverage-ratchet.js" check "$COVREG" "$ALL" --wider 2>/dev/null | grep -c '^WIDER' || true)"
+    echo "coverage: no gate below its row in gates/coverage-pins.tsv (${COVW:-0} wider than their row - allowed; pin with coverage-ratchet.js record)" | tee -a "$ALL"
+  fi
+else
+  COVFALL="NOREGISTER"; echo "COVERAGE NOT CHECKED - gates/coverage-pins.tsv is absent, so this run is not a push gate" | tee -a "$ALL"
+fi
 # #550, jobs/build-one-door-for-every-non-gate-check-2026-10-10 part (2b): the one door, on the full-suite path. See records_door
 # at the top of this file. Base is the merge-base with origin/main as read above, so the door judges exactly the commits this run
 # would push; RDFAIL withholds the verdict below exactly as ACFALL does.
 RDBASE=""; [ -n "$MAINSHA" ] && RDBASE="$($GIT merge-base "$MAINSHA" "$HEADSHA" 2>/dev/null || true)"
 RDFAIL=""; RDLINE="$(records_door "$G/records-gate.sh" "$RDBASE" "$HEADSHA" "$G/logs/$STEM-records-door.log")" || RDFAIL=1
 echo "$RDLINE" | tee -a "$ALL"
-if [ $red -eq 0 ] && [ "${HR_V:-}" != orphaned ] && [ -z "${ACFALL:-}" ] && [ -z "${RDFAIL:-}" ]; then echo "GATES GREEN $N" | tee -a "$ALL"; exit 0; else echo "GATES RED $N" | tee -a "$ALL"; exit 1; fi
+if [ $red -eq 0 ] && [ "${HR_V:-}" != orphaned ] && [ -z "${ACFALL:-}" ] && [ -z "${COVFALL:-}" ] && [ -z "${RDFAIL:-}" ]; then echo "GATES GREEN $N" | tee -a "$ALL"; exit 0; else echo "GATES RED $N" | tee -a "$ALL"; exit 1; fi
