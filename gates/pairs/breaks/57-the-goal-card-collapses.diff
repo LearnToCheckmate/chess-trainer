@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 02617ba8..1b4d5fcf 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14790,5 +14790,5 @@ function AppMain(){
+             `wh - safeTop - 8 - pzStackH - 62 - 26` (chess.jsx:2677), so pzStackH feeds the board size. */}
+         <div style={{width:'100%',position:'relative',boxSizing:'border-box',...((puzSolved&&!_pzS)?{paddingBottom:8+(vp.h<820?30:74)}:null)}}>
+-        <div style={{width:'100%',visibility:(puzSolved&&!_pzS)?'hidden':'visible',background:puzSolved?'rgba(123,216,143,.12)':'rgba(var(--acr),.1)',border:`1px solid ${puzSolved?'rgba(123,216,143,.4)':'rgba(var(--acr),.3)'}`,borderRadius:12,padding:(!wide&&vp.h<700)?'9px 12px':'12px 14px' /* #550 short upright (9 not 6: the solved verdict reuses this card's box, and gate 57 D measured a 150-character verdict 5px past its reserve at 6) - (jobs/short-upright-boards-sized-to-height): the board is sized to the height there, so every pixel the card gives back goes to the board */}}>
++        <div style={{width:'100%',display:(puzSolved&&!_pzS)?'none':undefined,visibility:'visible',background:puzSolved?'rgba(123,216,143,.12)':'rgba(var(--acr),.1)',border:`1px solid ${puzSolved?'rgba(123,216,143,.4)':'rgba(var(--acr),.3)'}`,borderRadius:12,padding:(!wide&&vp.h<700)?'9px 12px':'12px 14px' /* #550 short upright (9 not 6: the solved verdict reuses this card's box, and gate 57 D measured a 150-character verdict 5px past its reserve at 6) - (jobs/short-upright-boards-sized-to-height): the board is sized to the height there, so every pixel the card gives back goes to the board */}}>
+           <div style={{fontSize:'clamp(15px,3.8vw,17px)',fontWeight:800,color:'#fff',marginBottom:6}}>🎯 {p.goal}</div>
+           {!_pzS&&<div data-ct="pz-chips" style={{display:'flex',gap:6,flexWrap:'wrap'}}>

@@ -1,4 +1,5 @@
 // regress/57-pz-solved-explanation.js — TC-R20 / US-R17.
+// CONTROL-RECORD: d154baa4 2026-12-01 total=106 red=9 scope=env:CT_G57=375x761,390x844 how=#554 H3: the solved explanation moved to a fixed overlay over the board with the goal card still hidden and held (trial 9ae666910bd7, break 57-the-explanation-floats-over-the-board) - all four H3 lines red (box 441..551 and 489..599 against card 54..125) while H and H2 stay green; also D and the TC-R112 whole-lines lines, since the overlay is shorter than the reserved box
 //
 // WHY 57 AND NOT 55: this file was written as 55 and RENUMBERED TWICE in the same run - to 56, then to 57
 // when a THIRD run of that lane was found to have taken 56. The header below said 56 and the suite label, the
@@ -54,7 +55,9 @@ const Z=require('../drive/puzzles');
 // the seven geometries prompts/test-authoring names. 375x679 is the harness, not a phone, and is absent.
 const G7=[['320x568',{w:320,h:568,safe:''}],['360x640',{w:360,h:640,safe:''}],['375x667',{w:375,h:667,safe:''}],
           ['375x730 KUNAL',{w:375,h:730,safe:''}],['390x844',{w:390,h:844,safe:''}],['414x896',{w:414,h:896,safe:''}],
-          ['440x956',{w:440,h:956,safe:''}]];
+          ['440x956',{w:440,h:956,safe:''}],
+          ['375x761 KUNAL761',{w:375,h:761,safe:'51,31'}]];   /* #554 (jobs/two-of-us-r17s-clauses-are-decided-by-something-other-than-what-they-say-2026-09-29, the
+          orchestrator's 15 Nov gap item (2)): his phone, 375x761 with ct_safe 51,31 (R19), which G7 lacked; a tall route (height 700 and over) */
 
 // The verdict line, its RESERVED parent, and how much of the sentence is actually painted inside that parent.
 // Measurement rule 1: reachability is asserted with elementFromPoint on the visible area, never from docScrollY.
@@ -101,7 +104,7 @@ const goal=(b)=>b.page.evaluate(()=>{
   if(!e)return null; const card=e.parentElement, cr=card.getBoundingClientRect(), er=e.getBoundingClientRect();
   const cs=getComputedStyle(card);
   return {t:(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40), cardH:+cr.height.toFixed(2),
-    cardVis:cs.visibility, cardDisp:cs.display,
+    cardVis:cs.visibility, cardDisp:cs.display, cardRect:{t:+cr.top.toFixed(2),b:+cr.bottom.toFixed(2),l:+cr.left.toFixed(2),r:+cr.right.toFixed(2)},
     lineCW:e.clientWidth, lineSW:e.scrollWidth, lineH:+er.height.toFixed(2), lineSH:e.scrollHeight};
 });
 const pzTopH=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="pz-top"]');return e?+e.getBoundingClientRect().height.toFixed(2):null;});
@@ -164,7 +167,7 @@ L.run(async()=>{
       // narrower than the screen by design. That was a defect in the gate and it is recorded here rather
       // than smoothed over; the wrong figures are withdrawn.
       const WANTB={'320x568':320,'360x640':360,'375x667':375,   /* #550 a42 (run-answers build__1794388896663-a42): on a short upright phone the motif chips go behind the Hint and the notes are overlays, so the board is the full width; measured on t141 b35a3777 (was 277/333 on t139) */
-        '375x730 KUNAL':375,'390x844':390,'414x896':414,'440x956':440};
+        '375x730 KUNAL':375,'390x844':390,'414x896':414,'440x956':440,'375x761 KUNAL761':375};
       L.say(!!m1.board&&Math.abs(m1.board.w-WANTB[label])<0.6,
         tag+' A2: and it is the width this geometry measured on #427, not merely unchanged',{measured:m1.board&&m1.board.w,want:WANTB[label]});
 
@@ -206,6 +209,14 @@ L.run(async()=>{
         {branch:hGone?'gone':(hHeld?'hidden, holding '+g1.cardH+'px':(hIntact?'present and intact':'NEITHER')),before:g0,after:g1});
       L.say(!!g0&&!!g1&&g0.cardH>0&&Math.abs(g0.cardH-g1.cardH)<0.6&&Math.abs(t0-t1)<0.6, tag+' H2: two readings of the goal card - its height before the solve ('+(g0&&g0.cardH)+') equals its height after ('+(g1&&g1.cardH)+'), and pz-top keeps its height ('+t0+' -> '+t1+')',
         {before:g0&&g0.cardH,after:g1&&g1.cardH,t0,t1});
+      // #554 (jobs/two-of-us-r17s-clauses-are-decided-by-something-other-than-what-they-say-2026-09-29, the orchestrator's 15 Nov gap): US-R17's
+      // clause 'the room for it comes FROM THE GOAL CARD' was asserted by nothing - H2 reads the card's height and pz-top's, so a build that left
+      // the hidden card's space blank and painted the explanation over the board passed every line (checker control C2: 90/0 green). H3 reads the
+      // two boxes themselves: after the solve the reserved verdict box, located explicitly as [data-ct=pz-verdict-box], covers the hidden goal
+      // card's rect within 1px on every side. Tall route only: on a short phone (a42) the explanation is over the board by his ruling.
+      if(!_short){const vb=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="pz-verdict-box"]');if(!e)return null;const r=e.getBoundingClientRect();return {t:+r.top.toFixed(2),b:+r.bottom.toFixed(2),l:+r.left.toFixed(2),r:+r.right.toFixed(2)};});
+        const cr=g1&&g1.cardRect;
+        L.say(!!vb&&!!cr&&vb.t<=cr.t+1&&vb.b>=cr.b-1&&vb.l<=cr.l+1&&vb.r>=cr.r-1,tag+' H3: the explanation takes its room FROM THE GOAL CARD - the verdict box ('+(vb?vb.t+'..'+vb.b:'none')+') covers the hidden card\'s rect ('+(cr?cr.t+'..'+cr.b:'none')+') within 1px on every side',{box:vb,card:cr});}
       L.note(tag+'  pz-top height '+t0+' -> '+t1+'  (the space the explanation is given has to come from inside this column)');
       const gv=await giveable(b);
       L.note(tag+'  GOAL CARD, what it has to give: '+JSON.stringify(gv));
