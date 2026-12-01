@@ -26,6 +26,7 @@
 //  TC-R391 a review keeps running on another screen (Puzzles) and says so there: "Your review is ready" (rev-ready) appears on
 //          Puzzles, and its Open goes to the finished review (rev-summary).
 //  and zero app errors at each geometry.
+// CONTROL-RECORD: 1c91d737 2026-12-01 total=25 red=1 scope=trial:36e5e212e7b5 how=#554 n77, CT_G230_GEOS=kunal761: the tree before (the board follows anaCur, the group the pool finished last) - TC-R392's in-order line red (read 0,24,0,12,25,1,26,27,2,13,...: his recording's jumps), its denominator and first-move lines green. The fix 25/0 on trial 9f2fa950a2a7 (300 ms steps; at 600 ms TC-R386 saw 7 positions by 30 per cent)
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G230_GEOS||'kunal761,se').split(',');
 const LBL={kunal761:'375x761',se:'320x568'};

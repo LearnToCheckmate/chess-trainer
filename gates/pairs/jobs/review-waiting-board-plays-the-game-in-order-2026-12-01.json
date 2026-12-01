@@ -1,0 +1,14 @@
+{
+ "job": "review-waiting-board-plays-the-game-in-order-2026-12-01",
+ "about": "#554: the review waiting board plays the game from move 1 in order (TC-R392, pool of three at kunal761). NOT covered: the single-worker block's own lines (they ran before #554) and his phone's real pool size.",
+ "gate": "gates/regress/230-review-waiting-screen.js",
+ "checks": ["TC-R392 "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761-pool3", "env": {"CT_G230_GEOS": "kunal761"}}
+ ],
+ "breaks": [
+  {"name": "the-board-follows-the-last-group", "patch": "breaks/230-the-board-follows-the-last-group.diff", "why": "the waiting board reads anaCur again, the group the pool finished last, so it jumps", "mustFailIn": ["kunal761-pool3"]}
+ ],
+ "timeoutSec": 2400
+}
