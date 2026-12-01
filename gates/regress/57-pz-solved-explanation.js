@@ -79,6 +79,9 @@ const solved=(b)=>b.page.evaluate(()=>{
         const inside = cr.width>0 && cr.left>=br.left-0.5 && cr.right<=br.right+0.5 && cr.top>=br.top-0.5 && cr.bottom<=br.bottom+0.5;
         if(inside)painted++; else if(firstLost===null)firstLost=total;
       } return; }
+    /* #554 item 84 (his q2 pick A): a move's piece letter is drawn as the icon (span[data-san-piece]) and kept in the text at font size 0 - the
+       ICON is what is painted there, so it is measured as one character: its box inside the box */
+    if(n.nodeType===1&&n.hasAttribute&&n.hasAttribute('data-san-piece')){const cr=n.getBoundingClientRect();total++;const inside=cr.width>0&&cr.left>=br.left-0.5&&cr.right<=br.right+0.5&&cr.top>=br.top-0.5&&cr.bottom<=br.bottom+0.5;if(inside)painted++;else if(firstLost===null)firstLost=total;return;}
     for(const c of n.childNodes)walk(c); };
   walk(el);
   const cx=Math.round(Math.max(br.left,r.left)+Math.min(br.width,r.width)/2);
@@ -395,7 +398,7 @@ L.run(async()=>{
           const leaf=[...t.querySelectorAll('div,span')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^🎉/.test((d.innerText||'').trim())).pop();if(!leaf)return null;
           let box=leaf;while(box&&box!==t&&!/auto|scroll|hidden/.test(getComputedStyle(box).overflowY))box=box.parentElement;if(!box)box=t;
           box.scrollTop=0;const br=box.getBoundingClientRect();const txt=leaf.textContent;const s0=txt.indexOf('\u2b06');const s1=s0>=0?txt.indexOf('!',s0):-1;
-          let ink=0,painted=0;const n=leaf.firstChild;if(s0>=0&&s1>s0&&n&&n.nodeType===3){let off=s0;for(const cp of Array.from(txt.slice(s0,s1+1))){const len=cp.length;if(!/\s/.test(cp)){ink++;const rg=document.createRange();rg.setStart(n,off);rg.setEnd(n,off+len);const cr=rg.getBoundingClientRect();if(cr.width>0&&cr.left>=br.left-0.5&&cr.right<=br.right+0.5&&cr.top>=br.top-0.5&&cr.bottom<=br.bottom+0.5)painted++;}off+=len;}}
+          let ink=0,painted=0;const n=document.createTreeWalker(leaf,NodeFilter.SHOW_TEXT).nextNode();/* #554 item 84: the leaf's first TEXT node - a verdict that prints a move is wrapped in span[data-san], so firstChild is that span; the first text node still starts at textContent's 0 */if(s0>=0&&s1>s0&&n&&n.nodeType===3&&s1<n.data.length){let off=s0;for(const cp of Array.from(txt.slice(s0,s1+1))){const len=cp.length;if(!/\s/.test(cp)){ink++;const rg=document.createRange();rg.setStart(n,off);rg.setEnd(n,off+len);const cr=rg.getBoundingClientRect();if(cr.width>0&&cr.left>=br.left-0.5&&cr.right<=br.right+0.5&&cr.top>=br.top-0.5&&cr.bottom<=br.bottom+0.5)painted++;}off+=len;}}
           return {news:s0>=0?txt.slice(s0,s1+1):null,ink,painted,hidden:Math.round((box.scrollHeight-box.clientHeight)*10)/10,head:txt.slice(0,60)};});
         L.say(!!r&&!!r.news&&r.ink>0,'TC-R58 '+label+' DENOMINATOR the verdict carries the rank-up announcement and it has ink to count ('+(r&&r.ink)+' code points)',r);
         L.say(!!r&&r.ink>0&&r.painted===r.ink,'TC-R58 '+label+' every ink code point of the rank-up announcement is painted inside the verdict box ('+(r&&r.painted)+' of '+(r&&r.ink)+') - the news is not the part the box cuts',r);
