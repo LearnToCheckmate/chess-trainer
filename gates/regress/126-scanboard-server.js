@@ -54,7 +54,17 @@ L.run(async()=>{
    L.say(!('temperature' in gc)&&!('topP' in gc)&&!('topK' in gc),'TC-R202f and carries no sampling setting (no temperature, topP or topK), as the Gemini 3.8 migration notes say ('+JSON.stringify(Object.keys(gc))+')',gc);
    L.say(gc.responseMimeType==='application/json'&&!!gc.responseSchema,'TC-R202f and keeps the JSON reply and its schema',{mime:gc.responseMimeType,schema:!!gc.responseSchema});
    const src=require('fs').readFileSync(SRC,'utf8');const tm=/const GEMINI_TIMEOUT_MS = (\d+)/.exec(src);const ts=m.scanBoard.opts&&m.scanBoard.opts.timeoutSeconds;
-   L.say(!!tm&&+tm[1]===50000&&ts===60&&+tm[1]<ts*1000,'TC-R202f the model gets 50 seconds (it thinks before it answers), inside the function\'s own 60 ('+(tm&&tm[1])+'ms, timeoutSeconds '+ts+')',{tm:tm&&tm[1],ts});}
+   L.say(!!tm&&+tm[1]===120000&&ts===150&&+tm[1]+20000<=ts*1000,'TC-R202f the model gets two minutes (his ask of 27 Nov, #554; 50 s at #551), with 30 s of the function\'s own 150 left for the validation after it ('+(tm&&tm[1])+'ms, timeoutSeconds '+ts+')',{tm:tm&&tm[1],ts});
+   // TC-R202i [#554]: the APP's call waits longer than the function may run, so the app never gives up on a read the server is still
+   // making (Firebase's httpsCallable default is 70 s, under the new 150): index.html's own option, read from the file the app loads.
+   const ih=require('fs').readFileSync(require('path').join(__dirname,'..','..','index.html'),'utf8');const ct=/httpsCallable\(fns,'scanBoard',\{timeout:(\d+)\}\)/.exec(ih);
+   L.say(!!ct&&+ct[1]>=ts*1000+5000,'TC-R202i the app\'s scanBoard call waits '+(ct?ct[1]+' ms':'Firebase\'s default 70 s (no timeout option)')+', longer than the function\'s '+ts+' s',{appTimeout:ct&&+ct[1],ts});}
+  // TC-R202i [#554]: a read cut off at GEMINI_TIMEOUT_MS fails as deadline-exceeded with a sentence the app shows as written (it shows the
+  // server's own sentence since #554), not as the reader 'not answering'
+  {global.fetch=async(u,init)=>{const e=new Error('This operation was aborted');e.name='AbortError';throw e;};const a=await call(IMG);
+   L.say(!!a.e&&a.e.code==='deadline-exceeded'&&/two minutes/.test(a.e.message)&&/[.!?]$/.test(a.e.message),'TC-R202i a read the model has not finished in two minutes fails as deadline-exceeded and says so: "'+(a.e&&a.e.message)+'"',a.e&&{code:a.e.code,msg:a.e.message});
+   global.fetch=async()=>{throw new Error('ECONNRESET');};const b=await call(IMG);
+   L.say(!!b.e&&b.e.code==='internal'&&/not answering/.test(b.e.message),'TC-R202i ... while a dropped connection is still the reader not answering ("'+(b.e&&b.e.message)+'")',b.e&&{code:b.e.code,msg:b.e.message});}
   const FEN='rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR';const ANS=JSON.stringify({confident:true,fen:FEN,orientation:'white-bottom',reason:''});
   const replyParts=(parts)=>{global.fetch=async(u,init)=>{last={u,body:JSON.parse(init.body)};return {ok:true,json:async()=>({candidates:[{content:{parts}}]})};};};
   for(const [name,parts] of [['in one part',[{text:ANS}]],['split over three parts',[{text:ANS.slice(0,17)},{text:ANS.slice(17,40)},{text:ANS.slice(40)}]],

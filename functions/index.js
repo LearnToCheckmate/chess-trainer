@@ -174,7 +174,7 @@ const GEMINI_MODEL = "gemini-3.8-flash";
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/" +
   GEMINI_MODEL + ":generateContent";
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;   // the client caps its JPEG at 1024px/q0.85; this is the ceiling
-const GEMINI_TIMEOUT_MS = 50000;   // #551: under timeoutSeconds 60 below, with room for the validation after it
+const GEMINI_TIMEOUT_MS = 120000;   // #554 (his ask of 27 Nov: a read took about 40 s and others failed): two minutes for the model, under timeoutSeconds 150 below with room for the validation after it; the app's call waits 160 (index.html). Was 50000 inside 60 at #551.
 const SCAN_PER_DAY = 60;   // #550 SEC-12: 30 photos, read twice each
 
 // FEN validation lives in ./fen.js (R-BS-7: the validator lives in one place), which gate 27 requires in plain Node.
@@ -215,7 +215,7 @@ const SCAN_SCHEMA = {
 };
 
 exports.scanBoard = onCall(
-  {secrets: [GEMINI_API_KEY], region: "us-central1", maxInstances: 5, timeoutSeconds: 60, memory: "256MiB"},
+  {secrets: [GEMINI_API_KEY], region: "us-central1", maxInstances: 5, timeoutSeconds: 150, memory: "256MiB"},
   async (req) => {
     // The client's catch at chess.jsx:3593 tests e.message === "unauthenticated",
     // so the MESSAGE is load-bearing, not only the code. Do not reword it without
@@ -283,6 +283,8 @@ exports.scanBoard = onCall(
     } catch (e) {
       if (e instanceof HttpsError) throw e;
       logger.error("gemini call failed", e);
+      // #554: a read cut off at GEMINI_TIMEOUT_MS says so, in words the app shows as written (it shows the server's sentence since #554)
+      if (e && e.name === "AbortError") throw new HttpsError("deadline-exceeded", "The board reader took more than two minutes on this photo. Try again, or try a clearer photo.");
       throw new HttpsError("internal", "The board reader is not answering right now. Try again in a moment.");
     }
 

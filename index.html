@@ -434,7 +434,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._friendDecline=async function(reqId){ const u=auth.currentUser; if(!u) throw new Error('signin'); await deleteDoc(doc(db,'friendReqs',reqId)); };
       C._friendRemove=async function(fid){ const u=auth.currentUser; if(!u) throw new Error('signin'); await deleteDoc(doc(db,'friends',fid)); };
       // ---- Photo to board (calls a deployed Cloud Function 'scanBoard' that returns a FEN) ----
-      C._scanBoard=async function(imgB64){ const fns=getFunctions(app); const call=httpsCallable(fns,'scanBoard'); const r=await call({ image:imgB64 }); return (r&&r.data)||null; };
+      C._scanBoard=async function(imgB64){ const fns=getFunctions(app); const call=httpsCallable(fns,'scanBoard',{timeout:160000}); /* #554: waits as long as the function may run (150 s) plus room; Firebase's default is 70 s */ const r=await call({ image:imgB64 }); return (r&&r.data)||null; };
       // ---- Play nearby (opt-in, coarse location) ----
       C._nearbyJoin=async function(geo,name){ const u=auth.currentUser; if(!u) throw new Error('signin'); await setDoc(doc(db,'nearby',u.uid),{ uid:u.uid, name:(name||u.displayName||'Player'), geo:geo, at:Date.now() }); };
       C._nearbyLeave=async function(){ const u=auth.currentUser; if(!u) return; try{ await deleteDoc(doc(db,'nearby',u.uid)); }catch(e){} };

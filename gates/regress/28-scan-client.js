@@ -266,6 +266,14 @@ L.run(async()=>{
   L.say(!!r7.m&&GENERIC.test(r7.m),'TC-SC-050 a bare code word (internal) is not a sentence, so it keeps the generic line ("'+r7.m+'")',r7.m);
   const r8=await caseMsg(b3,'reject',{code:'functions/deadline-exceeded',message:'deadline-exceeded'});
   L.say(!!r8.m&&GENERIC.test(r8.m),'TC-SC-050 ... and so does deadline-exceeded ("'+r8.m+'")',r8.m);
+  // TC-SC-051 [#554, his ask of 27 Nov; jobs/scan-the-board-reader-waits-about-two-minutes-2026-12-01]: the reader may now take two
+  // minutes, so a read still going says so. The app's 20 s is shortened through its seam (window.__ctScanStillMs) so the gate does not wait
+  // 20 s; the call is HELD (never answers) so the read is genuinely still going.
+  await P.states['setup'](b3);await b3.settle(200);await signIn(b3);await b3.settle(250);await stub(b3,'hold',{fen:'8/8/8/8/8/8/8/8',ok:true});
+  await b3.page.evaluate(()=>{window.__ctScanStillMs=1500;});await feed(b3);await b3.settle(500);const s0=await msg(b3);await b3.page.waitForTimeout(1800);const s1=await msg(b3);
+  L.say(s0==='Reading the board…','TC-SC-051 PRECONDITION the held read first says "Reading the board…" ("'+s0+'")',s0);
+  L.say(!!s1&&/^Still reading the board… a photo can take up to two minutes\.$/.test(s1),'TC-SC-051 a read still going says so: "'+s1+'"',s1);
+  await b3.page.evaluate(()=>{try{window.__ctScanStillMs=undefined;window.__scan.release&&window.__scan.release();}catch(e){}});await b3.settle(600);
   await b3.close();
 
   // ── THE ANTAGONIST'S VETO, #408. UNBOUNDED SERVER TEXT WITH NO BREAK OPPORTUNITY. ──────────────────────────

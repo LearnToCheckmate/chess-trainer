@@ -6004,6 +6004,9 @@ function AppMain(){
   const playStartFenRef=useRef(null);   // #550 item (88): the FEN the game in play started from, or null for the initial position (set by fullReset)
   const [setupFromFEN,setSetupFromFEN]=useState(null); // when set, the next game starts from this position (e.g. "Play from here" in Review)
   const [scanBusy,setScanBusy]=useState(false);
+  /* #554, his ask of 27 Nov (jobs/scan-the-board-reader-waits-about-two-minutes-2026-12-01): the reader may now take up to two minutes, so
+     a read still going after 20 s says so instead of sitting on 'Reading the board…'. Only that line is replaced: any other message stands. */
+  useEffect(()=>{if(!scanBusy)return;const t=setTimeout(()=>{setScanMsg(m=>m==='Reading the board…'?'Still reading the board… a photo can take up to two minutes.':m);},window.__ctScanStillMs||20000);return()=>clearTimeout(t);},[scanBusy]);
   const [scanMsg,setScanMsg]=useState('');
   const [scanAsk,setScanAsk]=useState(null);   /* #549 item (67): {w,b} when the two readings of a scan disagree */
   /* batch 13, the scan steps (see scanGridOf): scanCheck is the Check the board screen and its two questions - {fen0,grid,flip,step,turn,side,sel};
