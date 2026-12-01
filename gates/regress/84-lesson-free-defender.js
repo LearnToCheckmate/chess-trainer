@@ -24,6 +24,7 @@
 //
 // CONTROLS: CT_APP trial bundles, one change each to chess.jsx; NC2 also runs its unit layer on the mutated source (CT_SRC). Baseline on
 // the shipped trial a943b81e0a47: 94 pass / 0 fail, twice.
+// CONTROL-RECORD: 4b6f9ddf 2026-12-01 total=100 red=21 scope=trial:fcb228ea9ec7 how=#554 item 116 (Q28), THE TREE BEFORE THE CHANGE: TC-LS-055's board top 48 and foot 55 / 102 red at kunal761, se and 390 in all three moments (18); TC-LS-077 red at all three (3) and ALSO RED ON THE FIX (97/3, trial ec85a531474c) - one king reply the driver did not predict, on both trees, so not this change's; left for the lead
 // CONTROL-RECORD: 8652829 2026-11-06 total=55 red=17 scope=trial:13835aeec175 how=startPractice sets the free run off (on:false&&...), so the lesson practises the script again - every TC-LS-055 move/strip/Bc4+/reply line red at all three sizes and TC-LS-056 red (Bf6 refused as "isn't the line", no mate, no loosening reached); the run stops early, hence total 55
 // CONTROL-RECORD: 8652829 2026-11-06 total=94 red=6 scope=trial:2457021b0763 how=freeNetVerdict's slack widened to K+30 and its lost-mate arm disabled (K<=-1), bundle and CT_SRC - TC-LS-054 looser x2 and lost-mate red, TC-LS-056 the loosening move (Kd7, mate 4 to none) ACCEPTED and the run's last three lines red
 // CONTROL-RECORD: f8fb292 2026-11-13 total=97 red=2 scope=trial:37af39a67536 how=#550 HEX-T-15: the branch tip bundle t0 (before the kept-move note and the named reply) - both TC-LS-063 lines red at kunal761 (no note after Be5 Kd7; the refusal names no reply); every TC-LS-054..056 line green
@@ -73,9 +74,13 @@ const learnDays=(b)=>b.page.evaluate(()=>{try{const p=JSON.parse(localStorage.ge
 async function pins(b,geo,when,demoW){
   const m=await b.metrics(),n=await note(b),f=await footer(b),r=await row(b);
   const sw=await b.page.evaluate(()=>document.documentElement.scrollWidth);
-  L.say(!!m.board&&near(m.board.top,92,1)&&(demoW==null||near(m.board.w,demoW,0.6)),'TC-LS-055 '+geo+' '+when+': the board top is 92'+(demoW==null?'':' and the board is the demo board\'s '+demoW+' wide (no jump into practice)'),m.board);
+  /* RE-PINNED [#554 item 116; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18, Q28]: the board starts at
+     48 under the 44 top row (Close and the name; the note box is under the moves line now), and the foot is the icon row, 55 tall, with the Lesson N
+     of M row under it at 700 tall and more, 102. */
+  L.say(!!m.board&&near(m.board.top,48,1)&&(demoW==null||near(m.board.w,demoW,0.6)),'TC-LS-055 '+geo+' '+when+': the board top is 48'+(demoW==null?'':' and the board is the demo board\'s '+demoW+' wide (no jump into practice)'),m.board);
   L.say(!!n&&near(n.h,75),'TC-LS-055 '+geo+' '+when+': the note box is 75 tall',n);
-  L.say(!!f&&near(f.h,61),'TC-LS-055 '+geo+' '+when+': the footer is 61 tall',f);
+  const _fh=(await b.page.evaluate(()=>innerHeight))<700?55:102;
+  L.say(!!f&&near(f.h,_fh),'TC-LS-055 '+geo+' '+when+': the footer is '+_fh+' tall',f);
   // At the mate "Try again" gives way to the finished-lesson button (as in every lesson), so three of the four remain.
   const want=/mate/.test(when)?['Flip board','Hints']:['Flip board','Hints','Try again'];   // #550 re-keyed (formatting audit FMT-A-05, Kunal's pick 12 Nov): one ⋯ per screen - the row's More actions went into the bar's ⋯ sheet
   L.say(r.map(x=>x.a).join()===want.join()&&r.every(x=>near(x.h,44)),'TC-LS-055 '+geo+' '+when+': the practice buttons ('+want.length+') are 44 tall',r);

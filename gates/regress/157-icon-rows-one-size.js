@@ -36,6 +36,8 @@
 // carrying ⟳ 💡 ↻), the kunal761 practice row (⟳ 💡 '↻ Try again'), and that slot at Complete! ('Next ›') and on a hints-on clean run
 // ('✓ Bank it'). Their tolerance is 1px (row.tol), the job's '~1px'; the four older rows keep 2.
 // CONTROL: CT_APP=<the tip before the change>.
+// CONTROL-RECORD: 4c12e6fb 2026-12-01 total=95 red=40 scope=trial:fcb228ea9ec7 how=#554 item 116 (Q28), THE TREE BEFORE THE CHANGE (aec6e635's chess.jsx): every re-pinned lesson row (lessondemo, lessonend, lessonplay, lessonfoot, lessondone) red at kunal761 and se on TC-IR-01, 02, 04 and 06 - no lesson-icon-row, the members not in one row; the other rows green; the fix 95/0 (trial 8da5e41f8b65)
+// CONTROL-RECORD: 4c12e6fb 2026-12-01 total=95 red=1 scope=trial:2194791d974f how=#554 item 116, the amber Now I'll try it with the colour emoji hand (before its dark-ink filter): TC-IR-02 se lessonend red (Try it 15x18 of ink beside Replay 19x20, spread 2 against 1); the fix 95/0 (trial 8da5e41f8b65)
 // CONTROL-RECORD: 01431d7 2026-11-13 total=45 red=7 scope=trial:8e19cb261a48 how=THE SUBJECT REMOVED: the branch tip before the change (Back ←, More at 21/19, ↺ and the arrows unscaled) - TC-IR-02 red on Review at kunal761 (← 14x6 vs ⋯ 18x3), the puzzle row (↺ 9x9), the solved row (› 4x6) and the drill row (‹ › 4x6, ↺ 14x12) at both geometries; se Review green (15 vs 16, see above)
 // CONTROL-RECORD: 9bed1b7 2026-11-14 total=99 red=13 scope=trial:9177a64af34a how=#550 helper lessons, THE SUBJECT REMOVED: the branch tip before the lesson glyphs were scaled (one 21px font in the footer, the practice row at 15px) - TC-IR-02 red on all seven lesson rows at kunal761 and six at se (✕ 12x12, ▶ 16x15, ⏸ 8x9, ⋯ 18x4, ⟳ 12x9, ↻ 10x9, › 4x6, ✓ 7x8 beside the chevrons' 15x19); the four older rows green; on beeca0a9f010 99/0
 // CONTROL-RECORD: d90f5fb 2026-11-14 total=114 red=6 scope=trial:9e6aa7f57110 how=#550 helper B, jobs/lesson-footer-icons-consistent (2) one component, THE SUBJECT REMOVED: 54ea2e1's tree, where the lesson practice row is inline btn() buttons - TC-IR-06 red on lessonrow, lessondone and lessonbank at kunal761 and on lessonfoot, lessondone and lessonbank at se (Flip, Hints and the third slot differ from the Review transport row's signature: a 1px border, a gradient and a drop shadow), the only reds; this tree (trial:d9cadd79e993, d90f5fb on 68451db) is 114 pass 0 fail
@@ -113,26 +115,28 @@ const ROWS={
   // buttons on trial f5fa39bac951 and the two ink scans (this gate's and the checker's) agree to the pixel; the box is the wrong one.
   // A member's 5th field names the only geometry it exists at: on a short phone (se) 'Now I'll try it' folds into the demo bar, and the
   // practice row folds into the footer (one bar), so the practice rows are two rows at kunal761 and one at se.
-  lessondemo:{tol:1,enter:b=>LS.states['demo-m0'](b),members:[['Close','[data-ct="lesson-footer"] button[aria-label="Close lesson"]','only'],['Back','[data-ct="lesson-footer"] button[aria-label="Back a move"]','only'],
-    ['Play','[data-ct="lesson-footer"] button[aria-label="Play or pause"]','only'],['Forward','[data-ct="lesson-footer"] button[aria-label="Forward a move"]','only'],
-    ['Try it','[data-ct="lesson-footer"] button[aria-label="Now I\'ll try it"]','only',null,'se'],['More','[data-ct="lesson-footer"] button[aria-label="More for this lesson"]','only']]},
-  lessonend:{tol:1,enter:b=>LS.states['demo-end'](b),members:[['Close','[data-ct="lesson-footer"] button[aria-label="Close lesson"]','only'],['Back','[data-ct="lesson-footer"] button[aria-label="Back a move"]','only'],
-    ['Replay','[data-ct="lesson-footer"] button[aria-label="Play or pause"]','only'],['Forward','[data-ct="lesson-footer"] button[aria-label="Forward a move"]','only'],
-    ['Try it','[data-ct="lesson-footer"] button[aria-label="Now I\'ll try it"]','only',null,'se'],['More','[data-ct="lesson-footer"] button[aria-label="More for this lesson"]','only']]},
+  // RE-PINNED [#554 item 116; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18, Q28]: on an upright
+  // phone the lesson's foot row is the demo's Now I'll try it, Back, Play, Forward, Flip, Analyze, More (Flip and Analyze only at 360 wide or more:
+  // at se they are rows in the More sheet) and practice's Flip, Hints, Try again (or Next or Bank it), Analyze, More - one row at every height,
+  // so the old separate practice row (lessonrow) is gone. The row is [data-ct="lesson-icon-row"] inside the fixed foot ([data-ct="lesson-footer"], which
+  // also holds the Lesson N of M row and its Next lesson triangle on a tall phone). Close left the row for the top-left corner (lesson-top), a row of one, so it is not a
+  // member here; its glyph is the RowIcon close at the row's ink size.
+  lessondemo:{tol:1,enter:b=>LS.states['demo-m0'](b),members:[['Try it','[data-ct="lesson-icon-row"] button[aria-label="Now I\'ll try it"]','only'],['Back','[data-ct="lesson-icon-row"] button[aria-label="Back a move"]','only'],
+    ['Play','[data-ct="lesson-icon-row"] button[aria-label="Play or pause"]','only'],['Forward','[data-ct="lesson-icon-row"] button[aria-label="Forward a move"]','only'],
+    ['Flip','[data-ct="lesson-icon-row"] button[aria-label="Flip board"]','only',null,'kunal761'],['Analyze','[data-ct="lesson-icon-row"] button[aria-label="Analyze this line"]','only',null,'kunal761'],['More','[data-ct="lesson-icon-row"] button[aria-label="More for this lesson"]','only']]},
+  lessonend:{tol:1,enter:b=>LS.states['demo-end'](b),members:[['Try it','[data-ct="lesson-icon-row"] button[aria-label="Now I\'ll try it"]','only'],['Back','[data-ct="lesson-icon-row"] button[aria-label="Back a move"]','only'],
+    ['Replay','[data-ct="lesson-icon-row"] button[aria-label="Play or pause"]','only'],['Forward','[data-ct="lesson-icon-row"] button[aria-label="Forward a move"]','only'],
+    ['Flip','[data-ct="lesson-icon-row"] button[aria-label="Flip board"]','only',null,'kunal761'],['Analyze','[data-ct="lesson-icon-row"] button[aria-label="Analyze this line"]','only',null,'kunal761'],['More','[data-ct="lesson-icon-row"] button[aria-label="More for this lesson"]','only']]},
   // while the demo plays the Play button carries ⏸ (painted 9x12 beside the others' 19 before it was scaled; probe on trial e664a9a2543b)
-  lessonplay:{tol:1,enter:async b=>{await LS.states['demo-m0'](b);await b.settle(400);await b.page.locator('[data-ct="lesson-footer"] button[aria-label="Play or pause"]').click();await b.page.waitForTimeout(150);
+  lessonplay:{tol:1,enter:async b=>{await LS.states['demo-m0'](b);await b.settle(400);await b.page.locator('[data-ct="lesson-icon-row"] button[aria-label="Play or pause"]').click();await b.page.waitForTimeout(150);
       /* #553 card 70: the pause is the blue circled pause (svg data-icon line-pause) now, no longer the ⏸ glyph; either reads as 'it is playing' */
-      const t=await b.page.locator('[data-ct="lesson-footer"] button[aria-label="Play or pause"]').evaluate(e=>(e.innerText||'')+'|'+[...e.querySelectorAll('[data-icon]')].map(x=>x.getAttribute('data-icon')).join(','));if(!/\u23F8|line-pause/.test(t))throw new Error('Play tapped and the button does not show the pause ('+t+')');},
-    members:[['Close','[data-ct="lesson-footer"] button[aria-label="Close lesson"]','only'],['Pause','[data-ct="lesson-footer"] button[aria-label="Play or pause"]','only'],
-      ['More','[data-ct="lesson-footer"] button[aria-label="More for this lesson"]','only']]},
-  lessonfoot:{tol:1,enter:b=>LS.states['practice-m0'](b),members:[['Close','[data-ct="lesson-footer"] button[aria-label="Close lesson"]','only'],
-    ['Flip','[data-ct="lesson-footer"] button[aria-label="Flip board"]','only',null,'se'],['Hints','[data-ct="lesson-footer"] button[aria-label="Hints"]','only',null,'se'],
-    ['Try again','[data-ct="lesson-footer"] button[aria-label="Try again"]','only',null,'se'],['More','[data-ct="lesson-footer"] button[aria-label="More for this lesson"]','only']]},
-  lessonrow:{tol:1,geo:'kunal761',enter:b=>LS.states['practice-m0'](b),members:[['Flip','button[aria-label="Flip board"]','only'],['Hints','button[aria-label="Hints"]','only'],
-    ['Try again','button[aria-label="Try again"]','only']]},
-  lessondone:{tol:1,enter:b=>LS.states['practice-complete'](b),members:[['Flip','button[aria-label="Flip board"]','only'],['Hints','button[aria-label="Hints"]','only'],
-    ['Next','button[aria-label^="Next lesson:"]','only'],
-    ['Close','[data-ct="lesson-footer"] button[aria-label="Close lesson"]','only',null,'se'],['More','[data-ct="lesson-footer"] button[aria-label="More for this lesson"]','only',null,'se']]},
+      const t=await b.page.locator('[data-ct="lesson-icon-row"] button[aria-label="Play or pause"]').evaluate(e=>(e.innerText||'')+'|'+[...e.querySelectorAll('[data-icon]')].map(x=>x.getAttribute('data-icon')).join(','));if(!/\u23F8|line-pause/.test(t))throw new Error('Play tapped and the button does not show the pause ('+t+')');},
+    members:[['Back','[data-ct="lesson-icon-row"] button[aria-label="Back a move"]','only'],['Pause','[data-ct="lesson-icon-row"] button[aria-label="Play or pause"]','only'],
+      ['More','[data-ct="lesson-icon-row"] button[aria-label="More for this lesson"]','only']]},
+  lessonfoot:{tol:1,enter:b=>LS.states['practice-m0'](b),members:[['Flip','[data-ct="lesson-icon-row"] button[aria-label="Flip board"]','only'],['Hints','[data-ct="lesson-icon-row"] button[aria-label="Hints"]','only'],
+    ['Try again','[data-ct="lesson-icon-row"] button[aria-label="Try again"]','only'],['Analyze','[data-ct="lesson-icon-row"] button[aria-label="Analyze this line"]','only'],['More','[data-ct="lesson-icon-row"] button[aria-label="More for this lesson"]','only']]},
+  lessondone:{tol:1,enter:b=>LS.states['practice-complete'](b),members:[['Flip','[data-ct="lesson-icon-row"] button[aria-label="Flip board"]','only'],['Hints','[data-ct="lesson-icon-row"] button[aria-label="Hints"]','only'],
+    ['Next','[data-ct="lesson-icon-row"] button[aria-label^="Next lesson:"]','only'],['More','[data-ct="lesson-icon-row"] button[aria-label="More for this lesson"]','only']]},
   // a clean run with Hints on offers '✓ Bank it' in the same slot (gate 111 TC-R191d's route: practice, Hints on at move 0, the Italian line)
   lessonbank:{tol:1,store:{ct_pool:'3'},enter:async b=>{await LS.states['practice-m0'](b);await LS.tapBtn(b,/^Hints$/,400);
       for(const [f,t] of [['e2','e4'],['g1','f3'],['f1','c4'],['c2','c3'],['d2','d3']]){await b.move(f,t,1100);if(/Complete!/.test((await LS.noteText(b))||''))break;}

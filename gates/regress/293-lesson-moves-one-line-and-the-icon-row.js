@@ -1,0 +1,116 @@
+'use strict';
+// gates/regress/293-lesson-moves-one-line-and-the-icon-row.js - LESSONS LAID OUT LIKE GAME REVIEW: CLOSE TOP LEFT BESIDE THE NAME, THE MOVES ON
+// ONE LINE UNDER THE BOARD (THE COMING MOVES GREYED), THE EXPLANATION, THE ICON ROW AT THE FOOT AND "LESSON N OF M" UNDER IT. TC-R534a..i.
+//
+// WHY [#554 item 116; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18, his pick on questions/Q28:
+// "I like the buttons. But they should be under the moves list like the other screens. And the moves list should just be one line" (about
+// 11:35pm EST Tue 17 Nov 2026) and "This is good." (11:41pm)]. Picture: claude/agents/desk/Q28-v3.png, the middle panel.
+// THE DECISIONS WIN WHERE THEY DIFFER FROM THE PICTURE (the orchestrator's ruling orchestrator-B15-Q8-RULING-2026-12-01): the lesson-switching
+// triangles are card 70's NavTri (hollow, with a bar, never blue), not the picture's blue ones; the row is icons only (his q1 pick A), so Now
+// I'll try it is the hand, its name in aria-label. AT 320 WIDE SEVEN 44px ICONS DO NOT FIT (7x44 + 6x6 + 16 = 360 > 320), so under 360 Flip
+// and Analyze are rows in the More sheet and the demo row is five icons; asserted here as the row's order at each width (TC-R534f).
+// WHAT IT ASSERTS, at kunal761 and se, Classic and Playful, in the Italian Game's demo at its start, at 2...Nc6 and at its end, and in practice:
+//  a  DENOMINATOR the state was reached (the note box names the ply) and every part of the screen exists;
+//  b  Close is the top-left control, beside the lesson's name, above the board, at least 44 wide;
+//  c  the order top to bottom: the top row, the board, the moves line, the explanation, the icon row, the Lesson N of M row (under 700 tall
+//     the count row is the More sheet's first row instead - the lead's ruling, the board is sacred - and is read there for g);
+//  d  the moves are ONE line: the line is at most 32 tall and every move in it shares one top - with, at the demo's end, the whole line
+//     (ten moves) in it and wider than the box (so a line allowed to wrap would wrap);
+//  e  the coming moves are greyed: in the demo the moves after the current one are drawn darker than the ones played, the current move is
+//     the note's move (2...Nc6 at ply 4); in practice no coming move is shown (the line is what he is asked for);
+//  f  the icon row, by name, in Q28's order, each at least 44x44 and on the screen;
+//  g  the count row reads "Lesson 1 of M" (M the openings), its previous-lesson triangle switched off, both triangles NavTri and not blue;
+//     its next triangle opens lesson 2 (a different name, "Lesson 2 of M") and the previous triangle then brings back the Italian Game;
+//  h  the board does not move between the demo and practice, and keeps the screen's width (375 at kunal761, 320 at se);
+//  i  zero app errors;
+//  k  Now I'll try it is the picture's amber (240,180,41) with dark ink, at least 4.5 to 1, in both skins - which also keeps Play the only blue
+//     control (card 70; the lead's ruling: it was the theme accent, blue in Classic).
+// Plus TC-R534j at kunal761 Classic: a gambit's lesson is the same screen (the count row names Gambits & Traps).
+// KNOW ITS LIMIT: it drives the Italian Game (and the King's Gambit for j); other lessons share the code path, not this gate's eyes. Sideways
+// lessons are not this layout and are not asserted here.
+// CONTROL-RECORD: 33b2b008 2026-12-01 total=134 red=121 scope=trial:fcb228ea9ec7 how=#554 item 116: THE TREE BEFORE THE CHANGE (aec6e635's chess.jsx, src cd337accb349: the note box above the board, Now I'll try it and Flip under it, the several-line MOVES box, Close in the foot, no count row) - TC-R534a..g red at both phones and both skins (no top row, no moves line, no count row; Close not first; the row's order), TC-R534j red; TC-R534h and TC-R534i green there, the board being 375 and 320 on that tree too, which is the lead's 'same board as today' check. The fix 134/0 (trial a07b4ad23cc8)
+// CONTROL-RECORD: aeb9b703 2026-12-01 total=146 red=133 scope=trial:fcb228ea9ec7 how=#554 item 116, the gate with TC-R534k: THE TREE BEFORE THE CHANGE (aec6e635's chess.jsx, src cd337accb349) - TC-R534a..g, j and k red at both phones and both skins (k: no Now I'll try it in the foot row at kunal761, the theme accent where it is); TC-R534h (board 375 and 320 there too), TC-R534i and practice's e green. The fix 146/0 (trial 342b36f71c61, the merge with 9e2fb486)
+const L=require('../lib');const D=require('../drive/lesson');const fs=require('fs'),path=require('path');
+const src=fs.readFileSync(process.env.CT_SRC||path.join(L.ROOT,'chess.jsx'),'utf8');
+const skinIdx=(key)=>{const a=src.indexOf('const SKINS=[');const keys=[...src.slice(a,src.indexOf('\n];',a)).matchAll(/\{ key:'([a-z]+)'/g)].map(m=>m[1]);return keys.indexOf(key);};
+const SKIN={classic:{store:{ct_skin:String(skinIdx('classic'))},pro:false},playful:{store:{ct_skin:String(skinIdx('playful'))},pro:true}};
+const DEMO7=["Now I'll try it",'Back a move','Play or pause','Forward a move','Flip board','Analyze this line','More for this lesson'];
+const DEMO5=["Now I'll try it",'Back a move','Play or pause','Forward a move','More for this lesson'];
+const PRAC=['Flip board','Hints','Try again','Analyze this line','More for this lesson'];
+const SHOTS=process.env.CT_Q116_SHOTS||'';
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return Math.round(((Math.max(x,y)+0.05)/(Math.min(x,y)+0.05))*100)/100;};
+const lum=(c)=>{const v=(String(c).match(/[\d.]+/g)||[]).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4));return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2];};
+const read=(b)=>b.page.evaluate(()=>{
+  const R=(e)=>{if(!e)return null;const r=e.getBoundingClientRect();return {t:Math.round(r.top*10)/10,b:Math.round(r.bottom*10)/10,l:Math.round(r.left*10)/10,r:Math.round(r.right*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10};};
+  const q=(s)=>document.querySelector(s);
+  const g=[...document.querySelectorAll('div')].find(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||''));
+  const line=q('[data-ct="lesson-moves-line"]');
+  const mv=line?[...line.querySelectorAll('[data-lm-ply]')].map(e=>{const r=e.getBoundingClientRect();return {k:+e.getAttribute('data-lm-ply'),st:e.getAttribute('data-lm-state'),san:(e.textContent||'').trim(),top:Math.round(r.top),color:getComputedStyle(e).color};}):[];
+  const row=q('[data-ct="lesson-icon-row"]');
+  const btns=row?[...row.querySelectorAll('button')].map(x=>({n:x.getAttribute('aria-label')||'',bg:getComputedStyle(x).backgroundColor,ink:getComputedStyle(x).color,...R(x)})):[];
+  const prev=q('[data-ct="lesson-prev-lesson"]'),next=q('[data-ct="lesson-next-lesson"]');const inFoot=!!q('[data-ct="lesson-footer"] [data-ct="lesson-count-row"]');
+  const tri=(e)=>{const s=e&&e.querySelector('svg[data-icon]');const p=s&&s.querySelector('polygon');return s?{icon:s.getAttribute('data-icon'),fill:p&&p.getAttribute('fill'),stroke:p&&p.getAttribute('stroke')}:null;};
+  const close=q('[data-ct="lesson-close"]');const ctrls=[...document.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(x).visibility!=='hidden';});
+  const firstCtl=ctrls.slice().sort((a,b2)=>{const A=a.getBoundingClientRect(),B=b2.getBoundingClientRect();return (Math.round(A.top/8)-Math.round(B.top/8))||(A.left-B.left);})[0];
+  return {vw:innerWidth,top:R(q('[data-ct="lesson-top"]')),name:(q('[data-ct="lesson-name"]')||{}).textContent||null,nameR:R(q('[data-ct="lesson-name"]')),close:R(close),closeLab:close&&close.getAttribute('aria-label'),firstIsClose:!!(firstCtl&&firstCtl===close),
+    board:R(g),line:R(line),lineSW:line?line.scrollWidth:0,lineCW:line?line.clientWidth:0,mv,note:R(q('[data-ct="lesson-note"]')),noteTxt:((q('[data-ct="lesson-note"]')||{}).innerText||'').trim().slice(0,60),
+    row:R(row),btns,inFoot,fold:innerHeight<700,count:R(q('[data-ct="lesson-count-row"]')),countTxt:((q('[data-ct="lesson-count"]')||{}).innerText||'').replace(/\s+/g,' ').trim(),
+    prev:prev?{dis:prev.disabled,lab:prev.getAttribute('aria-label'),tri:tri(prev),...R(prev)}:null,next:next?{dis:next.disabled,lab:next.getAttribute('aria-label'),tri:tri(next),...R(next)}:null};});
+const notePly=(t)=>{if(/Press Play/.test(t))return 0;const m=String(t).match(/^(\d+)(\.|…)\s*(\S+?)(:|$)/);return m?{p:m[2]==='.'?2*(+m[1])-1:2*(+m[1]),san:m[3]}:null;};
+const below=(a,b)=>!!(a&&b)&&b.t>=a.b-0.5;
+L.run(async()=>{
+  const GEOS=(process.env.CT_G293_GEO||'kunal761,se').split(','),SKS=(process.env.CT_G293_SKIN||'classic,playful').split(',');   // the pairs file runs one geometry and one skin per situation
+  for(const geo of GEOS)for(const sk of SKS){const K=SKIN[sk];
+    const b=await L.launch({geo,name:'293',store:K.store,pro:K.pro});const T=geo+' '+sk+' ';const boards={};
+    try{await b.open();
+      for(const st of ['demo-m0','demo-m4','demo-end','practice-m0']){let r=null,err=null;
+        try{await D.states[st](b);await b.settle(700);r=await read(b);}catch(e){err=String(e&&e.message||e).slice(0,140);}
+        const t=T+st+': ';const prac=st.startsWith('practice');
+        const np=r&&!prac?notePly(r.noteTxt):null;const wantP={'demo-m0':0,'demo-m4':4,'demo-end':10}[st];
+        const reached=!!r&&(prac?/Your move/.test(r.noteTxt):(wantP===0?np===0:(np&&np.p===wantP)));
+        L.say(reached&&!!(r.top&&r.board&&r.line&&r.note&&r.row&&(r.count||r.fold)),t+'TC-R534a DENOMINATOR the state was reached (note: '+(r&&r.noteTxt)+') and the top row, board, moves line, explanation, icon row and count row all exist'+(err?' '+err:''),r&&{top:!!r.top,board:!!r.board,line:!!r.line,note:!!r.note,row:!!r.row,count:!!r.count,fold:r.fold});
+        if(!r)continue;boards[st]=r.board;
+        if(SHOTS&&geo==='kunal761'&&sk==='classic'){try{await b.page.screenshot({path:path.join(SHOTS,'554-q116-'+st+'.png')});}catch(e){}}
+        L.say(!!r.close&&r.firstIsClose&&r.closeLab==='Close lesson'&&r.close.w>=44&&r.close.l<=12&&!!r.board&&r.close.b<=r.board.t+0.5&&!!r.nameR&&Math.abs((r.nameR.t+r.nameR.b)/2-(r.close.t+r.close.b)/2)<=4&&r.nameR.l>=r.close.r-0.5&&r.name==='Italian Game',
+          t+'TC-R534b Close is the top-left control (first: '+r.firstIsClose+', '+(r.close&&r.close.l+','+r.close.t+' '+r.close.w+'x'+r.close.h)+'), above the board, the name "'+r.name+'" beside it',{close:r.close,name:r.nameR});
+        L.say(below(r.top,r.board)&&below(r.board,r.line)&&below(r.line,r.note)&&below(r.note,r.row)&&(r.fold?(!r.count&&!r.inFoot):(r.inFoot&&below(r.row,r.count))),
+          t+'TC-R534c top to bottom: top row '+(r.top&&r.top.b)+' | board '+(r.board&&r.board.t+'-'+r.board.b)+' | moves line '+(r.line&&r.line.t+'-'+r.line.b)+' | explanation '+(r.note&&r.note.t+'-'+r.note.b)+' | icon row '+(r.row&&r.row.t+'-'+r.row.b)+' | count '+(r.count&&r.count.t));
+        const tops=[...new Set(r.mv.map(m=>m.top))];
+        L.say(!!r.line&&r.line.h<=32&&tops.length<=1,t+'TC-R534d the moves are ONE line ('+(r.line&&r.line.h)+'px tall, ceiling 32; '+r.mv.length+' moves on '+tops.length+' row(s))',{h:r.line&&r.line.h,tops});
+        if(st==='demo-end')L.say(r.mv.length===10&&r.lineSW>r.lineCW,t+'TC-R534d ... and at the end the whole line is in it ('+r.mv.length+' of 10 moves), wider than the box ('+r.lineSW+' > '+r.lineCW+'), so a line allowed to wrap would wrap here');
+        if(!prac){const cur=r.mv.filter(m=>m.st==='cur'),ahead=r.mv.filter(m=>m.st==='ahead'),past=r.mv.filter(m=>m.st==='past');
+          const wantAhead=10-wantP;const curOk=wantP===0?cur.length===0:(cur.length===1&&cur[0].k===wantP&&np&&cur[0].san===np.san);
+          const la=ahead.length?Math.max(...ahead.map(m=>lum(m.color))):0,lp=[...past,...cur].length?Math.min(...[...past,...cur].map(m=>lum(m.color))):1;
+          L.say(r.mv.length===10&&ahead.length===wantAhead&&curOk&&(ahead.length===0||lp>la*1.8),t+'TC-R534e the coming moves greyed: '+ahead.length+' of '+r.mv.length+' ahead (want '+wantAhead+'), the current move '+(cur[0]?cur[0].san+' at '+cur[0].k:'none')+' (the note: '+(np&&np.san)+'), played lum '+lp.toFixed(3)+' against ahead '+la.toFixed(3),{cur,ahead:ahead.length});}
+        else L.say(r.mv.every(m=>m.st!=='ahead'),t+'TC-R534e in practice no coming move is shown ('+r.mv.length+' moves, none ahead)');
+        const names=r.btns.map(x=>x.n);const want=prac?PRAC:(r.vw>=360?DEMO7:DEMO5);const ord=names.length===want.length&&want.every((w,i)=>names[i]===w);
+        const bad=r.btns.filter((x,i)=>x.w<44||x.h<44||x.l<-0.5||x.r>r.vw+0.5||(i>0&&x.l<r.btns[i-1].r-0.5));   // and none over the one before it (#554: the practice three once ran under Analyze)
+        L.say(ord&&bad.length===0,t+'TC-R534f the icon row in Q28\'s order ('+names.join(' | ')+'), each at least 44x44 on the screen, none over another ('+r.btns.map(x=>x.w+'x'+x.h).join(', ')+')',{want,bad});
+        // g: on a short phone (under 700 tall) the count row is the More sheet's first row (the board is sacred), so it is read there
+        if(r.fold){try{await b.page.click('[data-ct="lesson-footer"] button[aria-label="More for this lesson"]',{timeout:3000});await b.settle(500);const r2=await read(b);r.countTxt=r2.countTxt;r.prev=r2.prev;r.next=r2.next;
+          await b.page.mouse.click(8,8);await b.settle(400);}catch(e){L.note(t+'the More sheet: '+String(e).slice(0,120));}}
+        if(!prac){const h=r.btns.find(x=>x.n==="Now I'll try it");const cr=h?ratio(h.bg,h.ink):0;
+          L.say(!!h&&/^rgb\(240, 180, 41\)$/.test(h.bg)&&cr>=4.5,t+'TC-R534k Now I\'ll try it is the picture\'s amber with dark ink in every skin ('+(h&&h.bg)+' / '+(h&&h.ink)+', '+cr+':1, at least 4.5) - which also keeps Play the only blue (card 70)',h);}
+        const nT=r.next&&r.next.tri,pT=r.prev&&r.prev.tri;
+        L.say(/^Lesson 1 of \d{2,3}\b/.test(r.countTxt)&&/Openings/.test(r.countTxt)&&!!r.prev&&r.prev.dis&&!!r.next&&!r.next.dis&&/^Next lesson: /.test(r.next.lab||'')&&!!nT&&nT.icon==='nav-right'&&nT.fill==='none'&&/^#fff/i.test(nT.stroke||'')&&!!pT&&pT.icon==='nav-left'&&r.next.w>=44,
+          t+'TC-R534g ('+(r.fold?'in the More sheet, a short phone':'under the icon row')+') "'+r.countTxt+'", previous switched off ('+(r.prev&&r.prev.dis)+'), next "'+(r.next&&r.next.lab)+'", both NavTri, hollow and white ('+JSON.stringify(nT)+')');
+      }
+      // g: the triangles' targets
+      let a=null,c=null,e2=null;try{await D.states['demo-m0'](b);await b.settle(500);a=await read(b);if(a.fold){await b.page.click('[data-ct="lesson-footer"] button[aria-label="More for this lesson"]');await b.settle(500);a=await read(b);}await b.page.click('[data-ct="lesson-next-lesson"]');await b.settle(1200);
+        c=await read(b);
+        const gotIt=b.page.locator('button',{hasText:/^Got it/});if(await gotIt.count())await gotIt.first().click({timeout:3000});await b.settle(400);   // the next lesson opens with its intro card up, over the foot
+        if(c.fold){await b.page.click('[data-ct="lesson-footer"] button[aria-label="More for this lesson"]');await b.settle(500);c=await read(b);}
+        await b.page.click('[data-ct="lesson-prev-lesson"]',{timeout:3000});await b.settle(1200);e2=await read(b);
+        if(e2.fold){const gi2=b.page.locator('button',{hasText:/^Got it/});if(await gi2.count())await gi2.first().click({timeout:3000});await b.settle(400);await b.page.click('[data-ct="lesson-footer"] button[aria-label="More for this lesson"]');await b.settle(500);e2=await read(b);await b.page.mouse.click(8,8);await b.settle(300);}}catch(e){L.note(T+'triangles: '+String(e).slice(0,160));}
+      const M=a&&(a.countTxt.match(/of (\d+)/)||[])[1];
+      L.say(!!c&&c.name&&c.name!=='Italian Game'&&new RegExp('^Lesson 2 of '+M+'\\b').test(c.countTxt)&&c.prev&&!c.prev.dis,T+'TC-R534g the next triangle opens the NEXT lesson ("'+(c&&c.name)+'", "'+(c&&c.countTxt)+'"), not the same one, and its previous triangle is switched on');
+      L.say(!!e2&&e2.name==='Italian Game'&&/^Lesson 1 of /.test(e2.countTxt),T+'TC-R534g the previous triangle brings back the Italian Game ("'+(e2&&e2.name)+'", "'+(e2&&e2.countTxt)+'")');
+      const bw=geo==='se'?320:375;const bs=['demo-m4','demo-end','practice-m0'].map(s=>boards[s]).filter(Boolean);
+      L.say(bs.length===3&&bs.every(x=>Math.abs(x.t-bs[0].t)<0.5&&Math.abs(x.w-bs[0].w)<0.5)&&Math.abs(bs[0].w-bw)<=1,T+'TC-R534h the board does not move between the demo and practice and keeps the screen width ('+bs.map(x=>x.t+'/'+x.w).join(', ')+', want width '+bw+')');
+      if(geo==='kunal761'&&sk==='classic'){let gr=null;try{await D.states['gambit-demo-end'](b);await b.settle(700);gr=await read(b);}catch(e){L.note(T+'gambit: '+String(e).slice(0,160));}
+        if(SHOTS&&gr){try{await b.page.screenshot({path:path.join(SHOTS,'554-q116-gambit-demo-end.png')});}catch(e){}}
+        L.say(!!gr&&below(gr.top,gr.board)&&below(gr.board,gr.line)&&below(gr.line,gr.note)&&below(gr.note,gr.row)&&below(gr.row,gr.count)&&/Gambits/.test(gr.countTxt)&&!!gr.line&&gr.line.h<=32,T+'TC-R534j a gambit\'s lesson is the same screen ("'+(gr&&gr.name)+'", "'+(gr&&gr.countTxt)+'")');}
+      L.say(b.errs.length===0,T+'TC-R534i zero app errors',b.errs.slice(0,3));
+    }catch(e){L.say(false,T+'TC-R534 the run reached the lesson ('+String(e).slice(0,140)+')');}
+    await b.browser.close();}
+});
