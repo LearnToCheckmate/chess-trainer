@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 32dc8c90..4a14c93c 100644
+index 8a241648..ff1b6f90 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -16076,7 +16076,7 @@ function AppMain(){
            under 360 wide Flip and Analyze are rows in the More sheet (lessonRow7). In practice: flip, hints, try again (or next lesson, or bank
            it), analyze, more. The row and the count line are the same height in the demo and in practice, so the board never moves between them. */}
        {lessonFocus&&lessonShort&&(()=>{const _anaDis=!(boardGame.history&&boardGame.history.length);
--        return(<div data-ct="lesson-foot" style={{position:'fixed',left:0,right:0,bottom:0,zIndex:471,display:'flex',flexDirection:'column',gap:3,padding:'6px 8px calc(4px + env(safe-area-inset-bottom,0px))',background:'rgba(13,16,21,.97)',borderTop:'1px solid rgba(255,255,255,.12)',boxSizing:'border-box'}}>
-+        return(<div data-ct="lesson-foot" style={{position:'fixed',left:0,right:0,top:Math.round(boardPx+50),zIndex:471,display:'flex',flexDirection:'column',gap:3,padding:'6px 8px calc(4px + env(safe-area-inset-bottom,0px))',background:'rgba(13,16,21,.97)',borderTop:'1px solid rgba(255,255,255,.12)',boxSizing:'border-box'}}>
+-        return(<div data-ct="lesson-footer" style={{position:'fixed',left:0,right:0,bottom:0,zIndex:471,display:'flex',flexDirection:'column',gap:3,padding:'6px 8px calc(4px + env(safe-area-inset-bottom,0px))',background:'rgba(13,16,21,.97)',borderTop:'1px solid rgba(255,255,255,.12)',boxSizing:'border-box'}}>
++        return(<div data-ct="lesson-footer" style={{position:'fixed',left:0,right:0,top:Math.round(boardPx+50),zIndex:471,display:'flex',flexDirection:'column',gap:3,padding:'6px 8px calc(4px + env(safe-area-inset-bottom,0px))',background:'rgba(13,16,21,.97)',borderTop:'1px solid rgba(255,255,255,.12)',boxSizing:'border-box'}}>
          {learnPhase==='practice'&&!freeSt.on&&<div data-ct="lesson-progress" style={{position:'absolute',left:8,right:8,top:2,height:4,borderRadius:2,background:'rgba(255,255,255,.12)',overflow:'hidden'}}><div style={{height:'100%',width:(learnLine.length?Math.round(100*Math.min(openStep,learnLine.length)/learnLine.length):0)+'%',background:'var(--ac)',borderRadius:2,transition:'width .25s'}}/></div>}
-         <div data-ct="lesson-footer" style={{display:'flex',gap:6,alignItems:'center',height:44,minWidth:0}}>
+         <div data-ct="lesson-icon-row" style={{display:'flex',gap:6,alignItems:'center',height:44,minWidth:0}}>
            {learnPhase!=='practice'&&(<>

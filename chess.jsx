@@ -11705,9 +11705,9 @@ function AppMain(){
 
   /* THE TOP ROW: Close is the top-left icon (it left the foot row), the lesson's name beside it. A 44 box on the right balances Close so the
      name is centred over the board, as Game review's title is. The name keeps data-ct lesson-name (it had its own line above the moves). */
-  const _lessonTop=(mode==='learn'&&openIdx!==null&&LIB[openIdx])?(<div data-ct="lesson-top" style={{display:'flex',alignItems:'center',gap:6,height:44,boxSizing:'border-box',margin:'0 auto',padding:'0 4px',background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12}}>
-    <button data-ct="lesson-close" onClick={()=>{setLessonMore(false);setOpenIdx(null);}} title="Close lesson" aria-label="Close lesson" style={{flex:'0 0 44px',width:44,height:42,padding:0,background:'none',border:'none',color:'#fff',cursor:'pointer',display:'inline-flex',alignItems:'center',justifyContent:'center'}}><RowIcon name="close"/></button>
-    <div data-ct="lesson-name" title={LIB[openIdx].name} style={{flex:'1 1 auto',minWidth:0,textAlign:'center',fontSize:16,lineHeight:'20px',fontWeight:800,color:'#fff',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{LIB[openIdx].name}</div>
+  const _lessonTop=(mode==='learn'&&openIdx!==null&&LIB[openIdx])?(<div data-ct="lesson-top" style={{display:'flex',alignItems:'center',gap:6,height:44,boxSizing:'border-box',margin:'0 auto',padding:'0 6px'}}>
+    <FootBtn ct="lesson-close" onClick={()=>{setLessonMore(false);setOpenIdx(null);}} label="Close lesson" flex="0 0 44px"><IconGlyph g={'\u2715'} em={LF_EM.x}/></FootBtn>{/* the same button and glyph Close had in the foot row (gate 11 TC-LS-051's shape, its glyph pin) */}
+    <div data-ct="lesson-name" title={LIB[openIdx].name} style={{flex:'1 1 auto',minWidth:0,textAlign:'center',fontSize:15,lineHeight:'17px',fontWeight:800,color:'#fff',display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,overflow:'hidden',overflowWrap:'anywhere'}}>{LIB[openIdx].name}</div>{/* #549 item (100)'s rule, kept: the name is never cut - the longest real name ("Albin Counter-Gambit: Lasker Trap") takes two lines of 17 inside the 44 row at 320 (gate 11 TC-R152b) */}
     <span aria-hidden="true" style={{flex:'0 0 44px'}}/>
   </div>):null;
   /* THE MOVES ON ONE LINE, under the board as Game review's strip: in the demo the whole line, the moves still to come greyed and the move on
@@ -16076,9 +16076,9 @@ function AppMain(){
           under 360 wide Flip and Analyze are rows in the More sheet (lessonRow7). In practice: flip, hints, try again (or next lesson, or bank
           it), analyze, more. The row and the count line are the same height in the demo and in practice, so the board never moves between them. */}
       {lessonFocus&&lessonShort&&(()=>{const _anaDis=!(boardGame.history&&boardGame.history.length);
-        return(<div data-ct="lesson-foot" style={{position:'fixed',left:0,right:0,bottom:0,zIndex:471,display:'flex',flexDirection:'column',gap:3,padding:'6px 8px calc(4px + env(safe-area-inset-bottom,0px))',background:'rgba(13,16,21,.97)',borderTop:'1px solid rgba(255,255,255,.12)',boxSizing:'border-box'}}>
+        return(<div data-ct="lesson-footer" style={{position:'fixed',left:0,right:0,bottom:0,zIndex:471,display:'flex',flexDirection:'column',gap:3,padding:'6px 8px calc(4px + env(safe-area-inset-bottom,0px))',background:'rgba(13,16,21,.97)',borderTop:'1px solid rgba(255,255,255,.12)',boxSizing:'border-box'}}>
         {learnPhase==='practice'&&!freeSt.on&&<div data-ct="lesson-progress" style={{position:'absolute',left:8,right:8,top:2,height:4,borderRadius:2,background:'rgba(255,255,255,.12)',overflow:'hidden'}}><div style={{height:'100%',width:(learnLine.length?Math.round(100*Math.min(openStep,learnLine.length)/learnLine.length):0)+'%',background:'var(--ac)',borderRadius:2,transition:'width .25s'}}/></div>}
-        <div data-ct="lesson-footer" style={{display:'flex',gap:6,alignItems:'center',height:44,minWidth:0}}>
+        <div data-ct="lesson-icon-row" style={{display:'flex',gap:6,alignItems:'center',height:44,minWidth:0}}>
           {learnPhase!=='practice'&&(<>
             <FootBtn onClick={()=>{setLessonMore(false);startPractice(learnLine,learnLabel);}} label="Now I'll try it" primary flex="1 1 0"><IconGlyph g={'\u270B'} em={LF_EM.hand}/></FootBtn>
             <FootBtn onClick={()=>{setDemoPlaying(false);setDemoPly(p=>Math.max(0,p-1));}} label="Back a move" flex="1 1 0"><StepArrow dir="left"/></FootBtn>

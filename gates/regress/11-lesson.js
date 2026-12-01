@@ -25,12 +25,12 @@ L.run(async()=>{
     await D.states['kg-demo-end'](b);await b.settle(600);const demoEnd=await b.metrics();await b.shot('lesson-'+geo+'-demo-end');
     const note=await b.rect('[data-ct="lesson-note"]');
     L.say(!!demoEnd.board,geo+': demo end shows a board',demoEnd.board);
-    if(L.GEOS[geo].w===375&&L.GEOS[geo].h===679&&demoEnd.board){ /* keyed on the geometry's DIMENSIONS, not its name [#545 item (4)]: a renamed key now throws here instead of silently skipping these pins */L.say(Math.abs(demoEnd.board.w-375)<0.6,'kunal: demo end board is 375 wide ('+demoEnd.board.w+')');L.say(Math.abs(demoEnd.board.top-92)<1,'kunal: demo end board top is 92 ('+demoEnd.board.top+')');}
+    if(L.GEOS[geo].w===375&&L.GEOS[geo].h===679&&demoEnd.board){ /* keyed on the geometry's DIMENSIONS, not its name [#545 item (4)]: a renamed key now throws here instead of silently skipping these pins */L.say(Math.abs(demoEnd.board.w-375)<0.6,'kunal: demo end board is 375 wide ('+demoEnd.board.w+')');L.say(Math.abs(demoEnd.board.top-48)<1,'kunal: demo end board top is 48 ('+demoEnd.board.top+')'); /* PIN MOVED WITH A FIX [#554 item 116, Q28]: the note box left the space above the board for the 44 top row (Close and the name), so the board starts at 48 (2 + 44 + 2); its width is unchanged (gate 293 TC-R534h) */}
     // THE OTHER GEOMETRY THIS LOOP RUNS IS PINNED TOO [#547, item (38); jobs/gate-11-pins-the-demo-end-board-only-at-one-geometry-
     // 2026-10-02]. At 390x844 the demo-end board was asserted to exist and nothing else, so it could move with this gate green.
     // Pinned from MEASUREMENT, not copied from 375/92: claude/agents/gatelogs/545-all.log and 546c-all.log both print the 390
     // demo-end board as w 390, top 92 (bundle 049b41dfb6f1). New lines, so the kunal lines and the a35524b record stand.
-    if(L.GEOS[geo].w===390&&L.GEOS[geo].h===844&&demoEnd.board){L.say(Math.abs(demoEnd.board.w-390)<0.6,'390: demo end board is 390 wide, edge to edge ('+demoEnd.board.w+')');L.say(Math.abs(demoEnd.board.top-92)<1,'390: demo end board top is 92 ('+demoEnd.board.top+')');}
+    if(L.GEOS[geo].w===390&&L.GEOS[geo].h===844&&demoEnd.board){L.say(Math.abs(demoEnd.board.w-390)<0.6,'390: demo end board is 390 wide, edge to edge ('+demoEnd.board.w+')');L.say(Math.abs(demoEnd.board.top-48)<1,'390: demo end board top is 48 ('+demoEnd.board.top+')'); /* PIN MOVED WITH A FIX [#554 item 116, Q28]: the note box left the space above the board for the 44 top row (Close and the name), so the board starts at 48 (2 + 44 + 2); its width is unchanged (gate 293 TC-R534h) */}
     L.say(!!note&&Math.abs(note.h-75)<1,geo+': note box is 75px',note&&note.h);
     L.say(demoEnd.over.over<=0,geo+': no scroll at the demo end',demoEnd.over);
     await D.states['kg-practice-m0'](b);await b.settle(600);const prac=await b.metrics();await b.shot('lesson-'+geo+'-practice');
@@ -183,7 +183,7 @@ L.run(async()=>{
          SWEEP GEOMETRIES, not only at kunal and 390. Measured on main's own bundle c7f6a1228e43 at #548: the board's top is 92.0
          in both states at 320x568, 360x640, 375x667 and 375x730 - the same 92 the kunal and 390 lines pin. A board that moves
          down (a row grew above it) or up (the header lost height) is red here at every geometry this block runs. */
-      L.say(!!m.board&&Math.abs(m.board.top-92)<1,tag+': TC-R73b the lesson board top is 92 ('+(m.board&&m.board.top)+')',m.board);
+      L.say(!!m.board&&Math.abs(m.board.top-48)<1,tag+': TC-R73b the lesson board top is 48 ('+(m.board&&m.board.top)+')',m.board); /* PIN MOVED WITH A FIX [#554 item 116, Q28]: the note box left the space above the board for the 44 top row (Close and the name), so the board starts at 48 (2 + 44 + 2); its width is unchanged (gate 293 TC-R534h) */
       const TRIM_STEP=8;
       if(WANT[tag]!=null){
         const w=m.board?m.board.w:null;
@@ -209,7 +209,7 @@ L.run(async()=>{
         const vh=innerHeight;
         return [...document.querySelectorAll('button[aria-label]')].map(e=>{
           const r=e.getBoundingClientRect();
-          if(r.width<1||r.bottom<vh-140||r.top>vh)return null;
+          if(r.width<1||r.top>vh||(r.bottom<vh-140&&e.getAttribute('aria-label')!=='Close lesson'))return null;   // #554 item 116 (Q28): Close is the top-left button now, the same FootBtn and glyph, so it is read where it is
           if(!/Back a move|Forward a move|Play or pause|Close lesson|More for this lesson/.test(e.getAttribute('aria-label')||''))return null;
           let gw=0,gh=0;
           const svg=e.querySelector('svg');
@@ -526,7 +526,7 @@ L.run(async()=>{
      let best=null,bw=0;for(const e of els){const w=e.getBoundingClientRect().width;if(w>bw){bw=w;best=e;}}if(!best)return null;
      const sq=[...best.children].slice(0,64).map(c=>[...c.querySelectorAll('img')].map(i=>{const u=i.getAttribute('src')||'';let h=0;for(let k=0;k<u.length;k++)h=(h*31+u.charCodeAt(k))|0;return u.length+':'+h;}).join('+')+'/'+(c.innerText||'').replace(/[a-h1-8\s]/g,''));
      return {sq:sq.join(','),n:sq.length,pieces:sq.filter(x=>x!=='/').length};});
-   const foot=()=>b.page.evaluate(()=>[...document.querySelectorAll('button[aria-label]')].filter(e=>{const r=e.getBoundingClientRect();return r.width>1&&r.bottom>innerHeight-80;}).map(e=>e.getAttribute('aria-label')).filter(a=>/^(Back a move|Forward a move|Play or pause|Close lesson|More for this lesson)$/.test(a)).sort().join('|'));
+   const foot=()=>b.page.evaluate(()=>[...document.querySelectorAll('button[aria-label]')].filter(e=>{const r=e.getBoundingClientRect();return r.width>1&&(r.bottom>innerHeight-140||e.getAttribute('aria-label')==='Close lesson');}).map(e=>e.getAttribute('aria-label'))   /* #554 item 116: Close is top left, the icon row sits over the Lesson N of M row */.filter(a=>/^(Back a move|Forward a move|Play or pause|Close lesson|More for this lesson)$/.test(a)).sort().join('|'));
    let ok=true;try{await D.states['practice-correct'](b);await b.settle(700);}catch(e){ok=false;}
    const n0=(await D.noteText(b))||'';const f0=await foot();const p0=await place();
    L.say(!!p0&&p0.n===64&&p0.pieces>=30,'TC-LS-053 PRECONDITION the placement read sees a board of 64 squares with the pieces on it ('+(p0?p0.pieces:'no board')+' occupied), so equality below compares a real position',p0&&{n:p0.n,pieces:p0.pieces});
@@ -571,16 +571,21 @@ L.run(async()=>{
         const names=[];const C=window.CTLESSONS||{};for(const k of Object.keys(C))for(const o of (C[k]||[]))if(o&&o.name)names.push(o.name);
         const ln=document.querySelector('[data-ct="lesson-name"]');
         const f=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='471');
-        const footTexts=f?[...f.querySelectorAll('*')].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(e=>e.textContent.trim()):null;
-        let need=null,widest=null,cw=null,sw=null,txt=null,vis=false;
+        const footTexts=f?[...f.querySelectorAll('*')].filter(e=>!e.closest('[data-ct="lesson-count"]')/* #554 item 116: the Lesson N of M count is a count and its group, not the lesson's name */&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(e=>e.textContent.trim()):null;
+        let need=null,widest=null,cw=null,sw=null,txt=null,vis=false,fit=null;
         if(ln){const cs=getComputedStyle(ln);const pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
           const sp=document.createElement('span');Object.assign(sp.style,{position:'absolute',left:'-9999px',top:'0',whiteSpace:'nowrap',font:cs.font,letterSpacing:cs.letterSpacing,fontFeatureSettings:cs.fontFeatureSettings});document.body.appendChild(sp);
           for(const n of names){sp.textContent=n;const w=sp.getBoundingClientRect().width;if(need==null||w>need){need=w;widest=n;}}sp.remove();
-          cw=ln.clientWidth-pad;sw=ln.scrollWidth;txt=ln.textContent;const rr=ln.getBoundingClientRect();vis=rr.width>0&&rr.height>0&&rr.top>=0&&rr.bottom<=innerHeight;}
-        return {n:names.length,has:!!ln,txt,vis,cw,sw,clientW:ln?ln.clientWidth:null,need:need&&+need.toFixed(2),widest,footTexts,named:!!txt&&names.indexOf(txt)>=0};});
+          cw=ln.clientWidth-pad;sw=ln.scrollWidth;txt=ln.textContent;
+          /* #554 item 116 (Q28): the name is in the top row beside Close and may take TWO lines (a clamp of 2); the widest name is set into
+             the line itself and must paint whole: no wider and no taller than the line, at most two lines of its line height */
+          const keep=ln.textContent;ln.textContent=widest;const lh=parseFloat(cs.lineHeight)||17;fit={sw:ln.scrollWidth,cw:ln.clientWidth,sh:ln.scrollHeight,ch:ln.clientHeight,lines:Math.round(ln.scrollHeight/lh)};ln.textContent=keep;const rr=ln.getBoundingClientRect();vis=rr.width>0&&rr.height>0&&rr.top>=0&&rr.bottom<=innerHeight;}
+        return {n:names.length,has:!!ln,txt,vis,cw,sw,fit,clientW:ln?ln.clientWidth:null,need:need&&+need.toFixed(2),widest,footTexts,named:!!txt&&names.indexOf(txt)>=0};});
       L.say(r.n>=100,'TC-R152 '+dim+' '+st+' DENOMINATOR the content set is the real lesson library: window.CTLESSONS names '+r.n+' lessons, so the widest name below is drawn from all of them',{n:r.n});
       L.say(r.has&&r.vis&&r.named&&r.sw<=r.clientW,'TC-R152a '+dim+' '+st+': the lesson name has its own line ([data-ct="lesson-name"]) on screen, it names the open lesson, and it paints all of itself (scrollWidth '+r.sw+' <= clientWidth '+r.clientW+')',{txt:r.txt,vis:r.vis,sw:r.sw,cw:r.clientW});
-      L.say(r.has&&r.cw!=null&&r.need!=null&&r.cw+0.5>=r.need,'TC-R152b '+dim+' '+st+': that line offers the width of the LONGEST real lesson name in its own font ("'+r.widest+'" needs '+r.need+'px, the line gives '+(r.cw!=null?r.cw.toFixed(2):'none')+'px), so no lesson in the library is cut',{need:r.need,widest:r.widest,cw:r.cw});
+      // RE-PINNED [#554 item 116, Q28]: the name is the top row's title beside Close and wraps to two lines; it was one line wide enough for
+      // the widest name. The widest real name is set INTO the line and must paint whole in at most two lines.
+      L.say(r.has&&!!r.fit&&r.fit.sw<=r.fit.cw&&r.fit.sh<=r.fit.ch+0.5&&r.fit.lines<=2,'TC-R152b '+dim+' '+st+': that line holds the LONGEST real lesson name whole ("'+r.widest+'", '+r.need+'px on one line) in at most two lines ('+JSON.stringify(r.fit)+'), so no lesson in the library is cut',{need:r.need,widest:r.widest,fit:r.fit});
       L.say(Array.isArray(r.footTexts)&&!r.footTexts.some(t=>r.txt?t===r.txt:/\w{3,}/.test(t)&&!/^[←-⯿✕⋯\s]+$/.test(t)),'TC-R152c '+dim+' '+st+': the footer row of controls carries no lesson name any more - a variable-length label does not share a row with fixed controls',{footTexts:r.footTexts});
       if(st==='demo-end'){
         // TC-R152d: THE MORE SHEET'S PREVIOUS/NEXT LESSON BUTTONS carry lesson names too (lesson-sheet-nav), and they were

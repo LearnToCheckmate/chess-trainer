@@ -42,9 +42,9 @@ const read=(b)=>b.page.evaluate(()=>{
   const g=[...document.querySelectorAll('div')].find(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||''));
   const line=q('[data-ct="lesson-moves-line"]');
   const mv=line?[...line.querySelectorAll('[data-lm-ply]')].map(e=>{const r=e.getBoundingClientRect();return {k:+e.getAttribute('data-lm-ply'),st:e.getAttribute('data-lm-state'),san:(e.textContent||'').trim(),top:Math.round(r.top),color:getComputedStyle(e).color};}):[];
-  const row=q('[data-ct="lesson-footer"]');
+  const row=q('[data-ct="lesson-icon-row"]');
   const btns=row?[...row.querySelectorAll('button')].map(x=>({n:x.getAttribute('aria-label')||'',...R(x)})):[];
-  const prev=q('[data-ct="lesson-prev-lesson"]'),next=q('[data-ct="lesson-next-lesson"]');const inFoot=!!q('[data-ct="lesson-foot"] [data-ct="lesson-count-row"]');
+  const prev=q('[data-ct="lesson-prev-lesson"]'),next=q('[data-ct="lesson-next-lesson"]');const inFoot=!!q('[data-ct="lesson-footer"] [data-ct="lesson-count-row"]');
   const tri=(e)=>{const s=e&&e.querySelector('svg[data-icon]');const p=s&&s.querySelector('polygon');return s?{icon:s.getAttribute('data-icon'),fill:p&&p.getAttribute('fill'),stroke:p&&p.getAttribute('stroke')}:null;};
   const close=q('[data-ct="lesson-close"]');const ctrls=[...document.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(x).visibility!=='hidden';});
   const firstCtl=ctrls.slice().sort((a,b2)=>{const A=a.getBoundingClientRect(),B=b2.getBoundingClientRect();return (Math.round(A.top/8)-Math.round(B.top/8))||(A.left-B.left);})[0];
