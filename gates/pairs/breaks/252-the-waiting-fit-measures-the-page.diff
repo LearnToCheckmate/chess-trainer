@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 27ed62d2..edf48499 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6783,5 +6783,5 @@ function AppMain(){
+   useEffect(()=>{if(mode==='analyze'&&!homeScreen)setRevReady(null);},[mode,homeScreen]);   /* #553: the ready banner goes once he is on Review (opened it himself or by its Open) */
+   useLayoutEffect(()=>{if(!analyzing||mode!=='analyze'||homeScreen)return;const el=anaWaitRef.current;if(!el)return;const bd=el.querySelector('[data-ct="ana-board"]');if(!bd)return;   /* #553: see anaBs */
+-    const tb=document.querySelector('[data-ct="tabbar"]');const rt=document.getElementById('root');const _wh=window.__ctFullH||window.innerHeight;const lim=(tb&&!tb.dataset.side)?tb.getBoundingClientRect().top:_wh;   /* #554 item 1: the bottom of what is painted - the shell's screen height in the installed app (812 on his phone), not the 761 page, or the waiting board stops 51pt short */
++    const tb=document.querySelector('[data-ct="tabbar"]');const rt=document.getElementById('root');const _wh=window.innerHeight;const lim=(tb&&!tb.dataset.side)?tb.getBoundingClientRect().top:_wh;   /* #554 item 1: the bottom of what is painted - the shell's screen height in the installed app (812 on his phone), not the 761 page, or the waiting board stops 51pt short */
+     const r=el.getBoundingClientRect();const cur=bd.getBoundingClientRect().height;const sy=rt?rt.scrollTop:0;
+     /* the room is the smaller of two, in page terms so a list scrolled down before the tap does not count: between the panel's end and

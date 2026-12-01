@@ -1,0 +1,23 @@
+{
+ "job": "a-51-point-strip-at-the-bottom-of-every-page-is-never-painted-on-kunals-phone-2026-11-11",
+ "about": "Batch 15 item 1 (#554): an installed iPhone app paints its whole screen on any phone with nothing forced (navigator.standalone, insets reaching env() after load), a browser tab and an Android-style install keep their page, and the review waiting board takes the room the shell frees. NOT covered: an installed iOS app itself (no rig renders one; his phone check of the gallery card after the landing), and landscape.",
+ "gate": "gates/regress/252-the-shell-fits-any-phone.js",
+ "checks": ["TC-INV-15[a-g] "],
+ "build": "auto",
+ "situations": [
+  {"name": "his-phone-installed", "match": "^375x812 installed: "},
+  {"name": "small-phone-installed", "match": "^320x568 installed: "},
+  {"name": "big-phone-installed", "match": "^430x932 installed: "},
+  {"name": "browser-tab", "match": "^375x812 browser tab: "},
+  {"name": "android-install", "match": "^412x915 Android-style install: "}
+ ],
+ "breaks": [
+  {"name": "the-shell-matches-the-inset-once-in-the-head", "patch": "breaks/252-the-shell-matches-the-inset-once-in-the-head.diff",
+   "why": "the decision demands the page's shortfall equal the top inset again and the late re-fits (timed passes, the watched inset probe) are gone, so an inset that reaches env() after the head leaves the shell off for good - the condition his 27 Nov readout showed", "mustFailIn": ["his-phone-installed", "small-phone-installed", "big-phone-installed"]},
+  {"name": "every-install-takes-the-screen", "patch": "breaks/252-every-install-takes-the-screen.diff",
+   "why": "the iPhone-only rule widened to every standalone install, so an Android app whose system bars really take the room is stretched under them", "mustFailIn": ["android-install"]},
+  {"name": "the-waiting-fit-measures-the-page", "patch": "breaks/252-the-waiting-fit-measures-the-page.diff",
+   "why": "the review waiting board's fit measures against the 761 page instead of the shell's 812, so the board stays as small as in a browser tab", "mustFailIn": ["his-phone-installed"]}
+ ],
+ "timeoutSec": 1500
+}
