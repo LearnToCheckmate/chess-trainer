@@ -49,6 +49,8 @@
 // CONTROL-RECORD: 76381cc 2026-11-11 total=34 red=4 scope=env:CT_GEO52=kunal761 how=#550 item (51): bundle 95cbf7c6f671 with CT_SRC = 76381cc's chess.jsx (no review-two: no altUci, no alt2, no REVIEW_TWO) - TC-R179 E0 E0b E0c E1 red; E2 E3 and every C and D line green
 // CONTROL-RECORD: 7fbdfca 2026-11-11 total=34 red=3 scope=env:CT_GEO52=kunal761 how=#550: bundle 36531456ced7 with CT_SRC = 76381cc's chess.jsx (no review-two) after E0's fixture moved to one pawn under - TC-R179 E0 E0b E0c red, every other line green
 // CONTROL-RECORD: e4a169a 2026-11-12 total=104 red=1 scope=trial:3ab724514641 how=#550 re-control of the gate as it stands today (the control audit read ASSERTIONS-MOVED): origin/main's own #549 bundle, which carries none of batch 10 - first red: TC-R179 E1 the review's second move Rhxd5 is ACCEPTED with the grade o
+// CONTROL-RECORD: 612488e3 2026-12-01 total=39 red=3 scope=env:CT_GEO52=kunal761 how=#554 B3 item 58: bundle 2cde64f53880, the drill's advantage bar never drawn (_bar=false&&... in the pz-toprow) - C8b C8c C8d red; real bundle ddbaa8a24e6e 39/0
+// CONTROL-RECORD: 612488e3 2026-12-01 total=39 red=1 scope=env:CT_GEO52=kunal761 how=#554 B3 item 58: bundle f85865b49329, the bar drawn whenever a drill card is up (_bar=_drill&&p, the hint his #553 pick rules out) - C8a red; real bundle ddbaa8a24e6e 39/0
 'use strict';
 const L=require('../lib');
 
