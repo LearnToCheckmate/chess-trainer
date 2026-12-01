@@ -9,7 +9,7 @@
   {"name": "320x568", "match": "^se: "}
  ],
  "breaks": [
-  {"name": "the-card-says-no-kind", "patch": "breaks/280-the-card-says-no-kind.diff", "why": "the solved card shows no kind: not in the goal slot (740 and taller), not after the explanation (shorter)", "mustFailIn": ["kunal761", "320x568"]},
+  {"name": "the-card-says-no-kind", "patch": "breaks/280-the-card-says-no-kind.diff", "why": "the solved card shows no kind line after its explanation", "mustFailIn": ["kunal761", "320x568"]},
   {"name": "the-card-names-its-first-kind", "patch": "breaks/280-the-card-names-its-first-kind.diff", "why": "a famous card dealt under King hunt names its own first kind (Queen sacrifice)", "mustFailIn": ["kunal761", "320x568"]},
   {"name": "the-sheet-says-no-meaning", "patch": "breaks/280-the-sheet-says-no-meaning.diff", "why": "a picked kind shows no meaning line in the sheet", "mustFailIn": ["kunal761", "320x568"]}
  ],
