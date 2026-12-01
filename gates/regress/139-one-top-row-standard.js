@@ -90,8 +90,15 @@ L.run(async()=>{
    const r=await b.page.evaluate(()=>{const R=e=>{const q=e.getBoundingClientRect();return {l:+q.left.toFixed(1),r:+q.right.toFixed(1),br:getComputedStyle(e).borderTopLeftRadius};};
      const note=[...document.querySelectorAll('div')].find(d=>/^1\. e4(?: —|:) /.test((d.innerText||'').trim())&&getComputedStyle(d).borderTopWidth!=='0px'&&d.getBoundingClientRect().height>40);
      const mv=[...document.querySelectorAll('div.scroll')].filter(d=>/^1\.\s*e4/.test((d.innerText||'').trim())&&d.getBoundingClientRect().width>200).sort((x,y)=>y.getBoundingClientRect().width-x.getBoundingClientRect().width)[0];   // the outermost scroller holding the moves
-     const bs=[...document.querySelectorAll('button')].filter(x=>(/Now I'll try it|^⟳ Flip$/.test((x.innerText||'').trim())||(!(x.innerText||'').trim()&&/^Flip board$/.test(x.getAttribute('aria-label')||'')&&!x.closest('[data-ct="lesson-footer"]')))&&x.getBoundingClientRect().width>0).map(R);   /* batch 13: Flip is an icon-only RowBtn named 'Flip board' */
-     return {note:note?R(note):null,mv:mv?R(mv):null,row:bs.length?{l:Math.min(...bs.map(x=>x.l)),r:Math.max(...bs.map(x=>x.r))}:null};});
+     /* RE-KEYED [#554 B4g; item 116, his Q28 'This is good': the row under the board became the lesson's icon row at the foot, so the
+        row whose edges the note box and the moves panel share is that row, found by its buttons' names (Now I'll try it ... More for this
+        lesson); before Q28 it was the row under the board (Now I'll try it, Flip), which this finder still finds on an older tree] */
+     const bs=[...document.querySelectorAll('button')].filter(x=>(/Now I'll try it|^⟳ Flip$/.test((x.innerText||'').trim())||/^(Now I'll try it|Back a move|Play or pause|Forward a move|Flip board|Analyze this line|More for this lesson)$/.test(x.getAttribute('aria-label')||''))&&x.getBoundingClientRect().width>0).map(R);   /* batch 13: Flip is an icon-only RowBtn named 'Flip board' */
+     /* since Q28 the row is the icon row in the fixed foot: its EDGES are the foot's own box (the buttons sit 8 in from them, as every icon row
+        does), so the foot is what the note box and the moves panel line up with; before Q28 the row under the board had no container of its own
+        and its buttons' span was its edge */
+     const more=[...document.querySelectorAll('button[aria-label="More for this lesson"]')].find(x=>x.getBoundingClientRect().width>0);let foot=null;for(let a=more&&more.parentElement;a;a=a.parentElement)if(getComputedStyle(a).position==='fixed'){foot=a;break;}
+     return {note:note?R(note):null,mv:mv?R(mv):null,row:foot?R(foot):(bs.length?{l:Math.min(...bs.map(x=>x.l)),r:Math.max(...bs.map(x=>x.r))}:null)};});
    L.say(ok&&!!r.note&&!!r.mv&&!!r.row,'TC-R215t lesson demo kunal761 PRECONDITION the note box, the moves panel and the row under the board are found by their words',r);
    L.say(!!r.note&&!!r.mv&&r.note.br==='12px'&&r.mv.br==='12px','TC-R215t lesson demo kunal761 the note box and the moves panel are radius 12 ('+(r.note&&r.note.br)+' / '+(r.mv&&r.mv.br)+')',r);
    L.say(!!r.note&&!!r.mv&&!!r.row&&Math.abs(r.note.l-r.row.l)<=0.5&&Math.abs(r.note.r-r.row.r)<=0.5&&Math.abs(r.mv.l-r.row.l)<=0.5&&Math.abs(r.mv.r-r.row.r)<=0.5,'TC-R215u lesson demo kunal761 the note box, the row and the moves panel share one left and right edge (note '+(r.note&&r.note.l+'..'+r.note.r)+', row '+(r.row&&r.row.l+'..'+r.row.r)+', moves '+(r.mv&&r.mv.l+'..'+r.mv.r)+')',r);
@@ -217,12 +224,20 @@ L.run(async()=>{
     L.say(b.errs.length===0,'TC-R215 Tactics '+gn+' zero app errors',b.errs.slice(0,3));await b.close();}
   // the lesson's bottom bar: X first, ⋯ last, one ⋯, in demo and practice; the short phone fold
   for(const [gn,geo] of GEOS)for(const st of ['demo-m1','demo-end','practice-m0']){const tag='lesson '+st+' '+gn;const b=await L.launch({geo:L.geoKey(geo),name:'top139-les',store:{ct_pool:'3'}});await b.open();let ok=true;try{await D.states[st](b);await b.settle(1200);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,120));}
-    const r=await b.page.evaluate(()=>{const vw=innerWidth;const f=[...document.querySelectorAll('button[aria-label]')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.top>innerHeight-110&&getComputedStyle(x.parentElement).position==='fixed';}).sort((a,c)=>a.getBoundingClientRect().left-c.getBoundingClientRect().left).map(x=>x.getAttribute('aria-label'));
+    /* RE-KEYED [#554 B4g; item 116, his Q28]: the bar's buttons sit in a row (lesson-icon-row) INSIDE the fixed foot, not directly in it, and the
+       foot can hold a second row under it (the Lesson N of M row) - so the bar is the row of buttons, inside a position:fixed ancestor in the
+       bottom 140px, that holds 'More for this lesson'; and Close left the bar for the top row's left (Q28), so it is read there (closeTL). */
+    const r=await b.page.evaluate(()=>{const vw=innerWidth;const fx=x=>{for(let a=x.parentElement;a;a=a.parentElement)if(getComputedStyle(a).position==='fixed')return true;return false;};
+      const cand=[...document.querySelectorAll('button[aria-label]')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.top>innerHeight-140&&fx(x);});
+      const more=cand.find(x=>x.getAttribute('aria-label')==='More for this lesson');const mt=more?more.getBoundingClientRect().top:null;
+      const f=cand.filter(x=>mt!=null&&Math.abs(x.getBoundingClientRect().top-mt)<4).sort((a,c)=>a.getBoundingClientRect().left-c.getBoundingClientRect().left).map(x=>x.getAttribute('aria-label'));
+      const cl=[...document.querySelectorAll('button[aria-label="Close lesson"]')].find(x=>x.getBoundingClientRect().width>0);const cq=cl&&cl.getBoundingClientRect();
+      const closeTL=!!cq&&cq.top<70&&cq.left<=16&&![...document.querySelectorAll('button')].some(x=>{const q=x.getBoundingClientRect();return x!==cl&&q.width>0&&Math.abs(q.top-cq.top)<4&&q.left<cq.left;});
       const dots=[...document.querySelectorAll('button')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0&&/^[⋯]$/.test((x.innerText||'').trim());}).length;
       const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];const root=document.getElementById('root');
-      return {f,dots,w:g?+g.width.toFixed(1):null,vw,sh:root.scrollHeight-root.clientHeight};});
+      return {f,closeTL,dots,w:g?+g.width.toFixed(1):null,vw,sh:root.scrollHeight-root.clientHeight};});
     L.say(ok&&r.f.length>=2,'TC-R215 '+tag+' PRECONDITION the lesson bar is on screen ('+r.f.join(', ')+')',r);
-    L.say(r.f[0]==='Close lesson'&&r.f[r.f.length-1]==='More for this lesson','TC-R215f '+tag+' the close X is far left of the bar and ⋯ far right ('+r.f.join(', ')+')',r.f);
+    L.say(r.closeTL&&r.f[r.f.length-1]==='More for this lesson'&&!r.f.includes('Close lesson'),'TC-R215f '+tag+' the close X is the top row\'s far left (Q28: it left the bar) and ⋯ is the bar\'s far right ('+r.f.join(', ')+'; close top-left '+r.closeTL+')',r);
     L.say(r.dots===1,'TC-R215f '+tag+' one ⋯ on the screen ('+r.dots+')',r.dots);
     if(gOf(geo).w===320){L.say(r.w!=null&&r.w>=319&&r.sh<=1,'TC-R215g '+tag+' on a short phone the lesson board is the screen width ('+r.w+' of '+r.vw+'), no page scroll ('+r.sh+')',r);
       if(st!=='practice-m0')L.say(r.f.includes("Now I'll try it"),'TC-R215g '+tag+' Now I\'ll try it is a button in the bar ('+r.f.join(', ')+')',r.f);
@@ -297,11 +312,13 @@ L.run(async()=>{
    const mode=a=>{const m={};a.forEach(x=>{m[x.h]=(m[x.h]||0)+1;});return +Object.keys(m).sort((p,q)=>m[q]-m[p])[0];};
    const mo=mode(rh.Openings||[]),mg=mode(rh.Gambits||[]);
    L.say(!!mo&&Math.abs(mo-mg)<=0.5&&Math.abs(mo-58)<=0.5,'TC-R215o a one-line Gambits row is the height of an Openings row, 58 ('+mg+' against '+mo+')',rh);await b.close();}
-  {const lab=[];for(const [nm,go,re] of [['Play setup',b=>P.states.setup(b),/^Opponent$/i],['Puzzles roadmap',b=>Z.states.roadmap(b),/^YOUR JOURNEY/i],['Lesson',b=>D.states['demo-m1'](b),/^MOVES$/i]]){
+  {const lab=[];for(const [nm,go,re] of [['Play setup',b=>P.states.setup(b),/^Opponent$/i],['Puzzles roadmap',b=>Z.states.roadmap(b),/^YOUR JOURNEY/i],['Lesson',b=>D.states['demo-m1'](b),/^MOVES$/i]]){   /* #554 B4g: since Q28 (item 116) the lesson's moves are one line under the board with NO 'Moves' label, so the lesson has no section label - its line below asserts that absence; the label style is held on Play setup and Puzzles */
     const b=await L.launch({geo:'kunal761',name:'top139-lab'});await b.open();try{await go(b);await b.settle(800);}catch(e){}
     const t=await b.page.evaluate((src)=>{const re=new RegExp(src,'i');const e=[...document.querySelectorAll('div,span')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&re.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>0);if(!e)return null;const s=getComputedStyle(e);return {fs:parseFloat(s.fontSize),fw:+s.fontWeight,ls:s.letterSpacing,tt:s.textTransform,ff:s.fontFamily.split(',')[0]};},re.source);
+    if(nm==='Lesson'){const up=await b.page.evaluate(()=>[...document.querySelectorAll('div,span')].filter(e=>e.getBoundingClientRect().width>0&&getComputedStyle(e).textTransform==='uppercase'&&(e.innerText||'').trim()).map(e=>(e.innerText||'').trim().slice(0,20)));
+      L.say(!t&&up.length===0,'TC-R215p Lesson: no section label on the lesson since Q28 (its moves are one line, unlabelled) - no uppercase label painted ('+JSON.stringify(up)+')',{t,up});await b.close();continue;}
     L.say(!!t,'TC-R215p '+nm+' PRECONDITION the section label is found',t);if(t)lab.push(t);await b.close();}
-   L.say(lab.length===3&&new Set(lab.map(t=>[t.fs,t.fw,t.ls,t.tt,t.ff].join('|'))).size===1,'TC-R215p one section-label style on Play setup, Puzzles and a lesson ('+lab.map(t=>t.fs+'/'+t.fw+'/'+t.ls+'/'+t.ff).join(' | ')+')',lab);}
+   L.say(lab.length===2&&new Set(lab.map(t=>[t.fs,t.fw,t.ls,t.tt,t.ff].join('|'))).size===1,'TC-R215p one section-label style on Play setup and Puzzles ('+lab.map(t=>t.fs+'/'+t.fw+'/'+t.ls+'/'+t.ff).join(' | ')+')',lab);}
   {const b=await L.launch({geo:'kunal761',name:'top139-tap'});await b.open();await H.states.home(b);await b.tile('Discover');await b.settle(600);
    const tb=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="tabbar"] button')].map(x=>+x.getBoundingClientRect().height.toFixed(1)));
    L.say(tb.length===5&&tb.every(h=>h>=43.5),'TC-R215q the five tabs are 44pt targets ('+tb.join(', ')+')',tb);
