@@ -1,5 +1,5 @@
 {
- "srcMd5": "5714d500c9d8",
+ "srcMd5": "d8bb82a95f9b",
  "engine": "stockfish-18-lite-single.js",
  "depth": 16,
  "rule": 3,
@@ -189,9 +189,16 @@
      "evBefore": -399,
      "evAfter": -401,
      "best": "h6h3"
+    },
+    {
+     "i": 45,
+     "move": "23...Qg3",
+     "evBefore": -525,
+     "evAfter": -538,
+     "best": "c3g3"
     }
    ],
-   "labels": "Ex Ex Be Be Be Go Go Ex Be Be In Ex Ex Ex Ex Ex Be Ex In Be Ex Be Ex Be Be Be Ex Ex Be Ex Go Be Ex Be Be Go Br Be Bl Gr Go Be Ex Br Be Be"
+   "labels": "Ex Ex Be Be Be Go Go Ex Be Be In Ex Ex Ex Ex Ex Be Ex In Be Ex Be Ex Be Be Be Ex Ex Be Ex Go Be Ex Be Be Go Br Be Bl Gr Go Be Ex Br Be Br"
   },
   "rubinstein": {
    "plies": 50,
@@ -282,11 +289,25 @@
    "status": "playing",
    "brilliant": [
     {
+     "i": 34,
+     "move": "18.Qg4",
+     "evBefore": -6,
+     "evAfter": 0,
+     "best": "d4g4"
+    },
+    {
      "i": 36,
      "move": "19.Qc4",
      "evBefore": 68,
      "evAfter": 43,
      "best": "g4c4"
+    },
+    {
+     "i": 38,
+     "move": "20.Qc7",
+     "evBefore": 48,
+     "evAfter": 50,
+     "best": "c4c7"
     },
     {
      "i": 40,
@@ -301,9 +322,16 @@
      "evBefore": 49,
      "evAfter": 367,
      "best": "c7a5"
+    },
+    {
+     "i": 44,
+     "move": "23.Qxb7",
+     "evBefore": 508,
+     "evAfter": 483,
+     "best": "c7b7"
     }
    ],
-   "labels": "Be Ex Be Ex Be Be Ex Be Be Ex Ex Be Be Ex Be Be Ex Ex Be Be Ex Ex Go Be Be Be Ex Ex Ex Go Be Gr Go Be Be Gr Br Gr Be Gr Br Gr Br In Be"
+   "labels": "Be Ex Be Ex Be Be Ex Be Be Ex Ex Be Be Ex Be Be Ex Ex Be Be Ex Ex Go Be Be Be Ex Ex Ex Go Be Gr Go Be Br Gr Br Gr Br Gr Br Gr Br In Br"
   },
   "capablanca": {
    "plies": 58,
@@ -380,6 +408,13 @@
    "status": "checkmate",
    "brilliant": [
     {
+     "i": 10,
+     "move": "6.dxe5",
+     "evBefore": 35,
+     "evAfter": -29,
+     "best": "f3g5"
+    },
+    {
      "i": 27,
      "move": "14...Qxc3+",
      "evBefore": -99800,
@@ -387,7 +422,7 @@
      "best": "f6c3"
     }
    ],
-   "labels": "Be Ex Be Ex Ex Ex Mi Mi Go Be Go Gr Gr Be Go Be Go Ex Be Ex Be Ex Be In Mi Gr Bl Br Fo Gr"
+   "labels": "Be Ex Be Ex Ex Ex Mi Mi Go Be Br Gr Gr Be Go Be Go Ex Be Ex Be Ex Be In Mi Gr Bl Br Fo Gr"
   },
   "fischer-byrne63": {
    "plies": 42,
@@ -555,11 +590,25 @@
      "best": "f8e8"
     },
     {
+     "i": 22,
+     "move": "12.Qxf6",
+     "evBefore": 46,
+     "evAfter": 42,
+     "best": "h4f6"
+    },
+    {
      "i": 23,
      "move": "12...Ne2+",
      "evBefore": 42,
      "evAfter": 0,
      "best": "d4e2"
+    },
+    {
+     "i": 40,
+     "move": "21.Nxf6",
+     "evBefore": 66,
+     "evAfter": 91,
+     "best": "d5f6"
     },
     {
      "i": 42,
@@ -590,7 +639,7 @@
      "best": "h3h8"
     }
    ],
-   "labels": "Be Be Ex Be Be Be Be Ex Be Be Be Be Be Be Be Br Be Be Be Ex Be Be Be Br Gr Gr Be Go Ex Be Be Ex Ex In Be Ex Be Be In Be Be Mi Br Be In Be Br In Mi Ex Be In Be Mi Br Be Br Be Gr Ex Gr Be Be Be Be"
+   "labels": "Be Be Ex Be Be Be Be Ex Be Be Be Be Be Be Be Br Be Be Be Ex Be Be Br Br Gr Gr Be Go Ex Be Be Ex Ex In Be Ex Be Be In Be Br Mi Br Be In Be Br In Mi Ex Be In Be Mi Br Be Br Be Gr Ex Gr Be Be Be Be"
   },
   "petrosian-spassky": {
    "plies": 59,
@@ -709,6 +758,13 @@
      "best": "f6g4"
     },
     {
+     "i": 27,
+     "move": "14...cxd4",
+     "evBefore": -94,
+     "evAfter": -76,
+     "best": "c5d4"
+    },
+    {
      "i": 29,
      "move": "15...Bc5",
      "evBefore": -93,
@@ -721,9 +777,16 @@
      "evBefore": -181,
      "evAfter": -142,
      "best": "d7e5"
+    },
+    {
+     "i": 45,
+     "move": "23...Be3",
+     "evBefore": -626,
+     "evAfter": -568,
+     "best": "h5h4"
     }
    ],
-   "labels": "Ex Be Ex Ex Ex Be Ex Be Be Ex Be Be Be Be Be Ex Be Be Be Be Ex Ex Ex Ex Mi Br Go Be Be Br In Br Gr Be Gr Gr Go Gr Be Ex Ex Gr Be Ex Mi Ex"
+   "labels": "Ex Be Ex Ex Ex Be Ex Be Be Ex Be Be Be Be Be Ex Be Be Be Be Ex Ex Ex Ex Mi Br Go Br Be Br In Br Gr Be Gr Gr Go Gr Be Ex Ex Gr Be Ex Mi Br"
   }
  }
 }
