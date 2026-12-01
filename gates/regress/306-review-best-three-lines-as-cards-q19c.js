@@ -1,9 +1,9 @@
 'use strict';
-// #554 card 100 BACK ON (orchestrator-B15-CARD-100-IS-NOT-BRILLIANT-2026-12-01): this is gate 297 as re-keyed to his q19 C, under a new number.
+// #554 card 100 BACK ON (orchestrator-B15-CARD-100-IS-NOT-BRILLIANT-2026-12-01): this is gate 297 as re-keyed to his q19 C, under a new number (306; 305 is B3's item 31).
 // 297 stays RETIRED in gates/gate-manifest.tsv because the floor register is append-only and its lowering row for 297 requires 297 to read
 // 'retired' (gatemanifest.sh refuses a lowered gate coming back as required), so the restored gate takes the next free number and raises the floor.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62]: every launch here passes ct_pool '3'.
-// gates/regress/305-review-best-three-lines-as-cards-q19c.js - REVIEW SHOWS THE BEST THREE LINES AS SHORT CARDS AT EVERY POSITION, THE GRADE AND
+// gates/regress/306-review-best-three-lines-as-cards-q19c.js - REVIEW SHOWS THE BEST THREE LINES AS SHORT CARDS AT EVERY POSITION, THE GRADE AND
 // THE EXPLANATION IN A SHEET, AND PLAYS A LINE OUT. US-R261 / TC-R538a..f.
 // RE-KEYED TO HIS q19 PICK C [#554, docs/run-answers orchestrator-B15-DESK-ANSWERS-Q12-TO-Q19-2026-12-01 part 7: "three short one-line cards
 // (rank, first move, score) at every position, with the grade row and the explanation moved into a sheet so all three fit"; the lead's calls of
@@ -77,4 +77,4 @@ L.run(async()=>{
     L.say(b.errs.length===0,'TC-R538f '+geo+': zero app errors',b.errs.slice(0,3));
     await b.close();
   }
-},'305-review-best-three-lines-as-cards-q19c');
+},'306-review-best-three-lines-as-cards-q19c');
