@@ -693,7 +693,7 @@ function syncMerge(k,lv,cv,lm,cm,mm){
     let out=[...byId.entries()].filter(([id])=>syncAlive(S,id));
     if(SYNC_SETS[k]){const at=(id)=>(S[id]&&+S[id][0])||0;out=out.map((e,i)=>[e,i]).sort((x,y)=>(at(y[0][0])-at(x[0][0]))||(x[1]-y[1])).map(z=>z[0]);}
     let arr=out.map(e=>e[1]);if(k==='ct_coachgames')arr=arr.filter(x=>x&&typeof x==='object'&&typeof x.pgn==='string').sort((a,b)=>(+b.at||0)-(+a.at||0)).slice(0,COACH_KEEP);   /* batch 13 q14: newest first, the last 30, as the device keeps them */
-    if(k==='ct_mymistakes')arr=capMistakes(arr,150);if(k==='ct_mybrilliancies')arr=arr.slice(0,80);if(k==='ct_followbril')arr=arr.slice(0,FOLLOW_BRIL_MAX);
+    if(k==='ct_mymistakes')arr=capMistakes(arr,MISTAKES_CAP);if(k==='ct_mybrilliancies')arr=arr.slice(0,80);if(k==='ct_followbril')arr=arr.slice(0,FOLLOW_BRIL_MAX);
     const s=JSON.stringify(arr);return (s===lv||(lv==null&&s==='[]'))?null:s;}
   const lEmpty=lv==null||(!lt&&syncIsDefault(k,lv));
   if(lEmpty)return lv===cv?null:cv;
@@ -1076,6 +1076,10 @@ function winDrop(beforeW,afterW,mover){
    prepended), so "oldest" is the tail. An entry is practised once the drill has served it (drillGo stamps practisedAt). The
    old rule was `.slice(0,cap)`, which cut the tail whatever it held - and the drill walks from the head, so the tail was the
    part never served (the job measured 600 entries lost unserved over 40 sessions at 20 captures and 5 solves each). */
+/* #554 B2 item 91, his Desk answer of 1 Dec 2026 (B14-Q9 settled by the orchestrator's B15 run-answers): the saved-mistakes list holds 300, not
+   150 - measured at #554: 390 bytes a card, so 300 cards are about 117 KB of the synced document (1 MiB) and parse in 0.2 ms. Past 300 the rule
+   is unchanged: practised cards go first, then the oldest. One constant for the four places that apply it (load, review merge, sync, push). */
+const MISTAKES_CAP=300;
 function capMistakes(list,cap){
   if(!Array.isArray(list)||list.length<=cap)return list;
   const out=list.slice();
@@ -5967,7 +5971,7 @@ function AppMain(){
       case 'ct_gdepth':if(o&&typeof o==='object'&&!Array.isArray(o))setGDepth(o);break;   /* #553 */
       case 'ct_achv':if(Array.isArray(o))setAchv(o);break;
       case 'ct_mybrilliancies':if(Array.isArray(o))setMyBrilliant(o);break;
-      case 'ct_mymistakes':if(Array.isArray(o))setMyMistakes(capMistakes(o,150));break;
+      case 'ct_mymistakes':if(Array.isArray(o))setMyMistakes(capMistakes(o,MISTAKES_CAP));break;
       case 'ct_train':if(o&&typeof o==='object')setTrainMastery(migTrain(o));break;
       case 'ct_lastlesson':{const n=parseInt(v);if(!isNaN(n))setLastLesson(n);break;}
       case 'ct_daily3':if(o&&o.date)setDaily3(o);break;
@@ -6899,7 +6903,7 @@ function AppMain(){
   const [pzPin,setPzPin]=useState('');              // PIN input box
   const [pzPinErr,setPzPinErr]=useState('');
   const [curPuz,setCurPuz]=useState(null);          // puzzle currently on the board (roadmap or external)
-  const [myMistakes,setMyMistakes]=useState(()=>{try{const v=localStorage.getItem('ct_mymistakes');return v?capMistakes(JSON.parse(v),150):[];}catch{return [];}});   /* #549 item (15): the 150 cap on load too, not only on the review merge - a store arriving over it (an earlier build, a sync) is trimmed by the same rule, practised first, then oldest */
+  const [myMistakes,setMyMistakes]=useState(()=>{try{const v=localStorage.getItem('ct_mymistakes');return v?capMistakes(JSON.parse(v),MISTAKES_CAP):[];}catch{return [];}});   /* #549 item (15): the 150 cap on load too, not only on the review merge - a store arriving over it (an earlier build, a sync) is trimmed by the same rule, practised first, then oldest */
   const [mistakeMode,setMistakeMode]=useState(false); // practicing your own mistakes (uses the puzzle player, bypasses the puzzle paywall)
   const myMistakesRef=useRef([]); const mistakeQueueRef=useRef([]); const mistakeIdxRef=useRef(0);
   /* #475 WHICH DRILL CARDS THE PLAYER SOLVED IN **THIS** DRILL SESSION, keyed on the card id
@@ -9152,7 +9156,7 @@ function AppMain(){
             return Object.keys(patch).length?{...x,...patch}:x;});
           const seen=new Set(prev.map(x=>x.fen));const add=caps.filter(c=>!seen.has(c.fen));
           const changed=add.length||up.some((x,i)=>x!==prev[i]);
-          return changed?capMistakes([...add,...up],150):prev;});   /* #548 item (132): practised first, then oldest */
+          return changed?capMistakes([...add,...up],MISTAKES_CAP):prev;});   /* #548 item (132): practised first, then oldest */
         if(bril.length)setMyBrilliant(prev=>{const seen=new Set(prev.map(x=>x.fen));const add=bril.filter(c=>!seen.has(c.fen));
           /* #550 HEX-T-08: a card already in the deck that still closes on the generic phrase takes the fresh capture's line when the same position
              is reviewed again (the mistakes merge above does the same for a missing why); nothing else about it changes */
@@ -15154,7 +15158,7 @@ function AppMain(){
         {_pzS?(()=>{/* #550 run-answers a42 (Kunal: "We can do the overlays ... make sure the board is maximized and there are no jumps"): on a short upright phone NO box keeps space for text that comes and goes. The motif and level went behind the Hint; a wrong-move note shows over the top of the board and fades; the explanation after a solve shows over the bottom of the board until tapped. Fixed to the board's own rect, so nothing in the page moves. */
           const _br=boardRef.current&&boardRef.current.getBoundingClientRect();if(!puzMsg||/^\uD83D\uDCA1/.test(puzMsg)||!_br||!(_br.width>0))return null;
           const _ok=puzSolved,_bad=puzMsg[0]==='\u2717';
-          return(<div data-ct="pz-overlay" key={puzMsg} role="status" onClick={e=>{e.currentTarget.style.display='none';}} style={{position:'fixed',left:_br.left+6,width:_br.width-12,...(_ok?{bottom:Math.max(0,(window.__ctFullH||innerHeight)-_br.bottom)+6,maxHeight:_br.height*0.6 /* #554 item 1: under the installed shell fixed layers sit in the screen's height, not the page's */,overflowY:'auto'}:{top:_br.top+6}),zIndex:60,boxSizing:'border-box',fontSize:14,fontWeight:700,lineHeight:1.3,color:_ok?'#aef0bd':(_bad?'#ffb3a8':'#cfe0ff'),background:'rgba(16,20,26,.94)',border:'1px solid '+(_ok?'rgba(123,216,143,.55)':(_bad?'rgba(236,154,144,.55)':'rgba(110,168,254,.5)')),borderLeft:'4px solid '+(_ok?'#7bd88f':(_bad?'#ec9a90':'#6ea8fe')),borderRadius:12 /* #550 cg6 FMT-A-09 */,padding:'7px 10px',boxShadow:'0 6px 18px rgba(0,0,0,.45)',animation:_ok?'pzflash .3s ease-out':'pzfadeout 3.2s ease-in forwards',pointerEvents:_ok?'auto':'none',cursor:_ok?'pointer':'default'}}>{puzMsg}</div>);})():(<div ref={pzVerdRef} onScroll={_pzVerdMeasure} data-ct="pz-verdict-box" style={puzSolved?{position:'absolute',left:0,right:0,top:0,bottom:pzVerdCut,overflowY:'auto',display:'flex',flexDirection:'column'}:{width:'100%',height:(vp.h<820?30:74),marginTop:8,overflowY:'auto'}}>{puzMsg&&!puzSolved&&pzRowOver===puzMsg&&!/^💡/.test(puzMsg)&&(()=>{const _rq=pzVerdRef.current&&pzVerdRef.current.getBoundingClientRect();if(!_rq||!(_rq.width>0))return null;const _bad=puzMsg[0]==='\u2717';
+          return(<div data-ct="pz-overlay" key={puzMsg} role="status" onClick={e=>{e.currentTarget.style.display='none';}} style={{position:'fixed',left:_br.left+6,width:_br.width-12,...(_ok?{bottom:Math.max(0,(window.__ctFullH||innerHeight)-_br.bottom)+6,maxHeight:_br.height*0.6 /* #554 item 1: under the installed shell fixed layers sit in the screen's height, not the page's */,overflowY:'auto'}:{bottom:Math.max(0,(window.__ctFullH||innerHeight)-_br.top)+2,maxHeight:Math.max(40,_br.top-4),overflowY:'auto'} /* #554 B2, his Desk answer C (item 95, jobs/the-puzzle-wrong-move-banner-covers-the-top-of-the-board-on-his-phone-since-553-and-rank-8-on-short-phones-2026-11-27): a wrong-move note on a short phone sits ABOVE the board, growing up from its top edge over the puzzle header and goal line for its 3 seconds, so it covers no square (it ran 58.4px over rank 8 from top:_br.top+6). Amber flags/amber-554-pz-note-above-the-board */),zIndex:60,boxSizing:'border-box',fontSize:14,fontWeight:700,lineHeight:1.3,color:_ok?'#aef0bd':(_bad?'#ffb3a8':'#cfe0ff'),background:'rgba(16,20,26,.94)',border:'1px solid '+(_ok?'rgba(123,216,143,.55)':(_bad?'rgba(236,154,144,.55)':'rgba(110,168,254,.5)')),borderLeft:'4px solid '+(_ok?'#7bd88f':(_bad?'#ec9a90':'#6ea8fe')),borderRadius:12 /* #550 cg6 FMT-A-09 */,padding:'7px 10px',boxShadow:'0 6px 18px rgba(0,0,0,.45)',animation:_ok?'pzflash .3s ease-out':'pzfadeout 3.2s ease-in forwards',pointerEvents:_ok?'auto':'none',cursor:_ok?'pointer':'default'}}>{puzMsg}</div>);})():(<div ref={pzVerdRef} onScroll={_pzVerdMeasure} data-ct="pz-verdict-box" style={puzSolved?{position:'absolute',left:0,right:0,top:0,bottom:pzVerdCut,overflowY:'auto',display:'flex',flexDirection:'column'}:{width:'100%',height:(vp.h<820?30:74),marginTop:8,overflowY:'auto'}}>{puzMsg&&!puzSolved&&pzRowOver===puzMsg&&!/^💡/.test(puzMsg)&&(()=>{const _rq=pzVerdRef.current&&pzVerdRef.current.getBoundingClientRect();if(!_rq||!(_rq.width>0))return null;const _bad=puzMsg[0]==='\u2717';
           /* #553 B3: the line that does not fit the one-line row, whole, in a42's overlay form, at the row's own width (see pzRowOver).
              #554 B2 (jobs/the-puzzle-wrong-move-banner-covers-the-top-of-the-board-on-his-phone-since-553-and-rank-8-on-short-phones-2026-11-27):
              it grows UP from the row's bottom, not down from its top. From the top, two lines (46.4px) ran 6.4px over rank 8 at 375x761 (board

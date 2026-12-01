@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index f8bc6e2..26254a1 100644
+index 9e496455..78dedd75 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7117,7 +7117,7 @@ function AppMain(){
-        548 - 247 = 301); a phone that falls a pixel or two short of the margin (320x568 in Safari: 321) keeps the 44 row, as before */
-     if(_revRoom-last.rows>=vw-2)return last;
-     const thin=F({bars32:true,lines:1,tight:true,thin:true});thin.rows=C(thin);return thin;},[revStream,vp.h,vw,_revRoom]);
+@@ -7246,7 +7246,7 @@ function AppMain(){
+        313 -> 320. A phone with a home indicator keeps it, since there the 8 is part of the indicator's band. */
+     if(_revRoom-thin.rows>=vw-2||safeBot>=1)return thin;
+     const flush=F({bars32:true,lines:1,tight:true,thin:true,flush:true});flush.rows=thin.rows-8;return flush;},[revStream,vp.h,vw,_revRoom,safeBot]);
 -  const revHead=revStream&&revFit.head;
 +  const revHead=revStream&&vp.h>=700;
    /* #550 answer a23 (Kunal on the Desk, B10-Q23: "Option A: the board on the left, everything else on the right";

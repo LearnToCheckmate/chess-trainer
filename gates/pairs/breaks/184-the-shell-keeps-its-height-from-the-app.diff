@@ -1,9 +1,13 @@
+diff --git a/index.html b/index.html
+index 15183561..83fd8798 100644
 --- a/index.html
 +++ b/index.html
-@@ -104,5 +104,5 @@
-           on=standalone()&&W<H&&gap>0&&gap<120&&Math.abs(gap-t)<=2;
+@@ -122,7 +122,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+           full=W<H?Math.max(sw,sh):Math.min(sw,sh);gap=full-H;t=topInset();
+           on=standalone()&&gap>0&&gap<=80&&(iosApp()||Math.abs(gap-t)<=2);
          }catch(e){on=false;}
 -        if(on){d.style.setProperty('--ct-full-h',full+'px');d.classList.add('ct-fullh');window.__ctFullH=full;}
 +        if(on){d.style.setProperty('--ct-full-h',full+'px');d.classList.add('ct-fullh');window.__ctFullH=0;}
          else{d.classList.remove('ct-fullh');d.style.removeProperty('--ct-full-h');window.__ctFullH=0;}
-       }
+         var key=(on?full:0)+'';
+         if(log.length>=12)log.splice(1,1);

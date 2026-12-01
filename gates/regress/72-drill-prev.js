@@ -7,7 +7,7 @@
 // you already solved must come back solved rather than asking again.
 // BLOCK C, TC-R80 (US-R75, #547 item (110)): the brilliancy card's goal box is one line, chipless, and the verdict is the
 // move's own explanation or nothing.
-// BLOCK J, TC-R108 (US-R100, #549 item (15)): the first card served is stamped practised, and the 150 cap holds on load.
+// BLOCK J, TC-R108 (US-R100, #549 item (15)): the first card served is stamped practised, and the cap (300 since #554 item 91, 150 before) holds on load.
 // CONTROL-RECORD: d140c9a 2026-11-11 total=287 red=16 scope=trial:6fd424a4553c how=#550 item (22): trial t5 (item 13's tree, no drill chooser) - TC-R178's four lines red at both drills and both geometries (the counter opens nothing); every other line green
 // CONTROL-RECORD: d140c9a 2026-11-11 total=287 red=19 scope=trial:d044eeb93e96 how=#550 item (13): trial c13 (mineN counting every stored row, t5's tree otherwise) - block K's TC-R177 lines red (3) plus block L's 16 (no chooser on that tree)
 // CONTROL-RECORD: 7223662 2026-11-11 total=357 red=5 scope=trial:7b8e4db40255 how=#550 item (54): pz-bottom's marginTop 8 -> 70 in both drill layouts (the bottom area pushed down under the tab bar) - TC-R181 asking and solved red at 320x568 on the mistakes drill (Prev and Next UNDER tabbar), plus TC-R47 A2d, TC-R80 C3 and TC-R102 at 320x568 that the same push moves; every other line green
@@ -641,14 +641,14 @@ L.run(async()=>{
    L.say(others.length===N-1&&others.every(x=>!x.practisedAt),'TC-R108 A3 and NO card the drill has not yet served is stamped - the instrument can say no, and the stamp is not sprayed over the queue',{stamped:others.filter(x=>x.practisedAt).map(x=>x.fen)});
    await b.close();}
   {const mk=i=>({fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 '+(i+1),uci:'b2b7',label:'Blunder',played:'Kd1',ts:1791000000000-i*1000,last:null,why:'w'+i,hint:'h'+i,...(i>=10&&i<20?{practisedAt:1791000000000}:{})});
-   const seed=Array.from({length:160},(_,i)=>mk(i));   // newest first: index 159 is the oldest; ten practised rows at 10..19
+   const CAP=300;const seed=Array.from({length:CAP+10},(_,i)=>mk(i));   // newest first: index CAP+9 is the oldest; ten practised rows at 10..19. #554 B2 item 91: his answer moved the cap from 150 to 300
    const b=await L.launch({geo:{w:375,h:761,safe:'51,31'},name:'drill-pool-cap-on-load',store:{ct_mymistakes:seed,ct_pool:'3'}});
    await b.open();await b.settle(1500);
    const st=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_mymistakes')||'null');}catch(e){return null;}});
    L.say(Array.isArray(st)&&st.length>0,'TC-R108 A4pre the stored list reads back after boot',{stored:st&&st.length});
-   L.say(Array.isArray(st)&&st.length===150,'TC-R108 A4 a store arriving with 160 rows is held at the 150 cap on load, not only on the review merge',{stored:st&&st.length});
-   L.say(Array.isArray(st)&&st.length===150&&st.every(x=>!x.practisedAt),'TC-R108 A5 the ten it dropped are the ten PRACTISED rows',{practisedLeft:Array.isArray(st)?st.filter(x=>x.practisedAt).length:null});
-   L.say(Array.isArray(st)&&st.some(x=>x.fen===seed[159].fen)&&st.some(x=>x.fen===seed[0].fen),'TC-R108 A6 the oldest unpractised row and the newest both survive',{oldest:seed[159].fen});
+   L.say(Array.isArray(st)&&st.length===CAP,'TC-R108 A4 a store arriving with '+(CAP+10)+' rows is held at the '+CAP+' cap on load, not only on the review merge',{stored:st&&st.length});
+   L.say(Array.isArray(st)&&st.length===CAP&&st.every(x=>!x.practisedAt),'TC-R108 A5 the ten it dropped are the ten PRACTISED rows',{practisedLeft:Array.isArray(st)?st.filter(x=>x.practisedAt).length:null});
+   L.say(Array.isArray(st)&&st.some(x=>x.fen===seed[CAP+9].fen)&&st.some(x=>x.fen===seed[0].fen),'TC-R108 A6 the oldest unpractised row and the newest both survive',{oldest:seed[CAP+9].fen});
    await b.close();}
   // ════════ BLOCK K - TC-R177 (US-R100), #550 item (13), the same job's folded (a) and (b) ════════
   // Kunal's 'Use your defaults' (questions/B8-SMALL-DEFAULTS) as the batch 10 brief reads it: count only the rows the drill can play,

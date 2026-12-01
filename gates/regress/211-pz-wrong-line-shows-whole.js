@@ -28,8 +28,18 @@ const lines=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('div,span')].
   const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(!(r.width>0&&r.height>0)||cs.visibility==='hidden'||cs.display==='none')return null;
   return {t:e.textContent.trim(),sw:e.scrollWidth,cw:e.clientWidth,sh:e.scrollHeight,ch:e.clientHeight,ell:cs.textOverflow,ws:cs.whiteSpace,op:+cs.opacity,
     r:[Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)],vw:innerWidth,vh:innerHeight,ct:e.getAttribute('data-ct')||(e.parentElement&&e.parentElement.getAttribute('data-ct'))};}).filter(Boolean));
+// pinVerdict(pin, board) - the pin line's three branches as one pure function, so each can be driven without a browser [#554 B2, the
+// orchestrator's verdict on jobs/gate-211s-other-geometry-override-can-never-pass-because-its-pins-carry-two-geometries-2026-11-27: 'a selftest
+// arm for each branch of gate 211, the NOT CHECKED branch included']: 'pass' (a pin, the board on it), 'fail' (a pin, the board off it, or no
+// board read), 'notchecked' (no pin for this geometry - a note, never a PASS and never a FAIL).
+const pinVerdict=(P,bd)=>!P?'notchecked':(!!bd&&Math.abs(bd.y-P.top)<0.6&&Math.abs(bd.w-P.w)<0.6)?'pass':'fail';
 const whole=(x)=>!!x&&x.sw<=x.cw+1&&x.sh<=x.ch+1&&x.op>0.5&&x.r[0]>=-0.5&&x.r[1]>=-0.5&&x.r[2]<=x.vw+0.5&&x.r[3]<=x.vh+0.5;
 L.run(async()=>{
+  // TC-R344 SELFTEST S1-S4: each branch of the pin line, driven through pinVerdict with fixture boards (no browser).
+  L.say(pinVerdict(PIN['375x761'],{y:173,w:375.03})==='pass','TC-R344 SELFTEST S1 a pinned geometry whose board is on its pin reads pass');
+  L.say(pinVerdict(PIN['375x761'],{y:179,w:375.03})==='fail','TC-R344 SELFTEST S2 a pinned geometry whose board moved reads fail');
+  L.say(pinVerdict(PIN['375x761'],null)==='fail','TC-R344 SELFTEST S3 a pinned geometry with no board read reads fail, never pass');
+  L.say(pinVerdict(PIN['999x999'],{y:173,w:375})==='notchecked','TC-R344 SELFTEST S4 a geometry with no pin reads NOT CHECKED, not fail and not pass');
   for(const geo of GEOS)for(const sk of SKINS){
     const gn=L.GEOS[geo].w+'x'+L.GEOS[geo].h,tag=gn+' '+sk,med=sk==='medieval';
     const b=await L.launch({geo,name:'g211-'+geo+'-'+sk,...(med?{pro:true}:{}),store:med?{ct_skin:'2'}:{}});await b.open();
@@ -47,8 +57,8 @@ L.run(async()=>{
     // #554 B2, jobs/gate-211s-other-geometry-override-can-never-pass-because-its-pins-carry-two-geometries-2026-11-27: the pin is a MEASURED figure, so a
     // geometry with none is NOT CHECKED (a note, no PASS and no FAIL - the old line was red 'top undefined, width undefined' at every geometry the pin lacks), and
     // one with a pin is held to it. The pins below cover every geometry the CT_G211_GEOS override takes in this suite's usual columns.
-    const P=PIN[gn];
-    if(P)L.say(!!bd0&&Math.abs(bd0.y-P.top)<0.6&&Math.abs(bd0.w-P.w)<0.6,tag+': TC-R344 and it is the measured board: top '+P.top+', width '+P.w+' ('+(bd0&&bd0.y)+', '+(bd0&&bd0.w)+') - no room was made by moving or shrinking it',bd0);
+    const P=PIN[gn],pv=pinVerdict(P,bd0);
+    if(pv!=='notchecked')L.say(pv==='pass',tag+': TC-R344 and it is the measured board: top '+P.top+', width '+P.w+' ('+(bd0&&bd0.y)+', '+(bd0&&bd0.w)+') - no room was made by moving or shrinking it',bd0);
     else L.note(tag+': TC-R344 the measured-board pin is NOT CHECKED - no pin is recorded for '+gn+' (the board read top '+(bd0&&bd0.y)+', width '+(bd0&&bd0.w)+'); the board-keeps-its-rect line above is still checked');
     const bad=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));   // the engine trap this suite allows by exact text (#356), as gate 39 does
     L.say(bad.length===0,tag+': TC-R342 no app errors',bad.slice(0,2));

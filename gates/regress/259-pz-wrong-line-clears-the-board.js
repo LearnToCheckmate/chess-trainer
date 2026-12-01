@@ -11,24 +11,28 @@
 // TC-R480 every painted wrong-move line (a leaf whose text starts with the cross) ends at or above the board's top edge (the painted 8x8 grid,
 //         L's board()), and it is the two-line overlay (pz-row-over, taller than the 30px row) - so the gate reads the case that overflowed.
 // TC-R481 and it does not cover the puzzle's motif chips above it (pz-chips bottom <= overlay top): the room it grew into was empty.
-// NOT HERE, ON PURPOSE: 375x679, 375x667, 360x640 and 320x568. There the line is a42's overlay (pz-overlay), placed over the top of the
-// board by Kunal's own a42 answer ("We can do the overlays"), and it covers rank 8 by 58.4px (76.6px for the two-line message at 320x568);
-// moving it is a design call on a picture (questionForLead_554 on the job). This gate prints that measurement as a NOTE, never a PASS.
+// TC-R500 [#554 B2, item 95, his Desk answer C of 1 Dec 2026]: on a SHORT phone (375x679 'kunal' and 320x568 'se', classic and medieval)
+//         the line is a42's overlay (pz-overlay) and it now sits ABOVE the board, growing up from its top edge over the puzzle header and
+//         goal line: it ends at or above the board top, it is whole (scrollHeight not over clientHeight), it is on screen (top >= 0).
+// TC-R501 and the board does not move: its rect (top, left, width) after each wrong move is the rect it had before the first.
+// Before C the short-phone overlay sat at top:_br.top+6 and covered rank 8 by 58.4px (76.6px for the two-line message at 320x568).
+// CT_G259_SHORT narrows the short-phone geometries.
 // CT_G259_GEOS / CT_G259_SKINS narrow a run (a subset is never the whole gate).
 // ON THE FIX: 29 pass, 0 fail on trial 305df8bc1173 (B2 worktree, chess.jsx pz-row-over bottom-anchored), 1 Dec 2026; the a42 notes read
 // 58.4px over at 375x679 and 58.4/76.6px at 320x568, as on the control.
 // CONTROL-RECORD: 02cbe6f0 2026-12-01 total=29 red=8 scope=trial:2657a0e44de7 how=the lead head before the fix (pz-row-over placed top:_rq.top): TC-R480 'ends at or above the board top' red at both moves x both skins x both geometries (179.4 vs 173, 6.4px over); TC-R481 stays green there (top 133) and is controlled by the pairs break 259-row-over-climbs-onto-the-chips (red at 86.6 vs 112)
+// CONTROL-RECORD: 957e1c3d 2026-12-01 total=53 red=8 scope=trial:e55be214bb16 how=#554 B2 item 95, the tree before his answer C (the short-phone overlay at top:_br.top+6): TC-R500 'note sits above the board' red at both moves x both skins at 375x679 (110-162.4 vs 104, 58.4px over) and 320x568 (58.4 and 76.6px over). TC-R501 (the board keeps its rect) stays green there; it is the gate-211 TC-R344 property, controlled by the pairs break g211-overlay-in-flow
 const L=require('../lib');
 const Z=require('../drive/puzzles');
 const GEOS=(process.env.CT_G259_GEOS||'kunal761,kunal730').split(',');
 const SKINS=(process.env.CT_G259_SKINS||'classic,medieval').split(',');
-const NOTE_GEOS=(process.env.CT_G259_NOTE||'kunal,se').split(',').filter(Boolean);
+const SHORT_GEOS=(process.env.CT_G259_SHORT||'kunal,se').split(',').filter(Boolean);
 const lines=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('div,span')].filter(e=>e.children.length===0&&/^✗/.test((e.textContent||'').trim())).map(e=>{
   const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(!(r.width>0&&r.height>0)||cs.visibility==='hidden'||cs.display==='none')return null;
-  return {t:e.textContent.trim(),ct:e.getAttribute('data-ct'),top:+r.top.toFixed(1),bot:+r.bottom.toFixed(1),h:+r.height.toFixed(1),op:+cs.opacity};}).filter(Boolean));
+  return {t:e.textContent.trim(),ct:e.getAttribute('data-ct'),top:+r.top.toFixed(1),bot:+r.bottom.toFixed(1),h:+r.height.toFixed(1),op:+cs.opacity,sh:e.scrollHeight,ch:e.clientHeight};}).filter(Boolean));
 const chipsBot=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="pz-chips"]');if(!e)return null;const r=e.getBoundingClientRect();return r.height>0?+r.bottom.toFixed(1):null;});
 async function drive(b){await Z.states['train'](b);await b.settle(800);const bd=await b.board();const out=[];
-  for(let k=1;k<=2;k++){await b.move('g1','f1',0);await b.settle(900);out.push(await lines(b));}return {bd,out};}
+  const bds=[];for(let k=1;k<=2;k++){await b.move('g1','f1',0);await b.settle(900);out.push(await lines(b));bds.push(await b.board());}return {bd,out,bds};}
 L.run(async()=>{
   for(const geo of GEOS)for(const sk of SKINS){
     const gn=L.GEOS[geo].w+'x'+L.GEOS[geo].h,tag=gn+' '+sk,med=sk==='medieval';
@@ -38,14 +42,25 @@ L.run(async()=>{
     const top=r&&r.bd?r.bd.y:null;
     L.say(!!r&&top!=null&&r.out.every(ls=>ls.length===1),tag+': TC-R480 PRECONDITION the first training puzzle took two wrong moves (Kf1, Kf1), each painted one cross line, board top '+top,r&&r.out);
     (r?r.out:[[],[]]).forEach((ls,i)=>{const x=ls[0];
-      L.say(!!x&&x.ct==='pz-row-over'&&x.h>31,tag+': TC-R480 wrong move '+(i+1)+' is the two-line overlay over the 30px row ('+(x?x.ct+', '+x.h+'px':'none')+')',x);
+      // the FIRST wrong move's words depend on how fast the engine answers ('Kf1 allows Ba6+ ...' two lines, or 'Kf1 isn't it. Try again ...'
+      // one line, measured both on one bundle under load at #554 item 95), so only the SECOND - 'Kf1 is not a check ...', always two lines -
+      // is held to being the overlay; the first is held to the board edge only
+      if(i===1)L.say(!!x&&x.ct==='pz-row-over'&&x.h>31,tag+': TC-R480 wrong move 2 is the two-line overlay over the 30px row ('+(x?x.ct+', '+x.h+'px':'none')+')',x);
       L.say(!!x&&top!=null&&x.bot<=top+0.5,tag+': TC-R480 wrong move '+(i+1)+' line ends at or above the board top ('+(x?x.bot:'-')+' vs '+top+', '+(x&&top!=null?(x.bot-top).toFixed(1):'-')+'px over)',x);
       L.say(!!x&&cb!=null&&x.top>=cb-0.5,tag+': TC-R481 wrong move '+(i+1)+' line leaves the motif chips clear (line top '+(x?x.top:'-')+', chips end '+cb+')',{x,cb});});
     await b.close();
   }
-  for(const geo of NOTE_GEOS){const gn=L.GEOS[geo].w+'x'+L.GEOS[geo].h;
-    const b=await L.launch({geo,name:'g259n-'+geo});await b.open();
-    try{const r=await drive(b);L.note(gn+' (a42, not asserted): '+r.out.map((ls,i)=>'move '+(i+1)+' '+(ls[0]?ls[0].ct+' '+ls[0].top+'-'+ls[0].bot+' vs board top '+r.bd.y+' = '+(ls[0].bot-r.bd.y).toFixed(1)+'px over':'none')).join('; '));}
-    catch(e){L.note(gn+': note drive threw: '+String(e&&e.message||e).slice(0,120));}
-    await b.close();}
+  for(const geo of SHORT_GEOS)for(const sk of SKINS){
+    const gn=L.GEOS[geo].w+'x'+L.GEOS[geo].h,tag=gn+' '+sk,med=sk==='medieval';
+    const b=await L.launch({geo,name:'g259s-'+geo+'-'+sk,...(med?{pro:true}:{}),store:med?{ct_skin:'2'}:{}});await b.open();
+    let r=null;try{r=await drive(b);}catch(e){L.note(tag+': drive threw: '+String(e&&e.message||e).slice(0,160));}
+    const top=r&&r.bd?r.bd.y:null;
+    L.say(!!r&&top!=null&&r.out.every(ls=>ls.length===1&&ls[0].ct==='pz-overlay'),tag+': TC-R500 PRECONDITION two wrong moves (Kf1, Kf1) each painted one cross line, as the short-phone overlay (pz-overlay); board top '+top,r&&r.out);
+    (r?r.out:[[],[]]).forEach((ls,i)=>{const x=ls[0];
+      L.say(!!x&&top!=null&&x.bot<=top+0.5&&x.top>=-0.5,tag+': TC-R500 wrong move '+(i+1)+' note sits above the board, on screen ('+(x?x.top+'-'+x.bot:'-')+' vs board top '+top+', '+(x&&top!=null?(x.bot-top).toFixed(1):'-')+'px over)',x);
+      L.say(!!x&&x.sh<=x.ch+1,tag+': TC-R500 wrong move '+(i+1)+' note is whole (scrollHeight '+(x&&x.sh)+', clientHeight '+(x&&x.ch)+')',x);});
+    const same=(a,c)=>!!a&&!!c&&Math.abs(a.y-c.y)<0.6&&Math.abs(a.x-c.x)<0.6&&Math.abs(a.w-c.w)<0.6;
+    L.say(!!r&&r.bds.length===2&&r.bds.every(x=>same(r.bd,x)),tag+': TC-R501 the board keeps its rect through both wrong moves ('+(r&&r.bd?[r.bd.x,r.bd.y,r.bd.w].join(','):'-')+')',r&&{bd:r.bd,bds:r.bds});
+    await b.close();
+  }
 },'259-pz-wrong-line-clears-the-board');

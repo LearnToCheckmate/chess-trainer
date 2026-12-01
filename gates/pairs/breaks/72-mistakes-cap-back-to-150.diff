@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 02233460..19dbd6d4 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1079,7 +1079,7 @@ function winDrop(beforeW,afterW,mover){
+ /* #554 B2 item 91, his Desk answer of 1 Dec 2026 (B14-Q9 settled by the orchestrator's B15 run-answers): the saved-mistakes list holds 300, not
+    150 - measured at #554: 390 bytes a card, so 300 cards are about 117 KB of the synced document (1 MiB) and parse in 0.2 ms. Past 300 the rule
+    is unchanged: practised cards go first, then the oldest. One constant for the four places that apply it (load, review merge, sync, push). */
+-const MISTAKES_CAP=300;
++const MISTAKES_CAP=150;
+ function capMistakes(list,cap){
+   if(!Array.isArray(list)||list.length<=cap)return list;
+   const out=list.slice();

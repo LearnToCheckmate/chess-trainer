@@ -1,7 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
+index 9e496455..a45ed457 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8502,7 +8502,7 @@ function AppMain(){
+@@ -8638,7 +8638,7 @@ function AppMain(){
         scored differently - the same game reviewed twice gave Black 84.6% one run and 58.4% the next, with the
         verdicts to match. A fixed DEPTH makes a review reproducible, correct on the Opera Game's famous moves,
         and about 7 s faster. `fresh` clears the table for the handful of positions that need a clean look. */
@@ -10,7 +11,7 @@ diff --git a/chess.jsx b/chess.jsx
      if(!slot.S.go.current&&!slot.S.owed.current)run();
      else stopIdle(slot.w,slot.S,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}run();});
    });
-@@ -8554,7 +8554,7 @@ function AppMain(){
+@@ -8701,7 +8701,7 @@ function AppMain(){
      const _dx=REV_DEPTHS[_lv].dx;
      if(_deep)setDeepRun({lv:_lv,n:res.plies.length,f:0});
      if(_main)setAnaView({positions:res.positions,plies:res.plies,lv:_lv,flip:!!(meta&&meta.userColor==='b')});   /* #553: the waiting screen's board and its real time */
@@ -18,4 +19,4 @@ diff --git a/chess.jsx b/chess.jsx
 +    const _ev1=(fen,mt,d,f)=>sfEval1(fen,mt,d,f);   // the single-worker search at this review's depth: Quick's 16 plus the level's extra plies, the pool's own sum
      const _ckEarly=_ckOf(_lv);
      const _c0=evalCacheAll()[_ckEarly];
-     const useSF=(_c0&&_c0.evW&&_c0.evW.length===res.plies.length+1)?true:await (async()=>{/* #550 item (90): the wait for Stockfish (up to REVIEW_ENGINE_WAIT, 120s at rest) is SHOWN, not silent */const _ready=!!(sfAnaRef.current&&sfAnaReadyRef.current);if(!_ready)setAnaLoadAt(Date.now());try{return await ensureAna(REVIEW_ENGINE_WAIT);}finally{setAnaLoadAt(0);}})();
+     const useSF=(_c0&&evCacheWhole(_c0,res.plies.length,res.positions))?true:await (async()=>{/* #550 item (90): the wait for Stockfish (up to REVIEW_ENGINE_WAIT, 120s at rest) is SHOWN, not silent */const _ready=!!(sfAnaRef.current&&sfAnaReadyRef.current);if(!_ready)setAnaLoadAt(Date.now());try{return await ensureAna(REVIEW_ENGINE_WAIT);}finally{setAnaLoadAt(0);}})();
