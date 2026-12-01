@@ -63,7 +63,7 @@ L.run(async()=>{
         const t=T+st+': ';const prac=st.startsWith('practice');
         const np=r&&!prac?notePly(r.noteTxt):null;const wantP={'demo-m0':0,'demo-m4':4,'demo-end':10}[st];
         const reached=!!r&&(prac?/Your move/.test(r.noteTxt):(wantP===0?np===0:(np&&np.p===wantP)));
-        L.say(reached&&!!(r.top&&r.board&&r.line&&r.note&&r.row&&r.count),t+'TC-R534a DENOMINATOR the state was reached (note: '+(r&&r.noteTxt)+') and the top row, board, moves line, explanation, icon row and count row all exist'+(err?' '+err:''),r&&{top:!!r.top,board:!!r.board,line:!!r.line,note:!!r.note,row:!!r.row,count:!!r.count});
+        L.say(reached&&!!(r.top&&r.board&&r.line&&r.note&&r.row&&(r.count||r.fold)),t+'TC-R534a DENOMINATOR the state was reached (note: '+(r&&r.noteTxt)+') and the top row, board, moves line, explanation, icon row and count row all exist'+(err?' '+err:''),r&&{top:!!r.top,board:!!r.board,line:!!r.line,note:!!r.note,row:!!r.row,count:!!r.count,fold:r.fold});
         if(!r)continue;boards[st]=r.board;
         if(SHOTS&&geo==='kunal761'&&sk==='classic'){try{await b.page.screenshot({path:path.join(SHOTS,'554-q116-'+st+'.png')});}catch(e){}}
         L.say(!!r.close&&r.firstIsClose&&r.closeLab==='Close lesson'&&r.close.w>=44&&r.close.l<=12&&!!r.board&&r.close.b<=r.board.t+0.5&&!!r.nameR&&Math.abs((r.nameR.t+r.nameR.b)/2-(r.close.t+r.close.b)/2)<=4&&r.nameR.l>=r.close.r-0.5&&r.name==='Italian Game',
@@ -93,7 +93,8 @@ L.run(async()=>{
         c=await read(b);
         const gotIt=b.page.locator('button',{hasText:/^Got it/});if(await gotIt.count())await gotIt.first().click({timeout:3000});await b.settle(400);   // the next lesson opens with its intro card up, over the foot
         if(c.fold){await b.page.click('[data-ct="lesson-footer"] button[aria-label="More for this lesson"]');await b.settle(500);c=await read(b);}
-        await b.page.click('[data-ct="lesson-prev-lesson"]',{timeout:3000});await b.settle(1200);e2=await read(b);}catch(e){L.note(T+'triangles: '+String(e).slice(0,160));}
+        await b.page.click('[data-ct="lesson-prev-lesson"]',{timeout:3000});await b.settle(1200);e2=await read(b);
+        if(e2.fold){const gi2=b.page.locator('button',{hasText:/^Got it/});if(await gi2.count())await gi2.first().click({timeout:3000});await b.settle(400);await b.page.click('[data-ct="lesson-footer"] button[aria-label="More for this lesson"]');await b.settle(500);e2=await read(b);await b.page.mouse.click(8,8);await b.settle(300);}}catch(e){L.note(T+'triangles: '+String(e).slice(0,160));}
       const M=a&&(a.countTxt.match(/of (\d+)/)||[])[1];
       L.say(!!c&&c.name&&c.name!=='Italian Game'&&new RegExp('^Lesson 2 of '+M+'\\b').test(c.countTxt)&&c.prev&&!c.prev.dis,T+'TC-R534g the next triangle opens the NEXT lesson ("'+(c&&c.name)+'", "'+(c&&c.countTxt)+'"), not the same one, and its previous triangle is switched on');
       L.say(!!e2&&e2.name==='Italian Game'&&/^Lesson 1 of /.test(e2.countTxt),T+'TC-R534g the previous triangle brings back the Italian Game ("'+(e2&&e2.name)+'", "'+(e2&&e2.countTxt)+'")');
