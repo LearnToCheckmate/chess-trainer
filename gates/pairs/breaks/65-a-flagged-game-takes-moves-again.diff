@@ -1,16 +1,16 @@
 diff --git a/chess.jsx b/chess.jsx
-index bac52d4f..011eb50d 100644
+index 3c161bae..c9cef51f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9921,7 +9921,6 @@ function AppMain(){
+@@ -9934,7 +9934,6 @@ function AppMain(){
         stops being interesting: this one line closes the tap path, the drag-release path and the 40ms pre-move
         setTimeout window together. humanCanMove keeps its own guard because stopping the interaction earlier is
         better than letting a piece be lifted and silently refused. */
 -    if(modeRef.current==='play'&&playEndRef.current)return;
      if(modeRef.current==='puzzle'){
+       if(pzAtRef.current!=null){UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}   /* #554 item 117: the commit layer's half of humanCanMove's guard */
        if(puzSolvedRef.current){if(pzPlayOnRef.current&&pzPlayOnRef.current(g,mv))return;UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
-       const p=curPuzRef.current;const step=puzStepRef.current;
-@@ -10476,7 +10475,6 @@ function AppMain(){
+@@ -10491,7 +10490,6 @@ function AppMain(){
         the hole in playEnd rather than in the status check. This is the shared `_gameOver` predicate of #437 applied
         to the site that actually admits the moves; see the comment at its definition. Play mode only, because
         playEnd is play mode's own state and the branches above already own analyze, puzzle and learn. */

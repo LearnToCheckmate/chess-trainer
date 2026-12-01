@@ -1,11 +1,22 @@
 diff --git a/chess.jsx b/chess.jsx
-index d6dcefdb..dfeed264 100644
+index 3c161bae..ed7660c4 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13633,5 +13633,5 @@ function AppMain(){
-             <RowBtn ct="pz-reset" label="Reset" onClick={()=>loadPuzzle(puzIdx)}><RowIcon name="reset"/></RowBtn>
-           </>)}
--          <RowBtn ct="pz-next" label="Next puzzle" onClick={()=>{if(pzTrainTierRef.current!=null)loadPuzzle(pzNextInTier(pzSolvedRef.current,pzTrainTierRef.current,puzIdx+1));else loadPuzzle(puzIdx+1);}}><NavTri dir="right"/></RowBtn>
-+          <RowBtn ct="pz-next" label="Next puzzle" onClick={()=>{if(pzTrainTierRef.current!=null)loadPuzzle(pzNextInTier(pzSolvedRef.current,pzTrainTierRef.current,puzIdx+1));else loadPuzzle(puzIdx+1);}}><StepArrow dir="right"/></RowBtn>
-         </div>):(<>
+@@ -15147,7 +15147,7 @@ function AppMain(){
+               <span data-ct="pz-count-txt" style={{fontSize:(vw<=340?12.5:13.5),fontWeight:800,letterSpacing:(vw<=340?-0.2:0),color:puzSolved?'#86d99a':'#fff' /* solved: the count turns the banner's green */}}>Puzzle {N} of {M}</span>
+               <span style={{fontSize:11,fontWeight:700,color:'rgba(255,255,255,.62)',maxWidth:'100%'}}>{pzTrainTier!=null?((vw<=340?'':(PZ_TIERS[pzTrainTier].icon+' ')) /* at 320 the middle is 112 and '♟️ Apprentice 0/10' read 116 (gate 39, trial 1e832df44ad6): the tier's icon goes, its name and progress stay whole */+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play · ✓ '+pzTotalSolved(pzSolvedMap))}</span>{/* the tier chip, whole (gate 39). The rating and the streak are not here: at 320 the middle is 112 wide, the chip takes 90 and '· 600' needed 31, so it was cut to '· 6…' (measured on trial ca8cf5d82e7f) - they show in the hint's verdict box (pz-streak) and on the road */}
+             </div>
+-            <RowBtn ct="pz-next" label="Next puzzle" flex="0 0 44px" onClick={pzGoNext}><NavTri dir="right"/></RowBtn>
++            <RowBtn ct="pz-next" label="Next puzzle" flex="0 0 44px" onClick={pzGoNext}><StepArrow dir="right"/></RowBtn>
+             <TopMenu ct="pz-menu" onClick={()=>setMenuOpen(true)}/></>);})():(<>
+           {!wide&&(<span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,letterSpacing:vp.w<=340?0:.4,whiteSpace:'nowrap',minWidth:0,overflow:'hidden',textOverflow:'ellipsis'}}>{puzIdx+1}{vp.w<=340?'/':' / '}{PZ.length} · {/* #550 helper B (the offline-notice job's aside): at 320 the counter read '1 / 890 · 6…', 3px short of its 90px box - no letter spacing and no spaces round the slash there (gate 146 TC-R222n) */}<span style={{color:'var(--ac2)',fontWeight:700}}>{pzStreak>=2?('🔥 '+pzStreak+' · '):''}{pzSolvedMap[p.id]?'✓':p.rating}</span></span>)}{/* #550 AUD-L18 (P2): the header read '1 / 890 · ✓ solv…' cut in a 121px box after a solve; the green verdict already says solved, so the header keeps the tick alone */}
+           {/* #549 item (16), same job, amber flags/amber-549-pz-chip-tier-progress: in a tier the chip reads '<icon> <tier> <n>/<need>' - the
+@@ -15251,7 +15251,7 @@ function AppMain(){
+               <span data-ct="pz-count-txt" style={{fontSize:(vw<=340?15:16),fontWeight:800,color:'#fff'}}>Puzzle {_N} of {_M}</span>
+               {puzSolved&&<span data-ct="pz-count-solved" style={{fontSize:12,fontWeight:700,color:'#86d99a'}}>solved</span>}
+             </div>
+-            <RowBtn ct="pz-next" label="Next puzzle" onClick={pzGoNext}><NavTri dir="right"/></RowBtn>
++            <RowBtn ct="pz-next" label="Next puzzle" onClick={pzGoNext}><StepArrow dir="right"/></RowBtn>
+           </div>);})()}
+         {(!wide||(pzRail&&vp.h<500))?null:(<>
          {!puzSolved&&(()=>{/* #550 a8: in the sideways rail the three sit on ONE row (flex, no wrap), with shorter words where the column is narrow */const _rb=pzRail?{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),flex:'1 1 0',minWidth:0,padding:'9px 4px',minHeight:44,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}:btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff');const _nar=pzRail&&sideW<380 /* #550 helper B: at 844x390 the column is 358 and '👁 Show move' needs 121 of its 113 */;const _xn=pzRail&&sideW<230;/* #550 helper B (same job, whatIsLeft): at 667x375 the column is 200, each of the three is 61 wide and '💡 Hint', '👁 Show' and '↺ Reset' need 65 to 68, so Show and Reset were cut at their edges; there the glyph sits over its word, which fits in the same 44 height */const _rbx=_xn?{..._rb,whiteSpace:'pre',fontSize:12,lineHeight:1.15,padding:'3px 2px'}:_rb;return(<div style={{display:'flex',gap:pzRail?6:7,flexWrap:pzRail?'nowrap':'wrap',justifyContent:'center',...(pzRail?{width:'100%'}:null)}}>
