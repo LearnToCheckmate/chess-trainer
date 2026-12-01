@@ -12208,8 +12208,8 @@ function AppMain(){
    r:()=>{setMenuOpen(false);setLookOpen(false);setPlaySetup(false);setLearnGroup(null);_picker(_kg);},
    steps:[
     {at:1500,id:'LSN-1',l:'Lesson at the demo\'s end: the footer icons are one size, as on Review'},
-    {at:8000,id:'LSN-2',l:'Copy tapped: the chip flashes and Analyze stays where it was',fn:()=>_dom('[aria-label="Copy moves"]')},
-    {at:15000,id:'LSN-3',l:'Practice with hints on: the hint words sit inside the note box, a cut line ends in …',fn:()=>{const j=Math.max(0,LIB.findIndex(o=>o.name==='Italian Game'));setHomeScreen(false);setMode('learn');selectOpening(j);setTimeout(()=>{setIntroCard(false);startPractice(LIB[j].line,LIB[j].name);setShowHint(true);},300);}},
+    {at:8000,id:'LSN-2',l:'Copy moves from the lesson\'s ⋯ sheet: its row says Copied and the sheet stays up',fn:()=>{setLessonMore(true);setTimeout(()=>_dom('[data-ct="lesson-sheet-copy"]'),400);}},   /* #554 item 116 fallout (gate 250 LSN-2): since Q28 Copy moves is a row of the lesson's ⋯ sheet, not a chip beside Analyze, so this step tapped nothing */
+    {at:15000,id:'LSN-3',l:'Practice with hints on: the hint words sit inside the note box, a cut line ends in …',fn:()=>{setLessonMore(false);const j=Math.max(0,LIB.findIndex(o=>o.name==='Italian Game'));setHomeScreen(false);setMode('learn');selectOpening(j);setTimeout(()=>{setIntroCard(false);startPractice(LIB[j].line,LIB[j].name);setShowHint(true);},300);}},
     {at:24000,id:'LSN-4',l:'Two Bishops Mate from your Home Screen icon: the board is full width',fn:()=>{setShowHint(false);_lesson(LIB.findIndex(o=>o.name&&/Two Bishops/.test(o.name)));}},
     {at:32000,id:'LSN-5',l:'Tactics: the Pawn fork card, its words match the board',fn:()=>{setOpenIdx(null);setHomeScreen(false);setMode('learn');setLearnGroup('tactics');}},
     {at:40000,id:'LSN-6',l:'Strategy: the positions match their words',fn:()=>_dom('button','Strategy')},
