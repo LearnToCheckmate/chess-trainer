@@ -1,0 +1,11 @@
+diff --git a/gates/drive/home.js b/gates/drive/home.js
+index 23a68f0d..bdaf1a61 100644
+--- a/gates/drive/home.js
++++ b/gates/drive/home.js
+@@ -102,5 +102,5 @@ S['home-look-chip']=async(b)=>{await S['home-look'](b);await tapCtScroll(b,'look
+ // the piece chips sit below the fold of the picker card at 375x679 (y 694): scrolled into view first
+ S['home-look-piece']=async(b)=>{await S['home-look'](b);const id=await b.page.evaluate(()=>{const c=document.querySelectorAll('[data-ct="look-pieces"] button');return c[1]?c[1].getAttribute('data-ct'):null;});if(!id)throw new Error('no second piece chip');await tapCtScroll(b,id,500);};
+-S['home-style']=async(b)=>{await fresh(b);await tapAria(b,/^Style: /,600);};   // #554: the name moved to aria-label
++S['home-style']=async(b)=>{await fresh(b);await tapBtn(b,/^A Style: /,600);};   // #554: the name moved to aria-label
+ S['discover']=async(b)=>{await fresh(b);await b.tile('Discover');await b.settle(500);await scrollTo(b,'top');};
+ S['discover-menu']=async(b)=>{await S['discover'](b);await tapBtn(b,/^☰$/,600);};

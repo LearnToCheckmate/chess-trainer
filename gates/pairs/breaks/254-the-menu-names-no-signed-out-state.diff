@@ -1,0 +1,11 @@
+diff --git a/gates/drive/menu.js b/gates/drive/menu.js
+index d63861ea..8dbe03c5 100644
+--- a/gates/drive/menu.js
++++ b/gates/drive/menu.js
+@@ -117,5 +117,5 @@ S['card7']=async(b)=>{await closeOverlays(b);await closeSheet(b);await b.home();
+ // #554 (jobs/the-sweep-reaches-the-9-screens-it-missed-2026-11-17): the Sign in row exists only for a signed-out player; sweep.js reads this list
+ // (its header names the menu's Sign in row as the example) and reports the signed-in Playful runs N/A - but nothing exported it, so they failed.
+-const signedOut=['menu-signin'];
++const signedOut=[];
+ module.exports={signedOut,states:S,openMore,openCoach,lookTap,sheetText,toast,setToggle,closeOverlays,sheet,hasSheet,rows,leaves,scrollSheet,tapRow,closeSheet,tapHeaderMenu,menuBtnRects,fromTile,overlay1100,overlayText,readoutText,setStore,FIND,
+   notes:'The menu is a fixed backdrop (zIndex 1000, padding max(10px,safe) 12px) with a scrolling sheet inside (on #372: margin-top 5vh, max-height 88vh, margin-bottom 24px; on #373 the sheet takes the padded viewport). Entries: the header ☰ of Discover/Puzzles/Review (title "Menu & settings"), data-ct play-menu in a live game, "Menu and settings" in the lesson ⋯ sheet and the review ⋯ sheet. Home has no ☰ on #372. The sheet: Account (Sign in with Google), Appearance (menu-look, 12 colour chips, SKIN x3, Cell depth, Evaluation bar, Eval bar sits, menu-evalgraph, Layout readout, Layout overlay, Sound, Piece style x5, Coach look x4), Share, Send feedback, Privacy/Terms/Refunds/Delete account, Build line. The Look and feel picker (data-ct look), the feedback sheet and the account sheet are fixed zIndex-1100 overlays. The layout overlay is data-ct layout-grid (fixed, pointer-events none) and persists in ct_layoutgrid.'};
