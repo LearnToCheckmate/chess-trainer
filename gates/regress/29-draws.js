@@ -352,8 +352,15 @@ const QUIET106=[
   // Until #549 (66) the review ignored [FEN], so this route did not exist and (G) was a unit test only. PRESENCE FIRST (#385): the game
   // is live on the set-up position before the move, so the draw after it is the move's doing.
   const pgnOf=(fen,mv)=>'[Event "T"]\n[White "A"]\n[Black "B"]\n[Result "*"]\n[SetUp "1"]\n[FEN "'+fen+'"]\n\n1. '+mv+' *';
+  // #554 (jobs/draws-insufficient-material-and-dead-positions, the orchestrator's 15 Nov gap): the case is the twelve inputs, six offline and
+  // six online. Offline, (I) drove two (KN v K and the locked chain); it now drives all six - K v K, KB v K, KB v KB with the bishops on one
+  // colour, KN v K, and both dead positions - each one move before the draw, the move played on the board.
   for(const [tag,fen,mv,fr,to,rule] of [['material','4k3/8/8/8/4p3/4K3/8/1N6 w - - 0 1','Kxe4','e3','e4',/Insufficient material/],
-                                     ['dead','4k3/8/2p1p1p1/1pPpPpPp/pP3P1P/P2P4/8/4K3 w - - 0 1','d4','d3','d4',/Dead position/]]){
+                                     ['dead','4k3/8/2p1p1p1/1pPpPpPp/pP3P1P/P2P4/8/4K3 w - - 0 1','d4','d3','d4',/Dead position/],
+                                     ['K v K','8/8/4k3/8/8/3pK3/8/8 w - - 0 1','Kxd3','e3','d3',/Insufficient material/],
+                                     ['KB v K','4k3/8/8/8/4p3/4K3/8/1B6 w - - 0 1','Kxe4','e3','e4',/Insufficient material/],
+                                     ['KB v KB one colour','2b1k3/8/8/8/4p3/4K3/8/5B2 w - - 0 1','Kxe4','e3','e4',/Insufficient material/],
+                                     ['dead walls','4k3/8/1p1p1p1p/pPpPpPpP/P1P1P3/6P1/8/4K3 w - - 0 1','g4','g3','g4',/Dead position/]]){
     const b=await L.launch({geo:'kunal761',store:{ct_pool:'3'},name:'draws-ui-'+tag});
     await b.open();
     let reached=false;
@@ -378,8 +385,15 @@ const QUIET106=[
   // pushes and hands the record back to the app's own watcher. It decides nothing - the result under test is what the APP pushes. The
   // record is seeded with a legal 84-ply game (generated from chess.jsx's own move generator) that leaves White, the player, one capture
   // from K+B v K. PRESENCE FIRST: the seeded game is on the board and live before the move.
-  {const SEED=["b4","Nh6","h4","c5","bxc5","e5","Nc3","Qxh4","Rxh4","Bxc5","Rxh6","Bxf2+","Kxf2","gxh6","Ke3","d5","Nxd5","Bh3","Nxh3","Kd7","Ne7","Kxe7","d4","exd4+","Kxd4","Rf8","Bxh6","Re8","Kc5","Rf8","Bxf8+","Kxf8","a4","h5","Nf2","Ke8","c3","Nd7+","Qxd7+","Kxd7","Kb4","h4","Kc4","f5","Kd3","Rb8","Ra2","Ra8","a5","Rh8","g3","hxg3","a6","bxa6","Rxa6","gxf2","Rxa7+","Kd8","Ra1","Kd7","Rc1","Kd6","e4","fxe4+","Kxe4","Rd8","Re1","fxe1=B","Be2","Bxc3","Bf1","Rd7","Bb5","Bd4","Kxd4","Rc7","Kd3","Ke5","Ke2","Rh7","Ba6","Rh2+","Kd3","Re2"];
-   const b=await L.launch({geo:'kunal761',name:'draws-online'});
+  const ONLINE=[['KB v K',["b4","Nh6","h4","c5","bxc5","e5","Nc3","Qxh4","Rxh4","Bxc5","Rxh6","Bxf2+","Kxf2","gxh6","Ke3","d5","Nxd5","Bh3","Nxh3","Kd7","Ne7","Kxe7","d4","exd4+","Kxd4","Rf8","Bxh6","Re8","Kc5","Rf8","Bxf8+","Kxf8","a4","h5","Nf2","Ke8","c3","Nd7+","Qxd7+","Kxd7","Kb4","h4","Kc4","f5","Kd3","Rb8","Ra2","Ra8","a5","Rh8","g3","hxg3","a6","bxa6","Rxa6","gxf2","Rxa7+","Kd8","Ra1","Kd7","Rc1","Kd6","e4","fxe4+","Kxe4","Rd8","Re1","fxe1=B","Be2","Bxc3","Bf1","Rd7","Bb5","Bd4","Kxd4","Rc7","Kd3","Ke5","Ke2","Rh7","Ba6","Rh2+","Kd3","Re2"],'d3','e2','Kxe2'],
+    ['K v K',["g4", "h5", "gxh5", "g6", "hxg6", "Rh3", "Bxh3", "f5", "Bg4", "fxg4", "f3", "g3", "hxg3", "Nh6", "Rxh6", "Bxh6", "a3", "Bxd2+", "Bxd2", "c6", "Nh3", "Qa5", "Bxa5", "d5", "Qxd5", "e6", "Qxc6+", "Nxc6", "Ng5", "Nb4", "Kd2", "Nd3", "Kxd3", "b6", "Nf7", "bxa5", "b4", "axb4", "c3", "e5", "axb4", "a5", "f4", "Bd7", "Ra4", "Be6", "Rxa5", "Bxf7", "Ra1", "Ra2", "c4", "Rxe2", "Ra8+", "Ke7", "gxf7", "exf4", "Ra2", "Kxf7", "Rd2", "Rxd2+", "Nxd2", "fxg3", "Ke4", "Ke6", "c5", "Kd7", "c6+", "Kxc6", "b5+", "Kxb5", "Nc4", "Kxc4", "Kf4", "Kd4"],'f4','g3','Kxg3'],
+    ['KN v K',["f4", "Nc6", "a3", "e6", "b4", "g6", "h4", "Bxb4", "axb4", "Nxb4", "Rxa7", "h6", "Rxa8", "Qxh4+", "Rxh4", "Nxc2+", "Qxc2", "Kd8", "Ra1", "b6", "Qxc7+", "Kxc7", "Rxh6", "Nxh6", "Nf3", "Ng4", "g3", "e5", "Nxe5", "Nxe5", "fxe5", "Rh6", "Ra3", "Rh1", "Kf2", "Rxf1+", "Kxf1", "f6", "exf6", "b5", "d3", "g5", "Bxg5", "Ba6", "Rxa6", "Kd8", "Ra4", "bxa4", "Ke1", "d6", "Na3", "Kd7", "Bd2", "d5", "Be3", "Kc7", "f7", "Kc8", "Ba7", "Kb7", "d4", "Kc8", "Bb8", "Kxb8", "Nb5", "Ka8", "f8=B", "a3", "Bxa3", "Kb7", "Nd6+", "Ka6", "Kf1", "Ka5", "e3", "Kb6", "Bc1", "Kc6", "Ba3", "Kb6", "g4", "Ka7", "Nc8+", "Ka8", "Bc5", "Kb8", "Kg1", "Kxc8", "Kf1", "Kd8", "Ke2", "Kc8", "Bb4", "Kd7", "Kd2", "Kc7", "Kc3", "Kb7", "Ba3", "Kc8", "Bf8", "Kd7", "Be7", "Kxe7", "g5", "Ke6", "Kc2", "Kd6", "Kd3", "Kc7", "Kd2", "Kb7", "e4", "dxe4", "Kc3", "Kc6", "Kd2", "Kd7", "d5", "Kd8", "d6", "Kd7", "Ke2", "Kxd6", "Kf2", "Kc7", "Ke2", "Kb6", "Kd2", "Ka7", "Kc1", "Kb7", "g6", "Ka7", "Kc2", "Kb8", "Kb3", "Ka7", "Kc4", "Kb6", "Kc3", "Ka5", "Kb3", "Kb6", "Kc2", "Kb7", "Kb3", "Kb6", "Ka3", "Kb5", "g7", "Kb6", "Kb3", "Kc7", "Ka2", "Kb6", "Ka1", "Kc7", "g8=N", "Kb7", "Kb1", "Kc6", "Kc2", "e3", "Kb3", "Kb5", "Ka3", "Ka6", "Nf6", "Ka7", "Nh5", "Kb6", "Kb4", "Kb7", "Kc3", "Kc6", "Kd3", "Kd7"],'d3','e3','Kxe3'],
+    ['KB v KB one colour',["b4", "c5", "d4", "cxb4", "c3", "bxc3", "Qd2", "e5", "f4", "c2", "Qxc2", "exf4", "Bxf4", "Nc6", "Qg6", "h5", "Qxh5", "Rxh5", "h3", "Re5", "dxe5", "f6", "exf6", "Nxf6", "a3", "Ne5", "Nf3", "g5", "Nxe5", "gxf4", "Nxd7", "Bxd7", "Kf2", "Ng4+", "hxg4", "f3", "exf3", "b5", "a4", "Qh4+", "Ke2", "Qxh1", "Ra3", "Qxg2+", "Kd1", "Qxf3+", "Be2", "Qg3", "axb5", "Qxa3", "Nxa3", "a6", "bxa6", "Bb4", "Nc4", "Bd6", "Nxd6+", "Kd8", "Nf7+", "Ke7", "Bf1", "Bxg4+", "Kd2", "Rxa6", "Nh6", "Rxh6", "Bg2", "Ke6", "Ke1", "Rh1+"],'g2','h1','Bxh1']];
+  // #554: the seeds past the first were found by a capture-seeking random search over chess.jsx's own move generator (gates/engine-extract.js),
+  // each a legal game from the start that stops one White move - a capture - before the drawn material; the dead positions online are not
+  // seeded yet (the job's whatIsLeft).
+  for(const [OTAG,SEED,OFR,OTO,OSAN] of ONLINE){
+   const b=await L.launch({geo:'kunal761',name:'draws-online-'+OTAG.replace(/\W+/g,'-')});
    await b.page.addInitScript((seed)=>{const st={ready:true,_g:null,_cb:null,pushes:[],
      onAuth(cb){setTimeout(()=>cb({uid:'gate-uid',name:'Gate'}),60);},load(){return Promise.resolve(null);},save(){return Promise.resolve();},
      signIn(){return Promise.resolve();},signOut(){},gameList(){return Promise.resolve([]);},gameLeave(){},mmCancel(){},
@@ -390,18 +404,18 @@ const QUIET106=[
    await b.open();
    let reached=false;
    try{ await P.states['online-continue'](b); await b.tapText(/^♔ As White$/,{wait:1500}); reached=true; }
-   catch(e){ L.say(false,'TC-PL-067 (J) online: the seeded game could not be reached - the assertions below are UNRUN, not green',String(e&&e.message||e).slice(0,160)); }
+   catch(e){ L.say(false,'TC-PL-067 (J) online '+OTAG+': the seeded game could not be reached - the assertions below are UNRUN, not green',String(e&&e.message||e).slice(0,160)); }
    if(reached){
      const ON=()=>b.page.evaluate(()=>{const t=(document.getElementById('root').innerText||'');const st=window.CTCloud;
        const pcs=[...document.querySelectorAll('img')].filter(i=>{const r=i.getBoundingClientRect();return r.width>20&&r.width<80&&/^data:image\/svg/.test(i.src||'');}).length;
        return {pieces:pcs,pushes:st.pushes.length,last:st.pushes[st.pushes.length-1]||null,drawHead:/(^|\n)Draw\s*(\n|$)/.test(t),agreed:/Draw agreed/.test(t),insuff:/Insufficient material/.test(t),moves:(st._g&&st._g.moves||[]).length};});
      const o0=await ON();
-     L.say(o0.moves===SEED.length&&o0.pushes===0&&!o0.insuff&&!o0.drawHead,'TC-PL-067 (J) online PRESENCE: the seeded '+SEED.length+'-ply game is the live record, nothing has been pushed and no result is shown',o0);
-     await b.move('d3','e2',1200); await b.settle(800);
+     L.say(o0.moves===SEED.length&&o0.pushes===0&&!o0.insuff&&!o0.drawHead,'TC-PL-067 (J) online '+OTAG+' PRESENCE: the seeded '+SEED.length+'-ply game is the live record, nothing has been pushed and no result is shown',o0);
+     await b.move(OFR,OTO,1200); await b.settle(800);
      const o1=await ON();
-     L.say(o1.pushes===1&&!!o1.last&&o1.last.result==='1/2-1/2'&&o1.last.status==='over'&&o1.last.endBy==='material'&&(o1.last.moves||[]).slice(-1)[0]==='Kxe2','TC-PL-067 (J) online: Kxe2, leaving K+B v K, is pushed WITH the draw - result 1/2-1/2, status over, endBy material - in the same write as the move, as stalemate already was',o1.last);
-     L.say(o1.drawHead&&o1.insuff&&!o1.agreed,'TC-PL-067 (J) online: the result card heads it "Draw" and names "Insufficient material" - not "Draw agreed", which nobody did',o1);
+     L.say(o1.pushes===1&&!!o1.last&&o1.last.result==='1/2-1/2'&&o1.last.status==='over'&&o1.last.endBy==='material'&&(o1.last.moves||[]).slice(-1)[0]===OSAN,'TC-PL-067 (J) online '+OTAG+': '+OSAN+', leaving '+OTAG+', is pushed WITH the draw - result 1/2-1/2, status over, endBy material - in the same write as the move, as stalemate already was',o1.last);
+     L.say(o1.drawHead&&o1.insuff&&!o1.agreed,'TC-PL-067 (J) online '+OTAG+': the result card heads it "Draw" and names "Insufficient material" - not "Draw agreed", which nobody did',o1);
    }
-   L.say(b.errs.length===0,'TC-PL-067 (J) online: zero app errors',b.errs.slice(0,3));
+   L.say(b.errs.length===0,'TC-PL-067 (J) online '+OTAG+': zero app errors',b.errs.slice(0,3));
    await b.close();}
 },'29-draws');
