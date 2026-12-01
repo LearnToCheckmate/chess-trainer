@@ -18,6 +18,7 @@
 //  TC-R347 the board's top and width are the same as at move 1 with hints off, in every state; after a move, the confirm line is painted
 //          or the more chip is up (the confirm is one tap away).
 // CONTROL-RECORD: c96d84c5 2026-11-24 total=43 red=4 scope=trial:3284aff7b649 how=#553 B1, the tree before the fix (hint clamped at two lines) - TC-R346 'the hint is read whole' red at kunal761 after c3 (scrollHeight 57 against 38) and at se after Nf3, Bc4 and c3; on the fix cd23a620459f 43/0
+// CONTROL-RECORD: 89b7c024 2026-12-01 total=45 red=2 scope=trial:64398675c0fd how=#554 B2 jobs/gate-214-certifies-the-hints-on-warning-painted-while-only-its-first-line-rect-is-checked-2026-11-27, the prompt's line clamp removed (display block, no -webkit-line-clamp): the warning wraps to three lines, one inside the note box, no ellipsis - the new TC-R346 every-line-rect line red at kunal761 and se (1 of 3 rects inside, clamp none); the old first-line line stays green there, which is the blind spot; the real code passes both geometries (pairs real run d594efe9a22b, 13 of 13 TC-R346 lines at each)
 const L=require('../lib');const D=require('../drive/lesson');
 const GEOS=(process.env.CT_G214_GEOS||'kunal761,se').split(',').filter(Boolean);
 const OWN=[['e2','e4'],['g1','f3'],['f1','c4'],['c2','c3']];
