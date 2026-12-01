@@ -21,7 +21,7 @@ const L=require('../lib');
 const Z=require('../drive/puzzles');
 const GEOS=(process.env.CT_G211_GEOS||'kunal761,se').split(',');
 const SKINS=(process.env.CT_G211_SKINS||'classic,medieval').split(',');
-const PIN={'375x761':{top:173,w:375},'320x568':{top:104,w:320}};
+const PIN={'375x761':{top:173,w:375},'320x568':{top:104,w:320},'375x568':{top:104,w:350},'375x679':{top:104,w:375},'390x844':{top:217,w:390}};   // the last three measured at #554 B2 on trial 96c417628f2c (the pre-fix head), classic and medieval alike [jobs/gate-211s-other-geometry-override-...-2026-11-27]
 const SECOND=/^✗ Kf1 is not a check, and the mate needs one now\. Tap \u{1F441} to see the move\.$/u;
 const lines=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('div,span')].filter(e=>e.children.length===0&&/^✗/.test((e.textContent||'').trim())).map(e=>{
   const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(!(r.width>0&&r.height>0)||cs.visibility==='hidden'||cs.display==='none')return null;
@@ -43,7 +43,12 @@ L.run(async()=>{
     L.say(l2.length===1&&SECOND.test(l2[0].t),tag+': TC-R343 the second wrong move says why and points at the eye, in full ("'+(l2[0]&&l2[0].t)+'")',l2[0]&&l2[0].t);
     const same=(a,c)=>!!a&&!!c&&Math.abs(a.y-c.y)<0.6&&Math.abs(a.x-c.x)<0.6&&Math.abs(a.w-c.w)<0.6;
     L.say(same(bd0,bd1)&&same(bd0,bd2),tag+': TC-R344 the board keeps its rect through both wrong moves ('+(bd0&&[bd0.x,bd0.y,bd0.w].join(','))+')',{bd0,bd1,bd2});
-    const P=PIN[gn];L.say(!!P&&!!bd0&&Math.abs(bd0.y-P.top)<0.6&&Math.abs(bd0.w-P.w)<0.6,tag+': TC-R344 and it is the measured board: top '+(P&&P.top)+', width '+(P&&P.w)+' ('+(bd0&&bd0.y)+', '+(bd0&&bd0.w)+') - no room was made by moving or shrinking it',bd0);
+    // #554 B2, jobs/gate-211s-other-geometry-override-can-never-pass-because-its-pins-carry-two-geometries-2026-11-27: the pin is a MEASURED figure, so a
+    // geometry with none is NOT CHECKED (a note, no PASS and no FAIL - the old line was red 'top undefined, width undefined' at every geometry the pin lacks), and
+    // one with a pin is held to it. The pins below cover every geometry the CT_G211_GEOS override takes in this suite's usual columns.
+    const P=PIN[gn];
+    if(P)L.say(!!bd0&&Math.abs(bd0.y-P.top)<0.6&&Math.abs(bd0.w-P.w)<0.6,tag+': TC-R344 and it is the measured board: top '+P.top+', width '+P.w+' ('+(bd0&&bd0.y)+', '+(bd0&&bd0.w)+') - no room was made by moving or shrinking it',bd0);
+    else L.note(tag+': TC-R344 the measured-board pin is NOT CHECKED - no pin is recorded for '+gn+' (the board read top '+(bd0&&bd0.y)+', width '+(bd0&&bd0.w)+'); the board-keeps-its-rect line above is still checked');
     const bad=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));   // the engine trap this suite allows by exact text (#356), as gate 39 does
     L.say(bad.length===0,tag+': TC-R342 no app errors',bad.slice(0,2));
     await b.close();
