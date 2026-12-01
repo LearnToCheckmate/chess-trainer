@@ -65,7 +65,7 @@ const CARDS=[
   {id:'RVW-3',w:/Move 7: the sentence under the board says what the moves do/,chk:`(()=>{const e=document.querySelector('[data-ct="rev-why-txt"]');return !!e&&(e.innerText||'').trim().length>8;})()`},
   {id:'RVW-4',w:/Next tapped: one move on, never the star/,chk:q('[data-ct="rev-why-txt"]')},
   {id:'RVW-5',w:/The engine line on: its moves come in/,chk:q('[data-ct="rev-engline"]')},
-  {id:'RVW-6',w:/Analysis board, then Exit: the engine line is off again/,chk:`(()=>{${vis}return ![...document.querySelectorAll('[data-ct="rev-engline"]')].some(vis)&&![...document.querySelectorAll('button')].some(b=>(b.innerText||'').trim()==='\\u2715 Exit analysis');})()`,mode:'last'},
+  {id:'RVW-6',w:/Engine line off, the analysis board, then Exit: the engine line stays off/,chk:`(()=>{${vis}return ![...document.querySelectorAll('[data-ct="rev-engline"]')].some(vis)&&![...document.querySelectorAll('button')].some(b=>(b.innerText||'').trim()==='\\u2715 Exit analysis');})()`,mode:'last'},
   {id:'RVW-7',w:/sideways now: the sentence under the board shows both lines whole/,chk:q('[data-ct="rev-why-txt"]')},
   {id:'RVW-8',w:/^End of card$/,end:true},
  ]},
@@ -73,10 +73,10 @@ const CARDS=[
   {id:'LST-1',w:/The Review list: Analyze game near the top, Your games with its search box/,chk:q('[data-ct="games-section"]')},
   {id:'LST-2',w:/A game card: three rows and its depth button/,chk:q('[data-ct="depth-menu"]')},
   {id:'LST-3',w:/Fetch and Analyze game: white words on the deeper blue/,chk:`(()=>!document.querySelector('[data-ct="depth-menu"]'))()`,mode:'last'},
-  {id:'LST-4',w:/Filter: the Result and Time control chips, and the N of M count/,chk:`(()=>[...document.querySelectorAll('button')].some(b=>(b.innerText||'').trim()==='Won'))()`},
-  {id:'LST-5',w:/Won picked: only your wins/,chk:q('[data-ct="games-section"]')},
+  {id:'LST-4',w:/Filter: the Result and Time control chips, and the N of M count/,chk:q('[data-ct="gf-res-win"]')},
+  {id:'LST-5',w:/Won picked: only your wins/,chk:q('[data-ct="gf-res-win"][aria-pressed="true"]')},
   {id:'LST-6',w:/The foot of the list: the line that says how many games are shown/,chk:q('[data-ct="games-section"]')},
-  {id:'LST-7',w:/Your newest game: each player's flag beside the name/,chk:q('[data-ct="rev-summary"],[data-ct="rev-head"]')},
+  {id:'LST-7',w:/Your newest game: each player's flag beside the name/,chk:`(()=>!document.querySelector('[data-ct="games-section"]')&&!!document.querySelector('[data-ct="rev-summary"],[data-ct="rev-head"],[data-ct="pbar-top"]'))()`},
   {id:'LST-8',w:/^End of card$/,end:true},
  ]},
 ];
@@ -84,7 +84,14 @@ const ONLY=(process.env.CT_G250_CARDS||'').split(',').map(s=>s.trim()).filter(Bo
 // gate 194's legal drill positions, three of them: black king e8, a white queen on rank 2, the answer is the queen up its file
 const SEED=['a','b','c'].map((f,i)=>{const fi='abcdefgh'.indexOf(f);const r2=(fi>0?String(fi):'')+'Q'+(7-fi>0?String(7-fi):'');return {fen:'4k3/8/8/8/8/8/'+r2+'/4K3 w - - 0 1',uci:f+'2'+f+'7'};});
 const rows=(label)=>SEED.map((s,i)=>({fen:s.fen,uci:s.uci,label,played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the king (card '+(i+1)+')',hint:'look up the file (card '+(i+1)+')',wc:label==='Blunder'?{g:'Blunder',drop:25}:undefined}));
-const STORE={ct_pool:'3',ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0'};
+// card LST reads his stored games: three, in gate 215's offline shape (ct_acctgames, nothing fetched); the newest is a short real game so
+// its row opens a review
+const pg=(w,bl,res,mv)=>['[Event "Game"]','[Date "2026.09.01"]','[White "'+w+'"]','[Black "'+bl+'"]','[Result "'+res+'"]','',mv||''].join('\n');
+const GAMES=[{src:'cc',acct:'alpha',white:'alpha',black:'opp1',wr:'win',tc:'blitz',date:1757000003000,pgn:pg('alpha','opp1','1-0','1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0')},
+ {src:'cc',acct:'alpha',white:'opp2',black:'alpha',wr:'draw',tc:'rapid',date:1757000002000,pgn:pg('opp2','alpha','1/2-1/2')},
+ {src:'cc',acct:'alpha',white:'alpha',black:'opp3',wr:'resigned',tc:'bullet',date:1757000001000,pgn:pg('alpha','opp3','0-1')}];
+const STORE={ct_pool:'3',ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0',
+  ct_ccuser:'',ct_liuser:'',ct_accts:['cc:alpha'],ct_acctgames:{'cc:alpha':GAMES}};
 const CAP=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rec-cap"]');if(!e)return null;const d=e.querySelectorAll(':scope > div');
   const head=d.length>=2?(d[d.length-2].innerText||''):'';const body=d.length>=1?(d[d.length-1].innerText||''):'';return {head:head.replace(/\s+/g,' ').trim(),body:body.replace(/\s+/g,' ').trim()};});
 (async()=>{
