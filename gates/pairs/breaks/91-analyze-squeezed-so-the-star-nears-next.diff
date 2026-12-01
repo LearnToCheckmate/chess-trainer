@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index bac52d4f..7042b556 100644
+index 261fe79f..8a7d7805 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14538,7 +14538,7 @@ function AppMain(){
+@@ -14702,7 +14702,7 @@ function AppMain(){
              {cb(<StepEnd size={20} dir="left"/>,()=>{setRevAuto(false);setPly(0);},0,false,'First move')}{/* #554 item 115 (his FB-08 note: "add a way to get to the first and the last move played also so those are two extra buttons"): six icons - first, back, key move, analyze, forward, last (Q26-v2), card 70's StepEnd */}
              {cb(<StepArrow size={20} dir="left"/>,()=>{setRevAuto(false);setPly(p=>Math.max(0,p-1));},0,false,'Previous move')}
              {cb(_tbLbl(<StarIcon size={20}/>,'Key move'),()=>jumpKey(1),0 /* #554 item 59: icons only, the four the same width as his q1 picture */,false /* #554: no blue tint - card 70's standard (Play is the only blue control) wins over the q1 picture, the orchestrator's ruling on q8; the button's name still says whether there are key moments */,keyPlies.length?('Next key moment ('+keyPlies.length+')'):'No key moments in this game')}
 -            <FootBtn ct="rev-fab" onClick={()=>_goAnalyze()} label="Analyze this position" wide={wide} thin={_thin} flex="1 1 0" minW={0}>{_tbLbl(<AppIcon name="analyze" size={20} sw={2.2}/>,'Analyze')}</FootBtn>
 +            <FootBtn ct="rev-fab" onClick={()=>_goAnalyze()} label="Analyze this position" wide={wide} thin={_thin} flex="0 0 20px" minW={0}>{_tbLbl(<AppIcon name="analyze" size={20} sw={2.2}/>,'Analyze')}</FootBtn>
+             {_whyRow&&<FootBtn ct="rev-why-graph" onClick={()=>setRevWhyGraph(v=>!v)} label={_whyGraph?'Show the explanation':'Show the graph while the explanation is coming'} hot={_whyGraph} wide={wide} thin={_thin} flex="1 1 0" minW={0}><AppIcon name="graph" size={20} sw={2.2}/></FootBtn>}{/* #554 item 106: the graph button, there only while the explanation is coming */}
              {cb(<StepArrow size={20} dir="right"/>,()=>{setRevAuto(false);setPly(p=>Math.min(review.plies.length,p+1));},0,false,'Next move')}
              {cb(<StepEnd size={20} dir="right"/>,()=>{setRevAuto(false);setPly(review.plies.length);},0,false,'Last move')}
-           </div>));
