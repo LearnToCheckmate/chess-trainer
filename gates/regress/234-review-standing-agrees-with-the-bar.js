@@ -34,7 +34,7 @@ function disagree(c,v){if(!c||v==null)return null;const a=Math.abs(v);
   return null;}
 L.run(async()=>{
   const tag=GEO+': ';
-  const b=await L.launch(L.geoOpts({geo:GEO,name:'g234-'+GEO,store:{ct_pool:'3',ct_evalgraph:'0'}}));await b.open();
+  const b=await L.launch(L.geoOpts({geo:GEO,name:'g234-'+GEO,store:{ct_pool:'3',ct_evalgraph:'0',ct_revgrade:'1'}}));await b.open();RV.keepGradeOpen(true);   /* #554 card 100 (q19 C): on an upright phone the explanation is in the grade sheet, kept open as he leaves it (ct_revgrade) and reopened after each step */
   await RV.importPgn(b,RV.PGN_OPERA);await RV.startReview(b);
   const engOff=!(await b.rect('[data-ct="rev-engline"]'));
   L.say(engOff,tag+'TC-R399 PRECONDITION the engine line is off, so the eval bar is not rendering it and the cross-check is independent',{engOff});
