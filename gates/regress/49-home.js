@@ -883,8 +883,11 @@ if(blk('F')){
 if(blk('F')){
   const b=await launch({geo:'kunal730',name:'home-f-coachtap'});await b.open();await H.states['home'](b);
   await TAP(b,/^🎓/,2200);
-  L.say(!await homeUp(b)&&await b.page.evaluate(()=>!!document.querySelector('[data-ct="lesson-note"]')),
-    '375x730: TC-HM-049 the coach line opens the lesson it recommends and Home comes down with it - chess.jsx:4567 calls setHomeScreen(false) before selectOpening() - the cite read 4339 until #425 and had drifted, in the same block that corrected two other stale cites. Since #425 it also calls setMode(learn), which is what TC-HM-050c pins',(await rootText(b)).slice(0,80));
+  // RE-KEYED to the new value [#554 job 28, q28 pick A]: the coach line opens the coach's plan SHEET over Home (it went straight to the lesson it recommended). Gate 248 owns the route; here: the sheet is up and the lesson is NOT.
+  const yc=await b.page.evaluate(()=>{const vis=(e)=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight;};const leaf=(re)=>[...document.querySelectorAll('div,span')].find(e=>e.children.length===0&&re.test((e.textContent||'').trim())&&vis(e));
+    return {sheet:!!leaf(/^Your coach$/)&&!!leaf(/^Today's plan$/),lesson:!!document.querySelector('[data-ct="lesson-note"]')};});
+  L.say(yc.sheet&&!yc.lesson,
+    '375x730: TC-HM-049 the coach line opens the coach\'s plan sheet over Home (Your coach, Today\'s plan) and does not take the player to a lesson - q28 pick A; it went straight to the lesson it recommended until #554',yc);
   await b.close();
 }
 // --- TC-HM-050: WAS THE DEFECT'S TRIPWIRE, NOW ASSERTS THE FIX. Measured at both geometries with a real mouse
@@ -1002,7 +1005,7 @@ if(blk('F'))for(const geo of ['se','kunal730']){
   // rendering fails its own precondition instead of silently dropping out of the loop.
   const CARDS=[
     {id:'NEW HERE',      seed:{},                  re:/^NEW HERE/,   src:'chess.jsx:4552'},
-    {id:'coach line',    seed:{},                  re:/^\u{1F393}\s/u, src:'chess.jsx:4567'},
+    // the coach line left this class at #554 job 28 (q28 pick A): it opens the plan sheet and no longer lands on a lesson; TC-HM-049 and gate 248 pin its new value
     {id:'Today',         seed:{ct_lastlesson:'0'}, re:/^\u{1F525} .*Today [0-3] of 3/u, src:'chess.jsx _today goNext'},   // #550: the Daily 3 card is the one Today card
   ];
   for(const card of CARDS){
