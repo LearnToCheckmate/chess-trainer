@@ -11120,6 +11120,10 @@ function AppMain(){
     if(H.length&&H[H.length-1].fen===f)return;H.push({g:game,last:lastMv,fen:f});setPzHistN(H.length);},[game,lastMv,mode,pzView]);
   const pzStepTo=(i)=>{const H=pzHistRef.current;if(i<0||i>=H.length)return;const live=i===H.length-1;pzAtRef.current=live?null:i;setPzAt(live?null:i);
     setGame(H[i].g);setLastMv(H[i].last);setPuzReveal(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
+  /* the count and the two puzzle triangles, shared by the count row (a tall phone, sideways) and the top row (a short phone, vp.h<700) */
+  const pzCountOf=()=>{const _t=pzTrainTierRef.current!=null?PZ_TIERS[pzTrainTierRef.current]:null;const first=_t?_t.start:0;return {N:puzIdx-first+1,M:_t?(_t.end-_t.start):PZ.length,atFirst:puzIdx<=first};};
+  const pzGoPrev=()=>{if(pzCountOf().atFirst)return;loadPuzzle(puzIdx-1);};
+  const pzGoNext=()=>{if(pzTrainTierRef.current!=null)loadPuzzle(pzNextInTier(pzSolvedRef.current,pzTrainTierRef.current,puzIdx+1));else loadPuzzle(puzIdx+1);};
   const pzStepBy=(d)=>{const H=pzHistRef.current;const cur=pzAtRef.current==null?H.length-1:pzAtRef.current;pzStepTo(cur+d);};
   // #338: keep pzStackH in step with the text above / controls below the puzzle board. Their widths do NOT depend on the board, so this cannot feed back into itself.
   useEffect(()=>{
@@ -15133,6 +15137,17 @@ function AppMain(){
               chevron at 340 and below, which is what the HINT branch of this very row already does (#372 Y-03),
               and which is why the precedent is safe. Nothing changes at 360 and above: measured identical. */}
           <TopBack ct="pz-back" label="Back to Journey" onClick={()=>setPzView('roadmap')}/>
+          {_pzS?(()=>{/* #554 item 117, the lead's ruling of 1 Dec (the board rule, not the Q27 picture, on a short phone): under 700 tall the count
+              row would cost the board 31px, so Previous puzzle, 'Puzzle N of M' and Next puzzle take the middle of this row - the triangles 44x44,
+              the count over the tier chip (never cut) and the rating, which yields first. The count row under the buttons is not drawn here. */
+            const {N,M,atFirst}=pzCountOf();return(<>
+            <RowBtn ct="pz-prev" label="Previous puzzle" dis={atFirst} flex="0 0 44px" onClick={pzGoPrev}><NavTri dir="left"/></RowBtn>
+            <div data-ct="pz-count" aria-live="polite" style={{flex:'1 1 auto',minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1.18,whiteSpace:'nowrap',overflow:'hidden'}}>
+              <span data-ct="pz-count-txt" style={{fontSize:13.5,fontWeight:800,color:'#fff'}}>Puzzle {N} of {M}</span>
+              <span style={{display:'flex',maxWidth:'100%',fontSize:11,fontWeight:700,color:'rgba(255,255,255,.62)'}}><span style={{flex:'0 0 auto'}}>{pzTrainTier!=null?(PZ_TIERS[pzTrainTier].icon+' '+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play · ✓ '+pzTotalSolved(pzSolvedMap))}</span><span style={{flex:'0 1 auto',minWidth:0,overflow:'hidden',textOverflow:'ellipsis',color:puzSolved?'#86d99a':'var(--ac2)'}}>{' \u00b7 '}{puzSolved?'solved':((pzStreak>=2?('\uD83D\uDD25 '+pzStreak+' \u00b7 '):'')+(pzSolvedMap[p.id]?'\u2713':p.rating))}</span></span>
+            </div>
+            <RowBtn ct="pz-next" label="Next puzzle" flex="0 0 44px" onClick={pzGoNext}><NavTri dir="right"/></RowBtn>
+            <TopMenu ct="pz-menu" onClick={()=>setMenuOpen(true)}/></>);})():(<>
           {!wide&&(<span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,letterSpacing:vp.w<=340?0:.4,whiteSpace:'nowrap',minWidth:0,overflow:'hidden',textOverflow:'ellipsis'}}>{puzIdx+1}{vp.w<=340?'/':' / '}{PZ.length} · {/* #550 helper B (the offline-notice job's aside): at 320 the counter read '1 / 890 · 6…', 3px short of its 90px box - no letter spacing and no spaces round the slash there (gate 146 TC-R222n) */}<span style={{color:'var(--ac2)',fontWeight:700}}>{pzStreak>=2?('🔥 '+pzStreak+' · '):''}{pzSolvedMap[p.id]?'✓':p.rating}</span></span>)}{/* #550 AUD-L18 (P2): the header read '1 / 890 · ✓ solv…' cut in a 121px box after a solve; the green verdict already says solved, so the header keeps the tick alone */}
           {/* #549 item (16), same job, amber flags/amber-549-pz-chip-tier-progress: in a tier the chip reads '<icon> <tier> <n>/<need>' - the
               TIER and the progress into it, the road node's own form - not '<tier> · ✓ <all-time total>', which read as the player's rank before
@@ -15143,7 +15158,7 @@ function AppMain(){
           {/* #549 item (16) veto fix (antagonist A1-R1): the chip does NOT shrink - flex 0 0 auto - so its n/need fraction can never be cut;
               the counter beside it keeps minWidth 0 and its ellipsis, and is the child that yields when the row is tight (after a solve,
               on a 4-digit rating). nowrap on both, so the row height does not change. Gate 39 TC-PZ-CHIP asserts not-cut at every geometry. */}
-          <span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,whiteSpace:'nowrap',flex:'0 0 auto',overflow:'hidden',textOverflow:'ellipsis'}}>{pzTrainTier!=null?(PZ_TIERS[pzTrainTier].icon+' '+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play · ✓ '+pzTotalSolved(pzSolvedMap))}</span><TopMenu ct="pz-menu" onClick={()=>setMenuOpen(true)}/></>)}
+          <span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,whiteSpace:'nowrap',flex:'0 0 auto',overflow:'hidden',textOverflow:'ellipsis'}}>{pzTrainTier!=null?(PZ_TIERS[pzTrainTier].icon+' '+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play · ✓ '+pzTotalSolved(pzSolvedMap))}</span><TopMenu ct="pz-menu" onClick={()=>setMenuOpen(true)}/></>)}</>)}
         </div>
         {/* #549 item (46), jobs/pz-one-message-slot-overwrites-the-hint-2026-09-28, amber flags/amber-549-pz-hint-rail: #547 kept the
             hint in the phone header but the LANDSCAPE rail still held it only in puzMsg, so a wrong move replaced it there (and at
@@ -15219,21 +15234,23 @@ function AppMain(){
             <RowBtn ct="pz-stepfwd" label="Next move" dis={_at==null} onClick={()=>pzStepBy(1)}><StepArrow dir="right"/></RowBtn>
           </>);})()}
         </div>):null}
-        {(!wide||(pzRail&&vp.h<500))&&(()=>{
+        {((!wide&&vp.h>=700)||(pzRail&&vp.h<500))&&(()=>{
           /* #554 item 117 (his FB-13: 'Puzzle 3 of 10' under the buttons, another symbol for moving between puzzles; FB-09: the next and the
              previous puzzle): THE COUNT ROW. Card 70's item symbol (the hollow NavTri with a bar, not blue - the orchestrator's q8 ruling over the
              picture's blue) either side of 'Puzzle N of M', each triangle the row's own box (the same flex column, so it lines up with the step
              arrows above and is the same size). In tier training N and M count the tier; in free play, the whole pack. On the first puzzle
              Previous is switched off - never a wrap to the hardest (jobs/puzzles-previous-from-the-first-puzzle-wraps-to-the-hardest-2026-09-28).
              Solved, the line under the count says so, inside the same 44 so nothing moves. */
-          const _t=pzTrainTierRef.current!=null?PZ_TIERS[pzTrainTierRef.current]:null;const _first=_t?_t.start:0;const _N=puzIdx-_first+1,_M=_t?(_t.end-_t.start):PZ.length;const _atFirst=puzIdx<=_first;
+          /* NOT ON A SHORT UPRIGHT PHONE (under 700 tall): there the row cost the board 31px at 320x568 (320 to 289), and the board is sacred
+             (CLAUDE.md), so the lead's ruling of 1 Dec built the board rule, not the picture: the triangles and the count fold into the top row. */
+          const {N:_N,M:_M,atFirst:_atFirst}=pzCountOf();
           return(<div data-ct="pz-count-row" style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))' /* the row above's five columns: a triangle under each step arrow, the count over the middle three */,gap:6,width:'100%',alignItems:'stretch'}}>
-            <RowBtn ct="pz-prev" label="Previous puzzle" dis={_atFirst} onClick={()=>{if(_atFirst)return;loadPuzzle(puzIdx-1);}}><NavTri dir="left"/></RowBtn>
+            <RowBtn ct="pz-prev" label="Previous puzzle" dis={_atFirst} onClick={pzGoPrev}><NavTri dir="left"/></RowBtn>
             <div data-ct="pz-count" aria-live="polite" style={{gridColumn:'2 / 5',minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1.15,whiteSpace:'nowrap',overflow:'hidden'}}>
               <span data-ct="pz-count-txt" style={{fontSize:(vw<=340?15:16),fontWeight:800,color:'#fff'}}>Puzzle {_N} of {_M}</span>
               {puzSolved&&<span data-ct="pz-count-solved" style={{fontSize:12,fontWeight:700,color:'#86d99a'}}>solved</span>}
             </div>
-            <RowBtn ct="pz-next" label="Next puzzle" onClick={()=>{if(pzTrainTierRef.current!=null)loadPuzzle(pzNextInTier(pzSolvedRef.current,pzTrainTierRef.current,puzIdx+1));else loadPuzzle(puzIdx+1);}}><NavTri dir="right"/></RowBtn>
+            <RowBtn ct="pz-next" label="Next puzzle" onClick={pzGoNext}><NavTri dir="right"/></RowBtn>
           </div>);})()}
         {(!wide||(pzRail&&vp.h<500))?null:(<>
         {!puzSolved&&(()=>{/* #550 a8: in the sideways rail the three sit on ONE row (flex, no wrap), with shorter words where the column is narrow */const _rb=pzRail?{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),flex:'1 1 0',minWidth:0,padding:'9px 4px',minHeight:44,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}:btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff');const _nar=pzRail&&sideW<380 /* #550 helper B: at 844x390 the column is 358 and '👁 Show move' needs 121 of its 113 */;const _xn=pzRail&&sideW<230;/* #550 helper B (same job, whatIsLeft): at 667x375 the column is 200, each of the three is 61 wide and '💡 Hint', '👁 Show' and '↺ Reset' need 65 to 68, so Show and Reset were cut at their edges; there the glyph sits over its word, which fits in the same 44 height */const _rbx=_xn?{..._rb,whiteSpace:'pre',fontSize:12,lineHeight:1.15,padding:'3px 2px'}:_rb;return(<div style={{display:'flex',gap:pzRail?6:7,flexWrap:pzRail?'nowrap':'wrap',justifyContent:'center',...(pzRail?{width:'100%'}:null)}}>

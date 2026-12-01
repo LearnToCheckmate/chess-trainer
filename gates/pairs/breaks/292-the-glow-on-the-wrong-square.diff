@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15932,7 +15932,7 @@
+               const isDragSrc=drag&&drag.from[0]===ar&&drag.from[1]===ac&&dragging;
+               const isPre=mode==='play'&&!_pvLive&&preMv&&((preMv.fr===ar&&preMv.fc===ac)||(preMv.tr===ar&&preMv.tc===ac));const isBox=sqShow&&kpInfo&&kpInfo.cells.has(ar+'-'+ac);
+               return(<div key={sq} style={{width:SQ,height:SQ,background:isLight?TH.light:TH.dark,position:'relative',display:'flex',alignItems:'center',justifyContent:'center',overflow:'hidden',boxShadow:boardDepth?'inset 0 0 0 0.5px rgba(0,0,0,.13), inset 0 2px 3px rgba(255,255,255,.13), inset 0 -3px 6px rgba(0,0,0,.2)':'none',touchAction:'none'}}>
+-                {_pzGlow&&((_pzGlow.tr===ar&&_pzGlow.tc===ac)||(_pzGlow.fr===ar&&_pzGlow.fc===ac))&&<div data-ct="pz-win-glow" data-glow={(_pzGlow.tr===ar&&_pzGlow.tc===ac)?'to':'from'} style={{position:'absolute',inset:0,borderRadius:Math.max(3,SQ*.1),boxShadow:'inset 0 0 0 '+Math.max(2,Math.round(SQ*.06))+'px #57f287, inset 0 0 '+Math.round(SQ*.32)+'px rgba(87,242,135,.85)',pointerEvents:'none',zIndex:2,animation:'pzglow .6s ease-in-out 3 alternate' /* three pulses, then it stays lit (no endless animation under a gate's settle) */}}/>}
++                {_pzGlow&&((_pzGlow.tr===ar&&_pzGlow.tc===ac)||(_pzGlow.fr===ar&&_pzGlow.fc===ac))&&<div data-ct="pz-win-glow" data-glow={(_pzGlow.tr===ar&&_pzGlow.tc===ac)?'to':'from'} hidden={(_pzGlow.tr===ar&&_pzGlow.tc===ac)?true:undefined} style={{position:'absolute',inset:0,borderRadius:Math.max(3,SQ*.1),boxShadow:'inset 0 0 0 '+Math.max(2,Math.round(SQ*.06))+'px #57f287, inset 0 0 '+Math.round(SQ*.32)+'px rgba(87,242,135,.85)',pointerEvents:'none',zIndex:2,animation:'pzglow .6s ease-in-out 3 alternate' /* three pulses, then it stays lit (no endless animation under a gate's settle) */}}/>}
+                 {(isSel||isLast)&&<div style={{position:'absolute',inset:0,background:isSel?HL_SEL:((inReview&&curCls&&!_blActive)?curCls.c+'4d':HL_LAST),pointerEvents:'none',zIndex:1}}/>}
+                 {isBox&&<div style={{position:'absolute',inset:0,background:kpInfo.catches?'rgba(110,214,110,.26)':'rgba(255,170,60,.26)',boxShadow:'inset 0 0 0 1px '+(kpInfo.catches?'rgba(110,214,110,.55)':'rgba(255,170,60,.55)'),pointerEvents:'none',zIndex:0}}/>}
+                  {isPre&&<div style={{position:'absolute',inset:0,background:HL_PRE,pointerEvents:'none',zIndex:1}}/>}

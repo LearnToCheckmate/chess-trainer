@@ -17,9 +17,11 @@
 //  a  DENOMINATOR the puzzle screen is up with its board measured and the row found by its buttons' names (its own L.say);
 //  b  the row is Previous move, Hint, Show move, Reset, Next move in that order, all one size (within 1px) and at least 44x44; the two ends
 //     draw the SOLID white step triangle and nothing on either row is blue;
-//  c  "Puzzle N of M" is painted UNDER the row (found by its words), with Previous puzzle on its left and Next puzzle on its right, each the
-//     row's own size and drawing the HOLLOW triangle with a bar; on the first puzzle it reads "Puzzle 1 of" and Previous puzzle is switched
-//     off, and a tap on it leaves the board and the count as they were (never a wrap to the hardest);
+//  c  "Puzzle N of M" is painted (found by its words) with Previous puzzle on its left and Next puzzle on its right, each drawing the HOLLOW
+//     triangle with a bar: at kunal761 UNDER the row, each triangle the row's own size; on a short phone (se, under 700 tall) in the TOP row,
+//     above the board, each triangle at least 44x44 - the lead's ruling of 1 Dec, the board rule and not the picture there, because the count
+//     row under the buttons cost the board 31px at 320x568 (320 to 289) - and there the board is asserted at its full 320; on the first
+//     puzzle it reads "Puzzle 1 of" and Previous puzzle is switched off, and a tap on it leaves the board and the count as they were;
 //  d  Next puzzle goes to puzzle 2 (the count reads 2, the board changed) and Previous puzzle is live there and comes back to puzzle 1;
 //  e  STEPPING: after Re8+ and the reply, Previous move shows the position before the reply, then the start (the board equals the start's),
 //     where Previous move is off; Next move twice returns to the live position (the board equals it) and is then off; the puzzle is not
@@ -80,10 +82,12 @@ L.run(async()=>{
     L.say(!!s0&&SOLID(r0[0]&&r0[0].shape)&&SOLID(r0[4]&&r0[4].shape)&&!s0.blue,T+'TC-R533b the ends draw the solid white step triangle and nothing on the rows is blue',{a:r0[0]&&r0[0].shape,z:r0[4]&&r0[4].shape,blue:s0&&s0.blue});
     // c
     const c0=s0&&s0.count,rowB=s0&&s0.oneRow?Math.max(...r0.map(x=>x.b)):null;
-    L.say(!!c0&&s0.ncount===1&&rowB!=null&&c0.y>=rowB-0.5&&/^Puzzle 1 of \d+$/.test(c0.t),T+'TC-R533c "Puzzle 1 of M" is painted once, under the row: '+(c0?c0.t+' at '+c0.y+' (row ends '+rowB+')':'none'),{c0,rowB});
+    const SHORT=geo==='se';
+    L.say(!!c0&&s0.ncount===1&&rowB!=null&&(SHORT?(c0.b<=s0.board.y+0.5):(c0.y>=rowB-0.5))&&/^Puzzle 1 of \d+$/.test(c0.t),T+'TC-R533c "Puzzle 1 of M" is painted once, '+(SHORT?'in the top row, above the board':'under the row')+': '+(c0?c0.t+' at '+c0.y+'..'+c0.b+' (row ends '+rowB+', board starts '+(s0.board&&s0.board.y)+')':'none'),{c0,rowB});
+    if(SHORT)L.say(!!s0&&!!s0.board&&s0.board.w>=319.5,T+'TC-R533c on the short phone the board keeps its full width ('+(s0&&s0.board?s0.board.w:'none')+' of 320)',s0&&s0.board);
     const p0=s0&&s0.prev,n0=s0&&s0.next;
     L.say(!!c0&&!!p0&&!!n0&&p0.r<=c0.x+1&&n0.x>=c0.r-1&&Math.abs((p0.y+p0.h/2)-(c0.y+c0.h/2))<=12&&Math.abs((n0.y+n0.h/2)-(c0.y+c0.h/2))<=12,T+'TC-R533c Previous puzzle on its left and Next puzzle on its right, on its line',{p0,n0,c0});
-    L.say(!!p0&&!!n0&&sameBox(p0,r0[0])&&sameBox(n0,r0[0])&&HOLLOW(p0.shape)&&HOLLOW(n0.shape),T+'TC-R533c each is the row\'s own size ('+(p0?p0.w+'x'+p0.h:'-')+', '+(n0?n0.w+'x'+n0.h:'-')+' against '+(r0[0]?r0[0].w+'x'+r0[0].h:'-')+') and draws the hollow triangle with a bar',{p:p0&&p0.shape,n:n0&&n0.shape});
+    L.say(!!p0&&!!n0&&(SHORT?(p0.w>=44&&p0.h>=44&&sameBox(p0,n0)):(sameBox(p0,r0[0])&&sameBox(n0,r0[0])))&&HOLLOW(p0.shape)&&HOLLOW(n0.shape),T+'TC-R533c each is '+(SHORT?'at least 44x44':'the row\'s own size')+' ('+(p0?p0.w+'x'+p0.h:'-')+', '+(n0?n0.w+'x'+n0.h:'-')+' against '+(r0[0]?r0[0].w+'x'+r0[0].h:'-')+') and draws the hollow triangle with a bar',{p:p0&&p0.shape,n:n0&&n0.shape});
     let tapPrev=null;try{const bx=p0;await b.page.mouse.click(bx.x+bx.w/2,bx.y+bx.h/2);await b.settle(700);const s=await read(b);tapPrev={dis:p0.dis,same:s.sig===s0.sig,count:s.count&&s.count.t};}catch(e){L.note(T+'prev tap: '+String(e).slice(0,140));}
     L.say(!!tapPrev&&tapPrev.dis===true&&tapPrev.same&&/^Puzzle 1 of/.test(tapPrev.count||''),T+'TC-R533c on the first puzzle Previous puzzle is switched off and a tap on it changes nothing (no wrap): '+JSON.stringify(tapPrev),tapPrev);
     // d
@@ -114,7 +118,7 @@ L.run(async()=>{
     const rs=s1?s1.row:[];const ds=Object.fromEntries(rs.filter(Boolean).map(x=>[x.n,x.dis]));
     L.say(!!s1&&s1.oneRow&&rs.every((x,i)=>sameBox(x,r0[i])&&Math.abs(x.x-r0[i].x)<=1),T+'TC-R533f solved, the row is the same five in the same boxes: '+rs.map(x=>x?x.n:'-').join(', '),rs);
     L.say(ds['Previous move']===false&&ds['Reset']===false&&ds['Next move']===true&&ds['Hint']===true&&ds['Show move']===true,T+'TC-R533f solved, Previous move and Reset live (Next move off on the live position), Hint and Show off: '+JSON.stringify(ds),ds);
-    L.say(!!s1&&!!s1.next&&s1.next.dis===false&&sameBox(s1.next,r0[0])&&!!s1.count,T+'TC-R533f solved, Next puzzle under the row is live and the row\'s size',s1&&{next:s1.next,count:s1.count});
+    L.say(!!s1&&!!s1.next&&s1.next.dis===false&&(SHORT?(s1.next.w>=44&&s1.next.h>=44):sameBox(s1.next,r0[0]))&&!!s1.count,T+'TC-R533f solved, Next puzzle is live and '+(SHORT?'at least 44x44 (top row)':'the row\'s size (under the row)'),s1&&{next:s1.next,count:s1.count});
     // g - sound
     L.say(!!sv&&sv.osc.length>=1&&sv.spread!=null&&sv.spread<=600,T+'TC-R533g the solve makes one short sound ('+(sv?sv.osc.length:0)+' oscillator(s) within '+(sv?sv.spread:'-')+'ms)',sv&&{osc:sv.osc,before:sv.before});
     L.say(b.errs.length===0,T+'TC-R533h zero app errors',b.errs.slice(0,3));
