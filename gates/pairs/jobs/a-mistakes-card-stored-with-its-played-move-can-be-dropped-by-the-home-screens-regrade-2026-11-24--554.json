@@ -1,0 +1,15 @@
+{
+ "job": "a-mistakes-card-stored-with-its-played-move-can-be-dropped-by-the-home-screens-regrade-2026-11-24",
+ "about": "#554 (B2), the case #553's outcome named notCovered: a card stored with no wc (an earlier build) takes the review's grade when its game is reviewed again, so Home's re-check leaves it. Gate 260 reviews game 1 of kunal-40, seeds its cards without wc, reviews again (TC-R482) and reopens Home (TC-R483). The break removes the merge patch. NOT COVERED: a stored card at a position this build no longer captures (it keeps no wc by design and a41 re-checks it).",
+ "gate": "gates/regress/260-a-stored-card-takes-its-grade-on-a-re-review.js",
+ "checks": ["^TC-R48[23] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^TC-R48[23] "}
+ ],
+ "breaks": [
+  {"name": "a-re-review-leaves-a-stored-card-ungraded", "patch": "breaks/260-a-re-review-leaves-a-stored-card-ungraded.diff",
+   "why": "the review's merge no longer copies its wc onto a card already stored without one, so the re-reviewed cards stay ungraded and Home's pass re-checks them (it dropped Kh6 on the control)", "mustFailIn": ["kunal761"]}
+ ],
+ "timeoutSec": 2400
+}
