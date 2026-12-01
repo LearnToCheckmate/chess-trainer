@@ -1,15 +1,15 @@
 diff --git a/index.html b/index.html
-index 2a54f823..632cd11e 100644
+index 34a1dbda..b043d7cd 100644
 --- a/index.html
 +++ b/index.html
-@@ -120,5 +120,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+@@ -121,5 +121,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
            W=window.innerWidth;H=window.innerHeight;var sw=screen.width||0,sh=screen.height||0;
            full=W<H?Math.max(sw,sh):Math.min(sw,sh);gap=full-H;t=topInset();
--          on=standalone()&&gap>0&&gap<=Math.round(full*0.2)&&(iosApp()||Math.abs(gap-t)<=2);
-+          on=standalone()&&gap>0&&gap<=Math.round(full*0.2)&&Math.abs(gap-t)<=2;
+-          on=standalone()&&gap>0&&gap<=80&&(iosApp()||Math.abs(gap-t)<=2);
++          on=standalone()&&gap>0&&gap<=80&&Math.abs(gap-t)<=2;
          }catch(e){on=false;}
          if(on){d.style.setProperty('--ct-full-h',full+'px');d.classList.add('ct-fullh');window.__ctFullH=full;}
-@@ -139,7 +139,4 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+@@ -140,7 +140,4 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
        window.addEventListener('pageshow',later('show'));
        document.addEventListener('visibilitychange',function(){if(!document.hidden)fit('back');});
 -      [150,600,1500,3500].forEach(function(ms){setTimeout(later('t'+ms),ms);});
