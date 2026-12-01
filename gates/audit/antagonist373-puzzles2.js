@@ -23,7 +23,7 @@ async function solveCurrent(b,tag){
 async function start(b){await b.open();await b.tile('Puzzles');await b.tapText(/^(Start training|Train next puzzle)/,{wait:900});}
 L.run(async()=>{
   for(const [tag,geo,walk] of [['se','se',true],['430','430',false],['kunal','kunal',false]]){
-    const b=await L.launch({geo,name:'ant-puz2-'+tag});
+    const b=await L.launch(L.geoOpts({geo,name:'ant-puz2-'+tag}));
     if(walk){try{
       await start(b);const s0=await sig(b);const seen=[s0];let dead=0,wrapAt=-1;
       for(let k=1;k<=140;k++){await b.page.locator('[aria-label="Next puzzle"]').first().click();await b.settle(220);const s=await sig(b);if(s===seen[seen.length-1])dead++;if(s===s0){wrapAt=k;break;}seen.push(s);}

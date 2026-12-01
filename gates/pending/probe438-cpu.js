@@ -56,7 +56,7 @@ async function report(b,tag){
   console.log('  INSIDE RAIL: '+(!rail?'n/a (no rail - portrait)':(row.bottom!=null&&row.bottom<=rail.clipBottom?'yes':'*** NO - row bottom '+row.bottom+' > clip '+rail.clipBottom+' ***')));
 }
 L.run(async()=>{
-  const b=await L.launch({geo:{w:375,h:730,safe:''},name:'p438cpu'});await b.open();
+  const b=await L.launch(L.geoOpts({geo:{w:375,h:730,safe:''},name:'p438cpu'}));await b.open();
   await P.states['cpu-resigned'](b);                       // vs Pip, resigned: playEnd set, opponent==='computer'
   console.log('\n============ vs COMPUTER, resigned, PORTRAIT (the control) ============');
   await report(b,'portrait 375x730');

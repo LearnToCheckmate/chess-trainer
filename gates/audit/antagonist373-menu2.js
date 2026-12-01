@@ -6,7 +6,7 @@ const L=require('../lib');
 const GEOS=[['se','se'],['kunal','kunal'],['430','430'],['land',{w:844,h:390,safe:'',label:'844x390 landscape'}],['land-se',{w:568,h:320,safe:'',label:'568x320 landscape SE'}]];
 L.run(async()=>{
   for(const [tag,geo] of GEOS){
-    const b=await L.launch({geo,name:'ant-menu2-'+tag});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'ant-menu2-'+tag}));await b.open();
     const r=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="home-menu"]');if(!e)return null;const R=e.getBoundingClientRect();const cx=R.left+R.width/2,cy=R.top+R.height/2,rad=R.width/2-4;const pts=[[cx,cy],[cx-rad*0.7,cy-rad*0.7],[cx+rad*0.7,cy+rad*0.7],[cx-rad,cy],[cx+rad,cy],[cx,cy-rad],[cx,cy+rad]];const cover=pts.map(([x,y])=>{const t=document.elementFromPoint(x,y);return t?(t===e||e.contains(t)?'self':(t.tagName+'.'+((t.getAttribute&&(t.getAttribute('data-ct')||t.getAttribute('title')))||(t.innerText||'').trim().slice(0,12)))):'none';});
       // glyph boxes of every text node that shares pixels with the button's circle box
       const glyphs=[];const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=walker.nextNode())){if(!n.nodeValue.trim())continue;if(e.contains(n))continue;const rg=document.createRange();rg.selectNodeContents(n);for(const q of rg.getClientRects()){const ox=Math.min(R.right,q.right)-Math.max(R.left,q.left),oy=Math.min(R.bottom,q.bottom)-Math.max(R.top,q.top);if(ox>0.5&&oy>0.5)glyphs.push({t:n.nodeValue.trim().slice(0,20),ox:Math.round(ox),oy:Math.round(oy),gl:Math.round(q.left),gr:Math.round(q.right),gt:Math.round(q.top),gb:Math.round(q.bottom)});}}

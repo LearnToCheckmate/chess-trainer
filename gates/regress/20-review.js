@@ -144,7 +144,7 @@ L.run(async()=>{try{
   // shows a best-move chip, the chip's text is not cut and it ends inside its row. On the narrow boards the verdict word yields (the ??
   // and its colour stay); at 375x730 it stays. Denominator first: plies with a chip were found.
   {const RV=require('../drive/review');
-   for(const g of ['se','short375','kunal730']){mark('R36 '+g,'B');const b=await L.launch({geo:g,name:'r36-'+g,store:shared(RV.SEED)});await b.open();
+   for(const g of ['se','short375','kunal730']){mark('R36 '+g,'B');const b=await L.launch(L.geoOpts({geo:g,name:'r36-'+g,store:shared(RV.SEED)}));await b.open();
      let ok=true;try{await RV.states['moves-ply0'](b);await b.settle(500);}catch(e){ok=false;}
      await sharedHit(b,g+': TC-R36');
      let n=0;const bad=[];const pills=new Set();
@@ -186,7 +186,7 @@ L.run(async()=>{try{
   // 375x730 with no inset (the control the job names: the overlap never depended on the inset). Painted text = a text rect clipped to
   // the scroller. DENOMINATOR, its own assertion: some text passes through the button's own column (x band) during the scan, so a
   // summary that lost its text cannot pass.
-  for(const g of ['kunal761','kunal730']){mark('R111 '+g,'B');const RV=require('../drive/review');const b=await L.launch({geo:g,name:'r111-menu-over-text-'+g,store:shared(RV.SEED)});await b.open();
+  for(const g of ['kunal761','kunal730']){mark('R111 '+g,'B');const RV=require('../drive/review');const b=await L.launch(L.geoOpts({geo:g,name:'r111-menu-over-text-'+g,store:shared(RV.SEED)}));await b.open();
    let ok=true;try{await RV.states['summary'](b);await b.settle(800);}catch(e){ok=false;}
    await sharedHit(b,g+': TC-R111');
    // The top inset is a PROPERTY OF THE GEOMETRY ENTRY (L.GEOS[g].safe, 'top,bottom'), never inferred from its name [#549 veto A1-R2].
@@ -210,7 +210,7 @@ L.run(async()=>{try{
   // TC-R89 (US-R88), #547 item (139): THE GRADE TABLE'S COLUMN HEADERS SIT OVER THEIR COLUMNS. Pre-fix the header grid was 1fr 48px
   // 48px over rows of 1fr 56px 56px: at 375x730 'White' inked at 262 over digits at 250, 'Black' at 318 over 314. Located by structure
   // (the header's own text), not by the data-ct this build added - so the pre-fix bundle reds on the misalignment, not a selector.
-  for(const geo of ['kunal730','se']){mark('R89 '+geo,'B');const RV=require('../drive/review');const b=await L.launch({geo,name:'r89-grade-head-'+geo,store:shared()});await b.open();
+  for(const geo of ['kunal730','se']){mark('R89 '+geo,'B');const RV=require('../drive/review');const b=await L.launch(L.geoOpts({geo,name:'r89-grade-head-'+geo,store:shared()}));await b.open();
    let ok=true;try{await RV.states['summary'](b);await b.settle(800);}catch(e){ok=false;}
    await sharedHit(b,geo+': TC-R89');
    const r=await b.page.evaluate(()=>{const ink=e=>{const rg=document.createRange();rg.selectNodeContents(e);const q=rg.getBoundingClientRect();return Math.round((q.left+q.right)/2*10)/10;};
@@ -222,7 +222,7 @@ L.run(async()=>{try{
   // TC-R93 (US-R95), #547 item (170): THE VERDICT BADGE NEVER PAINTS OVER ITS WORD PILL. Pre-fix the pill was centred on the square and
   // the round badge sat on the square's corner: 18x13px of overlap at ply 30 at 375x730, 'Blunder' read 'Blund'. Every ply of the
   // reference game is walked, so the clamped edge squares are in the population; plies with no pill are not counted.
-  for(const geo of ['kunal730','se']){mark('R93 '+geo,'B');const RV=require('../drive/review');const b=await L.launch({geo,name:'r93-pill-'+geo,store:shared()});await b.open();
+  for(const geo of ['kunal730','se']){mark('R93 '+geo,'B');const RV=require('../drive/review');const b=await L.launch(L.geoOpts({geo,name:'r93-pill-'+geo,store:shared()}));await b.open();
    let ok=true;try{await RV.states['moves-ply0'](b);}catch(e){ok=false;}
    await sharedHit(b,geo+': TC-R93');
    const hits=[],bad=[];
@@ -242,7 +242,7 @@ L.run(async()=>{try{
   // alone. The board-width floor is the shipped width at that size (keyed by dimensions, never by geometry name), so the 2px the
   // row gained cannot be taken from the board unnoticed. Row width is NOT asserted: flex 1 1 0 makes it a constant here
   // (jobs/row-fit-needs-a-glyph-rect-instrument-2026-09-29).
-  for(const geo of ['kunal761','se','kunal730','390']){mark('R114 '+geo,'B');const RV=require('../drive/review');const b=await L.launch({geo,name:'r114-transport-'+geo,store:shared()});await b.open();
+  for(const geo of ['kunal761','se','kunal730','390']){mark('R114 '+geo,'B');const RV=require('../drive/review');const b=await L.launch(L.geoOpts({geo,name:'r114-transport-'+geo,store:shared()}));await b.open();
    const G=L.GEOS[geo],dim=G.w+'x'+G.h;const BOARD_FLOOR={'375x761':349,'320x568':264,'375x730':349,'390x844':364}[dim];
    let ok=true;try{await RV.states['moves-ply10'](b);await b.settle(500);}catch(e){ok=false;}
    await sharedHit(b,geo+': TC-R114');
@@ -281,7 +281,7 @@ L.run(async()=>{try{
     mark('main '+geo);
     // #547 item (56): the eval graph is ON by default now, so this walk pins it OFF to keep its baseline the graph-off bar
     // that TC-R12 below compares the graph-on reload against (otherwise that comparison would read graph-on against itself).
-    const b=await L.launch({geo,name:'review-'+geo,store:{ct_pool:'3',ct_evalgraph:'0'}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'review-'+geo,store:{ct_pool:'3',ct_evalgraph:'0'}}));await b.open();
     // TC-R01 import
     await b.tile('Review');await b.page.locator('textarea').first().fill(PGN);
     const t0=Date.now();await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
@@ -817,7 +817,7 @@ L.run(async()=>{try{
     const rows=[];
     for(const C of CASES){
       mark('R09d '+C.tag);
-      const b=await L.launch({geo,name:'r09d-'+C.tag,store:{ct_pool:'3',ct_evalgraph:'0'}});await b.open();
+      const b=await L.launch(L.geoOpts({geo,name:'r09d-'+C.tag,store:{ct_pool:'3',ct_evalgraph:'0'}}));await b.open();
       await b.tile('Review');await b.page.locator('textarea').first().fill(C.pgn);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
       let ok=true;try{await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000});}catch(e){ok=false;}
       L.say(ok,geo+': TC-R09d '+C.tag+' PRECONDITION the game is analysed and reaches the summary');
@@ -892,7 +892,7 @@ L.run(async()=>{try{
      screen; the engine line must still be off. Each step reads the row's presence first (the precondition is that analysis
      turned it ON), so a green is not an engine line that never appeared. 360x640 is ruled out, not filed: it is in no named set
      (USER-STORIES THE GEOMETRY SETS, NAMED ONCE) and the case names 320x568. */
-  for(const geo of ['se','kunal761']){mark('R71 '+geo);const RV=require('../drive/review');const b=await L.launch({geo,name:'r71-reenter-'+geo,store:shared({ct_pool:'3'})});await b.open();
+  for(const geo of ['se','kunal761']){mark('R71 '+geo);const RV=require('../drive/review');const b=await L.launch(L.geoOpts({geo,name:'r71-reenter-'+geo,store:shared({ct_pool:'3'})}));await b.open();
     const eng=()=>b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-engline"]'));
     let ok=true;try{await RV.ensureReview(b,'opera');await RV.startReview(b);await RV.goPly(b,19);await b.settle(500);}catch(e){ok=false;}
     await sharedHit(b,geo+': TC-R71 REENTER');

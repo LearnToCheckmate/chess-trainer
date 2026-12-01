@@ -42,7 +42,7 @@ L.run(async()=>{
   L.say(pinVerdict(PIN['999x999'],{y:173,w:375})==='notchecked','TC-R344 SELFTEST S4 a geometry with no pin reads NOT CHECKED, not fail and not pass');
   for(const geo of GEOS)for(const sk of SKINS){
     const gn=L.GEOS[geo].w+'x'+L.GEOS[geo].h,tag=gn+' '+sk,med=sk==='medieval';
-    const b=await L.launch({geo,name:'g211-'+geo+'-'+sk,...(med?{pro:true}:{}),store:med?{ct_skin:'2'}:{}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'g211-'+geo+'-'+sk,...(med?{pro:true}:{}),store:med?{ct_skin:'2'}:{}}));await b.open();
     let ok=true,bd0=null,l1=[],l2=[],bd1=null,bd2=null;
     try{await Z.states['train'](b);await b.settle(800);bd0=await b.board();
       await b.move('g1','f1',0);await b.settle(900);l1=await lines(b);bd1=await b.board();

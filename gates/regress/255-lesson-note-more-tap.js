@@ -24,7 +24,7 @@ L.run(async()=>{
   for(const geo of GEOS){
     for(const [sname,enter] of STATES){
       const tag=geo+' '+sname;
-      const b=await L.launch({geo,name:'g255-'+geo+'-'+sname.split(' ')[0],store:{}});await b.open();let ok=true;
+      const b=await L.launch(L.geoOpts({geo,name:'g255-'+geo+'-'+sname.split(' ')[0],store:{}}));await b.open();let ok=true;
       try{await enter(b);}catch(e){ok=false;L.say(false,tag+': TC-R470a the state was reached',String(e).slice(0,160));}
       if(ok){
         const read=()=>b.page.evaluate(()=>{const c=document.querySelector('[data-ct="lesson-note-more"]');const n=document.querySelector('[data-ct="lesson-note"]');

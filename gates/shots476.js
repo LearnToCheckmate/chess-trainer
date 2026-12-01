@@ -40,7 +40,7 @@ const STORE={ct_ccuser:'',ct_liuser:'',ct_accts:['cc:alpha','cc:beta'],
   const which=process.argv[2];                       // 'before' | 'after'
   const app=process.argv[3]||undefined;              // bundle path for 'before'
   if(app)process.env.CT_APP=app;
-  const b=await L.launch({geo:{w:375,h:730,safe:''},store:STORE,name:'shots476-'+which});
+  const b=await L.launch(L.geoOpts({geo:{w:375,h:730,safe:''},store:STORE,name:'shots476-'+which}));
   await b.open(); await b.tile('Review'); await b.settle(1400);
   const stamp=await b.stamp();                       // THE SENTINEL: which bundle actually painted this frame
   // drive the PRE-EXISTING name box to a string that matches nothing - the state the job is about

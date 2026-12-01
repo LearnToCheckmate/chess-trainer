@@ -70,7 +70,7 @@ const md5=(f)=>require('crypto').createHash('md5').update(fs.readFileSync(f)).di
 const median=(a)=>{const x=a.slice().sort((p,q)=>p-q);if(!x.length)return 0;const m=x.length>>1;return x.length%2?x[m]:Math.round((x[m-1]+x[m])/2);};
 // ONE SESSION: a fresh browser on one bundle, CPU 4x, his data; Home, the Review list and its longest task, the drill, Next card x5.
 async function session(app,geo,S,name){
-  const b=await L.launch({geo,name,store:S,app});
+  const b=await L.launch(L.geoOpts({geo,name,store:S,app}));
   try{
     const cdp=await b.page.context().newCDPSession(b.page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
     const tNav=Date.now();await b.open();
@@ -97,7 +97,7 @@ async function session(app,geo,S,name){
 // review runs or is open. ABSOLUTE, NOT AGAINST MAIN, because main itself carries the defect until this lands: the long tasks (>50 ms) between
 // the tap on a stored game and its summary sum to at most 5000 ms at 4x (the fix measured 1.6-1.7 s; the defect 14.6-25.4 s).
 async function reviewSession(app,geo,S){
-  const b=await L.launch({geo,name:'speed147-review',store:S,app});
+  const b=await L.launch(L.geoOpts({geo,name:'speed147-review',store:S,app}));
   try{
     const cdp=await b.page.context().newCDPSession(b.page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
     await b.open();await b.settle(4000);

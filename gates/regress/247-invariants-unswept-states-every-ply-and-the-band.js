@@ -256,7 +256,7 @@ L.run(async()=>{
     for(const g of GEOS){
       const set={}; const reached=[]; const menuRows=[]; const bots={};
       for(const [name,go] of EXTRA){
-        const b=await L.launch({geo:g,store:R.SEED,name:'inv3b-'+name+'-'+g}); await b.open();
+        const b=await L.launch(L.geoOpts({geo:g,store:R.SEED,name:'inv3b-'+name+'-'+g})); await b.open();
         try{ await go(b); await b.settle(450);
           const iv=await b.page.evaluate(ROWS,{probeVisible:true}); reached.push(name);
           if(/^menu-/.test(name)) for(const r of iv.rows) menuRows.push({state:name,r});
@@ -329,7 +329,7 @@ L.run(async()=>{
   {
     const BEST_PLIES=[12,20,30];
     for(const g of GEOS){
-      const b=await L.launch({geo:g,store:R.SEED,name:'inv-revbest-'+g});await b.open();
+      const b=await L.launch(L.geoOpts({geo:g,store:R.SEED,name:'inv-revbest-'+g}));await b.open();
       const seen=[],hitWalk=[];let drove=true;
       try{
         await R.states['moves-ply0'](b);
@@ -422,7 +422,7 @@ L.run(async()=>{
     // CT_INV_GEOS still narrows it, as everywhere in this gate.
     const BAND_GEOS=process.env.CT_INV_GEOS?GEOS:[...ALL_GEOS,'kunal761'];
     for(const g of BAND_GEOS){
-      const b=await L.launch({geo:g,store:R.SEED,name:'inv-band-'+g});await b.open();
+      const b=await L.launch(L.geoOpts({geo:g,store:R.SEED,name:'inv-band-'+g}));await b.open();
       try{
         await R.states['moves-ply0'](b);
         for(const n of [...PEND_PLIES,...FINAL_PLIES,SHORT_PLY]){

@@ -22,7 +22,7 @@ const GEO=process.env.CT_G209_GEO||'w360';
 L.run(async()=>{
   const G=L.GEOS[GEO];const tag=G.w+'x'+G.h;
   R.shareAnalysis(true);
-  {const b=await L.launch({geo:GEO,store:{...R.SEED,ct_pool:'3'},name:'g209-toggle'});await b.open();let ok=true;
+  {const b=await L.launch(L.geoOpts({geo:GEO,store:{...R.SEED,ct_pool:'3'},name:'g209-toggle'}));await b.open();let ok=true;
     const bd=()=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(e=>e.getBoundingClientRect()).sort((x,c)=>c.width-x.width)[0];return g?{top:+g.top.toFixed(2),w:+g.width.toFixed(2),vw:innerWidth,eng:!!document.querySelector('[data-ct="rev-engline"]')}:null;});
     let b0=null,b1=null,b2=null;
     try{await R.states['moves-ply10'](b);await R.engineSet(b,false);await b.settle(800);b0=await bd();
@@ -31,7 +31,7 @@ L.run(async()=>{
     L.say(ok&&!!b0&&!b0.eng&&!!b1&&b1.eng&&!!b2&&!b2.eng,tag+': TC-R333 PRECONDITION the engine line was off, then on screen, then off again',{b0,b1,b2});
     L.say(!!b0&&!!b1&&!!b2&&Math.abs(b0.top-b1.top)<=0.5&&Math.abs(b0.w-b1.w)<=0.5&&Math.abs(b1.top-b2.top)<=0.5&&Math.abs(b1.w-b2.w)<=0.5&&Math.abs(b0.w-b0.vw)<=0.5,tag+': TC-R333 switching the engine line on and off moves nothing: board top and width '+JSON.stringify(b0&&[b0.top,b0.w])+' -> '+JSON.stringify(b1&&[b1.top,b1.w])+' -> '+JSON.stringify(b2&&[b2.top,b2.w])+', the full '+(b0&&b0.vw)+'px width (it was 334 -> 320 before batch 13)',{b0,b1,b2});
     L.say(b.errs.length===0,tag+': TC-R333 zero app errors',b.errs.slice(0,3));await b.close();}
-  {const b=await L.launch({geo:GEO,store:{...R.SEED,ct_pool:'3'},name:'g209-exit'});await b.open();let ok=true;
+  {const b=await L.launch(L.geoOpts({geo:GEO,store:{...R.SEED,ct_pool:'3'},name:'g209-exit'}));await b.open();let ok=true;
     const eng=()=>b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-engline"]'));
     try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,19);await b.settle(600);}catch(e){ok=false;}
     const e0=ok?await eng():null;let e1=null,e2=null;

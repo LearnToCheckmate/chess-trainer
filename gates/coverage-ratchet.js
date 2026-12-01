@@ -24,7 +24,10 @@
 //   node gates/coverage-ratchet.js --selftest                      its controls, on fixtures; prints 'COVRATCHET SELFTEST N pass / M fail'
 // Exit 2 on anything it cannot read: a register or a log it could not read is never a clearance.
 // KNOW ITS LIMIT: it pins what the harness was HANDED (launch options), not what a gate asserted there, and `states=` is not
-// recorded; part (2) of theFIX (launch() refusing an inline {w,h}) is not done - an inline geometry is pinned as inline:WxH.
+// recorded. Part (2) of theFIX is done since #554 B3: launch() refuses an inline {w,h} and every geometry is a GEOS name, so the
+// inline:WxH tokens the register was seeded with are read as A SIZE: a GEOS key of that w x h covers one (check, narrowed, and the
+// WIDER surplus), and nothing else does. `record` then writes the key. Two keys share a size (kunal761 and w375h761; w730h375 and
+// w730h375i, told apart by ct_safe): either covers the inline token, because that token never carried the insets. Controls CR14-CR17.
 // THE REGISTER WAS SEEDED from claude/agents/gatelogs/553c-all.log (GATES GREEN #553, the newest full green log in the repo): 204 rows,
 // and `check` over that log exits 0. Gates changed since its gated tree (3bdbc3b9) were read for launch() changes: every one ADDS a
 // launch or a store key (11, 176, 227, 230, 248, 250), none drops a geometry - so the first #554 suite should read WIDER, not NARROWER.
@@ -49,16 +52,23 @@ function readReg(f){const t=fs.readFileSync(f,'utf8');const rows=new Map();
     rows.set(p[0],{geos:p[1]==='-'?[]:p[1].split(',').filter(Boolean),configs:splitCfgs(p[2]),build:p[3]||'',note:p[4]||''});}
   return {rows,text:t};}
 const sub=(a,b)=>{for(const x of a)if(!b.has(x))return false;return true;};
+// A GEOMETRY TOKEN'S SIZE: inline:WxH is its own; a GEOS key is its entry's (gates/lib.js). An unreadable lib leaves keys sizeless, so an
+// inline pin then reads NARROWER - never a clearance. covers(pin,have): the pin itself, or (an inline:WxH pin) a GEOS key of that w x h.
+let _geos;function geosTable(){if(_geos===undefined){try{_geos=require('./lib.js').GEOS;}catch(e){_geos=null;}}return _geos;}
+function sizeOf(t){const m=/^inline:(\d+)x(\d+)$/.exec(t);if(m)return m[1]+'x'+m[2];const G=geosTable();
+  return G&&Object.prototype.hasOwnProperty.call(G,t)?G[t].w+'x'+G[t].h:null;}
+function covers(pin,have){if(have.has(pin))return true;if(!/^inline:/.test(pin))return false;const z=sizeOf(pin);
+  for(const g of have)if(!/^inline:/.test(g)&&sizeOf(g)===z)return true;return false;}
 function check(reg,log,wider){
   const S=sections(log),out=[],wide=[];
   for(const [sec,row] of reg.rows){
     const s=S.get(sec);
     if(!s){if(!/^retired:/.test(row.note))out.push('ABSENT '+sec);continue;}   // a row whose note says 'retired: <why>' is a gate that left on purpose
     if(!s.cov&&(row.geos.length||row.configs.length)){out.push('NARROWER '+sec+' (no COVERAGE line in its section)');continue;}
-    const mg=row.geos.filter(g=>!s.geos.has(g));
+    const mg=row.geos.filter(g=>!covers(g,s.geos));
     const mc=row.configs.filter(c=>{const A=atoms(c);return !s.configs.some(L=>sub(A,L));});
     if(mg.length||mc.length)out.push('NARROWER '+sec+(mg.length?' geos-missing='+mg.join(','):'')+(mc.length?' configs-missing='+mc.join(','):''));
-    else if(wider){const xg=[...s.geos].filter(g=>!row.geos.includes(g));if(xg.length||s.configs.length>row.configs.length)wide.push('WIDER '+sec+(xg.length?' geos+='+xg.join(','):'')+(s.configs.length>row.configs.length?' configs '+row.configs.length+'->'+s.configs.length:''));}
+    else if(wider){const xg=[...s.geos].filter(g=>!row.geos.some(p=>covers(p,new Set([g]))));if(xg.length||s.configs.length>row.configs.length)wide.push('WIDER '+sec+(xg.length?' geos+='+xg.join(','):'')+(s.configs.length>row.configs.length?' configs '+row.configs.length+'->'+s.configs.length:''));}
   }
   return {out,wide};
 }
@@ -66,7 +76,7 @@ function narrowed(reg,com){const out=[];
   for(const [sec,old] of com.rows){const now=reg.rows.get(sec);
     if(!now){out.push('NARROWED '+sec+' (row deleted)');continue;}
     if(/^narrowed:/.test(now.note))continue;
-    const lg=old.geos.filter(g=>!now.geos.includes(g));
+    const lg=old.geos.filter(g=>!covers(g,new Set(now.geos)));
     const lc=old.configs.filter(c=>{const A=atoms(c);return !now.configs.some(n=>sub(A,atoms(n)));});
     if(lg.length||lc.length)out.push('NARROWED '+sec+(lg.length?' geos-lost='+lg.join(','):'')+(lc.length?' configs-lost='+lc.join(','):''));}
   return out;}
@@ -104,6 +114,12 @@ function selftest(){
   st('CR8-(b)-a-row-narrowed-by-hand-is-NARROWED',narrowed(regOf('g1\tkunal761\tstore=ct_a,engineFail=pool\t#1\tx'),R).join(';'),'NARROWED g1 geos-lost=se');
   st('CR9-and-a-row-narrowed-with-a-reason-is-not',narrowed(regOf('g1\tkunal761\tstore=ct_a,engineFail=pool\t#1\tnarrowed: se moved to gate 9'),R).join(';'),'');
   st('CR10b-a-configuration-carrying-a-comma-is-one-configuration',check(regOf('g1\tkunal\trealInsets=51,31+store=ct_a\t#1\tx'),L('kunal','realInsets=51,31+store=ct_a+ct_b')).out.join(';')+'|'+check(regOf('g1\tkunal\trealInsets=51,31+store=ct_a\t#1\tx'),L('kunal','realInsets=20,0+store=ct_a')).out.join(';'),'|NARROWER g1 configs-missing=realInsets=51,31+store=ct_a');
+  // CR14-CR17 [#554 B3, item 111 part (2)]: an inline:WxH pin (the seeded register) is covered by a GEOS key of that size and by nothing else.
+  const RI=regOf('g1\tinline:375x730,se\tdefault\t#1\tx');
+  st('CR14-an-inline-pin-is-covered-by-the-GEOS-key-of-its-size',check(RI,L('kunal730,se','default')).out.join(';'),'');
+  st('CR15-and-not-by-a-key-of-another-size',check(RI,L('kunal,se','default')).out.join(';'),'NARROWER g1 geos-missing=inline:375x730');
+  st('CR16-the-key-that-covers-it-is-not-printed-as-WIDER',(()=>{const r=check(RI,L('kunal730,se,390','default'),true);return r.out.join(';')+'|'+r.wide.join(';');})(),'|WIDER g1 geos+=390');
+  st('CR17-a-row-rewritten-from-inline-to-its-key-is-not-NARROWED-and-to-another-size-is',narrowed(regOf('g1\tkunal730,se\tdefault\t#1\tx'),RI).join(';')+'|'+narrowed(regOf('g1\tkunal,se\tdefault\t#1\tx'),RI).join(';'),'|NARROWED g1 geos-lost=inline:375x730');
   st('CR10-a-deleted-row-is-NARROWED',narrowed(regOf('g9\t-\t-\t#1\tx'),R).join(';'),'NARROWED g1 (row deleted)');
   const tmp=require('os').tmpdir()+'/covr-'+process.pid+'.tsv';
   try{fs.writeFileSync(tmp,'g1\tkunal761,se\tstore=ct_a\t#1\tx\n');

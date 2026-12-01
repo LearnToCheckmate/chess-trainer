@@ -212,7 +212,7 @@ L.run(async()=>{
   // ===== C7, C7b, C9: the box and the board, the only sweep ==============================================
   for(const name of GEOS){
     for(const [uci,kind] of [['h5d5','ACCEPTED'],['g2g3','REJECTED']]){
-      const b=await L.launch({geo:name,name:'drill52-fit-'+name+'-'+uci,store:STORE});await b.open();
+      const b=await L.launch(L.geoOpts({geo:name,name:'drill52-fit-'+name+'-'+uci,store:STORE}));await b.open();
       const r=await drillPlay(b,uci);const v=r.v;const tag=L.GEOS[name].label+' '+kind;
       L.say(!!v&&v.text.length>0,'C7 '+tag+': the graded verdict rendered',v&&v.text);
       L.say(!!v&&v.ch>=v.need,'C7a '+tag+': the box holds ONE FULL LINE of its own type without scrolling (clientHeight '+(v?v.ch:'n/a')+' >= '+(v?v.need:'n/a')+')',v);

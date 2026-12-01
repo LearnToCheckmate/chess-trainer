@@ -65,7 +65,7 @@ async function corpusFit(b,geo){
 }
 L.run(async()=>{
   for(const geo of ['kunal','390','se']){
-    const b=await L.launch({geo,name:'hint-'+geo});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'hint-'+geo}));await b.open();
     // THE ROUTE IN IS THE PLAYER'S, NOT A DEV GALLERY CARD [#549, item (76); jobs/five-gates-enter-their-state-by-tapping-a-dev-
     // gallery-card-2026-10-01]. This gate used to enter its state with b.card('A-06',350), so it went RED whenever Kunal's preview
     // gallery lost its A-06 fixture card (#451's first flush took it and four other gates down on a missing card, not a defect).
@@ -126,7 +126,7 @@ L.run(async()=>{
   // denominator run here - the board-size pins above are measured for the three columns and are not claimed elsewhere - and the
   // route in is the same player route (Home -> Puzzles -> Start training -> Hint), with the header asserted present first.
   for(const geo of [...L.TA7.filter(g=>!['se','390','kunal'].includes(g)),'kunal761']){
-    const b=await L.launch({geo,name:'hint-fit-'+geo});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'hint-fit-'+geo}));await b.open();
     await P.states['train'](b);await P.tapBtn(b,/^(\u{1F4A1} Hint|Hint)$/u,600);await b.settle(1200);
     const up=await b.page.evaluate(()=>!!document.querySelector('[data-ct="pz-hint-head"]'));
     L.say(up,geo+': PRECONDITION the hint header is showing after the Hint tap, so the corpus below is set into the real box');

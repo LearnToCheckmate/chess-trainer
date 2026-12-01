@@ -61,7 +61,7 @@ async function snap(b,name,o){
 }
 const cap=(n,w)=>'MOCK-UP - option ('+n+'): '+w;
 const wait=(b,ms)=>b.settle(ms||600);
-const launch=(app,geo,name,store,extra)=>L.launch(Object.assign({geo,app,name:'qs-'+name,dpr:2,dev:false,store:store||{ct_pool:'3',ct_bril_reset_v1:'1'}},extra||{}));
+const launch=(app,geo,name,store,extra)=>L.launch(L.geoOpts(Object.assign({geo,app,name:'qs-'+name,dpr:2,dev:false,store:store||{ct_pool:'3',ct_bril_reset_v1:'1'}},extra||{})));
 
 // ── stores ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const DAY=86400000,D0=1763000000000;

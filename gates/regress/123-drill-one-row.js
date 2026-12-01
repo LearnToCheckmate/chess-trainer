@@ -32,7 +32,7 @@ const GEO={kunal761:{geo:'kunal761'},se:{geo:'se'},'375x667':{geo:{w:375,h:667,s
 const NAMES=[['Hint','💡'],['Show move','👁'],['Reset','↺'],['drill-prev',null],['drill-next',null]];
 L.run(async()=>{
   for(const geo of (process.env.CT_G123_GEOS||'kunal761,se,375x667,app').split(','))for(const d of DRILLS){
-    const G=GEO[geo];const tag=geo+' '+d.k;const b=await L.launch(Object.assign({},G,{name:'drill-row-'+d.k+'-'+geo,store:Object.assign({},G.store||{},d.store)}));await b.open();let ok=true;
+    const G=GEO[geo];const tag=geo+' '+d.k;const b=await L.launch(L.geoOpts(Object.assign({},G,{name:'drill-row-'+d.k+'-'+geo,store:Object.assign({},G.store||{},d.store)})));await b.open();let ok=true;
     try{await b.tile('Review');await b.settle(700);await b.tapText(d.enter,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(900);}catch(e){ok=false;}
     const r=await b.page.evaluate((NAMES)=>{const bd=[...document.querySelectorAll('div')].filter(x=>/repeat\(8,/.test(x.style.gridTemplateColumns||'')).map(x=>x.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
       const c=NAMES.map(([n,g])=>{const e=g===null?document.querySelector('[data-ct="'+n+'"]'):[...document.querySelectorAll('button')].find(x=>x.getBoundingClientRect().width>0&&(x.getAttribute('aria-label')===n||(x.innerText||'').trim().startsWith(g)));if(!e||!(e.getBoundingClientRect().width>0))return {n,found:false};const q=e.getBoundingClientRect();

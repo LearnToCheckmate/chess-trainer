@@ -63,7 +63,7 @@ L.run(async()=>{
   for(const [name,opts,want] of LAUNCHES){
     if(ONLY&&!ONLY.test(name))continue;
     const tag=name;let b=null,ok=true;const rev=[];let play=null,ins=null,shell=null;
-    try{b=await L.launch(opts);await b.open();ins=await insets(b);shell=await b.page.evaluate(()=>({fullH:document.documentElement.classList.contains('ct-fullh')?Math.round(document.documentElement.getBoundingClientRect().height):0,ih:innerHeight}));   /* the PAINTED shell (index.html's class and html's height), not window.__ctFullH, which is what the app is handed and is the thing under test */
+    try{b=await L.launch(L.geoOpts(opts));await b.open();ins=await insets(b);shell=await b.page.evaluate(()=>({fullH:document.documentElement.classList.contains('ct-fullh')?Math.round(document.documentElement.getBoundingClientRect().height):0,ih:innerHeight}));   /* the PAINTED shell (index.html's class and html's height), not window.__ctFullH, which is what the app is handed and is the thing under test */
       await R.ensureReview(b,'opera');await R.startReview(b);
       for(const [pn,ply] of [['ply 0',0],['ply 16',16],['the last ply',99]]){await R.goPly(b,ply);await b.settle(1500);rev.push([pn,await read(b)]);}
       await P.states['cpu-m0'](b);await b.settle(1200);play=await read(b);

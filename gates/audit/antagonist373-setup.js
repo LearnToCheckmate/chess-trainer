@@ -17,7 +17,7 @@ async function measure(b,tag,label){
 }
 L.run(async()=>{
   for(const [tag,geo] of GEOS){
-    const b=await L.launch({geo,name:'ant-setup-'+tag});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'ant-setup-'+tag}));await b.open();
     try{await P.states['setup-passplay'](b);await b.settle(300);await measure(b,tag,'Pass & Play');}catch(e){L.say(false,tag+': Pass & Play setup threw',String(e).slice(0,150));}
     try{await P.states['setup-bot-viktor'](b);await P.tapBtn(b,/^Black$/,250);try{await b.tapText(/^1 min$/,{wait:250});}catch(e){}await P.scrollSheetTop(b);await b.settle(300);await measure(b,tag,'Computer Viktor Black 1min');}catch(e){L.say(false,tag+': Computer setup threw',String(e).slice(0,150));}
     try{await P.states['setup-online'](b);await b.settle(300);await measure(b,tag,'Online');}catch(e){L.say(false,tag+': Online setup threw',String(e).slice(0,150));}

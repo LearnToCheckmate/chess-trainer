@@ -13,7 +13,7 @@
 const L=require('../lib');const D=require('../drive/lesson');
 L.run(async()=>{
   for(const geo of ['kunal761','se']){
-    const b=await L.launch({geo,name:'chips-'+geo});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'chips-'+geo}));await b.open();
     let ok=true;try{await D.states['demo-end'](b);await b.settle(800);}catch(e){ok=false;}
     const m=ok?await b.page.evaluate(()=>{const q=k=>{const e=document.querySelector('[data-ct="'+k+'"]');if(!e)return null;const r=e.getBoundingClientRect(),sp=e.querySelector('span'),sr=sp?sp.getBoundingClientRect():null;
       return {txt:(e.innerText||'').trim(),aria:e.getAttribute('aria-label')||'',svg:!!e.querySelector('svg'),l:r.left,r:r.right,t:r.top,b:r.bottom,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10,chipW:sr?Math.round(sr.width*10)/10:null};};

@@ -31,7 +31,7 @@ function disagree(c,v){if(!c||v==null)return null;const a=Math.abs(v);
   return null;}
 L.run(async()=>{
   const tag=GEO+': ';
-  const b=await L.launch({geo:GEO,name:'g234-'+GEO,store:{ct_pool:'3',ct_evalgraph:'0'}});await b.open();
+  const b=await L.launch(L.geoOpts({geo:GEO,name:'g234-'+GEO,store:{ct_pool:'3',ct_evalgraph:'0'}}));await b.open();
   await RV.importPgn(b,RV.PGN_OPERA);await RV.startReview(b);
   const engOff=!(await b.rect('[data-ct="rev-engline"]'));
   L.say(engOff,tag+'TC-R399 PRECONDITION the engine line is off, so the eval bar is not rendering it and the cross-check is independent',{engOff});

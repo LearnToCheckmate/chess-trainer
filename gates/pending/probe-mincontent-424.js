@@ -3,7 +3,7 @@
 const L=require('../lib');const D=require('../drive/lesson');
 (async()=>{
  for(const [n,w,h] of [['320x568',320,568],['320x520',320,520],['375x730',375,730]]){
-  const b=await L.launch({geo:{w,h,safe:'',label:n},name:'mc-'+n});await b.open();
+  const b=await L.launch(L.geoOpts({geo:{w,h,safe:'',label:n},name:'mc-'+n}));await b.open();
   await D.states['demo-end'](b);
   const r=await b.page.evaluate(()=>{
    const r2=x=>Math.round(x*100)/100;

@@ -50,7 +50,7 @@ const STATES=[
 ];
 L.run(async()=>{
   for(const [gn,geo] of [['375x761','kunal761'],['320x568','se']])for(const [sn,go] of STATES){const tag=gn+' '+sn;
-    const b=await L.launch({geo,name:'g207-'+geo+'-'+sn.split(' ')[0],store:{ct_pool:'3'}});await b.open();let ok=true;
+    const b=await L.launch(L.geoOpts({geo,name:'g207-'+geo+'-'+sn.split(' ')[0],store:{ct_pool:'3'}}));await b.open();let ok=true;
     try{await go(b);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,140));}
     const r=await b.page.evaluate(()=>1).then(()=>read(b));const ls=r.labels,hl=ls.filter(o=>o.hl);
     const flippedOK=sn[0]!=='B'||/^h?gfedcba|hgfedcba/.test(r.fileOrder);

@@ -25,7 +25,7 @@ const P=require('../drive/play');
 const BOARD_PIN={'kunal761/cpu':{w:375,top:140.5},'kunal761/pp':{w:375,top:120.5},'se/cpu':{w:320,top:129},'se/pp':{w:320,top:82.8}};
 L.run(async()=>{
   for(const geo of ['kunal761','se'])for(const st of ['cpu','pp']){const tag=geo+' '+(st==='cpu'?'vs the computer':'Pass & Play');
-    const b=await L.launch({geo,name:'optb-'+st,store:{ct_pool:'3'}});await b.open();let ok=true;
+    const b=await L.launch(L.geoOpts({geo,name:'optb-'+st,store:{ct_pool:'3'}}));await b.open();let ok=true;
     try{if(st==='cpu'){await P.states['cpu-4ply'](b);await b.move('f1','c4',0);await P.waitPlies(b,6);await b.settle(400);await b.move('d2','d3',0);await P.waitPlies(b,8);await b.settle(1500);}
         else{await P.states['pp-captures'](b);await b.settle(900);}}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,140));}
     const m=await b.page.evaluate(()=>{const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10};};

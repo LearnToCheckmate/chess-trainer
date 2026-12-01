@@ -28,7 +28,7 @@ const dE=(a,b)=>{const p=lab(a),q=lab(b);return Math.hypot(p[0]-q[0],p[1]-q[1],p
 const GREENS=['Best','Excellent','Good'];
 L.run(async()=>{
   for(const [gn,geo] of [['375x761','kunal761'],['320x568','se']]){
-    const b=await L.launch({geo,name:'g193-'+geo});await b.open();let ok=true;
+    const b=await L.launch(L.geoOpts({geo,name:'g193-'+geo}));await b.open();let ok=true;
     try{await RV.states['summary'](b);await b.settle(1000);}catch(e){ok=false;L.note(gn+' summary: '+String(e).slice(0,140));}
     const dots=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="sum-dot"]')].map(e=>{e.scrollIntoView({block:'center'});const q=e.getBoundingClientRect();return {g:e.getAttribute('data-grade'),x:q.left+q.width/2,y:q.top+q.height/2,w:q.width,h:q.height};}));
     // read each dot's painted centre: scroll it into view, screenshot a 1px clip at its centre

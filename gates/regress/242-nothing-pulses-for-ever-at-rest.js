@@ -21,7 +21,7 @@ const L=require('../lib');const Z=require('../drive/puzzles');
 const IDLE_MS=(()=>{try{const m=/const SF_IDLE_MS=(\d+);/.exec(require('fs').readFileSync(require('path').join(L.ROOT,'chess.jsx'),'utf8'));return m?+m[1]:0;}catch(e){return 0;}})();   // SPD-05's idle start, read from the source (a trial bundle built with another value is graded against the contract)
 const READ=`(()=>document.getAnimations().filter(a=>a.animationName==='ctGlow').map(a=>{const t=a.effect&&a.effect.getComputedTiming?a.effect.getComputedTiming():{};return {play:a.playState,iter:t.iterations===Infinity?'Infinity':t.iterations};}))()`;
 L.run(async()=>{
-  for(const geo of ['kunal761','se']){const b=await L.launch({geo,name:'g242-'+geo});await b.open();await b.settle(800);
+  for(const geo of ['kunal761','se']){const b=await L.launch(L.geoOpts({geo,name:'g242-'+geo}));await b.open();await b.settle(800);
     let ok=true;try{await Z.states['roadmap'](b);}catch(e){ok=false;L.say(false,'TC-R436 '+geo+' reached the Puzzles roadmap',String(e).slice(0,160));}
     if(!ok){await b.close();continue;}
     await b.settle(600);const a0=await b.page.evaluate(READ);
@@ -41,7 +41,7 @@ L.run(async()=>{
        holding the app, polled every 5 ms from before the page's scripts) and the worker script's resource-timing start. THE BAR IS THE
        CONTRACT: the first engine request comes at least SF_IDLE_MS (chess.jsx, SPD-05's 3000 ms, read from the source) less a stated 200 ms
        tolerance after mount. The player-facing promise - nothing in Home's first 2 s - is inside that with room to spare. */
-    {const b=await L.launch({geo,name:'g242-eng-home'});const seen=[];b.page.on('request',r=>{if(/stockfish-[^/]*\.js(\?|$)/.test(r.url()))seen.push(Date.now());});
+    {const b=await L.launch(L.geoOpts({geo,name:'g242-eng-home'}));const seen=[];b.page.on('request',r=>{if(/stockfish-[^/]*\.js(\?|$)/.test(r.url()))seen.push(Date.now());});
      await b.ctx.addInitScript(()=>{const iv=setInterval(()=>{const r=document.getElementById('root');if(r&&r.children.length&&!document.getElementById('boot')){window.__ctMount=performance.now();clearInterval(iv);}},5);});
      await b.open();await b.page.waitForTimeout(6000);const at6=seen.length;
      const tm=await b.page.evaluate(()=>{const e=performance.getEntriesByType('resource').filter(x=>/stockfish-[^/]*\.js/.test(x.name)).map(x=>x.startTime);return {mount:window.__ctMount==null?null:Math.round(window.__ctMount),first:e.length?Math.round(Math.min(...e)):null};});
@@ -50,7 +50,7 @@ L.run(async()=>{
      L.say(tm.mount!=null&&(tm.first==null||gap>=IDLE_MS-200),'TC-R438 '+geo+' the engine is not fetched while Home sits idle - nothing in its first 2 s: the first engine request is '+(gap==null?'none':gap+' ms')+' after the app mounted (at least '+(IDLE_MS-200)+': SPD-05\'s '+IDLE_MS+' ms idle start less 200 ms)',{gap,mount:tm.mount,first:tm.first});
      L.say(at6>=1,'TC-R438 '+geo+' and it is fetched by 6 s on Home alone, with nothing tapped ('+at6+')');
      L.say(b.errs.length===0,'TC-R438 '+geo+' zero app errors (Home)',b.errs.slice(0,3));await b.close();}
-    {const b=await L.launch({geo,name:'g242-eng-play'});const seen=[];b.page.on('request',r=>{if(/stockfish-[^/]*\.js(\?|$)/.test(r.url()))seen.push(Date.now());});
+    {const b=await L.launch(L.geoOpts({geo,name:'g242-eng-play'}));const seen=[];b.page.on('request',r=>{if(/stockfish-[^/]*\.js(\?|$)/.test(r.url()))seen.push(Date.now());});
      await b.open();await b.page.waitForTimeout(300);const before=seen.length;const tTap=Date.now();let ok=true;try{await b.tile('Play');}catch(e){ok=false;}
      await b.page.waitForTimeout(1500);const after=seen.filter(t=>t>=tTap).length;
      L.say(ok&&after>=1,'TC-R438 '+geo+' leaving Home for Play fetches the engine at once ('+after+' within 1.5 s of the tap, '+before+' before it)',{before,after});

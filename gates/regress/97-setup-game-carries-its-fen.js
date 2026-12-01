@@ -45,7 +45,7 @@ const errOnScreen=(b)=>b.page.evaluate(()=>/could not|couldn.t|illegal|Not a leg
 L.run(async()=>{
   for(const arm of ['copy','analyze','review','copy-black','review-black']){
     const tag=GEO+' '+arm+': ';const black=/black$/.test(arm);
-    const b=await L.launch({geo:GEO,name:'setupfen-'+arm+'-'+GEO,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch(L.geoOpts({geo:GEO,name:'setupfen-'+arm+'-'+GEO,store:{ct_pool:'3'}}));await b.open();
     let ok=true;try{await startFromFen(b,black?FENB:FEN0,black?'b':'w');}catch(e){ok=false;L.say(false,tag+(black?'TC-R398':'TC-PL-069')+' the game was started from the scanned position',String(e).slice(0,160));}
     if(ok&&black){
       // TC-R398: the player is Black and moves first; Nf6 and Pip's reply

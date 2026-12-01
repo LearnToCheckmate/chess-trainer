@@ -32,7 +32,7 @@ L.run(async()=>{
    const UG=process.env.CT_U_GEOS?UG0.filter(([n])=>process.env.CT_U_GEOS.split(',').some(x=>n.indexOf(x)===0)):UG0;
    if(process.env.CT_U_GEOS)L.note('TC-R118 block U NARROWED by CT_U_GEOS='+process.env.CT_U_GEOS+' to '+UG.map(x=>x[0]).join(', ')+' - not the full sweep');
    for(const [name,geo] of UG){
-     const b=await L.launch(Object.assign({store:{ct_pool:'3'},name:'coach-fits-'+name.slice(0,7)},geo));await b.open();let ok=true;
+     const b=await L.launch(L.geoOpts(Object.assign({store:{ct_pool:'3'},name:'coach-fits-'+name.slice(0,7)},geo)));await b.open();let ok=true;
      // the review driver's import, not the tile-and-textarea route block T uses: that route did not reach the summary at 761x375 (0 of 85 plies)
      const RV=require('../drive/review');
      try{await RV.importPgn(b,KPGN,240000);await RV.startReview(b);}catch(e){ok=false;}

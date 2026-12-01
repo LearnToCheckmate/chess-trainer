@@ -115,7 +115,7 @@ L.run(async()=>{
   const goPly=async(b,n)=>{for(let k=0;k<80;k++){const t=await b.page.evaluate(()=>{const m=(document.querySelector('[data-ct="rev-move-line"]')||{}).innerText||'';const x=/(\d+)\/(\d+)/.exec(m);return x?+x[1]:null;});
       if(t===n)return true;if(t==null)return false;await b.page.locator(t<n?'[aria-label="Next move"]':'[aria-label="Previous move"]').first().click({timeout:4000}).catch(()=>{});await b.page.waitForTimeout(90);}return false;};
   for(const geo of ['kunal761','se']){
-    const b=await L.launch({geo,name:'r106-on-'+geo,store:store({rule2:true,on:true})});
+    const b=await L.launch(L.geoOpts({geo,name:'r106-on-'+geo,store:store({rule2:true,on:true})}));
     const op=await open(b);const at=op&&await goPly(b,TARGET);await b.settle(700);
     L.say(op&&at,geo+': TC-R136 W0 PRECONDITION the game opens from the games list and the review reaches ply '+TARGET+' (23.bxc6)');
     const r=await read(b);
@@ -159,7 +159,7 @@ L.run(async()=>{
    L.say(op0&&at0&&/24\S*\s*Qg4/.test(r0.line)&&r0.best&&!r0.chip,'kunal761: TC-R136 W13 PRECONDITION switch off, rule 1: at 24...Qg4 the move line offers rev-best and no chip ("'+r0.line+'")');
    await off.close();
    for(const geo of ['kunal761','se']){
-     const b=await L.launch({geo,name:'r106-r1-on-'+geo,store:store({fx:MB,opp:'jthomas250',meBlack:true,on:true})});
+     const b=await L.launch(L.geoOpts({geo,name:'r106-r1-on-'+geo,store:store({fx:MB,opp:'jthomas250',meBlack:true,on:true})}));
      const op=await open(b),at=op&&await goPly(b,P);await b.settle(700);const r=await read(b);
      L.say(op&&at&&!!r.chip&&/Qxd6/.test(r.chip.text)&&!r.best&&!r.playout,geo+': TC-R136 W14 rule 1 (no ct_bril_rule), switch on: at 24...Qg4 the chip offers the missed Qxd6 IN PLACE OF rev-best ("'+r.line+'", rev-best '+r.best+')');
      L.say(!!r.chip&&r.chip.r<=Math.min(r.lineR,r.vw)+0.5&&r.chip.l>=0&&r.chip.sw<=r.chip.cw+1,geo+': TC-R136 W15 the chip fits its row and the screen with its text uncut beside a Miss pill (right '+(r.chip&&r.chip.r.toFixed(1))+', line '+(r.lineR&&r.lineR.toFixed(1))+', scroll '+(r.chip&&r.chip.sw)+'/'+(r.chip&&r.chip.cw)+')',r.chip);

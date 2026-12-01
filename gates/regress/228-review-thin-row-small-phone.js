@@ -44,7 +44,7 @@ L.run(async()=>{
   for(const [name,opts,want] of LAUNCHES){
     if(ONLY&&!ONLY.test(name))continue;
     let b=null,ok=true,m=null;
-    try{b=await L.launch(opts);await b.open();await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,16);await b.settle(1500);m=await read(b,NAMES);}
+    try{b=await L.launch(L.geoOpts(opts));await b.open();await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,16);await b.settle(1500);m=await read(b,NAMES);}
     catch(e){ok=false;L.note(name+': '+String(e).slice(0,200));}
     const all=ok&&!!m&&!!m.board&&m.mem.every(Boolean);
     L.say(all,'TC-R381 '+name+': DENOMINATOR - Review at ply 16, the board found and the four toolbar buttons on screen ('+(m?m.mem.map((x,i)=>x?x.n:'MISSING '+NAMES[i].source).join(', '):'no reading')+')',m);

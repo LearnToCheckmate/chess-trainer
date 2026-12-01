@@ -427,7 +427,7 @@ const YDAY=(()=>{const d=new Date(NOW0.getTime());d.setDate(d.getDate()-1);retur
 const PIN_DAY=(a)=>{try{const R=Date;const off=new R(a.y,a.m-1,a.d,12,0,0,0).getTime()-R.now();
   class D extends R{constructor(...x){if(x.length===0)super(R.now()+off);else super(...x);}static now(){return R.now()+off;}}
   D.parse=R.parse;D.UTC=R.UTC;window.Date=D;window.__ctHmDay=a.y+'-'+a.m+'-'+a.d;}catch(e){}};
-const launch=async(o)=>{const b=await L.launch(o);const [y,m,d]=TODAY.split('-').map(Number);await b.ctx.addInitScript(PIN_DAY,{y,m,d});return b;};
+const launch=async(o)=>{const b=await L.launch(L.geoOpts(o));const [y,m,d]=TODAY.split('-').map(Number);await b.ctx.addInitScript(PIN_DAY,{y,m,d});return b;};
 
 // ── MEASURED, #398 and #921 alike, on a FRESH store ───────────────────────────────────────────────────────
 // colW is min(vw-24, 420): the overlay's own 12px side padding (18 until formatting audit FMT-A-08, Kunal's pick 12 Nov), uncapped at every phone width in this set.

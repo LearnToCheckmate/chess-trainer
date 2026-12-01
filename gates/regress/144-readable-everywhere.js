@@ -105,7 +105,7 @@ async function blockH(){
   // list (18% white read 1.74 against the card; a control edge needs 3:1, WCAG 1.4.11). Amber flags/amber-553-new-here-label-ink and
   // flags/amber-553-text-box-edges. The edge is the border colour composited on the nearest opaque ancestor and compared with that ancestor.
   // KNOW ITS LIMIT: Classic skin only; the other text boxes (Discover's filter, Feedback, the puzzle pin) share the one rule and are not read here.
-  for(const geo of ['kunal761','se']){const b=await L.launch({geo,name:'a11y553-'+geo});await b.open();await b.settle(1200);await b.page.evaluate(COMP);
+  for(const geo of ['kunal761','se']){const b=await L.launch(L.geoOpts({geo,name:'a11y553-'+geo}));await b.open();await b.settle(1200);await b.page.evaluate(COMP);
    const nh=await b.page.evaluate(()=>{const el=[...document.querySelectorAll('div')].find(e=>e.childNodes.length===1&&e.firstChild.nodeType===3&&/^New here\? Start here$/i.test(e.textContent.trim()));return el?window.__ctCR(el):null;});
    L.say(!!nh,'TC-R425a '+geo+' PRECONDITION Home shows the New here card on a fresh store');
    L.say(!!nh&&nh.ratio>=AA,'TC-R425a '+geo+' the New here label reads at least 4.5:1 on its card: '+fmt(nh));
@@ -148,14 +148,14 @@ const BLOCK_I_EXTRA=[['home','home-look'],['home','home-gallery'],['home','home-
   ['play','setup-bots'],['review','analysis'],['menu','menu-play-live'],['review','list-stored'],['review','stored-review']];
 async function blockI(){
   for(const sk of ['classic','playful'])for(const geo of ['kunal761','se'])for(const st of Object.keys(BLOCK_I_STATES)){
-    const tag='TC-R440 '+sk+' '+geo+' '+st;const b=await L.launch({geo,name:'small144-'+sk+'-'+geo+'-'+st,store:{ct_pool:'3',ct_skin:String(SKINS.indexOf(sk))},pro:sk!=='classic'});
+    const tag='TC-R440 '+sk+' '+geo+' '+st;const b=await L.launch(L.geoOpts({geo,name:'small144-'+sk+'-'+geo+'-'+st,store:{ct_pool:'3',ct_skin:String(SKINS.indexOf(sk))},pro:sk!=='classic'}));
     let ok=true;try{await b.open();await b.settle(1200);await BLOCK_I_STATES[st](b);await b.settle(1500);}catch(e){ok=false;L.note(tag+' did not reach the screen: '+String(e.message||e).split('\n')[0].slice(0,140));}
     const m=ok?await b.page.evaluate(SMALL_TEXT):{seen:0,coords:0,small:[]};const skinNow=await b.page.evaluate(()=>localStorage.getItem('ct_skin')).catch(()=>null);
     L.say(ok&&m.seen>=5&&skinNow===String(SKINS.indexOf(sk)),tag+' PRECONDITION the screen is reached in its skin and shows text ('+m.seen+' texts, ct_skin '+skinNow+')');
     L.say(ok&&m.seen>=5&&m.small.length===0,tag+' no text under 12px but the board letters ('+m.coords+' excluded): '+(m.small.length?m.small.length+' under: '+m.small.join('; '):'none'),m.small);
     L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));await b.close();}
   for(const geo of ['kunal761','se'])for(const [mod,st] of BLOCK_I_EXTRA){
-    const tag='TC-R440 extra '+geo+' '+mod+'.'+st;const M=require('../drive/'+mod);const b=await L.launch({geo,name:'small144x-'+geo+'-'+st,store:{ct_pool:'3'}});
+    const tag='TC-R440 extra '+geo+' '+mod+'.'+st;const M=require('../drive/'+mod);const b=await L.launch(L.geoOpts({geo,name:'small144x-'+geo+'-'+st,store:{ct_pool:'3'}}));
     let ok=true;try{await b.open();await b.settle(1200);await M.states[st](b);await b.settle(1500);}catch(e){ok=false;L.note(tag+' did not reach the state: '+String(e.message||e).split('\n')[0].slice(0,140));}
     const m=ok?await b.page.evaluate(SMALL_TEXT):{seen:0,coords:0,small:[]};
     L.say(ok&&m.seen>=5,tag+' PRECONDITION the state is reached and shows text ('+m.seen+' texts)');
@@ -197,7 +197,7 @@ L.run(async()=>{
    L.say(b.errs.length===0,'TC-R220c zero app errors',b.errs.slice(0,3));await b.close();}
   // ── (d)(e)(f-review) the Review move screen ──
   for(const geo of ['kunal761','se']){
-   const b=await L.launch({geo,name:'rev144-'+geo,store:{ct_pool:'3',ct_country:JSON.stringify({'cc:jsmiller1112':'AT','cc:dukekarlcountisouard99':'US'})}});await b.open();await b.settle(800);
+   const b=await L.launch(L.geoOpts({geo,name:'rev144-'+geo,store:{ct_pool:'3',ct_country:JSON.stringify({'cc:jsmiller1112':'AT','cc:dukekarlcountisouard99':'US'})}}));await b.open();await b.settle(800);
    let ok=true;try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,10);await b.settle(1200);}catch(e){ok=false;}
    await b.page.evaluate(COMP);
    if(isPhone(geo)){

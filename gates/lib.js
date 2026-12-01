@@ -92,7 +92,66 @@ short375:{w:375,h:568,safe:'',label:'375x568 = the wide-and-short corner nothing
 // (claude/stories/USER-STORIES.md; gate 51's ALLGEOS, which that gate calls TA-7) that had no name here, so a gate
 // reached them only by typing a WxH literal. Named, not swept: no gate's geometry list changes by being given a name.
 w360:{w:360,h:640,safe:'',label:'360x640 (TA-7)',why:'a member of THE DRILL SEVEN (prompts/test-authoring TA-7), driven by gate 51; named so no gate reaches it by a WxH literal.'},w375h667:{w:375,h:667,safe:'',label:'375x667 (TA-7)',why:'a member of THE DRILL SEVEN (prompts/test-authoring TA-7), driven by gate 51; named so no gate reaches it by a WxH literal.'},
-w414:{w:414,h:896,safe:'',label:'414x896 (TA-7)',why:'a member of THE DRILL SEVEN (prompts/test-authoring TA-7), driven by gate 51; named so no gate reaches it by a WxH literal.'},w440:{w:440,h:956,safe:'',label:'440x956 (TA-7)',why:'a member of THE DRILL SEVEN (prompts/test-authoring TA-7), driven by gate 51; named so no gate reaches it by a WxH literal.'}};
+w414:{w:414,h:896,safe:'',label:'414x896 (TA-7)',why:'a member of THE DRILL SEVEN (prompts/test-authoring TA-7), driven by gate 51; named so no gate reaches it by a WxH literal.'},w440:{w:440,h:956,safe:'',label:'440x956 (TA-7)',why:'a member of THE DRILL SEVEN (prompts/test-authoring TA-7), driven by gate 51; named so no gate reaches it by a WxH literal.'},
+// #554 B3, item 111 part (2) [jobs/entry-two-the-coverage-ratchet-2026-10-10]: EVERY GEOMETRY A GATE USED TO WRITE AS AN INLINE {w,h},
+// NAMED, so launch() can refuse an inline geometry and this table is the only geometry vocabulary. Named, not swept: each is the size
+// some gate already launched at (gates/coverage-pins.tsv's inline:WxH tokens from the #553 full log, the {w,h} literals in gates/,
+// and the computed tables of gates 252, 253 and 270). Key w<W>h<H>; a trailing i is the same size WITH ct_safe 51,31. TWO SIZES
+// HAVE TWO KEYS, told apart by safe only: 375x761 (kunal761 with insets, w375h761 bare) and 730x375 (w730h375, w730h375i).
+w320h520:{w:320,h:520,safe:'',label:'320x520',why:'a phone 320x520 that gates 48, 53 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w320h540:{w:320,h:540,safe:'',label:'320x540',why:'a phone 320x540 that gates 11, 48, 53, 75 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w320h548:{w:320,h:548,safe:'',label:'320x548',why:'a phone 320x548 that gates 184, 228, 238, 252, 253 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w375h520:{w:375,h:520,safe:'',label:'375x520',why:'a phone 375x520 that gates 11, 48, 53 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w375h536:{w:375,h:536,safe:'',label:'375x536',why:'a phone 375x536 that gate 11 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w375h640:{w:375,h:640,safe:'',label:'375x640',why:'a phone 375x640 that gate 30 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w375h647:{w:375,h:647,safe:'',label:'375x647',why:'a phone 375x647 that gates 252, 253 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w375h761:{w:375,h:761,safe:'',label:'375x761',why:'a phone 375x761 that gates 57, 67, 72, 73, 75, 90 and 7 more wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w375h812:{w:375,h:812,safe:'',label:'375x812',why:'a phone 375x812 that gates 15, 49, 77, 90, 184, 236 and 4 more wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w390h568:{w:390,h:568,safe:'',label:'390x568',why:'a phone 390x568 that gates 48, 53 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w390h797:{w:390,h:797,safe:'',label:'390x797',why:'a phone 390x797 that gates 238, 252 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w412h839:{w:412,h:839,safe:'',label:'412x839',why:'a phone 412x839 that gate 252 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w430h873:{w:430,h:873,safe:'',label:'430x873',why:'a phone 430x873 that gates 238, 252 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w480h320:{w:480,h:320,safe:'',label:'480x320',why:'a sideways phone or tablet 480x320 that gate 64 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w568h320:{w:568,h:320,safe:'',label:'568x320',why:'a sideways phone or tablet 568x320 that gates 48, 64, 128, 174, 175, antagonist373-menu2 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w667h375:{w:667,h:375,safe:'',label:'667x375',why:'a sideways phone or tablet 667x375 that gates 62, 64, 114, 127, 128, 149 and 3 more wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w700h1000:{w:700,h:1000,safe:'',label:'700x1000',why:'a tablet or desktop window 700x1000 that gate 19 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w720h900:{w:720,h:900,safe:'',label:'720x900',why:'a tablet or desktop window 720x900 that gate 222 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w730h375:{w:730,h:375,safe:'',label:'730x375',why:'a sideways phone or tablet 730x375 that gates 16, 39, 47, 48, 62, 63 and 12 more wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w730h375i:{w:730,h:375,safe:'51,31',label:'730x375 with ct_safe 51,31',why:'a sideways phone or tablet 730x375 with insets 51,31 that gates 48, 63 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w761h375:{w:761,h:375,safe:'',label:'761x375',why:'a sideways phone or tablet 761x375 that gates 113, 114, 120, 121, 122, 127 and 9 more wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w812h375:{w:812,h:375,safe:'',label:'812x375',why:'a sideways phone or tablet 812x375 that gates 184, 245, 256, 270 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w820h1180:{w:820,h:1180,safe:'',label:'820x1180',why:'a tablet or desktop window 820x1180 that gates 141, 171 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w840h1050:{w:840,h:1050,safe:'',label:'840x1050',why:'a tablet or desktop window 840x1050 that gate 222 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w844h390:{w:844,h:390,safe:'',label:'844x390',why:'a sideways phone or tablet 844x390 that gates 35, 39, 47, 62, 64, 114 and 10 more wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w932h430:{w:932,h:430,safe:'',label:'932x430',why:'a sideways phone or tablet 932x430 that gate 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w956h440:{w:956,h:440,safe:'',label:'956x440',why:'a sideways phone or tablet 956x440 that gate 48 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w960h970:{w:960,h:970,safe:'',label:'960x970',why:'a tablet or desktop window 960x970 that gate 141 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w960h971:{w:960,h:971,safe:'',label:'960x971',why:'a tablet or desktop window 960x971 that gate 143 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w960h1080:{w:960,h:1080,safe:'',label:'960x1080',why:'a tablet or desktop window 960x1080 that gate 222 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1000h1080:{w:1000,h:1080,safe:'',label:'1000x1080',why:'a tablet or desktop window 1000x1080 that gate 222 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1025h1261:{w:1025,h:1261,safe:'',label:'1025x1261',why:'a tablet or desktop window 1025x1261 that gate 143 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1063h1134:{w:1063,h:1134,safe:'',label:'1063x1134',why:'a tablet or desktop window 1063x1134 that gate 135 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1063h1267:{w:1063,h:1267,safe:'',label:'1063x1267',why:'a tablet or desktop window 1063x1267 that gate 143 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1080h810:{w:1080,h:810,safe:'',label:'1080x810',why:'a desktop window 1080x810 that gate 270 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1100h800:{w:1100,h:800,safe:'',label:'1100x800',why:'a desktop window 1100x800 that gate 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1100h1000:{w:1100,h:1000,safe:'',label:'1100x1000',why:'a desktop window 1100x1000 that gate 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1180h820:{w:1180,h:820,safe:'',label:'1180x820',why:'a desktop window 1180x820 that gates 142, 270 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1230h1510:{w:1230,h:1510,safe:'',label:'1230x1510',why:'a tablet or desktop window 1230x1510 that gate 143 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1230h1511:{w:1230,h:1511,safe:'',label:'1230x1511',why:'a tablet or desktop window 1230x1511 that gate 143 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1230h1512:{w:1230,h:1512,safe:'',label:'1230x1512',why:'a tablet or desktop window 1230x1512 that gate 143 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1280h600:{w:1280,h:600,safe:'',label:'1280x600',why:'a desktop window 1280x600 that gates 141, 142, 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1280h620:{w:1280,h:620,safe:'',label:'1280x620',why:'a desktop window 1280x620 that gate 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1280h720:{w:1280,h:720,safe:'',label:'1280x720',why:'a desktop window 1280x720 that gate 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1280h800:{w:1280,h:800,safe:'',label:'1280x800',why:'a desktop window 1280x800 that gates 158, 174, 222, 227 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1366h648:{w:1366,h:648,safe:'',label:'1366x648',why:'a desktop window 1366x648 that gates 141, 142, 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1366h700:{w:1366,h:700,safe:'',label:'1366x700',why:'a desktop window 1366x700 that gate 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1366h1024:{w:1366,h:1024,safe:'',label:'1366x1024',why:'a desktop window 1366x1024 that gate 270 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1440h780:{w:1440,h:780,safe:'',label:'1440x780',why:'a desktop window 1440x780 that gates 141, 142, 143, 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1440h900:{w:1440,h:900,safe:'',label:'1440x900',why:'a desktop window 1440x900 that gate 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1920h970:{w:1920,h:970,safe:'',label:'1920x970',why:'a desktop window 1920x970 that gates 141, 142, 143, 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1920h1080:{w:1920,h:1080,safe:'',label:'1920x1080',why:'a desktop window 1920x1080 that gates 143, 149, 222 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w2560h1320:{w:2560,h:1320,safe:'',label:'2560x1320',why:'a desktop window 2560x1320 that gate 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w2560h1440:{w:2560,h:1440,safe:'',label:'2560x1440',why:'a desktop window 2560x1440 that gate 143 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'}};
 // THE DRILL SEVEN as GEOS names, in gate 51's order. gates/audit/geometry-sets.sh G4 holds this equal to gate 51's
 // ALLGEOS, so a gate that iterates L.TA7 cannot silently cover six.
 const TA7=['se','w360','w375h667','kunal730','390','w414','w440'];
@@ -394,7 +453,10 @@ async function launch(opts={}){
   // that forgot the argument measured the wrong height with nothing saying so. Which geometry a default SHOULD be is the
   // open R19 ordering question and is not decided here; refusing the omission means nothing has to be.
   if(opts.geo==null)throw new Error('L.launch: no geo given - name one ({geo:\'kunal761\'} is Kunal\'s phone, 375x761 with insets, per R19; see GEOS); an omitted geometry no longer defaults to 375x679');
-  const geo=typeof opts.geo==='object'?opts.geo:GEOS[opts.geo];
+  // AN INLINE {w,h} IS REFUSED HERE, AT THE HARNESS [#554 B3, item 111 part (2), control (d); jobs/entry-two-the-coverage-ratchet-2026-10-10]:
+  // GEOS is the only geometry vocabulary, so the coverage ratchet pins names. Resolve one with L.geoKey(geo) or L.geoOpts(opts).
+  if(typeof opts.geo!=='string')throw new Error('L.launch: an inline geometry is refused ('+JSON.stringify(opts.geo).slice(0,80)+') - pass a GEOS key, or L.geoKey({w,h,safe}) / L.geoOpts(opts), which resolve to one [#554 item 111]');
+  const geo=Object.prototype.hasOwnProperty.call(GEOS,opts.geo)?GEOS[opts.geo]:null;
   if(!geo)throw new Error('unknown geo '+opts.geo);
   coverageRecord(opts,geo);
   if(opts.engineFail!=null&&opts.engineFail!=='pool'&&opts.engineFail!=='all'&&opts.engineFail!=='review')throw new Error('L.launch: engineFail must be \'pool\', \'all\' or \'review\', not '+JSON.stringify(opts.engineFail));
@@ -662,10 +724,10 @@ let _fails=0,_pass=0;
 // inline {w,h}) and its configuration (each option that changes what the page is: engineFail, dev:off, pro, realScale, network,
 // screen, and the KEYS - never the values - of opts.store; `default` when none), and done() prints them as one line,
 // `COVERAGE <label> geos=<a,b> configs=<c,d>`, before the pass/fail line. `-` means the gate launched no browser through this
-// harness, which is reported, never credited as covering anything. WHAT THIS PART IS NOT, said rather than implied: nothing
-// reads the line yet. Parts (2) (launch refuses an inline {w,h}), (3) (geos/configs fields in gates/gate-manifest.tsv) and (4)
-// (gatemanifest.sh check compares the line with the row) are not done, and `states=` is not recorded, so a gate covering
-// less than it claims is still not refused by anything. Controlled by gates/gates.sh --selftest COV1-COV5.
+// harness, which is reported, never credited as covering anything. SINCE #554: gates/coverage-ratchet.js reads the line against
+// gates/coverage-pins.tsv (B2, parts (3)(4)), and launch() refuses an inline {w,h} (B3, part (2)), so every geometry token is a GEOS
+// name; the inline:WxH form below is reachable no more and stays only so an old register token still reads. `states=` is not
+// recorded. Controlled by gates/gates.sh --selftest COV1-COV8.
 const _cov={geos:[],configs:[]};
 function coverageRecord(opts,geo){
   const g=typeof opts.geo==='object'?'inline:'+geo.w+'x'+geo.h:String(opts.geo);
@@ -817,25 +879,28 @@ async function acctGames(page){
 // HIS PHONE IN THE HOME SCREEN APP, AS IT REALLY LAYS OUT [batch 14]: iOS reports a 375x761 LAYOUT viewport on the 375x812 screen,
 // index.html's shell (ct_fullh stands in for navigator.standalone, which Chromium never sets) sizes html and body to the 812 it
 // paints (window.__ctFullH), and env() reports the insets 51 above and 31 below. kunal761 (375x761 with ct_safe) is none of those
-// three. Spread it into a launch: L.launch(Object.assign({},L.HOME_SCREEN_APP,{store:Object.assign({},L.HOME_SCREEN_APP.store,mine)})).
+// three. Spread it into a launch through L.geoOpts, which names its geometry (w375h761; launch() refuses the inline object, #554 item 111):
+// L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{store:Object.assign({},L.HOME_SCREEN_APP.store,mine)}))).
 // geoIs(geo,w,h) [#553 B3, jobs/r19-phone-geometry-audit-is-red-on-the-branch-and-a4c-reads-short-as-a-dead-geos-key-2026-11-14]: is this
 // GEOS KEY the geometry of that width and height? Gates branch on a geometry by its PROPERTIES, not its name (the r19 audit's A4 arms),
 // so a renamed key cannot silently make a branch unreachable. Every GEOS entry has its own w x h (geoIs-selftest in
 // gates/audit/r19-phone-geometry.sh checks it), so geoIs(k,320,568) is true exactly when k is the key the old k==='se' named; a value that
 // is not a key string (an object, 'land', undefined) is false, as the old string comparison was.
-/* #554 B3, item 111 part (2) WORK IN PROGRESS (jobs/entry-two-the-coverage-ratchet-2026-10-10): geoKey(geo) is the GEOS NAME of a
-   geometry. A name passes through; an inline {w,h,safe,screen} object resolves to the GEOS key with the same w, h, safe and screen.
-   NOT YET DONE: the names for the inline sizes the gates use are not added, so an object with no matching key is RETURNED AS IT IS and
-   launch() still takes it - nothing refuses an inline geometry yet, and no gate's launch changes. The gates' launch calls already go
-   through it (wrapped mechanically), so the next step is the GEOS names and then the refusal in launch().
-   WHY IT RETURNS EVERY OBJECT UNCHANGED FOR NOW: resolving one to a key changes its COVERAGE token (inline:375x730 -> kunal730), which the
-   coverage ratchet (gates/coverage-pins.tsv) reads as NARROWER until it learns that a key of the same w x h covers an inline:WxH token.
-   geoKeyOf is the resolver for that next step; geoKey is a pure pass-through until then. */
-function geoKey(geo){return geo;}
+/* #554 B3, item 111 part (2) (jobs/entry-two-the-coverage-ratchet-2026-10-10, theFIX (2) and control (d)): THE GEOS NAMES ARE THE ONLY
+   GEOMETRY VOCABULARY. launch() refuses an inline {w,h} (see its first lines), so a gate names its geometry: a GEOS key, or
+   L.geoKey({w,h,safe}), which resolves an object to THE key with the same w, h and safe (and screen, if the object carries one) and
+   THROWS when GEOS has none - a new size is added to GEOS, with its why, before any gate can launch at it. L.geoOpts(opts) is the same
+   for a whole launch-options object (gates that build one with Object.assign, and L.HOME_SCREEN_APP). A resolved launch is the same
+   launch: launch() reads only w, h and safe off a geometry (a label is never read), and the key has exactly those. What changes is
+   the COVERAGE token, inline:WxH -> the key, and gates/coverage-ratchet.js counts a key of that w x h as covering an inline:WxH pin. */
+function geoKey(geo){if(geo==null||typeof geo==='string')return geo;
+  const k=geoKeyOf(geo);if(typeof k==='string')return k;
+  throw new Error('L.geoKey: no GEOS key is '+(geo&&geo.w)+'x'+(geo&&geo.h)+(geo&&geo.safe?' with ct_safe '+geo.safe:'')+' - add it to GEOS in gates/lib.js (with a one-line why) and launch at its name; launch() takes no inline {w,h} [#554 item 111]');}
+function geoOpts(opts){return Object.assign({},opts,{geo:geoKey(opts&&opts.geo)});}
 function geoKeyOf(geo){if(geo==null||typeof geo==='string')return geo;if(typeof geo!=='object')return geo;
   const sc=(a,b)=>(!a&&!b)||(!!a&&!!b&&a.w===b.w&&a.h===b.h);
   for(const k of Object.keys(GEOS)){const g=GEOS[k];if(g.w===geo.w&&g.h===geo.h&&(g.safe||'')===(geo.safe||'')&&sc(g.screen,geo.screen))return k;}
   return geo;}
 const geoIs=(geo,w,h)=>{if(typeof geo!=='string'||!Object.prototype.hasOwnProperty.call(GEOS,geo))return false;const g=GEOS[geo];return g.w===w&&g.h===h;};
 const HOME_SCREEN_APP={geo:{w:375,h:761,safe:'',label:'375x812 Home Screen app: 761 layout viewport, the 812 shell, real insets 51/31'},screen:{w:375,h:812},realInsets:'51,31',store:{ct_fullh:'1'}};
-module.exports={geoKey,geoKeyOf,geoIs,HOME_SCREEN_APP,coverageRecord,coverageLine,gameOverArms,gameOverLine,launch,serve,say,note,done,run,GEOS,TA7,ROOT,SHOTS,NET_NOISE,observedInputs,GRADES,INK_RECT,acctGames,readReview};
+module.exports={geoKey,geoOpts,geoKeyOf,geoIs,HOME_SCREEN_APP,coverageRecord,coverageLine,gameOverArms,gameOverLine,launch,serve,say,note,done,run,GEOS,TA7,ROOT,SHOTS,NET_NOISE,observedInputs,GRADES,INK_RECT,acctGames,readReview};

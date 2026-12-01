@@ -54,7 +54,7 @@ const same=(a,b)=>{if(!a||!b)return false;const L0=a.l!=null?a.l:a.x,T0=a.t!=nul
 
 L.run(async()=>{
   for(const [gn,geo] of [['kunal761','kunal761'],['320x568','se']]){
-    const b=await L.launch({geo,name:'g190-'+geo,store:STORE});await b.ctx.addInitScript(recordGo);await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'g190-'+geo,store:STORE}));await b.ctx.addInitScript(recordGo);await b.open();
     let ok=false;
     try{await b.tile('Review');await b.settle(1300);await b.page.locator('[data-ct="game-opp"]').first().click();
       await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(900);

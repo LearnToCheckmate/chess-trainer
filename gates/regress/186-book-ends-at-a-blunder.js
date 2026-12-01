@@ -82,7 +82,7 @@ const ROWS=(labels)=>{const s=document.querySelector('[data-ct="rev-summary"]');
 const PANEL=()=>{const s=document.querySelector('[data-ct="rev-summary"]');return s?(s.innerText||'').replace(/\s+/g,' '):'';};
 
 async function review(geo,name,pgn){
-  const b=await L.launch({geo,name:'g186-'+name+'-'+geo,store:{ct_pool:'3'}});
+  const b=await L.launch(L.geoOpts({geo,name:'g186-'+name+'-'+geo,store:{ct_pool:'3'}}));
   await b.open();
   await b.page.evaluate(()=>{try{localStorage.removeItem('ct_evalcache');}catch(e){}});
   await b.open();

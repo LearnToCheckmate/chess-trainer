@@ -139,7 +139,7 @@ L.run(async()=>{
 
 // ── R-OC-1, R-OC-3 and containment, at three widths ────────────────────────────────────────────────────────
 for(const g of geos){
-  const b=await L.launch({geo:g.k,name:'oc-'+g.n});await b.open();
+  const b=await L.launch(L.geoOpts({geo:g.k,name:'oc-'+g.n}));await b.open();
   let reached=true;
   try{ await P.states['setup-online'](b); }catch(e){ reached=false; }
   const o0=reached?await READ(b):null;

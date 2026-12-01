@@ -27,7 +27,7 @@ const row=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="pl
 const warnTxt=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="setup-reset-warn"]');return e?((e.innerText||'').replace(/\s+/g,' ').trim()||'(reserved, empty)'):'(NO SUCH ROW ON THIS BUNDLE)';});
 
 L.run(async()=>{
-  const b=await L.launch({geo:{w:375,h:730},name:'shots471-'+TAG}); await b.open();
+  const b=await L.launch(L.geoOpts({geo:{w:375,h:730},name:'shots471-'+TAG})); await b.open();
   const stamp=await b.stamp();
   // a live game: Pass & Play 1.f3 e5 2.g4 - 3 plies, Black to move, nothing finished
   await P.states['pp-m0'](b); await b.move('f2','f3'); await b.move('e7','e5'); await b.move('g2','g4');

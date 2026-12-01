@@ -9,7 +9,7 @@ const badges=(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('di
 async function flipTo(b,want){const bd=await b.board();if(!!(bd&&bd.flip)===!!want)return;await R.closeSheet(b);await b.tapCt('rev-more',400);await b.tapText(/^Flip board$/);await b.settle(600);}
 L.run(async()=>{
   for(const [tag,geo] of [['se','se'],['430','430']]){
-    const b=await L.launch({geo,name:'ant-rev-'+tag,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'ant-rev-'+tag,store:{ct_pool:'3'}}));await b.open();
     try{
       const t0=Date.now();await R.importPgn(b,PGN_EDGE,180000);L.note(tag+': edge game analysed in '+Math.round((Date.now()-t0)/1000)+' s');
       await R.startReview(b);

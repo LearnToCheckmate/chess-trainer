@@ -282,7 +282,7 @@ L.run(async()=>{
 // 30-p1-fixes.js does not measure.
 // =========================================================================================================
 if(blk('A'))for(const geo of GEOS){
-  const b=await L.launch({geo,name:'ps-a-'+geo});await b.open();
+  const b=await L.launch(L.geoOpts({geo,name:'ps-a-'+geo}));await b.open();
   await openSetup(b);
   const sh=await SHEET(b);
   L.say(!!sh,geo+': TC-PS-001 the Play tile on Home opens [data-ct="setup-sheet"] - the only data-ct this whole screen carries',sh);
@@ -318,7 +318,7 @@ if(blk('A'))for(const geo of GEOS){
 // Start game are on screen at rest, and that choosing the strongest one (whose blurb makes his card taller) still leaves Start game on screen.
 // =========================================================================================================
 if(blk('B'))for(const geo of GEOS){
-  const b=await L.launch({geo,name:'ps-b-'+geo});await b.open();await openSetup(b);
+  const b=await L.launch(L.geoOpts({geo,name:'ps-b-'+geo}));await b.open();await openSetup(b);
   await toBots(b);
   const title=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="top-title"]');return t?(t.innerText||'').trim():null;});
   const before=await REACH(b,'Start game');
@@ -342,7 +342,7 @@ if(blk('B'))for(const geo of GEOS){
 // because these are state assertions with a geometry component, not pure layout.
 // =========================================================================================================
 if(blk('C'))for(const geo of ['se','kunal730','430']){
-  const b=await L.launch({geo,name:'ps-c-'+geo});await b.open();await openSetup(b);
+  const b=await L.launch(L.geoOpts({geo,name:'ps-c-'+geo}));await b.open();await openSetup(b);
 
   // ---- PS-C the three opponent tiles. TC-PS-011..014
   const opp=await GROUP(b,/^(Online|Computer|Pass & Play)$/);
@@ -509,7 +509,7 @@ const ERRS_LIVE=async(b,tag)=>{const n0=b.errs.length;
 // Two geometries: the 568 floor and Kunal's real phone. Each needs a real analysis, so this is the slow block.
 // =========================================================================================================
 if(blk('I'))for(const geo of ['se','kunal730']){
-  const b=await L.launch({geo,name:'ps-i-'+geo,store:{ct_pool:'3',ct_revmig339:'1',ct_revCompact:'1'}});await b.open();
+  const b=await L.launch(L.geoOpts({geo,name:'ps-i-'+geo,store:{ct_pool:'3',ct_revmig339:'1',ct_revCompact:'1'}}));await b.open();
   await b.tile('Review');
   await b.page.locator('textarea').first().fill(PGN);
   await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
@@ -556,7 +556,7 @@ if(blk('I'))for(const geo of ['se','kunal730']){
 // CONTROL-RECORD: 569e158 2026-11-06 total=79 red=10 scope=blocks:K how=trial nc 9457a7d0659c is HEAD before #549 item (39), the selected tile printing bt.elo - the ten TC-PS-044 (6) tile lines red at kunal761 and se, 69 green; a second trial 5f2fbf25893d with the bar reading bot.elo gave 59/20, the (4) and (6) bar lines red [#549 item (39)]
 // =========================================================================================================
 if(blk('J'))for(const geo of ['se','kunal730']){
-  const b=await L.launch({geo,name:'ps-j-'+geo});await b.open();await openSetup(b);
+  const b=await L.launch(L.geoOpts({geo,name:'ps-j-'+geo}));await b.open();await openSetup(b);
   await TAP(b,'Milo',450);await TAP(b,'Black',400);
   await TAP(b,'Start game',1500);
   const after=await b.page.evaluate(()=>({sheet:!!document.querySelector('[data-ct="setup-sheet"]'),
@@ -588,7 +588,7 @@ if(blk('J'))for(const geo of ['se','kunal730']){
 // TC-PS-042's OTHER HALF [#546, item (62)]. The block above only ever taps Black, so a build that ignored the choice and
 // always flipped the board passed it. White is also the DEFAULT and the side Kunal plays most.
 if(blk('J'))for(const geo of ['se','kunal730']){
-  const b=await L.launch({geo,name:'ps-j-white-'+geo});await b.open();await openSetup(b);
+  const b=await L.launch(L.geoOpts({geo,name:'ps-j-white-'+geo}));await b.open();await openSetup(b);
   const okW=(await TAP(b,'Milo',450))&&(await TAP(b,'White',400));
   await TAP(b,'Start game',1500);
   const bd=await b.board();
@@ -600,7 +600,7 @@ if(blk('J'))for(const geo of ['se','kunal730']){
   // TC-PL-047 (US-PL-19), #547 item (141): EVERY COMPUTER OPPONENT CAN BE FOUND. Pre-fix the 520px row sat in a 343px scroller at 375
   // (288 at 320): Astrid cut, Viktor - the strongest - wholly off the edge, nothing saying the row moves.
   for(const geo of ['kunal730','se']){
-    const b=await L.launch({geo,name:'bot-row-more-'+geo});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'bot-row-more-'+geo}));await b.open();
     let ok=true;try{await b.tile('Play');await b.tapText(/^Computer$/).catch(()=>{});await b.settle(600);}catch(e){ok=false;}
     const rd=()=>b.page.evaluate(()=>{const tiles=[...document.querySelectorAll('button')].filter(x=>/Elo/.test(x.innerText||'')&&x.getBoundingClientRect().height>30);if(!tiles.length)return null;
       let row=tiles[0].parentElement;while(row&&!(/auto|scroll/.test(getComputedStyle(row).overflowX)))row=row.parentElement;if(!row||row===document.documentElement||row===document.body)row=document.querySelector('[data-ct="bot-row"]');/* #550 q44: the personas wrap on their own screen, so the row is the bot-row itself */if(!row)return null;const rr=row.getBoundingClientRect();
@@ -648,7 +648,7 @@ if(blk('K')){
   // The sub-block belongs to its run, never to a geometry NAME compared in code [#549 veto A1-R2].
   const RUNS_K=[{geo:'kunal761',reTapBot:'Pip'},{geo:'se',reTapBot:null}];
   for(const run of RUNS_K)for(const [bot,nom] of BOTS_K){const geo=run.geo;
-    const tag=geo+' '+bot;const b=await L.launch({geo,name:'ps-k-'+geo+'-'+bot.toLowerCase()});await b.open();await openSetup(b);
+    const tag=geo+' '+bot;const b=await L.launch(L.geoOpts({geo,name:'ps-k-'+geo+'-'+bot.toLowerCase()}));await b.open();await openSetup(b);
     let ok=(await TAP(b,'Computer',300))&&(await TAP(b,bot,400))&&(await TAP(b,'White',300));
     const r1s=await RD_K(b);
     ok=ok&&(await TAP(b,'Start game',1500));

@@ -87,7 +87,7 @@ async function measure(b,geo,st){
 
 L.run(async()=>{
   for(const [geo,states] of PLAN){
-    const b=await L.launch({geo,name:'audit-menu-'+geo});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'audit-menu-'+geo}));await b.open();
     M_(geo,'boot','stamp',await b.stamp());M_(geo,'boot','viewport',b.geo.w+'x'+b.geo.h);
     for(const st of states){
       const e0=b.errs.length;

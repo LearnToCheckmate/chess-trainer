@@ -32,7 +32,7 @@ const REC=()=>{const W=window.Worker;if(!W||window.__engRec)return;const all=win
 const whyFull=async(x)=>{try{return await x.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-why-txt"]')||document.querySelector('[data-ct="rev-why"]');if(!e)return '';
   const t=(e.innerText||'').replace(/\s+/g,' ').trim(),m=(e.getAttribute('data-more')||'').trim();return (t&&t!==' '?t:'')+(m?(' '+m):'');});}catch(e){return '';}};
 async function oneRun(name,opts){
-  const b=await L.launch(Object.assign({geo:'kunal761',name,store:{ct_pool:'3'}},opts||{}));await b.ctx.addInitScript(REC);await b.open();
+  const b=await L.launch(L.geoOpts(Object.assign({geo:'kunal761',name,store:{ct_pool:'3'}},opts||{})));await b.ctx.addInitScript(REC);await b.open();
   let ok=true;try{await RV.ensureReview(b,'opera');await RV.startReview(b);await RV.goPly(b,25);await b.settle(2500);}catch(e){ok=false;}
   const head=ok?await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-move-line"]');return e?(e.innerText||'').split('\n')[0]:'';}):'';
   const why=ok?await whyFull(b):'';

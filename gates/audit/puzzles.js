@@ -107,7 +107,7 @@ async function measure(b,geo,st){
 
 L.run(async()=>{
   for(const [geo,states] of PLAN){
-    let b=await L.launch({geo,name:'audit-puzzles-'+geo});await b.open();
+    let b=await L.launch(L.geoOpts({geo,name:'audit-puzzles-'+geo}));await b.open();
     M(geo,'boot','stamp',await b.stamp());
     for(const st of states){
       const errsBefore=b.errs.length;

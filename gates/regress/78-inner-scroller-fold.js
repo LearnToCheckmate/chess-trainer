@@ -63,7 +63,7 @@ L.run(async()=>{
   // CONTROL-RECORD: 951cc9b 2026-11-13 total=4 red=1 scope=trial:10ff5e69dc21 how=#550 item (99), CT_G78_08P_ONLY=1: t5b, fit() re-measured on the FIRST frame only (no second frame, no fonts.ready) - the same line red, 40px under, so the block needs the second-frame re-measure itself; on the fix 983bc1598719 4/0 (128px above)
   // CT_G78_PRIM_ONLY=1 [#553 B1, jobs/review-analyze-game-sits-below-the-fold-with-stored-games-at-six-of-seven-geometries-2026-11-07's pair]
   // skips this block and runs only the primary-actions loop below (TC-INV-08f..08j at Kunal's phone and the seven columns).
-  if(!process.env.CT_G78_PRIM_ONLY){const g='kunal761';const b=await L.launch({geo:g,name:'tactics-late-settle'});await b.open();let ok=true;
+  if(!process.env.CT_G78_PRIM_ONLY){const g='kunal761';const b=await L.launch(L.geoOpts({geo:g,name:'tactics-late-settle'}));await b.open();let ok=true;
    const rd=()=>b.page.evaluate(()=>{const gs=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).gridTemplateColumns.split(' ').length===8&&d.getBoundingClientRect().width>100).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width);
      const bar=document.querySelector('[data-ct="tabbar"]');if(!gs.length||!bar)return null;const r=gs[0].getBoundingClientRect();return {top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,barTop:Math.round(bar.getBoundingClientRect().top*10)/10};});
    try{await D.states['tactics'](b);await b.settle(600);
@@ -126,7 +126,7 @@ L.run(async()=>{
     {key:'review-stored',label:'Review list (stored games)',re:/^⚡ Analyze [Gg]ame$/,name:'"⚡ Analyze Game"',go:b=>R.states['list-stored'](b),pinned:false}];
   for(const g of ['kunal761',...L.TA7]){
     const geo=L.GEOS[g];const n=geo.w+'x'+geo.h+(geo.safe?'+'+geo.safe:'');
-    const b=await L.launch({geo:g,name:'prim-'+n});await b.open();
+    const b=await L.launch(L.geoOpts({geo:g,name:'prim-'+n}));await b.open();
     for(const s of SURF){
       let reached=true;try{await s.go(b);}catch(e){reached=false;}
       // SETTLE PAST THE GRADING [CLAUDE.md, "text that arrives late"]: with stored games each row GROWS when its background grade
@@ -155,7 +155,7 @@ L.run(async()=>{
   const got={};
   for(const g of L.TA7){
     const geo=L.GEOS[g];const n=geo.w+'x'+geo.h;
-    const b=await L.launch({geo:g,name:'fold-'+n});await b.open();
+    const b=await L.launch(L.geoOpts({geo:g,name:'fold-'+n}));await b.open();
     let reached=true;try{await P.states['setup'](b);}catch(e){reached=false;}
     const m=reached?await b.metrics():null;
     const sc=reached?await b.innerScrollers():[];
@@ -215,7 +215,7 @@ L.run(async()=>{
   const press=(b,re)=>b.page.evaluate(src=>{const re=new RegExp(src);const x=[...document.querySelectorAll('button')].find(x=>re.test(((x.innerText||'').trim()||x.getAttribute('aria-label')||'')));if(x)x.click();return !!x;},re.source);   // batch 13: icons-only RowBtn named by aria-label
   for(const g of ['kunal761',...L.TA7]){
     const geo=L.GEOS[g];const n=geo.w+'x'+geo.h+(geo.safe?'+'+geo.safe:'');
-    const b=await L.launch({geo:g,name:'tactics-'+n});await b.open();
+    const b=await L.launch(L.geoOpts({geo:g,name:'tactics-'+n}));await b.open();
     let reached=true;try{await D.states['tactics'](b);await b.settle(400);}catch(e){reached=false;}
     for(const tab of ['Tactics','Strategy']){
       if(reached&&tab==='Strategy'){await press(b,/^Strategy$/);await b.settle(400);}
@@ -280,7 +280,7 @@ L.run(async()=>{
   {const HOME_PIN={};   // was {'320x568':{analyze:57,play:57}}   // px past the fold, measured on fe3b8fd's tree (41 before the Today card, 88 before AUD-H01)
    for(const g of ['kunal761','se']){
      const geo=L.GEOS[g];const n=geo.w+'x'+geo.h+(geo.safe?'+'+geo.safe:'');
-     const b=await L.launch({geo:g,name:'home-tiles-'+n});await b.open();await b.settle(1200);
+     const b=await L.launch(L.geoOpts({geo:g,name:'home-tiles-'+n}));await b.open();await b.settle(1200);
      const t=await b.page.evaluate(()=>{const o={};const ov=document.querySelector('[data-ct="tile-ic-learn"]');const sc=ov&&ov.closest('div[style*="overflow"]');
        for(const k of ['learn','puzzle','analyze','play']){const ic=document.querySelector('[data-ct="tile-ic-'+k+'"]');const bt=ic&&ic.closest('button');if(!bt)continue;const r=bt.getBoundingClientRect();o[k]={top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10};}
        return {tiles:o,fold:innerHeight};});

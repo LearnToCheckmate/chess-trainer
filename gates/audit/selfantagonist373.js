@@ -8,7 +8,7 @@ L.run(async()=>{
   const cfgs=[{geo:'se',store:{}},{geo:'430',store:{}},{geo:{w:844,h:390,safe:'',label:'landscape 844x390'},store:{}},{geo:'kunal',store:{ct_evalunder:'0',ct_evalgraph:'1'}}];
   for(const c of cfgs){
     const lab=(typeof c.geo==='string'?c.geo:c.geo.label)+(Object.keys(c.store).length?' +store '+JSON.stringify(c.store):'');
-    const b=await L.launch({geo:c.geo,store:c.store,app:process.env.CT_APP||require('path').join(L.ROOT,'app.js'),name:'anta'});await b.open();
+    const b=await L.launch(L.geoOpts({geo:c.geo,store:c.store,app:process.env.CT_APP||require('path').join(L.ROOT,'app.js'),name:'anta'}));await b.open();
     const hm=await b.rect('[data-ct="home-menu"]');L.say(!!hm&&hm.w>=40&&hm.h>=40,lab+': A-04 home ☰ >= 40px',hm&&[hm.w,hm.h,hm.x,hm.y]);
     await b.tapCt('home-menu',500);const sh=await b.rect('[data-ct="menu-sheet"]');L.say(!!sh&&sh.y+sh.h>=b.geo.h-11&&sh.y+sh.h<=b.geo.h+0.5,lab+': A-16 sheet bottom '+(sh&&Math.round(sh.y+sh.h))+' of '+b.geo.h);
     const links=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="menu-sheet"] a')].map(x=>Math.round(x.getBoundingClientRect().height)));L.note(lab+': footer link heights '+JSON.stringify(links));

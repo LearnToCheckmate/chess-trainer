@@ -33,7 +33,7 @@ L.run(async()=>{
   for(const [pn,opts] of PHONES){
     if(ONLY&&!ONLY.includes(pn))continue;
     for(const [grp,which,ln] of LESSONS){
-      const tag=pn+' '+ln;const b=await L.launch(Object.assign({},opts,{name:'g238-'+pn}));await b.open();const seen=[];let err=null;
+      const tag=pn+' '+ln;const b=await L.launch(L.geoOpts(Object.assign({},opts,{name:'g238-'+pn})));await b.open();const seen=[];let err=null;
       try{
         await D.openLesson(b,grp,which);await b.settle(900);seen.push(['intro',await read(b)]);
         await D.startDemoPaused(b);await b.settle(900);seen.push(['demo at ply 0',await read(b)]);
@@ -45,7 +45,7 @@ L.run(async()=>{
       for(const [s,m] of seen){const r=m.board?m.board/m.vw:0;
         L.say(r>=MIN,tag+' '+s+': TC-R417 the lesson board is '+m.board+' of '+m.vw+' ('+Math.round(r*1000)/10+'%), at least '+(MIN*100)+'% of the width',m);}
       await b.close();}
-    {const tag=pn+' Puzzles';const b=await L.launch(Object.assign({},opts,{name:'g238-pz-'+pn}));await b.open();let m=null,err=null;
+    {const tag=pn+' Puzzles';const b=await L.launch(L.geoOpts(Object.assign({},opts,{name:'g238-pz-'+pn})));await b.open();let m=null,err=null;
       try{await Z.states['train'](b);await b.settle(1500);m=await read(b);}catch(e){err=String(e).slice(0,160);}
       const r=m&&m.board?m.board/m.vw:0;
       L.say(!err&&!!m&&m.shell&&m.fullH===opts.screen.h&&r>=MIN,tag+': TC-R418 in the same shell the Puzzles board is '+(m&&m.board)+' of '+(m&&m.vw)+' ('+Math.round(r*1000)/10+'%), at least '+(MIN*100)+'% of the width',{err,m});

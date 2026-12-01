@@ -32,7 +32,7 @@ async function stop(b,tag){
   L.say(first!==null,'TC-R365 '+GEO+' '+tag+': the engine row shows a variation within 10s ('+first+'ms)',{first,row:t});
 }
 L.run(async()=>{
-  const b=await L.launch({geo:GEO,name:'eng220'});await b.open();
+  const b=await L.launch(L.geoOpts({geo:GEO,name:'eng220'}));await b.open();
   let ok=true;try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,10);await R.engineSet(b,true);await b.settle(400);}catch(e){ok=false;L.note('setup: '+String(e).slice(0,140));}
   const on=ok&&(await read(b))!==null;
   L.say(on,'TC-R363 '+GEO+' DENOMINATOR the Moves view is up on the Opera Game at ply 10 with the engine row on',{row:await read(b)});

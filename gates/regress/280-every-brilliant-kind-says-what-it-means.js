@@ -32,7 +32,7 @@ L.run(async()=>{
     L.say(keys.length>=17&&bad.length===0&&extra.length===0,'node TC-R468a every one of the '+keys.length+' kinds has one plain sentence of at most 20 words ('+bad.length+' without: '+bad.join(', ')+'; '+extra.length+' for no kind)',{bad,extra});}
   const KH=MEAN['king-hunt']||'(no sentence)';
   for(const geo of ['kunal761','se']){const T=geo+': ';
-    const b=await L.launch({geo,name:'280-'+geo,store:{ct_bril_reset_v1:'1',ct_pool:'3'}});let ok=true;
+    const b=await L.launch(L.geoOpts({geo,name:'280-'+geo,store:{ct_bril_reset_v1:'1',ct_pool:'3'}}));let ok=true;
     const means=()=>b.page.evaluate(()=>{const go=document.querySelector('[data-ct="bril-lib-go"]');const g=go&&go.getBoundingClientRect();const lib=document.querySelector('[data-ct="bril-lib"]');
       return [...document.querySelectorAll('[data-ct="bril-kind-mean"]')].map(e=>{const r=e.getBoundingClientRect();return {kd:e.getAttribute('data-kd'),tx:(e.innerText||'').replace(/\s+/g,' ').trim(),
         on:r.top>=-0.5&&r.bottom<=innerHeight+0.5&&r.left>=-0.5&&r.right<=innerWidth+0.5&&r.height>0,above:!!g&&r.bottom<=g.top+0.5,inSheet:!!lib&&lib.contains(e),t:Math.round(r.top),b:Math.round(r.bottom),goT:g?Math.round(g.top):null};});});

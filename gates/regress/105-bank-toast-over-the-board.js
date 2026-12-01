@@ -18,7 +18,7 @@
 const L=require('../lib');const D=require('../drive/lesson');
 L.run(async()=>{
   for(const geo of ['kunal761','se']){
-    const b=await L.launch({geo,name:'bank-'+geo});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'bank-'+geo}));await b.open();
     await b.page.evaluate(()=>{window.__bank=null;new MutationObserver(()=>{const e=document.querySelector('[data-ct="celebrate"][data-kind="bank"]');if(e&&!window.__bank){const r=e.getBoundingClientRect();const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];const gr=g?g.getBoundingClientRect():null;window.__bank={x:r.left+r.width/2,y:r.top+r.height/2,t:Date.now(),txt:(e.innerText||'').replace(/\s+/g,' ').slice(0,60),bx:gr?gr.left+gr.width/2:null,by:gr?gr.top+gr.height/2:null};}}).observe(document.body,{subtree:true,childList:true});});
     let ok=true;try{await D.states['practice-complete'](b);}catch(e){ok=false;L.note(geo+' drive: '+String(e).slice(0,120));}
     const seen=await b.page.evaluate(()=>window.__bank);
@@ -38,7 +38,7 @@ L.run(async()=>{
   // and must still be there, found by its WORDS as well as its hook; the board under it must be where it was in the frame it appeared, the
   // lesson must say the line is complete, nothing may scroll, and a tap must close it without moving the board.
   for(const geo of ['kunal761','se']){
-    const b=await L.launch({geo,name:'bank-held-'+geo,store:{ct_celebrate_ms:'0'}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'bank-held-'+geo,store:{ct_celebrate_ms:'0'}}));await b.open();
     await b.page.evaluate(()=>{window.__bank=null;new MutationObserver(()=>{const e=document.querySelector('[data-ct="celebrate"][data-kind="bank"]');if(e&&!window.__bank){const r=e.getBoundingClientRect();const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];const gr=g?g.getBoundingClientRect():null;window.__bank={x:r.left+r.width/2,y:r.top+r.height/2,t:Date.now(),txt:(e.innerText||'').replace(/\s+/g,' ').slice(0,60),bx:gr?gr.left+gr.width/2:null,by:gr?gr.top+gr.height/2:null};}}).observe(document.body,{subtree:true,childList:true});});
     let ok=true;try{await D.states['practice-complete'](b);}catch(e){ok=false;L.note(geo+' drive (held): '+String(e).slice(0,120));}
     const seen=await b.page.evaluate(()=>window.__bank);

@@ -107,7 +107,7 @@ L.run(async()=>{
   const stored=(b)=>b.page.evaluate(()=>{try{const a=JSON.parse(localStorage.getItem('ct_mybrilliancies')||'[]');return {n:a.length,who:a.filter(x=>x&&(x.who||x.classic)).length};}catch(e){return null;}});
   for(const geo of GEOS){
     // 1. the one-kind player opens the library, reads the shelf, scrolls it, chooses a kind he has never played, and solves its first card
-    {const b=await L.launch({geo,name:'bril-famous-'+geo,store:{ct_mybrilliancies:GG,ct_bril_reset_v1:'1',ct_pool:'3'}});await b.open();
+    {const b=await L.launch(L.geoOpts({geo,name:'bril-famous-'+geo,store:{ct_mybrilliancies:GG,ct_bril_reset_v1:'1',ct_pool:'3'}}));await b.open();
      const ok=await openLib(b);const s0=await sheet(b);
      L.say(ok&&!!s0&&s0.lib&&s0.head.length===1,geo+' TC-R233h the one-kind player\'s tile opens the library, and it carries the famous-games shelf, found by its words ('+JSON.stringify(s0&&s0.head)+')',s0&&{lib:s0.lib,head:s0.head,own:s0.own});
      const nNew=s0?s0.chips.filter(c=>c.nw).length:0;const wantNew=Object.keys(spread).filter(k=>k!=='greek-gift').length;
@@ -162,7 +162,7 @@ L.run(async()=>{
      await b.close();}
     // 2. a deck of his own cards and famous ones together; a famous move he already holds as his own is not offered twice; the switch
     {const gr=byId('greco:7Bxh7');const MINE=[card('FT01'),{fen:gr.fen,uci:gr.uci,label:'Brilliant',ts:1791000000000,last:null,why:'You give up the bishop here, and it holds.',no:7}];
-     const b=await L.launch({geo,name:'bril-famous-mix-'+geo,store:{ct_mybrilliancies:MINE,ct_bril_reset_v1:'1',ct_pool:'3'}});await b.open();
+     const b=await L.launch(L.geoOpts({geo,name:'bril-famous-mix-'+geo,store:{ct_mybrilliancies:MINE,ct_bril_reset_v1:'1',ct_pool:'3'}}));await b.open();
      const ok=await openLib(b);const s0=await sheet(b);const g0=s0&&s0.chips.find(c=>c.k==='classic|greek-gift');
      L.say(ok&&!!s0&&(s0.head[0]||'').toUpperCase()===('From famous games · '+(CL.length-1)).toUpperCase()&&!!g0&&g0.tx==='Greek gift '+(spread['greek-gift']-1),geo+' TC-R233l a famous move he already holds as his own card is not offered twice: the shelf holds '+(CL.length-1)+' and its Greek gifts are one fewer ("'+(s0&&s0.head[0])+'", "'+(g0&&g0.tx)+'")');
      await chip(b,'played|greek-gift');await chip(b,'classic|smothered-mate');const s1=await sheet(b);
@@ -176,7 +176,7 @@ L.run(async()=>{
      L.say(!!mb0&&!!mb1&&Math.abs(mb1.y-mb0.y)<0.5&&Math.abs(mb1.w-mb0.w)<0.5,geo+' TC-R233m the board is the same size in the same place on his card and on the famous card (y '+(mb0&&mb0.y)+' and '+(mb1&&mb1.y)+', width '+(mb0&&mb0.w)+' and '+(mb1&&mb1.w)+')',{mb0,mb1});
      L.say(b.errs.length===0,geo+' TC-R233m zero app errors (the mixed deck)',b.errs.slice(0,3));
      await b.close();}
-    {const b=await L.launch({geo,name:'bril-famous-off-'+geo,store:{ct_mybrilliancies:GG,ct_bril_reset_v1:'1',ct_pool:'3',ct_bril_lib:'0'}});await b.open();
+    {const b=await L.launch(L.geoOpts({geo,name:'bril-famous-off-'+geo,store:{ct_mybrilliancies:GG,ct_bril_reset_v1:'1',ct_pool:'3',ct_bril_lib:'0'}}));await b.open();
      await b.tile('Review').catch(()=>{});await b.settle(800);await b.page.locator('[data-ct="bril-tile"]').click({timeout:4000}).catch(()=>{});await b.settle(1500);
      const s=await sheet(b);const d=await drill(b);
      L.say(!!s&&!s.lib&&s.head.length===0&&s.chips.length===0&&!!d&&/Your brilliant moves · 1 of 2/.test(d.counter||''),geo+' TC-R233l with the library switched off (ct_bril_lib 0) there is no famous-games shelf (by its words: '+(s&&s.head.length)+') and the tile starts the drill on his two cards ("'+(d&&d.counter)+'")');

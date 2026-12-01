@@ -72,7 +72,7 @@ async function measure(b,geo,st){
 
 L.run(async()=>{
   for(const [geo,states] of PLAN){
-    let b=await L.launch({geo,name:'audit-lesson-'+geo});await b.open();
+    let b=await L.launch(L.geoOpts({geo,name:'audit-lesson-'+geo}));await b.open();
     M(geo,'boot','stamp',await b.stamp());
     const nn=await b.page.evaluate(()=>{const LIB=window.CTLESSONS;if(!LIB)return null;const groups=Array.isArray(LIB)?{all:LIB}:LIB;const notes=[];for(const g in groups){const arr=groups[g];if(!Array.isArray(arr))continue;for(const les of arr){const ns=les.notes||les.note||[];const list=Array.isArray(ns)?ns:Object.values(ns);list.forEach((n,i)=>{if(typeof n==='string'&&n)notes.push({g,name:les.name,i,n});});if(Array.isArray(les.vars))for(const v of les.vars){const vn=v.notes||[];(Array.isArray(vn)?vn:Object.values(vn)).forEach((n,i)=>{if(typeof n==='string'&&n)notes.push({g,name:les.name+' / '+(v.name||'var'),i,n});});}}}
       const box=document.createElement('div');box.setAttribute('style','position:fixed;left:0;top:0;width:368px;margin:0;padding:7px 11px;height:75px;box-sizing:border-box;overflow:hidden;font-size:14.5px;line-height:1.32;text-align:left;visibility:hidden');box.style.width=Math.min(368,innerWidth-8)+'px';const inner=document.createElement('div');inner.setAttribute('style','display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden');box.appendChild(inner);document.body.appendChild(box);

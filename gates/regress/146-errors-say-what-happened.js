@@ -128,7 +128,7 @@ L.run(async()=>{
   if(!OFF_ONLY){ // (h) ERR-06: Astrid (1900) is meant to be Stockfish; with the engine blocked the status line says the built-in engine is playing
     const P=require('../drive/play');
     for(const [fail,id,geo] of [['all','TC-R222j','kunal761'],['all','TC-R222j','se'],[null,'TC-R222j control','kunal761']]){
-      const b=await L.launch({geo,name:'err146-astrid-'+(fail||'ok')+'-'+geo,...(fail?{engineFail:fail}:{})});await b.open();let ok=true;
+      const b=await L.launch(L.geoOpts({geo,name:'err146-astrid-'+(fail||'ok')+'-'+geo,...(fail?{engineFail:fail}:{})}));await b.open();let ok=true;
       try{await P.states['setup-bot-astrid'](b);await P.tapStart(b,1500);}catch(e){ok=false;L.note('astrid: '+String(e).slice(0,140));}
       let t='';for(let i=0;i<10;i++){await b.settle(500);t=await txt(b);if(/Engine not loaded/.test(t))break;}
       const named=/Astrid/.test(t);const m=(t.match(/[^\n]*Engine not loaded[^\n]*/)||[''])[0];
@@ -146,7 +146,7 @@ L.run(async()=>{
     for(const geo of ['kunal761','se'])for(const [nm,go] of [['pass and play',b=>P.states['pp-m0'](b)],['lesson practice',b=>D.states['practice-correct'](b)],['puzzle training',b=>Z.states['train'](b)],['home',async b=>{await b.settle(600);}],['new game',b=>P.states['setup'](b)]]){   /* #553 B3 TC-R341 [jobs/offline-notice-words-cover-bottom-controls-for-five-seconds-2026-11-13, checkVerdict_orch1115 (a)]: the New game sheet, where at 320x568 the words sat over the Time control (a transparent native select over its painted label) */
     if(process.env.CT_146_OFF_SCREENS&&!process.env.CT_146_OFF_SCREENS.split(',').includes(nm.split(' ')[0]))continue;   // CT_146_OFF_SCREENS=new,home runs those screens only (a subset; never a push gate)
     // #550 helper app A: Home too (the checker found 'New to chess?' covered there)
-    const b=await L.launch({geo,name:'err146-offline-'+geo+'-'+nm.split(' ')[0]});await b.open();let ok=true;try{await go(b);await b.settle(800);}catch(e){ok=false;L.note('offline '+nm+': '+String(e).slice(0,140));}
+    const b=await L.launch(L.geoOpts({geo,name:'err146-offline-'+geo+'-'+nm.split(' ')[0]}));await b.open();let ok=true;try{await go(b);await b.settle(800);}catch(e){ok=false;L.note('offline '+nm+': '+String(e).slice(0,140));}
     const snap=()=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((x,y)=>y.getBoundingClientRect().width-x.getBoundingClientRect().width)[0];
       const r=g?g.getBoundingClientRect():null;const bt=[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>0).map(x=>{const q=x.getBoundingClientRect();return Math.round(q.left)+','+Math.round(q.top);});
       const ban=document.querySelector('[data-ct="offline-banner"]'),edge=document.querySelector('[data-ct="offline-edge"]');

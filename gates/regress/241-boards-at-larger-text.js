@@ -45,7 +45,7 @@ L.run(async()=>{
     const base={};
     for(const S of SCALES){
       const tag=scr+' '+g+' text x'+S;if(ONLY&&!ONLY.test(scr+' '+g))continue;
-      const b=await L.launch({geo:g,name:'g241-'+scr+'-'+g+'-'+S,store:store||undefined});await TS.install(b,S);await b.open();let ok=true,err='';
+      const b=await L.launch(L.geoOpts({geo:g,name:'g241-'+scr+'-'+g+'-'+S,store:store||undefined}));await TS.install(b,S);await b.open();let ok=true,err='';
       try{await enter(b);await b.settle(900);}catch(e){ok=false;err=String(e.message||e).slice(0,160);}
       const m1=ok?await rd(b):null;await b.settle(700);const m2=ok?await rd(b):null;const st=await TS.stats(b);
       if(S===1){base.top=m1&&m1.top;base.th=st.textHeight;}

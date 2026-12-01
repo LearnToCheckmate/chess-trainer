@@ -10,7 +10,7 @@ const items=(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div
 async function flipTo(b,want){const bd=await b.board();if(!!(bd&&bd.flip)===!!want)return;await R.closeSheet(b);await b.tapCt('rev-more',400);await b.tapText(/^Flip board$/);await b.settle(600);}
 L.run(async()=>{
   for(const [tag,geo] of [['se','se'],['kunal','kunal']]){
-    const b=await L.launch({geo,name:'ant-label-'+tag,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'ant-label-'+tag,store:{ct_pool:'3'}}));await b.open();
     try{
       await R.importPgn(b,PGN_BL,180000);await R.startReview(b);
       for(const fl of [false,true]){await flipTo(b,fl);

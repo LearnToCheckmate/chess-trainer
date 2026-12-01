@@ -57,7 +57,7 @@ const CATS=[...L.GRADES];
 
 // One review from a clean slate. Returns {ms, accuracy:[w,b], counts:{cat:[w,b]}, verdict19}.
 async function reviewOnce(geo,tag,pool){
-  const b=await L.launch({geo,name:'repro-'+tag,store:{ct_pool:String(pool||3)}});
+  const b=await L.launch(L.geoOpts({geo,name:'repro-'+tag,store:{ct_pool:String(pool||3)}}));
   await b.open();
   await b.page.evaluate(()=>{try{localStorage.removeItem('ct_evalcache');}catch(e){}});
   await b.open();                                   // reload so the app starts with no cached review

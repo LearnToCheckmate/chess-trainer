@@ -30,7 +30,7 @@ L.run(async()=>{
   const OC=TH.findIndex(t=>t.name==='Ocean');
   L.say(TH.length>=12&&OC>=0&&TH[OC].fill==='#2b65a8'&&TH[OC].accent==='#5b9bd5','TC-R308 PRECONDITION the bundle names '+TH.length+' themes and Ocean carries fill #2b65a8 beside its accent #5b9bd5',TH[OC]);
   for(const geo of ['kunal761','se']){
-    const b=await L.launch({geo,name:'pb204-'+geo,pro:true});await b.open();await b.settle(800);
+    const b=await L.launch(L.geoOpts({geo,name:'pb204-'+geo,pro:true}));await b.open();await b.settle(800);
     const oc=await onReview(b,OC);
     const fills=oc.filter(x=>x.bg==='rgb(43, 101, 168)');
     const an=fills.find(x=>x.ct==='paste-analyze'),fe=fills.find(x=>x.ct==='import-fetch');

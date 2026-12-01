@@ -50,7 +50,7 @@ const tapAnswer=(b,answer)=>b.page.evaluate((a)=>{const re=a==='yes'?/^Yes, it.s
 const store=(b,k)=>b.page.evaluate((k)=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}},k);
 L.run(async()=>{
   for(const [geo,answer] of [['kunal761','no'],['se','yes']]){
-    const b=await L.launch({geo,name:'ask-'+answer});const hits=await stub(b);await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'ask-'+answer}));const hits=await stub(b);await b.open();
     let ok=true;try{await fetchAcct(b,'friendacct');}catch(e){ok=false;L.note(geo+' fetch: '+String(e).slice(0,120));}
     const accts=await store(b,'ct_accts');
     L.say(ok&&hits.length>0&&Array.isArray(accts)&&accts.indexOf('cc:friendacct')>=0,geo+': TC-R188a DENOMINATOR the import of "friendacct" landed through the stub ('+hits.length+' request(s); ct_accts '+JSON.stringify(accts)+')',{accts,hits:hits.length});

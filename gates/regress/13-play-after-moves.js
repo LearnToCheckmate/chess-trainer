@@ -60,7 +60,7 @@ const PIN={kunal:{card:{w:375,top:113},pp:{w:375,top:103.7}},
 '390':{card:{w:390,top:150},pp:{w:390,top:128}}};
 L.run(async()=>{
   for(const geo of ['kunal','390']){
-    const b=await L.launch({geo,name:'k8-'+geo});await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'k8-'+geo}));await b.open();
     // #545 item (84) [jobs/gate-13-k8-takes-its-move-0-baseline-one-ply-late-2026-09-30]: m0 used to be sampled at 900ms, and
     // the card's runner plays e4 at 750ms (chess.jsx _autogame, setTimeout 750 then 1150 per ply). So "move 0" was already
     // one ply in, and the move-0 -> ply-1 transition, the ONLY one #370 ever broke, was never compared. m0 is now taken at
