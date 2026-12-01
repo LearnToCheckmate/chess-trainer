@@ -2360,3 +2360,9 @@ never built is accepted the same way; that residual is
 | TC-R534i | US-R166 | Gate 293, each run. | Zero app errors. | gate 293 | #554 |
 | TC-R534j | US-R166 | Gate 293 at kunal761 Classic: the King's Gambit at the demo's end. | The same screen: the same order top to bottom, one moves line, the count row naming Gambits & Traps. | gate 293 | #554 |
 | TC-R534k | US-R166 | Gate 293, the demo states: Now I'll try it. | The picture's amber, rgb(240,180,41), with dark ink at least 4.5 to 1 (9.9 built), in Classic and Playful alike - which also keeps Play the only blue control (card 70; it was the theme accent, blue in Classic). | gate 293 | #554 |
+| TC-R538a | US-R261 | Gate 297 at kunal761 and 320x568, ct_pool 3: the Opera game after 9...b5 (ply 18), engine line off. | No rev-line-card and no numbered arrow. | `gates/regress/297-review-best-three-lines-as-cards.js` | #554 |
+| TC-R538b | US-R261 | Gate 297, the engine line switched on from the ⋯ sheet. | Three cards with data-rank 1, 2, 3; each score reads +N.N, -N.N, M or -M; each line has four to six moves; each idea is over 10 characters and starts with the card's own first move. | `gates/regress/297-review-best-three-lines-as-cards.js` | #554 |
+| TC-R538c | US-R261 | Gate 297, the same state. | The board carries numbered arrows 1, 2 and 3. | `gates/regress/297-review-best-three-lines-as-cards.js` | #554 |
+| TC-R538d | US-R261 | Gate 297, off then on. | The board's width and top agree within 0.5px. | `gates/regress/297-review-best-three-lines-as-cards.js` | #554 |
+| TC-R538e | US-R261 | Gate 297: tap card 1, then the next and previous triangles. | The board changes on the tap and on next, returns on previous, and the note under the card differs between the two moves. | `gates/regress/297-review-best-three-lines-as-cards.js` | #554 |
+| TC-R538f | US-R261 | Gate 297: every launch. | Zero app errors. | `gates/regress/297-review-best-three-lines-as-cards.js` | #554 |
