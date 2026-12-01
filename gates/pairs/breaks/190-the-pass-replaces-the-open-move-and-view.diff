@@ -1,6 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+index fe59040c..5b468b53 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8903,7 +8903,7 @@
+@@ -9025,7 +9025,7 @@ function AppMain(){
         that review is still the one open (the same game's moves); anything else and the pass is dropped (its cache and tally stay). */
      if(_deep){if(deepStopRef.current!==_anaStop)return;deepStopRef.current=null;analyzingRef.current=false;setDeepRun(null);
        const _cur=revNowRef.current;if(!_cur||!_cur.plies||_cur.plies.length!==_rv.plies.length||_cur.pgn!==_rv.pgn)return;
@@ -8,4 +10,4 @@
 +      setReview(_rv);setLastReview(_rv);if(typeof window!=='undefined')window.__ctReview=_rv;setReviewView('summary');setPly(0);return;}
      if(anaStopRef.current!==_anaStop)return;   /* #553: stopped by him (the Stop control) - his games list stays */
      anaStopRef.current=null;
-     setReview(_rv);setLastReview(_rv);setReviewView('summary');
+     const _swNow=!_swDone&&!!_sw;_swGo();   /* #554 B2: a deferred switch to Review lands with the review itself */

@@ -1,0 +1,18 @@
+{
+ "job": "the-puzzle-wrong-move-banner-covers-the-top-of-the-board-on-his-phone-since-553-and-rank-8-on-short-phones-2026-11-27",
+ "about": "#554 (B2). The #553 half: on Puzzles under 820 tall, a wrong-move line too long for the one-line row shows as the two-line pz-row-over grown UP from the row's bottom, so it ends above the board's top and leaves the motif chips clear (TC-R480, TC-R481) at 375x761 and 375x730, both skins. NOT COVERED: the a42 overlay on short phones (375x679, 320x568), which still sits over rank 8 by Kunal's a42 answer and waits on a picture.",
+ "gate": "gates/regress/259-pz-wrong-line-clears-the-board.js",
+ "checks": ["TC-R48[01]"],
+ "build": "auto",
+ "situations": [
+  {"name": "his-phone", "match": "^375x761 "},
+  {"name": "kunal730", "match": "^375x730 "}
+ ],
+ "breaks": [
+  {"name": "row-over-from-the-row-top", "patch": "breaks/259-row-over-from-the-row-top.diff",
+   "why": "the #553 placement: the overlay hangs down from the row's top, so two lines end at 179.4 against a board top of 173", "mustFailIn": ["his-phone", "kunal730"]},
+  {"name": "row-over-climbs-onto-the-chips", "patch": "breaks/259-row-over-climbs-onto-the-chips.diff",
+   "why": "an over-correction: the overlay anchored 30px higher clears the board but covers the motif chips (top 86.6 vs chips end 112)", "mustFailIn": ["his-phone", "kunal730"]}
+ ],
+ "timeoutSec": 2400
+}

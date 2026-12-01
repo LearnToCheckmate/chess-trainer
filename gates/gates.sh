@@ -160,8 +160,12 @@ assert_falls(){ # <register.tsv> <log>
        sec=="" && /^(PASS|FAIL) fastgate-drive /{ got["fastgate-drive"]++; seen["fastgate-drive"]=1; next }
        sec=="" && /^    fastgate-drive: SKIPPED/{ fdskip=1; next }
        sec!="" && /^(PASS|FAIL) /{ got[sec]++ }
-       END{ for(k in pin){ if(!(k in seen)){ if(k=="fastgate-drive" && fdskip) continue; printf "ABSENT %s %d\n",k,pin[k] } else if(got[k]+0<pin[k]) printf "FELL %s %d %d\n",k,pin[k],got[k]+0 } }' "$1" "$2" | sort
+       END{ for(k in pin){ if(k=="fastgate-drive" && fdskip) continue; if(!(k in seen)) printf "ABSENT %s %d\n",k,pin[k]; else if(got[k]+0<pin[k]) printf "FELL %s %d %d\n",k,pin[k],got[k]+0 } }' "$1" "$2" | sort
 }
+# #554 [jobs/a-pinned-fastgate-drive-count-reads-fell-when-the-unit-layer-times-out-2026-11-27]: the SKIPPED exemption now
+# covers FELL as well as ABSENT. A layer killed at its ceiling prints its ok lines AND the SKIPPED line, so until #554 a timeout
+# earlier than the pin read "FELL fastgate-drive" and ended GATES RED, the opposite of what that SKIPPED line says (553b was
+# killed at 68 lines, 553c at 71). A COMPLETED layer below its pin (no SKIPPED line) still reads FELL: selftest A9 and A10c.
 # assert_rises <register.tsv> <log> [#553, the same job, the checker's gap (1)]: what assert_falls ALLOWS, said out loud -
 # "ROSE <label> <pinned> <now>" for a gate above its pin and "UNPINNED <label> <now>" for a section (or the fastgate-drive
 # layer) with no row. Printed in the footer with the record command and NOT a refusal: a pin can only be taken from a full
@@ -1653,6 +1657,14 @@ M16PY
   st A9-a-fastgate-drive-case-deleted-reads-FELL "$(assert_falls "$ST_T/acd.tsv" "$ST_T/acd2.log")" "FELL fastgate-drive 3 2"
   acd 0 skip > "$ST_T/acd3.log"
   st A10-a-declared-fastgate-drive-SKIP-is-not-a-fall "$(assert_falls "$ST_T/acd.tsv" "$ST_T/acd3.log" | wc -l | tr -d ' ')" 0
+  # A10b/A10c [#554]: a layer KILLED below its pin (ok lines plus the SKIPPED line, the 553b/553c shape) reads no FELL; the
+  # same lines with no SKIPPED line - a completed layer that lost a case - still do.
+  { echo "--- fastgate-drive (unit layer) ---"; echo "PASS fastgate-drive H1 [TC-SUITE-057]  (exit 0)"
+    echo "    fastgate-drive: SKIPPED - the harness TIMED OUT at 1800s (exit 124) and asserted nothing it can be held to."
+    echo "=== ALPHA ==="; for i in 1 2 3 4 5; do echo "PASS a$i"; done; } > "$ST_T/acd3b.log"
+  st A10b-a-TIMED-OUT-fastgate-drive-layer-below-its-pin-is-not-a-fall "$(assert_falls "$ST_T/acd.tsv" "$ST_T/acd3b.log" | wc -l | tr -d ' ')" 0
+  grep -v 'fastgate-drive: SKIPPED' "$ST_T/acd3b.log" > "$ST_T/acd3c.log"
+  st A10c-the-same-layer-COMPLETED-below-its-pin-still-reads-FELL "$(assert_falls "$ST_T/acd.tsv" "$ST_T/acd3c.log")" "FELL fastgate-drive 3 1"
   acd 0 > "$ST_T/acd4.log"
   st A11-no-fastgate-drive-lines-and-no-SKIP-reads-ABSENT "$(assert_falls "$ST_T/acd.tsv" "$ST_T/acd4.log")" "ABSENT fastgate-drive 3"
   acd 4 > "$ST_T/acd5.log"; printf '=== GAMMA ===\nPASS g\nFAIL g2\n' >> "$ST_T/acd5.log"

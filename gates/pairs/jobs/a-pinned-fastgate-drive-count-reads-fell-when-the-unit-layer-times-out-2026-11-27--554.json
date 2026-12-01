@@ -1,0 +1,15 @@
+{
+ "job": "a-pinned-fastgate-drive-count-reads-fell-when-the-unit-layer-times-out-2026-11-27",
+ "about": "#554 (B2). assert_falls in gates/gates.sh exempts a declared fastgate-drive SKIPPED line from FELL as well as ABSENT, so a unit layer killed at its ceiling below its pin no longer ends GATES RED. The graded lines are gates.sh --selftest's A9 (a completed layer below its pin reads FELL), A10b (a TIMED-OUT layer below its pin reads nothing) and A10c (the same lines with no SKIPPED line still read FELL). No browser and no bundle: the situation is the tree. NOT COVERED: the pin itself (still 68; no log in the repo carries a COMPLETED layer).",
+ "gate": "gates/gates.sh",
+ "cmd": ["bash", "-c", "bash gates/gates.sh --selftest 2>&1 | sed -n 's/^SELFTEST \\(PASS\\|FAIL\\) \\(A9-\\|A10[bc]-\\)/\\1 FD-SKIP \\2/p'"],
+ "checks": ["^FD-SKIP "],
+ "build": "never",
+ "situations": [
+  {"name": "this tree", "env": {}}
+ ],
+ "breaks": [
+  {"name": "skip-exempts-absent-only", "patch": "breaks/fd-skip-fell-exempts-absent-only.diff", "why": "the pre-#554 END clause: the SKIPPED line excuses ABSENT only, so a layer killed at 68 lines against a pin of 71 reads FELL", "mustFailIn": ["this tree"]}
+ ],
+ "timeoutSec": 900
+}
