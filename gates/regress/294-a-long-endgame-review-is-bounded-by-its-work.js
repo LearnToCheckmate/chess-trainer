@@ -24,7 +24,7 @@
 // KNOW ITS LIMIT: nodes are a proxy for time on HIS phone, not a measurement of it; and the hold-up is three positions, so a change that
 // moves only them moves the total.
 // ON THE REAL TREE: 6 pass, 0 fail on trial 79c91bc14ef5 (9e2fb486's chess.jsx), 1 Dec 2026, 186.0 s at load about 3; 214,479,660 nodes.
-// CONTROL-RECORD: 9e2fb486 2026-12-01 total=6 red=3 scope=trial:80cd133949be how=#554 B3 REVIEW_HASH_MB=16 (the tree before his q10 answer B): TC-R535b (read 16), TC-R535c (341,710,933 nodes) and TC-R535d (132,779,030 at 4Q3/kp6/p1pb4/8/7P/1B3q2/P7/6K1 b) red; TC-R535a and its precondition green; wall time 318.7 s, printed, not graded (run under the ids TC-R533b..d; renumbered to TC-R535 at the merge with B4's gate 292)
+// CONTROL-RECORD: 8cdfbeb8 2026-12-01 total=6 red=3 scope=trial:80cd133949be how=#554 B3 the gate as committed at 8cdfbeb8 run against the 16 MB tree (9e2fb486's chess.jsx with REVIEW_HASH_MB=16, the tree before his q10 answer B): TC-R535b (read 16), TC-R535c (341,710,933 nodes) and TC-R535d (132,779,030 at 4Q3/kp6/p1pb4/8/7P/1B3q2/P7/6K1 b) red; TC-R535a and its precondition green; wall time printed, not graded
 const L=require('../lib');const RV=require('../drive/review');const fs=require('fs'),path=require('path');
 const CEIL_TOTAL=240000000,CEIL_ONE=81000000,HASH_MB=64;
 const PGN=fs.readFileSync(path.join(__dirname,'..','fixtures','kunal','kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(s=>s.trim()).find(g=>/174055211202/.test(g));
