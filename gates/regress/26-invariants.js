@@ -518,9 +518,9 @@ const REACH_PIN={
   /* #550 a21: 'kunal730/rev-why-open' retired - nothing on that screen is occluded any more (COVERED_PIN 0), so there is no excluded control to prove reachable */};
 // TC-INV-16 [#554 item 30]: how many of the controls occluded at rest are reachable by a finger, on every pinned screen with an
 // occluded control that REACH_PIN does not name. A screen absent here is pinned at 0. Measured on trial (see the CONTROL-RECORD).
+const INV16_SEEN=new Set();   // every REACH_ALL_PIN key must be exercised (a pin over a screen with nothing occluded would be a silent pass)
 const REACH_ALL_PIN={'se/rev-last-engine':1,'se/rev-why-open':1,'se/rev-best-ply30':1,'short375/rev-last-engine':1,'short375/rev-why-open':1,'short375/rev-best-ply30':1 /* the explanation line TC-INV-15 names, by rev-compact's own y scroller */,
-  'kunal730/rev-summary':4,'short375/rev-summary':2 /* grade cells behind the summary's footer, by the summary's own y scroller (the se twin is REACH_PIN's) */,
-  'kunal730/rev-why-open':1 /* the first best-line card (Play line 1) under the band's fold, by rev-compact's y scroller */};   // measured on trial 998e9bf8c163 (bf82b579 + fa744e5e)
+  'kunal730/rev-summary':4,'short375/rev-summary':2 /* grade cells behind the summary's footer, by the summary's own y scroller (the se twin is REACH_PIN's) */};   // measured with card 100's line cards switched off (1b94a61e), trial 0d3eed6ca565. A kunal730/rev-why-open entry (the first line card under the band's fold) went with the cards
 
 
 // ── INVARIANTS 2 AND 3: THE NEGATIVE CONTROLS, WITH THEIR SCOPE, BECAUSE A COUNT WITH NO SCOPE CANNOT BE CHECKED
@@ -1546,7 +1546,12 @@ L.run(async()=>{
          Every control row's glyph heights must agree within 1px. Unpinned spread is a FAIL; the six
          classes measured on #422 are pinned to their exact heights per geometry, so this goes red the
          day one of them moves in EITHER direction - a fix included, deliberately, so the pin has to be
-         retired by hand rather than decaying into an excuse. */
+         retired by hand rather than decaying into an excuse.
+         THE REVIEW SUMMARY'S GRADE TABLE CELLS STAY IN THESE ROWS, WITH NO EXCLUSION SELECTOR [#554, item 51; jobs/invariant-2-and-3-
+         sheets-and-unswept-screens, the question its #550 outcome left open; the orchestrator's ruling docs/run-answers orchestrator-B15-
+         RULE-51-2026-12-01]. Each cell is a button whose glyph is its count, so a row of cells reads one text height and cannot make
+         invariant 2 fail; and the population pins (ROW_PIN, COVERED_PIN, the rows counted per screen) were measured with the cells in, so
+         they already count the real icon rows alongside them. An exclusion would change every rev-summary pin and guard nothing. */
       const iv=await b.page.evaluate(ROWS);
       ivRows+=iv.rows.length; ivCtls+=iv.ctls; ivNested+=iv.nested; ivSvgKid+=iv.svgKid; for(const h of iv.allH) ivAllH.add(h);
       for(const k of Object.keys(iv.iconH)){ if(!ivIcon[k])ivIcon[k]=new Set(); iv.iconH[k].forEach(x=>ivIcon[k].add(x)); }
@@ -1591,6 +1596,7 @@ L.run(async()=>{
            reachable reddens the count AND the reach pin. Its precondition (every occluded control was picked) is its own line. */
         else if(iv.covered>0){
           _reachVs=await b.page.evaluate(REACH,{});_reachN=_reachVs.filter(v=>v.reachable).length;await b.settle(200);
+          INV16_SEEN.add(rk);
           for(const v of _reachVs) if(v.reachable) L.note('      REACH '+v.lab+' at rest hits '+v.hitAtRest+' -> REACHABLE by scrolling '+v.via+' on '+v.axis+' (moved '+v.moved+'px)');
           L.say(_reachVs.length===iv.covered, g+' '+name+': TC-INV-16 PRECONDITION the reach verdict was taken over every control occluded at rest ('+_reachVs.length+' of '+iv.covered+')',{picked:_reachVs.length,covered:iv.covered});
           if(Object.prototype.hasOwnProperty.call(REACH_ALL_PIN,rk)) L.say(_reachN===REACH_ALL_PIN[rk], g+' '+name+': TC-INV-16 exactly '+REACH_ALL_PIN[rk]+' of the '+iv.covered+' controls occluded at rest are reachable by a finger (its scroller, scrolled, brings its centre on screen where it hit-tests to the control itself) and come off the excluded count',
@@ -2103,6 +2109,8 @@ L.run(async()=>{
   // asserting at an unpinned width, which is right for an ad-hoc run and would be a silent hole if the suite's
   // own geometries ever drifted out of the pin table. So: every geometry this suite sweeps by DEFAULT must be
   // pinned. A narrowed CT_INV_GEOS run is exempt, because narrowing is opt-in and prints its own warning.
+  { const stale=Object.keys(REACH_ALL_PIN).filter(k=>GEOS.includes(k.split('/')[0])&&!INV16_SEEN.has(k));
+      L.say(stale.length===0,'TC-INV-16 every REACH_ALL_PIN entry at the geometries run was exercised (a screen with a control occluded at rest) - '+(stale.join(', ')||'none stale'),{stale}); }
   if(!process.env.CT_INV_GEOS){
     const unpinnedW=ALL_GEOS.filter(g=>!ICON_PIN[L.GEOS[g].w]);
     const unpinnedPop=[]; for(const g of ALL_GEOS) for(const [n] of SCREENS) if(!Object.prototype.hasOwnProperty.call(ROW_PIN,g+'/'+n)) unpinnedPop.push(g+'/'+n);
