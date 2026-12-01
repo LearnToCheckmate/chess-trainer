@@ -27,7 +27,7 @@ const grade=(fen,from,to,before,after,ev2,bu,hist)=>{const pos=E.fromFEN(fen),pl
 L.run(async()=>{
   // ── A. THE SWITCH AND ITS VERSION ──────────────────────────────────────────────────────────────────────────────────────────
   L.say(E.GRADES2_DEFAULT===true&&E.GRADES2===true,'TC-R196a A1 the item (20) grades are on by default (GRADES2_DEFAULT '+E.GRADES2_DEFAULT+')');
-  L.say(E.GRADE_VER===13,'TC-R196a A2 GRADE_VER is 13 by default: rule 3 (3) plus the item (20) grades (10), so every stored review is graded again ('+E.GRADE_VER+')');
+  L.say(E.GRADE_VER===14,'TC-R196a A2 GRADE_VER is 14 by default: rule 3 (4 since #554: the take test and claim checker, his q9 answer A) plus the item (20) grades (10), so every stored review is graded again ('+E.GRADE_VER+')');
 
   // ── B. THE BANDS: 3 / 6 / 10 / 25, AND BEST IS NEVER A BAND ────────────────────────────────────────────────────────────────
   {const c=(d,t,n,g)=>E.classifyMove(d,t,n,g).label;

@@ -3687,7 +3687,10 @@ const revLevel=(v)=>{const n=Math.round(Number(v));return (n>=0&&n<REV_DEPTHS.le
    search depth. One definition, read by the review (importGame) and by the regrade preview, which used to look up the Quick key only. */
 const revCacheKey=(base,lv)=>{const l=revLevel(lv);return l>0?(base+'-d'+(16+REV_DEPTHS[l].dx)):base;};
 const gdepthAll=()=>{try{const o=JSON.parse(localStorage.getItem('ct_gdepth')||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}};
-const GRADE_VER=(BRIL_RULE===3?3:BRIL_RULE===2?2:1)+(GRADES2?10:0);   // #550 items (17) and (20): the ones digit is the brilliant rule (3 rule 3, the default; 2 the #549 rule; 1 the old one), plus 10 with item (20)'s grades on - so 13 by default
+/* #554, jobs/a-long-endgame-position-takes-90-to-160-seconds-at-the-reviews-depth-16-2026-11-25, his q10 answer B (1 Dec): the review engines' table,
+   pool and single-worker path alike. Measured at 16 MB vs 64 on game 29 of kunal-40: 196 s vs 118 s, 86 of 104 evaluations and 15 grades moved. */
+const REVIEW_HASH_MB=64;
+const GRADE_VER=(BRIL_RULE===3?4:BRIL_RULE===2?2:1)+(GRADES2?10:0);   /* #554 (his q9 answer A, 1 Dec): rule 3 counts 4 since #554's take test and claim checker changed what it grades (seat B3, items 83/84/109), so every saved review re-grades once and shows its changes the next time it is opened - 14 by default. ONE bump for both of #554's grade changes (his q10 note: 'not twice'): the 64 MB table (REVIEW_HASH_MB) changes new searches only; saved reviews re-grade from their cached evaluations. */   // #550 items (17) and (20): the ones digit is the brilliant rule (3 rule 3, the default; 2 the #549 rule; 1 the old one), plus 10 with item (20)'s grades on - so 13 by default
 const gradeVerOf=(st)=>(st&&st.gv!==undefined)?st.gv:1;
 /* A cached tally is usable when its grading version is the current one. A src:'review' tally is ALSO left
    alone when stale, and that is not an oversight: the background pass can only produce a depth-2 ESTIMATE, so
@@ -8499,7 +8502,7 @@ function AppMain(){
         const w=new Worker('./stockfish-18-lite-single.js');
         w.onmessage=(e)=>{const msg=String(e.data||'');if(engMsg(S_ANA,msg))return;/* #549 item (26) A2-R2/A2-R3: a search anaIdle stopped or gave up on - not this search's output */if(msg==='readyok'){sfAnaReadyRef.current=true;const _s=sfAnaSyncRef.current;if(_s){sfAnaSyncRef.current=null;try{_s();}catch(_e){}}return;}const cb=sfAnaCbRef.current;if(!cb)return;if(cb.tick)cb.tick();/* #549 item (30): any output from this search is progress */if(msg.startsWith('info')&&msg.indexOf(' score ')!==-1){const pvm=msg.match(/ multipv (\d+)/);const mpv=pvm?parseInt(pvm[1],10):1;const mm=msg.match(/score mate (-?\d+)/),cm=msg.match(/score cp (-?\d+)/);const _p1=msg.match(/ pv (\S+)/);const _fm=_p1?_p1[1]:null;const _dm=msg.match(/ depth (\d+)/);const _dp=_dm?parseInt(_dm[1],10):null; /* #549 item (26): the depth rides along so sfBestLine can tell its own search's output from the previous one's */if(mm)cb.score({mate:parseInt(mm[1],10),cp:null,mpv:mpv,first:_fm,depth:_dp});else if(cm)cb.score({mate:null,cp:parseInt(cm[1],10),mpv:mpv,first:_fm,depth:_dp});if(cb.pv&&mpv===1){const pi=msg.indexOf(' pv ');if(pi!==-1)cb.pv(msg.slice(pi+4).trim().split(/\s+/));}}else if(msg.startsWith('bestmove')){cb.best(msg.split(' ')[1]);}};
         w.onerror=()=>{sfAnaRef.current=null;sfAnaReadyRef.current=false;sfAnaGoRef.current=0;sfAnaOwedRef.current=0;sfAnaStopWaitRef.current=null;};
-        w.postMessage('uci');w.postMessage('setoption name MultiPV value 2');w.postMessage('isready');
+        w.postMessage('uci');w.postMessage('setoption name MultiPV value 2');w.postMessage('setoption name Hash value '+REVIEW_HASH_MB) /* #554: the single-worker review path takes the same table as the pool (it had Stockfish's default, 16) */;w.postMessage('isready');
         sfAnaRef.current=w;
       }catch(e){resolve(false);return;}
     }
@@ -8720,7 +8723,7 @@ function AppMain(){
         w.onerror=()=>{slot.ready=false;slot.dead=true;slot.S.go.current=0;slot.S.owed.current=0;slot.S.wait.current=null;};
         w.postMessage('uci');
         w.postMessage('setoption name MultiPV value 2');
-        w.postMessage('setoption name Hash value 16');   // keep each worker small: four of these live at once
+        w.postMessage('setoption name Hash value '+REVIEW_HASH_MB);   // #554 his q10 answer B: 64 MB (was 16, 'keep each worker small'): a long endgame filled 16 MB (hashfull 999) and game 29 of kunal-40 took 196 s, 118 s at 64 MB
         w.postMessage('isready');
         slot.w=w;sfPoolRef.current.push(slot);
       }
