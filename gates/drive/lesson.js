@@ -141,10 +141,25 @@ async function toEnd(b){for(let i=0;i<60;i++){if((await playBtnLabel(b))==='↻'
 // from/to squares of every ply, learned from the demo's last-move highlight (the two squares whose background is
 // neither of the two dominant colours; the one holding a piece is the target). Leaves the demo at its end.
 async function lineSquares(b){
-  await startDemoPaused(b);const out=[];
+  // #554 (jobs/the-sweep-reaches-the-9-screens-it-missed-2026-11-17): this read the move from the two squares whose BACKGROUND differed from
+  // the board's two colours - the last-move highlight - and the board now draws that highlight as an overlay inside the square, so every
+  // ply read {odd:[]} and endgame-practice-complete threw 'playPair: no from/to'. It now reads WHICH SQUARES' PIECES CHANGED between the
+  // frame before the step and the frame after: the one emptied is the from, the one filled or replaced is the to (castling moves two
+  // pieces; the king's pair is kept). Same {odd:[{sq,piece}],flip} shape for playPair.
+  const snap=()=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].find(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||''));if(!g)return null;const kids=[...g.children].slice(0,64);
+    const sig=(k)=>{const im=k.querySelector('img');if(im)return 'i:'+(im.getAttribute('src')||'').slice(-40);const sv=k.querySelector('svg');if(sv)return 's:'+sv.innerHTML.length+':'+(sv.getAttribute('aria-label')||sv.getAttribute('data-p')||'');const t=(k.innerText||'').match(/[♔♕♖♗♘♙♚♛♜♝♞♟]/);return t?'t:'+t[0]:'';};
+    const king=(k)=>{const im=k.querySelector('img');const s=im?(im.getAttribute('src')||'')+(im.getAttribute('alt')||''):(k.innerText||'');return /K\b|king|[wb]K|♔|♚/i.test(s);};
+    const bl=kids[56]?(kids[56].innerText||''):'';const br=kids[63]?(kids[63].innerText||''):'';const flip=/h/.test(bl)&&!/a/.test(bl)?true:(/a/.test(br)&&!/h/.test(br)?true:false);
+    return {sig:kids.map(sig),king:kids.map(king),flip};});
+  const nm=(i,flip)=>{const c=i%8,row=Math.floor(i/8);const f=flip?7-c:c,r=flip?row:7-row;return String.fromCharCode(97+f)+(r+1);};
+  await startDemoPaused(b);const out=[];let prev=await snap();
   for(let i=0;i<60;i++){if((await playBtnLabel(b))==='↻')break;await tapBtn(b,/^Forward a move$/,140);
-    const mv=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].find(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||''));if(!g)return null;const kids=[...g.children].slice(0,64);const cols={};const bg=kids.map(k=>getComputedStyle(k).backgroundColor);bg.forEach(c=>cols[c]=(cols[c]||0)+1);const top2=Object.entries(cols).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);const odd=kids.map((k,i)=>({i,c:bg[i],piece:!!k.querySelector('svg,img')||/[♔♕♖♗♘♙♚♛♜♝♞♟]/.test(k.innerText||'')})).filter(x=>!top2.includes(x.c));const bl=kids[56]?(kids[56].innerText||''):'';const br=kids[63]?(kids[63].innerText||''):'';const flip=/h/.test(bl)&&!/a/.test(bl)?true:(/a/.test(br)&&!/h/.test(br)?true:false);const nm=(i)=>{const c=i%8,row=Math.floor(i/8);const f=flip?7-c:c,r=flip?row:7-row;return String.fromCharCode(97+f)+(r+1);};return {odd:odd.map(x=>({sq:nm(x.i),piece:x.piece})),flip};});
-    out.push(mv);}
+    // the piece slides, and mid-slide its square is not filled yet: read until two readings 450ms apart agree and differ from the frame before (at most about 3.6s)
+    let cur=await snap();for(let w=0;w<8;w++){await b.page.waitForTimeout(450);const nx=await snap();if(nx&&cur&&nx.sig.join('|')===cur.sig.join('|')&&cur.sig.join('|')!==(prev?prev.sig.join('|'):''))break;cur=nx;}if(!cur||!prev){out.push({odd:[],flip:false});prev=cur;continue;}
+    const ch=[];for(let k=0;k<64;k++)if(cur.sig[k]!==prev.sig[k])ch.push(k);
+    let from=ch.filter(k=>!cur.sig[k]),to=ch.filter(k=>cur.sig[k]);
+    if(from.length>1||to.length>1){const kf=from.filter(k=>prev.king[k]),kt=to.filter(k=>cur.king[k]);if(kf.length&&kt.length){from=kf;to=kt;}}
+    out.push({odd:[...from.slice(0,1).map(k=>({sq:nm(k,cur.flip),piece:false})),...to.slice(0,1).map(k=>({sq:nm(k,cur.flip),piece:true}))],flip:cur.flip});prev=cur;}
   await b.settle(200);return out;
 }
 // play one practice ply from a learned highlight pair
@@ -165,7 +180,7 @@ S['demo-m0']=async(b)=>{await S['intro'](b);await startDemoPaused(b);};
 S['demo-m1']=async(b)=>{await S['demo-m0'](b);await fwd(b,1);};
 S['demo-m4']=async(b)=>{await S['demo-m1'](b);await fwd(b,3);};
 S['demo-end']=async(b)=>{await S['demo-m0'](b);await toEnd(b);};
-S['demo-end-lines']=async(b)=>{await S['demo-end'](b);await tapBtn(b,/^(?:♟ )?Other lines/,500);};  // #424: the glyph is OPTIONAL here. On a narrow board (boardPx<340) the label is now "Other lines"
+S['demo-end-lines']=async(b)=>{await S['demo-end'](b);if(await hasBtn(b,/^(?:♟ )?Other lines/))await tapBtn(b,/^(?:♟ )?Other lines/,500);else{await tapBtn(b,/^More for this lesson$/,500);await tapBtn(b,/Other lines/,500);}};   // #554 (jobs/the-sweep-reaches-the-9-screens-it-missed-2026-11-17): on the small phone the row has no room for it, and it lives in the ⋯ sheet  // #424: the glyph is OPTIONAL here. On a narrow board (boardPx<340) the label is now "Other lines"
 // with no pawn and no count - Kunal's Desk answer R2-NARROW-LEVERS - so a selector requiring the glyph
 // silently fails to find the button at every narrow geometry, which is the "a bad selector is a reading"
 // rule: it would report the sheet as missing rather than the label as changed.
@@ -175,7 +190,7 @@ S['demo-more']=async(b)=>{await S['demo-end'](b);await tapBtn(b,/^More for this 
    (the chip renames itself the moment it fires, so a label match loses the element in exactly the state this
    driver creates). Same class as the selector break antagonist A vetoed in gate 48. */
 S['demo-copy']=async(b)=>{await S['demo-end'](b);await b.page.click('[data-ct="moves-copy"]');await b.page.waitForTimeout(400);};
-S['demo-analyze']=async(b)=>{await S['demo-end'](b);await tapBtn(b,/Analyze$/,900);};
+S['demo-analyze']=async(b)=>{await S['demo-end'](b);await tapBtn(b,/^(?:🔍 )?Analyze(?: this line)?$/,900);};   // #554 (jobs/the-sweep-reaches-the-9-screens-it-missed-2026-11-17): the button is an icon named 'Analyze this line' in aria-label
 S['practice-m0']=async(b)=>{await S['demo-end'](b);await tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,500);};
 S['practice-correct']=async(b)=>{await S['practice-m0'](b);await b.move('e2','e4',1200);};
 S['practice-wrong']=async(b)=>{await S['practice-m0'](b);await b.move('d2','d4',900);};

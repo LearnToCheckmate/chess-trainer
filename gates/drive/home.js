@@ -64,6 +64,15 @@ async function tapBtn(b,re,wait){
   await b.page.waitForTimeout(150);const box=await el.boundingBox();
   await b.page.mouse.click(box.x+box.width/2,box.y+box.height/2);await b.page.waitForTimeout(wait==null?500:wait);return box;
 }
+// #554 (jobs/the-sweep-reaches-the-9-screens-it-missed-2026-11-17): tap the smallest visible button whose ARIA-LABEL matches - the Style chip
+// reads 'A Classic 🔒' with its name 'Style: Classic (Pro)' in aria-label, and the Openings list's Back is an icon with aria-label 'Back',
+// so the words the old steps looked for ('A Style: ', '‹ Back') are no longer in any button's text.
+async function tapAria(b,re,wait){
+  const h=await b.page.evaluateHandle((src)=>{const re=new RegExp(src[0],src[1]);let best=null,ba=1e12;for(const el of document.querySelectorAll('button,[role=button]')){const t=el.getAttribute('aria-label')||'';if(!re.test(t))continue;const r=el.getBoundingClientRect();if(r.width<2||r.height<2)continue;const a=r.width*r.height;if(a<ba){ba=a;best=el;}}if(best)best.scrollIntoView({block:'center',inline:'center'});return best;},[re.source,re.flags]);
+  const el=h.asElement();if(!el)throw new Error('tapAria: no button\'s aria-label matches '+re);
+  await b.page.waitForTimeout(150);const box=await el.boundingBox();
+  await b.page.mouse.click(box.x+box.width/2,box.y+box.height/2);await b.page.waitForTimeout(wait==null?500:wait);return box;
+}
 // tap a [data-ct] hook after scrolling it into view (lib's tapCt clicks the bounding box even when it is below the fold)
 async function tapCtScroll(b,id,wait){const el=b.page.locator('[data-ct="'+id+'"]').last();await el.waitFor({state:'attached',timeout:8000});await el.evaluate(e=>e.scrollIntoView({block:'center',inline:'center'}));await b.page.waitForTimeout(150);const box=await el.boundingBox();await b.page.mouse.click(box.x+box.width/2,box.y+box.height/2);await b.page.waitForTimeout(wait==null?500:wait);return box;}
 async function tapTitle(b,title,wait){const el=b.page.locator('button[title="'+title+'"]').last();await el.waitFor({state:'visible',timeout:8000});const box=await el.boundingBox();await b.page.mouse.click(box.x+box.width/2,box.y+box.height/2);await b.page.waitForTimeout(wait==null?500:wait);return box;}
@@ -92,7 +101,7 @@ S['home-look']=async(b)=>{await fresh(b);await scrollHome(b,'end');await b.tapCt
 S['home-look-chip']=async(b)=>{await S['home-look'](b);await tapCtScroll(b,'look-th-3',500);};
 // the piece chips sit below the fold of the picker card at 375x679 (y 694): scrolled into view first
 S['home-look-piece']=async(b)=>{await S['home-look'](b);const id=await b.page.evaluate(()=>{const c=document.querySelectorAll('[data-ct="look-pieces"] button');return c[1]?c[1].getAttribute('data-ct'):null;});if(!id)throw new Error('no second piece chip');await tapCtScroll(b,id,500);};
-S['home-style']=async(b)=>{await fresh(b);await tapBtn(b,/^A Style: /,600);};
+S['home-style']=async(b)=>{await fresh(b);await tapAria(b,/^Style: /,600);};   // #554: the name moved to aria-label
 S['discover']=async(b)=>{await fresh(b);await b.tile('Discover');await b.settle(500);await scrollTo(b,'top');};
 S['discover-menu']=async(b)=>{await S['discover'](b);await tapBtn(b,/^☰$/,600);};
 const group=(re)=>async(b)=>{await S['discover'](b);await tapBtn(b,re,700);await scrollTo(b,'top');};
@@ -103,11 +112,15 @@ S['discover-gambits']=group(/^(?:⚔️ )?Gambits \d/);
 S['discover-gambits-end']=async(b)=>{await S['discover-gambits'](b);await scrollTo(b,'end');};
 S['discover-endgames']=group(/^(?:👑 )?Endgames \d/);
 S['discover-endgames-end']=async(b)=>{await S['discover-endgames'](b);await scrollTo(b,'end');};
-S['discover-tactics']=group(/^(?:💡 )?Tactics (?:New|\d)/);
+S['discover-tactics']=group(/^(?:💡 )?Tactics(?: & strategy)? (?:New|\d)/);   // #554: the tile reads 'Tactics & strategy New'
 S['discover-tactics-end']=async(b)=>{await S['discover-tactics'](b);await scrollTo(b,'end');};
-S['discover-back']=async(b)=>{await S['discover-openings'](b);await tapBtn(b,/^‹ Back$/,600);};
+S['discover-back']=async(b)=>{await S['discover-openings'](b);await tapAria(b,/^Back$/,600);};   // #554: Back is an icon, its name in aria-label
 
-module.exports={states:S,fresh,setStore,overlay,scrollHome,scrollBox,scrollTo,tapBtn,tapTitle,tapCtScroll,btnRects,textNodes,today,
+// #554 (jobs/the-sweep-reaches-the-9-screens-it-missed-2026-11-17): home-wave taps the signed-out player's 👋 'Sign in' button, which a signed-in
+// player does not have (it is their account then), so it is a signed-out state like menu.js's menu-signin: sweep.js reports its Playful runs
+// (the Pro stand-in, signed in) as N/A instead of a locator timeout.
+const signedOut=['home-wave'];
+module.exports={signedOut,states:S,fresh,setStore,overlay,scrollHome,scrollBox,scrollTo,tapBtn,tapAria,tapTitle,tapCtScroll,btnRects,textNodes,today,
   notes:'Home is a fixed overlay (zIndex 500, overflowY auto) over Discover: measure its scroll with overlay(b), not lib over(). '+
         'The 🎬/💬 buttons are fixed zIndex 9997 and exist only while Home is up; 👋 is button[title="Sign in"]. Discover is reached by the Discover tile; '+
         'its lists scroll the document (scrollBox/scrollTo). States reset ct_lastlesson/ct_daily3/puzzle progress so the card set is deterministic.'};
