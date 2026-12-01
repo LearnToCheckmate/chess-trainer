@@ -11,7 +11,7 @@
 //  a  DENOMINATOR the engine line is drawn (rev-engline with a move in it, at least one line box) inside an open rev-compact;
 //  b  every line box of rev-engline (Range client rects) lies inside rev-compact's visible box, within 0.5px - no row straddles its edge.
 // CONTROL: main's #553 bundle must red it (the job's own control).
-// CONTROL-RECORD: origin/main 2026-12-01 total=6 red=2 scope=trial:d8dd567c060b how=#554 n104: main's #553 bundle (939d00d3, the job's own control) - TC-R466b red at both phones: at kunal761 2 of 6 rows outside 589-699 (673.4-708.5, 692-707: the auditor's numbers), at se 6 of 6 outside 452-515; the denominators green. The fix 6/0 (trial 84df79cad4db)
+// CONTROL-RECORD: 939d00d3 2026-12-01 total=6 red=2 scope=trial:d8dd567c060b how=#554 n104: main's #553 bundle (939d00d3, the job's own control) - TC-R466b red at both phones: at kunal761 2 of 6 rows outside 589-699 (673.4-708.5, 692-707: the auditor's numbers), at se 6 of 6 outside 452-515; the denominators green. The fix 6/0 (trial 84df79cad4db)
 const L=require('../lib');const R=require('../drive/review');
 L.run(async()=>{
   for(const geo of ['kunal761','se']){const T=geo+': ';
