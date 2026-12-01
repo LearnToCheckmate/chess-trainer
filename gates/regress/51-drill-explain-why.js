@@ -173,7 +173,7 @@ const bandsIn=(s)=>{let t=' '+String(s).toLowerCase()+' ',hit=[];for(const b of 
 // the verdict box: the deepest descendant of pz-top whose own trimmed text IS the verdict line. No data-ct
 // exists for it (see the header); this reads real rendered content rather than an invented selector.
 const verdictBox=(b)=>b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)return null;
-  const all=[...top.querySelectorAll('div,span')].filter(e=>{const t=(e.innerText||'').trim();return /^(?:🎉|✗)/.test(t)&&e.children.length===0;});
+  const all=[...top.querySelectorAll('div,span')].filter(e=>{const t=(e.innerText||'').trim();return /^(?:🎉|✗)/.test(t)&&(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0);});
   const e=all[all.length-1];if(!e)return null;const r=e.getBoundingClientRect();const p=e.parentElement,pr=p.getBoundingClientRect();
   return {text:(e.innerText||'').replace(/\s+/g,' ').trim(),w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10,top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,
           sw:e.scrollWidth,cw:e.clientWidth,esh:e.scrollHeight,ech:e.clientHeight,eovf:getComputedStyle(e).overflowY,epan:(()=>{for(let p=e;p&&p!==document.documentElement;p=p.parentElement){const ta=(getComputedStyle(p).touchAction||'auto').trim();if(/\bnone\b/.test(ta))return false;if(/\bpan-(x|left|right)\b/.test(ta)&&!/\bpan-(y|up|down)\b/.test(ta))return false;}return true;})(),ancCut:(()=>{const out=[];for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement){const cs=getComputedStyle(a);if(cs.overflowY==='visible'&&cs.overflowX==='visible')continue;const q=a.getBoundingClientRect(),cb=q.top+a.clientTop+a.clientHeight;const canScroll=/auto|scroll/.test(cs.overflowY)&&a.scrollHeight>a.clientHeight+1;if(r.bottom>cb+1&&!canScroll)out.push({ct:a.dataset.ct||a.tagName,ovf:cs.overflowY,clipBottom:Math.round(cb*10)/10,msgBottom:Math.round(r.bottom*10)/10});}return out;})(),psh:p.scrollHeight,pch:p.clientHeight,pmax:getComputedStyle(p).maxHeight,povf:getComputedStyle(p).overflowY,pbottom:Math.round(pr.bottom*10)/10,vh:innerHeight,vw:innerWidth};});
@@ -201,7 +201,7 @@ async function drillSolve(b,m){
   let hint='';
   try{await (async()=>{/* #550 item (66): the drill's helpers are one 44pt row and show their icon only under 430 wide, so they are tapped by their accessible name */const _l=b.page.locator('button[aria-label="Hint"]:visible').first();await _l.click({timeout:2000});await b.page.waitForTimeout(900);})()
       hint=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');if(!t)return '';
-        const c=[...t.querySelectorAll('div,span')].filter(e=>e.children.length===0&&/^💡/.test((e.innerText||'').trim()));
+        const c=[...t.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^💡/.test((e.innerText||'').trim()));
         return c.length?(c[c.length-1].innerText||'').replace(/\s+/g,' ').trim():'';});
   }catch(e){hint='<HINT BUTTON NOT REACHED: '+e.message.slice(0,60)+'>';}
   // THE BOARD PAIR, for B11 (US-R13's "without the board moving"). A jump is a DIFFERENCE between two states, so
@@ -209,7 +209,7 @@ async function drillSolve(b,m){
   // readings and is not a confound) and again once the verdict has landed. bdOpen is read on open, before the
   // hint, so the hint line's own effect is PRINTED as a separate delta and never folded into the clause's.
   const vtxt=()=>b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)return null;
-    const all=[...top.querySelectorAll('div,span')].filter(e=>e.children.length===0&&/^(?:\u{1F389}|\u2717)/u.test((e.innerText||'').trim()));
+    const all=[...top.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^(?:\u{1F389}|\u2717)/u.test((e.innerText||'').trim()));
     return all.length?(all[all.length-1].innerText||'').replace(/\s+/g,' ').trim().slice(0,80):null;});
   const preVerdict=await vtxt();
   const bdPre=await b.board();

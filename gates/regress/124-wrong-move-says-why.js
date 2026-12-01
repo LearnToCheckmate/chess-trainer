@@ -121,7 +121,7 @@ L.run(async()=>{
   {const Z=require('../drive/puzzles');
    for(const geo of ['kunal761','se']){const b=await L.launch(L.geoOpts({geo,name:'say-why-pz-'+geo}));await b.open();let ok=true;
     try{await Z.states['train-fail'](b);await b.settle(400);}catch(e){ok=false;}
-    const r=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div,span')].filter(x=>x.children.length===0&&/^✗/.test((x.innerText||'').trim()))[0];return e?{t:e.innerText.trim(),cut:e.scrollWidth>e.clientWidth+1}:null;});
+    const r=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div,span')].filter(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/^✗/.test((x.innerText||'').trim()))[0];return e?{t:e.innerText.trim(),cut:e.scrollWidth>e.clientWidth+1}:null;});
     L.say(ok&&!!r,'TC-R200c '+geo+' PRECONDITION the wrong move Re7 was played and a ✗ line is on screen',r);
     L.say(!!r&&r.t==='✗ Re7 hangs the rook (Rxe7).'&&!r.cut,'TC-R200c '+geo+' Puzzles: the line names the move and its reason, and the one-line row does not cut it ("'+(r&&r.t)+'")',r);
     L.say(b.errs.length===0,'TC-R200c '+geo+' zero app errors',b.errs.slice(0,3));
@@ -161,7 +161,7 @@ L.run(async()=>{
     try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(2500);
       ok=await b.page.evaluate((ps)=>((document.querySelector('[data-ct="pz-top"]')||{}).innerText||'').includes('you played '+ps+' here'),ps);
       await b.move(E.rc2sq(pm.fr,pm.fc),E.rc2sq(pm.tr,pm.tc),0);}catch(e){ok=false;}
-    const read=()=>b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)return null;const e=[...top.querySelectorAll('div,span')].filter(x=>x.children.length===0&&/^✗/.test((x.innerText||'').trim()))[0];
+    const read=()=>b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)return null;const e=[...top.querySelectorAll('div,span')].filter(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/^✗/.test((x.innerText||'').trim()))[0];
       return e?{t:e.innerText.trim(),cut:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1}:null;});
     let first=null;const t0=Date.now();while(Date.now()-t0<2500){first=await read();if(first)break;await b.page.waitForTimeout(40);}
     await b.page.waitForTimeout(3000);const later=await read();

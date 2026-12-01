@@ -97,7 +97,7 @@ const moverow=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct
    a control that renamed the hook and painted the warning over a 0-ply game. A blank reserved band has no words, so the hook stays
    as the fallback that still sees one. */
 const warnRow=(b)=>b.page.evaluate(()=>{const RE=/^(Changing any of these starts a new game\.|Tap again to discard your game)$/;
-  const e=[...document.querySelectorAll('div')].find(x=>x.children.length===0&&RE.test((x.textContent||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().height>0)||document.querySelector('[data-ct="setup-reset-warn"]');if(!e)return null;const r=e.getBoundingClientRect();return {t:(e.innerText||'').replace(/\s+/g,' ').trim(),h:Math.round(r.height*100)/100,ch:e.clientHeight,sh:e.scrollHeight};});
+  const e=[...document.querySelectorAll('div')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&RE.test((x.textContent||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().height>0)||document.querySelector('[data-ct="setup-reset-warn"]');if(!e)return null;const r=e.getBoundingClientRect();return {t:(e.innerText||'').replace(/\s+/g,' ').trim(),h:Math.round(r.height*100)/100,ch:e.clientHeight,sh:e.scrollHeight};});
 /* EVERY GAME-SETUP PILL, LOCATED BY WHAT IT SAYS, INSIDE THE PRE-EXISTING [data-ct="menu-sheet"].
    THIS IS THE #432 REPAIR AND MY OWN CONTROL IS WHAT FORCED IT. The first version of this gate keyed every tap
    and every reading on data-ct attributes #471 ITSELF ADDED (setup-opp-*, setup-clock-*, more-newgame). Run

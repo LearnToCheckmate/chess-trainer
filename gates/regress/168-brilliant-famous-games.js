@@ -91,8 +91,8 @@ L.run(async()=>{
   const WORDS=/^From famous games · \d+$/i;
   const sheet=(b)=>b.page.evaluate((src)=>{const W=new RegExp(src,'i');const s=document.querySelector('[data-ct="bril-lib"]');
     const painted=(x)=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0;};
-    const head=[...document.querySelectorAll('body *')].filter(x=>x.children.length===0&&painted(x)&&W.test((x.innerText||'').trim()));
-    const cover=[...document.querySelectorAll('body *')].filter(x=>x.children.length===0&&painted(x)&&/^You have played \d+ brilliant moves? of \d+ kinds?\./.test((x.innerText||'').trim()));
+    const head=[...document.querySelectorAll('body *')].filter(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&painted(x)&&W.test((x.innerText||'').trim()));
+    const cover=[...document.querySelectorAll('body *')].filter(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&painted(x)&&/^You have played \d+ brilliant moves? of \d+ kinds?\./.test((x.innerText||'').trim()));
     const sc=document.querySelector('[data-ct="bril-lib-scroll"]');const go=document.querySelector('[data-ct="bril-lib-go"]');
     const R=(e)=>{if(!e)return null;const r=e.getBoundingClientRect();return {t:r.top,b:r.bottom,l:r.left,r:r.right,h:r.height,w:r.width};};
     const chips=[...document.querySelectorAll('[data-ct="bril-ckind"]')].map(e=>Object.assign({k:e.getAttribute('data-k'),nw:e.getAttribute('data-new')==='1',on:e.getAttribute('aria-pressed')==='true',tx:(e.innerText||'').replace(/\s+/g,' ').trim(),grp:(e.closest('[data-ct="bril-classics-new"]')?'new':e.closest('[data-ct="bril-classics-played"]')?'played':'?')},R(e)));

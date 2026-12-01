@@ -104,7 +104,7 @@ L.run(async()=>{
   const read=(b)=>b.page.evaluate(()=>{const q=s=>document.querySelector(s);
     const ch=[...document.querySelectorAll('button')].find(x=>/^A brilliant move was here: /.test(x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().width>0)||q('[data-ct="rev-missbril"]'),ln=q('[data-ct="rev-move-line"]');
     const ringEls=new Set([...document.querySelectorAll('[data-ct="eval-graph-missbril"]'),...[...document.querySelectorAll('svg circle')].filter(c=>{const st=getComputedStyle(c);return /none|rgba\(0, 0, 0, 0\)/.test(st.fill)&&/rgb\(34, 211, 238\)/.test(st.stroke);})]);
-    const stripEls=new Set([...document.querySelectorAll('[data-ct="strip-missbril"]'),...[...document.querySelectorAll('span')].filter(x=>x.children.length===0&&(x.textContent||'').trim()==='(!!)'&&x.getBoundingClientRect().width>0)]);
+    const stripEls=new Set([...document.querySelectorAll('[data-ct="strip-missbril"]'),...[...document.querySelectorAll('span')].filter(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&(x.textContent||'').trim()==='(!!)'&&x.getBoundingClientRect().width>0)]);
     const r=ch?ch.getBoundingClientRect():null,lr=ln?ln.getBoundingClientRect():null;
     return {line:ln?ln.innerText.replace(/\s+/g,' ').trim():'',chip:ch?{text:ch.innerText.replace(/\s+/g,' ').trim(),l:r.left,r:r.right,w:r.width,h:r.height,sw:ch.scrollWidth,cw:ch.clientWidth}:null,
       lineR:lr?lr.right:null,vw:innerWidth,best:!!q('[data-ct="rev-best"]'),playout:!!q('[data-ct="rev-playout"]'),graph:!!q('[data-ct="eval-graph"]'),

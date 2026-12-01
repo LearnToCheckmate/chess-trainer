@@ -178,7 +178,7 @@ const verdictSeen=(b,lead)=>b.page.evaluate((lead)=>{
 // Returns {src, painted, text, clip} so a failure prints how many characters were lost and where the cut was.
 const hintPainted=(b)=>b.page.evaluate(()=>{
   const top=document.querySelector('[data-ct="pz-top"]')||document.body;
-  const leaves=[...top.querySelectorAll('div,span')].filter(e=>e.children.length===0&&/^\u{1F4A1}/u.test((e.innerText||'').trim()));
+  const leaves=[...top.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^\u{1F4A1}/u.test((e.innerText||'').trim()));
   const el=leaves[leaves.length-1];
   if(!el)return {ok:false,why:'no hint element under pz-top'};
   let cl={top:0,bottom:innerHeight,left:0,right:innerWidth};
@@ -233,7 +233,7 @@ const readableVerdict=(b)=>_readable(b,'\u2717');
 const readable=(b)=>_readable(b,'\u{1F4A1}');
 const _readable=(b,lead)=>b.page.evaluate((lead)=>{
   const top=document.querySelector('[data-ct="pz-top"]')||document.body;
-  const leaves=[...top.querySelectorAll('div,span')].filter(e=>e.children.length===0&&(e.innerText||'').trim().startsWith(lead));
+  const leaves=[...top.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&(e.innerText||'').trim().startsWith(lead));
   const el=leaves[leaves.length-1];
   if(!el)return {ok:false,why:'no hint element under pz-top'};
   // the nearest ancestor that actually clips vertically - the reserved box

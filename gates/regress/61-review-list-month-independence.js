@@ -237,7 +237,7 @@ async function READ(b){
       // r.body in this file slices its own excerpt, so the log does not grow. bodyLen is reported so a reader can see
       // whether the old cap would have bitten.
       body, bodyLen:body.length,
-      err:(()=>{const e=[...document.querySelectorAll('div')].find(d=>/Couldn.t reach Chess\.com/.test(d.innerText||'')&&d.children.length===0);return e?'yes':'no';})(),
+      err:(()=>{const e=[...document.querySelectorAll('div')].find(d=>/Couldn.t reach Chess\.com/.test(d.innerText||'')&&(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0));return e?'yes':'no';})(),
       scrollerH:sc?sc.scrollHeight:null, scrollerC:sc?sc.clientHeight:null,
       // #432 the limit line as an ELEMENT, so "no line at all" is a measurement and not the absence of a
       // substring, plus the contrast of it and of the count beside it. Ratio is computed from the COMPOSITED
@@ -256,7 +256,7 @@ async function READ(b){
         // #549 item (31) and the merged-list wording ("Games back to <date>; older ones aren't loaded.").
         const LIMIT=/(?:up to|at most|limit)\s+[\d][\d,]*\s+games|last\s*\d+\s*months|months of play|couldn.t be loaded|older (?:ones|games) aren.t loaded|games back to/i;
         const el=document.querySelector('[data-ct="games-cap"]')||
-          [...document.querySelectorAll('div,span,p')].find(x=>x.children.length===0&&LIMIT.test((x.textContent||'').trim()));
+          [...document.querySelectorAll('div,span,p')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&LIMIT.test((x.textContent||'').trim()));
         const cnt=[...document.querySelectorAll('span')].find(x=>/^\d+ loaded$/.test((x.textContent||'').trim()));
         const lin=(c)=>{c/=255;return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4);};
         const lum=(r,g,b)=>0.2126*lin(r)+0.7152*lin(g)+0.0722*lin(b);

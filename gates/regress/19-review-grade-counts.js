@@ -259,7 +259,7 @@ async function runFixture(geo,name,pgn,acc){
   // TC-R34 [#547 item (108)]: A SIDE WITH NO GRADED MOVE IS NOT SCORED. Graded plies per side = the summary's own non-Book rows; the
   // accuracy is read by STRUCTURE (the element before the 'Accuracy' / 'Not scored' label, White's column first), not by a new hook.
   {const acc=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-summary"]');if(!s)return null;
-     const labs=[...s.querySelectorAll('div')].filter(d=>d.children.length===0&&/^(Accuracy|Not scored)$/.test((d.textContent||'').trim()));
+     const labs=[...s.querySelectorAll('div')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^(Accuracy|Not scored)$/.test((d.textContent||'').trim()));
      return labs.slice(0,2).map(l=>({label:(l.textContent||'').trim(),value:((l.previousElementSibling&&l.previousElementSibling.textContent)||'').trim()}));});
    const graded=[0,1].map(sd=>LBL.filter(l=>l!=='Book').reduce((n,l)=>n+((rows[l]&&rows[l][sd]&&rows[l][sd].n)||0),0));
    L.say(!!acc&&acc.length===2,tag+' TC-R34 PRECONDITION both sides\' accuracy blocks are found (graded plies w '+graded[0]+', b '+graded[1]+')',acc);
@@ -357,7 +357,7 @@ async function runFixture(geo,name,pgn,acc){
           if(chip)break;}}
       // #549 item (1), folded job: the MOVE STRIP's current ply, found by structure (the bold span in [data-mstrip]), not by a hook
       let strip=null;const ms=document.querySelector('[data-mstrip]');
-      if(ms)for(const sp of ms.querySelectorAll('span')){const cs=getComputedStyle(sp);if(cs.fontWeight==='700'&&sp.children.length===0){strip={color:cs.color,bg:cs.backgroundColor,txt:(sp.textContent||'').trim()};break;}}
+      if(ms)for(const sp of ms.querySelectorAll('span')){const cs=getComputedStyle(sp);if(cs.fontWeight==='700'&&(typeof __ctLeaf==='function'?__ctLeaf(sp):sp.children.length===0)){strip={color:cs.color,bg:cs.backgroundColor,txt:(sp.textContent||'').trim()};break;}}
       return {chip:pick(chip), badge:pick(document.querySelector('[data-ct="rev-badge"]')), playout:pick(document.querySelector('[data-ct="rev-playout"]')), strip};
     },LBL);
     if(cols.chip){

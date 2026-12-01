@@ -4454,14 +4454,14 @@ const SAN_PIECE_RE=/(^|[^A-Za-z0-9])([KQRBN])(?=[a-h]?[1-8]?x?[a-h][1-8](?:=[QRB
 const _SAN_NAME={K:'king',Q:'queen',R:'rook',B:'bishop',N:'knight'};
 function SanGlyph({p}){   /* the art is the span's background (an <img> or an absolutely placed letter would be a block box, and the page's text would read 'N\nf3');
      the letter is inline text at font size 0, so the page reads 'Nf3' and selecting the move copies 'Nf3' */
-  return(<span data-san-piece={p} role="img" aria-label={_SAN_NAME[p]} style={{display:'inline-block',width:'1.1em',height:'1.1em',verticalAlign:'-0.2em',margin:'0 .02em 0 -.04em',backgroundImage:'url("'+(_ACTIVE_PIECES||PIECE_IMG)['w'+p.toLowerCase()]+'")',backgroundSize:'contain',backgroundRepeat:'no-repeat',backgroundPosition:'center',filter:'var(--pcfilter)'}}><span style={{fontSize:0,color:'transparent'}}>{p}</span></span>);
+  return(<span data-san-piece={p} role="img" aria-label={_SAN_NAME[p]} style={{display:'inline-block',width:'1em',height:'1em',verticalAlign:'-0.14em' /* 1em high, sitting 0.14em under the baseline: inside the font's own ascent and descent, so a line that holds an icon is no taller than one that holds the letter (at 1.1em the Review rows grew and the fit loop took 15px off the board at 320x568, gate 37) */,margin:'0 .03em 0 -.02em',backgroundImage:'url("'+(_ACTIVE_PIECES||PIECE_IMG)['w'+p.toLowerCase()]+'")',backgroundSize:'contain',backgroundRepeat:'no-repeat',backgroundPosition:'center',filter:'var(--pcfilter)'}}><span style={{fontSize:0,color:'transparent'}}>{p}</span></span>);
 }
 function sanTx(x){
   if(typeof x!=='string'||!/[KQRBN]/.test(x))return x;
   const out=[];let last=0,k=0,m;SAN_PIECE_RE.lastIndex=0;
   while((m=SAN_PIECE_RE.exec(x))){const at=m.index+m[1].length;if(at>last)out.push(x.slice(last,at));out.push(<SanGlyph key={'sg'+(k++)} p={m[2]}/>);last=at+1;}
   if(!k)return x;if(last<x.length)out.push(x.slice(last));
-  return <span>{out}</span>;   /* ONE inline box: a move printed straight into a flex row (the best chip, a button) would otherwise split into flex items - the icon, the gap, then 'xd7' - and the page text would read 'Q' and 'xd7' apart (gate 22 TC-R109 read the best chip as 'xd7') */
+  return <span data-san="1">{out}</span>;   /* ONE inline box: a move printed straight into a flex row (the best chip, a button) would otherwise split into flex items - the icon, the gap, then 'xd7' - and the page text would read 'Q' and 'xd7' apart (gate 22 TC-R109 read the best chip as 'xd7') */
 }
 function _Piece({t,color,sz,ghost,useFallback,onFail}){
   const style={width:sz,height:sz,display:'block',opacity:ghost?0.3:1,pointerEvents:'none',flexShrink:0};

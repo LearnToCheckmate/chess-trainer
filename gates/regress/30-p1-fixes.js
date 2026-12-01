@@ -45,7 +45,7 @@ L.run(async()=>{
     // A-13
     await b.home();await b.tile('Play');await b.tapText(/^Pass & Play$/);await b.settle(400);
     const setup=await b.rect('[data-ct="setup-sheet"]');const start=await b.rect('button:has-text("Start game")').catch(()=>null);
-    const bl=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].find(d=>/^Build #/.test((d.innerText||'').trim())&&d.children.length===0);if(!e)return null;const r=e.getBoundingClientRect();return {y:r.top,h:r.height};});
+    const bl=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].find(d=>/^Build #/.test((d.innerText||'').trim())&&(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0));if(!e)return null;const r=e.getBoundingClientRect();return {y:r.top,h:r.height};});
     const overSetup=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="setup-sheet"]');const p=s&&s.parentElement;return p?Math.round((p.scrollHeight-p.clientHeight)*10)/10:null;});
     L.say(overSetup!==null&&overSetup<=0,geo+': A-13 the Pass & Play setup sheet does not scroll (overflow '+overSetup+')');
     L.say(!!bl&&bl.y+bl.h<=b.geo.h+0.5,geo+': A-13 the build line is on screen (bottom '+(bl&&Math.round(bl.y+bl.h))+')',bl);
@@ -103,7 +103,7 @@ L.run(async()=>{
    L.say(ov!==null&&ov<=0,'375x640: A-13 the Pass & Play setup sheet does not scroll (overflow '+ov+', was 16 on #372)');
    // TC-PL-044 (#547): item (1) put ' (src <12 hex>)' in the stamp; the line wrapped to two and A-13 above went 12 over. The line must stay ONE
    // line AND carry the whole stamp - an ellipsis that ate the hash would pass a height check and lose the very thing item (1) added.
-   const sbl=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="setup-sheet"] div')].find(d=>/^Build #/.test((d.innerText||'').trim())&&d.children.length===0);if(!e)return null;const cs=getComputedStyle(e);return {t:e.innerText.trim(),h:Math.round(e.getBoundingClientRect().height*10)/10,lh:parseFloat(cs.fontSize)*1.6,sw:e.scrollWidth,cw:e.clientWidth,fs:cs.fontSize};});
+   const sbl=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="setup-sheet"] div')].find(d=>/^Build #/.test((d.innerText||'').trim())&&(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0));if(!e)return null;const cs=getComputedStyle(e);return {t:e.innerText.trim(),h:Math.round(e.getBoundingClientRect().height*10)/10,lh:parseFloat(cs.fontSize)*1.6,sw:e.scrollWidth,cw:e.clientWidth,fs:cs.fontSize};});
    L.say(!!sbl,'375x640: TC-PL-044 PRECONDITION the setup sheet\'s build line is found',sbl);
    L.say(!!sbl&&/\(src [0-9a-f]{12}\)$/.test(sbl.t),'375x640: TC-PL-044 the build line carries the source md5 the stamp now ends with',sbl&&sbl.t);
    L.say(!!sbl&&sbl.h<=sbl.lh&&sbl.sw<=sbl.cw,'375x640: TC-PL-044 the build line is ONE line and nothing of it is cut (height '+(sbl&&sbl.h)+' within one line of '+(sbl&&Math.round(sbl.lh*10)/10)+', scrollWidth '+(sbl&&sbl.sw)+' <= '+(sbl&&sbl.cw)+')',sbl);

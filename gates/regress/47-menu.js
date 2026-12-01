@@ -226,7 +226,7 @@ const MORE=(b)=>FOLD(b,'menu-foot');
 const EVSEG=(b)=>b.page.evaluate(()=>{const r=document.querySelector('[data-ct="menu-evalbar"]');if(!r)return null;const on=[...r.querySelectorAll('button[aria-pressed="true"]')].map(x=>x.getAttribute('data-ct').replace('menu-evalbar-',''));return on.length===1?on[0]:on.join('+')||'none';});
 const LS=(b,k)=>b.page.evaluate((k)=>{try{return localStorage.getItem(k);}catch(e){return 'THREW';}},k);
 const HEADS=(b)=>b.page.evaluate(()=>{const s=document.querySelector('[data-ct="menu-sheet"]');if(!s)return null;
-  return [...s.querySelectorAll('div')].filter(x=>x.children.length===0&&/^[A-Z][A-Z ]{3,}$/.test((x.innerText||'').trim()))
+  return [...s.querySelectorAll('div')].filter(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/^[A-Z][A-Z ]{3,}$/.test((x.innerText||'').trim()))
     .map(x=>x.innerText.trim());});
 // "Board colors · <name>" in the menu, "BOARD COLOURS · <name>" in the Look sheet (textTransform:uppercase
 // reaches innerText in Chromium). Matched case-insensitively ON PURPOSE - the two spellings are a real
@@ -906,7 +906,7 @@ if(blk('S')){
     const b=await L.launch({geo:L.geoKey(geo),name:'menu-owl-'+geo});await b.open();let ok=true;
     try{await MD.states['menu-bottom'](b);await b.settle(500);}catch(e){ok=false;}
     const m=await b.page.evaluate((names)=>{const tiles=names.map(t=>{const x=[...document.querySelectorAll('button')].find(e=>(e.innerText||'').trim()===t);if(!x)return {t,miss:true};
-        const r=x.getBoundingClientRect();let cut=false;for(const el of [x,...x.querySelectorAll('*')]){if(el.children.length===0&&(el.textContent||'').trim()&&el.scrollWidth>el.clientWidth+0.5)cut=true;}
+        const r=x.getBoundingClientRect();let cut=false;for(const el of [x,...x.querySelectorAll('*')]){if((typeof __ctLeaf==='function'?__ctLeaf(el):el.children.length===0)&&(el.textContent||'').trim()&&el.scrollWidth>el.clientWidth+0.5)cut=true;}
         let sh=x.parentElement;while(sh&&sh!==document.body){const st=getComputedStyle(sh);if(st.overflowY==='auto'||st.overflowY==='scroll')break;sh=sh.parentElement;}const q=sh?sh.getBoundingClientRect():{left:0,right:innerWidth};
         return {t,l:r.left,r:r.right,top:Math.round(r.top),w:r.width,h:r.height,cut,sl:q.left,sr:q.right};});return tiles;},NAMES);
     const tag=L.GEOS[geo].w+'x'+L.GEOS[geo].h;

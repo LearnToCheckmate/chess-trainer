@@ -90,14 +90,14 @@ L.run(async()=>{
   const FOL=[folCard('FT01','cc:peterpatzer'),folCard('FT02','cc:peterpatzer'),folCard('FT01','cc:gone')];   // the third is the same move from an account he no longer follows
   const MINE_FOL=folCard('FT02','cc:myother');   // an account he marked HIS: its card is never on a followed shelf
   const tileRead=(b)=>b.page.evaluate(()=>{const painted=(x)=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0;};
-    const lab=[...document.querySelectorAll('body *')].filter(x=>x.children.length===0&&painted(x)&&/^(Famous|Your) brilliant moves$/.test((x.textContent||'').trim()));
+    const lab=[...document.querySelectorAll('body *')].filter(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&painted(x)&&/^(Famous|Your) brilliant moves$/.test((x.textContent||'').trim()));
     const t=lab.map(x=>{const btn=x.closest('button');const r=(btn||x).getBoundingClientRect();const box=document.querySelector('[data-ct="glist-box"]');const bq=box&&box.getBoundingClientRect();
       return {label:(x.textContent||'').trim(),text:btn?(btn.innerText||'').replace(/\s+/g,' ').trim():null,t:r.top,b:r.bottom,l:r.left,r:r.right,h:r.height,inBox:!!(box&&box.contains(x)),inPractice:!!x.closest('[data-ct="practice-row"]'),ink:(()=>{const q=x.getBoundingClientRect();return {h:q.height};})(),box:bq?{t:bq.top,b:bq.bottom,h:bq.height,st:box.scrollTop,sh:box.scrollHeight,ch:box.clientHeight}:null};});
     const root=document.getElementById('root');const row=document.querySelector('[data-ct="game-row"]');
     return {tiles:t,vw:innerWidth,vh:innerHeight,root:{sh:root.scrollHeight,ch:root.clientHeight},rowH:row?row.getBoundingClientRect().height:null};});
   const tapTile=async(b,label)=>{const el=b.page.locator('button',{hasText:label}).first();await el.scrollIntoViewIfNeeded({timeout:3000}).catch(()=>{});await el.click({timeout:4000}).catch(()=>{});await b.settle(800);};
   const lib=(b)=>b.page.evaluate(()=>{const s=document.querySelector('[data-ct="bril-lib"]');const painted=(x)=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0;};
-    const heads=[...document.querySelectorAll('body *')].filter(x=>x.children.length===0&&painted(x)&&/^From .+ · \d+$/i.test((x.innerText||'').trim())).map(x=>(x.innerText||'').trim());
+    const heads=[...document.querySelectorAll('body *')].filter(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&painted(x)&&/^From .+ · \d+$/i.test((x.innerText||'').trim())).map(x=>(x.innerText||'').trim());
     const fk=[...document.querySelectorAll('[data-ct="bril-fkind"]')].map(e=>{const r=e.getBoundingClientRect();return {k:e.getAttribute('data-k'),tx:(e.innerText||'').replace(/\s+/g,' ').trim(),h:r.height,l:r.left,r:r.right};});
     const go=document.querySelector('[data-ct="bril-lib-go"]');return {lib:!!s,heads,fk,go:go?(go.innerText||'').trim():null,goDis:go?go.disabled:null,vw:innerWidth};});
   const drill=(b)=>b.page.evaluate(()=>{const c=document.querySelector('[data-ct="drill-counter"]');const top=document.querySelector('[data-ct="pz-top"]');const msg=document.querySelector('[data-ct="pz-msg"]');

@@ -145,7 +145,7 @@ const DR=(k,path)=>async(b)=>{const card=DRCARD[k];if(!card)throw new Error('PHA
   await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});
   const leaf=(re)=>b.page.evaluate((src)=>{const re=new RegExp(src,'u');const t=document.querySelector('[data-ct="pz-top"]');if(!t)return '';
     const own=(e)=>[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.nodeValue).join('').trim();
-    const c=[...t.querySelectorAll('div,span')].filter(e=>e.children.length===0?re.test((e.innerText||'').trim()):re.test(own(e)));return c.length?(e=>e.children.length===0?(e.innerText||'').trim():own(e))(c[c.length-1]):'';},re.source);
+    const c=[...t.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)?re.test((e.innerText||'').trim()):re.test(own(e)));return c.length?(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)?(e.innerText||'').trim():own(e))(c[c.length-1]):'';},re.source);
   /* #554 B3 (the lead's 77 red, 'drill brilliant solved' at all three columns): a verdict is read from the element whose OWN text carries it,
      not only from a leaf. Since fda24563 (n108) the solved box holds the 🎉 sentence as a bare text node beside the kind line's div
      (pz-kind-line), so pz-msg-text has an element child and no LEAF starts with 🎉 - the card was accepted and the verdict painted

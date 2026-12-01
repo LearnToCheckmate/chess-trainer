@@ -249,7 +249,7 @@ const sideRead=(b)=>b.page.evaluate((DLG)=>{const d=document.querySelector(DLG);
   const grid=[...d.querySelectorAll('div')].find(x=>/repeat\(8,/.test(x.style.gridTemplateColumns||''));if(!grid)return null;const g=grid.getBoundingClientRect();
   // everything else on the screen that is painted: its text rows and its buttons (found by being in the dialog and not in the board)
   const els=[...d.querySelectorAll('button,[role="status"]')].filter(e=>!grid.contains(e)&&e.getBoundingClientRect().width>0);
-  const rs=els.map(e=>e.getBoundingClientRect());const titleEl=[...d.querySelectorAll('div')].find(e=>!grid.contains(e)&&e.children.length===0&&/^(Check the board|Who moves, and which side\?)$/.test((e.innerText||'').trim()));
+  const rs=els.map(e=>e.getBoundingClientRect());const titleEl=[...d.querySelectorAll('div')].find(e=>!grid.contains(e)&&(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^(Check the board|Who moves, and which side\?)$/.test((e.innerText||'').trim()));
   const t=titleEl?titleEl.getBoundingClientRect():null;
   return {vw:window.innerWidth,vh:window.innerHeight,sh:d.scrollHeight,ch:d.clientHeight,sw:d.scrollWidth,cw:d.clientWidth,
     board:{x:Math.round(g.left*10)/10,y:Math.round(g.top*10)/10,w:Math.round(g.width*10)/10,h:Math.round(g.height*10)/10,r:Math.round(g.right*10)/10,b:Math.round(g.bottom*10)/10},

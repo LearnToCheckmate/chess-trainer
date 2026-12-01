@@ -32,7 +32,7 @@ L.run(async()=>{
       if(!list)return {err:'no list'};
       const lr=list.getBoundingClientRect();const vw=innerWidth,vh=innerHeight;
       const own=(x,y)=>{const e=document.elementFromPoint(x,y);if(!e)return null;return e.closest('[data-ct="moves-analyze"]')?'an':e.closest('[data-ct="moves-copy"]')?'cp':'other';};
-      const toks=[...list.querySelectorAll('span')].filter(s=>s.children.length===0&&/\S/.test(s.textContent));
+      const toks=[...list.querySelectorAll('span')].filter(s=>(typeof __ctLeaf==='function'?__ctLeaf(s):s.children.length===0)&&/\S/.test(s.textContent));
       let tokPts=0,tokHits=0;const hitToks=[];let onScreen=0;
       for(const t of toks){const r=t.getBoundingClientRect();const x0=Math.max(r.left,lr.left+1),x1=Math.min(r.right,lr.right-1),y0=Math.max(r.top,lr.top+1),y1=Math.min(r.bottom,lr.bottom-1);
         if(x1<=x0||y1<=y0||y0>=vh||x0>=vw)continue;onScreen++;let h=0;
