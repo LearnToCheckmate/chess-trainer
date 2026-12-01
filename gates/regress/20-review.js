@@ -11,6 +11,8 @@
 // set by gates.sh, and with it unset the gate runs exactly as before. See LANE_A_ONLY by CASE_RUNS below.
 'use strict';
 const L=require('../lib');
+/* #554 q19 C: this gate reads the move's grade row, explanation, engine line and best-move chips, which are in the grade sheet on an upright phone now; every launch starts with that sheet left open (ct_revgrade, the app keeps it as the player left it), so it is up at every graded move */
+{const _l0=L.launch;L.launch=(o)=>_l0(Object.assign({},o,{store:Object.assign({ct_revgrade:'1'},(o&&o.store)||{})}));}
 // #550 ERR-11: the PGN says Chess.com (it was "Paris") because the app now looks a name up only on the site the PGN names; TC-R68 (refused lookups not cached) and TC-R107 (seeded cc: flags paint) both need the Chess.com lookup to be asked for.
 const PGN='[Event "Opera Game"] [Site "Chess.com"] [Date "1858.11.02"] [White "Morphy"] [Black "Duke Karl / Count Isouard"] [WhiteElo "2600"] [BlackElo "1800"] [Result "1-0"] 1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0';
 // THE TEN-GRADE LADDER, in the order the summary prints it. #421 un-folded Excellent; Book has always been a
@@ -143,7 +145,7 @@ L.run(async()=>{try{
   // review at 320x568 and 375x568 (a WIDE viewport over a NARROW board - the row is sized to the board) and 375x730; at every ply that
   // shows a best-move chip, the chip's text is not cut and it ends inside its row. On the narrow boards the verdict word yields (the ??
   // and its colour stay); at 375x730 it stays. Denominator first: plies with a chip were found.
-  {const RV=require('../drive/review');
+  {const RV=require('../drive/review');RV.keepGradeOpen(true);   /* #554 q19 C: this gate reads the move's grade row, explanation, engine line and best-move chips, which are in the grade sheet on an upright phone now - goPly leaves it up */
    for(const g of ['se','short375','kunal730']){mark('R36 '+g,'B');const b=await L.launch(L.geoOpts({geo:g,name:'r36-'+g,store:shared(RV.SEED)}));await b.open();
      let ok=true;try{await RV.states['moves-ply0'](b);await b.settle(500);}catch(e){ok=false;}
      await sharedHit(b,g+': TC-R36');
@@ -376,7 +378,9 @@ L.run(async()=>{try{
     // The click is gone and the behaviour is now ASSERTED instead. Measured on #381: after a Skills jump to ply 27
     // and back to the summary, Start review lands at "Start position 0/33" with no helper of any kind.
     await b.tapText(/^Start review/,{wait:900});await b.settle(700);
-    const startAt=await b.text('[data-ct="rev-move-line"]');
+    /* #554 q19 C: on an upright phone the move line (with 'Start position 0/33') is in the grade sheet, which the start position does not draw;
+       the band carries the ply (data-ply), read here in its place */
+    const startAt=(await b.text('[data-ct="rev-move-line"]'))||(await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="rev-compact"][data-q19="1"]');return c?('Start position '+c.getAttribute('data-ply')+'/'+c.getAttribute('data-plies')):null;}));
     L.say(!!startAt&&/Start position/.test(startAt)&&/\b0\/33\b/.test(startAt),geo+': TC-RL-033 (R-03) "Start review" starts at the START, even though the Skills jump just left the review at ply 27. Asserted, not helped along by a click.',startAt);
     const at={};const rec=async(k)=>{const m=await b.metrics();const bars=await barInfo(b);const num=await b.rect('[data-ct="eval-bar-num"]');const ml=await b.rect('[data-ct="rev-move-line"]');at[k]={board:m.board,over:m.over,bars,num:num&&num.text,ml:ml&&ml.text,why:(await b.rect('[data-ct="rev-why"]'))};};
     await rec('p0');await step(b,10);await rec('p10');await step(b,9);await rec('p19');await b.shot('review-'+geo+'-ply19');

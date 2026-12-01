@@ -34,6 +34,8 @@
 //      but whoever changes the bubble should expect to move these three lines with it, not delete them.
 'use strict';
 const L=require('../lib');
+/* #554 q19 C: this gate reads the move's grade row, explanation, engine line and best-move chips, which are in the grade sheet on an upright phone now; every launch starts with that sheet left open (ct_revgrade, the app keeps it as the player left it), so it is up at every graded move */
+{const _l0=L.launch;L.launch=(o)=>_l0(Object.assign({},o,{store:Object.assign({ct_revgrade:'1'},(o&&o.store)||{})}));}
 // #550 helper lessons: the Review text is a line under the board and the rest behind a 'more' tap (docs/review-text-design-2026-11-14 Q2);
 // the rest rides on the line's data-more attribute, so a reader takes both without tapping
 const whyFull=async(x)=>{try{return await x.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-why-txt"]')||document.querySelector('[data-ct="rev-why"]');if(!e)return '';
@@ -478,6 +480,7 @@ L.run(async()=>{
   await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000});await b.settle(600);
   await b.tapText(/^Start review/,{wait:900});
   for(let i=0;i<19;i++){await b.page.locator('[aria-label="Next move"], [title="Next move"]').first().click({timeout:5000});await b.page.waitForTimeout(140);}await b.settle(1500);
+  await require('../drive/review').gradeSheet(b,true);   // #554 q19 C: the grade row and the explanation are in the grade sheet on an upright phone
   const ml=await b.rect('[data-ct="rev-move-line"]');L.say(!!ml&&/Nxb5/.test(ml.text),'at 10.Nxb5',ml&&ml.text);
   const txt=(await whyFull(b));
   L.note('reason: '+txt.slice(0,200));
@@ -661,7 +664,7 @@ L.run(async()=>{
     const mv=m[2].replace(/\s+and\s+(?:White|Black|it)\b.*$/,'').replace(/ with check,?/g,'+').replace(/\s+mate$/,'#').trim();   // batch 13, Desk q7: a check is said 'with check' in the sentence; read back as the move's + so a ply stays one token
     const bare=(t)=>String(t).replace(/^\d+\.+|^\.\.\./,'');   // #550 helper lessons: moves are written '11.Bxb5' and '...cxb5' now (P4)
     return {cap:bare(m[1].replace(/ with check$/,'+')),moves:mv?mv.split(/\s+/).map(bare):[]};};
-  const RV=require('../drive/review');
+  const RV=require('../drive/review');RV.keepGradeOpen(true);   /* #554 q19 C: this gate reads the move's grade row, explanation, engine line and best-move chips, which are in the grade sheet on an upright phone now - goPly leaves it up */
   const n=await L.launch({geo:'kunal730',name:'review-brilliant-504',store:{ct_pool:'3'}});await n.open();
   await RV.ensureReview(n,'opera');await RV.startReview(n);
   const readPly=async(ply)=>{
@@ -735,8 +738,11 @@ L.run(async()=>{
      a defect. #396's actual check is that the CONTAINER is no taller than the lines the clamp allows:
      clientHeight <= ceil(lines x lineHeight). That is what distinguishes "the clamp cut and said so" from
      "the box ended early and said nothing", which is the real #394/#396/#397/#398 family. */
-  L.say(!!P25.box&&P25.box.cap!=null,'TC-R10/N6a #504 the clamp and line-height are readable, so N6b below is a real #396 check rather than a null comparison',P25.box);
-  L.say(!!P25.box&&P25.box.cap!=null&&P25.box.ch<=P25.box.cap,'TC-R10/N6b #504 the CONTAINER is no taller than the lines its clamp allows - clientHeight <= ceil(clamp x lineHeight) - so whatever truncates is the clamp, which draws an ellipsis, and not the box, which would not [#396]',P25.box);
+  /* RE-KEYED [#554 q19 C]: on an upright phone the explanation is read in the grade sheet, where it is drawn WHOLE (no line clamp, its own height):
+     there the #396 question 'is the clamp what cuts' becomes 'nothing is cut' - scrollHeight within clientHeight. A clamped box (no sheet) keeps the old check. */
+  const _whole=(x)=>!!x&&x.clamp==null&&x.sh<=x.ch+1;
+  L.say(!!P25.box&&(P25.box.cap!=null||_whole(P25.box)),'TC-R10/N6a #504 the clamp and line-height are readable, so N6b below is a real #396 check rather than a null comparison',P25.box);
+  L.say(!!P25.box&&((P25.box.cap!=null&&P25.box.ch<=P25.box.cap)||_whole(P25.box)),'TC-R10/N6b #504 the CONTAINER is no taller than the lines its clamp allows - clientHeight <= ceil(clamp x lineHeight) - so whatever truncates is the clamp, which draws an ellipsis, and not the box, which would not [#396]',P25.box);
   L.say(!!P19.r&&P19.r.moves.length===1,'TC-R10/N7 #504 ply 19 is UNCHANGED at one ply, because the pv after cxb5 has no forcing continuation - the trim rule can only ever ADD the recovery and never rewrites a sentence that was already right',{moves:P19.r&&P19.r.moves,why:P19.why.slice(0,70)});
   L.say(/Qb8\+/.test(P31.head)&&String(P31.why||'').indexOf('White gives up the queen on b8. It is mate in two: 16.Qb8 with check, Nxb8 17.Rd8 mate.')===0&&!P31.r,'TC-R10/N8 ply 31, 16.Qb8+: the sentence is the mate itself, read from the board - "It is mate in two: 16.Qb8+ Nxb8 17.Rd8 mate." - with no "If" clause to wait for (batch 13, docs/hint-audit-2026-11-12 HEX-R-06; until then it read "If ...Nxb8, 17.Rd8 mate." once the refutation search landed, and only what was given up before that)',{at:P31.head,moves:P31.r&&P31.r.moves,why:P31.why});
   /* ── N10: THE WHOLE PLY-25 SENTENCE, PINNED, BECAUSE A LONGER CLAUSE SPENDS A SHARED BUDGET ────────
@@ -834,8 +840,8 @@ L.run(async()=>{
   L.say(P25SAMPLES.length===3&&P25SAMPLES.every(n=>n>0),'TC-R10/N3d #512 all THREE samples actually produced a refutation clause, so N3c above is a maximum over three real readings and not over an array padded with zeros - a missing denominator is reported, never credited',{samples:P25SAMPLES});
 
   L.note('    #504 320x568 ply25 box '+JSON.stringify(SE.box)+'  ->  '+SE.why.replace(/\s+/g,' '));
-  L.say(!!SE.box&&SE.box.chars>0&&SE.box.cap!=null,'TC-R10/N9a #504 the 320x568 reading is non-empty and its clamp and line-height are readable, so N9b below is a real check rather than a null comparison',SE.box);
-  L.say(!!SE.box&&SE.box.cap!=null&&SE.box.ch<=SE.box.cap,'TC-R10/N9b #504 at 320x568 - the narrowest supported phone - the CONTAINER is still no taller than the lines its clamp allows, so whatever truncates there is the clamp and it draws an ellipsis [#396]. This is GREEN on the shipped bundle too, and that is correct: the 320 reading was never a defect, which is a claim this block made and withdrew',SE.box);
+  L.say(!!SE.box&&SE.box.chars>0&&(SE.box.cap!=null||_whole(SE.box)),'TC-R10/N9a #504 the 320x568 reading is non-empty and its clamp and line-height are readable, so N9b below is a real check rather than a null comparison',SE.box);
+  L.say(!!SE.box&&((SE.box.cap!=null&&SE.box.ch<=SE.box.cap)||_whole(SE.box)),'TC-R10/N9b #504 at 320x568 - the narrowest supported phone - the CONTAINER is still no taller than the lines its clamp allows, so whatever truncates there is the clamp and it draws an ellipsis [#396]. This is GREEN on the shipped bundle too, and that is correct: the 320 reading was never a defect, which is a claim this block made and withdrew',SE.box);
   /* LANDSCAPE IS MEASURED AND DELIBERATELY NOT ASSERTED. At 730x375 the box is 238x34 with a 2-line clamp
      and the content needs 94px on this build and 75px on the shipped one, so most of the sentence is
      unpainted on BOTH. That is flags/uat397-rev-why-clips-landscape - broken:true, open since 2026-09-15,
@@ -967,6 +973,7 @@ L.run(async()=>{
   await c.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000});await c.settle(600);
   await c.tapText(/^Start review/,{wait:900});
   for(let i=0;i<19;i++){await c.page.locator('[aria-label="Next move"], [title="Next move"]').first().click({timeout:5000});await c.page.waitForTimeout(140);}await c.settle(1500);
+  await RV.gradeSheet(c,true);   // #554 q19 C: the grade row, the why panel and the play-out button are in the grade sheet on an upright phone
   const vp761=await c.page.evaluate(()=>({w:innerWidth,h:innerHeight,sh:document.documentElement.scrollHeight}));
   L.say(vp761.w===375&&vp761.h===761,'TC-R10 geo 375x761: the column really ran at the geometry R19 names, read from the page rather than from the GEOS entry',vp761);
   const txt761=(await whyFull(c));
@@ -1038,6 +1045,7 @@ L.run(async()=>{
     await k.tapText(/^Start review/,{wait:900});
     for(let i=0;i<KPLIES+10;i++){await k.page.locator('[aria-label="Next move"], [title="Next move"]').first().click({timeout:5000}).catch(()=>{});}
     await k.settle(700);
+    await RV.gradeSheet(k,true);   // #554 q19 C: the grade row and the explanation are read in the grade sheet, which stays up while the sweep steps
     const ks=[];
     for(let i=0;i<KPLIES;i++){
       const ml=await k.rect('[data-ct="rev-move-line"]');

@@ -29,7 +29,7 @@ const read=(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div'
   const over=imgs.filter(i=>!!i.closest('[style*="translate"]')).length;
   // the kings, by the image the board paints on each king's own square in the position (white K, black k): each must be painted exactly once
   const srcAt=(r,c)=>{const sq=g.children[r*8+c];const im=sq&&sq.querySelector('img');return im?im.getAttribute('src'):null;};
-  const rv=window.__ctReview;const cnt=[...document.querySelectorAll('span,div')].map(e=>(e.childElementCount===0?(e.textContent||'').trim():'')).find(t=>/^\d+\/\d+$/.test(t))||null;
+  const rv=window.__ctReview;const _rc=document.querySelector('[data-ct="rev-compact"][data-ply]');const cnt=_rc?(_rc.getAttribute('data-ply')+'/'+_rc.getAttribute('data-plies')):([...document.querySelectorAll('span,div')].map(e=>(e.childElementCount===0?(e.textContent||'').trim():'')).find(t=>/^\d+\/\d+$/.test(t))||null);   /* #554 q19 C: the counter is in the grade sheet on an upright phone; the band carries the ply */
   const ply=cnt?+cnt.split('/')[0]:null;const pos=rv&&rv.positions&&ply!=null?rv.positions[ply]:null;
   let want=null,wk=null,kings=null;if(pos&&pos.board){want=0;wk=0;const ks=[];pos.board.forEach((row,r)=>row.forEach((p,c)=>{if(p){want++;if(p.t==='K'||p.t==='k'){wk++;ks.push([r,c]);}}}));
     const fl=!!(rv&&rv.flip);kings=ks.map(([r,c])=>{const s=srcAt(fl?7-r:r,fl?7-c:c);return s?imgs.filter(i=>i.getAttribute('src')===s).length:0;});}
@@ -40,7 +40,7 @@ L.run(async()=>{
     {const b=await L.launch({geo,name:'296-stray-'+geo});const T=geo+' ';
       try{await b.open();await R.ensureReview(b,'opera');await R.startReview(b);
         for(const wait of [1200,1600]){let r0=null,r1=null,chip=false,err=null;
-          try{await R.goPly(b,12);await b.settle(800);r0=await read(b);chip=(await b.page.locator('[data-ct="rev-best"]').count())>0;
+          try{await R.goPly(b,12);await b.settle(800);await R.gradeSheet(b,true);/* #554 q19 C: Best is in the grade sheet now */r0=await read(b);chip=(await b.page.locator('[data-ct="rev-best"]').count())>0;
             if(chip){await b.page.click('[data-ct="rev-best"]');await b.page.waitForTimeout(wait);await b.page.click('[data-ct="rev-row1"] button[aria-label="Next move"]');await b.settle(2000);r1=await read(b);}}catch(e){err=String(e&&e.message||e).slice(0,140);}
           const t=T+'Best then Next '+wait+'ms in: ';
           L.say(!!r0&&r0.cnt==='12/33'&&chip&&!!r1&&r1.cnt==='13/33',t+'TC-R537a DENOMINATOR the review was at 12/33 with its Best chip ('+chip+') and Next took it to '+(r1&&r1.cnt)+(err?' '+err:''),{r0,r1});

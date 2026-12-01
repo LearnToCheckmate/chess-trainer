@@ -39,6 +39,8 @@
 // CONTROL-RECORD: 23704eb 2026-11-06 total=95 red=12 scope=full how=shipped main 7340372 bundle (#548), TC-R83 ply-8 line red as '+1.3 …' plus 11 pre-existing TC-R109/TC-R115 reds that bundle predates, md5 of git show 7340372:app.js
 'use strict';
 const L=require('../lib');
+/* #554 q19 C: this gate reads the move's grade row, explanation, engine line and best-move chips, which are in the grade sheet on an upright phone now; every launch starts with that sheet left open (ct_revgrade, the app keeps it as the player left it), so it is up at every graded move */
+{const _l0=L.launch;L.launch=(o)=>_l0(Object.assign({},o,{store:Object.assign({ct_revgrade:'1'},(o&&o.store)||{})}));}
 const PGN='[White "Morphy"] [Black "Duke Karl / Count Isouard"] 1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0';
 const TRAP_PLIES=[19,25];   // measured on #387: the two positions the WASM traps on, in both directions
 const engTxt=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-engline"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
@@ -90,6 +92,9 @@ L.run(async()=>{
   await b.tapText(/^⋯$/,{wait:500}).catch(()=>{});
   await b.tapText(/Analyze with the engine/,{wait:900}).catch(()=>{});
   await b.settle(1200);
+  /* #554 q19 C: on an upright phone the engine line is in the grade sheet, which the start position (no move to grade) does not show; one step
+     forward to 1.e4 puts it on screen (the launch leaves the sheet open, see the shim at the top) */
+  if(await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'))){await b.page.locator('[aria-label="Next move"]').first().click({timeout:4000}).catch(()=>{});await b.settle(1500);}
   const el=await b.rect('[data-ct="rev-engline"]');
   L.say(!!el,'the engine line row is on screen at all (non-empty companion: everything below is vacuous without it)',el&&el.text);
 

@@ -141,12 +141,16 @@ async function startReview(b){if(await inMoves(b))return;await b.tapText(/^Start
 async function navTap(b,title){const v=b.page.locator('button[title="'+title+'"]:visible');if(await v.count()){await v.last().click();return;}
   await b.tapCt('rev-more',400);await b.page.locator('[data-ct="rev-sheet-nav"] button[title="'+title+'"]').click();}
 // ply n of the current review: 0 = first, the strip's n-th move span otherwise (title buttons for first/last)
+// #554 q19 C: a gate that reads the move's grade row, its explanation, the engine line or the best-move chips (all in the grade sheet on an
+// upright phone now) calls keepGradeOpen(true) once; goPly and startReview then leave that sheet up after they land. Off by default, so a gate
+// measuring the band, the graph or the strip sees the screen as a player does.
+let _keepGrade=false;function keepGradeOpen(on){_keepGrade=on!==false;}
 async function goPly(b,n){
   const N=await b.page.evaluate(()=>document.querySelectorAll('[data-mstrip] span[style*="cursor: pointer"]').length);
   if(n<=0){await navTap(b,'First move');}
   else if(n>=N){await navTap(b,'Last move');}
   else{await b.page.evaluate((i)=>{const s=document.querySelectorAll('[data-mstrip] span[style*="cursor: pointer"]');s[i-1].click();},n);}
-  await b.settle(700);return N;
+  await b.settle(700);if(_keepGrade)await gradeSheet(b,true);return N;
 }
 async function movesAt(b,n,which){await ensureReview(b,which||'opera');await startReview(b);await goPly(b,n);}
 async function closeSheet(b){if(await vis(b,'[data-ct="rev-sheet"]')){await b.page.mouse.click(8,8);await b.settle(350);}}
@@ -156,7 +160,7 @@ async function seed(b,obj){await b.page.evaluate((o)=>{for(const k in o)localSto
 // #554 q19 C: on an upright phone the engine line is in the grade-and-explanation sheet (the 'why' chip at the end of the move strip), so its
 // state is read from rev-compact's data-eng, and switching it ON also opens that sheet, so a reader of rev-engline finds it where it now is
 // (the sheet stays up across plies; gradeSheet(b,false) closes it). Off an upright phone nothing changed.
-async function gradeSheet(b,open){const q=await b.page.evaluate(()=>({q19:!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'),up:!!document.querySelector('[data-ct="rev-grade-sheet"]'),chip:!!document.querySelector('[data-ct="rev-why-chip"]')}));
+async function gradeSheet(b,open){const q=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="rev-why-chip"]');return {q19:!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'),up:!!document.querySelector('[data-ct="rev-grade-sheet"]'),chip:!!c&&getComputedStyle(c).visibility!=='hidden'};});   /* the chip is hidden (and the sheet not drawn) at the start position: nothing to grade there */
   if(!q.q19||q.up===!!open)return q.up;if(open){if(q.chip){await b.page.click('[data-ct="rev-why-chip"]');await b.settle(400);}}else{await b.page.click('[data-ct="rev-grade-close"]');await b.settle(300);}
   return b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-grade-sheet"]'));}
 async function engineSet(b,on){await closeSheet(b);const st=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="rev-compact"][data-eng]');return c?c.getAttribute('data-eng'):null;});
@@ -194,5 +198,5 @@ const states={
   'fab-corner-mid':async(b)=>{await exitAnalysis(b);await movesAt(b,6,'corner');},
   'stored-review':async(b)=>{await seed(b,SEED);await b.open();b._ctReview=null;await b.tile('Review');await b.settle(700);await b.page.locator('[data-ct="game-row"]').first().click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(900);b._ctReview='stored';}
 };
-module.exports={gradeSheet,operaBlack,shareAnalysis,navTap,engineSet,states,PGN_OPERA,PGN_CORNER,SEED,OPERA_PLIES,CORNER_PLIES,goPly,importPgn,toList,inMoves,onSummary,onList,ensureReview,startReview,closeSheet,exitAnalysis,seed,engineSet,
+module.exports={keepGradeOpen,gradeSheet,operaBlack,shareAnalysis,navTap,engineSet,states,PGN_OPERA,PGN_CORNER,SEED,OPERA_PLIES,CORNER_PLIES,goPly,importPgn,toList,inMoves,onSummary,onList,ensureReview,startReview,closeSheet,exitAnalysis,seed,engineSet,
   notes:'Home tile Review -> the list (textarea + "⚡ Analyze Game"). The summary is a fixed overlay (rev-summary) with a pinned footer (rev-summary-foot: "‹ Back to games" / "Start review ›"). The move screen: top player bar holds rev-back and rev-more, the round rev-fab sits on the board, rev-compact holds the move line, the reason (rev-why/rev-why-txt), the control row (rev-row1: ⏮ ▶ ⏭ ★) and the strip (strip-row: 26px arrows + [data-mstrip] move spans). Plies are reached by clicking the strip spans (goPly). Stored games render as "Review ›" rows from ct_accts/ct_acctgames (SEED). The eval cache (ct_evalcache) makes a repeat import instant; a first analysis of the Opera Game takes ~20-60 s with ct_pool=3. b._ctReview remembers which PGN is loaded.'};
