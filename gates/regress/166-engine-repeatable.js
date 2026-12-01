@@ -18,6 +18,7 @@
 // search the worker answered is recorded through a wrapper on window.Worker (installed before the app loads), keyed by FEN, so the
 // assertions read the engine's own answers and not the sentence alone.
 // CT_G166_RUNS=<n> changes the five (for a quick look); the suite runs five.
+// CONTROL-RECORD: 84e3dc8a 2026-12-01 total=20 red=5 scope=trial:73ac47277f42 how=#554 n44, CT_G166_RUNS=2: the review pool searching by the clock ('go movetime 60' for its 'go depth') - both TC-R228g comparison lines red (quiet 81.1/81.8 against 80.5/80.1 and 81.3/83.2 busy; the quiet pair differs too), its precondition green (33/33 pool, none abandoned); TC-R228b, d and e red as well. The fix 20/0 at the same RUNS (trial 3a7aae7925a6)
 const L=require('../lib');const RV=require('../drive/review');const cp=require('child_process');const os=require('os');
 const RUNS=Math.max(2,parseInt(process.env.CT_G166_RUNS||'5',10));
 const REC=()=>{const W=window.Worker;if(!W||window.__engRec)return;const all=window.__engRec=[];

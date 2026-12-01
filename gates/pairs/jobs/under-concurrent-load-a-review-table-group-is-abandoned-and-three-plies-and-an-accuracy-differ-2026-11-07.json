@@ -1,0 +1,15 @@
+{
+ "job": "under-concurrent-load-a-review-table-group-is-abandoned-and-three-plies-and-an-accuracy-differ-2026-11-07",
+ "about": "#554: gate 166's TC-R228g compares its quiet and busy Opera reviews whole (grades, losses, accuracies, none abandoned). Graded at two runs per arm. NOT covered: an abandoned group (gate 110 holds that a group that fails every worker stops the review).",
+ "gate": "gates/regress/166-engine-repeatable.js",
+ "checks": ["^TC-R228g "],
+ "build": "auto",
+ "situations": [
+  {"name": "two-quiet-two-busy", "env": {"CT_G166_RUNS": "2"}}
+ ],
+ "breaks": [
+  {"name": "the-review-pool-searches-by-the-clock", "patch": "breaks/166-the-review-pool-searches-by-the-clock.diff",
+   "why": "the pool's 'go depth' becomes 'go movetime 60', so a busy machine searches less deeply and grades differently", "mustFailIn": ["two-quiet-two-busy"]}
+ ],
+ "timeoutSec": 3600
+}
