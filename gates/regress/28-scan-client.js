@@ -255,6 +255,17 @@ L.run(async()=>{
   L.say(!!r4.m&&/[Ss]ign in/.test(r4.m),'TC-SC-025 an unauthenticated rejection keyed on the CODE gets the sign-in message, not the generic retry text (R-BS-4, shipped #405 - this is its only guard, and the spec\'s own row quotes neither string, which is flag spec-gate-d6-tracker-R-BS-4)',r4.m);
   const r5=await caseMsg(b3,'reject',{code:'functions/internal',message:'The board reader is not answering right now. Try again in a moment.'});
   L.say(!!r5.m&&/[Tt]ry again/.test(r5.m)&&!/not set up yet/.test(r5.m),'TC-SC-026 a transient internal failure says try again - which is CORRECT here and wrong for #392, and the two must not share a message (PART 6.3 row 9)',r5.m);
+  // TC-SC-050 [#554, his ask of 27 Nov; jobs/scan-the-screen-shows-the-servers-own-message-2026-12-01]: the screen shows the SERVER'S OWN
+  // sentence, so he (and a check) can tell the daily cap from a reader that is not answering. Before #554 every one of these read
+  // 'Could not read the board right now. Please try again.' A bare code word with no sentence still gets that line.
+  const GENERIC=/Could not read the board right now\. Please try again\./;
+  L.say(!!r5.m&&r5.m==='The board reader is not answering right now. Try again in a moment.','TC-SC-050 the reader-not-answering rejection shows the server\'s own sentence, word for word ("'+r5.m+'")',r5.m);
+  const r6=await caseMsg(b3,'reject',{code:'functions/resource-exhausted',message:'That is enough photos for today. Try again tomorrow.'});
+  L.say(!!r6.m&&r6.m==='That is enough photos for today. Try again tomorrow.'&&!GENERIC.test(r6.m),'TC-SC-050 the daily cap shows the server\'s own sentence, not the generic retry line ("'+r6.m+'")',r6.m);
+  const r7=await caseMsg(b3,'reject',{code:'functions/internal',message:'internal'});
+  L.say(!!r7.m&&GENERIC.test(r7.m),'TC-SC-050 a bare code word (internal) is not a sentence, so it keeps the generic line ("'+r7.m+'")',r7.m);
+  const r8=await caseMsg(b3,'reject',{code:'functions/deadline-exceeded',message:'deadline-exceeded'});
+  L.say(!!r8.m&&GENERIC.test(r8.m),'TC-SC-050 ... and so does deadline-exceeded ("'+r8.m+'")',r8.m);
   await b3.close();
 
   // ── THE ANTAGONIST'S VETO, #408. UNBOUNDED SERVER TEXT WITH NO BREAK OPPORTUNITY. ──────────────────────────

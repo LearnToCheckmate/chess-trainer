@@ -10095,7 +10095,12 @@ function AppMain(){
            first person to write a friendlier message would break silently. Reading e.code too means the
            coupling stops mattering and the server is free to say something a human would want to read. */
         const _unauth=/unauthenticated/i.test(_code)||m==='unauthenticated';
-        setScanMsg(_unauth?'Sign in first to scan a board.':(m==='cloud-not-ready'||_undeployed)?'Board scanning is not available right now. Set the position up by hand.'   /* #550 TXT-13: no message tells a player about the server setup */:'Could not read the board right now. Please try again.');
+        /* #554, his ask of 27 Nov (jobs/scan-the-screen-shows-the-servers-own-message-2026-12-01): the server's HttpsError carries a sentence a
+           person can act on (the daily cap, 'the board reader is not answering', 'that photo is too large'), and this catch replaced every one
+           with 'Please try again', so neither he nor a check could tell which happened. A message that is a SENTENCE (a space in it, ending in
+           . ! or ?) is shown as the server wrote it; a bare code word (internal, deadline-exceeded) keeps the line below. */
+        const _said=(typeof m==='string'&&/\s/.test(m.trim())&&/[.!?]$/.test(m.trim())&&m.length<=200)?m.trim():'';
+        setScanMsg(_unauth?'Sign in first to scan a board.':(m==='cloud-not-ready'||_undeployed)?'Board scanning is not available right now. Set the position up by hand.'   /* #550 TXT-13: no message tells a player about the server setup */:_said?_said:'Could not read the board right now. Please try again.');
       }
     };
     img.onerror=()=>{ try{URL.revokeObjectURL(url);}catch(_){} setScanBusy(false); setScanMsg('Could not open that image.'); };
