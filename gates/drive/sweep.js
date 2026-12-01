@@ -29,6 +29,24 @@ const SMALL=`(()=>{const bd=[...document.querySelectorAll('div')].filter(d=>/rep
     seen++;const f=parseFloat(cs.fontSize);if(f>=11.95)continue;if(bd.some(g=>g.contains(el))&&/^[a-h1-8]$/.test(txt)){coords++;continue;}
     const c=el.closest('[data-ct]');out.push(txt.slice(0,30)+' '+(Math.round(f*10)/10)+'px'+(c?' ['+c.getAttribute('data-ct')+']':''));}
   return {seen,coords,small:out};})()`;
+// CT_SWEEP_MEASURE=contrast [#554, jobs/the-really-faint-text-made-readable-leaving-the-board-letters-and-switched-off-buttons-2026-11-18]: after
+// each reached state, every visible element with its own text whose contrast, COMPOSITED through the whole stack under it by gates/regress/144's
+// compositor (read out of that gate's source, not copied), is under its line - 4.5 to 1, or 3 to 1 for large text (24px, or 18.66px bold) - as
+// 'SWEEP LOW <run> {seen,left:{coords,off,covered},low:[...]}'. Left out, as his FAINT-TEXT pick says, and counted: the board's single a-h / 1-8
+// letters (coords), text with no letter or digit in it (icons: an emoji, a glyph), text inside a switched-off button (off: :disabled or aria-disabled), and text whose centre another element covers (covered:
+// a hidden surface under a sheet, which no one can read anyway).
+const COMP=(()=>{try{const s144=fs.readFileSync(path.join(L.ROOT,'gates','regress','144-readable-everywhere.js'),'utf8');return new Function('return `'+/const COMP=`([\s\S]*?)`;\n/.exec(s144)[1]+'`')();}catch(e){return null;}})();
+const LOW=`(()=>{const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\\(8,/.test(d.style.gridTemplateColumns||''));let seen=0;const left={coords:0,off:0,covered:0,icons:0};const low=[];
+  for(const el of document.querySelectorAll('body *')){if(el.closest('svg'))continue;const txt=[...el.childNodes].filter(c=>c.nodeType===3).map(c=>c.textContent).join('').trim();if(!txt)continue;
+    const r=el.getBoundingClientRect();if(r.width<=0||r.height<=0||r.bottom<=0||r.right<=0||r.left>=innerWidth||r.top>=innerHeight)continue;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||+cs.opacity===0||cs.display==='none')continue;
+    seen++;if(bd.some(g=>g.contains(el))&&/^[a-h1-8]$/.test(txt)){left.coords++;continue;}
+    if(!/[\\p{L}\\p{N}]/u.test(txt)){left.icons++;continue;}
+    const btn=el.closest('button,[role="button"]');if(btn&&(btn.disabled||btn.getAttribute('aria-disabled')==='true')){left.off++;continue;}
+    const cx=Math.min(innerWidth-1,Math.max(0,r.left+r.width/2)),cy=Math.min(innerHeight-1,Math.max(0,r.top+r.height/2));const h=document.elementFromPoint(cx,cy);if(h&&!(h===el||el.contains(h)||h.contains(el))){left.covered++;continue;}
+    const f=parseFloat(cs.fontSize),w=parseInt(cs.fontWeight,10)||400;const large=f>=24||(f>=18.66&&w>=700);const line=large?3:4.5;
+    let m=null;try{m=window.__ctCR(el);}catch(e){}if(!m||m.ratio>=line)continue;
+    const c=el.closest('[data-ct]');low.push({t:txt.slice(0,40),ratio:m.ratio,line,px:Math.round(f*10)/10,ct:c?c.getAttribute('data-ct'):null,ink:m.ink,inkEff:m.inkEff,bg:m.bg});}
+  return {seen,left,low};})()`;
 const want=process.env.CT_SWEEP_STATES?new Set(list('CT_SWEEP_STATES','')):null;
 const todo=[];
 for(const m of MODS){const M=require('./'+m);const S=M.states||{};for(const s of Object.keys(S)){const id=m+'.'+s;if(!want||want.has(id))todo.push({m,s,id,fn:S[s],signedOut:(M.signedOut||[]).includes(s)});}}
@@ -45,7 +63,8 @@ const withTimeout=(p,ms,what)=>Promise.race([p,new Promise((_,rej)=>setTimeout((
         const skinNow=await b.page.evaluate(()=>{try{return localStorage.getItem('ct_skin');}catch(e){return null;}});
         if(skinNow!==K.store.ct_skin)throw new Error('the run left the '+sk+' skin (ct_skin '+skinNow+')');
         ok++;console.log('SWEEP OK   '+tag+' ('+Math.round((Date.now()-ts)/1000)+' s)');
-        if(MEASURE==='small'){await b.settle(800);const m=await b.page.evaluate(SMALL);console.log('SWEEP SMALL '+tag+' '+JSON.stringify(m));}}
+        if(MEASURE==='small'){await b.settle(800);const m=await b.page.evaluate(SMALL);console.log('SWEEP SMALL '+tag+' '+JSON.stringify(m));}
+        if(MEASURE==='contrast'){if(!COMP)throw new Error('the compositor could not be read out of gate 144');await b.settle(800);await b.page.evaluate(COMP);const m=await b.page.evaluate(LOW);console.log('SWEEP LOW '+tag+' '+JSON.stringify(m));}}
       catch(e){fail++;const msg=String(e&&e.message||e).split('\n')[0].slice(0,200);fails.push(tag+': '+msg);console.log('SWEEP FAIL '+tag+' - '+msg);}
       finally{if(b)try{await b.close();}catch(e){}}}}
   for(const f of fails)console.log('SWEEP FAILED '+f);
