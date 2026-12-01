@@ -24,7 +24,12 @@
 // TC-R414 foot and evenness line at all three geometries and TC-R413's 320x568 returning-player fit. The pairs job's three breaks are
 // the per-mechanism controls (packed at the top, overflow at 320, the last row pinned to the foot): all CAUGHT at e5435040.
 // CONTROL-RECORD: e5435040 2026-11-24 total=36 red=12 scope=trial:594085a5eebf how=the tree before the change (475be0b8) - no fit, no spread
-const L=require('../lib');
+// CONTROL-RECORD: c588e2e6 2026-12-01 total=51 red=16 scope=trial:37291d11c9d6 how=#554 B4c: the Playful lines added (the job's 'both skins') run on the tree before the fit and spread (475be0b8), CT_SRC its chess.jsx - the twelve Classic lines red as before plus four Playful: TC-R414's foot and evenness lines at 375x761 (returning; the foot for a new player) and TC-R413's 320x568 fit (624 in 568). The head c588e2e6 51/0 (trial 4ed31843ad60)
+const L=require('../lib');const fs=require('fs'),path=require('path');
+/* #554 B4c (the job's close condition (1): 'on kunal761 and 320x568, both skins'): the Playful skin (a Pro skin, its own font and icons) is
+   run too, at his phone and the small one, each line prefixed '<size> <player> playful'. Classic, the default, runs at all four sizes. */
+const SRC=fs.readFileSync(process.env.CT_SRC||path.join(L.ROOT,'chess.jsx'),'utf8');
+const skinIdx=(key)=>{const a=SRC.indexOf('const SKINS=[');const keys=[...SRC.slice(a,SRC.indexOf('\n];',a)).matchAll(/\{ key:'([a-z]+)'/g)].map(m=>m[1]);return keys.indexOf(key);};
 const STORES={returning:{ct_demodone:'1'},fresh:{}};
 const BASE={returning:[0,0,0,12],fresh:[0,0,16,0,12]};   // the gaps on 475be0b8, measured (claude/agents notes in the commit)
 const CASES=['kunal761',{w:375,h:812,safe:''},'390','se'];   /* #553 B2 (r19 audit A4d): each case is keyed on its GEOS entry's size, never on a label */
@@ -38,8 +43,9 @@ const read=(b)=>b.page.evaluate(()=>{const sc=document.querySelector('[data-ct="
     lookTop:look?look.getBoundingClientRect().top:null,lookBottom:look?look.getBoundingClientRect().bottom:null};});
 L.run(async()=>{
   for(const geo of CASES){const GE=typeof geo==='string'?L.GEOS[geo]:geo;const lbl=GE.w+'x'+GE.h;const SMALL=GE.w===320&&GE.h===568,HIS=GE.w===375&&GE.h===761;
-   for(const who of ['returning','fresh']){const P=lbl+' '+who+' ';
-    const b=await L.launch({geo:L.geoKey(geo),name:'236-'+lbl+'-'+who,store:STORES[who],dev:false});await b.open();await b.settle(2500);   // the PLAYER's Home: the developer tools add a dev row and the build stamp under the colours and style row
+   const SK=[['classic',null,false]].concat((SMALL||HIS)?[['playful',String(skinIdx('playful')),true]]:[]);
+   for(const [skin,sIdx,pro] of SK)for(const who of ['returning','fresh']){const P=lbl+' '+who+' '+(skin==='classic'?'':skin+' ');
+    const b=await L.launch({geo:L.geoKey(geo),name:'236-'+lbl+'-'+who+'-'+skin,store:Object.assign({},STORES[who],sIdx!=null?{ct_skin:sIdx}:{}),dev:false,pro});await b.open();await b.settle(2500);   // the PLAYER's Home: the developer tools add a dev row and the build stamp under the colours and style row
     const m=await read(b);
     L.say(!!m&&m.n===BASE[who].length+1&&m.lastHasLook,P+'TC-R413 DENOMINATOR Home is up with its '+(BASE[who].length+1)+' items and the colours and style row last ('+(m?m.n:0)+' items)',m);
     if(m&&SMALL){
