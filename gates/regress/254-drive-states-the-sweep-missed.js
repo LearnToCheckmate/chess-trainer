@@ -14,7 +14,7 @@
 //  b  the run stays in its skin (ct_skin unchanged);
 //  c  a state its module lists as signedOut (home-wave, menu-signin, and home-style: the Style chip as a player without Pro) is skipped in
 //     Playful and named N/A - and the lists must contain exactly those three, so a state cannot be hidden from the sweep by adding it there.
-// CONTROL-RECORD: pending
+// CONTROL-RECORD: 939d00d3 2026-12-01 total=82 red=61 scope=trial:5af36d16a9ab how=#554 n35: origin/main 939d00d3 drive files (gates/drive/home.js, menu.js, lesson.js as main has them) - every state the 16 Nov sweep missed red at both phones in both skins but the four that main already reached (feedback-menu, menu-signin classic, demo-end-lines kunal761, home-wave classic), and TC-SUITE-254c (main exports no signedOut list)
 const L=require('../lib');const fs=require('fs'),path=require('path');
 const STATES=['home.home-style','home.discover-tactics','home.discover-tactics-end','home.discover-back','home.home-wave','menu.feedback-menu','menu.menu-signin','lesson.demo-analyze','lesson.demo-end-lines','lesson.endgame-practice-complete'];
 const src=fs.readFileSync(path.join(L.ROOT,'chess.jsx'),'utf8');
