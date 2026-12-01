@@ -71,7 +71,7 @@ const SOLID=s=>!!s&&s.poly&&/255,\s*255,\s*255/.test(s.fill)&&!s.bar;
 const HOLLOW=s=>!!s&&s.poly&&(s.fill==='none'||/rgba\(0,\s*0,\s*0,\s*0\)/.test(s.fill))&&s.bar;
 L.run(async()=>{
   for(const geo of ['kunal761','se'])for(const skin of ['classic','playful']){const T=geo+' '+skin+': ';
-    const b=await L.launch({geo,name:'292-'+geo+'-'+skin,store:{ct_pool:'1',ct_skin:SKINS[skin]}});await b.ctx.addInitScript(SPY);
+    const b=await L.launch(L.geoOpts({geo,name:'292-'+geo+'-'+skin,store:{ct_pool:'1',ct_skin:SKINS[skin]}}));await b.ctx.addInitScript(SPY);
     let ok=true;try{await b.open();await Z.states['train'](b);await b.settle(900);}catch(e){ok=false;L.note(T+'train: '+String(e).slice(0,160));}
     const s0=ok?await read(b):null;
     L.say(!!s0&&!!s0.board&&s0.board.w>200&&s0.oneRow,T+'TC-R533a DENOMINATOR the puzzle screen is up, the board measured ('+(s0&&s0.board?s0.board.w:'none')+'px) and the five named buttons found on one row',s0&&{board:s0.board,row:s0.row.map(x=>x&&x.n)});
@@ -124,7 +124,7 @@ L.run(async()=>{
     L.say(b.errs.length===0,T+'TC-R533h zero app errors',b.errs.slice(0,3));
     await b.browser.close();
     if(skin==='classic'){// sound off in the menu: the same solve, silent
-      const q=await L.launch({geo,name:'292-'+geo+'-mute',store:{ct_pool:'1',ct_sound:'0'}});await q.ctx.addInitScript(SPY);let mute=null;
+      const q=await L.launch(L.geoOpts({geo,name:'292-'+geo+'-mute',store:{ct_pool:'1',ct_sound:'0'}}));await q.ctx.addInitScript(SPY);let mute=null;
       try{await q.open();await Z.states['train-step1'](q);const t0=await q.page.evaluate(()=>performance.now());await q.move('e8','f8',0);await Z.waitMsg(q,/^🎉/,3000);await q.settle(2500);
         mute=await q.page.evaluate((t)=>({n:(window.__g292osc||[]).filter(x=>x>=t).length,solved:/Solved/.test(document.body.innerText||'')}),t0);}catch(e){L.note(T+'mute: '+String(e).slice(0,140));}
       L.say(!!mute&&mute.solved&&mute.n===0,T+'TC-R533g with sound off (ct_sound 0) the solve is silent: '+JSON.stringify(mute),mute);
