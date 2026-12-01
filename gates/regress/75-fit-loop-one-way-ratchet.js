@@ -139,7 +139,11 @@ const D=require('../drive/lesson.js');
 
 // [geometry label, geo, the SMALL transient that latches here or 0 if none, the LARGE transient that does]
 const CELLS=[
-  {n:'320x540', g:{w:320,h:540,safe:''}, small:16,  large:null},
+  /* RE-KEYED [#554 item 116, the lead's note on 234/2 at 9915c191e430]: Q28 freed height under the lesson board, so at 320x540 the clean practice
+     board is now WIDTH-bound (320 = the screen) and B0's height-bound regime no longer occurs there. 320x520 is: measured on trial 3a3ace5469c8 the
+     clean board is 303.19 (height-bound), the moves panel has 4px of slack, and the 16px transient takes the practice board to 287.19 and the
+     removal gives back 303.19 - so the cell's latch is still exercised. 375x568 is unchanged (342.88, 12px of slack, 16px -> 326.88). */
+  {n:'320x520', g:{w:320,h:520,safe:''}, small:16,  large:null},
   {n:'375x568', g:L.GEOS.short375,       small:16,  large:null},
   {n:'375x730', g:L.GEOS.kunal730,       small:16,  large:88 },
   {n:'375x761', g:L.GEOS.kunal761,       small:16,  large:120},
@@ -418,7 +422,11 @@ const DCELLS=[
   // wake it. #548 raised the cap to forty (chess.jsx, search CAPPED AT FORTY PASSES). The fixed bundle sweeps clean
   // at 64, 80, 96, 100, 104, 108, 112, 120 and 140px here. `engage` makes the cell prove the transient bit: a cell
   // whose transient no longer costs board would otherwise go green on a bundle that never exercised the latch.
-  {n:'375x761 104', g:L.GEOS.kunal761,   px:104, engage:true},
+  /* RE-KEYED [#554 item 116]: Q28's layout gives the moves panel 126px of slack under the explanation at 375x761 (measured on trial 3a3ace5469c8),
+     so 104px is absorbed and never reaches the fit (practice 375.03 with and without it, the lead's D13 red). 140px does: the practice board
+     settles at 350.23 with it in the flow and comes back to 375.03 when it goes - the width-bound dead zone the cell was written for, now
+     past the panel's slack. */
+  {n:'375x761 140', g:L.GEOS.kunal761,   px:140, engage:true},
 ];
 
 // the painted board, measured exactly as gates/lib.js board() does: the widest div whose own
