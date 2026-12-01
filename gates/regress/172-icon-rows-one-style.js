@@ -59,13 +59,20 @@ const ROWS=[
   ['tactics',b=>D.states.tactics(b),[['Hint'],['Show answer']],{}],
   ['tactics-answered',answered,[['Next motif']],{nav:['Next motif']}],
   ['strategy',strategy,[['Previous idea','Prev'],['Next idea','Next']],{nav:['Previous idea','Next idea','Prev','Next']}],
-  // on a short phone (se) the lesson's row under the board folds into the bar (Now I'll try it is a bar button, Other lines in the ⋯ sheet, #550 a42),
-  // so these two rows exist at kunal761 only (the 6th field); the bar is read by lesson-footer at both sizes
-  ['lesson-demo',b=>D.states['demo-m1'](b),[["Now I'll try it"],['Flip board','Flip']],{start:["Now I'll try it"]},null,'kunal761'],
-  ['lesson-demo-end',b=>D.states['demo-end'](b),[["Now I'll try it"],['Other lines*']],{start:["Now I'll try it"]},null,'kunal761'],
-  ['lesson-footer',b=>D.states['demo-m4'](b),[['Close lesson'],['Back a move'],['Play or pause'],['Forward a move'],['More for this lesson']],{step:['Back a move','Forward a move']}],
-  ['lesson-practice',b=>D.states['practice-wrong'](b),[['Flip board','Flip'],['Hints'],['Try again']],{}],
-  ['lesson-complete',b=>D.states['practice-complete'](b),[['Flip board','Flip'],['Hints'],['Next lesson*']],{nav:['Next lesson*']}],
+  // RE-KEYED [#554 item 116; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18, Q28; the lead's 1 Dec
+  // note on gate 172's 14 reds]: the lesson's buttons are ONE foot row at every height ([data-ct="lesson-icon-row"]) - in the demo Now I'll try it
+  // (the amber start button, the row's primary), Back, Play, Forward, Flip, Analyze, More (under 360 wide Flip and Analyze are More-sheet rows, so
+  // se has five); in practice Flip, Hints, Try again (Next lesson at Complete!), Analyze, More. Close is the top row's own control (lesson-close)
+  // and the Lesson N of M row's two triangles are their own row. EVERY LESSON ROW IS SCOPED TO ITS CONTAINER (the 7th field): at Complete! there
+  // are two buttons named 'Next lesson: ...' - the icon row's slot and the count row's triangle - and an unscoped read took the LOWER one, the
+  // count row's 64-wide triangle, and reported it as the icon row's (Flip 67, Hints 67, Next 64), which is the lead's item (3).
+  ['lesson-demo',b=>D.states['demo-m1'](b),[["Now I'll try it"],['Back a move'],['Play or pause'],['Forward a move'],['Flip board'],['Analyze this line'],['More for this lesson']],{step:['Back a move','Forward a move'],primary:["Now I'll try it"]},null,'kunal761','[data-ct="lesson-icon-row"]'],
+  ['lesson-demo-end',b=>D.states['demo-end'](b),[["Now I'll try it"],['Back a move'],['Play or pause'],['Forward a move'],['Flip board'],['Analyze this line'],['More for this lesson']],{step:['Back a move','Forward a move'],primary:["Now I'll try it"]},null,'kunal761','[data-ct="lesson-icon-row"]'],
+  ['lesson-demo-short',b=>D.states['demo-m4'](b),[["Now I'll try it"],['Back a move'],['Play or pause'],['Forward a move'],['More for this lesson']],{step:['Back a move','Forward a move'],primary:["Now I'll try it"]},null,'se','[data-ct="lesson-icon-row"]'],
+  ['lesson-top',b=>D.states['demo-m4'](b),[['Close lesson']],{},null,null,'[data-ct="lesson-top"]'],
+  ['lesson-practice',b=>D.states['practice-wrong'](b),[['Flip board'],['Hints'],['Try again'],['Analyze this line'],['More for this lesson']],{},null,null,'[data-ct="lesson-icon-row"]'],
+  ['lesson-complete',b=>D.states['practice-complete'](b),[['Flip board'],['Hints'],['Next lesson*'],['Analyze this line'],['More for this lesson']],{nav:['Next lesson*']},null,null,'[data-ct="lesson-icon-row"]'],
+  ['lesson-count',b=>D.states['demo-m4'](b),[['Previous lesson*'],['Next lesson*']],{nav:['Previous lesson*','Next lesson*']},null,'kunal761','[data-ct="lesson-count-row"]'],
   ['review-row',b=>RV.states['moves-ply10'](b),[['Previous move'],['Next key moment*','No key moments*'],['Analyze this position'],['Next move']],{step:['Previous move','Next move']}],
   ['play-over-sideways',async b=>{await P.states['cpu-resigned'](b);await SIDE(b);},[['Review'],['Rematch'],['New game'],['More']],{},null,'kunal761'],
   ['puzzle-sideways',async b=>{await Z.states['train-step1'](b);await SIDE(b);},[['Previous move'],['Hint'],['Show move'],['Reset'],['Next move'],['Previous puzzle'],['Next puzzle']],{step:['Previous move','Next move'],nav:['Previous puzzle','Next puzzle']},null,'kunal761'],
@@ -73,12 +80,12 @@ const ROWS=[
 ];
 const SKINS=[['classic',{}],['medieval',{ct_skin:'2'},true]];
 const ONLY=(process.env.CT_G172_ONLY||'').split(',').filter(Boolean);
-const READ=([members,roles])=>{const vw=innerWidth,vh=innerHeight;
+const READ=([members,roles,scope])=>{const vw=innerWidth,vh=innerHeight;   /* scope: a container selector; when given, only buttons inside it are members (#554 item 116) */
   const nm=e=>{const a=(e.getAttribute('aria-label')||'').trim();if(a)return a;const t=(e.getAttribute('title')||'').trim();if(t)return t;return (e.innerText||'').replace(/[^\p{L}\p{N}' ]+/gu,' ').replace(/\s+/g,' ').trim();};
   const hit=(n,alts)=>alts.some(x=>x.endsWith('*')?n.startsWith(x.slice(0,-1)):n===x);
   const vis=e=>{const r=e.getBoundingClientRect();if(!(r.width>1&&r.height>1))return false;if(r.top<0||r.bottom>vh+0.5||r.left<-0.5||r.right>vw+0.5)return false;const s=getComputedStyle(e);if(s.visibility==='hidden')return false;
     const c=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!c&&(c===e||e.contains(c));};
-  const all=[...document.querySelectorAll('button')].filter(vis);
+  const all=[...document.querySelectorAll('button')].filter(vis).filter(e=>!scope||!!e.closest(scope));
   const out=members.map(alts=>{const c=all.filter(e=>hit(nm(e),alts)).sort((a,b)=>b.getBoundingClientRect().top-a.getBoundingClientRect().top);const e=c[0];if(!e)return {alts,found:false};
     const r=e.getBoundingClientRect(),s=getComputedStyle(e),n=nm(e);
     const svgs=[...e.querySelectorAll('svg')];const shapes=[];
@@ -93,12 +100,12 @@ const isStep=m=>m.shapes.some(x=>x.tag==='polygon'&&x.fill==='rgb(255, 255, 255)
 const isNav=m=>m.shapes.some(x=>x.tag==='polygon'&&_none(x.fill)&&x.stroke==='rgb(255, 255, 255)')&&m.shapes.some(x=>x.tag==='rect'&&!_none(x.fill))&&!m.shapes.some(x=>x.tag==='polyline'||(x.tag==='polygon'&&!_none(x.fill)))&&!_blue(m);
 const inRole=(m,list)=>!!list&&list.some(x=>x.endsWith('*')?m.name.startsWith(x.slice(0,-1)):m.name===x);
 L.run(async()=>{
-  for(const geo of ['kunal761','se'])for(const [skin,sstore,pro] of SKINS)for(const [key,enter,members,roles,xstore,onlyGeo] of ROWS){
+  for(const geo of ['kunal761','se'])for(const [skin,sstore,pro] of SKINS)for(const [key,enter,members,roles,xstore,onlyGeo,scope] of ROWS){
     if(ONLY.length&&!ONLY.includes(key))continue;if(onlyGeo&&onlyGeo!==geo)continue;
     const tag=(L.geoIs(geo,375,761)?'375x761':'320x568')+' '+skin+' '+key;
     const b=await L.launch(L.geoOpts({geo,name:'g172-'+key+'-'+skin+'-'+geo,pro:!!pro,store:{...sstore,...(xstore||{})}}));await b.open();let ok=true,err='';
     try{await enter(b);await b.settle(700);}catch(e){ok=false;err=e.message;}
-    const r=await b.page.evaluate(READ,[members,roles]);
+    const r=await b.page.evaluate(READ,[members,roles,scope||null]);
     const ms=r.out;
     L.say(ok&&ms.every(m=>m.found),'TC-R237a '+tag+' PRECONDITION the state is reached and every member is on screen and takes a tap ('+ms.map(m=>m.found?m.name:'MISSING '+m.alts.join('|')).join(', ')+'; skin font '+r.ac+')',{err,ms:ms.map(m=>({n:m.name||m.alts,f:m.found}))});
     const fm=ms.filter(m=>m.found);const row=fm.filter(m=>!inRole(m,roles.start));
