@@ -146,6 +146,14 @@ L.run(async()=>{
      let solved=true;try{await b.move('h5','h7',0);await b.settle(2500);}catch(e){solved=false;}
      const d2=await drill(b);const bd1=await b.board();
      L.say(solved&&!!d2&&/The queen is given up to drag the king out\./.test(d2.msg||'')&&/Kd2 is mate/.test(d2.msg||'')&&(TALL||/Edward Lasker v Thomas, London 1912\. The queen/.test(d2.msg||'')),geo+' TC-R233m the queen from h5 to h7 solves it, and the explanation written for it shows'+(TALL?'':', opening with whose move it was')+' ("'+(d2&&(d2.msg||'').slice(0,70))+'...")',d2&&d2.msg);
+     // TC-R233s [#554, his answer on Desk card 70 (1); jobs/a-brilliant-card-marks-the-move-brilliant-when-he-finds-it-with-the-reviews-cyan-double-
+     // exclamation-mark-2026-11-22]: the solved card shows the review's own Brilliant badge (!! on the cyan of GRADE_LADDER) on h7, the square
+     // the move landed on, and no praise line comes back
+     const mk=solved?await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-badge"]');if(!e)return null;const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
+       const r=e.getBoundingClientRect(),br=g.getBoundingClientRect(),sq=br.width/8;const cx=r.left+r.width*0.62-br.left,cy=r.top+r.height*0.38-br.top;
+       return {t:(e.textContent||'').trim(),bg:getComputedStyle(e).backgroundColor,file:'abcdefgh'[Math.floor(cx/sq)],rank:8-Math.floor(cy/sq),praise:/brilliant!|great job|well done/i.test(document.body.innerText||'')};}):null;
+     L.say(!!mk&&mk.t==='!!'&&mk.bg==='rgb(34, 211, 238)'&&mk.file==='h'&&(mk.rank===7||mk.rank===8),geo+' TC-R233s the solved card marks the move with the review\'s Brilliant badge: '+(mk?mk.t+' on '+mk.bg+' at '+mk.file+mk.rank:'none'),mk);
+     L.say(!!mk&&!mk.praise,geo+' TC-R233s and no praise line came back with it (his removal of 23 Sep)',mk);
      L.say(!!bd0&&!!bd1&&Math.abs(bd1.y-bd0.y)<0.5&&Math.abs(bd1.w-bd0.w)<0.5&&bd0.x>=-0.5&&bd0.x+bd0.w<=(d?d.vw:0)+0.5,geo+' TC-R233m the board did not move when the card was solved, and it is inside the screen',{bd0,bd1});
      const st=await stored(b);
      L.say(!!st&&st.n===2&&st.who===0,geo+' TC-R233m the famous moves are not his: his stored list still holds his two cards and none of theirs',st);
