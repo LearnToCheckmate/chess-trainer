@@ -2,7 +2,7 @@
 # (gates/records-gate.sh --harnesses). A fall refuses; a rise is committed with --write. Never delete a row: retire it in a commit that says why.
 # name	path	pin	note
 held-selftest	gates/held-selftest.sh	169	measured #550 item (104): 164; raised to 169 at item (135), which added section 17 (5 cases)
-verify-log-selftest	gates/verify-log-selftest.sh	137	measured #550 item (104): 137 pass 0 fail, 8 holes closed
+verify-log-selftest	gates/verify-log-selftest.sh	144	measured #550 item (104): 137 pass 0 fail, 8 holes closed; raised 137 -> 144 at #554 item 46 (seat B5, AC0-AC6: verify-log.sh reads the assertion-count verdict), measured 144 pass 0 fail
 buildnum-selftest	gates/buildnum-selftest.sh	247	measured #550 item (104): 247 pass 0 fail
 gatemanifest-selftest	gates/gatemanifest.sh	101	joined #553 (jobs/gatemanifest-selftest-is-red-on-main-23-sigpipe-sites-against-a-ceiling-of-15-2026-11-11, its undecided second clause): run as `gatemanifest.sh selftest`; measured 101 passed 0 failed, 7m46s at a 5-minute load of 3
 door:citations-selftest	gates/verify-log.sh	67	gates/door-checks.sh pin, run as `gates/verify-log.sh --citations-selftest` by the door, not by --harnesses; measured #550 round 4: 63 pass 0 fail; raised to 67 after round 5 (C22c, C22d, C24, C24b), measured 67 pass 0 fail by the lead

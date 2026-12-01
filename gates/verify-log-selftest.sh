@@ -55,6 +55,8 @@ cp "$SRC" "$TD/gates/verify-log.sh"; chmod +x "$TD/gates/verify-log.sh"
 # held-predicate.sh is the evaluator verify-log.sh's (10d) arm calls beside the register; without it every field-8
 # predicate reads NOT EVALUATED here, which is how the first draft of case F8 passed for the wrong reason [#546].
 [ -r "$HERE/held-predicate.sh" ] && cp "$HERE/held-predicate.sh" "$TD/gates/held-predicate.sh"
+[ -r "$HERE/ct-scoping-vars.sh" ] && cp "$HERE/ct-scoping-vars.sh" "$TD/gates/ct-scoping-vars.sh"   # #554 B5: verify-log.sh calls it beside itself since its CT_* scoping check; without the copy every case read REFUSED (exit 127) and this selftest went 46/91 on the lead head 88e2cf41
+mkdir -p "$TD/gates/drive"; cp "$HERE"/drive/*.js "$TD/gates/drive/" 2>/dev/null   # and ct-scoping-vars.sh derives its register from gates/drive (and regress) beside it; an empty register is a refusal (exit 2)
 VL="$TD/gates/verify-log.sh"
 
 # The bundle the fixture log says it gated. app.js in the sandbox is fabricated to have exactly that md5 is NOT
@@ -282,6 +284,7 @@ mkdir -p "$OM/gates" "$OM/logs"
 cp "$VL" "$OM/gates/verify-log.sh"; chmod +x "$OM/gates/verify-log.sh"
 cp "$TD/app.js" "$OM/app.js"          # same bytes, so DISKMD5 and --this-bundle mean the same thing here
 for f in gate-manifest.tsv held-trees.tsv; do [ -r "$TD/gates/$f" ] && cp "$TD/gates/$f" "$OM/gates/$f"; done
+[ -r "$TD/gates/ct-scoping-vars.sh" ] && cp "$TD/gates/ct-scoping-vars.sh" "$OM/gates/"; [ -d "$TD/gates/drive" ] && cp -r "$TD/gates/drive" "$OM/gates/"   # #554 B5: the CT_* scoping check needs these beside verify-log.sh here too
 git init -q "$OM" 2>/dev/null
 git -C "$OM" config user.email selftest@example.com; git -C "$OM" config user.name selftest
 git -C "$OM" symbolic-ref HEAD refs/heads/main 2>/dev/null
@@ -604,6 +607,7 @@ SK="$TD/suite"; mkdir -p "$SK/gates/regress" "$SK/logs"
 cp "$SRC" "$SK/gates/verify-log.sh"; chmod +x "$SK/gates/verify-log.sh"
 [ -r "$HERE/gate-manifest.tsv" ] && cp "$HERE/gate-manifest.tsv" "$SK/gates/gate-manifest.tsv"
 [ -r "$HERE/held-trees.tsv" ] && cp "$HERE/held-trees.tsv" "$SK/gates/held-trees.tsv"
+[ -r "$HERE/ct-scoping-vars.sh" ] && cp "$HERE/ct-scoping-vars.sh" "$SK/gates/ct-scoping-vars.sh"; mkdir -p "$SK/gates/drive"; cp "$HERE"/drive/*.js "$SK/gates/drive/" 2>/dev/null   # #554 B5: as for TD above
 cp "$TD/app.js" "$SK/app.js"
 printf '// a one-assertion gate for the --this-suite cases\nL.say("J fixture", true);\n' > "$SK/gates/regress/01-selftest-gate.js"
 printf '#!/usr/bin/env bash\n# a stand-in gates.sh; never executed by these cases\n' > "$SK/gates/gates.sh"
@@ -835,6 +839,22 @@ if [ -r "$FRREAL" ] && [ -n "$FRSEED" ] && grep -q "^gate manifest: $FRF require
   ckmsg "FR12 a #549 log whose manifest line LACKS the floor fields is REFUSED - #549's own push log is in the era [A5-R5]" 1 "carries no 'N floor, <hex> reqset' fields" "$VL" "$FRDIR/era549-short.log" '#549'
   ckmsg "FR13 and a #549 log that carries the fields with no token is refused by arm 3, not by the era"             1 'required-set digest not verified' "$VL" "$FRDIR/era549-fields-notoken.log" '#549'
   ckmsg "FR14 and a #549 log that carries the fields and the VERIFIED token is ACCEPTED (the era does not over-refuse)" 0 'is affirmatively logged as VERIFIED' "$VL" "$FRDIR/era549-ok.log" '#549'
+  # AC [#554 item 46, seat B5; jobs/a-deleted-assertion-inside-a-gate-is-invisible-in-a-green-run-2026-10-10 (c)]: verify-log.sh reads the
+  # assertion-count ratchet's verdict line. Built on FR0's accepted 548d copy, which carries the clean line after its last gate section.
+  ACDIR="$TD/ac"; mkdir -p "$ACDIR"
+  grep -v '^assertion counts: no gate below its pin' "$FRDIR/ok.log" > "$ACDIR/gone.log"
+  sed 's/^assertion counts: no gate below its pin.*/ASSERTION COUNT FELL - a gate emitted fewer assertions than gates\/assertion-counts.tsv pins/' "$FRDIR/ok.log" > "$ACDIR/fell.log"
+  sed 's/^assertion counts: no gate below its pin.*/ASSERTION COUNT NOT CHECKED - gates\/assertion-counts.tsv is absent/' "$FRDIR/ok.log" > "$ACDIR/nc.log"
+  awk '/^assertion counts: no gate below its pin/{print; print "ASSERTION COUNT FELL - a second verdict"; next}1' "$FRDIR/ok.log" > "$ACDIR/two.log"
+  { L1="$(grep -m1 '^assertion counts: no gate below its pin' "$FRDIR/ok.log")"; awk -v l="$L1" 'NR==1{print; print l; next} /^assertion counts: no gate below its pin/{next} 1' "$FRDIR/ok.log"; } > "$ACDIR/above.log"
+  grep -v '^assertion counts: no gate below its pin' "$FRDIR/ok.log" | sed 's/#548/#544/g' > "$ACDIR/old544.log"
+  ckmsg "AC0 the accepted 548d copy REPORTS its assertion-count verdict"                                              0 'assertion counts: no gate below its pin' "$VL" "$FRDIR/ok.log" '#548'
+  ckmsg "AC1 a #548 log with the assertion-count verdict line DELETED is REFUSED"                                     1 'REFUSED (assertion counts)' "$VL" "$ACDIR/gone.log" '#548'
+  ckmsg "AC2 a log carrying GATES GREEN beside ASSERTION COUNT FELL is REFUSED"                                       1 'REFUSED (assertion counts)' "$VL" "$ACDIR/fell.log" '#548'
+  ckmsg "AC3 a log carrying GATES GREEN beside ASSERTION COUNT NOT CHECKED is REFUSED"                                1 'REFUSED (assertion counts)' "$VL" "$ACDIR/nc.log" '#548'
+  ckmsg "AC4 a log carrying the clean line AND a FELL line (two verdicts) is REFUSED"                                 1 'two verdicts' "$VL" "$ACDIR/two.log" '#548'
+  ckmsg "AC5 a clean verdict ABOVE the last gate section is REFUSED (it did not count that section)"                  1 'ABOVE its last gate section' "$VL" "$ACDIR/above.log" '#548'
+  ckmsg "AC6 a #544 log with no verdict is NOT refused for it - reported NOT CHECKED (the era starts at #545)"         0 'assertion counts: NOT CHECKED' "$VL" "$ACDIR/old544.log" '#544'
   rm -f "$TD/gates/gate-required-floor.tsv"
   ckmsg "FR9 with NO register on the tree, a log carrying a floor is REFUSED, not passed on arm 1 alone"            1 'is not on this tree' "$VL" "$FRDIR/ok.log" '#548'
 else
