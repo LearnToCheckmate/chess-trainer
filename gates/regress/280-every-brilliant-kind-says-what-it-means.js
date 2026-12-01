@@ -24,7 +24,7 @@
 //     assertion, fixed by dealing a famous card with the kind it was chosen under (_kind).
 // CONTROL-RECORD: e061f3e4 2026-12-01 total=14 red=9 scope=trial:c86583298fcd how=#554 n108: the tree before (no BRIL_KIND_MEANING, no meaning line, no kind line on the card), CT_SRC its chess.jsx - TC-R468a and, at both phones, both TC-R468b, TC-R468c and TC-R468d red; the denominators and zero errors green. The fix 14/0 (trial f620bea74335); gate 168 69/0 on it
 // CONTROL-RECORD: 06493e72 2026-12-01 total=14 red=4 scope=trial:3ab0248aac2d how=#554 n108: the first draft (the line under the shelf's chips, every picked kind) - both TC-R468b last-kind lines and both TC-R468c red (the line at 716-753 below the Practice button at 697 at kunal761, 493-548 at se)
-// CONTROL-RECORD: 1c58db90 2026-12-01 total=16 red=4 scope=trial:f76d8daf2c82 how=#554 n108, his q5 answer (1 Dec, 'Keep only on the solved card'): the tree before taking the sheet line out - both TC-R468b answer lines and both TC-R468c lines red (the sheet showed King hunt's, then Deflection's sentence); the fix 16/0 (trial 6cf4075f225d)
+// CONTROL-RECORD: 7cca42eb 2026-12-01 total=16 red=4 scope=trial:f76d8daf2c82 how=#554 n108, his q5 answer (1 Dec, 'Keep only on the solved card'): the tree before taking the sheet line out - both TC-R468b answer lines and both TC-R468c lines red (the sheet showed King hunt's, then Deflection's sentence); the fix 16/0 (trial 6cf4075f225d) (the gate as run is 7cca42eb; the control tree 1c58db90)
 const L=require('../lib');const E=require('../engine-extract.js');
 const MEAN=E.BRIL_KIND_MEANING||{},NAME=E.BRIL_KIND_NAME||{};
 L.run(async()=>{
