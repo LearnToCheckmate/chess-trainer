@@ -178,7 +178,7 @@ const verdictSeen=(b,lead)=>b.page.evaluate((lead)=>{
 // Returns {src, painted, text, clip} so a failure prints how many characters were lost and where the cut was.
 const hintPainted=(b)=>b.page.evaluate(()=>{
   const top=document.querySelector('[data-ct="pz-top"]')||document.body;
-  const leaves=[...top.querySelectorAll('div,span')].filter(e=>e.children.length===0&&/^\u{1F4A1}/u.test((e.innerText||'').trim()));
+  const leaves=[...top.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^\u{1F4A1}/u.test((e.innerText||'').trim()));
   const el=leaves[leaves.length-1];
   if(!el)return {ok:false,why:'no hint element under pz-top'};
   let cl={top:0,bottom:innerHeight,left:0,right:innerWidth};
@@ -187,7 +187,7 @@ const hintPainted=(b)=>b.page.evaluate(()=>{
   const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let full='',painted=0;const nodes=[];
   while(walk.nextNode())nodes.push(walk.currentNode);
   for(const n of nodes){const t=n.nodeValue||'';full+=t;
-    for(let i=0;i<t.length;i++){const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const q=r.getBoundingClientRect();
+    for(let i=0;i<t.length;i++){const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const _gp=n.parentElement&&n.parentElement.closest('[data-san-piece]');const q=_gp?_gp.getBoundingClientRect():r.getBoundingClientRect();/* #554 item 84: a move's letter is drawn as its icon (the letter is kept at font size 0), so the icon's box is that character's ink */
       if(q.width===0&&q.height===0)continue;
       if(q.top>=cl.top-0.5&&q.bottom<=cl.bottom+0.5&&q.left>=cl.left-0.5&&q.right<=cl.right+0.5)painted++;}}
   const box=el.getBoundingClientRect();
@@ -233,7 +233,7 @@ const readableVerdict=(b)=>_readable(b,'\u2717');
 const readable=(b)=>_readable(b,'\u{1F4A1}');
 const _readable=(b,lead)=>b.page.evaluate((lead)=>{
   const top=document.querySelector('[data-ct="pz-top"]')||document.body;
-  const leaves=[...top.querySelectorAll('div,span')].filter(e=>e.children.length===0&&(e.innerText||'').trim().startsWith(lead));
+  const leaves=[...top.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&(e.innerText||'').trim().startsWith(lead));
   const el=leaves[leaves.length-1];
   if(!el)return {ok:false,why:'no hint element under pz-top'};
   // the nearest ancestor that actually clips vertically - the reserved box
@@ -256,7 +256,7 @@ const _readable=(b,lead)=>b.page.evaluate((lead)=>{
     let painted=0,lastPainted=false,idx=0,total=0;
     for(const n of ns){const t=n.nodeValue||'';full+=t;total+=t.length;}
     for(const n of ns){const t=n.nodeValue||'';
-      for(let i=0;i<t.length;i++){idx++;const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const q=r.getBoundingClientRect();
+      for(let i=0;i<t.length;i++){idx++;const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const _gp=n.parentElement&&n.parentElement.closest('[data-san-piece]');const q=_gp?_gp.getBoundingClientRect():r.getBoundingClientRect();/* #554 item 84: a move's letter is drawn as its icon (the letter is kept at font size 0), so the icon's box is that character's ink */
         if(q.width===0&&q.height===0)continue;
         const inside=q.top>=cl.top-0.5&&q.bottom<=cl.bottom+0.5&&q.left>=cl.left-0.5&&q.right<=cl.right+0.5;
         if(inside){painted++;if(idx===total)lastPainted=true;}}}

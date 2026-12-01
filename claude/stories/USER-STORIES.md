@@ -3049,3 +3049,11 @@ As a player reviewing a game with the engine line on, I see the engine's best th
 - The board's width and top are unchanged. (TC-R538d)
 - A tap plays line 1; the triangles step it on and back, a note per move. (TC-R538e)
 
+### US-R262 While a move's explanation is still coming, a button shows the eval graph in its place
+*Added #554 B2, jobs/review-a-small-switch-shows-the-eval-graph-in-place-of-a-coming-explanation-2026-11-20 (his comment on Q50; q4; q12 A, 1 Dec 2026).*
+As a player reviewing a game, when a Brilliant or Great move's explanation is still coming, I can tap a graph button to see the eval graph in the explanation's box instead, and tap it again for the words; the words stay the default. The button is on the bottom row where seven buttons fit at 44 wide (364 wide and up), and in the explanation box's corner below that; it goes when the explanation is final.
+- The button is there while the explanation is coming: on the bottom row as one of seven, 44 wide or more, 6 apart (364 and up), or in the box's corner (under 364). (TC-R540a)
+- Before any tap, the words. (TC-R540b)
+- One tap: the graph in the box, the words hidden, the review not jumped. (TC-R540c)
+- Another tap: the words again. (TC-R540d)
+- Once the explanation is final, the button is gone and the row is six again. (TC-R540e)

@@ -34,7 +34,7 @@ L.run(async()=>{
      that renamed the hook and left "Loading the Stockfish engine… 3s" painted on the summary, because the old fallback looked only for the
      percentage wording. The words are what the player reads, so they are what this reads. */
   const read=()=>b.page.evaluate(()=>{const RE=/^(Loading the Stockfish engine\u2026 \d+s|\d+% \u00b7 checking every move|Checking every move\u2026 \d+%)$/;
-    const leaf=[...document.querySelectorAll('div,span,p')].find(x=>x.children.length===0&&RE.test((x.textContent||'').trim())&&x.getBoundingClientRect().height>0);
+    const leaf=[...document.querySelectorAll('div,span,p')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&RE.test((x.textContent||'').trim())&&x.getBoundingClientRect().height>0);
     if(leaf)return leaf.textContent.trim();const e=document.querySelector('[data-ct="ana-progress"]');return e?e.textContent:'';});
   const r1=started?await read():'';await b.settle(2000);const r2=started?await read():'';
   L.say(started&&held>=1&&served===0,'TC-R184a DENOMINATOR the review started and the engine worker was requested and is still being HELD ('+held+' held, '+served+' served)',{started,held,served});

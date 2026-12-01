@@ -54,12 +54,12 @@ const read=(b)=>b.page.evaluate((ROW)=>{
     return {poly:true,fill:cs.fill,stroke:cs.stroke,bar:!!e.querySelector('svg rect')};};
   const blue=[...document.querySelectorAll('[data-ct="pz-bottom"] svg *')].some(g=>{const cs=getComputedStyle(g);return [cs.fill,cs.stroke].some(c=>{const m=String(c).match(/\d+/g);if(!m)return false;const [r,gg,bb]=m.map(Number);return bb>150&&bb>r+60;});});
   // the count line, by its words
-  const cnt=[...document.querySelectorAll('span,div')].filter(e=>e.children.length===0&&/^Puzzle \d+ of \d+$/.test((e.innerText||'').trim())&&vis(e));
+  const cnt=[...document.querySelectorAll('span,div')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^Puzzle \d+ of \d+$/.test((e.innerText||'').trim())&&vis(e));
   const c=cnt[0]||null;
   const prev=btns.find(e=>nm(e)==='Previous puzzle')||null,next=btns.find(e=>nm(e)==='Next puzzle')||null;
   const g=[...document.querySelectorAll('div')].find(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||''));
   const top=document.querySelector('[data-ct="pz-top"]');
-  const leaf=top?[...top.querySelectorAll('div,span')].filter(d=>d.children.length===0&&/^(✗|✓|👁|💡|🎉)/.test((d.innerText||'').trim())):[];const m=leaf[leaf.length-1]||null;
+  const leaf=top?[...top.querySelectorAll('div,span')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^(✗|✓|👁|💡|🎉)/.test((d.innerText||'').trim())):[];const m=leaf[leaf.length-1]||null;
   const sig=g?[...g.children].slice(0,64).map(x=>{const im=x.querySelector('img');return im?(im.getAttribute('src')||'').slice(-12):'';}).join('|'):'';
   // a glow: any painted element inside a board square whose box shadow is green
   const glows=g?[...g.querySelectorAll('div')].filter(d=>{const s=getComputedStyle(d).boxShadow||'';return /rgb\(\s*(\d+),\s*(\d+),\s*(\d+)/.test(s)&&[...s.matchAll(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/g)].some(x=>+x[2]>180&&+x[2]>+x[1]+60&&+x[2]>+x[3]+40);}).map(d=>box(d)):[];

@@ -64,7 +64,7 @@ const G7=[['320x568',{w:320,h:568,safe:''}],['360x640',{w:360,h:640,safe:''}],['
 // Measurement rule 2: rects include scale(1.06); every number here is a rect-to-rect comparison inside the same
 // transformed subtree, so the scale cancels. No absolute px is claimed across subtrees.
 const solved=(b)=>b.page.evaluate(()=>{
-  const el=[...document.querySelectorAll('div')].filter(d=>/^\u{1F389}/u.test((d.innerText||'').trim())&&d.children.length===0)[0];
+  const el=[...document.querySelectorAll('div')].filter(d=>/^\u{1F389}/u.test((d.innerText||'').trim())&&(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0))[0];
   if(!el)return null;
   const box=getComputedStyle(el).position==='fixed'?el:el.parentElement;   // the RESERVED box (fixed height / maxHeight, overflow-y auto); #550 a42: on a short upright phone the explanation is its OWN box, an overlay fixed over the board, found by its mechanism (position fixed), not by its hook
   const r=el.getBoundingClientRect(), br=box.getBoundingClientRect(), st=getComputedStyle(el), bst=getComputedStyle(box);
@@ -79,6 +79,9 @@ const solved=(b)=>b.page.evaluate(()=>{
         const inside = cr.width>0 && cr.left>=br.left-0.5 && cr.right<=br.right+0.5 && cr.top>=br.top-0.5 && cr.bottom<=br.bottom+0.5;
         if(inside)painted++; else if(firstLost===null)firstLost=total;
       } return; }
+    /* #554 item 84 (his q2 pick A): a move's piece letter is drawn as the icon (span[data-san-piece]) and kept in the text at font size 0 - the
+       ICON is what is painted there, so it is measured as one character: its box inside the box */
+    if(n.nodeType===1&&n.hasAttribute&&n.hasAttribute('data-san-piece')){const cr=n.getBoundingClientRect();total++;const inside=cr.width>0&&cr.left>=br.left-0.5&&cr.right<=br.right+0.5&&cr.top>=br.top-0.5&&cr.bottom<=br.bottom+0.5;if(inside)painted++;else if(firstLost===null)firstLost=total;return;}
     for(const c of n.childNodes)walk(c); };
   walk(el);
   const cx=Math.round(Math.max(br.left,r.left)+Math.min(br.width,r.width)/2);
@@ -100,7 +103,7 @@ const solved=(b)=>b.page.evaluate(()=>{
 // mechanism the assertion ran on. textContent sees a hidden subtree. It also matches ANCESTORS of the card
 // (the wrapper's textContent starts with the same glyph), so take the CHILDLESS goal LINE and step up once.
 const goal=(b)=>b.page.evaluate(()=>{
-  const e=[...document.querySelectorAll('div')].filter(d=>/^\u{1F3AF} /u.test((d.textContent||'').trim())&&d.children.length===0)[0];
+  const e=[...document.querySelectorAll('div')].filter(d=>/^\u{1F3AF} /u.test((d.textContent||'').trim())&&(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0))[0];
   if(!e)return null; const card=e.parentElement, cr=card.getBoundingClientRect(), er=e.getBoundingClientRect();
   const cs=getComputedStyle(card);
   return {t:(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40), cardH:+cr.height.toFixed(2),
@@ -115,7 +118,7 @@ const giveable=(b)=>b.page.evaluate(()=>{
   // #428: textContent, not innerText - see goal() above. This note printed `null` on every solved state of the
   // fixed build, so the diagnostic written to let the build lane size the fix from a measurement was dead in
   // the exact state it was written for.
-  const line=[...document.querySelectorAll('div')].filter(d=>/^\u{1F3AF} /u.test((d.textContent||'').trim())&&d.children.length===0)[0];
+  const line=[...document.querySelectorAll('div')].filter(d=>/^\u{1F3AF} /u.test((d.textContent||'').trim())&&(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0))[0];
   if(!line)return null; const card=line.parentElement, cr=card.getBoundingClientRect();
   const rows=[...card.children].map(c=>({t:(c.textContent||'').replace(/\s+/g,' ').trim().slice(0,28),h:+c.getBoundingClientRect().height.toFixed(2)}));
   const st=getComputedStyle(card);
@@ -231,7 +234,7 @@ L.run(async()=>{
       // THIS job. It is jobs/pz-solved-explanation-longest-curated-still-overruns-the-new-box-2026-09-28.
       // It is also NOT a regression: on #427 this string was one nowrap line at these widths.
       try{ const capNote=await b.page.evaluate((txt)=>{
-          const el=[...document.querySelectorAll('div')].filter(d=>/^\u{1F389}/u.test((d.textContent||'').trim())&&d.children.length===0)[0];
+          const el=[...document.querySelectorAll('div')].filter(d=>/^\u{1F389}/u.test((d.textContent||'').trim())&&(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0))[0];
           if(!el)return null; const keep=el.textContent; el.textContent='\uD83C\uDF89 Solved! '+txt;
           const box=el.parentElement, br=box.getBoundingClientRect();
           let painted=0,total=0;
@@ -256,10 +259,10 @@ L.run(async()=>{
       // #root and measured the page (568 <= 568 at 320x568: a 'fits' that read the viewport). The precondition now refuses a page-sized box.
       for(const [r85in,r85txt] of [['longest',LONGEST_CURATED],['short-fit',SHORT_FIT]]){
       try{
-        const prep=await b.page.evaluate((txt)=>{const el=[...document.querySelectorAll('div')].filter(d=>/^\u{1F389}/u.test((d.textContent||'').trim())&&d.children.length===0)[0];
-          const box=(()=>{const l=[...document.querySelectorAll('div')].filter(d=>/^\u{1F389}/u.test((d.textContent||'').trim())&&d.children.length===0)[0];let x=l;while(x&&!/auto|scroll/.test(getComputedStyle(x).overflowY))x=x.parentElement;return x;})();if(!el||!box)return null;window.__r85keep=el.textContent;el.textContent='🎉 Solved! '+txt;box.scrollTop=0;box.dispatchEvent(new Event('scroll'));return {sh:box.scrollHeight,ch:box.clientHeight,ct:box.getAttribute('data-ct'),page:box.id==='root'||box===document.body||box===document.scrollingElement||box.clientHeight>=innerHeight-1};},r85txt);
+        const prep=await b.page.evaluate((txt)=>{const el=[...document.querySelectorAll('div')].filter(d=>/^\u{1F389}/u.test((d.textContent||'').trim())&&(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0))[0];
+          const box=(()=>{const l=[...document.querySelectorAll('div')].filter(d=>/^\u{1F389}/u.test((d.textContent||'').trim())&&(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0))[0];let x=l;while(x&&!/auto|scroll/.test(getComputedStyle(x).overflowY))x=x.parentElement;return x;})();if(!el||!box)return null;window.__r85keep=el.textContent;el.textContent='🎉 Solved! '+txt;box.scrollTop=0;box.dispatchEvent(new Event('scroll'));return {sh:box.scrollHeight,ch:box.clientHeight,ct:box.getAttribute('data-ct'),page:box.id==='root'||box===document.body||box===document.scrollingElement||box.clientHeight>=innerHeight-1};},r85txt);
         await b.page.waitForTimeout(250);
-        const chip=()=>b.page.evaluate(()=>{const c=document.querySelector('[data-ct="pz-verdict-more"]');const box=(()=>{const l=[...document.querySelectorAll('div')].filter(d=>/^\u{1F389}/u.test((d.textContent||'').trim())&&d.children.length===0)[0];let x=l;while(x&&!/auto|scroll/.test(getComputedStyle(x).overflowY))x=x.parentElement;return x;})();if(!c)return {on:false,st:box&&box.scrollTop};const r=c.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {on:true,inView:r.top>=0&&r.bottom<=innerHeight,self:!!h&&(h===c||c.contains(h)),cx:r.left+r.width/2,cy:r.top+r.height/2,st:box&&box.scrollTop};});
+        const chip=()=>b.page.evaluate(()=>{const c=document.querySelector('[data-ct="pz-verdict-more"]');const box=(()=>{const l=[...document.querySelectorAll('div')].filter(d=>/^\u{1F389}/u.test((d.textContent||'').trim())&&(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0))[0];let x=l;while(x&&!/auto|scroll/.test(getComputedStyle(x).overflowY))x=x.parentElement;return x;})();if(!c)return {on:false,st:box&&box.scrollTop};const r=c.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {on:true,inView:r.top>=0&&r.bottom<=innerHeight,self:!!h&&(h===c||c.contains(h)),cx:r.left+r.width/2,cy:r.top+r.height/2,st:box&&box.scrollTop};});
         if(L.say(!!prep&&!prep.page,label+' '+state+': TC-R85 PRECONDITION ['+r85in+'] the verdict box and its text node are found, and the box is the verdict\'s own scroller ('+(prep&&prep.ct)+'), not the page',prep)
            &&(r85in!=='short-fit'||L.say(prep.sh<=prep.ch+1,label+' '+state+': TC-R85 PRECONDITION [short-fit] the short input ('+SHORT_FIT.length+' chars) fits its box ('+prep.sh+' <= '+prep.ch+'), so the no-chip branch below is the one exercised',prep))){
           const c0=await chip();
@@ -273,7 +276,7 @@ L.run(async()=>{
             // cut through its glyphs at the box's bottom edge. Read from the glyphs' own rects (a Range per code point, grouped by line)
             // against the box found as the nearest scrolling ancestor, so it does not depend on the hook or the style the fix uses. On the
             // pre-fix HEAD bundle (208ec0354fc6) the sixth line straddled the edge with 12.1px of a 16px glyph row shown at 375x761.
-            const cutL=await b.page.evaluate(()=>{const el=[...document.querySelectorAll('div')].filter(d=>/^\u{1F389}/u.test((d.textContent||'').trim())&&d.children.length===0)[0];
+            const cutL=await b.page.evaluate(()=>{const el=[...document.querySelectorAll('div')].filter(d=>/^\u{1F389}/u.test((d.textContent||'').trim())&&(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0))[0];
               let box=el;while(box&&!/auto|scroll/.test(getComputedStyle(box).overflowY))box=box.parentElement;if(!el||!box||box.scrollTop>0.5)return null;
               const br=box.getBoundingClientRect(),lines={},rg=document.createRange(),n=el.firstChild;let off=0;
               for(const cp of Array.from(n.nodeValue)){rg.setStart(n,off);rg.setEnd(n,off+cp.length);off+=cp.length;if(/\s/.test(cp))continue;const c=rg.getBoundingClientRect();if(!c.width)continue;const k=Math.round(c.top);lines[k]=lines[k]||{t:+c.top.toFixed(1),b:+c.bottom.toFixed(1)};}
@@ -284,7 +287,7 @@ L.run(async()=>{
             L.say(moved&&!last.on,label+' '+state+': TC-R85 each tap scrolls the box, and once the end is reached the chip is gone ('+k+' taps)',{moved,end:last});
           }else{R85N.fit++;L.say(!c0.on,label+' '+state+': TC-R85 ['+r85in+'] the explanation fits here ('+prep.sh+' <= '+prep.ch+'), so there is no "more" chip',c0);}
         }
-        await b.page.evaluate(()=>{const el=[...document.querySelectorAll('div')].filter(d=>/^\u{1F389}/u.test((d.textContent||'').trim())&&d.children.length===0)[0];if(el&&window.__r85keep!=null)el.textContent=window.__r85keep;const box=(()=>{const l=[...document.querySelectorAll('div')].filter(d=>/^\u{1F389}/u.test((d.textContent||'').trim())&&d.children.length===0)[0];let x=l;while(x&&!/auto|scroll/.test(getComputedStyle(x).overflowY))x=x.parentElement;return x;})();if(box){box.scrollTop=0;box.dispatchEvent(new Event('scroll'));}});await b.page.waitForTimeout(200);
+        await b.page.evaluate(()=>{const el=[...document.querySelectorAll('div')].filter(d=>/^\u{1F389}/u.test((d.textContent||'').trim())&&(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0))[0];if(el&&window.__r85keep!=null)el.textContent=window.__r85keep;const box=(()=>{const l=[...document.querySelectorAll('div')].filter(d=>/^\u{1F389}/u.test((d.textContent||'').trim())&&(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0))[0];let x=l;while(x&&!/auto|scroll/.test(getComputedStyle(x).overflowY))x=x.parentElement;return x;})();if(box){box.scrollTop=0;box.dispatchEvent(new Event('scroll'));}});await b.page.waitForTimeout(200);
       }catch(e){L.say(false,label+' '+state+': TC-R85 ['+r85in+'] block threw',String(e.message).slice(0,90));}
       }
       if(/KUNAL/.test(label)&&state==='long-solved'){
@@ -392,10 +395,10 @@ L.run(async()=>{
         }
         try{await Z.tapBtn(b,/^Continue$/,800);}catch(e){}
         const r=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');if(!t)return null;
-          const leaf=[...t.querySelectorAll('div,span')].filter(d=>d.children.length===0&&/^🎉/.test((d.innerText||'').trim())).pop();if(!leaf)return null;
+          const leaf=[...t.querySelectorAll('div,span')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^🎉/.test((d.innerText||'').trim())).pop();if(!leaf)return null;
           let box=leaf;while(box&&box!==t&&!/auto|scroll|hidden/.test(getComputedStyle(box).overflowY))box=box.parentElement;if(!box)box=t;
           box.scrollTop=0;const br=box.getBoundingClientRect();const txt=leaf.textContent;const s0=txt.indexOf('\u2b06');const s1=s0>=0?txt.indexOf('!',s0):-1;
-          let ink=0,painted=0;const n=leaf.firstChild;if(s0>=0&&s1>s0&&n&&n.nodeType===3){let off=s0;for(const cp of Array.from(txt.slice(s0,s1+1))){const len=cp.length;if(!/\s/.test(cp)){ink++;const rg=document.createRange();rg.setStart(n,off);rg.setEnd(n,off+len);const cr=rg.getBoundingClientRect();if(cr.width>0&&cr.left>=br.left-0.5&&cr.right<=br.right+0.5&&cr.top>=br.top-0.5&&cr.bottom<=br.bottom+0.5)painted++;}off+=len;}}
+          let ink=0,painted=0;const n=document.createTreeWalker(leaf,NodeFilter.SHOW_TEXT).nextNode();/* #554 item 84: the leaf's first TEXT node - a verdict that prints a move is wrapped in span[data-san], so firstChild is that span; the first text node still starts at textContent's 0 */if(s0>=0&&s1>s0&&n&&n.nodeType===3&&s1<n.data.length){let off=s0;for(const cp of Array.from(txt.slice(s0,s1+1))){const len=cp.length;if(!/\s/.test(cp)){ink++;const rg=document.createRange();rg.setStart(n,off);rg.setEnd(n,off+len);const cr=rg.getBoundingClientRect();if(cr.width>0&&cr.left>=br.left-0.5&&cr.right<=br.right+0.5&&cr.top>=br.top-0.5&&cr.bottom<=br.bottom+0.5)painted++;}off+=len;}}
           return {news:s0>=0?txt.slice(s0,s1+1):null,ink,painted,hidden:Math.round((box.scrollHeight-box.clientHeight)*10)/10,head:txt.slice(0,60)};});
         L.say(!!r&&!!r.news&&r.ink>0,'TC-R58 '+label+' DENOMINATOR the verdict carries the rank-up announcement and it has ink to count ('+(r&&r.ink)+' code points)',r);
         L.say(!!r&&r.ink>0&&r.painted===r.ink,'TC-R58 '+label+' every ink code point of the rank-up announcement is painted inside the verdict box ('+(r&&r.painted)+' of '+(r&&r.ink)+') - the news is not the part the box cuts',r);

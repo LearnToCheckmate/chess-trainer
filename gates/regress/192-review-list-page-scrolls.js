@@ -62,7 +62,7 @@ function read(){
   if(imp===root)imp=null;
   const nb=[...document.querySelectorAll('input')].find(e=>(e.placeholder==='Player name'||e.getAttribute('aria-label')==='Filter by player name')&&e.getBoundingClientRect().width>0);
   const line=nb?nb.parentElement:null;
-  const cnt=[...document.querySelectorAll('span')].find(e=>e.children.length===0&&/^\d+ (loaded|of \d+)$/.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>0);
+  const cnt=[...document.querySelectorAll('span')].find(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^\d+ (loaded|of \d+)$/.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>0);
   const title=[...document.querySelectorAll('textarea')].find(e=>e.placeholder==='Paste a PGN here'&&e.getBoundingClientRect().width>0);   /* the PGN box, near the top at every size (a sideways phone has no 'Game review' row) */
   const more=[...document.querySelectorAll('button')].find(e=>e.getAttribute('data-ct')==='glist-more'||/^Show \d+ more|more games/i.test((e.innerText||'').trim()));
   const chip=document.querySelector('[data-ct="gf-bril"]');

@@ -71,7 +71,7 @@ L.run(async()=>{
     // painted page, the hook rev-noengine (added in this gate's own build) as a fallback only. Keyed on the hook alone this absence line read
     // "absent" on any bundle that showed the notice under another name - the #432 costume.
     const r=await b.page.evaluate(()=>{const re=/Stockfish engine (could not load|did not load in time)|quick review without it/;
-      const byText=[...document.querySelectorAll('body *')].some(x=>x.children.length===0&&re.test(x.textContent||'')&&x.getBoundingClientRect().height>0);
+      const byText=[...document.querySelectorAll('body *')].some(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&re.test(x.textContent||'')&&x.getBoundingClientRect().height>0);
       return {p:window.__ctReview&&window.__ctReview.engine&&window.__ctReview.engine.path,n:byText||!!document.querySelector('[data-ct="rev-noengine"]'),byText};});
     L.say(ok&&r.p&&r.p!=='builtin'&&!r.n,'TC-R222c with Stockfish working the summary carries no "without Stockfish" notice (engine path "'+r.p+'", notice '+(r.n?'shown':'absent')+')',r);
     L.say(b.errs.length===0,'TC-R222 zero app errors (engine)',b.errs.slice(0,3));await b.close();

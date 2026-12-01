@@ -1234,7 +1234,7 @@ L.run(async()=>{
       askW:[...document.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();return r.width>0&&r.height>0&&/^\s*(\u21bb DRIVES ITSELF|\u261e YOUR TAPS)/m.test(x.innerText||'');}).length,
       states:document.querySelectorAll('button[data-ct="state-card"]').length,
       play:[...document.querySelectorAll('button')].map(x=>(x.innerText||'').replace(/\s+/g,' ').trim()).filter(t=>/^Play( all \d+)? \(screen-record this\)$/.test(t)),
-      empty:[...document.querySelectorAll('div')].filter(d=>d.children.length===0&&/^Nothing needed right now\./.test((d.innerText||'').trim())).map(d=>{const r=d.getBoundingClientRect();return {t:(d.innerText||'').trim().slice(0,60),h:Math.round(r.height),top:Math.round(r.top),vh:innerHeight};})}));
+      empty:[...document.querySelectorAll('div')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^Nothing needed right now\./.test((d.innerText||'').trim())).map(d=>{const r=d.getBoundingClientRect();return {t:(d.innerText||'').trim().slice(0,60),h:Math.round(r.height),top:Math.round(r.top),vh:innerHeight};})}));
     L.say(q.states>=4,'Q '+qlab+': PRECONDITION the gallery opened - '+q.states+' harness state cards are on screen, so what follows is read off a rendered gallery',q);
     L.say(q.asks===wantAsks&&q.askW===wantAsks,'Q '+qlab+': the ask queue holds exactly '+wantAsks+' card(s) (by hook '+q.asks+', by their mode badges '+q.askW+')',q);
     /* TC-GL-005 [#548, item (10)]: the EMPTY queue says so in words. The sentence has been in chess.jsx since #167 (search

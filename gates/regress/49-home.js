@@ -884,7 +884,7 @@ if(blk('F')){
   const b=await launch({geo:'kunal730',name:'home-f-coachtap'});await b.open();await H.states['home'](b);
   await TAP(b,/^🎓/,2200);
   // RE-KEYED to the new value [#554 job 28, q28 pick A]: the coach line opens the coach's plan SHEET over Home (it went straight to the lesson it recommended). Gate 248 owns the route; here: the sheet is up and the lesson is NOT.
-  const yc=await b.page.evaluate(()=>{const vis=(e)=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight;};const leaf=(re)=>[...document.querySelectorAll('div,span')].find(e=>e.children.length===0&&re.test((e.textContent||'').trim())&&vis(e));
+  const yc=await b.page.evaluate(()=>{const vis=(e)=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight;};const leaf=(re)=>[...document.querySelectorAll('div,span')].find(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&re.test((e.textContent||'').trim())&&vis(e));
     return {sheet:!!leaf(/^Your coach$/)&&!!leaf(/^Today's plan$/),lesson:!!document.querySelector('[data-ct="lesson-note"]')};});
   L.say(yc.sheet&&!yc.lesson,
     '375x730: TC-HM-049 the coach line opens the coach\'s plan sheet over Home (Your coach, Today\'s plan) and does not take the player to a lesson - q28 pick A; it went straight to the lesson it recommended until #554',yc);

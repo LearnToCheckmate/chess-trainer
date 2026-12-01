@@ -341,7 +341,7 @@ L.run(async()=>{
   const FB='rnbqk2r/pppp1ppp/5n2/2b1p3/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 0 4';
   const b6=await L.launch({geo:'kunal761',name:'scan-orient',store:{ct_pool:'3'}});await b6.open();
   const orient=async(payloads)=>{ await P.states['setup'](b6); await b6.settle(200); await signIn(b6); await b6.settle(250); await stub(b6,'seq',payloads); await feed(b6,FILE2); await b6.settle(1200);
-    return {calls:await b6.page.evaluate(()=>window.__scan.calls.slice()),ask:await b6.page.evaluate(()=>{const e=(()=>{const l=[...document.querySelectorAll('body *')].find(x=>x.children.length===0&&/^Which side of the board was the camera on\?$/.test((x.textContent||'').trim())&&x.getBoundingClientRect().height>0);return (l&&l.parentElement)||document.querySelector('[data-ct="scan-ask"]');})();return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;}),txt:await screenText(b6),m:await msg(b6)}; };
+    return {calls:await b6.page.evaluate(()=>window.__scan.calls.slice()),ask:await b6.page.evaluate(()=>{const e=(()=>{const l=[...document.querySelectorAll('body *')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/^Which side of the board was the camera on\?$/.test((x.textContent||'').trim())&&x.getBoundingClientRect().height>0);return (l&&l.parentElement)||document.querySelector('[data-ct="scan-ask"]');})();return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;}),txt:await screenText(b6),m:await msg(b6)}; };
   /* batch 13 (jobs/scan-check-the-board-first-then-who-moves-and-which-side-then-play-or-analyze-2026-11-18): a reading that is TAKEN no longer lands on
      the New Game sheet with a side chosen. It opens Check the board, turned the way the photo shows it, so 'landed' is that screen with its
      line, and which reading was taken is read off its painted board (gates/drive/scan.js check(): the placement, and the square painted
@@ -358,7 +358,7 @@ L.run(async()=>{
   const b7=await L.launch({geo:'kunal761',name:'scan-orient2',store:{ct_pool:'3'}});await b7.open();
   await P.states['setup'](b7); await b7.settle(200); await signIn(b7); await b7.settle(250);
   await stub(b7,'seq',[{fen:FA,ok:true},{fen:FB,ok:true}]); await feed(b7,FILE2); await b7.settle(1200);
-  const ask2=await b7.page.evaluate(()=>{const e=(()=>{const l=[...document.querySelectorAll('body *')].find(x=>x.children.length===0&&/^Which side of the board was the camera on\?$/.test((x.textContent||'').trim())&&x.getBoundingClientRect().height>0);return (l&&l.parentElement)||document.querySelector('[data-ct="scan-ask"]');})();if(!e)return null;const bt=[...e.querySelectorAll('button')].map(x=>{const r=x.getBoundingClientRect();return {t:(x.innerText||'').trim(),h:Math.round(r.height*100)/100,r:Math.round(r.right*100)/100};});return {t:(e.innerText||'').replace(/\s+/g,' ').trim(),bt,vw:innerWidth};});
+  const ask2=await b7.page.evaluate(()=>{const e=(()=>{const l=[...document.querySelectorAll('body *')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/^Which side of the board was the camera on\?$/.test((x.textContent||'').trim())&&x.getBoundingClientRect().height>0);return (l&&l.parentElement)||document.querySelector('[data-ct="scan-ask"]');})();if(!e)return null;const bt=[...e.querySelectorAll('button')].map(x=>{const r=x.getBoundingClientRect();return {t:(x.innerText||'').trim(),h:Math.round(r.height*100)/100,r:Math.round(r.right*100)/100};});return {t:(e.innerText||'').replace(/\s+/g,' ').trim(),bt,vw:innerWidth};});
   const t2=await screenText(b7);
   L.say(!!ask2&&/Which side of the board was the camera on\?/.test(ask2.t),'TC-SC-041 when the two readings DISAGREE the player is ASKED which side of the board the camera was on',ask2&&ask2.t);
   L.say(!landed(t2),'TC-SC-042 ... and NEITHER reading has been set up behind the question - the mirror is not taken silently, which is the defect the job exists for',{landed:landed(t2)});
@@ -366,7 +366,7 @@ L.run(async()=>{
   /* #550 #432 sweep round 5: the three Black's side taps find the button by its words, the scan-side-b hook (#549, added with this gate) as
      fallback only; TC-SC-044, -047 and -049 then read the landed position off the screen */
   await b7.page.locator('button',{hasText:/^Black's side$/}).or(b7.page.locator('[data-ct="scan-side-b"]')).first().click().catch(()=>{}); await b7.settle(900);
-  const t3=await screenText(b7); const ask3=await b7.page.evaluate(()=>!!(()=>{const l=[...document.querySelectorAll('body *')].find(x=>x.children.length===0&&/^Which side of the board was the camera on\?$/.test((x.textContent||'').trim())&&x.getBoundingClientRect().height>0);return (l&&l.parentElement)||document.querySelector('[data-ct="scan-ask"]');})());
+  const t3=await screenText(b7); const ask3=await b7.page.evaluate(()=>!!(()=>{const l=[...document.querySelectorAll('body *')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/^Which side of the board was the camera on\?$/.test((x.textContent||'').trim())&&x.getBoundingClientRect().height>0);return (l&&l.parentElement)||document.querySelector('[data-ct="scan-ask"]');})());
   const k3=await SC.check(b7);
   L.say(landed(t3)&&!!k3&&k3.placement===FB.split(' ')[0]&&k3.bottomLeft==='h8','TC-SC-044 answering Black\'s side takes reading B - the one from the turned photo - to Check the board, shown with Black at the bottom as the photo has it (was: set up on the New Game sheet with its side to move chosen)',{landed:landed(t3),placement:k3&&k3.placement,bottomLeft:k3&&k3.bottomLeft});
   L.say(ask3===false,'TC-SC-045 ... and the question is gone once it is answered',ask3);
@@ -375,7 +375,7 @@ L.run(async()=>{
   const b8=await L.launch({geo:'kunal761',name:'scan-orient3',store:{ct_pool:'3'}});await b8.open();
   await P.states['setup'](b8); await b8.settle(200); await signIn(b8); await b8.settle(250);
   await stub(b8,'seq',[{fen:FA,ok:true},{fen:null,ok:false,reason:'glare on the far ranks'}]); await feed(b8,FILE2); await b8.settle(1200);
-  const ask4=await b8.page.evaluate(()=>{const e=(()=>{const l=[...document.querySelectorAll('body *')].find(x=>x.children.length===0&&/^Which side of the board was the camera on\?$/.test((x.textContent||'').trim())&&x.getBoundingClientRect().height>0);return (l&&l.parentElement)||document.querySelector('[data-ct="scan-ask"]');})();return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
+  const ask4=await b8.page.evaluate(()=>{const e=(()=>{const l=[...document.querySelectorAll('body *')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/^Which side of the board was the camera on\?$/.test((x.textContent||'').trim())&&x.getBoundingClientRect().height>0);return (l&&l.parentElement)||document.querySelector('[data-ct="scan-ask"]');})();return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
   L.say(!!ask4&&!landed(await screenText(b8)),'TC-SC-046 when only ONE of the two readings reads, the orientation is still unchecked, so the player is still asked rather than given that reading',ask4);
   await b8.page.locator('button',{hasText:/^Black's side$/}).or(b8.page.locator('[data-ct="scan-side-b"]')).first().click().catch(()=>{}); await b8.settle(900);
   const t5=await screenText(b8);
@@ -385,7 +385,7 @@ L.run(async()=>{
   const b9=await L.launch({geo:'kunal761',name:'scan-orient4',store:{ct_pool:'3'}});await b9.open();
   await P.states['setup'](b9); await b9.settle(200); await signIn(b9); await b9.settle(250);
   await stub(b9,'seq',[{fen:null,ok:false,reason:'a hand is covering the bottom two ranks'},{fen:null,ok:false,reason:'glare'}]); await feed(b9,FILE2); await b9.settle(1200);
-  const m9=await msg(b9), a9=await b9.page.evaluate(()=>!!(()=>{const l=[...document.querySelectorAll('body *')].find(x=>x.children.length===0&&/^Which side of the board was the camera on\?$/.test((x.textContent||'').trim())&&x.getBoundingClientRect().height>0);return (l&&l.parentElement)||document.querySelector('[data-ct="scan-ask"]');})());
+  const m9=await msg(b9), a9=await b9.page.evaluate(()=>!!(()=>{const l=[...document.querySelectorAll('body *')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/^Which side of the board was the camera on\?$/.test((x.textContent||'').trim())&&x.getBoundingClientRect().height>0);return (l&&l.parentElement)||document.querySelector('[data-ct="scan-ask"]');})());
   L.say(!!m9&&m9.indexOf('a hand is covering')>=0&&a9===false,'TC-SC-048 when NEITHER reading reads, the refusal shown is reading A\'s reason and no question is asked',{m:m9,ask:a9});
   await b9.shot('scan-client-orient-refused');
   await b9.close();
@@ -396,7 +396,7 @@ L.run(async()=>{
   await P.states['setup'](b10); await b10.settle(200); await signIn(b10); await b10.settle(250);
   await stub(b10,'seq',[{reject:{code:'functions/internal',message:'INTERNAL'}},{fen:FB,ok:true}]); await feed(b10,FILE2); await b10.settle(1200);
   const c10=await b10.page.evaluate(()=>window.__scan.calls.length);
-  const m10=await msg(b10), a10=await b10.page.evaluate(()=>{const e=(()=>{const l=[...document.querySelectorAll('body *')].find(x=>x.children.length===0&&/^Which side of the board was the camera on\?$/.test((x.textContent||'').trim())&&x.getBoundingClientRect().height>0);return (l&&l.parentElement)||document.querySelector('[data-ct="scan-ask"]');})();return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
+  const m10=await msg(b10), a10=await b10.page.evaluate(()=>{const e=(()=>{const l=[...document.querySelectorAll('body *')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/^Which side of the board was the camera on\?$/.test((x.textContent||'').trim())&&x.getBoundingClientRect().height>0);return (l&&l.parentElement)||document.querySelector('[data-ct="scan-ask"]');})();return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
   if(L.say(c10===2,'TC-SC-049 PRECONDITION the photo made both calls, so call A\'s rejection and call B\'s reading both came back ('+c10+')',c10)){
     L.say(!!a10&&/Which side of the board was the camera on\?/.test(a10)&&!m10,'TC-SC-049 when call A REJECTS but call B reads, the scan is not refused: no error message, and the player is asked which side the camera was on',{ask:a10,m:m10});
     await b10.page.locator('button',{hasText:/^Black's side$/}).or(b10.page.locator('[data-ct="scan-side-b"]')).first().click().catch(()=>{}); await b10.settle(900);

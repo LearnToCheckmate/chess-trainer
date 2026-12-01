@@ -362,7 +362,7 @@ async function READ(b){
     const emptyEl=document.querySelector('[data-ct="glist-empty"]')||
       [...document.querySelectorAll('div')].find(x=>x.children.length<=1&&/no games match/i.test(txt(x)||''));
     const ungEl=document.querySelector('[data-ct="glist-ungraded"]')||
-      [...document.querySelectorAll('div')].find(x=>x.children.length===0&&/graded \d+ of (?:the )?\d+/i.test(txt(x)||''));
+      [...document.querySelectorAll('div')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/graded \d+ of (?:the )?\d+/i.test(txt(x)||''));
     // #507 THE DENOMINATOR IS PARSED THROUGH BOTH TEMPLATES. The coverage sentence now names its own set when
     // the list is narrowed ("of the 4 games this filter is looking at") and keeps the bare form when it is
     // not ("of 7 so far"). `(?:the )?` is what lets ONE instrument read the shipped bundle and the fix, which
@@ -1683,7 +1683,7 @@ function mkTap(b,READ){
     const gs={};for(let i=0;i<N;i++)gs['g'+i]={src:'cc',bril:0};
     const b=await L.launch({geo:'se',name:'I2-narrow-'+N,store:{ct_gamestats:gs}});await b.open();await b.tile('Review');await b.settle(800);
     const q=await b.page.evaluate((N)=>{const btn=[...document.querySelectorAll('button')].find(x=>new RegExp('\\b'+N+' reviewed\\s*·\\s*\\d+ solved').test((x.innerText||'').replace(/\s+/g,' ')));if(!btn)return {found:false,vw:innerWidth};
-      const e=[...btn.querySelectorAll('span,div')].find(x=>x.children.length===0&&new RegExp('^'+N+' reviewed').test((x.textContent||'').trim()));if(!e)return {found:true,leaf:false};
+      const e=[...btn.querySelectorAll('span,div')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&new RegExp('^'+N+' reviewed').test((x.textContent||'').trim()));if(!e)return {found:true,leaf:false};
       const rg=document.createRange();rg.selectNodeContents(e);const tops=new Set([...rg.getClientRects()].filter(r=>r.width>0).map(r=>Math.round(r.top)));
       const lh=parseFloat(getComputedStyle(e).lineHeight)||e.getBoundingClientRect().height;
       return {found:true,leaf:true,vw:innerWidth,t:e.textContent,sw:e.scrollWidth,cw:e.clientWidth,lines:tops.size,h:Math.round(e.getBoundingClientRect().height*10)/10,lh,btnH:Math.round(btn.getBoundingClientRect().height*10)/10};},N);

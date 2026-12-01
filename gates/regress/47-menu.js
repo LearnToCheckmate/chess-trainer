@@ -116,6 +116,7 @@
 // CONTROL-RECORD: d766f3f 2026-11-14 total=29 red=1 scope=env:CT_BLK=F,trial:0cb1d9d44e51 how=(record re-cited by the lead from e324617 to d766f3f, the commit whose gate carries the assertions the control ran; the trial md5 names the bundle) #550 helper B (jobs/pages-that-scroll-must-fit-on-one-screen-2026-11-11, AUD-H12): TC-MN-032 re-keyed to expect the piece chips ON screen at rest at 730 tall and over, run on the tip before the Look card was fitted (e324617, built as c0) - TC-MN-032 375x730 red (chips at rest 692..759 of 730); the rest of block F green. On p1 (0348366e60d8) 29 of 29 green
 // CONTROL-RECORD: b99cd85 2026-11-14 total=23 red=3 scope=env:CT_BLK=Y,trial:41966c2c022b how=#550 helper app A, jobs/landscape-menu-sheet-cannot-be-dismissed-by-an-outside-tap-2026-09-30 (whatIsLeft: 'its negative control ... a sheet a finger cannot scroll'): the menu sheet's overflowY auto -> hidden - TC-MN-052b red on the game-over sheet at 730x375 (9 of 27 controls reached in 2 drags; the Game setup pills, Look and feel, Coach look ... missed), with TC-MN-052's first-drag precondition (0px) and Home reach (8 of 15) red beside it; the tree's bundle 92b13a5b8746 reads 23/0 on CT_BLK=Y (27 of 27 reached in 8 drags)
 // CONTROL-RECORD: 560561a 2026-11-14 total=53 red=24 scope=env:CT_BLK=T,trial:455519f81b63 how=#550 helper app A, FMT-A-11: the tree before the tap areas (560561a's own bundle) - TC-MN-056 tap-area and 44-edge lines red for Sign in (40.5), Coach look (32.5), Sound, Evaluation graph, Layout readout and Layout overlay (37.5) at 375x761 and 320x568 (24 lines); a second trial 87152f074756 (Coach look given ct-hitv, a 54 area over its neighbours) reds the three own-box lines alone (50 pass 3 fail); the fix's bundle 9d44bba256e6 reads 53/0 on CT_BLK=T and the whole gate 271 pass 0 fail
+// CONTROL-RECORD: c348e80f 2026-12-01 total=17 red=1 scope=env:CT_BLK=C,trial:e55c2199af5d how=#554 his q14 re-pin of TC-MN-015: THE TREE BEFORE THE THREE-WAY GRAPH ROW (f153fdbb's chess.jsx; the gate as run is c348e80f) - TC-MN-015 red (the row reads ON, OFF), the other 16 of block C green. The setting 17/0 (trial 1fa4395cfac5)
 // CONTROL-RECORD: 7aeed0e 2026-10-29 total=10 red=1 scope=trial:c06079358221 how=CT_BLK=E only: the bar above the board ignores ct_hideEval, so TC-MN-045's bar-above line reddens alone while TC-MN-022 and TC-MN-023 stay green [#545 item (36)]
 // CONTROL-RECORD: c004673 2026-11-14 total=25 red=8 scope=env:CT_BLK=L,trial:7a1ff10f131c how=#550 helper app A, jobs/menu-legal-links-are-40-tall-under-the-44-minimum-2026-11-14 (TC-MN-057): 54e83e1's own bundle - every legal link's tap 40 to 41 at both geometries, so all eight tap lines red; the fix's bundle 18fc831bbbac 25/0
 // CONTROL-RECORD: c004673 2026-11-14 total=25 red=1 scope=env:CT_BLK=L,trial:24be0eba06c0 how=#550 helper app A, TC-MN-057's second control: ct-hit44 on the links but no 4px between the two rows at 320x568 - Terms (row one, over Delete account) keeps a 40 tap, red; everything else green
@@ -226,7 +227,7 @@ const MORE=(b)=>FOLD(b,'menu-foot');
 const EVSEG=(b)=>b.page.evaluate(()=>{const r=document.querySelector('[data-ct="menu-evalbar"]');if(!r)return null;const on=[...r.querySelectorAll('button[aria-pressed="true"]')].map(x=>x.getAttribute('data-ct').replace('menu-evalbar-',''));return on.length===1?on[0]:on.join('+')||'none';});
 const LS=(b,k)=>b.page.evaluate((k)=>{try{return localStorage.getItem(k);}catch(e){return 'THREW';}},k);
 const HEADS=(b)=>b.page.evaluate(()=>{const s=document.querySelector('[data-ct="menu-sheet"]');if(!s)return null;
-  return [...s.querySelectorAll('div')].filter(x=>x.children.length===0&&/^[A-Z][A-Z ]{3,}$/.test((x.innerText||'').trim()))
+  return [...s.querySelectorAll('div')].filter(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/^[A-Z][A-Z ]{3,}$/.test((x.innerText||'').trim()))
     .map(x=>x.innerText.trim());});
 // "Board colors · <name>" in the menu, "BOARD COLOURS · <name>" in the Look sheet (textTransform:uppercase
 // reaches innerText in Chromium). Matched case-insensitively ON PURPOSE - the two spellings are a real
@@ -365,7 +366,7 @@ if(blk('C')){
     // #550 jobs/build-menu-one-screen: 'Evaluation bar' and 'Eval bar sits' are ONE row now (TC-MN-012/014 below, by segment), and
     // 'Cell depth & texture' lives on the Look screen only (TC-MN-013 below). The Evaluation graph and Layout overlay rows sit behind
     // the foot line, which MORE() opens before the sweep.
-    ['Evaluation graph',             'ct_evalgraph', 'ON','OFF',                       '1','0',  'TC-MN-015'],   // #547 item (56): ON by default now, so its first tap turns it OFF. #550 wording check TXT-08: renamed from 'Eval graph in the player bars' ('ON · try it in Review' / 'OFF · option C')
+    // #554 his q14 (card 112): the Evaluation graph row is THREE-way now (Full, Half, Off), asserted as TC-MN-015 below the loop.
     ['Layout overlay',               'ct_layoutgrid','OFF','drawn on screen',          '0','1',  'TC-MN-016'],
   ];
   const b=await L.launch({geo:'kunal730',name:'mn-c'});await b.open();
@@ -381,6 +382,12 @@ if(blk('C')){
       '375x730: '+tc+' "'+label+'" reads "'+offTxt+'" at its default, one tap makes it "'+onTxt+'" and writes '+key+'='+onLS+', and a second tap puts both back. The stored string is what matters: it is what Play, Review and Puzzles read on their next render',
       {row:[r0&&r0.value,r1&&r1.value,r2&&r2.value],ls:[ls0,ls1,ls2]});
   }
+  // TC-MN-015 [#554 re-pin, his q14: "a setting so each player chooses the graph's size: full, half or none"]: the Evaluation graph row
+  // steps Full -> Half -> Off -> Full. ct_graphsize holds the size; ct_evalgraph (synced to an account, gate 145) follows on/off.
+  {const st=[];for(let i=0;i<4;i++){const r=await ROW(b,'Evaluation graph');st.push([r&&r.value,await LS(b,'ct_graphsize'),await LS(b,'ct_evalgraph')]);if(i<3)await TAP(b,'Evaluation graph',300);}
+    const want=[['FULL','full','1'],['HALF','half','1'],['OFF','none','0'],['FULL','full','1']];
+    L.say(JSON.stringify(st)===JSON.stringify(want),
+      '375x730: TC-MN-015 "Evaluation graph" reads "FULL" at its default, one tap makes it "HALF" (ct_graphsize=half, ct_evalgraph stays 1), a second "OFF" (none, ct_evalgraph=0), and a third puts it back to "FULL"',st);}
   // Layout readout is the one switch with NO persisted key - it is deliberately per-session (chess.jsx has no
   // effect writing it), so it is asserted as such rather than being quietly left out of the table.
   const lr0=await ROW(b,'Layout readout');
@@ -906,7 +913,7 @@ if(blk('S')){
     const b=await L.launch({geo:L.geoKey(geo),name:'menu-owl-'+geo});await b.open();let ok=true;
     try{await MD.states['menu-bottom'](b);await b.settle(500);}catch(e){ok=false;}
     const m=await b.page.evaluate((names)=>{const tiles=names.map(t=>{const x=[...document.querySelectorAll('button')].find(e=>(e.innerText||'').trim()===t);if(!x)return {t,miss:true};
-        const r=x.getBoundingClientRect();let cut=false;for(const el of [x,...x.querySelectorAll('*')]){if(el.children.length===0&&(el.textContent||'').trim()&&el.scrollWidth>el.clientWidth+0.5)cut=true;}
+        const r=x.getBoundingClientRect();let cut=false;for(const el of [x,...x.querySelectorAll('*')]){if((typeof __ctLeaf==='function'?__ctLeaf(el):el.children.length===0)&&(el.textContent||'').trim()&&el.scrollWidth>el.clientWidth+0.5)cut=true;}
         let sh=x.parentElement;while(sh&&sh!==document.body){const st=getComputedStyle(sh);if(st.overflowY==='auto'||st.overflowY==='scroll')break;sh=sh.parentElement;}const q=sh?sh.getBoundingClientRect():{left:0,right:innerWidth};
         return {t,l:r.left,r:r.right,top:Math.round(r.top),w:r.width,h:r.height,cut,sl:q.left,sr:q.right};});return tiles;},NAMES);
     const tag=L.GEOS[geo].w+'x'+L.GEOS[geo].h;

@@ -24,7 +24,7 @@ const GEOS=(process.env.CT_G211_GEOS||'kunal761,se').split(',');
 const SKINS=(process.env.CT_G211_SKINS||'classic,medieval').split(',');
 const PIN={'375x761':{top:173,w:375},'320x568':{top:104,w:320},'375x568':{top:104,w:350},'375x679':{top:104,w:375},'390x844':{top:217,w:390}};   // the last three measured at #554 B2 on trial 96c417628f2c (the pre-fix head), classic and medieval alike [jobs/gate-211s-other-geometry-override-...-2026-11-27]
 const SECOND=/^✗ Kf1 is not a check, and the mate needs one now\. Tap \u{1F441} to see the move\.$/u;
-const lines=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('div,span')].filter(e=>e.children.length===0&&/^✗/.test((e.textContent||'').trim())).map(e=>{
+const lines=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^✗/.test((e.textContent||'').trim())).map(e=>{
   const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(!(r.width>0&&r.height>0)||cs.visibility==='hidden'||cs.display==='none')return null;
   return {t:e.textContent.trim(),sw:e.scrollWidth,cw:e.clientWidth,sh:e.scrollHeight,ch:e.clientHeight,ell:cs.textOverflow,ws:cs.whiteSpace,op:+cs.opacity,
     r:[Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)],vw:innerWidth,vh:innerHeight,ct:e.getAttribute('data-ct')||(e.parentElement&&e.parentElement.getAttribute('data-ct'))};}).filter(Boolean));

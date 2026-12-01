@@ -1,7 +1,7 @@
 {
  "job": "review-shows-the-best-three-lines-and-their-ideas-as-line-cards-2026-12-01",
  "about": "#554 (B3), his card 100 pick A in the reading that removes nothing: with the engine line on, Review's band holds three line cards for the position on screen (rank, first move, line of four to six moves, score, an idea sentence read off the line), the board shows numbered arrows, and a tap plays a line with the triangles and a note per move; the board keeps its width and top. Graded by gate 297 on the Opera game after 9...b5 at kunal761 and 320x568. NOT COVERED: the other reading (cards at every position) and his look; positions with fewer than three legal lines.",
- "gate": "gates/regress/297-review-best-three-lines-as-cards.js",
+ "gate": "gates/regress/305-review-best-three-lines-as-cards-q19c.js",
  "checks": ["^TC-R538[a-f] "],
  "build": "always",
  "situations": [

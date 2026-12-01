@@ -110,7 +110,7 @@ const PGN_ODD=[['an escaped quote in a value','[Annotator "Joe \\"JJ\\" Smith"]'
 // reader takes the leaf inside [data-ct="rev-summary"] (a #393 hook, older than this gate) whose text begins so; the hook
 // is a fallback for convenience only. Control: the CONTROL-RECORD at the foot of this file.
 const readNote=(b)=>b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-summary"]');
-  const leaf=s&&[...s.querySelectorAll('div')].find(d=>d.children.length===0&&/^Accuracy\b/.test((d.innerText||'').trim()));
+  const leaf=s&&[...s.querySelectorAll('div')].find(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^Accuracy\b/.test((d.innerText||'').trim()));
   const n=leaf||document.querySelector('[data-ct="rev-summary-note"]');
   return n?(n.innerText||'').replace(/\s+/g,' ').trim():null;});
 const summaryText=(b)=>b.page.evaluate(()=>{

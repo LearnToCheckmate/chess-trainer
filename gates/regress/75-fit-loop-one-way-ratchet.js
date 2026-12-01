@@ -160,7 +160,7 @@ const overOf=(b)=>b.page.evaluate(()=>{
     if(q.height<=0)continue;
     if(cs.position==='fixed'||cs.position==='absolute')continue;
     inflow++;
-    if(c.getAttribute('aria-hidden')==='true'&&parseFloat(cs.flexGrow)>0&&c.children.length===0){sp+=q.height;continue;}
+    if(c.getAttribute('aria-hidden')==='true'&&parseFloat(cs.flexGrow)>0&&(typeof __ctLeaf==='function'?__ctLeaf(c):c.children.length===0)){sp+=q.height;continue;}
     if(q.bottom-rb.top>bottom)bottom=q.bottom-rb.top;}
   const pb=parseFloat(getComputedStyle(r).paddingBottom)||0;
   const over=bottom>0?(bottom-sp+pb-de.clientHeight):(de.scrollHeight-de.clientHeight);
@@ -204,7 +204,7 @@ const armInner=async(geo,px)=>{
       if(!r)return null; const rb=r.getBoundingClientRect(); let bottom=0,sp=0;
       for(const c of r.children){const q=c.getBoundingClientRect(),cs=getComputedStyle(c);
         if(q.height<=0)continue; if(cs.position==='fixed'||cs.position==='absolute')continue;
-        if(c.getAttribute('aria-hidden')==='true'&&parseFloat(cs.flexGrow)>0&&c.children.length===0){sp+=q.height;continue;}
+        if(c.getAttribute('aria-hidden')==='true'&&parseFloat(cs.flexGrow)>0&&(typeof __ctLeaf==='function'?__ctLeaf(c):c.children.length===0)){sp+=q.height;continue;}
         if(q.bottom-rb.top>bottom)bottom=q.bottom-rb.top;}
       const pb=parseFloat(getComputedStyle(r).paddingBottom)||0;
       return bottom>0?(bottom-sp+pb-de.clientHeight):(de.scrollHeight-de.clientHeight);};

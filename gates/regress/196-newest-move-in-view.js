@@ -155,7 +155,7 @@ async function drill(G){
 // IN THE PAGE: every VISIBLE move list's chip for the newest SAN (the last chip in that list), checked in view
 const LISTS_SRC=`(want)=>{const inView=eval(${JSON.stringify(IN_VIEW_SRC)});const vis=(e)=>{for(let p=e;p&&p!==document.body;p=p.parentElement){const st=getComputedStyle(p);if(st.visibility==='hidden'||st.display==='none')return false;if(st.clipPath==='inset(50%)')return false;}const q=e.getBoundingClientRect();return q.width>1&&q.height>1;};
   const lists=[...document.querySelectorAll('[data-ct="moves-panel"],[data-ct="play-moverow"],[data-mstrip]')].filter(vis);
-  return lists.map(li=>{const leaves=[...li.querySelectorAll('span,b')].filter(e=>e.children.length===0&&(e.innerText||'').trim()===want&&vis(e));const el=leaves[leaves.length-1];
+  return lists.map(li=>{const leaves=[...li.querySelectorAll('span,b')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&(e.innerText||'').trim()===want&&vis(e));const el=leaves[leaves.length-1];
     return {list:li.getAttribute('data-ct')||'mstrip',found:!!el,view:el?inView(el):null};});}`;
 
 // ── TC-R297 Pass & Play ───────────────────────────────────────────────────────────────────────────────────────────────────────────

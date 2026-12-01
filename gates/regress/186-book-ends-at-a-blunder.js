@@ -81,7 +81,7 @@ const MOVENO=()=>{const row=document.querySelector('[data-ct="rev-move-line"]');
 const ROWS=(labels)=>{const s=document.querySelector('[data-ct="rev-summary"]');if(!s)return null;const out={};
   for(const l of labels)for(const g of s.querySelectorAll('div')){const bs=g.querySelectorAll('button');if(bs.length!==2)continue;
     if(((g.firstElementChild&&g.firstElementChild.textContent)||'').replace(/\s+/g,'').trim()!==l)continue;out[l]=[...bs].map(b=>parseInt((b.textContent||'').trim(),10));break;}
-  const labs=[...s.querySelectorAll('div')].filter(d=>d.children.length===0&&/^(Accuracy|Not scored)$/.test((d.textContent||'').trim()));
+  const labs=[...s.querySelectorAll('div')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^(Accuracy|Not scored)$/.test((d.textContent||'').trim()));
   out._acc=labs.slice(0,2).map(l=>(l.textContent||'').trim());return out;};
 const PANEL=()=>{const s=document.querySelector('[data-ct="rev-summary"]');return s?(s.innerText||'').replace(/\s+/g,' '):'';};
 

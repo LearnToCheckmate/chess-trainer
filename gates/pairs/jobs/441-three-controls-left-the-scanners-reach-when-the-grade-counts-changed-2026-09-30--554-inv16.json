@@ -1,0 +1,16 @@
+{
+ "job": "441-three-controls-left-the-scanners-reach-when-the-grade-counts-changed-2026-09-30",
+ "about": "#554 item 30 (seat B5): the job's residual - 'other screens and geometries have no reach pin, so their counts are still raw occluded counts'. Gate 26 TC-INV-16: on every pinned screen with a control occluded at rest that REACH_PIN does not name, REACH runs over all of them and the reachable ones come off the count (REACH_ALL_PIN). Graded at kunal730 and short375 (the Review summary's grade cells behind its footer, the explanation line and the first best-line card under rev-compact's fold). NOT COVERED: se (the existing job file's pair), the other geometries gate 26 does not pin.",
+ "gate": "gates/regress/26-invariants.js",
+ "checks": ["TC-INV-16 ", "controls are excluded as occluded"],
+ "build": "always",
+ "situations": [
+  {"name": "26 at kunal730", "env": {"CT_INV_GEOS": "kunal730"}, "match": "^kunal730 "},
+  {"name": "26 at short375", "env": {"CT_INV_GEOS": "short375"}, "match": "^short375 "}
+ ],
+ "breaks": [
+  {"name": "the-summary-stops-scrolling", "patch": "breaks/26-inv16-the-summary-stops-scrolling.diff", "why": "the Review summary's scroller becomes overflow hidden, so the grade cells behind its footer are buried for good: REACH_ALL_PIN's 4 and 2 read 0 and the counts grow", "mustFailIn": ["26 at kunal730", "26 at short375"]},
+  {"name": "reachable-controls-counted-as-occluded-again", "patch": "breaks/26-inv16-reachable-controls-counted-as-occluded-again.diff", "why": "TC-INV-16 stops taking the reachable controls off the count, so every re-pinned count reads its old raw value", "mustFailIn": ["26 at kunal730", "26 at short375"]}
+ ],
+ "timeoutSec": 2400
+}

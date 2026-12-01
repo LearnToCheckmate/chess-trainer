@@ -508,7 +508,7 @@ L.run(async()=>{
     const pick=await b.page.evaluate(()=>{const C=window.CTLESSONS||{};const all=[];for(const k of Object.keys(C))for(const o of (C[k]||[]))all.push(o.name);
       const nm=all.slice().sort((a,c)=>c.length-a.length)[0];return {nm,i:all.indexOf(nm),n:all.length};});
     await b.page.evaluate((i)=>{localStorage.setItem('ct_lastlesson',String(i));},pick.i);await b.open();await b.settle(900);
-    const r=await b.page.evaluate(()=>{const s=[...document.querySelectorAll('span')].find(x=>/^Continue: /.test(x.textContent)&&x.children.length===0);if(!s)return null;
+    const r=await b.page.evaluate(()=>{const s=[...document.querySelectorAll('span')].find(x=>/^Continue: /.test(x.textContent)&&(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0));if(!s)return null;
       const q=s.getBoundingClientRect();const rg=document.createRange();rg.selectNodeContents(s);const rs=[...rg.getClientRects()].filter(x=>x.width>0);
       let clip=null;for(let a=s.parentElement;a&&a!==document.body;a=a.parentElement){const cs=getComputedStyle(a);if(cs.overflowX!=='visible'){clip=a.getBoundingClientRect();break;}}
       const R0=Math.max(...rs.map(x=>x.right));return {t:s.textContent,sw:s.scrollWidth,cw:s.clientWidth,inkR:+(R0-q.right).toFixed(1),clipR:clip?+(R0-clip.right).toFixed(1):null,vw:innerWidth,right:+R0.toFixed(1)};});

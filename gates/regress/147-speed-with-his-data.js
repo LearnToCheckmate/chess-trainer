@@ -75,10 +75,10 @@ async function session(app,geo,S,name){
   try{
     const cdp=await b.page.context().newCDPSession(b.page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
     const tNav=Date.now();await b.open();
-    let home=0;for(let i=0;i<240;i++){const ok=await b.page.evaluate(()=>[...document.querySelectorAll('div')].some(d=>d.children.length===0&&d.textContent.trim()==='Review'&&d.getBoundingClientRect().width>0));if(ok){home=Date.now()-tNav;break;}await b.page.waitForTimeout(50);}
+    let home=0;for(let i=0;i<240;i++){const ok=await b.page.evaluate(()=>[...document.querySelectorAll('div')].some(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&d.textContent.trim()==='Review'&&d.getBoundingClientRect().width>0));if(ok){home=Date.now()-tNav;break;}await b.page.waitForTimeout(50);}
     await b.settle(1500);
     await watch(b);
-    const tR=Date.now();await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].find(d=>d.children.length===0&&d.textContent.trim()==='Review'&&d.getBoundingClientRect().width>0);let x=e;while(x&&x.tagName!=='BUTTON')x=x.parentElement;if(x||e)(x||e).click();});
+    const tR=Date.now();await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].find(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&d.textContent.trim()==='Review'&&d.getBoundingClientRect().width>0);let x=e;while(x&&x.tagName!=='BUTTON')x=x.parentElement;if(x||e)(x||e).click();});
     let rv=0;for(let i=0;i<800;i++){const ok=await b.page.evaluate(()=>document.querySelectorAll('[data-ct="game-row"]').length>0);if(ok){rv=Date.now()-tR;break;}await b.page.waitForTimeout(25);}
     await b.page.waitForTimeout(3000);const lt=await b.page.evaluate(()=>Math.round(window.__lt||0));
     await watch(b);
@@ -102,7 +102,7 @@ async function reviewSession(app,geo,S){
   try{
     const cdp=await b.page.context().newCDPSession(b.page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
     await b.open();await b.settle(4000);
-    await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].find(d=>d.children.length===0&&d.textContent.trim()==='Review'&&d.getBoundingClientRect().width>0);let x=e;while(x&&x.tagName!=='BUTTON')x=x.parentElement;if(x||e)(x||e).click();});
+    await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].find(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&d.textContent.trim()==='Review'&&d.getBoundingClientRect().width>0);let x=e;while(x&&x.tagName!=='BUTTON')x=x.parentElement;if(x||e)(x||e).click();});
     await b.page.locator('[data-ct="game-row"]').first().waitFor({state:'visible',timeout:60000});await b.settle(3000);
     await b.page.evaluate(()=>{window.__lts=[];try{new PerformanceObserver(l=>{for(const e of l.getEntries())window.__lts.push([e.startTime,e.duration]);}).observe({type:'longtask'});}catch(e){}window.__t0=performance.now();});
     const t=Date.now();await b.page.locator('[data-ct="game-opp"]').nth(1).click();

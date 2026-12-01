@@ -37,7 +37,7 @@ L.run(async()=>{
     if(hit.found&&hit.onTop){await b.page.mouse.click(hit.x,hit.y);await b.settle(1500);}
     // (2) the sheet
     const sh=await b.page.evaluate(()=>{const vis=(e)=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight;};
-      const leaf=(re)=>[...document.querySelectorAll('div,span')].find(e=>e.children.length===0&&re.test((e.textContent||'').trim())&&vis(e));
+      const leaf=(re)=>[...document.querySelectorAll('div,span')].find(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&re.test((e.textContent||'').trim())&&vis(e));
       const yc=leaf(/^Your coach$/),tp=leaf(/^Today's plan$/);let over=false;
       if(yc){let s=yc;while(s&&getComputedStyle(s).position!=='fixed')s=s.parentElement;over=!!s&&(parseInt(getComputedStyle(s).zIndex,10)||0)>500;}
       return {yourCoach:!!yc,todaysPlan:!!tp,over};});
