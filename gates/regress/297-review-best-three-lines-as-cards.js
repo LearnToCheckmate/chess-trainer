@@ -12,6 +12,8 @@
 //  TC-R538d the board's width and top are the same with the cards as without them (the board is sacred: the band scrolls, the board does not).
 //  TC-R538e a tap on card 1 plays its first move on the board, the solid triangles step the line on and back, and each move has a note.
 //  TC-R538f zero app errors.
+// ON THE REAL TREE: 13 pass, 0 fail on trial c9a6d06f092a (e076c0ab's chess.jsx), 1 Dec 2026.
+// CONTROL-RECORD: e076c0ab 2026-12-01 total=13 red=6 scope=trial:ea0b95315140 how=#554 B3 the gate as committed at e076c0ab against the tree before the change (8048dc15's chess.jsx, no line cards): TC-R538b, TC-R538c and TC-R538e red at kunal761 and 320x568; TC-R538a, d, f and the font pin green
 const L=require('../lib');const R=require('../drive/review');
 const read=(b)=>b.page.evaluate(()=>{
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];const r=g&&g.getBoundingClientRect();
