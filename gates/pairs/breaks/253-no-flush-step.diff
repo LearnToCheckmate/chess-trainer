@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6aae764f..ddd9f6d8 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7191,5 +7191,5 @@ function AppMain(){
+        bottom padding under the toolbar on a phone with no home indicator. On such a phone (bottom inset 0) that 8px goes to the board too:
+        313 -> 320. A phone with a home indicator keeps it, since there the 8 is part of the indicator's band. */
+-    if(_revRoom-thin.rows>=vw-2||safeBot>=1)return thin;
++    return thin;
+     const flush=F({bars32:true,lines:1,tight:true,thin:true,flush:true});flush.rows=thin.rows-8;return flush;},[revStream,vp.h,vw,_revRoom,safeBot]);
+   const revHead=revStream&&revFit.head;

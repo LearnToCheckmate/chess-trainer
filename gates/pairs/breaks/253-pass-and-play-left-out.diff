@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6aae764f..fcd6cf6b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7248,5 +7248,5 @@ function AppMain(){
+      count 22 fewer (the bar's 17 + 5); otherwise the same steps in the same fixed order: the bars at 32, the gaps closed, the move list behind
+      its Moves button. Amber: flags/amber-554-pass-and-play-board-full-width. */
+-  const playUpPP=mode==='play'&&opponent==='human'&&!wide&&!_psLay&&vp.w<600;
++  const playUpPP=false;
+   const playFit=useMemo(()=>{const F=(o)=>Object.assign({thin:false,tight:false,noMoves:false},o);if(!playUp&&!playUpPP)return F({});
+     const C=(o)=>PLAY_ROWS-(playUp?0:22)-(o.thin?PLAY_ROWS_BARS:0)-(o.tight?PLAY_ROWS_GAPS:0)-(o.noMoves?PLAY_ROWS_MOVES:0);

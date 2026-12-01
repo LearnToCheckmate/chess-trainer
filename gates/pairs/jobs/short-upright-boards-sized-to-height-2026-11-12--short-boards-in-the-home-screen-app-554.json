@@ -1,0 +1,21 @@
+{
+ "job": "short-upright-boards-sized-to-height-2026-11-12",
+ "about": "#554 batch 15 item 2's part on item 1's shell: Review 320 of 320 at 320x568 installed (the flush step) and Pass & Play full width at 375x667 and 320x568 installed (playFit), his phone unchanged. NOT covered: the lesson at 320x568 (295 of 320, the second pass), Safari-tab geometries (the earlier pairs files of this job cover them).",
+ "gate": "gates/regress/253-short-boards-full-width-in-the-home-screen-app.js",
+ "checks": ["TC-R460[a-f] "],
+ "build": "auto",
+ "situations": [
+  {"name": "small-phone-review", "match": "^320x568 installed, Review "},
+  {"name": "his-phone-review", "match": "^375x812 installed, Review "},
+  {"name": "375x667-pass-and-play", "match": "^375x667 installed, Pass & Play: "},
+  {"name": "small-phone-pass-and-play", "match": "^(TC-R460[de] )?320x568 installed, Pass & Play: "},
+  {"name": "his-phone-pass-and-play", "match": "^375x812 installed, Pass & Play: "}
+ ],
+ "breaks": [
+  {"name": "no-flush-step", "patch": "breaks/253-no-flush-step.diff",
+   "why": "Review's fit stops at the thin row again, so the 8px bottom pad stays and the board is 313 of 320 on a 320x568 Home Screen app", "mustFailIn": ["small-phone-review"]},
+  {"name": "pass-and-play-left-out", "patch": "breaks/253-pass-and-play-left-out.diff",
+   "why": "Pass & Play is left out of playFit again, so its board is 371 of 375 at 375x667 and 288 of 320 at 320x568 with the move list in the column", "mustFailIn": ["375x667-pass-and-play", "small-phone-pass-and-play"]}
+ ],
+ "timeoutSec": 1800
+}
