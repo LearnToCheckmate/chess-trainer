@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 261fe79f..27bef046 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11779,7 +11779,7 @@ function AppMain(){
+      bottom row where seven fit at the 44 minimum (364 wide and up; the row's gaps close from 8 to 6, so seven are 45.6 wide at 375), in the
+      explanation box's corner below that (his q12 A: under 360; 360 to 363 join the corner because seven would be 43.4 there). */
+   const [revWhyGraph,setRevWhyGraph]=useState(false);
+-  const _whyPend=!!(revStream&&!anaMode&&!(showBest&&bestSay)&&_annoRT&&_annoRT.pending&&!_cNote&&evalGraph&&review&&review.analysis&&review.analysis.length>1);
++  const _whyPend=false&&!!(revStream&&!anaMode&&!(showBest&&bestSay)&&_annoRT&&_annoRT.pending&&!_cNote&&evalGraph&&review&&review.analysis&&review.analysis.length>1);
+   const _whyGraph=revWhyGraph&&_whyPend;
+   const _whyCorner=_whyPend&&vp.w<364;   /* #554 item 106: the button is on the bottom row only where seven fit at the 44 minimum with 6 between - (w-20-36)/7 >= 44, i.e. 364 and up (45.6 each at 375; at 360 they would be 43.4); under that it is in the box's corner. His q12 A said 360, and 360 to 363 take the corner because seven do not fit there */
+   /* batch 13, jobs/gate-26-goes-red-at-ply-31-on-the-small-phone-while-the-explanation-is-still-coming-2026-11-18: THE BAND IS RE-MEASURED IN THE
