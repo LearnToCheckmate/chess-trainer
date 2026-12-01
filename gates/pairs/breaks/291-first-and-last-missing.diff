@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 261fe79f..409afed8 100644
+index 8f344bb6..88f3a97f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14699,13 +14699,12 @@ function AppMain(){
+@@ -14817,13 +14817,12 @@ function AppMain(){
          const _tbLbl=(ic,t)=>ic;   /* #554 item 59, his q1 pick A (30 Nov): icons only on every height (the words under Key move and Analyze came from a21); each name stays in aria-label */   /* thin: the icon alone, its name in aria-label */
          const _tb=(anaMode?_row1:(<div data-ct="rev-row1" data-tb="1" style={{display:'flex',gap:((vp.w<360||_whyRow)?6:8) /* #554 item 115: six at 320 - (320-20-5x6)/6 = 45, over 44. #554 item 106 (his q12 A): with the graph button, seven at 6 apart - 45.6 at 375 */,alignItems:'stretch'}}>{/* #550 antagonist A round 3, A3-1: Key move is NOT beside Forward - item (2) was the star 6pt from next; Analyze sits between them */}
              {/* #550 round-3 suite, gate 26 TC-INV-02a: ONE glyph height across the toolbar - chevrons, star and Analyze all 20px (they were 22, text and 17) */}
@@ -15,5 +15,5 @@ index 261fe79f..409afed8 100644
              {cb(<StepArrow size={20} dir="right"/>,()=>{setRevAuto(false);setPly(p=>Math.min(review.plies.length,p+1));},0,false,'Next move')}
 -            {cb(<StepEnd size={20} dir="right"/>,()=>{setRevAuto(false);setPly(review.plies.length);},0,false,'Last move')}
            </div>));
-         return(<><div data-ct="rev-compact" ref={revCmpRef} onScroll={_revCmpMeasure} style={{...(revStream?{flex:'1 1 0px',minHeight:(wide?38:32)+6+(revFit.lines===1?20:17*revFit.lines)+4 /* batch 13: two lines or one of the explanation where the rows give way (revFit); A3-8: the move line and the reason ONLY - the engine and best lines are switched on by per-ply chips too, so counting them moved the board on a tap; past the floor rev-compact scrolls, with a fade */,...((revCmpMore&&!(engOn&&engWhy)) /* batch 13 (#552 subset, gate 22 TC-R105 at 320x568): NO FADE WHILE THE ENGINE LINE'S READING IS OPEN. rev-engwhy is position:fixed but renders inside this box, and a mask makes the box a stacking context that clips every descendant, fixed ones included - so once the kept explanation line (4be27005) made this box overflow and switched the fade on, the reading was cut to this box's 63px and the board and the move strip painted over the rest of it, and its own close tap landed on the strip. Measured: hit at the panel's centre was strip-row, mask the only computed-style difference on its ancestor chain */?{WebkitMaskImage:'linear-gradient(#000 calc(100% - 18px),transparent)',maskImage:'linear-gradient(#000 calc(100% - 18px),transparent)'}:null),overflowY:'auto',overflowX:'hidden',paddingBottom:4}:null),width:revStream?vp.w:(boardPx+((hideEval||evalAbove)?0:22)),...(revStream?{padding:(vp.w<=380?'0 3px':'0 10px') /* #550 a21: at 375 the move line needs the 371px it had (gate 20 TC-R36: the best move pill 103 in 88 at 10px) */,boxSizing:'border-box'}:null),maxWidth:_edge?'100vw':'98vw',marginTop:revFit.tight?2:6,display:'flex',flexDirection:'column',alignItems:'stretch',gap:6}}>
-           {/* #550 item (2), jobs/review-star-button-sits-on-the-next-move-arrow-so-next-taps-hit-the-star-2026-11-11: Kunal kept
+         /* #554 q19 C (his Desk pick on card 116, docs/run-answers orchestrator-B15-DESK-ANSWERS-Q12-TO-Q19-2026-12-01 part 7; the lead's calls of 1 Dec):
+            on an upright phone the band under the move strip holds the THREE LINE CARDS at every position, and the grade row (the move, its grade,

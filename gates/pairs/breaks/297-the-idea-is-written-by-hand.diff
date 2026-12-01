@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 16cbcf0a..57337fc0 100644
+index 8f344bb6..67dfe244 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10583,7 +10583,7 @@ function AppMain(){
+@@ -10695,7 +10695,7 @@ function AppMain(){
          const notes=explainLine(fen,r.pv.slice(0,moves.length),moves.length,no)||[];
          const n0=notes[0];const bare=(x)=>String(x||'').replace(/^\d+(\.|\u2026)+\s*/,'');
          const idea=(n0&&n0.why?(bare(n0.san)+' '+n0.why+'. '):'')+(evalWords(cpW)?evalWords(cpW)+'.':'');

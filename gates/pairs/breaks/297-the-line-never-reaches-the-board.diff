@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 16cbcf0a..c608b6f3 100644
+index 8f344bb6..9b31af92 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10589,7 +10589,7 @@ function AppMain(){
+@@ -10701,7 +10701,7 @@ function AppMain(){
      return()=>{dead=true;};
-   },[engOn,inReview,anaMode,review,ply]);
+   },[engOn,revStream,inReview,anaMode,review,ply]);
    useEffect(()=>()=>{try{if(bestLinesRef.current)bestLinesRef.current.close();}catch(e){}},[]);
 -  const revLineGo=(k,i)=>{const c=revLines&&revLines.rows&&revLines.rows[k];if(!c)return;const j=Math.max(0,Math.min(c.moves.length,i));bestLineTokenRef.current++;setRevLineSel({k,i:j});setBestLineBoard(j===0?null:c.states[j]);};   // #548 item (114): the reading belongs to one position; a new one closes it
 +  const revLineGo=(k,i)=>{const c=revLines&&revLines.rows&&revLines.rows[k];if(!c)return;const j=Math.max(0,Math.min(c.moves.length,i));bestLineTokenRef.current++;setRevLineSel({k,i:j});};   // #548 item (114): the reading belongs to one position; a new one closes it

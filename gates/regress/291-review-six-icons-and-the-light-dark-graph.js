@@ -24,6 +24,7 @@
 // board never moves and nothing is drawn over text); this gate does not assert a graph there. At 320x568 that is every move with an
 // explanation (the moves line to the row is 65px, measured on #554): there c, d and e are asserted at the start only and each move is a NOTE.
 // CONTROL-RECORD: e01b0abc 2026-12-01 total=65 red=46 scope=trial:10bd1785202d how=#554 item 115: THE TREE BEFORE THE CHANGE (2638e3af, the four-button row, grey over black, the graph hidden under 40px of room), CT_SRC its chess.jsx - TC-R532b (four buttons), TC-R532c (no graph under an explanation at kunal761, and none at all at 320x568, whose start leaves 25px of room against the old 40), TC-R532d (no light or dark fill hooks), TC-R532e and TC-R532f (no First or Last) red at both phones and both skins; the denominators and zero errors green. The fix 65/0 (trial 8ecf5c409eba) (the gate as run is e01b0abc; the control tree 2638e3af)
+// CONTROL-RECORD: f09d0bc4 2026-12-01 total=71 red=6 scope=trial:0b6b311346ed how=#554 B4h, q19 C's re-pin made controllable: the lead tree with the line cards off (a5382b53's chess.jsx, CT_SRC it) - the new TC-R532c line (three line cards between the moves line and the graph) red at kunal761 in both skins at ply 0, 5 and 10 (no card); every other line green, as the re-pinned 16px floor is on both trees (64 and 26 there, 17 with the cards). b5h's 553ae893 with this gate 67/0 (trial d6eb32cc9306)
 const L=require('../lib');const R=require('../drive/review');const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(process.env.CT_SRC||path.join(L.ROOT,'chess.jsx'),'utf8');
 const skinIdx=(key)=>{const a=src.indexOf('const SKINS=[');const keys=[...src.slice(a,src.indexOf('\n];',a)).matchAll(/\{ key:'([a-z]+)'/g)].map(m=>m[1]);return keys.indexOf(key);};
@@ -40,7 +41,7 @@ const read=(b)=>b.page.evaluate(()=>{
   const bk=svg&&svg.querySelector('[data-ct="eval-graph-black"]'),wh=svg&&svg.querySelector('[data-ct="eval-graph-white"]');
   const dash=kids.find(k=>k.tagName==='line'&&k.getAttribute('stroke-dasharray'));const cur=svg&&svg.querySelector('[data-ct="eval-graph-cur"]');
   const edge=cur&&cur.previousElementSibling;
-  const cnt=[...document.querySelectorAll('span,div')].map(e=>(e.childElementCount===0?(e.textContent||'').trim():'')).find(t=>/^\d+\/\d+$/.test(t))||null;
+  const _rc=document.querySelector('[data-ct="rev-compact"][data-ply]');const cnt=_rc?(_rc.getAttribute('data-ply')+'/'+_rc.getAttribute('data-plies')):([...document.querySelectorAll('span,div')].map(e=>(e.childElementCount===0?(e.textContent||'').trim():'')).find(t=>/^\d+\/\d+$/.test(t))||null);   /* #554 q19 C: the counter is in the grade sheet on an upright phone; the band carries the ply */
   return {btns,tbTop:tb?Math.round(tb.getBoundingClientRect().top*10)/10:null,stripBot:st?Math.round(st.getBoundingClientRect().bottom*10)/10:null,
     g:g?{t:Math.round(g.top*10)/10,b:Math.round(g.bottom*10)/10,h:Math.round(g.height*10)/10}:null,
     black:bk?bk.getAttribute('fill'):null,white:wh?wh.getAttribute('fill'):null,
@@ -59,9 +60,18 @@ L.run(async()=>{
         const hMin=r.thin?32:44;const small=r.btns.filter(x=>x.w<44||x.h<hMin-0.5);
         L.say(ord,t+'TC-R532b the bottom row is six buttons in Q26 order ('+names.join(' | ')+')',names);
         L.say(ord&&small.length===0,t+'TC-R532b ... each at least 44 wide and '+hMin+' tall'+(r.thin?' (the thin row, card 74)':'')+' ('+r.btns.map(x=>x.w+'x'+x.h).join(', ')+')',r.btns);
-        const room=(ply===0&&geo!=='se')?40:16;
-        if(ply>0&&geo==='se'&&!r.g){L.note(t+'no graph under this explanation: 320x568 has '+(r.tbTop-r.stripBot)+'px between the moves line and the row, and the explanation takes it (KNOW ITS LIMIT)');continue;}
+        /* RE-PINNED [#554 q19 C - his Desk pick on card 116 (docs/run-answers orchestrator-B15-DESK-ANSWERS-Q12-TO-Q19-2026-12-01 part 7), later than
+           Q26 - and the lead's call of 1 Dec that C's three cards take the graph's start-of-review room and the graph slims to what is left]: the
+           band under the strip now holds the three line cards (85px at 375x761) and the grade row and explanation are in a sheet, so at 375x761
+           the graph has 25px at every ply (a 17px drawing; it was at least 40 at the start, under 40 under an explanation) and at 320x568 none -
+           the cards' 44px row leaves 19px, under the graph's 24px floor (GRAPH_SLIM_MIN). Was: room 40 at the start at kunal761, 16 elsewhere. */
+        const room=16;
+        if(geo==='se'&&!r.g){L.note(t+'no graph at 320x568: '+(r.tbTop-r.stripBot)+'px between the moves line and the row, and the three line cards take 44 of it (q19 C; KNOW ITS LIMIT)');continue;}
         L.say(!!r.g&&r.g.h>=room&&r.stripBot!=null&&r.g.t>=r.stripBot-0.5&&r.tbTop!=null&&r.g.b<=r.tbTop+0.5,t+'TC-R532c the graph is drawn between the moves line ('+r.stripBot+') and the row ('+r.tbTop+'), at least '+room+' tall ('+(r.g?r.g.t+'-'+r.g.b+', '+r.g.h:'none')+')',r.g);
+        /* #554 B4h (the lead's call, 1 Dec): what q19 C IS at his phone - the band under the moves line holds the three line cards, and the graph
+           is under them. The floor of 16 above cannot tell C from the cards-off tree (64 and 26 there, 17 here), so this line is the one that can. */
+        if(geo==='kunal761'){const lc=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="rev-line-card"]')].filter(e=>{const q=e.getBoundingClientRect();return q.width>0&&q.height>0;}).map(e=>{const q=e.getBoundingClientRect();return {t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10};}));
+          L.say(lc.length===3&&r.stripBot!=null&&!!r.g&&lc.every(c=>c.t>=r.stripBot-0.5&&c.b<=r.g.t+0.5),t+'TC-R532c q19 C: three line cards sit between the moves line ('+r.stripBot+') and the graph ('+(r.g?r.g.t:'none')+'): '+JSON.stringify(lc),{lc,stripBot:r.stripBot,g:r.g});}
         const fr=(r.black&&r.white)?ratio(hexRgb(r.white),hexRgb(r.black)):0;
         L.say(fr>=3&&lum(hexRgb(r.white))>lum(hexRgb(r.black))&&r.dashAfter,t+'TC-R532d White\'s side light, Black\'s side dark, '+fr+':1 apart (at least 3), the dashed middle line over both ('+r.white+' / '+r.black+', dash after: '+r.dashAfter+')',{white:r.white,black:r.black});
         if(ply>0){const y=r.cur?ratio(hexRgb(r.cur),hexRgb(r.black||'#000000')):0,e=r.edge?ratio(hexRgb(r.edge),hexRgb(r.white||'#ffffff')):0;
