@@ -6,6 +6,7 @@
 // CONTROL-RECORD: ad34c09 2026-11-11 total=39 red=1 scope=env:CT_SRC=nc-K how=clause K removed (no forking-check arm) - TC-R194g K1 red alone
 // CONTROL-RECORD: ad34c09 2026-11-11 total=39 red=1 scope=env:CT_SRC=nc-def how=BRIL_RULE_DEFAULT back to 1 - TC-R194a H1 red alone
 // CONTROL-RECORD: ad34c09 2026-11-11 total=44 red=3 scope=trial:ae73915f78b8 how=the bundle before rule 3 (t64, no New features row for it) - TC-R194k Z1, Z2 and Z3 red; the node blocks green
+// CONTROL-RECORD: a4182f6e 2026-12-01 total=40 red=2 scope=env:CT_SRC=chess.jsx-of-a4182f6e(md5 7c9b0ced4ccc) how=#554 B3, his pick B on q25: the tree before - TC-R194f E1b red (the d4 knight with safe squares is not Brilliant at gap 0) and E1 red on its escape field only (its verdict, not Brilliant, is the same before and after: E1's verdict control is the nc-E row above); on chess.jsx d8bb82a95f9b 45/0 with block Z (trial 83aca49967b0)
 'use strict';
 // gates/regress/116-brilliant-rule-3.js - BRILLIANT RULE 3, ON BY DEFAULT WITH ITS SWITCH. US-R127 / TC-R194a..k.
 //
@@ -28,7 +29,7 @@ console.log('116-brilliant-rule-3: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SO
 const sq=s=>[8-parseInt(s[1],10),'abcdefgh'.indexOf(s[0])];
 const mv=(pos,from,to)=>{const [fr,fc]=sq(from),[tr,tc]=sq(to);return E.getLegal(pos).find(m=>m.fr===fr&&m.fc===fc&&m.tr===tr&&m.tc===tc&&!m.promo);};
 const G=(fen,from,to,loss,evA,evB,evN,rule,ext)=>{const pos=E.fromFEN(fen),pl=mv(pos,from,to);return {pos,pl,g:pl?E.brilliantGate(pos,pl,loss,evA,evB,evN,rule,ext):null};};
-const pick=g=>g&&{ok:g.ok,arm:g.arm,gT:g.gT,gSq:g.gSq,sac:g.sac,lossWin:g.lossWin,gapWin:g.gapWin,originPre:g.originPre,hangAge:g.hangAge,chk:g.chk};
+const pick=g=>g&&{ok:g.ok,arm:g.arm,gT:g.gT,gSq:g.gSq,sac:g.sac,lossWin:g.lossWin,gapWin:g.gapWin,originPre:g.originPre,hangAge:g.hangAge,chk:g.chk,escape:g.escape,take:g.take};
 
 L.run(async()=>{
   // ── H. THE DEFAULT AND ITS NUMBER ────────────────────────────────────────────────────────────────────────────────────────────
@@ -78,7 +79,14 @@ L.run(async()=>{
   {const X='6k1/1p6/2p5/4p3/3N4/8/8/6K1 w - - 0 1';
    const e2=G(X,'d4','c6',0,0.5,0.5,0.5,2).g,e3=G(X,'d4','c6',0,0.5,0.5,0.5,3).g,e3b=G(X,'d4','c6',0,0.5,0.5,-2.0,3).g,e3n=G(X,'d4','c6',0,0.5,0.5,null,3).g;
    L.say(!!e2&&e2.ok===true&&e2.sacLand===2,'TC-R194f E0 PRECONDITION rule 2 calls the desperado 1.Nxc6 Brilliant (sacLand 2)',pick(e2));
-   L.say(!!e3&&e3.ok===false&&e3.originPre===3&&e3.gapWin===0,'TC-R194f E1 rule 3: the knight was lost anyway (originPre 3) and the next best is as good (gap '+(e3&&e3.gapWin)+'): not Brilliant',pick(e3));
+   /* #554 B3, his pick B on q25 (docs/run-answers orchestrator-B14-Q25-PICK-B-2026-11-25): "A piece counts as already lost only when it
+      had no safe square." RE-PINNED WITH THE MEASURED REASON: on this fixture the knight on d4 has safe squares (b3, f3 and more), so
+      it was never lost and #554 grades 1.Nxc6 Brilliant (ok true, escape true, measured on chess.jsx d8bb82a95f9b); E1 now asks the
+      clause on a knight that IS trapped - b1, attacked by the c2 pawn, a3 and c3 both covered by the b4 pawn - taking on d2 where
+      the e3 pawn takes back. E1b is the old fixture's new verdict, the pick itself. */
+   const TR='6k1/8/8/8/1p6/4p3/2pp4/1N4K1 w - - 0 1';const e3t=G(TR,'b1','d2',0,0.5,0.5,0.5,3).g;
+   L.say(!!e3t&&e3t.ok===false&&e3t.originPre===3&&e3t.gapWin===0&&e3t.escape===false,'TC-R194f E1 rule 3: the knight on b1 was lost anyway (originPre 3, no safe square) and the next best is as good (gap '+(e3t&&e3t.gapWin)+'): 1.Nxd2 not Brilliant',pick(e3t));
+   L.say(!!e3&&e3.ok===true&&e3.originPre===3&&e3.gapWin===0&&e3.escape===true,'TC-R194f E1b q25 pick B: the knight on d4 had a safe square (escape '+(e3&&e3.escape)+'), so it was not already lost and 1.Nxc6 IS Brilliant at gap 0',pick(e3));
    L.say(!!e3b&&e3b.ok===true&&e3b.gapWin>=8.2096,'TC-R194f E2 the same move when the next best is -2.0 (gap '+(e3b&&e3b.gapWin)+'): clearly best, Brilliant (as 31...Bxf3+)',pick(e3b));
    L.say(!!e3n&&e3n.ok===true,'TC-R194f E3 no next best at all (the only move): Brilliant',pick(e3n));}
 

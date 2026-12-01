@@ -1,0 +1,17 @@
+{
+ "job": "explanation-claims-are-checked-before-they-are-shown-2026-12-01",
+ "about": "#554 seat B3, batch 15 item 83: the Brilliant rule counts a piece as given only when the opponent can take it without losing more than it wins (12.Bxf5, constructed, must not fire), the sentence's claims are checked on the board before they are shown with a plain fallback, and over his 39 games no Brilliant sentence fails the checker. NOT covered: every other sentence family of the review (the mistake ladder, Great, the drill), the real 12.Bxf5 position.",
+ "gate": "gates/regress/271-brilliant-claims-are-checked.js",
+ "checks": ["TC-R490[adefg] "],
+ "build": "never",
+ "situations": [
+  {"name": "node", "match": "^TC-R490"}
+ ],
+ "breaks": [
+  {"name": "the-take-test-is-gone", "patch": "breaks/271-the-take-test-is-gone.diff",
+   "why": "brilTakeFree calls every take free, so 12.Bxf5 is Brilliant again, the checker passes 'You give up the bishop for a pawn' and his 7...Nxe5 and 36.Bh6+ come back", "mustFailIn": ["node"]},
+  {"name": "every-take-is-refused", "patch": "breaks/271-every-take-is-refused.diff",
+   "why": "brilTakeFree refuses every take, so the Opera Game's sacrifices and the famous-games shelf stop being Brilliant", "mustFailIn": ["node"]}
+ ],
+ "timeoutSec": 900
+}

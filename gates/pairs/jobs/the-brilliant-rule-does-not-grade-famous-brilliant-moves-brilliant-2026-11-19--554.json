@@ -1,0 +1,17 @@
+{
+ "job": "the-brilliant-rule-does-not-grade-famous-brilliant-moves-brilliant-2026-11-19",
+ "about": "#554 seat B3, item 109 with his pick B on q25 (a piece counts as already lost only when it had no safe square), and item 84 parts (1)(2): his 21.Rxa8, which Chess.com grades Brilliant, priced on a capture as the capture arm prices its piece. NOT covered: the three famous moves on the famous-games shelf (no explanation is written for them, so the shelf does not show them).",
+ "gate": "gates/regress/271-brilliant-claims-are-checked.js",
+ "checks": ["TC-R490[bc] "],
+ "build": "never",
+ "situations": [
+  {"name": "node", "match": "^TC-R490"}
+ ],
+ "breaks": [
+  {"name": "an-attacked-piece-counts-as-lost", "patch": "breaks/271-an-attacked-piece-counts-as-lost.diff",
+   "why": "clause E back to 'attacked is lost': Marshall 23...Qg3, Nezhmetdinov 12.Qxf6 and Adams 18.Qg4 read Best again", "mustFailIn": ["node"]},
+  {"name": "the-piece-left-is-priced-net", "patch": "breaks/271-the-piece-left-is-priced-net.diff",
+   "why": "the queen left on d1 by 21.Rxa8 priced net of the mover's recapture again: sac 1, not Brilliant", "mustFailIn": ["node"]}
+ ],
+ "timeoutSec": 900
+}

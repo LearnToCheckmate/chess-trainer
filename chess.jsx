@@ -1797,6 +1797,46 @@ function brilGiveTxt(g,past){
   if(g.capT&&PNAME[g.capT])return (past?'You gave up the ':'You give up the ')+pc+' for '+(g.capT==='p'?'a pawn':('a '+PNAME[g.capT]));
   return (past?'You gave up the ':'You give up the ')+pc+' on '+g.gSq;
 }
+/* #554 B3, jobs/explanation-claims-are-checked-before-they-are-shown-2026-12-01 (batch 15 item 83), part (1): THE CLAIM CHECKER for the
+   Brilliant sentence. His words, Fri 27 Nov 2026: "what's the point ... if people will lose confidence in the explanations even if one of
+   them is wrong". Every claim the sentence makes is checked on the board before it is shown:
+     give  - brilGiveTxt's claim ("You give up the bishop for a pawn", "You leave the queen on d1 to be taken"): the named piece stands on
+             the named square after the move and is the mover's; the move took what it says it took; the opponent has a legal capture of
+             it; and taking it does not lose the taker more than it wins (brilTakeFree). A stored gate from an older build with no gT is
+             checked the same way over every piece the mover could be said to give.
+     line  - the refutation clause ("If exf5, Rxe7 ..." and its "mate"): the moves replay legally from the position after the move, the
+             first is a capture, and a line printed as ending in mate ends in checkmate.
+   Returns {ok, give, line, why:[...]}; line is null when no line was handed in. Pure: a gate runs it over every game in a corpus. */
+function brilClaimCheck(pos,pl,g,sans){
+  const why=[];g=g||{};let give=true,line=null,g2=null;
+  try{g2=makeMove(pos,pl);}catch(e){g2=null;}
+  if(!g2)return {ok:false,give:false,line:null,why:['the move is not legal here']};
+  const mc=pos.turn;
+  const freeAt=(r,c)=>{const p=g2.board[r]&&g2.board[r][c];if(!p||p.c!==mc||p.t==='k')return false;let v=0;try{v=seeSq(g2,r,c,g2.turn);}catch(e){v=0;}if(v<=0)return false;return brilTakeFree(g2,r,c).free;};
+  if(g.gT&&g.gSq){const rc=sq2rc(g.gSq);const p=g2.board[rc[0]]&&g2.board[rc[0]][rc[1]];
+    if(!p||p.c!==mc||p.t!==g.gT){give=false;why.push('no '+(PNAME[g.gT]||g.gT)+' of the mover stands on '+g.gSq);}
+    else{let caps=[];try{caps=getLegal(g2).filter(m=>m.tr===rc[0]&&m.tc===rc[1]);}catch(e){caps=[];}
+      if(!caps.length){give=false;why.push('the '+PNAME[g.gT]+' on '+g.gSq+' cannot be taken');}
+      else{const tf=brilTakeFree(g2,rc[0],rc[1]);if(!tf.free){give=false;why.push('taking the '+PNAME[g.gT]+' on '+g.gSq+' wins '+tf.won+' and loses '+tf.back);}}}
+    if(g.arm!=='hang'&&g.capT){const was=pos.board[pl.tr]&&pos.board[pl.tr][pl.tc];const took=was?was.t:(pl.epCap?'p':null);
+      if(took!==g.capT){give=false;why.push('the move took '+(took?PNAME[took]:'nothing')+', not a '+(PNAME[g.capT]||g.capT));}}}
+  else{let any=false;for(let r=0;r<8&&!any;r++)for(let c=0;c<8&&!any;c++)if(freeAt(r,c))any=true;
+    if(!any){give=false;why.push('the mover leaves nothing the opponent can take for free');}}
+  if(sans&&sans.length){line=true;let p=g2;
+    for(let k=0;k<sans.length;k++){const s=String(sans[k]).replace(/[!?]+$/,'');let m=null;try{m=findMoveBySAN(p,s);}catch(e){m=null;}
+      if(!m){line=false;why.push('move '+(k+1)+' of the line ('+s+') is not legal');break;}
+      if(k===0&&!(p.board[m.tr]&&p.board[m.tr][m.tc])&&!m.epCap){line=false;why.push('the line does not start with a capture ('+s+')');break;}
+      p=makeMove(p,m);
+      if(k===sans.length-1&&/#$/.test(s)){let st='';try{st=getStatus(p);}catch(e){st='';}if(st!=='checkmate'){line=false;why.push('the line says mate and the position is not checkmate');}}}}
+  return {ok:give&&line!==false,give,line,why};
+}
+/* The plainer true sentence the checker falls back to when the give claim fails: what the move did, read off the board ("You take the pawn
+   on f5", "You play Bf5"), with nothing about what it gives up. */
+function brilPlainTxt(pos,pl,past){
+  try{const was=pos.board[pl.tr]&&pos.board[pl.tr][pl.tc];const took=was?was.t:(pl.epCap?'p':null);
+    if(took&&PNAME[took])return (past?'You took the ':'You take the ')+PNAME[took]+' on '+rc2sq(pl.tr,pl.tc);
+    return (past?'You played ':'You play ')+toSAN(pos,pl,applyMove(pos.board,pl)).replace(/[+#]$/,'');}catch(e){return past?'You played this move':'You play this move';}
+}
 /* THE FORK, NAMED. moveMotifs says only that a fork happened; the sentence said "It forks two pieces at once" and so never said
    which two. The targets are read the way moveMotifs counts them (the moved piece's legal captures onto pieces worth 3 or more,
    plus the king when it gives check), most valuable first. Pure; empty when there is no fork. */
@@ -2611,8 +2651,12 @@ function reviewText0(a,ctx){
   const num0=(a.loss>=15&&a.loss<1495)?('The engine counts it as about '+lossP.toFixed(1)+' '+(lossP.toFixed(1)==='1.0'?'pawn':'pawns')+'.'):'';   // Q3: the number behind the tap
   if(L==='Brilliant'){const g=a.gate||{};const R=ctx.refute;
     const subj=mine?'You':theirs?'Your opponent':(M==='w'?'White':'Black');
-    const give=brilGiveTxt(g,false).replace(/^You (give|leave)\b/,(x,v)=>subj+' '+(subj==='You'?v:v+'s'));
-    let ref='';if(R&&R.capSan){const line=(R.replyLine&&R.replyLine.length)?R.replyLine:(R.replySan?[R.replySan]:[]);
+    /* #554 B3 (item 83): every claim is checked on the board before it is shown (brilClaimCheck); a give claim that fails falls back to
+       what the move did (brilPlainTxt), and a refutation line that does not replay is left out. */
+    const _rl=(R&&R.capSan)?[R.capSan].concat((R.replyLine&&R.replyLine.length)?R.replyLine:(R.replySan?[R.replySan]:[])):null;
+    let _ck=null;try{_ck=(ctx.pos&&ctx.ply&&ctx.ply.move)?brilClaimCheck(ctx.pos,ctx.ply.move,g,_rl):null;}catch(e){_ck=null;}
+    const give=((_ck&&!_ck.give)?brilPlainTxt(ctx.pos,ctx.ply.move,false):brilGiveTxt(g,false)).replace(/^You (give|leave|take|play)\b/,(x,v)=>subj+' '+(subj==='You'?v:v+'s'));
+    let ref='';if(R&&R.capSan&&!(_ck&&_ck.line===false)){const line=(R.replyLine&&R.replyLine.length)?R.replyLine:(R.replySan?[R.replySan]:[]);
       ref='If '+rtRun([R.capSan].concat(line),Ot,M==='w'?num:num+1,true,true)+(/#$/.test(String(line[line.length-1]||R.capSan))?' mate':'')+'.';}
     const cmp=dropTxt(a.altSan?((M==='w'?num+'.':num+'...')+rtSay(a.altSan)):null,a.altDrop);   // the number behind the tap (Q3), the move with its number (P4)
     /* batch 13, docs/hint-audit-2026-11-12 HEX-R-06: a sacrifice that forces mate in two says so AT ONCE, from the board (every reply is
@@ -2912,6 +2956,43 @@ function brilCheckArm(pos,pl,g2,mc){
   }
   return best;
 }
+/* #554 B3, jobs/explanation-claims-are-checked-before-they-are-shown-2026-12-01 (batch 15 item 83), from his words of Fri 27 Nov 2026
+   (decisions/batch-15-checks-every-explanation-claim-before-it-is-shown-2026-11-27): "the Brilliant rule counts a piece as sacrificed only
+   when the opponent can take it without losing more than it wins". Our Review called his 12.Bxf5 Brilliant and said "You give up the
+   bishop for a pawn"; taking the bishop with the e-pawn opens the file and loses the queen to 13.Rxe7, so nothing was given. seeSq asks
+   only what happens ON the square; this asks what the taker loses ELSEWHERE for taking.
+   brilTakeFree(g2, r, c): g2 is the position after the mover's move (the opponent to play) and (r,c) holds the mover's piece. For each
+   legal capture of it, `won` is the piece's value and `back` the most the mover then wins with one capture of its own, priced by seeSq
+   (the recapture on the same square included). Free when SOME capture has back <= won. Material only: a mate after the capture is the
+   point of a brilliancy (16.Qb8+ Nxb8 17.Rd8#) and is never counted as the taker's loss. Returns {free, won, back, by} for the capture
+   that costs the taker least; free with back 0 when there is no capture at all (nothing to refuse). */
+function brilTakeFree(g2,r,c){
+  const tgt=g2&&g2.board[r]&&g2.board[r][c];const none={free:true,won:0,back:0,by:null};if(!tgt)return none;
+  let caps;try{caps=getLegal(g2).filter(m=>m&&m.tr===r&&m.tc===c);}catch(e){return none;}
+  if(!caps.length)return none;
+  const won=SEEVAL[tgt.t]||0,opp2=g2.turn,me=opp2==='w'?'b':'w';let best=null;
+  // what the mover could win with one capture already, had the opponent passed: a loss the take did not cause is not charged to it
+  const gainsIn=(g,side)=>{const o=new Map();let L=[];try{L=getLegal({...g,turn:side,ep:side===g.turn?g.ep:null});}catch(e){L=[];}
+    for(const m of L){const q=g.board[m.tr]&&g.board[m.tr][m.tc];if(!q||q.c===side||q.t==='k')continue;let g4=null;try{g4=makeMove({...g,turn:side},m);}catch(e){g4=null;}if(!g4)continue;
+      let v=0;try{v=(SEEVAL[q.t]||0)-seeSq(g4,m.tr,m.tc,g4.turn);}catch(e){v=0;}const k=m.fr*512+m.fc*64+m.tr*8+m.tc;if(!o.has(k)||o.get(k)<v)o.set(k,v);}
+    return o;};
+  const pre=gainsIn(g2,me);
+  for(const cm of caps){let g3;try{g3=makeMove(g2,cm);}catch(e){g3=null;}if(!g3)continue;
+    let back=0;try{for(const [k,v] of gainsIn(g3,me)){if(pre.has(k)&&pre.get(k)>=v)continue;if(v>back)back=v;}}catch(e){back=0;}
+    if(!best||back<best.back)best={free:back<=won,won,back,by:rc2sq(cm.fr,cm.fc)};}
+  return best||none;
+}
+/* #554 B3, jobs/the-brilliant-rule-does-not-grade-famous-brilliant-moves-brilliant-2026-11-19, his pick B on q25
+   (docs/run-answers orchestrator-B14-Q25-PICK-B-2026-11-25): "A piece counts as already lost only when it had no safe square." Clause E
+   reads this: true when the moved piece had another legal move to a square where the opponent could not win it. */
+function brilHasEscape(pos,pl){
+  let legal;try{legal=getLegal(pos);}catch(e){return false;}
+  for(const m of legal){if(m.fr!==pl.fr||m.fc!==pl.fc||(m.tr===pl.tr&&m.tc===pl.tc&&(m.promo||'')===(pl.promo||'')))continue;
+    let g2=null;try{g2=makeMove(pos,m);}catch(e){g2=null;}if(!g2)continue;
+    let v=1;try{v=seeSq(g2,m.tr,m.tc,g2.turn);}catch(e){v=1;}
+    if(v===0)return true;}
+  return false;
+}
 /* `ext` (rule 3 only, optional): {lossWin, playedIsBest, positions, i}. lossWin is the move's win-percent cost (sfGradePly's _wd);
    without it the gate derives it from loss and the eval after. playedIsBest defaults to loss===0. positions/i feed clause C. */
 function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,rule,ext){
@@ -3011,7 +3092,7 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
   const evAfter=sgn*evalAfterWhite,evBefore=sgn*(evalBeforeWhite!=null?evalBeforeWhite:evalPawns(pos));
   const evNext=(evalNextWhite==null||typeof evalNextWhite!=='number'||isNaN(evalNextWhite))?null:sgn*evalNextWhite;
   // A clearly-winning sacrifice may be up to ~2 pawns off the engine's top move; anything else must be essentially best.
-  let lossWin=null,gapWin=null,hangAge=null,originPre=null,chkV=null;
+  let lossWin=null,gapWin=null,hangAge=null,originPre=null,chkV=null,escape=null,take=null;   // escape: clause E's safe-square answer (null when E was not asked); take: the first piece refused by T, {sq,won,back}
   if(rule===3&&r3){
     const E=ext||{};
     lossWin=(typeof E.lossWin==='number'&&!isNaN(E.lossWin))?E.lossWin:Math.max(0,winPct(evAfter*100+loss)-winPct(evAfter*100));
@@ -3020,14 +3101,31 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
     originPre=r3.originPre;
     let land=sacLand;
     if(r3.inChk)land=0;                                   // D
-    if(originPre>=3&&gapWin<BRIL_A)land=0;                // E
+    // E, #554 B3 (q25 pick B): a piece that could be won where it stood counts as already lost only when it had no safe square
+    if(originPre>=3&&gapWin<BRIL_A){escape=brilHasEscape(pos,pl);if(!escape)land=0;}
+    // T, #554 B3 (item 83): the piece on the landing square is given only if the opponent can take it without losing more than it wins
+    if(land>=2){const tf=brilTakeFree(r3.g2,pl.tr,pl.tc);if(!tf.free){take={sq:rc2sq(pl.tr,pl.tc),won:tf.won,back:tf.back};land=0;}}
     let h=0;
     if(!r3.inChk&&hangSq){
-      h=Math.max(0,hang-r3.capV-r3.pg-originPre);         // B
+      /* T on the hanging arm: when the most valuable piece left cannot be taken for free, the next one is asked. And #554 B3 (item 84,
+         21.Rxa8, which Chess.com grades Brilliant): on a move that CAPTURES, the piece left is priced as the capture arm prices the
+         piece it puts down - its full value less what the move took - not net of the mover's recapture of the taker. 21.Rxa8 leaves the
+         queen to the e3 knight: net of Rxd1 that read 9-3-5 = 1 and missed; priced like a capture it is 9-5 = 4, the queen left. */
+      const cand=[];
+      for(let r=0;r<8;r++)for(let c=0;c<8;c++){if(r===pl.tr&&c===pl.tc)continue;const p=r3.g2.board[r][c];if(!p||p.c!==mc||p.t==='k')continue;
+        let v=0;try{v=seeSq(r3.g2,r,c,r3.g2.turn);}catch(e){v=0;}if(v>0)cand.push({r,c,v,t:p.t});}
+      const price=(x)=>r3.capV>0?Math.max(x.v,SEEVAL[x.t]||0):x.v;
+      cand.sort((a,b)=>price(b)-price(a));
+      for(const x of cand){const hx=Math.max(0,price(x)-r3.capV-r3.pg-originPre);   // B
+        if(hx<2)break;
+        const tf=brilTakeFree(r3.g2,x.r,x.c);
+        if(!tf.free){if(!take)take={sq:rc2sq(x.r,x.c),won:tf.won,back:tf.back};continue;}
+        h=hx;hang=x.v;hangT=x.t;hangSq=rc2sq(x.r,x.c);break;}
       if(h>=2){hangAge=brilHangAge(E.positions,E.i,hangSq,hangT,mc);if(hangAge>2)h=0;}   // C
     }
     let K={v:0,t:null,sq:null};
     if(r3.inChk&&r3.capV>0&&r3.nLegal>=2&&playedIsBest&&gapWin>=BRIL_A)K=brilCheckArm(pos,pl,r3.g2,mc);
+    if(K.v>0&&K.sq){const kr=sq2rc(K.sq),tf=brilTakeFree(r3.g2,kr[0],kr[1]);if(!tf.free){if(!take)take={sq:K.sq,won:tf.won,back:tf.back};K={v:0,t:null,sq:null};}}   // T
     chkV=K.v;
     sac=Math.max(land,h,K.v);
     if(sac>0&&sac===land){arm='land';}   // gT, gSq, capT and given are the landing arm's, set above
@@ -3039,7 +3137,7 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
   const needed=rule===3?true:(evNext==null||evNext<BRIL_NEEDED);
   const ok=rule===3?(isSac3 && loss<cap && lossWin<BRIL_A && evAfter>=BRIL_FLOOR):rule===2?(loss<cap && isSac && evAfter>=BRIL_FLOOR && needed):(loss<cap && isSac && evAfter>=0.8 && evBefore>-1.0 && evBefore<4.5);
   return {ok, rule, lossWin:lossWin==null?null:Math.round(lossWin*100)/100, gapWin:gapWin==null?null:(gapWin===Infinity?null:Math.round(gapWin*100)/100), hangAge, originPre, chk:chkV, hang:Math.round(hang*10)/10, hangT, hangSq, loss:Math.round(loss), sac:Math.round(sac*10)/10, given:Math.round(given*10)/10, evAfter:Math.round(evAfter*100)/100, evBefore:Math.round(evBefore*100)/100, cap, isSac:rule===3?isSac3:isSac,
-    needed, evNext:evNext==null?null:Math.round(evNext*100)/100, arm, gT, gSq, capT, sacLand:Math.round(sacLand*10)/10};   // sacLand: the landing-square arm alone, which is the whole of the pre-#549 measure
+    needed, evNext:evNext==null?null:Math.round(evNext*100)/100, arm, gT, gSq, capT, sacLand:Math.round(sacLand*10)/10, escape, take};   // sacLand: the landing-square arm alone, which is the whole of the pre-#549 measure
 }
 function isBrilliant(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,rule,ext){
   if(loss>=250)return false;
@@ -3181,7 +3279,7 @@ function followWho(acct){const a=String(acct||'');const i=a.indexOf(':');return 
 function followBrilCards(out,positions,plies,uc,acct,pb){
   const cards=[];if(!Array.isArray(out)||!Array.isArray(positions)||!Array.isArray(plies)||(uc!=='w'&&uc!=='b')||!acct)return cards;const who=followWho(acct);if(!who)return cards;
   for(let i=0;i<out.length;i++){const o=out[i],pos=positions[i],pl=plies[i];if(!o||!pos||!pl||!pl.move||pos.turn!==uc)continue;if(!(o.cls&&o.cls.label==='Brilliant'))continue;
-    const m=pl.move,u=rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo||'');let why='';try{why=brilWhyOf(brilCardWhy(o,uc),who);}catch(e){why='';}
+    const m=pl.move,u=rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo||'');let why='';try{why=brilWhyOf(brilCardWhy(o,uc,undefined,{pos,move:m}),who);}catch(e){why='';}
     cards.push({fen:toFEN(pos),uci:u,label:'Brilliant',who,acct,why,no:Math.floor(((+pb||0)+i)/2)+1,ts:Date.now(),_i:i/* the review row, for the refutation line; dropped before the card is stored */});}
   return cards;
 }
@@ -3663,12 +3761,14 @@ function brilliantV1ok(g){
    see, and it holds." with the engine's number in the middle. `ref` is the line that follows the capture ("If Rxc2+, Bxc2 Rxc2+ Kxc2 and you
    are winning.", brilRefuteTxt below, searched when the card is captured); where the card would otherwise close on that generic phrase, the
    line replaces the number and the phrase. A mate, a fork, a discovered check or a promotion keeps its own closing, as before. */
-function brilCardWhy(o,mc,ref){
+function brilCardWhy(o,mc,ref,pp){   // pp (optional, #554 B3 item 83): {pos, move} - when given, the give claim is checked on the board first
   const _g=(o&&o.gate)||{};const _mo=(o&&o.motifs)||[];
-  if(ref&&!(_mo.indexOf('mate')>=0||_mo.indexOf('fork')>=0||_mo.indexOf('discovered check')>=0||_mo.indexOf('promotion')>=0))return brilGiveTxt(_g,true)+'. '+ref;
+  let _gv=null;if(pp&&pp.pos&&pp.move){try{const ck=brilClaimCheck(pp.pos,pp.move,_g,null);if(!ck.give)_gv=brilPlainTxt(pp.pos,pp.move,true);}catch(e){_gv=null;}}
+  const _give=(g,past)=>_gv||brilGiveTxt(g,past);
+  if(ref&&!(_mo.indexOf('mate')>=0||_mo.indexOf('fork')>=0||_mo.indexOf('discovered check')>=0||_mo.indexOf('promotion')>=0))return _give(_g,true)+'. '+ref;
   const _evM=(o&&typeof o.evalAfter==='number')?(mc==='w'?1:-1)*o.evalAfter:null;
   const _stand=(_evM==null||_mo.indexOf('mate')>=0)?'':(Math.abs(_evM)>=99?(_evM>0?', and it leads to mate':', and the engine still finds a mate against you'):(' and the position still read '+(_evM>0?'+':'')+_evM.toFixed(1)+' for you'));
-  return brilGiveTxt(_g,true)+_stand+'. '+
+  return _give(_g,true)+_stand+'. '+
     (_mo.indexOf('mate')>=0?'It forces mate.':_mo.indexOf('fork')>=0?forkTxt(o.forkT):_mo.indexOf('discovered check')>=0?'A discovered check, which is why it lands so hard.':_mo.indexOf('promotion')>=0?'The pawn promotes.':'Hard to see, and it holds.');
 }
 // #550 item (88) [jobs/a-game-played-from-a-set-up-position-is-reviewed-and-copied-without-a-fen-header-so-review-fails-at-move-1-2026-11-07]:
@@ -3752,7 +3852,7 @@ function regradeGame(res,cache,userColor,rule,oldVer){   // oldVer: the stored t
       const m=pl,u=rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo||'');
       const lm=i>0&&res.plies[i-1]?res.plies[i-1].move:null;
       changes.push({i,no:Math.floor(((res.plyBase||0)+i)/2)+1,side:mc,mine,san:res.plies[i].san,from:OL,to:NL,fen:toFEN(pos),uci:u,
-        last:lm?{fr:lm.fr,fc:lm.fc,tr:lm.tr,tc:lm.tc}:null,why:NL==='Brilliant'?brilCardWhy(nw,mc):null});
+        last:lm?{fr:lm.fr,fc:lm.fc,tr:lm.tr,tc:lm.tc}:null,why:NL==='Brilliant'?brilCardWhy(nw,mc,undefined,{pos,move:m}):null});
     }
   }
   return {changes,delta,plies:N};
@@ -8971,7 +9071,7 @@ function AppMain(){
              fields give it, so the drill asks him to find the Brilliant he missed. */
           if(MISSED_BRIL&&out[i].mbril&&out[i].mbril.move&&res.positions[i]&&L!=='Brilliant'){
             const mm=out[i].mbril.move,mu=rc2sq(mm.fr,mm.fc)+rc2sq(mm.tr,mm.tc)+(mm.promo||'');let _pl='';try{_pl=toSAN(res.positions[i],res.plies[i].move,applyMove(res.positions[i].board,res.plies[i].move));}catch(e){}
-            let _mw='';try{_mw=brilCardWhy({gate:out[i].mbril.gate,motifs:moveMotifs(res.positions[i],mm),evalAfter:out[i].evalBefore,forkT:forkTargets(res.positions[i],mm)},mc);}catch(e){_mw='';}
+            let _mw='';try{_mw=brilCardWhy({gate:out[i].mbril.gate,motifs:moveMotifs(res.positions[i],mm),evalAfter:out[i].evalBefore,forkT:forkTargets(res.positions[i],mm)},mc,undefined,{pos:res.positions[i],move:mm});}catch(e){_mw='';}
             bril.push({fen:toFEN(res.positions[i]),uci:mu,label:'Brilliant',missed:true,played:_pl,ts:Date.now(),last:lastOf(i),why:_mw,no:Math.floor((_pb+i)/2)+1,_o:{gate:out[i].mbril.gate,motifs:moveMotifs(res.positions[i],mm),evalAfter:out[i].evalBefore,forkT:forkTargets(res.positions[i],mm)},_mc:mc/* #550 HEX-T-08: dropped before the card is stored */});
           }
           if(L==='Brilliant'&&res.plies[i]&&res.positions[i]){
@@ -8980,7 +9080,7 @@ function AppMain(){
             /* #549 item (28): the practice card's sentence (brilCardWhy): in the MOVER's frame, a mate in words, the piece given named
                and a fork's two targets with it. evalAfter is White's frame, so a Black brilliancy used to read as a minus number for the
                player who made it, and a mating line read "+99.0". */
-            const _why=brilCardWhy(out[i],mc);
+            const _why=brilCardWhy(out[i],mc,undefined,res.positions[i]&&res.plies[i]?{pos:res.positions[i],move:res.plies[i].move}:null);
             bril.push({fen:toFEN(res.positions[i]),uci:u,label:'Brilliant',ts:Date.now(),last:lastOf(i),why:_why,no:Math.floor((_pb+i)/2)+1/* final-read antagonist A veto: brilliant cards carry their move number too */,_o:out[i],_mc:mc/* #550 HEX-T-08: dropped before the card is stored */});
           }
         }
@@ -9008,7 +9108,7 @@ function AppMain(){
           if(!c._o||!/Hard to see, and it holds\.$/.test(c.why||''))continue;const g0=fromFEN(c.fen),m0=uciToMove(g0,c.uci);if(!m0)continue;
           const t=brilTaker(g0,m0,c._o.gate);if(!t)continue;const fa=toFEN(t.after);const sgn=((fa.split(' ')[1]||'w')==='w')?1:-1;let cpW=null,mtW=null,ok=false;
           const pv=await sfBestLine(fa,700,(sc)=>{if((sc.mpv||1)!==1)return;if(sc.mate!=null){mtW=mateW(sc.mate,sgn);cpW=null;}else if(sc.cp!=null){cpW=sgn*sc.cp;mtW=null;}},(o)=>{ok=o;});
-          const rt=brilRefuteTxt(t,pv,ok,cpW,mtW);if(rt)c.why=brilCardWhy(c._o,c._mc,rt);}catch(e){}}}
+          const rt=brilRefuteTxt(t,pv,ok,cpW,mtW);if(rt)c.why=brilCardWhy(c._o,c._mc,rt,{pos:g0,move:m0});}catch(e){}}}
         for(const c of bril){delete c._o;delete c._mc;}
         if(caps.length)setMyMistakes(prev=>{
           const fresh=new Map(caps.map(c=>[c.fen,c]));
@@ -9033,7 +9133,7 @@ function AppMain(){
           if(!o||!/Hard to see, and it holds\.$/.test(c.why||''))continue;const g0=fromFEN(c.fen),m0=uciToMove(g0,c.uci);if(!m0)continue;
           const t=brilTaker(g0,m0,o.gate);if(!t)continue;const fa=toFEN(t.after);const sgn=((fa.split(' ')[1]||'w')==='w')?1:-1;let cpW=null,mtW=null,ok=false;
           const pv=await sfBestLine(fa,700,(sc)=>{if((sc.mpv||1)!==1)return;if(sc.mate!=null){mtW=mateW(sc.mate,sgn);cpW=null;}else if(sc.cp!=null){cpW=sgn*sc.cp;mtW=null;}},(x)=>{ok=x;});
-          const rt=brilRefuteTxt(t,pv,ok,cpW,mtW);if(rt)c.why=brilWhyOf(brilCardWhy(o,uc2,rt),c.who);}catch(e){}}}
+          const rt=brilRefuteTxt(t,pv,ok,cpW,mtW);if(rt)c.why=brilWhyOf(brilCardWhy(o,uc2,rt,{pos:g0,move:m0}),c.who);}catch(e){}}}
         for(const c of fc)delete c._i;
         if(fc.length)setFollowBril(prev=>followBrilMerge(prev,fc));
       }

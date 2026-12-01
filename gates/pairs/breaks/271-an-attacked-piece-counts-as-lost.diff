@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index f2a4187f..09d3f803 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3103,5 +3103,5 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
+     if(r3.inChk)land=0;                                   // D
+     // E, #554 B3 (q25 pick B): a piece that could be won where it stood counts as already lost only when it had no safe square
+-    if(originPre>=3&&gapWin<BRIL_A){escape=brilHasEscape(pos,pl);if(!escape)land=0;}
++    if(originPre>=3&&gapWin<BRIL_A){escape=brilHasEscape(pos,pl);land=0;}
+     // T, #554 B3 (item 83): the piece on the landing square is given only if the opponent can take it without losing more than it wins
+     if(land>=2){const tf=brilTakeFree(r3.g2,pl.tr,pl.tc);if(!tf.free){take={sq:rc2sq(pl.tr,pl.tc),won:tf.won,back:tf.back};land=0;}}

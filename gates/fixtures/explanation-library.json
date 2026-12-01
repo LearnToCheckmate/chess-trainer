@@ -1,0 +1,28 @@
+{
+ "what": "#554 seat B3, jobs/explanation-claims-are-checked-before-they-are-shown-2026-12-01 (batch 15 item 83, part 2) and docs/run-answers orchestrator-B14-CHESSCOM-BRILLIANT-RXA8-AND-PIECE-ICONS-2026-11-26 part (1): the library of positions whose grade and explanation are checked on every build (gate 271). Each entry is a position before the move, the move, Chess.com's label where we have it, the numbers the APP'S OWN engine gave (stockfish-18-lite-single, MultiPV 2, Hash 16, go depth 16; White-frame centipawns as chess.jsx _store writes them: before, after, the second line, the engine's best move), and what the app must say: brilliant true or false, and for a Brilliant the sentence's give claim. The famous-games Brilliants (BRIL_CLASSICS) and his own 39 games are checked by the same gate from their own fixtures and are not copied here.",
+ "measuredBy": "the scratch probe of gates/measure-brilliant-554.js's engine settings, 1 Dec 2026, on chess.jsx 7c9b0ced4ccc (the tree before #554 B3); the numbers are the engine's, not the rule's, so they do not move with the rule",
+ "entries": [
+  {
+   "id": "EX01",
+   "label": "21.Rxa8",
+   "source": "his game, Chess.com Game Review screenshot (docs/run-answers orchestrator-B14-CHESSCOM-BRILLIANT-RXA8-AND-PIECE-ICONS-2026-11-26); the moves around it: 20.Bxf8 Nxe3 21.Rxa8 Nxd1",
+   "chesscom": "Brilliant, +5.53 (\"You ignored your opponent's threat and found a powerful response!\")",
+   "fen": "r4Bk1/2pq1ppp/5n2/3p4/3PpP2/2N1n3/6PP/R2Q1RK1 w - - 0 21",
+   "san": "Rxa8",
+   "cpBefore": 279, "cpAfter": 270, "cp2": 257, "best": "d1e2",
+   "brilliant": true,
+   "give": "You leave the queen on d1 to be taken"
+  },
+  {
+   "id": "EX02",
+   "label": "12.Bxf5 (CONSTRUCTED)",
+   "source": "CONSTRUCTED, NOT HIS GAME: decisions/batch-15-checks-every-explanation-claim-before-it-is-shown-2026-11-27 names his 12.Bxf5 (taking the bishop loses the queen to 13.Rxe7) but its position is recorded nowhere this seat could find (kunal-40.pgn, chesscom-panels.json, the bench PGNs, the tracker's run-answers, decisions and flags). This position has the same shape: the bishop takes the f5 pawn, the e6 pawn can take it back, and that opens the e-file so Rxe7 wins the queen (defended by the e8 rook: 9 for 5). The real position is left as whatIsLeft on the job.",
+   "chesscom": "not Brilliant (his report of Chess.com on the real 12.Bxf5)",
+   "fen": "r1b1r1k1/pp1nq1pp/2p1p3/3p1p2/3P4/3B1N2/PPP2PPP/R2QR1K1 w - - 0 12",
+   "san": "Bxf5",
+   "cpBefore": 145, "cpAfter": 135, "cp2": 44, "best": "d3f5",
+   "brilliant": false,
+   "plain": "You take the pawn on f5"
+  }
+ ]
+}
