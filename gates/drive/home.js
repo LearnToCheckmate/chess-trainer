@@ -119,7 +119,7 @@ S['discover-back']=async(b)=>{await S['discover-openings'](b);await tapAria(b,/^
 // #554 (jobs/the-sweep-reaches-the-9-screens-it-missed-2026-11-17): home-wave taps the signed-out player's 👋 'Sign in' button, which a signed-in
 // player does not have (it is their account then), so it is a signed-out state like menu.js's menu-signin: sweep.js reports its Playful runs
 // (the Pro stand-in, signed in) as N/A instead of a locator timeout.
-const signedOut=['home-wave'];
+const signedOut=['home-wave','home-style'];   // home-style taps the Style chip as a player WITHOUT Pro (the account sheet's upgrade message); for the Pro stand-in the chip switches the skin, so it is N/A there too
 module.exports={signedOut,states:S,fresh,setStore,overlay,scrollHome,scrollBox,scrollTo,tapBtn,tapAria,tapTitle,tapCtScroll,btnRects,textNodes,today,
   notes:'Home is a fixed overlay (zIndex 500, overflowY auto) over Discover: measure its scroll with overlay(b), not lib over(). '+
         'The 🎬/💬 buttons are fixed zIndex 9997 and exist only while Home is up; 👋 is button[title="Sign in"]. Discover is reached by the Discover tile; '+

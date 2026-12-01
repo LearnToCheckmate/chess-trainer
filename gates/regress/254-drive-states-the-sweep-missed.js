@@ -12,8 +12,8 @@
 // WHAT IT ASSERTS, for each of the ten states at kunal761 and se, in Classic and in Playful (lib's opts.pro stand-in, ct_skin from SKINS):
 //  a  the state's drive step runs to its end without throwing, inside 90 s;
 //  b  the run stays in its skin (ct_skin unchanged);
-//  c  a state its module lists as signedOut (home-wave, menu-signin) is skipped in Playful and named N/A - and the list must contain exactly
-//     those two, so a state cannot be hidden from the sweep by adding it there.
+//  c  a state its module lists as signedOut (home-wave, menu-signin, and home-style: the Style chip as a player without Pro) is skipped in
+//     Playful and named N/A - and the lists must contain exactly those three, so a state cannot be hidden from the sweep by adding it there.
 // CONTROL-RECORD: pending
 const L=require('../lib');const fs=require('fs'),path=require('path');
 const STATES=['home.home-style','home.discover-tactics','home.discover-tactics-end','home.discover-back','home.home-wave','menu.feedback-menu','menu.menu-signin','lesson.demo-analyze','lesson.demo-end-lines','lesson.endgame-practice-complete'];
@@ -24,7 +24,7 @@ const ONLY=(process.env.CT_G254_ONLY||'').split(',').filter(Boolean);
 const withTimeout=(p,ms,what)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(what+': timed out after '+ms+' ms')),ms))]);
 L.run(async()=>{
   const signed=[];for(const m of ['home','menu','lesson']){const M=require('../drive/'+m);for(const s of (M.signedOut||[]))signed.push(m+'.'+s);}
-  L.say(signed.sort().join(',')==='home.home-wave,menu.menu-signin','TC-SUITE-254c the signedOut lists name exactly home.home-wave and menu.menu-signin ('+signed.join(',')+')',signed);
+  L.say(signed.sort().join(',')==='home.home-style,home.home-wave,menu.menu-signin','TC-SUITE-254c the signedOut lists name exactly home.home-style, home.home-wave and menu.menu-signin ('+signed.join(',')+')',signed);
   for(const geo of ['kunal761','se'])for(const sk of ['classic','playful']){const K=SKIN[sk];
     for(const id of STATES){const [m,s]=id.split('.');const tag=geo+' '+sk+' '+id;if(ONLY.length&&!ONLY.some(o=>tag.indexOf(o)>=0))continue;
       const M=require('../drive/'+m);

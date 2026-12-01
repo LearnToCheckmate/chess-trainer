@@ -180,7 +180,7 @@ S['demo-m0']=async(b)=>{await S['intro'](b);await startDemoPaused(b);};
 S['demo-m1']=async(b)=>{await S['demo-m0'](b);await fwd(b,1);};
 S['demo-m4']=async(b)=>{await S['demo-m1'](b);await fwd(b,3);};
 S['demo-end']=async(b)=>{await S['demo-m0'](b);await toEnd(b);};
-S['demo-end-lines']=async(b)=>{await S['demo-end'](b);if(await hasBtn(b,/^(?:♟ )?Other lines/))await tapBtn(b,/^(?:♟ )?Other lines/,500);else{await tapBtn(b,/^More for this lesson$/,500);await tapBtn(b,/Other lines/,500);}};   // #554 (jobs/the-sweep-reaches-the-9-screens-it-missed-2026-11-17): on the small phone the row has no room for it, and it lives in the ⋯ sheet  // #424: the glyph is OPTIONAL here. On a narrow board (boardPx<340) the label is now "Other lines"
+S['demo-end-lines']=async(b)=>{await S['demo-end'](b);if(await hasBtn(b,/^(?:♟ )?Other lines/))await tapBtn(b,/^(?:♟ )?Other lines/,500);else await tapBtn(b,/^More for this lesson$/,500);};   // #554 (jobs/the-sweep-reaches-the-9-screens-it-missed-2026-11-17): on the small phone the row has no room for it, and the ⋯ sheet IS the other lines (it lists the variations by name)  // #424: the glyph is OPTIONAL here. On a narrow board (boardPx<340) the label is now "Other lines"
 // with no pawn and no count - Kunal's Desk answer R2-NARROW-LEVERS - so a selector requiring the glyph
 // silently fails to find the button at every narrow geometry, which is the "a bad selector is a reading"
 // rule: it would report the sheet as missing rather than the label as changed.
