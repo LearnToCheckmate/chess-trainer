@@ -7,6 +7,10 @@
 // asked for a small switch to see the graph there instead, the built behaviour staying the default; his q4 asked why it should not sit on the
 // bottom row; his q12 A (Desk, 1 Dec 2026, docs/run-answers orchestrator-B15-DESK-ANSWERS-Q12-TO-Q19-2026-12-01 part 1): on the bottom row on
 // his phone and wider (the row's gaps close from 8 to 6, seven at 45.6 wide), in the explanation box's corner on phones under 360 wide.
+// WHY 364 AND NOT 360 [#554 item 106, the lead's approval 1 Dec 2026, after the measurement]: the row's content is the screen less 20 (10 each side),
+// so seven buttons with 6 between are (w-20-36)/7 wide - 45.6 at 375, but 43.4 at 360, under the 44 minimum his q4 set ('every button at the 44
+// minimum'). So the button joins the row only from 364 wide, where seven are 44.0, and 360 to 363 take the box's corner as under 360 does. No
+// button is ever drawn under 44 wide.
 // WHAT IT READS: the bundle under test (CT_APP), the Opera Game (drive/review's seed), jumped to a ply whose explanation waits for its
 // refutation clause (19, 10.Nxb5!!: gate 247's PEND_PLIES), at CT_G299_GEOS (kunal761 and se by default; the pairs file adds 390x844 and
 // short375). The whole sequence runs inside the page in one evaluate, timed by animation frames, because the explanation is only coming for
