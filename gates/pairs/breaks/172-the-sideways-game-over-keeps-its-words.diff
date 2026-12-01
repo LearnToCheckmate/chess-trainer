@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 4b901034..731f9ba7 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14795,7 +14795,7 @@ function AppMain(){
+           {landPlay&&_gameOver?(()=>{/* #550 a23: the finished sideways game's four big buttons, his Option A */const _bb=(ct,ic,lab,on,acc,dis)=>(<button data-ct={ct} title={lab} aria-label={lab} disabled={!!dis} onClick={on} style={{minHeight:44,borderRadius:13,display:'inline-flex',alignItems:'center',justifyContent:'center',gap:8,fontSize:'clamp(15px,2.3vw,17px)',fontWeight:800,cursor:dis?'default':'pointer',opacity:dis?.45:1,color:'#fff',background:acc?'rgba(var(--acr),.32)':'rgba(255,255,255,.07)',border:'1px solid '+(acc?'rgba(var(--acr),.7)':'rgba(255,255,255,.16)')}}>{ic}</button>) /* #554 item 59, his q1 pick A (30 Nov): icons only, the name in title and aria-label */;return(
+           <div data-ct="land-over-btns" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,width:'100%',marginTop:'auto'}}>
+             {/* #554 item 59, his q1 pick A: the four are RowBtn, icons only, the same face and icons as the upright game-over row; each name in aria-label */}<RowBtn ct="land-review" label="Review" dis={!(game.history&&game.history.length>=2)} onClick={reviewPlayedGame}><RowIcon name="review"/></RowBtn>
+-            <RowBtn ct="land-rematch" label="Rematch" onClick={()=>{fullReset();}}><RowIcon name="rematch"/></RowBtn>
++            <RowBtn ct="land-rematch" label="Rematch" onClick={()=>{fullReset();}}><RowIcon name="rematch"/>Rematch</RowBtn>
+             <RowBtn ct="land-newgame" label="New game" onClick={()=>{setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}}><span aria-hidden="true" style={{fontSize:20,lineHeight:1}}>{'\u265f'}</span></RowBtn>
+             <RowBtn ct="land-more" label="More" onClick={()=>setMoreOpen(true)}><RowIcon name="more"/></RowBtn>
+           </div>);})():(<div data-ct="play-ctlrow" style={{display:'flex',gap:landGraph?4:(_playBest?2:6) /* #553 card 82: seven buttons fit 320 at 44 wide each only with 2px gaps (Amber: flags/amber-553-play-best-button) */,width:'100%',alignItems:'center',minHeight:landGraph?44:51 /* batch 13: the icons-only buttons are 44 tall; the row keeps the 51 the labelled buttons took, so the board neither grows nor moves */}}>
