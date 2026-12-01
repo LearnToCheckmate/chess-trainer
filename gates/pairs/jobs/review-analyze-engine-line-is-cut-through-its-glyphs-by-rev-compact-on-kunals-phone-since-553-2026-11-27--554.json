@@ -1,0 +1,31 @@
+{
+ "job": "review-analyze-engine-line-is-cut-through-its-glyphs-by-rev-compact-on-kunals-phone-since-553-2026-11-27",
+ "about": "#554: graded by 269-analysis-engine-line-inside-its-box (TC-R466).",
+ "gate": "gates/regress/269-analysis-engine-line-inside-its-box.js",
+ "checks": [
+  "TC-R466"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761: "
+  },
+  {
+   "name": "320x568",
+   "match": "^se: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-line-is-not-scrolled-into-the-box",
+   "patch": "breaks/269-the-line-is-not-scrolled-into-the-box.diff",
+   "why": "the switched-on line is not scrolled into the explanation box, so its last row straddles the edge",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}

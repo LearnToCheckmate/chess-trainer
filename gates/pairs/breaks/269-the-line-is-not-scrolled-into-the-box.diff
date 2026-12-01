@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 904287f3..68156abe 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6719,7 +6719,7 @@ function AppMain(){
+      its last row sat across the box's bottom edge ('13. Bxb5+' as half-height glyphs above Undo/Exit) and at 320x568 rows were hidden. When
+      the line is switched on or changes, the box scrolls just far enough that the line's last row is inside it - what batch 13's comment
+      here already promised ("a line just switched on is on screen and not under the buttons"). Only downward, and only by what is needed. */
+-  useEffect(()=>{if(!anaMode||!engOn)return;const t=setTimeout(()=>{try{const box=revCmpRef.current;if(!box)return;const el=box.querySelector('[data-ct="rev-engline"]');if(!el)return;
++  useEffect(()=>{if(true)return;const t=setTimeout(()=>{try{const box=revCmpRef.current;if(!box)return;const el=box.querySelector('[data-ct="rev-engline"]');if(!el)return;
+     const rg=document.createRange();rg.selectNodeContents(el);const rs=[...rg.getClientRects()].filter(x=>x.height>0);if(!rs.length)return;const bot=Math.max(...rs.map(x=>x.bottom)),top=Math.min(...rs.map(x=>x.top));
+     const bb=box.getBoundingClientRect();const need=bot-bb.bottom;if(need>0.5){const room=top-bb.top;box.scrollTop+=Math.ceil(Math.min(need+1,Math.max(0,room)+need));}}catch(e){}},120);return ()=>clearTimeout(t);},[anaMode,engOn,engLine]);
+   useEffect(()=>{_revCmpMeasure();});   // every render: the explanation's content changes with the ply, the engine line and the best line

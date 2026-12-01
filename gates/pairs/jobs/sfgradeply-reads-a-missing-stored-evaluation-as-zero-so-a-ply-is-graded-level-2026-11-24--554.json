@@ -1,0 +1,26 @@
+{
+ "job": "sfgradeply-reads-a-missing-stored-evaluation-as-zero-so-a-ply-is-graded-level-2026-11-24",
+ "about": "#554: graded by 268-a-cached-review-with-a-hole-is-searched-again (TC-R465[bc]).",
+ "gate": "gates/regress/268-a-cached-review-with-a-hole-is-searched-again.js",
+ "checks": [
+  "TC-R465[bc]"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-holed-cache-is-read",
+   "patch": "breaks/268-a-holed-cache-is-read.diff",
+   "why": "the review reads a cache with a hole again (the browser arm; the node arm reads chess.jsx and is held by its CONTROL-RECORD)",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}
