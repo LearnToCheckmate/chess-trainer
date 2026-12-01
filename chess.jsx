@@ -10932,6 +10932,14 @@ function AppMain(){
      toFEN(boardGame), which carries board, turn, castling and en passant - every field getLegal and getStatus
      read (:70-110) - so it changes whenever anything this memo depends on changes. Said here because the next
      reader otherwise has to re-derive it. */
+  /* #554 B3 item 31 (jobs/review-mate-label-not-plus9-9; the ruling build__1794388896663-a17, restated as
+     orchestrator-B15-ITEM-31-IS-RULED-2026-12-01): ON A REVIEW COMPUTED WITH THE BUILT-IN ENGINE ONLY
+     (review.engine.path 'builtin'), a stored score past the 9.9 cap is labelled by the side that is winning, with no
+     number - evalWords' own wording for five pawns or more - and no mate count is printed unless it is proven here
+     (the M1 test below enumerates every legal move, and a mate on the board prints its result). At or below the cap
+     the number prints as before. A Stockfish review keeps its labels: there a stored +-99 is a mate Stockfish saw. */
+  const _biRev=inReview&&!!review&&!!review.engine&&review.engine.path==='builtin';
+  const _biSide=(v)=>(v>0?'White':'Black')+' is winning';
   const _fbMate=useMemo(()=>{
     if(!inReview||!(Math.abs(evalFallback)>=99))return null;
     /* A THROW MUST NOT RESTORE THE DEFECT. The first draft returned null here, which falls through to the
@@ -10939,13 +10947,13 @@ function AppMain(){
        string. We are inside `|evalFallback| >= 99`, which the stored analysis produces only for a mate, so
        the sign is known even when the position cannot be read: degrade to the bare mate label, never to a
        number. Found by the #489 diff-door antagonist. */
-    const bare=((evalFallback>0)?'':'-')+'M';
+    const bare=_biRev?_biSide(evalFallback):(((evalFallback>0)?'':'-')+'M');
     let st='';try{st=getStatus(boardGame);}catch(e){return bare;}
     if(st==='checkmate')return boardGame.turn==='w'?'0-1':'1-0';
     let m1=false;try{m1=getLegal(boardGame).some(m=>getStatus(makeMove(boardGame,m))==='checkmate');}catch(e){}
-    return m1?(bare+'1'):bare;
-  },[dispFen,evalFallback,inReview]);
-  const evalTxt=_engBar?_engBar.txt:(sfBar?(sfBar.mate!=null?mateLbl(sfBar.mate):((sfBar.cp>0?'+':'')+(sfBar.cp/100).toFixed(1))):(_fbMate!=null?_fbMate:((evalFallback>0?'+':'')+Math.max(-9.9,Math.min(9.9,evalFallback)).toFixed(1))));
+    return m1?((((evalFallback>0)?'':'-')+'M')+'1'):bare;
+  },[dispFen,evalFallback,inReview,_biRev]);
+  const evalTxt=_engBar?_engBar.txt:(sfBar?(sfBar.mate!=null?mateLbl(sfBar.mate):((sfBar.cp>0?'+':'')+(sfBar.cp/100).toFixed(1))):(_fbMate!=null?_fbMate:((_biRev&&Math.abs(evalFallback)>9.9)?_biSide(evalFallback):((evalFallback>0?'+':'')+Math.max(-9.9,Math.min(9.9,evalFallback)).toFixed(1)))));
   // Live eval bar — full-strength Stockfish on the displayed position (separate from the strength-limited opponent search).
   useEffect(()=>{
     /* #470: `!playSetup` added after antagonist A found this effect was a THIRD site gated on `opponent`
@@ -12207,8 +12215,8 @@ function AppMain(){
    r:()=>{setMenuOpen(false);setLookOpen(false);setPlaySetup(false);setLearnGroup(null);_picker(_kg);},
    steps:[
     {at:1500,id:'LSN-1',l:'Lesson at the demo\'s end: the footer icons are one size, as on Review'},
-    {at:8000,id:'LSN-2',l:'Copy tapped: the chip flashes and Analyze stays where it was',fn:()=>_dom('[aria-label="Copy moves"]')},
-    {at:15000,id:'LSN-3',l:'Practice with hints on: the hint words sit inside the note box, a cut line ends in …',fn:()=>{const j=Math.max(0,LIB.findIndex(o=>o.name==='Italian Game'));setHomeScreen(false);setMode('learn');selectOpening(j);setTimeout(()=>{setIntroCard(false);startPractice(LIB[j].line,LIB[j].name);setShowHint(true);},300);}},
+    {at:8000,id:'LSN-2',l:'Copy moves from the lesson\'s ⋯ sheet: its row says Copied and the sheet stays up',fn:()=>{setLessonMore(true);setTimeout(()=>_dom('[data-ct="lesson-sheet-copy"]'),400);}},   /* #554 item 116 fallout (gate 250 LSN-2): since Q28 Copy moves is a row of the lesson's ⋯ sheet, not a chip beside Analyze, so this step tapped nothing */
+    {at:15000,id:'LSN-3',l:'Practice with hints on: the hint words sit inside the note box, a cut line ends in …',fn:()=>{setLessonMore(false);const j=Math.max(0,LIB.findIndex(o=>o.name==='Italian Game'));setHomeScreen(false);setMode('learn');selectOpening(j);setTimeout(()=>{setIntroCard(false);startPractice(LIB[j].line,LIB[j].name);setShowHint(true);},300);}},
     {at:24000,id:'LSN-4',l:'Two Bishops Mate from your Home Screen icon: the board is full width',fn:()=>{setShowHint(false);_lesson(LIB.findIndex(o=>o.name&&/Two Bishops/.test(o.name)));}},
     {at:32000,id:'LSN-5',l:'Tactics: the Pawn fork card, its words match the board',fn:()=>{setOpenIdx(null);setHomeScreen(false);setMode('learn');setLearnGroup('tactics');}},
     {at:40000,id:'LSN-6',l:'Strategy: the positions match their words',fn:()=>_dom('button','Strategy')},
