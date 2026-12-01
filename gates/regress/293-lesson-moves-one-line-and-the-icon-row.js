@@ -84,8 +84,8 @@ L.run(async()=>{
           L.say(r.mv.length===10&&ahead.length===wantAhead&&curOk&&(ahead.length===0||lp>la*1.8),t+'TC-R534e the coming moves greyed: '+ahead.length+' of '+r.mv.length+' ahead (want '+wantAhead+'), the current move '+(cur[0]?cur[0].san+' at '+cur[0].k:'none')+' (the note: '+(np&&np.san)+'), played lum '+lp.toFixed(3)+' against ahead '+la.toFixed(3),{cur,ahead:ahead.length});}
         else L.say(r.mv.every(m=>m.st!=='ahead'),t+'TC-R534e in practice no coming move is shown ('+r.mv.length+' moves, none ahead)');
         const names=r.btns.map(x=>x.n);const want=prac?PRAC:(r.vw>=360?DEMO7:DEMO5);const ord=names.length===want.length&&want.every((w,i)=>names[i]===w);
-        const bad=r.btns.filter(x=>x.w<44||x.h<44||x.l<-0.5||x.r>r.vw+0.5);
-        L.say(ord&&bad.length===0,t+'TC-R534f the icon row in Q28\'s order ('+names.join(' | ')+'), each at least 44x44 on the screen ('+r.btns.map(x=>x.w+'x'+x.h).join(', ')+')',{want,bad});
+        const bad=r.btns.filter((x,i)=>x.w<44||x.h<44||x.l<-0.5||x.r>r.vw+0.5||(i>0&&x.l<r.btns[i-1].r-0.5));   // and none over the one before it (#554: the practice three once ran under Analyze)
+        L.say(ord&&bad.length===0,t+'TC-R534f the icon row in Q28\'s order ('+names.join(' | ')+'), each at least 44x44 on the screen, none over another ('+r.btns.map(x=>x.w+'x'+x.h).join(', ')+')',{want,bad});
         // g: on a short phone (under 700 tall) the count row is the More sheet's first row (the board is sacred), so it is read there
         if(r.fold){try{await b.page.click('[data-ct="lesson-footer"] button[aria-label="More for this lesson"]',{timeout:3000});await b.settle(500);const r2=await read(b);r.countTxt=r2.countTxt;r.prev=r2.prev;r.next=r2.next;
           await b.page.mouse.click(8,8);await b.settle(400);}catch(e){L.note(t+'the More sheet: '+String(e).slice(0,120));}}
