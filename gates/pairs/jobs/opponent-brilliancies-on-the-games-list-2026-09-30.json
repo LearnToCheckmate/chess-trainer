@@ -1,0 +1,42 @@
+{
+ "job": "opponent-brilliancies-on-the-games-list-2026-09-30",
+ "about": "#554 item 27 (his 'Finish 27', orchestrator-B15-ITEM-27-FINISH-2026-12-01): a games-list row whose stored tally says the OPPONENT played a brilliant move (obril) carries ONE small '!!' marker with no number, a game with obril 0 carries none, and the player's own brilliant count beside it is untouched. Graded by gate 73's block G (TC-R101) at its 375x730 column. NOT COVERED: games tallied before #548, which carry no obril (his card 94 B: leave them, nothing new built); the tight rows where the marker gives way (_tight); his look on his phone.",
+ "gate": "gates/regress/73-review-list-filter.js",
+ "checks": [
+  "^TC-R101 "
+ ],
+ "build": "always",
+ "breaks": [
+  {
+   "name": "the-opponent-marker-is-never-shown",
+   "patch": "breaks/73-the-opponent-marker-is-never-shown.diff",
+   "why": "the row never shows the marker, so a game with the opponent's brilliant looks ordinary (the job's defect)",
+   "mustFailIn": [
+    "375x730"
+   ]
+  },
+  {
+   "name": "the-opponent-marker-is-on-every-row",
+   "patch": "breaks/73-the-opponent-marker-is-on-every-row.diff",
+   "why": "the marker shows on a game whose opponent played no brilliant (obril 0)",
+   "mustFailIn": [
+    "375x730"
+   ]
+  },
+  {
+   "name": "the-opponents-brilliant-joins-his-count",
+   "patch": "breaks/73-the-opponents-brilliant-joins-his-count.diff",
+   "why": "the opponent's brilliant is added to the player's own brilliant count on the row (the widening theFix forbids)",
+   "mustFailIn": [
+    "375x730"
+   ]
+  }
+ ],
+ "timeoutSec": 2400,
+ "situations": [
+  {
+   "name": "375x730",
+   "match": "^TC-R101 "
+  }
+ ]
+}
