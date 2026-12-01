@@ -14527,7 +14527,7 @@ function AppMain(){
         const _tb=(anaMode?_row1:(<div data-ct="rev-row1" data-tb="1" style={{display:'flex',gap:8,alignItems:'stretch'}}>{/* #550 antagonist A round 3, A3-1: Key move is NOT beside Forward - item (2) was the star 6pt from next; Analyze sits between them */}
             {/* #550 round-3 suite, gate 26 TC-INV-02a: ONE glyph height across the toolbar - chevrons, star and Analyze all 20px (they were 22, text and 17) */}
             {cb(<StepArrow size={20} dir="left"/>,()=>{setRevAuto(false);setPly(p=>Math.max(0,p-1));},0,false,'Previous move')}
-            {cb(_tbLbl(<StarIcon size={20}/>,'Key move'),()=>jumpKey(1),0 /* #554 item 59: icons only, the four the same width as his q1 picture */,keyPlies.length>0,keyPlies.length?('Next key moment ('+keyPlies.length+')'):'No key moments in this game')}
+            {cb(_tbLbl(<StarIcon size={20}/>,'Key move'),()=>jumpKey(1),0 /* #554 item 59: icons only, the four the same width as his q1 picture */,false /* #554: no blue tint - card 70's standard (Play is the only blue control) wins over the q1 picture, the orchestrator's ruling on q8; the button's name still says whether there are key moments */,keyPlies.length?('Next key moment ('+keyPlies.length+')'):'No key moments in this game')}
             <FootBtn ct="rev-fab" onClick={()=>_goAnalyze()} label="Analyze this position" wide={wide} thin={_thin} flex="1 1 0" minW={0}>{_tbLbl(<AppIcon name="analyze" size={20} sw={2.2}/>,'Analyze')}</FootBtn>
             {cb(<StepArrow size={20} dir="right"/>,()=>{setRevAuto(false);setPly(p=>Math.min(review.plies.length,p+1));},0,false,'Next move')}
           </div>));
