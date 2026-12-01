@@ -26,13 +26,14 @@
 //  e  STEPPING: after Re8+ and the reply, Previous move shows the position before the reply, then the start (the board equals the start's),
 //     where Previous move is off; Next move twice returns to the live position (the board equals it) and is then off; the puzzle is not
 //     reset by stepping (the message still says the first move was good);
-//  f  SOLVED: the banner (the 'Solved' message) sits above the board; the winning move's square (f8, Rxf8#) glows - a painted element on
+//  f  SOLVED: the banner (the 'Solved' message) sits above the board (on the short phone it is the overlay over the board's foot, as before
+//     this job - #554 gap (2) - and must leave rank 8, where the winning square is, clear); the winning move's square (f8, Rxf8#) glows - a painted element on
 //     that square with a green box shadow - and the solved row is the same five in the same boxes with Previous move, Reset and Next move
 //     live, Hint and Show off; Next puzzle under it is live and the row's size;
 //  g  SOUND: the solve makes ONE short sound (the oscillators started within 2.5s of the solving move all start inside 0.6s, and at least
 //     one starts), and with sound off in the menu (ct_sound 0) none;
 //  h  zero app errors.
-// CONTROL-RECORD: (to be filled from the run on the tree before the change)
+// CONTROL-RECORD: 11295617 2026-12-01 total=87 red=70 scope=trial:d5e480f1a6de how=#554 item 117: THE TREE BEFORE THE CHANGE (the lead head 11295617, the row Previous puzzle, Hint, Show move, Reset, Next puzzle; no count, no stepping, no glow, no sound), CT_SRC its chess.jsx - TC-R533a (the five step-row names not found), b, c (no 'Puzzle N of M'), d, e, f (no glow, the row not the five), g (no sound on the solve) red at both phones and both skins; green: the banner placement (above the board at kunal761, the foot overlay at 320x568, both as before), the board's 320 at 320x568, the 44x44 triangles at 320x568, the silent solve with sound off, zero errors. The fix 87/0 (trial 1e832df44ad6)
 const L=require('../lib');const Z=require('../drive/puzzles');const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(process.env.CT_SRC||path.join(L.ROOT,'chess.jsx'),'utf8');
 const skinIdx=(key)=>{const a=src.indexOf('const SKINS=[');const keys=[...src.slice(a,src.indexOf('\n];',a)).matchAll(/\{ key:'([a-z]+)'/g)].map(m=>m[1]);return keys.indexOf(key);};
@@ -111,7 +112,9 @@ L.run(async()=>{
       await b.move('e8','f8',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(2500);
       const osc=await b.page.evaluate((t)=>(window.__g292osc||[]).filter(x=>x>=t.at),t0);sv={s:await read(b),osc,spread:osc.length?Math.round(Math.max(...osc)-Math.min(...osc)):null,before:t0.n};}catch(e){L.note(T+'solve: '+String(e).slice(0,160));}
     const s1=sv&&sv.s;
-    L.say(!!s1&&!!s1.msg&&/Solved/.test(s1.msg.t)&&!!s1.board&&s1.msg.b<=s1.board.y+0.5,T+'TC-R533f the Solved banner sits above the board',s1&&{msg:s1.msg,board:s1.board});
+    /* on a short phone the verdict is the overlay over the board's foot (pz-overlay, #554 gap (2), unchanged by this job): there it must
+       leave the winning square's rank clear, so the glow is seen */
+    L.say(!!s1&&!!s1.msg&&/Solved/.test(s1.msg.t)&&!!s1.board&&(SHORT?(s1.msg.y>=s1.board.y+s1.board.w/8-0.5&&s1.msg.b<=s1.board.y+s1.board.h+0.5):(s1.msg.b<=s1.board.y+0.5)),T+'TC-R533f the Solved banner '+(SHORT?'is the overlay over the board\'s foot, clear of rank 8 where the winning square is':'sits above the board'),s1&&{msg:s1.msg,board:s1.board});
     const sq=s1&&s1.board?s1.board.w/8:0;const f8=s1&&s1.board?{x:s1.board.x+5*sq+sq/2,y:s1.board.y+sq/2}:null;
     const onF8=!!f8&&s1.glows.some(g=>Math.abs(g.x+g.w/2-f8.x)<sq/2&&Math.abs(g.y+g.h/2-f8.y)<sq/2);
     L.say(onF8,T+'TC-R533f the winning move\'s square (f8, Rxf8#) glows green: '+(s1?s1.glows.length:0)+' glow(s)',{f8,glows:s1&&s1.glows});
