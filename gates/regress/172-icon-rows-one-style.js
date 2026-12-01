@@ -47,8 +47,14 @@ const ROWS=[
      puzzle row's ends step the puzzle's moves (solid StepArrow) and the previous and next puzzle are the hollow triangles of the count row
      under it, the row's own size - so the seven are one size and the step and nav roles are both held. Was the five with Previous and Next
      puzzle at the row's ends. */
-  ['puzzle',b=>Z.states['train-step1'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Next move'],['Previous puzzle'],['Next puzzle']],{step:['Previous move','Next move'],nav:['Previous puzzle','Next puzzle']}],
-  ['puzzle-solved',b=>Z.states['train-solved'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Next move'],['Previous puzzle'],['Next puzzle']],{step:['Previous move','Next move'],nav:['Previous puzzle','Next puzzle']}],
+  ['puzzle',b=>Z.states['train-step1'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Next move'],['Previous puzzle'],['Next puzzle']],{step:['Previous move','Next move'],nav:['Previous puzzle','Next puzzle']},null,'kunal761'],
+  ['puzzle-solved',b=>Z.states['train-solved'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Next move'],['Previous puzzle'],['Next puzzle']],{step:['Previous move','Next move'],nav:['Previous puzzle','Next puzzle']},null,'kunal761'],
+  /* on a short phone (se, under 700 tall; the lead's ruling of 1 Dec) the two puzzle triangles are in the TOP row at 44x44, so the step row
+     and the top pair are two rows here, each one size */
+  ['puzzle-short',b=>Z.states['train-step1'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Next move']],{step:['Previous move','Next move']},null,'se'],
+  ['puzzle-short-top',b=>Z.states['train-step1'](b),[['Previous puzzle'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,'se'],
+  ['puzzle-solved-short',b=>Z.states['train-solved'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Next move']],{step:['Previous move','Next move']},null,'se'],
+  ['puzzle-solved-short-top',b=>Z.states['train-solved'](b),[['Previous puzzle'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,'se'],
   ['drill',drill,[['Hint'],['Show move'],['Reset'],['Previous card'],['Next card']],{nav:['Previous card','Next card']},DSTORE],
   ['tactics',b=>D.states.tactics(b),[['Hint'],['Show answer']],{}],
   ['tactics-answered',answered,[['Next motif']],{nav:['Next motif']}],
