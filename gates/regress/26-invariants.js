@@ -768,7 +768,11 @@ const READ_MIN=0.5;
 const READ_PIN_GEOS=['se','kunal730','short375'];
 const DUKE=['DukeKarlCountIsouard99',82,198];
 const OPERA_BLACK_LONG=process.env.CT_INV_OPERA_BLACK!==undefined?process.env.CT_INV_OPERA_BLACK:'Duke Karl of Brunswick / Count Isouard';   /* #553 B2: see TC-INV-04c's member at kunal730, at the walk; CT_INV_OPERA_BLACK='' is its control (the default name) */
-const OPERA_BLACK_AT={kunal730:OPERA_BLACK_LONG};
+/* #554 B5 AUD-R05 (jobs/the-review-top-player-name-is-cut-while-its-bar-has-room-aud-r05-2026-12-01): short375 joins kunal730. The Review
+   rating moved to the captured-pieces line, so at 375x568 the default 'DukeKarlCountIsouard99' now prints whole and that geometry had NO
+   signalled cut left - TC-INV-04c's non-empty-population check went red there (531/1 on trial 930b0781b021, signalledMeasured 0 on every
+   screen). The long pasted name is still cut there (219 of 309, 0.71, readable), so it is the member again. */
+const OPERA_BLACK_AT={kunal730:OPERA_BLACK_LONG,short375:OPERA_BLACK_LONG};
 const READ_PIN={
   /* 'se/lesson-demo':[['Italian Game',18,80]] RETIRED at #549 item (100) [jobs/labels-truncate-in-shared-rows-2026-09-24; Amber:
      flags/amber-549-lesson-name-own-line]: the lesson name left the footer's control row for its own line at the top of the moves
@@ -2179,3 +2183,4 @@ L.run(async()=>{
 // CONTROL-RECORD: d526c6e4 2026-12-01 total=556 red=27 scope=trial:97532ca52823 how=#554 item 30 (seat B5), TC-INV-16 with card 100's cards off (1b94a61e's tree): the Review summary's scroller and rev-compact both overflowY auto->hidden - TC-INV-16 red at all 8 REACH_ALL_PIN screens (se, short375 rev-last-engine/rev-why-open/rev-best-ply30; kunal730 and short375 rev-summary) with each re-pinned count, TC-INV-13 at se rev-summary and TC-INV-15 at the six band screens; the tree itself 556/0 (trial 0d3eed6ca565)
 // CONTROL-RECORD: 82198cf1 2026-12-01 total=526 red=27 scope=trial:0b6b311346ed how=#554 card 100 re-pin to his q19 C (seat B5): the lead's own tree a5382b53 with card 100's cards OFF (REV_LINE_CARDS_ON=false, the band as before C) - every re-pinned occluded count red (14 screens at se, kunal730, short375), TC-INV-16 red at the six band screens (the explanation line reachable again) and its stale-entry check (se/rev-ply31 not occluded), TC-INV-03 (24.3 gone) and TC-INV-01b at all three; the C tree (82198cf1, trial d5825d50fc0a) 532/0
 // CONTROL-RECORD: 583e981a 2026-12-01 total=532 red=7 scope=trial:12a189013175 how=#554 seat B4 AUD-R09 re-pin, THE TREE BEFORE (9a798113's chess.jsx, grade rows 38, chips 28): TC-INV-01b red at se, kunal730 and short375 (the two chips are undersized again), the rev-summary row pins red at kunal730 (7, pinned 6) and short375 (4, pinned 3), TC-INV-16 red at short375 (2, pinned 4) and at se (4 grade cells reachable under the footer where the retired REACH_PIN pinned them, now pinned 0); the fix 532/0 (trial 464f01db2b8c)
+// CONTROL-RECORD: ff22eac9 2026-12-02 total=532 red=1 scope=trial:930b0781b021 how=#554 seat B5 AUD-R05 re-key (short375 joins OPERA_BLACK_AT): the merged tree (the rating on the captured-pieces line) with the gate WITHOUT the re-key - TC-INV-04c non-empty population red at short375 (signalledMeasured 0 on every screen, the default name now whole); with it 532/0
