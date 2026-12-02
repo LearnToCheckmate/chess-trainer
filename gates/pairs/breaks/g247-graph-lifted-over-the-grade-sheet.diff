@@ -1,4 +1,4 @@
-# #554 B3 (the lead's call (b), 2 Dec 2026): replaces g26-band-pending-not-marked (kept as g26-band-pending-not-marked.RETIRED-554.diff).
+# #554 B3 (the lead's call (b), 2 Dec 2026): replaces g26-band-pending-not-marked in this job (that file stays: the ply-31 job still names it).
 # The 17 Nov cause that break re-created (data-pending removed from rev-why-txt, so the band's eval graph sat over a reason still coming)
 # became UNREACHABLE at 65bdd101 (#554 q19 C): no upright phone draws the reason in the band any more - it is in the grade sheet, drawn
 # over the band - so the break read 22/0 at kunal761 under the re-scoped gate 247 (BLIND). Sideways (w761h375, w844h390) it was never
