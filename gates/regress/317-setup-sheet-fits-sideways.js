@@ -15,6 +15,9 @@
 //  c  DENOMINATOR the build line ('Build #...') is drawn, and it is whole (not cut by its ellipsis) and inside the screen.
 // KNOW ITS LIMIT: headless Chromium; the start button is 33 to 39 tall here because the sheet is zoomed to fit (a finding filed in
 // the job's whatIsLeft, deliberately not changed: a taller button brings the overflow back). The board is not on this screen.
+// CONTROL-RECORD: 44c0069e 2026-12-02 total=43 red=6 scope=trial:969c9e7a86d4 how=#554 B2 AUD-R22: the tree before (lead 90e7e896's chess.jsx) - TC-R572a red for the computer and Choose your opponent at 761x375 (391 in 375) and online at both sizes (422 in 375 and in 390), TC-R572c online at both (build line 396..406); the fix 43/0 on trial ca75db236910, and 43/0 on the merge with lead 6f9dba3c (050fb01ab965)
+// CONTROL-RECORD: 44c0069e 2026-12-02 total=43 red=3 scope=trial:b56095d23aed how=#554 B2 AUD-R22 break: the online opponent block's two-row span removed - TC-R572a online at both sizes (396 in 375 and in 390) and TC-R572c online at 761x375 (378..388)
+// CONTROL-RECORD: 44c0069e 2026-12-02 total=43 red=2 scope=trial:06e0ea5ded0d how=#554 B2 AUD-R22 break: the rows 12 apart again sideways - TC-R572a for the computer and Choose your opponent at 761x375 (383 in 375)
 const L=require('../lib');const P=require('../drive/play');
 const GEOS=(process.env.CT_G317_GEOS||'w761h375,w844h390').split(',');
 const READ=(b)=>b.page.evaluate(()=>{
