@@ -15,7 +15,7 @@
 // (gates/fixtures/kunal/kunal-40.pgn + kunal-40-evals.json), graded by the tree's own sfGradePly - no engine, no browser. THE CHECKER IS
 // ALWAYS THE WORKING TREE'S (a second engine-extract over ../chess.jsx, as gates/measure-brilliant-554.js does), so a BEFORE tree's
 // sentences are judged by the same instrument as the AFTER tree's; on a tree with no checker the lines below go red, not vacuous.
-// MEASURED (1 Dec 2026, about 10:45pm ET, on this commit's chess.jsx): 566 ladder plies in his games, 259 carry a rung sentence, 10 of them
+// MEASURED (1 Dec 2026, about 10:10pm ET, on this commit's chess.jsx): 566 ladder plies in his games, 259 carry a rung sentence, 10 of them
 // fail the checker before the fix (7 'short of defenders' where the captures win nothing, 2 'loses your queen' where it is won straight
 // back, 1 fork whose bishop is pinned to its king) and 0 after.
 //  TC-R560a every rung sentence the review shows over his games passes the checker (0 failures).
@@ -24,6 +24,8 @@
 //  TC-R560c the refused set over his games is exactly those ten plies (a parse or rule change that refuses more or fewer is seen here).
 //  TC-R560d every rung sentence in his games is READ by the checker (no 'sentence not read'), so the check cannot pass by not parsing.
 //  TC-R560e the checker is not a rubber stamp: it accepts the other 249 rung sentences (no blanket refusal), with each rung W1..W6 met.
+// ON THE REAL TREE: 16 pass, 0 fail on chess.jsx db1181adf33a (commit a9092495), 1 Dec 2026, about 2 min 10 s in node.
+// CONTROL-RECORD: a9092495 2026-12-01 total=16 red=11 scope=env:CT_SRC=chess.jsx-of-945a1c05-md5-c76abae286e6 how=#554 seat B4 item 83: THE TREE BEFORE (the lead head this seat branched from, no ladderClaimCheck, rtLadder shows every rung) - TC-R560a red (10 of 259 shown sentences fail) and all ten TC-R560b lines red (the false W6 and W4 sentences are the rung shown); the PRECONDITIONs, c, d and e stay green because they read the working tree's checker, by design
 // CT_G307_GAMES=n walks the first n games only and SAYS so (a probe); gates.sh never sets it.
 const L=require('../lib');
 const E=require('../engine-extract.js');
