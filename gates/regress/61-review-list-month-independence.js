@@ -83,8 +83,18 @@
 // CONTROL-RECORD: e5e196a 2026-11-11 total=290 red=3 scope=trial:84a3e7db3f28 how=#550 items (111)/(112): the bundle before the 40-row inference was dropped (_bound1 and acctStore still read a bound-less store at exactly ACCT_GMAX_LEGACY as cut) - A10b at 40 rows (a limit line where none is known), A14a (the legacy account named) and A14b red; every other line green. Good trial 762fd238c730 290/0
 // CONTROL-RECORD: 762faf78 2026-11-24 total=290 red=11 scope=trial:a7442999933a how=#553 batch 14 entry 45, A15b's own control: the walk persists every recorded bound with '+gap' appended (_caps writes JSON.stringify of the bounds with the suffix) while the live ref stays clean - A15b RED and A15a GREEN, plus A15c, A7g x2, A9-0, A18-0b, A23b, A23c, A23d, A34b, A34c red (the reload arms the stored gap feeds); tip trial 8beeb4ff2692 290/0; patch gates/pairs/breaks/61-stored-bound-gets-a-gap.diff
 // CONTROL-RECORD: 9d675e5 2026-11-24 total=7 red=1 scope=env:CT_G61_ONLY=A18,trial:05c1edcfbe7b how=#553 B2, jobs/mixed-source-accounts-get-one-limit-sentence-that-is-false-for-one-of-them-2026-09-29 (A18 alone, its pair): the limit line put back to the #432 wording 'Showing your last 6 months per account.' - A18a red at 375x730, kunal761 and 320x568; the cut list skipping Lichess (trial:6ba2c74fb95f) and one date claimed for both (trial:95b81c0164b9) each red A18a alone; the tree (trial:44973666289d) 7/0. Pairs verdict CHECKED at base 9d675e5
+// CONTROL-RECORD: 648d31f4 2026-12-02 total=289 red=5 scope=trial:d741002ebec5 how=#554 B2 AUD-R11 re-key: the tree before (lead 19573495's chess.jsx, the chip x and no Accounts sheet) - the removal route finds no gear, so A32-0c, A35-0b, A35a, A35b and A35c red (A32b..e and A35-0c not reached); the re-keyed gate 292/0 on trial 3ccafa39ed9b
 'use strict';
 const L=require('../lib');
+// #554 B2, AUD-R11 (Kunal's q26 pick B): an account is removed from the Accounts sheet behind the Review list's gear ('Manage
+// accounts'), and only after it asks - the chips lost their x. So every removal here goes that way: gear, the sheet's 'Remove <u>',
+// the question's Remove, then Done if the sheet is still open. Returns false at the first control that is not there. Gate 311 owns the
+// route's own assertions; a chip is found by its mine toggle ('Mark <u> as ...').
+const rmAcct=async(b,u)=>{const g=b.page.locator('button[aria-label="Manage accounts"]').first();if(await g.count()===0)return false;await g.click();await b.page.waitForTimeout(400);
+  const r=b.page.locator('[role="dialog"] button[aria-label="Remove '+u+'"]');if(await r.count()===0)return false;await r.click();await b.page.waitForTimeout(300);
+  const y=b.page.locator('[role="alertdialog"] button').filter({hasText:/^Remove$/});if(await y.count()===0)return false;await y.click();await b.page.waitForTimeout(300);
+  const d=b.page.locator('[role="dialog"] button').filter({hasText:/^Done$/});if(await d.count())await d.first().click();return true;};
+const chipSel=(u)=>'[aria-label="Mark '+u+' as your account"],[aria-label="Mark '+u+' as not your account"]';
 
 const MIN_CAP=200, ACCT_SLOTS=8, BUDGET=4000000;
 // #474 THE CORPUS ROW SIZES, PINNED SO THE PROJECTION STOPS BEING A FIXTURE NUMBER. Provenance, because a
@@ -1274,10 +1284,9 @@ async function blockA10(){
       L.say(/saved games couldn.t be read/i.test(r1.body||''),'A32a '+tag+': the screen SAYS the saved games could not be read, instead of showing the account as if it held none',{rows:r1.rows,said:un1});
       L.say(!/saved games couldn.t be read/i.test(r0.body||''),'A32a-0 '+tag+': and it is NOT said on the launch before, when the store read normally - the sentence is keyed to the failed read, not always on',{said:null});
       // remove the account in THIS session, then a launch on which IndexedDB opens again
-      const x=b.page.locator('[aria-label="Remove '+OLD+'"]');
-      const nx=await x.count();
-      if(L.say(nx===1,'A32-0c vacuity '+tag+': the account chip\'s remove button is there to tap',{count:nx})){
-        await x.click();await b.settle(400);
+      const nx=await b.page.locator(chipSel(OLD)).count();
+      if(L.say(nx===1&&await rmAcct(b,OLD),'A32-0c vacuity '+tag+': the account is there and was removed by the Accounts sheet\'s route (gear, Remove, Remove)',{count:nx})){
+        await b.settle(400);
         await seamArm(b,null);
         await b.open();await b.tile('Review');await b.settle(1200);
         const r2=await READ(b);
@@ -1320,7 +1329,7 @@ async function blockA10(){
         await seamArm(b,null);state.refuse=true;
         await b.open();await b.tile('Review');await b.settle(1500);
         const r2=await READ(b);const ls2=await LSR();
-        const nx=await b.page.locator('[aria-label="Remove '+OLD+'"]').count();
+        const nx=await b.page.locator(chipSel(OLD)).count();
         L.say(nx===1&&((r2.idbMap||{})[OLDID]||[]).length===OLDN,'A34d '+tag+': on the next good launch '+OLD+' is still a chip that can be removed, over its '+OLDN+' games',{chips:nx,idb:((r2.idbMap||{})[OLDID]||[]).length,accts:ls2.accts});
         const c2=HELD_CLAIM((r2.cap&&r2.cap.text)||'')||[];
         L.say(!!ls2.cap&&String(ls2.cap[BOX]||'').split('+')[0]==='all'&&!c2.some(e=>e.u===ACCTS[0]),'A34e '+tag+': and the next good launch still records '+ACCTS[0]+' as all held, and its line names no older '+ACCTS[0]+' games as not loaded',{bound:(ls2.cap||{})[BOX],line:(r2.cap&&r2.cap.text)||null});
@@ -1341,24 +1350,24 @@ async function blockA10(){
     await stub(b,state);
     const asked=[];   // month requests as they ARRIVE (the stub records a hit only when the held request reaches it)
     await b.ctx.route(/api\.chess\.com.*games\/\d{4}\/\d{2}$/,async(route)=>{asked.push(route.request().url().replace('https://api.chess.com/pub/player/',''));await new Promise(r=>setTimeout(r,DELAY));await route.fallback();});
-    const tag='TC-R175 A1-F, '+FC+' (50h stale, followed) removed with its chip\'s x while its quiet refresh walk is in flight';
-    const RD=()=>b.page.evaluate(()=>({accts:(()=>{try{return JSON.parse(localStorage.getItem('ct_accts')||'null');}catch(e){return null;}})(),chips:[...document.querySelectorAll('button')].map(e=>e.getAttribute('aria-label')||'').filter(x=>/^Remove /.test(x))}));
+    const tag='TC-R175 A1-F, '+FC+' (50h stale, followed) removed from the Accounts sheet (gear, Remove, Remove) while its quiet refresh walk is in flight';
+    const RD=()=>b.page.evaluate(()=>({accts:(()=>{try{return JSON.parse(localStorage.getItem('ct_accts')||'null');}catch(e){return null;}})(),chips:[...document.querySelectorAll('[data-ct="acct-mine"]')].map(e=>(e.getAttribute('aria-label')||'').replace(/^Mark (.*) as (not )?your account$/,'$1'))}));
     await b.open();await b.tile('Review');await b.settle(1200);
     const r0=await RD();const monthAsked=asked.some(h=>new RegExp('^'+FC+'/games/\\d{4}/\\d{2}$').test(h));
-    const x=b.page.locator('[aria-label="Remove '+FC+'"]');const nx=await x.count();
+    const nx=await b.page.locator(chipSel(FC)).count();
     if(L.say(nx===1&&monthAsked&&!state.hits.some(h=>h.indexOf(FA+'/')===0),'A35-0 vacuity '+tag+': the chip is there to tap and the walk for '+FC+' alone is under way (a month asked, held '+DELAY+'ms)',{chips:r0.chips,asked,hits:state.hits})){
-      await x.click();await b.settle(400);
+      const rmOk=await rmAcct(b,FC);await b.settle(400);
       const r1=await RD();
-      L.say(Array.isArray(r1.accts)&&r1.accts.indexOf(FCID)<0&&r1.chips.indexOf('Remove '+FC)<0,'A35-0b vacuity '+tag+': the removal took at once - '+FC+' is off ct_accts and its chip is gone',r1);
+      L.say(rmOk&&Array.isArray(r1.accts)&&r1.accts.indexOf(FCID)<0&&r1.chips.indexOf(FC)<0,'A35-0b vacuity '+tag+': the removal (by the Accounts sheet) took at once - '+FC+' is off ct_accts and its chip is gone',r1);
       await b.settle(DELAY*3+2000);
       const r2=await RD();const AG=await L.acctGames(b.page);const held2=((AG.map||{})[FCID]||[]).length;
       const walked=state.hits.filter(h=>h.indexOf(FC+'/')===0).length;
       L.say(walked>=2,'A35-0c vacuity '+tag+': the walk ran on after the tap ('+walked+' requests for '+FC+')',{hits:state.hits});
-      L.say(Array.isArray(r2.accts)&&r2.accts.indexOf(FCID)<0&&r2.chips.indexOf('Remove '+FC)<0,'A35a '+tag+': once the walk ends '+FC+' is still not listed and has no chip (pre-fix the walk put it back)',r2);
+      L.say(Array.isArray(r2.accts)&&r2.accts.indexOf(FCID)<0&&r2.chips.indexOf(FC)<0,'A35a '+tag+': once the walk ends '+FC+' is still not listed and has no chip (pre-fix the walk put it back)',r2);
       L.say(held2===0,'A35b '+tag+': and the store holds no game of '+FC+' (pre-fix the walk wrote its games back)',{held:held2,keys:Object.keys(AG.map||{})});
       state.refuse=true;await b.open();await b.tile('Review');await b.settle(1500);
       const r3=await RD();
-      L.say(Array.isArray(r3.accts)&&r3.accts.indexOf(FCID)<0&&r3.chips.indexOf('Remove '+FC)<0&&r3.accts.indexOf(FAID)>=0,'A35c '+tag+': and on the next launch it is still gone while '+FA+' is untouched',r3);
+      L.say(Array.isArray(r3.accts)&&r3.accts.indexOf(FCID)<0&&r3.chips.indexOf(FC)<0&&r3.accts.indexOf(FAID)>=0,'A35c '+tag+': and on the next launch it is still gone while '+FA+' is untouched',r3);
     }
     L.say(b.errs.length===0,'A35d '+tag+': zero app errors',b.errs.slice(0,3));
     await b.close();
