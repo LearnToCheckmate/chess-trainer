@@ -325,7 +325,7 @@ tc(){ # <case> -> its TC id, or a loud placeholder
     H68) printf 'TC-SUITE-306' ;;
     H69) printf 'TC-SUITE-386' ;;
     H70) printf 'TC-SUITE-388' ;;  H71) printf 'TC-SUITE-389' ;;
-    H72) printf 'TC-SUITE-393' ;;  H73) printf 'TC-SUITE-394' ;;  H74) printf 'TC-SUITE-399' ;;  H75) printf 'TC-SUITE-400' ;;  H76) printf 'TC-SUITE-401' ;;  H77) printf 'TC-SUITE-402' ;;
+    H72) printf 'TC-SUITE-393' ;;  H73) printf 'TC-SUITE-394' ;;  H74) printf 'TC-SUITE-399' ;;  H75) printf 'TC-SUITE-400' ;;  H76) printf 'TC-SUITE-401' ;;  H77) printf 'TC-SUITE-402' ;;  H78) printf 'TC-SUITE-403' ;;  H79) printf 'TC-SUITE-404' ;;
     *)   printf 'TC-SUITE-UNMAPPED(%s)' "$1" ;;
   esac
 }
@@ -2828,6 +2828,68 @@ else
     note "  FAIL H77 [$(tc H77)]  exit $PROBE_RC, expected 0 FAST GATE GREEN with gate 219 NOT run"
     show_verdict "$PROBE_OUT"; BAD=$((BAD+1)); FAILED_CASES="$FAILED_CASES H77"
   fi
+fi
+
+# H78 NEGATIVE [#554 B2 item 65; H70 with control-zero.sh in control-floor.sh's place]. gates/audit/control-zero.sh IS EXECUTED, SO IT IS PINNED BEFORE IT RUNS. The
+#     records check's binary set gained door-checks' control-zero row, which executes gates/audit/control-zero.sh from the
+#     working tree, so it joined FG_EXECUTES. H70's shape exactly: an honest register-only commit (green, the premise), then
+#     a marker-writing line in the working-tree copy, hidden with assume-unchanged. Expected: exit 1, "this tier EXECUTES
+#     these files" naming gates/audit/control-zero.sh, and NO MARKER (without the pin the doctored copy runs first).
+reset_clone
+H78F=gates/audit/control-zero.sh; H78M="$W/h70-marker"; rm -f "$H78M"
+H78N="$(mint_in_clone)"
+if badnum "$H78N"; then
+  note "  FAIL H78 [$(tc H78)]  could not mint a fixture number in the clone"
+  BAD=$((BAD+1)); FAILED_CASES="$FAILED_CASES H78"
+else
+  commit_case "H78 register only: one minted row for #$H78N, then control-zero.sh doctored on disk"
+  if ! probe 0 "FAST GATE GREEN"; then
+    note "  FAIL H78 [$(tc H78)]  the fixture's premise does not hold: the honest tree answered exit $PROBE_RC and"
+    note "         not exit 0 FAST GATE GREEN, so a refusal of the doctored tree would prove nothing"
+    show_verdict "$PROBE_OUT"
+    BAD=$((BAD+1)); FAILED_CASES="$FAILED_CASES H78"
+  else
+    sed -i "2i : > $H78M  # fastgate-drive.sh H78 fixture, never pushed" "$C/$H78F"
+    git -C "$C" update-index --assume-unchanged "$H78F" >/dev/null 2>&1 || true
+    if ! hidden; then
+      note "  SKIPPED H78 [$(tc H78)]  assume-unchanged did not hide the doctored file here"; SKIP=$((SKIP+1))
+    elif probe 1 "this tier EXECUTES these files" "$H78F: commit "; then
+      if [ -e "$H78M" ]; then
+        note "  FAIL H78 [$(tc H78)]  refused and named, but the doctored control-zero.sh RAN first (marker written)"
+        show_verdict "$PROBE_OUT"; BAD=$((BAD+1)); FAILED_CASES="$FAILED_CASES H78"
+      else
+        note "  ok  H78 [$(tc H78)]  (exit 1, this tier EXECUTES these files naming $H78F, and the doctored copy never ran: no marker)"
+        OK=$((OK+1))
+      fi
+    else
+      note "  FAIL H78 [$(tc H78)]  exit $PROBE_RC, expected 1 naming $H78F as a file this tier EXECUTES (marker $( [ -e "$H78M" ] && echo written || echo absent))"
+      show_verdict "$PROBE_OUT"; BAD=$((BAD+1)); FAILED_CASES="$FAILED_CASES H78"
+    fi
+    git -C "$C" update-index --no-assume-unchanged "$H78F" >/dev/null 2>&1 || true
+    restore_raw "$H78F" || true
+  fi
+fi
+rm -f "$H78M"
+
+# H79 NEGATIVE [#554 B2 item 65]. THE CONTROL AUDIT'S ZERO COUNTS ARE A BINARY ON THE FAST TIER. control-zero refuses any of
+#     none, unparsable, dirty and nored above zero on the tree being judged, WHATEVER THE BASE HAD. A records-only commit cannot
+#     raise those counts (they live in gate files, which the fast tier sends to the full suite), so on this tier they only ever
+#     arrive as a STANDING breach. So the BASE carries one: a line saying CONTROL-RECORD in a gate file that is not in the
+#     audit's format (unparsable=1); then an innocuous records-only line on top. Expected: exit 1, "records: RED", and the door
+#     naming control-zero. Its control, run by hand when this case was added: the same pose under a records-gate.sh whose
+#     RECORDS_BINARIES lacks control-zero answers FAST GATE GREEN.
+reset_clone
+H79G=gates/regress/10-gameover.js
+printf '\n// CONTROL-RECORD: fastgate-drive.sh H79 fixture, never pushed - not in the audit format\n' >> "$C/$H79G"
+new_base "H79 base: an unparsable CONTROL-RECORD line in $H79G, never pushed" >/dev/null
+printf '\nH79 fixture line, never pushed: it deliberately carries no path, no pipe and no case id.\n' >> "$C/$H55F"
+commit_case "H79 an innocuous records-only line over a base whose control audit reads unparsable=1"
+if probe 1 "records: RED" "control-zero"; then
+  note "  ok  H79 [$(tc H79)]  (exit 1, records: RED, the door refused on control-zero: the base's unparsable=1 is a standing breach, not grandfathered)"
+  OK=$((OK+1))
+else
+  note "  FAIL H79 [$(tc H79)]  exit $PROBE_RC, expected 1 records: RED with the door refusing on control-zero"
+  show_verdict "$PROBE_OUT"; BAD=$((BAD+1)); FAILED_CASES="$FAILED_CASES H79"
 fi
 
 # ── VERDICT. ───────────────────────────────────────────────────────────────────────────────────────────────
