@@ -11,6 +11,8 @@
 //  TC-R563a the Account sheet shows the name and the email whole: each one's text fits its own box (no clip, no ellipsis) inside the screen.
 //  TC-R563b the menu's account row shows the name, the email and '☁ synced' whole and on screen.
 //  TC-R563c the menu's Sign out is at least 44 tall.
+// ON THE REAL TREE: 13 pass, 0 fail on trial f4cf9a86a54d (chess.jsx 661477f2facb, commit ee6af568), 2 Dec 2026 about 12:35am ET.
+// CONTROL-RECORD: ee6af568 2026-12-02 total=13 red=6 scope=trial:cc5c85715e4f how=#554 seat B4 AUD-H16: THE TREE BEFORE (e9c289c2's chess.jsx, 5070760889cb) - TC-R563a, b and c red at kunal761 and 320x568: the sheet's name 375 and email 420 wide behind an ellipsis, the menu's '☁ synced' at x 435-505 past a 375 screen, Sign out 80x30; the PRECONDITIONs and error lines green on both
 const L=require('../lib');
 const GS='https://www.gstatic.com/firebasejs/10.12.2/';
 const NAME='Maximiliana Konstantinopoulou Featherston';   // 38 letters, as the audit's
