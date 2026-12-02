@@ -26,6 +26,7 @@
 // HISTORY (B3, card 100 pick A): ON THE REAL TREE: 13 pass, 0 fail on trial c9a6d06f092a (e076c0ab's chess.jsx), 1 Dec 2026.
 // HISTORY (B3, card 100 pick A), a control record no longer in force (its line kept, not in the audit format): e076c0ab 2026-12-01 total=13 red=6 scope=trial:ea0b95315140 how=#554 B3 the gate as committed at e076c0ab against the tree before the change (8048dc15's chess.jsx, no line cards): TC-R538b, TC-R538c and TC-R538e red at kunal761 and 320x568; TC-R538a, d, f and the font pin green
 // CONTROL-RECORD: ef63360f 2026-12-01 total=25 red=20 scope=trial:a74862839544 how=#554 card 100 as his q19 C (seat B5): the lead's tree with card 100's cards switched off (50279598 + the gate 250 fix, REV_LINE_CARDS_ON=false, the band as before C) - TC-R538a and TC-R538c red at every ply at kunal761 and se, TC-R538b, one TC-R538d and two TC-R538e red at each; the C tree 25/0 (trial 6c1b46a03cf8)
+// CONTROL-RECORD: 945a1c05 2026-12-02 total=27 red=2 scope=trial:5877bb434214 how=#554 item 63 (seat B5), TC-R538g: 945a1c05's bundle, before the fix (the reading at a position with no legal moves was null) - TC-R538g red at kunal761 and 320x568, the cards pending for the whole 5 s with three placeholder cards; the merged tree with the fix (trial de6b994922db) 27/0
 const L=require('../lib');const R=require('../drive/review');
 const BOARD={kunal761:{w:375,top:118},se:{w:320,top:58}};
 const read=(b)=>b.page.evaluate(()=>{
