@@ -20,6 +20,8 @@
 //           move between the sampled states.
 //  TC-R550d nothing on the page is pushed over the screen (gate 15's overflow rule) at any sampled state.
 // KNOW ITS LIMIT: headless Chromium; the other review states (the summary, analysis mode) are gate 20's and 26's.
+// CONTROL-RECORD: 062eb486 2026-12-01 total=31 red=6 scope=trial:5aa302d8b8cc how=#554 B3 AUD-R03: the tree before (lead 7dfd160c's chess.jsx, the strip padded 6) - TC-R550b red at all six geometries (tap 34, strip 36); the fix 31/0 on trial 8ee1204708ec
+// CONTROL-RECORD: 062eb486 2026-12-01 total=16 red=3 scope=env:CT_G310_GEOS=kunal761,se,short375 how=#554 B3 AUD-R03: a strip padded 40 instead of 11 (trial a41c7d7c9c7e) - TC-R550c red at all three (board 318, 257, 277 against 375, 320, 341), so the board pin can see a strip that costs the board
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G310_GEOS||'kunal761,kunal,se,short375,w360,w375h667').split(',');
 const BOARD_W={kunal761:375,kunal:375,se:320,short375:341,w360:360,w375h667:375};   // measured on 7dfd160c (the tree before), ply 10
