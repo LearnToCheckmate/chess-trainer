@@ -6775,6 +6775,14 @@ function AppMain(){
   useEffect(()=>{try{localStorage.setItem('ct_acctmine',JSON.stringify(acctMine));}catch(e){}},[acctMine]);
   const [ccAccts,setCcAccts]=useState(()=>{try{return JSON.parse(localStorage.getItem(ACCT_K)||'[]')||[];}catch(e){return [];}});
   const acctAsk=acctAskQ.find(id=>ccAccts.indexOf(id)>=0)||null;
+  /* #554 B2, AUD-R11 (Kunal's q26 pick B, 11:09 and 11:13pm ET 1 Dec 2026): an account is removed only from the Accounts sheet, behind
+     the Review list's gear, and only after it asks. The chips lost their 20pt x, which sat 6pt from the mine toggle, so one slip
+     deleted an account and its games. acctSheet opens the sheet; acctRmAsk is the account whose removal is being asked. */
+  const [acctSheet,setAcctSheet]=useState(false);
+  const [acctRmAsk,setAcctRmAsk]=useState(null);
+  useEffect(()=>{if(acctRmAsk&&ccAccts.indexOf(acctRmAsk)<0)setAcctRmAsk(null);if(acctSheet&&ccAccts.length===0)setAcctSheet(false);},[ccAccts,acctSheet,acctRmAsk]);
+  useEffect(()=>{if(!acctSheet)setAcctRmAsk(null);},[acctSheet]);
+  useEffect(()=>{if(!acctSheet)return;const k=e=>{if(e.key==='Escape'){e.stopPropagation();if(acctRmAsk)setAcctRmAsk(null);else setAcctSheet(false);}};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k);},[acctSheet,acctRmAsk]);
   const acctGamesRef=useRef(acctGamesLoad());   // #549 item (31): the localStorage copy paints first; the IndexedDB store replaces it below
   const acctLoadedRef=useRef(false);
   const [acctDropped,setAcctDropped]=useState([]);   // #549 item (31): accounts a full device could not keep, this session
@@ -14142,13 +14150,38 @@ function AppMain(){
             {ccAccts.length>0&&(<div data-ct="acct-chips" style={{display:'flex',gap:(!wide&&vp.h<700)?4:6,flexWrap:'wrap',alignItems:'center',marginTop:(!wide&&vp.h<700)?0:2}}>
               <span style={{fontSize:(!wide&&vp.h<700)?12:'clamp(13px,2.4vw,13.5px)',color:'rgba(255,255,255,.62)',fontWeight:700}}>Imported</span>
               {ccAccts.map(id=>{const _s=id.split(':')[0],_u=id.slice(_s.length+1),_n=((acctGamesRef.current||{})[id]||[]).length;return(
-                <span key={id} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 6px 4px 10px',borderRadius:16,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.16)',fontSize:'clamp(13px,2.5vw,14px)',color:'#fff',fontWeight:700}}>
+                <span key={id} data-ct="acct-chip" data-acct={id} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 6px 4px 10px',borderRadius:16,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.16)',fontSize:'clamp(13px,2.5vw,14px)',color:'#fff',fontWeight:700}}>
                   {_u}<span style={{color:'rgba(255,255,255,.62)',fontWeight:600}}>{_n}</span>
                   {/* #547 item (79): his, or not his - only his feed the mistakes drill and brilliant moves */}
                   <button data-ct="acct-mine" onClick={()=>setAcctMine(m=>{const n={...m};if(n[id]===false)delete n[id];else n[id]=false;return n;})} aria-label={(acctMine[id]===false?'Mark '+_u+' as your account':'Mark '+_u+' as not your account')} aria-pressed={acctMine[id]!==false} title={acctMine[id]===false?'Not yours: its games stay out of your mistakes drill and brilliant moves. Tap if it is yours.':'Yours: its games feed your mistakes drill and brilliant moves. Tap if it is someone else\u2019s.'} style={{height:20,borderRadius:10,border:'1px solid '+(acctMine[id]===false?'rgba(255,255,255,.18)':'rgba(123,216,143,.5)'),background:acctMine[id]===false?'transparent':'rgba(123,216,143,.14)',color:acctMine[id]===false?'rgba(255,255,255,.5)':'#9be3ab',cursor:'pointer',fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 11.5 */,fontWeight:700,lineHeight:1,padding:'0 7px'}}>{acctMine[id]===false?'not mine':'mine'}</button>
-                  <button onClick={()=>acctForget(id)} aria-label={'Remove '+_u} title={'Remove '+_u+' and its games'} style={{width:20,height:20,borderRadius:'50%',border:'none',background:'rgba(255,255,255,.1)',color:'rgba(255,255,255,.7)',cursor:'pointer',fontSize:12,lineHeight:1,padding:0}}>{'\u00d7'}</button>
                 </span>);})}
+              {/* #554 B2, AUD-R11: the gear opens the Accounts sheet, the one place an account is removed. Drawn as tall as a chip (30)
+                  so the row costs the games list no height; its target is 44 x 44, the invisible acct-gear-hit reaching 7 past its border above and below (8 from its padding box). */}
+              <button data-ct="acct-gear" onClick={()=>{setAcctRmAsk(null);setAcctSheet(true);}} aria-label="Manage accounts" title="Manage accounts" style={{position:'relative',flexShrink:0,width:44,height:30,margin:'0 0 0 auto',padding:0,borderRadius:16,border:'1px solid rgba(255,255,255,.16)',background:'rgba(255,255,255,.07)',color:'rgba(255,255,255,.8)',cursor:'pointer',display:'inline-flex',alignItems:'center',justifyContent:'center'}}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-ct="acct-gear-hit" aria-hidden="true" style={{position:'absolute',left:-1,right:-1,top:-8,bottom:-8}}/></button>
             </div>)}
+            {acctSheet&&ccAccts.length>0&&(()=>{const _nOf=(id)=>((acctGamesRef.current||{})[id]||[]).length,_gw=(n)=>(ACCT_UNREAD?'games':(n+(n===1?' game':' games')));   /* the store could not be read this launch (#549 A3-R5): no count is stated, since none is known */
+              const _uOf=(id)=>id.slice(id.indexOf(':')+1),_site=(id)=>(id.split(':')[0]==='li'?'Lichess':'Chess.com');
+              const _ask=acctRmAsk&&ccAccts.indexOf(acctRmAsk)>=0?acctRmAsk:null;
+              return(<div data-ct="acct-sheet-bg" onClick={()=>setAcctSheet(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}>
+              <div data-ct="acct-sheet" role="dialog" aria-modal="true" aria-label="Accounts" onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:440,maxHeight:'80vh',display:'flex',flexDirection:'column',overflow:'hidden',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'14px 14px calc(16px + env(safe-area-inset-bottom,0px))',boxSizing:'border-box'}}>
+                <div style={{fontSize:16,fontWeight:800,color:'#fff',marginBottom:8}}>Accounts</div>
+                <div data-ct="acct-sheet-list" style={{flex:'1 1 auto',minHeight:0,overflowY:'auto',display:'flex',flexDirection:'column',gap:8}}>
+                  {ccAccts.map(id=>{const _u=_uOf(id),_n=_nOf(id);return(
+                    <div key={id} data-ct="acct-row" data-acct={id} style={{display:'flex',alignItems:'center',gap:10,padding:'6px 4px 6px 10px',borderRadius:12,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)'}}>
+                      <div style={{flex:1,minWidth:0}}>
+                        <div style={{fontSize:16,fontWeight:700,color:'#fff',overflowWrap:'anywhere',lineHeight:1.3}}>{_u}</div>
+                        <div data-ct="acct-row-n" style={{fontSize:14,color:'rgba(255,255,255,.62)',lineHeight:1.3}}>{_site(id)+(ACCT_UNREAD?'':' \u00b7 '+_gw(_n))}</div>
+                      </div>
+                      <button data-ct="acct-rm" onClick={()=>setAcctRmAsk(id)} aria-label={'Remove '+_u} style={{...btn('rgba(255,255,255,.08)','1px solid rgba(255,120,120,.45)','#ffb4b4'),flexShrink:0,minHeight:44,padding:'9px 14px'}}>Remove</button>
+                    </div>);})}
+                </div>
+                {_ask&&(()=>{const _u=_uOf(_ask),_n=_nOf(_ask);return(<div data-ct="acct-rm-ask" role="alertdialog" aria-label={'Remove '+_u+'?'} style={{display:'flex',flexDirection:'column',gap:8,marginTop:10,padding:'10px 12px',borderRadius:12,background:'rgba(255,90,90,.08)',border:'1px solid rgba(255,120,120,.35)'}}>
+                  <div style={{fontSize:16,fontWeight:700,color:'#fff',lineHeight:1.35,overflowWrap:'anywhere'}}>{'Remove '+_u+' and its '+_gw(_n)+'?'}</div>
+                  <div style={{fontSize:14.5,color:'rgba(255,255,255,.7)',lineHeight:1.4}}>It is removed on your other devices too.</div>
+                  <div style={{display:'flex',gap:8}}><button data-ct="acct-rm-keep" onClick={()=>setAcctRmAsk(null)} style={{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),flex:1,minHeight:44}}>Keep</button><button data-ct="acct-rm-yes" onClick={()=>{setAcctRmAsk(null);acctForget(_ask);}} style={{...btn('#b42318','none','#fff'),flex:1,minHeight:44}}>Remove</button></div>
+                </div>);})()}
+                <button data-ct="acct-done" onClick={()=>setAcctSheet(false)} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),width:'100%',minHeight:48,flexShrink:0,marginTop:10}}>Done</button>
+              </div></div>);})()}
             {acctAsk&&ccAccts.indexOf(acctAsk)>=0&&(()=>{const _u=acctAsk.slice(acctAsk.indexOf(':')+1);return(<div data-ct="acct-ask" role="group" aria-label={'Is '+_u+' your account?'} style={{display:'flex',flexDirection:'column',gap:8,padding:'10px 12px',borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)'}}>
               <div style={{fontSize:'clamp(15px,3.4vw,17px)',fontWeight:700,color:'#fff',lineHeight:1.35,overflowWrap:'anywhere'}}>{'Is '+_u+' your account?'}</div>
               <div style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.65)',lineHeight:1.4}}>Only your own games feed your mistakes drill and your brilliant moves.</div>

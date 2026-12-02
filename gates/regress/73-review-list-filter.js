@@ -250,6 +250,15 @@
 'use strict';
 // CONTROL-RECORD: c33e447 2026-11-11 total=189 red=1 scope=trial:e19888a745d8 how=#550: the tree before the opponent marker moved beside the name (t69) - TC-R76 at se red (110 -> 124, the 'opp !!' pill wrapping the count line); the stamped fixture's B, D and E lines green there too
 const L=require('../lib');
+// #554 B2, AUD-R11 (Kunal's q26 pick B): an account is removed from the Accounts sheet behind the Review list's gear ('Manage
+// accounts'), and only after it asks - the chips lost their x. So every removal here goes that way: gear, the sheet's 'Remove <u>',
+// the question's Remove, then Done if the sheet is still open. Returns false at the first control that is not there. Gate 311 owns the
+// route's own assertions; a chip is found by its mine toggle ('Mark <u> as ...').
+const rmAcct=async(b,u)=>{const g=b.page.locator('button[aria-label="Manage accounts"]').first();if(await g.count()===0)return false;await g.click();await b.page.waitForTimeout(400);
+  const r=b.page.locator('[role="dialog"] button[aria-label="Remove '+u+'"]');if(await r.count()===0)return false;await r.click();await b.page.waitForTimeout(300);
+  const y=b.page.locator('[role="alertdialog"] button').filter({hasText:/^Remove$/});if(await y.count()===0)return false;await y.click();await b.page.waitForTimeout(300);
+  const d=b.page.locator('[role="dialog"] button').filter({hasText:/^Done$/});if(await d.count())await d.first().click();return true;};
+const chipSel=(u)=>'[aria-label="Mark '+u+' as your account"],[aria-label="Mark '+u+' as not your account"]';
 
 // ── the fixture, built once so every launch in this file sees byte-identical rows
 const MOVES='1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 1-0';
@@ -867,12 +876,12 @@ function mkTap(b,READ){
     const d1=await tapD('gf-blun');
     L.say(d1.rows===1&&d1.count==='1 of 7','D1 the blunder filter narrows to the one seeded blunder',{rows:d1.rows,count:d1.count});
     // remove the OTHER account: the list falls to 5, BELOW the >6 threshold the filter row is gated on
-    const x=b.page.locator('[aria-label="Remove alpha"]').last();
+    const x=b.page.locator(chipSel('alpha')).last();
     /* #508 THIS WAS ALSO ID'd `D2`, so two mutually exclusive assertions shared one id and `grep '^PASS D2 '`
        over a log could not say which ran - a log is the evidence this project pushes on. Renamed D2z. */
-    if(await x.count()===0){L.say(false,'D2z the Imported remove control for alpha is absent, so this block is not evidence',{});}
+    if(await x.count()===0||!(await rmAcct(b,'alpha'))){L.say(false,'D2z the alpha chip or its removal by the Accounts sheet (gear, Remove, Remove) is absent, so this block is not evidence',{});}
     else{
-      await x.scrollIntoViewIfNeeded(); await x.click(); await b.page.waitForTimeout(900);
+      await b.page.waitForTimeout(900);
       const d2=await READ(b);
       L.say(d2.filFound,'D2 THE FILTER ROW SURVIVES the list dropping below the seven-game threshold while a filter is still applied',{rows:d2.rows,count:d2.count,fil:d2.filFound,chips:d2.chips.length});
       /* #507 ALSO REQUIRES INK NOW - see B7. D2b's whole subject is that Clear SURVIVES when the list
