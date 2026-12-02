@@ -15,6 +15,7 @@
 //  c  L14: in the lesson's More sheet (Italian Game demo end), every chip under 'Branches from this opening' (DENOMINATOR at least one)
 //     is at least 44 tall and chips in one row sit at least 8 apart; the sheet's '⟳ Flip board' is at least 44 tall.
 // KNOW ITS LIMIT: headless Chromium; the board is not read here, and none of the three fixes touches it.
+// CONTROL-RECORD: 891140b6 2026-12-01 total=21 red=10 scope=trial:5877bb434214 how=#554 B3 item 48: the tree before (lead 945a1c05's chess.jsx) - TC-R549a (Puzzles lit), TC-R549b (rgba(8,10,16,0.94)) and TC-R549c (chips 28 tall and 7 apart, Flip board 39) red at kunal761 and 320x568; the fix 21/0 on trial 21ef7e6fe5fd
 const L=require('../lib');const H=require('../drive/home');const LS=require('../drive/lesson');
 const GEOS=(process.env.CT_G307_GEOS||'kunal761,se').split(',');
 const CARDS=[['6k1/5ppp/8/3q3R/8/8/5PPP/3R2K1 w - - 0 1','d1d5'],['6k1/5ppp/8/3q4/8/8/5PPP/3R2K1 w - - 0 1','d1d5'],['6k1/5ppp/8/8/3q4/8/5PPP/3R2K1 w - - 0 1','d1d4']]
