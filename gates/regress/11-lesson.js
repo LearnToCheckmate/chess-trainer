@@ -33,7 +33,11 @@ L.run(async()=>{
     // Pinned from MEASUREMENT, not copied from 375/92: claude/agents/gatelogs/545-all.log and 546c-all.log both print the 390
     // demo-end board as w 390, top 92 (bundle 049b41dfb6f1). New lines, so the kunal lines and the a35524b record stand.
     if(L.GEOS[geo].w===390&&L.GEOS[geo].h===844&&demoEnd.board){L.say(Math.abs(demoEnd.board.w-390)<0.6,'390: demo end board is 390 wide, edge to edge ('+demoEnd.board.w+')');L.say(Math.abs(demoEnd.board.top-48)<1,'390: demo end board top is 48 ('+demoEnd.board.top+')'); /* PIN MOVED WITH A FIX [#554 item 116, Q28]: the note box left the space above the board for the 44 top row (Close and the name), so the board starts at 48 (2 + 44 + 2); its width is unchanged (gate 293 TC-R534h) */}
-    L.say(!!note&&Math.abs(note.h-75)<1,geo+': note box is 75px',note&&note.h);
+    /* RE-PINNED [#554 seat B4, AUD-L13; jobs/a-lesson-note-taller-than-its-box-scrolls-in-a-three-line-window-aud-l13-2026-12-01]: in a demo the
+       note box grows by WHOLE LINES into the moves panel's slack (gate 316), so King's Gambit's demo-end note is 75 + one 19.14 line (94.1)
+       at kunal and 390. The pin is now its form: the three-line 75 plus a whole number of lines, never a part line (the #550 rule: no
+       fourth line painted as a strip at the edge). WAS: exactly 75. */
+    {const _x=note?(note.h-75)/19.14:-1;L.say(!!note&&_x>-0.05&&Math.abs(_x-Math.round(_x))*19.14<1,geo+': note box is 75px plus whole lines ('+(note&&note.h)+' = 75 + '+(note?_x.toFixed(2):'-')+' lines)',note&&note.h);}
     L.say(demoEnd.over.over<=0,geo+': no scroll at the demo end',demoEnd.over);
     await D.states['kg-practice-m0'](b);await b.settle(600);const prac=await b.metrics();await b.shot('lesson-'+geo+'-practice');
     L.say(!!prac.board&&!!demoEnd.board&&Math.abs(prac.board.w-demoEnd.board.w)<0.6&&Math.abs(prac.board.top-demoEnd.board.top)<0.6,geo+': practice board = demo board (w '+(prac.board&&prac.board.w)+' top '+(prac.board&&prac.board.top)+')');
