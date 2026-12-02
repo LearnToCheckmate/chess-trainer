@@ -14,8 +14,9 @@
 // defect and not for a missing hook:
 //  a  no control labelled 'Remove ...' is on screen with the sheet closed, and nothing in a chip is a button but its mine toggle;
 //  b  the chips keep their size: each chip is 30 tall and its mine toggle 44x20, as on the tree before (measured on d741002ebec5);
-//  c  one button labelled 'Manage accounts', icon only (no text, an svg), its target at least 44x44 by hit test at nine points, and no
-//     other control's box inside that target; and it costs the row nothing: the Imported row is as tall with the gear hidden;
+//  c  one button labelled 'Manage accounts', icon only (no text, an svg), its target 44x44 by hit test at nine points across the 44x44
+//     box centred on it, and no other control's box inside that target; and it costs the page nothing: no hooked element after it moves
+//     when it is hidden;
 //  d  the gear opens a dialog 'Accounts' listing both accounts by name with their game counts as the store holds them ('3 games',
 //     '5 games'), each with a Remove at least 44 tall, and a Done;
 //  e  Remove asks 'Remove jsmiller1112 and its 3 games?', says other devices, offers Keep and Remove (each at least 44 tall), and has
@@ -62,18 +63,26 @@ L.run(async()=>{
     // b
     L.say(r0.chips.length===2&&r0.chips.every(c=>Math.abs(c.r.h-30)<0.6&&Math.abs(c.tog.w-44)<0.6&&Math.abs(c.tog.h-20)<0.6),T+'TC-R562b the chips keep their size: 30 tall, each mine toggle 44x20, as on the tree before',r0.chips.map(c=>({h:c.r.h,tog:[c.tog.w,c.tog.h]})));
     // c
+    // THE TARGET IS THE 44x44 BOX CENTRED ON THE BUTTON (or the button, where it is larger), and it is read by HIT TEST, so a tap area
+    // drawn by a pseudo-element (the app's ct-hit44) counts exactly as far as it reaches and a box with no such area counts as drawn.
+    // The points sit 15% in from each edge (6.6 of 44), inside a 12-radius corner: Chromium hit-tests the rounded shape, not its box.
+    // ITS COST IS READ BELOW IT, not from its own row: every hooked element after it on the page must sit where it sits with the gear
+    // hidden (display none) - which is what a row that grew would move.
     const g=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button[aria-label="Manage accounts"]')].find(x=>x.getBoundingClientRect().width>0);if(!e)return null;
-      const kids=[e,...e.querySelectorAll('*')].map(x=>x.getBoundingClientRect());
-      const box={l:Math.min(...kids.map(q=>q.left)),t:Math.min(...kids.map(q=>q.top)),r:Math.max(...kids.map(q=>q.right)),b:Math.max(...kids.map(q=>q.bottom))};
-      let hits=0;const pts=[];for(const fx of [0.08,0.5,0.92])for(const fy of [0.08,0.5,0.92]){const x=box.l+(box.r-box.l)*fx,y=box.t+(box.b-box.t)*fy;const h=document.elementFromPoint(x,y);const ok=!!h&&(h===e||e.contains(h));if(ok)hits++;else pts.push([Math.round(x),Math.round(y),h?h.tagName+'.'+(h.getAttribute('data-ct')||''):null]);}
+      const q=e.getBoundingClientRect(),cx=q.left+q.width/2,cy=q.top+q.height/2,W=Math.max(44,q.width),H=Math.max(44,q.height);
+      const box={l:cx-W/2,t:cy-H/2,r:cx+W/2,b:cy+H/2};
+      let hits=0;const pts=[];for(const fx of [0.15,0.5,0.85])for(const fy of [0.15,0.5,0.85]){const x=box.l+W*fx,y=box.t+H*fy;const h=document.elementFromPoint(x,y);const ok=!!h&&(h===e||e.contains(h));if(ok)hits++;else pts.push([Math.round(x),Math.round(y),h?h.tagName+'.'+(h.getAttribute('data-ct')||''):null]);}
       const others=[...document.querySelectorAll('button,input,select,a,[role="button"]')].filter(o=>o!==e&&!e.contains(o)).map(o=>({o,q:o.getBoundingClientRect()})).filter(({q})=>q.width>0&&q.height>0&&q.left<box.r-0.5&&q.right>box.l+0.5&&q.top<box.b-0.5&&q.bottom>box.t+0.5).map(({o})=>o.getAttribute('aria-label')||(o.innerText||'').trim().slice(0,30));
-      const row=e.parentElement;const h1=row.getBoundingClientRect().height;e.style.display='none';const h0=row.getBoundingClientRect().height;e.style.display='';
-      return {w:box.r-box.l,h:box.b-box.t,hits,miss:pts,others,text:(e.innerText||'').trim(),svg:!!e.querySelector('svg'),rowWith:h1,rowWithout:h0};});
+      const after=[...document.querySelectorAll('[data-ct]')].filter(x=>x!==e&&!x.contains(e)&&!e.contains(x)&&(e.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING)&&x.getBoundingClientRect().height>0);
+      const top0=after.map(x=>x.getBoundingClientRect().top);e.style.display='none';const top1=after.map(x=>x.getBoundingClientRect().top);e.style.display='';
+      let moved=0,which=null;top0.forEach((t,k)=>{const d=Math.abs(t-top1[k]);if(d>moved){moved=d;which=after[k].getAttribute('data-ct');}});
+      return {w:W,h:H,drawn:[q.width,q.height],hits,miss:pts,others,text:(e.innerText||'').trim(),svg:!!e.querySelector('svg'),below:after.length,moved,which};});
     L.say(r0.gears===1&&!!g,T+'TC-R562c one button labelled Manage accounts is on the Review list ('+r0.gears+')',{gears:r0.gears});
     L.say(!!g&&g.text===''&&g.svg,T+'TC-R562c it is icon only: no text, an svg',g&&{text:g.text,svg:g.svg});
-    L.say(!!g&&g.w>=43.9&&g.h>=43.9&&g.hits===9,T+'TC-R562c its target is at least 44x44 and all nine hit-test points land on it ('+(g?g.w.toFixed(1)+'x'+g.h.toFixed(1)+', '+g.hits+'/9':'absent')+')',g&&{w:g.w,h:g.h,miss:g.miss});
+    L.say(!!g&&g.hits===9,T+'TC-R562c its target is 44x44: all nine hit-test points across the 44x44 box centred on it land on it ('+(g?g.hits+'/9, drawn '+g.drawn.map(v=>v.toFixed(1)).join('x'):'absent')+')',g&&{drawn:g.drawn,miss:g.miss});
     L.say(!!g&&g.others.length===0,T+'TC-R562c no other control\'s box lies inside its target',g&&g.others);
-    L.say(!!g&&Math.abs(g.rowWith-g.rowWithout)<0.6,T+'TC-R562c it costs the Imported row no height ('+(g?g.rowWith+' with, '+g.rowWithout+' without':'absent')+')',g&&{with:g.rowWith,without:g.rowWithout});
+    L.say(!!g&&g.below>0,T+'TC-R562c DENOMINATOR hooked elements follow the gear on the page ('+(g?g.below:0)+')',g&&{below:g.below});
+    L.say(!!g&&g.below>0&&g.moved<0.6,T+'TC-R562c it costs the page no height: nothing after it moves when it is hidden (most '+(g?g.moved.toFixed(1)+(g.which?' at '+g.which:''):'absent')+')',g&&{moved:g.moved,which:g.which});
     // d
     let opened=false;
     if(r0.gears===1){await b.page.locator('button[aria-label="Manage accounts"]').first().click();await b.settle(500);opened=true;}
