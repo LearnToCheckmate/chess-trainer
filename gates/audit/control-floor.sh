@@ -43,7 +43,12 @@ check(){ # check <floor-register> <audit-script>
     const verdict={},note={};let cur=null;
     for(const l of String(r.stdout||"").split("\n")){const h=/^--- ([A-Z-]+) \((\d+)\) ---$/.exec(l);if(h){cur=h[1];continue;}
       if(/^SUMMARY/.test(l)){cur=null;continue;}
-      const m=/^  (\S+?)\s*(?:\d+ assertions|not in log)\s*(.*)$/.exec(l);if(m&&cur){verdict[m[1]]=cur;note[m[1]]=m[2].slice(0,140);}}
+      /* #554 B2 item 38: the audit pads a gate name to 24 columns, so a longer name runs straight into its assertion count
+         ("209-engine-line-toggle-at-3607 assertions" is gate ...-at-360 with 7), and the lazy name took "...-at-" with 3607. Where
+         the digits abut the name, the name is the longest prefix-with-digits that is a gate file in gates/regress/. */
+      const m=/^  (\S+?)(\s*)(?:(\d+) assertions|not in log)\s*(.*)$/.exec(l);if(m&&cur){let nm=m[1];
+        if(!m[2]&&m[3]){for(let k=m[3].length-1;k>=1;k--){const c=nm+m[3].slice(0,k);if(fs.existsSync("gates/regress/"+c+".js")){nm=c;break;}}}
+        verdict[nm]=cur;note[nm]=m[4].slice(0,140);}}
     const known=Object.keys(verdict);
     if(!known.length){console.log("CONTROL FLOOR COULD NOT RUN - the audit printed no gate rows (exit "+r.status+")");process.exit(2);}
     const HELD=new Set(["COVERED","PARTIAL"]);let held=0,fell=0;
@@ -100,6 +105,14 @@ selftest(){
   sed 's/if(HELD.has(verdict\[g\]))held++;/if(true)held++;/' "${BASH_SOURCE[0]}" > "$T/defanged.sh"
   if cmp -s "${BASH_SOURCE[0]}" "$T/defanged.sh"; then chk "F12 the defang edit applied" applied missed
   else stub 1 ASSERTIONS-MOVED:a; fl a; chk "F12 control: with the held test defanged, a fallen gate PASSES (exit 0) - the arm F2 is what catches it" 0 "$(bash "$T/defanged.sh" --check "$T/floor" "$T/ca.js" >/dev/null 2>&1; echo $?)"; fi
+  # F13 A GATE NAME LONGER THAN THE AUDIT'S 24-COLUMN PAD [#554 B2 item 38]: the audit prints it glued to its count, so
+  # "209-engine-line-toggle-at-3607 assertions" is gate 209-engine-line-toggle-at-360 with 7, and the row naming it must be held.
+  printf '%s\n' 'console.log(["--- COVERED (1) ---","  209-engine-line-toggle-at-3607 assertions    note","","SUMMARY  stub"].join("\n"));process.exitCode=1;' > "$T/ca.js"; fl 209-engine-line-toggle-at-360
+  chk "F13 a long gate name glued to its count is read as the gate file it names: 0" 0 "$(rr)"
+  chk "F13b and the count line reads 1 pass / 0 fail" 1 "$(grep -c '^control-floor: 1 pass / 0 fail' "$T/last")"
+  sed 's/if(!m\[2\]&&m\[3\]){for/if(false){for/' "${BASH_SOURCE[0]}" > "$T/unglued.sh"
+  if cmp -s "${BASH_SOURCE[0]}" "$T/unglued.sh"; then chk "F13c the defang edit applied" applied missed
+  else chk "F13c control: without the glued-name reading, that row names no gate (exit 1)" 1 "$(bash "$T/unglued.sh" --check "$T/floor" "$T/ca.js" >/dev/null 2>&1; echo $?)"; fi
   echo "control-floor selftest: $ok pass / $bad fail"; [ "$bad" -eq 0 ]
 }
 
