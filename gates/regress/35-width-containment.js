@@ -306,7 +306,12 @@ L.run(async()=>{
     // MEASURED: in LANDSCAPE (844x390) the lesson end screen does not paint "lesson-lines" at all, so there is nothing
     // to call contained. That is REPORTED as unmeasured and not credited as a PASS; in portrait an absent label is red.
     const present=!!fRow&&!fRow.err&&fRow.lines!==null&&fRow.lines!==undefined;
-    if(!present&&L.GEOS[geo]&&L.GEOS[geo].h<700){L.note(geo+': "'+FIXED.ct+'" is NOT painted on a short phone since #550 (formatting audit FMT-A-05, Kunal\'s pick 12 Nov; a42): the demo row folded into the lesson bar and Other lines is in its ⋯ sheet (gate 139 TC-R215g), so its containment is UNMEASURED here - reported, not credited');continue;}
+    // RE-PINNED [#554 B3 landing fallout]: #550 a42 folded the demo row into the lesson bar under 700 tall only, and this line excused
+    // h<700. #554 item 116 (03235ab9, Kunal's Q28 'This is good') made the fold the rule on EVERY upright phone (lessonShort lost its
+    // vp.h<700), so at kunal730 - and his 375x761 - "lesson-lines" is not painted either and Other lines is in the lesson's ⋯ sheet
+    // (gate 139 TC-R215g). The absence is ASSERTED on an upright phone rather than merely noted, so a build that brings the row back on
+    // a tall phone goes red here (control: main 939d00d3, before item 116, red at kunal730); its containment stays UNMEASURED there.
+    if(L.GEOS[geo]&&L.GEOS[geo].w<L.GEOS[geo].h){L.say(!!fRow&&!fRow.err&&!present,geo+': "'+FIXED.ct+'" is NOT painted on an upright phone since #554 item 116 (Q28; the demo row folded into the foot row at every height, Other lines in the ⋯ sheet) - so its containment is UNMEASURED here, reported and not credited',{label:fRow&&fRow.lines,err:fRow&&fRow.err});continue;}
     if(geo==='land844'&&!present){L.note(geo+': "'+FIXED.ct+'" is NOT painted on '+FIXED.state+' in landscape, so its containment is UNMEASURED here - reported, not credited');continue;}
     L.say(present,geo+': "'+FIXED.ct+'" is ON the screen it is checked on, so "contained" below is not satisfied by its absence',{label:fRow&&fRow.lines});
     L.say(!!fRow&&!fRow.err&&!hit,
