@@ -2605,7 +2605,7 @@ function rtStand(ev,V,uc){if(typeof ev!=='number')return '';const e=V.k?(uc==='w
 /* the ladder (4c) for a slip by `M`: W1 mate, W2 a piece left to be taken, W3 something the better move took, W4 a reply that forks,
    W5 a reply whose follow-up threatens a fork, a piece or mate, W6 a reply the natural capture of which loses more; W7 (the engine
    line counted) is not read yet; W8 is the fallback. H3: a material reason on an Inaccuracy means the reading is wrong, so it is skipped. */
-function rtLadder(a,ctx,V,L){
+function rtLadder0(a,ctx,V,L,w8only){
   const pre=ctx.pos,mv=ctx.ply&&ctx.ply.move,post=ctx.nextPos,num=ctx.moveNo||1;if(!pre||!mv||!post)return null;
   const M=pre.turn,Ot=M==='w'?'b':'w',small=L==='Inaccuracy';
   const nx=ctx.next,np=ctx.nextPly;const rep=(nx&&nx.bestMove)||(np&&np.move)||null;
@@ -2614,6 +2614,7 @@ function rtLadder(a,ctx,V,L){
   const can=repPlayed?'':'could ';const so=V.S(Ot);
   // the verb agrees with its subject (antagonist A, A4): 'you play', 'your opponent plays', 'White plays'; 'could play' for a move not played
   const you=so==='you',PL=repPlayed?(you?'play':'plays'):'could play',MT=repPlayed?(you?'mate':'mates'):'could mate';
+  if(w8only)return {w:'W8',t:null,RF,so,can,repPlayed};   // #554 B4 item 83: the fallback rtLadder takes when a rung's sentence fails its check
   // W1
   if(rep){let cr=null;try{cr=concreteRead(post,rep);}catch(e){}
     if(cr&&cr.k==='mate1')return {w:'W1',t:rtCap(so)+' '+MT+' at once: '+RN+' mate.'};
@@ -2666,6 +2667,90 @@ function rtLadder(a,ctx,V,L){
   }
   return {w:'W8',t:null,RF,so,can,repPlayed};
 }
+// #554 B4 item 83: the ladder as the Review line and coachWorst use it - a rung whose sentence fails ladderClaimCheck is not shown; the
+// line falls back to W8 (nothing is lost at once / the best reply), and the refused rung and its reason ride along for the gates.
+function rtLadder(a,ctx,V,L){const r=rtLadder0(a,ctx,V,L,false);if(!r||r.w==='W8')return r;let ck=null;try{ck=ladderClaimCheck(a,ctx,r);}catch(e){ck={ok:false,why:['the check threw']};}
+  if(ck.ok)return r;const f=rtLadder0(a,ctx,V,L,true)||{w:'W8',t:null};return {...f,refused:r.w,refusedWhy:ck.why};}
+/* #554 seat B4, item 83 (jobs/explanation-claims-are-checked-before-they-are-shown-2026-12-01, its non-Brilliant half): THE MISTAKE LADDER'S
+   SENTENCE IS CHECKED ON THE BOARD BEFORE IT IS SHOWN. Kunal, 27 Nov 2026: "people will lose confidence in the explanations even if one of
+   them is wrong". rtLadder0 builds a rung's sentence from its own tests; ladderClaimCheck reads THE SENTENCE (r.t, and r.short when there is
+   one) and checks each claim it makes with legal moves on the positions, not with the tests that built it: the move it quotes is the move
+   the ladder means and is legal there, a mate is a checkmate, a mate in two is forced, a piece named on a square is that side's piece on that
+   square, "can be taken" is a legal capture, "for nothing" leaves no legal recapture, "wins your X for a Y" gains material, "attacking X and
+   Y" is a legal capture of each, "short of defenders" loses material to the captures, and "taking it with A loses your X to B" replays and
+   costs more than it wins. A rung whose sentence fails falls back to the ladder's W8 (rtLadder), which claims nothing it has not seen.
+   Returns {ok, why:[...]}; ok is true for W8 and for a rung with no sentence. Pure: gate 307 runs it over his games. */
+function ladderClaimCheck(a,ctx,r){const why=[];const no=(s)=>{why.push(s);return {ok:false,why};};
+  try{if(!r||r.w==='W8'||!r.t)return {ok:true,why};ctx=ctx||{};
+  const pre=ctx.pos,mv=ctx.ply&&ctx.ply.move,post=ctx.nextPos;if(!pre||!mv||!post)return no('no positions to check against');
+  const M=pre.turn,Ot=M==='w'?'b':'w';const nx=ctx.next,np=ctx.nextPly;const rep=(nx&&nx.bestMove)||(np&&np.move)||null;const bm=a&&a.bestMove;
+  const PT={pawn:'p',knight:'n',bishop:'b',rook:'r',queen:'q',king:'k'};const V0=(t)=>t==='k'?99:(SEEVAL[t]||0);
+  const rc=(s)=>[8-(+s[1]),'abcdefgh'.indexOf(s[0])];
+  const say=(g,m)=>{try{return rtSay(toSAN(g,m,applyMove(g.board,m)));}catch(e){return '';}};
+  const tok=(s)=>String(s||'').replace(/^\d+\.+|^\.\.\./,'');   // '12...Qa5' -> 'Qa5'; 'with check' stays on
+  const isMv=(g,m,t)=>!!(m&&getLegal(g).some(x=>x.fr===m.fr&&x.fc===m.fc&&x.tr===m.tr&&x.tc===m.tc&&(x.promo||'')===(m.promo||''))&&say(g,m)===tok(t));
+  const caps=(g,side,r0,c0)=>{try{return getLegal({...g,turn:side,ep:side===g.turn?g.ep:null}).filter(m=>m.tr===r0&&m.tc===c0);}catch(e){return [];}};
+  const at=(g,s,side,t)=>{const [r0,c0]=rc(s);const p=g.board[r0]&&g.board[r0][c0];return !!(p&&p.c===side&&(!t||p.t===t));};
+  const mate1=(g)=>{try{return getStatus(g)==='checkmate';}catch(e){return false;}};
+  const mateNext=(g)=>getLegal(g).some(m=>mate1(makeMove(g,m)));
+  const forced2=(g)=>{const rs=getLegal(g);return rs.length>0&&rs.every(m=>mateNext(makeMove(g,m)));};   // g: the defender to move after the first move
+  const attacks=(g,from,s)=>{const [r0,c0]=rc(s);const p=g.board[r0][c0];if(p&&p.t==='k')return isInCheck(g.board,p.c)&&moveHits(g.board,from[0],from[1],r0,c0);
+    return caps(g,g.board[from[0]][from[1]].c,r0,c0).some(m=>m.fr===from[0]&&m.fc===from[1]);};
+  const texts=[r.t].concat(r.short?[r.short]:[]);let m;
+  for(const t of texts){
+    if(r.w==='W1'){if(!rep)return no('W1 with no reply');const g3=makeMove(post,rep);
+      if((m=/at once: (\S+(?: with check)?) mate\.$/.exec(t))){if(!isMv(post,rep,m[1]))return no('W1 quotes '+m[1]+', not the reply');if(!mate1(g3))return no('W1 says '+m[1]+' is mate and it is not');}
+      else if((m=/^It allows mate in two: (.+)\.$/.exec(t))){const ms=m[1].replace(/ mate$/,'').replace(/,/g,'').replace(/ with check/g,'+').split(' ').filter(x=>!/^\d+\.+$/.test(x)).map(x=>tok(x).replace(/\+$/,' with check'));
+        if(!isMv(post,rep,ms[0]))return no('W1 mate in two starts '+ms[0]+', not the reply');if(!forced2(g3))return no('W1 says '+ms[0]+' forces mate in two and it does not');
+        if(ms.length===3){let g=g3;for(const s of ms.slice(1)){const x=getLegal(g).find(z=>say(g,z)===s);if(!x)return no('W1 mate line move '+s+' is not legal');g=makeMove(g,x);}if(!mate1(g))return no('W1 mate line does not end in mate');}}
+      else return no('W1 sentence not read: '+t);}
+    else if(r.w==='W3'){if(!bm)return no('W3 with no best move');const gb=makeMove(pre,bm);
+      if((m=/missed checkmate: (\S+(?: with check)?) was mate\.$/.exec(t))){if(!isMv(pre,bm,m[1]))return no('W3 quotes '+m[1]+', not the best move');if(!mate1(gb))return no('W3 says '+m[1]+' was mate and it is not');}
+      else if((m=/missed a mate in two that starts (\S+(?: with check)?)\.$/.exec(t))){if(!isMv(pre,bm,m[1]))return no('W3 quotes '+m[1]+', not the best move');if(mate1(gb)||!forced2(gb))return no('W3 says '+m[1]+' starts a forced mate in two and it does not');}
+      else if((m=/ (pawn|knight|bishop|rook|queen|king) could take \S+ (pawn|knight|bishop|rook|queen): (\S+(?: with check)?)\.$/.exec(t))){
+        if(!isMv(pre,bm,m[3]))return no('W3 quotes '+m[3]+', not the best move');const pc=pre.board[bm.fr][bm.fc],tk=pre.board[bm.tr][bm.tc];
+        if(!pc||pc.t!==PT[m[1]]||!tk||tk.c!==Ot||tk.t!==PT[m[2]])return no('W3 names a '+m[1]+' taking a '+m[2]+' and the board does not');
+        const net=V0(tk.t)-seeSq(gb,bm.tr,bm.tc,Ot);if(!(net>0))return no('W3 says '+m[3]+' takes the '+m[2]+' and it wins nothing ('+net+')');}
+      else return no('W3 sentence not read: '+t);}
+    else if(r.w==='W2'){
+      if((m=/ (pawn|knight|bishop|rook|queen) takes a (pawn|knight|bishop|rook|queen) but can be taken straight back/.exec(t))){const p=post.board[mv.tr][mv.tc],was=pre.board[mv.tr][mv.tc];
+        if(!p||p.c!==M||p.t!==PT[m[1]]||!was||was.t!==PT[m[2]])return no('W2 names a '+m[1]+' taking a '+m[2]+' and the move did not');
+        if(!caps(post,Ot,mv.tr,mv.tc).length)return no('W2 says the '+m[1]+' can be taken back and nothing can take it');
+        /* 'A knight for a knight.' states the trade, and an even one is a true sentence: the take is checked, not a gain (measured: 8 of
+           his W2 lines are even trades, 8.Nxf6+ gxf6). */}
+      else if((m=/ (pawn|knight|bishop|rook|queen) on ([a-h][1-8]) can be taken for nothing/.exec(t))){if(!at(post,m[2],M,PT[m[1]]))return no('W2: no '+m[1]+' of the mover on '+m[2]);
+        const [r0,c0]=rc(m[2]);const cs=caps(post,Ot,r0,c0);if(!cs.length)return no('W2 says the '+m[1]+' on '+m[2]+' can be taken and nothing can take it');
+        if(!cs.some(c=>!caps(makeMove({...post,turn:Ot},c),M,r0,c0).length))return no('W2 says the '+m[1]+' on '+m[2]+' goes for nothing and every take is answered');}
+      else if((m=/^(\S+(?: with check)?) wins \S+ (pawn|knight|bishop|rook|queen) for a (pawn|knight|bishop|rook|queen|king)\.$/.exec(t))){if(!rep||!isMv(post,rep,m[1]))return no('W2 quotes '+m[1]+', not the reply');
+        const tg=post.board[rep.tr][rep.tc],pc=post.board[rep.fr][rep.fc];if(!tg||tg.c!==M||tg.t!==PT[m[2]]||!pc||pc.t!==PT[m[3]])return no('W2 says '+m[1]+' takes a '+m[2]+' with a '+m[3]+' and it does not');
+        if(!(seeSq(post,rep.tr,rep.tc,Ot)>0))return no('W2 says '+m[1]+' wins the '+m[2]+' and the exchange there wins nothing');}
+      else if((m=/ (pawn|knight|bishop|rook|queen) on ([a-h][1-8]) can be won by a cheaper piece/.exec(t))){if(!at(post,m[2],M,PT[m[1]]))return no('W2: no '+m[1]+' of the mover on '+m[2]);
+        const [r0,c0]=rc(m[2]);if(!caps(post,Ot,r0,c0).some(c=>V0(post.board[c.fr][c.fc].t)<V0(PT[m[1]])))return no('W2 says a cheaper piece can take the '+m[1]+' on '+m[2]+' and none can');}
+      else return no('W2 sentence not read: '+t);}
+    else if(r.w==='W4'||r.w==='W5'||r.w==='W6'){if(!rep)return no(r.w+' with no reply');const g3=makeMove(post,rep);
+      const q=/(?:could play|plays|play) (?:the \w+ move )?(\S+(?: with check)?)[,:.]/.exec(t);if(!q||!isMv(post,rep,q[1]))return no(r.w+' quotes '+(q&&q[1])+', not the reply');
+      if(r.w==='W4'){const sq=t.match(/[a-h][1-8]/g)||[];const two=sq.slice(-2);if(two.length<2)return no('W4 names no two squares');
+        const nm=[...t.matchAll(/(pawn|knight|bishop|rook|queen|king) on ([a-h][1-8])/g)].reduce((o,x)=>{o[x[2]]=PT[x[1]];return o;},{});
+        for(const s of two){if(!at(g3,s,M,nm[s]))return no('W4: no piece of the mover'+(nm[s]?(' ('+nm[s]+')'):'')+' on '+s);if(!attacks(g3,[rep.tr,rep.tc],s))return no('W4 says '+q[1]+' attacks '+s+' and it does not');}}
+      else if(r.w==='W5'){const th=/threaten(?:s|ing) (\S+(?: with check)?)[,.]/.exec(t);if(!th)return no('W5 names no threat');const g4={...g3,turn:Ot,ep:null};
+        const m2=getLegal(g4).find(x=>say(g4,x)===tok(th[1]));if(!m2)return no('W5 threat '+th[1]+' is not a legal move');const g5=makeMove(g4,m2);
+        const sq=[...t.matchAll(/(pawn|knight|bishop|rook|queen) on ([a-h][1-8])/g)];
+        for(const x of sq){if(!at(g5,x[2],M,PT[x[1]]))return no('W5: no '+x[1]+' of the mover on '+x[2]);if(!attacks(g5,[m2.tr,m2.tc],x[2]))return no('W5 says '+th[1]+' attacks '+x[2]+' and it does not');}
+        if(t===r.t&&sq.length<2)return no('W5 names fewer than two pieces');}
+      else if(/aim at|short of defenders/.test(t)&&(m=[...t.matchAll(/(pawn|knight|bishop|rook|queen) on ([a-h][1-8])/g)].pop())){
+        if(!at(g3,m[2],M,PT[m[1]]))return no('W6: no '+m[1]+' of the mover on '+m[2]);const [r0,c0]=rc(m[2]);const gO={...g3,turn:Ot,ep:null};
+        if(!(seeSq(gO,r0,c0,Ot)>0))return no('W6 says the '+m[1]+' on '+m[2]+' is short of defenders and the captures there win nothing');
+        const cs=caps(gO,Ot,r0,c0).sort((x,y)=>V0(gO.board[x.fr][x.fc].t)-V0(gO.board[y.fr][y.fc].t));
+        if(/nothing guards it/.test(t)&&cs.length&&caps(makeMove(gO,cs[0]),M,r0,c0).length)return no('W6 says nothing guards the '+m[1]+' on '+m[2]+' and it is guarded');}
+      else if((m=/taking it with (\S+(?: with check)?) loses \S+ (pawn|knight|bishop|rook|queen) to (\S+(?: with check)?)\.$/.exec(t))||(m=/, and (\S+(?: with check)?) loses \S+ (pawn|knight|bishop|rook|queen)\.$/.exec(t))){
+        const cm=caps(g3,M,rep.tr,rep.tc).find(x=>say(g3,x)===tok(m[1]));if(!cm)return no('W6: '+m[1]+' does not take the reply');const g5=makeMove(g3,cm);
+        const tms=getLegal(g5).filter(x=>{const z=g5.board[x.tr][x.tc];return z&&z.c===M&&z.t===PT[m[2]]&&(!m[3]||say(g5,x)===tok(m[3]));});
+        if(!tms.length)return no('W6 says '+m[1]+' loses the '+m[2]+(m[3]?(' to '+m[3]):'')+' and it does not');
+        const ok=tms.some(x=>{const g6=makeMove(g5,x);return V0(g3.board[rep.tr][rep.tc].t)-V0(PT[m[2]])+seeSq(g6,x.tr,x.tc,M)<0;});
+        if(!ok)return no('W6 says '+m[1]+' loses the '+m[2]+' and it wins it back');}
+      else return no('W6 sentence not read: '+t);}
+  }
+  return {ok:true,why};}catch(e){return no('the check threw: '+String(e&&e.message||e).slice(0,80));}}
 /* reviewText(a, ctx) -> {line, more, rung}. ctx: mover 'White'|'Black', userColor 'w'|'b'|null, label (the chip's grade, H6), pos (before),
    ply {move,san}, prev, next (the next ply's analysis), nextPly, nextPos (after), moveNo, opening (name), refute/refuteDue, maxw. */
 // the line leaves room for its 'more' chip (about 14 characters) when there is more to show

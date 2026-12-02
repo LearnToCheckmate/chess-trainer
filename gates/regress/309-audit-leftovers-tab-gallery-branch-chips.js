@@ -1,6 +1,6 @@
 'use strict';
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3'. Nothing asserted here reads an engine number.
-// gates/regress/307-audit-leftovers-tab-gallery-branch-chips.js - THREE LEFTOVER FINDINGS OF THE 11 NOV AUDIT, FIXED AT #554. TC-R549a..c.
+// gates/regress/309-audit-leftovers-tab-gallery-branch-chips.js - THREE LEFTOVER FINDINGS OF THE 11 NOV AUDIT, FIXED AT #554. TC-R549a..c.
 //
 // WHY [#554 B3 item 48; jobs/app-audit-findings-2026-11-11, docs/app-audit-2026-11-11]: re-measured at #554 (lead 945a1c05, trial
 // c76abae286e6, claude/agents/audit/aud48-dump.js), three 'fix' findings still stood:
@@ -15,15 +15,14 @@
 //  c  L14: in the lesson's More sheet (Italian Game demo end), every chip under 'Branches from this opening' (DENOMINATOR at least one)
 //     is at least 44 tall and chips in one row sit at least 8 apart; the sheet's '⟳ Flip board' is at least 44 tall.
 // KNOW ITS LIMIT: headless Chromium; the board is not read here, and none of the three fixes touches it.
-// CONTROL-RECORD: 891140b6 2026-12-01 total=21 red=10 scope=trial:5877bb434214 how=#554 B3 item 48: the tree before (lead 945a1c05's chess.jsx) - TC-R549a (Puzzles lit), TC-R549b (rgba(8,10,16,0.94)) and TC-R549c (chips 28 tall and 7 apart, Flip board 39) red at kunal761 and 320x568; the fix 21/0 on trial 21ef7e6fe5fd
 const L=require('../lib');const H=require('../drive/home');const LS=require('../drive/lesson');
-const GEOS=(process.env.CT_G307_GEOS||'kunal761,se').split(',');
+const GEOS=(process.env.CT_G309_GEOS||'kunal761,se').split(',');
 const CARDS=[['6k1/5ppp/8/3q3R/8/8/5PPP/3R2K1 w - - 0 1','d1d5'],['6k1/5ppp/8/3q4/8/8/5PPP/3R2K1 w - - 0 1','d1d5'],['6k1/5ppp/8/8/3q4/8/5PPP/3R2K1 w - - 0 1','d1d4']]
   .map(([fen,uci])=>({fen,uci,label:'Mistake',played:'Kf1',ts:1,last:null,wc:{g:'Mistake',drop:15,v:1}}));
 L.run(async()=>{
   for(const geo of GEOS){const T=geo+': ';
     // a  R15
-    {const b=await L.launch({geo,name:'g307-tab-'+geo,store:{ct_pool:'3',ct_mymistakes:CARDS}});await b.open();
+    {const b=await L.launch({geo,name:'g309-tab-'+geo,store:{ct_pool:'3',ct_mymistakes:CARDS}});await b.open();
       if(geo===GEOS[0])L.note('bundle on the page: '+(await b.stamp()));
       let ok=true;try{await b.tapCt('tile-ic-analyze');await b.settle(600);await b.tapText(/^Practice your mistakes/);await b.settle(1500);}catch(e){ok=false;}
       const r=await b.page.evaluate(()=>{const drill=/Mistakes drill/.test(document.body.innerText||'');const tb=document.querySelector('[data-ct="tabbar"]');
@@ -34,7 +33,7 @@ L.run(async()=>{
       L.say(r.lit.length===1&&r.lit[0]==='Review',T+'TC-R549a AUD-R15 the lit tab is Review, where the drill came from and where its back button goes, not Puzzles (lit: '+r.lit.join(',')+')',r);
       L.say(b.errs.length===0,T+'zero app errors (tab)',b.errs.slice(0,2));await b.close();}
     // b  H19
-    {const b=await L.launch({geo,name:'g307-gal-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
+    {const b=await L.launch({geo,name:'g309-gal-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
       try{await b.home();const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:8000});await gb.click();await b.settle(700);}catch(e){ok=false;}   // gate 250's route: the home-gallery drive state misses the button at 320x568
       const r=await b.page.evaluate(()=>{const p=[...document.querySelectorAll('body *')].filter(e=>{const c=getComputedStyle(e);return c.position==='fixed'&&parseInt(c.zIndex||'0',10)>=9000&&/Preview gallery/.test(e.innerText||'')&&e.getBoundingClientRect().height>0;})
           .sort((a,c)=>parseInt(getComputedStyle(c).zIndex,10)-parseInt(getComputedStyle(a).zIndex,10))[0];
@@ -44,7 +43,7 @@ L.run(async()=>{
       L.say(r.alpha===1,T+'TC-R549b AUD-H19 the gallery panel paints an OPAQUE background, so nothing of Home shows through its text (background '+r.bg+')',r);
       await b.close();}
     // c  L14
-    {const b=await L.launch({geo,name:'g307-more-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
+    {const b=await L.launch({geo,name:'g309-more-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
       try{await LS.states['demo-more'](b);await b.settle(700);}catch(e){ok=false;}
       const r=await b.page.evaluate(()=>{const h=[...document.querySelectorAll('div')].find(e=>(e.innerText||'').trim()==='Branches from this opening');
         const row=h&&h.nextElementSibling;const chips=row?[...row.querySelectorAll('button')].map(e=>{const q=e.getBoundingClientRect();return {t:(e.innerText||'').trim().slice(0,24),x:q.left,r:q.right,y:Math.round(q.top),h:Math.round(q.height*10)/10};}):[];
@@ -57,4 +56,4 @@ L.run(async()=>{
       L.say(r.flipH!=null&&r.flipH>=44,T+'TC-R549c AUD-L14 the sheet\'s Flip board is at least 44 tall ('+r.flipH+')',{flip:r.flipH});
       L.say(b.errs.length===0,T+'zero app errors (more)',b.errs.slice(0,2));await b.close();}
   }
-},'307-audit-leftovers-tab-gallery-branch-chips');
+},'309-audit-leftovers-tab-gallery-branch-chips');
