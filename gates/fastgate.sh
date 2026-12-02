@@ -2343,6 +2343,60 @@ if [ -n "$FSBAD" ]; then
   say "Add it to classify() as FORCE, or retire fast mode. File a job and run FULL."
   exit 1
 fi
+# ── PREMISE CHECK, PART THREE: THE OBSERVED READ SETS [#554 B3, item 55; jobs/the-premise-checks-read-the-gates-source-instead-
+# of-asking-them-to-declare-their-inputs-2026-10-07]. Parts one and two PARSE gate source (require(), path.join's leading literals),
+# and a new input shape escaped that parsing three times (#489, #490 twice). Since #545/#546 every gate's reads are OBSERVED: lib.js's
+# fs recorder prints '     inputs observed (N ...): <paths>' in each section of a full-suite log. This part reads THOSE lines - the
+# gates' own declaration of what they read, whatever grammar reached it - from the newest committed full-suite log that ends
+# GATES GREEN, read out of the COMMIT (git show), and asks classify() of every path:
+#   a path a gate READ that classify() calls RECORDS   -> FAST GATE REFUSED (exit 1): a records commit could change that gate;
+#   a regress gate at HEAD with NO observed line there -> FULL SUITE REQUIRED (exit 2): nothing vouches for what it reads;
+#   no green full-suite log in the commit              -> FULL SUITE REQUIRED (exit 2): an empty set is never credited.
+# Parts one and two STAY as a second opinion: they can only add a refusal. THE LIMIT, the observer's: only fs reads in the gate's own
+# process on the branch the run took are seen (gate 81's git reads are not - its own residual job). Controls: gates/audit/
+# observed-premise-selftest.sh runs THIS function, extracted from this file, over TC-FG-004's four input shapes.
+obs_premise(){   # obs_premise <full-suite log text file> <file listing regress gate names, one per line>
+  local gate p
+  awk '/^=== .* ===$/{sub(/^=== /,"");sub(/ ===$/,"");cur=$0;next}
+       /^     inputs observed \(/{if(cur!=""&&!(cur in seen)){line=$0;sub(/^[^:]*: /,"",line);seen[cur]=1;print cur"\t"line}}' "$1" > "$1.obs"
+  while IFS= read -r gate; do
+    [ -n "$gate" ] || continue
+    if ! grep -q "^$gate	" "$1.obs"; then printf 'UNOBSERVED\t%s\n' "$gate"; continue; fi
+    for p in $(grep -m1 "^$gate	" "$1.obs" | cut -f2-); do
+      [ "$(classify "$p")" = RECORDS ] && printf 'RECORDS\t%s\t%s\n' "$gate" "$p"
+    done
+  done < "$2"
+  rm -f "$1.obs"
+}
+OBSLOGP="$("${GIT[@]}" ls-tree --name-only "$HEAD" claude/agents/gatelogs/ 2>/dev/null | grep -E '/[0-9]{3,4}[a-z]?-all\.log$' | sort -V -r \
+  | while IFS= read -r _l; do [ "$("${GIT[@]}" show "$HEAD:$_l" 2>/dev/null | tail -1 | grep -cE '^GATES GREEN #[0-9]{3,4}$')" = 1 ] && { echo "$_l"; break; }; done)"
+if [ -z "$OBSLOGP" ]; then
+  say ""
+  say "FULL SUITE REQUIRED. Premise part three found no committed full-suite log ending GATES GREEN, so no gate's OBSERVED"
+  say "    read set is on record, and an empty set is never credited."
+  exit 2
+fi
+OBST="$(mktemp)"; OBSG="$(mktemp)"
+"${GIT[@]}" show "$HEAD:$OBSLOGP" > "$OBST" 2>/dev/null
+"${GIT[@]}" ls-tree --name-only "$HEAD" gates/regress/ 2>/dev/null | grep -E '\.js$' | sed 's#^gates/regress/##; s#\.js$##' > "$OBSG"
+OBSOUT="$(obs_premise "$OBST" "$OBSG")"; OBSN="$(grep -c . "$OBSG")"; rm -f "$OBST" "$OBSG"
+if printf '%s\n' "$OBSOUT" | grep -q '^RECORDS'; then
+  say ""
+  say "FAST GATE REFUSED - THE PREMISE IS BROKEN. A regress gate's OBSERVED reads (in $OBSLOGP) include a path this script"
+  say "treats as records-only, so a records commit could change that gate's verdict:"
+  printf '%s\n' "$OBSOUT" | grep '^RECORDS' | sed 's/^RECORDS\t/    /; s/\t/ read /' | tee -a "$LOG"
+  say "Add it to classify() as FORCE, or retire fast mode. File a job and run FULL."
+  exit 1
+fi
+if printf '%s\n' "$OBSOUT" | grep -q '^UNOBSERVED'; then
+  say ""
+  say "FULL SUITE REQUIRED. These regress gates at HEAD have no 'inputs observed' line in $OBSLOGP, the newest committed"
+  say "    green full-suite log, so nothing records what they read:"
+  printf '%s\n' "$OBSOUT" | grep '^UNOBSERVED' | cut -f2 | sed 's/^/    /' | tee -a "$LOG"
+  exit 2
+fi
+say ""
+say "premise check part three: the OBSERVED read sets of all $OBSN regress gates in $OBSLOGP name no records-only path."
 say ""
 say "premise check: $(echo "$DEPS" | grep -c .) distinct require() targets across the regress gates, every one of them"
 say "  inside the FORCE set."
