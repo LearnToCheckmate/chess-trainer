@@ -15882,7 +15882,10 @@ function AppMain(){
           <div style={{fontSize:66,lineHeight:1,margin:'6px 0 4px',animation:'pzbounce 1s ease-in-out infinite'}}>{pzCelebrate.icon}</div>
           <div style={{fontSize:'clamp(14px,2.9vw,14px)',fontWeight:800,letterSpacing:3,color:'var(--ac2)'}}>RANK UP!</div>
           <div style={{fontSize:'clamp(23px,6.5vw,32px)',fontWeight:900,color:'#fff',margin:'1px 0 5px'}}>{pzCelebrate.name}</div>
-          <div style={{fontSize:'clamp(14px,2.9vw,14px)',color:'rgba(255,255,255,.72)',marginBottom:18,lineHeight:1.5}}>You've climbed to a new rank. Keep solving to reach the next one!</div>
+          <div style={{fontSize:'clamp(14px,2.9vw,14px)',color:'rgba(255,255,255,.72)',marginBottom:18,lineHeight:1.5}}>{(()=>{/* #554 seat B4, AUD-L19 (jobs/the-rank-up-card-does-not-say-what-the-next-rank-is-aud-l19-2026-12-01; the record's own example, 'Apprentice in 10'): the card names the NEXT rank and the solves it still needs, from PZ_TIERS - the table the roadmap and the header ('🌱 Novice 3/10') read - where it said only 'Keep solving to reach the next one!' */
+            const _i=PZ_TIERS.indexOf(pzCelebrate),_n=_i>=0?PZ_TIERS[_i+1]:null;if(!_n)return <>You've climbed to a new rank. You've reached the top rank.</>;
+            const _left=Math.max(0,_n.need-pzSolvedInTier(pzSolvedMap,_i+1));
+            return <>You've climbed to a new rank.<br/><span data-ct="pz-rank-next" style={{fontWeight:800,color:'#fff'}}>{'Next: '+_n.icon+' '+_n.name+' in '+_left+' '+(_left===1?'solve':'solves')+'.'}</span></>;})()}</div>
           <button onClick={()=>setPzCelebrate(null)} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),width:'100%',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)'}}>Continue</button>
         </div>
       </div>)}

@@ -182,3 +182,4 @@
 243	242	raise	2026-12-02	554	build__1796085192000	#554 B4 AUD-R09: gate 308, the summary grade rows and chips draw 44 (merged after gate 309)	-	de30ee3e7812
 244	243	raise	2026-12-02	554	build__1796085192000	#554 B4 AUD-L20: gate 312, online puzzles offline hold the board slot	-	ee47cf5a6538
 245	244	raise	2026-12-02	554	build__1796085192000	#554 B4 AUD-H16: gate 313, the signed-in account name whole	-	7d1d384f4d6e
+246	245	raise	2026-12-02	554	build__1796085192000	#554 B4 AUD-L19: gate 314, the rank-up card names the next rank	-	6aa05e5849f2
