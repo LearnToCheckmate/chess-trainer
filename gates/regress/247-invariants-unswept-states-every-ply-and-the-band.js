@@ -405,10 +405,15 @@ L.run(async()=>{
       const samp=()=>{const tx=document.querySelector('[data-ct="rev-why-txt"]');const g=document.querySelector('[data-ct="eval-graph"]');
         let ink=null;if(tx){const rg=document.createRange();rg.selectNodeContents(tx);const tb=tx.getBoundingClientRect().bottom;for(const q of rg.getClientRects())if(q.height>0)ink=Math.max(ink==null?-1e9:ink,Math.min(q.bottom,tb));}
         const xr=tx?tx.getBoundingClientRect():null;const gr=g?g.getBoundingClientRect():null;
+        /* #554 B3 landing fallout (q19 C, 65bdd101): on an upright phone the reason is in the grade sheet, drawn OVER the band, so the graph's
+           rect can meet the reason's box while the sheet covers it. There a graph frame counts only where the graph is PAINTED at the place it
+           meets the box (a hit test); gRaw keeps the rect. In the band (wide, or no sheet) nothing changes: gTop is the rect as before. */
+        const inSheet=!!(tx&&tx.closest('[data-ct="rev-grade-sheet"]'));let gPaint=!!(gr&&gr.height>0);
+        if(inSheet&&gPaint&&xr&&xr.height>0){const y0=Math.max(gr.top,xr.top),y1=Math.min(gr.bottom,xr.bottom);if(y1>y0){const h=document.elementFromPoint(gr.left+gr.width/2,(y0+y1)/2);gPaint=!!(h&&h.closest('[data-ct="eval-graph"]'));}}
         let hit=null;if(xr&&xr.height>0){const h=document.elementFromPoint(xr.left+xr.width/2,xr.top+xr.height/2);hit=h?(h.closest('[data-ct="eval-graph"]')?'graph':(h.closest('[data-ct="rev-why-txt"]')?'txt':(h.getAttribute('data-ct')||h.tagName))):null;}
         const pend=tx?tx.getAttribute('data-pending')==='1':false;const t=Math.round(performance.now()-t0);
         const tt=tx?(tx.textContent||'').trim():'';if(lastTxt!==null&&tt!==lastTxt){changedAt=t;changes++;}lastTxt=tt;
-        out.push({t,txt:tx?(tx.textContent||'').trim():'',pend,ink:ink==null?null:+ink.toFixed(1),xTop:xr?+xr.top.toFixed(1):null,xBot:xr?+xr.bottom.toFixed(1):null,gTop:(gr&&gr.height>0)?+gr.top.toFixed(1):null,hit});
+        out.push({t,txt:tx?(tx.textContent||'').trim():'',pend,ink:ink==null?null:+ink.toFixed(1),xTop:xr?+xr.top.toFixed(1):null,xBot:xr?+xr.bottom.toFixed(1):null,gTop:(gr&&gr.height>0&&gPaint)?+gr.top.toFixed(1):null,gRaw:(gr&&gr.height>0)?+gr.top.toFixed(1):null,inSheet,hit});
         if(!stop)requestAnimationFrame(samp);};
       requestAnimationFrame(samp);
       const s=document.querySelectorAll('[data-mstrip] span[style*="cursor: pointer"]');if(!s.length||n>s.length)throw new Error('ply '+n+' is past the strip ('+s.length+' moves)');s[n-1].click();
@@ -425,8 +430,14 @@ L.run(async()=>{
       const b=await L.launch(L.geoOpts({geo:g,store:R.SEED,name:'inv-band-'+g}));await b.open();
       try{
         await R.states['moves-ply0'](b);
+        /* #554 B3 landing fallout (culprit 65bdd101, q19 C; the way B4 re-keyed gate 169 at eec1b57b): on an upright phone the move's reason
+           (rev-why-txt) is drawn only in the grade sheet, so every line below read nothing on the band (TC-R239a 'finalTxt' empty at se and
+           kunal761 on c4b04133, 18/0 on 65bdd101^). There the walk jumps from ply 1 with the sheet up (ply 0 has nothing to grade and no
+           sheet; the sheet stays up across plies), and reads the same frames in the sheet. What each line asserts is unchanged. */
+        const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));
         for(const n of [...PEND_PLIES,...FINAL_PLIES,SHORT_PLY]){
-          await R.goPly(b,0);await b.settle(400);
+          if(q19){await R.goPly(b,1);await b.settle(400);const up=await R.gradeSheet(b,true);L.say(up===true,g+' TC-R239 PRECONDITION ply '+n+': on this upright phone the grade sheet is up before the jump (from ply 1), so the reason is read where it is drawn');}
+          else{await R.goPly(b,0);await b.settle(400);}
           const fr=await frames(b,n,2000,9000,PEND_PLIES.includes(n));
           const first=fr[0]||{},last=fr[fr.length-1]||{};
           // "STILL COMING" IS READ FROM THE TEXT, NOT FROM THE APP'S OWN data-pending MARK: a frame is in the window when its reason is
@@ -455,7 +466,13 @@ L.run(async()=>{
                375x568 the board is now the width and the explanation's box is ONE line (it was three), so there are no empty lines for the
                graph to take and it is not drawn there - the graph gives way to the board. Re-keyed for those two geometries only; the claim
                that the graph never sits over a reason (15c) is unchanged everywhere. */
+            const rawN=fr.filter(f=>f.gRaw!=null).length,rawIns=fr.filter(f=>f.gRaw!=null&&f.xBot!=null&&f.gRaw<f.xBot-0.5).length;
             if(L.geoIs(g,320,568)||L.geoIs(g,375,568)) L.say(graphN===0,g+' TC-R239e ply '+n+' (a one-line final reason): on this short phone the board is the full width, the reason box is one line, and the eval graph is NOT drawn in it ('+graphN+' of '+fr.length+' frames) - it gives way to the board (batch 13, FB-07)',{graphFrames:graphN,txt:last.txt});
+            /* #554 B3 landing fallout, RE-SCOPED for the grade sheet (q19 C): the reason's empty lines are in the sheet now, and the sheet is drawn
+               over the band, so the graph can no longer be drawn in them - that case is gone on an upright phone. What stays is the line's
+               other half: the graph IS drawn (his kunal761, measured on c4b04133 at 674..699 with the sheet closed, hit-tested on top), and the
+               detector sees it where it meets the reason's box - under the sheet, painted in none of those frames. */
+            else if(q19) L.say(rawN>0&&rawIns>0&&ins.length===0,g+' TC-R239e ply '+n+' (a one-line final reason, in the grade sheet): the eval graph IS drawn ('+rawN+' of '+fr.length+' frames), it meets the reason box in '+rawIns+' frames and is painted over it in '+ins.length+' - the sheet covers it, so the detector sees a graph in the box and none over the reason',{rawFrames:rawN,rawInBox:rawIns,paintedInBox:ins.length,txt:last.txt,gRaw:last.gRaw,xBot:last.xBot});
             else L.say(graphN>0&&ins.length>0,g+' TC-R239e ply '+n+' (a one-line final reason): the eval graph IS drawn, and inside the reason box\'s empty lines ('+ins.length+' of '+fr.length+' frames) - the short reason still gives its unused lines to the graph (gate 77 TC-S04), and the detector above can see a graph in the box',{graphFrames:graphN,inBox:ins.length,txt:last.txt,gTop:last.gTop,xBot:last.xBot,ink:last.ink});
           }
         }
