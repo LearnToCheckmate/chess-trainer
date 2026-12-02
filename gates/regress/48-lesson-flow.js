@@ -159,6 +159,7 @@ const PAGELOCK_OK=(p)=>!!p&&p.bodyPos==='fixed'&&p.htmlOvY==='hidden'&&p.bodyOvY
 // CONTROL-RECORD: 73e599c 2026-11-06 total=462 red=76 scope=trial:a6430f9419d6 how=chess.jsx with the rail-more chip never rendered (false&&railMore) and the demo action row given marginTop 400 in portrait - TC-R78b red at 956x440 and 568x320 (silent step, every below-fold control missed), TC-R78c red at kunal761, kunal730, kunal and se [#549 item (43)]
 // CONTROL-RECORD: a539615 2026-11-06 total=441 red=20 scope=trial:7ae631c1fa7b how=chess.jsx demo row gap 6->16 plus +40 board trim in learn mode, one bundle - the DEMO_NEEDED and FLIP_NEEDED term pins red at all five wide-and-short geometries (TC-INV-05d) and both latch detectors (DEMO_SETTLED, _legalBoard) red at 320x520 where the board moved 231.19 to 223.19 (TC-INV-05h); green bundle c44ba782cebd 441 pass 0 red
 // CONTROL-RECORD: e4a169a 2026-11-12 total=480 red=3 scope=trial:3ab724514641 how=#550 re-control of the gate as it stands today (the control audit read ASSERTIONS-MOVED): origin/main's own #549 bundle, which carries none of batch 10 - first red: 375x520 [endgame-demo-end]: the Flip branch is CONTAINED in its own ro
+// CONTROL-RECORD: 1eea4384 2026-12-02 total=285 red=3 scope=trial:f3705861f6b6 how=#554 seat B4 AUD-L13 re-key (the long-note box is 75 plus whole lines; badge and sheet where it still overflows, whole where it fits): the fix's chess.jsx with the grown box 6px off a whole line - the box line red at se, kunal730 and 390 (100.1, 138.4, 119.3); the fix 285/0 (trial 96af7bbac735)
 const D=require('../drive/lesson');
 /* #550 re-keyed (formatting audit FMT-A-05, Kunal's pick 12 Nov; run-answers a42): on a SHORT upright phone (vh<700) the lesson's rows under the board fold into the lesson bar - Now I'll try it
    is a bar button, Other lines is in the ⋯ sheet, the practice row (Flip, Hints, Try again) sits in the bar - so the assertions about those
@@ -456,6 +457,7 @@ const PRAC={se:{w:320,left:0}/* #550 a42: was 270.9 at 24.6 *//* #547 item (124)
 // under the 75 note box (the note is under the moves line now, still 75); the foot is the icon row (6 + 44 + 4 + its 1px border = 55) and, at
 // 700 tall or more, the Lesson N of M row under it (3 + 44 more = 102). Close is the top row's, so the foot carries no ✕.
 const BOARD_TOP=48, NOTE_H=75, FOOT_H_SHORT=55, FOOT_H_TALL=102;
+let SHEET_SEEN=[];   // #554 B4 AUD-L13: the geometries where the long note still overflowed, so the note sheet (TC-LS-017) was driven
 const FOOT_H_OF=(vh)=>SHORT(vh)?FOOT_H_SHORT:FOOT_H_TALL;
 const ICON_ROW=(btns)=>(btns||[]).filter(a=>!/^(Previous|Next) lesson/.test(a));   // the icon row's names, the count row's two triangles left out
 const COUNT_ROW=(btns)=>(btns||[]).filter(a=>/^(Previous|Next) lesson/.test(a));
@@ -685,7 +687,16 @@ L.run(async()=>{
     const n=await note(b);
     const before=await b.metrics();
     L.say(!!n&&n.len>=200,geo+': the Back-Rank Mate note is '+(n&&n.len)+' characters - longer than three lines can hold (precondition; without it everything below passes by measuring a short note)',n&&n.len);
-    L.say(!!n&&near(n.h,NOTE_H),geo+': the box is STILL exactly '+NOTE_H+' tall - a long note does not push the board down',n&&n.h);
+    /* RE-KEYED [#554 seat B4, AUD-L13; jobs/a-lesson-note-taller-than-its-box-scrolls-in-a-three-line-window-aud-l13-2026-12-01]: in a demo the note
+       box now grows by WHOLE LINES into the moves panel's slack and no further (gate 316), so the box is 75 plus whole lines (94.1 at se,
+       132.4 at kunal730, 113.3 at 390), and the board stays at BOARD_TOP. Where the note still overflows (se: one line of slack) the badge and
+       the sheet are driven exactly as before; where it now fits, the note is asserted WHOLE and without the badge instead, and the geometry is
+       named as one where the sheet was not driven - the sheet line below the loop requires at least one geometry that drove it.
+       WAS: the box exactly 75, and the note overflowing it at every geometry. */
+    {const _x=n?(n.h-NOTE_H)/19.14:-1;L.say(!!n&&_x>-0.05&&Math.abs(_x-Math.round(_x))*19.14<1&&!!before.board&&near(before.board.top,BOARD_TOP,1),geo+': the box is '+NOTE_H+' plus whole lines ('+(n&&n.h)+') and the board is still at '+BOARD_TOP+' - a long note does not push the board down',{h:n&&n.h,board:before.board});}
+    const _over=!!n&&n.sh>n.ch+1;
+    if(!_over){L.say(!!n&&n.sh<=n.ch+1&&n.more!==true,geo+': the note is WHOLE in its grown box ('+(n&&n.sh)+' of content in '+(n&&n.ch)+') and no "more" badge is shown - the sheet is not needed here and was not driven',{sh:n&&n.sh,ch:n&&n.ch,more:n&&n.more});}
+    else{SHEET_SEEN.push(geo);
     // Rule 1, stated out loud: sh > ch here does NOT mean the text is unreachable. The box has its own
     // scroller. What is asserted is the AFFORDANCE that tells Kunal there is more, which is the defect a
     // silent clip would be.
@@ -699,6 +710,7 @@ L.run(async()=>{
     L.say(!!sh&&sh.sh<=sh.ch,geo+': and in the sheet the whole note is laid out UNCLIPPED (scrollHeight '+(sh&&sh.sh)+' <= clientHeight '+(sh&&sh.ch)+') - the sheet is the answer to the clip, so a sheet that clips too would be no answer',sh);
     L.say(!!sh&&!!n&&sh.len>=n.len,geo+': the sheet carries at least as much text as the box ('+(sh&&sh.len)+' vs '+(n&&n.len)+')',{sheet:sh&&sh.len,box:n&&n.len});
     L.say(!!sh&&sh.bottom<=sh.vh+0.6,geo+': and the sheet ends at the bottom of the screen rather than past it',sh);
+    }
 
     await b.page.mouse.click(5,5);await b.settle(400);
     const after=await b.metrics();
@@ -900,6 +912,7 @@ L.run(async()=>{
     whole band from one number is worth stating, because it is what makes these pins checkable rather than
     remembered: the two children's resolved tracks plus the gap come to 231.55px at every geometry under rowNarrow
     (both labels are fixed strings there), so the residual at any height is simply 231.55 minus the board width. */
+ L.say(SHEET_SEEN.length>0,'TC-LS-017 the note sheet was driven at at least one geometry where the long note still overflows its grown box ('+(SHEET_SEEN.join(', ')||'none')+') - its lines above did not all go unrun',SHEET_SEEN);   /* #554 B4 AUD-L13: a missing denominator is reported, never credited */
  for(const geo of ['short375','390x568','375x520','320x520','320x540']){
   SKIP='every geometry here is a short phone: the demo row this block measures is in the lesson bar, #550 a42';
    const g = geo==='390x568' ? {w:390,h:568,safe:'',label:'390x568 = the wide-and-short corner, one step up'}

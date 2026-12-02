@@ -1,17 +1,17 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3c161bae..ed7660c4 100644
+index e09f8c6..36a50e6 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15147,7 +15147,7 @@ function AppMain(){
+@@ -15602,7 +15602,7 @@ function AppMain(){
                <span data-ct="pz-count-txt" style={{fontSize:(vw<=340?12.5:13.5),fontWeight:800,letterSpacing:(vw<=340?-0.2:0),color:puzSolved?'#86d99a':'#fff' /* solved: the count turns the banner's green */}}>Puzzle {N} of {M}</span>
-               <span style={{fontSize:11,fontWeight:700,color:'rgba(255,255,255,.62)',maxWidth:'100%'}}>{pzTrainTier!=null?((vw<=340?'':(PZ_TIERS[pzTrainTier].icon+' ')) /* at 320 the middle is 112 and '♟️ Apprentice 0/10' read 116 (gate 39, trial 1e832df44ad6): the tier's icon goes, its name and progress stay whole */+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play · ✓ '+pzTotalSolved(pzSolvedMap))}</span>{/* the tier chip, whole (gate 39). The rating and the streak are not here: at 320 the middle is 112 wide, the chip takes 90 and '· 600' needed 31, so it was cut to '· 6…' (measured on trial ca8cf5d82e7f) - they show in the hint's verdict box (pz-streak) and on the road */}
+               <span data-ct="pz-count-tier" style={{fontSize:12,whiteSpace:'normal',textAlign:'center' /* #554 B3 landing fallout, q23's 12px floor (gate 144 TC-R440): was 11 and one line (e6d683ce, item 117), which cut 'Grandmaster 10/10' at 320 silently (120 in a 112 middle). At 12 it wraps to a second line when it must: measured at 320x568 with the widest strings, the count box is 43.1 in the 44 row and the row and the board do not move (gate 144 TC-R550e/f) */,fontWeight:700,color:'rgba(255,255,255,.62)',maxWidth:'100%'}}>{pzTrainTier!=null?((vw<=340?'':(PZ_TIERS[pzTrainTier].icon+' ')) /* at 320 the middle is 112 and '♟️ Apprentice 0/10' read 116 (gate 39, trial 1e832df44ad6): the tier's icon goes, its name and progress stay whole */+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play · ✓ '+pzTotalSolved(pzSolvedMap))}</span>{/* the tier chip, whole (gate 39). The rating and the streak are not here: at 320 the middle is 112 wide, the chip takes 90 and '· 600' needed 31, so it was cut to '· 6…' (measured on trial ca8cf5d82e7f) - they show in the hint's verdict box (pz-streak) and on the road */}
              </div>
 -            <RowBtn ct="pz-next" label="Next puzzle" flex="0 0 44px" onClick={pzGoNext}><NavTri dir="right"/></RowBtn>
 +            <RowBtn ct="pz-next" label="Next puzzle" flex="0 0 44px" onClick={pzGoNext}><StepArrow dir="right"/></RowBtn>
              <TopMenu ct="pz-menu" onClick={()=>setMenuOpen(true)}/></>);})():(<>
            {!wide&&(<span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,letterSpacing:vp.w<=340?0:.4,whiteSpace:'nowrap',minWidth:0,overflow:'hidden',textOverflow:'ellipsis'}}>{puzIdx+1}{vp.w<=340?'/':' / '}{PZ.length} · {/* #550 helper B (the offline-notice job's aside): at 320 the counter read '1 / 890 · 6…', 3px short of its 90px box - no letter spacing and no spaces round the slash there (gate 146 TC-R222n) */}<span style={{color:'var(--ac2)',fontWeight:700}}>{pzStreak>=2?('🔥 '+pzStreak+' · '):''}{pzSolvedMap[p.id]?'✓':p.rating}</span></span>)}{/* #550 AUD-L18 (P2): the header read '1 / 890 · ✓ solv…' cut in a 121px box after a solve; the green verdict already says solved, so the header keeps the tick alone */}
            {/* #549 item (16), same job, amber flags/amber-549-pz-chip-tier-progress: in a tier the chip reads '<icon> <tier> <n>/<need>' - the
-@@ -15251,7 +15251,7 @@ function AppMain(){
+@@ -15719,7 +15719,7 @@ function AppMain(){
                <span data-ct="pz-count-txt" style={{fontSize:(vw<=340?15:16),fontWeight:800,color:'#fff'}}>Puzzle {_N} of {_M}</span>
                {puzSolved&&<span data-ct="pz-count-solved" style={{fontSize:12,fontWeight:700,color:'#86d99a'}}>solved</span>}
              </div>
