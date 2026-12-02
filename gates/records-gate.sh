@@ -151,7 +151,7 @@ entries_ratchet(){
 # breach of an in-force clause in gates/contract-asserts.tsv refuses here as `records: RED` (fastgate-drive H72 pin, H73 breach).
 # control-zero joined at #554 B2 item 65: door-checks' control-zero row (the control audit's four zero counts - none, unparsable,
 # dirty, nored - as a binary), so a fast commit that adds a gate with no CONTROL-RECORD, an unreadable record line or a red=0-only
-# record refuses here as `records: RED` (fastgate-drive H78 pins the file; H79 is a base carrying an unparsable CONTROL-RECORD line under an innocuous records-only commit).
+# record refuses here as `records: RED` (fastgate-drive H78 pins the file; H79 is a base carrying an unparsable CONTROL-RECORD line in an unfloored gate under an innocuous records-only commit).
 RECORDS_BINARIES="citations control-floor contract-asserts control-zero"
 BINARIES_BASELINE="citations control-floor contract-asserts control-zero"   # never-delete, control (e): a name leaves only in a commit that edits this line too
 binaries(){

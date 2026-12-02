@@ -2876,15 +2876,19 @@ rm -f "$H78M"
 #     raise those counts (they live in gate files, which the fast tier sends to the full suite), so on this tier they only ever
 #     arrive as a STANDING breach. So the BASE carries one: a line saying CONTROL-RECORD in a gate file that is not in the
 #     audit's format (unparsable=1); then an innocuous records-only line on top. Expected: exit 1, "records: RED", and the door
-#     naming control-zero. Its control, run by hand when this case was added: the same pose under a records-gate.sh whose
+#     refusing on control-zero. Its control, run by hand when this case was added: the same pose under a records-gate.sh whose
 #     RECORDS_BINARIES lacks control-zero answers FAST GATE GREEN.
 reset_clone
-H79G=gates/regress/10-gameover.js
+# THE GATE IS ONE THE COVERED FLOOR DOES NOT LIST, AND THAT IS LOAD-BEARING: the first draft used 10-gameover, which
+# gates/control-covered-floor.tsv holds, so control-floor refused first and the case could not tell the two binaries apart
+# (its hand control, control-zero removed, stayed RED on control-floor). 104-no-test-pro-for-players reads ASSERTIONS-MOVED,
+# is not on the floor, and with control-zero removed the same pose answers FAST GATE GREEN (#554 B2, measured).
+H79G=gates/regress/104-no-test-pro-for-players.js
 printf '\n// CONTROL-RECORD: fastgate-drive.sh H79 fixture, never pushed - not in the audit format\n' >> "$C/$H79G"
 new_base "H79 base: an unparsable CONTROL-RECORD line in $H79G, never pushed" >/dev/null
 printf '\nH79 fixture line, never pushed: it deliberately carries no path, no pipe and no case id.\n' >> "$C/$H55F"
 commit_case "H79 an innocuous records-only line over a base whose control audit reads unparsable=1"
-if probe 1 "records: RED" "control-zero"; then
+if probe 1 "records: RED" "DOOR CHECKS REFUSED - control-zero"; then
   note "  ok  H79 [$(tc H79)]  (exit 1, records: RED, the door refused on control-zero: the base's unparsable=1 is a standing breach, not grandfathered)"
   OK=$((OK+1))
 else
