@@ -22,9 +22,11 @@
 //  TC-R538e a tap on card 1 plays its first move on the board, the card shows its idea sentence (it starts with that move), the solid triangles
 //           step the line on (another note) and back, and the cross brings the three cards back; with the engine line on there are still three.
 //  TC-R538f zero app errors.
+//  TC-R538g [#554 item 63] at the last ply (the mate) the cards say 'No moves here: the game is over.' within 5 s, no card waiting on the engine.
 // HISTORY (B3, card 100 pick A): ON THE REAL TREE: 13 pass, 0 fail on trial c9a6d06f092a (e076c0ab's chess.jsx), 1 Dec 2026.
 // HISTORY (B3, card 100 pick A), a control record no longer in force (its line kept, not in the audit format): e076c0ab 2026-12-01 total=13 red=6 scope=trial:ea0b95315140 how=#554 B3 the gate as committed at e076c0ab against the tree before the change (8048dc15's chess.jsx, no line cards): TC-R538b, TC-R538c and TC-R538e red at kunal761 and 320x568; TC-R538a, d, f and the font pin green
 // CONTROL-RECORD: ef63360f 2026-12-01 total=25 red=20 scope=trial:a74862839544 how=#554 card 100 as his q19 C (seat B5): the lead's tree with card 100's cards switched off (50279598 + the gate 250 fix, REV_LINE_CARDS_ON=false, the band as before C) - TC-R538a and TC-R538c red at every ply at kunal761 and se, TC-R538b, one TC-R538d and two TC-R538e red at each; the C tree 25/0 (trial 6c1b46a03cf8)
+// CONTROL-RECORD: 945a1c05 2026-12-02 total=27 red=2 scope=trial:5877bb434214 how=#554 item 63 (seat B5), TC-R538g: 945a1c05's bundle, before the fix (the reading at a position with no legal moves was null) - TC-R538g red at kunal761 and 320x568, the cards pending for the whole 5 s with three placeholder cards; the merged tree with the fix (trial de6b994922db) 27/0
 const L=require('../lib');const R=require('../drive/review');
 const BOARD={kunal761:{w:375,top:118},se:{w:320,top:58}};
 const read=(b)=>b.page.evaluate(()=>{
@@ -75,6 +77,11 @@ L.run(async()=>{
     L.say(!!p1&&boardOk(p1,geo),'TC-R538d '+geo+': and with a line open ('+(p1&&p1.board&&(p1.board.w+'@'+p1.board.top))+')');
     let on=null;try{await R.engineSet(b,true);await R.gradeSheet(b,false);await b.settle(500);on=await waitReady(b);}catch(e){L.note(geo+' engine on: '+String(e).slice(0,120));}
     L.say(!!on&&on.cards.length===3&&!on.gradeInBand&&boardOk(on,geo),'TC-R538e '+geo+': with the engine line on, still three cards, no grade row in the band, the board untouched ('+(on&&on.cards.length)+' cards, '+(on&&on.board&&(on.board.w+'@'+on.board.top))+')');
+    // g [#554 item 63, seat B5]: at the game's last ply (the mate) there are no lines, and the cards must SAY so within a short wait - never sit
+    // on 'the engine is finding it'. On 945a1c05 the reading stayed null there and the three placeholder cards read pending for ever.
+    let g0=null,gN=0,seen=[];try{const N=await R.goPly(b,999);for(let i=0;i<20;i++){await b.page.waitForTimeout(250);g0=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-lines"]');const n=document.querySelector('[data-ct="rev-lines-none"]');
+        return {state:e?e.getAttribute('data-state'):null,none:n?(n.innerText||'').trim():null,cards:document.querySelectorAll('[data-ct="rev-line-card"]').length};});seen.push(g0.state);if(g0.state==='none')break;}gN=N;}catch(e){L.note(geo+' last ply: '+String(e).slice(0,120));}
+    L.say(!!g0&&g0.state==='none'&&g0.none==='No moves here: the game is over.'&&g0.cards===0,'TC-R538g '+geo+': at the last ply (a mate) the cards say "No moves here: the game is over." within 5 s and no card waits on the engine ('+(g0&&g0.state)+', "'+(g0&&g0.none)+'", '+(g0&&g0.cards)+' cards)',{states:seen,plies:gN});
     L.say(b.errs.length===0,'TC-R538f '+geo+': zero app errors',b.errs.slice(0,3));
     await b.close();
   }

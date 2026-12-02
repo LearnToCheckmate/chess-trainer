@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3'. Nothing asserted here reads an engine number.
 // gates/regress/311-account-remove-behind-the-gear.js - AN IMPORTED ACCOUNT IS REMOVED ONLY FROM THE ACCOUNTS SHEET, AND ONLY AFTER IT
-// ASKS. TC-R562a..h.
+// ASKS. TC-R570a..h.
 //
 // WHY [#554 B2; jobs/review-list-account-chip-remove-button-is-20-points-beside-the-mine-toggle-aud-r11-2026-12-01, AUD-R11 P2]: on the
 // Review list each Imported account chip carried a 20x20 remove x 6pt from its 44x20 mine toggle, and the x deleted the account and
@@ -26,9 +26,9 @@
 //  h  Done closes the sheet; Escape closes it too.
 // KNOW ITS LIMIT: headless Chromium; the board is not on this screen and is not read. The other-device removal is the existing SYN-04
 // tombstone (acctForget's syncMark), not re-tested here; the sentence saying so is.
-// CONTROL-RECORD: 4f01e6c9 2026-12-02 total=79 red=66 scope=trial:d741002ebec5 how=#554 B2 AUD-R11: the tree before (lead 19573495's chess.jsx: the x on every chip, no gear, no sheet) - TC-R562a (Remove jsmiller1112 and Remove kunal2023 on screen, a second button in each chip) and every c..h line red at kunal761, 320x568 and 390x844; b and the chip denominator green; the fix 79/0 on trial 1544930102db
-// CONTROL-RECORD: 4f01e6c9 2026-12-02 total=79 red=24 scope=trial:991bf98fd1f4 how=#554 B2 AUD-R11 break: the sheet's Remove calls acctForget at once (no question) - TC-R562e x4, f, g x3 red at all three sizes
-// CONTROL-RECORD: 4f01e6c9 2026-12-02 total=79 red=1 scope=trial:98063f740aed how=#554 B2 AUD-R11 break: ct-hit44 taken off the gear - TC-R562c at 320x568 (drawn 44x36, 7 of 9 points; at 44 tall elsewhere the drawing is the target)
+// CONTROL-RECORD: 4f01e6c9 2026-12-02 total=79 red=66 scope=trial:d741002ebec5 how=#554 B2 AUD-R11: the tree before (lead 19573495's chess.jsx: the x on every chip, no gear, no sheet) - TC-R570a (Remove jsmiller1112 and Remove kunal2023 on screen, a second button in each chip) and every c..h line red at kunal761, 320x568 and 390x844; b and the chip denominator green; the fix 79/0 on trial 1544930102db
+// CONTROL-RECORD: 4f01e6c9 2026-12-02 total=79 red=24 scope=trial:991bf98fd1f4 how=#554 B2 AUD-R11 break: the sheet's Remove calls acctForget at once (no question) - TC-R570e x4, f, g x3 red at all three sizes
+// CONTROL-RECORD: 4f01e6c9 2026-12-02 total=79 red=1 scope=trial:98063f740aed how=#554 B2 AUD-R11 break: ct-hit44 taken off the gear - TC-R570c at 320x568 (drawn 44x36, 7 of 9 points; at 44 tall elsewhere the drawing is the target)
 const L=require('../lib');
 const GEOS=(process.env.CT_G311_GEOS||'kunal761,se,390').split(',');
 const MOVES='1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 1-0';
@@ -57,11 +57,11 @@ L.run(async()=>{
       return {chips,rmOut,gears:gears.length,dlg:!!dlg,dlgText:dlg?(dlg.innerText||'').replace(/\s+/g,' ').trim():null,dRows,ask:ask?(ask.innerText||'').replace(/\s+/g,' ').trim():null,askBtns,done,accts};});
     const r0=await RD();
     // a
-    L.say(r0.chips.length===2,T+'TC-R562a DENOMINATOR the two Imported chips are on screen, found by their mine toggles ('+r0.chips.length+')',r0.chips.map(c=>c.text));
-    L.say(r0.rmOut.length===0,T+'TC-R562a AUD-R11 no control labelled Remove is on screen with the sheet closed (found: '+(r0.rmOut.join(', ')||'none')+')',r0.rmOut);
-    L.say(r0.chips.length===2&&r0.chips.every(c=>c.btns.length===1&&/^Mark /.test(c.btns[0])),T+'TC-R562a and nothing in a chip is a button but its mine toggle',r0.chips.map(c=>c.btns));
+    L.say(r0.chips.length===2,T+'TC-R570a DENOMINATOR the two Imported chips are on screen, found by their mine toggles ('+r0.chips.length+')',r0.chips.map(c=>c.text));
+    L.say(r0.rmOut.length===0,T+'TC-R570a AUD-R11 no control labelled Remove is on screen with the sheet closed (found: '+(r0.rmOut.join(', ')||'none')+')',r0.rmOut);
+    L.say(r0.chips.length===2&&r0.chips.every(c=>c.btns.length===1&&/^Mark /.test(c.btns[0])),T+'TC-R570a and nothing in a chip is a button but its mine toggle',r0.chips.map(c=>c.btns));
     // b
-    L.say(r0.chips.length===2&&r0.chips.every(c=>Math.abs(c.r.h-30)<0.6&&Math.abs(c.tog.w-44)<0.6&&Math.abs(c.tog.h-20)<0.6),T+'TC-R562b the chips keep their size: 30 tall, each mine toggle 44x20, as on the tree before',r0.chips.map(c=>({h:c.r.h,tog:[c.tog.w,c.tog.h]})));
+    L.say(r0.chips.length===2&&r0.chips.every(c=>Math.abs(c.r.h-30)<0.6&&Math.abs(c.tog.w-44)<0.6&&Math.abs(c.tog.h-20)<0.6),T+'TC-R570b the chips keep their size: 30 tall, each mine toggle 44x20, as on the tree before',r0.chips.map(c=>({h:c.r.h,tog:[c.tog.w,c.tog.h]})));
     // c
     // THE TARGET IS THE 44x44 BOX CENTRED ON THE BUTTON (or the button, where it is larger), and it is read by HIT TEST, so a tap area
     // drawn by a pseudo-element (the app's ct-hit44) counts exactly as far as it reaches and a box with no such area counts as drawn.
@@ -78,50 +78,50 @@ L.run(async()=>{
       const top0=after.map(x=>x.getBoundingClientRect().top);e.style.display='none';const top1=after.map(x=>x.getBoundingClientRect().top);e.style.display='';
       let moved=0,which=null;top0.forEach((t,k)=>{const d=Math.abs(t-top1[k]);if(d>moved){moved=d;which=after[k].getAttribute('data-ct');}});
       return {w:W,h:H,drawn:[q.width,q.height],hits,miss:pts,others,text:(e.innerText||'').trim(),svg:!!e.querySelector('svg'),below:after.length,moved,which};});
-    L.say(r0.gears===1&&!!g,T+'TC-R562c one button labelled Manage accounts is on the Review list ('+r0.gears+')',{gears:r0.gears});
-    L.say(!!g&&g.text===''&&g.svg,T+'TC-R562c it is icon only: no text, an svg',g&&{text:g.text,svg:g.svg});
-    L.say(!!g&&g.hits===9,T+'TC-R562c its target is 44x44: all nine hit-test points across the 44x44 box centred on it land on it ('+(g?g.hits+'/9, drawn '+g.drawn.map(v=>v.toFixed(1)).join('x'):'absent')+')',g&&{drawn:g.drawn,miss:g.miss});
-    L.say(!!g&&g.others.length===0,T+'TC-R562c no other control\'s box lies inside its target',g&&g.others);
-    L.say(!!g&&g.below>0,T+'TC-R562c DENOMINATOR hooked elements follow the gear on the page ('+(g?g.below:0)+')',g&&{below:g.below});
-    L.say(!!g&&g.below>0&&g.moved<0.6,T+'TC-R562c it costs the page no height: nothing after it moves when it is hidden (most '+(g?g.moved.toFixed(1)+(g.which?' at '+g.which:''):'absent')+')',g&&{moved:g.moved,which:g.which});
+    L.say(r0.gears===1&&!!g,T+'TC-R570c one button labelled Manage accounts is on the Review list ('+r0.gears+')',{gears:r0.gears});
+    L.say(!!g&&g.text===''&&g.svg,T+'TC-R570c it is icon only: no text, an svg',g&&{text:g.text,svg:g.svg});
+    L.say(!!g&&g.hits===9,T+'TC-R570c its target is 44x44: all nine hit-test points across the 44x44 box centred on it land on it ('+(g?g.hits+'/9, drawn '+g.drawn.map(v=>v.toFixed(1)).join('x'):'absent')+')',g&&{drawn:g.drawn,miss:g.miss});
+    L.say(!!g&&g.others.length===0,T+'TC-R570c no other control\'s box lies inside its target',g&&g.others);
+    L.say(!!g&&g.below>0,T+'TC-R570c DENOMINATOR hooked elements follow the gear on the page ('+(g?g.below:0)+')',g&&{below:g.below});
+    L.say(!!g&&g.below>0&&g.moved<0.6,T+'TC-R570c it costs the page no height: nothing after it moves when it is hidden (most '+(g?g.moved.toFixed(1)+(g.which?' at '+g.which:''):'absent')+')',g&&{moved:g.moved,which:g.which});
     // d
     let opened=false;
     if(r0.gears===1){await b.page.locator('button[aria-label="Manage accounts"]').first().click();await b.settle(500);opened=true;}
     const r1=await RD();
-    L.say(opened&&r1.dlg,T+'TC-R562d the gear opens a dialog named Accounts',{dlg:r1.dlg});
+    L.say(opened&&r1.dlg,T+'TC-R570d the gear opens a dialog named Accounts',{dlg:r1.dlg});
     const rowOf=(r,u)=>r.dRows.find(x=>x.l==='Remove '+u)||null;
     const d1=rowOf(r1,U1),d2=rowOf(r1,U2);
-    L.say(!!d1&&!!d2&&r1.dRows.length===2,T+'TC-R562d it lists both accounts, one Remove each ('+r1.dRows.length+')',r1.dRows.map(x=>x.row));
-    L.say(!!d1&&new RegExp('\\b'+N1+' games\\b').test(d1.row)&&!!d2&&new RegExp('\\b'+N2+' games\\b').test(d2.row),T+'TC-R562d each row says its game count as the store holds it ('+N1+' and '+N2+')',[d1&&d1.row,d2&&d2.row]);
-    L.say(r1.dRows.length===2&&r1.dRows.every(x=>x.r.h>=43.9&&x.r.w>=43.9),T+'TC-R562d each Remove is at least 44 tall and 44 wide',r1.dRows.map(x=>[x.r.w,x.r.h]));
-    L.say(r1.done.length===1&&r1.done[0].h>=43.9,T+'TC-R562d the sheet has a Done at least 44 tall',r1.done);
+    L.say(!!d1&&!!d2&&r1.dRows.length===2,T+'TC-R570d it lists both accounts, one Remove each ('+r1.dRows.length+')',r1.dRows.map(x=>x.row));
+    L.say(!!d1&&new RegExp('\\b'+N1+' games\\b').test(d1.row)&&!!d2&&new RegExp('\\b'+N2+' games\\b').test(d2.row),T+'TC-R570d each row says its game count as the store holds it ('+N1+' and '+N2+')',[d1&&d1.row,d2&&d2.row]);
+    L.say(r1.dRows.length===2&&r1.dRows.every(x=>x.r.h>=43.9&&x.r.w>=43.9),T+'TC-R570d each Remove is at least 44 tall and 44 wide',r1.dRows.map(x=>[x.r.w,x.r.h]));
+    L.say(r1.done.length===1&&r1.done[0].h>=43.9,T+'TC-R570d the sheet has a Done at least 44 tall',r1.done);
     // e
     const tapIn=async(sel,txt)=>{const loc=b.page.locator(sel).filter({hasText:txt}).last();if(await loc.count()===0)return false;await loc.click();await b.settle(500);return true;};
     let asked=false;if(d1){await b.page.locator('[role="dialog"] button[aria-label="Remove '+U1+'"]').click();await b.settle(500);asked=true;}
     const r2=await RD();const AG2=await L.acctGames(b.page);
-    L.say(asked&&!!r2.ask&&r2.ask.indexOf('Remove '+U1+' and its '+N1+' games?')>=0,T+'TC-R562e Remove asks first: "Remove '+U1+' and its '+N1+' games?"',{ask:r2.ask});
-    L.say(!!r2.ask&&/other devices/i.test(r2.ask),T+'TC-R562e and says it is removed on his other devices too',{ask:r2.ask});
+    L.say(asked&&!!r2.ask&&r2.ask.indexOf('Remove '+U1+' and its '+N1+' games?')>=0,T+'TC-R570e Remove asks first: "Remove '+U1+' and its '+N1+' games?"',{ask:r2.ask});
+    L.say(!!r2.ask&&/other devices/i.test(r2.ask),T+'TC-R570e and says it is removed on his other devices too',{ask:r2.ask});
     const kb=r2.askBtns.find(x=>x.t==='Keep'),rb=r2.askBtns.find(x=>x.t==='Remove');
-    L.say(!!kb&&!!rb&&r2.askBtns.length===2&&kb.r.h>=43.9&&rb.r.h>=43.9,T+'TC-R562e it offers Keep and Remove, each at least 44 tall',r2.askBtns);
-    L.say(Array.isArray(r2.accts)&&r2.accts.indexOf(ID1)>=0&&((AG2.map||{})[ID1]||[]).length===N1,T+'TC-R562e asking has deleted nothing',{accts:r2.accts,held:((AG2.map||{})[ID1]||[]).length});
+    L.say(!!kb&&!!rb&&r2.askBtns.length===2&&kb.r.h>=43.9&&rb.r.h>=43.9,T+'TC-R570e it offers Keep and Remove, each at least 44 tall',r2.askBtns);
+    L.say(Array.isArray(r2.accts)&&r2.accts.indexOf(ID1)>=0&&((AG2.map||{})[ID1]||[]).length===N1,T+'TC-R570e asking has deleted nothing',{accts:r2.accts,held:((AG2.map||{})[ID1]||[]).length});
     // f
     const kept=!!kb&&await tapIn('[role="alertdialog"] button','Keep');
     const r3=await RD();const AG3=await L.acctGames(b.page);
-    L.say(kept&&!r3.ask&&!!rowOf(r3,U1)&&Array.isArray(r3.accts)&&r3.accts.indexOf(ID1)>=0&&((AG3.map||{})[ID1]||[]).length===N1,T+'TC-R562f Keep deletes nothing: the question closes and '+U1+' is still listed with its '+N1+' games',{ask:r3.ask,accts:r3.accts,held:((AG3.map||{})[ID1]||[]).length});
+    L.say(kept&&!r3.ask&&!!rowOf(r3,U1)&&Array.isArray(r3.accts)&&r3.accts.indexOf(ID1)>=0&&((AG3.map||{})[ID1]||[]).length===N1,T+'TC-R570f Keep deletes nothing: the question closes and '+U1+' is still listed with its '+N1+' games',{ask:r3.ask,accts:r3.accts,held:((AG3.map||{})[ID1]||[]).length});
     // g
     let removed=false;
     if(rowOf(r3,U1)){await b.page.locator('[role="dialog"] button[aria-label="Remove '+U1+'"]').click();await b.settle(500);removed=await tapIn('[role="alertdialog"] button',/^Remove$/);}
     await b.settle(600);
     const r4=await RD();const AG4=await L.acctGames(b.page);
-    L.say(removed&&Array.isArray(r4.accts)&&r4.accts.indexOf(ID1)<0&&((AG4.map||{})[ID1]||[]).length===0,T+'TC-R562g Remove deletes: '+U1+' is off ct_accts and its games are out of the store',{accts:r4.accts,held:((AG4.map||{})[ID1]||[]).length});
-    L.say(removed&&!rowOf(r4,U1)&&!r4.chips.some(c=>c.text.indexOf(U1)===0),T+'TC-R562g and it is gone from the sheet and from the chips',{rows:r4.dRows.map(x=>x.l),chips:r4.chips.map(c=>c.text)});
-    L.say(removed&&Array.isArray(r4.accts)&&r4.accts.indexOf(ID2)>=0&&((AG4.map||{})[ID2]||[]).length===N2&&!!rowOf(r4,U2),T+'TC-R562g and '+U2+' is untouched, with its '+N2+' games',{accts:r4.accts,held:((AG4.map||{})[ID2]||[]).length});
+    L.say(removed&&Array.isArray(r4.accts)&&r4.accts.indexOf(ID1)<0&&((AG4.map||{})[ID1]||[]).length===0,T+'TC-R570g Remove deletes: '+U1+' is off ct_accts and its games are out of the store',{accts:r4.accts,held:((AG4.map||{})[ID1]||[]).length});
+    L.say(removed&&!rowOf(r4,U1)&&!r4.chips.some(c=>c.text.indexOf(U1)===0),T+'TC-R570g and it is gone from the sheet and from the chips',{rows:r4.dRows.map(x=>x.l),chips:r4.chips.map(c=>c.text)});
+    L.say(removed&&Array.isArray(r4.accts)&&r4.accts.indexOf(ID2)>=0&&((AG4.map||{})[ID2]||[]).length===N2&&!!rowOf(r4,U2),T+'TC-R570g and '+U2+' is untouched, with its '+N2+' games',{accts:r4.accts,held:((AG4.map||{})[ID2]||[]).length});
     // h
     const closed=r4.dlg&&await tapIn('[role="dialog"] button',/^Done$/);
     const r5=await RD();
-    L.say(closed&&!r5.dlg&&r5.chips.length===1,T+'TC-R562h Done closes the sheet, over the one chip left',{dlg:r5.dlg,chips:r5.chips.map(c=>c.text)});
+    L.say(closed&&!r5.dlg&&r5.chips.length===1,T+'TC-R570h Done closes the sheet, over the one chip left',{dlg:r5.dlg,chips:r5.chips.map(c=>c.text)});
     let esc=false;if(r5.gears===1){await b.page.locator('button[aria-label="Manage accounts"]').first().click();await b.settle(400);const o=await RD();if(o.dlg){await b.page.keyboard.press('Escape');await b.settle(400);esc=!(await RD()).dlg;}}
-    L.say(esc,T+'TC-R562h Escape closes it too',{esc});
+    L.say(esc,T+'TC-R570h Escape closes it too',{esc});
     L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));
     await b.close();
   }

@@ -7714,6 +7714,10 @@ function AppMain(){
      place: recorded while it is up, put back when it comes up again (before paint), and #root goes back to the top for the screen that
      replaces it, as it was when the list could not scroll. */
   const glistUp=mode==='analyze'&&review===null&&!homeScreen;const glistPlaceRef=useRef(0);
+  /* #554 B4 AUD-L20: Online puzzles opens at the top of the page. The Online button sits below the fold on the roadmap, so #root arrived
+     scrolled (65 at 320x568) and, with the column now holding the board's slot while the puzzle loads, stayed scrolled - the header and the
+     board 65 higher than the same screen reached with the page at rest. */
+  useLayoutEffect(()=>{if(mode!=='puzzle'||pzView!=='online')return;const R=document.getElementById('root');if(R)R.scrollTop=0;},[mode,pzView]);
   useLayoutEffect(()=>{if(!glistUp)return;const root=document.getElementById('root');if(!root)return;
     root.scrollTop=glistPlaceRef.current||0;const on=()=>{const g=glistRef.current;if(g&&g.isConnected&&g.getBoundingClientRect().height>0)glistPlaceRef.current=root.scrollTop;};   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */root.addEventListener('scroll',on,{passive:true});
     return ()=>{root.removeEventListener('scroll',on);root.scrollTop=0;};},[glistUp]);
@@ -10774,8 +10778,8 @@ function AppMain(){
     if(!REV_LINE_CARDS_ON||!(engOn||revStream)||!inReview||anaMode||!review||!review.positions){setRevLines(null);return;}   /* #554 q19 C: on an upright phone the three cards show at every position, engine line on or off */
     const pos=review.positions[ply];if(!pos){setRevLines(null);return;}
     let legal=[];try{legal=getLegal(pos);}catch(e){}
-    if(!legal.length){setRevLines(null);return;}
-    const fen=toFEN(pos);const hit=revLinesCacheRef.current[fen];if(hit){setRevLines(hit);return;}
+    const fen=toFEN(pos);
+    if(!legal.length){setRevLines({fen,rows:[]});return;}   /* #554 item 63 (seat B5): a finished game has no lines, so say so ('No moves here: the game is over.') - this was null, which the cards read as 'the engine is finding it' for ever at a mate (gate 26 waited out its 15 s at rev-last-engine at every geometry) */const hit=revLinesCacheRef.current[fen];if(hit){setRevLines(hit);return;}
     let dead=false;setRevLines({fen,rows:null});
     if(!bestLinesRef.current)bestLinesRef.current=makeBestLines();
     bestLinesRef.current.ask(fen,(rows)=>{if(dead)return;if(!rows){setRevLines({fen,rows:[],failed:true});return;}
@@ -13183,8 +13187,8 @@ function AppMain(){
             <div style={{display:'flex',alignItems:'center',gap:12,padding:'4px 2px 14px'}}>
               {cloudUser.photo?<img src={cloudUser.photo} alt="" referrerPolicy="no-referrer" style={{width:52,height:52,borderRadius:'50%',flexShrink:0,border:'2px solid rgba(var(--acr),.5)'}}/>:<span style={{fontSize:40,flexShrink:0}}>👤</span>}
               <div style={{minWidth:0}}>
-                <div style={{fontWeight:800,fontSize:'clamp(15px,3.6vw,18px)',color:'#fff',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{cloudUser.name||'Signed in'}</div>
-                {cloudUser.email&&<div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.55)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{cloudUser.email}</div>}
+                <div style={{fontWeight:800,fontSize:'clamp(15px,3.6vw,18px)',color:'#fff',lineHeight:1.25,overflowWrap:'anywhere'}}>{cloudUser.name||'Signed in'}</div>{/* #554 B4 AUD-H16 (jobs/the-account-sheet-signed-in-cuts-a-long-name-and-the-menu-hides-synced-aud-h16-2026-12-01): the name and the email WRAP, whole - a 38-letter name and a 55-letter email were cut with an ellipsis */}
+                {cloudUser.email&&<div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.55)',overflowWrap:'anywhere'}}>{cloudUser.email}</div>}
                 <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'var(--ac2)',marginTop:2}}>☁ Synced across your devices</div>
               </div>
             </div>
@@ -13407,13 +13411,15 @@ function AppMain(){
           </div>
           <div style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.58)',fontWeight:700,letterSpacing:1,textTransform:'uppercase',margin:'0 2px 5px'}}>Account</div>
           {cloudUser?(
-            <div style={{display:'flex',alignItems:'center',gap:9,padding:'9px 11px',borderRadius:11,background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)'}}>
+            <div style={{display:'flex',flexDirection:'column',gap:8,padding:'9px 11px',borderRadius:11,background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)'}}>{/* #554 B4 AUD-H16: Sign out goes UNDER the name, 44 tall, and the name and email wrap whole - beside it the button squeezed the text column until '☁ synced' was cut off the end of the email line and Sign out was 80x30 */}
+            <div style={{display:'flex',alignItems:'center',gap:9}}>
               {cloudUser.photo?<img src={cloudUser.photo} alt="" referrerPolicy="no-referrer" style={{width:32,height:32,borderRadius:'50%',flexShrink:0}}/>:<span style={{fontSize:22,flexShrink:0}}>👤</span>}
               <div style={{flex:1,minWidth:0}}>
-                <div style={{fontWeight:700,fontSize:'clamp(14px,2.8vw,14px)',color:'#fff',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{cloudUser.name||'Signed in'}</div>
-                <div style={{fontSize:'clamp(12px,2.1vw,12px)',color:'rgba(255,255,255,.58)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{cloudUser.email} · ☁ synced</div>
+                <div style={{fontWeight:700,fontSize:'clamp(14px,2.8vw,14px)',color:'#fff',lineHeight:1.25,overflowWrap:'anywhere'}}>{cloudUser.name||'Signed in'}</div>
+                <div style={{fontSize:'clamp(12px,2.1vw,12px)',color:'rgba(255,255,255,.58)',overflowWrap:'anywhere'}}>{cloudUser.email}{cloudUser.email?' · ':''}<span style={{whiteSpace:'nowrap'}}>☁ synced</span></div>
               </div>
-              <button onClick={()=>{setMenuOpen(false);setOutWipe(true);setOutAsk(true);setAcctOpen(true);}} style={{flexShrink:0,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Sign out</button>
+            </div>
+              <button onClick={()=>{setMenuOpen(false);setOutWipe(true);setOutAsk(true);setAcctOpen(true);}} style={{width:'100%',minHeight:44,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Sign out</button>
             </div>
           ):(<>
             <button onClick={cloudSignIn} disabled={!cloudAvail} className="ct-hit44" /* #550 helper app A, FMT-A-11: 40 tall; the TAP area is 44 (ct-hit44), the box unchanged because the sheet fits one screen with 1px to spare (gate 47 TC-MN-054, TC-MN-056) */ style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',padding:'11px 13px',borderRadius:11,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
@@ -15132,7 +15138,7 @@ function AppMain(){
           {/* #337: one line: move, verdict, best move (tap shows it on the board). No text box (Kunal). */}
           {!_q19&&_gradeEls()}{/* #554 q19 C: on an upright phone the grade row and the explanation are in their sheet (rev-grade-sheet, below) */}
           {_q19&&_q19Cards()}
-          {!_q19&&engOn&&!anaMode&&revLines&&(<div data-ct="rev-lines" data-state={revLines.rows==null?'pending':(revLines.rows.length?'ready':'none')} style={{display:'flex',flexDirection:'column',gap:6,marginTop:6}}>
+          {!_q19&&engOn&&!anaMode&&revLines&&(revLines.rows==null||revLines.rows.length>0||revLines.failed) /* #554 item 63: a finished game's empty reading draws nothing here, as before (it was null) */&&(<div data-ct="rev-lines" data-state={revLines.rows==null?'pending':(revLines.rows.length?'ready':'none')} style={{display:'flex',flexDirection:'column',gap:6,marginTop:6}}>
             {/* #554 B3 card 100 (pick A): THE BEST THREE LINES AS CARDS - rank, first move, the line, the score, the idea in one sentence read off
                 the line; a tap plays it on the board and the solid triangles step it, with a note at each move. In the band, which scrolls. */}
             {revLines.rows==null&&<div data-ct="rev-lines-wait" style={{fontSize:'clamp(13px,2.8vw,14.5px)',color:'rgba(255,255,255,.62)'}}>The engine is finding the best three lines…</div>}
@@ -15792,7 +15798,22 @@ function AppMain(){
             <button key={v} onClick={()=>{pzDiffRef.current=v;setPzDiff(v);showPackIdx(pzPack,pzPackIdx);}} style={{flex:1,fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:700,padding:'6px 3px',borderRadius:8,cursor:'pointer',border:'1px solid '+(pzDiff===v?'rgba(110,168,254,.5)':'rgba(255,255,255,.14)'),background:pzDiff===v?'rgba(110,168,254,.22)':'rgba(255,255,255,.05)',color:pzDiff===v?'#cfe0ff':'rgba(255,255,255,.7)'}}>{lbl}</button>
           ))}
         </div>)}
-        {pzOErr&&(<div style={{width:'100%',fontSize:'clamp(13.5px,2.3vw,13.5px)',fontWeight:600,color:'#ec9a90',lineHeight:1.5,background:'rgba(236,154,144,.08)',border:'1px solid rgba(236,154,144,.25)',borderRadius:12,padding:'9px 11px'}}>{pzOErr}</div>)}
+        {pzOErr&&(p||_drill)&&(<div style={{width:'100%',fontSize:'clamp(13.5px,2.3vw,13.5px)',fontWeight:600,color:'#ec9a90',lineHeight:1.5,background:'rgba(236,154,144,.08)',border:'1px solid rgba(236,154,144,.25)',borderRadius:12,padding:'9px 11px'}}>{pzOErr}</div>)}
+        {!p&&!_drill&&(<>{/* #554 seat B4, AUD-L20 (jobs/online-puzzles-offline-leaves-a-blank-page-under-the-message-aud-l20-2026-12-01; the lead's option (a),
+            "the board must never jump"): with no puzzle up (offline, a failed load, or still loading) this column holds the SAME boxes it holds
+            with one: the info line, a goal card of the same make (its goal line and its two chips drawn invisible, the message written over it),
+            the board's slot (pz-board-slot, an empty outline at SQ) and the bottom rows (pz-bottom: Hint, Show and Reset switched off, New daily live as the retry). So the board lands in the
+            outline's box when a puzzle arrives. KNOWN LIMIT: the stand-in goal is the longest goal the Lichess loader writes ('Black to move: win the
+            position'); a shorter real goal that fits one line where the stand-in took two makes the card one line shorter and the board rises by it. */}
+          <div aria-hidden="true" style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:600,textAlign:'center',visibility:'hidden'}}>{'\u00a0'}</div>
+          <div data-ct="pz-goal-slot" style={{position:'relative',width:'100%',background:pzOErr?'rgba(236,154,144,.08)':'rgba(110,168,254,.1)',border:'1px solid '+(pzOErr?'rgba(236,154,144,.25)':'rgba(110,168,254,.3)'),borderRadius:12,padding:(!wide&&vp.h<700)?'9px 12px':'12px 14px',boxSizing:'border-box'}}>
+            <div aria-hidden="true" style={{visibility:'hidden'}}>
+              <div style={{fontSize:'clamp(15px,3.8vw,17px)',fontWeight:800,marginBottom:6}}>{'\ud83c\udfaf Black to move: win the position'}</div>{/* the longest goal _lichessObj writes, so the stand-in wraps where the real one does (two lines at 320 wide) */}
+              <div style={{display:'flex',gap:6}}><span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:700,border:'1px solid transparent',borderRadius:20,padding:'2px 9px'}}>{'\u00a0'}</span></div>
+            </div>
+            {(pzOErr||pzOLoading)&&(<div role={pzOErr?'alert':'status'} className="scroll" style={{position:'absolute',inset:0,padding:(!wide&&vp.h<700)?'7px 12px':'10px 14px',overflowY:'auto',display:'flex',alignItems:'center',fontSize:'clamp(13.5px,2.3vw,13.5px)',fontWeight:600,lineHeight:1.4,color:pzOErr?'#ec9a90':'rgba(255,255,255,.62)'}}>{pzOErr||'Loading the daily puzzle\u2026'}</div>)}
+          </div>
+        </>)}
         {!pzOErr&&pzOInfo&&p&&(<div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.55)',fontWeight:600,textAlign:'center'}}>{pzOInfo}</div>)}
         {p&&(<>
           {/* THE VERDICT AND THE HINT FLOAT OVER THE GOAL CARD AND ADD NOTHING TO THE LAYOUT [#547, item (48);
@@ -15821,8 +15842,8 @@ function AppMain(){
           </div>
         </>)}
       </div>);})()}
-      {mode==='puzzle'&&pzView==='online'&&(()=>{const p=(curPuz&&curPuz.ext)?curPuz:null;const bw=Math.min(vw-8,440);return(p&&(
-      <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':8 /* #550 a8: in the sideways rail the buttons sit at its foot */,width:bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:8}}>
+      {mode==='puzzle'&&pzView==='online'&&(()=>{const p=(curPuz&&curPuz.ext)?curPuz:null;const bw=Math.min(vw-8,440);return((p||!mistakeMode)&&(
+      <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':8 /* #550 a8: in the sideways rail the buttons sit at its foot */,width:bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:8 /* #554 B4 AUD-L20: with no puzzle up the rows are still drawn - Hint, Show and Reset switched off (nothing to hint), 'New daily' live as the retry - so the board's slot above is the board's own and the page under the message is not blank */}}>
         {/* #547 item (80), jobs/drill-solved-board-jumps-bottom-row-collapse: this row UNMOUNTED on a solve, pz-bottom lost
             its height and the centring spacers re-laid the stack, so the board jumped at the moment of the find. It now keeps
             its box (visibility:hidden, and inert to taps and focus) once solved, so nothing in the column changes height. */}
@@ -15868,7 +15889,7 @@ function AppMain(){
             <RowBtn ct="drill-next" label="Next card" onClick={nextOnline}><NavTri dir="right"/></RowBtn>
           </div>);})():(<>
         <div style={{position:'relative'}}>
-        {(<div aria-hidden={puzSolved||undefined} style={{display:'flex',gap:7,flexWrap:'wrap',justifyContent:'center',visibility:puzSolved?'hidden':'visible',pointerEvents:puzSolved?'none':'auto'}}>
+        {(<div aria-hidden={(p&&puzSolved)||undefined} aria-disabled={!p||undefined} style={{display:'flex',gap:7,flexWrap:'wrap',justifyContent:'center',visibility:(p&&puzSolved)?'hidden':'visible',pointerEvents:(!p||puzSolved)?'none':'auto',...(!p?{opacity:.42}:null)}}>
           <button onClick={()=>setPuzMsg('💡 '+pzText(p).hint)} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>💡 Hint</button>
           <button onClick={()=>{setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>👁 Show move</button>
           <button onClick={()=>loadExternal(curPuz)} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>↺ Reset</button>
@@ -15885,7 +15906,7 @@ function AppMain(){
               one must never become an exit again. hasPrev is the cheap index test rather than a scan of every
               earlier card: on card 1 it is false and the button is inert, and if some earlier row is unplayable
               drillStep simply finds nothing and does nothing, which is the same outcome the scan would reach. */}
-          {mistakeMode?(()=>{const _hp=drillPosRef.current>0;return(<button onClick={()=>{if(_hp)prevMistake();}} disabled={!_hp} aria-disabled={!_hp} data-ct="drill-prev" style={{...navBtn(false),opacity:_hp?1:.42,cursor:_hp?'pointer':'default'}}>‹ Prev</button>);})():(p.url&&(<a href={p.url} target="_blank" rel="noopener noreferrer" style={{...navBtn(false),textDecoration:'none'}}>↗ Lichess</a>))}
+          {mistakeMode?(()=>{const _hp=drillPosRef.current>0;return(<button onClick={()=>{if(_hp)prevMistake();}} disabled={!_hp} aria-disabled={!_hp} data-ct="drill-prev" style={{...navBtn(false),opacity:_hp?1:.42,cursor:_hp?'pointer':'default'}}>‹ Prev</button>);})():(p&&p.url&&(<a href={p.url} target="_blank" rel="noopener noreferrer" style={{...navBtn(false),textDecoration:'none'}}>↗ Lichess</a>))}
           <button onClick={nextOnline} data-ct={mistakeMode?'drill-next':undefined} style={navBtn(puzSolved)}>{mistakeMode?'Next ›':(pzPack?'Next ›':'New daily ›')}</button>
         </div>
         </>)}
@@ -16357,6 +16378,8 @@ function AppMain(){
         // rather than a black band, the two players fill it, the way chess.com does.
         const _showBars=(mode==='play'&&!(opponent==='online'&&!_og))||(inReview&&revCompact&&reviewView!=='summary');
         const _board=(<>
+      {mode==='puzzle'&&pzView==='online'&&!mistakeMode&&!(curPuz&&curPuz.ext)&&(<div data-ct="pz-board-slot" aria-hidden="true" style={{display:'flex',justifyContent:'center',order:wide?0:(pzLow?2:0),minHeight:0,marginTop:(pzLow&&!wide?10:0)}}>{/* #554 B4 AUD-L20: the board's slot with no puzzle up - an empty outline at the board's size, where the board lands (see pz-goal-slot) */}
+        <div style={{width:SQ*8,height:SQ*8,boxSizing:'border-box',borderRadius:4,border:'1px dashed rgba(255,255,255,.14)',background:'rgba(255,255,255,.025)'}}/></div>)}
       {showBoard&&(()=>{const lab=Math.max(9,Math.round(SQ*0.26));const cc=(light)=>light?TH.dark:TH.light;return(
       <div style={{display:'flex',flexDirection:'column',alignItems:revHead?'center':'flex-start' /* batch 13: under the full-width header a board the height has capped sits centred, not flush left */,justifyContent:_edge?'flex-start':'center',order:wide?0:(pzLow?2:0),flex:revStream?'0 0 auto':((!wide&&((inReview&&revCompact)||(mode==='play'&&!_psLay)))?'1 1 auto':undefined) /* #550 a21: in the streamlined review the slack goes to the explanation (rev-compact), so the strip stays straight under the board */,minHeight:0,marginTop:(pzLow&&!wide?10:0)}}>
         {revHead&&reviewView!=='summary'&&(()=>{const _hs={...TOP_BTN,fontWeight:800};   /* #550 FMT-B-03: the standard corner button (was 44x40 radius 10) */return(
