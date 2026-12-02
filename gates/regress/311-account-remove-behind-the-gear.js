@@ -65,13 +65,14 @@ L.run(async()=>{
     // c
     // THE TARGET IS THE 44x44 BOX CENTRED ON THE BUTTON (or the button, where it is larger), and it is read by HIT TEST, so a tap area
     // drawn by a pseudo-element (the app's ct-hit44) counts exactly as far as it reaches and a box with no such area counts as drawn.
-    // The points sit 15% in from each edge (6.6 of 44), inside a 12-radius corner: Chromium hit-tests the rounded shape, not its box.
+    // Five points reach the 44 box's edges (3% in, mid-edge, so a 36-tall drawing with no tap area misses them) and four sit 15% in
+    // from the corners (6.6 of 44), inside a 12-radius corner: Chromium hit-tests the rounded shape, not its box.
     // ITS COST IS READ BELOW IT, not from its own row: every hooked element after it on the page must sit where it sits with the gear
     // hidden (display none) - which is what a row that grew would move.
     const g=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button[aria-label="Manage accounts"]')].find(x=>x.getBoundingClientRect().width>0);if(!e)return null;
       const q=e.getBoundingClientRect(),cx=q.left+q.width/2,cy=q.top+q.height/2,W=Math.max(44,q.width),H=Math.max(44,q.height);
       const box={l:cx-W/2,t:cy-H/2,r:cx+W/2,b:cy+H/2};
-      let hits=0;const pts=[];for(const fx of [0.15,0.5,0.85])for(const fy of [0.15,0.5,0.85]){const x=box.l+W*fx,y=box.t+H*fy;const h=document.elementFromPoint(x,y);const ok=!!h&&(h===e||e.contains(h));if(ok)hits++;else pts.push([Math.round(x),Math.round(y),h?h.tagName+'.'+(h.getAttribute('data-ct')||''):null]);}
+      let hits=0;const pts=[];for(const [fx,fy] of [[0.5,0.03],[0.5,0.97],[0.03,0.5],[0.97,0.5],[0.5,0.5],[0.15,0.15],[0.85,0.15],[0.15,0.85],[0.85,0.85]]){const x=box.l+W*fx,y=box.t+H*fy;const h=document.elementFromPoint(x,y);const ok=!!h&&(h===e||e.contains(h));if(ok)hits++;else pts.push([Math.round(x),Math.round(y),h?h.tagName+'.'+(h.getAttribute('data-ct')||''):null]);}
       const others=[...document.querySelectorAll('button,input,select,a,[role="button"]')].filter(o=>o!==e&&!e.contains(o)).map(o=>({o,q:o.getBoundingClientRect()})).filter(({q})=>q.width>0&&q.height>0&&q.left<box.r-0.5&&q.right>box.l+0.5&&q.top<box.b-0.5&&q.bottom>box.t+0.5).map(({o})=>o.getAttribute('aria-label')||(o.innerText||'').trim().slice(0,30));
       const after=[...document.querySelectorAll('[data-ct]')].filter(x=>x!==e&&!x.contains(e)&&!e.contains(x)&&(e.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING)&&x.getBoundingClientRect().height>0);
       const top0=after.map(x=>x.getBoundingClientRect().top);e.style.display='none';const top1=after.map(x=>x.getBoundingClientRect().top);e.style.display='';
