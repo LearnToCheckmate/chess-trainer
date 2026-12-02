@@ -33,7 +33,11 @@ L.run(async()=>{
     // Pinned from MEASUREMENT, not copied from 375/92: claude/agents/gatelogs/545-all.log and 546c-all.log both print the 390
     // demo-end board as w 390, top 92 (bundle 049b41dfb6f1). New lines, so the kunal lines and the a35524b record stand.
     if(L.GEOS[geo].w===390&&L.GEOS[geo].h===844&&demoEnd.board){L.say(Math.abs(demoEnd.board.w-390)<0.6,'390: demo end board is 390 wide, edge to edge ('+demoEnd.board.w+')');L.say(Math.abs(demoEnd.board.top-48)<1,'390: demo end board top is 48 ('+demoEnd.board.top+')'); /* PIN MOVED WITH A FIX [#554 item 116, Q28]: the note box left the space above the board for the 44 top row (Close and the name), so the board starts at 48 (2 + 44 + 2); its width is unchanged (gate 293 TC-R534h) */}
-    L.say(!!note&&Math.abs(note.h-75)<1,geo+': note box is 75px',note&&note.h);
+    /* RE-PINNED [#554 seat B4, AUD-L13; jobs/a-lesson-note-taller-than-its-box-scrolls-in-a-three-line-window-aud-l13-2026-12-01]: in a demo the
+       note box grows by WHOLE LINES into the moves panel's slack (gate 316), so King's Gambit's demo-end note is 75 + one 19.14 line (94.1)
+       at kunal and 390. The pin is now its form: the three-line 75 plus a whole number of lines, never a part line (the #550 rule: no
+       fourth line painted as a strip at the edge). WAS: exactly 75. */
+    {const _x=note?(note.h-75)/19.14:-1;L.say(!!note&&_x>-0.05&&Math.abs(_x-Math.round(_x))*19.14<1,geo+': note box is 75px plus whole lines ('+(note&&note.h)+' = 75 + '+(note?_x.toFixed(2):'-')+' lines)',note&&note.h);}
     L.say(demoEnd.over.over<=0,geo+': no scroll at the demo end',demoEnd.over);
     await D.states['kg-practice-m0'](b);await b.settle(600);const prac=await b.metrics();await b.shot('lesson-'+geo+'-practice');
     L.say(!!prac.board&&!!demoEnd.board&&Math.abs(prac.board.w-demoEnd.board.w)<0.6&&Math.abs(prac.board.top-demoEnd.board.top)<0.6,geo+': practice board = demo board (w '+(prac.board&&prac.board.w)+' top '+(prac.board&&prac.board.top)+')');
@@ -389,6 +393,7 @@ L.run(async()=>{
 // CONTROL-RECORD: f913b91 2026-11-07 total=240 red=10 scope=trial:51f45de88555 how=the lesson-name line capped at maxWidth 120 - TC-R152b red alone at all five geometries x two states (job 100)
 // CONTROL-RECORD: f913b91 2026-11-07 total=240 red=32 scope=trial:fd5fade99686 how=the pre-fix run-tree bundle (name in the footer, sheet buttons nowrap, Home 18-char cut) - TC-R152a/b/c red x30 and TC-R152e x2; TC-R152d measured red separately at 320 after its widest-name fix (job 100)
 // CONTROL-RECORD: b443dd8 2026-11-11 total=244 red=4 scope=trial:04ac78bee28c how=#550 round 3: FOOT_ICON_GLYPH back to the lesson's old clamp(20px,5.4vw,24px) - the four TC-LS-051 glyph-size lines red (demo-end and practice-m0 at 375x761 and 320x568), the shape and tap-target lines green
+// CONTROL-RECORD: 1eea4384 2026-12-02 total=330 red=2 scope=trial:f3705861f6b6 how=#554 seat B4 AUD-L13 re-pin (the demo-end note box is 75 plus whole lines): the fix's chess.jsx with the grown box 6px off a whole line (calc(81px + ...)) - the note-box line red at kunal and 390 (100.1 = 75 + 1.31 lines); the fix 330/0 (trial 96af7bbac735)
 
   // ── TC-LS-051 (US-LS-11) [#549 item (80); jobs/lesson-footer-icons-consistent, Kunal 2026-09-14 "consistent with Review"]:
   // THE LESSON FOOTER (demo AND practice) AND THE REVIEW TRANSPORT ROW ARE ONE COMPONENT. Measured on the pre-fix bundle

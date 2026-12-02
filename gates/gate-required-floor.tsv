@@ -185,3 +185,4 @@
 246	245	raise	2026-12-02	554	build__1796085192000	#554 B4 AUD-L19: gate 314, the rank-up card names the next rank	-	6aa05e5849f2
 247	246	raise	2026-12-02	554	build__1796085192000	#554 B2 AUD-R11: gate 311, account remove behind the gear (merged after gate 314)	-	a2d84123536c
 248	247	raise	2026-12-02	554	build__1796085192000	gate 317: Play setup sheet fits sideways, build line whole (AUD-R22 setup half)	-	d3c89e5b9c00
+249	248	raise	2026-12-02	554	build__1796085192000	#554 B4 AUD-L13: gate 316, the lesson note takes the panel slack (re-synced on the lead ef396f38)	-	575949f12e30
