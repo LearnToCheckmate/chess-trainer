@@ -10,6 +10,8 @@
 // Continue (each node '<icon> <rank> <done>/<need>', read from PZ_TIERS by the roadmap's own code), so the card and the table must agree.
 //  TC-R564a with no Apprentice puzzle solved yet: the card names the next rank and its count, and both equal the roadmap's (need - done).
 //  TC-R564b with three of the next rank's puzzles already solved (seeded): the count is what is LEFT, not the rank's whole need.
+// ON THE REAL TREE: 17 pass, 0 fail on trial 3fe53f305714 (chess.jsx 0a302b613142, commit d7bcc834), 2 Dec 2026 about 1:20am ET.
+// CONTROL-RECORD: d7bcc834 2026-12-02 total=17 red=4 scope=trial:83b3b9824587 how=#554 seat B4 AUD-L19: THE TREE BEFORE (0c3bd99e's chess.jsx, 661477f2facb) - TC-R564a and b red at kunal761 and 320x568 (the card reads 'Keep solving to reach the next one!', no next-rank line), while the roadmap reads Apprentice 0/10 and 3/10; the PRECONDITIONs and error lines green on both
 const L=require('../lib');const Z=require('../drive/puzzles');
 const CASES=[['a',[]],['b',['g111','g112','g113']]];   // g111.. are the first puzzles of the second tier (PZ_TIERS[1].start = round(890*1/8))
 const card=(b)=>b.page.evaluate(()=>{const leaf=[...document.querySelectorAll('div')].find(d=>d.children.length===0&&/^RANK UP!$/.test((d.textContent||'').trim()));
