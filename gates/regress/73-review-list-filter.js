@@ -249,6 +249,7 @@
 //                different reason. It has now been built and run; see TC-R48 for its measured counts.
 'use strict';
 // CONTROL-RECORD: c33e447 2026-11-11 total=189 red=1 scope=trial:e19888a745d8 how=#550: the tree before the opponent marker moved beside the name (t69) - TC-R76 at se red (110 -> 124, the 'opp !!' pill wrapping the count line); the stamped fixture's B, D and E lines green there too
+// CONTROL-RECORD: 648d31f4 2026-12-02 total=187 red=1 scope=trial:d741002ebec5 how=#554 B2 AUD-R11 re-key: the tree before (lead 19573495's chess.jsx, the chip x and no Accounts sheet) - D2z red (no gear, so no removal), D2, D2b and D3 not reached; the re-keyed gate 189/0 on trial 3ccafa39ed9b
 const L=require('../lib');
 // #554 B2, AUD-R11 (Kunal's q26 pick B): an account is removed from the Accounts sheet behind the Review list's gear ('Manage
 // accounts'), and only after it asks - the chips lost their x. So every removal here goes that way: gear, the sheet's 'Remove <u>',
