@@ -18,6 +18,8 @@
 //  TC-R562b offline, the page under the message is not blank: no empty vertical band of 60 or more between the message and the tab bar
 //           (Kunal's 60px rule, #547 item 87), counted over painted boxes.
 //  TC-R562c offline, 'New daily' is on screen and live (the retry), and online the puzzle loads (the board is drawn) - zero app errors.
+// ON THE REAL TREE: 15 pass, 0 fail on trial 97552a00577f (chess.jsx 5070760889cb, commit 550b78d1), 2 Dec 2026 about 12:05am ET.
+// CONTROL-RECORD: 550b78d1 2026-12-01 total=15 red=6 scope=trial:1c113f87e745 how=#554 seat B4 AUD-L20: THE TREE BEFORE (758d9f1f's chess.jsx, ca57802115b7) - TC-R562a red at kunal761 and 320x568 (no square box under the message; the board lands at 234), TC-R562b red (empty bands 514.5 and 329.5 under the message) and TC-R562c's New daily line red (no bottom row offline); the online PRECONDITIONs and the error lines green on both. The estimate was 45 minutes and the lead allowed 60-90 for option (a); the build took about 35 (11:55pm to 12:27am ET)
 const L=require('../lib');
 const DAILY={game:{pgn:'1. e4 e5 2. Nf3 Nc6 3. Bb5'},puzzle:{id:'ctgate312',initialPly:5,solution:['a7a6','b5a4'],rating:1500,themes:['mix']}};
 const MSG=/Couldn.t reach Lichess|You are offline/;
