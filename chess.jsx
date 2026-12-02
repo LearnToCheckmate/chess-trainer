@@ -2605,7 +2605,7 @@ function rtStand(ev,V,uc){if(typeof ev!=='number')return '';const e=V.k?(uc==='w
 /* the ladder (4c) for a slip by `M`: W1 mate, W2 a piece left to be taken, W3 something the better move took, W4 a reply that forks,
    W5 a reply whose follow-up threatens a fork, a piece or mate, W6 a reply the natural capture of which loses more; W7 (the engine
    line counted) is not read yet; W8 is the fallback. H3: a material reason on an Inaccuracy means the reading is wrong, so it is skipped. */
-function rtLadder(a,ctx,V,L){
+function rtLadder0(a,ctx,V,L,w8only){
   const pre=ctx.pos,mv=ctx.ply&&ctx.ply.move,post=ctx.nextPos,num=ctx.moveNo||1;if(!pre||!mv||!post)return null;
   const M=pre.turn,Ot=M==='w'?'b':'w',small=L==='Inaccuracy';
   const nx=ctx.next,np=ctx.nextPly;const rep=(nx&&nx.bestMove)||(np&&np.move)||null;
@@ -2614,6 +2614,7 @@ function rtLadder(a,ctx,V,L){
   const can=repPlayed?'':'could ';const so=V.S(Ot);
   // the verb agrees with its subject (antagonist A, A4): 'you play', 'your opponent plays', 'White plays'; 'could play' for a move not played
   const you=so==='you',PL=repPlayed?(you?'play':'plays'):'could play',MT=repPlayed?(you?'mate':'mates'):'could mate';
+  if(w8only)return {w:'W8',t:null,RF,so,can,repPlayed};   // #554 B4 item 83: the fallback rtLadder takes when a rung's sentence fails its check
   // W1
   if(rep){let cr=null;try{cr=concreteRead(post,rep);}catch(e){}
     if(cr&&cr.k==='mate1')return {w:'W1',t:rtCap(so)+' '+MT+' at once: '+RN+' mate.'};
@@ -2666,6 +2667,90 @@ function rtLadder(a,ctx,V,L){
   }
   return {w:'W8',t:null,RF,so,can,repPlayed};
 }
+// #554 B4 item 83: the ladder as the Review line and coachWorst use it - a rung whose sentence fails ladderClaimCheck is not shown; the
+// line falls back to W8 (nothing is lost at once / the best reply), and the refused rung and its reason ride along for the gates.
+function rtLadder(a,ctx,V,L){const r=rtLadder0(a,ctx,V,L,false);if(!r||r.w==='W8')return r;let ck=null;try{ck=ladderClaimCheck(a,ctx,r);}catch(e){ck={ok:false,why:['the check threw']};}
+  if(ck.ok)return r;const f=rtLadder0(a,ctx,V,L,true)||{w:'W8',t:null};return {...f,refused:r.w,refusedWhy:ck.why};}
+/* #554 seat B4, item 83 (jobs/explanation-claims-are-checked-before-they-are-shown-2026-12-01, its non-Brilliant half): THE MISTAKE LADDER'S
+   SENTENCE IS CHECKED ON THE BOARD BEFORE IT IS SHOWN. Kunal, 27 Nov 2026: "people will lose confidence in the explanations even if one of
+   them is wrong". rtLadder0 builds a rung's sentence from its own tests; ladderClaimCheck reads THE SENTENCE (r.t, and r.short when there is
+   one) and checks each claim it makes with legal moves on the positions, not with the tests that built it: the move it quotes is the move
+   the ladder means and is legal there, a mate is a checkmate, a mate in two is forced, a piece named on a square is that side's piece on that
+   square, "can be taken" is a legal capture, "for nothing" leaves no legal recapture, "wins your X for a Y" gains material, "attacking X and
+   Y" is a legal capture of each, "short of defenders" loses material to the captures, and "taking it with A loses your X to B" replays and
+   costs more than it wins. A rung whose sentence fails falls back to the ladder's W8 (rtLadder), which claims nothing it has not seen.
+   Returns {ok, why:[...]}; ok is true for W8 and for a rung with no sentence. Pure: gate 307 runs it over his games. */
+function ladderClaimCheck(a,ctx,r){const why=[];const no=(s)=>{why.push(s);return {ok:false,why};};
+  try{if(!r||r.w==='W8'||!r.t)return {ok:true,why};ctx=ctx||{};
+  const pre=ctx.pos,mv=ctx.ply&&ctx.ply.move,post=ctx.nextPos;if(!pre||!mv||!post)return no('no positions to check against');
+  const M=pre.turn,Ot=M==='w'?'b':'w';const nx=ctx.next,np=ctx.nextPly;const rep=(nx&&nx.bestMove)||(np&&np.move)||null;const bm=a&&a.bestMove;
+  const PT={pawn:'p',knight:'n',bishop:'b',rook:'r',queen:'q',king:'k'};const V0=(t)=>t==='k'?99:(SEEVAL[t]||0);
+  const rc=(s)=>[8-(+s[1]),'abcdefgh'.indexOf(s[0])];
+  const say=(g,m)=>{try{return rtSay(toSAN(g,m,applyMove(g.board,m)));}catch(e){return '';}};
+  const tok=(s)=>String(s||'').replace(/^\d+\.+|^\.\.\./,'');   // '12...Qa5' -> 'Qa5'; 'with check' stays on
+  const isMv=(g,m,t)=>!!(m&&getLegal(g).some(x=>x.fr===m.fr&&x.fc===m.fc&&x.tr===m.tr&&x.tc===m.tc&&(x.promo||'')===(m.promo||''))&&say(g,m)===tok(t));
+  const caps=(g,side,r0,c0)=>{try{return getLegal({...g,turn:side,ep:side===g.turn?g.ep:null}).filter(m=>m.tr===r0&&m.tc===c0);}catch(e){return [];}};
+  const at=(g,s,side,t)=>{const [r0,c0]=rc(s);const p=g.board[r0]&&g.board[r0][c0];return !!(p&&p.c===side&&(!t||p.t===t));};
+  const mate1=(g)=>{try{return getStatus(g)==='checkmate';}catch(e){return false;}};
+  const mateNext=(g)=>getLegal(g).some(m=>mate1(makeMove(g,m)));
+  const forced2=(g)=>{const rs=getLegal(g);return rs.length>0&&rs.every(m=>mateNext(makeMove(g,m)));};   // g: the defender to move after the first move
+  const attacks=(g,from,s)=>{const [r0,c0]=rc(s);const p=g.board[r0][c0];if(p&&p.t==='k')return isInCheck(g.board,p.c)&&moveHits(g.board,from[0],from[1],r0,c0);
+    return caps(g,g.board[from[0]][from[1]].c,r0,c0).some(m=>m.fr===from[0]&&m.fc===from[1]);};
+  const texts=[r.t].concat(r.short?[r.short]:[]);let m;
+  for(const t of texts){
+    if(r.w==='W1'){if(!rep)return no('W1 with no reply');const g3=makeMove(post,rep);
+      if((m=/at once: (\S+(?: with check)?) mate\.$/.exec(t))){if(!isMv(post,rep,m[1]))return no('W1 quotes '+m[1]+', not the reply');if(!mate1(g3))return no('W1 says '+m[1]+' is mate and it is not');}
+      else if((m=/^It allows mate in two: (.+)\.$/.exec(t))){const ms=m[1].replace(/ mate$/,'').replace(/,/g,'').replace(/ with check/g,'+').split(' ').filter(x=>!/^\d+\.+$/.test(x)).map(x=>tok(x).replace(/\+$/,' with check'));
+        if(!isMv(post,rep,ms[0]))return no('W1 mate in two starts '+ms[0]+', not the reply');if(!forced2(g3))return no('W1 says '+ms[0]+' forces mate in two and it does not');
+        if(ms.length===3){let g=g3;for(const s of ms.slice(1)){const x=getLegal(g).find(z=>say(g,z)===s);if(!x)return no('W1 mate line move '+s+' is not legal');g=makeMove(g,x);}if(!mate1(g))return no('W1 mate line does not end in mate');}}
+      else return no('W1 sentence not read: '+t);}
+    else if(r.w==='W3'){if(!bm)return no('W3 with no best move');const gb=makeMove(pre,bm);
+      if((m=/missed checkmate: (\S+(?: with check)?) was mate\.$/.exec(t))){if(!isMv(pre,bm,m[1]))return no('W3 quotes '+m[1]+', not the best move');if(!mate1(gb))return no('W3 says '+m[1]+' was mate and it is not');}
+      else if((m=/missed a mate in two that starts (\S+(?: with check)?)\.$/.exec(t))){if(!isMv(pre,bm,m[1]))return no('W3 quotes '+m[1]+', not the best move');if(mate1(gb)||!forced2(gb))return no('W3 says '+m[1]+' starts a forced mate in two and it does not');}
+      else if((m=/ (pawn|knight|bishop|rook|queen|king) could take \S+ (pawn|knight|bishop|rook|queen): (\S+(?: with check)?)\.$/.exec(t))){
+        if(!isMv(pre,bm,m[3]))return no('W3 quotes '+m[3]+', not the best move');const pc=pre.board[bm.fr][bm.fc],tk=pre.board[bm.tr][bm.tc];
+        if(!pc||pc.t!==PT[m[1]]||!tk||tk.c!==Ot||tk.t!==PT[m[2]])return no('W3 names a '+m[1]+' taking a '+m[2]+' and the board does not');
+        const net=V0(tk.t)-seeSq(gb,bm.tr,bm.tc,Ot);if(!(net>0))return no('W3 says '+m[3]+' takes the '+m[2]+' and it wins nothing ('+net+')');}
+      else return no('W3 sentence not read: '+t);}
+    else if(r.w==='W2'){
+      if((m=/ (pawn|knight|bishop|rook|queen) takes a (pawn|knight|bishop|rook|queen) but can be taken straight back/.exec(t))){const p=post.board[mv.tr][mv.tc],was=pre.board[mv.tr][mv.tc];
+        if(!p||p.c!==M||p.t!==PT[m[1]]||!was||was.t!==PT[m[2]])return no('W2 names a '+m[1]+' taking a '+m[2]+' and the move did not');
+        if(!caps(post,Ot,mv.tr,mv.tc).length)return no('W2 says the '+m[1]+' can be taken back and nothing can take it');
+        /* 'A knight for a knight.' states the trade, and an even one is a true sentence: the take is checked, not a gain (measured: 8 of
+           his W2 lines are even trades, 8.Nxf6+ gxf6). */}
+      else if((m=/ (pawn|knight|bishop|rook|queen) on ([a-h][1-8]) can be taken for nothing/.exec(t))){if(!at(post,m[2],M,PT[m[1]]))return no('W2: no '+m[1]+' of the mover on '+m[2]);
+        const [r0,c0]=rc(m[2]);const cs=caps(post,Ot,r0,c0);if(!cs.length)return no('W2 says the '+m[1]+' on '+m[2]+' can be taken and nothing can take it');
+        if(!cs.some(c=>!caps(makeMove({...post,turn:Ot},c),M,r0,c0).length))return no('W2 says the '+m[1]+' on '+m[2]+' goes for nothing and every take is answered');}
+      else if((m=/^(\S+(?: with check)?) wins \S+ (pawn|knight|bishop|rook|queen) for a (pawn|knight|bishop|rook|queen|king)\.$/.exec(t))){if(!rep||!isMv(post,rep,m[1]))return no('W2 quotes '+m[1]+', not the reply');
+        const tg=post.board[rep.tr][rep.tc],pc=post.board[rep.fr][rep.fc];if(!tg||tg.c!==M||tg.t!==PT[m[2]]||!pc||pc.t!==PT[m[3]])return no('W2 says '+m[1]+' takes a '+m[2]+' with a '+m[3]+' and it does not');
+        if(!(seeSq(post,rep.tr,rep.tc,Ot)>0))return no('W2 says '+m[1]+' wins the '+m[2]+' and the exchange there wins nothing');}
+      else if((m=/ (pawn|knight|bishop|rook|queen) on ([a-h][1-8]) can be won by a cheaper piece/.exec(t))){if(!at(post,m[2],M,PT[m[1]]))return no('W2: no '+m[1]+' of the mover on '+m[2]);
+        const [r0,c0]=rc(m[2]);if(!caps(post,Ot,r0,c0).some(c=>V0(post.board[c.fr][c.fc].t)<V0(PT[m[1]])))return no('W2 says a cheaper piece can take the '+m[1]+' on '+m[2]+' and none can');}
+      else return no('W2 sentence not read: '+t);}
+    else if(r.w==='W4'||r.w==='W5'||r.w==='W6'){if(!rep)return no(r.w+' with no reply');const g3=makeMove(post,rep);
+      const q=/(?:could play|plays|play) (?:the \w+ move )?(\S+(?: with check)?)[,:.]/.exec(t);if(!q||!isMv(post,rep,q[1]))return no(r.w+' quotes '+(q&&q[1])+', not the reply');
+      if(r.w==='W4'){const sq=t.match(/[a-h][1-8]/g)||[];const two=sq.slice(-2);if(two.length<2)return no('W4 names no two squares');
+        const nm=[...t.matchAll(/(pawn|knight|bishop|rook|queen|king) on ([a-h][1-8])/g)].reduce((o,x)=>{o[x[2]]=PT[x[1]];return o;},{});
+        for(const s of two){if(!at(g3,s,M,nm[s]))return no('W4: no piece of the mover'+(nm[s]?(' ('+nm[s]+')'):'')+' on '+s);if(!attacks(g3,[rep.tr,rep.tc],s))return no('W4 says '+q[1]+' attacks '+s+' and it does not');}}
+      else if(r.w==='W5'){const th=/threaten(?:s|ing) (\S+(?: with check)?)[,.]/.exec(t);if(!th)return no('W5 names no threat');const g4={...g3,turn:Ot,ep:null};
+        const m2=getLegal(g4).find(x=>say(g4,x)===tok(th[1]));if(!m2)return no('W5 threat '+th[1]+' is not a legal move');const g5=makeMove(g4,m2);
+        const sq=[...t.matchAll(/(pawn|knight|bishop|rook|queen) on ([a-h][1-8])/g)];
+        for(const x of sq){if(!at(g5,x[2],M,PT[x[1]]))return no('W5: no '+x[1]+' of the mover on '+x[2]);if(!attacks(g5,[m2.tr,m2.tc],x[2]))return no('W5 says '+th[1]+' attacks '+x[2]+' and it does not');}
+        if(t===r.t&&sq.length<2)return no('W5 names fewer than two pieces');}
+      else if(/aim at|short of defenders/.test(t)&&(m=[...t.matchAll(/(pawn|knight|bishop|rook|queen) on ([a-h][1-8])/g)].pop())){
+        if(!at(g3,m[2],M,PT[m[1]]))return no('W6: no '+m[1]+' of the mover on '+m[2]);const [r0,c0]=rc(m[2]);const gO={...g3,turn:Ot,ep:null};
+        if(!(seeSq(gO,r0,c0,Ot)>0))return no('W6 says the '+m[1]+' on '+m[2]+' is short of defenders and the captures there win nothing');
+        const cs=caps(gO,Ot,r0,c0).sort((x,y)=>V0(gO.board[x.fr][x.fc].t)-V0(gO.board[y.fr][y.fc].t));
+        if(/nothing guards it/.test(t)&&cs.length&&caps(makeMove(gO,cs[0]),M,r0,c0).length)return no('W6 says nothing guards the '+m[1]+' on '+m[2]+' and it is guarded');}
+      else if((m=/taking it with (\S+(?: with check)?) loses \S+ (pawn|knight|bishop|rook|queen) to (\S+(?: with check)?)\.$/.exec(t))||(m=/, and (\S+(?: with check)?) loses \S+ (pawn|knight|bishop|rook|queen)\.$/.exec(t))){
+        const cm=caps(g3,M,rep.tr,rep.tc).find(x=>say(g3,x)===tok(m[1]));if(!cm)return no('W6: '+m[1]+' does not take the reply');const g5=makeMove(g3,cm);
+        const tms=getLegal(g5).filter(x=>{const z=g5.board[x.tr][x.tc];return z&&z.c===M&&z.t===PT[m[2]]&&(!m[3]||say(g5,x)===tok(m[3]));});
+        if(!tms.length)return no('W6 says '+m[1]+' loses the '+m[2]+(m[3]?(' to '+m[3]):'')+' and it does not');
+        const ok=tms.some(x=>{const g6=makeMove(g5,x);return V0(g3.board[rep.tr][rep.tc].t)-V0(PT[m[2]])+seeSq(g6,x.tr,x.tc,M)<0;});
+        if(!ok)return no('W6 says '+m[1]+' loses the '+m[2]+' and it wins it back');}
+      else return no('W6 sentence not read: '+t);}
+  }
+  return {ok:true,why};}catch(e){return no('the check threw: '+String(e&&e.message||e).slice(0,80));}}
 /* reviewText(a, ctx) -> {line, more, rung}. ctx: mover 'White'|'Black', userColor 'w'|'b'|null, label (the chip's grade, H6), pos (before),
    ply {move,san}, prev, next (the next ply's analysis), nextPly, nextPos (after), moveNo, opening (name), refute/refuteDue, maxw. */
 // the line leaves room for its 'more' chip (about 14 characters) when there is more to show
@@ -7618,6 +7703,10 @@ function AppMain(){
      place: recorded while it is up, put back when it comes up again (before paint), and #root goes back to the top for the screen that
      replaces it, as it was when the list could not scroll. */
   const glistUp=mode==='analyze'&&review===null&&!homeScreen;const glistPlaceRef=useRef(0);
+  /* #554 B4 AUD-L20: Online puzzles opens at the top of the page. The Online button sits below the fold on the roadmap, so #root arrived
+     scrolled (65 at 320x568) and, with the column now holding the board's slot while the puzzle loads, stayed scrolled - the header and the
+     board 65 higher than the same screen reached with the page at rest. */
+  useLayoutEffect(()=>{if(mode!=='puzzle'||pzView!=='online')return;const R=document.getElementById('root');if(R)R.scrollTop=0;},[mode,pzView]);
   useLayoutEffect(()=>{if(!glistUp)return;const root=document.getElementById('root');if(!root)return;
     root.scrollTop=glistPlaceRef.current||0;const on=()=>{const g=glistRef.current;if(g&&g.isConnected&&g.getBoundingClientRect().height>0)glistPlaceRef.current=root.scrollTop;};   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */root.addEventListener('scroll',on,{passive:true});
     return ()=>{root.removeEventListener('scroll',on);root.scrollTop=0;};},[glistUp]);
@@ -11293,7 +11382,7 @@ function AppMain(){
         sibs.sort((a,b)=>w(a)-w(b)||LIB[a].name.localeCompare(LIB[b].name));
         return(<div data-ct="lesson-branches" data-n={Math.min(12,sibs.length)} style={{width:'100%',background:'linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.03))',border:'1px solid rgba(255,255,255,.15)',borderRadius:14,padding:'10px 12px',marginTop:10}}>
           <div style={{fontSize:12,fontWeight:700,color:'var(--ac2)',marginBottom:7}}>Branches from this opening</div>
-          <div style={{display:'flex',gap:7,flexWrap:'wrap'}}>{sibs.slice(0,12).map(i=>{const gb=w(i)===0;return(<button key={i} onClick={()=>selectOpening(i)} style={{background:gb?'rgba(212,175,55,.14)':'rgba(255,255,255,.05)',border:'1px solid '+(gb?'rgba(212,175,55,.45)':'rgba(255,255,255,.2)'),borderRadius:9,color:gb?'#f0e6cf':'#ccc',fontSize:12,padding:'6px 10px',cursor:'pointer'}}>{LIB[i].name}</button>);})}</div>
+          <div style={{display:'flex',gap:8 /* #554 B3 item 48, AUD-L14: 8 apart (was 7) */,flexWrap:'wrap'}}>{sibs.slice(0,12).map(i=>{const gb=w(i)===0;return(<button key={i} data-ct="lesson-branch" onClick={()=>selectOpening(i)} style={{minHeight:44 /* AUD-L14: a 44 tap (was 33) */,background:gb?'rgba(212,175,55,.14)':'rgba(255,255,255,.05)',border:'1px solid '+(gb?'rgba(212,175,55,.45)':'rgba(255,255,255,.2)'),borderRadius:9,color:gb?'#f0e6cf':'#ccc',fontSize:12,padding:'6px 10px',cursor:'pointer'}}>{LIB[i].name}</button>);})}</div>
         </div>);}
       const learnVideoBox=(mode==='learn'&&openIdx!==null)?(<div style={{width:'100%',background:'linear-gradient(150deg,rgba(255,255,255,.08),rgba(255,255,255,.03))',border:'1px solid rgba(255,255,255,.16)',borderRadius:12,padding:'11px 13px',boxShadow:SHADOW_BOX}}><div onClick={()=>setVideoOpen(o=>!o)} style={{fontSize:'clamp(14px,2.7vw,14px)',fontWeight:700,color:'#e0b34d',cursor:'pointer',display:'flex',justifyContent:'space-between',alignItems:'center'}}>📺 Watch it explained<span style={{fontSize:13,opacity:.85}}>{videoOpen?'▾':'▸'}</span></div>{videoOpen&&(<>{learnVideo&&(<><div style={{fontSize:'clamp(13px,2.3vw,13px)',color:'rgba(255,255,255,.7)',margin:'2px 0 8px',lineHeight:1.45}}>{learnVideo.title} · {learnVideo.author} ({learnVideo.length})</div><div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center'}}><button onClick={()=>setShowVideo(s=>!s)} style={btn('var(--acf)','none','var(--acInk,#0b0d10)')}>{showVideo?'Hide player':'Watch in app' /* #553 card 90, his pick A (amber-553-play-sign-off-the-last-worded-buttons): no play sign on a worded button; the sign means only playing a line */}</button><a href={`https://youtu.be/${learnVideo.id}`} target="_blank" rel="noopener noreferrer" style={{fontSize:'clamp(13px,2.3vw,13px)',color:'var(--ac2)',textDecoration:'underline'}}>open on YouTube ↗</a></div>{showVideo&&(<div style={{marginTop:8,position:'relative',width:'100%',paddingTop:'56.25%',borderRadius:8,overflow:'hidden',background:'#000'}}><iframe src={`https://www.youtube-nocookie.com/embed/${learnVideo.id}`} title={learnVideo.title} style={{position:'absolute',top:0,left:0,width:'100%',height:'100%',border:0}} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen/></div>)}{showVideo&&<div style={{fontSize:'clamp(12px,2.2vw,12px)',color:'rgba(255,255,255,.58)',marginTop:5,lineHeight:1.4}}>If the video does not load, tap “open on YouTube”.</div>}</>)}<div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.6)',margin:`${learnVideo?9:4}px 0 6px`,lineHeight:1.4}}>{learnVideo?'More on this opening from top coaches:':'Find this opening explained by top coaches:'}</div><div style={{display:'flex',gap:7,flexWrap:'wrap'}}>{['Remote Chess Academy','GothamChess','Chess Vibes'].map(ch=>(<a key={ch} href={`https://www.youtube.com/results?search_query=${encodeURIComponent(LIB[openIdx].name+' '+ch)}`} target="_blank" rel="noopener noreferrer" style={{padding:'5px 10px',borderRadius:7,background:'rgba(var(--acr),.14)',border:'1px solid rgba(var(--acr),.32)',color:'var(--ac2)',fontSize:'clamp(13px,2.2vw,13px)',fontWeight:600,textDecoration:'none',whiteSpace:'nowrap'}}>{ch /* #553 card 90: no play sign */}</a>))}</div></>)}</div>):null;
   const pzLow=mode==='puzzle'&&(pzView==='browse'||pzView==='online');  // board sits below the goal/message text
@@ -12428,7 +12517,7 @@ function AppMain(){
           };
           clearCapTimer();setRecCap({i:0,n:N,l:'Starting…'});setTimeout(go,1300);
         };
-        return(<div style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(8,10,16,.94)',display:'flex',flexDirection:'column',padding:'calc(env(safe-area-inset-top,0px) + 16px) 12px 16px' /* #550 FMT-A-08: the 12 gutter */}}>
+        return(<div data-ct="gallery-panel" style={{position:'fixed',inset:0,zIndex:9990,background:'#080a10' /* #554 B3 item 48, AUD-H19: opaque; at .94 Home's tiles and labels showed through the cards' text */,display:'flex',flexDirection:'column',padding:'calc(env(safe-area-inset-top,0px) + 16px) 12px 16px' /* #550 FMT-A-08: the 12 gutter */}}>
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:4}}><div style={{...SHEET_TITLE /* #550 FMT-A-04 */}}>Preview gallery {BUILD_INFO&&<span style={{fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 11 */,fontWeight:700,color:'var(--ac2)',fontFamily:'ui-monospace,Menlo,Consolas,monospace',marginLeft:6}}>{BUILD_INFO.split(' ')[0]}</span>}</div><button onClick={()=>setPreview(false)} aria-label="Close the preview gallery" style={{...SHEET_X,margin:'-5px -5px -5px 0'}}>✕</button></div>
           {/* #548 item (129), jobs/gallery-header-takes-69-percent-of-a-320x568-screen-2026-10-01, Kunal's default B8-SMALL-DEFAULTS (6): THE HEADER IS SHORTER ON SMALL PHONES. Below 640px of height the five-sentence explanation (151px at 320x568, of a 390px header) folds to one line that still names both card kinds, and opens on a tap; taller phones show it whole as before. (119): the YOUR TAPS sentence now says the hold is when the card is tapped on its own. */}
           {(vp.h<640&&!galBlurb)?<button data-ct="gallery-blurb-more" onClick={()=>setGalBlurb(true)} style={{display:'block',width:'100%',textAlign:'left',background:'none',border:'none',padding:'2px 0',minHeight:44 /* a full-width control is a 44px target (gate 15 F1) */,fontSize:12,color:'rgba(255,255,255,.55)',marginBottom:8,lineHeight:1.4,cursor:'pointer'}}>Cards are ↻ DRIVES ITSELF or ☞ YOUR TAPS, marked on each · <span style={{color:'var(--ac2)',fontWeight:700}}>how it works ▾</span></button>
@@ -13087,8 +13176,8 @@ function AppMain(){
             <div style={{display:'flex',alignItems:'center',gap:12,padding:'4px 2px 14px'}}>
               {cloudUser.photo?<img src={cloudUser.photo} alt="" referrerPolicy="no-referrer" style={{width:52,height:52,borderRadius:'50%',flexShrink:0,border:'2px solid rgba(var(--acr),.5)'}}/>:<span style={{fontSize:40,flexShrink:0}}>👤</span>}
               <div style={{minWidth:0}}>
-                <div style={{fontWeight:800,fontSize:'clamp(15px,3.6vw,18px)',color:'#fff',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{cloudUser.name||'Signed in'}</div>
-                {cloudUser.email&&<div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.55)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{cloudUser.email}</div>}
+                <div style={{fontWeight:800,fontSize:'clamp(15px,3.6vw,18px)',color:'#fff',lineHeight:1.25,overflowWrap:'anywhere'}}>{cloudUser.name||'Signed in'}</div>{/* #554 B4 AUD-H16 (jobs/the-account-sheet-signed-in-cuts-a-long-name-and-the-menu-hides-synced-aud-h16-2026-12-01): the name and the email WRAP, whole - a 38-letter name and a 55-letter email were cut with an ellipsis */}
+                {cloudUser.email&&<div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.55)',overflowWrap:'anywhere'}}>{cloudUser.email}</div>}
                 <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'var(--ac2)',marginTop:2}}>☁ Synced across your devices</div>
               </div>
             </div>
@@ -13311,13 +13400,15 @@ function AppMain(){
           </div>
           <div style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.58)',fontWeight:700,letterSpacing:1,textTransform:'uppercase',margin:'0 2px 5px'}}>Account</div>
           {cloudUser?(
-            <div style={{display:'flex',alignItems:'center',gap:9,padding:'9px 11px',borderRadius:11,background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)'}}>
+            <div style={{display:'flex',flexDirection:'column',gap:8,padding:'9px 11px',borderRadius:11,background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)'}}>{/* #554 B4 AUD-H16: Sign out goes UNDER the name, 44 tall, and the name and email wrap whole - beside it the button squeezed the text column until '☁ synced' was cut off the end of the email line and Sign out was 80x30 */}
+            <div style={{display:'flex',alignItems:'center',gap:9}}>
               {cloudUser.photo?<img src={cloudUser.photo} alt="" referrerPolicy="no-referrer" style={{width:32,height:32,borderRadius:'50%',flexShrink:0}}/>:<span style={{fontSize:22,flexShrink:0}}>👤</span>}
               <div style={{flex:1,minWidth:0}}>
-                <div style={{fontWeight:700,fontSize:'clamp(14px,2.8vw,14px)',color:'#fff',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{cloudUser.name||'Signed in'}</div>
-                <div style={{fontSize:'clamp(12px,2.1vw,12px)',color:'rgba(255,255,255,.58)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{cloudUser.email} · ☁ synced</div>
+                <div style={{fontWeight:700,fontSize:'clamp(14px,2.8vw,14px)',color:'#fff',lineHeight:1.25,overflowWrap:'anywhere'}}>{cloudUser.name||'Signed in'}</div>
+                <div style={{fontSize:'clamp(12px,2.1vw,12px)',color:'rgba(255,255,255,.58)',overflowWrap:'anywhere'}}>{cloudUser.email}{cloudUser.email?' · ':''}<span style={{whiteSpace:'nowrap'}}>☁ synced</span></div>
               </div>
-              <button onClick={()=>{setMenuOpen(false);setOutWipe(true);setOutAsk(true);setAcctOpen(true);}} style={{flexShrink:0,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Sign out</button>
+            </div>
+              <button onClick={()=>{setMenuOpen(false);setOutWipe(true);setOutAsk(true);setAcctOpen(true);}} style={{width:'100%',minHeight:44,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Sign out</button>
             </div>
           ):(<>
             <button onClick={cloudSignIn} disabled={!cloudAvail} className="ct-hit44" /* #550 helper app A, FMT-A-11: 40 tall; the TAP area is 44 (ct-hit44), the box unchanged because the sheet fits one screen with 1px to spare (gate 47 TC-MN-054, TC-MN-056) */ style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',padding:'11px 13px',borderRadius:11,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
@@ -13840,8 +13931,8 @@ function AppMain(){
                 <div style={{fontSize:12,fontWeight:700,color:'var(--ac2)',marginBottom:4}}>Coach's take</div>
                 <div style={{fontSize:13,color:'rgba(255,255,255,.85)',lineHeight:1.45}}>{sanTx(msg)}</div>
                 <div style={{display:'flex',gap:8,marginTop:8,flexWrap:'wrap'}}>
-                  {trainIdx>=0&&<button onClick={()=>{setMode('learn');selectOpening(trainIdx);}} style={{background:'rgba(212,175,55,.18)',border:'1px solid rgba(212,175,55,.5)',borderRadius:9,color:'#f0e6cf',fontSize:12,padding:'6px 11px',cursor:'pointer',position:'relative'}}>Train this opening<span aria-hidden="true" style={{position:'absolute',left:-1,right:-1,top:-9,bottom:-9}}/></button>}
-                  <button onClick={()=>{setMode('puzzle');}} style={{background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.25)',borderRadius:9,color:'#ddd',fontSize:12,padding:'6px 11px',cursor:'pointer',position:'relative'}}>Sharpen with puzzles<span aria-hidden="true" style={{position:'absolute',left:-1,right:-1,top:-9,bottom:-9}}/></button>{/* #550 helper B, FMT-B-06 (jobs/fmt-a11-menu-rows-and-fmt-b06-summary-chips-still-under-44-2026-11-13): the two coach chips keep their 28 box and get a 44 tap area from an invisible 8px reach above and below the border box (-9 from the padding box; the 8 gap over them and the card's 10 padding under), so nothing on the summary moves; gate 139 TC-R215z */}
+                  {trainIdx>=0&&<button data-ct="sum-chip" onClick={()=>{setMode('learn');selectOpening(trainIdx);}} style={{background:'rgba(212,175,55,.18)',border:'1px solid rgba(212,175,55,.5)',borderRadius:9,color:'#f0e6cf',fontSize:12,padding:'0 13px',minHeight:44,cursor:'pointer'}}>Train this opening</button>}
+                  <button data-ct="sum-chip" onClick={()=>{setMode('puzzle');}} style={{background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.25)',borderRadius:9,color:'#ddd',fontSize:12,padding:'0 13px',minHeight:44,cursor:'pointer'}}>Sharpen with puzzles</button>{/* #554 B4 AUD-R09 (jobs/the-review-summarys-grade-row-is-not-the-tap-target-aud-r09-2026-12-01): the two chips now DRAW 44 (the audit: a 28 box with a 44 reach reads as a 28 button); the summary is an overlay over a hidden board, so the 16 points it grows cost the board nothing. WAS: #550 helper B, FMT-B-06 (jobs/fmt-a11-menu-rows-and-fmt-b06-summary-chips-still-under-44-2026-11-13): the two coach chips keep their 28 box and get a 44 tap area from an invisible 8px reach above and below the border box (-9 from the padding box; the 8 gap over them and the card's 10 padding under), so nothing on the summary moves; gate 139 TC-R215z */}
                 </div>
               </div>);})()}{(()=>{const uc=S.userColor;if(!uc)return null;const me=S[uc];const c=me.counts;const acc=me.accuracy;const R=review.headers.Result;const won=(R==='1-0'&&uc==='w')||(R==='0-1'&&uc==='b');const lost=(R==='1-0'&&uc==='b')||(R==='0-1'&&uc==='w');const bl=c.Blunder||0,mi=(c.Mistake||0)+(c.Miss||0),br=c.Brilliant||0;const _tI=revToughI(review,uc);const m=revBubble({bl,mi,br,won,lost,acc,moves:me.moves,tough:_tI>=0?(coachWorst(review,_tI,uc).name||''):''});   /* batch 13, q9: revBubble */return(<div data-ct="rev-bubble" style={{display:'flex',gap:9,alignItems:'flex-start',background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:14,padding:'10px 13px'}}><span style={{fontSize:18,lineHeight:1.2}}>💬</span><span style={{fontSize:'clamp(14px,3.1vw,15.5px)',color:'#fff',fontWeight:600,lineHeight:1.45}}>{sanTx(m)}</span></div>);})()}
             {(()=>{const W=S.w,B=S.b,uc=S.userColor;/* #550 item (94) [jobs/the-review-summary-puts-kunal-on-the-left-whichever-colour-he-played-2026-11-11, AUD-R08]: HIS side is the left column of the accuracy cards, the count columns and the Skills columns, whichever colour he played; a game with no side marked his keeps White then Black */const ORD=uc==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};const colHead=(sk,sl,d)=>{const me=uc===sk;const _hr=hdrElo((review&&review.headers)||{},sk);return(<div style={{flex:1,minWidth:0,textAlign:'center',padding:'6px 2px',borderRadius:12,background:me?'rgba(var(--acr),.14)':'transparent',border:me?'1px solid var(--ac)':'1px solid transparent'}}>
@@ -13854,10 +13945,10 @@ function AppMain(){
               <div style={{display:'flex',alignItems:'stretch',gap:8}}>{colHead(ORD[0],SN[ORD[0]],ORD[0]==='w'?W:B)}<div style={{width:1,background:'rgba(255,255,255,.14)'}}/>{colHead(ORD[1],SN[ORD[1]],ORD[1]==='w'?W:B)}</div>
               <div style={{marginTop:13,borderTop:'1px solid rgba(255,255,255,.1)',paddingTop:10,display:'flex',flexDirection:'column',gap:6}}>
                 <div data-ct="grade-head" style={{display:'grid',gridTemplateColumns:'1fr 56px 56px' /* #547 item (139): was 1fr 48px 48px over rows of 1fr 56px 56px, so 'White' sat 12px right of its digits and ran into the Black column */,gap:8,fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.6)',fontWeight:800}}><span></span><span style={{textAlign:'center'}}>{SN[ORD[0]]}</span><span style={{textAlign:'center'}}>{SN[ORD[1]]}</span></div>
-                {CATS.map(([lbl,col])=>(<div key={lbl} data-ct="grade-row" style={{display:'grid',gridTemplateColumns:'1fr 56px 56px',alignItems:'center',fontSize:'clamp(15.5px,3.5vw,17px)',gap:8,minHeight:38 /* #550 jobs/menu-legal-links-are-40-tall-under-the-44-minimum-2026-11-14, its second half: the grade counts are buttons (a tap jumps to that grade's first move), 28 tall at a 34 pitch, so a 44 tap could not fit; the row is 38 and with the list's 6 gap the pitch is 44, and ct-hit44 gives each count the whole 44 without the cell growing */}}>
+                {CATS.map(([lbl,col])=>(<div key={lbl} data-ct="grade-row" style={{display:'grid',gridTemplateColumns:'1fr 56px 56px',alignItems:'center',fontSize:'clamp(15.5px,3.5vw,17px)',gap:8,minHeight:44 /* #554 B4 AUD-R09: the row is 44 and each count DRAWS the row's 44 (two halves of 44 beside the label), so the tap target is what is drawn - the summary scrolls over a hidden board, so the 6 points a row grows move nothing on the board. WAS minHeight 38: #550 jobs/menu-legal-links-are-40-tall-under-the-44-minimum-2026-11-14, its second half: the grade counts are buttons (a tap jumps to that grade's first move), 28 tall at a 34 pitch, so a 44 tap could not fit; the row is 38 and with the list's 6 gap the pitch is 44, and ct-hit44 gives each count the whole 44 without the cell growing */}}>
                   <span style={{display:'flex',alignItems:'center',gap:7,color:'rgba(255,255,255,.8)'}}><span data-ct="sum-dot" data-grade={lbl} style={{width:9,height:9,borderRadius:'50%',background:col,flexShrink:0}}/>{lbl}</span>
                   {ORD.map(sd=>{const C=sd==='w'?W:B;const n=C.counts[lbl];const jump=()=>{if(!n)return;const an=review.analysis||[];for(let i=0;i<an.length;i++){const mc=revMover(review,i);if(mc===sd&&effLabel(an[i].cls,i,S.book||0)===lbl){setRevAuto(false);setReviewView('moves');setPly(i+1);return;}}};
-                  return(<button key={sd} onClick={jump} disabled={!n} className="ct-hit44" style={{textAlign:'center',background:n?'rgba(255,255,255,.06)':'none',border:n?'1px solid rgba(255,255,255,.18)':'none',borderRadius:9,padding:'3px 0',color:n?'#fff':'rgba(255,255,255,.3)',fontWeight:800,fontSize:'clamp(17px,4vw,19px)',cursor:n?'pointer':'default'}}>{n}</button>);})}
+                  return(<button key={sd} onClick={jump} disabled={!n} style={{textAlign:'center',alignSelf:'stretch',minHeight:44,background:n?'rgba(255,255,255,.06)':'none',border:n?'1px solid rgba(255,255,255,.18)':'none',borderRadius:9,padding:'0',color:n?'#fff':'rgba(255,255,255,.3)',fontWeight:800,fontSize:'clamp(17px,4vw,19px)',cursor:n?'pointer':'default'}}>{n}</button>);})}
                 </div>))}
               </div>
             </div>);})()}
@@ -15669,7 +15760,22 @@ function AppMain(){
             <button key={v} onClick={()=>{pzDiffRef.current=v;setPzDiff(v);showPackIdx(pzPack,pzPackIdx);}} style={{flex:1,fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:700,padding:'6px 3px',borderRadius:8,cursor:'pointer',border:'1px solid '+(pzDiff===v?'rgba(110,168,254,.5)':'rgba(255,255,255,.14)'),background:pzDiff===v?'rgba(110,168,254,.22)':'rgba(255,255,255,.05)',color:pzDiff===v?'#cfe0ff':'rgba(255,255,255,.7)'}}>{lbl}</button>
           ))}
         </div>)}
-        {pzOErr&&(<div style={{width:'100%',fontSize:'clamp(13.5px,2.3vw,13.5px)',fontWeight:600,color:'#ec9a90',lineHeight:1.5,background:'rgba(236,154,144,.08)',border:'1px solid rgba(236,154,144,.25)',borderRadius:12,padding:'9px 11px'}}>{pzOErr}</div>)}
+        {pzOErr&&(p||_drill)&&(<div style={{width:'100%',fontSize:'clamp(13.5px,2.3vw,13.5px)',fontWeight:600,color:'#ec9a90',lineHeight:1.5,background:'rgba(236,154,144,.08)',border:'1px solid rgba(236,154,144,.25)',borderRadius:12,padding:'9px 11px'}}>{pzOErr}</div>)}
+        {!p&&!_drill&&(<>{/* #554 seat B4, AUD-L20 (jobs/online-puzzles-offline-leaves-a-blank-page-under-the-message-aud-l20-2026-12-01; the lead's option (a),
+            "the board must never jump"): with no puzzle up (offline, a failed load, or still loading) this column holds the SAME boxes it holds
+            with one: the info line, a goal card of the same make (its goal line and its two chips drawn invisible, the message written over it),
+            the board's slot (pz-board-slot, an empty outline at SQ) and the bottom rows (pz-bottom: Hint, Show and Reset switched off, New daily live as the retry). So the board lands in the
+            outline's box when a puzzle arrives. KNOWN LIMIT: the stand-in goal is the longest goal the Lichess loader writes ('Black to move: win the
+            position'); a shorter real goal that fits one line where the stand-in took two makes the card one line shorter and the board rises by it. */}
+          <div aria-hidden="true" style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:600,textAlign:'center',visibility:'hidden'}}>{'\u00a0'}</div>
+          <div data-ct="pz-goal-slot" style={{position:'relative',width:'100%',background:pzOErr?'rgba(236,154,144,.08)':'rgba(110,168,254,.1)',border:'1px solid '+(pzOErr?'rgba(236,154,144,.25)':'rgba(110,168,254,.3)'),borderRadius:12,padding:(!wide&&vp.h<700)?'9px 12px':'12px 14px',boxSizing:'border-box'}}>
+            <div aria-hidden="true" style={{visibility:'hidden'}}>
+              <div style={{fontSize:'clamp(15px,3.8vw,17px)',fontWeight:800,marginBottom:6}}>{'\ud83c\udfaf Black to move: win the position'}</div>{/* the longest goal _lichessObj writes, so the stand-in wraps where the real one does (two lines at 320 wide) */}
+              <div style={{display:'flex',gap:6}}><span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:700,border:'1px solid transparent',borderRadius:20,padding:'2px 9px'}}>{'\u00a0'}</span></div>
+            </div>
+            {(pzOErr||pzOLoading)&&(<div role={pzOErr?'alert':'status'} className="scroll" style={{position:'absolute',inset:0,padding:(!wide&&vp.h<700)?'7px 12px':'10px 14px',overflowY:'auto',display:'flex',alignItems:'center',fontSize:'clamp(13.5px,2.3vw,13.5px)',fontWeight:600,lineHeight:1.4,color:pzOErr?'#ec9a90':'rgba(255,255,255,.62)'}}>{pzOErr||'Loading the daily puzzle\u2026'}</div>)}
+          </div>
+        </>)}
         {!pzOErr&&pzOInfo&&p&&(<div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.55)',fontWeight:600,textAlign:'center'}}>{pzOInfo}</div>)}
         {p&&(<>
           {/* THE VERDICT AND THE HINT FLOAT OVER THE GOAL CARD AND ADD NOTHING TO THE LAYOUT [#547, item (48);
@@ -15698,8 +15804,8 @@ function AppMain(){
           </div>
         </>)}
       </div>);})()}
-      {mode==='puzzle'&&pzView==='online'&&(()=>{const p=(curPuz&&curPuz.ext)?curPuz:null;const bw=Math.min(vw-8,440);return(p&&(
-      <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':8 /* #550 a8: in the sideways rail the buttons sit at its foot */,width:bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:8}}>
+      {mode==='puzzle'&&pzView==='online'&&(()=>{const p=(curPuz&&curPuz.ext)?curPuz:null;const bw=Math.min(vw-8,440);return((p||!mistakeMode)&&(
+      <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':8 /* #550 a8: in the sideways rail the buttons sit at its foot */,width:bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:8 /* #554 B4 AUD-L20: with no puzzle up the rows are still drawn - Hint, Show and Reset switched off (nothing to hint), 'New daily' live as the retry - so the board's slot above is the board's own and the page under the message is not blank */}}>
         {/* #547 item (80), jobs/drill-solved-board-jumps-bottom-row-collapse: this row UNMOUNTED on a solve, pz-bottom lost
             its height and the centring spacers re-laid the stack, so the board jumped at the moment of the find. It now keeps
             its box (visibility:hidden, and inert to taps and focus) once solved, so nothing in the column changes height. */}
@@ -15745,7 +15851,7 @@ function AppMain(){
             <RowBtn ct="drill-next" label="Next card" onClick={nextOnline}><NavTri dir="right"/></RowBtn>
           </div>);})():(<>
         <div style={{position:'relative'}}>
-        {(<div aria-hidden={puzSolved||undefined} style={{display:'flex',gap:7,flexWrap:'wrap',justifyContent:'center',visibility:puzSolved?'hidden':'visible',pointerEvents:puzSolved?'none':'auto'}}>
+        {(<div aria-hidden={(p&&puzSolved)||undefined} aria-disabled={!p||undefined} style={{display:'flex',gap:7,flexWrap:'wrap',justifyContent:'center',visibility:(p&&puzSolved)?'hidden':'visible',pointerEvents:(!p||puzSolved)?'none':'auto',...(!p?{opacity:.42}:null)}}>
           <button onClick={()=>setPuzMsg('💡 '+pzText(p).hint)} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>💡 Hint</button>
           <button onClick={()=>{setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>👁 Show move</button>
           <button onClick={()=>loadExternal(curPuz)} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>↺ Reset</button>
@@ -15762,7 +15868,7 @@ function AppMain(){
               one must never become an exit again. hasPrev is the cheap index test rather than a scan of every
               earlier card: on card 1 it is false and the button is inert, and if some earlier row is unplayable
               drillStep simply finds nothing and does nothing, which is the same outcome the scan would reach. */}
-          {mistakeMode?(()=>{const _hp=drillPosRef.current>0;return(<button onClick={()=>{if(_hp)prevMistake();}} disabled={!_hp} aria-disabled={!_hp} data-ct="drill-prev" style={{...navBtn(false),opacity:_hp?1:.42,cursor:_hp?'pointer':'default'}}>‹ Prev</button>);})():(p.url&&(<a href={p.url} target="_blank" rel="noopener noreferrer" style={{...navBtn(false),textDecoration:'none'}}>↗ Lichess</a>))}
+          {mistakeMode?(()=>{const _hp=drillPosRef.current>0;return(<button onClick={()=>{if(_hp)prevMistake();}} disabled={!_hp} aria-disabled={!_hp} data-ct="drill-prev" style={{...navBtn(false),opacity:_hp?1:.42,cursor:_hp?'pointer':'default'}}>‹ Prev</button>);})():(p&&p.url&&(<a href={p.url} target="_blank" rel="noopener noreferrer" style={{...navBtn(false),textDecoration:'none'}}>↗ Lichess</a>))}
           <button onClick={nextOnline} data-ct={mistakeMode?'drill-next':undefined} style={navBtn(puzSolved)}>{mistakeMode?'Next ›':(pzPack?'Next ›':'New daily ›')}</button>
         </div>
         </>)}
@@ -16234,6 +16340,8 @@ function AppMain(){
         // rather than a black band, the two players fill it, the way chess.com does.
         const _showBars=(mode==='play'&&!(opponent==='online'&&!_og))||(inReview&&revCompact&&reviewView!=='summary');
         const _board=(<>
+      {mode==='puzzle'&&pzView==='online'&&!mistakeMode&&!(curPuz&&curPuz.ext)&&(<div data-ct="pz-board-slot" aria-hidden="true" style={{display:'flex',justifyContent:'center',order:wide?0:(pzLow?2:0),minHeight:0,marginTop:(pzLow&&!wide?10:0)}}>{/* #554 B4 AUD-L20: the board's slot with no puzzle up - an empty outline at the board's size, where the board lands (see pz-goal-slot) */}
+        <div style={{width:SQ*8,height:SQ*8,boxSizing:'border-box',borderRadius:4,border:'1px dashed rgba(255,255,255,.14)',background:'rgba(255,255,255,.025)'}}/></div>)}
       {showBoard&&(()=>{const lab=Math.max(9,Math.round(SQ*0.26));const cc=(light)=>light?TH.dark:TH.light;return(
       <div style={{display:'flex',flexDirection:'column',alignItems:revHead?'center':'flex-start' /* batch 13: under the full-width header a board the height has capped sits centred, not flush left */,justifyContent:_edge?'flex-start':'center',order:wide?0:(pzLow?2:0),flex:revStream?'0 0 auto':((!wide&&((inReview&&revCompact)||(mode==='play'&&!_psLay)))?'1 1 auto':undefined) /* #550 a21: in the streamlined review the slack goes to the explanation (rev-compact), so the strip stays straight under the board */,minHeight:0,marginTop:(pzLow&&!wide?10:0)}}>
         {revHead&&reviewView!=='summary'&&(()=>{const _hs={...TOP_BTN,fontWeight:800};   /* #550 FMT-B-03: the standard corner button (was 44x40 radius 10) */return(
@@ -16401,7 +16509,7 @@ function AppMain(){
         <button data-ct="rev-ready-open" onClick={()=>{setRevReady(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');}} style={{flex:'0 0 auto',minHeight:44,padding:'0 14px',borderRadius:10,background:'#2f8a5b',border:'none',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer'}}>Open</button>
         <button data-ct="rev-ready-close" aria-label="Close" onClick={()=>setRevReady(null)} style={{flex:'0 0 auto',width:44,height:44,borderRadius:10,background:'transparent',border:'none',color:'rgba(255,255,255,.8)',cursor:'pointer',display:'inline-flex',alignItems:'center',justifyContent:'center',padding:0}}><svg viewBox="0 0 24 24" width={18} height={18} aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none"/></svg></button>
       </div>)}
-      {!homeScreen&&!_hideTabs&&(()=>{const _ta=mode==='learn'?'learn':mode==='puzzle'?'puzzle':mode==='analyze'?'analyze':mode==='play'?'play':'';const _go=(k)=>{setMenuOpen(false);setCoachOpen(false);if(k==='home'){setHomeScreen(true);return;}setHomeScreen(false);if(k==='learn'){setMode('learn');setOpenIdx(null);setLearnGroup(null);setLearnCat(null);}else if(k==='puzzle'){setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}else if(k==='analyze'){setMode('analyze');}else if(k==='play'){setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}};return lessonFocus?null:<_TabBar active={_ta} go={_go} side={sideRail||pageRail} sideRight={pageRail?0:pzRail?Math.max(0,_grpPad-1)/* the rail is 63 painted (62 + its 1px left border), so it starts one px further right than the 62 the group pad centres; flush, not over the column */:(tacRail?_tacPad:0)}/>;})()}
+      {!homeScreen&&!_hideTabs&&(()=>{/* #554 B3 item 48, AUD-R15: a drill is opened from Review and its back button says Review, so the tab bar lights Review while one is open (it lit Puzzles) */const _ta=mode==='learn'?'learn':mode==='puzzle'?(mistakeMode?'analyze':'puzzle'):mode==='analyze'?'analyze':mode==='play'?'play':'';const _go=(k)=>{setMenuOpen(false);setCoachOpen(false);if(k==='home'){setHomeScreen(true);return;}setHomeScreen(false);if(k==='learn'){setMode('learn');setOpenIdx(null);setLearnGroup(null);setLearnCat(null);}else if(k==='puzzle'){setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}else if(k==='analyze'){setMode('analyze');}else if(k==='play'){setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}};return lessonFocus?null:<_TabBar active={_ta} go={_go} side={sideRail||pageRail} sideRight={pageRail?0:pzRail?Math.max(0,_grpPad-1)/* the rail is 63 painted (62 + its 1px left border), so it starts one px further right than the 62 the group pad centres; flush, not over the column */:(tacRail?_tacPad:0)}/>;})()}
       {/* #394 (kunal-lesson-footer-icons-small): THE BOXES WERE NEVER THE PROBLEM, THE GLYPHS WERE.
           Measured off his screenshot (1125x2436, 2.616 px/pt, so pt == CSS px): the five buttons are 50.5pt
           square, ABOVE the 44pt minimum and the same height as the pills above them - but the ink inside them
@@ -16473,7 +16581,7 @@ function AppMain(){
             <div style={{fontSize:13,color:'var(--ac2)',fontWeight:700,marginBottom:6}}>{learnLabel.includes(' → ')?"♟ See another of White's replies":"♟ How does White reply? Tap a line to watch it through"}</div>
             <div style={{display:'flex',gap:7,flexWrap:'wrap'}}>{LIB[openIdx].vars.map((v,vi)=>{const active=learnLabel.endsWith(v.name);const got=lineDays(LIB[openIdx].name+'§'+v.name).length>=1;return(<button key={vi} onClick={()=>{setLessonMore(false);pickVariation(v);}} style={{padding:'8px 13px',borderRadius:18,border:active?'1.5px solid var(--ac)':'1px solid rgba(255,255,255,.22)',background:active?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',color:active?'var(--ac2)':'#fff',fontWeight:800,fontSize:13,cursor:'pointer'}}>{got?'✓ ':''}{v.name}</button>);})}</div>
           </div>)}
-          <button onClick={()=>{setLessonMore(false);setFlip(f=>!f);}} style={{width:'100%',padding:'11px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.2)',color:'#eee',fontSize:13,cursor:'pointer'}}>⟳ Flip board</button>
+          <button data-ct="lesson-more-flip" onClick={()=>{setLessonMore(false);setFlip(f=>!f);}} style={{width:'100%',minHeight:44 /* #554 B3 item 48, AUD-L14: 44 (was 39) */,padding:'11px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.2)',color:'#eee',fontSize:13,cursor:'pointer'}}>⟳ Flip board</button>
           {lessonShort&&learnPhase!=='practice'&&!lessonRow7&&<button data-ct="lesson-sheet-analyze" disabled={!(boardGame.history&&boardGame.history.length)} onClick={()=>{setLessonMore(false);analyzeLine();}} style={{width:'100%',minHeight:44 /* #554 item 116 fallout (gate 109 TC-R189e): the row was 39 tall, under the 44 floor */,padding:'11px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.2)',color:'#eee',fontSize:13,cursor:'pointer',opacity:(boardGame.history&&boardGame.history.length)?1:.45}}>Analyze this line</button>}{/* #554 item 116: under 360 wide the foot row has no room for Analyze; it is here */}
           {lessonShort&&<button data-ct="lesson-sheet-copy" aria-label="Copy moves" disabled={!(boardGame.history&&boardGame.history.length)} onClick={()=>{copyMoves();}} style={{width:'100%',minHeight:44 /* #554 item 116 fallout (gate 109 TC-R189e): the row was 39 tall, under the 44 floor */,padding:'11px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.2)',color:'#eee',fontSize:13,cursor:'pointer',opacity:(boardGame.history&&boardGame.history.length)?1:.45}}>{copyMsg||'Copy moves'}</button>}{/* the sheet stays up, so the acknowledgement ('✓ Copied!' or 'Copy failed') is seen where the tap was; the label keeps the row's height */}{/* #554 item 116: the Copy chip went with the MOVES heading when the moves became one line */}
           {learnVideoBox}{learnPlansBox}{learnBranchesBox}

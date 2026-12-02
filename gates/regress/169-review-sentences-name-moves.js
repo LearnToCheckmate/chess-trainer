@@ -34,6 +34,7 @@
 // CONTROL-RECORD: bd9a7bff 2026-11-20 total=86 red=16 scope=trial:707921815b2d how=batch 13 break check-signs-kept (gates/pairs/breaks/g169-check-signs-kept.diff): rtSay keeps the + sign - node 8, kunal761 4, se 4 red (grading machine at 8d02012f, bundle 707921815b2d)
 // CONTROL-RECORD: bd9a7bff 2026-11-20 total=86 red=6 scope=trial:a4ab24869270 how=batch 13 break bubble-says-below (g169-bubble-says-below.diff): the blunder sentences say See them below / Step through it below again - node 4, kunal761 1, se 1 red (bundle a4ab24869270)
 // CONTROL-RECORD: bd9a7bff 2026-11-20 total=86 red=4 scope=trial:6e87c4d836ee how=batch 13 break book-game-key-moments-below (g169-book-game-key-moments-below.diff): a lost book-only game says The key moments below show where it turned again - node 2, kunal761 1, se 1 red (bundle 6e87c4d836ee)
+// CONTROL-RECORD: eec1b57b 2026-12-01 total=86 red=8 scope=trial:38e583a78121 how=#554 seat B4, gate 169 re-keyed to the q19 C grade sheet: 9ebfdcc7's chess.jsx with rtSay giving back the bare SAN (no 'with check', the + kept) - the re-keyed screen lines TC-R251a (ply 20 and ply 30) and TC-R234n (ply 31 and Coach's take) red at kunal761 and 320x568, reading the real sentences out of the sheet where they had read null before the re-key; the re-keyed gate 86/0 on 9ebfdcc7 (trial c3bd8121c67d)
 // KUNAL'S DESK ANSWERS OF 19 NOV 2026, ADDED HERE (TC-R251a..c, US-R177): q7 'with check' in words - a move a Review sentence quotes has no
 // + and no # sign, and a check is said after the move (this REVERSES residual B6: the TC-R234h lines that pinned the kept sign are now
 // TC-R251a lines pinning the opposite, and the old break C is retired); q9 the summary's speech bubble points at the count tiles and the
@@ -213,6 +214,12 @@ L.run(async()=>{
     return {why:tx(w),move:tx(vis('rev-move-line')),fit};});
   const coachTxt=(b)=>b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-summary"]');const c=s&&[...s.querySelectorAll('div')].find(d=>(d.innerText||'').trim()==="Coach's take");const e=c&&c.nextElementSibling;if(!e)return null;const r=e.getBoundingClientRect();
     return {t:(e.innerText||'').replace(/\s+/g,' ').trim(),l:Math.round(r.left),r:Math.round(r.right),sw:e.scrollWidth,cw:e.clientWidth,vw:window.innerWidth};});
+  /* RE-KEYED [#554 seat B4, landing fallout; culprit 65bdd101, #554 q19 C, his Desk pick on card 116]: on an upright phone the move's grade
+     line (rev-move-line), its explanation (rev-why-txt) and the why pill live in the grade-and-explanation sheet, opened by the why chip at
+     the end of the move strip. Every screen line below read them on the band and found null at kunal761 and 320x568 (66/20 on 9ebfdcc7,
+     86/0 on 65bdd101^). goPly now leaves that sheet up (gates/drive/review.js keepGradeOpen, 2d4b634f), and the two places this gate
+     lands on a ply by its own tap (ply 31, and the Blunder count from the summary) open it themselves. What is read is unchanged. */
+  RV.keepGradeOpen(true);
   for(const geo of ['kunal761','se']){const G=geo+' ';
     // game 1: the 13-ply Alekhine
     {const b=await L.launch(L.geoOpts({geo,store:{ct_pool:'3'},name:'g169-a-'+geo}));await b.open();let ok=true;try{await RV.importPgn(b,G1,240000);await RV.startReview(b);}catch(e){ok=false;}
@@ -243,7 +250,7 @@ L.run(async()=>{
        await RV.goPly(b,30);await b.page.waitForTimeout(500);const p30=await read(b);
        L.say(/It allows mate in two: 16\.Qb8 with check, Nxb8 17\.Rd8 mate\.$/.test(p30.why||'')&&!/[+#]/.test(p30.why||''),G+'TC-R251a ply 30, 15...Nxd7: the mate-in-two run says the check in words and has no sign - "'+p30.why+'"',p30);
        // ply 31, read as soon as the ply lands and again after the refutation search has had its time: the same sentence, the mate in it
-       await b.page.evaluate(()=>{const s=document.querySelectorAll('[data-mstrip] span[style*="cursor: pointer"]');s[30].click();});await b.page.waitForTimeout(250);const e1=await read(b);await b.page.waitForTimeout(3200);const e2=await read(b);
+       await b.page.evaluate(()=>{const s=document.querySelectorAll('[data-mstrip] span[style*="cursor: pointer"]');s[30].click();});await RV.gradeSheet(b,true);await b.page.waitForTimeout(250);const e1=await read(b);await b.page.waitForTimeout(3200);const e2=await read(b);
        const W='White gives up the queen on b8. It is mate in two: 16.Qb8 with check, Nxb8 17.Rd8 mate.';
        L.say(/\bBrilliant\b/.test(e1.move||'')&&e1.why===W&&e2.why===W,G+'TC-R234n ply 31, 16.Qb8+ (chip Brilliant): the mate is in the sentence a quarter of a second after landing and unchanged 3.2 s later - "'+e1.why+'" then "'+e2.why+'"',{e1:e1.why,e2:e2.why});
        const f=e2.fit;L.say(!!f&&f.l>=0&&f.r<=f.vw&&(f.sh<=f.ch+0.5||(!!f.clamp&&f.ch<=Math.ceil(f.clamp*f.lh)+1)),G+'TC-R234n the sentence at ply 31 fits its box, or is cut by the line clamp and nothing else ('+(f?f.sh+' in '+f.ch+', clamp '+f.clamp+' x '+f.lh:'none')+')',f);
@@ -275,7 +282,7 @@ L.run(async()=>{
        L.say(agree&&!LIST.test(r.bub)&&r.box.l>=0&&r.box.r<=r.box.vw,G+'TC-R251c the bubble points at the tiles (Black\'s Blunder count reads '+r.blN+') and says "below" of no list: "'+r.bub+'"',r);
        if(L.geoIs(geo,375,761)&&process.env.CT_G169_SHOT)await b.shot(process.env.CT_G169_SHOT+'-bubble');
        if(r.blN>0){let chip=null;try{await b.page.evaluate(()=>{const row=[...document.querySelectorAll('[data-ct="grade-row"]')].find(x=>/^Blunder/.test((x.innerText||'').trim()));row.querySelector('button').click();});
-           await b.page.locator('[data-ct="strip-row"]').last().waitFor({state:'visible',timeout:8000});await b.settle(700);
+           await b.page.locator('[data-ct="strip-row"]').last().waitFor({state:'visible',timeout:8000});await b.settle(700);await RV.gradeSheet(b,true);
            chip=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="rev-move-line"]')].find(x=>{const q=x.getBoundingClientRect();return q.width>1&&q.height>1;});return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});}catch(e){L.note('TC-R251c tap '+String(e).slice(0,100));}
          L.say(!!chip&&/(\bBlunder\b|\?\?)/.test(chip),G+'TC-R251c the pointer is true: a tap on Black\'s Blunder count opens a move graded Blunder, by its name or its ?? mark ("'+chip+'")',chip);}}
      await b.close();}

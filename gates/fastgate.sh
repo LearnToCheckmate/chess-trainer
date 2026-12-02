@@ -207,7 +207,7 @@ TAMPER=""
 # with the scripts (a doctored hidden register naming a doctored hidden gates/audit/ script would otherwise run it before the
 # catch-all). fastgate-drive.sh H72 is the pin. A consequence, said rather than implied: a commit that changes the register is
 # FORCE by path here (FORCE-before-execution), as a change to any executed file is.
-FG_EXECUTES="gates/records-gate.sh gates/gatemanifest.sh gates/verify-log.sh gates/control-audit.js gates/buildnum.sh gates/door-checks.sh gates/audit/control-floor.sh gates/audit/contract-asserts.sh gates/audit/assert-commit-provenance.sh gates/audit/assert-runledger-std.js gates/contract-asserts.tsv"
+FG_EXECUTES="gates/records-gate.sh gates/gatemanifest.sh gates/verify-log.sh gates/control-audit.js gates/buildnum.sh gates/door-checks.sh gates/audit/control-floor.sh gates/audit/control-zero.sh gates/audit/contract-asserts.sh gates/audit/assert-commit-provenance.sh gates/audit/assert-runledger-std.js gates/contract-asserts.tsv"
 for f in $FG_EXECUTES; do
   hb="$("${GIT[@]}" rev-parse --quiet --verify "$HEAD:$f" 2>/dev/null || echo MISSING)"
   wb="$("${GIT[@]}" hash-object --no-filters "$ROOT/$f" 2>/dev/null || echo MISSING)"   # #527: RAW bytes, see below
