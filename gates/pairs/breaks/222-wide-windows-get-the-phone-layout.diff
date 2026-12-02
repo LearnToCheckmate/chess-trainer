@@ -1,9 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 7b2f40f..581955b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7060,5 +7060,5 @@
+@@ -7599,7 +7599,7 @@ function AppMain(){
+      layout keeps whichever it already had; outside the band, and on the first render, it is the plain w > h rule. A phone turning between
       375x761 and 761x375 never enters the band. */
    const wideMemRef=useRef(null);
 -  let _sideways=vp.w>vp.h;if(wideMemRef.current!==null&&Math.abs(vp.w-vp.h)<=Math.round(Math.min(vp.w,vp.h)*0.04))_sideways=wideMemRef.current;wideMemRef.current=_sideways;
 +  let _sideways=vp.w>vp.h*1.7;if(wideMemRef.current!==null&&Math.abs(vp.w-vp.h)<=Math.round(Math.min(vp.w,vp.h)*0.04))_sideways=wideMemRef.current;wideMemRef.current=_sideways;
    const wide=_sideways&&(vp.w-RAIL-48)>=Math.min(360,Math.round(vp.h*0.75));   // one sidebar + board; board fills the rest
-   /* #550 answer a21 (Kunal on the Desk, B10-Q21: "Option B: the move list under the board"; jobs/a-streamlined-board-view-like-chesscoms-2026-11-11,
+   /* #554 seat B4, AUD-L13 (jobs/a-lesson-note-taller-than-its-box-scrolls-in-a-three-line-window-aud-l13-2026-12-01): IN A DEMO THE NOTE TAKES THE
+      SLACK THE MOVES PANEL ALREADY HAS, AND NOTHING ELSE. On an upright phone the board is as wide as the screen, so the panel under it (#372's
