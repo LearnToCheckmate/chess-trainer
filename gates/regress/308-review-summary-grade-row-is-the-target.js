@@ -14,6 +14,8 @@
 //  TC-R561b every count in those rows DRAWS at least 44 (its own box, not a reach), enabled or not.
 //  TC-R561c the coach chips draw at least 44.
 //  TC-R561d a count still does what it did: tapping the first enabled count leaves the summary for the move screen.
+// ON THE REAL TREE: 15 pass, 0 fail on trial 464f01db2b8c (chess.jsx e600da86f4e4, commit a34c7c79), 1 Dec 2026 about 10:40pm ET.
+// CONTROL-RECORD: a34c7c79 2026-12-01 total=15 red=6 scope=trial:12a189013175 how=#554 seat B4 AUD-R09: THE TREE BEFORE (9a798113's chess.jsx, db1181adf33a) - TC-R561a, b and c red at kunal761 and 320x568 (rows 38, counts 28/26, chips 28); the PRECONDITIONs and TC-R561d (the tap still jumps) green on both
 const L=require('../lib');const R=require('../drive/review');
 const GRADES=/^(Brilliant|Great|Best|Excellent|Good|Book|Inaccuracy|Mistake|Miss|Blunder|Forced)$/;   // the row's LABEL, its first line, exactly: the Skills panel's 'Book moves' row is a two-button grid too
 L.run(async()=>{
