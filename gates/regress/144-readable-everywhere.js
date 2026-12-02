@@ -34,6 +34,8 @@
 // CONTROL-RECORD: fe8bba27 2026-11-25 total=157 red=18 scope=env:CT_G144_ONLY=i how=#553 B3 q23 part 2a THE SUBJECT REMOVED: 9f95c414's own app (trial d889a3c7d0f6), without part 2a - 18 TC-R440 extra lines red (the Look names 11, the gallery 10-11, the Pro sheet 11.2, 'more' 11.5, '0/10' 10, the menu footer 10, the strength scale 8, the engine label 11.5, the clock help 10.5, 'mine' 11.5, 'YOU' 8.5), the survey lines all green; with part 2a (trial 5208334d3df9) 157/0
 // CONTROL-RECORD: 0b995aa9 2026-11-25 total=97 red=28 scope=env:CT_G144_ONLY=i how=#553 B3 q23 THE SUBJECT REMOVED: the tree before (trial f0c66ac8c7d7, 0316f16c) - every TC-R440 screen line red but lesson-practice (which had none), at both geometries in both skins (7/9/2-3/7/5/18/7 texts under 12px); with the change (trial 6f8e140ce146) 97/0
 // CONTROL-RECORD: a5ddc8cc 2026-11-25 total=10 red=4 scope=env:CT_G144_ONLY=h how=#553 B3 THE SUBJECT REMOVED: the tree before (trial 98eae81eb01b, the label at 55% black and the boxes at 18% white) - TC-R425a 3.33 and TC-R425b 1.74 red at kunal761 and se; the preconditions, denominators and error lines green
+// CONTROL-RECORD: 980dee44 2026-12-02 total=157 red=12 scope=env:CT_G144_ONLY=i how=#554 B3 landing fallout THE SUBJECT REMOVED: the lead's tree 6464ef4c (trial 17a7dde8b85c), rev-line-rank at 11.5px (q19 C) and pz-count's tier line at 11px (item 117) - 10 TC-R440 review lines red (rank digits 1 2 3 at 11.5px, review-moves and review-summary in both skins at kunal761 and se, stored-review at both) and the 2 se puzzle lines; with 980dee44 (trial 903e359f932b) the whole gate 212/2, the 2 left being the pz-count lines held for the lead
+// CONTROL-RECORD: e2f24bdc 2026-12-02 total=171 red=8 scope=env:CT_G144_ONLY=i how=#554 B3 landing fallout THE SUBJECT REMOVED: b413437a (trial fc0230a04a40), pz-count's tier line at 11px on one line - TC-R440 classic and playful se puzzle red (11px) and TC-R550e x3 in each skin red ('Grandmaster 10/10' cut, 120 in 112; 'Free play' and 'Apprentice' at 11px); TC-R550f green there by design (one line moves nothing); with e2f24bdc (trial 40efb0030c9b) 171/0, whole gate 228/0
 const L=require('../lib');
 /* #550 helper A, r19 audit A4 [jobs/r19-phone-geometry-audit-is-red-on-the-branch-and-a4c-reads-short-as-a-dead-geos-key-2026-11-14]:
    a geometry is asked by its ENTRY (w, h), never its key or label, so a renamed GEOS key throws here instead of silently skipping a branch. */
@@ -153,6 +155,17 @@ async function blockI(){
     const m=ok?await b.page.evaluate(SMALL_TEXT):{seen:0,coords:0,small:[]};const skinNow=await b.page.evaluate(()=>localStorage.getItem('ct_skin')).catch(()=>null);
     L.say(ok&&m.seen>=5&&skinNow===String(SKINS.indexOf(sk)),tag+' PRECONDITION the screen is reached in its skin and shows text ('+m.seen+' texts, ct_skin '+skinNow+')');
     L.say(ok&&m.seen>=5&&m.small.length===0,tag+' no text under 12px but the board letters ('+m.coords+' excluded): '+(m.small.length?m.small.length+' under: '+m.small.join('; '):'none'),m.small);
+    if(ok&&st==='puzzle'&&geo==='se'){   // #554 B3 landing fallout: the tier line under 'Puzzle N of M' at 12px, read with the widest strings it can hold
+      const W=await b.page.evaluate(()=>{const pc=document.querySelector('[data-ct="pz-count"]');const sp=pc&&pc.children[1];if(!sp)return null;const row=pc.parentElement;
+        const bd=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];const r=g.getBoundingClientRect();return Math.round(r.top*100)/100+'/'+Math.round(r.width*100)/100;};
+        const rh=()=>Math.round(row.getBoundingClientRect().height*10)/10;const orig=sp.textContent;const b0=bd(),h0=rh(),out=[];
+        for(const t of ['Grandmaster 10/10','Free play \u00b7 \u2713 2400','Apprentice 10/10']){sp.textContent=t;const rr=row.getBoundingClientRect(),sr=sp.getBoundingClientRect();
+          out.push({t,fs:parseFloat(getComputedStyle(sp).fontSize),sw:sp.scrollWidth,cw:sp.clientWidth,psw:pc.scrollWidth,pcw:pc.clientWidth,psh:pc.scrollHeight,pch:pc.clientHeight,tb:Math.round(sr.bottom*10)/10,rb:Math.round(rr.bottom*10)/10,rh:rh(),bd:bd()});}
+        sp.textContent=orig;return {b0,h0,out};});
+      L.say(!!W&&W.out.length===3,tag+' TC-R550e PRECONDITION the tier line under the count is found and the three widest strings are set into it');
+      for(const w of (W?W.out:[])){
+        L.say(w.fs>=12&&w.sw<=w.cw&&w.psw<=w.pcw&&w.psh<=w.pch&&w.tb<=w.rb+0.5,tag+' TC-R550e "'+w.t+'" whole at '+w.fs+'px: width '+w.sw+' in '+w.cw+' (box '+w.psw+' in '+w.pcw+'), height '+w.psh+' in '+w.pch+', its foot '+w.tb+' inside the row\'s '+w.rb+' - no cut',w);
+        L.say(w.rh===W.h0&&w.bd===W.b0,tag+' TC-R550f "'+w.t+'" the row stays '+W.h0+' tall ('+w.rh+') and the board at top/width '+W.b0+' ('+w.bd+')',w);}}
     L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));await b.close();}
   for(const geo of ['kunal761','se'])for(const [mod,st] of BLOCK_I_EXTRA){
     const tag='TC-R440 extra '+geo+' '+mod+'.'+st;const M=require('../drive/'+mod);const b=await L.launch(L.geoOpts({geo,name:'small144x-'+geo+'-'+st,store:{ct_pool:'3'}}));

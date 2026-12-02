@@ -100,6 +100,7 @@
 
 // CONTROL-RECORD: 1a2a8b3 2026-11-13 total=98 red=17 scope=trial:f6a1afcfb8ab how=#550 job five-gates-enter-their-state-by-tapping-a-dev-gallery-card (play-live, play-gameover, lesson-demo-end and lesson-practice moved off cards k8, k10, 3 and 4 onto drive/play.js cpu-4ply and pp-scholar-mate and drive/lesson.js kg-demo-end and kg-practice-m0): a fixed 120vw strip at top 200 on every play and lesson screen - 'nothing runs off the right edge' red on exactly those four states at all four columns, plus the 375-and-320-together line; home, setup, puzzles, review, menu and look stay green. (A first try, trial:9c437c0af3b3, appended the strip in flow below the fold and reddened nothing: the walk skips what is off screen vertically, by design.) With the k10, k8 and both k11 cards DELETED (trial:e9020df7aebb) 98/0 on the new route; on 77ffccc15668 98/0 by both routes, lines identical except the excused-piece counts in three lines (se 16 -> 24, kunal730 34 -> 32), which follow the computer game's board
 // CONTROL-RECORD: 9f128f24 2026-11-26 total=98 red=1 scope=trial:abb7715585e3 how=#553 gate 35 red in suite 1 (3fe2e06d, 89d3b6759985): fba9427d's tree, its hidden play-moverow (sr-only 1x1 clip box) left at flow x ~159.5 with q23's 12px nowrap moves - 'se (320 wide): nothing runs off the right edge on "play-gameover"' red, 4.Qxf7# span l 265.5 r 323 over 3, every other line green. 9f128f24 (left:0/top:0 on that box; trial:546624e93fbe) 98/0, span l 106 r 163.5. Pre-q23 0316f16c at 11.5px ran to r 317.3, inside. Page scrollWidth 320 and #root 320 on both trees (the clip held; no sideways scroll either way); log 'Last moves' text and aria snapshot identical on both.
+// CONTROL-RECORD: 18b76d6d 2026-12-02 total=98 red=1 scope=trial:28bbbd5c84ab how=#554 B3 landing fallout THE SUBJECT REMOVED: main 939d00d3, before item 116 (03235ab9) folded the lesson demo row at every upright height - kunal730 '"lesson-lines" is NOT painted on an upright phone' red (painted there); with 18b76d6d on 6f9dba3c's app (trial b84a7d503456) 98/0
 'use strict';
 const L=require('../lib');
 
@@ -306,7 +307,12 @@ L.run(async()=>{
     // MEASURED: in LANDSCAPE (844x390) the lesson end screen does not paint "lesson-lines" at all, so there is nothing
     // to call contained. That is REPORTED as unmeasured and not credited as a PASS; in portrait an absent label is red.
     const present=!!fRow&&!fRow.err&&fRow.lines!==null&&fRow.lines!==undefined;
-    if(!present&&L.GEOS[geo]&&L.GEOS[geo].h<700){L.note(geo+': "'+FIXED.ct+'" is NOT painted on a short phone since #550 (formatting audit FMT-A-05, Kunal\'s pick 12 Nov; a42): the demo row folded into the lesson bar and Other lines is in its ⋯ sheet (gate 139 TC-R215g), so its containment is UNMEASURED here - reported, not credited');continue;}
+    // RE-PINNED [#554 B3 landing fallout]: #550 a42 folded the demo row into the lesson bar under 700 tall only, and this line excused
+    // h<700. #554 item 116 (03235ab9, Kunal's Q28 'This is good') made the fold the rule on EVERY upright phone (lessonShort lost its
+    // vp.h<700), so at kunal730 - and his 375x761 - "lesson-lines" is not painted either and Other lines is in the lesson's ⋯ sheet
+    // (gate 139 TC-R215g). The absence is ASSERTED on an upright phone rather than merely noted, so a build that brings the row back on
+    // a tall phone goes red here (control: main 939d00d3, before item 116, red at kunal730); its containment stays UNMEASURED there.
+    if(L.GEOS[geo]&&L.GEOS[geo].w<L.GEOS[geo].h){L.say(!!fRow&&!fRow.err&&!present,geo+': "'+FIXED.ct+'" is NOT painted on an upright phone since #554 item 116 (Q28; the demo row folded into the foot row at every height, Other lines in the ⋯ sheet) - so its containment is UNMEASURED here, reported and not credited',{label:fRow&&fRow.lines,err:fRow&&fRow.err});continue;}
     if(geo==='land844'&&!present){L.note(geo+': "'+FIXED.ct+'" is NOT painted on '+FIXED.state+' in landscape, so its containment is UNMEASURED here - reported, not credited');continue;}
     L.say(present,geo+': "'+FIXED.ct+'" is ON the screen it is checked on, so "contained" below is not satisfied by its absence',{label:fRow&&fRow.lines});
     L.say(!!fRow&&!fRow.err&&!hit,

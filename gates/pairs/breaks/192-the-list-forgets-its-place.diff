@@ -1,8 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+index b4a90686..49fbf16e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7144,7 +7144,7 @@
-      replaces it, as it was when the list could not scroll. */
-   const glistUp=mode==='analyze'&&review===null&&!homeScreen;const glistPlaceRef=useRef(0);
+@@ -7719,7 +7719,7 @@ function AppMain(){
+      board 65 higher than the same screen reached with the page at rest. */
+   useLayoutEffect(()=>{if(mode!=='puzzle'||pzView!=='online')return;const R=document.getElementById('root');if(R)R.scrollTop=0;},[mode,pzView]);
    useLayoutEffect(()=>{if(!glistUp)return;const root=document.getElementById('root');if(!root)return;
 -    root.scrollTop=glistPlaceRef.current||0;const on=()=>{const g=glistRef.current;if(g&&g.isConnected&&g.getBoundingClientRect().height>0)glistPlaceRef.current=root.scrollTop;};   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */root.addEventListener('scroll',on,{passive:true});
 +    const on=()=>{const g=glistRef.current;if(g&&g.isConnected&&g.getBoundingClientRect().height>0)glistPlaceRef.current=root.scrollTop;};   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */root.addEventListener('scroll',on,{passive:true});
