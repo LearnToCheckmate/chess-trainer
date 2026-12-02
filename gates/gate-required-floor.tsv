@@ -179,3 +179,4 @@
 240	239	raise	2026-12-01	554	build__1796085192000	gate 306: card 100's q19 C cards (gate 297 as re-keyed to C, restored under a new number; card 100 back on, orchestrator-B15-CARD-100-IS-NOT-BRILLIANT-2026-12-01)	-	187787a55720
 241	240	raise	2026-12-02	554	build__1796085192000	#554 B4 item 83: gate 307, the mistake ladder claims checked before they are shown	-	f50bd7dc194b
 242	241	raise	2026-12-02	554	build__1796085192000	gate 309 (renumbered from 307, B4 holds 307): audit leftovers R15 H19 L14 (item 48)	-	3feb111eaed5
+243	242	raise	2026-12-02	554	build__1796085192000	#554 B4 AUD-R09: gate 308, the summary grade rows and chips draw 44 (merged after gate 309)	-	de30ee3e7812
