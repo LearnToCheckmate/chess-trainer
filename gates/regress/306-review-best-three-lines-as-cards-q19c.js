@@ -23,7 +23,7 @@
 //           step the line on (another note) and back, and the cross brings the three cards back; with the engine line on there are still three.
 //  TC-R538f zero app errors.
 // HISTORY (B3, card 100 pick A): ON THE REAL TREE: 13 pass, 0 fail on trial c9a6d06f092a (e076c0ab's chess.jsx), 1 Dec 2026.
-// HISTORY (B3, card 100 pick A): CONTROL-RECORD: e076c0ab 2026-12-01 total=13 red=6 scope=trial:ea0b95315140 how=#554 B3 the gate as committed at e076c0ab against the tree before the change (8048dc15's chess.jsx, no line cards): TC-R538b, TC-R538c and TC-R538e red at kunal761 and 320x568; TC-R538a, d, f and the font pin green
+// HISTORY (B3, card 100 pick A), a control record no longer in force (its line kept, not in the audit format): e076c0ab 2026-12-01 total=13 red=6 scope=trial:ea0b95315140 how=#554 B3 the gate as committed at e076c0ab against the tree before the change (8048dc15's chess.jsx, no line cards): TC-R538b, TC-R538c and TC-R538e red at kunal761 and 320x568; TC-R538a, d, f and the font pin green
 // CONTROL-RECORD: ef63360f 2026-12-01 total=25 red=20 scope=trial:a74862839544 how=#554 card 100 as his q19 C (seat B5): the lead's tree with card 100's cards switched off (50279598 + the gate 250 fix, REV_LINE_CARDS_ON=false, the band as before C) - TC-R538a and TC-R538c red at every ply at kunal761 and se, TC-R538b, one TC-R538d and two TC-R538e red at each; the C tree 25/0 (trial 6c1b46a03cf8)
 const L=require('../lib');const R=require('../drive/review');
 const BOARD={kunal761:{w:375,top:118},se:{w:320,top:58}};
