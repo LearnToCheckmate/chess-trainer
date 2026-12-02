@@ -154,6 +154,17 @@ async function blockI(){
     const m=ok?await b.page.evaluate(SMALL_TEXT):{seen:0,coords:0,small:[]};const skinNow=await b.page.evaluate(()=>localStorage.getItem('ct_skin')).catch(()=>null);
     L.say(ok&&m.seen>=5&&skinNow===String(SKINS.indexOf(sk)),tag+' PRECONDITION the screen is reached in its skin and shows text ('+m.seen+' texts, ct_skin '+skinNow+')');
     L.say(ok&&m.seen>=5&&m.small.length===0,tag+' no text under 12px but the board letters ('+m.coords+' excluded): '+(m.small.length?m.small.length+' under: '+m.small.join('; '):'none'),m.small);
+    if(ok&&st==='puzzle'&&geo==='se'){   // #554 B3 landing fallout: the tier line under 'Puzzle N of M' at 12px, read with the widest strings it can hold
+      const W=await b.page.evaluate(()=>{const pc=document.querySelector('[data-ct="pz-count"]');const sp=pc&&pc.children[1];if(!sp)return null;const row=pc.parentElement;
+        const bd=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];const r=g.getBoundingClientRect();return Math.round(r.top*100)/100+'/'+Math.round(r.width*100)/100;};
+        const rh=()=>Math.round(row.getBoundingClientRect().height*10)/10;const orig=sp.textContent;const b0=bd(),h0=rh(),out=[];
+        for(const t of ['Grandmaster 10/10','Free play \u00b7 \u2713 2400','Apprentice 10/10']){sp.textContent=t;const rr=row.getBoundingClientRect(),sr=sp.getBoundingClientRect();
+          out.push({t,fs:parseFloat(getComputedStyle(sp).fontSize),sw:sp.scrollWidth,cw:sp.clientWidth,psw:pc.scrollWidth,pcw:pc.clientWidth,psh:pc.scrollHeight,pch:pc.clientHeight,tb:Math.round(sr.bottom*10)/10,rb:Math.round(rr.bottom*10)/10,rh:rh(),bd:bd()});}
+        sp.textContent=orig;return {b0,h0,out};});
+      L.say(!!W&&W.out.length===3,tag+' TC-R550e PRECONDITION the tier line under the count is found and the three widest strings are set into it');
+      for(const w of (W?W.out:[])){
+        L.say(w.fs>=12&&w.sw<=w.cw&&w.psw<=w.pcw&&w.psh<=w.pch&&w.tb<=w.rb+0.5,tag+' TC-R550e "'+w.t+'" whole at '+w.fs+'px: width '+w.sw+' in '+w.cw+' (box '+w.psw+' in '+w.pcw+'), height '+w.psh+' in '+w.pch+', its foot '+w.tb+' inside the row\'s '+w.rb+' - no cut',w);
+        L.say(w.rh===W.h0&&w.bd===W.b0,tag+' TC-R550f "'+w.t+'" the row stays '+W.h0+' tall ('+w.rh+') and the board at top/width '+W.b0+' ('+w.bd+')',w);}}
     L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));await b.close();}
   for(const geo of ['kunal761','se'])for(const [mod,st] of BLOCK_I_EXTRA){
     const tag='TC-R440 extra '+geo+' '+mod+'.'+st;const M=require('../drive/'+mod);const b=await L.launch(L.geoOpts({geo,name:'small144x-'+geo+'-'+st,store:{ct_pool:'3'}}));
