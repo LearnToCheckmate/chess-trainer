@@ -335,8 +335,14 @@ L.run(async()=>{
         await R.states['moves-ply0'](b);
         for(let p=0;p<=33;p++){
           await R.goPly(b,p);await b.settle(450);
+          /* #554 B3 landing fallout (culprit 65bdd101, q19 C; B4's gate 169 pattern, eec1b57b): on an upright phone the best-move pill is drawn
+             only in the grade sheet, so it read absent at every ply (TC-INV-09 12 red at se, kunal730 and short375 on c4b04133). The sheet is
+             opened to read the pill and closed again before TC-INV-10's hit walk, which reads the strip as a player sees it. Off an upright
+             phone gradeSheet does nothing. What is read is unchanged. */
+          const sheetUp=await R.gradeSheet(b,true);
           const r=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-best"]');if(!e)return null;const q=e.getBoundingClientRect();
             if(q.width<1||q.height<1)return null;return {cw:e.clientWidth,sw:e.scrollWidth};});
+          if(sheetUp)await R.gradeSheet(b,false);
           if(r)seen.push(Object.assign({ply:p},r));
           // TC-INV-10 [#548 item (85); jobs/the-review-move-strip-overflows-with-no-scroller-so-a-move-chip-is-unreachable-on-main-
           // 2026-10-07, part (1)]: every move chip's PAINTED region is hittable. The chip rect is intersected with its CLIP box (the
@@ -467,7 +473,11 @@ L.run(async()=>{
                graph to take and it is not drawn there - the graph gives way to the board. Re-keyed for those two geometries only; the claim
                that the graph never sits over a reason (15c) is unchanged everywhere. */
             const rawN=fr.filter(f=>f.gRaw!=null).length,rawIns=fr.filter(f=>f.gRaw!=null&&f.xBot!=null&&f.gRaw<f.xBot-0.5).length;
-            if(L.geoIs(g,320,568)||L.geoIs(g,375,568)) L.say(graphN===0,g+' TC-R239e ply '+n+' (a one-line final reason): on this short phone the board is the full width, the reason box is one line, and the eval graph is NOT drawn in it ('+graphN+' of '+fr.length+' frames) - it gives way to the board (batch 13, FB-07)',{graphFrames:graphN,txt:last.txt});
+            /* #554 B3 landing fallout: in the grade sheet (q19 C) the reason is not in the band, so on these two short phones the band's graph
+               is drawn under the line cards where there is room (375x568: the lead's 'the graph slims to what is left'; 320x568: none). What
+               this line forbids there is the graph painted in the reason's box, which in the sheet it never is. */
+            if((L.geoIs(g,320,568)||L.geoIs(g,375,568))&&q19) L.say(ins.length===0,g+' TC-R239e ply '+n+' (a one-line final reason, in the grade sheet): on this short phone the eval graph is painted in the reason\'s box in '+ins.length+' of '+fr.length+' frames (drawn in the band in '+rawN+') - the reason is in the sheet and the graph never over it',{graphFrames:graphN,rawFrames:rawN,txt:last.txt});
+            else if(L.geoIs(g,320,568)||L.geoIs(g,375,568)) L.say(graphN===0,g+' TC-R239e ply '+n+' (a one-line final reason): on this short phone the board is the full width, the reason box is one line, and the eval graph is NOT drawn in it ('+graphN+' of '+fr.length+' frames) - it gives way to the board (batch 13, FB-07)',{graphFrames:graphN,txt:last.txt});
             /* #554 B3 landing fallout, RE-SCOPED for the grade sheet (q19 C): the reason's empty lines are in the sheet now, and the sheet is drawn
                over the band, so the graph can no longer be drawn in them - that case is gone on an upright phone. What stays is the line's
                other half: the graph IS drawn (his kunal761, measured on c4b04133 at 674..699 with the sheet closed, hit-tested on top), and the
