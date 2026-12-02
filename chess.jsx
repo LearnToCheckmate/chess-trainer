@@ -10678,8 +10678,8 @@ function AppMain(){
     if(!REV_LINE_CARDS_ON||!(engOn||revStream)||!inReview||anaMode||!review||!review.positions){setRevLines(null);return;}   /* #554 q19 C: on an upright phone the three cards show at every position, engine line on or off */
     const pos=review.positions[ply];if(!pos){setRevLines(null);return;}
     let legal=[];try{legal=getLegal(pos);}catch(e){}
-    if(!legal.length){setRevLines(null);return;}
-    const fen=toFEN(pos);const hit=revLinesCacheRef.current[fen];if(hit){setRevLines(hit);return;}
+    const fen=toFEN(pos);
+    if(!legal.length){setRevLines({fen,rows:[]});return;}   /* #554 item 63 (seat B5): a finished game has no lines, so say so ('No moves here: the game is over.') - this was null, which the cards read as 'the engine is finding it' for ever at a mate (gate 26 waited out its 15 s at rev-last-engine at every geometry) */const hit=revLinesCacheRef.current[fen];if(hit){setRevLines(hit);return;}
     let dead=false;setRevLines({fen,rows:null});
     if(!bestLinesRef.current)bestLinesRef.current=makeBestLines();
     bestLinesRef.current.ask(fen,(rows)=>{if(dead)return;if(!rows){setRevLines({fen,rows:[],failed:true});return;}
@@ -15009,7 +15009,7 @@ function AppMain(){
           {/* #337: one line: move, verdict, best move (tap shows it on the board). No text box (Kunal). */}
           {!_q19&&_gradeEls()}{/* #554 q19 C: on an upright phone the grade row and the explanation are in their sheet (rev-grade-sheet, below) */}
           {_q19&&_q19Cards()}
-          {!_q19&&engOn&&!anaMode&&revLines&&(<div data-ct="rev-lines" data-state={revLines.rows==null?'pending':(revLines.rows.length?'ready':'none')} style={{display:'flex',flexDirection:'column',gap:6,marginTop:6}}>
+          {!_q19&&engOn&&!anaMode&&revLines&&(revLines.rows==null||revLines.rows.length>0||revLines.failed) /* #554 item 63: a finished game's empty reading draws nothing here, as before (it was null) */&&(<div data-ct="rev-lines" data-state={revLines.rows==null?'pending':(revLines.rows.length?'ready':'none')} style={{display:'flex',flexDirection:'column',gap:6,marginTop:6}}>
             {/* #554 B3 card 100 (pick A): THE BEST THREE LINES AS CARDS - rank, first move, the line, the score, the idea in one sentence read off
                 the line; a tap plays it on the board and the solid triangles step it, with a note at each move. In the band, which scrolls. */}
             {revLines.rows==null&&<div data-ct="rev-lines-wait" style={{fontSize:'clamp(13px,2.8vw,14.5px)',color:'rgba(255,255,255,.62)'}}>The engine is finding the best three lines…</div>}
