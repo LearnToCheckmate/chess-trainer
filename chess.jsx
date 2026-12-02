@@ -13176,8 +13176,8 @@ function AppMain(){
             <div style={{display:'flex',alignItems:'center',gap:12,padding:'4px 2px 14px'}}>
               {cloudUser.photo?<img src={cloudUser.photo} alt="" referrerPolicy="no-referrer" style={{width:52,height:52,borderRadius:'50%',flexShrink:0,border:'2px solid rgba(var(--acr),.5)'}}/>:<span style={{fontSize:40,flexShrink:0}}>👤</span>}
               <div style={{minWidth:0}}>
-                <div style={{fontWeight:800,fontSize:'clamp(15px,3.6vw,18px)',color:'#fff',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{cloudUser.name||'Signed in'}</div>
-                {cloudUser.email&&<div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.55)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{cloudUser.email}</div>}
+                <div style={{fontWeight:800,fontSize:'clamp(15px,3.6vw,18px)',color:'#fff',lineHeight:1.25,overflowWrap:'anywhere'}}>{cloudUser.name||'Signed in'}</div>{/* #554 B4 AUD-H16 (jobs/the-account-sheet-signed-in-cuts-a-long-name-and-the-menu-hides-synced-aud-h16-2026-12-01): the name and the email WRAP, whole - a 38-letter name and a 55-letter email were cut with an ellipsis */}
+                {cloudUser.email&&<div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.55)',overflowWrap:'anywhere'}}>{cloudUser.email}</div>}
                 <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'var(--ac2)',marginTop:2}}>☁ Synced across your devices</div>
               </div>
             </div>
@@ -13400,13 +13400,15 @@ function AppMain(){
           </div>
           <div style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.58)',fontWeight:700,letterSpacing:1,textTransform:'uppercase',margin:'0 2px 5px'}}>Account</div>
           {cloudUser?(
-            <div style={{display:'flex',alignItems:'center',gap:9,padding:'9px 11px',borderRadius:11,background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)'}}>
+            <div style={{display:'flex',flexDirection:'column',gap:8,padding:'9px 11px',borderRadius:11,background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)'}}>{/* #554 B4 AUD-H16: Sign out goes UNDER the name, 44 tall, and the name and email wrap whole - beside it the button squeezed the text column until '☁ synced' was cut off the end of the email line and Sign out was 80x30 */}
+            <div style={{display:'flex',alignItems:'center',gap:9}}>
               {cloudUser.photo?<img src={cloudUser.photo} alt="" referrerPolicy="no-referrer" style={{width:32,height:32,borderRadius:'50%',flexShrink:0}}/>:<span style={{fontSize:22,flexShrink:0}}>👤</span>}
               <div style={{flex:1,minWidth:0}}>
-                <div style={{fontWeight:700,fontSize:'clamp(14px,2.8vw,14px)',color:'#fff',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{cloudUser.name||'Signed in'}</div>
-                <div style={{fontSize:'clamp(12px,2.1vw,12px)',color:'rgba(255,255,255,.58)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{cloudUser.email} · ☁ synced</div>
+                <div style={{fontWeight:700,fontSize:'clamp(14px,2.8vw,14px)',color:'#fff',lineHeight:1.25,overflowWrap:'anywhere'}}>{cloudUser.name||'Signed in'}</div>
+                <div style={{fontSize:'clamp(12px,2.1vw,12px)',color:'rgba(255,255,255,.58)',overflowWrap:'anywhere'}}>{cloudUser.email}{cloudUser.email?' · ':''}<span style={{whiteSpace:'nowrap'}}>☁ synced</span></div>
               </div>
-              <button onClick={()=>{setMenuOpen(false);setOutWipe(true);setOutAsk(true);setAcctOpen(true);}} style={{flexShrink:0,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Sign out</button>
+            </div>
+              <button onClick={()=>{setMenuOpen(false);setOutWipe(true);setOutAsk(true);setAcctOpen(true);}} style={{width:'100%',minHeight:44,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Sign out</button>
             </div>
           ):(<>
             <button onClick={cloudSignIn} disabled={!cloudAvail} className="ct-hit44" /* #550 helper app A, FMT-A-11: 40 tall; the TAP area is 44 (ct-hit44), the box unchanged because the sheet fits one screen with 1px to spare (gate 47 TC-MN-054, TC-MN-056) */ style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',padding:'11px 13px',borderRadius:11,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
