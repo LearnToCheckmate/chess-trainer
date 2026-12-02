@@ -2380,7 +2380,7 @@ OBST="$(mktemp)"; OBSG="$(mktemp)"
 "${GIT[@]}" show "$HEAD:$OBSLOGP" > "$OBST" 2>/dev/null
 "${GIT[@]}" ls-tree --name-only "$HEAD" gates/regress/ 2>/dev/null | grep -E '\.js$' | sed 's#^gates/regress/##; s#\.js$##' > "$OBSG"
 OBSOUT="$(obs_premise "$OBST" "$OBSG")"; OBSN="$(grep -c . "$OBSG")"; rm -f "$OBST" "$OBSG"
-if printf '%s\n' "$OBSOUT" | grep -q '^RECORDS'; then
+if grep -q '^RECORDS' <<<"$OBSOUT"; then
   say ""
   say "FAST GATE REFUSED - THE PREMISE IS BROKEN. A regress gate's OBSERVED reads (in $OBSLOGP) include a path this script"
   say "treats as records-only, so a records commit could change that gate's verdict:"
@@ -2388,7 +2388,7 @@ if printf '%s\n' "$OBSOUT" | grep -q '^RECORDS'; then
   say "Add it to classify() as FORCE, or retire fast mode. File a job and run FULL."
   exit 1
 fi
-if printf '%s\n' "$OBSOUT" | grep -q '^UNOBSERVED'; then
+if grep -q '^UNOBSERVED' <<<"$OBSOUT"; then
   say ""
   say "FULL SUITE REQUIRED. These regress gates at HEAD have no 'inputs observed' line in $OBSLOGP, the newest committed"
   say "    green full-suite log, so nothing records what they read:"
