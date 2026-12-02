@@ -7703,6 +7703,10 @@ function AppMain(){
      place: recorded while it is up, put back when it comes up again (before paint), and #root goes back to the top for the screen that
      replaces it, as it was when the list could not scroll. */
   const glistUp=mode==='analyze'&&review===null&&!homeScreen;const glistPlaceRef=useRef(0);
+  /* #554 B4 AUD-L20: Online puzzles opens at the top of the page. The Online button sits below the fold on the roadmap, so #root arrived
+     scrolled (65 at 320x568) and, with the column now holding the board's slot while the puzzle loads, stayed scrolled - the header and the
+     board 65 higher than the same screen reached with the page at rest. */
+  useLayoutEffect(()=>{if(mode!=='puzzle'||pzView!=='online')return;const R=document.getElementById('root');if(R)R.scrollTop=0;},[mode,pzView]);
   useLayoutEffect(()=>{if(!glistUp)return;const root=document.getElementById('root');if(!root)return;
     root.scrollTop=glistPlaceRef.current||0;const on=()=>{const g=glistRef.current;if(g&&g.isConnected&&g.getBoundingClientRect().height>0)glistPlaceRef.current=root.scrollTop;};   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */root.addEventListener('scroll',on,{passive:true});
     return ()=>{root.removeEventListener('scroll',on);root.scrollTop=0;};},[glistUp]);
@@ -15754,7 +15758,22 @@ function AppMain(){
             <button key={v} onClick={()=>{pzDiffRef.current=v;setPzDiff(v);showPackIdx(pzPack,pzPackIdx);}} style={{flex:1,fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:700,padding:'6px 3px',borderRadius:8,cursor:'pointer',border:'1px solid '+(pzDiff===v?'rgba(110,168,254,.5)':'rgba(255,255,255,.14)'),background:pzDiff===v?'rgba(110,168,254,.22)':'rgba(255,255,255,.05)',color:pzDiff===v?'#cfe0ff':'rgba(255,255,255,.7)'}}>{lbl}</button>
           ))}
         </div>)}
-        {pzOErr&&(<div style={{width:'100%',fontSize:'clamp(13.5px,2.3vw,13.5px)',fontWeight:600,color:'#ec9a90',lineHeight:1.5,background:'rgba(236,154,144,.08)',border:'1px solid rgba(236,154,144,.25)',borderRadius:12,padding:'9px 11px'}}>{pzOErr}</div>)}
+        {pzOErr&&(p||_drill)&&(<div style={{width:'100%',fontSize:'clamp(13.5px,2.3vw,13.5px)',fontWeight:600,color:'#ec9a90',lineHeight:1.5,background:'rgba(236,154,144,.08)',border:'1px solid rgba(236,154,144,.25)',borderRadius:12,padding:'9px 11px'}}>{pzOErr}</div>)}
+        {!p&&!_drill&&(<>{/* #554 seat B4, AUD-L20 (jobs/online-puzzles-offline-leaves-a-blank-page-under-the-message-aud-l20-2026-12-01; the lead's option (a),
+            "the board must never jump"): with no puzzle up (offline, a failed load, or still loading) this column holds the SAME boxes it holds
+            with one: the info line, a goal card of the same make (its goal line and its two chips drawn invisible, the message written over it),
+            the board's slot (pz-board-slot, an empty outline at SQ) and the bottom rows (pz-bottom: Hint, Show and Reset switched off, New daily live as the retry). So the board lands in the
+            outline's box when a puzzle arrives. KNOWN LIMIT: the stand-in goal is the longest goal the Lichess loader writes ('Black to move: win the
+            position'); a shorter real goal that fits one line where the stand-in took two makes the card one line shorter and the board rises by it. */}
+          <div aria-hidden="true" style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:600,textAlign:'center',visibility:'hidden'}}>{'\u00a0'}</div>
+          <div data-ct="pz-goal-slot" style={{position:'relative',width:'100%',background:pzOErr?'rgba(236,154,144,.08)':'rgba(110,168,254,.1)',border:'1px solid '+(pzOErr?'rgba(236,154,144,.25)':'rgba(110,168,254,.3)'),borderRadius:12,padding:(!wide&&vp.h<700)?'9px 12px':'12px 14px',boxSizing:'border-box'}}>
+            <div aria-hidden="true" style={{visibility:'hidden'}}>
+              <div style={{fontSize:'clamp(15px,3.8vw,17px)',fontWeight:800,marginBottom:6}}>{'\ud83c\udfaf Black to move: win the position'}</div>{/* the longest goal _lichessObj writes, so the stand-in wraps where the real one does (two lines at 320 wide) */}
+              <div style={{display:'flex',gap:6}}><span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:700,border:'1px solid transparent',borderRadius:20,padding:'2px 9px'}}>{'\u00a0'}</span></div>
+            </div>
+            {(pzOErr||pzOLoading)&&(<div role={pzOErr?'alert':'status'} className="scroll" style={{position:'absolute',inset:0,padding:(!wide&&vp.h<700)?'7px 12px':'10px 14px',overflowY:'auto',display:'flex',alignItems:'center',fontSize:'clamp(13.5px,2.3vw,13.5px)',fontWeight:600,lineHeight:1.4,color:pzOErr?'#ec9a90':'rgba(255,255,255,.62)'}}>{pzOErr||'Loading the daily puzzle\u2026'}</div>)}
+          </div>
+        </>)}
         {!pzOErr&&pzOInfo&&p&&(<div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.55)',fontWeight:600,textAlign:'center'}}>{pzOInfo}</div>)}
         {p&&(<>
           {/* THE VERDICT AND THE HINT FLOAT OVER THE GOAL CARD AND ADD NOTHING TO THE LAYOUT [#547, item (48);
@@ -15783,8 +15802,8 @@ function AppMain(){
           </div>
         </>)}
       </div>);})()}
-      {mode==='puzzle'&&pzView==='online'&&(()=>{const p=(curPuz&&curPuz.ext)?curPuz:null;const bw=Math.min(vw-8,440);return(p&&(
-      <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':8 /* #550 a8: in the sideways rail the buttons sit at its foot */,width:bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:8}}>
+      {mode==='puzzle'&&pzView==='online'&&(()=>{const p=(curPuz&&curPuz.ext)?curPuz:null;const bw=Math.min(vw-8,440);return((p||!mistakeMode)&&(
+      <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':8 /* #550 a8: in the sideways rail the buttons sit at its foot */,width:bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:8 /* #554 B4 AUD-L20: with no puzzle up the rows are still drawn - Hint, Show and Reset switched off (nothing to hint), 'New daily' live as the retry - so the board's slot above is the board's own and the page under the message is not blank */}}>
         {/* #547 item (80), jobs/drill-solved-board-jumps-bottom-row-collapse: this row UNMOUNTED on a solve, pz-bottom lost
             its height and the centring spacers re-laid the stack, so the board jumped at the moment of the find. It now keeps
             its box (visibility:hidden, and inert to taps and focus) once solved, so nothing in the column changes height. */}
@@ -15830,7 +15849,7 @@ function AppMain(){
             <RowBtn ct="drill-next" label="Next card" onClick={nextOnline}><NavTri dir="right"/></RowBtn>
           </div>);})():(<>
         <div style={{position:'relative'}}>
-        {(<div aria-hidden={puzSolved||undefined} style={{display:'flex',gap:7,flexWrap:'wrap',justifyContent:'center',visibility:puzSolved?'hidden':'visible',pointerEvents:puzSolved?'none':'auto'}}>
+        {(<div aria-hidden={(p&&puzSolved)||undefined} aria-disabled={!p||undefined} style={{display:'flex',gap:7,flexWrap:'wrap',justifyContent:'center',visibility:(p&&puzSolved)?'hidden':'visible',pointerEvents:(!p||puzSolved)?'none':'auto',...(!p?{opacity:.42}:null)}}>
           <button onClick={()=>setPuzMsg('💡 '+pzText(p).hint)} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>💡 Hint</button>
           <button onClick={()=>{setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>👁 Show move</button>
           <button onClick={()=>loadExternal(curPuz)} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>↺ Reset</button>
@@ -15847,7 +15866,7 @@ function AppMain(){
               one must never become an exit again. hasPrev is the cheap index test rather than a scan of every
               earlier card: on card 1 it is false and the button is inert, and if some earlier row is unplayable
               drillStep simply finds nothing and does nothing, which is the same outcome the scan would reach. */}
-          {mistakeMode?(()=>{const _hp=drillPosRef.current>0;return(<button onClick={()=>{if(_hp)prevMistake();}} disabled={!_hp} aria-disabled={!_hp} data-ct="drill-prev" style={{...navBtn(false),opacity:_hp?1:.42,cursor:_hp?'pointer':'default'}}>‹ Prev</button>);})():(p.url&&(<a href={p.url} target="_blank" rel="noopener noreferrer" style={{...navBtn(false),textDecoration:'none'}}>↗ Lichess</a>))}
+          {mistakeMode?(()=>{const _hp=drillPosRef.current>0;return(<button onClick={()=>{if(_hp)prevMistake();}} disabled={!_hp} aria-disabled={!_hp} data-ct="drill-prev" style={{...navBtn(false),opacity:_hp?1:.42,cursor:_hp?'pointer':'default'}}>‹ Prev</button>);})():(p&&p.url&&(<a href={p.url} target="_blank" rel="noopener noreferrer" style={{...navBtn(false),textDecoration:'none'}}>↗ Lichess</a>))}
           <button onClick={nextOnline} data-ct={mistakeMode?'drill-next':undefined} style={navBtn(puzSolved)}>{mistakeMode?'Next ›':(pzPack?'Next ›':'New daily ›')}</button>
         </div>
         </>)}
@@ -16319,6 +16338,8 @@ function AppMain(){
         // rather than a black band, the two players fill it, the way chess.com does.
         const _showBars=(mode==='play'&&!(opponent==='online'&&!_og))||(inReview&&revCompact&&reviewView!=='summary');
         const _board=(<>
+      {mode==='puzzle'&&pzView==='online'&&!mistakeMode&&!(curPuz&&curPuz.ext)&&(<div data-ct="pz-board-slot" aria-hidden="true" style={{display:'flex',justifyContent:'center',order:wide?0:(pzLow?2:0),minHeight:0,marginTop:(pzLow&&!wide?10:0)}}>{/* #554 B4 AUD-L20: the board's slot with no puzzle up - an empty outline at the board's size, where the board lands (see pz-goal-slot) */}
+        <div style={{width:SQ*8,height:SQ*8,boxSizing:'border-box',borderRadius:4,border:'1px dashed rgba(255,255,255,.14)',background:'rgba(255,255,255,.025)'}}/></div>)}
       {showBoard&&(()=>{const lab=Math.max(9,Math.round(SQ*0.26));const cc=(light)=>light?TH.dark:TH.light;return(
       <div style={{display:'flex',flexDirection:'column',alignItems:revHead?'center':'flex-start' /* batch 13: under the full-width header a board the height has capped sits centred, not flush left */,justifyContent:_edge?'flex-start':'center',order:wide?0:(pzLow?2:0),flex:revStream?'0 0 auto':((!wide&&((inReview&&revCompact)||(mode==='play'&&!_psLay)))?'1 1 auto':undefined) /* #550 a21: in the streamlined review the slack goes to the explanation (rev-compact), so the strip stays straight under the board */,minHeight:0,marginTop:(pzLow&&!wide?10:0)}}>
         {revHead&&reviewView!=='summary'&&(()=>{const _hs={...TOP_BTN,fontWeight:800};   /* #550 FMT-B-03: the standard corner button (was 44x40 radius 10) */return(
