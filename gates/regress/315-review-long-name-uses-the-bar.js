@@ -1,0 +1,65 @@
+'use strict';
+// gates/regress/315-review-long-name-uses-the-bar.js - A LONG PLAYER NAME IN REVIEW IS WHOLE WHERE THE BAR HAS ROOM, AND CUT (AT ITS SMALLEST
+// STEP, WITH AN ELLIPSIS) ONLY WHERE IT HAS NONE. AUD-R05, jobs/the-review-top-player-name-is-cut-while-its-bar-has-room-aud-r05-2026-12-01,
+// #554 seat B5. TC-R566a..f.
+// THE DEFECT, MEASURED ON b413437a's TREE BEFORE (6464ef4c's bundle de6b994922db, the same bar): the Opera game with Black pasted as
+// 'Duke Karl of Brunswick / Count Isouard' needs 309px at 14px; the top bar showed 276 of it at kunal761, 218 at kunal730, 163 at 320x568 and
+// 184 at 375x568, always with an ellipsis, while the bar's second line (the captured pieces, 311 / 253 / 198 / 219 wide) used 0-102px. The
+// rating (28.9px) sat beside the name on the first line. THE FIX: in the upright Review the rating moves to the END of the captured-pieces
+// line, and the name steps down from its size (clamp(14px,3.2vw,16px)) one pixel at a time to 14 at the least before the ellipsis may cut it.
+// The bars keep their heights and the board does not move.
+// WHAT IT READS: the bundle under test (CT_APP), the Opera game with that pasted Black name, the moves view at plies 0, 16 and 31, at
+// kunal761, kunal730, 320x568 (se) and 375x568 (short375). Black is the top bar and White the bottom one.
+//  TC-R566a at kunal761 (his phone) the long name is WHOLE (scrollWidth <= clientWidth) in the top bar at every ply.
+//  TC-R566b at kunal730, 320x568 and 375x568, where the name's line is narrower than the name even with the rating gone (253, 198 and 219
+//           against 309 needed: at kunal730 the top bar also holds back and the menu), the name IS cut (so the case is not vacuous) and only
+//           at its smallest step: font 14px, text-overflow ellipsis.
+//  TC-R566c each bar's rating is on its captured-pieces line, uncut, inside the bar and the screen, and clear of the pieces and the +N count.
+//  TC-R566d the bars keep their heights and the board its width and top - the figures of the tree before, read from de6b994922db.
+//  TC-R566e the name is whole wherever it fits: the bottom bar's short White name ('Jsmiller1112') is whole at its full step.
+//  TC-R566f zero app errors.
+// KNOW ITS LIMIT: clamp(14px,3.2vw,16px) is already 14 at every width under 438, so on a phone the step-down has nothing to do and TC-R566b
+// passes on the tree before too (it pins that the cut, where it stays, is at 14 with an ellipsis). What moves a phone is the rating.
+// CONTROL-RECORD: b413437a 2026-12-02 total=29 red=9 scope=trial:0a3f1d3fcd5b how=#554 AUD-R05 (seat B5): b413437a's chess.jsx, before the change (the rating on the name's line) - TC-R566a red at kunal761 (276 of 309 shown) and TC-R566c red for both bars at all four geometries (the rating on the name line); TC-R566b, d, e and f green
+const L=require('../lib');const R=require('../drive/review');
+const LONG='Duke Karl of Brunswick / Count Isouard';
+// the tree before's figures, read from de6b994922db (6464ef4c's chess.jsx; b413437a's bar is the same): bar heights top/bottom and the board
+const BEFORE={kunal761:{bt:46,bb:46,w:375,top:118},kunal730:{bt:46,bb:46,w:375,top:72},se:{bt:32,bb:32,w:320,top:58},short375:{bt:32,bb:32,w:341,top:58}};
+const read=(b)=>b.page.evaluate(()=>{
+  const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];const gr=g&&g.getBoundingClientRect();
+  const bar=(k)=>{const e=document.querySelector('[data-ct="pbar-'+k+'"]');if(!e)return null;const br=e.getBoundingClientRect();
+    const nm=[...e.querySelectorAll('span')].find(s=>s.children.length===0&&/Duke|Karl|Jsmiller/.test(s.textContent||''));
+    const ra=e.querySelector('[data-ct^="pbar-rating-"]');const tk=e.querySelector('[data-ct^="pbar-taken-"]');
+    const rr=ra&&ra.getBoundingClientRect();const tkr=tk&&tk.getBoundingClientRect();
+    const others=tk?[...tk.children].filter(c=>c!==ra).map(c=>c.getBoundingClientRect().right):[];
+    return {h:Math.round(br.height*10)/10,l:br.left,r:br.right,t:br.top,b:br.bottom,
+      name:nm?{txt:nm.textContent,cw:nm.clientWidth,sw:nm.scrollWidth,fs:parseFloat(getComputedStyle(nm).fontSize),to:getComputedStyle(nm).textOverflow}:null,
+      rating:ra?{txt:(ra.textContent||'').trim(),inTaken:!!(tk&&tk.contains(ra)),cw:ra.clientWidth,sw:ra.scrollWidth,l:rr.left,r:rr.right,t:rr.top,b:rr.bottom,
+        tkl:tkr&&tkr.left,tkr:tkr&&tkr.right,otherR:others.length?Math.max(...others):null}:null};};
+  return {top:bar('top'),bottom:bar('bottom'),board:gr?{w:+gr.width.toFixed(1),top:+gr.top.toFixed(1)}:null,vw:innerWidth,vh:innerHeight};});
+L.run(async()=>{
+  for(const geo of ['kunal761','kunal730','se','short375']){
+    R.operaBlack(LONG);
+    const b=await L.launch(L.geoOpts({geo,store:R.SEED,name:'g315-'+geo}));await b.open();let ok=true;const rs=[];
+    try{await R.ensureReview(b,'opera');await R.startReview(b);}catch(e){ok=false;L.note(geo+': review not reached: '+String(e).slice(0,120));}
+    if(ok)for(const ply of [0,16,31]){try{await R.goPly(b,ply);await b.settle(500);const r=await read(b);r.ply=ply;rs.push(r);}catch(e){L.note(geo+' ply '+ply+': '+String(e).slice(0,120));}}
+    const nm=rs.map(r=>r.top&&r.top.name);const fig=rs.map(r=>r.top&&r.top.name&&(r.top.name.cw+'/'+r.top.name.sw+'@'+r.top.name.fs)).join(', ');
+    L.say(rs.length===3&&nm.every(n=>n&&n.txt===LONG),'TC-R566 '+geo+': the top bar carries the pasted long name at plies 0, 16 and 31 ('+rs.length+' read)');
+    if(geo==='kunal761')
+      L.say(rs.length===3&&nm.every(n=>n&&n.sw<=n.cw),'TC-R566a '+geo+': the long name is whole in the top bar at every ply (shown/needed@px: '+fig+')');
+    else
+      L.say(rs.length===3&&nm.every(n=>n&&n.sw>n.cw&&n.fs===14&&n.to==='ellipsis'),'TC-R566b '+geo+': the name is cut only at its smallest step, 14px with an ellipsis (shown/needed@px: '+fig+')');
+    for(const side of ['top','bottom']){
+      const ra=rs.map(r=>r[side]&&r[side].rating);
+      const good=(r,a)=>!!a&&a.inTaken&&/^\d{3,4}$/.test(a.txt)&&a.sw<=a.cw&&a.l>=r[side].l-0.5&&a.r<=r[side].r+0.5&&a.t>=r[side].t-0.5&&a.b<=r[side].b+0.5&&a.l>=0&&a.r<=r.vw+0.5&&a.b<=r.vh+0.5&&(a.otherR==null||a.l>=a.otherR+0.5);
+      L.say(rs.length===3&&rs.every((r,k)=>good(r,ra[k])),'TC-R566c '+geo+' '+side+': the rating sits on the captured-pieces line, uncut, inside the bar and the screen, clear of the pieces ('+ra.map(a=>a&&(a.txt+(a.inTaken?' on the pieces line':' on the name line')+' '+Math.round(a.l)+'-'+Math.round(a.r)+(a.otherR!=null?' after '+Math.round(a.otherR):''))).join('; ')+')');
+    }
+    const B=BEFORE[geo];
+    L.say(rs.length===3&&rs.every(r=>r.top&&r.bottom&&Math.abs(r.top.h-B.bt)<0.6&&Math.abs(r.bottom.h-B.bb)<0.6&&r.board&&Math.abs(r.board.w-B.w)<0.6&&(B.top==null||Math.abs(r.board.top-B.top)<0.6)),
+      'TC-R566d '+geo+': the bars keep their heights ('+B.bt+'/'+B.bb+') and the board its place ('+B.w+' wide'+(B.top!=null?' at '+B.top:'')+') - read '+rs.map(r=>(r.top&&r.top.h)+'/'+(r.bottom&&r.bottom.h)+' '+(r.board&&(r.board.w+'@'+r.board.top))).join(', '));
+    const wn=rs.map(r=>r.bottom&&r.bottom.name);
+    L.say(rs.length===3&&wn.every(n=>n&&n.sw<=n.cw&&n.fs===Math.max(14,Math.min(16,rs[0].vw*0.032))),'TC-R566e '+geo+': a name that fits stays whole at its full step ('+wn.map(n=>n&&(n.txt+' '+n.cw+'/'+n.sw+'@'+n.fs)).join(', ')+')');
+    L.say(b.errs.length===0,'TC-R566f '+geo+': zero app errors',b.errs.slice(0,3));
+    R.operaBlack(null);await b.close();
+  }
+},'315-review-long-name-uses-the-bar');
