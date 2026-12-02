@@ -16,6 +16,8 @@
 //  TC-R568b the note never runs past the panel it sits in, and the footer stays where it was at ply 0.
 //  TC-R568c the note takes the slack: at kunal761 every one of the three notes is whole in its box (no scroll); at 320x568 the note is either
 //           whole or has grown to within one line of the panel's bottom (no free line left under it).
+// ON THE REAL TREE: 31 pass, 0 fail on trial 96af7bbac735 (chess.jsx 7fe2ad468dbf, commit 83214ad7), 2 Dec 2026 about 1:40am ET.
+// CONTROL-RECORD: 83214ad7 2026-12-02 total=31 red=6 scope=trial:7293578284de how=#554 seat B4 AUD-L13: THE TREE BEFORE (b1da3885's chess.jsx, a28bed9cd4a4) - TC-R568c red for all three notes at kunal761 and 320x568 (134, 96 and 96 of text in a 57 window with 126 and 35 free under the note); TC-R568a and b green on both trees (the board and the foot did not move before either - the line that would catch a fix that costs the board)
 const L=require('../lib');const LS=require('../drive/lesson');
 const ST=[['longnote',b=>LS.states.longnote(b)],['gambit-demo-end',b=>LS.states['gambit-demo-end'](b)],['endgame-demo-end',b=>LS.states['endgame-demo-end'](b)]];
 const read=(b)=>b.page.evaluate(()=>{const R=e=>{const q=e.getBoundingClientRect();return {t:+q.top.toFixed(1),b:+q.bottom.toFixed(1),l:+q.left.toFixed(1),w:+q.width.toFixed(1)};};
