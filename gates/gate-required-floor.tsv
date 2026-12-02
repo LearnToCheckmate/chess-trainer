@@ -177,3 +177,4 @@
 238	237	raise	2026-12-01	554	build__1796085192000	#554 item 84 (TC-R536a..f): moves shown on screen print a piece icon in place of the letter; the copy keeps the letters and still reads as a game	-	29afd3d0c672
 239	238	raise	2026-12-01	554	build__1796085192000	gate 305: built-in review labels past the 9.9 cap (item 31)	-	c7ef04128ef9
 240	239	raise	2026-12-01	554	build__1796085192000	gate 306: card 100's q19 C cards (gate 297 as re-keyed to C, restored under a new number; card 100 back on, orchestrator-B15-CARD-100-IS-NOT-BRILLIANT-2026-12-01)	-	187787a55720
+241	240	raise	2026-12-02	554	build__1796085192000	gate 307: audit leftovers R15 H19 L14 (item 48)	-	a6712c713543

@@ -37,6 +37,9 @@ const ST={
  'cpu-resigned':['kunal761',async b=>{await P.states['cpu-resigned'](b);}],
  'setup-land':['w761h375',async b=>{await P.states['setup'](b);}],
  'home-land':['w761h375',async b=>{await H.states['home'](b);}],
+ 'drill-from-review':['kunal761',async b=>{await b.page.evaluate(()=>{const C=(f,u)=>({fen:f,uci:u,label:'Mistake',played:'Kf1',ts:1,last:null,wc:{g:'Mistake',drop:15,v:1}});localStorage.setItem('ct_mymistakes',JSON.stringify([C('6k1/5ppp/8/3q3R/8/8/5PPP/3R2K1 w - - 0 1','d1d5'),C('6k1/5ppp/8/3q4/8/8/5PPP/3R2K1 w - - 0 1','d1d5'),C('6k1/5ppp/8/8/3q4/8/5PPP/3R2K1 w - - 0 1','d1d4')]));});await b.open();await b.tapCt('tile-ic-analyze');await b.settle(600);await b.tapText(/^Practice your mistakes/);await b.settle(1500);}],
+ 'review-list-drillcard':['kunal761',async b=>{await b.page.evaluate(()=>{const C=(f,u)=>({fen:f,uci:u,label:'Mistake',played:'Kf1',ts:1,last:null,wc:{g:'Mistake',drop:15,v:1}});localStorage.setItem('ct_mymistakes',JSON.stringify([C('6k1/5ppp/8/3q3R/8/8/5PPP/3R2K1 w - - 0 1','d1d5'),C('6k1/5ppp/8/3q4/8/8/5PPP/3R2K1 w - - 0 1','d1d5'),C('6k1/5ppp/8/8/3q4/8/5PPP/3R2K1 w - - 0 1','d1d4')]));});await b.open();await b.tapCt('tile-ic-analyze');await b.settle(1200);}],
+ 'online-puzzles':['kunal761',async b=>{await PZ.states['roadmap-bottom'](b);await b.tapText(/Online puzzles/);await b.settle(2500);}],
 };
 L.run(async()=>{const pick=(process.env.ST||Object.keys(ST).join(',')).split(',');
  for(const k of pick){const [geo,fn]=ST[k];const b=await L.launch({geo,name:'aud-'+k,store:{ct_pool:'3'}});await b.open();let err=null,d=null;
