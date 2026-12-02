@@ -61,7 +61,11 @@ const read=(b)=>b.page.evaluate(()=>{
     if(h){hidden.push({t:label,in:(h.closest('[data-ct]')||{}).getAttribute?h.closest('[data-ct]').getAttribute('data-ct'):null});continue;}
     n++;const c=clipOf(el);const over=Math.max(c.t-q.top,q.bottom-c.b,c.l-q.left,q.right-c.r);
     if(over>0.5)cut.push(label+' '+over.toFixed(1)+'px ['+q.top.toFixed(1)+','+q.bottom.toFixed(1)+'] in ['+c.t.toFixed(1)+','+c.b.toFixed(1)+']');}
-  const btnY=(re)=>{const e=[...rail.querySelectorAll('button')].find(x=>painted(x)&&re.test((x.innerText||'').replace(/[^A-Za-z ]/g,'').trim()));return e?+e.getBoundingClientRect().top.toFixed(1):null;};
+  // RE-KEYED [#554 B3 landing fallout, culprit 4d692dcc - item 59, his q1 pick A]: the sideways game-over four are icon-only RowBtns
+  // now, their names in aria-label (land-review, land-rematch, land-newgame, land-more), so a read by painted words found none of them and
+  // TC-R431 compared four nulls. Read the aria-label first and the words second (B4's gate 47 pattern, 7186b6e5); a button absent
+  // by both is still null, and null is red below.
+  const btnY=(re)=>{const e=[...rail.querySelectorAll('button')].find(x=>painted(x)&&(re.test((x.getAttribute('aria-label')||'').trim())||re.test((x.innerText||'').replace(/[^A-Za-z ]/g,'').trim())));return e?+e.getBoundingClientRect().top.toFixed(1):null;};
   // the move list in the rail, whichever the tree draws: Option A's one-line strip, or the older moves panel
   const ml=[...rail.querySelectorAll('[data-ct="play-moverow"],[data-ct="moves-panel"]')].find(e=>painted(e)&&!hiddenOnPurpose(e))||null;let strip=null;
   if(ml){const r=ml.getBoundingClientRect();const c=clipOf(ml);strip={ct:ml.getAttribute('data-ct'),top:+r.top.toFixed(1),bot:+r.bottom.toFixed(1),clip:[+c.t.toFixed(1),+c.b.toFixed(1)],inClip:r.top>=c.t-0.5&&r.bottom<=c.b+0.5,moves:(ml.innerText.match(/[KQRBN]?[a-h]?x?[a-h][1-8]/g)||[]).length};}
