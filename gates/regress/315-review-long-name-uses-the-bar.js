@@ -16,7 +16,7 @@
 //           at its smallest step: font 14px, text-overflow ellipsis.
 //  TC-R566c each bar's rating is on its captured-pieces line, uncut, inside the bar and the screen, and clear of the pieces and the +N count.
 //  TC-R566d the bars keep their heights and the board its width and top - the figures of the tree before, read from de6b994922db.
-//  TC-R566e the name is whole wherever it fits: the bottom bar's short White name ('Jsmiller1112') is whole at its full step.
+//  TC-R566e a name that fits is whole at its full step: the bottom bar's short White name ('Jsmiller1112').
 //  TC-R566f zero app errors.
 // KNOW ITS LIMIT: clamp(14px,3.2vw,16px) is already 14 at every width under 438, so on a phone the step-down has nothing to do and TC-R566b
 // passes on the tree before too (it pins that the cut, where it stays, is at 14 with an ellipsis). What moves a phone is the rating.
