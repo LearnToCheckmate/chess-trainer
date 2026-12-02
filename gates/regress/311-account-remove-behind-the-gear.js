@@ -26,9 +26,9 @@
 //  h  Done closes the sheet; Escape closes it too.
 // KNOW ITS LIMIT: headless Chromium; the board is not on this screen and is not read. The other-device removal is the existing SYN-04
 // tombstone (acctForget's syncMark), not re-tested here; the sentence saying so is.
-// CONTROL-RECORD: 648d31f4 2026-12-02 total=76 red=63 scope=trial:d741002ebec5 how=#554 B2 AUD-R11: the tree before (lead 19573495's chess.jsx: the x on every chip, no gear, no sheet) - TC-R562a (Remove jsmiller1112 and Remove kunal2023 on screen, a second button in each chip) and every c..h line red at kunal761, 320x568 and 390x844; b and the chip denominator green; the fix 76/0 on trial 3ccafa39ed9b
-// CONTROL-RECORD: 648d31f4 2026-12-02 total=76 red=24 scope=trial:1947486508c5 how=#554 B2 AUD-R11 break: the sheet's Remove calls acctForget at once (no question) - TC-R562e x4, f, g x3 red at all three sizes
-// CONTROL-RECORD: 648d31f4 2026-12-02 total=76 red=3 scope=trial:af1d67f7eae1 how=#554 B2 AUD-R11 break: the gear's 44-tall hit area (acct-gear-hit) removed - TC-R562c target 44x30, 5 of 9 points, red at all three sizes
+// CONTROL-RECORD: 4f01e6c9 2026-12-02 total=79 red=66 scope=trial:d741002ebec5 how=#554 B2 AUD-R11: the tree before (lead 19573495's chess.jsx: the x on every chip, no gear, no sheet) - TC-R562a (Remove jsmiller1112 and Remove kunal2023 on screen, a second button in each chip) and every c..h line red at kunal761, 320x568 and 390x844; b and the chip denominator green; the fix 79/0 on trial 1544930102db
+// CONTROL-RECORD: 4f01e6c9 2026-12-02 total=79 red=24 scope=trial:991bf98fd1f4 how=#554 B2 AUD-R11 break: the sheet's Remove calls acctForget at once (no question) - TC-R562e x4, f, g x3 red at all three sizes
+// CONTROL-RECORD: 4f01e6c9 2026-12-02 total=79 red=1 scope=trial:98063f740aed how=#554 B2 AUD-R11 break: ct-hit44 taken off the gear - TC-R562c at 320x568 (drawn 44x36, 7 of 9 points; at 44 tall elsewhere the drawing is the target)
 const L=require('../lib');
 const GEOS=(process.env.CT_G311_GEOS||'kunal761,se,390').split(',');
 const MOVES='1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 1-0';
