@@ -22,6 +22,8 @@
 //           on screen, not overlapping, 6 apart; under 364 in the explanation box's corner with its 44 tap ending above the bottom row - and its
 //           centre takes the tap (hit test).
 //  TC-R540b the default is the words: before any tap the reason is painted and no eval graph sits inside its box.
+//           [#554 B2: b, c and d are read as what is PAINTED, by hit test across the reason box - see paint() - since the grade sheet of his
+//           q19 C covered the band graph, which c's rect overlap had taken for a graph in the box; the sheet now draws its own (rev-why-graph-plot).]
 //  TC-R540c one tap shows the graph in the box: the reason is hidden and the eval graph is drawn with its top inside the reason's box; the
 //           tap does not jump the review (the same ply, the board's rect unmoved to 0.6px).
 //  TC-R540d another tap shows the words again: the reason painted, no graph in its box, still the same ply.
@@ -54,7 +56,17 @@ L.run(async()=>{
           return {txt:tx?(tx.textContent||'').trim():'',pend:!!tx&&tx.getAttribute('data-pending')==='1',vis:tx?getComputedStyle(tx).visibility:null,tx:txr,why:RC(w),graph:grr,
             graphInBox:!!(grr&&txr&&grr.t<txr.b-0.5&&grr.b>txr.t+0.5),row:bs,gap:row?parseFloat(getComputedStyle(row).columnGap||getComputedStyle(row).gap)||0:null,rowR:RC(row),
             btn:br,btnInRow:!!(btn&&row&&row.contains(btn)),btnInWhy:!!(btn&&w&&(w.contains(btn)||(br&&br.t>=RC(w).t-0.5&&br.b<=RC(w).b+0.5))),hit,
-            label:btn?btn.getAttribute('aria-label'):null,board:board(),ply:count(),vw:innerWidth};};
+            label:btn?btn.getAttribute('aria-label'):null,board:board(),ply:count(),vw:innerWidth,...paint(tx)};};
+        /* #554 B2 (gate 299 re-key, the lead's call (i)): what is PAINTED in the reason box, by hit test - six points across it, each counted as
+           landing in a graph (an svg inside eval-graph or rev-why-graph-plot) or in the words (rev-why-txt). A rect overlap cannot tell a graph in
+           the box from one BEHIND the opaque grade sheet; that is how c passed at 375x761 on a box that showed nothing. bandHit: what the band
+           graph's centre hit-tests to, so the band's graph and the box's graph stay told apart. The points stop at 70% across, clear of the
+           graph button that sits in the box's corner under 364 wide. */
+        const paint=(tx)=>{const out={pG:0,pW:0,pts:0,bandHit:null,sheet:!!document.querySelector('[data-ct="rev-grade-sheet"]')};
+          if(tx){const q=tx.getBoundingClientRect();if(q.width>2&&q.height>2)for(const fx of [0.1,0.4,0.7])for(const fy of [0.25,0.75]){const h=document.elementFromPoint(q.left+q.width*fx,q.top+q.height*fy);out.pts++;
+            if(h&&h.closest('svg')&&h.closest('[data-ct="eval-graph"],[data-ct="rev-why-graph-plot"]'))out.pG++;else if(h&&h.closest('[data-ct="rev-why-txt"]'))out.pW++;}}
+          const bg=document.querySelector('[data-ct="rev-graph-band"] [data-ct="eval-graph"]');if(bg){const q=bg.getBoundingClientRect();if(q.width>2&&q.height>2){const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);const c=h&&h.closest('[data-ct]');out.bandHit=c?c.getAttribute('data-ct'):(h?h.tagName:null);}}
+          return out;};
         const before=snap();
         const s=document.querySelectorAll('[data-mstrip] span[style*="cursor: pointer"]');if(!s.length||n>s.length)throw new Error('ply '+n+' is past the strip ('+s.length+' moves)');
         s[n-1].click();await raf();await raf();
@@ -78,10 +90,12 @@ L.run(async()=>{
         tag+'TC-R540a the graph button is on the bottom row: seven buttons, each 44 or more, on screen, apart, 6 between, and it takes the tap ('+bs.map(x=>x.lab.split(' ')[0]+' '+x.w).join(', ')+'; gap '+s0.gap+')',{row:bs,gap:s0.gap,hit:s0.hit});}
     else L.say(!!s0.btn&&!s0.btnInRow&&s0.btnInWhy&&s0.btn.w>=44-0.05&&s0.btn.h>=44-0.05&&s0.btn.r<=s0.vw+0.5&&s0.hit&&!!s0.rowR&&s0.btn.b<=s0.rowR.t+0.5&&s0.row.length===6,
         tag+'TC-R540a under 364 the graph button sits in the explanation box\'s corner, 44 or more, on screen, takes the tap, its tap area ends above the bottom row, and the row stays six',{btn:s0.btn,why:s0.why,rowTop:s0.rowR&&s0.rowR.t,hit:s0.hit,row:s0.row.length});
-    L.say(s0.vis==='visible'&&!s0.graphInBox,tag+'TC-R540b the default is the words: the coming reason is painted and no eval graph sits in its box',{vis:s0.vis,graph:s0.graph,tx:s0.tx});
+    L.say(s0.vis==='visible'&&s0.pts===6&&s0.pW===6&&s0.pG===0,tag+'TC-R540b the default is the words: all six points across the reason box hit the painted words and none a graph ('+s0.pW+' words, '+s0.pG+' graph of '+s0.pts+')',{vis:s0.vis,pW:s0.pW,pG:s0.pG,tx:s0.tx});
+    if(s0.sheet&&s0.bandHit)L.say(s0.bandHit!=='eval-graph',tag+'TC-R540b and the band graph under the grade sheet is not what shows: its centre hit-tests to '+s0.bandHit+', not to the graph',{bandHit:s0.bandHit});
+    else L.note(tag+'TC-R540b band-graph check NOT CHECKED here: '+(s0.sheet?'no band graph is drawn (no room)':'no grade sheet on this screen'));
     const still=(a)=>a.ply===PLY&&a.board&&s0.board&&Math.abs(a.board.t-s0.board.t)<=0.6&&Math.abs(a.board.w-s0.board.w)<=0.6;
-    L.say(s1.vis==='hidden'&&s1.graphInBox&&still(s1),tag+'TC-R540c one tap shows the graph in the reason\'s box (the words hidden) and does not jump the review',{vis:s1.vis,graph:s1.graph,tx:s1.tx,ply:s1.ply,board:s1.board});
-    L.say(s2.vis==='visible'&&!s2.graphInBox&&still(s2),tag+'TC-R540d another tap shows the words again, no graph in the box, the same ply',{vis:s2.vis,graph:s2.graph,ply:s2.ply});
+    L.say(s1.vis==='hidden'&&s1.pts===6&&s1.pG>=5&&s1.pW===0&&still(s1),tag+'TC-R540c one tap PAINTS the graph in the reason\'s box: at least five of six points hit a graph, none the words, and the review does not jump ('+s1.pG+' graph, '+s1.pW+' words of '+s1.pts+')',{vis:s1.vis,pG:s1.pG,pW:s1.pW,tx:s1.tx,ply:s1.ply,board:s1.board});
+    L.say(s2.vis==='visible'&&s2.pts===6&&s2.pW===6&&s2.pG===0&&still(s2),tag+'TC-R540d another tap paints the words again and no graph in the box, the same ply ('+s2.pW+' words, '+s2.pG+' graph of '+s2.pts+')',{vis:s2.vis,pW:s2.pW,pG:s2.pG,ply:s2.ply});
     L.say(s3.vis==='hidden'&&!fin.btn&&fin.vis==='visible'&&!fin.pend&&fin.row.length===6&&Math.abs(fin.gap-(s0.vw>=360?8:6))<0.01&&fin.txt.length>s0.txt.length,
       tag+'TC-R540e once the explanation is final the button is gone, the row is six again at its own gap ('+fin.gap+'), and the final words are painted (left on before: '+s3.vis+')',{fin:{btn:fin.btn,vis:fin.vis,row:fin.row.length,gap:fin.gap,txt:fin.txt}});
     L.say(b.errs.length===0,tag+'TC-R540f zero app errors',b.errs.slice(0,3));await b.close();
