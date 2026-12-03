@@ -330,6 +330,10 @@ L.run(async()=>{
     L.say((await hintSquares(b))===0,'no square is hint-painted before Hint is asked for',await hintSquares(b));
     const preHint=await b.metrics();
     await P.tapBtn(b,/^Hint$/,1400);
+    /* RE-KEYED [#554 seat B4, with TC-PL-055 below]: the same race - requestHint's worker start and 700ms search land about 0.8-0.9s after the
+       tap on a quiet machine and later under load. Wait for the hint's own squares, polling to a 10s ceiling; a hint that never comes still
+       reads 0 and this line goes red. */
+    {let w=0;for(;w<10000;w+=250){if((await hintSquares(b))>0)break;await b.page.waitForTimeout(250);}L.note('the hint was painted '+w+'ms after the read began (ceiling 10000)');}
     const hs=await hintSquares(b),postHint=await b.metrics();
     L.say(hs===2,'Hint paints exactly TWO squares - the piece to move and where it goes',{painted:hs});
     L.say(near(postHint.board.w,preHint.board.w)&&near(postHint.board.top,preHint.board.top)&&near(postHint.board.w,W.bw),
@@ -980,6 +984,13 @@ L.run(async()=>{
     const b=await L.launch({geo:'kunal730',name:'play-hint-back'});await b.open();
     const hl=()=>b.page.evaluate(()=>[...document.querySelectorAll('div')].filter(d=>{const c=getComputedStyle(d).backgroundColor;const r=d.getBoundingClientRect();return /^rgba\(255, 200, 30, 0\.75\)$/.test(c)&&r.width>10&&r.height>10;}).length);
     let ok=true;try{await P.states['cpu-hint'](b);await b.settle(500);}catch(e){ok=false;}
+    /* RE-KEYED [#554 seat B4, the #554 suite's red: h0 read 0, h2 read 2]: the hint is the app's requestHint - a mate in one, else
+       ensureAna() and a 700ms Stockfish search (sfBestLine(f0,700)), else the old search - so it lands about 0.8-0.9s after the tap on a quiet
+       machine (measured on f4cfdbf8 and on e6aeb3ac^, 825/910 and 879/767 ms: no change in this run) and later under the suite's load,
+       past this block's 700+500. The read now WAITS for the hint's own arrival, polling to a 10s ceiling, and says how long it took;
+       a hint that never comes still reads 0 and the PRECONDITION goes red. */
+    let hWait=0;if(ok){for(;hWait<10000;hWait+=250){if((await hl())>0)break;await b.page.waitForTimeout(250);}}
+    L.note('TC-PL-055 the hint was painted '+hWait+'ms after the read began (ceiling 10000)');
     const h0=await hl();
     L.say(ok&&h0>0,'TC-PL-055 PRECONDITION the hint is painted at the live ply ('+h0+' squares)',{h0});
     await P.tapBtn(b,/^Back$/,500);await P.tapBtn(b,/^Back$/,600);
@@ -1020,4 +1031,5 @@ L.run(async()=>{
 // CONTROL-RECORD: ca42dc1 2026-11-20 total=240 red=5 scope=trial:f3fdbe4e5961 how=batch 13 fresh control after 59c24a89 re-keyed the row-button lines (the five records above read ASSERTIONS-MOVED, so gate 46 had fallen off gates/control-covered-floor.tsv and the records tier, and with it every positive case of fastgate-drive, was RED): chess.jsx at ca42dc1 with the two MOVES-row gutters set to paddingLeft:0 - TC-PL-060's gutter line red at se and kunal730 (it read 0) in both of two runs; the trial built from the same tree unbroken (4afa77bb1ff1) read 240 PASS / 0 FAIL; the other three reds of this run are the TC-PL-055 hint lines, which varied between the two broken runs at load 3 to 4 (the first run read 237/3 with 'Hint paints exactly TWO squares' instead) and are not the control's
 // CONTROL-RECORD: bd8758c1 2026-11-20 total=240 red=2 scope=trial:1eda5f5a1b8c how=batch 13 fresh control after B1's q29 re-pin (30bed4c3) left the records above ASSERTIONS-MOVED: chess.jsx at bd8758c1 with the two MOVES-row gutters set to paddingLeft:0 - TC-PL-060's gutter line red at se and kunal730 (it read 0), nothing else; the unbroken trial of the same tree (f1684356db52) read 240 PASS / 0 FAIL
 // CONTROL-RECORD: 5e770a56 2026-12-01 total=240 red=1 scope=trial:078b2994da9c how=#554 seat B4 item 41 (jobs/no-gate-mates-a-game-and-then-steps-the-ply-2026-09-30), the fresh checker the #550 outcome left: chess.jsx at 5e770a56 with the play status slot's `_done=_gameOver` put back to the ply-keyed pre-#473 `(isOver||playEnd)` - TC-PL-072(c) red at kunal761 (the slot reads 'Check!' two plies back from the mate), every other line green; the same gate on the head bundle f36f19feb304 is 240/0. A first run of this control (2026-12-01 6:0x pm ET, under load) also showed four hint reds (TC-PL-055, 'Hint paints exactly TWO squares'); they did not repeat on the second run or on the head, so they are not counted. Gate 16 on the same control stays 214/0, so 46 is the suite's one discriminating gate for this keying (TC-PL-074).
+// CONTROL-RECORD: 9cad3b19 2026-12-03 total=240 red=4 scope=trial:9e0a41d1c470 how=#554 seat B4 TC-PL-055 hint wait: the hint never set (setPlayHintMv dropped from the hint handler) - the two hint reads wait out their 10s ceiling and go red ('exactly TWO squares' painted 0, TC-PL-055 PRECONDITION h0 0, and its two dependent lines); 240/0 twice on the fix
 // SELECTOR-OPENED: chrome-app reading=presence round 2: an opacity read off a missing hook is null and fails both ===1 and ===0

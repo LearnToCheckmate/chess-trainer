@@ -474,8 +474,45 @@ L.run(async()=>{
     L.say(!!vh&&vh.found&&vh.hits.length>0&&vh.hits.every(h=>h.self),geo+': TC-PZ-SOLVED39 the verdict is on top at its first lines - nothing celebrating is left over it',vh);
     await b.close();
   }
+  // TC-PZ-NOJUMP [#554 seat B4, the lead's condition on f2 (the count row drawn only where it costs the board nothing, decided before paint)]:
+  // FROM THE FIRST ANIMATION FRAME AFTER THE PUZZLE OPENS, AND ON EVERY FRAME FOR ONE SECOND, THE BOARD'S WIDTH NEVER CHANGES - at kunal761
+  // (the count row stays, board 375) and at 427x757 (320x568 at 75%: the count takes the top row, board 427). The decision reads the stack
+  // measurement, so a build that measured after paint would show the row first and then take it away, the board growing in front of the
+  // player. The board is the widest 8-column grid; its width is read in a requestAnimationFrame loop started the moment Start training is
+  // tapped. And THE SCREEN SETTLES: the board's and the two puzzle stacks' mutations are counted per frame, and none may fall in the last
+  // half second - a count that keeps climbing means the rule and the measurement feed each other. The count form and width are printed.
+  for(const [gk,vs] of [['kunal761',null],['se',{width:427,height:757}]]){
+    const b=await L.launch(L.geoOpts({geo:gk,name:'pz-nojump-'+gk}));await b.open();if(vs){await b.page.setViewportSize(vs);await b.settle(600);}
+    let ok=true,r=null;
+    try{await b.home();await b.tile('Puzzles');await b.settle(500);
+      await b.page.evaluate(()=>{window.__nj=[];window.__njMut=[];const T0=performance.now();
+        const bw=()=>{const g=[...document.querySelectorAll('div')].filter(d=>(d.getAttribute('style')||'').indexOf('repeat(8')>=0&&d.getBoundingClientRect().width>0).sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];return g?+g.getBoundingClientRect().width.toFixed(2):null;};
+        const mo=new MutationObserver(ms=>{const t=performance.now()-T0;for(const m of ms){const e=m.target.nodeType===1?m.target:m.target.parentElement;if(e&&e.closest&&e.closest('[data-ct="pz-top"],[data-ct="pz-bottom"]'))window.__njMut.push(t);else if(e&&(e.getAttribute&&(e.getAttribute('style')||'').indexOf('repeat(8')>=0))window.__njMut.push(t);}});
+        mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style']});
+        const loop=()=>{const t=performance.now()-T0;const w=bw();if(w!=null)window.__nj.push([Math.round(t),w,!!document.querySelector('[data-ct="pz-count-row"]')]);if(t<3000)requestAnimationFrame(loop);};requestAnimationFrame(loop);});
+      await Z.tapBtn(b,/^(Start training|Train next puzzle)$/,0);await b.page.waitForTimeout(3400);
+      r=await b.page.evaluate(()=>{const f=window.__nj||[];const i0=f.findIndex(x=>x[1]>=150);const fs=i0<0?[]:f.filter(x=>x[0]>=f[i0][0]&&x[0]<=f[i0][0]+1000);
+        const tEnd=fs.length?fs[fs.length-1][0]:0;const late=(window.__njMut||[]).filter(t=>t>tEnd-500&&t<=tEnd).length;
+        const ser=[];for(const x of fs){const l=ser[ser.length-1];if(l&&l[1]===x[1])l[2]++;else ser.push([x[0]-fs[0][0],x[1],1]);}
+        return {frames:fs.length,widths:[...new Set(fs.map(x=>x[1]))],rows:[...new Set(fs.map(x=>x[2]))],late,mut:(window.__njMut||[]).length,series:ser.map(x=>x[0]+'ms '+x[1]+' x'+x[2]).join(' -> '),wFirst:fs.length?fs[0][1]:null,wLast:fs.length?fs[fs.length-1][1]:null};});
+    }catch(e){ok=false;L.note('TC-PZ-NOJUMP '+gk+': '+String(e).slice(0,140));}
+    L.say(ok&&!!r&&r.frames>=20,'TC-PZ-NOJUMP '+gk+' PRECONDITION the board was read on '+(r&&r.frames)+' animation frames over the first second after the puzzle opened',r);
+    /* RE-PINNED [#554 seat B4, the lead's ruling on the kunal761 residual]: the line asserts what f2 owns - no width change LARGER THAN THE
+       STACK MEASUREMENT'S OWN 2px RESOLUTION, from the first frame through one second. The 2 is not a new threshold: it is the margin the
+       stack measure documents, chess.jsx:11510 setPzStackH(x=>Math.abs(x-h)>2?h:x), which pzRowCosts uses as its own resolution (chess.jsx:
+       11493-11497). A build that decides the row after paint moves the board by the row's cost (427 -> 395 at 427x757, 32px) and goes red
+       here. The 2px change at kunal761 is a separate, pre-existing residual of the fit loop's rAF trim (chess.jsx:8128, the over<-24 growth
+       branch, clamped at sqTrimFloorRef = min(heightCap,hardCap)-widthCap = 373-375 = -2): it is printed below as a NOTE, never a PASS. */
+    const NJ_RES=2;const span=r&&r.widths.length?Math.max(...r.widths)-Math.min(...r.widths):null;
+    L.say(!!r&&r.frames>0&&span!==null&&span<=NJ_RES+0.005,'TC-PZ-NOJUMP '+gk+' the board\'s width never moves by more than the stack measurement\'s 2px resolution from the first frame on (span '+(span===null?'-':span.toFixed(2))+'; '+(r?r.widths.join(' -> '):'-')+'; count row '+(r?r.rows.join('/'):'-')+')',r);
+    if(!vs)L.note('TC-PZ-NOJUMP '+gk+' SERIES (NOTE, not a PASS): '+(r?r.series:'-')+(span>0?' - pre-existing 2px fit-loop '+(r.wLast>r.wFirst?'growth':'dip and recovery (not the filed growth: the board starts at its width and comes back to it)')+' one frame after paint, present on head4 (f4cfdbf8); the fit loop\'s rAF trim, chess.jsx:8128; filed for batch 16':' - no change this run'));
+    {const W=vs?vs.width:375,rowWant=!vs;const wEnd=r&&r.wLast!=null?r.wLast:0;L.say(!!r&&span!==null&&span<=NJ_RES+0.005&&wEnd>=W-0.5&&r.rows.length===1&&r.rows[0]===rowWant,'TC-PZ-NOJUMP '+gk+(vs?' 427x757':'')+' the board ends the second at the full width ('+W+') with the count '+(rowWant?'ROW UNDER THE BUTTONS still drawn (it costs nothing here)':'in the TOP ROW (the row would cost the board)')+': '+(r?r.widths.join('/')+', row '+r.rows.join('/'):'-'),r);}
+    L.say(!!r&&r.late===0,'TC-PZ-NOJUMP '+gk+' the screen settles: no board or stack mutation in the last half of that second ('+(r&&r.late)+' late of '+(r&&r.mut)+')',r);
+    L.say(b.errs.length===0,'TC-PZ-NOJUMP '+gk+' zero app errors',b.errs.slice(0,2));await b.close();}
 },'PZ-STREAK');
 // SELECTOR-OPENED: pz-celebrate reading=presence round 4: the layer is found by structure and this hook must be its name
 // CONTROL-RECORD: e34f295 2026-11-13 total=229 red=20 scope=trial:fd8ef12dfdf0 how=#550 #432 sweep (lead): c39, pz-streak renamed AND the fill shown with any message (so it stays beside the wrong-move verdict) - the old gate passed 'the streak fill steps back out of the box for it' at kunal730 and 390 (211/16); the re-keyed line, which also counts the fill by its words and width, red at both (209/20), with the new PRECONDITION red where the hook is gone. NOT SHOWN ABLE TO FAIL BY THIS CONTROL: the no-hint line and the se a42 line, which use the same count but whose states this control leaves without a fill; on t183 d3fde42f0182 229/0
 // CONTROL-RECORD: 1a6ab41 2026-11-14 total=233 red=4 scope=trial:c638b795f1ee how=#550 helper lessons HEX-T-06: the tip before the second-wrong-move reason - TC-R86c red at all four geometries (the second line read 'isn't it either'); on 971a642f4b4b 233/0
+// CONTROL-RECORD: 288418b7 2026-12-03 total=249 red=2 scope=trial:e788a34c4995 how=#554 seat B4 TC-PZ-NOJUMP (the lead's ruling): f2's tree with the stack measure as a plain useEffect (measured after paint) - the se (427x757, 320x568 @75) cell red on both lines, 427.03 -> 395.03 for one frame (span 32, the row's cost); kunal761's 2px late-build dip (375.03 -> 373.03 -> 375.03) NO LONGER reddens, it is inside the stack measure's 2px resolution and is printed as the SERIES note; fix3 (df1f251cdd46, = 3cdd81a9's chess.jsx) 249/0
+// CONTROL-RECORD: 288418b7 2026-12-03 total=249 red=2 scope=trial:e41690824d3a how=#554 seat B4 TC-PZ-NOJUMP: head f4cfdbf8 (no f2) - the se cell red on both lines, 427.03 -> 395.03 from the second frame on (the count row costs 32 there); kunal761 green with its 2px dip as the NOTE (375.03 x1 -> 373.03 x1 -> 375.03 x59)
 // SELECTOR-OPENED: pz-streak control=e34f295 the three absence lines also count the fill by its words and width; c39 renamed the hook and kept the fill beside the verdict, the wrong-move line red (the other two lines not reached by that control, see its record)
