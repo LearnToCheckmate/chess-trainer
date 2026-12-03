@@ -21,11 +21,28 @@
 // CONTROL-RECORD: bdcb9ea7 2026-12-01 total=13 red=4 scope=trial:7e730fb25bb2 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/copy-chip-flash-slides-analyze-under-the-finger-2026-09-29.json): break the-chips-raised-above-the-list, the two buttons are raised above the list (zIndex 3), which takes the list's first line back the other way - situation ? of: 375x761 kunal761 (ct_safe 51,31), lesson demo end 2 FAIL, 320x568, endgame lesson demo end 2 FAIL; real 375x761 kunal761 (ct_safe 51,31), lesson demo end 6/6, 320x568, endgame lesson demo end 6/6
 // CONTROL-RECORD: bdcb9ea7 2026-12-01 total=13 red=4 scope=trial:ac73d084ca01 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/copy-chip-flash-slides-analyze-under-the-finger-2026-09-29.json): break the-list-rises-into-the-chips, an overreaching fix: the list moved up 12px over the chips, so part of each painted chip answers as the list - situation ? of: 375x761 kunal761 (ct_safe 51,31), lesson demo end 2 FAIL, 320x568, endgame lesson demo end 2 FAIL; real 375x761 kunal761 (ct_safe 51,31), lesson demo end 6/6, 320x568, endgame lesson demo end 6/6
 const L=require('../lib');const D=require('../drive/lesson');
-const SPECS=[{geo:'kunal761',lbl:'375x761',state:'demo-end'},{geo:'se',lbl:'320x568',state:'endgame-demo-end'}];
+/* RE-KEYED [#554 B3, suite red; culprit 03235ab9 - #554 item 116, his Q28 'This is good']: on an upright phone a lesson's moves panel is now
+   the one-line lesson line (if(_lFill&&lessonShort) in chess.jsx), so moves-head-row and its Analyze and Copy chips are not drawn there and
+   TC-R392 read 'no buttons' at 375x761 and 320x568. The chips and the move list under them - this gate's subject - are still drawn together
+   in a SIDEWAYS lesson (gate 109 TC-R189a reaches them at w761h375), so the scan moves there: the general demo end at his phone sideways
+   and the endgame demo end (the Kh8 case) at 730x375. On the upright pair what is asserted instead is that the two are still REACHABLE at a
+   lesson's end: the ⋯ sheet opens (a missing sheet is red, never empty), Copy moves is in it, and Analyze is in the foot row or in the
+   sheet (TC-R550g/h). UNRUN when written (source only, during the #554 suite) - run it and its control before trusting it. */
+const SPECS=[{geo:'w761h375',lbl:'761x375',state:'demo-end'},{geo:'w730h375',lbl:'730x375',state:'endgame-demo-end'}];
+const UPRIGHT=[{geo:'kunal761',lbl:'375x761',state:'demo-end'},{geo:'se',lbl:'320x568',state:'endgame-demo-end'}];
+const bring=(b,ct)=>b.page.evaluate(async(ct)=>{const e=document.querySelector('[data-ct="'+ct+'"]');if(!e)return false;
+  for(let a=e.parentElement;a&&a!==document.documentElement;a=a.parentElement){const s=getComputedStyle(a);if(s.overflowY!=='auto'&&s.overflowY!=='scroll')continue;
+    const ar=a.getBoundingClientRect(),er=e.getBoundingClientRect();if(a.scrollHeight>a.clientHeight+1&&(er.bottom>Math.min(ar.bottom,innerHeight)||er.top<Math.max(ar.top,0)))a.scrollTop+=er.top+er.height/2-(ar.top+a.clientHeight/2);}
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return true;},ct);
+const rect=(b,ct)=>b.page.evaluate((ct)=>{const e=document.querySelector('[data-ct="'+ct+'"]');if(!e)return null;const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return null;
+  const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {t:+r.top.toFixed(1),b:+r.bottom.toFixed(1),h:+r.height.toFixed(1),on:r.top>=0&&r.bottom<=innerHeight+0.5&&r.left>=0&&r.right<=innerWidth+0.5,hit:!!h&&(h===e||e.contains(h))};},ct);
 L.run(async()=>{
   for(const sp of SPECS){const P=sp.lbl+' '+sp.state+' ';
     const b=await L.launch(L.geoOpts({geo:sp.geo,name:'231-'+sp.geo}));await b.open();
     let ok=true;try{await D.states[sp.state](b);await b.settle(900);}catch(e){ok=false;L.note(P+'drive: '+String(e).slice(0,140));}
+    // sideways the rail scrolls and the MOVES row can sit under its fold (761x375: the chips at 370..414 on a 375 screen), so the row is
+    // brought on screen by its nearest finger-scrollable ancestor first, as gates 53 and 109 do - never scrollIntoView
+    if(ok){await bring(b,'moves-analyze');await b.settle(300);}
     const m=ok?await b.page.evaluate(()=>{
       const an=document.querySelector('[data-ct="moves-analyze"]'),cp=document.querySelector('[data-ct="moves-copy"]');if(!an||!cp)return {err:'no buttons'};
       const head=document.querySelector('[data-ct="moves-head-row"]');let list=head?head.nextElementSibling:null;while(list&&!list.classList.contains('scroll'))list=list.nextElementSibling;
@@ -56,6 +73,21 @@ L.run(async()=>{
         L.say(x.cP>0&&x.cH===x.cP&&x.aP>0&&x.aH===x.aP&&x.w>=44,P+'TC-R394 '+n+' still answers over its whole chip ('+x.cH+' of '+x.cP+') and over its tap box above the list ('+x.aH+' of '+x.aP+'), box '+Math.round(x.w*10)/10+' wide; its box reaches '+Math.round(x.below*10)/10+'px into the list, which the list now answers',x);}
     }
     L.say(b.errs.length===0,P+'TC-R392 zero app errors',b.errs.slice(0,3));
+    await b.close();
+  }
+  for(const sp of UPRIGHT){const P=sp.lbl+' '+sp.state+' ';
+    const b=await L.launch(L.geoOpts({geo:sp.geo,name:'231u-'+sp.geo}));await b.open();
+    let ok=true;try{await D.states[sp.state](b);await b.settle(900);}catch(e){ok=false;L.note(P+'drive: '+String(e).slice(0,140));}
+    const chips=ok?await b.page.evaluate(()=>!!document.querySelector('[data-ct="moves-analyze"]')||!!document.querySelector('[data-ct="moves-copy"]')):null;
+    L.say(ok&&chips===false,P+'TC-R550g PRECONDITION the lesson end is reached upright and its moves panel draws no Analyze or Copy chips (item 116, 03235ab9) - so the list scan above has nothing to scan here',{chips});
+    const row=ok?await rect(b,'lesson-row-analyze'):null;
+    let up=false;if(ok){try{const mo=b.page.locator('button[aria-label^="More for th"]').last();await mo.click();await b.settle(500);up=await b.page.evaluate(()=>!!document.querySelector('[data-ct="lesson-sheet-nav"]'));}catch(e){L.note(P+'the More button: '+String(e).slice(0,120));}}
+    L.say(up,P+'TC-R550g PRECONDITION the lesson\'s ⋯ sheet is up (its lesson-sheet-nav row is drawn), so a missing sheet is red here and not an empty read');
+    let cp=null,an=null;if(up){await bring(b,'lesson-sheet-copy');cp=await rect(b,'lesson-sheet-copy');await bring(b,'lesson-sheet-analyze');an=await rect(b,'lesson-sheet-analyze');}
+    L.say(!!cp&&cp.on&&cp.hit&&cp.h>=44,P+'TC-R550h Copy moves is reachable at the lesson end: a row in the ⋯ sheet, on screen (scrolled to by the sheet\'s own scroller where it must be), hit-testable and at least 44 tall',cp);
+    const anOk=(!!row&&row.on&&row.hit)||(!!an&&an.on&&an.hit&&an.h>=44);
+    L.say(anOk,P+'TC-R550h Analyze this line is reachable at the lesson end: on the foot row (lesson-row-analyze) or as a row in the ⋯ sheet',{row,sheet:an});
+    L.say(b.errs.length===0,P+'TC-R550g zero app errors',b.errs.slice(0,3));
     await b.close();
   }
 },'231-moves-chips-leave-the-move-list');

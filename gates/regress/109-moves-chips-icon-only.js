@@ -59,7 +59,16 @@ L.run(async()=>{
     await b.close(); }
   { const geo='se';const b=await L.launch(L.geoOpts({geo,name:'chips-'+geo}));await b.open();
     let ok=true;try{await D.states['demo-end'](b);await b.settle(800);const mo=b.page.locator('button[aria-label^="More for th"]').last();await mo.click();await b.settle(500);}catch(e){ok=false;}
-    const m=ok?await Q(b,['lesson-sheet-analyze','lesson-sheet-copy']):null;const an=m&&m['lesson-sheet-analyze'],cp=m&&m['lesson-sheet-copy'];
+    /* RE-KEYED [#554 B3, suite red; culprit 891140b6 - item 48 AUD-L14: the sheet's Flip board 39 -> 44 and its branch chips 33 -> 44 tall,
+       8 apart]: at 320x568 the ⋯ sheet's content now passes its 72vh cap (409), so the sheet - overflowY auto, the rows its own children -
+       opens at its top and Copy moves sits below the screen (572.8..616.8) until the sheet is scrolled. That is reachable, not clipped
+       (CLAUDE.md: below the fold is not unreachable), so each row is brought by scrolling ITS scroller exactly as the sideways block above
+       does, read in turn, and the scroll is shown to have moved THAT row (its top before and after). */
+    const top0=ok?await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="lesson-sheet-copy"]');return e?+e.getBoundingClientRect().top.toFixed(1):null;}):null;
+    const ma=ok?(await bring(b,'lesson-sheet-analyze'),await Q(b,['lesson-sheet-analyze'])):null;
+    const mc=ok?(await bring(b,'lesson-sheet-copy'),await Q(b,['lesson-sheet-copy'])):null;
+    const m=ma&&mc?Object.assign({},ma,mc,{copyTopBefore:top0}):null;const an=ma&&ma['lesson-sheet-analyze'],cp=mc&&mc['lesson-sheet-copy'];
+    if(m&&cp&&top0!=null&&top0!==cp.t)L.note(geo+': Copy moves was brought on screen by scrolling the sheet (top '+top0+' -> '+cp.t+'), not found there');
     L.say(!!an&&!!cp&&onScr(an,m)&&onScr(cp,m),geo+': TC-R189e DENOMINATOR under 360 wide the lesson\'s ⋯ sheet holds Analyze this line and Copy moves, on screen',m);
     if(an&&cp)L.say(an.h>=44&&cp.h>=44&&/Analyze/.test(an.txt+an.aria)&&/Copy/.test(cp.txt+cp.aria),geo+': TC-R189e each is a row at least 44 tall (Analyze '+an.h+', Copy '+cp.h+') that names itself',m);
     L.say(b.errs.length===0,geo+': zero app errors',b.errs.slice(0,3));

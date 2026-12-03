@@ -22,7 +22,7 @@ const L=require('../lib');
 const SIZES=[{w:761,h:375},{w:730,h:375}];
 const read=(b)=>b.page.evaluate(()=>{const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8/.test(d.style.gridTemplateColumns)).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
   const q=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return r.height>0?{x:r.left,y:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height}:null;};
-  const rail=document.querySelector('.ctside');const btns=['land-review','land-rematch','land-newgame','land-more'].map(k=>{const e=document.querySelector('[data-ct="'+k+'"]');if(!e)return null;const r=e.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {k,t:(e.innerText||'').trim(),h:r.height,y:r.top,b:r.bottom,hit:!!hit&&(hit===e||e.contains(hit))};});
+  const rail=document.querySelector('.ctside');const btns=['land-review','land-rematch','land-newgame','land-more'].map(k=>{const e=document.querySelector('[data-ct="'+k+'"]');if(!e)return null;const r=e.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {k,t:(e.innerText||'').trim(),a:(e.getAttribute('aria-label')||'').trim(),h:r.height,y:r.top,b:r.bottom,hit:!!hit&&(hit===e||e.contains(hit))};});
   const card=document.querySelector('[data-ct="land-result"]');const over=[...document.querySelectorAll('div')].some(d=>{const r=d.getBoundingClientRect();return bd&&/Checkmate!/.test(d.textContent||'')&&r.left>=bd.left&&r.right<=bd.right&&r.top>=bd.top&&r.bottom<=bd.bottom&&r.width<bd.width*0.9;});
   return {vh:innerHeight,board:bd?{x:bd.left,y:bd.top,w:bd.width,b:bd.bottom,r:bd.right}:null,pt:q('[data-ct="pbar-top"]'),pb:q('[data-ct="pbar-bottom"]'),rail:rail?{sh:rail.scrollHeight,ch:rail.clientHeight}:null,btns,card:card?(card.innerText||'').replace(/\s+/g,' ').trim():null,overBoard:over};});
 L.run(async()=>{
@@ -40,7 +40,11 @@ L.run(async()=>{
           L.say(m.board.w>=340&&m.board.y>=0&&m.board.b<=m.vh+0.5&&!!m.pt&&!!m.pb&&m.pt.x>=m.board.r&&m.pb.x>=m.board.r&&railOk,tag+' live: TC-PL-071a the board is '+Math.round(m.board.w)+' tall and on screen, both player bars are in the rail, and the rail does not scroll ('+(m.rail&&(m.rail.sh+'/'+m.rail.ch))+')',{board:m.board,pt:m.pt,pb:m.pb,rail:m.rail});
         }else{
           L.say(!!live&&Math.abs(m.board.w-live.w)<0.6&&Math.abs(m.board.y-live.y)<0.6&&/Checkmate/.test(m.card||'')&&/Black wins/.test(m.card||''),tag+' over: TC-PL-071b the board is the live size ('+Math.round(m.board.w)+' against '+(live&&Math.round(live.w))+') and the result card reads "'+m.card+'"',{board:m.board,live,card:m.card});
-          const bs=m.btns;L.say(bs.every(x=>x&&x.h>=43.5&&x.y>=0&&x.b<=m.vh+0.5&&x.hit)&&bs.map(x=>x&&x.t.replace(/[^A-Za-z ]/g,'').trim()).join('|')==='Review|Rematch|New game|More'&&railOk&&!!m.pb&&m.pb.b<=m.vh+0.5,tag+' over: TC-PL-071c Review, Rematch, New game and More are on screen, 44px or taller and hit-testable, with the bottom bar on screen and the rail unscrolled ('+bs.map(x=>x?(x.t.replace(/\s+/g,' ')+' '+Math.round(x.h)):'missing').join(', ')+')',{btns:bs,rail:m.rail,pb:m.pb});
+          /* RE-KEYED [#554 B3, suite red; culprit 4d692dcc - item 59, his q1 pick A]: the four are icon-only RowBtns named in aria-label, so their
+             painted text is '' or a glyph and the name check read 'Review|Rematch|New game|More' as '|||'. Each name is read from its aria-label
+             first and its words second (gate 237's btnY, B4's gate 47); every other condition is unchanged. */
+          const nm=x=>x&&(x.a||x.t.replace(/[^A-Za-z ]/g,'').trim());
+          const bs=m.btns;L.say(bs.every(x=>x&&x.h>=43.5&&x.y>=0&&x.b<=m.vh+0.5&&x.hit)&&bs.map(nm).join('|')==='Review|Rematch|New game|More'&&railOk&&!!m.pb&&m.pb.b<=m.vh+0.5,tag+' over: TC-PL-071c Review, Rematch, New game and More are on screen, 44px or taller and hit-testable, with the bottom bar on screen and the rail unscrolled ('+bs.map(x=>x?(nm(x)+' '+Math.round(x.h)):'missing').join(', ')+')',{btns:bs,rail:m.rail,pb:m.pb});
           L.say(!m.overBoard,tag+' over: TC-PL-071d no result card is drawn over the board',{overBoard:m.overBoard});
         }
       }
