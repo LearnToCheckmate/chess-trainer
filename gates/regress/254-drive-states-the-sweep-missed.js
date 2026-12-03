@@ -15,6 +15,7 @@
 //  c  a state its module lists as signedOut (home-wave, menu-signin, and home-style: the Style chip as a player without Pro) is skipped in
 //     Playful and named N/A - and the lists must contain exactly those three, so a state cannot be hidden from the sweep by adding it there.
 // CONTROL-RECORD: 939d00d3 2026-12-01 total=82 red=61 scope=trial:5af36d16a9ab how=#554 n35: origin/main 939d00d3 drive files (gates/drive/home.js, menu.js, lesson.js as main has them) - green only where main's steps already reached the state (feedback-menu in all four runs, home-wave and menu-signin in Classic, demo-end-lines at kunal761: 20 lines plus the font pin), every other 254a/254b line red, and TC-SUITE-254c (main exports no signedOut list)
+// CONTROL-RECORD: 9dc8c733 2026-12-03 total=76 red=4 scope=trial:d26c4cada2e5 how=#554 B3, the lesson driver's demo-analyze re-keyed (culprit 03235ab9): f4cfdbf8 with the More sheet's Analyze this line row removed - se lesson.demo-analyze 254a red in both skins (demo-analyze throws by name) and 254b with it; kunal761 green (its foot row); on f4cfdbf8 (47c224e35e5c) 76/0
 const L=require('../lib');const fs=require('fs'),path=require('path');
 const STATES=['home.home-style','home.discover-tactics','home.discover-tactics-end','home.discover-back','home.home-wave','menu.feedback-menu','menu.menu-signin','lesson.demo-analyze','lesson.demo-end-lines','lesson.endgame-practice-complete'];
 const src=fs.readFileSync(path.join(L.ROOT,'chess.jsx'),'utf8');
