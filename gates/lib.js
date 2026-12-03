@@ -500,8 +500,12 @@ async function launch(opts={}){
   // before the page's scripts run:
   //   engineFail:'all'  - constructing any stockfish-*.js worker THROWS, which every `new Worker` site in chess.jsx
   //                       catches (the mount worker, ensureAna, ensurePool), so sfReady never becomes true.
-  //   engineFail:'pool' - a stockfish worker is real until it is sent `setoption name Hash value ...`, which only
-  //                       ensurePool sends (the mount worker and ensureAna never set Hash); that worker is then
+  //   engineFail:'pool' - a stockfish worker is real until it is sent `setoption name Hash value ...`, which ensurePool
+  //                       sends - and, since e6aeb3ac (#554, his q10 answer B: REVIEW_HASH_MB on the single-worker path too),
+  //                       ensureAna, ONCE, before any pool slot exists (importGame awaits ensureAna before ensurePool). So the
+  //                       FIRST worker to set Hash is spared (the analysis worker; S.spared counts it) and every later one is a
+  //                       pool slot [#554 B5: gate 86 TC-R151 read path 'builtin' because the route killed the analysis worker
+  //                       too - measured on f4cfdbf8's bundle 47c224e35e5c]. The mount worker never sets Hash; that worker is then
   //                       terminated and its onerror fired, which is exactly what a worker that dies does - the slot is
   //                       marked dead, ensurePool resolves with no live slot after its own ~9 s wait, and the review
   //                       falls back to sfEval1. The analysis worker and the mount worker stay alive.
@@ -509,8 +513,10 @@ async function launch(opts={}){
   //                       DCAP and sfEval1's depth) and nothing else's; that worker then dies the same way. Every review engine -
   //                       each pool slot and the analysis worker - dies on its first review search, which is an engine that stops
   //                       answering MID-REVIEW: the case the review's failure panel exists for. A Play game never sends it.
-  // KNOW ITS LIMIT: 'pool' recognises the pool by the message the app sends it. If ensurePool stops setting Hash the
-  // route silently fails nothing, so a gate that drives it must assert `(await b.engineFail()).failed>0` in its own
+  // KNOW ITS LIMIT: 'pool' recognises the pool by the message the app sends it AND by ORDER (the first Hash-setter is taken
+  // to be the analysis worker). If ensurePool stops setting Hash the route silently fails nothing; if something makes a
+  // pool slot before ensureAna's worker, the route kills the analysis worker and spares a slot, and the review then reads
+  // path 'pool', which gate 86's TC-R151 path line reddens; so a gate that drives it must assert `(await b.engineFail()).failed>0` in its own
   // L.say - a fallback that was never taken is reported, never credited (CLAUDE.md, "assert the collection is
   // non-empty"). An unknown mode is an error, not a quiet normal launch (checked at the top of launch, before a browser starts).
   // ── PRO THE WAY A SUBSCRIBER GETS IT [#550 SEC-01; docs/security-privacy-2026-11-12]. The app has no browser switch for Pro any more
@@ -547,7 +553,7 @@ async function launch(opts={}){
     console.log('     engineFail: '+opts.engineFail+' (stockfish workers are made to fail by the harness; read b.engineFail() for the count)');
     await ctx.addInitScript((mode)=>{try{
       const RW=window.Worker;if(!RW||window.__ctEngineFail)return;
-      const S=window.__ctEngineFail={mode,created:0,failed:0};
+      const S=window.__ctEngineFail={mode,created:0,failed:0,spared:0};let hashSeen=0;
       const W=function(url,o){
         if(!/stockfish/i.test(String(url)))return new RW(url,o);
         S.created++;
@@ -555,6 +561,10 @@ async function launch(opts={}){
         const w=new RW(url,o);const pm=w.postMessage.bind(w);let dead=false;
         w.postMessage=function(m){
           if(dead)return;
+          /* 'pool' spares the FIRST worker that sets Hash: since e6aeb3ac (#554, his q10 B) ensureAna sends Hash too, and importGame awaits
+             ensureAna (the one analysis worker) before it calls ensurePool, so the first Hash-setter is the analysis worker and every later
+             one a pool slot. Without this the route killed the analysis worker as well and the review fell to the built-in engine. */
+          if(mode==='pool'&&typeof m==='string'&&/^setoption name Hash value /.test(m)&&++hashSeen===1){S.spared++;return pm(m);}
           if(typeof m==='string'&&(mode==='pool'?/^setoption name Hash value /:/^go depth 16$/).test(m)){
             dead=true;S.failed++;try{w.terminate();}catch(e){}
             setTimeout(()=>{let ev;try{ev=new ErrorEvent('error',{message:'ct engineFail:'+mode});}catch(e){ev={type:'error',message:'ct engineFail:'+mode};}try{if(typeof w.onerror==='function')w.onerror(ev);}catch(e){}},0);
