@@ -42,6 +42,7 @@ L.run(async()=>{
   // CONTROL-RECORD: 1b6df01 2026-11-14 total=7 red=2 scope=trial:9928ab5fb834 how=#550 test-system helper A, cg11: R4: the Start review button given pointerEvents none - R4 red (hit false at 625..669 of 679), then the harness throws at Start review (5 pass 2 fail); the tip trial:a271197f3eb1 is 15 pass 0 fail
   // CONTROL-RECORD: 1b6df01 2026-11-14 total=15 red=1 scope=trial:817c51604998 how=#550 test-system helper A, cg11: R5: at ply 0 the review board draws positions[1] (after 1.e4) - R5 red (rows 8,8,7,8, one pawn between), the only red (14 pass 1 fail); the tip trial:a271197f3eb1 is 15 pass 0 fail
   // CONTROL-RECORD: 1b6df01 2026-11-14 total=15 red=2 scope=trial:d41e4ad98a4c how=#550 test-system helper A, cg11: R6: the summary given pointerEvents none once ply is past 0 - R6 red (the move line, strip and board reachable under the returned summary) and 'move screen, board 343' red at 351 (13 pass 2 fail); the tip trial:a271197f3eb1 is 15 pass 0 fail
+// CONTROL-RECORD: f4cfdbf8 2026-12-03 total=16 red=1 scope=trial:67d0bbb84280 how=#554 B5, the q19 C re-key (the grade sheet opened for 10.Nxb5's read; culprit 65bdd101): f4cfdbf8's chess.jsx with the grade sheet carrying no rev-why (data-ct rev-why-gone in the sheet) - 'the reason names the forcing line' red (empty), the sheet-open line green (line true, why false); the head (47c224e35e5c) 16 pass 0 fail, the sheet closed (US-R07 and US-R09 green)
   let onListOk=false;try{await R.toList(b);onListOk=await R.onList(b);}catch(e){L.note('list drive: '+String(e).slice(0,140));}
   L.say(onListOk,'R1 the Review journey starts from Home: its Review tile opens the Review list, no dev gallery on the way',{onList:onListOk});
   const imp=await b.page.evaluate(()=>{const v=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom<=innerHeight+0.5;};
@@ -71,10 +72,21 @@ L.run(async()=>{
   // to the pixel. The rows are printed beside the pin so a red says which one took the room.
   const rows=await b.page.evaluate(()=>{const o={};for(const k of ['pbar-top','pbar-bottom','strip-row','rev-compact','rev-row1']){const e=[...document.querySelectorAll('[data-ct="'+k+'"]')].pop();if(!e){o[k]=null;continue;}const r=e.getBoundingClientRect();o[k]={h:Math.round(r.height*10)/10,min:getComputedStyle(e).minHeight};}return o;});
   L.say(!!m4.board&&Math.abs(m4.board.w-WANT_W)<0.6&&m4.over.over<=0,'move screen, board '+WANT_W+', no scroll',{board:m4.board,over:m4.over.over,line:ply0,rows});
-  await R.goPly(b,19);const ml6=await b.rect('[data-ct="rev-move-line"]');await b.settle(1500);const why={text:(await b.text('[data-ct="rev-why"]'))||''};
+  // RE-KEYED TO q19 C [#554 full-suite red; culprit 65bdd101, his q19 pick C]: on an upright phone the move's grade row (rev-move-line) and
+  // its explanation (rev-why) are drawn ONLY inside the grade sheet (rev-grade-sheet) while it is open, so after goPly(19) both read null and
+  // this gate went red at 375x679 on the two lines below. The sheet is opened for this read only, by the player's route (the 'why' chip, via
+  // drive/review.js gradeSheet), asserted open on its OWN line so a missing sheet is a red and not an empty read, and closed again before the
+  // walk goes on to 17.Rd8#, the analysis board, exit and the summary, so those steps enter the state they did before.
+  await R.goPly(b,19);const gsUp=await R.gradeSheet(b,true);
+  const gsSeen=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-grade-sheet"]');if(!s)return null;const r=s.getBoundingClientRect();
+    return {h:Math.round(r.height),top:Math.round(r.top),line:!!s.querySelector('[data-ct="rev-move-line"]'),why:!!s.querySelector('[data-ct="rev-why"]')};});
+  L.say(gsUp===true&&!!gsSeen&&gsSeen.h>0&&gsSeen.top<b.geo.h,'the grade sheet opens at 10.Nxb5 (the why chip), on screen',{opened:gsUp,sheet:gsSeen});
+  const ml6=await b.rect('[data-ct="rev-grade-sheet"] [data-ct="rev-move-line"]');await b.settle(1500);const why={text:(await b.text('[data-ct="rev-grade-sheet"] [data-ct="rev-why"]'))||''};
   L.say(!!ml6&&/Nxb5/.test(ml6.text),'US-R06 at 10.Nxb5',ml6&&ml6.text);
   L.say(!!why&&/cxb5|Bxb5/.test(why.text),'the reason names the forcing line',why&&why.text.slice(0,80));
   await b.shot('uat-review-brilliant');
+  const gsDown=await R.gradeSheet(b,false);   // closed before the walk goes on; a sheet left up would sit over the board and the toolbar
+  if(gsDown)L.note('the grade sheet did not close at 10.Nxb5 - the steps after this read under it');
   await R.goPly(b,R.OPERA_PLIES);await b.settle(800);const num=await b.rect('[data-ct="eval-bar-num"]');
   L.say(!!num&&/1-0/.test(num.text),'k12 at 17.Rd8# with the label 1-0',{num:num&&num.text});
   await b.shot('uat-review-mate');
