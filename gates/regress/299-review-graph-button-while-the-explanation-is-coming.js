@@ -44,7 +44,7 @@ L.run(async()=>{
         const raf=()=>new Promise(res=>requestAnimationFrame(()=>res()));const sleep=(ms)=>new Promise(res=>setTimeout(res,ms));
         const RC=(e)=>{if(!e)return null;const q=e.getBoundingClientRect();return {l:+q.left.toFixed(1),t:+q.top.toFixed(1),r:+q.right.toFixed(1),b:+q.bottom.toFixed(1),w:+q.width.toFixed(1),h:+q.height.toFixed(1)};};
         const board=()=>{const gs=[...document.querySelectorAll('div')].filter(d=>{const c=getComputedStyle(d).gridTemplateColumns||'';return c!=='none'&&c.trim().split(/\s+/).length===8;});gs.sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width);return RC(gs[0]);};
-        const count=()=>{const c=document.querySelector('[data-ct="rev-compact"]');const m=c&&/\b(\d+)\/(\d+)\b/.exec(c.innerText||'');return m?+m[1]:null;};
+        const count=()=>{const c=document.querySelector('[data-ct="rev-compact"]');const m=c&&/\b(\d+)\/(\d+)\b/.exec(c.innerText||'');if(m)return +m[1];const d=c&&c.getAttribute('data-ply');return (d!=null&&/^\d+$/.test(d))?+d:null;};   /* #554 q19 C (65bdd101): on an upright phone the N/M counter is in the grade sheet, so the band's own data-ply (rev-compact) is read where no counter is painted */
         const snap=()=>{const tx=document.querySelector('[data-ct="rev-why-txt"]');const w=document.querySelector('[data-ct="rev-why"]');const gr=document.querySelector('[data-ct="eval-graph"]');
           const row=document.querySelector('[data-ct="rev-row1"]');const bs=row?[...row.querySelectorAll('button')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0;}).map(x=>({lab:x.getAttribute('aria-label')||'',...RC(x)})):[];
           const btn=document.querySelector('[data-ct="rev-why-graph"]');const br=btn?RC(btn):null;

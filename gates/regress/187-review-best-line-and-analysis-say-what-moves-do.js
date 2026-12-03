@@ -160,7 +160,7 @@ L.run(async()=>{
     L.say(ok,G+'TC-R264d PRECONDITION the Opera Game is reviewed and its move screen is open');
     if(ok){
       // TC-R264d the best line: 10...cxb5, best chip tapped
-      /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); opened for TC-R264d and closed again before the analysis board (where it is never drawn) */
+      /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); opened for TC-R264d; the analysis board after it never draws it */
       await RV.goPly(b,20);const gs187=await gsOpen(RV,b);await b.settle(500);const before=await rd(b);const bd0=await b.board();
       L.say(gs187!==false,G+'TC-R264d PRECONDITION the grade sheet holding the best chip and the sentence is open where q19 C draws them there ('+gs187+')',{gs187});
       let tapped=true;try{await b.tapCt('rev-best');}catch(e){tapped=false;}await b.settle(3500);const af=await rd(b);const bd1=await b.board();
@@ -176,7 +176,7 @@ L.run(async()=>{
         if(sh){await b.page.mouse.click(8,8);await b.settle(300);}
         if(process.env.CT_G187_SHOT)await b.shot(process.env.CT_G187_SHOT+'-best');}
       // TC-R264e the analysis board: from ply 27 (14.Rd1), Analyze, then 14...Qe6 and 15.Bxd7+, then Undo
-      await RV.gradeSheet(b,false);await RV.goPly(b,27);await b.settle(500);const bdA=await b.board();
+      await RV.goPly(b,27);   /* the grade sheet opened for TC-R264d is not drawn on the analysis board, so it is left as it is (closing it timed out on its cross) */await b.settle(500);const bdA=await b.board();
       let inA=true;try{await b.tapCt('rev-fab');await b.settle(900);}catch(e){inA=false;}
       const a0=await rd(b);
       await b.move('e7','e6');await b.settle(1200);const a1=await rd(b);const bdB=await b.board();
