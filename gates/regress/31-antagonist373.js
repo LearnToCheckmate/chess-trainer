@@ -5,6 +5,7 @@
 //   the Analyze / Copy moves tap boxes are effective for their full height (elementFromPoint 6px below the chip)
 //   the Online lobby without sign-in has a way back (audit N-play-1, P0)
 // CONTROL-RECORD: 39ef1e3 2026-11-13 total=15 red=2 scope=trial:bf3e611a11a8 how=#550 job five-gates-enter-their-state-by-tapping-a-dev-gallery-card (gate 31 moved off the k8 card onto drive/play.js cpu-more): the More sheet's Analyze row given marginBottom -20 so Copy covers its bottom band - 'Analyze and Copy are effective across their full height' red at kunal and se (moves-analyze bot3 false); with the k8 gallery card DELETED (trial:5d0fdc266f6d) the gate is 15/0 on the new route; on 342f7329901b 15/0, PASS/FAIL lines byte-identical to the old b.card('k8') route
+// CONTROL-RECORD: d76455f2 2026-12-03 total=15 red=2 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - 'at 3.Qxh7' red at kunal and se (the move line not found); the re-key 15/0 on the f4cfdbf8 bundle 47c224e35e5c
 'use strict';
 const L=require('../lib');
 const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */

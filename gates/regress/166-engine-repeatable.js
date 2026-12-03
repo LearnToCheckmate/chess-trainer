@@ -20,6 +20,7 @@
 // assertions read the engine's own answers and not the sentence alone.
 // CT_G166_RUNS=<n> changes the five (for a quick look); the suite runs five.
 // CONTROL-RECORD: 84e3dc8a 2026-12-01 total=20 red=5 scope=trial:73ac47277f42 how=#554 n44, CT_G166_RUNS=2: the review pool searching by the clock ('go movetime 60' for its 'go depth') - both TC-R228g comparison lines red (quiet 81.1/81.8 against 80.5/80.1 and 81.3/83.2 busy; the quiet pair differs too), its precondition green (33/33 pool, none abandoned); TC-R228b, d and e red as well. The fix 20/0 at the same RUNS (trial 3a7aae7925a6)
+// CONTROL-RECORD: d76455f2 2026-12-03 total=22 red=4 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990), CT_G166_RUNS=2 - TC-R228a/b reached-ply and TC-R228d/e red (head and why empty in the sheet); the re-key 22/0 on 47c224e35e5c at five runs
 const L=require('../lib');const RV=require('../drive/review');const cp=require('child_process');const os=require('os');
 const RUNS=Math.max(2,parseInt(process.env.CT_G166_RUNS||'5',10));
 const REC=()=>{const W=window.Worker;if(!W||window.__engRec)return;const all=window.__engRec=[];

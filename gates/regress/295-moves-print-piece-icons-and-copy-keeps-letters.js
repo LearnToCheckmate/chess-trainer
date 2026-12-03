@@ -22,6 +22,7 @@
 //     box is read as a game (the review of it runs to its summary) - kunal761, Classic only (the copy is skin-free);
 //  and zero app errors.
 // CONTROL-RECORD: 8048dc15 2026-12-01 total=47 red=20 scope=trial:03a8d1ec6464 how=#554 item 84: THE TREE BEFORE THE CHANGE (8048dc15, every move printed with its letter), CT_SRC its chess.jsx - every 'paints its icon and not its letter' line red (a to e, both phones, both skins: the letters painted, no picture); green: the denominators, TC-R536f's two copy lines (the copy was letters before and stays letters - the pairs' break where the copy takes the icons is its control) and zero errors. The fix 47/0 (trial 58615759b9f1)
+// CONTROL-RECORD: d76455f2 2026-12-03 total=43 red=4 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - TC-R536b DENOMINATOR red at kunal761 and se, both skins (0 piece moves in the move line); the re-key 47/0 on 47c224e35e5c
 const L=require('../lib');const fs=require('fs'),path=require('path');
 const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 const R=require('../drive/review'),Z=require('../drive/puzzles'),P=require('../drive/play'),D=require('../drive/lesson');

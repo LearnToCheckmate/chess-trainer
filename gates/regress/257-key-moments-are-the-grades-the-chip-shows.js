@@ -15,6 +15,7 @@
 //     button is live and has somewhere to go);
 //  c  ... and every 'Next key moment' tap lands on a ply whose chip shows a key grade.
 // CONTROL-RECORD: e35d73ab 2026-12-01 total=13 red=2 scope=trial:d042a886588e how=#554 n60: the tree before (keyPlies on the raw cls) - both TC-R461a lines red ('Next key moment (1)' on two games whose every chip reads Book); preconditions, denominators, 461b and 461c green
+// CONTROL-RECORD: d76455f2 2026-12-03 total=16 red=7 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - TC-R461 PRECONDITION, b and c red at kunal761 (no chip read); the re-key 16/0 on 47c224e35e5c
 const L=require('../lib');const R=require('../drive/review');
 const KS=['Brilliant','Great','Miss','Mistake','Blunder','Inaccuracy'];
 const GAMES=[

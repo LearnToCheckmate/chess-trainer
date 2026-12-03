@@ -88,6 +88,8 @@ const PAGELOCK=(b)=>b.page.evaluate(()=>{const r=document.getElementById('root')
     docScroll:Math.round(document.documentElement.scrollHeight-document.documentElement.clientHeight)};});
 const PAGELOCK_OK=(p)=>!!p&&p.bodyPos==='fixed'&&p.htmlOvY==='hidden'&&p.bodyOvY==='hidden'&&/^(auto|scroll)$/.test(String(p.rootOvY));
 // CONTROL-RECORD: 3bb86e8 2026-11-06 total=46 red=3 scope=trial:541b28b94918 how=chess.jsx sets document.body.style.position=static at load, one change - the PAGELOCK pin red at kunal730/compact1, kunal730/compact0 and se/compact1 while docScroll still reads 0, so the docScroll===0 it replaced stays green on this bundle [#549 item (7)]
+// CONTROL-RECORD: d76455f2 2026-12-03 total=49 red=12 scope=trial:7411c9123d8d how=#554 B2 q19 C, rev-compact's data-ply removed (f4cfdbf8's chess.jsx, trial #990) - the counter DENOMINATOR, the BOARD-at-start and the step lines red at kunal730 (both rows) and se/compact1; the re-key 49/0 on 47c224e35e5c
+// CONTROL-RECORD: d76455f2 2026-12-03 total=49 red=3 scope=trial:f2eb76cc238c how=#554 B2 q19 C, the move strip's ply-0 scroll ref removed (chess.jsx [data-mstrip] ref, trial #990), the gate's own subject - 'the STRIP is back at the start too' red at kunal730 (both rows) and se/compact1 while every counter line stays green, so the counter is independent of the strip
 
 // 16 plies of the Opera Game. Long enough that the strip overflows every geometry under test by a wide margin
 // (measured: scrollWidth-clientWidth is over 600px at 375), short enough that three analyses fit the gate budget.

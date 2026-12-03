@@ -5,6 +5,7 @@
 // CONTROL-RECORD: 66491a6e 2026-11-26 total=26 red=1 scope=trial:8d7b8a13c621 how=#553 B2, the re-keyed pool locator (block-bodied interval since 1f873e84): fba9427d's tree with the pool's silence ceiling at 4000 - the stuck-worker timeout line red (4000 ms); the tree itself (41ef17a7fd22) 26/0
 // CONTROL-RECORD: 66491a6e 2026-11-26 total=26 red=1 scope=trial:435546fb765d how=#553 B2, the re-keyed pool locator: fba9427d's tree with DCAP 14 - the pool depth-16 line red (14)
 // CONTROL-RECORD: 66491a6e 2026-11-26 total=26 red=1 scope=trial:7d7aca217ca1 how=#553 B2, the single-worker calls found by the review's own _fen and MT: fba9427d's tree with the no-pool loop at depth 14 - the single-worker depth-16 line red; 1f873e84^ (d1f33d4aa388) 26/0 where the old locator read 23/1 on explainLine's ly/hy(lt(n),l,1,1)
+// CONTROL-RECORD: d76455f2 2026-12-03 total=26 red=3 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - the three 10.Nxb5 verdict lines red (no move line at ply 19); the re-key 26/0 on 47c224e35e5c
 // lived in a sandbox that no longer exists and was never in git.
 //
 // What it protects, in the retiring build chat's own words: the review's stuck-worker timeout was
