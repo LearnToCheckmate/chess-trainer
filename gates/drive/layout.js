@@ -179,7 +179,13 @@ function MEASURE(){
     const outer=cands.filter(K=>!cands.some(O=>O!==K&&O.e.contains(K.e)));const lim=Math.max(32,0.1*vw);
     for(const K of outer){stats.cards++;const gl=K.q.left,gr=vw-K.q.right;const d=desc(K.e);
       if(board&&K.q.left<board.x+board.w&&K.q.right>board.x&&K.q.top<board.y+board.w&&K.q.bottom>board.y)continue;   // a panel over the board is a popup, not a card of the page
-      const side=(l,r)=>[...texts,...controls].some(a=>!K.e.contains(a.el)&&a.r>l+1&&a.l<r-1&&a.b>K.q.top+2&&a.t<K.q.bottom-2);
+      /* #554 seat B4, the #554 suite's TC-R248f at Review move 0 (strip-row 'off centre', left 8 right 58): the side gap there is NOT empty - it is
+         the why chip's slot (chess.jsx rev-why-chip, q19 C, 65bdd101), drawn visibility:hidden at the start position ('the start position has no
+         move to grade; the chip keeps its place so the strip never moves'), which hiddenEl() rightly drops from the controls. A control the app
+         HIDES BUT KEEPS IN LAYOUT, in the same row as the card (its parent holds the card too), is a reserved slot and counts as filling that
+         side; a display:none control, or one in another row, does not. */
+      const reserved=[...document.querySelectorAll('button')].filter(b=>{const c=cs(b);if(c.visibility!=='hidden'||c.display==='none')return false;const p=b.parentElement;return !!p&&p.contains(K.e)&&!K.e.contains(b);}).map(b=>{const q=b.getBoundingClientRect();return {el:b,l:q.left,r:q.right,t:q.top,b:q.bottom};}).filter(a=>a.r>a.l&&a.b>a.t);
+      const side=(l,r)=>[...texts,...controls,...reserved].some(a=>!K.e.contains(a.el)&&a.r>l+1&&a.l<r-1&&a.b>K.q.top+2&&a.t<K.q.bottom-2);
       if(Math.abs(gl-gr)>3){if(!side(gl>gr?0:K.q.right,gl>gr?K.q.left:vw))add('card',d,{fault:'off centre',left:r1(gl),right:r1(gr),width:r1(K.q.width),of:vw});}
       else if(gl>lim&&gr>lim&&!side(0,K.q.left)&&!side(K.q.right,vw))add('card',d,{fault:'narrow: empty screen on both sides',left:r1(gl),right:r1(gr),width:r1(K.q.width),of:vw});}}
   // a list that hides rows behind its own scroll while the screen under it is empty
