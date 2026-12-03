@@ -21,6 +21,8 @@
 //   node gates/coverage-ratchet.js narrowed <register> <committed>  NARROWED <section> for a row that lost a geometry or
 //                                                                   configuration against <committed> with no 'narrowed:' note; exit 1
 //   node gates/coverage-ratchet.js record <register> <log> '#NNN' [--narrow '<reason>']   pin every section of a FULL log
+//   node gates/coverage-ratchet.js record-sections <register> <log> '#NNN' --sections a,b --narrow '<reason>'
+//                                                                   narrow ONLY the named rows, from a full or a SUBSET log
 //   node gates/coverage-ratchet.js --selftest                      its controls, on fixtures; prints 'COVRATCHET SELFTEST N pass / M fail'
 // Exit 2 on anything it cannot read: a register or a log it could not read is never a clearance.
 // KNOW ITS LIMIT: it pins what the harness was HANDED (launch options), not what a gate asserted there, and `states=` is not
@@ -33,6 +35,15 @@
 // launch or a store key (11, 176, 227, 230, 248, 250), none drops a geometry - so the first #554 suite should read WIDER, not NARROWER.
 // CONTROLS (#554 B2, 1 Dec 2026; the selftest 15/0): check() never pushing NARROWER - CR2, CR3, CR10b red (12/3); narrowed() returning
 // nothing - CR8, CR10, CR11, CR13 red (11/4); gates.sh's green line without COVFALL - its selftest CV2 red (474/1).
+// RECORD-SECTIONS [#554 B3, the lead's call (A), 3 Dec 2026]: `record` takes only a GATES GREEN full log, and a full run cannot end
+// green while a pinned row is narrower than its gate - so a deliberate re-key that drops a geometry or a configuration (20-review's
+// ct_revgrade at 2d4b634f, 53-lesson-hit-area's sideways columns at fa744e5e) could never be accepted before the run it blocks. This
+// mode narrows ONLY the rows it names, from any log (a subset run of just those gates is the intended input), and refuses (exit 1):
+// without --narrow; a named section absent from the log, or with no COVERAGE line, or whose own footer is not 'N pass, 0 fail' with N
+// above 0; a named row not already in the register; and a named row the log does not NARROW (a loss is required - a row that only keeps
+// or only widens goes through `record` on a green full log, so this mode can never be the way a row grows). Each rewritten note is
+// 'narrowed: <reason> [record-sections, <log file>, <build>]'. Every other line of the register is left byte-identical, asserted before
+// the file is written. Controls CR18-CR25.
 const fs=require('fs');
 function sections(logText){ // section -> {geos:Set, configs:[Set...], seen:bool}
   const out=new Map();let sec=null;
@@ -98,6 +109,31 @@ function record(regFile,log,build,narrow){
   if(refused.length){console.error('coverage-ratchet: REFUSING - recording this log would narrow '+refused.length+' row(s); pass --narrow \'<reason>\' to mean it:\n  '+refused.join('\n  '));return 1;}
   const lines=[...reg.rows].sort((a,b)=>a[0]<b[0]?-1:1).map(([k,r])=>[k,r.geos.join(',')||'-',r.configs.join(',')||'-',r.build,r.note].join('\t'));
   fs.writeFileSync(regFile,HEADER+lines.join('\n')+'\n');console.log('coverage-ratchet: '+lines.length+' row(s) in '+regFile);return 0;}
+function footers(logText){const out=new Map();let sec=null;
+  for(const line of logText.split('\n')){const h=/^=== (\S+) ===/.exec(line);if(h){sec=h[1];continue;}
+    const m=/^(\S+): (\d+) pass, (\d+) fail\s*$/.exec(line);if(m&&sec)out.set(sec,{pass:+m[2],fail:+m[3]});}
+  return out;}
+function recordSections(regFile,logText,logName,build,names,narrow){
+  const refuse=(m)=>{console.error('coverage-ratchet record-sections: REFUSING - '+m);return 1;};
+  if(!narrow)return refuse('a narrowing needs --narrow \'<reason>\'');
+  if(!names||!names.length)return refuse('name the rows with --sections a,b');
+  const text=fs.readFileSync(regFile,'utf8');const lines=text.split('\n');const reg=readReg(regFile);
+  const S=sections(logText),F=footers(logText);const put=new Map();
+  for(const n of names){const s=S.get(n),f=F.get(n),old=reg.rows.get(n);
+    if(!old)return refuse(n+' has no row in '+regFile+' (a new row is pinned by record from a green full log)');
+    if(!s)return refuse(n+' is absent from the log');
+    if(!s.cov)return refuse(n+' has no COVERAGE line in its section');
+    if(!f||!(f.pass>0)||f.fail!==0)return refuse(n+' did not pass in this log ('+(f?f.pass+' pass, '+f.fail+' fail':'no "N pass, 0 fail" footer')+')');
+    const row={geos:[...s.geos].sort(),configs:[...new Set(s.configs.map(fmtCfg))].sort()};
+    const lost=narrowed({rows:new Map([[n,{...row,note:''}]])},{rows:new Map([[n,old]])});
+    if(!lost.length)return refuse(n+' is not narrowed by this log (it keeps or widens its row) - pin that with record from a green full log');
+    put.set(n,[n,row.geos.join(',')||'-',row.configs.join(',')||'-',build,'narrowed: '+narrow+' [record-sections, '+logName+', '+build+']'].join('\t'));}
+  const outL=lines.map(l=>{const k=l.split('\t')[0];return (!l.startsWith('#')&&put.has(k))?put.get(k):l;});
+  // every unnamed line byte-identical, and exactly the named rows changed
+  for(let i=0;i<lines.length;i++){const k=lines[i].split('\t')[0];const named=!lines[i].startsWith('#')&&put.has(k);
+    if(!named&&outL[i]!==lines[i])return refuse('internal: an unnamed line would change (line '+(i+1)+')');}
+  if(outL.length!==lines.length)return refuse('internal: the register would change length');
+  fs.writeFileSync(regFile,outL.join('\n'));for(const [n] of put)console.log('coverage-ratchet record-sections: narrowed '+n);return 0;}
 function selftest(){
   let p=0,f=0;const st=(n,got,exp)=>{if(got===exp){p++;console.log('COVRATCHET PASS '+n);}else{f++;console.log('COVRATCHET FAIL '+n+' - expected ['+exp+'] got ['+got+']');}};
   const regOf=t=>{const rows=new Map();for(const l of t.split('\n')){if(!l)continue;const q=l.split('\t');rows.set(q[0],{geos:q[1]==='-'?[]:q[1].split(','),configs:splitCfgs(q[2]),build:'',note:q[4]||''});}return {rows};};
@@ -131,13 +167,35 @@ function selftest(){
     st('CR12-record-refuses-a-log-that-is-not-green',String(r2),'2');
     st('CR13-record-narrows-with-a-reason-and-says-so',String(r3)+' '+(fs.readFileSync(tmp,'utf8').split('\n').find(l=>l.startsWith('g1\t'))||'').split('\t').slice(1).join('|'),'0 kunal761|store=ct_a|#222|narrowed: se moved');
   }finally{try{fs.unlinkSync(tmp);}catch(e){}}
+  // CR18-CR25 [#554 B3]: record-sections. A two-row register; g1 is narrowed, g2 must stay byte-identical; the log is a SUBSET log (no
+  // GATES GREEN line). Every refusal must also leave the file untouched.
+  const tmq=require('os').tmpdir()+'/covrs-'+process.pid+'.tsv';
+  const REG='# head\ng1\tkunal761,se\tstore=ct_a\t#1\tx\ng2\tkunal  ,390\tdefault\t#0\tan odd line, kept as it is\n';
+  const SL=(geos,pass,fail,cov)=>'=== g1 ===\nPASS a\n'+(cov===false?'':'COVERAGE G1 geos='+geos+' configs=store=ct_a\n')+'G1: '+pass+' pass, '+fail+' fail\nsubset run - not a push gate\n';
+  const rs=(log,names,why)=>{fs.writeFileSync(tmq,REG);const q=console.error,o=console.log;console.error=()=>{};console.log=()=>{};
+    let r;try{r=recordSections(tmq,log,'g-subset.log','#333',names,why);}finally{console.error=q;console.log=o;}return [r,fs.readFileSync(tmq,'utf8')];};
+  try{
+    const [a0,a1]=rs(SL('kunal761',2,0),['g1'],'se moved');const l1=a1.split('\n');
+    st('CR18-record-sections-narrows-the-named-row-from-a-subset-log-and-leaves-every-other-line-byte-identical',
+      a0+'|'+(l1[1]||'').split('\t').slice(1).join('|')+'|'+(l1[0]==='# head'&&l1[2]===REG.split('\n')[2]&&l1.length===REG.split('\n').length),
+      '0|kunal761|store=ct_a|#333|narrowed: se moved [record-sections, g-subset.log, #333]|true');
+    const [b0,b1]=rs(SL('kunal761',2,1),['g1'],'se moved');st('CR19-a-red-section-is-refused',b0+'|'+(b1===REG),'1|true');
+    const [c0,c1]=rs(SL('kunal761',2,0),['g1'],null);st('CR20-no-narrow-reason-is-refused',c0+'|'+(c1===REG),'1|true');
+    const [d0,d1]=rs(SL('kunal761',2,0),['g1','g3'],'x');st('CR21-a-named-section-absent-from-the-log-is-refused',d0+'|'+(d1===REG),'1|true');
+    const [e0,e1]=rs(SL('kunal761',0,0),['g1'],'x');st('CR22-a-section-with-0-pass-is-refused',e0+'|'+(e1===REG),'1|true');
+    const [g0,g1]=rs(SL('kunal761',2,0,false),['g1'],'x');st('CR23-a-section-with-no-COVERAGE-line-is-refused',g0+'|'+(g1===REG),'1|true');
+    const [h0,h1]=rs(SL('kunal761,se,390',2,0),['g1'],'x');st('CR24-a-row-the-log-only-widens-is-refused-(record-sections-only-narrows)',h0+'|'+(h1===REG),'1|true');
+    const [i0,i1]=rs(SL('kunal761,se',2,0),['g1'],'x');st('CR25-a-row-the-log-keeps-is-refused-too',i0+'|'+(i1===REG),'1|true');
+  }finally{try{fs.unlinkSync(tmq);}catch(e){}}
   console.log('COVRATCHET SELFTEST '+p+' pass / '+f+' fail');return f?1:0;}
 function main(a){
   if(a[0]==='--selftest')return selftest();
   try{
     if(a[0]==='check'){const reg=readReg(a[1]);const r=check(reg,fs.readFileSync(a[2],'utf8'),a.includes('--wider'));r.out.forEach(x=>console.log(x));r.wide.forEach(x=>console.log(x));return r.out.length?1:0;}
     if(a[0]==='narrowed'){const r=narrowed(readReg(a[1]),readReg(a[2]));r.forEach(x=>console.log(x));return r.length?1:0;}
+    if(a[0]==='record-sections'){const i=a.indexOf('--narrow'),j=a.indexOf('--sections');
+      return recordSections(a[1],fs.readFileSync(a[2],'utf8'),require('path').basename(a[2]),a[3]||'#?',j>0?String(a[j+1]||'').split(',').filter(Boolean):[],i>0?a[i+1]:null);}
     if(a[0]==='record'){const i=a.indexOf('--narrow');return record(a[1],fs.readFileSync(a[2],'utf8'),a[3]||'#?',i>0?a[i+1]:null);}
   }catch(e){console.log('coverage-ratchet: could not read its inputs ('+String(e.message||e).slice(0,140)+') - not a clearance');return 2;}
-  console.log('usage: node gates/coverage-ratchet.js check|narrowed|record|--selftest ...');return 2;}
+  console.log('usage: node gates/coverage-ratchet.js check|narrowed|record|record-sections|--selftest ...');return 2;}
 process.exit(main(process.argv.slice(2)));
