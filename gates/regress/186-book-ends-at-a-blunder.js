@@ -29,7 +29,9 @@ const fs=require('fs'),path=require('path');
 // CONTROL-RECORD: 8b321011 2026-12-01 total=28 red=8 scope=trial:800c275d37ab how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/a-lesson-library-book-move-that-allows-mate-is-graded-book-and-praised-2026-11-19.json): break review-book-not-cut, bookSound is right but the review reads the uncut prefix, as before the fix: 3...Nf6 is Book again on the screen and in the summary (the node part cannot see this; the screen must) - situation ? of: 375x761 kunal761 (ct_safe 51,31) 4 FAIL, 320x568 4 FAIL; real node: every book case the engine found 5/5, 375x761 kunal761 (ct_safe 51,31) 11/11, 320x568 11/11
 // CONTROL-RECORD: 8b321011 2026-12-01 total=28 red=9 scope=trial:255c789c12ac how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/a-lesson-library-book-move-that-allows-mate-is-graded-book-and-praised-2026-11-19.json): break blunder-does-not-end-the-book, BOOK_BREAKS loses Blunder: every mate-allowing trap move (Scholar's Mate, Legal, Fool's Mate...) is Book again while Mistakes still end the book - situation ? of: node: every book case the engine found 1 FAIL, 375x761 kunal761 (ct_safe 51,31) 4 FAIL, 320x568 4 FAIL; real node: every book case the engine found 5/5, 375x761 kunal761 (ct_safe 51,31) 11/11, 320x568 11/11
 // CONTROL-RECORD: 8b321011 2026-12-01 total=28 red=9 scope=trial:c08d98f43fd4 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/a-lesson-library-book-move-that-allows-mate-is-graded-book-and-praised-2026-11-19.json): break book-ends-one-ply-late, the cut lands one ply late: the losing move itself stays Book and only the move after it is graded - situation ? of: node: every book case the engine found 1 FAIL, 375x761 kunal761 (ct_safe 51,31) 4 FAIL, 320x568 4 FAIL; real node: every book case the engine found 5/5, 375x761 kunal761 (ct_safe 51,31) 11/11, 320x568 11/11
+// CONTROL-RECORD: d76455f2 2026-12-03 total=30 red=12 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - TC-R270 PRECONDITION and B1-B4, B8 red at kunal761 and 320x568 (the walk read no move line); the re-key 30/0 on 47c224e35e5c
 const L=require('../lib');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 const E=require('../engine-extract');
 const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','book-breaks.json'),'utf8'));
 const OPENINGS=(()=>{const g={};const prev=global.window;global.window=g;const LJ=path.join(__dirname,'..','..','lessons.js');
@@ -99,9 +101,11 @@ async function review(geo,name,pgn){
   await b.tapText(/^Start review/,{wait:900}).catch(()=>{});
   await require('../drive/review').navTap(b,'First move').catch(()=>{});
   await b.settle(380);
-  const walk=[];const seen={};
+  const walk=[];const seen={};const sheets=[];
   for(let i=0;i<12;i++){const before=await b.page.evaluate(MOVENO);
     await b.page.locator('[aria-label="Next move"]').first().click({timeout:6000}).catch(()=>{});
+    /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); opened after each step (it stays up once open), none at ply 0, which has no grade */
+    sheets.push(await gsOpen(require('../drive/review'),b));
     await b.page.waitForTimeout(150);let mv=await b.page.evaluate(MOVENO);
     if(mv===before){await b.page.waitForTimeout(400);mv=await b.page.evaluate(MOVENO);}
     if(mv===null||mv===before||seen[mv])break;seen[mv]=1;
@@ -110,13 +114,14 @@ async function review(geo,name,pgn){
     walk.push({mv,...(await b.page.evaluate(BADGE,LBL)),why});}
   const errs=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));
   await b.close();
-  return {rows,panel,walk,errs};
+  return {rows,panel,walk,errs,sheets};
 }
 
 async function partB(geo){
   const tag=L.geoIs(geo,320,568)?'320x568':geo;
   const S=await review(geo,'scholar',SCHOLAR);
   const w=S.walk.map(x=>x.label);
+  L.say(S.sheets.length>0&&S.sheets.every(x=>x!==false),'TC-R270 PRECONDITION '+tag+' the grade sheet holding the move line opened at every step where q19 C draws it there ('+S.sheets.join(',')+')',S.sheets);
   L.say(S.walk.length===7,'TC-R270 PRECONDITION '+tag+' the Scholar\'s Mate review walks all 7 plies ('+S.walk.length+': '+w.join(' ')+')',S.walk);
   L.say(w.slice(0,5).every(x=>x==='Book'),'TC-R270 B1 '+tag+' 1.e4 e5 2.Bc4 Nc6 3.Qh5 stay Book ('+w.slice(0,5).join(' ')+')');
   const nf6=S.walk[5]||{};

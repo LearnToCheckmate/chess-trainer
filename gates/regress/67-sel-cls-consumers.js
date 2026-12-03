@@ -65,9 +65,11 @@
 // CONTROL-RECORD: e80c285 2026-11-11 total=45 red=2 scope=trial:962efa8a5c77 how=#550 item (124): c124, chess.jsx's DRILL_GRADES with Miss removed and Book added (['Mistake','Blunder','Book']) - G2 CONTROL Miss red (a Miss row flattened to 'a mistake') and G3b red (a Book row says 'a book'); every other line green; good trial 762fd238c730 45/0
 // CONTROL-RECORD: c33e447 2026-11-11 total=44 red=4 scope=trial:1ddf30c42dc4 how=#550 item (20): a mutant whose ct_grades2 switch is ignored (t78) - the four TC-R180 coach lines red (the new bands label 5...Qxd5 a Mistake, so the fixture's premise breaks)
 // CONTROL-RECORD: 5796549d 2026-11-24 total=45 red=3 scope=trial:8dc3968456f8 how=#553 B1 (the TC-SELCLS-CONSUMERS line added): record 1's mutant again, chess.jsx's DRILL_GRADES ['Mistake','Blunder','Book'] - G2 CONTROL Miss and G3b red, and TC-SELCLS-CONSUMERS red with them (33 PASS, 2 FAIL counted); good trial 7c25ad4319c4 45/0 with the line reading 35 PASS, 0 FAIL
+// CONTROL-RECORD: d76455f2 2026-12-03 total=46 red=2 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - D0c (every ply rendered a move line) and the consumer summary red at 375x730; the re-key 46/0 on 47c224e35e5c
 // The grading machine on ac650669 (jobs/tc-r09b-and-tc-rl-070-resolve-in-neither-register-2026-10-03): CHECKED, the TC-SELCLS-CONSUMERS line PASSED on the real tree (bundle 8e589be91c41) and red on both breaks - drill-grades-take-book-not-miss (13cfaf7bab9e) and the-consumer-count-counts-nothing (5bff4f229f60, the count's 20-assertion floor).
 const fs=require('fs'),path=require('path');
 const L=require('../lib');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 // TC-SELCLS-CONSUMERS IS PRINTED, NOT ONLY NAMED [#553 B1, jobs/tc-r09b-and-tc-rl-070-resolve-in-neither-register-2026-10-03, what was left
 // (a)]: this file's header named the id and no line in its log carried it, so the case register could not give it a row that cites a log
 // line. Every L.say of blocks U, P, G and D (the sel/cls consumer checks, everything before TC-R180) is counted here without touching any
@@ -622,7 +624,7 @@ L.run(async()=>{
   // rendered pill and the offered move off the rendered rev-best button.
   const rows=[];
   for(let p=1;p<=N;p++){
-    await R.goPly(b,p);
+    await R.goPly(b,p);await gsOpen(R,b);   /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); D0c below counts the plies whose line was read, so a missing sheet is red */
     const r=await b.page.evaluate(()=>{
       const line=document.querySelector('[data-ct="rev-move-line"]');
       const best=document.querySelector('[data-ct="rev-best"]');

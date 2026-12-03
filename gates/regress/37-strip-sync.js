@@ -88,6 +88,8 @@ const PAGELOCK=(b)=>b.page.evaluate(()=>{const r=document.getElementById('root')
     docScroll:Math.round(document.documentElement.scrollHeight-document.documentElement.clientHeight)};});
 const PAGELOCK_OK=(p)=>!!p&&p.bodyPos==='fixed'&&p.htmlOvY==='hidden'&&p.bodyOvY==='hidden'&&/^(auto|scroll)$/.test(String(p.rootOvY));
 // CONTROL-RECORD: 3bb86e8 2026-11-06 total=46 red=3 scope=trial:541b28b94918 how=chess.jsx sets document.body.style.position=static at load, one change - the PAGELOCK pin red at kunal730/compact1, kunal730/compact0 and se/compact1 while docScroll still reads 0, so the docScroll===0 it replaced stays green on this bundle [#549 item (7)]
+// CONTROL-RECORD: d76455f2 2026-12-03 total=49 red=12 scope=trial:7411c9123d8d how=#554 B2 q19 C, rev-compact's data-ply removed (f4cfdbf8's chess.jsx, trial #990) - the counter DENOMINATOR, the BOARD-at-start and the step lines red at kunal730 (both rows) and se/compact1; the re-key 49/0 on 47c224e35e5c
+// CONTROL-RECORD: d76455f2 2026-12-03 total=49 red=3 scope=trial:f2eb76cc238c how=#554 B2 q19 C, the move strip's ply-0 scroll ref removed (chess.jsx [data-mstrip] ref, trial #990), the gate's own subject - 'the STRIP is back at the start too' red at kunal730 (both rows) and se/compact1 while every counter line stays green, so the counter is independent of the strip
 
 // 16 plies of the Opera Game. Long enough that the strip overflows every geometry under test by a wide margin
 // (measured: scrollWidth-clientWidth is over 600px at 375), short enough that three analyses fit the gate budget.
@@ -101,16 +103,21 @@ const strip=(b)=>b.page.evaluate(()=>{
 // "<ply>/<total>" lives in the nav row next to ⏮/⏭. Read it so every strip claim is anchored to what the BOARD
 // says the position is - the whole defect is the two disagreeing, so measuring one without the other is half a
 // measurement.
+/* #554 q19 C (65bdd101): on an upright phone the "<ply>/<total>" span is inside the grade row (rev-move-line), which q19 C draws only in the
+   grade sheet, so the old reader found nothing and read null at every ply. The ply is read instead from rev-compact's data-ply/data-plies
+   (chess.jsx, rev-compact: 'the band says where it is for a reader that does not open it') - the app's own ply state, on the band, with no
+   sheet opened. NOT from the strip's current chip, deliberately: the strip is the thing under test here, and a counter read off it would make
+   the check and the thing checked the same object. The painted "<n>/<n>" span is still read first wherever it is drawn (off q19). */
 const counter=(b)=>b.page.evaluate(()=>{
-  // Scoped to the painted <span> whose OWN text is exactly "<n>/<n>". A regex over the whole screen also matches
-  // accuracy and count readouts elsewhere on the card; CLAUDE.md calls a bad selector a reading, not a measurement.
   for(const e of document.querySelectorAll('span')){
     if(e.children.length)continue;
     const t=(e.textContent||'').trim(); const m=/^(\d+)\/(\d+)$/.exec(t);
     if(!m)continue;
     const r=e.getBoundingClientRect(); if(r.width<2||r.height<2)continue;
-    return {ply:+m[1],total:+m[2]};
+    return {ply:+m[1],total:+m[2],src:'span'};
   }
+  const c=document.querySelector('[data-ct="rev-compact"][data-ply]');
+  if(c&&/^\d+$/.test(c.getAttribute('data-ply')||''))return {ply:+c.getAttribute('data-ply'),total:+(c.getAttribute('data-plies')||0),src:'rev-compact'};
   return null;
 });
 
@@ -154,6 +161,7 @@ L.run(async()=>{
     L.say(arrows>0,tag+': the run is genuinely in COMPACT review'+(r.compact==='0'?' even though the profile stored ct_revCompact=0 - the retired Classic layout is unreachable':'')+' - strip chevrons present: '+arrows,{arrows});
 
     const s0=await strip(b),c0=await counter(b);
+    L.say(!!c0&&Number.isInteger(c0.ply)&&c0.total>0,tag+': DENOMINATOR the position counter reads a number on the review screen (ply '+(c0&&c0.ply)+' from '+(c0&&c0.src)+') - a counter that reads nothing is red here by name, not a null below',c0);
     L.say(!!s0,tag+': the move strip is on the review screen',s0);
     const m0=await b.metrics();
 

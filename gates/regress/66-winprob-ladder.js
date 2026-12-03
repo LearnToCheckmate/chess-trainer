@@ -69,6 +69,7 @@
 'use strict';
 const fs=require('fs'),path=require('path');
 const L=require('../lib');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 const R=require('../drive/review');
 
 const BUNDLE=process.env.CT_APP||path.join(__dirname,'..','..','app.js');
@@ -399,7 +400,7 @@ L.run(async()=>{
     await e.settle(1200);
     L.say(eu,g.id+' PRECONDITION the constructed game imported and the review summary rendered');
     if(!eu){L.note(g.id+' NOT RUN: no summary');await e.close();continue;}
-    await R.startReview(e); await R.goPly(e,g.ply);
+    await R.startReview(e); await R.goPly(e,g.ply); await gsOpen(R,e);   /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); opened at the rung's ply; the PRECONDITION below is red if the move line is not read */
     const line=await e.page.evaluate(()=>{const l=document.querySelector('[data-ct="rev-move-line"]');return l?l.innerText.replace(/\s+/g,' ').trim():null;});
     // the PLY is asserted before its grade, so a walk that stood on the wrong move cannot pass (#385)
     L.say(!!line&&/\bg4\b/.test(line),g.id+' PRECONDITION the walk stands on White\'s g4, the move that allows Qh4#',{ply:g.ply,line});
@@ -473,7 +474,7 @@ L.run(async()=>{
         const wp=(cp)=>50+50*(2/(1+Math.exp(-0.00368208*cp))-1);
         const want=(()=>{if(!F_G2||wa<=-1000)return want0;const d=wp(from)-wp(wa);const pd=p>0?(wp(-evW[2*p-1])-wp(-evW[2*p])):0;
           if(d>=8&&pd>=12&&wp(wa)>=20)return 'Miss';return d<3?'Excellent':d<6?'Good':d<10?'Inaccuracy':d<25?'Mistake':'Blunder';})();
-        await R.goPly(f,ply);
+        await R.goPly(f,ply);await gsOpen(R,f);   /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); it stays up once open */
         const line=await f.page.evaluate(()=>{const l=document.querySelector('[data-ct="rev-move-line"]');return l?l.innerText.replace(/\s+/g,' ').trim():null;});
         const onPly=!!line&&new RegExp('^'+(p+1)+'\\. '+mv+'\\b').test(line);
         const others=[...L.GRADES].filter(x=>x!==want);
@@ -495,3 +496,4 @@ L.run(async()=>{
 // CONTROL-RECORD: a64d5cc 2026-11-07 total=74 red=1 scope=trial:acc4a47fdf83 how=#549 run fix: matesMover removed from gradeDrillMove only (the fourth grading site) - C7 red alone; head bundle cce851cd1571 74/0
 // CONTROL-RECORD: 00ecd5b 2026-11-12 total=87 red=2 scope=trial:a7b7167ba9bf how=#550 item (20) re-key: CLS_BANDS2's Excellent cut-off 3 -> 4 and the mate guard removed from the grades-2 overlay entry (chess.jsx, search "if(_G2&&cls.label") - F3 (36cp now reads Excellent) and C8 (one guard of two) red; on 10a6845dd946 87/0
 // CONTROL-RECORD: f1739c2 2026-11-12 total=87 red=4 scope=trial:c09b5c0136bc how=#550 a39 re-key of B3/B5 (70 and 80): ACC_SHIFT 10 -> 25 (chess.jsx, search "const ACC_SHIFT=") - B3 (63.9) and B5 (72.6) red at both pool sizes; on t139 edd93ac94af9 87/0; main's #549 bundle 3ab724514641 74/0 (a regression guard, green before as after)
+// CONTROL-RECORD: d76455f2 2026-12-03 total=87 red=28 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - Block E's PRECONDITION and rung lines and Block F's rows red at 375x730 (no move line); the re-key 87/0 on 47c224e35e5c

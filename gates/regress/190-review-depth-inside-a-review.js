@@ -30,7 +30,9 @@
 // CONTROL-RECORD: 0a700b8d 2026-12-01 total=30 red=9 scope=trial:b0075b44b094 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/review-depth-per-game-on-the-new-game-card-2026-11-15--inside-a-review.json): break the-pass-ignores-the-picked-depth, the sheet's menu passes the review's current level, not the one picked, so the 'deeper' pass is the same Quick review again: no search at 18 and the open review stays at depth 16 - situation ? of: 375x761 kunal761 (ct_safe 51,31) 5 FAIL, 320x568 4 FAIL; real 375x761 kunal761 (ct_safe 51,31) 15/15, 320x568 14/14
 // CONTROL-RECORD: 0a700b8d 2026-12-01 total=30 red=5 scope=trial:8f72e362f2bf how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/review-depth-per-game-on-the-new-game-card-2026-11-15--inside-a-review.json): break the-pass-replaces-the-open-move-and-view, when the deeper pass lands it sends him to the summary at move 0 instead of keeping the move and the view he was reading - situation ? of: 375x761 kunal761 (ct_safe 51,31) 3 FAIL, 320x568 2 FAIL; real 375x761 kunal761 (ct_safe 51,31) 15/15, 320x568 14/14
 // CONTROL-RECORD: 0a700b8d 2026-12-01 total=30 red=2 scope=trial:41e7b8587973 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/review-depth-per-game-on-the-new-game-card-2026-11-15--inside-a-review.json): break the-engine-line-stays-at-16, the live engine line of a deeper review still searches at Quick's depth 16 - situation ? of: 375x761 kunal761 (ct_safe 51,31) 1 FAIL, 320x568 1 FAIL; real 375x761 kunal761 (ct_safe 51,31) 15/15, 320x568 14/14
+// CONTROL-RECORD: d76455f2 2026-12-03 total=32 red=8 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - TC-R281 PRECONDITION, :87 (the explanation box) and TC-R282 red at kunal761 and 320x568 (ply null); the re-key 32/0 on 47c224e35e5c
 const L=require('../lib');const R=require('../drive/review');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 const D0=1763000000000,DAY=86400000;const ME=['cc','jsmiller1112','Jsmiller1112'];
 const G=[{src:'cc',acct:ME[1],white:ME[2],black:'DukeKarl',wr:'win',tc:'blitz',date:D0-DAY,pgn:R.PGN_OPERA},
   {src:'cc',acct:ME[1],white:ME[2],black:'magnus',wr:'win',tc:'blitz',date:D0-2*DAY,pgn:'[White "Jsmiller1112"]\n[Black "magnus"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 *'}];
@@ -59,12 +61,13 @@ const same=(a,b)=>{if(!a||!b)return false;const L0=a.l!=null?a.l:a.x,T0=a.t!=nul
 L.run(async()=>{
   for(const [gn,geo] of [['kunal761','kunal761'],['320x568','se']]){
     const b=await L.launch(L.geoOpts({geo,name:'g190-'+geo,store:STORE}));await b.ctx.addInitScript(recordGo);await b.open();
-    let ok=false;
+    let ok=false,gs190=null;
     try{await b.tile('Review');await b.settle(1300);await b.page.locator('[data-ct="game-opp"]').first().click();
       await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(900);
-      await R.startReview(b);await R.goPly(b,PLY);
+      await R.startReview(b);await R.goPly(b,PLY);gs190=await gsOpen(R,b);   /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); the sheet's explanation box is the box TC-R281 holds still; the More sheet hides it while up */
       await b.tapCt('rev-more',500);await b.tapText(/^Flip board$/);await b.settle(600);ok=true;}catch(e){L.note(gn+' setup: '+String(e).slice(0,160));}
     const bd0=await b.board();const s0=await read(b);
+    L.say(gs190!==false,'TC-R281 '+gn+' PRECONDITION the grade sheet holding the move counter and the explanation is open where q19 C draws them there ('+gs190+')',{gs190});
     L.say(ok&&s0.moves&&s0.ply===PLY&&!!bd0&&bd0.flip===true&&!!s0.eng&&s0.eng.level===0&&s0.eng.depth===16,'TC-R281 '+gn+' PRECONDITION the Opera Game is open at Quick (depth '+(s0.eng&&s0.eng.depth)+') in the moves view on ply '+s0.ply+' with the board flipped ('+(bd0&&bd0.flip)+')',{s0:{ply:s0.ply,moves:s0.moves,eng:s0.eng}});
     // TC-R280 the sheet
     let sh=null;try{await b.tapCt('rev-more',500);sh=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-sheet"]');const d=document.querySelector('[data-ct="rev-depth"]');const o=document.querySelector('[data-ct="rev-opening"]');

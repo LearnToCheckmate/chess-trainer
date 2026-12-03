@@ -12380,12 +12380,12 @@ function AppMain(){
    steps:[
     {at:1500,id:'RVW-1',l:'While it analyses: the waiting line says what it waits for, the seconds counting'},
     {at:52000,id:'RVW-2',l:'Summary: White and Black over their numbers; Best, Excellent and Good in three greens'},
-    {at:59000,id:'RVW-3',l:'Move 7: the sentence under the board says what the moves do',fn:()=>{setReviewView('moves');setPly(13);}},
+    {at:59000,id:'RVW-3',l:'Move 7: the sentence under the board says what the moves do',fn:()=>{setReviewView('moves');setPly(13);if(window.__ctRvwGradeWas==null)window.__ctRvwGradeWas=revGradeOpen?1:0;setRevGradeOpen(true);/* #554 q19 C: on an upright phone the sentence is in the grade sheet, opened as a player would with the why chip; it stays up for RVW-4, RVW-5 and RVW-7. Its state before the card (revGradeOpen as this card's render saw it) is kept on window and put back at RVW-8, so the card does not leave his sheet open through ct_revgrade */}},
     {at:66000,id:'RVW-4',l:'Next tapped: one move on, never the star',fn:()=>_dom('[aria-label="Next move"]')},
     {at:72000,id:'RVW-5',l:'The engine line on: its moves come in within a second or two',fn:()=>{setEngOn(true);setPly(19);}},
     {at:80000,id:'RVW-6',l:'Engine line off, the analysis board, then Exit: the engine line stays off',fn:()=>{setEngOn(false);setTimeout(()=>_dom('[data-ct="rev-fab"]'),600);setTimeout(()=>_dom('button','✕ Exit analysis'),4000);}},
     {at:88000,id:'RVW-7',l:'Turn the phone sideways now: the sentence under the board shows both lines whole',fn:()=>setPly(13)},
-    {at:97000,id:'RVW-8',l:'End of card'},
+    {at:97000,id:'RVW-8',l:'End of card',fn:()=>{const w=window.__ctRvwGradeWas;if(w!=null){window.__ctRvwGradeWas=null;setRevGradeOpen(w===1);}}},
    ], h:100000},
   {id:"LST",c:"The Review list with your games: seven checks",l:"6 · LST · The Review list with your own games: seven checks, one after another", n:"Use your own phone with your games in it. Press play and screen-record. It shows the Review list (the page scrolls as one), a game card's depth button, the blue buttons, the Filter with Result and Time control chips and the count, the line at the foot of the list, and your newest game's review with each player's flag. The bar at the top names each check as it plays.",
    r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;},300);},
@@ -15012,7 +15012,7 @@ function AppMain(){
               </div>
             </div>);}
           const slots=rows==null?[null,null,null]:rows.slice(0,3);
-          return(<div data-ct="rev-lines" data-state={rows==null?'pending':(rows.length?'ready':'none')} style={{flexShrink:0,height:H,display:'flex',flexDirection:side?'row':'column',gap:side?4:2}}>
+          return(<div data-ct="rev-lines" data-state={rows==null?'pending':(rows.length?'ready':'none')} style={{flexShrink:0,height:H,display:'flex',flexDirection:side?'row':'column',gap:side?4:2,...(rows&&rows.length===0?{justifyContent:'center'}:null) /* #554 gate 77 TC-S04 (moves-last): at a finished game the three cards' space holds one line ('No moves here: the game is over.', item 63), so it sits in the MIDDLE of that space - at the top it left 74px painted with nothing under it, over his 60px rule. The space keeps its height, so nothing moves */}}>
             {rows&&rows.length===0&&<div data-ct="rev-lines-none" style={{alignSelf:'center',fontSize:13,color:'rgba(255,255,255,.62)'}}>{revLines&&revLines.failed?'The engine could not find the lines here.':'No moves here: the game is over.'}</div>}
             {slots.map((c,k)=>(<div key={(revLines?revLines.fen:'')+k} data-ct="rev-line-card" data-rank={k+1} role={c?'button':undefined} tabIndex={c?0:undefined} aria-label={c?('Line '+(k+1)+': '+c.sans[0]+', '+c.txt+'. Tap to play it'):('Line '+(k+1)+': the engine is finding it')}
               onClick={()=>{if(c)revLineGo(k,1);}} onKeyDown={(e)=>{if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();revLineGo(k,1);}}}

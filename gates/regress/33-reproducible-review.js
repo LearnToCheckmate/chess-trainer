@@ -5,6 +5,7 @@
 // CONTROL-RECORD: 66491a6e 2026-11-26 total=26 red=1 scope=trial:8d7b8a13c621 how=#553 B2, the re-keyed pool locator (block-bodied interval since 1f873e84): fba9427d's tree with the pool's silence ceiling at 4000 - the stuck-worker timeout line red (4000 ms); the tree itself (41ef17a7fd22) 26/0
 // CONTROL-RECORD: 66491a6e 2026-11-26 total=26 red=1 scope=trial:435546fb765d how=#553 B2, the re-keyed pool locator: fba9427d's tree with DCAP 14 - the pool depth-16 line red (14)
 // CONTROL-RECORD: 66491a6e 2026-11-26 total=26 red=1 scope=trial:7d7aca217ca1 how=#553 B2, the single-worker calls found by the review's own _fen and MT: fba9427d's tree with the no-pool loop at depth 14 - the single-worker depth-16 line red; 1f873e84^ (d1f33d4aa388) 26/0 where the old locator read 23/1 on explainLine's ly/hy(lt(n),l,1,1)
+// CONTROL-RECORD: d76455f2 2026-12-03 total=26 red=3 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - the three 10.Nxb5 verdict lines red (no move line at ply 19); the re-key 26/0 on 47c224e35e5c
 // lived in a sandbox that no longer exists and was never in git.
 //
 // What it protects, in the retiring build chat's own words: the review's stuck-worker timeout was
@@ -47,6 +48,7 @@
 'use strict';
 const fs=require('fs'),path=require('path');
 const L=require('../lib');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 const PGN='[Event "Opera Game"] [White "Morphy"] [Black "Duke Karl / Count Isouard"] [WhiteElo "2600"] [BlackElo "1800"] [Result "1-0"] 1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0';
 // TEN, IN LADDER ORDER [#545, item (74); jobs/repro-gate-reads-nine-of-ten-grades]. Excellent was missing, so the only
 // comparison in the suite that checks two engine paths agree never compared it, and the anti-vacuity line below said
@@ -89,6 +91,7 @@ async function reviewOnce(geo,tag,pool){
   await b.settle(400);
   for(let i=0;i<19;i++){await b.page.locator('[aria-label="Next move"]').first().click({timeout:5000});await b.page.waitForTimeout(130);}
   await b.settle(700);
+  await gsOpen(require('../drive/review'),b);   /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); opened at ply 19, whose verdict is read from the move line */
   const ml=await b.rect('[data-ct="rev-move-line"]');
   const errs=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));
   await b.close();

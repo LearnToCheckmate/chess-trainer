@@ -21,7 +21,9 @@
 // CONTROL-RECORD: 0a700b8d 2026-12-01 total=30 red=3 scope=trial:dd54812b9566 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/review-sentences-name-what-the-moves-do-2026-11-12--best-line-and-analysis.json): break for-nothing-on-any-capture, the analysis sentence says a piece is taken 'for nothing' even where it can be taken back (14...Qe6: Bxd7 is met by Nxd7 or Qxd7) - situation ? of: node 1 FAIL, kunal761 1 FAIL, se 320x568 1 FAIL; real node 8/8, kunal761 11/11, se 320x568 10/10
 // CONTROL-RECORD: 0a700b8d 2026-12-01 total=30 red=12 scope=trial:0db4d585dabb how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/review-sentences-name-what-the-moves-do-2026-11-12--best-line-and-analysis.json): break analysis-row-not-kept, the analysis board does not draw the sentence row again, so the move just tried gets no word (the first cut of this break zeroed only _reasonH0, which the one-line floor at 320x568 still lifted to 17px - BLIND at se, so  - situation ? of: kunal761 6 FAIL, se 320x568 6 FAIL; real node 8/8, kunal761 11/11, se 320x568 10/10
 // CONTROL-RECORD: 0a700b8d 2026-12-01 total=30 red=2 scope=trial:195fc3820e6e how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/review-sentences-name-what-the-moves-do-2026-11-12--best-line-and-analysis.json): break material-counted-for-the-wrong-side, the best line's material is counted from the other side, so a line that wins a pawn reads 'gives up a pawn' - situation ? of: node 2 FAIL; real node 8/8, kunal761 11/11, se 320x568 10/10
+// CONTROL-RECORD: d96897f4 2026-12-03 total=32 red=7 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - TC-R264d PRECONDITION, the best-line sentence and the fit line red at kunal761 and se (no sentence, no best chip); the re-key 32/0 on 47c224e35e5c
 const L=require('../lib');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 const E=require('../engine-extract.js');
 const RV=require('../drive/review');
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -159,7 +161,9 @@ L.run(async()=>{
     L.say(ok,G+'TC-R264d PRECONDITION the Opera Game is reviewed and its move screen is open');
     if(ok){
       // TC-R264d the best line: 10...cxb5, best chip tapped
-      await RV.goPly(b,20);await b.settle(500);const before=await rd(b);const bd0=await b.board();
+      /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); opened for TC-R264d; the analysis board after it never draws it */
+      await RV.goPly(b,20);const gs187=await gsOpen(RV,b);await b.settle(500);const before=await rd(b);const bd0=await b.board();
+      L.say(gs187!==false,G+'TC-R264d PRECONDITION the grade sheet holding the best chip and the sentence is open where q19 C draws them there ('+gs187+')',{gs187});
       let tapped=true;try{await b.tapCt('rev-best');}catch(e){tapped=false;}await b.settle(3500);const af=await rd(b);const bd1=await b.board();
       L.say(tapped&&before.say===null&&/slip/.test(before.txt||''),G+'TC-R264d PRECONDITION at ply 20 the row says the played move\'s sentence first and the best chip is there - "'+before.txt+'"');
       // the line on screen, replayed by this gate: the sentence's claims are checked against THAT line, not a stored string
@@ -173,7 +177,7 @@ L.run(async()=>{
         if(sh){await b.page.mouse.click(8,8);await b.settle(300);}
         if(process.env.CT_G187_SHOT)await b.shot(process.env.CT_G187_SHOT+'-best');}
       // TC-R264e the analysis board: from ply 27 (14.Rd1), Analyze, then 14...Qe6 and 15.Bxd7+, then Undo
-      await RV.goPly(b,27);await b.settle(500);const bdA=await b.board();
+      await RV.goPly(b,27);   /* the grade sheet opened for TC-R264d is not drawn on the analysis board, so it is left as it is (closing it timed out on its cross) */await b.settle(500);const bdA=await b.board();
       let inA=true;try{await b.tapCt('rev-fab');await b.settle(900);}catch(e){inA=false;}
       const a0=await rd(b);
       await b.move('e7','e6');await b.settle(1200);const a1=await rd(b);const bdB=await b.board();

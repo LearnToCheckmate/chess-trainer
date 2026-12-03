@@ -43,6 +43,7 @@
 // preview capture. The full account and the controls are in TC-R43's #549 amendment (claude/stories/TEST-CASES.md).
 'use strict';
 const L=require('../lib'), R=require('../drive/review'), P=require('../drive/play');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 const MATE='[Event "T"]\n[Site "Chess.com"]\n[Date "2026.09.02"]\n[White "Jsmiller1112"]\n[Black "DukeKarlCountIsouard99"]\n[Result "0-1"]\n[WhiteElo "1523"]\n[BlackElo "1487"]\n\n1. f3 e5 2. g4 Qh4# 0-1';
 const STALE='[Event "T"]\n[Site "Chess.com"]\n[Date "2026.09.03"]\n[White "Jsmiller1112"]\n[Black "DukeKarlCountIsouard99"]\n[Result "1/2-1/2"]\n[WhiteElo "1523"]\n[BlackElo "1487"]\n\n1. e3 a5 2. Qh5 Ra6 3. Qxa5 h5 4. Qxc7 Rah6 5. h4 f6 6. Qxd7+ Kf7 7. Qxb7 Qd3 8. Qxb8 Qh7 9. Qxc8 Kg6 10. Qe6 1/2-1/2';
 
@@ -209,7 +210,9 @@ async function preview(b,tag){
   // which IS this ply's position, so a tap landing on that frame would measure nothing. The best line's first step
   // differs from the played move by construction. Measured: 1.f3 (ply 1) carries it on this game.
   let btn=null,at=0;
-  for(const p of [1,3,2]){ await R.goPly(b,p); await b.settle(300); if(await vis(b,'[data-ct="rev-best"]')){btn='rev-best';at=p;break;} }
+  /* #554 q19 C (65bdd101): on an upright phone the best-move chip (rev-best) is drawn only in the grade sheet (chess.jsx _q19), so the sheet is
+     opened at each ply tried (it stays up once open); the More sheet tapped below hides it while it is up */
+  for(const p of [1,3,2]){ await R.goPly(b,p); await gsOpen(R,b); await b.settle(300); if(await vis(b,'[data-ct="rev-best"]')){btn='rev-best';at=p;break;} }
   const pre=await cells(b);
   L.say(!!btn, tag+': PRECONDITION a "best move" play-out button is on screen at a playable ply', JSON.stringify({btn,ply:at}));
   if(!btn)return;
@@ -274,3 +277,4 @@ L.run(async()=>{
 // SELECTOR-OPENED: setup-fen-note reading=comment round 2: named only in a comment, the hook is gone
 // CONTROL-RECORD: 10fd11f8 2026-11-19 total=68 red=18 scope=trial:ceeb645f8221 how=batch 13 re-pin of A1..A9 to the scan's second step: scanTurnProblem's checkmate and stalemate refusals removed, so a scanned finished position gets a live Play - A1, A2, A5, A6, A7 and A8 red at mate@kunal730, mate@se and stale@kunal730 (6 each; the game it starts is over at once, result card up), A3, A4, A9 and every review and positive-control line green; on trial cb2a2950c12a of the change 68 pass, 0 fail
 // CONTROL-RECORD: 84932825 2026-11-24 total=66 red=2 scope=trial:e3ba55b63257 how=#553 his pick A (card 87), THE SUBJECT REMOVED: the tree before ('▶ Play this position') - the control and preview drives at kunal730 cannot find 'Play this position' by its words, both red; on the trial 1dbb02504e31 68/0
+// CONTROL-RECORD: d76455f2 2026-12-03 total=66 red=1 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - preview@kunal730 PRECONDITION red (no best-move chip in the sheet); the re-key 68/0 on 47c224e35e5c

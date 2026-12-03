@@ -32,6 +32,7 @@
 'use strict';
 const path=require('path'),fs=require('fs');
 const L=require('../lib');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 /* #550 helper A, r19 audit A4 [jobs/r19-phone-geometry-audit-is-red-on-the-branch-and-a4c-reads-short-as-a-dead-geos-key-2026-11-14]:
    a geometry is asked by its ENTRY (w, h), never its key or label, so a renamed GEOS key throws here instead of silently skipping a branch. */
 const geoOf=(geo)=>{const g=typeof geo==='string'?L.GEOS[geo]:geo;if(!g||!(g.w>0))throw new Error('no geometry '+JSON.stringify(geo));return g;};
@@ -113,7 +114,9 @@ L.run(async()=>{
     const row=b.page.locator('[data-ct="game-row"]').first();if(!(await row.count().catch(()=>0)))return false;
     await row.click({timeout:6000}).catch(()=>{});await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000}).catch(()=>{});await b.settle(500);
     await b.tapText(/^Start review/,{wait:900}).catch(()=>{});await b.settle(400);return true;};
+  /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); the counter this walk steps by is read there, so the walk opens the sheet (it stays up once open); at the start position, which has no grade and so no sheet, it takes one step first */
   const goPly=async(b,n)=>{for(let k=0;k<80;k++){const t=await b.page.evaluate(()=>{const m=(document.querySelector('[data-ct="rev-move-line"]')||{}).innerText||'';const x=/(\d+)\/(\d+)/.exec(m);return x?+x[1]:null;});
+      if(t==null&&k===0){await b.page.locator('[aria-label="Next move"]').first().click({timeout:4000}).catch(()=>{});await b.page.waitForTimeout(300);await gsOpen(require('../drive/review'),b);continue;}
       if(t===n)return true;if(t==null)return false;await b.page.locator(t<n?'[aria-label="Next move"]':'[aria-label="Previous move"]').first().click({timeout:4000}).catch(()=>{});await b.page.waitForTimeout(90);}return false;};
   for(const geo of ['kunal761','se']){
     const b=await L.launch(L.geoOpts({geo,name:'r106-on-'+geo,store:store({rule2:true,on:true})}));
@@ -169,6 +172,7 @@ L.run(async()=>{
      await b.close();}}
 },'83-missed-brilliant');
 // CONTROL-RECORD: 509485f 2026-11-13 total=53 red=2 scope=trial:7ce8591c2f6c how=#550 #432 sweep (chip, ring and strip mark found by label, shape and '(!!)'): c3, the three missbril hooks renamed AND ct_missed_bril '0' ignored - TC-R137 W9 (switch off, nothing marked) and the W13 precondition red; the hook-keyed version (55ca2c7) is 36/17 with W9 GREEN; on t0 6c4245e05ecc 53/0
+// CONTROL-RECORD: d76455f2 2026-12-03 total=53 red=18 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - TC-R136 W1-W5 and the walk's lines red at kunal761 and se (no counter, no chip); the re-key 53/0 on 47c224e35e5c
 // SELECTOR-OPENED: rev-missbril control=509485f round 1: the chip found by its accessible name; c3 renamed the three hooks and ignored the switch, W9 red
 // SELECTOR-OPENED: eval-graph-missbril control=509485f round 1: the ring found as the graph's hollow cyan circle; same c3 control
 // SELECTOR-OPENED: strip-missbril control=509485f round 1: the strip mark found by its painted (!!); same c3 control

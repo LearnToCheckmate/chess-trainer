@@ -29,19 +29,23 @@
 //           at the gap it had before (8 at 360 and up), and the final words are painted.
 //  TC-R540f zero app errors.
 // CONTROL-RECORD: 4047edc0 2026-12-01 total=41 red=15 scope=trial:6c09ce0ef558 how=#554 item 106, THE TREE BEFORE (1f68f966's chess.jsx: no graph button), CT_G299_GEOS=kunal761,390,short375,w360,se - TC-R540a, c and e red at all five (no button, no graph in the box, the left-on mode never seen); real bundle 55f6aa85d530 41/0
+// CONTROL-RECORD: d96897f4 2026-12-03 total=17 red=13 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - TC-R540 PRECONDITION and a, c, d, e red at kunal761 and se (no reason in the sheet); the re-key 15/2 on 47c224e35e5c, its two red (TC-R540b, d at kunal761: the slim band graph under the sheet's reason box) a product question
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G299_GEOS||'kunal761,se').split(',').filter(Boolean);
 const PLY=19;
 L.run(async()=>{
   for(const g of GEOS){const tag=g+' ';
-    const b=await L.launch(L.geoOpts({geo:g,store:R.SEED,name:'g299-'+g}));await b.open();let r=null,err=null;
+    /* #554 q19 C (65bdd101): on an upright phone the explanation (rev-why, rev-why-txt) and its graph button (rev-why-graph) are drawn only in
+       the grade sheet (chess.jsx _q19). The jump to ply 19 happens inside one page evaluate, so the sheet is left open by the app's own stored
+       choice (ct_revgrade, as gate 22 does) and is up the moment ply 19 lands. */
+    const b=await L.launch(L.geoOpts({geo:g,store:Object.assign({ct_revgrade:'1'},R.SEED),name:'g299-'+g}));await b.open();let r=null,err=null;
     try{
       await R.states['moves-ply0'](b);await R.goPly(b,0);await b.settle(500);
       r=await b.page.evaluate(async(n)=>{
         const raf=()=>new Promise(res=>requestAnimationFrame(()=>res()));const sleep=(ms)=>new Promise(res=>setTimeout(res,ms));
         const RC=(e)=>{if(!e)return null;const q=e.getBoundingClientRect();return {l:+q.left.toFixed(1),t:+q.top.toFixed(1),r:+q.right.toFixed(1),b:+q.bottom.toFixed(1),w:+q.width.toFixed(1),h:+q.height.toFixed(1)};};
         const board=()=>{const gs=[...document.querySelectorAll('div')].filter(d=>{const c=getComputedStyle(d).gridTemplateColumns||'';return c!=='none'&&c.trim().split(/\s+/).length===8;});gs.sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width);return RC(gs[0]);};
-        const count=()=>{const c=document.querySelector('[data-ct="rev-compact"]');const m=c&&/\b(\d+)\/(\d+)\b/.exec(c.innerText||'');return m?+m[1]:null;};
+        const count=()=>{const c=document.querySelector('[data-ct="rev-compact"]');const m=c&&/\b(\d+)\/(\d+)\b/.exec(c.innerText||'');if(m)return +m[1];const d=c&&c.getAttribute('data-ply');return (d!=null&&/^\d+$/.test(d))?+d:null;};   /* #554 q19 C (65bdd101): on an upright phone the N/M counter is in the grade sheet, so the band's own data-ply (rev-compact) is read where no counter is painted */
         const snap=()=>{const tx=document.querySelector('[data-ct="rev-why-txt"]');const w=document.querySelector('[data-ct="rev-why"]');const gr=document.querySelector('[data-ct="eval-graph"]');
           const row=document.querySelector('[data-ct="rev-row1"]');const bs=row?[...row.querySelectorAll('button')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0;}).map(x=>({lab:x.getAttribute('aria-label')||'',...RC(x)})):[];
           const btn=document.querySelector('[data-ct="rev-why-graph"]');const br=btn?RC(btn):null;

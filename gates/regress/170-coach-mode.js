@@ -40,10 +40,12 @@
 // CONTROL-RECORD: 1202ea10 2026-11-20 total=52 red=1 scope=trial:7ff4dbc8b825 how=batch 13 control gates/pairs/breaks/coach-sheet-not-tightened.diff (not in the pair; _tight forced false), CT_G170_GEO=se CT_G170_SYNC=0: TC-R252a 'the New game sheet is usable at 568 tall' red (the summary line under Start game ends at 576); at 375x761 the tightening does not apply, so the control is run at 320x568 only
 // CONTROL-RECORD: 1202ea10 2026-11-20 total=103 red=7 scope=trial:e7db6ce01664 how=batch 13 control gates/pairs/breaks/coach-engine-card-in-flow.diff (not in the pair; the card laid out in the board's row instead of absolute), CT_G170_SYNC=0: TC-R252b 'floating over the board', 'on top' (kunal761) and 'nothing jumps', and TC-R235e 'the board has not moved' red (the board pushed to x 179.5 at 375, 161 at 320)
 // CONTROL-RECORD: 34d8f671 2026-11-21 total=109 red=2 scope=trial:2c12447bd1ed how=batch 13, the re-key for playFit (at 320x568 the move list of a game against the computer is a sheet behind Moves, his q29): a broken build with the noted move's underline removed (chess.jsx, the move list's textDecoration underline dotted -> none) - TC-R235c 'exactly those two moves are underlined' red at kunal761 and at se, so the se line still sees the defect through the opened sheet; the gate as it was before this re-key read 107/2 on the landing head's trial d13ddd35cf00 (both se TC-R235c lines: the list read and tapped while its sheet was closed), and the re-keyed gate reads 109/0 there. The form-before/form-after control on 54754943 would not be honest: before playFit there is no sheet and the re-keyed gate taps nothing extra, so it reads the same as the old one
+// CONTROL-RECORD: d76455f2 2026-12-03 total=111 red=11 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - TC-R235h (note, moves 2 and 3), TC-R235i and TC-R252c red at kunal761 and se (the explanation null); the re-key 111/0 on 47c224e35e5c
 // THE TREE WITH THE SUBJECT REMOVED (a9bdace0's own app.js dd8b009fc3f8, before coach mode): 2 pass, 8 fail and the harness throws at the first
 // missing control (the note text box) - red, but for a missing control and not for a wrong one, which is why the four one-change breaks above
 // are the controls and this is only the record that the set does not pass with its subject gone.
 const L=require('../lib');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 const P=require('../drive/play');
 const R=require('../drive/review');
 const near=(a,b)=>!!a&&!!b&&Math.abs(a.x-b.x)<=0.5&&Math.abs(a.y-b.y)<=0.5&&Math.abs(a.w-b.w)<=0.5;
@@ -184,12 +186,16 @@ L.run(async()=>{
     const sm=await b.text('[data-ct="rev-coach"]');
     L.say(rvOk&&sm==='Coach game · 1 note',T('h')+'Review opens the game and its summary says it is a coach game with one note ("'+sm+'")',{rvOk,sm});
     let why1=null,why2=null,why3=null,Br1=null,Br2=null,Br3=null,sheetTxt=null;
-    try{await R.startReview(b);await R.goPly(b,1);why1=await b.text('[data-ct="rev-why-txt"]');Br1=await b.board();
+    /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19) */
+    let gs170=null;
+    try{await R.startReview(b);await R.goPly(b,1);gs170=await gsOpen(R,b);why1=await b.text('[data-ct="rev-why-txt"]');Br1=await b.board();
       await tap(b,'[data-ct="rev-why-txt"]',450);sheetTxt=await b.text('[data-ct="rev-why-sheet"]');if(sheetTxt!=null)await tap(b,'[data-ct="rev-why-sheet"]',350);
       await R.goPly(b,2);why2=await b.text('[data-ct="rev-why-txt"]');Br2=await b.board();
       await R.goPly(b,3);why3=await b.text('[data-ct="rev-why-txt"]');Br3=await b.board();}catch(e){why1=why1||('ERR '+e.message);}
-    L.say(!!why1&&why1.indexOf('📝 '+NOTE1)===0,T('h')+'at move 1 the line under the board leads with its note ("'+why1+'")',{why1});
-    L.say(!!sheetTxt&&sheetTxt.indexOf(NOTE1)>=0,T('h')+'and a tap opens the whole of it ("'+String(sheetTxt||'').slice(0,90)+'")',{sheetTxt});
+    L.say(gs170!==false,T('h')+'PRECONDITION the grade sheet holding the explanation is open where q19 C draws it there ('+gs170+')',{gs170});
+    L.say(!!why1&&why1.indexOf('📝 '+NOTE1)===0,T('h')+'at move 1 the explanation in the grade sheet behind the why chip (q19 C, 65bdd101) leads with its note ("'+why1+'")',{why1});
+    /* under q19 C the grade sheet shows the explanation whole, so 'a tap opens the whole of it' is met by the line itself holding the whole note */
+    L.say((!!sheetTxt&&sheetTxt.indexOf(NOTE1)>=0)||(gs170===true&&!!why1&&why1.indexOf(NOTE1)>=0),T('h')+'and a tap opens the whole of it ("'+String(sheetTxt||'').slice(0,90)+'")',{sheetTxt});
     L.say(why2!=null&&why2.indexOf('📝')<0&&why2.indexOf(NOTE1)<0,T('h')+'move 2 has no note and shows none ("'+why2+'")',{why2});
     L.say(!!why3&&/^Before this move a hint was asked for, a move was taken back and the engine's view was opened\./.test(why3),T('h')+'move 3 says what was asked for before it ("'+why3+'")',{why3});
     L.say(near(Br1,Br2)&&near(Br1,Br3),T('h')+'the Review board is in one place with a note, without one and with the requests ('+br(Br1)+', '+br(Br2)+', '+br(Br3)+')',{Br1,Br2,Br3});
@@ -199,7 +205,7 @@ L.run(async()=>{
     L.say(sb==='Saved coach games (1)',T('i')+'in a new game against the computer the More sheet says one coach game is saved ("'+sb+'")',{sb});
     await tap(b,'[data-ct="more-coach-saved"]',500);const lr=await b.text('[data-ct="coach-saved-row"]');
     L.say(!!lr&&/You vs Pip/.test(lr)&&/0-1/.test(lr)&&/1 note\b/.test(lr),T('i')+'the list names the game, its result and its note count ("'+lr+'")',{lr});
-    let i1=null,ok2=true;try{await tap(b,'[data-ct="coach-saved-row"]',500);await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(700);await R.startReview(b);await R.goPly(b,1);i1=await b.text('[data-ct="rev-why-txt"]');}catch(e){ok2=false;i1=i1||('ERR '+e.message);}
+    let i1=null,ok2=true;try{await tap(b,'[data-ct="coach-saved-row"]',500);await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(700);await R.startReview(b);await R.goPly(b,1);await gsOpen(R,b);/* q19 C: the note is in the grade sheet */i1=await b.text('[data-ct="rev-why-txt"]');}catch(e){ok2=false;i1=i1||('ERR '+e.message);}
     L.say(ok2&&!!i1&&i1.indexOf('📝 '+NOTE1)===0,T('i')+'a tap opens that game in Review, and move 1 carries its note there too ("'+i1+'")',{ok2,i1});
     const pub=await b.page.evaluate(()=>{const r=window.__ctReview;return r?{own:/\[CTCoach "/.test(r.pgn||'')}:null;});
     // the PGN a player takes away is what Copy PGN (the Review's own sheet) hands the clipboard; the copy is caught at the clipboard call
@@ -262,7 +268,7 @@ L.run(async()=>{
       let n2=null,ok3=true;try{await tap(b2,'[data-ct="more-coach-saved"]',500);
         const idx=await b2.page.evaluate(()=>[...document.querySelectorAll('[data-ct="coach-saved-row"]')].findIndex(e=>/\b0-1\b/.test(e.innerText||'')));
         if(idx<0)throw new Error('no 0-1 row');await b2.page.locator('[data-ct="coach-saved-row"]').nth(idx).click();
-        await b2.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b2.settle(700);await R.startReview(b2);await R.goPly(b2,1);n2=await b2.text('[data-ct="rev-why-txt"]');}catch(e){ok3=false;n2=n2||('ERR '+e.message);}
+        await b2.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b2.settle(700);await R.startReview(b2);await R.goPly(b2,1);await gsOpen(R,b2);/* q19 C: the note is in the grade sheet */n2=await b2.text('[data-ct="rev-why-txt"]');}catch(e){ok3=false;n2=n2||('ERR '+e.message);}
       L.say(ok3&&!!n2&&n2.indexOf('📝 '+NOTE1)===0,T2('c')+'and the game played on device 1 opens in Review on device 2 with its note at move 1 ("'+n2+'")',{ok3,n2});
       let p2=null;await b2.page.evaluate(()=>{window.__saved=[];});await b2.page.evaluate(()=>{try{localStorage.setItem('ct_sound',localStorage.getItem('ct_sound')==='0'?'1':'0');}catch(e){}});
       for(let i=0;i<30;i++){await b2.settle(500);p2=lastProg(await saves(b2));if(p2)break;}

@@ -22,7 +22,9 @@
 //     box is read as a game (the review of it runs to its summary) - kunal761, Classic only (the copy is skin-free);
 //  and zero app errors.
 // CONTROL-RECORD: 8048dc15 2026-12-01 total=47 red=20 scope=trial:03a8d1ec6464 how=#554 item 84: THE TREE BEFORE THE CHANGE (8048dc15, every move printed with its letter), CT_SRC its chess.jsx - every 'paints its icon and not its letter' line red (a to e, both phones, both skins: the letters painted, no picture); green: the denominators, TC-R536f's two copy lines (the copy was letters before and stays letters - the pairs' break where the copy takes the icons is its control) and zero errors. The fix 47/0 (trial 58615759b9f1)
+// CONTROL-RECORD: d76455f2 2026-12-03 total=43 red=4 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - TC-R536b DENOMINATOR red at kunal761 and se, both skins (0 piece moves in the move line); the re-key 47/0 on 47c224e35e5c
 const L=require('../lib');const fs=require('fs'),path=require('path');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 const R=require('../drive/review'),Z=require('../drive/puzzles'),P=require('../drive/play'),D=require('../drive/lesson');
 const SRC=fs.readFileSync(process.env.CT_SRC||path.join(L.ROOT,'chess.jsx'),'utf8');
 const skinIdx=(key)=>{const a=SRC.indexOf('const SKINS=[');const keys=[...SRC.slice(a,SRC.indexOf('\n];',a)).matchAll(/\{ key:'([a-z]+)'/g)].map(m=>m[1]);return keys.indexOf(key);};
@@ -49,7 +51,8 @@ L.run(async()=>{
       L.say(v.n>=min,T+id+' DENOMINATOR '+what+': '+v.n+' piece move(s) found by their text (at least '+min+')',xs);
       if(v.n>=min)L.say(v.icons===v.n&&v.letters.length===0,T+id+' '+what+': every piece move paints its icon and not its letter ('+v.icons+' of '+v.n+' icons; letters painted: '+(v.letters.join(' ')||'none')+')',xs);};
     await place('TC-R536a',()=>R.states['moves-ply10'](b),'[data-mstrip]',5,'the Review move strip');
-    await place('TC-R536b',async()=>{await R.states['moves-ply10'](b);await R.goPly(b,12);},'[data-ct="rev-move-line"]',1,'the Review move line at 6... Nf6');
+    /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); the sheet is opened at 6... Nf6, and its DENOMINATOR line is red if the move line is not found */
+    await place('TC-R536b',async()=>{await R.states['moves-ply10'](b);await R.goPly(b,12);await gsOpen(R,b);},'[data-ct="rev-move-line"]',1,'the Review move line at 6... Nf6');
     await place('TC-R536c',()=>Z.states['train-step1'](b),'[data-ct="pz-top"]',1,'the puzzle message after Re8+');
     await place('TC-R536d',()=>P.states['cpu-4ply'](b),'[data-ct="moves-panel"]',1,'the Play move list');
     await place('TC-R536e',()=>D.states['demo-m4'](b),'[data-ct="lesson-moves-line"]',1,'the lesson move line');

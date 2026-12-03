@@ -28,6 +28,7 @@
 // Still excluded: the Review's best-move chip row (card 76 is back on the Desk: build nothing there).
 // CT_G227_ONLY=<comma list of state keys> runs only those states (a subset is never the whole gate).
 // CONTROL-RECORD: e81ee051 2026-11-24 total=129 red=54 scope=trial:3cbe014dc60e how=THE SUBJECT REMOVED: the branch's start (e81ee051, built as base) - batch 13's white chevron for moves and blue triangle for items, the Review's text transport and the lesson's text play: TC-R377 17 red, TC-R378 12, TC-R379 6, TC-R380 19; the fix (trial 06dcd1d30f27) 129 pass 0 fail
+// CONTROL-RECORD: 57bbcc78 2026-12-03 total=164 red=1 scope=trial:77c91faf608a how=#554 B2 q19 C, the why chip's onClick made a no-op (f4cfdbf8's chess.jsx, trial #990), so the grade sheet never opens - TC-R411 review-why red at 375x761 with drive/review.js why-open throwing 'no Brilliant/Great move with a why button in 14 key moments'; with the why-open re-key (57bbcc78) 164/0 on 47c224e35e5c
 const L=require('../lib');
 const P=require('../drive/play'),Z=require('../drive/puzzles'),D=require('../drive/lesson'),R=require('../drive/review');
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7','d2d7'];

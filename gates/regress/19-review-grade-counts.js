@@ -9,6 +9,7 @@
 // CONTROL-RECORD: c33e447 2026-11-11 total=95 red=2 scope=trial:041e6a7ddaf7 how=#550 item (20): a mutant whose summary counts a Forced move as Best (t79) - A3c (34 against 33 plies) and A4 (Best/b 4 against the badges' 3) red
 // CONTROL-RECORD: aaec56b 2026-11-13 total=95 red=1 scope=trial:9c7713635681 how=#550 #432 sweep round 2 (eval-graph-dot/-hit re-keyed by name and ink): c1, both hooks renamed AND effLabel's book prefix ignored in EvalGraph so 3...Nf6 keeps its raw Blunder mark - SCHOLAR-kunal761 A7 red (found by name, i 5 < 7); the hook-keyed version (a7f55b2) on the same bundle is 95/0 with A7 GREEN; on t0 fb3bb7b31754 95/0
 // CONTROL-RECORD: 0d4d9f1 2026-11-14 total=93 red=2 scope=trial:3ab724514641 how=(the run printed 98 PASS lines on both bundles; total is the suite log's 93, the audit's bound) #550 helper app A, re-control after TXT-40 moved TC-R34's not-scored value pin ('-' or the old dash): origin/main's own #549 bundle, which carries none of batch 10 - A7 (an eval-graph dot paints a raw grade on a book ply, kunal761) and A7c (the bar graph marks a Blunder on book ply 5, 700x1000) red; on d4 2be220e4f87f 98/0
+// CONTROL-RECORD: d76455f2 2026-12-03 total=105 red=25 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - B1, A0, A3, A3b, A3c, A4 red for every fixture at kunal730, kunal761 and se (no badge read); the re-key 105/0 on 47c224e35e5c
 // story US-R20. THE NUMBER ON THE SUMMARY AND THE MOVES IT NAMES MUST BE COMPUTED BY ONE RULE.
 //
 // WHAT IT GUARDS. The grade counter reassigns every ply below the opening-book prefix to Book. Two other
@@ -52,6 +53,7 @@
 'use strict';
 const path=require('path');
 const L=require('../lib');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 
 const LBL=[...L.GRADES];
 // TC-R75 [#547 item (84)]: THE COLOUR THE CLASSIFIER PAINTS EACH GRADE, read from chess.jsx's CLASSIFIER source - CLS_BANDS for the
@@ -304,6 +306,7 @@ async function runFixture(geo,name,pgn,acc){
       bTested++;
       const left=await b.page.evaluate(()=>!document.querySelector('[data-ct="rev-summary"]'));
       if(!left){bBad.push(l+'/'+(sd?'b':'w')+' n='+r.n+': the click left the view on the summary (dead control)');continue;}
+      await gsOpen(require('../drive/review'),b);   /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19) */
       const bg=await b.page.evaluate(BADGE,LBL);
       if(bg.label!==l)bBad.push(l+'/'+(sd?'b':'w')+' n='+r.n+': landed on a ply badged '+(bg.label||('['+(bg.err||'?')+' '+(bg.txt||'')+']')));
     }
@@ -327,10 +330,11 @@ async function runFixture(geo,name,pgn,acc){
   const tally={};for(const l of LBL)tally[l]=[0,0];
   const missing=[],dup=[],byPly=[],colourBad=[];
   const seen=Object.create(null);
-  let visited=0,last=null,forced=0;
+  let visited=0,last=null,forced=0;const sheetSteps=[];
   for(let i=1;i<=n+2;i++){
     const mvBefore=await b.page.evaluate(MOVENO);
     await b.page.locator('[aria-label="Next move"]').first().click({timeout:6000}).catch(()=>{});
+    sheetSteps.push(await gsOpen(require('../drive/review'),b));   /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); it stays up once open, none at ply 0 */
     await b.page.waitForTimeout(150);
     let mv=await b.page.evaluate(MOVENO);
     if(mv===mvBefore){await b.page.waitForTimeout(320);mv=await b.page.evaluate(MOVENO);}
@@ -373,6 +377,7 @@ async function runFixture(geo,name,pgn,acc){
         else if(want&&!sameHue(inkOf(cols.chip),cols.strip.color))colourBad.push(mv+' '+bg.label+': chip '+cols.chip+' vs move strip '+cols.strip.color);}
     }
   }
+  L.say(sheetSteps.length>0&&sheetSteps.every(x=>x!==false),tag+' A3 PRECONDITION the grade sheet holding the badge opened at every step where q19 C draws it there ('+sheetSteps.filter(x=>x===true).length+' of '+sheetSteps.length+' open)',{sheetSteps});
   L.say(missing.length===0,tag+' A3 every one of the '+visited+' reviewed plies paints a badge this gate can read'+(missing.length?' -- '+missing.slice(0,3).join(' | '):''));
   L.say(dup.length===0&&visited>0,tag+' A3b THE WALK IS EXACT: '+visited+' distinct plies visited, none twice, last '+last+' (the PGN carries '+n+')'+(dup.length?' -- '+dup.join(' | '):''));
   // The summary must account for every reviewed ply exactly once. This is what makes A4 a real comparison
