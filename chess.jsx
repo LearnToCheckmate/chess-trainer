@@ -11452,6 +11452,21 @@ function AppMain(){
   const pzStepTo=(i)=>{const H=pzHistRef.current;if(i<0||i>=H.length)return;const live=i===H.length-1;pzAtRef.current=live?null:i;setPzAt(live?null:i);
     setGame(H[i].g);setLastMv(H[i].last);setPuzReveal(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
   /* the count and the two puzzle triangles, shared by the count row (a tall phone, sideways) and the top row (a short phone, vp.h<700) */
+  /* #554 seat B4, gates 177 and 178 TC-R248b (the #554 suite): on a short phone the count 'Puzzle N of M' sits in the middle of the top row
+     (back, previous, the count, next, menu), and at Larger Text the middle is narrower than the words - the row's overflow:hidden cut them
+     with no ellipsis (lostX 6.1 at 375x761@125, 28.1 at 320x568, 360x640, 375x667 and 375x730 @125). The count steps down until it fits the
+     box it is actually given: the whole 'Puzzle N of M', then 'N of M' (the row's name says Puzzles - the back label and the tier icon already
+     give way the same way at 340), then 'N/M', then 'N/M' at 12px, the app's smallest text (his q23 floor). The numbers are never cut and the
+     row stays 44, so the board does not move. Measured after layout, against the count box's own width (it is flex 1 1 auto, so its width is
+     the row's middle whatever the label is), with the label's own computed font. */
+  const pzCountRef=useRef(null);const [pzCntLvl,setPzCntLvl]=useState(0);
+  useLayoutEffect(()=>{const el=pzCountRef.current;if(!el){if(pzCntLvl!==0)setPzCntLvl(0);return;}
+    try{const tx=el.querySelector('[data-ct="pz-count-txt"]');if(!tx)return;const cs=getComputedStyle(tx);const {N,M}=pzCountOf();const avail=el.clientWidth-2;
+      const c=window.__ctNoteMC||(window.__ctNoteMC=document.createElement('canvas').getContext('2d'));const base=(vw<=340?12.5:13.5);
+      const W=(t,px)=>{c.font=cs.fontWeight+' '+px+'px '+cs.fontFamily;return c.measureText(t).width;};
+      const L=[['Puzzle '+N+' of '+M,base],[N+' of '+M,base],[N+'/'+M,base],[N+'/'+M,12]];let k=L.findIndex(([t,px])=>W(t,px)<=avail);if(k<0)k=3;
+      if(k!==pzCntLvl)setPzCntLvl(k);}catch(e){}
+  });
   const pzCountOf=()=>{const _t=pzTrainTierRef.current!=null?PZ_TIERS[pzTrainTierRef.current]:null;const first=_t?_t.start:0;return {N:puzIdx-first+1,M:_t?(_t.end-_t.start):PZ.length,atFirst:puzIdx<=first};};
   const pzGoPrev=()=>{if(pzCountOf().atFirst)return;loadPuzzle(puzIdx-1);};
   const pzGoNext=()=>{if(pzTrainTierRef.current!=null)loadPuzzle(pzNextInTier(pzSolvedRef.current,pzTrainTierRef.current,puzIdx+1));else loadPuzzle(puzIdx+1);};
@@ -15626,8 +15641,8 @@ function AppMain(){
               the count over the tier chip (never cut) and the rating, which yields first. The count row under the buttons is not drawn here. */
             const {N,M,atFirst}=pzCountOf();return(<>
             <RowBtn ct="pz-prev" label="Previous puzzle" dis={atFirst} flex="0 0 44px" onClick={pzGoPrev}><NavTri dir="left"/></RowBtn>
-            <div data-ct="pz-count" aria-live="polite" style={{flex:'1 1 auto',minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1.18,whiteSpace:'nowrap',overflow:'hidden'}}>
-              <span data-ct="pz-count-txt" style={{fontSize:(vw<=340?12.5:13.5),fontWeight:800,letterSpacing:(vw<=340?-0.2:0),color:puzSolved?'#86d99a':'#fff' /* solved: the count turns the banner's green */}}>Puzzle {N} of {M}</span>
+            <div ref={pzCountRef} data-ct="pz-count" aria-live="polite" aria-label={'Puzzle '+N+' of '+M} style={{flex:'1 1 auto',minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1.18,whiteSpace:'nowrap',overflow:'hidden'}}>
+              <span data-ct="pz-count-txt" style={{fontSize:(pzCntLvl>=3?12:(vw<=340?12.5:13.5)),fontWeight:800,letterSpacing:(vw<=340?-0.2:0),color:puzSolved?'#86d99a':'#fff' /* solved: the count turns the banner's green */}}>{pzCntLvl===0?('Puzzle '+N+' of '+M):pzCntLvl===1?(N+' of '+M):(N+'/'+M) /* #554 B4: see pzCntLvl - the count steps down to fit the row's middle, the numbers never cut */}</span>
               <span data-ct="pz-count-tier" style={{fontSize:12,whiteSpace:'normal',textAlign:'center' /* #554 B3 landing fallout, q23's 12px floor (gate 144 TC-R440): was 11 and one line (e6d683ce, item 117), which cut 'Grandmaster 10/10' at 320 silently (120 in a 112 middle). At 12 it wraps to a second line when it must: measured at 320x568 with the widest strings, the count box is 43.1 in the 44 row and the row and the board do not move (gate 144 TC-R550e/f) */,fontWeight:700,color:'rgba(255,255,255,.62)',maxWidth:'100%'}}>{pzTrainTier!=null?((vw<=340?'':(PZ_TIERS[pzTrainTier].icon+' ')) /* at 320 the middle is 112 and '♟️ Apprentice 0/10' read 116 (gate 39, trial 1e832df44ad6): the tier's icon goes, its name and progress stay whole */+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play · ✓ '+pzTotalSolved(pzSolvedMap))}</span>{/* the tier chip, whole (gate 39). The rating and the streak are not here: at 320 the middle is 112 wide, the chip takes 90 and '· 600' needed 31, so it was cut to '· 6…' (measured on trial ca8cf5d82e7f) - they show in the hint's verdict box (pz-streak) and on the road */}
             </div>
             <RowBtn ct="pz-next" label="Next puzzle" flex="0 0 44px" onClick={pzGoNext}><NavTri dir="right"/></RowBtn>
