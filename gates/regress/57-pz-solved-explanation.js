@@ -319,7 +319,7 @@ L.run(async()=>{
        the puzzle's place in the whole pool is read from either: 'n / N' as before, else the tier named in the chip (its order in chess.jsx's
        _RANKS) plus N. 1-based, as the header's n is. */
     function absIdx(top,ord){const m=new RegExp('\\b(\\d+)\\s*/\\s*'+ord.N+'\\b').exec(top);if(m)return +m[1];
-      const c=/Puzzle (\d+) of (\d+)/.exec(top);if(!c)return null;const k=ord.names.findIndex(n=>new RegExp('\\b'+n+' \\d+/\\d+').test(top));
+      const c=/(?:Puzzle )?(\d+) of (\d+)/.exec(top);if(!c)return null;   /* RE-KEYED [#554 seat B4, f1]: on a short phone the count drops the word 'Puzzle' where it does not fit its middle (at 320x568 'Puzzle 53 of 111' is 112.8 in a 112 box, measured), so the number is read with or without it */const k=ord.names.findIndex(n=>new RegExp('\\b'+n+' \\d+/\\d+').test(top));
       return (k>=0&&ord.T[k]&&ord.T[k].end-ord.T[k].start===+c[2])?ord.T[k].start+(+c[1]):null;}
     function pzOrder(src){
       const a=src.indexOf('const PUZZLES=[');let i=src.indexOf('[',a),d=0,j=i;
