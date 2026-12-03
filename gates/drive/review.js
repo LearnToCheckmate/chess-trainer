@@ -179,7 +179,16 @@ const states={
   'moves-last':async(b)=>{await exitAnalysis(b);await movesAt(b,OPERA_PLIES);await engineSet(b,false);},
   'moves-last-engine':async(b)=>{await exitAnalysis(b);await movesAt(b,OPERA_PLIES);await engineSet(b,true);},
   // the first key moment (★) whose move has a '▶ why' button, then the button pressed (the engine plays the move out)
-  'why-open':async(b)=>{await exitAnalysis(b);await movesAt(b,0);let found=false;for(let i=0;i<14;i++){await b.page.locator('button[title^="Next key moment"]').last().click();await b.settle(450);if(await vis(b,'[data-ct="rev-playout"]')){found=true;break;}}
+  /* #554 q19 C (65bdd101): on an upright phone the '▶ why' button (rev-playout) and the move line are drawn only in the grade sheet, so each
+     key-moment step opens the sheet (gradeSheet, a no-op off q19) and looks for rev-playout INSIDE it; a step that finds none closes the sheet
+     again - but only if this state opened it: a sheet the walk found already open (rev-why-chip aria-expanded, e.g. gate 26 after
+     moves-last-engine) is left as it was, so the states after this one see the screen they saw before. The found sheet stays up for the tap. */
+  'why-open':async(b)=>{await exitAnalysis(b);await movesAt(b,0);let found=false;
+    const pre=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="rev-why-chip"]');return !!c&&c.getAttribute('aria-expanded')==='true';});
+    for(let i=0;i<14;i++){await b.page.locator('button[title^="Next key moment"]').last().click();await b.settle(450);
+      await gradeSheet(b,true);
+      if(await vis(b,'[data-ct="rev-playout"]')){found=true;break;}
+      if(!pre)await gradeSheet(b,false);}
     if(!found)throw new Error('why-open: no Brilliant/Great move with a why button in 14 key moments');
     b._ctWhyPly=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="rev-move-line"]');const m=(t&&t.innerText||'').match(/(\d+)\/\d+/);return m?+m[1]:null;});
     await b.tapCt('rev-playout',300);await b.page.locator('[data-ct="rev-engline"]').last().waitFor({state:'visible',timeout:12000}).catch(()=>{console.log('     NOTE: rev-engline did not appear within 12 s of rev-playout. This state CONTINUES without it, so any assertion about the engine line below is not measuring what it says. Raised from 6 s at #382: the test lane measured this line taking up to 8 s on a real device, and the old timeout SWALLOWED its own expiry, which is the worst of both - too short AND silent. In this container it appears in 8 ms.');});await b.settle(2500);},
