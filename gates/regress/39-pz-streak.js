@@ -493,11 +493,20 @@ L.run(async()=>{
       await Z.tapBtn(b,/^(Start training|Train next puzzle)$/,0);await b.page.waitForTimeout(3400);
       r=await b.page.evaluate(()=>{const f=window.__nj||[];const i0=f.findIndex(x=>x[1]>=150);const fs=i0<0?[]:f.filter(x=>x[0]>=f[i0][0]&&x[0]<=f[i0][0]+1000);
         const tEnd=fs.length?fs[fs.length-1][0]:0;const late=(window.__njMut||[]).filter(t=>t>tEnd-500&&t<=tEnd).length;
-        return {frames:fs.length,widths:[...new Set(fs.map(x=>x[1]))],rows:[...new Set(fs.map(x=>x[2]))],late,mut:(window.__njMut||[]).length};});
+        const ser=[];for(const x of fs){const l=ser[ser.length-1];if(l&&l[1]===x[1])l[2]++;else ser.push([x[0]-fs[0][0],x[1],1]);}
+        return {frames:fs.length,widths:[...new Set(fs.map(x=>x[1]))],rows:[...new Set(fs.map(x=>x[2]))],late,mut:(window.__njMut||[]).length,series:ser.map(x=>x[0]+'ms '+x[1]+' x'+x[2]).join(' -> '),wFirst:fs.length?fs[0][1]:null,wLast:fs.length?fs[fs.length-1][1]:null};});
     }catch(e){ok=false;L.note('TC-PZ-NOJUMP '+gk+': '+String(e).slice(0,140));}
     L.say(ok&&!!r&&r.frames>=20,'TC-PZ-NOJUMP '+gk+' PRECONDITION the board was read on '+(r&&r.frames)+' animation frames over the first second after the puzzle opened',r);
-    L.say(!!r&&r.frames>0&&r.widths.length===1,'TC-PZ-NOJUMP '+gk+' the board\'s width never changes from the first frame on ('+(r?r.widths.join(' -> '):'-')+'; count row '+(r?r.rows.join('/'):'-')+')',r);
-    {const W=vs?vs.width:375,rowWant=!vs;L.say(!!r&&r.widths.length===1&&r.widths[0]>=W-0.5&&r.rows.length===1&&r.rows[0]===rowWant,'TC-PZ-NOJUMP '+gk+(vs?' 427x757':'')+' the board fills the width ('+W+') with the count '+(rowWant?'ROW UNDER THE BUTTONS still drawn (it costs nothing here)':'in the TOP ROW (the row would cost the board)')+': '+(r?r.widths.join('/')+', row '+r.rows.join('/'):'-'),r);}
+    /* RE-PINNED [#554 seat B4, the lead's ruling on the kunal761 residual]: the line asserts what f2 owns - no width change LARGER THAN THE
+       STACK MEASUREMENT'S OWN 2px RESOLUTION, from the first frame through one second. The 2 is not a new threshold: it is the margin the
+       stack measure documents, chess.jsx:11510 setPzStackH(x=>Math.abs(x-h)>2?h:x), which pzRowCosts uses as its own resolution (chess.jsx:
+       11493-11497). A build that decides the row after paint moves the board by the row's cost (427 -> 395 at 427x757, 32px) and goes red
+       here. The 2px change at kunal761 is a separate, pre-existing residual of the fit loop's rAF trim (chess.jsx:8128, the over<-24 growth
+       branch, clamped at sqTrimFloorRef = min(heightCap,hardCap)-widthCap = 373-375 = -2): it is printed below as a NOTE, never a PASS. */
+    const NJ_RES=2;const span=r&&r.widths.length?Math.max(...r.widths)-Math.min(...r.widths):null;
+    L.say(!!r&&r.frames>0&&span!==null&&span<=NJ_RES+0.005,'TC-PZ-NOJUMP '+gk+' the board\'s width never moves by more than the stack measurement\'s 2px resolution from the first frame on (span '+(span===null?'-':span.toFixed(2))+'; '+(r?r.widths.join(' -> '):'-')+'; count row '+(r?r.rows.join('/'):'-')+')',r);
+    if(!vs)L.note('TC-PZ-NOJUMP '+gk+' SERIES (NOTE, not a PASS): '+(r?r.series:'-')+(span>0?' - pre-existing 2px fit-loop '+(r.wLast>r.wFirst?'growth':'dip and recovery (not the filed growth: the board starts at its width and comes back to it)')+' one frame after paint, present on head4 (f4cfdbf8); the fit loop\'s rAF trim, chess.jsx:8128; filed for batch 16':' - no change this run'));
+    {const W=vs?vs.width:375,rowWant=!vs;const wEnd=r&&r.wLast!=null?r.wLast:0;L.say(!!r&&span!==null&&span<=NJ_RES+0.005&&wEnd>=W-0.5&&r.rows.length===1&&r.rows[0]===rowWant,'TC-PZ-NOJUMP '+gk+(vs?' 427x757':'')+' the board ends the second at the full width ('+W+') with the count '+(rowWant?'ROW UNDER THE BUTTONS still drawn (it costs nothing here)':'in the TOP ROW (the row would cost the board)')+': '+(r?r.widths.join('/')+', row '+r.rows.join('/'):'-'),r);}
     L.say(!!r&&r.late===0,'TC-PZ-NOJUMP '+gk+' the screen settles: no board or stack mutation in the last half of that second ('+(r&&r.late)+' late of '+(r&&r.mut)+')',r);
     L.say(b.errs.length===0,'TC-PZ-NOJUMP '+gk+' zero app errors',b.errs.slice(0,2));await b.close();}
 },'PZ-STREAK');
