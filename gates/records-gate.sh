@@ -266,6 +266,7 @@ fi
 # sufficient for them, and the move was withdrawn - see the note in classify(). They are ratcheted here anyway,
 # as #490 intended, as a second line of defence that normally cannot fire.
 RATCHET_APPENDONLY="gates/held-trees.tsv gates/build-numbers.tsv FEEDBACK-INBOX.md DECISIONS-LOG.md"
+FROZEN_RE='\.(log|tsv)$'   # the archived artefacts under claude/agents/gatelogs/ that are never edited (see FROZEN below); README.md is not one
 
 # ── THE REGISTERS WHOSE OWN HEADER PRESCRIBES A DASH-CLEAR [#544, item (18+1);
 # jobs/the-append-only-ratchet-refuses-the-dash-clear-that-the-held-register-s-own-header-prescribes-2026-10-21].
@@ -916,6 +917,24 @@ SHIM
   chk "B6b and control-floor (#550 test-system helper A: the covered set as a binary on the fast tier)" 1 "$(printf ' %s \n' "$RECORDS_BINARIES" | grep -c ' control-floor ')"
   chk "B6d and control-zero (#554 B2 item 65: the control audit's zero counts as a binary on the fast tier)" 1 "$(printf ' %s \n' "$RECORDS_BINARIES" | grep -c ' control-zero ')"
 
+  # C14  FROZEN'S SCOPE [#554 seat B4]: an archived gate log edited in place is refused; the folder's README edited is not; and with
+  #      FROZEN_RE stubbed back to the whole folder the same README edit IS refused - so the scope line is what lets it through.
+  frz(){ # frz <dir> <file> -> base with a log, a series tsv and a README under gatelogs, head editing <file>
+    local d="$1" f="$2" B0;B0="$(mkfix "$d")";cp "${4:-$door}" "$d/gates/records-gate.sh";mkdir -p "$d/claude/agents/gatelogs"
+    printf 'ref: HEAD abc | bundle md5 def\nGATES GREEN #1\n' > "$d/claude/agents/gatelogs/1-all.log"
+    printf 'run\tgate\n1\t20\n' > "$d/claude/agents/gatelogs/553-gate-series-dryrun.tsv"
+    printf '# gate logs\n' > "$d/claude/agents/gatelogs/README.md"
+    commitas "$d" gatelogs >/dev/null;git -C "$d" rev-parse HEAD > "$d/.base"
+    printf '%s\n' "$3" >> "$d/claude/agents/gatelogs/$f";commitas "$d" "edit $f" > "$d/.head"
+    bash "$d/gates/records-gate.sh" "$(cat "$d/.base")" "$(cat "$d/.head")" > "$d/.out" 2>&1;echo $?; }
+  chk "C14a an archived gate log edited in place is refused as FROZEN" 1 "$(frz "$T/c14a" 1-all.log 'ref: HEAD 0000000')"
+  case "$(cat "$T/c14a/.out")" in *"1-all.log: FROZEN"*) ok "C14a the refusal names FROZEN and the log" ;; *) no "C14a the refusal does not name FROZEN and the log" ;; esac
+  chk "C14b the folder's series TSV edited in place is refused as FROZEN" 1 "$(frz "$T/c14b" 553-gate-series-dryrun.tsv '2\t20')"
+  chk "C14c the folder's README.md edited is ACCEPTED (prose about the logs, read by no tool)" 0 "$(frz "$T/c14c" README.md 'his q22 ruling')"
+  sed -e "s/^FROZEN_RE=.*/FROZEN_RE='.'/" "$door" > "$T/frozen-all.sh"
+  chk "C14d MUTATION setup: FROZEN_RE was found and widened back to the whole folder" 1 "$(grep -c "^FROZEN_RE='.'" "$T/frozen-all.sh")"
+  chk "C14d MUTATION: with FROZEN's scope stubbed back to every file, the same README edit IS refused - the scope line is what passes it" 1 "$(frz "$T/c14d" README.md 'his q22 ruling' "$T/frozen-all.sh")"
+
   # THE NOT-RUN COUNT IS ITSELF PINNED. notrun() is a counter and not a comment, and the defect it replaces (C9c as an
   # unconditional `ok`) was a declaration scored as a pass. If notrun() ever counted as a pass this footer would still print
   # "0 not run", so the count is asserted here: exactly one control is declared NOT RUN, and it is C9c.
@@ -1195,6 +1214,13 @@ done
 # APPENDONLY: every log present at BASE must have the SAME BLOB at HEAD - an append could add a new last line, which is
 # exactly the line verify-log.sh reads. New logs are free. A deletion is left to the GONE guard that already names it.
 # Silent on the clean path, like everything else here (see the note at the bottom of this file).
+# SCOPE [#554 seat B4, the #554 suite's RECORDS DOOR REFUSED on claude/agents/gatelogs/README.md]: the rule is about ARCHIVED ARTEFACTS,
+# and this loop used to take every file in the folder. What it protects: the gate logs (*.log), whose sha and md5 gates/held-trees.tsv,
+# gates/held.sh and gates/verify-log.sh read, and the folder's other measured artefact, 553-gate-series-dryrun.tsv (*.tsv) - the TSV
+# gates/gate-series.sh wrote for #553's dry run, a record of a measurement nobody should rewrite after the fact even though no tool reads
+# it back. README.md is prose ABOUT the logs (B3's item 32 recorded his q22 ruling in it, 113c2a8d and f5716546): no tool reads it, it is
+# in no ratchet list, so it takes the ordinary records rule - edited freely, like HANDOFF.md. FROZEN_RE names the artefacts; the selftest's
+# C14c stubs it back to the whole folder and shows that is what refused the README.
 while IFS= read -r gl; do
   [ -n "$gl" ] || continue
   gb="$($GIT rev-parse --quiet --verify "$BASEFULL:$gl" 2>/dev/null || true)"
@@ -1205,7 +1231,7 @@ while IFS= read -r gl; do
     RECBAD="$RECBAD    gates/held-trees.tsv keys on the sha and md5 inside these logs, so one rewritten line can turn\n"
     RECBAD="$RECBAD    'REFUSED (held tree)' into 'OK ... not held' [#524 antagonist B]. A gate log is written once.\n"
   fi
-done < <($GIT ls-tree -r --name-only "$BASEFULL" -- claude/agents/gatelogs/ 2>/dev/null)
+done < <($GIT ls-tree -r --name-only "$BASEFULL" -- claude/agents/gatelogs/ 2>/dev/null | grep -E "$FROZEN_RE")
 if [ -n "$RECBAD" ]; then
   say ""
   say "FAST GATE REFUSED - a ratcheted record was not appended to or grown, it was CHANGED:"
