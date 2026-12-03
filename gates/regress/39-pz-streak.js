@@ -474,11 +474,13 @@ L.run(async()=>{
     L.say(!!vh&&vh.found&&vh.hits.length>0&&vh.hits.every(h=>h.self),geo+': TC-PZ-SOLVED39 the verdict is on top at its first lines - nothing celebrating is left over it',vh);
     await b.close();
   }
-  // TC-PZ-NOJUMP [#554 seat B4, the lead's condition on f2 (the count row drawn only where it costs the board nothing, decided before paint)]:
+  // TC-PZ-NOJUMP [#554 seat B4; RE-KEYED to the lead's ruling on gate 222: f2's count-row move is reverted (Kunal's card 133 pick A lands
+  // #554 without the top-row move, batch 16's first job), and the before-paint stack measure stays]:
   // FROM THE FIRST ANIMATION FRAME AFTER THE PUZZLE OPENS, AND ON EVERY FRAME FOR ONE SECOND, THE BOARD'S WIDTH NEVER CHANGES - at kunal761
-  // (the count row stays, board 375) and at 427x757 (320x568 at 75%: the count takes the top row, board 427). The decision reads the stack
-  // measurement, so a build that measured after paint would show the row first and then take it away, the board growing in front of the
-  // player. The board is the widest 8-column grid; its width is read in a requestAnimationFrame loop started the moment Start training is
+  // (the count row, board 375) and at 427x757 (320x568 at 75%: the count row is drawn under the buttons, as on f4cfdbf8, and the board is
+  // height-limited by it - the known cost his pick accepts until batch 16, pinned for gate 178). The board is sized from the stack
+  // measurement, so a build that measured after paint draws the first frame from a stale stack (0 on opening) and the board shrinks in front
+  // of the player a frame later - 427 -> 395 at 427x757, measured on f4cfdbf8. The board is the widest 8-column grid; its width is read in a requestAnimationFrame loop started the moment Start training is
   // tapped. And THE SCREEN SETTLES: the board's and the two puzzle stacks' mutations are counted per frame, and none may fall in the last
   // half second - a count that keeps climbing means the rule and the measurement feed each other. The count form and width are printed.
   for(const [gk,vs] of [['kunal761',null],['se',{width:427,height:757}]]){
@@ -497,16 +499,21 @@ L.run(async()=>{
         return {frames:fs.length,widths:[...new Set(fs.map(x=>x[1]))],rows:[...new Set(fs.map(x=>x[2]))],late,mut:(window.__njMut||[]).length,series:ser.map(x=>x[0]+'ms '+x[1]+' x'+x[2]).join(' -> '),wFirst:fs.length?fs[0][1]:null,wLast:fs.length?fs[fs.length-1][1]:null};});
     }catch(e){ok=false;L.note('TC-PZ-NOJUMP '+gk+': '+String(e).slice(0,140));}
     L.say(ok&&!!r&&r.frames>=20,'TC-PZ-NOJUMP '+gk+' PRECONDITION the board was read on '+(r&&r.frames)+' animation frames over the first second after the puzzle opened',r);
-    /* RE-PINNED [#554 seat B4, the lead's ruling on the kunal761 residual]: the line asserts what f2 owns - no width change LARGER THAN THE
-       STACK MEASUREMENT'S OWN 2px RESOLUTION, from the first frame through one second. The 2 is not a new threshold: it is the margin the
-       stack measure documents, chess.jsx:11510 setPzStackH(x=>Math.abs(x-h)>2?h:x), which pzRowCosts uses as its own resolution (chess.jsx:
-       11493-11497). A build that decides the row after paint moves the board by the row's cost (427 -> 395 at 427x757, 32px) and goes red
-       here. The 2px change at kunal761 is a separate, pre-existing residual of the fit loop's rAF trim (chess.jsx:8128, the over<-24 growth
-       branch, clamped at sqTrimFloorRef = min(heightCap,hardCap)-widthCap = 373-375 = -2): it is printed below as a NOTE, never a PASS. */
+    /* RE-PINNED [#554 seat B4, the lead's ruling on the kunal761 residual]: the line asserts what the before-paint measure owns - no width
+       change LARGER THAN THE STACK MEASUREMENT'S OWN 2px RESOLUTION, from the first frame through one second. The 2 is not a new threshold: it
+       is the margin the stack measure documents, setPzStackH(x=>Math.abs(x-h)>2?h:x) (chess.jsx:11496 at this writing). A build that measures
+       the stack after paint moves the board by the row's cost (427 -> 395 at 427x757, 32px) and goes red here. The 2px change at kunal761 is
+       a separate, pre-existing residual of the fit loop's rAF trim (the over<-24 growth branch, chess.jsx:8135 at this writing, clamped at
+       sqTrimFloorRef = min(heightCap,hardCap)-widthCap = 373-375 = -2): it is printed below as a NOTE, never a PASS. */
     const NJ_RES=2;const span=r&&r.widths.length?Math.max(...r.widths)-Math.min(...r.widths):null;
     L.say(!!r&&r.frames>0&&span!==null&&span<=NJ_RES+0.005,'TC-PZ-NOJUMP '+gk+' the board\'s width never moves by more than the stack measurement\'s 2px resolution from the first frame on (span '+(span===null?'-':span.toFixed(2))+'; '+(r?r.widths.join(' -> '):'-')+'; count row '+(r?r.rows.join('/'):'-')+')',r);
-    if(!vs)L.note('TC-PZ-NOJUMP '+gk+' SERIES (NOTE, not a PASS): '+(r?r.series:'-')+(span>0?' - pre-existing 2px fit-loop '+(r.wLast>r.wFirst?'growth':'dip and recovery (not the filed growth: the board starts at its width and comes back to it)')+' one frame after paint, present on head4 (f4cfdbf8); the fit loop\'s rAF trim, chess.jsx:8128; filed for batch 16':' - no change this run'));
-    {const W=vs?vs.width:375,rowWant=!vs;const wEnd=r&&r.wLast!=null?r.wLast:0;L.say(!!r&&span!==null&&span<=NJ_RES+0.005&&wEnd>=W-0.5&&r.rows.length===1&&r.rows[0]===rowWant,'TC-PZ-NOJUMP '+gk+(vs?' 427x757':'')+' the board ends the second at the full width ('+W+') with the count '+(rowWant?'ROW UNDER THE BUTTONS still drawn (it costs nothing here)':'in the TOP ROW (the row would cost the board)')+': '+(r?r.widths.join('/')+', row '+r.rows.join('/'):'-'),r);}
+    if(!vs)L.note('TC-PZ-NOJUMP '+gk+' SERIES (NOTE, not a PASS): '+(r?r.series:'-')+(span>0?' - pre-existing 2px fit-loop '+(r.wLast>r.wFirst?'growth':'dip and recovery (not the filed growth: the board starts at its width and comes back to it)')+' one frame after paint, present on head4 (f4cfdbf8); the fit loop\'s rAF trim (its over<-24 growth branch); filed for batch 16':' - no change this run'));
+    {const wEnd=r&&r.wLast!=null?r.wLast:0;
+     /* kunal761: the board ends the second at the full width with the row drawn (it costs nothing there). 427x757: the row is drawn on every
+        frame (never added or taken away), and the board ends at the width it had on the FIRST frame - its height-limited size is the known
+        cost pinned in gates/fixtures/177-layout-pins.json, so this line does not ask it to fill the width. */
+     if(!vs)L.say(!!r&&span!==null&&span<=NJ_RES+0.005&&wEnd>=375-0.5&&r.rows.length===1&&r.rows[0]===true,'TC-PZ-NOJUMP '+gk+' the board ends the second at the full width (375) with the count ROW UNDER THE BUTTONS drawn on every frame: '+(r?r.widths.join('/')+', row '+r.rows.join('/'):'-'),r);
+     else L.say(!!r&&span!==null&&span<=NJ_RES+0.005&&Math.abs(wEnd-r.wFirst)<=NJ_RES+0.005&&r.rows.length===1&&r.rows[0]===true,'TC-PZ-NOJUMP '+gk+' 427x757 the count ROW UNDER THE BUTTONS is drawn on every frame and the board ends the second at the width it had on the first ('+(r?r.wFirst+' -> '+r.wLast:'-')+'; row '+(r?r.rows.join('/'):'-')+')',r);}
     L.say(!!r&&r.late===0,'TC-PZ-NOJUMP '+gk+' the screen settles: no board or stack mutation in the last half of that second ('+(r&&r.late)+' late of '+(r&&r.mut)+')',r);
     L.say(b.errs.length===0,'TC-PZ-NOJUMP '+gk+' zero app errors',b.errs.slice(0,2));await b.close();}
 },'PZ-STREAK');

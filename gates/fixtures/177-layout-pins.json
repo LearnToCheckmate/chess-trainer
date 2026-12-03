@@ -7,7 +7,11 @@
   "review-list|card|[glist-box] div": "RETIRED at #553 B1 (jobs/the-review-list-scrolls-the-whole-page-or-the-list-under-a-fixed-top-decided-on-the-desk-with-pictures-first-2026-11-22, job 13's leftover): the pin no longer fired in any of its 25 cells, read by gates 177 and 178 restricted to the Review list on the tree before #553 B1 (trial 4bd00a97d8f9) and after it (38b076c377f2), so the key is deleted from pins; and since #553 B1 the games box is no scroller of its own (the page scrolls, card 69), so the box it named is not the box it was.",
   "review-list|cut|[paste-box] textarea \"Paste a PGN here\"": "RE-PINNED at #553 B1 (jobs/the-review-list-scrolls-the-whole-page-or-the-list-under-a-fixed-top-decided-on-the-desk-with-pictures-first-2026-11-22, job 13's leftover): job 13 widened the paste box, and gates 177 and 178 restricted to this state read this cut in 2 of its 14 cells only (320x568@125, 360x640@125), the same on the tree before #553 B1 (trial 4bd00a97d8f9) and after it (38b076c377f2); the 12 cells that stopped firing are deleted. What is left is a 125% text cut on the two narrowest phones.",
   "review-list|cut|input \"Chess.com username\"": "covered by job 13 (the bake-off): jobs/review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18",
-  "review-list|cut|select \"Chess.com\"": "covered by job 13 (the bake-off): jobs/review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18"
+  "review-list|cut|select \"Chess.com\"": "covered by job 13 (the bake-off): jobs/review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18",
+  "puzzle|board|the board": "PINNED at #554 seat B4 (the lead's ruling on gate 222, Kunal's card 133 pick A): 320x568@75 and 360x640@75 (427x757 and 480x853 CSS) draw the puzzle count row under the buttons (item 117), and the row makes the board height-limited: 419 of 427 on #554's tree with the count row restored (measured, gate 178 with CT_G177_STRICT=1), 411 of 427 on f4cfdbf8. His pick A lands #554 WITHOUT moving the count into the top row; batch 16's first job moves the count and prev/next into the top row on every phone, and these two cells come off this pin then. The @125 cells were pinned before and are unchanged.",
+  "puzzle-hint|board|the board": "PINNED at #554 seat B4 (the lead's ruling on gate 222, Kunal's card 133 pick A): 320x568@75 and 360x640@75 (427x757 and 480x853 CSS) draw the puzzle count row under the buttons (item 117), and the row makes the board height-limited: 419 of 427 on #554's tree with the count row restored (measured, gate 178 with CT_G177_STRICT=1), 411 of 427 on f4cfdbf8. His pick A lands #554 WITHOUT moving the count into the top row; batch 16's first job moves the count and prev/next into the top row on every phone, and these two cells come off this pin then. The @125 cells were pinned before and are unchanged.",
+  "puzzle-solved|board|the board": "PINNED at #554 seat B4 (the lead's ruling on gate 222, Kunal's card 133 pick A): 320x568@75 and 360x640@75 (427x757 and 480x853 CSS) draw the puzzle count row under the buttons (item 117), and the row makes the board height-limited: 419 of 427 on #554's tree with the count row restored (measured, gate 178 with CT_G177_STRICT=1), 411 of 427 on f4cfdbf8. His pick A lands #554 WITHOUT moving the count into the top row; batch 16's first job moves the count and prev/next into the top row on every phone, and these two cells come off this pin then. The @125 cells were pinned before and are unchanged.",
+  "puzzle-fail|board|the board": "PINNED at #554 seat B4 (the lead's ruling on gate 222, Kunal's card 133 pick A): 320x568@75 and 360x640@75 (427x757 and 480x853 CSS) draw the puzzle count row under the buttons (item 117), and the row makes the board height-limited: 419 of 427 on #554's tree with the count row restored (measured, gate 178 with CT_G177_STRICT=1), 411 of 427 on f4cfdbf8. His pick A lands #554 WITHOUT moving the count into the top row; batch 16's first job moves the count and prev/next into the top row on every phone, and these two cells come off this pin then. The @125 cells were pinned before and are unchanged."
  },
  "pins": {
   "account-sheet|card|div \"Account ✕ Sign in to s\"": [
@@ -302,7 +306,9 @@
   ],
   "puzzle-fail|board|the board": [
    "320x568@125",
-   "360x640@125"
+   "320x568@75",
+   "360x640@125",
+   "360x640@75"
   ],
   "puzzle-fail|card|[pz-top] div \"🎯 White to move: mate\"": [
    "320x568@50",
@@ -330,7 +336,9 @@
   ],
   "puzzle-hint|board|the board": [
    "320x568@125",
-   "360x640@125"
+   "320x568@75",
+   "360x640@125",
+   "360x640@75"
   ],
   "puzzle-hint|card|[pz-streak] div \"# / # · rating #\"": [
    "320x568@50",
@@ -358,7 +366,9 @@
   ],
   "puzzle-solved|board|the board": [
    "320x568@125",
-   "360x640@125"
+   "320x568@75",
+   "360x640@125",
+   "360x640@75"
   ],
   "puzzle-solved|card|[pz-verdict-box] div \"🎉 Solved! Re# checks,\"": [
    "320x568@50",
@@ -374,7 +384,9 @@
   ],
   "puzzle|board|the board": [
    "320x568@125",
-   "360x640@125"
+   "320x568@75",
+   "360x640@125",
+   "360x640@75"
   ],
   "puzzle|card|[pz-top] div \"🎯 White to move: mate\"": [
    "320x568@50",
