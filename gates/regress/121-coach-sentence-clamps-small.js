@@ -8,6 +8,8 @@
 // killed), while run alone on t68 it read 121 of 121. The block is unchanged; it is split two geometries per gate so each fits the ceiling.
 // Its control record moved with it (the a30a884 control, scope blocks:U, narrowed by CT_U_GEOS to the geometries it reddened).
 // CONTROL-RECORD: f7a8f9e 2026-11-11 total=5 red=2 scope=trial:7f349f011094 how=#550: rev-why-txt with no line clamp (t82) - TC-R118's clamp-does-the-cutting line red at 320x568 (4 cut) and 761x375 (82 cut); the denominators green
+// CONTROL-RECORD: 68517678 2026-12-03 total=7 red=3 scope=trial:ce8bb460f20f how=#554 seat B4 q19 C re-key: rev-why-txt not rendered in the grade sheet - DENOMINATOR, clamp and box lines red at 320x568 (0 of 85 plies)
+// CONTROL-RECORD: 68517678 2026-12-03 total=8 red=1 scope=trial:cd6216b7dcd8 how=#554 seat B4 q19 C re-key: the grade-sheet sentence at the band's fixed height - 'WHOLE at every ply' red at 320x568 (cut at 85 of 85)
 const L=require('../lib');
 L.run(async()=>{
   /* ── TC-R118, BLOCK U: THE COACH SENTENCE FITS ITS BOX AT EVERY PLY, WITH NO CLAMP DOING THE FITTING (#550 item (55)) ─────────────
