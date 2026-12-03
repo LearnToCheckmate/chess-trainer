@@ -21,13 +21,18 @@
 // it was 6); (c) a REAL TAP at the centre of > lands on > (elementFromPoint) and moves the board exactly one ply, not
 // to the next key moment. (c) is the one he feels; (a) and (b) say why it now holds.
 const L=require('../lib');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 const R=require('../drive/review');
 
 (async()=>{
   for(const geo of ['kunal761','se']){
     const b=await L.launch(L.geoOpts({geo,name:'next-'+geo,store:{ct_pool:'3'}}));await b.open();
     let ok=true;
-    try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,10);}catch(e){ok=false;L.say(false,geo+': TC-R176a the Review move screen at ply 10 was reached',String(e).slice(0,200));}
+    /* #554 q19 C (65bdd101): on an upright phone the move line (with its N/M counter) is drawn only in the grade sheet (chess.jsx _q19), so the
+       sheet is opened at ply 10 and stays up for the tap; and his order 'the move line between the button row and the strip' is then read as
+       q19 C has it: the move line in the grade sheet, over the band, the toolbar still at the foot (TC-R176a below). */
+    let gs91=null;
+    try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,10);gs91=await gsOpen(R,b);}catch(e){ok=false;L.say(false,geo+': TC-R176a the Review move screen at ply 10 was reached',String(e).slice(0,200));}
     if(ok){
       const m=await b.page.evaluate(()=>{const R=(el)=>{if(!el)return null;const r=el.getBoundingClientRect();return {top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,left:r.left,width:r.width,height:r.height,cx:r.left+r.width/2,cy:r.top+r.height/2};};
         const row=[...document.querySelectorAll('[data-ct="rev-row1"]')].pop(),line=[...document.querySelectorAll('[data-ct="rev-move-line"]')].pop(),strip=[...document.querySelectorAll('[data-ct="strip-row"]')].pop();
@@ -38,10 +43,12 @@ const R=require('../drive/review');
         const next=(tbar?[...tbar.querySelectorAll('button')]:strip?[...strip.querySelectorAll('button')]:[]).find(x=>x.getAttribute('aria-label')==='Next move')||null;
         const rowEl=tbar||row;
         const ply=(()=>{const t=line&&line.innerText||'';const k=t.match(/(\d+)\/\d+/);return k?+k[1]:null;})();
-        return {row:R(rowEl),line:R(line),strip:R(strip),star:R(star),next:R(next),ply,stream:!!tbar};});
+        const gsh=document.querySelector('[data-ct="rev-grade-sheet"]');
+        return {row:R(rowEl),line:R(line),strip:R(strip),star:R(star),next:R(next),ply,stream:!!tbar,inSheet:!!(gsh&&line&&gsh.contains(line)),sheet:R(gsh)};});
+      L.say(gs91!==false,geo+': TC-R176a PRECONDITION the grade sheet holding the move line is open where q19 C draws it there ('+gs91+')',{gs91});
       L.say(!!(m.row&&m.line&&m.strip&&m.star&&m.next),geo+': TC-R176a the four things this case reads are on screen: the button row, the move line, the strip, the star and the strip\'s next arrow',{row:!!m.row,line:!!m.line,strip:!!m.strip,star:!!m.star,next:!!m.next});
       if(m.row&&m.line&&m.strip&&m.star&&m.next){
-        const between=m.stream?(m.strip.bottom<=m.line.top+0.5&&m.line.bottom<=m.row.top+0.5):(m.row.bottom<=m.line.top+0.5&&m.line.bottom<=m.strip.top+0.5);
+        const between=gs91===true?(m.inSheet&&!!m.sheet&&m.sheet.bottom<=m.row.top+0.5):(m.stream?(m.strip.bottom<=m.line.top+0.5&&m.line.bottom<=m.row.top+0.5):(m.row.bottom<=m.line.top+0.5&&m.line.bottom<=m.strip.top+0.5));   /* q19 C: in the grade sheet, which ends above the toolbar */
         L.say(between,geo+': TC-R176a the order is his: the move line (the explanation) sits BETWEEN the button row and the move strip'+(m.stream?' (streamlined: the strip under the board, the toolbar at the foot)':''),{row:m.row,line:m.line,strip:m.strip});
         /* the gap: vertically stacked, at least 40pt (it was 6, AUD-R01); side by side in the streamlined toolbar of his picked mockup
            (Key move beside Forward), they must not touch and each is a full 44pt target, so a thumb on one is never on the other */

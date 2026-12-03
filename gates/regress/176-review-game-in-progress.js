@@ -54,6 +54,7 @@
 // two guards overlap there, and the line for the 50 s after closing is shown able to fail by the timer control above instead.
 const fs=require('fs'),path=require('path');
 const L=require('../lib');const R=require('../drive/review');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 const FX=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','chesscom-current-daily-games.json'),'utf8'));
 const T=(y,mo,d,h)=>Math.floor(Date.UTC(y,mo-1,d,h||12,0,0)/1000);
 const donePgn=(w,b)=>['[Event "Live Chess"]','[Site "Chess.com"]','[Date "2026.10.12"]','[Round "-"]','[White "'+w+'"]','[Black "'+b+'"]','[Result "1-0"]','[TimeControl "600"]','[Termination "'+w+' won by resignation"]','','1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 1-0'].join('\n');
@@ -215,7 +216,9 @@ L.run(async()=>{
         if(w2.ok){const ll2=await liveLine(b);
           L.say(liveLineOk(ll2)&&!!ll1&&ll1.h!=null&&ll2.h===ll1.h,tag+' TC-R247j and as it grows to 8 moves the words stay whole and their block keeps its height ('+(ll1&&ll1.h)+' then '+(ll2&&ll2.h)+'px)',{before:ll1,after:ll2});}
         if(full&&w2.ok){
-          let onMoves=false,toEnd=null;try{await R.startReview(b);await R.goPly(b,99);onMoves=await R.inMoves(b);toEnd=(await read(b)).moveLine;}catch(e){L.note('start review: '+String(e).slice(0,160));}
+          /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19) */ /* the sheet stays up as the review grows and follows the last move */
+          let onMoves=false,toEnd=null,gs176=null;try{await R.startReview(b);await R.goPly(b,99);gs176=await gsOpen(R,b);onMoves=await R.inMoves(b);toEnd=(await read(b)).moveLine;}catch(e){L.note('start review: '+String(e).slice(0,160));}
+          L.say(gs176!==false,tag+' TC-R247f PRECONDITION the grade sheet holding the move line is open where q19 C draws it there ('+gs176+')',{gs176});
           const bd0=await boardRect(b);const st0=await stripCount(b);
           S.plies=10;
           const w3=await until(b,r=>r.plies===10,80000);await b.settle(1200);const bd1=await boardRect(b);const st1=await stripCount(b);const r3=await read(b);

@@ -69,6 +69,7 @@
 'use strict';
 const fs=require('fs'),path=require('path');
 const L=require('../lib');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 const R=require('../drive/review');
 
 const BUNDLE=process.env.CT_APP||path.join(__dirname,'..','..','app.js');
@@ -399,7 +400,7 @@ L.run(async()=>{
     await e.settle(1200);
     L.say(eu,g.id+' PRECONDITION the constructed game imported and the review summary rendered');
     if(!eu){L.note(g.id+' NOT RUN: no summary');await e.close();continue;}
-    await R.startReview(e); await R.goPly(e,g.ply);
+    await R.startReview(e); await R.goPly(e,g.ply); await gsOpen(R,e);   /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); opened at the rung's ply; the PRECONDITION below is red if the move line is not read */
     const line=await e.page.evaluate(()=>{const l=document.querySelector('[data-ct="rev-move-line"]');return l?l.innerText.replace(/\s+/g,' ').trim():null;});
     // the PLY is asserted before its grade, so a walk that stood on the wrong move cannot pass (#385)
     L.say(!!line&&/\bg4\b/.test(line),g.id+' PRECONDITION the walk stands on White\'s g4, the move that allows Qh4#',{ply:g.ply,line});
@@ -473,7 +474,7 @@ L.run(async()=>{
         const wp=(cp)=>50+50*(2/(1+Math.exp(-0.00368208*cp))-1);
         const want=(()=>{if(!F_G2||wa<=-1000)return want0;const d=wp(from)-wp(wa);const pd=p>0?(wp(-evW[2*p-1])-wp(-evW[2*p])):0;
           if(d>=8&&pd>=12&&wp(wa)>=20)return 'Miss';return d<3?'Excellent':d<6?'Good':d<10?'Inaccuracy':d<25?'Mistake':'Blunder';})();
-        await R.goPly(f,ply);
+        await R.goPly(f,ply);await gsOpen(R,f);   /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); it stays up once open */
         const line=await f.page.evaluate(()=>{const l=document.querySelector('[data-ct="rev-move-line"]');return l?l.innerText.replace(/\s+/g,' ').trim():null;});
         const onPly=!!line&&new RegExp('^'+(p+1)+'\\. '+mv+'\\b').test(line);
         const others=[...L.GRADES].filter(x=>x!==want);

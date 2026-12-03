@@ -35,6 +35,12 @@ const whyFull=async(x)=>{try{return await x.page.evaluate(()=>{const e=document.
 async function oneRun(name,opts){
   const b=await L.launch(L.geoOpts(Object.assign({geo:'kunal761',name,store:{ct_pool:'3'}},opts||{})));await b.ctx.addInitScript(REC);await b.open();
   let ok=true;try{await RV.ensureReview(b,'opera');await RV.startReview(b);await RV.goPly(b,25);await b.settle(2500);}catch(e){ok=false;}
+  /* #554 q19 C (65bdd101): on an upright phone the move's grade row (rev-move-line) and its explanation (rev-why-txt / rev-why) are drawn only
+     inside the grade sheet the 'why' chip opens (chess.jsx _q19). Opened here, once, after the ply has landed and settled, so the searches the
+     run records are the ones the landing made; gradeSheet is called directly rather than keepGradeOpen, so no later step changes state.
+     sheet = {q19, up}: a q19 screen whose sheet did not open is a red of its own below, not an empty head. */
+  let sheet={q19:false,up:false};
+  if(ok){try{sheet.q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));sheet.up=!!(await RV.gradeSheet(b,true));}catch(e){sheet.up=false;}}
   const head=ok?await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-move-line"]');return e?(e.innerText||'').split('\n')[0]:'';}):'';
   const why=ok?await whyFull(b):'';
   const eng=await b.page.evaluate(()=>(window.__engRec||[]).map(r=>({url:r.url,searches:r.searches})));
@@ -43,7 +49,7 @@ async function oneRun(name,opts){
   const rv=await b.page.evaluate(()=>{const r=window.__ctReview;if(!r||!r.analysis)return null;const S=r.summary||{};
     return {n:r.analysis.length,plies:(r.plies||[]).length,grades:r.analysis.map(a=>(a&&a.cls&&a.cls.label)||'-').join(' '),loss:r.analysis.map(a=>a&&a.loss!=null?Math.round(a.loss*1000)/1000:'-').join(','),
       accW:S.w&&S.w.accuracy,accB:S.b&&S.b.accuracy,eng:r.engine?{path:r.engine.path,retried:r.engine.retried,abandoned:r.engine.abandoned,cached:r.engine.cached,depth:r.engine.depth}:null};});
-  await b.close();return {ok,head,why,eng,det,rv};
+  await b.close();return {ok,head,why,eng,det,rv,sheet};
 }
 const timed=r=>{const out=[];for(const w of r.eng)for(const s of w.searches)if(!/^go depth /.test(s.go)||/movetime/.test(s.go))out.push(s);return out;};
 const gos=r=>{const out=[];for(const w of r.eng)for(const s of w.searches)out.push(s.go);return out;};
@@ -60,6 +66,7 @@ L.run(async()=>{
   // ── TC-R228a: REAL PLAY, UNCHANGED ──────────────────────────────────────────────────────────────────────────────────────
   const real=await oneRun('engine-real',{engDet:false});
   const rg=gos(real);const rMt=rg.filter(g=>/^go movetime \d+$/.test(g)).length,rNd=rg.filter(g=>/^go nodes /.test(g)).length;
+  L.say(real.ok&&(!real.sheet.q19||real.sheet.up),'TC-R228a PRECONDITION the grade sheet holding the move line and its explanation is open (q19 C, 65bdd101: on an upright phone they are drawn only there; q19 '+real.sheet.q19+')',real.sheet);
   L.say(real.ok&&/Rxd7/.test(real.head),'TC-R228a PRECONDITION the real-device run reached the Opera Game ply 25, 13.Rxd7',{head:real.head});
   L.say(real.det===null,'TC-R228a a real device has no ct_engdet: it reads '+JSON.stringify(real.det),real.det);
   L.say(rMt>0&&rNd===0,'TC-R228a real play keeps its normal settings: the engine was sent '+rMt+" 'go movetime' searches and "+rNd+" 'go nodes' (it must be at least one and zero)",{gos:rg.slice(0,12)});
@@ -68,6 +75,7 @@ L.run(async()=>{
   const ncpu=Math.max(1,os.cpus().length);const spin=[];for(let i=0;i<ncpu;i++)spin.push(cp.spawn(process.execPath,['-e','for(;;){}'],{stdio:'ignore'}));
   L.note('    busy arm: '+ncpu+' spinning node processes beside the browser (one per core)');
   try{for(let k=0;k<RUNS;k++)runs.push(Object.assign({arm:'busy',k:k+1},await oneRun('engine-busy-'+(k+1))));}finally{spin.forEach(p=>{try{p.kill('SIGKILL');}catch(e){}});}
+  L.say(runs.every(r=>r.ok&&(!r.sheet.q19||r.sheet.up)),'TC-R228b PRECONDITION in every test run the grade sheet is open where q19 C draws the move line there ('+runs.filter(r=>r.sheet.up).length+' of '+runs.length+' open)',{sheets:runs.map(r=>r.sheet)});
   const reached=runs.filter(r=>r.ok&&/Rxd7/.test(r.head));
   L.say(reached.length===runs.length,'TC-R228b PRECONDITION every test run ('+runs.length+') reached ply 25, 13.Rxd7: '+reached.length,{heads:runs.map(r=>r.head)});
   const tNd=runs.map(r=>gos(r).filter(g=>/^go nodes \d+$/.test(g)).length),tMt=runs.map(r=>gos(r).filter(g=>/movetime/.test(g)).length);

@@ -33,6 +33,7 @@
 // one and nothing else, which is what a targeted control is supposed to do two builds later.
 'use strict';
 const L=require('../lib');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 const R=require('../drive/review');
 
 const rect=(b,sel)=>b.page.evaluate((s)=>{
@@ -126,6 +127,10 @@ L.run(async()=>{
     // to render in. Everything below is checked HERE, where the old element would have been present.
     await R.states['moves-ply31'](b);
     await b.settle(400);
+    /* #554 q19 C (65bdd101): on an upright phone the sentence (rev-why-txt) is drawn only in the grade sheet (chess.jsx _q19), whole and
+       unclamped. The sheet is opened here and stays up for the walk; what the band-only lines below claimed is re-read as q19 C has it. */
+    const gs41=await gsOpen(R,b);const q41=gs41!=='n/a';
+    L.say(gs41!==false,G+': PRECONDITION the grade sheet holding the sentence is open where q19 C draws it there ('+gs41+')',{gs41});
     const nW=await b.page.evaluate(()=>window.__ctWorkers?window.__ctWorkers():null);WORKERS[G]=nW;
     if(pool==='1')L.say(nW!=null&&WORKERS['kunal730']!=null&&nW<WORKERS['kunal730'],G+': PRECONDITION - the single-worker review really ran: this column constructed fewer Workers than kunal730 at ct_pool 3',{pool1:nW,pool3:WORKERS['kunal730']});
     else L.note(G+': '+nW+' Workers constructed by ply 31 at ct_pool '+pool);
@@ -170,7 +175,8 @@ L.run(async()=>{
 
     // ── THE SENTENCE SURVIVED, AND IS STILL READABLE SOMEWHERE ─────────────────────────────────────
     L.say(!!why&&why.h>10,G+': the sentence is still on screen under the board, which is the box he told us to keep',why&&{h:why.h,y:why.y});
-    L.say(!!why&&!!bd0&&why.y>=bd0.y+bd0.w-1,G+': and it is BELOW the board, not over it',{whyY:why&&why.y,boardBottom:bd0&&(bd0.y+bd0.w)});
+    if(q41)L.say(!!why&&(await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-grade-sheet"]'),w=document.querySelector('[data-ct="rev-why-txt"]');return !!(s&&w&&s.contains(w));})),G+': and it is in the grade sheet his q19 C put it in (the top-third hit test above is what keeps the board clear)',{whyY:why&&why.y});
+    else L.say(!!why&&!!bd0&&why.y>=bd0.y+bd0.w-1,G+': and it is BELOW the board, not over it',{whyY:why&&why.y,boardBottom:bd0&&(bd0.y+bd0.w)});
 
     // ── #387'S WORK, MOVED HERE: WHICH THING DOES THE CUTTING. ─────────────────────────────────────
     // rev-why-txt is clamped to 3 lines (phone) at a fixed height. A clamp draws an ellipsis; a box with
@@ -189,7 +195,9 @@ L.run(async()=>{
       if(m)cut.push({ply,...m,over:m.sh>m.ch+1});
     }
     L.say(cut.length>=6,G+': the truncation walk actually measured the box at six or more plies',cut.length);
-    L.say(cut.every(c=>c.clamp&&c.clamp!=='none'),G+': the box CLAMPS rather than merely hiding overflow, so when the sentence does not fit an ellipsis is drawn and the user can see there is more. #387: a box with overflow:hidden and no clamp cuts silently',cut.map(c=>c.clamp)[0]);
+    if(q41){L.say(cut.length>=6&&cut.every(c=>!c.over),G+': q19 C - in the grade sheet the sentence is drawn whole at every ply walked (no box shorter than its text)',cut);
+      L.note(G+': q19 C - the band clamp and its slack (#387, #397) are NOT CHECKED here: on an upright phone the sentence has no band box; they still hold where the band draws it');}
+    else L.say(cut.every(c=>c.clamp&&c.clamp!=='none'),G+': the box CLAMPS rather than merely hiding overflow, so when the sentence does not fit an ellipsis is drawn and the user can see there is more. #387: a box with overflow:hidden and no clamp cuts silently',cut.map(c=>c.clamp)[0]);
 
     /* #397 (uat394-rev-why-clips-fourth-line-320): AND THE CLAMP BEING SET IS NOT ENOUGH, which is the
        assertion above being too weak and the headless UAT lane proving it with a pixel scan the same night.
@@ -200,7 +208,7 @@ L.run(async()=>{
        tall where a full line is 13. So assert the geometry that makes it impossible rather than the property
        that merely suggests it. */
     const slack=cut.map(c=>({ply:c.ply,ch:c.ch,need:+( (c.clamp&&c.lh)?(c.clamp*c.lh):0 ).toFixed(2),slack:+(c.ch-((c.clamp&&c.lh)?c.clamp*c.lh:c.ch)).toFixed(2)}));
-    L.say(slack.length>0&&slack.every(x=>x.need>0&&x.slack<1.0),G+': THE CONTAINER IS NO TALLER THAN THE LINES ITS CLAMP ALLOWS - less than 1px of slack, so there is nowhere for a fourth line to paint. 7.3px of slack is what let one paint and be cut at #394, and asserting only that a clamp was set could not see it',slack);
+    if(!q41)L.say(slack.length>0&&slack.every(x=>x.need>0&&x.slack<1.0),G+': THE CONTAINER IS NO TALLER THAN THE LINES ITS CLAMP ALLOWS - less than 1px of slack, so there is nowhere for a fourth line to paint. 7.3px of slack is what let one paint and be cut at #394, and asserting only that a clamp was set could not see it',slack);
     // NOT an assertion that nothing is ever truncated - on a phone some sentences genuinely will not fit,
     // and CLAUDE.md says so. This RECORDS how often, because removing the bubble took the roomier of the
     // two readouts away and the honest thing is to publish that number rather than estimate it.

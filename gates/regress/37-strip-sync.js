@@ -101,16 +101,21 @@ const strip=(b)=>b.page.evaluate(()=>{
 // "<ply>/<total>" lives in the nav row next to ⏮/⏭. Read it so every strip claim is anchored to what the BOARD
 // says the position is - the whole defect is the two disagreeing, so measuring one without the other is half a
 // measurement.
+/* #554 q19 C (65bdd101): on an upright phone the "<ply>/<total>" span is inside the grade row (rev-move-line), which q19 C draws only in the
+   grade sheet, so the old reader found nothing and read null at every ply. The ply is read instead from rev-compact's data-ply/data-plies
+   (chess.jsx, rev-compact: 'the band says where it is for a reader that does not open it') - the app's own ply state, on the band, with no
+   sheet opened. NOT from the strip's current chip, deliberately: the strip is the thing under test here, and a counter read off it would make
+   the check and the thing checked the same object. The painted "<n>/<n>" span is still read first wherever it is drawn (off q19). */
 const counter=(b)=>b.page.evaluate(()=>{
-  // Scoped to the painted <span> whose OWN text is exactly "<n>/<n>". A regex over the whole screen also matches
-  // accuracy and count readouts elsewhere on the card; CLAUDE.md calls a bad selector a reading, not a measurement.
   for(const e of document.querySelectorAll('span')){
     if(e.children.length)continue;
     const t=(e.textContent||'').trim(); const m=/^(\d+)\/(\d+)$/.exec(t);
     if(!m)continue;
     const r=e.getBoundingClientRect(); if(r.width<2||r.height<2)continue;
-    return {ply:+m[1],total:+m[2]};
+    return {ply:+m[1],total:+m[2],src:'span'};
   }
+  const c=document.querySelector('[data-ct="rev-compact"][data-ply]');
+  if(c&&/^\d+$/.test(c.getAttribute('data-ply')||''))return {ply:+c.getAttribute('data-ply'),total:+(c.getAttribute('data-plies')||0),src:'rev-compact'};
   return null;
 });
 
@@ -154,6 +159,7 @@ L.run(async()=>{
     L.say(arrows>0,tag+': the run is genuinely in COMPACT review'+(r.compact==='0'?' even though the profile stored ct_revCompact=0 - the retired Classic layout is unreachable':'')+' - strip chevrons present: '+arrows,{arrows});
 
     const s0=await strip(b),c0=await counter(b);
+    L.say(!!c0&&Number.isInteger(c0.ply)&&c0.total>0,tag+': DENOMINATOR the position counter reads a number on the review screen (ply '+(c0&&c0.ply)+' from '+(c0&&c0.src)+') - a counter that reads nothing is red here by name, not a null below',c0);
     L.say(!!s0,tag+': the move strip is on the review screen',s0);
     const m0=await b.metrics();
 

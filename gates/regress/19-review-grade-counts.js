@@ -52,6 +52,7 @@
 'use strict';
 const path=require('path');
 const L=require('../lib');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 
 const LBL=[...L.GRADES];
 // TC-R75 [#547 item (84)]: THE COLOUR THE CLASSIFIER PAINTS EACH GRADE, read from chess.jsx's CLASSIFIER source - CLS_BANDS for the
@@ -304,6 +305,7 @@ async function runFixture(geo,name,pgn,acc){
       bTested++;
       const left=await b.page.evaluate(()=>!document.querySelector('[data-ct="rev-summary"]'));
       if(!left){bBad.push(l+'/'+(sd?'b':'w')+' n='+r.n+': the click left the view on the summary (dead control)');continue;}
+      await gsOpen(require('../drive/review'),b);   /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19) */
       const bg=await b.page.evaluate(BADGE,LBL);
       if(bg.label!==l)bBad.push(l+'/'+(sd?'b':'w')+' n='+r.n+': landed on a ply badged '+(bg.label||('['+(bg.err||'?')+' '+(bg.txt||'')+']')));
     }
@@ -327,10 +329,11 @@ async function runFixture(geo,name,pgn,acc){
   const tally={};for(const l of LBL)tally[l]=[0,0];
   const missing=[],dup=[],byPly=[],colourBad=[];
   const seen=Object.create(null);
-  let visited=0,last=null,forced=0;
+  let visited=0,last=null,forced=0;const sheetSteps=[];
   for(let i=1;i<=n+2;i++){
     const mvBefore=await b.page.evaluate(MOVENO);
     await b.page.locator('[aria-label="Next move"]').first().click({timeout:6000}).catch(()=>{});
+    sheetSteps.push(await gsOpen(require('../drive/review'),b));   /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); it stays up once open, none at ply 0 */
     await b.page.waitForTimeout(150);
     let mv=await b.page.evaluate(MOVENO);
     if(mv===mvBefore){await b.page.waitForTimeout(320);mv=await b.page.evaluate(MOVENO);}
@@ -373,6 +376,7 @@ async function runFixture(geo,name,pgn,acc){
         else if(want&&!sameHue(inkOf(cols.chip),cols.strip.color))colourBad.push(mv+' '+bg.label+': chip '+cols.chip+' vs move strip '+cols.strip.color);}
     }
   }
+  L.say(sheetSteps.length>0&&sheetSteps.every(x=>x!==false),tag+' A3 PRECONDITION the grade sheet holding the badge opened at every step where q19 C draws it there ('+sheetSteps.filter(x=>x===true).length+' of '+sheetSteps.length+' open)',{sheetSteps});
   L.say(missing.length===0,tag+' A3 every one of the '+visited+' reviewed plies paints a badge this gate can read'+(missing.length?' -- '+missing.slice(0,3).join(' | '):''));
   L.say(dup.length===0&&visited>0,tag+' A3b THE WALK IS EXACT: '+visited+' distinct plies visited, none twice, last '+last+' (the PGN carries '+n+')'+(dup.length?' -- '+dup.join(' | '):''));
   // The summary must account for every reviewed ply exactly once. This is what makes A4 a real comparison

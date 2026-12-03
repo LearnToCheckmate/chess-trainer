@@ -29,7 +29,11 @@ L.run(async()=>{
   for(const G of GAMES){if(ONLY.length&&!ONLY.includes(G.tag))continue;const T='kunal761 '+G.tag+' ('+G.moves+'): ';
     const b=await L.launch({geo:'kunal761',name:'255-'+G.tag,store:{ct_pool:'3'}});let ok=true;
     try{await b.open();await R.importPgn(b,'[Event "T"]\n[White "A"]\n[Black "B"]\n[Result "*"]\n\n'+G.moves+' *',180000);await R.startReview(b);}catch(e){ok=false;L.note(T+String(e).slice(0,160));}
+    /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); keepGradeOpen for this walk and the key-moment steps after it (the sheet stays up), off again at the close */
+    R.keepGradeOpen(true);
     const chips=[];if(ok)for(let p=1;p<=G.n;p++){try{await R.goPly(b,p);await b.settle(900);chips.push(gradeOf(await line(b)));}catch(e){chips.push('ERR');}}
+    const gs257=await b.page.evaluate(()=>({q19:!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'),up:!!document.querySelector('[data-ct="rev-grade-sheet"]')}));
+    L.say(!ok||!gs257.q19||gs257.up,T+'TC-R461 PRECONDITION the grade sheet holding the chip is open where q19 C draws it there',gs257);
     const want=chips.filter(c=>KS.includes(c)).length;
     const title=ok?await b.page.evaluate(()=>[...document.querySelectorAll('button')].map(x=>x.getAttribute('title')||x.getAttribute('aria-label')||'').find(t=>/key moment/i.test(t))||''):'';
     const m=/\((\d+)\)/.exec(title);const got=m?+m[1]:(/No key moments/.test(title)?0:-1);
@@ -43,5 +47,5 @@ L.run(async()=>{
       L.say(seen.length>0&&seen.every(g=>KS.includes(g)),T+'TC-R461c every Next key moment tap lands on a key grade: '+seen.join(' '),{seen});
     }
     L.say(b.errs.length===0,T+'TC-R461 zero app errors',b.errs.slice(0,3));
-    await b.browser.close();}
+    R.keepGradeOpen(false);await b.browser.close();}
 });

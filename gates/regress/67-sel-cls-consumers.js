@@ -68,6 +68,7 @@
 // The grading machine on ac650669 (jobs/tc-r09b-and-tc-rl-070-resolve-in-neither-register-2026-10-03): CHECKED, the TC-SELCLS-CONSUMERS line PASSED on the real tree (bundle 8e589be91c41) and red on both breaks - drill-grades-take-book-not-miss (13cfaf7bab9e) and the-consumer-count-counts-nothing (5bff4f229f60, the count's 20-assertion floor).
 const fs=require('fs'),path=require('path');
 const L=require('../lib');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 // TC-SELCLS-CONSUMERS IS PRINTED, NOT ONLY NAMED [#553 B1, jobs/tc-r09b-and-tc-rl-070-resolve-in-neither-register-2026-10-03, what was left
 // (a)]: this file's header named the id and no line in its log carried it, so the case register could not give it a row that cites a log
 // line. Every L.say of blocks U, P, G and D (the sel/cls consumer checks, everything before TC-R180) is counted here without touching any
@@ -622,7 +623,7 @@ L.run(async()=>{
   // rendered pill and the offered move off the rendered rev-best button.
   const rows=[];
   for(let p=1;p<=N;p++){
-    await R.goPly(b,p);
+    await R.goPly(b,p);await gsOpen(R,b);   /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); D0c below counts the plies whose line was read, so a missing sheet is red */
     const r=await b.page.evaluate(()=>{
       const line=document.querySelector('[data-ct="rev-move-line"]');
       const best=document.querySelector('[data-ct="rev-best"]');

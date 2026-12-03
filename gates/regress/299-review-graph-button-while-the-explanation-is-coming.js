@@ -34,7 +34,10 @@ const GEOS=(process.env.CT_G299_GEOS||'kunal761,se').split(',').filter(Boolean);
 const PLY=19;
 L.run(async()=>{
   for(const g of GEOS){const tag=g+' ';
-    const b=await L.launch(L.geoOpts({geo:g,store:R.SEED,name:'g299-'+g}));await b.open();let r=null,err=null;
+    /* #554 q19 C (65bdd101): on an upright phone the explanation (rev-why, rev-why-txt) and its graph button (rev-why-graph) are drawn only in
+       the grade sheet (chess.jsx _q19). The jump to ply 19 happens inside one page evaluate, so the sheet is left open by the app's own stored
+       choice (ct_revgrade, as gate 22 does) and is up the moment ply 19 lands. */
+    const b=await L.launch(L.geoOpts({geo:g,store:Object.assign({ct_revgrade:'1'},R.SEED),name:'g299-'+g}));await b.open();let r=null,err=null;
     try{
       await R.states['moves-ply0'](b);await R.goPly(b,0);await b.settle(500);
       r=await b.page.evaluate(async(n)=>{

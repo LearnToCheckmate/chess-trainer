@@ -43,6 +43,7 @@
 // preview capture. The full account and the controls are in TC-R43's #549 amendment (claude/stories/TEST-CASES.md).
 'use strict';
 const L=require('../lib'), R=require('../drive/review'), P=require('../drive/play');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 const MATE='[Event "T"]\n[Site "Chess.com"]\n[Date "2026.09.02"]\n[White "Jsmiller1112"]\n[Black "DukeKarlCountIsouard99"]\n[Result "0-1"]\n[WhiteElo "1523"]\n[BlackElo "1487"]\n\n1. f3 e5 2. g4 Qh4# 0-1';
 const STALE='[Event "T"]\n[Site "Chess.com"]\n[Date "2026.09.03"]\n[White "Jsmiller1112"]\n[Black "DukeKarlCountIsouard99"]\n[Result "1/2-1/2"]\n[WhiteElo "1523"]\n[BlackElo "1487"]\n\n1. e3 a5 2. Qh5 Ra6 3. Qxa5 h5 4. Qxc7 Rah6 5. h4 f6 6. Qxd7+ Kf7 7. Qxb7 Qd3 8. Qxb8 Qh7 9. Qxc8 Kg6 10. Qe6 1/2-1/2';
 
@@ -209,7 +210,9 @@ async function preview(b,tag){
   // which IS this ply's position, so a tap landing on that frame would measure nothing. The best line's first step
   // differs from the played move by construction. Measured: 1.f3 (ply 1) carries it on this game.
   let btn=null,at=0;
-  for(const p of [1,3,2]){ await R.goPly(b,p); await b.settle(300); if(await vis(b,'[data-ct="rev-best"]')){btn='rev-best';at=p;break;} }
+  /* #554 q19 C (65bdd101): on an upright phone the best-move chip (rev-best) is drawn only in the grade sheet (chess.jsx _q19), so the sheet is
+     opened at each ply tried (it stays up once open); the More sheet tapped below hides it while it is up */
+  for(const p of [1,3,2]){ await R.goPly(b,p); await gsOpen(R,b); await b.settle(300); if(await vis(b,'[data-ct="rev-best"]')){btn='rev-best';at=p;break;} }
   const pre=await cells(b);
   L.say(!!btn, tag+': PRECONDITION a "best move" play-out button is on screen at a playable ply', JSON.stringify({btn,ply:at}));
   if(!btn)return;

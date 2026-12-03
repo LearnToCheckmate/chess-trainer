@@ -32,6 +32,7 @@
 'use strict';
 const path=require('path'),fs=require('fs');
 const L=require('../lib');
+const gsOpen=async(RV_,b)=>{const up=await RV_.gradeSheet(b,true);const q19=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-compact"][data-q19="1"]'));return q19?!!up:'n/a';};   /* #554 q19 C (65bdd101): opens the grade sheet; true or false where q19 C applies, 'n/a' where it does not */
 /* #550 helper A, r19 audit A4 [jobs/r19-phone-geometry-audit-is-red-on-the-branch-and-a4c-reads-short-as-a-dead-geos-key-2026-11-14]:
    a geometry is asked by its ENTRY (w, h), never its key or label, so a renamed GEOS key throws here instead of silently skipping a branch. */
 const geoOf=(geo)=>{const g=typeof geo==='string'?L.GEOS[geo]:geo;if(!g||!(g.w>0))throw new Error('no geometry '+JSON.stringify(geo));return g;};
@@ -113,7 +114,9 @@ L.run(async()=>{
     const row=b.page.locator('[data-ct="game-row"]').first();if(!(await row.count().catch(()=>0)))return false;
     await row.click({timeout:6000}).catch(()=>{});await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000}).catch(()=>{});await b.settle(500);
     await b.tapText(/^Start review/,{wait:900}).catch(()=>{});await b.settle(400);return true;};
+  /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); the counter this walk steps by is read there, so the walk opens the sheet (it stays up once open); at the start position, which has no grade and so no sheet, it takes one step first */
   const goPly=async(b,n)=>{for(let k=0;k<80;k++){const t=await b.page.evaluate(()=>{const m=(document.querySelector('[data-ct="rev-move-line"]')||{}).innerText||'';const x=/(\d+)\/(\d+)/.exec(m);return x?+x[1]:null;});
+      if(t==null&&k===0){await b.page.locator('[aria-label="Next move"]').first().click({timeout:4000}).catch(()=>{});await b.page.waitForTimeout(300);await gsOpen(require('../drive/review'),b);continue;}
       if(t===n)return true;if(t==null)return false;await b.page.locator(t<n?'[aria-label="Next move"]':'[aria-label="Previous move"]').first().click({timeout:4000}).catch(()=>{});await b.page.waitForTimeout(90);}return false;};
   for(const geo of ['kunal761','se']){
     const b=await L.launch(L.geoOpts({geo,name:'r106-on-'+geo,store:store({rule2:true,on:true})}));
