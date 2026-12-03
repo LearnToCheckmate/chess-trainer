@@ -18,8 +18,8 @@
 //   TC-R242c no text is cut except a long opponent's name: every text in every card lies inside every box above it, the long name is the one
 //            text that overflows its box (and draws an ellipsis), the short ones do not, and the account, time control and date are all shown.
 //   TC-R242d no text under 15px anywhere in a card.
-//   TC-R242e the move boxes read the stored tally ('!! 1', star 3, '! 2', '?? 1'); a zero count is dimmed (opacity .42) and a counted one is
-//            not; a tally stored before Best and Great were counted apart reads a dash for those two; and the old card's estimate pill and
+//   TC-R242e the move boxes read the stored tally ('!! 1', star 3, '! 2', '?? 1'); a zero count is plain grey on a plain box (ZERO_INK,
+//            opacity 1; until #554 item 119 it was its colour at opacity .42) and a counted one is in its own colour; a tally stored before Best and Great were counted apart reads a dash for those two; and the old card's estimate pill and
 //            approximate mark are gone. The button reads each game's stored depth (Quick, Deep, Deepest).
 //  THE MENU, same four launches:
 //   TC-R242f tapping the button opens ONLY the menu (the list is still up, no review started), under or over the button and inside the
@@ -50,6 +50,7 @@
 // CONTROL-RECORD: 3dd181fe 2026-11-19 total=57 red=1 scope=trial:c766d064b301 how=batch 13, pairs break engine-ignores-the-picked-depth (gates/pairs/breaks/173-the-engine-ignores-the-picked-depth.diff): the one red line is 'picking Deep runs that game's review at depth 18' - all 35 recorded searches were at 16. Every line that reads what this build writes (ct_gdepth, the tally's dp, the -d18 cache key, review.engine's depth, the button's word) stayed GREEN on this bundle, which is why the search depth is read from the engine's own messages at the Worker and not from any of them
 // CONTROL-RECORD: 3dd181fe 2026-11-19 total=25 red=19 scope=trial:99b8dc47ba0b how=batch 13, pairs break depth-button-also-opens-the-review (the button's stopPropagation removed): the review starts under the menu, so TC-R242f and everything read after it are red at all four launches (12 graded lines at 375x761, 7 at 320x568)
 // CONTROL-RECORD: 3dd181fe 2026-11-19 total=57 red=5 scope=trial:3337ffb155f0 how=batch 13, pairs break result-box-not-one-column-wide (the result box a fixed 3.8em at the start of its column): TC-R242b red at all four launches and the after-the-review grid line red (3 at 375x761, 2 at 320x568)
+// CONTROL-RECORD: f4cfdbf8 2026-12-03 total=57 red=4 scope=trial:f00671e155e1 how=#554 B5, the item 119 re-key (zero boxes read as ink, compared by number; culprit 281f9098): f4cfdbf8's chess.jsx with ONLY the move-box style put back to its pre-281f9098 form (colour at .14, border .45, opacity n?1:.42) - TC-R242e (tally and ink) red at 375x761 and 320x568, classic and medieval; the head (47c224e35e5c) 57 pass 0 fail
 // (This gate was numbered 172 when those ran; it became 173 at the merge with the lead's branch, where 172 is the icon rows gate. Its checked lines
 // are unchanged.) The grading machine again on the merged head b15b7567: CHECKED, real 31/31 and 25/25 (f6d2d9b09868), the three breaks CAUGHT with
 // the same 1, 12 + 7 and 3 + 2 red lines. The grading machine on 3dd181fe: CHECKED, real 31/31 at kunal761 and 25/25 at 320x568 (bundle 6e2bccc93e3b), all three breaks CAUGHT.
@@ -79,14 +80,23 @@ const readCards=(b)=>b.page.evaluate(()=>{const q=e=>{const x=e.getBoundingClien
     while((n=w.nextNode())){if(!n.nodeValue.trim())continue;const e=n.parentElement;if(seen.has(e))continue;seen.add(e);const r=e.getBoundingClientRect();let inside=true;
       for(let p=e.parentElement;p;p=p.parentElement){const pr=p.getBoundingClientRect();if(pr.width===0&&pr.height===0&&getComputedStyle(p).display==='contents'){continue;}if(r.left<pr.left-0.6||r.right>pr.right+0.6||r.top<pr.top-0.6||r.bottom>pr.bottom+0.6){inside=false;break;}if(p===c)break;}
       texts.push({ct:e.getAttribute('data-ct')||(e.parentElement&&e.parentElement.getAttribute('data-ct'))||'',t:n.nodeValue.trim().slice(0,30),fs:parseFloat(getComputedStyle(e).fontSize),inside,cut:e.scrollWidth>e.clientWidth+1,shown:r.width>0&&r.height>0});}
-    const op=s=>{const e=g(s);return e?parseFloat(getComputedStyle(e).opacity):null;};const opp=g('game-opp');
+    const op=s=>{const e=g(s);return e?parseFloat(getComputedStyle(e).opacity):null;};const ink=s=>{const e=g(s);if(!e)return null;const k=getComputedStyle(e);return k.color+' on '+k.backgroundColor;};const opp=g('game-opp');
     return {card:q(c),badge:rq('game-badge'),face:rq('game-depth-face'),btn:rq('game-depth'),bril:rq('gstat-bril'),best:rq('gstat-best'),great:rq('gstat-great'),blun:rq('gstat-blun'),
      tBadge:tx('game-badge'),tFace:tx('game-depth-face'),tBril:tx('gstat-bril'),tBest:tx('gstat-best'),tGreat:tx('gstat-great'),tBlun:tx('gstat-blun'),tOpp:tx('game-opp'),tSrc:tx('game-src'),tTc:tx('game-tc'),tDate:tx('game-date'),
-     oBril:op('gstat-bril'),oBest:op('gstat-best'),oGreat:op('gstat-great'),oBlun:op('gstat-blun'),oppCut:!!opp&&opp.scrollWidth>opp.clientWidth+1,oppEll:!!opp&&getComputedStyle(opp).textOverflow==='ellipsis',
+     oBril:op('gstat-bril'),oBest:op('gstat-best'),oGreat:op('gstat-great'),oBlun:op('gstat-blun'),cBril:ink('gstat-bril'),cBest:ink('gstat-best'),cGreat:ink('gstat-great'),cBlun:ink('gstat-blun'),oppCut:!!opp&&opp.scrollWidth>opp.clientWidth+1,oppEll:!!opp&&getComputedStyle(opp).textOverflow==='ellipsis',
      old:!!c.querySelector('[data-ct="bril-pill-est"],[data-ct="bril-pill"],[data-ct="gstat-esttag"],[data-ct="gstat-bestgreat"],[data-ct="bril-downgrade"],[data-ct="game-go"]')||/brilliant\?|≈/.test(c.textContent),texts,all:c.innerText.replace(/\s+/g,' ')};})};});
 const readMenu=(b)=>b.page.evaluate(()=>{const m=document.querySelector('[data-ct="depth-menu"]');if(!m)return null;const r=m.getBoundingClientRect();
   const opts=[...m.querySelectorAll('[data-ct="depth-opt"]')].map(o=>{const x=o.getBoundingClientRect();return {t:[...o.children].map(c=>c.textContent.trim()).filter(Boolean).join(' '),on:o.getAttribute('aria-checked')==='true',tick:/✓/.test(o.textContent),h:x.height,fs:parseFloat(getComputedStyle(o).fontSize),fit:o.scrollWidth<=o.clientWidth+1};});
   const lab=m.querySelector('[data-ct="depth-menu-label"]');return {l:r.left,t:r.top,r:r.right,b:r.bottom,label:lab?lab.textContent.trim():null,opts,vw:innerWidth,vh:innerHeight};});
+// RE-KEYED [#554 full-suite red, TC-R242e at 375x761 and 320x568, Classic and Medieval; culprit 281f9098, #554 item 119, his FAINT-TEXT pick]:
+// a zero (or not-yet-counted) move box is no longer its colour at opacity .42 (1.89 to 2.39 to 1) but plain grey text on a plain box at full
+// opacity (4.98 to 1). The tally texts were unchanged; the opacity conjuncts were the red. So the dimming is now read as INK: a zero or a dash
+// box draws ZERO_INK (text on background, computed), every box is at opacity 1, and a counted box is in its own colour, not that grey.
+// Compared NUMERICALLY, each channel and alpha within 0.01, never as a string, so a change in how the browser serialises a colour cannot
+// redden it: text rgba(255,255,255,.62) on background rgba(255,255,255,.04), the source literals.
+const ZERO_INK={c:[255,255,255,0.62],b:[255,255,255,0.04]};
+const rgbaOf=(t)=>{const m=/rgba?\(([^)]*)\)/.exec(t||'');if(!m)return null;const v=m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);if(v.length<3||v.some(x=>!isFinite(x)))return null;return v.length>=4?v.slice(0,4):[v[0],v[1],v[2],1];};
+const isZeroInk=(ink)=>{if(!ink)return false;const [tc,bg]=String(ink).split(' on ');const c=rgbaOf(tc),b=rgbaOf(bg);if(!c||!b)return false;return c.every((x,i)=>Math.abs(x-ZERO_INK.c[i])<=0.01)&&b.every((x,i)=>Math.abs(x-ZERO_INK.b[i])<=0.01);};
 const near=(a,b,e)=>Math.abs(a-b)<=(e==null?0.6:e);
 const goList=(b)=>b.page.evaluate(()=>(window.__ctGo||[]).slice());
 const goReset=(b)=>b.page.evaluate(()=>{if(window.__ctGo)window.__ctGo.length=0;});
@@ -124,8 +134,8 @@ function layout(tag,m,narrow){
   const small=[];cs.forEach((c,i)=>c.texts.forEach(t=>{if(t.fs<15-0.01)small.push('card '+i+' '+t.ct+' "'+t.t+'" '+t.fs);}));
   L.say(cs.reduce((a,c)=>a+c.texts.length,0)>=cs.length*9&&small.length===0,tag+' TC-R242d no text under 15px in any card',small.slice(0,5));
   const i0=idxOf(m,/^DukeKarl/),i3=idxOf(m,/^bob$/);const a=cs[i0],z=cs[iL],o=cs[i3];
-  L.say(i0>=0&&i3>=0&&a.tBril==='!! 1'&&a.tBest==='★ 3'&&a.tGreat==='! 2'&&a.tBlun==='?? 1'&&[a.oBril,a.oBest,a.oGreat,a.oBlun].every(x=>x===1)&&z.tBril==='!! 0'&&[z.oBril,z.oBest,z.oGreat,z.oBlun].every(x=>near(x,.42,.011))&&o.tBest==='★ -'&&o.tGreat==='! -'&&o.tBlun==='?? 2'&&near(o.oBest,.42,.011)&&o.oBlun===1&&cs.every(c=>!c.old),
-    tag+' TC-R242e the move boxes read the stored tally ('+(a&&[a.tBril,a.tBest,a.tGreat,a.tBlun].join(' '))+'), a zero is dimmed to '+(z&&z.oBril)+', an uncounted Best and Great read a dash ('+(o&&[o.tBest,o.tGreat].join(' '))+'), and no estimate pill or approximate mark is left',{a:a&&a.all,z:z&&z.all,o:o&&o.all});
+  L.say(i0>=0&&i3>=0&&a.tBril==='!! 1'&&a.tBest==='★ 3'&&a.tGreat==='! 2'&&a.tBlun==='?? 1'&&[a.oBril,a.oBest,a.oGreat,a.oBlun].every(x=>x===1)&&[a.cBril,a.cBest,a.cGreat,a.cBlun].every(x=>!!x&&!isZeroInk(x))&&z.tBril==='!! 0'&&[z.oBril,z.oBest,z.oGreat,z.oBlun].every(x=>x===1)&&[z.cBril,z.cBest,z.cGreat,z.cBlun].every(isZeroInk)&&o.tBest==='★ -'&&o.tGreat==='! -'&&o.tBlun==='?? 2'&&o.oBest===1&&isZeroInk(o.cBest)&&isZeroInk(o.cGreat)&&o.oBlun===1&&!!o.cBlun&&!isZeroInk(o.cBlun)&&cs.every(c=>!c.old),
+    tag+' TC-R242e the move boxes read the stored tally ('+(a&&[a.tBril,a.tBest,a.tGreat,a.tBlun].join(' '))+'), a zero is plain grey on a plain box at full opacity ('+(z&&(z.cBril+' at '+z.oBril))+'), a counted one is in its colour, an uncounted Best and Great read a dash in the same grey ('+(o&&[o.tBest,o.tGreat].join(' '))+'), and no estimate pill or approximate mark is left',{a:a&&a.all,z:z&&z.all,o:o&&o.all,ink:{a:a&&[a.cBril,a.cBest,a.cGreat,a.cBlun],z:z&&[z.cBril,z.cBest,z.cGreat,z.cBlun],o:o&&[o.cBest,o.cGreat,o.cBlun]},opacity:{a:a&&[a.oBril,a.oBest,a.oGreat,a.oBlun],z:z&&[z.oBril,z.oBest,z.oGreat,z.oBlun],o:o&&[o.oBest,o.oBlun]}});
   L.say(i0>=0&&/^Quick/.test(a.tFace)&&/^Deepest/.test(z.tFace)&&/^Deep\b/.test(o.tFace)&&!/^Deeper|^Deepest/.test(o.tFace),tag+' TC-R242e the button reads each game\'s own depth: '+[a.tFace,z.tFace,o.tFace].join(', '),{});
   return true;
 }

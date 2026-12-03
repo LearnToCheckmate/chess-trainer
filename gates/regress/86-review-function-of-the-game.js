@@ -29,6 +29,7 @@
 // CONTROL-RECORD: 95094b0 2026-11-07 total=20 red=2 scope=trial:692b47b7c043 how=the no-pool loop without a fresh start per group: TC-R151 summary and engine output red (98.7/86.4)
 // CONTROL-RECORD: 95094b0 2026-11-07 total=20 red=4 scope=trial:9f950296ecf2 how=useSF back to sfReadyRef and ensureAna's 5 s: TC-R148 precondition and its three arms red (built-in engine, 75.1/87)
 // CONTROL-RECORD: a207ea6 2026-11-14 total=20 red=12 scope=trial:e04e657dfc3c how=#550 test-system helper A: w0, the bundle of 51f47e7 that test-system B's root-only 10% cgroup reproduction (claude/agents/LOAD-REPRO-550.md, 5a98927) saw diverge 3 of 3 - against today's gate, one browser, load 2.4: the equality arms red by the mechanism, not only by the missing review.engine read: H (one search held 22 s past the guard) 97.3/82.4 against R 97.6/88.9 and position 13 20/215, T (a search dripped for 46.7 s) 99.4/76.4 with positions 13-15 changed, S on the built-in engine 75.1/87, F 98.7/87.1; the tip trial 96889e844fcd is 20/0, every review equal to its own R (87.6/78.9)
+// CONTROL-RECORD: f4cfdbf8 2026-12-03 total=20 red=3 scope=trial:47c224e35e5c how=#554 B5, engineFail:'pool' spares the first Hash-setter (the analysis worker; ensureAna sends Hash since e6aeb3ac) in gates/lib.js and in this gate's slowEngine: the control is f4cfdbf8's OLD lib.js and gate on the same bundle - TC-R151 path, summary and engine-output red (path builtin, 70.3/77, missing evW: F-no-pool; 2 of 3 workers killed, the analysis worker among them), the #554 suite's red reproduced; with the fix 20 pass 0 fail (path one, 89.7/79.8 = the pool, 4 of 6 killed, 1 spared)
 // THIS IS THE ORDINARY-SUITE ARM FOR THE LOAD JOBS [#550 test-system helper A; jobs/review-accuracy-and-grade-counts-depend-on-machine-load-2026-10-04 and jobs/under-concurrent-load-a-review-table-group-is-abandoned-and-three-plies-and-an-accuracy-differ-2026-11-07]: the cgroup reproduction needs root and stays out of the suite, and TC-R149 (H) and TC-R150 (T) already hit its mechanism deterministically - a search held or slowed past the old 20 s guard, the review asserted EQUAL to the undisturbed one in its accuracy pair, its ten counts and its per-position engine output. The record above is that arm separating the two trees.
 'use strict';
 const L=require('../lib');
@@ -39,7 +40,7 @@ const CATS=[...L.GRADES];
 // The Worker wrapper. `cfg`: {readyHoldMs} | {holdNth,holdMs} | {dripNth,dripMs}. window.__ctSlow reports what it did.
 function slowEngine(cfg){try{
   const RW=window.Worker;if(!RW||window.__ctSlow)return;
-  const S=window.__ctSlow={cfg,workers:0,readyHeld:0,poolGos:0,held:0,heldMs:0,dripped:0,dripSpanMs:0};
+  const S=window.__ctSlow={cfg,workers:0,readyHeld:0,poolGos:0,held:0,heldMs:0,dripped:0,dripSpanMs:0,hashSeen:0};
   const W=function(url,o){
     if(!/stockfish/i.test(String(url)))return new RW(url,o);
     const w=new RW(url,o);S.workers++;
@@ -55,7 +56,10 @@ function slowEngine(cfg){try{
     const pm=w.postMessage.bind(w);
     w.postMessage=function(m){
       if(typeof m==='string'){
-        if(/^setoption name Hash value /.test(m))isPool=true;   // only ensurePool sets Hash (gates/lib.js engineFail says the same)
+        /* a pool slot is a worker that sets Hash AFTER the first one does [#554 B5]: since e6aeb3ac (his q10 B) ensureAna sends Hash too,
+           once and before any pool slot exists (importGame awaits ensureAna before ensurePool), so the FIRST Hash-setter is the analysis
+           worker and is never held or dripped here - the same order rule as gates/lib.js engineFail:'pool'. */
+        if(/^setoption name Hash value /.test(m)){S.hashSeen=(S.hashSeen||0)+1;if(S.hashSeen>1)isPool=true;}
         if(isPool&&/^go depth /.test(m)){S.poolGos++;
           if(cfg.holdNth&&S.poolGos===cfg.holdNth&&!mode){mode='hold';S.held++;S.heldMs=cfg.holdMs;timer=setTimeout(flush,cfg.holdMs);}
           if(cfg.dripNth&&S.poolGos===cfg.dripNth&&!mode){mode='drip';dripT0=Date.now();timer=setTimeout(drip,cfg.dripMs);}

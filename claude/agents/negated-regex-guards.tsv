@@ -5,6 +5,7 @@ gates/regress/14-uat-review-card.js	/RuntimeError: unreachable/	exclusion filter
 gates/regress/16-cpu-result-line.js	/#/	complete: chess.jsx's SAN builder marks mate with '#' and nothing else
 gates/regress/16-cpu-result-line.js	/Elo/	complete: every strength or rating string chess.jsx prints carries ' Elo' (the three strength notes, the Elo labels)
 gates/regress/20-review.js	/RuntimeError: unreachable/	exclusion filter over b.errs (see 14-uat-review-card.js)
+gates/regress/243-no-review-board-under-its-own-size-on-a-re-import.js	/RuntimeError: unreachable/	exclusion filter over b.errs (see 14-uat-review-card.js); #554 B5, TC-R441f
 gates/regress/25-online-clocks.js	/\/ move/	NOT COMPLETE AND KNOWN: CLAUDE.md records summ reading '' when the summary selector drops the line, so this passes over nothing; a separate non-empty assertion is the remedy and is not made here
 gates/regress/28-scan-client.js	/^data:/	complete: a data URI begins with the fixed prefix 'data:'
 gates/regress/28-scan-client.js	/not set up yet/	complete: the live #392 message is 'Board scanning is not set up yet — ...' (TC-SC-024 asserts the same pattern positively, PASS in 544-all.log); the 'not set up on this build yet' string in chess.jsx is a comment about removed dead code
