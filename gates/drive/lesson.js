@@ -189,8 +189,34 @@ S['demo-more']=async(b)=>{await S['demo-end'](b);await tapBtn(b,/^More for this 
    threw instead of driving. Tapped by its data-ct now, which survives both the rename and the copyMsg flash
    (the chip renames itself the moment it fires, so a label match loses the element in exactly the state this
    driver creates). Same class as the selector break antagonist A vetoed in gate 48. */
-S['demo-copy']=async(b)=>{await S['demo-end'](b);await b.page.click('[data-ct="moves-copy"]');await b.page.waitForTimeout(400);};
-S['demo-analyze']=async(b)=>{await S['demo-end'](b);await tapBtn(b,/^(?:🔍 )?Analyze(?: this line)?$/,900);};   // #554 (jobs/the-sweep-reaches-the-9-screens-it-missed-2026-11-17): the button is an icon named 'Analyze this line' in aria-label
+S['demo-copy']=async(b)=>{await S['demo-end'](b);await tapCopy(b);await b.page.waitForTimeout(400);};
+/* #554 B3 (the lead's call, with demo-analyze below; culprit 03235ab9 - item 116, his Q28): on an upright phone the MOVES row's Copy chip is
+   not drawn any more, so this state threw there. Copy moves is tapped where the app now puts it: the MOVES chip (moves-copy) when it is drawn
+   (a sideways lesson), else the row in the lesson's ⋯ sheet (lesson-sheet-copy), opened by its More button; else it throws by name. Still by
+   data-ct, for #430's reason above (the label flashes to the acknowledgement the moment it fires). The audit and the sweep drive this state. */
+async function tapCopy(b){
+  const vis=(ct)=>b.page.evaluate((ct)=>[...document.querySelectorAll('[data-ct="'+ct+'"]')].some(e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1;}),ct);
+  if(await vis('moves-copy')){await b.page.click('[data-ct="moves-copy"]');return;}
+  if(await hasBtn(b,/^More for this lesson$/)){await tapBtn(b,/^More for this lesson$/,500);
+    if(await vis('lesson-sheet-copy')){const row=b.page.locator('[data-ct="lesson-sheet-copy"]').first();await row.scrollIntoViewIfNeeded();await row.click();return;}}
+  throw new Error('demo-copy: no Copy moves - not the MOVES chip (moves-copy), not in the lesson\'s ⋯ sheet (lesson-sheet-copy)');
+}
+S['demo-analyze']=async(b)=>{await S['demo-end'](b);await tapAnalyze(b);};   // #554 (jobs/the-sweep-reaches-the-9-screens-it-missed-2026-11-17): the button is an icon named 'Analyze this line' in aria-label
+/* #554 B3, suite red (gate 254 lesson.demo-analyze at se, both skins; culprit 03235ab9 - item 116, his Q28): on an upright phone the moves
+   row's Analyze chip is not drawn any more. Analyze this line is where the app now puts it at that size: the lesson foot row
+   (lesson-row-analyze, 375 wide and up), else the MOVES row's chip (moves-analyze, a sideways lesson), else a row in the lesson's ⋯ sheet
+   (lesson-sheet-analyze, under 360 wide), opened by its More button. The chip is asked before the sheet so a sideways lesson never opens a
+   sheet it does not need. Each is tapped by its label, so a renamed control still fails here; none found throws by name. */
+async function tapAnalyze(b){
+  const vis=(ct)=>b.page.evaluate((ct)=>[...document.querySelectorAll('[data-ct="'+ct+'"]')].some(e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1;}),ct);
+  const RE=/^(?:🔍 )?Analyze(?: this line)?$/;
+  if(await vis('lesson-row-analyze')||await vis('moves-analyze'))return tapBtn(b,RE,900);
+  if(await hasBtn(b,/^More for this lesson$/)){await tapBtn(b,/^More for this lesson$/,500);
+    if(await vis('lesson-sheet-analyze')){const row=b.page.locator('[data-ct="lesson-sheet-analyze"]').first();const t=((await row.innerText())||'').replace(/\s+/g,' ').trim();
+      if(!RE.test(t)&&!RE.test((await row.getAttribute('aria-label'))||''))throw new Error('demo-analyze: the ⋯ sheet\'s row reads "'+t+'", not '+RE);
+      await row.scrollIntoViewIfNeeded();await row.click();await b.page.waitForTimeout(900);return;}}
+  throw new Error('demo-analyze: no Analyze this line - not on the foot row (lesson-row-analyze), not the MOVES chip (moves-analyze), not in the lesson\'s ⋯ sheet (lesson-sheet-analyze)');
+}
 S['practice-m0']=async(b)=>{await S['demo-end'](b);await tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,500);};
 S['practice-correct']=async(b)=>{await S['practice-m0'](b);await b.move('e2','e4',1200);};
 S['practice-wrong']=async(b)=>{await S['practice-m0'](b);await b.move('d2','d4',900);};
