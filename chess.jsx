@@ -11464,7 +11464,7 @@ function AppMain(){
   useLayoutEffect(()=>{const el=pzCountRef.current;if(!el){if(pzCntLvl!==0)setPzCntLvl(0);return;}
     try{const tx=el.querySelector('[data-ct="pz-count-txt"]');if(!tx)return;const cs=getComputedStyle(tx);const {N,M}=pzCountOf();const avail=el.clientWidth-2;
       const c=window.__ctNoteMC||(window.__ctNoteMC=document.createElement('canvas').getContext('2d'));const base=(vw<=340?12.5:13.5);
-      const _ls=parseFloat(cs.letterSpacing)||0;const W=(t,px)=>{c.font=cs.fontWeight+' '+px+'px '+cs.fontFamily;return c.measureText(t).width+_ls*t.length;};   /* the canvas does not apply letter-spacing, and at 340 and under the label carries -0.2 a letter: without it 'Puzzle 53 of 111' read 3px wider than it paints and gave way at 320x568 at 100%, where it fits (gate 57 TC-R58 reads the full count there) */
+      const W=(t,px)=>{const m=document.createElement('span');m.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap';m.style.font=cs.font;m.style.fontSize=px+'px';m.style.letterSpacing=cs.letterSpacing;m.textContent=t;document.body.appendChild(m);const w=m.getBoundingClientRect().width;m.remove();return w;};   /* measured in the DOM with the label's own computed font and letter-spacing: a canvas measure read 'Puzzle 53 of 111' wider than it paints and gave way at 320x568 at 100%, where it fits (gate 57 TC-R58 reads the full count there) */
       const L=[['Puzzle '+N+' of '+M,base],[N+' of '+M,base],[N+'/'+M,base],[N+'/'+M,12]];let k=L.findIndex(([t,px])=>W(t,px)<=avail);if(k<0)k=3;
       if(k!==pzCntLvl)setPzCntLvl(k);
       /* #554 seat B4, gate 205 TC-R319d (se, text x2.4: #root 575 in 568 with the board at its 192 floor): e2f24bdc let the tier line wrap 'inside
