@@ -15012,7 +15012,7 @@ function AppMain(){
               </div>
             </div>);}
           const slots=rows==null?[null,null,null]:rows.slice(0,3);
-          return(<div data-ct="rev-lines" data-state={rows==null?'pending':(rows.length?'ready':'none')} style={{flexShrink:0,height:H,display:'flex',flexDirection:side?'row':'column',gap:side?4:2}}>
+          return(<div data-ct="rev-lines" data-state={rows==null?'pending':(rows.length?'ready':'none')} style={{flexShrink:0,height:H,display:'flex',flexDirection:side?'row':'column',gap:side?4:2,...(rows&&rows.length===0?{justifyContent:'center'}:null) /* #554 gate 77 TC-S04 (moves-last): at a finished game the three cards' space holds one line ('No moves here: the game is over.', item 63), so it sits in the MIDDLE of that space - at the top it left 74px painted with nothing under it, over his 60px rule. The space keeps its height, so nothing moves */}}>
             {rows&&rows.length===0&&<div data-ct="rev-lines-none" style={{alignSelf:'center',fontSize:13,color:'rgba(255,255,255,.62)'}}>{revLines&&revLines.failed?'The engine could not find the lines here.':'No moves here: the game is over.'}</div>}
             {slots.map((c,k)=>(<div key={(revLines?revLines.fen:'')+k} data-ct="rev-line-card" data-rank={k+1} role={c?'button':undefined} tabIndex={c?0:undefined} aria-label={c?('Line '+(k+1)+': '+c.sans[0]+', '+c.txt+'. Tap to play it'):('Line '+(k+1)+': the engine is finding it')}
               onClick={()=>{if(c)revLineGo(k,1);}} onKeyDown={(e)=>{if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();revLineGo(k,1);}}}
