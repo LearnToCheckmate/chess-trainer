@@ -474,6 +474,32 @@ L.run(async()=>{
     L.say(!!vh&&vh.found&&vh.hits.length>0&&vh.hits.every(h=>h.self),geo+': TC-PZ-SOLVED39 the verdict is on top at its first lines - nothing celebrating is left over it',vh);
     await b.close();
   }
+  // TC-PZ-NOJUMP [#554 seat B4, the lead's condition on f2 (the count row drawn only where it costs the board nothing, decided before paint)]:
+  // FROM THE FIRST ANIMATION FRAME AFTER THE PUZZLE OPENS, AND ON EVERY FRAME FOR ONE SECOND, THE BOARD'S WIDTH NEVER CHANGES - at kunal761
+  // (the count row stays, board 375) and at 427x757 (320x568 at 75%: the count takes the top row, board 427). The decision reads the stack
+  // measurement, so a build that measured after paint would show the row first and then take it away, the board growing in front of the
+  // player. The board is the widest 8-column grid; its width is read in a requestAnimationFrame loop started the moment Start training is
+  // tapped. And THE SCREEN SETTLES: the board's and the two puzzle stacks' mutations are counted per frame, and none may fall in the last
+  // half second - a count that keeps climbing means the rule and the measurement feed each other. The count form and width are printed.
+  for(const [gk,vs] of [['kunal761',null],['se',{width:427,height:757}]]){
+    const b=await L.launch(L.geoOpts({geo:gk,name:'pz-nojump-'+gk}));await b.open();if(vs){await b.page.setViewportSize(vs);await b.settle(600);}
+    let ok=true,r=null;
+    try{await b.home();await b.tile('Puzzles');await b.settle(500);
+      await b.page.evaluate(()=>{window.__nj=[];window.__njMut=[];const T0=performance.now();
+        const bw=()=>{const g=[...document.querySelectorAll('div')].filter(d=>(d.getAttribute('style')||'').indexOf('repeat(8')>=0&&d.getBoundingClientRect().width>0).sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];return g?+g.getBoundingClientRect().width.toFixed(2):null;};
+        const mo=new MutationObserver(ms=>{const t=performance.now()-T0;for(const m of ms){const e=m.target.nodeType===1?m.target:m.target.parentElement;if(e&&e.closest&&e.closest('[data-ct="pz-top"],[data-ct="pz-bottom"]'))window.__njMut.push(t);else if(e&&(e.getAttribute&&(e.getAttribute('style')||'').indexOf('repeat(8')>=0))window.__njMut.push(t);}});
+        mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style']});
+        const loop=()=>{const t=performance.now()-T0;const w=bw();if(w!=null)window.__nj.push([Math.round(t),w,!!document.querySelector('[data-ct="pz-count-row"]')]);if(t<3000)requestAnimationFrame(loop);};requestAnimationFrame(loop);});
+      await Z.tapBtn(b,/^(Start training|Train next puzzle)$/,0);await b.page.waitForTimeout(3400);
+      r=await b.page.evaluate(()=>{const f=window.__nj||[];const i0=f.findIndex(x=>x[1]>=150);const fs=i0<0?[]:f.filter(x=>x[0]>=f[i0][0]&&x[0]<=f[i0][0]+1000);
+        const tEnd=fs.length?fs[fs.length-1][0]:0;const late=(window.__njMut||[]).filter(t=>t>tEnd-500&&t<=tEnd).length;
+        return {frames:fs.length,widths:[...new Set(fs.map(x=>x[1]))],rows:[...new Set(fs.map(x=>x[2]))],late,mut:(window.__njMut||[]).length};});
+    }catch(e){ok=false;L.note('TC-PZ-NOJUMP '+gk+': '+String(e).slice(0,140));}
+    L.say(ok&&!!r&&r.frames>=20,'TC-PZ-NOJUMP '+gk+' PRECONDITION the board was read on '+(r&&r.frames)+' animation frames over the first second after the puzzle opened',r);
+    L.say(!!r&&r.frames>0&&r.widths.length===1,'TC-PZ-NOJUMP '+gk+' the board\'s width never changes from the first frame on ('+(r?r.widths.join(' -> '):'-')+'; count row '+(r?r.rows.join('/'):'-')+')',r);
+    {const W=vs?vs.width:375,rowWant=!vs;L.say(!!r&&r.widths.length===1&&r.widths[0]>=W-0.5&&r.rows.length===1&&r.rows[0]===rowWant,'TC-PZ-NOJUMP '+gk+(vs?' 427x757':'')+' the board fills the width ('+W+') with the count '+(rowWant?'ROW UNDER THE BUTTONS still drawn (it costs nothing here)':'in the TOP ROW (the row would cost the board)')+': '+(r?r.widths.join('/')+', row '+r.rows.join('/'):'-'),r);}
+    L.say(!!r&&r.late===0,'TC-PZ-NOJUMP '+gk+' the screen settles: no board or stack mutation in the last half of that second ('+(r&&r.late)+' late of '+(r&&r.mut)+')',r);
+    L.say(b.errs.length===0,'TC-PZ-NOJUMP '+gk+' zero app errors',b.errs.slice(0,2));await b.close();}
 },'PZ-STREAK');
 // SELECTOR-OPENED: pz-celebrate reading=presence round 4: the layer is found by structure and this hook must be its name
 // CONTROL-RECORD: e34f295 2026-11-13 total=229 red=20 scope=trial:fd8ef12dfdf0 how=#550 #432 sweep (lead): c39, pz-streak renamed AND the fill shown with any message (so it stays beside the wrong-move verdict) - the old gate passed 'the streak fill steps back out of the box for it' at kunal730 and 390 (211/16); the re-keyed line, which also counts the fill by its words and width, red at both (209/20), with the new PRECONDITION red where the hook is gone. NOT SHOWN ABLE TO FAIL BY THIS CONTROL: the no-hint line and the se a42 line, which use the same count but whose states this control leaves without a fill; on t183 d3fde42f0182 229/0
