@@ -330,6 +330,10 @@ L.run(async()=>{
     L.say((await hintSquares(b))===0,'no square is hint-painted before Hint is asked for',await hintSquares(b));
     const preHint=await b.metrics();
     await P.tapBtn(b,/^Hint$/,1400);
+    /* RE-KEYED [#554 seat B4, with TC-PL-055 below]: the same race - requestHint's worker start and 700ms search land about 0.8-0.9s after the
+       tap on a quiet machine and later under load. Wait for the hint's own squares, polling to a 10s ceiling; a hint that never comes still
+       reads 0 and this line goes red. */
+    {let w=0;for(;w<10000;w+=250){if((await hintSquares(b))>0)break;await b.page.waitForTimeout(250);}L.note('the hint was painted '+w+'ms after the read began (ceiling 10000)');}
     const hs=await hintSquares(b),postHint=await b.metrics();
     L.say(hs===2,'Hint paints exactly TWO squares - the piece to move and where it goes',{painted:hs});
     L.say(near(postHint.board.w,preHint.board.w)&&near(postHint.board.top,preHint.board.top)&&near(postHint.board.w,W.bw),
@@ -980,6 +984,13 @@ L.run(async()=>{
     const b=await L.launch({geo:'kunal730',name:'play-hint-back'});await b.open();
     const hl=()=>b.page.evaluate(()=>[...document.querySelectorAll('div')].filter(d=>{const c=getComputedStyle(d).backgroundColor;const r=d.getBoundingClientRect();return /^rgba\(255, 200, 30, 0\.75\)$/.test(c)&&r.width>10&&r.height>10;}).length);
     let ok=true;try{await P.states['cpu-hint'](b);await b.settle(500);}catch(e){ok=false;}
+    /* RE-KEYED [#554 seat B4, the #554 suite's red: h0 read 0, h2 read 2]: the hint is the app's requestHint - a mate in one, else
+       ensureAna() and a 700ms Stockfish search (sfBestLine(f0,700)), else the old search - so it lands about 0.8-0.9s after the tap on a quiet
+       machine (measured on f4cfdbf8 and on e6aeb3ac^, 825/910 and 879/767 ms: no change in this run) and later under the suite's load,
+       past this block's 700+500. The read now WAITS for the hint's own arrival, polling to a 10s ceiling, and says how long it took;
+       a hint that never comes still reads 0 and the PRECONDITION goes red. */
+    let hWait=0;if(ok){for(;hWait<10000;hWait+=250){if((await hl())>0)break;await b.page.waitForTimeout(250);}}
+    L.note('TC-PL-055 the hint was painted '+hWait+'ms after the read began (ceiling 10000)');
     const h0=await hl();
     L.say(ok&&h0>0,'TC-PL-055 PRECONDITION the hint is painted at the live ply ('+h0+' squares)',{h0});
     await P.tapBtn(b,/^Back$/,500);await P.tapBtn(b,/^Back$/,600);
