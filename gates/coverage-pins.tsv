@@ -97,7 +97,7 @@
 194-drill-jump-to-a-card	kunal761,se	store=ct_bril_lib+ct_bril_reset_v1+ct_mybrilliancies+ct_pool,store=ct_mymistakes+ct_pool	#553	recorded from #553
 195-mate-line-on-the-board	kunal761,se	store=ct_bril_lib+ct_bril_reset_v1+ct_mybrilliancies+ct_pool	#553	recorded from #553
 196-newest-move-in-view	inline:761x375,kunal761,se	store=ct_mymistakes+ct_pool,store=ct_pool	#553	recorded from #553
-20-review	390,kunal,kunal730,kunal761,se,short375	default,store=ct_acctgames+ct_accts,store=ct_acctgames+ct_accts+ct_evalcache,store=ct_evalcache,store=ct_evalcache+ct_pool,store=ct_evalgraph+ct_pool,store=ct_pool	#553	recorded from #553
+20-review	390,kunal,kunal730,kunal761,se,short375	store=ct_acctgames+ct_accts+ct_evalcache+ct_revgrade,store=ct_acctgames+ct_accts+ct_revgrade,store=ct_evalcache+ct_pool+ct_revgrade,store=ct_evalcache+ct_revgrade,store=ct_evalgraph+ct_pool+ct_revgrade,store=ct_pool+ct_revgrade,store=ct_revgrade	#554	narrowed: since 2d4b634f (#554 q19 C) every launch seeds ct_revgrade=1 so the grade sheet is up at every graded move (the rows it reads live there on an upright phone); the unseeded review is still driven by the review gates that do not seed it (e.g. 291, 306) [record-sections, 554-subset-all.log, #554]
 200-review-graph-markers-inside	inline:844x390,kunal761,se	store=ct_pool	#553	recorded from #553
 201-book-only-bubble	kunal761,se	store=ct_acctgames+ct_accts+ct_bril_reset_v1+ct_pool	#553	recorded from #553
 202-drill-reply-sentences-lead-with-capture	-	-	#553	recorded from #553
@@ -165,7 +165,7 @@
 50-drill-verdict-no-jump	inline:320x568,inline:360x640,inline:375x667,inline:375x730,inline:390x844,inline:414x896,inline:440x956,kunal730,se	store=ct_mymistakes,store=ct_mymistakes+ct_pool	#553	recorded from #553
 51-drill-explain-why	inline:320x568,inline:360x640,inline:375x667,inline:375x730,inline:390x844,inline:414x896,inline:440x956,kunal761	store=ct_acctgames+ct_acctmine+ct_accts+ct_grades2+ct_mybrilliancies+ct_mymistakes+ct_pool,store=ct_acctgames+ct_accts+ct_grades2+ct_mymistakes+ct_pool,store=ct_acctgames+ct_accts+ct_grades2+ct_pool,store=ct_acctgames+ct_accts+ct_pool,store=ct_mymistakes+ct_pool	#553	recorded from #553
 52-drill-grades-the-move	390,kunal730,kunal761,se,w360,w375h667,w414,w440	store=ct_drill_grade+ct_mymistakes+ct_pool,store=ct_mymistakes+ct_pool,store=ct_mymistakes+ct_pool+ct_review_two	#553	recorded from #553
-53-lesson-hit-area	inline:320x520,inline:320x540,inline:320x568,inline:375x520,inline:375x568,inline:375x730,inline:390x568	default	#553	recorded from #553
+53-lesson-hit-area	w568h320,w667h375,w761h375,w844h390	default	#554	narrowed: since fa744e5e (#554 item 116 fallout, B5) an upright lesson has no MOVES row, so the seven upright columns moved to four sideways phones (w568h320, w667h375, w761h375, w844h390) where the row still exists; the upright lesson's hit areas are gate 26 invariant 2's and gate 109's [record-sections, 554-subset-all.log, #554]
 54-play-resume	inline:320x568,inline:360x640,inline:375x667,inline:375x730,inline:390x844,inline:414x896,inline:440x956	default	#553	recorded from #553
 55-play-from-here-terminal	kunal730,se	store=ct_pool	#553	recorded from #553
 57-pz-solved-explanation	inline:320x568,inline:360x640,inline:375x667,inline:375x730,inline:375x761,inline:390x844,inline:414x896,inline:440x956	default	#553	recorded from #553
