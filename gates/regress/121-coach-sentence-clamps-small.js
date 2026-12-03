@@ -18,14 +18,22 @@ L.run(async()=>{
      the box's clientHeight, and put the clamp back. In place, not on a clone (CLAUDE.md: a clone read a resolved track 2px under).
      Denominator per geometry: plies measured, and the tallest sentence printed with its ply, so the 0.3px is visible every run. */
   {const KPGN=require('fs').readFileSync(__dirname+'/../../claude/agents/bench/pgn/184024052818.pgn','utf8');
-   const fit=(bb)=>bb.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-why-txt"]');if(!e)return null;const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return null;
+   /* RE-KEYED [#554 seat B4, the #554 full suite's red; culprit 65bdd101, #554 q19 C, his Desk pick on card 116]: on an upright phone in the
+      streamlined review (chess.jsx `_q19=revStream&&!wide&&!anaMode`) the explanation is no longer drawn on the band at all - the band renders
+      `{!_q19&&_gradeEls()}` and the grade-and-explanation sheet `{_gradeEls(true)}` (rev-grade-sheet, opened by the why chip or a tap on the
+      move), so this reader found no painted rev-why-txt at 0 of 85 plies. goPly now leaves that sheet up (RV.keepGradeOpen, 2d4b634f) and
+      the reader says WHICH box it measured. THE SHEET'S BOX IS NOT THE BAND'S: in the sheet (gs) the box is height:auto with no line clamp
+      ('the explanation shows whole, the band's line budget does not apply') and it is the sheet's width (left/right 8, padding 10, a 1px
+      border: the screen less 38), so there 'fits its box' means the sentence is WHOLE - not clamped and not cut by a fixed height - which
+      is the promise q19 C made in place of the three-line fit. Where the band still draws it (sideways, wide), the band's rules stand. */
+   const fit=(bb)=>bb.page.evaluate(()=>{const all=[...document.querySelectorAll('[data-ct="rev-why-txt"]')].filter(x=>{const q=x.getBoundingClientRect();return q.width>=1&&q.height>=1;});const e=all[0];if(!e)return null;const r=e.getBoundingClientRect();const inSheet=!!e.closest('[data-ct="rev-grade-sheet"]');
      // FRACTIONAL, not scrollHeight: scrollHeight is an integer, so a 50.7px sentence and a 51.4px one both read 51 in a 51 box.
      // The box's own height first, then the clamp, the fixed height and any max lifted IN PLACE, the rect read, and all three put back.
      const ch=Math.round(r.height*100)/100,lc=e.style.webkitLineClamp,hh=e.style.height,mh=e.style.maxHeight;
      e.style.webkitLineClamp='none';e.style.height='auto';e.style.maxHeight='none';const sh=Math.round(e.getBoundingClientRect().height*100)/100;
      e.style.webkitLineClamp=lc;e.style.height=hh;e.style.maxHeight=mh;
      const st=getComputedStyle(e),lines=parseInt(st.webkitLineClamp,10),lh=parseFloat(st.lineHeight);
-     return {ch,sh,clamp:isNaN(lines)?null:lines,lh:Math.round(lh*100)/100,txt:(e.innerText||'').replace(/\s+/g,' ').trim().slice(0,60)};});
+     return {ch,sh,inSheet,w:Math.round(r.width*100)/100,clamp:isNaN(lines)?null:lines,lh:Math.round(lh*100)/100,txt:(e.innerText||'').replace(/\s+/g,' ').trim().slice(0,60)};});
    const UGEOS=[['375x761',{geo:'kunal761'}],['375x730',{geo:'kunal730'}],['320x568',{geo:'se'}],['761x375 landscape',{geo:{w:761,h:375,safe:''}}]];
    const ONLY=['320x568', '761x375 landscape'];   // #550: block U split across gates 120 and 121 - this file's two geometries
    // CT_U_GEOS narrows block U to named columns (a comma list of their leading dimensions); the run SAYS it is narrowed. gates.sh never sets it.
@@ -35,12 +43,14 @@ L.run(async()=>{
    for(const [name,geo] of UG){
      const b=await L.launch(L.geoOpts(Object.assign({store:{ct_pool:'3'},name:'coach-fits-'+name.slice(0,7)},geo)));await b.open();let ok=true;
      // the review driver's import, not the tile-and-textarea route block T uses: that route did not reach the summary at 761x375 (0 of 85 plies)
-     const RV=require('../drive/review');
+     const RV=require('../drive/review');RV.keepGradeOpen(true);   // q19 C: the sheet stays up after each goPly, where the upright phone draws the explanation
      try{await RV.importPgn(b,KPGN,240000);await RV.startReview(b);}catch(e){ok=false;}
      const rows=[];
      if(ok){for(let T=1;T<=85;T++){try{await RV.goPly(b,T);await b.page.waitForTimeout(1500);const m=await fit(b);if(m)rows.push(Object.assign({ply:T},m));}catch(e){break;}}}
      const over=rows.filter(r=>r.sh>r.ch+0.05);const top=rows.slice().sort((x,y)=>(y.sh-y.ch)-(x.sh-x.ch))[0]||null;
      L.say(ok&&rows.length>=80,'TC-R118 '+name+': DENOMINATOR the coach sentence was measured at '+rows.length+' of 85 plies of Kunal\'s game (at least 80)',{n:rows.length});
+     const inS=rows.filter(r=>r.inSheet);L.note('TC-R118 '+name+': measured in the grade sheet at '+inS.length+' of '+rows.length+' plies (box '+[...new Set(inS.map(r=>r.w))].join('/')+' wide, no clamp), on the band at '+(rows.length-inS.length)+' (box '+[...new Set(rows.filter(r=>!r.inSheet).map(r=>r.w))].join('/')+' wide)');
+     if(inS.length)L.say(inS.every(r=>r.clamp===null&&r.sh<=r.ch+0.05),'TC-R118 '+name+': in the grade sheet the sentence is WHOLE at every ply - no line clamp and no fixed height cuts it ('+inS.length+' plies; cut at '+inS.filter(r=>!(r.clamp===null&&r.sh<=r.ch+0.05)).length+')',{cut:inS.filter(r=>!(r.clamp===null&&r.sh<=r.ch+0.05)).slice(0,4)});
      /* the FULL fit is the 375-wide portrait promise; at 320x568 and in landscape (a 34px two-line box, measured 56.53 at ply 1 on t10) the
         whole sentence does not fit by design and the CLAMP must do the cutting, which the else-branch asserts */
      if(/^375x/.test(name)){
