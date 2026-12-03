@@ -3643,7 +3643,7 @@ if [ -f "$COVREG" ]; then
   COVCOMMIT="$(mktemp)"; if $GIT show HEAD:gates/coverage-pins.tsv > "$COVCOMMIT" 2>/dev/null; then
     COVN="$(node "$G/coverage-ratchet.js" narrowed "$COVREG" "$COVCOMMIT" 2>&1)" || COVFALL="$(printf '%s\n%s' "$COVFALL" "${COVN:-narrowed check exit non-zero}" | sed '/^$/d')"; fi; rm -f "$COVCOMMIT"
   if [ -n "$COVFALL" ]; then
-    echo "COVERAGE NARROWED - a gate visited less than gates/coverage-pins.tsv pins, or a row lost a geometry or configuration with no reason, so this run is not a push gate. If it is deliberate: node gates/coverage-ratchet.js record gates/coverage-pins.tsv <a green log> '#NNN' --narrow '<why>'" | tee -a "$ALL"
+    echo "COVERAGE NARROWED - a gate visited less than gates/coverage-pins.tsv pins, or a row lost a geometry or configuration with no reason, so this run is not a push gate. If it is deliberate, narrow ONLY those rows from a green subset run of those gates (a full run cannot go green while they stand): node gates/coverage-ratchet.js record-sections gates/coverage-pins.tsv <that log> '#NNN' --sections <gate,gate> --narrow '<why>' - then rerun" | tee -a "$ALL"
     printf '%s\n' "$COVFALL" | sed 's/^/    /' | tee -a "$ALL"
   else
     COVW="$(node "$G/coverage-ratchet.js" check "$COVREG" "$ALL" --wider 2>/dev/null | grep -c '^WIDER' || true)"

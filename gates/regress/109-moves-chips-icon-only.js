@@ -22,6 +22,7 @@
 //  (e) TC-R189e at 320x568: the ⋯ sheet holds Analyze this line and Copy moves as rows at least 44 tall.
 // CONTROL-RECORD: 139f155 2026-11-11 total=11 red=4 scope=trial:455ff0ea4f3f how=#550 answer a6: the tree before the icon chips (worded 'Analyze' / 'Copy' pills, 61.4 and 46 wide, no aria-label) - TC-R189a and TC-R189b red at kunal761 and se; the DENOMINATORS, TC-R189c and the font pin green. On t52 (28378590a526) 11 of 11 green
 // CONTROL-RECORD: bf82b579 2026-12-01 total=17 red=2 scope=trial:dbceec659901 how=#554 item 116 fallout re-key (seat B5): the tree before item 116 (29daa8c2's chess.jsx) - TC-R189d and TC-R189e DENOMINATORS red (no foot-row Analyze, no ⋯ sheet rows); the sideways TC-R189a..c green there (that row did not change). And bf82b579's own bundle (trial fd7c9b9c37ae, before this commit's 44 floor on the sheet rows): TC-R189e red, Analyze and Copy 39 tall. This commit's tree: 17/0 (trial 998e9bf8c163)
+// CONTROL-RECORD: 5f4cbe38 2026-12-03 total=17 red=1 scope=trial:95e62b86eedd how=#554 B3, TC-R189e re-keyed to bring each sheet row by the sheet's own scroller: f4cfdbf8 with the lesson More sheet overflowY auto -> hidden (no finger can scroll it) - se TC-R189e DENOMINATOR red (Copy moves stays below the screen), every other line green; on f4cfdbf8 (47c224e35e5c) 17/0
 const L=require('../lib');const D=require('../drive/lesson');
 const bring=(b,ct)=>b.page.evaluate(async(ct)=>{const e=document.querySelector('[data-ct="'+ct+'"]');if(!e)return false;
   for(let a=e.parentElement;a&&a!==document.documentElement;a=a.parentElement){const s=getComputedStyle(a);
@@ -59,7 +60,16 @@ L.run(async()=>{
     await b.close(); }
   { const geo='se';const b=await L.launch(L.geoOpts({geo,name:'chips-'+geo}));await b.open();
     let ok=true;try{await D.states['demo-end'](b);await b.settle(800);const mo=b.page.locator('button[aria-label^="More for th"]').last();await mo.click();await b.settle(500);}catch(e){ok=false;}
-    const m=ok?await Q(b,['lesson-sheet-analyze','lesson-sheet-copy']):null;const an=m&&m['lesson-sheet-analyze'],cp=m&&m['lesson-sheet-copy'];
+    /* RE-KEYED [#554 B3, suite red; culprit 891140b6 - item 48 AUD-L14: the sheet's Flip board 39 -> 44 and its branch chips 33 -> 44 tall,
+       8 apart]: at 320x568 the ⋯ sheet's content now passes its 72vh cap (409), so the sheet - overflowY auto, the rows its own children -
+       opens at its top and Copy moves sits below the screen (572.8..616.8) until the sheet is scrolled. That is reachable, not clipped
+       (CLAUDE.md: below the fold is not unreachable), so each row is brought by scrolling ITS scroller exactly as the sideways block above
+       does, read in turn, and the scroll is shown to have moved THAT row (its top before and after). */
+    const top0=ok?await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="lesson-sheet-copy"]');return e?+e.getBoundingClientRect().top.toFixed(1):null;}):null;
+    const ma=ok?(await bring(b,'lesson-sheet-analyze'),await Q(b,['lesson-sheet-analyze'])):null;
+    const mc=ok?(await bring(b,'lesson-sheet-copy'),await Q(b,['lesson-sheet-copy'])):null;
+    const m=ma&&mc?Object.assign({},ma,mc,{copyTopBefore:top0}):null;const an=ma&&ma['lesson-sheet-analyze'],cp=mc&&mc['lesson-sheet-copy'];
+    if(m&&cp&&top0!=null&&top0!==cp.t)L.note(geo+': Copy moves was brought on screen by scrolling the sheet (top '+top0+' -> '+cp.t+'), not found there');
     L.say(!!an&&!!cp&&onScr(an,m)&&onScr(cp,m),geo+': TC-R189e DENOMINATOR under 360 wide the lesson\'s ⋯ sheet holds Analyze this line and Copy moves, on screen',m);
     if(an&&cp)L.say(an.h>=44&&cp.h>=44&&/Analyze/.test(an.txt+an.aria)&&/Copy/.test(cp.txt+cp.aria),geo+': TC-R189e each is a row at least 44 tall (Analyze '+an.h+', Copy '+cp.h+') that names itself',m);
     L.say(b.errs.length===0,geo+': zero app errors',b.errs.slice(0,3));
