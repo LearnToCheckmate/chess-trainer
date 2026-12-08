@@ -24,8 +24,7 @@
 //  TC-R09e-e the played move's value at a stored mate after it (|evalAfter| = 99) reads 'mate' with that sign.
 // KNOW ITS LIMIT: which second line Stockfish names, and its drop, vary a little between runs; the assertions are over the classes the
 // stored row puts each ply in, read in the same run, and the denominator says how many of each class were reached.
-// CONTROL-RECORD: (to be written at merge) the bundle before this build, trial a506f7de9f65 - TC-R09e-b red (ply 29 '+97.0') and
-//   TC-R09e-c red (plies 21, 23, 25 '-mate'); this build's tree green.
+// CONTROL-RECORD: a4f3a9a9 2026-12-08 total=8 red=2 scope=trial:a506f7de9f65 how=#555 B1 (jobs/review-mate-label-not-plus9-9): the bundle before the fix (the strip computed evalBefore - altDrop/100) - TC-R09e-b red (ply 29 '+97.0') and TC-R09e-c red (plies 21, 23, 25 '-mate'); this build's tree 8/0 (trial ce079b063779). Written by the run at merge from the seat's report.
 const L=require('../lib');
 const R=require('../drive/review');
 const LASKER='[Event "London"] [White "Edward Lasker"] [Black "George Thomas"] [Result "1-0"] 1. d4 e6 2. Nf3 f5 3. Nc3 Nf6 4. Bg5 Be7 5. Bxf6 Bxf6 6. e4 fxe4 7. Nxe4 b6 8. Ne5 O-O 9. Bd3 Bb7 10. Qh5 Qe7 11. Qxh7+ Kxh7 12. Nxf6+ Kh6 13. Neg4+ Kg5 14. h4+ Kf4 15. g3+ Kf3 16. Be2+ Kg2 17. Rh2+ Kg1 18. Kd2# 1-0';
