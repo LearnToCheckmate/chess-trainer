@@ -1,7 +1,7 @@
 {
  "job": "every-review-score-counts-from-the-side-at-the-bottom-of-the-board-2026-12-04",
  "about": "#555 B2, his answer to question 136: Review's line-card scores, the eval bar's number and the graph count from the side at the bottom and flip with the board. Placeholder gate 9xx TC-R555pv reads all three at 9...b5 of the Opera game, flips (More, Flip board) and flips back, at kunal761 and 320x568 (no graph is drawn at 320x568, so the graph lines run at kunal761 only). NOT COVERED: other score readouts on the Review screen (the sideways comparison strip rev-cmp, the summary's accuracy numbers, the coach sentence's words), which the job does not name; and Review opening with his own colour at the bottom, which the job assumes is the default and this build does not change.",
- "gate": "gates/regress/994-review-scores-from-the-bottom-side.js",
+ "gate": "gates/regress/331-review-scores-from-the-bottom-side.js",
  "checks": ["TC-R555pv"],
  "build": "auto",
  "situations": [

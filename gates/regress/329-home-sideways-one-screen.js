@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch in this file passes ct_pool, so the app runs its POOLED Stockfish path; the
 // single-worker and built-in fallbacks are NOT exercised here. Its assertions do NOT depend on that branch: Home starts no engine work.
-// gates/regress/992-home-sideways-one-screen.js - SIDEWAYS, HOME IS ONE SCREEN: THE TODAY AND FIRST-LESSON CARDS SIDE BY SIDE, THE FOUR TILES IN
+// gates/regress/329-home-sideways-one-screen.js - SIDEWAYS, HOME IS ONE SCREEN: THE TODAY AND FIRST-LESSON CARDS SIDE BY SIDE, THE FOUR TILES IN
 // ONE ROW ALONG THE BOTTOM, NOTHING TO SCROLL, NO ZOOM, TILES AT LEAST 44PT, TEXT AT LEAST 12PX; UPRIGHT HOME UNCHANGED. TC-R555hs-a..g.
 //
 // WHY [#555 B2; jobs/play-setup-and-home-scroll-in-landscape-aud-r22-2026-12-01, the Home half; his pick A on question 132 (docs/run-answers

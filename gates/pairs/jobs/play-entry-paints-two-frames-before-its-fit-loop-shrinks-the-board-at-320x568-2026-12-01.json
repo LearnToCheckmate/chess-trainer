@@ -1,7 +1,7 @@
 {
  "job": "play-entry-paints-two-frames-before-its-fit-loop-shrinks-the-board-at-320x568-2026-12-01",
  "about": "#555 B2: Play's board sized before its first paint (item 103's pre-paint refit extended to the Play half of the fit loop's predicate). Placeholder gate 9xx TC-R555pe records every frame through the gallery PLY card's two game entries (PLY-2 four plies in, PLY-3 a set-up position) at 320x568, 375x679 and kunal761. Only 320x568 overflowed before the fix (320 over 28 -> 296 over 4 -> 280); at 375x679 and kunal761 the board is width-bound and painted clean before and after, so those two situations grade the real code only. NOT COVERED: other routes into a game with moves (the Home Play tile over a live game, an online game resumed), which no gate drives per frame.",
- "gate": "gates/regress/993-play-entry-sized-before-first-paint.js",
+ "gate": "gates/regress/330-play-entry-sized-before-first-paint.js",
  "checks": ["TC-R555pe"],
  "build": "auto",
  "situations": [

@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so the app runs its pooled Stockfish path; the opponent's replies are scripted by
 // the gallery card (_autogame), and what is read is the board's width and the page's overflow, not the engine's numbers.
-// gates/regress/993-play-entry-sized-before-first-paint.js - PLAY'S BOARD IS SIZED BEFORE ITS FIRST PAINT: ENTERING A GAME THAT ALREADY HAS
+// gates/regress/330-play-entry-sized-before-first-paint.js - PLAY'S BOARD IS SIZED BEFORE ITS FIRST PAINT: ENTERING A GAME THAT ALREADY HAS
 // MOVES NEVER PAINTS A FRAME OF THE PAGE OVER THE SCREEN, AND THE BOARD IS PAINTED AT ONE WIDTH. TC-R555pe-a..d.
 //
 // WHY [#555 B2; jobs/play-entry-paints-two-frames-before-its-fit-loop-shrinks-the-board-at-320x568-2026-12-01]: the fit loop trims Play's board
@@ -49,4 +49,4 @@ L.run(async()=>{
       L.say(gm.length>0&&ws.length===1,T+'TC-R555pe-c entering the game '+nm+' the board is painted at one width from its first frame ('+ws.join(' -> ')+')',ws);}
     L.say(b.errs.length===0,T+'TC-R555pe-d zero app errors',b.errs.slice(0,3));
     await b.close();}
-},'993-play-entry-sized-before-first-paint');
+},'330-play-entry-sized-before-first-paint');

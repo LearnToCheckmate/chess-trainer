@@ -1,7 +1,7 @@
 {
  "job": "puzzles-icon-buttons-previous-and-next-puzzle-triangles-and-the-solved-banner-glow-and-sound-2026-11-18",
  "about": "#555 B2, part (4)'s gap: the Preview gallery card 9 PZS that plays a solve of the first training puzzle (Re8+ Rf8 Rxf8#) through doMove inside a sandbox. Placeholder gate 9xx TC-R555pz runs the card over a seeded store standing in for his own and grades the banner, the glow on f8, one short sound, every stored progress key unchanged after the card, and a hand solve after the card written. NOT COVERED: iOS's audio unlock (the card's own tap opens the audio context; only his phone can show the sound plays), a card cut short by leaving the puzzle screen (the 30 s bound is read only through the third break), and Run all.",
- "gate": "gates/regress/991-puzzle-solve-card-sandboxed.js",
+ "gate": "gates/regress/328-puzzle-solve-card-sandboxed.js",
  "checks": ["TC-R555pz"],
  "build": "auto",
  "situations": [

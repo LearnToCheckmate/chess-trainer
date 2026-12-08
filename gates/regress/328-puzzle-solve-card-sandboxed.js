@@ -2,7 +2,7 @@
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch in this file passes ct_pool, so the app runs its POOLED Stockfish path; the
 // single-worker and built-in fallbacks are NOT exercised here. Its assertions do NOT depend on that branch: the local puzzle pack is graded by
 // string match, and the gate reads the stored progress, the board and the sound calls.
-// gates/regress/991-puzzle-solve-card-sandboxed.js - THE PREVIEW GALLERY CARD THAT PLAYS A PUZZLE SOLVE (PZS) SHOWS THE BANNER, THE GLOW AND
+// gates/regress/328-puzzle-solve-card-sandboxed.js - THE PREVIEW GALLERY CARD THAT PLAYS A PUZZLE SOLVE (PZS) SHOWS THE BANNER, THE GLOW AND
 // THE SOUND, AND LEAVES HIS REAL PUZZLE PROGRESS EXACTLY AS IT WAS. TC-R555pz-a..e.
 //
 // WHY [#555 B2; jobs/puzzles-icon-buttons-previous-and-next-puzzle-triangles-and-the-solved-banner-glow-and-sound-2026-11-18, part (4) of its
