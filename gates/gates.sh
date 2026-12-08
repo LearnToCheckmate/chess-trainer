@@ -425,6 +425,13 @@ $(head -c 200000 /dev/zero | tr '\0' 'x')"
   st C91a-a-REAL-timeout-is-a-SKIP-not-a-RED  "$(st_drive 'echo "cases: 1 declared"; sleep 3; echo "  ok  H1 [TC-SUITE-X1] stub"' 1 1)" 0
   st C91b-exit-124-reads-the-same-way         "$(st_drive 'echo "cases: 1 declared"; exit 124' 1)" 0
   st C91c-MUTANT-without-the-124-limb-it-REDS "$(ST_M="$(cat "$ST_T/block.sh")"; printf '%s' "$ST_M" | sed 's|^  if \[ "$drc" -eq 124 \] && \[ "$dfail" -eq 0 \]; then|  if false; then|' > "$ST_T/block.sh"; st_drive 'echo "cases: 1 declared"; exit 124' 1; printf '%s' "$ST_M" > "$ST_T/block.sh")" 1
+  # C91e [#555]: THE DEFAULT CEILING COVERS THE DECLARED CASES AT THE MEASURED LOADED COST. cases come from the harness's own tc()
+  # table (the derivation fastgate-drive.sh:171 uses, less H12), the ceiling from the literal in the block, both read from the
+  # files. 45s a case: 2626s over 80 cases measured at #555 is 32.8s, and the 1800 it replaces was 22.5s a case, which is why it
+  # timed out at H69 and H71. Expected 1; at the old 1800 this reads 0.
+  C91N="$(sed -n '/^tc(){/,/^}/p' "$SG/fastgate-drive.sh" | grep -oE '(^|[[:space:]])H[0-9]+b?\)' | tr -d ' \t\r)' | grep -vxc H12)"
+  C91T="$(sed -n 's/^  DRIVE_TIMEOUT="\${CT_DRIVE_TIMEOUT:-\([0-9][0-9]*\)}"$/\1/p' "$SF")"
+  st C91e-the-default-ceiling-covers-the-declared-cases-at-45s-each "$([ -n "$C91T" ] && [ "${C91N:-0}" -gt 0 ] && [ "$C91T" -ge $((C91N * 45)) ] && echo 1 || echo "0 (ceiling '$C91T' for '$C91N' cases)")" 1
   st C91d-a-FAILED-case-then-a-timeout-is-RED "$(st_drive 'echo "cases: 1 declared"; echo "  FAIL H1 [TC-SUITE-X1] stub"; exit 124' 1)" 1
   # C11 a harness that does not PARSE: bash exits 2 with no REFUSING line, so this must be RED (1), not a skip.
   st C11-a-harness-that-does-not-parse-is-RED "$(st_drive 'if then; fi fi')" 1
@@ -3099,7 +3106,15 @@ if [ -z "$SUBSET" ] && [ -z "${CT_PART:-}" ] && [ -f "$DRIVESH" ]; then
   # OVERRIDABLE FOR ITS OWN CONTROL ONLY, which is what lets the selftest drive a REAL timeout in a second
   # rather than assert a branch by eye (the job's case field asks for exactly that: "set the ceiling to a value
   # just under the measured loaded runtime ... in a scratch copy").
-  DRIVE_TIMEOUT="${CT_DRIVE_TIMEOUT:-1800}"
+  # ── THE CEILING WAS RAISED 1800 -> 3600 AT #555 [jobs/fastgate-classes-claude-agents-gatelogs-as-records-so-a-records-only-commit-adding-a-log-can-change-gate-81s-verdict-2026-11-07]. ──
+  # WHY: the 1800 above sat under the harness's own loaded runtime. 554d-all.log printed "SKIPPED - the harness TIMED OUT at
+  # 1800s" after H69 and 553c-all.log after H71, so H74 and H75, the job's own proof, were never asserted in a landing suite.
+  # MEASURED at #555 on 61b1c57e (80 declared cases, load average about 5 on 4 cores because other seats ran browser gates):
+  # `bash gates/fastgate-drive.sh` took 2626s, 79 ok, 0 FAIL, 1 skipped (H1b, no esbuild), with H69 reached at 2147s, H74 ok at
+  # 2392s and H75 ok at 2454s. That is 32.8s a case; the cases that exit 0 or reach the records gate cost 60 to 110s each
+  # (H1, H2, H20, H21, H23) and one (H28) took 412s while three other seats ran. The ceiling is now tied to the case count by
+  # selftest C91e at 45s a case (80 x 45 = 3600), so adding cases without raising it goes red HERE and not at the next landing.
+  DRIVE_TIMEOUT="${CT_DRIVE_TIMEOUT:-3600}"
   ( cd "$ROOT" && timeout "$DRIVE_TIMEOUT" bash "$DRIVESH" fixed ) > "$dlog" 2> "$dlog.err"; drc=$?
   sed -n 's/^  ok  *\(H[0-9][0-9]*[a-z]* \[TC-[A-Z0-9-]*\].*\)$/PASS fastgate-drive \1/p' "$dlog" > "$dlog.pass"
   dok=$(grep -c '^PASS fastgate-drive ' "$dlog.pass" || true)
