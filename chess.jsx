@@ -11059,7 +11059,7 @@ function AppMain(){
     const pos=review.positions[ply];if(!pos){setRevLines(null);return;}
     let legal=[];try{legal=getLegal(pos);}catch(e){}
     const fen=toFEN(pos);
-    if(!legal.length){setRevLines({fen,rows:[]});return;}   /* #554 item 63 (seat B5): a finished game has no lines, so say so ('No moves here: the game is over.') - this was null, which the cards read as 'the engine is finding it' for ever at a mate (gate 26 waited out its 15 s at rev-last-engine at every geometry) */const hit=revLinesCacheRef.current[fen];if(hit){setRevLines(hit);return;}
+    if(!legal.length){let over='';try{const st=getStatus(pos);/* #555 jobs/the-finished-games-line-card-box-could-show-the-result (his pick A, q140): the result and how it ended, read off the position itself */if(st==='checkmate')over=(pos.turn==='w'?'Checkmate. Black wins, 0-1':'Checkmate. White wins, 1-0');else if(st==='stalemate')over='Stalemate. 1/2-1/2';}catch(e){}setRevLines({fen,rows:[],over});return;}   /* #554 item 63 (seat B5): a finished game has no lines, so say so ('No moves here: the game is over.') - this was null, which the cards read as 'the engine is finding it' for ever at a mate (gate 26 waited out its 15 s at rev-last-engine at every geometry) */const hit=revLinesCacheRef.current[fen];if(hit){setRevLines(hit);return;}
     let dead=false;setRevLines({fen,rows:null});
     if(!bestLinesRef.current)bestLinesRef.current=makeBestLines();
     bestLinesRef.current.ask(fen,(rows)=>{if(dead)return;if(!rows){setRevLines({fen,rows:[],failed:true});return;}
@@ -12361,7 +12361,7 @@ function AppMain(){
      new, longer reason was painted with the eval graph still sitting over it (measured on c58695d at 320x568, ply 31). A layout effect runs
      after the DOM has the new text and before the browser paints, and a state update made in it is rendered before that paint too. */
   useLayoutEffect(()=>{try{if(revBandFRef.current)revBandFRef.current();}catch(e){}},[_annoWhy,_annoRT&&_annoRT.pending,_whyGraph]);
-  useEffect(()=>{setRevMoreOpen(false);setRevWhyGraph(false);},[ply,review]);
+  useEffect(()=>{setRevMoreOpen(false);setRevWhyGraph(false);},[ply,review,reviewView]);   /* #555 job the-move-sheet-stays-open-over-the-review-summary: leaving the move screen for the summary closes its sheet (the sheet is zIndex 9990, the summary 500, so it sat over it) */
   /* #365 the next-best strip: the move that was played and the engine's other choice, each with its
      evaluation, the way chess.com's engine panel shows them. Data the review already had; it was
      only ever shown as a number in a sentence. */
@@ -12709,7 +12709,7 @@ function AppMain(){
     {at:66000,id:'RVW-4',l:'Next tapped: one move on, never the star',fn:()=>_dom('[aria-label="Next move"]')},
     {at:72000,id:'RVW-5',l:'The engine line on: its moves come in within a second or two',fn:()=>{setEngOn(true);setPly(19);}},
     {at:80000,id:'RVW-6',l:'Engine line off, the analysis board, then Exit: the engine line stays off',fn:()=>{setEngOn(false);setTimeout(()=>_dom('[data-ct="rev-fab"]'),600);setTimeout(()=>_dom('button','✕ Exit analysis'),4000);}},
-    {at:88000,id:'RVW-7',l:'Turn the phone sideways now: the sentence under the board shows both lines whole',fn:()=>setPly(13)},
+    {at:88000,id:'RVW-7',l:'Turn the phone sideways now: the sentence under the board shows both lines whole. Upright it is in the grade sheet, behind the why chip',fn:()=>setPly(13)},
     {at:97000,id:'RVW-8',l:'End of card',fn:()=>{const w=window.__ctRvwGradeWas;if(w!=null){window.__ctRvwGradeWas=null;setRevGradeOpen(w===1);}}},
    ], h:100000},
   {id:"LST",c:"The Review list with your games: seven checks",l:"6 · LST · The Review list with your own games: seven checks, one after another", n:"Use your own phone with your games in it. Press play and screen-record. It shows the Review list (the page scrolls as one), a game card's depth button, the blue buttons, the Filter with Result and Time control chips and the count, the line at the foot of the list, and your newest game's review with each player's flag. The bar at the top names each check as it plays.",
@@ -15264,7 +15264,7 @@ function AppMain(){
           style={{position:'absolute',left:0,right:0,height:revFit.tight?3:5,[side]:revFit.tight?-2:-4 /* never past the gap: the strip and rev-compact sit revFit.tight?2:6 apart, and the player bar 2:6 above */,cursor:'pointer',WebkitTapHighlightColor:'transparent'}}/>))}
         </div>
         {_arrows&&_abtn(<StepArrow size={17} dir="right"/>,()=>{setRevAuto(false);setPly(p=>Math.min(review.plies.length,p+1));},'Next move')}
-        {revStream&&!anaMode&&<button data-ct="rev-why-chip" aria-label="This move: its grade and why" aria-expanded={revGradeOpen?'true':'false'} onClick={()=>{if(curAnno)setRevGradeOpen(o=>!o);}} style={{flex:'0 0 auto',minWidth:44,height:44,margin:'-4px 0' /* a 44 tap box in the strip's 36 row; the margin cancels the extra, so the strip does not grow */,boxSizing:'border-box',borderRadius:8,background:revGradeOpen?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.14)',color:'var(--ac2)',fontSize:13,fontWeight:800,cursor:curAnno?'pointer':'default',padding:'0 6px',visibility:curAnno?'visible':'hidden' /* the start position has no move to grade; the chip keeps its place so the strip never moves */}}>why</button>}{/* #554 q19 C (the lead's call): the one tap that opens the grade-and-explanation sheet, at the end of the move strip's row */}
+        {revStream&&!anaMode&&<button data-ct="rev-why-chip" aria-label="This move: its grade and why" aria-expanded={revGradeOpen?'true':'false'} onClick={()=>{if(curAnno)setRevGradeOpen(o=>!o);}} style={{flex:'0 0 auto',minWidth:44,height:44,margin:'-4px 0' /* a 44 tap box in the strip's 36 row; the margin cancels the extra, so the strip does not grow */,boxSizing:'border-box',borderRadius:8,background:revGradeOpen?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.14)',color:'var(--ac2)',fontSize:13,fontWeight:800,cursor:curAnno?'pointer':'default',padding:'0 6px',visibility:curAnno?'visible':'hidden' /* the start position has no move to grade; the chip keeps its place so the strip never moves */,position:'relative'}}>why{/* #555 jobs/a-dot-on-the-why-chip-at-a-move-with-his-coach-note (his pick A, q134): a small dot where the move has HIS coach note, so he sees there is one before opening the sheet. A note only: a move that merely records a hint or a take-back has none. */(!!(_cNote&&_cNote.note))&&<span data-ct="rev-why-dot" aria-hidden="true" style={{position:'absolute',top:5,right:4,width:7,height:7,borderRadius:'50%',background:'#f0b429',pointerEvents:'none'}}/>}</button>}{/* #554 q19 C (the lead's call): the one tap that opens the grade-and-explanation sheet, at the end of the move strip's row */}
       </div>);};
         const _controls=(<>
       {revStream&&_stripEl()}
@@ -15352,7 +15352,7 @@ function AppMain(){
             </div>);}
           const slots=rows==null?[null,null,null]:rows.slice(0,3);
           return(<div data-ct="rev-lines" data-state={rows==null?'pending':(rows.length?'ready':'none')} style={{flexShrink:0,height:H,display:'flex',flexDirection:side?'row':'column',gap:side?4:2,...(rows&&rows.length===0?{justifyContent:'center'}:null) /* #554 gate 77 TC-S04 (moves-last): at a finished game the three cards' space holds one line ('No moves here: the game is over.', item 63), so it sits in the MIDDLE of that space - at the top it left 74px painted with nothing under it, over his 60px rule. The space keeps its height, so nothing moves */}}>
-            {rows&&rows.length===0&&<div data-ct="rev-lines-none" style={{alignSelf:'center',fontSize:13,color:'rgba(255,255,255,.62)'}}>{revLines&&revLines.failed?'The engine could not find the lines here.':'No moves here: the game is over.'}</div>}
+            {rows&&rows.length===0&&<div data-ct="rev-lines-none" style={{alignSelf:'center',fontSize:13,color:'rgba(255,255,255,.62)'}}>{revLines&&revLines.failed?'The engine could not find the lines here.':((revLines&&revLines.over)||'No moves here: the game is over.')}</div>}
             {slots.map((c,k)=>(<div key={(revLines?revLines.fen:'')+k} data-ct="rev-line-card" data-rank={k+1} role={c?'button':undefined} tabIndex={c?0:undefined} aria-label={c?('Line '+(k+1)+': '+c.sans[0]+', '+c.txt+'. Tap to play it'):('Line '+(k+1)+': the engine is finding it')}
               onClick={()=>{if(c)revLineGo(k,1);}} onKeyDown={(e)=>{if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();revLineGo(k,1);}}}
               style={{flex:'1 1 0px',minWidth:0,height:side?44:27,boxSizing:'border-box',display:'flex',alignItems:'center',gap:side?4:6,padding:side?'0 5px':'0 8px',border:'1px solid rgba(255,255,255,.14)',borderRadius:8,background:'rgba(255,255,255,.05)',cursor:c?'pointer':'default'}}>
