@@ -5901,6 +5901,12 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land}){
   const [wrong,setWrong]=useState(false);const [wrongTxt,setWrongTxt]=useState('');   /* #550 HEX-T-09: the reason for a wrong try, when the board proves one */
   const [showHint,setShowHint]=useState(false);
   const [ansHide,setAnsHide]=useState(false);   /* #550 a42: the answer overlay on the board can be put away */
+  /* #555 B1, jobs/app-audit-findings-2026-11-11 AUD-L04, his answer on B10-MOTIF-PICKER ('sheet'): THE MOTIF COUNTER IS A BUTTON. A tap opens a
+     sheet listing every motif, a tick on each one solved, and choosing one shows it - so 13 motifs no longer only cycle with Next. The
+     ticks are kept on this device (ct_tacsolved, a list of motif numbers) and only a solve ticks one, not Show answer. */
+  const [mPick,setMPick]=useState(false);
+  const [mDone,setMDone]=useState(()=>{try{const a=JSON.parse(localStorage.getItem('ct_tacsolved')||'[]');return Array.isArray(a)?a.filter(n=>Number.isInteger(n)):[];}catch(e){return [];}});
+  const markDone=(k)=>setMDone(a=>{if(a.indexOf(k)>=0)return a;const b=a.concat([k]).sort((x,y)=>x-y);try{localStorage.setItem('ct_tacsolved',JSON.stringify(b));}catch(e){}return b;});
   const [si,setSi]=useState(0);
   /* #549 item (87), jobs/tactics-landing-overflows-104px-and-sits-under-the-tab-bar-2026-09-28 (Kunal, 4 Nov 2026, B8-SMALL-DEFAULTS
      (5): "Tactics keeps the board clear of the tab bar, as Lessons and Puzzles do"). The board here was width-sized (maxWidth 400)
@@ -6001,6 +6007,13 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land}){
   const cur=TACTICS[mi%TACTICS.length];
   const pos=fromFEN(cur.fen);
   const nextM=()=>{setMi(i=>(i+1)%TACTICS.length);setSel(null);setSolved(false);setShown(false);setWrong(false);setShowHint(false);setAnsHide(false);};
+  const goM=(k)=>{setMPick(false);setMi(k);setSel(null);setSolved(false);setShown(false);setWrong(false);setShowHint(false);setAnsHide(false);};
+  const mPickEl=mPick?(<div data-ct="tactics-pick" onClick={()=>setMPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} role="dialog" aria-label="Choose a motif" style={{width:'100%',maxWidth:440,maxHeight:'80vh',overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'12px 14px calc(16px + env(safe-area-inset-bottom,0px))',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+    <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}><span style={{flex:1,fontSize:15,fontWeight:800,color:'#fff'}}>{'Go to a motif \u00b7 '+mDone.length+' of '+TACTICS.length+' solved'}</span><button data-ct="tactics-pick-close" onClick={()=>setMPick(false)} aria-label="Close" style={{...TOP_BTN,fontSize:15}}>{'\u2715'}</button></div>
+    {TACTICS.map((m,k)=>{const on=k===mi%TACTICS.length,ok=mDone.indexOf(k)>=0;return(<button key={k} data-ct="tactics-pick-row" data-done={ok?'1':undefined} onClick={()=>goM(k)} aria-label={(k+1)+'. '+m.motif+', '+m.level+(ok?', solved':'')} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:44,marginBottom:4,padding:'0 12px',boxSizing:'border-box',borderRadius:10,background:on?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:on?'1px solid var(--ac)':'1px solid rgba(255,255,255,.12)',color:'#fff',fontFamily:'inherit',fontSize:14.5,fontWeight:700,cursor:'pointer',textAlign:'left'}}>
+      <span style={{width:22,flexShrink:0,color:'rgba(255,255,255,.62)',fontWeight:700}}>{k+1}</span><span style={{flex:1,minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{m.motif}</span><span style={{fontSize:13,color:'rgba(255,255,255,.62)',fontWeight:600}}>{m.level}</span><span aria-hidden="true" style={{width:18,flexShrink:0,textAlign:'right',color:'#6fce97',fontWeight:800}}>{ok?'\u2713':''}</span></button>);})}
+  </div></div>):null;
+  const mCount=(st,txt)=>(<button type="button" data-ct="tactics-count" className="ct-hit44" onClick={()=>setMPick(true)} aria-label={'Motif '+((mi%TACTICS.length)+1)+' of '+TACTICS.length+': choose a motif'} style={{...st,margin:0,fontFamily:'inherit',lineHeight:'inherit',cursor:'pointer',textDecoration:'underline dotted',textUnderlineOffset:3}}>{txt}</button>);
   const alg=(r,c)=>FILES[c]+(8-r);
   const fromRC=[8-(+cur.from[1]),FILES.indexOf(cur.from[0])];
   const toRC=[8-(+cur.to[1]),FILES.indexOf(cur.to[0])];
@@ -6010,7 +6023,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land}){
     if(sel){
       if(p&&p.c==='w'){setSel([r,c]);setWrong(false);return;}
       const f=alg(sel[0],sel[1]),t=alg(r,c);
-      if(f===cur.from&&t===cur.to){setSolved(true);setWrong(false);}
+      if(f===cur.from&&t===cur.to){setSolved(true);setWrong(false);markDone(mi%TACTICS.length);}
       else{setWrongTxt(tacWrongLine(cur,pos,sel[0],sel[1],r,c));setWrong(true);setSel(null);}   /* #550 HEX-T-09 (jobs/tactics-strategy-wrong-chess-and-messages-2026-11-12): one fixed sentence on every wrong move of all 13 cards; wrongWhy names a mate allowed or a piece hung, as Puzzles does. batch 13: where the board proves neither, and on a tap that is no legal move, the card's own authored line (tacWrongLine) */
     } else if(p&&p.c==='w'){setSel([r,c]);setWrong(false);}
   };
@@ -6041,7 +6054,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land}){
     const _pri={..._ab,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800};
     const _chip={flexShrink:0,fontSize:13,color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px'};
     const _box={flex:'1 1 auto',minHeight:0,overflowY:'auto',background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.26)',borderRadius:12,padding:'8px 12px',fontSize:'clamp(14px,3.1vw,15px)',color:'rgba(255,255,255,.9)',lineHeight:1.45,marginBottom:8};
-    const _hd=(t,c,hide)=>(<div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,marginBottom:3,...(hide?{visibility:'hidden'}:null)}}><span style={{fontSize:16,fontWeight:800,color:'#fff',minWidth:0}}>{t}</span><span style={_chip}>{c}</span></div>);
+    const _hd=(t,c,hide,pick)=>(<div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,marginBottom:3,...(hide?{visibility:'hidden'}:null)}}><span style={{fontSize:16,fontWeight:800,color:'#fff',minWidth:0}}>{t}</span>{pick?mCount(_chip,c):<span style={_chip}>{c}</span>}</div>);
     const _st=wrong?<div key="wrong" ref={wrongRef} data-ct="tactics-wrong" style={{color:'#f0a24e',fontWeight:700,marginBottom:3}}>{wrongTxt||'Not the key move. Try again.'}</div>
       :(showHint&&!doneM)?<div data-ct="tactics-hint" style={{color:'rgba(255,255,255,.78)',marginBottom:3}}>💡 {sanTx(cur.hint)}</div>
       :(sel&&!doneM)?<div style={{color:'rgba(255,255,255,.62)',marginBottom:3}}>Now tap where it goes.</div>
@@ -6054,7 +6067,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land}){
       <div style={{display:'flex',alignItems:'center',gap:8,padding:'4px 4px 0 12px',flexShrink:0}}><span style={{flex:1,minWidth:0,fontWeight:800,fontSize:15,color:solved?'#6fce97':'var(--ac2)'}}>{sanTx(solved?('✓ '+cur.san+', correct!'):('Answer: '+cur.san))}</span>
         <button data-ct="tactics-answer-close" onClick={()=>setAnsHide(true)} aria-label="Close the answer" style={{...TOP_BTN,fontSize:15}}>✕</button></div>
       <div ref={ansRef} onScroll={ansCheck} style={{overflowY:'auto',minHeight:0,padding:'2px 12px 10px',fontSize:'clamp(13.5px,2.8vw,14.5px)',lineHeight:1.45,color:'rgba(255,255,255,.9)',WebkitMaskImage:ansMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:ansMore?'linear-gradient(#000 70%,transparent)':undefined}}>{cur.explain}</div></div>):null;
-    return(<div style={{width:'100%',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+    return(<div style={{width:'100%',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{mPickEl}
       <div data-ct="tactics-bar" style={{display:'flex',alignItems:'center',gap:6,height:TOP_SZ,padding:'0 '+TOP_EDGE+'px',boxSizing:'border-box',width:'100vw',marginLeft:'calc(50% - 50vw)',position:'sticky',top:0,zIndex:5}}>
         <TopBack ct="tactics-back" onClick={onBack}/>
         {tabBtn('motifs','Tactics')}{tabBtn('strategy','Strategy')}
@@ -6067,7 +6080,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land}){
         {tab==='motifs'&&_wcut&&wrongOpen&&(<div data-ct="tactics-wrong-open" onClick={()=>setWrongOpen(false)} style={{position:'absolute',left:4,right:4,bottom:ACT_H+8,minHeight:belowH?Math.max(0,belowH-ACT_H-8):undefined,maxHeight:'70vh',overflowY:'auto',boxSizing:'border-box',zIndex:6,background:'linear-gradient(rgba(var(--acr),.14),rgba(var(--acr),.14)),rgb(20,22,27)',border:'1px solid rgba(var(--acr),.45)',borderRadius:12,boxShadow:'0 -6px 18px rgba(0,0,0,.45)',padding:'8px 80px 8px 12px',fontSize:'clamp(14px,3.1vw,15px)',lineHeight:1.45,color:'#f0a24e',fontWeight:700}}>{sanTx(wrongTxt)}</div>)}
         {tab==='motifs'&&_wcut&&(<button data-ct="tactics-wrong-more" aria-label={wrongOpen?'Show less of the line':'Show the rest of the line'} onClick={()=>setWrongOpen(o=>!o)} style={{position:'absolute',right:12,bottom:ACT_H+8+6,zIndex:7,minHeight:28,padding:'3px 10px',borderRadius:14,border:'1px solid rgba(255,255,255,.35)',background:'rgba(20,24,32,.92)',color:'#fff',fontSize:12.5,fontWeight:800,cursor:'pointer'}}>{wrongOpen?'\u25b4 less':'\u25be more'}</button>)}
         {tab==='motifs'?(<div ref={ideaRef} data-ct="tactics-idea" data-fit={wrong?wrongFit:undefined} onScroll={ideaCheck} style={{..._box,...(_wf?{overflowY:'hidden'}:null),WebkitMaskImage:(ideaMore&&!_wf)?'linear-gradient(#000 70%,transparent)':undefined,maskImage:(ideaMore&&!_wf)?'linear-gradient(#000 70%,transparent)':undefined}}>
-            {_hd(cur.motif,cur.level+' · '+((mi%TACTICS.length)+1)+'/'+TACTICS.length,_wf&&wrongUp)}{_st}<div style={_wf?{visibility:'hidden'}:undefined}>{cur.idea}</div></div>)
+            {_hd(cur.motif,cur.level+' · '+((mi%TACTICS.length)+1)+'/'+TACTICS.length,_wf&&wrongUp,true)}{_st}<div style={_wf?{visibility:'hidden'}:undefined}>{cur.idea}</div></div>)
           :(<div ref={stratRef} data-ct="tactics-strat-text" onScroll={stratCheck} style={{..._box,WebkitMaskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined}}>
             {_hd(cstr.title,((si%STRAT.length)+1)+'/'+STRAT.length)}<div style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>👀 {cstr.look}</div><div style={{color:'rgba(255,255,255,.88)'}}>{cstr.text}</div></div>)}
         <div data-ct="tactics-row" style={{display:'flex',gap:8,flexShrink:0}}>
@@ -6081,7 +6094,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land}){
   }
   const _lg=land?{display:'grid',gridTemplateColumns:LB+'px minmax(0,520px)',justifyContent:'center' /* #550 desktop check DSK-05 (his rule: board pages are one centred group, the column capped at 520): the panel beside the board stopped at the tab rail - 870 wide at 1920x970 */,gridTemplateRows:'auto auto auto minmax(0,1fr)',columnGap:12,height:LB,alignItems:'start'}:null;
   const _lb=land?{gridColumn:1,gridRow:'1 / -1',width:LB,maxWidth:LB,margin:0}:null;const _lr=land?{gridColumn:2}:null;
-  return(<div data-ct={land?'tactics-land':undefined} style={{width:'100%',fontFamily:"'Segoe UI',system-ui,sans-serif",...((_bar&&!land)?{paddingLeft:4,paddingRight:4,boxSizing:'border-box'}:null),..._lg}}>
+  return(<div data-ct={land?'tactics-land':undefined} style={{width:'100%',fontFamily:"'Segoe UI',system-ui,sans-serif",...((_bar&&!land)?{paddingLeft:4,paddingRight:4,boxSizing:'border-box'}:null),..._lg}}>{mPickEl}
     {_bar?(<div data-ct="tactics-bar" style={{display:'flex',alignItems:'stretch',gap:6,marginBottom:land?6:10,position:'sticky',top:0,zIndex:5,..._lr}}>
       <button data-ct="tactics-back" onClick={onBack} aria-label="Back" style={{flexShrink:0,width:44,minHeight:44,borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.9)',cursor:'pointer',padding:0,display:'flex',alignItems:'center',justifyContent:'center'}}><ChevIcon size={20} dir="left"/></button>
       {tabBtn('motifs','Tactics')}{tabBtn('strategy','Strategy')}
@@ -6095,7 +6108,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land}){
     {tab==='motifs'&&(<div style={land?{display:'contents'}:undefined}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:land?6:8,..._lr}}>
         <span style={{fontSize:'clamp(15px,3.5vw,17px)',fontWeight:800,color:'#fff'}}>{cur.motif}</span>
-        <span style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px'}}>{cur.level} · {(mi%TACTICS.length)+1}/{TACTICS.length}</span>
+        {mCount({fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px'},cur.level+' · '+((mi%TACTICS.length)+1)+'/'+TACTICS.length)}
       </div>
       <div style={{..._lr,background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:11,padding:'11px 13px',fontSize:'clamp(14.5px,3.1vw,16px)',color:'rgba(255,255,255,.9)',lineHeight:1.5,marginBottom:11}}><div ref={ideaRef} data-ct="tactics-idea" onScroll={ideaCheck} style={{height:'3em',overflowY:'auto',WebkitMaskImage:ideaMore?'linear-gradient(#000 60%,transparent)':undefined,maskImage:ideaMore?'linear-gradient(#000 60%,transparent)':undefined}}>{cur.idea}</div></div>
       <div ref={bRef} data-ct="tactics-board" style={{maxWidth:cap,margin:'0 auto',...((_bar&&!land)?{width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginRight:0}:null),..._lb,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
