@@ -175,8 +175,18 @@ function audit(ROOT, { ranNow, redNow, logSha }) {
       else bad.push(l.trim());
     }
     const now = ranNow[name];
-    const says = (s) => (s.match(/L\.say\(/g) || []).length;
-    const linesOf = (s) => s.split('\n').filter(l => /L\.say\(/.test(l)).map(l => l.trim());
+    // ── A GATE WHOSE ASSERTIONS GO THROUGH ITS OWN FUNCTION [#555 B2, batch 16; jobs/control-audit-exists-is-red-and-nothing-runs-it].
+    //    A node gate (68) prints PASS/FAIL through a local `ok(id,cond,msg)` and never calls L.say, so its file carries 0 sites and
+    //    the empty-collection guard below refused every record it could ever have - the shape of 177 and 178 before
+    //    CONTROL-ASSERTIONS-IN, with the assertions in the gate itself rather than in a driver. A gate names each such function
+    //    with `// CONTROL-ASSERT-CALL: <identifier>`; a line that CALLS it (the name not preceded by a word character, `.` or `$`,
+    //    and the line not a // comment, so a record or a note that mentions the call is not an assertion) is a site exactly as
+    //    an `L.say(` line is: counted, trimmed, and compared as a multiset at each sha. Undeclared, nothing changes.
+    const calls = []; for (const l of fs.readFileSync(abs, 'utf8').split('\n')) { const m = l.match(/^\s*\/\/\s*CONTROL-ASSERT-CALL:\s*([A-Za-z_$][\w$]*)\s*$/); if (m) calls.push(m[1]); }
+    const CALL = calls.length ? new RegExp('(?:^|[^\\w.$])(?:' + calls.map(n => n.replace(/\$/g, '\\$')).join('|') + ')\\(') : null;
+    const isSite = (l) => /L\.say\(/.test(l) || (!!CALL && !/^\s*\/\//.test(l) && CALL.test(l));
+    const says = (s) => s.split('\n').reduce((n, l) => n + ((l.match(/L\.say\(/g) || []).length || (isSite(l) ? 1 : 0)), 0);
+    const linesOf = (s) => s.split('\n').filter(isSite).map(l => l.trim());
     // ── A GATE WHOSE ASSERTIONS LIVE IN A SHARED DRIVER [#553, the records-door follow-up]. Gates 177 and 178 are
     //    wrappers: every L.say( they run is in gates/drive/layout.js, so their own files carry 0 sites and the
     //    empty-collection guard below refused every record they could ever have. A gate names such a file with
@@ -602,6 +612,23 @@ function selftest() {
     r = runL(2, 'selftest-11e', w2);
     ok(/^--- DIRTY \(1\) ---$/m.test(r.out), '(11e) with the declaration, an uncommitted edit to the DRIVER makes the gate DIRTY');
     git('checkout -- drive/drv.js');   // the driver clean again for any arm after this one
+    // ── (12) A GATE WHOSE ASSERTIONS GO THROUGH ITS OWN FUNCTION (gate 68's ok() and eq()) [#555 B2]. The gate carries no L.say(
+    //     line; `// CONTROL-ASSERT-CALL: ok` makes each line calling ok( a site. A comment that mentions ok( and a call to book( are not.
+    const DECLC = '// CONTROL-ASSERT-CALL: ok', OKD = "const ok=(i,c)=>console.log((c?'PASS ':'FAIL ')+i);";
+    write(['// an own-function gate', DECLC, OKD, "ok('own a', 1 === 1);", "ok('own b', 2 === 2);"]); const o1 = commit('a gate asserting through its own ok()');
+    const recO = '// CONTROL-RECORD: ' + o1 + ' ' + TODAY + ' total=2 red=1 scope=full how=the fixture flipped own b';
+    write(['// an own-function gate', DECLC, recO, OKD, "ok('own a', 1 === 1);", "ok('own b', 2 === 2);"]); const o2 = commit('its record');
+    r = runL(2, 'selftest-12', o2);
+    ok(/^--- COVERED \(1\) ---$/m.test(r.out) && r.rc === 0, '(12) a gate that declares its own assertion function reads COVERED over its two ok( lines at exit 0');
+    write(['// an own-function gate', DECLC, recO, OKD, "ok('own a', 1 === 1);", "ok('own b', 2 === 3);"]); commit('its ok( assertion rewritten after the record');
+    r = runL(2, 'selftest-12b', o2);
+    ok(/^--- ASSERTIONS-MOVED \(1\) ---$/m.test(r.out) && /1 line\(s\) it ran are gone/.test(r.out), '(12b) an ok( assertion rewritten after the record moves the record: ASSERTIONS-MOVED');
+    write(['// an own-function gate', recO, OKD, "ok('own a', 1 === 1);", "ok('own b', 2 === 2);"]); commit('the declaration dropped');
+    r = runL(2, 'selftest-12c', o2);
+    ok(/^--- ASSERTIONS-MOVED \(1\) ---$/m.test(r.out) && /carried no L\.say\( line at/.test(r.out), '(12c) without the declaration the gate carries no site, so its record cannot match (gate 68 before)');
+    write(['// an own-function gate', DECLC, recO, "// a note: ok('own z') is how this gate asserts", OKD, "const book=(x)=>x; book(1);", "ok('own a', 1 === 1);", "ok('own b', 2 === 2);"]); commit('a comment naming ok( and a book( call added');
+    r = runL(2, 'selftest-12d', o2);
+    ok(/^--- COVERED \(1\) ---$/m.test(r.out), '(12d) a // comment that mentions ok( and a call to book( are not sites: still COVERED, not PARTIAL');
     // ── (10) THE ARMS WITH THEIR SUBJECT REMOVED (CLAUDE.md: a new control set is run against the tree without its subject, and
     //     seen to go red, before it is counted). A copy of this file whose holdTo() always answers 'legacy' - the pre-#553
     //     behaviour - runs this same selftest; (8), (8g) and (9) must FAIL there. The child skips (10), or it would recurse.
@@ -624,6 +651,13 @@ function selftest() {
       fs.rmSync(cf, { force: true });
       const got2 = (((ch2.stdout || '') + (ch2.stderr || '')).match(/^SELFTEST FAIL \(\w+\)/gm) || []).map(l => l.replace('SELFTEST FAIL ', ''));
       ok(ch2.status === 1 && got2.join(',') === '(11),(11b),(11e)', '(10b) with the driver declaration ignored, exactly (11), (11b), (11e) go red: ' + (got2.join(',') || 'none') + ' (exit ' + ch2.status + ')');
+      const cut3 = me.replace('if (m) calls.push(m[1]); }', '}');
+      ok(cut3 !== me, '(10c) the third defang edit applied (CONTROL-ASSERT-CALL never read)');
+      fs.writeFileSync(cf, cut3);
+      const ch3 = cp.spawnSync('node', [cf, '--selftest'], { encoding: 'utf8', env: Object.assign({}, process.env, { CT_CA_SUBJECT_ARM: 'off' }), maxBuffer: 1 << 24 });
+      fs.rmSync(cf, { force: true });
+      const got3 = (((ch3.stdout || '') + (ch3.stderr || '')).match(/^SELFTEST FAIL \(\w+\)/gm) || []).map(l => l.replace('SELFTEST FAIL ', ''));
+      ok(ch3.status === 1 && got3.join(',') === '(12),(12b),(12d)', '(10c) with the own-function declaration ignored, exactly (12), (12b), (12d) go red: ' + (got3.join(',') || 'none') + ' (exit ' + ch3.status + ')');
       const got = (co.match(/^SELFTEST FAIL \(\w+\)/gm) || []).map(l => l.replace('SELFTEST FAIL ', ''));
       ok(ch.status === 1 && got.join(',') === want.join(',') && ['(8L)', '(8c)', '(8e)', '(9b)'].every(k => co.includes('SELFTEST PASS ' + k + ' ')),
          '(10) with the subject removed the selftest goes RED on exactly the arms the hold decides: ' + (got.join(',') || 'none') + ' failed (exit ' + ch.status + '; want ' + want.join(',') + '), while (8L), (8c), (8e), (9b) still pass');

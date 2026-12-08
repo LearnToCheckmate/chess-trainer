@@ -105,7 +105,15 @@ const ABSENT=process.env.CT_SRC?NAMES.filter(n=>!blocks.has(n)):[];
 if(ABSENT.length) process.stderr.write('engine-extract: CT_SRC '+SRC_PATH+' declares none of '+ABSENT.join(', ')+' - not exported (a control source older than those helpers)\n');
 const TAKE=NAMES.filter(n=>!ABSENT.includes(n));
 const STALE=staleRefs(TAKE);
-if(STALE.length&&!process.env.CT_EXTRACT_ALLOW_STALE) throw new Error('engine-extract: NAMES is stale against '+SRC_PATH+' - exported blocks reference top-level declarations it does not take: '+STALE.join('; ')+'. Add them to NAMES.');
+// AND THE SAME FOR A REFERENCE THE CONTROL SOURCE MAKES TO SOMETHING THE SHIPPED LIST DELIBERATELY LEAVES OUT [#555 B2, batch 16;
+// jobs/control-audit-exists-is-red-and-nothing-runs-it]. df79fb7's openingBookPlies reads the global OPENINGS (today's takes the
+// openings as an argument), and OPENINGS is not taken on purpose (it reads window.CTLESSONS, see NAMES above), so gate 68's
+// documented control threw here at require from #549 on - the #546 repair one step later. With CT_SRC set a stale reference is
+// named on stderr and left dangling: a caller that reaches it fails on that call with a ReferenceError naming it, which is the
+// honest answer for a control source; nothing that never calls it is affected. WITHOUT CT_SRC IT STILL THROWS, as #545 item (91)
+// requires of the shipped chess.jsx.
+if(STALE.length&&process.env.CT_SRC&&!process.env.CT_EXTRACT_ALLOW_STALE) process.stderr.write('engine-extract: CT_SRC '+SRC_PATH+' - exported blocks reference top-level declarations not taken (left dangling; a call to one throws): '+STALE.join('; ')+'\n');
+else if(STALE.length&&!process.env.CT_EXTRACT_ALLOW_STALE) throw new Error('engine-extract: NAMES is stale against '+SRC_PATH+' - exported blocks reference top-level declarations it does not take: '+STALE.join('; ')+'. Add them to NAMES.');
 const code=need(TAKE)+'\nmodule.exports={'+TAKE.join(',')+'};';
 const mod={exports:{}};
 // `window` is referenced by declarations we did not take; give the sandbox a stub so a stray
