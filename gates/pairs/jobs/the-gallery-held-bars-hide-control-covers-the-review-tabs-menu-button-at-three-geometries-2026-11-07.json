@@ -15,7 +15,7 @@
    "why": "the Hide control goes back to hanging 16px above the bar's top-right corner, where the header menu button is: the tap lands on Hide",
    "mustFailIn": ["kunal761", "se 320x568", "landscape 730x375"]},
   {"name": "bar-back-up-at-2", "patch": "breaks/g15hold-bar-back-up-at-2.diff",
-   "why": "the bar goes back up to 2px from the top with its controls inside it, so the Hide control sits over the header's menu button",
+   "why": "RE-CUT at #555 B2 (at 2px it read BLIND: with the bar's controls vertically centred inside it, a bar from 2 puts the Hide control's centre beside, not on, the menu button's centre): the bar goes back up over the header, its top at -28px, so its Hide control sits on the header's menu button (measured: Hide 311..355 x -6.9..37.1 over the menu 323..367 x 2..46 at 375x761) and a tap on the menu lands on Hide",
    "mustFailIn": ["kunal761", "se 320x568"]},
   {"name": "hide-sticks-out-sideways", "patch": "breaks/g15hold-hide-sticks-out-sideways.diff",
    "why": "the Hide control is pushed out past the bar's right edge, so it protrudes from the bar's box",
