@@ -1,7 +1,7 @@
 {
  "job": "a-lesson-note-taller-than-its-box-scrolls-in-a-three-line-window-aud-l13-2026-12-01",
  "about": "#555 B2: his answer C on question 147 (keep the board; the two notes that still scroll at 320x568 scroll behind a more chip). #554 B4 built the growth into the panel's slack (gate 316) and the chip already shipped; nothing in the app changes here. Placeholder gate 996 TC-R555ln holds the chip: drawn inside the note box whenever the note scrolls, absent when it is whole, a tap opening the note sheet with all of it, and the board at its ply-0 box. NOT COVERED: the practice-phase note box (gate 11).",
- "gate": "gates/regress/996-lesson-long-note-more-chip.js",
+ "gate": "gates/regress/334-lesson-long-note-more-chip.js",
  "checks": ["TC-R555ln"],
  "build": "auto",
  "situations": [

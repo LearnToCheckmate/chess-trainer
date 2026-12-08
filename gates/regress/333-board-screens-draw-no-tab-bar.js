@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so the app runs its pooled Stockfish path; nothing here reads an engine number -
 // what is read is whether the tab bar is drawn, where the back button sits, the board's box and the page's overflow.
-// gates/regress/995-board-screens-draw-no-tab-bar.js - A SCREEN WITH A BOARD DRAWS NO TAB BAR: THE PUZZLES BOARD (TRAINING AND FREE PLAY), THE
+// gates/regress/333-board-screens-draw-no-tab-bar.js - A SCREEN WITH A BOARD DRAWS NO TAB BAR: THE PUZZLES BOARD (TRAINING AND FREE PLAY), THE
 // MISTAKES DRILL AND THE TACTICS AND STRATEGY PAGE, UPRIGHT AND SIDEWAYS; EACH KEEPS ITS WAY BACK IN THE TOP ROW. TC-R555tb-a..g.
 //
 // WHY [#555 B2; jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04]: his note of 2 Dec, taken as his answer to B14-Q29: 'The
@@ -59,4 +59,4 @@ L.run(async()=>{
     }
     L.say(b.errs.length===0,gn+': TC-R555tb-g zero app errors',b.errs.slice(0,3));
     await b.close();}
-},'995-board-screens-draw-no-tab-bar');
+},'333-board-screens-draw-no-tab-bar');

@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/996-lesson-long-note-more-chip.js - A LESSON NOTE THAT STILL SCROLLS SAYS SO WITH ITS 'MORE' CHIP, AND A TAP OPENS IT WHOLE;
+// gates/regress/334-lesson-long-note-more-chip.js - A LESSON NOTE THAT STILL SCROLLS SAYS SO WITH ITS 'MORE' CHIP, AND A TAP OPENS IT WHOLE;
 // THE BOARD KEEPS ITS SIZE AND TOP. TC-R555ln-a..f.
 //
 // WHY [#555 B2; jobs/a-lesson-note-taller-than-its-box-scrolls-in-a-three-line-window-aud-l13-2026-12-01, AUD-L13]: #554 seat B4 let the demo
@@ -53,4 +53,4 @@ L.run(async()=>{let scrolledAtSe=0;
     L.say(same,T.replace('ln ','ln-e ')+' the board keeps its size and top: '+(r1&&r1.board?r1.board.w+' at '+r1.board.l+','+r1.board.t:'-')+' against ply 0 '+(r0&&r0.board?r0.board.w+' at '+r0.board.l+','+r0.board.t:'-'));
     L.say(b.errs.length===0,T.replace('ln ','ln-f ')+' zero app errors',b.errs.slice(0,2));await b.close();}
   L.say(scrolledAtSe>=1,'TC-R555ln-a se all three: DENOMINATOR at 320x568 '+scrolledAtSe+' of the three notes still scroll, so the chip lines ran (B3 measured two: Back-Rank Mate and King\'s Gambit)');
-},'996-lesson-long-note-more-chip');
+},'334-lesson-long-note-more-chip');

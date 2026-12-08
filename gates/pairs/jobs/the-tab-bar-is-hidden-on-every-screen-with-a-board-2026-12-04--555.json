@@ -1,7 +1,7 @@
 {
  "job": "the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04",
  "about": "#555 B2: the Puzzles board (training, free play), the mistakes drill and the Tactics and Strategy page draw no tab bar (chess.jsx boardNoTabs, joined to _hideTabs); sideways the rail and its width go too. Placeholder gate 995 TC-R555tb reads, per screen, that the page it is entered from draws the bar, that the board screen draws none, that its back button is in the top row and leads back to a page with the bar, and that the board still fills the short side. NOT COVERED: online puzzles (the same flag, but they need the network), a lesson's board (hidden before this job).",
- "gate": "gates/regress/995-board-screens-draw-no-tab-bar.js",
+ "gate": "gates/regress/333-board-screens-draw-no-tab-bar.js",
  "checks": ["TC-R555tb"],
  "build": "auto",
  "situations": [
