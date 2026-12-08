@@ -1939,7 +1939,11 @@ JS
   st CV1-the-coverage-ratchet-selftest-is-green "$(node "$SG/coverage-ratchet.js" --selftest 2>&1 | tail -1 | grep -c ' 0 fail$')" 1
   st CV2-a-narrowed-coverage-withholds-the-green-line "$(grep -c '^if \[ \$red -eq 0 \] && .* \[ -z "\${COVFALL:-}" \] && .*then echo "GATES GREEN' "$SF")" 1
   st CV3-an-ABSENT-coverage-register-withholds-it-too "$(grep -c '^  COVFALL="NOREGISTER"; echo' "$SF")" 1
-  st CV4-the-real-register-holds-against-the-log-it-was-recorded-from "$(node "$SG/coverage-ratchet.js" check "$SG/coverage-pins.tsv" "$SG/../claude/agents/gatelogs/553c-all.log" >/dev/null 2>&1; echo $?)" 0
+  # CV4 [#555 batch 16, jobs/entry-two-the-coverage-ratchet-2026-10-10]: read 553c until #555, which left this arm RED on main: #554 narrowed two
+  # rows (20-review, 53-lesson-hit-area) from its own merged-tree subset, so the register no longer held against 553c. #555 recorded the
+  # register from 554d (the log of the newest green full suite on main), so this arm reads 554d; whoever re-records it from a newer log
+  # moves this path in the same commit.
+  st CV4-the-real-register-holds-against-the-log-it-was-recorded-from "$(node "$SG/coverage-ratchet.js" check "$SG/coverage-pins.tsv" "$SG/../claude/agents/gatelogs/554d-all.log" >/dev/null 2>&1; echo $?)" 0
   st CT9-every-run-writes-the-ct-environment-line "$(grep -c '^echo "ct environment: \$(printf' "$SF")" 1
   # SC1-SC4 [#554, jobs/a-control-set-can-score-full-marks-with-its-own-subject-deleted-2026-10-02, gap 1 (the TC-RS-002b port)]:
   # THE SELF-COPY PRELUDE ABOVE IS EXERCISED, NOT READ. Until this arm, `gates.sh --selftest` scored full marks with that block
