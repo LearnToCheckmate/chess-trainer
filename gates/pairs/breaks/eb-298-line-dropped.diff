@@ -1,0 +1,10 @@
+diff --git a/gates/regress/298-feedback-goes-to-firestore-behind-a-flag.js b/gates/regress/298-feedback-goes-to-firestore-behind-a-flag.js
+index 279603b5..2395fe1a 100644
+--- a/gates/regress/298-feedback-goes-to-firestore-behind-a-flag.js
++++ b/gates/regress/298-feedback-goes-to-firestore-behind-a-flag.js
+@@ -23,5 +23,4 @@
+ // CONTROL-RECORD: c36ff7a7 2026-12-01 total=7 red=4 scope=trial:874866b8e744 how=#554 item 99, TODAY'S TREE (04dd9174, run from a worktree of it so its index.html and rules are the ones read): TC-R539c red (no CTCloud.fbDoc), both TC-R539d red (no feedback block in firestore.rules, no storage.rules), TC-R539e red (the refused clipboard's unhandled page error); TC-R539a and the flag-off TC-R539b green there (nothing left the device before either); the fix 7/0 flag off (trial f9326ad48a0c) and 7/0 on the flag-on trial (44c07e78080f, CT_G298_FLAG=on), where TC-R539b reads one well-formed call
+ // CONTROL-RECORD: c36ff7a7 2026-12-01 total=7 red=1 scope=trial:44c07e78080f how=#554 item 99, the flag left ON in a build read as the shipped one (no CT_G298_FLAG): TC-R539b red - CTCloud.feedbackSend called once where the shipped build must call it never
+-// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #555 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: it measures the feedback sheet's send and the rules text, and no engine number.
+ const L=require('../lib');const M=require('../drive/menu');const fs=require('fs'),path=require('path');
+ const ON=process.env.CT_G298_FLAG==='on';

@@ -1,0 +1,11 @@
+diff --git a/gates/audit/engine-branch-stated.sh b/gates/audit/engine-branch-stated.sh
+index 059da9d2..e7b993ae 100755
+--- a/gates/audit/engine-branch-stated.sh
++++ b/gates/audit/engine-branch-stated.sh
+@@ -34,5 +34,5 @@ check(){ # <dir>
+     grep -q 'L\.launch' "$f" || continue
+     # code lines only: drop lines whose first non-space characters open or continue a comment
+-    awk '{s=$0; sub(/^[[:space:]]+/,"",s); if (s ~ /^(\/\/|\/\*|\*)/) next; if (index($0,"ct_pool")) {found=1; exit}} END{exit !found}' "$f" || continue
++    awk '{s=$0; sub(/^[[:space:]]+/,"",s); if (s !~ /^(\/\/|\/\*|\*)/) next; if (index($0,"ct_pool")) {found=1; exit}} END{exit !found}' "$f" || continue
+     scope=$((scope+1))
+     if grep -q 'THE ENGINE BRANCH' "$f" || grep -q 'engineFail' "$f"; then stated=$((stated+1))

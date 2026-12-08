@@ -1,0 +1,17 @@
+{
+ "job": "twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21",
+ "about": "#555 B3. Every launching gate in gates/regress that names ct_pool in code carries a THE ENGINE BRANCH line or drives engineFail; gates/audit/engine-branch-stated.sh checks it (EB0 scope non-empty, EB1 none silent) and its selftest S1-S7 proves the check (S6: the committed gates with every line stripped go red). No browser and no bundle: the situation is the tree. NOT covered: whether each line's dependence judgement is right (a reading), and the fuller fix of a second engineFail column per dependent gate.",
+ "gate": "gates/audit/engine-branch-stated.sh",
+ "cmd": ["bash", "-c", "bash gates/audit/engine-branch-stated.sh; bash gates/audit/engine-branch-stated.sh --selftest"],
+ "checks": ["^EB"],
+ "build": "never",
+ "situations": [
+  {"name": "this tree", "env": {}}
+ ],
+ "breaks": [
+  {"name": "eb-298-line-dropped", "patch": "breaks/eb-298-line-dropped.diff", "why": "gate 298's THE ENGINE BRANCH line is removed, which is how the 4 Dec read found it: a gate forcing ct_pool on every launch and silent about the branch", "mustFailIn": ["this tree"]},
+  {"name": "eb-any-ct-pool-counts-as-stated", "patch": "breaks/eb-any-ct-pool-counts-as-stated.diff", "why": "the check counts any gate naming ct_pool as stated, so a silent gate passes it (EB1 cannot go red)", "mustFailIn": ["this tree"]},
+  {"name": "eb-scope-reads-comments", "patch": "breaks/eb-scope-reads-comments.diff", "why": "the scope test reads comment lines instead of code lines, so a gate seeding ct_pool in code with no comment mentioning it is never in scope", "mustFailIn": ["this tree"]}
+ ],
+ "timeoutSec": 300
+}

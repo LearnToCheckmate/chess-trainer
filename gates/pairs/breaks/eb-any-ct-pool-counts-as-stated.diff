@@ -1,0 +1,11 @@
+diff --git a/gates/audit/engine-branch-stated.sh b/gates/audit/engine-branch-stated.sh
+index 059da9d2..67baec85 100755
+--- a/gates/audit/engine-branch-stated.sh
++++ b/gates/audit/engine-branch-stated.sh
+@@ -36,5 +36,5 @@ check(){ # <dir>
+     awk '{s=$0; sub(/^[[:space:]]+/,"",s); if (s ~ /^(\/\/|\/\*|\*)/) next; if (index($0,"ct_pool")) {found=1; exit}} END{exit !found}' "$f" || continue
+     scope=$((scope+1))
+-    if grep -q 'THE ENGINE BRANCH' "$f" || grep -q 'engineFail' "$f"; then stated=$((stated+1))
++    if grep -q 'ct_pool' "$f"; then stated=$((stated+1))
+     else silent=$((silent+1)); names="$names $(basename "$f")"; fi
+   done
