@@ -25,7 +25,7 @@
 // are Kunal's card 74 pick C, so neither is asserted to be drawn 44.
 // ON THE REAL TREE: 29 pass, 0 fail on trial d7d55579e1d3 (worktree commit 807a3a28 on f79d9f5f), 25 Nov 2026, about 70 s.
 // CONTROL-RECORD: f79d9f5f 2026-11-25 total=29 red=6 scope=trial:16842a2d7e5c how=#553 B2 the tree before the fix (no inset under the rows): TC-R446 red in all six states - Play's row ends 793.5 (cpu-m0, cpu-4ply) and 800.5 (pp-1, pp-mate) past 781, Review's 798, sideways rev-fab 370 past 354; TC-R445 and TC-R447 stay green (the board was already 375.03 / 374.95)
-// CONTROL-RECORD: d1891ffb 2026-12-08 total=30 red=1 scope=trial:6872693725cf how=#555 B3, the tree before the sideways corners change (Back and More drawn 30 in the rail's 44.4 bar): the new TC-R447 'sideways, Back and More are drawn at least 44 tall' red (rev-back 30, rev-more 30, tap 44.5 each); the fix 30/0 (trial fd0a364668ad), board 374.95 tall sideways and 375.03 wide upright, unchanged
+// CONTROL-RECORD: 2c16ef6a 2026-12-08 total=30 red=1 scope=trial:6872693725cf how=#555 B3, the tree before the sideways corners change (Back and More drawn 30 in the rail's 44.4 bar): the new TC-R447 'sideways, Back and More are drawn at least 44 tall' red (rev-back 30, rev-more 30, tap 44.5 each); the fix 30/0 (trial fd0a364668ad), board 374.95 tall sideways and 375.03 wide upright, unchanged
 const L=require('../lib');const RV=require('../drive/review');const P=require('../drive/play');
 const APP=Object.assign({},L.HOME_SCREEN_APP,{store:Object.assign({ct_pool:'3'},L.HOME_SCREEN_APP.store)});
 const SIDE={geo:{w:812,h:375,safe:'',label:'812x375 on a 375x812 screen, insets 0/21, 59 each side'},screen:{w:375,h:812},store:{ct_pool:'3',ct_fullh:'1'}};

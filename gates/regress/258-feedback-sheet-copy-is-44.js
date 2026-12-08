@@ -9,7 +9,7 @@
 //  a  'Copy for Claude' is at least 44 tall (and the sheet was reached: the button is on screen);
 //  b  nothing in the sheet is pushed off screen: the button's bottom is inside the viewport.
 // CONTROL-RECORD: f9f6cd4a 2026-12-01 total=9 red=2 scope=trial:3a7aae7925a6 how=#554 AUD-H18: the tree before (Copy for Claude without minHeight 44) - both TC-R462a lines red, 305x40 at kunal761 and 250x40 at se
-// CONTROL-RECORD: 52c47fe5 2026-12-08 total=9 red=2 scope=trial:7a8686414010 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/app-audit-findings-2026-11-11--feedback-copy-554.json, CHECKED at base 52c47fe5; the real tree bundle c46df0f01a7b): break copy-back-to-40, the Copy button loses its minHeight and is 40 tall again - the gate's one run over every situation
+// CONTROL-RECORD: 07180a5e 2026-12-08 total=9 red=2 scope=trial:7a8686414010 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/app-audit-findings-2026-11-11--feedback-copy-554.json, CHECKED at base 52c47fe5; the real tree bundle c46df0f01a7b): break copy-back-to-40, the Copy button loses its minHeight and is 40 tall again - the gate's one run over every situation
 const L=require('../lib');const M=require('../drive/menu');
 L.run(async()=>{
   for(const geo of ['kunal761','se']){const b=await L.launch(L.geoOpts({geo,name:'258-'+geo,store:{ct_pool:'1'}}));let ok=true;

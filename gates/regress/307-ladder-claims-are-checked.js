@@ -26,7 +26,7 @@
 //  TC-R560e the checker is not a rubber stamp: it accepts the other 249 rung sentences (no blanket refusal), with each rung W1..W6 met.
 // ON THE REAL TREE: 16 pass, 0 fail on chess.jsx db1181adf33a (commit a9092495), 1 Dec 2026, about 2 min 10 s in node.
 // CONTROL-RECORD: a9092495 2026-12-01 total=16 red=11 scope=env:CT_SRC=chess.jsx-of-945a1c05-md5-c76abae286e6 how=#554 seat B4 item 83: THE TREE BEFORE (the lead head this seat branched from, no ladderClaimCheck, rtLadder shows every rung) - TC-R560a red (10 of 259 shown sentences fail) and all ten TC-R560b lines red (the false W6 and W4 sentences are the rung shown); the PRECONDITIONs, c, d and e stay green because they read the working tree's checker, by design
-// CONTROL-RECORD: 52a9848d 2026-12-08 total=18 red=13 scope=env:CT_SRC=ctl307-chess.jsx-md5-c83f69e28977 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): THE SUBJECT REMOVED on 52a9848d's chess.jsx - rtLadder returns every rung without reading ladderClaimCheck (sed 's/  if(ck.ok)return r;const f=rtLadder0/  return r;const f=rtLadder0/') - TC-R560a (12 of 238 fail) and the twelve TC-R560b plies red
+// CONTROL-RECORD: 6d207f1b 2026-12-08 total=18 red=13 scope=env:CT_SRC=ctl307-chess.jsx-md5-c83f69e28977 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): THE SUBJECT REMOVED on 52a9848d's chess.jsx - rtLadder returns every rung without reading ladderClaimCheck (sed 's/  if(ck.ok)return r;const f=rtLadder0/  return r;const f=rtLadder0/') - TC-R560a (12 of 238 fail) and the twelve TC-R560b plies red
 // CT_G307_GAMES=n walks the first n games only and SAYS so (a probe); gates.sh never sets it.
 const L=require('../lib');
 const E=require('../engine-extract.js');
