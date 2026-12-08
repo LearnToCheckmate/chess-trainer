@@ -23,8 +23,8 @@ const TS=require('../drive/textscale');
 const Z=require('../drive/puzzles');
 const GEOS=['se','w375h667','kunal761'],SCALES=[1,1.6,2.4];
 const rd=(b)=>b.page.evaluate(()=>{const gs=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).gridTemplateColumns.split(' ').length===8&&d.getBoundingClientRect().width>100).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width);
-  const bar=document.querySelector('[data-ct="tabbar"]');if(!gs.length||!bar)return null;const r=gs[0].getBoundingClientRect();
-  return {top:Math.round(r.top*10)/10,right:Math.round(r.right*10)/10,bottom:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,barTop:Math.round(bar.getBoundingClientRect().top*10)/10,iw:innerWidth,sh:document.getElementById('root').scrollHeight,ch:document.getElementById('root').clientHeight};});
+  const bar=document.querySelector('[data-ct="tabbar"]');if(!gs.length)return null;   /* #555 B2 (jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04): the puzzle board draws no tab bar now, so TC-R319b's limit is the screen's foot (innerHeight) where none is drawn; its words still say 'the tab bar' */const r=gs[0].getBoundingClientRect();
+  return {top:Math.round(r.top*10)/10,right:Math.round(r.right*10)/10,bottom:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,barTop:bar?Math.round(bar.getBoundingClientRect().top*10)/10:innerHeight,bar:!!bar,iw:innerWidth,sh:document.getElementById('root').scrollHeight,ch:document.getElementById('root').clientHeight};});
 L.run(async()=>{
   for(const g of GEOS){
     const base={};

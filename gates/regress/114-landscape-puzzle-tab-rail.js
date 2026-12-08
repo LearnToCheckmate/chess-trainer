@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/114-landscape-puzzle-tab-rail.js - SIDEWAYS PUZZLES: THE TABS ARE A RAIL ON THE RIGHT, THE BOARD FILLS THE HEIGHT, NOTHING SCROLLS. TC-PZ-LAND3a..c, US-INV-05.
+// gates/regress/114-landscape-puzzle-tab-rail.js - SIDEWAYS PUZZLES: NO TAB BAR (A RAIL ON THE RIGHT UNTIL #555), THE BOARD FILLS THE HEIGHT, NOTHING SCROLLS. TC-PZ-LAND3a..c, US-INV-05.
 //
 // WHY [#550, answer a8 of directOpening_2026_11_11_batch10; Kunal in chat, 11 Nov 2026, Option A of docs/mockup-q8-sideways-2026-11-11:
 // "When you make it sideways one that floating row at the bottom should not be there because that takes up the space of the board. It
@@ -13,6 +13,9 @@
 //  (b) TC-PZ-LAND3b the board is at least 352 tall (the height less its margins) and wholly on screen, left of the tab rail.
 //  (c) TC-PZ-LAND3c Roadmap, Hint, Show, Reset, Prev and Next are all on screen, 44px or taller, left of the tab rail, each centre
 //      hit-tests to its own button, and the panel does not scroll.
+//  #555 B2 (jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04, his note of 2 Dec: no tab row on a screen with a board):
+//      (a) and (b) are re-keyed - the rail is gone from the puzzle board, so (a) asserts NO tab bar and (b) the board on the left, on screen;
+//      (c) keeps its rows, now inside the screen's right edge. Gate 995 holds the hiding on every board screen.
 // DENOMINATOR per size: the puzzle screen is reached and the board is measured.
 // CONTROL-RECORD: dfdbe8a 2026-11-11 total=21 red=12 scope=trial:2f17c3b52792 how=#550 answer a8: the tree before the tab rail (the bottom tab row, a 280 board, Prev and Next below the fold) - TC-PZ-LAND3a, b and c red at all four sizes; the denominators and the error lines green. On t58 21 of 21 green
 // CONTROL-RECORD: 386d5b5 2026-11-11 total=21 red=12 scope=trial:2f17c3b52792 how=the same pre-rail tree re-run on the gate whose tab-word regexes now accept the words with their emoji (antagonist A round 3, A3-10): TC-PZ-LAND3a, b and c red at all four sizes, as before; the denominators and error lines green
@@ -33,9 +36,9 @@ L.run(async()=>{
       return {vw:innerWidth,vh:innerHeight,board:bd?{x:bd.left,y:bd.top,w:bd.width,b:bd.bottom,r:bd.right}:null,tab:t?{x:t.left,y:t.top,w:t.width,h:t.height,n:tb.querySelectorAll('button').length}:null,bs,rail:rail?{sh:rail.scrollHeight,ch:rail.clientHeight}:null};}):null;
     L.say(ok&&!!m&&!!m.board,tag+': TC-PZ-LAND3 DENOMINATOR the puzzle screen is up and the board measured',m&&m.board);
     if(m&&m.board){
-      L.say(!!m.tab&&m.tab.x>m.vw/2&&m.tab.h>=m.vh-1&&m.tab.n===5&&m.board.b<=m.vh+0.5,tag+': TC-PZ-LAND3a the five tabs are a full-height rail on the right edge ('+(m.tab&&(Math.round(m.tab.x)+'..'+Math.round(m.tab.x+m.tab.w)+', '+Math.round(m.tab.h)+' tall'))+'), not a row under the board',m.tab);
-      L.say(m.board.w>=352&&m.board.y>=0&&m.board.b<=m.vh+0.5&&!!m.tab&&m.board.r<=m.tab.x+0.5,tag+': TC-PZ-LAND3b the board is '+Math.round(m.board.w)+' tall, on screen and left of the tab rail',{board:m.board,tab:m.tab});
-      L.say(m.bs.every(x=>!x.miss&&x.h>=43.5&&x.y>=0&&x.b<=m.vh+0.5&&x.hit&&(!m.tab||x.r<=m.tab.x+0.5))&&!!m.rail&&m.rail.sh-m.rail.ch<=1,tag+': TC-PZ-LAND3c Roadmap, Hint, Show move, Reset, Prev and Next (and the two step arrows) are on screen, 44px or taller, hit-testable and left of the rail, and the panel does not scroll ('+m.bs.map(x=>x.miss?x.k+' MISSING':x.k+' '+Math.round(x.h)).join(', ')+'; '+(m.rail&&(m.rail.sh+'/'+m.rail.ch))+')',{bs:m.bs,rail:m.rail});
+      L.say(!m.tab&&m.board.b<=m.vh+0.5,tag+': TC-PZ-LAND3a no tab bar is drawn on the puzzle board, neither a rail on the right nor a row under the board (#555: '+(m.tab?'one at '+Math.round(m.tab.x)+'..'+Math.round(m.tab.x+m.tab.w)+', '+Math.round(m.tab.h)+' tall':'none')+')',m.tab);
+      L.say(m.board.w>=352&&m.board.y>=0&&m.board.b<=m.vh+0.5&&m.board.x>=-0.5&&m.board.r<=m.vw*0.6,tag+': TC-PZ-LAND3b the board is '+Math.round(m.board.w)+' tall, on screen, on the left',{board:m.board,tab:m.tab});
+      L.say(m.bs.every(x=>!x.miss&&x.h>=43.5&&x.y>=0&&x.b<=m.vh+0.5&&x.hit&&x.r<=m.vw+0.5&&(!m.tab||x.r<=m.tab.x+0.5))&&!!m.rail&&m.rail.sh-m.rail.ch<=1,tag+': TC-PZ-LAND3c Roadmap, Hint, Show move, Reset, Prev and Next (and the two step arrows) are on screen, 44px or taller, hit-testable and on screen to the right edge, and the panel does not scroll ('+m.bs.map(x=>x.miss?x.k+' MISSING':x.k+' '+Math.round(x.h)).join(', ')+'; '+(m.rail&&(m.rail.sh+'/'+m.rail.ch))+')',{bs:m.bs,rail:m.rail});
     }
     L.say(b.errs.length===0,tag+': TC-PZ-LAND3 zero app errors',b.errs.slice(0,3));
     await b.close();

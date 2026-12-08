@@ -16,7 +16,8 @@
 //      overflow-y scroller: scrollHeight <= clientHeight + 1).
 //  (d) TC-PZ-LAND4d the puzzle screen's column at 667x375, 730x375 and 844x390: back, the tier chip ('Novice 0/10') and the menu end left of
 //      the tab rail and the menu hit-tests to itself; Hint, Show move and Reset each show all their words (scrollWidth <= clientWidth, so no
-//      ellipsis and no cut), found by their accessible names.
+//      ellipsis and no cut), found by their accessible names. #555 B2 (jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04):
+//      the puzzle screen draws no tab bar now, so the denominator asserts none and the row ends on screen (the screen's right edge is the limit).
 //  (e) TC-PZ-LAND4e a desktop window (1280x800) keeps the bottom tab bar on Discover (DSK-06): the rail is a phone-turned layout only.
 // DENOMINATORS: each page is reached (its words are on screen) before anything is asserted of it.
 // CONTROL-RECORD: 29bb4ce 2026-11-14 total=65 red=30 scope=trial:db17e342153a how=#550 helper B: the branch tip before the change (29bb4ce, built as t0) - the bottom tab row on Discover, the Openings list, the Review list and the roadmap at all three sizes (4a 12 red, 4b 12 red), Discover's tiles on two rows and the page scrolling 488/375 (4c 3), the 667x375 menu ending at 603.3 past the rail at 597 and Hint/Show/Reset 65..68 in 61 (4d 2), '👁 Show move' 121 in 113 at 844x390 (4d 1); denominators, the desktop line and error lines green. On t4 (3dd2dbacf85a) 65 of 65 green
@@ -63,9 +64,9 @@ L.run(async()=>{
       const menu=row&&[...row.querySelectorAll('button[aria-label="Menu and settings"]')].find(vis);let menuHit=null;
       if(menu){const r=menu.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);menuHit=!!h&&(h===menu||menu.contains(h));}
       const hs=['Hint','Show move','Reset'].map(n=>{const e=[...document.querySelectorAll('button[aria-label="'+n+'"]')].find(vis);return e?{n,sw:e.scrollWidth,cw:e.clientWidth,txt:(e.innerText||'').replace(/\n/g,' '),r:+e.getBoundingClientRect().right.toFixed(1)}:{n,miss:true};});
-      return {tab:t?+t.left.toFixed(1):null,side:tb?tb.getAttribute('data-side'):null,kids,chip,menuHit,hs};});
-    L.say(ok&&m.side==='1'&&!!m.chip&&m.hs.every(x=>!x.miss),'TC-PZ-LAND4d '+tag+' DENOMINATOR the puzzle screen is up with the tab rail, the tier chip and Hint/Show move/Reset',m);
-    L.say(m.tab!=null&&m.kids.length>=3&&m.kids.every(k=>k.r<=m.tab+0.5)&&m.menuHit===true,'TC-PZ-LAND4d '+tag+' back, the chip ('+(m.chip&&m.chip.w)+') and the menu end left of the rail at '+m.tab+' and the menu hit-tests to itself (rights '+m.kids.map(k=>k.r).join('/')+'; menu '+(m.menuHit?'hits':'COVERED')+')',m.kids);
+      return {tab:t?+t.left.toFixed(1):innerWidth,bar:!!tb,side:tb?tb.getAttribute('data-side'):null,kids,chip,menuHit,hs};});
+    L.say(ok&&!m.bar&&!!m.chip&&m.hs.every(x=>!x.miss),'TC-PZ-LAND4d '+tag+' DENOMINATOR the puzzle screen is up with NO tab bar (#555: a board screen draws none; the rail until then), the tier chip and Hint/Show move/Reset',m);
+    L.say(m.tab!=null&&m.kids.length>=3&&m.kids.every(k=>k.r<=m.tab+0.5)&&m.menuHit===true,'TC-PZ-LAND4d '+tag+' back, the chip ('+(m.chip&&m.chip.w)+') and the menu end on screen, left of '+m.tab+' and the menu hit-tests to itself (rights '+m.kids.map(k=>k.r).join('/')+'; menu '+(m.menuHit?'hits':'COVERED')+')',m.kids);
     L.say(m.hs.every(x=>!x.miss&&x.sw<=x.cw&&x.r<=m.tab+0.5),'TC-PZ-LAND4d '+tag+' Hint, Show move and Reset show all their words ('+m.hs.map(x=>x.miss?x.n+' MISSING':'"'+x.txt+'" '+x.sw+'/'+x.cw).join(', ')+')',m.hs);
     L.say(b.errs.length===0,'TC-PZ-LAND4d '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
   {const b=await L.launch({geo:L.geoKey({w:1280,h:800,safe:'',label:'1280x800'}),name:'side158dsk',store:{ct_pool:'3'}});await b.ctx.addInitScript('window.TABSRC='+TABS.toString());await b.open();let ok=true;try{await H.states.discover(b);await b.settle(900);}catch(e){ok=false;}
