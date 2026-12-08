@@ -1,0 +1,18 @@
+{
+ "job": "app-audit-findings-2026-11-11",
+ "about": "#555 B1, AUD-L04 (his answer 'sheet' on B10-MOTIF-PICKER): the Tactics motif counter is a button that opens a sheet of every motif, a tick on each solved one; choosing one shows it. Graded by gate 9xx (TC-LS-555, numbered by the lead) at kunal761, 320x568 and 844x390 (the sideways two-column layout). NOT COVERED: Strategy's 18 ideas (they keep Previous / Next; his answer named the motifs), and the tick across devices (ct_tacsolved is not in the synced keys).",
+ "gate": "gates/regress/9xx-tactics-motif-picker.js",
+ "checks": ["TC-LS-555"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761 "},
+  {"name": "se 320x568", "match": "^se "},
+  {"name": "land 844x390", "match": "^w844h390 "}
+ ],
+ "breaks": [
+  {"name": "the-counter-opens-nothing", "patch": "breaks/555-tactics-counter-opens-nothing.diff", "why": "the counter is a button again but a tap on it does nothing, so the motifs only cycle with Next (the audit's finding)", "mustFailIn": ["kunal761", "se 320x568", "land 844x390"]},
+  {"name": "show-answer-ticks", "patch": "breaks/555-tactics-show-answer-ticks.diff", "why": "Show answer ticks the motif as if he had solved it, so the ticks no longer say what he solved", "mustFailIn": ["kunal761", "se 320x568", "land 844x390"]},
+  {"name": "the-sheet-goes-one-past", "patch": "breaks/555-tactics-pick-goes-one-past.diff", "why": "choosing a motif in the sheet shows the one after it", "mustFailIn": ["kunal761", "se 320x568", "land 844x390"]}
+ ],
+ "timeoutSec": 1500
+}
