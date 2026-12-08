@@ -13,8 +13,9 @@
 // WHAT IT ASSERTS, at kunal761 and se, with a seeded store standing in for his own (12 puzzles solved, a 4-solve streak, 260 XP, a 6-day
 // streak, Daily 3 with today's lesson done):
 //  a  DENOMINATOR the gallery holds the PZS card and running it reaches the solve: the puzzle message reads 'Solved' (its own L.say);
-//  b  the solve shows what he is asked to record: the banner reads Solved, the winning square (f8, Rxf8#) glows green, and one short sound plays
-//     (at least one oscillator, all started inside 0.6 s - gate 292's reading);
+//  b  the solve shows what he is asked to record: the banner reads Solved, the winning square (f8, Rxf8#) glows green, the banner is not covered
+//     (by geometry: the gallery's instruction bar sits over the header and must be down by the mate), and one short sound
+//     plays (at least one oscillator, all started inside 0.6 s - gate 292's reading);
 //  c  HIS PROGRESS IS UNCHANGED: after the card has run out, every stored progress key (chesstrainer.progress.v1, ct_pzshown, ct_daily,
 //     ct_daily3) reads byte for byte what it read before the card, and no other localStorage key changed except the gallery's own;
 //  d  DENOMINATOR FOR (c), so (c) cannot pass because nothing can write: after the card a solve BY HAND of the same puzzle (Reset, Re8+, Rxf8#)
@@ -36,7 +37,12 @@ const read=(b)=>b.page.evaluate(()=>{
   const top=document.querySelector('[data-ct="pz-top"]');
   const leaf=top?[...top.querySelectorAll('div,span')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^(✗|✓|👁|💡|🎉)/.test((d.innerText||'').trim())):[];const m=leaf[leaf.length-1]||null;
   const glows=g?[...g.querySelectorAll('div')].filter(d=>{const s=getComputedStyle(d).boxShadow||'';return [...s.matchAll(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/g)].some(x=>+x[2]>180&&+x[2]>+x[1]+60&&+x[2]>+x[3]+40);}).map(box):[];
-  return {board:g?box(g):null,msg:m?(m.innerText||'').trim():null,glows,flip:!!g&&false};});
+  // the banner is SEEN: no part of the gallery's instruction bar (data-ct rec-cap, a fixed layer over the header) overlaps it. By GEOMETRY,
+  // not by a hit test: the bar is pointer-events none apart from its controls, so elementFromPoint looks straight through it and reads green
+  // while the bar paints over the banner (measured on the first draft of this card: the bar at 56..125 over the banner).
+  let seen=null,cap=null;if(m){const r=m.getBoundingClientRect();const c=document.querySelector('[data-ct="rec-cap"]');
+    if(c){const q=c.getBoundingClientRect();cap={y:Math.round(q.top),b:Math.round(q.bottom)};seen=!(q.width>1&&q.height>1&&q.left<r.right&&q.right>r.left&&q.top<r.bottom&&q.bottom>r.top);}else seen=true;}
+  return {board:g?box(g):null,msg:m?(m.innerText||'').trim():null,glows,seen,cap};});
 L.run(async()=>{
   const now=new Date();const yd=new Date(now);yd.setDate(yd.getDate()-1);
   const solved={};for(let i=1;i<=12;i++)solved['g'+i]=1;   // g0, the card's puzzle, is NOT in his map, so (d) can see it join
@@ -56,6 +62,7 @@ L.run(async()=>{
     const s1=sv&&sv.s;const sq=s1&&s1.board?s1.board.w/8:0;const f8=s1&&s1.board?{x:s1.board.x+5*sq+sq/2,y:s1.board.y+sq/2}:null;
     const onF8=!!f8&&s1.glows.some(g=>Math.abs(g.x+g.w/2-f8.x)<sq/2&&Math.abs(g.y+g.h/2-f8.y)<sq/2);
     L.say(!!s1&&!!s1.msg&&/Solved/.test(s1.msg)&&onF8,T+'TC-R555pz-b the banner reads Solved and the winning square (f8, Rxf8#) glows: '+(s1?s1.glows.length:0)+' glow(s)',{f8,glows:s1&&s1.glows});
+    L.say(!!s1&&!!s1.msg&&/Solved/.test(s1.msg)&&s1.seen===true,T+'TC-R555pz-b the Solved banner is not covered by the gallery\'s instruction bar'+(s1&&s1.cap?(' (bar '+s1.cap.y+'..'+s1.cap.b+')'):' (bar down)'),s1&&{seen:s1.seen,cap:s1.cap});
     L.say(!!sv&&sv.osc.length>=1&&sv.spread!=null&&sv.spread<=600,T+'TC-R555pz-b the solve plays one short sound ('+(sv?sv.osc.length:0)+' oscillator(s) within '+(sv?sv.spread:'-')+'ms)',sv&&sv.osc);
     // c - wait the card out (its hold is 16 s from the tap), then read the store again
     let after=null;try{await b.page.waitForTimeout(9000);await b.page.waitForFunction(()=>!document.querySelector('[data-ct="rec-cap"]'),null,{timeout:15000}).catch(()=>{});after=await snap(b);}catch(e){L.note(T+'after: '+String(e).slice(0,160));}

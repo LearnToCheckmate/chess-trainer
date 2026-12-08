@@ -12780,12 +12780,14 @@ function AppMain(){
      THAT PLAYS A SOLVE. It opens the first training puzzle (Re8+ Rf8 Rxf8#) and plays the two moves itself through doMove, the path his
      finger takes, so the solved banner, the glow on f8 and the short sound are the real ones. It solves inside pzSandboxRef (above), so his
      solved count, streak, XP and Daily 3 are not touched; gate 9xx-puzzle-solve-card-sandboxed reads his stored progress before and after.
-     The sound needs the audio unlocked by a tap, so the card's own tap opens it (_sfxCtx) before any timer runs. */
+     The sound needs the audio unlocked by a tap, so the card's own tap opens it (_sfxCtx) before any timer runs. The instruction bar is taken
+     down just before the mate, because it sits over the header where the banner shows. */
   {id:"PZS",c:"Puzzles: a solve plays itself - the banner, the glow and the sound",l:"9 \u00b7 PZS \u00b7 Puzzles: a solve plays itself, with the banner, the glow and the sound", n:"Turn the sound on in the menu and the ringer on, press play and screen-record. The first puzzle opens and the app plays the solve itself: Re8+, the reply, then Rxf8 mate. On the mate the Solved banner shows above the board, the f8 square glows and one short sound plays. This solve is a demonstration and is not added to your puzzles, streak or XP. Then upload it in the Claude chat.", r:()=>{_sfxCtx();setMenuOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');
     const p0=PZ[0];pzSandboxRef.current={id:p0.id,until:Date.now()+30000,solves:0};pzEnterBrowse(0,0);
     const _t=(ms,fn)=>setTimeout(()=>{try{fn();}catch(e){}},ms);
     const _play=()=>{const p=curPuzRef.current,g=gameRef.current;if(!p||p.id!==p0.id||!g)return;const mv=findMoveBySAN(g,p.sol[puzStepRef.current]||'');if(mv)doMove(g,mv);};
     _t(3000,_play);_t(6500,_play);
+    _t(6200,()=>setRecCap(p=>(p&&p.id==='PZS')?null:p));   /* the instruction bar sits over the puzzle's header, where the Solved banner shows: it goes just before the mate, so the recording sees the banner (gate 9xx TC-R555pz-b hit-tests it); only this card's bar, never a later card's */
     _t(15000,()=>{pzSandboxRef.current=null;});}, h:16000},
         ];
         /* THE ASK-QUEUE SEAM [#547, item (51); jobs/the-gallery-ask-queue-has-no-coverage-for-being-empty-which-is-its-
