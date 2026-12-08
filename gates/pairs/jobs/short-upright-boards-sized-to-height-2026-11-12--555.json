@@ -31,7 +31,7 @@
   {
    "name": "lesson-count-row-back-under-the-icon-row",
    "patch": "breaks/555-b3-lesson-count-row-back-under-the-icon-row.diff",
-   "why": "the Lesson N of M row is drawn under the icon row again (lessonCountFold false), which costs the 320x568 board its width (278.9 at x 20.6)",
+   "why": "the column reserves the Lesson N of M row's 3 + 44 under the icon row again (first cut as lessonCountFold false, 278.9 at x 20.6; re-cut at #555 B3's dead-code removal, which deleted lessonCountFold and the row, as the same 47 in the bottom reserve)",
    "mustFailIn": ["320x568 installed"]
   },
   {
