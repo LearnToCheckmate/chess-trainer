@@ -188,3 +188,4 @@
 249	248	raise	2026-12-02	554	build__1796085192000	#554 B4 AUD-L13: gate 316, the lesson note takes the panel slack (re-synced on the lead ef396f38)	-	575949f12e30
 250	249	raise	2026-12-02	554	build__1796085192000	#554 B5 AUD-R05: gate 315, a long Review player name whole where the bar has room (the rating on the captured-pieces line)	-	2c7b939c71f8
 251	250	raise	2026-12-08	555	build__1796689671409	#555 B3: lessons' previous and next lesson in the top row either side of Lesson N of M (his q17), TC-R541e..h	-	a9700d3dc128
+253	251	raise	2026-12-08	555	build__1796689671409	#555 B2: gates 318 (the truth gate: the ladder judged against engine facts over his 40 games) and 319 (the review keeps the engine line and the threat, fresh and old cached reviews), jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04; re-synced after merging B2 onto B3 (both had raised 250 -> 251)	-	800f3b62b274
