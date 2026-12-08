@@ -11583,9 +11583,16 @@ function AppMain(){
      window never takes the two-column Home any more - only a gallery card that forces it (forcePreviewWide). The 660 column is fitted to the
      window HEIGHT: full size when it fits, scaled down to fit (floor 85 percent), and below that the compact 420 column (homeFit). */
   const hLand=forcePreviewWide;
-  const hbig=hb&&!hLand&&!homeFit.compact;
+  /* #555 B2, jobs/play-setup-and-home-scroll-in-landscape-aud-r22-2026-12-01, the Home half: his pick A on question 132 (docs/run-answers
+     build__1796085192000-q29-answer-layout, 2 Dec 2026): SIDEWAYS ON A PHONE Home is one screen with nothing to scroll - the streak (Today)
+     card and the first-lesson card side by side at the top, the coach line under them, and the four tiles in ONE row along the bottom; tiles at
+     least 44pt, text at least 12px, no zoom. Sideways only (wider than tall and at most 500 tall, at most 1000 wide, so a computer window keeps
+     DSK-01/02's one centred column); upright Home does not change. The height fits (homeFit, homePh) stand down here: the layout fits as drawn. */
+  const hSide=!hLand&&vp.w>vp.h&&vp.h<=500&&vp.w<=1000;
+  const _sideTop=hSide?(TOP_EDGE+2*TOP_SZ+8+8-12):0;   /* the cards row stops short of the fixed account and menu buttons (top right, 2 x 44 + 8 apart, 8 from the edge), less the scroller's 12 */
+  const hbig=hb&&!hLand&&!hSide&&!homeFit.compact;
   const _hcF=!hbig&&!hLand;   // #550 AUD-H01: phone Home's compact footer (one 44pt row)
-  const _hz=(!hb&&!hLand&&homePh.z<1)?homePh.z:1;   /* #553: Home's phone scale; the footer row's controls are drawn at 44/_hz so they stay 44pt */
+  const _hz=(!hb&&!hLand&&!hSide&&homePh.z<1)?homePh.z:1;   /* #553: Home's phone scale; the footer row's controls are drawn at 44/_hz so they stay 44pt */
   useLayoutEffect(()=>{   // #550 DSK-09: fit Play setup to the window height on a wide window
     if(!(mode==='play'&&playSetup&&!homeScreen&&_sw2))return;
     const k=vp.w+'x'+vp.h+':'+_sDraft.opponent;   /* #550 item (58): the sheet's content follows its PENDING opponent */
@@ -11600,7 +11607,7 @@ function AppMain(){
      scroller's overflow, scale by the ratio (zoom on the column, floor 0.85), and below the floor take the compact 420 column. It settles in at
      most three renders per window size and stops (done), so it cannot oscillate; a new window size starts it again. */
   useLayoutEffect(()=>{
-    if(!homeScreen||!hb||forcePreviewWide)return;
+    if(!homeScreen||!hb||forcePreviewWide||hSide)return;
     const k=vp.w+'x'+vp.h;
     if(homeFit.k!==k){setHomeFit({k,z:1,compact:false,done:false});return;}
     if(homeFit.done)return;
@@ -11620,7 +11627,7 @@ function AppMain(){
     setHomeFit(f=>({...f,z}));
   });
   useLayoutEffect(()=>{   /* #553: see homePh */
-    if(!homeScreen||hb||forcePreviewWide){if(homePh.k)setHomePh({k:'',z:1,gaps:null,done:false});return;}
+    if(!homeScreen||hb||forcePreviewWide||hSide){if(homePh.k)setHomePh({k:'',z:1,gaps:null,done:false});return;}
     const sc=homeScrRef.current;const col=sc&&sc.querySelector('[data-ct="home-col"]');if(!col)return;
     const kids=[...col.children].filter(x=>{const cs=getComputedStyle(x);return cs.position!=='absolute'&&cs.position!=='fixed'&&cs.display!=='none'&&x.getBoundingClientRect().height>0;});
     const k=vp.w+'x'+vp.h+'|'+kids.map(x=>(x.getAttribute('data-ct')||x.tagName)+':'+(x.textContent||'').length).join(',');
@@ -12933,9 +12940,9 @@ function AppMain(){
         {/* #373 (audit A-04): Home had no way into the menu - every ☰ sits under this overlay (zIndex 500). Same size and row as the account button. */}
         <button data-ct="home-menu" onClick={()=>setMenuOpen(true)} aria-label="Menu and settings" title="Menu and settings" style={{...TOP_BTN,position:'fixed',top:'calc(env(safe-area-inset-top,0px) + '+TOP_Y+'px)',right:'calc(env(safe-area-inset-right,0px) + '+TOP_EDGE+'px)',zIndex:6,fontSize:20}}>☰{/* #550 FMT-A-02: the standard 44x44 corner button (fill, border, radius 12). #550 helper B (docs/movement-check-2026-11-12 MOV-09, jobs/movement-check-2026-11-12): it sits in the SAME corner as on every tab screen (TOP_Y, TOP_EDGE) - at 15 from the top and 71 from the right it jumped 13px down and 63px left on every switch between Home and a tab; the account button moves to its left */}</button>
         <button onClick={()=>{setUpgradeMsg('');setAcctOpen(true);}} title={cloudUser?'Account':'Sign in'} style={{position:'fixed',top:'calc(env(safe-area-inset-top,0px) + '+TOP_Y+'px)',right:'calc(env(safe-area-inset-right,0px) + '+(TOP_EDGE+TOP_SZ+8)+'px)' /* #550 helper B MOV-09: left of the menu, centred on the same row. #550 lead (checker seat 2's GAP on notices-cut): its top at TOP_Y, the menu's own top, not TOP_Y-1 - the circle's top pixel sat under the 2px offline edge (top:env, height 2) on every device. It stays 46 (gate 49 TC-HM-028), so its centre is 1px below the menu's */,zIndex:6,width:46,height:46,borderRadius:'50%',padding:0,overflow:'hidden',display:'flex',alignItems:'center',justifyContent:'center',background:cloudUser?'rgba(var(--acr),.18)':'rgba(255,255,255,.08)',border:'2px solid rgba(var(--acr),.55)',cursor:'pointer',boxShadow:'0 3px 10px rgba(0,0,0,.4)'}}>{cloudUser&&cloudUser.photo?<img src={cloudUser.photo} alt="" referrerPolicy="no-referrer" style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<span style={{fontSize:22,lineHeight:1}}>{cloudUser?'👤':'👋'}</span>}</button>
-        {homePh.gaps&&!hb&&!hLand&&(<style data-ct="home-spread">{homePh.gaps.map((v,i)=>'[data-ct="home-col"]>:nth-child('+(i+2)+'){margin-top:'+v+'px!important}').join('')+'[data-ct="home-col"]>*{margin-bottom:0!important}[data-ct="home-col"]>:first-child{margin-top:0!important}'}</style>)}{/* #553: the even spread (homePh); each gap as measured or raised, never lowered */}
-        <div data-ct="home-col" data-spread={homePh.gaps?homePh.gaps.join(','):undefined} style={{width:'100%',maxWidth:hLand?Math.min(vp.w-40,1000):(hbig?660:420),display:'flex',flexDirection:'column',alignItems:'center',...(((hbig||homeFit.compact)&&!hLand&&hb&&homeFit.z<1)?{zoom:homeFit.z}:null),...((!hb&&!hLand&&homePh.z<1)?{zoom:homePh.z}:null)}}>
-          {(!hbig&&!hLand)?(<div onClick={()=>setIntroN(n=>n+1)} title="Tap to replay" style={{cursor:'pointer',width:'100%'}}><HomeIntro key={'p'+introN} big={false} compact={true} force={introN>0}/></div>):(<><div onClick={()=>setIntroN(n=>n+1)} title="Tap to replay" style={{cursor:'pointer',width:'100%'}}><HomeIntro key={introN} big={hbig} compact={hLand} force={introN>0}/></div>
+        {homePh.gaps&&!hb&&!hLand&&!hSide&&(<style data-ct="home-spread">{homePh.gaps.map((v,i)=>'[data-ct="home-col"]>:nth-child('+(i+2)+'){margin-top:'+v+'px!important}').join('')+'[data-ct="home-col"]>*{margin-bottom:0!important}[data-ct="home-col"]>:first-child{margin-top:0!important}'}</style>)}{/* #553: the even spread (homePh); each gap as measured or raised, never lowered */}
+        <div data-ct="home-col" data-side={hSide?'1':undefined} data-spread={homePh.gaps?homePh.gaps.join(','):undefined} style={{width:'100%',maxWidth:hLand?Math.min(vp.w-40,1000):(hSide?Math.min(vp.w-24,960):(hbig?660:420)),display:'flex',flexDirection:'column',alignItems:'center',...(((hbig||homeFit.compact)&&!hLand&&!hSide&&hb&&homeFit.z<1)?{zoom:homeFit.z}:null),...((!hb&&!hLand&&!hSide&&homePh.z<1)?{zoom:homePh.z}:null)}}>
+          {hSide?null:(!hbig&&!hLand)?(<div onClick={()=>setIntroN(n=>n+1)} title="Tap to replay" style={{cursor:'pointer',width:'100%'}}><HomeIntro key={'p'+introN} big={false} compact={true} force={introN>0}/></div>):(<><div onClick={()=>setIntroN(n=>n+1)} title="Tap to replay" style={{cursor:'pointer',width:'100%'}}><HomeIntro key={introN} big={hbig} compact={hLand} force={introN>0}/></div>
           <div style={{textAlign:'center',marginBottom:hbig?20:(hLand?14:18)}}>
             <div style={{fontFamily:"var(--head)",color:'var(--ac)',fontSize:hbig?'clamp(46px,6.4vw,66px)':'clamp(30px,8vw,46px)',letterSpacing:hbig?4:3,textShadow:`0 2px 24px rgba(${TH.rgb},.55)`,display:'flex',alignItems:'center',justifyContent:'center',whiteSpace:'nowrap'}}>CHESS TRAINER</div>
             <div style={{color:'rgba(255,255,255,.62)',fontSize:hbig?14:11,marginTop:hbig?10:(hLand?5:7),letterSpacing:2,textTransform:'uppercase'}}>Your personal chess coach</div>
@@ -12979,7 +12986,7 @@ function AppMain(){
                 <div style={{fontSize:12 /* #553 q23: was 11 */,lineHeight:'12px' /* the line box of the 11px line it replaced, so the Today card keeps its height */,color:'#b8b0a0'}}>{allDone?'done for today':'bonus · any one keeps your streak'/* #550 answer a31 */}</div>
               </button>);})();
             const _hc=!hbig&&!hLand;   /* #550 AUD-H01 / answer a18 (Kunal on the Desk, B10-AUD-H01: 'Compact footer and tiles'): on a phone Home fits one screen - one-line tile captions, 80pt icons, a 12pt row gap, and the look, style and two icon buttons in one 44pt row with the build line on one line under it (docs/app-audit-2026-11-11 AUD-H01, its first option) */
-            const _tiles=(<div style={{display:'grid',gridTemplateColumns:_hc?'minmax(0,1fr) minmax(0,1fr)':'1fr 1fr',columnGap:hbig?22:(hLand?30:16),rowGap:hbig?22:(hLand?30:12),width:'100%'}}>
+            const _tiles=(<div data-ct={hSide?'home-tiles-row':undefined} style={{display:'grid',gridTemplateColumns:hSide?'repeat(4,minmax(0,1fr))':_hc?'minmax(0,1fr) minmax(0,1fr)':'1fr 1fr',columnGap:hbig?22:(hLand?30:16),rowGap:hbig?22:(hLand?30:12),width:'100%'}}>
             {[
               {icon:'🔭',label:'Discover',sub:'Openings, tactics, endgames',tint:['#3b82f6','#1d4ed8'],k:'learn',fn:()=>{setHomeScreen(false);setMode('learn');setOpenIdx(null);setLearnGroup(null);}},
               {icon:'🧩',label:'Puzzles',sub:'890 tactical puzzles',tint:['#f59e0b','#b45309'],pro:false,k:'puzzle',fn:()=>{setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}},
@@ -12989,10 +12996,10 @@ function AppMain(){
               const ic=(SK.icons&&SK.icons[k])||icon; const tn=(SK.tints&&SK.tints[k])||tint;
               const _tf=42*(hbig?1.3:(hLand?1.64:1)); const _ts=inkScale(ic,"'Segoe UI',system-ui,sans-serif",1.1); /* #366 y3b: ink-matched on this device */
               return(
-              <button key={label} onClick={fn} style={{background:'transparent',border:'none',padding:_hc?'10px 2px':'10px 4px',minWidth:0,cursor:'pointer',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',color:'inherit'}}>
-                <div style={{position:'relative',width:(_hc?80:84)*(hbig?1.32:(hLand?1.74:1)),height:(_hc?80:84)*(hbig?1.32:(hLand?1.74:1)),borderRadius:hbig?30:(hLand?30:24),display:'flex',alignItems:'center',justifyContent:'center',marginBottom:hbig?14:(hLand?18:11),fontSize:42*(hbig?1.3:(hLand?1.64:1)),lineHeight:1,background:`linear-gradient(150deg,${tn[0]},${tn[1]})`,border:SK.trim?`1.5px solid ${SK.trim}`:'none',boxShadow:`0 5px 0 rgba(0,0,0,.28),0 13px 22px ${tn[1]}66,inset 0 2px 0 rgba(255,255,255,.5),inset 0 -5px 9px rgba(0,0,0,.28)`}}><span data-ct={'tile-ic-'+k} data-ink={_ts} style={{fontSize:Math.round(_tf*_ts),lineHeight:1,display:'block'}}>{ic}</span>{pro&&!isPro&&<span style={{position:'absolute',top:-7,right:-7,fontSize:'clamp(12px,1.7vw,12px)',fontWeight:800,color:'#2a2010',background:'#f0d48a',borderRadius:8,padding:'2px 6px',boxShadow:'0 2px 5px rgba(0,0,0,.45)'}}>PRO</span>}</div>
-                <div style={{color:'rgba(255,255,255,.98)',fontSize:hbig?'clamp(25px,2.8vw,31px)':(hLand?'clamp(23px,2.9vw,31px)':'clamp(17.5px,4.7vw,22px)'),fontWeight:800,marginBottom:hbig?6:4,letterSpacing:.3}}>{label}</div>
-                {(()=>{const _ss={color:'rgba(255,255,255,.62)',fontSize:hbig?'clamp(15px,1.9vw,18px)':(hLand?'clamp(15px,1.9vw,18px)':'clamp(12.5px,3.2vw,15px)'),lineHeight:1.4,...(_hc?{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}:null)};
+              <button key={label} data-ct={hSide?'home-tile-'+k:undefined} onClick={fn} style={{background:'transparent',border:'none',padding:hSide?'4px 2px':_hc?'10px 2px':'10px 4px',minWidth:0,cursor:'pointer',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',color:'inherit'}}>
+                <div style={{position:'relative',width:hSide?58:(_hc?80:84)*(hbig?1.32:(hLand?1.74:1)),height:hSide?58:(_hc?80:84)*(hbig?1.32:(hLand?1.74:1)),borderRadius:hSide?17:hbig?30:(hLand?30:24),display:'flex',alignItems:'center',justifyContent:'center',marginBottom:hSide?5:hbig?14:(hLand?18:11),fontSize:hSide?30:42*(hbig?1.3:(hLand?1.64:1)),lineHeight:1,background:`linear-gradient(150deg,${tn[0]},${tn[1]})`,border:SK.trim?`1.5px solid ${SK.trim}`:'none',boxShadow:`0 5px 0 rgba(0,0,0,.28),0 13px 22px ${tn[1]}66,inset 0 2px 0 rgba(255,255,255,.5),inset 0 -5px 9px rgba(0,0,0,.28)`}}><span data-ct={'tile-ic-'+k} data-ink={_ts} style={{fontSize:Math.round(_tf*_ts),lineHeight:1,display:'block'}}>{ic}</span>{pro&&!isPro&&<span style={{position:'absolute',top:-7,right:-7,fontSize:'clamp(12px,1.7vw,12px)',fontWeight:800,color:'#2a2010',background:'#f0d48a',borderRadius:8,padding:'2px 6px',boxShadow:'0 2px 5px rgba(0,0,0,.45)'}}>PRO</span>}</div>
+                <div style={{color:'rgba(255,255,255,.98)',fontSize:hSide?16:hbig?'clamp(25px,2.8vw,31px)':(hLand?'clamp(23px,2.9vw,31px)':'clamp(17.5px,4.7vw,22px)'),fontWeight:800,marginBottom:hSide?2:hbig?6:4,letterSpacing:.3}}>{label}</div>
+                {(()=>{const _ss={color:'rgba(255,255,255,.62)',fontSize:hSide?12:hbig?'clamp(15px,1.9vw,18px)':(hLand?'clamp(15px,1.9vw,18px)':'clamp(12.5px,3.2vw,15px)'),lineHeight:1.4,...(_hc?{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}:null)};
                   /* batch 13 TXT-32: on a phone Discover's caption names tactics wherever the long words fit on the one line (FitLine) */
                   return (_hc&&SUB_FIT[k])?<FitLine ct={'tile-sub-'+k} long={sub} short={SUB_SHORT[k]} w={vp.w+':'+homePh.z} style={_ss}/>:<div data-ct={'tile-sub-'+k} style={_ss}>{_hc&&SUB_SHORT[k]?SUB_SHORT[k]:sub}</div>;})()}
               </button>);})}
@@ -13007,6 +13014,13 @@ function AppMain(){
               {isPro?<span style={{flexShrink:0,fontSize:22,color:'var(--ac2)',opacity:.7}}>›</span>:<span style={{flexShrink:0,fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:'#2a2010',background:'#f0d48a',borderRadius:8,padding:'3px 8px',boxShadow:'0 2px 5px rgba(0,0,0,.35)'}}>PRO 🔒</span>}
             </div>);})();
             const _continue=(lastLesson!=null&&LIB[lastLesson])?(<button onClick={()=>{setHomeScreen(false);setMode('learn');selectOpening(lastLesson);}} style={{width:'100%',display:'flex',alignItems:'center',gap:12,background:'linear-gradient(135deg,rgba(240,162,78,.18),rgba(180,99,31,.12))',border:'1px solid rgba(240,162,78,.42)',borderRadius:12,padding:'13px 14px',boxShadow:SHADOW_BOX,cursor:'pointer',textAlign:'left',color:'inherit'}}><span style={{fontSize:30,lineHeight:1,flexShrink:0}}>↩</span><div style={{flex:1,minWidth:0}}><div style={{fontSize:'clamp(13px,2.3vw,13px)',color:'var(--ac2)',fontWeight:800,letterSpacing:.5,textTransform:'uppercase'}}>Continue</div><div style={{fontSize:'clamp(14px,2.8vw,15.5px)',fontWeight:700,color:'#fff',lineHeight:1.3,marginTop:1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{LIB[lastLesson].name}</div></div><span style={{flexShrink:0,fontSize:22,color:'var(--ac2)',opacity:.75}}>›</span></button>):null;
+            if(hSide)return(   /* #555 B2: his sideways Home (question 132, pick A) - see hSide */
+              <div data-ct="home-side" style={{width:'100%',display:'flex',flexDirection:'column',gap:7}}>
+                <style>{'[data-ct="home-side"]>[data-ct="home-side-cards"]>div>*{margin:0!important;width:100%;height:100%}[data-ct="home-side"]>[data-ct="home-side-coach"]>*{margin:0!important}'}</style>
+                <div data-ct="home-side-cards" style={{display:'flex',gap:10,width:'100%',paddingRight:_sideTop,alignItems:'stretch'}}>{_today&&<div style={{flex:'1 1 0',minWidth:0,display:'flex'}}>{_today}</div>}{_newhere&&<div style={{flex:'1 1 0',minWidth:0,display:'flex'}}>{_newhere}</div>}</div>
+                {_coachline&&<div data-ct="home-side-coach" style={{width:'100%'}}>{_coachline}</div>}
+                {_tiles}
+              </div>);
             if(hLand)return(
               <div style={{display:'flex',gap:24,width:'100%',alignItems:'flex-start'}}>
                 <div style={{flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',gap:14}}>{_today}{_coachline}</div>
@@ -13014,7 +13028,7 @@ function AppMain(){
               </div>);
             return(<>{_today}{_newhere}{_tiles}{_coachline}</>);
           })()}
-          <div style={{marginTop:_hcF?12:18,width:'100%',display:'flex',flexDirection:'column',gap:10,alignItems:'center'}}>
+          <div style={{marginTop:hSide?6:_hcF?12:18,width:'100%',display:'flex',flexDirection:'column',gap:10,alignItems:'center'}}>
             <div data-ct="home-footrow" style={{display:'flex',gap:8,alignItems:'center',justifyContent:'center',flexWrap:_hcF?'nowrap':'wrap'}}>
               {/* #367 y12c: this used to cycle to the next palette blind; it opens the drawn picker now */}
               <button data-ct="home-look" onClick={()=>setLookOpen(true)} title="Board colors and pieces, with a preview" aria-label={'Colors & pieces: '+TH.name} style={{display:'flex',alignItems:'center',gap:6,padding:'6px 11px',minHeight:_hcF?44/_hz:undefined,minWidth:0,borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.82)',cursor:'pointer',fontSize:'clamp(13px,2.3vw,13px)',fontWeight:600,boxShadow:SHADOW_BTN}}><span style={{width:16,height:16,borderRadius:4,overflow:'hidden',display:'grid',gridTemplateColumns:'1fr 1fr',gridTemplateRows:'1fr 1fr',flexShrink:0}}><span style={{background:TH.light}}/><span style={{background:TH.dark}}/><span style={{background:TH.dark}}/><span style={{background:TH.light}}/></span>{_hcF?TH.name:<>Colors &amp; pieces: {TH.name}</>}</button>
