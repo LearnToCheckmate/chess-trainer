@@ -260,3 +260,4 @@ L.run(async()=>{
   L.done();
 },'156-lesson-stages');
 // CONTROL-RECORD: 8eb78e0 2026-11-13 total=45 red=4 scope=trial:68181e018d4e how=TC-LS-076 THE SUBJECT REMOVED: t179, the tree before the repetition rule - the second and third occurrence lines and the draw line red, and the over-check throws (no draw to read); with the rule (t180 9aa49ab2df6f) 45/0
+// CONTROL-RECORD: e9ea286d 2026-12-08 total=45 red=2 scope=trial:9fc956aa6ea8 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): the repetition sentence removed (_repTail='') - red: TC-LS-076; CT_SRC the mutant's chess.jsx
