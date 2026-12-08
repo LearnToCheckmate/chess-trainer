@@ -1,0 +1,67 @@
+{
+ "retired": "2026-12-08, #555 (docs/run-answers build__1796689671409-q9-answer, the orchestrator's ruling): retired as moot, the hold code stays. Since #554 q19 C the band that held a still-coming explanation is unreachable, so all three breaks read BLIND at all four geometries. Moved out of gates/pairs/jobs so --all and --apply-check do not read it; its breaks stay in gates/pairs/breaks/ under the same paths, and moving this file back restores the job.",
+ "job": "gate-26-goes-red-at-ply-31-on-the-small-phone-while-the-explanation-is-still-coming-2026-11-18",
+ "about": "The app fix: while a Brilliant or Great move's reason waits for its refutation clause, the Review band keeps the eval graph out of the reason's box (reviewText marks the answer pending, rev-why-txt carries data-pending, the band holds the box whole), and the band is re-measured in a layout effect in the frame the reason changes. Graded by gate 26's TC-R239 block alone (CT_INV_ONLY=band, about a minute a geometry): every animation frame from the jump to plies 19, 25, 31 and 33 of the reference game until 2s after the reason last changed, at 320x568, 375x730 and 375x568. The three breaks undo the hold at its three layers - the mark never set on the box, the band ignoring the mark, the Brilliant answer never flagged pending - and each re-creates the cause the checker found on c58695d (the graph in the box over its centre while the clause is coming, then over the new text for a frame). #555 B1 (task 2, measured on 81894eb0, bundle c02d42c2e6ec): ALL THREE BREAKS READ BLIND at all four walked geometries (84 checked lines each, every one PASSED), and the same pending-not-marked bundle (14f3d86eaa74) is also unseen sideways (CT_INV_GEOS=w761h375,w844h390: 33 pass, the same 2 TC-R239e reds as the real code, markedPending 0 vs 86). The cause is reachability, not the gate: the hold lives in the BAND (rev-graph-band with data-ink, measured against a rev-why-txt in the band), the band exists only while revStream (inReview && revCompact && !wide && vp.w<600, so never sideways), and since #554 q19 C every upright streamlined review draws the reason in the grade sheet (_q19 = revStream && !wide && !anaMode) - the band keeps it only in analysis, where data-pending is off by design (!anaMode). So no state this app can reach shows the hold, no break of it can be seen, and no retarget or second break exists to keep two: the pair is left as it reads (BLIND) for a ruling - retire this pair as moot, or remove the hold code - rather than loosened. NOT COVERED: the layout-effect half of the fix on its own. With the hold in place no ply of the reference game grows its reason under a graph, so removing the layout effect alone changes nothing a frame can see here; it is kept as the same-frame guarantee for any later reason that grows without the mark.",
+ "gate": "gates/regress/247-invariants-unswept-states-every-ply-and-the-band.js",
+ "cmd": [
+  "node",
+  "gates/regress/247-invariants-unswept-states-every-ply-and-the-band.js"
+ ],
+ "env": {
+  "CT_INV_ONLY": "band"
+ },
+ "checks": [
+  "TC-R239"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "320x568",
+   "match": "^se TC-R239",
+   "why": "must PASS only, not in any break's mustFailIn (the lead's ruling on the ply-31 pair, #553, 25 Nov 2026, relayed to seat B1 after the 02:28Z run read BLIND here): since FB-07 (c0d52abf, 20 Nov, his \"Yes, full width\") the review's reason box is ONE line at this geometry and the eval graph is not drawn in it - TC-R239e reads 0 of 211-212 frames - so the pending reason already fills the box, the hold has no spare lines to keep, and no break of the hold can show here. The breaks are held to fail at kunal730 and kunal761 instead (02:42Z run: 4 red at each, 0 here)"
+  },
+  {
+   "name": "kunal730",
+   "match": "^kunal730 TC-R239"
+  },
+  {
+   "name": "short375",
+   "match": "^short375 TC-R239",
+   "why": "must PASS only, not in any break's mustFailIn (the lead's ruling on the ply-31 pair, #553, 25 Nov 2026, relayed to seat B1 after the 02:28Z run read BLIND here): since FB-07 (c0d52abf, 20 Nov, his \"Yes, full width\") the review's reason box is ONE line at this geometry and the eval graph is not drawn in it - TC-R239e reads 0 of 211-212 frames - so the pending reason already fills the box, the hold has no spare lines to keep, and no break of the hold can show here. The breaks are held to fail at kunal730 and kunal761 instead (02:42Z run: 4 red at each, 0 here)"
+  },
+  {
+   "name": "kunal761",
+   "match": "^kunal761 TC-R239"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "pending-not-marked",
+   "patch": "breaks/g26-band-pending-not-marked.diff",
+   "why": "rev-why-txt no longer carries data-pending, so the band reads the one-line reason's ink and puts the graph into the box while the clause is coming",
+   "mustFailIn": [
+    "kunal730",
+    "kunal761"
+   ]
+  },
+  {
+   "name": "band-ignores-the-hold",
+   "patch": "breaks/g26-band-ignores-the-hold.diff",
+   "why": "the band's measure skips its data-pending branch, so the mark is set and nothing honours it",
+   "mustFailIn": [
+    "kunal730",
+    "kunal761"
+   ]
+  },
+  {
+   "name": "brilliant-not-flagged",
+   "patch": "breaks/g26-band-brilliant-not-flagged.diff",
+   "why": "reviewText's Brilliant answer while the refutation is due no longer says pending (the Great one still does), so plies 19 and 25 - both Brilliant - are not held",
+   "mustFailIn": [
+    "kunal730",
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

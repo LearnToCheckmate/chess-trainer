@@ -20,6 +20,9 @@ node gates/pairs/run-pairs.js --selftest     # the machine's own test: fixture g
 node gates/pairs/run-pairs.js --apply-check  # every break of every job still applies to the base: nothing built or run, ~6 s
 ```
 
+**A retired job** lives in `gates/pairs/retired/`, which no option reads, with a `"retired"` field giving the date, the ruling and the reason;
+its breaks stay in `breaks/` under the same paths, so moving the file back into `jobs/` restores it (#555, the first: gate 26's still-coming band).
+
 **Run `--apply-check` after the last merge of a batch, before THE PRE-CHECK** (#554). A break is cut against one tree and later
 merges move its context, so at the landing head the job reads ERROR instead of CHECKED; #553 re-cut 19 by hand and #554 found 19
 more stale on its own fixes. It prints one `STALE`, `EMPTY`, `MISSING` or `BADJOB` line per bad break and exits 0 only when every
