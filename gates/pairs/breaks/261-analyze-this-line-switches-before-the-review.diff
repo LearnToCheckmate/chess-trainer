@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index fe59040c..077b5cc7 100644
+index 96c5a41e..0789be21 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7664,7 +7664,7 @@ function AppMain(){
+@@ -8296,7 +8296,7 @@ function AppMain(){
      return()=>clearInterval(id);},[wide,inReview,revCompact,mode,playSetup,pzView,_fitOver]);
-   const sideW=wide?Math.max(200,Math.min(vp.w-boardPx-20-(pzRail?TAB_RAIL_W+14:0),520)):RAIL;   // #550 a8: the sideways Puzzles rail leaves room for the tab rail
+   const sideW=wide?Math.max(200,Math.min(vp.w-boardPx-20,520)):RAIL;   // #550 a8: the sideways Puzzles rail leaves room for the tab rail
    // outerRowStyle / sideColStyle are defined after showBoard (they need railed = wide && showBoard)
 -  const analyzeLine=()=>{const h=boardGame.history;if(!h||!h.length)return;const _pm=pgnMovesFrom(h.map(x=>x.san),mode==='play'?playStartFenRef.current:null);let s=_pm.tags+(_pm.tags?'\n':'')+_pm.text;   /* #550 item (88): a set-up game carries its FEN */importGame(s,{switchTo:()=>{setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');}});};   /* #554 B2: the switch to Review is the import's to make (see _sw in importGame) */
 +  const analyzeLine=()=>{const h=boardGame.history;if(!h||!h.length)return;const _pm=pgnMovesFrom(h.map(x=>x.san),mode==='play'?playStartFenRef.current:null);let s=_pm.tags+(_pm.tags?'\n':'')+_pm.text;   /* #550 item (88): a set-up game carries its FEN */setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');importGame(s);};   /* #554 B2: the switch to Review is the import's to make (see _sw in importGame) */

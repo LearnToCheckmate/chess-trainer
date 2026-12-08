@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0d5c4333..7ba3f127 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10416,7 +10416,7 @@ function AppMain(){
+          own-game mistakes cards only, first step of a one-move solution; a Lichess puzzle carries no alt2, so it still rejects any
+          move it does not store (TC-R160's C6 sibling, gate 18). Accepted as the grade's accept is: the card is KEPT, so the review's
+          first choice can still be found, and the message names it. */
+-      const matchesAlt2=!!(REVIEW_TWO&&!matchesLine&&!isMate&&p.mine&&!p.brill&&p.alt2&&p.alt2.san&&drillKindRef.current==='mistake'&&p.sol.length===1&&step===0&&cleanSAN(played)===cleanSAN(p.alt2.san));
++      const matchesAlt2=!!(false&&REVIEW_TWO&&!matchesLine&&!isMate&&p.mine&&!p.brill&&p.alt2&&p.alt2.san&&drillKindRef.current==='mistake'&&p.sol.length===1&&step===0&&cleanSAN(played)===cleanSAN(p.alt2.san));
+       const grade2=matchesAlt2?{label:p.alt2.label,accept:true,trusted:true,alt2:true}:null;
+       /* #550 chess-correctness CHS-13/CHS-15 (docs/chess-correctness-2026-11-12): a curated or generated puzzle may list, per solver step, moves
+          the engine rates as good as the stored one (p.also[step], from the puzzle's also: or the raw row's a:). Playing one FINISHES the puzzle

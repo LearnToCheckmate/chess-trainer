@@ -1,0 +1,17 @@
+{
+ "job": "delete-the-drills-dead-local-quick-grade-path-and-gate-17s-drill-grade-arithmetic-2026-12-01",
+ "about": "#555 B2: the drill's local quick grade (DRILL_GRADE, gradeDrillMove, its reject sentence, its synchronous ranking, the ct_drill_grade switch) is deleted; the background ranking stays as ownRankWarm because the scanned-board Best rows call it. The job's promise is that the drill's accepts and bands are unchanged, so gate 52 is graded at kunal761 on what the drill does now: the stored move solves and removes the card (C1, D1), any other move gets the flat or say-why sentence and the card is kept (D2, D3, E2, C10), and the review's own second move (alt2) is accepted with its band and the card kept (E1, E1b). The sweep at the other phones (C7, C9) is not a situation here: each break is caught at kunal761. NOT COVERED: the scanned-board Best rows' own-engine fallback (ownRankWarm) is reached only when Stockfish answers nothing, which no gate drives.",
+ "gate": "gates/regress/52-drill-grades-the-move.js",
+ "env": {"CT_GEO52": "kunal761"},
+ "checks": ["C1", "D1", "D2", "D3", "E1", "E2", "E3", "C10"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "."}
+ ],
+ "breaks": [
+  {"name": "alt2-not-accepted", "patch": "breaks/555-dg-alt2-not-accepted.diff", "why": "the review's second move is no longer accepted: Rhxd5 on a card carrying alt2 gets the flat 'isn't it'", "mustFailIn": ["kunal761"]},
+  {"name": "any-mine-move-accepted", "patch": "breaks/555-dg-any-mine-move-accepted.diff", "why": "the drill accepts any first move on a mistakes card, the over-accepting the deleted grader was measured to risk (84.8% disagreement)", "mustFailIn": ["kunal761"]},
+  {"name": "alt2-accept-drops-the-card", "patch": "breaks/555-dg-alt2-accept-drops-the-card.diff", "why": "an alt2 accept removes the card as a real solve does, so the move he missed is no longer drilled", "mustFailIn": ["kunal761"]}
+ ],
+ "timeoutSec": 1500
+}

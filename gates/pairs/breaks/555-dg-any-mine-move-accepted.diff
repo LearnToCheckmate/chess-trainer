@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0d5c4333..b381283e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10422,7 +10422,7 @@ function AppMain(){
+          the engine rates as good as the stored one (p.also[step], from the puzzle's also: or the raw row's a:). Playing one FINISHES the puzzle
+          as solved - the stored line cannot be continued from a different position - and the message says it works too. Never on a drill card. */
+       const matchesAlso=!!(!matchesLine&&!isMate&&!p.mine&&p.also&&Array.isArray(p.also[step])&&p.also[step].some(x=>cleanSAN(x)===cleanSAN(played)));
+-      if(isMate||matchesLine||matchesAlt2||matchesAlso){
++      if(isMate||matchesLine||matchesAlt2||matchesAlso||(p.mine&&!p.brill&&step===0)){
+         setGame(ng);setLastMv(mv);setPuzReveal(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};
+         const s=step+1;
+         if(isMate||s>=p.sol.length||matchesAlso){

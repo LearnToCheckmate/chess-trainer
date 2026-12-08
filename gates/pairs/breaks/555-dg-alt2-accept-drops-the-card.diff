@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0d5c4333..92efcf8d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10426,7 +10426,7 @@ function AppMain(){
+         setGame(ng);setLastMv(mv);setPuzReveal(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};
+         const s=step+1;
+         if(isMate||s>=p.sol.length||matchesAlso){
+-          drillGradedAcceptRef.current=!!matchesAlt2;   /* #549 item (97), #457 ground 2: set BEFORE setPuzSolved, because the delete effect keys on puzSolved */
++          drillGradedAcceptRef.current=false;   /* #549 item (97), #457 ground 2: set BEFORE setPuzSolved, because the delete effect keys on puzSolved */
+           setPuzStep(p.sol.length);setPuzSolved(true);setPzBurst(Date.now());setTimeout(()=>setPzBurst(0),1200);
+           pzWinRef.current={mv,fen:toFEN(ng)};if(!p.ext&&!pzShownRef.current)playSfx('solved');   /* #554 item 117 (his FB-10 and Q27): the winning move glows and a short sound plays once on a solve; playSfx is silent with sound off in the menu (SFX_ON), and a finish with the answer shown is not a solve */
+           const alt=isMate&&!matchesLine;
