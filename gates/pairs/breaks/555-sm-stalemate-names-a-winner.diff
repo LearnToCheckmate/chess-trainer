@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 29464ded..ec938713 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11081,7 +11081,7 @@ function AppMain(){
+     const pos=review.positions[ply];if(!pos){setRevLines(null);return;}
+     let legal=[];try{legal=getLegal(pos);}catch(e){}
+     const fen=toFEN(pos);
+-    if(!legal.length){let over='';try{const st=getStatus(pos);/* #555 jobs/the-finished-games-line-card-box-could-show-the-result (his pick A, q140): the result and how it ended, read off the position itself */if(st==='checkmate')over=(pos.turn==='w'?'Checkmate. Black wins, 0-1':'Checkmate. White wins, 1-0');else if(st==='stalemate')over='Stalemate. Draw, 1/2-1/2';/* #555 B2, his Desk pick C on q11 (docs/run-answers build__1796689671409-q11-answer): the checkmate line's shape, '<how it ended>. <result in words>, <score>' */}catch(e){}setRevLines({fen,rows:[],over});return;}   /* #554 item 63 (seat B5): a finished game has no lines, so say so ('No moves here: the game is over.') - this was null, which the cards read as 'the engine is finding it' for ever at a mate (gate 26 waited out its 15 s at rev-last-engine at every geometry) */const hit=revLinesCacheRef.current[fen];if(hit){setRevLines(hit);return;}
++    if(!legal.length){let over='';try{const st=getStatus(pos);/* #555 jobs/the-finished-games-line-card-box-could-show-the-result (his pick A, q140): the result and how it ended, read off the position itself */if(st==='checkmate')over=(pos.turn==='w'?'Checkmate. Black wins, 0-1':'Checkmate. White wins, 1-0');else if(st==='stalemate')over=(pos.turn==='w'?'Stalemate. Black wins, 0-1':'Stalemate. White wins, 1-0');/* #555 B2, his Desk pick C on q11 (docs/run-answers build__1796689671409-q11-answer): the checkmate line's shape, '<how it ended>. <result in words>, <score>' */}catch(e){}setRevLines({fen,rows:[],over});return;}   /* #554 item 63 (seat B5): a finished game has no lines, so say so ('No moves here: the game is over.') - this was null, which the cards read as 'the engine is finding it' for ever at a mate (gate 26 waited out its 15 s at rev-last-engine at every geometry) */const hit=revLinesCacheRef.current[fen];if(hit){setRevLines(hit);return;}
+     let dead=false;setRevLines({fen,rows:null});
+     if(!bestLinesRef.current)bestLinesRef.current=makeBestLines();
+     bestLinesRef.current.ask(fen,(rows)=>{if(dead)return;if(!rows){setRevLines({fen,rows:[],failed:true});return;}

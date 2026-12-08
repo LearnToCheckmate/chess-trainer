@@ -13,6 +13,7 @@
 //  TC-R555sm-b the box reads exactly "Stalemate. Draw, 1/2-1/2";
 //  TC-R555sm-c the line is whole inside the screen, cut by nothing;
 //  TC-R555sm-d zero app errors.
+// CONTROL-RECORD: f190779c 2026-12-08 total=9 red=2 scope=trial:ffe2f638f5e5 how=#555 B2: THE TREE BEFORE (fec1aa5e's chess.jsx, B3's 'Stalemate. 1/2-1/2') - TC-R555sm-b red at kunal761 and se; the denominator, the fit line and zero errors green. The fix (trial 1639c46521cb) 9/0
 const L=require('../lib');const R=require('../drive/review');
 const PGN='[Event "Loyd stalemate"]\n[White "Loyd"]\n[Black "Stalemate"]\n[Result "1/2-1/2"]\n\n1. e3 a5 2. Qh5 Ra6 3. Qxa5 h5 4. h4 Rah6 5. Qxc7 f6 6. Qxd7+ Kf7 7. Qxb7 Qd3 8. Qxb8 Qh7 9. Qxc8 Kg6 10. Qe6 1/2-1/2';
 L.run(async()=>{
