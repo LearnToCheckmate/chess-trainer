@@ -196,3 +196,4 @@
 260	257	raise	2026-12-08	555	build__1796689671409	#555 merge: gates 324 (the move sheet close X on its header line), 325 (the move strip moves take a 44 tap), 326 (the Tactics motif picker, AUD-L04) from seats B3 and B1	-	cc2cfdf51b98
 261	260	raise	2026-12-08	555	build__1796689671409	#555 B3: gate 327, leaving the move screen closes the move sheet and the grade sheet (jobs/the-move-sheet-stays-open-over-the-review-summary-2026-12-04), TC-951a-e	-	089977ea76d9
 265	261	raise	2026-12-08	555	build__1796689671409	#555 batch 16 seat B2: 328 puzzle-solve gallery card sandboxed (PZS), 329 sideways Home one screen (q132 A), 330 Play entry sized before first paint, 331 review scores from the bottom side (q136)	-	1aed6d46b191
+266	265	raise	2026-12-08	555	build__1796689671409	#555 batch 16 seat B2: 332 the finished-game box at a stalemate reads Stalemate. Draw, 1/2-1/2 (q11 C)	-	d01f975d8f77

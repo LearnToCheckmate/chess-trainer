@@ -1,7 +1,7 @@
 {
  "job": "the-finished-games-line-card-box-could-show-the-result-2026-12-04",
  "about": "#555 B2, his Desk pick C on q11: at a stalemate the line-card box reads 'Stalemate. Draw, 1/2-1/2'. Placeholder gate 9xx TC-R555sm imports Loyd's ten-move stalemate and reads the box at the last ply at kunal761 and 320x568. The mate's line is gate 306 TC-R538g's (the --555 file). NOT COVERED: draws a review cannot read off the final position (repetition, fifty moves, agreement, insufficient material in a position with legal moves), where the box is not in its no-moves state.",
- "gate": "gates/regress/9xx-review-stalemate-result-line.js",
+ "gate": "gates/regress/332-review-stalemate-result-line.js",
  "checks": ["TC-R555sm"],
  "build": "auto",
  "situations": [

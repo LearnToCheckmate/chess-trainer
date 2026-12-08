@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so the app runs its pooled Stockfish path. The line asserted is read off the final
 // position (getStatus), not from the engine, so no engine number is asserted.
-// gates/regress/9xx-review-stalemate-result-line.js - AT THE LAST PLY OF A GAME THAT ENDS IN STALEMATE, REVIEW'S LINE-CARD BOX READS
+// gates/regress/332-review-stalemate-result-line.js - AT THE LAST PLY OF A GAME THAT ENDS IN STALEMATE, REVIEW'S LINE-CARD BOX READS
 // "Stalemate. Draw, 1/2-1/2", IN THE SAME SHAPE AS THE CHECKMATE LINE. TC-R555sm-a..d.
 //
 // WHY [#555 B2; jobs/the-finished-games-line-card-box-could-show-the-result-2026-12-04, his Desk pick C on q11 (docs/run-answers
@@ -28,4 +28,4 @@ L.run(async()=>{
     L.say(!!g&&g.fits===true,T+'TC-R555sm-c the line is whole inside the screen',g);
     L.say(b.errs.length===0,T+'TC-R555sm-d zero app errors',b.errs.slice(0,3));
     await b.close();}
-},'9xx-review-stalemate-result-line');
+},'332-review-stalemate-result-line');
