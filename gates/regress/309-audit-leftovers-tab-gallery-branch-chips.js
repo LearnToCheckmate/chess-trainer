@@ -16,6 +16,7 @@
 //     is at least 44 tall and chips in one row sit at least 8 apart; the sheet's '⟳ Flip board' is at least 44 tall.
 // KNOW ITS LIMIT: headless Chromium; the board is not read here, and none of the three fixes touches it.
 // CONTROL-RECORD: 6fcf1809 2026-12-01 total=21 red=10 scope=trial:4b4587e0892d how=#554 B3 item 48, run as gate 309 on the commit that carries it: the tree before (lead 9a798113's chess.jsx, without the three fixes) - TC-R549a (Puzzles lit), TC-R549b (rgba(8,10,16,0.94)) and TC-R549c (chips 28 tall and 7 apart, Flip board 39) red at kunal761 and 320x568; the fix 21/0 on trial 5b86c072ec33
+// CONTROL-RECORD: 5ea26f95 2026-12-08 total=21 red=4 scope=trial:3f90c335d9dd how=#555 B2 (jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04): THE TREE BEFORE (4b19a401's chess.jsx, the five-tab bar on the drill) - both TC-R549a lines red at kunal761 and 320x568 (5 tabs, Review lit); the fix (trial b88e6aaf9e56) 21/0
 const L=require('../lib');const H=require('../drive/home');const LS=require('../drive/lesson');
 const GEOS=(process.env.CT_G309_GEOS||'kunal761,se').split(',');
 const CARDS=[['6k1/5ppp/8/3q3R/8/8/5PPP/3R2K1 w - - 0 1','d1d5'],['6k1/5ppp/8/3q4/8/8/5PPP/3R2K1 w - - 0 1','d1d5'],['6k1/5ppp/8/8/3q4/8/5PPP/3R2K1 w - - 0 1','d1d4']]
