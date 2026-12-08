@@ -89,9 +89,22 @@ function judge(E,row){const out=[];const e=row.eng;if(!e)return out;const M=row.
 // THE LINE CARDS (#555 B2 part 4): every engine line recorded for a position of his games, worded by the tree's explainLine (4 rows, as a
 // card shows), and each 'hits the X on sq' idea judged against the SAME line with this file's own replay: the line must later take on sq or
 // move the piece off it, or the hit is an idea the engine line does not show ('30.Re1 hits the pawn on e6' on his 27...Rd2 card).
-function lineJudge(E,opts){opts=opts||{};const {F}=load();const out={lines:0,hits:0,bad:[]};
+// #555 B2 part 6: the same for 'chases the X off sq' (the line's first later move touching sq must move the piece off it) and 'pins the X
+// to the Y' (a later move of the pinning side must take the pinned piece or the one behind it, before either steps away), each read with
+// this file's own replay and ray scan.
+const RAYS={b:[[1,1],[1,-1],[-1,1],[-1,-1]],r:[[1,0],[-1,0],[0,1],[0,-1]]};RAYS.q=RAYS.b.concat(RAYS.r);
+const NM={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
+function chaseHeld(ms,i,sq){const r=8-(+sq[1]),c='abcdefgh'.indexOf(sq[0]);for(const x of ms.slice(i+1)){if(x.fr===r&&x.fc===c)return true;if(x.tr===r&&x.tc===c)return false;}return false;}
+function pinHeld(E,gs,ms,i,X,Y){const m=ms[i],after=gs[i+1],me=gs[i].turn,mover=after.board[m.tr][m.tc];if(!mover||!RAYS[mover.t])return false;
+  for(const [dr,dc] of RAYS[mover.t]){const seen=[];for(let r=m.tr+dr,c=m.tc+dc;r>=0&&r<8&&c>=0&&c<8&&seen.length<2;r+=dr,c+=dc){const q=after.board[r][c];if(!q)continue;if(q.c===me)break;seen.push({r,c,t:q.t});}
+    if(seen.length<2||NM[seen[0].t]!==X||NM[seen[1].t]!==Y)continue;
+    for(let j=i+1;j<ms.length;j++){const x=ms[j];const hit=seen.some(s=>s.r===x.tr&&s.c===x.tc),left=seen.some(s=>s.r===x.fr&&s.c===x.fc);if(hit&&gs[j].turn===me)return true;if(left)return false;}}
+  return false;}
+function lineJudge(E,opts){opts=opts||{};const {F}=load();const out={lines:0,hits:0,bad:[],chases:0,pins:0,badChase:[],badPin:[]};
   for(const k of Object.keys(F.facts)){const f=F.facts[k];if(f.why!=='P'||!f.pv||!f.pv.length)continue;const fen=k+' 0 1';let rows;try{rows=E.explainLine(fen,f.pv,4);}catch(e){continue;}out.lines++;
-    let g=E.fromFEN(fen);const ms=[];for(const u of f.pv){const m=E.uciToMove(g,u);if(!m)break;ms.push(m);g=E.makeMove(g,m);}
+    let g=E.fromFEN(fen);const ms=[],gs=[g];for(const u of f.pv){const m=E.uciToMove(g,u);if(!m)break;ms.push(m);g=E.makeMove(g,m);gs.push(g);}
+    (rows||[]).forEach((o,i)=>{const cm=/\bchases the (\w+) off ([a-h][1-8])/.exec(o.why||'');if(cm){out.chases++;if(!chaseHeld(ms,i,cm[2]))out.badChase.push({fen,row:i,san:o.san,why:o.why});}
+      const pm=/\bpins the (\w+) to the (\w+)/.exec(o.why||'');if(pm){out.pins++;if(!pinHeld(E,gs,ms,i,pm[1],pm[2]))out.badPin.push({fen,row:i,san:o.san,why:o.why});}});
     (rows||[]).forEach((o,i)=>{const m=/\bhits the (\w+) on ([a-h][1-8])/.exec(o.why||'');if(!m)return;out.hits++;const r=8-(+m[2][1]),c='abcdefgh'.indexOf(m[2][0]);
       if(!ms.slice(i+1).some(x=>(x.fr===r&&x.fc===c)||(x.tr===r&&x.tc===c)))out.bad.push({fen,row:i,san:o.san,why:o.why});});}
   return out;}

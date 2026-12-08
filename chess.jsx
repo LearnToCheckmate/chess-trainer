@@ -1966,6 +1966,23 @@ function explainLine(fen,pv,k,no0){
       const gic=gistInContext(gi,g,m,prevL,nx?{move:nx}:null);   // HEX-R-03's context rules, the line's own previous and next move: takes back, trades, no chase of a piece taken next
       let gist0=(gic[0]&&!(takenBack&&/^chases\b/.test(gic[0])))?gic[0]:'';
       {const hm=/^hits the \w+ on ([a-h][1-8])$/.exec(gist0);if(hm&&!lineTouches(hm[1]))gist0='';}   /* #555 B2: the gist's own hit, the same engine-line rule */
+      /* #555 B2 part 6 (the same job, steps 3 and 4; the previous seat's hand-off (2)): 'chases' and 'pins' read the board alone too. Over
+         his 40 games' depth-18 lines, 'chases the X off sq' was said where the line never moves that piece (it is taken, or left standing),
+         and 'pins the X to the Y' where the line never wins either piece. Each is now said only where THIS engine line bears it out:
+         a chase only when the first later move of the line that touches sq moves the piece OFF it; a pin only when a later move of the
+         mover's side takes the pinned piece or the one behind it, before either steps away. Otherwise the gist is not said here (a hit
+         the line follows up is still said by the 'hits' reading below). */
+      {const cm=/^chases the \w+ off ([a-h][1-8])$/.exec(gist0);
+        if(cm){const cr=8-(+cm[1][1]),cc=FILES.indexOf(cm[1][0]);let ok=false;try{let gq=makeMove(g,m);
+          for(let j=i+1;j<(pv||[]).length;j++){const mj=uciToMove(gq,pv[j]);if(!mj)break;if(mj.fr===cr&&mj.fc===cc){ok=true;break;}if(mj.tr===cr&&mj.tc===cc)break;gq=makeMove(gq,mj);}}catch(e){}
+          if(!ok)gist0='';}}
+      {const pm=/^pins the (\w+) to the (\w+)$/.exec(gist0);
+        if(pm&&pc){let ok=false;try{const rays=pc.t==='b'?[[-1,-1],[-1,1],[1,-1],[1,1]]:pc.t==='r'?[[-1,0],[1,0],[0,-1],[0,1]]:[[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]];
+          let P=null,B=null;for(const [dr,dc] of rays){let r=m.tr+dr,c=m.tc+dc,f=null;while(inB(r,c)){const q=nb[r][c];if(q){if(q.c===me)break;if(!f)f=[r,c];else{if(PNAME[nb[f[0]][f[1]].t]===pm[1]&&PNAME[q.t]===pm[2]){P=f;B=[r,c];}break;}}r+=dr;c+=dc;}if(P)break;}
+          if(P){let gq=makeMove(g,m);for(let j=i+1;j<(pv||[]).length;j++){const mj=uciToMove(gq,pv[j]);if(!mj)break;
+            const onP=mj.tr===P[0]&&mj.tc===P[1],onB=mj.tr===B[0]&&mj.tc===B[1];if((onP||onB)&&gq.turn===me){ok=true;break;}
+            if((mj.fr===P[0]&&mj.fc===P[1])||(mj.fr===B[0]&&mj.fc===B[1]))break;gq=makeMove(gq,mj);}}}catch(e){}
+          if(!ok)gist0='';}}
       const takes=capP&&!/^(takes back|wins|captures|trades|gives up|exchanges)\b|\btakes the \w+ on\b/.test(gist0)?('takes the '+PNAME[capP.t]+' on '+rc2sq(m.tr,m.tc)):'';
       if(mo.indexOf('mate')>=0)why='mates';
       else if(m.promo)why=(m.promo==='q'?'queens':'promotes')+(mo.indexOf('check')>=0?', with check':'');

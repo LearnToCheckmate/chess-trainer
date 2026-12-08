@@ -28,6 +28,9 @@
 //  TC-R570h every row with facts got a sheet: the walk built a.fx for every ply (the sheet is not silently missing).
 //  TC-R570j (part 4) the line cards (explainLine, 4 rows) over the engine line of every position of his games: a 'hits the X on sq' idea only
 //           where a later move of that line takes on sq or moves the piece off it (407 of 1279 were not, before; '30.Re1 hits the pawn on e6').
+//  TC-R570k (part 6) the line cards' 'chases the X off sq' only where the line then moves that piece off sq (before anything takes it there),
+//           and 'pins the X to the Y' only where the pinning side later takes the pinned piece or the one behind it (50 of 397 chases and
+//           156 of 201 pins were not, before, measured on 9bbba6c6's chess.jsx).
 //  TC-R570i (part 3) the move's own gist says 'It wins the X' only where the move with the engine's reply line nets a pawn or more; a capture
 //           the line answers is said 'It takes the X' (22 of his 1839 good-move lines said 'wins' for a trade before).
 // CT_G318_GAMES=n walks the first n games only and SAYS so (a probe); gates.sh never sets it.
@@ -78,5 +81,8 @@ L.run(async()=>{
   const gw=by(/^gist-wins-not-won$/);const gwAll=w.rows.filter(r=>/\bIt (?:wins|takes) (?:the|a|your|their|White’s|Black’s) (?:pawn|knight|bishop|rook|queen)\b/.test(r.line));
   L.say(gwAll.length>0&&gw.length===0,'TC-R570i every "It wins the X" a move\'s own line says is won along the engine\'s line, a trade is said "takes" ('+gw.length+' of '+gwAll.length+' capture lines say wins for a trade)',show(gw));
   // j. #555 B2 part 4: the line cards' ideas - a 'hits the X' row only where the engine line follows the hit up
-  if(!NG){const LJ=T.lineJudge(E);L.say(LJ.lines>2000&&LJ.hits>0&&LJ.bad.length===0,'TC-R570j every line-card idea "hits the X on sq" over the engine lines of his positions is followed up by that line ('+LJ.bad.length+' of '+LJ.hits+' hits in '+LJ.lines+' lines are not)',LJ.bad.slice(0,5));}
+  if(!NG){const LJ=T.lineJudge(E);L.say(LJ.lines>2000&&LJ.hits>0&&LJ.bad.length===0,'TC-R570j every line-card idea "hits the X on sq" over the engine lines of his positions is followed up by that line ('+LJ.bad.length+' of '+LJ.hits+' hits in '+LJ.lines+' lines are not)',LJ.bad.slice(0,5));
+    // k. #555 B2 part 6: the line cards' 'chases' and 'pins' ideas, the same engine-line rule
+    L.say(LJ.chases>0&&LJ.badChase.length===0,'TC-R570k every line-card idea "chases the X off sq" is borne out by that line: the piece leaves sq before anything takes it there ('+LJ.badChase.length+' of '+LJ.chases+' chases are not)',LJ.badChase.slice(0,5));
+    L.say(LJ.pins>0&&LJ.badPin.length===0,'TC-R570k every line-card idea "pins the X to the Y" is borne out by that line: the pinning side later takes the pinned piece or the one behind it ('+LJ.badPin.length+' of '+LJ.pins+' pins are not)',LJ.badPin.slice(0,5));}
 });
