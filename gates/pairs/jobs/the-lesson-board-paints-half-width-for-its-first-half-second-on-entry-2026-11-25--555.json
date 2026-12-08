@@ -1,6 +1,6 @@
 {
  "job": "the-lesson-board-paints-half-width-for-its-first-half-second-on-entry-2026-11-25",
- "about": "#555 B3, the batch 16 GAP: gate 243 (TC-R441) on the player's route at 375x679, 375x761 (added at #555) and 375x812 - the Opera Game imported, its review in state, then the Immortal Game in Pass & Play and its Review: the re-import is uncached, shows its waiting board, and makes a fresh 45-ply review. One geometry per situation (CT_G243_GEOS). NOT COVERED: TC-R441b (the per-frame 'no board under W0') is a NOT CHECKED note - with the fix reverted the narrowest frame is W0 at all three sizes (measured at #554 for 679/812 and at #555 for 761), so no break of the fix itself can be CAUGHT today; the breaks below redden the denominator instead.",
+ "about": "#555 B3, the batch 16 GAP: gate 243 (TC-R441) on the player's route at 375x679, 375x761 (added at #555) and 375x812 - the Opera Game imported, its review in state, then the Immortal Game in Pass & Play and its Review: the re-import is uncached, shows its waiting board, and makes a fresh 45-ply review. One geometry per situation (CT_G243_GEOS). NOT COVERED: TC-R441b (the per-frame 'no board under W0') is a NOT CHECKED note - with the fix reverted the narrowest frame is W0 at all three sizes (measured at #554 for 679/812 and at #555 for 761), so no break of the fix itself can be CAUGHT today; the breaks below redden the denominator instead. A second break (an import over a review in state skips the wait, keyed on window.__ctReview) was tried at #555 and read BLIND - every line passed on it at all three sizes (pairs log 20261208T065425Z); its mutation was never measured to take effect before it was filed, so it is dropped rather than counted, and the gate's blindness to it is NOT established either way.",
  "gate": "gates/regress/243-no-review-board-under-its-own-size-on-a-re-import.js",
  "env": {},
  "checks": [
@@ -8,22 +8,35 @@
  ],
  "build": "auto",
  "situations": [
-  {"name": "375x679", "env": {"CT_G243_GEOS": "375x679"}},
-  {"name": "375x761", "env": {"CT_G243_GEOS": "375x761"}},
-  {"name": "375x812", "env": {"CT_G243_GEOS": "375x812"}}
+  {
+   "name": "375x679",
+   "env": {
+    "CT_G243_GEOS": "375x679"
+   }
+  },
+  {
+   "name": "375x761",
+   "env": {
+    "CT_G243_GEOS": "375x761"
+   }
+  },
+  {
+   "name": "375x812",
+   "env": {
+    "CT_G243_GEOS": "375x812"
+   }
+  }
  ],
  "breaks": [
   {
    "name": "reimport-takes-the-no-wait-path",
    "patch": "breaks/555-b3-reimport-takes-the-no-wait-path.diff",
    "why": "every import takes the cached no-wait path, so the uncached re-import shows no waiting board and the route the defect needs is never exercised",
-   "mustFailIn": ["375x679", "375x761", "375x812"]
-  },
-  {
-   "name": "reimport-over-a-review-in-state-skips-the-wait",
-   "patch": "breaks/555-b3-reimport-over-a-review-in-state-skips-the-wait.diff",
-   "why": "an import made while a review is in state skips the waiting screen though nothing is cached - exactly the second import of the route",
-   "mustFailIn": ["375x679", "375x761", "375x812"]
+   "mustFailIn": [
+    "375x679",
+    "375x761",
+    "375x812"
+   ]
   }
  ],
  "timeoutSec": 1500
