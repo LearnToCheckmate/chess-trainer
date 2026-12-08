@@ -3,7 +3,7 @@ index 09d0da17..d1b96576 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -12657,18 +12657,6 @@ function AppMain(){
-     {at:88000,id:'RVW-7',l:'Turn the phone sideways now: the sentence under the board shows both lines whole',fn:()=>setPly(13)},
+     {at:88000,id:'RVW-7',l:'Turn the phone sideways now: the sentence under the board shows both lines whole. Upright it is in the grade sheet, behind the why chip',fn:()=>setPly(13)},
      {at:97000,id:'RVW-8',l:'End of card',fn:()=>{const w=window.__ctRvwGradeWas;if(w!=null){window.__ctRvwGradeWas=null;setRevGradeOpen(w===1);}}},
     ], h:100000},
 -  {id:"LST",c:"The Review list with your games: seven checks",l:"6 · LST · The Review list with your own games: seven checks, one after another", n:"Use your own phone with your games in it. Press play and screen-record. It shows the Review list (the page scrolls as one), a game card's depth button, the blue buttons, the Filter with Result and Time control chips and the count, the line at the foot of the list, and your newest game's review with each player's flag. The bar at the top names each check as it plays.",

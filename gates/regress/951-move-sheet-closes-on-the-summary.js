@@ -27,19 +27,19 @@ async function one(G){
       }catch(e){}
     }
   }
-  L.say(ok&&ply>0,'TC-951a PRECONDITION '+tag+': the move screen was reached and the "more about this move" sheet opened on a tap ('+ply+')',{ok,ply});
+  L.say(ok&&ply>0,tag+' TC-951a PRECONDITION : the move screen was reached and the "more about this move" sheet opened on a tap ('+ply+')',{ok,ply});
   if(ply>0){
     const sheetTxt=await b.text('[data-ct="rev-why-sheet"]');
-    L.say(/Tap to close\./.test(sheetTxt||''),'TC-951b '+tag+': the sheet that is open is the one with "Tap to close." ("'+String(sheetTxt||'').slice(0,60)+'")',{sheetTxt});
+    L.say(/Tap to close\./.test(sheetTxt||''),tag+' TC-951b : the sheet that is open is the one with "Tap to close." ("'+String(sheetTxt||'').slice(0,60)+'")',{sheetTxt});
     // back to the summary: the sheet, being fixed, may be above the back arrow, so go by the app's own state through the button if it is reachable, else a DOM click
     let reached=false;
     try{await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-back"]');if(e)e.click();});await b.settle(600);reached=await vis(b,'[data-ct="rev-summary"]');}catch(e){}
     const after=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-why-sheet"]');const g=document.querySelector('[data-ct="rev-grade-sheet"]');const r=s?s.getBoundingClientRect():null;return {sheet:!!s,sheetW:r?Math.round(r.width):0,grade:!!g};});
-    L.say(reached,'TC-951c '+tag+': the back arrow from the move screen shows the review summary',{reached});
-    L.say(reached&&!after.sheet,'TC-951d '+tag+': no "more about this move" sheet is left over the summary ('+(after.sheet?'sheet still drawn, '+after.sheetW+'px wide':'none')+')',after);
-    L.say(reached&&!after.grade,'TC-951e '+tag+': no grade sheet is left over the summary ('+after.grade+')',after);
+    L.say(reached,tag+' TC-951c : the back arrow from the move screen shows the review summary',{reached});
+    L.say(reached&&!after.sheet,tag+' TC-951d : no "more about this move" sheet is left over the summary ('+(after.sheet?'sheet still drawn, '+after.sheetW+'px wide':'none')+')',after);
+    L.say(reached&&!after.grade,tag+' TC-951e : no grade sheet is left over the summary ('+after.grade+')',after);
   }
-  L.say(b.errs.length===0,'TC-951f '+tag+': no console errors',{errs:b.errs.slice(0,2)});
+  L.say(b.errs.length===0,tag+' TC-951f : no console errors',{errs:b.errs.slice(0,2)});
   await b.close();
 }
 L.run(async()=>{const geos=(process.env.CT_951_GEOS||'kunal761,se,land').split(',');for(const g of geos){const G=GEO[g];if(!G)throw new Error('unknown geometry '+g);await one(G);}},'951-move-sheet-closes-on-the-summary');

@@ -1,0 +1,41 @@
+{
+ "job": "the-finished-games-line-card-box-could-show-the-result-2026-12-04",
+ "about": "#555 B3. Gate 306 TC-R538g/g2 at its geometries: at the Opera Game's last ply (a mate) the cards box says 'Checkmate. White wins, 1-0' and the line fits the screen. NOT COVERED: stalemate, a black win, and games ended by resignation or the clock (their last position has legal moves, so the box shows lines, as before).",
+ "gate": "gates/regress/306-review-best-three-lines-as-cards-q19c.js",
+ "env": {},
+ "checks": [
+  "TC-R538g2? "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "TC-R538g2? kunal761:"
+  },
+  {
+   "name": "320x568",
+   "match": "TC-R538g2? se:"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "old-words",
+   "patch": "breaks/555-finished-game-box-keeps-the-old-words.diff",
+   "why": "the tree before: the box says 'No moves here: the game is over.'",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "wrong-winner",
+   "patch": "breaks/555-finished-game-box-names-the-wrong-winner.diff",
+   "why": "the result names the side that was mated as the winner",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}

@@ -185,19 +185,24 @@ L.run(async()=>{
     let rvOk=true;try{await P.tapBtn(b,/^Review$/,500);await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(800);}catch(e){rvOk=false;}
     const sm=await b.text('[data-ct="rev-coach"]');
     L.say(rvOk&&sm==='Coach game · 1 note',T('h')+'Review opens the game and its summary says it is a coach game with one note ("'+sm+'")',{rvOk,sm});
-    let why1=null,why2=null,why3=null,Br1=null,Br2=null,Br3=null,sheetTxt=null;
+    let why1=null,why2=null,why3=null,Br1=null,Br2=null,Br3=null,sheetTxt=null,dot1=null,dot2=null,dot3=null;
+    /* #555 jobs/a-dot-on-the-why-chip-at-a-move-with-his-coach-note: the dot is measured on the chip's own box, painted, small, and only where a note is */
+    const dotAt=(b)=>b.page.evaluate(()=>{const c=document.querySelector('[data-ct="rev-why-chip"]'),d=document.querySelector('[data-ct="rev-why-dot"]');const cr=c?c.getBoundingClientRect():null,dr=d?d.getBoundingClientRect():null;return {chip:!!c&&getComputedStyle(c).visibility!=='hidden',dots:document.querySelectorAll('[data-ct="rev-why-dot"]').length,inChip:!!(d&&c&&c.contains(d)),w:dr?Math.round(dr.width*10)/10:0,inside:!!(cr&&dr&&dr.left>=cr.left-0.5&&dr.right<=cr.right+0.5&&dr.top>=cr.top-0.5&&dr.bottom<=cr.bottom+0.5),vp:!!(dr&&dr.left>=0&&dr.right<=innerWidth&&dr.top>=0&&dr.bottom<=innerHeight)};});
     /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19) */
     let gs170=null;
-    try{await R.startReview(b);await R.goPly(b,1);gs170=await gsOpen(R,b);why1=await b.text('[data-ct="rev-why-txt"]');Br1=await b.board();
+    try{await R.startReview(b);await R.goPly(b,1);dot1=await dotAt(b);gs170=await gsOpen(R,b);why1=await b.text('[data-ct="rev-why-txt"]');Br1=await b.board();
       await tap(b,'[data-ct="rev-why-txt"]',450);sheetTxt=await b.text('[data-ct="rev-why-sheet"]');if(sheetTxt!=null)await tap(b,'[data-ct="rev-why-sheet"]',350);
-      await R.goPly(b,2);why2=await b.text('[data-ct="rev-why-txt"]');Br2=await b.board();
-      await R.goPly(b,3);why3=await b.text('[data-ct="rev-why-txt"]');Br3=await b.board();}catch(e){why1=why1||('ERR '+e.message);}
+      await R.goPly(b,2);why2=await b.text('[data-ct="rev-why-txt"]');Br2=await b.board();dot2=await dotAt(b);
+      await R.goPly(b,3);why3=await b.text('[data-ct="rev-why-txt"]');Br3=await b.board();dot3=await dotAt(b);}catch(e){why1=why1||('ERR '+e.message);}
     L.say(gs170!==false,T('h')+'PRECONDITION the grade sheet holding the explanation is open where q19 C draws it there ('+gs170+')',{gs170});
     L.say(!!why1&&why1.indexOf('📝 '+NOTE1)===0,T('h')+'at move 1 the explanation in the grade sheet behind the why chip (q19 C, 65bdd101) leads with its note ("'+why1+'")',{why1});
     /* under q19 C the grade sheet shows the explanation whole, so 'a tap opens the whole of it' is met by the line itself holding the whole note */
     L.say((!!sheetTxt&&sheetTxt.indexOf(NOTE1)>=0)||(gs170===true&&!!why1&&why1.indexOf(NOTE1)>=0),T('h')+'and a tap opens the whole of it ("'+String(sheetTxt||'').slice(0,90)+'")',{sheetTxt});
     L.say(why2!=null&&why2.indexOf('📝')<0&&why2.indexOf(NOTE1)<0,T('h')+'move 2 has no note and shows none ("'+why2+'")',{why2});
     L.say(!!why3&&/^Before this move a hint was asked for, a move was taken back and the engine's view was opened\./.test(why3),T('h')+'move 3 says what was asked for before it ("'+why3+'")',{why3});
+    L.say(!!dot1&&dot1.chip&&dot1.dots===1&&dot1.inChip&&dot1.inside&&dot1.vp&&dot1.w>=5&&dot1.w<=10,T('h')+'move 1 has his coach note, so the why chip carries one small dot, painted inside the chip and the screen ('+JSON.stringify(dot1)+')',{dot1});
+    L.say(!!dot2&&dot2.chip&&dot2.dots===0,T('h')+'move 2 has no note and its why chip has no dot ('+JSON.stringify(dot2)+')',{dot2});
+    L.say(!!dot3&&dot3.chip&&dot3.dots===0,T('h')+'move 3 only records what was asked for (a hint, a takeback, the engine\'s view), which is not a note, and its why chip has no dot ('+JSON.stringify(dot3)+')',{dot3});
     L.say(near(Br1,Br2)&&near(Br1,Br3),T('h')+'the Review board is in one place with a note, without one and with the requests ('+br(Br1)+', '+br(Br2)+', '+br(Br3)+')',{Br1,Br2,Br3});
     // ── i. and again from More > Saved coach games     ──────────────────────────────────────────────────────────────────────────────
     await P.states['setup'](b);await P.pickBot(b,'Pip');await P.tapStart(b,900);await b.settle(400);await more(b);

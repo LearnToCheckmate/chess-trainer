@@ -28,7 +28,12 @@ const fs = require('fs');
 // a word boundary each side, 'c' then 'm' or 'n' - no English word starts 'cm' or 'cn' - so a reworded assertion and a
 // fixed fixture id such as 'cdev2own' still compare as they did. When the timestamp reaches 'o', widen the class.
 const RANDID = /\bc[mn][a-z0-9]{7}\b/g;
-const norm = (l) => l.replace(/\s{2,}[\[{].*$/, '').replace(RANDID, '<id>').replace(/-?\d+(?:\.\d+)?/g, '#').replace(/\s+$/, '');
+// A MONTH NAME BEFORE A NUMBER AND AM/PM AFTER A TIME [#555; jobs/suite-compare-reads-a-month-name-or-am-pm-as-a-difference-2026-12-04]:
+// gate 170 prints the coach game's date ('Nov 24' vs 'Dec 8') and gate 176 'Checked 9:41 AM' vs 'PM', and both read as a different word
+// once the digits were blanked. Only a month name directly followed by a number, and AM/PM directly after a h:mm time, are blanked: a
+// real word beside them still compares as it did (no month name or AM/PM alone, with no number, is touched).
+const MONTH = /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)(?:[a-z]*)\.?(?=\s+#)/g;
+const norm = (l) => l.replace(/\s{2,}[\[{].*$/, '').replace(RANDID, '<id>').replace(/-?\d+(?:\.\d+)?/g, '#').replace(MONTH, '<month>').replace(/(#:#)\s?[AaPp][Mm]\b/g, '$1 <ampm>').replace(/\s+$/, '');
 function parse(text) {
   const L = text.split('\n');
   const h = (L[0] || '').match(/md5 ([0-9a-f]{12})/);
@@ -192,6 +197,13 @@ function selftest() {
   const rw = compare(idl('cmwr2p14u'), log('aaaaaaaaaaaa', [A[0], sec('11-b', ['PASS b two', "PASS kunal761 TC-R252c device 2's next backup carries ONE game (2: cmwrhtstm, cdev2own)  [[]]"])]));
   t(rw.rc === 1 && rw.lines.some((l) => /DIFFERENT 11-b: only/.test(l)), 'S24 a real wording difference beside a random id is still DIFFERENT');
   t(compare(idl('cmwr2p14u'), log('aaaaaaaaaaaa', [A[0], sec('11-b', ['PASS b two', "PASS kunal761 TC-R252c device 2's next backup carries both games (2: cmwrhtstm, cother1own)  [[]]"])])).rc === 1, 'S25 a fixed fixture id that changes in its letters (cdev2own -> cother1own) is still DIFFERENT: letters other than the random id are not blanked');
+  // month names and AM/PM (job suite-compare-reads-a-month-name-or-am-pm-as-a-difference)
+  const ml = (txt) => log('aaaaaaaaaaaa', [A[0], sec('11-b', ['PASS b two', 'PASS ' + txt])]);
+  t(compare(ml('coach game of Nov 24 2026 saved'), ml('coach game of Dec 8 2026 saved')).rc === 0, 'S26 lines differing only in a month name before a number (Nov 24 / Dec 8) compare SAME');
+  t(compare(ml('Checked 9:41 AM today'), ml('Checked 1:05 PM today')).rc === 0, 'S27 lines differing only in AM/PM after a time compare SAME');
+  t(compare(ml('coach game of Nov 24 saved'), ml('coach game of Dec 8 kept')).rc === 1, 'S28 a real word beside the date still compares DIFFERENT');
+  t(compare(ml('Checked 9:41 AM today'), ml('Checked 9:41 AM tonight')).rc === 1, 'S29 a real word after a time still compares DIFFERENT');
+  t(compare(ml('the Nov board'), ml('the Dec board')).rc === 1, 'S30 a month name with no number after it is a word and is still DIFFERENT');
   console.log('suite-compare selftest: ' + ok + ' ok / ' + fail + ' FAIL');
   return fail ? 1 : 0;
 }

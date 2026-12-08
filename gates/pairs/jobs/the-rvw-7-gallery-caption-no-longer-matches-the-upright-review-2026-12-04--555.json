@@ -1,0 +1,34 @@
+{
+ "job": "the-rvw-7-gallery-caption-no-longer-matches-the-upright-review-2026-12-04",
+ "about": "#555 B3. Gate 250's RVW card at kunal761 and 320x568 (CT_G250_CARDS=RVW): RVW-7's caption says the sentence is under the board sideways and in the grade sheet behind the why chip upright. NOT COVERED: RVW-3's caption and that the sentence really is where the caption says at each orientation.",
+ "gate": "gates/regress/250-gallery-look-cards-play-to-their-end.js",
+ "env": {
+  "CT_G250_CARDS": "RVW"
+ },
+ "checks": [
+  "TC-GL-021 RVW-7 "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^375x761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^320x568 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "caption-says-sideways-only",
+   "patch": "breaks/555-rvw7-caption-says-sideways-only.diff",
+   "why": "the tree before: the caption speaks only of the sideways layout",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}

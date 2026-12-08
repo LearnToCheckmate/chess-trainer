@@ -80,8 +80,9 @@ L.run(async()=>{
     // g [#554 item 63, seat B5]: at the game's last ply (the mate) there are no lines, and the cards must SAY so within a short wait - never sit
     // on 'the engine is finding it'. On 945a1c05 the reading stayed null there and the three placeholder cards read pending for ever.
     let g0=null,gN=0,seen=[];try{const N=await R.goPly(b,999);for(let i=0;i<20;i++){await b.page.waitForTimeout(250);g0=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-lines"]');const n=document.querySelector('[data-ct="rev-lines-none"]');
-        return {state:e?e.getAttribute('data-state'):null,none:n?(n.innerText||'').trim():null,cards:document.querySelectorAll('[data-ct="rev-line-card"]').length};});seen.push(g0.state);if(g0.state==='none')break;}gN=N;}catch(e){L.note(geo+' last ply: '+String(e).slice(0,120));}
-    L.say(!!g0&&g0.state==='none'&&g0.none==='No moves here: the game is over.'&&g0.cards===0,'TC-R538g '+geo+': at the last ply (a mate) the cards say "No moves here: the game is over." within 5 s and no card waits on the engine ('+(g0&&g0.state)+', "'+(g0&&g0.none)+'", '+(g0&&g0.cards)+' cards)',{states:seen,plies:gN});
+        return {state:e?e.getAttribute('data-state'):null,none:n?(n.innerText||'').trim():null,fits:!n||(n.scrollWidth<=n.clientWidth+1&&n.getBoundingClientRect().right<=innerWidth&&n.getBoundingClientRect().left>=0),cards:document.querySelectorAll('[data-ct="rev-line-card"]').length};});seen.push(g0.state);if(g0.state==='none')break;}gN=N;}catch(e){L.note(geo+' last ply: '+String(e).slice(0,120));}
+    L.say(!!g0&&g0.none!=null&&g0.fits===true,'TC-R538g2 '+geo+': and the result line is whole inside the screen, cut by nothing ('+(g0&&g0.fits)+')',{g0});
+    L.say(!!g0&&g0.state==='none'&&g0.none==='Checkmate. White wins, 1-0'&&g0.cards===0,'TC-R538g '+geo+': at the last ply (a mate) the cards box gives the result and how the game ended ("Checkmate. White wins, 1-0", his pick A on question 140, #555; it read "No moves here: the game is over.") within 5 s and no card waits on the engine ('+(g0&&g0.state)+', "'+(g0&&g0.none)+'", '+(g0&&g0.cards)+' cards)',{states:seen,plies:gN});
     L.say(b.errs.length===0,'TC-R538f '+geo+': zero app errors',b.errs.slice(0,3));
     await b.close();
   }

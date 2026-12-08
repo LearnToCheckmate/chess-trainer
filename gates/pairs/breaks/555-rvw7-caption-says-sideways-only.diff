@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index e882b9b1..aaf5f536 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12709,7 +12709,7 @@ function AppMain(){
+     {at:66000,id:'RVW-4',l:'Next tapped: one move on, never the star',fn:()=>_dom('[aria-label="Next move"]')},
+     {at:72000,id:'RVW-5',l:'The engine line on: its moves come in within a second or two',fn:()=>{setEngOn(true);setPly(19);}},
+     {at:80000,id:'RVW-6',l:'Engine line off, the analysis board, then Exit: the engine line stays off',fn:()=>{setEngOn(false);setTimeout(()=>_dom('[data-ct="rev-fab"]'),600);setTimeout(()=>_dom('button','✕ Exit analysis'),4000);}},
+-    {at:88000,id:'RVW-7',l:'Turn the phone sideways now: the sentence under the board shows both lines whole. Upright it is in the grade sheet, behind the why chip',fn:()=>setPly(13)},
++    {at:88000,id:'RVW-7',l:'Turn the phone sideways now: the sentence under the board shows both lines whole',fn:()=>setPly(13)},
+     {at:97000,id:'RVW-8',l:'End of card',fn:()=>{const w=window.__ctRvwGradeWas;if(w!=null){window.__ctRvwGradeWas=null;setRevGradeOpen(w===1);}}},
+    ], h:100000},
+   {id:"LST",c:"The Review list with your games: seven checks",l:"6 · LST · The Review list with your own games: seven checks, one after another", n:"Use your own phone with your games in it. Press play and screen-record. It shows the Review list (the page scrolls as one), a game card's depth button, the blue buttons, the Filter with Result and Time control chips and the count, the line at the foot of the list, and your newest game's review with each player's flag. The bar at the top names each check as it plays.",

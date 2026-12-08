@@ -76,7 +76,7 @@ const CARDS=[
   {id:'RVW-4',w:/Next tapped: one move on, never the star/,chk:q('[data-ct="rev-why-txt"]')},
   {id:'RVW-5',w:/The engine line on: its moves come in/,chk:q('[data-ct="rev-engline"]')},
   {id:'RVW-6',w:/Engine line off, the analysis board, then Exit: the engine line stays off/,chk:`(()=>{${vis}return ![...document.querySelectorAll('[data-ct="rev-engline"]')].some(vis)&&![...document.querySelectorAll('button')].some(b=>(b.innerText||'').trim()==='\\u2715 Exit analysis');})()`,mode:'last'},
-  {id:'RVW-7',w:/sideways now: the sentence under the board shows both lines whole/,chk:q('[data-ct="rev-why-txt"]')},
+  {id:'RVW-7',w:/sideways now: the sentence under the board shows both lines whole\. Upright it is in the grade sheet, behind the why chip/,chk:q('[data-ct="rev-why-txt"]')},
   {id:'RVW-8',w:/^End of card$/,end:true},
  ]},
  {id:'LST',n:6,h:60000,steps:[

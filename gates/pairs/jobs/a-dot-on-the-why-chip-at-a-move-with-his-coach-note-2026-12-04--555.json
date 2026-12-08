@@ -1,0 +1,50 @@
+{
+ "job": "a-dot-on-the-why-chip-at-a-move-with-his-coach-note-2026-12-04",
+ "about": "#555 B3. Gate 170 at kunal761 and 320x568 (its two geometries; sideways is not in gate 170 and is measured by hand in the shots): the dot is on the why chip at the move with his coach note and nowhere else; a move that only records a hint, a takeback or the engine's view has none. NOT COVERED: sideways 761x375, and the dot's colour.",
+ "gate": "gates/regress/170-coach-mode.js",
+ "env": {},
+ "checks": [
+  "TC-R235h .*(has his coach note, so the why chip carries one small dot|has no note and its why chip has no dot|only records what was asked for)"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^se "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "dot-on-every-move",
+   "patch": "breaks/555-why-dot-on-every-move.diff",
+   "why": "the dot is drawn at any move with a grade, so moves 2 and 3 carry one",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "dot-on-a-hint-only-move",
+   "patch": "breaks/555-why-dot-on-a-hint-only-move.diff",
+   "why": "the dot follows any coach record, so move 3 (hint, takeback, engine view asked, no note) carries one",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "dot-never-drawn",
+   "patch": "breaks/555-why-dot-never-drawn.diff",
+   "why": "the dot is never painted, so his note is not signalled at move 1",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}

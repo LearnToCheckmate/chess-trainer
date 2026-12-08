@@ -1,0 +1,47 @@
+{
+ "job": "the-move-sheet-stays-open-over-the-review-summary-2026-12-04",
+ "about": "#555 B3. Gate 951 at kunal761, 320x568 and 761x375: open the 'more about this move' sheet on a move of the Opera Game, go back to the summary, and no sheet (nor grade sheet) may be left over it. NOT COVERED: leaving the move screen by any route but the back arrow, and the sheet at a move other than the first one that opens it.",
+ "gate": "gates/regress/951-move-sheet-closes-on-the-summary.js",
+ "env": {},
+ "checks": [
+  "TC-951[a-f] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761[ :]"
+  },
+  {
+   "name": "320x568",
+   "match": "^320x568[ :]"
+  },
+  {
+   "name": "761x375",
+   "match": "^761x375[ :]"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "sheet-stays-open-on-the-summary",
+   "patch": "breaks/555-move-sheet-stays-open-on-the-summary.diff",
+   "why": "the tree before: the effect that shuts the sheet is not told the screen changed, so it is still open over the summary",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "761x375"
+   ]
+  },
+  {
+   "name": "closes-only-on-entering-the-moves",
+   "patch": "breaks/555-move-sheet-closes-only-on-entering-the-moves.diff",
+   "why": "the sheet is shut when the move screen is ENTERED, not when it is left, so going back to the summary leaves it",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "761x375"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}
