@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool, so the app runs its POOLED Stockfish path; the assertions do not
 // depend on the engine (a puzzle is solved against its stored line).
-// gates/regress/318-puzzles-board-fills-at-larger-text.js - THE PUZZLES BOARD IS AS BIG AS HIS SCREEN ALLOWS AT A LARGER TEXT SIZE, AND A SOLVE DOES
+// gates/regress/320-puzzles-board-fills-at-larger-text.js - THE PUZZLES BOARD IS AS BIG AS HIS SCREEN ALLOWS AT A LARGER TEXT SIZE, AND A SOLVE DOES
 // NOT SHRINK IT. US-R555P / TC-R555a..f.
 //
 // WHY [#555 batch 16, seat B1; jobs/boards-are-narrower-than-his-screen-on-his-phone-puzzles-329-and-review-313-2026-12-04, the PUZZLES half; his
@@ -31,12 +31,12 @@
 //  e (TC-R555e) the next puzzle keeps it: width and top the same as on the first puzzle.
 //  f (TC-R555f) the board is the same over two settles, and zero app errors.
 // KNOW ITS LIMIT: rects in Chromium, not his iPhone; the closing evidence is his own Layout readout after the landing (the job's whatWouldCloseIt).
-// CT_G318_ONLY=<regex on 'cell'> runs only matching cells (a subset is never the whole gate).
+// CT_G320_ONLY=<regex on 'cell'> runs only matching cells (a subset is never the whole gate).
 // CONTROL-RECORD: c186c214 2026-12-08 total=106 red=23 scope=trial:e9b192d8b959 how=#555 B1: the tree before the fix (the run's head c186c214, #554's Puzzles layout) - TC-R555b/c/d red at 375x812 installed x1.5 (352, 332 solved), x1.75 (331, 319 solved) and x2 (312, 292 solved); kunal761 x1.5 (375 -> 371 on the solve), x1.75 (370 -> 342) and x2 (343 -> 323); se x1.75 (293 at 152.6 -> 320 at 122.6 on the solve: 'Solved' dropped the two-line goal's height); x1 cells and the denominators green. The fixed tree (8cb60b17, trial dd21c620eb5c, same code as 96c02c0e408c) reads 106/0
 const L=require('../lib');
 const TS=require('../drive/textscale');
 const Z=require('../drive/puzzles');
-const ONLY=process.env.CT_G318_ONLY?new RegExp(process.env.CT_G318_ONLY):null;
+const ONLY=process.env.CT_G320_ONLY?new RegExp(process.env.CT_G320_ONLY):null;
 const CELLS=[];
 for(const S of [1,1.5,1.75,2])CELLS.push({g:'installed',S,his:true});
 for(const S of [1,1.5,1.75,2])CELLS.push({g:'kunal761',S,his:true});
@@ -55,7 +55,7 @@ const rd=(b)=>b.page.evaluate(()=>{const gs=[...document.querySelectorAll('div')
   return {w:R(r.width),top:R(r.top),bottom:R(r.bottom),above:R(above),below:R(below),floor:R(floor),iw:innerWidth,solved:!!(hint&&hint.disabled),
     count:!!document.querySelector('[data-ct="pz-count"]'),root:[document.getElementById('root').scrollHeight,document.getElementById('root').clientHeight]};});
 async function launch(c){
-  const name='g318-'+c.g+'-'+c.S;let b;
+  const name='g320-'+c.g+'-'+c.S;let b;
   if(c.g==='installed'){
     b=await L.launch({geo:L.geoKey({w:375,h:761,safe:''}),screen:{w:375,h:812},name,store:{ct_pool:'1'}});
     await b.ctx.addInitScript(()=>{try{Object.defineProperty(Navigator.prototype,'standalone',{get(){return true;},configurable:true});}catch(e){}});
@@ -93,4 +93,4 @@ L.run(async()=>{
     if(m0b&&m2)L.say(Math.abs(m2.w-m0b.w)<=0.5&&Math.abs(m2.top-m0b.top)<=0.5,'TC-R555e '+tag+': the next puzzle keeps the board ('+m0b.w+' at '+m0b.top+' -> '+m2.w+' at '+m2.top+')',{m0b,m2});
     L.say(b.errs.length===0,'TC-R555f '+tag+' zero app errors',b.errs.slice(0,3));
     await b.close();}
-},'318-puzzles-board-fills-at-larger-text');
+},'320-puzzles-board-fills-at-larger-text');

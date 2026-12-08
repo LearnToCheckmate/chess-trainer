@@ -1,8 +1,8 @@
 {
  "job": "boards-are-narrower-than-his-screen-on-his-phone-puzzles-329-and-review-313-2026-12-04",
- "about": "Batch 16 seat B1 (#555), the PUZZLES half: on his phone as the installed app (375 page on the 812 shell, insets 51/31 late) with the text made larger by gates/drive/textscale.js, the Puzzles board is the screen's width (TC-R555c), takes the room it has (TC-R555b), does not move or shrink on a solve (TC-R555d) and keeps its size on the next puzzle (TC-R555e); plus kunal761 at x1.75. Gate 318, cells x1 (the precondition's base), x1.5 and x2 installed and kunal761 x1.75 (CT_G318_ONLY). NOT covered: the Review 313 half (line view; waits on his readout), real iOS Larger Text (no rig renders it; -webkit-text-size-adjust is computed and not applied by this Chromium), 320x568 and the other cells (run by the gate itself, not graded here).",
- "gate": "gates/regress/318-puzzles-board-fills-at-larger-text.js",
- "env": {"CT_G318_ONLY": "^(375x812 installed text x(1|1\\.5|2)|kunal761 text x1\\.75)$"},
+ "about": "Batch 16 seat B1 (#555), the PUZZLES half: on his phone as the installed app (375 page on the 812 shell, insets 51/31 late) with the text made larger by gates/drive/textscale.js, the Puzzles board is the screen's width (TC-R555c), takes the room it has (TC-R555b), does not move or shrink on a solve (TC-R555d) and keeps its size on the next puzzle (TC-R555e); plus kunal761 at x1.75. Gate 320, cells x1 (the precondition's base), x1.5 and x2 installed and kunal761 x1.75 (CT_G320_ONLY). NOT covered: the Review 313 half (line view; waits on his readout), real iOS Larger Text (no rig renders it; -webkit-text-size-adjust is computed and not applied by this Chromium), 320x568 and the other cells (run by the gate itself, not graded here).",
+ "gate": "gates/regress/320-puzzles-board-fills-at-larger-text.js",
+ "env": {"CT_G320_ONLY": "^(375x812 installed text x(1|1\\.5|2)|kunal761 text x1\\.75)$"},
  "checks": ["TC-R555[b-e] "],
  "build": "auto",
  "situations": [
@@ -12,11 +12,11 @@
   {"name": "kunal761-x1.75", "match": "^TC-R555[b-e] kunal761 text x1\\.75[: ]"}
  ],
  "breaks": [
-  {"name": "a-tall-phone-never-folds", "patch": "breaks/318-a-tall-phone-never-folds.diff",
+  {"name": "a-tall-phone-never-folds", "patch": "breaks/320-a-tall-phone-never-folds.diff",
    "why": "pzShort is the old 'under 700 tall' alone, so a tall phone at a larger text size keeps the verdict slot, the chips and the count row and the board narrows to 352 / 312 (his 329)", "mustFailIn": ["installed-x1.5", "installed-x2"]},
-  {"name": "the-fold-waits-for-40px", "patch": "breaks/318-the-fold-waits-for-40px.diff",
+  {"name": "the-fold-waits-for-40px", "patch": "breaks/320-the-fold-waits-for-40px.diff",
    "why": "the fold's bound is 40 instead of 2, so at x1.5 (about 20px short) the tall layout stays and the board is narrower than the screen", "mustFailIn": ["installed-x1.5"]},
-  {"name": "solved-drops-the-goals-height", "patch": "breaks/318-solved-drops-the-goals-height.diff",
+  {"name": "solved-drops-the-goals-height", "patch": "breaks/320-solved-drops-the-goals-height.diff",
    "why": "'Solved' no longer keeps the height of the two-line goal it replaces, so on the short layout at x2 the board moves up on the solve", "mustFailIn": ["installed-x2"]}
  ],
  "timeoutSec": 1500
