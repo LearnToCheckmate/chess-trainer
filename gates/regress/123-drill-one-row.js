@@ -38,10 +38,13 @@ L.run(async()=>{
     const r=await b.page.evaluate((NAMES)=>{const bd=[...document.querySelectorAll('div')].filter(x=>/repeat\(8,/.test(x.style.gridTemplateColumns||'')).map(x=>x.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
       const c=NAMES.map(([n,g])=>{const e=g===null?document.querySelector('[data-ct="'+n+'"]'):[...document.querySelectorAll('button')].find(x=>x.getBoundingClientRect().width>0&&(x.getAttribute('aria-label')===n||(x.innerText||'').trim().startsWith(g)));if(!e||!(e.getBoundingClientRect().width>0))return {n,found:false};const q=e.getBoundingClientRect();
         const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return {n,found:true,top:Math.round(q.top*10)/10,h:Math.round(q.height*10)/10,w:Math.round(q.width*10)/10,on:q.top>=0&&q.bottom<=innerHeight,self:!!h&&(h===e||e.contains(h)),cut:e.scrollWidth>e.clientWidth+1};});
-      return {vw:innerWidth,board:bd?{w:Math.round(bd.width*100)/100,b:Math.round(bd.bottom)}:null,c};},NAMES);
+      return {vw:innerWidth,board:bd?{w:Math.round(bd.width*100)/100,b:Math.round(bd.bottom),t:Math.round(bd.top)}:null,c};},NAMES);
     L.say(ok&&!!r.board&&r.c.every(x=>x.found),'TC-R199 '+tag+' PRECONDITION the drill is open with its board and all five controls',r);
-    const tops=r.c.filter(x=>x.found).map(x=>x.top);
-    L.say(tops.length===5&&Math.max(...tops)-Math.min(...tops)<=1,'TC-R199a '+tag+' the five controls sit on ONE row (tops '+tops.join(', ')+')',r.c);
+    // RE-PINNED at #555 B3 (jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b), his q17 with his q13 A):
+    // upright, Previous and Next card moved to the TOP row either side of 'Card N of M', so the three helpers are one row under the board and
+    // Previous and Next are one row with each other above the board. Was: all five tops within 1px (the row under the board).
+    const tops=r.c.filter(x=>x.found).map(x=>x.top),ht=tops.slice(0,3),nt=tops.slice(3);
+    L.say(tops.length===5&&Math.max(...ht)-Math.min(...ht)<=1&&Math.abs(nt[0]-nt[1])<=1&&!!r.board&&nt[0]+44<=r.board.t+0.5&&ht[0]>=r.board.b-0.5,'TC-R199a '+tag+' the three helpers sit on ONE row under the board (tops '+ht.join(', ')+') and Previous and Next on one row above it, the top row (tops '+nt.join(', ')+')',r.c);
     L.say(r.c.every(x=>x.found&&x.h>=43.5&&x.on&&x.self&&!x.cut),'TC-R199b '+tag+' each is at least 44 tall, on screen, takes a tap at its centre, and no label is cut ('+r.c.map(x=>x.n+' '+x.w+'x'+x.h+(x.cut?' CUT':'')).join('; ')+')',r.c);
     const want=WANT[geo][d.k];
     L.say(!!r.board&&Math.abs(r.board.w-want)<=1,'TC-R199c '+tag+' the board is '+(r.board&&r.board.w)+' wide against '+want+(want>=r.vw-0.5?', edge to edge':' (fitted to height under a three-line goal)'),r.board);

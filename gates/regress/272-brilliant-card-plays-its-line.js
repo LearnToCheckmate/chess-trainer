@@ -24,7 +24,10 @@ const GG=[card('FT01'),card('FT02')];
 const LASKER=(E.BRIL_CLASSICS||[]).find(r=>r[0]==='lasker-thomas:11Qxh7');
 const LINE=LASKER?String(LASKER[5]).split(' '):[];
 const GEOS=(process.env.CT_G272_GEOS||'kunal761,se').split(',');
-const ORDER=['drill-prev','pz-line-back','drill-analyse','pz-line-play','drill-reset-solved','pz-line-fwd','drill-next'];
+// RE-PINNED at #555 B3 (jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b), his q17 with his q13 A):
+// upright, previous and next CARD moved to the top row either side of 'Card N of M', so the solved card's row is the five line controls; the card
+// arrows are read in the top row (TOPCT). Was seven with drill-prev and drill-next at the ends, and the counter read '\u2728 Famous games \u00b7 N of M'.
+const ORDER=['pz-line-back','drill-analyse','pz-line-play','drill-reset-solved','pz-line-fwd'];
 L.run(async()=>{
   L.say(LINE.length===14,'TC-R511 PRECONDITION the Lasker v Thomas card stores the game\'s 14 moves to mate ('+LINE.length+')');
   for(const geo of GEOS){
@@ -44,16 +47,16 @@ L.run(async()=>{
     const boardHtml=()=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];return g?g.innerHTML.length+':'+[...g.querySelectorAll('img,svg')].map(x=>{const q=x.getBoundingClientRect();return Math.round(q.left)+','+Math.round(q.top);}).join(';'):null;});
     const tap=async(ct)=>{try{await b.page.locator('[data-ct="'+ct+'"]').first().click({timeout:3000});await b.settle(450);return true;}catch(e){return false;}};
     const c0=ok?await box():null;
-    L.say(ok&&!!c0&&/^✨ Famous games · 1 of \d+/.test(c0.counter||''),geo+' TC-R511 PRECONDITION the King hunt deck is open on its first card ("'+(c0&&c0.counter)+'")');
+    L.say(ok&&!!c0&&/^Card 1 of \d+ ▾ ✨ Famous games$/.test(c0.counter||''),geo+' TC-R511 PRECONDITION the King hunt deck is open on its first card ("'+(c0&&c0.counter)+'")');
     const bd0=await b.board();const r0=await row();
     let solved=true;try{await b.move('h5','h7',0);await b.settle(2500);}catch(e){solved=false;}
     const bd1=await b.board();const r1=await row();const h1=await boardHtml();
     // a. one row, in his order, 44 tall, inside the screen; the board did not move
-    L.say(solved&&!!r1&&r1.line==='1'&&r1.btns.map(x=>x.ct).join(',')===ORDER.join(','),geo+' TC-R511a the solved card puts every control on ONE row, from the ends inwards: previous card, move back, analyze, PLAY, reset, move forward, next card ('+(r1&&r1.btns.map(x=>x.ct).join(', '))+')',r1&&r1.btns.map(x=>({ct:x.ct,x:Math.round(x.x),w:Math.round(x.w)})));
-    L.say(!!r1&&r1.btns.length===7&&r1.btns.every(x=>x.h>=43.5&&x.x>=-0.5&&x.r<=r1.vw+0.5&&Math.abs(x.t-r1.btns[0].t)<0.5),geo+' TC-R511a all seven are 44 tall, on one line, inside the screen (narrowest '+(r1&&Math.round(Math.min(...r1.btns.map(x=>x.w))))+' wide)');
+    L.say(solved&&!!r1&&r1.line==='1'&&r1.btns.map(x=>x.ct).join(',')===ORDER.join(','),geo+' TC-R511a the solved card puts every line control on ONE row, from the ends inwards: move back, analyze, PLAY, reset, move forward (the card arrows are in the top row) ('+(r1&&r1.btns.map(x=>x.ct).join(', '))+')',r1&&r1.btns.map(x=>({ct:x.ct,x:Math.round(x.x),w:Math.round(x.w)})));
+    L.say(!!r1&&r1.btns.length===5&&r1.btns.every(x=>x.h>=43.5&&x.x>=-0.5&&x.r<=r1.vw+0.5&&Math.abs(x.t-r1.btns[0].t)<0.5),geo+' TC-R511a all five are 44 tall, on one line, inside the screen (narrowest '+(r1&&Math.round(Math.min(...r1.btns.map(x=>x.w))))+' wide)');
     L.say(!!bd0&&!!bd1&&Math.abs(bd1.y-bd0.y)<0.5&&Math.abs(bd1.w-bd0.w)<0.5&&!!r0&&!!r1&&Math.abs(r1.h-r0.h)<0.5&&Math.abs(r1.t-r0.t)<0.5,geo+' TC-R511a nothing moved when the card was solved: the board ('+(bd0&&Math.round(bd0.y))+' -> '+(bd1&&Math.round(bd1.y))+') and the row ('+(r0&&Math.round(r0.h))+' -> '+(r1&&Math.round(r1.h))+' tall)',{bd0,bd1});
     // b. the symbols mean one thing: Play is the circled triangle (the only circle in the row); the card arrows are not the move arrows
-    const P=r1&&r1.btns.find(x=>x.ct==='pz-line-play'),CP=r1&&r1.btns.find(x=>x.ct==='drill-prev'),MB=r1&&r1.btns.find(x=>x.ct==='pz-line-back');
+    const P=r1&&r1.btns.find(x=>x.ct==='pz-line-play'),CP=await b.page.evaluate(()=>{const x=document.querySelector('[data-ct="pz-toprow"] [data-ct="drill-prev"]');return x?{svg:(x.querySelector('svg')||{}).outerHTML||''}:null;}),MB=r1&&r1.btns.find(x=>x.ct==='pz-line-back');
     L.say(!!P&&P.circle&&r1.btns.filter(x=>x.circle).length===1&&/^Play the line$/.test(P.label||''),geo+' TC-R511b Play is the solid triangle inside a circle, and the only circle on the row ("'+(P&&P.label)+'")');
     L.say(!!CP&&!!MB&&CP.svg!==MB.svg&&MB.dis===true,geo+' TC-R511b the card arrow and the move arrow are drawn differently, and move back is off at the start of the line');
     // c. a step plays one move on the board and names it; the line's moves are in the box, the one on the board marked; the explanation stays
@@ -77,7 +80,7 @@ L.run(async()=>{
     L.say(!!c5&&/^14 of 14: 18\.Kd2 is checkmate\.$/.test(c5.say||'')&&!!P3&&P3.label==='Play the line',geo+' TC-R511e it stops at the end of the line, on the mate ("'+(c5&&c5.say)+'"), and Play is back');
     // f. the next card arrow at the right end goes to the next card
     await tap('drill-next');await b.settle(1200);const c6=await box();
-    L.say(!!c6&&/^✨ Famous games · 2 of \d+/.test(c6.counter||''),geo+' TC-R511f the card arrow at the right end goes to the next card ("'+(c6&&c6.counter)+'")');
+    L.say(!!c6&&/^Card 2 of \d+ ▾ ✨ Famous games$/.test(c6.counter||''),geo+' TC-R511f the card arrow at the right end goes to the next card ("'+(c6&&c6.counter)+'")');
     L.say(b.errs.length===0,geo+' TC-R511f zero app errors',b.errs.slice(0,3));
     await b.close();
   }

@@ -57,7 +57,11 @@ const ROWS=[
   ['puzzle-short-top',b=>Z.states['train-step1'](b),[['Previous puzzle'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,'se'],
   ['puzzle-solved-short',b=>Z.states['train-solved'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Next move']],{step:['Previous move','Next move']},null,'se'],
   ['puzzle-solved-short-top',b=>Z.states['train-solved'](b),[['Previous puzzle'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,'se'],
-  ['drill',drill,[['Hint'],['Show move'],['Reset'],['Previous card'],['Next card']],{nav:['Previous card','Next card']},DSTORE],
+  // RE-KEYED [#555 B3; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b), his q17 with his q13 A]:
+  // upright, the drill's Previous and Next card are in the TOP ROW either side of the count (as Puzzles' and Lessons' are), so the drill is two
+  // rows here as puzzle-short is, each one size: the helpers under the board, and the two triangles in pz-toprow. Was one row of five.
+  ['drill',drill,[['Hint'],['Show move'],['Reset']],{},DSTORE,null,'[data-ct="drill-row"]'],
+  ['drill-top',drill,[['Previous card'],['Next card']],{nav:['Previous card','Next card']},DSTORE,null,'[data-ct="pz-toprow"]'],
   ['tactics',b=>D.states.tactics(b),[['Hint'],['Show answer']],{}],
   ['tactics-answered',answered,[['Next motif']],{nav:['Next motif']}],
   ['strategy',strategy,[['Previous idea','Prev'],['Next idea','Next']],{nav:['Previous idea','Next idea','Prev','Next']}],
