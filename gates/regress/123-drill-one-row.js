@@ -13,7 +13,7 @@
 // formatting audit), while SQ's puzzle reserve counted 20px the column never used (8 of root padding under the fixed tab bar, 6 of top padding an edge
 // screen does not have; a 20px band between the controls and the tab bar). It now counts the column as laid out and the top block's gap is 4 under 700
 // tall, so the board is 320. TC-R199d/e: the board keeps that width and its top after a wrong move, a Reset and the right move with its verdict up, the
-// controls end above the tab bar, and nothing scrolls - at kunal761, 320x568, 375x667 and the Home Screen app (L.HOME_SCREEN_APP, real insets 51/31).
+// controls end above the tab bar, and nothing scrolls - at kunal761, 320x568, 375x667 and the Home Screen app (L.HOME_SCREEN_APP, real insets 51/31). [#555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04: the drill draws no tab bar now, so TC-R199e reads the screen's foot (innerHeight) where no bar is drawn; its words still say 'the tab bar'.]
 // KNOW ITS LIMIT: the fixture's goal ('you played Kd1 here, a blunder') is three lines at 320, the longest the reserve holds; a card with motif chips is not measured.
 // A 320x568 Home Screen app with a 20 top inset is still fitted to height (300, was 282) and is not pinned here.
 // CONTROL-RECORD: 2b55ba6 2026-11-11 total=21 red=6 scope=trial:36531456ced7 how=#550 item (66): the tree before the one row (the helpers wrap over Prev/Next) - TC-R199a at both geometries in both drills and TC-R199c at 320x568 red, the preconditions and TC-R199b green
@@ -56,7 +56,7 @@ L.run(async()=>{
     // page does not scroll. Each reading is its own line so a state that never arrived is a red, not a pass (the verdict text is checked present).
     const rd=()=>b.page.evaluate(()=>{const bd=[...document.querySelectorAll('div')].filter(x=>/repeat\(8,/.test(x.style.gridTemplateColumns||'')).map(x=>x.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
       const row=document.querySelector('[data-ct="drill-row"]'),tb=document.querySelector('[data-ct="tabbar"]'),m=document.querySelector('[data-ct="pz-msg"]'),rt=document.getElementById('root'),sc=document.scrollingElement;
-      return {w:bd?Math.round(bd.width*100)/100:null,top:bd?Math.round(bd.top*10)/10:null,left:bd?Math.round(bd.left*10)/10:null,rowB:row?Math.round(row.getBoundingClientRect().bottom*10)/10:null,tabT:tb?Math.round(tb.getBoundingClientRect().top*10)/10:null,
+      return {w:bd?Math.round(bd.width*100)/100:null,top:bd?Math.round(bd.top*10)/10:null,left:bd?Math.round(bd.left*10)/10:null,rowB:row?Math.round(row.getBoundingClientRect().bottom*10)/10:null,tabT:tb?Math.round(tb.getBoundingClientRect().top*10)/10:innerHeight,bar:!!tb,
         msg:m?(m.innerText||'').slice(0,70):'',scroll:Math.max(rt.scrollHeight-rt.clientHeight,sc.scrollHeight-(window.__ctFullH>0?window.__ctFullH:sc.clientHeight))};});   // in the Home Screen app the page is the shell's 812 in a 761 layout viewport by design (collectDiagnostics, #550 item (1)), so the document is read against the shell
     const st={ask:await rd()};
     try{await b.move('b2','b3');await b.settle(1500);}catch(e){}st.wrong=await rd();
