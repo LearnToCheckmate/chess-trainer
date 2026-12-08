@@ -2868,9 +2868,12 @@ const fxN=(n)=>FX_MATE_WORD[n]||String(n);
 // a White-frame review score (the app's _store: mate in n is +-(100000-100n)) -> {side, n} of the forced mate it says, or null
 function fxMateOf(cpW){if(typeof cpW!=='number'||Math.abs(cpW)<90000)return null;return {side:cpW>0?'w':'b',n:Math.max(1,Math.round((100000-Math.abs(cpW))/100))};}
 // an engine line PLAYED from g: its SANs (kept to the first illegal move), whether it ends in mate, and the material the side to move at g
-// nets along it, counted only until the line settles (two quiet plies after the last capture, check or promotion)
-function fxLine(g,ucis,max){const o={sans:[],ucis:[],mate:false,net:0,caps:[],n:0};
-  try{let cur=g,last=-1,counting=true;const me=g.turn;const lim=Math.min((ucis||[]).length,max||16);
+// nets along it, counted only until the line settles (two quiet plies after the last capture, check or promotion). `lead` plies at the
+// start never settle it: a THREAT line (the null-move search) opens with the threat itself, a quiet move by nature, and the defender's
+// quiet answer - after 7.Re1 e5 the engine's threat is 8...e4 9.Bf1 exf3, and counted from its first ply it read 'settled' at 9.Bf1 and
+// netted 0, so the ladder named no threat and said 'Nothing is lost at once' over a null-move gain of 2.65 pawns (#555 B2, gate 133 F1)
+function fxLine(g,ucis,max,lead){const o={sans:[],ucis:[],mate:false,net:0,caps:[],n:0};
+  try{let cur=g,last=(lead||0)-1,counting=true;const me=g.turn;const lim=Math.min((ucis||[]).length,max||16);
     for(let k=0;k<lim;k++){const m=uciToMove(cur,String(ucis[k]||''));if(!m)break;const pc=cur.board[m.fr][m.fc];
       const cap=m.epCap?{t:'p',c:pc.c==='w'?'b':'w'}:cur.board[m.tr][m.tc];const nb=applyMove(cur.board,m);const san=toSAN(cur,m,nb);const side=cur.turn;
       let v=0;if(cap)v+=SEEVAL[cap.t]||0;if(m.promo)v+=(SEEVAL[String(m.promo).toLowerCase()]||0)-1;
@@ -2890,7 +2893,7 @@ function factSheet(pos,mv,eng){try{if(!pos||!mv||!eng||!eng.pre||!eng.post)retur
   {const cap=mv.epCap?{t:'p'}:pos.board[mv.tr][mv.tc];F.moveGain=(cap?(SEEVAL[cap.t]||0):0)+(mv.promo?((SEEVAL[String(mv.promo).toLowerCase()]||0)-1):0);F.lost=F.after.line.net-F.moveGain;}   // signed, in the mover's frame: a better alternative is never clipped to zero
   if(eng.rep&&eng.thr){const rm=uciToMove(post,eng.rep);if(rm){const g3=makeMove(post,rm);
     if(!isInCheck(g3.board,M)){const gN={...g3,turn:Ot,ep:null};const tm=fxMateOf(eng.thr.cpW);const base=sg(af.cpW,Ot),now=sg(eng.thr.cpW,Ot);
-      F.threat={rep:eng.rep,u:(eng.thr.pv||[])[0]||null,line:fxLine(gN,eng.thr.pv||[]),mate:(tm&&tm.side===Ot)?tm:null,gain:(base!=null&&now!=null)?now-base:null};}}}
+      F.threat={rep:eng.rep,u:(eng.thr.pv||[])[0]||null,line:fxLine(gN,eng.thr.pv||[],16,1),mate:(tm&&tm.side===Ot)?tm:null,gain:(base!=null&&now!=null)?now-base:null};}}}
   return F;}catch(e){return null;}}
 // the engine's threat on the sheet is worth naming: a mate, or a gain of FX_THREAT_MIN or more WHOSE LINE WINS MATERIAL (a second move in
 // a row is worth something in any position: measured over his games, a bare 1.5-pawn bar named 'threatening 3...Nf6' and the like)

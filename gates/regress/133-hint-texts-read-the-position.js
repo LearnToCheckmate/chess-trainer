@@ -88,12 +88,24 @@ L.run(async()=>{
       const rep=o.reply?E.findMoveBySAN(post,o.reply):null,bm=o.best?E.findMoveBySAN(pre,o.best):null;
       const np=o.played?E.findMoveBySAN(post,o.played):rep;
       const a={cls:{label:o.raw||label},loss:o.loss||0,evalAfter:o.ev!=null?o.ev:0,bestSan:o.best||null,bestMove:bm,gist:E.moveGist(pre,mv),motifs:E.moveMotifs(pre,mv)||[],altSan:null,altDrop:null};
+      // o.eng: the engine's own output for the move, as SANs (pre: before the move, post: after it, thr: the null-move search after the
+      // reply) with White-frame scores - turned into the sheet the review row carries (a.fx) by the source's own factSheet when it has one
+      if(o.eng&&typeof E.factSheet==='function'){const U=(g,sans)=>{const u=[];for(const s of sans){const m=E.findMoveBySAN(g,s);if(!m)break;u.push(E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc));g=E.makeMove(g,m);}return u;};
+        const g3=rep?E.makeMove(post,rep):null,gN=g3?{...g3,turn:post.turn,ep:null}:null;
+        const F=E.factSheet(pre,mv,{pre:{pv:U(pre,o.eng.pre),cpW:o.eng.preW},post:{pv:U(post,o.eng.post),cpW:o.eng.postW},rep:rep?(E.rc2sq(rep.fr,rep.fc)+E.rc2sq(rep.tr,rep.tc)):null,thr:gN&&o.eng.thr?{pv:U(gN,o.eng.thr),cpW:o.eng.thrW}:null});if(F)a.fx=F;}
       let prev=null;if(o.prevFen){const pp=E.fromFEN(o.prevFen);prev={move:E.findMoveBySAN(pp,o.prevSan),pos:pp,chain:false};}
       const ctx={mover:pre.turn==='w'?'White':'Black',label,userColor:o.uc===undefined?'w':o.uc,pos:pre,ply:{move:mv,san},prev,next:rep?{bestSan:o.reply,bestMove:rep}:null,nextPly:np?{san:o.played||o.reply,move:np}:null,nextPos:post,moveNo:o.no||+fen.split(' ')[5]||1,opening:o.opening||null,maxw:150};
       return {a,ctx};};
     const FC=[
-      ['F1',P('r2qkb1r/1pp2ppp/p1n1pn2/3p4/3P2b1/2PBPN2/PP3PPP/RNBQ1RK1 w kq - 0 7','Re1','Inaccuracy',{reply:'e5',best:'Nbd2',loss:90,ev:0}),
-        t=>/your opponent/i.test(t.all)&&/\.\.\.e5/.test(t.line)&&/d3/.test(t.line)&&/f3/.test(t.line)&&!/(stops|prevents|so \.\.\.e5)/.test(t.all)&&!/is the answer|held it/.test(t.all),'names ...e5, d3 and f3; says your opponent; does not say Nbd2 stops ...e5'],
+      // F1 RE-PINNED at #555 B2 (the explanation rebuild: with the review's engine lines the threat is the ENGINE'S, and with none there is no
+      // threat sentence at all). It now carries the engine output a review row carries (a.fx) - stockfish-18-lite-single, depth 20: after
+      // 7.Re1 the line is 7...e5 8.dxe5 Bxf3 9.gxf3 Nxe5 (Black +0.46); the null move after 7...e5 is 8...e4 9.Bf1 exf3 10.gxf3 Bh5 (Black
+      // +3.11, a gain of 2.65 that wins the knight on f3); 8.Nxe5 loses the queen to 8...Bxd1 (Black +4.61) but 8.dxe5 is the engine's own
+      // answer, so 'taking it with 8.Nxe5 loses your queen' names a capture nobody need make and drops the threat. Pinned: ...e5, the threat
+      // ...e4, the knight, never the Nxe5 sentence, never 'Nothing is lost' (the line read as settled before exf3, which netted the threat 0).
+      ['F1',P('r2qkb1r/1pp2ppp/p1n1pn2/3p4/3P2b1/2PBPN2/PP3PPP/RNBQ1RK1 w kq - 0 7','Re1','Inaccuracy',{reply:'e5',best:'Nbd2',loss:90,ev:0,
+          eng:{pre:['Nbd2'],preW:2,post:'e5 dxe5 Bxf3 gxf3 Nxe5 Bf1 Bd6'.split(' '),postW:-46,thr:'e4 Bf1 exf3 gxf3 Bh5'.split(' '),thrW:-311}}),
+        t=>/your opponent/i.test(t.all)&&/\.\.\.e5/.test(t.line)&&/threat\w* (8)?\.\.\.e4/.test(t.line)&&/knight/.test(t.line)&&!/taking it with|loses your queen|Nothing is lost/.test(t.all)&&!/(stops|prevents|so \.\.\.e5)/.test(t.all)&&!/is the answer|held it/.test(t.all),'names ...e5 and the engine\'s threat ...e4 that wins the knight; says your opponent; not the 8.Nxe5 sentence; does not say Nbd2 stops ...e5'],
       ['F2',P('r4rk1/1pp1p2p/p1n2pp1/3b2q1/3P1b2/2P2NBP/PPB1RPP1/RQ4K1 w - - 1 19','Bh4','Blunder',{reply:'Qh5',best:'Nxg5',loss:430,ev:0.6}),
         t=>/could take (their|the) queen/.test(t.line)&&/19\.Nxg5/.test(t.line),'could take the queen: 19.Nxg5'],
       ['F3',P('3r1rk1/1p1b1pp1/p3p3/4b3/2p5/2P1BB2/PPQ1KPP1/7R w - - 1 25','Bxb7','Mistake',{reply:'f5',best:'Qh7#',loss:900,ev:5}),
