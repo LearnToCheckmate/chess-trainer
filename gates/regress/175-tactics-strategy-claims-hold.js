@@ -64,7 +64,11 @@ const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const APP=process.env.CT_APP||path.join(__dirname,'..','..','app.js');
 const src=fs.readFileSync(APP,'utf8');
 console.log('     bundle: '+APP+'  md5 '+crypto.createHash('md5').update(src).digest('hex').slice(0,12)+'   rules: chess.jsx md5 '+E.SOURCE_MD5);
-const GEOS=(process.env.CT_G175_GEOS||'kunal761,se,w375h667').split(',');   // #553 Q68: 375x667 too, the second short phone his pick names
+const GEOS=(process.env.CT_G175_GEOS||'kunal761,se,w375h667,w320h520').split(',');
+/* #555 B2 (jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04): the Tactics page draws no tab bar now, so at 320x568 the card box
+   gained the bar's 56 and every card's wrong-try line fits - TC-R412 and TC-R298's DENOMINATOR, which need a CUT line, read 0 cut lines there
+   on every card. They move to 320x520, the shortest named 320-wide phone, where the box is short again; the rest of 320x568 still runs. */
+const CUT=[320,520];   // #553 Q68: 375x667 too, the second short phone his pick names
 const BARE='Not the key move. Try again.';
 
 // ── the rows, out of the bundle ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -367,9 +371,9 @@ L.run(async()=>{
       // overflow, at whole lines, inside the box) and the chip covers none of its words; when it does not, the whole line is drawn. TC-R299: no faded sliver -
       // while a line shows, the box does not fade and nothing in it is drawn part in, part out.
       L.say(moreBad.length===0&&nMoreSeen>=0,g+'TC-R298 '+nm+': on each wrong move the more chip shows exactly when the line does not fit the box at full size, and then the line itself cuts at whole lines, inside the box, with no word under the chip ('+nMoreSeen+' of '+wrongs.length+' needed it)',moreBad.slice(0,3));
-      if(L.geoIs(geo,320,568))L.say(nCutSeen>0&&fullBad.length===0,g+'TC-R412 '+nm+': at 320x568 every cut wrong-try line keeps the more chip\'s room under its LAST line only - each line above it breaks where the line breaks at the box\'s full width ('+nCutSeen+' cut lines'+(fullBad.length?'; '+fullBad.slice(0,2).join('; '):'')+')',fullBad.slice(0,3));   /* #553, his pick B on card 80 */
+      if(L.geoIs(geo,CUT[0],CUT[1]))L.say(nCutSeen>0&&fullBad.length===0,g+'TC-R412 '+nm+': at '+CUT.join('x')+' every cut wrong-try line keeps the more chip\'s room under its LAST line only - each line above it breaks where the line breaks at the box\'s full width ('+nCutSeen+' cut lines'+(fullBad.length?'; '+fullBad.slice(0,2).join('; '):'')+')',fullBad.slice(0,3));   /* #553, his pick B on card 80 */
       L.say(sliverBad.length===0&&wrongs.length>0,g+'TC-R299 '+nm+': while a wrong-try line shows, the box does not fade and nothing in it is drawn part inside, part outside it (no sliver)',sliverBad.slice(0,3));
-      if(L.geoIs(geo,320,568))L.say(nMoreSeen>0,g+'TC-R298 DENOMINATOR '+nm+': at 320x568 at least one wrong move needs the more chip ('+nMoreSeen+')',nMoreSeen);
+      if(L.geoIs(geo,CUT[0],CUT[1]))L.say(nMoreSeen>0,g+'TC-R298 DENOMINATOR '+nm+': at '+CUT.join('x')+' at least one wrong move needs the more chip ('+nMoreSeen+')',nMoreSeen);
       if(L.geoIs(geo,375,761))L.say(nMoreSeen===0,g+'TC-R298 '+nm+': on his phone no wrong move needs the more chip - nothing changes there ('+nMoreSeen+')',nMoreSeen);
       // a tap that is no legal move
       let ill=null;const lg=legal(p);for(let r=0;r<8&&!ill;r++)for(let c=0;c<8&&!ill;c++){const q=p.board[r][c];if(!q||q.c!=='w')continue;for(let R=0;R<8&&!ill;R++)for(let C=0;C<8&&!ill;C++){const t=p.board[R][C];if(t&&t.c==='w')continue;if(!lg.some(m=>m.fr===r&&m.fc===c&&m.tr===R&&m.tc===C))ill=[sqn(r,c),sqn(R,C)];}}
