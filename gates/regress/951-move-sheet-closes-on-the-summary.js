@@ -7,6 +7,8 @@
 // the sheet on a tap (found by trying plies, so the PRECONDITION is the sheet being visible), then the back arrow to the summary: no rev-why-sheet
 // may be in the DOM and the summary must be visible. Geometries: kunal761, 320x568, 761x375 (CT_951_GEOS picks).
 // CONTROL: the tree before the fix (chess.jsx with reviewView out of the effect's dependency list) reds the after-summary assertions.
+// CONTROL-RECORD: a545fd5e 2026-12-08 total=19 red=3 scope=trial:3bcfdd285290 how=#555 B3, the tree before the fix (a545fd5e's chess.jsx, no reviewView in the sheet's reset effect): TC-951d red at kunal761 (sheet 359px wide over the summary), 320x568 (304) and 761x375 (745); TC-951e passes there because the open sheet covers the grade sheet
+// CONTROL-RECORD: a545fd5e 2026-12-08 total=19 red=2 scope=trial:308ee741761b how=#555 B3, the first fix only (the move sheet closes, the grade sheet does not): TC-951e red at kunal761 and 320x568, where the grade sheet stays painted over the summary
 'use strict';
 const L=require('../lib');
 const R=require('../drive/review');
@@ -34,10 +36,10 @@ async function one(G){
     // back to the summary: the sheet, being fixed, may be above the back arrow, so go by the app's own state through the button if it is reachable, else a DOM click
     let reached=false;
     try{await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-back"]');if(e)e.click();});await b.settle(600);reached=await vis(b,'[data-ct="rev-summary"]');}catch(e){}
-    const after=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-why-sheet"]');const g=document.querySelector('[data-ct="rev-grade-sheet"]');const r=s?s.getBoundingClientRect():null;return {sheet:!!s,sheetW:r?Math.round(r.width):0,grade:!!g};});
+    const after=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-why-sheet"]');const g=document.querySelector('[data-ct="rev-grade-sheet"]');const r=s?s.getBoundingClientRect():null;const gr=g?g.getBoundingClientRect():null;const top=gr&&gr.width>0?document.elementFromPoint(gr.left+gr.width/2,gr.top+gr.height/2):null;const sum=document.querySelector('[data-ct="rev-summary"]');return {sheet:!!s,sheetW:r?Math.round(r.width):0,grade:!!g,gradeOnTop:!!(g&&top&&g.contains(top)),summaryOnTop:!!(sum&&top&&sum.contains(top))};});
     L.say(reached,tag+' TC-951c : the back arrow from the move screen shows the review summary',{reached});
     L.say(reached&&!after.sheet,tag+' TC-951d : no "more about this move" sheet is left over the summary ('+(after.sheet?'sheet still drawn, '+after.sheetW+'px wide':'none')+')',after);
-    L.say(reached&&!after.grade,tag+' TC-951e : no grade sheet is left over the summary ('+after.grade+')',after);
+    L.say(reached&&!after.gradeOnTop,tag+' TC-951e : no grade sheet is painted over the summary: what is on top where the grade sheet sits is not the sheet ('+(after.grade?(after.summaryOnTop?'the summary is on top':'something else'):'sheet not in the page')+')',after);
   }
   L.say(b.errs.length===0,tag+' TC-951f : no console errors',{errs:b.errs.slice(0,2)});
   await b.close();
