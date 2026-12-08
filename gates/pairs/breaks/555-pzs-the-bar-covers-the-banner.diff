@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index ab5b9764..ff3a6c82 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12785,7 +12785,7 @@ function AppMain(){
+     const _t=(ms,fn)=>setTimeout(()=>{try{fn();}catch(e){}},ms);
+     const _play=()=>{const p=curPuzRef.current,g=gameRef.current;if(!p||p.id!==p0.id||!g)return;const mv=findMoveBySAN(g,p.sol[puzStepRef.current]||'');if(mv)doMove(g,mv);};
+     _t(3000,_play);_t(6500,_play);
+-    _t(6200,()=>setRecCap(p=>(p&&p.id==='PZS')?null:p));   /* the instruction bar sits over the puzzle's header, where the Solved banner shows: it goes just before the mate, so the recording sees the banner (gate 9xx TC-R555pz-b hit-tests it); only this card's bar, never a later card's */
++    _t(16200,()=>setRecCap(p=>(p&&p.id==='PZS')?null:p));   /* the instruction bar sits over the puzzle's header, where the Solved banner shows: it goes just before the mate, so the recording sees the banner (gate 9xx TC-R555pz-b hit-tests it); only this card's bar, never a later card's */
+     _t(15000,()=>{pzSandboxRef.current=null;});}, h:16000},
+         ];
+         /* THE ASK-QUEUE SEAM [#547, item (51); jobs/the-gallery-ask-queue-has-no-coverage-for-being-empty-which-is-its-

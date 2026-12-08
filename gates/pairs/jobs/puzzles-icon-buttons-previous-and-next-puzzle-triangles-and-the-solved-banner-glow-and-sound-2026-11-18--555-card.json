@@ -11,6 +11,7 @@
  "breaks": [
   {"name": "card-solve-written-to-his-store", "patch": "breaks/555-pzs-card-solve-written-to-his-store.diff", "why": "recordSolve ignores the sandbox, so the card's solve adds g0 to his solved map and raises his streak, XP, Daily 3 and day streak", "mustFailIn": ["kunal761", "se"]},
   {"name": "the-card-plays-no-solve", "patch": "breaks/555-pzs-the-card-plays-no-solve.diff", "why": "the card plays Re8+ and stops, so there is no banner, glow or sound to record", "mustFailIn": ["kunal761", "se"]},
+  {"name": "the-bar-covers-the-banner", "patch": "breaks/555-pzs-the-bar-covers-the-banner.diff", "why": "the card's instruction bar stays up through the solve, so on his phone it covers the Solved banner the recording is for", "mustFailIn": ["kunal761"]},
   {"name": "sandbox-never-ends", "patch": "breaks/555-pzs-sandbox-never-ends.diff", "why": "the sandbox has no time bound and the card never ends it, so his next real solve of that puzzle is not written either", "mustFailIn": ["kunal761", "se"]}
  ],
  "timeoutSec": 1500
