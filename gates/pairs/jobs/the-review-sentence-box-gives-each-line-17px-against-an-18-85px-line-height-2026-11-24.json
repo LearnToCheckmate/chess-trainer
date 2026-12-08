@@ -1,6 +1,6 @@
 {
  "job": "the-review-sentence-box-gives-each-line-17px-against-an-18-85px-line-height-2026-11-24",
- "about": "The Review sentence under the board (rev-why-txt) sets its lines no more than 17px apart, the height its box reserves per line (line height 1.3 on a phone, lower only where the font is over 13px). Gate 121 is run whole (about 7 minutes a try): at every one of the 85 plies of his game at 320x568 and at 761x375 (his phone turned sideways), TC-R118 holds the box no taller than the clamped lines and TC-R118b holds it no shorter than the lines it shows, so the clamp and never the box edge cuts. NOT COVERED, said rather than implied: 375-wide portrait is gate 120's (TC-R118 and TC-R118b there, not run by this pair); 812x375 and the 1440x900 desktop window were measured by hand (the probe in the job's outcome), not by a gate; the analysis board's sentence (anaMode, minHeight) and the engine and best line rows are not read; the gate browser's font is not his phone's.",
+ "about": "The Review sentence under the board (rev-why-txt) sets its lines no more than 17px apart, the height its box reserves per line (line height 1.3 on a phone, lower only where the font is over 13px). Gate 121 is run whole (about 7 minutes a try): at every one of the 85 plies of his game at 320x568 and at 761x375 (his phone turned sideways), TC-R118 holds the box no taller than the clamped lines and TC-R118b holds it no shorter than the lines it shows, so the clamp and never the box edge cuts. NOT COVERED, said rather than implied: 375-wide portrait is gate 120's (TC-R118 and TC-R118b there, not run by this pair); 812x375 and the 1440x900 desktop window were measured by hand (the probe in the job's outcome), not by a gate; the analysis board's sentence (anaMode, minHeight) and the engine and best line rows are not read; the gate browser's font is not his phone's. #555 B1: the clamp exists only sideways now (#554 q19 C put the upright sentence in the grade sheet, no clamp), so all three breaks are held at 761x375; at 320x568 the clamp line is not asked (gate 121 notes it did not run) and the real code must pass TC-R118b and the WHOLE line there.",
  "gate": "gates/regress/121-coach-sentence-clamps-small.js",
  "checks": [
   "TC-R118b? "
@@ -36,9 +36,9 @@
   {
    "name": "sentence-box-slack",
    "patch": "breaks/g121-sentence-box-slack.diff",
-   "why": "line height 1.15: on a phone the 13px lines are 14.95 apart in boxes that reserve 17 a line, so the box is taller than the clamped lines and the next line paints its top into the slack under an ellipsis (CLAUDE.md, a clamp and a clip are two different boxes). Sideways the 14.5px lines are 16.675 and two fit their 34 within the 0.5px tolerance, so it is held only at 320x568",
+   "why": "line height 1.1 (it was 1.15 until #555): the box is taller than the clamped lines, so the next line paints its top into the slack under an ellipsis (CLAUDE.md, a clamp and a clip are two different boxes). Sideways the 14.5px lines are 15.95 apart, two of them 31.9 (32 rounded up) in a box of 34, so TC-R118 is red at 761x375. RETARGETED AT #555 (B1, task 2), the same defect at the one layout that still has a clamp: since #554 q19 C the upright phone draws the sentence in the grade sheet with no clamp and height auto, so at 320x568 no clamp exists to leave slack under, and the old cut (1.15, held only at 320x568) read BLIND there on 51099e9c; at 1.15 sideways two lines are 33.35, which rounds up to the 34 box, so it could not move to 761x375 unchanged",
    "mustFailIn": [
-    "se 320x568"
+    "landscape 761x375"
    ]
   }
  ]

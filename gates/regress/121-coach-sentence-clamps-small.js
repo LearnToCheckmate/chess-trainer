@@ -62,8 +62,18 @@ L.run(async()=>{
           #387's rule is that the CLAMP must be what truncates - an ellipsis the player sees - never the box's overflow:hidden. So here the
           assertion is that rule, CLAUDE.md's "a clamp and a clip are two different boxes": wherever the sentence is cut, a line clamp is set,
           and the box is no taller than the lines that clamp allows (so no fourth line paints decapitated into slack). The count prints. */
-       const cut=rows.filter(r=>r.sh>r.ch+0.05),bad=cut.filter(r=>!(r.clamp>0)||r.ch>Math.ceil(r.clamp*r.lh)+0.5);
-       L.say(ok&&rows.length>=80&&bad.length===0,'TC-R118 '+name+': the sentence is cut at '+cut.length+' of '+rows.length+' plies, and at every one the line clamp does the cutting: a clamp is set and the box is no taller than the clamped lines',{bad:bad.slice(0,4),cutPlies:cut.map(r=>r.ply).slice(0,20)});
+       /* THE CUT SET IS THE DENOMINATOR, AND IT IS SAID ON ITS OWN LINE [#555 B1, task 2] (CLAUDE.md: before asserting a property of a
+          collection, assert the collection is non-empty, in its own L.say). Since #554 q19 C the upright phone draws the sentence in the
+          grade sheet (no clamp, height auto, held WHOLE by the line above), so at 320x568 this line's set was 0 cut plies on 85 measured
+          and it PASSED over nothing (measured on 51099e9c). The clamp is a BAND property, so the set is the band's rows: where the band
+          drew the sentence at no ply, the clamp line is not asked and a NOTE says it did not run; where the band drew it, a separate line
+          requires at least one cut ply (761x375: the two-line box cuts most of his game), so a clamp line over nothing is red, not green. */
+       const band=rows.filter(r=>!r.inSheet),cut=band.filter(r=>r.sh>r.ch+0.05),bad=cut.filter(r=>!(r.clamp>0)||r.ch>Math.ceil(r.clamp*r.lh)+0.5);
+       if(!band.length)L.note('TC-R118 '+name+': the line-clamp line DID NOT RUN - the sentence was on the band at 0 of '+rows.length+' plies (all in the grade sheet, where no clamp applies and the WHOLE line above holds it); not a pass');
+       else{
+         L.say(cut.length>0,'TC-R118 '+name+': DENOMINATOR the sentence is cut on the band at '+cut.length+' of '+band.length+' plies (at least one), so the clamp line below is asked over a non-empty set',{band:band.length,cut:cut.length});
+         L.say(ok&&rows.length>=80&&bad.length===0,'TC-R118 '+name+': the sentence is cut at '+cut.length+' of '+band.length+' band plies, and at every one the line clamp does the cutting: a clamp is set and the box is no taller than the clamped lines',{bad:bad.slice(0,4),cutPlies:cut.map(r=>r.ply).slice(0,20)});
+       }
      }
      /* #553 TC-R118b (jobs/the-review-sentence-box-gives-each-line-17px-against-an-18-85px-line-height-2026-11-24): THE OTHER DIRECTION. The line above
         holds the box no TALLER than the clamped lines; this holds it no SHORTER than the lines it shows (the whole sentence or the clamp's
