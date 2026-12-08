@@ -1,13 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9eee89b4..891a7eb1 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8949,7 +8949,7 @@ function AppMain(){
+@@ -9677,7 +9677,7 @@
          if(caps.length)setMyMistakes(prev=>{
            const fresh=new Map(caps.map(c=>[c.fen,c]));
            const up=prev.map(x=>{const f=fresh.get(x.fen);if(!f)return x;
--            const patch={};if(!x.why&&f.why)patch.why=f.why;if(!x.hint&&f.hint)patch.hint=f.hint;if(!x.line&&f.line)patch.line=f.line;if(!x.wc&&f.wc)patch.wc=f.wc;/* #553: a card stored before the review carried its grade takes it on a re-review */
-+            const patch={};if(!x.why&&f.why)patch.why=f.why;if(!x.hint&&f.hint)patch.hint=f.hint;if(!x.line&&f.line)patch.line=f.line;/* #553: a card stored before the review carried its grade takes it on a re-review */
+-            const patch={};if(!x.why&&f.why)patch.why=f.why;if(!x.hint&&f.hint)patch.hint=f.hint;if(!x.line&&f.line)patch.line=f.line;if(!x.wc&&f.wc)patch.wc=f.wc;/* #553: a card stored before the review carried its grade takes it on a re-review */if(!x.fx&&f.fx&&x.uci===f.uci){patch.fx=f.fx;if(f.why)patch.why=f.why;}/* #555 B2 part 7: a card stored before its engine lines takes them on a re-review, and the why written with them */
++            const patch={};if(!x.why&&f.why)patch.why=f.why;if(!x.hint&&f.hint)patch.hint=f.hint;if(!x.line&&f.line)patch.line=f.line;/* #553: a card stored before the review carried its grade takes it on a re-review */if(!x.fx&&f.fx&&x.uci===f.uci){patch.fx=f.fx;if(f.why)patch.why=f.why;}/* #555 B2 part 7: a card stored before its engine lines takes them on a re-review, and the why written with them */
              return Object.keys(patch).length?{...x,...patch}:x;});
            const seen=new Set(prev.map(x=>x.fen));const add=caps.filter(c=>!seen.has(c.fen));
            const changed=add.length||up.some((x,i)=>x!==prev[i]);
