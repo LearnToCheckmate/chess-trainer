@@ -39,6 +39,7 @@
 //  TC-R570i (part 3) the move's own gist says 'It wins the X' only where the move with the engine's reply line nets a pawn or more; a capture
 //           the line answers is said 'It takes the X' (22 of his 1839 good-move lines said 'wins' for a trade before).
 // CT_G318_GAMES=n walks the first n games only and SAYS so (a probe); gates.sh never sets it.
+// CONTROL-RECORD: 2b9f5df3 2026-12-08 total=19 red=17 scope=env:CT_SRC=origin-main-61b1c57e-chess.jsx-md5-a734220e1f9e how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): the tree before the rebuild (origin/main 61b1c57e's chess.jsx: no fact sheet, no engine check, no drillFx) - every TC-R570 line red but TC-R570c and one TC-R570l line; the real tree 19/0
 const L=require('../lib');
 const E=require('../engine-extract.js');
 const T=require('../explain-truth.js');
