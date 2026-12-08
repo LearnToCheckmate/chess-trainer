@@ -2615,16 +2615,26 @@ function rtLadder0(a,ctx,V,L,w8only){
   // the verb agrees with its subject (antagonist A, A4): 'you play', 'your opponent plays', 'White plays'; 'could play' for a move not played
   const you=so==='you',PL=repPlayed?(you?'play':'plays'):'could play',MT=repPlayed?(you?'mate':'mates'):'could mate';
   if(w8only)return {w:'W8',t:null,RF,so,can,repPlayed};   // #554 B4 item 83: the fallback rtLadder takes when a rung's sentence fails its check
+  const F=(a&&a.fx)||null;   // #555 B2: the engine fact sheet (factSheet); with it, mates and threats come from the engine and from nothing else
+  // W1, from the engine: the move allows a forced mate of ANY length (its line when the line reaches it)
+  if(F&&F.after.mate&&F.after.mate.side===Ot&&F.after.line.sans.length){const n=F.after.mate.n,L1=F.after.line;const m0=uciToMove(post,L1.ucis[0]);
+    const pl0=!!(m0&&np&&np.move&&fxU(np.move)===L1.ucis[0]);const R0=m0?rtN(post,m0,rNum,true):'';
+    if(n===1&&L1.mate&&R0)return {w:'W1',t:rtCap(so)+' '+(pl0?(you?'mate':'mates'):'could mate')+' at once: '+R0+' mate.',engine:true};
+    const run=(L1.mate&&L1.sans.length===2*n-1)?(rtRun(L1.sans,Ot,rNum,true)+' mate'):'';
+    if(R0)return {w:'W1',t:run?('It allows mate in '+fxN(n)+': '+run+'.'):('It allows a forced mate in '+fxN(n)+', starting '+R0+'.'),engine:true};}
   // W1
-  if(rep){let cr=null;try{cr=concreteRead(post,rep);}catch(e){}
+  if(rep&&!F){let cr=null;try{cr=concreteRead(post,rep);}catch(e){}
     if(cr&&cr.k==='mate1')return {w:'W1',t:rtCap(so)+' '+MT+' at once: '+RN+' mate.'};
     if(cr&&cr.k==='mate2'){let run='';try{const g3=makeMove(post,rep),rs=getLegal(g3);if(rs.length===1){const g4=makeMove(g3,rs[0]);const mm=getLegal(g4).find(m=>getStatus(makeMove(g4,m))==='checkmate');
         if(mm)run=rtRun([toSAN(post,rep,applyMove(post.board,rep)),toSAN(g3,rs[0],applyMove(g3.board,rs[0])),toSAN(g4,mm,applyMove(g4.board,mm))],Ot,rNum,true)+' mate';}}catch(e){}
       return {w:'W1',t:'It allows mate in two: '+(run||RN)+'.'};}}
+  // W3, from the engine: the mover had a forced mate of ANY length and the move played let it go (said for an Inaccuracy too)
+  if(F&&F.best.mate&&F.best.mate.side===M&&!(F.after.mate&&F.after.mate.side===M)&&F.best.u){const bm0=uciToMove(pre,F.best.u);if(bm0){const n=F.best.mate.n,BN0=rtN(pre,bm0,num,false);
+    return {w:'W3',t:n===1?(rtCap(V.S(M))+' missed checkmate: '+BN0+' was mate.'):(rtCap(V.S(M))+' missed a mate in '+fxN(n)+' that starts '+BN0+'.'),usedBest:fxU(a.bestMove)===F.best.u,engine:true};}}
   // W3
   const bm=a.bestMove;if(bm){let cb=null;try{cb=concreteRead(pre,bm);}catch(e){}const BN=rtN(pre,bm,num,false);
-    if(cb&&cb.k==='mate1'&&!small)return {w:'W3',t:rtCap(V.S(M))+' missed checkmate: '+BN+' was mate.',usedBest:true};
-    if(cb&&cb.k==='mate2'&&!small)return {w:'W3',t:rtCap(V.S(M))+' missed a mate in two that starts '+BN+'.',usedBest:true};
+    if(!F&&cb&&cb.k==='mate1'&&!small)return {w:'W3',t:rtCap(V.S(M))+' missed checkmate: '+BN+' was mate.',usedBest:true};
+    if(!F&&cb&&cb.k==='mate2'&&!small)return {w:'W3',t:rtCap(V.S(M))+' missed a mate in two that starts '+BN+'.',usedBest:true};
     if(cb&&cb.k==='take'){const pc=pre.board[bm.fr][bm.fc],tk=pre.board[bm.tr][bm.tc];if(pc&&tk&&!(small&&(SEEVAL[tk.t]||0)>=3))
       return {w:'W3',t:rtCap(V.P(M))+' '+RT_PW[pc.t]+' could take '+V.P(Ot)+' '+RT_PW[tk.t]+': '+BN+'.',usedBest:true};}}
   // W2
@@ -2641,13 +2651,17 @@ function rtLadder0(a,ctx,V,L,w8only){
     // W4
     const f=rtForkT(g3.board,rep.tr,rep.tc,M).filter(x=>x.t!=='k'||true);
     if(f.length>=2&&!(small&&f.some(x=>x.t!=='k'&&x.v>=3)))return {w:'W4',short:rtCap(so)+' '+PL+' '+RN+', attacking two pieces at once: '+f[0].sq+' and '+f[1].sq+'.',t:rtCap(so)+' '+PL+' '+RF+', attacking '+V.P(M)+' '+RT_PW[f[0].t]+' on '+f[0].sq+' and '+RT_PW[f[1].t]+' on '+f[1].sq+' at once.'};
-    // W5: the reply's follow-up, a second move in a row for them
-    {try{const g4={...g3,turn:Ot,ep:null};let thr=null;
-      for(const m2 of getLegal(g4)){const g5=makeMove(g4,m2);if(isInCheck(g5.board,M))continue;
-        const f2=rtForkT(g5.board,m2.tr,m2.tc,M).filter(x=>x.t!=='k');const pc2=g4.board[m2.fr][m2.fc];
-        if(f2.length>=2&&pc2&&(SEEVAL[pc2.t]||0)<Math.min(f2[0].v,f2[1].v)&&seeSq({...g5,turn:M},m2.tr,m2.tc,M)<(SEEVAL[f2[1].t]||0)){thr={m2,pc2,f2,g4};break;}}
-      if(thr){const ts=rtSay(toSAN(thr.g4,thr.m2,applyMove(thr.g4.board,thr.m2)));const T=Ot==='b'?('...'+ts):((rNum+1)+'.'+ts);
-        return {w:'W5',short:rtCap(so)+' '+PL+' '+RN+', threatening '+T+'.',t:rtCap(so)+' '+PL+' '+RF+': it threatens '+T+', a '+RT_PW[thr.pc2.t]+' attacking '+V.P(M)+' '+RT_PW[thr.f2[0].t]+' on '+thr.f2[0].sq+' and '+RT_PW[thr.f2[1].t]+' on '+thr.f2[1].sq+' at once.'};}}catch(e){}}
+    // W5, from the engine (#555 B2): the threat is the null-move search after the reply (the sheet's threat), said as mate when it is
+    // mate and named only when it is worth FX_THREAT_MIN or more. No sheet, no threat: the old rung looked only for a follow-up fork, skipped
+    // every check (so a mate threat was invisible) and took the first fork it found - 21 of his 40 'threatening' sentences were not the
+    // engine's threat.
+    if(F){const T=F.threat;if(fxThreatReal(T)&&T.rep===fxU(rep)){const g4={...g3,turn:Ot,ep:null};const tm=uciToMove(g4,T.u);
+      if(tm){const ts=rtSay(T.line.sans[0]);const T1=(rNum+1)+(Ot==='b'?'...':'.')+ts;
+        if(T.mate){const n=T.mate.n;const run=(T.line.mate&&T.line.sans.length===2*n-1)?(rtRun(T.line.sans,Ot,rNum+1,false)+' mate'):'';
+          return {w:'W5',short:rtCap(so)+' '+PL+' '+RN+', threatening mate.',t:rtCap(so)+' '+PL+' '+RF+', threatening mate'+(run?(': '+run):(' in '+fxN(n)+', starting '+T1))+'.',engine:true};}
+        let wc='';const cs=T.line.caps.filter(x=>x.side===Ot).sort((x,y)=>(SEEVAL[y.t]||0)-(SEEVAL[x.t]||0));
+        if(T.line.net>=1)wc=(cs.length&&T.line.net>=(SEEVAL[cs[0].t]||0)-1)?(', which wins '+V.P(M)+' '+RT_PW[cs[0].t]):', which wins material';
+        return {w:'W5',short:rtCap(so)+' '+PL+' '+RN+', threatening '+T1+'.',t:rtCap(so)+' '+PL+' '+RF+', threatening '+T1+wc+'.',engine:true};}}}
     // W6, short of defenders: the reply adds an attacker to a piece of theirs that is now attacked more times than it is guarded
     {try{const nb=g3.board;let best=null;
       for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=nb[r][c];if(!q||q.c!==M||q.t==='k'||!moveHits(nb,rep.tr,rep.tc,r,c))continue;
@@ -2669,8 +2683,14 @@ function rtLadder0(a,ctx,V,L,w8only){
 }
 // #554 B4 item 83: the ladder as the Review line and coachWorst use it - a rung whose sentence fails ladderClaimCheck is not shown; the
 // line falls back to W8 (nothing is lost at once / the best reply), and the refused rung and its reason ride along for the gates.
-function rtLadder(a,ctx,V,L){const r=rtLadder0(a,ctx,V,L,false);if(!r||r.w==='W8')return r;let ck=null;try{ck=ladderClaimCheck(a,ctx,r);}catch(e){ck={ok:false,why:['the check threw']};}
-  if(ck.ok)return r;const f=rtLadder0(a,ctx,V,L,true)||{w:'W8',t:null};return {...f,refused:r.w,refusedWhy:ck.why};}
+function rtLadder(a,ctx,V,L){const F=(a&&a.fx)||null;const r=rtLadder0(a,ctx,V,L,false);if(!r)return r;
+  /* #555 B2: with an engine fact sheet, a rung passes the board check AND the engine check (ladderEngineCheck); a refused rung, and a W8
+     whose reply the engine's line shows winning material, say the engine's own line instead (fxPlain, checked the same two ways) */
+  const plain=(f)=>{const p=F?fxPlain(ctx,V,F,f):null;if(!p)return null;let k=null;try{k=ladderClaimCheck(a,ctx,p);if(k.ok)k=ladderEngineCheck(a,ctx,p,F);}catch(e){k={ok:false};}return k&&k.ok?p:null;};
+  if(r.w==='W8')return plain(r)||r;
+  let ck=null;try{ck=ladderClaimCheck(a,ctx,r);}catch(e){ck={ok:false,why:['the check threw']};}
+  if(ck.ok&&F){try{ck=ladderEngineCheck(a,ctx,r,F);}catch(e){ck={ok:false,why:['the engine check threw']};}}
+  if(ck.ok)return r;const f=rtLadder0(a,ctx,V,L,true)||{w:'W8',t:null};const p=plain(f);return {...(p||f),refused:r.w,refusedWhy:ck.why};}
 /* #554 seat B4, item 83 (jobs/explanation-claims-are-checked-before-they-are-shown-2026-12-01, its non-Brilliant half): THE MISTAKE LADDER'S
    SENTENCE IS CHECKED ON THE BOARD BEFORE IT IS SHOWN. Kunal, 27 Nov 2026: "people will lose confidence in the explanations even if one of
    them is wrong". rtLadder0 builds a rung's sentence from its own tests; ladderClaimCheck reads THE SENTENCE (r.t, and r.short when there is
@@ -2697,8 +2717,25 @@ function ladderClaimCheck(a,ctx,r){const why=[];const no=(s)=>{why.push(s);retur
   const attacks=(g,from,s)=>{const [r0,c0]=rc(s);const p=g.board[r0][c0];if(p&&p.t==='k')return isInCheck(g.board,p.c)&&moveHits(g.board,from[0],from[1],r0,c0);
     return caps(g,g.board[from[0]][from[1]].c,r0,c0).some(m=>m.fr===from[0]&&m.fc===from[1]);};
   const texts=[r.t].concat(r.short?[r.short]:[]);let m;
+  // #555 B2: a quoted run ('34.Qh8 with check, Kf7 35.Qg7') replayed from g: every move legal; returns the end position or null
+  const runOf=(s0)=>String(s0||'').replace(/ mate$/,'').replace(/,/g,'').replace(/ with check/g,'+').split(' ').filter(x=>x&&!/^\d+\.+$/.test(x)).map(x=>tok(x).replace(/\+$/,' with check'));
+  const replay=(g,ms)=>{for(const s1 of ms){const x=getLegal(g).find(z=>say(g,z)===s1);if(!x)return null;g=makeMove(g,x);}return g;};
+  const legalAt=(g,s1)=>getLegal(g).find(z=>say(g,z)===tok(s1))||null;
+  const engR=!!(r.engine&&a&&a.fx);   // an engine rung quotes the engine's move, which need not be the review's stored reply
   for(const t of texts){
-    if(r.w==='W1'){if(!rep)return no('W1 with no reply');const g3=makeMove(post,rep);
+    if(r.w==='W1'&&engR){
+      if((m=/at once: (\S+(?: with check)?) mate\.$/.exec(t))){const x=legalAt(post,m[1]);if(!x)return no('W1 quotes '+m[1]+', not a legal move');if(!mate1(makeMove(post,x)))return no('W1 says '+m[1]+' is mate and it is not');}
+      else if((m=/^It allows mate in (\w+): (.+)\.$/.exec(t))){const e=replay(post,runOf(m[2]));if(!e)return no('W1 mate line does not replay');if(!mate1(e))return no('W1 mate line does not end in mate');
+        if(runOf(m[2]).length!==2*(MATE_WORDS[m[1]]||+m[1])-1)return no('W1 mate line is not mate in '+m[1]);}
+      else if((m=/^It allows a forced mate in \w+, starting (\S+(?: with check)?)\.$/.exec(t))){if(!legalAt(post,m[1]))return no('W1 starts with '+m[1]+', not a legal move');}
+      else return no('W1 sentence not read: '+t);}
+    else if(r.w==='W3'&&engR){
+      if((m=/missed checkmate: (\S+(?: with check)?) was mate\.$/.exec(t))){const x=legalAt(pre,m[1]);if(!x)return no('W3 quotes '+m[1]+', not a legal move');if(!mate1(makeMove(pre,x)))return no('W3 says '+m[1]+' was mate and it is not');}
+      else if((m=/missed a mate in (\w+) that starts (\S+(?: with check)?)\.$/.exec(t))){const x=legalAt(pre,m[2]);if(!x)return no('W3 quotes '+m[2]+', not a legal move');const gb=makeMove(pre,x);
+        if(m[1]==='two'&&(mate1(gb)||!forced2(gb)))return no('W3 says '+m[2]+' starts a forced mate in two and it does not');}
+      else return no('W3 sentence not read: '+t);}
+    else if(r.w==='W7'){const q=/: (.+)\.$/.exec(t);if(!q)return no('W7 quotes no line');if(!replay(post,runOf(q[1])))return no('W7 line does not replay from the position after the move');}
+    else if(r.w==='W1'){if(!rep)return no('W1 with no reply');const g3=makeMove(post,rep);
       if((m=/at once: (\S+(?: with check)?) mate\.$/.exec(t))){if(!isMv(post,rep,m[1]))return no('W1 quotes '+m[1]+', not the reply');if(!mate1(g3))return no('W1 says '+m[1]+' is mate and it is not');}
       else if((m=/^It allows mate in two: (.+)\.$/.exec(t))){const ms=m[1].replace(/ mate$/,'').replace(/,/g,'').replace(/ with check/g,'+').split(' ').filter(x=>!/^\d+\.+$/.test(x)).map(x=>tok(x).replace(/\+$/,' with check'));
         if(!isMv(post,rep,ms[0]))return no('W1 mate in two starts '+ms[0]+', not the reply');if(!forced2(g3))return no('W1 says '+ms[0]+' forces mate in two and it does not');
@@ -2732,11 +2769,12 @@ function ladderClaimCheck(a,ctx,r){const why=[];const no=(s)=>{why.push(s);retur
       if(r.w==='W4'){const sq=t.match(/[a-h][1-8]/g)||[];const two=sq.slice(-2);if(two.length<2)return no('W4 names no two squares');
         const nm=[...t.matchAll(/(pawn|knight|bishop|rook|queen|king) on ([a-h][1-8])/g)].reduce((o,x)=>{o[x[2]]=PT[x[1]];return o;},{});
         for(const s of two){if(!at(g3,s,M,nm[s]))return no('W4: no piece of the mover'+(nm[s]?(' ('+nm[s]+')'):'')+' on '+s);if(!attacks(g3,[rep.tr,rep.tc],s))return no('W4 says '+q[1]+' attacks '+s+' and it does not');}}
-      else if(r.w==='W5'){const th=/threaten(?:s|ing) (\S+(?: with check)?)[,.]/.exec(t);if(!th)return no('W5 names no threat');const g4={...g3,turn:Ot,ep:null};
-        const m2=getLegal(g4).find(x=>say(g4,x)===tok(th[1]));if(!m2)return no('W5 threat '+th[1]+' is not a legal move');const g5=makeMove(g4,m2);
-        const sq=[...t.matchAll(/(pawn|knight|bishop|rook|queen) on ([a-h][1-8])/g)];
-        for(const x of sq){if(!at(g5,x[2],M,PT[x[1]]))return no('W5: no '+x[1]+' of the mover on '+x[2]);if(!attacks(g5,[m2.tr,m2.tc],x[2]))return no('W5 says '+th[1]+' attacks '+x[2]+' and it does not');}
-        if(t===r.t&&sq.length<2)return no('W5 names fewer than two pieces');}
+      else if(r.w==='W5'){const g4={...g3,turn:Ot,ep:null};
+        // #555 B2: the engine's threat - a mate run that replays and ends in mate, or a move that is legal for them after the reply
+        if((m=/threatening mate: (.+)\.$/.exec(t))){const e=replay(g4,runOf(m[1]));if(!e)return no('W5 mate threat line does not replay');if(!mate1(e))return no('W5 mate threat line does not end in mate');}
+        else if((m=/threatening mate in \w+, starting (\S+(?: with check)?)\.$/.exec(t))){if(!legalAt(g4,m[1]))return no('W5 threat '+m[1]+' is not a legal move');}
+        else if(/threatening mate\.$/.test(t)){}
+        else{const th=/threatening (\S+?(?: with check)?)(?:, which wins|\.$)/.exec(t);if(!th)return no('W5 names no threat');if(!legalAt(g4,th[1]))return no('W5 threat '+th[1]+' is not a legal move');}}
       else if(/aim at|short of defenders/.test(t)&&(m=[...t.matchAll(/(pawn|knight|bishop|rook|queen) on ([a-h][1-8])/g)].pop())){
         if(!at(g3,m[2],M,PT[m[1]]))return no('W6: no '+m[1]+' of the mover on '+m[2]);const [r0,c0]=rc(m[2]);const gO={...g3,turn:Ot,ep:null};
         if(!(seeSq(gO,r0,c0,Ot)>0))return no('W6 says the '+m[1]+' on '+m[2]+' is short of defenders and the captures there win nothing');
@@ -2751,6 +2789,87 @@ function ladderClaimCheck(a,ctx,r){const why=[];const no=(s)=>{why.push(s);retur
       else return no('W6 sentence not read: '+t);}
   }
   return {ok:true,why};}catch(e){return no('the check threw: '+String(e&&e.message||e).slice(0,80));}}
+/* #555 seat B2 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04, steps 2 to 4 for the mistake
+   ladder; it carries folded job 2's close condition): ONE ENGINE FACT SHEET PER MOVE, AND THE LADDER SAYS ONLY WHAT IS ON IT.
+   Kunal, 4 Dec 2026: "It's important we don't give nonsense advice." The ladder's rungs read the board; after 32...Qc8 (v Hervzky) W5 said
+   'You could play 33.Qf6, threatening 34.Bc6' while the engine's threat after 33.Qf6 is mate in three. factSheet() turns the engine's own
+   output for one move into facts - the best line and its mate, the line after the move played and its mate, the gap (signed, never
+   clipped), the material each line wins counted by PLAYING it (fxLine), and the threat from a null-move search after the reply - and:
+     - W1 and W3 say a mate of ANY length from the engine's score, with its line when the line reaches the mate (no more one-or-two-deep);
+     - W5 names the ENGINE'S threat (the null-move search after the reply), said as mate when it is mate, and only when it is worth
+       FX_THREAT_MIN or more; with no engine threat on the sheet there is no W5 at all (the old fork search is gone);
+     - ladderEngineCheck() refuses a rung that is smaller than the sheet: a mate the engine shows and the sentence does not say, a mate
+       length that is not the engine's, a threat that is not the engine's, or material said won that the engine's line does not win;
+     - a refused rung, or a W8 whose reply the engine shows winning material, falls back to fxPlain(): the engine's own line, checked.
+   The sheet rides on the review row as a.fx (no a.fx, no engine rungs: a review row without engine lines keeps the board-proved rungs and
+   says no threat). Pure: gate 318 runs it over his 40 games with the engine facts recorded in gates/fixtures/kunal/kunal-40-facts.json. */
+const FX_THREAT_MIN=150;   // centipawns the null-move search must gain for a threat to be named (a mate always counts)
+const FX_MATE_WORD=['','one','two','three','four','five','six','seven','eight','nine','ten'];
+const fxN=(n)=>FX_MATE_WORD[n]||String(n);
+// a White-frame review score (the app's _store: mate in n is +-(100000-100n)) -> {side, n} of the forced mate it says, or null
+function fxMateOf(cpW){if(typeof cpW!=='number'||Math.abs(cpW)<90000)return null;return {side:cpW>0?'w':'b',n:Math.max(1,Math.round((100000-Math.abs(cpW))/100))};}
+// an engine line PLAYED from g: its SANs (kept to the first illegal move), whether it ends in mate, and the material the side to move at g
+// nets along it, counted only until the line settles (two quiet plies after the last capture, check or promotion)
+function fxLine(g,ucis,max){const o={sans:[],ucis:[],mate:false,net:0,caps:[],n:0};
+  try{let cur=g,last=-1,counting=true;const me=g.turn;const lim=Math.min((ucis||[]).length,max||16);
+    for(let k=0;k<lim;k++){const m=uciToMove(cur,String(ucis[k]||''));if(!m)break;const pc=cur.board[m.fr][m.fc];
+      const cap=m.epCap?{t:'p',c:pc.c==='w'?'b':'w'}:cur.board[m.tr][m.tc];const nb=applyMove(cur.board,m);const san=toSAN(cur,m,nb);const side=cur.turn;
+      let v=0;if(cap)v+=SEEVAL[cap.t]||0;if(m.promo)v+=(SEEVAL[String(m.promo).toLowerCase()]||0)-1;
+      const nx=makeMove(cur,m);o.sans.push(san);o.ucis.push(String(ucis[k]));
+      if(counting){o.net+=side===me?v:-v;if(cap)o.caps.push({k,side,t:cap.t});if(cap||m.promo||/[+#]$/.test(san))last=k;o.n=k+1;if(k-last>=2)counting=false;}
+      cur=nx;if(getStatus(cur)==='checkmate'){o.mate=true;break;}}}catch(e){}
+  return o;}
+const fxU=(m)=>m?(rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'')):null;
+/* eng: {pre:{pv,cpW}, post:{pv,cpW}, rep:<uci the threat is relative to>, thr:{pv,cpW}} - pre/post the engine's best line and White-frame
+   score at the position before and after the move; thr the null-move search after rep (the side that just replied moves again). */
+function factSheet(pos,mv,eng){try{if(!pos||!mv||!eng||!eng.pre||!eng.post)return null;const M=pos.turn,Ot=M==='w'?'b':'w';const post=makeMove(pos,mv);
+  const sg=(cpW,s)=>typeof cpW!=='number'?null:(s==='w'?cpW:-cpW);const pre=eng.pre,af=eng.post;const bestU=(pre.pv||[])[0]||null,mvU=fxU(mv);
+  const F={v:1,M,Ot,mvU,best:{u:bestU,line:fxLine(pos,pre.pv||[]),mate:fxMateOf(pre.cpW),cp:sg(pre.cpW,M)},
+    after:{u:(af.pv||[])[0]||null,line:fxLine(post,af.pv||[]),mate:fxMateOf(af.cpW),cp:sg(af.cpW,M)},isBest:!!bestU&&bestU===mvU,threat:null};
+  F.gap=(F.best.cp!=null&&F.after.cp!=null)?F.best.cp-F.after.cp:null;
+  // what the move itself took, so the reply's line is counted from BEFORE the move: a recapture after a capture is a trade, not a loss
+  {const cap=mv.epCap?{t:'p'}:pos.board[mv.tr][mv.tc];F.moveGain=(cap?(SEEVAL[cap.t]||0):0)+(mv.promo?((SEEVAL[String(mv.promo).toLowerCase()]||0)-1):0);F.lost=F.after.line.net-F.moveGain;}   // signed, in the mover's frame: a better alternative is never clipped to zero
+  if(eng.rep&&eng.thr){const rm=uciToMove(post,eng.rep);if(rm){const g3=makeMove(post,rm);
+    if(!isInCheck(g3.board,M)){const gN={...g3,turn:Ot,ep:null};const tm=fxMateOf(eng.thr.cpW);const base=sg(af.cpW,Ot),now=sg(eng.thr.cpW,Ot);
+      F.threat={rep:eng.rep,u:(eng.thr.pv||[])[0]||null,line:fxLine(gN,eng.thr.pv||[]),mate:(tm&&tm.side===Ot)?tm:null,gain:(base!=null&&now!=null)?now-base:null};}}}
+  return F;}catch(e){return null;}}
+// the engine's threat on the sheet is worth naming: a mate, or a gain of FX_THREAT_MIN or more WHOSE LINE WINS MATERIAL (a second move in
+// a row is worth something in any position: measured over his games, a bare 1.5-pawn bar named 'threatening 3...Nf6' and the like)
+const fxThreatReal=(T)=>!!(T&&T.u&&T.line&&T.line.sans.length&&(T.mate||(typeof T.gain==='number'&&T.gain>=FX_THREAT_MIN&&T.line.net>=1)));
+/* THE ONE ENGINE CHECK for a ladder rung (the board check, ladderClaimCheck, runs first): the sentence must be no smaller than the sheet. */
+function ladderEngineCheck(a,ctx,r,F){const why=[];const no=(s)=>{why.push(s);return {ok:false,why};};
+  try{if(!r||!r.t)return {ok:true,why};if(!F)return {ok:true,why,unchecked:true};const M=F.M,Ot=F.Ot;
+  const all=[r.t].concat(r.short?[r.short]:[]).join(' ');const saysMate=/\bmate\b/.test(all);
+  const allowsMate=F.after.mate&&F.after.mate.side===Ot,missedMate=F.best.mate&&F.best.mate.side===M&&!(F.after.mate&&F.after.mate.side===M);
+  if(allowsMate&&!saysMate)return no('the engine shows mate in '+F.after.mate.n+' after the move and the sentence does not say mate');
+  if(missedMate&&!allowsMate&&!saysMate)return no('the mover had mate in '+F.best.mate.n+' and the sentence does not say mate');
+  const mN=/\bmate in (\w+)/.exec(all);if(mN){const n=MATE_WORDS[mN[1]]||parseInt(mN[1],10);
+    const known=[allowsMate?F.after.mate.n:0,missedMate?F.best.mate.n:0,(F.threat&&F.threat.mate)?F.threat.mate.n:0].filter(x=>x>0);
+    if(!known.includes(n))return no('the sentence says mate in '+mN[1]+' and the engine shows '+(known.length?('mate in '+known.join(' or ')):'no mate'));}
+  const th=/threaten(?:s|ing) (mate\b|(?:\d+\.+|\.\.\.)?[^\s,.:]+)(?: with check)?(?=[,.:]|$)/.exec(all);
+  if(th){const T=F.threat;if(!fxThreatReal(T))return no('the sentence names a threat and the engine shows none worth '+(FX_THREAT_MIN/100)+' pawns');
+    if(th[1]==='mate'){if(!T.mate)return no('the sentence says the threat is mate and the engine threat is not');}
+    else{const want=String(T.line.sans[0]||'').replace(/[+#]$/,'');const got=String(th[1]).replace(/^\d+\.+|^\.\.\./,'');if(got!==want)return no('the sentence names the threat '+th[1]+' and the engine threat is '+want);
+      if(T.mate)return no('the engine threat is mate in '+T.mate.n+' and the sentence does not say mate');
+      const ww=/which wins \S+ (pawn|knight|bishop|rook|queen)\b/.exec(all);const PT={pawn:'p',knight:'n',bishop:'b',rook:'r',queen:'q'};
+      if(ww&&!T.line.caps.some(x=>x.side===Ot&&x.t===PT[ww[1]]))return no('the sentence says the threat wins the '+ww[1]+' and the engine threat line does not take one');
+      if(/which wins/.test(all)&&!(T.line.net>=1))return no('the sentence says the threat wins material and its engine line nets '+T.line.net);}}
+  // material the rung says is won must be won along the engine's own line (the reply's side nets 1 or more), unless the line mates
+  if(/^W[246]$/.test(r.w)&&!/threaten/.test(all)){const L=F.after.line;if(!(allowsMate||L.mate||F.lost>=1))return no(r.w+' says material is lost and the move with the engine line after it loses '+F.lost);}
+  if(r.w==='W3'&&/could take/.test(all)){const L=F.best.line;if(!(L.mate||L.net>=1))return no('W3 says the best move wins material and its engine line nets '+L.net);}
+  if(r.w==='W7'){if(!(F.lost>=1))return no('W7 says material is won and the move with the engine line after it loses '+F.lost);
+    const wp=/(?:win|wins|could win) \S+ (pawn|knight|bishop|rook|queen)\b/.exec(all);const PT={pawn:'p',knight:'n',bishop:'b',rook:'r',queen:'q'};
+    if(wp&&!F.after.line.caps.some(x=>x.side===Ot&&x.t===PT[wp[1]]))return no('W7 says the '+wp[1]+' is won and the engine line takes none');}
+  return {ok:true,why};}catch(e){return no('the engine check threw: '+String(e&&e.message||e).slice(0,80));}}
+/* the plain engine-line sentence: the reply's line from the sheet, said only when that line wins material (the fallback a refused rung
+   takes, and the W8 that the engine shows losing something). Returns a rung {w:'W7'} or null. */
+function fxPlain(ctx,V,F,base){try{if(!F||!ctx||!ctx.nextPos)return null;const L=F.after.line;if(!(F.lost>=1)||!L.sans.length)return null;
+  const M=F.M,Ot=F.Ot,num=ctx.moveNo||1,rNum=M==='w'?num:num+1;const n=Math.min(L.n||L.sans.length,6);
+  const np=ctx.nextPly,played=!!(np&&np.move&&fxU(np.move)===L.ucis[0]);const so=V.S(Ot);const you=so==='you';
+  const run=rtRun(L.sans.slice(0,n),Ot,rNum,true);const cs=L.caps.filter(x=>x.side===Ot).sort((x,y)=>(SEEVAL[y.t]||0)-(SEEVAL[x.t]||0));
+  const what=(cs.length&&F.lost>=(SEEVAL[cs[0].t]||0)-1)?(V.P(M)+' '+RT_PW[cs[0].t]):'material';
+  const t=rtCap(so)+' '+(played?(you?'win':'wins'):'could win')+' '+what+': '+run+'.';
+  return {...(base||{}),w:'W7',t,engine:true};}catch(e){return null;}}
 /* reviewText(a, ctx) -> {line, more, rung}. ctx: mover 'White'|'Black', userColor 'w'|'b'|null, label (the chip's grade, H6), pos (before),
    ply {move,san}, prev, next (the next ply's analysis), nextPly, nextPos (after), moveNo, opening (name), refute/refuteDue, maxw. */
 // the line leaves room for its 'more' chip (about 14 characters) when there is more to show

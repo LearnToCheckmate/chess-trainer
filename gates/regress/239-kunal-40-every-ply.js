@@ -100,8 +100,11 @@ const POST=[
 const CONN=[
   ['line: and taking it with', /^(?: with check)?, and taking it with $/,'chain'],               // "27.Rad1, and taking it with ...Qxd1 loses Black’s queen to 28.Qxd1"
   ['line: loses ... to', new RegExp('^(?: with check)? loses (?:White|Black)’s '+PIECE+' to $'),'chain'],
-  ['line: threatening', /^(?: with check)?, threatening $/,'chainthreat'],                       // "Black plays ...Bg4, threatening ...Be2."
-  ['line: it threatens', /^(?: with check)?: it threatens $/,'chainthreat'],                     // "White plays the pawn move 16.b4: it threatens 17.Ne5"
+  // #555 B2 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04): the two W5 rows ('line: threatening'
+  // "Black plays ...Bg4, threatening ...Be2." and 'line: it threatens' "White plays the pawn move 16.b4: it threatens 17.Ne5") are REMOVED,
+  // not exempted: W5 now names only the engine's null-move threat (a.fx), these seeded caches carry no engine lines, so no threat is said
+  // in this corpus and both rows went unmet (TC-R422 17 of 19, measured 8 Dec). A threat sentence quoting a move is now checked in the
+  // game position its number names, which is stricter. Gate 318 judges the engine's threats over these games; gate 319 on a fresh review.
 ];
 function quotedLegal(E,rv,ai,txt){
   const cs=(s)=>E.cleanSAN(String(s||''));

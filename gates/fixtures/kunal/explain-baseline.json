@@ -1,0 +1,1870 @@
+{
+ "what": "The truth table of #555 B2 (step 1 of jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04): every Review line and Coach take over his 40 games judged against the recorded engine facts by gates/explain-truth.js. byType counts rows per sentence type and cause; wrong lists every row with a cause.",
+ "engine": {
+  "file": "stockfish-18-lite-single.js (node)",
+  "depth": 18,
+  "movetimeCap": 4000,
+  "multipv": 1,
+  "hash": 16,
+  "clearedPerPosition": true,
+  "chessJsxMd5": "a734220e1f9e",
+  "at": "2026-12-08T00:36:13.061Z"
+ },
+ "before": {
+  "commit": "61b1c57e",
+  "byCause": {
+   "wins-not-won": 46,
+   "threat-not-engine": 29,
+   "missed-mate-allowed": 18,
+   "missed-mate-own": 8,
+   "gist-wins-not-won": 22,
+   "threat-too-small": 3
+  },
+  "src": "a734220e1f9e",
+  "games": 40,
+  "plies": 2405,
+  "noFacts": 0,
+  "judged": 2405,
+  "byType": {
+   "gist": {
+    "rows": 1839,
+    "gist-wins-not-won": 22
+   },
+   "W8": {
+    "rows": 317,
+    "missed-mate-allowed": 12,
+    "missed-mate-own": 5
+   },
+   "W3": {
+    "rows": 50,
+    "missed-mate-allowed": 2,
+    "missed-mate-own": 1
+   },
+   "W6": {
+    "rows": 82,
+    "wins-not-won": 27,
+    "missed-mate-own": 1,
+    "missed-mate-allowed": 1
+   },
+   "W2": {
+    "rows": 31,
+    "wins-not-won": 3
+   },
+   "W4": {
+    "rows": 34,
+    "wins-not-won": 16,
+    "missed-mate-allowed": 2
+   },
+   "W5": {
+    "rows": 40,
+    "threat-not-engine": 29,
+    "missed-mate-own": 1,
+    "missed-mate-allowed": 1,
+    "threat-too-small": 3
+   },
+   "W1": {
+    "rows": 12
+   }
+  },
+  "wrong": [
+   {
+    "g": "184024052818",
+    "ply": "22...Ra6",
+    "label": "Inaccuracy",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s small slip. White could play 23.cxd4: Black’s pawn on e5 is short of defenders.",
+    "more": "22...Rf4 was the steadier move. White is clearly better. The engine counts it as about 1.1 pawns.",
+    "coach": "White could play 23.cxd4: Black’s pawn on e5 is short of defenders."
+   },
+   {
+    "g": "184024052818",
+    "ply": "30.Nf3",
+    "label": "Mistake",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "White’s mistake. Black could play ...Qe2: White’s knight on f3 is short of defenders.",
+    "more": "30.Rae1 was the steadier move. The game is about even. The engine counts it as about 1.6 pawns.",
+    "coach": "Black could play ...Qe2: White’s knight on f3 is short of defenders."
+   },
+   {
+    "g": "184024052818",
+    "ply": "34...Qd2",
+    "label": "Mistake",
+    "type": "W4",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s mistake. White plays the queen move 35.Qd7 with check, attacking Black’s king on g7 and pawn on c7 at once.",
+    "more": "34...Qe3 was the steadier move. White is a little better. The engine counts it as about 1.5 pawns.",
+    "coach": "White plays the queen move 35.Qd7 with check, attacking Black’s king on g7 and pawn on c7 at once."
+   },
+   {
+    "g": "183973696270",
+    "ply": "9...Bd6",
+    "label": "Inaccuracy",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s small slip. White could play 10.Nb5: Black’s bishop on d6 is short of defenders.",
+    "more": "9...Bb4 was better: it pins White’s knight to the king. White is clearly better. The engine counts it as about 1.1 pawns.",
+    "coach": "White could play 10.Nb5: Black’s bishop on d6 is short of defenders."
+   },
+   {
+    "g": "183973696270",
+    "ply": "12.Qe2",
+    "label": "Mistake",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "White’s mistake. Black could play ...Bb4: White’s knight on c3 is short of defenders.",
+    "more": "12.Qd3 was better: it pins Black’s bishop to the rook. Black is clearly better. The engine counts it as about 2.3 pawns.",
+    "coach": "Black could play ...Bb4: White’s knight on c3 is short of defenders."
+   },
+   {
+    "g": "183973696270",
+    "ply": "15...Ba5",
+    "label": "Mistake",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "Black’s mistake. White plays the pawn move 16.b4: it threatens 17.Ne5, a knight attacking Black’s queen on c6 and rook on d7 at once.",
+    "more": "15...Bxc3 with check was the steadier move. Black is a little better. The engine counts it as about 3.5 pawns.",
+    "coach": "White plays the pawn move 16.b4: it threatens 17.Ne5, a knight attacking Black’s queen on c6 and rook on d7 at once."
+   },
+   {
+    "g": "183973696270",
+    "ply": "18.Kd2",
+    "label": "Blunder",
+    "type": "W8",
+    "causes": [
+     "missed-mate-allowed"
+    ],
+    "line": "White’s blunder. Black’s best reply is the rook move ...Rxd4 with check.",
+    "more": "18.Nce2 was the steadier move. Tap best to see it on the board. Black is winning.",
+    "coach": ""
+   },
+   {
+    "g": "183973696270",
+    "ply": "18...Qxf2+",
+    "label": "Miss",
+    "type": "W8",
+    "causes": [
+     "missed-mate-own"
+    ],
+    "line": "Black let a good chance go. White’s best reply is the knight move 19.Ne2.",
+    "more": "18...Rxd4 with check was better: it puts a rook on the open d file. Tap best to see it on the board. Black is winning.",
+    "coach": ""
+   },
+   {
+    "g": "183973696270",
+    "ply": "19.Kd1",
+    "label": "Blunder",
+    "type": "W4",
+    "causes": [
+     "missed-mate-allowed"
+    ],
+    "line": "White’s blunder. Black could play the queen move ...Qf3 with check, attacking White’s king on d1 and rook on h1 at once.",
+    "more": "19.Ne2 was the steadier move. Black is winning.",
+    "coach": "Black could play the queen move ...Qf3 with check, attacking White’s king on d1 and rook on h1 at once."
+   },
+   {
+    "g": "183973696270",
+    "ply": "19...Rg8",
+    "label": "Miss",
+    "type": "W8",
+    "causes": [
+     "missed-mate-own"
+    ],
+    "line": "Black let a good chance go. White’s best reply is the queen move 20.Qd2.",
+    "more": "19...Qf3 with check was better: it attacks White’s rook on h1. Tap best to see it on the board. Black is winning.",
+    "coach": ""
+   },
+   {
+    "g": "183973696270",
+    "ply": "24...h4",
+    "label": "Mistake",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s mistake. White could play 25.Nf3: Black’s pawn on h4 is short of defenders.",
+    "more": "24...Rd8 was better: it puts a rook on the open d file. The game is about even. The engine counts it as about 1.5 pawns.",
+    "coach": "White could play 25.Nf3: Black’s pawn on h4 is short of defenders."
+   },
+   {
+    "g": "183973696270",
+    "ply": "33.Ne3",
+    "label": "Inaccuracy",
+    "type": "W8",
+    "causes": [
+     "missed-mate-allowed"
+    ],
+    "line": "White’s small slip. Black’s best reply is the bishop move ...Be5 with check.",
+    "more": "33.Nd4 was the steadier move. Tap best to see it on the board. Black is winning.",
+    "coach": ""
+   },
+   {
+    "g": "180022403422",
+    "ply": "3...f5",
+    "label": "Inaccuracy",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s small slip. White could play 4.d4: Black’s pawn on e5 is short of defenders.",
+    "more": "3...Nf6 was better: it brings a knight out. White is a little better. The engine counts it as about 0.7 pawns.",
+    "coach": "White could play the pawn move 4.d4: Pawn and knight both aim at Black’s pawn on e5, and only Black’s knight guards it."
+   },
+   {
+    "g": "180022403422",
+    "ply": "16.a4",
+    "label": "Miss",
+    "type": "W4",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "White let a good chance go. Black plays the knight move ...Nc2, attacking White’s rook on a1 and pawn on b4 at once.",
+    "more": "16.Nc3 was the steadier move. White is clearly better. The engine counts it as about 1.3 pawns.",
+    "coach": "Black plays the knight move ...Nc2, attacking White’s rook on a1 and pawn on b4 at once."
+   },
+   {
+    "g": "180022403422",
+    "ply": "22.Bb5",
+    "label": "Inaccuracy",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "White’s small slip. Black could play ...Ne5, threatening ...c6.",
+    "more": "22.Ndc3 was the steadier move. White is a little better. The engine counts it as about 0.8 pawns.",
+    "coach": "Black could play ...Ne5, threatening ...c6."
+   },
+   {
+    "g": "180002219734",
+    "ply": "3...f5",
+    "label": "Inaccuracy",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s small slip. White could play 4.d4: Black’s pawn on e5 is short of defenders.",
+    "more": "3...Nf6 was better: it brings a knight out. White is a little better. The engine counts it as about 0.7 pawns.",
+    "coach": "White could play the pawn move 4.d4: Pawn and knight both aim at Black’s pawn on e5, and only Black’s knight guards it."
+   },
+   {
+    "g": "180002219734",
+    "ply": "4...Nf6",
+    "label": "Miss",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black let a good chance go. White could play 5.d4: Black’s pawn on e5 is short of defenders.",
+    "more": "4...fxe4 was the steadier move. White is a little better. The engine counts it as about 2.5 pawns.",
+    "coach": "White could play the pawn move 5.d4: Pawn and knight both aim at Black’s pawn on e5, and only Black’s knight guards it."
+   },
+   {
+    "g": "180002219734",
+    "ply": "7...h6",
+    "label": "Mistake",
+    "type": "W4",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s mistake. White could play the bishop move 8.Bxf6, attacking Black’s queen on d8 and pawn on g7 at once.",
+    "more": "7...Be7 was the steadier move. White is clearly better. The engine counts it as about 1.2 pawns.",
+    "coach": "White could play the bishop move 8.Bxf6, attacking Black’s queen on d8 and pawn on g7 at once."
+   },
+   {
+    "g": "180002219734",
+    "ply": "25.Qb5+",
+    "label": "Blunder",
+    "type": "W5",
+    "causes": [
+     "missed-mate-own",
+     "threat-not-engine"
+    ],
+    "line": "White’s blunder. Black plays the king move ...Ke7: it threatens ...c6, a pawn attacking White’s queen on b5 and bishop on d5 at once.",
+    "more": "25.Rg7 with check was better: it puts a rook on the open g file. White is a little better. The engine counts it as about 14.5 pawns.",
+    "coach": "Black plays the king move ...Ke7: it threatens ...c6, a pawn attacking White’s queen on b5 and bishop on d5 at once."
+   },
+   {
+    "g": "180002219734",
+    "ply": "28...Kxf7",
+    "label": "Good",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Fine. It wins White’s bishop. 28...c5 was a little stronger. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "180002219734",
+    "ply": "36...c5",
+    "label": "Mistake",
+    "type": "W4",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s mistake. White plays the rook move 37.Rc7 with check, attacking Black’s king on f7 and pawn on a7 at once.",
+    "more": "36...e4 was better: it puts a pawn in the center. Black is winning. The engine counts it as about 5.5 pawns.",
+    "coach": "White plays the rook move 37.Rc7 with check, attacking Black’s king on f7 and pawn on a7 at once."
+   },
+   {
+    "g": "180002219734",
+    "ply": "57.Kh3",
+    "label": "Inaccuracy",
+    "type": "W8",
+    "causes": [
+     "missed-mate-allowed"
+    ],
+    "line": "White’s small slip. Black’s best reply is the king move ...Kxf3.",
+    "more": "57.Kg5 was the steadier move. Tap best to see it on the board. Black is winning.",
+    "coach": ""
+   },
+   {
+    "g": "174531202626",
+    "ply": "23.Qe2",
+    "label": "Inaccuracy",
+    "type": "W8",
+    "causes": [
+     "missed-mate-allowed"
+    ],
+    "line": "White’s small slip. Black’s best reply is the queen move ...Qb1 with check.",
+    "more": "23.Qc1 was the steadier move. Tap best to see it on the board. Black is winning. The engine counts it as about 8.6 pawns.",
+    "coach": ""
+   },
+   {
+    "g": "174531202626",
+    "ply": "23...Qd3",
+    "label": "Inaccuracy",
+    "type": "W8",
+    "causes": [
+     "missed-mate-own"
+    ],
+    "line": "Black’s small slip. White’s best reply is the queen move 24.Qxd3.",
+    "more": "23...Qb1 with check was the steadier move. Tap best to see it on the board. Black is winning. The engine counts it as about 8.3 pawns.",
+    "coach": ""
+   },
+   {
+    "g": "174493762134",
+    "ply": "10...Qe5",
+    "label": "Inaccuracy",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "Black’s small slip. White plays 11.Bxf6, threatening 12.Bxg7.",
+    "more": "10...Nxd5 was the steadier move. White is winning. The engine counts it as about 1.2 pawns.",
+    "coach": "White plays 11.Bxf6, threatening 12.Bxg7."
+   },
+   {
+    "g": "174478360280",
+    "ply": "9.Bd5",
+    "label": "Inaccuracy",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "White’s small slip. Black could play ...Nd4, threatening ...Nb3.",
+    "more": "9.Nd5 was the steadier move. The game is about even. The engine counts it as about 0.8 pawns.",
+    "coach": "Black could play ...Nd4, threatening ...Nb3."
+   },
+   {
+    "g": "174478360280",
+    "ply": "15.Nd5",
+    "label": "Inaccuracy",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "White’s small slip. Black could play ...Nxf3: White’s pawn on h4 is short of defenders.",
+    "more": "15.Nxd4 was the steadier move. The game is about even. The engine counts it as about 0.8 pawns.",
+    "coach": "Black could play ...Nxf3: White’s pawn on h4 is short of defenders."
+   },
+   {
+    "g": "174422119718",
+    "ply": "15.Bf4",
+    "label": "Inaccuracy",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "White’s small slip. Black could play ...e5: White’s pawn on d4 is short of defenders.",
+    "more": "15.Qe2 was the steadier move. White is clearly better. The engine counts it as about 1.2 pawns.",
+    "coach": "Black could play the pawn move ...e5: Knight and queen both aim at White’s pawn on d4, and only White’s pawn guards it."
+   },
+   {
+    "g": "174422119718",
+    "ply": "15...Qxf3",
+    "label": "Inaccuracy",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s small slip. White could play 16.Ne6: Black’s pawn on c7 is short of defenders.",
+    "more": "15...e5 was the steadier move. White is winning. The engine counts it as about 1.2 pawns.",
+    "coach": "White could play 16.Ne6: Black’s pawn on c7 is short of defenders."
+   },
+   {
+    "g": "174422119718",
+    "ply": "18...Qxc3",
+    "label": "Best",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s best move. It wins White’s pawn, and moves Black’s queen out of danger. White is clearly better.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174422119718",
+    "ply": "21.Rec1",
+    "label": "Blunder",
+    "type": "W4",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "White’s blunder. Black plays the knight move ...Ne2 with check, attacking White’s king on g1 and rook on c1 at once.",
+    "more": "21.Bxc6 was the steadier move. Black is clearly better. The engine counts it as about 4.1 pawns.",
+    "coach": "Black plays the knight move ...Ne2 with check, attacking White’s king on g1 and rook on c1 at once."
+   },
+   {
+    "g": "174422119718",
+    "ply": "25.Bxc7",
+    "label": "Great",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "The only good move. It wins Black’s pawn.",
+    "more": "White is winning.",
+    "coach": ""
+   },
+   {
+    "g": "174422119718",
+    "ply": "27...Rg8",
+    "label": "Blunder",
+    "type": "W8",
+    "causes": [
+     "missed-mate-allowed"
+    ],
+    "line": "Black’s blunder. White’s best reply is the knight move 28.Ne6 with check.",
+    "more": "27...Rd2 was better: it puts a rook on the open d file. Tap best to see it on the board. White is winning.",
+    "coach": ""
+   },
+   {
+    "g": "174422119718",
+    "ply": "29.Nxc7",
+    "label": "Inaccuracy",
+    "type": "W8",
+    "causes": [
+     "missed-mate-own"
+    ],
+    "line": "White’s small slip. Black’s best reply is the pawn move ...e6.",
+    "more": "29.Rxc7 with check was better: it takes Black’s rook. Tap best to see it on the board. White is winning.",
+    "coach": ""
+   },
+   {
+    "g": "174422119718",
+    "ply": "30.Nxa6+",
+    "label": "Inaccuracy",
+    "type": "W6",
+    "causes": [
+     "missed-mate-own"
+    ],
+    "line": "White’s small slip. Black plays the king move ...Ka7: King and pawn both aim at White’s knight on a6, and nothing guards it.",
+    "more": "30.Nb5 with check was the steadier move. White is winning.",
+    "coach": "Black plays the king move ...Ka7: King and pawn both aim at White’s knight on a6, and nothing guards it."
+   },
+   {
+    "g": "174422119718",
+    "ply": "32.Bxe6",
+    "label": "Best",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "White’s best move. It wins Black’s pawn, and attacks Black’s rook, so it has to move. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174422119718",
+    "ply": "36.Bxf5",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "White’s good move. It wins Black’s pawn. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174360652272",
+    "ply": "5.g4",
+    "label": "Inaccuracy",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "White’s small slip. Black could play ...d5: White’s pawn on e4 is short of defenders.",
+    "more": "5.c4 was the steadier move. Black is a little better. The engine counts it as about 0.8 pawns.",
+    "coach": "Black could play the pawn move ...d5: Knight and pawn both aim at White’s pawn on e4, and only White’s pawn guards it."
+   },
+   {
+    "g": "174360652272",
+    "ply": "15.cxd4",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "White’s good move. It wins Black’s knight, and puts a pawn in the center. Black is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174360652272",
+    "ply": "20.Qxb7",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "White’s good move. It wins Black’s pawn. Black is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174360652272",
+    "ply": "26.Kc3",
+    "label": "Blunder",
+    "type": "W3",
+    "causes": [
+     "missed-mate-allowed"
+    ],
+    "line": "White’s blunder. White’s queen could take Black’s rook: 26.Qxe2.",
+    "more": "Black is winning.",
+    "coach": "White’s queen could take Black’s rook: 26.Qxe2."
+   },
+   {
+    "g": "174331506570",
+    "ply": "3...f5",
+    "label": "Inaccuracy",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s small slip. White could play 4.d4: Black’s pawn on e5 is short of defenders.",
+    "more": "3...Nf6 was better: it brings a knight out. White is a little better. The engine counts it as about 0.7 pawns.",
+    "coach": "White could play the pawn move 4.d4: Pawn and knight both aim at Black’s pawn on e5, and only Black’s knight guards it."
+   },
+   {
+    "g": "174331506570",
+    "ply": "4...Nf6",
+    "label": "Miss",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black let a good chance go. White could play 5.d4: Black’s pawn on e5 is short of defenders.",
+    "more": "4...fxe4 was the steadier move. White is a little better. The engine counts it as about 2.5 pawns.",
+    "coach": "White could play the pawn move 5.d4: Pawn and knight both aim at Black’s pawn on e5, and only Black’s knight guards it."
+   },
+   {
+    "g": "174331506570",
+    "ply": "6...Bxf5",
+    "label": "Mistake",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "Black’s mistake. White could play 7.Nxe5, threatening 8.Nf7.",
+    "more": "6...Bd6 was the steadier move. White is clearly better. The engine counts it as about 1.3 pawns.",
+    "coach": "White could play 7.Nxe5, threatening 8.Nf7."
+   },
+   {
+    "g": "174331506570",
+    "ply": "7...Bc5",
+    "label": "Miss",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "Black let a good chance go. White could play 8.Nxe5, threatening 9.Nf7.",
+    "more": "7...Bd6 was the steadier move. White is a little better. The engine counts it as about 1.7 pawns.",
+    "coach": "White could play 8.Nxe5, threatening 9.Nf7."
+   },
+   {
+    "g": "174300993606",
+    "ply": "4.dxe5",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "White’s good move. It wins Black’s pawn, and attacks Black’s knight, so it has to move. White is a little better.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174300993606",
+    "ply": "16...Nxe5",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s good move. It wins White’s pawn, and attacks White’s queen, so it has to move. White is a little better.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174300993606",
+    "ply": "22.Rd1",
+    "label": "Blunder",
+    "type": "W4",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "White’s blunder. Black plays the queen move ...Qf4 with check, attacking White’s king on c1 and pawn on f2 at once.",
+    "more": "22.h3 was the steadier move. Black is winning. The engine counts it as about 3.7 pawns.",
+    "coach": "Black plays the queen move ...Qf4 with check, attacking White’s king on c1 and pawn on f2 at once."
+   },
+   {
+    "g": "174300993606",
+    "ply": "24...Nf3",
+    "label": "Blunder",
+    "type": "W4",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s blunder. White could play the queen move 25.Qg8 with check, attacking Black’s king on b8 and pawn on g7 at once.",
+    "more": "24...Qd2 was better: it attacks White’s knight on d1. The game is about even. The engine counts it as about 4.4 pawns.",
+    "coach": "White could play the queen move 25.Qg8 with check, attacking Black’s king on b8 and pawn on g7 at once."
+   },
+   {
+    "g": "174297409040",
+    "ply": "13...Ng4",
+    "label": "Mistake",
+    "type": "W2",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s mistake. Black’s bishop on h3 can be taken for nothing.",
+    "more": "13...Bg4 was the steadier move. White is a little better. The engine counts it as about 1.2 pawns.",
+    "coach": "Black’s bishop on h3 can be taken for nothing."
+   },
+   {
+    "g": "174297409040",
+    "ply": "19...g5",
+    "label": "Mistake",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "Black’s mistake. White could play 20.Be5, threatening 21.Bxf6.",
+    "more": "19...h5 was the steadier move. The game is about even. The engine counts it as about 1.3 pawns.",
+    "coach": "White could play 20.Be5, threatening 21.Bxf6."
+   },
+   {
+    "g": "174289233684",
+    "ply": "14.g3",
+    "label": "Blunder",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "White’s blunder. Black plays the bishop move ...Bg4: it threatens ...Bf3, a bishop attacking White’s queen on d1 and rook on h1 at once.",
+    "more": "14.Bd5 was the steadier move. Black is winning. The engine counts it as about 5.5 pawns.",
+    "coach": "Black plays the bishop move ...Bg4: it threatens ...Bf3, a bishop attacking White’s queen on d1 and rook on h1 at once."
+   },
+   {
+    "g": "174289233684",
+    "ply": "20.Nxc5",
+    "label": "Good",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Fine. It wins Black’s bishop. 20.Rxh7 with check was a little stronger. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174289233684",
+    "ply": "25...Be2",
+    "label": "Mistake",
+    "type": "W5",
+    "causes": [
+     "missed-mate-allowed",
+     "threat-not-engine"
+    ],
+    "line": "Black’s mistake. White could play 26.Qe7, threatening 27.Nd4.",
+    "more": "25...Qd2 was the steadier move. White is winning.",
+    "coach": "White could play 26.Qe7, threatening 27.Nd4."
+   },
+   {
+    "g": "174254978218",
+    "ply": "19...Ng6",
+    "label": "Inaccuracy",
+    "type": "W5",
+    "causes": [
+     "threat-too-small"
+    ],
+    "line": "Black’s small slip. White plays 20.Bg3, threatening 21.Bxd6.",
+    "more": "19...Bc6 was the steadier move. White is clearly better. The engine counts it as about 0.9 pawns.",
+    "coach": "White plays the bishop move 20.Bg3: it threatens 21.Bxd6, a bishop attacking Black’s queen on c7 and rook on f8 at once."
+   },
+   {
+    "g": "174254978218",
+    "ply": "34.Qxa7",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "White’s good move. It wins Black’s pawn. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174254978218",
+    "ply": "36...Rc5",
+    "label": "Mistake",
+    "type": "W8",
+    "causes": [
+     "missed-mate-allowed"
+    ],
+    "line": "Black’s mistake.",
+    "more": "36...Re8 was better: it pins White’s bishop to the king. Tap best to see it on the board. White is winning.",
+    "coach": ""
+   },
+   {
+    "g": "174242764328",
+    "ply": "6.O-O",
+    "label": "Blunder",
+    "type": "W4",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "White’s blunder. Black could play the pawn move ...e4, attacking White’s bishop on d3 and knight on f3 at once.",
+    "more": "6.e4 was better: it puts a pawn in the center. Black is clearly better. The engine counts it as about 3.0 pawns.",
+    "coach": "Black could play the pawn move ...e4, attacking White’s bishop on d3 and knight on f3 at once."
+   },
+   {
+    "g": "174242764328",
+    "ply": "9...Ne7",
+    "label": "Mistake",
+    "type": "W5",
+    "causes": [
+     "threat-too-small"
+    ],
+    "line": "Black’s mistake. White plays 10.Bxf6, threatening 11.Bxe7.",
+    "more": "9...Be7 was the steadier move. White is winning. The engine counts it as about 2.6 pawns.",
+    "coach": "White plays 10.Bxf6, threatening 11.Bxe7."
+   },
+   {
+    "g": "174242764328",
+    "ply": "24.Rh4",
+    "label": "Inaccuracy",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "White’s small slip. Black could play ...Nf5, threatening ...Nxd4.",
+    "more": "24.Qc1 was the steadier move. The game is about even. The engine counts it as about 0.9 pawns.",
+    "coach": "Black could play ...Nf5, threatening ...Nxd4."
+   },
+   {
+    "g": "174229880710",
+    "ply": "10...Kf7",
+    "label": "Mistake",
+    "type": "W4",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s mistake. White plays the queen move 11.Qg6 with check, attacking Black’s king on f7 and knight on g4 at once.",
+    "more": "10...Kh8 was the steadier move. White is winning. The engine counts it as about 3.2 pawns.",
+    "coach": "White plays the queen move 11.Qg6 with check, attacking Black’s king on f7 and knight on g4 at once."
+   },
+   {
+    "g": "174163160162",
+    "ply": "2...Nc6",
+    "label": "Inaccuracy",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s small slip. White plays 3.Nf3: Black’s pawn on e5 is short of defenders.",
+    "more": "2...d5 was better: it puts a pawn in the center. The game is about even. The engine counts it as about 0.7 pawns.",
+    "coach": "White plays the knight move 3.Nf3: Pawn and knight both aim at Black’s pawn on e5, and only Black’s knight guards it."
+   },
+   {
+    "g": "174163160162",
+    "ply": "6.e5",
+    "label": "Inaccuracy",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "White’s small slip. Black could play ...Nd5: White’s knight on c3 is short of defenders.",
+    "more": "6.d5 was the steadier move. Black is a little better. The engine counts it as about 0.7 pawns.",
+    "coach": "Black could play ...Nd5: White’s knight on c3 is short of defenders."
+   },
+   {
+    "g": "174163160162",
+    "ply": "14...Qe6",
+    "label": "Blunder",
+    "type": "W4",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s blunder. White could play the pawn move 15.d5, attacking Black’s queen on e6 and knight on c6 at once.",
+    "more": "14...Bxf3 was the steadier move. White is winning. The engine counts it as about 4.1 pawns.",
+    "coach": "White could play the pawn move 15.d5, attacking Black’s queen on e6 and knight on c6 at once."
+   },
+   {
+    "g": "174163160162",
+    "ply": "17.d5",
+    "label": "Mistake",
+    "type": "W4",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "White’s mistake. Black could play the rook move ...Rxe1 with check, attacking White’s king on g1 and rook on a1 at once.",
+    "more": "17.Qf1 was the steadier move. The game is about even. The engine counts it as about 2.4 pawns.",
+    "coach": "Black could play the rook move ...Rxe1 with check, attacking White’s king on g1 and rook on a1 at once."
+   },
+   {
+    "g": "174163160162",
+    "ply": "18...Na5",
+    "label": "Blunder",
+    "type": "W2",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s blunder. 19.Rxe8 with check wins Black’s rook for a rook.",
+    "more": "18...Rxe1 with check was better: it attacks White’s rook on a1. White is winning. The engine counts it as about 5.3 pawns.",
+    "coach": "19.Rxe8 with check wins Black’s rook for a rook."
+   },
+   {
+    "g": "174163160162",
+    "ply": "19.Qd4",
+    "label": "Miss",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "White let a good chance go. Black could play ...Re7, threatening ...Nb3.",
+    "more": "19.Rxe8 with check was the steadier move. The game is about even. The engine counts it as about 4.8 pawns.",
+    "coach": "Black could play ...Re7, threatening ...Nb3."
+   },
+   {
+    "g": "174163160162",
+    "ply": "20...b6",
+    "label": "Mistake",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s mistake. White could play 21.Qh4: Black’s pawn on h7 is short of defenders.",
+    "more": "20...c6 was the steadier move. White is clearly better. The engine counts it as about 1.4 pawns.",
+    "coach": "White could play 21.Qh4: Black’s pawn on h7 is short of defenders."
+   },
+   {
+    "g": "174163160162",
+    "ply": "21...Bxc2",
+    "label": "Miss",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black let a good chance go. White could play 22.Qh4: Black’s pawn on h7 is short of defenders.",
+    "more": "21...Rf8 was the steadier move. White is clearly better. The engine counts it as about 2.6 pawns.",
+    "coach": "White could play 22.Qh4: Black’s pawn on h7 is short of defenders."
+   },
+   {
+    "g": "174163160162",
+    "ply": "22.Qf2",
+    "label": "Miss",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "White let a good chance go. Black could play ...Qc5: White’s pawn on c4 is short of defenders.",
+    "more": "22.Qh4 was the steadier move. The game is about even. The engine counts it as about 2.7 pawns.",
+    "coach": "Black could play ...Qc5: White’s pawn on c4 is short of defenders."
+   },
+   {
+    "g": "174163160162",
+    "ply": "35.Qh1",
+    "label": "Mistake",
+    "type": "W8",
+    "causes": [
+     "missed-mate-allowed"
+    ],
+    "line": "White’s mistake. Black’s best reply is the queen move ...Qc5 with check.",
+    "more": "35.Qh3 was better: it pins Black’s knight to the king. Tap best to see it on the board. Black is winning.",
+    "coach": ""
+   },
+   {
+    "g": "174150686016",
+    "ply": "41.Rxd2",
+    "label": "Great",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "The only good move. It wins Black’s pawn, and puts a rook on the open d file.",
+    "more": "White is winning.",
+    "coach": ""
+   },
+   {
+    "g": "174143105562",
+    "ply": "8...Bg6",
+    "label": "Miss",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "Black let a good chance go. White could play 9.Bxf6, threatening 10.Be7.",
+    "more": "8...Bxf2 with check was the steadier move. The game is about even. The engine counts it as about 3.2 pawns.",
+    "coach": "White could play 9.Bxf6, threatening 10.Be7."
+   },
+   {
+    "g": "174143105562",
+    "ply": "19...Qa4",
+    "label": "Blunder",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s blunder. White could play 20.Qg5: Black’s pawn on g7 is short of defenders.",
+    "more": "19...f5 was the steadier move. White is winning. The engine counts it as about 7.9 pawns.",
+    "coach": "White could play 20.Qg5: Black’s pawn on g7 is short of defenders."
+   },
+   {
+    "g": "174143105562",
+    "ply": "20...Kxg7",
+    "label": "Blunder",
+    "type": "W3",
+    "causes": [
+     "missed-mate-allowed"
+    ],
+    "line": "Black’s blunder. Black’s queen could take White’s knight: 20...Qxe4.",
+    "more": "White is winning.",
+    "coach": "Black’s queen could take White’s knight: 20...Qxe4."
+   },
+   {
+    "g": "174109203248",
+    "ply": "8...Ng6",
+    "label": "Inaccuracy",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "Black’s small slip. White plays 9.O-O-O, threatening 10.Ne6.",
+    "more": "8...Bf5 was the steadier move. The game is about even. The engine counts it as about 0.8 pawns.",
+    "coach": "White plays the king move 9.O-O-O: it threatens 10.Ne6, a knight attacking Black’s queen on d8 and rook on f8 at once."
+   },
+   {
+    "g": "174109203248",
+    "ply": "9...Be6",
+    "label": "Mistake",
+    "type": "W4",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s mistake. White could play the knight move 10.Nxe6, attacking Black’s queen on d8 and rook on f8 at once.",
+    "more": "9...h6 was the steadier move. White is clearly better. The engine counts it as about 1.9 pawns.",
+    "coach": "White could play the knight move 10.Nxe6, attacking Black’s queen on d8 and rook on f8 at once."
+   },
+   {
+    "g": "174109203248",
+    "ply": "13...Bxb3",
+    "label": "Inaccuracy",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "Black’s small slip. White could play 14.cxb3, threatening 15.Ne6.",
+    "more": "13...a5 was the steadier move. White is a little better. The engine counts it as about 0.8 pawns.",
+    "coach": "White could play 14.cxb3, threatening 15.Ne6."
+   },
+   {
+    "g": "174109203248",
+    "ply": "15...b5",
+    "label": "Miss",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "Black let a good chance go. White could play 16.Qd3, threatening 17.Ne6.",
+    "more": "15...Rc8 was the steadier move. The game is about even. The engine counts it as about 1.9 pawns.",
+    "coach": "White could play 16.Qd3, threatening 17.Ne6."
+   },
+   {
+    "g": "174109203248",
+    "ply": "16...f6",
+    "label": "Blunder",
+    "type": "W4",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s blunder. White plays the knight move 17.Ne6, attacking Black’s queen on d8 and rook on f8 at once.",
+    "more": "16...Nc4 with check was the steadier move. White is winning. The engine counts it as about 4.1 pawns.",
+    "coach": "White plays the knight move 17.Ne6, attacking Black’s queen on d8 and rook on f8 at once."
+   },
+   {
+    "g": "174109203248",
+    "ply": "27...Nxd2",
+    "label": "Inaccuracy",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "Black’s small slip. White plays 28.Bd5, threatening 29.Be6.",
+    "more": "27...Kh8 was the steadier move. White is winning. The engine counts it as about 1.3 pawns.",
+    "coach": "White plays the bishop move 28.Bd5: it threatens 29.Be6, a bishop attacking Black’s queen on f7 and rook on c8 at once."
+   },
+   {
+    "g": "174098339380",
+    "ply": "10...O-O-O",
+    "label": "Mistake",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "Black’s mistake. White could play 11.Bxc6, threatening 12.Nf7.",
+    "more": "10...Bg7 was the steadier move. White is clearly better. The engine counts it as about 1.6 pawns.",
+    "coach": "White could play 11.Bxc6, threatening 12.Nf7."
+   },
+   {
+    "g": "996009534",
+    "ply": "15.a4",
+    "label": "Inaccuracy",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "White’s small slip. Black could play ...Ne4 with check, threatening ...Nxf2.",
+    "more": "15.Nd2 was better: it brings a knight out. Black is winning. The engine counts it as about 1.0 pawn.",
+    "coach": "Black could play ...Ne4 with check, threatening ...Nxf2."
+   },
+   {
+    "g": "996009534",
+    "ply": "16.c4",
+    "label": "Mistake",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "White’s mistake. Black could play ...Ne4 with check, threatening ...Nxf2.",
+    "more": "16.Nd2 was better: it brings a knight out. Black is winning. The engine counts it as about 1.8 pawns.",
+    "coach": "Black could play ...Ne4 with check, threatening ...Nxf2."
+   },
+   {
+    "g": "996009534",
+    "ply": "17.Rxa4",
+    "label": "Inaccuracy",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "White’s small slip. Black plays ...Ne4 with check, threatening ...Nc3.",
+    "more": "17.Qxa4 was better: it takes Black’s bishop. The game is about even. The engine counts it as about 0.9 pawns.",
+    "coach": "Black plays ...Ne4 with check, threatening ...Nc3."
+   },
+   {
+    "g": "996009534",
+    "ply": "28...Qh3+",
+    "label": "Miss",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "Black let a good chance go. White could play 29.Kf2, threatening 30.Bg2.",
+    "more": "28...Bd2 was better: it backs up Black’s queen on h2. White is a little better. The engine counts it as about 1.4 pawns.",
+    "coach": "White could play 29.Kf2, threatening 30.Bg2."
+   },
+   {
+    "g": "996009534",
+    "ply": "30...Qh3",
+    "label": "Mistake",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "Black’s mistake. White plays the rook move 31.Rh1: it threatens 32.Bg2, a bishop attacking Black’s queen on h3 and rook on a8 at once.",
+    "more": "30...Qg3 was the steadier move. White is clearly better. The engine counts it as about 2.7 pawns.",
+    "coach": "White plays the rook move 31.Rh1: it threatens 32.Bg2, a bishop attacking Black’s queen on h3 and rook on a8 at once."
+   },
+   {
+    "g": "996009534",
+    "ply": "36.Bh6+",
+    "label": "Mistake",
+    "type": "W2",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "White’s mistake. White’s bishop on h6 can be taken for nothing.",
+    "more": "36.Bxf6 with check was the steadier move. White is winning. The engine counts it as about 1.9 pawns.",
+    "coach": "White’s bishop on h6 can be taken for nothing."
+   },
+   {
+    "g": "174038790024",
+    "ply": "19.Ne2",
+    "label": "Mistake",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "White’s mistake. Black could play ...Be7: White’s knight on g5 is short of defenders.",
+    "more": "19.Nxe6 was the steadier move. Black is a little better. The engine counts it as about 1.4 pawns.",
+    "coach": "Black could play ...Be7: White’s knight on g5 is short of defenders."
+   },
+   {
+    "g": "174038790024",
+    "ply": "21...fxe6",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s good move. It wins White’s knight. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174038790024",
+    "ply": "24...Ba5",
+    "label": "Blunder",
+    "type": "W6",
+    "causes": [
+     "missed-mate-allowed"
+    ],
+    "line": "Black’s blunder. White could play 25.Qf6: Black’s knight on g7 is short of defenders.",
+    "more": "24...Qe5 was the steadier move. White is winning.",
+    "coach": "White could play 25.Qf6: Black’s knight on g7 is short of defenders."
+   },
+   {
+    "g": "174038790024",
+    "ply": "26...Qd6",
+    "label": "Inaccuracy",
+    "type": "W8",
+    "causes": [
+     "missed-mate-allowed"
+    ],
+    "line": "Black’s small slip. White’s best reply is the rook move 27.Rxg7 with check.",
+    "more": "26...Qxg1 was better: it attacks White’s rook on g6. Tap best to see it on the board. White is winning.",
+    "coach": ""
+   },
+   {
+    "g": "174016896342",
+    "ply": "16...Nxc6",
+    "label": "Best",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s best move. It wins White’s pawn, and backs up Black’s queen on d7. White is a little better.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174010672552",
+    "ply": "5...f5",
+    "label": "Mistake",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "Black’s mistake. White could play 6.Ng5, threatening 7.Nf7.",
+    "more": "5...Nf6 was better: it brings a knight out. White is clearly better. The engine counts it as about 1.4 pawns.",
+    "coach": "White could play 6.Ng5, threatening 7.Nf7."
+   },
+   {
+    "g": "174010672552",
+    "ply": "14...Qc8",
+    "label": "Miss",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "Black let a good chance go. White could play 15.c3, threatening 16.Nxb6.",
+    "more": "14...Nd4 was the steadier move. White is clearly better. The engine counts it as about 2.0 pawns.",
+    "coach": "White could play 15.c3, threatening 16.Nxb6."
+   },
+   {
+    "g": "174010672552",
+    "ply": "19...Rg8",
+    "label": "Miss",
+    "type": "W4",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black let a good chance go. White plays the bishop move 20.Bxc6, attacking Black’s bishop on d7 and pawn on b7 at once.",
+    "more": "19...Nd4 was the steadier move. White is clearly better. The engine counts it as about 3.2 pawns.",
+    "coach": "White plays the bishop move 20.Bxc6, attacking Black’s bishop on d7 and pawn on b7 at once."
+   },
+   {
+    "g": "174007494568",
+    "ply": "12...Qh4",
+    "label": "Mistake",
+    "type": "W4",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s mistake. White plays the pawn move 13.g3, attacking Black’s queen on h4 and knight on f4 at once.",
+    "more": "12...a5 was the steadier move. White is winning. The engine counts it as about 2.4 pawns.",
+    "coach": "White plays the pawn move 13.g3, attacking Black’s queen on h4 and knight on f4 at once."
+   },
+   {
+    "g": "173992270098",
+    "ply": "4...fxe4",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s good move. It wins White’s pawn, and attacks White’s knight, so it has to move. White is a little better.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "173992270098",
+    "ply": "5...Nf6",
+    "label": "Mistake",
+    "type": "W4",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s mistake. White plays the knight move 6.Nf7, attacking Black’s queen on d8 and rook on h8 at once.",
+    "more": "5...d5 was the steadier move. White is clearly better. The engine counts it as about 1.3 pawns.",
+    "coach": "White plays the knight move 6.Nf7, attacking Black’s queen on d8 and rook on h8 at once."
+   },
+   {
+    "g": "173992270098",
+    "ply": "18...Bxh6",
+    "label": "Mistake",
+    "type": "W8",
+    "causes": [
+     "missed-mate-allowed"
+    ],
+    "line": "Black’s mistake. White’s best reply is the queen move 19.Qf3 with check.",
+    "more": "18...Bf6 was the steadier move. Tap best to see it on the board. White is winning.",
+    "coach": ""
+   },
+   {
+    "g": "173992270098",
+    "ply": "19.Ne6+",
+    "label": "Mistake",
+    "type": "W8",
+    "causes": [
+     "missed-mate-own"
+    ],
+    "line": "White’s mistake. Black’s best reply is the king move ...Kg8.",
+    "more": "19.Qf3 with check was the steadier move. Tap best to see it on the board. White is winning.",
+    "coach": ""
+   },
+   {
+    "g": "173992270098",
+    "ply": "22...Kd7",
+    "label": "Inaccuracy",
+    "type": "W8",
+    "causes": [
+     "missed-mate-allowed"
+    ],
+    "line": "Black’s small slip. White’s best reply is the queen move 23.Qf7 with check.",
+    "more": "22...Ne5 was the steadier move. Tap best to see it on the board. White is winning.",
+    "coach": ""
+   },
+   {
+    "g": "173963390000",
+    "ply": "3...f5",
+    "label": "Inaccuracy",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s small slip. White could play 4.d4: Black’s pawn on e5 is short of defenders.",
+    "more": "3...Nf6 was better: it brings a knight out. White is a little better. The engine counts it as about 0.7 pawns.",
+    "coach": "White could play the pawn move 4.d4: Pawn and knight both aim at Black’s pawn on e5, and only Black’s knight guards it."
+   },
+   {
+    "g": "173963390000",
+    "ply": "9.Qd2",
+    "label": "Inaccuracy",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "White’s small slip. Black could play ...Na5, threatening ...Nb3.",
+    "more": "9.d4 was better: it puts a pawn in the center. The game is about even. The engine counts it as about 0.7 pawns.",
+    "coach": "Black could play ...Na5, threatening ...Nb3."
+   },
+   {
+    "g": "173963390000",
+    "ply": "17...Qg6",
+    "label": "Inaccuracy",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s small slip. White plays 18.Nd4: Black’s pawn on c6 is short of defenders.",
+    "more": "17...Qe7 was the steadier move. White is winning. The engine counts it as about 1.2 pawns.",
+    "coach": "White plays the knight move 18.Nd4: Knight and queen both aim at Black’s pawn on c6, and only Black’s king guards it."
+   },
+   {
+    "g": "173963390000",
+    "ply": "23...Kg8",
+    "label": "Blunder",
+    "type": "W4",
+    "causes": [
+     "missed-mate-allowed"
+    ],
+    "line": "Black’s blunder. White could play the queen move 24.Qxd5 with check, attacking Black’s king on g8 and rook on a8 at once.",
+    "more": "23...Kf8 was the steadier move. White is winning.",
+    "coach": "White could play the queen move 24.Qxd5 with check, attacking Black’s king on g8 and rook on a8 at once."
+   },
+   {
+    "g": "173963390000",
+    "ply": "25...Kxg6",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s good move. It wins White’s knight. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "173941014600",
+    "ply": "20...gxh3",
+    "label": "Inaccuracy",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "Black’s small slip. White plays 21.gxh3, threatening 22.bxc7.",
+    "more": "20...Qg7 was the steadier move. White is a little better. The engine counts it as about 0.8 pawns.",
+    "coach": "White plays the pawn move 21.gxh3: it threatens 22.bxc7, a pawn attacking Black’s rook on d8 and knight on b8 at once."
+   },
+   {
+    "g": "173941014600",
+    "ply": "29.Nf3",
+    "label": "Inaccuracy",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "White’s small slip. Black could play ...Na6: White’s bishop on c7 is short of defenders.",
+    "more": "29.Nb3 was the steadier move. White is a little better. The engine counts it as about 0.9 pawns.",
+    "coach": "Black could play ...Na6: White’s bishop on c7 is short of defenders."
+   },
+   {
+    "g": "173941014600",
+    "ply": "41...Rxc7",
+    "label": "Best",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s best move. It wins White’s pawn, and puts a rook on the open c file. Black is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "173916013572",
+    "ply": "3...f5",
+    "label": "Inaccuracy",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s small slip. White could play 4.d4: Black’s pawn on e5 is short of defenders.",
+    "more": "3...Nf6 was better: it brings a knight out. White is a little better. The engine counts it as about 0.7 pawns.",
+    "coach": "White could play the pawn move 4.d4: Pawn and knight both aim at Black’s pawn on e5, and only Black’s knight guards it."
+   },
+   {
+    "g": "173916013572",
+    "ply": "9...Nxd5",
+    "label": "Inaccuracy",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "Black’s small slip. White could play 10.Qh5 with check, threatening 11.Nf7.",
+    "more": "9...Na5 was the steadier move. White is winning. The engine counts it as about 1.4 pawns.",
+    "coach": "White could play 10.Qh5 with check, threatening 11.Nf7."
+   },
+   {
+    "g": "173916013572",
+    "ply": "10...Qxg5",
+    "label": "Best",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s best move. It wins White’s knight. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "173916013572",
+    "ply": "17...exf4",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s good move. It wins White’s bishop, and backs up Black’s queen on g5. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "173916013572",
+    "ply": "26...Kxb5",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s good move. It wins White’s knight. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "173899498196",
+    "ply": "7.Nbd2",
+    "label": "Inaccuracy",
+    "type": "W5",
+    "causes": [
+     "threat-too-small"
+    ],
+    "line": "White’s small slip. Black could play ...e5, threatening ...e4.",
+    "more": "7.Be2 was the steadier move. Black is a little better. The engine counts it as about 0.9 pawns.",
+    "coach": "Black could play ...e5, threatening ...e4."
+   },
+   {
+    "g": "173899498196",
+    "ply": "17...Qa5",
+    "label": "Inaccuracy",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s small slip. White plays 18.Rxc7 with check: Black’s pawn on e7 is short of defenders.",
+    "more": "17...Qxa1 was better: it pins White’s rook to the king. White is winning. The engine counts it as about 2.8 pawns.",
+    "coach": "White plays 18.Rxc7 with check: Black’s pawn on e7 is short of defenders."
+   },
+   {
+    "g": "173899498196",
+    "ply": "20...Rb8",
+    "label": "Inaccuracy",
+    "type": "W6",
+    "causes": [
+     "wins-not-won"
+    ],
+    "line": "Black’s small slip. White could play 21.Bc5: Black’s pawn on e7 is short of defenders.",
+    "more": "20...e5 was better: it puts a pawn in the center. White is winning. The engine counts it as about 1.3 pawns.",
+    "coach": "White could play 21.Bc5: Black’s pawn on e7 is short of defenders."
+   },
+   {
+    "g": "173899498196",
+    "ply": "24...e6",
+    "label": "Mistake",
+    "type": "W8",
+    "causes": [
+     "missed-mate-allowed"
+    ],
+    "line": "Black’s mistake. White’s best reply is the rook move 25.Ra7 with check.",
+    "more": "24...Nd7 was the steadier move. Tap best to see it on the board. White is winning.",
+    "coach": ""
+   },
+   {
+    "g": "173872414418",
+    "ply": "12...Nd3+",
+    "label": "Mistake",
+    "type": "W5",
+    "causes": [
+     "threat-not-engine"
+    ],
+    "line": "Black’s mistake. White plays 13.Bxd3, threatening 14.Be7.",
+    "more": "12...c5 was better: it backs up Black’s knight on b4. White is winning. The engine counts it as about 2.0 pawns.",
+    "coach": "White plays the bishop move 13.Bxd3: it threatens 14.Be7, a bishop attacking Black’s queen on f6 and rook on f8 at once."
+   },
+   {
+    "g": "173872414418",
+    "ply": "13...exd3",
+    "label": "Best",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s best move. It wins White’s bishop, and makes a passed pawn. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "173872414418",
+    "ply": "21...Ke8",
+    "label": "Blunder",
+    "type": "W8",
+    "causes": [
+     "missed-mate-allowed"
+    ],
+    "line": "Black’s blunder. White’s best reply is the rook move 22.Rxb7.",
+    "more": "21...Kg8 was the steadier move. Tap best to see it on the board. White is winning.",
+    "coach": ""
+   },
+   {
+    "g": "173872414418",
+    "ply": "22.Nd4",
+    "label": "Miss",
+    "type": "W3",
+    "causes": [
+     "missed-mate-own"
+    ],
+    "line": "White let a good chance go. White’s rook could take Black’s pawn: 22.Rxb7.",
+    "more": "White is winning.",
+    "coach": "White’s rook could take Black’s pawn: 22.Rxb7."
+   },
+   {
+    "g": "173872414418",
+    "ply": "22...Qxc4",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s good move. It wins White’s pawn. White is winning.",
+    "more": "",
+    "coach": ""
+   }
+  ]
+ },
+ "after": {
+  "tree": "working tree",
+  "byCause": {
+   "gist-wins-not-won": 22
+  },
+  "src": "8be02687e7de",
+  "games": 40,
+  "plies": 2405,
+  "noFacts": 0,
+  "judged": 2405,
+  "byType": {
+   "gist": {
+    "rows": 1839,
+    "gist-wins-not-won": 22
+   },
+   "W8": {
+    "rows": 221
+   },
+   "W5": {
+    "rows": 163
+   },
+   "W3": {
+    "rows": 50
+   },
+   "W2": {
+    "rows": 20
+   },
+   "W7": {
+    "rows": 53
+   },
+   "W6": {
+    "rows": 13
+   },
+   "W1": {
+    "rows": 30
+   },
+   "W4": {
+    "rows": 16
+   }
+  },
+  "wrong": [
+   {
+    "g": "180002219734",
+    "ply": "28...Kxf7",
+    "label": "Good",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Fine. It wins White’s bishop. 28...c5 was a little stronger. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174422119718",
+    "ply": "18...Qxc3",
+    "label": "Best",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s best move. It wins White’s pawn, and moves Black’s queen out of danger. White is clearly better.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174422119718",
+    "ply": "25.Bxc7",
+    "label": "Great",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "The only good move. It wins Black’s pawn.",
+    "more": "White is winning.",
+    "coach": ""
+   },
+   {
+    "g": "174422119718",
+    "ply": "32.Bxe6",
+    "label": "Best",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "White’s best move. It wins Black’s pawn, and attacks Black’s rook, so it has to move. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174422119718",
+    "ply": "36.Bxf5",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "White’s good move. It wins Black’s pawn. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174360652272",
+    "ply": "15.cxd4",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "White’s good move. It wins Black’s knight, and puts a pawn in the center. Black is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174360652272",
+    "ply": "20.Qxb7",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "White’s good move. It wins Black’s pawn. Black is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174300993606",
+    "ply": "4.dxe5",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "White’s good move. It wins Black’s pawn, and attacks Black’s knight, so it has to move. White is a little better.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174300993606",
+    "ply": "16...Nxe5",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s good move. It wins White’s pawn, and attacks White’s queen, so it has to move. White is a little better.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174289233684",
+    "ply": "20.Nxc5",
+    "label": "Good",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Fine. It wins Black’s bishop. 20.Rxh7 with check was a little stronger. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174254978218",
+    "ply": "34.Qxa7",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "White’s good move. It wins Black’s pawn. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174150686016",
+    "ply": "41.Rxd2",
+    "label": "Great",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "The only good move. It wins Black’s pawn, and puts a rook on the open d file.",
+    "more": "White is winning.",
+    "coach": ""
+   },
+   {
+    "g": "174038790024",
+    "ply": "21...fxe6",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s good move. It wins White’s knight. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "174016896342",
+    "ply": "16...Nxc6",
+    "label": "Best",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s best move. It wins White’s pawn, and backs up Black’s queen on d7. White is a little better.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "173992270098",
+    "ply": "4...fxe4",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s good move. It wins White’s pawn, and attacks White’s knight, so it has to move. White is a little better.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "173963390000",
+    "ply": "25...Kxg6",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s good move. It wins White’s knight. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "173941014600",
+    "ply": "41...Rxc7",
+    "label": "Best",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s best move. It wins White’s pawn, and puts a rook on the open c file. Black is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "173916013572",
+    "ply": "10...Qxg5",
+    "label": "Best",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s best move. It wins White’s knight. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "173916013572",
+    "ply": "17...exf4",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s good move. It wins White’s bishop, and backs up Black’s queen on g5. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "173916013572",
+    "ply": "26...Kxb5",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s good move. It wins White’s knight. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "173872414418",
+    "ply": "13...exd3",
+    "label": "Best",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s best move. It wins White’s bishop, and makes a passed pawn. White is winning.",
+    "more": "",
+    "coach": ""
+   },
+   {
+    "g": "173872414418",
+    "ply": "22...Qxc4",
+    "label": "Excellent",
+    "type": "gist",
+    "causes": [
+     "gist-wins-not-won"
+    ],
+    "line": "Black’s good move. It wins White’s pawn. White is winning.",
+    "more": "",
+    "coach": ""
+   }
+  ]
+ },
+ "at": "2026-12-08T01:50:39.701Z"
+}

@@ -1,0 +1,75 @@
+'use strict';
+// gates/regress/318-explanations-say-what-the-engine-shows.js - THE TRUTH GATE, ITS FIRST PART: THE MISTAKE LADDER SAYS WHAT THE ENGINE
+// SHOWS. US-R128 / TC-R570a..h.
+//
+// WHY [#555 seat B2: jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04, steps 1 to 5 for the Review
+// line's reason (the ladder) and Coach's take; it carries the close condition of folded job 2, review-sentences-come-from-the-engine-threats-
+// and-mates-and-a-checker-refuses-a-smaller-sentence-2026-12-04]. Kunal, 4 Dec 2026: "It's important we don't give nonsense advice.
+// Otherwise people will lose faith in the reviews and that is why we make our money." After 32...Qc8 (v Hervzky) the review said 'You could
+// play 33.Qf6, threatening 34.Bc6' while the engine's threat is mate in three. The ladder's rungs read the board and nothing made them agree
+// with the engine. chess.jsx now builds one engine fact sheet per move (factSheet), W1/W3 say mates of any length from it, W5 names the
+// engine's null-move threat (and no threat without one), ladderEngineCheck refuses a rung smaller than the sheet, and the fallback is the
+// engine's own line (fxPlain).
+// WHAT IT READS: chess.jsx through gates/engine-extract.js (CT_SRC=<a chess.jsx> for a control) and his 40 recorded games with the engine
+// facts recorded at depth 18 (gates/fixtures/kunal/kunal-40-facts.json, gates/record-kunal-40-facts.js). THE JUDGE IS gates/explain-truth.js,
+// which reads the recorded facts with its OWN code (its own material count, its own threat and mate reading), never the app's sheet or
+// checker. No browser: the change touches no layout. The review row carries the sheet as a.fx; in the app it is built from the review's own
+// engine output once the review pass keeps its lines (the job's next part); until then a row with no sheet says no threat at all.
+// MEASURED (8 Dec 2026, on the tree before this change, 61b1c57e's chess.jsx a734220e1f9e, against the same facts) and after: see
+// gates/fixtures/kunal/explain-baseline.json (the table by cause, before and after, written by gates/measure-explanations.js).
+//  TC-R570a 0 slips that pass over a forced mate the engine shows (the move allows one, or the mover had one and let it go).
+//  TC-R570b 0 'threatening' sentences whose threat is not the engine's null-move threat, or is a mate not said as mate, or is too small.
+//  TC-R570c 0 'mate in N' sentences whose N is not the engine's.
+//  TC-R570d 0 ladder sentences saying material is won where the move and the engine's line after it lose the mover less than a pawn.
+//  TC-R570e the engine rungs are not vacuous: every engine mate is said (W1/W3 mate sentences counted), threats named, W7 lines shown.
+//  TC-R570f the checker refuses a smaller sentence: on every shown engine rung, a copy with the mate taken out, the mate length changed,
+//           or another legal threat named is refused by ladderEngineCheck (no rubber stamp).
+//  TC-R570g the two named plies: 17.Nd4 (183973696270) names the mate threat 18...Qxh1+ ... Bf4 mate, and 18.Kd2 says it allows mate in three.
+//  TC-R570h every row with facts got a sheet: the walk built a.fx for every ply (the sheet is not silently missing).
+// CT_G318_GAMES=n walks the first n games only and SAYS so (a probe); gates.sh never sets it.
+const L=require('../lib');
+const E=require('../engine-extract.js');
+const T=require('../explain-truth.js');
+console.log('318-explanations-say-what-the-engine-shows: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
+const NG=process.env.CT_G318_GAMES?parseInt(process.env.CT_G318_GAMES,10):0;
+L.run(async()=>{
+  if(NG)L.note('CT_G318_GAMES='+NG+': the first '+NG+' games only - a probe, never the suite');
+  const t0=Date.now();const w=T.walk(E,{games:NG||undefined});
+  const slips=w.rows.filter(r=>r.slip);
+  L.say(w.games===(NG||40)&&w.noFacts===0&&slips.length>0,'TC-R570 PRECONDITION his games walked with engine facts on every ply: '+w.games+' games, '+w.plies+' plies, '+slips.length+' slips, '+w.noFacts+' plies with no facts ('+Math.round((Date.now()-t0)/1000)+' s)');
+  const J=w.rows.map(r=>({r,c:T.judge(E,r)}));const by=(re)=>J.filter(x=>x.c.some(k=>re.test(k)));
+  const show=(xs)=>xs.slice(0,6).map(x=>({g:x.r.id,ply:x.r.mv,why:x.c,line:x.r.line.slice(0,150),more:x.r.more.slice(0,120)}));
+  const mm=by(/^missed-mate/);L.say(mm.length===0,'TC-R570a no slip passes over a forced mate the engine shows ('+mm.length+' do)',show(mm));
+  const th=by(/^threat-/);const thAll=slips.filter(r=>/threaten/.test(r.line+' '+r.more+' '+r.coach));
+  L.say(th.length===0,'TC-R570b every "threatening" sentence names the engine\'s null-move threat, a mate as mate ('+th.length+' of '+thAll.length+' do not)',show(th));
+  const ml=by(/^mate-length$/);L.say(ml.length===0,'TC-R570c every "mate in N" is the engine\'s N ('+ml.length+' are not)',show(ml));
+  const wn=by(/^wins-not-won$/);L.say(wn.length===0,'TC-R570d every ladder sentence that says material is won is won along the engine\'s line ('+wn.length+' are not)',show(wn));
+  // e. not vacuous
+  const mates=slips.filter(r=>r.eng&&((r.eng.raw.post&&r.eng.raw.post.mate>0)||(r.eng.raw.pre&&r.eng.raw.pre.mate>0&&!(r.eng.raw.post&&r.eng.raw.post.mate<0))));
+  const said=mates.filter(r=>/\bmate\b/.test(r.line+' '+r.more));const rung={};slips.forEach(r=>{rung[r.rung]=(rung[r.rung]||0)+1;});
+  L.say(mates.length>0&&said.length===mates.length,'TC-R570e every slip whose engine facts hold a forced mate says mate ('+said.length+' of '+mates.length+')');
+  L.say(thAll.length>0&&(rung.W5||0)>0&&(rung.W7||0)>0&&(rung.W1||0)>0&&(rung.W3||0)>0,'TC-R570e the engine rungs are met over his games (W1 '+(rung.W1||0)+', W3 '+(rung.W3||0)+', W5 '+(rung.W5||0)+', W7 '+(rung.W7||0)+'; '+thAll.length+' threat sentences)',rung);
+  // f. the checker refuses a smaller sentence
+  let tried=0,missed=[];
+  if(typeof E.ladderEngineCheck==='function'){
+    for(const r of slips){const a=r.eng?{fx:E.factSheet(r.pos,r.move,r.eng)}:null;if(!a||!a.fx)continue;const F=a.fx;const ctx={pos:r.pos,nextPos:r.post};
+      const muts=[];
+      if(F.after.mate&&F.after.mate.side===F.Ot)muts.push({w:'W8',t:'Nothing is lost at once.'},{w:'W1',t:'It allows mate in '+(F.after.mate.n+1)+': x.',engine:true});
+      if(F.best.mate&&F.best.mate.side===F.M&&!(F.after.mate&&F.after.mate.side===F.M)&&!(F.after.mate&&F.after.mate.side===F.Ot))muts.push({w:'W2',t:'A rook on a1 can be won by a cheaper piece.'});
+      if(E.fxThreatReal(F.threat)&&!(F.after.mate&&F.after.mate.side===F.Ot)){const rm=E.uciToMove(r.post,F.threat.rep),g3=E.makeMove(r.post,rm),g4={...g3,turn:F.Ot,ep:null};
+        const other=E.getLegal(g4).map(m=>E.toSAN(g4,m,E.applyMove(g4.board,m)).replace(/[+#]$/,'')).find(s=>s!==String(F.threat.line.sans[0]).replace(/[+#]$/,''));
+        if(other)muts.push({w:'W5',t:'They play x, threatening '+other+'.'});if(F.threat.mate)muts.push({w:'W5',t:'They play x, threatening '+String(F.threat.line.sans[0]).replace(/[+#]$/,'')+'.'});}
+      if(!(F.lost>=1)&&!(F.after.mate))muts.push({w:'W7',t:'They win material: 1.x.'});
+      for(const m of muts){tried++;let k=null;try{k=E.ladderEngineCheck({fx:F},ctx,m,F);}catch(e){k={ok:true,why:['threw']};}if(k.ok)missed.push({g:r.id,ply:r.mv,t:m.t});}}}
+  L.say(tried>0&&missed.length===0,'TC-R570f the engine check refuses every smaller copy of a shown sentence ('+missed.length+' of '+tried+' accepted)',missed.slice(0,6));
+  // g. the named plies
+  const named=[['183973696270','17.Nd4',/threatening mate: 18\.\.\.Qxh1 with check, 19\.Kd2 Rxd4 with check, 20\.exd4 Bf4 mate\./],
+               ['183973696270','18.Kd2',/It allows mate in three: \.\.\.Rxd4 with check, 19\.exd4 Bf4 with check, 20\.Kd1 Qxh1 mate\./]];
+  for(const [g,mv,re] of named){const r=w.rows.find(x=>x.id===g&&x.mv===mv);
+    if(!r){L.say(!!NG,'TC-R570g '+g+' '+mv+' is in the corpus walked'+(NG?' (not walked: CT_G318_GAMES)':''));continue;}
+    L.say(re.test(r.line+' '+r.more),'TC-R570g '+g+' '+mv+' says what the engine shows: "'+(r.line+' || '+r.more).slice(0,220)+'"');}
+  const missing=typeof E.factSheet==='function'?w.rows.filter(r=>r.eng&&!E.factSheet(r.pos,r.move,r.eng)).length:w.rows.length;
+  L.say(missing===0,'TC-R570h every ply with engine facts gets a fact sheet ('+missing+' of '+w.rows.length+' do not)');
+  const gw=by(/^gist-wins-not-won$/);
+  L.note('NOT YET IN THIS GATE (the job\'s next part): the move\'s own gist "It wins the X" where the engine line does not win it - '+gw.length+' over his games: '+gw.slice(0,4).map(x=>x.r.id+' '+x.r.mv).join(', '));
+});

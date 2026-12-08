@@ -21,7 +21,7 @@
 //  TC-R560a every rung sentence the review shows over his games passes the checker (0 failures).
 //  TC-R560b each of the ten false sentences, by ply: the review line does not carry it, the ladder returns W8 and says which rung it
 //           refused, and Coach's take (coachWorst) does not name it either.
-//  TC-R560c the refused set over his games is exactly those ten plies (a parse or rule change that refuses more or fewer is seen here).
+//  TC-R560c the refused set over his games is exactly those plies (ten until #555 B2, twelve since: two W5 plies fall through to a refused W6) (a parse or rule change that refuses more or fewer is seen here).
 //  TC-R560d every rung sentence in his games is READ by the checker (no 'sentence not read'), so the check cannot pass by not parsing.
 //  TC-R560e the checker is not a rubber stamp: it accepts the other 249 rung sentences (no blanket refusal), with each rung W1..W6 met.
 // ON THE REAL TREE: 16 pass, 0 fail on chess.jsx db1181adf33a (commit a9092495), 1 Dec 2026, about 2 min 10 s in node.
@@ -39,7 +39,10 @@ const D=JSON.parse(fs.readFileSync(path.join(FX,'kunal-40-evals.json'),'utf8'));
 // THE TEN, measured on the working tree's raw ladder (rtLadder0) over his games: game id, ply as named, the refused rung
 const TEN=[['1028125854','21.Bf5','W6'],['174422119718','11...Bg4','W6'],['174422119718','13...f5','W6'],['174242764328','26.g4','W6'],
   ['174150686016','31...Ke7','W6'],['174143105562','9...Qd7','W6'],['996009534','29...Qxg4+','W4'],['174038790024','7.Nxe5','W6'],
-  ['174038790024','20.Rg1','W6'],['173963390000','15...h5','W6']];
+  ['174038790024','20.Rg1','W6'],['173963390000','15...h5','W6'],
+  // #555 B2 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04): with no engine fact sheet the ladder
+  // names no threat (W5 is the engine's now), so these two plies fall through to a W6 sentence - which the checker refuses (measured 8 Dec)
+  ['174143105562','8...Bg6','W6'],['174254978218','16.Qd3','W6']];
 const NG=process.env.CT_G307_GAMES?parseInt(process.env.CT_G307_GAMES,10):Infinity;
 
 L.run(async()=>{
@@ -74,7 +77,7 @@ L.run(async()=>{
 
   // c. the refused set is exactly the ten
   const refused=rawRung.filter(r=>!r.ckRaw.ok).map(r=>r.id+' '+r.mv+' '+r.raw.w).sort(),want=TEN.map(x=>x.join(' ')).sort();
-  if(NG===Infinity)L.say(JSON.stringify(refused)===JSON.stringify(want),'TC-R560c the checker refuses exactly the ten named rung sentences over his games ('+refused.length+')',{extra:refused.filter(x=>!want.includes(x)),missing:want.filter(x=>!refused.includes(x))});
+  if(NG===Infinity)L.say(JSON.stringify(refused)===JSON.stringify(want),'TC-R560c the checker refuses exactly the '+want.length+' named rung sentences over his games ('+refused.length+')',{extra:refused.filter(x=>!want.includes(x)),missing:want.filter(x=>!refused.includes(x))});
 
   // d. every rung sentence is read
   const unread=rawRung.filter(r=>r.ckRaw.why.some(y=>/not read|names no|threw/.test(y)));
@@ -82,5 +85,7 @@ L.run(async()=>{
 
   // e. not a rubber stamp
   const pass=rawRung.filter(r=>r.ckRaw.ok);const met={};pass.forEach(r=>{met[r.raw.w]=(met[r.raw.w]||0)+1;});
-  L.say(pass.length===rawRung.length-refused.length&&['W1','W2','W3','W4','W5','W6'].every(w=>met[w]>0),'TC-R560e the checker accepts the other '+pass.length+' rung sentences, each rung met: '+JSON.stringify(met));
+  // #555 B2: W5 is now the ENGINE'S threat (a.fx, factSheet) and these rows carry no sheet, so W5 must be absent here (gate 318 holds it
+  // with the engine facts); every other rung is still met
+  L.say(pass.length===rawRung.length-refused.length&&['W1','W2','W3','W4','W6'].every(w=>met[w]>0)&&!met.W5,'TC-R560e the checker accepts the other '+pass.length+' rung sentences, each rung W1..W4 and W6 met and no W5 without an engine sheet: '+JSON.stringify(met));
 });
