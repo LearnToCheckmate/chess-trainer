@@ -22,16 +22,17 @@ const CARDS=[['6k1/5ppp/8/3q3R/8/8/5PPP/3R2K1 w - - 0 1','d1d5'],['6k1/5ppp/8/3q
   .map(([fen,uci])=>({fen,uci,label:'Mistake',played:'Kf1',ts:1,last:null,wc:{g:'Mistake',drop:15,v:1}}));
 L.run(async()=>{
   for(const geo of GEOS){const T=geo+': ';
-    // a  R15
+    // a  R15. #555 B2 (jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04): the drill draws no tab bar now, so the lit tab cannot
+    //    say Puzzles; what tells him where he came from is the back button's name, Back to Review. Re-keyed to that.
     {const b=await L.launch({geo,name:'g309-tab-'+geo,store:{ct_pool:'3',ct_mymistakes:CARDS}});await b.open();
       if(geo===GEOS[0])L.note('bundle on the page: '+(await b.stamp()));
       let ok=true;try{await b.tapCt('tile-ic-analyze');await b.settle(600);await b.tapText(/^Practice your mistakes/);await b.settle(1500);}catch(e){ok=false;}
       const r=await b.page.evaluate(()=>{const drill=/Mistakes drill/.test(document.body.innerText||'');const tb=document.querySelector('[data-ct="tabbar"]');
         const bar=tb?[...tb.querySelectorAll('button')].filter(e=>e.getBoundingClientRect().height>0):[];
         const lab=(e)=>{const s=e.querySelector('span:last-child');return s?(s.innerText||'').trim():'';};
-        const lit=bar.filter(e=>{const s=e.querySelector('span:last-child');return s&&getComputedStyle(s).fontWeight==='800';}).map(lab);return {drill,tabs:bar.length,labels:bar.map(lab),lit};});
-      L.say(ok&&r.drill&&r.tabs===5,T+'TC-R549a PRECONDITION the mistakes drill opened from Review is on screen with the five-tab bar ('+r.tabs+' tabs)',r);
-      L.say(r.lit.length===1&&r.lit[0]==='Review',T+'TC-R549a AUD-R15 the lit tab is Review, where the drill came from and where its back button goes, not Puzzles (lit: '+r.lit.join(',')+')',r);
+        const lit=bar.filter(e=>{const s=e.querySelector('span:last-child');return s&&getComputedStyle(s).fontWeight==='800';}).map(lab);const bk=[...document.querySelectorAll('button')].find(e=>/^Back/.test(e.getAttribute('aria-label')||'')&&e.getBoundingClientRect().height>0);return {drill,tabs:bar.length,labels:bar.map(lab),lit,back:bk?bk.getAttribute('aria-label'):null};});
+      L.say(ok&&r.drill&&r.tabs===0,T+'TC-R549a PRECONDITION the mistakes drill opened from Review is on screen with NO tab bar (#555: a board screen draws none; '+r.tabs+' tabs)',r);
+      L.say(r.back==='Back to Review'&&r.lit.length===0,T+'TC-R549a AUD-R15 the drill says where it came from with its back button, Back to Review - and no tab bar lights Puzzles (back: '+r.back+', lit: '+(r.lit.join(',')||'none')+')',r);
       L.say(b.errs.length===0,T+'zero app errors (tab)',b.errs.slice(0,2));await b.close();}
     // b  H19
     {const b=await L.launch({geo,name:'g309-gal-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;

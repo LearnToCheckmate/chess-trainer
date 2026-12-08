@@ -59,13 +59,15 @@ L.run(async()=>{
   // settling would make). Only a re-measure in a LATER frame can see it. PRECONDITION, so the control is known to move the measured
   // quantity [#416]: the board's top moved by about 40 against the card before. Then the board must still end above the tab bar.
   // CT_G78_08P_ONLY=1 runs this block alone.
+  // #555 B2 (jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04): the Tactics page draws no tab bar now, so this block and
+  // TC-INV-08d/08l below read 'the tab bar' as the screen's foot (innerHeight) where none is drawn; their words are unchanged.
   // CONTROL-RECORD: 951cc9b 2026-11-13 total=4 red=1 scope=trial:41836edc5c77 how=#550 item (99), CT_G78_08P_ONLY=1: t5c, chess.jsx with fit()'s retries removed (the pre-6239001 one-measure effect) - the clear-of-the-tab-bar line red (the board 40px under it); the precondition, error and font-pin lines green
   // CONTROL-RECORD: 951cc9b 2026-11-13 total=4 red=1 scope=trial:10ff5e69dc21 how=#550 item (99), CT_G78_08P_ONLY=1: t5b, fit() re-measured on the FIRST frame only (no second frame, no fonts.ready) - the same line red, 40px under, so the block needs the second-frame re-measure itself; on the fix 983bc1598719 4/0 (128px above)
   // CT_G78_PRIM_ONLY=1 [#553 B1, jobs/review-analyze-game-sits-below-the-fold-with-stored-games-at-six-of-seven-geometries-2026-11-07's pair]
   // skips this block and runs only the primary-actions loop below (TC-INV-08f..08j at Kunal's phone and the seven columns).
   if(!process.env.CT_G78_PRIM_ONLY){const g='kunal761';const b=await L.launch(L.geoOpts({geo:g,name:'tactics-late-settle'}));await b.open();let ok=true;
    const rd=()=>b.page.evaluate(()=>{const gs=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).gridTemplateColumns.split(' ').length===8&&d.getBoundingClientRect().width>100).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width);
-     const bar=document.querySelector('[data-ct="tabbar"]');if(!gs.length||!bar)return null;const r=gs[0].getBoundingClientRect();return {top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,barTop:Math.round(bar.getBoundingClientRect().top*10)/10};});
+     const bar=document.querySelector('[data-ct="tabbar"]')||{getBoundingClientRect:()=>({top:window.innerHeight,height:0,bottom:window.innerHeight})};if(!gs.length||!bar)return null;const r=gs[0].getBoundingClientRect();return {top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,barTop:Math.round(bar.getBoundingClientRect().top*10)/10};});
    try{await D.states['tactics'](b);await b.settle(600);
      await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(x=>/^Show answer$/.test(((x.innerText||'').trim()||x.getAttribute('aria-label')||'')));if(x)x.click();});await b.settle(600);}catch(e){ok=false;}
    const m0=ok?await rd():null;   // card 1 with its answer shown, so the next tap is "Next motif" - a CARD CHANGE, which is what re-runs fit()
@@ -198,7 +200,7 @@ L.run(async()=>{
   const tgot={};
   const readCard=b=>b.page.evaluate(()=>{const root=document.getElementById('root');if(root)root.scrollTop=0;
     const gs=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).gridTemplateColumns.split(' ').length===8&&d.getBoundingClientRect().width>100).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width);
-    const bar=document.querySelector('[data-ct="tabbar"]');
+    const bar=document.querySelector('[data-ct="tabbar"]')||{getBoundingClientRect:()=>({top:window.innerHeight,height:0,bottom:window.innerHeight})};   /* #555 B2: no tab bar on the Tactics page now - its foot is the screen's */
     // #550 answer a26 (AUD-L01, Option A): the page's heading went into ONE bar - back, the two tabs, the menu - so the denominator's
     // "this is the Tactics page" reads the two tab buttons by their text (not the data-ct the same build added), and the old heading or
     // the new bar's tabs both satisfy it, so the check reads the same page on a bundle from before a26.

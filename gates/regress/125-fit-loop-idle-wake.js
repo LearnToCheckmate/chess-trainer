@@ -25,7 +25,11 @@ L.run(async()=>{
   for(const [nm,go] of SCREENS)for(const [gn,geo] of GEOS){const tag=gn+' '+nm;
     const b=await L.launch({geo:L.geoKey(geo),name:'idle-wake-'+gn,store:{ct_pool:'3'}});await b.open();let ok=true;try{await go(b);await b.settle(1500);}catch(e){ok=false;}
     const fresh=await bw(b);
-    await b.page.evaluate(()=>{const root=document.getElementById('root');const d=document.createElement('div');d.id='ct-idle-wake-kick';d.style.cssText='height:120px;flex:0 0 120px';root.firstElementChild.prepend(d);});
+    /* #555 B2 (jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04): the puzzle board draws no tab bar now, so at 375x667 its
+       column has the bar's 56 as slack and a 120 transient no longer overflows it (375.03 -> 375.03, the precondition red); the puzzle's
+       transient is 200, which still makes the board give way. Play and Review keep 120. */
+    const kick=nm==='a library puzzle'?200:120;
+    await b.page.evaluate((k)=>{const root=document.getElementById('root');const d=document.createElement('div');d.id='ct-idle-wake-kick';d.style.cssText='height:'+k+'px;flex:0 0 '+k+'px';root.firstElementChild.prepend(d);},kick);
     await b.page.waitForTimeout(2500);const shrunk=await bw(b);
     const gone=await b.page.evaluate(()=>{const d=document.getElementById('ct-idle-wake-kick');if(d)d.remove();return !document.getElementById('ct-idle-wake-kick');});
     await b.page.waitForTimeout(3500);const after=await bw(b);
