@@ -33,6 +33,9 @@
 //      column's right edge (no empty band; it was 121px on Puzzles and 126px on Tactics at 1920x1080, 182/327 at 1920x970/2560x1320) and
 //      the window's left margin (to the board) equals its right margin (from the rail) within 4. The rail is found as the full-height tab
 //      bar narrower than 120, which predates this build. Phones are not in this block: there the tab bar is the bottom row (TC-R225h).
+//      #555 B2 (jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04): Puzzles and Tactics & strategy are board screens and
+//      draw NO tab bar now, on a computer window too, so TC-R225i asserts the rail is absent (and, on Puzzles, the margins still match);
+//      TC-R225a centres board and panel in the window; TC-R225k's precondition (the rail found) became 'no rail drawn'.
 // KNOW ITS LIMIT: Linux Chromium with the gates' pinned fonts, not his Windows Chrome with Segoe UI (heights run a little taller here, so a fit
 // here is pessimistic for his machine); one lesson (the Italian Game); DSK-07 (the Review bottom bar) needs his say and is not built.
 // CONTROL-RECORD: bcc4eff 2026-11-13 total=116 red=47 scope=trial:9f4f6f823150 how=#550 t0, the branch tip before these fixes (faa82a9): TC-R225a x5 (panel 598 to 1158 wide), b x11 (278/85, 230/37, 98px over at the three laptop heights; no fold button), d x8 (footer from 615 against the column at 687 at 1280x600, 985 against 1192 at 1920x970), e x6 (sheet 194/155/46 over, one column), f x16 (Review bar 11px over the menu; Home 2px into the bar in Pass and Play, 11 against the computer, at every size), g x1 (990x1000 went upright, 1010x1000 sideways) red; TC-R225c's tall-window arm and h stay green there (unchanged by design), the fold-opens arm does not run (no button: named, not credited); on t3 450fed03791b 119/0 (three more lines: the fold opens at the three laptop heights)
@@ -71,7 +74,7 @@ const oneMenu=async(b,tag)=>{const m=await b.page.evaluate(()=>{const vis=e=>{co
     const t=document.querySelector('[data-ct="tabbar"]');if(!t)return {menus,rail:null,tabs:[]};const rr=t.getBoundingClientRect();
     const tabs=[...t.querySelectorAll('button')].filter(vis).map(x=>{const r=x.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {name:(x.getAttribute('aria-label')||x.innerText||'').trim().replace(/\s+/g,' '),self:!!h&&(x===h||x.contains(h))};});
     return {menus,rail:{l:Math.round(rr.left),t:Math.round(rr.top),r:Math.round(rr.right),b:Math.round(rr.bottom)},tabs};});
-  L.say(!!m.rail&&m.tabs.length>=3,tag+': TC-R225k PRECONDITION Tactics & strategy: the tab rail and its tabs are found ('+m.tabs.length+')',m.rail);
+  L.say(!m.rail,tag+': TC-R225k Tactics & strategy draws NO tab rail (#555: a board screen draws no tab bar; the rail until then) ('+JSON.stringify(m.rail)+')',m.rail);
   L.say(m.menus.length===1,tag+': TC-R225k Tactics & strategy paints ONE menu button ('+m.menus.length+': '+JSON.stringify(m.menus)+')',m.menus);
   if(m.rail){const over=m.menus.filter(q=>q.r>m.rail.l&&q.l<m.rail.r&&q.b>m.rail.t&&q.t<m.rail.b);const lost=m.tabs.filter(x=>!x.self).map(x=>x.name);
     L.say(m.tabs.length>0&&lost.length===0&&over.length===0,tag+': TC-R225k every rail tab answers its own tap and no menu button sits under or over the rail (tabs hit elsewhere: '+(lost.join(', ')||'none')+'; menus crossing the rail: '+over.length+')',{lost,over});}};
@@ -83,8 +86,8 @@ L.run(async()=>{
     const m=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((x,y)=>y.width-x.width)[0];
       const c=document.querySelector('.ctside');const cr=c&&getComputedStyle(c).display!=='none'?c.getBoundingClientRect():null;if(!g||!cr)return null;return {vw:innerWidth,board:{l:Math.round(g.left),r:Math.round(g.right)},col:{l:Math.round(cr.left),r:Math.round(cr.right)}};});
     const tr=m?await tabRail(b):null;
-    L.say(ok&&!!m&&!!tr,tag+': TC-R225 PRECONDITION Puzzles is up sideways, its board, its column and the full-height tab rail found',{m,tr});
-    if(m&&tr){const right=Math.max(m.board.r,m.col.r);L.say(tr.l-right>=0&&tr.l-right<=16&&Math.abs(m.board.l-(m.vw-tr.r))<=4,tag+': TC-R225i Puzzles: the tab rail is in the centred group - no band between the column and the rail ('+(tr.l-right)+'px, at most 16) and the window margins match (left '+m.board.l+', right '+(m.vw-tr.r)+')',{m,tr});}
+    L.say(ok&&!!m,tag+': TC-R225 PRECONDITION Puzzles is up sideways, its board and its column found',{m,tr});
+    if(m){const right=Math.max(m.board.r,m.col.r);L.say(!tr&&Math.abs(m.board.l-(m.vw-right))<=4,tag+': TC-R225i Puzzles: no tab rail (#555) and the board and column are one centred group - the window margins match (left '+m.board.l+', right '+(m.vw-right)+')',{m,tr});}
     L.say(b.errs.length===0,tag+': TC-R225 zero app errors (Puzzles)',b.errs.slice(0,3));await b.close();}
   // (a) Tactics & strategy
   for(const [w,h] of BAND){const tag=w+'x'+h;
@@ -96,8 +99,8 @@ L.run(async()=>{
       return {vw:innerWidth,board:{l:Math.round(g.left),r:Math.round(g.right),w:Math.round(g.width)},panel:{l:Math.round(pl),r:Math.round(pr),w:Math.round(pr-pl)}};});
     L.say(ok&&!!m&&m.board.w>=h*0.9,tag+': TC-R225 PRECONDITION Tactics & strategy is up sideways, its board the window height and its two tabs found by their words',m);
     if(m){L.say(m.panel.w<=520,tag+': TC-R225a the panel beside the board is at most 520 wide ('+m.panel.w+')',m.panel);
-      const cx=(m.board.l+m.panel.r)/2,want=(m.vw-62-8)/2;L.say(Math.abs(cx-want)<=4||m.panel.r>=m.vw-62-8-14,tag+': TC-R225a board and panel are centred left of the tab rail (centre '+cx+', space centre '+want+')',{cx,want});
-      const tr=await tabRail(b);L.say(!!tr&&tr.l-m.panel.r>=0&&tr.l-m.panel.r<=16&&Math.abs(m.board.l-(m.vw-tr.r))<=4,tag+': TC-R225i the tab rail is in the centred group - no band between the panel and the rail ('+(tr?Math.round(tr.l-m.panel.r):'?')+'px, at most 16) and the window margins match (left '+m.board.l+', right '+(tr?Math.round(m.vw-tr.r):'?')+')',{tr,panel:m.panel,board:m.board});}
+      const cx=(m.board.l+m.panel.r)/2,want=(m.vw-8)/2;L.say(Math.abs(cx-want)<=4||m.panel.r>=m.vw-8-14,tag+': TC-R225a board and panel are centred in the window (no tab rail since #555; centre '+cx+', space centre '+want+')',{cx,want});
+      const tr=await tabRail(b);L.say(!tr,tag+': TC-R225i Tactics & strategy draws no tab rail (#555: a board screen draws no tab bar; the rail was in the centred group until then) ('+JSON.stringify(tr)+')',{tr,panel:m.panel,board:m.board});}
     if(ok)await oneMenu(b,tag);
     L.say(b.errs.length===0,tag+': TC-R225 zero app errors (Tactics)',b.errs.slice(0,3));await b.close();}
   for(const [w,h] of [[1280,720],[1440,900],[761,375]]){const tag=w+'x'+h;
