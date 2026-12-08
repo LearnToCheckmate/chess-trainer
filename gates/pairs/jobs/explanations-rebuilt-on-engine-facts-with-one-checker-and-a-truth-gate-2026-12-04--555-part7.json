@@ -1,0 +1,42 @@
+{
+ "job": "explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04",
+ "about": "#555 B2, the rebuild's part 7: the mistakes drill's card keeps the engine's two lines (drillFx) and its stored why (mistakeWhy) and the verdict it shows (drillVerdict) say only what they bear out - a mate either way as mate in N, material won only where the best line wins it, a piece hung only where the line after the move takes it. Graded lines: gate 318's TC-R570l over the 269 cards of his 40 games, judged by gates/explain-truth.js's own replay of the recorded depth-18 facts. No browser and no bundle (sentences built in node; the change touches no layout). NOT covered here: that the review pass stores the lines on the card and the drill screen passes them on (no browser gate reads a drill card's fx yet). Breaks: the card's lines keep no mates, the why ignores the lines, the verdict's board claims unchecked.",
+ "gate": "gates/regress/318-explanations-say-what-the-engine-shows.js",
+ "checks": [
+  "^TC-R570l "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "this tree",
+   "env": {}
+  }
+ ],
+ "breaks": [
+  {
+   "name": "drill-lines-keep-no-mates",
+   "patch": "breaks/555-drill-lines-keep-no-mates.diff",
+   "why": "drillFx drops both mates, so 'Kd2 allows mate in three' reads 'went from losing to completely losing' again (18 such cards before)",
+   "mustFailIn": [
+    "this tree"
+   ]
+  },
+  {
+   "name": "drill-why-ignores-lines",
+   "patch": "breaks/555-drill-why-ignores-lines.diff",
+   "why": "mistakeWhy never reads the card's lines, so the stored why says 'Nb5 forks two pieces' where the engine line wins nothing, and the 18.Kd2 why says no mate",
+   "mustFailIn": [
+    "this tree"
+   ]
+  },
+  {
+   "name": "drill-verdict-claims-unchecked",
+   "patch": "breaks/555-drill-verdict-claims-unchecked.diff",
+   "why": "the verdict's board readings are not checked against the best line, so 'h5 attacks the queen on g4, which is short of defenders' shows where the engine line wins nothing (37 such before)",
+   "mustFailIn": [
+    "this tree"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

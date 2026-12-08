@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2517,7 +2517,7 @@
+     const X=D?drillFxRead(pos,bestMv,playedMv,D):null;
+     if(X){const bs=bestMv?toSAN(pos,bestMv,applyMove(pos.board,bestMv)).replace(/[+#]$/,''):'';
+       if(X.mate&&!(cr&&/^mate[12]$/.test(cr.k)))cr={k:'fxmate',say:bs+(X.mate===1?' is mate.':(' forces mate in '+fxN(X.mate)+'.'))};
+-      else if(cr&&/^(take|fork|forkcheck|pin|attack)$/.test(cr.k)&&!X.wins)cr=null;
++      else if(false)cr=null;
+       if(X.allows&&!/\bmate\b/.test(two||'')&&playedMv)two=ps+' allows mate in '+fxN(X.allows)+'.';
+       const A0=cr?cr.say:old1;if((X.mate||X.allows)&&(A0+' '+(two||old2)).trim().length>WHY_DRILL_MAXW)return (X.mate?A0:(two||old2));}
+     if(!cr&&!two)return oldWhy||'';
