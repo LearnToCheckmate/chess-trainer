@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index bac52d4f..8efe5baf 100644
+index cd700db1..ef002b63 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15333,7 +15333,7 @@ function AppMain(){
+@@ -16232,7 +16232,7 @@ function AppMain(){
                <RowBtn ct="pz-line-fwd" label="Next move of the line" dis={ii>=L0.chk.plies.length-1} onClick={()=>{stop();pzLineGo(ii+1);}}><LineTri dir="right"/></RowBtn>
-               <RowBtn ct="drill-next" label="Next card" onClick={()=>{stop();nextOnline();}}><NavTri dir="right"/></RowBtn>
+               {wide&&(<RowBtn ct="drill-next" label="Next card" onClick={()=>{stop();nextOnline();}}><NavTri dir="right"/></RowBtn>)}
              </div>);}
--          return(<div data-ct="drill-row" style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))' /* batch 13: five equal columns, the helpers' box spans three, so all five buttons are one size */,gap:6,width:'100%',alignItems:'stretch'}}>
-+          return(<div data-ct="drill-row" style={{position:'relative',top:pzRail?80:0,display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))' /* batch 13: five equal columns, the helpers' box spans three, so all five buttons are one size */,gap:6,width:'100%',alignItems:'stretch'}}>
+-          return(<div data-ct="drill-row" style={{display:'grid',gridTemplateColumns:'repeat('+(wide?5:3)+',minmax(0,1fr))' /* batch 13: five equal columns, the helpers' box spans three, so all five buttons are one size. #555 B3 (his q17): upright, Previous and Next card are in the top row, so the three helpers take the row */,gap:6,width:'100%',alignItems:'stretch'}}>
++          return(<div data-ct="drill-row" style={{position:'relative',top:pzRail?80:0,display:'grid',gridTemplateColumns:'repeat('+(wide?5:3)+',minmax(0,1fr))' /* batch 13: five equal columns, the helpers' box spans three, so all five buttons are one size. #555 B3 (his q17): upright, Previous and Next card are in the top row, so the three helpers take the row */,gap:6,width:'100%',alignItems:'stretch'}}>
              <div style={{position:'relative',display:'grid',gridColumn:'span 3',minWidth:0}}>
                <div aria-hidden={(puzSolved&&mistakeMode)||undefined} style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:6,minWidth:0,visibility:(puzSolved&&mistakeMode)?'hidden':'visible',pointerEvents:(puzSolved&&mistakeMode)?'none':'auto'}}>{/* #554 (amber-554-puzzle-row-always-five): hidden only where a37's solved row takes the place (the mistakes drill); a solved daily keeps all five, Hint and Show switched off */}
                  {/* batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18: the drill row is RowBtn, icons only at every width;
