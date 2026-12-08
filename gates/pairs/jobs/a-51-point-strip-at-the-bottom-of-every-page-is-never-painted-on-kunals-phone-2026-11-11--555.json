@@ -1,0 +1,18 @@
+{
+ "job": "a-51-point-strip-at-the-bottom-of-every-page-is-never-painted-on-kunals-phone-2026-11-11",
+ "about": "Batch 16 job 1 (#555): once the installed shell is on it stays on when iOS answers it with the whole screen (inner 812 on his 375x812), over eight resize passes; a keyboard (a shortfall over 80) switches it off and its close back on. Gate 252 block F, his phone only (CT_G252_PHONES=375x812 also runs blocks A, B and D there, which are graded by the #554 pairs file). NOT covered: an installed iOS app itself (no rig renders one: the emulator's answer is modelled on his 4 Dec Layout readout), rotation, and what env(safe-area-inset-*) really returns on his phone.",
+ "gate": "gates/regress/252-the-shell-fits-any-phone.js",
+ "env": {"CT_G252_PHONES": "375x812"},
+ "checks": ["TC-INV-15h "],
+ "build": "never",
+ "situations": [
+  {"name": "his-phone-ios-answers", "match": "^375x812 installed, iOS answering the shell: "}
+ ],
+ "breaks": [
+  {"name": "the-shell-switches-off-when-ios-answers", "patch": "breaks/252-the-shell-switches-off-when-ios-answers.diff",
+   "why": "the hold is gone, so a pass that finds the page equal to the screen switches the shell off and the next switches it on again: the loop of his 4 Dec readout", "mustFailIn": ["his-phone-ios-answers"]},
+  {"name": "a-keyboard-keeps-the-shell-on", "patch": "breaks/252-a-keyboard-keeps-the-shell-on.diff",
+   "why": "the hold ignores the 80 bound, so a keyboard's 312 shortfall keeps the page stretched to the screen under it", "mustFailIn": ["his-phone-ios-answers"]}
+ ],
+ "timeoutSec": 900
+}

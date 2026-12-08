@@ -1,0 +1,11 @@
+diff --git a/index.html b/index.html
+index 4d34d9e9..89c5aed1 100644
+--- a/index.html
++++ b/index.html
+@@ -128,5 +128,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+              whenever the page is short of the screen by 0 to 80. Only a rotation (another width or screen) or a shortfall over 80 (the
+              keyboard) decides again. Gate 252 TC-INV-15h. */
+-          if(!on&&held&&held.W===W&&held.full===full&&gap>=0&&gap<=80&&standalone())on=true;
++          if(!on&&held&&held.W===W&&held.full===full&&gap>=0&&standalone())on=true;
+         }catch(e){on=false;}
+         held=on?{W:W,full:full}:null;
