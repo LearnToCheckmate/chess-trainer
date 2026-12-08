@@ -1,0 +1,16 @@
+{
+ "job": "explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04",
+ "about": "#555 B2, the rebuild's first part: the mistake ladder (the Review line's reason and Coach's take) reads one engine fact sheet per move (factSheet), W1/W3 say mates of any length, W5 names the engine's null-move threat, ladderEngineCheck refuses a rung smaller than the sheet and the fallback is the engine's own line (fxPlain). Graded lines: gate 318's TC-R570 over his 40 games, judged by gates/explain-truth.js against engine facts recorded at depth 18. No browser and no bundle: the change touches no layout, so the situation is the tree (the phone geometries do not apply to a sentence built in node; the app does not yet keep the engine lines the sheet needs - the job's next part). NOT covered here: the gist's own 'It wins the X', the line cards, Brilliant (step 7), drill and puzzle sentences. Breaks: the old W5 fork rung back, the engine mate rungs capped at a two-move mate, and the engine check removed.",
+ "gate": "gates/regress/318-explanations-say-what-the-engine-shows.js",
+ "checks": ["^TC-R570[a-h]? "],
+ "build": "never",
+ "situations": [
+  {"name": "this tree", "env": {}}
+ ],
+ "breaks": [
+  {"name": "old-w5-fork-rung", "patch": "breaks/555-old-w5-fork-rung.diff", "why": "W5 is the old board rung again: the first follow-up fork after the reply, checks skipped, so a mate threat is invisible and the named threat is not the engine's (33.Qf6 'threatening 34.Bc6')", "mustFailIn": ["this tree"]},
+  {"name": "mate-depth-two", "patch": "breaks/555-mate-depth-two.diff", "why": "the engine mate rungs W1 and W3 fire only for a mate in one or two, as the board rungs did, so a longer forced mate the engine shows is passed over", "mustFailIn": ["this tree"]},
+  {"name": "no-engine-check", "patch": "breaks/555-no-engine-check.diff", "why": "rtLadder never calls ladderEngineCheck, so a rung that says material is won where the engine line wins nothing, or names a smaller threat, is shown", "mustFailIn": ["this tree"]}
+ ],
+ "timeoutSec": 1500
+}

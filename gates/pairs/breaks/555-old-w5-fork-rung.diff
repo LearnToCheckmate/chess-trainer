@@ -1,0 +1,27 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6e43b648..7616e9df 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2652,15 +2652,11 @@ function rtLadder0(a,ctx,V,L,w8only){
+     const f=rtForkT(g3.board,rep.tr,rep.tc,M).filter(x=>x.t!=='k'||true);
+     if(f.length>=2&&!(small&&f.some(x=>x.t!=='k'&&x.v>=3)))return {w:'W4',short:rtCap(so)+' '+PL+' '+RN+', attacking two pieces at once: '+f[0].sq+' and '+f[1].sq+'.',t:rtCap(so)+' '+PL+' '+RF+', attacking '+V.P(M)+' '+RT_PW[f[0].t]+' on '+f[0].sq+' and '+RT_PW[f[1].t]+' on '+f[1].sq+' at once.'};
+-    // W5, from the engine (#555 B2): the threat is the null-move search after the reply (the sheet's threat), said as mate when it is
+-    // mate and named only when it is worth FX_THREAT_MIN or more. No sheet, no threat: the old rung looked only for a follow-up fork, skipped
+-    // every check (so a mate threat was invisible) and took the first fork it found - 21 of his 40 'threatening' sentences were not the
+-    // engine's threat.
+-    if(F){const T=F.threat;if(fxThreatReal(T)&&T.rep===fxU(rep)){const g4={...g3,turn:Ot,ep:null};const tm=uciToMove(g4,T.u);
+-      if(tm){const ts=rtSay(T.line.sans[0]);const T1=(rNum+1)+(Ot==='b'?'...':'.')+ts;
+-        if(T.mate){const n=T.mate.n;const run=(T.line.mate&&T.line.sans.length===2*n-1)?(rtRun(T.line.sans,Ot,rNum+1,false)+' mate'):'';
+-          return {w:'W5',short:rtCap(so)+' '+PL+' '+RN+', threatening mate.',t:rtCap(so)+' '+PL+' '+RF+', threatening mate'+(run?(': '+run):(' in '+fxN(n)+', starting '+T1))+'.',engine:true};}
+-        let wc='';const cs=T.line.caps.filter(x=>x.side===Ot).sort((x,y)=>(SEEVAL[y.t]||0)-(SEEVAL[x.t]||0));
+-        if(T.line.net>=1)wc=(cs.length&&T.line.net>=(SEEVAL[cs[0].t]||0)-1)?(', which wins '+V.P(M)+' '+RT_PW[cs[0].t]):', which wins material';
+-        return {w:'W5',short:rtCap(so)+' '+PL+' '+RN+', threatening '+T1+'.',t:rtCap(so)+' '+PL+' '+RF+', threatening '+T1+wc+'.',engine:true};}}}
++    // W5: the reply's follow-up, a second move in a row for them
++    {try{const g4={...g3,turn:Ot,ep:null};let thr=null;
++      for(const m2 of getLegal(g4)){const g5=makeMove(g4,m2);if(isInCheck(g5.board,M))continue;
++        const f2=rtForkT(g5.board,m2.tr,m2.tc,M).filter(x=>x.t!=='k');const pc2=g4.board[m2.fr][m2.fc];
++        if(f2.length>=2&&pc2&&(SEEVAL[pc2.t]||0)<Math.min(f2[0].v,f2[1].v)&&seeSq({...g5,turn:M},m2.tr,m2.tc,M)<(SEEVAL[f2[1].t]||0)){thr={m2,pc2,f2,g4};break;}}
++      if(thr){const ts=rtSay(toSAN(thr.g4,thr.m2,applyMove(thr.g4.board,thr.m2)));const T=Ot==='b'?('...'+ts):((rNum+1)+'.'+ts);
++        return {w:'W5',short:rtCap(so)+' '+PL+' '+RN+', threatening '+T+'.',t:rtCap(so)+' '+PL+' '+RF+': it threatens '+T+', a '+RT_PW[thr.pc2.t]+' attacking '+V.P(M)+' '+RT_PW[thr.f2[0].t]+' on '+thr.f2[0].sq+' and '+RT_PW[thr.f2[1].t]+' on '+thr.f2[1].sq+' at once.'};}}catch(e){}}
+     // W6, short of defenders: the reply adds an attacker to a piece of theirs that is now attacked more times than it is guarded
+     {try{const nb=g3.board;let best=null;

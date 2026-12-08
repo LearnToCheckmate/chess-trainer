@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6e43b648..1d789760 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2690,5 +2690,4 @@ function rtLadder(a,ctx,V,L){const F=(a&&a.fx)||null;const r=rtLadder0(a,ctx,V,L
+   if(r.w==='W8')return plain(r)||r;
+   let ck=null;try{ck=ladderClaimCheck(a,ctx,r);}catch(e){ck={ok:false,why:['the check threw']};}
+-  if(ck.ok&&F){try{ck=ladderEngineCheck(a,ctx,r,F);}catch(e){ck={ok:false,why:['the engine check threw']};}}
+   if(ck.ok)return r;const f=rtLadder0(a,ctx,V,L,true)||{w:'W8',t:null};const p=plain(f);return {...(p||f),refused:r.w,refusedWhy:ck.why};}
+ /* #554 seat B4, item 83 (jobs/explanation-claims-are-checked-before-they-are-shown-2026-12-01, its non-Brilliant half): THE MISTAKE LADDER'S
