@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index e882b9b1..07b02cde 100644
+index 5955c5d8..7716d52d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -12361,7 +12361,7 @@ function AppMain(){
       new, longer reason was painted with the eval graph still sitting over it (measured on c58695d at 320x568, ply 31). A layout effect runs
       after the DOM has the new text and before the browser paints, and a state update made in it is rendered before that paint too. */
    useLayoutEffect(()=>{try{if(revBandFRef.current)revBandFRef.current();}catch(e){}},[_annoWhy,_annoRT&&_annoRT.pending,_whyGraph]);
--  useEffect(()=>{setRevMoreOpen(false);setRevWhyGraph(false);},[ply,review,reviewView]);   /* #555 job the-move-sheet-stays-open-over-the-review-summary: leaving the move screen for the summary closes its sheet (the sheet is zIndex 9990, the summary 500, so it sat over it) */
-+  useEffect(()=>{setRevMoreOpen(false);setRevWhyGraph(false);},[ply,review]);   /* #555 job the-move-sheet-stays-open-over-the-review-summary: leaving the move screen for the summary closes its sheet (the sheet is zIndex 9990, the summary 500, so it sat over it) */
+-  useEffect(()=>{setRevMoreOpen(false);setRevWhyGraph(false);},[ply,review,reviewView]);
++  useEffect(()=>{setRevMoreOpen(false);setRevWhyGraph(false);},[ply,review]);
+   useEffect(()=>{if(reviewView==='summary')setRevGradeOpen(false);},[reviewView]);   /* #555 the same defect for the GRADE sheet (rev-grade-sheet), found by gate 951 TC-951e: it also stayed up over the summary on an upright phone */
+   /* #555 job the-move-sheet-stays-open-over-the-review-summary: leaving the move screen for the summary closes its sheet (the sheet is zIndex 9990, the summary 500, so it sat over it) */
    /* #365 the next-best strip: the move that was played and the engine's other choice, each with its
-      evaluation, the way chess.com's engine panel shows them. Data the review already had; it was
-      only ever shown as a number in a sentence. */

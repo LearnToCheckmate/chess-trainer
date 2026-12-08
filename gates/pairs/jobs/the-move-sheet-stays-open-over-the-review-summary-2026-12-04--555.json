@@ -1,6 +1,6 @@
 {
  "job": "the-move-sheet-stays-open-over-the-review-summary-2026-12-04",
- "about": "#555 B3. Gate 951 at kunal761, 320x568 and 761x375: open the 'more about this move' sheet on a move of the Opera Game, go back to the summary, and no sheet (nor grade sheet) may be left over it. NOT COVERED: leaving the move screen by any route but the back arrow, and the sheet at a move other than the first one that opens it.",
+ "about": "#555 B3. Gate 951 at kunal761, 320x568 and 761x375: open the 'more about this move' sheet on a move of the Opera Game, go back to the summary, and no sheet and no grade sheet may be left over it. NOT COVERED: leaving the move screen by any route but the back arrow, and the sheet at a move other than the first one that opens it.",
  "gate": "gates/regress/951-move-sheet-closes-on-the-summary.js",
  "env": {},
  "checks": [
@@ -40,6 +40,15 @@
     "kunal761",
     "320x568",
     "761x375"
+   ]
+  },
+  {
+   "name": "grade-sheet-stays-open-on-the-summary",
+   "patch": "breaks/555-grade-sheet-stays-open-on-the-summary.diff",
+   "why": "the first fix only: the move sheet closes, the grade sheet (the upright phone's own sheet) stays painted over the summary",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
    ]
   }
  ],
