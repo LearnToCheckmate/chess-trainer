@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2719,7 +2719,7 @@
+         if(T.mate){const n=T.mate.n;const run=(T.line.mate&&T.line.sans.length===2*n-1)?(rtRun(T.line.sans,Ot,rNum+1,false)+' mate'):'';
+           return {w:'W5',short:rtCap(so)+' '+PL+' '+RN+', threatening mate.',t:rtCap(so)+' '+PL+' '+RF+', threatening mate'+(run?(': '+run):(' in '+fxN(n)+', starting '+T1))+'.',engine:true};}
+         let wc='';const cs=T.line.caps.filter(x=>x.side===Ot).sort((x,y)=>(SEEVAL[y.t]||0)-(SEEVAL[x.t]||0));
+-        if(T.line.net>=1)wc=(cs.length&&T.line.net>=(SEEVAL[cs[0].t]||0)-1)?(', which wins '+V.P(M)+' '+RT_PW[cs[0].t]):', which wins material';
++        if(false)wc=(cs.length&&T.line.net>=(SEEVAL[cs[0].t]||0)-1)?(', which wins '+V.P(M)+' '+RT_PW[cs[0].t]):', which wins material';
+         return {w:'W5',short:rtCap(so)+' '+PL+' '+RN+', threatening '+T1+'.',t:rtCap(so)+' '+PL+' '+RF+', threatening '+T1+wc+'.',engine:true};}}}
+     // W6, short of defenders: the reply adds an attacker to a piece of theirs that is now attacked more times than it is guarded
+     {try{const nb=g3.board;let best=null;

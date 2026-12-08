@@ -1,0 +1,42 @@
+{
+ "job": "explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04",
+ "about": "#555 B2, the rebuild's part 8 (the regression gate 133 TC-R209p F1 found): after 7.Re1 e5 the engine's threat is 8...e4 9.Bf1 exf3 (the null-move search gains 2.65 pawns), and the Review line says it - 'Your opponent plays the pawn move ...e5, threatening 8...e4, which wins your knight.' - not 'taking it with 8.Nxe5 loses your queen' (a capture the engine never plays; 8.dxe5 is its answer) and not 'Nothing is lost at once'. The fix: fxLine counts a threat line with its first ply never settling the count. Graded line: gate 133's TC-R209p F1, which hands the source's own factSheet the engine output a review row carries. No browser and no bundle (the sentence is built in node from the source).",
+ "gate": "gates/regress/133-hint-texts-read-the-position.js",
+ "checks": [
+  "^TC-R209p F1 "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "this tree",
+   "env": {}
+  }
+ ],
+ "breaks": [
+  {
+   "name": "threat-line-settles-at-its-first-ply",
+   "patch": "breaks/555-threat-line-settles-at-its-first-ply.diff",
+   "why": "the threat line is counted from its first ply again, so 8...e4 9.Bf1 reads settled before exf3, nets 0, and the line says 'Nothing is lost at once'",
+   "mustFailIn": [
+    "this tree"
+   ]
+  },
+  {
+   "name": "the-sheet-keeps-no-threat",
+   "patch": "breaks/555-the-sheet-keeps-no-threat.diff",
+   "why": "factSheet drops the null-move search, so no threat is ever named from the engine",
+   "mustFailIn": [
+    "this tree"
+   ]
+  },
+  {
+   "name": "the-threat-says-not-what-it-wins",
+   "patch": "breaks/555-the-threat-says-not-what-it-wins.diff",
+   "why": "W5 names the threat 8...e4 but never what it wins (the knight)",
+   "mustFailIn": [
+    "this tree"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}
