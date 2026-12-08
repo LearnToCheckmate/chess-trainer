@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 09d0da17..1d812e54 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12310,7 +12310,7 @@ function AppMain(){
+          the same side (dropTxt's own threshold), and past it the second line is not a mate and its number is gone, so none is printed. */
+       const _eb=curAnno.evalBefore,_ad=curAnno.altDrop;
+       const _aev=(typeof curAnno.altEv==='number')?curAnno.altEv:(Math.abs(_eb)>=99?(_ad<9000?_eb:null):(mover==='w'?(_eb-_ad/100):(_eb+_ad/100)));
+-      rows.push({san:curAnno.altSan,ev:_aev,alt:true});
++      rows.push({san:curAnno.altSan,ev:mover==='w'?(_eb-_ad/100):(_eb+_ad/100),alt:true});
+     } else if(curAnno.bestSan&&curAnno.bestSan!==played.san){
+       rows.push({san:curAnno.bestSan,ev:curAnno.evalBefore,best:true});
+     }

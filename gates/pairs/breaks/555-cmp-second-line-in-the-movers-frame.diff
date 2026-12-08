@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 09d0da17..422d14e8 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4054,7 +4054,7 @@ function sfGradePly(pos,pl,before,after,ev2,buI,auI,okOverride,rule,wantMiss,his
+        exactly as evA and evB are. The comparison strip used to rebuild it as evalBefore - altDrop/100, which is arithmetic on a number the
+        clamp has already destroyed when the position is a forced mate: evalBefore is then exactly 99, so a second line that is also mate
+        (drop 200) printed '+97.0' and one that is not a mate at all (drop 99239) printed '-mate', a mate for the other side. */
+-    const altEv=(altSan&&ev2!=null)?Math.max(-99,Math.min(99,ev2/100)):null;
++    const altEv=(altSan&&ev2!=null)?Math.max(-99,Math.min(99,(mover==='w'?ev2:-ev2)/100)):null;
+     return ({loss:Math.round(loss),wdrop:_wd,macc:_ma,sel:_selL,cls,bestSan,bestMove:bestMv,evalAfter:evA,evalBefore:evB,gate:_g,altSan,altDrop,altUci,altLabel,altEv,motifs:moveMotifs(pos,pl),gist:moveGist(pos,pl),pv:null,forkT:forkTargets(pos,pl),mbril:_mbG?{san:bestSan,move:bestMv,gate:_mbG}:null});
+ }
+ /* #549 item (28): THE RULE THIS BUILD REPLACED, from the fields brilliantGate still returns - kept ONLY so the regrade preview can
