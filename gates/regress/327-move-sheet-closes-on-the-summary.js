@@ -7,8 +7,8 @@
 // the sheet on a tap (found by trying plies, so the PRECONDITION is the sheet being visible), then the back arrow to the summary: no rev-why-sheet
 // may be in the DOM and the summary must be visible. Geometries: kunal761, 320x568, 761x375 (CT_951_GEOS picks).
 // CONTROL: the tree before the fix (chess.jsx with reviewView out of the effect's dependency list) reds the after-summary assertions.
-// CONTROL-RECORD: a545fd5e 2026-12-08 total=19 red=3 scope=trial:3bcfdd285290 how=#555 B3, the tree before the fix (a545fd5e's chess.jsx, no reviewView in the sheet's reset effect): TC-951d red at kunal761 (sheet 359px wide over the summary), 320x568 (304) and 761x375 (745); TC-951e passes there because the open sheet covers the grade sheet
-// CONTROL-RECORD: a545fd5e 2026-12-08 total=19 red=2 scope=trial:308ee741761b how=#555 B3, the first fix only (the move sheet closes, the grade sheet does not): TC-951e red at kunal761 and 320x568, where the grade sheet stays painted over the summary
+// CONTROL-RECORD: 11ea95a4 2026-12-08 total=19 red=3 scope=trial:3bcfdd285290 how=(run at a545fd5e) #555 B3, the tree before the fix (a545fd5e's chess.jsx, no reviewView in the sheet's reset effect): TC-951d red at kunal761 (sheet 359px wide over the summary), 320x568 (304) and 761x375 (745); TC-951e passes there because the open sheet covers the grade sheet
+// CONTROL-RECORD: 11ea95a4 2026-12-08 total=19 red=2 scope=trial:308ee741761b how=(run at a545fd5e) #555 B3, the first fix only (the move sheet closes, the grade sheet does not): TC-951e red at kunal761 and 320x568, where the grade sheet stays painted over the summary
 'use strict';
 const L=require('../lib');
 const R=require('../drive/review');

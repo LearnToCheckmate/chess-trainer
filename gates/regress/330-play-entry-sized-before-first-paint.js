@@ -19,7 +19,7 @@
 //  TC-R555pe-d zero app errors.
 // KNOW ITS LIMIT: headless Chromium; the gallery's route into a game with moves (the job's own); a game started from the setup sheet at move 0
 // was measured clean before the fix and is gate 75's.
-// CONTROL-RECORD: 5ec611a9 2026-12-08 total=19 red=2 scope=trial:fa7c261f4bad how=(run at 8cabf9de) #555 B2: THE TREE BEFORE (0734614c's chess.jsx, the pre-paint refit for Review only) - TC-R555pe-b and -c red at se for PLY-2 (320 over 28 -> 296 over 4 -> 280); PLY-3 and the other two phones green (width-bound, painted clean before and after). The fix (trial 8c99c9509fd9) 19/0 [cited at 5ec611a9, the commit that numbered the gate 99x; run at the sha first written here, under the 9xx name; the L.say lines are unchanged by the rename]
+// CONTROL-RECORD: d7640170 2026-12-08 total=19 red=2 scope=trial:fa7c261f4bad how=(run at 8cabf9de) #555 B2: THE TREE BEFORE (0734614c's chess.jsx, the pre-paint refit for Review only) - TC-R555pe-b and -c red at se for PLY-2 (320 over 28 -> 296 over 4 -> 280); PLY-3 and the other two phones green (width-bound, painted clean before and after). The fix (trial 8c99c9509fd9) 19/0 [cited at 5ec611a9, the commit that numbered the gate 99x; run at the sha first written here, under the 9xx name; the L.say lines are unchanged by the rename]
 const L=require('../lib');
 const GEOS=(process.env.CT_G9PE_GEOS||'se,kunal,kunal761').split(',');
 const RECF=()=>{window.__gpe=[];const t0=performance.now();let on=true;window.__gpeStop=()=>{on=false;};
