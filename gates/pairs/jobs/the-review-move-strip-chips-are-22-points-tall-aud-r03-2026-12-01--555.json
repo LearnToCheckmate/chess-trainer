@@ -1,0 +1,26 @@
+{
+ "job": "the-review-move-strip-chips-are-22-points-tall-aud-r03-2026-12-01",
+ "about": "#555 B3. Gate 9xx-strip-moves-take-a-44-tap (TC-R555b3m..q) at kunal761, 375x679, 320x568 and 375x568: real taps at the top and bottom edge of a 44 box (40 where the fit is tight) centred on three moves select them; the strip stays 36 and the board and eval graph where they were; no tap band reaches into a neighbour; the grade sheet stays over the bands. NOT COVERED: 44 at 320x568 and 375x568 (40 there, Kunal's question); a real touch (Chromium's mouse click); the analysis board's strip (strip-ana-move, the same scroller and bands, not driven); larger text sizes.",
+ "gate": "gates/regress/9xx-strip-moves-take-a-44-tap.js",
+ "env": {},
+ "checks": ["TC-R555b3[m-q] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761: "},
+  {"name": "375x679", "match": "^kunal: "},
+  {"name": "320x568", "match": "^se: "},
+  {"name": "375x568", "match": "^short375: "}
+ ],
+ "breaks": [
+  {"name": "no-tap-bands", "patch": "breaks/555-strip-no-tap-bands.diff",
+   "why": "the tree before in kind: no bands, so each move is tapped over the 34 the scroller leaves it",
+   "mustFailIn": ["kunal761", "375x679", "320x568", "375x568"]},
+  {"name": "bands-forward-nothing", "patch": "breaks/555-strip-bands-forward-nothing.diff",
+   "why": "the bands are there and swallow the tap but never pass it to the move, so a tap at a move's edge does nothing (worse than no band)",
+   "mustFailIn": ["kunal761", "375x679", "320x568", "375x568"]},
+  {"name": "bands-reach-past-the-gap", "patch": "breaks/555-strip-bands-reach-past-the-gap.diff",
+   "why": "the bands are 9 tall and 8 past the strip where the gaps are 6, so they take taps from the player bar above and the line cards below",
+   "mustFailIn": ["kunal761", "375x679"]}
+ ],
+ "timeoutSec": 1800
+}

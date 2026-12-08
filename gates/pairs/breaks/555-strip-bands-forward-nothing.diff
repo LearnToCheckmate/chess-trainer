@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15245,5 +15245,5 @@
+           /* forward the tap to the move in this column, read at the scroller's middle: a move number or the gap between moves takes none */
+           const sc=e.currentTarget.parentElement.querySelector('[data-mstrip]');if(!sc)return;const r=sc.getBoundingClientRect();
+-          const h=document.elementFromPoint(e.clientX,r.top+r.height/2);const c=h&&h.closest('[role="button"]');if(c&&sc.contains(c))c.click();}}
++          const h=document.elementFromPoint(e.clientX,r.top+r.height/2);const c=h&&h.closest('[role="button"]');if(false&&c&&sc.contains(c))c.click();}}
+           style={{position:'absolute',left:0,right:0,height:revFit.tight?3:5,[side]:revFit.tight?-2:-4 /* never past the gap: the strip and rev-compact sit revFit.tight?2:6 apart, and the player bar 2:6 above */,cursor:'pointer',WebkitTapHighlightColor:'transparent'}}/>))}
+         </div>

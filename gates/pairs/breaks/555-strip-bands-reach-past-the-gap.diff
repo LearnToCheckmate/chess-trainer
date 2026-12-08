@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15246,5 +15246,5 @@
+           const sc=e.currentTarget.parentElement.querySelector('[data-mstrip]');if(!sc)return;const r=sc.getBoundingClientRect();
+           const h=document.elementFromPoint(e.clientX,r.top+r.height/2);const c=h&&h.closest('[role="button"]');if(c&&sc.contains(c))c.click();}}
+-          style={{position:'absolute',left:0,right:0,height:revFit.tight?3:5,[side]:revFit.tight?-2:-4 /* never past the gap: the strip and rev-compact sit revFit.tight?2:6 apart, and the player bar 2:6 above */,cursor:'pointer',WebkitTapHighlightColor:'transparent'}}/>))}
++          style={{position:'absolute',left:0,right:0,height:revFit.tight?3:9,[side]:revFit.tight?-2:-8 /* never past the gap: the strip and rev-compact sit revFit.tight?2:6 apart, and the player bar 2:6 above */,cursor:'pointer',WebkitTapHighlightColor:'transparent'}}/>))}
+         </div>
+         {_arrows&&_abtn(<StepArrow size={17} dir="right"/>,()=>{setRevAuto(false);setPly(p=>Math.min(review.plies.length,p+1));},'Next move')}
