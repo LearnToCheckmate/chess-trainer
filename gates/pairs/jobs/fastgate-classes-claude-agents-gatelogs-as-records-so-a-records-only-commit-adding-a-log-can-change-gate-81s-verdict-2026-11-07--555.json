@@ -1,0 +1,16 @@
+{
+ "job": "fastgate-classes-claude-agents-gatelogs-as-records-so-a-records-only-commit-adding-a-log-can-change-gate-81s-verdict-2026-11-07",
+ "about": "Grades the #555 part of the job: the unit layer's ceiling in gates/gates.sh must cover the fastgate-drive harness's declared cases at 45s each, so H74 and H75 (the job's proof) are reached before the harness is killed. Graded by selftest arm C91e (gates/gates.sh --selftest, SELFTEST prefix stripped so the runner sees PASS/FAIL lines). NOT COVERED: that H74 and H75 themselves go red without the fastgate.sh arm (that control was run at #553 in scratch clones, and the full harness needs about 44 minutes, too long for this machine); the 45s figure is a measured loaded cost (32.8s at 80 cases), not a guarantee. The selftest also carries a standing red on this tree, CV4, which is not graded here.",
+ "gate": "gates/gates.sh",
+ "cmd": ["bash", "-c", "bash gates/gates.sh --selftest 2>&1 | sed 's/^SELFTEST //'"],
+ "checks": ["^C91e-"],
+ "build": "never",
+ "situations": [
+  {"name": "ceiling", "match": "^C91e-"}
+ ],
+ "breaks": [
+  {"name": "ceiling-back-to-1800", "patch": "breaks/555-drive-ceiling-back-to-1800.diff", "why": "the default ceiling returns to 1800, the value that timed out 554d and 553c before H74/H75", "mustFailIn": ["ceiling"]},
+  {"name": "ceiling-3500-under-80x45", "patch": "breaks/555-drive-ceiling-3500-under-80x45.diff", "why": "a ceiling just under cases x 45s: the pin must be tied to the case count, not to a round number", "mustFailIn": ["ceiling"]}
+ ],
+ "timeoutSec": 600
+}

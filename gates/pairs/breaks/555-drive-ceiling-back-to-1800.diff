@@ -1,0 +1,11 @@
+diff --git a/gates/gates.sh b/gates/gates.sh
+index 931d6a71..a7625f06 100644
+--- a/gates/gates.sh
++++ b/gates/gates.sh
+@@ -3115,5 +3115,5 @@ if [ -z "$SUBSET" ] && [ -z "${CT_PART:-}" ] && [ -f "$DRIVESH" ]; then
+   # (H1, H2, H20, H21, H23) and one (H28) took 412s while three other seats ran. The ceiling is now tied to the case count by
+   # selftest C91e at 45s a case (80 x 45 = 3600), so adding cases without raising it goes red HERE and not at the next landing.
+-  DRIVE_TIMEOUT="${CT_DRIVE_TIMEOUT:-3600}"
++  DRIVE_TIMEOUT="${CT_DRIVE_TIMEOUT:-1800}"
+   ( cd "$ROOT" && timeout "$DRIVE_TIMEOUT" bash "$DRIVESH" fixed ) > "$dlog" 2> "$dlog.err"; drc=$?
+   sed -n 's/^  ok  *\(H[0-9][0-9]*[a-z]* \[TC-[A-Z0-9-]*\].*\)$/PASS fastgate-drive \1/p' "$dlog" > "$dlog.pass"
