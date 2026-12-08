@@ -153,7 +153,7 @@ async function blockK(){
   let tapped=false;try{const el=b.page.locator('button,[role="button"]',{hasText:REC_GAMES[0].re}).first();await el.evaluate(e=>e.scrollIntoView({block:'center'}));await b.settle(400);const bx=await el.boundingBox();const cx=bx.x+bx.width/2,cy=bx.y+bx.height/2;
     const hit=await el.evaluate((e,p)=>{const h=document.elementFromPoint(p[0],p[1]);return !!h&&e.contains(h);},[cx,cy]);if(hit){await b.page.mouse.click(cx,cy);tapped=true;}}catch(e){L.note(tag+' tap: '+String(e).replace(/\s+/g,' ').slice(0,200));}
   const w=await until(b,r=>r.summary&&r.plies!=null,180000);const r=w.r;
-  L.say(tapped&&w.ok&&r.plies===46&&/opponent-fixture vs Kunal2023/i.test(r.sumText)&&/In progress/.test(r.sumText)&&/\b23 moves so far/.test(r.sumText),tag+' a tap on recorded game 1 opens its review: '+r.plies+' plies graded, the summary "'+r.sumText.slice(0,120)+'"',{tapped,ok:w.ok,plies:r.plies});
+  L.say(tapped&&w.ok&&r.plies===46&&/opponent-fixture vs Kunal2023/i.test(r.sumText)&&/In progress/.test(r.sumText)&&/\b23 moves so far/.test(r.sumText),tag+' a tap on recorded game 1 opens its review: '+r.plies+' plies graded, the summary "'+r.sumText.replace(/Checked \d{1,2}:\d\d\s?[AP]M/,'Checked <time>').slice(0,120)+'"',{tapped,ok:w.ok,plies:r.plies});   /* #555 jobs/suite-compare-reads-a-month-name-or-am-pm-as-a-difference: the time of day the summary was checked is left out of the assertion text (it shifted the 120-character cut by a letter between runs); the assertions above test the whole sumText */
   L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));await b.close();
 }
 L.run(async()=>{
