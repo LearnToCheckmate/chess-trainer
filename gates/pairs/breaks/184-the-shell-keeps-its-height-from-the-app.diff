@@ -1,11 +1,11 @@
 diff --git a/index.html b/index.html
-index 15183561..83fd8798 100644
+index 4d34d9e9..845644fc 100644
 --- a/index.html
 +++ b/index.html
-@@ -122,7 +122,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
-           full=W<H?Math.max(sw,sh):Math.min(sw,sh);gap=full-H;t=topInset();
-           on=standalone()&&gap>0&&gap<=80&&(iosApp()||Math.abs(gap-t)<=2);
+@@ -130,7 +130,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+           if(!on&&held&&held.W===W&&held.full===full&&gap>=0&&gap<=80&&standalone())on=true;
          }catch(e){on=false;}
+         held=on?{W:W,full:full}:null;
 -        if(on){d.style.setProperty('--ct-full-h',full+'px');d.classList.add('ct-fullh');window.__ctFullH=full;}
 +        if(on){d.style.setProperty('--ct-full-h',full+'px');d.classList.add('ct-fullh');window.__ctFullH=0;}
          else{d.classList.remove('ct-fullh');d.style.removeProperty('--ct-full-h');window.__ctFullH=0;}
