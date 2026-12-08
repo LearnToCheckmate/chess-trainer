@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/9xx-tactics-motif-picker.js - TACTICS: THE MOTIF COUNTER OPENS A SHEET OF EVERY MOTIF, A TICK ON EACH SOLVED ONE.
+// gates/regress/326-tactics-motif-picker.js - TACTICS: THE MOTIF COUNTER OPENS A SHEET OF EVERY MOTIF, A TICK ON EACH SOLVED ONE.
 // TC-LS-555a..e (AUD-L04).
 //
 // WHY [#555 B1; jobs/app-audit-findings-2026-11-11, AUD-L04, his answer 'sheet' on B10-MOTIF-PICKER]: "No way to pick a motif or a level,
@@ -28,7 +28,7 @@ const sheet=(b)=>b.page.evaluate(()=>{const s=document.querySelector('[data-ct="
   return {rows,title:(s.innerText||'').split('\n')[0]};});
 L.run(async()=>{
   for(const g of GEOS){
-    const b=await L.launch(L.geoOpts({geo:g,name:'g9xx-motif-'+g}));await b.open();
+    const b=await L.launch(L.geoOpts({geo:g,name:'g326-motif-'+g}));await b.open();
     try{
       await open(b);
       const c=await count(b);
@@ -79,4 +79,4 @@ L.run(async()=>{
     }catch(e){L.say(false,g+' TC-LS-555 the walk reached its end ('+String(e.message||e).slice(0,160)+')');}
     await b.close();
   }
-},'9xx-tactics-motif-picker');
+},'326-tactics-motif-picker');

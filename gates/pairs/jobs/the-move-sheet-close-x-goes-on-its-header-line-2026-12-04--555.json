@@ -1,7 +1,7 @@
 {
  "job": "the-move-sheet-close-x-goes-on-its-header-line-2026-12-04",
- "about": "#555 B3. Gate 9xx-move-sheet-close-on-header-line (TC-R555b3h..l) at kunal761, the Home Screen app shape (375x812 shell, insets 51/31) and 320x568: the grade sheet's X shares the header line's first row, nothing in the line runs under it, it takes a 44x44 tap; the line card's close X takes a 44x44 tap. NOT COVERED: iOS Safari itself (Chromium's layout of the same shell); larger text sizes; his own 33.Bxe8 (the Opera Game's three plies stand in).",
- "gate": "gates/regress/9xx-move-sheet-close-on-header-line.js",
+ "about": "#555 B3. Gate 324-move-sheet-close-on-header-line (TC-R555b3h..l) at kunal761, the Home Screen app shape (375x812 shell, insets 51/31) and 320x568: the grade sheet's X shares the header line's first row, nothing in the line runs under it, it takes a 44x44 tap; the line card's close X takes a 44x44 tap. NOT COVERED: iOS Safari itself (Chromium's layout of the same shell); larger text sizes; his own 33.Bxe8 (the Opera Game's three plies stand in).",
+ "gate": "gates/regress/324-move-sheet-close-on-header-line.js",
  "env": {},
  "checks": ["TC-R555b3[h-l] "],
  "build": "auto",

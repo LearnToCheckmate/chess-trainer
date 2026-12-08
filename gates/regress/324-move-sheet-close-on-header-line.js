@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so the app runs its pooled Stockfish path; what is read is the grade sheet's
 // layout and the line card's close button, not the engine's numbers.
-// gates/regress/9xx-move-sheet-close-on-header-line.js - THE MOVE SHEET'S CLOSE X IS ON ITS HEADER LINE, NOT ON A ROW OF ITS OWN. TC-R555b3h..l.
+// gates/regress/324-move-sheet-close-on-header-line.js - THE MOVE SHEET'S CLOSE X IS ON ITS HEADER LINE, NOT ON A ROW OF ITS OWN. TC-R555b3h..l.
 //
 // WHY [#555 B3; jobs/the-move-sheet-close-x-goes-on-its-header-line-2026-12-04]: Kunal, 7:42am Fri 4 Dec, on Game review (33.Bxe8?!): "The cross
 // on the moves row takes up an entire row which is a waste of space. We should use the entire rest of the row for text". The grade sheet
@@ -43,7 +43,7 @@ const readLineX=(b)=>b.page.evaluate(()=>{const x=document.querySelector('[data-
   const q=x.getBoundingClientRect();let nxOk=false;if(nx){const r=nx.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);nxOk=!!h&&(h===nx||nx.contains(h));}
   return {w:+q.width.toFixed(1),h:+q.height.toFixed(1),tapV:scan(x,true),tapH:scan(x,false),nxOk};});
 L.run(async()=>{
-  for(const [gn,opts] of RUNS){const b=await L.launch(Object.assign({name:'g9xx-'+gn},opts));await b.open();
+  for(const [gn,opts] of RUNS){const b=await L.launch(Object.assign({name:'g324-'+gn},opts));await b.open();
     if(gn===RUNS[0][0])L.note('bundle on the page: '+(await b.stamp()));
     let err=null;try{await RV.importPgn(b,RV.PGN_OPERA,180000);await RV.startReview(b);await b.settle(800);}catch(e){err=String(e.message||e).slice(0,160);}
     for(const p of PLIES){const T=gn+' ply '+p+': ';let m=null;
@@ -61,4 +61,4 @@ L.run(async()=>{
       await b.page.locator('[data-ct="rev-line-card"]').first().click();await b.settle(700);lx=await readLineX(b);}catch(e){lerr=String(e.message||e).slice(0,160);}
     L.say(!lerr&&!!lx&&lx.tapV>=44&&lx.tapH>=44&&lx.nxOk,gn+': TC-R555b3l the line card\'s close X takes a tap over '+(lx&&lx.tapV)+' tall by '+(lx&&lx.tapH)+' wide (at least 44 each; drawn '+(lx&&(lx.w+'x'+lx.h))+'), and Next-move beside it still takes its own centre ('+(lx&&lx.nxOk)+')',lerr||lx);
     L.say(b.errs.length===0,gn+': zero app errors',b.errs.slice(0,3));await b.close();}
-},'9xx-move-sheet-close-on-header-line');
+},'324-move-sheet-close-on-header-line');

@@ -1,7 +1,7 @@
 {
  "job": "app-audit-findings-2026-11-11",
- "about": "#555 B1, AUD-L04 (his answer 'sheet' on B10-MOTIF-PICKER): the Tactics motif counter is a button that opens a sheet of every motif, a tick on each solved one; choosing one shows it. Graded by gate 9xx (TC-LS-555, numbered by the lead) at kunal761, 320x568 and 844x390 (the sideways two-column layout). NOT COVERED: Strategy's 18 ideas (they keep Previous / Next; his answer named the motifs), and the tick across devices (ct_tacsolved is not in the synced keys).",
- "gate": "gates/regress/9xx-tactics-motif-picker.js",
+ "about": "#555 B1, AUD-L04 (his answer 'sheet' on B10-MOTIF-PICKER): the Tactics motif counter is a button that opens a sheet of every motif, a tick on each solved one; choosing one shows it. Graded by gate 326 (TC-LS-555, numbered 326 by the run at merge) at kunal761, 320x568 and 844x390 (the sideways two-column layout). NOT COVERED: Strategy's 18 ideas (they keep Previous / Next; his answer named the motifs), and the tick across devices (ct_tacsolved is not in the synced keys).",
+ "gate": "gates/regress/326-tactics-motif-picker.js",
  "checks": ["TC-LS-555"],
  "build": "auto",
  "situations": [

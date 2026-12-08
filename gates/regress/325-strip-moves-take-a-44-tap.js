@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so the app runs its pooled Stockfish path; what is read is where a finger lands
 // on the move strip, not the engine's numbers.
-// gates/regress/9xx-strip-moves-take-a-44-tap.js - REVIEW'S MOVE STRIP: EVERY MOVE TAKES A 44 TAP AND THE STRIP DOES NOT GROW. TC-R555b3m..q.
+// gates/regress/325-strip-moves-take-a-44-tap.js - REVIEW'S MOVE STRIP: EVERY MOVE TAKES A 44 TAP AND THE STRIP DOES NOT GROW. TC-R555b3m..q.
 //
 // WHY [#555 B3; jobs/the-review-move-strip-chips-are-22-points-tall-aud-r03-2026-12-01, AUD-R03]: each move in the strip is drawn 22 tall in a
 // 36 strip whose scroller (overflow-x auto) clips its ct-hitv ::after at the padding box, so a finger had 34 of height. #554's route (a)
@@ -38,7 +38,7 @@ const read=(b)=>b.page.evaluate(()=>{const R=(e)=>{const q=e.getBoundingClientRe
   return {gh:eg?+eg.getBoundingClientRect().height.toFixed(1):0,ply:+rc.getAttribute('data-ply'),row:R(row),sc:R(sc),chips,board:grids[0]?{x:+grids[0].left.toFixed(2),t:+grids[0].top.toFixed(2),w:+grids[0].width.toFixed(2)}:null,bands,prev:prev?R(prev):null,next:next?R(next):null};});
 L.run(async()=>{
   for(const gn of GEOS){const want=WANT[gn]||44;const T=gn+': ';
-    const b=await L.launch({geo:gn,name:'g9xxs-'+gn,store:{ct_pool:'3'}});await b.open();
+    const b=await L.launch({geo:gn,name:'g325s-'+gn,store:{ct_pool:'3'}});await b.open();
     if(gn===GEOS[0])L.note('bundle on the page: '+(await b.stamp()));
     let m=null,err=null;try{await RV.importPgn(b,RV.PGN_OPERA,180000);await RV.startReview(b);await RV.goPly(b,6);await b.settle(900);m=await read(b);}catch(e){err=String(e.message||e).slice(0,160);}
     L.say(!err&&!!m&&m.chips.length>=3&&m.ply===6,T+'TC-R555b3m DENOMINATOR the move screen at ply '+(m&&m.ply)+', '+(m?m.chips.length:0)+' whole moves in the strip',err||(m&&{ply:m.ply,n:m.chips.length}));
@@ -59,4 +59,4 @@ L.run(async()=>{
       for(const bd of document.querySelectorAll('[data-ct^="strip-tapband-"]')){const r=bd.getBoundingClientRect();for(let x=r.left+2;x<r.right;x+=8)for(let y=r.top+0.5;y<r.bottom;y+=1){if(x<s.left||x>s.right||y<s.top||y>s.bottom)continue;n++;const h=document.elementFromPoint(x,y);if(!(h&&sh.contains(h)))bad++;}}return {n,bad,sheet:[+s.top.toFixed(1),+s.bottom.toFixed(1)]};});}catch(e){q={err:String(e.message||e).slice(0,120)};}
     L.say(!!q&&!q.err&&q.bad===0,T+'TC-R555b3q with the grade sheet open, '+(q&&q.n)+' band points lie under it and '+(q&&q.bad)+' of them hit-test to anything but the sheet',q);
     L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));await b.close();}
-},'9xx-strip-moves-take-a-44-tap');
+},'325-strip-moves-take-a-44-tap');
