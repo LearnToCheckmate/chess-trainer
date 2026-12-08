@@ -1,9 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 78cca572..567d46da 100644
+index 09d0da17..d1b96576 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11637,16 +11637,4 @@ function AppMain(){
-     {at:97000,id:'RVW-8',l:'End of card'},
+@@ -12657,18 +12657,6 @@ function AppMain(){
+     {at:88000,id:'RVW-7',l:'Turn the phone sideways now: the sentence under the board shows both lines whole',fn:()=>setPly(13)},
+     {at:97000,id:'RVW-8',l:'End of card',fn:()=>{const w=window.__ctRvwGradeWas;if(w!=null){window.__ctRvwGradeWas=null;setRevGradeOpen(w===1);}}},
     ], h:100000},
 -  {id:"LST",c:"The Review list with your games: seven checks",l:"6 · LST · The Review list with your own games: seven checks, one after another", n:"Use your own phone with your games in it. Press play and screen-record. It shows the Review list (the page scrolls as one), a game card's depth button, the blue buttons, the Filter with Result and Time control chips and the count, the line at the foot of the list, and your newest game's review with each player's flag. The bar at the top names each check as it plays.",
 -   r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;},300);},
@@ -19,3 +20,4 @@ index 78cca572..567d46da 100644
 -   ], h:60000},
    /* #553 B1, jobs/load-the-550-phone-checks-into-the-preview-gallery-2026-11-16, the orchestrator's q26 ruling (run-answers
       orchestrator-B14-Q26-RULING-2026-11-24). His rule of 16 Nov: "Anything I need to check should be setup and put there first".
+      THE IPAD CARD IS RETIRED: CLAUDE.md's Parked line - "The iPad, entirely, until the phone layout is settled. Do not spend a run

@@ -1,10 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
+index 09d0da17..737577bf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11121,8 +11121,8 @@
-   const pzStepTo=(i)=>{const H=pzHistRef.current;if(i<0||i>=H.length)return;const live=i===H.length-1;pzAtRef.current=live?null:i;setPzAt(live?null:i);
-     setGame(H[i].g);setLastMv(H[i].last);setPuzReveal(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
-   /* the count and the two puzzle triangles, shared by the count row (a tall phone, sideways) and the top row (a short phone, vp.h<700) */
+@@ -11656,8 +11656,8 @@ function AppMain(){
+       const tr=el.querySelector('[data-ct="pz-count-tier"]');if(tr){const lh=(x)=>{const c2=getComputedStyle(x);const v=parseFloat(c2.lineHeight);return isNaN(v)?parseFloat(c2.fontSize)*1.18:v;};
+         const one=lh(tx)+2*lh(tr)>TOP_SZ+0.5;if(one!==pzTierOne)setPzTierOne(one);}}catch(e){}
+   });
 -  const pzCountOf=()=>{const _t=pzTrainTierRef.current!=null?PZ_TIERS[pzTrainTierRef.current]:null;const first=_t?_t.start:0;return {N:puzIdx-first+1,M:_t?(_t.end-_t.start):PZ.length,atFirst:puzIdx<=first};};
 -  const pzGoPrev=()=>{if(pzCountOf().atFirst)return;loadPuzzle(puzIdx-1);};
 +  const pzCountOf=()=>{const _t=pzTrainTierRef.current!=null?PZ_TIERS[pzTrainTierRef.current]:null;const first=_t?_t.start:0;return {N:puzIdx-first+1,M:_t?(_t.end-_t.start):PZ.length,atFirst:false,first,last:_t?_t.end-1:PZ.length-1};};/* BREAK: Previous never off */
