@@ -949,7 +949,7 @@ L.run(async()=>{
      the actual broken build. Result in the run report and in the control-record line below. */
   const MODE_AUTO='DRIVES ITSELF', MODE_MANUAL='YOUR TAPS';
   const MANUAL_CARD=null;     // #550 a29: no manual card in the queue (it was '1 · KEV'); the manual-card blocks below report NOT RUN rather than pass
-  const EXPECTED_MANUAL=0, EXPECTED_AUTO=8 /* #550: + IPAD, which drives itself; #553 B1: IPAD out, AUD, DSK and SPD in, all three drive themselves; #554 B3: EXP and AUD out, LSN DRL PLY RVW LST in, all five drive themselves (was left at 5, so M2 read red on 8 cards) */, HOLD_MS=30000;   // #547: PHONE was the one self-driving ask card; #550 item (1): SCR is the self-driving one now
+  const EXPECTED_MANUAL=0, EXPECTED_AUTO=9 /* #555 B2: + PZS, which drives itself (it plays the solve) */ /* #550: + IPAD, which drives itself; #553 B1: IPAD out, AUD, DSK and SPD in, all three drive themselves; #554 B3: EXP and AUD out, LSN DRL PLY RVW LST in, all five drive themselves (was left at 5, so M2 read red on 8 cards) */, HOLD_MS=30000;   // #547: PHONE was the one self-driving ask card; #550 item (1): SCR is the self-driving one now
   {
     const b=await L.launch({geo:'kunal730',name:'modes-kunal730',store:{ct_pool:'3'}});await b.open();
     await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
