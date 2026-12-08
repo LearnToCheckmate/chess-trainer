@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11167,7 +11167,7 @@
+      Analyze joins it), so the row keeps 44px buttons instead of shrinking them under the tap floor. Measured by gate 293 TC-R534d. */
+   const lessonRow7=vp.w>=360;
+   const lessonCountH=44;   /* the Lesson N of M row under the icon row, 44 tall */
+-  const lessonCountFold=true;   /* #554 B4e, his q17: the Lesson N of M row is the top row on every phone (_lessonTop), so the row under the icon row is never drawn. WAS vp.h<700:   /* #554 item 116, the lead's ruling on the board (the board is sacred: its width at 320x568 and 375x761 must equal the lesson board before this change, in the demo, practice and at the end). Under 700 tall the Lesson N of M row would cost the board its width, so there it is the first row of the More sheet. Measured by gate 293 TC-R534h. */
++  const lessonCountFold=false;   /* #554 B4e, his q17: the Lesson N of M row is the top row on every phone (_lessonTop), so the row under the icon row is never drawn. WAS vp.h<700:   /* #554 item 116, the lead's ruling on the board (the board is sacred: its width at 320x568 and 375x761 must equal the lesson board before this change, in the demo, practice and at the end). Under 700 tall the Lesson N of M row would cost the board its width, so there it is the first row of the More sheet. Measured by gate 293 TC-R534h. */
+   const rowNarrow=boardPx<340||landRev;   /* #550 antagonist B F4: sideways the move line sits in the right-hand column (about 250 to 330 wide), not under the board, so it is always narrow there */
+   // #415 A SECOND STEP ON THE SAME INSTRUMENT, and the arithmetic is here so nobody re-derives it. `rowNarrow`
+   // drops the word "Try" from the practice row's flexible button; `rowTiny` drops the words altogether, because

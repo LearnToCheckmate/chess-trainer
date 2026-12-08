@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11161,7 +11161,7 @@
+   // spent a whole pass on that. Measured after the change at eleven geometries, every one at or inside the
+   // edge: 320/360/375/390/430 x 568 all drop the count and clear by 7.7 to 62.7px; 375x730, 375x667, 390x844
+   // and 430x932 keep it and sit flush at 0.00; 360x640 keeps it with 8.81px to spare; 320x730 drops it.
+-  const lessonShort=!wide&&lessonFocus;   /* #550 run-answers a42 (Kunal's board rule) folded the row under the board into the foot row on short upright phones only. #554 item 116 (Q28, his 'This is good', 11:41pm EST Tue 17 Nov 2026): EVERY upright phone now has the Game-review layout - Close top left beside the name, the moves on one line, the explanation, the icon row at the foot and Lesson N of M under it - so the fold is the rule at every height, his 375x761 included. */
++  const lessonShort=false&&!wide&&lessonFocus;   /* #550 run-answers a42 (Kunal's board rule) folded the row under the board into the foot row on short upright phones only. #554 item 116 (Q28, his 'This is good', 11:41pm EST Tue 17 Nov 2026): EVERY upright phone now has the Game-review layout - Close top left beside the name, the moves on one line, the explanation, the icon row at the foot and Lesson N of M under it - so the fold is the rule at every height, his 375x761 included. */
+   /* #554 item 116: the demo's foot row is seven icons (Now I'll try it, back, play, forward, flip, analyze, more). Seven 44px buttons, six 6px gaps and
+      8px at each side need 7x44+6x6+16 = 360px; at 320 (and anything under 360) Flip and Analyze go into the More sheet (Flip is already a row there,
+      Analyze joins it), so the row keeps 44px buttons instead of shrinking them under the tap floor. Measured by gate 293 TC-R534d. */

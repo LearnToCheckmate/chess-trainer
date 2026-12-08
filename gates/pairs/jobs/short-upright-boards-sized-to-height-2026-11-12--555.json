@@ -1,0 +1,45 @@
+{
+ "job": "short-upright-boards-sized-to-height-2026-11-12",
+ "about": "Batch 16 GAP, #555 B3: the lesson board full width in the Home Screen app - gate 253 block g (TC-R460g) at 320x568 and 375x667 installed and his 375x812 installed, in the demo at ply 0, at the end, and in practice. One geometry per situation (CT_G253_ONLY). NOT COVERED: Review and Pass & Play (blocks a-f, the --short-boards-in-the-home-screen-app-554 file); sideways lessons.",
+ "gate": "gates/regress/253-short-boards-full-width-in-the-home-screen-app.js",
+ "env": {},
+ "checks": [
+  "TC-R460g"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "320x568 installed",
+   "env": {
+    "CT_G253_ONLY": "lesson-se"
+   }
+  },
+  {
+   "name": "375x667 installed",
+   "env": {
+    "CT_G253_ONLY": "lesson-s667"
+   }
+  },
+  {
+   "name": "375x812 installed",
+   "env": {
+    "CT_G253_ONLY": "lesson-his"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "lesson-count-row-back-under-the-icon-row",
+   "patch": "breaks/555-b3-lesson-count-row-back-under-the-icon-row.diff",
+   "why": "the Lesson N of M row is drawn under the icon row again (lessonCountFold false), which costs the 320x568 board its width (278.9 at x 20.6)",
+   "mustFailIn": ["320x568 installed"]
+  },
+  {
+   "name": "lesson-short-layout-off",
+   "patch": "breaks/555-b3-lesson-short-layout-off.diff",
+   "why": "the lesson goes back to the layout before Q28 (the row under the board, no top row, no fixed icon row): the board shrinks at the short sizes and the order of the rows is gone",
+   "mustFailIn": ["320x568 installed", "375x667 installed", "375x812 installed"]
+  }
+ ],
+ "timeoutSec": 1200
+}
