@@ -7,6 +7,7 @@
 // CONTROL-RECORD: ad34c09 2026-11-11 total=39 red=1 scope=env:CT_SRC=nc-def how=BRIL_RULE_DEFAULT back to 1 - TC-R194a H1 red alone
 // CONTROL-RECORD: ad34c09 2026-11-11 total=44 red=3 scope=trial:ae73915f78b8 how=the bundle before rule 3 (t64, no New features row for it) - TC-R194k Z1, Z2 and Z3 red; the node blocks green
 // CONTROL-RECORD: a4182f6e 2026-12-01 total=40 red=2 scope=env:CT_SRC=chess.jsx-of-a4182f6e-md5-7c9b0ced4ccc how=#554 B3, his pick B on q25: the tree before - TC-R194f E1b red (the d4 knight with safe squares is not Brilliant at gap 0) and E1 red on its escape field only (its verdict, not Brilliant, is the same before and after: E1's verdict control is the nc-E row above); on chess.jsx d8bb82a95f9b 45/0 with block Z (trial 83aca49967b0)
+// CONTROL-RECORD: 0fd75fcb 2026-12-08 total=40 red=1 scope=env:CT_SRC=ctl116.jsx-md5-63474dc3fb43 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): 0fd75fcb's chess.jsx with clause A removed from rule 3's ok (no lossWin<BRIL_A) - TC-R194b A1 red alone; the real tree 45/0
 'use strict';
 // gates/regress/116-brilliant-rule-3.js - BRILLIANT RULE 3, ON BY DEFAULT WITH ITS SWITCH. US-R127 / TC-R194a..k.
 //
