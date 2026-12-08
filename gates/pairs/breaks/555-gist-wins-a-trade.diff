@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 542e1b37..ea3c58a8 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2895,5 +2895,5 @@ function reviewText0(a,ctx){
+      when the engine line wins it"): with an engine fact sheet, a capture the engine's line answers - the move's take minus what the reply's
+      line takes back is under a pawn - is said as 'takes', never 'wins' (22 of his 1839 good-move lines said 'wins' for a trade, measured) */
+-  {const F=a.fx;if(F&&F.after&&F.after.line&&!(F.after.mate&&F.after.mate.side===F.M)&&(F.moveGain-F.after.line.net)<1)did=did.map(x=>String(x).replace(/^wins (the|a|your|their|White’s|Black’s) (pawn|knight|bishop|rook|queen)\b/,'takes $1 $2'));}
++  {const F=a.fx;if(false&&F&&F.after&&F.after.line&&!(F.after.mate&&F.after.mate.side===F.M)&&(F.moveGain-F.after.line.net)<1)did=did.map(x=>String(x).replace(/^wins (the|a|your|their|White’s|Black’s) (pawn|knight|bishop|rook|queen)\b/,'takes $1 $2'));}
+   const itDid=did.length?('It '+did[0]+(did[1]?(', and '+did[1]):'')+'.'):'';
+   const num0=(a.loss>=15&&a.loss<1495)?('The engine counts it as about '+lossP.toFixed(1)+' '+(lossP.toFixed(1)==='1.0'?'pawn':'pawns')+'.'):'';   // Q3: the number behind the tap
