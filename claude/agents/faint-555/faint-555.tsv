@@ -1,0 +1,221 @@
+kind	text	data_ct	skin	state_found	status	ratio_flat	ratio_min	need	fg	bg	font_px	meets	row_old_ratio	in_first_30
+E	1:00	pbar-clock	Classic	play.cpu-clock-m0	found x2	1.29	1.05	4.5	rgb(20, 80, 26)	rgb(40,57,41)	16.5	NO	1.29	yes
+E	1:00	pbar-clock	Playful	play.cpu-clock-m0	found x2	1.29	1.05	4.5	rgb(20, 80, 26)	rgb(35,57,49)	16.5	NO	1.29	yes
+E	1:00	pbar-clock	Classic	play.cpu-clock-m0	found x2	1.29	1.05	4.5	rgb(20, 80, 26)	rgb(40,57,41)	16.5	NO	1.29	yes
+E	1:00	pbar-clock	Playful	play.cpu-clock-m0	found x2	1.29	1.05	4.5	rgb(20, 80, 26)	rgb(35,57,49)	16.5	NO	1.29	yes
+D	Hint		Classic	-	NOT FOUND (searched 200 states, kunal761)			4.5					1.74	yes
+D	Hint		Playful	-	NOT FOUND (searched 63 states, kunal761)			4.5					1.74	yes
+D	Hint		Classic	-	NOT FOUND (searched 200 states, kunal761)			4.5					1.74	yes
+D	Hint		Playful	-	NOT FOUND (searched 63 states, kunal761)			4.5					1.74	yes
+E	White wins		Classic	play.pp-scholar-mate	found x2	1.77	1.43	4.5	rgb(58, 65, 80)	rgb(20,22,27)	14	NO	1.77	yes
+E	White wins		Playful	play.pp-scholar-mate	found x2	1.77	1.43	4.5	rgb(58, 65, 80)	rgb(14,22,38)	14	NO	1.77	yes
+E	White wins		Classic	play.pp-scholar-mate	found x2	1.77	1.43	4.5	rgb(58, 65, 80)	rgb(20,22,27)	14	NO	1.77	yes
+E	White wins		Playful	play.pp-scholar-mate	found x2	1.77	1.43	4.5	rgb(58, 65, 80)	rgb(14,22,38)	14	NO	1.77	yes
+E	by checkmate		Classic	review.moves-last	found x4	1.77	1.43	4.5	rgb(58, 65, 80)	rgb(20,22,27)	14	NO	1.77	yes
+E	by checkmate		Playful	review.moves-last	found x4	1.77	1.43	4.5	rgb(58, 65, 80)	rgb(14,22,38)	14	NO	1.77	yes
+E	by checkmate		Classic	review.moves-last	found x4	1.77	1.43	4.5	rgb(58, 65, 80)	rgb(20,22,27)	14	NO	1.77	yes
+E	by checkmate		Playful	review.moves-last	found x4	1.77	1.43	4.5	rgb(58, 65, 80)	rgb(14,22,38)	14	NO	1.77	yes
+D	Takeback	more-takeback	Classic	play.cpu-resigned-more	found x1	1.86	1.86	4.5	rgba(255, 255, 255, 0.32) op0.6	rgb(28,34,40)	14	NO	1.86	yes
+D	Takeback	more-takeback	Playful	play.cpu-resigned-more	found x1	1.86	1.86	4.5	rgba(255, 255, 255, 0.32) op0.6	rgb(28,34,40)	14	NO	1.86	yes
+D	Build #	home-build	Classic	home.home-look-chip	found x2	7.47	6.66	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	12	yes	2.67	yes
+D	Build #	home-build	Playful	home.home-look-chip	found x1	7.51	6.71	4.5	rgba(255, 255, 255, 0.62)	rgb(24,16,39)	12	yes	2.67	yes
+D	0		Classic	review.summary	found x4	2.7	2.56	4.5	rgba(255, 255, 255, 0.3)	rgb(32,34,38)	17	NO	2.69	yes
+D	0		Playful	review.summary	found x4	2.69	2.55	4.5	rgba(255, 255, 255, 0.3)	rgb(26,34,49)	17	NO	2.69	yes
+D	Apprentice		Classic	home.home-daily3-lesson	found x10	2.7	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(20,22,27)	12.5	NO	2.69	yes
+D	Apprentice		Playful	home.home-daily3-lesson	found x5	2.69	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(14,22,38)	12.5	NO	2.69	yes
+D	Build #	home-build/setup-build	Classic	home.home-bottom	found x15	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	12	yes	2.69	yes
+D	Build #	home-build/setup-build	Playful	home.home	found x8	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	12	yes	2.69	yes
+D	Expert		Classic	puzzles.roadmap-bottom	found x2	2.7	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(20,22,27)	12.5	NO	2.69	yes
+D	Expert		Playful	puzzles.roadmap-bottom	found x1	2.69	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(14,22,38)	12.5	NO	2.69	yes
+D	Grandmaster		Classic	puzzles.roadmap-bottom	found x2	2.7	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(20,22,27)	12.5	NO	2.69	yes
+D	Grandmaster		Playful	puzzles.roadmap-bottom	found x1	2.69	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(14,22,38)	12.5	NO	2.69	yes
+D	Master		Classic	puzzles.roadmap-bottom	found x2	2.7	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(20,22,27)	12.5	NO	2.69	yes
+D	Master		Playful	puzzles.roadmap-bottom	found x1	2.69	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(14,22,38)	12.5	NO	2.69	yes
+D	Skilled		Classic	puzzles.roadmap-bottom	found x2	2.7	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(20,22,27)	12.5	NO	2.69	yes
+D	Skilled		Playful	puzzles.roadmap-bottom	found x1	2.69	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(14,22,38)	12.5	NO	2.69	yes
+D	Student		Classic	home.home-daily3-lesson	found x12	2.7	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(20,22,27)	12.5	NO	2.69	yes
+D	Student		Playful	home.home-daily3-lesson	found x6	2.69	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(14,22,38)	12.5	NO	2.69	yes
+D	no		Classic	review.summary-scrolled	found x1	2.7	2.56	4.5	rgba(255, 255, 255, 0.3)	rgb(32,34,38)	16	NO	2.69	yes
+D	no		Playful	review.summary-scrolled	found x1	2.69	2.55	4.5	rgba(255, 255, 255, 0.3)	rgb(26,34,49)	16	NO	2.69	yes
+D	0		Classic	review.summary	found x4	2.7	2.56	4.5	rgba(255, 255, 255, 0.3)	rgb(32,34,38)	17	NO	2.7	yes
+D	0		Playful	review.summary	found x4	2.69	2.55	4.5	rgba(255, 255, 255, 0.3)	rgb(26,34,49)	17	NO	2.7	yes
+D	Apprentice		Classic	home.home-daily3-lesson	found x10	2.7	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(20,22,27)	12.5	NO	2.7	yes
+D	Apprentice		Playful	home.home-daily3-lesson	found x5	2.69	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(14,22,38)	12.5	NO	2.7	yes
+D	Build #	home-build/setup-build	Classic	home.home-bottom	found x15	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	12	yes	2.7	yes
+D	Build #	home-build/setup-build	Playful	home.home	found x7	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	12	yes	2.7	yes
+D	Expert		Classic	puzzles.roadmap-bottom	found x2	2.7	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(20,22,27)	12.5	NO	2.7	yes
+D	Expert		Playful	puzzles.roadmap-bottom	found x1	2.69	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(14,22,38)	12.5	NO	2.7	yes
+D	Grandmaster		Classic	puzzles.roadmap-bottom	found x2	2.7	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(20,22,27)	12.5	NO	2.7	yes
+D	Grandmaster		Playful	puzzles.roadmap-bottom	found x1	2.69	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(14,22,38)	12.5	NO	2.7	yes
+D	Master		Classic	puzzles.roadmap-bottom	found x2	2.7	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(20,22,27)	12.5	NO	2.7	yes
+D	Master		Playful	puzzles.roadmap-bottom	found x1	2.69	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(14,22,38)	12.5	NO	2.7	yes
+D	Skilled		Classic	puzzles.roadmap-bottom	found x2	2.7	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(20,22,27)	12.5	NO	2.7	yes
+D	Skilled		Playful	puzzles.roadmap-bottom	found x1	2.69	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(14,22,38)	12.5	NO	2.7	yes
+D	Student		Classic	home.home-daily3-lesson	found x12	2.7	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(20,22,27)	12.5	NO	2.7	yes
+D	Student		Playful	home.home-daily3-lesson	found x6	2.69	2.62	4.5	rgba(255, 255, 255, 0.5) op0.6	rgb(14,22,38)	12.5	NO	2.7	yes
+D	no		Classic	review.summary-scrolled	found x1	2.7	2.56	4.5	rgba(255, 255, 255, 0.3)	rgb(32,34,38)	16	NO	2.7	yes
+D	no		Playful	review.summary-scrolled	found x1	2.69	2.55	4.5	rgba(255, 255, 255, 0.3)	rgb(26,34,49)	16	NO	2.7	yes
+E	‹ First lesson		Classic	lesson.demo-end-lines	found x4	2.87	2.87	4.5	rgb(238, 238, 238) op0.35	rgb(35,39,47)	13	NO	2.87	yes
+E	‹ First lesson		Playful	lesson.demo-end-lines	found x4	2.87	2.87	4.5	rgb(238, 238, 238) op0.35	rgb(35,39,47)	13	NO	2.87	yes
+D	Build #		Classic	menu.card7	found x14	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	12	yes	2.9	yes
+D	Build #		Playful	menu.card7	found x6	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	12	yes	2.9	yes
+E	?? 0	gstat-blun	Classic	menu.menu-review	found x13	6.38	5.2	4.5	rgb(244, 155, 146)	rgb(60,42,44)	15	yes	3.03	no
+E	?? 0	gstat-blun	Playful	menu.menu-review	found x8	6.44	5.22	4.5	rgb(244, 155, 146)	rgb(55,42,53)	15	yes	3.03	no
+E	?? 1	gstat-blun	Classic	menu.menu-review	found x13	6.38	5.2	4.5	rgb(244, 155, 146)	rgb(60,42,44)	15	yes	3.03	no
+E	?? 1	gstat-blun	Playful	menu.menu-review	found x8	6.44	5.22	4.5	rgb(244, 155, 146)	rgb(55,42,53)	15	yes	3.03	no
+E	?? 0	gstat-blun	Classic	menu.menu-review	found x13	6.38	5.2	4.5	rgb(244, 155, 146)	rgb(60,42,44)	15	yes	3.05	no
+E	?? 0	gstat-blun	Playful	menu.menu-review	found x8	6.44	5.22	4.5	rgb(244, 155, 146)	rgb(55,42,53)	15	yes	3.05	no
+E	?? 1	gstat-blun	Classic	menu.menu-review	found x13	6.38	5.2	4.5	rgb(244, 155, 146)	rgb(60,42,44)	15	yes	3.05	no
+E	?? 1	gstat-blun	Playful	menu.menu-review	found x8	6.44	5.22	4.5	rgb(244, 155, 146)	rgb(55,42,53)	15	yes	3.05	no
+E	! 0	gstat-great	Classic	menu.menu-review	found x8	6.44	5.51	4.5	rgba(255, 255, 255, 0.62)	rgb(41,43,47)	15	yes	3.37	no
+E	! 0	gstat-great	Playful	menu.menu-review	found x4	6.45	5.5	4.5	rgba(255, 255, 255, 0.62)	rgb(35,43,57)	15	yes	3.37	no
+E	! 0	gstat-great	Classic	menu.menu-review	found x8	6.44	5.51	4.5	rgba(255, 255, 255, 0.62)	rgb(41,43,47)	15	yes	3.37	no
+E	! 0	gstat-great	Playful	menu.menu-review	found x4	6.45	5.5	4.5	rgba(255, 255, 255, 0.62)	rgb(35,43,57)	15	yes	3.37	no
+E	G		Classic	home.home-wave	found x16	3.56	3.56	4.5	rgb(66, 133, 244)	rgb(255,255,255)	14	NO	3.56	no
+E	G		Playful	-	NOT FOUND (searched 63 states, kunal761)			4.5					3.56	no
+H	1		Classic	menu.menu-review	found x5	6.13	5.24	4.5	rgba(255, 255, 255, 0.62)	rgb(42,48,57)	13	yes	3.67	no
+H	1		Playful	menu.menu-review	found x3	6.12	5.22	4.5	rgba(255, 255, 255, 0.62)	rgb(37,48,66)	13	yes	3.67	no
+H	2		Classic	menu.menu-review	found x5	6.13	5.24	4.5	rgba(255, 255, 255, 0.62)	rgb(42,48,57)	13	yes	3.67	no
+H	2		Playful	menu.menu-review	found x3	6.12	5.22	4.5	rgba(255, 255, 255, 0.62)	rgb(37,48,66)	13	yes	3.67	no
+H	1		Classic	menu.menu-review	found x5	6.13	5.24	4.5	rgba(255, 255, 255, 0.62)	rgb(42,48,57)	13	yes	3.68	no
+H	1		Playful	menu.menu-review	found x3	6.12	5.22	4.5	rgba(255, 255, 255, 0.62)	rgb(37,48,66)	13	yes	3.68	no
+H	2		Classic	menu.menu-review	found x5	6.13	5.24	4.5	rgba(255, 255, 255, 0.62)	rgb(42,48,57)	13	yes	3.68	no
+H	2		Playful	menu.menu-review	found x3	6.12	5.22	4.5	rgba(255, 255, 255, 0.62)	rgb(37,48,66)	13	yes	3.68	no
+H	3+1 means 3 minutes, plus 1 second a move		Classic	play.setup	found x8	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	12	yes	3.81	no
+H	3+1 means 3 minutes, plus 1 second a move		Playful	play.setup	found x8	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	12	yes	3.81	no
+H	Accuracy is estimated from how much each move changed your c	rev-summary-note	Classic	review.summary-scrolled	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	14	yes	3.81	no
+H	Accuracy is estimated from how much each move changed your c	rev-summary-note	Playful	review.summary-scrolled	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	14	yes	3.81	no
+H	Beginner		Classic	play.setup-bots	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	12	yes	3.81	no
+H	Beginner		Playful	play.setup-bots	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	12	yes	3.81	no
+H	Club		Classic	play.setup-bots	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	12	yes	3.81	no
+H	Club		Playful	play.setup-bots	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	12	yes	3.81	no
+H	Online · play a friend by invite code		Classic	play.setup-online	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.81	no
+H	Online · play a friend by invite code		Playful	play.setup-online	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.81	no
+H	Pass & play on one device · No clock		Classic	play.setup-passplay	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.81	no
+H	Pass & play on one device · No clock		Playful	play.setup-passplay	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.81	no
+H	Point at a board, or pick a screenshot.		Classic	play.setup	found x8	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	12.5	yes	3.81	no
+H	Point at a board, or pick a screenshot.		Playful	play.setup	found x8	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	12.5	yes	3.81	no
+H	Strong		Classic	play.setup-bots	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	12	yes	3.81	no
+H	Strong		Playful	play.setup-bots	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	12	yes	3.81	no
+H	vs Astrid · White · No clock		Classic	play.setup-bot-astrid	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.81	no
+H	vs Astrid · White · No clock		Playful	play.setup-bot-astrid	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.81	no
+H	vs Computer · Black · No clock		Classic	play.setup-black	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.81	no
+H	vs Computer · Black · No clock		Playful	play.setup-black	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.81	no
+H	vs Computer · White · 1 min		Classic	play.setup-clock	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.81	no
+H	vs Computer · White · 1 min		Playful	play.setup-clock	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.81	no
+H	vs Computer · White · No clock		Classic	play.setup	found x2	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.81	no
+H	vs Computer · White · No clock		Playful	play.setup	found x2	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.81	no
+H	vs Milo · White · No clock		Classic	play.setup-bot-milo	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.81	no
+H	vs Milo · White · No clock		Playful	play.setup-bot-milo	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.81	no
+H	vs Pip · White · No clock		Classic	play.setup-bot-pip	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.81	no
+H	vs Pip · White · No clock		Playful	play.setup-bot-pip	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.81	no
+H	vs Rosa · White · No clock		Classic	play.setup-bot-rosa	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.81	no
+H	vs Rosa · White · No clock		Playful	play.setup-bot-rosa	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.81	no
+H	vs Viktor · White · No clock		Classic	play.setup-bot-viktor	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.81	no
+H	vs Viktor · White · No clock		Playful	play.setup-bot-viktor	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.81	no
+H	minutes + increment in seconds: e.g. 3+1 = 3 min, +1s per mo		Classic	menu.menu-play-live	found x2	7.45	7.45	4.5	rgba(255, 255, 255, 0.62)	rgb(22,22,29)	12	yes	3.82	no
+H	minutes + increment in seconds: e.g. 3+1 = 3 min, +1s per mo		Playful	menu.menu-play-live	found x1	7.45	7.45	4.5	rgba(255, 255, 255, 0.62)	rgb(22,22,29)	12	yes	3.82	no
+H	3+1 means 3 minutes, plus 1 second a move		Classic	play.setup	found x8	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	12	yes	3.83	no
+H	3+1 means 3 minutes, plus 1 second a move		Playful	play.setup	found x8	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	12	yes	3.83	no
+H	Accuracy is estimated from how much each move changed your c	rev-summary-note	Classic	review.summary-scrolled	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	14	yes	3.83	no
+H	Accuracy is estimated from how much each move changed your c	rev-summary-note	Playful	review.summary-scrolled	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	14	yes	3.83	no
+H	Beginner		Classic	play.setup-bots	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	12	yes	3.83	no
+H	Beginner		Playful	play.setup-bots	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	12	yes	3.83	no
+H	Club		Classic	play.setup-bots	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	12	yes	3.83	no
+H	Club		Playful	play.setup-bots	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	12	yes	3.83	no
+H	Online · play a friend by invite code		Classic	play.setup-online	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.83	no
+H	Online · play a friend by invite code		Playful	play.setup-online	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.83	no
+H	Pass & play on one device · No clock		Classic	play.setup-passplay	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.83	no
+H	Pass & play on one device · No clock		Playful	play.setup-passplay	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.83	no
+H	Point at a board, or pick a screenshot.		Classic	play.setup	found x8	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	12.5	yes	3.83	no
+H	Point at a board, or pick a screenshot.		Playful	play.setup	found x8	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	12.5	yes	3.83	no
+H	Strong		Classic	play.setup-bots	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	12	yes	3.83	no
+H	Strong		Playful	play.setup-bots	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	12	yes	3.83	no
+H	vs Astrid · White · No clock		Classic	play.setup-bot-astrid	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.83	no
+H	vs Astrid · White · No clock		Playful	play.setup-bot-astrid	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.83	no
+H	vs Computer · Black · No clock		Classic	play.setup-black	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.83	no
+H	vs Computer · Black · No clock		Playful	play.setup-black	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.83	no
+H	vs Computer · White · 1 min		Classic	play.setup-clock	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.83	no
+H	vs Computer · White · 1 min		Playful	play.setup-clock	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.83	no
+H	vs Computer · White · No clock		Classic	play.setup	found x2	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.83	no
+H	vs Computer · White · No clock		Playful	play.setup	found x2	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.83	no
+H	vs Milo · White · No clock		Classic	play.setup-bot-milo	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.83	no
+H	vs Milo · White · No clock		Playful	play.setup-bot-milo	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.83	no
+H	vs Pip · White · No clock		Classic	play.setup-bot-pip	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.83	no
+H	vs Pip · White · No clock		Playful	play.setup-bot-pip	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.83	no
+H	vs Rosa · White · No clock		Classic	play.setup-bot-rosa	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.83	no
+H	vs Rosa · White · No clock		Playful	play.setup-bot-rosa	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.83	no
+H	vs Viktor · White · No clock		Classic	play.setup-bot-viktor	found x1	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	13	yes	3.83	no
+H	vs Viktor · White · No clock		Playful	play.setup-bot-viktor	found x1	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	13	yes	3.83	no
+H	pairs you with anyone else searching		Classic	-	NOT FOUND (searched 200 states, kunal761)			4.5					3.94	no
+H	pairs you with anyone else searching		Playful	play.online-continue	found x1	6.92	5.93	4.5	rgba(255, 255, 255, 0.62)	rgb(22,34,55)	13	yes	3.94	no
+H	· latest first		Classic	menu.menu-review	found x7	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	12.9	yes	3.97	no
+H	· latest first		Playful	menu.menu-review	found x4	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	12.9	yes	3.97	no
+H	· latest first		Classic	menu.menu-review	found x7	7.47	6.56	4.5	rgba(255, 255, 255, 0.62)	rgb(20,22,27)	12.9	yes	3.99	no
+H	· latest first		Playful	menu.menu-review	found x4	7.45	6.53	4.5	rgba(255, 255, 255, 0.62)	rgb(14,22,38)	12.9	yes	3.99	no
+H	Sync your Elo, theme & lesson settings across all your devic		Classic	home.discover-menu	found x16	7.45	7.45	4.5	rgba(255, 255, 255, 0.62)	rgb(22,22,29)	12	yes	4.09	no
+H	Sync your Elo, theme & lesson settings across all your devic		Playful	-	NOT FOUND (searched 63 states, kunal761)			4.5					4.09	no
+H	FUNDAMENTALS		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	FUNDAMENTALS		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	FUNDAMENTALS		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	FUNDAMENTALS		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	OPENING		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	OPENING		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	OPENING		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	OPENING		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	STRATEGY		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	STRATEGY		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	STRATEGY		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	STRATEGY		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	TACTICS		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	TACTICS		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	TACTICS		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	TACTICS		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	checks this side had to answer		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	checks this side had to answer		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	checks this side had to answer		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	checks this side had to answer		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	doubled and isolated pawns in the final position		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	doubled and isolated pawns in the final position		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	doubled and isolated pawns in the final position		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	doubled and isolated pawns in the final position		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	moves that attacked two pieces at once		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	moves that attacked two pieces at once		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	moves that attacked two pieces at once		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	moves that attacked two pieces at once		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	moves that followed a line in the lesson library		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	moves that followed a line in the lesson library		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	moves that followed a line in the lesson library		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	moves that followed a line in the lesson library		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	moves that left a piece the other side could simply win		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	moves that left a piece the other side could simply win		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	moves that left a piece the other side could simply win		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	moves that left a piece the other side could simply win		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	of the first ten moves (or as many as were played), how many		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	of the first ten moves (or as many as were played), how many		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	of the first ten moves (or as many as were played), how many		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	of the first ten moves (or as many as were played), how many		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	rook moves onto a file with none of its own pawns		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	rook moves onto a file with none of its own pawns		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	rook moves onto a file with none of its own pawns		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	rook moves onto a file with none of its own pawns		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	the engine had a fork and something else was played		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	the engine had a fork and something else was played		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	the engine had a fork and something else was played		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	the engine had a fork and something else was played		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	the move it happened on		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	the move it happened on		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	the move it happened on		Classic	review.summary-scrolled	found x1	6.95	5.97	4.5	rgba(255, 255, 255, 0.62)	rgb(32,34,38)	12	yes	4.34	no
+H	the move it happened on		Playful	review.summary-scrolled	found x1	6.94	5.95	4.5	rgba(255, 255, 255, 0.62)	rgb(26,34,49)	12	yes	4.34	no
+H	Imported		Classic	menu.menu-review	found x5	7.02	6.03	4.5	rgba(255, 255, 255, 0.62)	rgb(26,33,42)	13	yes	4.35	no
+H	Imported		Playful	menu.menu-review	found x3	6.99	6	4.5	rgba(255, 255, 255, 0.62)	rgb(20,33,52)	13	yes	4.35	no
+E	Rd8# !		Classic	-	NOT FOUND (searched 200 states, kunal761)			4.5					4.35	no
+E	Rd8# !		Playful	-	NOT FOUND (searched 63 states, kunal761)			4.5					4.35	no
+E	Rd8# !		Classic	-	NOT FOUND (searched 200 states, kunal761)			4.5					4.36	no
+E	Rd8# !		Playful	-	NOT FOUND (searched 63 states, kunal761)			4.5					4.36	no
+H	Imported		Classic	menu.menu-review	found x5	7.02	6.03	4.5	rgba(255, 255, 255, 0.62)	rgb(26,33,42)	13	yes	4.37	no
+H	Imported		Playful	menu.menu-review	found x3	6.99	6	4.5	rgba(255, 255, 255, 0.62)	rgb(20,33,52)	13	yes	4.37	no
+E	Black wins		Classic	play.pp-mate-more	found x1	4.48	4.05	4.5	rgb(255, 216, 77) op0.53	rgb(20,22,27)	14	NO	4.44	no
+E	Black wins		Playful	play.pp-mate-more	found x1	3.79	3.49	4.5	rgb(255, 216, 77) op0.48	rgb(14,22,38)	14	NO	4.44	no
+E	Black wins		Classic	play.pp-mate-more	found x1	4.48	4.05	4.5	rgb(255, 216, 77) op0.53	rgb(20,22,27)	14	NO	4.48	no
+E	Black wins		Playful	play.pp-mate-more	found x1	3.79	3.49	4.5	rgb(255, 216, 77) op0.48	rgb(14,22,38)	14	NO	4.48	no
