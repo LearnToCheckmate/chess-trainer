@@ -116,7 +116,8 @@ function report(dir,ccFile,outFile){const E=require('./engine-extract');const ca
   for(const v of Object.keys(VARIANTS)){const F=[...fires[v]];const dn=F.filter(k=>!near(k)),ds=F.filter(k=>near(k)&&!info[k].L.shows);
     P('\n## STEP 7 ON OPTION '+v+': drops '+(dn.length+ds.length)+' of its '+F.length+' ('+dn.length+' not near-best, '+ds.length+' the engine line shows no sacrifice); adds none (it only asks more)');
     for(const k of dn.filter(k=>info[k].saved))P('  NOT NEAR-BEST '+tag(k));for(const k of ds.filter(k=>info[k].saved))P('  NO SACRIFICE IN THE ENGINE LINE '+tag(k));
-    P('  (and in games with no saved review: '+dn.filter(k=>!info[k].saved).length+' not near-best, '+ds.filter(k=>!info[k].saved).length+' no sacrifice in the line)');}
+    P('  (and in games with no saved review: '+dn.filter(k=>!info[k].saved).length+' not near-best, '+ds.filter(k=>!info[k].saved).length+' no sacrifice in the line)');
+    for(const k of F.filter(k=>s7(k)&&info[k].saved))P('  KEPT BY STEP 7 '+tag(k));}
   P('\n## THE FAMOUS GAMES (28 classics, graded on their kept numbers; step 7 reads the engine line after each)');
   const cname=(c)=>c.id+' '+c.name;const cset=(v)=>new Set(R[v].C.map(c=>c.id+':'+c.i));const byk={};R.D.C.forEach(c=>{byk[c.id+':'+c.i]=c;});
   for(const v of Object.keys(VARIANTS)){const S=cset(v);const kept=R[v].C.filter(c=>{const p=E.fromFEN(c.fen);const N=E.makeMove(p,E.uciToMove(p,c.uci));const b=cache[E.toFEN(N)];const L=lineSac(E,p,[c.uci].concat(b?b.pv:[]));c.L=L;c.pv=b?b.pv.slice(0,8).join(' '):'';return (c.best===c.uci||c.lossWin<NEAR)&&L.shows;});

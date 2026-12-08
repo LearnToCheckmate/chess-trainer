@@ -75,6 +75,12 @@ C | 96 | 33, 7 | 11 | 4, 0 | 43 | 13, 1
   NO SACRIFICE IN THE ENGINE LINE 186474370120 Kunal2023-WataGwaan76 21.g3 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g8e7 a6d3 e7g6 b4b5 c8b8 b5b6 a7c8 f2f4 | mover net 0, lowest 0
   NO SACRIFICE IN THE ENGINE LINE 186474370120 Kunal2023-WataGwaan76 29.c6 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g8e7 a3d6 b8a7 a6b7 h8h6 d6c5 a7b8 b7a6 | mover net 0, lowest 0
   (and in games with no saved review: 12 not near-best, 51 no sacrifice in the line)
+  KEPT BY STEP 7 174087094684 Kunal2023-bono2 33.Reg6+ [chess.com Brilliant]  lossWin 2.91 | engine line after it: d3g6 h6g6 g8h7 g6h6 h7g8 d6g3 f7g7 h6g6 | mover net -2, lowest -5 (given up along the way: kept by the loose reading)
+  KEPT BY STEP 7 174137371866 XxBrainzxX-Kunal2023 17...Bxh5 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: h6h5 g8g7 c3d1 f8h8 h5f3 a7a5 d1e3 e7f6 | mover net -2, lowest -2 (given up along the way: kept by the loose reading)
+  KEPT BY STEP 7 184869895938 Valdnei-CS-Kunal2023 24...Qxf1+ [chess.com Great]  lossWin 0 (best) | engine line after it: d1f1 f8f1 | mover net 1, lowest -4 mate (given up along the way: kept by the loose reading)
+  KEPT BY STEP 7 185163502752 Kunal2023-ZvhnHsJ 30...Qf1+ [chess.com Brilliant]  lossWin 0 (best) | engine line after it: c1f1 f8f1 | mover net -4, lowest -9 mate (given up along the way: kept by the loose reading)
+  KEPT BY STEP 7 185762944264 Zippothecat-Kunal2023 7...Nxe4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: b1c3 c6d4 f3d4 d8h4 g2g3 d6g3 h2g3 h4g3 | mover net -2, lowest -3 (given up along the way: kept by the loose reading)
+  KEPT BY STEP 7 186035936376 Kunal2023-MKarthill 18.Bxg7+ [chess.com Excellent]  lossWin 0 (best) | engine line after it: h8g7 c2c3 g7h7 f1e1 c8f5 e1e3 e8e3 c3e3 | mover net -5, lowest -5 (given up along the way: kept by the loose reading)
 
 ## STEP 7 ON OPTION A: drops 87 of its 106 (0 not near-best, 87 the engine line shows no sacrifice); adds none (it only asks more)
   NO SACRIFICE IN THE ENGINE LINE 1035761290 kvigchess-Kunal2023 15.Qf6 [chess.com Excellent]  lossWin 0 (best) | engine line after it: e7f5 f6d8 f8d8 d3e2 f5h6 f3d2 f7f5 b2b3 | mover net 0, lowest 0
@@ -114,6 +120,12 @@ C | 96 | 33, 7 | 11 | 4, 0 | 43 | 13, 1
   NO SACRIFICE IN THE ENGINE LINE 186474370120 Kunal2023-WataGwaan76 21.g3 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g8e7 a6d3 e7g6 b4b5 c8b8 b5b6 a7c8 f2f4 | mover net 0, lowest 0
   NO SACRIFICE IN THE ENGINE LINE 186474370120 Kunal2023-WataGwaan76 29.c6 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g8e7 a3d6 b8a7 a6b7 h8h6 d6c5 a7b8 b7a6 | mover net 0, lowest 0
   (and in games with no saved review: 0 not near-best, 51 no sacrifice in the line)
+  KEPT BY STEP 7 174087094684 Kunal2023-bono2 33.Reg6+ [chess.com Brilliant]  lossWin 2.91 | engine line after it: d3g6 h6g6 g8h7 g6h6 h7g8 d6g3 f7g7 h6g6 | mover net -2, lowest -5 (given up along the way: kept by the loose reading)
+  KEPT BY STEP 7 174137371866 XxBrainzxX-Kunal2023 17...Bxh5 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: h6h5 g8g7 c3d1 f8h8 h5f3 a7a5 d1e3 e7f6 | mover net -2, lowest -2 (given up along the way: kept by the loose reading)
+  KEPT BY STEP 7 184869895938 Valdnei-CS-Kunal2023 24...Qxf1+ [chess.com Great]  lossWin 0 (best) | engine line after it: d1f1 f8f1 | mover net 1, lowest -4 mate (given up along the way: kept by the loose reading)
+  KEPT BY STEP 7 185163502752 Kunal2023-ZvhnHsJ 30...Qf1+ [chess.com Brilliant]  lossWin 0 (best) | engine line after it: c1f1 f8f1 | mover net -4, lowest -9 mate (given up along the way: kept by the loose reading)
+  KEPT BY STEP 7 185762944264 Zippothecat-Kunal2023 7...Nxe4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: b1c3 c6d4 f3d4 d8h4 g2g3 d6g3 h2g3 h4g3 | mover net -2, lowest -3 (given up along the way: kept by the loose reading)
+  KEPT BY STEP 7 186035936376 Kunal2023-MKarthill 18.Bxg7+ [chess.com Excellent]  lossWin 0 (best) | engine line after it: h8g7 c2c3 g7h7 f1e1 c8f5 e1e3 e8e3 c3e3 | mover net -5, lowest -5 (given up along the way: kept by the loose reading)
 
 ## STEP 7 ON OPTION C: drops 85 of its 96 (0 not near-best, 85 the engine line shows no sacrifice); adds none (it only asks more)
   NO SACRIFICE IN THE ENGINE LINE 1035761290 kvigchess-Kunal2023 15.Qf6 [chess.com Excellent]  lossWin 0 (best) | engine line after it: e7f5 f6d8 f8d8 d3e2 f5h6 f3d2 f7f5 b2b3 | mover net 0, lowest 0
@@ -153,6 +165,10 @@ C | 96 | 33, 7 | 11 | 4, 0 | 43 | 13, 1
   NO SACRIFICE IN THE ENGINE LINE 186474370120 Kunal2023-WataGwaan76 21.g3 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g8e7 a6d3 e7g6 b4b5 c8b8 b5b6 a7c8 f2f4 | mover net 0, lowest 0
   NO SACRIFICE IN THE ENGINE LINE 186474370120 Kunal2023-WataGwaan76 29.c6 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g8e7 a3d6 b8a7 a6b7 h8h6 d6c5 a7b8 b7a6 | mover net 0, lowest 0
   (and in games with no saved review: 0 not near-best, 49 no sacrifice in the line)
+  KEPT BY STEP 7 174087094684 Kunal2023-bono2 33.Reg6+ [chess.com Brilliant]  lossWin 2.91 | engine line after it: d3g6 h6g6 g8h7 g6h6 h7g8 d6g3 f7g7 h6g6 | mover net -2, lowest -5 (given up along the way: kept by the loose reading)
+  KEPT BY STEP 7 174137371866 XxBrainzxX-Kunal2023 17...Bxh5 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: h6h5 g8g7 c3d1 f8h8 h5f3 a7a5 d1e3 e7f6 | mover net -2, lowest -2 (given up along the way: kept by the loose reading)
+  KEPT BY STEP 7 185163502752 Kunal2023-ZvhnHsJ 30...Qf1+ [chess.com Brilliant]  lossWin 0 (best) | engine line after it: c1f1 f8f1 | mover net -4, lowest -9 mate (given up along the way: kept by the loose reading)
+  KEPT BY STEP 7 185762944264 Zippothecat-Kunal2023 7...Nxe4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: b1c3 c6d4 f3d4 d8h4 g2g3 d6g3 h2g3 h4g3 | mover net -2, lowest -3 (given up along the way: kept by the loose reading)
 
 ## THE FAMOUS GAMES (28 classics, graded on their kept numbers; step 7 reads the engine line after each)
 D: 84 Brilliant, with step 7 16
