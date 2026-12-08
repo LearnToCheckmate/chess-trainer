@@ -1,0 +1,15 @@
+diff --git a/chess.jsx b/chess.jsx
+index 68aea3ef..8e330314 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5255,8 +5255,8 @@ function EvalGraph({analysis,plies,ply,onJump,width:askW,height,missed,bookN,pov
+           (his Q26, accepted 18 Nov with the redrawn graph, Q26-v2.png in claude/agents/desk/): the grey-over-black fills were too close for a graph
+           this thin (his 11:41pm note on Q28). Now White's side is LIGHT from the bottom up to the line and Black's side DARK above it, as on
+           chess.com (GRAPH_FILL: 13 to 1 between the two), the dashed middle line drawn over both, and the current move's yellow mark with a dark edge. */}
+-      <rect data-ct={_pv===1?"eval-graph-black":"eval-graph-white"} x="0" y="0" width={width} height={H} fill={_pv===1?GRAPH_FILL.black:GRAPH_FILL.white}/>
+-      <path data-ct={_pv===1?"eval-graph-white":"eval-graph-black"} d={`M0,${H} L0,${pts[0][1].toFixed(1)} `+pts.map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')+` L${width},${pts[n-1][1].toFixed(1)} L${width},${H} Z`} fill={_pv===1?GRAPH_FILL.white:GRAPH_FILL.black}/>
++      <rect data-ct="eval-graph-black" x="0" y="0" width={width} height={H} fill={GRAPH_FILL.black}/>
++      <path data-ct="eval-graph-white" d={`M0,${H} L0,${pts[0][1].toFixed(1)} `+pts.map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')+` L${width},${pts[n-1][1].toFixed(1)} L${width},${H} Z`} fill={GRAPH_FILL.white}/>
+       <line x1="0" y1={H/2} x2={width} y2={H/2} stroke={GRAPH_FILL.mid} strokeWidth="1" strokeDasharray="4 3"/>
+       <path data-ct="eval-graph-line" d={line} fill="none" stroke={GRAPH_FILL.line} strokeWidth="1.5"/>{/* #554 item 115: a thin grey edge along the line, readable on both fills; it also keeps the plotted values readable from the svg (gate 127) */}
+       {analysis.map((a,i)=>{const L=effLabel(a.cls,i,bookN||0);/* #550 item (5), jobs/grade-ladder-has-five-independent-copies: the dots paint the grade the badge and the strip show, so a book ply carries no raw grade here either */const m=GRAPH_MARK[L];if(!m)return null;const p=pt(i);const go=()=>onJump(i+1);const nm=L+', move '+(Math.floor(i/2)+1)+(i%2?' (Black)':' (White)');

@@ -1,0 +1,17 @@
+{
+ "job": "every-review-score-counts-from-the-side-at-the-bottom-of-the-board-2026-12-04",
+ "about": "#555 B2, his answer to question 136: Review's line-card scores, the eval bar's number and the graph count from the side at the bottom and flip with the board. Placeholder gate 9xx TC-R555pv reads all three at 9...b5 of the Opera game, flips (More, Flip board) and flips back, at kunal761 and 320x568 (no graph is drawn at 320x568, so the graph lines run at kunal761 only). NOT COVERED: other score readouts on the Review screen (the sideways comparison strip rev-cmp, the summary's accuracy numbers, the coach sentence's words), which the job does not name; and Review opening with his own colour at the bottom, which the job assumes is the default and this build does not change.",
+ "gate": "gates/regress/9xx-review-scores-from-the-bottom-side.js",
+ "checks": ["TC-R555pv"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761: "},
+  {"name": "320x568", "match": "^se: "}
+ ],
+ "breaks": [
+  {"name": "cards-stay-white", "patch": "breaks/555-pv-cards-stay-white.diff", "why": "the line cards keep White's sign when the board is flipped, while the bar and the graph flip", "mustFailIn": ["kunal761", "320x568"]},
+  {"name": "bar-stays-white", "patch": "breaks/555-pv-bar-stays-white.diff", "why": "the eval bar's number keeps White's sign when the board is flipped", "mustFailIn": ["kunal761", "320x568"]},
+  {"name": "graph-line-flips-fill-does-not", "patch": "breaks/555-pv-graph-line-flips-fill-does-not.diff", "why": "flipped, the graph's line is drawn from Black's side but White's light fill is still drawn from the bottom", "mustFailIn": ["kunal761"]}
+ ],
+ "timeoutSec": 1200
+}
