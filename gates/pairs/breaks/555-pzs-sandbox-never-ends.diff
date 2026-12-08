@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 0f62b902..1e4f8a39 100644
+index ab5b9764..99dca0cb 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -7354,7 +7354,7 @@ function AppMain(){
@@ -11,10 +11,10 @@ index 0f62b902..1e4f8a39 100644
    const pzKeyRef=useRef('');   // #547 antagonist A on item (66): which puzzle is loaded, so Reset of the SAME puzzle keeps its reveal
    const [puzDone,setPuzDone]=useState({});
    const [puzSide,setPuzSide]=useState('w');
-@@ -12777,7 +12777,7 @@ function AppMain(){
-     const _t=(ms,fn)=>setTimeout(()=>{try{fn();}catch(e){}},ms);
+@@ -12786,7 +12786,7 @@ function AppMain(){
      const _play=()=>{const p=curPuzRef.current,g=gameRef.current;if(!p||p.id!==p0.id||!g)return;const mv=findMoveBySAN(g,p.sol[puzStepRef.current]||'');if(mv)doMove(g,mv);};
      _t(3000,_play);_t(6500,_play);
+     _t(6200,()=>setRecCap(p=>(p&&p.id==='PZS')?null:p));   /* the instruction bar sits over the puzzle's header, where the Solved banner shows: it goes just before the mate, so the recording sees the banner (gate 9xx TC-R555pz-b hit-tests it); only this card's bar, never a later card's */
 -    _t(15000,()=>{pzSandboxRef.current=null;});}, h:16000},
 +    }, h:16000},
          ];
