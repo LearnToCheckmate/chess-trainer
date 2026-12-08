@@ -17,6 +17,7 @@
 //  TC-R555gc-d the board does not move or change size on the solve, and the card keeps its top (it takes the room the reserved box
 //              held under it as its own, so the column's total is unchanged) and ends above the board;
 //  TC-R555gc-e zero app errors.
+// CONTROL-RECORD: 96ba58d3 2026-12-08 total=16 red=9 scope=trial:49c1844ba2b2 how=#555 B2: THE TREE BEFORE (4b883faf's chess.jsx, the goal card hidden on a solve and the verdict filling its box from the top) - TC-R555gc-b, -c and -d red at kunal761, 390 and 430 (the goal line gone); a and e green. The fix (trial a7c084a14203) 16/0
 const L=require('../lib');const Z=require('../drive/puzzles');
 const read=(b)=>b.page.evaluate(()=>{
   const R=e=>{const r=e.getBoundingClientRect();return {x:Math.round(r.left*10)/10,y:Math.round(r.top*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10,b:Math.round(r.bottom*10)/10};};
