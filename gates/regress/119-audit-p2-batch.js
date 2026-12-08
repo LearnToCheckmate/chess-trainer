@@ -7,6 +7,7 @@
 // WHAT IT READS: the bundle under test (CT_APP) at kunal761 on a fresh store (not Pro). The sentence is found by what it SAYS, not by a hook.
 // CONTROL-RECORD: c33e447 2026-11-11 total=13 red=2 scope=trial:a0832813a26e how=#550 AUD-H05: the tree before the sentence (t74) - TC-HM-059a and TC-HM-059b red, the precondition and the error line green
 // CONTROL-RECORD: c33e447 2026-11-11 total=13 red=2 scope=trial:2cc97627b2ab how=#550 AUD-L15: the tree before the road clip (t75) - both TC-HM-059c paint lines red (583 against 537 at kunal761, 390 against 344 at se); H05 and the node lines green
+// CONTROL-RECORD: 7a6a3c9e 2026-12-08 total=13 red=4 scope=trial:cf78dfc7edd6 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): the tree before the gate's last change (c728cbc4's chess.jsx): the locked-skin Account sheet does not say why, and the road paints into Free play - red: TC-HM-059a, TC-HM-059b, TC-HM-059c; run against the trial bundle with CT_SRC that tree's chess.jsx
 const L=require('../lib');
 L.run(async()=>{
   const sheet=(b)=>b.page.evaluate(()=>{const o=[...document.querySelectorAll('div')].find(d=>getComputedStyle(d).position==='fixed'&&+getComputedStyle(d).zIndex===1100);
