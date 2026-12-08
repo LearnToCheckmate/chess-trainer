@@ -28,6 +28,7 @@
 //          Puzzles, and its Open goes to the finished review (rev-summary).
 //  and zero app errors at each geometry.
 // CONTROL-RECORD: 1c91d737 2026-12-01 total=25 red=1 scope=trial:36e5e212e7b5 how=#554 n77, CT_G230_GEOS=kunal761: the tree before (the board follows anaCur, the group the pool finished last) - TC-R392's in-order line red (read 0,24,0,12,25,1,26,27,2,13,...: his recording's jumps), its denominator and first-move lines green. The fix 25/0 on trial 9f2fa950a2a7 (300 ms steps; at 600 ms TC-R386 saw 7 positions by 30 per cent)
+// CONTROL-RECORD: 3bd69f73 2026-12-08 total=25 red=1 scope=trial:d59f1f6dd1da how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/review-waiting-board-plays-the-game-in-order-2026-12-01.json, run at base 3bd69f73; the real tree bundle a91ed3fc5855 passed every checked line): break the-board-follows-the-last-group, the waiting board reads anaCur again, the group the pool finished last, so it jumps - red: TC-R392
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G230_GEOS||'kunal761,se').split(',');
 const LBL={kunal761:'375x761',se:'320x568'};
