@@ -28,7 +28,7 @@
 //      since #553 and is the likeliest reason, not separated here. With nothing able to redden it, TC-R441b would be decoration, so it
 //      prints what it measured as a NOT CHECKED note, never a PASS. Re-arm it (an L.say on the same predicate: no frame under W0-0.6) on
 //      the day a control is seen to reach the floor again; the note says so itself if a frame ever measures under W0.
-// WHAT IS STILL ASSERTED, by the player's route (no gallery, no dev seam), at 375x679 and 375x812:
+// WHAT IS STILL ASSERTED, by the player's route (no gallery, no dev seam), at 375x679, 375x761 (since #555) and 375x812:
 //  TC-R441 ROUTE       both imports reached their review: the Opera Game pasted on the Review list, then, with its review in state (the
 //                      moves view at ply 13), the Immortal Game played to mate in Pass & Play and its Review tapped (the Play row's play-review; the end-of-game 'Review this game' if that is the one showing).
 //  TC-R441a DENOMINATOR the first import painted its waiting board (W0, its own fitted size) and then its review; the second import, made
@@ -37,7 +37,14 @@
 //  TC-R441b            NOT CHECKED (see above): the narrowest frame from the tap against W0 is printed.
 //  TC-R441f            zero app errors beyond the allowed engine trap.
 const L=require('../lib');const R=require('../drive/review');const P=require('../drive/play');
-const GEOS=[['375x679','kunal'],['375x812',{w:375,h:812,safe:'',label:'375x812'}]];
+// #555 B3 (the job's batch 16 GAP, jobs/the-lesson-board-paints-half-width-for-its-first-half-second-on-entry-2026-11-25): his phone, 375x761 with
+// his insets (kunal761), is sampled too - the close condition names 375x679, 375x761 and 375x812, and this file sampled the first and last only.
+const GEOS=[['375x679','kunal'],['375x761','kunal761'],['375x812',{w:375,h:812,safe:'',label:'375x812'}]];
+// 375x761 MEASURED AT #555 B3, on the player's route: W0 (the waiting board's own size) is 320 there, and the narrowest frame from the second
+// import's tap is 320 = W0 on this tree (trial 56ac26734e36) AND with the fix reverted (c280816e's condition removed from _fitScreen, trial
+// 049cbecf270b) - so at 761, as at 679 and 812, no route measured reaches the floor and TC-R441b stays a NOT CHECKED note there too. The
+// exemption is stated, not assumed: it is the same reading at the third geometry. What 761 adds is the live denominator (ROUTE, a, f).
+const ONLY=(process.env.CT_G243_GEOS||'').split(',').filter(Boolean);   /* #555 B3: run one geometry (its label) for a control or a pairs situation */
 const TOL=0.6;
 const IMMORTAL='e2e4 e7e5 f2f4 e5f4 f1c4 d8h4 e1f1 b7b5 c4b5 g8f6 g1f3 h4h6 d2d3 f6h5 f3h4 h6g5 h4f5 c7c6 g2g4 h5f6 h1g1 c6b5 h2h4 g5g6 h4h5 g6g5 d1f3 f6g8 c1f4 g5f6 b1c3 f8c5 c3d5 f6b2 f4d6 c5g1 e4e5 b2a1 f1e2 b8a6 f5g7 e8d8 f3f6 g8f6 d6e7'.split(' ');   // Anderssen v Kieseritzky, London 1851: 45 plies to 23.Be7#
 const REC=()=>{window.__g243=[];const t0=performance.now();let on=true;window.__g243Stop=()=>{on=false;};
@@ -46,7 +53,7 @@ const REC=()=>{window.__g243=[];const t0=performance.now();let on=true;window.__
     if(!last||last.w!==w||last.aw!==aw||last.sm!==sm)window.__g243.push({t:Math.round(performance.now()-t0),w,aw,sm});if(on)requestAnimationFrame(f);};requestAnimationFrame(f);};
 const stop=(b)=>b.page.evaluate(()=>{if(window.__g243Stop)window.__g243Stop();return window.__g243||[];});
 L.run(async()=>{
-  for(const [lab,geo] of GEOS){
+  for(const [lab,geo] of GEOS){if(ONLY.length&&!ONLY.includes(lab))continue;
     const b=await L.launch({geo:L.geoKey(geo),name:'g243-'+lab,store:{ct_pool:'3'}});await b.open();
     let err=null,first=[],rec=null,rv1=null,rv2=null,tapped=null,inState=false;
     try{
@@ -72,9 +79,13 @@ L.run(async()=>{
     await b.close();
   }
 },'243-no-review-board-under-its-own-size-on-a-re-import');
+// RE-CITED at #555 B3: the first record below named 22ce1e17, #553 seat B1's commit, which is not in the repository; 27d631a1 is the commit that
+// carried this record to main (an ancestor of origin/main, its tree carrying the fix c280816e). Nothing else in the record changed.
 // HISTORY: the three lines below record #553's route (the gallery walk) and its live TC-R441b, both retired at #554 (see the header).
-// CONTROL-RECORD: 22ce1e17 2026-11-25 total=7 red=2 scope=trial:022238c41a10 how=#553 B1, the fit-loop fix reverted (_fitScreen without !(mode==='analyze'&&analyzing)) in a trial of this tree, 09:42-09:55Z: TC-R441b red at 375x679 (AUD 192 at t=140593 in the waiting screen; DSK 192 at 243616 and 243817, 237.03 at 244027) and at 375x812 (AUD 192 at 140604; DSK 192 at 243659 and 243779); ROUTE and DENOMINATOR green (W0 240 and 359, AUD and DSK each made a fresh review)
+// CONTROL-RECORD: 27d631a1 2026-11-25 total=7 red=2 scope=trial:022238c41a10 how=#553 B1, the fit-loop fix reverted (_fitScreen without !(mode==='analyze'&&analyzing)) in a trial of this tree, 09:42-09:55Z: TC-R441b red at 375x679 (AUD 192 at t=140593 in the waiting screen; DSK 192 at 243616 and 243817, 237.03 at 244027) and at 375x812 (AUD 192 at 140604; DSK 192 at 243659 and 243779); ROUTE and DENOMINATOR green (W0 240 and 359, AUD and DSK each made a fresh review)
 // CONTROL-RECORD (B1 #553), not a control: the fix (trial 070e4f16e7b2), 09:55-10:07Z: 7 pass 0 fail
 // CONTROL-RECORD (B1 #553), not a control: the first version of this gate tapped EXP and then AUD as SEPARATE cards; on the fix reverted (09:28-09:38Z) AUD's lowest board was the waiting board's own size at all three geometries, so TC-R441b went green on the broken tree - which is why the route is the back-to-back walk
 // CONTROL-RECORD: f4cfdbf8 2026-12-02 total=7 red=2 scope=trial:145b5ad70f44 how=#554 B5, the route re-keyed to the player's (Opera from the list, then the Immortal Game in Pass & Play and its Review with that review in state) and TC-R441b's live check retired: f4cfdbf8's chess.jsx with every import taking the no-wait path (importGame: if(true||_grow||_deep||_cachedNow), 7787b256's cached-open path for an uncached game) - TC-R441a red at 375x679 and 375x812 (W0 null, 0 frame changes under ana-wait on the second import); ROUTE and TC-R441f green
+// CONTROL-RECORD: be54560f 2026-12-08 total=4 red=1 scope=trial:8f014ea63bf4 how=#555 B3, CT_G243_GEOS=375x761: every import takes the no-wait path (importGame: if(true||_grow||_deep||_cachedNow)) - TC-R441a red (W0 null, no ana-wait frame); ROUTE and f green
+// CONTROL-RECORD (B3 #555), not a control: CT_G243_GEOS=375x761 on the tree (trial 56ac26734e36) 4 pass 0 fail, W0 320, narrowest 320; the fix reverted (trial 049cbecf270b) also 4/0, narrowest 320 = W0 - TC-R441b cannot go red at 761 either
 // CONTROL-RECORD (B5 #554), not a control: the re-keyed gate on f4cfdbf8's own bundle 47c224e35e5c: 7 pass 0 fail (W0 238 at 375x679 and 359 at 375x812; the second import showed ana-wait; narrowest frame from the tap = W0 at both)
