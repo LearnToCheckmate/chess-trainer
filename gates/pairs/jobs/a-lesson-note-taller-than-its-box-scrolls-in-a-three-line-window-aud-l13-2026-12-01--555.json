@@ -1,0 +1,17 @@
+{
+ "job": "a-lesson-note-taller-than-its-box-scrolls-in-a-three-line-window-aud-l13-2026-12-01",
+ "about": "#555 B2: his answer C on question 147 (keep the board; the two notes that still scroll at 320x568 scroll behind a more chip). #554 B4 built the growth into the panel's slack (gate 316) and the chip already shipped; nothing in the app changes here. Placeholder gate 996 TC-R555ln holds the chip: drawn inside the note box whenever the note scrolls, absent when it is whole, a tap opening the note sheet with all of it, and the board at its ply-0 box. NOT COVERED: the practice-phase note box (gate 11).",
+ "gate": "gates/regress/996-lesson-long-note-more-chip.js",
+ "checks": ["TC-R555ln"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "TC-R555ln-[a-f] kunal761 "},
+  {"name": "320x568", "match": "TC-R555ln-[a-f] se "}
+ ],
+ "breaks": [
+  {"name": "no-more-chip", "patch": "breaks/555-ln-no-more-chip.diff", "why": "the chip is never drawn: Back-Rank Mate's and King's Gambit's notes scroll at 320x568 with no sign (the silent cut)", "mustFailIn": ["320x568"]},
+  {"name": "chip-on-a-whole-note", "patch": "breaks/555-ln-chip-on-a-whole-note.diff", "why": "the chip is drawn on every note, whole ones included, so it no longer means there is more", "mustFailIn": ["kunal761"]},
+  {"name": "tap-opens-nothing", "patch": "breaks/555-ln-tap-opens-nothing.diff", "why": "the chip shows but a tap on the note opens nothing, so the rest of a long note can only be scrolled", "mustFailIn": ["320x568"]}
+ ],
+ "timeoutSec": 1200
+}

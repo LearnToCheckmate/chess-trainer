@@ -22,6 +22,7 @@
 //  TC-R555ln-f zero app errors.
 // KNOW ITS LIMIT: headless Chromium; the practice-phase note (three-line box) is gate 11's; the sheet is read for containing the note's text,
 // not for its wording.
+// CONTROL-RECORD: 61e6aa48 2026-12-08 total=28 red=2 scope=trial:43dc1319000c how=#555 B2: the more chip never drawn (break 555-ln-no-more-chip on ba9c9e66's chess.jsx) - TC-R555ln-b red for Back-Rank Mate and King's Gambit at 320x568 (172 and 115 of text in 77, NO CHIP); the tree itself (trial ae5c10b7f4db) 28/0. There is no tree before: the chip shipped at #554, so the control is the mutant
 const L=require('../lib');const LS=require('../drive/lesson');
 const ST=[['longnote',b=>LS.states.longnote(b)],['gambit-demo-end',b=>LS.states['gambit-demo-end'](b)],['endgame-demo-end',b=>LS.states['endgame-demo-end'](b)]];
 const read=(b)=>b.page.evaluate(()=>{const R=e=>{const q=e.getBoundingClientRect();return {t:+q.top.toFixed(1),b:+q.bottom.toFixed(1),l:+q.left.toFixed(1),r:+q.right.toFixed(1),w:+q.width.toFixed(1),h:+q.height.toFixed(1)};};
