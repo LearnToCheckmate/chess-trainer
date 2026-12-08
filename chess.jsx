@@ -9023,7 +9023,7 @@ function AppMain(){
     if(!w||!sfAnaReadyRef.current){resolve(null);return;}
     try{const _p=sfAnaAbortRef.current;if(_p)_p();}catch(e){}
     const stm=(fen.split(' ')[1]||'w'),sign=stm==='w'?1:-1;
-    let cp=null,mate=null,cp2=null,mate2=null,alt=null,done=false;
+    let cp=null,mate=null,cp2=null,mate2=null,alt=null,done=false,pv=null;   /* #555 B2: pv, the best line (fact sheet) */
     /* #511: `ok` SAYS WHETHER THE ENGINE ACTUALLY ANSWERED, because `bestmove:null` cannot.
        Five paths resolve this promise with no move - abort (a new caller killed this search, #356),
        the stuck-worker timeout, the idle check failing, postMessage throwing, and the engine legitimately
@@ -9035,7 +9035,7 @@ function AppMain(){
        either (#392: a dead search's score is as untrustworthy as its missing line). Purely additive -
        no caller before this one reads it, and the review pass at sfEvalOn's fallback is untouched. */
     sfAnaBusyRef.current=true;
-    const finish=(bm,ok)=>{if(done)return;done=true;sfAnaCbRef.current=null;sfAnaBusyRef.current=false;if(sfAnaAbortRef.current===_abort)sfAnaAbortRef.current=null;clearInterval(to);resolve({cp,mate,cp2,mate2,alt,bestmove:bm&&bm!=='(none)'?bm:null,ok:!!ok});};
+    const finish=(bm,ok)=>{if(done)return;done=true;sfAnaCbRef.current=null;sfAnaBusyRef.current=false;if(sfAnaAbortRef.current===_abort)sfAnaAbortRef.current=null;clearInterval(to);resolve({cp,mate,cp2,mate2,alt,pv,bestmove:bm&&bm!=='(none)'?bm:null,ok:!!ok});};
     const _abort=()=>finish(null,false); sfAnaAbortRef.current=_abort;
     const _ceil=depth?Math.max(20000,movetime*8):Math.max(4000,movetime*8);let _last=Date.now();
     const to=setInterval(()=>{if(Date.now()-_last>_ceil)finish(null,false);},250);
@@ -9049,7 +9049,7 @@ function AppMain(){
        close it, because the yield reads the same busy flag. Moving the assignment inside the idle callback
        means a stray message from a search we did not issue finds a null slot and is ignored (see the handler's
        own `if(!cb)return`). anaIdle's own `readyok` handling does not read this slot, so nothing else moves. */
-    anaIdle(w,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}if(depth)_last=Date.now();sfAnaCbRef.current={tick:depth?()=>{_last=Date.now();}:null,score:(s)=>{const _m=s.mpv||1;if(_m===1){if(s.mate!=null){mate=mateW(s.mate,sign);cp=null;}else{cp=sign*s.cp;mate=null;}}else if(_m===2){if(s.mate!=null){mate2=mateW(s.mate,sign);cp2=null;}else{cp2=sign*s.cp;mate2=null;}if(s.first)alt=s.first;}},best:(bm)=>finish(bm,true)};try{w.postMessage('setoption name UCI_LimitStrength value false');if(fresh||(!depth&&engDet()))w.postMessage('ucinewgame');w.postMessage('position fen '+fen);w.postMessage(depth?('go depth '+depth):engDetSearch(movetime));sfAnaGoRef.current++;}catch(e){finish(null,false);}});
+    anaIdle(w,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}if(depth)_last=Date.now();sfAnaCbRef.current={tick:depth?()=>{_last=Date.now();}:null,score:(s)=>{const _m=s.mpv||1;if(_m===1){if(s.mate!=null){mate=mateW(s.mate,sign);cp=null;}else{cp=sign*s.cp;mate=null;}}else if(_m===2){if(s.mate!=null){mate2=mateW(s.mate,sign);cp2=null;}else{cp2=sign*s.cp;mate2=null;}if(s.first)alt=s.first;}},pv:(arr)=>{if(arr&&arr.length)pv=arr.slice(0,16);},best:(bm)=>finish(bm,true)};try{w.postMessage('setoption name UCI_LimitStrength value false');if(fresh||(!depth&&engDet()))w.postMessage('ucinewgame');w.postMessage('position fen '+fen);w.postMessage(depth?('go depth '+depth):engDetSearch(movetime));sfAnaGoRef.current++;}catch(e){finish(null,false);}});
   });
   // Engine's best line (principal variation) from a position; resolves an array of UCI moves or null. Lets Review play the better line out at full engine strength.
   /* #512, ANTAGONIST A's F1, VETO UPHELD: THIS FUNCTION NOW SAYS WHETHER THE ENGINE ACTUALLY ANSWERED.
@@ -9135,8 +9135,9 @@ function AppMain(){
       const mm=msg.match(/score mate (-?\d+)/),cm=msg.match(/score cp (-?\d+)/);
       const _p1=msg.match(/ pv (\S+)/);const _fm=_p1?_p1[1]:null;
       const _dm=msg.match(/ depth (\d+)/);const _d=_dm?parseInt(_dm[1],10):null; /* #375: which depth the score came from */
-      if(mm)cb.score({mate:parseInt(mm[1],10),cp:null,mpv:mpv,first:_fm,depth:_d});
-      else if(cm)cb.score({mate:null,cp:parseInt(cm[1],10),mpv:mpv,first:_fm,depth:_d});
+      const _pk=msg.indexOf(' pv ');const _pv=_pk>=0?msg.slice(_pk+4).trim().split(/\s+/).slice(0,16):null;   /* #555 B2: the line itself, for the engine fact sheet */
+      if(mm)cb.score({mate:parseInt(mm[1],10),cp:null,mpv:mpv,first:_fm,depth:_d,pv:_pv});
+      else if(cm)cb.score({mate:null,cp:parseInt(cm[1],10),mpv:mpv,first:_fm,depth:_d,pv:_pv});
     }else if(msg.startsWith('bestmove')){cb.best(msg.split(' ')[1]);}
   };
   const ensurePool=(want)=>new Promise(resolve=>{
@@ -9164,11 +9165,11 @@ function AppMain(){
   const sfEvalOn=(slot,fen,movetime,fresh,dx)=>new Promise(resolve=>{   /* batch 13: dx = the picked review depth's extra plies over DCAP (REV_DEPTHS); absent or 0 is Quick */
     if(!slot||!slot.w||!slot.ready||slot.dead){resolve(null);return;}
     const stm=(fen.split(' ')[1]||'w'),sign=stm==='w'?1:-1;
-    let cp=null,mate=null,cp2=null,mate2=null,alt=null,done=false;
+    let cp=null,mate=null,cp2=null,mate2=null,alt=null,done=false,pv=null;   /* #555 B2: pv, the best line (fact sheet) */
     /* #549 item (30): `ok` says the search reached its bestmove (sfEval1's #511 contract). Every other settle - the guard, a slot that
        could not be made idle, postMessage throwing - resolves ok:false with whatever PARTIAL score had arrived, and importGame now
        searches that position's table group again instead of grading from it. */
-    const finish=(bm,ok)=>{if(done)return;done=true;slot.cb=null;clearInterval(to);resolve({cp,mate,cp2,mate2,alt,bestmove:bm&&bm!=='(none)'?bm:null,ok:!!ok});};
+    const finish=(bm,ok)=>{if(done)return;done=true;slot.cb=null;clearInterval(to);resolve({cp,mate,cp2,mate2,alt,pv,bestmove:bm&&bm!=='(none)'?bm:null,ok:!!ok});};
     /* #375: the search is bounded by depth now, so this is only a stuck-worker guard. At 4 s it cut real searches short and stored a shallow opinion as the answer - which is how a move that walks into mate came to be called "Great".
        #549 item (30): AND IT IS A SILENCE CEILING NOW, NOT A WALL CLOCK. At 20 s of wall clock it did the same thing on a loaded machine:
        measured on the Opera Game with ten busy processes sharing the core, 28 searches abandoned, 19 of 34 positions stored at a shallower
@@ -9191,7 +9192,7 @@ function AppMain(){
        goes through stopIdle (stop, wait for that bestmove, 2.5 s ceiling, abandon never proceed) before this search starts; an idle slot
        posts at once, exactly as before. The callback is installed only when this search is about to start (#511's F4 rule). */
     const run=()=>{_last=Date.now();slot.cb={tick:()=>{_last=Date.now();_pinged=false;},score:(sc)=>{const _m=sc.mpv||1;
-        if(_m===1){if(sc.mate!=null){mate=mateW(sc.mate,sign);cp=null;}else{cp=sign*sc.cp;mate=null;}}
+        if(_m===1){if(sc.mate!=null){mate=mateW(sc.mate,sign);cp=null;}else{cp=sign*sc.cp;mate=null;}if(sc.pv)pv=sc.pv;}
         else if(_m===2){if(sc.mate!=null){mate2=mateW(sc.mate,sign);cp2=null;}else{cp2=sign*sc.cp;mate2=null;}if(sc.first)alt=sc.first;}},
       best:(bm)=>finish(bm,true)};
     /* #375 (SAT finding R-01): every position used to be searched by TIME, so a busy phone thought less and
@@ -9272,11 +9273,13 @@ function AppMain(){
       // Full-strength Stockfish: eval every position (White POV cp; mate as a large ±cp), then derive each move's loss and the engine's best move.
       const N=res.plies.length;
       const evW=new Array(N+1),ev2W=new Array(N+1),bU=new Array(N),aU=new Array(N);
+      const pvU=new Array(N+1);let thU={};   /* #555 B2: the engine's best line at every position, and the null-move threat after each slip's reply: the fact sheet's engine output */
       // NOTE: never change this tag without a reason. Bumping it from sf18b to sf18c in #343 silently threw away
       // every review Kunal had cached, which is why a repeat review suddenly took a minute again.
       const _ck=_ckEarly;const _hit=evalCacheGet(_ck);
       if(_hit&&evCacheWhole(_hit,N,res.positions)){   /* #554: a cache with a missing evaluation is searched again, never graded as level */
         for(let i=0;i<=N;i++){evW[i]=_hit.evW[i];ev2W[i]=_hit.ev2W?_hit.ev2W[i]:null;if(i<N){bU[i]=_hit.bU?_hit.bU[i]:null;aU[i]=_hit.aU?_hit.aU[i]:null;}}
+        if(Array.isArray(_hit.pvU)&&_hit.pvU.length===N+1){for(let i=0;i<=N;i++)pvU[i]=_hit.pvU[i];thU=_hit.thU||{};}   /* #555 B2: a review cached before the fact sheet has no lines: its rows carry no sheet and so name no threat */
         /* #371: reviews cached before the mate-0 fix hold the mated side as the winner at a checkmate; the position itself says who is mated, so patch on read rather than throw the cache away (the #343 lesson) */
         for(let i=0;i<=N;i++){const _p=res.positions[i];try{if(_p&&getStatus(_p)==='checkmate')evW[i]=(_p.turn==='w')?-99950:99950;}catch(e){}}
         _eng.path='cache';_eng.cached=true;
@@ -9306,7 +9309,7 @@ function AppMain(){
         else cpW=(r.cp==null?Math.round(evalPawns(pos)*100):r.cp);
         try{if(getStatus(pos)==='checkmate')cpW=(pos.turn==='w')?-99950:99950;}catch(e){} /* #371: a mated side to move is a loss for that side, whatever the engine string said */
         let cp2W=null;if(r){if(r.mate2!=null)cp2W=r.mate2>0?(100000-r.mate2*100):(-100000-r.mate2*100);else if(r.cp2!=null)cp2W=r.cp2;}
-        evW[i]=cpW;ev2W[i]=cp2W;if(i<N){bU[i]=r?r.bestmove:null;aU[i]=r?r.alt:null;}
+        evW[i]=cpW;ev2W[i]=cp2W;if(i<N){bU[i]=r?r.bestmove:null;aU[i]=r?r.alt:null;}pvU[i]=(r&&Array.isArray(r.pv))?r.pv.slice(0,16):null;
       };
       const _slots=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
       /* #377: ONE WORKER IS NOT A DIFFERENT ALGORITHM, IT IS THE SAME ALGORITHM WITH ONE BLOCK.
@@ -9398,10 +9401,25 @@ function AppMain(){
         }
       }catch(e){}
       if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
-      if(!_eng.abandoned){evalCacheSet(_ck,{evW,ev2W,bU,aU,det:1});anaPartDrop(_ck);}   /* #553: cached whole, so its kept groups go */    // #549 item (30): det:1 marks output computed with every search finished (none abandoned)
+      /* #555 B2 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04): THE THREAT COMES FROM THE ENGINE.
+         For every slip (Inaccuracy, Mistake, Blunder, Miss) the position after the reply the review names (the engine's best reply, or the
+         reply played) is searched once more with the replying side to move AGAIN - a null-move search - and its line and score are the
+         sheet's threat. One search per slip, on a fresh table, at the review's own depth; a search that does not finish leaves that slip
+         with no threat (and so no threat sentence), never a partial one. */
+      try{const _sl3=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
+        for(let i=0;i<N;i++){if(thU[i]||!pvU[i]||!pvU[i+1])continue;let g=null;try{g=sfGradePly(res.positions[i],res.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,MISSED_BRIL,gradeHist(res,evW,bU,i));}catch(e){}
+          const _L=g&&g.cls&&g.cls.label;if(!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test(_L||''))continue;
+          const post=res.positions[i+1];const rp=(bU[i+1]&&uciToMove(post,bU[i+1]))||(res.plies[i+1]&&res.plies[i+1].move)||null;if(!rp)continue;
+          const g3=makeMove(post,rp);const Ot=post.turn,M=Ot==='w'?'b':'w';if(isInCheck(g3.board,M))continue;const nf=toFEN({...g3,turn:Ot,ep:null});
+          let r3=null;try{r3=(await _group(_sl3.length?((j,f)=>sfEvalOn(_sl3[0],nf,MT,true,_dx)):((j,f)=>_onAna(()=>_ev1(nf,MT,16,true))),0,0))[0];}catch(e){if(e&&e.ctStop)throw e;r3=null;}
+          if(_okR(r3)&&Array.isArray(r3.pv)&&(r3.mate!=null||r3.cp!=null))thU[i]={rep:fxU(rp),pv:r3.pv.slice(0,16),cpW:r3.mate!=null?(r3.mate>0?(100000-r3.mate*100):(-100000-r3.mate*100)):r3.cp};}
+      }catch(e){if(e&&e.ctStop)throw e;}
+      if(!_eng.abandoned){evalCacheSet(_ck,{evW,ev2W,bU,aU,pvU,thU,det:1});anaPartDrop(_ck);}   /* #553: cached whole, so its kept groups go */    // #549 item (30): det:1 marks output computed with every search finished (none abandoned)
       }
       poolClose();
       for(let i=0;i<N;i++)out.push(sfGradePly(res.positions[i],res.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,MISSED_BRIL,gradeHist(res,evW,bU,i)));
+      /* #555 B2: the engine fact sheet of each move (factSheet), built from this review's own engine output; rtLadder reads it as a.fx */
+      for(let i=0;i<N;i++){try{if(!pvU[i]||!pvU[i+1])continue;const t=thU[i];const F=factSheet(res.positions[i],res.plies[i].move,{pre:{pv:pvU[i],cpW:evW[i]},post:{pv:pvU[i+1],cpW:evW[i+1]},rep:t?t.rep:null,thr:t||null});if(F)out[i].fx=F;}catch(e){}}
       // #357 done in a second pass because the line reads FORWARD from each move, so the whole
       // array has to exist first. Only the classes that are worth a demonstration carry one.
       for(let i=0;i<out.length;i++){
