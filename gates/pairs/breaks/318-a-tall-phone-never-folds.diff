@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index a13f1f2f..3ed7b921 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11529,5 +11529,5 @@ function AppMain(){
+   useLayoutEffect(()=>{try{const e=pzGoalRef.current;if(e&&!puzSolved){const h=e.getBoundingClientRect().height;if(h>0)pzGoalHRef.current=h;}}catch(e){}});
+   const _pzFoldKey=vp.w+'x'+vp.h;
+-  const pzShort=!wide&&(vp.h<700||pzFold===_pzFoldKey);   /* #555 B1: the Puzzles screen's short-phone layout: under 700 tall, or a tall phone whose column cannot hold the board (pzFold) */
++  const pzShort=!wide&&vp.h<700;   /* #555 B1: the Puzzles screen's short-phone layout: under 700 tall, or a tall phone whose column cannot hold the board (pzFold) */
+   useLayoutEffect(()=>{
+     if(!pzLow||pzView!=='browse'||wide||vp.h<700){if(pzFold!==null)setPzFold(null);return;}

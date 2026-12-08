@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index a13f1f2f..fd821498 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11518,5 +11518,5 @@ function AppMain(){
+      (pzFold is the size it was decided for), so the board never jumps between the two layouts: not on a solve, not on the next puzzle; a new
+      size (a rotation, a zoom) decides again from the tall layout. */
+-  const PZ_FOLD_SLACK=2;
++  const PZ_FOLD_SLACK=40;
+   /* #555 B1: THE COUNT ROW DOES NOT GROW ON A SOLVE. 'Puzzle N of M' and the 'solved' line under it fit the row's 44 at 100% (32 tall), and at a
+      larger text size they did not (48 at 150%, 56 at 175%), so the solve made the row taller and the board gave the difference (352 -> 332 at
