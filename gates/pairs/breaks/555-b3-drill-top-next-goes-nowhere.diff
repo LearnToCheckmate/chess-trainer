@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15862,7 +15862,7 @@
+             <RowBtn ct="drill-prev" label="Previous card" dis={!_hp} flex="0 0 44px" onClick={()=>{_stp();if(_hp)prevMistake();}}><NavTri dir="left"/></RowBtn>
+             {_dn>1?(<button type="button" data-ct="drill-counter" onClick={()=>setDrillPick(true)} aria-label={'Card '+_di+' of '+_dn+': choose a card'} style={{..._ms,cursor:'pointer'}}>{_mid}</button>)
+               :(<div data-ct="drill-count" aria-label={'Card '+_di+' of '+_dn} style={_ms}>{_mid}</div>)}
+-            <RowBtn ct="drill-next" label="Next card" flex="0 0 44px" onClick={()=>{_stp();nextOnline();}}><NavTri dir="right"/></RowBtn>
++            <RowBtn ct="drill-next" label="Next card" flex="0 0 44px" onClick={()=>{_stp();}}><NavTri dir="right"/></RowBtn>
+           </>);})()}
+           {drillPick&&_drill&&(<div data-ct="drill-pick" onClick={()=>setDrillPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:440,maxHeight:'70vh',overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'12px 14px calc(16px + env(safe-area-inset-bottom,0px))'}}>
+             <div style={{fontSize:15,fontWeight:800,color:'#fff',marginBottom:10}}>Go to card</div>
