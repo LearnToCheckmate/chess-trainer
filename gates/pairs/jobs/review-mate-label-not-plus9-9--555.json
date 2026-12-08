@@ -1,7 +1,7 @@
 {
  "job": "review-mate-label-not-plus9-9",
- "about": "#555 B1, the remainder whatIsLeftCorrected_554 names: an input on which rev-cmp renders at a mate ply. Gate 9xx TC-R09e walks Lasker v Thomas sideways (761x375, the only layout that draws rev-cmp) and grades the comparison strip's second line at stored-mate plies (also a mate: 'mate' same side; not a mate: a number under the clamp), away from mates (agrees with evalBefore -/+ altDrop/100), and the played move after a stored mate. NOT COVERED: the no-Stockfish branch (gate 305's), the upright sites (gate 20 TC-R09d), and a review stored before #555 (rows without altEv) - its fallback is read by the third break only through a mutant that drops altEv.",
- "gate": "gates/regress/9xx-review-cmp-at-a-mate.js",
+ "about": "#555 B1, the remainder whatIsLeftCorrected_554 names: an input on which rev-cmp renders at a mate ply. Gate 322 TC-R09e walks Lasker v Thomas sideways (761x375, the only layout that draws rev-cmp) and grades the comparison strip's second line at stored-mate plies (also a mate: 'mate' same side; not a mate: a number under the clamp), away from mates (agrees with evalBefore -/+ altDrop/100), and the played move after a stored mate. NOT COVERED: the no-Stockfish branch (gate 305's), the upright sites (gate 20 TC-R09d), and a review stored before #555 (rows without altEv) - its fallback is read by the third break only through a mutant that drops altEv.",
+ "gate": "gates/regress/322-review-cmp-at-a-mate.js",
  "checks": ["TC-R09e"],
  "build": "auto",
  "situations": [

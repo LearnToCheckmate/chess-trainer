@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/9xx-review-cmp-at-a-mate.js - THE COMPARISON STRIP (rev-cmp) AT A FORCED MATE: THE SECOND LINE PRINTS ITS OWN VALUE, NOT
+// gates/regress/322-review-cmp-at-a-mate.js - THE COMPARISON STRIP (rev-cmp) AT A FORCED MATE: THE SECOND LINE PRINTS ITS OWN VALUE, NOT
 // ARITHMETIC ON THE CLAMPED 99. TC-R09e (US-R37 clause (3), the render site TC-R09d reads and could never exercise).
 //
 // WHY [#555 B1; jobs/review-mate-label-not-plus9-9, whatIsLeftCorrected_554: "an input on which rev-cmp renders at a mate ply (rev-cmp is
@@ -31,7 +31,7 @@ const R=require('../drive/review');
 const LASKER='[Event "London"] [White "Edward Lasker"] [Black "George Thomas"] [Result "1-0"] 1. d4 e6 2. Nf3 f5 3. Nc3 Nf6 4. Bg5 Be7 5. Bxf6 Bxf6 6. e4 fxe4 7. Nxe4 b6 8. Ne5 O-O 9. Bd3 Bb7 10. Qh5 Qe7 11. Qxh7+ Kxh7 12. Nxf6+ Kh6 13. Neg4+ Kg5 14. h4+ Kf4 15. g3+ Kf3 16. Be2+ Kg2 17. Rh2+ Kg1 18. Kd2# 1-0';
 const geo='w761h375';
 L.run(async()=>{
-  const b=await L.launch(L.geoOpts({geo,name:'g9xx-cmp-mate',store:{ct_pool:'3',ct_evalgraph:'0'}}));await b.open();
+  const b=await L.launch(L.geoOpts({geo,name:'g322-cmp-mate',store:{ct_pool:'3',ct_evalgraph:'0'}}));await b.open();
   L.note('bundle on the page: '+(await b.stamp()));
   let ok=true;try{await b.tile('Review');await R.importPgn(b,LASKER);await R.startReview(b);}catch(e){ok=false;L.note('import: '+String(e.message||e).slice(0,160));}
   const an=ok?await b.page.evaluate(()=>{const r=window.__ctReview;return r&&r.analysis?r.analysis.map(a=>({eb:a.evalBefore,ea:a.evalAfter,alt:a.altSan||'',ad:a.altDrop,best:a.bestSan||''})):null;}):null;
@@ -62,4 +62,4 @@ L.run(async()=>{
   const played=rows.filter(r=>r.cmp&&Math.abs(r.a.ea)>=99);
   const badE=played.filter(r=>r.cmp[0].val!==sgn(r.a.ea));
   L.say(played.length>=3&&badE.length===0,geo+': TC-R09e-e the played move\'s value after a stored mate reads "mate" with its sign: '+badE.length+' of '+played.length+' did not',badE.map(r=>({p:r.p,ea:r.a.ea,printed:r.cmp[0].val})));
-},'9xx-review-cmp-at-a-mate');
+},'322-review-cmp-at-a-mate');
