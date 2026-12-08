@@ -1,0 +1,22 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0f62b902..1e4f8a39 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7354,7 +7354,7 @@ function AppMain(){
+      map, streak, XP, Daily 3 and ct_daily). While the sandbox is on, for that one puzzle and at most 30 s, a solve and a broken streak are counted
+      here and written nowhere; the card ends it, and the 30 s bound ends it even if the card is cut short, so a later real solve always counts. */
+   const pzSandboxRef=useRef(null);
+-  const pzSandboxed=()=>{const s=pzSandboxRef.current;if(!s)return false;if(Date.now()>s.until){pzSandboxRef.current=null;return false;}const p=curPuzRef.current;return !!(p&&p.id===s.id);};
++  const pzSandboxed=()=>{const s=pzSandboxRef.current;if(!s)return false;const p=curPuzRef.current;return !!(p&&p.id===s.id);};
+   const pzKeyRef=useRef('');   // #547 antagonist A on item (66): which puzzle is loaded, so Reset of the SAME puzzle keeps its reveal
+   const [puzDone,setPuzDone]=useState({});
+   const [puzSide,setPuzSide]=useState('w');
+@@ -12777,7 +12777,7 @@ function AppMain(){
+     const _t=(ms,fn)=>setTimeout(()=>{try{fn();}catch(e){}},ms);
+     const _play=()=>{const p=curPuzRef.current,g=gameRef.current;if(!p||p.id!==p0.id||!g)return;const mv=findMoveBySAN(g,p.sol[puzStepRef.current]||'');if(mv)doMove(g,mv);};
+     _t(3000,_play);_t(6500,_play);
+-    _t(15000,()=>{pzSandboxRef.current=null;});}, h:16000},
++    }, h:16000},
+         ];
+         /* THE ASK-QUEUE SEAM [#547, item (51); jobs/the-gallery-ask-queue-has-no-coverage-for-being-empty-which-is-its-
+            success-condition-2026-10-01]. localStorage ct_scmax=<n> truncates SC to its first n cards at render, so a gate can

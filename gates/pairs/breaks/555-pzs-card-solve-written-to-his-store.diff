@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0f62b902..02c1e716 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10302,7 +10302,7 @@ function AppMain(){
+   // Record a solved puzzle into persistent progress; returns the new tier if the player just ranked up.
+   const recordSolve=(p,shown)=>{
+     if(!p||!p.id)return null;
+-    if(pzSandboxed()){pzSandboxRef.current.solves++;return null;}   /* #555 B2: the PZS card's solve is counted in the sandbox, written nowhere */
++    if(false&&pzSandboxed()){pzSandboxRef.current.solves++;return null;}   /* #555 B2: the PZS card's solve is counted in the sandbox, written nowhere */
+     // #547 item (66): a puzzle finished after Show adds NOTHING to the solved map, so the solved count, the rank and the
+     // tier bar do not move; it still earns the streak, the XP and the Daily 3 step. `already` also counts an earlier
+     // revealed finish (ct_pzshown), so a second reveal of the same puzzle earns +2 XP only.
