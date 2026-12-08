@@ -209,7 +209,7 @@
 49-home	390,430,kunal730,se,w375h812	default,store=chesstrainer.progress.v1+ct_daily,store=chesstrainer.progress.v1+ct_daily+ct_daily3,store=ct_daily3,store=ct_lastlesson,store=ct_learnprog,store=ct_mymistakes	#554	recorded from #554
 50-drill-verdict-no-jump	390,kunal730,se,w360,w375h667,w414,w440	store=ct_mymistakes,store=ct_mymistakes+ct_pool	#554	recorded from #554
 51-drill-explain-why	390,kunal730,kunal761,se,w360,w375h667,w414,w440	store=ct_acctgames+ct_acctmine+ct_accts+ct_grades2+ct_mybrilliancies+ct_mymistakes+ct_pool,store=ct_acctgames+ct_accts+ct_grades2+ct_mymistakes+ct_pool,store=ct_acctgames+ct_accts+ct_grades2+ct_pool,store=ct_acctgames+ct_accts+ct_pool,store=ct_mymistakes+ct_pool	#554	recorded from #554
-52-drill-grades-the-move	390,kunal730,kunal761,se,w360,w375h667,w414,w440	store=ct_drill_grade+ct_mymistakes+ct_pool,store=ct_mymistakes+ct_pool,store=ct_mymistakes+ct_pool+ct_review_two	#554	recorded from #554
+52-drill-grades-the-move	390,kunal730,kunal761,se,w360,w375h667,w414,w440	store=ct_mymistakes+ct_pool,store=ct_mymistakes+ct_pool+ct_review_two	#554	recorded from #554
 53-lesson-hit-area	w568h320,w667h375,w761h375,w844h390	default	#554	recorded from #554
 54-play-resume	390,kunal730,se,w360,w375h667,w414,w440	default	#554	recorded from #554
 55-play-from-here-terminal	kunal730,se	store=ct_pool	#554	recorded from #554

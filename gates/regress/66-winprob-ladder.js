@@ -257,9 +257,11 @@ L.run(async()=>{
       // turns an engine reading into a grade, and it is wired to both helpers, so the count is 1 definition + 4 sites = 5.
       // It ships switched off (5f16aab, ct_drill_grade) but its code is in the bundle and must stay wired. Measured: the
       // bundle at 4798697 reads 5 for each helper; a bundle that drops either helper from any one site reads 4 and reds.
-      L.say(cM===5&&cL===5,
-            'C7 both helpers appear 5 times in the bundle - one definition plus FOUR call sites, which is every site that turns an engine reading into a grade (the Stockfish path, the depth-2 fallback, the background summary pass that feeds the home tiles, and the mistakes drill\'s played-move grader)',
-            {matesMoverOccurrences:cM,mateLadderOccurrences:cL,want:5,note:'1 definition + 4 call sites (#549: + gradeDrillMove)'});
+      // #555 B2 (jobs/delete-the-drills-dead-local-quick-grade-path-and-gate-17s-drill-grade-arithmetic-2026-12-01): that fourth site is
+      // deleted with the drill's quick grade, so the count is back to 1 definition + 3 sites = 4 (measured on the #555 trial: 4 and 4).
+      L.say(cM===4&&cL===4,
+            'C7 both helpers appear 4 times in the bundle - one definition plus THREE call sites, which is every site that turns an engine reading into a grade (the Stockfish path, the depth-2 fallback and the background summary pass that feeds the home tiles; the drill\'s quick grade, the fourth until #555, is deleted)',
+            {matesMoverOccurrences:cM,mateLadderOccurrences:cL,want:4,note:'1 definition + 3 call sites (#555: the drill grader deleted)'});
       // C8 THE OVERLAYS DO NOT OVERWRITE THE VERDICT. REJECTS: removing the guard, which antagonist A measured
       // relabelled EVERY mate allowed from +200 or better as '× Miss', over exactly the range the rule claims.
       /* #550 item (20): with the chess.com grades there are TWO overlay entries - the grades-2 one ('Brilliant' and 'Forced' excluded) and the

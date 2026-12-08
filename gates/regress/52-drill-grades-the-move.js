@@ -40,6 +40,11 @@
 // the default is the pre-(97) drill to the character: only the stored move solves, anything else reads the old
 // "isn't it" sentence on the first and the second try, and the card is kept. The D block is red on 2f4e07a's bundle,
 // which grades by default.
+// #555 B2 (jobs/delete-the-drills-dead-local-quick-grade-path-and-gate-17s-drill-grade-arithmetic-2026-12-01): THE QUICK GRADE IS DELETED from chess.jsx with its ct_drill_grade switch, so the lines that
+// asserted it with the switch seeded are dropped: C2, C3, C4, C4b, C5, C5b and C5c (the grader's accepts, bands and consequence clauses),
+// and nothing seeds ct_drill_grade any more. What the drill does now is what the D block asserted as 'switch OFF' - only the stored move
+// solves, the flat or say-why sentence otherwise, the card kept - and the E block's alt2 accept (the deep review's own second move and
+// band), both unchanged. The C7/C7b/C9 sweep's ACCEPTED verdict is now that alt2 accept (STORE2) rather than the deleted grader's.
 // Geometries: the content assertions run at kunal761 (Kunal's phone, R19); the C7/C7b/C9 sweep runs THE DRILL
 // SEVEN plus kunal761. CT_GEO52=<name,...> narrows the sweep and the run says so.
 // CONTROL-RECORD: 5f16aab 2026-11-07 total=27 red=2 scope=env:CT_GEO52=kunal761 how=bundle 25c7ed8b7f68 (13e1513 chess.jsx, grades by default) - D2 D3 red
@@ -60,9 +65,11 @@ const FEN='6k1/5ppp/8/3q3R/8/8/5PPP/3R2K1 w - - 0 1';
 const CARD={fen:FEN,uci:'d1d5',label:'Mistake',played:'Kf1',ts:1,last:null,wc:{g:'Mistake',drop:15,v:1},
   hint:'There was a better move than the one you chose. Look for the most forcing or solid option.'};
 const STORE_OFF={ct_mymistakes:[CARD],ct_pool:'3'};
-const STORE=Object.assign({},STORE_OFF,{ct_drill_grade:'1'});   // the switch ON: 2f4e07a's grading
+const CARD2=Object.assign({},CARD,{alt2:{uci:'h5d5',san:'Rhxd5',label:'Excellent'}});
+const STORE2={ct_mymistakes:[CARD2],ct_pool:'3'};   // the review's second move rides on the card (alt2): the drill's one accept beyond the stored line
+const STORE=STORE_OFF;   // #555: the quick grade and its switch are deleted; nothing is seeded beyond the card
 const BENFEN='rn2kb1r/p3qppp/2p2n2/1N2p1B1/2B1P3/1Q6/PPP2PPP/R3K2R b KQkq - 0 1';
-const BEN={ct_mymistakes:[{fen:BENFEN,uci:'e7b4',label:'Mistake',played:'cxb5',ts:1,last:null,wc:{g:'Mistake',drop:15,v:1}}],ct_pool:'3',ct_drill_grade:'1'};
+const BEN={ct_mymistakes:[{fen:BENFEN,uci:'e7b4',label:'Mistake',played:'cxb5',ts:1,last:null,wc:{g:'Mistake',drop:15,v:1}}],ct_pool:'3'};
 
 const BANDS=['brilliant','best','excellent','good','inaccuracy','mistake','blunder'];
 const bandsIn=(s)=>{const t=' '+String(s||'').toLowerCase()+' ';return BANDS.filter(b=>t.indexOf(b)>=0);};
@@ -137,29 +144,19 @@ L.run(async()=>{
 
   // ===== CONTENT, at Kunal's phone =====================================================================
   const runs={};
-  for(const uci of ['d1d5','h5d5','g2g3','h5h7']){
+  for(const uci of ['d1d5','h5h7']){   /* #555: h5d5 and g2g3 fed the deleted grader's C2-C5c only */
     const b=await L.launch({geo:'kunal761',name:'drill52-'+uci,store:STORE});await b.open();
     if(uci==='d1d5')L.note('bundle on the page: '+(await b.stamp()));
     runs[uci]=await drillPlay(b,uci);
     L.note(uci+' -> '+JSON.stringify(runs[uci].v&&runs[uci].v.text)+' | cards left '+runs[uci].left);
     await b.close();
   }
-  const stored=runs['d1d5'],alt=runs['h5d5'],quiet=runs['g2g3'],bad=runs['h5h7'];
+  const stored=runs['d1d5'],bad=runs['h5h7'];
   const T=(r)=>(r&&r.v&&r.v.text)||'';
 
   L.say(/^🎉/.test(T(stored)),'C1 the stored solution d1d5 (Rdxd5) still solves the drill',T(stored));
   L.say(stored.left===0,'C1b a REAL solve still removes the card from ct_mymistakes (cards left '+stored.left+')');
-  L.say(/^🎉/.test(T(alt)),'C2 the EQUAL alternative h5d5 (Rhxd5, the same capture by the other rook) is ACCEPTED',T(alt));
-  const altBands=bandsIn(T(alt));
-  L.say(altBands.length>0,'C3 the response to the alternative NAMES a grade band from the app\'s own ladder',altBands.join(',')||'NONE');
-  // the SAN is masked so "three different responses" means three different SENTENCES, not three move names
-  const texts=[alt,quiet,bad].map(r=>T(r).replace(/^\S+\s+/,'').replace(/^\S+\s+/,'<SAN> '));
-  L.say(new Set(texts).size===3,'C4 the three non-stored moves get three DIFFERENT responses, not one generic sentence',texts);
-  L.say(T(alt)!==''&&!GENERIC.test(T(alt)),'C4b the equal alternative is not told "isn\'t it"',T(alt));
-  const revealed=/R[dh]?x?d5/.test(quiet.screen||'');const qsolved=/^🎉/.test(T(quiet));
-  L.say(T(quiet)!==''&&!revealed&&!qsolved,'C5 a sub-Excellent move (g2g3) is graded, and neither reveals the stored solution nor marks the drill solved',{revealed,solved:qsolved,text:T(quiet)});
-  L.say(alt.left===1,'C5b a GRADED accept RETAINS the card, so the move the player missed is still drilled (#457 ground 2; cards left '+alt.left+')');
-  L.say(/leaves you|straight back/.test(T(bad))&&/Blunder|Mistake|Inaccuracy/.test(T(bad)),'C5c the hung rook (h5h7) is told its band and its consequence',T(bad));
+  // #555: C2, C3, C4, C4b, C5, C5b and C5c asserted the deleted quick grade (seeded on with ct_drill_grade) and are dropped; the D and E blocks hold the drill as it is.
 
   // C8 KUNAL'S SECOND ASK, 2026-09-20: "This thing also needs a review bar on the side." ASSERTED SINCE #554 [B3, item 58]. It was a
   // note while the placement was an amber board-width question (jobs/drill-eval-bar-is-an-amber-board-width-decision-2026-10-01,
@@ -181,7 +178,7 @@ L.run(async()=>{
   L.note('C6 NOT ASSERTED: the lichess: leak guard needs a fetchable pack URL and the harness blocks egress.');
 
   // ===== D: THE DEFAULT, NOTHING SEEDED - the pre-(97) drill, byte for byte ==============================
-  L.note('D block: ct_drill_grade NOT seeded (the shipped default). Inputs: d1d5 on one launch; h5d5 then h5h7 on another.');
+  L.note('D block: the drill as it ships (no quick grade since #555; it was switched off before). Inputs: d1d5 on one launch; h5d5 then h5h7 on another.');
   {const b=await L.launch({geo:'kunal761',name:'drill52-off-d1d5',store:STORE_OFF});await b.open();
    const r=await drillPlay(b,'d1d5');
    L.say(/^🎉/.test(T(r))&&r.left===0,'D1 switch OFF: the stored move d1d5 still solves and the card is removed (cards left '+r.left+')',T(r));
@@ -212,9 +209,7 @@ L.run(async()=>{
    const src=require('fs').readFileSync(X.SRC_PATH,'utf8');
    L.say(/alt2:\{uci:out\[i\]\.altUci/.test(src)&&/DRILL_ACCEPT\.includes\(out\[i\]\.altLabel\)/.test(src),'TC-R179 E0b the capture stores alt2 only under DRILL_ACCEPT.includes(altLabel) (source read; the review run that captures is gate 50\'s route)');
    L.say(X.REVIEW_TWO_DEFAULT===1&&X.REVIEW_TWO===1,'TC-R179 E0c the switch SHIPS ON (B10-SHIP-ON): REVIEW_TWO_DEFAULT is 1 and, with nothing stored, REVIEW_TWO reads 1',{d:X.REVIEW_TWO_DEFAULT,v:X.REVIEW_TWO});}
-  const CARD2=Object.assign({},CARD,{alt2:{uci:'h5d5',san:'Rhxd5',label:'Excellent'}});
-  const STORE2={ct_mymistakes:[CARD2],ct_pool:'3'};
-  {const b=await L.launch({geo:'kunal761',name:'drill52-two-h5d5',store:STORE2});await b.open();
+    {const b=await L.launch({geo:'kunal761',name:'drill52-two-h5d5',store:STORE2});await b.open();
    const r=await drillPlay(b,'h5d5');
    L.say(/^🎉/.test(T(r))&&/Excellent/.test(T(r))&&/Rdxd5/.test(T(r))&&!GENERIC.test(T(r)),'TC-R179 E1 the review\'s second move Rhxd5 is ACCEPTED with the grade off: the verdict names its band (Excellent) and the review\'s first choice Rdxd5',T(r));
    L.say(r.left===1,'TC-R179 E1b and the card is KEPT, as a graded accept is, so the first choice is still drilled (cards left '+r.left+')');
@@ -238,7 +233,7 @@ L.run(async()=>{
   // ===== C7, C7b, C9: the box and the board, the only sweep ==============================================
   for(const name of GEOS){
     for(const [uci,kind] of [['h5d5','ACCEPTED'],['g2g3','REJECTED']]){
-      const b=await L.launch(L.geoOpts({geo:name,name:'drill52-fit-'+name+'-'+uci,store:STORE}));await b.open();
+      const b=await L.launch(L.geoOpts({geo:name,name:'drill52-fit-'+name+'-'+uci,store:STORE2}));   /* #555: the ACCEPTED verdict is the alt2 accept */await b.open();
       const r=await drillPlay(b,uci);const v=r.v;const tag=L.GEOS[name].label+' '+kind;
       L.say(!!v&&v.text.length>0,'C7 '+tag+': the graded verdict rendered',v&&v.text);
       L.say(!!v&&v.ch>=v.need,'C7a '+tag+': the box holds ONE FULL LINE of its own type without scrolling (clientHeight '+(v?v.ch:'n/a')+' >= '+(v?v.need:'n/a')+')',v);

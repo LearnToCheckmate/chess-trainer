@@ -51,7 +51,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','_matList','bestLineSay'
   'PNAME','brilGiveTxt','forkTargets','forkTxt','brilCardWhy','uciToMove','moveMotifs','moveGist','sfGradePly','brilliantV1ok','_tallyBucket','_tallySplit','BOOK_CLS','effCls','effLabel','BOOK_BREAKS','bookBreaks','bookSound','gradeHist','START_PLACEMENT','evCacheWhole','regradeGame','moveHits','bestMove','styleBias',
   // #549 item (97): the mistakes-drill grader and its two sentences, so gate 17 and the disagreement measurement of job (106) run the
   // shipped functions (whyShape is the generator the accept sentence reuses).
-  'whyShape','findMoveBySAN','whyBand','DRILL_RANK_DEPTH','_drillRankMax','_drillRank','_drillRankStore','drillRanking','drillRankWarm','DRILL_ACCEPT','gradeDrillMove','drillGradeMsg','drillAcceptMsg','DRILL_GRADE_DEFAULT','DRILL_GRADE',
+  'whyShape','findMoveBySAN','whyBand','DRILL_RANK_DEPTH','_drillRankMax','_drillRank','_drillRankStore','ownRankWarm','DRILL_ACCEPT','drillAcceptMsg',
   // #549 item (35): the brilliancy motif tagger, read by gates/measure-brilliancy-motifs.js and gate 89.
   'BRIL_MOTIF_ORDER','brilBears','brilBetween','brilMotifs','BRIL_LIB_DEFAULT','BRIL_LIB','BRIL_LIB_MAX','BRIL_KIND_NAME','BRIL_KIND_MEANING','_brilKindMemo','brilKind','BRIL_CLASSICS','BRIL_CLASSIC_CARDS','_brilKindsMemo','brilKinds',
   // batch 13 q4: the followed players shelf of the Brilliant library (their cards, the sentence in the third person, the merge), so gate 179 runs the shipped functions (no apostrophe here, gate 79 X1)

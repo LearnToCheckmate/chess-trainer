@@ -3810,25 +3810,13 @@ function _drillRankStore(pos,key,scored){
   _drillRank.set(key,out);
   return out;
 }
-function drillRanking(pos){
-  try{
-    const key=toFEN(pos);
-    const hit=_drillRank.get(key);
-    if(hit)return hit;
-    let scored=null;const _q=QDEPTH;
-    try{QDEPTH=2;scored=rankMoves(pos,DRILL_RANK_DEPTH);}
-    catch(e){scored=null;}
-    finally{QDEPTH=_q;}       /* QDEPTH is module-level and the CPU opponent reads it; never leave it moved */
-    return _drillRankStore(pos,key,scored);
-  }catch(e){return null;}
-}
 /* THE RANKING IS WARMED WHILE THE PLAYER LOOKS AT THE CARD, one move per task, because measured in node on this
    container it costs 0.35s to 1.2s for the whole position (gate 50's opening card, 41 legal moves, is the 1.2s) and on
    a phone that is a visible freeze on the first wrong try. Each step is EXACTLY rankMoves' own term for one move -
    minimax(makeFast(pos,m),DRILL_RANK_DEPTH-1,...) in getLegal order, sorted the same way - so the warmed ranking and
-   the synchronous one are the same instrument and agree to the centipawn (gate 17 A2d asserts it). If the player moves
-   before it finishes, drillRanking computes it in one go, as before. `cancel` stops a warm whose card has gone. */
-function drillRankWarm(pos,onDone){
+   the synchronous one are the same instrument and agree to the centipawn (gate 17 A2d asserts it). Its one caller since #555 is the
+   scanned-board Best rows' own-engine fallback; `cancel` stops a warm whose position has gone. */
+function ownRankWarm(pos,onDone){
   let stop=false;
   try{
     const key=toFEN(pos);if(_drillRank.has(key)){if(onDone)onDone(_drillRank.get(key));return ()=>{};}
@@ -3846,86 +3834,12 @@ function drillRankWarm(pos,onDone){
   return ()=>{stop=true;};
 }
 const DRILL_ACCEPT=['Brilliant','Best','Excellent'];   /* Kunal's design: accept and reveal at Excellent or better; Good does NOT reveal */
-/* DEAD PATH - DO NOT SWITCH ON [#554, docs/run-answers orchestrator-B15-RULE-50-2026-12-01; jobs/drill-grading-uses-a-shallow-local-search-2026-10-01].
-   The local quick grade - DRILL_GRADE, DRILL_GRADE_DEFAULT, gradeDrillMove, drillRankWarm and the ct_drill_grade switch - FAILED MEASUREMENT
-   (84.8% disagreement with the deep review, below) and must not be switched on, on any device. The drill takes its accepts and bands from
-   the deep review's alt2 stored on the card (see the comment at 'the deep review's, stored on the card at capture'). Deleting this path,
-   with gate 17's drill-grade arithmetic (its control record kept), is its own job for batch 16; it is kept here only until then.
-   #549 item (97) SHIPS SWITCHED OFF, AS job (28) SHIPPED ITS RULE (BRIL_RULE_DEFAULT). Job (106) measured the grader above
-   over 30 of Kunal's games, 132 drill cards (gates/measure-drill-grade-disagreement.js, 13e1513): the depth-3 grade
-   disagrees with the review's label on 112 of 132 (84.8%), and where the trust check passes 38 of 95 moves the deep
-   review called a Mistake or a Blunder grade Excellent or better - so a player trying an equally bad alternative could
-   be told it solves the card. Depth 4 (75.8%) and 5 (76.5%) barely help. That is below the bar to ship on by default
-   without Kunal's word, so DRILL_GRADE_DEFAULT is false: the drill accepts only the stored move and answers anything
-   else with the old "isn't it", card removal unchanged, and the background ranking (drillRankWarm) does not run.
-   ct_drill_grade='1' turns the grader on for one device, exactly as 2f4e07a built it.
-   Amber: flags/amber-549-drill-grade-trust-and-wording (field shipsOff_2026_11_07). */
-const DRILL_GRADE_DEFAULT=false;
-const DRILL_GRADE=(()=>{try{return (typeof localStorage!=='undefined'&&localStorage.getItem('ct_drill_grade')==='1')?true:DRILL_GRADE_DEFAULT;}catch(e){return DRILL_GRADE_DEFAULT;}})();
-function gradeDrillMove(pos,playedMv,bestSan,gameSan){
-  try{
-    if(!pos||!playedMv||!bestSan)return null;
-    const solMv=findMoveBySAN(pos,bestSan);
-    if(!solMv)return null;                        /* stale card: the stored move is not legal here, so no claim */
-    const mover=pos.turn,maxing=(mover==='w');
-    const R=drillRanking(pos);
-    if(!R)return null;                            /* the search failed; grade nothing rather than guess */
-    const san=cleanSAN(toSAN(pos,playedMv,applyMove(pos.board,playedMv)));
-    const vPlay=R.bySan.get(san);
-    if(typeof vPlay!=='number')return null;
-    const vBest=R.best;
-    const loss=Math.max(0,maxing?(vBest-vPlay):(vPlay-vBest));   /* >= 0 by construction: vBest is the max of the same ranking */
-    const ng=makeMove(pos,playedMv);
-    const evA=evalPawns(ng),evB=evalPawns(pos);
-    const isTop=(vPlay===vBest);
-    const _nb=nextBestW(vBest,R.second,isTop);
-    const _g=brilliantGate(pos,playedMv,Math.round(loss),evA,evB,_nb==null?null:Math.max(-99,Math.min(99,_nb/100)));
-    let cls=(_g&&_g.ok)?{label:'Brilliant'}:classifyMove(winDrop(vBest,vPlay,mover),isTop);
-    if(cls.label!=='Brilliant'&&matesMover(vPlay,mover,vBest))cls=mateLadder(evB*100,mover);
-    /* THE BASELINE IS A FORCED MATE FOR THE PLAYER. winPct saturates there, so a slower route that also mates reads a
-       zero drop and would be told "Nothing in the position beats it" while a quicker mate stood on the board. Such a
-       move is accepted (it wins) and capped at Excellent, which names the stored mate as sharper. */
-    const mateBaseline=maxing?(vBest>=90000):(vBest<=-90000);
-    let label=cls.label;
-    if(mateBaseline&&!isTop&&(label==='Best'||label==='Brilliant'))label='Excellent';
-    /* the consequence clause comes from the SEARCHED value (the opponent's reply included), not the static eval of the
-       landing square, which reads a hung rook as "slightly better" before the recapture [#457] */
-    let takenBack=false;
-    try{takenBack=seeSq(ng,playedMv.tr,playedMv.tc,ng.turn)>0;}catch(e){takenBack=false;}
-    /* TRUST, AND IT IS THE ANSWER TO THE SHALLOW SEARCH RATHER THAN A HOPE ABOUT IT. The stored move is the review's
-       depth-16 choice. If THIS ranking does not grade that move Excellent or better, the shallow search disagrees with
-       the deep one about this very position and cannot be trusted to accept anything else in it. Measured before this
-       guard on the benchmark's own card (rn2kb1r/p3qppp/2p2n2/1N2p1B1/2B1P3/1Q6/PPP2PPP/R3K2R b, stored Qb4+): depth 2
-       ranks cxb5 - the move Kunal PLAYED there and the review graded a Mistake - top, and Qb4+ a Mistake, so the drill
-       told him his own mistake was "Best move. Nothing in the position beats it". The same guard refuses the move he
-       played in the game (gameSan): the review's depth-16 grade of that exact move already exists and a depth-2
-       search may not overrule it. An untrusted grade is RETURNED (job (106) measures how often the two searches
-       disagree) but the drill does not act on it: it falls back to the flat string match it always had. */
-    const vSol=R.bySan.get(cleanSAN(toSAN(pos,solMv,applyMove(pos.board,solMv))));
-    const solCls=(typeof vSol==='number')?classify(winDrop(vBest,vSol,mover)).label:null;
-    const gameMove=!!gameSan&&cleanSAN(String(gameSan))===san;
-    const trusted=solCls!=null&&DRILL_ACCEPT.indexOf(solCls)>=0&&!gameMove;
-    return {loss:Math.round(loss),label:label,
-            accept:DRILL_ACCEPT.indexOf(label)>=0,
-            trusted:trusted,solLabel:solCls,gameMove:gameMove,
-            takenBack:takenBack,
-            mateBaseline:mateBaseline,
-            bandAfter:whyBand((maxing?1:-1)*vPlay/100)};
-  }catch(e){return null;}
-}
-/* THE REJECT SENTENCE NAMES THE BAND AND WHERE THE MOVE LEAVES YOU, NEVER THE STORED MOVE: revealing it on a wrong try
-   ends the drill, and Kunal's Good band is explicitly "there is more here, can you find it?". Two different wrong moves
-   read differently because the consequence (or the take-back) is in the sentence, not only the band [R10 item 5;
-   #459 ground 2: the Good band reads bandAfter and takenBack too]. `again` is the second and later wrong try, which
-   keeps the pointer to Show that the flat string always gave then. */
-function drillGradeMsg(played,gr,again){
-  const head=played+': '+gr.label;
-  const tail=again?' Tap 👁 to see the move.':'';
-  if(gr.mateBaseline)return '✗ '+played+': there was a forced mate here, and this leaves you '+gr.bandAfter+'. Try again.'+tail;   /* no band label beside it [#457 ground 4], but the consequence, so 41 wrong moves are not one sentence */
-  if(gr.label==='Good')return '✓ '+head+(gr.takenBack?', but that piece comes straight back.':(': leaves you '+gr.bandAfter+'.'))+' There is more here. Can you find it?'+tail;
-  if(gr.takenBack)return '✗ '+head+': that piece is taken straight back. Try again.'+tail;
-  return '✗ '+head+': leaves you '+gr.bandAfter+'. Try again.'+tail;
-}
+/* #555 B2 (jobs/delete-the-drills-dead-local-quick-grade-path-and-gate-17s-drill-grade-arithmetic-2026-12-01): THE DRILL'S LOCAL QUICK GRADE IS DELETED - its switch, its device override, the
+   grader, its reject sentence and its synchronous ranking (all on main up to #554). It failed measurement (#549 job (106), gates/measure-drill-grade-disagreement.js: the
+   depth-3 grade disagreed with the deep review's label on 112 of 132 drill cards, 84.8%) and shipped off from #549 to #554. The drill
+   takes its accepts and bands from the deep review's alt2 stored on the card. KEPT, because something live still calls it:
+   the background ranking and its store, renamed ownRankWarm here as it no longer serves the drill, which the scanned-board Best rows use as their own-engine fallback when Stockfish answers
+   nothing (search 'stopOwn=ownRankWarm'); drillAcceptMsg, which words an alt2 accept. */
 /* THE ACCEPT SENTENCE (the caller prepends the celebration glyph). It says WHY with the generator the drill's own
    solve already uses (whyShape, #426) and does not write a second one; and it never splices p.explain, which on a
    mine: card was written about the stored move and the move the player originally played, not the one just found
@@ -4310,7 +4224,7 @@ const BOOK_TABLE=(()=>{try{const v=typeof localStorage!=='undefined'?localStorag
    second move when it is nearly as good") and B10-SHIP-ON (every new feature on, with its own switch): a mistakes-drill card also
    accepts the move the REVIEW ranked second at that position, when the review's own grade of it is Excellent or better (Best or
    Excellent on CLS_BANDS; the review never grades a second line Brilliant). Nothing is re-searched: the move and its grade are
-   the deep review's, stored on the card at capture (m.alt2). DRILL_GRADE, the quick depth-3 grade, stays OFF. Cards captured
+   the deep review's, stored on the card at capture (m.alt2). The quick depth-3 grade stayed OFF and is deleted since #555. Cards captured
    before this build carry no alt2 and keep accepting the stored move alone. ct_review_two='0' turns it off for one device. */
 const REVIEW_TWO_DEFAULT=1;
 const REVIEW_TWO=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_review_two'):null;return v==='1'?1:v==='0'?0:REVIEW_TWO_DEFAULT;}catch(e){return REVIEW_TWO_DEFAULT;}})();
@@ -7396,7 +7310,6 @@ function AppMain(){
      card without ever having played the move they missed. A ref, not state, because the effect reads it in the tick it
      is set. */
   const drillGradedAcceptRef=useRef(false);
-  const drillWarmRef=useRef(null);   /* #549 item (97): cancels the previous card's background ranking (drillRankWarm) */
   /* #475 THE PLAYABLE ROWS OF THE QUEUE, COMPUTED ONCE PER DRILL, AND THE PLAYER'S POSITION WITHIN THEM.
      THIS IS THE FIX FOR FOUR SEPARATE FINDINGS AND IT IS ONE MECHANISM, which is why it replaced the index
      arithmetic rather than patching it [R09: when findings share a cause, the cause is the finding].
@@ -8894,7 +8807,7 @@ function AppMain(){
     if(scanGame.kind==='play'&&game.turn!==pColor){setScanBest({fen:null,rows:[],wait:true});return;}
     const fen=toFEN(game),sgn=game.turn==='w'?1:-1;let gone=false,stopOwn=null;
     setScanBest({fen:null,rows:[],wait:true});
-    const own=()=>{stopOwn=drillRankWarm(game,(R)=>{if(gone||!R)return;const maxing=game.turn==='w';
+    const own=()=>{stopOwn=ownRankWarm(game,(R)=>{if(gone||!R)return;const maxing=game.turn==='w';
       const rows=[...R.bySan.entries()].sort((a,b)=>maxing?b[1]-a[1]:a[1]-b[1]).slice(0,3).map(x=>({san:x[0],cp:Math.abs(x[1])>90000?null:x[1],mate:Math.abs(x[1])>90000?(x[1]>0?1:-1):null,rough:Math.abs(x[1])>90000}));
       setScanBest({fen,rows,src:'own'});});};
     if(!scanBestEngRef.current)scanBestEngRef.current=makeScanBest();
@@ -10496,31 +10409,24 @@ function AppMain(){
       const ng=makeMove(g,mv);const isMate=getStatus(ng)==='checkmate';
       if(p.mine)setDrillAfter({fen:toFEN(ng)});   /* #553: the drill bar's 'after', right or wrong */
       const matchesLine=cleanSAN(played)===cleanSAN(p.sol[step]);
-      /* #549 item (97), jobs/drill-accepts-one-move-only: a MISTAKES-drill card grades the move played instead of
-         string-matching it (gradeDrillMove, module level). THE SCOPE IS THE LEAK GUARD THE JOB ASKS FOR: p.mine cards
-         only (puzzleFromMistake is the one place that sets it; every lichess: puzzle and the local pack leave it
-         undefined, and there one intended line IS correct), the mistakes drill only (never the brilliant re-find,
-         where the stored move is the player's own brilliancy), single-move solutions, first step. The learn-practice
-         comparison further down is the other caller of this string match and is LEFT ALONE: an opening line has one
-         correct move by definition [classSwept: 2 found, 1 changed, 1 left]. A null grade (failed search, stale
-         card) falls back to the flat string match below, unchanged. */
-      const grade=(DRILL_GRADE&&!matchesLine&&!isMate&&p.mine&&!p.brill&&drillKindRef.current==='mistake'&&p.sol.length===1&&step===0)?gradeDrillMove(g,mv,p.sol[0],p.gameSan):null;
-      const graded=!!(grade&&grade.trusted);
+      /* #555 B2 (jobs/delete-the-drills-dead-local-quick-grade-path-and-gate-17s-drill-grade-arithmetic-2026-12-01): the local quick grade that stood here (#549 item (97), its switch and grader, shipped
+         off since #549 after 84.8% disagreement with the deep review) is deleted. A drill card accepts its stored line, a mate, or the
+         review's own second move (alt2, below); anything else gets the flat answer it always had. */
       /* #550 item (51): the review's second move, when the review rated it Excellent or better (REVIEW_TWO). Same scope as the grade:
          own-game mistakes cards only, first step of a one-move solution; a Lichess puzzle carries no alt2, so it still rejects any
          move it does not store (TC-R160's C6 sibling, gate 18). Accepted as the grade's accept is: the card is KEPT, so the review's
          first choice can still be found, and the message names it. */
       const matchesAlt2=!!(REVIEW_TWO&&!matchesLine&&!isMate&&p.mine&&!p.brill&&p.alt2&&p.alt2.san&&drillKindRef.current==='mistake'&&p.sol.length===1&&step===0&&cleanSAN(played)===cleanSAN(p.alt2.san));
-      const grade2=matchesAlt2?{label:p.alt2.label,accept:true,trusted:true,alt2:true}:grade;
+      const grade2=matchesAlt2?{label:p.alt2.label,accept:true,trusted:true,alt2:true}:null;
       /* #550 chess-correctness CHS-13/CHS-15 (docs/chess-correctness-2026-11-12): a curated or generated puzzle may list, per solver step, moves
          the engine rates as good as the stored one (p.also[step], from the puzzle's also: or the raw row's a:). Playing one FINISHES the puzzle
          as solved - the stored line cannot be continued from a different position - and the message says it works too. Never on a drill card. */
       const matchesAlso=!!(!matchesLine&&!isMate&&!p.mine&&p.also&&Array.isArray(p.also[step])&&p.also[step].some(x=>cleanSAN(x)===cleanSAN(played)));
-      if(isMate||matchesLine||matchesAlt2||matchesAlso||(graded&&grade.accept)){
+      if(isMate||matchesLine||matchesAlt2||matchesAlso){
         setGame(ng);setLastMv(mv);setPuzReveal(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};
         const s=step+1;
         if(isMate||s>=p.sol.length||matchesAlso){
-          drillGradedAcceptRef.current=!!((graded&&grade.accept)||matchesAlt2);   /* #549 item (97), #457 ground 2: set BEFORE setPuzSolved, because the delete effect keys on puzSolved */
+          drillGradedAcceptRef.current=!!matchesAlt2;   /* #549 item (97), #457 ground 2: set BEFORE setPuzSolved, because the delete effect keys on puzSolved */
           setPuzStep(p.sol.length);setPuzSolved(true);setPzBurst(Date.now());setTimeout(()=>setPzBurst(0),1200);
           pzWinRef.current={mv,fen:toFEN(ng)};if(!p.ext&&!pzShownRef.current)playSfx('solved');   /* #554 item 117 (his FB-10 and Q27): the winning move glows and a short sound plays once on a solve; playSfx is silent with sound off in the menu (SFX_ON), and a finish with the answer shown is not a solve */
           const alt=isMate&&!matchesLine;
@@ -10548,7 +10454,7 @@ function AppMain(){
              flags/amber-460-drill-solves-stop-earning-puzzle-xp-and-the-daily-bump. Stores written before
              #460 keep their polluted onlineIds rows and their inflated count; deleting a player's recorded
              numbers is not a build default, so there is deliberately no migration here. */
-          if(p.ext){const _mb=matchesAlt2?drillAcceptMsg(played,grade2,g,mv,p.sol[0],true):(graded&&grade.accept)?drillAcceptMsg(played,grade,g,mv,p.sol[0]):((alt?'Checkmate! That works too! ':'')+((alt&&p.mine)?"That's the move you missed. Well spotted.":(p.explain||'')));   /* #549 item (97): a graded accept names its band and why, and reveals the stored move at Excellent */const _m=_mb?('🎉 '+_mb):'';   // #547 item (110): a brilliancy with no explanation says nothing rather than a bare 🎉
+          if(p.ext){const _mb=matchesAlt2?drillAcceptMsg(played,grade2,g,mv,p.sol[0],true):((alt?'Checkmate! That works too! ':'')+((alt&&p.mine)?"That's the move you missed. Well spotted.":(p.explain||'')));   /* #549 item (97): a graded accept names its band and why, and reveals the stored move at Excellent */const _m=_mb?('🎉 '+_mb):'';   // #547 item (110): a brilliancy with no explanation says nothing rather than a bare 🎉
             /* #475 KEYED ON THE QUEUE INDEX, NOT ON THE CARD ID. The id is 'lichess:mine:<fen>', so two queue
                rows in the SAME position shared one key: antagonist B solved row A and row B then arrived
                already solved, with row A's move on the board and row A's sentence under it. A review batch does
@@ -10577,13 +10483,13 @@ function AppMain(){
          rebuild it - which is strictly worse for that player than the defect being fixed. Same predicate,
          sibling site, one pass [R06]. Found by #460's antagonist A at the diff door (its F1). classSwept is
          therefore 2 found / 2 fixed / 0 left, and the earlier figure of 1/1/0 is WITHDRAWN. */
-      }else{if(!p.mine)pzBreakStreak();pzWrongRef.current++;const _old=graded?drillGradeMsg(played,grade,pzWrongRef.current>=2):pzWrongRef.current>=2?('✗ '+played+(vp.h<820?" isn't it either. Tap 👁 to see the move.":" isn't it either. Tap 👁 Show to see the move.")):('✗ '+played+(vp.h<820?" isn't it. Try again, or tap 💡.":" isn't it. Try again. (Tap 💡 Hint.)")); /* #373 (antagonist X-07): the one-line box on phones clipped the long form mid-sentence */
+      }else{if(!p.mine)pzBreakStreak();pzWrongRef.current++;const _old=pzWrongRef.current>=2?('✗ '+played+(vp.h<820?" isn't it either. Tap 👁 to see the move.":" isn't it either. Tap 👁 Show to see the move.")):('✗ '+played+(vp.h<820?" isn't it. Try again, or tap 💡.":" isn't it. Try again. (Tap 💡 Hint.)")); /* #373 (antagonist X-07): the one-line box on phones clipped the long form mid-sentence */
         /* #550 item (24) say-why: the line names one reason in words where the board proves one (wrongWhy), else where the engine's reply
            proves one (replyWhy: the analysis engine warmed if it is not (ensureAna, 5 s ceiling), asked once for 300ms, and written only if the line has not changed since); no reason leaves _old as it was.
            On Puzzles the row is one line, so the reason stands alone; in a drill the box has room for what to do next. */
-        let _pz2nd=null;/* #550 HEX-T-06: Puzzles' second wrong move names a reason too (the board's, else pzMissNote's) and still points at 👁 */const _tail=(p.mine||(_pz2nd=!graded&&!p.mine&&pzWrongRef.current>=2&&(()=>{let w=null;try{w=wrongWhy(g,mv);}catch(e){}if(w)return w.text;return pzMissNote(p,g,mv);})()))?(pzWrongRef.current>=2?' Tap 👁 to see the move.':' Try again.'):'';const _ww=_pz2nd?{text:_pz2nd}:(graded||(!p.mine&&pzWrongRef.current>=2))?null:(wrongWhy(g,mv)||((p.mine&&!p.brill)?(()=>{try{return missWhy(g,mv,findMoveBySAN(g,p.sol[0]));}catch(e){return null;}})():null));   /* #550 cg7: in the mistakes drill the card's best move gives missWhy a board reading where wrongWhy has none */   /* on Puzzles' one-line row the SECOND wrong move keeps its 'either - tap 👁' line, which says something new (TC-R86); the reason was given once */
+        let _pz2nd=null;/* #550 HEX-T-06: Puzzles' second wrong move names a reason too (the board's, else pzMissNote's) and still points at 👁 */const _tail=(p.mine||(_pz2nd=!p.mine&&pzWrongRef.current>=2&&(()=>{let w=null;try{w=wrongWhy(g,mv);}catch(e){}if(w)return w.text;return pzMissNote(p,g,mv);})()))?(pzWrongRef.current>=2?' Tap 👁 to see the move.':' Try again.'):'';const _ww=_pz2nd?{text:_pz2nd}:(!p.mine&&pzWrongRef.current>=2)?null:(wrongWhy(g,mv)||((p.mine&&!p.brill)?(()=>{try{return missWhy(g,mv,findMoveBySAN(g,p.sol[0]));}catch(e){return null;}})():null));   /* #550 cg7: in the mistakes drill the card's best move gives missWhy a board reading where wrongWhy has none */   /* on Puzzles' one-line row the SECOND wrong move keeps its 'either - tap 👁' line, which says something new (TC-R86); the reason was given once */
         setPuzMsg(_ww?('✗ '+played+' '+_ww.text+'.'+_tail):_old);
-        if(!graded&&!_ww&&!(!p.mine&&pzWrongRef.current>=2)){let _sc=null,_sb=null;ensureAna(50).then(ok=>ok?sfBestLine(toFEN(ng),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sc=x;}):null).then(async pv=>{const r=pv&&pv[0]&&uciToMove(ng,pv[0]);if(!r)return;
+        if(!_ww&&!(!p.mine&&pzWrongRef.current>=2)){let _sc=null,_sb=null;ensureAna(50).then(ok=>ok?sfBestLine(toFEN(ng),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sc=x;}):null).then(async pv=>{const r=pv&&pv[0]&&uciToMove(ng,pv[0]);if(!r)return;
           /* #550 HEX-T-03: in the drill, a second 300ms search on the card's own position (before the wrong move) gives replyWhy the mover's
              baseline, so a slide from winning to level is named; its score is from the mover's side (the side to move there). */
           let _base=null;if(p.mine){try{await sfBestLine(toFEN(g),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sb=x;});}catch(e){_sb=null;}if(_sb)_base=(_sb.mate!=null)?(_sb.mate>0?99:-99):(typeof _sb.cp==='number'?_sb.cp/100:null);}
@@ -11918,7 +11824,7 @@ function AppMain(){
     const ks=Object.keys(all).filter(x=>x!==k).sort((a,b)=>(all[a].at||0)-(all[b].at||0));while(ks.length+1>ANA_PART_MAX)delete all[ks.shift()];
     localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
   const anaPartDrop=(k)=>{try{const all=anaPartAll();if(!all[k])return;delete all[k];localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
-  const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}setGame(obj.pos);setLastMv(obj.last||null);setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);{const _k='ext:'+toFEN(obj.pos);pzShownRef.current=!!(pzShownRef.current&&pzKeyRef.current===_k);pzKeyRef.current=_k;}setPuzSide(obj.pos.turn);setCurPuz(obj);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');repaint();try{if(drillWarmRef.current)drillWarmRef.current();drillWarmRef.current=(DRILL_GRADE&&obj.mine&&!obj.brill&&drillKindRef.current==='mistake')?drillRankWarm(obj.pos):null;}catch(e){}/* #549 item (97): rank this card's moves while the player looks at it */return true;};
+  const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}setGame(obj.pos);setLastMv(obj.last||null);setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);{const _k='ext:'+toFEN(obj.pos);pzShownRef.current=!!(pzShownRef.current&&pzKeyRef.current===_k);pzKeyRef.current=_k;}setPuzSide(obj.pos.turn);setCurPuz(obj);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');repaint();return true;};
   /* #475 US-R27 clause two: a card the player already solved this session comes back SOLVED instead of
      asking again. Without it a Prev that re-asks satisfies the first half of the clause and still throws
      away the work he went back to look at, which is the thing he actually asked for twice.
