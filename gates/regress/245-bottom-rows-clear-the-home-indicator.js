@@ -21,10 +21,11 @@
 //  TC-R447 the board is no smaller than before the fix: 375.03 wide upright (within 0.5), 374.95 tall sideways (within 0.5); and Review's Back
 //      and More, drawn 30 tall, still take a tap over at least 44 of height (hit test down their centre line), where they are shown.
 // KNOW ITS LIMIT: Chromium's inset override, not iOS Safari; normal text size; one game per screen. Back and More drawn 30 tall are kept on
-// purpose (the lead's ruling, #553): their tap is 44.5 by this hit test (ct-hitdn, gate 144 TC-R220f), and the 32-tall foot buttons at 320x568
+// purpose UPRIGHT (the lead's ruling, #553; sideways they are drawn 44 since #555 B3, asserted below): their tap is 44.5 by this hit test (ct-hitdn, gate 144 TC-R220f), and the 32-tall foot buttons at 320x568
 // are Kunal's card 74 pick C, so neither is asserted to be drawn 44.
 // ON THE REAL TREE: 29 pass, 0 fail on trial d7d55579e1d3 (worktree commit 807a3a28 on f79d9f5f), 25 Nov 2026, about 70 s.
 // CONTROL-RECORD: f79d9f5f 2026-11-25 total=29 red=6 scope=trial:16842a2d7e5c how=#553 B2 the tree before the fix (no inset under the rows): TC-R446 red in all six states - Play's row ends 793.5 (cpu-m0, cpu-4ply) and 800.5 (pp-1, pp-mate) past 781, Review's 798, sideways rev-fab 370 past 354; TC-R445 and TC-R447 stay green (the board was already 375.03 / 374.95)
+// CONTROL-RECORD: d1891ffb 2026-12-08 total=30 red=1 scope=trial:6872693725cf how=#555 B3, the tree before the sideways corners change (Back and More drawn 30 in the rail's 44.4 bar): the new TC-R447 'sideways, Back and More are drawn at least 44 tall' red (rev-back 30, rev-more 30, tap 44.5 each); the fix 30/0 (trial fd0a364668ad), board 374.95 tall sideways and 375.03 wide upright, unchanged
 const L=require('../lib');const RV=require('../drive/review');const P=require('../drive/play');
 const APP=Object.assign({},L.HOME_SCREEN_APP,{store:Object.assign({ct_pool:'3'},L.HOME_SCREEN_APP.store)});
 const SIDE={geo:{w:812,h:375,safe:'',label:'812x375 on a 375x812 screen, insets 0/21, 59 each side'},screen:{w:375,h:812},store:{ct_pool:'3',ct_fullh:'1'}};
@@ -64,6 +65,9 @@ L.run(async()=>{
     if(want.boardW)L.say(!!m.board&&m.board.w>=want.boardW-0.5,'TC-R447 '+tag+': the board is '+(m.board&&m.board.w)+' wide, no smaller than '+want.boardW,m.board);
     if(want.boardH)L.say(!!m.board&&m.board.h>=want.boardH-0.5,'TC-R447 '+tag+': the board is '+(m.board&&m.board.h)+' tall, no smaller than '+want.boardH,m.board);
     if(st.startsWith('rev-')){L.say(m.taps.length===2,'TC-R447 '+tag+' DENOMINATOR: Back and More are shown ('+m.taps.length+' of 2)',m.taps);
-      L.say(m.taps.length===2&&m.taps.every(x=>x.tap>=44),'TC-R447 '+tag+': Back and More take a tap over at least 44 of height ('+m.taps.map(x=>x.ct+' drawn '+x.h+', tap '+x.tap).join('; ')+')',m.taps);}
+      L.say(m.taps.length===2&&m.taps.every(x=>x.tap>=44),'TC-R447 '+tag+': Back and More take a tap over at least 44 of height ('+m.taps.map(x=>x.ct+' drawn '+x.h+', tap '+x.tap).join('; ')+')',m.taps);
+      /* #555 B3 [jobs/landscape-review-controls-cross-the-bottom-inset-and-two-buttons-are-30-tall-2026-11-23]: SIDEWAYS they are DRAWN 44 tall, not
+         only tapped over 44: the bar is in the rail beside a board sized by the height, so the full button costs the board nothing (board line above) */
+      if(want.lr!=null)L.say(m.taps.length===2&&m.taps.every(x=>x.h>=44),'TC-R447 '+tag+': sideways, Back and More are drawn at least 44 tall ('+m.taps.map(x=>x.ct+' '+x.h).join('; ')+')',m.taps);}
     L.say(b.errs.length===0,'TC-R445 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
 },'245-bottom-rows-clear-the-home-indicator');
