@@ -9,8 +9,8 @@
 // the screen reading 'the old d4 is...' and 'more'. This gate reads the SPAN: at move 1 with hints on and after every own move of the line
 // (e4, Nf3, Bc4, c3), the hint span is not clamped (scrollHeight <= clientHeight + 1), every line box of its words lies inside the span's
 // own painted box AND inside the note's visible box, and the board has not moved.
-// WHAT IT READS: the bundle under test (CT_APP), Italian Game practice (drive/lesson practice-m0), Hints tapped on, at kunal761 and se
-// (320x568; CT_G214_GEOS overrides, comma list).
+// WHAT IT READS: the bundle under test (CT_APP), Italian Game practice (drive/lesson practice-m0), Hints tapped on, at kunal761, short375
+// (375x568) and se (320x568; CT_G214_GEOS overrides, comma list).
 //  TC-R346 PRECONDITION each state was reached: the hint words are on screen and are the lesson's note for the NEXT own move.
 //  TC-R346 the hint is whole: not clamped, every word line inside the span and the note box as they show. At move 1 only, the hints-on
 //          warning keeps its line (painted inside the box) and the hint may instead be clamped at exactly two lines with the more chip up
@@ -19,8 +19,14 @@
 //          or the more chip is up (the confirm is one tap away).
 // CONTROL-RECORD: c96d84c5 2026-11-24 total=43 red=4 scope=trial:3284aff7b649 how=#553 B1, the tree before the fix (hint clamped at two lines) - TC-R346 'the hint is read whole' red at kunal761 after c3 (scrollHeight 57 against 38) and at se after Nf3, Bc4 and c3; on the fix cd23a620459f 43/0
 // CONTROL-RECORD: 89b7c024 2026-12-01 total=45 red=2 scope=trial:64398675c0fd how=#554 B2 jobs/gate-214-certifies-the-hints-on-warning-painted-while-only-its-first-line-rect-is-checked-2026-11-27, the prompt's line clamp removed (display block, no -webkit-line-clamp): the warning wraps to three lines, one inside the note box, no ellipsis - the new TC-R346 every-line-rect line red at kunal761 and se (1 of 3 rects inside, clamp none); the old first-line line stays green there, which is the blind spot; the real code passes both geometries (pairs real run d594efe9a22b, 13 of 13 TC-R346 lines at each)
+// CONTROL-RECORD: 5d38d47c 2026-12-08 total=67 red=3 scope=trial:a4194ee881b4 how=#555 B3, short375 a default geometry: the prompt's line clamp removed (breaks/g214-prompt-unclamped.diff) - the every-line-rect line red at kunal761, short375 and se (1 of 3 rects inside, no clamp); the fix 67/0 at the three (trial 6872693725cf), 59 s
 const L=require('../lib');const D=require('../drive/lesson');
-const GEOS=(process.env.CT_G214_GEOS||'kunal761,se').split(',').filter(Boolean);
+/* #555 B3 [jobs/gate-214-certifies-the-hints-on-warning-painted-while-only-its-first-line-rect-is-checked-2026-11-27, the 4 Dec read's gap: the
+   close condition names kunal761 AND short375, and the suite ran short375 only by this override]. short375 (375x568) is a default geometry now:
+   on 5d38d47c's tree (trial 6872693725cf) the warning's first line is on the prompt's line inside the note box there (rects 473-489 x2 in a box
+   433.9-491.3; the rest cut by the prompt's one-line clamp), so the first-line line that was red at #554 (66/1, the note above the board) is
+   green - 67/0 over kunal761, short375 and se. */
+const GEOS=(process.env.CT_G214_GEOS||'kunal761,short375,se').split(',').filter(Boolean);
 const OWN=[['e2','e4'],['g1','f3'],['f1','c4'],['c2','c3']];
 L.run(async()=>{
   for(const geo of GEOS){
