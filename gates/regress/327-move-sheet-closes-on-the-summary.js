@@ -1,5 +1,5 @@
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3]: launches below force ct_pool 3 (the worker-pool path); the single-worker fallback is not what this gate is about - the sheet's open flag is plain React state on both.
-// gates/regress/951-move-sheet-closes-on-the-summary.js - LEAVING THE MOVE SCREEN CLOSES ITS "MORE ABOUT THIS MOVE" SHEET.
+// gates/regress/327-move-sheet-closes-on-the-summary.js - LEAVING THE MOVE SCREEN CLOSES ITS "MORE ABOUT THIS MOVE" SHEET.
 // #555 B3, jobs/the-move-sheet-stays-open-over-the-review-summary-2026-12-04. His screenshot, 7:46am Fri 4 Dec 2026: the sheet from the move
 // screen ("Your opponent's mistake ... Tap to close.", data-ct rev-why-sheet, zIndex 9990) sat over the review summary (rev-summary, zIndex 500)
 // after he went back to it, because the flag that opens it was only reset when the ply or the review changed.
@@ -15,7 +15,7 @@ const R=require('../drive/review');
 const GEO={kunal761:{geo:'kunal761',tag:'kunal761'},se:{geo:'se',tag:'320x568'},land:{geo:{w:761,h:375,safe:'',label:'761x375'},tag:'761x375'}};
 const vis=(b,sel)=>b.page.locator(sel).last().isVisible().catch(()=>false);
 async function one(G){
-  const tag=G.tag;const b=await L.launch({geo:L.geoKey(G.geo),name:'g951-'+tag,store:{ct_pool:'3'}});await b.open();
+  const tag=G.tag;const b=await L.launch({geo:L.geoKey(G.geo),name:'g327-'+tag,store:{ct_pool:'3'}});await b.open();
   let ok=true;try{R.shareAnalysis(true);await R.importPgn(b,R.PGN_OPERA,300000);await R.startReview(b);}catch(e){ok=false;}
   let ply=-1;
   if(ok){
@@ -44,4 +44,4 @@ async function one(G){
   L.say(b.errs.length===0,tag+' TC-951f : no console errors',{errs:b.errs.slice(0,2)});
   await b.close();
 }
-L.run(async()=>{const geos=(process.env.CT_951_GEOS||'kunal761,se,land').split(',');for(const g of geos){const G=GEO[g];if(!G)throw new Error('unknown geometry '+g);await one(G);}},'951-move-sheet-closes-on-the-summary');
+L.run(async()=>{const geos=(process.env.CT_951_GEOS||'kunal761,se,land').split(',');for(const g of geos){const G=GEO[g];if(!G)throw new Error('unknown geometry '+g);await one(G);}},'327-move-sheet-closes-on-the-summary');

@@ -194,3 +194,4 @@
 256	255	raise	2026-12-08	555	build__1796689671409	#555 B1: gate 322, rev-cmp at a forced mate prints the second line s own value (jobs/review-mate-label-not-plus9-9), TC-R09e a-e	-	ebc68e08cd4f
 257	256	raise	2026-12-08	555	build__1796689671409	#555 B2: gate 323, a drill card keeps its engine lines and its why and verdict agree with them (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04 part 9), TC-R576a-d	-	eed607f40e6f
 260	257	raise	2026-12-08	555	build__1796689671409	#555 merge: gates 324 (the move sheet close X on its header line), 325 (the move strip moves take a 44 tap), 326 (the Tactics motif picker, AUD-L04) from seats B3 and B1	-	cc2cfdf51b98
+261	260	raise	2026-12-08	555	build__1796689671409	#555 B3: gate 327, leaving the move screen closes the move sheet and the grade sheet (jobs/the-move-sheet-stays-open-over-the-review-summary-2026-12-04), TC-951a-e	-	089977ea76d9
