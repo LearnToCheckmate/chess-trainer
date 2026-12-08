@@ -1,0 +1,366 @@
+# #555 B2 STEP 7 - THE BRILLIANT LABEL AGAINST THE ENGINE LINE, AND QUESTION 117 (B15-Q20) OPTION BY OPTION | working tree chess.jsx 8ed8e96b7f14 | variants D 8ed8e96b7f14, A ed20e0f6ecba, C d052d3f750bc | engine stockfish-18-lite-single depth 16 MultiPV 2
+# (i) near-best: the engine's first move, or lossWin < 3.6754; (ii) the sacrifice shows in the engine line: the move and the engine's line after it leave the mover 2 or more down when it settles, or mate after being 2 or more down.
+# his 196 games: 594 candidate plies
+
+## THE COUNTS (42 saved reviews: chess.com 33 Brilliants)
+option | his 196 games: fires | 42 reviews: chess.com hits, extras | WITH STEP 7 AS WRITTEN (not won back): fires | hits, extras | STEP 7 READ LOOSELY (given up at some point of the line): fires | hits, extras
+D | 125 | 33, 16 | 19 | 4, 2 | 52 | 13, 3
+A | 106 | 33, 9 | 19 | 4, 2 | 52 | 13, 3
+C | 96 | 33, 7 | 11 | 4, 0 | 43 | 13, 1
+
+## OPTION A AGAINST TODAY (D), without step 7: drops 19, adds 0
+  DROPS 173897575624 Kunal2023-mahmoudkamel77 22.f3 [chess.com Inaccuracy]  lossWin 5.31 | engine line after it: g4e3 e1e3 f4e3 g3e2 b7b6 e2g1 h2e5 f8e7 | mover net -2, lowest -2 (given up along the way: kept by the loose reading)
+  DROPS 174037540186 ooelon-Kunal2023 11...Nb3 [chess.com Inaccuracy]  lossWin 4.32 | engine line after it: d1f1 b3a1 f7h8 a1c2 b1c3 d7d6 c3b5 c5f2 | mover net 0, lowest 0
+  DROPS 174037540186 ooelon-Kunal2023 13.Qf3 [chess.com Good]  lossWin 6.12 | engine line after it: d7d6 c2c3 c5f2 f3f2 h4h5 d3d4 f8f7 b3f7 | mover net 0, lowest 0
+  DROPS 174331795882 Kunal2023-KyokaSuigetsu_0 38...Kb5 [chess.com Inaccuracy]  lossWin 6.82 | engine line after it: f3e4 b5c4 e4e3 a2c3 e3d2 c3e4 d2e2 c4d5 | mover net -3, lowest -3 (given up along the way: kept by the loose reading)
+  DROPS 174386847848 Kunal2023-madefrom_WAR 17.Bxh7+ [chess.com Good]  lossWin 4.86 | engine line after it: g8h8 f2f4 e5c3 c2c3 h5h7 e1e3 h8g8 e3g3 | mover net 1, lowest 0
+  DROPS 184628225358 abdallah050195-Kunal2023 10...Nxe5 [chess.com Good]  lossWin 4.22 | engine line after it: b2b4 e5f3 d1f3 c5b6 a2a4 g6g5 a4a5 b6a5 | mover net 1, lowest 0
+  DROPS 184924183572 Kunal2023-plevalevente 14...a6 [chess.com Inaccuracy]  lossWin 7.08 | engine line after it: b5e2 e3c4 e2h5 g7g6 h5h6 f7f6 b3c5 f6e5 | mover net 0, lowest 0
+  (and 12 in games with no saved review)
+
+## OPTION C AGAINST TODAY (D), without step 7: drops 29, adds 0
+  DROPS 173897575624 Kunal2023-mahmoudkamel77 22.f3 [chess.com Inaccuracy]  lossWin 5.31 | engine line after it: g4e3 e1e3 f4e3 g3e2 b7b6 e2g1 h2e5 f8e7 | mover net -2, lowest -2 (given up along the way: kept by the loose reading)
+  DROPS 174037540186 ooelon-Kunal2023 11...Nb3 [chess.com Inaccuracy]  lossWin 4.32 | engine line after it: d1f1 b3a1 f7h8 a1c2 b1c3 d7d6 c3b5 c5f2 | mover net 0, lowest 0
+  DROPS 174037540186 ooelon-Kunal2023 13.Qf3 [chess.com Good]  lossWin 6.12 | engine line after it: d7d6 c2c3 c5f2 f3f2 h4h5 d3d4 f8f7 b3f7 | mover net 0, lowest 0
+  DROPS 174331795882 Kunal2023-KyokaSuigetsu_0 38...Kb5 [chess.com Inaccuracy]  lossWin 6.82 | engine line after it: f3e4 b5c4 e4e3 a2c3 e3d2 c3e4 d2e2 c4d5 | mover net -3, lowest -3 (given up along the way: kept by the loose reading)
+  DROPS 174386847848 Kunal2023-madefrom_WAR 17.Bxh7+ [chess.com Good]  lossWin 4.86 | engine line after it: g8h8 f2f4 e5c3 c2c3 h5h7 e1e3 h8g8 e3g3 | mover net 1, lowest 0
+  DROPS 184628225358 abdallah050195-Kunal2023 10...Nxe5 [chess.com Good]  lossWin 4.22 | engine line after it: b2b4 e5f3 d1f3 c5b6 a2a4 g6g5 a4a5 b6a5 | mover net 1, lowest 0
+  DROPS 184869895938 Valdnei-CS-Kunal2023 24...Qxf1+ [chess.com Great]  lossWin 0 (best) | engine line after it: d1f1 f8f1 | mover net 1, lowest -4 mate (given up along the way: kept by the loose reading)
+  DROPS 184924183572 Kunal2023-plevalevente 14...a6 [chess.com Inaccuracy]  lossWin 7.08 | engine line after it: b5e2 e3c4 e2h5 g7g6 h5h6 f7f6 b3c5 f6e5 | mover net 0, lowest 0
+  DROPS 186035936376 Kunal2023-MKarthill 18.Bxg7+ [chess.com Excellent]  lossWin 0 (best) | engine line after it: h8g7 c2c3 g7h7 f1e1 c8f5 e1e3 e8e3 c3e3 | mover net -5, lowest -5 (given up along the way: kept by the loose reading)
+  (and 20 in games with no saved review)
+
+## STEP 7 ON OPTION D: drops 106 of its 125 (19 not near-best, 87 the engine line shows no sacrifice); adds none (it only asks more)
+  NOT NEAR-BEST 173897575624 Kunal2023-mahmoudkamel77 22.f3 [chess.com Inaccuracy]  lossWin 5.31 | engine line after it: g4e3 e1e3 f4e3 g3e2 b7b6 e2g1 h2e5 f8e7 | mover net -2, lowest -2 (given up along the way: kept by the loose reading)
+  NOT NEAR-BEST 174037540186 ooelon-Kunal2023 11...Nb3 [chess.com Inaccuracy]  lossWin 4.32 | engine line after it: d1f1 b3a1 f7h8 a1c2 b1c3 d7d6 c3b5 c5f2 | mover net 0, lowest 0
+  NOT NEAR-BEST 174037540186 ooelon-Kunal2023 13.Qf3 [chess.com Good]  lossWin 6.12 | engine line after it: d7d6 c2c3 c5f2 f3f2 h4h5 d3d4 f8f7 b3f7 | mover net 0, lowest 0
+  NOT NEAR-BEST 174331795882 Kunal2023-KyokaSuigetsu_0 38...Kb5 [chess.com Inaccuracy]  lossWin 6.82 | engine line after it: f3e4 b5c4 e4e3 a2c3 e3d2 c3e4 d2e2 c4d5 | mover net -3, lowest -3 (given up along the way: kept by the loose reading)
+  NOT NEAR-BEST 174386847848 Kunal2023-madefrom_WAR 17.Bxh7+ [chess.com Good]  lossWin 4.86 | engine line after it: g8h8 f2f4 e5c3 c2c3 h5h7 e1e3 h8g8 e3g3 | mover net 1, lowest 0
+  NOT NEAR-BEST 184628225358 abdallah050195-Kunal2023 10...Nxe5 [chess.com Good]  lossWin 4.22 | engine line after it: b2b4 e5f3 d1f3 c5b6 a2a4 g6g5 a4a5 b6a5 | mover net 1, lowest 0
+  NOT NEAR-BEST 184924183572 Kunal2023-plevalevente 14...a6 [chess.com Inaccuracy]  lossWin 7.08 | engine line after it: b5e2 e3c4 e2h5 g7g6 h5h6 f7f6 b3c5 f6e5 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 1035761290 kvigchess-Kunal2023 15.Qf6 [chess.com Excellent]  lossWin 0 (best) | engine line after it: e7f5 f6d8 f8d8 d3e2 f5h6 f3d2 f7f5 b2b3 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 1035761290 kvigchess-Kunal2023 15...Nf5 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f6d8 f8d8 d3e2 f5h6 b2b3 c8d7 b3c4 b6a4 | mover net 1, lowest -9 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 1035761290 kvigchess-Kunal2023 30.Nxe5 [chess.com Inaccuracy]  lossWin 0 | engine line after it: d7e7 e4e3 c5a4 e3a3 e7e5 a3a4 g8f8 g2g4 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 173862905524 Kunal2023-SacredGrain2179 11.Qe4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f7f6 e4h7 g8f7 d3g6 f7e6 g6f5 e6f7 h7g6 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 173897575624 Kunal2023-mahmoudkamel77 30.Rae1 [chess.com Brilliant]  lossWin 3.39 | engine line after it: a8c8 c2d2 b7e4 e1e4 c8c4 e4e1 c4c8 b2b3 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 173922815280 Kunal2023-therohitchamoli 34.Rxe4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: h7h6 g3g2 f7f6 e5g3 g6f7 h4h5 a7a5 e4e1 | mover net 3, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 174037540186 ooelon-Kunal2023 7...Nf6 [chess.com Brilliant]  lossWin 0 | engine line after it: b1d2 f6g4 d2f3 g4f2 f3h4 f2d1 g1h1 d1f2 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 174037540186 ooelon-Kunal2023 15...Rxf7 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: d3d4 f7d7 d4e5 d6e5 c3d5 f2d4 c1f4 e5f4 | mover net 3, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 174037540186 ooelon-Kunal2023 20.Bxf4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f7e7 f4e3 h4f6 e3b6 f6f3 f1f3 a7b6 e2c3 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 174294340246 Kunal2023-gomdz 14.Bxg5 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f8b8 g5h4 g8g7 f1g3 d6g3 f2g3 b6b5 d2f4 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 174433078044 Kunal2023-gentel1310 15.b5 [chess.com Best]  lossWin 0 | engine line after it: d6c7 c2e4 e7e6 a3f8 d8f8 a5a6 b7b6 d1a4 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 180000436342 edsonsidney1-Kunal2023 10.Kxf2 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g3f1 f2f1 f8e8 e5f3 b7b6 b1c3 c6c5 d1d2 | mover net 1, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 184024052818 Astojke-Kunal2023 19...Bxh3 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f3h2 h3d7 c3c4 c7c6 f1e1 c8c7 a1c1 a8c8 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 184222697658 tolleredgnget-Kunal2023 22...Qxc3 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: a1e1 d8e8 g1g2 c3b4 f4c4 c7c6 f2f4 b7b5 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 184267782076 Kunal2023-Bloodyfloor 25.Bxg6 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: h3e3 g1h1 e3h6 h1g1 f6f5 g6f5 g8h8 b1d3 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 184628225358 abdallah050195-Kunal2023 14...Rxf4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g2g3 f4f7 d7c5 g5c5 d1d4 c5c6 a1d1 a8f8 | mover net 3, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 184628225358 abdallah050195-Kunal2023 18.Nf6+ [chess.com Brilliant]  lossWin 0.78 | engine line after it: g7f6 d3d8 g8g7 d8d7 g7h6 f1e1 f3c6 d7d3 | mover net 2, lowest -3 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 184628225358 abdallah050195-Kunal2023 22...Qh3 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: d7h7 h6h7 e5e7 c5e7 c2c3 h3g2 | mover net 13, lowest -1 mate
+  NO SACRIFICE IN THE ENGINE LINE 184677084648 Kunal2023-ChessWizardMichel 8...Nxg4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: h3g4 h5g4 b1d2 e4f3 e3e4 h7h5 d2f1 g7g6 | mover net 2, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 184766858946 Kunal2023-homfran 19.Nf1 [chess.com Brilliant]  lossWin 3.4 | engine line after it: b8d7 h5h3 a6a5 c1h6 f8e8 b4a5 a8a5 a1b1 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 184924183572 Kunal2023-plevalevente 18.Bxh6 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g7g6 h4g4 b7b5 a1f1 b8b6 h5g5 b5b4 b3c5 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 185163502752 Kunal2023-ZvhnHsJ 18.Rxe4 [chess.com Brilliant]  lossWin 2.27 | engine line after it: d5e4 d3e4 c7c6 a4a5 e8f8 c3c4 d7e7 a1b1 | mover net -1, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 185267153616 Kunal2023-chesssqueen87237 25.Bxg6+ [chess.com Brilliant]  lossWin 0 (best) | engine line after it: h7h8 d4d5 c8c3 c2c3 h5g7 g1g4 f7g6 g4f4 | mover net 3, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 185328827408 Kunal2023-korbanbann3d 25.Nxf7 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g7f7 h4h6 f7g8 e5e6 d7e8 e2f3 c6e7 h3h4 | mover net 1, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 185328827408 Kunal2023-korbanbann3d 30.Qf6+ [chess.com Excellent]  lossWin 2 | engine line after it: g7h6 f6e6 c6a7 a1b1 a7b5 e6c6 b5c3 c1c3 | mover net 0, lowest -3 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 185445195262 Kunal2023-Vidarigi 14...Bxg3 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f2g3 c7g3 e1e2 a7a6 b5d3 b7c6 a4c6 a8c8 | mover net -1, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 185721181566 MMStar2207-Kunal2023 7...Nf6 [chess.com Brilliant]  lossWin 0 | engine line after it: b1d2 f6g4 d2f3 g4f2 f3h4 f2d1 g1h1 d1f2 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 185887758904 koup09-Kunal2023 6...Bxf2+ [chess.com Brilliant]  lossWin 0 (best) | engine line after it: e1f2 d8d1 g5d2 d1c2 b1c3 c6e7 e2e4 e8g8 | mover net 9, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 185887758904 koup09-Kunal2023 18...Bd5 [chess.com Best]  lossWin 1.16 | engine line after it: b7a7 a2c2 e7f8 c2d1 f8b4 a5b4 a7d7 d5e6 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 185887758904 koup09-Kunal2023 20...Ra8 [chess.com Excellent]  lossWin 1.05 | engine line after it: a7d7 d5e6 d7b7 e8b8 b7b8 a8b8 d1b1 b8b5 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 185958880758 scowill-Kunal2023 17...Bxh3 [chess.com Best]  lossWin 0 (best) | engine line after it: f2f3 a8e8 g2h3 d7h3 f1f2 e8e5 f2h2 h3e6 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 185958880758 scowill-Kunal2023 18...Bxg2 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f3g5 g2f1 d1f1 d7f5 f2f4 f5f4 f1f4 f8f4 | mover net 3, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 186232561236 gsharenkapov-Kunal2023 15...Nxg4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: b1d2 g4h2 f3h2 h5d1 a1d1 d6g6 g1h1 g6h6 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 186474370120 Kunal2023-WataGwaan76 20.Bxa6 [chess.com Brilliant]  lossWin 2.28 | engine line after it: g8e7 b4b5 g4g3 f2g3 h4g3 h2h3 h8h3 g2h3 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 186474370120 Kunal2023-WataGwaan76 21.g3 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g8e7 a6d3 e7g6 b4b5 c8b8 b5b6 a7c8 f2f4 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 186474370120 Kunal2023-WataGwaan76 29.c6 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g8e7 a3d6 b8a7 a6b7 h8h6 d6c5 a7b8 b7a6 | mover net 0, lowest 0
+  (and in games with no saved review: 12 not near-best, 51 no sacrifice in the line)
+
+## STEP 7 ON OPTION A: drops 87 of its 106 (0 not near-best, 87 the engine line shows no sacrifice); adds none (it only asks more)
+  NO SACRIFICE IN THE ENGINE LINE 1035761290 kvigchess-Kunal2023 15.Qf6 [chess.com Excellent]  lossWin 0 (best) | engine line after it: e7f5 f6d8 f8d8 d3e2 f5h6 f3d2 f7f5 b2b3 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 1035761290 kvigchess-Kunal2023 15...Nf5 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f6d8 f8d8 d3e2 f5h6 b2b3 c8d7 b3c4 b6a4 | mover net 1, lowest -9 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 1035761290 kvigchess-Kunal2023 30.Nxe5 [chess.com Inaccuracy]  lossWin 0 | engine line after it: d7e7 e4e3 c5a4 e3a3 e7e5 a3a4 g8f8 g2g4 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 173862905524 Kunal2023-SacredGrain2179 11.Qe4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f7f6 e4h7 g8f7 d3g6 f7e6 g6f5 e6f7 h7g6 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 173897575624 Kunal2023-mahmoudkamel77 30.Rae1 [chess.com Brilliant]  lossWin 3.39 | engine line after it: a8c8 c2d2 b7e4 e1e4 c8c4 e4e1 c4c8 b2b3 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 173922815280 Kunal2023-therohitchamoli 34.Rxe4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: h7h6 g3g2 f7f6 e5g3 g6f7 h4h5 a7a5 e4e1 | mover net 3, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 174037540186 ooelon-Kunal2023 7...Nf6 [chess.com Brilliant]  lossWin 0 | engine line after it: b1d2 f6g4 d2f3 g4f2 f3h4 f2d1 g1h1 d1f2 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 174037540186 ooelon-Kunal2023 15...Rxf7 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: d3d4 f7d7 d4e5 d6e5 c3d5 f2d4 c1f4 e5f4 | mover net 3, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 174037540186 ooelon-Kunal2023 20.Bxf4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f7e7 f4e3 h4f6 e3b6 f6f3 f1f3 a7b6 e2c3 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 174294340246 Kunal2023-gomdz 14.Bxg5 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f8b8 g5h4 g8g7 f1g3 d6g3 f2g3 b6b5 d2f4 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 174433078044 Kunal2023-gentel1310 15.b5 [chess.com Best]  lossWin 0 | engine line after it: d6c7 c2e4 e7e6 a3f8 d8f8 a5a6 b7b6 d1a4 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 180000436342 edsonsidney1-Kunal2023 10.Kxf2 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g3f1 f2f1 f8e8 e5f3 b7b6 b1c3 c6c5 d1d2 | mover net 1, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 184024052818 Astojke-Kunal2023 19...Bxh3 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f3h2 h3d7 c3c4 c7c6 f1e1 c8c7 a1c1 a8c8 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 184222697658 tolleredgnget-Kunal2023 22...Qxc3 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: a1e1 d8e8 g1g2 c3b4 f4c4 c7c6 f2f4 b7b5 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 184267782076 Kunal2023-Bloodyfloor 25.Bxg6 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: h3e3 g1h1 e3h6 h1g1 f6f5 g6f5 g8h8 b1d3 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 184628225358 abdallah050195-Kunal2023 14...Rxf4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g2g3 f4f7 d7c5 g5c5 d1d4 c5c6 a1d1 a8f8 | mover net 3, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 184628225358 abdallah050195-Kunal2023 18.Nf6+ [chess.com Brilliant]  lossWin 0.78 | engine line after it: g7f6 d3d8 g8g7 d8d7 g7h6 f1e1 f3c6 d7d3 | mover net 2, lowest -3 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 184628225358 abdallah050195-Kunal2023 22...Qh3 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: d7h7 h6h7 e5e7 c5e7 c2c3 h3g2 | mover net 13, lowest -1 mate
+  NO SACRIFICE IN THE ENGINE LINE 184677084648 Kunal2023-ChessWizardMichel 8...Nxg4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: h3g4 h5g4 b1d2 e4f3 e3e4 h7h5 d2f1 g7g6 | mover net 2, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 184766858946 Kunal2023-homfran 19.Nf1 [chess.com Brilliant]  lossWin 3.4 | engine line after it: b8d7 h5h3 a6a5 c1h6 f8e8 b4a5 a8a5 a1b1 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 184924183572 Kunal2023-plevalevente 18.Bxh6 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g7g6 h4g4 b7b5 a1f1 b8b6 h5g5 b5b4 b3c5 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 185163502752 Kunal2023-ZvhnHsJ 18.Rxe4 [chess.com Brilliant]  lossWin 2.27 | engine line after it: d5e4 d3e4 c7c6 a4a5 e8f8 c3c4 d7e7 a1b1 | mover net -1, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 185267153616 Kunal2023-chesssqueen87237 25.Bxg6+ [chess.com Brilliant]  lossWin 0 (best) | engine line after it: h7h8 d4d5 c8c3 c2c3 h5g7 g1g4 f7g6 g4f4 | mover net 3, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 185328827408 Kunal2023-korbanbann3d 25.Nxf7 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g7f7 h4h6 f7g8 e5e6 d7e8 e2f3 c6e7 h3h4 | mover net 1, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 185328827408 Kunal2023-korbanbann3d 30.Qf6+ [chess.com Excellent]  lossWin 2 | engine line after it: g7h6 f6e6 c6a7 a1b1 a7b5 e6c6 b5c3 c1c3 | mover net 0, lowest -3 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 185445195262 Kunal2023-Vidarigi 14...Bxg3 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f2g3 c7g3 e1e2 a7a6 b5d3 b7c6 a4c6 a8c8 | mover net -1, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 185721181566 MMStar2207-Kunal2023 7...Nf6 [chess.com Brilliant]  lossWin 0 | engine line after it: b1d2 f6g4 d2f3 g4f2 f3h4 f2d1 g1h1 d1f2 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 185887758904 koup09-Kunal2023 6...Bxf2+ [chess.com Brilliant]  lossWin 0 (best) | engine line after it: e1f2 d8d1 g5d2 d1c2 b1c3 c6e7 e2e4 e8g8 | mover net 9, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 185887758904 koup09-Kunal2023 18...Bd5 [chess.com Best]  lossWin 1.16 | engine line after it: b7a7 a2c2 e7f8 c2d1 f8b4 a5b4 a7d7 d5e6 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 185887758904 koup09-Kunal2023 20...Ra8 [chess.com Excellent]  lossWin 1.05 | engine line after it: a7d7 d5e6 d7b7 e8b8 b7b8 a8b8 d1b1 b8b5 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 185958880758 scowill-Kunal2023 17...Bxh3 [chess.com Best]  lossWin 0 (best) | engine line after it: f2f3 a8e8 g2h3 d7h3 f1f2 e8e5 f2h2 h3e6 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 185958880758 scowill-Kunal2023 18...Bxg2 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f3g5 g2f1 d1f1 d7f5 f2f4 f5f4 f1f4 f8f4 | mover net 3, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 186232561236 gsharenkapov-Kunal2023 15...Nxg4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: b1d2 g4h2 f3h2 h5d1 a1d1 d6g6 g1h1 g6h6 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 186474370120 Kunal2023-WataGwaan76 20.Bxa6 [chess.com Brilliant]  lossWin 2.28 | engine line after it: g8e7 b4b5 g4g3 f2g3 h4g3 h2h3 h8h3 g2h3 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 186474370120 Kunal2023-WataGwaan76 21.g3 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g8e7 a6d3 e7g6 b4b5 c8b8 b5b6 a7c8 f2f4 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 186474370120 Kunal2023-WataGwaan76 29.c6 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g8e7 a3d6 b8a7 a6b7 h8h6 d6c5 a7b8 b7a6 | mover net 0, lowest 0
+  (and in games with no saved review: 0 not near-best, 51 no sacrifice in the line)
+
+## STEP 7 ON OPTION C: drops 85 of its 96 (0 not near-best, 85 the engine line shows no sacrifice); adds none (it only asks more)
+  NO SACRIFICE IN THE ENGINE LINE 1035761290 kvigchess-Kunal2023 15.Qf6 [chess.com Excellent]  lossWin 0 (best) | engine line after it: e7f5 f6d8 f8d8 d3e2 f5h6 f3d2 f7f5 b2b3 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 1035761290 kvigchess-Kunal2023 15...Nf5 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f6d8 f8d8 d3e2 f5h6 b2b3 c8d7 b3c4 b6a4 | mover net 1, lowest -9 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 1035761290 kvigchess-Kunal2023 30.Nxe5 [chess.com Inaccuracy]  lossWin 0 | engine line after it: d7e7 e4e3 c5a4 e3a3 e7e5 a3a4 g8f8 g2g4 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 173862905524 Kunal2023-SacredGrain2179 11.Qe4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f7f6 e4h7 g8f7 d3g6 f7e6 g6f5 e6f7 h7g6 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 173897575624 Kunal2023-mahmoudkamel77 30.Rae1 [chess.com Brilliant]  lossWin 3.39 | engine line after it: a8c8 c2d2 b7e4 e1e4 c8c4 e4e1 c4c8 b2b3 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 173922815280 Kunal2023-therohitchamoli 34.Rxe4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: h7h6 g3g2 f7f6 e5g3 g6f7 h4h5 a7a5 e4e1 | mover net 3, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 174037540186 ooelon-Kunal2023 7...Nf6 [chess.com Brilliant]  lossWin 0 | engine line after it: b1d2 f6g4 d2f3 g4f2 f3h4 f2d1 g1h1 d1f2 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 174037540186 ooelon-Kunal2023 15...Rxf7 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: d3d4 f7d7 d4e5 d6e5 c3d5 f2d4 c1f4 e5f4 | mover net 3, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 174037540186 ooelon-Kunal2023 20.Bxf4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f7e7 f4e3 h4f6 e3b6 f6f3 f1f3 a7b6 e2c3 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 174294340246 Kunal2023-gomdz 14.Bxg5 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f8b8 g5h4 g8g7 f1g3 d6g3 f2g3 b6b5 d2f4 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 174433078044 Kunal2023-gentel1310 15.b5 [chess.com Best]  lossWin 0 | engine line after it: d6c7 c2e4 e7e6 a3f8 d8f8 a5a6 b7b6 d1a4 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 180000436342 edsonsidney1-Kunal2023 10.Kxf2 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g3f1 f2f1 f8e8 e5f3 b7b6 b1c3 c6c5 d1d2 | mover net 1, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 184024052818 Astojke-Kunal2023 19...Bxh3 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f3h2 h3d7 c3c4 c7c6 f1e1 c8c7 a1c1 a8c8 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 184222697658 tolleredgnget-Kunal2023 22...Qxc3 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: a1e1 d8e8 g1g2 c3b4 f4c4 c7c6 f2f4 b7b5 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 184267782076 Kunal2023-Bloodyfloor 25.Bxg6 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: h3e3 g1h1 e3h6 h1g1 f6f5 g6f5 g8h8 b1d3 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 184628225358 abdallah050195-Kunal2023 14...Rxf4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g2g3 f4f7 d7c5 g5c5 d1d4 c5c6 a1d1 a8f8 | mover net 3, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 184628225358 abdallah050195-Kunal2023 18.Nf6+ [chess.com Brilliant]  lossWin 0.78 | engine line after it: g7f6 d3d8 g8g7 d8d7 g7h6 f1e1 f3c6 d7d3 | mover net 2, lowest -3 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 184628225358 abdallah050195-Kunal2023 22...Qh3 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: d7h7 h6h7 e5e7 c5e7 c2c3 h3g2 | mover net 13, lowest -1 mate
+  NO SACRIFICE IN THE ENGINE LINE 184677084648 Kunal2023-ChessWizardMichel 8...Nxg4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: h3g4 h5g4 b1d2 e4f3 e3e4 h7h5 d2f1 g7g6 | mover net 2, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 184766858946 Kunal2023-homfran 19.Nf1 [chess.com Brilliant]  lossWin 3.4 | engine line after it: b8d7 h5h3 a6a5 c1h6 f8e8 b4a5 a8a5 a1b1 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 184924183572 Kunal2023-plevalevente 18.Bxh6 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g7g6 h4g4 b7b5 a1f1 b8b6 h5g5 b5b4 b3c5 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 185163502752 Kunal2023-ZvhnHsJ 18.Rxe4 [chess.com Brilliant]  lossWin 2.27 | engine line after it: d5e4 d3e4 c7c6 a4a5 e8f8 c3c4 d7e7 a1b1 | mover net -1, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 185267153616 Kunal2023-chesssqueen87237 25.Bxg6+ [chess.com Brilliant]  lossWin 0 (best) | engine line after it: h7h8 d4d5 c8c3 c2c3 h5g7 g1g4 f7g6 g4f4 | mover net 3, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 185328827408 Kunal2023-korbanbann3d 25.Nxf7 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g7f7 h4h6 f7g8 e5e6 d7e8 e2f3 c6e7 h3h4 | mover net 1, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 185328827408 Kunal2023-korbanbann3d 30.Qf6+ [chess.com Excellent]  lossWin 2 | engine line after it: g7h6 f6e6 c6a7 a1b1 a7b5 e6c6 b5c3 c1c3 | mover net 0, lowest -3 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 185445195262 Kunal2023-Vidarigi 14...Bxg3 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f2g3 c7g3 e1e2 a7a6 b5d3 b7c6 a4c6 a8c8 | mover net -1, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 185721181566 MMStar2207-Kunal2023 7...Nf6 [chess.com Brilliant]  lossWin 0 | engine line after it: b1d2 f6g4 d2f3 g4f2 f3h4 f2d1 g1h1 d1f2 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 185887758904 koup09-Kunal2023 6...Bxf2+ [chess.com Brilliant]  lossWin 0 (best) | engine line after it: e1f2 d8d1 g5d2 d1c2 b1c3 c6e7 e2e4 e8g8 | mover net 9, lowest -2 (given up along the way: kept by the loose reading)
+  NO SACRIFICE IN THE ENGINE LINE 185887758904 koup09-Kunal2023 18...Bd5 [chess.com Best]  lossWin 1.16 | engine line after it: b7a7 a2c2 e7f8 c2d1 f8b4 a5b4 a7d7 d5e6 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 185887758904 koup09-Kunal2023 20...Ra8 [chess.com Excellent]  lossWin 1.05 | engine line after it: a7d7 d5e6 d7b7 e8b8 b7b8 a8b8 d1b1 b8b5 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 185958880758 scowill-Kunal2023 17...Bxh3 [chess.com Best]  lossWin 0 (best) | engine line after it: f2f3 a8e8 g2h3 d7h3 f1f2 e8e5 f2h2 h3e6 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 185958880758 scowill-Kunal2023 18...Bxg2 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: f3g5 g2f1 d1f1 d7f5 f2f4 f5f4 f1f4 f8f4 | mover net 3, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 186232561236 gsharenkapov-Kunal2023 15...Nxg4 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: b1d2 g4h2 f3h2 h5d1 a1d1 d6g6 g1h1 g6h6 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 186474370120 Kunal2023-WataGwaan76 20.Bxa6 [chess.com Brilliant]  lossWin 2.28 | engine line after it: g8e7 b4b5 g4g3 f2g3 h4g3 h2h3 h8h3 g2h3 | mover net 1, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 186474370120 Kunal2023-WataGwaan76 21.g3 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g8e7 a6d3 e7g6 b4b5 c8b8 b5b6 a7c8 f2f4 | mover net 0, lowest 0
+  NO SACRIFICE IN THE ENGINE LINE 186474370120 Kunal2023-WataGwaan76 29.c6 [chess.com Brilliant]  lossWin 0 (best) | engine line after it: g8e7 a3d6 b8a7 a6b7 h8h6 d6c5 a7b8 b7a6 | mover net 0, lowest 0
+  (and in games with no saved review: 0 not near-best, 49 no sacrifice in the line)
+
+## THE FAMOUS GAMES (28 classics, graded on their kept numbers; step 7 reads the engine line after each)
+D: 84 Brilliant, with step 7 16
+  STEP 7 DROPS (D) opera 10.Nxb5 | engine line after it: e7b4 b3b4 f8b4 c2c3 c6b5 c4b5 e8e7 c3b4 | mover net 2
+  STEP 7 DROPS (D) legal 5.Nxe5 | engine line after it: d6e5 d1g4 b8c6 d2d3 c6d4 g4d1 h7h5 e1g1 | mover net 1
+  STEP 7 DROPS (D) immortal 10.g4 | engine line after it: g7g6 d1f3 g6f5 g4h5 c6b5 h1g1 g5h4 c1f4 | mover net 0 | not near-best, lossWin 5.74
+  STEP 7 DROPS (D) immortal 11.Rg1 | engine line after it: h7h5 h2h4 g5g6 b5a4 d7d5 c1f4 h5g4 d1e1 | mover net 0
+  STEP 7 DROPS (D) immortal 19.e5 | engine line after it: b2a1 f1e2 c8a6 d5c7 e8d8 c7a6 a1c3 d6c7 | mover net -5 | not near-best, lossWin 7.15
+  STEP 7 DROPS (D) evergreen 18...Rg8 | engine line after it: d3e4 h5h3 g2g3 g8g3 h2g3 h3g3 g1h1 b6f2 | mover net 0
+  STEP 7 DROPS (D) evergreen 20.Rxe7+ | engine line after it: e8d8 e7d7 d8c8 d7d8 c8d8 d3f5 f3d1 a4d1 | mover net 3
+  STEP 7 DROPS (D) reti 8.O-O-O | engine line after it: f8e7 e4f6 e5f6 g1f3 e8g8 d2g5 f6e6 h2h4 | mover net 0
+  STEP 7 DROPS (D) century 11...Na4 | engine line after it: c5a3 a4c3 b2c3 f6e4 g5c1 g4f3 g2f3 e4f6 | mover net 0
+  STEP 7 DROPS (D) century 15...Nxc3 | engine line after it: e7f8 a8e8 f8e7 g4f3 e1g1 f3d1 e7c5 b6d8 | mover net 4
+  STEP 7 DROPS (D) century 17...Be6 | engine line after it: a3c3 b6c5 d4c5 g7c3 c4e6 e8e6 g2g3 b7b5 | mover net 0
+  STEP 7 DROPS (D) gold-coins 19.Rxd5 | engine line after it: c6d4 e2e4 f6f4 e4e5 h7h6 f1e1 c3c2 f2f3 | mover net 1
+  STEP 7 DROPS (D) gold-coins 22...Rxh3 | engine line after it: e5c5 c3b2 g5d2 h3h6 f1d1 d4c6 h2h3 h6g6 | mover net 3
+  STEP 7 DROPS (D) gold-coins 23...Qg3 | engine line after it: g5g3 d4e2 g1h1 e2g3 h1g1 g3e2 g1h1 h3c3 | mover net 0
+  STEP 7 DROPS (D) rubinstein 20...Ng4 | engine line after it: d3e4 g4h2 f1d1 h2f1 e2e1 f1e3 d1d6 e3c4 | mover net 0
+  STEP 7 DROPS (D) rubinstein 21...Qh4 | engine line after it: h2h3 b7e4 e2g4 h4g4 h3g4 e4d3 f1f3 d3c4 | mover net 0 | not near-best, lossWin 7.96
+  STEP 7 DROPS (D) rubinstein 22...Rxc3 | engine line after it: e4b7 c3g3 a1c1 g3e3 e2g2 e3h3 c1c2 g4e3 | mover net 1
+  STEP 7 DROPS (D) rubinstein 23...Rd2 | engine line after it: f1f2 b7e4 e2e4 g4f2 h1g2 f2e4 g2f1 d2f2 | mover net 0
+  STEP 7 DROPS (D) steinitz 21.Ng5+ | engine line after it: f7e8 e1e7 e8f8 e7f7 f8g8 f7g7 g8h8 g7h7 | mover net -1
+  STEP 7 DROPS (D) steinitz 22.Rxe7+ | engine line after it: d7e7 c1c8 a8c8 g4c8 e7d8 c8e6 d8e7 e6g8 | mover net 3
+  STEP 7 DROPS (D) steinitz 24.Rg7+ | engine line after it: d7g7 c1c8 a8c8 g4c8 g7f8 c8f8 g8f8 g5f3 | mover net 0
+  STEP 7 DROPS (D) windmill 23.Nc4 | engine line after it: h6g5 c4d6 f5g6 h5g6 f8g6 d6b7 e8b8 b7c5 | mover net 1
+  STEP 7 DROPS (D) windmill 25.Bf6 | engine line after it: b5h5 g3g7 g8h8 g7f7 h8g8 f7g7 g8h8 g7b7 | mover net 5
+  STEP 7 DROPS (D) adams 18.Qg4 | engine line after it: d7b5 h2h4 e8f8 f3g5 h7h6 g5f7 g8f7 g4e6 | mover net 0
+  STEP 7 DROPS (D) adams 19.Qc4 | engine line after it: b5d7 c4c7 d7b5 e2e8 c8e8 e1e8 b5e8 h2h4 | mover net 0
+  STEP 7 DROPS (D) adams 20.Qc7 | engine line after it: d7b5 e2e8 c8e8 e1e8 b5e8 c7a5 g7g6 h2h3 | mover net 0
+  STEP 7 DROPS (D) adams 21.a4 | engine line after it: b5a4 c7a5 a4d7 e2e8 c8e8 e1e8 d7e8 h2h3 | mover net -1 | not near-best, lossWin 4.5
+  STEP 7 DROPS (D) adams 22.Re4 | engine line after it: f6d4 f3d4 g7g6 e4e8 c8e8 e1e8 a4e8 d4f3 | mover net 0
+  STEP 7 DROPS (D) adams 23.Qxb7 | engine line after it: g7g5 b7b5 e8e4 e1e4 c8c2 b5e8 g8g7 e4e1 | mover net 10
+  STEP 7 DROPS (D) capablanca 29...Qb2 | engine line after it: g2g3 b2e2 g1g2 e2a2 c3c1 f7f6 g2g1 h7h5 | mover net 0
+  STEP 7 DROPS (D) greco 7.Bxh7+ | engine line after it: g8h8 c2c4 d5b4 f3g5 g7g6 a2a3 b7b5 a3b4 | mover net 1
+  STEP 7 DROPS (D) lasker-bauer 15.Bxh7+ | engine line after it: g8h7 e2h5 h7g8 e5g7 g8g7 h5g4 g7h7 f1f3 | mover net -1
+  STEP 7 DROPS (D) paulsen-morphy 6.Nxe5 | engine line after it: f8e8 e5f3 f6e4 c3e4 e8e4 c2c3 d7d5 d2d4 | mover net 1
+  STEP 7 DROPS (D) boden 6.dxe5 | engine line after it: e4f3 e5f6 d8f6 e1g1 b8c6 b1d2 c6e5 d2f3 | mover net 0 | not near-best, lossWin 5.88
+  STEP 7 DROPS (D) fischer-byrne63 15...Nxf2 | engine line after it: g1f2 f6g4 f2g1 g4e3 c2d2 d5d4 e2d4 e3g2 | mover net -1
+  STEP 7 DROPS (D) spassky-bronstein 16.Nxf7 | engine line after it: e2f1r a1f1 d8d5 f7h6 g7h6 c2b3 d5b3 d3b3 | mover net 2
+  STEP 7 DROPS (D) polish-immortal 9...Bxh2+ | engine line after it: g1h2 f6g4 h2g1 d8g5 e2f4 e6e5 f4h3 g5e7 | mover net 1
+  STEP 7 DROPS (D) polish-immortal 13...Bg1 | engine line after it: g5f3 g1e3 f1h1 h5e8 c4c5 b7b6 b2b4 a8b8 | mover net 0
+  STEP 7 DROPS (D) polish-immortal 20...Bg4+ | engine line after it: f3e3 g4d1 f1d1 h2g3 g1f3 f8f4 c4d5 a8e8 | mover net 8
+  STEP 7 DROPS (D) kasparov-topalov 24.Rxd4 | engine line after it: a7b6 b2b4 d6f4 d4f4 f6d5 f4f7 c5b4 a3b4 | mover net 1
+  STEP 7 DROPS (D) kasparov-topalov 28.Qc3 | engine line after it: d6d5 e7a7 a8b7 a7b7 d5c4 c3f6 a4a3 f6a6 | mover net -1
+  STEP 7 DROPS (D) kasparov-topalov 28...Qxd5 | engine line after it: e7a7 a8b7 a7b7 d5c4 c3f6 a4a3 f6a6 a3b4 | mover net 1
+  STEP 7 DROPS (D) kasparov-topalov 30.Rxb7 | engine line after it: d5c4 c3f6 a4a3 f6a6 a3b4 h3d7 d8d7 b7d7 | mover net 7
+  STEP 7 DROPS (D) kasparov-topalov 36.Bf1 | engine line after it: d8d2 f1c4 d2b2 b1b2 b5c4 b7f7 d1d2 f7d7 | mover net 0
+  STEP 7 DROPS (D) kasparov-topalov 37.Rd7 | engine line after it: d2d7 f1c4 b5c4 b2h8 d7d3 h8a1 f7f5 b1b2 | mover net 6
+  STEP 7 DROPS (D) nezhmetdinov 8...Ng4 | engine line after it: d1g4 c6d4 g4h4 d7d6 a1d1 d4b3 a2b3 c8e6 | mover net 0
+  STEP 7 DROPS (D) nezhmetdinov 12...Ne2+ | engine line after it: c3e2 e7f6 e2f4 d7d6 f4d5 c8e6 d5f6 g8g7 | mover net 6
+  STEP 7 DROPS (D) nezhmetdinov 21.Nxf6 | engine line after it: a8c8 f6h5 g7g8 b3e6 f7e6 h5f6 g8g7 f1d1 | mover net 3
+  STEP 7 DROPS (D) nezhmetdinov 22.Nxh7+ | engine line after it: g7g8 h7f6 g8g7 f6d7 g7g8 f3h3 e2h5 b3e6 | mover net 1
+  STEP 7 DROPS (D) nezhmetdinov 24.f4 | engine line after it: e5h5 h7f6 g8f8 f6h5 g6h5 f1f2 d8b6 f4f5 | mover net 0
+  STEP 7 DROPS (D) nezhmetdinov 28.Bxf7+ | engine line after it: c7f7 h3h8 g8h8 g5f7 h8h7 f7d8 e5e4 d8c6 | mover net 5 | not near-best, lossWin 4.59
+  STEP 7 DROPS (D) nezhmetdinov 29.Rh8+ | engine line after it: g8h8 g5f7 h8g8 f7d8 e5e4 d8c6 e4f4 f1e2 | mover net 7
+  STEP 7 DROPS (D) petrosian-spassky 15...e4 | engine line after it: c1b2 g7b2 c2b2 e4f3 g2f3 g4e5 f3g2 a8a7 | mover net 0
+  STEP 7 DROPS (D) petrosian-spassky 20...Bh3 | engine line after it: d1e3 f8f4 f1f4 d8g5 g1h1 g5f4 a1g1 g8h8 | mover net 0
+  STEP 7 DROPS (D) petrosian-spassky 21.Ne3 | engine line after it: f8f4 f1f4 d8g5 f4g4 h3g4 e3g4 e5g4 e2g4 | mover net -1
+  STEP 7 DROPS (D) petrosian-spassky 24.Rxf4 | engine line after it: d8g5 f4e4 a8e8 g1h1 e8e4 d2e4 g5e3 g4e6 | mover net 3 | not near-best, lossWin 6.67
+  STEP 7 DROPS (D) petrosian-spassky 30.Qh8+ | engine line after it: g8h8 d6f7 h8g7 f7g5 g7f6 g5f3 h7h6 h1g2 | mover net 5
+  STEP 7 DROPS (D) fischer-benko 19.Rf6 | engine line after it: h7h6 e4e5 h8g8 c3e2 a8c8 f6d6 e8e5 h5e5 | mover net 0
+  STEP 7 DROPS (D) fischer-benko 20.e5 | engine line after it: h7h6 c3e2 c6c5 f6d6 e8e5 h5e5 g7e5 d6d7 | mover net 0
+  STEP 7 DROPS (D) shirov 47...Bh3 | engine line after it: g1f2 e6f5 f2f3 h3g2 f3g2 f5e4 c3b2 d5d4 | mover net 0
+  STEP 7 DROPS (D) zukertort 28.Qb4 | engine line after it: c8e8 b4e7 e8e7 d5d6 e7g7 b2e5 c2g2 g1h1 | mover net 0
+  STEP 7 DROPS (D) zukertort 29.Rf8+ | engine line after it: h8h7 b4e4 h7g7 f8f1 e7g5 b2e5 g7g8 e3g3 | mover net 0
+  STEP 7 DROPS (D) zukertort 32.Bg7+ | engine line after it: f8g8 e4e7 c2c1 g1f2 c1f1 f2f1 b7a6 f1f2 | mover net 14
+  STEP 7 DROPS (D) aronian-anand 13...Ng4 | engine line after it: h2h3 d6h2 g1h1 d8h4 d4d5 h2c7 f2f4 d7f6 | mover net 0
+  STEP 7 DROPS (D) aronian-anand 14...cxd4 | engine line after it: e3d4 d6c5 d4c5 d7c5 c2e2 c5d3 e2g4 d8d4 | mover net 1
+  STEP 7 DROPS (D) aronian-anand 15...Bc5 | engine line after it: d4c5 d7c5 c2d1 d8d4 g1h1 c5d3 d1g4 g8h7 | mover net 1
+  STEP 7 DROPS (D) aronian-anand 16...Nde5 | engine line after it: e2g4 c5d4 g1h1 e5g4 h7g5 f7f5 c2e2 f8f6 | mover net 1
+  STEP 7 DROPS (D) aronian-anand 23...Be3 | engine line after it: c3e4 b7e4 d3e4 f5e4 c1e3 g4e3 f1f2 e3g2 | mover net 0
+A: 77 Brilliant, with step 7 16
+  A DROPS immortal 10.g4
+  A DROPS immortal 19.e5
+  A DROPS rubinstein 21...Qh4
+  A DROPS adams 21.a4
+  A DROPS boden 6.dxe5
+  A DROPS nezhmetdinov 28.Bxf7+
+  A DROPS petrosian-spassky 24.Rxf4
+  STEP 7 DROPS (A) opera 10.Nxb5 | engine line after it: e7b4 b3b4 f8b4 c2c3 c6b5 c4b5 e8e7 c3b4 | mover net 2
+  STEP 7 DROPS (A) legal 5.Nxe5 | engine line after it: d6e5 d1g4 b8c6 d2d3 c6d4 g4d1 h7h5 e1g1 | mover net 1
+  STEP 7 DROPS (A) immortal 11.Rg1 | engine line after it: h7h5 h2h4 g5g6 b5a4 d7d5 c1f4 h5g4 d1e1 | mover net 0
+  STEP 7 DROPS (A) evergreen 18...Rg8 | engine line after it: d3e4 h5h3 g2g3 g8g3 h2g3 h3g3 g1h1 b6f2 | mover net 0
+  STEP 7 DROPS (A) evergreen 20.Rxe7+ | engine line after it: e8d8 e7d7 d8c8 d7d8 c8d8 d3f5 f3d1 a4d1 | mover net 3
+  STEP 7 DROPS (A) reti 8.O-O-O | engine line after it: f8e7 e4f6 e5f6 g1f3 e8g8 d2g5 f6e6 h2h4 | mover net 0
+  STEP 7 DROPS (A) century 11...Na4 | engine line after it: c5a3 a4c3 b2c3 f6e4 g5c1 g4f3 g2f3 e4f6 | mover net 0
+  STEP 7 DROPS (A) century 15...Nxc3 | engine line after it: e7f8 a8e8 f8e7 g4f3 e1g1 f3d1 e7c5 b6d8 | mover net 4
+  STEP 7 DROPS (A) century 17...Be6 | engine line after it: a3c3 b6c5 d4c5 g7c3 c4e6 e8e6 g2g3 b7b5 | mover net 0
+  STEP 7 DROPS (A) gold-coins 19.Rxd5 | engine line after it: c6d4 e2e4 f6f4 e4e5 h7h6 f1e1 c3c2 f2f3 | mover net 1
+  STEP 7 DROPS (A) gold-coins 22...Rxh3 | engine line after it: e5c5 c3b2 g5d2 h3h6 f1d1 d4c6 h2h3 h6g6 | mover net 3
+  STEP 7 DROPS (A) gold-coins 23...Qg3 | engine line after it: g5g3 d4e2 g1h1 e2g3 h1g1 g3e2 g1h1 h3c3 | mover net 0
+  STEP 7 DROPS (A) rubinstein 20...Ng4 | engine line after it: d3e4 g4h2 f1d1 h2f1 e2e1 f1e3 d1d6 e3c4 | mover net 0
+  STEP 7 DROPS (A) rubinstein 22...Rxc3 | engine line after it: e4b7 c3g3 a1c1 g3e3 e2g2 e3h3 c1c2 g4e3 | mover net 1
+  STEP 7 DROPS (A) rubinstein 23...Rd2 | engine line after it: f1f2 b7e4 e2e4 g4f2 h1g2 f2e4 g2f1 d2f2 | mover net 0
+  STEP 7 DROPS (A) steinitz 21.Ng5+ | engine line after it: f7e8 e1e7 e8f8 e7f7 f8g8 f7g7 g8h8 g7h7 | mover net -1
+  STEP 7 DROPS (A) steinitz 22.Rxe7+ | engine line after it: d7e7 c1c8 a8c8 g4c8 e7d8 c8e6 d8e7 e6g8 | mover net 3
+  STEP 7 DROPS (A) steinitz 24.Rg7+ | engine line after it: d7g7 c1c8 a8c8 g4c8 g7f8 c8f8 g8f8 g5f3 | mover net 0
+  STEP 7 DROPS (A) windmill 23.Nc4 | engine line after it: h6g5 c4d6 f5g6 h5g6 f8g6 d6b7 e8b8 b7c5 | mover net 1
+  STEP 7 DROPS (A) windmill 25.Bf6 | engine line after it: b5h5 g3g7 g8h8 g7f7 h8g8 f7g7 g8h8 g7b7 | mover net 5
+  STEP 7 DROPS (A) adams 18.Qg4 | engine line after it: d7b5 h2h4 e8f8 f3g5 h7h6 g5f7 g8f7 g4e6 | mover net 0
+  STEP 7 DROPS (A) adams 19.Qc4 | engine line after it: b5d7 c4c7 d7b5 e2e8 c8e8 e1e8 b5e8 h2h4 | mover net 0
+  STEP 7 DROPS (A) adams 20.Qc7 | engine line after it: d7b5 e2e8 c8e8 e1e8 b5e8 c7a5 g7g6 h2h3 | mover net 0
+  STEP 7 DROPS (A) adams 22.Re4 | engine line after it: f6d4 f3d4 g7g6 e4e8 c8e8 e1e8 a4e8 d4f3 | mover net 0
+  STEP 7 DROPS (A) adams 23.Qxb7 | engine line after it: g7g5 b7b5 e8e4 e1e4 c8c2 b5e8 g8g7 e4e1 | mover net 10
+  STEP 7 DROPS (A) capablanca 29...Qb2 | engine line after it: g2g3 b2e2 g1g2 e2a2 c3c1 f7f6 g2g1 h7h5 | mover net 0
+  STEP 7 DROPS (A) greco 7.Bxh7+ | engine line after it: g8h8 c2c4 d5b4 f3g5 g7g6 a2a3 b7b5 a3b4 | mover net 1
+  STEP 7 DROPS (A) lasker-bauer 15.Bxh7+ | engine line after it: g8h7 e2h5 h7g8 e5g7 g8g7 h5g4 g7h7 f1f3 | mover net -1
+  STEP 7 DROPS (A) paulsen-morphy 6.Nxe5 | engine line after it: f8e8 e5f3 f6e4 c3e4 e8e4 c2c3 d7d5 d2d4 | mover net 1
+  STEP 7 DROPS (A) fischer-byrne63 15...Nxf2 | engine line after it: g1f2 f6g4 f2g1 g4e3 c2d2 d5d4 e2d4 e3g2 | mover net -1
+  STEP 7 DROPS (A) spassky-bronstein 16.Nxf7 | engine line after it: e2f1r a1f1 d8d5 f7h6 g7h6 c2b3 d5b3 d3b3 | mover net 2
+  STEP 7 DROPS (A) polish-immortal 9...Bxh2+ | engine line after it: g1h2 f6g4 h2g1 d8g5 e2f4 e6e5 f4h3 g5e7 | mover net 1
+  STEP 7 DROPS (A) polish-immortal 13...Bg1 | engine line after it: g5f3 g1e3 f1h1 h5e8 c4c5 b7b6 b2b4 a8b8 | mover net 0
+  STEP 7 DROPS (A) polish-immortal 20...Bg4+ | engine line after it: f3e3 g4d1 f1d1 h2g3 g1f3 f8f4 c4d5 a8e8 | mover net 8
+  STEP 7 DROPS (A) kasparov-topalov 24.Rxd4 | engine line after it: a7b6 b2b4 d6f4 d4f4 f6d5 f4f7 c5b4 a3b4 | mover net 1
+  STEP 7 DROPS (A) kasparov-topalov 28.Qc3 | engine line after it: d6d5 e7a7 a8b7 a7b7 d5c4 c3f6 a4a3 f6a6 | mover net -1
+  STEP 7 DROPS (A) kasparov-topalov 28...Qxd5 | engine line after it: e7a7 a8b7 a7b7 d5c4 c3f6 a4a3 f6a6 a3b4 | mover net 1
+  STEP 7 DROPS (A) kasparov-topalov 30.Rxb7 | engine line after it: d5c4 c3f6 a4a3 f6a6 a3b4 h3d7 d8d7 b7d7 | mover net 7
+  STEP 7 DROPS (A) kasparov-topalov 36.Bf1 | engine line after it: d8d2 f1c4 d2b2 b1b2 b5c4 b7f7 d1d2 f7d7 | mover net 0
+  STEP 7 DROPS (A) kasparov-topalov 37.Rd7 | engine line after it: d2d7 f1c4 b5c4 b2h8 d7d3 h8a1 f7f5 b1b2 | mover net 6
+  STEP 7 DROPS (A) nezhmetdinov 8...Ng4 | engine line after it: d1g4 c6d4 g4h4 d7d6 a1d1 d4b3 a2b3 c8e6 | mover net 0
+  STEP 7 DROPS (A) nezhmetdinov 12...Ne2+ | engine line after it: c3e2 e7f6 e2f4 d7d6 f4d5 c8e6 d5f6 g8g7 | mover net 6
+  STEP 7 DROPS (A) nezhmetdinov 21.Nxf6 | engine line after it: a8c8 f6h5 g7g8 b3e6 f7e6 h5f6 g8g7 f1d1 | mover net 3
+  STEP 7 DROPS (A) nezhmetdinov 22.Nxh7+ | engine line after it: g7g8 h7f6 g8g7 f6d7 g7g8 f3h3 e2h5 b3e6 | mover net 1
+  STEP 7 DROPS (A) nezhmetdinov 24.f4 | engine line after it: e5h5 h7f6 g8f8 f6h5 g6h5 f1f2 d8b6 f4f5 | mover net 0
+  STEP 7 DROPS (A) nezhmetdinov 29.Rh8+ | engine line after it: g8h8 g5f7 h8g8 f7d8 e5e4 d8c6 e4f4 f1e2 | mover net 7
+  STEP 7 DROPS (A) petrosian-spassky 15...e4 | engine line after it: c1b2 g7b2 c2b2 e4f3 g2f3 g4e5 f3g2 a8a7 | mover net 0
+  STEP 7 DROPS (A) petrosian-spassky 20...Bh3 | engine line after it: d1e3 f8f4 f1f4 d8g5 g1h1 g5f4 a1g1 g8h8 | mover net 0
+  STEP 7 DROPS (A) petrosian-spassky 21.Ne3 | engine line after it: f8f4 f1f4 d8g5 f4g4 h3g4 e3g4 e5g4 e2g4 | mover net -1
+  STEP 7 DROPS (A) petrosian-spassky 30.Qh8+ | engine line after it: g8h8 d6f7 h8g7 f7g5 g7f6 g5f3 h7h6 h1g2 | mover net 5
+  STEP 7 DROPS (A) fischer-benko 19.Rf6 | engine line after it: h7h6 e4e5 h8g8 c3e2 a8c8 f6d6 e8e5 h5e5 | mover net 0
+  STEP 7 DROPS (A) fischer-benko 20.e5 | engine line after it: h7h6 c3e2 c6c5 f6d6 e8e5 h5e5 g7e5 d6d7 | mover net 0
+  STEP 7 DROPS (A) shirov 47...Bh3 | engine line after it: g1f2 e6f5 f2f3 h3g2 f3g2 f5e4 c3b2 d5d4 | mover net 0
+  STEP 7 DROPS (A) zukertort 28.Qb4 | engine line after it: c8e8 b4e7 e8e7 d5d6 e7g7 b2e5 c2g2 g1h1 | mover net 0
+  STEP 7 DROPS (A) zukertort 29.Rf8+ | engine line after it: h8h7 b4e4 h7g7 f8f1 e7g5 b2e5 g7g8 e3g3 | mover net 0
+  STEP 7 DROPS (A) zukertort 32.Bg7+ | engine line after it: f8g8 e4e7 c2c1 g1f2 c1f1 f2f1 b7a6 f1f2 | mover net 14
+  STEP 7 DROPS (A) aronian-anand 13...Ng4 | engine line after it: h2h3 d6h2 g1h1 d8h4 d4d5 h2c7 f2f4 d7f6 | mover net 0
+  STEP 7 DROPS (A) aronian-anand 14...cxd4 | engine line after it: e3d4 d6c5 d4c5 d7c5 c2e2 c5d3 e2g4 d8d4 | mover net 1
+  STEP 7 DROPS (A) aronian-anand 15...Bc5 | engine line after it: d4c5 d7c5 c2d1 d8d4 g1h1 c5d3 d1g4 g8h7 | mover net 1
+  STEP 7 DROPS (A) aronian-anand 16...Nde5 | engine line after it: e2g4 c5d4 g1h1 e5g4 h7g5 f7f5 c2e2 f8f6 | mover net 1
+  STEP 7 DROPS (A) aronian-anand 23...Be3 | engine line after it: c3e4 b7e4 d3e4 f5e4 c1e3 g4e3 f1f2 e3g2 | mover net 0
+C: 67 Brilliant, with step 7 14
+  C DROPS immortal 10.g4
+  C DROPS immortal 19.e5
+  C DROPS gold-coins 23...Qg3
+  C DROPS rubinstein 21...Qh4
+  C DROPS adams 18.Qg4
+  C DROPS adams 20.Qc7
+  C DROPS adams 21.a4
+  C DROPS adams 23.Qxb7
+  C DROPS paulsen-morphy 17...Qxf3
+  C DROPS boden 6.dxe5
+  C DROPS spassky-bronstein 16.Nxf7
+  C DROPS nezhmetdinov 12.Qxf6
+  C DROPS nezhmetdinov 12...Ne2+
+  C DROPS nezhmetdinov 28.Bxf7+
+  C DROPS petrosian-spassky 24.Rxf4
+  C DROPS zukertort 28.Qb4
+  C DROPS aronian-anand 23...Be3
+  STEP 7 DROPS (C) opera 10.Nxb5 | engine line after it: e7b4 b3b4 f8b4 c2c3 c6b5 c4b5 e8e7 c3b4 | mover net 2
+  STEP 7 DROPS (C) legal 5.Nxe5 | engine line after it: d6e5 d1g4 b8c6 d2d3 c6d4 g4d1 h7h5 e1g1 | mover net 1
+  STEP 7 DROPS (C) immortal 11.Rg1 | engine line after it: h7h5 h2h4 g5g6 b5a4 d7d5 c1f4 h5g4 d1e1 | mover net 0
+  STEP 7 DROPS (C) evergreen 18...Rg8 | engine line after it: d3e4 h5h3 g2g3 g8g3 h2g3 h3g3 g1h1 b6f2 | mover net 0
+  STEP 7 DROPS (C) evergreen 20.Rxe7+ | engine line after it: e8d8 e7d7 d8c8 d7d8 c8d8 d3f5 f3d1 a4d1 | mover net 3
+  STEP 7 DROPS (C) reti 8.O-O-O | engine line after it: f8e7 e4f6 e5f6 g1f3 e8g8 d2g5 f6e6 h2h4 | mover net 0
+  STEP 7 DROPS (C) century 11...Na4 | engine line after it: c5a3 a4c3 b2c3 f6e4 g5c1 g4f3 g2f3 e4f6 | mover net 0
+  STEP 7 DROPS (C) century 15...Nxc3 | engine line after it: e7f8 a8e8 f8e7 g4f3 e1g1 f3d1 e7c5 b6d8 | mover net 4
+  STEP 7 DROPS (C) century 17...Be6 | engine line after it: a3c3 b6c5 d4c5 g7c3 c4e6 e8e6 g2g3 b7b5 | mover net 0
+  STEP 7 DROPS (C) gold-coins 19.Rxd5 | engine line after it: c6d4 e2e4 f6f4 e4e5 h7h6 f1e1 c3c2 f2f3 | mover net 1
+  STEP 7 DROPS (C) gold-coins 22...Rxh3 | engine line after it: e5c5 c3b2 g5d2 h3h6 f1d1 d4c6 h2h3 h6g6 | mover net 3
+  STEP 7 DROPS (C) rubinstein 20...Ng4 | engine line after it: d3e4 g4h2 f1d1 h2f1 e2e1 f1e3 d1d6 e3c4 | mover net 0
+  STEP 7 DROPS (C) rubinstein 22...Rxc3 | engine line after it: e4b7 c3g3 a1c1 g3e3 e2g2 e3h3 c1c2 g4e3 | mover net 1
+  STEP 7 DROPS (C) rubinstein 23...Rd2 | engine line after it: f1f2 b7e4 e2e4 g4f2 h1g2 f2e4 g2f1 d2f2 | mover net 0
+  STEP 7 DROPS (C) steinitz 21.Ng5+ | engine line after it: f7e8 e1e7 e8f8 e7f7 f8g8 f7g7 g8h8 g7h7 | mover net -1
+  STEP 7 DROPS (C) steinitz 22.Rxe7+ | engine line after it: d7e7 c1c8 a8c8 g4c8 e7d8 c8e6 d8e7 e6g8 | mover net 3
+  STEP 7 DROPS (C) steinitz 24.Rg7+ | engine line after it: d7g7 c1c8 a8c8 g4c8 g7f8 c8f8 g8f8 g5f3 | mover net 0
+  STEP 7 DROPS (C) windmill 23.Nc4 | engine line after it: h6g5 c4d6 f5g6 h5g6 f8g6 d6b7 e8b8 b7c5 | mover net 1
+  STEP 7 DROPS (C) windmill 25.Bf6 | engine line after it: b5h5 g3g7 g8h8 g7f7 h8g8 f7g7 g8h8 g7b7 | mover net 5
+  STEP 7 DROPS (C) adams 19.Qc4 | engine line after it: b5d7 c4c7 d7b5 e2e8 c8e8 e1e8 b5e8 h2h4 | mover net 0
+  STEP 7 DROPS (C) adams 22.Re4 | engine line after it: f6d4 f3d4 g7g6 e4e8 c8e8 e1e8 a4e8 d4f3 | mover net 0
+  STEP 7 DROPS (C) capablanca 29...Qb2 | engine line after it: g2g3 b2e2 g1g2 e2a2 c3c1 f7f6 g2g1 h7h5 | mover net 0
+  STEP 7 DROPS (C) greco 7.Bxh7+ | engine line after it: g8h8 c2c4 d5b4 f3g5 g7g6 a2a3 b7b5 a3b4 | mover net 1
+  STEP 7 DROPS (C) lasker-bauer 15.Bxh7+ | engine line after it: g8h7 e2h5 h7g8 e5g7 g8g7 h5g4 g7h7 f1f3 | mover net -1
+  STEP 7 DROPS (C) paulsen-morphy 6.Nxe5 | engine line after it: f8e8 e5f3 f6e4 c3e4 e8e4 c2c3 d7d5 d2d4 | mover net 1
+  STEP 7 DROPS (C) fischer-byrne63 15...Nxf2 | engine line after it: g1f2 f6g4 f2g1 g4e3 c2d2 d5d4 e2d4 e3g2 | mover net -1
+  STEP 7 DROPS (C) polish-immortal 9...Bxh2+ | engine line after it: g1h2 f6g4 h2g1 d8g5 e2f4 e6e5 f4h3 g5e7 | mover net 1
+  STEP 7 DROPS (C) polish-immortal 13...Bg1 | engine line after it: g5f3 g1e3 f1h1 h5e8 c4c5 b7b6 b2b4 a8b8 | mover net 0
+  STEP 7 DROPS (C) polish-immortal 20...Bg4+ | engine line after it: f3e3 g4d1 f1d1 h2g3 g1f3 f8f4 c4d5 a8e8 | mover net 8
+  STEP 7 DROPS (C) kasparov-topalov 24.Rxd4 | engine line after it: a7b6 b2b4 d6f4 d4f4 f6d5 f4f7 c5b4 a3b4 | mover net 1
+  STEP 7 DROPS (C) kasparov-topalov 28.Qc3 | engine line after it: d6d5 e7a7 a8b7 a7b7 d5c4 c3f6 a4a3 f6a6 | mover net -1
+  STEP 7 DROPS (C) kasparov-topalov 28...Qxd5 | engine line after it: e7a7 a8b7 a7b7 d5c4 c3f6 a4a3 f6a6 a3b4 | mover net 1
+  STEP 7 DROPS (C) kasparov-topalov 30.Rxb7 | engine line after it: d5c4 c3f6 a4a3 f6a6 a3b4 h3d7 d8d7 b7d7 | mover net 7
+  STEP 7 DROPS (C) kasparov-topalov 36.Bf1 | engine line after it: d8d2 f1c4 d2b2 b1b2 b5c4 b7f7 d1d2 f7d7 | mover net 0
+  STEP 7 DROPS (C) kasparov-topalov 37.Rd7 | engine line after it: d2d7 f1c4 b5c4 b2h8 d7d3 h8a1 f7f5 b1b2 | mover net 6
+  STEP 7 DROPS (C) nezhmetdinov 8...Ng4 | engine line after it: d1g4 c6d4 g4h4 d7d6 a1d1 d4b3 a2b3 c8e6 | mover net 0
+  STEP 7 DROPS (C) nezhmetdinov 21.Nxf6 | engine line after it: a8c8 f6h5 g7g8 b3e6 f7e6 h5f6 g8g7 f1d1 | mover net 3
+  STEP 7 DROPS (C) nezhmetdinov 22.Nxh7+ | engine line after it: g7g8 h7f6 g8g7 f6d7 g7g8 f3h3 e2h5 b3e6 | mover net 1
+  STEP 7 DROPS (C) nezhmetdinov 24.f4 | engine line after it: e5h5 h7f6 g8f8 f6h5 g6h5 f1f2 d8b6 f4f5 | mover net 0
+  STEP 7 DROPS (C) nezhmetdinov 29.Rh8+ | engine line after it: g8h8 g5f7 h8g8 f7d8 e5e4 d8c6 e4f4 f1e2 | mover net 7
+  STEP 7 DROPS (C) petrosian-spassky 15...e4 | engine line after it: c1b2 g7b2 c2b2 e4f3 g2f3 g4e5 f3g2 a8a7 | mover net 0
+  STEP 7 DROPS (C) petrosian-spassky 20...Bh3 | engine line after it: d1e3 f8f4 f1f4 d8g5 g1h1 g5f4 a1g1 g8h8 | mover net 0
+  STEP 7 DROPS (C) petrosian-spassky 21.Ne3 | engine line after it: f8f4 f1f4 d8g5 f4g4 h3g4 e3g4 e5g4 e2g4 | mover net -1
+  STEP 7 DROPS (C) petrosian-spassky 30.Qh8+ | engine line after it: g8h8 d6f7 h8g7 f7g5 g7f6 g5f3 h7h6 h1g2 | mover net 5
+  STEP 7 DROPS (C) fischer-benko 19.Rf6 | engine line after it: h7h6 e4e5 h8g8 c3e2 a8c8 f6d6 e8e5 h5e5 | mover net 0
+  STEP 7 DROPS (C) fischer-benko 20.e5 | engine line after it: h7h6 c3e2 c6c5 f6d6 e8e5 h5e5 g7e5 d6d7 | mover net 0
+  STEP 7 DROPS (C) shirov 47...Bh3 | engine line after it: g1f2 e6f5 f2f3 h3g2 f3g2 f5e4 c3b2 d5d4 | mover net 0
+  STEP 7 DROPS (C) zukertort 29.Rf8+ | engine line after it: h8h7 b4e4 h7g7 f8f1 e7g5 b2e5 g7g8 e3g3 | mover net 0
+  STEP 7 DROPS (C) zukertort 32.Bg7+ | engine line after it: f8g8 e4e7 c2c1 g1f2 c1f1 f2f1 b7a6 f1f2 | mover net 14
+  STEP 7 DROPS (C) aronian-anand 13...Ng4 | engine line after it: h2h3 d6h2 g1h1 d8h4 d4d5 h2c7 f2f4 d7f6 | mover net 0
+  STEP 7 DROPS (C) aronian-anand 14...cxd4 | engine line after it: e3d4 d6c5 d4c5 d7c5 c2e2 c5d3 e2g4 d8d4 | mover net 1
+  STEP 7 DROPS (C) aronian-anand 15...Bc5 | engine line after it: d4c5 d7c5 c2d1 d8d4 g1h1 c5d3 d1g4 g8h7 | mover net 1
+  STEP 7 DROPS (C) aronian-anand 16...Nde5 | engine line after it: e2g4 c5d4 g1h1 e5g4 h7g5 f7f5 c2e2 f8f6 | mover net 1
