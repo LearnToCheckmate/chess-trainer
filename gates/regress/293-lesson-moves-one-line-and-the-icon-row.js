@@ -12,24 +12,28 @@
 // WHAT IT ASSERTS, at kunal761 and se, Classic and Playful, in the Italian Game's demo at its start, at 2...Nc6 and at its end, and in practice:
 //  a  DENOMINATOR the state was reached (the note box names the ply) and every part of the screen exists;
 //  b  Close is the top-left control, beside the lesson's name, above the board, at least 44 wide;
-//  c  the order top to bottom: the top row, the board, the moves line, the explanation, the icon row, the Lesson N of M row (under 700 tall
-//     the count row is the More sheet's first row instead - the lead's ruling, the board is sacred - and is read there for g);
+//  c  the order top to bottom: the top row, the board, the moves line, the explanation, the icon row. RE-PINNED AT #555 (his q17, run-answers
+//     orchestrator-B15-DESK-ANSWERS-Q12-TO-Q19-2026-12-01 part 6: previous and next 'consistent here too and all other places'): the Lesson N of
+//     M count and its two triangles are IN THE TOP ROW on every phone (it was the row under the icon row, or the More sheet's first row under
+//     700 tall), so c now asserts the count is inside the top row, above the board, and nowhere in the foot;
 //  d  the moves are ONE line: the line is at most 32 tall and every move in it shares one top - with, at the demo's end, the whole line
 //     (ten moves) in it and wider than the box (so a line allowed to wrap would wrap);
 //  e  the coming moves are greyed: in the demo the moves after the current one are drawn darker than the ones played, the current move is
 //     the note's move (2...Nc6 at ply 4); in practice no coming move is shown (the line is what he is asked for);
 //  f  the icon row, by name, in Q28's order, each at least 44x44 and on the screen;
-//  g  the count row reads "Lesson 1 of M" (M the openings), its previous-lesson triangle switched off, both triangles NavTri and not blue;
-//     its next triangle opens lesson 2 (a different name, "Lesson 2 of M") and the previous triangle then brings back the Italian Game;
+//  g  the top row's count reads "Lesson 1 of M Italian Game" (the count over the lesson's name, #555), its previous-lesson triangle switched
+//     off, both triangles NavTri and not blue; its next triangle opens lesson 2 (a different name, "Lesson 2 of M") and the previous triangle
+//     then brings back the Italian Game;
 //  h  the board does not move between the demo and practice, and keeps the screen's width (375 at kunal761, 320 at se);
 //  i  zero app errors;
 //  k  Now I'll try it is the picture's amber (240,180,41) with dark ink, at least 4.5 to 1, in both skins - which also keeps Play the only blue
 //     control (card 70; the lead's ruling: it was the theme accent, blue in Classic).
-// Plus TC-R534j at kunal761 Classic: a gambit's lesson is the same screen (the count row names Gambits & Traps).
+// Plus TC-R534j at kunal761 Classic: a gambit's lesson is the same screen (its top-row count is the Gambits group's own M, not the openings', #555).
 // KNOW ITS LIMIT: it drives the Italian Game (and the King's Gambit for j); other lessons share the code path, not this gate's eyes. Sideways
 // lessons are not this layout and are not asserted here.
 // CONTROL-RECORD: 33b2b008 2026-12-01 total=134 red=121 scope=trial:fcb228ea9ec7 how=#554 item 116: THE TREE BEFORE THE CHANGE (aec6e635's chess.jsx, src cd337accb349: the note box above the board, Now I'll try it and Flip under it, the several-line MOVES box, Close in the foot, no count row) - TC-R534a..g red at both phones and both skins (no top row, no moves line, no count row; Close not first; the row's order), TC-R534j red; TC-R534h and TC-R534i green there, the board being 375 and 320 on that tree too, which is the lead's 'same board as today' check. The fix 134/0 (trial a07b4ad23cc8)
 // CONTROL-RECORD: aeb9b703 2026-12-01 total=146 red=133 scope=trial:fcb228ea9ec7 how=#554 item 116, the gate with TC-R534k: THE TREE BEFORE THE CHANGE (aec6e635's chess.jsx, src cd337accb349) - TC-R534a..g, j and k red at both phones and both skins (k: no Now I'll try it in the foot row at kunal761, the theme accent where it is); TC-R534h (board 375 and 320 there too), TC-R534i and practice's e green. The fix 146/0 (trial 342b36f71c61, the merge with 9e2fb486)
+// CONTROL-RECORD: 61b1c57e 2026-12-08 total=146 red=61 scope=trial:3543f3d6c339 how=#555 RE-PIN (his q17: Lesson N of M and its triangles are the top row on every phone): THE TREE BEFORE THE RE-PIN (61b1c57e's chess.jsx, src a734220e1f9e: the count row under the icon row at kunal761, the More sheet's first row at se) - TC-R534b, c, g red in every state at both phones and both skins, TC-R534a red at se (no count on the screen with the sheet down), TC-R534j red; h, i, d, e, f, k green. The fixed tree (trial b49424381168) 146/0.
 const L=require('../lib');const D=require('../drive/lesson');const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(process.env.CT_SRC||path.join(L.ROOT,'chess.jsx'),'utf8');
 const skinIdx=(key)=>{const a=src.indexOf('const SKINS=[');const keys=[...src.slice(a,src.indexOf('\n];',a)).matchAll(/\{ key:'([a-z]+)'/g)].map(m=>m[1]);return keys.indexOf(key);};
@@ -48,13 +52,13 @@ const read=(b)=>b.page.evaluate(()=>{
   const mv=line?[...line.querySelectorAll('[data-lm-ply]')].map(e=>{const r=e.getBoundingClientRect();return {k:+e.getAttribute('data-lm-ply'),st:e.getAttribute('data-lm-state'),san:(e.textContent||'').trim(),top:Math.round(r.top),color:getComputedStyle(e).color};}):[];
   const row=q('[data-ct="lesson-icon-row"]');
   const btns=row?[...row.querySelectorAll('button')].map(x=>({n:x.getAttribute('aria-label')||'',bg:getComputedStyle(x).backgroundColor,ink:getComputedStyle(x).color,...R(x)})):[];
-  const prev=q('[data-ct="lesson-prev-lesson"]'),next=q('[data-ct="lesson-next-lesson"]');const inFoot=!!q('[data-ct="lesson-footer"] [data-ct="lesson-count-row"]');
+  const prev=q('[data-ct="lesson-prev-lesson"]'),next=q('[data-ct="lesson-next-lesson"]');const inFoot=!!q('[data-ct="lesson-footer"] [data-ct="lesson-count"]');const inTop=!!q('[data-ct="lesson-top"] [data-ct="lesson-count"]')&&!!q('[data-ct="lesson-top"] [data-ct="lesson-prev-lesson"]')&&!!q('[data-ct="lesson-top"] [data-ct="lesson-next-lesson"]');
   const tri=(e)=>{const s=e&&e.querySelector('svg[data-icon]');const p=s&&s.querySelector('polygon');return s?{icon:s.getAttribute('data-icon'),fill:p&&p.getAttribute('fill'),stroke:p&&p.getAttribute('stroke')}:null;};
   const close=q('[data-ct="lesson-close"]');const ctrls=[...document.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(x).visibility!=='hidden';});
   const firstCtl=ctrls.slice().sort((a,b2)=>{const A=a.getBoundingClientRect(),B=b2.getBoundingClientRect();return (Math.round(A.top/8)-Math.round(B.top/8))||(A.left-B.left);})[0];
   return {vw:innerWidth,top:R(q('[data-ct="lesson-top"]')),name:(q('[data-ct="lesson-name"]')||{}).textContent||null,nameR:R(q('[data-ct="lesson-name"]')),close:R(close),closeLab:close&&close.getAttribute('aria-label'),firstIsClose:!!(firstCtl&&firstCtl===close),
     board:R(g),line:R(line),lineSW:line?line.scrollWidth:0,lineCW:line?line.clientWidth:0,mv,note:R(q('[data-ct="lesson-note"]')),noteTxt:((q('[data-ct="lesson-note"]')||{}).innerText||'').trim().slice(0,60),
-    row:R(row),btns,inFoot,fold:innerHeight<700,count:R(q('[data-ct="lesson-count-row"]')),countTxt:((q('[data-ct="lesson-count"]')||{}).innerText||'').replace(/\s+/g,' ').trim(),
+    row:R(row),btns,inFoot,inTop,fold:false /* #555: no fold - the count is the top row on every phone (his q17) */,count:R(q('[data-ct="lesson-count"]')),countTxt:((q('[data-ct="lesson-count"]')||{}).innerText||'').replace(/\s+/g,' ').trim(),
     prev:prev?{dis:prev.disabled,lab:prev.getAttribute('aria-label'),tri:tri(prev),...R(prev)}:null,next:next?{dis:next.disabled,lab:next.getAttribute('aria-label'),tri:tri(next),...R(next)}:null};});
 const notePly=(t)=>{if(/Press Play/.test(t))return 0;const m=String(t).match(/^(\d+)(\.|…)\s*(\S+?)(:|$)/);return m?{p:m[2]==='.'?2*(+m[1])-1:2*(+m[1]),san:m[3]}:null;};
 const below=(a,b)=>!!(a&&b)&&b.t>=a.b-0.5;
@@ -71,10 +75,10 @@ L.run(async()=>{
         L.say(reached&&!!(r.top&&r.board&&r.line&&r.note&&r.row&&(r.count||r.fold)),t+'TC-R534a DENOMINATOR the state was reached (note: '+(r&&r.noteTxt)+') and the top row, board, moves line, explanation, icon row and count row all exist'+(err?' '+err:''),r&&{top:!!r.top,board:!!r.board,line:!!r.line,note:!!r.note,row:!!r.row,count:!!r.count,fold:r.fold});
         if(!r)continue;boards[st]=r.board;
         if(SHOTS&&geo==='kunal761'&&sk==='classic'){try{await b.page.screenshot({path:path.join(SHOTS,'554-q116-'+st+'.png')});}catch(e){}}
-        L.say(!!r.close&&r.firstIsClose&&r.closeLab==='Close lesson'&&r.close.w>=44&&r.close.l<=12&&!!r.board&&r.close.b<=r.board.t+0.5&&!!r.nameR&&Math.abs((r.nameR.t+r.nameR.b)/2-(r.close.t+r.close.b)/2)<=4&&r.nameR.l>=r.close.r-0.5&&r.name==='Italian Game',
+        L.say(!!r.close&&r.firstIsClose&&r.closeLab==='Close lesson'&&r.close.w>=44&&r.close.l<=12&&!!r.board&&r.close.b<=r.board.t+0.5&&!!r.count&&Math.abs((r.count.t+r.count.b)/2-(r.close.t+r.close.b)/2)<=4&&!!r.nameR&&r.nameR.t>=r.close.t-0.5&&r.nameR.b<=r.close.b+0.5&&r.nameR.l>=r.close.r-0.5&&r.name==='Italian Game',
           t+'TC-R534b Close is the top-left control (first: '+r.firstIsClose+', '+(r.close&&r.close.l+','+r.close.t+' '+r.close.w+'x'+r.close.h)+'), above the board, the name "'+r.name+'" beside it',{close:r.close,name:r.nameR});
-        L.say(below(r.top,r.board)&&below(r.board,r.line)&&below(r.line,r.note)&&below(r.note,r.row)&&(r.fold?(!r.count&&!r.inFoot):(r.inFoot&&below(r.row,r.count))),
-          t+'TC-R534c top to bottom: top row '+(r.top&&r.top.b)+' | board '+(r.board&&r.board.t+'-'+r.board.b)+' | moves line '+(r.line&&r.line.t+'-'+r.line.b)+' | explanation '+(r.note&&r.note.t+'-'+r.note.b)+' | icon row '+(r.row&&r.row.t+'-'+r.row.b)+' | count '+(r.count&&r.count.t));
+        L.say(below(r.top,r.board)&&below(r.board,r.line)&&below(r.line,r.note)&&below(r.note,r.row)&&r.inTop&&!r.inFoot&&!!r.count&&r.count.b<=r.board.t+0.5,
+          t+'TC-R534c top to bottom: top row '+(r.top&&r.top.b)+' | board '+(r.board&&r.board.t+'-'+r.board.b)+' | moves line '+(r.line&&r.line.t+'-'+r.line.b)+' | explanation '+(r.note&&r.note.t+'-'+r.note.b)+' | icon row '+(r.row&&r.row.t+'-'+r.row.b)+' | count '+(r.count&&r.count.t+'-'+r.count.b)+' in the top row '+r.inTop+', in the foot '+r.inFoot);
         const tops=[...new Set(r.mv.map(m=>m.top))];
         L.say(!!r.line&&r.line.h<=32&&tops.length<=1,t+'TC-R534d the moves are ONE line ('+(r.line&&r.line.h)+'px tall, ceiling 32; '+r.mv.length+' moves on '+tops.length+' row(s))',{h:r.line&&r.line.h,tops});
         if(st==='demo-end')L.say(r.mv.length===10&&r.lineSW>r.lineCW,t+'TC-R534d ... and at the end the whole line is in it ('+r.mv.length+' of 10 moves), wider than the box ('+r.lineSW+' > '+r.lineCW+'), so a line allowed to wrap would wrap here');
@@ -92,8 +96,8 @@ L.run(async()=>{
         if(!prac){const h=r.btns.find(x=>x.n==="Now I'll try it");const cr=h?ratio(h.bg,h.ink):0;
           L.say(!!h&&/^rgb\(240, 180, 41\)$/.test(h.bg)&&cr>=4.5,t+'TC-R534k Now I\'ll try it is the picture\'s amber with dark ink in every skin ('+(h&&h.bg)+' / '+(h&&h.ink)+', '+cr+':1, at least 4.5) - which also keeps Play the only blue (card 70)',h);}
         const nT=r.next&&r.next.tri,pT=r.prev&&r.prev.tri;
-        L.say(/^Lesson 1 of \d{2,3}\b/.test(r.countTxt)&&/Openings/.test(r.countTxt)&&!!r.prev&&r.prev.dis&&!!r.next&&!r.next.dis&&/^Next lesson: /.test(r.next.lab||'')&&!!nT&&nT.icon==='nav-right'&&nT.fill==='none'&&/^#fff/i.test(nT.stroke||'')&&!!pT&&pT.icon==='nav-left'&&r.next.w>=44,
-          t+'TC-R534g ('+(r.fold?'in the More sheet, a short phone':'under the icon row')+') "'+r.countTxt+'", previous switched off ('+(r.prev&&r.prev.dis)+'), next "'+(r.next&&r.next.lab)+'", both NavTri, hollow and white ('+JSON.stringify(nT)+')');
+        L.say(/^Lesson 1 of \d{2,3} Italian Game$/.test(r.countTxt)&&!!r.prev&&r.prev.dis&&!!r.next&&!r.next.dis&&/^Next lesson: /.test(r.next.lab||'')&&!!nT&&nT.icon==='nav-right'&&nT.fill==='none'&&/^#fff/i.test(nT.stroke||'')&&!!pT&&pT.icon==='nav-left'&&r.next.w>=44,
+          t+'TC-R534g (in the top row, over the lesson\'s name) "'+r.countTxt+'", previous switched off ('+(r.prev&&r.prev.dis)+'), next "'+(r.next&&r.next.lab)+'", both NavTri, hollow and white ('+JSON.stringify(nT)+')');
       }
       // g: the triangles' targets
       let a=null,c=null,e2=null;try{await D.states['demo-m0'](b);await b.settle(500);a=await read(b);if(a.fold){await b.page.click('[data-ct="lesson-footer"] button[aria-label="More for this lesson"]');await b.settle(500);a=await read(b);}await b.page.click('[data-ct="lesson-next-lesson"]');await b.settle(1200);
@@ -109,7 +113,7 @@ L.run(async()=>{
       L.say(bs.length===3&&bs.every(x=>Math.abs(x.t-bs[0].t)<0.5&&Math.abs(x.w-bs[0].w)<0.5)&&Math.abs(bs[0].w-bw)<=1,T+'TC-R534h the board does not move between the demo and practice and keeps the screen width ('+bs.map(x=>x.t+'/'+x.w).join(', ')+', want width '+bw+')');
       if(geo==='kunal761'&&sk==='classic'){let gr=null;try{await D.states['gambit-demo-end'](b);await b.settle(700);gr=await read(b);}catch(e){L.note(T+'gambit: '+String(e).slice(0,160));}
         if(SHOTS&&gr){try{await b.page.screenshot({path:path.join(SHOTS,'554-q116-gambit-demo-end.png')});}catch(e){}}
-        L.say(!!gr&&below(gr.top,gr.board)&&below(gr.board,gr.line)&&below(gr.line,gr.note)&&below(gr.note,gr.row)&&below(gr.row,gr.count)&&/Gambits/.test(gr.countTxt)&&!!gr.line&&gr.line.h<=32,T+'TC-R534j a gambit\'s lesson is the same screen ("'+(gr&&gr.name)+'", "'+(gr&&gr.countTxt)+'")');}
+        L.say(!!gr&&below(gr.top,gr.board)&&below(gr.board,gr.line)&&below(gr.line,gr.note)&&below(gr.note,gr.row)&&gr.inTop&&!gr.inFoot&&gr.name==="King's Gambit"&&new RegExp("^Lesson \\d+ of (\\d+) King's Gambit$").test(gr.countTxt)&&(gr.countTxt.match(/of (\d+)/)||[])[1]!==((a&&a.countTxt.match(/of (\d+)/))||[])[1]&&!!gr.line&&gr.line.h<=32,T+'TC-R534j a gambit\'s lesson is the same screen, its count the Gambits group\'s own M, not the openings\' ("'+(gr&&gr.name)+'", "'+(gr&&gr.countTxt)+'")');}
       L.say(b.errs.length===0,T+'TC-R534i zero app errors',b.errs.slice(0,3));
     }catch(e){L.say(false,T+'TC-R534 the run reached the lesson ('+String(e).slice(0,140)+')');}
     await b.browser.close();}

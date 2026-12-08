@@ -187,3 +187,4 @@
 248	247	raise	2026-12-02	554	build__1796085192000	gate 317: Play setup sheet fits sideways, build line whole (AUD-R22 setup half)	-	d3c89e5b9c00
 249	248	raise	2026-12-02	554	build__1796085192000	#554 B4 AUD-L13: gate 316, the lesson note takes the panel slack (re-synced on the lead ef396f38)	-	575949f12e30
 250	249	raise	2026-12-02	554	build__1796085192000	#554 B5 AUD-R05: gate 315, a long Review player name whole where the bar has room (the rating on the captured-pieces line)	-	2c7b939c71f8
+251	250	raise	2026-12-08	555	build__1796689671409	#555 B3: lessons' previous and next lesson in the top row either side of Lesson N of M (his q17), TC-R541e..h	-	a9700d3dc128

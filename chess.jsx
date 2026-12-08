@@ -11167,7 +11167,7 @@ function AppMain(){
      Analyze joins it), so the row keeps 44px buttons instead of shrinking them under the tap floor. Measured by gate 293 TC-R534d. */
   const lessonRow7=vp.w>=360;
   const lessonCountH=44;   /* the Lesson N of M row under the icon row, 44 tall */
-  const lessonCountFold=vp.h<700;   /* #554 item 116, the lead's ruling on the board (the board is sacred: its width at 320x568 and 375x761 must equal the lesson board before this change, in the demo, practice and at the end). Under 700 tall the Lesson N of M row would cost the board its width, so there it is the first row of the More sheet. Measured by gate 293 TC-R534h. */
+  const lessonCountFold=true;   /* #554 B4e, his q17: the Lesson N of M row is the top row on every phone (_lessonTop), so the row under the icon row is never drawn. WAS vp.h<700:   /* #554 item 116, the lead's ruling on the board (the board is sacred: its width at 320x568 and 375x761 must equal the lesson board before this change, in the demo, practice and at the end). Under 700 tall the Lesson N of M row would cost the board its width, so there it is the first row of the More sheet. Measured by gate 293 TC-R534h. */
   const rowNarrow=boardPx<340||landRev;   /* #550 antagonist B F4: sideways the move line sits in the right-hand column (about 250 to 330 wide), not under the board, so it is always narrow there */
   // #415 A SECOND STEP ON THE SAME INSTRUMENT, and the arithmetic is here so nobody re-derives it. `rowNarrow`
   // drops the word "Try" from the practice row's flexible button; `rowTiny` drops the words altogether, because
@@ -12107,10 +12107,21 @@ function AppMain(){
 
   /* THE TOP ROW: Close is the top-left icon (it left the foot row), the lesson's name beside it. A 44 box on the right balances Close so the
      name is centred over the board, as Game review's title is. The name keeps data-ct lesson-name (it had its own line above the moves). */
-  const _lessonTop=(mode==='learn'&&openIdx!==null&&LIB[openIdx])?(<div data-ct="lesson-top" style={{display:'flex',alignItems:'center',gap:6,height:44,boxSizing:'border-box',margin:'0 auto',padding:'0 6px'}}>
+  /* #554 B4e, his q17 (run-answers orchestrator-B15-DESK-ANSWERS-Q12-TO-Q19-2026-12-01 part 6: 'since we're putting the arrows of previous and
+     next puzzle on the top why not keep it consistent here too and all other places'): THE LESSON N OF M ROW IS THE TOP ROW, as Puzzles has it
+     (his q13 A), on every phone: Close, the previous lesson (card 70's NavTri, switched off on the first), 'Lesson N of M' over the lesson's name,
+     the next lesson. The row under the icon row and the More sheet's copy of it are gone; the rest of the lesson screen stays as built. The name
+     is never cut (#549 item (100)): it takes up to two lines of 13 under the count. */
+  const _lessonNav=(()=>{if(!(mode==='learn'&&openIdx!==null&&LIB[openIdx]))return null;const _g=groupOf(LIB[openIdx].cat);const _ix=LIB.map((o,i)=>groupOf(o.cat)===_g?i:-1).filter(i=>i>=0);const _p=_ix.indexOf(openIdx);
+    return {p:_p,n:_ix.length,pv:_p>0?_ix[_p-1]:-1,nx:(_p>=0&&_p<_ix.length-1)?_ix[_p+1]:-1};})();
+  const _lessonTop=(_lessonNav&&LIB[openIdx])?(<div data-ct="lesson-top" style={{display:'flex',alignItems:'center',gap:6,height:44,boxSizing:'border-box',margin:'0 auto',padding:'0 6px'}}>
     <FootBtn ct="lesson-close" onClick={()=>{setLessonMore(false);setOpenIdx(null);}} label="Close lesson" flex="0 0 44px"><IconGlyph g={'\u2715'} em={LF_EM.x}/></FootBtn>{/* the same button and glyph Close had in the foot row (gate 11 TC-LS-051's shape, its glyph pin) */}
-    <div data-ct="lesson-name" title={LIB[openIdx].name} style={{flex:'1 1 auto',minWidth:0,textAlign:'center',fontSize:15,lineHeight:'17px',fontWeight:800,color:'#fff',display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,overflow:'hidden',overflowWrap:'anywhere'}}>{LIB[openIdx].name}</div>{/* #549 item (100)'s rule, kept: the name is never cut - the longest real name ("Albin Counter-Gambit: Lasker Trap") takes two lines of 17 inside the 44 row at 320 (gate 11 TC-R152b) */}
-    <span aria-hidden="true" style={{flex:'0 0 44px'}}/>
+    <RowBtn ct="lesson-prev-lesson" dis={_lessonNav.pv<0} flex="0 0 44px" label={_lessonNav.pv>=0?('Previous lesson: '+LIB[_lessonNav.pv].name):'Previous lesson (this is the first)'} onClick={()=>{if(_lessonNav.pv>=0){setLessonMore(false);selectOpening(_lessonNav.pv);}}}><NavTri dir="left"/></RowBtn>
+    <div data-ct="lesson-count" style={{flex:'1 1 auto',minWidth:0,textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center'}}>
+      <div data-ct="lesson-count-txt" style={{fontSize:12.5,lineHeight:'14px',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>{'Lesson '+(_lessonNav.p+1)+' of '+_lessonNav.n}</div>
+      <div data-ct="lesson-name" title={LIB[openIdx].name} style={{fontSize:12,lineHeight:'13px',fontWeight:700,color:'rgba(255,255,255,.78)',display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,overflow:'hidden',overflowWrap:'anywhere',maxWidth:'100%'}}>{LIB[openIdx].name}</div>
+    </div>
+    <RowBtn ct="lesson-next-lesson" dis={_lessonNav.nx<0} flex="0 0 44px" label={_lessonNav.nx>=0?('Next lesson: '+LIB[_lessonNav.nx].name):'Next lesson (this is the last)'} onClick={()=>{if(_lessonNav.nx>=0){setLessonMore(false);selectOpening(_lessonNav.nx);}}}><NavTri dir="right"/></RowBtn>
   </div>):null;
   /* THE MOVES ON ONE LINE, under the board as Game review's strip: in the demo the whole line, the moves still to come greyed and the move on
      the board boxed; in practice only the moves played (the line is what he is being asked for, so it is not shown ahead). One row, never
@@ -16682,7 +16693,7 @@ function AppMain(){
                       would play from. */}
                   <button data-ct="learn-play-position" disabled={isOver} onClick={()=>{if(isOver)return;guardReset('learn-play-position',()=>{setLessonMore(false);const pos=fromFEN(toFEN(boardGame));setMode('play');setOpponent('computer');setPColor(LIB[openIdx].side);setOpenIdx(null);timeCtrlRef.current=null;setTimeCtrl(null);setPlaySetup(false);fullReset(pos);setMenuOpen(false);});}} style={{...btn('rgba(var(--acr),.2)','1px solid var(--ac)','var(--ac2)'),width:'100%',opacity:isOver?.5:1,cursor:isOver?'not-allowed':'pointer'}}>{isOver?'That position is already over':(resetArm==='learn-play-position'?'Tap again to discard your game':'Play this position vs Computer')}</button>
                   </div>)}
-          {lessonShort&&lessonCountFold&&_lessonCountRow(44)}{/* #554 item 116: on a short phone the Lesson N of M row is here */}
+          {null/* #554 B4e: the More sheet's Lesson N of M row is gone - it is the top row now (his q17) */}{/* #554 item 116: on a short phone the Lesson N of M row is here */}
           {(()=>{const grp=groupOf(LIB[openIdx].cat);const noun=grp==='endgames'?'endgames':grp==='gambits'?'gambits':'openings';const idxs=LIB.map((o,i)=>groupOf(o.cat)===grp?i:-1).filter(i=>i>=0);const pos=idxs.indexOf(openIdx);const hasPrev=pos>0,hasNext=pos<idxs.length-1;const nb=(on)=>({flex:1,minHeight:44,padding:'0 10px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.2)',color:'#eee',fontSize:13,cursor:on?'pointer':'default',opacity:on?1:.35,lineHeight:1.3,paddingTop:6,paddingBottom:6,overflowWrap:'anywhere'});/* #549 item (100): the previous and next lesson NAMES wrap inside their buttons instead of ellipsising (the longest real name, 209px with its arrow, was cut to 140 at 320 and 168 at 375); this is a sheet, so a taller button costs no board */
             return(<div data-ct="lesson-sheet-nav" style={{display:'flex',gap:8}}><button onClick={()=>{if(hasPrev){setLessonMore(false);selectOpening(idxs[pos-1]);}}} disabled={!hasPrev} style={nb(hasPrev)}>{'\u2039'} {hasPrev?LIB[idxs[pos-1]].name:'First lesson'}</button><button onClick={()=>{if(hasNext){setLessonMore(false);selectOpening(idxs[pos+1]);}}} disabled={!hasNext} style={nb(hasNext)}>{hasNext?LIB[idxs[pos+1]].name:'Last lesson'} {'\u203A'}</button></div>);})()}
           {LIB[openIdx].vars&&LIB[openIdx].vars.length>0&&(<div data-ct="lesson-sheet-lines" style={{background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'9px 11px'}}>
