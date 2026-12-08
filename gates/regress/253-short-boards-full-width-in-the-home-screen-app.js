@@ -16,9 +16,14 @@
 //  d  Pass & Play at 320x568 installed: the board 320 wide at x 0, the move list a closed sheet out of the column.
 //  e  ... and its Moves button opens the sheet with the game's moves in it, closes it again, and the board does not move.
 //  f  Pass & Play on his 375x812 installed: the board 375 (unchanged).
-// KNOW ITS LIMIT: the lesson at 320x568 (295 of 320) is not asserted - it is the job's second-pass part.
+//  g  [#555 B3, the job's batch 16 GAP 'the lesson board at 320x568 installed is still 295 of 320'] a lesson (the Italian Game) at 320x568 and
+//     375x667 installed and on his 375x812: in the demo at ply 0, at the end of the line and in practice before the first move, the board is the full
+//     width at x 0 (320, 375, 375), the moves line and the note under it, and the icon row's foot at or above the page's bottom. MEASURED, not built at
+//     #555: the 295 the job recorded on #554's tree (Q28's count row under the icon row) is 320 on this tree, because #554 B4e / #555 B3 moved
+//     Lesson N of M into the top row (his q17), which gave the column the 44 + 3 the count row took.
 // CONTROL-RECORD: e519e244 2026-12-01 total=25 red=9 scope=trial:df89f592a953 how=#554 item 2: item 1 alone (the shell, without the flush step and Pass & Play in playFit) - all four TC-R460a lines red (Review 313 at x 3.5, the row ending at 560), TC-R460c (371 at x 2), TC-R460d both (288 at x 16, the list in the column) and both TC-R460e; his-phone lines b and f green
-const L=require('../lib');const R=require('../drive/review'),P=require('../drive/play');
+// CONTROL-RECORD: be54560f 2026-12-08 total=37 red=3 scope=trial:996f3f213177 how=#555 B3, CT_G253_ONLY=lesson-se,lesson-s667,lesson-his: the Lesson N of M row back under the icon row (lessonCountFold false) - TC-R460g's width line red at 320x568 in all three states (278.9 at x 20.6); 375x667 and his 375x812 green (the row fits there). The tree (trial 56ac26734e36) 37/0; origin/main 61b1c57e (trial e54f719a35b8) also 37/0 - the 295 is not on main either, it was #554 seat B1's tree before Q28 landed
+const L=require('../lib');const R=require('../drive/review'),P=require('../drive/play'),D=require('../drive/lesson');
 const PH={se:{n:'320x568',w:320,sh:568,h:548,it:20,ib:0},s667:{n:'375x667',w:375,sh:667,h:647,it:20,ib:0},his:{n:'375x812',w:375,sh:812,h:761,it:51,ib:31}};
 const ONLY=(process.env.CT_G253_ONLY||'').split(',').filter(Boolean);
 async function launch(p,nm){const b=await L.launch({geo:L.geoKey({w:p.w,h:p.h,safe:'',label:p.n+' installed'}),screen:{w:p.w,h:p.sh},name:'253-'+nm,store:{ct_pool:'3'}});
@@ -58,4 +63,16 @@ L.run(async()=>{
     }
     L.say(b.errs.length===0,T+'TC-R460 zero app errors',b.errs.slice(0,3));
     await b.browser.close();}
+  // g: a lesson (#555 B3)
+  for(const [k,p] of [['se',PH.se],['s667',PH.s667],['his',PH.his]]){if(!want(k)&&!want('lesson-'+k))continue;
+    for(const st of ['demo-m0','demo-end','practice-m0']){const T=p.n+' installed, lesson '+st+': ';
+      const b=await launch(p,'lesson-'+k+'-'+st);let ok=true;try{await b.open();await D.states[st](b);await b.settle(1500);}catch(e){ok=false;}
+      const r=await b.page.evaluate(()=>{const q=s=>document.querySelector('[data-ct="'+s+'"]');const R=e=>{if(!e)return null;const x=e.getBoundingClientRect();return {x:Math.round(x.x*10)/10,t:Math.round(x.top*10)/10,b:Math.round(x.bottom*10)/10,w:Math.round(x.width*10)/10};};
+        const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
+        return {full:window.__ctFullH||0,board:R(g),top:R(q('lesson-top')),line:R(q('lesson-moves-line')),note:R(q('lesson-note')),row:R(q('lesson-icon-row'))};});
+      L.say(ok&&r.full===p.sh&&!!r.board&&!!r.top&&!!r.line&&!!r.note&&!!r.row,T+'TC-R460g PRECONDITION the lesson state was reached under the shell ('+r.full+') with its top row, board, moves line, note and icon row',r);
+      L.say(!!r.board&&Math.abs(r.board.w-p.w)<=0.5&&Math.abs(r.board.x)<=0.5,T+'TC-R460g the board is the full width: '+(r.board&&r.board.w)+' of '+p.w+' at x '+(r.board&&r.board.x)+' (295 of 320 at 320x568 on #554\'s tree)',r.board);
+      L.say(!!r.board&&!!r.top&&!!r.line&&!!r.note&&!!r.row&&r.top.b<=r.board.t+0.5&&r.board.b<=r.line.t+0.5&&r.line.b<=r.note.t+0.5&&r.note.b<=r.row.t+0.5&&r.row.b<=p.sh+0.5,T+'TC-R460g top row, board, moves line, note and icon row in that order, nothing overlapping, the icon row ending at '+(r.row&&r.row.b)+' of '+p.sh,r);
+      L.say(b.errs.length===0,T+'TC-R460g zero app errors',b.errs.slice(0,3));
+      await b.browser.close();}}
 });
