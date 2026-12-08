@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index fa2d66c4..6910f587 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13015,7 +13015,7 @@ function AppMain(){
+             if(hSide)return(   /* #555 B2: his sideways Home (question 132, pick A) - see hSide */
+               <div data-ct="home-side" style={{width:'100%',display:'flex',flexDirection:'column',gap:7}}>
+                 <style>{'[data-ct="home-side"]>[data-ct="home-side-cards"]>div>*{margin:0!important;width:100%;height:100%}[data-ct="home-side"]>[data-ct="home-side-coach"]>*{margin:0!important}'}</style>
+-                <div data-ct="home-side-cards" style={{display:'flex',gap:10,width:'100%',paddingRight:_sideTop,alignItems:'stretch'}}>{_today&&<div style={{flex:'1 1 0',minWidth:0,display:'flex'}}>{_today}</div>}{_newhere&&<div style={{flex:'1 1 0',minWidth:0,display:'flex'}}>{_newhere}</div>}</div>
++                <div data-ct="home-side-cards" style={{display:'flex',gap:10,width:'100%',paddingRight:0,alignItems:'stretch'}}>{_today&&<div style={{flex:'1 1 0',minWidth:0,display:'flex'}}>{_today}</div>}{_newhere&&<div style={{flex:'1 1 0',minWidth:0,display:'flex'}}>{_newhere}</div>}</div>
+                 {_coachline&&<div data-ct="home-side-coach" style={{width:'100%'}}>{_coachline}</div>}
+                 {_tiles}
+               </div>);

@@ -1,0 +1,19 @@
+{
+ "job": "play-setup-and-home-scroll-in-landscape-aud-r22-2026-12-01",
+ "about": "#555 B2, the Home half (his pick A on question 132): sideways on a phone Home is one screen, the Today and first-lesson cards side by side, the four tiles in one row along the bottom, no zoom, text 12px and up; upright unchanged. Placeholder gate 9xx TC-R555hs at 761x375, 667x375 and 844x390 for a new and a returning player, and kunal761 upright. NOT COVERED: a real iPhone's sideways safe-area insets (no rig here has them; the cards row clears the top-right buttons by the buttons' own constants), Larger Text sideways, and the developer row hidden (devOn off), which only removes height.",
+ "gate": "gates/regress/9xx-home-sideways-one-screen.js",
+ "checks": ["TC-R555hs"],
+ "build": "auto",
+ "situations": [
+  {"name": "761x375", "match": "^w761h375 "},
+  {"name": "667x375", "match": "^w667h375 "},
+  {"name": "844x390", "match": "^w844h390 "},
+  {"name": "kunal761", "match": "^kunal761 "}
+ ],
+ "breaks": [
+  {"name": "never-sideways", "patch": "breaks/555-hs-never-sideways.diff", "why": "the sideways layout never turns on, so Home is the one centred column again, zoomed to 0.75 or 0.85 with 9px text, and scrolls 590 or 682 in 375", "mustFailIn": ["761x375", "667x375", "844x390"]},
+  {"name": "tiles-two-by-two-sideways", "patch": "breaks/555-hs-tiles-two-by-two-sideways.diff", "why": "sideways the tiles stay two rows of two, so they are not one row and Home runs past the bottom", "mustFailIn": ["761x375", "667x375", "844x390"]},
+  {"name": "cards-under-the-top-buttons", "patch": "breaks/555-hs-cards-under-the-top-buttons.diff", "why": "the cards row runs the full width, so the first-lesson card sits under the fixed account and menu buttons", "mustFailIn": ["761x375", "667x375", "844x390"]}
+ ],
+ "timeoutSec": 1500
+}
