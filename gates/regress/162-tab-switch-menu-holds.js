@@ -13,6 +13,7 @@
 //  TC-R219k across all screens and frames the menu's rect is ONE rect (left, top, width, height within 0.5).
 //  TC-R219l on Home the account button sits beside it on the same row, not overlapping it, and on screen.
 // CONTROL-RECORD: 54d9a51 2026-11-14 total=13 red=3 scope=trial:7edf52c583ef how=#550 helper B: the tree before the change (54d9a51's chess.jsx, built as m2) - TC-R219k red at all three sizes (Home 260/15 against the tabs' 323/2 at 375, 205/15 against 268/2 at 320, 275/15 against 338/2 at 390); the denominators, TC-R219l and error lines green. On v1 (a61953d7ffa6) 13 of 13 green
+// CONTROL-RECORD: 7a6a3c9e 2026-12-08 total=13 red=3 scope=trial:ddf63442fdd3 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): the tree its old record meant (54d9a51's chess.jsx, before the gate existed): the menu button moves between Home and the tabs - red: TC-R219k; run against the trial bundle with CT_SRC that tree's chess.jsx
 const L=require('../lib');
 const SEQ=['Puzzles','Review','Discover','Home','Review','Home'];
 const sample=(b,ms)=>b.page.evaluate((ms)=>new Promise(res=>{const out=[];const t0=performance.now();const f=()=>{
