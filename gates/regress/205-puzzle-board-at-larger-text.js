@@ -35,7 +35,7 @@ L.run(async()=>{
       const tag=g+' text x'+S;
       if(S===1){base.top=m1&&m1.top;base.th=st.textHeight;}
       L.say(!!m1&&!!m2&&st.scaled>=10,'TC-R318 PRECONDITION '+tag+': the puzzle board is on screen and the text scaler reached '+st.scaled+' elements',{m1,m2,st});
-      if(S>1&&m1){const grew=st.textHeight>=base.th*(1+(S-1)*0.3),moved=m1.top-base.top>=10;
+      if(S>1&&m1){const grew=st.textHeight>=base.th*(1+(S-1)*0.3),moved=Math.abs(m1.top-base.top)>=10;   /* #555 B1 [R18]: was m1.top-base.top>=10 (down only). On a tall phone the larger text now hands the board the short-phone layout (jobs/boards-are-narrower-than-his-screen-on-his-phone-puzzles-329-and-review-313-2026-12-04), so at kunal761 x1.6 the board's top moves UP 26.9 (173 -> 146.1) while the text height still grows 438 -> 559: the input still moves the quantity, in the other direction */
         L.say(grew&&moved,'TC-R318 PRECONDITION '+tag+': the larger text moved the measured quantity - the text height grew '+base.th+' -> '+st.textHeight+' and the board\'s top moved '+(Math.round((m1.top-base.top)*10)/10)+'px',{base,m1,st});}
       if(m1&&m2){
         L.say(m1.right<=m1.iw+0.5&&m2.right<=m2.iw+0.5,'TC-R319a '+tag+': the board\'s right edge ('+m2.right+') is inside the viewport ('+m2.iw+')',{m1,m2});

@@ -32,7 +32,7 @@
 //  f (TC-R555f) the board is the same over two settles, and zero app errors.
 // KNOW ITS LIMIT: rects in Chromium, not his iPhone; the closing evidence is his own Layout readout after the landing (the job's whatWouldCloseIt).
 // CT_G320_ONLY=<regex on 'cell'> runs only matching cells (a subset is never the whole gate).
-// CONTROL-RECORD: c186c214 2026-12-08 total=106 red=23 scope=trial:e9b192d8b959 how=#555 B1: the tree before the fix (the run's head c186c214, #554's Puzzles layout) - TC-R555b/c/d red at 375x812 installed x1.5 (352, 332 solved), x1.75 (331, 319 solved) and x2 (312, 292 solved); kunal761 x1.5 (375 -> 371 on the solve), x1.75 (370 -> 342) and x2 (343 -> 323); se x1.75 (293 at 152.6 -> 320 at 122.6 on the solve: 'Solved' dropped the two-line goal's height); x1 cells and the denominators green. The fixed tree (8cb60b17, trial dd21c620eb5c, same code as 96c02c0e408c) reads 106/0
+// CONTROL-RECORD: c186c214 2026-12-08 total=106 red=23 scope=trial:e9b192d8b959 how=#555 B1: the tree before the fix (the run's head c186c214, #554's Puzzles layout) - TC-R555b/c/d red at 375x812 installed x1.5 (352, 332 solved), x1.75 (331, 319 solved) and x2 (312, 292 solved); kunal761 x1.5 (375 -> 371 on the solve), x1.75 (370 -> 342) and x2 (343 -> 323); se x1.75 (293 at 152.6 -> 320 at 122.6 on the solve: 'Solved' dropped the two-line goal's height); x1 cells and the denominators green. The fixed tree reads 106/0 (8cb60b17, trial dd21c620eb5c; be8b51c5 with the text-size guard, trial 682d06aab2a8, in the #555 subset)
 const L=require('../lib');
 const TS=require('../drive/textscale');
 const Z=require('../drive/puzzles');
