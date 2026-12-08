@@ -19,6 +19,7 @@
 //  TC-R555pv-d flipped, the graph's current mark is on the other side of the middle line by the same distance, and the fill drawn from the
 //              bottom is Black's (dark) - so the line and the fill read from the bottom side as the board does;
 //  TC-R555pv-e flipped back, all three read as they did at first; zero app errors.
+// CONTROL-RECORD: 0f01a6cc 2026-12-08 total=12 red=5 scope=trial:8c99c9509fd9 how=#555 B2: THE TREE BEFORE (8cabf9de's chess.jsx, every Review score from White's side) - flipped, the cards read +3.0 +1.3 +0.4 and the bar +2.8 unchanged and the graph mark stayed at 7.095: TC-R555pv-b and -c red at kunal761 and se, -d at kunal761. The fix (trial 7ce05d79ca9c) 12/0
 const L=require('../lib');const R=require('../drive/review');
 const read=(b)=>b.page.evaluate(()=>{
   const sc=[...document.querySelectorAll('[data-ct="rev-line-card"] [data-ct="rev-line-score"]')].map(e=>(e.innerText||'').trim());
