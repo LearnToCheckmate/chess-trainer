@@ -11706,6 +11706,11 @@ function AppMain(){
     /* the room, read from the column as laid out and before it is painted: the fit loop's own overflow reading (_fitOver) with the current
        board's shortfall from its width cap added back, so a trim the fit loop has made does not count */
     try{const bd=boardRef.current;if(!(pzStackH>0)||!bd)return;
+      /* ONLY WHEN THE TEXT IS LARGER THAN THE APP SETS IT (the goal line's font against its own clamp(15px,3.8vw,17px)): at the app's own
+         text size the tall layout is the settled one on every tall phone, and a first-frame overflow reading must not switch it - gate 39
+         TC-PZ-NOJUMP at 427x757 went red (the count row gone, 419 -> 427) when this was decided on the overflow alone */
+      const g=pzGoalRef.current,gx=Math.min(17,Math.max(15,0.038*vw));const ts=g?parseFloat(getComputedStyle(g).fontSize)/gx:1;window.__ctPzTextScale=Math.round(ts*100)/100;
+      if(!(ts>=1.1))return;
       const w=bd.getBoundingClientRect().width,full=vw-(_edge?0:6);if(!(w>0))return;
       const need=_fitOver()+Math.max(0,full-w);window.__ctPzFoldNeed=Math.round(need*10)/10;   /* the column's overflow with the board at full width (the fit loop's own reading), kept for the Layout readout */
       if(need>PZ_FOLD_SLACK)setPzFold(_pzFoldKey);
