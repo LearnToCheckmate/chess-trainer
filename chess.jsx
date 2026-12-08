@@ -1939,6 +1939,8 @@ function explainLine(fen,pv,k,no0){
       // (c) the moved piece newly attacks an enemy piece or pawn (highest value first, never the king): 'hits the pawn on f2'.
       const qsq=(side)=>{const o=[];const r7=side==='w'?1:6,rq=side==='w'?0:7;for(let c=0;c<8;c++){const p=g.board[r7][c];if(p&&p.t==='p'&&p.c===side&&!g.board[rq][c])o.push([rq,c]);}return o;};
       let aim='',blk='',hit='';
+      const lineTouches=(sq)=>{try{const hr=8-(+sq[1]),hc=FILES.indexOf(sq[0]);let gq=makeMove(g,m);
+        for(let j=i+1;j<(pv||[]).length;j++){const mj=uciToMove(gq,pv[j]);if(!mj)return false;if((mj.fr===hr&&mj.fc===hc)||(mj.tr===hr&&mj.tc===hc))return true;gq=makeMove(gq,mj);}}catch(e){}return false;};
       try{
         if(pc&&'brq'.indexOf(pc.t)>=0){for(const [qr,qc] of qsq(me)){if(moveHits(nb,m.tr,m.tc,qr,qc)&&!moveHits(g.board,m.fr,m.fc,qr,qc)){aim='aims at '+rc2sq(qr,qc)+', where the '+FILES[qc]+'-pawn queens';break;}}}
         const tgts=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=g.board[r][c];if(p&&p.c===me&&!(r===m.fr&&c===m.fc))tgts.push([r,c]);}
@@ -1949,7 +1951,11 @@ function explainLine(fen,pv,k,no0){
             if(between){blk='blocks the '+PNAME[S.t]+' on '+rc2sq(r,c);break outer;}}}
         if(pc){let best=null;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=nb[r][c];if(!p||p.c!==them||p.t==='k')continue;
           if(moveHits(nb,m.tr,m.tc,r,c)&&!moveHits(g.board,m.fr,m.fc,r,c)){const v=VAL[p.t]||0;if(!best||v>best.v)best={v,t:p.t,sq:rc2sq(r,c)};}}
-          if(best)hit='hits the '+PNAME[best.t]+' on '+best.sq;}
+          /* #555 B2 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04, steps 3 and 4: the line cards'
+             ideas say only what the engine line shows): 'hits the X on sq' only when a later move of THIS engine line takes on sq or moves
+             the piece off it - the attack matters in the line. His 27...Rd2 card read '30.Re1 hits the pawn on e6', a pawn guarded twice the
+             line never touches; over his 40 games 407 of 1279 such ideas named a hit the line never followed up (measured on depth-18 lines). */
+          if(best&&lineTouches(best.sq))hit='hits the '+PNAME[best.t]+' on '+best.sq;}
       }catch(e){}
       let why='';
       /* #548 final-read antagonist B veto: Opera ply 24 read '13.Rxd7 chases the queen off e7' - the rook TAKES the knight on d7 and is taken
@@ -1958,7 +1964,8 @@ function explainLine(fen,pv,k,no0){
       const capP=g.board[m.tr][m.tc]||(m.epCap?{t:'p'}:null);
       const nx=(pv&&pv[i+1])?uciToMove(makeMove(g,m),pv[i+1]):null;const takenBack=!!(nx&&nx.tr===m.tr&&nx.tc===m.tc);
       const gic=gistInContext(gi,g,m,prevL,nx?{move:nx}:null);   // HEX-R-03's context rules, the line's own previous and next move: takes back, trades, no chase of a piece taken next
-      const gist0=(gic[0]&&!(takenBack&&/^chases\b/.test(gic[0])))?gic[0]:'';
+      let gist0=(gic[0]&&!(takenBack&&/^chases\b/.test(gic[0])))?gic[0]:'';
+      {const hm=/^hits the \w+ on ([a-h][1-8])$/.exec(gist0);if(hm&&!lineTouches(hm[1]))gist0='';}   /* #555 B2: the gist's own hit, the same engine-line rule */
       const takes=capP&&!/^(takes back|wins|captures|trades|gives up|exchanges)\b|\btakes the \w+ on\b/.test(gist0)?('takes the '+PNAME[capP.t]+' on '+rc2sq(m.tr,m.tc)):'';
       if(mo.indexOf('mate')>=0)why='mates';
       else if(m.promo)why=(m.promo==='q'?'queens':'promotes')+(mo.indexOf('check')>=0?', with check':'');

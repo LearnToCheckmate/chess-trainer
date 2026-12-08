@@ -86,4 +86,13 @@ function judge(E,row){const out=[];const e=row.eng;if(!e)return out;const M=row.
   if(gw){const cap=row.pos.board[row.move.tr][row.move.tc];const v=(cap?V[cap.t]:(row.move.epCap?1:0))+(row.move.promo?V[String(row.move.promo).toLowerCase()]-1:0);
     const L=lineNet(E,row.post,post.pv);if(!(post.mate<0)&&v-L.net<1)out.push('gist-wins-not-won');}
   return out;}
-module.exports={load,walk,judge,lineNet,cpW,key};
+// THE LINE CARDS (#555 B2 part 4): every engine line recorded for a position of his games, worded by the tree's explainLine (4 rows, as a
+// card shows), and each 'hits the X on sq' idea judged against the SAME line with this file's own replay: the line must later take on sq or
+// move the piece off it, or the hit is an idea the engine line does not show ('30.Re1 hits the pawn on e6' on his 27...Rd2 card).
+function lineJudge(E,opts){opts=opts||{};const {F}=load();const out={lines:0,hits:0,bad:[]};
+  for(const k of Object.keys(F.facts)){const f=F.facts[k];if(f.why!=='P'||!f.pv||!f.pv.length)continue;const fen=k+' 0 1';let rows;try{rows=E.explainLine(fen,f.pv,4);}catch(e){continue;}out.lines++;
+    let g=E.fromFEN(fen);const ms=[];for(const u of f.pv){const m=E.uciToMove(g,u);if(!m)break;ms.push(m);g=E.makeMove(g,m);}
+    (rows||[]).forEach((o,i)=>{const m=/\bhits the (\w+) on ([a-h][1-8])/.exec(o.why||'');if(!m)return;out.hits++;const r=8-(+m[2][1]),c='abcdefgh'.indexOf(m[2][0]);
+      if(!ms.slice(i+1).some(x=>(x.fr===r&&x.fc===c)||(x.tr===r&&x.tc===c)))out.bad.push({fen,row:i,san:o.san,why:o.why});});}
+  return out;}
+module.exports={load,walk,judge,lineJudge,lineNet,cpW,key};
