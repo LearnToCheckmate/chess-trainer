@@ -18,13 +18,17 @@
    "missed-mate-allowed": 18,
    "missed-mate-own": 8,
    "gist-wins-not-won": 22,
-   "threat-too-small": 3
+   "threat-too-small": 3,
+   "drill-wins-not-won": 37,
+   "drill-hangs-not-lost": 8,
+   "drill-allows-unsaid": 18,
+   "drill-mate-unsaid": 2
   },
   "src": "a734220e1f9e",
   "games": 40,
   "plies": 2405,
   "noFacts": 0,
-  "judged": 2405,
+  "judged": 2674,
   "byType": {
    "gist": {
     "rows": 1839,
@@ -64,6 +68,13 @@
    },
    "W1": {
     "rows": 12
+   },
+   "drill": {
+    "rows": 269,
+    "drill-wins-not-won": 37,
+    "drill-hangs-not-lost": 8,
+    "drill-allows-unsaid": 18,
+    "drill-mate-unsaid": 2
    }
   },
   "wrong": [
@@ -1556,17 +1567,753 @@
     "line": "Black’s good move. It wins White’s pawn. White is winning.",
     "more": "",
     "coach": ""
+   },
+   {
+    "g": "184024052818",
+    "ply": "26.b3",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Nxc5 forks two pieces. b3 went from winning to clearly better.",
+    "more": "Nxc5 wins the pawn. b3 went from winning to clearly better.",
+    "coach": ""
+   },
+   {
+    "g": "184024052818",
+    "ply": "26...Raa8",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "h5 was stronger. Raa8 went from clearly worse to losing.",
+    "more": "h5 attacks the queen on g4, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "184024052818",
+    "ply": "32.Rxf2",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-hangs-not-lost"
+    ],
+    "line": "Nf3 was stronger. Rxf2 went from clearly better to losing.",
+    "more": "Nf3 was stronger. Rxf2 hangs the rook (Rxf2).",
+    "coach": ""
+   },
+   {
+    "g": "184024052818",
+    "ply": "33...d3",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Rf5 was stronger. d3 went from winning to level.",
+    "more": "Rf5 attacks the knight on e5, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "184024052818",
+    "ply": "35...Kh6",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Rf7 was stronger. Kh6 went from level to clearly worse.",
+    "more": "Rf7 attacks the queen on d7, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "184024052818",
+    "ply": "42...Qg3+",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Qe3+ forks two pieces. Qg3+ went from clearly better to slightly better.",
+    "more": "Qe3 checks the king and attacks the knight on d3.",
+    "coach": ""
+   },
+   {
+    "g": "183973696270",
+    "ply": "10.Bb5",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Nb5 forks two pieces. Bb5 went from clearly better to slightly better.",
+    "more": "Nb5 forks the queen on c7 and the bishop on d6.",
+    "coach": ""
+   },
+   {
+    "g": "183973696270",
+    "ply": "14.Qc1",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Nd4 was stronger. Qc1 went from slightly better to losing.",
+    "more": "Nd4 attacks the queen on c6, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "183973696270",
+    "ply": "18.Kd2",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-allows-unsaid"
+    ],
+    "line": "Nce2 was stronger. Kd2 went from losing to completely losing.",
+    "more": "Nce2 was stronger. Kd2 went from losing to completely losing.",
+    "coach": ""
+   },
+   {
+    "g": "183973696270",
+    "ply": "19.Kd1",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-allows-unsaid"
+    ],
+    "line": "Ne2 was stronger. Kd1 went from losing to completely losing.",
+    "more": "Ne2 looks after the knight on d4.",
+    "coach": ""
+   },
+   {
+    "g": "183973696270",
+    "ply": "25.Nf5",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Nf3 was stronger. Nf5 went from level to losing.",
+    "more": "Nf3 attacks the queen on h2, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "180022403422",
+    "ply": "26...Rf5",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "c6 was stronger. Rf5 went from clearly worse to losing.",
+    "more": "c6 attacks the knight on d5, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "180022403422",
+    "ply": "31...dxc5",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-allows-unsaid"
+    ],
+    "line": "Kc8 was stronger. dxc5 went from losing to completely losing.",
+    "more": "Kc8 was stronger. dxc5 went from losing to completely losing.",
+    "coach": ""
+   },
+   {
+    "g": "180002219734",
+    "ply": "8.Nxf6+",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-hangs-not-lost"
+    ],
+    "line": "Bxf6 was stronger. Nxf6+ went from clearly better to slightly better.",
+    "more": "Bxf6 takes the knight on f6. Nxf6 hangs the knight (gxf6).",
+    "coach": ""
+   },
+   {
+    "g": "180002219734",
+    "ply": "25.Qb5+",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-mate-unsaid"
+    ],
+    "line": "Rg7+ was stronger. Qb5+ went from completely winning to slightly better.",
+    "more": "Rg7 moves the rook out of the attack from the bishop on h3.",
+    "coach": ""
+   },
+   {
+    "g": "180002219734",
+    "ply": "46.b3",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Rf7 was stronger. b3 went from slightly worse to losing.",
+    "more": "Rf7 attacks the bishop on f5, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "174493762134",
+    "ply": "9...Qe7",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "h6 was stronger. Qe7 went from slightly worse to losing.",
+    "more": "h6 attacks the bishop on g5, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "174422119718",
+    "ply": "23...Kc8",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Nxd4 wins material. Kc8 went from level to clearly worse.",
+    "more": "Nxd4 wins the pawn. Kc8 went from level to clearly worse.",
+    "coach": ""
+   },
+   {
+    "g": "174422119718",
+    "ply": "27...Rg8",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-allows-unsaid"
+    ],
+    "line": "Rd2 was stronger. Rg8 went from losing to completely losing.",
+    "more": "Rd2 was stronger. Rg8 went from losing to completely losing.",
+    "coach": ""
+   },
+   {
+    "g": "174422119718",
+    "ply": "29...Kb8",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-allows-unsaid"
+    ],
+    "line": "e6 was stronger. Kb8 left you completely losing.",
+    "more": "e6 was stronger. Kb8 left you completely losing.",
+    "coach": ""
+   },
+   {
+    "g": "174360652272",
+    "ply": "26.Kc3",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-allows-unsaid",
+     "drill-wins-not-won"
+    ],
+    "line": "Qxe2 wins material. Kc3 left you completely losing.",
+    "more": "Qxe2 wins the rook. Kc3 left you completely losing.",
+    "coach": ""
+   },
+   {
+    "g": "174331506570",
+    "ply": "11...Bd6",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Nxe5 was stronger. Bd6 went from slightly better to level.",
+    "more": "Nxe5 wins the rook for the knight.",
+    "coach": ""
+   },
+   {
+    "g": "174300993606",
+    "ply": "9...Nxe4",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-hangs-not-lost"
+    ],
+    "line": "Nxd3+ was stronger. Nxe4 went from slightly better to level.",
+    "more": "Nxd3 takes the bishop on d3. Nxe4 hangs the knight (Nxe4).",
+    "coach": ""
+   },
+   {
+    "g": "174300993606",
+    "ply": "31...Ka6",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-allows-unsaid"
+    ],
+    "line": "Kb8 was stronger. Ka6 went from level to completely losing.",
+    "more": "Kb8 was stronger. Ka6 went from level to completely losing.",
+    "coach": ""
+   },
+   {
+    "g": "174297409040",
+    "ply": "9...Qd6",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Bg4 was stronger. Qd6 went from slightly better to losing.",
+    "more": "Bg4 attacks the queen on d1, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "174297409040",
+    "ply": "13...Ng4",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Bg4 was stronger. Ng4 went from slightly better to slightly worse.",
+    "more": "Bg4 attacks the queen on d1, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "174295089198",
+    "ply": "21.Kh1",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Bf2 was stronger. Kh1 went from winning to slightly better.",
+    "more": "Bf2 attacks the queen on e3, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "174289233684",
+    "ply": "17.Bd5",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "h3 was stronger. Bd5 went from clearly worse to losing.",
+    "more": "h3 attacks the bishop on g4, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "174289233684",
+    "ply": "25...Be2",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-allows-unsaid"
+    ],
+    "line": "Qd2 was stronger. Be2 left you completely losing.",
+    "more": "Qd2 was stronger. Be2 left you completely losing.",
+    "coach": ""
+   },
+   {
+    "g": "174254978218",
+    "ply": "36...Rc5",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-allows-unsaid"
+    ],
+    "line": "Re8 was stronger. Rc5 left you completely losing.",
+    "more": "Re8 was stronger. Rc5 left you completely losing.",
+    "coach": ""
+   },
+   {
+    "g": "174242764328",
+    "ply": "16.Ng3",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "N3h2 was stronger. Ng3 went from clearly better to level.",
+    "more": "N3h2 attacks the bishop on g4, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "174242764328",
+    "ply": "17...Bxg3",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-hangs-not-lost"
+    ],
+    "line": "f5 was stronger. Bxg3 went from level to slightly worse.",
+    "more": "f5 was stronger. Bxg3 hangs the bishop (fxg3).",
+    "coach": ""
+   },
+   {
+    "g": "174242764328",
+    "ply": "28...Kg7",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Rg8 was stronger. Kg7 went from level to losing.",
+    "more": "Rg8 attacks the rook on e8, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "174229880710",
+    "ply": "12...Rh8",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-allows-unsaid"
+    ],
+    "line": "g5 was stronger. Rh8 went from losing to completely losing.",
+    "more": "g5 moves the pawn out of the attack from the queen on g4.",
+    "coach": ""
+   },
+   {
+    "g": "174229880710",
+    "ply": "14...Ke7",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-allows-unsaid"
+    ],
+    "line": "Kf7 was stronger. Ke7 left you completely losing.",
+    "more": "Kf7 was stronger. Ke7 left you completely losing.",
+    "coach": ""
+   },
+   {
+    "g": "174163160162",
+    "ply": "5.Nc3",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "c3 was stronger. Nc3 went from slightly better to level.",
+    "more": "c3 attacks the bishop on b4, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "174163160162",
+    "ply": "18...Na5",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-hangs-not-lost"
+    ],
+    "line": "Rxe1+ was stronger. Na5 went from level to losing.",
+    "more": "Rxe1 looks after the knight on c6. Na5 drops the rook (Bxe8).",
+    "coach": ""
+   },
+   {
+    "g": "174163160162",
+    "ply": "22...Bd3",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-allows-unsaid",
+     "drill-wins-not-won"
+    ],
+    "line": "Qc5 forks two pieces. Bd3 went from level to completely losing.",
+    "more": "Qc5 pins the queen on f2 to the king.",
+    "coach": ""
+   },
+   {
+    "g": "174163160162",
+    "ply": "35.Qh1",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-allows-unsaid",
+     "drill-wins-not-won"
+    ],
+    "line": "Qh3 was stronger. Qh1 left you completely losing.",
+    "more": "Qh3 pins the knight on g4 to the king. Qh1 left you completely losing.",
+    "coach": ""
+   },
+   {
+    "g": "174143105562",
+    "ply": "8.Nb5",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "g4 was stronger. Nb5 went from level to clearly worse.",
+    "more": "g4 attacks the bishop on h5, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "174143105562",
+    "ply": "18...Qxb5",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Qg4 forks two pieces. Qxb5 went from winning to clearly worse.",
+    "more": "Qg4 attacks the knight on e4, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "174143105562",
+    "ply": "20.Bxg7",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-hangs-not-lost"
+    ],
+    "line": "Qg5 was stronger. Bxg7 went from winning to losing.",
+    "more": "Qg5 threatens Qxg7 mate. Bxg7 hangs the bishop (Kxg7).",
+    "coach": ""
+   },
+   {
+    "g": "174143105562",
+    "ply": "20...Kxg7",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-allows-unsaid"
+    ],
+    "line": "Qxe4 wins material. Kxg7 went from winning to completely losing.",
+    "more": "Qxe4 wins the knight. Kxg7 went from winning to completely losing.",
+    "coach": ""
+   },
+   {
+    "g": "174109203248",
+    "ply": "9...Be6",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "h6 was stronger. Be6 went from level to clearly worse.",
+    "more": "h6 attacks the knight on g5, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "174098339380",
+    "ply": "9.Qh5+",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "g4 was stronger. Qh5+ went from slightly better to losing.",
+    "more": "g4 attacks the bishop on f5, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "996009534",
+    "ply": "8...O-O",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "h6 was stronger. O-O went from level to losing.",
+    "more": "h6 attacks the bishop on g5, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "996009534",
+    "ply": "36.Bh6+",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-hangs-not-lost"
+    ],
+    "line": "Bxf6+ was stronger. Bh6+ left you winning.",
+    "more": "Bxf6 looks after the queen on c7. Bh6 hangs the bishop (Kxh6).",
+    "coach": ""
+   },
+   {
+    "g": "174055211202",
+    "ply": "15.Nxg6",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-hangs-not-lost"
+    ],
+    "line": "f4 was stronger. Nxg6 went from clearly better to level.",
+    "more": "f4 was stronger. Nxg6 hangs the knight (hxg6).",
+    "coach": ""
+   },
+   {
+    "g": "174055211202",
+    "ply": "26.c3",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Rf1 was stronger. c3 went from clearly better to level.",
+    "more": "Rf1 attacks the queen on f6, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "174055211202",
+    "ply": "34.Qe8+",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Qc2 forks two pieces. Qe8+ went from clearly worse to losing.",
+    "more": "Qc2 forks two pieces. Qe8+ went from clearly worse to losing.",
+    "coach": ""
+   },
+   {
+    "g": "174055211202",
+    "ply": "39...Qh3+",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Qf3+ forks two pieces. Qh3+ left you clearly better.",
+    "more": "Qf3 checks the king and attacks the bishop on b3.",
+    "coach": ""
+   },
+   {
+    "g": "174055211202",
+    "ply": "42.Ke2",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Qe3+ forks two pieces. Ke2 went from slightly worse to clearly worse.",
+    "more": "Qe3 checks the king and attacks the queen on h3.",
+    "coach": ""
+   },
+   {
+    "g": "174038790024",
+    "ply": "24...Ba5",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-allows-unsaid"
+    ],
+    "line": "Qe5 was stronger. Ba5 went from losing to completely losing.",
+    "more": "Qe5 was stronger. Ba5 went from losing to completely losing.",
+    "coach": ""
+   },
+   {
+    "g": "174016896342",
+    "ply": "28.g5",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Re4 was stronger. g5 went from clearly worse to losing.",
+    "more": "Re4 attacks the bishop on a4, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "174010672552",
+    "ply": "13...Bd7",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "Nd4 forks two pieces. Bd7 went from level to slightly worse.",
+    "more": "Nd4 attacks the queen on e2, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "173992270098",
+    "ply": "5...Nf6",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "d5 was stronger. Nf6 went from slightly worse to clearly worse.",
+    "more": "d5 attacks the bishop on c4, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "173992270098",
+    "ply": "7...Ng4",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-wins-not-won"
+    ],
+    "line": "d5 was stronger. Ng4 went from clearly worse to losing.",
+    "more": "d5 attacks the bishop on c4, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "173992270098",
+    "ply": "19.Ne6+",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-mate-unsaid"
+    ],
+    "line": "Qf3+ forks two pieces. Ne6+ went from completely winning to winning.",
+    "more": "Qf3 checks the king and attacks the knight on c6.",
+    "coach": ""
+   },
+   {
+    "g": "173963390000",
+    "ply": "23...Kg8",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-allows-unsaid"
+    ],
+    "line": "Kf8 was stronger. Kg8 left you completely losing.",
+    "more": "Kf8 was stronger. Kg8 left you completely losing.",
+    "coach": ""
+   },
+   {
+    "g": "173899498196",
+    "ply": "24...e6",
+    "label": "Mistake",
+    "type": "drill",
+    "causes": [
+     "drill-allows-unsaid",
+     "drill-wins-not-won"
+    ],
+    "line": "Nd7 was stronger. e6 left you completely losing.",
+    "more": "Nd7 attacks the bishop on c5, which is short of defenders.",
+    "coach": ""
+   },
+   {
+    "g": "173872414418",
+    "ply": "21...Ke8",
+    "label": "Blunder",
+    "type": "drill",
+    "causes": [
+     "drill-allows-unsaid"
+    ],
+    "line": "Kg8 was stronger. Ke8 went from losing to completely losing.",
+    "more": "Kg8 was stronger. Ke8 went from losing to completely losing.",
+    "coach": ""
    }
   ]
  },
  "after": {
   "tree": "working tree",
   "byCause": {},
-  "src": "c438b30aacb7",
+  "src": "8ed8e96b7f14",
   "games": 40,
   "plies": 2405,
   "noFacts": 0,
-  "judged": 2405,
+  "judged": 2674,
   "byType": {
    "gist": {
     "rows": 1839
@@ -1594,9 +2341,12 @@
    },
    "W4": {
     "rows": 16
+   },
+   "drill": {
+    "rows": 269
    }
   },
   "wrong": []
  },
- "at": "2026-12-08T02:46:22.373Z"
+ "at": "2026-12-08T05:55:37.997Z"
 }
