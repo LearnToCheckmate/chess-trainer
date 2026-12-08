@@ -1,0 +1,111 @@
+kind	text	fg	bg	ratio	min	need	font_px	data_ct	screens	in_first_30	note
+E coloured text below the line	1:00	rgb(20, 80, 26)	rgb(35,57,49)	1.29	1.05	4.5	15/16.5	pbar-clock	play.cpu-clock-m0; play.cpu-clock-m0	yes	
+E coloured text below the line	1:00	rgb(20, 80, 26)	rgb(40,57,41)	1.29	1.05	4.5	15/16.5	pbar-clock	play.cpu-clock-m0; play.cpu-clock-m0	yes	
+D faint white text, ratio under 3	Hint	rgba(255, 255, 255, 0.3)	rgb(14,22,38)	1.74	1.74	4.5	9.5		menu.menu-play-live; menu.overlay-play-live; play.pp-1; play.pp-captures; play.pp-m0; play.pp-rematch; play.pp-scholar-2ply; menu.menu-play-live (+6 more)	yes	check first whether it is switched off there; if so, leave it
+D faint white text, ratio under 3	Hint	rgba(255, 255, 255, 0.3)	rgb(20,22,27)	1.74	1.71	4.5	9.5		menu.menu-play-live; menu.overlay-play-live; play.pp-1; play.pp-captures; play.pp-m0; play.pp-rematch; play.pp-scholar-2ply; menu.menu-play-live (+6 more)	yes	check first whether it is switched off there; if so, leave it
+E coloured text below the line	White wins	rgb(58, 65, 80)	rgb(14,22,38)	1.77	1.43	4.5	14		play.k10; play.pp-scholar-mate; play.k10; play.pp-scholar-mate	yes	
+E coloured text below the line	White wins	rgb(58, 65, 80)	rgb(20,22,27)	1.77	1.43	4.5	14		play.k10; play.pp-scholar-mate; play.k10; play.pp-scholar-mate	yes	
+E coloured text below the line	by checkmate	rgb(58, 65, 80)	rgb(14,22,38)	1.77	1.43	4.5	14		review.evalgraph-last; review.flipped; review.moves-last; review.moves-last-engine; review.evalgraph-last; review.flipped; review.moves-last; review.moves-last-engine	yes	
+E coloured text below the line	by checkmate	rgb(58, 65, 80)	rgb(20,22,27)	1.77	1.43	4.5	14		review.evalgraph-last; review.flipped; review.moves-last; review.moves-last-engine; review.evalgraph-last; review.flipped; review.moves-last; review.moves-last-engine	yes	
+D faint white text, ratio under 3	Takeback	rgba(255, 255, 255, 0.32)	rgb(28,34,40)	1.86	1.86	4.5	14	more-takeback	play.cpu-resigned-more; play.cpu-resigned-more; play.cpu-resigned-more; play.cpu-resigned-more	yes	check first whether it is switched off there; if so, leave it
+D faint white text, ratio under 3	Build #550 - 2026-11-14 18:22 ET (src 540e9ee7d2ab)	rgba(255, 255, 255, 0.3)	rgb(24,16,39)	2.67	2.66	4.5	11	home-build	home.home-look-chip; home.home-look-chip	yes	
+D faint white text, ratio under 3	0	rgba(255, 255, 255, 0.3)	rgb(26,34,49)	2.69	2.55	4.5	16/17		review.back-summary; review.stored-review; review.summary; review.summary-scrolled; review.back-summary; review.stored-review; review.summary; review.summary-scrolled	yes	
+D faint white text, ratio under 3	Apprentice	rgba(255, 255, 255, 0.5)	rgb(14,22,38)	2.69	2.62	4.5	12.5		home.home-daily3-lesson; menu.menu-puzzles; puzzles.daily3; puzzles.roadmap; puzzles.train-back; home.home-daily3-lesson; menu.menu-puzzles; puzzles.daily3 (+2 more)	yes	
+D faint white text, ratio under 3	Build #550 - 2026-11-14 18:22 ET (src 540e9ee7d2ab)	rgba(255, 255, 255, 0.3)	rgb(14,22,38)	2.69	2.64	4.5	9.13838/10.9334/11	home-build/setup-build	home.home; home.home-bottom; home.home-feedback; home.home-gallery; home.home-look; home.home-look-piece; menu.card7; menu.feedback-home (+31 more)	yes	
+D faint white text, ratio under 3	Expert	rgba(255, 255, 255, 0.5)	rgb(14,22,38)	2.69	2.62	4.5	12.5		puzzles.roadmap-bottom	yes	
+D faint white text, ratio under 3	Grandmaster	rgba(255, 255, 255, 0.5)	rgb(14,22,38)	2.69	2.62	4.5	12.5		puzzles.roadmap-bottom; puzzles.roadmap-bottom	yes	
+D faint white text, ratio under 3	Master	rgba(255, 255, 255, 0.5)	rgb(14,22,38)	2.69	2.62	4.5	12.5		puzzles.roadmap-bottom; puzzles.roadmap-bottom	yes	
+D faint white text, ratio under 3	Skilled	rgba(255, 255, 255, 0.5)	rgb(14,22,38)	2.69	2.62	4.5	12.5		puzzles.roadmap-bottom	yes	
+D faint white text, ratio under 3	Student	rgba(255, 255, 255, 0.5)	rgb(14,22,38)	2.69	2.62	4.5	12.5		home.home-daily3-lesson; menu.menu-puzzles; puzzles.daily3; puzzles.roadmap; puzzles.roadmap-rank1; puzzles.train-back	yes	
+D faint white text, ratio under 3	no	rgba(255, 255, 255, 0.3)	rgb(26,34,49)	2.69	2.55	4.5	16		review.summary-scrolled	yes	
+D faint white text, ratio under 3	0	rgba(255, 255, 255, 0.3)	rgb(32,34,38)	2.7	2.56	4.5	16/17		review.back-summary; review.stored-review; review.summary; review.summary-scrolled; review.back-summary; review.stored-review; review.summary; review.summary-scrolled	yes	
+D faint white text, ratio under 3	Apprentice	rgba(255, 255, 255, 0.5)	rgb(20,22,27)	2.7	2.62	4.5	12.5		home.home-daily3-lesson; menu.menu-puzzles; puzzles.daily3; puzzles.roadmap; puzzles.train-back; home.home-daily3-lesson; menu.menu-puzzles; puzzles.daily3 (+2 more)	yes	
+D faint white text, ratio under 3	Build #550 - 2026-11-14 18:22 ET (src 540e9ee7d2ab)	rgba(255, 255, 255, 0.3)	rgb(20,22,27)	2.7	2.65..2.67	4.5	9.13838/10.9334/11	home-build/setup-build	home.home; home.home-bottom; home.home-feedback; home.home-gallery; home.home-look; home.home-look-chip; home.home-look-piece; home.home-wave (+34 more)	yes	
+D faint white text, ratio under 3	Expert	rgba(255, 255, 255, 0.5)	rgb(20,22,27)	2.7	2.62	4.5	12.5		puzzles.roadmap-bottom	yes	
+D faint white text, ratio under 3	Grandmaster	rgba(255, 255, 255, 0.5)	rgb(20,22,27)	2.7	2.62	4.5	12.5		puzzles.roadmap-bottom; puzzles.roadmap-bottom	yes	
+D faint white text, ratio under 3	Master	rgba(255, 255, 255, 0.5)	rgb(20,22,27)	2.7	2.62	4.5	12.5		puzzles.roadmap-bottom; puzzles.roadmap-bottom	yes	
+D faint white text, ratio under 3	Skilled	rgba(255, 255, 255, 0.5)	rgb(20,22,27)	2.7	2.62	4.5	12.5		puzzles.roadmap-bottom	yes	
+D faint white text, ratio under 3	Student	rgba(255, 255, 255, 0.5)	rgb(20,22,27)	2.7	2.62	4.5	12.5		home.home-daily3-lesson; menu.menu-puzzles; puzzles.daily3; puzzles.roadmap; puzzles.roadmap-rank1; puzzles.train-back	yes	
+D faint white text, ratio under 3	no	rgba(255, 255, 255, 0.3)	rgb(32,34,38)	2.7	2.56	4.5	16		review.summary-scrolled	yes	
+E coloured text below the line	‹ First lesson	rgb(238, 238, 238)	rgb(35,39,47)	2.87	2.87	4.5	13		lesson.demo-end-lines; lesson.demo-more; lesson.practice-bottom-more; lesson.practice-more; lesson.demo-end-lines; lesson.demo-more; lesson.practice-bottom-more; lesson.practice-more (+6 more)	yes	
+D faint white text, ratio under 3	Build #550 - 2026-11-14 18:22 ET (src 540e9ee7d2ab)	rgba(255, 255, 255, 0.32)	rgb(22,22,29)	2.9	2.9	4.5	10		home.discover-menu; menu.card7; menu.menu-bottom; menu.menu-discover; menu.menu-evalgraph-on; menu.menu-lesson; menu.menu-overlay-on; menu.menu-play-live (+44 more)	yes	
+E coloured text below the line	?? 0	rgb(236, 92, 78)	rgb(32,44,62)	3.03	2.51	4.5	14.5	gstat-blun	menu.menu-review; review.back-list; review.list-empty; review.list-stored; menu.menu-review; review.back-list; review.list-empty; review.list-stored	no	
+E coloured text below the line	?? 1	rgb(236, 92, 78)	rgb(32,44,62)	3.03	2.51	4.5	14.5	gstat-blun	menu.menu-review; review.back-list; review.list-empty; review.list-stored; menu.menu-review; review.back-list; review.list-empty; review.list-stored	no	
+E coloured text below the line	?? 0	rgb(236, 92, 78)	rgb(37,44,53)	3.05	2.53	4.5	14.5	gstat-blun	menu.menu-review; review.back-list; review.list-empty; review.list-stored; menu.menu-review; review.back-list; review.list-empty; review.list-stored	no	
+E coloured text below the line	?? 1	rgb(236, 92, 78)	rgb(37,44,53)	3.05	2.53	4.5	14.5	gstat-blun	menu.menu-review; review.back-list; review.list-empty; review.list-stored; menu.menu-review; review.back-list; review.list-empty; review.list-stored	no	
+E coloured text below the line	! 0	rgb(93, 147, 232)	rgb(32,44,62)	3.37	2.83	4.5	14.5	gstat-great	menu.menu-review; review.back-list; review.list-empty; review.list-stored; menu.menu-review; review.back-list; review.list-empty; review.list-stored	no	
+E coloured text below the line	! 0	rgb(93, 147, 232)	rgb(37,44,53)	3.37	2.83	4.5	14.5	gstat-great	menu.menu-review; review.back-list; review.list-empty; review.list-stored; menu.menu-review; review.back-list; review.list-empty; review.list-stored	no	
+E coloured text below the line	G	rgb(66, 133, 244)	rgb(255,255,255)	3.56	3.56	4.5	14		home.discover-menu; home.home-wave; menu.menu-discover; menu.menu-evalgraph-on; menu.menu-lesson; menu.menu-play-live; menu.menu-puzzles; menu.menu-review (+18 more)	no	the G of the Google sign in logo (its brand blue on white): check whether it may change; if not, leave it and say so on the job
+H faint white text, ratio 3 to 4.5	1	rgba(255, 255, 255, 0.42)	rgb(37,48,66)	3.67	3.28	4.5	13		menu.menu-review; review.back-list; review.list-stored; menu.menu-review; review.back-list; review.list-stored	no	
+H faint white text, ratio 3 to 4.5	2	rgba(255, 255, 255, 0.42)	rgb(37,48,66)	3.67	3.28	4.5	13		menu.menu-review; review.back-list; review.list-stored; menu.menu-review; review.back-list; review.list-stored	no	
+H faint white text, ratio 3 to 4.5	1	rgba(255, 255, 255, 0.42)	rgb(42,48,57)	3.68	3.3	4.5	13		menu.menu-review; review.back-list; review.list-stored; menu.menu-review; review.back-list; review.list-stored	no	
+H faint white text, ratio 3 to 4.5	2	rgba(255, 255, 255, 0.42)	rgb(42,48,57)	3.68	3.3	4.5	13		menu.menu-review; review.back-list; review.list-stored; menu.menu-review; review.back-list; review.list-stored	no	
+H faint white text, ratio 3 to 4.5	3+1 means 3 minutes, plus 1 second a move	rgba(255, 255, 255, 0.4)	rgb(14,22,38)	3.81	3.59	4.5	12		play.setup; play.setup-black; play.setup-bot-astrid; play.setup-bot-milo; play.setup-bot-pip; play.setup-bot-rosa; play.setup-bot-viktor; play.setup-clock (+12 more)	no	
+H faint white text, ratio 3 to 4.5	Accuracy is estimated from how much each move changed your c	rgba(255, 255, 255, 0.4)	rgb(14,22,38)	3.81	3.59	4.5	14	rev-summary-note	review.summary-scrolled; review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	Beginner	rgba(255, 255, 255, 0.4)	rgb(14,22,38)	3.81	3.59	4.5	8		play.setup-bots; play.setup-bots	no	
+H faint white text, ratio 3 to 4.5	Club	rgba(255, 255, 255, 0.4)	rgb(14,22,38)	3.81	3.59	4.5	8		play.setup-bots; play.setup-bots	no	
+H faint white text, ratio 3 to 4.5	Online · play a friend by invite code	rgba(255, 255, 255, 0.4)	rgb(14,22,38)	3.81	3.59	4.5	13		play.setup-online; play.setup-online	no	
+H faint white text, ratio 3 to 4.5	Pass & play on one device · No clock	rgba(255, 255, 255, 0.4)	rgb(14,22,38)	3.81	3.59	4.5	13		play.setup-passplay; play.setup-passplay	no	
+H faint white text, ratio 3 to 4.5	Point at a board, or pick a screenshot.	rgba(255, 255, 255, 0.4)	rgb(14,22,38)	3.81	3.59	4.5	12.5		play.setup; play.setup-black; play.setup-bot-astrid; play.setup-bot-milo; play.setup-bot-pip; play.setup-bot-rosa; play.setup-bot-viktor; play.setup-clock (+12 more)	no	
+H faint white text, ratio 3 to 4.5	Strong	rgba(255, 255, 255, 0.4)	rgb(14,22,38)	3.81	3.59	4.5	8		play.setup-bots; play.setup-bots	no	
+H faint white text, ratio 3 to 4.5	vs Astrid · White · No clock	rgba(255, 255, 255, 0.4)	rgb(14,22,38)	3.81	3.59	4.5	13		play.setup-bot-astrid; play.setup-bot-astrid	no	
+H faint white text, ratio 3 to 4.5	vs Computer · Black · No clock	rgba(255, 255, 255, 0.4)	rgb(14,22,38)	3.81	3.59	4.5	13		play.setup-black; play.setup-black	no	
+H faint white text, ratio 3 to 4.5	vs Computer · White · 1 min	rgba(255, 255, 255, 0.4)	rgb(14,22,38)	3.81	3.59	4.5	13		play.setup-clock; play.setup-clock	no	
+H faint white text, ratio 3 to 4.5	vs Computer · White · No clock	rgba(255, 255, 255, 0.4)	rgb(14,22,38)	3.81	3.59	4.5	13		play.setup; play.setup-bots; play.setup; play.setup-bots	no	
+H faint white text, ratio 3 to 4.5	vs Milo · White · No clock	rgba(255, 255, 255, 0.4)	rgb(14,22,38)	3.81	3.59	4.5	13		play.setup-bot-milo; play.setup-bot-milo	no	
+H faint white text, ratio 3 to 4.5	vs Pip · White · No clock	rgba(255, 255, 255, 0.4)	rgb(14,22,38)	3.81	3.59	4.5	13		play.setup-bot-pip; play.setup-bot-pip	no	
+H faint white text, ratio 3 to 4.5	vs Rosa · White · No clock	rgba(255, 255, 255, 0.4)	rgb(14,22,38)	3.81	3.59	4.5	13		play.setup-bot-rosa; play.setup-bot-rosa	no	
+H faint white text, ratio 3 to 4.5	vs Viktor · White · No clock	rgba(255, 255, 255, 0.4)	rgb(14,22,38)	3.81	3.59	4.5	13		play.setup-bot-viktor; play.setup-bot-viktor	no	
+H faint white text, ratio 3 to 4.5	minutes + increment in seconds: e.g. 3+1 = 3 min, +1s per mo	rgba(255, 255, 255, 0.4)	rgb(22,22,29)	3.82	3.82	4.5	10.5		menu.menu-play-live; menu.menu-play-live; menu.menu-play-live; menu.menu-play-live	no	
+H faint white text, ratio 3 to 4.5	3+1 means 3 minutes, plus 1 second a move	rgba(255, 255, 255, 0.4)	rgb(20,22,27)	3.83	3.61	4.5	12		play.setup; play.setup-black; play.setup-bot-astrid; play.setup-bot-milo; play.setup-bot-pip; play.setup-bot-rosa; play.setup-bot-viktor; play.setup-clock (+12 more)	no	
+H faint white text, ratio 3 to 4.5	Accuracy is estimated from how much each move changed your c	rgba(255, 255, 255, 0.4)	rgb(20,22,27)	3.83	3.61	4.5	14	rev-summary-note	review.summary-scrolled; review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	Beginner	rgba(255, 255, 255, 0.4)	rgb(20,22,27)	3.83	3.61	4.5	8		play.setup-bots; play.setup-bots	no	
+H faint white text, ratio 3 to 4.5	Club	rgba(255, 255, 255, 0.4)	rgb(20,22,27)	3.83	3.61	4.5	8		play.setup-bots; play.setup-bots	no	
+H faint white text, ratio 3 to 4.5	Online · play a friend by invite code	rgba(255, 255, 255, 0.4)	rgb(20,22,27)	3.83	3.61	4.5	13		play.setup-online; play.setup-online	no	
+H faint white text, ratio 3 to 4.5	Pass & play on one device · No clock	rgba(255, 255, 255, 0.4)	rgb(20,22,27)	3.83	3.61	4.5	13		play.setup-passplay; play.setup-passplay	no	
+H faint white text, ratio 3 to 4.5	Point at a board, or pick a screenshot.	rgba(255, 255, 255, 0.4)	rgb(20,22,27)	3.83	3.61	4.5	12.5		play.setup; play.setup-black; play.setup-bot-astrid; play.setup-bot-milo; play.setup-bot-pip; play.setup-bot-rosa; play.setup-bot-viktor; play.setup-clock (+12 more)	no	
+H faint white text, ratio 3 to 4.5	Strong	rgba(255, 255, 255, 0.4)	rgb(20,22,27)	3.83	3.61	4.5	8		play.setup-bots; play.setup-bots	no	
+H faint white text, ratio 3 to 4.5	vs Astrid · White · No clock	rgba(255, 255, 255, 0.4)	rgb(20,22,27)	3.83	3.61	4.5	13		play.setup-bot-astrid; play.setup-bot-astrid	no	
+H faint white text, ratio 3 to 4.5	vs Computer · Black · No clock	rgba(255, 255, 255, 0.4)	rgb(20,22,27)	3.83	3.61	4.5	13		play.setup-black; play.setup-black	no	
+H faint white text, ratio 3 to 4.5	vs Computer · White · 1 min	rgba(255, 255, 255, 0.4)	rgb(20,22,27)	3.83	3.61	4.5	13		play.setup-clock; play.setup-clock	no	
+H faint white text, ratio 3 to 4.5	vs Computer · White · No clock	rgba(255, 255, 255, 0.4)	rgb(20,22,27)	3.83	3.61	4.5	13		play.setup; play.setup-bots; play.setup; play.setup-bots	no	
+H faint white text, ratio 3 to 4.5	vs Milo · White · No clock	rgba(255, 255, 255, 0.4)	rgb(20,22,27)	3.83	3.61	4.5	13		play.setup-bot-milo; play.setup-bot-milo	no	
+H faint white text, ratio 3 to 4.5	vs Pip · White · No clock	rgba(255, 255, 255, 0.4)	rgb(20,22,27)	3.83	3.61	4.5	13		play.setup-bot-pip; play.setup-bot-pip	no	
+H faint white text, ratio 3 to 4.5	vs Rosa · White · No clock	rgba(255, 255, 255, 0.4)	rgb(20,22,27)	3.83	3.61	4.5	13		play.setup-bot-rosa; play.setup-bot-rosa	no	
+H faint white text, ratio 3 to 4.5	vs Viktor · White · No clock	rgba(255, 255, 255, 0.4)	rgb(20,22,27)	3.83	3.61	4.5	13		play.setup-bot-viktor; play.setup-bot-viktor	no	
+H faint white text, ratio 3 to 4.5	pairs you with anyone else searching	rgba(255, 255, 255, 0.42)	rgb(22,34,55)	3.94	3.58	4.5	13		play.online-continue; play.online-continue	no	
+H faint white text, ratio 3 to 4.5	· latest first	rgba(255, 255, 255, 0.42)	rgb(20,33,52)	3.97	3.61	4.5	12.9		menu.menu-review; review.back-list; review.list-empty; review.list-stored; menu.menu-review; review.back-list; review.list-empty; review.list-stored	no	
+H faint white text, ratio 3 to 4.5	· latest first	rgba(255, 255, 255, 0.42)	rgb(26,33,42)	3.99	3.63	4.5	12.9		menu.menu-review; review.back-list; review.list-empty; review.list-stored; menu.menu-review; review.back-list; review.list-empty; review.list-stored	no	
+H faint white text, ratio 3 to 4.5	Sync your Elo, theme & lesson settings across all your devic	rgba(255, 255, 255, 0.42)	rgb(22,22,29)	4.09	4.09	4.5	12		home.discover-menu; menu.menu-discover; menu.menu-evalgraph-on; menu.menu-lesson; menu.menu-play-live; menu.menu-puzzles; menu.menu-review; menu.menu-review-more (+12 more)	no	
+H faint white text, ratio 3 to 4.5	FUNDAMENTALS	rgba(255, 255, 255, 0.45)	rgb(26,34,49)	4.34	3.9	4.5	11.5		review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	FUNDAMENTALS	rgba(255, 255, 255, 0.45)	rgb(32,34,38)	4.34	3.91	4.5	11.5		review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	OPENING	rgba(255, 255, 255, 0.45)	rgb(26,34,49)	4.34	3.9	4.5	11.5		review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	OPENING	rgba(255, 255, 255, 0.45)	rgb(32,34,38)	4.34	3.91	4.5	11.5		review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	STRATEGY	rgba(255, 255, 255, 0.45)	rgb(26,34,49)	4.34	3.9	4.5	11.5		review.summary-scrolled; review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	STRATEGY	rgba(255, 255, 255, 0.45)	rgb(32,34,38)	4.34	3.91	4.5	11.5		review.summary-scrolled; review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	TACTICS	rgba(255, 255, 255, 0.45)	rgb(26,34,49)	4.34	3.9	4.5	11.5		review.summary-scrolled; review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	TACTICS	rgba(255, 255, 255, 0.45)	rgb(32,34,38)	4.34	3.91	4.5	11.5		review.summary-scrolled; review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	checks this side had to answer	rgba(255, 255, 255, 0.45)	rgb(26,34,49)	4.34	3.9	4.5	11.5		review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	checks this side had to answer	rgba(255, 255, 255, 0.45)	rgb(32,34,38)	4.34	3.91	4.5	11.5		review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	doubled and isolated pawns in the final position	rgba(255, 255, 255, 0.45)	rgb(26,34,49)	4.34	3.9	4.5	11.5		review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	doubled and isolated pawns in the final position	rgba(255, 255, 255, 0.45)	rgb(32,34,38)	4.34	3.91	4.5	11.5		review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	moves that attacked two pieces at once	rgba(255, 255, 255, 0.45)	rgb(26,34,49)	4.34	3.9	4.5	11.5		review.summary-scrolled; review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	moves that attacked two pieces at once	rgba(255, 255, 255, 0.45)	rgb(32,34,38)	4.34	3.91	4.5	11.5		review.summary-scrolled; review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	moves that followed a line in the lesson library	rgba(255, 255, 255, 0.45)	rgb(26,34,49)	4.34	3.9	4.5	11.5		review.summary-scrolled; review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	moves that followed a line in the lesson library	rgba(255, 255, 255, 0.45)	rgb(32,34,38)	4.34	3.91	4.5	11.5		review.summary-scrolled; review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	moves that left a piece the other side could simply win	rgba(255, 255, 255, 0.45)	rgb(26,34,49)	4.34	3.9	4.5	11.5		review.summary-scrolled; review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	moves that left a piece the other side could simply win	rgba(255, 255, 255, 0.45)	rgb(32,34,38)	4.34	3.91	4.5	11.5		review.summary-scrolled; review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	of the first ten moves (or as many as were played), how many	rgba(255, 255, 255, 0.45)	rgb(26,34,49)	4.34	3.9	4.5	11.5		review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	of the first ten moves (or as many as were played), how many	rgba(255, 255, 255, 0.45)	rgb(32,34,38)	4.34	3.91	4.5	11.5		review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	rook moves onto a file with none of its own pawns	rgba(255, 255, 255, 0.45)	rgb(26,34,49)	4.34	3.9	4.5	11.5		review.summary-scrolled; review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	rook moves onto a file with none of its own pawns	rgba(255, 255, 255, 0.45)	rgb(32,34,38)	4.34	3.91	4.5	11.5		review.summary-scrolled; review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	the engine had a fork and something else was played	rgba(255, 255, 255, 0.45)	rgb(26,34,49)	4.34	3.9	4.5	11.5		review.summary-scrolled; review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	the engine had a fork and something else was played	rgba(255, 255, 255, 0.45)	rgb(32,34,38)	4.34	3.91	4.5	11.5		review.summary-scrolled; review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	the move it happened on	rgba(255, 255, 255, 0.45)	rgb(26,34,49)	4.34	3.9	4.5	11.5		review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	the move it happened on	rgba(255, 255, 255, 0.45)	rgb(32,34,38)	4.34	3.91	4.5	11.5		review.summary-scrolled	no	
+H faint white text, ratio 3 to 4.5	Imported	rgba(255, 255, 255, 0.45)	rgb(20,33,52)	4.35	3.92	4.5	12/13		menu.menu-review; review.back-list; review.list-stored; menu.menu-review; review.back-list; review.list-stored	no	
+E coloured text below the line	Rd8# !	rgb(93, 147, 232)	rgb(30,47,76)	4.35	3.48	4.5	14		review.evalgraph-last; review.flipped; review.moves-last; review.moves-last-engine; review.evalgraph-last; review.flipped; review.moves-last; review.moves-last-engine	no	
+E coloured text below the line	Rd8# !	rgb(93, 147, 232)	rgb(33,47,70)	4.36	3.5	4.5	14		review.evalgraph-last; review.flipped; review.moves-last; review.moves-last-engine; review.evalgraph-last; review.flipped; review.moves-last; review.moves-last-engine	no	
+H faint white text, ratio 3 to 4.5	Imported	rgba(255, 255, 255, 0.45)	rgb(26,33,42)	4.37	3.94	4.5	12/13		menu.menu-review; review.back-list; review.list-stored; menu.menu-review; review.back-list; review.list-stored	no	
+E coloured text below the line	Black wins	rgb(255, 216, 77)	rgb(14,22,38)	4.44	4.01	4.5	14		play.pp-mate-more; play.pp-mate-more	no	
+E coloured text below the line	Black wins	rgb(255, 216, 77)	rgb(20,22,27)	4.48	4.05	4.5	14		play.pp-mate-more	no	
