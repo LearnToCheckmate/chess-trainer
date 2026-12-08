@@ -1,0 +1,42 @@
+{
+ "job": "explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04",
+ "about": "#555 B2, the rebuild's part 9 (part 7 in the app): a drill card the review makes keeps the engine's two lines (fx), and the drill screen's verdict is the one drillVerdict gives with those lines, with no truth-judge cause. Graded lines: the placeholder gate 9xx's TC-R576a..d - a real review of 183973696270 through a stored chess.com account as White writes ct_mymistakes; up to four cards are each seeded alone and solved on the drill screen at kunal761. Breaks: the card stored without its lines, the drill screen ignoring them, the card keeping no best line.",
+ "gate": "gates/regress/9xx-drill-card-keeps-the-engine-lines.js",
+ "checks": [
+  "^TC-R576"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "env": {}
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-card-is-stored-without-its-lines",
+   "patch": "breaks/555-the-card-is-stored-without-its-lines.diff",
+   "why": "the review's capture drops fx from the card, so the drill falls back to the board's sentences ('Nb5 forks the queen on c7 and the bishop on d6' where the engine line wins nothing)",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-drill-screen-ignores-the-card-lines",
+   "patch": "breaks/555-the-drill-screen-ignores-the-card-lines.diff",
+   "why": "the card keeps its lines but the drill screen calls drillVerdict without them",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-card-keeps-no-best-line",
+   "patch": "breaks/555-the-card-keeps-no-best-line.diff",
+   "why": "drillFx stores an empty best line, so nothing the best move is said to win can be checked",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}
