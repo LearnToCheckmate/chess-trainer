@@ -189,6 +189,7 @@
 // `width:boardPx` on the same element - so the control injected something real and measured nothing, which is
 // #384's rule ("the numbers moved" is not enough) failing one step earlier still: the numbers had not moved.
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #555 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: the gallery walk measures layout and reads no engine number.
 const L=require('../lib');
 
 const TOL=0.6, HOLD=250, WIN=900, STEP=50, TICK=60;

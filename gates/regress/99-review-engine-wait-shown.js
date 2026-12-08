@@ -20,6 +20,7 @@
 // CONTROL-RECORD: 80f6d7f4 2026-11-24 total=5 red=2 scope=trial:fd20e99f961f how=#553 B1 pairs break the-wait-is-not-shown (the panel shows 'Checking every move... 0%' during the hold) - both TC-R184a lines red
 // CONTROL-RECORD: 80f6d7f4 2026-11-24 total=5 red=1 scope=trial:3378c98e2744 how=#553 pairs break the-wait-count-is-frozen (the count stays 0s) - TC-R184a 'its seconds count rises' red
 // The grading machine on 80f6d7f4: CHECKED, real 4/4 at kunal761 (bundle f74692cb5b8f), both breaks CAUGHT.
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #555 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions DEPEND on that branch: they read the waiting line while the pool loads; the waiting state of the sfEval1 or built-in path is not measured here.
 const L=require('../lib');const R=require('../drive/review');
 const HOLD_MS=6000;
 L.run(async()=>{

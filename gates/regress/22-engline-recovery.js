@@ -38,6 +38,7 @@
 // added at #392 and #398 are covered by the same bundles, not riding free on a green earned by the originals.
 // CONTROL-RECORD: 23704eb 2026-11-06 total=95 red=12 scope=full how=shipped main 7340372 bundle (#548), TC-R83 ply-8 line red as '+1.3 …' plus 11 pre-existing TC-R109/TC-R115 reds that bundle predates, md5 of git show 7340372:app.js
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib');
 /* #554 q19 C: this gate reads the move's grade row, explanation, engine line and best-move chips, which are in the grade sheet on an upright phone now; every launch starts with that sheet left open (ct_revgrade, the app keeps it as the player left it), so it is up at every graded move */
 {const _l0=L.launch;L.launch=(o)=>_l0(Object.assign({},o,{store:Object.assign({ct_revgrade:'1'},(o&&o.store)||{})}));}

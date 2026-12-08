@@ -65,6 +65,7 @@
 // CONTROL-RECORD: 519c499 2026-11-06 total=214 red=4 scope=trial:9c675c029fe8 how=#549 (49) A4-R3: HEAD a9e66ac's bundle, which puts the private CTEnded tag in Copy PGN and in pgnText: TC-PL-064 red at kunal761 and se (copied PGN and paste-box PGN both carry [CTEnded "You resigned"]), preconditions green. Trial 8c38127af12b green; subset total 214 on fda728bd1f56
 // CONTROL-RECORD: ae81691 2026-11-12 total=214 red=2 scope=trial:c3792a12131c how=#550 re-control of the gate as it stands today (ASSERTIONS-MOVED; main's own bundle leaves it green): the a23 land-result card's headline blanked, so the sideways result is stated nowhere - first red: E6 730x375: the painted-element scan finds it - this returned [] on #4
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib');const P=require('../drive/play');
 const RES_RE=/won|win|lose|lost|Time!|Resigned|Checkmate|Stalemate|draw/i;
 

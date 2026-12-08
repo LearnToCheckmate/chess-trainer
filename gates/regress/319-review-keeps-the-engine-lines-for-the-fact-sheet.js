@@ -18,6 +18,7 @@
 //           lines around every slip and the threats are searched and cached - every slip carries a sheet, and 18.Kd2 says the engine's mate.
 // Runs at the geometry CT_G319_GEO names (default kunal761); the pairs file runs it at kunal761 and w320h568. Takes about 2 minutes (one
 // fresh review at pool 3, the analysis share off so nothing is seeded).
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #555 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions DEPEND on that branch: it reads the engine lines the pooled review stored, and whether the sfEval1 or built-in path keeps them for the fact sheet is not measured anywhere.
 const L=require('../lib');const RV=require('../drive/review');const E=require('../engine-extract');
 const fs=require('fs'),path=require('path');
 const FX=path.join(__dirname,'..','fixtures','kunal');

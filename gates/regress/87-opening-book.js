@@ -32,6 +32,7 @@
 // CONTROL-RECORD: d5ff37c 2026-11-07 total=47 red=1 scope=full how=#549 antagonist B final read B5-F: lessons.js and chess.jsx at 3ef9062 (no bookPlies; the 12-ply Petroff line counts whole): TC-R160 E5 red alone (got 12, want 10)
 // CONTROL-RECORD: e4a169a 2026-11-12 total=50 red=3 scope=trial:3ab724514641 how=#550 re-control of the gate as it stands today (the control audit read ASSERTIONS-MOVED): origin/main's own #549 bundle, which carries none of batch 10 - first red: TC-R160 G1 on a fresh store the menu's New features section shows Open
 'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const path=require('path'),fs=require('fs');
 const L=require('../lib');
 const E=require('../engine-extract.js');

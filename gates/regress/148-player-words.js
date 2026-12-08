@@ -26,6 +26,7 @@
 // CONTROL-RECORD: d8c5414e 2026-11-25 total=30 red=6 scope=env:CT_G148_ONLY=o,trial:3d2bb4da7f95 how=#553 B2, the pair's always-SHORT break (caption-always-short: no FitLine, the short words everywhere): red 3 at kunal761 and 3 at se, the LONG pins; se x1.25 green
 // CONTROL-RECORD: d8c5414e 2026-11-25 total=30 red=3 scope=env:CT_G148_ONLY=o,trial:90de22a0bf7f how=#553 B2, the pair's always-LONG break (caption-never-falls-back: the long words painted whether or not they fit): red 3 at se x1.25 (201.3 px of words cut in a 162 px box), green at 1x where they fit
 // ON THE REAL TREE after the re-key: 78 pass, 0 fail twice (trial a017c3eaa6ec, 95a1c0c6 + 3235ab93, 25 Nov 2026, 57 s and 58 s)
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib');
 const fs=require('fs'),path=require('path');
 const APP=process.env.CT_APP||path.join(__dirname,'..','..','app.js');

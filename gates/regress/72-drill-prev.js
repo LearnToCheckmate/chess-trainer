@@ -80,6 +80,7 @@
 // screen, measured by ACTUALLY SCROLLING that ancestor and re-reading the rect - which is what reach() does.
 // A2e then ASSERTS the result instead of quietly relying on it, so if a future build makes this row genuinely
 // unreachable the gate goes red rather than scrolling around the defect.
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib.js');
 /* #550 a41: the Home pass re-grades every stored card that carries no win-chance grade and drops those that are no longer a Blunder or
    Mistake - so this gate's fixture cards (each a real position whose 'played' move may still leave the side winning) were thinned out

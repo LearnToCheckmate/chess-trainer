@@ -116,6 +116,7 @@
 // A reachability assertion is only a test on a screen where something is genuinely out of reach.
 'use strict';
 // CONTROL-RECORD: 107530f 2026-11-11 total=271 red=3 scope=trial:1aaa8b5f2858 how=#550 answer a5: the tree before the equalised opponent-tile icons (Online 19.5, Computer 18.42, Pass & Play 16.25) - the promoted TC-INV-02e line red at se, kunal730 and 430, everything else green; the a5 trial b19697cd53cb reads 271 pass, 0 fail
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib');
 
 // ---------------------------------------------------------------------------------------------------------

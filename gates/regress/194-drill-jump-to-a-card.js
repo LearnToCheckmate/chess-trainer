@@ -24,6 +24,7 @@
 // CONTROL-RECORD: 187aeaaf 2026-11-24 total=24 red=12 scope=trial:bf28a5ea92ca how=#553 THE SUBJECT REMOVED: pairs break the-counter-opens-nothing (the counter's onClick a no-op) - the chooser, number-size, jump and negative-control lines red in both drills at both sizes
 // CONTROL-RECORD: 187aeaaf 2026-11-24 total=24 red=8 scope=trial:b1727e9fa330 how=#553 pairs break the-chooser-offers-a-number-past-the-last-card (19 numbers for 18 cards): the exact-1..N and every-number lines red in both drills at both sizes
 // The grading machine on 187aeaaf: CHECKED, real 12/12 at kunal761 and 12/12 at 320x568 (bundle 297de6b4c67a), the three breaks CAUGHT.
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #555 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: it measures the drill counter's jump and the card the board shows.
 const L=require('../lib');
 // the 18 positions: three white king squares x the queen's file (not e), the first 18
 const KS=[['4K3',''],['7K','h1'],['K7','a1']];const FILES='abcdfgh';
