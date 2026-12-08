@@ -8219,7 +8219,11 @@ function AppMain(){
   const [revPrePass,setRevPrePass]=useState(0);
   const revPreOnRef=useRef(false),revPreNRef=useRef(0);
   useLayoutEffect(()=>{
-    const on=!wide&&!(mode==='analyze'&&analyzing)&&inReview&&revCompact;
+    /* #555 B2, jobs/play-entry-paints-two-frames-before-its-fit-loop-shrinks-the-board-at-320x568-2026-12-01: AND PLAY'S. Entering a game that
+       already has moves (the gallery's PLY-2, four plies in) painted 320 over 28 -> 296 over 4 -> 280 at 320x568, the same two frames, so the
+       Play half of the loop's own predicate (the live game, not the setup-sheet layout, not the online lobby) turns this pre-paint refit on too.
+       A game started from the sheet at move 0 already painted clean; here it measures 0 over and takes no step. Gate 9xx-play-entry. */
+    const on=!wide&&!(mode==='analyze'&&analyzing)&&((inReview&&revCompact)||(mode==='play'&&!_psLay&&!(opponent==='online'&&!onlineGame)));
     if(!on){revPreOnRef.current=false;revPreNRef.current=0;return;}
     if(!revPreOnRef.current){
       revPreOnRef.current=true;revPreNRef.current=1;
@@ -8229,7 +8233,7 @@ function AppMain(){
     const over=_fitOver();
     if(over>0&&revPreNRef.current<12){revPreNRef.current++;setBoardTrim(t=>Math.min(600,t+Math.ceil(over/8)*8+8));setRevPrePass(p=>p+1);return;}
     revPreNRef.current=0;
-  },[revPrePass,wide,mode,analyzing,inReview,revCompact,_geoKey,_fitOver]);
+  },[revPrePass,wide,mode,analyzing,inReview,revCompact,_psLay,opponent,onlineGame,_geoKey,_fitOver]);
   useLayoutEffect(()=>{
     // #436 THE LOOP DOES NOT RUN IN LANDSCAPE, because there it can only do harm. MEASURED on the shipped
     // #435 bundle, live game vs Pip, at three landscape widths, comparing a fresh landscape launch against a
