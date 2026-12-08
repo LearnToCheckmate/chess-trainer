@@ -1,0 +1,24 @@
+{
+ "job": "review-a-second-white-king-drawn-that-is-not-in-the-game-2026-12-01",
+ "about": "#555 B3. Gate 296 TC-R537g..h: the Opera Game's review at 12.O-O-O (23/33), the why pill, Next tapped WHILE the white king slides (polled for a translated board image with the white king's picture); 2s later the board paints the white king once and exactly the position's pieces. The route that leaves HIS piece - a king - where #554's route (TC-R537a..c, its own pairs file) leaves a queen. NOT COVERED: his own game (not in the repo or the record); the mechanism and the piece are reproduced, not his ply 78.",
+ "gate": "gates/regress/296-review-no-stray-piece-and-no-other-screens-moves.js",
+ "env": {},
+ "checks": ["TC-R537[gh] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761 "},
+  {"name": "se 320x568", "match": "^se "}
+ ],
+ "breaks": [
+  {"name": "glide-piece-left-on-a-ply-change", "patch": "breaks/554-q76-glide-piece-left-on-a-ply-change.diff",
+   "why": "the tree before #554's fix: a ply change clears neither the glide piece nor its hidden source square, so the sliding king stays painted on 24/33 - two white kings (measured 2 at both geometries)",
+   "mustFailIn": ["kunal761", "se 320x568"]},
+  {"name": "ply-change-keeps-the-glide-only", "patch": "breaks/555-ply-change-keeps-the-glide-only.diff",
+   "why": "half the fix undone: the ply change clears the hidden source square but not the glide piece, so the king image is left translated over the board",
+   "mustFailIn": ["kunal761", "se 320x568"]},
+  {"name": "ply-change-keeps-the-line-playing", "patch": "breaks/555-ply-change-keeps-the-line-playing.diff",
+   "why": "the ply change no longer bumps the best line's token, so the line keeps stepping over the new ply's board and its glide pieces keep landing on it",
+   "mustFailIn": ["kunal761", "se 320x568"]}
+ ],
+ "timeoutSec": 1200
+}
