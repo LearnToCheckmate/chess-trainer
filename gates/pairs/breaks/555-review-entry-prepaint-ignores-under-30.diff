@@ -1,10 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
+index 716c1122..e5cc8868 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8205,5 +8205,5 @@
+@@ -8231,7 +8231,7 @@ function AppMain(){
+         if(boardTrimRef.current!==0){setBoardTrim(0);setRevPrePass(p=>p+1);return;}}
      }else if(revPreNRef.current===0)return;
      const over=_fitOver();
 -    if(over>0&&revPreNRef.current<12){revPreNRef.current++;setBoardTrim(t=>Math.min(600,t+Math.ceil(over/8)*8+8));setRevPrePass(p=>p+1);return;}
 +    if(over>30&&revPreNRef.current<12){revPreNRef.current++;setBoardTrim(t=>Math.min(600,t+Math.ceil(over/8)*8+8));setRevPrePass(p=>p+1);return;}
      revPreNRef.current=0;
-   },[revPrePass,wide,mode,analyzing,inReview,revCompact,_geoKey,_fitOver]);
+   },[revPrePass,wide,mode,analyzing,inReview,revCompact,_psLay,opponent,onlineGame,_geoKey,_fitOver]);
+   useLayoutEffect(()=>{

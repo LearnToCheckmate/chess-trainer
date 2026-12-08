@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 716c1122..433373f5 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8223,7 +8223,7 @@ function AppMain(){
+        already has moves (the gallery's PLY-2, four plies in) painted 320 over 28 -> 296 over 4 -> 280 at 320x568, the same two frames, so the
+        Play half of the loop's own predicate (the live game, not the setup-sheet layout, not the online lobby) turns this pre-paint refit on too.
+        A game started from the sheet at move 0 already painted clean; here it measures 0 over and takes no step. Gate 9xx-play-entry. */
+-    const on=!wide&&!(mode==='analyze'&&analyzing)&&((inReview&&revCompact)||(mode==='play'&&!_psLay&&!(opponent==='online'&&!onlineGame)));
++    const on=!wide&&!(mode==='analyze'&&analyzing)&&((inReview&&revCompact)||(false&&mode==='play'&&!_psLay&&!(opponent==='online'&&!onlineGame)));
+     if(!on){revPreOnRef.current=false;revPreNRef.current=0;return;}
+     if(!revPreOnRef.current){
+       revPreOnRef.current=true;revPreNRef.current=1;
