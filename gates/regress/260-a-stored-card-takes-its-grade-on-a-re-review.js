@@ -22,6 +22,7 @@
 // ON THE FIX: 8 pass, 0 fail on trial 2657a0e44de7 (the lead head 02cbe6f0, which carries #553's patch), 1 Dec 2026: 8 cards captured
 // from game 1, all 8 re-graded 'review' on the re-review, the reopened Home's pass had nothing to check (no record), 8 of 8 kept.
 // CONTROL-RECORD: 3ccfbead 2026-12-01 total=8 red=3 scope=trial:4dcb10d4a39f how=#554 B2 the merge patch `if(!x.wc&&f.wc)patch.wc=f.wc;` removed (pairs break 260-a-re-review-leaves-a-stored-card-ungraded): TC-R482 'every seeded card carries the review grade' 0 of 8; TC-R483 the pass checked 8 and dropped 1 (Kh6, a review-graded Mistake), 7 of 8 kept
+// CONTROL-RECORD: 52c47fe5 2026-12-08 total=8 red=3 scope=trial:d07297f57501 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/a-mistakes-card-stored-with-its-played-move-can-be-dropped-by-the-home-screens-regrade-2026-11-24--554.json, CHECKED at base 52c47fe5; the real tree bundle 1f8a406aef5e): break a-re-review-leaves-a-stored-card-ungraded, the review's merge no longer copies its wc onto a card already stored without one, so the re-reviewed cards stay ungraded and Home's pass re-checks them (it dropped Kh6 on the control) - the gate's one run over every situation
 const L=require('../lib');const RV=require('../drive/review');
 const fs=require('fs'),path=require('path');
 const FX=path.join(__dirname,'..','fixtures','kunal');
