@@ -38,6 +38,13 @@
 // CONTROL-RECORD: f4cfdbf8 2026-12-03 total=7 red=3 scope=trial:8f0650bffc26 how=#554 B5, the graders-only re-key (card 100's makeBestLines engine, Hash 16, made once the review exists, printed apart): f4cfdbf8's chess.jsx with REVIEW_HASH_MB=16 - TC-R535b red (read 16), TC-R535c (341,710,933) and TC-R535d (132,779,030) red, both DENOMINATOR lines green; the head (47c224e35e5c) 7 pass 0 fail (graders read 64; the browsing engine 16 MB, 0 searches by the summary)
 const L=require('../lib');const RV=require('../drive/review');const fs=require('fs'),path=require('path');
 const CEIL_TOTAL=240000000,CEIL_ONE=81000000,HASH_MB=64;
+// THE THREAT PASS [#555 B2, the run's landing blocker (1)]: since cb322435 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-
+// truth-gate-2026-12-04, step 2) the review also searches, once, the null-move threat after each slip's reply (thU), to depth 16 on the same
+// graders, AFTER the 104 position searches. On this game that is 22 more: measured 126 = 104 + 22 on the head's trial 5448f5457b79 (src
+// 6214bd89c26a), all 126 to depth 16, the 104 costing 214,479,660 nodes (exactly the job's baseline) and the 22 costing 8,821,095 (the largest 1,113,227), total 223,300,755 in two runs against the 240 M bound and
+// the costliest still 72,165,063 against 81 M. Pinned exactly as measured, never wider: a 23rd search or a 105th position search is red.
+const THREATS=22;
+const E=require('../engine-extract');
 const PGN=fs.readFileSync(path.join(__dirname,'..','fixtures','kunal','kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(s=>s.trim()).find(g=>/174055211202/.test(g));
 const wrap=()=>{const RW=window.Worker;const S={searches:[],hashSet:[],other:[]};window.__g294=S;
   function W(u,o){const w=new RW(u,o);let cur=null,pos='';const pm=w.postMessage.bind(w);
@@ -53,6 +60,7 @@ const wrap=()=>{const RW=window.Worker;const S={searches:[],hashSet:[],other:[]}
   W.prototype=RW.prototype;window.Worker=W;};
 L.run(async()=>{
   L.say(!!PGN,'TC-R535a PRECONDITION game 174055211202 is in gates/fixtures/kunal/kunal-40.pgn');if(!PGN)return;
+  const _g=E.loadSANs(E.parsePGN(PGN));const GAMEPOS=new Set(_g.positions.map(p=>E.toFEN(p).split(' ').slice(0,2).join(' ')));const pkey=x=>String(x.pos).split(' ').slice(0,2).join(' ');
   const b=await L.launch({geo:'kunal761',name:'g294',store:{ct_pool:'3'}});await b.ctx.addInitScript(wrap);await b.open();
   const t0=Date.now(),load0=fs.readFileSync('/proc/loadavg','utf8').split(' ').slice(0,3).join(' ');let err=null;
   const noReview0=await b.page.evaluate(()=>!window.__ctReview);   // the grader key is timing: no review may be in state at the import's tap
@@ -61,8 +69,9 @@ L.run(async()=>{
   const S=await b.page.evaluate(()=>window.__g294||null);const rv=await L.readReview(b.page);
   const ss=(S&&S.searches)||[];const tot=ss.reduce((a,x)=>a+x.nodes,0);const top=[...ss].sort((a,c)=>c.nodes-a.nodes);const deep=ss.filter(x=>x.depth>=16).length;
   L.note('WALL TIME (reported, not asserted): '+secs.toFixed(1)+' s to the summary; load '+load0+' at the start, '+load1+' at the end. Measured 167.6 and 181.9 s at 64 MB, 338.7 s at 16 MB, at load 2-3.');
+  {const _p=ss.slice(0,104),_t=ss.slice(104);L.note('the first 104 searches (positions): '+_p.filter(x=>GAMEPOS.has(pkey(x))).length+' on a game position, nodes '+_p.reduce((a,x)=>a+x.nodes,0)+'; after them (the threat pass): '+_t.length+', depths '+[...new Set(_t.map(x=>x.depth))].join('/')+', nodes '+_t.reduce((a,x)=>a+x.nodes,0)+', largest '+Math.max(0,..._t.map(x=>x.nodes)));}
   for(const x of top.slice(0,3))L.note('costliest: '+x.nodes+' nodes, '+x.ms+' ms, hashfull '+x.hashfull+', depth '+x.depth+' - '+x.pos);
-  L.say(!err&&!!rv&&rv.plies.length===103&&!!rv.engine&&rv.engine.path==='pool'&&ss.length===104&&deep===104,'TC-R535a DENOMINATOR the review reached its summary on the pool path with 103 plies, and the wrapper saw 104 searches, '+deep+' of them to depth 16',{err,plies:rv&&rv.plies.length,path:rv&&rv.engine&&rv.engine.path,searches:ss.length,deep});
+  L.say(!err&&!!rv&&rv.plies.length===103&&!!rv.engine&&rv.engine.path==='pool'&&ss.length===104+THREATS&&deep===104+THREATS,'TC-R535a DENOMINATOR the review reached its summary on the pool path with 103 plies, and the wrapper saw '+ss.length+' searches (104 positions and the '+THREATS+' threat searches after each slip\'s reply, #555), '+deep+' of them to depth 16',{err,plies:rv&&rv.plies.length,path:rv&&rv.engine&&rv.engine.path,searches:ss.length,deep});
   const hs=[...new Set(((S&&S.hashSet)||[]).map(s=>+s.replace(/\D+/g,'')))];
   const ws=((S&&S.other)||[]);const gr=ws.filter(x=>x.grader),br=ws.filter(x=>!x.grader);
   L.say(noReview0&&gr.length>0&&gr.some(x=>x.hash.length>0),'TC-R535b DENOMINATOR no review was in state at the import\'s tap (window.__ctReview null: '+noReview0+'), and the wrapper saw the review\'s grading workers (made before the review existed): '+gr.length+', '+gr.filter(x=>x.hash.length).length+' of them sent a Hash',{noReview0,graders:gr.map(x=>({hash:x.hash,searches:x.searches}))});
