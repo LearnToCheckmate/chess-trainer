@@ -14,6 +14,8 @@
 //  TC-R575d at 18.Kd2 (ply 35) the Review line says the mate the engine's score holds ('mate in N', N from evW[35]).
 //  TC-R575e at 17.Nd4 (ply 33) the Review line names the engine's threat: 'threatening mate' when thU's score is a mate.
 //  TC-R575f no Review line over the game names a threat that is not thU's first move (read off the screen at every slip).
+//  TC-R575g..i (step 6) the same review cached as an OLDER build left it (no pvU, no thU) and opened again: the cache path re-checks it - the
+//           lines around every slip and the threats are searched and cached - every slip carries a sheet, and 18.Kd2 says the engine's mate.
 // Runs at the geometry CT_G319_GEO names (default kunal761); the pairs file runs it at kunal761 and w320h568. Takes about 2 minutes (one
 // fresh review at pool 3, the analysis share off so nothing is seeded).
 const L=require('../lib');const RV=require('../drive/review');const E=require('../engine-extract');
@@ -30,7 +32,7 @@ L.run(async()=>{
   await b.page.evaluate(()=>{try{localStorage.removeItem('ct_evalcache');}catch(e){}});
   await RV.importPgn(b,PGN,300000);
   const got=await b.page.evaluate(()=>{const o=JSON.parse(localStorage.getItem('ct_evalcache')||'{}');const k=Object.keys(o);const e=k.length===1?o[k[0]]:null;const rv=window.__ctReview;
-    return {keys:k.length,entry:e,path:rv&&rv.engine&&rv.engine.path,plies:rv&&rv.plies?rv.plies.length:-1,
+    return {keys:k.length,key:k[0],entry:e,path:rv&&rv.engine&&rv.engine.path,plies:rv&&rv.plies?rv.plies.length:-1,
       rows:rv&&rv.analysis?rv.analysis.map(a=>({L:a.cls&&a.cls.label,bm:a.bestMove?a.bestMove:null,fx:a.fx?{best:a.fx.best.u,threat:a.fx.threat?{rep:a.fx.threat.rep,u:a.fx.threat.u}:null}:null})):[]};});
   const e=got.entry,N=got.plies;
   L.say(!!e&&N>0&&got.path!=='cache','TC-R575 PRECONDITION a fresh review of 183973696270 ran ('+N+' plies, engine path '+got.path+', '+got.keys+' cache keys)');
@@ -60,4 +62,20 @@ L.run(async()=>{
     if(m[1]==='mate'?!mt:(String(m[1]).replace(/^\d+\.+|^\.\.\./,'')!==ws||mt))wrong.push({ply:i+1,said:m[1],engine:mt?'mate':ws});}
   L.say(read===thK.length&&named>0&&wrong.length===0,P+'TC-R575f no Review line names a threat that is not the engine\'s ('+wrong.length+' of '+named+' named threats wrong, '+read+' slips read)',wrong.slice(0,5));
   await b.browser.close();
+  // ── step (6): a review stored by an OLDER build (its cache entry has no pvU/thU) is re-checked when it is opened ──────────────────────
+  {const old=Object.assign({},e);delete old.pvU;delete old.thU;const key=got.key;
+    const b2=await L.launch({geo:GEO,store:{ct_pool:'3'}});await b2.open();
+    await b2.page.evaluate(([k,v])=>{const o={};o[k]=v;localStorage.setItem('ct_evalcache',JSON.stringify(o));},[key,old]);
+    RV.keepGradeOpen(false);await RV.importPgn(b2,PGN,300000);
+    const g2=await b2.page.evaluate(()=>{const o=JSON.parse(localStorage.getItem('ct_evalcache')||'{}');const k=Object.keys(o);const e=k.length===1?o[k[0]]:null;const rv=window.__ctReview;
+      return {entry:e,path:rv&&rv.engine&&rv.engine.path,re:rv&&rv.engine&&rv.engine.rechecked,fx:rv&&rv.analysis?rv.analysis.map(a=>!!a.fx):[],L:rv&&rv.analysis?rv.analysis.map(a=>a.cls&&a.cls.label):[]};});
+    const slips=g2.L.map((l,i)=>/^(Inaccuracy|Mistake|Blunder|Miss)$/.test(l||'')?i:-1).filter(i=>i>=0);
+    const e2=g2.entry||{};const pv2=Array.isArray(e2.pvU)?e2.pvU:[];
+    L.say(g2.path==='cache'&&!old.pvU&&pv2.length===N+1&&slips.length>0&&slips.every(i=>Array.isArray(pv2[i])&&pv2[i].length&&Array.isArray(pv2[i+1])&&pv2[i+1].length)&&e2.thU&&Object.keys(e2.thU).length>0,
+      P+'TC-R575g a review cached with no engine lines is re-checked when opened: the cache path ran (engine path '+g2.path+'), the lines around all '+slips.length+' slips were searched and kept ('+pv2.filter(x=>Array.isArray(x)&&x.length).length+' positions with a line), '+Object.keys(e2.thU||{}).length+' threats');
+    L.say(slips.length>0&&slips.every(i=>g2.fx[i]),P+'TC-R575h every slip of the re-checked review carries a fact sheet ('+slips.filter(i=>g2.fx[i]).length+' of '+slips.length+')');
+    RV.keepGradeOpen(true);await RV.startReview(b2);await RV.goPly(b2,35);
+    const t35b=await b2.page.evaluate(()=>{const t=[...document.querySelectorAll('[data-ct="rev-why-txt"]')].find(x=>{const r=x.getBoundingClientRect();return r.width>1&&r.height>1;});return t?(t.innerText||'').replace(/\s+/g,' ').trim():'';});
+    L.say(n35>0&&new RegExp('mate in ('+n35+'|'+(W[n35]||'x')+')\\b').test(t35b),P+'TC-R575i on the re-checked review 18.Kd2 says the engine\'s mate in '+n35+': "'+t35b.slice(0,160)+'"');
+    await b2.browser.close();}
 });

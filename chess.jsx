@@ -9294,6 +9294,28 @@ function AppMain(){
         /* #371: reviews cached before the mate-0 fix hold the mated side as the winner at a checkmate; the position itself says who is mated, so patch on read rather than throw the cache away (the #343 lesson) */
         for(let i=0;i<=N;i++){const _p=res.positions[i];try{if(_p&&getStatus(_p)==='checkmate')evW[i]=(_p.turn==='w')?-99950:99950;}catch(e){}}
         _eng.path='cache';_eng.cached=true;
+        /* #555 B2, the job's step (6) (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04): A REVIEW
+           STORED BY AN OLDER BUILD IS RE-CHECKED WHEN IT IS OPENED, so his phone does not keep showing an old sentence. Its evaluations are
+           kept (the grades do not move); what it lacks is the engine's LINES, so the positions around each slip (the move's before and after)
+           are searched once on the pool at the review's depth, then each slip's null-move threat, and the lines are cached with the entry -
+           the next open reads them. Only the slips: about three searches each. A search that does not finish leaves that slip with no sheet. */
+        if(!(Array.isArray(_hit.pvU)&&_hit.pvU.length===N+1)){try{
+          const slips=[];for(let i=0;i<N;i++){let g=null;try{g=sfGradePly(res.positions[i],res.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,MISSED_BRIL,gradeHist(res,evW,bU,i));}catch(e){}
+            if(/^(Inaccuracy|Mistake|Blunder|Miss)$/.test((g&&g.cls&&g.cls.label)||''))slips.push(i);}
+          const sl=slips.length?(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead):[];
+          if(sl.length){const ps=[...new Set(slips.flatMap(i=>[i,i+1]))];const tot=ps.length+slips.length;let k=0,dn=0;
+            const lines=async(slot)=>{while(k<ps.length&&!_anaStop.on){const i=ps[k++];let r=null;try{r=await sfEvalOn(slot,toFEN(res.positions[i]),2000,true,_dx);}catch(e){}
+              if(r&&r.ok&&Array.isArray(r.pv))pvU[i]=r.pv.slice(0,16);dn++;_setP(dn/tot);}};
+            await Promise.all(sl.map(lines));
+            const tq=slips.filter(i=>pvU[i]&&pvU[i+1]);let j=0;
+            const threats=async(slot)=>{while(j<tq.length&&!_anaStop.on){const i=tq[j++];try{const post=res.positions[i+1];const rp=(bU[i+1]&&uciToMove(post,bU[i+1]))||(res.plies[i+1]&&res.plies[i+1].move)||null;
+                if(rp){const g3=makeMove(post,rp);const Ot=post.turn,M=Ot==='w'?'b':'w';if(!isInCheck(g3.board,M)){const r3=await sfEvalOn(slot,toFEN({...g3,turn:Ot,ep:null}),2000,true,_dx);
+                  if(r3&&r3.ok&&Array.isArray(r3.pv)&&(r3.mate!=null||r3.cp!=null))thU[i]={rep:fxU(rp),pv:r3.pv.slice(0,16),cpW:r3.mate!=null?(r3.mate>0?(100000-r3.mate*100):(-100000-r3.mate*100)):r3.cp};}}}catch(e){}
+                dn++;_setP(dn/tot);}};
+            await Promise.all(sl.map(threats));
+            if(!_anaStop.on){const _pv=Array.from({length:N+1},(_,i)=>pvU[i]||null);evalCacheSet(_ck,{..._hit,pvU:_pv,thU});_eng.rechecked=slips.length;}}
+        }catch(e){if(e&&e.ctStop)throw e;}}
+        if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
         _setP(1);await new Promise(r=>setTimeout(r,10));
       }else{
       // #343: aim for a ~25s wall clock instead of ~60s AND give each position more thinking time than before,

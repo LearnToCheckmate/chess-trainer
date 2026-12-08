@@ -84,6 +84,11 @@ const PRE=[
   ['reply: taken straight back', /can be taken straight back: $/,['after']],                    // "White’s rook takes a rook but can be taken straight back: ...Qxf2 with check."
   ['reply: taken for nothing', /can be taken for nothing: $/,['after']],                        // "Black’s rook on g8 can be taken for nothing: 11.Bxg8."
   ['reply: allows mate', /allows mate in two: $/,['after']],                        // "It allows mate in two: 32.Rd8 with check, Rxd8 33.Rxd8 mate."
+  // #555 B2 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04): the engine fact sheet's rungs, each a
+  // phrasing measured in this corpus once its caches are re-checked on open (step 6)
+  ['reply: allows mate in N', /allows mate in (?:three|four|five|six|seven|eight|nine|ten|\d+): $/,['after']],   // "It allows mate in three: ...Rxd4 with check, 19.exd4 Bf4 with check, 20.Kd1 Qxh1 mate."
+  ['reply: allows a forced mate', /allows a forced mate in \w+, starting $/,['after']],      // "It allows a forced mate in 12, starting ...Be5 with check."
+  ['reply: wins (W7)', new RegExp('(?:wins?|could win) (?:(?:White|Black)’s PIECE|your PIECE|their PIECE|material): $'),['after']],   // "White wins Black’s pawn: 31.Nxe5 Rf4 32.Qd7 with check, Kh8 33.Rae1."
   ['reply: is mate next', /only legal move, and $/,['after']],                                  // "The only legal move, and 33.Rxd8 is mate next."
   ['reply: mates at once', /mates at once: $/,['after']],                                       // "White’s blunder. Black mates at once: ...Rd1 mate."
   ['threat: it threatens', /[Ii]t threatens $/,['threat']],                                     // "It threatens 4.Qxf7 mate, and brings a bishop out."
@@ -100,11 +105,16 @@ const POST=[
 const CONN=[
   ['line: and taking it with', /^(?: with check)?, and taking it with $/,'chain'],               // "27.Rad1, and taking it with ...Qxd1 loses Black’s queen to 28.Qxd1"
   ['line: loses ... to', new RegExp('^(?: with check)? loses (?:White|Black)’s '+PIECE+' to $'),'chain'],
-  // #555 B2 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04): the two W5 rows ('line: threatening'
-  // "Black plays ...Bg4, threatening ...Be2." and 'line: it threatens' "White plays the pawn move 16.b4: it threatens 17.Ne5") are REMOVED,
-  // not exempted: W5 now names only the engine's null-move threat (a.fx), these seeded caches carry no engine lines, so no threat is said
-  // in this corpus and both rows went unmet (TC-R422 17 of 19, measured 8 Dec). A threat sentence quoting a move is now checked in the
-  // game position its number names, which is stricter. Gate 318 judges the engine's threats over these games; gate 319 on a fresh review.
+  ['line: threatening', /^(?: with check)?, threatening $/,'chainthreat'],
+  ['line: threatening mate', /^(?: with check)?, threatening mate: $/,'chainthreat'],             // "Black plays ...Qxg2, threatening mate: 18...Qxh1 with check, 19.Kd2 Rxd4 ..."
+  ['line: threatening mate in N', /^(?: with check)?, threatening mate in \w+, starting $/,'chainthreat'],   // "Black could play ...c6, threatening mate in 12, starting 42...Qh3 with check."
+  // an engine line written out (rtRun): the next numbered move follows the previous one after at most one move written bare, which is
+  // played here from the previous move's position ("19.Kd2 Rxd4 with check, 20.exd4": Rxd4 is Black's move between)
+  ['line: a run', /^(?: with check)?,? (?:(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](?:x[a-h])?[1-8](?:=[QRBN])?|O-O(?:-O)?)(?: with check)?,? )?$/,'run'],                       // "Black plays ...Qxg2, threatening 18...Qxh1." (#555: the engine's threat)
+  // #555 B2 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04): 'line: it threatens' ("White plays the
+  // pawn move 16.b4: it threatens 17.Ne5") is REMOVED - W5 names only the engine's null-move threat now and never prints that form. These
+  // seeded caches carry no engine lines, so each review is re-checked on open (step 6: the lines around each slip and its threat are
+  // searched), which is what prints 'threatening' here again.
 ];
 function quotedLegal(E,rv,ai,txt){
   const cs=(s)=>E.cleanSAN(String(s||''));
@@ -121,7 +131,10 @@ function quotedLegal(E,rv,ai,txt){
     const pre=txt.slice(0,start),post=txt.slice(end);
     for(const [name,re,kinds] of PRE)if(re.test(pre))for(const kd of kinds)if(K[kd][0])cand.push([name,K[kd][0],K[kd][1]]);
     for(const [name,re,kinds] of POST)if(re.test(post))for(const kd of kinds)if(K[kd][0])cand.push([name,K[kd][0],K[kd][1]]);
-    if(prev){const mid=txt.slice(prev.end,start);for(const [name,re,how] of CONN)if(re.test(mid))for(const [nx,idx] of prev.after)cand.push([name,how==='chain'?nx:flip(nx),how==='chain'?idx:idx+1]);}
+    if(prev){const mid=txt.slice(prev.end,start);for(const [name,re,how] of CONN)if(re.test(mid))for(const [nx,idx] of prev.after){
+      if(how==='run'){const bare=(/(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](?:x[a-h])?[1-8](?:=[QRBN])?|O-O(?:-O)?)/.exec(mid.replace(/with check/g,''))||[])[0];   // #555 B2
+        if(!bare){cand.push([name,nx,idx]);continue;}try{const bm=E.getLegal(nx).find(m=>cs(E.toSAN(nx,m,E.applyMove(nx.board,m)))===cs(bare));if(bm)cand.push([name,E.makeMove(nx,bm),idx+1]);}catch(e){}continue;}
+      cand.push([name,how==='chain'?nx:flip(nx),how==='chain'?idx:idx+1]);}}
     if(k!=null&&P[k])cand.push(['game: the position its number names',P[k],k]);
     const fit=cand.filter(([nm,pos,idx])=>pos&&pos.turn===side&&(num==null||noOf(idx)===num)&&legal(pos).has(san));
     if(!fit.length){bad.push({quoted:q[0].trim(),at:k,said:txt.slice(Math.max(0,start-50),end+40)});prev=null;continue;}
