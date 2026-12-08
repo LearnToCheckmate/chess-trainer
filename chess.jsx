@@ -2891,6 +2891,10 @@ function reviewText0(a,ctx){
   if(ctx.pos&&ctx.ply&&ctx.ply.move&&did.length<2&&!/^(takes|wins|gives|trades)/.test(did[0]||''))did=did.concat(rtQuiet(ctx.pos,ctx.ply.move,V)).slice(0,2);
   if(ctx.pos&&ctx.ply&&ctx.ply.move&&(L==='Best'||L==='Excellent'||L==='Good'||L==='Book'||L==='Great')){   // HEX-R-02: the point the board proves comes first
     const rd=rtRead(ctx.pos,ctx.ply.move,num,V);if(rd.length)did=rd.concat(did.filter(x=>!/ out of danger$/.test(x))).slice(0,2);}
+  /* #555 B2 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04, the carried "'wins the X' is said only
+     when the engine line wins it"): with an engine fact sheet, a capture the engine's line answers - the move's take minus what the reply's
+     line takes back is under a pawn - is said as 'takes', never 'wins' (22 of his 1839 good-move lines said 'wins' for a trade, measured) */
+  {const F=a.fx;if(F&&F.after&&F.after.line&&!(F.after.mate&&F.after.mate.side===F.M)&&(F.moveGain-F.after.line.net)<1)did=did.map(x=>String(x).replace(/^wins (the|a|your|their|White’s|Black’s) (pawn|knight|bishop|rook|queen)\b/,'takes $1 $2'));}
   const itDid=did.length?('It '+did[0]+(did[1]?(', and '+did[1]):'')+'.'):'';
   const num0=(a.loss>=15&&a.loss<1495)?('The engine counts it as about '+lossP.toFixed(1)+' '+(lossP.toFixed(1)==='1.0'?'pawn':'pawns')+'.'):'';   // Q3: the number behind the tap
   if(L==='Brilliant'){const g=a.gate||{};const R=ctx.refute;

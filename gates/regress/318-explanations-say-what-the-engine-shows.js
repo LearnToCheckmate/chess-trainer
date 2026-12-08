@@ -26,6 +26,8 @@
 //           or another legal threat named is refused by ladderEngineCheck (no rubber stamp).
 //  TC-R570g the two named plies: 17.Nd4 (183973696270) names the mate threat 18...Qxh1+ ... Bf4 mate, and 18.Kd2 says it allows mate in three.
 //  TC-R570h every row with facts got a sheet: the walk built a.fx for every ply (the sheet is not silently missing).
+//  TC-R570i (part 3) the move's own gist says 'It wins the X' only where the move with the engine's reply line nets a pawn or more; a capture
+//           the line answers is said 'It takes the X' (22 of his 1839 good-move lines said 'wins' for a trade before).
 // CT_G318_GAMES=n walks the first n games only and SAYS so (a probe); gates.sh never sets it.
 const L=require('../lib');
 const E=require('../engine-extract.js');
@@ -70,6 +72,7 @@ L.run(async()=>{
     L.say(re.test(r.line+' '+r.more),'TC-R570g '+g+' '+mv+' says what the engine shows: "'+(r.line+' || '+r.more).slice(0,220)+'"');}
   const missing=typeof E.factSheet==='function'?w.rows.filter(r=>r.eng&&!E.factSheet(r.pos,r.move,r.eng)).length:w.rows.length;
   L.say(missing===0,'TC-R570h every ply with engine facts gets a fact sheet ('+missing+' of '+w.rows.length+' do not)');
-  const gw=by(/^gist-wins-not-won$/);
-  L.note('NOT YET IN THIS GATE (the job\'s next part): the move\'s own gist "It wins the X" where the engine line does not win it - '+gw.length+' over his games: '+gw.slice(0,4).map(x=>x.r.id+' '+x.r.mv).join(', '));
+  // i. #555 B2 part 3: the move's own gist says 'wins' only when the engine's line lets it keep what it took
+  const gw=by(/^gist-wins-not-won$/);const gwAll=w.rows.filter(r=>/\bIt (?:wins|takes) (?:the|a|your|their|White’s|Black’s) (?:pawn|knight|bishop|rook|queen)\b/.test(r.line));
+  L.say(gwAll.length>0&&gw.length===0,'TC-R570i every "It wins the X" a move\'s own line says is won along the engine\'s line, a trade is said "takes" ('+gw.length+' of '+gwAll.length+' capture lines say wins for a trade)',show(gw));
 });
