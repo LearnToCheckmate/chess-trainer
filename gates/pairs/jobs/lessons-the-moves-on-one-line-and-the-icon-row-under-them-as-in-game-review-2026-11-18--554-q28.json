@@ -1,0 +1,56 @@
+{
+ "job": "lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18",
+ "about": "#554 item 116's pairs (Q28), moved to this file at #555 when the job's own file went to gate 300 (the top row, his q17). Gate 293 (TC-R534a..j): the Italian Game lesson laid out like Game review on an upright phone (Q28): Close top left beside the name, the board, the moves on ONE line with the coming moves greyed, the explanation, the icon row at the foot in Q28's order, Lesson N of M with NavTri either side whose targets are the previous and next lesson. One geometry and one skin per situation (CT_G293_GEO, CT_G293_SKIN). NOT COVERED: sideways lessons (not this layout); lessons other than the Italian Game and the King's Gambit share the code path but not the gate's eyes.",
+ "gate": "gates/regress/293-lesson-moves-one-line-and-the-icon-row.js",
+ "env": {},
+ "checks": [
+  "TC-R534"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761 classic",
+   "env": {
+    "CT_G293_GEO": "kunal761",
+    "CT_G293_SKIN": "classic"
+   }
+  },
+  {
+   "name": "se 320x568 playful",
+   "env": {
+    "CT_G293_GEO": "se",
+    "CT_G293_SKIN": "playful"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "moves-line-wraps",
+   "patch": "breaks/554-q116-moves-line-wraps.diff",
+   "why": "the moves line is allowed to wrap, so at the demo's end the ten moves run onto a second line - the several-line box he asked to be one line",
+   "mustFailIn": [
+    "kunal761 classic",
+    "se 320x568 playful"
+   ]
+  },
+  {
+   "name": "icon-row-above-the-moves",
+   "patch": "breaks/554-q116-icon-row-above-the-moves.diff",
+   "why": "the icon row sits just under the board, over the moves and the explanation, instead of at the foot under them",
+   "mustFailIn": [
+    "kunal761 classic",
+    "se 320x568 playful"
+   ]
+  },
+  {
+   "name": "next-lesson-reopens-the-same",
+   "patch": "breaks/554-q116-next-lesson-reopens-the-same.diff",
+   "why": "the next-lesson triangle reopens the lesson he is on instead of the next one",
+   "mustFailIn": [
+    "kunal761 classic",
+    "se 320x568 playful"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 02b15880..d84e58a8 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12117,5 +12117,5 @@ function AppMain(){
+   const _lessonTop=(_lessonNav&&LIB[openIdx])?(<div data-ct="lesson-top" style={{display:'flex',alignItems:'center',gap:6,height:44,boxSizing:'border-box',margin:'0 auto',padding:'0 6px'}}>
+     <FootBtn ct="lesson-close" onClick={()=>{setLessonMore(false);setOpenIdx(null);}} label="Close lesson" flex="0 0 44px"><IconGlyph g={'\u2715'} em={LF_EM.x}/></FootBtn>{/* the same button and glyph Close had in the foot row (gate 11 TC-LS-051's shape, its glyph pin) */}
+-    <RowBtn ct="lesson-prev-lesson" dis={_lessonNav.pv<0} flex="0 0 44px" label={_lessonNav.pv>=0?('Previous lesson: '+LIB[_lessonNav.pv].name):'Previous lesson (this is the first)'} onClick={()=>{if(_lessonNav.pv>=0){setLessonMore(false);selectOpening(_lessonNav.pv);}}}><NavTri dir="left"/></RowBtn>
++    <RowBtn ct="lesson-prev-lesson" dis={false} flex="0 0 44px" label={_lessonNav.pv>=0?('Previous lesson: '+LIB[_lessonNav.pv].name):'Previous lesson (this is the first)'} onClick={()=>{if(_lessonNav.pv>=0){setLessonMore(false);selectOpening(_lessonNav.pv);}}}><NavTri dir="left"/></RowBtn>
+     <div data-ct="lesson-count" style={{flex:'1 1 auto',minWidth:0,textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center'}}>
+       <div data-ct="lesson-count-txt" style={{fontSize:12.5,lineHeight:'14px',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>{'Lesson '+(_lessonNav.p+1)+' of '+_lessonNav.n}</div>

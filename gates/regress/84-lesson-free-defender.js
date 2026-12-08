@@ -80,7 +80,7 @@ async function pins(b,geo,when,demoW){
      of M row under it at 700 tall and more, 102. */
   L.say(!!m.board&&near(m.board.top,48,1)&&(demoW==null||near(m.board.w,demoW,0.6)),'TC-LS-055 '+geo+' '+when+': the board top is 48'+(demoW==null?'':' and the board is the demo board\'s '+demoW+' wide (no jump into practice)'),m.board);
   L.say(!!n&&near(n.h,75),'TC-LS-055 '+geo+' '+when+': the note box is 75 tall',n);
-  const _fh=(await b.page.evaluate(()=>innerHeight))<700?55:102;
+  const _fh=55;   /* RE-PINNED [#555, his q17]: the Lesson N of M row is the top row on every phone, so the foot is the icon row alone at every height (was innerHeight<700?55:102); measured on trial b49424381168 */
   L.say(!!f&&near(f.h,_fh),'TC-LS-055 '+geo+' '+when+': the footer is '+_fh+' tall',f);
   // At the mate "Try again" gives way to the finished-lesson button (as in every lesson), so three of the four remain.
   const want=/mate/.test(when)?['Flip board','Hints']:['Flip board','Hints','Try again'];   // #550 re-keyed (formatting audit FMT-A-05, Kunal's pick 12 Nov): one ⋯ per screen - the row's More actions went into the bar's ⋯ sheet

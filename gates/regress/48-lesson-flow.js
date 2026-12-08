@@ -456,7 +456,9 @@ const PRAC={se:{w:320,left:0}/* #550 a42: was 270.9 at 24.6 *//* #547 item (124)
 // the lesson is laid out like Game review - the 44 top row (Close and the name) above the board, so the board starts at 48 (2 + 44 + 2) and not
 // under the 75 note box (the note is under the moves line now, still 75); the foot is the icon row (6 + 44 + 4 + its 1px border = 55) and, at
 // 700 tall or more, the Lesson N of M row under it (3 + 44 more = 102). Close is the top row's, so the foot carries no ✕.
-const BOARD_TOP=48, NOTE_H=75, FOOT_H_SHORT=55, FOOT_H_TALL=102;
+// RE-PINNED [#555, his q17]: the Lesson N of M row left the foot for the top row on every phone, so the foot is the icon row alone, 55, at
+// every height (FOOT_H_TALL was 102). Measured on trial b49424381168 at kunal730 and 390.
+const BOARD_TOP=48, NOTE_H=75, FOOT_H_SHORT=55, FOOT_H_TALL=55;
 let SHEET_SEEN=[];   // #554 B4 AUD-L13: the geometries where the long note still overflowed, so the note sheet (TC-LS-017) was driven
 const FOOT_H_OF=(vh)=>SHORT(vh)?FOOT_H_SHORT:FOOT_H_TALL;
 const ICON_ROW=(btns)=>(btns||[]).filter(a=>!/^(Previous|Next) lesson/.test(a));   // the icon row's names, the count row's two triangles left out
@@ -536,11 +538,11 @@ L.run(async()=>{
     // --- TC-LS-007: the footer. Rule 4 - L.over() cannot see it, so it is measured on its own.
     const f0=await footer(b);
     const FOOT_H=FOOT_H_OF(vh);
-    L.say(!!f0&&near(f0.h,FOOT_H),geo+': the lesson footer is '+FOOT_H+' tall ('+(SHORT(vh)?'the icon row; under 700 tall the Lesson N of M row is in the More sheet':'the icon row and the Lesson N of M row')+')',f0&&f0.h);
+    L.say(!!f0&&near(f0.h,FOOT_H),geo+': the lesson footer is '+FOOT_H+' tall ('+'the icon row; the Lesson N of M row is the top row since #555'+')',f0&&f0.h);
     L.say(!!f0&&near(f0.bottom,vh)&&near(f0.top,vh-FOOT_H),geo+': and is pinned to the bottom of the viewport (top '+(f0&&f0.top)+' = '+vh+' - '+FOOT_H+')',f0);
     const DEMO_ROW="Now I'll try it,Back a move,Play or pause,Forward a move,"+(vw>=360?'Flip board,Analyze this line,':'')+'More for this lesson';
-    L.say(!!f0&&ICON_ROW(f0.btns).join(',')===DEMO_ROW&&COUNT_ROW(f0.btns).length===(SHORT(vh)?0:2),
-      geo+': in the demo the foot row is Q28\'s - Now I\'ll try it, the transport, '+(vw>=360?'Flip, Analyze, ':'')+'and the ⋯ LAST'+(SHORT(vh)?'':', with the previous and next lesson under it'),f0&&f0.btns.join(','));
+    L.say(!!f0&&ICON_ROW(f0.btns).join(',')===DEMO_ROW&&COUNT_ROW(f0.btns).length===0 /* #555: was (SHORT(vh)?0:2) - the triangles are the top row's */,
+      geo+': in the demo the foot row is Q28\'s - Now I\'ll try it, the transport, '+(vw>=360?'Flip, Analyze, ':'')+'and the ⋯ LAST'+', and no previous or next lesson in the foot (they are the top row\'s, #555)',f0&&f0.btns.join(','));
 
     // --- TC-LS-008: THE ASSERTION L.over() CANNOT MAKE. over() <= 0 above says the column ends at the
     // viewport; it says nothing about the 61px of it the fixed footer covers. Every laid-out control must end
@@ -795,7 +797,7 @@ L.run(async()=>{
       geo+': the practice board is '+Pr.w+' wide at left '+Pr.left+', top '+BOARD_TOP+(Pr.w===Dm.w?' - the SAME square as the demo\'s '+Dm.w+' (#547 (124): the progress strip no longer takes layout)':' - a different square from the demo\'s '+Dm.w),{measured:p0.board,want:Pr});
     L.say(p0.over.over<=0,geo+': nothing scrolls in practice either',p0.over);
     const fp=await footer(b);
-    L.say(!!fp&&ICON_ROW(fp.btns).join(',')==='Flip board,Hints,Try again,Analyze this line,More for this lesson'&&COUNT_ROW(fp.btns).length===(SHORT(vh)?0:2),
+    L.say(!!fp&&ICON_ROW(fp.btns).join(',')==='Flip board,Hints,Try again,Analyze this line,More for this lesson'&&COUNT_ROW(fp.btns).length===0 /* #555: was (SHORT(vh)?0:2) */,
       geo+': in practice the foot row drops the transport and carries the practice row, Analyze and ⋯ - there is no demo to step through',fp&&fp.btns.join(','));
     L.say(!!fp&&near(fp.h,FOOT_H_OF(vh))&&near(fp.bottom,vh),geo+': and it is the same '+FOOT_H_OF(vh)+'px bar pinned to the same place, so the screen does not jump when the phase changes',fp);
     const lo=await laidOut(b);

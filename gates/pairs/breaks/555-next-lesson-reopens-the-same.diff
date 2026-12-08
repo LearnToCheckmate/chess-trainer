@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 02b15880..99ea932d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12122,5 +12122,5 @@ function AppMain(){
+       <div data-ct="lesson-name" title={LIB[openIdx].name} style={{fontSize:12,lineHeight:'13px',fontWeight:700,color:'rgba(255,255,255,.78)',display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,overflow:'hidden',overflowWrap:'anywhere',maxWidth:'100%'}}>{LIB[openIdx].name}</div>
+     </div>
+-    <RowBtn ct="lesson-next-lesson" dis={_lessonNav.nx<0} flex="0 0 44px" label={_lessonNav.nx>=0?('Next lesson: '+LIB[_lessonNav.nx].name):'Next lesson (this is the last)'} onClick={()=>{if(_lessonNav.nx>=0){setLessonMore(false);selectOpening(_lessonNav.nx);}}}><NavTri dir="right"/></RowBtn>
++    <RowBtn ct="lesson-next-lesson" dis={_lessonNav.nx<0} flex="0 0 44px" label={_lessonNav.nx>=0?('Next lesson: '+LIB[_lessonNav.nx].name):'Next lesson (this is the last)'} onClick={()=>{if(_lessonNav.nx>=0){setLessonMore(false);selectOpening(openIdx);}}}><NavTri dir="right"/></RowBtn>
+   </div>):null;
+   /* THE MOVES ON ONE LINE, under the board as Game review's strip: in the demo the whole line, the moves still to come greyed and the move on
