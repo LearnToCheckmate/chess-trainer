@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6ee2e4b9..11f8f532 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9300,5 +9300,5 @@ function AppMain(){
+            are searched once on the pool at the review's depth, then each slip's null-move threat, and the lines are cached with the entry -
+            the next open reads them. Only the slips: about three searches each. A search that does not finish leaves that slip with no sheet. */
+-        if(!(Array.isArray(_hit.pvU)&&_hit.pvU.length===N+1)){try{
++        if(false&&!(Array.isArray(_hit.pvU)&&_hit.pvU.length===N+1)){try{
+           const slips=[];for(let i=0;i<N;i++){let g=null;try{g=sfGradePly(res.positions[i],res.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,MISSED_BRIL,gradeHist(res,evW,bU,i));}catch(e){}
+             if(/^(Inaccuracy|Mistake|Blunder|Miss)$/.test((g&&g.cls&&g.cls.label)||''))slips.push(i);}
