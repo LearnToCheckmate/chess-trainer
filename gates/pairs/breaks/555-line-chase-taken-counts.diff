@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1974,7 +1974,7 @@
+          the line follows up is still said by the 'hits' reading below). */
+       {const cm=/^chases the \w+ off ([a-h][1-8])$/.exec(gist0);
+         if(cm){const cr=8-(+cm[1][1]),cc=FILES.indexOf(cm[1][0]);let ok=false;try{let gq=makeMove(g,m);
+-          for(let j=i+1;j<(pv||[]).length;j++){const mj=uciToMove(gq,pv[j]);if(!mj)break;if(mj.fr===cr&&mj.fc===cc){ok=true;break;}if(mj.tr===cr&&mj.tc===cc)break;gq=makeMove(gq,mj);}}catch(e){}
++          for(let j=i+1;j<(pv||[]).length;j++){const mj=uciToMove(gq,pv[j]);if(!mj)break;if(mj.fr===cr&&mj.fc===cc){ok=true;break;}if(mj.tr===cr&&mj.tc===cc){ok=true;break;}gq=makeMove(gq,mj);}}catch(e){}
+           if(!ok)gist0='';}}
+       {const pm=/^pins the (\w+) to the (\w+)$/.exec(gist0);
+         if(pm&&pc){let ok=false;try{const rays=pc.t==='b'?[[-1,-1],[-1,1],[1,-1],[1,1]]:pc.t==='r'?[[-1,0],[1,0],[0,-1],[0,1]]:[[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]];

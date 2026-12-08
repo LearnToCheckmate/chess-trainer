@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1982,7 +1982,7 @@
+           if(P){let gq=makeMove(g,m);for(let j=i+1;j<(pv||[]).length;j++){const mj=uciToMove(gq,pv[j]);if(!mj)break;
+             const onP=mj.tr===P[0]&&mj.tc===P[1],onB=mj.tr===B[0]&&mj.tc===B[1];if((onP||onB)&&gq.turn===me){ok=true;break;}
+             if((mj.fr===P[0]&&mj.fc===P[1])||(mj.fr===B[0]&&mj.fc===B[1]))break;gq=makeMove(gq,mj);}}}catch(e){}
+-          if(!ok)gist0='';}}
++          void ok;}}
+       const takes=capP&&!/^(takes back|wins|captures|trades|gives up|exchanges)\b|\btakes the \w+ on\b/.test(gist0)?('takes the '+PNAME[capP.t]+' on '+rc2sq(m.tr,m.tc)):'';
+       if(mo.indexOf('mate')>=0)why='mates';
+       else if(m.promo)why=(m.promo==='q'?'queens':'promotes')+(mo.indexOf('check')>=0?', with check':'');

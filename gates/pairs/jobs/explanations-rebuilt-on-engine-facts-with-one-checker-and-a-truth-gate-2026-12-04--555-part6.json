@@ -1,0 +1,42 @@
+{
+ "job": "explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04",
+ "about": "#555 B2, the rebuild's part 6: a line card's 'chases the X off sq' only where the same engine line moves that piece off sq before anything takes it there, and 'pins the X to the Y' only where the pinning side later takes the pinned piece or the one behind it. Graded lines: gate 318's TC-R570k over the depth-18 engine line of every position of his 40 games, judged by gates/explain-truth.js's own replay. No browser and no bundle: a sentence built in node, the change touches no layout. NOT covered: the review's own gist for the move played (moveGist read in context), which is not a line card. Breaks: the chase rule removed, the pin rule removed, and a chase the line answers by taking the piece counted as a chase.",
+ "gate": "gates/regress/318-explanations-say-what-the-engine-shows.js",
+ "checks": [
+  "^TC-R570k "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "this tree",
+   "env": {}
+  }
+ ],
+ "breaks": [
+  {
+   "name": "line-chase-not-followed",
+   "patch": "breaks/555-line-chase-not-followed.diff",
+   "why": "the chase rule removed: a line-card row says 'chases the X off sq' though the engine line never moves that piece (50 of his 397 before)",
+   "mustFailIn": [
+    "this tree"
+   ]
+  },
+  {
+   "name": "line-pin-not-won",
+   "patch": "breaks/555-line-pin-not-won.diff",
+   "why": "the pin rule removed: a line-card row says 'pins the X to the Y' though the engine line never wins either piece (156 of his 201 before)",
+   "mustFailIn": [
+    "this tree"
+   ]
+  },
+  {
+   "name": "line-chase-taken-counts",
+   "patch": "breaks/555-line-chase-taken-counts.diff",
+   "why": "a chase is counted borne out when the line takes the piece on its square instead of chasing it away ('g4 ... gxf3' read 'chases the knight off f3')",
+   "mustFailIn": [
+    "this tree"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

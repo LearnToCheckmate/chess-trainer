@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1975,7 +1975,7 @@
+       {const cm=/^chases the \w+ off ([a-h][1-8])$/.exec(gist0);
+         if(cm){const cr=8-(+cm[1][1]),cc=FILES.indexOf(cm[1][0]);let ok=false;try{let gq=makeMove(g,m);
+           for(let j=i+1;j<(pv||[]).length;j++){const mj=uciToMove(gq,pv[j]);if(!mj)break;if(mj.fr===cr&&mj.fc===cc){ok=true;break;}if(mj.tr===cr&&mj.tc===cc)break;gq=makeMove(gq,mj);}}catch(e){}
+-          if(!ok)gist0='';}}
++          void ok;}}
+       {const pm=/^pins the (\w+) to the (\w+)$/.exec(gist0);
+         if(pm&&pc){let ok=false;try{const rays=pc.t==='b'?[[-1,-1],[-1,1],[1,-1],[1,1]]:pc.t==='r'?[[-1,0],[1,0],[0,-1],[0,1]]:[[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]];
+           let P=null,B=null;for(const [dr,dc] of rays){let r=m.tr+dr,c=m.tc+dc,f=null;while(inB(r,c)){const q=nb[r][c];if(q){if(q.c===me)break;if(!f)f=[r,c];else{if(PNAME[nb[f[0]][f[1]].t]===pm[1]&&PNAME[q.t]===pm[2]){P=f;B=[r,c];}break;}}r+=dr;c+=dc;}if(P)break;}
