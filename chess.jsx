@@ -4102,7 +4102,12 @@ function sfGradePly(pos,pl,before,after,ev2,buI,auI,okOverride,rule,wantMiss,his
       if(ev2!=null){const _b=mover==='w'?before:-before,_s2=mover==='w'?ev2:-ev2;altDrop=Math.max(0,Math.round(_b-_s2));}
       /* #550 item (51): the review's OWN grade of its second line, on the same win-probability ladder the played move is graded on */
       if(altSan&&ev2!=null)altLabel=classifyMove(winDrop(before,ev2,mover),false,0,_G2).label;}catch(e){}
-    return ({loss:Math.round(loss),wdrop:_wd,macc:_ma,sel:_selL,cls,bestSan,bestMove:bestMv,evalAfter:evA,evalBefore:evB,gate:_g,altSan,altDrop,altUci,altLabel,motifs:moveMotifs(pos,pl),gist:moveGist(pos,pl),pv:null,forkT:forkTargets(pos,pl),mbril:_mbG?{san:bestSan,move:bestMv,gate:_mbG}:null});
+    /* #555 B1, jobs/review-mate-label-not-plus9-9 (rev-cmp at a mate ply): the second line's OWN evaluation, White frame, clamped to pawns
+       exactly as evA and evB are. The comparison strip used to rebuild it as evalBefore - altDrop/100, which is arithmetic on a number the
+       clamp has already destroyed when the position is a forced mate: evalBefore is then exactly 99, so a second line that is also mate
+       (drop 200) printed '+97.0' and one that is not a mate at all (drop 99239) printed '-mate', a mate for the other side. */
+    const altEv=(altSan&&ev2!=null)?Math.max(-99,Math.min(99,ev2/100)):null;
+    return ({loss:Math.round(loss),wdrop:_wd,macc:_ma,sel:_selL,cls,bestSan,bestMove:bestMv,evalAfter:evA,evalBefore:evB,gate:_g,altSan,altDrop,altUci,altLabel,altEv,motifs:moveMotifs(pos,pl),gist:moveGist(pos,pl),pv:null,forkT:forkTargets(pos,pl),mbril:_mbG?{san:bestSan,move:bestMv,gate:_mbG}:null});
 }
 /* #549 item (28): THE RULE THIS BUILD REPLACED, from the fields brilliantGate still returns - kept ONLY so the regrade preview can
    say which stored Brilliants go and which appear. The landing arm alone (sacLand) was the whole sacrifice measure, the cap read
@@ -12351,7 +12356,12 @@ function AppMain(){
     const played={san:String(pl.san||'').replace(/[!?]+$/,''),ev:curAnno.evalAfter};
     const rows=[played];
     if(curAnno.altSan&&curAnno.altDrop!=null&&typeof curAnno.evalBefore==='number'){
-      rows.push({san:curAnno.altSan,ev:mover==='w'?(curAnno.evalBefore-curAnno.altDrop/100):(curAnno.evalBefore+curAnno.altDrop/100),alt:true});
+      /* #555 B1: the stored second line's own evaluation (altEv) where the row carries it. A row stored before #555 has only the drop, and
+         where evalBefore is the clamped 99 of a forced mate the drop cannot be subtracted from it: under 9000 the second line is a mate for
+         the same side (dropTxt's own threshold), and past it the second line is not a mate and its number is gone, so none is printed. */
+      const _eb=curAnno.evalBefore,_ad=curAnno.altDrop;
+      const _aev=(typeof curAnno.altEv==='number')?curAnno.altEv:(Math.abs(_eb)>=99?(_ad<9000?_eb:null):(mover==='w'?(_eb-_ad/100):(_eb+_ad/100)));
+      rows.push({san:curAnno.altSan,ev:_aev,alt:true});
     } else if(curAnno.bestSan&&curAnno.bestSan!==played.san){
       rows.push({san:curAnno.bestSan,ev:curAnno.evalBefore,best:true});
     }
