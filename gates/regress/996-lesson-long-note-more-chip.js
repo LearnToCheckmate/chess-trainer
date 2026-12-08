@@ -1,0 +1,55 @@
+'use strict';
+// gates/regress/996-lesson-long-note-more-chip.js - A LESSON NOTE THAT STILL SCROLLS SAYS SO WITH ITS 'MORE' CHIP, AND A TAP OPENS IT WHOLE;
+// THE BOARD KEEPS ITS SIZE AND TOP. TC-R555ln-a..f.
+//
+// WHY [#555 B2; jobs/a-lesson-note-taller-than-its-box-scrolls-in-a-three-line-window-aud-l13-2026-12-01, AUD-L13]: #554 seat B4 let the demo
+// note grow by whole lines into the moves panel's slack (gate 316). At kunal761 the three long notes are whole; at 320x568 the slack is one
+// line, so Back-Rank Mate's note (172 of text in 77) and King's Gambit's (115 in 77) still scroll. His answer C on question 147 (7:05pm EST
+// Mon 7 Dec 2026): 'keep the board and let the two notes scroll behind a more chip'. No layout change is wanted, so what this gate holds is the
+// chip: gate 316 accepts 'still scrolling with no free line left' at 320x568 and never looked at whether the scrolling is SAID - a note cut
+// with no sign is the silent clip CLAUDE.md warns of ('when something is cut off, assert WHICH THING DID THE CUTTING').
+// WHAT IT READS: the bundle under test at kunal761 and 320x568 (se), gates/drive/lesson.js states longnote (Back-Rank Mate at ply 1),
+// gambit-demo-end (King's Gambit) and endgame-demo-end (King and Queen Mate), plus the same lesson stepped back to ply 0 (no note) for the
+// board's reference. The note box, its scrolling text and the chip by their hooks (lesson-note, its first child, lesson-note-more), all of which
+// predate this gate; the board as the widest 8-column grid.
+//  TC-R555ln-a DENOMINATOR the note is up and the board measured; at 320x568 at least one note still scrolls (so the chip lines can fail);
+//  TC-R555ln-b a note that scrolls (scrollHeight over clientHeight) draws its 'more' chip, painted on screen inside the note box, and the chip's
+//              text reads 'more';
+//  TC-R555ln-c a note that is whole draws no chip (the sign means something);
+//  TC-R555ln-d tapping a scrolling note opens the note sheet (lesson-note-sheet) holding the whole note: at least 90% of the box's words
+//              (three letters and up) are in the sheet, and the sheet's own box shows all of it (its scrollHeight within its clientHeight, or the last character reachable);
+//  TC-R555ln-e the board's box (top, left, width) is the board's box at ply 0 of the same lesson (his C: the board keeps its size and top);
+//  TC-R555ln-f zero app errors.
+// KNOW ITS LIMIT: headless Chromium; the practice-phase note (three-line box) is gate 11's; the sheet is read for containing the note's text,
+// not for its wording.
+const L=require('../lib');const LS=require('../drive/lesson');
+const ST=[['longnote',b=>LS.states.longnote(b)],['gambit-demo-end',b=>LS.states['gambit-demo-end'](b)],['endgame-demo-end',b=>LS.states['endgame-demo-end'](b)]];
+const read=(b)=>b.page.evaluate(()=>{const R=e=>{const q=e.getBoundingClientRect();return {t:+q.top.toFixed(1),b:+q.bottom.toFixed(1),l:+q.left.toFixed(1),r:+q.right.toFixed(1),w:+q.width.toFixed(1),h:+q.height.toFixed(1)};};
+  const brd=[...document.querySelectorAll('div')].filter(d=>(d.getAttribute('style')||'').indexOf('repeat(8')>=0&&d.getBoundingClientRect().width>0).sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
+  const box=document.querySelector('[data-ct="lesson-note"]'),inner=box&&box.firstElementChild,chip=document.querySelector('[data-ct="lesson-note-more"]');
+  let chipR=null;if(chip){const q=chip.getBoundingClientRect();const st=getComputedStyle(chip);chipR=Object.assign(R(chip),{vis:q.width>1&&q.height>1&&st.visibility!=='hidden'&&st.display!=='none'&&+st.opacity>0.5,txt:(chip.innerText||'').trim()});}
+  return {board:brd?R(brd):null,box:box?R(box):null,inner:inner?{sh:inner.scrollHeight,ch:inner.clientHeight}:null,txt:inner?(inner.innerText||'').replace(/\s+/g,' ').trim():'',chip:chipR,vh:innerHeight,vw:innerWidth};});
+L.run(async()=>{let scrolledAtSe=0;
+  for(const gk of ['kunal761','se'])for(const [nm,go] of ST){const T='TC-R555ln '+gk+' '+nm;const b=await L.launch(L.geoOpts({geo:gk,name:'g996-'+nm+'-'+gk}));await b.open();
+    let ok=true,r1=null,r0=null,sheet=null;
+    try{await go(b);await b.settle(800);r1=await read(b);}catch(e){ok=false;L.note(gk+' '+nm+': '+String(e).slice(0,140));}
+    const scrolls=!!r1&&!!r1.inner&&r1.inner.sh>r1.inner.ch+1;if(gk==='se'&&scrolls)scrolledAtSe++;
+    L.say(ok&&!!r1&&!!r1.inner&&!!r1.board&&r1.txt.length>20,T.replace('ln ','ln-a ')+' DENOMINATOR the note is up ('+(r1&&r1.inner?r1.inner.sh+' of text in '+r1.inner.ch:'none')+') and the board measured',r1&&{inner:r1.inner,board:r1.board});
+    if(scrolls){const c=r1.chip,bx=r1.box;
+      L.say(!!c&&c.vis&&/^more/.test(c.txt)&&c.t>=bx.t-0.5&&c.b<=bx.b+0.5&&c.l>=bx.l-0.5&&c.r<=bx.r+0.5&&c.b<=r1.vh+0.5&&c.r<=r1.vw+0.5,T.replace('ln ','ln-b ')+' the note scrolls ('+r1.inner.sh+' in '+r1.inner.ch+') and says so: its more chip is painted inside the note box ('+(c?c.txt+' at '+c.l+','+c.t+' '+c.w+'x'+c.h:'NO CHIP')+')',{chip:c,box:bx});
+      try{await b.page.locator('[data-ct="lesson-note"]').first().click({position:{x:20,y:20}});await b.settle(500);
+        sheet=await b.page.evaluate((want)=>{const s=document.querySelector('[data-ct="lesson-note-sheet"]');if(!s)return null;const card=s.firstElementChild||s;const t=(card.innerText||'').replace(/\s+/g,' ').trim();
+          const W=x=>x.toLowerCase().replace(/[^a-z0-9#+= ]/g,' ').split(/\s+/).filter(w=>w.length>2);const ws=W(want),tw=new Set(W(t));const hit=ws.filter(w=>tw.has(w)).length;
+          return {has:ws.length>0&&hit>=Math.ceil(ws.length*0.9),words:hit+'/'+ws.length,whole:card.scrollHeight<=card.clientHeight+1,sh:card.scrollHeight,ch:card.clientHeight,len:t.length,sheet:t.slice(0,160),note:want.slice(0,160)};},r1.txt);}catch(e){sheet={err:String(e.message||e).slice(0,120)};}
+      L.say(!!sheet&&!sheet.err&&sheet.has&&sheet.whole,T.replace('ln ','ln-d ')+' a tap on the scrolling note opens the note sheet holding all of it ('+JSON.stringify(sheet)+')');
+      if(sheet&&!sheet.err){await b.page.mouse.click(5,5);await b.settle(400);}
+    }else{
+      L.say(!!r1&&!r1.chip,T.replace('ln ','ln-c ')+' the note is whole ('+(r1&&r1.inner?r1.inner.sh+' in '+r1.inner.ch:'-')+') and draws no more chip ('+JSON.stringify(r1&&r1.chip)+')');
+    }
+    try{for(let k=0;k<40;k++){const back=b.page.locator('button[aria-label="Back a move"]:visible').first();if(!(await back.count()))break;const dis=await back.isDisabled().catch(()=>true);if(dis)break;await back.click();await b.settle(120);}
+      await b.settle(600);r0=await read(b);}catch(e){L.note(gk+' '+nm+' ply 0: '+String(e).slice(0,140));}
+    const same=!!r0&&!!r1&&!!r0.board&&!!r1.board&&/^Press Play/.test(r0.txt)&&Math.abs(r0.board.t-r1.board.t)<0.6&&Math.abs(r0.board.l-r1.board.l)<0.6&&Math.abs(r0.board.w-r1.board.w)<0.6;
+    L.say(same,T.replace('ln ','ln-e ')+' the board keeps its size and top: '+(r1&&r1.board?r1.board.w+' at '+r1.board.l+','+r1.board.t:'-')+' against ply 0 '+(r0&&r0.board?r0.board.w+' at '+r0.board.l+','+r0.board.t:'-'));
+    L.say(b.errs.length===0,T.replace('ln ','ln-f ')+' zero app errors',b.errs.slice(0,2));await b.close();}
+  L.say(scrolledAtSe>=1,'TC-R555ln-a se all three: DENOMINATOR at 320x568 '+scrolledAtSe+' of the three notes still scroll, so the chip lines ran (B3 measured two: Back-Rank Mate and King\'s Gambit)');
+},'996-lesson-long-note-more-chip');

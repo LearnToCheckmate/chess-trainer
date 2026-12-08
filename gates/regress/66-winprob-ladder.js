@@ -251,7 +251,7 @@ L.run(async()=>{
       // C7 WIRED AT ALL THREE GRADING SITES. This is the assertion that would have caught the regression
       // antagonist A found: #491 first shipped the rule inline at the Stockfish site only, and on the depth-2
       // fallback a move allowing mate from -1500 graded ★Best where main graded it Blunder.
-      const callsOf=(nm)=>{const r=new RegExp('(^|[^A-Za-z_$\\w])'+nm.replace('$','\\$')+'\\(','g');return (srcC.match(r)||[]).length;};
+      const callsOf=(nm)=>{const r=new RegExp('(^|[^A-Za-z_$\\w.])'+nm.replace('$','\\$')+'\\(','g');return (srcC.match(r)||[]).length;};   /* #555 B2: '.' excluded too - on the #555 trial the minifier named matesMover 'pv', and an unrelated method call '.pv(' read as a fifth site */
       const cM=callsOf(mmName), cL=callsOf(ldName);
       // #549 (run, after job 97's 2f4e07a): the mistakes drill's played-move grader gradeDrillMove is a FOURTH site that
       // turns an engine reading into a grade, and it is wired to both helpers, so the count is 1 definition + 4 sites = 5.
