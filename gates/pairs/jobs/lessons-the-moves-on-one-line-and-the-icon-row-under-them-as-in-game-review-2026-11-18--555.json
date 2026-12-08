@@ -1,7 +1,7 @@
 {
  "job": "lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18",
- "about": "Part (b), the drill cards, #555 B3 (gate 9xx-drill-prev-next-in-the-top-row, a PLACEHOLDER number: when the run assigns the number, rename the gate and this file's gate path together). Upright, both drills put Previous and Next card in the top row either side of 'Card N of M' (his q17 with his q13 A); the button row under the board keeps the helpers; the board does not move. One geometry per situation (CT_G9XX_GEOS). NOT COVERED: sideways (the rail keeps them in its button row); Tactics' Next motif and Strategy's previous/next idea (not built at #555: a question for Kunal); the lesson top row (the job's base pairs file, gate 300).",
- "gate": "gates/regress/9xx-drill-prev-next-in-the-top-row.js",
+ "about": "Part (b), the drill cards, #555 B3 (gate 321-drill-prev-next-in-the-top-row, a PLACEHOLDER number: when the run assigns the number, rename the gate and this file's gate path together). Upright, both drills put Previous and Next card in the top row either side of 'Card N of M' (his q17 with his q13 A); the button row under the board keeps the helpers; the board does not move. One geometry per situation (CT_G9XX_GEOS). NOT COVERED: sideways (the rail keeps them in its button row); Tactics' Next motif and Strategy's previous/next idea (not built at #555: a question for Kunal); the lesson top row (the job's base pairs file, gate 300).",
+ "gate": "gates/regress/321-drill-prev-next-in-the-top-row.js",
  "env": {},
  "checks": [
   "TC-R555b3"

@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3', so the app runs its pooled Stockfish path; the
 // assertions measure the drill's top row and its button row and do not depend on which engine branch serves the advantage bar's number.
-// gates/regress/9xx-drill-prev-next-in-the-top-row.js (PLACEHOLDER NUMBER - the run assigns one at merge) - THE DRILL'S PREVIOUS AND NEXT
+// gates/regress/321-drill-prev-next-in-the-top-row.js (numbered 321 by the run at merge, claims/gate-321) - THE DRILL'S PREVIOUS AND NEXT
 // CARD SIT IN THE TOP ROW EITHER SIDE OF 'CARD N OF M', AS PUZZLES AND LESSONS HAVE THEM. TC-R555b3a..g.
 //
 // WHY [batch 16 #555 B3; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b)]: his q17
@@ -73,4 +73,4 @@ L.run(async()=>{
     L.say(!!s3.ev&&s3.evIn&&!!s3.prev&&!!s3.next&&s3.ev.l>=s3.prev.r-0.5&&s3.ev.r<=s3.next.l+0.5,'TC-R555b3f '+tag+' solved: the advantage bar is in the top row between Previous and Next ('+(s3.ev&&(s3.ev.l+'..'+s3.ev.r))+' within '+(s3.prev&&s3.prev.r)+'..'+(s3.next&&s3.next.l)+')',s3.ev);
     L.say(b.errs.length===0,'TC-R555b3g '+tag+' zero app errors',b.errs.slice(0,3));
     await b.close();}
-},'9xx-drill-prev-next-in-the-top-row');
+},'321-drill-prev-next-in-the-top-row');
