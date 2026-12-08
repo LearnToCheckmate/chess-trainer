@@ -31,6 +31,11 @@
 //  TC-R570k (part 6) the line cards' 'chases the X off sq' only where the line then moves that piece off sq (before anything takes it there),
 //           and 'pins the X to the Y' only where the pinning side later takes the pinned piece or the one behind it (50 of 397 chases and
 //           156 of 201 pins were not, before, measured on 9bbba6c6's chess.jsx).
+//  TC-R570l (part 7) the mistakes drill: every card the review makes of his slips (graded Mistake or Blunder, as the capture selects) keeps
+//           the engine's two lines (drillFx) and its stored why (mistakeWhy) and the verdict it shows (drillVerdict) say a mate either way as
+//           mate in N, material won (wins / forks / pins / short of defenders) only where the best line nets a pawn, and a piece hung or
+//           dropped only where the line after the move takes one (61 of 269 cards did not, before: 37 wins, 18 allowed mates, 8 hangs, 2
+//           missed mates); his 18.Kd2 card says 'Kd2 allows mate in three'.
 //  TC-R570i (part 3) the move's own gist says 'It wins the X' only where the move with the engine's reply line nets a pawn or more; a capture
 //           the line answers is said 'It takes the X' (22 of his 1839 good-move lines said 'wins' for a trade before).
 // CT_G318_GAMES=n walks the first n games only and SAYS so (a probe); gates.sh never sets it.
@@ -80,6 +85,17 @@ L.run(async()=>{
   // i. #555 B2 part 3: the move's own gist says 'wins' only when the engine's line lets it keep what it took
   const gw=by(/^gist-wins-not-won$/);const gwAll=w.rows.filter(r=>/\bIt (?:wins|takes) (?:the|a|your|their|White’s|Black’s) (?:pawn|knight|bishop|rook|queen)\b/.test(r.line));
   L.say(gwAll.length>0&&gw.length===0,'TC-R570i every "It wins the X" a move\'s own line says is won along the engine\'s line, a trade is said "takes" ('+gw.length+' of '+gwAll.length+' capture lines say wins for a trade)',show(gw));
+  // l. #555 B2 part 7: the mistakes drill - every card the review would make of his slips, its stored why and the verdict it shows
+  {const D=T.drillRows(E,w);const DJ=D.map(r=>{const c=T.drillCard(E,r);return {r,c,j:T.drillJudge(E,r,c)};});const bad=DJ.filter(x=>x.j.length);
+    const sh=(xs)=>xs.slice(0,6).map(x=>({g:x.r.id,ply:x.r.mv,why:x.j,card:x.c.why,verdict:x.c.verdict}));
+    const withFx=DJ.filter(x=>x.c.D).length;
+    L.say(D.length>0&&withFx===D.length,'TC-R570l PRECONDITION every drill card of his slips carries the engine lines (drillFx): '+withFx+' of '+D.length);
+    L.say(D.length>0&&bad.length===0,'TC-R570l every drill card says what the engine shows - a mate either way as mate, material won only where the best line wins it, a piece hung only where the line after the move takes it ('+bad.length+' of '+D.length+' cards do not)',sh(bad));
+    const mates=DJ.filter(x=>x.r.eng.raw.post&&x.r.eng.raw.post.mate>0);const said=mates.filter(x=>/\ballows mate in \w+|\bmate you\b/.test(x.c.why+' '+x.c.verdict));
+    L.say(mates.length>0&&said.length===mates.length,'TC-R570l not vacuous: every card whose move allows a forced mate says so ('+said.length+' of '+mates.length+')');
+    const k=DJ.find(x=>x.r.id==='183973696270'&&x.r.mv==='18.Kd2');
+    if(k)L.say(/Kd2 allows mate in three\./.test(k.c.why)&&/Kd2 allows mate in three\./.test(k.c.verdict),'TC-R570l his 18.Kd2 card (183973696270) says the mate: why "'+k.c.why+'", verdict "'+k.c.verdict+'"');
+    else L.say(!!NG,'TC-R570l 183973696270 18.Kd2 is a drill card in the corpus walked'+(NG?' (not walked: CT_G318_GAMES)':''));}
   // j. #555 B2 part 4: the line cards' ideas - a 'hits the X' row only where the engine line follows the hit up
   if(!NG){const LJ=T.lineJudge(E);L.say(LJ.lines>2000&&LJ.hits>0&&LJ.bad.length===0,'TC-R570j every line-card idea "hits the X on sq" over the engine lines of his positions is followed up by that line ('+LJ.bad.length+' of '+LJ.hits+' hits in '+LJ.lines+' lines are not)',LJ.bad.slice(0,5));
     // k. #555 B2 part 6: the line cards' 'chases' and 'pins' ideas, the same engine-line rule

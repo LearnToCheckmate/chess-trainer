@@ -6,8 +6,9 @@
 // W1..W8 for a slip, 'gist' for a good move's own line) and cause, and every wrong row (game, ply, sentence, causes).
 // WHAT IT COVERS AND WHAT IT DOES NOT (said, because "absence is the hardest thing to measure"): the Review line of every ply (reviewText:
 // the reason ladder, the gist, the better-move clause, the standing) and Coach's take (coachWorst), judged on mates, threats, mate
-// lengths and material won. NOT YET: the line-card ideas, the Brilliant give / line / refute sentences (Brilliant is parked except step 7),
-// the alternative comparison (dropTxt), Great, the drill why and verdict, the puzzle miss note and the plan lines - the job's next parts.
+// lengths and material won; and (#555 B2 part 7) the mistakes drill's cards, type 'drill'. Line cards are counted by gate 318's
+// TC-R570j/k (lineJudge), not here. NOT YET: the Brilliant give / line / refute sentences (Brilliant is parked except step 7),
+// the alternative comparison (dropTxt), Great, the puzzle miss note and the plan lines - the job's next parts.
 // The engine is the app's own stockfish-18-lite-single at depth 18 in node (gates/record-kunal-40-facts.js), not native depth 22: no
 // native binary exists in this container.
 // usage: node gates/measure-explanations.js [out.json]      (CT_BEFORE=<commit> to change the before tree)
@@ -18,6 +19,9 @@ if(process.argv[2]==='--one'){
   const E=require('./engine-extract.js');const T=require('./explain-truth.js');const w=T.walk(E,{});const by={},wrong=[];let judged=0;
   for(const r of w.rows){const ty=r.slip?(r.rung||'W?'):'gist';const c=T.judge(E,r);judged++;by[ty]=by[ty]||{rows:0};by[ty].rows++;
     for(const k of c){by[ty][k]=(by[ty][k]||0)+1;}if(c.length)wrong.push({g:r.id,ply:r.mv,label:r.label,type:ty,causes:c,line:r.line,more:r.more,coach:r.coach});}
+  // #555 B2 part 7: the mistakes drill's cards (stored why and verdict), judged the same way, as sentence type 'drill'
+  for(const r of T.drillRows(E,w)){const c=T.drillCard(E,r);const j=T.drillJudge(E,r,c);by.drill=by.drill||{rows:0};by.drill.rows++;judged++;
+    for(const k of j)by.drill[k]=(by.drill[k]||0)+1;if(j.length)wrong.push({g:r.id,ply:r.mv,label:r.label,type:'drill',causes:j,line:c.why,more:c.verdict,coach:''});}
   process.stdout.write(JSON.stringify({src:E.SOURCE_MD5,games:w.games,plies:w.plies,noFacts:w.noFacts,judged,byType:by,wrong}));
   process.exit(0);
 }

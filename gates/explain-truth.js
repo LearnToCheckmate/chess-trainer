@@ -56,7 +56,7 @@ function walk(E,opts){opts=opts||{};const {P,D,F}=load();const facts=F.facts;con
       let t=null;try{t=E.reviewText(a,ctx);}catch(x){t={line:'THREW '+x.message,more:''};}
       let coach='';if(/^(Blunder|Mistake|Inaccuracy|Miss)$/.test(Lb)){try{coach=(E.coachWorst(rv,i,null)||{}).why||'';}catch(x){coach='THREW '+x.message;}}
       rows.push({id,i,mv:(Math.floor(i/2)+1)+(i%2?'...':'.')+R.plies[i].san,label:Lb,slip:/^(Blunder|Mistake|Inaccuracy|Miss)$/.test(Lb),
-        line:t?(t.line||''):'',more:t?(t.more||''):'',rung:t?(t.rung||''):'',coach,pos:R.positions[i],move:R.plies[i].move,post:R.positions[i+1],eng:ENG[i]});}}
+        line:t?(t.line||''):'',more:t?(t.more||''):'',rung:t?(t.rung||''):'',coach,pos:R.positions[i],move:R.plies[i].move,post:R.positions[i+1],eng:ENG[i],a,san:R.plies[i].san});}}
   return {rows,games,plies,noFacts};}
 // the judge: the causes a row's sentences are wrong by, read against the engine facts with this file's own code
 function judge(E,row){const out=[];const e=row.eng;if(!e)return out;const M=row.pos.turn,Ot=M==='w'?'b':'w';
@@ -86,6 +86,27 @@ function judge(E,row){const out=[];const e=row.eng;if(!e)return out;const M=row.
   if(gw){const cap=row.pos.board[row.move.tr][row.move.tc];const v=(cap?V[cap.t]:(row.move.epCap?1:0))+(row.move.promo?V[String(row.move.promo).toLowerCase()]-1:0);
     const L=lineNet(E,row.post,post.pv);if(!(post.mate<0)&&v-L.net<1)out.push('gist-wins-not-won');}
   return out;}
+// THE MISTAKES DRILL (#555 B2 part 7): every slip the review would make a drill card of (graded Mistake or Blunder by the review's own
+// selector, with a best move), the card as the app builds it - the stored why (mistakeWhy, as the review pass calls it, with the row's
+// sheet when the tree passes one) and the verdict the drill shows when he finds the move (drillVerdict over that why) - judged against
+// the recorded facts with this file's own replay:
+//   drill-mate-unsaid     the best move forces mate (the engine's best line from the card's position is a mate) and the card says no mate
+//   drill-allows-unsaid   the played move allows a forced mate and the card says no mate
+//   drill-wins-not-won    the card says the best move wins material ('wins', 'forks', 'pins', 'short of defenders') and the engine's best
+//                         line from the card's position nets the mover less than a pawn (only where that line starts with the card's move)
+//   drill-hangs-not-lost  the card says the played move hangs or drops a piece and the played move with the engine's line after it loses
+//                         the mover less than a pawn
+function drillRows(E,w){return w.rows.filter(r=>r.a&&r.a.bestMove&&r.eng&&/^(Mistake|Blunder)$/.test((r.a.cls&&r.a.cls.label)||''));}
+function drillCard(E,r,opts){opts=opts||{};const a=r.a;const D=(!opts.noSheet&&typeof E.drillFx==='function')?E.drillFx(a.fx):undefined;
+  const why=E.mistakeWhy(r.pos,a.bestMove,a.bestSan,r.san,a.evalBefore,a.evalAfter,r.pos.turn,r.move,D);
+  let v='';try{v=E.drillVerdict(r.pos,a.bestMove,r.move,why,D)||'';}catch(e){v='THREW '+e.message;}return {why,verdict:v,D};}
+function drillJudge(E,r,card){const out=[];const e=r.eng;if(!e)return out;const pre=e.raw.pre,post=e.raw.post;const txt=card.why+' '+card.verdict;const saysMate=/\bmate\b/.test(txt);
+  const bu=uciOf(E,r.a.bestMove);const lineIsBest=!!(pre&&pre.pv&&pre.pv[0]===bu);
+  if(lineIsBest&&pre.mate!=null&&pre.mate>0&&!saysMate)out.push('drill-mate-unsaid');
+  if(post&&post.mate!=null&&post.mate>0&&!saysMate)out.push('drill-allows-unsaid');
+  if(/\b(?:wins (?:the|a|material)|forks|pins the|short of defenders)\b/.test(txt)&&lineIsBest){const L=lineNet(E,r.pos,pre.pv);if(!(L.mate||L.net>=1))out.push('drill-wins-not-won');}
+  if(/\b(?:hangs|drops) the\b/.test(txt)&&post&&post.pv){const cap=r.pos.board[r.move.tr][r.move.tc];const v=(cap?V[cap.t]:(r.move.epCap?1:0));const L=lineNet(E,r.post,post.pv);if(!(L.mate||post.mate>0||L.net-v>=1))out.push('drill-hangs-not-lost');}
+  return out;}
 // THE LINE CARDS (#555 B2 part 4): every engine line recorded for a position of his games, worded by the tree's explainLine (4 rows, as a
 // card shows), and each 'hits the X on sq' idea judged against the SAME line with this file's own replay: the line must later take on sq or
 // move the piece off it, or the hit is an idea the engine line does not show ('30.Re1 hits the pawn on e6' on his 27...Rd2 card).
@@ -108,4 +129,4 @@ function lineJudge(E,opts){opts=opts||{};const {F}=load();const out={lines:0,hit
     (rows||[]).forEach((o,i)=>{const m=/\bhits the (\w+) on ([a-h][1-8])/.exec(o.why||'');if(!m)return;out.hits++;const r=8-(+m[2][1]),c='abcdefgh'.indexOf(m[2][0]);
       if(!ms.slice(i+1).some(x=>(x.fr===r&&x.fc===c)||(x.tr===r&&x.tc===c)))out.bad.push({fen,row:i,san:o.san,why:o.why});});}
   return out;}
-module.exports={load,walk,judge,lineJudge,lineNet,cpW,key};
+module.exports={load,walk,judge,lineJudge,lineNet,cpW,key,drillRows,drillCard,drillJudge};

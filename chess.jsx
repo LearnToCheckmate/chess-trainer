@@ -2286,7 +2286,27 @@ function whyShape(pos,mv,playedMv){
    level.', 57) instead of the one-band fallback; gates/unit-drill-why.js pins the new sentences and gate 51 B6-B8 measure the real
    box at all seven geometries. */
 const WHY_DRILL_MAXW=72;
-function mistakeWhy(pos,bestMove,bestSan,playedSan,evalBeforeW,evalAfterW,userColor,playedMv){
+/* #555 B2 part 7 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04, steps 3 and 4 for the mistakes
+   drill): the drill card's why (mistakeWhy, stored at review time) and the verdict it shows when he finds the move (drillVerdict) read the
+   board alone, and over his 40 games 61 of 269 cards said something the engine does not show: 'Nb5 forks two pieces' / 'h5 attacks the
+   queen on g4, which is short of defenders' where the engine's best line wins nothing (37), 'Rxf2 hangs the rook' where the engine's line
+   after it loses nothing (8), 'Kd2 went from losing to completely losing' where Kd2 allows a forced mate (18), and a best move that forces
+   mate said as 'was stronger' (2). The card now keeps the engine's two lines from the review's fact sheet (drillFx: the best line from the
+   card's position and the line after the move played, with their mates), and both sentences say only what those lines bear out: a mate
+   either way is said as mate in N; a best move is said to win, fork, pin or attack a piece short of defenders only where its line nets a
+   pawn or more; a played move is said to hang or drop a piece only where the line after it loses one. A card with no engine lines (stored
+   before this build, or by the built-in engine) keeps the board's sentence. */
+function drillFx(F){try{if(!F||!F.best||!F.after)return null;const cut=(L)=>L?(L.mate?L.ucis:L.ucis.slice(0,L.n||0)):[];   // kept only as far as the material count reads (the card is stored on the phone)
+  return {v:1,bu:F.best.u||null,bl:cut(F.best.line),bm:(F.best.mate&&F.best.mate.side===F.M)?F.best.mate.n:0,al:cut(F.after.line),am:(F.after.mate&&F.after.mate.side===F.Ot)?F.after.mate.n:0};}catch(e){return null;}}
+// what a card's engine lines bear out for its best move and the move played: {best (the line starts with the card's move), mate (the best
+// move forces mate in n), wins (its line nets a pawn or more, or mates), allows (the played move allows mate in n), loses (the played move
+// with the line after it loses a pawn or more)}; null without lines
+function drillFxRead(pos,bestMv,playedMv,D){try{if(!D||!D.v||!pos||!bestMv)return null;const bu=fxU(bestMv);const best=!!D.bu&&D.bu===bu;
+  const L=best?fxLine(pos,D.bl):null;const o={best,mate:best?(D.bm||0):0,wins:!!(best&&L&&(L.mate||L.net>=1||D.bm)),allows:D.am||0,loses:false};
+  if(playedMv){const post=makeMove(pos,playedMv);const cap=playedMv.epCap?{t:'p'}:pos.board[playedMv.tr][playedMv.tc];const g=(cap?(SEEVAL[cap.t]||0):0)+(playedMv.promo?((SEEVAL[String(playedMv.promo).toLowerCase()]||0)-1):0);
+    const A=fxLine(post,D.al);o.loses=!!(D.am||A.mate||(A.net-g)>=1);}
+  return o;}catch(e){return null;}}
+function mistakeWhy(pos,bestMove,bestSan,playedSan,evalBeforeW,evalAfterW,userColor,playedMv,F){
   try{
     if(!bestSan||!playedSan)return '';
     if(typeof evalAfterW!=='number')return '';   /* no after-eval, no honest sentence at all */
@@ -2298,13 +2318,18 @@ function mistakeWhy(pos,bestMove,bestSan,playedSan,evalBeforeW,evalAfterW,userCo
     const pB=haveB?sgn*evalBeforeW:null;
     const pA=sgn*evalAfterW;
     const bB=haveB?whyBand(pB):null,bA=whyBand(pA);
-    const shape=whyShape(pos,bestMove,playedMv)||' was stronger';
+    let shape=whyShape(pos,bestMove,playedMv)||' was stronger';
+    /* #555 B2 part 7: with the card's engine lines (F, drillFx's form), the reason says only what they bear out (see drillFx) */
+    const X=F?drillFxRead(pos,bestMove,playedMv,F):null;
+    if(X){if(X.mate)shape=X.mate===1?' forces mate':(' forces mate in '+fxN(X.mate));
+      else if(/^ (wins material|forks two pieces)$/.test(shape)&&!X.wins)shape=' was stronger';}
+    const allowsN=X&&X.allows?(playedSan+' allows mate in '+fxN(X.allows)):'';
     /* clause two is the comparison the card asked for. When the move did not cross a band boundary the
        band is named ONCE: naming it twice ("from losing to losing") is nonsense, and omitting clause two
        leaves the comparative question unanswered. That is Q4 in the lane record, unanswered by Kunal;
        the default and its two rejected alternatives are in flags/amber-426-drill-why-sentence-shape. */
-    const twoFull=(!haveB||bB===bA)?(playedSan+' left you '+bA):(playedSan+' went from '+bB+' to '+bA);
-    const twoShort=playedSan+' left you '+bA;
+    const twoFull=allowsN||((!haveB||bB===bA)?(playedSan+' left you '+bA):(playedSan+' went from '+bB+' to '+bA));
+    const twoShort=allowsN||(playedSan+' left you '+bA);
     const mk=(sh,t)=>bestSan+sh+'. '+t+'.';
     /* packed against a budget rather than concatenated blind, and the COMPARISON is the last thing
        dropped, because it is the half Kunal asked for. */
@@ -2477,14 +2502,24 @@ function brilHint(pos,mv,missed){
     void lead;return null;
   }catch(e){return null;}
 }
-function drillVerdict(pos,bestMv,playedMv,oldWhy){
+function drillVerdict(pos,bestMv,playedMv,oldWhy,D){
   try{
     const parts=String(oldWhy||'').match(/[^.!?]+[.!?](\s|$)/g)||[];
     const old1=(parts[0]||'').trim(),old2=(parts[1]||'').trim();
-    const cr=bestMv?concreteRead(pos,bestMv):null;
-    let two=null;
-    if(playedMv){const ww=wrongWhy(pos,playedMv);if(ww){const ps=toSAN(pos,playedMv,applyMove(pos.board,playedMv)).replace(/[+#]$/,'');
-      two=ww.kind==='mate'?(ps+' let '+String(ww.reply).replace(/[+#]$/,'')+' mate you.'):(ps+' '+ww.text+'.');}}
+    let cr=bestMv?concreteRead(pos,bestMv):null;
+    let two=null;const ps=playedMv?toSAN(pos,playedMv,applyMove(pos.board,playedMv)).replace(/[+#]$/,''):'';
+    if(playedMv){const ww=wrongWhy(pos,playedMv);if(ww){
+      two=ww.kind==='mate'?(ps+' let '+String(ww.reply).replace(/[+#]$/,'')+' mate you.'):(ps+' '+ww.text+'.');
+      if(ww.kind!=='mate'&&D){const X0=drillFxRead(pos,bestMv,playedMv,D);if(X0&&!X0.loses)two=null;}}}
+    /* #555 B2 part 7: with the card's engine lines (D, drillFx's form) the verdict says only what they bear out - a mate either way is said
+       first and kept whole; a best move is said to win, fork, pin or attack a piece short of defenders only where its line wins; a played
+       move hangs or drops a piece only where the line after it loses one (above). */
+    const X=D?drillFxRead(pos,bestMv,playedMv,D):null;
+    if(X){const bs=bestMv?toSAN(pos,bestMv,applyMove(pos.board,bestMv)).replace(/[+#]$/,''):'';
+      if(X.mate&&!(cr&&/^mate[12]$/.test(cr.k)))cr={k:'fxmate',say:bs+(X.mate===1?' is mate.':(' forces mate in '+fxN(X.mate)+'.'))};
+      else if(cr&&/^(take|fork|forkcheck|pin|attack)$/.test(cr.k)&&!X.wins)cr=null;
+      if(X.allows&&!/\bmate\b/.test(two||'')&&playedMv)two=ps+' allows mate in '+fxN(X.allows)+'.';
+      const A0=cr?cr.say:old1;if((X.mate||X.allows)&&(A0+' '+(two||old2)).trim().length>WHY_DRILL_MAXW)return (X.mate?A0:(two||old2));}
     if(!cr&&!two)return oldWhy||'';
     const A=cr?cr.say:old1,B=two||old2;
     const full=(A+' '+B).trim();
@@ -9582,7 +9617,8 @@ function AppMain(){
             const m=out[i].bestMove,u=rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo||'');
             let played='';try{played=toSAN(res.positions[i],res.plies[i].move,applyMove(res.positions[i].board,res.plies[i].move));}catch(e){}
             const _cpos=res.positions[i];
-            const _cwhy=mistakeWhy(_cpos,out[i].bestMove,out[i].bestSan,played,out[i].evalBefore,out[i].evalAfter,uc2,res.plies[i].move);
+            const _cfx=drillFx(out[i].fx);   /* #555 B2 part 7: the card keeps the engine's two lines from the review's fact sheet, and its why says only what they bear out */
+            const _cwhy=mistakeWhy(_cpos,out[i].bestMove,out[i].bestSan,played,out[i].evalBefore,out[i].evalAfter,uc2,res.plies[i].move,_cfx);
             const _chint=mistakeHint(_cpos,out[i].bestMove,res.plies[i].move);
             /* #442: THE STORED LABEL IS A SENTENCE, NOT A CHIP, so it names the grade the pool was
                SELECTED by (`_S`) and not the one the review row DISPLAYS (`L`). It is interpolated
@@ -9593,7 +9629,7 @@ function AppMain(){
                very expression the `if` above filters on, so the card can only ever say "a mistake"
                or "a blunder". Instance 2 of
                jobs/the-sel-cls-split-migrated-selectors-but-not-every-label-consumer-2026-09-30. */
-            caps.push({fen:toFEN(_cpos),uci:u,label:_S,ts:Date.now(),last:lastOf(i),played,why:_cwhy,hint:_chint,...((out[i].altUci&&DRILL_ACCEPT.includes(out[i].altLabel))?{alt2:{uci:out[i].altUci,san:out[i].altSan,label:out[i].altLabel}}:{}),...(GRADES2?{wc:{g:_S,drop:Math.round((out[i].wdrop||0)*10)/10,v:1,src:'review'}}:{})/* #553 amber-553-review-cards-keep-their-grade: the review's own win-chance grade, so the Home re-check (ct_regrade550, which re-checks only a card with no wc) leaves a card the review chose by that very rule */,no:Math.floor((_pb+i)/2)+1/* #550 item (51): alt2 is the review's second move when it graded it Excellent or better. no is last, so gate 67's P0 anchor {fen,uci,label,ts} still reads the shape it pins */});
+            caps.push({fen:toFEN(_cpos),uci:u,label:_S,ts:Date.now(),last:lastOf(i),played,why:_cwhy,hint:_chint,...(_cfx?{fx:_cfx}:{}),...((out[i].altUci&&DRILL_ACCEPT.includes(out[i].altLabel))?{alt2:{uci:out[i].altUci,san:out[i].altSan,label:out[i].altLabel}}:{}),...(GRADES2?{wc:{g:_S,drop:Math.round((out[i].wdrop||0)*10)/10,v:1,src:'review'}}:{})/* #553 amber-553-review-cards-keep-their-grade: the review's own win-chance grade, so the Home re-check (ct_regrade550, which re-checks only a card with no wc) leaves a card the review chose by that very rule */,no:Math.floor((_pb+i)/2)+1/* #550 item (51): alt2 is the review's second move when it graded it Excellent or better. no is last, so gate 67's P0 anchor {fen,uci,label,ts} still reads the shape it pins */});
           }
           /* #550 item (18): EVERY position where he had a Brilliant and played something else goes to the brilliant-moves drill (clear or
              not: the marker's MISS_CLEAR is for the review only), the engine's best move as the answer, with the sentence the gate's own
@@ -9642,7 +9678,7 @@ function AppMain(){
         if(caps.length)setMyMistakes(prev=>{
           const fresh=new Map(caps.map(c=>[c.fen,c]));
           const up=prev.map(x=>{const f=fresh.get(x.fen);if(!f)return x;
-            const patch={};if(!x.why&&f.why)patch.why=f.why;if(!x.hint&&f.hint)patch.hint=f.hint;if(!x.line&&f.line)patch.line=f.line;if(!x.wc&&f.wc)patch.wc=f.wc;/* #553: a card stored before the review carried its grade takes it on a re-review */
+            const patch={};if(!x.why&&f.why)patch.why=f.why;if(!x.hint&&f.hint)patch.hint=f.hint;if(!x.line&&f.line)patch.line=f.line;if(!x.wc&&f.wc)patch.wc=f.wc;/* #553: a card stored before the review carried its grade takes it on a re-review */if(!x.fx&&f.fx&&x.uci===f.uci){patch.fx=f.fx;if(f.why)patch.why=f.why;}/* #555 B2 part 7: a card stored before its engine lines takes them on a re-review, and the why written with them */
             return Object.keys(patch).length?{...x,...patch}:x;});
           const seen=new Set(prev.map(x=>x.fen));const add=caps.filter(c=>!seen.has(c.fen));
           const changed=add.length||up.some((x,i)=>x!==prev[i]);
@@ -11881,7 +11917,7 @@ function AppMain(){
   const puzzleFromMistake=(m)=>{if(!m)return null;try{const g=fromFEN(m.fen);
     // Guard against stale/illegal saved data: the position must be legal (the side NOT to move cannot be in check) and the saved solution must be a legal move.
     if(!g||!g.board||!findKing(g.board,'w')||!findKing(g.board,'b')||isInCheck(g.board,opp(g.turn))||!uciToMove(g,m.uci))return null;
-    const o=_lichessObj(g,[m.uci],0,null,['mix'],'mine:'+m.fen);if(!o)return null;const side=g.turn==='w'?'White':'Black';const isB=m.label==='Brilliant'&&drillKindRef.current==='brilliant';o.who=(isB&&m.who)?m.who:null;o.fol=(isB&&m.who&&m.acct)?m.who:null;/* batch 13 q4: a followed player's card */o.goal=isB?(m.who?((vp.h>=740)?(side+' to move. '+(m.acct?('Played by '+m.who):m.who)+'. Find the brilliant move.'):(side+' to move'))/* batch 13: a famous-games card names whose move it was - in the goal on a phone at least 740 tall, where the brilliant drill reserves the goal's three lines (so the board holds its place); on a shorter phone the goal stays the one line his own cards have, and the name opens the explanation instead */:m.missed?(side+' to move: you played '+(m.played||'another move')+' here, and a brilliant move was on the board. Find it.')/* #550 item (18): a missed Brilliant */:(side+' to move')):(side+' to move: '+(m.played?('you played '+m.played+' here, '):'your move here was ')+artic(String(drillGrade(m.label)).toLowerCase())+'. Find the stronger move.')/* #547 item (164)(2): with no `played` it read 'you played here, a blunder' */;o.hint=isB?((()=>{try{return brilHint(g,uciToMove(g,m.uci),!!m.missed);}catch(e){return null;}})()/* #550 HEX-T-07 */||(m.who?'Something special was played here: a sacrifice or a precise blow.':m.missed?'There was something special here: a sacrifice or a precise blow.':'You played something special here: a sacrifice or a precise blow.')):((()=>{if(m.hint&&!/^(No tactic to spot here|There is a forcing line here|One move can hit two things|Moving one piece can uncover|A pawn is closer to the end|There is material to be taken|Look for the most forcing or solid option)/.test(m.hint))return null;try{const _bm=uciToMove(g,m.uci);const _cr=_bm&&concreteRead(g,_bm);return _cr&&_cr.hint;}catch(e){return null;}})()/* #550 HEX-T-01: every card, old ones too, reads its position - unless its stored hint is not one of mistakeHint's general lines (an authored hint is kept) */||m.hint||(()=>{/* #550 item (89) [jobs/a-legacy-drill-card-with-no-stored-hint-...-2026-11-07]: a card captured before #426 stored no hint, and the generic 'most forcing' sentence sent the player hunting a tactic on every quiet card; the same mistakeHint every new capture stores is computed from the card's own position, best move and played move */try{const _bm=uciToMove(g,m.uci);let _pm=null;try{_pm=m.played?findMoveBySAN(g,m.played):null;}catch(e){_pm=null;}const _h=_bm?mistakeHint(g,_bm,_pm):'';if(_h)return _h;}catch(e){}return 'There was a better move than the one you chose. Look for the most forcing or solid option.';})());if(isB){try{const _k=m._kind||brilKind(m);o.kindLine={k:_k,name:BRIL_KIND_NAME[_k]||_k,meaning:BRIL_KIND_MEANING[_k]||''};}catch(e){}}/* #554 n108: the kind's one-line meaning above the explanation */o.explain=isB?((m.who&&!m.acct&&!(vp.h>=740))?(m.who+'. '+(m.why||'')):(m.why||''))/* batch 13 q4: a followed player's sentence already names him */:((((m.why?drillVerdict(g,uciToMove(g,m.uci),m.played?findMoveBySAN(g,m.played):null,m.why):null)/* #550 HEX-T-02 */||(m.why||"That's the move you missed. Well spotted.")))+(m.line?(' It goes on '+m.line+'.'):''));/* #548 item (125): the line that follows */o.url=null;o.mine=true;o.cardNo=(m.no>0?m.no:null);/* #553: the move number his move was played at, for the mate line's numbers */o.brill=isB;o.bline=(isB&&Array.isArray(m.line)&&m.line.length)?m.line:null;/* #554 B3 item 114: a famous card's stored line, played out after the find */o.gameSan=m.played||null;/* #549 item (97), #457 ground 5: the flag that keeps the drill grader off a brilliancy re-find card */o.last=m.last||null;
+    const o=_lichessObj(g,[m.uci],0,null,['mix'],'mine:'+m.fen);if(!o)return null;const side=g.turn==='w'?'White':'Black';const isB=m.label==='Brilliant'&&drillKindRef.current==='brilliant';o.who=(isB&&m.who)?m.who:null;o.fol=(isB&&m.who&&m.acct)?m.who:null;/* batch 13 q4: a followed player's card */o.goal=isB?(m.who?((vp.h>=740)?(side+' to move. '+(m.acct?('Played by '+m.who):m.who)+'. Find the brilliant move.'):(side+' to move'))/* batch 13: a famous-games card names whose move it was - in the goal on a phone at least 740 tall, where the brilliant drill reserves the goal's three lines (so the board holds its place); on a shorter phone the goal stays the one line his own cards have, and the name opens the explanation instead */:m.missed?(side+' to move: you played '+(m.played||'another move')+' here, and a brilliant move was on the board. Find it.')/* #550 item (18): a missed Brilliant */:(side+' to move')):(side+' to move: '+(m.played?('you played '+m.played+' here, '):'your move here was ')+artic(String(drillGrade(m.label)).toLowerCase())+'. Find the stronger move.')/* #547 item (164)(2): with no `played` it read 'you played here, a blunder' */;o.hint=isB?((()=>{try{return brilHint(g,uciToMove(g,m.uci),!!m.missed);}catch(e){return null;}})()/* #550 HEX-T-07 */||(m.who?'Something special was played here: a sacrifice or a precise blow.':m.missed?'There was something special here: a sacrifice or a precise blow.':'You played something special here: a sacrifice or a precise blow.')):((()=>{if(m.hint&&!/^(No tactic to spot here|There is a forcing line here|One move can hit two things|Moving one piece can uncover|A pawn is closer to the end|There is material to be taken|Look for the most forcing or solid option)/.test(m.hint))return null;try{const _bm=uciToMove(g,m.uci);const _cr=_bm&&concreteRead(g,_bm);return _cr&&_cr.hint;}catch(e){return null;}})()/* #550 HEX-T-01: every card, old ones too, reads its position - unless its stored hint is not one of mistakeHint's general lines (an authored hint is kept) */||m.hint||(()=>{/* #550 item (89) [jobs/a-legacy-drill-card-with-no-stored-hint-...-2026-11-07]: a card captured before #426 stored no hint, and the generic 'most forcing' sentence sent the player hunting a tactic on every quiet card; the same mistakeHint every new capture stores is computed from the card's own position, best move and played move */try{const _bm=uciToMove(g,m.uci);let _pm=null;try{_pm=m.played?findMoveBySAN(g,m.played):null;}catch(e){_pm=null;}const _h=_bm?mistakeHint(g,_bm,_pm):'';if(_h)return _h;}catch(e){}return 'There was a better move than the one you chose. Look for the most forcing or solid option.';})());if(isB){try{const _k=m._kind||brilKind(m);o.kindLine={k:_k,name:BRIL_KIND_NAME[_k]||_k,meaning:BRIL_KIND_MEANING[_k]||''};}catch(e){}}/* #554 n108: the kind's one-line meaning above the explanation */o.explain=isB?((m.who&&!m.acct&&!(vp.h>=740))?(m.who+'. '+(m.why||'')):(m.why||''))/* batch 13 q4: a followed player's sentence already names him */:((((m.why?drillVerdict(g,uciToMove(g,m.uci),m.played?findMoveBySAN(g,m.played):null,m.why,m.fx||null):null)/* #550 HEX-T-02; #555 B2 part 7: the card's engine lines */||(m.why||"That's the move you missed. Well spotted.")))+(m.line?(' It goes on '+m.line+'.'):''));/* #548 item (125): the line that follows */o.url=null;o.mine=true;o.cardNo=(m.no>0?m.no:null);/* #553: the move number his move was played at, for the mate line's numbers */o.brill=isB;o.bline=(isB&&Array.isArray(m.line)&&m.line.length)?m.line:null;/* #554 B3 item 114: a famous card's stored line, played out after the find */o.gameSan=m.played||null;/* #549 item (97), #457 ground 5: the flag that keeps the drill grader off a brilliancy re-find card */o.last=m.last||null;
     /* #547 item (110), jobs/drill-card-boxes-earn-their-space-2026-09-23 (Kunal, 23 Sep: "the box right on top ... is the same text
        everywhere in all of those brilliancies ... everybody knows it's a brilliant move"). On a brilliancy the goal is the one
        thing that varies, the side to move (the header already says "Your brilliant moves"); the praise line is gone, so the
