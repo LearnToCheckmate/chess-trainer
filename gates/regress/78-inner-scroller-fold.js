@@ -208,7 +208,7 @@ L.run(async()=>{
     const rsc=root?Math.max(0,root.scrollHeight-root.clientHeight):null;
     const back=[...document.querySelectorAll('button')].find(x=>/^(‹ Back)$/.test((x.innerText||'').trim())||x.getAttribute('aria-label')==='Back');const backTop=back?Math.round(back.getBoundingClientRect().top):null;
     const btn=re=>[...document.querySelectorAll('button')].some(x=>re.test((x.innerText||'').trim()||x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().height>2);   // batch 13: icons-only RowBtn named by aria-label
-    const ctr=[...document.querySelectorAll('span')].map(x=>(x.innerText||'').trim()).map(t=>/(?:^|· )(\d+)\/(\d+)$/.exec(t)).find(Boolean);
+    const ctr=[...document.querySelectorAll('span,[data-ct="tactics-count"]')].map(x=>(x.innerText||'').trim()).map(t=>/(?:^|· )(\d+)\/(\d+)$/.exec(t)).find(Boolean);   // #555 B1 (AUD-L04): the motif counter is a button now (tactics-count); Strategy's stays a span
     const o={board:!!gs.length,bar:!!bar,head,tacticsCtl:btn(/^Show answer$/),strategyCtl:btn(/^(‹ Prev|Previous idea)$/),card:ctr?+ctr[1]:null,of:ctr?+ctr[2]:null,ctls,rsc,backTop};
     if(!gs.length||!bar)return o;const r=gs[0].getBoundingClientRect(),t=bar.getBoundingClientRect();
     return Object.assign(o,{top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,barTop:Math.round(t.top*10)/10,left:Math.round(r.left*10)/10,right:Math.round(r.right*10)/10,vw:window.innerWidth});});
