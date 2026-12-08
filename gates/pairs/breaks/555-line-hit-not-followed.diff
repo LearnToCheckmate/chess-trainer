@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 753af333..8d1ba411 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1956,5 +1956,5 @@ function explainLine(fen,pv,k,no0){
+              the piece off it - the attack matters in the line. His 27...Rd2 card read '30.Re1 hits the pawn on e6', a pawn guarded twice the
+              line never touches; over his 40 games 407 of 1279 such ideas named a hit the line never followed up (measured on depth-18 lines). */
+-          if(best&&lineTouches(best.sq))hit='hits the '+PNAME[best.t]+' on '+best.sq;}
++          if(best)hit='hits the '+PNAME[best.t]+' on '+best.sq;}
+       }catch(e){}
+       let why='';

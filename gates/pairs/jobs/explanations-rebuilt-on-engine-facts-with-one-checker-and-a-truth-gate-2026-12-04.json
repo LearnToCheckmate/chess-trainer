@@ -1,9 +1,9 @@
 {
  "job": "explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04",
- "about": "#555 B2, the rebuild's first part: the mistake ladder (the Review line's reason and Coach's take) reads one engine fact sheet per move (factSheet), W1/W3 say mates of any length, W5 names the engine's null-move threat, ladderEngineCheck refuses a rung smaller than the sheet and the fallback is the engine's own line (fxPlain). Graded lines: gate 318's TC-R570 over his 40 games, judged by gates/explain-truth.js against engine facts recorded at depth 18. No browser and no bundle: the change touches no layout, so the situation is the tree (the phone geometries do not apply to a sentence built in node; the app keeping the engine lines is graded by the --555-part2 pairs file, gate 319). Part 3: the move's own gist says 'wins' only when the engine line keeps it (TC-R570i). NOT covered here: the line cards, Brilliant (step 7), drill and puzzle sentences. Breaks: the old W5 fork rung back, the engine mate rungs capped at a two-move mate, the engine check removed, and part 3's 'takes' for a trade undone.",
+ "about": "#555 B2, the rebuild's first part: the mistake ladder (the Review line's reason and Coach's take) reads one engine fact sheet per move (factSheet), W1/W3 say mates of any length, W5 names the engine's null-move threat, ladderEngineCheck refuses a rung smaller than the sheet and the fallback is the engine's own line (fxPlain). Graded lines: gate 318's TC-R570 over his 40 games, judged by gates/explain-truth.js against engine facts recorded at depth 18. No browser and no bundle: the change touches no layout, so the situation is the tree (the phone geometries do not apply to a sentence built in node; the app keeping the engine lines is graded by the --555-part2 pairs file, gate 319). Part 3: the move's own gist says 'wins' only when the engine line keeps it (TC-R570i). Part 4: a line card's 'hits the X' only where the engine line follows it up (TC-R570j). NOT covered here: the line cards' other ideas, Brilliant (step 7), drill and puzzle sentences. Breaks: the old W5 fork rung back, the engine mate rungs capped at a two-move mate, the engine check removed, and part 3's 'takes' for a trade undone.",
  "gate": "gates/regress/318-explanations-say-what-the-engine-shows.js",
  "checks": [
-  "^TC-R570[a-i]? "
+  "^TC-R570[a-j]? "
  ],
  "build": "never",
  "situations": [
@@ -41,6 +41,14 @@
    "name": "gist-wins-a-trade",
    "patch": "breaks/555-gist-wins-a-trade.diff",
    "why": "part 3 undone: a move's own line says 'It wins the X' for a capture the engine's reply line takes straight back (22 of his lines)",
+   "mustFailIn": [
+    "this tree"
+   ]
+  },
+  {
+   "name": "line-hit-not-followed",
+   "patch": "breaks/555-line-hit-not-followed.diff",
+   "why": "part 4 undone for explainLine's own reading: a line-card row says 'hits the X on sq' though the engine line never touches sq ('30.Re1 hits the pawn on e6')",
    "mustFailIn": [
     "this tree"
    ]
