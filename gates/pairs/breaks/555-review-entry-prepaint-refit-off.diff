@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8197,5 +8197,5 @@
+   const revPreOnRef=useRef(false),revPreNRef=useRef(0);
+   useLayoutEffect(()=>{
+-    const on=!wide&&!(mode==='analyze'&&analyzing)&&inReview&&revCompact;
++    const on=false&&!wide&&!(mode==='analyze'&&analyzing)&&inReview&&revCompact;
+     if(!on){revPreOnRef.current=false;revPreNRef.current=0;return;}
+     if(!revPreOnRef.current){

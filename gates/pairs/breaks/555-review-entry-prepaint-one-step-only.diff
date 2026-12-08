@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8205,5 +8205,5 @@
+     }else if(revPreNRef.current===0)return;
+     const over=_fitOver();
+-    if(over>0&&revPreNRef.current<12){revPreNRef.current++;setBoardTrim(t=>Math.min(600,t+Math.ceil(over/8)*8+8));setRevPrePass(p=>p+1);return;}
++    if(over>0&&revPreNRef.current<2){revPreNRef.current++;setBoardTrim(t=>Math.min(600,t+Math.ceil(over/8)*8+8));setRevPrePass(p=>p+1);return;}
+     revPreNRef.current=0;
+   },[revPrePass,wide,mode,analyzing,inReview,revCompact,_geoKey,_fitOver]);

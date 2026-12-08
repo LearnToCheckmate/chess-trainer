@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8201,5 +8201,5 @@
+     if(!revPreOnRef.current){
+       revPreOnRef.current=true;revPreNRef.current=1;
+-      if(fitGeoRef.current!==_geoKey){fitGeoRef.current=_geoKey;playFreshTrimRef.current=null;fitLeftRef.current=null;
++      if(fitGeoRef.current!==_geoKey){playFreshTrimRef.current=null;fitLeftRef.current=null;
+         if(boardTrimRef.current!==0){setBoardTrim(0);setRevPrePass(p=>p+1);return;}}
+     }else if(revPreNRef.current===0)return;

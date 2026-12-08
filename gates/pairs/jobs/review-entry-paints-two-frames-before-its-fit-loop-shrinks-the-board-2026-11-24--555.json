@@ -1,0 +1,24 @@
+{
+ "job": "review-entry-paints-two-frames-before-its-fit-loop-shrinks-the-board-2026-11-24",
+ "about": "#555 B3. Gate 304 (TC-R547a..c): a per-frame recorder from the tap that enters Review to two seconds into the moves view, route L (a lesson line, Analyze this line) and route P (a game against the computer, More, Analyze), at 375x679 (kunal) and 320x568 (se); no frame has the page over the screen and the moves view's board is painted at one width. The breaks hit #554's pre-paint refit (chess.jsx, search 'REVIEW'S BOARD IS SIZED BEFORE ITS FIRST PAINT'). NOT COVERED: kunal761, where nothing overshoots with or without the refit (graded by the gate, not by a break); route L at 320, which the gate does not run (no Analyze button in the lesson's icon row there); gate 15 with its settle window removed, which still has two non-Review transients (PLY-2 at se, a play game; DSK) that this job's fix does not touch.",
+ "gate": "gates/regress/304-review-entry-sized-before-first-paint.js",
+ "env": {"CT_G304_GEOS": "kunal,se"},
+ "checks": ["TC-R547[abc] "],
+ "build": "auto",
+ "situations": [
+  {"name": "375x679", "match": "^kunal route "},
+  {"name": "320x568", "match": "^se route "}
+ ],
+ "breaks": [
+  {"name": "prepaint-refit-off", "patch": "breaks/555-review-entry-prepaint-refit-off.diff",
+   "why": "the tree before #554's fix: the pre-paint refit never turns on, so the fit loop trims after paint and the first Review frames paint the board too big and the page over the screen",
+   "mustFailIn": ["375x679", "320x568"]},
+  {"name": "prepaint-one-step-only", "patch": "breaks/555-review-entry-prepaint-one-step-only.diff",
+   "why": "the refit takes one step and stops (pass cap 2 instead of 12), so where one step does not converge the rest is left to the loop after paint",
+   "mustFailIn": ["375x679"]},
+  {"name": "prepaint-geometry-not-recorded", "patch": "breaks/555-review-entry-prepaint-geometry-not-recorded.diff",
+   "why": "the refit trims but does not record the geometry, so the loop's own geometry reset puts the trim back to 0 on its next effect and the overshoot is painted anyway",
+   "mustFailIn": ["375x679"]}
+ ],
+ "timeoutSec": 1500
+}
