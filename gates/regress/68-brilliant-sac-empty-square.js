@@ -52,7 +52,7 @@
 // gates/engine-extract.js now names a control source's stale reference on stderr instead of throwing (shipped source: still throws),
 // and B3 feeds a null next best to a source without nextBestW and says so in a NOTE line. RE-RUN AT #555 on md5 6329bd09816b:
 // 55 pass / 23 fail, rc 1, the red set by id equal to the 23 above; without CT_SRC 78 / 0.
-// THIS GATE ASSERTS THROUGH ok() AND eq(), NOT L.say, so it declares them for gates/control-audit.js (which reads L.say( lines only):
+// THIS GATE ASSERTS THROUGH ok() AND eq(), NOT L.say, so it declares them for gates/control-audit.js (which otherwise reads only the L.say lines):
 // CONTROL-ASSERT-CALL: ok
 // CONTROL-ASSERT-CALL: eq
 // THIS LINE READ "eleven ... 30 pass / 11 fail" FROM #448 UNTIL #545, against a gate that had since grown to 78: the
