@@ -24,6 +24,7 @@
 //           the verdict (drillVerdict without them reads differently) - the denominator that the screen reading the lines is visible.
 // CONTROL: the tree before part 7 (acf514be, the parent of 08350970) - its cards carry no fx (TC-R576b red) and the judge finds causes on
 // 18.Kd2's 'went from losing to completely losing' (an allowed mate unsaid; TC-R576c and d red).
+// CONTROL-RECORD: 56d9845f 2026-12-08 total=9 red=5 scope=trial:8624673e0e3b how=#555 B2 the tree before part 7 (acf514be's chess.jsx 396ace912409, CT_SRC that source): cards stored with no engine lines - TC-R576b, TC-R576c, TC-R576d on 10.Bb5 and 14.Qc1 and its denominator red
 // Runs at kunal761. About 4 minutes (one fresh review at pool 3, then one launch per card, at most 4).
 const L=require('../lib');const E=require('../engine-extract');const T=require('../explain-truth');
 const fs=require('fs'),path=require('path');
