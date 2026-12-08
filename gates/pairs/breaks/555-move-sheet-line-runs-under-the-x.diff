@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15334,5 +15334,5 @@
+           </div>);};
+         const _gradeEls=(gs)=>(<>   {/* gs: drawn in the sheet, where the explanation shows whole (the band's line budget does not apply) */}
+-          <div data-ct="rev-move-line" style={{display:'flex',alignItems:'center',gap:landRev?5:7,rowGap:4,flexWrap:(landRev||gs)?'wrap':'nowrap' /* #554 q19 C: in the grade sheet (narrower than the band) the chips wrap rather than cut the best move (gate 20 TC-R36 at 375x730: 97 of 70). #550 antagonist B F4: sideways the chips wrap to a second line rather than cut; the graph under them gives way */,minHeight:(wide?38:32),whiteSpace:'nowrap',...(gs?{paddingRight:38}:null) /* #555 B3: the sheet's cross sits at this line's right end */}}>
++          <div data-ct="rev-move-line" style={{display:'flex',alignItems:'center',gap:landRev?5:7,rowGap:4,flexWrap:(landRev||gs)?'wrap':'nowrap' /* #554 q19 C: in the grade sheet (narrower than the band) the chips wrap rather than cut the best move (gate 20 TC-R36 at 375x730: 97 of 70). #550 antagonist B F4: sideways the chips wrap to a second line rather than cut; the graph under them gives way */,minHeight:(wide?38:32),whiteSpace:'nowrap',...(gs?{paddingRight:0}:null) /* #555 B3: the sheet's cross sits at this line's right end */}}>
+             {anaMode?(<>
+               <span style={{flex:'0 0 auto',display:'inline-flex',alignItems:'center',gap:5,fontSize:'clamp(13px,2.9vw,15px)',fontWeight:800,color:'var(--ac2)',background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.5)',borderRadius:22,padding:'3px 10px'}}>⌕ Analysis</span>

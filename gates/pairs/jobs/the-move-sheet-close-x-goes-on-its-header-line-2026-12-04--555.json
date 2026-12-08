@@ -1,0 +1,25 @@
+{
+ "job": "the-move-sheet-close-x-goes-on-its-header-line-2026-12-04",
+ "about": "#555 B3. Gate 9xx-move-sheet-close-on-header-line (TC-R555b3h..l) at kunal761, the Home Screen app shape (375x812 shell, insets 51/31) and 320x568: the grade sheet's X shares the header line's first row, nothing in the line runs under it, it takes a 44x44 tap; the line card's close X takes a 44x44 tap. NOT COVERED: iOS Safari itself (Chromium's layout of the same shell); larger text sizes; his own 33.Bxe8 (the Opera Game's three plies stand in).",
+ "gate": "gates/regress/9xx-move-sheet-close-on-header-line.js",
+ "env": {},
+ "checks": ["TC-R555b3[h-l] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761[ :]"},
+  {"name": "app 375x812", "match": "^app[ :]"},
+  {"name": "320x568", "match": "^se[ :]"}
+ ],
+ "breaks": [
+  {"name": "x-on-a-row-of-its-own", "patch": "breaks/555-move-sheet-x-on-a-row-of-its-own.diff",
+   "why": "the tree before in kind: the sheet's X back in the flow, a 44 row of its own above the header line",
+   "mustFailIn": ["kunal761", "app 375x812", "320x568"]},
+  {"name": "line-runs-under-the-x", "patch": "breaks/555-move-sheet-line-runs-under-the-x.diff",
+   "why": "the X on the header line but the line keeps no room for it, so the move count (and at 10...cxb5 the best-move chip) runs under the X",
+   "mustFailIn": ["kunal761", "320x568"]},
+  {"name": "line-card-x-tapped-36-wide", "patch": "breaks/555-line-card-x-tapped-36-wide.diff",
+   "why": "the line card's close X loses its tap extension, so it is tapped over its drawn 36 wide",
+   "mustFailIn": ["kunal761", "app 375x812", "320x568"]}
+ ],
+ "timeoutSec": 1800
+}

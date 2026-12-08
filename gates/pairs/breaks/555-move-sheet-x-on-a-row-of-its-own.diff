@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15506,5 +15506,5 @@
+               (the move, its grade, the best move), not on a row of its own above it: centred on that line (sheet top 8 + 32/2 = 24 = 2 + 44/2), and
+               the line keeps 38px clear at its right (44 less the sheet's 10 padding, plus 4) so no chip runs under it. The sheet is 36 shorter. */}
+-          <button data-ct="rev-grade-close" aria-label="Close" onClick={()=>setRevGradeOpen(false)} style={{position:'absolute',top:2,right:0,zIndex:1,width:44,height:44,display:'inline-flex',alignItems:'center',justifyContent:'center',background:'transparent',border:0,color:'rgba(255,255,255,.8)',cursor:'pointer',padding:0}}><RowIcon name="close" size={18}/></button>
++          <button data-ct="rev-grade-close" aria-label="Close" onClick={()=>setRevGradeOpen(false)} style={{alignSelf:'flex-end',width:44,height:44,display:'inline-flex',alignItems:'center',justifyContent:'center',background:'transparent',border:0,color:'rgba(255,255,255,.8)',cursor:'pointer',padding:0}}><RowIcon name="close" size={18}/></button>
+           {_gradeEls(true)}
+         </div>)}
