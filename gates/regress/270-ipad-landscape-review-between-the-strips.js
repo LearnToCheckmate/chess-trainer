@@ -12,6 +12,7 @@
 //  b  #root does not scroll (scrollHeight - clientHeight <= 1);
 //  c  a phone held sideways (812x375, insets 0/21, left/right 59) keeps the board 374.95 tall - #553's ruling (gate 245).
 // CONTROL-RECORD: 0ab1e9fb 2026-12-01 total=13 red=6 scope=trial:be1a6ac11695 how=#554 n94: the tree before - at each tablet TC-R467a (24-844, 24-812, 24-1048) and TC-R467b (#root 24) red; the preconditions, zero errors and the phone line green. The fix 13/0 (trial 2dcb59beea5d)
+// CONTROL-RECORD: 52c47fe5 2026-12-08 total=14 red=6 scope=trial:cca4390e4c50 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/in-the-ipad-home-screen-app-landscape-reviews-board-uses-the-full-screen-height-under-the-status-bar-and-the-bottom-strip-2026-11-25--554.json, CHECKED at base 52c47fe5; the real tree bundle 1fde0322eba2): break the-tablet-board-takes-the-full-height, the sideways tablet board is sized to the full page height again - the gate's one run over every situation
 const L=require('../lib');const R=require('../drive/review');
 const TABS=[{n:'1180x820',w:1180,h:820},{n:'1080x810',w:1080,h:810},{n:'1366x1024',w:1366,h:1024}];
 const read=(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];const q=g&&g.getBoundingClientRect();
