@@ -1,11 +1,20 @@
 diff --git a/chess.jsx b/chess.jsx
-index 0df6635a..24368b35 100644
+index fa2d66c4..f4345d0b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14506,5 +14506,5 @@ function AppMain(){
-           <button onClick={()=>loadPuzzle(puzIdx)} aria-label="Reset" style={_rbx}>{_xn?'↺\nReset':'↺ Reset'}</button>
-         </div>);})()}
--        <div style={{display:'flex',gap:7,width:'100%'}}>
-+        <div style={{display:'flex',gap:7,width:'100%',position:'relative',top:60}}>
-           {/* #548 item (161), jobs/landscape-puzzle-prev-next-unnamed-and-under-the-tab-bar-2026-11-03: the landscape pair carries the same accessible names as the portrait pair, so a screen reader and the puzzles driver find them in both layouts */}<button onClick={()=>loadPuzzle(pzTrainTierRef.current!=null?pzPrevInTier(pzTrainTierRef.current,puzIdx):puzIdx-1)} aria-label="Previous puzzle" style={pzRail?{...navBtn(false),minHeight:44,padding:'9px 12px'}:navBtn(false)}>‹ Prev</button>
-           <button onClick={()=>{/* #553 jobs/landscape-puzzle-prev-next-unnamed-and-under-the-tab-bar-2026-11-03: the sideways Next passes the index after the puzzle on screen, as the upright Next does since #373 A-10; without it Next re-loaded the unsolved puzzle on screen and read as dead */if(pzTrainTierRef.current!=null)loadPuzzle(pzNextInTier(pzSolvedRef.current,pzTrainTierRef.current,puzIdx+1));else loadPuzzle(puzIdx+1);}} aria-label="Next puzzle" style={pzRail?{...navBtn(puzSolved),minHeight:44,padding:'9px 12px'}:navBtn(puzSolved)}>Next ›</button>
+@@ -16111,13 +16111,13 @@ function AppMain(){
+              keep the row above, and the N of M text is left out at that size. Card 70 governs what each symbol means, not its row; the board
+              does not move and every button stays 44x44. */
+           if(wide&&pzRail&&vp.h<500&&sideW<244){const _at=pzAt,_cur=_at==null?pzHistN-1:_at;
+-            return(<div data-ct="pz-count-row" style={{display:'flex',gap:6,width:'100%',alignItems:'stretch'}}>
++            return(<div data-ct="pz-count-row" style={{position:'relative',top:(wide&&pzRail)?60:0,display:'flex',gap:6,width:'100%',alignItems:'stretch'}}>
+               <RowBtn ct="pz-prev" label="Previous puzzle" dis={_atFirst} onClick={pzGoPrev}><NavTri dir="left"/></RowBtn>
+               <RowBtn ct="pz-stepback" label="Previous move" dis={_cur<=0} onClick={()=>pzStepBy(-1)}><StepArrow dir="left"/></RowBtn>
+               <RowBtn ct="pz-stepfwd" label="Next move" dis={_at==null} onClick={()=>pzStepBy(1)}><StepArrow dir="right"/></RowBtn>
+               <RowBtn ct="pz-next" label="Next puzzle" onClick={pzGoNext}><NavTri dir="right"/></RowBtn>
+             </div>);}
+-          return(<div data-ct="pz-count-row" style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))' /* the row above's five columns: a triangle under each step arrow, the count over the middle three */,gap:6,width:'100%',alignItems:'stretch'}}>
++          return(<div data-ct="pz-count-row" style={{position:'relative',top:(wide&&pzRail)?60:0,display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))' /* the row above's five columns: a triangle under each step arrow, the count over the middle three */,gap:6,width:'100%',alignItems:'stretch'}}>
+             <RowBtn ct="pz-prev" label="Previous puzzle" dis={_atFirst} onClick={pzGoPrev}><NavTri dir="left"/></RowBtn>
+             <div data-ct="pz-count" aria-live="polite" style={{gridColumn:'2 / 5',minWidth:0,position:'relative',minHeight:pzCntMin||undefined /* #555 B1: the height the count and its 'solved' line take together, before and after the solve, so the row does not grow on a solve */,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1.15,whiteSpace:'nowrap',overflow:'hidden'}}>
+               <span data-ct="pz-count-txt" style={{fontSize:(vw<=340?15:16),fontWeight:800,color:'#fff'}}>Puzzle {_N} of {_M}</span>

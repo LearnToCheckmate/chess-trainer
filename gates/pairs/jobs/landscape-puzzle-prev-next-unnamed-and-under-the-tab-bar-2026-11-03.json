@@ -15,13 +15,13 @@
  ],
  "breaks": [
   {"name": "sideways-pair-unnamed", "patch": "breaks/553-sideways-puzzle-pair-unnamed.diff",
-   "why": "the sideways pair loses its aria-labels, as before #548: it still reads '‹ Prev' / 'Next ›' and works, but a screen reader and the puzzles driver cannot name it",
+   "why": "RE-CUT at #555 B2 (the pair moved into the count row, pz-prev and pz-next RowBtns, at #554 item 117 / 384d826b; the old landscape pair is now drawn only on a wide desktop window, so the old break went BLIND): sideways the Previous and Next puzzle triangles carry no accessible name, so a screen reader and the puzzles driver cannot name them",
    "mustFailIn": ["land 730x375", "land 844x390", "land 667x375", "land 761x375"]},
   {"name": "sideways-next-reloads-the-same", "patch": "breaks/553-sideways-puzzle-next-reloads-the-same.diff",
-   "why": "the sideways Next calls pzNextInTier without the index after the puzzle on screen, as before #553, so on an unsolved training puzzle it re-loads the same one and reads as dead",
+   "why": "RE-CUT at #555 B2 (the sideways Next is now the count row's pz-next RowBtn; the old break edited the desktop-only pair and went BLIND): sideways Next puzzle calls pzNextInTier without the index after the puzzle on screen, as before #553, so on an unsolved training puzzle it re-loads the same one and reads as dead",
    "mustFailIn": ["land 730x375", "land 844x390", "land 667x375", "land 761x375"]},
   {"name": "sideways-pair-under-the-fold", "patch": "breaks/553-sideways-puzzle-pair-under-the-fold.diff",
-   "why": "the sideways pair's row is moved 60px down (position relative, top 60), so at rest it runs past the bottom of the screen (a marginTop 60 was tried first and is absorbed by the column's slack at 844x390, where the pair does not move) and is cut off or reachable only by scrolling - the job's 'starts under the fold' in another costume",
+   "why": "RE-CUT at #555 B2 (the old break moved the desktop-only pair's row and went BLIND): sideways the count row with Previous and Next puzzle is moved 60px down (position relative, top 60), so at rest it runs past the bottom of the screen",
    "mustFailIn": ["land 730x375", "land 844x390", "land 667x375", "land 761x375"]}
  ],
  "timeoutSec": 1800
