@@ -1,7 +1,7 @@
 {
  "job": "play-setup-and-home-scroll-in-landscape-aud-r22-2026-12-01",
  "about": "#555 B2, the Home half (his pick A on question 132): sideways on a phone Home is one screen, the Today and first-lesson cards side by side, the four tiles in one row along the bottom, no zoom, text 12px and up; upright unchanged. Placeholder gate 9xx TC-R555hs at 761x375, 667x375 and 844x390 for a new and a returning player, and kunal761 upright. NOT COVERED: a real iPhone's sideways safe-area insets (no rig here has them; the cards row clears the top-right buttons by the buttons' own constants), Larger Text sideways, and the developer row hidden (devOn off), which only removes height.",
- "gate": "gates/regress/9xx-home-sideways-one-screen.js",
+ "gate": "gates/regress/992-home-sideways-one-screen.js",
  "checks": ["TC-R555hs"],
  "build": "auto",
  "situations": [

@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so the app runs its pooled Stockfish path. The assertions read the SIGNS the
 // screen prints and compare them across a flip at one position; they do not depend on which engine produced the numbers.
-// gates/regress/9xx-review-scores-from-the-bottom-side.js - EVERY SCORE ON THE REVIEW SCREEN COUNTS FROM THE SIDE AT THE BOTTOM OF THE BOARD:
+// gates/regress/994-review-scores-from-the-bottom-side.js - EVERY SCORE ON THE REVIEW SCREEN COUNTS FROM THE SIDE AT THE BOTTOM OF THE BOARD:
 // THE LINE CARDS, THE EVAL BAR'S NUMBER AND THE GRAPH FLIP TOGETHER WITH THE BOARD. TC-R555pv-a..e.
 //
 // WHY [#555 B2; jobs/every-review-score-counts-from-the-side-at-the-bottom-of-the-board-2026-12-04, his answer to question 136 (about 10:58pm
@@ -49,4 +49,4 @@ L.run(async()=>{
     L.say(!!w&&!!w2&&w2.sc.join('|')===w.sc.join('|')&&w2.bar===w.bar&&(!G||(!!w2.gr&&!!w.gr&&Math.abs(w2.gr.cy-w.gr.cy)<=1)),T+'TC-R555pv-e flipped back, every score reads as at first ('+(w2?w2.sc.join(' ')+', bar '+w2.bar:'-')+')',w2);
     L.say(b.errs.length===0,T+'TC-R555pv-e zero app errors',b.errs.slice(0,3));
     await b.close();}
-},'9xx-review-scores-from-the-bottom-side');
+},'994-review-scores-from-the-bottom-side');
