@@ -1,0 +1,18 @@
+{
+ "job": "the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04",
+ "about": "#555 B2: the Puzzles board (training, free play), the mistakes drill and the Tactics and Strategy page draw no tab bar (chess.jsx boardNoTabs, joined to _hideTabs); sideways the rail and its width go too. Placeholder gate 995 TC-R555tb reads, per screen, that the page it is entered from draws the bar, that the board screen draws none, that its back button is in the top row and leads back to a page with the bar, and that the board still fills the short side. NOT COVERED: online puzzles (the same flag, but they need the network), a lesson's board (hidden before this job).",
+ "gate": "gates/regress/995-board-screens-draw-no-tab-bar.js",
+ "checks": ["TC-R555tb"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761[ :]"},
+  {"name": "320x568", "match": "^se[ :]"},
+  {"name": "761x375", "match": "^w761h375[ :]"}
+ ],
+ "breaks": [
+  {"name": "bar-back-on-every-board", "patch": "breaks/555-tb-bar-back-on-every-board.diff", "why": "the tree before: _hideTabs does not take the board screens, so the bottom bar (upright) and the rail (sideways) are drawn on all five", "mustFailIn": ["kunal761", "320x568", "761x375"]},
+  {"name": "drill-keeps-the-bar", "patch": "breaks/555-tb-drill-keeps-the-bar.diff", "why": "the mistakes drill is left out of the flag (puzzle mode with mistakeMode), so the drill still draws the bar while training and free play do not", "mustFailIn": ["kunal761", "320x568", "761x375"]},
+  {"name": "tactics-keeps-the-bar", "patch": "breaks/555-tb-tactics-keeps-the-bar.diff", "why": "the Tactics and Strategy page is left out of the flag, so it still draws the bar", "mustFailIn": ["kunal761", "320x568", "761x375"]}
+ ],
+ "timeoutSec": 1500
+}

@@ -23,6 +23,7 @@
 //  TC-R555tb-g zero app errors.
 // KNOW ITS LIMIT: headless Chromium with ct_safe's numbers at kunal761 (they pad nothing); online puzzles (pzView 'online') take the same flag
 // (boardNoTabs) but need the network and are not driven; a real phone's home indicator is not modelled.
+// CONTROL-RECORD: 42c30636 2026-12-08 total=94 red=15 scope=trial:3f90c335d9dd how=#555 B2: THE TREE BEFORE (4b19a401's chess.jsx, the bar drawn on the board screens) - TC-R555tb-b red on all five screens at all three geometries (the bottom bar at 705 and 512 upright, the 63-wide rail sideways); every denominator, back-button, board and overflow line green. The fix (trial ae5c10b7f4db, ba9c9e66's chess.jsx) 94/0
 const L=require('../lib');const Z=require('../drive/puzzles');const LS=require('../drive/lesson');
 const GEOS=(process.env.CT_G995_GEOS||'kunal761,se,w761h375').split(',');
 const DF=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1'],DU=['b2b7','c2c7'];
