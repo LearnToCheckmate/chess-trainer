@@ -21,6 +21,8 @@
 //     IS written - g0 joins the solved map and the XP rises - so the sandbox ended with the card and the store is writable;
 //  e  zero app errors.
 // HOW TO BREAK IT (the controls): the sandbox guard taken out of recordSolve (the card's solve lands in his store: c red); the card removed (a red).
+// CONTROL-RECORD: e44475b6 2026-12-08 total=15 red=4 scope=trial:473a8655cbb9 how=#555 B2: the sandbox guard taken out of recordSolve (if(false&&pzSandboxed())) - the card's solve lands in his store: both TC-R555pz-c lines red at kunal761 and se (chesstrainer.progress.v1, ct_daily and ct_daily3 changed, and ct_syncmeta with them); a, b, d and e green. The fix (trial c9e9ae248d9a) 15/0
+// CONTROL-RECORD: e44475b6 2026-12-08 total=15 red=8 scope=trial:694a57342625 how=#555 B2: THE TREE BEFORE (15c04624's chess.jsx, no PZS card) - TC-R555pz-a, both b lines and the d denominator red at kunal761 and se (the card is not in the gallery); c reads equal because nothing ran, which is why d is its denominator
 const L=require('../lib');const Z=require('../drive/puzzles');
 const PZKEY='chesstrainer.progress.v1';
 const KEYS=[PZKEY,'ct_pzshown','ct_daily','ct_daily3'];
