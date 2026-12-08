@@ -1,0 +1,17 @@
+{
+ "job": "explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04",
+ "about": "#555 B2, the rebuild's part 2: the review pass keeps the engine's own lines (pvU, the principal variation of every search it already runs), searches the null-move threat after each slip's reply once (thU), caches both, and puts the fact sheet on every graded row (a.fx), so the Review line on his phone says the engine's mates and threats. Graded lines: gate 319's TC-R575 over a fresh review of his game 183973696270 in the bundle under test, at his phone and at 320x568. NOT covered: a review cached by an older build (no lines, so no sheet and no threat: the job's step 6), the gist, line cards, Brilliant. Breaks: the pool drops the line, the threat search skipped, the sheet not put on the rows.",
+ "gate": "gates/regress/319-review-keeps-the-engine-lines-for-the-fact-sheet.js",
+ "checks": ["TC-R575[a-f] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "env": {"CT_G319_GEO": "kunal761"}},
+  {"name": "small", "env": {"CT_G319_GEO": "se"}}
+ ],
+ "breaks": [
+  {"name": "pool-drops-the-line", "patch": "breaks/555-pool-drops-the-line.diff", "why": "the pool worker's message no longer carries the principal variation, so the review keeps no lines and no row gets a sheet", "mustFailIn": ["kunal761"]},
+  {"name": "no-threat-search", "patch": "breaks/555-no-threat-search.diff", "why": "the null-move threat search after each slip is skipped, so the sheet has no threat and 17.Nd4 names none", "mustFailIn": ["kunal761"]},
+  {"name": "no-sheet-on-rows", "patch": "breaks/555-no-sheet-on-rows.diff", "why": "the lines are kept but the sheet is never put on the graded rows, so the ladder falls back to the board rungs (18.Kd2's mate in three goes unsaid)", "mustFailIn": ["kunal761"]}
+ ],
+ "timeoutSec": 2400
+}

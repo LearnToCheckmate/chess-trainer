@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index de9c251c..2104133a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9136,5 +9136,5 @@ function AppMain(){
+       const _p1=msg.match(/ pv (\S+)/);const _fm=_p1?_p1[1]:null;
+       const _dm=msg.match(/ depth (\d+)/);const _d=_dm?parseInt(_dm[1],10):null; /* #375: which depth the score came from */
+-      const _pk=msg.indexOf(' pv ');const _pv=_pk>=0?msg.slice(_pk+4).trim().split(/\s+/).slice(0,16):null;   /* #555 B2: the line itself, for the engine fact sheet */
++      const _pk=msg.indexOf(' pv ');const _pv=null;   /* #555 B2: the line itself, for the engine fact sheet */
+       if(mm)cb.score({mate:parseInt(mm[1],10),cp:null,mpv:mpv,first:_fm,depth:_d,pv:_pv});
+       else if(cm)cb.score({mate:null,cp:parseInt(cm[1],10),mpv:mpv,first:_fm,depth:_d,pv:_pv});
