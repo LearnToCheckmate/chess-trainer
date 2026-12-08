@@ -31,6 +31,8 @@
 // CONTROL-RECORD: 450b160d 2026-11-24 total=134 red=2 scope=trial:4cabffc8cc2e how=batch 14 pairs break followed-sync-id-is-the-position (the merge keys a followed card by its position alone): node TC-R250l union and tombstone lines red; the screen cards have distinct positions, so the screen stays green by design
 // CONTROL-RECORD: 450b160d 2026-11-24 total=134 red=2 scope=trial:08316d5794bf how=batch 14 pairs break followed-pull-not-on-the-shelf (no syncApplyState case): TC-R250n red at both sizes (the shelf reads 1); the store lines green, so n reads the running app and not the store
 const L=require('../lib');
+// RE-PINNED at #555 B3 (his q17 with his q13 A; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b)): the drill's
+// count is in the top row, 'Card N of M \u25be' over the drill's name ('N of M' at 340 wide and under once M has two digits). Was '\u2728 <name> \u00b7 N of M \u25be'.
 const E=require('../engine-extract.js');
 const R=require('../drive/review');
 const T=require('../brilliant-fixed-tests.json').tests;
@@ -113,7 +115,7 @@ L.run(async()=>{
      await tapTile(b,'Famous brilliant moves');const l=await lib(b);
      L.say(l.lib&&l.heads.length===1&&l.heads[0].toUpperCase()===('From famous games · '+NCL).toUpperCase()&&l.go==='Practice all '+NCL&&l.goDis===false,geo+' TC-R250e tapping it opens the library on the famous-games shelf, and Practice all takes all '+NCL+' famous moves (heads '+JSON.stringify(l.heads)+', "'+l.go+'")');
      await b.page.locator('[data-ct="bril-lib-go"]').click({timeout:3000}).catch(()=>{});await b.settle(1500);const d=await drill(b);
-     L.say(!d.lib&&d.counter==='✨ Famous games · 1 of '+NCL+' ▾'&&d.cut!==null&&d.cut<=0.5,geo+' TC-R250e the drill opens on the famous deck ("'+d.counter+'"), its header whole');
+     L.say(!d.lib&&d.counter===((geo==='se'&&NCL>=10)?'':'Card ')+'1 of '+NCL+' \u25be \u2728 Famous games'&&d.cut!==null&&d.cut<=0.5,geo+' TC-R250e the drill opens on the famous deck ("'+d.counter+'"), its header whole');
      const st=await stored(b,'ct_mybrilliancies');L.say(Array.isArray(st)&&st.length===0,geo+' TC-R250e his own list is still empty: the famous moves are not his',st);
      L.say(b.errs.length===0,geo+' TC-R250e zero app errors',b.errs.slice(0,3));await b.close();}
     // 2. q2 with games listed: the famous tile is one compact card in the practice row (batch 13 Q25 B; it was the games box's first row), and the page still does not scroll
@@ -153,7 +155,7 @@ L.run(async()=>{
      await b.page.locator('[data-ct="bril-fkind"]').first().click({timeout:3000}).catch(()=>{});await b.settle(300);const l2=await lib(b);
      L.say(l2.go==='Practice these 2',geo+' TC-R250i with his kind chosen the button counts his deck ("'+l2.go+'")');
      await b.page.locator('[data-ct="bril-lib-go"]').click({timeout:3000}).catch(()=>{});await b.settle(1500);const d=await drill(b);const bd0=await b.board();
-     L.say(!d.lib&&d.counter==='✨ peterpatzer · 1 of 2 ▾'&&d.cut!==null&&d.cut<=0.5,geo+' TC-R250i the drill\'s header names the player ("'+d.counter+'"), whole');
+     L.say(!d.lib&&d.counter==='Card 1 of 2 \u25be \u2728 peterpatzer'&&d.cut!==null&&d.cut<=0.5,geo+' TC-R250i the drill\'s header names the player ("'+d.counter+'"), whole');
      const TALL=d.vh>=740;
      L.say(TALL?/White to move\. Played by peterpatzer\. Find the brilliant move\.$/.test(d.top||''):/🎯 White to move$/.test(d.top||''),geo+' TC-R250i '+(TALL?'the goal names whose move it was':'on a phone under 740 tall the goal is the one line his own cards have')+' ("'+(d.top||'').slice(-60)+'")');
      let solved=true;try{await b.move('e4','h7',0);await b.settle(2500);}catch(e){solved=false;}

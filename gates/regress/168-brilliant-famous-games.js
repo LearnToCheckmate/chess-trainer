@@ -27,6 +27,11 @@
 // CONTROL-RECORD: 76d9e736 2026-11-19 total=64 red=2 scope=trial:e922f8502f5f how=batch 13 control E (not a pairs break): starting a deck writes the famous cards into his own stored list - TC-R233m 'the famous moves are not his' red at both sizes (6 stored, 4 of theirs)
 // CONTROL-RECORD: ecc1f082 2026-12-01 total=69 red=4 scope=trial:5353187a8ec5 how=#554 n100: the tree before (a solved brilliant card draws no badge) - both TC-R233s lines red at kunal761 and se (no badge read); the other 65 green
 const L=require('../lib');
+// RE-PINNED at #555 B3 (jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b), his q17 with his q13 A): upright,
+// the drill's count sits in the top row between Previous and Next card, 'Card N of M' (just 'N of M' at 340 wide and under once M has two digits) and
+// the chooser's mark over the drill's name, so the counter's words read 'Card 1 of 4 \u25be \u2728 Famous games'. Was '\u2728 Famous games \u00b7 1 of 4 \u25be'.
+// At 320 his own cards' name is '\u2728 Your moves' (the 112-wide middle would cut 'Your brilliant moves'; 'Your' stays, which is what TC-R233m reads).
+const CNT=(vw,i,n,k)=>((vw<=340&&n>=10)?'':'Card ')+i+' of '+n+' \u25be \u2728 '+k;const MINE=(geo)=>geo==='se'?'Your moves':'Your brilliant moves';
 const E=require('../engine-extract.js');
 const M=require('../make-brilliancy-classics.js');
 const T=require('../brilliant-fixed-tests.json').tests;
@@ -138,7 +143,7 @@ L.run(async()=>{
      L.say(khDeck.length>=2&&!!s3&&s3.go==='Practice these '+khDeck.length,geo+' TC-R233l with King hunt alone chosen the button counts that deck ("'+(s3&&s3.go)+'", '+khDeck.length+' cards)');
      await b.page.locator('[data-ct="bril-lib-go"]').click({timeout:3000}).catch(()=>{});await b.settle(1500);
      const d=await drill(b);const bd0=await b.board();
-     L.say(!!d&&!d.lib&&d.libW===0&&d.counter==='✨ Famous games · 1 of '+khDeck.length+' ▾',geo+' TC-R233m the drill opens on that deck, the library gone, and its header reads Famous games and the count, nothing else ("'+(d&&d.counter)+'")',d);
+     L.say(!!d&&!d.lib&&d.libW===0&&d.counter===CNT(d.vw,1,khDeck.length,'Famous games'),geo+' TC-R233m the drill opens on that deck, the library gone, and its header reads Famous games and the count, nothing else ("'+(d&&d.counter)+'")',d);
      L.say(!!d&&d.cut!==null&&d.cut<=0.5&&!!d.cR&&d.cR.l>=0&&d.cR.r<=d.vw+0.5,geo+' TC-R233m the header and its counter are whole, not cut ('+(d&&d.cut)+'px over)',d&&{cut:d.cut,cR:d.cR});
      // WHERE the name is: in the goal on a phone at least 740 tall (the brilliant drill reserves the goal's three lines there, so the board holds its
      // place); on a shorter phone the goal stays the one line his own cards have and the name opens the explanation once the card is solved.
@@ -173,14 +178,14 @@ L.run(async()=>{
      await b.page.locator('[data-ct="drill-counter"]').click({timeout:3000}).catch(()=>{});await b.settle(400);
      await b.page.locator('[data-ct="drill-pick-n"]').nth(2).click({timeout:3000}).catch(()=>{});await b.settle(1200);
      const d1=await drill(b);const mb1=await b.board();
-     L.say(!!d0&&/Your brilliant moves · 1 of 3/.test(d0.counter||'')&&/🎯 White to move$/.test(d0.top||'')&&!!d1&&/Famous games · 3 of 3/.test(d1.counter||'')&&(d1.vh>=740?/Philidor's legacy/.test(d1.top||''):/🎯 White to move$/.test(d1.top||'')),geo+' TC-R233m in one deck his cards read as his and the famous card as theirs (card 1 "'+(d0&&d0.counter)+'", card 3 "'+(d1&&d1.counter)+'")',{d0:d0&&d0.top,d1:d1&&d1.top});
+     L.say(!!d0&&d0.counter===CNT(geo==='se'?320:375,1,3,MINE(geo))&&/🎯 White to move$/.test(d0.top||'')&&!!d1&&d1.counter===CNT(geo==='se'?320:375,3,3,'Famous games')&&(d1.vh>=740?/Philidor's legacy/.test(d1.top||''):/🎯 White to move$/.test(d1.top||'')),geo+' TC-R233m in one deck his cards read as his and the famous card as theirs (card 1 "'+(d0&&d0.counter)+'", card 3 "'+(d1&&d1.counter)+'")',{d0:d0&&d0.top,d1:d1&&d1.top});
      L.say(!!mb0&&!!mb1&&Math.abs(mb1.y-mb0.y)<0.5&&Math.abs(mb1.w-mb0.w)<0.5,geo+' TC-R233m the board is the same size in the same place on his card and on the famous card (y '+(mb0&&mb0.y)+' and '+(mb1&&mb1.y)+', width '+(mb0&&mb0.w)+' and '+(mb1&&mb1.w)+')',{mb0,mb1});
      L.say(b.errs.length===0,geo+' TC-R233m zero app errors (the mixed deck)',b.errs.slice(0,3));
      await b.close();}
     {const b=await L.launch(L.geoOpts({geo,name:'bril-famous-off-'+geo,store:{ct_mybrilliancies:GG,ct_bril_reset_v1:'1',ct_pool:'3',ct_bril_lib:'0'}}));await b.open();
      await b.tile('Review').catch(()=>{});await b.settle(800);await b.page.locator('[data-ct="bril-tile"]').click({timeout:4000}).catch(()=>{});await b.settle(1500);
      const s=await sheet(b);const d=await drill(b);
-     L.say(!!s&&!s.lib&&s.head.length===0&&s.chips.length===0&&!!d&&/Your brilliant moves · 1 of 2/.test(d.counter||''),geo+' TC-R233l with the library switched off (ct_bril_lib 0) there is no famous-games shelf (by its words: '+(s&&s.head.length)+') and the tile starts the drill on his two cards ("'+(d&&d.counter)+'")');
+     L.say(!!s&&!s.lib&&s.head.length===0&&s.chips.length===0&&!!d&&d.counter===CNT(geo==='se'?320:375,1,2,MINE(geo)),geo+' TC-R233l with the library switched off (ct_bril_lib 0) there is no famous-games shelf (by its words: '+(s&&s.head.length)+') and the tile starts the drill on his two cards ("'+(d&&d.counter)+'")');
      await b.close();}
   }
 },'168-brilliant-famous-games');
