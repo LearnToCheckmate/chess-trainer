@@ -11,7 +11,7 @@
   {"name": "stage lesson", "match": "^TC-LS-076 "}
  ],
  "breaks": [
-  {"name": "confirm-line-not-clamped", "patch": "breaks/lpsd-confirm-line-not-clamped.diff", "why": "the prompt/confirm span loses its -webkit-line-clamp (display block), so a long confirm runs past the box edge with no ellipsis", "mustFailIn": ["kunal761"]},
+  {"name": "confirm-line-not-clamped", "patch": "breaks/lpsd-confirm-line-not-clamped.diff", "why": "the prompt/confirm span loses its -webkit-line-clamp (display block), so a long confirm runs past the box edge with no ellipsis. RETARGETED #555 from kunal761 to 320x568, the same defect where it can still appear: at kunal761 the confirm after e4 now fits the note box in two lines (486-521 in a box 466-523; all 16 lines PASS on this break), so nothing is cut there; at 320x568 the confirm runs four lines to 524 in a box 411-468, cut with clamp none, and TC-LS-061c se after e4 goes red", "mustFailIn": ["320x568"]},
   {"name": "side-name-never-dropped", "patch": "breaks/lpsd-side-name-never-dropped.diff", "why": "the one-line prompt always keeps '(White)', so at 320x568 the clamp's ellipsis takes the count's 5", "mustFailIn": ["320x568"]},
   {"name": "repetition-never-counted", "patch": "breaks/lpsd-repetition-never-counted.diff", "why": "a stage lesson never counts a repeated position, so the king shuffle is accepted for ever with no word", "mustFailIn": ["stage lesson"]}
  ],
