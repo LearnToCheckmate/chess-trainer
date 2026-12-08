@@ -60,5 +60,11 @@ const withTimeout=(p,ms,what)=>Promise.race([p,new Promise((_,rej)=>setTimeout((
       finally{if(b)try{await b.close();}catch(e){}}}}
   for(const f of fails)console.log('SWEEP FAILED '+f);
   console.log('SWEEP TOTAL runs='+(ok+fail+na)+' ok='+ok+' fail='+fail+' na='+na+' ('+Math.round((Date.now()-t0)/60000)+' min)');
-  process.exit(fail?1:(ok+fail+na)===0?2:(process.exitCode||0));
+  /* #555 B1: a clean sweep exited 1. Every launch counts lib's font-pin PASS, and lib's exit hook (a gate that asserted and never reached
+     done() is red, #546) then turned process.exit(0) into exit 1 with 'FAIL HARNESS ... without reaching done()' - measured over all 704
+     runs on #555's tree: SWEEP TOTAL fail=0, exit 1. The verdict is now one assertion and the sweep ends through done(), so the exit code
+     is the sweep's own: 0 no run failed, 1 a run failed, 2 nothing ran (or an unknown state was asked for). */
+  if((ok+fail+na)===0||process.exitCode===2)process.exit(2);
+  L.say(fail===0,'SWEEP no run failed: '+fail+' of '+(ok+fail+na)+' runs failed ('+ok+' reached, '+na+' N/A)');
+  L.done('sweep');
 })().catch(e=>{console.log('SWEEP ERROR '+(e&&e.stack||e));process.exit(2);});
