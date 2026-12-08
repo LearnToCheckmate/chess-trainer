@@ -23,6 +23,8 @@
 //  D (TC-INV-15f) his phone, installed: the review's waiting screen paints its board into the room the shell frees - the tab bar on the
 //    812 edge, and the waiting board at least 30px wider than the same phone's 761 page gives it (or that one already at full width).
 //  E (TC-INV-15g) the shell keeps its readings (window.__ctFitLog), which the Layout readout prints: a 'head' entry and a 'full' answer.
+//  F (TC-INV-15h) his phone, installed, with the emulator answering as iOS does (inner 812 while the shell is on): the shell stays on over
+//    eight resize passes, a keyboard switches it off and its close back on [#555 batch 16 job 1].
 // KNOW ITS LIMIT: rects, not an iPhone. No rig here renders an installed iOS app; his phone check of the gallery card after the landing
 // is the job's whatIsLeft.
 // CONTROL-RECORD: 939d00d3 2026-12-01 total=36 red=18 scope=trial:d8dd567c060b how=#554 item 1: origin/main 939d00d3 as it ships (its index.html and app.js, the shell deciding once in the head on an exact inset match) - every TC-INV-15b, 15c and 15g line and both installed 15f lines red at the five phones (shell 0, everything ending at the page height, waiting board 238 both ways); 15a, 15d, 15e and the denominators green
@@ -78,6 +80,41 @@ L.run(async()=>{
     const sa=await b.page.evaluate(()=>window.matchMedia('(display-mode: standalone)').matches&&navigator.standalone!==true);
     L.say(sa&&!s.cls&&s.full===0&&!!s.body&&s.body.bottom===P.h,P.n+' Android-style install: TC-INV-15e installed (display-mode standalone) but not an iPhone app, short by 76 with no top inset: the shell stays off and the page keeps its '+P.h,{sa,cls:s.cls,body:s.body,log:s.log});
     await b.browser.close();}}
+  // ── F (TC-INV-15h) [#555 batch 16 job 1; rootCause_2026_12_04 on jobs/a-51-point-strip-at-the-bottom-of-every-page-is-never-painted-on-kunals-phone-2026-11-11]:
+  // IOS ANSWERS THE SHELL. On his phone, once the shell sizes html and body to 812, iOS hands the page the whole screen (inner 375x812), so
+  // a shell that reads "no gap" as "switch off" drops the page back to 761, and the next pass switches it on again - the loop his Layout
+  // readout of 4 Dec printed, which cut the bars and left the strip unpainted. Blocks A to E could not see it: the emulator kept inner at
+  // 761 whatever the shell did. Here the emulator answers as iOS does - inner 812 while ct-fullh is on, 761 while it is off - over eight
+  // resize passes, then a keyboard (inner 500, a shortfall over 80) and its close. Asserted: the shell never changes state across the eight
+  // passes, everything ends at 812 after them, the keyboard switches it off, and its close switches it back on and it stays on.
+  if(!ONLY.length||ONLY.includes('375x812')){const P=PHONES[0];const T='375x812 installed, iOS answering the shell: ';
+    const b=await launch(P,'ios');let s=await shot(b);
+    // the page height changes and the SCREEN does not: Playwright's setViewportSize moves screen.height with the page (measured: a 500 page
+    // read screen 500), which is no phone, so the page is resized through CDP with the screen pinned at 812
+    const cdp=await b.ctx.newCDPSession(b.page);
+    const page=async(h)=>{await cdp.send('Emulation.setDeviceMetricsOverride',{width:375,height:h,deviceScaleFactor:1,mobile:true,screenWidth:375,screenHeight:812});
+      await b.page.evaluate(()=>{try{window.dispatchEvent(new Event('resize'));if(window.visualViewport)window.visualViewport.dispatchEvent(new Event('resize'));}catch(e){}});};
+    L.say(s.cls&&s.full===812,T+'TC-INV-15h DENOMINATOR the shell is on before iOS answers it',{cls:s.cls,full:s.full,log:s.log});
+    const states=[],inners=[];
+    for(let i=0;i<8;i++){const on=await b.page.evaluate(()=>document.documentElement.classList.contains('ct-fullh'));
+      await page(on?812:761);
+      await b.page.waitForTimeout(250);
+      const r=await b.page.evaluate(()=>({cls:document.documentElement.classList.contains('ct-fullh'),inner:innerHeight,scr:screen.height}));if(r.scr!==812)inners.push('screen'+r.scr);states.push(r.cls);inners.push(r.inner);}
+    s=await shot(b);
+    L.say(inners.some(x=>x===812),T+'TC-INV-15h DENOMINATOR the emulator handed the page the whole 812 screen at least once ('+inners.join(',')+')',{inners});
+    L.say(states.every(x=>x===true),T+'TC-INV-15h the shell stays on across 8 passes of iOS answering it with 812 ('+states.map(x=>x?'on':'off').join(',')+')',{states,inners,log:s.log});
+    L.say(s.cls&&s.full===812&&!!s.body&&s.body.bottom===812&&!!s.home&&s.home.bottom===812,T+'TC-INV-15h after the passes body and Home still end at the 812 edge (body '+(s.body&&s.body.bottom)+', Home '+(s.home&&s.home.bottom)+')',{body:s.body,home:s.home,full:s.full});
+    await page(500);await b.page.waitForTimeout(300);
+    const kb=await b.page.evaluate(()=>document.documentElement.classList.contains('ct-fullh'));
+    L.say(kb===false,T+'TC-INV-15h a keyboard (inner 500, short of the screen by 312) switches the shell off',{kb});
+    await page(761);await b.page.waitForTimeout(300);
+    const back1=await b.page.evaluate(()=>document.documentElement.classList.contains('ct-fullh'));
+    await page(812);await b.page.waitForTimeout(300);
+    const back2=await b.page.evaluate(()=>document.documentElement.classList.contains('ct-fullh'));
+    const klog=await b.page.evaluate(()=>(window.__ctFitLog||[]).slice(-6));
+    L.say(back1===true&&back2===true,T+'TC-INV-15h the keyboard closed: the shell switches back on at 761 and stays on when iOS answers it with 812 ('+back1+', '+back2+')',{back1,back2,log:klog});
+    await b.browser.close();
+  }
   // ── D: his phone, the review's waiting screen, in a browser tab (the 761 page) and installed (the 812 shell)
   if(!ONLY.length||ONLY.includes('375x812')){const P=PHONES[0];const R=require('../drive/review');
     const wait=async(mode)=>{const b=await launch(P,mode);let w=null;

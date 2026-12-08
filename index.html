@@ -101,7 +101,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
        (3) IT KEEPS ITS READINGS (window.__ctFitLog), which the Layout readout prints, so the next readout from his phone says what each
        pass saw. Gate 252. */
     (function(){
-      var log=[],last=null;window.__ctFitLog=log;
+      var log=[],last=null,held=null;window.__ctFitLog=log;
       function topInset(){
         try{var o=(localStorage.getItem('ct_safe')||'').split(',').map(Number);if(o.length===2&&o[0]>=0&&o[0]<120)return o[0];}catch(e){}
         try{var p=document.createElement('div');p.style.cssText='position:absolute;left:0;top:0;height:env(safe-area-inset-top,0px);width:1px;visibility:hidden;pointer-events:none';document.documentElement.appendChild(p);var h=p.getBoundingClientRect().height;p.parentNode.removeChild(p);return Math.round(h);}catch(e){return 0;}
@@ -121,7 +121,15 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           W=window.innerWidth;H=window.innerHeight;var sw=screen.width||0,sh=screen.height||0;
           full=W<H?Math.max(sw,sh):Math.min(sw,sh);gap=full-H;t=topInset();
           on=standalone()&&gap>0&&gap<=80&&(iosApp()||Math.abs(gap-t)<=2);
+          /* #555 batch 16 job 1: ONCE ON, STAY ON. iOS answers the shell with the whole screen (inner 812 on his 375x812), so the next pass
+             saw no gap and switched the shell off, the page dropped back to 761, the pass after switched it on again - on every visual
+             viewport resize (his Layout readout of 4 Dec: 'vv 375x812 s812 t51 page | vv 375x761 s812 t51 full | ...'). Inner equal to the
+             screen is the shell working, not a reason to stop: while the width and the screen are the ones it switched on for, it stays on
+             whenever the page is short of the screen by 0 to 80. Only a rotation (another width or screen) or a shortfall over 80 (the
+             keyboard) decides again. Gate 252 TC-INV-15h. */
+          if(!on&&held&&held.W===W&&held.full===full&&gap>=0&&gap<=80&&standalone())on=true;
         }catch(e){on=false;}
+        held=on?{W:W,full:full}:null;
         if(on){d.style.setProperty('--ct-full-h',full+'px');d.classList.add('ct-fullh');window.__ctFullH=full;}
         else{d.classList.remove('ct-fullh');d.style.removeProperty('--ct-full-h');window.__ctFullH=0;}
         var key=(on?full:0)+'';
