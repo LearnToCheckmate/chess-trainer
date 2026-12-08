@@ -7170,6 +7170,7 @@ function AppMain(){
   // #338: the puzzle screen stacks text above the board and controls below it; measure both so the board is sized to what is actually left.
   const pzTopRef=useRef(null),pzBotRef=useRef(null);
   const [pzStackH,setPzStackH]=useState(0);
+  const [pzFold,setPzFold]=useState(null);   /* #555 B1: the screen size at which a tall phone's Puzzles takes the short-phone layout (see PZ_FOLD_SLACK) */
   const [safeFake,setSafeFake]=useState(false);   /* batch 13: true when the insets are ct_safe's numbers (a gate), which pad nothing */
   useEffect(()=>{try{/* #364 dev-only: ct_safe='51,31' fakes the insets so a phone's Layout readout can be reproduced in the build sandbox, where env() is always 0. Kunal's phone reports 51/31 and no test rig here can emulate that natively. */const _ov=(localStorage.getItem('ct_safe')||'').split(',').map(Number);if(_ov.length===2&&_ov.every(n=>n>=0&&n<120)){setSafeTop(_ov[0]);setSafeBot(_ov[1]);setSafeFake(true);return;}const pr=document.createElement('div');pr.style.cssText='position:fixed;left:0;top:0;height:env(safe-area-inset-top,0px);width:1px;visibility:hidden;pointer-events:none';document.body.appendChild(pr);const h=Math.round(pr.getBoundingClientRect().height);document.body.removeChild(pr);if(h>=0&&h<120)setSafeTop(h);}catch(e){}
     try{const pb=document.createElement('div');pb.style.cssText='position:fixed;left:0;bottom:0;height:env(safe-area-inset-bottom,0px);width:1px;visibility:hidden;pointer-events:none';document.body.appendChild(pb);const h2=Math.round(pb.getBoundingClientRect().height);document.body.removeChild(pb);if(h2>=0&&h2<80)setSafeBot(h2);}catch(e){}},[]);
@@ -11674,6 +11675,45 @@ function AppMain(){
      the board stayed 264 where the screen holds 296. While the centring spacer sat above the stack its height was read as slack and hid
      this; with the top row at TOP_Y it showed. */
   useEffect(()=>{fitLeftRef.current=null;},[pzStackH]);
+  /* #555 B1 (jobs/boards-are-narrower-than-his-screen-on-his-phone-puzzles-329-and-review-313-2026-12-04, the Puzzles half; his rule: the board is as
+     big as the screen allows, everything else gives way first, messages come and go as overlays and the page never jumps). MEASURED on #554's
+     bundle at his phone installed (375 page on the 812 shell, insets 51/31) with the text made larger (gates/drive/textscale.js): the board was
+     375 at 100% and 125% and 352 / 323 / 312 at 150% / 175% / 200%, because the tall-phone layout keeps a 38px verdict slot (8 + 30) under the goal
+     card, the motif and level chips, and the count row under the buttons, and all three grow with the text; and after a solve it shrank again
+     (323 -> 311 at 175%) because the count row's 'solved' line made that row taller than its 44. The short-phone layout (#550 a42 and #554
+     item 117, his and the lead's rulings for phones under 700 tall) already gives all three way - the chips behind the Hint, the messages as
+     overlays over the board, the count in the top row - and leaves no row that grows on a solve. So a TALL phone whose column cannot hold the
+     board at its width (with the board at its width cap the column would overflow by more than PZ_FOLD_SLACK, read with the fit loop's own _fitOver) takes that
+     layout too; the 2 is a frame's rounding. It is decided once per screen size and then held
+     (pzFold is the size it was decided for), so the board never jumps between the two layouts: not on a solve, not on the next puzzle; a new
+     size (a rotation, a zoom) decides again from the tall layout. */
+  const PZ_FOLD_SLACK=2;
+  /* #555 B1: THE COUNT ROW DOES NOT GROW ON A SOLVE. 'Puzzle N of M' and the 'solved' line under it fit the row's 44 at 100% (32 tall), and at a
+     larger text size they did not (48 at 150%, 56 at 175%), so the solve made the row taller and the board gave the difference (352 -> 332 at
+     150%). The count box keeps the two lines' height from the start: the 'solved' line is drawn unsolved too, hidden and out of flow, and its
+     height is added here. Under 44 nothing changes. */
+  const [pzCntMin,setPzCntMin]=useState(0);
+  useLayoutEffect(()=>{try{const row=pzBotRef.current&&pzBotRef.current.querySelector('[data-ct="pz-count-row"]');const tx=row&&row.querySelector('[data-ct="pz-count-txt"]'),sv=row&&row.querySelector('[data-ct="pz-count-solved"]');
+    const h=(tx&&sv)?Math.ceil(tx.getBoundingClientRect().height+sv.getBoundingClientRect().height):0;const v=h>TOP_SZ?h:0;if(Math.abs(v-pzCntMin)>0.5)setPzCntMin(v);}catch(e){}});
+  const pzGoalRef=useRef(null),pzGoalHRef=useRef(0);   /* #555 B1: the goal line's height while unsolved, which 'Solved' keeps on a short-phone layout */
+  useLayoutEffect(()=>{try{const e=pzGoalRef.current;if(e&&!puzSolved){const h=e.getBoundingClientRect().height;if(h>0)pzGoalHRef.current=h;}}catch(e){}});
+  const _pzFoldKey=vp.w+'x'+vp.h;
+  const pzShort=!wide&&(vp.h<700||pzFold===_pzFoldKey);   /* #555 B1: the Puzzles screen's short-phone layout: under 700 tall, or a tall phone whose column cannot hold the board (pzFold) */
+  useLayoutEffect(()=>{
+    if(!pzLow||pzView!=='browse'||wide||vp.h<700){if(pzFold!==null)setPzFold(null);return;}
+    if(pzFold===_pzFoldKey)return;
+    if(pzFold!==null){setPzFold(null);return;}
+    /* the room, read from the column as laid out and before it is painted: the fit loop's own overflow reading (_fitOver) with the current
+       board's shortfall from its width cap added back, so a trim the fit loop has made does not count */
+    try{const bd=boardRef.current;if(!(pzStackH>0)||!bd)return;
+      const w=bd.getBoundingClientRect().width,full=vw-(_edge?0:6);if(!(w>0))return;
+      const need=_fitOver()+Math.max(0,full-w);window.__ctPzFoldNeed=Math.round(need*10)/10;   /* the column's overflow with the board at full width (the fit loop's own reading), kept for the Layout readout */
+      if(need>PZ_FOLD_SLACK)setPzFold(_pzFoldKey);
+      /* the board fits at full width but a trim made before the stack settled keeps it short (the fit loop grows back only past 24px of
+         slack: measured 370 with 9 to spare at 375x761 x1.5, the trim -42 against a height cap the stack had moved): hand it back, by the
+         shortfall, so the column then overflows by need (<= 0) and the fit loop has nothing to undo */
+      else if(need<=0&&full-w>1){fitLeftRef.current=null;setBoardTrim(t=>t-Math.ceil(full-w));}}catch(e){}
+  },[pzLow,pzView,wide,vp.w,vp.h,pzStackH,pzFold,SQ,puzSolved,curPuz,boardTrim]);
   useEffect(()=>{try{localStorage.setItem('ct_feedback',JSON.stringify(fbMap));}catch{}},[fbMap]);
   const sendLessonFb=(name,v)=>setFbMap(m=>({...m,[name]:v}));
   const fbCtx=()=>{const d=diagRef.current||{};const op=(d.openIdx!=null&&LIB[d.openIdx])?LIB[d.openIdx].name:null;let parts=['build='+((BUILD_INFO||'?').split(' ')[0]),'screen='+(d.screen||d.mode||'?')];const _inLesson=d.mode==='learn'&&d.screen==='learn';/* #554 (the feedback decision of 27 Nov): on Home over a lesson left open the note read 'phase=demo · step=0'; the lesson, its phase and its step go only where he is IN the lesson */if(op&&_inLesson)parts.push('lesson='+op);if(_inLesson){if(d.phase)parts.push('phase='+d.phase);parts.push('step='+openStepRef.current);}try{const h=(boardGame&&boardGame.history)||[];if(h.length)parts.push('moves='+h.map(x=>x.san).join(' '));}catch(e){}return parts.join(' · ');};
@@ -15818,8 +15858,8 @@ function AppMain(){
       </div>);})()}
 
       {/* ── Puzzle: BROWSE / solving view ── */}
-      {mode==='puzzle'&&pzView==='browse'&&(()=>{const p=curPuz||PZ[puzIdx];const _pzS=!wide&&vp.h<700;/* #550 run-answers a42: short upright phones */return(
-      <div ref={pzTopRef} data-ct="pz-top" style={{order:1,marginTop:wide?8:TOP_Y-2 /* #550 FMT-A-06: upright the top row starts at TOP_Y, as on every screen (was 3 or 8 under a centring spacer) */,width:wide?'100%':Math.min(vw-8,440) /* #550 lesson-practice-small-defects (4): sideways the panel fills its side column (it stopped at 440 of 520 at 1920 and 2560 wide) */,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:(!wide&&vp.h<700)?4:8}}>
+      {mode==='puzzle'&&pzView==='browse'&&(()=>{const p=curPuz||PZ[puzIdx];const _pzS=pzShort;/* #550 run-answers a42: short upright phones */return(
+      <div ref={pzTopRef} data-ct="pz-top" style={{order:1,marginTop:wide?8:TOP_Y-2 /* #550 FMT-A-06: upright the top row starts at TOP_Y, as on every screen (was 3 or 8 under a centring spacer) */,width:wide?'100%':Math.min(vw-8,440) /* #550 lesson-practice-small-defects (4): sideways the panel fills its side column (it stopped at 440 of 520 at 1920 and 2560 wide) */,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:_pzS?4:8}}>
         {/* #548 item (21), jobs/puzzle-screen-celebration-overlaps-and-dead-space-2026-09-24: THE SOLVE BURST FALLS INSIDE THE BOARD.
             It was a viewport-wide layer whose confetti started at 16% of the screen height, which on a phone is the puzzle's top box,
             so it drew over the prompt text (measured on #428). It is now a fixed layer the size of the board, read from boardRef at the
@@ -15892,8 +15932,8 @@ function AppMain(){
             8/30/74 this file already had. That is what keeps the board still: SQ's puzzle heightCap is
             `wh - safeTop - 8 - pzStackH - 62 - 26` (chess.jsx:2677), so pzStackH feeds the board size. */}
         <div style={{width:'100%',position:'relative',boxSizing:'border-box',...((puzSolved&&!_pzS)?{paddingBottom:8+(vp.h<820?30:74)}:null)}}>
-        <div style={{width:'100%',visibility:(puzSolved&&!_pzS)?'hidden':'visible',background:puzSolved?'rgba(123,216,143,.12)':'rgba(var(--acr),.1)',border:`1px solid ${puzSolved?'rgba(123,216,143,.4)':'rgba(var(--acr),.3)'}`,borderRadius:12,padding:(!wide&&vp.h<700)?'9px 12px':'12px 14px' /* #550 short upright (9 not 6: the solved verdict reuses this card's box, and gate 57 D measured a 150-character verdict 5px past its reserve at 6) - (jobs/short-upright-boards-sized-to-height): the board is sized to the height there, so every pixel the card gives back goes to the board */}}>
-          <div style={{fontSize:'clamp(15px,3.8vw,17px)',fontWeight:800,color:'#fff',marginBottom:6}}>🎯 {(puzSolved&&_pzS)?'Solved':p.goal}</div>{/* #554 (jobs/puzzle-screen-celebration-overlaps-and-dead-space-2026-09-24, the orchestrator's 15 Nov gap (1)): on a short phone the card stays (a42) while the verdict shows over the board, and it went on reading the prompt ('White to move: mate in 2') beside 'Solved!' - two boxes telling two states. It says Solved now; same box, so the board does not move */}
+        <div style={{width:'100%',visibility:(puzSolved&&!_pzS)?'hidden':'visible',background:puzSolved?'rgba(123,216,143,.12)':'rgba(var(--acr),.1)',border:`1px solid ${puzSolved?'rgba(123,216,143,.4)':'rgba(var(--acr),.3)'}`,borderRadius:12,padding:_pzS?'9px 12px':'12px 14px' /* #550 short upright (9 not 6: the solved verdict reuses this card's box, and gate 57 D measured a 150-character verdict 5px past its reserve at 6) - (jobs/short-upright-boards-sized-to-height): the board is sized to the height there, so every pixel the card gives back goes to the board */}}>
+          <div ref={pzGoalRef} style={{fontSize:'clamp(15px,3.8vw,17px)',fontWeight:800,color:'#fff',marginBottom:6,...((puzSolved&&_pzS&&pzGoalHRef.current>0)?{minHeight:pzGoalHRef.current,boxSizing:'border-box'}:null) /* #555 B1: 'Solved' keeps the height the prompt had (two lines at a larger text size), so the board does not move up on a solve */}}>🎯 {(puzSolved&&_pzS)?'Solved':p.goal}</div>{/* #554 (jobs/puzzle-screen-celebration-overlaps-and-dead-space-2026-09-24, the orchestrator's 15 Nov gap (1)): on a short phone the card stays (a42) while the verdict shows over the board, and it went on reading the prompt ('White to move: mate in 2') beside 'Solved!' - two boxes telling two states. It says Solved now; same box, so the board does not move */}
           {!_pzS&&<div data-ct="pz-chips" style={{display:'flex',gap:6,flexWrap:'wrap'}}>
             <span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:700,color:'var(--ac2)',background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 9px'}}>{p.motif}</span>
             <span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:700,color:'rgba(255,255,255,.6)',background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.15)',borderRadius:20,padding:'2px 9px'}}>{p.level}</span>
@@ -15927,13 +15967,13 @@ function AppMain(){
               under it. Back is off at the start, Forward off on the live position. Hint and Show from an earlier position return to it first. */}
           {(()=>{const _n=pzHistN,_at=pzAt;const _cur=_at==null?_n-1:_at;const _live=()=>{if(pzAtRef.current!=null)pzStepTo(pzHistRef.current.length-1);};const _nr=wide&&pzRail&&vp.h<500&&sideW<244;return(<>
             {!_nr&&<RowBtn ct="pz-stepback" label="Previous move" dis={_cur<=0} onClick={()=>pzStepBy(-1)}><StepArrow dir="left"/></RowBtn>}
-            <RowBtn ct="pz-hint" label="Hint" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();const _h=((!wide&&vp.h<700)?(p.motif+(p.level?' \u00b7 '+p.level:'')+': '):'')+pzText(p).hint;/* #550 a42: on a short upright phone the motif and level chips live behind the Hint */setPzHintMsg('💡 '+_h);setPuzMsg('💡 '+_h);}}><RowIcon name="hint"/></RowBtn>
+            <RowBtn ct="pz-hint" label="Hint" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();const _h=(pzShort?(p.motif+(p.level?' \u00b7 '+p.level:'')+': '):'')+pzText(p).hint;/* #550 a42: on a short upright phone the motif and level chips live behind the Hint */setPzHintMsg('💡 '+_h);setPuzMsg('💡 '+_h);}}><RowIcon name="hint"/></RowBtn>
             <RowBtn ct="pz-show" label="Show move" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}}><RowIcon name="show"/></RowBtn>
             <RowBtn ct="pz-reset" label="Reset" onClick={()=>loadPuzzle(puzIdx)}><RowIcon name="reset"/></RowBtn>
             {!_nr&&<RowBtn ct="pz-stepfwd" label="Next move" dis={_at==null} onClick={()=>pzStepBy(1)}><StepArrow dir="right"/></RowBtn>}
           </>);})()}
         </div>):null}
-        {((!wide&&vp.h>=700)||(pzRail&&vp.h<500))&&(()=>{
+        {((!wide&&!pzShort)||(pzRail&&vp.h<500))&&(()=>{
           /* #554 item 117 (his FB-13: 'Puzzle 3 of 10' under the buttons, another symbol for moving between puzzles; FB-09: the next and the
              previous puzzle): THE COUNT ROW. Card 70's item symbol (the hollow NavTri with a bar, not blue - the orchestrator's q8 ruling over the
              picture's blue) either side of 'Puzzle N of M', each triangle the row's own box (the same flex column, so it lines up with the step
@@ -15958,9 +15998,9 @@ function AppMain(){
             </div>);}
           return(<div data-ct="pz-count-row" style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))' /* the row above's five columns: a triangle under each step arrow, the count over the middle three */,gap:6,width:'100%',alignItems:'stretch'}}>
             <RowBtn ct="pz-prev" label="Previous puzzle" dis={_atFirst} onClick={pzGoPrev}><NavTri dir="left"/></RowBtn>
-            <div data-ct="pz-count" aria-live="polite" style={{gridColumn:'2 / 5',minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1.15,whiteSpace:'nowrap',overflow:'hidden'}}>
+            <div data-ct="pz-count" aria-live="polite" style={{gridColumn:'2 / 5',minWidth:0,position:'relative',minHeight:pzCntMin||undefined /* #555 B1: the height the count and its 'solved' line take together, before and after the solve, so the row does not grow on a solve */,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1.15,whiteSpace:'nowrap',overflow:'hidden'}}>
               <span data-ct="pz-count-txt" style={{fontSize:(vw<=340?15:16),fontWeight:800,color:'#fff'}}>Puzzle {_N} of {_M}</span>
-              {puzSolved&&<span data-ct="pz-count-solved" style={{fontSize:12,fontWeight:700,color:'#86d99a'}}>solved</span>}
+              <span data-ct="pz-count-solved" aria-hidden={puzSolved?undefined:'true'} style={{fontSize:12,fontWeight:700,color:'#86d99a',...(puzSolved?null:{position:'absolute',visibility:'hidden',pointerEvents:'none'})}}>solved</span>{/* #555 B1: drawn unsolved too, out of flow and hidden, so its height is known before the solve (pzCntMin) */}
             </div>
             <RowBtn ct="pz-next" label="Next puzzle" onClick={pzGoNext}><NavTri dir="right"/></RowBtn>
           </div>);})()}
