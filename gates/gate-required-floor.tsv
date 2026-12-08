@@ -192,3 +192,4 @@
 254	253	raise	2026-12-08	555	build__1796689671409	#555 B1: gate 320, the Puzzles board fills at larger text (jobs/boards-are-narrower-than-his-screen-on-his-phone-puzzles-329-and-review-313-2026-12-04); re-synced after merging B1 onto B2+B3	-	c5142c9b6dda
 255	254	raise	2026-12-08	555	build__1796689671409	#555 B3: gate 321, the drills Previous and Next in the top row (jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part b), TC-R555b3a..g	-	27fc207d05b2
 256	255	raise	2026-12-08	555	build__1796689671409	#555 B1: gate 322, rev-cmp at a forced mate prints the second line s own value (jobs/review-mate-label-not-plus9-9), TC-R09e a-e	-	ebc68e08cd4f
+257	256	raise	2026-12-08	555	build__1796689671409	#555 B2: gate 323, a drill card keeps its engine lines and its why and verdict agree with them (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04 part 9), TC-R576a-d	-	eed607f40e6f

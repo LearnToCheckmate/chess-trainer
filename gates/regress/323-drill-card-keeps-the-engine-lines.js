@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/9xx-drill-card-keeps-the-engine-lines.js - A DRILL CARD MADE BY A REVIEW KEEPS THE ENGINE'S LINES, AND THE DRILL SAYS WHAT
+// gates/regress/323-drill-card-keeps-the-engine-lines.js - A DRILL CARD MADE BY A REVIEW KEEPS THE ENGINE'S LINES, AND THE DRILL SAYS WHAT
 // THE TRUTH JUDGE EXPECTS OF THEM. US-R129 / TC-R576a..d. (Placeholder number: the run assigns the gate's number.)
 //
 // WHY [#555 seat B2: jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04, part 7 in the app]. Part 7
@@ -49,7 +49,7 @@ function rowOf(c,rec){try{const pos=E.fromFEN(c.fen);const best=E.uciToMove(pos,
   return {pos,post,move:mv,a:{bestMove:best},eng:{raw:{pre,post:af}}};}catch(e){return null;}}
 L.run(async()=>{
   L.note('source: '+E.SRC_PATH+'  md5 '+E.SOURCE_MD5);
-  const b=await L.launch({geo:'kunal761',name:'g9xx-capture',store:ACCT});await b.open();
+  const b=await L.launch({geo:'kunal761',name:'g323-capture',store:ACCT});await b.open();
   let cards=[];try{await b.tile('Review');await b.settle(1200);await b.page.locator('[data-ct="game-row"]').first().click();
     await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:300000});await b.settle(1500);
     cards=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_mymistakes')||'[]');}catch(e){return [];}});}catch(e){L.note('capture: '+String(e).slice(0,160));}
@@ -64,7 +64,7 @@ L.run(async()=>{
   L.say(judged>=3&&whyBad.length===0,'TC-R576c every card\'s stored why says what the card\'s own engine lines show (truth judge, '+judged+' cards with lines, '+whyBad.length+' with a cause)',whyBad);
   // the drill screen: each card alone (the drill opens on it), the card's move played, the verdict read off the screen
   const pick=cards.map((c,i)=>({c,i})).filter(x=>rows[x.i]).slice(0,4);let diff=0;const scr=[];
-  for(const {c,i} of pick){const d=await L.launch({geo:'kunal761',name:'g9xx-drill-'+i,store:{ct_mymistakes:[graded(c)],ct_pool:'3'}});await d.open();let v=null;
+  for(const {c,i} of pick){const d=await L.launch({geo:'kunal761',name:'g323-drill-'+i,store:{ct_mymistakes:[graded(c)],ct_pool:'3'}});await d.open();let v=null;
     try{await d.tile('Review');await d.settle(700);await d.tapText(/find the move you missed/,{wait:1500});await d.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});
       await d.move(c.uci.slice(0,2),c.uci.slice(2,4),900);await d.settle(1400);
       v=await d.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-msg-text"]')||document.querySelector('[data-ct="pz-msg"]');return t?(t.innerText||'').replace(/\s+/g,' ').trim():null;});}catch(e){v='<DRILL NOT REACHED: '+String(e).slice(0,80)+'>';}
