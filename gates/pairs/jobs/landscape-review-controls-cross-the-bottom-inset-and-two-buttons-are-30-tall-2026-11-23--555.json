@@ -1,0 +1,20 @@
+{
+ "job": "landscape-review-controls-cross-the-bottom-inset-and-two-buttons-are-30-tall-2026-11-23",
+ "about": "#555 B3. Gate 245 sideways (812x375 on a 375x812 screen, CDP insets 0/21/59/59): Review's Back and More are drawn at least 44 tall (TC-R447 new line), the board is 374.95 tall, every pbar-bottom button ends above the safe bottom, and both take a 44 tap. NOT COVERED: upright 320x568, where they stay drawn 30 with a 44.5 tap area - that needs Kunal's word (it costs the bar 12px or paints over the eval bar).",
+ "gate": "gates/regress/245-bottom-rows-clear-the-home-indicator.js",
+ "env": {},
+ "checks": ["TC-R447 side "],
+ "build": "auto",
+ "situations": [
+  {"name": "812x375 sideways", "match": "^TC-R447 side "}
+ ],
+ "breaks": [
+  {"name": "sideways-corners-drawn-30-again", "patch": "breaks/555-sideways-corners-drawn-30-again.diff",
+   "why": "the tree before: the short-bar rule draws Back and More 30 tall sideways too (vp.h<640), though the rail's bar has the room",
+   "mustFailIn": ["812x375 sideways"]},
+  {"name": "sideways-corners-30-without-the-tap-area", "patch": "breaks/555-sideways-corners-30-without-the-tap-area.diff",
+   "why": "sideways the corners are drawn 30 tall and lose the ct-hitdn tap extension as well, so neither the drawn height nor the tap reaches 44",
+   "mustFailIn": ["812x375 sideways"]}
+ ],
+ "timeoutSec": 900
+}
