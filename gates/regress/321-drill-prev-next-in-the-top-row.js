@@ -20,7 +20,7 @@
 //     when the advantage bar shows in the count's box; the top row stays one 44 row.
 // (f) solved: the advantage bar is inside the top row, between Previous and Next.
 // (g) zero app errors.
-// CONTROL-RECORD: 137f3a5c 2026-12-08 total=53 red=14 scope=trial:5148109296fe how=#555 B3: the tree before the change (Previous and Next at the ends of the button row) - TC-R555b3a (both lines) and TC-R555b3c red at both geometries in both drills, TC-R555b3f red in the mistakes drill at both; the fix (trial d763e58c3daa) 53/0
+// CONTROL-RECORD: a4f3a9a9 2026-12-08 total=53 red=14 scope=trial:5148109296fe how=#555 B3: the tree before the change (Previous and Next at the ends of the button row) - TC-R555b3a (both lines) and TC-R555b3c red at both geometries in both drills, TC-R555b3f red in the mistakes drill at both; the fix (trial d763e58c3daa) 53/0 [cited at a4f3a9a9, the first commit carrying the gate under its number; run at 137f3a5c, the head before the gate was committed; its L.say lines are identical at every commit of its history (log --follow), #555 B2 batch 16]
 // KNOW ITS LIMIT: TC-R555b3f went green on the control in the brilliant drill (the bar was already in the top row there, and the old row's x order happened to bracket it), so its red comes from the mistakes drill only. Sideways (the rail) keeps Previous and Next in the button row and is not measured here (gate 72's block M reads it).
 const L=require('../lib');
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7','d2d7'];
