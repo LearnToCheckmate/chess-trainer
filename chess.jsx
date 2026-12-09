@@ -16101,7 +16101,7 @@ function AppMain(){
             74px verdict box and the roadmap header left it nowhere to go. The height cap was doing exactly what
             it was told; what it was told was too much chrome. Prev/Next become chevrons at the ends of the same
             row as Hint/Show/Reset, which is also how his chess.com screenshot lays its row out. iPad keeps two rows. */}
-        {(!wide||(pzRail&&vp.h<500) /* #554 item 59, his q1 pick A (30 Nov): a PHONE held sideways takes the same five icons as the upright row (it had Hint, Show, Reset and Prev, Next in words); an iPad keeps its two rows */)?(<div data-ct="pz-row" style={{display:'flex',gap:wide?6:10,width:'100%',alignItems:'stretch'}}>
+        {(!wide||(pzRail&&vp.h<500) /* #554 item 59, his q1 pick A (30 Nov): a PHONE held sideways takes the same five icons as the upright row (it had Hint, Show, Reset and Prev, Next in words); an iPad keeps its two rows */)?(<div data-ct="pz-row" style={{display:'flex',gap:6,width:'100%',alignItems:'stretch'}}>
           {/* batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18: the phone puzzle row is RowBtn, icons only.
               #554, his screenshots of 8:59pm and 9:00pm Fri 27 Nov (jobs/puzzles-the-button-row-is-the-same-every-time-2026-12-01): the row is the same
               five every time; solved, Hint and Show are drawn switched off and Reset stays live. Amber: flags/amber-554-puzzle-row-always-five.
@@ -16109,19 +16109,11 @@ function AppMain(){
               the ends of the row STEP THE PUZZLE'S MOVES (card 70's solid StepArrow, pzStepBy); going to another puzzle moved to the count row
               under it. Back is off at the start, Forward off on the live position. Hint and Show from an earlier position return to it first. */}
           {(()=>{const _n=pzHistN,_at=pzAt;const _cur=_at==null?_n-1:_at;const _live=()=>{if(pzAtRef.current!=null)pzStepTo(pzHistRef.current.length-1);};const _nr=wide&&pzRail&&vp.h<500&&sideW<244;return(<>
-            {/* #555 B2, AUD-L17 (his answer 'chesscom' on B10-PUZZLE-SCREEN): upright, the row is chess.com's shape - Hint, Show and Reset
-               small (44 wide) on the left, the two step arrows big on the right, 10 apart; sideways it keeps the five equal icons. */}
-            {!wide&&<><RowBtn ct="pz-hint" label="Hint" dis={puzSolved} flex="0 0 44px" onClick={()=>{if(puzSolved)return;_live();const _h=(pzShort?(p.motif+(p.level?' \u00b7 '+p.level:'')+': '):'')+pzText(p).hint;setPzHintMsg('💡 '+_h);setPuzMsg('💡 '+_h);}}><RowIcon name="hint"/></RowBtn>
-            <RowBtn ct="pz-show" label="Show move" dis={puzSolved} flex="0 0 44px" onClick={()=>{if(puzSolved)return;_live();setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}}><RowIcon name="show"/></RowBtn>
-            <RowBtn ct="pz-reset" label="Reset" flex="0 0 44px" onClick={()=>loadPuzzle(puzIdx)}><RowIcon name="reset"/></RowBtn>
-            <span aria-hidden="true" style={{flex:'0 0 6px'}}/>
-            <RowBtn ct="pz-stepback" label="Previous move" dis={_cur<=0} onClick={()=>pzStepBy(-1)}><StepArrow dir="left"/></RowBtn>
-            <RowBtn ct="pz-stepfwd" label="Next move" dis={_at==null} onClick={()=>pzStepBy(1)}><StepArrow dir="right"/></RowBtn></>}
-            {wide&&<>{!_nr&&<RowBtn ct="pz-stepback" label="Previous move" dis={_cur<=0} onClick={()=>pzStepBy(-1)}><StepArrow dir="left"/></RowBtn>}
+            {!_nr&&<RowBtn ct="pz-stepback" label="Previous move" dis={_cur<=0} onClick={()=>pzStepBy(-1)}><StepArrow dir="left"/></RowBtn>}
             <RowBtn ct="pz-hint" label="Hint" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();const _h=(pzShort?(p.motif+(p.level?' \u00b7 '+p.level:'')+': '):'')+pzText(p).hint;/* #550 a42: on a short upright phone the motif and level chips live behind the Hint */setPzHintMsg('💡 '+_h);setPuzMsg('💡 '+_h);}}><RowIcon name="hint"/></RowBtn>
             <RowBtn ct="pz-show" label="Show move" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}}><RowIcon name="show"/></RowBtn>
             <RowBtn ct="pz-reset" label="Reset" onClick={()=>loadPuzzle(puzIdx)}><RowIcon name="reset"/></RowBtn>
-            {!_nr&&<RowBtn ct="pz-stepfwd" label="Next move" dis={_at==null} onClick={()=>pzStepBy(1)}><StepArrow dir="right"/></RowBtn>}</>}
+            {!_nr&&<RowBtn ct="pz-stepfwd" label="Next move" dis={_at==null} onClick={()=>pzStepBy(1)}><StepArrow dir="right"/></RowBtn>}
           </>);})()}
         </div>):null}
         {(pzRail&&vp.h<500)&&(()=>{/* #555 B2 (his q17, part (c)): upright, every phone has Previous and Next puzzle and the count in the top row now, so this count row is the sideways rail's alone */
