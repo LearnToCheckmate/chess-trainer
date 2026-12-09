@@ -12,6 +12,7 @@
 'use strict';
 const fs=require('fs'), path=require('path');
 // CONTROL-RECORD: 3decd45 2026-11-11 total=3 red=1 scope=blocks:S4 how=#550 item (8): &&pl.docScrollY===0 planted into gate 37's page-lock L.say (37-strip-sync.js, the PAGELOCK_OK line): S4c red (re-run on 3decd45, where the widened pattern also reds a planted ternary pl.docScroll?false:PAGELOCK_OK(pl)); S4c red naming 37-strip-sync.js; S4a and S4b stay green
+// CONTROL-RECORD: 25b84ad0 2026-12-09 total=16 red=1 scope=full how=#555 B2, S2 re-keyed to the dead helper's signature: CT_SRC=the head chess.jsx with Preview card 9 PZS's two _t(...,_play) calls replaced by no-ops (src d9bdd2945358, the new _play now called nowhere): S2 TC-SUITE-368 red, 15/1; b29964e6^'s chess.jsx (the old dead _play(fen,col), src c16ee41d95c0) also reddens S2 (with X1, X2b, which read helpers that tree predates); the head 16/0
 const L=require('../lib.js');
 const ROOT=path.join(__dirname,'..','..');
 const EEPATH=path.join(ROOT,'gates','engine-extract.js');
