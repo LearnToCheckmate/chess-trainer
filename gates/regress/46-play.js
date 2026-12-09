@@ -187,9 +187,14 @@ const overhangLive=(b)=>b.page.evaluate(()=>{
    at 320x568 vs the computer the eval bar is ABOVE, the board the full width and the move list behind its Moves button as a sheet (chess.jsx
    playFit), so se is 320 at (0,129) with the bars 53 tall (they take the room the move list left). Was 298 at (20,88), bars 34; that held on
    54754943's tree (trial a5a69f3a4462), see the CONTROL-RECORD. */
-const CPU={se:{bw:320,bx:0,by:129,barW:320,barH:53},kunal730:{bw:375,bx:0,by:132.7,barW:375,barH:56.7},'390':{bw:390,bx:0,by:150,barW:390,barH:74}};
+/* RE-PINNED [#555 B2, jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09, his pick docs/run-answers
+   build__1796689671409-q18-answer: "Play: the moves box goes above the opponent's bar. Then the board at 226"]: at 375x730 and 390x844 the board is
+   at the one height, 226, and the bars sit at their floor, 46 (the spare is the moves box's above and the foot's); Pass & Play is 226 at 390x844,
+   221.5 at 375x730 (its taller button row leaves less spare than 226 needs) and 150 at 320x568 (its move list above the top bar now). 320x568 vs
+   the computer is unchanged (the sheet tier). Measured on trial 3c77508f368e (f94a1df1's tree). */
+const CPU={se:{bw:320,bx:0,by:129,barW:320,barH:53},kunal730:{bw:375,bx:0,by:226,barW:375,barH:46},'390':{bw:390,bx:0,by:226,barW:390,barH:46}};
 // #550 short upright (BSA-P-27, q42): at 320x568 Pass & Play folds 'vs Human' into the top row and trims its gaps, so the board is the full 320 at x=0, y=82.8 (measured on the round-7 bundle c5269256d63e)
-const PP ={se:{bw:320,bx:0,by:82.8,barW:320,barH:33},kunal730:{bw:375,bx:0,by:112.7,barW:375,barH:58.7},'390':{bw:390,bx:0,by:128,barW:390,barH:74}};
+const PP ={se:{bw:320,bx:0,by:150,barW:320,barH:33},kunal730:{bw:375,bx:0,by:221.5,barW:375,barH:58.7},'390':{bw:390,bx:0,by:226,barW:390,barH:74}};
 const ROW_LIVE=['Moves','Back','Forward','Hint','Flip','More'];
 const ROW_OVER=['Moves','Back','Forward','Review','Rematch','More'];
 
