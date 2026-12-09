@@ -10,7 +10,7 @@
 // captured). api.chess.com is stubbed as gate 107 stubs it (nothing leaves the container).
 // KNOW ITS LIMIT: chess.com only (Lichess takes the same path); the real Firestore round trip is not exercised.
 // CONTROL-RECORD: 9a6a5c6 2026-11-12 total=7 red=3 scope=trial:edd93ac94af9 how=#550 the tree before report (a) (t139, usernames not in SYNC_KEYS): the box stays empty, nothing is fetched for kunal2023, and the saves carry no ct_ccuser - TC-R214a, b, c red; TC-R214d cannot go red on a bundle that never pulls a name (named, not credited); on t140 0b494f6c50db 7/0
-// CONTROL-RECORD: 7a6a3c9e 2026-12-08 total=8 red=3 scope=trial:cd21e80a000e how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): the tree its old record meant (9a6a5c6's chess.jsx, before the gate existed): the account's chess.com username does not follow it to this device - red: TC-R214a, TC-R214b, TC-R214c; run against the trial bundle with CT_SRC that tree's chess.jsx
+// CONTROL-RECORD: b99f9465 2026-12-08 total=8 red=3 scope=trial:cd21e80a000e how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): the tree its old record meant (9a6a5c6's chess.jsx, before the gate existed): the account's chess.com username does not follow it to this device - red: TC-R214a, TC-R214b, TC-R214c; run against the trial bundle with CT_SRC that tree's chess.jsx
 const L=require('../lib');
 const PGN=(w,b,d)=>'[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "'+d+'"]\n[White "'+w+'"]\n[Black "'+b+'"]\n[Result "1-0"]\n[TimeControl "180"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0';
 async function stub(b){const hits=[];

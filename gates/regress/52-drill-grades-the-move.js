@@ -56,7 +56,7 @@
 // CONTROL-RECORD: e4a169a 2026-11-12 total=104 red=1 scope=trial:3ab724514641 how=#550 re-control of the gate as it stands today (the control audit read ASSERTIONS-MOVED): origin/main's own #549 bundle, which carries none of batch 10 - first red: TC-R179 E1 the review's second move Rhxd5 is ACCEPTED with the grade o
 // CONTROL-RECORD: 612488e3 2026-12-01 total=39 red=3 scope=env:CT_GEO52=kunal761 how=#554 B3 item 58: bundle 2cde64f53880, the drill's advantage bar never drawn (_bar=false&&... in the pz-toprow) - C8b C8c C8d red; real bundle ddbaa8a24e6e 39/0
 // CONTROL-RECORD: 612488e3 2026-12-01 total=39 red=1 scope=env:CT_GEO52=kunal761 how=#554 B3 item 58: bundle f85865b49329, the bar drawn whenever a drill card is up (_bar=_drill&&p, the hint his #553 pick rules out) - C8a red; real bundle ddbaa8a24e6e 39/0
-// CONTROL-RECORD: ba9c9e66 2026-12-08 total=102 red=1 scope=trial:dd5bbc0133dd how=#555 B2 (jobs/delete-the-drills-dead-local-quick-grade-path-and-gate-17s-drill-grade-arithmetic-2026-12-01), the gate after C2-C5c left with the quick grade: break 555-dg-alt2-not-accepted on ba9c9e66's chess.jsx (the review's second move no longer accepted) - TC-R179 E1 red (Rhxd5 told 'isn't it'); the deletion itself (trial ae5c10b7f4db) 102/0 over the full sweep
+// CONTROL-RECORD: f0086459 2026-12-08 total=102 red=1 scope=trial:dd5bbc0133dd how=#555 B2 (jobs/delete-the-drills-dead-local-quick-grade-path-and-gate-17s-drill-grade-arithmetic-2026-12-01), the gate after C2-C5c left with the quick grade: break 555-dg-alt2-not-accepted on ba9c9e66's chess.jsx (the review's second move no longer accepted) - TC-R179 E1 red (Rhxd5 told 'isn't it'); the deletion itself (trial ae5c10b7f4db) 102/0 over the full sweep
 'use strict';
 const L=require('../lib');
 

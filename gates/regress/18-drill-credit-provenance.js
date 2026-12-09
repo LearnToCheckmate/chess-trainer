@@ -1,6 +1,6 @@
 // regress/18-drill-credit-provenance.js   TC-R42 (US-R32): a DRILL SOLVE IS NOT A LICHESS SOLVE.
 // CONTROL-RECORD: 283c2367 2026-12-01 total=60 red=3 scope=trial:3d69acd35f6e how=#554 B3 (the verdict reader reads an element's OWN text since item 108 put the kind's meaning beside it): a scratch copy of this gate playing d2-d4 instead of the stored d2-d5 - TC-R42 A2[1..3] red, the reader reading the app's '✗ Qd4 hangs the queen' each time; the head with the old reader read null (A2[1..3] and E5 red, 56/4) on this trial and on 2ee1c897's (3f69daaac777); the fix 60/0
-// CONTROL-RECORD: bf414b8c 2026-12-09 total=61 red=1 scope=trial:c154dc735d4b how=#555 B2 TC-R69 N0b re-key: origin/main 61b1c57e's bundle, where the drill still draws the tab bar - N0b red (tab bar 1, Home 1), everything else green (60/1); the head trial 5844e54e5e5a 61/0
+// CONTROL-RECORD: c000fa53 2026-12-09 total=61 red=1 scope=trial:c154dc735d4b how=#555 B2 TC-R69 N0b re-key: origin/main 61b1c57e's bundle, where the drill still draws the tab bar - N0b red (tab bar 1, Home 1), everything else green (60/1); the head trial 5844e54e5e5a 61/0
 //
 // THE DEFECT, measured on origin/main 50a21b7 before the fix and reproduced by block A below.
 // chess.jsx's solve path ends:  if(p.ext){onlineSolved(p); setPuzMsg('🎉 '+...)}

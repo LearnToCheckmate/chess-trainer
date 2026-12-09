@@ -12,7 +12,7 @@
 //  (c) TC-R193c solving did not move the board (same width and top as before the move).
 // CONTROL-RECORD: b443dd8 2026-11-11 total=11 red=4 scope=trial:e2b242330e84 how=#550 AUD-R13: the tree before the more chip (the round-3 fixes without it) - TC-R193a and TC-R193b red at kunal761 and se; the denominator, TC-R193c and the error lines green
 // CONTROL-RECORD: 359de94 2026-11-13 total=11 red=2 scope=trial:aee112168086 how=#550 jobs/brilliant-drill-explanation-is-never-fully-readable-on-kunals-phone-2026-11-13: TC-R193b re-pointed from 'the tap scrolls' to 'one tap shows every line'; the tip bundle scrolls by part of the box, so TC-R193b is red at kunal761 and se, the rest green; on t4 28bf2e8d6190 11/0
-// CONTROL-RECORD: 7a6a3c9e 2026-12-08 total=11 red=2 scope=trial:e02319328d52 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): the tree before the gate's last change (d631bd1b's chess.jsx): the drill verdict's more does not show the whole explanation - red: TC-R193b; run against the trial bundle with CT_SRC that tree's chess.jsx
+// CONTROL-RECORD: b99f9465 2026-12-08 total=11 red=2 scope=trial:e02319328d52 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): the tree before the gate's last change (d631bd1b's chess.jsx): the drill verdict's more does not show the whole explanation - red: TC-R193b; run against the trial bundle with CT_SRC that tree's chess.jsx
 const L=require('../lib');
 const WHY='You gave up the queen to open the long diagonal, and the bishop then mates on h7 because the king has no square left and nothing can block the check in time.';
 L.run(async()=>{
