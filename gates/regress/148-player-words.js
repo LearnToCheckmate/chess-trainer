@@ -119,7 +119,7 @@ L.run(async()=>{
      the line entirely cannot pass. */
   const TXT=[['TXT-21 the mistakes drill is named once',['Your mistakes','slipped on in your games'],['Mistakes drill','Practice your mistakes: ']],
     ['TXT-22 brilliant move in sentences, Brilliant only as the grade',['Missed Brilliants','a Brilliant was on the board','Brilliancies'],['Missed brilliant moves','a brilliant move was on the board','Brilliant moves']],
-    ['TXT-23 one spelling (colors) and Style for the sets',['Board colours','Colours &','are Pro skins','is a Pro skin'],['Board colors','Colors & pieces','are Pro styles','is a Pro style']],
+    ['TXT-23 one spelling (colors) and Style for the sets',['Board colours','Colours &','are Pro skins','is a Pro skin'],['Board colors','Look and feel','are Pro styles','is a Pro style']]   /* #555 AUD-H06: Home's look button reads Look and feel (was Colors & pieces) */,
     ['TXT-27 Journey for the screen, rank for the ladder',['Back to Roadmap','tap any tier','next puzzle tier'],['Back to Journey','All ranks unlocked','next puzzle rank']],
     ['TXT-29 the hint prompt names the button',['for a hint.)'],['Hint.)']],
     ['TXT-32 Discover names tactics, the card names its screen',['Openings, gambits & endgames'],['Openings, tactics, endgames','Tactics & strategy']],
@@ -193,7 +193,7 @@ L.run(async()=>{
       await b.tapCt('rev-more',800);await b.settle(400);more=await textOf(b);}catch(e){L.note('review: '+String(e).slice(0,160));}
     L.say(!!rv&&hits(rv).length===0,'TC-R224h Review entry: no developer words ('+hits(rv||'').join(', ')+')',hits(rv||''));
     /* and the same words as rendered, on the screens launch A already opens */
-    L.say(/Colors & pieces/.test(home||'')&&!/Colours/.test(home||''),'TC-R224l TXT-23 rendered: Home\'s look chip reads Colors & pieces');
+    L.say(/Look and feel/.test(home||'')&&!/Colours/.test(home||''),'TC-R224l TXT-23 rendered: Home\'s look button reads Look and feel (#555 AUD-H06; it read Colors & pieces before), no Colours');
     L.say(/New game/.test(setup||'')&&!/New Game/.test(setup||''),'TC-R224l TXT-35 rendered: the Play setup title reads New game');
     L.say(/Analyze game/.test(rv||'')&&!/Analyze Game/.test(rv||''),'TC-R224l TXT-35 rendered: the Review entry button reads Analyze game');
     L.say(!!more&&/Flip board/.test(more),'TC-R224 PRECONDITION the Review More sheet is open (Flip board reads)');

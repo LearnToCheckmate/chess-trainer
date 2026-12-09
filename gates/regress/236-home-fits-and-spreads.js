@@ -36,7 +36,7 @@ const CASES=['kunal761',{w:375,h:812,safe:''},'390','se'];   /* #553 B2 (r19 aud
 const read=(b)=>b.page.evaluate(()=>{const sc=document.querySelector('[data-ct="home-scroller"]');const col=document.querySelector('[data-ct="home-col"]');if(!sc||!col)return null;
   const kids=[...col.children].filter(x=>{const cs=getComputedStyle(x);return cs.position!=='absolute'&&cs.position!=='fixed'&&x.getBoundingClientRect().height>0;});
   const r=kids.map(x=>x.getBoundingClientRect());const gaps=r.slice(1).map((q,i)=>Math.round((q.top-r[i].bottom)*10)/10);
-  const look=[...document.querySelectorAll('button')].find(x=>/^Colors & pieces/.test(x.getAttribute('aria-label')||''));
+  const look=[...document.querySelectorAll('button')].find(x=>/^(Colors & pieces|Look and feel)/.test(x.getAttribute('aria-label')||''));
   const lastHasLook=!!look&&kids.length>0&&kids[kids.length-1].contains(look);
   const cs=getComputedStyle(sc);const foot=sc.getBoundingClientRect().top+sc.clientHeight-parseFloat(cs.paddingBottom);
   return {n:kids.length,gaps,lastBottom:r.length?Math.round(r[r.length-1].bottom*10)/10:null,foot:Math.round(foot*10)/10,scH:sc.scrollHeight,scC:sc.clientHeight,zoom:parseFloat(getComputedStyle(col).zoom)||1,lastHasLook,
@@ -50,7 +50,7 @@ L.run(async()=>{
     L.say(!!m&&m.n===BASE[who].length+1&&m.lastHasLook,P+'TC-R413 DENOMINATOR Home is up with its '+(BASE[who].length+1)+' items and the colours and style row last ('+(m?m.n:0)+' items)',m);
     if(m&&SMALL){
       if(who==='returning')L.say(m.scH<=m.scC+1&&m.lookBottom!=null&&m.lookBottom<=m.foot+1,P+'TC-R413 Home fits the screen: no scrolling ('+m.scH+' in '+m.scC+'), the colours and style row ends at '+Math.round(m.lookBottom)+' within the foot '+m.foot+' (scale '+m.zoom+')',m);
-      else{const re=await b.page.evaluate(()=>{const sc=document.querySelector('[data-ct="home-scroller"]');sc.scrollTop=sc.scrollHeight;return new Promise(r=>setTimeout(()=>{const look=[...document.querySelectorAll('button')].find(x=>/^Colors & pieces/.test(x.getAttribute('aria-label')||''));const q=look.getBoundingClientRect();r({top:q.top,bottom:q.bottom,vh:innerHeight});},300));});
+      else{const re=await b.page.evaluate(()=>{const sc=document.querySelector('[data-ct="home-scroller"]');sc.scrollTop=sc.scrollHeight;return new Promise(r=>setTimeout(()=>{const look=[...document.querySelectorAll('button')].find(x=>/^(Colors & pieces|Look and feel)/.test(x.getAttribute('aria-label')||''));const q=look.getBoundingClientRect();r({top:q.top,bottom:q.bottom,vh:innerHeight});},300));});
         L.say(m.zoom>=0.85&&re.bottom<=re.vh&&re.top>=0,P+'TC-R413 a brand-new player\'s Home is scaled no smaller than 85 percent ('+m.zoom+') and its colours and style row is reached by scrolling Home ('+Math.round(re.top)+'..'+Math.round(re.bottom)+' of '+re.vh+')',{zoom:m.zoom,re});}
     }else if(m){
       const base=BASE[who];const ok1=m.scH<=m.scC+1&&m.lastHasLook&&Math.abs(m.lastBottom-m.foot)<=2;

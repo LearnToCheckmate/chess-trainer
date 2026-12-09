@@ -38,16 +38,19 @@ L.run(async()=>{
   {const Z=require('../drive/puzzles');
    for(const geo of ['kunal761','se']){const b=await L.launch(L.geoOpts({geo,name:'aud-l15-'+geo,store:{}}));await b.open();let ok=true;
     try{await Z.states['roadmap-bottom'](b);await b.settle(700);}catch(e){ok=false;}
-    const r=await b.page.evaluate(()=>{const fp=[...document.querySelectorAll('button')].find(x=>/Free play/.test(x.innerText||''));if(!fp)return null;
-      let road=fp.previousElementSibling;while(road&&!road.querySelector('svg'))road=road.previousElementSibling;if(!road)return {fp:true,road:false};
+    /* #555 B2, AUD-L16 (his 'road' answer): Free play moved UP into the progress card, under Start training, so what the road could paint
+       over is now whatever follows it (the Unlock code row on a dev build, which is what gates run). Re-keyed to that: the road is found by
+       its own hook (pz-road, there since #550 AUD-L15) and 'fp' is the first laid-out element after it; the assertion is unchanged. */
+    const r=await b.page.evaluate(()=>{const road=document.querySelector('[data-ct="pz-road"]');if(!road)return null;
+      let fp=road.nextElementSibling;while(fp&&fp.getBoundingClientRect().height<=0)fp=fp.nextElementSibling;if(!fp)return {fp:false,road:true};
       const rr=road.getBoundingClientRect(),fr=fp.getBoundingClientRect(),clip=/hidden|clip/.test(getComputedStyle(road).overflow);
       let low=0;for(const e of road.querySelectorAll('svg *')){const q=e.getBoundingClientRect();if(q.width>0||q.height>0)low=Math.max(low,q.bottom);}
       const painted=clip?Math.min(low,rr.bottom):low;
       const nodes=[...road.querySelectorAll('button')].map(x=>x.getBoundingClientRect()).filter(q=>q.width>0);
       return {fp:true,road:true,clip,low:Math.round(low*10)/10,painted:Math.round(painted*10)/10,fpTop:Math.round(fr.top*10)/10,roadBottom:Math.round(rr.bottom*10)/10,
         nodesIn:nodes.every(q=>q.top>=rr.top-0.5&&q.bottom<=rr.bottom+0.5&&q.left>=rr.left-0.5&&q.right<=rr.right+0.5),nodes:nodes.length};});
-    L.say(ok&&!!r&&r.road&&r.nodes>0,'TC-HM-059c '+geo+' PRECONDITION the roadmap is scrolled to its end with Free play and the road ('+(r&&r.nodes)+' nodes) found',r);
-    L.say(!!r&&r.road&&r.painted<=r.fpTop+0.5,'TC-HM-059c '+geo+' AUD-L15 nothing of the road paints into Free play: its drawings reach '+(r&&r.painted)+' against the button top '+(r&&r.fpTop)+(r&&r.clip?' (the road clips at its edge)':''),r);
+    L.say(ok&&!!r&&r.road&&r.fp&&r.nodes>0,'TC-HM-059c '+geo+' PRECONDITION the roadmap is scrolled to its end with the road and the control after it ('+(r&&r.nodes)+' nodes) found',r);
+    L.say(!!r&&r.road&&r.painted<=r.fpTop+0.5,'TC-HM-059c '+geo+' AUD-L15 nothing of the road paints into the control after it (Free play until #555): its drawings reach '+(r&&r.painted)+' against the button top '+(r&&r.fpTop)+(r&&r.clip?' (the road clips at its edge)':''),r);
     L.say(!!r&&r.road&&r.nodesIn,'TC-HM-059c '+geo+' and the clip cuts no tier node: every node of the road sits inside its box',r);
     L.say(b.errs.length===0,'TC-HM-059c '+geo+' zero app errors',b.errs.slice(0,3));
     await b.close();}}

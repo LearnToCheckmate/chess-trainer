@@ -1134,7 +1134,7 @@ const HOME_ROSTER=[
   {id:'tile-play',     kind:'screen', lands:'play'},
   {id:'coachline',     kind:'sheet'                }, // RE-KEYED [#553 B3, q28 pick A; Amber: flags/amber-553-coach-line-opens-the-plan]: the line opens the coach's plan sheet over Home (it went straight to the suggested lesson); gate 248 asserts the sheet
   {id:'home-look',     kind:'sheet'                }, // the Look and feel picker, [data-ct="look"], drawn over Home
-  {id:'stylerow',      kind:'sheet'                },
+  // stylerow LEFT Home at #555 (B2, AUD-H06, his answer 'one'): the style is chosen inside Look and feel, so Home has one look button
   {id:'home-preview',  kind:'sheet'                }, // 🎬 the preview gallery (dev)
   {id:'home-feedback', kind:'sheet'                }, // 💬 the feedback sheet
   {id:'intro',         kind:'sheet'                }, // the animated title block: it carries an onclick and does not navigate
@@ -1155,7 +1155,7 @@ const HOME_ROSTER_EARNED=[
   {id:'tile-play',     kind:'screen', lands:'play'},
   {id:'coachline',     kind:'sheet'                }, // RE-KEYED [#553 B3, q28 pick A; Amber: flags/amber-553-coach-line-opens-the-plan]: the line opens the coach's plan sheet over Home (it went straight to the suggested lesson); gate 248 asserts the sheet
   {id:'home-look',     kind:'sheet'                },
-  {id:'stylerow',      kind:'sheet'                },
+  // stylerow LEFT Home at #555 (B2, AUD-H06, his answer 'one'): the style is chosen inside Look and feel, so Home has one look button
   {id:'home-preview',  kind:'sheet'                },
   {id:'home-feedback', kind:'sheet'                },
   {id:'intro',         kind:'sheet'                },

@@ -26,7 +26,7 @@
 //   home-look             Colours & pieces tapped: the Look and feel picker (data-ct look)
 //   home-look-chip        … then colour chip look-th-3 tapped (the preview board recolours)
 //   home-look-piece       … then the second piece chip tapped
-//   home-style            Style: Classic 🔒 tapped (not Pro: the account sheet with the upgrade message)
+//   home-style            Look and feel -> Style -> Playful (Pro) tapped as a player without Pro: the account sheet with the upgrade message (#555 AUD-H06; was the Style chip)
 //   discover              the Discover tile: What do you want to learn? + four group cards + tab bar
 //   discover-menu         ☰ on Discover: the menu sheet
 //   discover-openings     🚀 Openings: the list, scrolled to the top
@@ -101,7 +101,11 @@ S['home-look']=async(b)=>{await fresh(b);await scrollHome(b,'end');await b.tapCt
 S['home-look-chip']=async(b)=>{await S['home-look'](b);await tapCtScroll(b,'look-th-3',500);};
 // the piece chips sit below the fold of the picker card at 375x679 (y 694): scrolled into view first
 S['home-look-piece']=async(b)=>{await S['home-look'](b);const id=await b.page.evaluate(()=>{const c=document.querySelectorAll('[data-ct="look-pieces"] button');return c[1]?c[1].getAttribute('data-ct'):null;});if(!id)throw new Error('no second piece chip');await tapCtScroll(b,id,500);};
-S['home-style']=async(b)=>{await fresh(b);await tapAria(b,/^Style: /,600);};   // #554: the name moved to aria-label
+// #555 B2, AUD-H06 (his answer 'one'): Home's Style chip is gone - the style is chosen inside Look and feel. So this state, a player
+// WITHOUT Pro reaching the upgrade message from Home, now goes Home -> Look and feel -> Style -> the Playful (Pro) card, which opens the
+// account sheet with the same 'is a Pro style' sentence. (Before #555: the Style chip itself, aria-label 'Style: <name> (Pro)'.)
+S['home-style']=async(b)=>{await S['home-look'](b);const ok=await b.page.evaluate(()=>{const r=document.querySelector('[data-ct="look"]');const x=r&&[...r.querySelectorAll('button')].find(e=>/^Style/.test((e.innerText||'').replace(/\s+/g,' ').trim()));if(!x)return false;x.click();return true;});
+  if(!ok)throw new Error('home-style: no Style row on the Look and feel sheet');await b.page.waitForTimeout(600);await b.page.locator('button',{hasText:'Bright, rounded and friendly'}).first().click();await b.page.waitForTimeout(600);};
 S['discover']=async(b)=>{await fresh(b);await b.tile('Discover');await b.settle(500);await scrollTo(b,'top');};
 S['discover-menu']=async(b)=>{await S['discover'](b);await tapBtn(b,/^☰$/,600);};
 const group=(re)=>async(b)=>{await S['discover'](b);await tapBtn(b,re,700);await scrollTo(b,'top');};
@@ -119,7 +123,7 @@ S['discover-back']=async(b)=>{await S['discover-openings'](b);await tapAria(b,/^
 // #554 (jobs/the-sweep-reaches-the-9-screens-it-missed-2026-11-17): home-wave taps the signed-out player's 👋 'Sign in' button, which a signed-in
 // player does not have (it is their account then), so it is a signed-out state like menu.js's menu-signin: sweep.js reports its Playful runs
 // (the Pro stand-in, signed in) as N/A instead of a locator timeout.
-const signedOut=['home-wave','home-style'];   // home-style taps the Style chip as a player WITHOUT Pro (the account sheet's upgrade message); for the Pro stand-in the chip switches the skin, so it is N/A there too
+const signedOut=['home-wave','home-style'];   // home-style taps a Pro style (Look and feel -> Style; the Style chip until #555) as a player WITHOUT Pro (the account sheet's upgrade message); for the Pro stand-in the chip switches the skin, so it is N/A there too
 module.exports={signedOut,states:S,fresh,setStore,overlay,scrollHome,scrollBox,scrollTo,tapBtn,tapAria,tapTitle,tapCtScroll,btnRects,textNodes,today,
   notes:'Home is a fixed overlay (zIndex 500, overflowY auto) over Discover: measure its scroll with overlay(b), not lib over(). '+
         'The 🎬/💬 buttons are fixed zIndex 9997 and exist only while Home is up; 👋 is button[title="Sign in"]. Discover is reached by the Discover tile; '+
