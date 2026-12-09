@@ -7,6 +7,6 @@ diff --git a/chess.jsx b/chess.jsx
       (ct_elo) and the lesson Home's NEW HERE card opens (ct_firstlesson). */
 -  const [welcomeOn,setWelcomeOn]=useState(()=>{try{if(localStorage.getItem('ct_welcome'))return false;
 +  const [welcomeOn,setWelcomeOn]=useState(()=>{try{
-     for(const k of ['chesstrainer.progress.v1','ct_train','ct_demodone','ct_mymistakes','ct_mybrilliancies','ct_lastlesson']){const v=localStorage.getItem(k);if(v&&v!=='{}'&&v!=='[]'&&v!=='0')return false;}
-     const lp=localStorage.getItem('ct_learnprog');if(lp&&lp!=='{}')return false;return true;}catch(e){return false;}});
-   const [firstLesson,setFirstLesson]=useState(()=>{try{const v=localStorage.getItem('ct_firstlesson');return v!=null&&v!==''?parseInt(v):null;}catch(e){return null;}});
+     /* EARNED, read by VALUE and not by the key being there: the app writes an empty puzzle progress ({solved:{}, xp:0 ...}) at its first
+        mount, so 'the key exists' made the second open of a player who never picked look like a returning player's (gate 993's pairs break
+        asked-on-every-open came out BLIND on exactly that) */
