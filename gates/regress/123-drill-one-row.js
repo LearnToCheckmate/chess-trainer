@@ -51,6 +51,12 @@ L.run(async()=>{
     L.say(r.c.every(x=>x.found&&x.h>=43.5&&x.on&&x.self&&!x.cut),'TC-R199b '+tag+' each is at least 44 tall, on screen, takes a tap at its centre, and no label is cut ('+r.c.map(x=>x.n+' '+x.w+'x'+x.h+(x.cut?' CUT':'')).join('; ')+')',r.c);
     const want=WANT[geo][d.k];
     L.say(!!r.board&&Math.abs(r.board.w-want)<=1,'TC-R199c '+tag+' the board is '+(r.board&&r.board.w)+' wide against '+want+(want>=r.vw-0.5?', edge to edge':' (fitted to height under a three-line goal)'),r.board);
+    /* TC-R199f [#555 B2 seat 4]: since 660d865d (no tab bar on a board screen) the drill at 320x568 has 62 of room under its controls, so its
+       board is 320 whatever the height reserve counts, and TC-R199c alone could no longer see the stack above the board growing (the pairs
+       breaks drill-short-phone-gap-is-8-again and drill-board-reserve-counts-the-old-terms read BLIND on 3535cb24). The top is pinned where it
+       is measured on that tree, so a taller stack - the 8 gap back under the top row - is red: it moves the board down and spends height. */
+    {const TOP={kunal761:{mistakes:144,brilliant:144},se:{mistakes:134,brilliant:98},'375x667':{mistakes:134,brilliant:98},app:{mistakes:195,brilliant:195}}[geo][d.k];
+     L.say(!!r.board&&Math.abs(r.board.t-TOP)<=0.5,'TC-R199f '+tag+' the board\'s top is '+(r.board&&r.board.t)+', where it is measured (pinned '+TOP+') - nothing above it has grown',r.board);}
     // TC-R199d/e: AFTER INTERACTION (the #370 rule): a wrong move, Reset, then the right move with the verdict up. The board must hold the width
     // it had while asking and not move (a row that can appear reserves its space or floats), the five controls end above the tab bar, and the
     // page does not scroll. Each reading is its own line so a state that never arrived is a red, not a pass (the verdict text is checked present).
