@@ -156,10 +156,15 @@ L.run(async()=>{
     let fit=null;if(t){const cs=getComputedStyle(t);fit={sh:t.scrollHeight,ch:t.clientHeight,clamp:+cs.webkitLineClamp||0,lh:parseFloat(cs.lineHeight)||0};}
     return {txt:t?t.textContent:null,say:t?t.getAttribute('data-say'):null,bl:bl?(bl.innerText||'').replace(/\s+/g,' ').trim():null,fit};});
   const fits=(f)=>!!f&&(f.sh<=f.ch+0.5||(!!f.clamp&&f.ch<=Math.ceil(f.clamp*f.lh)+1));
-  for(const geo of ['kunal761','se']){const G=geo+' ';
-    const b=await L.launch(L.geoOpts({geo,store:{ct_pool:'3'},name:'g187-'+geo}));await b.open();let ok=true;
+  // THE SECOND COLUMN [#555 B1; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]:
+  // his phone again with engineFail 'pool', so the review is the single-worker fallback's (sfEval1 on the analysis worker, engine path 'one') and the best
+  // line and analysis sentences are read from IT. Its ROUTE line asserts the fallback was taken (failed>0, path 'one') before anything is credited.
+  for(const col of [{geo:'kunal761'},{geo:'se'},{geo:'kunal761',fail:'pool'}]){const geo=col.geo,FAIL=col.fail||null;const G=geo+(FAIL?' /engineFail '+FAIL:'')+' ';
+    const b=await L.launch(L.geoOpts(Object.assign({geo,store:{ct_pool:'3'},name:'g187-'+geo+(FAIL?'-'+FAIL:'')},FAIL?{engineFail:FAIL}:{})));await b.open();let ok=true;
     try{await RV.importPgn(b,RV.PGN_OPERA,240000);await RV.startReview(b);}catch(e){ok=false;}
     L.say(ok,G+'TC-R264d PRECONDITION the Opera Game is reviewed and its move screen is open');
+    if(FAIL){const ef=await b.engineFail();const pth=await b.page.evaluate(()=>{const rv=window.__ctReview;return rv&&rv.engine&&rv.engine.path;});
+      L.say(!!ef&&ef.failed>0&&pth==='one',G+'TC-R264d ROUTE the single-worker fallback was taken, not the pool: '+(ef&&ef.failed)+' of '+(ef&&ef.created)+' stockfish workers failed, engine path '+pth,ef);}
     if(ok){
       // TC-R264d the best line: 10...cxb5, best chip tapped
       /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); opened for TC-R264d; the analysis board after it never draws it */
