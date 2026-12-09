@@ -23,7 +23,7 @@
 # SUBSET OK log is taken (a red re-run is not a count to pin), only the gates named are touched, and a named gate with no section in the
 # log is refused rather than written as 0.
 # CONTROL-RECORD: d8c59d04 2026-12-01 total=16 red=3 scope=copy:assertcount.sh how=#554 n82: the subset-only refusal removed (record-gates takes any log) - R10, R11 red (and R15, which then reads a pin the red log wrote); separately the fall comparison in check removed - R15 red. check over claude/agents/gatelogs/553c-all.log: 206 gates, 206 at their pin
-# CONTROL-RECORD: (this commit) 2026-12-09 total=20 red=1 scope=copy:assertcount.sh how=#555 B2 drop-retired: the manifest filter widened from `retired` to any state - R18 red (an absent gate's row removed); separately the register match defanged to 0 - R17 red (the retired row kept). Both cross: 19/1 each
+# CONTROL-RECORD: a3940c92 2026-12-09 total=20 red=1 scope=copy:assertcount.sh how=#555 B2 drop-retired: the manifest filter widened from `retired` to any state - R18 red (an absent gate's row removed); separately the register match defanged to 0 - R17 red (the retired row kept). Both cross: 19/1 each
 set -uo pipefail
 G="$(cd "$(dirname "$0")" && pwd)"; REG="${CT_ACREG:-$G/assertion-counts.tsv}"
 
