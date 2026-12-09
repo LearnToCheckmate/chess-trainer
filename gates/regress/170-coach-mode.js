@@ -42,6 +42,7 @@
 // CONTROL-RECORD: 34d8f671 2026-11-21 total=109 red=2 scope=trial:2c12447bd1ed how=batch 13, the re-key for playFit (at 320x568 the move list of a game against the computer is a sheet behind Moves, his q29): a broken build with the noted move's underline removed (chess.jsx, the move list's textDecoration underline dotted -> none) - TC-R235c 'exactly those two moves are underlined' red at kunal761 and at se, so the se line still sees the defect through the opened sheet; the gate as it was before this re-key read 107/2 on the landing head's trial d13ddd35cf00 (both se TC-R235c lines: the list read and tapped while its sheet was closed), and the re-keyed gate reads 109/0 there. The form-before/form-after control on 54754943 would not be honest: before playFit there is no sheet and the re-keyed gate taps nothing extra, so it reads the same as the old one
 // CONTROL-RECORD: d76455f2 2026-12-03 total=111 red=11 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - TC-R235h (note, moves 2 and 3), TC-R235i and TC-R252c red at kunal761 and se (the explanation null); the re-key 111/0 on 47c224e35e5c
 // CONTROL-RECORD: 28decb5f 2026-12-08 total=117 red=2 scope=trial:3bcfdd285290 how=#555 B3, the tree before the dot (a545fd5e's chess.jsx, no rev-why-dot): TC-R235h 'move 1 has his coach note, so the why chip carries one small dot' red at kunal761 and se (dots 0); moves 2 and 3 pass there, as they must. The fixed bundle 308ee741761b reads 117 pass, 0 fail
+// CONTROL-RECORD: c1fab341 2026-12-08 total=5 red=2 scope=trial:743a91a7c9b1 how=(CT_G170_GEO=w761h375, the sideways block alone; run at c1fab341 plus this block) #555 B3, a mutant: chess.jsx line 15226's why chip guard `revStream&&!anaMode` made `inReview&&!anaMode`, so the chip and its dot are drawn sideways where the tree draws none: TC-R235h 'move 1 ... no why chip and so no dot' red (1 chips, 1 dots) and 'move 2 ... no dot' red (1 chip); the precondition and the zero-errors line pass there. The fixed trial bundle 2147353bb3ea reads 5 pass, 0 fail alone and 121 pass, 0 fail in the whole gate (117 before + 4)
 // THE TREE WITH THE SUBJECT REMOVED (a9bdace0's own app.js dd8b009fc3f8, before coach mode): 2 pass, 8 fail and the harness throws at the first
 // missing control (the note text box) - red, but for a missing control and not for a wrong one, which is why the four one-change breaks above
 // are the controls and this is only the record that the set does not pass with its subject gone.
@@ -90,7 +91,9 @@ const saves=(b)=>b.page.evaluate(()=>window.__saved||[]);
 const lastProg=(sv)=>{for(let i=sv.length-1;i>=0;i--)if(sv[i]&&sv[i].ctProgress)return sv[i].ctProgress;return null;};
 const J=(x)=>{try{return JSON.parse(x);}catch(e){return null;}};
 const ONLY_K=process.env.CT_G170_SYNC;   // '0' leaves block (k) out (a diagnosis aid only; the suite and the pair run it)
-const GEOS=(process.env.CT_G170_GEO?[process.env.CT_G170_GEO]:['kunal761','se']);
+const SIDE='w761h375';   // #555 B3: the sideways line (block l) - the Review screen there has no why chip, so its dot has nowhere to be
+const GEOS=(process.env.CT_G170_GEO?[process.env.CT_G170_GEO]:['kunal761','se']).filter(g=>g!==SIDE);
+const DO_SIDE=!process.env.CT_G170_GEO||process.env.CT_G170_GEO===SIDE;
 L.run(async()=>{
   for(const geo of GEOS){
     const T=(id)=>geo+' TC-R235'+id+' ';const T2=(id)=>geo+' TC-R252'+id+' ';
@@ -283,5 +286,23 @@ L.run(async()=>{
       L.say(b2.errs.length===0,T2('c')+'zero app errors on device 2',b2.errs.slice(0,3));await b2.close();
     }
     L.say(b.errs.length===0,T('')+'zero app errors',b.errs.slice(0,3));await b.close();
+  }
+  // ── l. #555 B3 jobs/a-dot-on-the-why-chip-at-a-move-with-his-coach-note: SIDEWAYS (761x375). Measured: chess.jsx's revStream is `vp.w<600` and upright only, so
+  // there is NO why chip sideways - the note is read in the rev-compact line itself - and the dot, which lives inside the chip, must not be drawn anywhere. A saved coach game
+  // is seeded into the store (move 1 has his note, move 2 none) and opened from More > Saved coach games, as block (i) does upright.
+  if(DO_SIDE){
+    const T3=(id)=>SIDE+' TC-R235'+id+' ';
+    const G={id:'g170side',at:Date.now()-1000,pgn:'[White "You"]\n[Black "Pip"]\n[Result "0-1"]\n[CTCoach "on"]\n\n1. e4 {'+NOTE1+'} e5 2. Nf3 Nc6 0-1',uc:'w',w:'You',b:'Pip',res:'0-1',n:4,notes:1};
+    const b=await L.launch(L.geoOpts({geo:SIDE,name:'coach170-side',store:{ct_pool:'3',ct_coachgames:[G]}}));await b.open();
+    const rd=(b)=>b.page.evaluate((n1)=>({compact:((document.querySelector('[data-ct="rev-compact"]')||{}).innerText||'').replace(/\s+/g,' ').trim(),chips:document.querySelectorAll('[data-ct="rev-why-chip"]').length,dots:document.querySelectorAll('[data-ct="rev-why-dot"]').length,vw:innerWidth,vh:innerHeight}),NOTE1);
+    let s1=null,s2=null,okS=true;
+    try{await P.states['setup'](b);await P.pickBot(b,'Pip');await P.tapStart(b,900);await b.settle(400);await more(b);
+      await tap(b,'[data-ct="more-coach-saved"]',500);await tap(b,'[data-ct="coach-saved-row"]',500);
+      await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(700);await R.startReview(b);
+      await R.goPly(b,1);await b.settle(500);s1=await rd(b);await R.goPly(b,2);await b.settle(500);s2=await rd(b);}catch(e){okS=false;s1=s1||{err:e.message};}
+    L.say(okS&&!!s1&&s1.vw===761&&s1.vh===375&&/^1\/4\b/.test(s1.compact||'')&&s1.compact.indexOf(NOTE1)>=0,T3('h')+'PRECONDITION sideways, Review is at move 1 and the coach note is read in the move line itself ('+JSON.stringify(s1)+')',{s1});
+    L.say(!!s1&&s1.chips===0&&s1.dots===0,T3('h')+'move 1 has his coach note and, sideways, the screen has no why chip and so no dot ('+(s1?s1.chips+' chips, '+s1.dots+' dots':'not read')+')',{s1});
+    L.say(!!s2&&/^2\/4\b/.test(s2.compact||'')&&s2.compact.indexOf(NOTE1)<0&&s2.chips===0&&s2.dots===0,T3('h')+'move 2 has no note and shows none, and no dot ('+JSON.stringify(s2)+')',{s2});
+    L.say(b.errs.length===0,T3('')+'zero app errors',b.errs.slice(0,3));await b.close();
   }
 },'170-coach-mode');
