@@ -766,7 +766,7 @@ L.run(async()=>{
     const Z=require('../drive/puzzles.js');
     const PCELLS=[
       {n:'375x730', g:L.GEOS.kunal730, px:80},
-      {n:'375x761', g:L.GEOS.kunal761, px:100},
+      {n:'375x761', g:L.GEOS.kunal761, px:160}/* RE-PINNED [#555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04]: the puzzle board draws no tab bar now, so its column gained the bar's 56 as slack and a 100px block no longer reached the board at 375x761 (THE STATE WAS REACHED red, 375.03 -> 375.03, on trial 6c20eb607dd4; green on the tree before, af4fb08dfbf4); 160 is the 100 plus the bar's 56 and a little (was 100) */,
     ];
     const FRAMES=90,MAXOVF=3,SAME=1;
     for(const c of PCELLS){
