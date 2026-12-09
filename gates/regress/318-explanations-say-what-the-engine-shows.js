@@ -40,6 +40,7 @@
 //           the line answers is said 'It takes the X' (22 of his 1839 good-move lines said 'wins' for a trade before).
 // CT_G318_GAMES=n walks the first n games only and SAYS so (a probe); gates.sh never sets it.
 // CONTROL-RECORD: 1b004000 2026-12-08 total=19 red=17 scope=env:CT_SRC=origin-main-61b1c57e-chess.jsx-md5-a734220e1f9e how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): the tree before the rebuild (origin/main 61b1c57e's chess.jsx: no fact sheet, no engine check, no drillFx) - every TC-R570 line red but TC-R570c and one TC-R570l line; the real tree 19/0
+// CONTROL-RECORD: 7aea262e 2026-12-09 total=24 red=3 scope=trial:babc29398186 how=#555 B2 q3, CT_SRC=the chess.jsx before q3 (29df200d's): TC-R555q3r red three times - 19 lines and cards say a count over five, 5 of 10 rungs past five and 0 of 4 drill cards say 'a forced mate' (21/3); with q3 24/0
 const L=require('../lib');
 const E=require('../engine-extract.js');
 const T=require('../explain-truth.js');
