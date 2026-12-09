@@ -365,10 +365,14 @@ L.run(async()=>{
       // RE-KEYED by formatting audit FMT-A-02/A-06 (Kunal's pick 12 Nov): the row is the standard top row now - back 44@8 (was '‹ Roadmap'
       // 119@4) and the menu 44@323 at its right end - so the counter and chip sit at 77 and 195. Their WIDTHS are unchanged (93, 102), which
       // is what Z-06 protects: the 320 fix did not move or squeeze them. Measured on trial 8034b0e23279 at 375x730.
-      const want=[{w:44,x:8},{w:93,x:77},{w:102,x:195},{w:44,x:323}];
+      // RE-PINNED [#555 B2; ba71a05f, his q17 with q13 A]: Previous puzzle, 'Puzzle N of M' and Next puzzle are the top row on EVERY upright
+      // phone now, between the back button and the menu, and over 700 tall the tier rides on the count's second line (no separate chip). So the
+      // row is back 44@8, Previous 44@56, the count 167@104, Next 44@275, menu 44@323 - measured on the head trial 5844e54e5e5a at 375x730.
+      // The ends (back 44@8, menu 44@323) are where #550 put them; the 320 fix still moves nothing here. Was the four-child row below.
+      const want=[{w:44,x:8},{w:44,x:56},{w:167,x:104},{w:44,x:275},{w:44,x:323}];   // was [{w:44,x:8},{w:93,x:77},{w:102,x:195},{w:44,x:323}]
       const got=(row&&row.kids)||[];
       const same=got.length===want.length&&want.every((wv,i)=>Math.abs(got[i].w-wv.w)<1.5&&Math.abs(got[i].x-wv.x)<1.5);
-      L.say(same,'kunal730: the header is UNCHANGED at 375 by the 320 fix - back 44@8, counter 93@77, tier badge 102@195, menu 44@323 (re-pinned at #549 for the new chip text, and at #550 for the standard top row). His Z-06 condition was that fixing the small screen must not move the large one, so it is measured here rather than asserted in a commit message.',got);
+      L.say(same,'kunal730: the header is UNCHANGED at 375 by the 320 fix - back 44@8, Previous puzzle 44@56, the count 167@104, Next puzzle 44@275, menu 44@323 (re-pinned at #549 for the new chip text, at #550 for the standard top row, and at #555 for the puzzle pair in the top row). His Z-06 condition was that fixing the small screen must not move the large one, so it is measured here rather than asserted in a commit message.',got);
     }
     // NOT asserted here, and said out loud so nobody reads its absence as coverage: at 375x730 a board-square box
     // inside the grid measures 49.69 wide ending at 376.39, 1.39px past the viewport, clipped by an ancestor at

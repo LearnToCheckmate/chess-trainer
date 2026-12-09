@@ -335,8 +335,18 @@ L.run(async()=>{
     // THE ROUTE IS THE HOME TAB, NOT ‹ Review: ‹ Review runs exitMistakes, which clears curPuz, so this block's first
     // draft left that way and went GREEN on the pre-fix bundle. The finding's route was Home -> Puzzles, which leaves
     // mistakeMode on and the drill card loaded; measured on the #547 trials, it reddens N2 and N3 there and only there.
-    const left=await n.tapText(/^Home$/,{wait:900}).then(()=>true).catch(()=>false);
-    L.say(left,'TC-R69 N0b the drill is left by the Home tab (the route the finding measured - ‹ Review clears the card and cannot show the defect)',{left});
+    // RE-KEYED [#555 B2]: THE HOME-TAB ROUTE NO LONGER EXISTS. Since the tab-bar job (660d865d, his note of 2 Dec on B14-Q29) the drill draws
+    // no tab bar, upright or sideways, and its only way out is its top row's Back to Review (exitMistakes, which clears the card) - measured on
+    // the head trial 5844e54e5e5a at 375x730 and 730x375: Back to Review, Previous card, Next card, Menu and settings, Hint, Show move, Reset,
+    // and the menu sheet has no tab either. So N0b now asserts the ROUTE IS GONE (no tab bar and no Home button on the drill): while it holds,
+    // the defect cannot be reached by a player, and if a later build gives the drill a way out that keeps the card, N0b goes red and this
+    // block must go back to leaving by it. The walk then leaves by Back to Review, so N2 and N3 hold that route (they cannot redden the
+    // pre-#547 bundle by it; the red the finding measured needs the old route). WAS: left by tapping the Home tab.
+    const noRoute=await n.page.evaluate(()=>{const vis=e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&q.bottom>0&&q.top<innerHeight&&q.right>0&&q.left<innerWidth;};
+      const tb=[...document.querySelectorAll('[data-ct="tabbar"]')].filter(vis).length;const home=[...document.querySelectorAll('button,[role=button],a')].filter(vis).filter(e=>/^Home$/i.test((e.getAttribute('aria-label')||e.innerText||'').trim())).length;return {tb,home};});
+    L.say(noRoute.tb===0&&noRoute.home===0,'TC-R69 N0b the drill has no way out but Back to Review: no tab bar ('+noRoute.tb+') and no Home button ('+noRoute.home+') on it, so the Home-tab route the finding measured is gone (660d865d); a build that brings one back reddens this line',noRoute);
+    const left=await n.page.locator('[data-ct="pz-back"]').click({timeout:5000}).then(()=>true).catch(()=>false);await n.settle(900);
+    L.say(left,'TC-R69 N0c the drill is left by its Back to Review button',{left});
     await n.tile('Puzzles');await n.settle(1000);
     const ob=n.page.locator('button',{hasText:/^🌐 Online puzzles/}).last();
     await ob.scrollIntoViewIfNeeded().catch(()=>{});
