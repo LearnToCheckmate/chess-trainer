@@ -30,6 +30,7 @@
 //  TC-R555q1i sideways (761x375) no Lesson row and no top row (as main), the board the screen's height; zero app errors at every geometry.
 // KNOW ITS LIMIT: headless Chromium with ct_safe's numbers at kunal761 (they pad nothing); one lesson (the Italian Game) - a group's last
 // lesson (next switched off) is not driven; the type is this container's fonts, not his phone's.
+// CONTROL-RECORD: 18640564 2026-12-09 total=69 red=34 scope=env:CT_G997_GEOS=kunal761,se how=#555 B2: THE TREE BEFORE (the head before q1, 048f2296's chess.jsx, trial 6c20eb607dd4: q17's merged top row, the note box under the board) - TC-R555q1a (prev and next in the top row), q1b (no Lesson row), q1c (the box at 458..533 under the board) in every state at both phones, q1d (2.98 lines, six wanted) and q1e (board top 48) at kunal761, q1h at kunal761; q1f, q1g, q1i and the error lines green. The fix (trial b0d2c35a2c44) 135/0 at its four phones and sideways
 const L=require('../lib');const LS=require('../drive/lesson');
 const GEOS=(process.env.CT_G997_GEOS||'kunal761,390,kunal,se').split(',');
 const STATES=['demo-m0','demo-end','practice-m0','practice-complete'];
