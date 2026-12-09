@@ -11,6 +11,7 @@
 //   c  the scenic road is kept: its box (pz-road, since #550) is there with its 8 tier nodes, below the two
 //   d  each still goes where it went: Free play opens the browse screen (its header reads Free play), Online puzzles opens the Lichess view
 //      (a request to lichess.org's daily puzzle is made - answered here by a stand-in, no network)
+// CONTROL-RECORD: cfbd31b1 2026-12-09 total=29 red=12 scope=trial:00bbd4aee66e how=#555 B2, THE TREE BEFORE (c82411db's chess.jsx): Free play and Online puzzles at the bottom of the roadmap, 1000+ below the fold - TC-R555l16a, b and c red at all four phones; d green (both still open their screens)
 const L=require('../lib');const Z=require('../drive/puzzles');
 const GEOS=(process.env.CT_G991_GEOS||'kunal761,390,kunal,se').split(',');
 const read=(b)=>b.page.evaluate(()=>{const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom,r:r.right,t:(e.innerText||'').replace(/\s+/g,' ').trim()};};
