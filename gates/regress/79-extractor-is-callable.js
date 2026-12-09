@@ -95,7 +95,14 @@ const SRCPATH=process.env.CT_SRC||path.join(ROOT,'chess.jsx');
   const lagging=src.split('\n').filter(l=>/setPlayEnd\((?!null)/.test(l)&&!/playEndRef\.current=/.test(l)).map(l=>l.trim().slice(0,90));
   L.say(pe.length>=4&&lagging.length===0,'S1b TC-SUITE-367 and every one of them writes playEndRef.current on its own line, so the ref never lags the state',{lagging});
   // S2 (item (190)): the preview gallery's `_play(fen,col)` helper, called nowhere, is gone.
-  L.say(!/\b_play\s*=|function\s+_play\b/.test(src),'S2 TC-SUITE-368 the dead `_play(fen,col)` helper is not in chess.jsx (it started a vs-Computer game from any FEN and nothing called it)');
+  // RE-KEYED [#555 B2]: 2d4001fa (#555 job 2, Preview gallery card 9 PZS) added a NEW, LIVE `const _play=()=>{...}` inside that card's run
+  // (called twice, `_t(3000,_play);_t(6500,_play);`), and the bare-name pattern read it as the dead helper - red on a tree where nothing is dead.
+  // The assertion now names the dead helper by its SIGNATURE, `_play(fen,col)`, and keeps the item's point as a second half: every `_play`
+  // that IS defined is called somewhere off its own definition line, so a new dead `_play` still reddens.
+  const _pDefs=[...src.matchAll(/\b(?:const|let|var)\s+_play\s*=\s*\(([^)]*)\)|function\s+_play\s*\(([^)]*)\)/g)];
+  const _pOld=_pDefs.filter(d=>/^\s*fen\s*,\s*col\s*$/.test(d[1]!=null?d[1]:d[2]));
+  const _pCalls=src.replace(/\/\*[\s\S]*?\*\//g,'').split('\n').filter(l=>!/^\s*\/\//.test(l)).filter(l=>/\b_play\b/.test(l)&&!/\b(?:const|let|var)\s+_play\s*=|function\s+_play\b/.test(l)&&/\b_play\s*\(|[(,]\s*_play\s*[),]/.test(l)).length;
+  L.say(_pOld.length===0&&(_pDefs.length===0||_pCalls>0),'S2 TC-SUITE-368 the dead `_play(fen,col)` helper is not in chess.jsx (it started a vs-Computer game from any FEN and nothing called it), and any `_play` defined is called ('+_pDefs.length+' defined, '+_pOld.length+' with (fen,col), '+_pCalls+' calling line(s) outside comments)');
   // S3 (item (186)): _sideStats no longer returns the accuracy-derived rating nothing renders.
   const ss=/const _sideStats=[\s\S]*?return \{counts:c[^}]*\}/.exec(src);
   L.say(!!ss&&!/rating/.test(ss[0].slice(ss[0].lastIndexOf('return {'))),'S3 TC-SUITE-369 _sideStats returns counts, moves, acpl and accuracy and no invented rating',{ret:ss?ss[0].slice(ss[0].lastIndexOf('return {')):null});
