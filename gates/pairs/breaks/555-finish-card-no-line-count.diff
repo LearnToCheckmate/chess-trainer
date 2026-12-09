@@ -8,5 +8,5 @@ diff --git a/chess.jsx b/chess.jsx
 -            {st.lines>1&&<span data-ct="lesson-finish-lines" style={{fontSize:14,fontWeight:600,color:'rgba(255,255,255,.88)',overflow:'hidden',textOverflow:'ellipsis'}}>Lines learned {st.linesLearned} of {st.lines}</span>}</div>
 +            {false&&<span data-ct="lesson-finish-lines" style={{fontSize:14,fontWeight:600,color:'rgba(255,255,255,.88)',overflow:'hidden',textOverflow:'ellipsis'}}>Lines learned {st.linesLearned} of {st.lines}</span>}</div>
            <div style={{display:'flex',gap:8,marginTop:6}}>
-             <button data-ct="lesson-finish-again" onClick={()=>startPractice(learnLine,learnLabel)} style={{...big,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.22)',color:'#fff'}}>{'\u21BB'} Practise again</button>
+             <button data-ct="lesson-finish-again" onClick={()=>startPractice(learnLine,learnLabel)} style={{...big,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.22)',color:'#fff'}}>{'\u21BB'} Practice again</button>
              {_nx>=0?<button data-ct="lesson-finish-next" onClick={()=>selectOpening(_nx)} aria-label={'Next lesson: '+LIB[_nx].name} style={{...big,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)'}}>Next lesson {'\u203A'}</button>
