@@ -12,10 +12,10 @@
   "puzzle-hint|board|the board": "PINNED at #554 seat B4 (the lead's ruling on gate 222, Kunal's card 133 pick A): 320x568@75 and 360x640@75 (427x757 and 480x853 CSS) draw the puzzle count row under the buttons (item 117), and the row makes the board height-limited: 419 of 427 on #554's tree with the count row restored (measured, gate 178 with CT_G177_STRICT=1), 411 of 427 on f4cfdbf8. His pick A lands #554 WITHOUT moving the count into the top row; batch 16's first job moves the count and prev/next into the top row on every phone, and these two cells come off this pin then. The @125 cells were pinned before and are unchanged.",
   "puzzle-solved|board|the board": "PINNED at #554 seat B4 (the lead's ruling on gate 222, Kunal's card 133 pick A): 320x568@75 and 360x640@75 (427x757 and 480x853 CSS) draw the puzzle count row under the buttons (item 117), and the row makes the board height-limited: 419 of 427 on #554's tree with the count row restored (measured, gate 178 with CT_G177_STRICT=1), 411 of 427 on f4cfdbf8. His pick A lands #554 WITHOUT moving the count into the top row; batch 16's first job moves the count and prev/next into the top row on every phone, and these two cells come off this pin then. The @125 cells were pinned before and are unchanged.",
   "puzzle-fail|board|the board": "PINNED at #554 seat B4 (the lead's ruling on gate 222, Kunal's card 133 pick A): 320x568@75 and 360x640@75 (427x757 and 480x853 CSS) draw the puzzle count row under the buttons (item 117), and the row makes the board height-limited: 419 of 427 on #554's tree with the count row restored (measured, gate 178 with CT_G177_STRICT=1), 411 of 427 on f4cfdbf8. His pick A lands #554 WITHOUT moving the count into the top row; batch 16's first job moves the count and prev/next into the top row on every phone, and these two cells come off this pin then. The @125 cells were pinned before and are unchanged.",
-  "lesson-demo|board|the board": "RE-PINNED at #555 B2 (320x568@100 added): the lesson board at 320x568 is 278.9 of 320 since f36c94f8 (his q1 final answer: the text box at three lines at the least), the known trade asked as docs/run-questions build__1796689671409-q14, still open with Kunal; the build ships its option A (the three-line box, board 278.9). This cell re-pins on his answer: under B it comes out again. ",
-  "lesson-demo-end|board|the board": "RE-PINNED at #555 B2 (320x568@100 added): the lesson board at 320x568 is 278.9 of 320 since f36c94f8 (his q1 final answer: the text box at three lines at the least), the known trade asked as docs/run-questions build__1796689671409-q14, still open with Kunal; the build ships its option A (the three-line box, board 278.9). This cell re-pins on his answer: under B it comes out again. ",
-  "lesson-practice|board|the board": "RE-PINNED at #555 B2 (320x568@100 added): the lesson board at 320x568 is 278.9 of 320 since f36c94f8 (his q1 final answer: the text box at three lines at the least), the known trade asked as docs/run-questions build__1796689671409-q14, still open with Kunal; the build ships its option A (the three-line box, board 278.9). This cell re-pins on his answer: under B it comes out again. ",
-  "lesson-practice-wrong|board|the board": "RE-PINNED at #555 B2 (320x568@100 added): the lesson board at 320x568 is 278.9 of 320 since f36c94f8 (his q1 final answer: the text box at three lines at the least), the known trade asked as docs/run-questions build__1796689671409-q14, still open with Kunal; the build ships its option A (the three-line box, board 278.9). This cell re-pins on his answer: under B it comes out again. "
+  "lesson-demo|board|the board": "",
+  "lesson-demo-end|board|the board": "",
+  "lesson-practice|board|the board": "",
+  "lesson-practice-wrong|board|the board": ""
  },
  "pins": {
   "account-sheet|card|div \"Account ✕ Sign in to s\"": [
@@ -118,7 +118,6 @@
    "390x844@125"
   ],
   "lesson-demo-end|board|the board": [
-   "320x568@100",
    "320x568@125",
    "360x640@125",
    "375x667@125"
@@ -133,7 +132,6 @@
    "360x640@125"
   ],
   "lesson-demo|board|the board": [
-   "320x568@100",
    "320x568@125",
    "360x640@125",
    "375x667@125"
@@ -162,13 +160,11 @@
    "430x932@75"
   ],
   "lesson-practice-wrong|board|the board": [
-   "320x568@100",
    "320x568@125",
    "360x640@125",
    "375x667@125"
   ],
   "lesson-practice|board|the board": [
-   "320x568@100",
    "320x568@125",
    "360x640@125",
    "375x667@125"
