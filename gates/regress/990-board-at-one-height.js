@@ -1,0 +1,69 @@
+'use strict';
+// gates/regress/990-board-at-one-height.js (placeholder number; the lead numbers it)
+// TC-R555bh (jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09; his pick, docs/run-answers
+// build__1796689671409-q18-answer, 3:21pm EST Wed 9 Dec 2026: "every board starts 226 points from the top of the screen ... the board is
+// always as big as it can be ... outranks the height").
+//
+// On every UPRIGHT board screen - Review (a move, and Analysis), Play against the computer, Pass & Play, Puzzles, the mistakes drill, the
+// drill's Analysis, Tactics, Strategy and a lesson - reached first and read at 375x761 (his phone), 390x844 and 320x568:
+//   a  PRECONDITION / DENOMINATOR: the screen was reached, its board is painted and the screen's own marker part is on the page - one
+//      line per screen per geometry, so a screen that is not measured is a red and never a silent pass
+//   b  the board is the full width (its width within 0.5 of the screen's, at x 0) - his board-size rule
+//   c  at 375x761 and 390x844 the board's top is 226 (within 1)
+//   d  at 320x568, where the board-size rule outranks the height, the top is at or above 226 (within 1) and the screen's foot row is on
+//      the screen (its bottom at or above the screen's)
+//   e  at 375x761 every screen's top is the same (the spread of the tops is within 1) - the lesson's included, as the reference
+//   f  the screen's own parts sit where his pick puts them: Review - the eval graph and the move strip above the top player bar;
+//      Play / Pass & Play - the moves box above the top bar; Puzzles, the drill, Tactics and Strategy - the button row within 12 under
+//      the board (only at 375x761 and 390x844, where the parts are whole)
+// CT_G990_ONLY=<screen,...> and CT_G990_GEOS narrow a probe run.
+const L=require('../lib');const R=require('../drive/review'),P=require('../drive/play'),Z=require('../drive/puzzles'),D=require('../drive/lesson');
+const LY=require('../drive/layout');
+const GEOS=(process.env.CT_G990_GEOS||'kunal761,390,se').split(',');
+const ONLY=(process.env.CT_G990_ONLY||'').split(',').filter(Boolean);
+const TARGET=226;
+// [screen, how to reach it, its marker part, the part that must sit above the board's top bar (or right under the board), the foot row]
+const SCREENS=[
+  ['review',async b=>{await R.states['moves-ply10'](b);},'rev-toolbar','rev-toolbar'],
+  ['review-analysis',async b=>{await R.states['analysis'](b);},'rev-toolbar','rev-toolbar'],
+  ['play',async b=>{await b.open();await P.states['cpu-4ply'](b);},'play-toolbar','play-toolbar'],
+  ['pass-and-play',async b=>{await b.open();await P.states['pp-1'](b);},'play-toolbar','play-toolbar'],
+  ['puzzles',async b=>{await b.open();await Z.states['train'](b);},'pz-row','pz-row'],
+  ['drill',async b=>{await b.open();await LY.drivers.own.states['drill'](b);},'drill-row','drill-row'],
+  ['drill-analysis',async b=>{await b.open();await LY.drivers.own.states['drill-analysis'](b);},'rev-toolbar','rev-toolbar'],
+  ['tactics',async b=>{await b.open();await D.states['tactics'](b);},'tactics-row','tactics-row'],
+  ['strategy',async b=>{await b.open();await D.states['tactics'](b);await b.tapText(/^Strategy$/);await b.settle(600);},'strat-next','tactics-row'],
+  ['lesson',async b=>{await b.open();await D.states['demo-m4'](b);},'lesson-icon-row','lesson-icon-row'],
+];
+const READ=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&getComputedStyle(d).visibility!=='hidden').sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
+  const r1=v=>Math.round(v*10)/10;
+  const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return null;return {x:r1(r.left),t:r1(r.top),b:r1(r.bottom),w:r1(r.width),h:r1(r.height)};};
+  const q=k=>{for(const e of document.querySelectorAll('[data-ct="'+k+'"]')){const cs=getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none')continue;const r=R(e);if(r)return r;}return null;};
+  const parts={};for(const k of ['rev-toolbar','play-toolbar','pz-row','drill-row','tactics-row','strat-next','lesson-icon-row','eval-graph','strip-row','pbar-top','moves-panel'])parts[k]=q(k);
+  return {vw:innerWidth,vh:innerHeight,board:R(g),parts};};
+const tops={};
+L.run(async()=>{
+  for(const geo of GEOS){const tall=geo!=='se';
+    for(const [nm,go,marker,foot] of SCREENS){if(ONLY.length&&!ONLY.includes(nm))continue;const T=geo+' '+nm+': ';
+      const b=await L.launch({geo,name:'g990-'+geo+'-'+nm,store:{ct_pool:'3'}});let err=null,m=null;
+      try{await go(b);await b.settle(1400);m=await b.page.evaluate(READ);}catch(e){err=String(e).slice(0,160);}
+      const ok=!err&&!!m&&!!m.board&&!!m.parts[marker];
+      L.say(ok,T+'TC-R555bh-a PRECONDITION the screen was reached with its board and its '+marker+(err?' ('+err+')':''),m&&{board:m.board,marker:m.parts[marker]});
+      if(!ok){await b.browser.close();continue;}
+      const bd=m.board;tops[geo+' '+nm]=bd.t;
+      L.say(Math.abs(bd.w-m.vw)<=0.5&&Math.abs(bd.x)<=0.5,T+'TC-R555bh-b the board is the full width: '+bd.w+' of '+m.vw+' at x '+bd.x,bd);
+      if(tall)L.say(Math.abs(bd.t-TARGET)<=1,T+'TC-R555bh-c the board\'s top is '+bd.t+' (226 within 1)',bd);
+      else{const f=m.parts[foot];
+        L.say(bd.t<=TARGET+1&&!!f&&f.b<=m.vh+0.5,T+'TC-R555bh-d short screen: the top '+bd.t+' is at or above 226 and the foot row ('+foot+') ends at '+(f&&f.b)+' on the '+m.vh+' screen',{board:bd,foot:f});}
+      if(tall){const p=m.parts;
+        if(nm==='review'){L.say(!!p['eval-graph']&&!!p['strip-row']&&!!p['pbar-top']&&p['eval-graph'].b<=p['strip-row'].t+0.5&&p['strip-row'].b<=p['pbar-top'].t+0.5&&p['pbar-top'].b<=bd.t,T+'TC-R555bh-f the eval graph ('+(p['eval-graph']&&p['eval-graph'].t)+'-'+(p['eval-graph']&&p['eval-graph'].b)+', '+(p['eval-graph']&&p['eval-graph'].h)+' tall), then the move strip ('+(p['strip-row']&&p['strip-row'].t)+'), then the top player bar ('+(p['pbar-top']&&p['pbar-top'].t)+'), then the board',p);}
+        else if(nm==='review-analysis'||nm==='drill-analysis'){L.say(!!p['strip-row']&&!!p['pbar-top']&&p['strip-row'].b<=p['pbar-top'].t+0.5&&p['pbar-top'].b<=bd.t,T+'TC-R555bh-f the move strip ('+(p['strip-row']&&p['strip-row'].t)+') sits above the top player bar ('+(p['pbar-top']&&p['pbar-top'].t)+')',p);}
+        else if(nm==='play'||nm==='pass-and-play'){L.say(!!p['moves-panel']&&!!p['pbar-top']&&p['moves-panel'].b<=p['pbar-top'].t+0.5&&p['pbar-top'].b<=bd.t,T+'TC-R555bh-f the moves box ('+(p['moves-panel']&&p['moves-panel'].t)+'-'+(p['moves-panel']&&p['moves-panel'].b)+') is above the top player bar ('+(p['pbar-top']&&p['pbar-top'].t)+')',p);}
+        else if(nm!=='lesson'){const f=m.parts[foot];L.say(!!f&&f.t>=bd.t+bd.h-0.5&&f.t-(bd.t+bd.h)<=12,T+'TC-R555bh-f the button row ('+foot+') sits right under the board: '+(f&&Math.round((f.t-(bd.t+bd.h))*10)/10)+' under it (12 at most)',{board:bd,row:f});}
+      }
+      L.say(b.errs.length===0,T+'TC-R555bh zero app errors',b.errs.slice(0,3));
+      await b.browser.close();}
+    if(tall&&!ONLY.length){const ts=Object.keys(tops).filter(k=>k.startsWith(geo+' ')).map(k=>tops[k]);
+      L.say(ts.length===SCREENS.length&&Math.max(...ts)-Math.min(...ts)<=1,geo+': TC-R555bh-e every screen\'s board starts at one height: '+ts.length+' of '+SCREENS.length+' screens read, tops '+ts.join(', '),tops);}
+  }
+});
