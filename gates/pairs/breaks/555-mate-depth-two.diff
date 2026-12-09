@@ -1,18 +1,21 @@
 diff --git a/chess.jsx b/chess.jsx
-index 6e43b648..dc6924e9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -2618,5 +2618,5 @@ function rtLadder0(a,ctx,V,L,w8only){
+@@ -2683,7 +2683,7 @@
+   if(w8only)return {w:'W8',t:null,RF,so,can,repPlayed};   // #554 B4 item 83: the fallback rtLadder takes when a rung's sentence fails its check
    const F=(a&&a.fx)||null;   // #555 B2: the engine fact sheet (factSheet); with it, mates and threats come from the engine and from nothing else
    // W1, from the engine: the move allows a forced mate of ANY length (its line when the line reaches it)
 -  if(F&&F.after.mate&&F.after.mate.side===Ot&&F.after.line.sans.length){const n=F.after.mate.n,L1=F.after.line;const m0=uciToMove(post,L1.ucis[0]);
 +  if(F&&F.after.mate&&F.after.mate.side===Ot&&F.after.mate.n<=2&&F.after.line.sans.length){const n=F.after.mate.n,L1=F.after.line;const m0=uciToMove(post,L1.ucis[0]);
      const pl0=!!(m0&&np&&np.move&&fxU(np.move)===L1.ucis[0]);const R0=m0?rtN(post,m0,rNum,true):'';
      if(n===1&&L1.mate&&R0)return {w:'W1',t:rtCap(so)+' '+(pl0?(you?'mate':'mates'):'could mate')+' at once: '+R0+' mate.',engine:true};
-@@ -2630,5 +2630,5 @@ function rtLadder0(a,ctx,V,L,w8only){
+     const run=(n<=FX_MATE_SAY_MAX&&L1.mate&&L1.sans.length===2*n-1)?(rtRun(L1.sans,Ot,rNum,true)+' mate'):'';   /* q3: over five, no count and no run */
+@@ -2695,7 +2695,7 @@
+         if(mm)run=rtRun([toSAN(post,rep,applyMove(post.board,rep)),toSAN(g3,rs[0],applyMove(g3.board,rs[0])),toSAN(g4,mm,applyMove(g4.board,mm))],Ot,rNum,true)+' mate';}}catch(e){}
        return {w:'W1',t:'It allows mate in two: '+(run||RN)+'.'};}}
    // W3, from the engine: the mover had a forced mate of ANY length and the move played let it go (said for an Inaccuracy too)
 -  if(F&&F.best.mate&&F.best.mate.side===M&&!(F.after.mate&&F.after.mate.side===M)&&F.best.u){const bm0=uciToMove(pre,F.best.u);if(bm0){const n=F.best.mate.n,BN0=rtN(pre,bm0,num,false);
 +  if(F&&F.best.mate&&F.best.mate.side===M&&F.best.mate.n<=2&&!(F.after.mate&&F.after.mate.side===M)&&F.best.u){const bm0=uciToMove(pre,F.best.u);if(bm0){const n=F.best.mate.n,BN0=rtN(pre,bm0,num,false);
-     return {w:'W3',t:n===1?(rtCap(V.S(M))+' missed checkmate: '+BN0+' was mate.'):(rtCap(V.S(M))+' missed a mate in '+fxN(n)+' that starts '+BN0+'.'),usedBest:fxU(a.bestMove)===F.best.u,engine:true};}}
+     return {w:'W3',t:n===1?(rtCap(V.S(M))+' missed checkmate: '+BN0+' was mate.'):(rtCap(V.S(M))+' missed '+(n>FX_MATE_SAY_MAX?'a forced mate':('a mate in '+fxN(n)))+' that starts '+BN0+'.'),usedBest:fxU(a.bestMove)===F.best.u,engine:true};}}
    // W3
+   const bm=a.bestMove;if(bm){let cb=null;try{cb=concreteRead(pre,bm);}catch(e){}const BN=rtN(pre,bm,num,false);
