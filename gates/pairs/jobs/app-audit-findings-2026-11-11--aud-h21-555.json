@@ -1,0 +1,52 @@
+{
+ "job": "app-audit-findings-2026-11-11",
+ "about": "#555 B2, AUD-H21 (his answer 'welcome' on B10-FIRST-OPEN): a first open shows a one-screen welcome asking the level (new, club, strong) that sets the computer's strength (ct_elo) and the lesson Home's NEW HERE card opens; asked once; a returning player never sees it. Graded by gate 993 (TC-R555h21, placeholder number) at kunal761, 390x844, 375x679 and 320x568 with gates/lib.js's welcome:true launch. NOT COVERED: the New to chess and strong picks' lessons (the club pick is driven).",
+ "gate": "gates/regress/993-first-open-welcome.js",
+ "checks": [
+  "TC-R555h21"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761"
+  },
+  {
+   "name": "390x844",
+   "match": "^390"
+  },
+  {
+   "name": "375x679",
+   "match": "^kunal[: ]"
+  },
+  {
+   "name": "se 320x568",
+   "match": "^se[: ]"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "asked-on-every-open",
+   "patch": "breaks/555-welcome-asked-on-every-open.diff",
+   "why": "the welcome ignores the recorded pick and comes back on every open until the player earns something",
+   "mustFailIn": [
+    "kunal761",
+    "390x844",
+    "375x679",
+    "se 320x568"
+   ]
+  },
+  {
+   "name": "club-sets-no-strength",
+   "patch": "breaks/555-welcome-club-sets-no-strength.diff",
+   "why": "I play sometimes leaves the computer at 800, so the pick does not set the strength it promises",
+   "mustFailIn": [
+    "kunal761",
+    "390x844",
+    "375x679",
+    "se 320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

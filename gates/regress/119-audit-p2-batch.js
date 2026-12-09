@@ -12,13 +12,15 @@ const L=require('../lib');
 L.run(async()=>{
   const sheet=(b)=>b.page.evaluate(()=>{const o=[...document.querySelectorAll('div')].find(d=>getComputedStyle(d).position==='fixed'&&+getComputedStyle(d).zIndex===1100);
     return o?(o.innerText||'').replace(/\s+/g,' ').trim():null;});
-  // A. the Home Style button
+  // A. the Home route to a locked style. RE-KEYED [#555 B2, AUD-H06, his answer 'one']: Home's Style chip is gone - Home has one Look and
+  // feel button and the style is chosen inside it - so the route a player who is not Pro takes from Home is Look and feel -> Style -> a Pro
+  // style (gates/drive/home.js home-style), and the sheet names that style. Before #555 it was the chip (aria-label 'Style: ...'), whose
+  // sentence named both Pro styles.
   {const b=await L.launch({geo:'kunal761',name:'aud-h05-style',store:{}});await b.open();
-   const st=b.page.locator('button[aria-label^="Style:"]').first();const has=await st.count().catch(()=>0);
-   L.say(has>0,'TC-HM-059a PRECONDITION the Home Style button is on screen for a player who is not Pro');
-   if(has){await st.click().catch(()=>{});await b.settle(600);}
+   const H=require('../drive/home');let has=true;try{await H.states['home-style'](b);await b.settle(400);}catch(e){has=false;}
+   L.say(has,'TC-HM-059a PRECONDITION from Home, Look and feel -> Style -> Playful is reachable for a player who is not Pro');
    const t=has?await sheet(b):null;
-   L.say(!!t&&/Playful and Medieval are Pro (skins|styles)\. Upgrade to use them\./.test(t),'TC-HM-059a AUD-H05 the Account sheet it opens says why: "Playful and Medieval are Pro skins" ('+(t&&t.slice(0,90))+')');
+   L.say(!!t&&/Playful is a Pro (skin|style)\. Upgrade to use Playful and Medieval\./.test(t),'TC-HM-059a AUD-H05 the Account sheet it opens from Home says why: "Playful is a Pro style" ('+(t&&t.slice(0,90))+')');
    L.say(b.errs.length===0,'TC-HM-059a zero app errors',b.errs.slice(0,3));
    await b.close();}
   // B. a locked skin in the menu's skin sheet

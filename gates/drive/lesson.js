@@ -82,7 +82,11 @@ async function closeSheet(b){await b.page.mouse.click(8,8);await b.page.waitForT
 // ---- navigation ----
 async function discover(b){await b.home();await b.tile('Discover');await b.settle(400);}
 const GROUP_RE={Openings:/^Openings$/,Gambits:/^Gambits$/,Endgames:/^Endgames$/,Tactics:/^Tactics( & strategy)?$/};
-async function group(b,name){await discover(b);await b.tapText(GROUP_RE[name],{wait:500});await b.page.evaluate(()=>window.scrollTo(0,0));await b.settle(150);}
+// #555 B2, AUD-L08 (his answer 'collapse'): a lesson list's sections start CLOSED (a 44-tall header button with a count, data-ct lib-sec,
+// aria-expanded false). Every state here opens rows by name or index, so after the group opens every closed section is opened, in page
+// order, which gives back the list exactly as it read before #555 (same rows, same order). The collapsed list itself is gate 995's.
+async function openSections(b){for(let i=0;i<20;i++){const n=await b.page.evaluate(()=>{const x=[...document.querySelectorAll('[data-ct="lib-sec"][aria-expanded="false"]')].find(e=>!e.disabled);if(!x)return 0;x.click();return 1;});if(!n)break;await b.page.waitForTimeout(60);}}
+async function group(b,name){await discover(b);await b.tapText(GROUP_RE[name],{wait:500});await openSections(b);await b.page.evaluate(()=>window.scrollTo(0,0));await b.settle(150);}
 // the lesson rows of the open list: buttons with the ♔/♚ side badge
 async function rows(b){return b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>/[♔♚]/.test((x.innerText||'').slice(0,3))&&x.getBoundingClientRect().width>200).map(x=>{const r=x.getBoundingClientRect();const name=x.querySelector('span[style*="block"]');const idea=name&&name.nextElementSibling;return {name:(name?name.innerText:x.innerText).split('\n')[0].trim(),y:Math.round(r.top),h:Math.round(r.height),w:Math.round(r.width),nameSW:name?name.scrollWidth:0,nameCW:name?name.clientWidth:0,ideaSW:idea?idea.scrollWidth:0,ideaCW:idea?idea.clientWidth:0};}));}
 // open a lesson row by name (RegExp) or index in the open list; leaves the intro card up and HELD (touched)
@@ -269,5 +273,5 @@ S['kg-practice-m0']=async(b)=>{await S['kg-demo-end'](b);await tapBtn(b,/^(✋ N
 S['k11-demo-end']=async(b)=>{await S['kg-demo-end'](b);};
 S['k11-practice']=async(b)=>{await S['kg-practice-m0'](b);};
 
-module.exports={states:S,tapBtn,hasBtn,btnRects,textRect,scrollers,rows,noteText,demoPly,playBtnLabel,inLesson,closeSheet,openLesson,openRow,group,startDemoPaused,fwd,toEnd,lineSquares,playLine,lessonSide,NOTE,
+module.exports={openSections,states:S,tapBtn,hasBtn,btnRects,textRect,scrollers,rows,noteText,demoPly,playBtnLabel,inLesson,closeSheet,openLesson,openRow,group,startDemoPaused,fwd,toEnd,lineSquares,playLine,lessonSide,NOTE,
   notes:'Discover -> group tile -> lesson row (intro card held by touching it) -> Got it -> pause at once -> Back/Forward a move by aria-label; ply read from the note box; practice moves are piece-tap then target-tap, the app replies after 420 ms; the line squares of any lesson come from the demo highlights (lineSquares).'};

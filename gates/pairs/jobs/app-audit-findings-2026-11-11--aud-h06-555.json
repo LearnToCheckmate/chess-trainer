@@ -1,0 +1,52 @@
+{
+ "job": "app-audit-findings-2026-11-11",
+ "about": "#555 B2, AUD-H06 (his answer 'one' on B10-STYLE-BUTTON): Home has ONE Look and feel button; the Style chip that cycled the skin blind is gone and the style is chosen inside Look and feel. Graded by gate 990 (TC-R555h06, placeholder number) at kunal761, 390x844, 375x679 and 320x568. NOT COVERED: the Pro skin switch inside the Style sheet (gates 92 and 119).",
+ "gate": "gates/regress/990-home-one-look-and-feel-button.js",
+ "checks": [
+  "TC-R555h06"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761"
+  },
+  {
+   "name": "390x844",
+   "match": "^390"
+  },
+  {
+   "name": "375x679",
+   "match": "^kunal[: ]"
+  },
+  {
+   "name": "se 320x568",
+   "match": "^se[: ]"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-style-chip-comes-back",
+   "patch": "breaks/555-home-style-chip-comes-back.diff",
+   "why": "a second appearance button, the Style chip that cycles the skin blind, is back on Home beside Look and feel (the audit's finding)",
+   "mustFailIn": [
+    "kunal761",
+    "390x844",
+    "375x679",
+    "se 320x568"
+   ]
+  },
+  {
+   "name": "look-and-feel-opens-nothing",
+   "patch": "breaks/555-home-look-button-opens-nothing.diff",
+   "why": "the one Look and feel button is there but a tap opens nothing, so neither colours nor the style can be chosen from Home",
+   "mustFailIn": [
+    "kunal761",
+    "390x844",
+    "375x679",
+    "se 320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

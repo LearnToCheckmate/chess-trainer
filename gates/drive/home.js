@@ -108,7 +108,9 @@ S['home-style']=async(b)=>{await S['home-look'](b);const ok=await b.page.evaluat
   if(!ok)throw new Error('home-style: no Style row on the Look and feel sheet');await b.page.waitForTimeout(600);await b.page.locator('button',{hasText:'Bright, rounded and friendly'}).first().click();await b.page.waitForTimeout(600);};
 S['discover']=async(b)=>{await fresh(b);await b.tile('Discover');await b.settle(500);await scrollTo(b,'top');};
 S['discover-menu']=async(b)=>{await S['discover'](b);await tapBtn(b,/^☰$/,600);};
-const group=(re)=>async(b)=>{await S['discover'](b);await tapBtn(b,re,700);await scrollTo(b,'top');};
+// #555 AUD-L08: the list's sections start closed; they are opened here (as drive/lesson.js group does) so these states read the whole list
+const openSecs=async(b)=>{for(let i=0;i<20;i++){const n=await b.page.evaluate(()=>{const x=[...document.querySelectorAll('[data-ct="lib-sec"][aria-expanded="false"]')].find(e=>!e.disabled);if(!x)return 0;x.click();return 1;});if(!n)break;await b.page.waitForTimeout(60);}};
+const group=(re)=>async(b)=>{await S['discover'](b);await tapBtn(b,re,700);await openSecs(b);await scrollTo(b,'top');};
 /* #550 a22: the Classic and Medieval skins draw the Discover icons as SVG, so a tile's text may not start with its emoji */
 S['discover-openings']=group(/^(?:🚀 )?Openings \d/);
 S['discover-openings-end']=async(b)=>{await S['discover-openings'](b);await scrollTo(b,'end');};

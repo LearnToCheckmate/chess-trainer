@@ -1,0 +1,52 @@
+{
+ "job": "app-audit-findings-2026-11-11",
+ "about": "#555 B2, AUD-L16 (his answer 'road' on B10-PUZZLES-HOME): the scenic road is kept and Free play and Online puzzles are two chips side by side under Start training, on the first screen. Graded by gate 991 (TC-R555l16, placeholder number) at kunal761, 390x844, 375x679 and 320x568. NOT COVERED: the sideways roadmap (the rail layout), which keeps the same card.",
+ "gate": "gates/regress/991-puzzles-home-free-play-and-online-under-start.js",
+ "checks": [
+  "TC-R555l16"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761"
+  },
+  {
+   "name": "390x844",
+   "match": "^390"
+  },
+  {
+   "name": "375x679",
+   "match": "^kunal[: ]"
+  },
+  {
+   "name": "se 320x568",
+   "match": "^se[: ]"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-chips-stack",
+   "patch": "breaks/555-puzzles-modes-stacked.diff",
+   "why": "the two chips stack one under the other instead of side by side, so the card grows and the pair is no longer one row",
+   "mustFailIn": [
+    "kunal761",
+    "390x844",
+    "375x679",
+    "se 320x568"
+   ]
+  },
+  {
+   "name": "online-opens-free-play",
+   "patch": "breaks/555-puzzles-online-chip-opens-free-play.diff",
+   "why": "the Online puzzles chip opens Free play instead of the Lichess view",
+   "mustFailIn": [
+    "kunal761",
+    "390x844",
+    "375x679",
+    "se 320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

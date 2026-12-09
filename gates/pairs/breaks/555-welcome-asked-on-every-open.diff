@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6180,7 +6180,7 @@
+      progress, no lesson learned or practised, no demo watched) - read from the store at mount, so a returning player never sees it, not
+      even for a frame while the progress loads. The pick writes ct_welcome (new / club / strong, or 'skip'), sets the computer's strength
+      (ct_elo) and the lesson Home's NEW HERE card opens (ct_firstlesson). */
+-  const [welcomeOn,setWelcomeOn]=useState(()=>{try{if(localStorage.getItem('ct_welcome'))return false;
++  const [welcomeOn,setWelcomeOn]=useState(()=>{try{
+     for(const k of ['chesstrainer.progress.v1','ct_train','ct_demodone','ct_mymistakes','ct_mybrilliancies','ct_lastlesson']){const v=localStorage.getItem(k);if(v&&v!=='{}'&&v!=='[]'&&v!=='0')return false;}
+     const lp=localStorage.getItem('ct_learnprog');if(lp&&lp!=='{}')return false;return true;}catch(e){return false;}});
+   const [firstLesson,setFirstLesson]=useState(()=>{try{const v=localStorage.getItem('ct_firstlesson');return v!=null&&v!==''?parseInt(v):null;}catch(e){return null;}});
