@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11671,8 +11671,8 @@
-       const tr=el.querySelector('[data-ct="pz-count-tier"]');if(tr){const lh=(x)=>{const c2=getComputedStyle(x);const v=parseFloat(c2.lineHeight);return isNaN(v)?parseFloat(c2.fontSize)*1.18:v;};
-         const one=lh(tx)+2*lh(tr)>TOP_SZ+0.5;if(one!==pzTierOne)setPzTierOne(one);}}catch(e){}
+@@ -11700,8 +11700,8 @@
+       const v=pick?' \u25be':'';const L=[el.getAttribute('data-full')+v,N+' of '+M+v,N+'/'+M+v,N+'/'+M];let k=L.findIndex(t=>W(t)<=avail);if(k<0)k=3;
+       if(k!==drCntLvl)setDrCntLvl(k);}catch(e){}
    });
 -  const pzCountOf=()=>{const _t=pzTrainTierRef.current!=null?PZ_TIERS[pzTrainTierRef.current]:null;const first=_t?_t.start:0;return {N:puzIdx-first+1,M:_t?(_t.end-_t.start):PZ.length,atFirst:puzIdx<=first};};
 -  const pzGoPrev=()=>{if(pzCountOf().atFirst)return;loadPuzzle(puzIdx-1);};
