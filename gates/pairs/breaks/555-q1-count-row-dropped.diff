@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 27dcd96..8f38bea 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14188,7 +14188,7 @@ function AppMain(){
+              MEASURED, not written here: gates/regress/11-lesson.js TC-LS-058 lays out every lesson and variation note in this box's own
+              font and width and pins the count (at #550: 67 of 2262 do not fit at 375x761, 119 at 320x568; the figure this comment used to
+              carry, 18 of 734, was #366's library). */
+-          (lessonShort?(<>{_lessonTop}{_lessonCountRow(44)}{_lessonNote}</>):_lessonNote) /* #555 q1 final: the text box sits above the board again on an upright phone, under the two rows */
++          (lessonShort?(<>{_lessonTop}{_lessonNote}</>):_lessonNote) /* #555 q1 final: the text box sits above the board again on an upright phone, under the two rows */
+         )}
+         {noteOpen&&(<div data-ct="lesson-note-sheet" onClick={()=>setNoteOpen(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:560,background:'#1c2130',borderRadius:'16px 16px 0 0',padding:'14px 16px calc(16px + env(safe-area-inset-bottom,0px))',boxShadow:'0 -8px 40px rgba(0,0,0,.6)',maxHeight:'70vh',overflowY:'auto',fontSize:16,lineHeight:1.45,color:'rgba(255,255,255,.92)',textAlign:'left'}}>
+           {learnPhase==='demo'&&demoPly>0&&<div style={{fontWeight:800,color:'#f0b429',marginBottom:6}}>{Math.ceil(demoPly/2)}{demoPly%2===1?'.':'…'} {learnLine[demoPly-1]}</div>}

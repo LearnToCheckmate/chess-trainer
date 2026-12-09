@@ -1,0 +1,21 @@
+{
+ "job": "lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18",
+ "about": "#555 B2, his q1 final answer (run-answers build__1796689671409-q1-answer-final-tue-8-dec, Desk question 149 A): on an upright phone the lesson is the top row (Close and the name), the Lesson N of M row as its own row, the text box at six lines (three at least, where the screen is short), the board, the moves line, the room left over and the icon row at the foot; sideways as main. Graded by gate 997 (a PLACEHOLDER number: when the run assigns the number, rename the gate and this file's gate path together) at kunal761 and 320x568, one geometry per situation (CT_G997_GEOS). Gate 300 (TC-R541, re-keyed to the Lesson row) keeps its own pairs file for the row's buttons. NOT COVERED: a group's last lesson, a tablet held upright beyond the run's look, iOS Safari itself.",
+ "gate": "gates/regress/997-lesson-text-box-above-the-board.js",
+ "env": {},
+ "checks": ["TC-R555q1"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "env": {"CT_G997_GEOS": "kunal761"}},
+  {"name": "se 320x568", "env": {"CT_G997_GEOS": "se"}}
+ ],
+ "breaks": [
+  {"name": "text-box-stays-three-lines", "patch": "breaks/555-q1-text-box-stays-three-lines.diff",
+   "why": "the text box never grows past today's three lines, so at his phone it is 75 and the board sits 57 higher than his 'about 229', with the room left over under the moves line", "mustFailIn": ["kunal761"]},
+  {"name": "count-row-dropped", "patch": "breaks/555-q1-count-row-dropped.diff",
+   "why": "the Lesson N of M row is not drawn: the top row, then the text box straight under it", "mustFailIn": ["kunal761", "se 320x568"]},
+  {"name": "box-follows-the-note-length", "patch": "breaks/555-q1-box-follows-the-note-length.diff",
+   "why": "the box takes the note's own length (three to six lines) instead of the screen's room, so the board under it moves between plies and phases", "mustFailIn": ["kunal761"]}
+ ],
+ "timeoutSec": 1500
+}

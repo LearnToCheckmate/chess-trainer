@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 27dcd96..bcb6d5d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7762,7 +7762,7 @@ function AppMain(){
+       if(boardPx<(sqBoard0Ref.current||0)-0.5){if(noteL>3)setNoteL(noteL-1);return;}
+       const kids=[...pn.children];const pr=pn.getBoundingClientRect();const used=kids.length?Math.max(...kids.map(k=>k.getBoundingClientRect().bottom)):pr.top;
+       const S=Math.floor(pr.bottom-used-1)+(noteL-3)*lh;
+-      const L=Math.max(3,Math.min(6,3+Math.floor(S/lh)));if(L!==noteL)setNoteL(L);}catch(e){}
++      const L=Math.max(3,Math.min(3,3+Math.floor(S/lh)));if(L!==noteL)setNoteL(L);}catch(e){}
+   });
+   /* #550 answer a21 (Kunal on the Desk, B10-Q21: "Option B: the move list under the board"; jobs/a-streamlined-board-view-like-chesscoms-2026-11-11,
+      mockup claude/agents/shots/550-65-mock-B-375x761.png): THE STREAMLINED REVIEW on a phone - a header (back, Game Review, more), the eval
