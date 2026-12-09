@@ -81,7 +81,7 @@ const STATES=[
   ['lesson-demo',b=>D.states['demo-m4'](b),['move','play']],
   ['lesson-playing',playing,['move','play']],
   ['lesson-end',b=>D.states['demo-end'](b),['move']],
-  ['lesson-complete',b=>D.states['practice-complete'](b),['item']],
+  ['lesson-complete',b=>D.states['practice-complete-closed'](b)/* #555 AUD-L12: the finish card closed */,['item']],
   ['review-moves',b=>R.states['moves-ply10'](b),['move']],
   ['review-sheet',sheet,['move','play'],['kunal761']],
   ['review-desk',b=>R.states['moves-ply10'](b),['move','play'],['desk']],

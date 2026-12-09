@@ -76,7 +76,7 @@ const ROWS=[
   ['lesson-demo-short',b=>D.states['demo-m4'](b),[["Now I'll try it"],['Back a move'],['Play or pause'],['Forward a move'],['More for this lesson']],{step:['Back a move','Forward a move'],primary:["Now I'll try it"]},null,'se','[data-ct="lesson-icon-row"]'],
   ['lesson-top',b=>D.states['demo-m4'](b),[['Close lesson']],{},null,null,'[data-ct="lesson-top"]'],
   ['lesson-practice',b=>D.states['practice-wrong'](b),[['Flip board'],['Hints'],['Try again'],['Analyze this line'],['More for this lesson']],{},null,null,'[data-ct="lesson-icon-row"]'],
-  ['lesson-complete',b=>D.states['practice-complete'](b),[['Flip board'],['Hints'],['Next lesson*'],['Analyze this line'],['More for this lesson']],{nav:['Next lesson*']},null,null,'[data-ct="lesson-icon-row"]'],
+  ['lesson-complete',b=>D.states['practice-complete-closed'](b)/* #555 AUD-L12: the finish card closed, its X gives the footer row back */,[['Flip board'],['Hints'],['Next lesson*'],['Analyze this line'],['More for this lesson']],{nav:['Next lesson*']},null,null,'[data-ct="lesson-icon-row"]'],
   // RE-KEYED [#555 B2, his q1 final answer (run-answers build__1796689671409-q1-answer-final-tue-8-dec)]: the q17 merge is undone - Lesson N of M
   // and its two triangles are their OWN ROW under the top row on every upright phone, so the row is read inside [data-ct="lesson-count-row"]
   // again (as on main, where it was kunal761 only), at both phones. WAS (q17): inside [data-ct="lesson-top"].

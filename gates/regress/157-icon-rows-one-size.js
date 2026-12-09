@@ -136,7 +136,7 @@ const ROWS={
       ['More','[data-ct="lesson-icon-row"] button[aria-label="More for this lesson"]','only']]},
   lessonfoot:{tol:1,enter:b=>LS.states['practice-m0'](b),members:[['Flip','[data-ct="lesson-icon-row"] button[aria-label="Flip board"]','only'],['Hints','[data-ct="lesson-icon-row"] button[aria-label="Hints"]','only'],
     ['Try again','[data-ct="lesson-icon-row"] button[aria-label="Try again"]','only'],['Analyze','[data-ct="lesson-icon-row"] button[aria-label="Analyze this line"]','only'],['More','[data-ct="lesson-icon-row"] button[aria-label="More for this lesson"]','only']]},
-  lessondone:{tol:1,enter:b=>LS.states['practice-complete'](b),members:[['Flip','[data-ct="lesson-icon-row"] button[aria-label="Flip board"]','only'],['Hints','[data-ct="lesson-icon-row"] button[aria-label="Hints"]','only'],
+  lessondone:{tol:1,enter:b=>LS.states['practice-complete-closed'](b)/* #555 AUD-L12: the finish card closed, so the footer row is the one read */,members:[['Flip','[data-ct="lesson-icon-row"] button[aria-label="Flip board"]','only'],['Hints','[data-ct="lesson-icon-row"] button[aria-label="Hints"]','only'],
     ['Next','[data-ct="lesson-icon-row"] button[aria-label^="Next lesson:"]','only'],['More','[data-ct="lesson-icon-row"] button[aria-label="More for this lesson"]','only']]},
   // a clean run with Hints on offers '✓ Bank it' in the same slot (gate 111 TC-R191d's route: practice, Hints on at move 0, the Italian line)
   lessonbank:{tol:1,store:{ct_pool:'3'},enter:async b=>{await LS.states['practice-m0'](b);await LS.tapBtn(b,/^Hints$/,400);

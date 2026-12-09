@@ -1569,6 +1569,9 @@ L.run(async()=>{
    L.say(!!nx&&nx.sw<=nx.cw+0.5,geo+': TC-LS-036 and its label is not cut - the name is shown only where the slot measures wide enough for it',nx);
    const want=nx?nx.a.replace(/^Next lesson: /,''):null;
    // [#547 antagonist A] with Next in the slot, practising the same line again must still have a route: the lesson's ⋯ sheet
+   /* #555 B2, AUD-L12 (his answer 'card'): at Complete! a finish card now covers the lower panel, the footer's ⋯ under it; its X gives the
+      footer back (gate 994 asserts the card, its Practice again and its X). Closed first, so this reads the ⋯ sheet as before. */
+   await b.page.locator('[data-ct="lesson-finish-close"]').first().click({timeout:3000}).catch(()=>{});await b.settle(300);
    await b.page.locator('button[aria-label="More for this lesson"]').first().click().catch(()=>{});   /* #550 FMT-A-05: one ⋯ */await b.settle(400);
    const pa=await b.rect('[data-ct="learn-practice-again"]');
    L.say(!!pa,geo+': TC-LS-036 the ⋯ sheet offers "Practise this line again", so Next taking the slot does not remove the replay',pa&&{text:pa.text});
