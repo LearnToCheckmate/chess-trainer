@@ -1,8 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
-index 09d0da17..737577bf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11656,8 +11656,8 @@ function AppMain(){
+@@ -11671,8 +11671,8 @@
        const tr=el.querySelector('[data-ct="pz-count-tier"]');if(tr){const lh=(x)=>{const c2=getComputedStyle(x);const v=parseFloat(c2.lineHeight);return isNaN(v)?parseFloat(c2.fontSize)*1.18:v;};
          const one=lh(tx)+2*lh(tr)>TOP_SZ+0.5;if(one!==pzTierOne)setPzTierOne(one);}}catch(e){}
    });
@@ -11,5 +10,5 @@ index 09d0da17..737577bf 100644
 +  const pzCountOf=()=>{const _t=pzTrainTierRef.current!=null?PZ_TIERS[pzTrainTierRef.current]:null;const first=_t?_t.start:0;return {N:puzIdx-first+1,M:_t?(_t.end-_t.start):PZ.length,atFirst:false,first,last:_t?_t.end-1:PZ.length-1};};/* BREAK: Previous never off */
 +  const pzGoPrev=()=>{const c=pzCountOf();loadPuzzle(puzIdx<=c.first?c.last:puzIdx-1);};/* BREAK: from the first it wraps to the last */
    const pzGoNext=()=>{if(pzTrainTierRef.current!=null)loadPuzzle(pzNextInTier(pzSolvedRef.current,pzTrainTierRef.current,puzIdx+1));else loadPuzzle(puzIdx+1);};
-   const pzStepBy=(d)=>{const H=pzHistRef.current;const cur=pzAtRef.current==null?H.length-1:pzAtRef.current;pzStepTo(cur+d);};
-   // #338: keep pzStackH in step with the text above / controls below the puzzle board. Their widths do NOT depend on the board, so this cannot feed back into itself.
+   /* #555 B2 (jobs/tap-the-puzzle-count-to-type-a-puzzle-number-2026-12-04, his ask of 2 Dec): A TAP ON 'Puzzle N of M' OPENS A NUMBER BOX WITH GO.
+      1 to M goes to that puzzle (in tier training N and M count the tier, as the count does; in free play, the whole pack); anything else is
