@@ -23,9 +23,9 @@
 // CONTROL-RECORD: a23b75a2 2026-12-01 total=9 red=3 scope=trial:03c138b7b745 how=#554 TC-R544f (found by gate 20 TC-R12b): THE TREE BEFORE THE FIX (22f1075a's chess.jsx: a stored ct_graphsize won over a synced ct_evalgraph '0'; the gate as run is a23b75a2) - all three TC-R544f lines red (full+0 drew 64, half+0 drew 32, none+1 drew 0); a..e and zero errors green. The fix 9/0 (src c238e1ec7dc5)
 // CONTROL-RECORD: d76455f2 2026-12-03 total=18 red=2 scope=trial:8f3f34822aa8 how=#554 B2 q19 C, Half's formula made equal to Full (max(16,min(84,room-8))) on f4cfdbf8's chess.jsx, trial #990 - TC-R544b red at 390x844 (room 93: half 84 of 84, 100%), kunal761 unmoved (17 vs 16-17 inside its 1px); the re-key 18/0 on 47c224e35e5c
 const L=require('../lib');const R=require('../drive/review');const M=require('../drive/menu');
-const gh=(b)=>b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-graph-band"] [data-ct="eval-graph"] svg');return s?Math.round(s.getBoundingClientRect().height):0;});
-// the graph's room: the eval-graph box inside rev-graph-band (revBandH - revBandOff); 0 when no box is drawn
-const room=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-graph-band"] [data-ct="eval-graph"]');return e?Math.round(e.getBoundingClientRect().height):0;});
+const gh=(b)=>b.page.evaluate(()=>{const s=(document.querySelector('[data-ct="rev-graph-top"] [data-ct="eval-graph"] svg')||document.querySelector('[data-ct="rev-graph-band"] [data-ct="eval-graph"] svg'));return s?Math.round(s.getBoundingClientRect().height):0;});
+// the graph's room: the eval-graph box inside rev-graph-band (revBandH - revBandOff); 0 when no box is drawn. RE-KEYED [#555 B2, jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09]: on a tall phone the graph is under the top row (rev-graph-top, the room that puts the board at 226), read there first; the band is kept for the short phones
+const room=(b)=>b.page.evaluate(()=>{const e=(document.querySelector('[data-ct="rev-graph-top"] [data-ct="eval-graph"]')||document.querySelector('[data-ct="rev-graph-band"] [data-ct="eval-graph"]'));return e?Math.round(e.getBoundingClientRect().height):0;});
 const ROOMY=48,SLIM=24;
 L.run(async()=>{
   const H={};

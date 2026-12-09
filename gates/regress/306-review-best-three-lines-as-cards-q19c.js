@@ -32,16 +32,20 @@
 // CONTROL-RECORD: 6bc9f079 2026-12-08 total=27 red=6 scope=trial:9cc262c5ddb0 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/review-shows-the-best-three-lines-and-their-ideas-as-line-cards-2026-12-01--554.json, run at base 3bd69f73; the real tree bundle aed2cba0426c passed every checked line): break the-arrows-carry-no-number, the three arrows are drawn without their rank - red: TC-R538c
 // CONTROL-RECORD: 6bc9f079 2026-12-08 total=27 red=2 scope=trial:fd9e393d14a6 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/review-shows-the-best-three-lines-and-their-ideas-as-line-cards-2026-12-01--554.json, run at base 3bd69f73; the real tree bundle aed2cba0426c passed every checked line): break the-line-never-reaches-the-board, a tap selects the card and steps its note, but the board never shows the line - red: TC-R538e
 const L=require('../lib');const R=require('../drive/review');
-const BOARD={kunal761:{w:375,top:118},se:{w:320,top:58}};
+// RE-KEYED [#555 B2, jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09, his pick docs/run-answers
+// build__1796689671409-q18-answer: "the engine lines card showing as many lines as fit above the buttons (2 at kunal761; the third is reached in
+// the card as it is reached today)"]: at 375x761 the board is at 226 (225.5 read), the cards sit under the BOTTOM PLAYER BAR, two whole in view
+// at 21 to 27 tall above the buttons and the third under them in the band (it scrolls); 320x568 is unchanged (58, the 44 row side by side).
+const BOARD={kunal761:{w:375,top:225.5},se:{w:320,top:58}};
 const read=(b)=>b.page.evaluate(()=>{
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];const r=g&&g.getBoundingClientRect();
   const pos=g?[...g.children].slice(0,64).map(k=>{const im=k.querySelector('img');return im?(im.getAttribute('src')||'').slice(-24):'.';}).join('|'):null;
   const R=(e)=>{if(!e)return null;const q=e.getBoundingClientRect();return {t:Math.round(q.top),b:Math.round(q.bottom),l:Math.round(q.left),r:Math.round(q.right),h:Math.round(q.height)};};
-  const strip=R(document.querySelector('[data-ct="strip-row"]')),tb=R(document.querySelector('[data-ct="rev-toolbar"]'));
+  const strip=R(document.querySelector('[data-ct="strip-row"]')),pb=R(document.querySelector('[data-ct="pbar-bottom"]')),tb=R(document.querySelector('[data-ct="rev-toolbar"]'));
   const cards=[...document.querySelectorAll('[data-ct="rev-line-card"]')].map(c=>({rank:c.getAttribute('data-rank'),on:c.getAttribute('data-on')==='1',first:((c.querySelector('[data-ct="rev-line-first"]')||{}).innerText||'').trim(),
     score:((c.querySelector('[data-ct="rev-line-score"]')||{}).innerText||'').trim(),idea:((c.querySelector('[data-ct="rev-line-idea"]')||{}).innerText||'').trim(),box:R(c)}));
   const band=document.querySelector('[data-ct="rev-compact"]');const sheet=document.querySelector('[data-ct="rev-grade-sheet"]');
-  return {board:r?{w:+r.width.toFixed(1),top:+r.top.toFixed(1)}:null,pos,cards,strip,tb,vw:innerWidth,vh:innerHeight,
+  return {board:r?{w:+r.width.toFixed(1),top:+r.top.toFixed(1)}:null,pos,cards,strip,pb,tb,vw:innerWidth,vh:innerHeight,
     arrows:[...document.querySelectorAll('[data-arrow-n]')].map(a=>a.getAttribute('data-arrow-n')).sort().join(','),state:(document.querySelector('[data-ct="rev-lines"]')||{getAttribute:()=>null}).getAttribute('data-state'),
     gradeInBand:!!(band&&(band.querySelector('[data-ct="rev-move-line"]')||band.querySelector('[data-ct="rev-why"]'))),
     sheet:sheet?{grade:!!sheet.querySelector('[data-ct="rev-move-line"]'),why:((sheet.querySelector('[data-ct="rev-why-txt"]')||{}).innerText||'').trim().slice(0,80)}:null,
@@ -55,11 +59,11 @@ L.run(async()=>{
     const side=geo==='se';const boards=[];
     for(const ply of [0,7,18]){let r=null;try{await R.goPly(b,ply);await b.settle(600);r=await waitReady(b);}catch(e){L.note(geo+' ply '+ply+': '+String(e).slice(0,100));}
       r=r||{cards:[]};boards.push(r);const t='TC-R538a '+geo+' ply '+ply+': ';
-      const inView=(c)=>!!c.box&&!!r.strip&&!!r.tb&&c.box.t>=r.strip.b-0.5&&c.box.b<=r.tb.t+0.5&&c.box.l>=-0.5&&c.box.r<=r.vw+0.5;
-      const shape=(c)=>side?c.box.h===44:c.box.h===27;
+      const inView=(c,k)=>!!c.box&&!!r.tb&&(side?(!!r.strip&&c.box.t>=r.strip.b-0.5&&c.box.b<=r.tb.t+0.5):(!!r.pb&&c.box.t>=r.pb.b-0.5&&(k===2||c.box.b<=r.tb.t+0.5)))&&c.box.l>=-0.5&&c.box.r<=r.vw+0.5;
+      const shape=(c)=>side?c.box.h===44:(c.box.h>=21&&c.box.h<=27);
       const row=side?(r.cards.length===3&&r.cards.every(c=>Math.abs(c.box.t-r.cards[0].box.t)<1)):(r.cards.length===3&&r.cards[1].box.t>=r.cards[0].box.b&&r.cards[2].box.t>=r.cards[1].box.b);
       L.say(ok&&r.cards.length===3&&r.cards.every((c,k)=>c.rank===String(k+1)&&c.first.length>=2&&/^(?:[+-]?\d+\.\d|-?M\d+|1-0|0-1)$/.test(c.score))&&r.cards.every(inView)&&r.cards.every(shape)&&row&&!r.gradeInBand,
-        t+'three short cards ranked 1-3, a first move and a score each, all three in view under the strip and above the buttons ('+(side?'side by side, 44 tall':'stacked, 27 tall')+'), no grade row or explanation in the band ('+r.cards.map(c=>c.rank+' '+c.first+' '+c.score+' @'+(c.box&&c.box.t)+'-'+(c.box&&c.box.b)).join(' | ')+'; strip ends '+(r.strip&&r.strip.b)+', buttons start '+(r.tb&&r.tb.t)+')',{cards:r.cards,gradeInBand:r.gradeInBand});
+        t+'three short cards ranked 1-3, a first move and a score each, '+(side?'all three in view under the strip and above the buttons (side by side, 44 tall)':'under the bottom player bar, the first two in view above the buttons and the third in the band under them (stacked, 21 to 27 tall)')+', no grade row or explanation in the band ('+r.cards.map(c=>c.rank+' '+c.first+' '+c.score+' @'+(c.box&&c.box.t)+'-'+(c.box&&c.box.b)).join(' | ')+'; strip ends '+(r.strip&&r.strip.b)+', buttons start '+(r.tb&&r.tb.t)+')',{cards:r.cards,gradeInBand:r.gradeInBand});
       L.say(r.arrows==='1,2,3','TC-R538c '+geo+' ply '+ply+': the board shows the three first moves as numbered arrows ('+(r.arrows||'none')+')');
     }
     L.say(boards.length===3&&boards.every(r=>boardOk(r,geo)),'TC-R538d '+geo+': the board is untouched at every position - '+BOARD[geo].w+' wide at '+BOARD[geo].top+', the tree before\'s figures ('+boards.map(r=>r.board&&(r.board.w+'@'+r.board.top)).join(', ')+')');
