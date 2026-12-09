@@ -9,7 +9,7 @@
 //      and Skip for now, each at least 44 tall and wholly inside the screen, and nothing on it scrolls (one screen)
 //   b  'I play sometimes' closes it, sets the computer's strength to 1200 (ct_elo) and records the pick (ct_welcome club); Home's NEW HERE
 //      card then opens the Queen's Gambit, the club player's first lesson
-//   c  after that pick a reload shows no welcome (it is asked once)
+//   c  after that pick a reload shows no welcome (it is asked once) - read BEFORE any lesson is opened, which would hide it anyway
 //   d  Skip for now closes it, records 'skip' and leaves the strength at the app's default (800)
 //   e  a RETURNING player (puzzle progress in the store, no ct_welcome - everyone who opened the app before #555) never sees it
 // CONTROL-RECORD: cfbd31b1 2026-12-09 total=37 red=24 scope=trial:00bbd4aee66e how=#555 B2, THE TREE BEFORE (c82411db's chess.jsx): no welcome on a first open - a (x3), b (x2) and d red at all four phones; c and e green (no welcome is trivially absent after a reload and for a returning player)
@@ -32,10 +32,11 @@ L.run(async()=>{
       if(found[1]){await b.page.locator('[data-ct="welcome"] button',{hasText:'I play sometimes'}).click();await b.settle(600);}
       const m2=await read(b);const elo=await ls(b,'ct_elo'),wk=await ls(b,'ct_welcome');
       L.say(!m2.up&&elo==='1200'&&wk==='club',geo+': TC-R555h21b I play sometimes closes it, sets the strength to 1200 and records club (ct_elo '+elo+', ct_welcome '+wk+')',{up:m2.up,elo,wk});
-      let lesson=null;try{const nh=b.page.locator('button',{hasText:/^NEW HERE/i}).first();await nh.click();await b.settle(1500);lesson=await b.page.evaluate(()=>(document.body.innerText||'').replace(/\s+/g,' '));}catch(e){lesson='ERR '+String(e).slice(0,100);}
-      L.say(!!lesson&&/Queen.s Gambit/.test(lesson)&&!/Italian Game/.test(lesson.slice(0,400)),geo+': TC-R555h21b Home\'s NEW HERE then opens the Queen\'s Gambit, the club player\'s first lesson',{lesson:lesson&&lesson.slice(0,120)});
+      /* the reload comes BEFORE NEW HERE is tapped: opening a lesson writes ct_lastlesson, which alone would hide the welcome, so a reload after it could not tell 'asked once' from 'the player now has a lesson' (pairs break asked-on-every-open came out BLIND that way) */
       await b.page.reload();await b.settle(1200);const m3=await read(b);
       L.say(!m3.up,geo+': TC-R555h21c after a pick a reload shows no welcome',{up:m3.up});
+      let lesson=null;try{const nh=b.page.locator('button',{hasText:/^NEW HERE/i}).first();await nh.click();await b.settle(1500);lesson=await b.page.evaluate(()=>(document.body.innerText||'').replace(/\s+/g,' '));}catch(e){lesson='ERR '+String(e).slice(0,100);}
+      L.say(!!lesson&&/Queen.s Gambit/.test(lesson)&&!/Italian Game/.test(lesson.slice(0,400)),geo+': TC-R555h21b Home\'s NEW HERE then opens the Queen\'s Gambit, the club player\'s first lesson',{lesson:lesson&&lesson.slice(0,120)});
       L.say(b.errs.length===0,geo+': TC-R555h21 zero app errors (pick)',b.errs.slice(0,3));await b.close();}
     {const b=await L.launch({geo,name:'g993s-'+geo,welcome:true});await b.open();await b.settle(800);const m=await read(b);
       if(m.up){await b.page.locator('[data-ct="welcome"] button',{hasText:'Skip for now'}).click();await b.settle(500);}
