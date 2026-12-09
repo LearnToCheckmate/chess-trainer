@@ -145,6 +145,18 @@ async function navTap(b,title){const v=b.page.locator('button[title="'+title+'"]
 // upright phone now) calls keepGradeOpen(true) once; goPly and startReview then leave that sheet up after they land. Off by default, so a gate
 // measuring the band, the graph or the strip sees the screen as a player does.
 let _keepGrade=false;function keepGradeOpen(on){_keepGrade=on!==false;}
+// #555 B2 seat 4 [the run's landing blocker; c892eb83, gate 951 TC-951e]: the app now CLOSES the grade sheet whenever Review shows its summary
+// (it used to outlive its screen and sit over the summary). A gate that seeds ct_revgrade '1' to read the sheet at every graded move therefore
+// lost it on every summary -> moves trip (gate 20: 302/43 at c892eb83, 345/0 at a9ac4366). REOPEN_AFTER_SUMMARY is a page init script that does
+// what the player does: if the sheet was open when the summary came up, it taps the why chip once on the way back, as soon as the chip is
+// shown (it is hidden at the start position, where there is nothing to grade). A sheet the gate closes itself stays closed. Pass it to
+// b.page.addInitScript before b.open().
+const REOPEN_AFTER_SUMMARY=()=>{try{let want=localStorage.getItem('ct_revgrade')==='1',pend=false;
+  setInterval(()=>{try{const sum=document.querySelector('[data-ct="rev-summary"]');const c=document.querySelector('[data-ct="rev-why-chip"]');
+    if(sum){if(!pend)pend=want;return;}
+    if(!c)return;const open=c.getAttribute('aria-expanded')==='true';
+    if(pend){if(open){pend=false;return;}const st=getComputedStyle(c);if(st.visibility!=='hidden'&&st.display!=='none'&&c.getBoundingClientRect().width>0){c.click();}return;}
+    want=open;}catch(e){}},40);}catch(e){}};
 async function goPly(b,n){
   const N=await b.page.evaluate(()=>document.querySelectorAll('[data-mstrip] span[style*="cursor: pointer"]').length);
   if(n<=0){await navTap(b,'First move');}
@@ -207,5 +219,5 @@ const states={
   'fab-corner-mid':async(b)=>{await exitAnalysis(b);await movesAt(b,6,'corner');},
   'stored-review':async(b)=>{await seed(b,SEED);await b.open();b._ctReview=null;await b.tile('Review');await b.settle(700);await b.page.locator('[data-ct="game-row"]').first().click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(900);b._ctReview='stored';}
 };
-module.exports={keepGradeOpen,gradeSheet,operaBlack,shareAnalysis,navTap,engineSet,states,PGN_OPERA,PGN_CORNER,SEED,OPERA_PLIES,CORNER_PLIES,goPly,importPgn,toList,inMoves,onSummary,onList,ensureReview,startReview,closeSheet,exitAnalysis,seed,engineSet,
+module.exports={REOPEN_AFTER_SUMMARY,keepGradeOpen,gradeSheet,operaBlack,shareAnalysis,navTap,engineSet,states,PGN_OPERA,PGN_CORNER,SEED,OPERA_PLIES,CORNER_PLIES,goPly,importPgn,toList,inMoves,onSummary,onList,ensureReview,startReview,closeSheet,exitAnalysis,seed,engineSet,
   notes:'Home tile Review -> the list (textarea + "⚡ Analyze Game"). The summary is a fixed overlay (rev-summary) with a pinned footer (rev-summary-foot: "‹ Back to games" / "Start review ›"). The move screen: top player bar holds rev-back and rev-more, the round rev-fab sits on the board, rev-compact holds the move line, the reason (rev-why/rev-why-txt), the control row (rev-row1: ⏮ ▶ ⏭ ★) and the strip (strip-row: 26px arrows + [data-mstrip] move spans). Plies are reached by clicking the strip spans (goPly). Stored games render as "Review ›" rows from ct_accts/ct_acctgames (SEED). The eval cache (ct_evalcache) makes a repeat import instant; a first analysis of the Opera Game takes ~20-60 s with ct_pool=3. b._ctReview remembers which PGN is loaded.'};
