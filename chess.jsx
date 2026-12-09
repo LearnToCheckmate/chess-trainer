@@ -5820,7 +5820,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
   const [lvp,setLvp]=useState(()=>({w:typeof window!=='undefined'?window.innerWidth:800,h:typeof window!=='undefined'?window.innerHeight:400}));
   useEffect(()=>{if(!land)return;const f=()=>setLvp(v=>(v.w===window.innerWidth&&v.h===window.innerHeight)?v:{w:window.innerWidth,h:window.innerHeight});f();window.addEventListener('resize',f);return()=>window.removeEventListener('resize',f);},[land]);
   const LB=land?Math.max(176,Math.floor(Math.min(lvp.h,lvp.w-16-240))):0;   /* #555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04 (his note of 2 Dec, B14-Q29): a board screen draws no tab bar, so no rail is reserved */
-  const belowRef=useRef(null);const [belowH,setBelowH]=useState(0);
+  const belowRef=useRef(null);const [belowH,setBelowH]=useState(0);const upRef=useRef(null);const [upH,setUpH]=useState(0);   /* #555 B2 one board height: upH is the card box's room ABOVE the board */
   const stratRef=useRef(null);const [stratMore,setStratMore]=useState(false);const stratCheck=()=>{const el=stratRef.current;setStratMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};   // #550 A2-P2: the strategy text fades at its foot too
   const hintRef=useRef(null);const [hintMore,setHintMore]=useState(false);const hintCheck=()=>{const el=hintRef.current;setHintMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};   // #550 A2-P1: the hint fades at its foot while there is more
   const ansRef=useRef(null);const [ansMore,setAnsMore]=useState(false);const ansCheck=()=>{const el=ansRef.current;setAnsMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};   // #550 a26: the answer box fades at its foot while there is more to read, as the idea box does
@@ -5878,6 +5878,18 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
          or #root scrolls by that 8px (measured on trial d17aafa01c24: #root scrollHeight 769 over 761 with the area ending 6px above) */
       const av2=avail-8,wmax=Math.floor(window.innerWidth||(el.parentNode?el.parentNode.getBoundingClientRect().width:400));   /* #550 BSA-L-45: the board may take the screen's width; its rows keep a 4px inset */
       const c2=Math.max(176,Math.min(wmax,av2-TT_BELOW.phone));setCap(c2);   /* #550 FMT-A-06: one board for both tabs, everything else below it */
+      /* #555 B2, the one board height (his pick, docs/run-answers build__1796689671409-q18-answer: Tactics and Strategy as Puzzles - the board
+         and its button row together, the buttons right under the board, the board at 226, the room above it): the card box moves ABOVE the
+         board and takes the room that puts the board's top at BOARD_AT from the column's top (the bar sits 2 under it), never under its two
+         lines (TT_BELOW.phone less the row); the board keeps the size above (the same room is counted), and what is left is the foot under
+         the row. av2 is counted from the board's top with no box above it, so the room is av2 - c2 - the row. */
+      const up=upRef.current,barEl=up&&up.parentElement&&up.parentElement.querySelector('[data-ct="tactics-bar"]');
+      if(up&&barEl){const sc=root?root.scrollTop:0;const upTop=up.getBoundingClientRect().top+sc;
+        const R=Math.floor((bar?bar.getBoundingClientRect().top:(window.innerHeight-(safeB||0)))-upTop-6-8);   /* the same room as av2 above, counted from where the board used to start (the box now starts there) */
+        const c3=Math.max(176,Math.min(wmax,R-TT_BELOW.phone));setCap(c3);   /* so the board is the size it was */
+        const want=Math.floor(barEl.getBoundingClientRect().top+sc-2+BOARD_AT-6-upTop);   /* the box, then 6, then the board at the target */
+        const minUp=TT_BELOW.phone-ACT_H-8-10,maxUp=R-c3-6-8-ACT_H;
+        setUpH(Math.max(minUp,Math.min(want,maxUp)));setBelowH(0);return;}
       setBelowH(av2-c2-10);};   // at the 176 floor the area gives way, never the tab bar: it keeps status and buttons, and the text box shrinks
     /* #550 item (99) [jobs/the-tactics-board-cap-is-measured-once-per-change-with-no-animation-frame-retry-2026-11-07, #549 antagonist B's
        B8]: the cap was measured ONCE per card change, in the layout effect, so anything above the board that settles a frame later (a
@@ -5919,7 +5931,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
       setWrongFit(fit);
       const br=box.getBoundingClientRect(),er=el.getBoundingClientRect();
       const bw=box.clientTop||0;if(er.bottom>br.bottom-bw-pb+0.5||er.top<br.top+bw+pt-0.5){box.scrollTop+=er.top-br.top-bw-pt;wrongScrollRef.current=true;}setWrongUp(box.scrollTop>0);}
-    ideaCheck();},[wrong,wrongTxt,mi,belowH,tab]);
+    ideaCheck();},[wrong,wrongTxt,mi,belowH,upH,tab]);
   const psz=Math.min(37,Math.floor(cap/8*0.94));
   useEffect(()=>{
     if(!demo)return;
@@ -5984,7 +5996,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
     const _ab={flex:1,height:ACT_H,boxSizing:'border-box',padding:'0 10px',borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.88)',fontWeight:700,fontSize:14,cursor:'pointer'};
     const _pri={..._ab,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800};
     const _chip={flexShrink:0,fontSize:13,color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px'};
-    const _box={flex:'1 1 auto',minHeight:0,overflowY:'auto',background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.26)',borderRadius:12,padding:'8px 12px',fontSize:'clamp(14px,3.1vw,15px)',color:'rgba(255,255,255,.9)',lineHeight:1.45,marginBottom:8};
+    const _box={flex:'1 1 auto',minHeight:0,overflowY:'auto',background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.26)',borderRadius:12,padding:'8px 12px',fontSize:'clamp(14px,3.1vw,15px)',color:'rgba(255,255,255,.9)',lineHeight:1.45,marginBottom:0 /* #555 B2: the box is above the board now; the 6 under it is the board's own margin */};
     const _hd=(t,c,hide,pick)=>(<div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,marginBottom:3,...(hide?{visibility:'hidden'}:null)}}><span style={{fontSize:16,fontWeight:800,color:'#fff',minWidth:0}}>{t}</span>{pick?mCount(_chip,c):<span style={_chip}>{c}</span>}</div>);
     const _st=wrong?<div key="wrong" ref={wrongRef} data-ct="tactics-wrong" style={{color:'#f0a24e',fontWeight:700,marginBottom:3}}>{wrongTxt||'Not the key move. Try again.'}</div>
       :(showHint&&!doneM)?<div data-ct="tactics-hint" style={{color:'rgba(255,255,255,.78)',marginBottom:3}}>💡 {sanTx(cur.hint)}</div>
@@ -6004,16 +6016,19 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
         {tabBtn('motifs','Tactics')}{tabBtn('strategy','Strategy')}
         {onMenu?<TopMenu ct="tactics-menu" onClick={onMenu}/>:<span style={{width:TOP_SZ,flexShrink:0}}/>}
       </div>
-      {tab==='motifs'?_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>cell(r,c))),_ans)
-        :_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>scell(r,c))),null)}
-      <div ref={belowRef} data-ct="tactics-below" style={{height:belowH||undefined,display:'flex',flexDirection:'column',marginTop:10,minHeight:0,padding:'0 4px',position:'relative'}}>
+      {/* #555 B2 one board height: the card box is above the board (upH, see fit), the board at 226, the row right under it */}
+      <div ref={upRef} data-ct="tactics-above" style={{height:upH||undefined,display:'flex',flexDirection:'column',marginTop:6,minHeight:0,padding:'0 4px',position:'relative'}}>
         {/* #553 Q68 (Amber: flags/amber-553-tactics-wrong-more): the cut wrong-try line opened whole, over the box and up over the board's foot, opaque, until 'less' or the panel is tapped - the puzzle explanation's 'more' (pz-msg-more), same chip, same gesture */}
-        {tab==='motifs'&&_wcut&&wrongOpen&&(<div data-ct="tactics-wrong-open" onClick={()=>setWrongOpen(false)} style={{position:'absolute',left:4,right:4,bottom:ACT_H+8,minHeight:belowH?Math.max(0,belowH-ACT_H-8):undefined,maxHeight:'70vh',overflowY:'auto',boxSizing:'border-box',zIndex:6,background:'linear-gradient(rgba(var(--acr),.14),rgba(var(--acr),.14)),rgb(20,22,27)',border:'1px solid rgba(var(--acr),.45)',borderRadius:12,boxShadow:'0 -6px 18px rgba(0,0,0,.45)',padding:'8px 80px 8px 12px',fontSize:'clamp(14px,3.1vw,15px)',lineHeight:1.45,color:'#f0a24e',fontWeight:700}}>{sanTx(wrongTxt)}</div>)}
-        {tab==='motifs'&&_wcut&&(<button data-ct="tactics-wrong-more" aria-label={wrongOpen?'Show less of the line':'Show the rest of the line'} onClick={()=>setWrongOpen(o=>!o)} style={{position:'absolute',right:12,bottom:ACT_H+8+6,zIndex:7,minHeight:28,padding:'3px 10px',borderRadius:14,border:'1px solid rgba(255,255,255,.35)',background:'rgba(20,24,32,.92)',color:'#fff',fontSize:12.5,fontWeight:800,cursor:'pointer'}}>{wrongOpen?'\u25b4 less':'\u25be more'}</button>)}
+        {tab==='motifs'&&_wcut&&wrongOpen&&(<div data-ct="tactics-wrong-open" onClick={()=>setWrongOpen(false)} style={{position:'absolute',left:4,right:4,top:0,minHeight:upH||undefined,maxHeight:'70vh',overflowY:'auto',boxSizing:'border-box',zIndex:6,background:'linear-gradient(rgba(var(--acr),.14),rgba(var(--acr),.14)),rgb(20,22,27)',border:'1px solid rgba(var(--acr),.45)',borderRadius:12,boxShadow:'0 -6px 18px rgba(0,0,0,.45)',padding:'8px 80px 8px 12px',fontSize:'clamp(14px,3.1vw,15px)',lineHeight:1.45,color:'#f0a24e',fontWeight:700}}>{sanTx(wrongTxt)}</div>)}
+        {tab==='motifs'&&_wcut&&(<button data-ct="tactics-wrong-more" aria-label={wrongOpen?'Show less of the line':'Show the rest of the line'} onClick={()=>setWrongOpen(o=>!o)} style={{position:'absolute',right:12,bottom:6,zIndex:7,minHeight:28,padding:'3px 10px',borderRadius:14,border:'1px solid rgba(255,255,255,.35)',background:'rgba(20,24,32,.92)',color:'#fff',fontSize:12.5,fontWeight:800,cursor:'pointer'}}>{wrongOpen?'\u25b4 less':'\u25be more'}</button>)}
         {tab==='motifs'?(<div ref={ideaRef} data-ct="tactics-idea" data-fit={wrong?wrongFit:undefined} onScroll={ideaCheck} style={{..._box,...(_wf?{overflowY:'hidden'}:null),WebkitMaskImage:(ideaMore&&!_wf)?'linear-gradient(#000 70%,transparent)':undefined,maskImage:(ideaMore&&!_wf)?'linear-gradient(#000 70%,transparent)':undefined}}>
             {_hd(cur.motif,cur.level+' · '+((mi%TACTICS.length)+1)+'/'+TACTICS.length,_wf&&wrongUp,true)}{_st}<div style={_wf?{visibility:'hidden'}:undefined}>{cur.idea}</div></div>)
           :(<div ref={stratRef} data-ct="tactics-strat-text" onScroll={stratCheck} style={{..._box,WebkitMaskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined}}>
             {_hd(cstr.title,((si%STRAT.length)+1)+'/'+STRAT.length)}<div style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>👀 {cstr.look}</div><div style={{color:'rgba(255,255,255,.88)'}}>{cstr.text}</div></div>)}
+      </div>
+      {tab==='motifs'?_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>cell(r,c))),_ans)
+        :_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>scell(r,c))),null)}
+      <div ref={belowRef} data-ct="tactics-below" style={{display:'flex',flexDirection:'column',marginTop:8,minHeight:0,padding:'0 4px',position:'relative'}}>
         <div data-ct="tactics-row" style={{display:'flex',gap:8,flexShrink:0}}>
           {/* batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18: Tactics and Strategy's row is RowBtn, icons only;
               Next motif and Strategy's Previous / Next go to another item, so they are the blue NavTri */}
