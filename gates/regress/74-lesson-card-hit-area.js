@@ -440,6 +440,7 @@ const rowName=(b,i)=>b.page.evaluate((i)=>{const bs=[...document.querySelectorAl
 async function openHeld(b,group,i){
   await b.home();await b.tile('Discover');await b.settle(400);
   await b.tapText(new RegExp('^'+group+'$'),{wait:500});
+  await require('../drive/lesson').openSections(b);   /* #555 AUD-L08: the list's sections start closed; open them all, so row i is the row it was */
   await b.page.evaluate(()=>window.scrollTo(0,0));await b.settle(150);
   const nm=await rowName(b,i);
   const h=await b.page.evaluateHandle((i)=>{const bs=[...document.querySelectorAll('button')].filter(x=>/[♔♚]/.test((x.innerText||'').slice(0,3))&&x.getBoundingClientRect().width>200);
@@ -471,6 +472,7 @@ async function openHeld(b,group,i){
 async function openPlain(b,group,i){
   await b.home();await b.tile('Discover');await b.settle(350);
   await b.tapText(new RegExp('^'+group+'$'),{wait:450});
+  await require('../drive/lesson').openSections(b);   /* #555 AUD-L08: the list's sections start closed; open them all, so row i is the row it was */
   await b.page.evaluate(()=>window.scrollTo(0,0));await b.settle(120);
   const nm=await rowName(b,i);
   const h=await b.page.evaluateHandle((i)=>{const bs=[...document.querySelectorAll('button')].filter(x=>/[♔♚]/.test((x.innerText||'').slice(0,3))&&x.getBoundingClientRect().width>200);
