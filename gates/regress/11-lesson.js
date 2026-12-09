@@ -784,6 +784,7 @@ L.run(async()=>{
   // app does (first letter lower case, one closing full stop). The board does not move at any step. CT_LS064_ONLY=1 runs this block alone.
   // Every line the app printed is noted, so claude/agents/HINT-TEXTS-550.md section 5 quotes a run, not a typed guess.
   // CONTROL-RECORD: f4199b8 2026-11-14 total=17 red=10 scope=env:CT_LS064_ONLY=1 how=trial:b400c5030c1b, the checker's mutant on f4199b8 (the wrong-move reason and the correct-move note removed: _why null, _n empty) - TC-LS-064 red 5 times at each of kunal761 and se ("Nxe5 isn't the line", "e4, correct!", "Nf3, correct!", "The book move is Bc4" without the reason, "Bc4, correct!"); precondition, board and error lines green; the tip trial:920ed207ebc6 is 17 pass 0 fail
+// CONTROL-RECORD: f36c94f8 2026-12-09 total=330 red=10 scope=trial:e082ad2be5b6 how=#555 B2 seat 4, THE TREE BEFORE q1 (048f2296's chess.jsx: the note box under the board, the board at 48): the q1 re-key's board-top lines red - demo end at kunal (207.3) and 390 (226.4), and TC-R73b at demo-end and practice-m0 at 320x568 (169), 360x640 and 375x667 (188.1) and 375x730 (226.4); the head (trial 7f94a964327a's tree) reads 330/0
   if(!process.env.CT_LS058_ONLY&&!process.env.CT_LS061_ONLY){
     const lc=(t)=>{t=String(t||'').trim();return t?t.charAt(0).toLowerCase()+t.slice(1).replace(/\.?$/,'.'):'';};
     for(const geo of ['kunal761','se']){
