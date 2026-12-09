@@ -24,7 +24,11 @@
 const L=require('../lib');const R=require('../drive/review');
 const HOLD_MS=6000;
 L.run(async()=>{
-  const b=await L.launch({geo:'kunal761',name:'engine-wait',store:{ct_pool:'1'}});
+ // TWO COLUMNS [#555 B1; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]:
+ // the pooled launch, and engineFail 'pool' (the pool's workers die, the review falls to sfEval1 on the analysis worker, which is the worker whose
+ // load is held here). The wait line must be shown, rise and end in the fallback column too; its ROUTE line asserts the fallback was taken.
+ for(const FAIL of [null,'pool']){const T=FAIL?'/engineFail '+FAIL+' ':'';
+  const b=await L.launch(Object.assign({geo:'kunal761',name:'engine-wait'+(FAIL?'-'+FAIL:''),store:{ct_pool:FAIL?'3':'1'}},FAIL?{engineFail:FAIL}:{}));
   let held=0,served=0;
   await b.ctx.route('**/stockfish-18-lite-single.js*',async(route)=>{held++;await new Promise(r=>setTimeout(r,HOLD_MS));served++;await route.continue();});
   await b.open();
@@ -38,14 +42,17 @@ L.run(async()=>{
     const leaf=[...document.querySelectorAll('div,span,p')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&RE.test((x.textContent||'').trim())&&x.getBoundingClientRect().height>0);
     if(leaf)return leaf.textContent.trim();const e=document.querySelector('[data-ct="ana-progress"]');return e?e.textContent:'';});
   const r1=started?await read():'';await b.settle(2000);const r2=started?await read():'';
-  L.say(started&&held>=1&&served===0,'TC-R184a DENOMINATOR the review started and the engine worker was requested and is still being HELD ('+held+' held, '+served+' served)',{started,held,served});
+  L.say(started&&held>=1&&served===0,T+'TC-R184a DENOMINATOR the review started and the engine worker was requested and is still being HELD ('+held+' held, '+served+' served)',{started,held,served});
   const n=(t)=>{const m=String(t||'').match(/engine… (\d+)s/);return m?+m[1]:null;};
-  L.say(/Loading the Stockfish engine/.test(r1)&&!/checking every move/i.test(r1),'TC-R184a while the engine loads the screen says so: "'+r1+'"',{r1});
-  L.say(n(r1)!==null&&n(r2)!==null&&n(r2)>n(r1),'TC-R184a and its seconds count rises ('+n(r1)+'s, then '+n(r2)+'s two seconds later)',{r1,r2});
+  L.say(/Loading the Stockfish engine/.test(r1)&&!/checking every move/i.test(r1),T+'TC-R184a while the engine loads the screen says so: "'+r1+'"',{r1});
+  L.say(n(r1)!==null&&n(r2)!==null&&n(r2)>n(r1),T+'TC-R184a and its seconds count rises ('+n(r1)+'s, then '+n(r2)+'s two seconds later)',{r1,r2});
   let done=false;try{await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});done=true;}catch(e){}
   const r3=await read();
-  L.say(done&&served>=1&&!/Loading the Stockfish engine/.test(r3||''),'TC-R184b once the engine is served the review completes and the loading line is gone',{done,served,r3});
-  L.say(b.errs.length===0,'TC-R184 zero app errors',b.errs.slice(0,3));
+  L.say(done&&served>=1&&!/Loading the Stockfish engine/.test(r3||''),T+'TC-R184b once the engine is served the review completes and the loading line is gone',{done,served,r3});
+  L.say(b.errs.length===0,T+'TC-R184 zero app errors',b.errs.slice(0,3));
+  if(FAIL){const ef=await b.engineFail();const pth=await b.page.evaluate(()=>{const rv=window.__ctReview;return rv&&rv.engine&&rv.engine.path;}).catch(()=>null);
+    L.say(!!ef&&ef.failed>0&&pth==='one',T+'TC-R184 ROUTE the single-worker fallback was taken, not the pool: '+(ef&&ef.failed)+' of '+(ef&&ef.created)+' stockfish workers failed, engine path '+pth,ef);}
   await b.close();
+ }
 },'99-review-engine-wait-shown');
 // SELECTOR-OPENED: ana-progress control=aaec56b round 2: the loading line found by its words; c1 renamed the hook and painted it on the summary, TC-R184b red
