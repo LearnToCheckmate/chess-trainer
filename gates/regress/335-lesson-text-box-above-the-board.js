@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so the app runs its pooled Stockfish path; nothing here reads an engine number -
 // what is read is the lesson screen's rows, its text box, its board and its foot.
-// gates/regress/997-lesson-text-box-above-the-board.js - THE UPRIGHT LESSON, TOP TO BOTTOM: THE TOP ROW (CLOSE AND THE NAME), THE LESSON N OF M
+// gates/regress/335-lesson-text-box-above-the-board.js - THE UPRIGHT LESSON, TOP TO BOTTOM: THE TOP ROW (CLOSE AND THE NAME), THE LESSON N OF M
 // ROW, THE TEXT BOX AT SIX LINES, THE BOARD, THE MOVES LINE, THE ROOM LEFT OVER, THE ICON ROW. TC-R555q1a..i.
 //
 // WHY [#555 B2; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18; his q1 final answer, run-answers
@@ -75,4 +75,4 @@ L.run(async()=>{
     L.say(!err&&!!R&&R.count===null&&R.top===null&&!!bd&&Math.abs(bd.h-m.vh)<=1,gn+' demo-end: TC-R555q1i sideways there is no Lesson row and no top row, as on main, and the board is the screen\'s height ('+(bd?f1(bd.h):'none')+' of '+(m&&m.vh)+')',err);
     L.say(b.errs.length===0,gn+': TC-R555q1i zero app errors',b.errs.slice(0,3));
     await b.close();}
-},'997-lesson-text-box-above-the-board');
+},'335-lesson-text-box-above-the-board');
