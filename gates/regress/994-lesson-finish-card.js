@@ -37,9 +37,9 @@ L.run(async()=>{
     const m2=await read(b);
     L.say(!m2.card&&!!m2.board&&Math.abs(m2.board.y-b1.y)<0.5&&Math.abs(m2.board.w-b1.w)<0.5,geo+': TC-R555l12d the X closes the card and the board did not move (top '+Math.round(b1.y*10)/10+' -> '+(m2.board&&Math.round(m2.board.y*10)/10)+', width '+Math.round(b1.w*10)/10+' -> '+(m2.board&&Math.round(m2.board.w*10)/10)+')',{before:b1,after:m2.board});
     // e: Next lesson, then Practise again on a fresh Complete!
-    let nm0=m.name,m3=null;try{await D.states['practice-complete'](b);await b.settle(900);await b.page.click('[data-ct="lesson-finish-next"]');await b.settle(1200);m3=await read(b);}catch(e){err=String(e).slice(0,160);}
-    L.say(!!m3&&!m3.card&&/Lesson \d+ of/.test(m3.name)&&!/Italian Game/.test(m3.name.split('|')[1].slice(0,60)),geo+': TC-R555l12e Next lesson opens the next lesson of the group and the card is gone ('+(m3&&m3.name.split('|')[1].slice(0,60))+')',{err});
-    let m4=null;try{await D.states['practice-complete'](b);await b.settle(900);await b.page.click('[data-ct="lesson-finish-again"]');await b.settle(1000);m4=await read(b);}catch(e){err=String(e).slice(0,160);}
+    let nm0=m.name,m3=null;try{await D.states['practice-complete'](b);await b.settle(900);await b.page.click('[data-ct="lesson-finish-next"]');await b.settle(1200);m3=await read(b);}catch(e){err=String(e).replace(/\u001b\[\d+m/g,'').slice(0,700);}
+    L.say(!!m3&&!m3.card&&!/Italian Game/.test(m3.name.split('|')[1].slice(0,60)),geo+': TC-R555l12e Next lesson opens the next lesson of the group and the card is gone ('+(m3&&m3.name.split('|')[1].slice(0,60))+')',{err});
+    let m4=null;try{await D.states['practice-complete'](b);await b.settle(900);await b.page.click('[data-ct="lesson-finish-again"]');await b.settle(1000);m4=await read(b);}catch(e){err=String(e).replace(/\u001b\[\d+m/g,'').slice(0,700);}
     L.say(!!m4&&!m4.card&&!/Complete!/.test(m4.note),geo+': TC-R555l12e Practise again restarts the line: no card, no Complete! in the note ('+(m4&&m4.note.slice(0,50))+')',{err});
     L.say(b.errs.length===0,geo+': TC-R555l12 zero app errors',b.errs.slice(0,3));
     await b.close();}

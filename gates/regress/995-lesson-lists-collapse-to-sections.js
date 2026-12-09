@@ -11,7 +11,8 @@
 //   b  Openings fits one screen at 375x761 and 390x844: its last header is wholly above the tab bar with nothing scrolled
 //   c  a tap on a header opens it - exactly as many lesson rows as its count - and a second tap closes it
 //   d  words in the filter box list every match with no section opened (Italian finds the Italian Game)
-//   e  Gambits and Endgames start closed too, and their header counts add up to the group's lessons (each lesson in one section)
+//   e  Gambits starts closed too, its header counts adding up to the group's lessons (each lesson in one section); Endgames is one
+//      category, so it has no section to collapse and draws all its lessons
 const L=require('../lib');const D=require('../drive/lesson');
 const GEOS=(process.env.CT_G995_GEOS||'kunal761,390,kunal,se').split(',');
 const GROUP_RE={Openings:/^Openings$/,Gambits:/^Gambits$/,Endgames:/^Endgames$/};
@@ -42,7 +43,10 @@ L.run(async()=>{
     await b.page.fill('[data-ct="lib-filter"]','');await b.settle(300);
     for(const g of ['Gambits','Endgames']){let mg=null;try{await openGroup(b,g);mg=await read(b);}catch(e){err=String(e).slice(0,160);}
       const sum=mg?mg.secs.reduce((t,s)=>t+(s.n||0),0):0;const tot=mg&&mg.badge?parseInt(mg.badge):null;
-      L.say(!!mg&&mg.secs.length>=2&&mg.secs.every(s=>s.open==='false'&&s.h>=44-0.5)&&mg.rows.length===0&&tot!=null&&sum===tot,geo+': TC-R555l08e '+g+' starts closed and its header counts add up to its '+tot+' lessons ('+(mg?mg.secs.map(s=>s.n).join('+'):'none')+' = '+sum+')',{secs:mg&&mg.secs,badge:mg&&mg.badge,err});}
+      if(g==='Gambits')L.say(!!mg&&mg.secs.length>=2&&mg.secs.every(s=>s.open==='false'&&s.h>=44-0.5)&&mg.rows.length===0&&tot!=null&&sum===tot,geo+': TC-R555l08e '+g+' starts closed and its header counts add up to its '+tot+' lessons ('+(mg?mg.secs.map(s=>s.n).join('+'):'none')+' = '+sum+')',{secs:mg&&mg.secs,badge:mg&&mg.badge,err});
+      /* Endgames is ONE category, so the list has no section labels to collapse (chess.jsx draws a label only where a group has more than one) -
+         read as that: no header, and every one of its lessons drawn, rather than credited as closed */
+      else L.say(!!mg&&mg.secs.length===0&&tot!=null&&mg.rows.length===tot,geo+': TC-R555l08e '+g+' has no sections (one category) and draws all its '+tot+' lessons ('+(mg?mg.rows.length:0)+' rows, '+(mg?mg.secs.length:0)+' headers)',{rows:mg&&mg.rows.length,badge:mg&&mg.badge,err});}
     L.say(b.errs.length===0,geo+': TC-R555l08 zero app errors',b.errs.slice(0,3));
     await b.close();}
 },'995-lesson-lists-collapse-to-sections');
