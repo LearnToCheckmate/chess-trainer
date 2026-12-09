@@ -765,7 +765,7 @@ L.run(async()=>{
   {
     const Z=require('../drive/puzzles.js');
     const PCELLS=[
-      {n:'375x730', g:L.GEOS.kunal730, px:140}/* RE-PINNED [#555 B2, owed by the tab-bar job (660d865d), which re-pinned only the 761 cell]: the puzzle board draws no tab bar, so at 375x730 too its column gained the bar's 56 as slack and the 80px block no longer reached the board (THE STATE WAS REACHED red, 375.03 -> 375.03, on the head trial 5844e54e5e5a; 120 also 375.03; 140 gives 375.03 -> 345.03 and 160 -> 321.03, measured by this cell's own drive, run alone). 140 is the 80 plus the bar's 56 and a little (was 80) */,
+      {n:'375x730', g:L.GEOS.kunal730, px:140}/* RE-PINNED [#555 B2; B1's bisect (claude/agents/555-b1-bisect-77-178.md): green at 20eb0c62, red from ba71a05f, the puzzle count moving into the top row on every upright phone - NOT the tab-bar job as this seat first wrote]: the count row under the step row is gone at 375x730, so the column gained its height as slack and the 80px block no longer reached the board (THE STATE WAS REACHED red, 375.03 -> 375.03, on the head trial 5844e54e5e5a; 120 also 375.03; 140 gives 375.03 -> 345.03 and 160 -> 321.03, measured by this cell's own drive, run alone). 140 is the smallest of 80/120/140/160 that reaches it (was 80) */,
       {n:'375x761', g:L.GEOS.kunal761, px:160}/* RE-PINNED [#555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04]: the puzzle board draws no tab bar now, so its column gained the bar's 56 as slack and a 100px block no longer reached the board at 375x761 (THE STATE WAS REACHED red, 375.03 -> 375.03, on trial 6c20eb607dd4; green on the tree before, af4fb08dfbf4); 160 is the 100 plus the bar's 56 and a little (was 100) */,
     ];
     const FRAMES=90,MAXOVF=3,SAME=1;
