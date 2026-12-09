@@ -31,9 +31,13 @@ const PGN=GAMES.find(g=>/183973696270/.test(g));
 const GEO=process.env.CT_G319_GEO||'kunal761';
 const uci=(m)=>E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'');
 L.run(async()=>{
-  RV.shareAnalysis(false);
-  const b=await L.launch({geo:GEO,store:{ct_pool:'3'}});await b.open();
-  const P=GEO+' ';
+ // TWO COLUMNS [#555 B1; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]:
+ // the pooled review (FAIL null) and the single-worker fallback, engineFail 'pool' (the pool has no live worker, so the review is sfEval1 on the
+ // analysis worker). Each column asserts its own route was taken: pooled engine path 'pool', fallback path not 'pool' with failed>0.
+ for(const FAIL of [null,'pool']){
+  RV.shareAnalysis(false);RV.keepGradeOpen(false);
+  const b=await L.launch(Object.assign({geo:GEO,store:{ct_pool:'3'}},FAIL?{engineFail:FAIL,name:'keeps-lines-'+FAIL}:{}));await b.open();
+  const P=GEO+(FAIL?' /engineFail '+FAIL:'')+' ';
   await b.page.evaluate(()=>{try{localStorage.removeItem('ct_evalcache');}catch(e){}});
   await RV.importPgn(b,PGN,300000);
   const got=await b.page.evaluate(()=>{const o=JSON.parse(localStorage.getItem('ct_evalcache')||'{}');const k=Object.keys(o);const e=k.length===1?o[k[0]]:null;const rv=window.__ctReview;
@@ -41,7 +45,10 @@ L.run(async()=>{
       rows:rv&&rv.analysis?rv.analysis.map(a=>({L:a.cls&&a.cls.label,bm:a.bestMove?a.bestMove:null,fx:a.fx?{best:a.fx.best.u,threat:a.fx.threat?{rep:a.fx.threat.rep,u:a.fx.threat.u}:null}:null})):[]};});
   const e=got.entry,N=got.plies;
   L.say(!!e&&N>0&&got.path!=='cache','TC-R575 PRECONDITION a fresh review of 183973696270 ran ('+N+' plies, engine path '+got.path+', '+got.keys+' cache keys)');
-  if(!e)return;
+  const ef0=FAIL?await b.engineFail():null;
+  if(FAIL)L.say(!!ef0&&ef0.failed>0&&got.path==='one',P+'TC-R575 ROUTE the single-worker fallback was taken, not the pool: '+(ef0&&ef0.failed)+' of '+(ef0&&ef0.created)+' stockfish workers failed, engine path '+got.path,ef0);
+  else L.say(got.path==='pool',P+'TC-R575 ROUTE the pooled path was taken: engine path '+got.path);
+  if(!e){await b.browser.close();continue;}
   const pv=Array.isArray(e.pvU)?e.pvU:null;const lined=pv?pv.filter(x=>Array.isArray(x)&&x.length>0).length:0;const th=e.thU&&typeof e.thU==='object'?e.thU:null;const thK=th?Object.keys(th):[];
   L.say(!!pv&&pv.length===N+1&&lined>=N-1&&thK.length>0&&thK.every(k=>th[k]&&/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(th[k].rep||'')&&Array.isArray(th[k].pv)&&th[k].pv.length>0&&typeof th[k].cpW==='number'),
     P+'TC-R575a the cache entry keeps the engine lines: pvU '+(pv?pv.length:'none')+' of '+(N+1)+' ('+lined+' with a line), thU '+thK.length+' threat searches');
@@ -69,7 +76,7 @@ L.run(async()=>{
   await b.browser.close();
   // ── step (6): a review stored by an OLDER build (its cache entry has no pvU/thU) is re-checked when it is opened ──────────────────────
   {const old=Object.assign({},e);delete old.pvU;delete old.thU;const key=got.key;
-    const b2=await L.launch({geo:GEO,store:{ct_pool:'3'}});await b2.open();
+    const b2=await L.launch(Object.assign({geo:GEO,store:{ct_pool:'3'}},FAIL?{engineFail:FAIL,name:'keeps-lines-b2-'+FAIL}:{}));await b2.open();
     await b2.page.evaluate(([k,v])=>{const o={};o[k]=v;localStorage.setItem('ct_evalcache',JSON.stringify(o));},[key,old]);
     RV.keepGradeOpen(false);await RV.importPgn(b2,PGN,300000);
     const g2=await b2.page.evaluate(()=>{const o=JSON.parse(localStorage.getItem('ct_evalcache')||'{}');const k=Object.keys(o);const e=k.length===1?o[k[0]]:null;const rv=window.__ctReview;
@@ -83,4 +90,5 @@ L.run(async()=>{
     const t35b=await b2.page.evaluate(()=>{const t=[...document.querySelectorAll('[data-ct="rev-why-txt"]')].find(x=>{const r=x.getBoundingClientRect();return r.width>1&&r.height>1;});return t?(t.innerText||'').replace(/\s+/g,' ').trim():'';});
     L.say(n35>0&&new RegExp('mate in ('+n35+'|'+(W[n35]||'x')+')\\b').test(t35b),P+'TC-R575i on the re-checked review 18.Kd2 says the engine\'s mate in '+n35+': "'+t35b.slice(0,160)+'"');
     await b2.browser.close();}
+ }
 });
