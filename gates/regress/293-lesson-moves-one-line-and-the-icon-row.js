@@ -61,10 +61,18 @@ const read=(b)=>b.page.evaluate(()=>{
   const firstCtl=ctrls.slice().sort((a,b2)=>{const A=a.getBoundingClientRect(),B=b2.getBoundingClientRect();return (Math.round(A.top/8)-Math.round(B.top/8))||(A.left-B.left);})[0];
   return {vw:innerWidth,top:R(q('[data-ct="lesson-top"]')),name:(q('[data-ct="lesson-name"]')||{}).textContent||null,nameR:R(q('[data-ct="lesson-name"]')),close:R(close),closeLab:close&&close.getAttribute('aria-label'),firstIsClose:!!(firstCtl&&firstCtl===close),
     board:R(g),line:R(line),lineSW:line?line.scrollWidth:0,lineCW:line?line.clientWidth:0,mv,note:R(q('[data-ct="lesson-note"]')),noteTxt:((q('[data-ct="lesson-note"]')||{}).innerText||'').trim().slice(0,60),
-    row:R(row),btns,inFoot,inTop,fold:false /* #555: no fold - the count is the top row on every phone (his q17) */,count:R(q('[data-ct="lesson-count"]')),countTxt:((q('[data-ct="lesson-count"]')||{}).innerText||'').replace(/\s+/g,' ').trim(),
+    row:R(row),btns,inFoot,inTop,fold:false /* #555: no fold - the count is the top row on every phone (his q17) */,count:R(q('[data-ct="lesson-count"]')),countRow:R(q('[data-ct="lesson-count-row"]')),countTxt:((q('[data-ct="lesson-count"]')||{}).innerText||'').replace(/\s+/g,' ').trim(),
     prev:prev?{dis:prev.disabled,lab:prev.getAttribute('aria-label'),tri:tri(prev),...R(prev)}:null,next:next?{dis:next.disabled,lab:next.getAttribute('aria-label'),tri:tri(next),...R(next)}:null};});
 const notePly=(t)=>{if(/Press Play/.test(t))return 0;const m=String(t).match(/^(\d+)(\.|…)\s*(\S+?)(:|$)/);return m?{p:m[2]==='.'?2*(+m[1])-1:2*(+m[1]),san:m[3]}:null;};
 const below=(a,b)=>!!(a&&b)&&b.t>=a.b-0.5;
+/* RE-KEYED [#555 B2, his q1 final answer, run-answers build__1796689671409-q1-answer-final-tue-8-dec (Desk question 149 A)]: the q17 merge is
+   undone and the text box moves above the board. Top to bottom on an upright phone: the top row (Close and the name), the Lesson N of M row
+   (lesson-count-row: previous, 'Lesson N of M' over the GROUP word, next), the explanation (six lines where the room allows), the board, the
+   moves line, the room left over, the icon row. So TC-R534b reads the count in its own row under Close's (was centred on Close's line),
+   TC-R534c the new order (the count in neither the top row nor the foot), TC-R534g the count over the group word ('Openings', was the
+   lesson's name), TC-R534j the gambit's over 'Gambits & Traps', and TC-R534h's width at 320x568 is the 310.88 the three-line box leaves
+   (gate 997 TC-R555q1e). WAS (Q28 with q17): the board at 48 under one top row, the explanation under the moves line. */
+const inRow=(r)=>!!r.countRow&&!!r.count&&r.count.t>=r.countRow.t-0.5&&r.count.b<=r.countRow.b+0.5;
 L.run(async()=>{
   const GEOS=(process.env.CT_G293_GEO||'kunal761,se').split(','),SKS=(process.env.CT_G293_SKIN||'classic,playful').split(',');   // the pairs file runs one geometry and one skin per situation
   for(const geo of GEOS)for(const sk of SKS){const K=SKIN[sk];
@@ -78,10 +86,10 @@ L.run(async()=>{
         L.say(reached&&!!(r.top&&r.board&&r.line&&r.note&&r.row&&(r.count||r.fold)),t+'TC-R534a DENOMINATOR the state was reached (note: '+(r&&r.noteTxt)+') and the top row, board, moves line, explanation, icon row and count row all exist'+(err?' '+err:''),r&&{top:!!r.top,board:!!r.board,line:!!r.line,note:!!r.note,row:!!r.row,count:!!r.count,fold:r.fold});
         if(!r)continue;boards[st]=r.board;
         if(SHOTS&&geo==='kunal761'&&sk==='classic'){try{await b.page.screenshot({path:path.join(SHOTS,'554-q116-'+st+'.png')});}catch(e){}}
-        L.say(!!r.close&&r.firstIsClose&&r.closeLab==='Close lesson'&&r.close.w>=44&&r.close.l<=12&&!!r.board&&r.close.b<=r.board.t+0.5&&!!r.count&&Math.abs((r.count.t+r.count.b)/2-(r.close.t+r.close.b)/2)<=4&&!!r.nameR&&r.nameR.t>=r.close.t-0.5&&r.nameR.b<=r.close.b+0.5&&r.nameR.l>=r.close.r-0.5&&r.name==='Italian Game',
+        L.say(!!r.close&&r.firstIsClose&&r.closeLab==='Close lesson'&&r.close.w>=44&&r.close.l<=12&&!!r.board&&r.close.b<=r.board.t+0.5&&!!r.count&&inRow(r)&&r.countRow.t>=r.close.b-0.5&&!!r.nameR&&r.nameR.t>=r.close.t-0.5&&r.nameR.b<=r.close.b+0.5&&r.nameR.l>=r.close.r-0.5&&r.name==='Italian Game',
           t+'TC-R534b Close is the top-left control (first: '+r.firstIsClose+', '+(r.close&&r.close.l+','+r.close.t+' '+r.close.w+'x'+r.close.h)+'), above the board, the name "'+r.name+'" beside it',{close:r.close,name:r.nameR});
-        L.say(below(r.top,r.board)&&below(r.board,r.line)&&below(r.line,r.note)&&below(r.note,r.row)&&r.inTop&&!r.inFoot&&!!r.count&&r.count.b<=r.board.t+0.5,
-          t+'TC-R534c top to bottom: top row '+(r.top&&r.top.b)+' | board '+(r.board&&r.board.t+'-'+r.board.b)+' | moves line '+(r.line&&r.line.t+'-'+r.line.b)+' | explanation '+(r.note&&r.note.t+'-'+r.note.b)+' | icon row '+(r.row&&r.row.t+'-'+r.row.b)+' | count '+(r.count&&r.count.t+'-'+r.count.b)+' in the top row '+r.inTop+', in the foot '+r.inFoot);
+        L.say(below(r.top,r.countRow)&&below(r.countRow,r.note)&&below(r.note,r.board)&&below(r.board,r.line)&&below(r.line,r.row)&&inRow(r)&&!r.inTop&&!r.inFoot,
+          t+'TC-R534c top to bottom: top row '+(r.top&&r.top.b)+' | Lesson row '+(r.countRow&&r.countRow.t+'-'+r.countRow.b)+' | explanation '+(r.note&&r.note.t+'-'+r.note.b)+' | board '+(r.board&&r.board.t+'-'+r.board.b)+' | moves line '+(r.line&&r.line.t+'-'+r.line.b)+' | explanation '+(r.note&&r.note.t+'-'+r.note.b)+' | icon row '+(r.row&&r.row.t+'-'+r.row.b)+' | count '+(r.count&&r.count.t+'-'+r.count.b)+' in the top row '+r.inTop+', in the foot '+r.inFoot);
         const tops=[...new Set(r.mv.map(m=>m.top))];
         L.say(!!r.line&&r.line.h<=32&&tops.length<=1,t+'TC-R534d the moves are ONE line ('+(r.line&&r.line.h)+'px tall, ceiling 32; '+r.mv.length+' moves on '+tops.length+' row(s))',{h:r.line&&r.line.h,tops});
         if(st==='demo-end')L.say(r.mv.length===10&&r.lineSW>r.lineCW,t+'TC-R534d ... and at the end the whole line is in it ('+r.mv.length+' of 10 moves), wider than the box ('+r.lineSW+' > '+r.lineCW+'), so a line allowed to wrap would wrap here');
@@ -99,8 +107,8 @@ L.run(async()=>{
         if(!prac){const h=r.btns.find(x=>x.n==="Now I'll try it");const cr=h?ratio(h.bg,h.ink):0;
           L.say(!!h&&/^rgb\(240, 180, 41\)$/.test(h.bg)&&cr>=4.5,t+'TC-R534k Now I\'ll try it is the picture\'s amber with dark ink in every skin ('+(h&&h.bg)+' / '+(h&&h.ink)+', '+cr+':1, at least 4.5) - which also keeps Play the only blue (card 70)',h);}
         const nT=r.next&&r.next.tri,pT=r.prev&&r.prev.tri;
-        L.say(/^Lesson 1 of \d{2,3} Italian Game$/.test(r.countTxt)&&!!r.prev&&r.prev.dis&&!!r.next&&!r.next.dis&&/^Next lesson: /.test(r.next.lab||'')&&!!nT&&nT.icon==='nav-right'&&nT.fill==='none'&&/^#fff/i.test(nT.stroke||'')&&!!pT&&pT.icon==='nav-left'&&r.next.w>=44,
-          t+'TC-R534g (in the top row, over the lesson\'s name) "'+r.countTxt+'", previous switched off ('+(r.prev&&r.prev.dis)+'), next "'+(r.next&&r.next.lab)+'", both NavTri, hollow and white ('+JSON.stringify(nT)+')');
+        L.say(/^Lesson 1 of \d{2,3} Openings$/.test(r.countTxt)&&r.name==='Italian Game'&&!!r.prev&&r.prev.dis&&!!r.next&&!r.next.dis&&/^Next lesson: /.test(r.next.lab||'')&&!!nT&&nT.icon==='nav-right'&&nT.fill==='none'&&/^#fff/i.test(nT.stroke||'')&&!!pT&&pT.icon==='nav-left'&&r.next.w>=44,
+          t+'TC-R534g (in the Lesson row, over the group word; the name in the top row) "'+r.countTxt+'", previous switched off ('+(r.prev&&r.prev.dis)+'), next "'+(r.next&&r.next.lab)+'", both NavTri, hollow and white ('+JSON.stringify(nT)+')');
       }
       // g: the triangles' targets
       let a=null,c=null,e2=null;try{await D.states['demo-m0'](b);await b.settle(500);a=await read(b);if(a.fold){await b.page.click('[data-ct="lesson-footer"] button[aria-label="More for this lesson"]');await b.settle(500);a=await read(b);}await b.page.click('[data-ct="lesson-next-lesson"]');await b.settle(1200);
@@ -112,11 +120,11 @@ L.run(async()=>{
       const M=a&&(a.countTxt.match(/of (\d+)/)||[])[1];
       L.say(!!c&&c.name&&c.name!=='Italian Game'&&new RegExp('^Lesson 2 of '+M+'\\b').test(c.countTxt)&&c.prev&&!c.prev.dis,T+'TC-R534g the next triangle opens the NEXT lesson ("'+(c&&c.name)+'", "'+(c&&c.countTxt)+'"), not the same one, and its previous triangle is switched on');
       L.say(!!e2&&e2.name==='Italian Game'&&/^Lesson 1 of /.test(e2.countTxt),T+'TC-R534g the previous triangle brings back the Italian Game ("'+(e2&&e2.name)+'", "'+(e2&&e2.countTxt)+'")');
-      const bw=geo==='se'?320:375;const bs=['demo-m4','demo-end','practice-m0'].map(s=>boards[s]).filter(Boolean);
+      const bw=geo==='se'?310.88:375;   /* #555 q1: the three-line box above the board at 320x568 */const bs=['demo-m4','demo-end','practice-m0'].map(s=>boards[s]).filter(Boolean);
       L.say(bs.length===3&&bs.every(x=>Math.abs(x.t-bs[0].t)<0.5&&Math.abs(x.w-bs[0].w)<0.5)&&Math.abs(bs[0].w-bw)<=1,T+'TC-R534h the board does not move between the demo and practice and keeps the screen width ('+bs.map(x=>x.t+'/'+x.w).join(', ')+', want width '+bw+')');
       if(geo==='kunal761'&&sk==='classic'){let gr=null;try{await D.states['gambit-demo-end'](b);await b.settle(700);gr=await read(b);}catch(e){L.note(T+'gambit: '+String(e).slice(0,160));}
         if(SHOTS&&gr){try{await b.page.screenshot({path:path.join(SHOTS,'554-q116-gambit-demo-end.png')});}catch(e){}}
-        L.say(!!gr&&below(gr.top,gr.board)&&below(gr.board,gr.line)&&below(gr.line,gr.note)&&below(gr.note,gr.row)&&gr.inTop&&!gr.inFoot&&gr.name==="King's Gambit"&&new RegExp("^Lesson \\d+ of (\\d+) King's Gambit$").test(gr.countTxt)&&(gr.countTxt.match(/of (\d+)/)||[])[1]!==((a&&a.countTxt.match(/of (\d+)/))||[])[1]&&!!gr.line&&gr.line.h<=32,T+'TC-R534j a gambit\'s lesson is the same screen, its count the Gambits group\'s own M, not the openings\' ("'+(gr&&gr.name)+'", "'+(gr&&gr.countTxt)+'")');}
+        L.say(!!gr&&below(gr.top,gr.countRow)&&below(gr.countRow,gr.note)&&below(gr.note,gr.board)&&below(gr.board,gr.line)&&below(gr.line,gr.row)&&inRow(gr)&&!gr.inTop&&!gr.inFoot&&gr.name==="King's Gambit"&&new RegExp("^Lesson \\d+ of (\\d+) Gambits & Traps$").test(gr.countTxt)&&(gr.countTxt.match(/of (\d+)/)||[])[1]!==((a&&a.countTxt.match(/of (\d+)/))||[])[1]&&!!gr.line&&gr.line.h<=32,T+'TC-R534j a gambit\'s lesson is the same screen, its count the Gambits group\'s own M, not the openings\' ("'+(gr&&gr.name)+'", "'+(gr&&gr.countTxt)+'")');}
       L.say(b.errs.length===0,T+'TC-R534i zero app errors',b.errs.slice(0,3));
     }catch(e){L.say(false,T+'TC-R534 the run reached the lesson ('+String(e).slice(0,140)+')');}
     await b.browser.close();}

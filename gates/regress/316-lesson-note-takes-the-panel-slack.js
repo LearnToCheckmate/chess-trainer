@@ -25,8 +25,8 @@ const read=(b)=>b.page.evaluate(()=>{const R=e=>{const q=e.getBoundingClientRect
   // the note box, its scrolling text and the panel by the hooks they carried BEFORE this build (lesson-note since #554 item 116, moves-panel
   // since #372, lesson-icon-row for the foot) - none of them is added here, so the tree before can be measured by the same reading
   const box=document.querySelector('[data-ct="lesson-note"]'),inner=box&&box.firstElementChild,pn=document.querySelector('[data-ct="moves-panel"]');
-  const fr=document.querySelector('[data-ct="lesson-icon-row"]');const foot=fr&&fr.getBoundingClientRect().height>0?R(fr):null;
-  return {board:brd?R(brd):null,inner:inner?{sh:inner.scrollHeight,ch:inner.clientHeight,lh:parseFloat(getComputedStyle(inner).lineHeight)}:null,box:box?R(box):null,pn:pn?R(pn):null,foot,txt:inner?(inner.innerText||'').slice(0,60):null};});
+  const ln=document.querySelector('[data-ct="lesson-moves-line"]');const fr=document.querySelector('[data-ct="lesson-icon-row"]');const foot=fr&&fr.getBoundingClientRect().height>0?R(fr):null;
+  return {board:brd?R(brd):null,inner:inner?{sh:inner.scrollHeight,ch:inner.clientHeight,lh:parseFloat(getComputedStyle(inner).lineHeight)}:null,box:box?R(box):null,pn:pn?R(pn):null,line:ln?R(ln):null,foot,txt:inner?(inner.innerText||'').slice(0,60):null};});
 L.run(async()=>{
   for(const gk of ['kunal761','se'])for(const [nm,go] of ST){const b=await L.launch(L.geoOpts({geo:gk,name:'g316-'+nm+'-'+gk}));await b.open();let ok=true,r0=null,r1=null;
     try{await go(b);await b.settle(800);r1=await read(b);
@@ -37,8 +37,12 @@ L.run(async()=>{
     L.say(ok&&!!r1&&!!r1.inner&&!!r1.board&&!!r0&&!!r0.board&&at0,'TC-R568 '+gk+' '+nm+' PRECONDITION the long note is up ('+(r1&&r1.inner?r1.inner.sh+' of text':'none')+') and the same lesson was stepped back to ply 0 for the board\'s reference ('+(r0&&r0.txt)+')',{r1,r0});
     const same=!!r0&&!!r1&&!!r0.board&&!!r1.board&&Math.abs(r0.board.t-r1.board.t)<0.6&&Math.abs(r0.board.l-r1.board.l)<0.6&&Math.abs(r0.board.w-r1.board.w)<0.6;
     L.say(same,'TC-R568a '+gk+' '+nm+' the board is where it is at ply 0 ('+(r1&&r1.board?r1.board.w+' at '+r1.board.l+','+r1.board.t:'-')+' against '+(r0&&r0.board?r0.board.w+' at '+r0.board.l+','+r0.board.t:'-')+')',{now:r1&&r1.board,ply0:r0&&r0.board});
-    L.say(!!r1&&!!r1.box&&!!r1.pn&&r1.box.b<=r1.pn.b+0.5&&!!r0&&!!r0.foot&&!!r1.foot&&Math.abs(r0.foot.t-r1.foot.t)<0.6,'TC-R568b '+gk+' '+nm+' the note ends inside its panel ('+(r1&&r1.box?r1.box.b:'-')+' of '+(r1&&r1.pn?r1.pn.b:'-')+') and the foot row is where it was at ply 0',{box:r1&&r1.box,pn:r1&&r1.pn,foot:[r0&&r0.foot,r1&&r1.foot]});
-    const whole=!!r1&&!!r1.inner&&r1.inner.sh<=r1.inner.ch+1;const full=!!r1&&!!r1.box&&!!r1.pn&&!!r1.inner&&(r1.pn.b-r1.box.b)<r1.inner.lh;
-    L.say(gk==='kunal761'?whole:(whole||full),'TC-R568c '+gk+' '+nm+' the note takes the panel\'s slack: '+(whole?'whole in its box':'still scrolling, '+(full?'with no free line left under it':'WITH A FREE LINE LEFT UNDER IT'))+' ('+(r1&&r1.inner?r1.inner.sh+' in '+r1.inner.ch:'-')+', '+(r1&&r1.box&&r1.pn?(r1.pn.b-r1.box.b).toFixed(1)+' to the panel bottom':'-')+')',{inner:r1&&r1.inner});
+    /* RE-KEYED [#555 B2, his q1 final answer, run-answers build__1796689671409-q1-answer-final-tue-8-dec]: the text box is ABOVE the board now, six
+       lines where the room allows (three at least), and the room it takes is the moves panel's slack under the moves line. So TC-R568b reads the
+       box ending above the board (was: inside the panel under the board), and TC-R568c's 'no free line left' is the panel's room under the MOVES
+       LINE (was: under the box): at 320x568 the box is at its three-line floor and the panel has under one line to give. */
+    L.say(!!r1&&!!r1.box&&!!r1.board&&r1.box.b<=r1.board.t+0.5&&!!r0&&!!r0.foot&&!!r1.foot&&Math.abs(r0.foot.t-r1.foot.t)<0.6,'TC-R568b '+gk+' '+nm+' the note ends above the board ('+(r1&&r1.box?r1.box.b:'-')+', board at '+(r1&&r1.board?r1.board.t:'-')+') and the foot row is where it was at ply 0',{box:r1&&r1.box,pn:r1&&r1.pn,foot:[r0&&r0.foot,r1&&r1.foot]});
+    const whole=!!r1&&!!r1.inner&&r1.inner.sh<=r1.inner.ch+1;const full=!!r1&&!!r1.line&&!!r1.pn&&!!r1.inner&&(r1.pn.b-r1.line.b)<r1.inner.lh;
+    L.say(gk==='kunal761'?whole:(whole||full),'TC-R568c '+gk+' '+nm+' the note takes the panel\'s slack: '+(whole?'whole in its box':'still scrolling, '+(full?'with no free line left under it':'WITH A FREE LINE LEFT UNDER IT'))+' ('+(r1&&r1.inner?r1.inner.sh+' in '+r1.inner.ch:'-')+', '+(r1&&r1.line&&r1.pn?(r1.pn.b-r1.line.b).toFixed(1)+' under the moves line to the panel bottom':'-')+')',{inner:r1&&r1.inner});
     L.say(b.errs.length===0,'TC-R568 '+gk+' '+nm+' zero app errors',b.errs.slice(0,2));await b.close();}
 });

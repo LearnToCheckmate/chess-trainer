@@ -79,9 +79,10 @@ const ROWS=[
   ['lesson-top',b=>D.states['demo-m4'](b),[['Close lesson']],{},null,null,'[data-ct="lesson-top"]'],
   ['lesson-practice',b=>D.states['practice-wrong'](b),[['Flip board'],['Hints'],['Try again'],['Analyze this line'],['More for this lesson']],{},null,null,'[data-ct="lesson-icon-row"]'],
   ['lesson-complete',b=>D.states['practice-complete'](b),[['Flip board'],['Hints'],['Next lesson*'],['Analyze this line'],['More for this lesson']],{nav:['Next lesson*']},null,null,'[data-ct="lesson-icon-row"]'],
-  // RE-KEYED [#555, his q17]: Lesson N of M and its two triangles are the TOP ROW on every phone now (they were a row under the icon row at
-  // 700 tall and over, a More-sheet row under it), so the row is read inside [data-ct="lesson-top"] at both phones.
-  ['lesson-count',b=>D.states['demo-m4'](b),[['Previous lesson*'],['Next lesson*']],{nav:['Previous lesson*','Next lesson*']},null,null,'[data-ct="lesson-top"]'],
+  // RE-KEYED [#555 B2, his q1 final answer (run-answers build__1796689671409-q1-answer-final-tue-8-dec)]: the q17 merge is undone - Lesson N of M
+  // and its two triangles are their OWN ROW under the top row on every upright phone, so the row is read inside [data-ct="lesson-count-row"]
+  // again (as on main, where it was kunal761 only), at both phones. WAS (q17): inside [data-ct="lesson-top"].
+  ['lesson-count',b=>D.states['demo-m4'](b),[['Previous lesson*'],['Next lesson*']],{nav:['Previous lesson*','Next lesson*']},null,null,'[data-ct="lesson-count-row"]'],
   ['review-row',b=>RV.states['moves-ply10'](b),[['Previous move'],['Next key moment*','No key moments*'],['Analyze this position'],['Next move']],{step:['Previous move','Next move']}],
   ['play-over-sideways',async b=>{await P.states['cpu-resigned'](b);await SIDE(b);},[['Review'],['Rematch'],['New game'],['More']],{},null,'kunal761'],
   ['puzzle-sideways',async b=>{await Z.states['train-step1'](b);await SIDE(b);},[['Previous move'],['Hint'],['Show move'],['Reset'],['Next move'],['Previous puzzle'],['Next puzzle']],{step:['Previous move','Next move'],nav:['Previous puzzle','Next puzzle']},null,'kunal761'],

@@ -44,7 +44,8 @@ L.run(async()=>{
       const on=seen.length>0&&seen.every(([,m])=>m.shell&&m.fullH===opts.screen.h&&m.ih===opts.geo.h&&m.board);
       L.say(!err&&seen.length===4&&on,tag+': TC-R416 DENOMINATOR the Home Screen shell is on ('+opts.screen.h+' over a '+opts.geo.h+' layout viewport) and all four states were reached with a board ('+seen.map(([s])=>s).join(', ')+')',{err,seen});
       for(const [s,m] of seen){const r=m.board?m.board/m.vw:0;
-        L.say(r>=MIN,tag+' '+s+': TC-R417 the lesson board is '+m.board+' of '+m.vw+' ('+Math.round(r*1000)/10+'%), at least '+(MIN*100)+'% of the width',m);}
+        const _min=m.vw<=320?0.87:MIN;   /* [#555 B2, his q1 final answer, run-answers build__1796689671409-q1-answer-final-tue-8-dec: the text box sits above the board and is never under three lines, so on the installed 320x568 (548 under a 20 inset) the board gives up 41 - 278.88 at x 20.56, was 320. RAISED WITH HIM as question 555-q-lesson-short-board in seat B2's report (keep the three-line floor, or fold the Lesson row into the More sheet under 700 tall as main did); re-pin again when he answers] */
+        L.say(r>=_min,tag+' '+s+': TC-R417 the lesson board is '+m.board+' of '+m.vw+' ('+Math.round(r*1000)/10+'%), at least '+(Math.round(_min*1000)/10)+'% of the width',m);}
       await b.close();}
     {const tag=pn+' Puzzles';const b=await L.launch(L.geoOpts(Object.assign({},opts,{name:'g238-pz-'+pn})));await b.open();let m=null,err=null;
       try{await Z.states['train'](b);await b.settle(1500);m=await read(b);}catch(e){err=String(e).slice(0,160);}

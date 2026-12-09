@@ -78,8 +78,10 @@ async function pins(b,geo,when,demoW){
   /* RE-PINNED [#554 item 116; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18, Q28]: the board starts at
      48 under the 44 top row (Close and the name; the note box is under the moves line now), and the foot is the icon row, 55 tall, with the Lesson N
      of M row under it at 700 tall and more, 102. */
-  L.say(!!m.board&&near(m.board.top,48,1)&&(demoW==null||near(m.board.w,demoW,0.6)),'TC-LS-055 '+geo+' '+when+': the board top is 48'+(demoW==null?'':' and the board is the demo board\'s '+demoW+' wide (no jump into practice)'),m.board);
-  L.say(!!n&&near(n.h,75),'TC-LS-055 '+geo+' '+when+': the note box is 75 tall',n);
+  /* RE-PINNED [#555 B2, his q1 final answer]: the top row, the Lesson row and the text box sit above the board, so the board starts under the box - 226.4 with the six-line box (132.4) at kunal761 and 390x844, 169 with the three-line box (75) at 320x568 (was 48, and the box 75 at every phone) */
+  const _BT={kunal761:226.4,'390':226.4,se:169}[geo],_NH={kunal761:132.4,'390':132.4,se:75}[geo];
+  L.say(!!m.board&&near(m.board.top,_BT,1)&&(demoW==null||near(m.board.w,demoW,0.6)),'TC-LS-055 '+geo+' '+when+': the board top is '+_BT+''+(demoW==null?'':' and the board is the demo board\'s '+demoW+' wide (no jump into practice)'),m.board);
+  L.say(!!n&&near(n.h,_NH),'TC-LS-055 '+geo+' '+when+': the note box is '+_NH+' tall',n);
   const _fh=55;   /* RE-PINNED [#555, his q17]: the Lesson N of M row is the top row on every phone, so the foot is the icon row alone at every height (was innerHeight<700?55:102); measured on trial b49424381168 */
   L.say(!!f&&near(f.h,_fh),'TC-LS-055 '+geo+' '+when+': the footer is '+_fh+' tall',f);
   // At the mate "Try again" gives way to the finished-lesson button (as in every lesson), so three of the four remain.

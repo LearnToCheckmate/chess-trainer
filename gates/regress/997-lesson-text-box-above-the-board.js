@@ -1,0 +1,77 @@
+'use strict';
+// THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so the app runs its pooled Stockfish path; nothing here reads an engine number -
+// what is read is the lesson screen's rows, its text box, its board and its foot.
+// gates/regress/997-lesson-text-box-above-the-board.js - THE UPRIGHT LESSON, TOP TO BOTTOM: THE TOP ROW (CLOSE AND THE NAME), THE LESSON N OF M
+// ROW, THE TEXT BOX AT SIX LINES, THE BOARD, THE MOVES LINE, THE ROOM LEFT OVER, THE ICON ROW. TC-R555q1a..i.
+//
+// WHY [#555 B2; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18; his q1 final answer, run-answers
+// build__1796689671409-q1-answer-final-tue-8-dec, Desk question 149 A, 6:55pm EST Tue 8 Dec 2026]: 'the top row as on main (Close and the
+// lesson's name); the Lesson N of M row (previous, the count over the group, next) as its own row under it; the lesson's text box at six lines
+// of today's type (131 points at kunal761, where today it is 75 points and 3 lines); the board right under the text box (its top goes from 48 to
+// about 229 at kunal761); the moves line under the board; then any height left over, empty (70 points at kunal761); then the icon row at the
+// foot. Where the screen is too short for six lines, the text box takes what is left, never less than today's three. Undo the q17 merge ...;
+// sideways goes back to how main has it.' The fix: chess.jsx _lessonTop (main's), _lessonCountRow (put back as its own row), the note box drawn
+// above the board on an upright phone, and the noteL effect (six lines where the room allows, never under three, never at the board's width).
+// WHAT IT READS: the bundle under test at kunal761 (his phone), 390x844, 375x679 (kunal) and 320x568 (se), in the Italian Game (the first
+// opening: Lesson 1 of M, the previous lesson switched off) at demo-m0, demo-end, practice-m0 and practice-complete; and sideways at 761x375.
+//  TC-R555q1a the top row (lesson-top) holds Close and the lesson's name and NO previous or next lesson button; its top within 4 of the page top;
+//  TC-R555q1b the Lesson N of M row (lesson-count-row) is its own row right under the top row (its top within 2 of the top row's bottom), 44
+//             tall, reads 'Lesson 1 of N' over the group word 'Openings', its previous lesson switched off and its next lesson on;
+//  TC-R555q1c the text box (lesson-note) is under the Lesson row and above the board: its top within 6 of the row's bottom, its bottom within 4
+//             of the board's top;
+//  TC-R555q1d the text box holds SIX lines (its scroll window's height is six of its line heights, to 1px) at kunal761 and 390x844, and never
+//             fewer than THREE anywhere; at 320x568 it is three (the screen is too short for more);
+//  TC-R555q1e the board: at kunal761 and 390x844 and 375x679 it is the screen's width (to 1px), at kunal761 its top is between 222 and 236
+//             (his 'about 229'); at 320x568 at least 300 wide (the three-line box costs it 9: 310.88, was 320);
+//  TC-R555q1f the moves line is right under the board (its top within 4 of the board's bottom), the icon row (lesson-footer) ends at the
+//             screen's foot, the room between them is not negative, and at kunal761 it is at least 50 (his 'about 70');
+//  TC-R555q1g nothing is over the screen and nothing scrolls sideways;
+//  TC-R555q1h the board, the text box and the rows do not move between the four states (each top and the board's width to 0.5px);
+//  TC-R555q1i sideways (761x375) no Lesson row and no top row (as main), the board the screen's height; zero app errors at every geometry.
+// KNOW ITS LIMIT: headless Chromium with ct_safe's numbers at kunal761 (they pad nothing); one lesson (the Italian Game) - a group's last
+// lesson (next switched off) is not driven; the type is this container's fonts, not his phone's.
+const L=require('../lib');const LS=require('../drive/lesson');
+const GEOS=(process.env.CT_G997_GEOS||'kunal761,390,kunal,se').split(',');
+const STATES=['demo-m0','demo-end','practice-m0','practice-complete'];
+const READ=()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;const q=e.getBoundingClientRect();return {top:q.top,bottom:q.bottom,h:q.height,w:q.width};};
+  const top=document.querySelector('[data-ct="lesson-top"]'),cr=document.querySelector('[data-ct="lesson-count-row"]');const inner=document.querySelector('[data-ct="lesson-note"] .scroll');
+  const lh=inner?parseFloat(getComputedStyle(inner).lineHeight):null;
+  const de=document.scrollingElement||document.documentElement;const root=document.getElementById('root');
+  return {top:r('[data-ct="lesson-top"]'),topClose:!!(top&&top.querySelector('[data-ct="lesson-close"]')),topName:!!(top&&top.querySelector('[data-ct="lesson-name"]')),
+    topNav:!!(top&&top.querySelector('[data-ct="lesson-prev-lesson"],[data-ct="lesson-next-lesson"]')),
+    count:r('[data-ct="lesson-count-row"]'),countTxt:cr?cr.innerText.replace(/\s+/g,' ').trim():null,
+    prevOff:cr?!!(cr.querySelector('[data-ct="lesson-prev-lesson"]')||{}).disabled:null,nextOn:cr?(cr.querySelector('[data-ct="lesson-next-lesson"]')||{disabled:true}).disabled===false:null,
+    note:r('[data-ct="lesson-note"]'),win:inner?inner.clientHeight:null,lh,line:r('[data-ct="lesson-moves-line"]'),foot:r('[data-ct="lesson-footer"]'),
+    sideways:Math.max(de.scrollWidth-de.clientWidth,root?root.scrollWidth-root.clientWidth:0)};};
+const f1=(x)=>x==null?'none':Math.round(x*10)/10;
+L.run(async()=>{
+  for(const gn of GEOS){const seen={};
+    for(const st of STATES){const T=gn+' '+st+': ';let err=null,R=null,bd=null,m=null;const b=await L.launch({geo:gn,name:'g997-'+gn+'-'+st,store:{ct_pool:'3'}});
+      try{await b.open();await LS.states[st](b);await b.settle(1200);R=await b.page.evaluate(READ);bd=await b.board();m=await b.metrics();}catch(e){err=String(e.message||e).slice(0,200);}
+      const vw=m?m.vw:null,vh=m?m.vh:null;
+      L.say(!err&&!!R&&!!R.top&&R.topClose&&R.topName&&!R.topNav&&R.top.top<=4,T+'TC-R555q1a the top row holds Close and the name and no previous or next lesson (top '+f1(R&&R.top&&R.top.top)+', nav in it '+(R&&R.topNav)+')',err);
+      L.say(!!R&&!!R.count&&!!R.top&&Math.abs(R.count.top-R.top.bottom)<=2&&Math.abs(R.count.h-44)<=0.5&&/^Lesson 1 of \d+ Openings$/.test(R.countTxt||'')&&R.prevOff===true&&R.nextOn===true,
+        T+'TC-R555q1b the Lesson row is its own 44 row under the top row (at '+f1(R&&R.count&&R.count.top)+' against '+f1(R&&R.top&&R.top.bottom)+'), reads "'+(R&&R.countTxt)+'", previous off '+(R&&R.prevOff)+', next on '+(R&&R.nextOn));
+      L.say(!!R&&!!R.note&&!!R.count&&!!bd&&R.note.top>=R.count.bottom-0.5&&R.note.top-R.count.bottom<=6&&Math.abs(bd.y-R.note.bottom)<=4,
+        T+'TC-R555q1c the text box sits between the Lesson row and the board (box '+f1(R&&R.note&&R.note.top)+'..'+f1(R&&R.note&&R.note.bottom)+', board top '+f1(bd&&bd.y)+')');
+      const lines=R&&R.win&&R.lh?R.win/R.lh:null;const want6=(gn==='kunal761'||gn==='390'),want3=(gn==='se');
+      L.say(lines!=null&&lines>=3-0.05&&(!want6||Math.abs(R.win-6*R.lh)<=1)&&(!want3||Math.abs(R.win-3*R.lh)<=1),
+        T+'TC-R555q1d the text box holds '+(lines==null?'?':lines.toFixed(2))+' lines'+(want6?' (six wanted)':want3?' (three: the screen is too short for more)':' (three or more)'));
+      const full=!!bd&&vw!=null&&Math.abs(bd.w-vw)<=1;
+      L.say(!!bd&&(gn==='se'?bd.w>=300:full)&&(gn!=='kunal761'||(bd.y>=222&&bd.y<=236)),T+'TC-R555q1e the board '+(bd?f1(bd.w)+' wide at '+f1(bd.y):'none')+' ('+(gn==='se'?'at least 300':'the screen\'s width')+(gn==='kunal761'?', top 222..236':'')+')');
+      const room=R&&R.line&&R.foot?R.foot.top-R.line.bottom:null;
+      L.say(!!R&&!!R.line&&!!bd&&!!R.foot&&Math.abs(R.line.top-(bd.y+bd.h))<=4&&Math.abs(R.foot.bottom-vh)<=1&&room>=-0.5&&(gn!=='kunal761'||room>=50),
+        T+'TC-R555q1f the moves line under the board (at '+f1(R&&R.line&&R.line.top)+', board ends '+f1(bd&&bd.y+bd.h)+'), the icon row at the foot (ends '+f1(R&&R.foot&&R.foot.bottom)+' of '+vh+'), room between '+f1(room));
+      L.say(!!m&&m.over.over<=0.5&&!!R&&R.sideways<=0,T+'TC-R555q1g nothing over the screen ('+(m&&m.over.over)+') and nothing scrolls sideways ('+(R&&R.sideways)+')');
+      if(R&&bd)seen[st]={board:bd.y,bw:bd.w,note:R.note&&R.note.top,nh:R.note&&R.note.h,count:R.count&&R.count.top};
+      L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));
+      await b.close();}
+    const vals=Object.values(seen);const same=(k)=>vals.length===STATES.length&&vals.every(v=>v[k]!=null&&Math.abs(v[k]-vals[0][k])<=0.5);
+    L.say(same('board')&&same('bw')&&same('note')&&same('nh')&&same('count'),gn+': TC-R555q1h the board, the text box and the Lesson row do not move between '+STATES.join(', ')+' '+JSON.stringify(seen));
+  }
+  {const gn='w761h375';const b=await L.launch({geo:gn,name:'g997-'+gn,store:{ct_pool:'3'}});let R=null,bd=null,m=null,err=null;
+    try{await b.open();await LS.states['demo-end'](b);await b.settle(1200);R=await b.page.evaluate(READ);bd=await b.board();m=await b.metrics();}catch(e){err=String(e.message||e).slice(0,200);}
+    L.say(!err&&!!R&&R.count===null&&R.top===null&&!!bd&&Math.abs(bd.h-m.vh)<=1,gn+' demo-end: TC-R555q1i sideways there is no Lesson row and no top row, as on main, and the board is the screen\'s height ('+(bd?f1(bd.h):'none')+' of '+(m&&m.vh)+')',err);
+    L.say(b.errs.length===0,gn+': TC-R555q1i zero app errors',b.errs.slice(0,3));
+    await b.close();}
+},'997-lesson-text-box-above-the-board');

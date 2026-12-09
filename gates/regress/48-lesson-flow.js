@@ -444,7 +444,7 @@ const near=(a,c,tol)=>a!=null&&c!=null&&Math.abs(a-c)<(tol==null?0.6:tol);
 // MEASURED, #397 and #900 alike. Demo and practice differ because practice carries the progress bar and the
 // control row and demo carries the "✋ Now I'll try it" pair, so the square the height allows is not the same
 // one. left is the centring the leftover width buys. top is 92 in EVERY column - that is the invariant.
-const DEMO={se:{w:320,left:0}/* #550 a42: was 270.9 at 24.6 - the rows under the board folded into the bar */,kunal730:{w:375,left:0},'390':{w:390,left:0}};
+const DEMO={se:{w:310.88,left:4.56}/* #555 q1: the three-line text box above the board at 320x568 costs it 9 (was 320 at 0) *//* #550 a42: was 270.9 at 24.6 - the rows under the board folded into the bar */,kunal730:{w:375,left:0},'390':{w:390,left:0}};
 /* #430 RE-PINNED se, AND THE IDENTITY WAS RE-DERIVED RATHER THAN THE NUMBER SWAPPED - same change as gate
    11's WANT table, same cause. The practice board at 320x568 was 230.9 at left 44.6 because the MOVES row
    WRAPPED there onto two lines. #430 stops it wrapping (the two chips shrink), so the MOVES panel falls from
@@ -452,14 +452,14 @@ const DEMO={se:{w:320,left:0}/* #550 a42: was 270.9 at 24.6 - the rows under the
    320x568, and the DEMO end is unchanged to the hundredth on each (board 270.9, panel 70.13), which is the
    check that this moved because the chrome shrank rather than because something started stealing width.
    kunal730 and 390 are width-bound at 375 and 390 and do not move. */
-const PRAC={se:{w:320,left:0}/* #550 a42: was 270.9 at 24.6 *//* #547 item (124): was 254.9 at 32.6 - the practice-only progress strip (4px + an 8px gap) no longer takes layout, so practice is the demo's own square */,kunal730:{w:375,left:0},'390':{w:390,left:0}};
+const PRAC={se:{w:310.88,left:4.56}/* #555 q1: as DEMO *//* #550 a42: was 270.9 at 24.6 *//* #547 item (124): was 254.9 at 32.6 - the practice-only progress strip (4px + an 8px gap) no longer takes layout, so practice is the demo's own square */,kunal730:{w:375,left:0},'390':{w:390,left:0}};
 // RE-PINNED [#554 item 116; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18, Q28]: on an upright phone
 // the lesson is laid out like Game review - the 44 top row (Close and the name) above the board, so the board starts at 48 (2 + 44 + 2) and not
 // under the 75 note box (the note is under the moves line now, still 75); the foot is the icon row (6 + 44 + 4 + its 1px border = 55) and, at
 // 700 tall or more, the Lesson N of M row under it (3 + 44 more = 102). Close is the top row's, so the foot carries no ✕.
 // RE-PINNED [#555, his q17]: the Lesson N of M row left the foot for the top row on every phone, so the foot is the icon row alone, 55, at
 // every height (FOOT_H_TALL was 102). Measured on trial b49424381168 at kunal730 and 390.
-const BOARD_TOP=48, NOTE_H=75, FOOT_H_SHORT=55, FOOT_H_TALL=55;
+const BTOP={se:169,kunal730:226.4,'390':226.4}, NOTEH={se:75,kunal730:132.4,'390':132.4}, FOOT_H_SHORT=55, FOOT_H_TALL=55; /* RE-PINNED [#555 B2, his q1 final answer, run-answers build__1796689671409-q1-answer-final-tue-8-dec]: the top row (44), the Lesson N of M row (44) and the text box (six lines where the room allows, 132.4; three at 320x568, 75) sit ABOVE the board now, so the board starts under the box (2 + 44 + 44 + 2 + box + 2): 226.4 at 375x730 and 390x844, 169 at 320x568, where the three-line box leaves the board 310.88 wide (was 320, top 48) */
 let SHEET_SEEN=[];   // #554 B4 AUD-L13: the geometries where the long note still overflowed, so the note sheet (TC-LS-017) was driven
 const FOOT_H_OF=(vh)=>SHORT(vh)?FOOT_H_SHORT:FOOT_H_TALL;
 const ICON_ROW=(btns)=>(btns||[]).filter(a=>!/^(Previous|Next) lesson/.test(a));   // the icon row's names, the count row's two triangles left out
@@ -507,6 +507,7 @@ L.run(async()=>{
 
  for(const geo of GEOS){
   const vw=L.GEOS[geo].w, vh=L.GEOS[geo].h, Dm=DEMO[geo], Pr=PRAC[geo];
+  const BOARD_TOP=BTOP[geo], NOTE_H=NOTEH[geo];   /* #555 q1: per geometry, see BTOP */
 
   // ══ A. THE DEMO PHASE ════════════════════════════════════════════════════════════════════════════════
   {
@@ -519,7 +520,7 @@ L.run(async()=>{
     L.say(!!m0.board&&near(m0.board.w,Dm.w)&&near(m0.board.left,Dm.left),
       geo+': the demo board is '+Dm.w+' wide at left '+Dm.left+' - the measured size for this geometry, not merely the size it was a moment ago',{measured:m0.board,want:Dm});
     L.say(!!m0.board&&near(m0.board.top,BOARD_TOP,1),
-      geo+': the demo board top is '+BOARD_TOP+'. This is the one number that is the SAME in every column - the top row above it is fixed at 44, so the board starts in the same place on a 320 phone and a 390 one',m0.board&&m0.board.top);
+      geo+': the demo board top is '+BOARD_TOP+' - under the top row, the Lesson row and the text box (#555 q1: the same at 375x730 and 390x844, where the box is six lines; at 320x568 the box is three)',m0.board&&m0.board.top);
 
     // --- TC-LS-003/004: nothing scrolls. Rule 1: over() is the bottom-most laid-out child of #root, not
     // scrollHeight; docScroll is asserted to be ZERO rather than read for a conclusion.

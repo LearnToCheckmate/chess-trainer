@@ -24,6 +24,12 @@
 //     icon row and the sheet's copy are gone;
 //  and zero app errors.
 // CONTROL-RECORD: 578ccda0 2026-12-08 total=34 red=24 scope=trial:3543f3d6c339 how=#555: THE TREE BEFORE THE CHANGE (61b1c57e's chess.jsx, src a734220e1f9e: the Lesson N of M row under the icon row at 700 tall and over, the More sheet's first row under 700, a 44 spacer right of the name in the top row) - TC-R541e..h red at all three phones (no triangles in the top row, the count under the icon row or in the sheet, the name not under a count); the DENOMINATORS (e, h) and zero errors green. The fixed tree (trial b49424381168) 34/0. [cited at 578ccda0, the first commit carrying the gate under its number; run at 61b1c57e, the head before the gate was committed; its L.say lines are identical at every commit of its history (log --follow), #555 B2 batch 16]
+// RE-KEYED [#555 B2, his q1 final answer, run-answers build__1796689671409-q1-answer-final-tue-8-dec (Desk question 149 A): the q17 merge is
+// undone - the top row is Close and the lesson's name again, and 'Lesson N of M' over the GROUP word ('Openings') with the previous and next
+// lesson either side is ITS OWN ROW under it, on every upright phone]. Each TC-R541 line now reads THAT row, found by its previous-lesson
+// button (the anchor was Close): e its two triangles (44, hollow), previous then next, 'Lesson 1 of M' between them once on the screen, the
+// group word under the count, the row above the board; f next and previous lesson (the name read from the top row's lesson-name); g in
+// practice; h with the More sheet up one count on the screen, above the board. Where each row sits is gate 997's (TC-R555q1a..h).
 const L=require('../lib');const D=require('../drive/lesson');const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(process.env.CT_SRC||path.join(L.ROOT,'chess.jsx'),'utf8');
 const skinIdx=(key)=>{const a=src.indexOf('const SKINS=[');const keys=[...src.slice(a,src.indexOf('\n];',a)).matchAll(/\{ key:'([a-z]+)'/g)].map(m=>m[1]);return keys.indexOf(key);};
@@ -31,7 +37,7 @@ const GEOS=(process.env.CT_G300_GEO||'kunal761,390,se').split(',');
 const SK=(process.env.CT_G300_SKIN||'classic');
 const row=(b,anchor)=>b.page.evaluate((anchor)=>{
   const vis=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(e).visibility!=='hidden';};
-  const a=[...document.querySelectorAll('button')].find(x=>vis(x)&&(x.getAttribute('aria-label')||'')===anchor);if(!a)return null;
+  const a=[...document.querySelectorAll('button')].find(x=>vis(x)&&(x.getAttribute('aria-label')||'').startsWith(anchor));if(!a)return null;
   const ar=a.getBoundingClientRect();
   const same=[...document.querySelectorAll('button')].filter(x=>vis(x)&&Math.abs((x.getBoundingClientRect().top+x.getBoundingClientRect().height/2)-(ar.top+ar.height/2))<6);
   const box=e=>{const r=e.getBoundingClientRect();return {x:Math.round(r.left*10)/10,r:Math.round(r.right*10)/10,y:Math.round(r.top*10)/10,b:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10};};
@@ -40,24 +46,24 @@ const row=(b,anchor)=>b.page.evaluate((anchor)=>{
   const words=[...document.querySelectorAll('div,span')].filter(e=>vis(e)&&[...e.childNodes].some(c=>c.nodeType===3&&/^Lesson \d+ of \d+$/.test(c.textContent.trim()))).map(e=>{
     const nx=e.nextElementSibling;return {t:e.textContent.trim(),...box(e),under:nx&&vis(nx)?{t:(nx.textContent||'').trim(),...box(nx),cut:nx.scrollHeight>nx.clientHeight+1}:null};});
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];
-  return {anchor:box(a),items,words,board:g?box(g):null,vw:innerWidth};},anchor);
+  const nmE=document.querySelector('[data-ct="lesson-name"]');return {anchor:box(a),items,words,board:g?box(g):null,vw:innerWidth,lessonName:nmE?(nmE.textContent||'').trim():null};},anchor);
 const between=(m,re,left,right)=>{const w=m.words.find(x=>re.test(x.t));return !!w&&!!left&&!!right&&w.x>=left.r-1&&w.r<=right.x+1&&Math.abs((w.y+w.b)/2-(left.y+left.b)/2)<12?w:null;};
 const lp_=m=>m&&m.items.find(x=>/^Previous lesson/.test(x.n)),ln_=m=>m&&m.items.find(x=>/^Next lesson/.test(x.n));
 L.run(async()=>{
   for(const geo of GEOS){const T=geo+' '+SK+': ';
     const b=await L.launch(L.geoOpts({geo,name:'300-'+geo,store:{ct_pool:'1',ct_skin:String(skinIdx(SK))},pro:SK==='playful'}));await b.open();
     // e
-    let l=null;try{await D.states['demo-m1'](b);await b.settle(900);l=await row(b,'Close lesson');}catch(e){L.note(T+'lesson: '+String(e).slice(0,140));}
-    L.say(!!l,T+'TC-R541e DENOMINATOR the lesson is up and its top row found by "Close lesson"',l&&l.anchor);
-    const lp=lp_(l),ln=ln_(l);const ci=l?l.items.findIndex(x=>x.n==='Close lesson'):-1,pi=l?l.items.indexOf(lp):-1,ni=l?l.items.indexOf(ln):-1;
-    L.say(!!lp&&!!ln&&lp.w>=44&&lp.h>=44&&ln.w>=44&&ln.h>=44&&lp.hollow&&ln.hollow,T+'TC-R541e the previous and next lesson are in the top row, each at least 44x44 and the hollow triangle ('+(lp?lp.w+'x'+lp.h:'none')+', '+(ln?ln.w+'x'+ln.h:'none')+')',l&&l.items);
-    L.say(ci===0&&pi>ci&&ni>pi,T+'TC-R541e the order: Close leftmost, then the previous lesson, then the next ('+(l?l.items.map(x=>x.n.replace(/:.*/,'')).join(' | '):'none')+')');
+    let l=null;try{await D.states['demo-m1'](b);await b.settle(900);l=await row(b,'Previous lesson');}catch(e){L.note(T+'lesson: '+String(e).slice(0,140));}
+    L.say(!!l,T+'TC-R541e DENOMINATOR the lesson is up and its Lesson row found by its previous-lesson button',l&&l.anchor);
+    const lp=lp_(l),ln=ln_(l);const ci=l?l.items.findIndex(x=>x.n==='Close lesson'):-1,pi=l?l.items.indexOf(lp):-1,ni=l?l.items.indexOf(ln):-1;   /* #555 q1: Close is in the row ABOVE, so ci is -1 here */
+    L.say(!!lp&&!!ln&&lp.w>=44&&lp.h>=44&&ln.w>=44&&ln.h>=44&&lp.hollow&&ln.hollow,T+'TC-R541e the previous and next lesson are in the Lesson row, each at least 44x44 and the hollow triangle ('+(lp?lp.w+'x'+lp.h:'none')+', '+(ln?ln.w+'x'+ln.h:'none')+')',l&&l.items);
+    L.say(ci===-1&&pi===0&&ni>pi,T+'TC-R541e the order: the previous lesson leftmost, then the next, and Close not in this row (it is the top row\'s) ('+(l?l.items.map(x=>x.n.replace(/:.*/,'')).join(' | '):'none')+')');
     const lw=l&&between(l,/^Lesson 1 of \d+$/,lp,ln);
     L.say(!!lw&&!!lp&&lp.dis===true&&!!ln&&ln.dis===false&&l.words.filter(x=>/^Lesson \d+ of \d+$/.test(x.t)).length===1,T+'TC-R541e "Lesson 1 of M" is painted between them, once on the screen, the previous lesson off on the first and the next on',l&&{words:l.words.map(x=>x.t),prev:lp&&lp.dis,next:ln&&ln.dis});
-    L.say(!!lw&&!!lw.under&&lw.under.t==='Italian Game'&&lw.under.y>=lw.b-0.5&&lw.under.b<=lp.b+0.5&&!lw.under.cut,T+'TC-R541e the lesson\'s name is under the count, inside the row, not cut ('+JSON.stringify(lw&&lw.under)+')');
-    L.say(!!l&&!!l.board&&Math.abs(l.board.w-l.vw)<=0.6&&!!lp&&lp.b<=l.board.y+0.5,T+'TC-R541e the top row is above the board and the board is as wide as the screen ('+(l&&l.board?l.board.w+' of '+l.vw+', top '+l.board.y:'none')+')',l&&l.board);
+    L.say(!!lw&&!!lw.under&&lw.under.t==='Openings'&&lw.under.y>=lw.b-0.5&&lw.under.b<=lp.b+0.5&&!lw.under.cut&&l.lessonName==='Italian Game',T+'TC-R541e the group word is under the count, inside the row, not cut, and the lesson\'s name is the top row\'s ('+JSON.stringify(lw&&lw.under)+', '+(l&&l.lessonName)+')');
+    L.say(!!l&&!!l.board&&(l.vw<=320?l.board.w>=300:Math.abs(l.board.w-l.vw)<=0.6)/* #555 q1: at 320x568 the three-line text box above the board leaves it 310.88 (gate 997 TC-R555q1e) */&&!!lp&&lp.b<=l.board.y+0.5,T+'TC-R541e the Lesson row is above the board and the board is as wide as the screen ('+(l&&l.board?l.board.w+' of '+l.vw+(l.vw<=320?' (at least 300 at 320 wide)':'')+', top '+l.board.y:'none')+')',l&&l.board);
     // f
-    let f=null;try{const nm=async()=>{const r=await row(b,'Close lesson');const w=r&&r.words[0];return {cnt:w&&w.t,name:w&&w.under&&w.under.t};};
+    let f=null;try{const nm=async()=>{const r=await row(b,'Previous lesson');const w=r&&r.words[0];return {cnt:w&&w.t,name:r&&r.lessonName};};
       const s0=await nm();
       await b.page.locator('button[aria-label^="Next lesson:"]').first().click();await b.settle(1200);const s1=await nm();
       const gotIt=b.page.locator('button',{hasText:/^Got it/});if(await gotIt.count())await gotIt.first().click({timeout:3000});await b.settle(400);
@@ -65,9 +71,9 @@ L.run(async()=>{
       f={s0,s1,s2};}catch(e){L.note(T+'lesson nav: '+String(e).slice(0,140));}
     L.say(!!f&&/^Lesson 2 of/.test(f.s1.cnt||'')&&!!f.s1.name&&f.s1.name!==f.s0.name&&/^Lesson 1 of/.test(f.s2.cnt||'')&&f.s2.name===f.s0.name,T+'TC-R541f the next lesson opens lesson 2 and the previous lesson comes back to lesson 1 ('+JSON.stringify(f)+')',f);
     // g
-    let p=null;try{await D.states['practice-m0'](b);await b.settle(900);p=await row(b,'Close lesson');}catch(e){L.note(T+'practice: '+String(e).slice(0,140));}
+    let p=null;try{await D.states['practice-m0'](b);await b.settle(900);p=await row(b,'Previous lesson');}catch(e){L.note(T+'practice: '+String(e).slice(0,140));}
     const pp=lp_(p),pn=ln_(p);
-    L.say(!!p&&!!pp&&!!pn&&!!between(p,/^Lesson \d+ of \d+$/,pp,pn)&&pp.w>=44&&pn.w>=44,T+'TC-R541g in practice the top row keeps the two triangles and "Lesson N of M" between them ('+(p?p.items.map(x=>x.n.replace(/:.*/,'')).join(' | '):'none')+')',p&&p.words);
+    L.say(!!p&&!!pp&&!!pn&&!!between(p,/^Lesson \d+ of \d+$/,pp,pn)&&pp.w>=44&&pn.w>=44,T+'TC-R541g in practice the Lesson row keeps the two triangles and "Lesson N of M" between them ('+(p?p.items.map(x=>x.n.replace(/:.*/,'')).join(' | '):'none')+')',p&&p.words);
     // h
     let h=null;try{await b.page.click('button[aria-label="More for this lesson"]',{timeout:3000});await b.settle(600);
       h=await b.page.evaluate(()=>{const v=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(e).visibility!=='hidden';};
@@ -77,7 +83,7 @@ L.run(async()=>{
         return {sheetUp,w,boardTop:g?Math.round(g.getBoundingClientRect().top):null};});
       await b.page.mouse.click(8,8);await b.settle(300);}catch(e){L.note(T+'more sheet: '+String(e).slice(0,140));}
     L.say(!!h&&h.sheetUp,T+'TC-R541h DENOMINATOR the More sheet is up ('+JSON.stringify(h)+')');
-    L.say(!!h&&h.w.length===1&&h.boardTop!=null&&h.w[0]<=h.boardTop+0.5,T+'TC-R541h with the More sheet up there is ONE "Lesson N of M" on the screen and it is the top row\'s, above the board ('+JSON.stringify(h)+')');
+    L.say(!!h&&h.w.length===1&&h.boardTop!=null&&h.w[0]<=h.boardTop+0.5,T+'TC-R541h with the More sheet up there is ONE "Lesson N of M" on the screen and it is the Lesson row\'s, above the board ('+JSON.stringify(h)+')');
     L.say(b.errs.length===0,T+'TC-R541 zero app errors',b.errs.slice(0,3));
     await b.browser.close();}
 },'300-previous-and-next-in-the-top-row-everywhere');
