@@ -171,6 +171,14 @@ const SAN=/\b(?:O-O-O|O-O|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?)\b/g
 // needs them, and the reference game is a lost game - see flags/amber-426-drill-why-sentence-shape call 1.
 // Longest-first, so 'completely winning' is consumed before 'winning' can match inside it.
 const BANDS=['completely winning','completely losing','clearly better','clearly worse','slightly better','slightly worse','winning','losing','level'];
+/* #555 B2: THE MATE FORM. jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04 part 7 (08350970) has clause two say
+   '<played> allows mate in N' where the move played allows a forced mate (chess.jsx drillFxRead's allowsN, which takes the place of 'left you
+   <band>' there): a forced mate is the fact, and a band beside it would be the engine's number said twice. The fixture's 15...Nxd7 allows
+   16.Qb8+ and mate in two, so since part 7 its sentence names no band: A5, A8, A9c and B4 were red 4 of 71 on the tree before the tab bar job
+   (af4fb08dfbf4) and on the head (6c20eb607dd4) alike. Each now takes the mate form as clause two's consequence in
+   words, keyed to the move PLAYED and a spelled-out or numbered N, so a sentence that names neither a band nor a mate is still red. */
+const MATE_WORD='(?:one|two|three|four|five|six|seven|eight|nine|ten|\\d+)';
+const allowsMate=(s,played)=>new RegExp(String(played).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' allows mate in '+MATE_WORD+'\\b').test(String(s));
 const bandsIn=(s)=>{let t=' '+String(s).toLowerCase()+' ',hit=[];for(const b of BANDS){if(t.indexOf(b)>=0){hit.push(b);t=t.split(b).join(' ');}}return hit;};
 // the verdict box: the deepest descendant of pz-top whose own trimmed text IS the verdict line. No data-ct
 // exists for it (see the header); this reads real rendered content rather than an invented selector.
@@ -326,14 +334,15 @@ L.run(async()=>{
     // Q4 is filed as flags/gate51-A5-B4-assume-a-mistake-crosses-a-band-boundary-2026-09-28 for the
     // authoring lane and the orchestrator. If Kunal answers Q4 with a wording that always names two bands,
     // restore the stricter form.
-    L.say(bs.length>=1,'TC-R16 A5['+(i+1)+'/'+N+'] clause two names at least one eval band IN WORDS, and both when the move changed band (corrected at #426 - see the paragraph above this assertion; as handed it demanded two distinct bands and 2 of 2 real inputs do not cross a boundary)',{bands:bs,why:w});
+    const _am=allowsMate(w,m.played);
+    L.say(bs.length>=1||_am,'TC-R16 A5['+(i+1)+'/'+N+'] clause two names at least one eval band IN WORDS (or, where the move played allows a forced mate, says "<played> allows mate in N" - #555, part 7), and both when the move changed band (corrected at #426 - see the paragraph above this assertion; as handed it demanded two distinct bands and 2 of 2 real inputs do not cross a boundary)',{bands:bs,why:w});
     L.say(!/centipawn|\bcpl?\b|[+-]\d+\.\d/i.test(w),'TC-R16 A6['+(i+1)+'/'+N+'] no engine units leak into a player\'s sentence: no centipawns and no signed decimal eval',{why:w});
     // #426: the FRAME. This is the defect test-authoring's scratch bundle exposed and the reason the naive
     // fix is wrong: the evals are in WHITE's frame, so a losing BLACK player was told the game went "from
     // winning to winning". The user in this fixture is Black and is losing at both captured plies, so no
     // band in either sentence may be a winning-side word. This assertion is the whole point of reviewing
     // the game as the LOSING side, and it cannot pass by accident.
-    L.say(bs.length>0&&bs.every(x=>x==='level'||/worse|losing/.test(x)),'TC-R16 A8['+(i+1)+'/'+N+'] THE FRAME: the user is BLACK and losing at this ply, so every band named is a losing-side word - a White-frame eval prints "winning" here and is the defect the scratch fix shipped',{bands:bs,why:w});
+    L.say((bs.length>0||_am)&&bs.every(x=>x==='level'||/worse|losing/.test(x)),'TC-R16 A8['+(i+1)+'/'+N+'] THE FRAME: the user is BLACK and losing at this ply, so every band named is a losing-side word - a White-frame eval prints "winning" here and is the defect the scratch fix shipped',{bands:bs,allowsMate:_am,why:w});
     // ================= A9: THE FALLBACK-ENGINE PIN (#426 antagonist B, P0-1). =========================
     // This is the assertion jobs/veto-fixes-land-with-no-assertion-because-the-gate-is-frozen-pre-veto-
     // 2026-09-28 asked for as part 1, first item, and its absence is why that veto round added 0 assertions
@@ -356,7 +365,7 @@ L.run(async()=>{
     L.say(bs.indexOf('level')<0,'TC-R16 A9a['+(i+1)+'/'+N+'] no band is "level": the user is Black and materially lost at this ply, so a "level" band is a fabricated evalBefore (the fallback-engine P0-1) or a White-frame eval, never an honest read',{bands:bs,why:w});
     const _wf=/\bwent from\b/.test(w);
     L.say(_wf?(bs.length>=2&&new Set(bs).size>=2):!_wf||bs.length>=2,'TC-R16 A9b['+(i+1)+'/'+N+'] the sentence SHAPE follows the data: "went from X to Y" is emitted only when evalBefore is a real number and the two bands differ (chess.jsx:877), so a "went from" sentence names two DISTINCT bands',{saysWentFrom:_wf,bands:bs,distinct:new Set(bs).size,why:w});
-    L.say(_wf||/\bleft you\b/.test(w),'TC-R16 A9c['+(i+1)+'/'+N+'] a sentence that does NOT say "went from" uses the one-band form "left you <band>" - the only other branch the builder has',{saysWentFrom:_wf,why:w});
+    L.say(_wf||/\bleft you\b/.test(w)||_am,'TC-R16 A9c['+(i+1)+'/'+N+'] a sentence that does NOT say "went from" uses the one-band form "left you <band>", or the mate form "<played> allows mate in N" (#555, part 7) - the only other branches the builder has',{saysWentFrom:_wf,allowsMate:_am,why:w});
   }
   const whys=mis.map(m=>String(m.why||''));
   L.say(new Set(whys).size===N,'TC-R16 A7 the '+N+' whys are all DIFFERENT - one sentence reused on every mistake is the generic-hint defect again (escapes/generic-hint-on-every-mistake-2026-09-20, -8)',{distinct:new Set(whys).size,of:N});
@@ -489,7 +498,7 @@ L.run(async()=>{
         L.say(t.indexOf(FIXED)<0||t.length>FIXED.length+40,'TC-R16 B1['+(i+1)+'/'+N+'] '+g.n+' the verdict is more than the fixed praise string - it carries an explanation',{len:t.length,text:t});
         L.say(t.indexOf(mis[i].played)>=0,'TC-R16 B2['+(i+1)+'/'+N+'] '+g.n+' the explanation ON SCREEN names what the player played',{played:mis[i].played,text:t});
         L.say((t.match(SAN)||[]).filter(s=>s!==mis[i].played).length>0,'TC-R16 B3['+(i+1)+'/'+N+'] '+g.n+' the explanation ON SCREEN names the better move',{text:t});
-        L.say(bandsIn(t).length>=1,'TC-R16 B4['+(i+1)+'/'+N+'] '+g.n+' the explanation ON SCREEN names at least one eval band (corrected at #426 with A5 - see that paragraph)',{bands:bandsIn(t),text:t});
+        L.say(bandsIn(t).length>=1||allowsMate(t,mis[i].played),'TC-R16 B4['+(i+1)+'/'+N+'] '+g.n+' the explanation ON SCREEN names at least one eval band, or says the move played allows mate in N (corrected at #426 with A5, and #555 part 7 - see those paragraphs)',{bands:bandsIn(t),allowsMate:allowsMate(t,mis[i].played),text:t});
         if(mis[i].line)L.say(t.indexOf('It goes on '+mis[i].line)>=0,'TC-R103 B['+(i+1)+'/'+N+'] '+g.n+' the solved card shows what the better move led to - "It goes on '+mis[i].line+'"',{line:mis[i].line,text:t});
         L.say(r.hint.length>0&&r.hint.indexOf('<HINT BUTTON NOT REACHED')<0,'TC-R16 B5a['+(i+1)+'/'+N+'] '+g.n+' the hint button put a hint on screen at all - without this the assertion below measures nothing',{hint:r.hint});
         L.say(r.hint.length>0&&r.hint.indexOf(GENERIC_HINT)<0,'TC-R16 B5b['+(i+1)+'/'+N+'] '+g.n+' o.hint is NOT the fixed directive string that fired on every one of 148 captured mistakes. "Look for the most forcing option" misdirects on every quiet position, and Kunal promoted this from secondary to equal first on 2026-09-20',{hint:r.hint});
