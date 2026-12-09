@@ -46,18 +46,15 @@ const ROWS=[
   ['play-live',b=>P.states['cpu-4ply'](b),[['Moves'],['Back'],['Forward'],['Hint'],['Flip'],['More']],{step:['Back','Forward']}],
   ['play-over',b=>P.states['cpu-resigned'](b),[['Moves'],['Back'],['Forward'],['Review'],['Rematch'],['More']],{step:['Back','Forward']}],
   ['passplay-live',b=>P.states['pp-1'](b),[['Moves'],['Back'],['Forward'],['Hint'],['Flip'],['More']],{step:['Back','Forward']}],
-  /* RE-PINNED [#554 item 117, his Q27; jobs/puzzles-icon-buttons-previous-and-next-puzzle-triangles-and-the-solved-banner-glow-and-sound-2026-11-18]: the
-     puzzle row's ends step the puzzle's moves (solid StepArrow) and the previous and next puzzle are the hollow triangles of the count row
-     under it, the row's own size - so the seven are one size and the step and nav roles are both held. Was the five with Previous and Next
-     puzzle at the row's ends. */
-  ['puzzle',b=>Z.states['train-step1'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Next move'],['Previous puzzle'],['Next puzzle']],{step:['Previous move','Next move'],nav:['Previous puzzle','Next puzzle']},null,'kunal761'],
-  ['puzzle-solved',b=>Z.states['train-solved'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Next move'],['Previous puzzle'],['Next puzzle']],{step:['Previous move','Next move'],nav:['Previous puzzle','Next puzzle']},null,'kunal761'],
+  /* RE-PINNED [#555 B1 (Sonnet), part (c) of the lessons job, his q17 with q13 A]: on EVERY upright phone Previous and Next puzzle are the top row at 44x44
+     either side of the count and the step row under the board is the five - two rows, each one size, at kunal761 and at se alike. (#554 item 117
+     pinned all seven as one row at kunal761; the triangles left the count row, which is now drawn only sideways.) */
   /* on a short phone (se, under 700 tall; the lead's ruling of 1 Dec) the two puzzle triangles are in the TOP row at 44x44, so the step row
      and the top pair are two rows here, each one size */
-  ['puzzle-short',b=>Z.states['train-step1'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Next move']],{step:['Previous move','Next move']},null,'se'],
-  ['puzzle-short-top',b=>Z.states['train-step1'](b),[['Previous puzzle'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,'se'],
-  ['puzzle-solved-short',b=>Z.states['train-solved'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Next move']],{step:['Previous move','Next move']},null,'se'],
-  ['puzzle-solved-short-top',b=>Z.states['train-solved'](b),[['Previous puzzle'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,'se'],
+  ['puzzle-short',b=>Z.states['train-step1'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Next move']],{step:['Previous move','Next move']},null,null],
+  ['puzzle-short-top',b=>Z.states['train-step1'](b),[['Previous puzzle'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,null],
+  ['puzzle-solved-short',b=>Z.states['train-solved'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Next move']],{step:['Previous move','Next move']},null,null],
+  ['puzzle-solved-short-top',b=>Z.states['train-solved'](b),[['Previous puzzle'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,null],
   // RE-KEYED [#555 B3; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b), his q17 with his q13 A]:
   // upright, the drill's Previous and Next card are in the TOP ROW either side of the count (as Puzzles' and Lessons' are), so the drill is two
   // rows here as puzzle-short is, each one size: the helpers under the board, and the two triangles in pz-toprow. Was one row of five.
@@ -127,6 +124,7 @@ L.run(async()=>{
     const face=m=>(inRole(m,roles.primary)||(m.pressed==='true')||m.bg==='rgba(255, 255, 255, 0.08)')&&m.bi==='none'&&(m.bs==='none'||parseFloat(m.bw)===0)&&m.rad==='12px';
     const bad=row.filter(m=>!face(m));
     L.say(fm.length===ms.length&&row.length>0&&bad.length===0,'TC-R237d '+tag+' every row button has the shared face ('+(bad.length?bad.map(m=>m.name+' bg '+m.bg+(m.bi!=='none'?' gradient':'')+' border '+m.bw+' r'+m.rad).join('; '):'all '+row.length)+')',bad);
+    if(/-top$/.test(key))L.say(fm.length===ms.length&&row.length>0&&row.every(m=>m.top<70),'TC-R555top '+tag+' the puzzle pair is in the TOP row, not under the board ('+row.map(m=>m.name+' top '+m.top).join('; ')+')',row.map(m=>[m.name,m.top]));   // #555 B1: on every upright phone (part (c)); the five-and-two split above is green on the tree before without this
     const st=fm.filter(m=>inRole(m,roles.step)),nv=fm.filter(m=>inRole(m,roles.nav));
     if(st.length||nv.length||roles.step||roles.nav){
       const want=(roles.step?roles.step.length:0)+(roles.nav?roles.nav.filter(x=>members.some(a=>a.includes(x))).length:0);

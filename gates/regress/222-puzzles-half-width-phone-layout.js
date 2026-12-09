@@ -12,7 +12,7 @@
 // his report): the phone layout at all three half widths on both, so the report is not reproduced at these sizes.
 // WHAT IT READS: the bundle under test (CT_APP). Home -> Puzzles -> Start training, settled; the board (lib's widest 8-column grid) and the
 // five controls found by their names (Previous puzzle, Hint, Show, Reset, Next puzzle).
-// TC-R368 PHONE LAYOUT at 960x1080, 840x1050, 720x900 and 375x761 (kunal761): every control lies under the board and inside its width, all
+// TC-R368 PHONE LAYOUT at 960x1080, 840x1050, 720x900 and 375x761 (kunal761): RE-PINNED [#555 B1 (Sonnet), part (c)]: Hint, Show and Reset lie under the board and inside its width, Previous and Next puzzle are in the top row above it (they were under the board before part (c)); all
 //         five on screen, none overlapping another or the board, and the page does not scroll.
 // TC-R369 COMPUTER LAYOUT at 1280x800 and 1920x1080: every control lies to the right of the board, on screen, none overlapping, no scroll.
 // TC-R370 RESIZE: one window walked from 1000x1080 to 1180x1000 in 20px steps and back - the layout changes exactly once each way; and
@@ -30,7 +30,7 @@ const read=(b)=>b.page.evaluate((names)=>{const out={};for(const [k,src] of name
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((x,y)=>y.getBoundingClientRect().width-x.getBoundingClientRect().width)[0];
   const q=g&&g.getBoundingClientRect();const root=document.getElementById('root');
   return {c:out,bd:q?{l:q.left,t:q.top,r:q.right,b:q.bottom,w:q.width}:null,vw:innerWidth,vh:innerHeight,scroll:root?root.scrollHeight-root.clientHeight:0};},NAMES.map(([k,re])=>[k,re.source]));
-const kind=(m)=>{const cs=Object.values(m.c);if(!m.bd||cs.some(x=>!x))return 'unknown';if(cs.every(x=>x.l>=m.bd.r-0.5))return 'computer';if(cs.every(x=>x.t>=m.bd.b-0.5&&x.l>=m.bd.l-0.5&&x.r<=m.bd.r+0.5))return 'phone';return 'mixed';};   // computer first: there the controls can also sit below the board's bottom edge (1180x1000: board 862 tall, Hint at 903), so 'under' alone does not make a phone layout
+const kind=(m)=>{const cs=Object.values(m.c);if(!m.bd||cs.some(x=>!x))return 'unknown';if(cs.every(x=>x.l>=m.bd.r-0.5))return 'computer';if(['hint','show','reset'].every(k=>{const x=m.c[k];return x.t>=m.bd.b-0.5&&x.l>=m.bd.l-0.5&&x.r<=m.bd.r+0.5;})&&['prev','next'].every(k=>m.c[k].b<=m.bd.t+0.5))return 'phone';return 'mixed';};   // computer first: there the controls can also sit below the board's bottom edge (1180x1000: board 862 tall, Hint at 903), so 'under' alone does not make a phone layout
 const overlap=(a,c)=>a.l<c.r-0.5&&a.r>c.l+0.5&&a.t<c.b-0.5&&a.b>c.t+0.5;
 const tidy=(m)=>{const cs=Object.values(m.c).filter(Boolean);const on=cs.every(x=>x.l>=-0.5&&x.t>=-0.5&&x.r<=m.vw+0.5&&x.b<=m.vh+0.5);let ov=0;for(let i=0;i<cs.length;i++){if(m.bd&&overlap(cs[i],m.bd))ov++;for(let j=i+1;j<cs.length;j++)if(overlap(cs[i],cs[j]))ov++;}return {on,ov,scroll:m.scroll};};
 L.run(async()=>{
@@ -39,8 +39,8 @@ L.run(async()=>{
     const b=await L.launch({geo:L.geoKey(geo),name:'g222-'+nm});await b.open();let ok=true;try{await Z.states['train'](b);await b.settle(1200);}catch(e){ok=false;L.note(nm+': drive threw '+String(e).slice(0,120));}
     const m=await read(b);const k=kind(m),t=tidy(m);
     L.say(ok&&!!m.bd&&Object.values(m.c).every(Boolean),nm+' '+id+' PRECONDITION the puzzle board and its five controls are up',{bd:m.bd,c:m.c});
-    L.say(k===want,nm+' '+id+' the '+want+' layout: '+(want==='phone'?'every control under the board':'every control right of the board')+' (read: '+k+')',{bd:m.bd,c:m.c});
-    if(want==='phone')L.say(Object.values(m.c).every(x=>x&&x.l>=m.bd.l-0.5&&x.r<=m.bd.r+0.5),nm+' '+id+' and inside the board\'s width',{bd:m.bd,c:m.c});
+    L.say(k===want,nm+' '+id+' the '+want+' layout: '+(want==='phone'?'Hint, Show and Reset under the board and Previous and Next puzzle above it':'every control right of the board')+' (read: '+k+')',{bd:m.bd,c:m.c});
+    if(want==='phone')L.say(['hint','show','reset'].every(k=>m.c[k]&&m.c[k].l>=m.bd.l-0.5&&m.c[k].r<=m.bd.r+0.5)&&['prev','next'].every(k=>m.c[k]&&m.c[k].b<=m.bd.t+0.5),nm+' '+id+' and Hint, Show and Reset are inside the board\'s width, Previous and Next puzzle in the top row above it',{bd:m.bd,c:m.c});
     L.say(t.on&&t.ov===0&&t.scroll<=1,nm+' '+id+' all five on screen, none over another or the board, and the page does not scroll ('+JSON.stringify(t)+')',t);
     L.say(b.errs.length===0,nm+' '+id+' zero app errors',b.errs.slice(0,2));await b.close();
   }
