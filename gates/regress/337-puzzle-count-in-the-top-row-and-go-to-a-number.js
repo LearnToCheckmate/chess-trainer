@@ -11,7 +11,7 @@
 //            had the count row UNDER the board - so moving the count up must not move the board).
 // TC-R555go  a tap on the count opens the number box (pz-go); 0 and M+1 are refused with a note naming 1 to M and the box stays up on the
 //            same puzzle; 3 goes to puzzle 3 (the count reads 3 of M) and the box closes; the box's Close shuts it with nothing changed.
-// CONTROL-RECORD: ba71a05f 2026-12-09 total=35 red=10 scope=trial:7f94a964327a how=#555 B2 seat 4, THE TREE BEFORE (a4f2898a's chess.jsx): at kunal761 and 390 Previous, the count and Next are under the board (TC-R555pt row and 44x44 red - the count row's triangles are 68.6 and 71.6 wide - and no rating line), and at all four phones a tap on the count opens nothing (TC-R555go red; its later lines unrun, so total 35 of 49); the change (trial 611bc2d0ab72) 49/0 with the 390 board-top pin at 217
+// CONTROL-RECORD: b38e5f25 2026-12-09 total=35 red=10 scope=trial:7f94a964327a how=(run at ba71a05f) #555 B2 seat 4, THE TREE BEFORE (a4f2898a's chess.jsx): at kunal761 and 390 Previous, the count and Next are under the board (TC-R555pt row and 44x44 red - the count row's triangles are 68.6 and 71.6 wide - and no rating line), and at all four phones a tap on the count opens nothing (TC-R555go red; its later lines unrun, so total 35 of 49); the change (trial 611bc2d0ab72) 49/0 with the 390 board-top pin at 217
 const L=require('../lib');const Z=require('../drive/puzzles');
 const GEOS=(process.env.CT_G990_GEOS||'kunal761,390,kunal,se').split(',');
 /* the board's top in Start training on the tree before (a4f2898a, trial 7f94a964327a), measured - the change must not move it */

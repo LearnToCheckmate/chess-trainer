@@ -8,7 +8,7 @@
 // to the first opaque one (claude/agents/faint-555/shots555.js's MEASURE, which made the list), against WCAG AA 4.5 (the text is under 18.66
 // bold). Both skins (Classic ct_skin 1; Playful ct_skin 0 with Pro), at kunal761. A DENOMINATOR first: each state must show at least one
 // such text, or the assertion over the set would pass on nothing.
-// CONTROL-RECORD: 2f1e16d6 2026-12-09 total=9 red=4 scope=trial:7f94a964327a how=#555 B2 seat 4, THE TREE BEFORE (a4f2898a's chess.jsx): the zeros and 'no' at white .3 (2.69-2.7 painted) and the locked ranks at .5 under opacity .6 (2.69-2.7) - both kinds red in both skins, the denominators green; the change (trial e132987050d6) 9/0, lowest 5.72
+// CONTROL-RECORD: b38e5f25 2026-12-09 total=9 red=4 scope=trial:7f94a964327a how=(run at 2f1e16d6) #555 B2 seat 4, THE TREE BEFORE (a4f2898a's chess.jsx): the zeros and 'no' at white .3 (2.69-2.7 painted) and the locked ranks at .5 under opacity .6 (2.69-2.7) - both kinds red in both skins, the denominators green; the change (trial e132987050d6) 9/0, lowest 5.72
 const L=require('../lib');const R=require('../drive/review');const Z=require('../drive/puzzles');
 const MEAS=(sel)=>{const parse=c=>{const m=c&&c.match(/rgba?\(([^)]+)\)/);if(!m)return null;const p=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return [p[0],p[1],p[2],p.length>3?p[3]:1];};
   const blend=(t,b)=>{const a=t[3];return [t[0]*a+b[0]*(1-a),t[1]*a+b[1]*(1-a),t[2]*a+b[2]*(1-a),1];};
