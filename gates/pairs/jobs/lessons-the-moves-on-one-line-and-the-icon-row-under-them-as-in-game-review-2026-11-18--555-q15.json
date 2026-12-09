@@ -19,7 +19,7 @@
   {
    "name": "room-goes-under-the-row",
    "patch": "breaks/555-q15-room-goes-under-the-row.diff",
-   "why": "the foot spacer takes all the spare again (flex 1 1 0), so the board and row stay up and 110 is left at the foot - the layout before his answer",
+   "why": "the layout before his answer: no room above the board and the foot spacer takes all the spare (flex 1 1 0), so the board and row stay up and 110 is left at the foot (the first cut kept the room spacer, shared the spare between the two and came out BLIND)",
    "mustFailIn": [
     "375x761 real"
    ]
