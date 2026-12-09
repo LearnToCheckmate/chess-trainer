@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16531,7 +16531,7 @@
+                   {/* #555 B2, AUD-L08 (his answer 'collapse' on B10-OPENING-LISTS: "Collapse each section (After King's Pawn, etc.) to a header
+                      row with a count; tap to open"). A labelled section is a 44-tall header button with its count and a chevron; its lessons show
+                      only while it is open (libOpen), or while the filter box holds words, so a search still lists every match. */}
+-                  {(()=>{const _k=learnGroup+'|'+gi+'|'+si;const _open=!sub.label||!!libOpen[_k]||!!libQ.trim();return(<>
++                  {(()=>{const _k=learnGroup+'|'+gi+'|'+si;const _open=!sub.label||!!libOpen[_k];return(<>
+                   {sub.label&&(<div role="button" tabIndex={libQ.trim()?-1:0} data-ct="lib-sec" aria-expanded={_open?'true':'false'} aria-disabled={libQ.trim()?'true':undefined} onClick={()=>{if(!libQ.trim())setLibOpen(o=>Object.assign({},o,{[_k]:!o[_k]}));}} onKeyDown={e=>{if((e.key==='Enter'||e.key===' ')&&!libQ.trim()){e.preventDefault();setLibOpen(o=>Object.assign({},o,{[_k]:!o[_k]}));}}} /* a div with the button role, not a <button>: a gambits header reads '\u2654 As White', and every list reader in gates/ takes a <button> starting with a king glyph for a lesson row */ style={{width:'100%',minHeight:44,boxSizing:'border-box',background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'0 12px',cursor:libQ.trim()?'default':'pointer',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:'clamp(13.5px,2.4vw,13.5px)',fontWeight:800,letterSpacing:.4,color:'var(--ac2)',margin:'0 0 '+(_open?7:0)+'px',display:'flex',alignItems:'center',gap:7,textAlign:'left'}}><span style={{width:16,height:3,background:'var(--ac)',borderRadius:2,display:'inline-block',flexShrink:0}}/><span style={{flex:1,minWidth:0}}>{sub.label}</span><span data-ct="lib-sec-n" style={{fontSize:'clamp(12.5px,2.3vw,13px)',fontWeight:800,color:'rgba(255,255,255,.62)',flexShrink:0}}>{sub.idxs.length}</span><span aria-hidden="true" style={{flexShrink:0,width:14,textAlign:'center',color:'rgba(255,255,255,.75)',transform:_open?'rotate(90deg)':'none',transition:'transform .15s'}}>{'\u203A'}</span></div>)}
+                   {_open&&<div style={{display:'flex',flexDirection:'column',gap:7}}>
+                     {sub.idxs.map(i=>{const op=LIB[i];return(

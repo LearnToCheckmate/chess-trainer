@@ -1,0 +1,52 @@
+{
+ "job": "app-audit-findings-2026-11-11",
+ "about": "#555 B2, AUD-L08 (his answer 'collapse' on B10-OPENING-LISTS): the Openings and Gambits lists open as 44-tall section headers with counts, every section closed; a tap opens one; words in the filter list every match. Graded by gate 995 (TC-R555l08, placeholder number) at kunal761, 390x844, 375x679 and 320x568. NOT COVERED: Endgames has one category and so no section to collapse (read as a flat list of all its lessons); open sections are not remembered across a reload.",
+ "gate": "gates/regress/995-lesson-lists-collapse-to-sections.js",
+ "checks": [
+  "TC-R555l08"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761"
+  },
+  {
+   "name": "390x844",
+   "match": "^390"
+  },
+  {
+   "name": "375x679",
+   "match": "^kunal[: ]"
+  },
+  {
+   "name": "se 320x568",
+   "match": "^se[: ]"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "sections-start-open",
+   "patch": "breaks/555-lists-sections-start-open.diff",
+   "why": "every section starts open, so the list is the long scroll the audit found",
+   "mustFailIn": [
+    "kunal761",
+    "390x844",
+    "375x679",
+    "se 320x568"
+   ]
+  },
+  {
+   "name": "the-filter-hides-closed-matches",
+   "patch": "breaks/555-lists-filter-hides-closed-matches.diff",
+   "why": "words in the filter box no longer open the sections, so a match in a closed section is hidden",
+   "mustFailIn": [
+    "kunal761",
+    "390x844",
+    "375x679",
+    "se 320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}

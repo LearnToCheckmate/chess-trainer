@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12915,7 +12915,7 @@
+            lesson screen back (finGone, reset whenever the lesson, the phase or the step changes). Upright phones only; sideways keeps its row. */
+         const op=LIB[openIdx];const _g=groupOf(op.cat);let _nx=-1;for(let i=openIdx+1;i<LIB.length;i++){if(groupOf(LIB[i].cat)===_g){_nx=i;break;}}
+         const st=lessonStats(op);const big={flex:'1 1 0',minWidth:0,minHeight:48,borderRadius:12,fontSize:15,fontWeight:800,cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:6,padding:'0 10px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'};
+-        return(<div data-ct="lesson-finish" role="dialog" aria-label="Lesson complete" style={{position:'fixed',left:8,right:8,bottom:(safeBot||0)+4,zIndex:480 /* over the lesson footer (471), under the sheets */,boxSizing:'border-box',padding:'6px 10px 8px',borderRadius:14,background:'linear-gradient(150deg,#1f3a2a,#16261d)',border:'1px solid rgba(110,200,130,.55)',boxShadow:'0 -6px 24px rgba(0,0,0,.45)',color:'#fff',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
++        return(<div data-ct="lesson-finish" role="dialog" aria-label="Lesson complete" style={{position:'fixed',left:8,right:8,bottom:(safeBot||0)+4,zIndex:70,boxSizing:'border-box',padding:'6px 10px 8px',borderRadius:14,background:'linear-gradient(150deg,#1f3a2a,#16261d)',border:'1px solid rgba(110,200,130,.55)',boxShadow:'0 -6px 24px rgba(0,0,0,.45)',color:'#fff',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+           {/* one line of words, then one row of buttons: 88 tall, so it sits in the band under the board down to 375x679 (gate 994 TC-R555l12c) */}
+           <div style={{display:'flex',alignItems:'baseline',gap:6,minHeight:20,whiteSpace:'nowrap',overflow:'hidden'}}><span data-ct="lesson-finish-title" style={{fontSize:15,fontWeight:800,color:'#aef0bd',flexShrink:0}}>{'\u{1F389}'} Complete!</span>
+             {st.lines>1&&<span data-ct="lesson-finish-lines" style={{fontSize:14,fontWeight:600,color:'rgba(255,255,255,.88)',overflow:'hidden',textOverflow:'ellipsis'}}>Lines learned {st.linesLearned} of {st.lines}</span>}</div>
