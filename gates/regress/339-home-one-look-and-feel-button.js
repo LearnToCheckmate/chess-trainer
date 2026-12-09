@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/990-home-one-look-and-feel-button.js (placeholder number; the lead numbers it)
+// gates/regress/339-home-one-look-and-feel-button.js (placeholder number; the lead numbers it)
 // TC-R555h06 (jobs/app-audit-findings-2026-11-11, AUD-H06; his answer 'one' on B10-STYLE-BUTTON: "One 'Look and feel' button on Home
 // opening the picker, with skin chosen inside it").
 //
@@ -37,4 +37,4 @@ L.run(async()=>{
     L.say(!!acct&&/Playful is a Pro style/.test(acct),geo+': TC-R555h06d without Pro, Look and feel -> Style -> Playful opens the account sheet saying Playful is a Pro style',{found:acct&&/Pro style/.test(acct),err});
     L.say(b.errs.length===0,geo+': TC-R555h06 zero app errors',b.errs.slice(0,3));
     await b.close();}
-},'990-home-one-look-and-feel-button');
+},'339-home-one-look-and-feel-button');

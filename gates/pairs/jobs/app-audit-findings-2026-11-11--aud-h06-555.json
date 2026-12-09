@@ -1,7 +1,7 @@
 {
  "job": "app-audit-findings-2026-11-11",
  "about": "#555 B2, AUD-H06 (his answer 'one' on B10-STYLE-BUTTON): Home has ONE Look and feel button; the Style chip that cycled the skin blind is gone and the style is chosen inside Look and feel. Graded by gate 990 (TC-R555h06, placeholder number) at kunal761, 390x844, 375x679 and 320x568. NOT COVERED: the Pro skin switch inside the Style sheet (gates 92 and 119).",
- "gate": "gates/regress/990-home-one-look-and-feel-button.js",
+ "gate": "gates/regress/339-home-one-look-and-feel-button.js",
  "checks": [
   "TC-R555h06"
  ],

@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/994-lesson-finish-card.js (placeholder number; the lead numbers it)
+// gates/regress/342-lesson-finish-card.js (placeholder number; the lead numbers it)
 // TC-R555l12 (jobs/app-audit-findings-2026-11-11, AUD-L12; his answer 'card' on B10-LESSON-FINISH: "A finish card over the lower panel:
 // Complete, lines learned 1 of 4, Next lesson and Practice again as two 48 high buttons").
 //
@@ -44,4 +44,4 @@ L.run(async()=>{
     L.say(!!m4&&!m4.card&&!/Complete!/.test(m4.note),geo+': TC-R555l12e Practice again restarts the line: no card, no Complete! in the note ('+(m4&&m4.note.slice(0,50))+')',{err});
     L.say(b.errs.length===0,geo+': TC-R555l12 zero app errors',b.errs.slice(0,3));
     await b.close();}
-},'994-lesson-finish-card');
+},'342-lesson-finish-card');

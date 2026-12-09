@@ -1,7 +1,7 @@
 {
  "job": "app-audit-findings-2026-11-11",
  "about": "#555 B2, AUD-H21 (his answer 'welcome' on B10-FIRST-OPEN): a first open shows a one-screen welcome asking the level (new, club, strong) that sets the computer's strength (ct_elo) and the lesson Home's NEW HERE card opens; asked once; a returning player never sees it. Graded by gate 993 (TC-R555h21, placeholder number) at kunal761, 390x844, 375x679 and 320x568 with gates/lib.js's welcome:true launch. NOT COVERED: the New to chess and strong picks' lessons (the club pick is driven).",
- "gate": "gates/regress/993-first-open-welcome.js",
+ "gate": "gates/regress/341-first-open-welcome.js",
  "checks": [
   "TC-R555h21"
  ],

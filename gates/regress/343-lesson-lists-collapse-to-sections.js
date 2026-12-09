@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/995-lesson-lists-collapse-to-sections.js (placeholder number; the lead numbers it)
+// gates/regress/343-lesson-lists-collapse-to-sections.js (placeholder number; the lead numbers it)
 // TC-R555l08 (jobs/app-audit-findings-2026-11-11, AUD-L08; his answer 'collapse' on B10-OPENING-LISTS: "Collapse each section (After
 // King's Pawn, etc.) to a header row with a count; tap to open").
 //
@@ -50,4 +50,4 @@ L.run(async()=>{
       else L.say(!!mg&&mg.secs.length===0&&tot!=null&&mg.rows.length===tot,geo+': TC-R555l08e '+g+' has no sections (one category) and draws all its '+tot+' lessons ('+(mg?mg.rows.length:0)+' rows, '+(mg?mg.secs.length:0)+' headers)',{rows:mg&&mg.rows.length,badge:mg&&mg.badge,err});}
     L.say(b.errs.length===0,geo+': TC-R555l08 zero app errors',b.errs.slice(0,3));
     await b.close();}
-},'995-lesson-lists-collapse-to-sections');
+},'343-lesson-lists-collapse-to-sections');

@@ -1,7 +1,7 @@
 {
  "job": "app-audit-findings-2026-11-11",
  "about": "#555 B2, AUD-L16 (his answer 'road' on B10-PUZZLES-HOME): the scenic road is kept and Free play and Online puzzles are two chips side by side under Start training, on the first screen. Graded by gate 991 (TC-R555l16, placeholder number) at kunal761, 390x844, 375x679 and 320x568. NOT COVERED: the sideways roadmap (the rail layout), which keeps the same card.",
- "gate": "gates/regress/991-puzzles-home-free-play-and-online-under-start.js",
+ "gate": "gates/regress/340-puzzles-home-free-play-and-online-under-start.js",
  "checks": [
   "TC-R555l16"
  ],

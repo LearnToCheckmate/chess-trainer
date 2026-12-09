@@ -487,7 +487,7 @@ async function launch(opts={}){
   // #555 B2, AUD-H21 (his 'welcome' answer): a FIRST open now shows a one-screen welcome over Home (chess.jsx welcomeOn) until a level is
   // picked or skipped. Every gate written before it opens a fresh store and expects Home, so the harness answers it by DEFAULT, the way a
   // player who has opened the app once has: ct_welcome 'harness'. opts.welcome:true launches a true first open (no ct_welcome), which is
-  // what gates/regress/993-first-open-welcome.js drives; a gate's own store can still set or clear it.
+  // what gates/regress/341-first-open-welcome.js drives; a gate's own store can still set or clear it.
   const store=Object.assign({},geo.safe?{ct_safe:geo.safe}:{},opts.engDet===false?{}:{ct_engdet:'1'},opts.welcome?{}:{ct_welcome:'harness'},opts.store||{});
   // #353 harness hole: addInitScript re-runs on every navigation; seed once per origin, guarded by a marker.
   /* #554 item 84 (his q2 pick A): a move printed on screen carries a piece icon - an element - inside its sentence (the app's sanTx wraps the

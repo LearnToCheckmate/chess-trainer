@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/993-first-open-welcome.js (placeholder number; the lead numbers it)
+// gates/regress/341-first-open-welcome.js (placeholder number; the lead numbers it)
 // TC-R555h21 (jobs/app-audit-findings-2026-11-11, AUD-H21; his answer 'welcome' on B10-FIRST-OPEN: "Add a one-screen welcome asking level
 // (new, club, strong) that sets Play strength and the first lesson").
 //
@@ -47,4 +47,4 @@ L.run(async()=>{
       L.say(!m.up,geo+': TC-R555h21e a returning player (puzzle progress, no ct_welcome) never sees the welcome',{up:m.up});
       await b.close();}
   }
-},'993-first-open-welcome');
+},'341-first-open-welcome');

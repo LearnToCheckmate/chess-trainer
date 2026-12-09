@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/991-puzzles-home-free-play-and-online-under-start.js (placeholder number; the lead numbers it)
+// gates/regress/340-puzzles-home-free-play-and-online-under-start.js (placeholder number; the lead numbers it)
 // TC-R555l16 (jobs/app-audit-findings-2026-11-11, AUD-L16; his answer 'road' on B10-PUZZLES-HOME: "Keep the scenic road but pin Free play
 // and Online as two chips under Start training").
 //
@@ -39,4 +39,4 @@ L.run(async()=>{
     L.say(daily>d0&&on,geo+': TC-R555l16d Online puzzles opens the Lichess view and asks Lichess for the daily puzzle ('+(daily-d0)+' request(s))',{daily:daily-d0,on,err});
     L.say(b.errs.length===0,geo+': TC-R555l16 zero app errors',b.errs.slice(0,3));
     await b.close();}
-},'991-puzzles-home-free-play-and-online-under-start');
+},'340-puzzles-home-free-play-and-online-under-start');
