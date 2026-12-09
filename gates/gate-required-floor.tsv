@@ -201,3 +201,4 @@
 267	265	raise	2026-12-08	555	build__1796689671409	#555 batch 16 seat B2: 333 board screens draw no tab bar (job 31), 334 a long lesson note shows the more chip (job 47, his C on AUD-L13)	-	28775343f9cb
 268	267	raise	2026-12-09	555	build__1796689671409	#555 batch 16 seat B2: 335 the lesson text box above the board (q1 final: main top row, Lesson N of M row, six-line box, board under it)	-	d8e7d44ce501
 269	268	raise	2026-12-09	555	build__1796689671409	#555 batch 16 seat B3 (Sonnet): 336 the Review eval bar takes card 1s score (job 43)	-	73c2b8da2e12
+271	269	raise	2026-12-09	555	build__1796689671409	#555 batch 16 seat B2: 337 the Puzzles count in the top row and type a puzzle number (jobs 3c and 41), 338 the faint review zeros and locked rank names made readable (job 50)	-	b738e286c42c

@@ -1,7 +1,7 @@
 {
  "job": "the-really-faint-text-made-readable-leaving-the-board-letters-and-switched-off-buttons-2026-11-18",
  "about": "Placeholder gate 991 (TC-R555ft), #555 B2: two kinds of his pick's really faint text read as painted (alpha times ancestor opacity, composited over every translucent layer) at 4.5 to 1 or more at kunal761 in both skins - the Review summary's zero counts and its 'no', and a locked rank's name on the puzzle road. NOT COVERED: the other rows of faint-555.tsv (the clock's 1:00 and 'White wins'/'by checkmate' are carried for a pixel read; Takeback after a resign and '< First lesson' at the first lesson are switched-off buttons, left by his pick; the Google G is a brand mark), se, and his eye.",
- "gate": "gates/regress/991-faint-zeros-and-locked-ranks-readable.js",
+ "gate": "gates/regress/338-faint-zeros-and-locked-ranks-readable.js",
  "env": {},
  "checks": [
   "TC-R555ft"

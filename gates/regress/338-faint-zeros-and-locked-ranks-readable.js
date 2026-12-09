@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/991-faint-zeros-and-locked-ranks-readable.js (placeholder number; the lead numbers it)
+// gates/regress/338-faint-zeros-and-locked-ranks-readable.js (placeholder number; the lead numbers it)
 // TC-R555ft (jobs/the-really-faint-text-made-readable-leaving-the-board-letters-and-switched-off-buttons-2026-11-18, his pick on
 // questions/FAINT-TEXT: "Fix the really faint ones; leave the board letters and switched off buttons").
 // Two kinds from the measured list (claude/agents/faint-555/faint-555.tsv, measured_555): the Review summary's zero counts and its 'no'
@@ -36,4 +36,4 @@ L.run(async()=>{
     const low=set.filter(x=>x.r<4.5);
     L.say(set.length>0&&low.length===0,tag+': TC-R555ft every one paints at 4.5 to 1 or more (lowest '+(set.length?Math.min(...set.map(x=>x.r)):'-')+')',{low:low.slice(0,6),all:set.slice(0,6)});
     await b.close();}
-},'991-faint-zeros-and-locked-ranks-readable');
+},'338-faint-zeros-and-locked-ranks-readable');

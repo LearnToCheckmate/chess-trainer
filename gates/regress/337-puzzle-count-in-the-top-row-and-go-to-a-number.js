@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/990-puzzle-count-in-the-top-row-and-go-to-a-number.js (placeholder number; the lead numbers it)
+// gates/regress/337-puzzle-count-in-the-top-row-and-go-to-a-number.js (placeholder number; the lead numbers it)
 // TC-R555pt (jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (c), his q17 with his q13 A)
 // and TC-R555go (jobs/tap-the-puzzle-count-to-type-a-puzzle-number-2026-12-04, his ask of 2 Dec).
 //
@@ -51,4 +51,4 @@ L.run(async()=>{
       L.say(!rc.go&&!!cc&&cc.n===3,geo+': TC-R555go Close shuts the box and leaves the puzzle as it was (3, though 7 was typed)',{go:!!rc.go,count:rc.txt&&rc.txt.t});
     }
     await b.close();}
-},'990-puzzle-count-in-the-top-row-and-go-to-a-number');
+},'337-puzzle-count-in-the-top-row-and-go-to-a-number');

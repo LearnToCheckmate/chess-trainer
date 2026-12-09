@@ -1,7 +1,7 @@
 {
  "job": "tap-the-puzzle-count-to-type-a-puzzle-number-2026-12-04",
  "about": "Placeholder gate 990, #555 B2: TC-R555pt - on every upright phone Previous puzzle, 'Puzzle N of M' and Next puzzle are the Puzzles top row and no count is drawn under the board (part (c) of jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18, his q17 with q13 A); TC-R555go - a tap on the count opens a number box, 0 and M+1 are refused with a note and the box stays, 3 goes to puzzle 3, Close changes nothing (his ask of 2 Dec). One geometry per situation (CT_G990_GEOS). NOT COVERED: free play's count (the gate reads tier training), the sideways rail's count (it takes the same tap and box; not driven), a real keyboard on his phone.",
- "gate": "gates/regress/990-puzzle-count-in-the-top-row-and-go-to-a-number.js",
+ "gate": "gates/regress/337-puzzle-count-in-the-top-row-and-go-to-a-number.js",
  "env": {},
  "checks": [
   "TC-R555pt",
