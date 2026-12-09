@@ -1,0 +1,22 @@
+diff --git a/chess.jsx b/chess.jsx
+index 4b375a35..1a30ff0f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15959,7 +15959,7 @@ function AppMain(){
+               chevron at 340 and below, which is what the HINT branch of this very row already does (#372 Y-03),
+               and which is why the precedent is safe. Nothing changes at 360 and above: measured identical. */}
+           <TopBack ct="pz-back" label="Back to Journey" onClick={()=>setPzView('roadmap')}/>
+-          {(!wide)?(()=>{/* #555 B2 (jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (c), his q17 with
++          {_pzS?(()=>{/* #555 B2 (jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (c), his q17 with
+               his q13 A, as 5667120d built it): on EVERY upright phone, not only a short one - 'keep it consistent here too and all other places'.
+               Taller than 700 the rating (or the streak, or the tick) follows the tier on the count's second line (pz-count-rating), as the old
+               counter carried it; on a short phone it stays in the solved box. #554 item 117, the lead's ruling of 1 Dec (the board rule, not the Q27 picture, on a short phone): under 700 tall the count
+@@ -16059,7 +16059,7 @@ function AppMain(){
+             {!_nr&&<RowBtn ct="pz-stepfwd" label="Next move" dis={_at==null} onClick={()=>pzStepBy(1)}><StepArrow dir="right"/></RowBtn>}
+           </>);})()}
+         </div>):null}
+-        {(pzRail&&vp.h<500)&&(()=>{/* #555 B2 (his q17, part (c)): upright, every phone has Previous and Next puzzle and the count in the top row now, so this count row is the sideways rail's alone */
++        {((!wide&&!pzShort)||(pzRail&&vp.h<500))&&(()=>{/* #555 B2 (his q17, part (c)): upright, every phone has Previous and Next puzzle and the count in the top row now, so this count row is the sideways rail's alone */
+           /* #554 item 117 (his FB-13: 'Puzzle 3 of 10' under the buttons, another symbol for moving between puzzles; FB-09: the next and the
+              previous puzzle): THE COUNT ROW. Card 70's item symbol (the hollow NavTri with a bar, not blue - the orchestrator's q8 ruling over the
+              picture's blue) either side of 'Puzzle N of M', each triangle the row's own box (the same flex column, so it lines up with the step

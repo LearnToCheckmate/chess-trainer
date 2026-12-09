@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 4b375a35..d7e3ff0c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11680,7 +11680,7 @@ function AppMain(){
+   const [pzGo,setPzGo]=useState(null);   /* null closed, else {v: the typed text, err: the refusal or ''} */
+   const pzGoSubmit=()=>{if(!pzGo)return;const {M}=pzCountOf();const t=String(pzGo.v||'').trim();const n=/^\d+$/.test(t)?parseInt(t,10):NaN;
+     if(!(n>=1&&n<=M)){setPzGo({v:pzGo.v,err:'Type a number from 1 to '+M+'.'});return;}
+-    const _t=pzTrainTierRef.current!=null?PZ_TIERS[pzTrainTierRef.current]:null;setPzGo(null);loadPuzzle((_t?_t.start:0)+n-1);};
++    const _t=pzTrainTierRef.current!=null?PZ_TIERS[pzTrainTierRef.current]:null;setPzGo(null);loadPuzzle((_t?_t.start:0)+n);};
+   const pzGoEl=()=>{if(!pzGo)return null;const {N,M}=pzCountOf();return(<div data-ct="pz-go" onClick={()=>setPzGo(null)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}>
+     <form onClick={e=>e.stopPropagation()} onSubmit={e=>{e.preventDefault();pzGoSubmit();}} role="dialog" aria-label="Go to a puzzle" style={{width:'100%',maxWidth:440,background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'12px 14px calc(16px + env(safe-area-inset-bottom,0px))',boxSizing:'border-box',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+       <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:10}}><span style={{flex:1,fontSize:15,fontWeight:800,color:'#fff'}}>{'Go to a puzzle \u00b7 now '+N+' of '+M}</span><button type="button" data-ct="pz-go-close" onClick={()=>setPzGo(null)} aria-label="Close" style={{...TOP_BTN,fontSize:15}}>{'\u2715'}</button></div>

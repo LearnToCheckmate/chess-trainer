@@ -1,0 +1,54 @@
+{
+ "job": "tap-the-puzzle-count-to-type-a-puzzle-number-2026-12-04",
+ "about": "Placeholder gate 990, #555 B2: TC-R555pt - on every upright phone Previous puzzle, 'Puzzle N of M' and Next puzzle are the Puzzles top row and no count is drawn under the board (part (c) of jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18, his q17 with q13 A); TC-R555go - a tap on the count opens a number box, 0 and M+1 are refused with a note and the box stays, 3 goes to puzzle 3, Close changes nothing (his ask of 2 Dec). One geometry per situation (CT_G990_GEOS). NOT COVERED: free play's count (the gate reads tier training), the sideways rail's count (it takes the same tap and box; not driven), a real keyboard on his phone.",
+ "gate": "gates/regress/990-puzzle-count-in-the-top-row-and-go-to-a-number.js",
+ "env": {},
+ "checks": [
+  "TC-R555pt",
+  "TC-R555go"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "env": {
+    "CT_G990_GEOS": "kunal761"
+   }
+  },
+  {
+   "name": "se 320x568",
+   "env": {
+    "CT_G990_GEOS": "se"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "puzzle-count-under-the-board-again",
+   "patch": "breaks/555-puzzle-count-under-the-board-again.diff",
+   "why": "the top row carries Previous, the count and Next only under 700 tall again, and the count row comes back under the step row on a tall phone - the tree before part (c)",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "puzzle-go-takes-any-number",
+   "patch": "breaks/555-puzzle-go-takes-any-number.diff",
+   "why": "the number box takes 0 and M+1 instead of refusing them",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568"
+   ]
+  },
+  {
+   "name": "puzzle-go-lands-one-past",
+   "patch": "breaks/555-puzzle-go-lands-one-past.diff",
+   "why": "Go lands on the puzzle after the one typed (3 opens puzzle 4)",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
