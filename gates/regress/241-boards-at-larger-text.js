@@ -42,7 +42,7 @@ const rd=(b)=>b.page.evaluate(()=>{const gs=[...document.querySelectorAll('div')
   const bar=document.querySelector('[data-ct="tabbar"]'),foot=document.querySelector('[data-ct="lesson-footer"]');
   const floor=vis(bar)?bar.getBoundingClientRect().top:(vis(foot)?foot.getBoundingClientRect().top:innerHeight);
   const root=document.getElementById('root');
-  return {top:Math.round(r.top*10)/10,right:Math.round(r.right*10)/10,bottom:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,floor:Math.round(floor*10)/10,floorIs:vis(bar)?'tab bar':(vis(foot)?'lesson footer':'viewport foot'),iw:innerWidth,sh:root.scrollHeight,ch:root.clientHeight};});
+  return {top:Math.round(r.top*10)/10,right:Math.round(r.right*10)/10,bottom:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,floor:Math.round(floor*10)/10,floorIs:vis(bar)?'tab bar':(vis(foot)?'lesson footer':'viewport foot'),iw:innerWidth,sh:root.scrollHeight,ch:root.clientHeight,slot:(()=>{const e=document.querySelector('[data-ct="pz-above-board"]');return e?Math.round(e.getBoundingClientRect().height*10)/10:0;})()};});
 L.run(async()=>{
   for(const [scr,enter,geos,store,boardFromText] of SCREENS)for(const g of geos){
     const base={};
@@ -51,10 +51,10 @@ L.run(async()=>{
       const b=await L.launch(L.geoOpts({geo:g,name:'g241-'+scr+'-'+g+'-'+S,store:store||undefined}));await TS.install(b,S);await b.open();let ok=true,err='';
       try{await enter(b);await b.settle(900);}catch(e){ok=false;err=String(e.message||e).slice(0,160);}
       const m1=ok?await rd(b):null;await b.settle(700);const m2=ok?await rd(b):null;const st=await TS.stats(b);
-      if(S===1){base.top=m1&&m1.top;base.th=st.textHeight;}
+      if(S===1){base.top=m1&&m1.top;base.th=st.textHeight;base.slot=m1?m1.slot:0;}
       L.say(!!m1&&!!m2&&st.scaled>=10,'TC-R429 PRECONDITION '+tag+': the board is on screen and the text scaler reached '+st.scaled+' elements'+(err?' - '+err:''),{m1,m2,st});
-      if(S>1&&m1){const grew=st.textHeight>=base.th*(1+(S-1)*0.3),moved=!boardFromText||(m1.top-base.top>=3)||(base.w&&m1.w<base.w-3);   /* calibrated at x1.25 on this gate's own first run: the board moved 4 to 7px down at the four puzzle sizes and the drill's shrank 320 -> 284 at 320x568 (gate 205's 10px was read at x1.6 and x2.4) */
-        L.say(grew&&moved,'TC-R429 PRECONDITION '+tag+': the larger text moved the measured quantity - the text height grew '+base.th+' -> '+st.textHeight+(boardFromText?(' and the board moved '+(Math.round((m1.top-base.top)*10)/10)+'px down or narrowed '+(base.w?Math.round((base.w-m1.w)*10)/10:'?')+'px'):' (this screen\'s board is not sized from its text, so only the text is asked to move)'),{base,m1,st});}
+      if(S>1&&m1){const grew=st.textHeight>=base.th*(1+(S-1)*0.3),moved=!boardFromText||(m1.top-base.top>=3)||(base.w&&m1.w<base.w-3)||(base.slot-m1.slot>=3);   /* #555 B2 (jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09): the room above the board (pz-above-board) now gives way to the text first, so on a tall phone the board stays at 226 and the slot shrinks - that is the measured quantity moving too */   /* calibrated at x1.25 on this gate's own first run: the board moved 4 to 7px down at the four puzzle sizes and the drill's shrank 320 -> 284 at 320x568 (gate 205's 10px was read at x1.6 and x2.4) */
+        L.say(grew&&moved,'TC-R429 PRECONDITION '+tag+': the larger text moved the measured quantity - the text height grew '+base.th+' -> '+st.textHeight+(boardFromText?(' and the board moved '+(Math.round((m1.top-base.top)*10)/10)+'px down or narrowed '+(base.w?Math.round((base.w-m1.w)*10)/10:'?')+'px or the room above it gave '+(Math.round((base.slot-m1.slot)*10)/10)+'px'):' (this screen\'s board is not sized from its text, so only the text is asked to move)'),{base,m1,st});}
       if(S===1&&m1)base.w=m1.w;
       if(m1&&m2){
         L.say(m1.right<=m1.iw+0.5&&m2.right<=m2.iw+0.5,'TC-R430a '+tag+': the board\'s right edge ('+m2.right+') is inside the viewport ('+m2.iw+')',{m1,m2});

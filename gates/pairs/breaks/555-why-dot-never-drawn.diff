@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index e882b9b1..ef9c6a1f 100644
+index 00d664ea..6b2dd3fd 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15264,7 +15264,7 @@ function AppMain(){
+@@ -15386,7 +15386,7 @@ function AppMain(){
            style={{position:'absolute',left:0,right:0,height:revFit.tight?3:5,[side]:revFit.tight?-2:-4 /* never past the gap: the strip and rev-compact sit revFit.tight?2:6 apart, and the player bar 2:6 above */,cursor:'pointer',WebkitTapHighlightColor:'transparent'}}/>))}
          </div>
          {_arrows&&_abtn(<StepArrow size={17} dir="right"/>,()=>{setRevAuto(false);setPly(p=>Math.min(review.plies.length,p+1));},'Next move')}
@@ -10,4 +10,4 @@ index e882b9b1..ef9c6a1f 100644
 +        {revStream&&!anaMode&&<button data-ct="rev-why-chip" aria-label="This move: its grade and why" aria-expanded={revGradeOpen?'true':'false'} onClick={()=>{if(curAnno)setRevGradeOpen(o=>!o);}} style={{flex:'0 0 auto',minWidth:44,height:44,margin:'-4px 0' /* a 44 tap box in the strip's 36 row; the margin cancels the extra, so the strip does not grow */,boxSizing:'border-box',borderRadius:8,background:revGradeOpen?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.14)',color:'var(--ac2)',fontSize:13,fontWeight:800,cursor:curAnno?'pointer':'default',padding:'0 6px',visibility:curAnno?'visible':'hidden' /* the start position has no move to grade; the chip keeps its place so the strip never moves */,position:'relative'}}>why{/* #555 jobs/a-dot-on-the-why-chip-at-a-move-with-his-coach-note (his pick A, q134): a small dot where the move has HIS coach note, so he sees there is one before opening the sheet. A note only: a move that merely records a hint or a take-back has none. */(false)&&<span data-ct="rev-why-dot" aria-hidden="true" style={{position:'absolute',top:5,right:4,width:7,height:7,borderRadius:'50%',background:'#f0b429',pointerEvents:'none'}}/>}</button>}{/* #554 q19 C (the lead's call): the one tap that opens the grade-and-explanation sheet, at the end of the move strip's row */}
        </div>);};
          const _controls=(<>
-       {revStream&&_stripEl()}
+       {/* #555 B2 one board height: the upright strip is drawn above the top player bar now (in _board) */}

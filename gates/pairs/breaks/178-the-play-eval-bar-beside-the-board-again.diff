@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9e496455..c6bdc655 100644
+index 00d664ea..fd93d2f7 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7313,7 +7313,7 @@ function AppMain(){
-     const last=order[order.length-1];last.rows=C(last);return last;},[playUp,playUpPP,_ppN,vw,_revRoom]);
+@@ -7936,7 +7936,7 @@ function AppMain(){
+   const _playTop=_playB&&!playFit.noMoves;   /* #555 B2: see _playB (defined here, after playFit) */
    const [playMovesSheet,setPlayMovesSheet]=useState(false);   /* the move list's sheet where playFit.noMoves (the Moves button opens it; 'best' when the Best button did, #553 card 82) */
    useEffect(()=>{if(!playFit.noMoves)setPlayMovesSheet(false);},[playFit.noMoves]);
 -  const evalAbove=evalUnder&&!wide&&((vp.h/Math.max(1,vp.w))>=EVAL_ABOVE_MIN_RATIO||playUp||(vp.w>440&&vp.h-328>=vp.w-22));

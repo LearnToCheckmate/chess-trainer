@@ -11,7 +11,9 @@
 // WHAT IT ASSERTS on the Opera game at 10.Nxb5 (ply 19), at kunal761 (his phone), 390x844 and se (320x568):
 //  (a) TC-R192a the board is as wide as the screen where the width binds (375 at kunal761, 390 at 390x844) and the eval bar is the
 //      horizontal one above it (eval-bar-h, no eval-bar-v).
-//  (b) TC-R192b the move strip is straight under the bottom player bar (within 12px), and the explanation (rev-compact) under the strip.
+//  (b) TC-R192b RE-KEYED [#555 B2, jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09, his pick docs/run-answers
+//      build__1796689671409-q18-answer: 'the moves strip, sitting right on top of the top player bar']: the move strip sits straight ABOVE the top
+//      player bar (within 12px), and the explanation band (rev-compact) under the BOTTOM player bar (within 12px). WAS: the strip under the bottom bar.
 //  (c) TC-R192c the toolbar is First, Back, Key move, Analyze, Forward, Last (his mockup's two middle buttons swapped so the star is not beside Forward - A3-1), every button at least 44px tall, on screen and below rev-compact.
 //  (d) TC-R192d the header row (rev-head: back, Game Review, more) is there at 700px tall and over, and on a shorter screen back and more
 //      sit in the top player bar instead - either way exactly one back and one more are on screen.
@@ -27,7 +29,7 @@ const read=(b)=>b.page.evaluate(()=>{const q=s=>{const e=document.querySelector(
   const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8/.test(d.style.gridTemplateColumns)).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
   const tb=document.querySelector('[data-ct="rev-toolbar"]');const btns=tb?[...tb.querySelectorAll('button')].map(x=>{const r=x.getBoundingClientRect();return {l:x.getAttribute('aria-label')||'',y:r.top,b:r.bottom,h:r.height,x:r.left,r:r.right};}):[];
   const vis=s=>[...document.querySelectorAll(s)].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0;}).length;
-  return {vw:innerWidth,vh:innerHeight,board:bd?{y:bd.top,w:Math.round(bd.width*100)/100,b:bd.bottom}:null,evh:q('[data-ct="eval-bar-h"]'),evv:q('[data-ct="eval-bar-v"]'),pb:q('[data-ct="pbar-bottom"]'),strip:q('[data-ct="strip-row"]'),cmp:q('[data-ct="rev-compact"]'),tb:q('[data-ct="rev-toolbar"]'),btns,head:q('[data-ct="rev-head"]'),backs:vis('[data-ct="rev-back"]'),mores:vis('[data-ct="rev-more"]'),
+  return {vw:innerWidth,vh:innerHeight,board:bd?{y:bd.top,w:Math.round(bd.width*100)/100,b:bd.bottom}:null,evh:q('[data-ct="eval-bar-h"]'),evv:q('[data-ct="eval-bar-v"]'),pb:q('[data-ct="pbar-bottom"]'),pt:q('[data-ct="pbar-top"]'),strip:q('[data-ct="strip-row"]'),cmp:q('[data-ct="rev-compact"]'),tb:q('[data-ct="rev-toolbar"]'),btns,head:q('[data-ct="rev-head"]'),backs:vis('[data-ct="rev-back"]'),mores:vis('[data-ct="rev-more"]'),
     /* #550 #432 sweep round 5: the header row counted by its WORDS as well - a painted element reading exactly 'Game review' or 'Analysis' whose top is
        above the board's - so the short-screen absence half of TC-R192d does not read only the rev-head hook this build added with the gate */
     titles:bd?[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom<=bd.top+0.5&&/^(Game review|Analysis)$/.test((e.innerText||'').trim());}).length:-1};});
@@ -39,7 +41,7 @@ L.run(async()=>{
     L.say(ok&&!!m&&!!m.board,tag+': TC-R192 DENOMINATOR the review is at 10.Nxb5 and the board is measured',m&&m.board);
     if(!m||!m.board){await b.close();continue;}
     L.say(!!m.evh&&!m.evv&&(G.w==null||Math.abs(m.board.w-G.w)<0.6),tag+': TC-R192a the eval bar is above the board and the board is '+(G.w==null?'as wide as the height allows':'the screen\'s full '+G.w)+' ('+m.board.w+')',{board:m.board,evh:m.evh,evv:m.evv});
-    L.say(!!m.pb&&!!m.strip&&m.strip.y>=m.pb.b-0.5&&m.strip.y-m.pb.b<=12&&!!m.cmp&&m.cmp.y>=m.strip.b-0.5,tag+': TC-R192b the move strip is straight under the bottom player bar ('+(m.strip&&m.pb&&Math.round((m.strip.y-m.pb.b)*10)/10)+'px) and the explanation under the strip',{pb:m.pb,strip:m.strip,cmp:m.cmp});
+    L.say(!!m.pt&&!!m.pb&&!!m.strip&&m.strip.b<=m.pt.y+0.5&&m.pt.y-m.strip.b<=12&&!!m.cmp&&m.cmp.y>=m.pb.b-0.5&&m.cmp.y-m.pb.b<=12,tag+': TC-R192b the move strip sits straight above the top player bar ('+(m.strip&&m.pt&&Math.round((m.pt.y-m.strip.b)*10)/10)+'px) and the explanation band under the bottom player bar ('+(m.cmp&&m.pb&&Math.round((m.cmp.y-m.pb.b)*10)/10)+'px)',{pt:m.pt,pb:m.pb,strip:m.strip,cmp:m.cmp});
     const order=m.btns.map(x=>x.l);
     L.say(/* RE-PINNED [#554 item 115, his Q26 and FB-08]: six - First and Last at the ends */order.length===6&&/^First move$/.test(order[0])&&/^Previous move$/.test(order[1])&&/key moment/i.test(order[2])&&/^Analyze/.test(order[3])&&/^Next move$/.test(order[4])&&/^Last move$/.test(order[5])&&m.btns.every(x=>x.h>=43.5&&x.y>=0&&x.b<=m.vh+0.5)&&!!m.cmp&&m.tb.y>=m.cmp.b-0.5,tag+': TC-R192c the toolbar is First, Back, Key move, Analyze, Forward, Last (Analyze between the star and Forward, A3-1), each 44px or taller, on screen and below the explanation ('+order.join(' | ')+')',{btns:m.btns,cmp:m.cmp,tb:m.tb});
     L.say((G.head?(!!m.head&&m.titles>0):(!m.head&&m.titles===0))&&m.backs===1&&m.mores===1,tag+': TC-R192d '+(G.head?'the header row is there':'no header row on a short screen')+' (by hook, and by its title words above the board: '+m.titles+') and exactly one back and one more are on screen ('+m.backs+', '+m.mores+')',{head:m.head,titles:m.titles,backs:m.backs,mores:m.mores});

@@ -1,9 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
+index 00d664ea..69d0a701 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16190,7 +16190,7 @@
-           (his answer is about Puzzles; whether the drill follows is asked as q18). WAS: all the spare under the row (122 at 375x761). */}
-       {pzLow&&!wide&&(<div aria-hidden="true" style={{order:98,flex:mistakeMode?'1 1 0':'0 1 '+PZ_FOOT+'px',minHeight:0,width:'100%'}}/>)}
+@@ -16254,7 +16254,7 @@ function AppMain(){
+           had all its spare here. */}
+       {pzLow&&!wide&&(<div ref={boardAtAbsRef} data-ct="pz-foot" data-floor="0" aria-hidden="true" style={{order:98,flex:'1 1 0',minHeight:0,width:'100%'}}/>)}
        {mode==='puzzle'&&pzView==='online'&&(()=>{const p=(curPuz&&curPuz.ext)?curPuz:null;/* #547 item (164)(1): 'solved before' read pzOSolvedIds, which the solve itself writes, so it painted on a FIRST solve. It is snapshotted when the card is first rendered, before this visit's solve can touch it. */if(p&&pzSeenRef.current.id!==p.id)pzSeenRef.current={id:p.id,was:!!pzOSolvedIds[p.id]};const _solvedBefore=!!(p&&pzSeenRef.current.was);const bw=Math.min(vw-8,440);const _drill=mistakeMode;const _dn=(drillPlayRef.current||[]).length,_di=drillPosRef.current+1;return(
 -      <div ref={pzTopRef} data-ct="pz-top" style={{order:1,marginTop:wide?(p?8:6):TOP_Y-2 /* #550 FMT-A-06 */,width:bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:(!wide&&vp.h<700)?4:8 /* batch 14 item 3 (amber flags/amber-553-mistakes-drill-short-fit): under 700 tall upright the gap under the top row is 4, as the puzzle screen's has been since a42 - 4 of the 18 the mistakes drill board needed at 320x568 */}}>
 +      <div ref={pzTopRef} data-ct="pz-top" style={{order:1,marginTop:wide?(p?8:6):TOP_Y-2 /* #550 FMT-A-06 */,width:bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:8 /* batch 14 item 3 (amber flags/amber-553-mistakes-drill-short-fit): under 700 tall upright the gap under the top row is 4, as the puzzle screen's has been since a42 - 4 of the 18 the mistakes drill board needed at 320x568 */}}>

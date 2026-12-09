@@ -1,11 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 00d664ea..78d29931 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -5373,7 +5373,7 @@
+@@ -5930,7 +5930,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
            el.insertBefore(f2,el.firstChild);el.insertBefore(f1,f2);}}
        setWrongFit(fit);
        const br=box.getBoundingClientRect(),er=el.getBoundingClientRect();
 -      const bw=box.clientTop||0;if(er.bottom>br.bottom-bw-pb+0.5||er.top<br.top+bw+pt-0.5){box.scrollTop+=er.top-br.top-bw-pt;wrongScrollRef.current=true;}setWrongUp(box.scrollTop>0);}
 +      const bw=box.clientTop||0;if(false){box.scrollTop+=er.top-br.top-bw-pt;wrongScrollRef.current=true;}setWrongUp(box.scrollTop>0);}
-     ideaCheck();},[wrong,wrongTxt,mi,belowH,tab]);
+     ideaCheck();},[wrong,wrongTxt,mi,belowH,upH,tab]);
    const psz=Math.min(37,Math.floor(cap/8*0.94));
    useEffect(()=>{

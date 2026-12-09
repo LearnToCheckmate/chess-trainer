@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9c8eca90..1a2dd7fe 100644
+index 00d664ea..b2198b51 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7255,7 +7255,7 @@ function AppMain(){
+@@ -7930,7 +7930,7 @@ function AppMain(){
    const playFit=useMemo(()=>{const F=(o)=>Object.assign({thin:false,tight:false,noMoves:false},o);if(!playUp&&!playUpPP)return F({});
      if(!playUp){const order=[F({}),F({thin:true}),F({thin:true,tight:true}),F({thin:true,tight:true,noMoves:true})];return order[Math.min(3,_ppN)];}
      const C=(o)=>PLAY_ROWS-(o.thin?PLAY_ROWS_BARS:0)-(o.tight?PLAY_ROWS_GAPS:0)-(o.noMoves?PLAY_ROWS_MOVES:0);
@@ -10,4 +10,4 @@ index 9c8eca90..1a2dd7fe 100644
 +    const order=[F({}),F({thin:true}),F({thin:true,tight:true})];
      for(const o of order){if(_revRoom-C(o)>=vw){o.rows=C(o);return o;}}
      const last=order[order.length-1];last.rows=C(last);return last;},[playUp,playUpPP,_ppN,vw,_revRoom]);
-   const [playMovesSheet,setPlayMovesSheet]=useState(false);   /* the move list's sheet where playFit.noMoves (the Moves button opens it; 'best' when the Best button did, #553 card 82) */
+   const _playTop=_playB&&!playFit.noMoves;   /* #555 B2: see _playB (defined here, after playFit) */

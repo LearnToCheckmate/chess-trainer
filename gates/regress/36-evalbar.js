@@ -176,7 +176,11 @@ const P=require('../drive/play');
 // The board is fit to WIDTH at 375x730 and to HEIGHT at 375x568, so it has one measured width per geometry.
 // #548 item (92) MOVED THE short375 FIGURE: the phone's top row took the strip under the board's place, so vs Computer at short375 is 296
 // (was 280), measured by this gate in #548's round-1 suite; 375x730 stays 353.
-const BOARD_W={kunal730:353,short375:296};
+// #555 B2 MOVED IT AGAIN, UP [jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09, his pick docs/run-answers
+// build__1796689671409-q18-answer]: the game's moves box went above the opponent's bar and the two bars sit at their floor (the spare is the
+// moves box's and the foot's, no longer the bars'), so with the bar beside the board at 375x568 the fit gives the board 8 more: 304 (was 296),
+// measured on trial 3c77508f368e (f94a1df1's tree). A bigger board is his rule; 375x730 stays 353.
+const BOARD_W={kunal730:353,short375:304};
 
 const barStyle=(b)=>b.page.evaluate(()=>{
   const e=document.querySelector('[data-ct="eval-bar-v"]');

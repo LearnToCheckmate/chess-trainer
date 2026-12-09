@@ -42,7 +42,7 @@ L.run(async()=>{
     const r=await b.page.evaluate((NAMES)=>{const bd=[...document.querySelectorAll('div')].filter(x=>/repeat\(8,/.test(x.style.gridTemplateColumns||'')).map(x=>x.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
       const c=NAMES.map(([n,g])=>{const e=g===null?document.querySelector('[data-ct="'+n+'"]'):[...document.querySelectorAll('button')].find(x=>x.getBoundingClientRect().width>0&&(x.getAttribute('aria-label')===n||(x.innerText||'').trim().startsWith(g)));if(!e||!(e.getBoundingClientRect().width>0))return {n,found:false};const q=e.getBoundingClientRect();
         const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return {n,found:true,top:Math.round(q.top*10)/10,h:Math.round(q.height*10)/10,w:Math.round(q.width*10)/10,on:q.top>=0&&q.bottom<=innerHeight,self:!!h&&(h===e||e.contains(h)),cut:e.scrollWidth>e.clientWidth+1};});
-      return {vw:innerWidth,board:bd?{w:Math.round(bd.width*100)/100,b:Math.round(bd.bottom),t:Math.round(bd.top)}:null,c};},NAMES);
+      return {vw:innerWidth,board:bd?{w:Math.round(bd.width*100)/100,b:Math.round(bd.bottom),t:Math.round(bd.top)}:null,stack:(()=>{const e=document.querySelector('[data-ct="pz-top"]');return e?Math.round(e.getBoundingClientRect().bottom):null;})(),c};},NAMES);
     L.say(ok&&!!r.board&&r.c.every(x=>x.found),'TC-R199 '+tag+' PRECONDITION the drill is open with its board and all five controls',r);
     // RE-PINNED at #555 B3 (jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b), his q17 with his q13 A):
     // upright, Previous and Next card moved to the TOP row either side of 'Card N of M', so the three helpers are one row under the board and
@@ -56,8 +56,15 @@ L.run(async()=>{
        board is 320 whatever the height reserve counts, and TC-R199c alone could no longer see the stack above the board growing (the pairs
        breaks drill-short-phone-gap-is-8-again and drill-board-reserve-counts-the-old-terms read BLIND on 3535cb24). The top is pinned where it
        is measured on that tree, so a taller stack - the 8 gap back under the top row - is red: it moves the board down and spends height. */
-    {const TOP={kunal761:{mistakes:144,brilliant:144},se:{mistakes:134,brilliant:98},'375x667':{mistakes:134,brilliant:98},app:{mistakes:195,brilliant:195}}[geo][d.k];
-     L.say(!!r.board&&Math.abs(r.board.t-TOP)<=0.5,'TC-R199f '+tag+' the board\'s top is '+(r.board&&r.board.t)+', where it is measured (pinned '+TOP+') - nothing above it has grown',r.board);}
+    /* RE-KEYED [#555 B2, jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09, his pick docs/run-answers
+       build__1796689671409-q18-answer, which settles q18: the drill's board at 226 with its row right under it, the room above]: the room above
+       the board is now a slot that takes whatever puts the board at 226 (or, on a short phone, all the spare), so the board's top no longer moves
+       when the stack above grows - the slot absorbs it. So TC-R199f pins TWO things: the board's top where the one height puts it (226 on the tall
+       columns, 277 in the Home Screen app with its 51 inset, 188 at 320x568), and the stack above it - pz-top's bottom, unchanged by this build
+       (the old pins less the board's 10 margin) - so the 8 gap back under the top row is still red. Measured on trial 3c77508f368e. */
+    {const TOP={kunal761:{mistakes:226,brilliant:226},se:{mistakes:188,brilliant:188},'375x667':{mistakes:226,brilliant:226},app:{mistakes:277,brilliant:277}}[geo][d.k];
+     const STACK={kunal761:{mistakes:134,brilliant:134},se:{mistakes:124,brilliant:88},'375x667':{mistakes:124,brilliant:88},app:{mistakes:185,brilliant:185}}[geo][d.k];
+     L.say(!!r.board&&Math.abs(r.board.t-TOP)<=0.5&&r.stack!=null&&Math.abs(r.stack-STACK)<=0.5,'TC-R199f '+tag+' the board\'s top is '+(r.board&&r.board.t)+' (pinned '+TOP+') and the stack above it ends at '+r.stack+' (pinned '+STACK+') - nothing above it has grown',{board:r.board,stack:r.stack});}
     // TC-R199d/e: AFTER INTERACTION (the #370 rule): a wrong move, Reset, then the right move with the verdict up. The board must hold the width
     // it had while asking and not move (a row that can appear reserves its space or floats), the five controls end above the tab bar, and the
     // page does not scroll. Each reading is its own line so a state that never arrived is a red, not a pass (the verdict text is checked present).

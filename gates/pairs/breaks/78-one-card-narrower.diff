@@ -1,11 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9aad24d..ae01e98 100644
+index 00d664ea..ba15ce82 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4677,5 +4677,5 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land}){
+@@ -5877,7 +5877,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+       /* the app column carries 8px of bottom padding past the tab bar's spacer, so the area under the board ends 14px above the bar (6 + 8),
           or #root scrolls by that 8px (measured on trial d17aafa01c24: #root scrollHeight 769 over 761 with the area ending 6px above) */
        const av2=avail-8,wmax=Math.floor(window.innerWidth||(el.parentNode?el.parentNode.getBoundingClientRect().width:400));   /* #550 BSA-L-45: the board may take the screen's width; its rows keep a 4px inset */
 -      const c2=Math.max(176,Math.min(wmax,av2-TT_BELOW.phone));setCap(c2);   /* #550 FMT-A-06: one board for both tabs, everything else below it */
 +      const c2=Math.max(176,Math.min(wmax,av2-TT_BELOW.phone));setCap(mi===11?c2-48:c2);   /* #550 FMT-A-06: one board for both tabs, everything else below it */
-       setBelowH(av2-c2-10);};   // at the 176 floor the area gives way, never the tab bar: it keeps status and buttons, and the text box shrinks
-     /* #550 item (99) [jobs/the-tactics-board-cap-is-measured-once-per-change-with-no-animation-frame-retry-2026-11-07, #549 antagonist B's
+       /* #555 B2, the one board height (his pick, docs/run-answers build__1796689671409-q18-answer: Tactics and Strategy as Puzzles - the board
+          and its button row together, the buttons right under the board, the board at 226, the room above it): the card box moves ABOVE the
+          board and takes the room that puts the board's top at BOARD_AT from the column's top (the bar sits 2 under it), never under its two

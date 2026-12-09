@@ -200,7 +200,15 @@ const PAINT_REPORT77=[];
 // ends at the board's top is held by that line instead (INK also reads the translucent goal card's lower part as empty: 86.6 at train on
 // trial 17732eb01ee8, of which 50 is the room); every other band keeps the 60 rule, box and painted readings alike; and the row sits right under the board
 // (its top within 12px of the board's bottom). The old layout (all 122 of the spare under the row) is red on the foot line.
-const Q15_77=['puzzles train','puzzles train-solved','puzzles train-fail','puzzles train-hint'];const FOOT77_MIN=40,FOOT77_MAX=80;
+// RE-KEYED ONCE MORE TO THE ONE BOARD HEIGHT [#555 B2; jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09, his pick
+// docs/run-answers build__1796689671409-q18-answer, 3:21pm EST Wed 9 Dec 2026: "Puzzles, the mistakes drill (this settles q18) ... the board and
+// its button row move together, the buttons right under the board, the board at 226; the room goes above the board, the rest stays at the
+// foot"]. The drill's eight states join the four Puzzles states (q18 is settled: the drill does the same). The room above the board is now
+// the room that puts the board's top at 226 (within 1) - it is no longer capped at 60, and on the drill it is 92 at 375x761 real - and the
+// foot under the row is the rest, at least FOOT77_MIN and at most FOOT77_MAX (108 on both at 375x761 real). The row stays right under the
+// board and every other band keeps the 60 rule. The old layouts (Puzzles at 295, the drill at 144 with all its spare at the foot) are red on
+// the 226 line; the drill's sixteen q18 reds were the 60 rule read on that foot.
+const Q15_77=['puzzles train','puzzles train-solved','puzzles train-fail','puzzles train-hint'].concat(PROMOTED77D);const FOOT77_MIN=40,FOOT77_MAX=120,TOP77=226;
 const PZGEO77=()=>{let g=null;for(const e of document.querySelectorAll('div'))if(/repeat\(8,/.test(e.style.gridTemplateColumns||'')){const q=e.getBoundingClientRect();if(!g||q.width>g.width)g=q;}
   const bt=document.querySelector('[data-ct="pz-bottom"]');const tp=document.querySelector('[data-ct="pz-top"]');const r=(q)=>q?{top:+q.top.toFixed(1),bottom:+q.bottom.toFixed(1)}:null;
   return {board:r(g),row:r(bt&&bt.getBoundingClientRect()),top:r(tp&&tp.getBoundingClientRect())};};
@@ -287,9 +295,9 @@ L.run(async()=>{
       const isFoot=(x)=>!!(pg&&pg.row)&&x[0]>=pg.row.bottom-1;
       const isAbove=(x)=>!!(pg&&pg.board)&&Math.abs(x[1]-pg.board.top)<=2;   // the band that ends at the board's top: the room his answer puts there (it also takes in the goal card's unpainted lower part, which INK reads as empty)
       if(q15){const ft=cut.filter(isFoot),rest=cut.filter(x=>!isFoot(x)&&!isAbove(x));const bf=big(ft),br=big(rest);const gap=pg&&pg.board&&pg.top?+(pg.board.top-pg.top.bottom).toFixed(1):null;
-        L.say(gap!=null&&gap>0&&gap<=60,cs+' '+label+' @'+c.n+': q15 the room above the board, between the goal card and the board, is there and at most 60px (goal card ends '+(pg&&pg.top?pg.top.bottom:'?')+', board starts '+(pg&&pg.board?pg.board.top:'?')+': '+gap+')',pg);
+        L.say(gap!=null&&gap>0&&!!pg.board&&Math.abs(pg.board.top-TOP77)<=1,cs+' '+label+' @'+c.n+': one height - the room above the board, between the goal card and the board, is there and puts the board at 226 (goal card ends '+(pg&&pg.top?pg.top.bottom:'?')+', board starts '+(pg&&pg.board?pg.board.top:'?')+': '+gap+')',pg);
         L.say(!!pg&&!!pg.board&&!!pg.row&&pg.row.top-pg.board.bottom>=0&&pg.row.top-pg.board.bottom<=12,cs+' '+label+' @'+c.n+': q15 the five-button row is right under the board ('+(pg&&pg.board&&pg.row?('board ends '+pg.board.bottom+', row starts '+pg.row.top):'not read')+')',pg);
-        L.say(!!pg&&!!pg.row&&!!bf&&bf[2]>=FOOT77_MIN&&bf[2]<=FOOT77_MAX,cs+' '+label+' @'+c.n+': q15 a band is kept at the foot, under the button row, of '+FOOT77_MIN+' to '+FOOT77_MAX+'px (his "about 70"): '+(bf?bf[2]+' @'+bf[0]+'-'+bf[1]:'none'),{foot:bf,row:pg&&pg.row});
+        L.say(!!pg&&!!pg.row&&!!bf&&bf[2]>=FOOT77_MIN&&bf[2]<=FOOT77_MAX,cs+' '+label+' @'+c.n+': one height - the rest is a band at the foot, under the button row, of '+FOOT77_MIN+' to '+FOOT77_MAX+'px: '+(bf?bf[2]+' @'+bf[0]+'-'+bf[1]:'none'),{foot:bf,row:pg&&pg.row});
         L.say(!!pg&&!!pg.row&&(!br||br[2]<=60),cs+' '+label+' @'+c.n+': q15 every other band (not the foot, not the room above the board) is at most 60px: '+(br?br[2]+' @'+br[0]+'-'+br[1]:'none'),{largest:br,bands:rest});}
       else if(c.real&&PROMOTED77.indexOf(label)>=0)L.say(!!bg&&bg[2]<=60,cs+' '+label+' @'+c.n+': PROMOTED - the largest empty band is at most 60px (Kunal\'s rule, adopted 11 Oct): '+(bg?bg[2]+' @'+bg[0]+'-'+bg[1]:'none'),{largest:bg&&bg[2],at:bg&&(bg[0]+'-'+bg[1])});
       // THE PAINTED READING, asserted where the box reading is (PROMOTED states, 375x761 real) [#550 helper lessons]. Its own denominator

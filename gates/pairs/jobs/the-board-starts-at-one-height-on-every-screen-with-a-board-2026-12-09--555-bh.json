@@ -1,0 +1,21 @@
+{
+ "job": "the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09",
+ "about": "#555 B2, his pick (docs/run-answers build__1796689671409-q18-answer): every upright board starts at 226 at 375x761 (Review, its Analysis, Play, Pass & Play, Puzzles, the drill, drill Analysis, Tactics, Strategy, the lesson), full width, and at 320x568 the board-size rule outranks the height. Graded by gate 990's TC-R555bh lines at his phone and at 320x568. NOT covered here: 390x844 (the gate reads it; the pairs keep to two situations), sideways layouts (unchanged), the Review waiting screen's small board.",
+ "gate": "gates/regress/990-board-at-one-height.js",
+ "env": {},
+ "checks": ["TC-R555bh"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "env": {"CT_G990_GEOS": "kunal761"}},
+  {"name": "se 320x568", "env": {"CT_G990_GEOS": "se"}}
+ ],
+ "breaks": [
+  {"name": "slot-never-moves", "patch": "breaks/555-bh-slot-never-moves.diff",
+   "why": "the shared slot above the board never takes any room, so Review, Play, Pass & Play, Puzzles, the drill and drill Analysis keep their boards at their natural tops (Review 118 with the strip above the bar, Puzzles under its goal card) instead of 226", "mustFailIn": ["kunal761"]},
+  {"name": "review-strip-under-the-board", "patch": "breaks/555-bh-review-strip-under-the-board.diff",
+   "why": "Review's move strip is drawn where it was, under the bottom player bar, instead of on top of the top player bar", "mustFailIn": ["kunal761"]},
+  {"name": "tactics-board-narrower", "patch": "breaks/555-bh-tactics-board-narrower.diff",
+   "why": "Tactics and Strategy draw the board 24 narrower than the room allows - the height won over the board-size rule", "mustFailIn": ["kunal761", "se 320x568"]}
+ ],
+ "timeoutSec": 1800
+}

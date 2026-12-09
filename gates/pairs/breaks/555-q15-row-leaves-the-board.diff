@@ -1,7 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
+index 00d664ea..12c45a00 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16113,7 +16113,7 @@
+@@ -16173,7 +16173,7 @@ function AppMain(){
          </div>
        </div>);})()}
        {mode==='puzzle'&&pzView==='browse'&&(()=>{const p=curPuz||PZ[puzIdx];return(
@@ -10,9 +11,9 @@ diff --git a/chess.jsx b/chess.jsx
          {/* #364: ONE control row on phones. Kunal's phone (375 wide, 679 of usable height) had the puzzle board
              squeezed to 198px with 89px of black each side, because two stacked button rows (44 + 52 + gap) plus a
              74px verdict box and the roadmap header left it nowhere to go. The height cap was doing exactly what
-@@ -16313,7 +16313,7 @@
+@@ -16377,7 +16377,7 @@ function AppMain(){
        </div>);})()}
-       {pzLow&&!wide&&!mistakeMode&&(<div data-ct="pz-above-board" aria-hidden="true" style={{order:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:'1 1 0',minHeight:0,width:'100%'}}/>)}
+       {pzLow&&!wide&&(<div ref={boardAtSlotRef} data-ct="pz-above-board" data-k="pz" aria-hidden="true" style={{order:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:'0 1 '+boardAtFor('pz')+'px',minHeight:0,width:'100%'}}/>)}
        {mode==='puzzle'&&pzView==='online'&&(()=>{const p=(curPuz&&curPuz.ext)?curPuz:null;const bw=Math.min(vw-8,440);return((p||!mistakeMode)&&(
 -      <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':8 /* #550 a8: in the sideways rail the buttons sit at its foot */,width:bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:8 /* #554 B4 AUD-L20: with no puzzle up the rows are still drawn - Hint, Show and Reset switched off (nothing to hint), 'New daily' live as the retry - so the board's slot above is the board's own and the page under the message is not blank */}}>
 +      <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':40 /* #550 a8: in the sideways rail the buttons sit at its foot */,width:bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:8 /* #554 B4 AUD-L20: with no puzzle up the rows are still drawn - Hint, Show and Reset switched off (nothing to hint), 'New daily' live as the retry - so the board's slot above is the board's own and the page under the message is not blank */}}>

@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 00d664ea..530f13ff 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5886,7 +5886,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+       const up=upRef.current,barEl=up&&up.parentElement&&up.parentElement.querySelector('[data-ct="tactics-bar"]');
+       if(up&&barEl){const sc=root?root.scrollTop:0;const upTop=up.getBoundingClientRect().top+sc;
+         const R=Math.floor((bar?bar.getBoundingClientRect().top:(window.innerHeight-(safeB||0)))-upTop-6-8);   /* the same room as av2 above, counted from where the board used to start (the box now starts there) */
+-        const c3=Math.max(176,Math.min(wmax,R-TT_BELOW.phone));setCap(c3);   /* so the board is the size it was */
++        const c3=Math.max(176,Math.min(wmax,R-TT_BELOW.phone)-24);setCap(c3);   /* so the board is the size it was */
+         const want=Math.floor(barEl.getBoundingClientRect().top+sc-2+BOARD_AT-6-upTop);   /* the box, then 6, then the board at the target */
+         const minUp=TT_BELOW.phone-ACT_H-8-10,maxUp=R-c3-6-8-ACT_H;
+         setUpH(Math.max(minUp,Math.min(want,maxUp)));setBelowH(0);return;}

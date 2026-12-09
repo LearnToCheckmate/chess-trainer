@@ -51,9 +51,13 @@ L.run(async()=>{
     L.say(gl<=1.5&&gl>=-1.5&&gr<=1.5&&gr>=-1.5,'TC-R260a '+tag+': the board is the full width ('+m.board.w+' of '+m.vw+', '+gl+'px from the left and '+Math.round(gr*100)/100+'px from the right)',{board:m.board,vw:m.vw});
     L.say(!!m.evH&&!m.evV&&m.evH.t>=m.top.b-0.5&&m.evH.b<=m.board.t+0.5&&m.evH.w>=m.board.w-1,'TC-R260b '+tag+': the eval bar is the horizontal one, between the top player bar and the board, and none is beside the board',{evH:m.evH,evV:m.evV,top:m.top,board:m.board});
     const inCol=!m.mp.sheet;
-    const order=m.top.b<=(m.evH?m.evH.t:m.board.t)+0.5&&m.bot.t>=m.board.b-0.5&&(inCol?(m.mp.rect.t>=m.bot.b-0.5&&m.tb.t>=m.mp.rect.b-0.5):m.tb.t>=m.bot.b-0.5)&&m.tb.b<=m.vh+0.5;
-    L.say(order,'TC-R260c '+tag+': the rows stack in order and on screen (top bar, eval bar, board, bottom bar, '+(inCol?'move list, ':'')+'buttons ending at '+m.tb.b+' of '+m.vh+')',{top:m.top,evH:m.evH,board:m.board,bot:m.bot,mp:m.mp.rect,tb:m.tb});
-    if(L.geoIs(geo,375,761))L.say(Math.abs(m.board.w-375)<0.5&&Math.abs(m.board.t-140.5)<0.5&&Math.abs(m.top.h-64.5)<0.6&&Math.abs(m.bot.h-64.5)<0.6&&inCol,'TC-R260d '+tag+': his phone is unchanged - board '+m.board.w+' at top '+m.board.t+', bars '+m.top.h+' and '+m.bot.h+' (54754943: 375 at 140.5, 64.5 and 64.5), the move list in the column',{board:m.board,top:m.top,bot:m.bot,sheet:m.mp.sheet});
+    /* RE-KEYED [#555 B2, jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09, his pick docs/run-answers
+       build__1796689671409-q18-answer: "Play: the moves box goes above the opponent's bar"]: where the move list is in the column it now sits ABOVE
+       the top player bar (was: under the bottom bar), and the buttons follow the bottom bar; where it is a sheet nothing changed. TC-R260d: his
+       phone's board is 375 at the one height, 226, with both bars at their floor 46 (the spare is the moves box's and the foot's). */
+    const order=m.top.b<=(m.evH?m.evH.t:m.board.t)+0.5&&m.bot.t>=m.board.b-0.5&&(inCol?(m.mp.rect.b<=m.top.t+0.5&&m.tb.t>=m.bot.b-0.5):m.tb.t>=m.bot.b-0.5)&&m.tb.b<=m.vh+0.5;
+    L.say(order,'TC-R260c '+tag+': the rows stack in order and on screen (top bar, eval bar, board, bottom bar, '+(inCol?'the move list above the top bar, ':'')+'buttons ending at '+m.tb.b+' of '+m.vh+')',{top:m.top,evH:m.evH,board:m.board,bot:m.bot,mp:m.mp.rect,tb:m.tb});
+    if(L.geoIs(geo,375,761))L.say(Math.abs(m.board.w-375)<0.5&&Math.abs(m.board.t-226)<0.5&&Math.abs(m.top.h-46)<0.6&&Math.abs(m.bot.h-46)<0.6&&inCol,'TC-R260d '+tag+': his phone - board '+m.board.w+' at top '+m.board.t+', bars '+m.top.h+' and '+m.bot.h+' (the one height: 375 at 226, 46 and 46; 54754943 had 375 at 140.5, 64.5 and 64.5), the move list in the column',{board:m.board,top:m.top,bot:m.bot,sheet:m.mp.sheet});
     if(L.geoIs(geo,320,568)){
       L.say(m.mp.sheet&&m.mp.pos==='fixed'&&m.mp.vis==='hidden','TC-R260e '+tag+': the move list is behind its Moves button - a sheet out of the column, closed',{mp:m.mp});
       let opened=null,closed=null;
