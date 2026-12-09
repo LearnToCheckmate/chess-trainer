@@ -293,9 +293,9 @@ L.run(async()=>{
   // hardwareConcurrency 2 or 3 - real phones, CLAUDE.md's #375 rule. Every pool-1 line carries the suffix below. Its early
   // returns used to leave the WHOLE gate, skipping block E; they now leave only this column.
   const B_WORKERS={};
-  const blockB=async(pool,sfx)=>{
+  const blockB=async(pool,sfx,fail)=>{
   const say=(ok,m,d)=>L.say(ok,m+sfx,d), note=(m)=>L.note(m+sfx);
-  const b=await L.launch({geo:L.geoKey({w:375,h:730}),name:'winprob-ladder-pool'+pool,store:{ct_pool:pool}});
+  const b=await L.launch({geo:L.geoKey({w:375,h:730}),name:'winprob-ladder-pool'+pool+(fail?'-'+fail:''),store:{ct_pool:pool},...(fail?{engineFail:fail}:{})});
   // Count the Workers the page constructs (gate 41's method, #545 item (50)), so the pool-1 column is PROVED to be a
   // different configuration rather than assumed from the store key.
   await b.page.addInitScript(()=>{const Wk=window.Worker;let n=0;window.__ctWorkers=()=>n;
@@ -316,6 +316,8 @@ L.run(async()=>{
   const nW=await b.page.evaluate(()=>window.__ctWorkers?window.__ctWorkers():null);B_WORKERS[pool]=nW;
   if(pool==='1')say(nW!=null&&B_WORKERS['3']!=null&&nW<B_WORKERS['3'],'B0w PRECONDITION the single-worker column really ran: it constructed fewer Workers than the ct_pool 3 column',{pool1:nW,pool3:B_WORKERS['3']});
   else note('B0w '+nW+' Workers constructed through the analysis at ct_pool '+pool);
+  if(fail){const ef=await b.engineFail();const pth=await b.page.evaluate(()=>{const rv=window.__ctReview;return rv&&rv.engine&&rv.engine.path;}).catch(()=>null);
+    say(!!ef&&ef.failed>0&&pth==='one','B0r ROUTE the single-worker fallback (sfEval1 on the analysis worker) was taken, not the pool: '+(ef&&ef.failed)+' of '+(ef&&ef.created)+' stockfish workers failed, engine path '+pth,ef);}
   const txt=await b.page.locator('[data-ct="rev-summary"]').innerText();
   // Locate every number by THE WORDS ALREADY ON SCREEN, never by a hook #440 added (#432).
   const accs=[...txt.matchAll(/([\d.]+)%\s*\n\s*ACCURACY/g)].map(m=>parseFloat(m[1]));
@@ -381,6 +383,9 @@ L.run(async()=>{
   };
   await blockB('3','');
   await blockB('1',' [ct_pool=1]');
+  // #555 B1 (jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21): the third
+  // column is the REAL single-worker fallback - ct_pool=1 still takes the pool branch with one block (#377) - reached by engineFail 'pool'.
+  await blockB('3',' [engineFail pool]','pool');
 
   // ════════ BLOCK E - THE TWO RUNGS WHERE THE LADDER AND THE OLD FLOOR DISAGREE, READ OFF THE SCREEN ════════
   // [#545, item (56); jobs/the-mate-ladder-has-no-behavioural-assertion-at-a-discriminating-rung-2026-10-07]. Block C pins
