@@ -92,11 +92,26 @@ L.run(async()=>{
     const withFx=DJ.filter(x=>x.c.D).length;
     L.say(D.length>0&&withFx===D.length,'TC-R570l PRECONDITION every drill card of his slips carries the engine lines (drillFx): '+withFx+' of '+D.length);
     L.say(D.length>0&&bad.length===0,'TC-R570l every drill card says what the engine shows - a mate either way as mate, material won only where the best line wins it, a piece hung only where the line after the move takes it ('+bad.length+' of '+D.length+' cards do not)',sh(bad));
-    const mates=DJ.filter(x=>x.r.eng.raw.post&&x.r.eng.raw.post.mate>0);const said=mates.filter(x=>/\ballows mate in \w+|\bmate you\b/.test(x.c.why+' '+x.c.verdict));
+    const mates=DJ.filter(x=>x.r.eng.raw.post&&x.r.eng.raw.post.mate>0);const said=mates.filter(x=>/\ballows (?:mate in \w+|a forced mate)\b|\bmate you\b/.test(x.c.why+' '+x.c.verdict));   /* #555 B2 q3: past mate in five the card says 'allows a forced mate' (see TC-R555q3r) */
     L.say(mates.length>0&&said.length===mates.length,'TC-R570l not vacuous: every card whose move allows a forced mate says so ('+said.length+' of '+mates.length+')');
     const k=DJ.find(x=>x.r.id==='183973696270'&&x.r.mv==='18.Kd2');
     if(k)L.say(/Kd2 allows mate in three\./.test(k.c.why)&&/Kd2 allows mate in three\./.test(k.c.verdict),'TC-R570l his 18.Kd2 card (183973696270) says the mate: why "'+k.c.why+'", verdict "'+k.c.verdict+'"');
-    else L.say(!!NG,'TC-R570l 183973696270 18.Kd2 is a drill card in the corpus walked'+(NG?' (not walked: CT_G318_GAMES)':''));}
+    else L.say(!!NG,'TC-R570l 183973696270 18.Kd2 is a drill card in the corpus walked'+(NG?' (not walked: CT_G318_GAMES)':''));
+    /* TC-R555q3r [#555 B2, his pick A on q3, docs/run-answers build__1796689671409-q3-answer, Desk question 151, 7:54am EST Wed 9 Dec 2026]: in
+       Game review's move line (the ladder's line and its more) and on the mistakes drill card a forced mate is said with its count up to mate in
+       five and as 'a forced mate' past five. Over his 40 games: (1) no sentence says 'mate in N' with N over five; (2) every ladder rung that
+       says a mate the move allows or a mate the mover let go, of more than five, says 'a forced mate'; (3) every drill card whose move allows a
+       mate of more than five says 'allows a forced mate'. Each set's size is its own line first, so an empty set is red, not a pass. */
+    const MW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};const overN=(t)=>{const out=[];const re=/\bmate in (\w+)/g;let m;while((m=re.exec(String(t))))if((MW[m[1]]||parseInt(m[1],10)||0)>5)out.push(m[0]);return out;};
+    const longSaid=[...slips.map(r=>({g:r.id,ply:r.mv,t:r.line+' || '+r.more})),...DJ.map(x=>({g:x.r.id,ply:x.r.mv,t:x.c.why+' || '+x.c.verdict}))].filter(x=>overN(x.t).length);
+    L.say(longSaid.length===0,'TC-R555q3r no review line or drill card says a mate count over five ('+longSaid.length+' do)',longSaid.slice(0,6));
+    const longL=slips.filter(r=>(r.rung==='W1'||r.rung==='W3')&&r.eng).map(r=>({r,F:E.factSheet(r.pos,r.move,r.eng)})).filter(x=>x.F&&((x.r.rung==='W1'&&x.F.after.mate&&x.F.after.mate.side===x.F.Ot&&x.F.after.mate.n>5)||(x.r.rung==='W3'&&x.F.best.mate&&x.F.best.mate.side===x.F.M&&x.F.best.mate.n>5)));
+    const longLok=longL.filter(x=>/\ba forced mate\b/.test(x.r.line+' '+x.r.more));
+    L.say(longL.length>0,'TC-R555q3r DENOMINATOR his games hold ladder rungs (W1 or W3) over a mate of more than five: '+longL.length);
+    L.say(longL.length>0&&longLok.length===longL.length,'TC-R555q3r every such rung says "a forced mate", without the count ('+longLok.length+' of '+longL.length+')',longL.filter(x=>!longLok.includes(x)).slice(0,6).map(x=>({g:x.r.id,ply:x.r.mv,line:x.r.line})));
+    const longD=DJ.filter(x=>x.r.eng.raw.post&&x.c.D&&x.c.D.am>5);const longDok=longD.filter(x=>/\ballows a forced mate\./.test(x.c.why)&&/\ballows a forced mate\./.test(x.c.verdict));
+    L.say(longD.length>0,'TC-R555q3r DENOMINATOR his games hold drill cards whose move allows a mate of more than five: '+longD.length);
+    L.say(longD.length>0&&longDok.length===longD.length,'TC-R555q3r every such card says "allows a forced mate" in its why and its verdict ('+longDok.length+' of '+longD.length+')',longD.filter(x=>!longDok.includes(x)).slice(0,6).map(x=>({g:x.r.id,ply:x.r.mv,why:x.c.why,verdict:x.c.verdict})));}
   // j. #555 B2 part 4: the line cards' ideas - a 'hits the X' row only where the engine line follows the hit up
   if(!NG){const LJ=T.lineJudge(E);L.say(LJ.lines>2000&&LJ.hits>0&&LJ.bad.length===0,'TC-R570j every line-card idea "hits the X on sq" over the engine lines of his positions is followed up by that line ('+LJ.bad.length+' of '+LJ.hits+' hits in '+LJ.lines+' lines are not)',LJ.bad.slice(0,5));
     // k. #555 B2 part 6: the line cards' 'chases' and 'pins' ideas, the same engine-line rule

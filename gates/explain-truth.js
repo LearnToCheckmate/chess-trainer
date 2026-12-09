@@ -69,7 +69,7 @@ function judge(E,row){const out=[];const e=row.eng;if(!e)return out;const M=row.
     if(own&&!allows&&!saysMate)out.push('missed-mate-own');
     const mN=/\bmate in (\w+)/.exec(all);if(mN){const W={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};const n=W[mN[1]]||+mN[1];
       const ok=[allows?post.mate:0,own?pre.mate:0,(thr&&thr.mate>0)?thr.mate:0].includes(n);if(!ok)out.push('mate-length');}
-    for(const t of texts){const th=/threaten(?:s|ing) (mate\b|(?:\d+\.+|\.\.\.)?[^\s,.:]+)(?: with check)?(?=[,.:]|$)/.exec(t);if(!th)continue;
+    for(const t of texts){const th=/threaten(?:s|ing) (?:a forced )?(mate\b|(?:\d+\.+|\.\.\.)?[^\s,.:]+)(?: with check)?(?=[,.:]|$)/.exec(t);if(!th)continue;
       if(!thr||!e.rep){out.push('threat-not-engine');break;}
       const g3=E.makeMove(row.post,E.uciToMove(row.post,e.rep));const gN={...g3,turn:Ot,ep:null};
       const tm=thr.pv&&thr.pv[0]?E.uciToMove(gN,thr.pv[0]):null;const want=tm?E.toSAN(gN,tm,E.applyMove(gN.board,tm)).replace(/[+#]$/,''):'';

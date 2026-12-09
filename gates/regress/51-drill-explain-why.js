@@ -178,8 +178,12 @@ const BANDS=['completely winning','completely losing','clearly better','clearly 
    16.Qb8+ and mate in two, so since part 7 its sentence names no band: A5, A8, A9c and B4 were red 4 of 71 on the tree before the tab bar job
    (af4fb08dfbf4) and on the head (6c20eb607dd4) alike. Each now takes the mate form as clause two's consequence in
    words, keyed to the move PLAYED and a spelled-out or numbered N, so a sentence that names neither a band nor a mate is still red. */
-const MATE_WORD='(?:one|two|three|four|five|six|seven|eight|nine|ten|\\d+)';
-const allowsMate=(s,played)=>new RegExp(String(played).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' allows mate in '+MATE_WORD+'\\b').test(String(s));
+/* RE-KEYED [#555 B2, his pick A on q3 (docs/run-answers build__1796689671409-q3-answer, Desk question 151, 7:54am EST Wed 9 Dec 2026)]: a
+   forced mate is said with its count up to mate in five, and a longer one as 'a forced mate' without the count. So the mate form is
+   '<played> allows mate in N' with N one to five (a word or a digit), or '<played> allows a forced mate'; 'allows mate in six' and longer
+   no longer count. WAS: any N, one to ten or digits. TC-R555q3 below holds the rule itself on the shipped builders, past five included. */
+const MATE_WORD='(?:one|two|three|four|five|[1-5])';
+const allowsMate=(s,played)=>new RegExp(String(played).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' allows (?:mate in '+MATE_WORD+'|a forced mate)\\b').test(String(s));
 const bandsIn=(s)=>{let t=' '+String(s).toLowerCase()+' ',hit=[];for(const b of BANDS){if(t.indexOf(b)>=0){hit.push(b);t=t.split(b).join(' ');}}return hit;};
 // the verdict box: the deepest descendant of pz-top whose own trimmed text IS the verdict line. No data-ct
 // exists for it (see the header); this reads real rendered content rather than an invented selector.
@@ -263,6 +267,22 @@ function forcingKind(fen,uci){
 // draws the line at those three.
 const FORCING_HINT=/forcing|\bcheck|captur|material to be taken|ends the game|promot|closer to the end|uncover/i;
 L.run(async()=>{
+  /* TC-R555q3 [#555 B2, his pick A on q3, docs/run-answers build__1796689671409-q3-answer]: the mistakes drill card says a forced mate with its
+     count up to mate in five and as 'a forced mate' past five. No browser: the shipped builders (mistakeWhy, the card's stored why; drillVerdict,
+     the verdict it shows) run in node through gates/engine-extract.js (CT_SRC=<a chess.jsx> for a control) on the card's engine lines as the
+     review keeps them (drillFx's form: am = the mate the move played allows, bm = the mate the best move forces), on the start position with
+     1.e4 best and 1.f3 played, for N = 2, 5 (said) and 6, 7, 12 (not counted). The lines carry no moves, so nothing but N reaches the words. */
+  {let E=null,eErr='';try{E=require('../engine-extract');}catch(e){eErr=String(e&&e.message||e).slice(0,200);}
+    L.say(!!E&&typeof E.drillVerdict==='function'&&typeof E.mistakeWhy==='function','TC-R555q3 DENOMINATOR the drill card builders load from '+(E?E.SRC_PATH+' (md5 '+E.SOURCE_MD5+')':'nowhere')+(eErr?' - '+eErr:''));
+    if(E){const pos=E.fromFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');const mv=(u)=>E.getLegal(pos).find(m=>E.fxU(m)===u);const best=mv('e2e4'),pl=mv('f2f3');
+      const WORD=['','one','two','three','four','five'];
+      for(const n of [2,5,6,7,12]){const said=n<=5;
+        const D={v:1,bu:'e2e4',bl:[],bm:0,al:[],am:n};let why='',ver='';try{why=E.mistakeWhy(pos,best,'e4','f3',0.2,-50,'w',pl,D);ver=E.drillVerdict(pos,best,pl,'',D);}catch(e){why=ver='THREW '+e.message;}
+        const want=said?('f3 allows mate in '+WORD[n]+'.'):'f3 allows a forced mate.';
+        L.say(String(why).indexOf(want)>=0&&String(ver).indexOf(want)>=0&&!(said?/forced mate/:/mate in/).test(why+' '+ver),'TC-R555q3 the played move allows mate in '+n+': the card says "'+want+'" in its why and its verdict ('+(said?'the count, up to five':'no count, past five')+'): why "'+why+'", verdict "'+ver+'"',{n,why,ver});
+        const B={v:1,bu:'e2e4',bl:['e2e4'],bm:n,al:[],am:0};let bw='',bv='';try{bw=E.mistakeWhy(pos,best,'e4','f3',0.2,-0.5,'w',pl,B);bv=E.drillVerdict(pos,best,pl,'',B);}catch(e){bw=bv='THREW '+e.message;}
+        const wantB=said?('e4 forces mate in '+WORD[n]+'.'):'e4 starts a forced mate.';
+        L.say(String(bw).indexOf(wantB)>=0&&String(bv).indexOf(wantB)>=0&&!(said?/forced mate/:/mate in/).test(bw+' '+bv),'TC-R555q3 the best move forces mate in '+n+': the card says "'+wantB+'" in its why and its verdict: why "'+bw+'", verdict "'+bv+'"',{n,bw,bv});}}}
   // ===== PHASE 1: THE CAPTURE. A real review, by the app, into localStorage. =============================
   const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'drill-explain',store:ACCT});await b.open();
   const stamp=await b.stamp();L.note('bundle on the page: '+stamp);
