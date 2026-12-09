@@ -6181,8 +6181,15 @@ function AppMain(){
      even for a frame while the progress loads. The pick writes ct_welcome (new / club / strong, or 'skip'), sets the computer's strength
      (ct_elo) and the lesson Home's NEW HERE card opens (ct_firstlesson). */
   const [welcomeOn,setWelcomeOn]=useState(()=>{try{if(localStorage.getItem('ct_welcome'))return false;
-    for(const k of ['chesstrainer.progress.v1','ct_train','ct_demodone','ct_mymistakes','ct_mybrilliancies','ct_lastlesson']){const v=localStorage.getItem(k);if(v&&v!=='{}'&&v!=='[]'&&v!=='0')return false;}
-    const lp=localStorage.getItem('ct_learnprog');if(lp&&lp!=='{}')return false;return true;}catch(e){return false;}});
+    /* EARNED, read by VALUE and not by the key being there: the app writes an empty puzzle progress ({solved:{}, xp:0 ...}) at its first
+       mount, so 'the key exists' made the second open of a player who never picked look like a returning player's (gate 993's pairs break
+       asked-on-every-open came out BLIND on exactly that) */
+    const J=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};const ne=(o)=>!!o&&typeof o==='object'&&Object.keys(o).length>0;
+    const pg=J('chesstrainer.progress.v1');if(pg&&((pg.xp|0)>0||ne(pg.solved)))return false;
+    if(ne(J('ct_train'))||ne(J('ct_learnprog'))||localStorage.getItem('ct_demodone')==='1')return false;
+    const mm=J('ct_mymistakes'),mb=J('ct_mybrilliancies');if((Array.isArray(mm)&&mm.length)||(Array.isArray(mb)&&mb.length))return false;
+    const ll=localStorage.getItem('ct_lastlesson');if(ll!=null&&ll!==''&&ll!=='null')return false;
+    return true;}catch(e){return false;}});
   const [firstLesson,setFirstLesson]=useState(()=>{try{const v=localStorage.getItem('ct_firstlesson');return v!=null&&v!==''?parseInt(v):null;}catch(e){return null;}});
   const [homeScreen,setHomeScreen]=useState(true);const homeScreenRef=useRef(true);homeScreenRef.current=homeScreen;   /* #550 a41: the card re-grade pass stops when he leaves Home */
   const [forcePreviewWide,setForcePreviewWide]=useState(false);
