@@ -59,8 +59,8 @@ const PGN='[Event "Opera Game"] [White "Morphy"] [Black "Duke Karl / Count Isoua
 const CATS=[...L.GRADES];
 
 // One review from a clean slate. Returns {ms, accuracy:[w,b], counts:{cat:[w,b]}, verdict19}.
-async function reviewOnce(geo,tag,pool){
-  const b=await L.launch(L.geoOpts({geo,name:'repro-'+tag,store:{ct_pool:String(pool||3)}}));
+async function reviewOnce(geo,tag,pool,fail){
+  const b=await L.launch(L.geoOpts(Object.assign({geo,name:'repro-'+tag,store:{ct_pool:String(pool||3)}},fail?{engineFail:fail}:{})));
   await b.open();
   await b.page.evaluate(()=>{try{localStorage.removeItem('ct_evalcache');}catch(e){}});
   await b.open();                                   // reload so the app starts with no cached review
@@ -95,8 +95,9 @@ async function reviewOnce(geo,tag,pool){
   await gsOpen(require('../drive/review'),b);   /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); opened at ply 19, whose verdict is read from the move line */
   const ml=await b.rect('[data-ct="rev-move-line"]');
   const errs=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));
+  const ef=fail?await b.engineFail():null;const pth=await b.page.evaluate(()=>{const rv=window.__ctReview;return rv&&rv.engine&&rv.engine.path;}).catch(()=>null);
   await b.close();
-  return {present,ms,acc,counts,ply19:(ml&&ml.text||'').replace(/\s+/g,' ').trim(),errs};
+  return {ef,pth,present,ms,acc,counts,ply19:(ml&&ml.text||'').replace(/\s+/g,' ').trim(),errs};
 }
 
 L.run(async()=>{
@@ -236,4 +237,22 @@ L.run(async()=>{
   }
   L.say(!!C.ply19&&C.ply19===A.ply19,'10.Nxb5 gets the same verdict on one worker as on three',{pool:A.ply19,one:C.ply19});
   L.say(C.errs.length===0,'no app error beyond the allowed engine trap on the single-worker path',C.errs.slice(0,1));
+
+  /* #555 B1 (jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21):
+     RUN D IS THE SINGLE-WORKER FALLBACK ITSELF. Run C's ct_pool=1 still takes the POOL branch with one block (#377), so sfEval1 on the analysis
+     worker, the path a device gets when the pool has no live worker, was never run here; the harness route engineFail 'pool' reaches it. Its
+     ROUTE line asserts the fallback was taken (workers failed, engine path 'one') before the agreement lines below are credited. */
+  const D=await reviewOnce(geo,'D-sfEval1',3,'pool');
+  L.note('run D (engineFail pool): '+Math.round(D.ms/1000)+' s, accuracy '+JSON.stringify(D.acc)+', ply19 "'+D.ply19+'"');
+  L.say(!!D.ef&&D.ef.failed>0&&D.pth==='one',"ROUTE run D took the single-worker fallback, not the pool: "+(D.ef&&D.ef.failed)+' of '+(D.ef&&D.ef.created)+' stockfish workers failed, engine path '+D.pth,D.ef);
+  const readD=CATS.filter(c=>A.counts[c]&&D.counts[c]);
+  L.say(readD.length===CATS.length,'all '+CATS.length+' verdict counts were read from the engineFail run too',{read:readD});
+  const differD=readD.filter(c=>A.counts[c][0]!==D.counts[c][0]||A.counts[c][1]!==D.counts[c][1]);
+  L.say(differD.length===0,'the review on the sfEval1 fallback (analysis worker, pool dead) returns the same verdict counts as the pool review',differD.map(c=>c+': pool '+A.counts[c]+' vs fallback '+D.counts[c]));
+  if(A.acc.length===2&&D.acc.length===2){
+    const dW=Math.abs(A.acc[0]-D.acc[0]),dB=Math.abs(A.acc[1]-D.acc[1]);
+    L.say(dW<=1.0&&dB<=1.0,'the sfEval1 fallback agrees with the pool run on accuracy within 1.0 point (white '+dW.toFixed(1)+', black '+dB.toFixed(1)+')',{pool:A.acc,fallback:D.acc});
+  }
+  L.say(!!D.ply19&&D.ply19===A.ply19,'10.Nxb5 gets the same verdict on the sfEval1 fallback as on the pool',{pool:A.ply19,fallback:D.ply19});
+  L.say(D.errs.length===0,'no app error beyond the allowed engine trap on the sfEval1 fallback',D.errs.slice(0,1));
 },'REPRODUCIBLE-REVIEW');
