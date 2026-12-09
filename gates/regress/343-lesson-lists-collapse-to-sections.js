@@ -13,7 +13,7 @@
 //   d  words in the filter box list every match with no section opened (Italian finds the Italian Game)
 //   e  Gambits starts closed too, its header counts adding up to the group's lessons (each lesson in one section); Endgames is one
 //      category, so it has no section to collapse and draws all its lessons
-// CONTROL-RECORD: cfbd31b1 2026-12-09 total=5 red=4 scope=trial:00bbd4aee66e how=#555 B2, THE TREE BEFORE (c82411db's chess.jsx): the lists draw every lesson with no section header, so the DENOMINATOR (section headers found) is red at all four phones and the rest of each phone's block does not run
+// CONTROL-RECORD: 454980b3 2026-12-09 total=5 red=4 scope=trial:00bbd4aee66e how=(run at cfbd31b1) #555 B2, THE TREE BEFORE (c82411db's chess.jsx): the lists draw every lesson with no section header, so the DENOMINATOR (section headers found) is red at all four phones and the rest of each phone's block does not run
 const L=require('../lib');const D=require('../drive/lesson');
 const GEOS=(process.env.CT_G995_GEOS||'kunal761,390,kunal,se').split(',');
 const GROUP_RE={Openings:/^Openings$/,Gambits:/^Gambits$/,Endgames:/^Endgames$/};

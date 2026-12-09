@@ -13,7 +13,7 @@
 //   d  as a player WITHOUT Pro: Look and feel -> Style -> the Playful card opens the account sheet with "Playful is a Pro style" - the
 //      upgrade route the old chip carried is still reachable from Home
 // KNOW ITS LIMIT: as Pro, the skin switch inside the Style sheet is gate 92's and gate 119's; this gate does not re-read it.
-// CONTROL-RECORD: cfbd31b1 2026-12-09 total=25 red=8 scope=trial:00bbd4aee66e how=#555 B2, THE TREE BEFORE (c82411db's chess.jsx, trial head.js): Home carries the Style chip beside 'Colors & pieces' - TC-R555h06a and h06b red at all four phones; c and d green (the Look and feel sheet and its Style route were already there)
+// CONTROL-RECORD: 454980b3 2026-12-09 total=25 red=8 scope=trial:00bbd4aee66e how=(run at cfbd31b1) #555 B2, THE TREE BEFORE (c82411db's chess.jsx, trial head.js): Home carries the Style chip beside 'Colors & pieces' - TC-R555h06a and h06b red at all four phones; c and d green (the Look and feel sheet and its Style route were already there)
 const L=require('../lib');const H=require('../drive/home');
 const GEOS=(process.env.CT_G990_GEOS||'kunal761,390,kunal,se').split(',');
 const homeBtns=(b)=>b.page.evaluate(()=>{const ov=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='500');if(!ov)return null;

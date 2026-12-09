@@ -12,7 +12,7 @@
 //   c  after that pick a reload shows no welcome (it is asked once) - read BEFORE any lesson is opened, which would hide it anyway
 //   d  Skip for now closes it, records 'skip' and leaves the strength at the app's default (800)
 //   e  a RETURNING player (puzzle progress in the store, no ct_welcome - everyone who opened the app before #555) never sees it
-// CONTROL-RECORD: cfbd31b1 2026-12-09 total=37 red=24 scope=trial:00bbd4aee66e how=#555 B2, THE TREE BEFORE (c82411db's chess.jsx): no welcome on a first open - a (x3), b (x2) and d red at all four phones; c and e green (no welcome is trivially absent after a reload and for a returning player)
+// CONTROL-RECORD: 454980b3 2026-12-09 total=37 red=24 scope=trial:00bbd4aee66e how=(run at cfbd31b1) #555 B2, THE TREE BEFORE (c82411db's chess.jsx): no welcome on a first open - a (x3), b (x2) and d red at all four phones; c and e green (no welcome is trivially absent after a reload and for a returning player)
 const L=require('../lib');
 const GEOS=(process.env.CT_G993_GEOS||'kunal761,390,kunal,se').split(',');
 const read=(b)=>b.page.evaluate(()=>{const w=document.querySelector('[data-ct="welcome"]');if(!w||w.getBoundingClientRect().height<=0)return {up:false};

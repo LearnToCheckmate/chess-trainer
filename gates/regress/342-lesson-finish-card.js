@@ -12,7 +12,7 @@
 //   d  the board does not move: its rect with the card up equals its rect after the card's X closes it, and the X gives the lesson back
 //   e  Next lesson opens the next lesson of the group (its name differs; the card is gone); Practice again restarts the line (card gone,
 //      no Complete! in the note)
-// CONTROL-RECORD: cfbd31b1 2026-12-09 total=32 red=19 scope=trial:00bbd4aee66e how=#555 B2, THE TREE BEFORE (c82411db's chess.jsx): Complete! is a note with a 'more' chip and no card - a, b, c (where asserted), d and both e lines red; the denominator and error lines green
+// CONTROL-RECORD: 454980b3 2026-12-09 total=32 red=19 scope=trial:00bbd4aee66e how=(run at cfbd31b1) #555 B2, THE TREE BEFORE (c82411db's chess.jsx): Complete! is a note with a 'more' chip and no card - a, b, c (where asserted), d and both e lines red; the denominator and error lines green
 const L=require('../lib');const D=require('../drive/lesson');
 const GEOS=(process.env.CT_G994_GEOS||'kunal761,390,kunal,se').split(',');
 const read=(b)=>b.page.evaluate(()=>{const c=document.querySelector('[data-ct="lesson-finish"]');const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom,r:r.right,t:(e.innerText||'').replace(/\s+/g,' ').trim()};};
