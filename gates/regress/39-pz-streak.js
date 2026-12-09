@@ -327,12 +327,13 @@ L.run(async()=>{
         /* #554 item 117 (the lead's ruling of 1 Dec): on a short phone (under 700 tall) the row's middle is Previous puzzle, the count over the
            chip, Next puzzle - so the last child is the Next puzzle triangle, and the chip is found by its words inside the row (the tier's
            'n/need', or Free play's), still by structure and not by a hook */
-        if(k&&k.tagName==='BUTTON'){k=[...r.querySelectorAll('span')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/(\d+\/\d+|Free play · ✓ \d+)$/.test((x.innerText||'').trim()))||null;}
+        if(k&&k.tagName==='BUTTON'){k=r.querySelector('[data-ct="pz-count-tier"]')/* #555 B2 seat 4: the tier line (since #554) - with the rating inside it on a tall phone it is no longer a leaf */||[...r.querySelectorAll('span')].find(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/(\d+\/\d+|Free play · ✓ \d+)( · .*)?$/.test((x.innerText||'').trim()))||null;}   /* RE-KEYED [#555 B2 seat 4, part (c) of jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18, his q17 with q13 A]: the count is in the top row on every upright phone now and the rating follows the tier on its line wider than 340 (pz-count-rating, inside the tier line), so the chip's words may end with ' · <rating>'; WAS: the row drawn on every frame */
         if(!k)return null;const q=k.getBoundingClientRect();
         // the fraction's ink: a Range over the 'n/need' characters of the chip's text node
         let fr=null;const w=document.createTreeWalker(k,NodeFilter.SHOW_TEXT);let tn;while((tn=w.nextNode())){const m=/\d+\/\d+$/.exec(tn.data);if(m){const rg=document.createRange();rg.setStart(tn,m.index);rg.setEnd(tn,tn.data.length);const rr=rg.getBoundingClientRect();fr={txt:m[0],left:Math.round(rr.left*100)/100,right:Math.round(rr.right*100)/100,w:Math.round(rr.width*100)/100};}}
         const cn=k.previousElementSibling;   // #550 AUD-L18: the counter, the chip's left neighbour
         return {cnt:cn&&cn!==k?{t:(cn.innerText||'').replace(/\s+/g,' ').trim(),sw:cn.scrollWidth,cw:cn.clientWidth}:null,t:(k.innerText||'').replace(/\s+/g,' ').trim(),sw:k.scrollWidth,cw:k.clientWidth,left:Math.round(q.left*100)/100,right:Math.round(q.right*100)/100,h:Math.round(r.getBoundingClientRect().height*100)/100,vw:innerWidth,fr};});
+      if(c&&c.t){const _rt=/ · (.*)$/.exec(c.t);c.rating=_rt?_rt[1]:null;c.t=c.t.replace(/ · .*$/,'');}   /* the tier and progress, the rating set aside (#555 B2 seat 4) */
       L.say(ok&&!!c&&!!c.t,'TC-PZ-CHIP '+geo+' '+st+' PRECONDITION the puzzle header row is on screen and its last chip was read',{c});
       /* #554 item 117: at 320x568 the chip sits under 'Puzzle N of M' in the top row and drops its icon to stay whole (112 wide); the tier and the progress are still asserted */
       const want2=isSE(geo)?new RegExp(want.source.replace(/^\^(\\S\+|🌱) /,'^(?:\\S+ )?')):want;
@@ -341,7 +342,8 @@ L.run(async()=>{
       L.say(!!c&&!!c.fr&&c.fr.w>0&&c.fr.right<=c.right+0.5&&c.right<=c.vw+0.5,'TC-PZ-CHIP '+geo+' '+st+': the fraction "'+(c&&c.fr&&c.fr.txt)+'" is painted inside the chip - ink right '+(c&&c.fr&&c.fr.right)+' <= chip right '+(c&&c.right)+' <= viewport '+(c&&c.vw)+' (header row '+(c&&c.h)+'px)',{c});
       // #550 AUD-L18 (P2): the audit measured '1 / 890 · ✓ solv…' cut (139 in 121) after a solve; at this state on the pre-fix t74 it read
       // '1 / 890 · ✓ solved' at 129 in 129, so the cut did not reproduce here - the word, which the green verdict already says, is what goes
-      if(st==='train-solved'&&!isSE(geo))L.say(!!c&&!!c.cnt&&/✓$/.test(c.cnt.t)&&c.cnt.sw<=c.cnt.cw+0.5,'TC-PZ-CHIP '+geo+' train-solved: AUD-L18 after a solve the counter carries the tick alone - the word the green verdict already says is gone - and is not cut ("'+(c&&c.cnt&&c.cnt.t)+'", scrollWidth '+(c&&c.cnt&&c.cnt.sw)+' <= clientWidth '+(c&&c.cnt&&c.cnt.cw)+')',c&&c.cnt);
+      /* RE-KEYED [#555 B2 seat 4, part (c)]: the old counter left the top row with the count; the rating that follows the tier is what carries the tick after a solve */
+      if(st==='train-solved'&&!isSE(geo))L.say(!!c&&c.rating==='✓'&&c.sw<=c.cw+0.5,'TC-PZ-CHIP '+geo+' train-solved: AUD-L18 after a solve the rating after the tier carries the tick alone - the word the green verdict already says is gone - and the tier line is not cut ("'+(c&&c.rating)+'", scrollWidth '+(c&&c.sw)+' <= clientWidth '+(c&&c.cw)+')',c);
       await b.close();
     }
   }
@@ -512,8 +514,9 @@ L.run(async()=>{
      /* kunal761: the board ends the second at the full width with the row drawn (it costs nothing there). 427x757: the row is drawn on every
         frame (never added or taken away), and the board ends at the width it had on the FIRST frame - its height-limited size is the known
         cost pinned in gates/fixtures/177-layout-pins.json, so this line does not ask it to fill the width. */
-     if(!vs)L.say(!!r&&span!==null&&span<=NJ_RES+0.005&&wEnd>=375-0.5&&r.rows.length===1&&r.rows[0]===true,'TC-PZ-NOJUMP '+gk+' the board ends the second at the full width (375) with the count ROW UNDER THE BUTTONS drawn on every frame: '+(r?r.widths.join('/')+', row '+r.rows.join('/'):'-'),r);
-     else L.say(!!r&&span!==null&&span<=NJ_RES+0.005&&Math.abs(wEnd-r.wFirst)<=NJ_RES+0.005&&r.rows.length===1&&r.rows[0]===true,'TC-PZ-NOJUMP '+gk+' 427x757 the count ROW UNDER THE BUTTONS is drawn on every frame and the board ends the second at the width it had on the first ('+(r?r.wFirst+' -> '+r.wLast:'-')+'; row '+(r?r.rows.join('/'):'-')+')',r);}
+     /* RE-KEYED [#555 B2 seat 4, part (c) of jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18, his q17 with q13 A]: the count is in the top row on every upright phone now and no count row is drawn under the buttons; WAS: the row drawn on every frame */
+     if(!vs)L.say(!!r&&span!==null&&span<=NJ_RES+0.005&&wEnd>=375-0.5&&r.rows.length===1&&r.rows[0]===false,'TC-PZ-NOJUMP '+gk+' the board ends the second at the full width (375) with NO count row under the buttons on any frame (the count is in the top row): '+(r?r.widths.join('/')+', row '+r.rows.join('/'):'-'),r);
+     else L.say(!!r&&span!==null&&span<=NJ_RES+0.005&&Math.abs(wEnd-r.wFirst)<=NJ_RES+0.005&&r.rows.length===1&&r.rows[0]===false,'TC-PZ-NOJUMP '+gk+' 427x757 NO count row under the buttons on any frame (the count is in the top row) and the board ends the second at the width it had on the first ('+(r?r.wFirst+' -> '+r.wLast:'-')+'; row '+(r?r.rows.join('/'):'-')+')',r);}
     L.say(!!r&&r.late===0,'TC-PZ-NOJUMP '+gk+' the screen settles: no board or stack mutation in the last half of that second ('+(r&&r.late)+' late of '+(r&&r.mut)+')',r);
     L.say(b.errs.length===0,'TC-PZ-NOJUMP '+gk+' zero app errors',b.errs.slice(0,2));await b.close();}
 },'PZ-STREAK');
