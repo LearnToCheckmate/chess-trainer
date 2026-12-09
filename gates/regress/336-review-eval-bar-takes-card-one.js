@@ -1,6 +1,6 @@
 'use strict';
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so the app runs its pooled Stockfish path; the assertions compare two numbers the screen prints and do not depend on which engine produced them.
-// gates/regress/998-review-eval-bar-takes-card-one.js - THE REVIEW'S EVAL BAR SHOWS CARD 1'S SCORE AT THE POSITION ON SCREEN. TC-R555eb-a..c.
+// gates/regress/336-review-eval-bar-takes-card-one.js - THE REVIEW'S EVAL BAR SHOWS CARD 1'S SCORE AT THE POSITION ON SCREEN. TC-R555eb-a..c.
 //
 // WHY [#555 B3; jobs/the-eval-bar-and-the-best-line-card-disagree-at-the-same-position-2026-12-04]: the bar's number came from the live depth-12
 // probe (sfHit) and the line cards from makeBestLines (MultiPV 3, 1500 ms): two reads of one position. Measured on 20 positions of his games (plies
@@ -14,7 +14,7 @@
 //  TC-R555eb-c zero app errors.
 // KNOW ITS LIMIT: card 1 and the bar are the same value by construction now, so (b) can only fail if the bar leaves card 1's source; that is the
 // whole claim. A mate score is compared as printed. An independent scale check is the old-bar spread above, recorded in the control.
-// CONTROL-RECORD: 42036ad1 2026-12-09 total=7 red=2 scope=trial:16ae3b6f25de how=#555 B3 THE TREE BEFORE (7ba91f6f's chess.jsx, the bar on the live probe): CT_APP=<that trial> node gates/regress/998-review-eval-bar-takes-card-one.js - TC-R555eb-b red at kunal761 and at 320x568, 17 of 20 positions differing, largest difference 0.9 (game 0 ply 17 card +0.1 bar 0.0; ply 25 +1.7 / +1.4; game 1 ply 25 +0.2 / -0.0); (a) and (c) stay green
+// CONTROL-RECORD: 42036ad1 2026-12-09 total=7 red=2 scope=trial:16ae3b6f25de how=#555 B3 THE TREE BEFORE (7ba91f6f's chess.jsx, the bar on the live probe): CT_APP=<that trial> node gates/regress/336-review-eval-bar-takes-card-one.js - TC-R555eb-b red at kunal761 and at 320x568, 17 of 20 positions differing, largest difference 0.9 (game 0 ply 17 card +0.1 bar 0.0; ply 25 +1.7 / +1.4; game 1 ply 25 +0.2 / -0.0); (a) and (c) stay green
 // CONTROL-RECORD: 42036ad1 2026-12-09 total=7 red=2 scope=trial:f1f2c45354ff how=#555 B3 pairs break the-bar-back-on-its-old-source (gates/pairs/jobs/the-eval-bar-and-the-best-line-card-disagree-at-the-same-position-2026-12-04--555.json): TC-R555eb-b red at both geometries
 // CONTROL-RECORD: 42036ad1 2026-12-09 total=7 red=2 scope=trial:337f6a37f8bf how=#555 B3 pairs break the-bar-prints-card-ones-sign-flipped (same job): TC-R555eb-b red at both geometries
 const L=require('../lib');const RV=require('../drive/review');
@@ -59,4 +59,4 @@ L.run(async()=>{
     L.say(b.errs.length===0,'TC-R555eb-c '+T+'zero app errors',b.errs.slice(0,3));
     await b.close();
   }
-},'998-review-eval-bar-takes-card-one');
+},'336-review-eval-bar-takes-card-one');

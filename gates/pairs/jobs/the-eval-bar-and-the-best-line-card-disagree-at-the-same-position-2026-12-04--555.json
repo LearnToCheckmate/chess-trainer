@@ -1,7 +1,7 @@
 {
  "job": "the-eval-bar-and-the-best-line-card-disagree-at-the-same-position-2026-12-04",
  "about": "#555 B3. Gate 998 (placeholder number) over 20 positions of his games (plies 9, 17, 25, 33, 41 of the first four games of kunal-40.pgn) at kunal761 and 320x568: the Review eval bar prints exactly card 1's score. NOT COVERED: positions with no card 1 (the bar's old source is kept there and is not asserted), forced-mate positions (compared as printed), a flipped board (gate 331 owns the sign from the bottom side).",
- "gate": "gates/regress/998-review-eval-bar-takes-card-one.js",
+ "gate": "gates/regress/336-review-eval-bar-takes-card-one.js",
  "env": {},
  "checks": ["TC-R555eb-b "],
  "build": "auto",
@@ -10,9 +10,9 @@
   {"name": "320x568", "match": "^TC-R555eb-b se: "}
  ],
  "breaks": [
-  {"name": "the-bar-back-on-its-old-source", "patch": "breaks/998-the-bar-back-on-its-old-source.diff",
+  {"name": "the-bar-back-on-its-old-source", "patch": "breaks/336-the-bar-back-on-its-old-source.diff",
    "why": "the bar's number and fill read the live probe again, so 17 of the 20 positions differ from card 1 by up to 0.9", "mustFailIn": ["kunal761", "320x568"]},
-  {"name": "the-bar-prints-card-ones-sign-flipped", "patch": "breaks/998-the-bar-prints-card-ones-sign-flipped.diff",
+  {"name": "the-bar-prints-card-ones-sign-flipped", "patch": "breaks/336-the-bar-prints-card-ones-sign-flipped.diff",
    "why": "the bar takes card 1's number with the opposite sign, so it reads against the card at every non-level position", "mustFailIn": ["kunal761", "320x568"]}
  ],
  "timeoutSec": 2400
