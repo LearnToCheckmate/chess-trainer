@@ -1,6 +1,6 @@
 {
  "job": "app-audit-findings-2026-11-11",
- "about": "#555 B2, AUD-L12 (his answer 'card' on B10-LESSON-FINISH): at Complete! a finish card (Complete!, Lines learned N of M, Practise again and Next lesson 48 tall, an X) is fixed over the lesson's lower panel, above the lesson footer, and the board does not move. Graded by gate 994 (TC-R555l12, placeholder number) at kunal761, 390x844, 375x679 and 320x568. NOT COVERED: sideways (the card is upright only); the last lesson of a group (Back to the list) is not driven; at 320x568 the card overlaps the board's bottom by about 6 px (printed, not asserted).",
+ "about": "#555 B2, AUD-L12 (his answer 'card' on B10-LESSON-FINISH): at Complete! a finish card (Complete!, Lines learned N of M, Practice again and Next lesson 48 tall, an X) is fixed over the lesson's lower panel, above the lesson footer, and the board does not move. Graded by gate 994 (TC-R555l12, placeholder number) at kunal761, 390x844, 375x679 and 320x568. NOT COVERED: sideways (the card is upright only); the last lesson of a group (Back to the list) is not driven; at 320x568 the card overlaps the board's bottom by about 6 px (printed, not asserted).",
  "gate": "gates/regress/994-lesson-finish-card.js",
  "checks": [
   "TC-R555l12"
@@ -28,7 +28,7 @@
   {
    "name": "the-card-under-the-footer",
    "patch": "breaks/555-finish-card-under-the-footer.diff",
-   "why": "the card is drawn under the lesson's icon footer (zIndex 70 < 471), so a tap on Next lesson or Practise again lands on the footer's icons",
+   "why": "the card is drawn under the lesson's icon footer (zIndex 70 < 471), so a tap on Next lesson or Practice again lands on the footer's icons",
    "mustFailIn": [
     "390x844",
     "375x679",
