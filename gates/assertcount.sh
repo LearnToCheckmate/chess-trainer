@@ -9,6 +9,8 @@
 #   record <full-log> '<why>'   rewrite the register from the log's gate sections ("=== <gate> ===", counting PASS and FAIL lines in each)
 #   record-gates <subset-log> '<why>' <gate>...   [#554] rewrite ONLY the named gates' rows from a SUBSET re-run of them
 #                               (gates.sh '#N' '<gates>' after a red full run's fixes), so the next full run does not go red on the record alone
+#   drop-retired '<why>'        [#555 B2] delete the rows of gates gates/gate-manifest.tsv marks `retired` (and only those): a retired
+#                               gate emits no section, so record-gates refuses it and assert_falls reads its row ABSENT for ever
 #   check <log>                 [#554] the record check on its own: every gate section in the log against its pin; exit 1 on any fall
 #   show                        print the register's rows
 #   --selftest                  the controls, in a scratch copy
@@ -21,6 +23,7 @@
 # SUBSET OK log is taken (a red re-run is not a count to pin), only the gates named are touched, and a named gate with no section in the
 # log is refused rather than written as 0.
 # CONTROL-RECORD: d8c59d04 2026-12-01 total=16 red=3 scope=copy:assertcount.sh how=#554 n82: the subset-only refusal removed (record-gates takes any log) - R10, R11 red (and R15, which then reads a pin the red log wrote); separately the fall comparison in check removed - R15 red. check over claude/agents/gatelogs/553c-all.log: 206 gates, 206 at their pin
+# CONTROL-RECORD: (this commit) 2026-12-09 total=20 red=1 scope=copy:assertcount.sh how=#555 B2 drop-retired: the manifest filter widened from `retired` to any state - R18 red (an absent gate's row removed); separately the register match defanged to 0 - R17 red (the retired row kept). Both cross: 19/1 each
 set -uo pipefail
 G="$(cd "$(dirname "$0")" && pwd)"; REG="${CT_ACREG:-$G/assertion-counts.tsv}"
 
@@ -75,6 +78,22 @@ record_gates(){ # <subset-log> <why> <gate>...
   { grep '^#' "$tmp"; grep -v '^#' "$tmp" | sort; } > "$tmp.s" && mv "$tmp.s" "$REG"; rm -f "$tmp"
   echo "assertcount: recorded $# gate(s) from the subset log $log into $REG:"; for g in "$@"; do grep -P "^\Q$g\E\t" "$REG" | sed 's/^/  /'; done
 }
+drop_retired(){ # <why> [#555 B2]: remove the rows of gates the manifest marks retired. A retired gate has no file and no log
+  # section, so its row could never be re-recorded (record-gates refuses a gate with no section) and assert_falls read it ABSENT,
+  # withholding GATES GREEN, from the day of the retirement on. Only a `retired` manifest row removes a register row - not
+  # `absent` (a required gate that is missing is a hole, and its pin must keep saying so) - and the commit's diff shows the row
+  # going; register_rows_gone in gates.sh compares against HEAD's committed copy, so the removal is a fall until it is committed.
+  local why="$1" REG="${CT_ACREG:-$REG}" MAN="${CT_ACMANIFEST:-$G/gate-manifest.tsv}"
+  [ -n "$why" ] && [ "$why" != "-" ] || { echo "assertcount: a reason is required - the reason is the point"; return 2; }
+  [ -f "$REG" ] || { echo "assertcount: no register at $REG"; return 2; }
+  [ -f "$MAN" ] || { echo "assertcount: no manifest at $MAN - a check that could not run is not a clearance"; return 2; }
+  local ret; ret="$(awk -F'\t' '$0!~/^[[:space:]]*#/ && $2=="retired"{ f=$1; sub(/\.js$/,"",f); print f }' "$MAN")"
+  local gone; gone="$(awk -F'\t' -v ret="$ret" 'BEGIN{ n=split(ret,a,"\n"); for(i=1;i<=n;i++) r[a[i]]=1 } $0!~/^[[:space:]]*#/ && NF>=2 && ($1 in r){ print $1"\t"$2 }' "$REG")"
+  [ -n "$gone" ] || { echo "assertcount: no row of a retired gate in $REG - nothing removed"; return 0; }
+  local tmp; tmp="$(mktemp)" || return 2
+  awk -F'\t' -v ret="$ret" 'BEGIN{ n=split(ret,a,"\n"); for(i=1;i<=n;i++) r[a[i]]=1 } $0~/^[[:space:]]*#/ || NF<2 || !($1 in r)' "$REG" > "$tmp" && mv "$tmp" "$REG"
+  echo "assertcount: removed $(printf '%s\n' "$gone" | wc -l | tr -d ' ') row(s) of retired gates from $REG ($why):"; printf '%s\n' "$gone" | sed 's/^/  /'
+}
 check(){ # <log>: every gate section against its pin
   local log="$1" REG="${CT_ACREG:-$REG}"
   [ -f "$log" ] || { echo "assertcount: no such log: $log"; return 2; }
@@ -118,14 +137,23 @@ selftest(){
   printf '=== BETA ===\nPASS 1\nPASS 2\n' > "$T/f.log"
   out="$(CT_ACREG="$T/r.tsv" check "$T/f.log")"; ck "R15 check: a gate below its pin exits 1 and names it" "$?/$(printf '%s' "$out" | grep -c 'FELL  BETA 2 < pinned 4')" "1/1"
   : > "$T/e.log"; CT_ACREG="$T/r.tsv" check "$T/e.log" >/dev/null 2>&1; ck "R16 check over a log with no gate sections is refused (exit 2)" "$?" 2
+  # [#555 B2] drop-retired
+  printf 'ALPHA.js\trequired\t-\nBETA.js\tretired\tits subject was deleted\nGAMMA.js\tabsent\tnever merged\n' > "$T/m.tsv"
+  printf 'GAMMA\t7\t#900\tseed\n' >> "$T/r.tsv"; cp "$T/r.tsv" "$T/r1.tsv"
+  out="$(CT_ACREG="$T/r.tsv" CT_ACMANIFEST="$T/m.tsv" drop_retired "BETA retired")"
+  ck "R17 drop-retired removes the row of a gate the manifest marks retired, and names it" "$(grep -c '^BETA' "$T/r.tsv")/$(printf '%s' "$out" | grep -c 'BETA	4')" "0/1"
+  ck "R18 ... and keeps a required gate's row and an ABSENT gate's row (a missing required gate stays a hole)" "$(grep -c '^ALPHA' "$T/r.tsv")/$(grep -c '^GAMMA' "$T/r.tsv")" "1/1"
+  cp "$T/r1.tsv" "$T/r2.tsv"; CT_ACREG="$T/r2.tsv" CT_ACMANIFEST="$T/m.tsv" drop_retired "" >/dev/null 2>&1; ck "R19 no reason, nothing removed (exit 2)" "$?/$(grep -c '^BETA' "$T/r2.tsv")" "2/1"
+  CT_ACREG="$T/r2.tsv" CT_ACMANIFEST="$T/nope.tsv" drop_retired "x" >/dev/null 2>&1; ck "R20 no manifest, nothing removed (exit 2)" "$?/$(grep -c '^BETA' "$T/r2.tsv")" "2/1"
   echo "assertcount selftest: $pass pass / $fail fail"; [ "$fail" -eq 0 ]
 }
 
 case "${1:-}" in
   record) shift; record "${1:-}" "${2:-}"; exit $? ;;
   record-gates) shift; L="${1:-}"; W="${2:-}"; shift 2 2>/dev/null; record_gates "$L" "$W" "$@"; exit $? ;;
+  drop-retired) shift; drop_retired "${1:-}"; exit $? ;;
   check) shift; check "${1:-}"; exit $? ;;
   show) grep -v '^#' "$REG"; exit $? ;;
   --selftest) selftest; exit $? ;;
-  *) echo "usage: $0 record <full-log> '<why>' | record-gates <subset-log> '<why>' <gate>... | check <log> | show | --selftest"; exit 2 ;;
+  *) echo "usage: $0 record <full-log> '<why>' | record-gates <subset-log> '<why>' <gate>... | drop-retired '<why>' | check <log> | show | --selftest"; exit 2 ;;
 esac
