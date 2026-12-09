@@ -1,0 +1,22 @@
+diff --git a/chess.jsx b/chess.jsx
+index 35b43e63..e5bd9a2d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11220,7 +11220,7 @@ function AppMain(){
+   const _engBar=(inReview&&engOn&&engLine&&engLine.cp!=null&&engLine.txt)?engLine:null;
+   /* #555 B3 (jobs/the-eval-bar-and-the-best-line-card-disagree-at-the-same-position-2026-12-04): the bar's number and fill are CARD 1's score wherever card 1 exists for the position on screen (they were two engine reads, up to 0.5 apart); where no card exists the source is what it was. */
+   const _c1=(inReview&&!anaMode&&revLines&&revLines.fen===dispFen&&revLines.rows&&revLines.rows[0]&&revLines.rows[0].txt&&revLines.rows[0].cpW!=null)?revLines.rows[0]:null;
+-  const evalNow=_c1?(Math.abs(_c1.cpW)>=99?(_c1.cpW>0?10:-10):_c1.cpW):_engBar?Math.max(-99,Math.min(99,_engBar.cp)):(sfBar?(sfBar.mate!=null?(sfBar.mate>0?10:-10):sfBar.cp/100):evalFallback);
++  const evalNow=_engBar?Math.max(-99,Math.min(99,_engBar.cp)):(sfBar?(sfBar.mate!=null?(sfBar.mate>0?10:-10):sfBar.cp/100):evalFallback);
+   /* #489 (jobs/review-mate-label-not-plus9-9, the remainder item (1) the job names): THE STORED-ANALYSIS
+      PATH CLAMPED A FORCED MATE TO "+9.9". review.analysis[].evalAfter is already clamped to +-99 pawns where
+      it is written (chess.jsx:4015, `Math.max(-99,Math.min(99,after/100))`), and a mated line scores +-99950
+@@ -11266,7 +11266,7 @@ function AppMain(){
+     return m1?((((evalFallback>0)?'':'-')+'M')+'1'):bare;
+   },[dispFen,evalFallback,inReview,_biRev]);
+   const _revPov=(inReview&&flip)?-1:1;   /* #555 B2 (question 136): Review's scores count from the side at the bottom - see povTxt */
+-  const evalTxt=_c1?_c1.txt:_engBar?_engBar.txt:(sfBar?(sfBar.mate!=null?mateLbl(sfBar.mate):((sfBar.cp>0?'+':'')+(sfBar.cp/100).toFixed(1))):(_fbMate!=null?_fbMate:((_biRev&&Math.abs(evalFallback)>9.9)?_biSide(evalFallback):((evalFallback>0?'+':'')+Math.max(-9.9,Math.min(9.9,evalFallback)).toFixed(1)))));
++  const evalTxt=_engBar?_engBar.txt:(sfBar?(sfBar.mate!=null?mateLbl(sfBar.mate):((sfBar.cp>0?'+':'')+(sfBar.cp/100).toFixed(1))):(_fbMate!=null?_fbMate:((_biRev&&Math.abs(evalFallback)>9.9)?_biSide(evalFallback):((evalFallback>0?'+':'')+Math.max(-9.9,Math.min(9.9,evalFallback)).toFixed(1)))));
+   // Live eval bar — full-strength Stockfish on the displayed position (separate from the strength-limited opponent search).
+   useEffect(()=>{
+     /* #470: `!playSetup` added after antagonist A found this effect was a THIRD site gated on `opponent`
