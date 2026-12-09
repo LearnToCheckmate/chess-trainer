@@ -1,0 +1,21 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16113,7 +16113,7 @@
+         </div>
+       </div>);})()}
+       {mode==='puzzle'&&pzView==='browse'&&(()=>{const p=curPuz||PZ[puzIdx];return(
+-      <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':8 /* #550 a8: in the sideways rail the buttons sit at its foot */,width:wide?'100%':Math.min(vw-8,440) /* #550 lesson-practice-small-defects (4): sideways the panel fills its side column (it stopped at 440 of 520 at 1920 and 2560 wide) */,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:(!wide||(pzRail&&vp.h<500))?6:9 /* #554 item 117: the count row under the buttons sits 6 under them, the gap between the buttons themselves */}}>
++      <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':40 /* #550 a8: in the sideways rail the buttons sit at its foot */,width:wide?'100%':Math.min(vw-8,440) /* #550 lesson-practice-small-defects (4): sideways the panel fills its side column (it stopped at 440 of 520 at 1920 and 2560 wide) */,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:(!wide||(pzRail&&vp.h<500))?6:9 /* #554 item 117: the count row under the buttons sits 6 under them, the gap between the buttons themselves */}}>
+         {/* #364: ONE control row on phones. Kunal's phone (375 wide, 679 of usable height) had the puzzle board
+             squeezed to 198px with 89px of black each side, because two stacked button rows (44 + 52 + gap) plus a
+             74px verdict box and the roadmap header left it nowhere to go. The height cap was doing exactly what
+@@ -16313,7 +16313,7 @@
+       </div>);})()}
+       {pzLow&&!wide&&!mistakeMode&&(<div data-ct="pz-above-board" aria-hidden="true" style={{order:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:'1 1 0',minHeight:0,width:'100%'}}/>)}
+       {mode==='puzzle'&&pzView==='online'&&(()=>{const p=(curPuz&&curPuz.ext)?curPuz:null;const bw=Math.min(vw-8,440);return((p||!mistakeMode)&&(
+-      <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':8 /* #550 a8: in the sideways rail the buttons sit at its foot */,width:bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:8 /* #554 B4 AUD-L20: with no puzzle up the rows are still drawn - Hint, Show and Reset switched off (nothing to hint), 'New daily' live as the retry - so the board's slot above is the board's own and the page under the message is not blank */}}>
++      <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':40 /* #550 a8: in the sideways rail the buttons sit at its foot */,width:bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:8 /* #554 B4 AUD-L20: with no puzzle up the rows are still drawn - Hint, Show and Reset switched off (nothing to hint), 'New daily' live as the retry - so the board's slot above is the board's own and the page under the message is not blank */}}>
+         {/* #547 item (80), jobs/drill-solved-board-jumps-bottom-row-collapse: this row UNMOUNTED on a solve, pz-bottom lost
+             its height and the centring spacers re-laid the stack, so the board jumped at the moment of the find. It now keeps
+             its box (visibility:hidden, and inert to taps and focus) once solved, so nothing in the column changes height. */}

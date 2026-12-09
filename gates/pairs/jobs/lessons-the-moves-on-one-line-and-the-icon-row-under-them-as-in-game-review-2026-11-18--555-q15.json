@@ -1,0 +1,36 @@
+{
+ "job": "lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18",
+ "about": "#555 B2, his q15 answer (docs/run-answers build__1796689671409-q15-answer): on the Puzzles screen the board and its five-button row move down together, the room goes above the board under the goal card, and a band of about 70 stays at the foot. Graded by gate 77's q15 lines (TC-S04, puzzles train / train-solved / train-fail / train-hint at 375x761 real), run with CT_G77_ONLY on those four states. NOT COVERED: other phones (the q15 lines are asserted at 375x761 real only).",
+ "gate": "gates/regress/77-empty-bands.js",
+ "checks": [
+  ": q15 "
+ ],
+ "build": "auto",
+ "env": {
+  "CT_G77_ONLY": "puzzles train,puzzles train-solved,puzzles train-fail,puzzles train-hint"
+ },
+ "situations": [
+  {
+   "name": "375x761 real",
+   "match": "@375x761 real"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "room-goes-under-the-row",
+   "patch": "breaks/555-q15-room-goes-under-the-row.diff",
+   "why": "the foot spacer takes all the spare again (flex 1 1 0), so the board and row stay up and 110 is left at the foot - the layout before his answer",
+   "mustFailIn": [
+    "375x761 real"
+   ]
+  },
+  {
+   "name": "row-leaves-the-board",
+   "patch": "breaks/555-q15-row-leaves-the-board.diff",
+   "why": "the button row drops 32 below the board (marginTop 8 -> 40), so the row is no longer right under it, as his answer says it must stay",
+   "mustFailIn": [
+    "375x761 real"
+   ]
+  }
+ ]
+}
