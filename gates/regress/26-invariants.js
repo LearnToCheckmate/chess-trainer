@@ -1404,7 +1404,12 @@ const SCREENS=[
   // ply 19, which is a Brilliant move. So every one of them renders the branch that was fixed and not one of
   // them renders the branch beside it. The #404 antagonist pass found that by walking all 34 plies.
   // Ply 30 is 15...Nxd7 ?? Blunder, best Qxd7: the largest `rev-best` overrun in the reference game.
-  ['rev-best-ply30',  async(b)=>{await R.states['moves-ply0'](b);await R.goPly(b,30);await b.settle(600);}],
+  // RE-KEYED [#555 B2 seat 4, the run's landing blocker: c892eb83 (gate 951 TC-951e) closes the grade sheet whenever Review shows its summary,
+  // which moves-ply0 passes through. Until then this state INHERITED the sheet left open by rev-last-engine and rev-why-open earlier in the walk -
+  // the very defect c892eb83 fixed (a sheet that outlived its screen) - and rev-best lives in that sheet on an upright phone (q19 C). Bisected
+  // with CT_INV_GEOS=kunal730: a9ac4366's tree 171/6 and c892eb83's 169/8, the two new reds this state's. So the state now opens the sheet the
+  // way he does, by the why chip (R.gradeSheet, a no-op where the pill is inline), and measures what it measured on every tree before.
+  ['rev-best-ply30',  async(b)=>{await R.states['moves-ply0'](b);await R.goPly(b,30);await b.settle(600);await R.gradeSheet(b,true);await b.settle(400);}],
   // #545 item (20): the RANK UP overlay on the 10th Novice solve, LAST in the walk on purpose: its driver seeds nine
   // solved puzzles into storage and leaves a modal overlay up, and measured in this gate the next screen's driver
   // (rev-summary) then timed out at 320x568, so any screen after it would be measuring the overlay's leftovers.
