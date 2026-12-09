@@ -12,12 +12,14 @@
 //   d  the board does not move: its rect with the card up equals its rect after the card's X closes it, and the X gives the lesson back
 //   e  Next lesson opens the next lesson of the group (its name differs; the card is gone); Practice again restarts the line (card gone,
 //      no Complete! in the note)
+//   f  the X's glyph is the row's word size (its Range box within 1px of the words'), gate 26's invariant 2 on this row (#555 B2)
 // CONTROL-RECORD: 454980b3 2026-12-09 total=32 red=19 scope=trial:00bbd4aee66e how=(run at cfbd31b1) #555 B2, THE TREE BEFORE (c82411db's chess.jsx): Complete! is a note with a 'more' chip and no card - a, b, c (where asserted), d and both e lines red; the denominator and error lines green
 const L=require('../lib');const D=require('../drive/lesson');
 const GEOS=(process.env.CT_G994_GEOS||'kunal761,390,kunal,se').split(',');
 const read=(b)=>b.page.evaluate(()=>{const c=document.querySelector('[data-ct="lesson-finish"]');const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom,r:r.right,t:(e.innerText||'').replace(/\s+/g,' ').trim()};};
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
-  const bs=c?[...c.querySelectorAll('button')].map(R):[];
+  const gh=e=>{if(!e)return null;const rg=document.createRange();rg.selectNodeContents(e);const r=rg.getBoundingClientRect();return Math.round(r.height*10)/10;};   /* the glyph's own box (a Range over the button's contents), not the button's: CLAUDE.md, a container is not its contents */
+  const bs=c?[...c.querySelectorAll('button')].map(e=>({...R(e),gh:gh(e),lab:e.getAttribute('aria-label')||''})):[];
   const title=[...document.querySelectorAll('div,span')].find(e=>/^Close$/.test(e.getAttribute('aria-label')||''));
   return {vw:innerWidth,vh:innerHeight,card:R(c),bs,board:R(g),name:((document.querySelector('[data-ct="lesson-name"]')||{}).innerText||'')+'|'+(document.body.innerText||'').replace(/\s+/g,' ').slice(0,160),
     note:((document.querySelector('[data-ct="lesson-note"]')||{}).innerText||'').replace(/\s+/g,' ')};});
@@ -34,6 +36,10 @@ L.run(async()=>{
     const over=m.card?Math.round((m.board.b-m.card.y)*10)/10:null;
     if(m.vh>600)L.say(!!m.card&&over<=0.5,geo+': TC-R555l12c the card covers no square: its top '+(m.card&&Math.round(m.card.y*10)/10)+' is at or below the board\'s bottom '+Math.round(m.board.b*10)/10,{over});
     else L.note(geo+': TC-R555l12c not asserted under 600 tall: the card overlaps the board by '+over+' (top '+(m.card&&Math.round(m.card.y))+', board bottom '+Math.round(m.board.b)+')');
+    // f [#555 B2, gate 26 invariant 2 (TC-INV-02a: one glyph height across a row)]: the X is drawn at the row's word size, so its glyph box
+    //   is the words' height within 1px (it was 17px type beside 15px words: a 19px box beside 17px ones).
+    const xb=m.bs.find(x=>x.lab==='Close'),wds=m.bs.filter(x=>x.lab!=='Close');
+    L.say(!!xb&&wds.length>=2&&wds.every(w=>Math.abs(w.gh-xb.gh)<=1),geo+': TC-R555l12f the X is the row\'s word size: its glyph box '+(xb&&xb.gh)+'px against the words\' '+wds.map(w=>w.gh).join(', ')+'px, within 1px',{x:xb,words:wds.map(w=>({t:w.t,gh:w.gh}))});
     const b1=m.board;try{await b.page.click('[data-ct="lesson-finish-close"]');await b.settle(500);}catch(e){}
     const m2=await read(b);
     L.say(!m2.card&&!!m2.board&&Math.abs(m2.board.y-b1.y)<0.5&&Math.abs(m2.board.w-b1.w)<0.5,geo+': TC-R555l12d the X closes the card and the board did not move (top '+Math.round(b1.y*10)/10+' -> '+(m2.board&&Math.round(m2.board.y*10)/10)+', width '+Math.round(b1.w*10)/10+' -> '+(m2.board&&Math.round(m2.board.w*10)/10)+')',{before:b1,after:m2.board});

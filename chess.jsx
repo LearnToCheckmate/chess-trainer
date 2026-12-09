@@ -12952,7 +12952,7 @@ function AppMain(){
             <button data-ct="lesson-finish-again" onClick={()=>startPractice(learnLine,learnLabel)} style={{...big,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.22)',color:'#fff'}}>{'\u21BB'} Practice again</button>
             {_nx>=0?<button data-ct="lesson-finish-next" onClick={()=>selectOpening(_nx)} aria-label={'Next lesson: '+LIB[_nx].name} style={{...big,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)'}}>Next lesson</button>
               :<button data-ct="lesson-finish-list" onClick={()=>{setOpenIdx(null);}} style={{...big,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)'}}>Back to the list</button>}
-            <button data-ct="lesson-finish-close" aria-label="Close" onClick={()=>setFinGone(true)} style={{flex:'0 0 44px',width:44,minHeight:48,borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.18)',color:'#fff',fontSize:17,cursor:'pointer',padding:0}}>{'\u2715'}</button>
+            <button data-ct="lesson-finish-close" aria-label="Close" onClick={()=>setFinGone(true)} style={{flex:'0 0 44px',width:44,minHeight:48,borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.18)',color:'#fff',fontSize:15 /* #555 B2: the row's word size (was 17: a 19px glyph box beside 17px words, gate 26 invariant 2; gate 342 TC-R555l12f) */,cursor:'pointer',padding:0}}>{'\u2715'}</button>
           </div>
         </div>);})()}
       {homeScreen&&welcomeOn&&(()=>{/* #555 B2, AUD-H21: the one-screen welcome (see welcomeOn). Over Home (zIndex 600), opaque, nothing scrolls. */
