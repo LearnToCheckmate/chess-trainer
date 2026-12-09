@@ -1,0 +1,32 @@
+# claude/agents/gate-seconds-555.tsv - #555 B2, jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18, part 1 AS FAR AS IT GOT.
+# WORKING NUMBERS, NOT THE JOB'S MEASUREMENT: each row is one gate run ALONE (never two of this seat's at once) on a trial bundle of
+# this seat's head (md5 in the last column), timed by the seat's runner (`timeout ... node gates/regress/<gate>.js`, wall seconds), while
+# OTHER seats in the same container were running their own gates and pairs - so the 1-minute load read as each gate ended is printed beside it.
+# Kunal's plan puts the final before-and-after seconds in a quiet window later; these rows are only where part 2 can start looking.
+# NOT EVERY GATE: only the ones this seat ran as neighbours of its job-15 changes (a row per gate, its last complete run). The full
+# one-at-a-time sweep over all 271 gates (gates/audit/time-gates.sh) did not fit in this seat's window and is carried.
+# columns (gates/audit/gate-seconds.js --tsv order, plus the bundle): gate  seconds  PASS  FAIL  exit  load1-at-end  bundle-md5
+48-lesson-flow	690	283	2	1	0.89	5355e8b412aa
+172-icon-rows-one-style	631	467	20	1	1.30	2c91f97fd545
+75-fit-loop-one-way-ratchet	582	235	1	1	2.55	5355e8b412aa
+290-faint-text-is-readable	569	113	0	0	1.34	5355e8b412aa
+11-lesson	479	330	0	0	0.63	5355e8b412aa
+994-lesson-finish-card	422	24	8	1	0.61	08a8bc59feaf
+227-nav-symbols-one-meaning	405	167	0	0	2.02	2c91f97fd545
+238-lesson-board-full-in-the-home-screen-app	233	85	0	0	2.16	5355e8b412aa
+74-lesson-card-hit-area	215	62	57	1	0.71	5355e8b412aa
+335-lesson-text-box-above-the-board	185	135	0	0	0.68	5355e8b412aa
+261-an-analysed-line-goes-straight-to-its-review	148	25	0	0	4.42	5355e8b412aa
+84-lesson-free-defender	143	100	0	0	2.40	5355e8b412aa
+156-lesson-stages	94	45	0	0	2.19	5355e8b412aa
+255-lesson-note-more-tap	92	37	0	0	0.41	5355e8b412aa
+304-review-entry-sized-before-first-paint	92	21	0	0	0.67	5355e8b412aa
+334-lesson-long-note-more-chip	91	29	0	0	0.53	5355e8b412aa
+148-player-words	62	77	1	1	1.02	5355e8b412aa
+93-lib-filter	62	95	0	0	0.96	5355e8b412aa
+236-home-fits-and-spreads	47	51	0	0	0.76	5355e8b412aa
+991-puzzles-home-free-play-and-online-under-start	44	29	0	0	0.79	5355e8b412aa
+993-first-open-welcome	43	37	0	0	1.32	2c91f97fd545
+990-home-one-look-and-feel-button	40	25	0	0	0.90	5355e8b412aa
+995-lesson-lists-collapse-to-sections	40	27	8	1	0.42	08a8bc59feaf
+119-audit-p2-batch	21	13	0	0	0.64	08a8bc59feaf
