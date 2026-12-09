@@ -73,7 +73,7 @@ const CARDS=[
  {id:'RVW',n:5,h:100000,steps:[
   {id:'RVW-1',w:/While it analyses: the waiting line says what it waits for/,chk:txt('/analy[sz]|engine|Loading/i')},
   {id:'RVW-2',w:/Summary: White and Black over their numbers; Best, Excellent and Good/,chk:q('[data-ct="rev-summary"]')},
-  {id:'RVW-3',w:/Move 7: the sentence under the board says what the moves do/,chk:`(()=>{const e=document.querySelector('[data-ct="rev-why-txt"]');return !!e&&(e.innerText||'').trim().length>8;})()`},
+  {id:'RVW-3',w:/Move 7: the grade sheet, opened by the why chip, says what the moves do/ /* #555 B2: re-pinned with the caption (was 'the sentence under the board says what the moves do') */,chk:`(()=>{const e=document.querySelector('[data-ct="rev-why-txt"]');return !!e&&(e.innerText||'').trim().length>8;})()`},
   {id:'RVW-4',w:/Next tapped: one move on, never the star/,chk:q('[data-ct="rev-why-txt"]')},
   {id:'RVW-5',w:/The engine line on: its moves come in/,chk:q('[data-ct="rev-engline"]')},
   {id:'RVW-6',w:/Engine line off, the analysis board, then Exit: the engine line stays off/,chk:`(()=>{${vis}return ![...document.querySelectorAll('[data-ct="rev-engline"]')].some(vis)&&![...document.querySelectorAll('button')].some(b=>(b.innerText||'').trim()==='\\u2715 Exit analysis');})()`,mode:'last'},
