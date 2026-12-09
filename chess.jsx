@@ -3145,6 +3145,7 @@ function reviewMore(a,ctx){const r=reviewText(a,ctx);return (r&&r.more)||'';}
 // shrinks the board until there is none. Do not tune this number to fix a specific phone - that is what the loop is
 // for, and a constant cannot know about a wrapped name, a two-line reason, a mate score or a larger system font.
 const FOOT_ICON_GLYPH='clamp(21px,5.4vw,26px)';  // #549 item (80), jobs/lesson-footer-icons-consistent: the ONE glyph size of every footer icon button (FootBtn below). It was the Review transport row's own size; the lesson footer's old clamp(20px,5.4vw,24px) folds into it.
+const PZ_FOOT=31;   // #555 B2 q15: the Puzzles foot band spacer basis (see pz-above-board); with the bottom inset and the column foot it reads 70 at 375x761 (measured: 39 + PZ_FOOT)
 const LESSON_FOOT_GLYPH=FOOT_ICON_GLYPH;  // #394 (kunal-lesson-footer-icons-small): one glyph size for all five lesson-footer buttons. #347's shape, scaled to this row's 44px box rather than that one's 48px. Raised INSIDE the box, so no layout height moves.
 /* #549 item (80), jobs/lesson-footer-icons-consistent (Kunal 2026-09-14: lesson and demo footer icons "consistent with Review").
    ONE component for the footer icon buttons of the lesson footer (demo and practice) and the Review transport row, so the two
@@ -16182,7 +16183,12 @@ function AppMain(){
       {/* #550 formatting audit FMT-A-06 (Kunal's pick 12 Nov): the spacer ABOVE the stack is gone - it centred the stack, so the top row sat at
           51.5 (puzzles), 66 or 84 (the drills) on his phone and moved with the prompt. The top row now starts at TOP_Y like every screen and the
           spare height goes below the controls. */}
-      {pzLow&&!wide&&(<div aria-hidden="true" style={{order:98,flex:'1 1 0',minHeight:0,width:'100%'}}/>)}
+      {/* #555 B2, his answer to q15 (docs/run-answers build__1796689671409-q15-answer, 7:49am EST Wed 9 Dec 2026): on the Puzzles screen the
+          board and its five-button row move DOWN together - the row stays right under the board as before - and the spare height goes ABOVE
+          the board, under the goal card, with a band kept at the foot (PZ_FOOT, about the ~70 his lesson layout keeps above its icons). The
+          foot spacer gives up its band first when there is less spare than that, so a short phone is unchanged. The drill keeps its layout
+          (his answer is about Puzzles; whether the drill follows is asked as q18). WAS: all the spare under the row (122 at 375x761). */}
+      {pzLow&&!wide&&(<div aria-hidden="true" style={{order:98,flex:mistakeMode?'1 1 0':'0 1 '+PZ_FOOT+'px',minHeight:0,width:'100%'}}/>)}
       {mode==='puzzle'&&pzView==='online'&&(()=>{const p=(curPuz&&curPuz.ext)?curPuz:null;/* #547 item (164)(1): 'solved before' read pzOSolvedIds, which the solve itself writes, so it painted on a FIRST solve. It is snapshotted when the card is first rendered, before this visit's solve can touch it. */if(p&&pzSeenRef.current.id!==p.id)pzSeenRef.current={id:p.id,was:!!pzOSolvedIds[p.id]};const _solvedBefore=!!(p&&pzSeenRef.current.was);const bw=Math.min(vw-8,440);const _drill=mistakeMode;const _dn=(drillPlayRef.current||[]).length,_di=drillPosRef.current+1;return(
       <div ref={pzTopRef} data-ct="pz-top" style={{order:1,marginTop:wide?(p?8:6):TOP_Y-2 /* #550 FMT-A-06 */,width:bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:(!wide&&vp.h<700)?4:8 /* batch 14 item 3 (amber flags/amber-553-mistakes-drill-short-fit): under 700 tall upright the gap under the top row is 4, as the puzzle screen's has been since a42 - 4 of the 18 the mistakes drill board needed at 320x568 */}}>
         <div data-ct="pz-toprow" style={{...(wide?{width:'100%'}:{width:'100vw',marginLeft:'calc(50% - 50vw)',marginRight:'calc(50% - 50vw)',padding:'0 '+TOP_EDGE+'px'}),boxSizing:'border-box',minHeight:TOP_SZ,display:'flex',alignItems:'center',justifyContent:'space-between',gap:((pzRail&&sideW<215)||(_drill&&!wide))?4:8 /* #555 B3: upright the drill's row carries four 44 buttons and the count, so its gaps are 4, as Puzzles' short row */ /* #550 helper B (jobs/landscape-puzzle-prev-next-unnamed-and-under-the-tab-bar-2026-11-03): at 667x375 the rail column is 200 and back 44 + chip 102 + menu 44 with two 8 gaps is 206, so the menu ran 6 under the tab rail; 4 gaps there make 198 */}}>{/* #550 formatting audit FMT-A-02/A-06 (Kunal's pick 12 Nov): the standard top row, as in Puzzles - back 44x44 at TOP_EDGE (its words in its accessible name), the menu on the right */}
@@ -16305,6 +16311,7 @@ function AppMain(){
           </div>
         </>)}
       </div>);})()}
+      {pzLow&&!wide&&!mistakeMode&&(<div data-ct="pz-above-board" aria-hidden="true" style={{order:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:'1 1 0',minHeight:0,width:'100%'}}/>)}
       {mode==='puzzle'&&pzView==='online'&&(()=>{const p=(curPuz&&curPuz.ext)?curPuz:null;const bw=Math.min(vw-8,440);return((p||!mistakeMode)&&(
       <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':8 /* #550 a8: in the sideways rail the buttons sit at its foot */,width:bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:8 /* #554 B4 AUD-L20: with no puzzle up the rows are still drawn - Hint, Show and Reset switched off (nothing to hint), 'New daily' live as the retry - so the board's slot above is the board's own and the page under the message is not blank */}}>
         {/* #547 item (80), jobs/drill-solved-board-jumps-bottom-row-collapse: this row UNMOUNTED on a solve, pz-bottom lost

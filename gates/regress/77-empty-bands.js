@@ -191,6 +191,20 @@ const STATES=[
 const PROMOTED77=['home discover','puzzles train','puzzles train-solved','puzzles train-fail','puzzles train-hint','review moves-ply10','review moves-last','review analysis','review moves-ply0'];   // moves-ply0 PROMOTED at #554 (jobs/eval-graph-into-the-band, its whatIsLeft C): 37 at 375x761 real on #554's tree (71 at #550)
 // PAINT_REPORT77: promoted states whose PAINTED reading is reported, not asserted - see the PAINTED READING note above PAINT. Empty means every promoted state is asserted on paint too.
 const PAINT_REPORT77=[];
+// THE PUZZLES FOOT, RE-KEYED TO HIS q15 ANSWER [#555 B2; docs/run-answers build__1796689671409-q15-answer, his words in chat about 7:49am EST
+// Wed 9 Dec 2026: "For puzzles. The board can move Down. But the buttons should stay right under it. Like they are today."]. On the Puzzles
+// screen the board and its five-button row move down together and the spare height goes above the board, under the goal card, with a band
+// kept at the foot "about as his lesson layout keeps 70 points above its icons". His answer outranks this gate's 60px rule for that ONE
+// band: in these four states at 375x761 real the band UNDER the button row (from the row's bottom down) may be up to FOOT77_MAX, and it must
+// be there (at least FOOT77_MIN); the room above the board (goal card to board, read from the boxes) is there and at most 60, and the band that
+// ends at the board's top is held by that line instead (INK also reads the translucent goal card's lower part as empty: 86.6 at train on
+// trial 17732eb01ee8, of which 50 is the room); every other band keeps the 60 rule, box and painted readings alike; and the row sits right under the board
+// (its top within 12px of the board's bottom). The old layout (all 122 of the spare under the row) is red on the foot line.
+const Q15_77=['puzzles train','puzzles train-solved','puzzles train-fail','puzzles train-hint'];const FOOT77_MIN=40,FOOT77_MAX=80;
+const PZGEO77=()=>{let g=null;for(const e of document.querySelectorAll('div'))if(/repeat\(8,/.test(e.style.gridTemplateColumns||'')){const q=e.getBoundingClientRect();if(!g||q.width>g.width)g=q;}
+  const bt=document.querySelector('[data-ct="pz-bottom"]');const tp=document.querySelector('[data-ct="pz-top"]');const r=(q)=>q?{top:+q.top.toFixed(1),bottom:+q.bottom.toFixed(1)}:null;
+  return {board:r(g),row:r(bt&&bt.getBoundingClientRect()),top:r(tp&&tp.getBoundingClientRect())};};
+const ONLY77=(process.env.CT_G77_ONLY||'').split(',').filter(Boolean);   // CT_G77_ONLY=<comma list of state labels>: a probe, never the whole gate
 // THE PAINTED READING [#550 helper lessons, jobs/drills-leave-a-141px-empty-band-at-375x761-while-gate-77-reads-50-2026-11-14].
 // INK above is a reading of BOXES: a text node's glyph box, a replaced element's box, a surface's box. A box is not paint, and on the
 // drills it read 50.2 where a pixel scan of the same screen reads 141 (CLAUDE.md: "a crop is a reading, not a measurement", and
@@ -230,6 +244,7 @@ L.run(async()=>{
   // PHASE 1 [#549 item (21)]: the app captures the drill cards. Its own two assertions, so an empty harvest is a RED and never a quiet
   // "no drill states" (CLAUDE.md, "before asserting a property of a collection, assert the collection is non-empty").
   for(const [k,u,wr,key] of [['mistakes','dukekarlcountisouard99','loss','ct_mymistakes'],['brilliant','jsmiller1112','win','ct_mybrilliancies']]){
+    if(ONLY77.length&&!ONLY77.some(x=>x.indexOf('drill '+k)===0))continue;
     let got=[],err=null;const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'eb-capture-'+k,store:ACCT77(u,wr)});
     try{await b.open();await b.tile('Review');await b.settle(700);
       await b.page.locator('[data-ct="game-row"]').first().click();
@@ -242,9 +257,10 @@ L.run(async()=>{
     if(card){DRCARD[k]=card;DRSEED[k]=k==='mistakes'?{ct_mymistakes:[card]}:{ct_mybrilliancies:[card],ct_bril_reset_v1:'1',ct_bril_lib:'0'};}   // batch 13 (jobs/brilliancy-library-and-motif-coverage-2026-09-23): since the famous-games shelf, the Your brilliant moves tile opens the library even for a store of one kind; this gate is about the DRILL, so its brilliant store seeds ct_bril_lib '0' and the tile starts the drill at once, as gate 72's stores have since #550 (gates 118 and 168 cover the library)
   }
   for(const [cs,label,drive,store] of STATES){
+    if(ONLY77.length&&ONLY77.indexOf(label)<0)continue;
     const row={label,cs};
     for(const c of COLS){
-      let m=null,err=null,ink=0,pm=null;
+      let m=null,err=null,ink=0,pm=null,pg=null;
       const b=await L.launch({geo:L.geoKey(c.geo),store:Object.assign({ct_pool:'3'},typeof store==='function'?(store()||{}):store),name:'eb-'+label.replace(/ /g,'-')+'-'+c.n.split(' ')[0]});
       try{
         if(c.real){const cdp=await b.ctx.newCDPSession(b.page);await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:51,bottom:31,left:0,right:0}});}
@@ -253,6 +269,7 @@ L.run(async()=>{
         await b.page.waitForTimeout(400);
         m=await b.page.evaluate(INK);{const f=await b.page.evaluate(FACES);const wb=withFaces(m.bands,f);m.inkOnly={largest:m.largest,at:m.at};m.bands=wb;const bb=big(wb);m.largest=bb?bb[2]:0;m.at=bb?bb[0].toFixed(1)+'-'+bb[1].toFixed(1):'';m.empty=sum(wb);}
         pm=await PAINT(b);
+        if(Q15_77.indexOf(label)>=0)pg=await b.page.evaluate(PZGEO77);
         ink=await b.page.evaluate(()=>{let k=0;const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode()))if((n.textContent||'').trim())k++;return k;});
       }catch(e){err=String(e&&e.message||e).slice(0,160);}
       await b.close();
@@ -266,12 +283,20 @@ L.run(async()=>{
       // promotion rule above. Measured on the #547 trial: train-solved 49 (was 89.4, item 87 centres the verdict card), review
       // moves-ply10 25.1, moves-last 42, analysis 11 (were 68.5/68.5/99, the graph moved into the band), puzzles train 46.6,
       // train-fail and train-hint 15.5 (already under). Rankup stays report-only; review moves-ply0 (71 at #550) was promoted at #554 at 37; Discover was promoted at #549 (see PROMOTED77).
-      if(c.real&&PROMOTED77.indexOf(label)>=0)L.say(!!bg&&bg[2]<=60,cs+' '+label+' @'+c.n+': PROMOTED - the largest empty band is at most 60px (Kunal\'s rule, adopted 11 Oct): '+(bg?bg[2]+' @'+bg[0]+'-'+bg[1]:'none'),{largest:bg&&bg[2],at:bg&&(bg[0]+'-'+bg[1])});
+      const q15=c.real&&Q15_77.indexOf(label)>=0;
+      const isFoot=(x)=>!!(pg&&pg.row)&&x[0]>=pg.row.bottom-1;
+      const isAbove=(x)=>!!(pg&&pg.board)&&Math.abs(x[1]-pg.board.top)<=2;   // the band that ends at the board's top: the room his answer puts there (it also takes in the goal card's unpainted lower part, which INK reads as empty)
+      if(q15){const ft=cut.filter(isFoot),rest=cut.filter(x=>!isFoot(x)&&!isAbove(x));const bf=big(ft),br=big(rest);const gap=pg&&pg.board&&pg.top?+(pg.board.top-pg.top.bottom).toFixed(1):null;
+        L.say(gap!=null&&gap>0&&gap<=60,cs+' '+label+' @'+c.n+': q15 the room above the board, between the goal card and the board, is there and at most 60px (goal card ends '+(pg&&pg.top?pg.top.bottom:'?')+', board starts '+(pg&&pg.board?pg.board.top:'?')+': '+gap+')',pg);
+        L.say(!!pg&&!!pg.board&&!!pg.row&&pg.row.top-pg.board.bottom>=0&&pg.row.top-pg.board.bottom<=12,cs+' '+label+' @'+c.n+': q15 the five-button row is right under the board ('+(pg&&pg.board&&pg.row?('board ends '+pg.board.bottom+', row starts '+pg.row.top):'not read')+')',pg);
+        L.say(!!pg&&!!pg.row&&!!bf&&bf[2]>=FOOT77_MIN&&bf[2]<=FOOT77_MAX,cs+' '+label+' @'+c.n+': q15 a band is kept at the foot, under the button row, of '+FOOT77_MIN+' to '+FOOT77_MAX+'px (his "about 70"): '+(bf?bf[2]+' @'+bf[0]+'-'+bf[1]:'none'),{foot:bf,row:pg&&pg.row});
+        L.say(!!pg&&!!pg.row&&(!br||br[2]<=60),cs+' '+label+' @'+c.n+': q15 every other band (not the foot, not the room above the board) is at most 60px: '+(br?br[2]+' @'+br[0]+'-'+br[1]:'none'),{largest:br,bands:rest});}
+      else if(c.real&&PROMOTED77.indexOf(label)>=0)L.say(!!bg&&bg[2]<=60,cs+' '+label+' @'+c.n+': PROMOTED - the largest empty band is at most 60px (Kunal\'s rule, adopted 11 Oct): '+(bg?bg[2]+' @'+bg[0]+'-'+bg[1]:'none'),{largest:bg&&bg[2],at:bg&&(bg[0]+'-'+bg[1])});
       // THE PAINTED READING, asserted where the box reading is (PROMOTED states, 375x761 real) [#550 helper lessons]. Its own denominator
       // first: the scan found the app ground (a screen with no uniform row has no ground and would report no band at all).
       if(c.real&&PROMOTED77.indexOf(label)>=0){
         L.say(!!pm&&!!pm.ground&&pm.uniformRows>0,cs+' '+label+' @'+c.n+': PAINT DENOMINATOR the pixel scan found the app ground ('+(pm&&pm.ground)+', '+(pm&&pm.uniformRows)+' uniform rows)',pm&&{ground:pm.ground,uniformRows:pm.uniformRows});
-        const pc=pm?cutBands(pm.bands.map(x=>[x[0],x[1]]),c.cut):[];const pb=big(pc);
+        const pc0=pm?cutBands(pm.bands.map(x=>[x[0],x[1]]),c.cut):[];const pc=q15?pc0.filter(x=>!isFoot(x)&&!isAbove(x)):pc0;const pb=big(pc);   // q15: the foot band is held by the lines above
         if(PAINT_REPORT77.indexOf(label)>=0)L.note('    PAINT REPORT-ONLY '+cs+' '+label+' @'+c.n+': largest painted-empty band '+(pb?pb[2]+' @'+pb[0]+'-'+pb[1]:'none')+' ('+((pb?pb[2]:0)<=60?'within':'OVER')+' 60) - see PAINT_REPORT77');
         else L.say(!!pm&&(!pb||pb[2]<=60),cs+' '+label+' @'+c.n+': PAINTED - the largest band with nothing painted in it is at most 60px: '+(pb?pb[2]+' @'+pb[0]+'-'+pb[1]:'none')+' (the box reading above says '+(bg?bg[2]:'none')+')',{largest:pb&&pb[2],at:pb&&(pb[0]+'-'+pb[1]),bands:pc});
       }
