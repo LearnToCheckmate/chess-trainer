@@ -25,7 +25,10 @@ const L=require('../lib');const RV=require('../drive/review');
 const GEOS=(process.env.CT_G9XXS_GEOS||'kunal761,kunal,se,short375').split(',');
 const WANT={kunal761:44,kunal:44,se:40,short375:40};
 /* the tree before (50a15130, trial 6d055e6fa0f0): the board (x, top, width) and the strip, per phone at the move screen */
-const PIN={kunal761:{bx:-0.02,bt:118,bw:375.03,gh:25},kunal:{bx:-0.02,bt:64,bw:375.03,gh:46},se:{bx:0,bt:58,bw:320,gh:0},short375:{bx:16.98,bt:58,bw:341.03,gh:0}};
+// RE-PINNED [#555 B2, jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09, his pick docs/run-answers
+// build__1796689671409-q18-answer]: at 375x761 the board is at the one height (225.5 read) and the eval graph is drawn under the top row in the
+// room that puts it there (59.5 tall, the strip 6 under it); the strip sits on top of the top player bar. The other columns are unchanged.
+const PIN={kunal761:{bx:-0.02,bt:225.5,bw:375.03,gh:59.5},kunal:{bx:-0.02,bt:64,bw:375.03,gh:46},se:{bx:0,bt:58,bw:320,gh:0},short375:{bx:16.98,bt:58,bw:341.03,gh:0}};
 const read=(b)=>b.page.evaluate(()=>{const R=(e)=>{const q=e.getBoundingClientRect();return {l:+q.left.toFixed(1),t:+q.top.toFixed(1),r:+q.right.toFixed(1),b:+q.bottom.toFixed(1),h:+q.height.toFixed(1)};};
   const row=document.querySelector('[data-ct="strip-row"]');const sc=row&&row.querySelector('[data-mstrip]');const rc=document.querySelector('[data-ct="rev-compact"]');
   if(!row||!sc||!rc)return null;const sr=sc.getBoundingClientRect();
