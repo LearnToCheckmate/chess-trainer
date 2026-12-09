@@ -31,6 +31,10 @@
 // button (the anchor was Close): e its two triangles (44, hollow), previous then next, 'Lesson 1 of M' between them once on the screen, the
 // group word under the count, the row above the board; f next and previous lesson (the name read from the top row's lesson-name); g in
 // practice; h with the More sheet up one count on the screen, above the board. Where each row sits is gate 997's (TC-R555q1a..h).
+// CONTROL-RECORD: 969f2903 2026-12-09 total=13 red=4 scope=env:CT_G300_GEO=se how=#555 B2, his rule of 9 Dec (docs/run-answers build__1796689671409-the-board-is-always-as-big-as-it-can-be-wed-9-dec: "The board size should always be maximized ... a bar, a row or a text box gives way to it"), THE TREE BEFORE THE FOLD (e96a3dde's chess.jsx, trial 0268abc143ea: the Lesson row on the screen under the top row at 320x568, the board 310.9): the gives-way line (counts 1, board 310.9), the in-the-sheet line, TC-R541f and TC-R541h (the count not the sheet's) red; the head (trial 7a87fe762f20) 35/0 at kunal761, 390 and se
+// RE-KEYED [#555 B2, the same rule; the lead's ruling that it governs here]: UNDER 700 TALL (se) the Lesson row gives way to the board and is the More
+// sheet's first row (6a0b9ce6's lessonCountFold), so a new line asserts it is gone from the screen with the board the screen's width, and TC-R541e..h
+// read it with the More sheet open (e and h: the count inside the sheet). 700 AND OVER (kunal761, 390) nothing changes: the row is above the board.
 const L=require('../lib');const D=require('../drive/lesson');const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(process.env.CT_SRC||path.join(L.ROOT,'chess.jsx'),'utf8');
 const skinIdx=(key)=>{const a=src.indexOf('const SKINS=[');const keys=[...src.slice(a,src.indexOf('\n];',a)).matchAll(/\{ key:'([a-z]+)'/g)].map(m=>m[1]);return keys.indexOf(key);};
