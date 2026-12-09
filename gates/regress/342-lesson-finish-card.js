@@ -14,6 +14,7 @@
 //      no Complete! in the note)
 //   f  the X's glyph is the row's word size (its Range box within 1px of the words'), gate 26's invariant 2 on this row (#555 B2)
 // CONTROL-RECORD: 454980b3 2026-12-09 total=32 red=19 scope=trial:00bbd4aee66e how=(run at cfbd31b1) #555 B2, THE TREE BEFORE (c82411db's chess.jsx): Complete! is a note with a 'more' chip and no card - a, b, c (where asserted), d and both e lines red; the denominator and error lines green
+// CONTROL-RECORD: 31e3e40b 2026-12-09 total=18 red=2 scope=env:CT_G994_GEOS=kunal761,se how=#555 B2, TC-R555l12f: THE TREE BEFORE (the head 215ed908's chess.jsx, trial 7a87fe762f20: the X at fontSize 17) - TC-R555l12f red at kunal761 and se (glyph box 19 against the words' 17, 17); the fix (trial de46159f5673) 36/0 at all four phones
 const L=require('../lib');const D=require('../drive/lesson');
 const GEOS=(process.env.CT_G994_GEOS||'kunal761,390,kunal,se').split(',');
 const read=(b)=>b.page.evaluate(()=>{const c=document.querySelector('[data-ct="lesson-finish"]');const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom,r:r.right,t:(e.innerText||'').replace(/\s+/g,' ').trim()};};
