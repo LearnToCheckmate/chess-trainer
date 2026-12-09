@@ -1,11 +1,12 @@
 diff --git a/gates/drive/home.js b/gates/drive/home.js
-index 23a68f0d..bdaf1a61 100644
 --- a/gates/drive/home.js
 +++ b/gates/drive/home.js
-@@ -102,5 +102,5 @@ S['home-look-chip']=async(b)=>{await S['home-look'](b);await tapCtScroll(b,'look
- // the piece chips sit below the fold of the picker card at 375x679 (y 694): scrolled into view first
- S['home-look-piece']=async(b)=>{await S['home-look'](b);const id=await b.page.evaluate(()=>{const c=document.querySelectorAll('[data-ct="look-pieces"] button');return c[1]?c[1].getAttribute('data-ct'):null;});if(!id)throw new Error('no second piece chip');await tapCtScroll(b,id,500);};
--S['home-style']=async(b)=>{await fresh(b);await tapAria(b,/^Style: /,600);};   // #554: the name moved to aria-label
-+S['home-style']=async(b)=>{await fresh(b);await tapBtn(b,/^A Style: /,600);};   // #554: the name moved to aria-label
+@@ -104,7 +104,7 @@
+ // #555 B2, AUD-H06 (his answer 'one'): Home's Style chip is gone - the style is chosen inside Look and feel. So this state, a player
+ // WITHOUT Pro reaching the upgrade message from Home, now goes Home -> Look and feel -> Style -> the Playful (Pro) card, which opens the
+ // account sheet with the same 'is a Pro style' sentence. (Before #555: the Style chip itself, aria-label 'Style: <name> (Pro)'.)
+-S['home-style']=async(b)=>{await S['home-look'](b);const ok=await b.page.evaluate(()=>{const r=document.querySelector('[data-ct="look"]');const x=r&&[...r.querySelectorAll('button')].find(e=>/^Style/.test((e.innerText||'').replace(/\s+/g,' ').trim()));if(!x)return false;x.click();return true;});
++S['home-style']=async(b)=>{await S['home-look'](b);const ok=await b.page.evaluate(()=>{const r=document.querySelector('[data-ct="look"]');const x=r&&[...r.querySelectorAll('button')].find(e=>/^A Style: /.test((e.innerText||'').replace(/\s+/g,' ').trim()));if(!x)return false;x.click();return true;});
+   if(!ok)throw new Error('home-style: no Style row on the Look and feel sheet');await b.page.waitForTimeout(600);await b.page.locator('button',{hasText:'Bright, rounded and friendly'}).first().click();await b.page.waitForTimeout(600);};
  S['discover']=async(b)=>{await fresh(b);await b.tile('Discover');await b.settle(500);await scrollTo(b,'top');};
  S['discover-menu']=async(b)=>{await S['discover'](b);await tapBtn(b,/^☰$/,600);};

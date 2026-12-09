@@ -12,7 +12,7 @@
  ],
  "breaks": [
   {"name": "home-style-looks-for-the-old-words", "patch": "breaks/254-home-style-looks-for-the-old-words.diff",
-   "why": "home.home-style looks for 'A Style:' in the chip's text again, where the name moved to aria-label", "mustFailIn": ["kunal761-classic", "se-classic"]},
+   "why": "home.home-style looks for the old chip's words ('A Style:') on the Look and feel sheet, where the row reads Style (re-cut at #555 B2: the Style chip left Home for AUD-H06, so the state goes Look and feel -> Style -> Playful)", "mustFailIn": ["kunal761-classic", "se-classic"]},
   {"name": "the-menu-names-no-signed-out-state", "patch": "breaks/254-the-menu-names-no-signed-out-state.diff",
    "why": "menu.js exports an empty signedOut list again, so the sweep runs menu-signin in the signed-in Playful skin and fails it", "mustFailIn": ["kunal761-playful", "se-playful"]},
   {"name": "analyze-by-its-old-label", "patch": "breaks/254-analyze-by-its-old-label.diff",
