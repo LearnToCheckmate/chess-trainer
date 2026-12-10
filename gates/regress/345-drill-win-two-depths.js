@@ -21,7 +21,7 @@
 //  TC-R555q7e the same cards with w2 1 injected name a win on at least one of them (the wording reaches the win when the depths agree).
 //  TC-R555q7f a mate is not a material win: every card whose best line mates still says mate with no second search.
 // CONTROL: the chess.jsx before q7 (b) (CT_SRC) - drillFx keeps no w2 and the card says 'short of defenders' at q7a, q7c and q7d.
-// CONTROL-RECORD: 922deeab 2026-12-10 total=9 red=5 scope=env:CT_SRC=9691cf24-chess.jsx-md5-be25cd2c5231 how=#555 B2 q7 (b), THE TREE BEFORE (9691cf24's chess.jsx, no w2, no drillThreatSay): TC-R555q7a twice, q7b, q7c and q7d red (31 of 48 cards whose best line wins at one depth name the win; 14.Nd4 'attacks the queen on c6, which is short of defenders'); the head 9/0 (src f6991e59df14). Pairs --555-q7 CHECKED at 687969ba (3 of 3 breaks caught)
+// CONTROL-RECORD: 6c9e247f 2026-12-10 total=9 red=5 scope=env:CT_SRC=9691cf24-chess.jsx-md5-be25cd2c5231 how=(run at 922deeab) #555 B2 q7 (b), THE TREE BEFORE (9691cf24's chess.jsx, no w2, no drillThreatSay): TC-R555q7a twice, q7b, q7c and q7d red (31 of 48 cards whose best line wins at one depth name the win; 14.Nd4 'attacks the queen on c6, which is short of defenders'); the head 9/0 (src f6991e59df14). Pairs --555-q7 CHECKED at 687969ba (3 of 3 breaks caught)
 const L=require('../lib');const E=require('../engine-extract');const T=require('../explain-truth');
 const fs=require('fs'),path=require('path');
 console.log('345-drill-win-two-depths: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);

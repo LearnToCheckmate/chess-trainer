@@ -19,7 +19,7 @@
 //  TC-R555j3g zero app errors.
 // CONTROL: the tree before (CT_APP a bundle of the chess.jsx before this change) - the switch is in the top row and there is no Previous
 // motif, so j3a, j3b, j3c and j3d go red.
-// CONTROL-RECORD: 4fe66ea7 2026-12-10 total=42 red=34 scope=trial:0f69562afb7e how=#555 B2 job 3 (b), THE TREE BEFORE (922deeab's chess.jsx f6991e59df14: the tabs in the top row, no Previous motif, the count in the card): j3a, j3b, j3c, j3d and j3f red at 375x761, 390x844 and 320x568 (the top row reads Back, Tactics, Strategy, Menu; no count or name there; every tap on Previous or Next in the top row finds nothing); j3e and j3g stay green; the head 46/0 (trial b59b50960da5)
+// CONTROL-RECORD: 6c9e247f 2026-12-10 total=42 red=34 scope=trial:0f69562afb7e how=(run at 4fe66ea7) #555 B2 job 3 (b), THE TREE BEFORE (922deeab's chess.jsx f6991e59df14: the tabs in the top row, no Previous motif, the count in the card): j3a, j3b, j3c, j3d and j3f red at 375x761, 390x844 and 320x568 (the top row reads Back, Tactics, Strategy, Menu; no count or name there; every tap on Previous or Next in the top row finds nothing); j3e and j3g stay green; the head 46/0 (trial b59b50960da5)
 const L=require('../lib');const D=require('../drive/lesson');
 const GEOS=(process.env.CT_G991_GEOS||'kunal761,390,se').split(',');
 const TARGET=226;
