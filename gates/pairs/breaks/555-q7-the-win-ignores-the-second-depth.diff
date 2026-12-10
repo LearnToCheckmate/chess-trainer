@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2318,7 +2318,7 @@
+    threat (the attack, the fork, the capture) without the win. A mate is not a material win and is said as before. */
+ function drillFxRead(pos,bestMv,playedMv,D){try{if(!D||!D.v||!pos||!bestMv)return null;const bu=fxU(bestMv);const best=!!D.bu&&D.bu===bu;
+   const L=best?fxLine(pos,D.bl):null;const mt=!!(best&&L&&(L.mate||D.bm)),w1=!!(best&&L&&!mt&&L.net>=1);
+-  const o={best,mate:best?(D.bm||0):0,wins:mt||(w1&&D.w2===1),thr:w1&&D.w2!==1,allows:D.am||0,loses:false};
++  const o={best,mate:best?(D.bm||0):0,wins:mt||w1,thr:false,allows:D.am||0,loses:false};
+   if(playedMv){const post=makeMove(pos,playedMv);const cap=playedMv.epCap?{t:'p'}:pos.board[playedMv.tr][playedMv.tc];const g=(cap?(SEEVAL[cap.t]||0):0)+(playedMv.promo?((SEEVAL[String(playedMv.promo).toLowerCase()]||0)-1):0);
+     const A=fxLine(post,D.al);o.loses=!!(D.am||A.mate||(A.net-g)>=1);}
+   return o;}catch(e){return null;}}

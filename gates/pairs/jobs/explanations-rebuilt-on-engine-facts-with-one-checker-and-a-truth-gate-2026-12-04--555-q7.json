@@ -1,0 +1,42 @@
+{
+ "job": "explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04",
+ "about": "#555 B2, his q7 (b) (Desk B16-Q7): a mistakes drill card names a material win only when two search depths agree on it - the card keeps w2 from a second, deeper search (drillFx), drillFxRead's wins needs w2 1, and the threat is said without the win otherwise (drillThreatSay). Graded lines: the placeholder gate 990-drill-win-two-depths (node, the shipped functions): 14.Nd4 of game 183973696270 with the review's line and the recorded depth-18 line, and every drill card of his 40 games. Breaks: the win ignoring the second depth, the threat keeping the win's words, the card keeping no second depth.",
+ "gate": "gates/regress/990-drill-win-two-depths.js",
+ "checks": [
+  "^TC-R555q7"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "node",
+   "env": {}
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-win-ignores-the-second-depth",
+   "patch": "breaks/555-q7-the-win-ignores-the-second-depth.diff",
+   "why": "drillFxRead names the win whenever the review's line wins, as before his q7 (b): 14.Nd4 says 'short of defenders' though depths 18 and 22 win nothing",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-threat-keeps-the-win-words",
+   "patch": "breaks/555-q7-the-threat-keeps-the-win-words.diff",
+   "why": "the threat sentence for an attack keeps ', which is short of defenders' - the win named after all",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-card-keeps-no-second-depth",
+   "patch": "breaks/555-q7-the-card-keeps-no-second-depth.diff",
+   "why": "drillFx never stores w2, so a card can never name a win even when the depths agree, and a disagreement is not recorded",
+   "mustFailIn": [
+    "node"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
