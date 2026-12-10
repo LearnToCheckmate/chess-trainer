@@ -1,0 +1,37 @@
+{
+ "job": "play-button-row-uses-card-70s-icon-set-2026-12-04",
+ "about": "#555 B2, his A on question 138: Play's row in card 70's set - the Moves toggle drawn ON without the accent (blue is Play's alone) and Flip as two straight arrows, not the curled arrow that means reset. Graded lines: gate 227's TC-R380c and TC-R380d (and the rest of 227) over Play's states at 375x761 and 320x568 (CT_G227_ONLY). Breaks: the Moves toggle tinted with the accent again, Flip curved again.",
+ "gate": "gates/regress/227-nav-symbols-one-meaning.js",
+ "checks": [
+  "^TC-R380c",
+  "^TC-R380d"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "play",
+   "env": {
+    "CT_G227_ONLY": "play-live,play-moves-on,passplay"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "moves-on-in-the-accent",
+   "patch": "breaks/555-j78-moves-on-in-the-accent.diff",
+   "why": "the Moves toggle is tinted with the accent when on, the blue his 7:51am screenshot showed",
+   "mustFailIn": [
+    "play"
+   ]
+  },
+  {
+   "name": "flip-curved-again",
+   "patch": "breaks/555-j78-flip-curved-again.diff",
+   "why": "Flip is drawn as two curved arrows again, which read as the curled reset arrow",
+   "mustFailIn": [
+    "play"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

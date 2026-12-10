@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6049,7 +6049,7 @@
+       <div ref={ansRef} onScroll={ansCheck} style={{overflowY:'auto',minHeight:0,padding:'2px 12px 10px',fontSize:'clamp(13.5px,2.8vw,14.5px)',lineHeight:1.45,color:'rgba(255,255,255,.9)',WebkitMaskImage:ansMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:ansMore?'linear-gradient(#000 70%,transparent)':undefined}}>{cur.explain}</div></div>):null;
+     return(<div style={{width:'100%',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{mPickEl}
+       <div data-ct="tactics-bar" style={{display:'flex',alignItems:'center',gap:6,height:TOP_SZ,padding:'0 '+TOP_EDGE+'px',boxSizing:'border-box',width:'100vw',marginLeft:'calc(50% - 50vw)',position:'sticky',top:0,zIndex:5}}>
+-        <TopBack ct="tactics-back" onClick={onBack}/>
++        <TopBack ct="tactics-back" onClick={onBack}/>{tabBtn('motifs','Tactics')}
+         {tab==='motifs'?(<><RowBtn ct="tactics-prev" label="Previous motif" flex="0 0 44px" onClick={prevM}><NavTri dir="left"/></RowBtn>
+             <button type="button" data-ct="tactics-count" className="ct-hit44" onClick={()=>setMPick(true)} aria-label={'Motif '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose a motif'} style={{..._ms,cursor:'pointer'}}>{_mid}</button>
+             <RowBtn ct="tactics-next" label="Next motif" flex="0 0 44px" onClick={nextM}><NavTri dir="right"/></RowBtn></>)

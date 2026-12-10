@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6052,7 +6052,7 @@
+         <TopBack ct="tactics-back" onClick={onBack}/>
+         {tab==='motifs'?(<><RowBtn ct="tactics-prev" label="Previous motif" flex="0 0 44px" onClick={prevM}><NavTri dir="left"/></RowBtn>
+             <button type="button" data-ct="tactics-count" className="ct-hit44" onClick={()=>setMPick(true)} aria-label={'Motif '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose a motif'} style={{..._ms,cursor:'pointer'}}>{_mid}</button>
+-            <RowBtn ct="tactics-next" label="Next motif" flex="0 0 44px" onClick={nextM}><NavTri dir="right"/></RowBtn></>)
++            <RowBtn ct="tactics-next" label="Next motif" flex="0 0 44px" onClick={()=>{if(doneM)nextM();}}><NavTri dir="right"/></RowBtn></>)
+           :(<><RowBtn ct="strat-prev" label="Previous idea" flex="0 0 44px" onClick={()=>setSi(i=>(i-1+STRAT.length)%STRAT.length)}><NavTri dir="left"/></RowBtn>
+             <div data-ct="strat-count" aria-label={'Idea '+_tn.n+' of '+_tn.m+', '+_tn.name} style={_ms}>{_mid}</div>
+             <RowBtn ct="strat-next" label="Next idea" flex="0 0 44px" onClick={()=>setSi(i=>(i+1)%STRAT.length)}><NavTri dir="right"/></RowBtn></>)}
