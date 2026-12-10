@@ -111,11 +111,20 @@ const isStep=m=>m.shapes.some(x=>x.tag==='polygon'&&x.fill==='rgb(255, 255, 255)
 const isNav=m=>m.shapes.some(x=>x.tag==='polygon'&&_none(x.fill)&&x.stroke==='rgb(255, 255, 255)')&&m.shapes.some(x=>x.tag==='rect'&&!_none(x.fill))&&!m.shapes.some(x=>x.tag==='polyline'||(x.tag==='polygon'&&!_none(x.fill)))&&!_blue(m);
 const inRole=(m,list)=>!!list&&list.some(x=>x.endsWith('*')?m.name.startsWith(x.slice(0,-1)):m.name===x);
 L.run(async()=>{
-  for(const geo of ['kunal761','se'])for(const [skin,sstore,pro] of SKINS)for(const [key,enter,members,roles,xstore,onlyGeo,scope] of ROWS){
-    if(ONLY.length&&!ONLY.includes(key))continue;if(onlyGeo&&onlyGeo!==geo)continue;
-    const tag=(L.geoIs(geo,375,761)?'375x761':'320x568')+' '+skin+' '+key;
-    const b=await L.launch(L.geoOpts({geo,name:'g172-'+key+'-'+skin+'-'+geo,pro:!!pro,store:{...sstore,...(xstore||{})}}));await b.open();let ok=true,err='';
+  // ONE LAUNCH PER SCREEN STATE [#555 B2, jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18]: rows that enter the SAME
+  // state (the same entry step and the same seeded store, e.g. puzzle-short and puzzle-short-top, drill and drill-top, lesson-top and
+  // lesson-count) are read from ONE launch, entered once and settled once. READ only reads the page, so a second row's reading sees the
+  // state the first one saw; every row keeps every assertion, with the same text. Was one launch per row (631 s working, gate-seconds-555.tsv).
+  for(const geo of ['kunal761','se'])for(const [skin,sstore,pro] of SKINS){
+    const groups=new Map();
+    for(const row of ROWS){const [key,enter,,,xstore,onlyGeo]=row;if(ONLY.length&&!ONLY.includes(key))continue;if(onlyGeo&&onlyGeo!==geo)continue;
+      const gk=String(enter)+'|'+JSON.stringify(xstore||null);if(!groups.has(gk))groups.set(gk,[]);groups.get(gk).push(row);}
+    for(const rows of groups.values()){
+    const [key0,enter,,,xstore]=rows[0];
+    const b=await L.launch(L.geoOpts({geo,name:'g172-'+key0+'-'+skin+'-'+geo,pro:!!pro,store:{...sstore,...(xstore||{})}}));await b.open();let ok=true,err='';
     try{await enter(b);await b.settle(700);}catch(e){ok=false;err=e.message;}
+    for(const [key,,members,roles,,,scope] of rows){
+    const tag=(L.geoIs(geo,375,761)?'375x761':'320x568')+' '+skin+' '+key;
     const r=await b.page.evaluate(READ,[members,roles,scope||null]);
     const ms=r.out;
     L.say(ok&&ms.every(m=>m.found),'TC-R237a '+tag+' PRECONDITION the state is reached and every member is on screen and takes a tap ('+ms.map(m=>m.found?m.name:'MISSING '+m.alts.join('|')).join(', ')+'; skin font '+r.ac+')',{err,ms:ms.map(m=>({n:m.name||m.alts,f:m.found}))});
@@ -136,5 +145,6 @@ L.run(async()=>{
       L.say(fm.length===ms.length&&(st.length+nv.length)>0&&badA.length===0,'TC-R237e '+tag+' each step arrow is the solid white triangle and each previous/next the hollow triangle with a bar (card 70) ('+(badA.length?badA.join('; '):st.length+' step, '+nv.length+' prev/next')+')',{badA,want});
     }
     L.say(b.errs.length===0,'TC-R237 '+tag+' zero app errors',b.errs.slice(0,3));
-    await b.close();}
+    }
+    await b.close();}}
 });
