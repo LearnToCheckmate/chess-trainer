@@ -41,7 +41,11 @@
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib');
 /* #554 q19 C: this gate reads the move's grade row, explanation, engine line and best-move chips, which are in the grade sheet on an upright phone now; every launch starts with that sheet left open (ct_revgrade, the app keeps it as the player left it), so it is up at every graded move */
-{const _l0=L.launch;L.launch=(o)=>_l0(Object.assign({},o,{store:Object.assign({ct_revgrade:'1'},(o&&o.store)||{})}));}
+{const _l0=L.launch;L.launch=async(o)=>{const b=await _l0(Object.assign({},o,{store:Object.assign({ct_revgrade:'1'},(o&&o.store)||{})}));
+  /* #555 B2: since c892eb83 (gate 951 TC-951e) the app closes the grade sheet when Review shows its summary, and every route here goes through
+     the summary, so the sheet left open by the store was shut before the first move was read (44 of 95 red, every rev-engline read null). The
+     player opens it again by the why chip on the way back, and so does this (drive/review.js REOPEN_AFTER_SUMMARY, as gate 20 at 13a7f80d). */
+  await b.page.addInitScript(require('../drive/review').REOPEN_AFTER_SUMMARY);return b;};}
 const PGN='[White "Morphy"] [Black "Duke Karl / Count Isouard"] 1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0';
 const TRAP_PLIES=[19,25];   // measured on #387: the two positions the WASM traps on, in both directions
 const engTxt=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-engline"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
@@ -447,7 +451,7 @@ L.run(async()=>{
       await t.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await t.settle(600);
       await t.tapText(/^Start review/,{wait:900});await t.tapText(/^⋯$/,{wait:500}).catch(()=>{});await t.tapText(/Analyze with the engine/,{wait:900}).catch(()=>{});await t.settle(1200);
       for(let i=0;i<G.n+4;i++){await t.page.keyboard.press('ArrowRight');await t.page.waitForTimeout(80);}}catch(e){ok=false;}
-    const rd=()=>t.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-engline"]');const pl=(document.body.innerText||'').match(/(\d+)\s*\/\s*(\d+)/);
+    const rd=()=>t.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-engline"]');const pl=(document.body.innerText||'').match(/(?<![-\d])(\d+)\s*\/\s*(\d+)(?![-\d])/);   /* #555 B2: not the '1/2' of a '1/2-1/2' result, which the grade sheet (open again since the c892eb83 re-key) puts ahead of the ply counter */
       return {txt:e?(e.innerText||'').replace(/\s+/g,' ').trim():null,sw:e?e.scrollWidth:0,cw:e?e.clientWidth:0,ply:pl?pl[0]:null};});
     const r0=await rd();
     if(!L.say(ok&&r0.txt!==null&&r0.ply===G.n+'/'+G.n,'TC-R83 '+G.k+' PRECONDITION the review reached the last ply '+G.n+'/'+G.n+' with the engine row on',r0)){await t.close();continue;}
@@ -482,7 +486,7 @@ L.run(async()=>{
     {let a={ply:null,line:null};
      try{for(let i=0;i<G.n+4;i++){await t.page.keyboard.press('ArrowRight');await t.page.waitForTimeout(60);}await t.settle(400);
        await t.tapCt('rev-fab',900);
-       a=await t.page.evaluate(()=>{const l=document.querySelector('[data-ct="rev-move-line"]');const pl=(document.body.innerText||'').match(/(\d+)\s*\/\s*(\d+)/);return {ply:pl?pl[0]:null,line:l?(l.innerText||'').replace(/\s+/g,' ').trim():null};});}catch(e){a.err=String(e&&e.message||e);}
+       a=await t.page.evaluate(()=>{const l=document.querySelector('[data-ct="rev-move-line"]');const pl=(document.body.innerText||'').match(/(?<![-\d])(\d+)\s*\/\s*(\d+)(?![-\d])/);   /* #555 B2: not the '1/2' of a '1/2-1/2' result, which the grade sheet (open again since the c892eb83 re-key) puts ahead of the ply counter */return {ply:pl?pl[0]:null,line:l?(l.innerText||'').replace(/\s+/g,' ').trim():null};});}catch(e){a.err=String(e&&e.message||e);}
      L.say(!!a.line&&/your board/.test(a.line),'TC-R83b '+G.k+' PRECONDITION analysis opened at the game-over ply with no move played - the line reads the "your board" prompt',a);
      L.say(!!a.line&&new RegExp(G.k+', no legal move').test(a.line)&&!/play any move/.test(a.line),'TC-R83b '+G.k+' the analysis prompt at the game-over ply names the '+G.k+' and does NOT say "play any move"',a);}
     L.say(t.errs.length===0,'TC-R83 '+G.k+' no console errors',{errs:t.errs.slice(0,2)});
