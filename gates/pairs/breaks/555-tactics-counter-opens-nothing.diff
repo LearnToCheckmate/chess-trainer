@@ -1,8 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
-index 4fea6935..271c8fdf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6010,7 +6010,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land}){
+@@ -5985,7 +5985,7 @@
      {TACTICS.map((m,k)=>{const on=k===mi%TACTICS.length,ok=mDone.indexOf(k)>=0;return(<button key={k} data-ct="tactics-pick-row" data-done={ok?'1':undefined} onClick={()=>goM(k)} aria-label={(k+1)+'. '+m.motif+', '+m.level+(ok?', solved':'')} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:44,marginBottom:4,padding:'0 12px',boxSizing:'border-box',borderRadius:10,background:on?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:on?'1px solid var(--ac)':'1px solid rgba(255,255,255,.12)',color:'#fff',fontFamily:'inherit',fontSize:14.5,fontWeight:700,cursor:'pointer',textAlign:'left'}}>
        <span style={{width:22,flexShrink:0,color:'rgba(255,255,255,.62)',fontWeight:700}}>{k+1}</span><span style={{flex:1,minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{m.motif}</span><span style={{fontSize:13,color:'rgba(255,255,255,.62)',fontWeight:600}}>{m.level}</span><span aria-hidden="true" style={{width:18,flexShrink:0,textAlign:'right',color:'#6fce97',fontWeight:800}}>{ok?'\u2713':''}</span></button>);})}
    </div></div>):null;
@@ -11,3 +10,12 @@ index 4fea6935..271c8fdf 100644
    const alg=(r,c)=>FILES[c]+(8-r);
    const fromRC=[8-(+cur.from[1]),FILES.indexOf(cur.from[0])];
    const toRC=[8-(+cur.to[1]),FILES.indexOf(cur.to[0])];
+@@ -6051,7 +6051,7 @@
+       <div data-ct="tactics-bar" style={{display:'flex',alignItems:'center',gap:(vwT<=340?2:6) /* #555 job 3 (b): at 320 the count and the name get the room the gaps gave */,height:TOP_SZ,padding:'0 '+(vwT<=340?4:TOP_EDGE)+'px',boxSizing:'border-box',width:'100vw',marginLeft:'calc(50% - 50vw)',position:'sticky',top:0,zIndex:5}}>
+         <TopBack ct="tactics-back" onClick={onBack}/>
+         {tab==='motifs'?(<><RowBtn ct="tactics-prev" label="Previous motif" flex="0 0 44px" onClick={prevM}><NavTri dir="left"/></RowBtn>
+-            <button type="button" data-ct="tactics-count" className="ct-hit44" onClick={()=>setMPick(true)} aria-label={'Motif '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose a motif'} style={{..._ms,cursor:'pointer'}}>{_mid}</button>
++            <button type="button" data-ct="tactics-count" className="ct-hit44" onClick={()=>{}} aria-label={'Motif '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose a motif'} style={{..._ms,cursor:'pointer'}}>{_mid}</button>
+             <RowBtn ct="tactics-next" label="Next motif" flex="0 0 44px" onClick={nextM}><NavTri dir="right"/></RowBtn></>)
+           :(<><RowBtn ct="strat-prev" label="Previous idea" flex="0 0 44px" onClick={()=>setSi(i=>(i-1+STRAT.length)%STRAT.length)}><NavTri dir="left"/></RowBtn>
+             <div data-ct="strat-count" aria-label={'Idea '+_tn.n+' of '+_tn.m+', '+_tn.name} style={_ms}>{_mid}</div>
