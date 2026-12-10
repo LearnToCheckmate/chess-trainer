@@ -1,7 +1,7 @@
 {
  "job": "lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18",
- "about": "#555 B2, part (b) Tactics and Strategy on his q4 (Desk 152 A, 153 Yes): upright the top row is Back, Previous, 'Motif N of 13' over the motif's name, Next, Menu; the Tactics/Strategy switch is in the card's header; Previous motif; Next works while a motif waits; the board does not move. Graded lines: the placeholder gate 991-tactics-top-row at 375x761 and 320x568, one geometry per situation (CT_G991_GEOS). Breaks: Previous motif going forward, Next waiting for the answer, a tab left in the top row.",
- "gate": "gates/regress/991-tactics-top-row.js",
+ "about": "#555 B2, part (b) Tactics and Strategy on his q4 (Desk 152 A, 153 Yes): upright the top row is Back, Previous, 'Motif N of 13' over the motif's name, Next, Menu; the Tactics/Strategy switch is in the card's header; Previous motif; Next works while a motif waits; the board does not move. Graded lines: the placeholder gate 346-tactics-top-row at 375x761 and 320x568, one geometry per situation (CT_G991_GEOS). Breaks: Previous motif going forward, Next waiting for the answer, a tab left in the top row.",
+ "gate": "gates/regress/346-tactics-top-row.js",
  "checks": [
   "TC-R555j3"
  ],

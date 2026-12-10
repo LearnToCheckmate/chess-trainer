@@ -1,7 +1,7 @@
 {
  "job": "explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04",
- "about": "#555 B2, his q7 (b) (Desk B16-Q7): a mistakes drill card names a material win only when two search depths agree on it - the card keeps w2 from a second, deeper search (drillFx), drillFxRead's wins needs w2 1, and the threat is said without the win otherwise (drillThreatSay). Graded lines: the placeholder gate 990-drill-win-two-depths (node, the shipped functions): 14.Nd4 of game 183973696270 with the review's line and the recorded depth-18 line, and every drill card of his 40 games. Breaks: the win ignoring the second depth, the threat keeping the win's words, the card keeping no second depth.",
- "gate": "gates/regress/990-drill-win-two-depths.js",
+ "about": "#555 B2, his q7 (b) (Desk B16-Q7): a mistakes drill card names a material win only when two search depths agree on it - the card keeps w2 from a second, deeper search (drillFx), drillFxRead's wins needs w2 1, and the threat is said without the win otherwise (drillThreatSay). Graded lines: the placeholder gate 345-drill-win-two-depths (node, the shipped functions): 14.Nd4 of game 183973696270 with the review's line and the recorded depth-18 line, and every drill card of his 40 games. Breaks: the win ignoring the second depth, the threat keeping the win's words, the card keeping no second depth.",
+ "gate": "gates/regress/345-drill-win-two-depths.js",
  "checks": [
   "^TC-R555q7"
  ],

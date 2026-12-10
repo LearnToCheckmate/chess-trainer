@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/990-drill-win-two-depths.js - A MISTAKES DRILL CARD NAMES A MATERIAL WIN ONLY WHEN TWO SEARCH DEPTHS AGREE ON IT.
+// gates/regress/345-drill-win-two-depths.js - A MISTAKES DRILL CARD NAMES A MATERIAL WIN ONLY WHEN TWO SEARCH DEPTHS AGREE ON IT.
 // US-R129 / TC-R555q7a..f. (Placeholder number: the run assigns the gate's number.)
 //
 // WHY [#555 B2; jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04, his q7 (b), Desk B16-Q7, answered
@@ -24,7 +24,7 @@
 // CONTROL-RECORD: 922deeab 2026-12-10 total=9 red=5 scope=env:CT_SRC=9691cf24-chess.jsx-md5-be25cd2c5231 how=#555 B2 q7 (b), THE TREE BEFORE (9691cf24's chess.jsx, no w2, no drillThreatSay): TC-R555q7a twice, q7b, q7c and q7d red (31 of 48 cards whose best line wins at one depth name the win; 14.Nd4 'attacks the queen on c6, which is short of defenders'); the head 9/0 (src f6991e59df14). Pairs --555-q7 CHECKED at 687969ba (3 of 3 breaks caught)
 const L=require('../lib');const E=require('../engine-extract');const T=require('../explain-truth');
 const fs=require('fs'),path=require('path');
-console.log('990-drill-win-two-depths: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
+console.log('345-drill-win-two-depths: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const FX=path.join(__dirname,'..','fixtures','kunal');
 const GAME=fs.readFileSync(path.join(FX,'kunal-40.pgn'),'utf8').split(/(?=\[Event )/).find(g=>/183973696270/.test(g));
 const FACTS=JSON.parse(fs.readFileSync(path.join(FX,'kunal-40-facts.json'),'utf8')).facts;

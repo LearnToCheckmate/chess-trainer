@@ -204,3 +204,4 @@
 271	269	raise	2026-12-09	555	build__1796689671409	#555 batch 16 seat B2: 337 the Puzzles count in the top row and type a puzzle number (jobs 3c and 41), 338 the faint review zeros and locked rank names made readable (job 50)	-	b738e286c42c
 276	271	raise	2026-12-09	555	build__1796689671409	#555 batch 16 seat B2: job 15 - 339 Home one Look and feel button (H06), 340 Puzzles Free play and Online under Start (L16), 341 first-open welcome (H21), 342 lesson finish card (L12), 343 lesson lists collapse to sections (L08)	-	5deaa9d2c442
 277	276	raise	2026-12-10	555	build__1796689671409	#555 batch 16 seat B2: 344 the board starts at one height (226 at kunal761) on every upright board screen	-	0f480cded659
+279	277	raise	2026-12-10	555	build__1796689671409	#555 batch 16 seat B2: 345 a drill card names a win only when two depths agree (job 2, q7 b), 346 the Tactics and Strategy top row (job 3 part b, q4)	-	64f563e897c4

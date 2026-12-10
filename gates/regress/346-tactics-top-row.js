@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/991-tactics-top-row.js - TACTICS AND STRATEGY, UPRIGHT: THE TOP ROW IS BACK, PREVIOUS, 'MOTIF N OF 13' OVER THE NAME, NEXT,
+// gates/regress/346-tactics-top-row.js - TACTICS AND STRATEGY, UPRIGHT: THE TOP ROW IS BACK, PREVIOUS, 'MOTIF N OF 13' OVER THE NAME, NEXT,
 // MENU; THE TACTICS/STRATEGY SWITCH IS IN THE CARD'S HEADER; PREVIOUS MOTIF; NEXT WHILE A MOTIF WAITS; THE BOARD DOES NOT MOVE.
 // US-R555j3b / TC-R555j3a..g. (Placeholder number: the run assigns the gate's number.)
 //
