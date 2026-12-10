@@ -17,6 +17,7 @@
 // CONTROL: main's #553 bundle must red it (the job's own control).
 // CONTROL-RECORD: 939d00d3 2026-12-01 total=6 red=2 scope=trial:d8dd567c060b how=#554 n104: main's #553 bundle (939d00d3, the job's own control) - TC-R466b red at both phones: at kunal761 2 of 6 rows outside 589-699 (673.4-708.5, 692-707: the auditor's numbers), at se 6 of 6 outside 452-515; the denominators green. The fix 6/0 (trial 84df79cad4db)
 // CONTROL-RECORD: a47d3a9d 2026-12-08 total=7 red=2 scope=trial:03218a41ed30 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/review-analyze-engine-line-is-cut-through-its-glyphs-by-rev-compact-on-kunals-phone-since-553-2026-11-27--554.json, CHECKED at base 52c47fe5; the real tree bundle 547aed912203): break the-line-is-not-scrolled-into-the-box, the switched-on line is not scrolled into the explanation box, so its last row straddles the edge - the gate's one run over every situation
+// CONTROL-RECORD: 300c6084 2026-12-10 total=7 red=1 scope=trial:d33c05bc4ec0 how=#555 B2, the q19 re-key: 22d28add's chess.jsx with the room's engine-line scroller (rev-engline-top) held to maxHeight 16 - TC-R466b red at kunal761 (10 of 10 rows outside 69.8-85.8); 22d28add's tree (7fd83a177582) 7/0
 const L=require('../lib');const R=require('../drive/review');
 L.run(async()=>{
   for(const geo of ['kunal761','se']){const T=geo+': ';
