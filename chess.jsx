@@ -2574,6 +2574,40 @@ function mistakeHint(pos,bestMove,playedMv,D){
     return 'No tactic to spot here: look for the move that improves your worst piece.';
   }catch(e){return '';}
 }
+/* #555 B2 (jobs/saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01; his question of 24 Nov, B14-Q9): EVERY SAVED MISTAKE
+   CARD CARRIES A TYPE - what kind of move he missed - so the list can later be drilled or capped by kind. One short fixed list, and ONE
+   function that reads it from what every card has always carried (its position and its better move), so a card captured today and a card
+   saved by an older build get the same type by construction: mistakeType(fen,uci). It reads the position the way the card's hint does
+   (concreteRead first, then the move's motifs) but WITHOUT the card's engine lines (the q7 (b) wording turns on them and an old card has
+   none), so the type never depends on when the card was saved. MISTAKE_TYPES_V is stamped beside it (typeV) so a later change to the rule
+   can re-type old cards once. Which list the drill or the cap uses is his pick, not built here. */
+const MISTAKE_TYPES=['mate','fork','pin','material','defence','check','discovered','promotion','quiet'];
+const MISTAKE_TYPES_V=1;
+const MISTAKE_TYPE_OF={mate1:'mate',mate2:'mate',fxmate:'mate',matethreat:'mate',fork:'fork',forkcheck:'fork',pin:'pin',take:'material',attack:'material',trade:'material',save:'defence',defend:'defence',threat:'defence',check:'check'};
+function mistakeType(fen,uci){
+  try{
+    if(!fen||!uci)return null;const pos=fromFEN(fen);const mv=uciToMove(pos,String(uci));if(!mv)return null;
+    let cr=null;try{cr=concreteRead(pos,mv);}catch(e){cr=null;}
+    if(cr&&MISTAKE_TYPE_OF[cr.k])return MISTAKE_TYPE_OF[cr.k];
+    let mo=[];try{mo=moveMotifs(pos,mv)||[];}catch(e){mo=[];}
+    if(mo.indexOf('mate')>=0)return 'mate';
+    if(mo.indexOf('fork')>=0)return 'fork';
+    if(mo.indexOf('discovered check')>=0)return 'discovered';
+    if(mo.indexOf('promotion')>=0)return 'promotion';
+    return 'quiet';
+  }catch(e){return null;}
+}
+/* the same function over a stored list: a card with no type (an older build's), or one typed by an older rule, takes it once; every other
+   card is returned as it is, and the list itself is returned unchanged (the same array) when nothing needed a type. `max` bounds the cards
+   typed in one call: concreteRead costs about 19 ms a card in node (measured over 300 of his positions, kunal-40-facts), so 300 old cards
+   typed at once would hold the first paint about 6 s; the app types them a few at a time after it has drawn (the effect beside myMistakes).
+   A card whose type cannot be read (no legal better move in its position) is stamped type null with the version, so it is not re-read. */
+function mistakeUntyped(c){return !!c&&typeof c==='object'&&c.typeV!==MISTAKE_TYPES_V;}
+function typeMistakes(list,max){
+  if(!Array.isArray(list))return list;let ch=false,n=0;const lim=max==null?Infinity:max;
+  const out=list.map(c=>{if(!mistakeUntyped(c)||n>=lim)return c;n++;ch=true;return {...c,type:mistakeType(c.fen,c.uci),typeV:MISTAKE_TYPES_V};});
+  return ch?out:list;
+}
 /* #550 helper lessons, docs/hint-audit-2026-11-12 HEX-R-03 (jobs/review-sentences-name-what-the-moves-do-2026-11-12): moveGist reads ONE
    position, so its clauses are true by geometry and can be wrong in the game. Opera 5.Qxf3 read "Wins the bishop" - the bishop had just taken
    the knight on f3, so it is a bishop for a knight; a piece the next move takes was still "chased". explainLine had both rules (#548), the
@@ -7496,6 +7530,9 @@ function AppMain(){
   const myBrilliantRef=useRef([]); myBrilliantRef.current=myBrilliant;
   const drillKindRef=useRef('mistake');
   useEffect(()=>{try{localStorage.setItem('ct_mymistakes',JSON.stringify(myMistakes));}catch{}},[myMistakes]);
+  /* #555 B2 job 38: a card with no type - saved by an older build, or arriving by sync from one - takes it here, three cards a step after the
+     app has drawn, until every card has one; the same mistakeType a fresh capture uses, so the type does not depend on when it was saved */
+  useEffect(()=>{if(!myMistakes.some(mistakeUntyped))return;const id=setTimeout(()=>setMyMistakes(prev=>typeMistakes(prev,3)),60);return ()=>clearTimeout(id);},[myMistakes]);
   /* #550 run-answers a41 (Kunal, 12 Nov: "Ship, re-check my cards"; jobs/drill-cards-blunders-and-mistakes-only-2026-11-12): the cards ALREADY in
      the deck were chosen on the old centipawn ladder, and a stored card holds only that label. So each is re-graded by win chance from its
      own position - the app's Stockfish on the position before the move and after the move he played, about 300ms each, the item (20) bands -
@@ -9747,7 +9784,7 @@ function AppMain(){
                very expression the `if` above filters on, so the card can only ever say "a mistake"
                or "a blunder". Instance 2 of
                jobs/the-sel-cls-split-migrated-selectors-but-not-every-label-consumer-2026-09-30. */
-            caps.push({fen:toFEN(_cpos),uci:u,label:_S,ts:Date.now(),last:lastOf(i),played,why:_cwhy,hint:_chint,...(_cfx?{fx:_cfx}:{}),...((out[i].altUci&&DRILL_ACCEPT.includes(out[i].altLabel))?{alt2:{uci:out[i].altUci,san:out[i].altSan,label:out[i].altLabel}}:{}),...(GRADES2?{wc:{g:_S,drop:Math.round((out[i].wdrop||0)*10)/10,v:1,src:'review'}}:{})/* #553 amber-553-review-cards-keep-their-grade: the review's own win-chance grade, so the Home re-check (ct_regrade550, which re-checks only a card with no wc) leaves a card the review chose by that very rule */,no:Math.floor((_pb+i)/2)+1/* #550 item (51): alt2 is the review's second move when it graded it Excellent or better. no is last, so gate 67's P0 anchor {fen,uci,label,ts} still reads the shape it pins */});
+            caps.push({fen:toFEN(_cpos),uci:u,label:_S,ts:Date.now(),last:lastOf(i),played,why:_cwhy,hint:_chint,type:mistakeType(toFEN(_cpos),u),typeV:MISTAKE_TYPES_V/* #555 B2 job 38 */,...(_cfx?{fx:_cfx}:{}),...((out[i].altUci&&DRILL_ACCEPT.includes(out[i].altLabel))?{alt2:{uci:out[i].altUci,san:out[i].altSan,label:out[i].altLabel}}:{}),...(GRADES2?{wc:{g:_S,drop:Math.round((out[i].wdrop||0)*10)/10,v:1,src:'review'}}:{})/* #553 amber-553-review-cards-keep-their-grade: the review's own win-chance grade, so the Home re-check (ct_regrade550, which re-checks only a card with no wc) leaves a card the review chose by that very rule */,no:Math.floor((_pb+i)/2)+1/* #550 item (51): alt2 is the review's second move when it graded it Excellent or better. no is last, so gate 67's P0 anchor {fen,uci,label,ts} still reads the shape it pins */});
           }
           /* #550 item (18): EVERY position where he had a Brilliant and played something else goes to the brilliant-moves drill (clear or
              not: the marker's MISS_CLEAR is for the review only), the engine's best move as the answer, with the sentence the gate's own
@@ -9796,7 +9833,7 @@ function AppMain(){
         if(caps.length)setMyMistakes(prev=>{
           const fresh=new Map(caps.map(c=>[c.fen,c]));
           const up=prev.map(x=>{const f=fresh.get(x.fen);if(!f)return x;
-            const patch={};if(!x.why&&f.why)patch.why=f.why;if(!x.hint&&f.hint)patch.hint=f.hint;if(!x.line&&f.line)patch.line=f.line;if(!x.wc&&f.wc)patch.wc=f.wc;/* #553: a card stored before the review carried its grade takes it on a re-review */if(!x.fx&&f.fx&&x.uci===f.uci){patch.fx=f.fx;if(f.why)patch.why=f.why;}/* #555 B2 part 7: a card stored before its engine lines takes them on a re-review, and the why written with them */
+            const patch={};if(mistakeUntyped(x)&&f.typeV===MISTAKE_TYPES_V){patch.type=f.type;patch.typeV=f.typeV;}/* #555 B2 job 38 */if(!x.why&&f.why)patch.why=f.why;if(!x.hint&&f.hint)patch.hint=f.hint;if(!x.line&&f.line)patch.line=f.line;if(!x.wc&&f.wc)patch.wc=f.wc;/* #553: a card stored before the review carried its grade takes it on a re-review */if(!x.fx&&f.fx&&x.uci===f.uci){patch.fx=f.fx;if(f.why)patch.why=f.why;}/* #555 B2 part 7: a card stored before its engine lines takes them on a re-review, and the why written with them */
             return Object.keys(patch).length?{...x,...patch}:x;});
           const seen=new Set(prev.map(x=>x.fen));const add=caps.filter(c=>!seen.has(c.fen));
           const changed=add.length||up.some((x,i)=>x!==prev[i]);
