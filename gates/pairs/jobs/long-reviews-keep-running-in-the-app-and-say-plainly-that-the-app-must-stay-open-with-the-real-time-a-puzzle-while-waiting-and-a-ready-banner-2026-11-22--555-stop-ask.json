@@ -1,7 +1,7 @@
 {
  "job": "long-reviews-keep-running-in-the-app-and-say-plainly-that-the-app-must-stay-open-with-the-real-time-a-puzzle-while-waiting-and-a-ready-banner-2026-11-22",
  "about": "#555 B2 (found while building job 51): his word of 23 Nov 7:30pm - the waiting screen's close asks once, Stop review or Keep going. On #554 and the run head before this fix the ask opened under the tab bar (Stop review and Keep going at 698-742 over a bar at 711 at 375x761, 524-568 over 518 at 320x568) and a finger tap on Stop review landed on Discover. Graded by gate 997's TC-R555ss9: Stop tapped where it is drawn, then a hit test at the centre of each of the ask's buttons, which must end above the bar. NOT covered: a Larger Text size, landscape, his look on the phone.",
- "gate": "gates/regress/997-review-start-sheet.js",
+ "gate": "gates/regress/357-review-start-sheet.js",
  "checks": ["TC-R555ss9 "],
  "build": "always",
  "situations": [

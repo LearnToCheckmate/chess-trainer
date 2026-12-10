@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/997-review-start-sheet.js - THE REVIEW START SHEET: REVIEW HERE OR ON THE SERVER (PRO); A SERVER REVIEW'S WAITING SCREEN SAYS THE
+// gates/regress/357-review-start-sheet.js - THE REVIEW START SHEET: REVIEW HERE OR ON THE SERVER (PRO); A SERVER REVIEW'S WAITING SCREEN SAYS THE
 // APP CAN BE CLOSED, ITS STOP STOPS THE SERVER JOB, AND ITS RESULT OPENS AS THE APP'S OWN REVIEW. TC-R555ss1..ss8.
 //
 // WHY [#555 B2, jobs/long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22; Kunal's card 71 of 23 Nov
@@ -108,7 +108,7 @@ L.run(async()=>{
    L.say(!!jid&&watched&&!!got&&got.path==='cache'&&after.banner&&after.kept===0,geo+': TC-R555ss10 after the app is closed and opened again the kept server review is watched ('+watched+'), opens from the cache when done ('+(got&&got.path)+') with the ready banner ('+after.banner+'), and is forgotten ('+after.kept+' kept)');}
   L.say(b.errs.length===0,geo+': TC-R555ss zero app errors',b.errs.slice(0,3));
   await b.close();}
-},'997-review-start-sheet');
+},'357-review-start-sheet');
 /* the Stop control sits in the waiting screen's scroller (below the fold on a short phone): scrolled to as a finger would, as gate 230 does */
 async function stopTap(b){await b.page.locator('[data-ct="ana-stop"]').last().click();await b.page.waitForTimeout(250);await b.page.locator('[data-ct="ana-stop-yes"]').last().click();await b.settle(700);}
 async function stubs(b){await b.page.evaluate(()=>{const C=window.CTCloud;window.__srv={q:[],stop:[],push:0,order:[]};

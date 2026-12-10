@@ -1,7 +1,7 @@
 {
  "job": "long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22",
- "about": "#555 B2, job 51 (Kunal's card 71 of 23 Nov, build-as-shown; NOT LIVE): the server review is the app's own review - its search pieces and grader generated from chess.jsx (functions/review-core.gen.js), the app's own Stockfish in Node - and the server's rules (signed in, switched on, Pro, 10 a day, resume, stop, legs). Graded by gate 996-server-review in plain Node: the server's engine output equals the app's recorded output (kunal-40, three shortest games) number for number, the grades agree, and the queue/stop/leg rules with an in-memory store. NOT covered: Firestore triggers, FCM delivery, a real deploy, the time a Cloud Run vCPU takes.",
- "gate": "gates/regress/996-server-review.js",
+ "about": "#555 B2, job 51 (Kunal's card 71 of 23 Nov, build-as-shown; NOT LIVE): the server review is the app's own review - its search pieces and grader generated from chess.jsx (functions/review-core.gen.js), the app's own Stockfish in Node - and the server's rules (signed in, switched on, Pro, 10 a day, resume, stop, legs). Graded by gate 356-server-review in plain Node: the server's engine output equals the app's recorded output (kunal-40, three shortest games) number for number, the grades agree, and the queue/stop/leg rules with an in-memory store. NOT covered: Firestore triggers, FCM delivery, a real deploy, the time a Cloud Run vCPU takes.",
+ "gate": "gates/regress/356-server-review.js",
  "checks": ["TC-R555sr"],
  "build": "never",
  "situations": [

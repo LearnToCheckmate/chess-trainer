@@ -1,7 +1,7 @@
 {
  "job": "long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22",
- "about": "#555 B2, job 51 (Kunal's card 71 of 23 Nov, build-as-shown; NOT LIVE - SRV_REVIEW off by default, ct_srvreview '1' for the gate): the review start sheet (Review here / Review on the server, Pro), the server review's waiting screen ('You can close the app', the server's progress), Stop review stopping the server job, a done job opening as the app's own review from the cache with the server's grades, and a kept job opening with the ready banner after the app is opened again. Graded by gate 997-review-start-sheet at kunal761 and 320x568 with CTCloud's server seams replaced. NOT covered: the real notification (permission prompt, FCM, the service worker), the real Firestore watch, his look on the phone.",
- "gate": "gates/regress/997-review-start-sheet.js",
+ "about": "#555 B2, job 51 (Kunal's card 71 of 23 Nov, build-as-shown; NOT LIVE - SRV_REVIEW off by default, ct_srvreview '1' for the gate): the review start sheet (Review here / Review on the server, Pro), the server review's waiting screen ('You can close the app', the server's progress), Stop review stopping the server job, a done job opening as the app's own review from the cache with the server's grades, and a kept job opening with the ready banner after the app is opened again. Graded by gate 357-review-start-sheet at kunal761 and 320x568 with CTCloud's server seams replaced. NOT covered: the real notification (permission prompt, FCM, the service worker), the real Firestore watch, his look on the phone.",
+ "gate": "gates/regress/357-review-start-sheet.js",
  "checks": ["TC-R555ss"],
  "build": "always",
  "situations": [

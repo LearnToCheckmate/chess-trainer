@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/996-server-review.js - A REVIEW ON THE SERVER IS THE APP'S OWN REVIEW: THE SAME SEARCH, THE SAME NUMBERS, THE SAME GRADES; AND
+// gates/regress/356-server-review.js - A REVIEW ON THE SERVER IS THE APP'S OWN REVIEW: THE SAME SEARCH, THE SAME NUMBERS, THE SAME GRADES; AND
 // THE SERVER STARTS ONE ONLY FOR PRO, ONLY WHEN SWITCHED ON, WITHIN A DAILY CAP, RESUMES ONE, STOPS ONE AND SAYS WHEN ONE IS READY.
 // TC-R555sr1..sr8.
 //
@@ -148,5 +148,5 @@ L.run(async()=>{
   L.say(o.document==='reviewJobs/{id}'&&o.timeoutSeconds===540&&o.memory==='1GiB'&&o.concurrency===1&&o.region==='us-central1','TC-R555sr8 reviewRun runs on reviewJobs/{id}, 540 s, 1 GiB, one review at a time, us-central1',o);
   L.say(!!defs.SERVER_REVIEW&&defs.SERVER_REVIEW.default==='off'&&!RJ.serverOn(defs.SERVER_REVIEW.default),'TC-R555sr8 the SERVER_REVIEW parameter defaults to \'off\', and off means off',defs.SERVER_REVIEW);
  }
-},'996-server-review');
+},'356-server-review');
 function longGame(){const m=[];for(let i=0;i<101;i++)m.push((i*2+1)+'. Nf3 Nf6 '+(i*2+2)+'. Ng1 Ng8');return m.join(' ');}
