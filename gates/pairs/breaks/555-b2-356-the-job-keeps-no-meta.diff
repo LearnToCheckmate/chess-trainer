@@ -1,0 +1,13 @@
+diff --git a/functions/reviewjob.js b/functions/reviewjob.js
+index bb52cb89..1e3d63d9 100644
+--- a/functions/reviewjob.js
++++ b/functions/reviewjob.js
+@@ -75,7 +75,7 @@ async function queue(store, auth, data, on, now) {
+   }
+   if (old && old.data && old.data.status === "done") return {jobId: old.id, resumed: true, done: true};
+   if (!(await store.underLimit(auth.uid + "_review", REVIEW_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough server reviews for today. Review it here, or try again tomorrow."};
+-  const id = await store.addJob({uid: auth.uid, pgn: a.pgn, lv: a.lv, key: a.key, plies: a.plies, title: a.title, meta: a.meta, status: "queued", progress: 0, part: {}, leg: 0, createdAt: now(), updatedAt: now()});
++  const id = await store.addJob({uid: auth.uid, pgn: a.pgn, lv: a.lv, key: a.key, plies: a.plies, title: a.title, status: "queued", progress: 0, part: {}, leg: 0, createdAt: now(), updatedAt: now()});
+   return {jobId: id, resumed: false};
+ }
+ 

@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index a3b01634..9d12cf5a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10524,7 +10524,7 @@ function AppMain(){
+       if(srvOpenedRef.current.has(id))return;srvOpenedRef.current.add(id);const meta=srvMetaOf(id,d);
+       try{evalCacheSet(d.result.key,d.result.entry);}catch(e){}srvKeep({id},false);
+       try{const u=new URL(location.href);if(u.searchParams.get('review')===id){u.searchParams.delete('review');history.replaceState(history.state,'',u.pathname+u.search+u.hash);}}catch(e){}
+-      setHomeScreen(false);setMode('analyze');importGame(d.pgn,meta);});offs.push(off);}catch(e){}};
++      setHomeScreen(false);setMode('analyze');importGame(d.pgn,{depth:d.lv});});offs.push(off);}catch(e){}};
+     try{const q=new URLSearchParams(location.search).get('review');if(q)open(q);}catch(e){}
+     const onMsg=(e)=>{if(e&&e.data&&e.data.kind==='review-ready')open(e.data.jobId);};
+     try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',onMsg);}catch(e){}

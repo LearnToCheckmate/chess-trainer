@@ -1,0 +1,16 @@
+diff --git a/firestore.rules b/firestore.rules
+index 573b5ab6..243c664f 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -258,9 +258,9 @@ service cloud.firestore {
+     // ── pushTokens/{uid}: the devices that asked for the "Your review is ready" notification (FCM tokens, at most 10). The player's own
+     // document only; reviewRun reads it with admin rights and drops a token FCM refuses.
+     match /pushTokens/{uid} {
+-      allow get: if signedIn() && me() == uid;
++      allow get, list: if signedIn();
+       allow create, update: if signedIn() && me() == uid
+-        && request.resource.data.keys().hasOnly(['tokens', 'at'])
++       
+         && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 10;
+       allow delete: if signedIn() && me() == uid;
+     }

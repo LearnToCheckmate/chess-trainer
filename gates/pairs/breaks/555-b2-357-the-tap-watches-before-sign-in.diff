@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index a3b01634..1b20d814 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10519,7 +10519,7 @@ function AppMain(){
+   const srvMetaOf=(id,d)=>{let J=null;try{J=JSON.parse(localStorage.getItem('ct_srvjobs')||'[]').find(x=>x&&x.id===id)||null;}catch(e){J=null;}
+     if(J&&J.meta)return {...J.meta,depth:(d&&d.lv!=null)?d.lv:J.meta.depth};const m=(d&&d.meta)||{};
+     return {key:(typeof m.key==='string'&&m.key)?m.key:null,userColor:(m.userColor==='w'||m.userColor==='b')?m.userColor:null,acctId:(typeof m.acctId==='string'&&m.acctId)?m.acctId:null,depth:d?d.lv:0};};
+-  useEffect(()=>{if(!SRV_REVIEW||!cloudUser)return;const offs=[];
++  useEffect(()=>{if(!SRV_REVIEW)return;const offs=[];
+     const open=(id)=>{if(!id||srvOpenedRef.current.has(id))return;let off=null;try{off=window.CTCloud.reviewWatch(id,(d)=>{if(!d||d.status!=='done'||!d.result||!d.result.entry)return;try{off&&off();}catch(e){}
+       if(srvOpenedRef.current.has(id))return;srvOpenedRef.current.add(id);const meta=srvMetaOf(id,d);
+       try{evalCacheSet(d.result.key,d.result.entry);}catch(e){}srvKeep({id},false);

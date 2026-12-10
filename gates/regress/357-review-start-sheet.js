@@ -27,7 +27,7 @@
 //  ss11 the notification's tap (?review=<job>), at kunal761: once he is signed in the job is watched and opens on the Review screen exactly
 //      as the in-app start of ss10 opened (its meta: his colour, the account, the game key, the level - so Black is at the bottom), on
 //      ANOTHER device from the job document (made by functions/reviewjob.js from what the app sent) and on THIS device from ct_srvjobs;
-//      the address loses ?review= and nothing is kept.
+//      the address loses ?review= and nothing is kept; and nothing watches the job before he is signed in (the rules refuse that watch).
 // KNOW ITS LIMIT: the real notification (permission prompt, FCM, the service worker's push and tap) and the real Firestore watch are
 // device and deploy checks; the stand-ins hold the app to what it sends and what it does with each answer.
 // CONTROL-RECORD: 29953417 2026-12-10 total=33 red=24 scope=trial:28d9d436296b how=(run at b6c13172) #555 B2 job 51: THE TREE BEFORE (b214310e's chess.jsx, no start sheet, no server review, the Stop ask under the tab bar) - every ss1, ss3..ss8 and ss9 line red at kunal761 and se; ss0, the denominators, ss2 and the zero-errors lines green; the head (trial 6555d4a19a5f) 33/0
@@ -130,8 +130,9 @@ L.run(async()=>{
   const want={...inApp.meta};
   for(const kase of ['other-device','this-device']){
    const b=await L.launch({geo:'kunal761',name:'g997-url-'+kase,store:{ct_pool:'1',ct_srvreview:'1',...RV.SEED,...(kase==='this-device'?{ct_srvjobs:JSON.stringify([{id:'job-tap',pgn:PGN_LI,meta:want,lv:0}])}:{})}});
-   await b.page.addInitScript(()=>{let c=null;Object.defineProperty(window,'CTCloud',{configurable:true,get(){return c;},set(v){c=v;try{v._reviewWatch=(id,cb)=>{(window.__srvCbs=window.__srvCbs||{})[id]=cb;return ()=>{};};}catch(e){}}});});
-   await b.open('index.html?review=job-tap');await b.settle(900);await stubs(b);await b.settle(400);
+   await b.page.addInitScript(()=>{let c=null;Object.defineProperty(window,'CTCloud',{configurable:true,get(){return c;},set(v){c=v;try{v._reviewWatch=(id,cb)=>{window.__preWatch=(window.__preWatch||0)+1;(window.__srvCbs=window.__srvCbs||{})[id]=cb;return ()=>{};};}catch(e){}}});});
+   await b.open('index.html?review=job-tap');await b.settle(900);const pre=await b.page.evaluate(()=>window.__preWatch||0);await stubs(b);await b.settle(400);
+   L.say(pre===0,'kunal761: TC-R555ss11 ('+kase+') the job is not watched before he is signed in - the rules refuse that watch and it is never retried ('+pre+' watches before sign-in)');
    const jd=kase==='other-device'?{...(doc||{}),status:'done',progress:1,result:{entry:srv2.entry,key:srv2.key,grades:srv2.grades}}:{uid:'gate-uid',pgn:PGN_LI,lv:0,status:'done',progress:1,result:{entry:srv2.entry,key:srv2.key,grades:srv2.grades}};
    const watched=await b.page.evaluate((d)=>{const f=window.__srvCbs&&window.__srvCbs['job-tap'];if(f)f(d);return !!f;},jd);
    let got=null;for(let i=0;i<40&&!got;i++){await b.page.waitForTimeout(150);got=await b.page.evaluate(()=>{const v=window.__ctReview;return v&&v.plies&&v.plies.length===10?{path:v.engine&&v.engine.path,meta:v.meta}:null;});}

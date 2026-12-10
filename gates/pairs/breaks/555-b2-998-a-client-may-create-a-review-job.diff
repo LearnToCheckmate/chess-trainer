@@ -1,0 +1,12 @@
+diff --git a/firestore.rules b/firestore.rules
+index 573b5ab6..419d67b5 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -251,6 +251,7 @@ service cloud.firestore {
+     // writes progress and the result; reviewStop stops one), so the app may only READ its own - the waiting screen's progress and the
+     // finished review. Nobody lists other players' jobs.
+     match /reviewJobs/{id} {
++      allow create: if signedIn() && request.resource.data.uid == me();
+       allow get: if signedIn() && resource.data.uid == me();
+       allow list: if signedIn() && resource.data.uid == me();
+       allow write: if false;
