@@ -5072,7 +5072,9 @@ function _CIcon({name,size=21,style}){
     first:<g fill="currentColor"><rect x="5" y="5" width="2.4" height="14" rx="1"/><path d="M19 5 L9 12 L19 19 Z"/></g>,
     last:<g fill="currentColor"><path d="M5 5 L15 12 L5 19 Z"/><rect x="16.6" y="5" width="2.4" height="14" rx="1"/></g>,
     hint:<g fill="currentColor"><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2v.7h5.2v-.7c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/><rect x="9.4" y="18" width="5.2" height="2" rx="1"/><rect x="10" y="20.6" width="4" height="1.8" rx=".9"/></g>,
-    flip:<g fill="none" stroke="currentColor" strokeWidth="2.1"><path d="M4 9a8 8 0 0 1 14-3"/><path d="M20 15a8 8 0 0 1-14 3"/><path d="M18 3v3.2h-3.2M6 20.8V17.6h3.2" fill="currentColor" stroke="none"/></g>,
+    /* #555 B2 job 78 (jobs/play-button-row-uses-card-70s-icon-set-2026-12-04, his A on question 138, 7 Dec): Flip was two curved arrows, which
+       read as card 70's curled reset arrow; it is two straight arrows, up and down, so the curl means only reset and retry */
+    flip:<g fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M8 20V4M4.4 7.6 8 4l3.6 3.6"/><path d="M16 4v16M12.4 16.4 16 20l3.6-3.6"/></g>,
     more:<g fill="currentColor"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></g>,
     takeback:<g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 7 L4 11 L9 15"/><path d="M4 11h9a6 6 0 0 1 0 12h-1"/></g>,
     resign:<path fill="currentColor" d="M5 3v18h2.2v-7l3.8 1.4c2 .8 4 .2 6-1V4c-2 1.2-4 1.8-6 1L7.2 3.5C6.6 3.3 5.8 3 5 3z"/>,
@@ -5506,7 +5508,7 @@ const ROW_ICON_PATHS={
 };
 /* ONE PAINTED SIZE: each icon's drawn ink differs inside the same 24 box (the More dots 16 wide, the eye 22), so RowIcon scales each by its own
    factor to about 19.5 of ink on its larger side - the StepArrow's 19.7, the size gate 157 holds a row to (CLAUDE.md, #395: the ink, not the box). */
-const ROW_ICON_K={moves:1.22,hint:1.0,flip:0.98,more:1.22,analyze:1.04,review:1.04,rematch:1.02,show:0.88,reset:1.08 /* flip and reset measured 21 of ink at 1.03 and 1.14 beside the bar's 19-20 (gate 157 TC-IR-02 at se, tolerance 1) */,close:1.35,copy:0.97,share:1.02,lines:0.97,tick:1.1,feedback:1.08};
+const ROW_ICON_K={moves:1.22,hint:1.0,flip:1.08 /* #555 job 78: the straight up-and-down arrows are 18 of ink at 24, so 1.08 for the row's 19.5 */,more:1.22,analyze:1.04,review:1.04,rematch:1.02,show:0.88,reset:1.08 /* flip and reset measured 21 of ink at 1.03 and 1.14 beside the bar's 19-20 (gate 157 TC-IR-02 at se, tolerance 1) */,close:1.35,copy:0.97,share:1.02,lines:0.97,tick:1.1,feedback:1.08};
 function RowIcon({name,size:size0=ROW_ICON_PX}){
   const size=Math.round(size0*(ROW_ICON_K[name]||1)*10)/10;
   const own=ROW_ICON_PATHS[name];
@@ -5535,9 +5537,11 @@ function ctCaptureScreen(){
   const out={w:W,h:H,svg,png:null,at:Date.now()};
   return new Promise((res)=>{try{const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(img,0,0);c.toBlob(b=>{out.png=b||null;res(out);},'image/png');}catch(e){res(out);}};img.onerror=()=>res(out);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}catch(e){res(out);}});
 }
-function RowBtn({label,onClick,dis,hot,primary,ct,flex,minW,children,hidden}){
-  return(<button type="button" onClick={dis?undefined:onClick} disabled={!!dis} aria-disabled={dis?true:undefined} title={label} aria-label={label} aria-pressed={hot==null?undefined:!!hot} data-ct={ct||'row-btn'} data-rowbtn="1"
-    style={{...footBtnStyle({hot,primary,flex:flex||'1 1 0',minW:(minW==null?44:minW)}),opacity:dis?.42:1,cursor:dis?'default':'pointer',color:dis?'rgba(255,255,255,.55)':(primary?'var(--acInk,#0b0d10)':hot?'var(--ac2)':'#fff'),...(hidden?{visibility:'hidden',pointerEvents:'none'}:null)}}>{children}</button>);
+/* `on` (#555 B2 job 78, his A on question 138): a toggle that is on, drawn WITHOUT the accent - a lighter face, white ink - because card 70's
+   set keeps blue for Play alone; aria-pressed says it is on. `hot` keeps the accent tint where no answer has moved it. */
+function RowBtn({label,onClick,dis,hot,on,primary,ct,flex,minW,children,hidden}){
+  return(<button type="button" onClick={dis?undefined:onClick} disabled={!!dis} aria-disabled={dis?true:undefined} title={label} aria-label={label} aria-pressed={on!=null?!!on:(hot==null?undefined:!!hot)} data-ct={ct||'row-btn'} data-rowbtn="1"
+    style={{...footBtnStyle({hot,primary,flex:flex||'1 1 0',minW:(minW==null?44:minW)}),...(on?{background:'rgba(255,255,255,.2)'}:null),opacity:dis?.42:1,cursor:dis?'default':'pointer',color:dis?'rgba(255,255,255,.55)':(primary?'var(--acInk,#0b0d10)':hot?'var(--ac2)':'#fff'),...(hidden?{visibility:'hidden',pointerEvents:'none'}:null)}}>{children}</button>);
 }
 /* batch 13, jobs/scan-check-the-board-first-then-who-moves-and-which-side-then-play-or-analyze-2026-11-18 (Kunal: questions/Q30 'Accept as
    shown', 11:24pm EST Tue 17 Nov 2026, built from FB-16 'the board the way the photo shows it ... ask it after you set it up', FB-17 a
@@ -15856,10 +15860,10 @@ function AppMain(){
             <RowBtn ct="land-newgame" label="New game" onClick={()=>{setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}}><span aria-hidden="true" style={{fontSize:20,lineHeight:1}}>{'\u265f'}</span></RowBtn>
             <RowBtn ct="land-more" label="More" onClick={()=>setMoreOpen(true)}><RowIcon name="more"/></RowBtn>
           </div>);})():(<div data-ct="play-ctlrow" style={{display:'flex',gap:landGraph?4:(_playBest?2:6) /* #553 card 82: seven buttons fit 320 at 44 wide each only with 2px gaps (Amber: flags/amber-553-play-best-button) */,width:'100%',alignItems:'center',minHeight:landGraph?44:51 /* batch 13: the icons-only buttons are 44 tall; the row keeps the 51 the labelled buttons took, so the board neither grows nor moves */}}>
-            {/* batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18: the game's row is RowBtn, icons only (names in aria-label); Back and Forward step through the moves, so they are the white StepArrow */}<RowBtn ct="play-moves" label="Moves" hot={playFit.noMoves?playMovesSheet===true:movesOpen} onClick={()=>{if(playFit.noMoves){setPlayMovesSheet(o=>!o);return;}setMovesOpen(o=>!o);}}><RowIcon name="moves"/></RowBtn>
+            {/* batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18: the game's row is RowBtn, icons only (names in aria-label); Back and Forward step through the moves, so they are the white StepArrow */}<RowBtn ct="play-moves" label="Moves" on={playFit.noMoves?playMovesSheet===true:movesOpen} /* #555 job 78: on, not the accent tint (blue is Play's alone) */ onClick={()=>{if(playFit.noMoves){setPlayMovesSheet(o=>!o);return;}setMovesOpen(o=>!o);}}><RowIcon name="moves"/></RowBtn>
             <RowBtn ct="play-back" label="Back" dis={playHist.length===0||pvIdx===0} onClick={()=>{const n=playHist.length;const cur=pvIdx==null?n:pvIdx;setPvIdx(Math.max(0,cur-1));}}><StepArrow dir="left"/></RowBtn>
             <RowBtn ct="play-forward" label="Forward" dis={playHist.length===0||pvIdx==null} onClick={()=>{const n=playHist.length;const cur=pvIdx==null?n:pvIdx;const nv=Math.min(n,cur+1);setPvIdx(nv>=n?null:nv);}}><StepArrow dir="right"/></RowBtn>
-            {_playBest&&(<RowBtn ct="play-best" label="Best moves" hot={playMovesSheet==='best'} onClick={()=>setPlayMovesSheet(o=>o==='best'?false:'best')}><StarIcon size={22}/></RowBtn>)}{/* #553 card 82, his pick (1) (run-answers orchestrator-B14-PREP7B-2026-11-24; Amber: flags/amber-553-play-best-button): on a phone whose move list is a closed sheet, a game from a scanned board gets a Best button that opens that same sheet, the BEST row on top as batch 13 built it; a second tap (or Moves) closes it. The star is the Review toolbar's Key move star, white, about 20 of ink like the row's other icons. */}
+            {_playBest&&(<RowBtn ct="play-best" label="Best moves" on={playMovesSheet==='best'} onClick={()=>setPlayMovesSheet(o=>o==='best'?false:'best')}><StarIcon size={22}/></RowBtn>)}{/* #553 card 82, his pick (1) (run-answers orchestrator-B14-PREP7B-2026-11-24; Amber: flags/amber-553-play-best-button): on a phone whose move list is a closed sheet, a game from a scanned board gets a Best button that opens that same sheet, the BEST row on top as batch 13 built it; a second tap (or Moves) closes it. The star is the Review toolbar's Key move star, white, about 20 of ink like the row's other icons. */}
             {/* #371: when the game is over on a phone, Hint and Flip give their two slots to Review and New game -
                 same row, same height, the board does not move.
                 #437: #371's parenthesis read "(Flip is still in More)" AND IT IS NOT TRUE - measured on the

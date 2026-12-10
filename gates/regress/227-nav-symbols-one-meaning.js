@@ -78,6 +78,9 @@ const STATES=[
   ['play-over',b=>P.states['cpu-resigned'](b),['move']],
   ['passplay',b=>P.states['pp-1'](b),['move']],
   ['play-desk',b=>P.states['cpu-4ply'](b),['move'],['desk']],
+  /* #555 B2 job 78 (jobs/play-button-row-uses-card-70s-icon-set-2026-12-04, his A on question 138): Play with its Moves toggle ON - the state
+     his 7:51am screenshot showed (the Moves button tinted, the Flip arrows curled like Reset). TC-R380c and TC-R380d read it. */
+  ['play-moves-on',async b=>{await P.states['cpu-4ply'](b);const on=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="play-moves"]');return e&&e.getAttribute('aria-pressed');});if(on!=='true'){await b.tapCt('play-moves',500);}},['move']],
   ['puzzle',b=>Z.states['train-step1'](b),['move','item','reset']],   /* #554 item 117 (his Q27): the puzzle row's ends step the puzzle's moves (Previous move, Next move), the count row's triangles switch puzzles */
   ['puzzle-solved',b=>Z.states['train-solved'](b),['move','item','reset']],
   ['drill',drill,['item','reset'],null,DSTORE],
@@ -112,6 +115,10 @@ const READ=(MS)=>{const vw=innerWidth,vh=innerHeight;const M={};for(const k in M
       chevron:sh.some(x=>x.tag==='polyline'),
       glyph:/[▶◀⏮⏭⏸▸◂⏪⏩]/.test(text),
       curl:sh.some(x=>x.tag==='path')&&!sh.some(x=>x.tag==='polygon')||/[↺↻]/.test(text),
+      arc:[...e.querySelectorAll('svg path')].some(p=>/[aA]\s*-?[\d.]/.test(p.getAttribute('d')||'')),   // #555 job 78: a curved stroke, the curled arrow's shape
+      accent:(()=>{const c=getComputedStyle(e).color;const ac=(()=>{const t=document.createElement('span');t.style.color='var(--ac2)';document.body.appendChild(t);const v=getComputedStyle(t).color;t.remove();return v;})();
+        return c===ac||sh.some(x=>x.fill===ac||x.stroke===ac);})(),
+      pressed:e.getAttribute('aria-pressed')==='true',
     };
     let mean=Object.keys(M).filter(k=>M[k].test(n));
     // 'Back' alone is also a screen's corner back (Tactics, Review); it is the MOVE 'Back' only beside its partner 'Forward' in one row
@@ -147,6 +154,13 @@ L.run(async()=>{
         if(x.sym.blue&&!is('play'))wrong.push(x.n+': blue (Play only)');
         if(x.sym.glyph)wrong.push(x.n+': text triangle '+JSON.stringify(x.text));   // #553: no named exclusions any more (his pick A)
       }
+      /* #555 B2 job 78 (his A on question 138, card 70's set on Play's row): TC-R380c on Play no button but Play paints the accent (the blue
+         his screenshot showed on Moves), and the Moves toggle is read ON in play-moves-on (the denominator); TC-R380d no Flip paints a curve,
+         so the curled arrow is Reset's alone */
+      if(/^play/.test(key)){const acc=bs.filter(x=>x.sym.accent&&!x.mean.includes('play'));const mv=bs.find(x=>x.n==='Moves');
+        L.say(ok&&!!mv&&acc.length===0&&(key!=='play-moves-on'||mv.sym.pressed),'TC-R380c '+tag+' no button on Play but Play paints the accent'+(key==='play-moves-on'?', with the Moves toggle ON ('+(mv&&mv.sym.pressed)+')':'')+' ('+(acc.length?acc.map(x=>x.n).join(', '):'0 of '+bs.length)+')',acc.map(x=>({n:x.n,shapes:x.shapes})));}
+      {const fl=bs.filter(x=>/^Flip/.test(x.n));if(fl.length||/^play/.test(key)&&key!=='play-over'){const bad=fl.filter(x=>x.sym.arc);
+        L.say(fl.length>0&&bad.length===0,'TC-R380d '+tag+' the Flip button paints straight arrows, no curve (the curled arrow is Reset\'s): '+(fl.length?fl.map(x=>x.n+(x.sym.arc?' CURVED':' straight')).join(', '):'NO Flip button'),bad.map(x=>x.shapes));}}
       L.say(ok&&bs.length>0&&wrong.length===0,'TC-R380 '+tag+' no button uses a navigation symbol for another meaning ('+(wrong.length?wrong.join('; '):'all '+bs.length+' buttons read')+')',wrong);
       L.say(b.errs.length===0,'TC-R376 '+tag+' zero app errors',b.errs.slice(0,3));
       await b.close();}}
