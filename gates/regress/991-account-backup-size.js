@@ -13,6 +13,7 @@
 //  TC-R555sz4 a save the cloud refuses as resource-exhausted is reported as a size error ('too large'), not as 'Could not back up'; a
 //             plain failure still says 'Could not back up' (so the size words are the refusal's, not every failure's).
 //  TC-R555sz5 a backup bigger than the document is not sent, and says it is too large.
+// CONTROL-RECORD: f6271d76 2026-12-10 total=11 red=4 scope=trial:fa7e3f8c4b06 how=(run at 9b01d098, the gate as committed at f6271d76) #555 B2 job 97 SYN-09, THE TREE BEFORE (375def33's bundle): sz2 red (the 3 estimate rows synced), sz3 red (1650 rows synced), sz4 red (the size refusal said 'Could not back up'), sz5 red (the 950 KB backup sent); on 4470e0bfb769 11/0
 const L=require('../lib');
 const J=(s)=>{try{return JSON.parse(s);}catch(e){return null;}};
 /* only the progress backup (a save carrying ctProgress) is refused: the app's other one-field saves are not this job's subject */
