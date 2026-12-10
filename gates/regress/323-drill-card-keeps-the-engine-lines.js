@@ -1,4 +1,8 @@
 'use strict';
+// INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
+//   VISITS: the drill cards of the kunal-40 corpus in node against its recorded engine facts (kunal-40-facts.json), and the real review's
+//   14.Nd4 card on screen at kunal761, pool 3.
+//   NEVER VISITS: a card from a game outside the corpus, a card stored by an older build (gate 260), a drill at 320x568.
 // gates/regress/323-drill-card-keeps-the-engine-lines.js - A DRILL CARD MADE BY A REVIEW KEEPS THE ENGINE'S LINES, AND THE DRILL SAYS WHAT
 // THE TRUTH JUDGE EXPECTS OF THEM. US-R129 / TC-R576a..d. (Placeholder number: the run assigns the gate's number.)
 //

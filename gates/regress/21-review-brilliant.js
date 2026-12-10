@@ -1,3 +1,8 @@
+// INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
+//   VISITS: the Opera Game (its Brilliant clause is ONE ply), positions derived from it, and
+//   since #545 item (32) his Bxh3 game for TC-R10b at pools 3 and 1 - the case where the played move is the engine's SECOND choice.
+//   NEVER VISITS: a Brilliant in any other game of his corpus, a played move that is the engine's third choice or lower within the band,
+//   a Brilliant by the side the player is NOT, a Brilliant that is a pawn or king move.
 // regress/21-review-brilliant.js  TC-R10 (US-R06): a brilliancy is explained by what the sacrifice buys, and the
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#550 item (59); jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool, so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool' or 'all', driven by gate 34) are NOT exercised here. Its assertions DEPEND on that branch: the brilliancy, its explanation and the play-out line all come from the engine's review and its refutation search.
 // play-out button animates the line. Port of bril357gate's live half + why354. Opera Game, 10.Nxb5!! (ply 19).

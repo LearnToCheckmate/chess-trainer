@@ -1,3 +1,8 @@
+// INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
+//   VISITS: the short constructed games of its FIX table, each loaded whole and reviewed at pool 3 (ct_book_table 0), at least one with a
+//   book prefix of zero and one above zero; the counts read from the painted badges and the summary.
+//   NEVER VISITS: a full-length real game (his kunal-40 corpus), the single-worker pool (pool 1), a game started from a set-up position,
+//   a game reviewed at a depth other than the default, the Black side's own account view.
 // regress/19-review-grade-counts.js  #464, jobs/review-grade-counts-vs-the-moves-they-name, case TC-R30,
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#550 item (59); jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool, so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool' or 'all', driven by gate 34) are NOT exercised here. Its assertions DEPEND on that branch: every count it compares is a grade the engine produced, so a fallback review could paint different counts this gate never sees.
 // CONTROL-RECORD: a680056 2026-11-14 total=4 red=1 scope=env:CT_19_BAR_ONLY=1,trial:b848ab6ff06c how=#550 helper app A, jobs/grade-ladder-has-five-independent-copies (its last raw painter): the tree before the bar graph read effLabel - A7c red at 700x1000 (a Blunder mark at x 107.7, index 5 = 3...Nf6, a Book ply); the fix's bundle ca47b297f2cd reads 4/0 on CT_19_BAR_ONLY=1 and the whole gate 98/0

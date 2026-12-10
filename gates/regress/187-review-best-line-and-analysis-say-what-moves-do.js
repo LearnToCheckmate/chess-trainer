@@ -1,4 +1,9 @@
 'use strict';
+// INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
+//   VISITS: in node, every ply of three games (the Opera Game, a 13-ply Alekhine Defense, a 60-ply self-played game) and every legal move
+//   at each of those positions; on screen, the Opera Game at kunal761 and 320x568.
+//   NEVER VISITS: his own games (the kunal-40 corpus), a best line that runs into mate for the side to move, the analysis board after
+//   more than one move tried, landscape.
 // gates/regress/187-review-best-line-and-analysis-say-what-moves-do.js - THE BEST LINE AND THE ANALYSIS BOARD SAY WHAT THE MOVES DO.
 // US-R190 / TC-R264a..f.
 //

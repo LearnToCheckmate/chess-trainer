@@ -1,3 +1,8 @@
+// INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
+//   VISITS: ONE complete game, the Opera Game (17 moves, imported from PGN with Elo tags), at pool 3, at kunal761, kunal730, 375x679,
+//   320x568 and 390x844, plus the list and summary states drive/review reaches.
+//   NEVER VISITS: any other complete game - a long game, a drawn or lost game, a game where the reviewing player is Black, a game with
+//   castling on both sides or a promotion; the single-worker pool; a review from his own account's archive with real Elo history.
 // regress/20-review.js  The Review screen's regression suite: TC-R01..TC-R09 and TC-R11..TC-R14 of
 // CONTROL-RECORD: 6a252cf 2026-11-11 total=310 red=10 scope=trial:6d861c33440b how=#550 item (50): chess.jsx's _engRestore made a no-op (leaving analysis keeps the engine line on) - every TC-R71 line red: after-exit and rev-compact at kunal, kunal730 and 390, after-exit and REENTER at se and kunal761; every other line green
 // CONTROL-RECORD: 19d032b 2026-11-11 total=308 red=9 scope=trial:57fa4bf4c0a1 how=#550 item (20): a mutant whose summary prints Forced as an eleventh row (t77) - the three TC-R04 lines red at kunal, kunal730 and 390

@@ -1,4 +1,8 @@
 'use strict';
+// INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
+//   VISITS: three short constructed games (two book-prefix games, one with 1. g4 graded Mistake), reviewed at kunal761, pool 3.
+//   NEVER VISITS: a full-length game, a game whose key moments fall inside a long book prefix, Brilliant or Great key moments, the flipped
+//   board, any geometry but kunal761.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions DEPEND on that branch: the key moments it follows are the grades of a fresh review.
 // gates/regress/257-key-moments-are-the-grades-the-chip-shows.js - REVIEW'S 'NEXT KEY MOMENT' JUMPS ONLY TO PLIES WHOSE CHIP SHOWS A KEY
 // GRADE, NEVER TO A PLY BADGED BOOK. TC-R461a..c.

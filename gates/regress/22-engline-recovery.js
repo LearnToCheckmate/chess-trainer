@@ -1,3 +1,9 @@
+// INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
+//   VISITS: the Opera Game and one bench game (claude/agents/bench/pgn/184024052818.pgn), at kunal761, kunal730, 320x568, short375 and
+//   375x667, pool 3, with the
+//   engine's failure modes this gate forces itself.
+//   NEVER VISITS: a failure on the single-worker path (pool 1), a game longer than the bench game, a failure while the board is flipped or
+//   on the analysis board, the 38 other games of his corpus.
 // regress/22-engline-recovery.js  #389, flag uat387-engine-wasm-trap-ply25 (headless UAT lane, P2).
 //
 // THE DEFECT, measured on #387 before a line was changed. Stepping the Opera Game review with the engine

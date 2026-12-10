@@ -1,4 +1,8 @@
 'use strict';
+// INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
+//   VISITS: game 1 of the kunal-40 corpus (CT_G260_GAME picks another), from its RECORDED engine output, at kunal761.
+//   NEVER VISITS: games 2-40, a live engine pass, a card captured at a position this build no longer captures, a card synced from another
+//   device.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions DEPEND on that branch: it re-reviews a game and reads the grade the cards take.
 // gates/regress/260-a-stored-card-takes-its-grade-on-a-re-review.js - A MISTAKES CARD SAVED BEFORE THE REVIEW CARRIED ITS GRADE TAKES IT WHEN
 // THAT GAME IS REVIEWED AGAIN, SO HOME'S RE-CHECK LEAVES IT ALONE. US-R255 / TC-R482..TC-R483.
