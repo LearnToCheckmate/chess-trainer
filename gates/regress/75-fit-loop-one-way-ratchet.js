@@ -678,6 +678,10 @@ L.run(async()=>{
   // 375x667 349 -> 299 -> 299 pre-fix.
   {
     const RV=require('../drive/review.js');
+    /* ONE ANALYSIS OF THE REFERENCE GAME [#555 B2, jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18, part 2]: the four
+       cells each imported and analysed the Opera Game; this block reads the board's width through the fit loop on the move screen, not the
+       analysis, so it takes drive/review's shared analysis (the app's own cache path). Every cell and every assertion is unchanged. */
+    RV.shareAnalysis();
     const RCELLS=[
       {n:'375x568', g:L.GEOS.short375,       px:60},
       {n:'320x568', g:L.GEOS.se,             px:60},
