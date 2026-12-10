@@ -1,0 +1,132 @@
+// functions/review-run.js - ONE GAME REVIEW, RUN THE WAY THE APP RUNS IT (#555 B2, jobs/long-reviews-run-on-the-server-as-a-paid-pro-feature-
+// with-a-ready-notification-2026-11-22). The Cloud Function (index.js, reviewRun) calls runReview with an engine from ./sfnode.js; the gate
+// calls it with the same engine in plain Node. No Firebase here.
+//
+// THE SAME REVIEW, NOT A SIMILAR ONE. Everything that decides a number comes from ./review-core.gen.js, which is generated from chess.jsx
+// (functions/gen-review-core.js): the engine's options (REV_UCI_SETUP), the commands of a search (revGoCmds: depth REV_DCAP plus the level's
+// extra plies), how an info line is read (uciScoreOf) and folded (revFold), how a result is stored (revStoreOf), the table cleared at each
+// group of REV_TBLK positions (#377: so the answer does not depend on how many engines searched), the positions searched again from a
+// cleared table (revMateFixes), and the grade (sfGradePly with gradeHist). What is written here is only the ORDER of importGame's steps,
+// for one engine: (1) every position, group by group, each group from a cleared table, a group that does not finish searched again twice;
+// (2) the moves that allow a mate, again from a cleared table; (3) for each slip, the null-move threat after the reply; (4) for each
+// Mistake or Blunder whose best line wins material, the line after the best move FX_D2 plies deeper. Steps (3) and (4) only add the
+// explanation's lines; the grades come from (1) and (2).
+//
+// WHAT IT RETURNS: {key, lv, entry, grades, counts, plies}. `entry` is exactly what the app keeps in its review cache for this game
+// (ct_evalcache under `key`: evW, ev2W, bU, aU, pvU, thU, d2U, det 1), so the app opens a server review by putting the entry in its
+// cache and running its own review over it - the cached path, graded on the phone by the phone's own code. `grades` and `counts` are
+// the server's reading of the same entry with the same grader, for the 'Your review is ready' message.
+// STOPPING: opts.stopped() is asked before every search; when it says true the run throws {stopped:true}. opts.part (from an earlier
+// run of the same game and level) is read back group by group, whole groups only, and opts.onGroup(i0, results) is told each group as it
+// finishes, so a stopped or restarted review resumes where it stopped (the app's own rule for its kept groups, #553).
+"use strict";
+const C = require("./review-core.gen.js");
+const FX_D2 = 4;   // importGame's FX_D2: the deeper look at a winning line
+
+function stopErr() { const e = new Error("review-stopped"); e.stopped = true; return e; }
+
+// one search on the engine, as sfEvalOn runs it on a pool worker
+function searcher(eng) {
+  let cb = null;
+  eng.onLine((msg) => {
+    if (!cb) return;
+    if (msg.startsWith("info") && msg.indexOf(" score ") !== -1) { const sc = C.uciScoreOf(msg); if (sc) cb.score(sc); }
+    else if (msg.startsWith("bestmove")) cb.best(msg.split(" ")[1]);
+  });
+  return (fen, fresh, dx) => new Promise((resolve) => {
+    const sign = (fen.split(" ")[1] || "w") === "w" ? 1 : -1;
+    const a = C.revFoldNew();
+    cb = {score: (sc) => C.revFold(a, sc, sign), best: (bm) => { cb = null; resolve(C.revResult(a, bm, true)); }};
+    for (const c of C.revGoCmds(fen, fresh, dx)) eng.send(c);
+  });
+}
+
+async function setup(eng) {
+  await new Promise((resolve) => {
+    eng.onLine((l) => { if (/^readyok/.test(l)) resolve(); });
+    for (const c of C.REV_UCI_SETUP) eng.send(c);
+    eng.send("isready");
+  });
+}
+
+const W = (r) => (r.mate != null ? (r.mate > 0 ? (100000 - r.mate * 100) : (-100000 - r.mate * 100)) : r.cp);
+
+async function runReview(eng, pgn, lv, opts) {
+  opts = opts || {};
+  const stopped = opts.stopped || (() => false);
+  const prog = opts.onProgress || (() => {});
+  const st = C.pgnStart(pgn);
+  if (st.err) throw new Error(st.err);
+  const sans = C.parsePGN(pgn);
+  if (!sans.length) throw new Error("No moves found.");
+  const res = C.loadSANs(sans, st.game);
+  const N = res.plies.length;
+  if (!N) throw new Error(res.error || "Could not read any moves.");
+  const L = C.revLevel(lv), dx = C.REV_DEPTHS[L].dx;
+  const key = C.revCacheKey(C.evalCacheKeyOf(res.plies, st.fen), L);
+  await setup(eng);
+  const search = searcher(eng);
+  const fen = (i) => C.toFEN(res.positions[i]);
+  const evW = new Array(N + 1), ev2W = new Array(N + 1), bU = new Array(N), aU = new Array(N), pvU = new Array(N + 1);
+  const thU = {}, d2U = {};
+  const store = (i, r) => { const v = C.revStoreOf(res.positions[i], r); evW[i] = v.cpW; ev2W[i] = v.cp2W; if (i < N) { bU[i] = v.bm; aU[i] = v.alt; } pvU[i] = v.pv; };
+  const one = async (f, fresh, d) => { if (stopped()) throw stopErr(); return search(f, fresh, d); };
+  // (1) every position, by groups from a cleared table
+  const part = opts.part || {};
+  let done = 0;
+  for (let g = 0; g <= N; g += C.REV_TBLK) {
+    const g1 = Math.min(N, g + C.REV_TBLK - 1);
+    let rs = null;
+    let whole = true; for (let i = g; i <= g1; i++) if (!part[i] || !part[i].ok) whole = false;
+    if (whole) rs = Array.from({length: g1 - g + 1}, (_, j) => part[g + j]);
+    for (let a = 0; !rs && a < 3; a++) {
+      const got = [];
+      for (let i = g; i <= g1; i++) { const r = await one(fen(i), i === g, dx); if (!r.ok) break; got.push(r); }
+      if (got.length === g1 - g + 1) rs = got;
+    }
+    if (!rs) throw new Error("engine-stopped");
+    for (let i = g; i <= g1; i++) { store(i, rs[i - g]); done++; }
+    if (!whole && opts.onGroup) await opts.onGroup(g, rs);
+    await prog(done / (N + 1));
+  }
+  // (2) the moves that allow a mate, from a cleared table
+  for (const i of C.revMateFixes(evW, N)) { const r2 = await one(fen(i), true, dx); if (r2.ok && (r2.mate != null || r2.cp != null)) store(i, r2); }
+  const grade = (i) => { try { return C.sfGradePly(res.positions[i], res.plies[i].move, evW[i], evW[i + 1], ev2W[i], bU[i], aU[i], null, undefined, C.MISSED_BRIL, C.gradeHist(res, evW, bU, i)); } catch (e) { return null; } };
+  // (3) each slip's threat: the replying side to move again after the reply
+  for (let i = 0; i < N; i++) {
+    if (thU[i] || !pvU[i] || !pvU[i + 1]) continue;
+    const g = grade(i); const lab = g && g.cls && g.cls.label;
+    if (!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test(lab || "")) continue;
+    const post = res.positions[i + 1];
+    const rp = (bU[i + 1] && C.uciToMove(post, bU[i + 1])) || (res.plies[i + 1] && res.plies[i + 1].move) || null;
+    if (!rp) continue;
+    const g3 = C.makeMove(post, rp); const Ot = post.turn, M = Ot === "w" ? "b" : "w";
+    if (C.isInCheck(g3.board, M)) continue;
+    const r3 = await one(C.toFEN({...g3, turn: Ot, ep: null}), true, dx);
+    if (r3.ok && Array.isArray(r3.pv) && (r3.mate != null || r3.cp != null)) thU[i] = {rep: C.fxU(rp), pv: r3.pv.slice(0, 16), cpW: W(r3)};
+  }
+  // (4) a winning line looked at FX_D2 plies deeper
+  for (let i = 0; i < N; i++) {
+    if (!Array.isArray(pvU[i]) || !pvU[i][0]) continue;
+    const g = grade(i);
+    const lab = (g && (C.GRADES2 ? (g.cls && g.cls.label) : (g.sel || (g.cls && g.cls.label)))) || "";
+    if (!/^(Mistake|Blunder)$/.test(lab)) continue;
+    const L1 = C.fxLine(res.positions[i], pvU[i]);
+    if (L1.mate || Math.abs(evW[i]) >= 90000 || !(L1.net >= 1)) continue;
+    const pos = res.positions[i]; const bm = C.uciToMove(pos, pvU[i][0]); if (!bm) continue;
+    const r = await one(C.toFEN(C.makeMove(pos, bm)), true, dx + FX_D2);
+    if (r.ok && Array.isArray(r.pv)) d2U[i] = [pvU[i][0], ...r.pv.slice(0, 15)];
+  }
+  await prog(1);
+  const grades = [], counts = {w: {}, b: {}};
+  for (let i = 0; i < N; i++) {
+    const g = grade(i); const lab = (g && g.cls && g.cls.label) || "";
+    grades.push(lab);
+    const s = res.positions[i].turn; counts[s][lab] = (counts[s][lab] || 0) + 1;
+  }
+  const entry = {evW, ev2W, bU, aU, pvU: Array.from({length: N + 1}, (_, i) => pvU[i] || null), thU, det: 1};
+  if (Object.keys(d2U).length) entry.d2U = d2U;
+  return {key, lv: L, entry, grades, counts, plies: N, gradeVer: C.GRADE_VER, coreMd5: C.SOURCE_MD5};
+}
+
+module.exports = {runReview, searcher, setup};

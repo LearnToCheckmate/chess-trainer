@@ -37,3 +37,6 @@ gates/pairs/report.json
 gates/pairs/report.txt
 rules-test/firestore-debug.log
 rules-test/node_modules
+
+# #555 B2 (job 51): the engine is copied into functions/ only at deploy (functions/README.md); the repository root holds the one copy
+functions/stockfish-18-lite-single.*

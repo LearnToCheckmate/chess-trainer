@@ -372,3 +372,51 @@ exports.askWhy = onCall(
     return {answer};
   }
 );
+
+// ---- Server reviews (#555 B2, jobs/long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22) ----
+// Kunal's card 71 (23 Nov 2026, "build-as-shown"): a Pro player may send a long review to the server, close the app, and get a "Your review is
+// ready" notification. NOT LIVE AND NOT DEPLOYED BY ANY BUILD RUN: the SERVER_REVIEW parameter is 'off' unless Kunal sets it to 'on' at
+// deploy (firebase deploy --only functions:reviewQueue,functions:reviewStop,functions:reviewRun), and he agrees the costs and the daily cap
+// first (claude/agents/555-long-reviews-server-cost.md). The rules (who may start one, the cap, resuming, stopping) are in ./reviewjob.js,
+// the review itself in ./review-run.js with the app's own search and grader (./review-core.gen.js, generated from chess.jsx), and the
+// engine is the app's own Stockfish (./sfnode.js; the deploy copies stockfish-18-lite-single.js and .wasm into functions/ - README.md).
+const {onDocumentWritten} = require("firebase-functions/v2/firestore");
+const RJ = require("./reviewjob.js");
+const SERVER_REVIEW = defineString("SERVER_REVIEW", {default: "off"});
+const _fs = () => admin.firestore();
+const reviewStore = {
+  grant: async (uid) => { const d = await _fs().collection("ownerGrants").doc(uid).get(); return d.exists ? d.data() : null; },
+  subs: async (uid) => { const q = await _fs().collection("customers").doc(uid).collection("subscriptions").get(); return q.docs.map((d) => d.data()); },
+  underLimit: (key, max) => underLimit(key, max),
+  findJob: async (uid, key) => { const q = await _fs().collection("reviewJobs").where("uid", "==", uid).where("key", "==", key).limit(1).get(); return q.empty ? null : {id: q.docs[0].id, data: q.docs[0].data()}; },
+  addJob: async (data) => (await _fs().collection("reviewJobs").add(data)).id,
+  getJob: async (id) => { const d = await _fs().collection("reviewJobs").doc(id).get(); return d.exists ? d.data() : null; },
+  setJob: async (id, patch) => { await _fs().collection("reviewJobs").doc(id).update(patch); },
+  watchJob: (id, fn) => _fs().collection("reviewJobs").doc(id).onSnapshot((d) => fn(d.exists ? d.data() : null), () => {}),
+  // the ready notification: every token the player's devices registered (pushTokens/{uid}.tokens); a token FCM refuses is dropped
+  push: async (uid, m) => {
+    const ref = _fs().collection("pushTokens").doc(uid); const d = await ref.get();
+    const tokens = (d.exists && Array.isArray(d.data().tokens)) ? d.data().tokens.slice(0, 10) : [];
+    if (!tokens.length) return;
+    const r = await admin.messaging().sendEachForMulticast({tokens, notification: {title: m.title, body: m.body}, data: {kind: "review-ready", jobId: m.jobId},
+      webpush: {fcmOptions: {link: "https://learntocheckmate.github.io/chess-trainer/?review=" + encodeURIComponent(m.jobId)}}});
+    const dead = []; r.responses.forEach((x, i) => { if (!x.success) dead.push(tokens[i]); });
+    if (dead.length) await ref.set({tokens: tokens.filter((t) => !dead.includes(t))}, {merge: true});
+  },
+};
+const _herr = (e) => (e && e.code && e.message && !(e instanceof Error)) ? new HttpsError(e.code, e.message) : e;
+exports.reviewQueue = onCall({region: "us-central1", maxInstances: 5, timeoutSeconds: 30, memory: "256MiB"}, async (req) => {
+  try { return await RJ.queue(reviewStore, req.auth, req.data, SERVER_REVIEW.value(), () => Date.now()); } catch (e) { throw _herr(e); }
+});
+exports.reviewStop = onCall({region: "us-central1", maxInstances: 5, timeoutSeconds: 30, memory: "256MiB"}, async (req) => {
+  try { return await RJ.stop(reviewStore, req.auth, req.data, () => Date.now()); } catch (e) { throw _herr(e); }
+});
+// one leg per write that leaves the job 'queued' (a new job, a resumed one, or the next leg of a long one); one engine per instance and one
+// review at a time (concurrency 1), 1 vCPU and 1 GiB (the engine's 64 MB table and the 7 MB engine fit with room)
+exports.reviewRun = onDocumentWritten({document: "reviewJobs/{id}", region: "us-central1", maxInstances: 10, concurrency: 1, cpu: 1, memory: "1GiB", timeoutSeconds: 540},
+  async (ev) => {
+    const after = ev.data && ev.data.after && ev.data.after.exists ? ev.data.after.data() : null;
+    const before = ev.data && ev.data.before && ev.data.before.exists ? ev.data.before.data() : null;
+    if (!after || after.status !== "queued" || (before && before.status === "queued")) return;
+    await RJ.runLeg(reviewStore, ev.params.id, () => require("./sfnode.js").openEngine(), () => Date.now(), SERVER_REVIEW.value());
+  });

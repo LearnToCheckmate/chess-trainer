@@ -4037,6 +4037,47 @@ const gdepthAll=()=>{try{const o=JSON.parse(localStorage.getItem('ct_gdepth')||'
 /* #554, jobs/a-long-endgame-position-takes-90-to-160-seconds-at-the-reviews-depth-16-2026-11-25, his q10 answer B (1 Dec): the review engines' table,
    pool and single-worker path alike. Measured at 16 MB vs 64 on game 29 of kunal-40: 196 s vs 118 s, 86 of 104 evaluations and 15 grades moved. */
 const REVIEW_HASH_MB=64;
+/* #555 B2 (jobs/long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22; Kunal: grading on the server must
+   match the app's, "extract and share, do not duplicate"): THE REVIEW'S SEARCH, IN PIECES THE SERVER RUNS TOO. These were inside importGame,
+   sfEvalOn and poolSlotMsg; they are top-level now so functions/review-core.gen.js (generated from this file by functions/gen-review-core.js,
+   never edited by hand) carries the same text, and the server review (functions/review-run.js) searches and stores exactly as the app does:
+   the engine's options, the depth, the table cleared at each group of REV_TBLK positions, how an info line is read, how a result becomes the
+   stored White-side number, which positions get a second fresh look, and the grade itself (sfGradePly and everything it reads). */
+const REV_DCAP=16;   /* the review's search depth at Quick; a deeper level adds REV_DEPTHS[lv].dx */
+const REV_TBLK=4;    /* #377: the table is cleared at every position index that is a multiple of this, so the answer is a function of the game */
+const REV_UCI_SETUP=['uci','setoption name MultiPV value 2','setoption name Hash value '+REVIEW_HASH_MB];   /* a review worker's options (ensurePool) */
+/* the commands of one review search (sfEvalOn): fresh clears the table first */
+function revGoCmds(fen,fresh,dx){return ['setoption name UCI_LimitStrength value false',...(fresh?['ucinewgame']:[]),'position fen '+fen,'go depth '+(REV_DCAP+(dx>0?dx:0))];}
+/* one engine 'info' line -> its score (poolSlotMsg), or null when it carries none */
+function uciScoreOf(msg){if(!(msg.startsWith('info')&&msg.indexOf(' score ')!==-1))return null;
+  const pvm=msg.match(/ multipv (\d+)/);const mpv=pvm?parseInt(pvm[1],10):1;
+  const mm=msg.match(/score mate (-?\d+)/),cm=msg.match(/score cp (-?\d+)/);
+  const _p1=msg.match(/ pv (\S+)/);const _fm=_p1?_p1[1]:null;
+  const _dm=msg.match(/ depth (\d+)/);const _d=_dm?parseInt(_dm[1],10):null; /* #375: which depth the score came from */
+  const _pk=msg.indexOf(' pv ');const _pv=_pk>=0?msg.slice(_pk+4).trim().split(/\s+/).slice(0,16):null;   /* #555 B2: the line itself, for the engine fact sheet */
+  if(mm)return {mate:parseInt(mm[1],10),cp:null,mpv:mpv,first:_fm,depth:_d,pv:_pv};
+  if(cm)return {mate:null,cp:parseInt(cm[1],10),mpv:mpv,first:_fm,depth:_d,pv:_pv};
+  return null;}
+/* a search's running answer (sfEvalOn): each score line folded in, White's side (sign is +1 with White to move, -1 with Black) */
+function revFoldNew(){return {cp:null,mate:null,cp2:null,mate2:null,alt:null,pv:null};}
+function revFold(a,sc,sign){const _m=sc.mpv||1;
+  if(_m===1){if(sc.mate!=null){a.mate=mateW(sc.mate,sign);a.cp=null;}else{a.cp=sign*sc.cp;a.mate=null;}if(sc.pv)a.pv=sc.pv;}
+  else if(_m===2){if(sc.mate!=null){a.mate2=mateW(sc.mate,sign);a.cp2=null;}else{a.cp2=sign*sc.cp;a.mate2=null;}if(sc.first)a.alt=sc.first;}
+  return a;}
+function revResult(a,bm,ok){return {cp:a.cp,mate:a.mate,cp2:a.cp2,mate2:a.mate2,alt:a.alt,pv:a.pv,bestmove:bm&&bm!=='(none)'?bm:null,ok:!!ok};}
+/* a search's result -> what the review stores for that position (importGame's _store): White-side centipawns, mate as 100000 less 100 a move */
+function revStoreOf(pos,r){
+  let cpW;
+  if(!r)cpW=Math.round(evalPawns(pos)*100);
+  else if(r.mate!=null)cpW=r.mate>0?(100000-r.mate*100):(-100000-r.mate*100);
+  else cpW=(r.cp==null?Math.round(evalPawns(pos)*100):r.cp);
+  try{if(getStatus(pos)==='checkmate')cpW=(pos.turn==='w')?-99950:99950;}catch(e){} /* #371: a mated side to move is a loss for that side, whatever the engine string said */
+  let cp2W=null;if(r){if(r.mate2!=null)cp2W=r.mate2>0?(100000-r.mate2*100):(-100000-r.mate2*100);else if(r.cp2!=null)cp2W=r.cp2;}
+  return {cpW,cp2W,bm:r?r.bestmove:null,alt:r?r.alt:null,pv:(r&&Array.isArray(r.pv))?r.pv.slice(0,16):null};}
+/* #375: the positions searched again from a cleared table - the move that allows a mate (at most 8) */
+function revMateFixes(evW,N){const _M=(v)=>Math.abs(v)>=90000;const f=[];for(let i=0;i<N;i++)if(_M(evW[i+1])&&!_M(evW[i]))f.push(i);return f.slice(0,8);}
+/* the review cache's key of a game (importGame's evalCacheKey): the server writes its result under the same key */
+function evalCacheKeyOf(plies,fen){let h=5381;const str=plies.map(p=>p.san).join(' ')+'|sf18c'+(fen?'|'+fen:'');for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return 'g'+h.toString(36)+'-'+plies.length;}
 const GRADE_VER=(BRIL_RULE===3?4:BRIL_RULE===2?2:1)+(GRADES2?10:0);   /* #554 (his q9 answer A, 1 Dec): rule 3 counts 4 since #554's take test and claim checker changed what it grades (seat B3, items 83/84/109), so every saved review re-grades once and shows its changes the next time it is opened - 14 by default. ONE bump for both of #554's grade changes (his q10 note: 'not twice'): the 64 MB table (REVIEW_HASH_MB) changes new searches only; saved reviews re-grade from their cached evaluations. */   // #550 items (17) and (20): the ones digit is the brilliant rule (3 rule 3, the default; 2 the #549 rule; 1 the old one), plus 10 with item (20)'s grades on - so 13 by default
 const gradeVerOf=(st)=>(st&&st.gv!==undefined)?st.gv:1;
 /* A cached tally is usable when its grading version is the current one. A src:'review' tally is ALSO left
@@ -9429,15 +9470,8 @@ function AppMain(){
     if(msg==='readyok'){slot.ready=true;const _s=slot.S.sync.current;if(_s){slot.S.sync.current=null;try{_s();}catch(_e){}}return;}
     const cb=slot.cb;if(!cb)return;
     if(cb.tick)cb.tick();   // #549 item (30): any output from this search is progress (sfEvalOn's silence ceiling)
-    if(msg.startsWith('info')&&msg.indexOf(' score ')!==-1){
-      const pvm=msg.match(/ multipv (\d+)/);const mpv=pvm?parseInt(pvm[1],10):1;
-      const mm=msg.match(/score mate (-?\d+)/),cm=msg.match(/score cp (-?\d+)/);
-      const _p1=msg.match(/ pv (\S+)/);const _fm=_p1?_p1[1]:null;
-      const _dm=msg.match(/ depth (\d+)/);const _d=_dm?parseInt(_dm[1],10):null; /* #375: which depth the score came from */
-      const _pk=msg.indexOf(' pv ');const _pv=_pk>=0?msg.slice(_pk+4).trim().split(/\s+/).slice(0,16):null;   /* #555 B2: the line itself, for the engine fact sheet */
-      if(mm)cb.score({mate:parseInt(mm[1],10),cp:null,mpv:mpv,first:_fm,depth:_d,pv:_pv});
-      else if(cm)cb.score({mate:null,cp:parseInt(cm[1],10),mpv:mpv,first:_fm,depth:_d,pv:_pv});
-    }else if(msg.startsWith('bestmove')){cb.best(msg.split(' ')[1]);}
+    if(msg.startsWith('info')&&msg.indexOf(' score ')!==-1){const sc=uciScoreOf(msg);if(sc)cb.score(sc);}   /* #555 B2 (job 51): the parse is uciScoreOf, shared with the server review */
+    else if(msg.startsWith('bestmove')){cb.best(msg.split(' ')[1]);}
   };
   const ensurePool=(want)=>new Promise(resolve=>{
     try{
@@ -9446,9 +9480,7 @@ function AppMain(){
         const w=new Worker('./stockfish-18-lite-single.js');
         w.onmessage=poolSlotMsg(slot);
         w.onerror=()=>{slot.ready=false;slot.dead=true;slot.S.go.current=0;slot.S.owed.current=0;slot.S.wait.current=null;};
-        w.postMessage('uci');
-        w.postMessage('setoption name MultiPV value 2');
-        w.postMessage('setoption name Hash value '+REVIEW_HASH_MB);   // #554 his q10 answer B: 64 MB (was 16, 'keep each worker small'): a long endgame filled 16 MB (hashfull 999) and game 29 of kunal-40 took 196 s, 118 s at 64 MB
+        for(const _c of REV_UCI_SETUP)w.postMessage(_c);   /* #555 B2 (job 51): uci, MultiPV 2 and the review table (REV_UCI_SETUP, shared with the server review) */   // #554 his q10 answer B: 64 MB (was 16, 'keep each worker small'): a long endgame filled 16 MB (hashfull 999) and game 29 of kunal-40 took 196 s, 118 s at 64 MB
         w.postMessage('isready');
         slot.w=w;sfPoolRef.current.push(slot);
       }
@@ -9464,11 +9496,11 @@ function AppMain(){
   const sfEvalOn=(slot,fen,movetime,fresh,dx)=>new Promise(resolve=>{   /* batch 13: dx = the picked review depth's extra plies over DCAP (REV_DEPTHS); absent or 0 is Quick */
     if(!slot||!slot.w||!slot.ready||slot.dead){resolve(null);return;}
     const stm=(fen.split(' ')[1]||'w'),sign=stm==='w'?1:-1;
-    let cp=null,mate=null,cp2=null,mate2=null,alt=null,done=false,pv=null;   /* #555 B2: pv, the best line (fact sheet) */
+    const _a=revFoldNew();let done=false;   /* #555 B2: pv, the best line (fact sheet); #555 B2 job 51: the answer is folded by revFold, shared with the server review */
     /* #549 item (30): `ok` says the search reached its bestmove (sfEval1's #511 contract). Every other settle - the guard, a slot that
        could not be made idle, postMessage throwing - resolves ok:false with whatever PARTIAL score had arrived, and importGame now
        searches that position's table group again instead of grading from it. */
-    const finish=(bm,ok)=>{if(done)return;done=true;slot.cb=null;clearInterval(to);resolve({cp,mate,cp2,mate2,alt,pv,bestmove:bm&&bm!=='(none)'?bm:null,ok:!!ok});};
+    const finish=(bm,ok)=>{if(done)return;done=true;slot.cb=null;clearInterval(to);resolve(revResult(_a,bm,ok));};
     /* #375: the search is bounded by depth now, so this is only a stuck-worker guard. At 4 s it cut real searches short and stored a shallow opinion as the answer - which is how a move that walks into mate came to be called "Great".
        #549 item (30): AND IT IS A SILENCE CEILING NOW, NOT A WALL CLOCK. At 20 s of wall clock it did the same thing on a loaded machine:
        measured on the Opera Game with ten busy processes sharing the core, 28 searches abandoned, 19 of 34 positions stored at a shallower
@@ -9484,21 +9516,19 @@ function AppMain(){
     const PING=4000;let _pinged=false;
     let _last=Date.now();const _quiet=Math.max(20000,movetime*8),to=setInterval(()=>{const _q=Date.now()-_last;if(_q>_quiet){finish(null,false);return;}
       if(_q>PING&&!_pinged&&slot.cb&&slot.S.go.current>0){_pinged=true;slot.S.ping.current++;try{slot.w.postMessage('isready');}catch(e){slot.S.ping.current--;}}},250);
-    const DCAP=16;  // the review's search depth: reproducible, and faster than the old 1.8 s-per-position budget
+    const DCAP=REV_DCAP;  // (#555 B2 job 51: REV_DCAP, shared with the server review) the review's search depth: reproducible, and faster than the old 1.8 s-per-position budget
     /* #549 item (26) A2-R3: THE STUCK-WORKER GUARD ABANDONS A SEARCH WITHOUT STOPPING IT. Under load a depth-16 search outlives the
        20 s guard, the slot is handed the next position, and its `go` lands in the still-running search - measured at #549 on a loaded
        machine: 12 gos into running pool searches over five walks and 3 RuntimeError: unreachable. So a slot with a search outstanding
        goes through stopIdle (stop, wait for that bestmove, 2.5 s ceiling, abandon never proceed) before this search starts; an idle slot
        posts at once, exactly as before. The callback is installed only when this search is about to start (#511's F4 rule). */
-    const run=()=>{_last=Date.now();slot.cb={tick:()=>{_last=Date.now();_pinged=false;},score:(sc)=>{const _m=sc.mpv||1;
-        if(_m===1){if(sc.mate!=null){mate=mateW(sc.mate,sign);cp=null;}else{cp=sign*sc.cp;mate=null;}if(sc.pv)pv=sc.pv;}
-        else if(_m===2){if(sc.mate!=null){mate2=mateW(sc.mate,sign);cp2=null;}else{cp2=sign*sc.cp;mate2=null;}if(sc.first)alt=sc.first;}},
+    const run=()=>{_last=Date.now();slot.cb={tick:()=>{_last=Date.now();_pinged=false;},score:(sc)=>{revFold(_a,sc,sign);},
       best:(bm)=>finish(bm,true)};
     /* #375 (SAT finding R-01): every position used to be searched by TIME, so a busy phone thought less and
        scored differently - the same game reviewed twice gave Black 84.6% one run and 58.4% the next, with the
        verdicts to match. A fixed DEPTH makes a review reproducible, correct on the Opera Game's famous moves,
        and about 7 s faster. `fresh` clears the table for the handful of positions that need a clean look. */
-    try{slot.w.postMessage('setoption name UCI_LimitStrength value false');if(fresh)slot.w.postMessage('ucinewgame');slot.w.postMessage('position fen '+fen);slot.w.postMessage('go depth '+(DCAP+(dx>0?dx:0)));slot.S.go.current++;}catch(e){finish(null,false);}};
+    try{for(const _c of revGoCmds(fen,fresh,dx))slot.w.postMessage(_c);slot.S.go.current++;}catch(e){finish(null,false);}};   /* #555 B2 job 51: revGoCmds (REV_DCAP is DCAP), shared with the server review */
     if(!slot.S.go.current&&!slot.S.owed.current)run();
     else stopIdle(slot.w,slot.S,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}run();});
   });
@@ -9622,15 +9652,9 @@ function AppMain(){
          now inert everywhere. What survives is one constant feeding that ceiling. If a real time budget is ever
          wanted back, it has to bound the SEARCH, not just the watchdog. */
       const MT=2000;
-      const _store=(i,r)=>{
-        const pos=res.positions[i];
-        let cpW;
-        if(!r)cpW=Math.round(evalPawns(pos)*100);
-        else if(r.mate!=null)cpW=r.mate>0?(100000-r.mate*100):(-100000-r.mate*100);
-        else cpW=(r.cp==null?Math.round(evalPawns(pos)*100):r.cp);
-        try{if(getStatus(pos)==='checkmate')cpW=(pos.turn==='w')?-99950:99950;}catch(e){} /* #371: a mated side to move is a loss for that side, whatever the engine string said */
-        let cp2W=null;if(r){if(r.mate2!=null)cp2W=r.mate2>0?(100000-r.mate2*100):(-100000-r.mate2*100);else if(r.cp2!=null)cp2W=r.cp2;}
-        evW[i]=cpW;ev2W[i]=cp2W;if(i<N){bU[i]=r?r.bestmove:null;aU[i]=r?r.alt:null;}pvU[i]=(r&&Array.isArray(r.pv))?r.pv.slice(0,16):null;
+      const _store=(i,r)=>{   /* #555 B2 (job 51): revStoreOf, shared with the server review */
+        const v=revStoreOf(res.positions[i],r);
+        evW[i]=v.cpW;ev2W[i]=v.cp2W;if(i<N){bU[i]=v.bm;aU[i]=v.alt;}pvU[i]=v.pv;
       };
       const _slots=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
       /* #377: ONE WORKER IS NOT A DIFFERENT ALGORITHM, IT IS THE SAME ALGORITHM WITH ONE BLOCK.
@@ -9661,7 +9685,7 @@ function AppMain(){
            by its own group, whatever the worker count - the answer is a function of the game, not the phone.
            _TBLK is 4 rather than 8 because the blocks must be whole multiples of it: at 8 a 33-position game
            across three workers splits 16/16/1 and the wall clock is set by the 16. */
-        const _TBLK=4;
+        const _TBLK=REV_TBLK;   /* #555 B2 (job 51): shared with the server review */
         /* #549 item (30): A SEARCH THAT DID NOT FINISH IS SEARCHED AGAIN, NEVER GRADED FROM. Every engine call here now says whether it
            reached its bestmove (`ok`). A group of _TBLK positions shares one table, so a failure anywhere in it re-runs the GROUP from its
            cleared start - the same table, the same answers - on the same worker, with a short backoff for a worker still unwinding the
@@ -9711,8 +9735,7 @@ function AppMain(){
          each) are searched again from a cleared table. Measured on the Opera Game: 15...Nxd7 goes from "Great"
          to "Blunder, best Qxd7", which is the truth. */
       try{
-        const _M=(v)=>Math.abs(v)>=90000;const _fix=[];
-        for(let i=0;i<N;i++)if(_M(evW[i+1])&&!_M(evW[i]))_fix.push(i);
+        const _fix=revMateFixes(evW,N);   /* #555 B2 (job 51): shared with the server review (the first 8, as the slice below) */
         const _sl2=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
         /* #549 item (30): on whichever worker is there - a pool slot, else the analysis worker - and only a finished search replaces the
            stored one (a fresh table on either gives the same answer). */
@@ -12136,7 +12159,7 @@ function AppMain(){
   const onlineSolved=(p)=>{const ids=pzOSolvedIdsRef.current,already=!!ids[p.id];const nids=already?ids:{...ids,[p.id]:1};const nstreak=pzStreakRef.current+1,nbest=Math.max(pzBestRef.current,nstreak),nxp=pzXPRef.current+(already?3:Math.max(8,Math.round((p.rating||1200)/10))),nc=already?pzOSolvedRef.current:pzOSolvedRef.current+1;pzStreakAtRef.current=Date.now();setPzOSolvedIds(nids);setPzStreak(nstreak);setPzBest(nbest);setPzXP(nxp);setPzOSolved(nc);PZSTORE.set(PZKEY,JSON.stringify({solved:pzSolvedRef.current,streak:nstreak,streakAt:pzStreakAtRef.current,best:nbest,xp:nxp,online:nc,onlineIds:nids}));bumpDaily('puz');};
   // #341: a finished Stockfish pass is worth keeping. Key on the exact move list plus the movetime budget, store only the engine's own output
   // (white-POV centipawns, the second line, the best move per ply); everything else the review shows is derived from those in pure JS.
-  const evalCacheKey=(plies,fen)=>{let h=5381;const str=plies.map(p=>p.san).join(' ')+'|sf18c'+(fen?'|'+fen:'');   /* #549 item (66): a set-up game's key carries its start, so the same SANs from two positions cannot share evaluations; an ordinary game's key is unchanged */for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return 'g'+h.toString(36)+'-'+plies.length;};
+  const evalCacheKey=evalCacheKeyOf;   /* #549 item (66): a set-up game's key carries its start, so the same SANs from two positions cannot share evaluations; an ordinary game's key is unchanged. #555 B2 (job 51): top-level, so the server review writes under the same key */
   const evalCacheAll=()=>{try{return JSON.parse(localStorage.getItem('ct_evalcache')||'{}')||{};}catch(e){return {};}};
   const evalCacheGet=(k)=>{try{const all=evalCacheAll();const v=all[k];if(!v)return null;v.at=Date.now();try{localStorage.setItem('ct_evalcache',JSON.stringify(all));}catch(e){}return v;}catch(e){return null;}};
   /* #550 item (79) [jobs/precompute-reviews-while-the-app-is-open-2026-09-23, part (2)]: EVERY REVIEW HE RUNS IS KEPT, not the 24 most

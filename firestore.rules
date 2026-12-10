@@ -246,6 +246,25 @@ service cloud.firestore {
       allow read, update, delete: if false;
     }
 
+    // ── reviewJobs/{id}: a server review (#555 B2, jobs/long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-
+    // 2026-11-22; NOT LIVE). Only the Cloud Functions write them (reviewQueue creates one after its Pro, switch and cap checks; reviewRun
+    // writes progress and the result; reviewStop stops one), so the app may only READ its own - the waiting screen's progress and the
+    // finished review. Nobody lists other players' jobs.
+    match /reviewJobs/{id} {
+      allow get: if signedIn() && resource.data.uid == me();
+      allow list: if signedIn() && resource.data.uid == me();
+      allow write: if false;
+    }
+    // ── pushTokens/{uid}: the devices that asked for the "Your review is ready" notification (FCM tokens, at most 10). The player's own
+    // document only; reviewRun reads it with admin rights and drops a token FCM refuses.
+    match /pushTokens/{uid} {
+      allow get: if signedIn() && me() == uid;
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['tokens', 'at'])
+        && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 10;
+      allow delete: if signedIn() && me() == uid;
+    }
+
     // Everything else: denied (rules deny by default; written out so nobody wonders).
     match /{document=**} {
       allow read, write: if false;

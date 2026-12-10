@@ -1,0 +1,149 @@
+'use strict';
+// gates/regress/996-server-review.js - A REVIEW ON THE SERVER IS THE APP'S OWN REVIEW: THE SAME SEARCH, THE SAME NUMBERS, THE SAME GRADES; AND
+// THE SERVER STARTS ONE ONLY FOR PRO, ONLY WHEN SWITCHED ON, WITHIN A DAILY CAP, RESUMES ONE, STOPS ONE AND SAYS WHEN ONE IS READY.
+// TC-R555sr1..sr8.
+//
+// WHY [#555 B2, jobs/long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22; Kunal's card 71, 23 Nov
+// 2026, "build-as-shown", and his word of 23 Nov 7:30pm on stopping]: grading on the server must match the app's ("same engine settings,
+// same classification code - extract and share, do not duplicate"). The server's search pieces and grader are the app's own top-level
+// declarations, written into functions/review-core.gen.js by functions/gen-review-core.js; the engine is the app's own Stockfish file run
+// in Node (functions/sfnode.js); functions/review-run.js is only importGame's ORDER of steps for one engine.
+// WHAT IT READS, all in plain Node (no browser, no network, no Firebase):
+//  sr1 functions/review-core.gen.js is byte for byte what chess.jsx generates today (so a change to the app's review code that is not
+//      carried to the server is a red here, not a silent drift).
+//  sr2 THE MATCH: for each game in the set (DENOMINATOR line), the server's review gives the cache key the app gives and the app's own
+//      engine output, number for number - evW, ev2W, bU, aU - as the app recorded it in gates/fixtures/kunal/kunal-40-evals.json (the
+//      #554 bundle 79c91bc14ef5, pool 3, 64 MB table, Quick). The search is by DEPTH, as the app's is (REV_DCAP 16): with the table
+//      cleared at each group of four (#377) a depth search on one thread is a function of the position alone, so the comparison is
+//      deterministic without a node budget - and a node budget would not be the app's setting. The default set is the three shortest
+//      games (16, 23 and 27 plies; about 50 s); CT_G996_GAMES=<n> takes the n shortest.
+//  sr3 the grades: every move's grade from the server's own entry equals the shared grader's grade of the app's recorded entry, and
+//      each is one of the app's grade names.
+//  sr4 reviewQueue's rules (functions/reviewjob.js with an in-memory store): signed out, switched off, not Pro, an unreadable game and a
+//      game over 400 half-moves are refused with their sentences and queue nothing; Pro by the owner's grant or by an active or trialing
+//      subscription is queued; the eleventh NEW review of a day is refused with the cap's sentence; the same game queued again picks up
+//      its job (no second job, no second count).
+//  sr5 a leg runs a queued job to 'done': its result's entry is the review's, the progress reaches 1, its kept groups are cleared, and
+//      the player's devices are sent "Your review is ready" once; with the switch off a queued job is stopped and nothing is searched.
+//  sr6 reviewStop: only the owner's job; a stop during a leg ends it before its next search, no notification is sent, and the groups it
+//      finished are kept; the same game queued again resumes - the next leg searches only what was not kept and gives the same entry.
+//  sr7 a leg that reaches its time budget queues the next leg with its groups kept; a job past its sixth leg fails.
+//  sr8 functions/index.js exports reviewQueue and reviewStop (callables) and reviewRun (on reviewJobs/{id}, 540 s, 1 GiB, one review at a
+//      time) and its SERVER_REVIEW parameter defaults to 'off'.
+// KNOW ITS LIMIT: the Firestore triggers, FCM delivery and a real deploy are not exercised (nothing is deployed by a build run); how long a
+// review takes on a Cloud Run vCPU is estimated in claude/agents/555-long-reviews-server-cost.md, not measured there.
+const L=require('../lib');
+const fs=require('fs'),path=require('path'),Module=require('module');
+const FN=path.join(__dirname,'..','..','functions');
+const ONLY=process.env.CT_G996_ONLY||'gen,match,rules,legs,index';
+const GEN=require(path.join(FN,'gen-review-core.js'));
+L.run(async()=>{
+ if(ONLY.includes('gen')){
+  const src=fs.readFileSync(process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'),'utf8');
+  let have='';try{have=fs.readFileSync(path.join(FN,'review-core.gen.js'),'utf8');}catch(e){}
+  const want=GEN.generate(src);
+  L.say(have.length>0&&have===want,'TC-R555sr1 functions/review-core.gen.js is what chess.jsx generates today ('+(have.split('\n')[0].match(/md5 (\w+)/)||[])[1]+' vs '+(want.split('\n')[0].match(/md5 (\w+)/)||[])[1]+')');
+ }
+ const C=require(path.join(FN,'review-core.gen.js'));
+ const {openEngine}=require(path.join(FN,'sfnode.js'));
+ const RUN=require(path.join(FN,'review-run.js'));
+ const RJ=require(path.join(FN,'reviewjob.js'));
+ const rec=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','kunal','kunal-40-evals.json'),'utf8'));
+ const PGN=fs.readFileSync(path.join(__dirname,'..','fixtures','kunal','kunal-40.pgn'),'utf8');
+ const games=PGN.split(/(?=\[Event )/).map(s=>s.trim()).filter(s=>/^\[/.test(s));
+ const tag=(g,k)=>{const m=g.match(new RegExp('\\['+k+' "([^"]*)"\\]'));return m?m[1]:null;};
+ const byLen=games.map(g=>({g,link:tag(g,'Link')})).filter(x=>rec.games[x.link]).sort((a,b)=>(+rec.games[a.link].plies)-(+rec.games[b.link].plies));
+ const short=byLen[0];
+ const NAMES=new Set(['Brilliant','Great','Best','Excellent','Good','Book','Inaccuracy','Mistake','Miss','Blunder','Forced']);
+ const gradeOf=(pgn,entry)=>{const st=C.pgnStart(pgn);const res=C.loadSANs(C.parsePGN(pgn),st.game);const out=[];
+   for(let i=0;i<res.plies.length;i++){let g=null;try{g=C.sfGradePly(res.positions[i],res.plies[i].move,entry.evW[i],entry.evW[i+1],entry.ev2W[i],entry.bU[i],entry.aU[i],null,undefined,C.MISSED_BRIL,C.gradeHist(res,entry.evW,entry.bU,i));}catch(e){}out.push((g&&g.cls&&g.cls.label)||'');}return out;};
+ if(ONLY.includes('match')){
+  const n=Math.max(1,+(process.env.CT_G996_GAMES||3));const set=byLen.slice(0,n);
+  L.say(set.length>=1,'TC-R555sr2 DENOMINATOR the match runs over '+set.length+' of the app\'s recorded games ('+set.map(x=>rec.games[x.link].plies+' plies').join(', ')+'), recorded on bundle '+rec.recordedOn.bundleMd5);
+  for(const x of set){const r0=rec.games[x.link];const id=x.link.split('/').pop();
+   const e=await openEngine();const t0=Date.now();let out=null,err=null;try{out=await RUN.runReview(e,x.g,0);}catch(er){err=er;}e.quit();
+   if(!out){L.say(false,'TC-R555sr2 game '+id+' the server review ran',String(err));continue;}
+   const diffs=[];for(const k of ['evW','ev2W','bU','aU']){const a=out.entry[k],b=r0.entry[k];if(!Array.isArray(a)||!Array.isArray(b)||a.length!==b.length){diffs.push(k+' length');continue;}for(let i=0;i<a.length;i++)if(JSON.stringify(a[i])!==JSON.stringify(b[i]))diffs.push(k+'['+i+'] '+a[i]+' vs '+b[i]);}
+   L.say(out.key===r0.key,'TC-R555sr2 game '+id+' the server writes under the app\'s own cache key ('+out.key+' vs '+r0.key+')');
+   L.say(diffs.length===0&&out.entry.evW.length===(+r0.plies)+1,'TC-R555sr2 game '+id+' ('+out.plies+' plies, '+Math.round((Date.now()-t0)/1000)+' s) the server\'s engine output is the app\'s, number for number: '+diffs.length+' differences in evW, ev2W, bU, aU',diffs.slice(0,8));
+   const gs=out.grades,ga=gradeOf(x.g,r0.entry);
+   L.say(gs.length===ga.length&&gs.every((v,i)=>v===ga[i])&&gs.every(v=>NAMES.has(v)),'TC-R555sr3 game '+id+' every move\'s grade from the server\'s entry is the grade of the app\'s ('+gs.filter((v,i)=>v===ga[i]).length+' of '+ga.length+' agree): '+JSON.stringify(out.counts));
+  }
+ }
+ // an in-memory store for reviewjob.js
+ const mkStore=()=>{const S={jobs:new Map(),lim:new Map(),grants:{},subs:{},pushes:[],writes:0,watchers:new Map(),n:0};
+  S.grant=async(u)=>S.grants[u]||null;S.subs=async(u)=>S.subs_[u]||[];S.subs_={};
+  S.underLimit=async(k,max)=>{const v=S.lim.get(k)||0;if(v>=max)return false;S.lim.set(k,v+1);return true;};
+  S.findJob=async(u,key)=>{for(const [id,d] of S.jobs)if(d.uid===u&&d.key===key)return {id,data:d};return null;};
+  S.addJob=async(d)=>{const id='job'+(++S.n);S.jobs.set(id,JSON.parse(JSON.stringify(d)));return id;};
+  S.getJob=async(id)=>S.jobs.has(id)?JSON.parse(JSON.stringify(S.jobs.get(id))):null;
+  S.setJob=async(id,p)=>{S.writes++;const d=S.jobs.get(id);for(const [k,v] of Object.entries(p)){if(k.startsWith('part.')){d.part=d.part||{};d.part[k.slice(5)]=v;}else d[k]=v;}for(const f of (S.watchers.get(id)||[]))f(JSON.parse(JSON.stringify(d)));};
+  S.watchJob=(id,f)=>{const a=S.watchers.get(id)||[];a.push(f);S.watchers.set(id,a);return ()=>{S.watchers.set(id,(S.watchers.get(id)||[]).filter(x=>x!==f));};};
+  S.push=async(u,m)=>{S.pushes.push({u,m});};return S;};
+ const PRO={uid:'pro-1'};
+ if(ONLY.includes('rules')){
+  const S=mkStore();S.grants['pro-1']={pro:true};S.subs_['sub-1']=[{status:'active'}];S.subs_['trial-1']=[{status:'trialing'}];S.subs_['gone-1']=[{status:'canceled'}];
+  const q=async(auth,data,on)=>{try{return {r:await RJ.queue(S,auth,data,on===undefined?'on':on,()=>1)};}catch(e){return {e};}};
+  const G={pgn:short.g,lv:0};
+  const a1=await q(null,G),a2=await q(PRO,G,'off'),a2b=await q(PRO,G,''),a3=await q({uid:'gone-1'},G),a4=await q(PRO,{pgn:'no moves in this one',lv:0}),a5=await q(PRO,{pgn:longGame(),lv:0});
+  L.say(a1.e&&a1.e.code==='unauthenticated','TC-R555sr4 signed out: refused (unauthenticated)',a1.e);
+  L.say(a2.e&&a2.e.code==='failed-precondition'&&/not switched on yet/.test(a2.e.message)&&a2b.e&&a2b.e.code==='failed-precondition','TC-R555sr4 switched off (SERVER_REVIEW \'off\', or unset): refused with "'+(a2.e&&a2.e.message)+'"');
+  L.say(a3.e&&a3.e.code==='permission-denied'&&/part of Pro/.test(a3.e.message),'TC-R555sr4 not Pro (a cancelled subscription): refused with "'+(a3.e&&a3.e.message)+'"');
+  L.say(a4.e&&a4.e.code==='invalid-argument'&&a5.e&&a5.e.code==='invalid-argument'&&/too long/.test(a5.e.message),'TC-R555sr4 an unreadable game and a game over 400 half-moves are refused with a sentence ('+(a4.e&&a4.e.message)+' / '+(a5.e&&a5.e.message)+')');
+  L.say(S.jobs.size===0,'TC-R555sr4 none of the refused calls queued anything ('+S.jobs.size+' jobs)');
+  const b1=await q(PRO,G),b2=await q({uid:'sub-1'},G),b3=await q({uid:'trial-1'},G);
+  L.say(b1.r&&b1.r.jobId&&b2.r&&b2.r.jobId&&b3.r&&b3.r.jobId&&S.jobs.size===3&&S.jobs.get(b1.r.jobId).status==='queued'&&S.jobs.get(b1.r.jobId).key===rec.games[short.link].key,
+    'TC-R555sr4 Pro by the owner\'s grant, an active and a trialing subscription: each queued, with the app\'s cache key ('+S.jobs.size+' jobs)');
+  const again=await q(PRO,G);
+  L.say(again.r&&again.r.jobId===b1.r.jobId&&again.r.resumed===true&&S.jobs.size===3&&S.lim.get('pro-1_review')===1,'TC-R555sr4 the same game queued again picks up its job (no second job, the day\'s count still '+S.lim.get('pro-1_review')+')');
+  let k=1,cap=null;for(let i=0;i<12&&!cap;i++){const x=await q(PRO,{pgn:'1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. '+['h3','a3','b3','c3','d3','g3','h4','a4','b4','c4','d4','g4'][i]+' h6',lv:0});if(x.r)k++;else cap=x.e;}
+  L.say(k===RJ.REVIEW_PER_DAY&&cap&&cap.code==='resource-exhausted'&&/enough server reviews for today/.test(cap.message),'TC-R555sr4 '+k+' new reviews in a day are queued and the next is refused: "'+(cap&&cap.message)+'"');
+ }
+ if(ONLY.includes('legs')){
+  const r0=rec.games[short.link];
+  let gos=0;const counted=async()=>{const e=await openEngine();const send=e.send.bind(e);e.send=(c)=>{if(/^go\b/.test(c))gos++;return send(c);};return e;};
+  let gosFull=null;
+  // sr5 a whole leg
+  {const S=mkStore();S.grants['pro-1']={pro:true};const {jobId}=await RJ.queue(S,PRO,{pgn:short.g,lv:0,title:'vs Example'},'on',()=>1);
+   gos=0;const res=await RJ.runLeg(S,jobId,counted,()=>Date.now(),'on');gosFull=gos;const d=S.jobs.get(jobId);
+   const same=!!(d.result&&['evW','ev2W','bU','aU'].every(k=>JSON.stringify(d.result.entry[k])===JSON.stringify(r0.entry[k])));
+   L.say(res==='done'&&d.status==='done'&&d.progress===1&&same&&Object.keys(d.part||{}).length===0,'TC-R555sr5 a leg runs the queued job to done ('+res+'), progress 1, its entry the app\'s numbers ('+same+'), kept groups cleared');
+   L.say(S.pushes.length===1&&S.pushes[0].u==='pro-1'&&S.pushes[0].m.title==='Your review is ready'&&S.pushes[0].m.jobId===jobId,'TC-R555sr5 and the player\'s devices are sent "Your review is ready" once',S.pushes);
+   const S2=mkStore();S2.grants['pro-1']={pro:true};const q2=await RJ.queue(S2,PRO,{pgn:short.g,lv:0},'on',()=>1);let opened=0;
+   const r2=await RJ.runLeg(S2,q2.jobId,()=>{opened++;return openEngine();},()=>Date.now(),'off');
+   L.say(r2==='stopped'&&S2.jobs.get(q2.jobId).status==='stopped'&&opened===0&&S2.pushes.length===0,'TC-R555sr5 switched off, a queued job is stopped and no engine is opened ('+r2+', '+opened+' engines)');}
+  // sr6 stop and resume
+  {const S=mkStore();S.grants['pro-1']={pro:true};const {jobId}=await RJ.queue(S,PRO,{pgn:short.g,lv:0},'on',()=>1);
+   const s0=await (async()=>{try{await RJ.stop(S,{uid:'someone-else'},{jobId},()=>1);return null;}catch(e){return e;}})();
+   L.say(s0&&s0.code==='not-found'&&S.jobs.get(jobId).status==='queued','TC-R555sr6 another account cannot stop the job ('+(s0&&s0.code)+')');
+   let groups=0;gos=0;
+   const origSet=S.setJob;S.setJob=async(id,p)=>{await origSet(id,p);if(Object.keys(p).some(k=>k.startsWith('part.'))&&++groups===2)await RJ.stop(S,PRO,{jobId:id},()=>2);};
+   const res=await RJ.runLeg(S,jobId,counted,()=>Date.now(),'on');S.setJob=origSet;const d=S.jobs.get(jobId);const kept=Object.keys(d.part||{}).length;const gos1=gos;
+   L.say(res==='stopped'&&d.status==='stopped'&&!d.result&&S.pushes.length===0&&kept===8&&gos1===8,'TC-R555sr6 a stop after two groups ends the leg before its next search ('+res+', '+gos1+' searches), no notification, the '+kept+' positions it finished kept');
+   const q2=await RJ.queue(S,PRO,{pgn:short.g,lv:0},'on',()=>3);gos=0;
+   const res2=await RJ.runLeg(S,jobId,counted,()=>Date.now(),'on');const d2=S.jobs.get(jobId);
+   const same=!!(d2.result&&['evW','ev2W','bU','aU'].every(k=>JSON.stringify(d2.result.entry[k])===JSON.stringify(r0.entry[k])));
+   const N1=(+r0.plies)+1;
+   L.say(q2.jobId===jobId&&q2.resumed&&res2==='done'&&same&&S.pushes.length===1,'TC-R555sr6 queued again it resumes the same job and finishes with the app\'s numbers ('+res2+', same '+same+')');
+   L.say(gosFull!==null&&gos===gosFull-8,'TC-R555sr6 and the resumed leg searched only what was not kept: '+gos+' searches where a whole review makes '+gosFull+', with 8 of its '+N1+' positions kept');}
+  // sr7 legs
+  {const S=mkStore();S.grants['pro-1']={pro:true};const {jobId}=await RJ.queue(S,PRO,{pgn:short.g,lv:0},'on',()=>1);
+   let t=0;const clock=()=>(t+=RJ.LEG_BUDGET_MS/6);
+   const res=await RJ.runLeg(S,jobId,()=>openEngine(),clock,'on');const d=S.jobs.get(jobId);
+   L.say(res==='next-leg'&&d.status==='queued'&&Object.keys(d.part||{}).length>0&&d.leg===1,'TC-R555sr7 a leg at its time budget queues the next leg with its groups kept ('+res+', '+Object.keys(d.part||{}).length+' kept, leg '+d.leg+')');
+   S.jobs.get(jobId).leg=RJ.LEG_MAX;const r2=await RJ.runLeg(S,jobId,()=>openEngine(),()=>Date.now(),'on');
+   L.say(r2==='failed'&&S.jobs.get(jobId).status==='failed'&&S.jobs.get(jobId).error==='too-long','TC-R555sr7 a job past its '+RJ.LEG_MAX+'th leg fails ('+r2+')');}
+ }
+ if(ONLY.includes('index')){
+  const orig=Module._load;const defs={};
+  Module._load=function(r,...a){if(r.startsWith('firebase-functions'))return {onRequest:(o,f)=>f,onCall:(o,f)=>({opts:o,fn:f}),onDocumentWritten:(o,f)=>({opts:o,fn:f,trigger:'written'}),
+    HttpsError:class extends Error{constructor(c,m){super(m);this.code=c;}},defineSecret:()=>({value:()=>'test-key'}),defineString:(n,o)=>{defs[n]=o;return {value:()=>(o&&o.default)};},info(){},warn(){},error(){}};
+    if(r==='firebase-admin')return {apps:[],initializeApp(){}};return orig.call(this,r,...a);};
+  let ex=null;try{const p=path.join(FN,'index.js');delete require.cache[require.resolve(p)];ex=require(p);}catch(e){L.note('functions/index.js did not load: '+e.message);}finally{Module._load=orig;}
+  const rr=ex&&ex.reviewRun,o=(rr&&rr.opts)||{};
+  L.say(!!(ex&&ex.reviewQueue&&ex.reviewQueue.fn&&ex.reviewStop&&ex.reviewStop.fn&&rr&&rr.trigger==='written'),'TC-R555sr8 functions/index.js exports reviewQueue and reviewStop (callables) and reviewRun (on a job document\'s write)',ex&&Object.keys(ex));
+  L.say(o.document==='reviewJobs/{id}'&&o.timeoutSeconds===540&&o.memory==='1GiB'&&o.concurrency===1&&o.region==='us-central1','TC-R555sr8 reviewRun runs on reviewJobs/{id}, 540 s, 1 GiB, one review at a time, us-central1',o);
+  L.say(!!defs.SERVER_REVIEW&&defs.SERVER_REVIEW.default==='off'&&!RJ.serverOn(defs.SERVER_REVIEW.default),'TC-R555sr8 the SERVER_REVIEW parameter defaults to \'off\', and off means off',defs.SERVER_REVIEW);
+ }
+},'996-server-review');
+function longGame(){const m=[];for(let i=0;i<101;i++)m.push((i*2+1)+'. Nf3 Nf6 '+(i*2+2)+'. Ng1 Ng8');return m.join(' ');}
