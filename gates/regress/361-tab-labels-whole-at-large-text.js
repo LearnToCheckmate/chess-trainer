@@ -1,6 +1,6 @@
 'use strict';
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3'; nothing here reads the engine - only the tab bar's labels on Discover.
-// gates/regress/995-tab-labels-whole-at-large-text.js (placeholder number; the lead numbers it) - AT VERY LARGE TEXT THE TAB LABELS STOP AT 16
+// gates/regress/361-tab-labels-whole-at-large-text.js (placeholder number; the lead numbers it) - AT VERY LARGE TEXT THE TAB LABELS STOP AT 16
 // POINTS AND SHOW WHOLE WORDS; AT NORMAL TEXT NOTHING CHANGES. TC-R555tl1..tl4.
 // WHY [#555 B2, item 1 of jobs/antagonist-b-554-p2-set-larger-text-landscape-insets-taps-and-the-result-badge-2026-12-08; his q32 B, 12:08pm EST
 // Thu 10 Dec 2026]: at 175% and 200% text the five labels (Home, Discover, Puzzles, Review, Play) grew past their tabs and were cut with an
@@ -32,4 +32,4 @@ L.run(async()=>{
     L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,T+'zero app errors',b.errs.slice(0,2));
     await b.close();
   }
-},'995-tab-labels-whole-at-large-text');
+},'361-tab-labels-whole-at-large-text');

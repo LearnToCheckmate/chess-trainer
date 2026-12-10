@@ -1,6 +1,6 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: the one launch passes ct_pool '3'; nothing here reads an engine number.
-// gates/regress/996-gallery-new-look-cards-walk-to-their-end.js (placeholder number; the lead numbers it) - THE SEVEN GALLERY CARDS #555 ADDED
+// gates/regress/362-gallery-new-look-cards-walk-to-their-end.js (placeholder number; the lead numbers it) - THE SEVEN GALLERY CARDS #555 ADDED
 // (10 BRD .. 16 LNG) PLAY EVERY CHECK, CAPTIONED, OVER THE SCREEN EACH CHECK NAMES, AND PLAY ALL WALKS THEM TO RECORDING COMPLETE. TC-GL-030..034.
 //
 // WHY [#555 B2; jobs/preview-gallery-cards-for-every-look-batch-15-left-waiting-on-him-2026-12-04 (job 54) and jobs/load-the-550-phone-checks-into-
@@ -128,4 +128,4 @@ L.run(async()=>{
   L.say(done&&JSON.stringify(order)===JSON.stringify(CARDS.map(c=>c.id)),T+'TC-GL-033 Play all reaches RECORDING COMPLETE having walked the seven cards in order ('+order.join(',')+'; '+Math.round((Date.now()-t0)/1000)+' s)',{done,order});
   L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,T+'TC-GL-034 zero app errors across the walk',b.errs.slice(0,3));
   await b.close();
-},'996-gallery-new-look-cards-walk-to-their-end');
+},'362-gallery-new-look-cards-walk-to-their-end');

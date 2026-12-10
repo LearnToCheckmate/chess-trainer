@@ -1,6 +1,6 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; the Skills counts come from the board (gameSkills), not the engine.
-// gates/regress/994-summary-skill-cells-44.js (placeholder number; the lead numbers it) - EVERY SKILL CELL ON THE REVIEW SUMMARY IS A FULL 44-POINT TAP.
+// gates/regress/360-summary-skill-cells-44.js (placeholder number; the lead numbers it) - EVERY SKILL CELL ON THE REVIEW SUMMARY IS A FULL 44-POINT TAP.
 // TC-R555sk1..sk3.
 // WHY [#555 B2, item 4 of jobs/antagonist-b-554-p2-set-larger-text-landscape-insets-taps-and-the-result-badge-2026-12-08; his q31 A, 12:07pm EST
 // Thu 10 Dec 2026]: the Skills table's number cells (one per side per row; a number with a move behind it jumps there) were drawn about 26 tall.
@@ -26,4 +26,4 @@ L.run(async()=>{
     L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,T+'zero app errors',b.errs.slice(0,2));
     await b.close();
   }
-},'994-summary-skill-cells-44');
+},'360-summary-skill-cells-44');

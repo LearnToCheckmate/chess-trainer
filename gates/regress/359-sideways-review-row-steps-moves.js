@@ -1,6 +1,6 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; nothing here reads an engine number, only the row's buttons.
-// gates/regress/993-sideways-review-row-steps-moves.js (placeholder number; the lead numbers it) - SIDEWAYS, GAME REVIEW'S BUTTON ROW STEPS ONE
+// gates/regress/359-sideways-review-row-steps-moves.js (placeholder number; the lead numbers it) - SIDEWAYS, GAME REVIEW'S BUTTON ROW STEPS ONE
 // MOVE EACH WAY; AUTO-PLAY IS IN THE ... SHEET, AS IT IS UPRIGHT. TC-R555sw1..sw5.
 // WHY [#555 B2, item 3 of jobs/antagonist-b-554-p2-set-larger-text-landscape-insets-taps-and-the-result-badge-2026-12-08; his q30 A, 12:06pm EST
 // Thu 10 Dec 2026]: the sideways row held First, Auto-play, Last and the key-moment star - no way to step one move. It now holds First, Previous
@@ -44,4 +44,4 @@ L.run(async()=>{
     L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,T+'zero app errors',b.errs.slice(0,2));
     await b.close();
   }
-},'993-sideways-review-row-steps-moves');
+},'359-sideways-review-row-steps-moves');
