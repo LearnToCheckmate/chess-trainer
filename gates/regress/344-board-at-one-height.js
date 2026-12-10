@@ -30,6 +30,10 @@
 // CONTROL-RECORD: 9cc09842 2026-12-10 total=33 red=2 scope=trial:590d5acb811c how=#555 B2, the pairs break 555-q21-room-stays-open-with-the-graph-off (_revSlotOff never true), CT_G990_ONLY=q19,q21 - TC-R555q21a red at kunal761 and 390x844 (the room 59.5/60, the strip 65.5/66 under the top row)
 const L=require('../lib');const R=require('../drive/review'),P=require('../drive/play'),Z=require('../drive/puzzles'),D=require('../drive/lesson');
 const LY=require('../drive/layout');
+// ONE ANALYSIS OF THE REFERENCE GAME [#555 B2, jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18, part 2]: each review
+// state imports and analyses the Opera Game in its own launch; this gate reads the screens' layout, not the analysis, so it takes drive/review's
+// shared analysis (the app's own cache path, the one a player takes on reopening a game). Every state and every assertion is unchanged.
+R.shareAnalysis();
 const GEOS=(process.env.CT_G990_GEOS||'kunal761,390,se').split(',');
 const ONLY=(process.env.CT_G990_ONLY||'').split(',').filter(Boolean);
 const TARGET=226;
