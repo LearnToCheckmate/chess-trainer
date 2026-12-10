@@ -29,3 +29,14 @@ To deploy (Kunal, after his OK on cost and cap):
 5. Notifications: a Web Push certificate (VAPID key) from the Firebase console's Cloud Messaging page goes into index.html's
    `CT_VAPID_KEY`; the app asks for permission only when the player picks the server review.
 6. In the app, the server choice shows only with the switch on (chess.jsx `SRV_REVIEW_DEFAULT`, false) and for Pro.
+7. **Before switching it on, in the Google Cloud console (his q35 A, 12:55pm EST Thu 10 Dec 2026 - Kunal does these himself after the landing):**
+   - **A budget alert of $10 a month:** Billing > Budgets & alerts > Create budget, scoped to this project, amount $10 per month, with the
+     default alerts at 50%, 90% and 100% emailed to him. A budget alert warns; it does not stop spending (the caps below and `maxInstances`
+     do that).
+   - **A Firestore TTL policy on `reviewJobs`, field `expireAt`:** Firestore > Time-to-live > Create policy, collection group `reviewJobs`,
+     timestamp field `expireAt`. `functions/reviewjob.js` sets `expireAt` to the job's last change + 30 days (`JOB_TTL_MS`) when it
+     finishes, is stopped or fails, and clears it (null) when a job is queued again, so a running review is never deleted. Firestore
+     deletes an expired document within about a day of `expireAt`; jobs written before the policy are covered as soon as they finish.
+8. The caps, built (his q33 A): 10 server reviews started per account a day (`REVIEW_PER_DAY`), at most 3 of them at Deepest
+   (`REVIEW_DEEPEST_PER_DAY`, its own counter `<uid>_review_deepest` in `_limits`; a refused Deepest costs none of the ten); at most 6 legs
+   of 8 minutes per review; games over 400 half-moves refused; `maxInstances: 10` on `reviewRun`. Gate 356 TC-R555sr4, sr10 and sr11.

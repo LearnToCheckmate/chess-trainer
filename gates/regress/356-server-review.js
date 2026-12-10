@@ -1,7 +1,7 @@
 'use strict';
 // gates/regress/356-server-review.js - A REVIEW ON THE SERVER IS THE APP'S OWN REVIEW: THE SAME SEARCH, THE SAME NUMBERS, THE SAME GRADES; AND
 // THE SERVER STARTS ONE ONLY FOR PRO, ONLY WHEN SWITCHED ON, WITHIN A DAILY CAP, RESUMES ONE, STOPS ONE AND SAYS WHEN ONE IS READY.
-// TC-R555sr1..sr9.
+// TC-R555sr1..sr11 (sr10 the Deepest counter, his q33 A; sr11 the TTL field expireAt, his q35 A).
 //
 // WHY [#555 B2, jobs/long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22; Kunal's card 71, 23 Nov
 // 2026, "build-as-shown", and his word of 23 Nov 7:30pm on stopping]: grading on the server must match the app's ("same engine settings,
@@ -112,6 +112,12 @@ L.run(async()=>{
    const m=(r)=>JSON.stringify((S9.jobs.get(r.jobId)||{}).meta);
    L.say(m(ok9)==='{"userColor":"b","acctId":"li:kunalchess","key":"li:1700000000000:Morphy:kunalchess"}'&&m(bad9)==='{"userColor":null,"acctId":null,"key":null}'&&m(none9)==='{"userColor":null,"acctId":null,"key":null}'&&S9.jobs.size===3,
     'TC-R555sr9 the job document keeps the app\'s colour, account and game key ('+m(ok9)+'); anything else is kept as null ('+m(bad9)+'), and none sent still queues ('+S9.jobs.size+' jobs)');}
+  // TC-R555sr10 [#555 B2, his q33 A, 12:55pm EST Thu 10 Dec 2026]: of the ten a day, at most three at Deepest (lv 3), on a counter of its own;
+  // a refused Deepest costs none of the ten, and a Deeper still queues after it
+  {const S10=mkStore();S10.grants['pro-1']={pro:true};const op=['e4 e5','d4 d5','c4 c5','Nf3 Nf6','g3 g6'];const q10=async(i,lv)=>{try{return {r:await RJ.queue(S10,PRO,{pgn:'[White "A"]\n[Black "B"]\n\n1. '+op[i]+' *',lv},'on',()=>1)};}catch(e){return {e};}};
+   const d3=[];for(let i=0;i<3;i++)d3.push(await q10(i,3));const d4=await q10(3,3);const dd=await q10(4,2);
+   L.say(RJ.REVIEW_DEEPEST_PER_DAY===3&&d3.every(x=>x.r&&x.r.jobId)&&d4.e&&d4.e.code==='resource-exhausted'&&/Deepest/.test(d4.e.message)&&S10.lim.get('pro-1_review_deepest')===3&&S10.lim.get('pro-1_review')===4&&dd.r&&dd.r.jobId&&S10.jobs.size===4,
+    'TC-R555sr10 three Deepest reviews a day are queued and the fourth is refused: "'+(d4.e&&d4.e.message)+'"; the refused one costs none of the ten (day count '+S10.lim.get('pro-1_review')+' after 4 queued) and a Deeper still queues',{deepest:S10.lim.get('pro-1_review_deepest'),day:S10.lim.get('pro-1_review'),jobs:S10.jobs.size});}
   L.say(k===RJ.REVIEW_PER_DAY&&cap&&cap.code==='resource-exhausted'&&/enough server reviews for today/.test(cap.message),'TC-R555sr4 '+k+' new reviews in a day are queued and the next is refused: "'+(cap&&cap.message)+'"');
  }
  if(ONLY.includes('legs')){
@@ -123,10 +129,15 @@ L.run(async()=>{
    gos=0;const res=await RJ.runLeg(S,jobId,counted,()=>Date.now(),'on');gosFull=gos;const d=S.jobs.get(jobId);
    const same=!!(d.result&&['evW','ev2W','bU','aU'].every(k=>JSON.stringify(d.result.entry[k])===JSON.stringify(r0.entry[k])));
    L.say(res==='done'&&d.status==='done'&&d.progress===1&&same&&Object.keys(d.part||{}).length===0,'TC-R555sr5 a leg runs the queued job to done ('+res+'), progress 1, its entry the app\'s numbers ('+same+'), kept groups cleared');
+   const exOk=(x)=>x&&x.expireAt instanceof Date&&x.expireAt.getTime()===x.updatedAt+RJ.JOB_TTL_MS&&RJ.JOB_TTL_MS===30*86400000;
+   const exDone=exOk(d);
    L.say(S.pushes.length===1&&S.pushes[0].u==='pro-1'&&S.pushes[0].m.title==='Your review is ready'&&S.pushes[0].m.jobId===jobId,'TC-R555sr5 and the player\'s devices are sent "Your review is ready" once',S.pushes);
    const S2=mkStore();S2.grants['pro-1']={pro:true};const q2=await RJ.queue(S2,PRO,{pgn:short.g,lv:0},'on',()=>1);let opened=0;
    const r2=await RJ.runLeg(S2,q2.jobId,()=>{opened++;return openEngine();},()=>Date.now(),'off');
-   L.say(r2==='stopped'&&S2.jobs.get(q2.jobId).status==='stopped'&&opened===0&&S2.pushes.length===0,'TC-R555sr5 switched off, a queued job is stopped and no engine is opened ('+r2+', '+opened+' engines)');}
+   L.say(r2==='stopped'&&S2.jobs.get(q2.jobId).status==='stopped'&&opened===0&&S2.pushes.length===0,'TC-R555sr5 switched off, a queued job is stopped and no engine is opened ('+r2+', '+opened+' engines)');
+   // TC-R555sr11 [#555 B2, his q35 A]: the Firestore TTL policy on reviewJobs deletes by expireAt, so a finished or stopped job carries it as a Timestamp
+   // (a Date, which the Admin SDK stores as one) set to its last change + 30 days
+   L.say(exDone&&exOk(S2.jobs.get(q2.jobId)),'TC-R555sr11 a finished job and a stopped one carry expireAt, a date 30 days after their last change (done: '+(d.expireAt&&d.expireAt.toISOString?d.expireAt.toISOString():d.expireAt)+')',{done:d.expireAt,stopped:S2.jobs.get(q2.jobId).expireAt});}
   // sr6 stop and resume
   {const S=mkStore();S.grants['pro-1']={pro:true};const {jobId}=await RJ.queue(S,PRO,{pgn:short.g,lv:0},'on',()=>1);
    const s0=await (async()=>{try{await RJ.stop(S,{uid:'someone-else'},{jobId},()=>1);return null;}catch(e){return e;}})();
@@ -135,11 +146,13 @@ L.run(async()=>{
    const origSet=S.setJob;S.setJob=async(id,p)=>{await origSet(id,p);if(Object.keys(p).some(k=>k.startsWith('part.'))&&++groups===2)await RJ.stop(S,PRO,{jobId:id},()=>2);};
    const res=await RJ.runLeg(S,jobId,counted,()=>Date.now(),'on');S.setJob=origSet;const d=S.jobs.get(jobId);const kept=Object.keys(d.part||{}).length;const gos1=gos;
    L.say(res==='stopped'&&d.status==='stopped'&&!d.result&&S.pushes.length===0&&kept===8&&gos1===8,'TC-R555sr6 a stop after two groups ends the leg before its next search ('+res+', '+gos1+' searches), no notification, the '+kept+' positions it finished kept');
-   const q2=await RJ.queue(S,PRO,{pgn:short.g,lv:0},'on',()=>3);gos=0;
+   const exStop=S.jobs.get(jobId).expireAt instanceof Date;
+   const q2=await RJ.queue(S,PRO,{pgn:short.g,lv:0},'on',()=>3);gos=0;const exRe=S.jobs.get(jobId).expireAt;
    const res2=await RJ.runLeg(S,jobId,counted,()=>Date.now(),'on');const d2=S.jobs.get(jobId);
    const same=!!(d2.result&&['evW','ev2W','bU','aU'].every(k=>JSON.stringify(d2.result.entry[k])===JSON.stringify(r0.entry[k])));
    const N1=(+r0.plies)+1;
    L.say(q2.jobId===jobId&&q2.resumed&&res2==='done'&&same&&S.pushes.length===1,'TC-R555sr6 queued again it resumes the same job and finishes with the app\'s numbers ('+res2+', same '+same+')');
+   L.say(exStop&&exRe===null,'TC-R555sr11 a job stopped by its player carries expireAt, and queued again it is cleared (null) so the policy cannot delete a running review',{exStop,exRe});
    L.say(gosFull!==null&&gos===gosFull-8,'TC-R555sr6 and the resumed leg searched only what was not kept: '+gos+' searches where a whole review makes '+gosFull+', with 8 of its '+N1+' positions kept');}
   // sr7 legs
   {const S=mkStore();S.grants['pro-1']={pro:true};const {jobId}=await RJ.queue(S,PRO,{pgn:short.g,lv:0},'on',()=>1);

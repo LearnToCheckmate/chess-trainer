@@ -90,12 +90,21 @@ Pro is $0.99 a month or $9.99 a year (the app's own price strings).
 
 1. **10 server reviews started per account per day.** This is built as `REVIEW_PER_DAY` in `functions/reviewjob.js`. Sending the
    same game again resumes its job and is not counted twice. Worst case: about $0.27 per account per day, $0.10 for median games.
-2. **Optional, recommended:** at most **3 of those at Deepest**. This is not built yet; it is one more counter key.
+2. **At most 3 of those at Deepest.** BUILT at #555 on his q33 A (12:55pm EST Thu 10 Dec 2026: 10 a day, at most 3 at Deepest): `REVIEW_DEEPEST_PER_DAY`
+   in `functions/reviewjob.js`, one more counter key (`<uid>_review_deepest`), refused with a sentence when used up (gate 356 TC-R555sr10).
 3. **Per review:** at most 6 legs of 8 minutes (48 minutes of search, $0.077). A game over 400 half-moves is refused and points
    back to "Review here". Both are built.
 4. **Project-wide:** `maxInstances: 10` on `reviewRun` (built). This caps the spend rate at about 10 × $0.0000865/s, which is at
    most about $75 a day even if every instance ran flat out all day. **Set a billing budget alert** in Google Cloud (for example
    $10 a month) before switching it on.
+
+## Answered (12:55pm EST Thu 10 Dec 2026)
+
+- q33 A: the cap is 10 a day with at most 3 at Deepest - built (above). q35 A: after the landing he sets, himself, a **$10 a month Google
+  Cloud budget alert** and a **Firestore TTL policy on `reviewJobs` deleting finished jobs 30 days after their last change**; the job documents
+  carry the field the policy needs, `expireAt` (last change + 30 days, set on finish, stop or failure, cleared when queued again; gate 356
+  TC-R555sr11). The steps are in `functions/README.md` ("Server reviews", step 7). Stored jobs then cost at most 30 days of storage.
+  Server reviews stay switched off.
 
 ## What Kunal is asked
 

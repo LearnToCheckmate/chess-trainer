@@ -12,6 +12,8 @@
 // call: off, nothing is queued and nothing runs) and he has agreed the costs and the cap (claude/agents/555-long-reviews-server-cost.md).
 //
 // THE JOB DOCUMENT, reviewJobs/{id}: {uid, pgn, lv, key, title, meta: {userColor, acctId, key}, status, progress, part, leg, createdAt, updatedAt, result?, error?}
+//   expireAt: set on finish, stop or failure to that change + 30 days (JOB_TTL_MS), the Firestore TTL policy's field (his q35 A); null again
+//             when a stopped or failed job is queued again
 //   status: 'queued' (waiting for a run, or for the next leg of one), 'running', 'done', 'stopped', 'failed'.
 //   part:   the groups of positions already searched ({index: result}), kept as they finish - a run that ends (its time limit, a crash,
 //           a stop) leaves them, and the next leg, or the same game queued again, reads them back instead of searching them again.
@@ -19,13 +21,18 @@
 "use strict";
 const RUN = require("./review-run.js");
 
-const REVIEW_PER_DAY = 10;            // server reviews one account may START a day (proposed; Kunal agrees the cap before it goes live)
+const REVIEW_PER_DAY = 10;            // server reviews one account may START a day (his q33 A, 12:55pm EST Thu 10 Dec 2026)
+const REVIEW_DEEPEST_PER_DAY = 3;     // of those, at most three at Deepest (lv 3) - his q33 A; its own counter key beside the daily one
+const JOB_TTL_MS = 30 * 86400000;     // a finished, stopped or failed job carries expireAt = its last change + 30 days, the field the Firestore TTL policy
+                                      // on reviewJobs deletes by (his q35 A; he sets the policy himself after the landing - functions/README.md)
 const REVIEW_MAX_PGN = 20000;         // characters of PGN accepted
 const REVIEW_MAX_PLIES = 400;         // half-moves reviewed (a 200-move game); longer games are refused with a sentence
 const LEG_BUDGET_MS = 480000;         // a leg stops starting new searches after 8 minutes, under the function's 540 s, and queues the next leg
 const LEG_MAX = 6;                    // at most six legs (48 minutes of searching) for one review, so a stuck game cannot run for ever
 const PROGRESS_EVERY = 0.04;          // progress rides on a group's write when it has moved 4 per cent (every write is a Firestore write and wakes reviewRun once)
 
+// the TTL field: a Date, which the Admin SDK stores as a Firestore Timestamp (a TTL policy reads only a Timestamp)
+const expireAt = (ms) => new Date(ms + JOB_TTL_MS);
 const flat = (s, n) => String(s == null ? "" : s).replace(/\r/g, "").slice(0, n);
 
 // is the server review switched on? (the SERVER_REVIEW parameter; anything but 'on' is off)
@@ -70,10 +77,12 @@ async function queue(store, auth, data, on, now) {
   const old = await store.findJob(auth.uid, a.key);
   if (old && old.data && old.data.status !== "done") {
     if (old.data.status === "queued" || old.data.status === "running") return {jobId: old.id, resumed: true};
-    await store.setJob(old.id, {status: "queued", leg: 0, error: null, updatedAt: now()});
+    await store.setJob(old.id, {status: "queued", leg: 0, error: null, expireAt: null, updatedAt: now()});
     return {jobId: old.id, resumed: true};
   }
   if (old && old.data && old.data.status === "done") return {jobId: old.id, resumed: true, done: true};
+  // #555 B2, his q33 A: a Deepest review also counts against its own three a day, asked first so a refused Deepest costs none of the ten
+  if (a.lv === 3 && !(await store.underLimit(auth.uid + "_review_deepest", REVIEW_DEEPEST_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough Deepest reviews on the server for today (3 a day). Pick Deeper, review it here, or try again tomorrow."};
   if (!(await store.underLimit(auth.uid + "_review", REVIEW_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough server reviews for today. Review it here, or try again tomorrow."};
   const id = await store.addJob({uid: auth.uid, pgn: a.pgn, lv: a.lv, key: a.key, plies: a.plies, title: a.title, meta: a.meta, status: "queued", progress: 0, part: {}, leg: 0, createdAt: now(), updatedAt: now()});
   return {jobId: id, resumed: false};
@@ -85,7 +94,7 @@ async function stop(store, auth, data, now) {
   const id = String((data && data.jobId) || "");
   const j = id ? await store.getJob(id) : null;
   if (!j || j.uid !== auth.uid) throw {code: "not-found", message: "That review is not running."};
-  if (j.status === "queued" || j.status === "running") await store.setJob(id, {status: "stopped", updatedAt: now()});
+  if (j.status === "queued" || j.status === "running") { const t = now(); await store.setJob(id, {status: "stopped", updatedAt: t, expireAt: expireAt(t)}); }
   return {ok: true};
 }
 
@@ -94,8 +103,8 @@ async function stop(store, auth, data, now) {
 async function runLeg(store, id, openEngine, clock, on) {
   const j = await store.getJob(id);
   if (!j || j.status !== "queued") return "skipped";
-  if (!serverOn(on)) { await store.setJob(id, {status: "stopped", error: "off", updatedAt: clock()}); return "stopped"; }
-  if ((j.leg || 0) >= LEG_MAX) { await store.setJob(id, {status: "failed", error: "too-long", updatedAt: clock()}); return "failed"; }
+  if (!serverOn(on)) { const t = clock(); await store.setJob(id, {status: "stopped", error: "off", updatedAt: t, expireAt: expireAt(t)}); return "stopped"; }
+  if ((j.leg || 0) >= LEG_MAX) { const t = clock(); await store.setJob(id, {status: "failed", error: "too-long", updatedAt: t, expireAt: expireAt(t)}); return "failed"; }
   await store.setJob(id, {status: "running", leg: (j.leg || 0) + 1, updatedAt: clock()});
   const t0 = clock();
   let stopFlag = false, outOfTime = false, lastP = j.progress || 0;
@@ -111,15 +120,15 @@ async function runLeg(store, id, openEngine, clock, on) {
         const f = Math.min(1, (g + rs.length) / ((j.plies || 0) + 1)); if (f - lastP >= PROGRESS_EVERY) { lastP = f; p.progress = Math.round(f * 1000) / 1000; p.updatedAt = clock(); }
         await store.setJob(id, p); },
     });
-    await store.setJob(id, {status: "done", progress: 1, part: {}, result: {entry: out.entry, grades: out.grades, counts: out.counts, plies: out.plies, lv: out.lv, key: out.key, gradeVer: out.gradeVer, coreMd5: out.coreMd5}, updatedAt: clock()});
+    await store.setJob(id, {status: "done", progress: 1, part: {}, result: {entry: out.entry, grades: out.grades, counts: out.counts, plies: out.plies, lv: out.lv, key: out.key, gradeVer: out.gradeVer, coreMd5: out.coreMd5}, ...(() => { const t = clock(); return {updatedAt: t, expireAt: expireAt(t)}; })()});
     try { await store.push(j.uid, {title: "Your review is ready", body: (j.title ? j.title + ": " : "") + "open it to see your moves graded.", jobId: id}); } catch (e) {}
     return "done";
   } catch (e) {
     if (e && e.stopped) {
-      if (stopFlag) return "stopped";   // the document already says stopped; its kept groups stay for a restart
+      if (stopFlag) { try { const t = clock(); await store.setJob(id, {expireAt: expireAt(t)}); } catch (e2) {} return "stopped"; }   // the document already says stopped (its expireAt from reviewStop; set again here); its kept groups stay for a restart
       if (outOfTime) { await store.setJob(id, {status: "queued", updatedAt: clock()}); return "next-leg"; }
     }
-    await store.setJob(id, {status: "failed", error: String((e && e.message) || e).slice(0, 200), updatedAt: clock()});
+    { const t = clock(); await store.setJob(id, {status: "failed", error: String((e && e.message) || e).slice(0, 200), updatedAt: t, expireAt: expireAt(t)}); }
     return "failed";
   } finally {
     try { eng.quit(); } catch (e) {}
@@ -127,4 +136,4 @@ async function runLeg(store, id, openEngine, clock, on) {
   }
 }
 
-module.exports = {REVIEW_PER_DAY, REVIEW_MAX_PGN, REVIEW_MAX_PLIES, LEG_BUDGET_MS, LEG_MAX, PROGRESS_EVERY, serverOn, cleanStart, isPro, queue, stop, runLeg};
+module.exports = {REVIEW_PER_DAY, REVIEW_DEEPEST_PER_DAY, JOB_TTL_MS, REVIEW_MAX_PGN, REVIEW_MAX_PLIES, LEG_BUDGET_MS, LEG_MAX, PROGRESS_EVERY, serverOn, cleanStart, isPro, queue, stop, runLeg};
