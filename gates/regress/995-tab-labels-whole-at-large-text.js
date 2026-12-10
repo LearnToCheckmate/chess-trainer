@@ -1,0 +1,34 @@
+'use strict';
+// THE ENGINE BRANCH, STATED: every launch passes ct_pool '3'; nothing here reads the engine - only the tab bar's labels on Discover.
+// gates/regress/995-tab-labels-whole-at-large-text.js (placeholder number; the lead numbers it) - AT VERY LARGE TEXT THE TAB LABELS STOP AT 16
+// POINTS AND SHOW WHOLE WORDS; AT NORMAL TEXT NOTHING CHANGES. TC-R555tl1..tl4.
+// WHY [#555 B2, item 1 of jobs/antagonist-b-554-p2-set-larger-text-landscape-insets-taps-and-the-result-badge-2026-12-08; his q32 B, 12:08pm EST
+// Thu 10 Dec 2026]: at 175% and 200% text the five labels (Home, Discover, Puzzles, Review, Play) grew past their tabs and were cut with an
+// ellipsis. They now stop growing at 16, the size where all five fit whole on his 375-wide phone (chess.jsx _tabLabelFit: a label whose text
+// reads over 16 is zoomed down to 16).
+// THE INPUT IS gates/drive/textscale.js, NOT iOS Larger Text: this Chromium ignores -webkit-text-size-adjust, so no rig here renders his phone's
+// own setting. textscale multiplies every text-owning element's font-size by S from the first paint, which is the closest honest input; whether
+// his phone's Larger Text reaches the label the same way is his phone check, and this gate cannot say.
+// WHAT IT READS: the bundle under test (CT_APP) at kunal761, on Discover (Home draws no tab bar), at S = 1 (normal), 1.75 and 2.
+//  TC-R555tl1 DENOMINATOR the tab bar shows five labels and the input moved the quantity: at S>1 the label's own text size reads 12 x S.
+//  TC-R555tl2 at S 1.75 and 2 each label is drawn at 16 (15.5 to 16.05: stopped at 16, not shrunk further).
+//  TC-R555tl3 at every S each label is whole - its text not wider than its box (no ellipsis) - and inside its tab.
+//  TC-R555tl4 at S 1 the labels are drawn at 12, unzoomed: normal text unchanged.
+const L=require('../lib');const TS=require('../drive/textscale');
+const READ=()=>{const bar=document.querySelector('[data-ct="tabbar"]');if(!bar)return null;
+  const t=document.createElement('span');t.style.cssText='font-size:20px';t.style.zoom='0.5';document.body.appendChild(t);const zr=Math.abs(parseFloat(getComputedStyle(t).fontSize)-10)<0.5;t.remove();
+  return [...bar.querySelectorAll('button')].map(btn=>{const s=[...btn.querySelectorAll('span')].find(x=>(x.innerText||'').trim().length>0);if(!s)return null;
+    const z=parseFloat(s.style.zoom)||1;const fs=parseFloat(getComputedStyle(s).fontSize);const own=zr?fs/z:fs;const drawn=own*z;const sb=s.getBoundingClientRect(),bb=btn.getBoundingClientRect();
+    return {lab:(s.innerText||'').trim(),own:+own.toFixed(2),drawn:+drawn.toFixed(2),zoom:z,whole:s.scrollWidth<=s.clientWidth+0.5,inside:sb.left>=bb.left-0.5&&sb.right<=bb.right+0.5,sw:s.scrollWidth,cw:s.clientWidth};}).filter(Boolean);};
+L.run(async()=>{
+  for(const S of [1,1.75,2]){const T='kunal761 x'+S+': ';
+    const b=await L.launch({geo:'kunal761',name:'g995-'+S,store:{ct_pool:'3'}});if(S!==1)await TS.install(b,S);await b.open();try{await b.tile('Discover');}catch(e){L.note(T+'Discover tile: '+String(e).slice(0,80));}await b.settle(1500);
+    const m=await b.page.evaluate(READ);
+    if(!L.say(!!m&&m.length===5&&m.every(x=>Math.abs(x.own-12*S)<=0.3),T+'TC-R555tl1 DENOMINATOR five tab labels, each with its own text at 12 x '+S+' ('+(m?m.map(x=>x.lab+' '+x.own).join(', '):'no tab bar')+')',m)){await b.close();continue;}
+    if(S>1)L.say(m.every(x=>x.drawn>=15.5&&x.drawn<=16.05),T+'TC-R555tl2 each label is drawn at 16 ('+m.map(x=>x.lab+' '+x.drawn).join(', ')+')',m);
+    else L.say(m.every(x=>Math.abs(x.drawn-12)<=0.05&&x.zoom===1),T+'TC-R555tl4 normal text unchanged: each label drawn at 12, unzoomed ('+m.map(x=>x.lab+' '+x.drawn).join(', ')+')',m);
+    L.say(m.every(x=>x.whole&&x.inside),T+'TC-R555tl3 each label is a whole word inside its tab, no ellipsis ('+m.map(x=>x.lab+' '+x.sw+'/'+x.cw).join(', ')+')',m.filter(x=>!x.whole||!x.inside));
+    L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,T+'zero app errors',b.errs.slice(0,2));
+    await b.close();
+  }
+},'995-tab-labels-whole-at-large-text');

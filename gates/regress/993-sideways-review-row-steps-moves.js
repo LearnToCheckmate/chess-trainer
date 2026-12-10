@@ -1,0 +1,46 @@
+'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; nothing here reads an engine number, only the row's buttons.
+// gates/regress/993-sideways-review-row-steps-moves.js (placeholder number; the lead numbers it) - SIDEWAYS, GAME REVIEW'S BUTTON ROW STEPS ONE
+// MOVE EACH WAY; AUTO-PLAY IS IN THE ... SHEET, AS IT IS UPRIGHT. TC-R555sw1..sw5.
+// WHY [#555 B2, item 3 of jobs/antagonist-b-554-p2-set-larger-text-landscape-insets-taps-and-the-result-badge-2026-12-08; his q30 A, 12:06pm EST
+// Thu 10 Dec 2026]: the sideways row held First, Auto-play, Last and the key-moment star - no way to step one move. It now holds First, Previous
+// move, Next move, Last and the star (and the move count); Auto-play joins First and Last in the ... sheet's top row, as upright. The column is
+// 272 wide at 667x375, so something had to move: Auto-play.
+// WHAT IT READS: the bundle under test (CT_APP), the Opera Game at ply 10, sideways at 844x390, 667x375 and 932x430 (L.GEOS w844h390, w667h375,
+// w932h430), the review's own row ([data-ct="rev-row1"]) and sheet ([data-ct="rev-sheet"]).
+//  TC-R555sw1 DENOMINATOR the sideways review is on screen with its row (the move count reads 10/33).
+//  TC-R555sw2 the row holds First move, Previous move, Next move, Last move (by aria-label) and no Auto-play.
+//  TC-R555sw3 every button in the row is at least 44 tall (sideways the row's buttons are drawn 48) and fits: inside the row's box, inside the window, no two overlapping.
+//  TC-R555sw4 Previous move steps 10 -> 9 and Next move 9 -> 10 (the count, read after each tap).
+//  TC-R555sw5 the ... sheet's top row holds First move, Auto-play and Last move, and Auto-play is on screen as the sheet opens, a 44 tap that
+//             hit-tests to itself. The sheet's own scroll is PRINTED, not asserted (see the note at the line).
+const L=require('../lib');const R=require('../drive/review');
+const GEOS=(process.env.CT_G993_GEOS||'w844h390,w667h375,w932h430').split(',');
+const READ=()=>{const row=document.querySelector('[data-ct="rev-row1"]');const R=(e)=>{const q=e.getBoundingClientRect();return {l:+q.left.toFixed(1),r:+q.right.toFixed(1),t:+q.top.toFixed(1),b:+q.bottom.toFixed(1),h:+q.height.toFixed(1),w:+q.width.toFixed(1)};};
+  if(!row)return null;const bs=[...row.querySelectorAll('button')].filter(e=>e.getBoundingClientRect().width>0).map(e=>({lab:e.getAttribute('aria-label')||'',box:R(e)}));
+  const cnt=document.querySelector('[data-ct="rev-count"]');return {row:R(row),bs,count:cnt?(cnt.innerText||'').trim():null,vw:innerWidth,vh:innerHeight};};
+L.run(async()=>{
+  for(const geo of GEOS){const T=geo+': ';
+    const b=await L.launch({geo,name:'g993-'+geo,store:{ct_pool:'3'}});await b.open();
+    let ok=true;try{await R.importPgn(b,R.PGN_OPERA);await R.startReview(b);await R.goPly(b,10);}catch(e){ok=false;L.note(T+'drive failed: '+String(e).slice(0,120));}
+    let m=ok?await b.page.evaluate(READ):null;
+    if(!L.say(!!m&&m.count==='10/33',T+'TC-R555sw1 DENOMINATOR the sideways review is on screen with its row at ply 10 ('+(m&&m.count)+')',m&&{count:m.count,n:m.bs.length})){await b.close();continue;}
+    const labs=m.bs.map(x=>x.lab);
+    L.say(['First move','Previous move','Next move','Last move'].every(x=>labs.includes(x))&&!labs.some(x=>/^(Auto-play|Pause)$/.test(x)),T+'TC-R555sw2 the row holds First, Previous, Next and Last move and no Auto-play: '+labs.join(', '),labs);
+    const fits=m.bs.every(x=>x.box.l>=m.row.l-0.5&&x.box.r<=m.row.r+0.5&&x.box.l>=-0.5&&x.box.r<=m.vw+0.5&&x.box.b<=m.vh+0.5)&&m.bs.every((x,i)=>i===0||x.box.l>=m.bs[i-1].box.r-0.5);
+    L.say(m.bs.every(x=>x.box.h>=43.5)&&fits,T+'TC-R555sw3 every button is at least 44 tall and fits the row and the window, none overlapping (heights '+m.bs.map(x=>x.box.h).join(',')+'; widths '+m.bs.map(x=>x.box.w).join(',')+'; row '+m.row.l+'..'+m.row.r+')',m.bs);
+    const tapLab=async(lab)=>{const l=b.page.locator('[data-ct="rev-row1"] button[aria-label="'+lab+'"]');if(!(await l.count()))return false;await l.first().click();await b.settle(500);return true;};
+    const p1=await tapLab('Previous move');const c1=(await b.page.evaluate(READ)).count;
+    const n1=await tapLab('Next move');const c2=(await b.page.evaluate(READ)).count;
+    L.say(p1&&n1&&c1==='9/33'&&c2==='10/33',T+'TC-R555sw4 Previous move steps 10 -> '+c1+' and Next move steps back to '+c2,{p1,n1,c1,c2});
+    let sh=null;try{await b.tapCt('rev-more',600);sh=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-sheet"]');const n=document.querySelector('[data-ct="rev-sheet-nav"]');
+      const ap=n&&n.querySelector('button[aria-label="Auto-play"]');const q=ap&&ap.getBoundingClientRect();const h=q&&document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);
+      return s?{nav:n?[...n.querySelectorAll('button')].map(e=>e.getAttribute('aria-label')):[],apOnScreen:!!q&&q.top>=0&&q.bottom<=innerHeight&&!!h&&(h===ap||ap.contains(h)),apH:q?+q.height.toFixed(1):null,sh:s.scrollHeight,ch:s.clientHeight}:null;});}catch(e){L.note(T+'sheet not opened: '+String(e).slice(0,80));}
+    L.say(!!sh&&JSON.stringify(sh.nav)===JSON.stringify(['First move','Auto-play','Last move'])&&sh.apOnScreen&&sh.apH>=43.5,T+'TC-R555sw5 the ... sheet\'s top row is First move, Auto-play, Last move, and Auto-play is on screen as the sheet opens, a 44 tap that hit-tests to itself ('+(sh?sh.nav.join(', ')+'; '+sh.apH:'no sheet')+')',sh);
+    /* KNOWN AND ROUTED, NOT ASSERTED: the sheet gains the 46 row, so it scrolls a little more. Measured on the tree before (trial 3b847e668ab5):
+       406 in 377 at 844x390 and 447 in 366 at 667x375 (both already scrolling) and 406 in 406 at 932x430 (fitting); printed here every run. */
+    if(sh)L.note(T+'the ... sheet reads '+sh.sh+' in '+sh.ch+(sh.sh>sh.ch+1?' (it scrolls by '+(sh.sh-sh.ch)+')':' (it fits)'));
+    L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,T+'zero app errors',b.errs.slice(0,2));
+    await b.close();
+  }
+},'993-sideways-review-row-steps-moves');
