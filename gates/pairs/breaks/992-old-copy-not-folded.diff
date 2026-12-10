@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6655,7 +6655,7 @@
+   useEffect(()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.load||!cloudUser){setSyncPulled(false);syncPulledRef.current=false;setCloudDev(false);return;}
+     let dead=false,retry=null;
+     syncLastPullRef.current=Date.now();
+-    C.load().then(d=>{if(dead)return;setCloudDev(!!(d&&d.dev===true));const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
++    C.load().then(d=>{if(dead)return;setCloudDev(!!(d&&d.dev===true));const prog=d&&d.ctProgress;   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
+       const raw=(()=>{try{return Storage.prototype.setItem.bind(localStorage);}catch(e){return (k,v)=>localStorage.setItem(k,v);}})();
+       const lm=syncMetaLoad(),cm=syncMetaRead(prog&&prog[SYNC_META]),mm=syncMetaMerge(lm,cm);
+       let acctsBefore=[];try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'[]');if(Array.isArray(a))acctsBefore=a;}catch(e){}

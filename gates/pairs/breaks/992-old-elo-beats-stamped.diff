@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -730,7 +730,7 @@
+     Object.keys(lp).forEach(x=>{if(!A[x])return;const u=A[x]||{},v=lp[x]||{};const days=[...new Set([...(u.days||[]),...(v.days||[])])].sort();
+       out[x]={...v,...u,learned:days.length>=1||!!u.learned||!!v.learned,days,...((typeof u.bseq==='number'||typeof v.bseq==='number')?{bseq:Math.max(u.bseq||0,v.bseq||0)}:null)};});
+     if(Object.keys(out).length)p.ct_learnprog=JSON.stringify(out);}
+-  if(le!=null&&le!==800){const ce=p.ct_elo!=null?parseInt(p.ct_elo):NaN;if(isNaN(ce)||(!(+cm.t.ct_elo>0)&&ce!==le))p.ct_elo=String(le);}
++  if(le!=null&&le!==800){const ce=p.ct_elo!=null?parseInt(p.ct_elo):NaN;if(isNaN(ce)||ce!==le)p.ct_elo=String(le);}
+   if(lt||lr){const stamped=(+cm.t.ct_coachtargets>0)||(+cm.t.ct_coachtier>0);const ct=P(p.ct_coachtier);const cc=(ct&&typeof ct.cleared==='number')?ct.cleared:null;
+     const ctg=P(p.ct_coachtargets);const hasT=Array.isArray(ctg)&&ctg.length>0;
+     const tier=(o)=>JSON.stringify({cleared:o.cleared,swapsLeft:typeof o.swapsLeft==='number'?o.swapsLeft:2,...(typeof o.swapAt==='number'?{swapAt:o.swapAt}:null)});

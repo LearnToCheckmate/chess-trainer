@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8871,7 +8871,7 @@
+   useEffect(()=>{
+     const C=(typeof window!=='undefined')?window.CTCloud:null;
+     if(!C||!cloudUser)return;
+-    const t=setTimeout(()=>{try{const p=C.save({theme,skin,hintprefs:readHintPrefs()});if(p&&p.catch)p.catch(()=>{});}catch(e){}},800);   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */
++    const t=setTimeout(()=>{try{const p=C.save({theme,skin,elo:cpuElo,hintprefs:readHintPrefs()});if(p&&p.catch)p.catch(()=>{});}catch(e){}},800);   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */
+     return ()=>clearTimeout(t);
+   },[theme,skin,cloudUser]);
+   // Mirror puzzle progress to local store (covers cloud-merged data) + push to cloud

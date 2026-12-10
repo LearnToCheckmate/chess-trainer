@@ -1,0 +1,19 @@
+{
+ "job": "accounts-devices-check-2026-11-12",
+ "about": "#555 B2, SYN-10 of the accounts-devices check (data stored twice): lesson progress, the computer's strength and the coach plan are stored once in the account, inside ctProgress (ct_learnprog, ct_elo, ct_coachtargets, ct_coachtier). The old top-level copies (learnprog, elo, coachtargets, coachtier) are no longer written and are folded into the ctProgress copy on the pull (lessons union; strength the stamped copy else the top-level one, never the 800 default; coach plan the stamped copy else more tiers cleared). Graded by gate 992 (placeholder number) at kunal761 with gate 145's stand-in cloud, five account documents. NOT COVERED: a real Firestore round trip; an old build still writing the top-level copies after this one stopped.",
+ "gate": "gates/regress/992-account-data-stored-once.js",
+ "checks": ["TC-R555dt[1-7][abc]? "],
+ "build": "always",
+ "situations": [
+  {"name": "375x761 kunal761 (ct_safe 51,31), stand-in cloud", "match": "^TC-R555dt[1-7][abc]? "}
+ ],
+ "breaks": [
+  {"name": "top-level-elo-still-written", "patch": "breaks/992-top-level-elo-still-written.diff",
+   "why": "the theme/skin save carries elo again, so the account is written on two paths (dt6 red)"},
+  {"name": "old-copy-not-folded", "patch": "breaks/992-old-copy-not-folded.diff",
+   "why": "the pull reads ctProgress alone, so an account holding only the old top-level copy restores nothing from it (dt2, dt4a, dt5 red)"},
+  {"name": "old-elo-beats-stamped", "patch": "breaks/992-old-elo-beats-stamped.diff",
+   "why": "the old unstamped strength replaces a stamped ctProgress one (dt4b red)"}
+ ],
+ "timeoutSec": 1800
+}
