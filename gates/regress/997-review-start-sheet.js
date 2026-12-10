@@ -27,7 +27,7 @@
 const L=require('../lib');const RV=require('../drive/review');
 const path=require('path');
 const FN=path.join(__dirname,'..','..','functions');
-const GEOS=(process.env.CT_G997_GEOS||'kunal761,se').split(',');
+const GEOS=(process.env.CT_G997SS_GEOS||'kunal761,se').split(',');
 L.run(async()=>{
  // the Corner game's server review, computed once in Node with the app's own engine and grader
  let srv=null;try{const {openEngine}=require(path.join(FN,'sfnode.js'));const RUN=require(path.join(FN,'review-run.js'));const e=await openEngine();srv=await RUN.runReview(e,RV.PGN_CORNER,0);e.quit();}catch(e){L.note('the server review of the Corner game did not run: '+e.message);}
@@ -54,7 +54,13 @@ L.run(async()=>{
   // ss2 here
   try{await b.tapCt('srv-here',900);}catch(e){L.note(geo+': no Review here to tap: '+e.message.split('\n')[0]);}r=await rd(b);   /* a missing control is its own red, and the gate carries on */
   L.say(!r.sheet&&!!r.wait&&!!r.keepOpen&&!r.closeable,geo+': TC-R555ss2 "Review here" runs the review in the app: its waiting screen with "Keep the app open"',{wait:!!r.wait,keep:!!r.keepOpen});
-  try{await stopTap(b);}catch(e){L.note(geo+': stopping the local review: '+e.message);}
+  // ss9: his "tapping it asks once, Stop review or Keep going" - with a FINGER: Stop is tapped where it is drawn, and the ask's two
+  // buttons must take a tap where they are drawn (a hit test at their centres), above the tab bar
+  {let a=null;try{const sb=await b.page.locator('[data-ct="ana-stop"]').last().boundingBox();if(sb){await b.page.mouse.click(sb.x+sb.width/2,sb.y+sb.height/2);await b.page.waitForTimeout(450);}
+     a=await b.page.evaluate(()=>{const one=(s)=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {top:Math.round(r.top),bottom:Math.round(r.bottom),takes:!!(h&&e.contains(h)),hit:h?(h.innerText||h.getAttribute('data-ct')||h.tagName).slice(0,16):null};};
+       let bar=innerHeight;for(const t of document.querySelectorAll('[data-ct="tabbar"]')){const r=t.getBoundingClientRect();if(r.height>0&&r.top<bar)bar=r.top;}return {yes:one('[data-ct="ana-stop-yes"]'),no:one('[data-ct="ana-stop-no"]'),bar:Math.round(bar)};});}catch(e){L.note(geo+': the Stop ask: '+e.message);}
+   L.say(!!(a&&a.yes&&a.no)&&a.yes.takes&&a.no.takes&&a.yes.bottom<=a.bar&&a.no.bottom<=a.bar,geo+': TC-R555ss9 Stop tapped where it is drawn opens its ask, and Stop review and Keep going each take a tap where they are drawn, above the tab bar ('+JSON.stringify(a)+')');
+   try{if(a&&a.yes&&a.yes.takes){const yb=await b.page.locator('[data-ct="ana-stop-yes"]').last().boundingBox();await b.page.mouse.click(yb.x+yb.width/2,yb.y+yb.height/2);await b.settle(700);}else await stopTap(b);}catch(e){L.note(geo+': stopping the local review: '+e.message);}}
   try{await RV.toList(b);}catch(e){}
   // ss3 not Pro
   await tapRow(b,opera);await b.settle(700);try{await b.tapCt('srv-server',900);}catch(e){}r=await rd(b);

@@ -16,7 +16,7 @@
 //      #554 bundle 79c91bc14ef5, pool 3, 64 MB table, Quick). The search is by DEPTH, as the app's is (REV_DCAP 16): with the table
 //      cleared at each group of four (#377) a depth search on one thread is a function of the position alone, so the comparison is
 //      deterministic without a node budget - and a node budget would not be the app's setting. The default set is the three shortest
-//      games (16, 23 and 27 plies; about 50 s); CT_G996_GAMES=<n> takes the n shortest.
+//      games (16, 23 and 27 plies; about 50 s); CT_G996SR_GAMES=<n> takes the n shortest.
 //  sr3 the grades: every move's grade from the server's own entry equals the shared grader's grade of the app's recorded entry, and
 //      each is one of the app's grade names.
 //  sr4 reviewQueue's rules (functions/reviewjob.js with an in-memory store): signed out, switched off, not Pro, an unreadable game and a
@@ -38,7 +38,7 @@
 const L=require('../lib');
 const fs=require('fs'),path=require('path'),Module=require('module');
 const FN=path.join(__dirname,'..','..','functions');
-const ONLY=process.env.CT_G996_ONLY||'gen,match,rules,legs,index';
+const ONLY=process.env.CT_G996SR_ONLY||'gen,match,rules,legs,index';
 const GEN=require(path.join(FN,'gen-review-core.js'));
 L.run(async()=>{
  if(ONLY.includes('gen')){
@@ -61,7 +61,7 @@ L.run(async()=>{
  const gradeOf=(pgn,entry)=>{const st=C.pgnStart(pgn);const res=C.loadSANs(C.parsePGN(pgn),st.game);const out=[];
    for(let i=0;i<res.plies.length;i++){let g=null;try{g=C.sfGradePly(res.positions[i],res.plies[i].move,entry.evW[i],entry.evW[i+1],entry.ev2W[i],entry.bU[i],entry.aU[i],null,undefined,C.MISSED_BRIL,C.gradeHist(res,entry.evW,entry.bU,i));}catch(e){}out.push((g&&g.cls&&g.cls.label)||'');}return out;};
  if(ONLY.includes('match')){
-  const n=Math.max(1,+(process.env.CT_G996_GAMES||3));const set=byLen.slice(0,n);
+  const n=Math.max(1,+(process.env.CT_G996SR_GAMES||3));const set=byLen.slice(0,n);
   L.say(set.length>=1,'TC-R555sr2 DENOMINATOR the match runs over '+set.length+' of the app\'s recorded games ('+set.map(x=>rec.games[x.link].plies+' plies').join(', ')+'), recorded on bundle '+rec.recordedOn.bundleMd5);
   for(const x of set){const r0=rec.games[x.link];const id=x.link.split('/').pop();
    const e=await openEngine();const t0=Date.now();let out=null,err=null;try{out=await RUN.runReview(e,x.g,0);}catch(er){err=er;}e.quit();

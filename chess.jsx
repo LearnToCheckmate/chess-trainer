@@ -7347,6 +7347,15 @@ function AppMain(){
        the server, so the same game sent again picks up there */
     {const J=srvJobRef.current;if(J&&!J.done){try{const p=window.CTCloud&&window.CTCloud.reviewStop&&window.CTCloud.reviewStop(J.id);if(p&&p.catch)p.catch(()=>{});}catch(e){}setSrvJob(null);}}try{poolClose();}catch(e){}setAnaLoadAt(0);setAnaStopAsk(false);setAnaView(null);setAnaClock(null);setAnalyzing(false);setProgress(0);};
   useEffect(()=>{if(!analyzing)return;const t=setInterval(()=>setAnaTick(x=>x+1),5000);return ()=>clearInterval(t);},[analyzing]);
+  /* #555 B2 (job 51, his word of 23 Nov 7:30pm - "tapping it asks once, Stop review or Keep going"): THE ASK IS BROUGHT ABOVE THE TAB BAR. Stop
+     sits just above the tab bar (647-691 over a bar at 711 at 375x761; 454-498 over 518 at 320x568), and its ask is 60 taller, so Stop review and
+     Keep going opened at 698-742 and 524-568 - under the bar, where a tap on them landed on Discover (measured on the tree before, trial
+     28932855fbdc). When the ask opens, the waiting screen's scroller is scrolled just enough for the ask to end 8 above the bar. */
+  useEffect(()=>{if(!anaStopAsk)return;const raf=requestAnimationFrame(()=>{try{const a=document.querySelector('[data-ct="ana-stop-ask"]');if(!a)return;
+      let lim=innerHeight;for(const t of document.querySelectorAll('[data-ct="tabbar"]')){const r=t.getBoundingClientRect();if(r.height>0&&r.top<lim)lim=r.top;}
+      const need=a.getBoundingClientRect().bottom-(lim-8);if(need<=0)return;
+      for(let e=a.parentElement;e;e=e.parentElement){const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowY)&&e.scrollHeight>e.clientHeight+1){e.scrollTop+=need;break;}}}catch(e){}});
+    return ()=>cancelAnimationFrame(raf);},[anaStopAsk]);
   const [pgnErr,setPgnErr]=useState('');
   const [showBest,setShowBest]=useState(false);
   const [showGates,setShowGates]=useState(false);
