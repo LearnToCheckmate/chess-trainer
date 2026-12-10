@@ -3,7 +3,7 @@
 //   page), four seeded stores. NEVER VISITS: a real Firestore round trip (the 1 MiB limit is Firestore's and is NOT exercised here - the
 //   refusal is the stand-in's), the pull's merge of a pruned cloud copy into a device holding more (a union, gate 145's ground), a second device.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; nothing here reads an engine number.
-// gates/regress/991-account-backup-size.js (placeholder number; the lead numbers it) - THE ACCOUNT BACKUP STAYS UNDER THE DOCUMENT'S SIZE AND
+// gates/regress/364-account-backup-size.js (placeholder number; the lead numbers it) - THE ACCOUNT BACKUP STAYS UNDER THE DOCUMENT'S SIZE AND
 // SAYS SO WHEN IT CANNOT. TC-R555sz1..sz5.
 // WHY [#555 B2, jobs/accounts-devices-check-2026-11-12 SYN-09: users/{uid} is one Firestore document, capped at 1 MiB; ct_gamestats is in
 // SYNC_KEYS and was never pruned, it carried every background-estimate row, and a refused save said only 'Could not back up'].
@@ -54,4 +54,4 @@ L.run(async()=>{
     const t=await waitText(b,/too large to back up/);const sent=await b.page.evaluate(()=>(window.__saved||[]).filter(s=>s&&s.ctProgress).length);
     L.say(/too large to back up/.test(t)&&sent===0,'TC-R555sz5 a backup of about 950 KB is not sent ('+sent+' sent) and the device says it is too large',{sent});
     L.say(b.errs.length===0,'TC-R555sz zero app errors (d)',b.errs.slice(0,3));await b.close();}
-},'991-account-backup-size');
+},'364-account-backup-size');

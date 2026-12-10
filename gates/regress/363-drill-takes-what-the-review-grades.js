@@ -4,7 +4,7 @@
 //   game whose account he marked not his, a card already in the deck before its game is reviewed (gates 134, 244 and 260 cover those).
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: the one launch passes ct_pool '3', and the reviews are read from recorded engine output
 //   (the cache path, gate 244's route), so no engine search decides anything here.
-// gates/regress/990-drill-takes-what-the-review-grades.js (placeholder number; the lead numbers it) - THE MISTAKES DRILL TAKES EXACTLY THE MOVES
+// gates/regress/363-drill-takes-what-the-review-grades.js (placeholder number; the lead numbers it) - THE MISTAKES DRILL TAKES EXACTLY THE MOVES
 // THE REVIEW GRADES BLUNDER OR MISTAKE BY WIN CHANCE, AND NOTHING THE OLD CENTIPAWN LADDER WOULD ADD. TC-R555dc1..dc4.
 // WHY [#555 B2, jobs/drill-cards-blunders-and-mistakes-only-2026-11-12, his pick "Blunders and mistakes" (run-answers a37, 12 Nov)]: 0bc794c
 // switched the drill's capture to the review's own win-chance grades (chess.jsx, the capture loop: `const _S=GRADES2?L:...`) and shipped
@@ -69,4 +69,4 @@ L.run(async()=>{
   const wcOk=fin.length>0&&fin.every(c=>c.wc&&c.wc.g===c.label&&MB(c.label));
   L.say(okAll&&labelsOk&&wcOk,'TC-R555dc3 the deck took exactly the moves the review graded Blunder or Mistake: '+fin.length+' cards ('+JSON.stringify(lbl)+') against '+JSON.stringify(expL)+' graded; every card wc.g equals its label: '+wcOk,{bad,lbl,expL,wcBad:fin.filter(c=>!(c.wc&&c.wc.g===c.label)).slice(0,3).map(c=>({label:c.label,wc:c.wc,played:c.played}))});
   L.say(b.errs.length===0,'TC-R555dc4 zero app errors',b.errs.slice(0,3));await b.close();
-},'990-drill-takes-what-the-review-grades');
+},'363-drill-takes-what-the-review-grades');

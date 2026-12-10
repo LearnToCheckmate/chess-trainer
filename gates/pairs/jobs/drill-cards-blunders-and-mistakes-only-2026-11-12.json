@@ -1,7 +1,7 @@
 {
  "job": "drill-cards-blunders-and-mistakes-only-2026-11-12",
  "about": "#550 a37 (Kunal, 12 Nov 2026, picked 'Blunders and mistakes'): the mistakes drill takes exactly the moves the review grades Blunder or Mistake by the cut in win chance (chess.jsx, the review's capture loop, const _S=GRADES2?L:...), so a move the old centipawn ladder called a Mistake that the review grades Miss, Excellent or Inaccuracy stays out of the deck, and one the ladder missed but the review grades Mistake joins it. Graded by gate 990 (placeholder number) at kunal761 over games 1-4 of the kunal-40 corpus from their recorded engine output, from an empty deck: per game the deck gains exactly as many cards as the review graded Blunder or Mistake, the labels agree, and each card's wc.g equals its label. NOT COVERED: the grades switch off (ct_grades2 '0'), a live engine pass, cards already in the deck (gates 134, 244, 260), his look at the count.",
- "gate": "gates/regress/990-drill-takes-what-the-review-grades.js",
+ "gate": "gates/regress/363-drill-takes-what-the-review-grades.js",
  "checks": ["TC-R555dc[1-4] "],
  "build": "always",
  "situations": [
