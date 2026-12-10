@@ -1,7 +1,7 @@
 {
  "job": "the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09",
  "about": "#555 B2, his pick (docs/run-answers build__1796689671409-q18-answer): every upright board starts at 226 at 375x761 (Review, its Analysis, Play, Pass & Play, Puzzles, the drill, drill Analysis, Tactics, Strategy, the lesson), full width, and at 320x568 the board-size rule outranks the height. Graded by gate 990's TC-R555bh lines at his phone and at 320x568. NOT covered here: 390x844 (the gate reads it; the pairs keep to two situations), sideways layouts (unchanged), the Review waiting screen's small board.",
- "gate": "gates/regress/990-board-at-one-height.js",
+ "gate": "gates/regress/344-board-at-one-height.js",
  "env": {},
  "checks": ["TC-R555bh"],
  "build": "auto",

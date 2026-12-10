@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/990-board-at-one-height.js (placeholder number; the lead numbers it)
+// gates/regress/344-board-at-one-height.js (placeholder number; the lead numbers it)
 // TC-R555bh (jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09; his pick, docs/run-answers
 // build__1796689671409-q18-answer, 3:21pm EST Wed 9 Dec 2026: "every board starts 226 points from the top of the screen ... the board is
 // always as big as it can be ... outranks the height").
