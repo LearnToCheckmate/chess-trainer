@@ -23,6 +23,7 @@
 //  TC-R555si5 zero app errors.
 // CT_G991SI_ONLY=<regex on the cell tag, e.g. '844x390 .* puzzles'> runs some cells only.
 // KNOW ITS LIMIT: rects in Chromium; corner rounding is not probed (2px in from each edge's middle, not the corners); one state per screen.
+// CONTROL-RECORD: 33a8a9a4 2026-12-10 total=31 red=4 scope=trial:1b01ed533983 how=#555 B2 job B: the #554 tree (61b1c57e's chess.jsx, where the P1 was measured) - TC-R555si2 and TC-R555si3 red on Puzzles at 844x390 (the rail at 725, Menu, Next move and Next puzzle to 732) and 932x430 (the rail at 813, the three to 820); Review and the game green there (no rail). The head 4e3c6dd0 (trial 46fc4a4e6749) reads 31/0
 const L=require('../lib');const R=require('../drive/review');
 const INS='0,21,47,47';
 const ONLY=process.env.CT_G991SI_ONLY?new RegExp(process.env.CT_G991SI_ONLY):null;   // runs the matching cells only (a subset is never the whole gate)
