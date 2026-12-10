@@ -1,1 +1,2 @@
 run	gate	mode	quiet	startedAt	finishedAt	seconds	exit	pass	fail	verdict	gateResult	load1	load5	busyItersPerSec	busyCpuShare	busyPid	bundleMd5	host	cores	log
+1	26-invariants	quiet	true	2026-12-10T22:47:59Z	2026-12-10T22:58:05Z	606.2	1	679	4	RED	RED	0.18	0.10	-	-	-	b90b522799a4	vm	4	gates/pairs/logs/series/20261210T224759Z-quiet-26-invariants-1.log
