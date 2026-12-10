@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2520800f..426a80dd 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7533,5 +7533,5 @@ function AppMain(){
+   /* #555 B2 job 38: a card with no type - saved by an older build, or arriving by sync from one - takes it here, three cards a step after the
+      app has drawn, until every card has one; the same mistakeType a fresh capture uses, so the type does not depend on when it was saved */
+-  useEffect(()=>{if(!myMistakes.some(mistakeUntyped))return;const id=setTimeout(()=>setMyMistakes(prev=>typeMistakes(prev,3)),60);return ()=>clearTimeout(id);},[myMistakes]);
++  useEffect(()=>{if(true)return;const id=setTimeout(()=>setMyMistakes(prev=>typeMistakes(prev,3)),60);return ()=>clearTimeout(id);},[myMistakes]);
+   /* #550 run-answers a41 (Kunal, 12 Nov: "Ship, re-check my cards"; jobs/drill-cards-blunders-and-mistakes-only-2026-11-12): the cards ALREADY in
+      the deck were chosen on the old centipawn ladder, and a stored card holds only that label. So each is re-graded by win chance from its

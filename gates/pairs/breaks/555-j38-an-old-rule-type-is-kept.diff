@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2520800f..d294a722 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2603,5 +2603,5 @@ function mistakeType(fen,uci){
+    typed at once would hold the first paint about 6 s; the app types them a few at a time after it has drawn (the effect beside myMistakes).
+    A card whose type cannot be read (no legal better move in its position) is stamped type null with the version, so it is not re-read. */
+-function mistakeUntyped(c){return !!c&&typeof c==='object'&&c.typeV!==MISTAKE_TYPES_V;}
++function mistakeUntyped(c){return !!c&&typeof c==='object'&&!c.type;}
+ function typeMistakes(list,max){
+   if(!Array.isArray(list))return list;let ch=false,n=0;const lim=max==null?Infinity:max;

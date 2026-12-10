@@ -1,0 +1,38 @@
+{
+ "job": "saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01",
+ "about": "#555 B2, job 38: every saved mistake card carries a type from one short list, read by mistakeType(fen,uci) from the card's position and better move, stamped at capture and given after the app has drawn to a card an older build saved (or one typed by an older rule). Graded lines: gate 990-mistake-cards-carry-a-type's TC-R555mt2 (typed on capture), mt4 (the type agrees with the words of the card's own hint) and mt6 (old cards typed, the old-rule card re-typed), over games 0-2 of kunal-40 at kunal761. NOT covered: which list the drill or the cap uses (his pick, not built); a break that drops only the capture stamp is NOT a defect (the load step types the card the same way) and is not graded.",
+ "gate": "gates/regress/990-mistake-cards-carry-a-type.js",
+ "checks": [
+  "^TC-R555mt2",
+  "^TC-R555mt4",
+  "^TC-R555mt6"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^TC-R555mt"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "old-cards-never-typed",
+   "patch": "breaks/555-j38-old-cards-never-typed.diff",
+   "why": "a card saved before cards carried a type never takes one: the step that types stored cards after the app has drawn is gone",
+   "mustFailIn": ["kunal761"]
+  },
+  {
+   "name": "type-ignores-the-reading",
+   "patch": "breaks/555-j38-type-ignores-the-reading.diff",
+   "why": "the type is read from the move's motifs alone, not from concreteRead - so a card whose hint says a piece can be taken is typed quiet",
+   "mustFailIn": ["kunal761"]
+  },
+  {
+   "name": "an-old-rule-type-is-kept",
+   "patch": "breaks/555-j38-an-old-rule-type-is-kept.diff",
+   "why": "a card typed by an older rule (typeV 0) keeps its old type: only a card with no type at all is typed",
+   "mustFailIn": ["kunal761"]
+  }
+ ],
+ "timeoutSec": 1500
+}

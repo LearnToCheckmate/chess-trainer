@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2520800f..e17553eb 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2588,5 +2588,5 @@ function mistakeType(fen,uci){
+   try{
+     if(!fen||!uci)return null;const pos=fromFEN(fen);const mv=uciToMove(pos,String(uci));if(!mv)return null;
+-    let cr=null;try{cr=concreteRead(pos,mv);}catch(e){cr=null;}
++    let cr=null;
+     if(cr&&MISTAKE_TYPE_OF[cr.k])return MISTAKE_TYPE_OF[cr.k];
+     let mo=[];try{mo=moveMotifs(pos,mv)||[];}catch(e){mo=[];}

@@ -27,6 +27,7 @@
 //  TC-R555mt6 AN OLD CARD TAKES ITS TYPE: launch B seeds the same cards with no type (as an older build stored them) plus one typed by an
 //             older rule (typeV 0, a wrong type); within 60 s of opening every card carries typeV 1 and the type it was captured with, the
 //             old-rule card is re-typed, and no card is lost or doubled.
+// CONTROL-RECORD: 6f6fe808 2026-12-10 total=25 red=2 scope=trial:f808bc4de340 how=#555 B2 job 38: the step that types stored cards after the app has drawn removed (pairs break old-cards-never-typed) - TC-R555mt6 'every old card carries typeV 1' (0 of 12) and 'the card typed by an older rule is re-typed' red; on trial aaaadfcfc61e with CT_SRC the same mutation (type-ignores-the-reading: concreteRead not read) 3 of 25 red, TC-R555mt4 on all three games; the head 25/0 on trial 1b046d1223d5
 // KNOW ITS LIMIT: three games; the types are only as good as concreteRead's reading (gates 133 and 318 hold that); which list the drill or
 // the cap uses is his pick and is not built.
 const L=require('../lib');const RV=require('../drive/review');const E=require('../engine-extract');
