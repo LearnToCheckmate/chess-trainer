@@ -1,0 +1,1 @@
+run	gate	mode	quiet	startedAt	finishedAt	seconds	exit	pass	fail	verdict	gateResult	load1	load5	busyItersPerSec	busyCpuShare	busyPid	bundleMd5	host	cores	log
