@@ -30,7 +30,7 @@ L.run(async()=>{
  if(ONLY.includes('server')){
   // ── SERVER ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
   const orig=Module._load;const lim=new Map();let H=null,ex=null;
-  Module._load=function(r,...a){if(r.startsWith('firebase-functions'))return {onRequest:(o,f)=>f,onCall:(o,f)=>({opts:o,fn:f}),
+  Module._load=function(r,...a){if(r.startsWith('firebase-functions'))return {onRequest:(o,f)=>f,onCall:(o,f)=>({opts:o,fn:f}),onDocumentWritten:(o,f)=>({opts:o,fn:f}) /* #555 B2 job 51: index.js defines reviewRun on a Firestore write */,
     HttpsError:class extends Error{constructor(c,m){super(m);this.code=c;}},defineSecret:()=>({value:()=>'test-key'}),defineString:()=>({value:()=>''}),info(){},warn(){},error(){}};
     if(r==='firebase-admin')return {apps:[],initializeApp(){},auth:()=>({verifyIdToken:async()=>({uid:'u'})}),
       firestore:()=>({collection:()=>({doc:(id)=>({id})}),runTransaction:async f=>f({get:async(ref)=>({exists:lim.has(ref.id),data:()=>lim.get(ref.id)||{}}),set(ref,v){lim.set(ref.id,Object.assign({},lim.get(ref.id)||{},v));}})})};

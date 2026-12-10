@@ -21,7 +21,7 @@ const Module=require('module');
 const SRC=process.env.CT_FN_SRC||path.join(__dirname,'..','..','functions','index.js');
 L.run(async()=>{
   const orig=Module._load;
-  Module._load=function(r,...a){if(r.startsWith('firebase-functions'))return {onRequest:(o,f)=>f,onCall:(o,f)=>({opts:o,fn:f}),
+  Module._load=function(r,...a){if(r.startsWith('firebase-functions'))return {onRequest:(o,f)=>f,onCall:(o,f)=>({opts:o,fn:f}),onDocumentWritten:(o,f)=>({opts:o,fn:f}) /* #555 B2 job 51: index.js defines reviewRun on a Firestore write */,
     HttpsError:class extends Error{constructor(c,m){super(m);this.code=c;}},defineSecret:()=>({value:()=>'test-key'}),defineString:()=>({value:()=>''}),info(){},warn(){},error(){}};
     // #550 lead: 451ae2d (the security batch) made functions/index.js require firebase-admin at load (the feedback relay's
     // auth and per-uid limit), and this container has no functions/node_modules, so the gate went red at its PRECONDITION in the
