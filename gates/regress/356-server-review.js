@@ -120,6 +120,27 @@ L.run(async()=>{
    const d3=[];for(let i=0;i<3;i++)d3.push(await q10(i,3));const d4=await q10(3,3);const dd=await q10(4,2);
    L.say(RJ.REVIEW_DEEPEST_PER_DAY===3&&d3.every(x=>x.r&&x.r.jobId)&&d4.e&&d4.e.code==='resource-exhausted'&&/Deepest/.test(d4.e.message)&&S10.lim.get('pro-1_review_deepest')===3&&S10.lim.get('pro-1_review')===4&&dd.r&&dd.r.jobId&&S10.jobs.size===4,
     'TC-R555sr10 three Deepest reviews a day are queued and the fourth is refused: "'+(d4.e&&d4.e.message)+'"; the refused one costs none of the ten (day count '+S10.lim.get('pro-1_review')+' after 4 queued) and a Deeper still queues',{deepest:S10.lim.get('pro-1_review_deepest'),day:S10.lim.get('pro-1_review'),jobs:S10.jobs.size});}
+  // TC-R555sr12 [#555 B2 pre-push antagonist P1]: a re-queue of a stopped or failed job used to reset its leg to 0 and charge nothing, so a Pro
+  // account could loop fail / re-queue for unlimited 48-minute engine runs. Now: the legs a job used are kept and count against LEG_MAX
+  // (a job at LEG_MAX is refused), a FAILED job re-queued is charged against the day's counters like a new one, and a STOPPED job resumed
+  // is free (it only continues the same review, and its kept legs bound the total).
+  {const S12=mkStore();S12.grants['pro-1']={pro:true};const G12={pgn:'[White "A"]\n[Black "B"]\n\n1. e4 e5 *',lv:3};
+   const q12=async()=>{try{return {r:await RJ.queue(S12,PRO,G12,'on',()=>1)};}catch(e){return {e};}};
+   const first=await q12();const id12=first.r&&first.r.jobId;const J=()=>S12.jobs.get(id12)||{};
+   const trail=[];let refused=null;
+   for(let i=0;i<5;i++){J().status='failed';J().leg=2;const r=await q12();trail.push((r.r?'ok':(r.e&&r.e.code))+' leg '+J().leg+' day '+S12.lim.get('pro-1_review')+' deepest '+S12.lim.get('pro-1_review_deepest'));if(r.e&&!refused)refused=r.e;}
+   L.say(first.r&&first.r.resumed===false&&J().leg===2&&S12.lim.get('pro-1_review_deepest')===3&&S12.lim.get('pro-1_review')===3&&refused&&refused.code==='resource-exhausted'&&/Deepest/.test(refused.message)&&S12.jobs.size===1,
+    'TC-R555sr12 a failed Deepest job re-queued five times is charged each time and refused at the third a day (the leg stays 2, never reset to 0; counters '+S12.lim.get('pro-1_review')+' / '+S12.lim.get('pro-1_review_deepest')+')',trail);
+   const S13=mkStore();S13.grants['pro-1']={pro:true};const k13=await RJ.queue(S13,PRO,{pgn:G12.pgn,lv:0},'on',()=>1);
+   S13.jobs.get(k13.jobId).status='failed';S13.jobs.get(k13.jobId).leg=2;const w=await RJ.queue(S13,PRO,{pgn:G12.pgn,lv:0},'on',()=>1);
+   L.say(w.resumed===true&&w.jobId===k13.jobId&&S13.jobs.get(k13.jobId).status==='queued'&&S13.jobs.get(k13.jobId).leg===2&&S13.jobs.get(k13.jobId).error===null&&S13.lim.get('pro-1_review')===2,
+    'TC-R555sr12 a failed job re-queued under the limit resumes the same job, keeps its leg ('+S13.jobs.get(k13.jobId).leg+') and costs one of the day ('+S13.lim.get('pro-1_review')+' of '+RJ.REVIEW_PER_DAY+')');
+   S13.jobs.get(k13.jobId).status='stopped';S13.jobs.get(k13.jobId).leg=3;const rs=await RJ.queue(S13,PRO,{pgn:G12.pgn,lv:0},'on',()=>1);
+   L.say(rs.resumed===true&&S13.jobs.get(k13.jobId).status==='queued'&&S13.jobs.get(k13.jobId).leg===3&&S13.lim.get('pro-1_review')===2,
+    'TC-R555sr12 a stopped job resumed the same day is free and keeps its leg (leg '+S13.jobs.get(k13.jobId).leg+', day count still '+S13.lim.get('pro-1_review')+')');
+   let atMax=null;for(const st of ['failed','stopped']){S13.jobs.get(k13.jobId).status=st;S13.jobs.get(k13.jobId).leg=RJ.LEG_MAX;try{await RJ.queue(S13,PRO,{pgn:G12.pgn,lv:0},'on',()=>1);atMax=(atMax||'')+st+':queued ';}catch(e){atMax=(atMax||'')+st+':'+e.code+' ';}}
+   L.say(/^failed:resource-exhausted stopped:resource-exhausted $/.test(atMax||'')&&S13.jobs.get(k13.jobId).status==='stopped'&&S13.lim.get('pro-1_review')===2,
+    'TC-R555sr12 a stopped or failed job at its '+RJ.LEG_MAX+'th leg is refused, not reset ('+atMax+'), and nothing is charged for the refusal ('+S13.lim.get('pro-1_review')+')');}
   L.say(k===RJ.REVIEW_PER_DAY&&cap&&cap.code==='resource-exhausted'&&/enough server reviews for today/.test(cap.message),'TC-R555sr4 '+k+' new reviews in a day are queued and the next is refused: "'+(cap&&cap.message)+'"');
  }
  if(ONLY.includes('legs')){

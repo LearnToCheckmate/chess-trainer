@@ -67,6 +67,12 @@ async function isPro(store, uid) {
 
 // reviewQueue: {jobId, resumed} or throws {code, message} (the HttpsError the app shows). store: grant, subs, underLimit(uid, max),
 // findJob(uid, key) -> {id, data} | null, addJob(data) -> id, setJob(id, patch). now() -> ms.
+// the day's counters: a Deepest review also counts against its own three a day (his q33 A), asked first so a refused Deepest costs none of the ten
+async function charge(store, auth, a) {
+  if (a.lv === 3 && !(await store.underLimit(auth.uid + "_review_deepest", REVIEW_DEEPEST_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough Deepest reviews on the server for today (3 a day). Pick Deeper, review it here, or try again tomorrow."};
+  if (!(await store.underLimit(auth.uid + "_review", REVIEW_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough server reviews for today. Review it here, or try again tomorrow."};
+}
+
 async function queue(store, auth, data, on, now) {
   if (!auth || !auth.uid) throw {code: "unauthenticated", message: "unauthenticated"};
   if (!serverOn(on)) throw {code: "failed-precondition", message: "Reviews on the server are not switched on yet. Review it here instead."};
@@ -77,13 +83,16 @@ async function queue(store, auth, data, on, now) {
   const old = await store.findJob(auth.uid, a.key);
   if (old && old.data && old.data.status !== "done") {
     if (old.data.status === "queued" || old.data.status === "running") return {jobId: old.id, resumed: true};
-    await store.setJob(old.id, {status: "queued", leg: 0, error: null, expireAt: null, updatedAt: now()});
+    // #555 B2 antagonist P1: a re-queue keeps the legs the job already used (they count against LEG_MAX), and a FAILED job is charged
+    // against the day's counters like a new one, so no loop of fail and re-queue runs without limit. A STOPPED job (the player's own
+    // stop, or the switch going off) resumes free: it only ever continues the same review, and its kept legs bound the total.
+    if ((old.data.leg || 0) >= LEG_MAX) throw {code: "resource-exhausted", message: "That review has already used all its time on the server (" + LEG_MAX + " legs). Review it here instead."};
+    if (old.data.status === "failed") await charge(store, auth, a);
+    await store.setJob(old.id, {status: "queued", leg: old.data.leg || 0, error: null, expireAt: null, updatedAt: now()});
     return {jobId: old.id, resumed: true};
   }
   if (old && old.data && old.data.status === "done") return {jobId: old.id, resumed: true, done: true};
-  // #555 B2, his q33 A: a Deepest review also counts against its own three a day, asked first so a refused Deepest costs none of the ten
-  if (a.lv === 3 && !(await store.underLimit(auth.uid + "_review_deepest", REVIEW_DEEPEST_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough Deepest reviews on the server for today (3 a day). Pick Deeper, review it here, or try again tomorrow."};
-  if (!(await store.underLimit(auth.uid + "_review", REVIEW_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough server reviews for today. Review it here, or try again tomorrow."};
+  await charge(store, auth, a);
   const id = await store.addJob({uid: auth.uid, pgn: a.pgn, lv: a.lv, key: a.key, plies: a.plies, title: a.title, meta: a.meta, status: "queued", progress: 0, part: {}, leg: 0, createdAt: now(), updatedAt: now()});
   return {jobId: id, resumed: false};
 }
