@@ -30,3 +30,10 @@
 990-home-one-look-and-feel-button	40	25	0	0	0.90	5355e8b412aa
 995-lesson-lists-collapse-to-sections	40	27	8	1	0.42	08a8bc59feaf
 119-audit-p2-batch	21	13	0	0	0.64	08a8bc59feaf
+# --- #555 B2 (the seat after the one above), Thu 10 Dec 2026 ~10:00-10:45Z, each gate run ALONE on trial 585361e03d7c (the head after jobs 37/38), no other seat's browser running; same columns. Timed with a stamp on every output line, so where the time goes is in the seat's logs.
+48-lesson-flow	622	285	0	0	0.38	585361e03d7c
+48-lesson-flow (after 1d4aea2a)	411	285	0	0	0.23	585361e03d7c
+75-fit-loop-one-way-ratchet	533	236	0	0	0.30	585361e03d7c
+342-lesson-finish-card	245	36	0	0	0.34	585361e03d7c
+238-lesson-board-full-in-the-home-screen-app	227	85	0	0	0.19	585361e03d7c
+238-lesson-board-full-in-the-home-screen-app (one launch per phone, NOT adopted: slower)	257	85	0	0	0.14	585361e03d7c
