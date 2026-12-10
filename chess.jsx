@@ -4076,6 +4076,13 @@ function revStoreOf(pos,r){
   return {cpW,cp2W,bm:r?r.bestmove:null,alt:r?r.alt:null,pv:(r&&Array.isArray(r.pv))?r.pv.slice(0,16):null};}
 /* #375: the positions searched again from a cleared table - the move that allows a mate (at most 8) */
 function revMateFixes(evW,N){const _M=(v)=>Math.abs(v)>=90000;const f=[];for(let i=0;i<N;i++)if(_M(evW[i+1])&&!_M(evW[i]))f.push(i);return f.slice(0,8);}
+/* #555 B2 (job 51, Kunal's card 71 of 23 Nov 2026, "build-as-shown"): THE SERVER REVIEW IS OFF. With it on, a review that has not been run
+   at the level picked opens a start sheet - Review here (free, keep the app open, the level's time) or Review on the server (Pro: the app can
+   be closed and a "Your review is ready" notification says when it is done). It stays off until Kunal has agreed its costs and a daily cap
+   (claude/agents/555-long-reviews-server-cost.md) and the functions are deployed with SERVER_REVIEW 'on'; the server refuses while that is
+   off whatever this says. localStorage ct_srvreview '1' turns the sheet on for the gates (and shows only the sheet: the server still says no). */
+const SRV_REVIEW_DEFAULT=false;
+const SRV_REVIEW=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_srvreview'):null;return v==='1'?true:v==='0'?false:SRV_REVIEW_DEFAULT;}catch(e){return SRV_REVIEW_DEFAULT;}})();
 /* the review cache's key of a game (importGame's evalCacheKey): the server writes its result under the same key */
 function evalCacheKeyOf(plies,fen){let h=5381;const str=plies.map(p=>p.san).join(' ')+'|sf18c'+(fen?'|'+fen:'');for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return 'g'+h.toString(36)+'-'+plies.length;}
 const GRADE_VER=(BRIL_RULE===3?4:BRIL_RULE===2?2:1)+(GRADES2?10:0);   /* #554 (his q9 answer A, 1 Dec): rule 3 counts 4 since #554's take test and claim checker changed what it grades (seat B3, items 83/84/109), so every saved review re-grades once and shows its changes the next time it is opened - 14 by default. ONE bump for both of #554's grade changes (his q10 note: 'not twice'): the 64 MB table (REVIEW_HASH_MB) changes new searches only; saved reviews re-grade from their cached evaluations. */   // #550 items (17) and (20): the ones digit is the brilliant rule (3 rule 3, the default; 2 the #549 rule; 1 the old one), plus 10 with item (20)'s grades on - so 13 by default
@@ -5225,6 +5232,21 @@ function askErrText(e){const m=e&&e.message,c=String((e&&e.code)||'');
   if(m==='cloud-not-ready'||/not-found|unimplemented/i.test(c)||/not.?found/i.test(String(m||'')))return 'Ask why is not available yet.';
   if(typeof m==='string'&&/\s/.test(m.trim())&&/[.!?]$/.test(m.trim())&&m.length<=200)return m.trim();
   return 'The answer did not come. Try again in a moment.';}
+/* #555 B2 (job 51, Kunal's card 71 of 23 Nov 2026, "build-as-shown"; NOT LIVE - SRV_REVIEW): THE REVIEW START SHEET. Two choices: review here
+   (free; keep the app open; the level's usual time) and review on the server (Pro; the app can be closed; a "Your review is ready"
+   notification when he allows notifications - asked only when he picks it). Each choice is a 44+ tall row; the X and a tap outside close it. */
+function SrvStartSheet({lvName,about,pro,busy,msg,onHere,onServer,onClose}){
+  const row={width:'100%',minHeight:64,boxSizing:'border-box',display:'flex',alignItems:'center',gap:10,padding:'10px 12px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'#fff',textAlign:'left',cursor:'pointer',fontFamily:'inherit'};
+  const t1={fontSize:'clamp(15px,3.9vw,16px)',fontWeight:800,color:'#fff'},t2={fontSize:'clamp(13px,3.3vw,13.5px)',fontWeight:600,color:'rgba(255,255,255,.72)',lineHeight:1.35};
+  return(<div data-ct="srv-veil" onClick={onClose} style={{position:'fixed',inset:0,zIndex:9996,background:'rgba(0,0,0,.5)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}>
+    <div data-ct="srv-sheet" role="dialog" aria-label="Review this game" onClick={e=>e.stopPropagation()} style={{position:'relative',width:'100%',maxWidth:440,boxSizing:'border-box',display:'flex',flexDirection:'column',gap:8,padding:'8px 12px calc(12px + env(safe-area-inset-bottom,0px))',background:'#15181f',borderTop:'1px solid rgba(var(--acr),.45)',borderRadius:'16px 16px 0 0',boxShadow:'0 -10px 30px rgba(0,0,0,.6)',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+      <div style={{display:'flex',alignItems:'center',minHeight:44,paddingRight:40}}><div style={{fontSize:16,fontWeight:800,color:'#fff'}}>{'Review this game · '+lvName}</div></div>
+      <button data-ct="srv-close" aria-label="Close" onClick={onClose} style={{position:'absolute',top:8,right:4,width:44,height:44,display:'inline-flex',alignItems:'center',justifyContent:'center',background:'transparent',border:0,color:'rgba(255,255,255,.8)',fontSize:22,cursor:'pointer',padding:0}}>✕</button>
+      <button data-ct="srv-here" onClick={onHere} disabled={busy} style={row}><span style={{display:'flex',flexDirection:'column',gap:2,minWidth:0}}><span style={t1}>Review here</span><span style={t2}>{'Free · '+about+' · keep the app open'}</span></span></button>
+      <button data-ct="srv-server" onClick={onServer} disabled={busy} style={row}><span style={{display:'flex',flexDirection:'column',gap:2,minWidth:0,flex:'1 1 auto'}}><span style={t1}>Review on the server</span><span style={t2}>{busy?'Sending it to the server…':'You can close the app. We tell you when your review is ready.'}</span></span>
+        <span data-ct="srv-pro" style={{flexShrink:0,fontSize:13,fontWeight:800,color:'#2a2010',background:'#f0d48a',borderRadius:8,padding:'3px 8px'}}>{pro?'Pro':'Pro ›'}</span></button>
+      {msg?<div data-ct="srv-msg" role="status" style={{...t2,color:'#f3c27a'}}>{msg}</div>:null}
+    </div></div>);}
 function AskWhySheet({moveTxt,qa,busy,msg,draft,setDraft,onSend,onClose}){
   const listRef=useRef(null);
   useEffect(()=>{const el=listRef.current;if(el)el.scrollTop=el.scrollHeight;},[qa&&qa.length,busy]);
@@ -7309,6 +7331,10 @@ function AppMain(){
   const ANA_STEP_MS=300;const [anaShow,setAnaShow]=useState(0);const anaTgtRef=useRef(0);
   useEffect(()=>{if(!analyzing||!anaView)return;const t=setInterval(()=>setAnaShow(x=>x<anaTgtRef.current?x+1:x),ANA_STEP_MS);return ()=>clearInterval(t);},[analyzing,anaView]);
   const anaStopRef=useRef(null);const [anaStopAsk,setAnaStopAsk]=useState(false);const [revReady,setRevReady]=useState(null);
+  /* #555 B2 (job 51, NOT LIVE - SRV_REVIEW): srvSheet is the start sheet's game ({pgn, meta, lv}); srvJob the server review this device
+     started ({id, pgn, meta, lv, key, push}: push says whether the notification was allowed); srvErr the sentence the sheet shows when the
+     server says no. */
+  const [srvSheet,setSrvSheet]=useState(null);const [srvJob,setSrvJob]=useState(null);const [srvErr,setSrvErr]=useState('');const srvJobRef=useRef(null);srvJobRef.current=srvJob;
   const [anaTick,setAnaTick]=useState(0);
   /* #553: the waiting screen's board takes the height the rest of the screen leaves (measured before paint, once per review and per window
      size, so it never changes size while he watches): everything fits above the tab bar at every size down to 320x568. */
@@ -7316,7 +7342,10 @@ function AppMain(){
   /* #553: Stop review (his "cross out of it", 23 Nov 2026): the running review stops at once - its workers closed, nothing it computed after
      this reaches the screen - and he is back on the games list; the groups it finished are kept (anaPart), so the same review started again
      picks up where it stopped. */
-  const stopReview=()=>{const st=anaStopRef.current;if(st){st.on=true;st.ext=true;}anaStopRef.current=null;try{poolClose();}catch(e){}setAnaLoadAt(0);setAnaStopAsk(false);setAnaView(null);setAnaClock(null);setAnalyzing(false);setProgress(0);};
+  const stopReview=()=>{const st=anaStopRef.current;if(st){st.on=true;st.ext=true;}anaStopRef.current=null;
+    /* #555 B2 (job 51): stopping a server review stops the server job too (reviewStop), so it costs nothing more; its finished groups stay on
+       the server, so the same game sent again picks up there */
+    {const J=srvJobRef.current;if(J&&!J.done){try{const p=window.CTCloud&&window.CTCloud.reviewStop&&window.CTCloud.reviewStop(J.id);if(p&&p.catch)p.catch(()=>{});}catch(e){}setSrvJob(null);}}try{poolClose();}catch(e){}setAnaLoadAt(0);setAnaStopAsk(false);setAnaView(null);setAnaClock(null);setAnalyzing(false);setProgress(0);};
   useEffect(()=>{if(!analyzing)return;const t=setInterval(()=>setAnaTick(x=>x+1),5000);return ()=>clearInterval(t);},[analyzing]);
   const [pgnErr,setPgnErr]=useState('');
   const [showBest,setShowBest]=useState(false);
@@ -10426,7 +10455,50 @@ function AppMain(){
   const _liveUrl=(liveOn&&mode==='analyze'&&review&&review.meta&&review.meta.live)?review.meta.live.url:null;liveRevRef.current=_liveUrl?review:null;
   useEffect(()=>{liveCurRef.current=_liveUrl;if(!_liveUrl)return;const t=setInterval(()=>{try{liveTickRef.current&&liveTickRef.current();}catch(e){}},5000);return ()=>clearInterval(t);},[_liveUrl]);   /* asked only while that review is open; liveAsk spaces the requests */
   useEffect(()=>{if(liveOn&&mode==='analyze'&&!review)liveListRefresh();},[liveOn,mode,!review,ccAccts.join(',')]);
-  const pickCcGame=(g,lv)=>{const info=gameInfo(g);setPgnText(g.pgn);importGame(g.pgn,{key:gkey(g),userColor:info.userColor,acctId:g.acct?acctId(g.src,g.acct):null,...(lv!=null?{depth:lv}:{})});};   /* batch 13: lv = a review depth just picked in the card's depth menu; without it importGame reads the game's stored pick */
+  const pickCcGame=(g,lv)=>{const info=gameInfo(g);setPgnText(g.pgn);const meta={key:gkey(g),userColor:info.userColor,acctId:g.acct?acctId(g.src,g.acct):null,...(lv!=null?{depth:lv}:{})};
+    /* #555 B2 (job 51, NOT LIVE): with the server review on, a review not yet run at this level asks first - here, or on the server */
+    if(SRV_REVIEW&&!srvCached(g.pgn,meta)){setSrvErr('');setSrvSheet({pgn:g.pgn,meta,lv:revLevel(lv!=null?lv:gdepthAll()[meta.key])});return;}
+    importGame(g.pgn,meta);};
+  /* #555 B2 (job 51): is this game's review already in the cache at the level asked for or deeper (importGame's own test, so a review that
+     opens at once never asks)? A game that cannot be read answers true, so importGame says why as it always has. */
+  const srvCached=(pgn,meta)=>{try{const st=pgnStart(pgn);if(st.err)return true;const sans=parsePGN(pgn);if(!sans.length)return true;const res=loadSANs(sans,st.game);if(!res.plies.length)return true;
+    const lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0));const kb=evalCacheKeyOf(res.plies,st.fen);const all=evalCacheAll();
+    for(let l=REV_DEPTHS.length-1;l>=lv0;l--){const c=all[revCacheKey(kb,l)];if(c&&c.evW&&c.evW.length===res.plies.length+1)return true;}return false;}catch(e){return true;}};
+  /* #555 B2 (job 51): the server choice. Not Pro: the Pro panel says what it is part of. Pro: the notification is asked for (only now - his
+     "when they allow notifications"), the review is queued, and the waiting screen shows it with the server's progress. */
+  const srvStart=async()=>{const S=srvSheet;if(!S)return;
+    if(!isPro){setSrvSheet(null);setUpgradeMsg('Reviews on the server are part of Pro: start one, close the app, and we tell you when it is ready.');setAcctOpen(true);return;}
+    let push=false;try{push=!!(await window.CTCloud.pushEnable());}catch(e){push=false;}
+    let r=null;try{r=await window.CTCloud.reviewQueue({pgn:S.pgn,lv:S.lv,title:srvTitle(S.pgn,S.meta)});}catch(e){setSrvErr(srvErrText(e));return;}
+    if(!r||!r.jobId){setSrvErr('The server did not answer. Review it here instead.');return;}
+    let res=null;try{const st=pgnStart(S.pgn);res=loadSANs(parsePGN(S.pgn),st.game);res.fen=st.fen;}catch(e){}
+    setSrvSheet(null);setAnaFail(null);setAnaStopAsk(false);setRevReady(null);
+    const J={id:r.jobId,pgn:S.pgn,meta:{...S.meta,depth:S.lv},lv:S.lv,key:res?revCacheKey(evalCacheKeyOf(res.plies,res.fen),S.lv):null,push};setSrvJob(J);
+    anaStopRef.current={on:false,srv:r.jobId};
+    if(res){setAnaView({positions:res.positions,plies:res.plies,lv:S.lv,flip:!!(S.meta&&S.meta.userColor==='b')});}setAnaCur(0);setAnaShow(0);setAnaClock({t:Date.now(),p:0});setProgress(0);setAnalyzing(true);};
+  const srvTitle=(pgn,meta)=>{try{const h=parsePGNHeaders(pgn)||{};const uc=meta&&meta.userColor;return uc==='w'?('Game vs '+(h.Black||'Black')):uc==='b'?('Game vs '+(h.White||'White')):((h.White||'White')+' vs '+(h.Black||'Black'));}catch(e){return '';}};
+  const srvErrText=(e)=>{const m=String((e&&e.message)||'');const c=String((e&&e.code)||'');
+    if(/unauthenticated/.test(c)||m==='unauthenticated')return 'Sign in to review on the server.';
+    if(/cloud-not-ready/.test(m)||/not-found|unavailable|internal/.test(c))return 'The server review is not available right now. Review it here instead.';
+    return m&&m.length<160?m:'The server did not answer. Review it here instead.';};
+  /* #555 B2 (job 51): THE SERVER'S ANSWER. The job's document is watched while this device has one running: its progress drives the waiting
+     screen; when it is done its entry - the app's own review-cache entry for this game - goes into the cache and importGame opens it (the
+     cached path, graded here by this app's own code), with the "Your review is ready" banner if he is on another screen; stopped or failed
+     ends the waiting screen. */
+  useEffect(()=>{if(!srvJob||!srvJob.id||srvJob.done)return;let off=null;
+    try{off=window.CTCloud.reviewWatch(srvJob.id,(d)=>{if(!d)return;const J=srvJobRef.current;if(!J||J.id!==srvJob.id)return;
+      if(typeof d.progress==='number'&&analyzingRef.current!==false)setProgress(Math.max(0,Math.min(1,d.progress)));
+      if(d.status==='done'&&d.result&&d.result.entry&&d.result.key){try{evalCacheSet(d.result.key,d.result.entry);}catch(e){}setSrvJob({...J,done:true});anaStopRef.current=null;setAnalyzing(false);importGame(J.pgn,J.meta);}
+      else if(d.status==='failed'){setSrvJob(null);anaStopRef.current=null;setAnaFail({pgn:J.pgn,meta:J.meta,why:'other'});}
+      else if(d.status==='stopped'){setSrvJob(null);anaStopRef.current=null;setAnalyzing(false);setProgress(0);setAnaView(null);}});}catch(e){off=null;}
+    return()=>{try{off&&off();}catch(e){}};},[srvJob&&srvJob.id,srvJob&&srvJob.done]);
+  /* #555 B2 (job 51): the notification's tap opens the app at ?review=<job> (or tells an open one, sw.js): that job is watched and opened */
+  useEffect(()=>{if(!SRV_REVIEW)return;const open=(id)=>{if(!id)return;let off=null;try{off=window.CTCloud.reviewWatch(id,(d)=>{if(!d||d.status!=='done'||!d.result||!d.result.entry)return;try{off&&off();}catch(e){}
+      try{evalCacheSet(d.result.key,d.result.entry);}catch(e){}setHomeScreen(false);setMode('analyze');importGame(d.pgn,{depth:d.lv});});}catch(e){}};
+    try{const q=new URLSearchParams(location.search).get('review');if(q)open(q);}catch(e){}
+    const onMsg=(e)=>{if(e&&e.data&&e.data.kind==='review-ready')open(e.data.jobId);};
+    try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',onMsg);}catch(e){}
+    return()=>{try{navigator.serviceWorker&&navigator.serviceWorker.removeEventListener('message',onMsg);}catch(e){}};},[]);   /* batch 13: lv = a review depth just picked in the card's depth menu; without it importGame reads the game's stored pick */
   // #353 show what is already stored the moment the Review screen opens, before any network call
   useEffect(()=>{if(mode!=='analyze')return;const M=acctGamesRef.current||{};if(Object.keys(M).length)mergeGames();},[mode]);
   /* #547 item (133), jobs/the-review-list-filter-survives-leaving-the-review-screen-2026-10-06: the #476 filter (gFil) and the
@@ -15533,8 +15605,9 @@ function AppMain(){
           and Stop. It said "This takes a few seconds." even at Deepest (about 8 minutes). Stop is his "cross out of it" (23 Nov): it asks
           once, Stop review or Keep going, and stopping goes straight back to the games list; the moves already checked are kept (anaPart),
           so starting the same review again picks up where it stopped. The review keeps running while he uses the rest of the app, and the
-          "Your review is ready" banner (rev-ready) tells him when it is done. The server review ("Review on the server instead (Pro)") is
-          not here: it waits for his OK on its costs and a cap.
+          "Your review is ready" banner (rev-ready) tells him when it is done. #555 B2 (job 51): a SERVER review (srvJob, started from the
+          start sheet srv-sheet, NOT LIVE until his OK on its costs and a cap - SRV_REVIEW) uses this same screen with the server's progress;
+          its box says the app can be closed (ana-srv-closeable), and Stop review also stops the server job (stopReview).
           Amber: flags/amber-553-review-waiting-screen */}
       {mode==='analyze'&&analyzing&&!anaFail&&(()=>{const pct=Math.round(progress*100);const av=anaView;const N=av?av.plies.length:0;const LV=REV_DEPTHS[av?av.lv:0];
         const _ab=String(LV.about).replace(/(\d+) s$/,'$1 seconds').replace(/^about 1 min$/,'about 1 minute').replace(/(\d+) min$/,'$1 minutes');
@@ -15566,10 +15639,13 @@ function AppMain(){
               <div aria-hidden="true" style={{..._st,visibility:'hidden'}}>{anaLoadAt?_tt:_lt}</div>
             </div>);})()}
           </div>
-          <div data-ct="ana-keep-open" style={{width:'100%',boxSizing:'border-box',background:'rgba(240,162,78,.12)',border:'1px solid rgba(240,162,78,.55)',borderRadius:12,padding:'8px 12px',textAlign:'left'}}>
+          {(srvJob&&!srvJob.done)?(<div data-ct="ana-srv-closeable" style={{width:'100%',boxSizing:'border-box',background:'rgba(76,175,122,.12)',border:'1px solid rgba(76,175,122,.55)',borderRadius:12,padding:'8px 12px',textAlign:'left'}}>{/* #555 B2 (job 51): a server review - the same box, its words for the server */}
+            <div style={{fontSize:'clamp(14px,3.6vw,15px)',fontWeight:800,color:'#8fdcae'}}>You can close the app</div>
+            <div style={{fontSize:'clamp(13px,3.3vw,13.5px)',color:'rgba(255,255,255,.8)',fontWeight:600,lineHeight:1.35}}>{srvJob.push?'The server is reviewing it. We will tell you when your review is ready.':'The server is reviewing it. Open the app again to see it when it is ready.'}</div>
+          </div>):(<div data-ct="ana-keep-open" style={{width:'100%',boxSizing:'border-box',background:'rgba(240,162,78,.12)',border:'1px solid rgba(240,162,78,.55)',borderRadius:12,padding:'8px 12px',textAlign:'left'}}>
             <div style={{fontSize:'clamp(14px,3.6vw,15px)',fontWeight:800,color:'#f3c27a'}}>Keep the app open</div>
             <div style={{fontSize:'clamp(13px,3.3vw,13.5px)',color:'rgba(255,255,255,.8)',fontWeight:600,lineHeight:1.35}}>The review waits where it stopped if you leave.</div>
-          </div>
+          </div>)}
           {_pz&&<div data-ct="ana-suggest" style={{width:'100%',display:'flex',flexDirection:'column',gap:4}}>
             <div style={{fontSize:12,fontWeight:800,letterSpacing:.6,color:'rgba(255,255,255,.55)'}}>WHILE YOU WAIT, FROM TODAY'S STREAK</div>
             <div style={{display:'flex',alignItems:'center',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:12,padding:'6px 8px 6px 12px'}}>
@@ -17381,6 +17457,9 @@ function AppMain(){
       {/* #553 (card 71, mock-up 3): "Your review is ready", on whatever screen he is on when a review finishes elsewhere. Open goes to the finished
           review; the X closes it; it stays until one of the two (or until he opens Review himself). Over the screen, never in its flow, so
           nothing under it moves when it comes or goes. */}
+      {srvSheet&&(()=>{const _L=REV_DEPTHS[revLevel(srvSheet.lv)];const _ab=String(_L.about).replace(/(\d+) s$/,'$1 seconds').replace(/^about 1 min$/,'about 1 minute').replace(/(\d+) min$/,'$1 minutes');
+        return <SrvStartSheet lvName={_L.name} about={_ab} pro={isPro} busy={srvSheet.busy} msg={srvErr} onClose={()=>{setSrvSheet(null);setSrvErr('');}}
+          onHere={()=>{const S=srvSheet;setSrvSheet(null);setSrvErr('');importGame(S.pgn,S.meta);}} onServer={()=>{if(srvSheet.busy)return;setSrvSheet({...srvSheet,busy:true});srvStart().finally(()=>setSrvSheet(x=>x?{...x,busy:false}:x));}}/>;})()}{/* #555 B2 (job 51): the review start sheet (SRV_REVIEW) */}
       {revReady&&!(mode==='analyze'&&!homeScreen)&&(<div data-ct="rev-ready" role="status" style={{position:'fixed',top:safeTop+56,left:'50%',transform:'translateX(-50%)',width:'min(420px, calc(100vw - 16px))',boxSizing:'border-box',zIndex:520,display:'flex',alignItems:'center',gap:8,padding:'6px 6px 6px 12px',borderRadius:12,background:'#173a2a',border:'1.5px solid #4caf7a',boxShadow:'0 8px 24px rgba(0,0,0,.5)'}}>
         <div style={{flex:'1 1 auto',minWidth:0}}>
           <div data-ct="rev-ready-title" style={{fontSize:'clamp(14.5px,3.8vw,16px)',fontWeight:800,color:'#fff'}}>Your review is ready</div>

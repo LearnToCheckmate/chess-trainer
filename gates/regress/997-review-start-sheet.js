@@ -1,0 +1,104 @@
+'use strict';
+// gates/regress/997-review-start-sheet.js - THE REVIEW START SHEET: REVIEW HERE OR ON THE SERVER (PRO); A SERVER REVIEW'S WAITING SCREEN SAYS THE
+// APP CAN BE CLOSED, ITS STOP STOPS THE SERVER JOB, AND ITS RESULT OPENS AS THE APP'S OWN REVIEW. TC-R555ss1..ss8.
+//
+// WHY [#555 B2, jobs/long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22; Kunal's card 71 of 23 Nov
+// 2026, "build-as-shown", and his word of 23 Nov 7:30pm]: the review start sheet offers review here (free, keep the app open, the real time)
+// and review on the server (Pro, the app can be closed, a "Your review is ready" notification when notifications are allowed). It is OFF
+// (SRV_REVIEW_DEFAULT false) until he agrees the costs and a cap; localStorage ct_srvreview '1' turns the SHEET on for this gate - the
+// server refuses while its own switch is off whatever the app does (gate 996 TC-R555sr4).
+// WHAT IT READS: the bundle under test (CT_APP) at kunal761 and se (320x568), the Review list seeded with drive/review's SEED games, and
+// window.CTCloud's server-review seams (_reviewQueue, _reviewStop, _reviewWatch, _pushEnable) and _proWatch replaced by stand-ins that
+// record what is sent (the bridge module is blocked by the harness, so nothing reaches a network). The finished review handed back
+// (ss7) is REAL: the Corner game reviewed in Node by functions/review-run.js with the app's own Stockfish (gate 996's route).
+//  ss0 with the switch OFF (no ct_srvreview), tapping a game starts the review at once, as before - no sheet.
+//  ss1 on: tapping a game whose review is not in the cache opens the sheet and starts nothing: 'Review here' with 'Free', the level's time
+//      and 'keep the app open'; 'Review on the server' with 'Pro'; both 44+ tall and on screen; no call to the server, no permission asked.
+//  ss2 'Review here' runs the review in the app (its waiting screen with 'Keep the app open').
+//  ss3 not Pro: 'Review on the server' opens the Pro panel with its sentence and sends nothing, asks no permission.
+//  ss4 Pro: it asks for the notification first, then queues {pgn, lv, title} once; the waiting screen shows 'You can close the app'
+//      (and no 'Keep the app open'), with the server's progress (ss5: 50% at progress 0.5).
+//  ss6 Stop, then Stop review: reviewStop is sent for that job and the games list is back at once.
+//  ss7 a done job's result goes into the review cache and opens as a review graded by the app (engine path 'cache', no search), whose
+//      grades are the server's own, move for move.
+//  ss8 a game already reviewed at its level opens at once, with no sheet.
+// KNOW ITS LIMIT: the real notification (permission prompt, FCM, the service worker's push and tap) and the real Firestore watch are
+// device and deploy checks; the stand-ins hold the app to what it sends and what it does with each answer.
+const L=require('../lib');const RV=require('../drive/review');
+const path=require('path');
+const FN=path.join(__dirname,'..','..','functions');
+const GEOS=(process.env.CT_G997_GEOS||'kunal761,se').split(',');
+L.run(async()=>{
+ // the Corner game's server review, computed once in Node with the app's own engine and grader
+ let srv=null;try{const {openEngine}=require(path.join(FN,'sfnode.js'));const RUN=require(path.join(FN,'review-run.js'));const e=await openEngine();srv=await RUN.runReview(e,RV.PGN_CORNER,0);e.quit();}catch(e){L.note('the server review of the Corner game did not run: '+e.message);}
+ L.say(!!(srv&&srv.entry&&srv.grades.length===RV.CORNER_PLIES),'TC-R555ss7 PRECONDITION the Corner game reviewed on the server side in Node ('+(srv&&srv.grades.length)+' grades)',srv&&srv.counts);
+ // ss0 the switch off
+ {const b=await L.launch({geo:'kunal761',name:'g997-off',store:{ct_pool:'1',...RV.SEED}});await b.open();
+  let ok=true;try{await RV.toList(b);}catch(e){ok=false;}
+  await stubs(b);const n=await rowN(b,/Rapid/);if(n>=0)await tapRow(b,n);await b.settle(900);const r=await rd(b);
+  L.say(ok&&n>=0&&!r.sheet&&(r.wait||r.review),'TC-R555ss0 switch off: tapping a game starts its review at once, no start sheet ('+JSON.stringify({sheet:!!r.sheet,wait:!!r.wait,review:!!r.review})+')');
+  await b.close();}
+ for(const geo of GEOS){
+  const b=await L.launch({geo,name:'g997-'+geo,store:{ct_pool:'1',ct_srvreview:'1',...RV.SEED}});await b.open();
+  L.note(geo+': bundle stamp '+(await b.stamp()));
+  let ok=true;try{await RV.toList(b);}catch(e){ok=false;L.note(geo+': the list did not open: '+e.message);}
+  await stubs(b);
+  const opera=await rowN(b,/Blitz/),corner=await rowN(b,/Rapid/);
+  L.say(ok&&opera>=0&&corner>=0,geo+': TC-R555ss1 DENOMINATOR the Review list shows the seeded games (Opera row '+opera+', Corner row '+corner+')');
+  if(!(ok&&opera>=0&&corner>=0)){await b.close();continue;}
+  // ss1
+  await tapRow(b,opera);await b.settle(700);let r=await rd(b);
+  L.say(!!r.sheet&&!r.wait&&r.calls.q.length===0&&r.calls.push===0,geo+': TC-R555ss1 tapping a game not yet reviewed opens the start sheet and starts nothing (no waiting screen, '+r.calls.q.length+' server calls, '+r.calls.push+' permission asks)');
+  L.say(!!r.here&&/Review here/.test(r.here.t)&&/Free/.test(r.here.t)&&/about 20 seconds/.test(r.here.t)&&/keep the app open/i.test(r.here.t)&&r.here.h>=44&&r.here.bottom<=r.vh&&r.here.top>=0,geo+': TC-R555ss1 "Review here": free, the Quick level\'s time, keep the app open; '+(r.here&&r.here.h)+' tall, on screen',r.here);
+  L.say(!!r.server&&/Review on the server/.test(r.server.t)&&/Pro/.test(r.server.t)&&/close the app/i.test(r.server.t)&&r.server.h>=44&&r.server.bottom<=r.vh,geo+': TC-R555ss1 "Review on the server": Pro, you can close the app; '+(r.server&&r.server.h)+' tall, on screen',r.server);
+  // ss2 here
+  await b.tapCt('srv-here',900);r=await rd(b);
+  L.say(!r.sheet&&!!r.wait&&!!r.keepOpen&&!r.closeable,geo+': TC-R555ss2 "Review here" runs the review in the app: its waiting screen with "Keep the app open"',{wait:!!r.wait,keep:!!r.keepOpen});
+  try{await stopTap(b);}catch(e){L.note(geo+': stopping the local review: '+e.message);}
+  try{await RV.toList(b);}catch(e){}
+  // ss3 not Pro
+  await tapRow(b,opera);await b.settle(700);try{await b.tapCt('srv-server',900);}catch(e){}r=await rd(b);
+  L.say(!r.sheet&&/Reviews on the server are part of Pro/.test(r.body)&&r.calls.q.length===0&&r.calls.push===0,geo+': TC-R555ss3 not Pro: the Pro panel opens with its sentence, nothing is sent and no permission is asked ('+r.calls.q.length+', '+r.calls.push+')');
+  await b.page.evaluate(()=>{window.__pro=true;if(window.__proCb)window.__proCb(true);});
+  await b.page.mouse.click(4,4);await b.settle(400);/* the Pro panel closes on a tap outside it */try{await RV.toList(b);}catch(e){}
+  // ss4 Pro
+  await tapRow(b,opera);await b.settle(700);r=await rd(b);const pro1=r.server&&/Pro/.test(r.server.t);
+  try{await b.tapCt('srv-server',1200);}catch(e){}r=await rd(b);
+  const q0=r.calls.q[0]||{};
+  L.say(pro1&&r.calls.push===1&&r.calls.order[0]==='push'&&r.calls.order[1]==='queue'&&r.calls.q.length===1&&/Opera|Bxd7|e4/.test(String(q0.pgn||'').slice(0,4000))&&q0.lv===0&&/vs/.test(String(q0.title||'')),
+    geo+': TC-R555ss4 Pro: the notification is asked for first, then the game is queued once with its PGN, level and title ('+JSON.stringify({order:r.calls.order,lv:q0.lv,title:q0.title})+')');
+  L.say(!r.sheet&&!!r.wait&&!!r.closeable&&/You can close the app/.test(r.closeable)&&/tell you when your review is ready/i.test(r.closeable)&&!r.keepOpen,geo+': TC-R555ss4 the waiting screen says the app can be closed and that he will be told ("'+r.closeable+'"), not "Keep the app open"');
+  await b.page.evaluate(()=>window.__srvCb&&window.__srvCb({status:'running',progress:0.5}));await b.settle(400);r=await rd(b);
+  L.say(/50%/.test(r.progress||''),geo+': TC-R555ss5 the server\'s progress is the waiting screen\'s ("'+r.progress+'")');
+  // ss6 stop
+  try{await stopTap(b);}catch(e){}r=await rd(b);
+  L.say(r.calls.stop.length===1&&r.calls.stop[0]==='job-1'&&!r.wait&&r.list,geo+': TC-R555ss6 Stop review stops the server job ('+JSON.stringify(r.calls.stop)+') and the games list is back at once');
+  // ss7 done
+  if(srv){await tapRow(b,corner);await b.settle(700);try{await b.tapCt('srv-server',1200);}catch(e){}
+   const t0=Date.now();await b.page.evaluate((res)=>window.__srvCb&&window.__srvCb({status:'done',progress:1,result:res}),{entry:srv.entry,key:srv.key,grades:srv.grades,counts:srv.counts});
+   let got=null;for(let i=0;i<40&&!got;i++){await b.page.waitForTimeout(150);got=await b.page.evaluate(()=>{const v=window.__ctReview;return v&&v.plies&&v.plies.length===7?{path:v.engine&&v.engine.path,labels:v.analysis.map(a=>a&&a.cls&&a.cls.label)}:null;});}
+   const ms=Date.now()-t0;
+   L.say(!!got&&got.path==='cache',geo+': TC-R555ss7 a done job opens as a review from the cache, with no search ('+(got&&got.path)+', '+ms+' ms)');
+   L.say(!!got&&got.labels.length===srv.grades.length&&got.labels.every((x,i)=>x===srv.grades[i]),geo+': TC-R555ss7 and its grades, made by the app, are the server\'s own move for move',{app:got&&got.labels,server:srv.grades});
+   // ss8 the same game again: cached, no sheet
+   try{await RV.toList(b);}catch(e){}await tapRow(b,corner);await b.settle(900);r=await rd(b);
+   L.say(!r.sheet&&(r.review||r.wait===false),geo+': TC-R555ss8 a game already reviewed at its level opens at once, with no start sheet ('+JSON.stringify({sheet:!!r.sheet,review:!!r.review})+')');}
+  L.say(b.errs.length===0,geo+': TC-R555ss zero app errors',b.errs.slice(0,3));
+  await b.close();}
+},'997-review-start-sheet');
+/* the Stop control sits in the waiting screen's scroller (below the fold on a short phone): scrolled to as a finger would, as gate 230 does */
+async function stopTap(b){await b.page.locator('[data-ct="ana-stop"]').last().click();await b.page.waitForTimeout(250);await b.page.locator('[data-ct="ana-stop-yes"]').last().click();await b.settle(700);}
+async function stubs(b){await b.page.evaluate(()=>{const C=window.CTCloud;window.__srv={q:[],stop:[],push:0,order:[]};
+  C._proWatch=(cb)=>{window.__proCb=cb;cb(window.__pro===true);return ()=>{};};
+  C._pushEnable=()=>{window.__srv.push++;window.__srv.order.push('push');return Promise.resolve(true);};
+  C._reviewQueue=(d)=>{window.__srv.q.push(JSON.parse(JSON.stringify(d)));window.__srv.order.push('queue');return Promise.resolve({jobId:'job-'+window.__srv.q.length});};
+  C._reviewStop=(id)=>{window.__srv.stop.push(id);return Promise.resolve({ok:true});};
+  C._reviewWatch=(id,cb)=>{window.__srvCb=cb;return ()=>{if(window.__srvCb===cb)window.__srvCb=null;};};
+  try{C._emit({uid:'gate-uid',displayName:'Gate',email:'gate@example.invalid',photoURL:''});}catch(e){}});await b.settle(300);}
+async function rowN(b,re){return b.page.evaluate((src)=>{const re=new RegExp(src);const rows=[...document.querySelectorAll('[data-ct="game-row"]')];return rows.findIndex(r=>re.test(r.innerText));},re.source);}
+async function tapRow(b,n){const el=b.page.locator('[data-ct="game-row"]').nth(n);await el.scrollIntoViewIfNeeded().catch(()=>{});const box=await el.boundingBox();if(box)await b.page.mouse.click(box.x+20,box.y+12);}
+async function rd(b){return b.page.evaluate(()=>{const q=s=>[...document.querySelectorAll(s)].pop();const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {t:e.innerText.replace(/\s+/g,' ').trim(),top:Math.round(r.top),bottom:Math.round(r.bottom),h:Math.round(r.height*10)/10};};
+  const vis=e=>!!e&&e.getBoundingClientRect().height>0;
+  return {sheet:R(q('[data-ct="srv-sheet"]')),here:R(q('[data-ct="srv-here"]')),server:R(q('[data-ct="srv-server"]')),wait:vis(q('[data-ct="ana-wait"]')),keepOpen:vis(q('[data-ct="ana-keep-open"]')),
+    closeable:(q('[data-ct="ana-srv-closeable"]')||{}).innerText||null,progress:(q('[data-ct="ana-progress"]')||{}).innerText||'',review:vis(q('[data-ct="strip-row"]'))||vis(q('[data-ct="rev-summary"]')),
+    list:vis(q('[data-ct="game-row"]'))&&!vis(q('[data-ct="ana-wait"]')),body:document.body.innerText,vh:innerHeight,calls:JSON.parse(JSON.stringify(window.__srv||{q:[],stop:[],push:0,order:[]}))};});}

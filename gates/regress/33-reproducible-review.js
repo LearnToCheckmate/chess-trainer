@@ -144,10 +144,20 @@ L.run(async()=>{
   // that abandons the search: the variable Math.max is assigned to must be the one `<q>` is tested against before `<finish>(null,!1)`.
   // OLD is kept so the CONTROL-RECORD trials above still read. Both are searched over the whole bundle and EXACTLY ONE site must match.
   const OLD=/Math\.max\((\d+(?:e\d+)?)\s*,\s*[\w$]+\*8\)\s*,\s*[\w$]+\s*=\s*setInterval\(\(\)=>\{Date\.now\(\)-[\w$]+>[\w$]+&&[\w$]+\(null,!1\)\},\d+\)\s*,\s*[\w$]+\s*=\s*(\d+)\s*[,;]/g;
-  const NEW=/([\w$]+)=Math\.max\((\d+(?:e\d+)?),[\w$]+\*8\),[\w$]+=setInterval\(\(\)=>\{let ([\w$]+)=Date\.now\(\)-[\w$]+;if\(\3>\1\)\{[\w$]+\(null,!1\);return\}(?:[^{}]|\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})*\},\d+\),[\w$]+=(\d+)[,;]/g;
-  const sites=[...[...src.matchAll(OLD)].map(x=>({s:x[0],g:x[1],d:x[2]})),...[...src.matchAll(NEW)].map(x=>({s:x[0],g:x[2],d:x[4]}))];
+  /* #555 B2 (job 51, jobs/long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22): RE-KEYED FOR THE SHARED
+     DEPTH. The pool's depth is now the top-level REV_DCAP (sfEvalOn's DCAP=REV_DCAP, and the search command is written by revGoCmds), so the
+     server review reads the same constant; esbuild does not inline it, so the site reads `<D>=<ident>` where it read `<D>=16`. NEW therefore
+     takes a number OR an identifier there, an identifier is resolved to its one top-level `<ident>=<number>` in the bundle, and that same
+     identifier must be the one the search command adds the level's plies to ('go depth '+(<ident>+...)) - so the depth this reads is the depth
+     the pool's workers are actually sent, not a constant beside them. A number at the site (every bundle before #555 B2) reads as before. */
+  const NEW=/([\w$]+)=Math\.max\((\d+(?:e\d+)?),[\w$]+\*8\),[\w$]+=setInterval\(\(\)=>\{let ([\w$]+)=Date\.now\(\)-[\w$]+;if\(\3>\1\)\{[\w$]+\(null,!1\);return\}(?:[^{}]|\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})*\},\d+\),[\w$]+=(\d+|[A-Za-z_$][\w$]*)[,;]/g;
+  const escId=(x)=>x.replace(/\$/g,'\\$');
+  const resolveD=(d)=>{if(/^\d+$/.test(d))return {d,via:null};const defs=[...src.matchAll(new RegExp('[,;{\\s]'+escId(d)+'=(\\d+)[,;]','g'))].map(x=>x[1]);
+    const cmd=new RegExp('"go depth "\\+\\('+escId(d)+'\\+').test(src);return {d:(defs.length===1&&cmd)?defs[0]:null,via:{ident:d,defs,cmd}};};
+  const sites=[...[...src.matchAll(OLD)].map(x=>({s:x[0],g:x[1],d:x[2]})),...[...src.matchAll(NEW)].map(x=>{const r=resolveD(x[4]);return {s:x[0],g:x[2],d:r.d,via:r.via};})];
   const m=sites.length===1?sites[0]:null;
-  const guard=m?Number(m.g):null, depth=m?Number(m.d):null;
+  const guard=m?Number(m.g):null, depth=(m&&m.d!=null)?Number(m.d):null;
+  if(m&&m.via)L.note('the pool depth is the identifier '+m.via.ident+': one top-level definition ('+m.via.defs.join(',')+'), and the search command adds the level to it: '+m.via.cmd);
   L.say(!!m,'the review pool\'s search is identifiable in the bundle under test (its guard followed by its depth; '+sites.length+' site(s), exactly 1 wanted)',m?m.s.slice(0,160):sites.map(x=>x.s.slice(0,80)));
   L.say(guard!==null&&guard>=20000,'the pool\'s stuck-worker timeout is at least 20 s ('+guard+' ms). At 4 s it cut real searches short and stored a shallow opinion as the answer, which is what made a move that walks into mate read as Great.',bundle);
   L.say(depth===16,'the pool searches to depth 16 ('+depth+'). At 14 the engine prefers 15...Nxd7, never sees the mate, and the famous move is mislabelled; 18 is correct but takes 36 s on this machine.',bundle);

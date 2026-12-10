@@ -63,3 +63,21 @@ self.addEventListener('fetch', (e) => {
     );
   }
 });
+
+// #555 B2 (job 51, NOT LIVE): the "Your review is ready" notification of a server review. FCM delivers it as a push whose JSON carries
+// notification {title, body} and data {kind, jobId}; it is shown here, and a tap opens the app at ?review=<jobId>, which opens that review.
+self.addEventListener('push', (e) => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = {}; }
+  const n = d.notification || {}, data = d.data || {};
+  if (data.kind !== 'review-ready') return;
+  e.waitUntil(self.registration.showNotification(n.title || 'Your review is ready', {body: n.body || '', icon: './icon-192.png', tag: 'review-' + (data.jobId || ''), data: {jobId: data.jobId || ''}}));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const id = (e.notification.data && e.notification.data.jobId) || '';
+  const url = './?review=' + encodeURIComponent(id);
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then((cs) => {
+    for (const c of cs) { if ('focus' in c) { c.postMessage({kind: 'review-ready', jobId: id}); return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
+});
