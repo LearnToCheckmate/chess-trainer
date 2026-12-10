@@ -71,7 +71,7 @@ const store=(b,ks)=>b.page.evaluate((ks)=>{const o={};for(const k of ks){try{o[k
 const sess=(b,k)=>b.page.evaluate((k)=>{try{return JSON.parse(sessionStorage.getItem(k)||'null');}catch(e){return null;}},k);
 const READ=(b)=>b.page.evaluate(()=>{const vis=(x)=>{const r=x.getBoundingClientRect();return r.width>2&&r.height>2;};
   const btns=[...document.querySelectorAll('button')].filter(vis);const has=(re)=>btns.some(x=>re.test((x.innerText||'').trim()));
-  const t=document.body.innerText||'';const sty=document.querySelector('[aria-label^="Style:"]');
+  const t=document.body.innerText||'';const sty=document.querySelector('[data-ct="home-look"]');   /* #555 B2 (re-key after 32f9d4a7, which took the Home Style chip off and left one Look and feel button whose label names the skin in force): this read '[aria-label^="Style:"]', gone since then, so (a) and (b) read null and went red on a sound tree */
   return {plans:has(/^Monthly\b/)&&has(/^Annual\b/),manage:has(/^\W*Manage subscription/),testOff:/Turn off Pro \(test\)/.test(t),testOn:/Unlock Pro \(test mode\)/.test(t),
     style:sty?sty.getAttribute('aria-label'):null,del:!!document.querySelector('[data-ct="acct-delete"]'),out:!!document.querySelector('[data-ct="acct-signout"]')};});
 async function openSheet(b){try{await b.page.locator('button[title="Sign in"],button[title="Account"]').first().click();await b.settle(900);return true;}catch(e){return false;}}
@@ -129,14 +129,14 @@ L.run(async()=>{
   {const b=await launch('pro-switch',{ct_pro:'1',ct_protest:'1',ct_skin:'2'});const k0=await store(b,['ct_pro','ct_protest']);const ok=await openSheet(b);const r=await READ(b);
     L.say(ok&&r.plans,'TC-R213a DENOMINATOR the Account sheet opened from Home (both paid plans on screen) on a store holding ct_pro=1 and ct_protest=1',{ok,...r});
     L.say(ok&&r.plans&&!r.manage&&!r.testOff&&!r.testOn,'TC-R213a ct_pro=1 and ct_protest=1 grant nothing: no Manage subscription, no Turn off Pro (test), no Unlock Pro (test mode)',r);
-    L.say(!!r.style&&/\(Pro\)/.test(r.style),'TC-R213a the Home style button is still locked ("'+r.style+'") - the Medieval skin seeded with ct_pro does not apply',r.style);
+    L.say(!!r.style&&/^Look and feel: /.test(r.style)&&!/Medieval$/.test(r.style),'TC-R213a the Home Look and feel button names the skin in force ("'+r.style+'") and it is not Medieval - the Medieval skin seeded with ct_pro does not apply',r.style);
     L.say(k0.ct_pro==null&&k0.ct_protest==null,'TC-R213a both keys are removed from the store on load',k0);
     L.say(b.errs.length===0,'TC-R213a zero app errors',b.errs.slice(0,3));await b.close();}
   // (b) the reads can see real Pro
   {const b=await L.launch({geo:'kunal761',name:'pro-real',pro:true,store:{ct_skin:'2'}});await b.open();await b.settle(700);const ok=await openSheet(b);const r=await READ(b);
     const st=await b.page.evaluate(()=>window.__ctProStub?Object.assign({},window.__ctProStub):null);
     L.say(ok&&r.manage&&!r.plans&&!!st&&st.proWatchCalls>0,'TC-R213b with a live subscription (proWatch true) the same sheet shows Manage subscription and no plans - the read can see Pro',{ok,...r,st});
-    L.say(!!r.style&&!/\(Pro\)/.test(r.style),'TC-R213b and the style button is unlocked ("'+r.style+'")',r.style);await b.close();}
+    L.say(!!r.style&&/Medieval$/.test(r.style),'TC-R213b and the seeded Medieval skin is in force ("'+r.style+'") - so (a)\'s read can see a Pro skin apply',r.style);await b.close();}
   // (c) the bundle
   {const app=fs.readFileSync(process.env.CT_APP||path.join(__dirname,'..','..','app.js'),'utf8');
     const hits=(app.match(/getItem\(\s*["'`]ct_pro(test)?["'`]\s*\)/g)||[]);
