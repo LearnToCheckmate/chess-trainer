@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; the reviews take their RECORDED engine output (the cache
 // path, gate 244's route), so no live search decides what is captured.
-// gates/regress/990-mistake-cards-carry-a-type.js - EVERY SAVED MISTAKE CARD CARRIES A TYPE, THE SAME ON CAPTURE AND FOR A CARD AN OLDER BUILD
+// gates/regress/347-mistake-cards-carry-a-type.js - EVERY SAVED MISTAKE CARD CARRIES A TYPE, THE SAME ON CAPTURE AND FOR A CARD AN OLDER BUILD
 // SAVED. TC-R555mt0..TC-R555mt6.
 //
 // WHY [#555 B2, jobs/saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01; his question of 24 Nov (B14-Q9) whether saved
@@ -92,4 +92,4 @@ L.run(async()=>{
   const ks=s1.map(key);
   L.say(s1.length===seeded.length&&new Set(ks).size===ks.length&&seeded.every(c=>ks.includes(key(c))),'TC-R555mt6 no card is lost or doubled ('+s1.length+' of '+seeded.length+')',{n:s1.length});
   L.say(b.errs.length===0,'TC-R555mt6 launch B zero app errors',b.errs.slice(0,3));await b.close();
-},'990-mistake-cards-carry-a-type');
+},'347-mistake-cards-carry-a-type');

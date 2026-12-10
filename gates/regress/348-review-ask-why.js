@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/991-review-ask-why.js - REVIEW'S ASK WHY: A BUTTON OPENS A SHEET WITH A QUESTION BOX AND THIS GAME'S EARLIER QUESTIONS AND
+// gates/regress/348-review-ask-why.js - REVIEW'S ASK WHY: A BUTTON OPENS A SHEET WITH A QUESTION BOX AND THIS GAME'S EARLIER QUESTIONS AND
 // ANSWERS; THE askWhy FUNCTION CHECKS, LIMITS AND ASKS. TC-R555aw1..aw9.
 //
 // WHY [#555 B2, jobs/review-ask-why-opens-a-sheet-with-a-question-box-and-this-games-questions-2026-12-01; his Desk pick C on card 109, 1 Dec
@@ -114,4 +114,4 @@ L.run(async()=>{
    await b.close();
   }
  }
-},'991-review-ask-why');
+},'348-review-ask-why');

@@ -1,7 +1,7 @@
 {
  "job": "review-ask-why-opens-a-sheet-with-a-question-box-and-this-games-questions-2026-12-01",
- "about": "#555 B2, job 37 (his Desk pick C on card 109): Review's grade sheet carries Ask why; it opens a sheet with the question box and this game's earlier questions and answers (ct_askwhy), and a question goes through window.CTCloud.askWhy to the askWhy function (functions/index.js, functions/askwhy.js), which checks the request, limits an account to 20 a day and asks the model with the GEMINI_API_KEY secret. Graded lines: every TC-R555aw line of gate 991-review-ask-why - the server half in node with Firebase and fetch replaced, the client half at kunal761 and 320x568 with CTCloud._askWhy replaced. NOT covered: the deployed function and the model's answers (his deploy and his look).",
- "gate": "gates/regress/991-review-ask-why.js",
+ "about": "#555 B2, job 37 (his Desk pick C on card 109): Review's grade sheet carries Ask why; it opens a sheet with the question box and this game's earlier questions and answers (ct_askwhy), and a question goes through window.CTCloud.askWhy to the askWhy function (functions/index.js, functions/askwhy.js), which checks the request, limits an account to 20 a day and asks the model with the GEMINI_API_KEY secret. Graded lines: every TC-R555aw line of gate 348-review-ask-why - the server half in node with Firebase and fetch replaced, the client half at kunal761 and 320x568 with CTCloud._askWhy replaced. NOT covered: the deployed function and the model's answers (his deploy and his look).",
+ "gate": "gates/regress/348-review-ask-why.js",
  "checks": [
   "TC-R555aw"
  ],

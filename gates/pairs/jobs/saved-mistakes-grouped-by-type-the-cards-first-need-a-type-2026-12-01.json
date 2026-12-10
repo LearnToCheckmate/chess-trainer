@@ -1,7 +1,7 @@
 {
  "job": "saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01",
- "about": "#555 B2, job 38: every saved mistake card carries a type from one short list, read by mistakeType(fen,uci) from the card's position and better move, stamped at capture and given after the app has drawn to a card an older build saved (or one typed by an older rule). Graded lines: gate 990-mistake-cards-carry-a-type's TC-R555mt2 (typed on capture), mt4 (the type agrees with the words of the card's own hint) and mt6 (old cards typed, the old-rule card re-typed), over games 0-2 of kunal-40 at kunal761. NOT covered: which list the drill or the cap uses (his pick, not built); a break that drops only the capture stamp is NOT a defect (the load step types the card the same way) and is not graded.",
- "gate": "gates/regress/990-mistake-cards-carry-a-type.js",
+ "about": "#555 B2, job 38: every saved mistake card carries a type from one short list, read by mistakeType(fen,uci) from the card's position and better move, stamped at capture and given after the app has drawn to a card an older build saved (or one typed by an older rule). Graded lines: gate 347-mistake-cards-carry-a-type's TC-R555mt2 (typed on capture), mt4 (the type agrees with the words of the card's own hint) and mt6 (old cards typed, the old-rule card re-typed), over games 0-2 of kunal-40 at kunal761. NOT covered: which list the drill or the cap uses (his pick, not built); a break that drops only the capture stamp is NOT a defect (the load step types the card the same way) and is not graded.",
+ "gate": "gates/regress/347-mistake-cards-carry-a-type.js",
  "checks": [
   "^TC-R555mt2",
   "^TC-R555mt4",
