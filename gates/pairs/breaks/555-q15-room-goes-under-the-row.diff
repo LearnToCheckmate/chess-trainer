@@ -1,13 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 00d664ea..9dd5f5ed 100644
+index aa967932..8cd0e61a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16375,7 +16375,7 @@ function AppMain(){
-           </div>
+@@ -16610,5 +16610,5 @@ function AppMain(){
          </>)}
        </div>);})()}
--      {pzLow&&!wide&&(<div ref={boardAtSlotRef} data-ct="pz-above-board" data-k="pz" aria-hidden="true" style={{order:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:'0 1 '+boardAtFor('pz')+'px',minHeight:0,width:'100%'}}/>)}
-+      {false&&(<div ref={boardAtSlotRef} data-ct="pz-above-board" data-k="pz" aria-hidden="true" style={{order:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:'0 1 '+boardAtFor('pz')+'px',minHeight:0,width:'100%'}}/>)}
-       {mode==='puzzle'&&pzView==='online'&&(()=>{const p=(curPuz&&curPuz.ext)?curPuz:null;const bw=Math.min(vw-8,440);return((p||!mistakeMode)&&(
-       <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':8 /* #550 a8: in the sideways rail the buttons sit at its foot */,width:bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:8 /* #554 B4 AUD-L20: with no puzzle up the rows are still drawn - Hint, Show and Reset switched off (nothing to hint), 'New daily' live as the retry - so the board's slot above is the board's own and the page under the message is not blank */}}>
-         {/* #547 item (80), jobs/drill-solved-board-jumps-bottom-row-collapse: this row UNMOUNTED on a solve, pz-bottom lost
+-      {pzLow&&!wide&&(()=>{
++      {false&&(()=>{
+         /* #555 B2 (jobs/saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01, his q25 answer C): in the mistakes drill THE ROW OF THE
+            NINE TYPES sits in this room above the board - the room the one board height leaves (82 at 375x761, 54 at 320x568) - so it costs the board
