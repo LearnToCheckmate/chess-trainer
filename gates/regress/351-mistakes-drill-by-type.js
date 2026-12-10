@@ -1,6 +1,6 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; nothing here asks the engine for a verdict.
-// gates/regress/991-mistakes-drill-by-type.js - THE MISTAKES DRILL PRACTISES ONE TYPE AT A TIME, AND EACH TYPE KEEPS UP TO ITS OWN NUMBER OF SAVED
+// gates/regress/351-mistakes-drill-by-type.js - THE MISTAKES DRILL PRACTISES ONE TYPE AT A TIME, AND EACH TYPE KEEPS UP TO ITS OWN NUMBER OF SAVED
 // CARDS. TC-R555ty1..TC-R555ty8.
 // WHY [#555 B2, jobs/saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01, step 2; his q25 answer C, both]: step 1 (gate 347)
 // gave every saved card a type from nine. (1) the drill gets a row of the nine types in the room above the board, so he can practise one type;
@@ -89,4 +89,4 @@ L.run(async()=>{
     const z=al.chips.filter(c=>c.n===0);
     L.say(z.length===7&&z.every(c=>c.dis),'TC-R555ty7 '+geo+': the seven types with no card are disabled ('+z.map(c=>c.t).join(',')+')');
     L.say(b.errs.length===0,'TC-R555ty8 '+geo+': zero app errors',b.errs.slice(0,3));await b.close();}
-},'991-mistakes-drill-by-type');
+},'351-mistakes-drill-by-type');

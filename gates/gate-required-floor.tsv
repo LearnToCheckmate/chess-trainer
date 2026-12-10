@@ -207,3 +207,4 @@
 279	277	raise	2026-12-10	555	build__1796689671409	#555 batch 16 seat B2: 345 a drill card names a win only when two depths agree (job 2, q7 b), 346 the Tactics and Strategy top row (job 3 part b, q4)	-	64f563e897c4
 281	279	raise	2026-12-10	555	build__1796689671409	#555 batch 16 seat B2: 347 every saved mistake card carries a type (job 38), 348 Review Ask why (job 37)	-	cc9d412038d6
 282	281	raise	2026-12-10	555	build__1796689671409	#555 batch 16 seat B2: 349 the free-defender trial looks again before Try again (job 36, with its node-level verdict-flow test)	-	495e9f23a3bb
+284	282	raise	2026-12-10	555	build__1796689671409	seat B2 placeholders 990 and 991 numbered 350 (job 34) and 351 (job 38 step 2)	-	f48c9c2f1c74

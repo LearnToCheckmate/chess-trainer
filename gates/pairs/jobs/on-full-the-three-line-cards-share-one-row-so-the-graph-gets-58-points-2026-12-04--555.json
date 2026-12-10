@@ -1,7 +1,7 @@
 {
  "job": "on-full-the-three-line-cards-share-one-row-so-the-graph-gets-58-points-2026-12-04",
- "about": "#555 B2, job 34 (his q24 answer A): on the graph's Full setting Review's three line cards share one 44 row (all three in view; under the short fit at 375x730 the graph under them gets 81 where it had 40); Half keeps them stacked; card 1 is always the engine's best for the side to move and the cards are labelled for that side ('Black's best 3'). Graded lines: every TC-R555lc line of gate 990-review-line-cards-one-row-on-full at kunal761, kunal730 and 320x568 (CT_G990LC_GEOS; 390x844 runs in the gate's default). NOT covered: the open-line card (gate 306), the engine line on, a larger text size.",
- "gate": "gates/regress/990-review-line-cards-one-row-on-full.js",
+ "about": "#555 B2, job 34 (his q24 answer A): on the graph's Full setting Review's three line cards share one 44 row (all three in view; under the short fit at 375x730 the graph under them gets 81 where it had 40); Half keeps them stacked; card 1 is always the engine's best for the side to move and the cards are labelled for that side ('Black's best 3'). Graded lines: every TC-R555lc line of gate 350-review-line-cards-one-row-on-full at kunal761, kunal730 and 320x568 (CT_G990LC_GEOS; 390x844 runs in the gate's default). NOT covered: the open-line card (gate 306), the engine line on, a larger text size.",
+ "gate": "gates/regress/350-review-line-cards-one-row-on-full.js",
  "env": {"CT_G990LC_GEOS": "kunal761,kunal730,se"},
  "checks": [
   "TC-R555lc"

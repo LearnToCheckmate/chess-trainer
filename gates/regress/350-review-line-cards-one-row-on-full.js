@@ -1,6 +1,6 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'.
-// gates/regress/990-review-line-cards-one-row-on-full.js - ON THE GRAPH'S FULL SETTING REVIEW'S THREE LINE CARDS SHARE ONE ROW, EACH A 44 TAP;
+// gates/regress/350-review-line-cards-one-row-on-full.js - ON THE GRAPH'S FULL SETTING REVIEW'S THREE LINE CARDS SHARE ONE ROW, EACH A 44 TAP;
 // HALF KEEPS THEM STACKED; AND THE CARDS ARE LABELLED FOR THE SIDE TO MOVE, IN THE ENGINE'S ORDER. TC-R555lc1..TC-R555lc6.
 // WHY [#555 B2, jobs/on-full-the-three-line-cards-share-one-row-so-the-graph-gets-58-points-2026-12-04; his q24 answer A, 7:58am EST Thu 10 Dec]:
 // the cards were stacked 21 to 27 tall on every phone 360 wide and up and 700 tall and up, whatever the graph setting - at 375x761 two in view
@@ -61,4 +61,4 @@ L.run(async()=>{
   }
   for(const geo of Object.keys(boards)){const f=boards[geo].full||[],h=boards[geo].half||[];
     L.say(f.length===2&&h.length===2&&f.every(x=>x&&x===h[0])&&h.every(x=>x&&x===h[0]),'TC-R555lc6 '+geo+': the board is the same on Full and on Half ('+f.join(', ')+' / '+h.join(', ')+')');}
-},'990-review-line-cards-one-row-on-full');
+},'350-review-line-cards-one-row-on-full');

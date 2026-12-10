@@ -1,7 +1,7 @@
 {
  "job": "saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01",
- "about": "#555 B2, job 38 step 2 (his q25 answer C, both): the mistakes drill's row of the nine types in the room above the board (one type at a time, the board where gate 123 pins it), and each type keeps up to its own number of saved cards (MISTAKE_TYPE_CAP, adding up to 300; practised first, then oldest, inside a type; a card with no type counts against no type). Graded lines: every TC-R555ty line of gate 991-mistakes-drill-by-type - the cap in node through engine-extract and on upgrade in the app, the row at kunal761, 320x568 and the Home Screen app. NOT covered: a larger text size where the room is under 32 and the row gives way; the type of a real card (gate 347).",
- "gate": "gates/regress/991-mistakes-drill-by-type.js",
+ "about": "#555 B2, job 38 step 2 (his q25 answer C, both): the mistakes drill's row of the nine types in the room above the board (one type at a time, the board where gate 123 pins it), and each type keeps up to its own number of saved cards (MISTAKE_TYPE_CAP, adding up to 300; practised first, then oldest, inside a type; a card with no type counts against no type). Graded lines: every TC-R555ty line of gate 351-mistakes-drill-by-type - the cap in node through engine-extract and on upgrade in the app, the row at kunal761, 320x568 and the Home Screen app. NOT covered: a larger text size where the room is under 32 and the row gives way; the type of a real card (gate 347).",
+ "gate": "gates/regress/351-mistakes-drill-by-type.js",
  "checks": [
   "TC-R555ty"
  ],

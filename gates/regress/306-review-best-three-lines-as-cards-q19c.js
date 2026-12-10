@@ -40,7 +40,7 @@ const L=require('../lib');const R=require('../drive/review');
 // at 21 to 27 tall above the buttons and the third under them in the band (it scrolls); 320x568 is unchanged (58, the 44 row side by side).
 // RE-KEYED AGAIN [#555 B2, jobs/on-full-the-three-line-cards-share-one-row-so-the-graph-gets-58-points-2026-12-04, his q24 answer A]: on the graph's
 // Full setting - the default, which every launch here has - the three cards share ONE 44 row at kunal761 as at 320x568, all three in view above the
-// buttons (TC-R538a reads side by side at both geometries now); the stack, which Half keeps, is gate 990-review-line-cards-one-row-on-full's.
+// buttons (TC-R538a reads side by side at both geometries now); the stack, which Half keeps, is gate 350-review-line-cards-one-row-on-full's.
 const BOARD={kunal761:{w:375,top:225.5},se:{w:320,top:58}};
 const read=(b)=>b.page.evaluate(()=>{
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];const r=g&&g.getBoundingClientRect();
@@ -61,7 +61,7 @@ L.run(async()=>{
   for(const geo of ['kunal761','se']){
     const b=await L.launch({geo,name:'g297-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
     try{await R.ensureReview(b,'opera');await R.startReview(b);}catch(e){ok=false;L.note(geo+': review not reached: '+String(e).slice(0,120));}
-    const side=true;const boards=[];   /* RE-KEYED [#555 B2 job 34, his q24 A]: on the graph's Full setting (the default; no launch here sets ct_graphsize) the three share one 44 row at kunal761 too, all three in view; Half's stack is gate 990-review-line-cards-one-row-on-full's */
+    const side=true;const boards=[];   /* RE-KEYED [#555 B2 job 34, his q24 A]: on the graph's Full setting (the default; no launch here sets ct_graphsize) the three share one 44 row at kunal761 too, all three in view; Half's stack is gate 350-review-line-cards-one-row-on-full's */
     for(const ply of [0,7,18]){let r=null;try{await R.goPly(b,ply);await b.settle(600);r=await waitReady(b);}catch(e){L.note(geo+' ply '+ply+': '+String(e).slice(0,100));}
       r=r||{cards:[]};boards.push(r);const t='TC-R538a '+geo+' ply '+ply+': ';
       const inView=(c,k)=>!!c.box&&!!r.tb&&(side?(!!r.strip&&c.box.t>=r.strip.b-0.5&&c.box.b<=r.tb.t+0.5):(!!r.pb&&c.box.t>=r.pb.b-0.5&&(k===2||c.box.b<=r.tb.t+0.5)))&&c.box.l>=-0.5&&c.box.r<=r.vw+0.5;
