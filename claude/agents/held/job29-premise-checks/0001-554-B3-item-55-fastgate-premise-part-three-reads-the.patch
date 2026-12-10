@@ -1,0 +1,160 @@
+From fbb17ee6b2a4641267db69f42d015235760d5174 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 10 Dec 2026 02:53:56 +0000
+Subject: [PATCH 1/2] #554 B3 item 55: fastgate premise part three reads the
+ gates' OBSERVED read sets; TC-FG-004 over the four shapes (selftest 7/0)
+
+gates/fastgate.sh gains obs_premise(): every regress gate at HEAD, its 'inputs observed' line from the newest committed
+full-suite log ending GATES GREEN (read from the commit), each path asked of classify(). A RECORDS path refuses (exit 1);
+a gate with no observed line, or no green log, routes FULL (exit 2). Parts one and two stay as a second opinion.
+gates/audit/observed-premise-selftest.sh runs obs_premise() and classify() extracted from fastgate.sh: the four shapes
+named RECORDS, an unobserved gate UNOBSERVED, a FORCE-only gate nothing: 7/0. Controls: 4c5ea35a's fastgate.sh 0/1, a
+part three whose RECORDS test never fires 2/5. Real tree: 553c-all.log has 0 RECORDS over 205 observed gates; the 35 #554
+gates are UNOBSERVED until #554's own log is committed, so fast mode routes FULL until then, by design.
+NOT RUN: gates/fastgate-drive.sh (the wiring), held for the proof suite's browser freeze; do not merge before #554's log.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RC45u3BDiUPS99Yv38ogfG
+
+cherry-picked from 17631684 (batch 15, held branch claude/exciting-noether-6skurd-b3o)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RC45u4RhtZ7AhFyMon5Qu8
+---
+ claude/stories/TEST-CASES.md             |  2 +-
+ gates/audit/observed-premise-selftest.sh | 44 +++++++++++++++++++
+ gates/fastgate.sh                        | 54 ++++++++++++++++++++++++
+ 3 files changed, 99 insertions(+), 1 deletion(-)
+ create mode 100755 gates/audit/observed-premise-selftest.sh
+
+diff --git a/claude/stories/TEST-CASES.md b/claude/stories/TEST-CASES.md
+index 6b3e2e56..7da95662 100644
+--- a/claude/stories/TEST-CASES.md
++++ b/claude/stories/TEST-CASES.md
+@@ -1761,7 +1761,7 @@ GOT exit 2, and was exercising TC-SUITE-060's rule instead of its own. It failed
+ | TC-SUITE-354 | US-BN-01 | GATE 24'S FOURTH ASSERTION CAN FAIL ON ITS OWN (#546, item (83); jobs/gate-24-assertion-4-is-true-by-construction-2026-10-01). `iReady<iElo` with iReady from lastIndexOf('isready', iElo) was true by construction once assertion 3 had found an isready. | It now asserts the GAP assertion 3 ignores: every message between that isready and the UCI_Elo line is a setoption. MEASURED traffic on 049b41dfb6f1: stop, stop, isready, setoption UCI_LimitStrength, setoption UCI_Elo, MultiPV, position, go - green. Control, a gate mutant splicing 'go movetime 1' into the recorded traffic between the isready and the UCI_Elo line: assertion 3 stays green and the new line goes red (7/1), so the two now fail independently. | `gates/regress/24-opponent-handshake.js` the fourth assertion | 8/0 (pin 8). |
+ | TC-SUITE-355 | US-BN-01 | GATE 41'S FIVE COACH-OVERLAY ABSENCE LINES SAY THEY ARE NAME TRIPWIRES, NOT THE COVERAGE (#546, item (84); jobs/gate-41-five-coach-overlay-absence-assertions-cannot-fail-2026-10-13). | MEASURED on 049b41dfb6f1: coach-bubble, coach-say, coach-eval and coach-verdict each occur 0 times in app.js (in chess.jsx coach-bubble and coach-eval once each, inside comments), so the five lines cannot fail against a bundle built from main. They are kept, as the job asked, as cheap tripwires against a reinstated NAME; each message now begins 'NAME TRIPWIRE' and a comment names the nine-point square hit-test beside them as the coverage of 'nothing covers the board'. Message text only; no condition and no count changed. | `gates/regress/41-coach-bubble.js` the five absence lines | 74/0 (pin 74). |
+ | TC-SUITE-356 | US-BN-01 | EVERY GATE IN THE SUITE IS OBSERVED, AND A SECTION THAT DOES NOT SAY WHAT IT READ IS RED (#546, item (86); jobs/the-premise-checks-read-the-gates-source-instead-of-asking-them-to-declare-their-inputs-2026-10-07, whatIsLeft (2)). #545's fs recorder lived in gates/lib.js, so four gates that never require it - 68, 72, 75 and 79 on this tree - were never observed. | gates.sh runs every gate with `node -r gates/lib.js` and CT_OBSERVE_EXIT=1; lib.js prints the inputs line on exit for a gate that never reaches done(); a section whose log carries no inputs line is RED. Subset run (mountcheck, 68, 79, 75) through a frozen copy: all green, and gate 68 now reports 16 observed inputs including its claude/agents/bench PGN fixtures - the very input class the source parser missed three times. Control, a throwaway gate that prints a PASS and exits 0 after unsetting CT_OBSERVE_EXIT: its section is RED for printing no inputs line. gates.sh --selftest 374/0. | `gates/gates.sh` the gate loop; `gates/lib.js` the exit hook | as stated. fastgate.sh still PARSES; making it read the observed sets is whatIsLeft (1) and is not done. |
+-| TC-FG-004 | US-BN-01 | A GATE THAT READ A PATH THE FAST TIER CALLS RECORDS-ONLY IS RED IN THE FULL SUITE, BY OBSERVATION RATHER THAN BY PARSING (#549, item (71); jobs/the-premise-checks-read-the-gates-source-instead-of-asking-them-to-declare-their-inputs-2026-10-07). gates/fastgate.sh found the gates' inputs by parsing their source and missed a new input shape three times; every gate's read set is observed since #546, so the premise is now checked where it is measured. | gates.sh obs_records reads each section's inputs line and asks gates/fastgate.sh's own classify() (extracted, not copied; BNRATCHET and NOJEKYLL yes, the strict setting) about every path; a RECORDS path reddens the section, and a classify() it cannot read is RED as NOT CHECKED. Selftest R71a-R71k: the four shapes the parser never modelled (path.join with a variable first segment, a template literal, __dirname concatenation, a process.env default), each read by a probe run exactly as the loop runs a gate, are each named; a probe reading nothing is not; red on a reverted classify test (5 FAIL). Real loop: a throwaway gate reading claude/stories/README.md went RED with the path named; 27 and 68 stayed green on a #549 trial bundle. | `gates/gates.sh` obs_records and the gate loop | as stated. fastgate.sh itself still PARSES as a second opinion; what changed is that no full-suite green can rest on a gate reading a records path through fs, whatever grammar reached it. Only reads the run made are seen. LIMIT [A5-R3, round-3 antagonist A on 931de10]: a read made through a child process (git show, git ls-tree) is invisible to the observer, so the claim was false for gate 81. gates/gatelog-exceptions.tsv is now FORCE in fastgate.sh classify() and gate 81 declares it with one fs call (on HEAD's fastgate.sh, obs_records over gate 81's run names it: the declaration is seen); claude/agents/gatelogs/ stays RECORDS and undeclared, so a records commit that ADDS a log can still change gate 81's verdict under a fast green - a named residual. |
++| TC-FG-004 | US-BN-01 | A GATE THAT READ A PATH THE FAST TIER CALLS RECORDS-ONLY IS RED IN THE FULL SUITE, BY OBSERVATION RATHER THAN BY PARSING (#549, item (71); jobs/the-premise-checks-read-the-gates-source-instead-of-asking-them-to-declare-their-inputs-2026-10-07). gates/fastgate.sh found the gates' inputs by parsing their source and missed a new input shape three times; every gate's read set is observed since #546, so the premise is now checked where it is measured. | gates.sh obs_records reads each section's inputs line and asks gates/fastgate.sh's own classify() (extracted, not copied; BNRATCHET and NOJEKYLL yes, the strict setting) about every path; a RECORDS path reddens the section, and a classify() it cannot read is RED as NOT CHECKED. Selftest R71a-R71k: the four shapes the parser never modelled (path.join with a variable first segment, a template literal, __dirname concatenation, a process.env default), each read by a probe run exactly as the loop runs a gate, are each named; a probe reading nothing is not; red on a reverted classify test (5 FAIL). Real loop: a throwaway gate reading claude/stories/README.md went RED with the path named; 27 and 68 stayed green on a #549 trial bundle. FASTGATE ITSELF, SINCE #554 (B3, item 55): premise part three, obs_premise() in gates/fastgate.sh, reads the 'inputs observed' line of every regress gate at HEAD out of the newest committed full-suite log ending GATES GREEN (read from the commit) and asks classify() of each path: a RECORDS path is FAST GATE REFUSED (exit 1), a gate with no observed line or no green log is FULL SUITE REQUIRED (exit 2). gates/audit/observed-premise-selftest.sh runs that function and classify(), extracted from fastgate.sh, over the four shapes: each is named RECORDS, an unobserved gate UNOBSERVED, a FORCE-only gate nothing (7 / 0). Controls: 4c5ea35a's fastgate.sh (no part three) 0 / 1; a part three whose RECORDS test never fires 2 / 5. The wiring into fastgate's exit codes is run only by gates/fastgate-drive.sh, not yet run (#554's browser freeze). | `gates/gates.sh` obs_records and the gate loop | as stated. fastgate.sh itself still PARSES as a second opinion; what changed is that no full-suite green can rest on a gate reading a records path through fs, whatever grammar reached it. Only reads the run made are seen. LIMIT [A5-R3, round-3 antagonist A on 931de10]: a read made through a child process (git show, git ls-tree) is invisible to the observer, so the claim was false for gate 81. gates/gatelog-exceptions.tsv is now FORCE in fastgate.sh classify() and gate 81 declares it with one fs call (on HEAD's fastgate.sh, obs_records over gate 81's run names it: the declaration is seen); claude/agents/gatelogs/ stays RECORDS and undeclared, so a records commit that ADDS a log can still change gate 81's verdict under a fast green - a named residual. |
+ | TC-SUITE-357 | US-BN-01 | THE SUITE RE-CHECKS THE TREE BEFORE ITS FIRST BROWSER GATE, AND A MOVE IS RED (#546, item (87); jobs/gates-sh-runs-push-check-code-before-its-browser-loop-and-never-re-checks-the-tree-so-a-planted-side-effect-can-change-browser-verdicts-2026-10-23). gates.sh runs code that can write to the repository before its browser loop and never checked afterwards. | tree_fingerprint() prints four parts - tracked bytes read raw, the untracked set including ignored files, refs, and .git config/hooks/info - excluding the suite's own outputs by name; the full run takes it at the start and again before the first browser gate, and any part that moved makes the suite RED with the part named. gates.sh --selftest F1-F7 drive it over a scratch repository: untouched moves nothing, a file under gates/logs is not a move, and a planted untracked file, a tracked byte, a new ref and a planted hook each move exactly their own part. Live: a subset run prints 'tree unchanged before the browser gates'; a copy of gates.sh that plants a file just before the check ends SUBSET RED naming 'untracked'. MEASURED for the unit layer: unit-drill-why and unit-held-guard move nothing. | `gates/gates.sh` tree_fingerprint, tree_fp_moved, TREEFP0, TREEMOVED | selftest 381/0. |
+ | TC-SUITE-358 | US-BN-01 | THE CASE REGISTER'S ROW COUNT AND ITS ROW-ID COUNT ARE ONE NUMBER (#546, item (88); jobs/the-case-register-defines-cases-in-three-formats-so-every-case-count-is-format-dependent-2026-10-04, the testCase field's second half). S1 compares SHAPES, so a second pipe row for an id that already has one is a fork inside one shape that nothing saw. | gates/audit/case-shapes.sh check S6: the number of ROW lines equals the number of distinct row ids, and a duplicate is named with its line numbers. Selftest arm S6 appends two rows for one id and requires exit 1 | gates/audit/case-shapes.sh, check S6 and selftest arm S6 | executed at #546 on the committed register: 345 row lines, 345 distinct row ids, exit 0; selftest 7 of 7 |
+ | TC-SUITE-359 | US-BN-01 | A GATE THAT ASSERTED AND THEN STOPPED IS RED (#546, antagonist A's veto V1 on items (65) and (86)). With serve()'s child unref'd and the exit hook printing a stopped gate's inputs line, a gate stalled on a promise that never settles exited 0 carrying the one line gates.sh's RED test looks for, so it read green with its later assertions never run; on 4aae4ed the same stall hung to the timeout and read red. | gates/lib.js's exit hook: when L.say ran and done() never did, it prints FAIL HARNESS naming the count and sets a non-zero exit code. A gate that reaches done(), a gate that throws (already exit 1), and a gate that never calls L.say are unchanged | gates/gates.sh --selftest arms V1a to V1d (a stall fixture and a done() fixture run exactly as the suite loop runs a gate) | executed at #546: 385 green / 0 red with the fix; with lib.js reverted to HEAD, V1a and V1b go red (383 green / 2 red) |
+diff --git a/gates/audit/observed-premise-selftest.sh b/gates/audit/observed-premise-selftest.sh
+new file mode 100755
+index 00000000..b0457f89
+--- /dev/null
++++ b/gates/audit/observed-premise-selftest.sh
+@@ -0,0 +1,44 @@
++#!/usr/bin/env bash
++# gates/audit/observed-premise-selftest.sh - TC-FG-004: FASTGATE'S PREMISE PART THREE REFUSES A RECORDS PATH A GATE READ, WHATEVER SHAPE
++# REACHED IT [#554 B3, item 55; jobs/the-premise-checks-read-the-gates-source-instead-of-asking-them-to-declare-their-inputs-2026-10-07].
++# It runs obs_premise() and classify() EXTRACTED FROM gates/fastgate.sh (not copies, so they cannot drift) over fixture full-suite logs:
++#   S1..S4  TC-FG-004's four shapes - a gate that reached claude/agents/x.md by path.join with a variable first segment, by a template
++#           literal, by __dirname concatenation and by a process.env default. The parser of parts one and two cannot see any of them;
++#           the observed line names the PATH, so all four must come back RECORDS (fastgate then refuses, exit 1).
++#   S5      a gate with no 'inputs observed' line must come back UNOBSERVED (fastgate then routes FULL, exit 2).
++#   S6      CONTROL: a log whose gates read only FORCE paths comes back with nothing (fastgate proceeds).
++#   S7      the real tree: the newest committed green full-suite log at HEAD, over the regress gates at HEAD - printed, not asserted
++#           (gates added after that log are UNOBSERVED until the next full suite records them, by design).
++# USAGE  bash gates/audit/observed-premise-selftest.sh [fastgate.sh]   prints 'observed-premise selftest: N pass / M fail', exit 0 iff M=0
++set -uo pipefail
++HERE="$(cd "$(dirname "$0")/.." && pwd)"; FG="${1:-$HERE/fastgate.sh}"
++cls="$(awk '/^classify\(\)\{/{p=1} p{print} p&&/^\}/{exit}' "$FG" 2>/dev/null)"
++fn="$(awk '/^obs_premise\(\)\{/{p=1} p{print} p&&/^\}/{exit}' "$FG" 2>/dev/null)"
++pass=0; fail=0
++ok(){ if [ "$1" = yes ]; then pass=$((pass+1)); echo "PASS $2"; else fail=$((fail+1)); echo "FAIL $2"; fi; }
++if [ -z "$fn" ] || [ -z "$cls" ]; then echo "FAIL obs_premise() or classify() could not be read out of $FG"; echo "observed-premise selftest: 0 pass / 1 fail"; exit 1; fi
++BNRATCHET=yes; NOJEKYLL=yes; eval "$cls"; eval "$fn"
++T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
++sec(){ printf '=== %s ===\nPASS something\n     inputs observed (%s repository files read through fs or require): %s\n' "$1" "$(echo "$2" | wc -w)" "$2"; }
++{ sec g-pathjoin-var "gates/lib.js claude/agents/x.md"; sec g-template "gates/lib.js claude/agents/x.md"
++  sec g-dirname "claude/agents/x.md gates/regress/g-dirname.js"; sec g-envdefault "app.js claude/agents/x.md"
++  sec g-clean "app.js gates/lib.js gates/drive/play.js gates/regress/g-clean.js"; echo "GATES GREEN #999"; } > "$T/log"
++printf '%s\n' g-pathjoin-var g-template g-dirname g-envdefault g-clean g-new > "$T/gates"
++out="$(obs_premise "$T/log" "$T/gates")"
++for g in g-pathjoin-var:"path.join with a variable first segment" g-template:"a template literal" g-dirname:"__dirname concatenation" g-envdefault:"a process.env default"; do
++  n="${g%%:*}"; w="${g#*:}"
++  ok "$(printf '%s\n' "$out" | grep -qP "^RECORDS\t$n\tclaude/agents/x.md$" && echo yes)" "S TC-FG-004 a gate that reached claude/agents/x.md by $w is named RECORDS ($n)"
++done
++ok "$(printf '%s\n' "$out" | grep -qP '^UNOBSERVED\tg-new$' && echo yes)" "S5 a gate with no inputs-observed line is UNOBSERVED (fastgate routes FULL)"
++ok "$( [ -z "$(printf '%s\n' "$out" | grep -P '\tg-clean(\t|$)')" ] && echo yes)" "S6 CONTROL a gate reading only FORCE paths is named nothing"
++ok "$( [ "$(printf '%s\n' "$out" | grep -c .)" = 5 ] && echo yes)" "S6b exactly five findings over six gates (four RECORDS, one UNOBSERVED): $(printf '%s\n' "$out" | grep -c .)"
++# S7, printed: the real tree
++ROOT="$(cd "$HERE/.." && pwd)"; GITR=(git -C "$ROOT")
++L="$("${GITR[@]}" ls-tree --name-only HEAD claude/agents/gatelogs/ | grep -E '/[0-9]{3,4}[a-z]?-all\.log$' | sort -V -r | while IFS= read -r l; do [ "$("${GITR[@]}" show "HEAD:$l" | tail -1 | grep -cE '^GATES GREEN #[0-9]{3,4}$')" = 1 ] && { echo "$l"; break; }; done)"
++if [ -n "$L" ]; then "${GITR[@]}" show "HEAD:$L" > "$T/real"; "${GITR[@]}" ls-tree --name-only HEAD gates/regress/ | grep -E '\.js$' | sed 's#^gates/regress/##; s#\.js$##' > "$T/realg"
++  ro="$(obs_premise "$T/real" "$T/realg")"
++  echo "NOTE S7 the real tree: $L over $(grep -c . "$T/realg") gates at HEAD - RECORDS $(printf '%s\n' "$ro" | grep -c '^RECORDS'), UNOBSERVED $(printf '%s\n' "$ro" | grep -c '^UNOBSERVED') ($(printf '%s\n' "$ro" | grep '^UNOBSERVED' | cut -f2 | tr '\n' ' '))"
++  printf '%s\n' "$ro" | grep '^RECORDS' | sed 's/^/NOTE S7   /'
++fi
++echo "observed-premise selftest: $pass pass / $fail fail"
++[ "$fail" = 0 ]
+diff --git a/gates/fastgate.sh b/gates/fastgate.sh
+index 12ac2f0d..a8e46d04 100755
+--- a/gates/fastgate.sh
++++ b/gates/fastgate.sh
+@@ -2343,6 +2343,60 @@ if [ -n "$FSBAD" ]; then
+   say "Add it to classify() as FORCE, or retire fast mode. File a job and run FULL."
+   exit 1
+ fi
++# ── PREMISE CHECK, PART THREE: THE OBSERVED READ SETS [#554 B3, item 55; jobs/the-premise-checks-read-the-gates-source-instead-
++# of-asking-them-to-declare-their-inputs-2026-10-07]. Parts one and two PARSE gate source (require(), path.join's leading literals),
++# and a new input shape escaped that parsing three times (#489, #490 twice). Since #545/#546 every gate's reads are OBSERVED: lib.js's
++# fs recorder prints '     inputs observed (N ...): <paths>' in each section of a full-suite log. This part reads THOSE lines - the
++# gates' own declaration of what they read, whatever grammar reached it - from the newest committed full-suite log that ends
++# GATES GREEN, read out of the COMMIT (git show), and asks classify() of every path:
++#   a path a gate READ that classify() calls RECORDS   -> FAST GATE REFUSED (exit 1): a records commit could change that gate;
++#   a regress gate at HEAD with NO observed line there -> FULL SUITE REQUIRED (exit 2): nothing vouches for what it reads;
++#   no green full-suite log in the commit              -> FULL SUITE REQUIRED (exit 2): an empty set is never credited.
++# Parts one and two STAY as a second opinion: they can only add a refusal. THE LIMIT, the observer's: only fs reads in the gate's own
++# process on the branch the run took are seen (gate 81's git reads are not - its own residual job). Controls: gates/audit/
++# observed-premise-selftest.sh runs THIS function, extracted from this file, over TC-FG-004's four input shapes.
++obs_premise(){   # obs_premise <full-suite log text file> <file listing regress gate names, one per line>
++  local gate p
++  awk '/^=== .* ===$/{sub(/^=== /,"");sub(/ ===$/,"");cur=$0;next}
++       /^     inputs observed \(/{if(cur!=""&&!(cur in seen)){line=$0;sub(/^[^:]*: /,"",line);seen[cur]=1;print cur"\t"line}}' "$1" > "$1.obs"
++  while IFS= read -r gate; do
++    [ -n "$gate" ] || continue
++    if ! grep -q "^$gate	" "$1.obs"; then printf 'UNOBSERVED\t%s\n' "$gate"; continue; fi
++    for p in $(grep -m1 "^$gate	" "$1.obs" | cut -f2-); do
++      [ "$(classify "$p")" = RECORDS ] && printf 'RECORDS\t%s\t%s\n' "$gate" "$p"
++    done
++  done < "$2"
++  rm -f "$1.obs"
++}
++OBSLOGP="$("${GIT[@]}" ls-tree --name-only "$HEAD" claude/agents/gatelogs/ 2>/dev/null | grep -E '/[0-9]{3,4}[a-z]?-all\.log$' | sort -V -r \
++  | while IFS= read -r _l; do [ "$("${GIT[@]}" show "$HEAD:$_l" 2>/dev/null | tail -1 | grep -cE '^GATES GREEN #[0-9]{3,4}$')" = 1 ] && { echo "$_l"; break; }; done)"
++if [ -z "$OBSLOGP" ]; then
++  say ""
++  say "FULL SUITE REQUIRED. Premise part three found no committed full-suite log ending GATES GREEN, so no gate's OBSERVED"
++  say "    read set is on record, and an empty set is never credited."
++  exit 2
++fi
++OBST="$(mktemp)"; OBSG="$(mktemp)"
++"${GIT[@]}" show "$HEAD:$OBSLOGP" > "$OBST" 2>/dev/null
++"${GIT[@]}" ls-tree --name-only "$HEAD" gates/regress/ 2>/dev/null | grep -E '\.js$' | sed 's#^gates/regress/##; s#\.js$##' > "$OBSG"
++OBSOUT="$(obs_premise "$OBST" "$OBSG")"; OBSN="$(grep -c . "$OBSG")"; rm -f "$OBST" "$OBSG"
++if printf '%s\n' "$OBSOUT" | grep -q '^RECORDS'; then
++  say ""
++  say "FAST GATE REFUSED - THE PREMISE IS BROKEN. A regress gate's OBSERVED reads (in $OBSLOGP) include a path this script"
++  say "treats as records-only, so a records commit could change that gate's verdict:"
++  printf '%s\n' "$OBSOUT" | grep '^RECORDS' | sed 's/^RECORDS\t/    /; s/\t/ read /' | tee -a "$LOG"
++  say "Add it to classify() as FORCE, or retire fast mode. File a job and run FULL."
++  exit 1
++fi
++if printf '%s\n' "$OBSOUT" | grep -q '^UNOBSERVED'; then
++  say ""
++  say "FULL SUITE REQUIRED. These regress gates at HEAD have no 'inputs observed' line in $OBSLOGP, the newest committed"
++  say "    green full-suite log, so nothing records what they read:"
++  printf '%s\n' "$OBSOUT" | grep '^UNOBSERVED' | cut -f2 | sed 's/^/    /' | tee -a "$LOG"
++  exit 2
++fi
++say ""
++say "premise check part three: the OBSERVED read sets of all $OBSN regress gates in $OBSLOGP name no records-only path."
+ say ""
+ say "premise check: $(echo "$DEPS" | grep -c .) distinct require() targets across the regress gates, every one of them"
+ say "  inside the FORCE set."
+-- 
+2.43.0
+
