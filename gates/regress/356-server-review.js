@@ -1,7 +1,7 @@
 'use strict';
 // gates/regress/356-server-review.js - A REVIEW ON THE SERVER IS THE APP'S OWN REVIEW: THE SAME SEARCH, THE SAME NUMBERS, THE SAME GRADES; AND
 // THE SERVER STARTS ONE ONLY FOR PRO, ONLY WHEN SWITCHED ON, WITHIN A DAILY CAP, RESUMES ONE, STOPS ONE AND SAYS WHEN ONE IS READY.
-// TC-R555sr1..sr8.
+// TC-R555sr1..sr9.
 //
 // WHY [#555 B2, jobs/long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22; Kunal's card 71, 23 Nov
 // 2026, "build-as-shown", and his word of 23 Nov 7:30pm on stopping]: grading on the server must match the app's ("same engine settings,
@@ -30,6 +30,8 @@
 //  sr7 a leg that reaches its time budget queues the next leg with its groups kept; a job past its sixth leg fails.
 //  sr8 functions/index.js exports reviewQueue and reviewStop (callables) and reviewRun (on reviewJobs/{id}, 540 s, 1 GiB, one review at a
 //      time) and its SERVER_REVIEW parameter defaults to 'off'.
+//  sr9 (in the rules block) the job document keeps the app's colour, account and game key as sent, anything else as null, and a call
+//      that sends none still queues - so a notification tap on any of his devices opens the review as the app started it (gate 357 ss11).
 // KNOW ITS LIMIT: the Firestore triggers, FCM delivery and a real deploy are not exercised (nothing is deployed by a build run); how long a
 // review takes on a Cloud Run vCPU is estimated in claude/agents/555-long-reviews-server-cost.md, not measured there.
 // CONTROL-RECORD: 29953417 2026-12-10 total=31 red=8 scope=full how=(run at 88913f60) #555 B2 job 51, from the grading machine (pairs ...--555-server, break the-table-is-never-cleared): functions/review-run.js searches every position on one table - TC-R555sr2's number line and sr3's grade line red on all three games, sr5 and sr6's entry lines red
@@ -100,6 +102,15 @@ L.run(async()=>{
   const again=await q(PRO,G);
   L.say(again.r&&again.r.jobId===b1.r.jobId&&again.r.resumed===true&&S.jobs.size===3&&S.lim.get('pro-1_review')===1,'TC-R555sr4 the same game queued again picks up its job (no second job, the day\'s count still '+S.lim.get('pro-1_review')+')');
   let k=1,cap=null;for(let i=0;i<12&&!cap;i++){const x=await q(PRO,{pgn:'1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. '+['h3','a3','b3','c3','d3','g3','h4','a4','b4','c4','d4','g4'][i]+' h6',lv:0});if(x.r)k++;else cap=x.e;}
+  // sr9 the job keeps who the review is for (the app's colour, account and game key, so a notification tap on any device opens it as the
+  // app started it - gate 997/357 TC-R555ss11); anything that is not one of those shapes is kept as null, and an app that sends none still queues
+  {const S9=mkStore();S9.grants['pro-1']={pro:true};const g9=(i)=>'1. e4 e5 2. Nf3 Nc6 3. '+['a3','h3','b3'][i]+' a6';
+   const ok9=await RJ.queue(S9,PRO,{pgn:g9(0),lv:0,color:'b',acct:'li:kunalchess',gkey:'li:1700000000000:Morphy:kunalchess'},'on',()=>1);
+   const bad9=await RJ.queue(S9,PRO,{pgn:g9(1),lv:0,color:'x',acct:'not an account',gkey:'k'.repeat(400)},'on',()=>1);
+   const none9=await RJ.queue(S9,PRO,{pgn:g9(2),lv:0},'on',()=>1);
+   const m=(r)=>JSON.stringify((S9.jobs.get(r.jobId)||{}).meta);
+   L.say(m(ok9)==='{"userColor":"b","acctId":"li:kunalchess","key":"li:1700000000000:Morphy:kunalchess"}'&&m(bad9)==='{"userColor":null,"acctId":null,"key":null}'&&m(none9)==='{"userColor":null,"acctId":null,"key":null}'&&S9.jobs.size===3,
+    'TC-R555sr9 the job document keeps the app\'s colour, account and game key ('+m(ok9)+'); anything else is kept as null ('+m(bad9)+'), and none sent still queues ('+S9.jobs.size+' jobs)');}
   L.say(k===RJ.REVIEW_PER_DAY&&cap&&cap.code==='resource-exhausted'&&/enough server reviews for today/.test(cap.message),'TC-R555sr4 '+k+' new reviews in a day are queued and the next is refused: "'+(cap&&cap.message)+'"');
  }
  if(ONLY.includes('legs')){

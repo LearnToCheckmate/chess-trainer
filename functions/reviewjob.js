@@ -11,7 +11,7 @@
 // NOTHING HERE IS LIVE. The server review is OFF until Kunal turns it on (the SERVER_REVIEW parameter, default 'off', checked on every
 // call: off, nothing is queued and nothing runs) and he has agreed the costs and the cap (claude/agents/555-long-reviews-server-cost.md).
 //
-// THE JOB DOCUMENT, reviewJobs/{id}: {uid, pgn, lv, key, status, progress, part, leg, createdAt, updatedAt, result?, error?}
+// THE JOB DOCUMENT, reviewJobs/{id}: {uid, pgn, lv, key, title, meta: {userColor, acctId, key}, status, progress, part, leg, createdAt, updatedAt, result?, error?}
 //   status: 'queued' (waiting for a run, or for the next leg of one), 'running', 'done', 'stopped', 'failed'.
 //   part:   the groups of positions already searched ({index: result}), kept as they finish - a run that ends (its time limit, a crash,
 //           a stop) leaves them, and the next leg, or the same game queued again, reads them back instead of searching them again.
@@ -42,7 +42,13 @@ function cleanStart(d) {
   if (!res || !res.plies || !res.plies.length) return {err: "No moves found in this game."};
   if (res.plies.length > REVIEW_MAX_PLIES) return {err: "This game is too long to review on the server. Review it here instead."};
   const C = require("./review-core.gen.js");
-  return {pgn, lv: L, plies: res.plies.length, key: C.revCacheKey(C.evalCacheKeyOf(res.plies, res.fen), L), title: flat(d.title, 80).replace(/\n/g, " ")};
+  // who the review is for, as the app opened it (#555 B2, job 51): the player's colour, the account and the app's game key, so a review opened
+  // from the notification on any of his devices opens exactly as one started in the app (the board turned to his side, his account's game).
+  // Anything else is dropped to null, not refused: an old app that sends none of them still queues.
+  const uc = d.color === "w" || d.color === "b" ? d.color : null;
+  const acct = typeof d.acct === "string" && /^[a-z]{1,8}:\S{1,64}$/.test(d.acct) ? d.acct : null;
+  const gk = typeof d.gkey === "string" && d.gkey.length > 0 && d.gkey.length <= 300 ? d.gkey.replace(/[\r\n]/g, " ") : null;
+  return {pgn, lv: L, plies: res.plies.length, key: C.revCacheKey(C.evalCacheKeyOf(res.plies, res.fen), L), title: flat(d.title, 80).replace(/\n/g, " "), meta: {userColor: uc, acctId: acct, key: gk}};
 }
 
 // Pro is a live subscription (the Stripe extension's customers/{uid}/subscriptions, active or trialing) or the owner's grant - the app's
@@ -69,7 +75,7 @@ async function queue(store, auth, data, on, now) {
   }
   if (old && old.data && old.data.status === "done") return {jobId: old.id, resumed: true, done: true};
   if (!(await store.underLimit(auth.uid + "_review", REVIEW_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough server reviews for today. Review it here, or try again tomorrow."};
-  const id = await store.addJob({uid: auth.uid, pgn: a.pgn, lv: a.lv, key: a.key, plies: a.plies, title: a.title, status: "queued", progress: 0, part: {}, leg: 0, createdAt: now(), updatedAt: now()});
+  const id = await store.addJob({uid: auth.uid, pgn: a.pgn, lv: a.lv, key: a.key, plies: a.plies, title: a.title, meta: a.meta, status: "queued", progress: 0, part: {}, leg: 0, createdAt: now(), updatedAt: now()});
   return {jobId: id, resumed: false};
 }
 

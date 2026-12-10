@@ -1,6 +1,6 @@
 'use strict';
 // gates/regress/357-review-start-sheet.js - THE REVIEW START SHEET: REVIEW HERE OR ON THE SERVER (PRO); A SERVER REVIEW'S WAITING SCREEN SAYS THE
-// APP CAN BE CLOSED, ITS STOP STOPS THE SERVER JOB, AND ITS RESULT OPENS AS THE APP'S OWN REVIEW. TC-R555ss1..ss8.
+// APP CAN BE CLOSED, ITS STOP STOPS THE SERVER JOB, AND ITS RESULT OPENS AS THE APP'S OWN REVIEW. TC-R555ss0..ss11.
 //
 // WHY [#555 B2, jobs/long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22; Kunal's card 71 of 23 Nov
 // 2026, "build-as-shown", and his word of 23 Nov 7:30pm]: the review start sheet offers review here (free, keep the app open, the real time)
@@ -24,6 +24,10 @@
 //  ss8 a game already reviewed at its level opens at once, with no sheet.
 //  ss10 the app closed and opened again: a server review it started (ct_srvjobs) is watched again once he is signed in, and when it is done
 //      it opens as a review from the cache with the "Your review is ready" banner on the screen he is on, and is forgotten.
+//  ss11 the notification's tap (?review=<job>), at kunal761: once he is signed in the job is watched and opens on the Review screen exactly
+//      as the in-app start of ss10 opened (its meta: his colour, the account, the game key, the level - so Black is at the bottom), on
+//      ANOTHER device from the job document (made by functions/reviewjob.js from what the app sent) and on THIS device from ct_srvjobs;
+//      the address loses ?review= and nothing is kept.
 // KNOW ITS LIMIT: the real notification (permission prompt, FCM, the service worker's push and tap) and the real Firestore watch are
 // device and deploy checks; the stand-ins hold the app to what it sends and what it does with each answer.
 // CONTROL-RECORD: 29953417 2026-12-10 total=33 red=24 scope=trial:28d9d436296b how=(run at b6c13172) #555 B2 job 51: THE TREE BEFORE (b214310e's chess.jsx, no start sheet, no server review, the Stop ask under the tab bar) - every ss1, ss3..ss8 and ss9 line red at kunal761 and se; ss0, the denominators, ss2 and the zero-errors lines green; the head (trial 6555d4a19a5f) 33/0
@@ -38,6 +42,7 @@ L.run(async()=>{
  // the Corner game's server review, computed once in Node with the app's own engine and grader
  let srv=null;try{const {openEngine}=require(path.join(FN,'sfnode.js'));const RUN=require(path.join(FN,'review-run.js'));const e=await openEngine();srv=await RUN.runReview(e,RV.PGN_CORNER,0);e.quit();}catch(e){L.note('the server review of the Corner game did not run: '+e.message);}
  let srv2=null;const PGN_LI=RV.SEED.ct_acctgames['li:kunalchess'][0].pgn;try{const {openEngine}=require(path.join(FN,'sfnode.js'));const RUN=require(path.join(FN,'review-run.js'));const e=await openEngine();srv2=await RUN.runReview(e,PGN_LI,0);e.quit();}catch(e){L.note('the server review of the Lichess game did not run: '+e.message);}
+ let inApp=null;   /* ss10 fills it: the Lichess game's in-app server start (kunalchess has Black) */
  L.say(!!(srv&&srv.entry&&srv.grades.length===RV.CORNER_PLIES),'TC-R555ss7 PRECONDITION the Corner game reviewed on the server side in Node ('+(srv&&srv.grades.length)+' grades)',srv&&srv.counts);
  // ss0 the switch off
  {const b=await L.launch({geo:'kunal761',name:'g997-off',store:{ct_pool:'1',...RV.SEED}});await b.open();
@@ -99,6 +104,7 @@ L.run(async()=>{
   // ss10 relaunch
   if(srv2){try{await RV.toList(b);}catch(e){}const li=await rowN(b,/Bullet/);await tapRow(b,li);await b.settle(700);try{await b.tapCt('srv-server',1200);}catch(e){}
    const kept0=await b.page.evaluate(()=>JSON.parse(localStorage.getItem('ct_srvjobs')||'[]').map(x=>x.id));const jid=kept0[kept0.length-1];
+   if(!inApp)inApp=await b.page.evaluate((id)=>{const J=JSON.parse(localStorage.getItem('ct_srvjobs')||'[]').find(x=>x&&x.id===id);return J?{meta:J.meta,q:(window.__srv&&window.__srv.q||[]).slice(-1)[0]||null,geo:null}:null;},jid).catch(()=>null);   /* ss11's yardstick: the meta an in-app start keeps, and what it sent the server */
    await b.page.reload();await b.page.waitForFunction(()=>document.getElementById('root')&&document.getElementById('root').children.length>0,null,{timeout:30000}).catch(()=>{});await b.settle(800);
    await b.home().catch(()=>{});await stubs(b);
    const watched=await b.page.evaluate((id)=>!!(window.__srvCbs&&window.__srvCbs[id]),jid);
@@ -108,6 +114,36 @@ L.run(async()=>{
    L.say(!!jid&&watched&&!!got&&got.path==='cache'&&after.banner&&after.kept===0,geo+': TC-R555ss10 after the app is closed and opened again the kept server review is watched ('+watched+'), opens from the cache when done ('+(got&&got.path)+') with the ready banner ('+after.banner+'), and is forgotten ('+after.kept+' kept)');}
   L.say(b.errs.length===0,geo+': TC-R555ss zero app errors',b.errs.slice(0,3));
   await b.close();}
+ // ss11 the notification's tap (?review=<job>): the review opens exactly as one started in the app - the same meta (his colour, the account,
+ // the app's game key, the level), so the board is turned to his side. (a) ANOTHER of his devices (no ct_srvjobs): the meta comes from the
+ // job document, which is made HERE by the server's own reviewQueue (functions/reviewjob.js, an in-memory store) from exactly what the app
+ // sent at the in-app start in ss10 - so the line holds the app's payload, the server's storage and the tap's open together. (b) THIS device
+ // (the job kept in ct_srvjobs) with an older job document that carries no meta: the kept meta. The watch the app makes BEFORE sign-in is
+ // recorded too (an init-script stand-in), so a tree that watches at once and opens with only {depth} is read on its meta, not on a missing watch.
+ if(srv2&&inApp&&inApp.meta){
+  L.say(!!inApp.q&&inApp.q.color===inApp.meta.userColor&&inApp.q.acct===inApp.meta.acctId&&inApp.q.gkey===inApp.meta.key&&inApp.meta.userColor==='b',
+   'TC-R555ss11 PRECONDITION the in-app server start sends the server its colour, account and game key with the game ('+JSON.stringify({q:inApp.q&&{color:inApp.q.color,acct:inApp.q.acct,gkey:inApp.q.gkey},meta:inApp.meta})+')');
+  let doc=null;try{const RJ=require(path.join(FN,'reviewjob.js'));const jobs=new Map();
+   const S={grant:async()=>({pro:true}),subs:async()=>[],underLimit:async()=>true,findJob:async()=>null,addJob:async(d)=>{jobs.set('j',d);return 'j';},setJob:async()=>{}};
+   await RJ.queue(S,{uid:'gate-uid'},inApp.q||{},'on',()=>1);doc=jobs.get('j')||null;}catch(e){L.note('reviewQueue in Node: '+e.message);}
+  const want={...inApp.meta};
+  for(const kase of ['other-device','this-device']){
+   const b=await L.launch({geo:'kunal761',name:'g997-url-'+kase,store:{ct_pool:'1',ct_srvreview:'1',...RV.SEED,...(kase==='this-device'?{ct_srvjobs:JSON.stringify([{id:'job-tap',pgn:PGN_LI,meta:want,lv:0}])}:{})}});
+   await b.page.addInitScript(()=>{let c=null;Object.defineProperty(window,'CTCloud',{configurable:true,get(){return c;},set(v){c=v;try{v._reviewWatch=(id,cb)=>{(window.__srvCbs=window.__srvCbs||{})[id]=cb;return ()=>{};};}catch(e){}}});});
+   await b.open('index.html?review=job-tap');await b.settle(900);await stubs(b);await b.settle(400);
+   const jd=kase==='other-device'?{...(doc||{}),status:'done',progress:1,result:{entry:srv2.entry,key:srv2.key,grades:srv2.grades}}:{uid:'gate-uid',pgn:PGN_LI,lv:0,status:'done',progress:1,result:{entry:srv2.entry,key:srv2.key,grades:srv2.grades}};
+   const watched=await b.page.evaluate((d)=>{const f=window.__srvCbs&&window.__srvCbs['job-tap'];if(f)f(d);return !!f;},jd);
+   let got=null;for(let i=0;i<40&&!got;i++){await b.page.waitForTimeout(150);got=await b.page.evaluate(()=>{const v=window.__ctReview;return v&&v.plies&&v.plies.length===10?{path:v.engine&&v.engine.path,meta:v.meta}:null;});}
+   await b.settle(500);const after=await b.page.evaluate(()=>({search:location.search,kept:JSON.parse(localStorage.getItem('ct_srvjobs')||'[]').length,review:!!document.querySelector('[data-ct="rev-summary"],[data-ct="strip-row"]')}));
+   let bd=null;if(got){try{await RV.startReview(b);}catch(e){L.note(kase+': Start review: '+e.message.split('\n')[0]);}bd=await b.board().catch(()=>null);}   /* the board is read in the moves view, as gate 190 reads it */
+   const m=(got&&got.meta)||{};const same=['userColor','acctId','key','depth'].every(k=>m[k]===want[k]);
+   L.say(watched&&!!got&&got.path==='cache'&&after.review,'kunal761: TC-R555ss11 ('+kase+') the tapped job is watched ('+watched+') and opens as a review from the cache ('+(got&&got.path)+')');
+   L.say(!!got&&same,'kunal761: TC-R555ss11 ('+kase+') it opens with the in-app start\'s meta: his colour, the account, the game key and the level ('+JSON.stringify({got:{userColor:m.userColor,acctId:m.acctId,key:m.key,depth:m.depth},want})+')');
+   L.say(!!bd&&bd.flip===true,'kunal761: TC-R555ss11 ('+kase+') so the board is turned to his side, Black at the bottom (flip '+(bd&&bd.flip)+')');
+   L.say(!/review=/.test(after.search)&&after.kept===0,'kunal761: TC-R555ss11 ('+kase+') and it is forgotten: the address loses ?review= ("'+after.search+'"), nothing is kept ('+after.kept+')');
+   L.say(b.errs.length===0,'kunal761: TC-R555ss11 ('+kase+') zero app errors',b.errs.slice(0,3));
+   await b.close();}
+ } else L.say(false,'TC-R555ss11 DENOMINATOR the in-app start ss11 is measured against was not recorded (ss10 did not run or kept nothing)');
 },'357-review-start-sheet');
 /* the Stop control sits in the waiting screen's scroller (below the fold on a short phone): scrolled to as a finger would, as gate 230 does */
 async function stopTap(b){await b.page.locator('[data-ct="ana-stop"]').last().click();await b.page.waitForTimeout(250);await b.page.locator('[data-ct="ana-stop-yes"]').last().click();await b.settle(700);}

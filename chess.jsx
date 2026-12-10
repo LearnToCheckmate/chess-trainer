@@ -7334,7 +7334,7 @@ function AppMain(){
   /* #555 B2 (job 51, NOT LIVE - SRV_REVIEW): srvSheet is the start sheet's game ({pgn, meta, lv}); srvJob the server review this device
      started ({id, pgn, meta, lv, key, push}: push says whether the notification was allowed); srvErr the sentence the sheet shows when the
      server says no. */
-  const [srvSheet,setSrvSheet]=useState(null);const [srvJob,setSrvJob]=useState(null);const [srvErr,setSrvErr]=useState('');const srvJobRef=useRef(null);srvJobRef.current=srvJob;
+  const [srvSheet,setSrvSheet]=useState(null);const [srvJob,setSrvJob]=useState(null);const [srvErr,setSrvErr]=useState('');const srvJobRef=useRef(null);srvJobRef.current=srvJob;const srvOpenedRef=useRef(new Set());/* job 51: server jobs already opened this session */
   const [anaTick,setAnaTick]=useState(0);
   /* #553: the waiting screen's board takes the height the rest of the screen leaves (measured before paint, once per review and per window
      size, so it never changes size while he watches): everything fits above the tab bar at every size down to 320x568. */
@@ -10478,7 +10478,7 @@ function AppMain(){
   const srvStart=async()=>{const S=srvSheet;if(!S)return;
     if(!isPro){setSrvSheet(null);setUpgradeMsg('Reviews on the server are part of Pro: start one, close the app, and we tell you when it is ready.');setAcctOpen(true);return;}
     let push=false;try{push=!!(await window.CTCloud.pushEnable());}catch(e){push=false;}
-    let r=null;try{r=await window.CTCloud.reviewQueue({pgn:S.pgn,lv:S.lv,title:srvTitle(S.pgn,S.meta)});}catch(e){setSrvErr(srvErrText(e));return;}
+    let r=null;try{r=await window.CTCloud.reviewQueue({pgn:S.pgn,lv:S.lv,title:srvTitle(S.pgn,S.meta),color:(S.meta&&S.meta.userColor)||null,acct:(S.meta&&S.meta.acctId)||null,gkey:(S.meta&&S.meta.key)||null});}catch(e){setSrvErr(srvErrText(e));return;}
     if(!r||!r.jobId){setSrvErr('The server did not answer. Review it here instead.');return;}
     let res=null;try{const st=pgnStart(S.pgn);res=loadSANs(parsePGN(S.pgn),st.game);res.fen=st.fen;}catch(e){}
     setSrvSheet(null);setAnaFail(null);setAnaStopAsk(false);setRevReady(null);
@@ -10508,16 +10508,27 @@ function AppMain(){
      that finished on another screen does (importGame: the ready banner off the Review screen); a stopped or failed one is forgotten */
   useEffect(()=>{if(!SRV_REVIEW||!cloudUser)return;let a=[];try{a=JSON.parse(localStorage.getItem('ct_srvjobs')||'[]');}catch(e){a=[];}
     const offs=[];for(const J of a){if(!J||!J.id||(srvJobRef.current&&srvJobRef.current.id===J.id))continue;
-      try{const off=window.CTCloud.reviewWatch(J.id,(d)=>{if(!d)return;if(d.status==='done'&&d.result&&d.result.entry&&d.result.key){try{evalCacheSet(d.result.key,d.result.entry);}catch(e){}srvKeep(J,false);try{off&&off();}catch(e){}if(!(srvJobRef.current&&srvJobRef.current.id===J.id))importGame(J.pgn,J.meta);}
+      try{const off=window.CTCloud.reviewWatch(J.id,(d)=>{if(!d)return;if(d.status==='done'&&d.result&&d.result.entry&&d.result.key){try{evalCacheSet(d.result.key,d.result.entry);}catch(e){}srvKeep(J,false);try{off&&off();}catch(e){}if(!(srvJobRef.current&&srvJobRef.current.id===J.id)&&!srvOpenedRef.current.has(J.id)){srvOpenedRef.current.add(J.id);importGame(J.pgn,J.meta);}}
         else if(d.status==='stopped'||d.status==='failed'){srvKeep(J,false);try{off&&off();}catch(e){}}});offs.push(off);}catch(e){}}
     return()=>{for(const f of offs){try{f&&f();}catch(e){}}};},[cloudUser]);
-  /* #555 B2 (job 51): the notification's tap opens the app at ?review=<job> (or tells an open one, sw.js): that job is watched and opened */
-  useEffect(()=>{if(!SRV_REVIEW)return;const open=(id)=>{if(!id)return;let off=null;try{off=window.CTCloud.reviewWatch(id,(d)=>{if(!d||d.status!=='done'||!d.result||!d.result.entry)return;try{off&&off();}catch(e){}
-      try{evalCacheSet(d.result.key,d.result.entry);}catch(e){}setHomeScreen(false);setMode('analyze');importGame(d.pgn,{depth:d.lv});});}catch(e){}};
+  /* #555 B2 (job 51): the notification's tap opens the app at ?review=<job> (or tells an open one, sw.js). The job is watched once he is
+     signed in (its document is his alone to read, firestore.rules, so a watch made before sign-in is refused and never retried) and opens
+     EXACTLY as a review started in the app opens: with the meta this device kept for it (ct_srvjobs) or, on another of his devices, the
+     meta the job document carries (his colour, the account, the app's game key) - so the board is turned to his side and the review is his
+     account's game. It is then forgotten here, and a job opened once (by this tap, or by the kept-jobs watch above) is not opened twice. */
+  const srvMetaOf=(id,d)=>{let J=null;try{J=JSON.parse(localStorage.getItem('ct_srvjobs')||'[]').find(x=>x&&x.id===id)||null;}catch(e){J=null;}
+    if(J&&J.meta)return {...J.meta,depth:(d&&d.lv!=null)?d.lv:J.meta.depth};const m=(d&&d.meta)||{};
+    return {key:(typeof m.key==='string'&&m.key)?m.key:null,userColor:(m.userColor==='w'||m.userColor==='b')?m.userColor:null,acctId:(typeof m.acctId==='string'&&m.acctId)?m.acctId:null,depth:d?d.lv:0};};
+  useEffect(()=>{if(!SRV_REVIEW||!cloudUser)return;const offs=[];
+    const open=(id)=>{if(!id||srvOpenedRef.current.has(id))return;let off=null;try{off=window.CTCloud.reviewWatch(id,(d)=>{if(!d||d.status!=='done'||!d.result||!d.result.entry)return;try{off&&off();}catch(e){}
+      if(srvOpenedRef.current.has(id))return;srvOpenedRef.current.add(id);const meta=srvMetaOf(id,d);
+      try{evalCacheSet(d.result.key,d.result.entry);}catch(e){}srvKeep({id},false);
+      try{const u=new URL(location.href);if(u.searchParams.get('review')===id){u.searchParams.delete('review');history.replaceState(history.state,'',u.pathname+u.search+u.hash);}}catch(e){}
+      setHomeScreen(false);setMode('analyze');importGame(d.pgn,meta);});offs.push(off);}catch(e){}};
     try{const q=new URLSearchParams(location.search).get('review');if(q)open(q);}catch(e){}
     const onMsg=(e)=>{if(e&&e.data&&e.data.kind==='review-ready')open(e.data.jobId);};
     try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',onMsg);}catch(e){}
-    return()=>{try{navigator.serviceWorker&&navigator.serviceWorker.removeEventListener('message',onMsg);}catch(e){}};},[]);   /* batch 13: lv = a review depth just picked in the card's depth menu; without it importGame reads the game's stored pick */
+    return()=>{for(const f of offs){try{f&&f();}catch(e){}}try{navigator.serviceWorker&&navigator.serviceWorker.removeEventListener('message',onMsg);}catch(e){}};},[cloudUser]);   /* batch 13: lv = a review depth just picked in the card's depth menu; without it importGame reads the game's stored pick */
   // #353 show what is already stored the moment the Review screen opens, before any network call
   useEffect(()=>{if(mode!=='analyze')return;const M=acctGamesRef.current||{};if(Object.keys(M).length)mergeGames();},[mode]);
   /* #547 item (133), jobs/the-review-list-filter-survives-leaving-the-review-screen-2026-10-06: the #476 filter (gFil) and the
