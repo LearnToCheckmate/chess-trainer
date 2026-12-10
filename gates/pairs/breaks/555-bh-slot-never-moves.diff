@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 00d664ea..4b016e40 100644
+index df814fbe..a146ceeb 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7562,7 +7562,7 @@ function AppMain(){
-     const T=BOARD_AT+(safeFake?0:safeTop);const h=s.getBoundingClientRect().height,bt=bd.getBoundingClientRect().top;
+@@ -7563,7 +7563,7 @@ function AppMain(){
      let spare=1e6;const a=boardAtAbsRef.current;if(a&&a.isConnected){const f=a.getAttribute('data-floor');spare=a.getBoundingClientRect().height-(f!=null?(parseFloat(f)||0):(parseFloat(getComputedStyle(a).minHeight)||0));}   /* below its floor (a board that grew back) the slot gives the difference back */
+     {const rt=document.getElementById('root');const ov=rt?rt.scrollHeight-rt.clientHeight:0;if(ov>0.5)spare=Math.min(spare,-ov);}   /* the column overflows (a larger text grew the rows after the room was given): the slot gives the overflow back first, before the fit loop takes it from the board */
      let want=Math.min(h+(T-bt),h+spare);if(h<boardAtX-0.5&&want>boardAtX)want=boardAtX;   /* the slot already gives way (a short column): asking for more cannot move the board */
 -    want=Math.max(0,Math.floor(want*2)/2);if(boardAt.k!==k||Math.abs(want-boardAtX)>=0.5)setBoardAt({k,x:want});}catch(e){}});
 +    want=0;if(boardAt.k!==k||Math.abs(want-boardAtX)>=0.5)setBoardAt({k,x:want});}catch(e){}});
