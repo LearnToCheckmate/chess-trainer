@@ -32,9 +32,9 @@
 //      time) and its SERVER_REVIEW parameter defaults to 'off'.
 // KNOW ITS LIMIT: the Firestore triggers, FCM delivery and a real deploy are not exercised (nothing is deployed by a build run); how long a
 // review takes on a Cloud Run vCPU is estimated in claude/agents/555-long-reviews-server-cost.md, not measured there.
-// CONTROL-RECORD: 88913f60 2026-12-10 total=31 red=8 scope=full how=#555 B2 job 51, from the grading machine (pairs ...--555-server, break the-table-is-never-cleared): functions/review-run.js searches every position on one table - TC-R555sr2's number line and sr3's grade line red on all three games, sr5 and sr6's entry lines red
-// CONTROL-RECORD: 88913f60 2026-12-10 total=31 red=4 scope=full how=#555 B2 job 51, from the grading machine (break no-pro-check): reviewjob.js isPro answers yes for anyone - TC-R555sr4's not-Pro, nothing-queued, three-Pro-queued and picks-up-its-job lines red
-// CONTROL-RECORD: 88913f60 2026-12-10 total=31 red=3 scope=full how=#555 B2 job 51, from the grading machine (break a-stop-does-not-stop): runLeg ignores a stop - TC-R555sr6's stop-after-two-groups, resume and searched-only-what-was-not-kept lines red. The tree before job 51 (b214310e's chess.jsx as CT_SRC) cannot run it at all: gen-review-core throws 'chess.jsx declares none of REV_DCAP ...'
+// CONTROL-RECORD: 29953417 2026-12-10 total=31 red=8 scope=full how=(run at 88913f60) #555 B2 job 51, from the grading machine (pairs ...--555-server, break the-table-is-never-cleared): functions/review-run.js searches every position on one table - TC-R555sr2's number line and sr3's grade line red on all three games, sr5 and sr6's entry lines red
+// CONTROL-RECORD: 29953417 2026-12-10 total=31 red=4 scope=full how=(run at 88913f60) #555 B2 job 51, from the grading machine (break no-pro-check): reviewjob.js isPro answers yes for anyone - TC-R555sr4's not-Pro, nothing-queued, three-Pro-queued and picks-up-its-job lines red
+// CONTROL-RECORD: 29953417 2026-12-10 total=31 red=3 scope=full how=(run at 88913f60) #555 B2 job 51, from the grading machine (break a-stop-does-not-stop): runLeg ignores a stop - TC-R555sr6's stop-after-two-groups, resume and searched-only-what-was-not-kept lines red. The tree before job 51 (b214310e's chess.jsx as CT_SRC) cannot run it at all: gen-review-core throws 'chess.jsx declares none of REV_DCAP ...'
 const L=require('../lib');
 const fs=require('fs'),path=require('path'),Module=require('module');
 const FN=path.join(__dirname,'..','..','functions');
