@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3', so the app runs its POOLED Stockfish path; the reply to the
 // two moves played is whatever the engine says and nothing here reads it beyond "four plies are on the board" (the layout is what is measured).
-// gates/regress/997-play-at-larger-text.js (placeholder number; the lead numbers it) - A GAME AGAINST THE COMPUTER AT LARGER TEXT: THE BOARD STAYS
+// gates/regress/365-play-at-larger-text.js (placeholder number; the lead numbers it) - A GAME AGAINST THE COMPUTER AT LARGER TEXT: THE BOARD STAYS
 // WHOLE AND STEADY, NO ROW IS PUSHED OFF THE SCREEN AND THE PAGE DOES NOT SCROLL. TC-R555pl1..pl5.
 // WHY [#555 B1, job 118, jobs/the-suite-varies-seven-geometries-and-exactly-one-font-so-no-gate-covers-a-larger-accessibility-font-2026-10-06]:
 // gates 205, 241, 320, 352 and 361 put the larger-text input (gates/drive/textscale.js) under the Puzzles trainer, the mistakes drill, the lesson,
@@ -25,8 +25,8 @@
 //  TC-R555pl5 #root has nothing to scroll (scrollHeight within clientHeight + 1) and the page itself is not scrolled; zero app errors.
 // KNOW ITS LIMIT: Chromium with a text scaler, not his iPhone at Larger Text; one game, four plies, the live game only (not game over, not the
 // Moves sheet open, not Black, not a clock); the control-row budget of gate 48 is not asserted here.
-// CONTROL-RECORD: d2f81eba 2026-12-10 total=37 red=6 scope=trial:3a37d4b79e02 how=#555 B1 job 118 on b650ec4f: the button row under the board given 160px of top margin (play-toolbar marginTop 5 -> 160; gates/pairs/breaks/997-play-toolbar-pushed-down.diff), so Play's own fit trims the board to 289 of 375 at kunal761 and 192 of 320 at 320x568 - TC-R555pl3 red at both phones at x1, x1.25 and x1.75, every other line green; the real tree's trial 5140f5ea78c6 reads 37/0
-// CONTROL-RECORD: d2f81eba 2026-12-10 total=37 red=6 scope=trial:4172b4ab2a15 how=#555 B1 job 118 on b650ec4f: the horizontal eval bar forced 120px tall instead of 17 (gates/pairs/breaks/997-play-eval-bar-forced-tall.diff) - the board trimmed to 345 of 375 at kunal761 and 248 of 320 at 320x568, TC-R555pl3 red at both phones at x1, x1.25 and x1.75, every other line green; the real tree's trial 5140f5ea78c6 reads 37/0. Both breaks first read 37/0 (BLIND) while pl3 only compared the board with the x1 board on the SAME bundle, which a break that trims at every text size moves with; the full-screen-width clause was added for that
+// CONTROL-RECORD: d2f81eba 2026-12-10 total=37 red=6 scope=trial:3a37d4b79e02 how=#555 B1 job 118 on b650ec4f: the button row under the board given 160px of top margin (play-toolbar marginTop 5 -> 160; gates/pairs/breaks/365-play-toolbar-pushed-down.diff), so Play's own fit trims the board to 289 of 375 at kunal761 and 192 of 320 at 320x568 - TC-R555pl3 red at both phones at x1, x1.25 and x1.75, every other line green; the real tree's trial 5140f5ea78c6 reads 37/0
+// CONTROL-RECORD: d2f81eba 2026-12-10 total=37 red=6 scope=trial:4172b4ab2a15 how=#555 B1 job 118 on b650ec4f: the horizontal eval bar forced 120px tall instead of 17 (gates/pairs/breaks/365-play-eval-bar-forced-tall.diff) - the board trimmed to 345 of 375 at kunal761 and 248 of 320 at 320x568, TC-R555pl3 red at both phones at x1, x1.25 and x1.75, every other line green; the real tree's trial 5140f5ea78c6 reads 37/0. Both breaks first read 37/0 (BLIND) while pl3 only compared the board with the x1 board on the SAME bundle, which a break that trims at every text size moves with; the full-screen-width clause was added for that
 const L=require('../lib');const TS=require('../drive/textscale');const P=require('../drive/play');
 const GEOS=['kunal761','se'],SCALES=[1,1.25,1.75];
 const ONLY=process.env.CT_G997_ONLY?new RegExp(process.env.CT_G997_ONLY):null;
@@ -57,4 +57,4 @@ L.run(async()=>{
         L.say(order&&r.tool.b<=foot+0.5&&r.top.t>=-0.5,'TC-R555pl4 '+tag+': no row is off the screen or overlapped: top bar '+r.top.t+'-'+r.top.b+', eval bar '+r.eval.t+'-'+r.eval.b+', board '+bd.t+'-'+bd.b+', bottom bar '+r.bottom.t+'-'+r.bottom.b+', buttons '+r.tool.t+'-'+r.tool.b+', foot '+foot+(r.tabbar?' (tab bar drawn)':' (no tab bar)'),{m1,m2});
         L.say(m1.sh<=m1.ch+1&&m2.sh<=m2.ch+1&&m2.pageY===0,'TC-R555pl5 '+tag+': #root holds its content ('+m2.sh+' of '+m2.ch+') and the page is not scrolled ('+m2.pageY+')',{m1,m2});}
       L.say(b.errs.length===0,'TC-R555pl5 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}}
-},'997-play-at-larger-text');
+},'365-play-at-larger-text');
