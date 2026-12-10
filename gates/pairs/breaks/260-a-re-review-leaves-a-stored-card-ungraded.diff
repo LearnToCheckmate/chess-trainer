@@ -1,12 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
+index 2520800f..fd9e4c00 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9677,7 +9677,7 @@
+@@ -9833,7 +9833,7 @@ function AppMain(){
          if(caps.length)setMyMistakes(prev=>{
            const fresh=new Map(caps.map(c=>[c.fen,c]));
            const up=prev.map(x=>{const f=fresh.get(x.fen);if(!f)return x;
--            const patch={};if(!x.why&&f.why)patch.why=f.why;if(!x.hint&&f.hint)patch.hint=f.hint;if(!x.line&&f.line)patch.line=f.line;if(!x.wc&&f.wc)patch.wc=f.wc;/* #553: a card stored before the review carried its grade takes it on a re-review */if(!x.fx&&f.fx&&x.uci===f.uci){patch.fx=f.fx;if(f.why)patch.why=f.why;}/* #555 B2 part 7: a card stored before its engine lines takes them on a re-review, and the why written with them */
-+            const patch={};if(!x.why&&f.why)patch.why=f.why;if(!x.hint&&f.hint)patch.hint=f.hint;if(!x.line&&f.line)patch.line=f.line;/* #553: a card stored before the review carried its grade takes it on a re-review */if(!x.fx&&f.fx&&x.uci===f.uci){patch.fx=f.fx;if(f.why)patch.why=f.why;}/* #555 B2 part 7: a card stored before its engine lines takes them on a re-review, and the why written with them */
+-            const patch={};if(mistakeUntyped(x)&&f.typeV===MISTAKE_TYPES_V){patch.type=f.type;patch.typeV=f.typeV;}/* #555 B2 job 38 */if(!x.why&&f.why)patch.why=f.why;if(!x.hint&&f.hint)patch.hint=f.hint;if(!x.line&&f.line)patch.line=f.line;if(!x.wc&&f.wc)patch.wc=f.wc;/* #553: a card stored before the review carried its grade takes it on a re-review */if(!x.fx&&f.fx&&x.uci===f.uci){patch.fx=f.fx;if(f.why)patch.why=f.why;}/* #555 B2 part 7: a card stored before its engine lines takes them on a re-review, and the why written with them */
++            const patch={};if(mistakeUntyped(x)&&f.typeV===MISTAKE_TYPES_V){patch.type=f.type;patch.typeV=f.typeV;}/* #555 B2 job 38 */if(!x.why&&f.why)patch.why=f.why;if(!x.hint&&f.hint)patch.hint=f.hint;if(!x.line&&f.line)patch.line=f.line;/* #553: a card stored before the review carried its grade takes it on a re-review */if(!x.fx&&f.fx&&x.uci===f.uci){patch.fx=f.fx;if(f.why)patch.why=f.why;}/* #555 B2 part 7: a card stored before its engine lines takes them on a re-review, and the why written with them */
              return Object.keys(patch).length?{...x,...patch}:x;});
            const seen=new Set(prev.map(x=>x.fen));const add=caps.filter(c=>!seen.has(c.fen));
            const changed=add.length||up.some((x,i)=>x!==prev[i]);
