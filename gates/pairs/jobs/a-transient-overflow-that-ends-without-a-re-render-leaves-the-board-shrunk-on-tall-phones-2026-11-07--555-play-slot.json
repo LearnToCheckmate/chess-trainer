@@ -1,0 +1,18 @@
+{
+ "job": "a-transient-overflow-that-ends-without-a-re-render-leaves-the-board-shrunk-on-tall-phones-2026-11-07",
+ "about": "#555 B2 (seat B2's second pass, job 1): since the one board height (abc6356e) Play's moves box above the board is the slot that takes the spare, and while the board is trimmed its height above its own floor is room the fit loop may take back. Graded by gate 125's Play rows (TC-R201a/b) at 375x667, where a 120px transient took the board 375 -> 259 and it came back only to 323 on the tree before (the absorber named a 'play-moves-top' no element carries). NOT COVERED: kunal761 and se (gate 125's main job grades those), Pass & Play (the same slot, not driven here), a real app transient rather than the synthetic block, Kunal's phone.",
+ "gate": "gates/regress/125-fit-loop-idle-wake.js",
+ "env": {"CT_G125_GEOS": "375x667"},
+ "checks": ["TC-R201[ab] 375x667 Play "],
+ "build": "always",
+ "situations": [
+  {"name": "375x667", "match": "^TC-R201[ab] 375x667 Play "}
+ ],
+ "breaks": [
+  {"name": "play-slot-not-counted", "patch": "breaks/555-b2-125-play-slot-not-counted.diff",
+   "why": "the absorber looks for the 'play-moves-top' slot again, which no element carries, so the moves box's room above the board reads as content and the board stays at 323 after the transient", "mustFailIn": ["375x667"]},
+  {"name": "play-slot-counted-only-when-grown", "patch": "breaks/555-b2-125-play-slot-counted-only-when-grown.diff",
+   "why": "the moves box's room is counted only while the board is grown past its first guess (trim below 0), never while it is trimmed, which is the state a transient leaves behind", "mustFailIn": ["375x667"]}
+ ],
+ "timeoutSec": 1200
+}
