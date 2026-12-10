@@ -1109,8 +1109,26 @@ function winDrop(beforeW,afterW,mover){
    150 - measured at #554: 390 bytes a card, so 300 cards are about 117 KB of the synced document (1 MiB) and parse in 0.2 ms. Past 300 the rule
    is unchanged: practised cards go first, then the oldest. One constant for the four places that apply it (load, review merge, sync, push). */
 const MISTAKES_CAP=300;
+/* #555 B2 (jobs/saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01, his q25 answer C, both halves): EACH TYPE KEEPS UP TO
+   ITS OWN NUMBER OF SAVED CARDS, so one kind of mistake cannot push the others out; the numbers add up to MISTAKES_CAP, so the total stays 300.
+   Inside a type the rule is the list's own: practised first, then the oldest. WHY THESE NUMBERS (gates/measure-mistake-type-mix.js over his 40
+   recorded games, 179 moves graded Mistake or Blunder): material 42%, quiet 32%, defence 13%, check 6%, fork 3%, mate 2%, pin 2%, discovered
+   and promotion 0. The three common kinds get about their share of 240 (100, 80, 40) and the six rare kinds 60 between them, each at least 10,
+   so a rare kind he has saved is held for hundreds of games instead of being pushed out by the next run of material slips; at his rate (about
+   4.5 a game) material fills its 100 in about 22 games and the rare kinds never fill. A card with no type yet (an older build's, typed a few
+   at a time after the app draws) is not counted against any type - only the total applies to it until it has one - so an upgrade loses
+   nothing except what the per-type rule evicts once the cards are typed. */
+const MISTAKE_TYPE_CAP={material:100,quiet:80,defence:40,check:20,fork:15,mate:15,pin:10,discovered:10,promotion:10};
 function capMistakes(list,cap){
-  if(!Array.isArray(list)||list.length<=cap)return list;
+  if(!Array.isArray(list))return list;
+  let typed=null;const n={};
+  for(const c of list){const t=(c&&c.typeV===MISTAKE_TYPES_V)?c.type:null;if(t&&MISTAKE_TYPE_CAP[t]!=null)n[t]=(n[t]||0)+1;}
+  for(const t of Object.keys(n)){const q=MISTAKE_TYPE_CAP[t];let k=n[t];if(k<=q)continue;if(!typed)typed=list.slice();
+    const of=(c)=>!!c&&c.typeV===MISTAKE_TYPES_V&&c.type===t;
+    for(let i=typed.length-1;i>=0&&k>q;i--){if(of(typed[i])&&typed[i].practisedAt){typed.splice(i,1);k--;}}
+    for(let i=typed.length-1;i>=0&&k>q;i--){if(of(typed[i])){typed.splice(i,1);k--;}}}
+  if(typed)list=typed;
+  if(list.length<=cap)return list;
   const out=list.slice();
   for(let i=out.length-1;i>=0&&out.length>cap;i--){if(out[i]&&out[i].practisedAt)out.splice(i,1);}
   while(out.length>cap)out.pop();
@@ -7407,6 +7425,7 @@ function AppMain(){
   useEffect(()=>{const t=setTimeout(_botMeasure,60);return()=>clearTimeout(t);},[playSetup,vp.w,vp.h,mode,opponent]);
   const [drillEnd,setDrillEnd]=useState(null);
   const [brilLib,setBrilLib]=useState(null);   /* #550 item (21): the Brilliant library sheet: null closed, else {sel:[shelf|kind ...]} */
+  const [drillTypeN,setDrillTypeN]=useState(null);const [drillType,setDrillType]=useState(null);   /* #555 B2 q25 C: the mistakes drill's type picker - the count of playable cards of each type in the drill's queue (null: not the mistakes drill), and the type picked (null: all) */
   const [drillPick,setDrillPick]=useState(false);   /* #550 item (22): the drill counter's number chooser is open */
   const pzVerdRef=useRef(null);const [pzVerdMore,setPzVerdMore]=useState(false);const [pzVerdCut,setPzVerdCut]=useState(0);
   /* #553 B3 (Amber: flags/amber-553-pz-long-wrong-line-overlay; jobs/puzzles-the-second-wrong-move-line-is-cut-on-his-phone-hiding-tap-the-eye-to-see-the-move-2026-11-18):
@@ -7596,7 +7615,7 @@ function AppMain(){
   useEffect(()=>{try{localStorage.setItem('ct_mymistakes',JSON.stringify(myMistakes));}catch{}},[myMistakes]);
   /* #555 B2 job 38: a card with no type - saved by an older build, or arriving by sync from one - takes it here, three cards a step after the
      app has drawn, until every card has one; the same mistakeType a fresh capture uses, so the type does not depend on when it was saved */
-  useEffect(()=>{if(!myMistakes.some(mistakeUntyped))return;const id=setTimeout(()=>setMyMistakes(prev=>typeMistakes(prev,3)),60);return ()=>clearTimeout(id);},[myMistakes]);
+  useEffect(()=>{if(!myMistakes.some(mistakeUntyped))return;const id=setTimeout(()=>setMyMistakes(prev=>{const t=typeMistakes(prev,3);return t===prev?prev:capMistakes(t,MISTAKES_CAP);}),60);   /* #555 B2 q25 C: a card that has just taken its type now counts against its type's number */return ()=>clearTimeout(id);},[myMistakes]);
   /* #550 run-answers a41 (Kunal, 12 Nov: "Ship, re-check my cards"; jobs/drill-cards-blunders-and-mistakes-only-2026-11-12): the cards ALREADY in
      the deck were chosen on the old centipawn ladder, and a stored card holds only that label. So each is re-graded by win chance from its
      own position - the app's Stockfish on the position before the move and after the move he played, about 300ms each, the item (20) bands -
@@ -12187,11 +12206,19 @@ function AppMain(){
     /* #550 item (51): the review's second move rides on the card only when it is a legal move here and not the stored one */
     if(!isB&&m.alt2&&m.alt2.uci&&m.alt2.uci!==m.uci&&uciToMove(g,m.alt2.uci))o.alt2={san:m.alt2.san,label:m.alt2.label};
     return o;}catch(e){return null;}};
-  const startMistakes=()=>{const qs=(myMistakesRef.current||[]).slice();if(!qs.length)return;drillKindRef.current='mistake';drillSolvedRef.current={};mistakeQueueRef.current=qs;const pl=[];for(let i=0;i<qs.length;i++){if(mistakePlayable(qs[i]))pl.push(i);}if(!pl.length){toast('None of your '+qs.length+' saved position'+(qs.length>1?'s':'')+' can be played: each needs a legal position and a legal better move. '+(qs.length>1?'They are':'It is')+' kept, not deleted.');return;}/* #550 item (13), jobs/mistakes-pool-evicts-the-tail-the-drill-starts-at-the-head-2026-09-28 (b): say why, never return silently */drillPlayRef.current=pl;drillPosRef.current=0;mistakeIdxRef.current=pl[0];setMistakeMode(true);setHomeScreen(false);setMode('puzzle');loadExternal(puzzleFromMistake(qs[pl[0]]));
+  /* #555 B2 (jobs/saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01, his q25 answer C): THE MISTAKES DRILL PRACTISES ONE TYPE AT A
+     TIME when he picks one in the row of the nine types above the board. A card's type is the one it was saved with (or took after the app drew,
+     read from the store when the drill's snapshot predates it); a card with no type yet is in All only. Picking a type re-deals the drill from
+     the same queue (so a card solved in this visit stays solved), filtered to that type, starting at its first card. */
+  const _mkTypeOf=(c)=>{if(!c)return null;if(c.typeV===MISTAKE_TYPES_V)return c.type||null;const m=(myMistakesRef.current||[]).find(x=>x&&x.fen===c.fen&&x.uci===c.uci&&x.typeV===MISTAKE_TYPES_V);return m?(m.type||null):null;};
+  const _mkTypeN=(qs)=>{const n={all:0};for(let i=0;i<qs.length;i++){if(!mistakePlayable(qs[i]))continue;n.all++;const t=_mkTypeOf(qs[i]);if(t)n[t]=(n[t]||0)+1;}return n;};
+  const pickDrillType=(t)=>{const qs=mistakeQueueRef.current||[];const pl=[];for(let i=0;i<qs.length;i++){if(mistakePlayable(qs[i])&&(!t||_mkTypeOf(qs[i])===t))pl.push(i);}if(!pl.length)return;
+    setDrillType(t||null);setDrillPick(false);setDrillTypeN(_mkTypeN(qs));drillPlayRef.current=pl;drillGo(0);};
+  const startMistakes=()=>{const qs=(myMistakesRef.current||[]).slice();if(!qs.length)return;drillKindRef.current='mistake';drillSolvedRef.current={};mistakeQueueRef.current=qs;const pl=[];for(let i=0;i<qs.length;i++){if(mistakePlayable(qs[i]))pl.push(i);}if(!pl.length){toast('None of your '+qs.length+' saved position'+(qs.length>1?'s':'')+' can be played: each needs a legal position and a legal better move. '+(qs.length>1?'They are':'It is')+' kept, not deleted.');return;}/* #550 item (13), jobs/mistakes-pool-evicts-the-tail-the-drill-starts-at-the-head-2026-09-28 (b): say why, never return silently */drillPlayRef.current=pl;drillPosRef.current=0;mistakeIdxRef.current=pl[0];setDrillType(null);setDrillTypeN(_mkTypeN(qs));setMistakeMode(true);setHomeScreen(false);setMode('puzzle');loadExternal(puzzleFromMistake(qs[pl[0]]));
     {const _f=qs[pl[0]]&&qs[pl[0]].fen;if(_f)setMyMistakes(prev=>prev.some(x=>x.fen===_f&&!x.practisedAt)?prev.map(x=>x.fen===_f&&!x.practisedAt?{...x,practisedAt:Date.now()}:x):prev);}};   /* #549 item (15): the FIRST card is served here, not through drillGo, so it is stamped practised here too - else capMistakes keeps it over an older unseen one */
   const _mkKey=(myMistakes||[]).map(m=>m?(m.fen+' '+m.uci):'').join('|');   /* the deck's identity without its practisedAt stamps */
   const mkPlayN=useMemo(()=>(myMistakes||[]).filter(mistakePlayable).length,[_mkKey]);   /* #550 item (13) (a), Kunal's B8-SMALL-DEFAULTS 'Use your defaults': the card counts only the rows the drill can play; nothing is deleted */
-  const startBrilliant=(keep,extra)=>{const own=(myBrilliantRef.current||[]).slice();const qs=own.concat(Array.isArray(extra)?extra:[]);/* batch 13: `extra`, the famous-games cards of the chosen kinds - they ride in this drill's queue only, never in his stored list */if(!qs.length)return;drillKindRef.current='brilliant';drillSolvedRef.current={};mistakeQueueRef.current=qs;const pl=[];for(let i=0;i<qs.length;i++){if((i>=own.length||typeof keep!=='function'||keep(qs[i]))&&mistakePlayable(qs[i]))pl.push(i);}   /* #550 item (21): keep, the library's chosen kinds */if(!pl.length)return;drillPlayRef.current=pl;drillPosRef.current=0;mistakeIdxRef.current=pl[0];setMistakeMode(true);setHomeScreen(false);setMode('puzzle');loadExternal(puzzleFromMistake(qs[pl[0]]));};
+  const startBrilliant=(keep,extra)=>{const own=(myBrilliantRef.current||[]).slice();const qs=own.concat(Array.isArray(extra)?extra:[]);/* batch 13: `extra`, the famous-games cards of the chosen kinds - they ride in this drill's queue only, never in his stored list */if(!qs.length)return;drillKindRef.current='brilliant';drillSolvedRef.current={};mistakeQueueRef.current=qs;const pl=[];for(let i=0;i<qs.length;i++){if((i>=own.length||typeof keep!=='function'||keep(qs[i]))&&mistakePlayable(qs[i]))pl.push(i);}   /* #550 item (21): keep, the library's chosen kinds */if(!pl.length)return;drillPlayRef.current=pl;drillPosRef.current=0;mistakeIdxRef.current=pl[0];setDrillTypeN(null);setDrillType(null);setMistakeMode(true);setHomeScreen(false);setMode('puzzle');loadExternal(puzzleFromMistake(qs[pl[0]]));};
   /* #475 ONE walker serves both directions so Prev cannot drift away from Next. It steps through the
      PLAYABLE list, so it can no longer walk into a row that cannot be rendered. */
   const drillGo=(pos)=>{setDrillEnd(null);const pl=drillPlayRef.current||[],q=mistakeQueueRef.current||[];
@@ -16582,7 +16609,23 @@ function AppMain(){
           </div>
         </>)}
       </div>);})()}
-      {pzLow&&!wide&&(<div ref={boardAtSlotRef} data-ct="pz-above-board" data-k="pz" aria-hidden="true" style={{order:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:'0 1 '+boardAtFor('pz')+'px',minHeight:0,width:'100%'}}/>)}
+      {pzLow&&!wide&&(()=>{
+        /* #555 B2 (jobs/saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01, his q25 answer C): in the mistakes drill THE ROW OF THE
+           NINE TYPES sits in this room above the board - the room the one board height leaves (82 at 375x761, 54 at 320x568) - so it costs the board
+           nothing: the slot keeps the height it is given and the row is drawn inside it, centred. All first, then the nine - the ones he has cards of first, each
+           group in the list's fixed order - each with its count; a type with no card is drawn dimmed, last, and does nothing. The row scrolls sideways inside the screen (ten chips do not fit a phone's
+           width). Where the room is under 32 (a larger text size on a short phone) the row gives way, as the graph does: the drill is all types. */
+        const _rh=boardAtFor('pz');const _tyOn=mistakeMode&&!!drillTypeN&&drillKindRef.current==='mistake'&&_rh>=32;const _ch=Math.min(44,Math.floor(_rh));
+        const _tyL={all:'All',mate:'Mate',fork:'Fork',pin:'Pin',material:'Material',defence:'Defence',check:'Check',discovered:'Discovered',promotion:'Promotion',quiet:'Quiet'};
+        return(<div ref={boardAtSlotRef} data-ct="pz-above-board" data-k="pz" aria-hidden={_tyOn?undefined:'true'} style={{order:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:'0 1 '+_rh+'px',minHeight:0,width:'100%',...(_tyOn?{display:'flex',alignItems:'center',overflow:'hidden'}:null)}}>
+          {_tyOn&&(<div data-ct="pz-types" role="group" aria-label="Practise one type of mistake" style={{flex:'1 1 auto',minWidth:0,height:_ch,display:'flex',gap:6,overflowX:'auto',overflowY:'hidden',padding:'0 6px',boxSizing:'border-box',scrollbarWidth:'none'}}>
+            {['all',...MISTAKE_TYPES.filter(t=>drillTypeN[t]>0),...MISTAKE_TYPES.filter(t=>!(drillTypeN[t]>0))].map(t=>{const n=drillTypeN[t]||0;const on=t==='all'?!drillType:drillType===t;const dis=n===0;return(
+              <button key={t} type="button" data-ct="pz-type" data-type={t} data-n={n} aria-pressed={on?'true':'false'} disabled={dis} aria-label={_tyL[t]+': '+n+' card'+(n===1?'':'s')} onClick={()=>{if(!dis&&!on)pickDrillType(t==='all'?null:t);}}
+                ref={on?(el)=>{if(el&&el.parentNode){const p=el.parentNode,l=el.offsetLeft-p.offsetLeft,r=l+el.offsetWidth;if(l<p.scrollLeft||r>p.scrollLeft+p.clientWidth)p.scrollLeft=Math.max(0,l-6);}}:undefined}
+                style={{flex:'0 0 auto',height:_ch,minWidth:44,padding:'0 12px',borderRadius:22,border:'1px solid '+(on?'rgba(var(--acr),.75)':'rgba(255,255,255,.16)'),background:on?'rgba(var(--acr),.22)':'rgba(255,255,255,.05)',color:on?'#fff':'rgba(255,255,255,.82)',opacity:dis?.4:1,cursor:dis?'default':'pointer',display:'inline-flex',alignItems:'center',gap:5,fontSize:'clamp(13px,3.4vw,14px)',fontWeight:800,whiteSpace:'nowrap',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+                {_tyL[t]}<span style={{fontWeight:700,color:on?'var(--ac2)':'rgba(255,255,255,.55)'}}>{n}</span></button>);})}
+          </div>)}
+        </div>);})()}
       {mode==='puzzle'&&pzView==='online'&&(()=>{const p=(curPuz&&curPuz.ext)?curPuz:null;const bw=Math.min(vw-8,440);return((p||!mistakeMode)&&(
       <div ref={pzBotRef} data-ct="pz-bottom" style={{order:3,marginTop:pzRail?'auto':8 /* #550 a8: in the sideways rail the buttons sit at its foot */,width:bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:8 /* #554 B4 AUD-L20: with no puzzle up the rows are still drawn - Hint, Show and Reset switched off (nothing to hint), 'New daily' live as the retry - so the board's slot above is the board's own and the page under the message is not blank */}}>
         {/* #547 item (80), jobs/drill-solved-board-jumps-bottom-row-collapse: this row UNMOUNTED on a solve, pz-bottom lost

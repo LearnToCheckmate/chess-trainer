@@ -1,0 +1,91 @@
+'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; nothing here asks the engine for a verdict.
+// gates/regress/991-mistakes-drill-by-type.js - THE MISTAKES DRILL PRACTISES ONE TYPE AT A TIME, AND EACH TYPE KEEPS UP TO ITS OWN NUMBER OF SAVED
+// CARDS. TC-R555ty1..TC-R555ty8.
+// WHY [#555 B2, jobs/saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01, step 2; his q25 answer C, both]: step 1 (gate 347)
+// gave every saved card a type from nine. (1) the drill gets a row of the nine types in the room above the board, so he can practise one type;
+// (2) each type keeps up to its own number (MISTAKE_TYPE_CAP), the numbers add up to the 300 the list holds, and inside a type the rule stays
+// practised first, then oldest. A card with no type yet counts against no type, only the total.
+// WHAT IT READS: chess.jsx through gates/engine-extract.js (the shipped capMistakes, MISTAKE_TYPE_CAP, MISTAKES_CAP, MISTAKE_TYPES), and the
+// bundle under test (CT_APP) at kunal761, 320x568 and the Home Screen app (L.HOME_SCREEN_APP), the drill entered from Review as gate 123 does.
+//  TC-R555ty1 DENOMINATOR the nine types are listed and each has a number; the numbers add up to MISTAKES_CAP (300).
+//  TC-R555ty2 one type over its number loses its practised cards first, then its oldest, down to its number; every other type and every card
+//             with no type is kept whole; the newest of the type is kept.
+//  TC-R555ty3 an old store: 300 cards with no type are returned whole (the same list); a pool of 300 typed cards loses exactly what each type
+//             holds over its number and nothing else.
+//  TC-R555ty4 IN THE APP, ON UPGRADE: a store of 130 typed material cards and 5 fork cards and 5 with no type is cut on load to 100 material,
+//             the 5 fork and the 5 untyped kept (the store as written back).
+//  TC-R555ty5 DENOMINATOR the drill is open with the type row: All and the nine, ten chips, each 44 tall, inside the screen, in the room
+//             between the goal card and the board.
+//  TC-R555ty6 the row costs the board nothing: its width and top are where gate 123 pins them (375 at 226; 320 at 188; 375 at 277 in the
+//             Home Screen app).
+//  TC-R555ty7 a tap on Fork deals the fork cards only (Card 1 of 1, the fork card's position on the board); Material deals the two material
+//             cards; All deals the three again; a type with no card is disabled.
+//  TC-R555ty8 zero app errors.
+// KNOW ITS LIMIT: three hand-made cards; the type of a real card is gate 347's. A larger text size on a short phone, where the room is under 32
+// and the row gives way, is not driven here.
+const L=require('../lib');const E=require('../engine-extract');
+L.note('chess.jsx read through engine-extract: md5 '+E.SOURCE_MD5);
+// ── A: the cap, in node ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+{const T=E.MISTAKE_TYPES||[],Q=E.MISTAKE_TYPE_CAP||{};const sum=T.reduce((a,t)=>a+(Q[t]||0),0);
+  L.say(T.length===9&&T.every(t=>Q[t]>=1),'TC-R555ty1 DENOMINATOR the nine types each have a number: '+T.map(t=>t+' '+Q[t]).join(', '),Q);
+  L.say(sum===E.MISTAKES_CAP&&E.MISTAKES_CAP===300,'TC-R555ty1 the numbers add up to the list\'s 300 ('+sum+' of '+E.MISTAKES_CAP+')');
+  const mk=(t,i,p)=>Object.assign({fen:'p'+i,uci:'a1a2',ts:i},t?{type:t,typeV:1}:{},p?{practisedAt:1}:{});
+  const q=Q.material||100;
+  // newest first: index 0 is the newest. q+30 material, every 5th practised; 6 fork; 4 untyped
+  const L1=[];for(let i=0;i<q+30;i++)L1.push(mk('material',i,i%5===2));for(let i=0;i<6;i++)L1.push(mk('fork',500+i));for(let i=0;i<4;i++)L1.push(mk(null,600+i));
+  const o=E.capMistakes(L1,E.MISTAKES_CAP);const mat=o.filter(c=>c.type==='material');const prN=L1.filter(c=>c.type==='material'&&c.practisedAt).length;
+  const unprKept=mat.filter(c=>!c.practisedAt).length;const unprAll=L1.filter(c=>c.type==='material'&&!c.practisedAt).length;
+  L.say(mat.length===q,'TC-R555ty2 material over its number ('+(q+30)+') is cut to '+q+': '+mat.length);
+  L.say(prN>=30?mat.every(c=>!c.practisedAt)&&unprKept===Math.min(q,unprAll):(mat.filter(c=>c.practisedAt).length===0&&unprKept===unprAll-((q+30-prN)-q)),'TC-R555ty2 its practised cards go first ('+prN+' practised; '+mat.filter(c=>c.practisedAt).length+' practised kept, '+unprKept+' of '+unprAll+' unpractised kept)');
+  const keptIdx=mat.map(c=>c.ts);const dropped=L1.filter(c=>c.type==='material'&&!c.practisedAt&&!keptIdx.includes(c.ts)).map(c=>c.ts);
+  L.say(dropped.every(d=>keptIdx.every(k=>k<d))&&keptIdx.includes(0),'TC-R555ty2 then its oldest: every unpractised card dropped is older than every one kept, and the newest is kept (dropped '+dropped.join(',')+')');
+  L.say(o.filter(c=>c.type==='fork').length===6&&o.filter(c=>!c.type).length===4,'TC-R555ty2 every other type and every card with no type is kept whole (fork '+o.filter(c=>c.type==='fork').length+' of 6, untyped '+o.filter(c=>!c.type).length+' of 4)');
+  const L2=[];for(let i=0;i<300;i++)L2.push(mk(null,i));const o2=E.capMistakes(L2,E.MISTAKES_CAP);
+  L.say(o2===L2&&o2.length===300,'TC-R555ty3 an old store of 300 cards with no type is kept whole, the same list ('+o2.length+')');
+  const L3=[];for(let i=0;i<200;i++)L3.push(mk('material',i));for(let i=0;i<100;i++)L3.push(mk('quiet',1000+i));const o3=E.capMistakes(L3,E.MISTAKES_CAP);
+  L.say(o3.filter(c=>c.type==='material').length===Q.material&&o3.filter(c=>c.type==='quiet').length===Q.quiet&&o3.length===Q.material+Q.quiet,'TC-R555ty3 a full typed pool (200 material, 100 quiet) loses exactly each type\'s excess: '+o3.length+' left (material '+o3.filter(c=>c.type==='material').length+', quiet '+o3.filter(c=>c.type==='quiet').length+')');}
+// ── B: the app ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7','d2d7'];const TY=['material','fork','material'];
+const rows=FENS.map((f,i)=>({fen:f,uci:UCIS[i],label:'Blunder',played:'Kd1',ts:1791000000000+(3-i)*1000,last:null,why:'w',hint:'h',wc:{g:'Blunder',drop:25},type:TY[i],typeV:1}));
+const GEO={kunal761:{geo:'kunal761'},se:{geo:'se'},app:L.HOME_SCREEN_APP};
+const BOARD={kunal761:{w:375,t:226},se:{w:320,t:188},app:{w:375,t:277}};
+const read=(b)=>b.page.evaluate(()=>{const R=(e)=>{if(!e)return null;const q=e.getBoundingClientRect();return {t:+q.top.toFixed(1),b:+q.bottom.toFixed(1),l:+q.left.toFixed(1),r:+q.right.toFixed(1),h:+q.height.toFixed(1),w:+q.width.toFixed(1)};};
+  const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
+  const pos=g?[...g.children].slice(0,64).map(k=>{const im=k.querySelector('img');return im?'x':'.';}).join(''):null;
+  const ctr=document.querySelector('[data-ct="drill-counter"],[data-ct="drill-count"]');
+  const row=document.querySelector('[data-ct="pz-types"]');
+  return {board:R(g),pos,top:R(document.querySelector('[data-ct="pz-top"]')),row:R(row),rowScrolls:row?row.scrollWidth>row.clientWidth:null,vw:innerWidth,vh:innerHeight,
+    chips:[...document.querySelectorAll('[data-ct="pz-type"]')].map(e=>({t:e.getAttribute('data-type'),n:+e.getAttribute('data-n'),on:e.getAttribute('aria-pressed')==='true',dis:e.disabled,box:R(e)})),
+    m:ctr?+ctr.getAttribute('data-m')||(ctr.getAttribute('data-ct')==='drill-count'?1:null):null,n:ctr?+ctr.getAttribute('data-n'):null};});
+L.run(async()=>{
+  // B1: upgrade - the load path caps per type (and the store is written back)
+  {const many=[];for(let i=0;i<130;i++)many.push({fen:'4k3/8/8/8/8/'+((i%8)?(i%8)+'P'+(7-i%8):'P7')+'/8/'+(['K7','1K6','2K5','3K4','4K3','5K2','6K1','7K'][Math.floor(i/8)%8])+' w - - 0 '+(1+i),uci:'a1a2',label:'Blunder',played:'Kd1',ts:1791000000000-i*1000,last:null,wc:{g:'Blunder',drop:25},type:'material',typeV:1});
+    for(let i=0;i<5;i++)many.push({fen:('4k3/8/8/8/8/8/'+i+'Q'+(7-i)+'/4K3 w - - 0 1').replace('/0Q','/Q'),uci:'a1a2',label:'Blunder',played:'Kd1',ts:1790000000000-i,last:null,wc:{g:'Blunder',drop:25},type:'fork',typeV:1});
+    for(let i=0;i<5;i++)many.push({fen:('3k4/8/8/8/8/8/'+i+'R'+(7-i)+'/4K3 w - - 0 1').replace('/0R','/R'),uci:'a1a2',label:'Blunder',played:'Kd1',ts:1789000000000-i,last:null,wc:{g:'Blunder',drop:25}});
+    const b=await L.launch({geo:'kunal761',name:'g991ty-up',store:{ct_pool:'3',ct_mymistakes:many}});await b.open();await b.settle(1500);
+    const st=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_mymistakes')||'[]');}catch(e){return [];}});
+    const mat=st.filter(c=>c.type==='material'),frk=st.filter(c=>c.type==='fork'),unt=st.filter(c=>c.typeV!==1||!c.type);
+    L.say(many.length===140&&mat.length===100&&frk.length===5&&st.filter(c=>c.fen&&c.fen.startsWith('3k4')).length===5&&mat.every(c=>many.indexOf(many.find(x=>x.fen===c.fen))<100),'TC-R555ty4 on upgrade a store of 130 material, 5 fork and 5 untyped is cut on load to 100 material (the newest 100) and the 10 others kept: '+st.length+' in the store (material '+mat.length+', fork '+frk.length+', untyped or typed since '+unt.length+')',{n:st.length});
+    L.say(b.errs.length===0,'TC-R555ty8 upgrade launch: zero app errors',b.errs.slice(0,3));await b.close();}
+  for(const geo of ['kunal761','se','app']){const G=GEO[geo];
+    const b=await L.launch(L.geoOpts(Object.assign({},G,{name:'g991ty-'+geo,store:Object.assign({},G.store||{},{ct_mymistakes:rows,ct_pool:'3'})})));await b.open();let ok=true;
+    try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1200);}catch(e){ok=false;L.note(geo+': drill not reached: '+String(e).slice(0,120));}
+    const r=await read(b);const ch=r.chips;
+    L.say(ok&&ch.length===10&&!!r.row,'TC-R555ty5 DENOMINATOR '+geo+': the drill is open with the type row - '+ch.length+' chips ('+ch.map(c=>c.t+' '+c.n+(c.on?'*':'')+(c.dis?' off':'')).join(', ')+')');
+    L.say(ch.length===10&&ch.every(c=>c.box&&c.box.h>=44)&&!!r.row&&r.row.l>=-0.5&&r.row.r<=r.vw+0.5&&!!r.top&&!!r.board&&r.row.t>=r.top.b-0.5&&r.row.b<=r.board.t+0.5,'TC-R555ty5 '+geo+': each chip is 44 tall, the row is inside the screen, between the goal card (ends '+(r.top&&r.top.b)+') and the board (from '+(r.board&&r.board.t)+'): row '+(r.row&&(r.row.t+'..'+r.row.b+' x '+r.row.l+'..'+r.row.r)));
+    const B0=BOARD[geo];
+    L.say(!!r.board&&Math.abs(r.board.w-B0.w)<=0.5&&Math.abs(r.board.t-B0.t)<=0.5,'TC-R555ty6 '+geo+': the board is '+(r.board&&(r.board.w+' at '+r.board.t))+', where gate 123 pins it ('+B0.w+' at '+B0.t+')');
+    const all0=ch.find(c=>c.t==='all');
+    L.say(!!all0&&all0.on&&all0.n===3&&r.m===3,'TC-R555ty7 '+geo+': it opens on All, 3 cards ('+(all0&&all0.n)+', the counter '+r.m+')');
+    const tap=async(t)=>{try{await b.page.locator('[data-ct="pz-type"][data-type="'+t+'"]').click({timeout:4000});await b.settle(1100);}catch(e){L.note(geo+' tap '+t+': '+String(e).slice(0,100));}return read(b);};
+    const f=await tap('fork');
+    L.say(f.m===1&&(f.chips.find(c=>c.t==='fork')||{}).on&&f.pos!==r.pos&&!!f.board&&Math.abs(f.board.w-B0.w)<=0.5&&Math.abs(f.board.t-B0.t)<=0.5,'TC-R555ty7 '+geo+': Fork deals the fork card only (the counter '+f.m+', the board changed '+(f.pos!==r.pos)+', the board '+(f.board&&(f.board.w+' at '+f.board.t))+')');
+    const mt=await tap('material');
+    L.say(mt.m===2&&(mt.chips.find(c=>c.t==='material')||{}).on&&mt.pos===r.pos,'TC-R555ty7 '+geo+': Material deals the two material cards from the first (the counter '+mt.m+', the first card\'s position '+(mt.pos===r.pos)+')');
+    const al=await tap('all');
+    L.say(al.m===3&&(al.chips.find(c=>c.t==='all')||{}).on,'TC-R555ty7 '+geo+': All deals the three again (the counter '+al.m+')');
+    const z=al.chips.filter(c=>c.n===0);
+    L.say(z.length===7&&z.every(c=>c.dis),'TC-R555ty7 '+geo+': the seven types with no card are disabled ('+z.map(c=>c.t).join(',')+')');
+    L.say(b.errs.length===0,'TC-R555ty8 '+geo+': zero app errors',b.errs.slice(0,3));await b.close();}
+},'991-mistakes-drill-by-type');
