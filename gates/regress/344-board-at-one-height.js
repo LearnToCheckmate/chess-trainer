@@ -16,7 +16,14 @@
 //   f  the screen's own parts sit where his pick puts them: Review - the eval graph and the move strip above the top player bar;
 //      Play / Pass & Play - the moves box above the top bar; Puzzles, the drill, Tactics and Strategy - the button row within 12 under
 //      the board (only at 375x761 and 390x844, where the parts are whole)
-// CT_G990_ONLY=<screen,...> and CT_G990_GEOS narrow a probe run.
+//   q19 [his q19 answer B, docs/run-answers build__1796689671409-q19-answer]: on Review's Analysis and the drill's Analysis (375x761 and
+//      390x844, where the room above the board is given) the engine's line - its caption and its moves - is drawn IN THE ROOM ABOVE THE
+//      BOARD (rev-graph-top), whole (nothing scrolled out of its box), and NOT under the board; the move's sentence (rev-why-txt) keeps the
+//      band under the board, on the screen; the board's top stays 226 (c above)
+//   q21 [his q21 answer A, build__1796689671409-q21-answer]: (a) Review with the eval graph switched off (ct_graphsize none) CLOSES the room
+//      above the player bar - the room holds 0, the move strip starts within 1 of the top row's foot, and the board is the full width; (b) the
+//      drill's Analysis room is not empty: the engine's line fills it (the q19 line at drill-analysis is that check)
+// CT_G990_ONLY=<screen,...> and CT_G990_GEOS narrow a probe run (q19/q21 run with ONLY empty or naming 'q19' / 'q21').
 // CONTROL-RECORD: 8e14768c 2026-12-09 total=141 red=34 scope=trial:425964f38c18 how=(run at 15d06f09) #555 B2, THE TREE BEFORE (a33b4ddf's chess.jsx, the lead's head before this job): c red on all ten screens at 375x761 and 390x844 but the lesson (tops 118, 118, 140.5, 120.5, 295, 144, 118, 52, 52 against the lesson's 226.4), f red on Review, both Analyses, Play, Pass & Play, Tactics and Strategy at both, e red at both; the 320x568 lines stay green there (the old tops are all above 226 and the foot rows on screen); the same gate on 3c77508f368e (f94a1df1's tree) 141/0
 const L=require('../lib');const R=require('../drive/review'),P=require('../drive/play'),Z=require('../drive/puzzles'),D=require('../drive/lesson');
 const LY=require('../drive/layout');
@@ -67,4 +74,33 @@ L.run(async()=>{
     if(tall&&!ONLY.length){const ts=Object.keys(tops).filter(k=>k.startsWith(geo+' ')).map(k=>tops[k]);
       L.say(ts.length===SCREENS.length&&Math.max(...ts)-Math.min(...ts)<=1,geo+': TC-R555bh-e every screen\'s board starts at one height: '+ts.length+' of '+SCREENS.length+' screens read, tops '+ts.join(', '),tops);}
   }
+  // ── q19 and q21 [#555 B2]: read at the two tall phones, where the room above the board is given
+  const RQ=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&getComputedStyle(d).visibility!=='hidden').sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
+    const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r1(r.left),t:r1(r.top),b:r1(r.bottom),w:r1(r.width),h:r1(r.height),sh:e.scrollHeight,ch:e.clientHeight};};
+    const q=k=>R(document.querySelector('[data-ct="'+k+'"]'));const slot=document.querySelector('[data-ct="rev-graph-top"]');
+    const inSlot=k=>{const e=document.querySelector('[data-ct="'+k+'"]');return !!(e&&slot&&slot.contains(e));};
+    const tx=document.querySelector('[data-ct="rev-why-txt"]');const cs=tx&&getComputedStyle(tx);
+    return {vw:innerWidth,vh:innerHeight,board:R(g),slot:R(slot),head:q('rev-head'),strip:q('strip-row'),box:q('rev-engline-top'),lab:q('rev-engline-label'),eng:q('rev-engline'),labIn:inSlot('rev-engline-label'),engIn:inSlot('rev-engline'),
+      engN:document.querySelectorAll('[data-ct="rev-engline"]').length,txt:R(tx),txtVis:!!tx&&cs.visibility!=='hidden'&&cs.display!=='none',graph:q('eval-graph')};};
+  const QGEOS=GEOS.filter(g=>g!=='se');
+  if(!ONLY.length||ONLY.includes('q19'))for(const geo of QGEOS)for(const [nm,go] of [['review-analysis',async b=>{await R.states['analysis'](b);}],['drill-analysis',async b=>{await b.open();await LY.drivers.own.states['drill-analysis'](b);}]]){
+    const T=geo+' '+nm+': ';const b=await L.launch({geo,name:'g990q19-'+geo+'-'+nm,store:{ct_pool:'3'}});let m=null,err=null;
+    try{await go(b);await b.settle(2500);m=await b.page.evaluate(RQ);}catch(e){err=String(e).slice(0,160);}
+    const ok=!err&&!!m&&!!m.board&&!!m.slot;
+    L.say(ok,T+'TC-R555q19 PRECONDITION the analysis board was reached with its board and the room above it'+(err?' ('+err+')':''),m&&{board:m.board,slot:m.slot});
+    if(ok){const bd=m.board;
+      L.say(m.labIn&&m.engIn&&m.engN===1&&!!m.lab&&!!m.eng&&m.lab.b<=m.eng.t+3&&m.eng.b<=m.slot.b+0.5&&m.lab.t>=m.slot.t-0.5&&m.slot.b<=bd.t,T+'TC-R555q19 the engine\'s line - caption '+(m.lab&&m.lab.t)+', line '+(m.eng&&m.eng.t)+'-'+(m.eng&&m.eng.b)+' - is in the room above the board ('+m.slot.t+'-'+m.slot.b+', the board at '+bd.t+') and nowhere else ('+m.engN+' drawn)',{lab:m.lab,eng:m.eng,slot:m.slot,labIn:m.labIn,engIn:m.engIn,engN:m.engN});
+      L.say(!!m.box&&m.box.sh<=m.box.ch+1,T+'TC-R555q19 the engine\'s line is whole in its room: nothing scrolled out of it ('+(m.box&&m.box.sh)+' of '+(m.box&&m.box.ch)+')',m.box);
+      L.say(!!m.txt&&m.txtVis&&m.txt.h>=16&&m.txt.t>=bd.b-0.5&&m.txt.b<=m.vh+0.5,T+'TC-R555q19 the move\'s sentence keeps the band under the board: '+(m.txt?m.txt.t+'-'+m.txt.b+', '+m.txt.h+' tall':'none')+' under the board\'s foot '+bd.b+', on the '+m.vh+' screen',{txt:m.txt,board:bd});
+      L.say(Math.abs(bd.t-TARGET)<=1&&Math.abs(bd.w-m.vw)<=0.5,T+'TC-R555q19 the board stays at 226 and the full width: '+bd.w+' at '+bd.t,bd);}
+    L.say(b.errs.length===0,T+'TC-R555q19 zero app errors',b.errs.slice(0,3));await b.browser.close();}
+  if(!ONLY.length||ONLY.includes('q21'))for(const geo of QGEOS){
+    const T=geo+' review, the eval graph off: ';const b=await L.launch({geo,name:'g990q21-'+geo,store:{ct_pool:'3',ct_graphsize:'none',ct_evalgraph:'0'}});let m=null,err=null;
+    try{await R.states['moves-ply10'](b);await b.settle(1800);m=await b.page.evaluate(RQ);}catch(e){err=String(e).slice(0,160);}
+    const ok=!err&&!!m&&!!m.board&&!!m.head&&!!m.strip;
+    L.say(ok&&!m.graph,T+'TC-R555q21a PRECONDITION Review was reached with its top row, its move strip and its board, and no eval graph is drawn'+(err?' ('+err+')':''),m&&{board:m.board,head:m.head,strip:m.strip,graph:m.graph});
+    if(ok){const bd=m.board,gap=Math.round((m.strip.t-m.head.b)*10)/10;
+      L.say((!m.slot||m.slot.h<=0.5)&&Math.abs(gap)<=1,T+'TC-R555q21a the room above the player bar is closed: it holds '+(m.slot?m.slot.h:0)+' and the move strip starts '+gap+' under the top row',{slot:m.slot,head:m.head,strip:m.strip});
+      L.say(Math.abs(bd.w-m.vw)<=0.5&&Math.abs(bd.x)<=0.5,T+'TC-R555q21a the board is the full width: '+bd.w+' at '+bd.t,bd);}
+    L.say(b.errs.length===0,T+'TC-R555q21a zero app errors',b.errs.slice(0,3));await b.browser.close();}
 });

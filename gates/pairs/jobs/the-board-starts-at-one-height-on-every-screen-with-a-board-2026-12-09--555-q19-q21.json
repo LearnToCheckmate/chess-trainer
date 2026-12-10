@@ -1,0 +1,17 @@
+{
+ "job": "the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09",
+ "about": "#555 B2, his q19 answer B and q21 answer A (docs/run-answers build__1796689671409-q19-answer, -q21-answer): on the analysis board (Review's and the drill's) the engine's line is drawn in the room above the board and the move's sentence keeps the band under it, the board at 226; with the eval graph off Review closes the room above the player bar. Graded by gate 344's TC-R555q19 and TC-R555q21 lines (CT_G990_ONLY=q19,q21) at his phone and 390x844. NOT covered here: 320x568, where no room above the board is given (the board-size rule outranks the height there), and sideways.",
+ "gate": "gates/regress/344-board-at-one-height.js",
+ "env": {},
+ "checks": ["TC-R555q19", "TC-R555q21"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "env": {"CT_G990_ONLY": "q19,q21", "CT_G990_GEOS": "kunal761"}},
+  {"name": "390x844", "env": {"CT_G990_ONLY": "q19,q21", "CT_G990_GEOS": "390"}}
+ ],
+ "breaks": [
+  {"name": "engine-line-stays-under-the-board", "patch": "breaks/555-q19-engine-line-stays-under-the-board.diff", "why": "the analysis board keeps the engine's line in the band under the board (_engTop never true), so the room above the board holds the graph or nothing and the sentence is squeezed out", "mustFailIn": ["kunal761", "390x844"]},
+  {"name": "room-stays-open-with-the-graph-off", "patch": "breaks/555-q21-room-stays-open-with-the-graph-off.diff", "why": "with the eval graph switched off Review's room above the player bar is still given (_revSlotOff never true), so 60 empty points stand above the move strip", "mustFailIn": ["kunal761", "390x844"]}
+ ],
+ "timeoutSec": 1800
+}

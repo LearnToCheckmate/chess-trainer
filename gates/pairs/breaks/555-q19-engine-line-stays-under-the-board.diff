@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7871,7 +7871,7 @@
+      band under the board keeps the move's sentence; the board stays at 226. His q21 answer A (build__1796689671409-q21-answer): that also
+      fills the mistakes drill's Analysis room, which had no graph to draw and stood empty; and with the eval graph switched off Review
+      CLOSES the room (the slot is off, so it holds 0 and the board's rows start under the top row). */
+-  const _engTop=revHead&&anaMode&&engOn&&!wide;
++  const _engTop=false&&revHead&&anaMode&&engOn&&!wide;
+   const _revSlotOff=revHead&&!_engTop&&!(evalGraph&&review&&review.analysis&&review.analysis.length>1);
+   const _engLineEls=()=>(<>
+             {engOn&&anaMode&&(<div data-ct="rev-engline-label" style={{fontSize:'clamp(12px,2.6vw,12.5px)' /* #553 q23 part 2a (his pick A, 12px minimum): was min 11.5 */,fontWeight:800,letterSpacing:.4,color:'rgba(255,255,255,.55)',lineHeight:1.2,marginBottom:-2}}>Engine's best line</div>)}
