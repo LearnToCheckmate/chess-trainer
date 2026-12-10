@@ -198,10 +198,10 @@ const TOL=0.6, HOLD=250, WIN=900, STEP=50, TICK=60;
 /* #554 B3, batch 15 n26 (jobs/set-up-the-jobs-that-wait-on-his-look-as-preview-gallery-cards-2026-11-30): EXP and AUD leave the queue (the
    orchestrator told him they can wait) and the five cards for the 35 jobs that wait on his look join, in an order that keeps DSK's
    baseline a Review board as before (RVW and LST end on the Opera review): 2 LSN, 3 DRL, 4 PLY, 5 RVW, 6 LST; DSK and SPD renumber. */
-const PINNED_IDS='1 SCR|2 LSN|3 DRL|4 PLY|5 RVW|6 LST|7 DSK|8 SPD|9 PZS|10 BRD|11 RVX|12 HOM|13 BRX|14 KEV|15 LNG|16 DSX';   /* #555 B2 (job 54): + 10 BRD .. 16 DSX, the looks no card held */   /* #555 B2: + 9 PZS (jobs/puzzles-icon-buttons-...-2026-11-18 part 4) */   /* #550 hold-landing (6): his iPad card, every screen the desktop and tablet rule touches */ //   /* #550 item (11): EXP, the plain-words engine reading, joined as card 3 (card 2 since a29) */
-const EXPECTED_N=16;   // #555 B2 (job 54): + BRD RVX HOM BRX KEV LNG DSX
+const PINNED_IDS='1 SCR|2 LSN|3 DRL|4 PLY|5 RVW|6 LST|7 DSK|8 SPD|9 PZS|10 BRD|11 RVX|12 HOM|13 BRX|14 DSX|15 KEV|16 LNG';   /* #555 B2 (job 54): + 10 BRD .. 16 LNG, the looks no card held */   /* #555 B2: + 9 PZS (jobs/puzzles-icon-buttons-...-2026-11-18 part 4) */   /* #550 hold-landing (6): his iPad card, every screen the desktop and tablet rule touches */ //   /* #550 item (11): EXP, the plain-words engine reading, joined as card 3 (card 2 since a29) */
+const EXPECTED_N=16;   // #555 B2 (job 54): + BRD RVX HOM BRX DSX KEV LNG
 /* #555 B2 (job 54), THE WALK SEGMENT: this gate walks cards 1-9 only (ct_walkn, read by chess.jsx _runAll). The seven cards #555 added
-   (10 BRD .. 16 DSX) are walked by gate 996 at 375x761; one gate walking all sixteen would run past the 900 s gates.sh gives a gate (this
+   (10 BRD .. 16 LNG) are walked by gate 996 at 375x761; one gate walking all sixteen would run past the 900 s gates.sh gives a gate (this
    one ran 640-670 s over the nine). The queue pin above still names all sixteen: it reads the gallery, which shows every card. */
 const WALK_SEG={ct_walkn:'9'};
 const WALK_N=(n)=>WALK_SEG.ct_walkn!=null?Math.min(n,+WALK_SEG.ct_walkn):n;

@@ -1,6 +1,6 @@
 'use strict';
 // gates/regress/357-review-start-sheet.js - THE REVIEW START SHEET: REVIEW HERE OR ON THE SERVER (PRO); A SERVER REVIEW'S WAITING SCREEN SAYS THE
-// APP CAN BE CLOSED, ITS STOP STOPS THE SERVER JOB, AND ITS RESULT OPENS AS THE APP'S OWN REVIEW. TC-R555ss0..ss11.
+// APP CAN BE CLOSED, ITS STOP STOPS THE SERVER JOB, AND ITS RESULT OPENS AS THE APP'S OWN REVIEW; A QUICK REVIEW HAS NO SHEET (q34 B). TC-R555ss0..ss12.
 //
 // WHY [#555 B2, jobs/long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22; Kunal's card 71 of 23 Nov
 // 2026, "build-as-shown", and his word of 23 Nov 7:30pm]: the review start sheet offers review here (free, keep the app open, the real time)
@@ -39,10 +39,14 @@ const L=require('../lib');const RV=require('../drive/review');
 const path=require('path');
 const FN=path.join(__dirname,'..','..','functions');
 const GEOS=(process.env.CT_G997SS_GEOS||'kunal761,se').split(',');
+/* #555 B2, his q34 B (12:55pm EST Thu 10 Dec 2026): the start sheet shows only for Deep, Deeper and Deepest; a Quick review starts at once, here.
+   So every seeded game is set to Deep (ct_gdepth, the app's per-game level, keyed as chess.jsx gkey) wherever this gate needs the sheet, the
+   server reviews it hands back are Deep ones (level 1), and ss12 holds the Quick half on a store with no level set (Quick is the default). */
+const GDEPTH=JSON.stringify(Object.fromEntries(Object.values(RV.SEED.ct_acctgames).flat().map(g=>[g.src+':'+(g.date||0)+':'+(g.white||'')+':'+(g.black||''),1])));
 L.run(async()=>{
  // the Corner game's server review, computed once in Node with the app's own engine and grader
- let srv=null;try{const {openEngine}=require(path.join(FN,'sfnode.js'));const RUN=require(path.join(FN,'review-run.js'));const e=await openEngine();srv=await RUN.runReview(e,RV.PGN_CORNER,0);e.quit();}catch(e){L.note('the server review of the Corner game did not run: '+e.message);}
- let srv2=null;const PGN_LI=RV.SEED.ct_acctgames['li:kunalchess'][0].pgn;try{const {openEngine}=require(path.join(FN,'sfnode.js'));const RUN=require(path.join(FN,'review-run.js'));const e=await openEngine();srv2=await RUN.runReview(e,PGN_LI,0);e.quit();}catch(e){L.note('the server review of the Lichess game did not run: '+e.message);}
+ let srv=null;try{const {openEngine}=require(path.join(FN,'sfnode.js'));const RUN=require(path.join(FN,'review-run.js'));const e=await openEngine();srv=await RUN.runReview(e,RV.PGN_CORNER,1);e.quit();}catch(e){L.note('the server review of the Corner game did not run: '+e.message);}
+ let srv2=null;const PGN_LI=RV.SEED.ct_acctgames['li:kunalchess'][0].pgn;try{const {openEngine}=require(path.join(FN,'sfnode.js'));const RUN=require(path.join(FN,'review-run.js'));const e=await openEngine();srv2=await RUN.runReview(e,PGN_LI,1);e.quit();}catch(e){L.note('the server review of the Lichess game did not run: '+e.message);}
  let inApp=null;   /* ss10 fills it: the Lichess game's in-app server start (kunalchess has Black) */
  L.say(!!(srv&&srv.entry&&srv.grades.length===RV.CORNER_PLIES),'TC-R555ss7 PRECONDITION the Corner game reviewed on the server side in Node ('+(srv&&srv.grades.length)+' grades)',srv&&srv.counts);
  // ss0 the switch off
@@ -51,8 +55,14 @@ L.run(async()=>{
   await stubs(b);const n=await rowN(b,/Rapid/);if(n>=0)await tapRow(b,n);await b.settle(900);const r=await rd(b);
   L.say(ok&&n>=0&&!r.sheet&&(r.wait||r.review),'TC-R555ss0 switch off: tapping a game starts its review at once, no start sheet ('+JSON.stringify({sheet:!!r.sheet,wait:!!r.wait,review:!!r.review})+')');
   await b.close();}
+ // ss12 his q34 B: the switch on and the game at Quick (no level set) - no sheet, the review starts at once, here, and nothing goes to the server
+ {const b=await L.launch({geo:'kunal761',name:'g997-quick',store:{ct_pool:'1',ct_srvreview:'1',...RV.SEED}});await b.open();
+  let ok=true;try{await RV.toList(b);}catch(e){ok=false;}
+  await stubs(b);const n=await rowN(b,/Blitz/);if(n>=0)await tapRow(b,n);await b.settle(900);const r=await rd(b);
+  L.say(ok&&n>=0&&!r.sheet&&!!r.wait&&!!r.keepOpen&&r.calls.q.length===0&&r.calls.push===0,'TC-R555ss12 switch on, a Quick review: no start sheet, the review starts at once here ("Keep the app open"), nothing sent to the server ('+JSON.stringify({sheet:!!r.sheet,wait:!!r.wait,q:r.calls.q.length})+'); a Deep one opens the sheet (ss1)');
+  await b.close();}
  for(const geo of GEOS){
-  const b=await L.launch({geo,name:'g997-'+geo,store:{ct_pool:'1',ct_srvreview:'1',...RV.SEED}});await b.open();
+  const b=await L.launch({geo,name:'g997-'+geo,store:{ct_pool:'1',ct_srvreview:'1',...RV.SEED,ct_gdepth:GDEPTH}});await b.open();
   L.note(geo+': bundle stamp '+(await b.stamp()));
   let ok=true;try{await RV.toList(b);}catch(e){ok=false;L.note(geo+': the list did not open: '+e.message);}
   await stubs(b);
@@ -62,7 +72,7 @@ L.run(async()=>{
   // ss1
   await tapRow(b,opera);await b.settle(700);let r=await rd(b);
   L.say(!!r.sheet&&!r.wait&&r.calls.q.length===0&&r.calls.push===0,geo+': TC-R555ss1 tapping a game not yet reviewed opens the start sheet and starts nothing (no waiting screen, '+r.calls.q.length+' server calls, '+r.calls.push+' permission asks)');
-  L.say(!!r.here&&/Review here/.test(r.here.t)&&/Free/.test(r.here.t)&&/about 20 seconds/.test(r.here.t)&&/keep the app open/i.test(r.here.t)&&r.here.h>=44&&r.here.bottom<=r.vh&&r.here.top>=0,geo+': TC-R555ss1 "Review here": free, the Quick level\'s time, keep the app open; '+(r.here&&r.here.h)+' tall, on screen',r.here);
+  L.say(!!r.here&&/Review here/.test(r.here.t)&&/Free/.test(r.here.t)&&/about 1 minute/.test(r.here.t)&&/keep the app open/i.test(r.here.t)&&r.here.h>=44&&r.here.bottom<=r.vh&&r.here.top>=0,geo+': TC-R555ss1 "Review here": free, the Deep level\'s time, keep the app open; '+(r.here&&r.here.h)+' tall, on screen',r.here);
   L.say(!!r.server&&/Review on the server/.test(r.server.t)&&/Pro/.test(r.server.t)&&/close the app/i.test(r.server.t)&&r.server.h>=44&&r.server.bottom<=r.vh,geo+': TC-R555ss1 "Review on the server": Pro, you can close the app; '+(r.server&&r.server.h)+' tall, on screen',r.server);
   // ss2 here
   try{await b.tapCt('srv-here',900);}catch(e){L.note(geo+': no Review here to tap: '+e.message.split('\n')[0]);}r=await rd(b);   /* a missing control is its own red, and the gate carries on */
@@ -84,7 +94,7 @@ L.run(async()=>{
   await tapRow(b,opera);await b.settle(700);r=await rd(b);const pro1=r.server&&/Pro/.test(r.server.t);
   try{await b.tapCt('srv-server',1200);}catch(e){}r=await rd(b);
   const q0=r.calls.q[0]||{};
-  L.say(pro1&&r.calls.push===1&&r.calls.order[0]==='push'&&r.calls.order[1]==='queue'&&r.calls.q.length===1&&/Opera|Bxd7|e4/.test(String(q0.pgn||'').slice(0,4000))&&q0.lv===0&&/vs/.test(String(q0.title||'')),
+  L.say(pro1&&r.calls.push===1&&r.calls.order[0]==='push'&&r.calls.order[1]==='queue'&&r.calls.q.length===1&&/Opera|Bxd7|e4/.test(String(q0.pgn||'').slice(0,4000))&&q0.lv===1&&/vs/.test(String(q0.title||'')),
     geo+': TC-R555ss4 Pro: the notification is asked for first, then the game is queued once with its PGN, level and title ('+JSON.stringify({order:r.calls.order,lv:q0.lv,title:q0.title})+')');
   L.say(!r.sheet&&!!r.wait&&!!r.closeable&&/You can close the app/.test(r.closeable)&&/tell you when your review is ready/i.test(r.closeable)&&!r.keepOpen,geo+': TC-R555ss4 the waiting screen says the app can be closed and that he will be told ("'+r.closeable+'"), not "Keep the app open"');
   await b.page.evaluate(()=>window.__srvCb&&window.__srvCb({status:'running',progress:0.5}));await b.settle(400);r=await rd(b);
@@ -129,11 +139,11 @@ L.run(async()=>{
    await RJ.queue(S,{uid:'gate-uid'},inApp.q||{},'on',()=>1);doc=jobs.get('j')||null;}catch(e){L.note('reviewQueue in Node: '+e.message);}
   const want={...inApp.meta};
   for(const kase of ['other-device','this-device']){
-   const b=await L.launch({geo:'kunal761',name:'g997-url-'+kase,store:{ct_pool:'1',ct_srvreview:'1',...RV.SEED,...(kase==='this-device'?{ct_srvjobs:JSON.stringify([{id:'job-tap',pgn:PGN_LI,meta:want,lv:0}])}:{})}});
+   const b=await L.launch({geo:'kunal761',name:'g997-url-'+kase,store:{ct_pool:'1',ct_srvreview:'1',...RV.SEED,ct_gdepth:GDEPTH,...(kase==='this-device'?{ct_srvjobs:JSON.stringify([{id:'job-tap',pgn:PGN_LI,meta:want,lv:1}])}:{})}});
    await b.page.addInitScript(()=>{let c=null;Object.defineProperty(window,'CTCloud',{configurable:true,get(){return c;},set(v){c=v;try{v._reviewWatch=(id,cb)=>{window.__preWatch=(window.__preWatch||0)+1;(window.__srvCbs=window.__srvCbs||{})[id]=cb;return ()=>{};};}catch(e){}}});});
    await b.open('index.html?review=job-tap');await b.settle(900);const pre=await b.page.evaluate(()=>window.__preWatch||0);await stubs(b);await b.settle(400);
    L.say(pre===0,'kunal761: TC-R555ss11 ('+kase+') the job is not watched before he is signed in - the rules refuse that watch and it is never retried ('+pre+' watches before sign-in)');
-   const jd=kase==='other-device'?{...(doc||{}),status:'done',progress:1,result:{entry:srv2.entry,key:srv2.key,grades:srv2.grades}}:{uid:'gate-uid',pgn:PGN_LI,lv:0,status:'done',progress:1,result:{entry:srv2.entry,key:srv2.key,grades:srv2.grades}};
+   const jd=kase==='other-device'?{...(doc||{}),status:'done',progress:1,result:{entry:srv2.entry,key:srv2.key,grades:srv2.grades}}:{uid:'gate-uid',pgn:PGN_LI,lv:1,status:'done',progress:1,result:{entry:srv2.entry,key:srv2.key,grades:srv2.grades}};
    const watched=await b.page.evaluate((d)=>{const f=window.__srvCbs&&window.__srvCbs['job-tap'];if(f)f(d);return !!f;},jd);
    let got=null;for(let i=0;i<40&&!got;i++){await b.page.waitForTimeout(150);got=await b.page.evaluate(()=>{const v=window.__ctReview;return v&&v.plies&&v.plies.length===10?{path:v.engine&&v.engine.path,meta:v.meta}:null;});}
    await b.settle(500);const after=await b.page.evaluate(()=>({search:location.search,kept:JSON.parse(localStorage.getItem('ct_srvjobs')||'[]').length,review:!!document.querySelector('[data-ct="rev-summary"],[data-ct="strip-row"]')}));

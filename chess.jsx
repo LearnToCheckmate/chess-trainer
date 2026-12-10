@@ -10474,7 +10474,8 @@ function AppMain(){
   useEffect(()=>{if(liveOn&&mode==='analyze'&&!review)liveListRefresh();},[liveOn,mode,!review,ccAccts.join(',')]);
   const pickCcGame=(g,lv)=>{const info=gameInfo(g);setPgnText(g.pgn);const meta={key:gkey(g),userColor:info.userColor,acctId:g.acct?acctId(g.src,g.acct):null,...(lv!=null?{depth:lv}:{})};
     /* #555 B2 (job 51, NOT LIVE): with the server review on, a review not yet run at this level asks first - here, or on the server */
-    if(SRV_REVIEW&&!srvCached(g.pgn,meta)){setSrvErr('');setSrvSheet({pgn:g.pgn,meta,lv:revLevel(lv!=null?lv:gdepthAll()[meta.key])});return;}
+    /* #555 B2, his q34 B (12:55pm EST Thu 10 Dec 2026): the sheet only for Deep, Deeper and Deepest - a Quick review (about 20 s) starts at once, here, with no sheet. Gate 357 TC-R555ss12 */
+    {const _lv=revLevel(lv!=null?lv:gdepthAll()[meta.key]);if(SRV_REVIEW&&_lv>0&&!srvCached(g.pgn,meta)){setSrvErr('');setSrvSheet({pgn:g.pgn,meta,lv:_lv});return;}}
     importGame(g.pgn,meta);};
   /* #555 B2 (job 51): is this game's review already in the cache at the level asked for or deeper (importGame's own test, so a review that
      opens at once never asks)? A game that cannot be read answers true, so importGame says why as it always has. */
@@ -13210,8 +13211,9 @@ function AppMain(){
      result card gone at checkmate 354, and sideways the row's Previous and Next move with Auto-play in the ... sheet (q30 A)); HOM (Home at full size
      spread to the tab bar n29/n71, the Review list's account chips AUD-R11, the game cards' brilliant marks n27 and a game in progress with its depth
      button n81, the tab labels at the largest text sizes (q32 B), the Puzzles road's readable locked ranks 338); BRX (his own brilliant cards, his
-     taps: the !! on a solved card n100, its line played out n114, playing on n120); KEV (the Kevitsch game against chess.com, n53); LNG (his game
-     that stalled at move 68 of 103, run to the end, n113); DSX (the rest of his desktop look, DSK-03..12, that card 7 does not walk). A card step
+     taps: the !! on a solved card n100, its line played out n114, playing on n120); DSX (the rest of his desktop look, DSK-03..12, that card 7 does
+     not walk); KEV (the Kevitsch game against chess.com, n53); LNG (his game that stalled at move 68 of 103, run to the end, n113) - LNG LAST, so
+     its long review runs on after Play all ends rather than under the next card. A card step
      that reaches for something his phone does not have (no drill cards, the game not in his list) does nothing, so the card still runs to its end.
      The navigation symbols of card 70's set (n56) are named in BRD-1 and RVX's sideways step rather than given a card of their own.
      Gates 15 and 249 walk cards 1-9 and gate 996 walks these (the ct_walkfrom seam in _runAll); gate 15's PINNED_IDS lists all of them. */
@@ -13260,20 +13262,7 @@ function AppMain(){
     {at:34000,id:'BRX-4',l:'Now play on with a weak move: it is named with why, marked ??, and the curled arrow takes you back'},
     {at:50000,id:'BRX-5',l:'End of card'},
    ], h:53000},
-  {id:"KEV",c:"Your game against Kevitsch: our review beside chess.com's",l:"14 · KEV · Your game against Kevitsch: our review beside chess.com's", n:"Use your own phone with your games in it (chess.com game 184179360928, 21 Sep). Press play and screen-record. It opens that game from your Review list and reviews it, then shows the summary: both players' grade rows and accuracies. chess.com's own review gave 58.8 for you and 47.5 for Kevitsch. If the game is not in your list, fetch your chess.com games first. Then upload it in the Claude chat.",
-   r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const g=(ccGamesRef.current||[]).find(x=>/184179360928/.test(x.pgn||''));if(g)pickCcGame(g);},900);},
-   steps:[
-    {at:1500,id:'KEV-1',l:'Your game against Kevitsch opens from your list and is analysed'},
-    {at:55000,id:'KEV-2',l:'The summary: both players\' grade rows and accuracies, beside chess.com\'s 58.8 and 47.5'},
-    {at:68000,id:'KEV-3',l:'End of card'},
-   ], h:71000},
-  {id:"LNG",c:"Your game that stalled at move 68: its review runs to the end",l:"15 · LNG · Your game that stalled at move 68 of 103: its review runs to the end", n:"Use your own phone with your games in it (chess.com game 174055211202, your daily game of July to September). Press play and screen-record. It opens that game from your Review list; watch the waiting line count past move 68 of 103, and keep recording until the summary shows - it can take a few minutes. The card's bar goes after about a minute and the review keeps going; when Play all ends and the gallery comes back, close it with the X to watch the review finish. If the game is not in your list, fetch your chess.com games first. Then upload it in the Claude chat.",
-   r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const g=(ccGamesRef.current||[]).find(x=>/174055211202/.test(x.pgn||''));if(g)pickCcGame(g);},900);},
-   steps:[
-    {at:1500,id:'LNG-1',l:'Your 103-move game opens from your list: the waiting line counts the moves'},
-    {at:50000,id:'LNG-2',l:'Keep recording past move 68 of 103 until the summary shows. End of card'},
-   ], h:53000},
-  {id:"DSX",c:"Your computer, part two: the screens card 7 does not walk",l:"16 · DSX · Your computer in its full window, part two: the Review list, the More sheet, the openings, Play setup and a lesson's practice", n:"Open this page on your computer in its full window, about 1920 by 1080, press play and screen-record, then again at about 1440 by 900. It shows the Review list, the openings list, a lesson's practice, Play setup, and last a reviewed game with its More sheet (that one takes about 45 seconds, quicker if card 7 just reviewed it). Look for: one centered group, the board as tall as the window allows, nothing scrolling and nothing running over the edge. Then upload it in the Claude chat.",
+  {id:"DSX",c:"Your computer, part two: the screens card 7 does not walk",l:"14 · DSX · Your computer in its full window, part two: the Review list, the More sheet, the openings, Play setup and a lesson's practice", n:"Open this page on your computer in its full window, about 1920 by 1080, press play and screen-record, then again at about 1440 by 900. It shows the Review list, the openings list, a lesson's practice, Play setup, and last a reviewed game with its More sheet (that one takes about 45 seconds, quicker if card 7 just reviewed it). Look for: one centered group, the board as tall as the window allows, nothing scrolling and nothing running over the edge. Then upload it in the Claude chat.",
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');setReview(null);},
    steps:[
     {at:1500,id:'DSX-1',l:'The Review list: one centered column, nothing over the edge'},
@@ -13284,6 +13273,19 @@ function AppMain(){
     {at:82000,id:'DSX-6',l:'Its More sheet: every row on screen, nothing scrolling',fn:()=>{setReviewView('moves');setPly(19);setTimeout(()=>setRevMore(true),600);}},
     {at:90000,id:'DSX-7',l:'End of card',fn:()=>setRevMore(false)},
    ], h:93000},
+  {id:"KEV",c:"Your game against Kevitsch: our review beside chess.com's",l:"15 · KEV · Your game against Kevitsch: our review beside chess.com's", n:"Use your own phone with your games in it (chess.com game 184179360928, 21 Sep). Press play and screen-record. It opens that game from your Review list and reviews it, then shows the summary: both players' grade rows and accuracies. chess.com's own review gave 58.8 for you and 47.5 for Kevitsch. If the game is not in your list, fetch your chess.com games first. Then upload it in the Claude chat.",
+   r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const g=(ccGamesRef.current||[]).find(x=>/184179360928/.test(x.pgn||''));if(g)pickCcGame(g);},900);},
+   steps:[
+    {at:1500,id:'KEV-1',l:'Your game against Kevitsch opens from your list and is analysed'},
+    {at:55000,id:'KEV-2',l:'The summary: both players\' grade rows and accuracies, beside chess.com\'s 58.8 and 47.5'},
+    {at:68000,id:'KEV-3',l:'End of card'},
+   ], h:71000},
+  {id:"LNG",c:"Your game that stalled at move 68: its review runs to the end",l:"16 · LNG · Your game that stalled at move 68 of 103: its review runs to the end", n:"Use your own phone with your games in it (chess.com game 174055211202, your daily game of July to September). Press play and screen-record. It opens that game from your Review list; watch the waiting line count past move 68 of 103, and keep recording until the summary shows - it can take a few minutes. The card's bar goes after about a minute and the review keeps going; when Play all ends and the gallery comes back, close it with the X to watch the review finish. If the game is not in your list, fetch your chess.com games first. Then upload it in the Claude chat.",
+   r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const g=(ccGamesRef.current||[]).find(x=>/174055211202/.test(x.pgn||''));if(g)pickCcGame(g);},900);},
+   steps:[
+    {at:1500,id:'LNG-1',l:'Your 103-move game opens from your list: the waiting line counts the moves'},
+    {at:50000,id:'LNG-2',l:'Keep recording past move 68 of 103 until the summary shows. End of card'},
+   ], h:53000},
         ];
         /* THE ASK-QUEUE SEAM [#547, item (51); jobs/the-gallery-ask-queue-has-no-coverage-for-being-empty-which-is-its-
            success-condition-2026-10-01]. localStorage ct_scmax=<n> truncates SC to its first n cards at render, so a gate can

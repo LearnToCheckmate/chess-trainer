@@ -38,6 +38,7 @@
 // CONTROL-RECORD: 29953417 2026-12-10 total=31 red=4 scope=full how=(run at 88913f60) #555 B2 job 51, from the grading machine (break no-pro-check): reviewjob.js isPro answers yes for anyone - TC-R555sr4's not-Pro, nothing-queued, three-Pro-queued and picks-up-its-job lines red
 // CONTROL-RECORD: 29953417 2026-12-10 total=31 red=3 scope=full how=(run at 88913f60) #555 B2 job 51, from the grading machine (break a-stop-does-not-stop): runLeg ignores a stop - TC-R555sr6's stop-after-two-groups, resume and searched-only-what-was-not-kept lines red. The tree before job 51 (b214310e's chess.jsx as CT_SRC) cannot run it at all: gen-review-core throws 'chess.jsx declares none of REV_DCAP ...'
 // CONTROL-RECORD: da9f5a28 2026-12-10 total=32 red=1 scope=full how=(run on the working tree that became da9f5a28) #555 B2 job 51 left item 1, THE TREE BEFORE on the server side: d5997346's functions/reviewjob.js (no meta kept on the job) - TC-R555sr9 red, every other line green
+// CONTROL-RECORD: 1c97c2dd 2026-12-10 total=35 red=3 scope=full how=#555 B2 (job 51, his q33 A and q35 A), THE TREE BEFORE on the server side: 03479606's functions/reviewjob.js (no Deepest counter, no expireAt) - TC-R555sr10 (the fourth Deepest queued, day count 5) and both TC-R555sr11 lines red; 1c97c2dd's reviewjob.js reads 35 pass, 0 fail
 const L=require('../lib');
 const fs=require('fs'),path=require('path'),Module=require('module');
 const FN=path.join(__dirname,'..','..','functions');

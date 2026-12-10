@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: the one launch passes ct_pool '3'; nothing here reads an engine number.
 // gates/regress/996-gallery-new-look-cards-walk-to-their-end.js (placeholder number; the lead numbers it) - THE SEVEN GALLERY CARDS #555 ADDED
-// (10 BRD .. 16 DSX) PLAY EVERY CHECK, CAPTIONED, OVER THE SCREEN EACH CHECK NAMES, AND PLAY ALL WALKS THEM TO RECORDING COMPLETE. TC-GL-030..034.
+// (10 BRD .. 16 LNG) PLAY EVERY CHECK, CAPTIONED, OVER THE SCREEN EACH CHECK NAMES, AND PLAY ALL WALKS THEM TO RECORDING COMPLETE. TC-GL-030..034.
 //
 // WHY [#555 B2; jobs/preview-gallery-cards-for-every-look-batch-15-left-waiting-on-him-2026-12-04 (job 54) and jobs/load-the-550-phone-checks-into-
 // the-preview-gallery-2026-11-16 (job 10)]: his rule of 16 Nov 2026 - anything he needs to check is set up in the Preview gallery first, so all he
@@ -65,15 +65,6 @@ const CARDS=[
   {id:'BRX-4',w:/^Now play on with a weak move: it is named with why, marked \?\?/},
   {id:'BRX-5',w:/^End of card$/,end:true},
  ]},
- {id:'KEV',steps:[
-  {id:'KEV-1',w:/^Your game against Kevitsch opens from your list and is analysed$/,chk:`(()=>{const r=document.getElementById('root');return !!window.__ctReview||/Kevitsch/.test((r&&r.innerText)||'');})()`},
-  {id:'KEV-2',w:/^The summary: both players' grade rows and accuracies, beside chess\.com's 58\.8 and 47\.5$/,chk:`(()=>{const s=document.querySelector('[data-ct="rev-summary"]');return !!s&&/Kevitsch/.test(s.innerText||'');})()`},
-  {id:'KEV-3',w:/^End of card$/,end:true},
- ]},
- {id:'LNG',steps:[
-  {id:'LNG-1',w:/^Your 103-move game opens from your list: the waiting line counts the moves$/,chk:txt('/of 103/')},
-  {id:'LNG-2',w:/^Keep recording past move 68 of 103 until the summary shows\. End of card$/,end:true},
- ]},
  {id:'DSX',steps:[
   {id:'DSX-1',w:/^The Review list: one centered column/,chk:q('[data-ct="games-section"]')},
   {id:'DSX-2',w:/^Discover, the openings list: one centered group$/,chk:txt('/Opening/')},
@@ -82,6 +73,15 @@ const CARDS=[
   {id:'DSX-5',w:/^A reviewed game \(about 45 seconds the first time\)/,chk:txt('/analy[sz]|engine|Loading|Opera|Morphy/i')},
   {id:'DSX-6',w:/^Its More sheet: every row on screen, nothing scrolling$/,chk:q('[data-ct="rev-sheet"]')},
   {id:'DSX-7',w:/^End of card$/,end:true},
+ ]},
+ {id:'KEV',steps:[
+  {id:'KEV-1',w:/^Your game against Kevitsch opens from your list and is analysed$/,chk:`(()=>{const r=document.getElementById('root');return !!window.__ctReview||/Kevitsch/.test((r&&r.innerText)||'');})()`},
+  {id:'KEV-2',w:/^The summary: both players' grade rows and accuracies, beside chess\.com's 58\.8 and 47\.5$/,chk:`(()=>{const s=document.querySelector('[data-ct="rev-summary"]');return !!s&&/Kevitsch/.test(s.innerText||'');})()`},
+  {id:'KEV-3',w:/^End of card$/,end:true},
+ ]},
+ {id:'LNG',steps:[
+  {id:'LNG-1',w:/^Your 103-move game opens from your list: the waiting line counts the moves$/,chk:txt('/of 103/')},
+  {id:'LNG-2',w:/^Keep recording past move 68 of 103 until the summary shows\. End of card$/,end:true},
  ]},
 ];
 // gate 250's drill seed: black king e8, a white queen on rank 2, the answer is the queen up its file
