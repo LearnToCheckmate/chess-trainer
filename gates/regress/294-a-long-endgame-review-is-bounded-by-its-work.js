@@ -46,6 +46,12 @@ const CEIL_TOTAL=240000000,CEIL_ONE=81000000,HASH_MB=64;
 // 6214bd89c26a), all 126 to depth 16, the 104 costing 214,479,660 nodes (exactly the job's baseline) and the 22 costing 8,821,095 (the largest 1,113,227), total 223,300,755 in two runs against the 240 M bound and
 // the costliest still 72,165,063 against 81 M. Pinned exactly as measured, never wider: a 23rd search or a 105th position search is red.
 const THREATS=22;
+// #555 (job 2, his q7 (b), 922deeab): the review ALSO searches the position after each Mistake/Blunder card's best move once more,
+// FX_D2=4 plies deeper (d2U, depth 16+4=20), so a card names a win only when both depths agree. This game has exactly one such card,
+// so one more search at depth 20. Measured at #555 on the head's trial (bundle 6dc54563add1, two runs identical): 127 = 104 + 22 + 1,
+// the 22 threats and the 104 positions at depth 16 and the one d2U at depth 20; the 23 after the positions cost 10,120,353 nodes.
+// Pinned exactly, never wider: a second depth-20 search or a 23rd threat is red.
+const DEEPER=1;
 const E=require('../engine-extract');
 const PGN=fs.readFileSync(path.join(__dirname,'..','fixtures','kunal','kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(s=>s.trim()).find(g=>/174055211202/.test(g));
 const wrap=()=>{const RW=window.Worker;const S={searches:[],hashSet:[],other:[]};window.__g294=S;
@@ -73,7 +79,7 @@ L.run(async()=>{
   L.note('WALL TIME (reported, not asserted): '+secs.toFixed(1)+' s to the summary; load '+load0+' at the start, '+load1+' at the end. Measured 167.6 and 181.9 s at 64 MB, 338.7 s at 16 MB, at load 2-3.');
   {const _p=ss.slice(0,104),_t=ss.slice(104);L.note('the first 104 searches (positions): '+_p.filter(x=>GAMEPOS.has(pkey(x))).length+' on a game position, nodes '+_p.reduce((a,x)=>a+x.nodes,0)+'; after them (the threat pass): '+_t.length+', depths '+[...new Set(_t.map(x=>x.depth))].join('/')+', nodes '+_t.reduce((a,x)=>a+x.nodes,0)+', largest '+Math.max(0,..._t.map(x=>x.nodes)));}
   for(const x of top.slice(0,3))L.note('costliest: '+x.nodes+' nodes, '+x.ms+' ms, hashfull '+x.hashfull+', depth '+x.depth+' - '+x.pos);
-  L.say(!err&&!!rv&&rv.plies.length===103&&!!rv.engine&&rv.engine.path==='pool'&&ss.length===104+THREATS&&deep===104+THREATS,'TC-R535a DENOMINATOR the review reached its summary on the pool path with 103 plies, and the wrapper saw '+ss.length+' searches (104 positions and the '+THREATS+' threat searches after each slip\'s reply, #555), '+deep+' of them to depth 16',{err,plies:rv&&rv.plies.length,path:rv&&rv.engine&&rv.engine.path,searches:ss.length,deep});
+  L.say(!err&&!!rv&&rv.plies.length===103&&!!rv.engine&&rv.engine.path==='pool'&&ss.length===104+THREATS+DEEPER&&deep===104+THREATS+DEEPER&&ss.filter(x=>x.depth===20).length===DEEPER,'TC-R535a DENOMINATOR the review reached its summary on the pool path with 103 plies, and the wrapper saw '+ss.length+' searches (104 positions and the '+THREATS+' threat searches after each slip\'s reply, #555, and '+DEEPER+' d2U search 4 plies deeper after the Mistake/Blunder card\'s best move, #555 job 2), '+deep+' of them to depth 16 or more, '+ss.filter(x=>x.depth===20).length+' at depth 20',{err,plies:rv&&rv.plies.length,path:rv&&rv.engine&&rv.engine.path,searches:ss.length,deep});
   const hs=[...new Set(((S&&S.hashSet)||[]).map(s=>+s.replace(/\D+/g,'')))];
   const ws=((S&&S.other)||[]);const gr=ws.filter(x=>x.grader),br=ws.filter(x=>!x.grader);
   L.say(noReview0&&gr.length>0&&gr.some(x=>x.hash.length>0),'TC-R535b DENOMINATOR no review was in state at the import\'s tap (window.__ctReview null: '+noReview0+'), and the wrapper saw the review\'s grading workers (made before the review existed): '+gr.length+', '+gr.filter(x=>x.hash.length).length+' of them sent a Hash',{noReview0,graders:gr.map(x=>({hash:x.hash,searches:x.searches}))});
