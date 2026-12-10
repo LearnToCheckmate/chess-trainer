@@ -1,7 +1,7 @@
 {
  "job": "long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22",
- "about": "#555 B2, job 51 (NOT LIVE): the server review's two Firestore collections - reviewJobs readable only by its owner and never written by a client (only the functions, with admin rights), pushTokens the owner's alone in the shape the app writes. Graded by gate 998-server-review-rules, A STATIC CHECK of firestore.rules' text (no Firestore emulator in the build container). NOT covered: how Firestore evaluates the rules (the emulator cases in rules-test/firestore.rules.test.js, not run), a real deploy.",
- "gate": "gates/regress/998-server-review-rules.js",
+ "about": "#555 B2, job 51 (NOT LIVE): the server review's two Firestore collections - reviewJobs readable only by its owner and never written by a client (only the functions, with admin rights), pushTokens the owner's alone in the shape the app writes. Graded by gate 358-server-review-rules, A STATIC CHECK of firestore.rules' text (no Firestore emulator in the build container). NOT covered: how Firestore evaluates the rules (the emulator cases in rules-test/firestore.rules.test.js, not run), a real deploy.",
+ "gate": "gates/regress/358-server-review-rules.js",
  "checks": [
   "TC-R555fr"
  ],

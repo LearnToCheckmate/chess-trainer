@@ -210,3 +210,4 @@
 284	282	raise	2026-12-10	555	build__1796689671409	seat B2 placeholders 990 and 991 numbered 350 (job 34) and 351 (job 38 step 2)	-	f48c9c2f1c74
 288	284	raise	2026-12-10	555	build__1796689671409	seat B2 placeholders 990-993 numbered 352-355 (job 4 Review half; filed landscape jobs)	-	5a422fbcf738
 290	288	raise	2026-12-10	555	build__1796689671409	seat B2 placeholders 996 and 997 numbered 356 (server review, node) and 357 (review start sheet); job 51	-	49bc032599fd
+291	290	raise	2026-12-10	555	build__1796689671409	seat B2 placeholder 998 numbered 358 (job 51, firestore.rules static check)	-	59edf2d784d2

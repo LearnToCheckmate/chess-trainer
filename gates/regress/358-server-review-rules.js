@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/998-server-review-rules.js - THE SERVER REVIEW'S TWO FIRESTORE COLLECTIONS: A PLAYER MAY ONLY READ HIS OWN REVIEW JOBS AND
+// gates/regress/358-server-review-rules.js - THE SERVER REVIEW'S TWO FIRESTORE COLLECTIONS: A PLAYER MAY ONLY READ HIS OWN REVIEW JOBS AND
 // NEVER WRITE ONE; HIS PUSH TOKENS ARE HIS ALONE, IN THE SHAPE THE APP WRITES. TC-R555fr1..fr4. A STATIC CHECK OF THE RULES TEXT, NOT AN
 // EMULATOR TEST.
 //
@@ -64,4 +64,4 @@ L.run(async()=>{
   const pt=(ih.match(/const ref=doc\(db,'pushTokens',u\.uid\);[^\n]*\n[^\n]*/)||[''])[0];
   L.say(/setDoc\(ref,\{tokens:\[tok\]\.concat\(t\)\.slice\(0,10\),at:Date\.now\(\)\}\)/.test(pt),'TC-R555fr4 the app\'s pushTokens write is {tokens, at} under the signed-in user\'s own uid with the list cut to 10, inside the rule ("'+pt.replace(/\s+/g,' ').slice(0,200)+'")');
   L.say(/collection\("reviewJobs"\)/.test(fi)&&/require\("firebase-admin/.test(fi),'TC-R555fr4 the functions write jobs through the admin Firestore (functions/index.js names collection("reviewJobs") and loads firebase-admin), which the rules do not bind');}
-},'998-server-review-rules');
+},'358-server-review-rules');
