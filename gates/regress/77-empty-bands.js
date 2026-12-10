@@ -52,6 +52,10 @@ const L=require('../lib');
 const HM=require('../drive/home');
 const PZ=require('../drive/puzzles');
 const R=require('../drive/review');
+// ONE ANALYSIS OF THE REFERENCE GAME [#555 B2, jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18, part 2]: each review
+// state imports and analyses the Opera Game in its own launch; this gate reads the screens' layout, not the analysis, so it takes drive/review's
+// shared analysis (the app's own cache path, the one a player takes on reopening a game). Every state and every assertion is unchanged.
+R.shareAnalysis();
 
 const INK=()=>{
   const vh=innerHeight, vw=innerWidth, iv=[];
