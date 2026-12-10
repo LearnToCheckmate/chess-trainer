@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/990-free-defender-relook.js - THE TWO BISHOPS FREE-DEFENDER VERDICT LOOKS AGAIN BEFORE IT SAYS TRY AGAIN.
+// gates/regress/349-free-defender-relook.js - THE TWO BISHOPS FREE-DEFENDER VERDICT LOOKS AGAIN BEFORE IT SAYS TRY AGAIN.
 // TC-FD990a..g. (Placeholder number: the run assigns the gate's number.) Node only, no browser: about two minutes.
 //
 // WHY [#555 B2; jobs/a-node-level-verdict-flow-test-for-the-free-defender-trial-2026-12-10, for jobs/the-two-bishops-free-defender-
@@ -38,7 +38,7 @@ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getIte
 const E=require('../engine-extract');
 const ROOT=path.join(__dirname,'..','..');
 const SRC_PATH=E.SRC_PATH;const src=fs.readFileSync(SRC_PATH,'utf8');
-console.log('990-free-defender-relook: MEASURING chess.jsx '+SRC_PATH+' md5 '+E.SOURCE_MD5);
+console.log('349-free-defender-relook: MEASURING chess.jsx '+SRC_PATH+' md5 '+E.SOURCE_MD5);
 // the declarations, read by top-level block as gates/engine-extract.js and gate 84 do
 const lines=src.split('\n'),starts=[];for(let i=0;i<lines.length;i++)if(/^(async\s+function|function|const|let|var)\s/.test(lines[i]))starts.push(i);
 const blk={};for(let s=0;s<starts.length;s++){const m=/^(?:async\s+function|function|const|let|var)\s+([A-Za-z_$][\w$]*)/.exec(lines[starts[s]]);if(m&&!blk[m[1]])blk[m[1]]=lines.slice(starts[s],s+1<starts.length?starts[s+1]:lines.length).join('\n');}
@@ -131,4 +131,4 @@ L.run(async()=>{
   L.say(!PRE&&X.FREE_RELOOK_MS>=1500&&X.FREE_RELOOK_MS<=2500,'TC-FD990g the second look is about 2 seconds: FREE_RELOOK_MS '+X.FREE_RELOOK_MS);
   const fm=(/const freeMove=\(g,mv\)=>\{[\s\S]*?\n  \};/.exec(src)||[''])[0];
   L.say(fm.length>0&&/freeJudge\(F\.K,/.test(fm)&&!/freeNetVerdict\(F\.K,pv/.test(fm),'TC-FD990g freeMove judges through freeJudge (its body is '+fm.length+' chars)');
-},'990-free-defender-relook');
+},'349-free-defender-relook');
