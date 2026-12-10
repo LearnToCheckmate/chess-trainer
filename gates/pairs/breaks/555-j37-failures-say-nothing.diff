@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 226509c2..d026cbae 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5146,5 +5146,5 @@ function askStoreAdd(st,k,item){const o=(st&&typeof st==='object'&&!Array.isArra
+ /* what the sheet says when the question does not come back answered: no message tells a player about the server setup (#550 TXT-13); a
+    sentence the function wrote (the daily limit, a question too short) is shown as it is, as the scan does since #554 */
+-function askErrText(e){const m=e&&e.message,c=String((e&&e.code)||'');
++function askErrText(e){return 'The answer did not come. Try again in a moment.';const m=e&&e.message,c=String((e&&e.code)||'');
+   if(/unauthenticated/i.test(c)||m==='unauthenticated')return 'Sign in first to ask a question.';
+   if(m==='cloud-not-ready'||/not-found|unimplemented/i.test(c)||/not.?found/i.test(String(m||'')))return 'Ask why is not available yet.';

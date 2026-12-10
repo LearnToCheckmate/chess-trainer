@@ -92,8 +92,9 @@ L.run(async()=>{
    const ask=async(q)=>{await b.page.fill('[data-ct="ask-input"]',q);await b.tapCt('ask-send',200);for(let i=0;i<30;i++){await b.settle(150);const x=await rd();if(!x.msg&&x.as.length&&x.as[x.as.length-1].includes(q.split('').reverse().join('')))return x;if(x.msg)return x;}return rd();};
    const x1=await ask('Why is Nxb5 good here?');
    const c1=x1.calls[0]||{};
-   L.say(x1.calls.length===1&&c1.question==='Why is Nxb5 good here?'&&/^[pnbrqkPNBRQK1-8\/]+ [wb] /.test(c1.fen||'')&&/Nxb5/.test(c1.move||'')&&Array.isArray(c1.history)&&c1.history.length===0&&/e4/.test(c1.pgn||''),
-     geo+': TC-R555aw7 the first question is sent with the position, the move ('+c1.move+'), the game and no history',{fen:c1.fen,move:c1.move,grade:c1.grade,best:c1.best,hist:c1.history&&c1.history.length});
+   const want=await b.page.evaluate(()=>{const r=window.__ctReview;return r&&r.plies&&r.plies[9]?r.plies[9].san:null;});
+   L.say(x1.calls.length===1&&c1.question==='Why is Nxb5 good here?'&&/^[pnbrqkPNBRQK1-8\/]+ [wb] /.test(c1.fen||'')&&!!want&&(c1.move||'').endsWith(' '+want)&&Array.isArray(c1.history)&&c1.history.length===0&&/e4/.test(c1.pgn||''),
+     geo+': TC-R555aw7 the first question is sent with the position, the move on the board ('+c1.move+', ply 10 is '+want+'), the game and no history',{fen:c1.fen,move:c1.move,grade:c1.grade,best:c1.best,hist:c1.history&&c1.history.length});
    const x2=await ask('And what if Black takes back?');const c2=x2.calls[1]||{};
    L.say(x2.calls.length===2&&Array.isArray(c2.history)&&c2.history.length===1&&c2.history[0].q==='Why is Nxb5 good here?'&&/^Answer 1/.test(c2.history[0].a||''),geo+': TC-R555aw7 the second is sent with the first question and its answer as history',c2.history);
    L.say(x2.qs.length===2&&/Why is Nxb5 good here\?/.test(x2.qs[0])&&/what if Black takes back/.test(x2.qs[1])&&/^Answer 1/.test(x2.as[0])&&/^Answer 2/.test(x2.as[1])&&!x2.empty,geo+': TC-R555aw7 both questions and answers are listed in order',{qs:x2.qs,as:x2.as});
