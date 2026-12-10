@@ -23,7 +23,7 @@
 //             one with more tiers cleared (the old Italian Game / 4 over the new Sicilian Dragon / 3).
 //  TC-R555dt6 ONE PATH WRITTEN: across all five devices no save carries a top-level learnprog, elo, coachtargets or coachtier.
 //  TC-R555dt7 the old copy's 800 default is not taken as a choice (strength stays 800 with no stamp sent for it from the old copy).
-// CONTROL-RECORD: 986b0218 2026-12-10 total=16 red=3 scope=trial:89ed87fec6b3 how=(run at 986b0218) #555 B2 job 97 SYN-10, THE TREE BEFORE (f493fe7a's bundle): dt4b red (the stamped ctProgress strength 1300 lost to the old top-level 1100 - device and backup both 1100), dt4c red (the stamped plan Sicilian Dragon / 3 lost to the old Italian Game / 1), dt6 red (20 of 26 saves carried a top-level learnprog/elo/coachtargets/coachtier); on bf2c2c10694b 16/0
+// CONTROL-RECORD: 49f31abe 2026-12-10 total=16 red=3 scope=trial:89ed87fec6b3 how=(run at 986b0218) (run at 986b0218) #555 B2 job 97 SYN-10, THE TREE BEFORE (f493fe7a's bundle): dt4b red (the stamped ctProgress strength 1300 lost to the old top-level 1100 - device and backup both 1100), dt4c red (the stamped plan Sicilian Dragon / 3 lost to the old Italian Game / 1), dt6 red (20 of 26 saves carried a top-level learnprog/elo/coachtargets/coachtier); on bf2c2c10694b 16/0
 const L=require('../lib');
 const J=(s)=>{try{return typeof s==='string'?JSON.parse(s):s;}catch(e){return null;}};
 const signIn=(b,doc)=>b.page.evaluate((doc)=>{const C=window.CTCloud;window.__saved=[];C._load=()=>Promise.resolve(doc?JSON.parse(JSON.stringify(doc)):null);

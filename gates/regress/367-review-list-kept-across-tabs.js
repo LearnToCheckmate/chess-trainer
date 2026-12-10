@@ -25,7 +25,7 @@
 //  TC-R555kl8 leaving costs no more than it did: at 4x CPU the Puzzles roadmap paints with no game row within LEAVE_MS (150) of the tab tap.
 //             MEASURED: the kept list 65-73 ms (3 runs), the tree before 74-85 ms (2 runs). A first draft built the hidden list's rows on every
 //             render (memo skipped the reconciling, not the building) and set state in effects on the way out: 117-133 ms.
-// CONTROL-RECORD: c4a7920c 2026-12-10 total=9 red=3 scope=trial:bf2c2c10694b how=(run at c4a7920c) #555 B2 job 86 SPD-06 second half, THE TREE BEFORE (986b0218's bundle, the list unmounted on a tab switch): kl3 red (0 rows kept on Puzzles), kl4 red (left at 6033, back at 5058 - clamped), kl5 red (first frame 101 ms with 40 rows at 5058, all 200 never at the place); on 957c83e83eb6 9/0
+// CONTROL-RECORD: 49f31abe 2026-12-10 total=9 red=3 scope=trial:bf2c2c10694b how=(run at c4a7920c) (run at c4a7920c) #555 B2 job 86 SPD-06 second half, THE TREE BEFORE (986b0218's bundle, the list unmounted on a tab switch): kl3 red (0 rows kept on Puzzles), kl4 red (left at 6033, back at 5058 - clamped), kl5 red (first frame 101 ms with 40 rows at 5058, all 200 never at the place); on 957c83e83eb6 9/0
 const L=require('../lib');
 const LEAVE_MS=150,BACK_MS=250;
 const PGN='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2025.10.01"]\n[White "Kunal2023"]\n[Black "Opp"]\n[Result "1-0"]\n[TimeControl "180"]\n\n1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0';
