@@ -196,3 +196,38 @@ test('feedback: create only, own uid, the app\'s shape', async () => {
   await assertFails(updateDoc(doc(as('u-a'), 'feedback/u-a-9-abc'), {note: 'changed'}));
   await assertFails(deleteDoc(doc(as('u-a'), 'feedback/u-a-9-abc')));
 });
+
+// ── reviewJobs (#555 B2, job 51; NOT LIVE): only the Cloud Functions write a job (admin rights); the owner may read his own, nobody else
+// may read one, and no client may create, change or delete one. Written, not run here (no emulator); gate 998 checks the rules TEXT.
+test('reviewJobs: owner reads only, no client writes', async () => {
+  const job = {uid: 'u-a', pgn: '1. e4 e5', lv: 0, key: 'k', title: 'Game vs B', meta: {userColor: 'w', acctId: null, key: null},
+    status: 'queued', progress: 0, part: {}, leg: 0, createdAt: 1, updatedAt: 1};
+  await seed((db) => setDoc(doc(db, 'reviewJobs/j1'), job));
+  await assertSucceeds(getDoc(doc(as('u-a'), 'reviewJobs/j1')));
+  await assertFails(getDoc(doc(as('u-b'), 'reviewJobs/j1')));                                                 // another player
+  await assertFails(getDoc(doc(as(null), 'reviewJobs/j1')));                                                  // signed out
+  await assertSucceeds(getDocs(query(collection(as('u-a'), 'reviewJobs'), where('uid', '==', 'u-a'))));        // his own, by query
+  await assertFails(getDocs(collection(as('u-a'), 'reviewJobs')));                                           // everyone's
+  await assertFails(setDoc(doc(as('u-a'), 'reviewJobs/j2'), job));                                            // a free review past the checks
+  await assertFails(addDoc(collection(as('u-a'), 'reviewJobs'), job));
+  await assertFails(updateDoc(doc(as('u-a'), 'reviewJobs/j1'), {status: 'done', result: {entry: {}}}));      // a forged result
+  await assertFails(updateDoc(doc(as('u-a'), 'reviewJobs/j1'), {status: 'stopped'}));                         // stopping is reviewStop's
+  await assertFails(deleteDoc(doc(as('u-a'), 'reviewJobs/j1')));
+});
+
+// ── pushTokens (#555 B2, job 51): the owner's own document only, in the shape index.html writes ({tokens, at}, at most 10 tokens).
+// Written, not run here (no emulator); gate 998 checks the rules TEXT.
+test('pushTokens: owner only, the app\'s shape', async () => {
+  const ok = {tokens: ['t1', 't2'], at: 1};
+  await assertSucceeds(setDoc(doc(as('u-a'), 'pushTokens/u-a'), ok));
+  await assertSucceeds(getDoc(doc(as('u-a'), 'pushTokens/u-a')));
+  await assertFails(getDoc(doc(as('u-b'), 'pushTokens/u-a')));                                                // another player reads
+  await assertFails(setDoc(doc(as('u-b'), 'pushTokens/u-a'), ok));                                            // or replaces them
+  await assertFails(setDoc(doc(as(null), 'pushTokens/u-a'), ok));
+  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), Object.assign({}, ok, {extra: 1})));            // a key the app never sends
+  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), {tokens: 't1', at: 1}));                         // not a list
+  await assertFails(setDoc(doc(as('u-a'), 'pushTokens/u-a'), {tokens: Array.from({length: 11}, (_, i) => 't' + i), at: 1}));   // 11
+  await assertFails(getDocs(collection(as('u-a'), 'pushTokens')));                                           // nobody lists them
+  await assertFails(deleteDoc(doc(as('u-b'), 'pushTokens/u-a')));
+  await assertSucceeds(deleteDoc(doc(as('u-a'), 'pushTokens/u-a')));
+});
