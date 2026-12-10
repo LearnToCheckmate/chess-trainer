@@ -80,7 +80,10 @@ async function pins(b,geo,when,demoW){
      48 under the 44 top row (Close and the name; the note box is under the moves line now), and the foot is the icon row, 55 tall, with the Lesson N
      of M row under it at 700 tall and more, 102. */
   /* RE-PINNED [#555 B2, his q1 final answer]: the top row, the Lesson row and the text box sit above the board, so the board starts under the box - 226.4 with the six-line box (132.4) at kunal761 and 390x844, 169 with the three-line box (75) at 320x568 (was 48, and the box 75 at every phone) */
-  const _BT={kunal761:226.4,'390':226.4,se:169}[geo],_NH={kunal761:132.4,'390':132.4,se:75}[geo];
+  /* RE-PINNED [#555 B2, his rule of 9 Dec, 6a0b9ce6: the board is always as big as it can be]: under 700 tall the Lesson N of M row is the
+     More sheet's first row, so at 320x568 the text box starts at 48 (was 92), grows to 94.1 (was 75) and the board, now the screen's 320 wide
+     (was 310.9), starts at 144.1 (was 169). Measured on trial 4fa2063595df; the tree before (e96a3dde, trial 974f78e0e8b9) reads 169 and 75. */
+  const _BT={kunal761:226.4,'390':226.4,se:144.1}[geo],_NH={kunal761:132.4,'390':132.4,se:94.1}[geo];
   L.say(!!m.board&&near(m.board.top,_BT,1)&&(demoW==null||near(m.board.w,demoW,0.6)),'TC-LS-055 '+geo+' '+when+': the board top is '+_BT+''+(demoW==null?'':' and the board is the demo board\'s '+demoW+' wide (no jump into practice)'),m.board);
   L.say(!!n&&near(n.h,_NH),'TC-LS-055 '+geo+' '+when+': the note box is '+_NH+' tall',n);
   const _fh=55;   /* RE-PINNED [#555, his q17]: the Lesson N of M row is the top row on every phone, so the foot is the icon row alone at every height (was innerHeight<700?55:102); measured on trial b49424381168 */
