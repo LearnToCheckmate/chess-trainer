@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7910,7 +7910,7 @@
+   const glKept=glTab&&mode!=='analyze';
+   if(glKept)glFrozenRef.current=true;   // hidden on another tab: frozen until the first frame back has painted
+   const glFrozen=!_glistOn||glFrozenRef.current;
+-  useEffect(()=>{if(!_glistOn||!glFrozenRef.current)return;let t=null;const f=requestAnimationFrame(()=>{t=setTimeout(()=>{glFrozenRef.current=false;setGlTab(false);setGlTick(n=>n+1);},30);});
++  useEffect(()=>{if(!_glistOn||!glFrozenRef.current)return;let t=null;const f=requestAnimationFrame(()=>{t=setTimeout(()=>{setGlTick(n=>n+1);},30);});
+     return()=>{cancelAnimationFrame(f);if(t)clearTimeout(t);};},[_glistOn]);
+   useEffect(()=>{if(mode==='analyze'&&glTab&&!_glistOn){glFrozenRef.current=false;setGlTab(false);}},[mode,glTab,_glistOn]);   // back by another way (a review): not kept
+   useEffect(()=>{if(!_glistOn){if(!glKept)setGRender(GLIST_FIRST);return;}if(gRender>=gPage)return;const t=setTimeout(()=>setGRender(gPage),16);return()=>clearTimeout(t);},[_glistOn,glKept,gRender,gPage]);   /* #553 SPD-06; #555 B2: a kept list keeps its steps */

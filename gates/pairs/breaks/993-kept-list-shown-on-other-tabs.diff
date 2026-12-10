@@ -6,7 +6,7 @@ diff --git a/chess.jsx b/chess.jsx
        {/* ── Analyze: import panel (no review yet) ── */}
        {/* #555 B2 SPD-06's second half: kept, hidden, while another tab is up (glKept); display:contents leaves the layout as it was */}
 -      {(_glistOn||glKept)&&(<div data-ct="glist-keep" style={{display:_glistOn?'contents':'none'}}><GlistFreeze frozen={glFrozen} render={()=>(
-+      {(_glistOn||glKept)&&(<div data-ct="glist-keep" style={{display:_glistOn?'contents':'none'}}><GlistFreeze frozen={!_glistOn} render={()=>(
++      {(_glistOn||glKept)&&(<div data-ct="glist-keep" style={{display:'contents'}}><GlistFreeze frozen={glFrozen} render={()=>(
          <div style={{width:_npG(boardPx+22),maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',gap:10,marginTop:6}}>
            {/* batch 13, jobs/review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18 (Q25 B with FB-02 and FB-05): the
                '‹ Back to your analysis' pill is the top row's back icon now (search _rvBk), and the 'Review any game, from anywhere' line is cut -
