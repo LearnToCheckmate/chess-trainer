@@ -1,11 +1,11 @@
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10488,7 +10488,7 @@
+@@ -10500,7 +10500,7 @@
    useEffect(()=>{if(!srvJob||!srvJob.id||srvJob.done)return;let off=null;
      try{off=window.CTCloud.reviewWatch(srvJob.id,(d)=>{if(!d)return;const J=srvJobRef.current;if(!J||J.id!==srvJob.id)return;
        if(typeof d.progress==='number'&&analyzingRef.current!==false)setProgress(Math.max(0,Math.min(1,d.progress)));
--      if(d.status==='done'&&d.result&&d.result.entry&&d.result.key){try{evalCacheSet(d.result.key,d.result.entry);}catch(e){}setSrvJob({...J,done:true});anaStopRef.current=null;setAnalyzing(false);importGame(J.pgn,J.meta);}
-+      if(d.status==='done'&&d.result&&d.result.entry&&d.result.key){setSrvJob({...J,done:true});anaStopRef.current=null;setAnalyzing(false);importGame(J.pgn,J.meta);}
-       else if(d.status==='failed'){setSrvJob(null);anaStopRef.current=null;setAnaFail({pgn:J.pgn,meta:J.meta,why:'other'});}
-       else if(d.status==='stopped'){setSrvJob(null);anaStopRef.current=null;setAnalyzing(false);setProgress(0);setAnaView(null);}});}catch(e){off=null;}
+-      if(d.status==='done'&&d.result&&d.result.entry&&d.result.key){try{evalCacheSet(d.result.key,d.result.entry);}catch(e){}srvKeep(J,false);setSrvJob({...J,done:true});anaStopRef.current=null;setAnalyzing(false);importGame(J.pgn,J.meta);}
++      if(d.status==='done'&&d.result&&d.result.entry&&d.result.key){srvKeep(J,false);setSrvJob({...J,done:true});anaStopRef.current=null;setAnalyzing(false);importGame(J.pgn,J.meta);}
+       else if(d.status==='failed'){srvKeep(J,false);setSrvJob(null);anaStopRef.current=null;setAnaFail({pgn:J.pgn,meta:J.meta,why:'other'});}
+       else if(d.status==='stopped'){srvKeep(J,false);setSrvJob(null);anaStopRef.current=null;setAnalyzing(false);setProgress(0);setAnaView(null);}});}catch(e){off=null;}
      return()=>{try{off&&off();}catch(e){}};},[srvJob&&srvJob.id,srvJob&&srvJob.done]);
