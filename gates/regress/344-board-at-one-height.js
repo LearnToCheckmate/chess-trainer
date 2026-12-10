@@ -17,7 +17,7 @@
 //      Play / Pass & Play - the moves box above the top bar; Puzzles, the drill, Tactics and Strategy - the button row within 12 under
 //      the board (only at 375x761 and 390x844, where the parts are whole)
 // CT_G990_ONLY=<screen,...> and CT_G990_GEOS narrow a probe run.
-// CONTROL-RECORD: 15d06f09 2026-12-09 total=141 red=34 scope=trial:425964f38c18 how=#555 B2, THE TREE BEFORE (a33b4ddf's chess.jsx, the lead's head before this job): c red on all ten screens at 375x761 and 390x844 but the lesson (tops 118, 118, 140.5, 120.5, 295, 144, 118, 52, 52 against the lesson's 226.4), f red on Review, both Analyses, Play, Pass & Play, Tactics and Strategy at both, e red at both; the 320x568 lines stay green there (the old tops are all above 226 and the foot rows on screen); the same gate on 3c77508f368e (f94a1df1's tree) 141/0
+// CONTROL-RECORD: 8e14768c 2026-12-09 total=141 red=34 scope=trial:425964f38c18 how=(run at 15d06f09) #555 B2, THE TREE BEFORE (a33b4ddf's chess.jsx, the lead's head before this job): c red on all ten screens at 375x761 and 390x844 but the lesson (tops 118, 118, 140.5, 120.5, 295, 144, 118, 52, 52 against the lesson's 226.4), f red on Review, both Analyses, Play, Pass & Play, Tactics and Strategy at both, e red at both; the 320x568 lines stay green there (the old tops are all above 226 and the foot rows on screen); the same gate on 3c77508f368e (f94a1df1's tree) 141/0
 const L=require('../lib');const R=require('../drive/review'),P=require('../drive/play'),Z=require('../drive/puzzles'),D=require('../drive/lesson');
 const LY=require('../drive/layout');
 const GEOS=(process.env.CT_G990_GEOS||'kunal761,390,se').split(',');
