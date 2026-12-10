@@ -67,6 +67,10 @@ const gOf=(geo)=>{const g=typeof geo==='string'?L.GEOS[geo]:geo;if(!g||!(g.w>0))
 const safeTop=(geo)=>{const s=gOf(geo).safe;return s?parseFloat(String(s).split(',')[0])||0:0;};
 const TOP_Y=2;const atY=(y,geo)=>y!=null&&(Math.abs(y-TOP_Y)<=1||(safeTop(geo)>0&&Math.abs(y-(safeTop(geo)+TOP_Y))<=1));   // see the header: 53 only where the app pads by its own safeTop at kunal761
 const at8=(v)=>v!=null&&Math.abs(v-8)<=1;
+// #555 B1 (gate 346; Kunal's q4 answer): Tactics' top row is now FIVE items - Back, Previous, 'Motif N of 13', Next, Menu - and at 320x568 the corner
+// buttons keep 44x44 but sit 4 from the screen edge, not 8: the board is as big as it can be and rows give way. So at 320x568 on Tactics ONLY the
+// edge inset is >= 4 (read at 3.9, one decimal of slack); every other screen and geometry, and Tactics at kunal761 and 375x667, still keep 8 (+-1).
+const edgeOk=(v,nm,gn)=>(nm==='Tactics'&&gn==='320x568')?(v!=null&&v>=3.9):at8(v);
 L.run(async()=>{
   // ── TC-R215s [cg8, jobs/formatting-audit-p1s-2026-11-12, FMT-B-02's unbuilt half]: THE ONLINE LOBBY BOARD IS THE SCREEN WIDTH. Signed in
   //    through gate 100's stand-in cloud (no game), Play -> Online -> Continue: at kunal761 the lobby board was 337 at x 19 (the fit loop took
@@ -190,8 +194,8 @@ L.run(async()=>{
     if(inBar){for(const [k,ct,on] of [['menu','rev-more',true],['back','rev-back',hasBack]]){if(!on)continue;const t=await tapArea(ct);
         L.note('TC-R215a '+tag+' '+k+' drawn '+(t&&t.drawn?t.drawn.join('x'):'none')+' (printed, not asserted: in the bar the 44 is the tap area)');
         L.say(!!t&&t.ok,'TC-R215a '+tag+' the '+k+' (in the player bar) has a 44x44 tap area from y '+(t&&t.top)+' - all 25 grid points answer to it, none above y 0, and its glyph is on screen and uncovered ('+(t?(t.miss&&t.miss.length?'missed at '+t.miss.slice(0,6).join(' '):(t.why||'every point hits'))+(t.ink===false?', glyph covered or off screen':''):'not found')+')',t);}}
-    else{L.say(ok44(c.menu)&&at8(c.menu.r),'TC-R215a '+tag+' the menu is top-right, >=44x44, 8 from the right edge ('+(c.menu?c.menu.w+'x'+c.menu.h+' at '+c.menu.r:'none')+')',c.menu);
-    if(hasBack)L.say(ok44(c.back)&&at8(c.back.x),'TC-R215a '+tag+' the back is top-left, >=44x44, 8 from the left edge ('+(c.back?c.back.w+'x'+c.back.h+' at '+c.back.x:'none')+')',c.back);}
+    else{L.say(ok44(c.menu)&&edgeOk(c.menu.r,nm,gn),'TC-R215a '+tag+' the menu is top-right, >=44x44, '+((nm==='Tactics'&&gn==='320x568')?'>=4 (q4, gate 346: five-item row)':'8')+' from the right edge ('+(c.menu?c.menu.w+'x'+c.menu.h+' at '+c.menu.r:'none')+')',c.menu);
+    if(hasBack)L.say(ok44(c.back)&&edgeOk(c.back.x,nm,gn),'TC-R215a '+tag+' the back is top-left, >=44x44, '+((nm==='Tactics'&&gn==='320x568')?'>=4 (q4, gate 346: five-item row)':'8')+' from the left edge ('+(c.back?c.back.w+'x'+c.back.h+' at '+c.back.x:'none')+')',c.back);}
     if(c.menu&&c.back)L.say(c.menu.br===c.back.br&&c.menu.br==='12px','TC-R215a '+tag+' back and menu share one corner radius, 12 ('+c.back.br+' / '+c.menu.br+')',{b:c.back.br,m:c.menu.br});
     if(!inBar){const ys=[c.menu&&c.menu.y,hasBack&&c.back?c.back.y:null].filter(v=>v!=null);L.say(ys.length>0&&ys.every(y=>atY(y,geo)),'TC-R215j '+tag+' the top row is at y '+TOP_Y+' under the safe area ('+(ys.join(' / ')||'no corners')+')',ys);}
     if(title&&!inBar){L.say(!!c.title&&Math.abs(c.title.cx)<=2,'TC-R215b '+tag+' the title is centred on the screen ('+(c.title?'off by '+c.title.cx:'not found')+')',c.title);
@@ -216,7 +220,11 @@ L.run(async()=>{
       const root=document.getElementById('root');return {top:g?+g.top.toFixed(1):null,w:g?+g.width.toFixed(1):null,bottom:g?g.bottom:null,act,sh:root.scrollHeight-root.clientHeight,vw:innerWidth};});
     const t=await rd();
     L.say(ok&&t.top!=null,'TC-R215 Tactics '+gn+' PRECONDITION the Tactics board is on screen',t);
-    L.say(t.act.length===2&&t.act.every(a=>Math.abs(a.h-44)<=0.5),'TC-R215c Tactics '+gn+' Hint and Show answer are 44 high ('+t.act.map(a=>a.t+' '+a.h).join(', ')+')',t.act);
+    // RE-KEYED [#555 B1, gate 346]: the set rd() reads now also holds the top row's 'Next motif' button, so the old '=== 2' count tripped on it. Select exactly the buttons named
+    // here: Hint and Show answer each present once and 44 high (nothing dropped), and Next motif (the top row's button, 44 high) asserted beside them where it is on screen.
+    const hs=t.act.filter(a=>/^(Hint|Show answer)$/.test(a.t)),nx=t.act.filter(a=>/^Next motif( →)?$/.test(a.t));
+    L.say(hs.length===2&&new Set(hs.map(a=>a.t)).size===2&&hs.every(a=>Math.abs(a.h-44)<=0.5),'TC-R215c Tactics '+gn+' Hint and Show answer are 44 high ('+hs.map(a=>a.t+' '+a.h).join(', ')+')',hs);
+    if(nx.length)L.say(nx.every(a=>Math.abs(a.h-44)<=0.5),'TC-R215c Tactics '+gn+' Next motif (top row) is 44 high ('+nx.map(a=>a.t+' '+a.h).join(', ')+')',nx);
     L.say(t.w!=null&&Math.abs(t.w-t.vw)<=1&&t.sh<=1,'TC-R215d Tactics '+gn+' the board is the screen width ('+t.w+' of '+t.vw+') and the page does not scroll ('+t.sh+')',t);
     let a=null;try{await b.tapText(/^Show answer$/);await b.settle(700);a=await rd();}catch(e){}
     const ov=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].filter(d=>{const r=d.getBoundingClientRect();return r.width>0&&/^(✓ |Answer: )/.test((d.innerText||'').trim())&&d.querySelector('button')&&getComputedStyle(d).position==='absolute';})[0];if(!e)return null;const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom};});
