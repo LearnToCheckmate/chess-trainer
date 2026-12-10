@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index aa967932..ce321982 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15693,5 +15693,5 @@ function AppMain(){
+               </div>
+             </div>);}
+-          const slots=rows==null?[null,null,null]:rows.slice(0,3);
++          const slots=rows==null?[null,null,null]:(revLines&&String(revLines.fen).split(' ')[1]==='b'?rows.slice(0,3).reverse():rows.slice(0,3));
+           /* #555 B2 (jobs/on-full-the-three-line-cards-share-one-row-so-the-graph-gets-58-points-2026-12-04, his q24 answer A, 7:58am EST Thu 10 Dec):
+              the cards keep the ENGINE'S order - card 1 is always the best move for the side to move, on his moves and on the opponent's - and they

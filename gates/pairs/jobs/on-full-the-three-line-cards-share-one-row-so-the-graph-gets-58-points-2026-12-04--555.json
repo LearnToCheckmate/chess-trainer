@@ -1,0 +1,36 @@
+{
+ "job": "on-full-the-three-line-cards-share-one-row-so-the-graph-gets-58-points-2026-12-04",
+ "about": "#555 B2, job 34 (his q24 answer A): on the graph's Full setting Review's three line cards share one 44 row (all three in view; under the short fit at 375x730 the graph under them gets 81 where it had 40); Half keeps them stacked; card 1 is always the engine's best for the side to move and the cards are labelled for that side ('Black's best 3'). Graded lines: every TC-R555lc line of gate 990-review-line-cards-one-row-on-full at kunal761, kunal730 and 320x568 (CT_G990LC_GEOS; 390x844 runs in the gate's default). NOT covered: the open-line card (gate 306), the engine line on, a larger text size.",
+ "gate": "gates/regress/990-review-line-cards-one-row-on-full.js",
+ "env": {"CT_G990LC_GEOS": "kunal761,kunal730,se"},
+ "checks": [
+  "TC-R555lc"
+ ],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^TC-R555lc\\w* (DENOMINATOR )?kunal761[ :]"},
+  {"name": "kunal730", "match": "^TC-R555lc\\w* (DENOMINATOR )?kunal730[ :]"},
+  {"name": "small", "match": "^TC-R555lc\\w* (DENOMINATOR )?se[ :]"}
+ ],
+ "breaks": [
+  {
+   "name": "full-stacks-again",
+   "patch": "breaks/555-j34-full-stacks-again.diff",
+   "why": "the Full setting no longer puts the cards in one row: they stack 21 to 27 tall on a phone 360 wide and 700 tall and up, the third under the buttons at 375x761 and the graph squeezed to 40 at 375x730",
+   "mustFailIn": ["kunal761", "kunal730"]
+  },
+  {
+   "name": "label-names-the-bottom-side",
+   "patch": "breaks/555-j34-label-names-the-bottom-side.diff",
+   "why": "the label names the side at the bottom of the board instead of the side to move, so on the opponent's move it reads 'White's best 3' over Black's moves",
+   "mustFailIn": ["kunal761", "kunal730", "small"]
+  },
+  {
+   "name": "black-cards-in-the-viewers-order",
+   "patch": "breaks/555-j34-black-cards-in-the-viewers-order.diff",
+   "why": "on Black's move the cards are dealt worst-first for Black (best-first from the bottom side's view), so card 1 is not the best move for the side to move - the order his q24 A keeps",
+   "mustFailIn": ["kunal761", "kunal730", "small"]
+  }
+ ],
+ "timeoutSec": 1800
+}

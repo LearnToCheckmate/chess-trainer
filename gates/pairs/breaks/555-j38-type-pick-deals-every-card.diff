@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index aa967932..7735125e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12213,5 +12213,5 @@ function AppMain(){
+   const _mkTypeOf=(c)=>{if(!c)return null;if(c.typeV===MISTAKE_TYPES_V)return c.type||null;const m=(myMistakesRef.current||[]).find(x=>x&&x.fen===c.fen&&x.uci===c.uci&&x.typeV===MISTAKE_TYPES_V);return m?(m.type||null):null;};
+   const _mkTypeN=(qs)=>{const n={all:0};for(let i=0;i<qs.length;i++){if(!mistakePlayable(qs[i]))continue;n.all++;const t=_mkTypeOf(qs[i]);if(t)n[t]=(n[t]||0)+1;}return n;};
+-  const pickDrillType=(t)=>{const qs=mistakeQueueRef.current||[];const pl=[];for(let i=0;i<qs.length;i++){if(mistakePlayable(qs[i])&&(!t||_mkTypeOf(qs[i])===t))pl.push(i);}if(!pl.length)return;
++  const pickDrillType=(t)=>{const qs=mistakeQueueRef.current||[];const pl=[];for(let i=0;i<qs.length;i++){if(mistakePlayable(qs[i]))pl.push(i);}if(!pl.length)return;
+     setDrillType(t||null);setDrillPick(false);setDrillTypeN(_mkTypeN(qs));drillPlayRef.current=pl;drillGo(0);};
+   const startMistakes=()=>{const qs=(myMistakesRef.current||[]).slice();if(!qs.length)return;drillKindRef.current='mistake';drillSolvedRef.current={};mistakeQueueRef.current=qs;const pl=[];for(let i=0;i<qs.length;i++){if(mistakePlayable(qs[i]))pl.push(i);}if(!pl.length){toast('None of your '+qs.length+' saved position'+(qs.length>1?'s':'')+' can be played: each needs a legal position and a legal better move. '+(qs.length>1?'They are':'It is')+' kept, not deleted.');return;}/* #550 item (13), jobs/mistakes-pool-evicts-the-tail-the-drill-starts-at-the-head-2026-09-28 (b): say why, never return silently */drillPlayRef.current=pl;drillPosRef.current=0;mistakeIdxRef.current=pl[0];setDrillType(null);setDrillTypeN(_mkTypeN(qs));setMistakeMode(true);setHomeScreen(false);setMode('puzzle');loadExternal(puzzleFromMistake(qs[pl[0]]));

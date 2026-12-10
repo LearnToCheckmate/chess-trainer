@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index aa967932..b650b6c7 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15702,5 +15702,5 @@ function AppMain(){
+              (19px at 320x568, where the graph does not draw). */
+           const _none=!!(rows&&rows.length===0);const _pos0=review&&review.positions&&review.positions[ply];
+-          const _stm=(revLines&&revLines.fen)?String(revLines.fen).split(' ')[1]:(_pos0&&_pos0.turn);const _who=_stm==='b'?"Black's":"White's";const _n=rows?Math.min(3,rows.length):3;
++          const _stm=(revLines&&revLines.fen)?String(revLines.fen).split(' ')[1]:(_pos0&&_pos0.turn);const _who=_revPov===-1?"Black's":"White's";const _n=rows?Math.min(3,rows.length):3;
+           const _lblNarrow=vp.w<360;const _lblTxt=_who+' best '+_n;
+           const _lblCell=(<div data-ct="rev-lines-side" data-side={_stm==='b'?'b':'w'} aria-hidden="true" style={{flex:'0 0 auto',minWidth:54 /* one width for White's and Black's (52.6 and 49.3 here), so the cards beside it do not move a pixel between moves */,boxSizing:'border-box',alignSelf:side?'stretch':'flex-start',display:'flex',flexDirection:'column',justifyContent:'center',padding:side?'0 2px 0 0':'3px 2px 0 0',fontSize:12,lineHeight:'15px',fontWeight:800,color:'rgba(255,255,255,.72)',whiteSpace:'nowrap'}}><span>{_who}</span><span>{'best '+_n}</span></div>);

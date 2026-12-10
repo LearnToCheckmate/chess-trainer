@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+index aa967932..628d5052 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1128,5 +1128,4 @@ function capMistakes(list,cap){
+     for(let i=typed.length-1;i>=0&&k>q;i--){if(of(typed[i])&&typed[i].practisedAt){typed.splice(i,1);k--;}}
+     for(let i=typed.length-1;i>=0&&k>q;i--){if(of(typed[i])){typed.splice(i,1);k--;}}}
+-  if(typed)list=typed;
+   if(list.length<=cap)return list;
+   const out=list.slice();
