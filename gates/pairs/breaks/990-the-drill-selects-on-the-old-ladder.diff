@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 5541fadb..b269ca18 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9935,7 +9935,7 @@ function AppMain(){
+              game and completely-winning-to-winning drops leave the deck. Over his 194 games (gates/measure-accuracy-vs-chesscom.js data) that is
+              794 cards on the old centipawn ladder against 570: 432 in both, 362 dropped (165 Miss, 85 Excellent, 68 Inaccuracy, 43 Good),
+              138 added. With the grades switch off (ct_grades2 '0') the old ladder still selects. */
+-          const _S=GRADES2?L:(out[i].sel||classifyByLoss(out[i].loss||0));
++          const _S=(out[i].sel||classifyByLoss(out[i].loss||0));
+           if((_S==='Mistake'||_S==='Blunder')&&out[i].bestMove&&res.positions[i]){
+             const m=out[i].bestMove,u=rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo||'');
+             let played='';try{played=toSAN(res.positions[i],res.plies[i].move,applyMove(res.positions[i].board,res.plies[i].move));}catch(e){}
