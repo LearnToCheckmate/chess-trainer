@@ -1,0 +1,17 @@
+{
+ "job": "antagonist-b-554-p2-set-larger-text-landscape-insets-taps-and-the-result-badge-2026-12-08",
+ "about": "#555 B2, item (1) of the P2 set, his q32 B (12:08pm EST Thu 10 Dec 2026): at very large text the five tab labels stop at 16 and show whole words; normal text unchanged. Gate 995 (placeholder) at 375x761 through gates/drive/textscale.js (x1, x1.75, x2) - this Chromium ignores -webkit-text-size-adjust, so his phone's own Larger Text is his phone check.",
+ "gate": "gates/regress/995-tab-labels-whole-at-large-text.js",
+ "checks": ["TC-R555tl"],
+ "build": "auto",
+ "situations": [
+  {"name": "x1", "match": "^kunal761 x1: TC-R555tl"},
+  {"name": "x1.75", "match": "^kunal761 x1\\.75: TC-R555tl"},
+  {"name": "x2", "match": "^kunal761 x2: TC-R555tl"}
+ ],
+ "breaks": [
+  {"name": "labels-stop-at-20", "patch": "breaks/555-b2-tl-cap-at-20.diff", "why": "the labels stop at 20, not 16: drawn too large, and Discover, Puzzles and Review run past their tabs at x2", "mustFailIn": ["x1.75", "x2"]},
+  {"name": "normal-text-zoomed", "patch": "breaks/555-b2-tl-normal-text-zoomed.diff", "why": "the cap fires at normal text too, drawing the labels at 16 instead of 12", "mustFailIn": ["x1"]}
+ ],
+ "timeoutSec": 900
+}

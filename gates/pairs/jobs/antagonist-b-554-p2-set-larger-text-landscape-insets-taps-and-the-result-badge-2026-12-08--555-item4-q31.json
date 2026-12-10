@@ -1,0 +1,16 @@
+{
+ "job": "antagonist-b-554-p2-set-larger-text-landscape-insets-taps-and-the-result-badge-2026-12-08",
+ "about": "#555 B2, item (4) of the P2 set, the summary half, his q31 A (12:07pm EST Thu 10 Dec 2026): each Skills cell on the review summary is a 44 tap that hit-tests to itself. Gate 994 (placeholder) at 375x761 and 320x568, the cells found by place (inside rev-skills).",
+ "gate": "gates/regress/994-summary-skill-cells-44.js",
+ "checks": ["TC-R555sk"],
+ "build": "auto",
+ "situations": [
+  {"name": "375x761", "match": "^kunal761: TC-R555sk"},
+  {"name": "320x568", "match": "^se: TC-R555sk"}
+ ],
+ "breaks": [
+  {"name": "cells-back-to-their-text", "patch": "breaks/555-b2-sk-cells-back-to-their-text.diff", "why": "the cells are drawn to their text again, about 26 tall", "mustFailIn": ["375x761", "320x568"]},
+  {"name": "cells-let-the-tap-through", "patch": "breaks/555-b2-sk-cells-let-the-tap-through.diff", "why": "the cells are 44 tall but take no tap (pointer-events none): the tap falls to the row", "mustFailIn": ["375x761", "320x568"]}
+ ],
+ "timeoutSec": 900
+}

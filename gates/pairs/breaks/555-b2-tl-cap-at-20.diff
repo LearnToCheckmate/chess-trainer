@@ -1,0 +1,11 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3272,7 +3272,7 @@
+    show whole words in smaller type instead of an ellipsis. The label's text size is whatever the phone made it (12 at normal text, untouched); when
+    it reads over 16 the label is zoomed down to 16 (zoom, so its laid-out width shrinks too and the word fits its tab). One observer for the five
+    labels; it re-reads whenever a label's box changes size, which is what larger text does. Gate 99x tab-labels-whole-at-large-text. */
+-const _tabLabelRO=(typeof ResizeObserver!=='undefined')?new ResizeObserver(es=>{for(const e of es){const s=e.target;if(!s.isConnected)continue;const z0=parseFloat(s.style.zoom)||1;const fs=(parseFloat(getComputedStyle(s).fontSize)||12)/(s.dataset.zr==='1'?z0:1);const z=fs>16.05?16/fs:1;if(Math.abs(z-z0)>0.004)s.style.zoom=z===1?'':String(z);}}):null;
++const _tabLabelRO=(typeof ResizeObserver!=='undefined')?new ResizeObserver(es=>{for(const e of es){const s=e.target;if(!s.isConnected)continue;const z0=parseFloat(s.style.zoom)||1;const fs=(parseFloat(getComputedStyle(s).fontSize)||12)/(s.dataset.zr==='1'?z0:1);const z=fs>20.05?20/fs:1;if(Math.abs(z-z0)>0.004)s.style.zoom=z===1?'':String(z);}}):null;
+ const _tabLabelFit=(el)=>{if(el&&_tabLabelRO){if(el.dataset.zr==null){const t=document.createElement('span');t.style.cssText='font-size:20px';t.style.zoom='0.5';document.body.appendChild(t);el.dataset.zr=(Math.abs(parseFloat(getComputedStyle(t).fontSize)-10)<0.5)?'1':'0';t.remove();}_tabLabelRO.observe(el);}};   /* zr: does this engine report a zoomed element's font-size with the zoom applied (measured once), so the label's own size is read back out */
+ function FootBtn({onClick,label,hot,primary,go,clip,wide,flex,minW,text,children,ct,thin}){   /* thin: Review's small-phone row (revFit.thin), 32 tall */
+   return(<button onClick={onClick} title={label} aria-label={label} data-ct={ct||"foot-btn"} style={{...footBtnStyle({hot,primary,go,clip,wide,flex,minW,text}),...(thin?{minHeight:REV_THIN_BTN,height:REV_THIN_BTN}:null)}}>{children}</button>);

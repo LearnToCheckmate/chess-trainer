@@ -1,0 +1,11 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15802,7 +15802,7 @@
+                   SIDEWAYS the row gains Previous move and Next move and Auto-play moves into the ... sheet, as it is upright (the sheet's First/Play/Last row
+                   shows its Play sideways). The column is 272 wide at 667x375, so something had to move to make room; that is Auto-play. Gate 99x landscape-review-row. */}
+               {landRev?cb(<StepArrow size={20} dir="left"/>,()=>{setRevAuto(false);setPly(p=>Math.max(0,p-1));},0,false,'Previous move'):cb(revAuto?<PauseCircle size={22}/>:<PlayCircle size={22}/>,()=>{if(ply>=review.plies.length){setPly(0);setRevAuto(true);}else setRevAuto(a=>!a);},0,revAuto,revAuto?'Pause':'Auto-play')}
+-              {landRev&&cb(<StepArrow size={20} dir="right"/>,()=>{setRevAuto(false);setPly(p=>Math.min(review.plies.length,p+1));},0,false,'Next move')}
++              {landRev&&cb(<StepArrow size={20} dir="right"/>,()=>{setRevAuto(false);setPly(p=>Math.min(review.plies.length,p+1));},300,false,'Next move')}
+               {cb(<StepEnd size={20} dir="right"/>,()=>{setRevAuto(false);setPly(review.plies.length);},0,false,'Last move')}
+               {keyPlies.length>0&&cb('\u2605',()=>jumpKey(1),0,true,'Next key moment ('+keyPlies.length+')')}
+               {/* #366 y15b: Analyze moved onto the board as the round button (rev-fab). */}
