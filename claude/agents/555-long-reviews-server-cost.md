@@ -107,6 +107,6 @@ Pro is $0.99 a month or $9.99 a year (the app's own price strings).
   - add the Web Push key to index.html (`CT_VAPID_KEY`);
   - publish the `reviewJobs` and `pushTokens` rules - first run their emulator cases in `rules-test/firestore.rules.test.js`
     ('reviewJobs: ...' and 'pushTokens: ...'). Those cases were written and never run: the build container has no Firestore
-    emulator. What a build run checks is the rules' TEXT (gate 998, TC-R555fr1..fr4), which is not the same as Firestore
+    emulator. What a build run checks is the rules' TEXT (gate 358, TC-R555fr1..fr4), which is not the same as Firestore
     evaluating them;
   - switch on `SRV_REVIEW_DEFAULT` in chess.jsx in a build.
