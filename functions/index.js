@@ -322,3 +322,53 @@ exports.scanBoard = onCall(
     };
   }
 );
+
+// ---- Ask why (#555 B2, jobs/review-ask-why-opens-a-sheet-with-a-question-box-and-this-games-questions-2026-12-01) ----
+// Review's Ask why sheet sends one question about the move on the board, with the game and this game's earlier questions and answers;
+// the model answers in plain words. NOT DEPLOYED BY ANY BUILD RUN: Kunal deploys it (firebase deploy --only functions:askWhy). It uses
+// the GEMINI_API_KEY secret scanBoard already holds, so no new secret is needed; a signed-in account may ask ASK_PER_DAY questions a day
+// (the same _limits counter scanBoard uses, under its own key). The request is checked and the prompt built in ./askwhy.js, which the
+// app's gate requires in plain Node.
+const ASK = require("./askwhy.js");
+const ASK_PER_DAY = 20;
+const ASK_TIMEOUT_MS = 50000;   // under timeoutSeconds 60 below; the app's call waits 70 (index.html)
+exports.askWhy = onCall(
+  {secrets: [GEMINI_API_KEY], region: "us-central1", maxInstances: 5, timeoutSeconds: 60, memory: "256MiB"},
+  async (req) => {
+    if (!req.auth || !req.auth.uid) {
+      throw new HttpsError("unauthenticated", "unauthenticated");
+    }
+    const a = ASK.cleanAsk(req.data);
+    if (a.err) throw new HttpsError("invalid-argument", a.err);
+    if (!(await underLimit(req.auth.uid + "_ask", ASK_PER_DAY))) {
+      throw new HttpsError("resource-exhausted", "That is enough questions for today. Ask again tomorrow.");
+    }
+    let j;
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), ASK_TIMEOUT_MS);
+      let r;
+      try {
+        r = await fetch(GEMINI_URL, {
+          method: "POST",
+          headers: {"Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY.value()},
+          body: JSON.stringify({contents: [{role: "user", parts: [{text: ASK.askPrompt(a)}]}]}),
+          signal: ctl.signal,
+        });
+      } finally { clearTimeout(t); }
+      if (!r.ok) {
+        logger.error("askWhy gemini " + r.status + " " + (await r.text()).slice(0, 500));
+        throw new HttpsError("internal", "The coach is not answering right now. Try again in a moment.");
+      }
+      j = await r.json();
+    } catch (e) {
+      if (e instanceof HttpsError) throw e;
+      logger.error("askWhy call failed", e);
+      if (e && e.name === "AbortError") throw new HttpsError("deadline-exceeded", "The answer took too long. Try again in a moment.");
+      throw new HttpsError("internal", "The coach is not answering right now. Try again in a moment.");
+    }
+    const answer = ASK.readAnswer(j);
+    if (!answer) throw new HttpsError("internal", "The coach gave no answer. Try asking another way.");
+    return {answer};
+  }
+);

@@ -5132,6 +5132,50 @@ function DepthMenu({m,cur,onPick,onClose}){
   </div>);
 }
 // batch 13: _CBtn (an icon with a tiny label under it) is gone - the game's row is RowBtn, icons only (jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18).
+/* #555 B2 (jobs/review-ask-why-opens-a-sheet-with-a-question-box-and-this-games-questions-2026-12-01; his Desk pick C on card 109, 1 Dec):
+   ASK WHY. In Review the grade sheet (opened by the why chip) carries an Ask why button; it opens a sheet with a question box and THIS GAME'S
+   earlier questions and answers. The question goes to the Cloud Function 'askWhy' (functions/index.js, functions/askwhy.js) through
+   window.CTCloud.askWhy with the position, the move, its grade and better move, the game and the last four questions and answers; the
+   function holds the model's key and a per-account daily limit, and Kunal deploys it. The questions and answers are kept on this device
+   (ct_askwhy): one list per game, the newest ASK_KEEP_GAMES games, the last ASK_KEEP_PER of each. Pure helpers here so gate 991-ask-why
+   runs them in node. */
+const ASK_KEEP_GAMES=30,ASK_KEEP_PER=12,ASK_MAX_Q=300;
+function askGameKey(r){try{if(!r)return null;if(r.meta&&r.meta.key)return String(r.meta.key);const p=String(r.pgn||'')+'|'+((r.plies||[]).map(x=>x.san).join(' '));let h=5381;for(let i=0;i<p.length;i++)h=((h*33)^p.charCodeAt(i))>>>0;return 'pgn:'+h.toString(36);}catch(e){return null;}}
+function askStoreAdd(st,k,item){const o=(st&&typeof st==='object'&&!Array.isArray(st))?st:{};if(!k||!item)return o;const prev=Array.isArray(o[k]&&o[k].qa)?o[k].qa:[];
+  const out={...o,[k]:{at:Date.now(),qa:[...prev,item].slice(-ASK_KEEP_PER)}};const ks=Object.keys(out).sort((a,b)=>((out[b]&&out[b].at)||0)-((out[a]&&out[a].at)||0));for(const x of ks.slice(ASK_KEEP_GAMES))delete out[x];return out;}
+/* what the sheet says when the question does not come back answered: no message tells a player about the server setup (#550 TXT-13); a
+   sentence the function wrote (the daily limit, a question too short) is shown as it is, as the scan does since #554 */
+function askErrText(e){const m=e&&e.message,c=String((e&&e.code)||'');
+  if(/unauthenticated/i.test(c)||m==='unauthenticated')return 'Sign in first to ask a question.';
+  if(m==='cloud-not-ready'||/not-found|unimplemented/i.test(c)||/not.?found/i.test(String(m||'')))return 'Ask why is not available yet.';
+  if(typeof m==='string'&&/\s/.test(m.trim())&&/[.!?]$/.test(m.trim())&&m.length<=200)return m.trim();
+  return 'The answer did not come. Try again in a moment.';}
+function AskWhySheet({moveTxt,qa,busy,msg,draft,setDraft,onSend,onClose}){
+  const listRef=useRef(null);
+  useEffect(()=>{const el=listRef.current;if(el)el.scrollTop=el.scrollHeight;},[qa&&qa.length,busy]);
+  const canSend=!busy&&String(draft||'').trim().length>=2;
+  return(<div data-ct="ask-veil" onClick={onClose} style={{position:'fixed',inset:0,zIndex:9996,background:'rgba(0,0,0,.5)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}>
+    <div data-ct="ask-sheet" role="dialog" aria-label="Ask why" onClick={e=>e.stopPropagation()} style={{position:'relative',width:'100%',maxWidth:440,maxHeight:'calc(var(--ct-full-h,100dvh) - 16px)',boxSizing:'border-box',display:'flex',flexDirection:'column',gap:8,padding:'8px 12px calc(12px + env(safe-area-inset-bottom,0px))',background:'#15181f',borderTop:'1px solid rgba(var(--acr),.45)',borderRadius:'16px 16px 0 0',boxShadow:'0 -10px 30px rgba(0,0,0,.6)',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+      <div data-ct="ask-head" style={{display:'flex',alignItems:'center',minHeight:44,paddingRight:40}}>
+        <div style={{flex:'1 1 auto',minWidth:0,fontSize:16,fontWeight:800,color:'#fff'}}>Ask why{moveTxt?<span style={{color:'rgba(255,255,255,.6)',fontWeight:700}}>{' · '+moveTxt}</span>:null}</div>
+      </div>
+      <button data-ct="ask-close" aria-label="Close" onClick={onClose} style={{position:'absolute',top:8,right:4,width:44,height:44,display:'inline-flex',alignItems:'center',justifyContent:'center',background:'transparent',border:0,color:'rgba(255,255,255,.8)',fontSize:22,cursor:'pointer',padding:0}}>✕</button>
+      <div data-ct="ask-list" ref={listRef} style={{flex:'1 1 auto',minHeight:0,maxHeight:'42vh',overflowY:'auto',display:'flex',flexDirection:'column',gap:8}}>
+        {(!qa||!qa.length)&&<div data-ct="ask-empty" style={{fontSize:14,color:'rgba(255,255,255,.6)',lineHeight:1.4}}>Ask anything about this game: why a move was a mistake, what the better move does, or what the plan was. Your questions about this game stay here.</div>}
+        {(qa||[]).map((x,i)=>(<div key={i} data-ct="ask-qa" style={{display:'flex',flexDirection:'column',gap:4}}>
+          <div data-ct="ask-q" style={{alignSelf:'flex-end',maxWidth:'88%',fontSize:14,lineHeight:1.35,color:'#fff',background:'rgba(var(--acr),.22)',borderRadius:12,padding:'7px 10px',overflowWrap:'anywhere'}}>{x.mv?<b>{x.mv+' · '}</b>:null}{x.q}</div>
+          <div data-ct="ask-a" style={{alignSelf:'flex-start',maxWidth:'92%',fontSize:14,lineHeight:1.4,color:'rgba(255,255,255,.9)',background:'rgba(255,255,255,.07)',borderRadius:12,padding:'7px 10px',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{x.a}</div>
+        </div>))}
+        {busy&&<div data-ct="ask-busy" style={{fontSize:14,color:'rgba(255,255,255,.6)'}}>Thinking…</div>}
+      </div>
+      {msg&&<div data-ct="ask-msg" role="status" style={{fontSize:14,lineHeight:1.35,color:'#f0a99f'}}>{msg}</div>}
+      <div style={{display:'flex',gap:8,alignItems:'stretch'}}>
+        <textarea data-ct="ask-input" aria-label="Your question" value={draft} maxLength={ASK_MAX_Q} rows={2} placeholder="Why was this a mistake?" onChange={e=>setDraft(e.target.value)} style={{flex:'1 1 auto',minWidth:0,minHeight:44,maxHeight:96,resize:'none',boxSizing:'border-box',borderRadius:11,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.05)',color:'#fff',fontSize:16,fontFamily:'inherit',padding:'9px 10px'}}/>
+        <button data-ct="ask-send" onClick={()=>{if(canSend)onSend(String(draft).trim());}} disabled={!canSend} style={{flex:'0 0 auto',minWidth:64,minHeight:44,borderRadius:11,border:'none',background:canSend?'var(--ac)':'rgba(255,255,255,.1)',color:canSend?'#fff':'rgba(255,255,255,.4)',fontSize:15,fontWeight:800,cursor:canSend?'pointer':'default',fontFamily:'inherit'}}>Ask</button>
+      </div>
+    </div>
+  </div>);
+}
 // One row in the More bottom sheet.
 function _SheetItem({icon,label,on,dis,warn,ct}){
   return(
@@ -7304,6 +7348,10 @@ function AppMain(){
   const [engWhy,setEngWhy]=useState(false);   // #548 item (114): the plain-words reading of the engine line, opened by a tap
   const [engLine,setEngLine]=useState(null);
   /* #554 B3 card 100 (pick A): the best three lines of the position on screen, as cards in the review band while the engine line is on */
+  /* #555 B2 job 37: the Ask why sheet, its draft and this device's questions and answers per game (ct_askwhy) */
+  const [askOpen,setAskOpen]=useState(false);const [askBusy,setAskBusy]=useState(false);const [askMsg,setAskMsg]=useState('');const [askDraft,setAskDraft]=useState('');
+  const [askLog,setAskLog]=useState(()=>{try{const o=JSON.parse(localStorage.getItem('ct_askwhy')||'{}');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}catch(e){return {};}});
+  useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);
   const [revLines,setRevLines]=useState(null);const [revLineSel,setRevLineSel]=useState(null);const [revGradeOpen,setRevGradeOpen]=useState(()=>{try{return localStorage.getItem('ct_revgrade')==='1';}catch(e){return false;}});useEffect(()=>{try{localStorage.setItem('ct_revgrade',revGradeOpen?'1':'0');}catch(e){}},[revGradeOpen]);   /* #554 q19 C: the grade-and-explanation sheet, kept as he left it (open or closed) from one review to the next */
   const bestLinesRef=useRef(null);const revLinesCacheRef=useRef({});       // {txt, cp, line} for the current ply
   const engCacheRef=useRef({});                    // fen -> {txt,cp,line}, so stepping back and forth never re-runs the engine
@@ -15772,7 +15820,17 @@ function AppMain(){
               the line keeps 38px clear at its right (44 less the sheet's 10 padding, plus 4) so no chip runs under it. The sheet is 36 shorter. */}
           <button data-ct="rev-grade-close" aria-label="Close" onClick={()=>setRevGradeOpen(false)} style={{position:'absolute',top:2,right:0,zIndex:1,width:44,height:44,display:'inline-flex',alignItems:'center',justifyContent:'center',background:'transparent',border:0,color:'rgba(255,255,255,.8)',cursor:'pointer',padding:0}}><RowIcon name="close" size={18}/></button>
           {_gradeEls(true)}
+          {/* #555 B2 job 37: Ask why - a question about this move and this game, answered by the askWhy function (his deploy) */}
+          <button data-ct="rev-ask-open" onClick={()=>{setAskMsg('');setAskOpen(true);}} style={{alignSelf:'stretch',minHeight:44,display:'inline-flex',alignItems:'center',justifyContent:'center',gap:8,borderRadius:11,background:'rgba(var(--acr),.14)',border:'1px solid rgba(var(--acr),.45)',color:'#fff',fontSize:15,fontWeight:800,cursor:'pointer',fontFamily:'inherit'}}><span aria-hidden="true" style={{color:'var(--ac2)',fontWeight:900}}>?</span>Ask why</button>
         </div>)}
+        {askOpen&&inReview&&(()=>{const _k=askGameKey(review);const _qa=(_k&&askLog[_k]&&askLog[_k].qa)||[];const _mv=_mvTxt||'';
+          const _send=async(q)=>{const C=typeof window!=='undefined'?window.CTCloud:null;setAskBusy(true);setAskMsg('');
+            const d={question:q,fen:toFEN(review.positions[ply]||review.positions[0]),move:_mv,grade:(curCls&&curCls.label)||'',best:(curAnno&&curAnno.bestSan)||'',pgn:pgnPublic(review.pgn||'')||'',history:_qa.slice(-4).map(x=>({q:x.q,a:x.a}))};
+            try{if(!C||!C.askWhy)throw new Error('cloud-not-ready');const r=await C.askWhy(d);const a=r&&typeof r.answer==='string'?r.answer.trim():'';if(!a)throw new Error('no answer');
+              setAskLog(o=>askStoreAdd(o,_k,{q,a,mv:_mv,ply,at:Date.now()}));setAskDraft('');}
+            catch(e){setAskMsg(askErrText(e));}
+            setAskBusy(false);};
+          return <AskWhySheet moveTxt={_mv} qa={_qa} busy={askBusy} msg={askMsg} draft={askDraft} setDraft={setAskDraft} onSend={_send} onClose={()=>setAskOpen(false)}/>;})()}
         {revMoreOpen&&(anaMode?!!anaTxt:(_annoMore||(revFit.lines<3&&_annoWhy)||(showBest&&bestSay&&_annoWhy)))&&(<div data-ct="rev-why-sheet" role="dialog" aria-label="More about this move" onClick={()=>setRevMoreOpen(false)} style={{position:'fixed',left:8,right:8,bottom:'calc(env(safe-area-inset-bottom,0px) + 64px)',zIndex:9990 /* antagonist B, B2: at 320x568 the player bar and the move strip sat over the sheet's first lines. The z-index was never the cause: rev-compact carries a mask-image (its bottom fade), a mask makes a stacking context, and inside one a z-index only orders siblings, so the strip and the player bar painted over the sheet at any value. The sheet now renders OUTSIDE rev-compact, as its sibling. Gate 21 TC-R10s */,maxHeight:'45vh',overflowY:'auto',background:'#15181f',border:'1px solid rgba(var(--acr),.45)',borderRadius:14,padding:'11px 13px',boxShadow:'0 10px 30px rgba(0,0,0,.6)',fontSize:'clamp(14px,3.3vw,15px)',lineHeight:1.45,color:'rgba(255,255,255,.9)'}}><div style={{marginBottom:6}}>{sanTx(anaMode?anaTxt:_annoWhy)}</div>{!anaMode&&_annoMore&&<div style={{color:'rgba(255,255,255,.78)'}}>{sanTx(_annoMore)}</div>}<div style={{marginTop:8,fontSize:'.85em',color:'rgba(255,255,255,.62)'}}>Tap to close.</div></div>)}
         {/* #550 a21: THE BOARD IS A FUNCTION OF THE SCREEN, NOT OF THE PLY. rev-compact takes the room between the strip and this
             toolbar (flex 1 1 0, at least the move line plus the why box's reason, and the engine line and best line when they are SWITCHED on - a setting, not a ply), and

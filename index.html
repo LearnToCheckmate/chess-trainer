@@ -185,6 +185,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       friendDecline:function(id){ return this._friendDecline ? this._friendDecline(id) : Promise.reject(new Error('cloud-not-ready')); },
       friendRemove:function(id){ return this._friendRemove ? this._friendRemove(id) : Promise.reject(new Error('cloud-not-ready')); },
       scanBoard:function(img){ return this._scanBoard ? this._scanBoard(img) : Promise.reject(new Error('cloud-not-ready')); },
+      askWhy:function(d){ return this._askWhy ? this._askWhy(d) : Promise.reject(new Error('cloud-not-ready')); },   /* #555 B2 job 37: Review's Ask why sheet */
       nearbyJoin:function(geo,name){ return this._nearbyJoin ? this._nearbyJoin(geo,name) : Promise.reject(new Error('cloud-not-ready')); },
       nearbyLeave:function(){ return this._nearbyLeave ? this._nearbyLeave() : Promise.resolve(); },
       nearbyList:function(geo,cb){ return this._nearbyList ? this._nearbyList(geo,cb) : function(){}; },
@@ -460,6 +461,8 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._friendRemove=async function(fid){ const u=auth.currentUser; if(!u) throw new Error('signin'); await deleteDoc(doc(db,'friends',fid)); };
       // ---- Photo to board (calls a deployed Cloud Function 'scanBoard' that returns a FEN) ----
       C._scanBoard=async function(imgB64){ const fns=getFunctions(app); const call=httpsCallable(fns,'scanBoard',{timeout:160000}); /* #554: waits as long as the function may run (150 s) plus room; Firebase's default is 70 s */ const r=await call({ image:imgB64 }); return (r&&r.data)||null; };
+      // ---- Ask why (#555 B2 job 37): Review's Ask why sheet calls the Cloud Function 'askWhy', which Kunal deploys; it answers {answer} ----
+      C._askWhy=async function(d){ const fns=getFunctions(app); const call=httpsCallable(fns,'askWhy',{timeout:70000}); /* the function stops at 60 s */ const r=await call(d); return (r&&r.data)||null; };
       // ---- Play nearby (opt-in, coarse location) ----
       C._nearbyJoin=async function(geo,name){ const u=auth.currentUser; if(!u) throw new Error('signin'); await setDoc(doc(db,'nearby',u.uid),{ uid:u.uid, name:(name||u.displayName||'Player'), geo:geo, at:Date.now() }); };
       C._nearbyLeave=async function(){ const u=auth.currentUser; if(!u) return; try{ await deleteDoc(doc(db,'nearby',u.uid)); }catch(e){} };
