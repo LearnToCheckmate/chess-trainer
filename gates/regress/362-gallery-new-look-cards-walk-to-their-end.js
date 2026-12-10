@@ -20,7 +20,7 @@
 // WHAT IT DOES NOT DO: the frame recorder, the settled-board shrink check and the page-scroll check of gates 15 and 249 (their walk loop) do not
 // run over these seven; several of them walk lists that scroll by design (the Review list, the Puzzles road). Steps that need him (turn the
 // phone sideways, solve a card) are captioned and pinned like any other; what he sees then is his.
-// CONTROL-RECORD: a25615e2 2026-12-10 total=85 red=81 scope=trial:3b847e668ab5 how=#555 B2 (job 54), THE SUBJECT REMOVED: 0cc97027's chess.jsx, which has none of the seven cards and no walk seam (Play all walks cards 1-9 from the top) - every caption, screen and order line red; the two PRECONDITION lines, the Play all line and zero errors green. The tree at d56f7dd0 (trial ec96fc3c958e) reads 85 pass, 0 fail in 494 s
+// CONTROL-RECORD: c54ab4ee 2026-12-10 total=85 red=81 scope=trial:3b847e668ab5 how=(run at a25615e2) #555 B2 (job 54), THE SUBJECT REMOVED: 0cc97027's chess.jsx, which has none of the seven cards and no walk seam (Play all walks cards 1-9 from the top) - every caption, screen and order line red; the two PRECONDITION lines, the Play all line and zero errors green. The tree at d56f7dd0 (trial ec96fc3c958e) reads 85 pass, 0 fail in 494 s
 const L=require('../lib');const fs=require('fs');const path=require('path');
 const vis=`const vis=(e)=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&getComputedStyle(e).visibility!=='hidden';};`;
 const q=(sel)=>`(()=>{${vis}return [...document.querySelectorAll('${sel}')].some(vis);})()`;
