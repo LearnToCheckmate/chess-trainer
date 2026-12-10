@@ -23,6 +23,12 @@ const skinIdx=(key)=>{const a=src.indexOf('const SKINS=[');const keys=[...src.sl
 const SKIN={classic:{store:{ct_skin:String(skinIdx('classic'))},pro:false},playful:{store:{ct_skin:String(skinIdx('playful'))},pro:true}};
 const STATES=['home.home','home.discover-menu','home.discover-openings','play.setup','play.setup-bots','menu.menu-play-live','review.list-stored','review.summary-scrolled','review.moves-last','review.moves-ply5','review.moves-ply10','lesson.openings-list','lesson.practice-complete','puzzles.train-hint'];
 const ONLY=(process.env.CT_G290_ONLY||'').split(',').filter(Boolean);
+// ONE ANALYSIS OF THE REFERENCE GAME [#555 B2, jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18]: the review states
+// (summary-scrolled, moves-last, moves-ply5, moves-ply10) each import and analyse the Opera Game from nothing in their own launch, 16 times
+// over the two phones and two skins. This gate reads the contrast of the text on those screens, not the analysis, so it takes
+// drive/review's shared analysis (shareAnalysis, the app's own cache path - the one a player takes on reopening a game): the first import
+// analyses, the later ones are seeded with that one complete pass. Every state and every assertion is unchanged.
+require('../drive/review').shareAnalysis();
 const GOOGLE=(x)=>x.t==='G'&&x.ink==='rgb(66, 133, 244)';
 const withTimeout=(p,ms,what)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(what+': timed out after '+ms+' ms')),ms))]);
 L.run(async()=>{
