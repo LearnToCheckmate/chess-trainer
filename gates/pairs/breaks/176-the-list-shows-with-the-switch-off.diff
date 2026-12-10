@@ -1,9 +1,11 @@
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6092,5 +6092,5 @@
+@@ -7250,7 +7250,7 @@
    const [ccGames,setCcGames]=useState(null);
+   const ccGamesRef=useRef(null);ccGamesRef.current=ccGames;   /* #555 B2 (job 54): the gallery's KEV and LNG cards find his game in the list as it is AFTER they open Review (their own render's ccGames can still be null) */
    /* batch 13 (games in progress, developer only - see LIVE_REVIEW): liveOn is the whole gate. The list is memory only. */
 -  const liveOn=devOn&&LIVE_REVIEW;
 +  const liveOn=devOn;
    const [liveGames,setLiveGames]=useState(null);   // null: not asked yet
    const [liveStat,setLiveStat]=useState(null);     // the open game: {at: last check, ended, err}
+   const liveAtRef=useRef({}),liveByRef=useRef({}),liveCurRef=useRef(null),liveBusyRef=useRef(false),liveTickRef=useRef(null),liveRevRef=useRef(null),liveOwnRef=useRef([]);
