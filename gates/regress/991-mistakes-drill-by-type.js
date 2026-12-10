@@ -22,6 +22,7 @@
 //  TC-R555ty7 a tap on Fork deals the fork cards only (Card 1 of 1, the fork card's position on the board); Material deals the two material
 //             cards; All deals the three again; a type with no card is disabled.
 //  TC-R555ty8 zero app errors.
+// CONTROL-RECORD: f62a2d8d 2026-12-10 total=38 red=27 scope=trial:c2a089aa2806 how=#555 B2 job 38 step 2: the tree before the change (9633e840's chess.jsx, CT_SRC and CT_APP both on it) - no MISTAKE_TYPE_CAP and the old capMistakes (TC-R555ty1 both, ty2 two, ty3 the typed pool, ty4 the upgrade: 140 kept), and no type row in the drill (ty5 and ty7 at kunal761, 320x568 and the Home Screen app; ty6 and ty8 green); the change (trial 53f31283a202) 38/0
 // KNOW ITS LIMIT: three hand-made cards; the type of a real card is gate 347's. A larger text size on a short phone, where the room is under 32
 // and the row gives way, is not driven here.
 const L=require('../lib');const E=require('../engine-extract');
