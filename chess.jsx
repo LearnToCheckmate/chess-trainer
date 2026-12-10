@@ -709,6 +709,34 @@ function syncMetaMerge(a,b){const out={t:{...a.t},s:{}};Object.keys(b.t).forEach
     new Set([...Object.keys(A),...Object.keys(B)]).forEach(id=>{const p=A[id]||[0,0],q=B[id]||[0,0];S[id]=[Math.max(+p[0]||0,+q[0]||0),Math.max(+p[1]||0,+q[1]||0)];});out.s[k]=S;});return out;}
 const syncAlive=(S,id)=>{const p=S&&S[id];return !p||(+p[0]||0)>=(+p[1]||0);};
 // the merged value to store for key k, or null to keep this device's own. lm/cm: this device's and the account's meta; mm: both merged.
+/* #555 B2 SYN-10 (jobs/accounts-devices-check-2026-11-12, "data stored twice"): ONE COPY IN THE ACCOUNT. Lesson progress, the computer's
+   strength and the coach plan were written twice into users/{uid} - inside ctProgress (ct_learnprog, ct_elo, ct_coachtargets, ct_coachtier),
+   stamped in ct_syncmeta and merged by syncMerge, and again at the top level (learnprog, elo, coachtargets, coachtier) with no stamp, read at
+   sign-in by a second set of rules whose writes then counted as fresh changes on this device. ctProgress is the copy kept: it is the one with
+   change times, per-key merge rules, the pull-before-every-push (cg5 SYN-07) and the size check (SYN-09). The top-level fields are no longer
+   written and are left in the account untouched; they are READ once more here, folded into the account's ctProgress copy before the pull merges
+   it, so a value only the old copy holds is never lost:
+     learnprog     - every lesson in either copy, days unioned, bseq the larger, learned if either says so;
+     elo           - the ctProgress copy when it carries a change time; otherwise the top-level copy, which every build wrote on every change
+                     (an unstamped pair disagrees only when a build that wrote only the top level made the later change); never the 800 default;
+     coach plan    - the ctProgress copy when either of its two keys carries a change time; otherwise the copy that has cleared more tiers
+                     (cleared only grows, so it is the plan's own stamp), the ctProgress copy on a tie; a key ctProgress lacks is filled. */
+function syncFoldLegacy(d){if(!d||typeof d!=='object')return null;const p0=(d.ctProgress&&typeof d.ctProgress==='object')?d.ctProgress:null;
+  const lp=(d.learnprog&&typeof d.learnprog==='object'&&!Array.isArray(d.learnprog))?d.learnprog:null,le=(typeof d.elo==='number'&&isFinite(d.elo))?Math.round(d.elo):null;
+  const lt=Array.isArray(d.coachtargets)?d.coachtargets.filter(x=>typeof x==='string'):null,lr=(d.coachtier&&typeof d.coachtier.cleared==='number')?d.coachtier:null;
+  if(!lp&&le==null&&!lt&&!lr)return p0;
+  const p=Object.assign({},p0||{});const cm=syncMetaRead(p[SYNC_META]);const P=(v)=>{try{return typeof v==='string'?JSON.parse(v):v;}catch(e){return undefined;}};
+  if(lp){const a=P(p.ct_learnprog);const A=(a&&typeof a==='object'&&!Array.isArray(a))?a:{};const out={...lp,...A};
+    Object.keys(lp).forEach(x=>{if(!A[x])return;const u=A[x]||{},v=lp[x]||{};const days=[...new Set([...(u.days||[]),...(v.days||[])])].sort();
+      out[x]={...v,...u,learned:days.length>=1||!!u.learned||!!v.learned,days,...((typeof u.bseq==='number'||typeof v.bseq==='number')?{bseq:Math.max(u.bseq||0,v.bseq||0)}:null)};});
+    if(Object.keys(out).length)p.ct_learnprog=JSON.stringify(out);}
+  if(le!=null&&le!==800){const ce=p.ct_elo!=null?parseInt(p.ct_elo):NaN;if(isNaN(ce)||(!(+cm.t.ct_elo>0)&&ce!==le))p.ct_elo=String(le);}
+  if(lt||lr){const stamped=(+cm.t.ct_coachtargets>0)||(+cm.t.ct_coachtier>0);const ct=P(p.ct_coachtier);const cc=(ct&&typeof ct.cleared==='number')?ct.cleared:null;
+    const ctg=P(p.ct_coachtargets);const hasT=Array.isArray(ctg)&&ctg.length>0;
+    const tier=(o)=>JSON.stringify({cleared:o.cleared,swapsLeft:typeof o.swapsLeft==='number'?o.swapsLeft:2,...(typeof o.swapAt==='number'?{swapAt:o.swapAt}:null)});
+    if(!stamped&&lr&&cc!=null&&lr.cleared>cc){p.ct_coachtier=tier(lr);if(lt)p.ct_coachtargets=JSON.stringify(lt);}
+    else if(!stamped){if(lr&&cc==null)p.ct_coachtier=tier(lr);if(lt&&lt.length&&!hasT&&(cc==null||!lr||lr.cleared===cc))p.ct_coachtargets=JSON.stringify(lt);}}
+  return p;}
 function syncMerge(k,lv,cv,lm,cm,mm){
   const lt=+(lm.t[k]||0),ct=+(cm.t[k]||0);const P=(s)=>{try{return JSON.parse(s);}catch(e){return undefined;}};
   const lo=P(lv),co=P(cv);
@@ -6627,7 +6655,7 @@ function AppMain(){
   useEffect(()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.load||!cloudUser){setSyncPulled(false);syncPulledRef.current=false;setCloudDev(false);return;}
     let dead=false,retry=null;
     syncLastPullRef.current=Date.now();
-    C.load().then(d=>{if(dead)return;setCloudDev(!!(d&&d.dev===true));const prog=d&&d.ctProgress;let applied=0;const namesIn={};const changed=[];
+    C.load().then(d=>{if(dead)return;setCloudDev(!!(d&&d.dev===true));const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
       const raw=(()=>{try{return Storage.prototype.setItem.bind(localStorage);}catch(e){return (k,v)=>localStorage.setItem(k,v);}})();
       const lm=syncMetaLoad(),cm=syncMetaRead(prog&&prog[SYNC_META]),mm=syncMetaMerge(lm,cm);
       let acctsBefore=[];try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'[]');if(Array.isArray(a))acctsBefore=a;}catch(e){}
@@ -8821,11 +8849,9 @@ function AppMain(){
         const data=await C.load();
         if(data){
           if(typeof data.theme==='number'&&data.theme>=0&&data.theme<THEMES.length)setTheme(data.theme);if(typeof data.skin==='number'&&data.skin>=0&&data.skin<SKINS.length)setSkin(data.skin);
-          if(typeof data.elo==='number')setCpuElo(Math.max(ELO_MIN,Math.min(ELO_MAX,data.elo)));
+          /* #555 B2 SYN-10: elo, learnprog, coachtargets and coachtier are no longer read here by a second set of rules - the ctProgress pull reads
+             them (syncFoldLegacy), so they merge once, by the stamped rules, and are not re-stamped as this device's own changes. */
           if(data.hintprefs&&typeof data.hintprefs==='object'){hintPrefsRef.current={...data.hintprefs};try{localStorage.setItem('ct_hintprefs',JSON.stringify(hintPrefsRef.current));}catch{}}
-          if(data.learnprog&&typeof data.learnprog==='object'){const lp=migLearnProg(data.learnprog);setLearnProg(loc=>{const out={...loc};for(const k in lp){const a=out[k]||{},b=lp[k]||{};const days=[...new Set([...(a.days||[]),...(b.days||[])])].sort();out[k]={learned:days.length>=1,days,...((typeof a.bseq==='number'||typeof b.bseq==='number')?{bseq:Math.max(a.bseq||0,b.bseq||0)}:null)};}return out;});}
-          if(Array.isArray(data.coachtargets)&&data.coachtargets.length&&!(coachTargetsRef.current||[]).length)setCoachTargets(migSlate(data.coachtargets));
-          if(data.coachtier&&typeof data.coachtier.cleared==='number'&&data.coachtier.cleared>(coachTierRef.current.cleared||0))setCoachTier({cleared:data.coachtier.cleared,swapsLeft:(typeof data.coachtier.swapsLeft==='number'?data.coachtier.swapsLeft:2),swapAt:(typeof data.coachtier.swapAt==='number'?data.coachtier.swapAt:Date.now())});
           /* #550 SEC-02: the free Coach previews used are kept on the account too (firestore.rules lets users/{uid}.coachfree only grow), so
              clearing site data or a new device does not hand a signed-in player three more. A signed-out player's count is still local only. */
           if(typeof data.coachfree==='number'&&isFinite(data.coachfree))setCoachFree(c=>Math.max(c,Math.min(COACH_FREE_LOOKS,Math.max(0,Math.round(data.coachfree)))));
@@ -8837,7 +8863,7 @@ function AppMain(){
             if(typeof cp.online==='number')setPzOSolved(o=>Math.max(o,cp.online));
           }
         }else{
-          C.save({theme:syncRef.current.theme,skin:syncRef.current.skin,elo:syncRef.current.elo,hintprefs:readHintPrefs(),pz:{solved:pzSolvedRef.current,streak:pzStreakRef.current,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current},learnprog:learnProgRef.current,coachtargets:coachTargetsRef.current,coachtier:coachTierRef.current});
+          const _p0=C.save({theme:syncRef.current.theme,skin:syncRef.current.skin,hintprefs:readHintPrefs(),pz:{solved:pzSolvedRef.current,streak:pzStreakRef.current,streakAt:pzStreakAtRef.current,best:pzBestRef.current,xp:pzXPRef.current,online:pzOSolvedRef.current,onlineIds:pzOSolvedIdsRef.current}});if(_p0&&_p0.catch)_p0.catch(()=>{});   /* #555 B2 SYN-10: learnprog, coachtargets, coachtier and elo travel in ctProgress only */
         }
       }catch(e){}
     });
@@ -8845,9 +8871,9 @@ function AppMain(){
   useEffect(()=>{
     const C=(typeof window!=='undefined')?window.CTCloud:null;
     if(!C||!cloudUser)return;
-    const t=setTimeout(()=>{try{C.save({theme,skin,elo:cpuElo,hintprefs:readHintPrefs()});}catch(e){}},800);
+    const t=setTimeout(()=>{try{const p=C.save({theme,skin,hintprefs:readHintPrefs()});if(p&&p.catch)p.catch(()=>{});}catch(e){}},800);   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */
     return ()=>clearTimeout(t);
-  },[theme,cpuElo,skin,cloudUser]);
+  },[theme,skin,cloudUser]);
   // Mirror puzzle progress to local store (covers cloud-merged data) + push to cloud
   useEffect(()=>{
     const o={solved:pzSolvedMap,streak:pzStreak,streakAt:pzStreakAtRef.current,best:pzBest,xp:pzXP,online:pzOSolved,onlineIds:pzOSolvedIds};
@@ -8858,8 +8884,8 @@ function AppMain(){
     let t2=null; if(C&&cloudUser){   /* #550 SEC-15: the account the APP accepted (after the ct_owner check), not the bridge's raw user - a save here used to be able to carry the last player's puzzles into a new account in the moment before the wipe */const go=()=>{t2=setTimeout(()=>{if(!syncPulledRef.current){go();return;}try{C.save({pz:{...o,streakAt:pzStreakAtRef.current}});}catch(e){}},1000);};go();}
     return ()=>{clearTimeout(t1);if(t2)clearTimeout(t2);};
   },[pzSolvedMap,pzStreak,pzBest,pzXP,pzOSolved,pzOSolvedIds,cloudUser]);
-  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!cloudUser)return;const t=setTimeout(()=>{try{C.save({learnprog:learnProgRef.current});}catch(e){}},900);return ()=>clearTimeout(t);},[learnProg,cloudUser]);
-  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!cloudUser)return;const t=setTimeout(()=>{try{C.save({coachtargets:coachTargetsRef.current,coachtier:coachTierRef.current});}catch(e){}},900);return ()=>clearTimeout(t);},[coachTargets,coachTier,cloudUser]);
+  /* #555 B2 SYN-10: the two top-level saves of learnprog and of the coach plan are gone - both travel in ctProgress (ct_learnprog,
+     ct_coachtargets, ct_coachtier), pushed by syncPush whenever their localStorage copy changes. */
   const cloudSignIn=()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C)return;setCloudErr('');if(ctOffline()){setCloudErr(signInFailMsg(null));return;}   /* #550 ERR-05: offline, said at once instead of a tap that does nothing */
     try{const p=C.signIn();if(p&&p.catch)p.catch(e=>{setCloudErr(signInFailMsg(e));});}catch(e){setCloudErr(signInFailMsg(e));}};   /* #550: no message asks a player to set anything up */
   /* #550 SEC-15 and SEC-16: signing out takes this player off Play nearby and Quick match while still signed in (the rules need the uid),
