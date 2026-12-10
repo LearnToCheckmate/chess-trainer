@@ -5,7 +5,7 @@
 //   tab bar's setMode; Play opens its New game sheet over the tab bar, so it is left by Home, not a tab), a sideways phone, a review opened and closed (gate 192 TC-R317's ground), the Home screen (it lies over the tab screens,
 //   so the list was never unmounted under it), a real phone's timing.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; nothing here reads an engine number.
-// gates/regress/993-review-list-kept-across-tabs.js (placeholder number; the lead numbers it) - THE REVIEW GAMES LIST STAYS MOUNTED ACROSS A TAB
+// gates/regress/367-review-list-kept-across-tabs.js (placeholder number; the lead numbers it) - THE REVIEW GAMES LIST STAYS MOUNTED ACROSS A TAB
 // SWITCH, SO COMING BACK IS AT ONCE AND KEEPS ITS PLACE. TC-R555kl1..kl7.
 // WHY [#555 B2, jobs/speed-check-regressions-2026-11-12 SPD-06's second half: "the 200-row games list renders the first 30-50 rows and extends
 // on scroll or Show more, AND STAYS MOUNTED ACROSS A TAB SWITCH"; #553 B3 built the first half (GLIST_FIRST) and noted the second as not built].
@@ -72,4 +72,4 @@ L.run(async()=>{
   L.say(back.cnt==='465 loaded'&&!!more&&more.n1>more.n0,'TC-R555kl6 the list still works when it comes back: "'+back.cnt+'", and Show more games draws more rows ('+(more?more.n0+' -> '+more.n1:'no tap')+')',{cnt:back.cnt,more});
   L.say(b.errs.length===0,'TC-R555kl7 zero app errors',b.errs.slice(0,3));
   await b.close();
-},'993-review-list-kept-across-tabs');
+},'367-review-list-kept-across-tabs');

@@ -6,7 +6,7 @@
 //   fields is gate 145's in-process model, not exercised here), a device that already holds its own stamped values (gate 145's ground), a
 //   second device, an old build still writing the top-level copies after this one stopped (its later change would be lost - stated, not gated).
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; nothing here reads an engine number.
-// gates/regress/992-account-data-stored-once.js (placeholder number; the lead numbers it) - LESSON PROGRESS, THE COMPUTER'S STRENGTH AND THE
+// gates/regress/366-account-data-stored-once.js (placeholder number; the lead numbers it) - LESSON PROGRESS, THE COMPUTER'S STRENGTH AND THE
 // COACH PLAN ARE STORED ONCE IN THE ACCOUNT, AND THE OLD SECOND COPY IS READ ONCE SO NOTHING IN IT IS LOST. TC-R555dt1..dt6.
 // WHY [#555 B2, jobs/accounts-devices-check-2026-11-12 SYN-10, "data stored twice": users/{uid} carried learnprog, elo, coachtargets and
 // coachtier at the top level (no change stamp, read at sign-in by their own rules and then re-stamped as this device's changes) AND inside
@@ -78,4 +78,4 @@ L.run(async()=>{
     L.say(nSaves>0&&bad.length===0,'TC-R555dt6 one path written: of '+nSaves+' saves across the '+ks.length+' devices, '+bad.length+' carry a top-level learnprog/elo/coachtargets/coachtier'+(bad.length?' ('+bad.slice(0,8).join(', ')+')':''),bad);}
   { const r=R.oldDefault,p=r.prog||{};
     L.say((r.elo==null||r.elo==='800')&&(p.ct_elo==null||p.ct_elo==='800'),'TC-R555dt7 the old copy\'s 800 default is not a choice: strength '+r.elo+', backup ct_elo '+p.ct_elo);}
-},'992-account-data-stored-once');
+},'366-account-data-stored-once');

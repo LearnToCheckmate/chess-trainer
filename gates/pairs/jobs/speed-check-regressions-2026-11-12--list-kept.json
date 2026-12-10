@@ -1,7 +1,7 @@
 {
  "job": "speed-check-regressions-2026-11-12",
  "about": "#555 B2, SPD-06's second half: the Review games list stays mounted (hidden, display:none) across a tab-bar switch, frozen (GlistFreeze, rows not even built) while hidden and for the first frame back, so coming back paints all 200 rows at the list's kept place in one frame, and leaving costs no more than before. Graded by gate 993 (placeholder number) at kunal761 with his data's size (465 games), the two tab taps at 4x CPU. NOT GRADED BY A BREAK: the first-frame freeze is a speed choice only (an unfrozen first frame shows the same DOM, measured 204 ms against 126-136 ms, too close to the bar to grade without flake). NOT COVERED: SPD-04 (the code split, with the orchestrator); leaving by Home or into a review/drill (those unmount as before); a real phone's timing.",
- "gate": "gates/regress/993-review-list-kept-across-tabs.js",
+ "gate": "gates/regress/367-review-list-kept-across-tabs.js",
  "checks": [
   "TC-R555kl[1-8] "
  ],
