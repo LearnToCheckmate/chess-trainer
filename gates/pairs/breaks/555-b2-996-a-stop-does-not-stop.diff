@@ -1,0 +1,11 @@
+--- a/functions/reviewjob.js
++++ b/functions/reviewjob.js
+@@ -99,7 +99,7 @@
+   try {
+     const out = await RUN.runReview(eng, j.pgn, j.lv, {
+       part,
+-      stopped: () => { if (stopFlag) return true; if (clock() - t0 > LEG_BUDGET_MS) { outOfTime = true; return true; } return false; },
++      stopped: () => { if (clock() - t0 > LEG_BUDGET_MS) { outOfTime = true; return true; } return false; },
+       // one write per finished group: its results (kept for a resume) and the progress the waiting screen shows, together
+       onGroup: async (g, rs) => { const p = {}; rs.forEach((r, k) => { part[g + k] = r; p["part." + (g + k)] = r; });
+         const f = Math.min(1, (g + rs.length) / ((j.plies || 0) + 1)); if (f - lastP >= PROGRESS_EVERY) { lastP = f; p.progress = Math.round(f * 1000) / 1000; p.updatedAt = clock(); }

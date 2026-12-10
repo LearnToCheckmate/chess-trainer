@@ -1,0 +1,11 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10467,7 +10467,7 @@
+   /* #555 B2 (job 51): the server choice. Not Pro: the Pro panel says what it is part of. Pro: the notification is asked for (only now - his
+      "when they allow notifications"), the review is queued, and the waiting screen shows it with the server's progress. */
+   const srvStart=async()=>{const S=srvSheet;if(!S)return;
+-    if(!isPro){setSrvSheet(null);setUpgradeMsg('Reviews on the server are part of Pro: start one, close the app, and we tell you when it is ready.');setAcctOpen(true);return;}
++    if(false){setSrvSheet(null);setUpgradeMsg('Reviews on the server are part of Pro: start one, close the app, and we tell you when it is ready.');setAcctOpen(true);return;}
+     let push=false;try{push=!!(await window.CTCloud.pushEnable());}catch(e){push=false;}
+     let r=null;try{r=await window.CTCloud.reviewQueue({pgn:S.pgn,lv:S.lv,title:srvTitle(S.pgn,S.meta)});}catch(e){setSrvErr(srvErrText(e));return;}
+     if(!r||!r.jobId){setSrvErr('The server did not answer. Review it here instead.');return;}

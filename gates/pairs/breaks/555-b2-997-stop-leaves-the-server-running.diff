@@ -1,0 +1,11 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7345,7 +7345,7 @@
+   const stopReview=()=>{const st=anaStopRef.current;if(st){st.on=true;st.ext=true;}anaStopRef.current=null;
+     /* #555 B2 (job 51): stopping a server review stops the server job too (reviewStop), so it costs nothing more; its finished groups stay on
+        the server, so the same game sent again picks up there */
+-    {const J=srvJobRef.current;if(J&&!J.done){try{const p=window.CTCloud&&window.CTCloud.reviewStop&&window.CTCloud.reviewStop(J.id);if(p&&p.catch)p.catch(()=>{});}catch(e){}setSrvJob(null);}}try{poolClose();}catch(e){}setAnaLoadAt(0);setAnaStopAsk(false);setAnaView(null);setAnaClock(null);setAnalyzing(false);setProgress(0);};
++    {const J=srvJobRef.current;if(J&&!J.done){setSrvJob(null);}}try{poolClose();}catch(e){}setAnaLoadAt(0);setAnaStopAsk(false);setAnaView(null);setAnaClock(null);setAnalyzing(false);setProgress(0);};
+   useEffect(()=>{if(!analyzing)return;const t=setInterval(()=>setAnaTick(x=>x+1),5000);return ()=>clearInterval(t);},[analyzing]);
+   const [pgnErr,setPgnErr]=useState('');
+   const [showBest,setShowBest]=useState(false);

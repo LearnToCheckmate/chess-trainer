@@ -1,0 +1,11 @@
+--- a/functions/review-run.js
++++ b/functions/review-run.js
+@@ -81,7 +81,7 @@
+     if (whole) rs = Array.from({length: g1 - g + 1}, (_, j) => part[g + j]);
+     for (let a = 0; !rs && a < 3; a++) {
+       const got = [];
+-      for (let i = g; i <= g1; i++) { const r = await one(fen(i), i === g, dx); if (!r.ok) break; got.push(r); }
++      for (let i = g; i <= g1; i++) { const r = await one(fen(i), false, dx); if (!r.ok) break; got.push(r); }
+       if (got.length === g1 - g + 1) rs = got;
+     }
+     if (!rs) throw new Error("engine-stopped");
