@@ -89,8 +89,12 @@ L.run(async()=>{
         L.say(m.board.w>=want.capped-0.5&&Math.abs(gl-gr)<=1.5,'TC-R263c '+tag+' '+pn+': the height caps Review\'s board here (the rows at their tightest, 235 with the thin button row, and the 20 inset leave '+want.capped+'), so it is at least '+want.capped+' and centred - '+m.board.w+' ('+gl+' left, '+gr+' right) against Play\'s '+pw,{board:m.board,play:play.board});
       }else
       L.say(Math.abs(m.board.w-pw)<=0.5&&Math.abs(gl)<=1.5&&Math.abs(gr)<=1.5,'TC-R263a '+tag+' '+pn+': Review\'s board is the full width, as Play\'s - '+m.board.w+' against Play\'s '+pw+' of '+m.vw+', '+gl+'px from the left and '+gr+'px from the right',{board:m.board,play:play.board});
-      const order=!!m.bot&&!!m.strip&&!!m.rc&&!!m.tb&&m.bot.t>=m.board.b-0.5&&m.strip.t>=m.bot.b-0.5&&m.rc.t>=m.strip.b-0.5&&m.tb.t>=m.rc.b-0.5&&m.tb.b<=want.paint+0.5;
-      L.say(order,'TC-R263b '+tag+' '+pn+': the rows stack on screen - board, bottom bar, move strip, the explanation\'s box, the buttons ending at '+(m.tb&&m.tb.b)+' of '+want.paint,{board:m.board,bot:m.bot,strip:m.strip,rc:m.rc,tb:m.tb});
+      /* RE-KEYED [#555 B2, jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09, his pick docs/run-answers
+         build__1796689671409-q18-answer]: where the top row is shown (700 tall and over) the move strip sits ABOVE the board's rows, on top of
+         the top player bar, and the explanation's box follows the bottom bar; under it the strip keeps its place between them, as before. */
+      const _up=!!m.strip&&!!m.board&&m.strip.b<=m.board.t+0.5;
+      const order=!!m.bot&&!!m.strip&&!!m.rc&&!!m.tb&&m.bot.t>=m.board.b-0.5&&(_up?(m.vh>=700&&m.rc.t>=m.bot.b-0.5):(m.strip.t>=m.bot.b-0.5&&m.rc.t>=m.strip.b-0.5))&&m.tb.t>=m.rc.b-0.5&&m.tb.b<=want.paint+0.5;
+      L.say(order,'TC-R263b '+tag+' '+pn+': the rows stack on screen - '+(_up?'the move strip above the board, then the board, bottom bar, the explanation\'s box':'board, bottom bar, move strip, the explanation\'s box')+', the buttons ending at '+(m.tb&&m.tb.b)+' of '+want.paint,{board:m.board,bot:m.bot,strip:m.strip,rc:m.rc,tb:m.tb});
     }
     await b.browser.close().catch(()=>{});
   }
