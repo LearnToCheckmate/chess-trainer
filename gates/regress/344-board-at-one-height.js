@@ -21,7 +21,7 @@
 //      BOARD (rev-graph-top), whole (nothing scrolled out of its box), and NOT under the board; the move's sentence (rev-why-txt) keeps the
 //      band under the board, on the screen; the board's top stays 226 (c above)
 //   q21 [his q21 answer A, build__1796689671409-q21-answer]: (a) Review with the eval graph switched off (ct_graphsize none) CLOSES the room
-//      above the player bar - the room holds 0, the move strip starts within 1 of the top row's foot, and the board is the full width; (b) the
+//      above the player bar - the room holds 0, the move strip starts at the top row's foot plus its own 6 gap (6.5 at most), and the board is the full width; (b) the
 //      drill's Analysis room is not empty: the engine's line fills it (the q19 line at drill-analysis is that check)
 // CT_G990_ONLY=<screen,...> and CT_G990_GEOS narrow a probe run (q19/q21 run with ONLY empty or naming 'q19' / 'q21').
 // CONTROL-RECORD: 8e14768c 2026-12-09 total=141 red=34 scope=trial:425964f38c18 how=(run at 15d06f09) #555 B2, THE TREE BEFORE (a33b4ddf's chess.jsx, the lead's head before this job): c red on all ten screens at 375x761 and 390x844 but the lesson (tops 118, 118, 140.5, 120.5, 295, 144, 118, 52, 52 against the lesson's 226.4), f red on Review, both Analyses, Play, Pass & Play, Tactics and Strategy at both, e red at both; the 320x568 lines stay green there (the old tops are all above 226 and the foot rows on screen); the same gate on 3c77508f368e (f94a1df1's tree) 141/0
@@ -100,7 +100,7 @@ L.run(async()=>{
     const ok=!err&&!!m&&!!m.board&&!!m.head&&!!m.strip;
     L.say(ok&&!m.graph,T+'TC-R555q21a PRECONDITION Review was reached with its top row, its move strip and its board, and no eval graph is drawn'+(err?' ('+err+')':''),m&&{board:m.board,head:m.head,strip:m.strip,graph:m.graph});
     if(ok){const bd=m.board,gap=Math.round((m.strip.t-m.head.b)*10)/10;
-      L.say((!m.slot||m.slot.h<=0.5)&&Math.abs(gap)<=1,T+'TC-R555q21a the room above the player bar is closed: it holds '+(m.slot?m.slot.h:0)+' and the move strip starts '+gap+' under the top row',{slot:m.slot,head:m.head,strip:m.strip});
+      L.say((!m.slot||m.slot.h<=0.5)&&gap>=-0.5&&gap<=6.5,T+'TC-R555q21a the room above the player bar is closed: it holds '+(m.slot?m.slot.h:0)+' and the move strip starts '+gap+' under the top row (its own 6 gap at most)',{slot:m.slot,head:m.head,strip:m.strip});
       L.say(Math.abs(bd.w-m.vw)<=0.5&&Math.abs(bd.x)<=0.5,T+'TC-R555q21a the board is the full width: '+bd.w+' at '+bd.t,bd);}
     L.say(b.errs.length===0,T+'TC-R555q21a zero app errors',b.errs.slice(0,3));await b.browser.close();}
 });
