@@ -919,6 +919,12 @@ L.run(async()=>{
  L.say(SHEET_SEEN.length>0,'TC-LS-017 the note sheet was driven at at least one geometry where the long note still overflows its grown box ('+(SHEET_SEEN.join(', ')||'none')+') - its lines above did not all go unrun',SHEET_SEEN);   /* #554 B4 AUD-L13: a missing denominator is reported, never credited */
  for(const geo of ['short375','390x568','375x520','320x520','320x540']){
   SKIP='every geometry here is a short phone: the demo row this block measures is in the lesson bar, #550 a42';
+  /* #555 B2 (jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18, part 2): WHILE SKIP IS SET THIS BLOCK CANNOT ASSERT
+     ANYTHING - every line in it goes through say(), which prints NOT RUN under SKIP - yet it launched, drove practice and the demo end and
+     measured at all five geometries: about 200 s of the gate's 622 (measured, trial 585361e03d7c) for 140 NOT RUN notes and no PASS or FAIL.
+     So with SKIP set the geometry is not driven; it says so in one note. The code below is kept as it was: the day SKIP is lifted for a
+     geometry (a short phone's demo row out of the lesson bar), it is driven and asserts again, with nothing else to change. */
+  if(SKIP){L.note('NOT RUN ('+SKIP+'): '+geo+': the wide-and-short block (28 lines: the demo row\'s label and flip, the action row, the practice row\'s ink, the page lock) - not driven, since every line of it is NOT RUN while this holds');continue;}
    const g = geo==='390x568' ? {w:390,h:568,safe:'',label:'390x568 = the wide-and-short corner, one step up'}
            : geo==='375x520' ? {w:375,h:520,safe:'',label:'375x520 = short enough that the practice row starves'}
            : geo==='320x520' ? {w:320,h:520,safe:'',label:'320x520 = narrow AND short: the worst case of both rows'}
