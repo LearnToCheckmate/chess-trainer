@@ -1,12 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -2327,7 +2327,7 @@
+@@ -2336,7 +2336,7 @@
      const bB=haveB?whyBand(pB):null,bA=whyBand(pA);
      let shape=whyShape(pos,bestMove,playedMv)||' was stronger';
      /* #555 B2 part 7: with the card's engine lines (F, drillFx's form), the reason says only what they bear out (see drillFx) */
 -    const X=F?drillFxRead(pos,bestMove,playedMv,F):null;
 +    const X=null;
      if(X){if(X.mate)shape=X.mate===1?' forces mate':(X.mate>FX_MATE_SAY_MAX?' starts a forced mate':(' forces '+fxMateIn(X.mate)));
+       else if(shape===' forks two pieces'&&!X.wins&&X.thr)shape=' attacks two pieces';   /* q7 (b): the threat without the win */
        else if(/^ (wins material|forks two pieces)$/.test(shape)&&!X.wins)shape=' was stronger';}
-     const allowsN=X&&X.allows?(playedSan+' allows '+fxMateIn(X.allows)):'';

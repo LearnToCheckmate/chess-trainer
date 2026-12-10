@@ -1,12 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -2297,7 +2297,7 @@
-    pawn or more; a played move is said to hang or drop a piece only where the line after it loses one. A card with no engine lines (stored
-    before this build, or by the built-in engine) keeps the board's sentence. */
- function drillFx(F){try{if(!F||!F.best||!F.after)return null;const cut=(L)=>L?(L.mate?L.ucis:L.ucis.slice(0,L.n||0)):[];   // kept only as far as the material count reads (the card is stored on the phone)
--  return {v:1,bu:F.best.u||null,bl:cut(F.best.line),bm:(F.best.mate&&F.best.mate.side===F.M)?F.best.mate.n:0,al:cut(F.after.line),am:(F.after.mate&&F.after.mate.side===F.Ot)?F.after.mate.n:0};}catch(e){return null;}}
-+  return {v:1,bu:F.best.u||null,bl:cut(F.best.line),bm:0,al:cut(F.after.line),am:0};}catch(e){return null;}}
+@@ -2307,7 +2307,7 @@
+   /* #555 B2, his q7 (b) (Desk B16-Q7, 9 Dec): w2 is whether a SECOND, deeper search (F.best.line2, the review's depth plus FX_D2 from the
+      position after the card's move) also nets the material the best line wins: 1 it does, 0 it does not, absent when no second search ran */
+   const L2=F.best.line2;const w2=L2?((L2.mate||L2.net>=1)?1:0):undefined;
+-  return {v:1,bu:F.best.u||null,bl:cut(F.best.line),bm:(F.best.mate&&F.best.mate.side===F.M)?F.best.mate.n:0,al:cut(F.after.line),am:(F.after.mate&&F.after.mate.side===F.Ot)?F.after.mate.n:0,...(w2!==undefined?{w2}:{})};}catch(e){return null;}}
++  return {v:1,bu:F.best.u||null,bl:cut(F.best.line),bm:0,al:cut(F.after.line),am:0,...(w2!==undefined?{w2}:{})};}catch(e){return null;}}
  // what a card's engine lines bear out for its best move and the move played: {best (the line starts with the card's move), mate (the best
  // move forces mate in n), wins (its line nets a pawn or more, or mates), allows (the played move allows mate in n), loses (the played move
  // with the line after it loses a pawn or more)}; null without lines

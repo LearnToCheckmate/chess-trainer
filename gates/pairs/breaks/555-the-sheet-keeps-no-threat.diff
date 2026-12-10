@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -2891,7 +2891,7 @@
-   F.gap=(F.best.cp!=null&&F.after.cp!=null)?F.best.cp-F.after.cp:null;
+@@ -2927,7 +2927,7 @@
+   if(Array.isArray(eng.pre2)&&eng.pre2[0]&&eng.pre2[0]===bestU)F.best.line2=fxLine(pos,eng.pre2);
    // what the move itself took, so the reply's line is counted from BEFORE the move: a recapture after a capture is a trade, not a loss
    {const cap=mv.epCap?{t:'p'}:pos.board[mv.tr][mv.tc];F.moveGain=(cap?(SEEVAL[cap.t]||0):0)+(mv.promo?((SEEVAL[String(mv.promo).toLowerCase()]||0)-1):0);F.lost=F.after.line.net-F.moveGain;}   // signed, in the mover's frame: a better alternative is never clipped to zero
 -  if(eng.rep&&eng.thr){const rm=uciToMove(post,eng.rep);if(rm){const g3=makeMove(post,rm);
