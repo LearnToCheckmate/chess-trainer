@@ -22,9 +22,9 @@
 // but no firebase-tools and no emulator jar, and a build run may not fetch them), so how Firestore EVALUATES these lines is not measured
 // here. The same rules are written as emulator cases in rules-test/firestore.rules.test.js ('reviewJobs: ...', 'pushTokens: ...'), to run
 // before the rules are published - and they have not been run.
-// CONTROL-RECORD: 5c8be773 2026-12-10 total=9 red=5 scope=env:CT_RULES=3fa9ec262887 how=(run on the working tree that became 5c8be773; the scope names the md5 of the rules file CT_RULES pointed at) THE TREE BEFORE job 51: c36ff7a7's firestore.rules (no reviewJobs or pushTokens block) - both fr1, both fr2 and fr3 red; fr4 and the denominator green
-// CONTROL-RECORD: 5c8be773 2026-12-10 total=9 red=1 scope=env:CT_RULES=672bfb0dec15 how=(run on the working tree that became 5c8be773) today's rules with one line added to reviewJobs: allow create: if signedIn() && request.resource.data.uid == me() - the fr1 no-client-writes line red
-// CONTROL-RECORD: 5c8be773 2026-12-10 total=9 red=2 scope=env:CT_RULES=143c037edbfe how=(run on the working tree that became 5c8be773) today's rules with pushTokens get widened to get, list: if signedIn() and the hasOnly([tokens, at]) clause removed - both fr2 lines red
+// CONTROL-RECORD: 4e737b2f 2026-12-10 total=9 red=5 scope=env:CT_RULES=3fa9ec262887 how=(run at 5c8be773) (run on the working tree that became 5c8be773; the scope names the md5 of the rules file CT_RULES pointed at) THE TREE BEFORE job 51: c36ff7a7's firestore.rules (no reviewJobs or pushTokens block) - both fr1, both fr2 and fr3 red; fr4 and the denominator green
+// CONTROL-RECORD: 4e737b2f 2026-12-10 total=9 red=1 scope=env:CT_RULES=672bfb0dec15 how=(run at 5c8be773) (run on the working tree that became 5c8be773) today's rules with one line added to reviewJobs: allow create: if signedIn() && request.resource.data.uid == me() - the fr1 no-client-writes line red
+// CONTROL-RECORD: 4e737b2f 2026-12-10 total=9 red=2 scope=env:CT_RULES=143c037edbfe how=(run at 5c8be773) (run on the working tree that became 5c8be773) today's rules with pushTokens get widened to get, list: if signedIn() and the hasOnly([tokens, at]) clause removed - both fr2 lines red
 const L=require('../lib');
 const fs=require('fs'),path=require('path');
 const read=(p)=>{try{return fs.readFileSync(path.isAbsolute(p)?p:path.join(L.ROOT,p),'utf8');}catch(e){return '';}};
