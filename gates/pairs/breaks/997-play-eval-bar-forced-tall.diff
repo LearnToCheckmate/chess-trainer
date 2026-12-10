@@ -1,0 +1,11 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17441,7 +17441,7 @@
+         {_showBars&&!landBars&&pBar(topColor,true)}
+         {/* #340: eval bar ABOVE the board (Kunal), full width, so the board itself keeps every pixel of screen width. The number sits at the leading end, horizontal and readable. */}
+         {_evalOn&&evalTop&&(()=>{const fr=Math.max(0.03,Math.min(0.97,0.5+evalNow/12));const wb=bottomColor==='w';const _wAhead=evalNow>=0;const _num=(inReview&&typeof evalTxt==='string')?povTxt(evalTxt,_revPov):null;return(
+-          <div data-ct="eval-bar-h" style={{width:boardPx,height:17,marginBottom:5,borderRadius:5,overflow:'hidden',position:'relative',background:'#2b2932',boxShadow:'inset 0 0 0 1px rgba(0,0,0,.45)',flexShrink:0}}>
++          <div data-ct="eval-bar-h" style={{width:boardPx,height:120,marginBottom:5,borderRadius:5,overflow:'hidden',position:'relative',background:'#2b2932',boxShadow:'inset 0 0 0 1px rgba(0,0,0,.45)',flexShrink:0}}>
+             <div style={{position:'absolute',top:0,bottom:0,[wb?'left':'right']:0,width:(fr*100)+'%',background:'linear-gradient(90deg,#f6f4ee,#dcd9cf)',transition:'width .35s ease'}}/>
+             <div style={{position:'absolute',top:0,bottom:0,left:'50%',width:1,background:'rgba(0,0,0,.35)'}}/>
+             {_num&&<div data-ct="eval-bar-num" style={{position:'absolute',top:0,bottom:0,[(_wAhead===wb)?'left':'right']:7,display:'flex',alignItems:'center',fontSize:13,fontWeight:800,fontFamily:'ui-monospace,Menlo,monospace',letterSpacing:'.2px',color:_wAhead?'#141414':'#f2f2f2',textShadow:_wAhead?'none':'0 1px 1px rgba(0,0,0,.5)',zIndex:2,pointerEvents:'none'}}>{_num}</div>}

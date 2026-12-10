@@ -1,0 +1,21 @@
+{
+ "job": "the-suite-varies-seven-geometries-and-exactly-one-font-so-no-gate-covers-a-larger-accessibility-font-2026-10-06",
+ "about": "Gate 997 (browser, placeholder number): a game against the computer (vs Pip, four plies) at kunal761 and 320x568, at text x1, x1.25 (his bar) and x1.75, with gates/drive/textscale.js as the input. Asserts the board is inside the viewport, steady across two settles and the full width of the screen, that no row (top bar, eval bar, board, bottom bar, button row) is off the screen or overlapped, and that #root and the page do not scroll, after proving the larger text grew. The third pairs file for the job beside gate 205's and gate 241's. NOT COVERED: game over, the Moves sheet, Black, a clock, gate 48's control-row budget, a real iOS Larger Text.",
+ "gate": "gates/regress/997-play-at-larger-text.js",
+ "env": {},
+ "checks": ["^TC-R555pl[1-5] "],
+ "build": "always",
+ "situations": [
+  {"name": "kunal761", "match": "^TC-R555pl[1-5] (DENOMINATOR )?kunal761 "},
+  {"name": "320x568", "match": "^TC-R555pl[1-5] (DENOMINATOR )?se "}
+ ],
+ "breaks": [
+  {"name": "play-toolbar-pushed-down", "patch": "breaks/997-play-toolbar-pushed-down.diff",
+   "why": "the button row under the board is given 160px of top margin, so Play's own fit trims the board (289 wide of 375 at kunal761) to find the room - the board is no longer the screen's width at any text size",
+   "mustFailIn": ["kunal761", "320x568"]},
+  {"name": "play-eval-bar-forced-tall", "patch": "breaks/997-play-eval-bar-forced-tall.diff",
+   "why": "the horizontal eval bar above the board is forced 120px tall instead of 17, so the board is trimmed to 345 of 375 at kunal761 and the rows around it move",
+   "mustFailIn": ["kunal761", "320x568"]}
+ ],
+ "timeoutSec": 1800
+}

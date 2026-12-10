@@ -1,0 +1,11 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16154,7 +16154,7 @@
+           (216px at 730x375) left the six controls at 27-45px wide with 278px of rail unused beside them. It now takes the
+           rail's width, so each control is ~77px at 730x375. Portrait is unchanged: the block is still boardPx there. */}
+       {_playTop&&(<div ref={boardAtAbsRef} data-ct="play-foot" data-floor="0" aria-hidden="true" style={{order:1,flex:'1 1 0',minHeight:0,width:'100%'}}/>)}{/* #555 B2: the spare under the board, over the button row (see _playTop) */}
+-      {mode==='play'&&opponent!=='online'&&(<div data-ct="play-toolbar" style={{marginTop:landGraph?0:5,...(wide?null:{paddingBottom:SAFE_B_EXTRA}),display:'flex',flexDirection:'column',alignItems:'center',gap:landGraph?4:(playFit.tight?0:7) /* #550 a36; batch 13 playFit.tight: in portrait the row under the buttons is empty (its pill is sideways only), so the 7 was a gap to nothing */,width:railed?'100%':boardPx,maxWidth:_edge?'100vw':'98vw',...(_playB?{order:2}:null) /* #550 q48 Option B (jobs/a-streamlined-board-view-like-chesscoms-2026-11-11, Kunal's answer run-answers q48, as on Review, a21): on an upright game screen the button row goes to the foot of the screen, after the move list */}}>
++      {mode==='play'&&opponent!=='online'&&(<div data-ct="play-toolbar" style={{marginTop:landGraph?0:160,...(wide?null:{paddingBottom:SAFE_B_EXTRA}),display:'flex',flexDirection:'column',alignItems:'center',gap:landGraph?4:(playFit.tight?0:7) /* #550 a36; batch 13 playFit.tight: in portrait the row under the buttons is empty (its pill is sideways only), so the 7 was a gap to nothing */,width:railed?'100%':boardPx,maxWidth:_edge?'100vw':'98vw',...(_playB?{order:2}:null) /* #550 q48 Option B (jobs/a-streamlined-board-view-like-chesscoms-2026-11-11, Kunal's answer run-answers q48, as on Review, a21): on an upright game screen the button row goes to the foot of the screen, after the move list */}}>
+         {/* #438: THE NEXT THREE SITES GAIN `&&!_gameOver`, AND THIS IS THE HALF OF THE FIX THAT PASS & PLAY
+             COULD NOT SEE. All three read `!(opponent&&!isOver&&!playEnd)&&wide`, which is true pre-game AND at
+             game over, so at game over in LANDSCAPE they mount the bot chip, the Elo pill and the Elo slider.
