@@ -19,6 +19,8 @@
 //           14...Rxd4 15.Qxd4 (the exchange won) where depth 18 has 14...Qxg2 and depth 22 14...Qa6, so 'Nd4 attacks the queen on c6, which
 //           is short of defenders' is true of the card's line and not of the deeper one - a depth question for Kunal, not a wording fault.
 //           A card with no lines (the control) is judged on the recorded facts, so its sentences are still judged.
+//  TC-R576e [#555 B2 q7 (b)] every card whose best line wins material without a mate carries fx.w2 (0 or 1): the review searched it a
+//           second time, deeper, and the drill names the win only where that search agrees (gate 990 holds the wording in node).
 //  TC-R576d on the drill screen, solved, each card's verdict is the one the app's drillVerdict gives for that card WITH its lines (node,
 //           the same chess.jsx), and the judge finds no cause in why + the screen's verdict; and for at least one card the lines change
 //           the verdict (drillVerdict without them reads differently) - the denominator that the screen reading the lines is visible.
@@ -59,6 +61,11 @@ L.run(async()=>{
   if(!cards.length)return;
   const noFx=cards.filter(c=>!(c.fx&&c.fx.v===1&&c.fx.bu===c.uci&&Array.isArray(c.fx.bl)&&Array.isArray(c.fx.al)&&c.fx.bl[0]===c.uci));
   L.say(noFx.length===0,'TC-R576b every card the review saved keeps its engine lines, best line starting with the card\'s move ('+(cards.length-noFx.length)+' of '+cards.length+')',noFx.map(c=>({played:c.played,uci:c.uci,fx:c.fx||null})));
+  /* #555 B2 q7 (b) (Desk B16-Q7): a card whose best line wins material (no mate) was searched a second time, deeper, and keeps whether that
+     search agrees (fx.w2 0 or 1) - the drill names the win only on 1. The real producer, through the review this gate already runs. */
+  {const winners=cards.filter(c=>{try{if(!(c.fx&&Array.isArray(c.fx.bl))||c.fx.bm)return false;const Lw=E.fxLine(E.fromFEN(c.fen),c.fx.bl);return !Lw.mate&&Lw.net>=1;}catch(e){return false;}});
+    const noW2=winners.filter(c=>!(c.fx.w2===0||c.fx.w2===1));
+    L.say(winners.length>=1&&noW2.length===0,'TC-R576e every card whose best line wins material keeps the second, deeper search\'s verdict on it (fx.w2): '+(winners.length-noW2.length)+' of '+winners.length,winners.map(c=>({played:c.played,uci:c.uci,w2:c.fx.w2,bl:c.fx.bl.join(' ')})));}
   const rows=cards.map(c=>rowOf(c,false)||rowOf(c,true)),recs=cards.map(c=>rowOf(c,true));const judged=rows.filter(Boolean).length;
   const whyBad=[];cards.forEach((c,i)=>{const r=rows[i];if(!r)return;const k=T.drillJudge(E,r,{why:c.why||'',verdict:''});if(k.length)whyBad.push({played:c.played,why:c.why,causes:k});});
   L.say(judged>=3&&whyBad.length===0,'TC-R576c every card\'s stored why says what the card\'s own engine lines show (truth judge, '+judged+' cards with lines, '+whyBad.length+' with a cause)',whyBad);

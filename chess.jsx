@@ -2304,12 +2304,21 @@ const WHY_DRILL_MAXW=72;
    pawn or more; a played move is said to hang or drop a piece only where the line after it loses one. A card with no engine lines (stored
    before this build, or by the built-in engine) keeps the board's sentence. */
 function drillFx(F){try{if(!F||!F.best||!F.after)return null;const cut=(L)=>L?(L.mate?L.ucis:L.ucis.slice(0,L.n||0)):[];   // kept only as far as the material count reads (the card is stored on the phone)
-  return {v:1,bu:F.best.u||null,bl:cut(F.best.line),bm:(F.best.mate&&F.best.mate.side===F.M)?F.best.mate.n:0,al:cut(F.after.line),am:(F.after.mate&&F.after.mate.side===F.Ot)?F.after.mate.n:0};}catch(e){return null;}}
+  /* #555 B2, his q7 (b) (Desk B16-Q7, 9 Dec): w2 is whether a SECOND, deeper search (F.best.line2, the review's depth plus FX_D2 from the
+     position after the card's move) also nets the material the best line wins: 1 it does, 0 it does not, absent when no second search ran */
+  const L2=F.best.line2;const w2=L2?((L2.mate||L2.net>=1)?1:0):undefined;
+  return {v:1,bu:F.best.u||null,bl:cut(F.best.line),bm:(F.best.mate&&F.best.mate.side===F.M)?F.best.mate.n:0,al:cut(F.after.line),am:(F.after.mate&&F.after.mate.side===F.Ot)?F.after.mate.n:0,...(w2!==undefined?{w2}:{})};}catch(e){return null;}}
 // what a card's engine lines bear out for its best move and the move played: {best (the line starts with the card's move), mate (the best
 // move forces mate in n), wins (its line nets a pawn or more, or mates), allows (the played move allows mate in n), loses (the played move
 // with the line after it loses a pawn or more)}; null without lines
+/* #555 B2, his q7 (b) (Desk B16-Q7, 9 Dec 2026: "only claim a material win when two depths agree"): a card names a material win only when
+   a second, deeper search agrees on it (D.w2 1, see drillFx). Where the review's line wins material and the second search does not (w2 0,
+   as 14.Nd4 in game 183973696270: the review's 14...Rxd4 15.Qxd4 wins the exchange, depths 18 and 22 win nothing), or no second search
+   ran (no w2: a card stored before this build, or a search that did not finish), `wins` is false and `thr` is true: the card names the
+   threat (the attack, the fork, the capture) without the win. A mate is not a material win and is said as before. */
 function drillFxRead(pos,bestMv,playedMv,D){try{if(!D||!D.v||!pos||!bestMv)return null;const bu=fxU(bestMv);const best=!!D.bu&&D.bu===bu;
-  const L=best?fxLine(pos,D.bl):null;const o={best,mate:best?(D.bm||0):0,wins:!!(best&&L&&(L.mate||L.net>=1||D.bm)),allows:D.am||0,loses:false};
+  const L=best?fxLine(pos,D.bl):null;const mt=!!(best&&L&&(L.mate||D.bm)),w1=!!(best&&L&&!mt&&L.net>=1);
+  const o={best,mate:best?(D.bm||0):0,wins:mt||(w1&&D.w2===1),thr:w1&&D.w2!==1,allows:D.am||0,loses:false};
   if(playedMv){const post=makeMove(pos,playedMv);const cap=playedMv.epCap?{t:'p'}:pos.board[playedMv.tr][playedMv.tc];const g=(cap?(SEEVAL[cap.t]||0):0)+(playedMv.promo?((SEEVAL[String(playedMv.promo).toLowerCase()]||0)-1):0);
     const A=fxLine(post,D.al);o.loses=!!(D.am||A.mate||(A.net-g)>=1);}
   return o;}catch(e){return null;}}
@@ -2329,6 +2338,7 @@ function mistakeWhy(pos,bestMove,bestSan,playedSan,evalBeforeW,evalAfterW,userCo
     /* #555 B2 part 7: with the card's engine lines (F, drillFx's form), the reason says only what they bear out (see drillFx) */
     const X=F?drillFxRead(pos,bestMove,playedMv,F):null;
     if(X){if(X.mate)shape=X.mate===1?' forces mate':(X.mate>FX_MATE_SAY_MAX?' starts a forced mate':(' forces '+fxMateIn(X.mate)));
+      else if(shape===' forks two pieces'&&!X.wins&&X.thr)shape=' attacks two pieces';   /* q7 (b): the threat without the win */
       else if(/^ (wins material|forks two pieces)$/.test(shape)&&!X.wins)shape=' was stronger';}
     const allowsN=X&&X.allows?(playedSan+' allows '+fxMateIn(X.allows)):'';
     /* clause two is the comparison the card asked for. When the move did not cross a band boundary the
@@ -2509,6 +2519,14 @@ function brilHint(pos,mv,missed){
     void lead;return null;
   }catch(e){return null;}
 }
+/* #555 B2, his q7 (b): a concrete reading said as the THREAT without the win, for a card whose material win the two search depths do not
+   agree on (drillFxRead's thr): 'attacks the queen on c6, which is short of defenders' -> 'attacks the queen on c6'; 'wins the knight (for the
+   bishop)' -> 'takes the knight'; 'forks' -> 'attacks'; a check that also hits a piece and a pin name no win and are kept. */
+function drillThreatSay(cr){try{if(!cr||!cr.say)return null;let s=cr.say,h=cr.hint;
+  if(cr.k==='attack'){s=s.replace(/, which is short of defenders\.$/,'.');h=h&&h.replace(/^Their (\w+) on ([a-h][1-8]) is short of defenders\. Attack it\.$/,'Their $1 on $2 can be attacked.');}
+  else if(cr.k==='take')s=s.replace(/ wins the (\w+)(?: for the \w+)?\.$/,' takes the $1.');
+  else if(cr.k==='fork')s=s.replace(/ forks /,' attacks ');
+  return {...cr,k:cr.k+'-thr',say:s,hint:h};}catch(e){return null;}}
 function drillVerdict(pos,bestMv,playedMv,oldWhy,D){
   try{
     const parts=String(oldWhy||'').match(/[^.!?]+[.!?](\s|$)/g)||[];
@@ -2524,7 +2542,7 @@ function drillVerdict(pos,bestMv,playedMv,oldWhy,D){
     const X=D?drillFxRead(pos,bestMv,playedMv,D):null;
     if(X){const bs=bestMv?toSAN(pos,bestMv,applyMove(pos.board,bestMv)).replace(/[+#]$/,''):'';
       if(X.mate&&!(cr&&/^mate[12]$/.test(cr.k)))cr={k:'fxmate',say:bs+(X.mate===1?' is mate.':(X.mate>FX_MATE_SAY_MAX?' starts a forced mate.':(' forces '+fxMateIn(X.mate)+'.')))};
-      else if(cr&&/^(take|fork|forkcheck|pin|attack)$/.test(cr.k)&&!X.wins)cr=null;
+      else if(cr&&/^(take|fork|forkcheck|pin|attack)$/.test(cr.k)&&!X.wins)cr=X.thr?drillThreatSay(cr):null;   /* q7 (b): the review's line wins it and a deeper search does not - the threat, not the win */
       if(X.allows&&!/\bmate\b/.test(two||'')&&playedMv)two=ps+' allows '+fxMateIn(X.allows)+'.';
       const A0=cr?cr.say:old1;if((X.mate||X.allows)&&(A0+' '+(two||old2)).trim().length>WHY_DRILL_MAXW)return (X.mate?A0:(two||old2));}
     if(!cr&&!two)return oldWhy||'';
@@ -2535,10 +2553,13 @@ function drillVerdict(pos,bestMv,playedMv,oldWhy,D){
     return A||full;
   }catch(e){return oldWhy||'';}
 }
-function mistakeHint(pos,bestMove,playedMv){
+function mistakeHint(pos,bestMove,playedMv,D){
   try{
     if(!bestMove)return '';
-    if(typeof concreteRead==='function'){const cr=concreteRead(pos,bestMove);if(cr&&cr.hint)return cr.hint;}   /* #550 HEX-T-01: the concrete reading first (guarded: gates/unit-drill-why.js extracts this function alone to test the fallback lines) */
+    if(typeof concreteRead==='function'){let cr=concreteRead(pos,bestMove);
+      /* #555 B2 q7 (b): with the card's engine lines, 'short of defenders' (a win) only where the two depths agree; else the threat */
+      if(cr&&cr.k==='attack'&&D){const X=drillFxRead(pos,bestMove,playedMv,D);if(X&&!X.wins&&X.thr)cr=drillThreatSay(cr);}
+      if(cr&&cr.hint)return cr.hint;}   /* #550 HEX-T-01: the concrete reading first (guarded: gates/unit-drill-why.js extracts this function alone to test the fallback lines) */
     /* the hint is held to the SAME refutation test as the sentence (#426 antagonist B, P0-2): on the
        reference game it said "One move can hit two things at once" and pointed at a queen give-away. */
     const shape=whyShape(pos,bestMove,playedMv);
@@ -2901,6 +2922,9 @@ function factSheet(pos,mv,eng){try{if(!pos||!mv||!eng||!eng.pre||!eng.post)retur
   const F={v:1,M,Ot,mvU,best:{u:bestU,line:fxLine(pos,pre.pv||[]),mate:fxMateOf(pre.cpW),cp:sg(pre.cpW,M)},
     after:{u:(af.pv||[])[0]||null,line:fxLine(post,af.pv||[]),mate:fxMateOf(af.cpW),cp:sg(af.cpW,M)},isBest:!!bestU&&bestU===mvU,threat:null};
   F.gap=(F.best.cp!=null&&F.after.cp!=null)?F.best.cp-F.after.cp:null;
+  /* #555 B2 q7 (b): eng.pre2 is the second, deeper search's line for the same best move (the best move, then the deeper search's line from
+     the position after it); drillFx reads whether it nets the material too */
+  if(Array.isArray(eng.pre2)&&eng.pre2[0]&&eng.pre2[0]===bestU)F.best.line2=fxLine(pos,eng.pre2);
   // what the move itself took, so the reply's line is counted from BEFORE the move: a recapture after a capture is a trade, not a loss
   {const cap=mv.epCap?{t:'p'}:pos.board[mv.tr][mv.tc];F.moveGain=(cap?(SEEVAL[cap.t]||0):0)+(mv.promo?((SEEVAL[String(mv.promo).toLowerCase()]||0)-1):0);F.lost=F.after.line.net-F.moveGain;}   // signed, in the mover's frame: a better alternative is never clipped to zero
   if(eng.rep&&eng.thr){const rm=uciToMove(post,eng.rep);if(rm){const g3=makeMove(post,rm);
@@ -9394,7 +9418,7 @@ function AppMain(){
       // Full-strength Stockfish: eval every position (White POV cp; mate as a large ±cp), then derive each move's loss and the engine's best move.
       const N=res.plies.length;
       const evW=new Array(N+1),ev2W=new Array(N+1),bU=new Array(N),aU=new Array(N);
-      const pvU=new Array(N+1);let thU={};   /* #555 B2: the engine's best line at every position, and the null-move threat after each slip's reply: the fact sheet's engine output */
+      const pvU=new Array(N+1);let thU={};const d2U={};   /* #555 B2: the engine's best line at every position, and the null-move threat after each slip's reply: the fact sheet's engine output */
       // NOTE: never change this tag without a reason. Bumping it from sf18b to sf18c in #343 silently threw away
       // every review Kunal had cached, which is why a repeat review suddenly took a minute again.
       const _ck=_ckEarly;const _hit=evalCacheGet(_ck);
@@ -9559,10 +9583,29 @@ function AppMain(){
       }catch(e){if(e&&e.ctStop)throw e;}
       if(!_eng.abandoned){evalCacheSet(_ck,{evW,ev2W,bU,aU,pvU,thU,det:1});anaPartDrop(_ck);}   /* #553: cached whole, so its kept groups go */    // #549 item (30): det:1 marks output computed with every search finished (none abandoned)
       }
+      /* #555 B2, his q7 (b) (Desk B16-Q7, 9 Dec 2026; jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04):
+         A DRILL CARD NAMES A MATERIAL WIN ONLY WHEN TWO SEARCH DEPTHS AGREE ON IT. For every Mistake or Blunder whose best line (pvU, the
+         review's depth) nets a pawn or more without a mate, the position after the best move is searched once more, FX_D2 plies deeper on a
+         fresh table, and that line (the best move first) is kept as d2U[i]; the fact sheet's best.line2 and the card's w2 say whether it
+         wins the material too. A review cached before this build is searched on its next open and the lines are cached with it. A search
+         that does not finish leaves that card with no w2, and the card names the threat without the win. About one search of the review's
+         depth plus 4 per such card (14.Nd4 of game 183973696270: the review's 14...Rxd4 15.Qxd4 wins the exchange; depth 18's 14...Qxg2
+         and depth 22's 14...Qa6 win nothing). */
+      try{const FX_D2=4;const _c2=evalCacheGet(_ck);if(_c2&&_c2.d2U&&typeof _c2.d2U==='object')Object.assign(d2U,_c2.d2U);
+        const want=[];for(let i=0;i<N;i++){if(d2U[i]!==undefined||!Array.isArray(pvU[i])||!pvU[i][0])continue;let g=null;try{g=sfGradePly(res.positions[i],res.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,MISSED_BRIL,gradeHist(res,evW,bU,i));}catch(e){}
+          const _L=(g&&(GRADES2?(g.cls&&g.cls.label):(g.sel||(g.cls&&g.cls.label))))||'';if(!/^(Mistake|Blunder)$/.test(_L))continue;
+          const L1=fxLine(res.positions[i],pvU[i]);if(L1.mate||Math.abs(evW[i])>=90000||!(L1.net>=1))continue;want.push(i);}
+        if(want.length&&!_anaStop.on){const sl=(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead);let k=0,_new=0;
+          const deeper=async(slot)=>{while(k<want.length&&!_anaStop.on){const i=want[k++];try{const pos=res.positions[i];const bm=uciToMove(pos,pvU[i][0]);if(!bm)continue;
+              const r=await sfEvalOn(slot,toFEN(makeMove(pos,bm)),2000,true,_dx+FX_D2);
+              if(r&&r.ok&&Array.isArray(r.pv)){d2U[i]=[pvU[i][0],...r.pv.slice(0,15)];_new++;}}catch(e){}}};
+          if(sl.length)await Promise.all(sl.map(deeper));
+          if(_new&&!_anaStop.on){const c=evalCacheGet(_ck);if(c)evalCacheSet(_ck,{...c,d2U});}}
+      }catch(e){if(e&&e.ctStop)throw e;}
       poolClose();
       for(let i=0;i<N;i++)out.push(sfGradePly(res.positions[i],res.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,MISSED_BRIL,gradeHist(res,evW,bU,i)));
       /* #555 B2: the engine fact sheet of each move (factSheet), built from this review's own engine output; rtLadder reads it as a.fx */
-      for(let i=0;i<N;i++){try{if(!pvU[i]||!pvU[i+1])continue;const t=thU[i];const F=factSheet(res.positions[i],res.plies[i].move,{pre:{pv:pvU[i],cpW:evW[i]},post:{pv:pvU[i+1],cpW:evW[i+1]},rep:t?t.rep:null,thr:t||null});if(F)out[i].fx=F;}catch(e){}}
+      for(let i=0;i<N;i++){try{if(!pvU[i]||!pvU[i+1])continue;const t=thU[i];const F=factSheet(res.positions[i],res.plies[i].move,{pre:{pv:pvU[i],cpW:evW[i]},post:{pv:pvU[i+1],cpW:evW[i+1]},rep:t?t.rep:null,thr:t||null,pre2:d2U[i]||null});if(F)out[i].fx=F;}catch(e){}}
       // #357 done in a second pass because the line reads FORWARD from each move, so the whole
       // array has to exist first. Only the classes that are worth a demonstration carry one.
       for(let i=0;i<out.length;i++){
@@ -9676,7 +9719,7 @@ function AppMain(){
             const _cpos=res.positions[i];
             const _cfx=drillFx(out[i].fx);   /* #555 B2 part 7: the card keeps the engine's two lines from the review's fact sheet, and its why says only what they bear out */
             const _cwhy=mistakeWhy(_cpos,out[i].bestMove,out[i].bestSan,played,out[i].evalBefore,out[i].evalAfter,uc2,res.plies[i].move,_cfx);
-            const _chint=mistakeHint(_cpos,out[i].bestMove,res.plies[i].move);
+            const _chint=mistakeHint(_cpos,out[i].bestMove,res.plies[i].move,_cfx);
             /* #442: THE STORED LABEL IS A SENTENCE, NOT A CHIP, so it names the grade the pool was
                SELECTED by (`_S`) and not the one the review row DISPLAYS (`L`). It is interpolated
                verbatim at puzzleFromMistake as "you played <san> here, a <label>." - so with the
