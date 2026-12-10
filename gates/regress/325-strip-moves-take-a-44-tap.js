@@ -21,6 +21,7 @@
 // ON THE REAL TREE: 25 pass, 0 fail on trial 55b2bed8d8dd (a1336fb0's tree + this change), 8 Dec 2026. Tap box of 3.d4 at kunal761 by a hit
 // test down its centre: 34.5 before (547.5-581.5), 44.5 after (542.5-586.5); the move itself 554-576.
 // CONTROL-RECORD: 82171a14 2026-12-08 total=25 red=4 scope=trial:6d055e6fa0f0 how=#555 B3, the tree before (no bands; the scroller clips each move's ct-hitv at 34): TC-R555b3n red at all four phones (each edge tap left the ply at 6); b3m, b3o (36, 36, the pinned board and graph), b3p and b3q green [cited at 82171a14, the first commit carrying the gate under its number; run at 50a15130, the head before the gate was committed; its L.say lines are identical at every commit of its history (log --follow), #555 B2 batch 16]
+// CONTROL-RECORD: 771f29d8 2026-12-10 total=25 red=1 scope=trial:425964f38c18 how= #555 B2, the one board height re-key (jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09): THE TREE BEFORE (a33b4ddf's chess.jsx) - TC-R555b3o red at kunal761 (the board at 118 and the graph 25 tall in the band, against 225.5 and 59.5); on trial 430548cddc07 (the re-keyed tree) green
 const L=require('../lib');const RV=require('../drive/review');
 const GEOS=(process.env.CT_G9XXS_GEOS||'kunal761,kunal,se,short375').split(',');
 const WANT={kunal761:44,kunal:44,se:40,short375:40};
