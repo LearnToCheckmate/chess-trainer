@@ -52,7 +52,7 @@ L.run(async()=>{
   L.say(!!r.here&&/Review here/.test(r.here.t)&&/Free/.test(r.here.t)&&/about 20 seconds/.test(r.here.t)&&/keep the app open/i.test(r.here.t)&&r.here.h>=44&&r.here.bottom<=r.vh&&r.here.top>=0,geo+': TC-R555ss1 "Review here": free, the Quick level\'s time, keep the app open; '+(r.here&&r.here.h)+' tall, on screen',r.here);
   L.say(!!r.server&&/Review on the server/.test(r.server.t)&&/Pro/.test(r.server.t)&&/close the app/i.test(r.server.t)&&r.server.h>=44&&r.server.bottom<=r.vh,geo+': TC-R555ss1 "Review on the server": Pro, you can close the app; '+(r.server&&r.server.h)+' tall, on screen',r.server);
   // ss2 here
-  await b.tapCt('srv-here',900);r=await rd(b);
+  try{await b.tapCt('srv-here',900);}catch(e){L.note(geo+': no Review here to tap: '+e.message.split('\n')[0]);}r=await rd(b);   /* a missing control is its own red, and the gate carries on */
   L.say(!r.sheet&&!!r.wait&&!!r.keepOpen&&!r.closeable,geo+': TC-R555ss2 "Review here" runs the review in the app: its waiting screen with "Keep the app open"',{wait:!!r.wait,keep:!!r.keepOpen});
   try{await stopTap(b);}catch(e){L.note(geo+': stopping the local review: '+e.message);}
   try{await RV.toList(b);}catch(e){}
@@ -96,7 +96,7 @@ async function stubs(b){await b.page.evaluate(()=>{const C=window.CTCloud;window
   C._reviewWatch=(id,cb)=>{window.__srvCb=cb;return ()=>{if(window.__srvCb===cb)window.__srvCb=null;};};
   try{C._emit({uid:'gate-uid',displayName:'Gate',email:'gate@example.invalid',photoURL:''});}catch(e){}});await b.settle(300);}
 async function rowN(b,re){return b.page.evaluate((src)=>{const re=new RegExp(src);const rows=[...document.querySelectorAll('[data-ct="game-row"]')];return rows.findIndex(r=>re.test(r.innerText));},re.source);}
-async function tapRow(b,n){const el=b.page.locator('[data-ct="game-row"]').nth(n);await el.scrollIntoViewIfNeeded().catch(()=>{});const box=await el.boundingBox();if(box)await b.page.mouse.click(box.x+20,box.y+12);}
+async function tapRow(b,n){try{const el=b.page.locator('[data-ct="game-row"]').nth(n);await el.scrollIntoViewIfNeeded({timeout:4000}).catch(()=>{});const box=await el.boundingBox({timeout:4000});if(box)await b.page.mouse.click(box.x+20,box.y+12);return !!box;}catch(e){L.note('no game row '+n+' to tap: '+String(e.message).split('\n')[0]);return false;}}   /* a missing row is the next assertion's red, not a halt */
 async function rd(b){return b.page.evaluate(()=>{const q=s=>[...document.querySelectorAll(s)].pop();const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {t:e.innerText.replace(/\s+/g,' ').trim(),top:Math.round(r.top),bottom:Math.round(r.bottom),h:Math.round(r.height*10)/10};};
   const vis=e=>!!e&&e.getBoundingClientRect().height>0;
   return {sheet:R(q('[data-ct="srv-sheet"]')),here:R(q('[data-ct="srv-here"]')),server:R(q('[data-ct="srv-server"]')),wait:vis(q('[data-ct="ana-wait"]')),keepOpen:vis(q('[data-ct="ana-keep-open"]')),
