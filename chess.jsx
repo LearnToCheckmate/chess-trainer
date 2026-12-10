@@ -7625,7 +7625,11 @@ function AppMain(){
           if(!verdict)continue;   /* nothing honest to say (no played move stored, or the engine gave no score): the card stays as it was */
           rec.checked++;
           const keep=verdict.g==='Mistake'||verdict.g==='Blunder';if(!keep){rec.dropped++;droppedHere++;}
-          setMyMistakes(arr=>keep?arr.map(x=>x===m?{...x,wc:verdict}:x):arr.filter(x=>x!==m));
+          /* #555 B2 job 38: the card is found by its position and move, not by identity - the type step (typeMistakes) replaces a card object
+             with a typed copy while this pass awaits the engine, and an identity match then missed it (gate 244 TC-R444: the card a re-check
+             drops stayed in the deck, measured on the job 38 tree) */
+          const _isM=(x)=>x===m||(!!x&&x.fen===m.fen&&x.uci===m.uci&&x.played===m.played&&x.ts===m.ts);   /* two cards can share a position and better move (gate 244's Qxd5 and Qd2): the move played and the capture time tell them apart */
+          setMyMistakes(arr=>keep?arr.map(x=>_isM(x)?{...x,wc:verdict}:x):arr.filter(x=>!_isM(x)));
         }
         rec.after=Math.max(0,startN-droppedHere);rec.at=new Date().toISOString();   /* the deck the removals leave - read from the pass's own count, because the ref still holds the deck from before React applies them */
         try{localStorage.setItem('ct_regrade550',JSON.stringify(rec));}catch(e){}
