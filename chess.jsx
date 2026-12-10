@@ -7298,6 +7298,13 @@ function AppMain(){
   const [revFlags,setRevFlags]=useState({});      // #348: {w,b} country codes for the reviewed game, best-effort
   const [boardTrim,setBoardTrim]=useState(0);   // #344: px shaved off the board so the screen actually fits, MEASURED per device
   const fitLeftRef=useRef(null);   /* #550 US-R151 MOV-01: the fit loop's last shrink {from,to,o} - o is the first reading taken at `to`; the loop never grows straight back to `from` on that same reading */
+  /* #555 B2 (jobs/boards-are-narrower-than-his-screen-on-his-phone-puzzles-329-and-review-313-2026-12-04, the Review half): HOW MANY TIMES the loop
+     has shrunk from one trim to another on this geometry, by 'from>to'. The hold above now needs the SECOND such shrink: one shrink can be a
+     transient that is gone before the first reading at `to` (a text that grows a frame after the ply change, the cards arriving), and holding
+     on it kept the board small for good - MEASURED at kunal761 with the text at x2 (gates/drive/textscale.js), Review at ply 18: trim 0 -> 64 on
+     the ply change, then over -60 at 64 for ever, the board 326 with a 42px plain band between the cards and the buttons (gate 990 TC-R555rb2).
+     A real bistable pair shrinks twice and is held from then on, so a phantom now costs one step twice, never a shake. Cleared with the geometry. */
+  const fitFlipRef=useRef({});
   const fitIdleRef=useRef(false);   /* #550 item (91): true once the Play/Review/Puzzles fit loop has run its passes and stopped */
   const [fitBump,setFitBump]=useState(0);        /* #364: re-arms the fit loop when the root's size changes after the loop has run its 36 passes - a lesson's text arriving late left an 11px overflow uncorrected on a 375x679 phone */
   useEffect(()=>{if(!window.ResizeObserver||!rootRef.current)return;let last=0;const ro=new ResizeObserver(es=>{const h=Math.round(es[0].contentRect.height);if(Math.abs(h-last)>2){last=h;setFitBump(b=>b+1);}});ro.observe(rootRef.current);return()=>ro.disconnect();},[]);
@@ -8418,7 +8425,7 @@ function AppMain(){
     if(!on){revPreOnRef.current=false;revPreNRef.current=0;return;}
     if(!revPreOnRef.current){
       revPreOnRef.current=true;revPreNRef.current=1;
-      if(fitGeoRef.current!==_geoKey){fitGeoRef.current=_geoKey;playFreshTrimRef.current=null;fitLeftRef.current=null;
+      if(fitGeoRef.current!==_geoKey){fitGeoRef.current=_geoKey;playFreshTrimRef.current=null;fitLeftRef.current=null;fitFlipRef.current={};
         if(boardTrimRef.current!==0){setBoardTrim(0);setRevPrePass(p=>p+1);return;}}
     }else if(revPreNRef.current===0)return;
     const over=_fitOver();
@@ -8464,11 +8471,11 @@ function AppMain(){
        25 Nov) and trimmed the board to its 192 floor, which the waiting board and then the review painted for 220-480ms. The waiting board has its
        own pre-paint fit (anaBs); this loop is for the review, and the off-branch below puts the trim back to 0 so the review fits from fresh. */
     const _fitScreen=!wide&&!(mode==='analyze'&&analyzing)&&((inReview&&revCompact)||(mode==='play'&&!_psLay&&!(opponent==='online'&&!onlineGame)/* #550 cg8 FMT-B-02: the online LOBBY (no game yet) keeps the board the screen width, as the game it opens - the fit loop took it to 337 at 375x761 to fit the lobby card, which then scrolls under the board instead */)||(mode==='puzzle'&&(pzView==='browse'||pzView==='online'))||(mode==='learn'&&openIdx!==null));
-    if(!_fitScreen){if(boardTrimRef.current!==0)setBoardTrim(0);fitGeoRef.current='';playFreshTrimRef.current=null;fitLeftRef.current=null;return;}
+    if(!_fitScreen){if(boardTrimRef.current!==0)setBoardTrim(0);fitGeoRef.current='';playFreshTrimRef.current=null;fitLeftRef.current=null;fitFlipRef.current={};return;}
     // Reset ONLY on a geometry change (rotate, resize, different screen). A content change - a move played, a
     // banner appearing - settles from the CURRENT trim, or the board visibly jumps to full size and back on
     // every single move, which is exactly what Kunal saw.
-    if(fitGeoRef.current!==_geoKey){fitGeoRef.current=_geoKey;playFreshTrimRef.current=null;fitLeftRef.current=null;setBoardTrim(0);}
+    if(fitGeoRef.current!==_geoKey){fitGeoRef.current=_geoKey;playFreshTrimRef.current=null;fitLeftRef.current=null;fitFlipRef.current={};setBoardTrim(0);}
     let raf=0,passes=0,stop=false,settle=false;
     const tick=()=>{
       if(stop)return;
@@ -8489,7 +8496,7 @@ function AppMain(){
          memory. The memory outlives the wake (a ref), so a ply change on an unchanged layout cannot restart the pair, and the idle wake below
          does not re-arm on the held reading. So a future phantom costs at most one step once, not a shake on every move. */
       const _t0=boardTrimRef.current;{const _L=fitLeftRef.current;if(_L&&_L.to===_t0&&_L.o===null&&over<=0)_L.o=over;}
-      const _held=(nt)=>{const _L=fitLeftRef.current;return !!_L&&_L.to===_t0&&_L.o!==null&&nt<=_L.from&&Math.abs(over-_L.o)<2;};
+      const _held=(nt)=>{const _L=fitLeftRef.current;return !!_L&&_L.to===_t0&&_L.o!==null&&(_L.n||0)>=2&&nt<=_L.from&&Math.abs(over-_L.o)<2;};   /* #555 B2: held from the second shrink of the pair (fitFlipRef) */
       /* #549 run fix (fixr5a, antagonist A round 5, A1-R5): PLAY'S GROWTH STOPS AT THE WIDTH CAP. 1029033 made _fitOver count the
          slack the player bars and moves panel swallow, so on a phone where the board is already WIDTH-bound (375x761, 375x730,
          390x844) "over" now reads well under -24 at rest and the growth branch walked the trim down to -480, where no trim moves
@@ -8513,7 +8520,7 @@ function AppMain(){
          threshold is -16 (both paths settle with under 16px of slack, so a 16-wide dead band cannot oscillate). Play only: Review
          grows back to trim 0 (fixr3e), and the lesson uses the refit. Fresh sizes are unchanged at se, short375, w375h667, 375x730,
          375x761 and 390 in four states; gate 75 D15/D17 assert the return to fresh to under 1px. */
-      if(over>0){const _nt=Math.min(600,_t0+Math.ceil(over/8)*8+8);fitLeftRef.current=_nt>_t0?{from:_t0,to:_nt,o:null}:null;setBoardTrim(t=>Math.min(600,t+Math.ceil(over/8)*8+8));settle=true;}
+      if(over>0){const _nt=Math.min(600,_t0+Math.ceil(over/8)*8+8);const _fk=_t0+'>'+_nt;if(_nt>_t0)fitFlipRef.current[_fk]=(fitFlipRef.current[_fk]||0)+1;fitLeftRef.current=_nt>_t0?{from:_t0,to:_nt,o:null,n:fitFlipRef.current[_fk]}:null;setBoardTrim(t=>Math.min(600,t+Math.ceil(over/8)*8+8));settle=true;}
       else if(mode==='play'){const _t=boardTrimRef.current,_fm=playFreshTrimRef.current,_fl=sqTrimFloorRef.current;const _snap=_fm!==null&&_t>Math.max(_fm,_fl)&&_t-Math.max(_fm,_fl)<=-over;if(_snap||over<-16){const _g=Math.floor((-over-8)/8)*8;const _grow=(t)=>{if(_fm!==null&&t>_fm&&(_snap||t-Math.min(64,_g)<_fm))return Math.max(Math.min(t,_fl),_fm);const n=Math.max(-480,t-Math.min(64,_g));if(t>_fl&&t-_fl<=Math.min(64,-over-8))return _fl;return Math.max(Math.min(t,_fl),n);};if(!_held(_grow(_t))){fitLeftRef.current=null;setBoardTrim(_grow);settle=true;}}else if(over<=0)playFreshTrimRef.current=_fm===null?_t:Math.min(_fm,_t);}
       /* #549 item (96), jobs/364s-growth-branch-is-dead-code-on-every-portrait-screen-2026-10-10: THIS BRANCH IS LIVE, NOT DEAD CODE - do
          not delete it. The job (filed 2026-10-10) measured `over` at exactly 0 on every portrait screen, and on a9e66ac deleting this
@@ -8558,7 +8565,7 @@ function AppMain(){
     if(!_fs)return;let last=null;
     const id=setInterval(()=>{if(!fitIdleRef.current)return;const t=boardTrimRef.current,o=_fitOver();
       const need=(t>0&&o<-24)||o>0||(inReview&&revCompact&&t>0&&o<=0&&(t-Math.max(0,Math.min(t,sqTrimFloorRef.current)))<=-o);   /* batch 13: the Review snap to trim 0 above */if(!need){last=null;return;}
-      {const _L=fitLeftRef.current;if(!(o>0)&&_L&&_L.to===t&&_L.o!==null&&Math.abs(o-_L.o)<2)return;}   /* #550 US-R151: the loop is holding this trim on this reading on purpose (see _held); waking it would change nothing */
+      {const _L=fitLeftRef.current;if(!(o>0)&&_L&&_L.to===t&&_L.o!==null&&(_L.n||0)>=2&&Math.abs(o-_L.o)<2)return;}   /* #550 US-R151: the loop is holding this trim on this reading on purpose (see _held); waking it would change nothing */
       if(last&&last.t===t&&Math.abs(last.o-o)<2)return;last={t,o};setFitBump(b=>b+1);},600);
     return()=>clearInterval(id);},[wide,inReview,revCompact,mode,playSetup,pzView,_fitOver]);
   const sideW=wide?Math.max(200,Math.min(vp.w-boardPx-20,520)):RAIL;   // #550 a8: the sideways Puzzles rail leaves room for the tab rail
