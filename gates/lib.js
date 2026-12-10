@@ -589,11 +589,14 @@ async function launch(opts={}){
   // across reloads), so the page pads exactly as his phone does and the app measures them the way it does on the phone. Use it
   // WITHOUT a geo 'safe'. HOME_SCREEN_APP below is his phone in the Home Screen app, the whole recipe. MEASURED: a probe div of
   // height env(safe-area-inset-top) reads 51 and one of env(safe-area-inset-bottom) reads 31.
-  if(opts.realInsets){const [it,ib]=String(opts.realInsets).split(',').map(Number);
-    if(!(it>=0&&ib>=0))throw new Error('L.launch: realInsets must be "<top>,<bottom>", not '+JSON.stringify(opts.realInsets));
+  // #555 B2 (jobs/landscape-puzzles-panel-runs-7px-under-the-tab-rail-with-real-side-insets-2026-12-08): an optional third and fourth
+  // value set the LEFT and RIGHT insets, '<top>,<bottom>,<left>,<right>' - every notched iPhone held sideways reports 47 on both sides
+  // and 21 at the bottom ('0,21,47,47'). Two values keep left and right at 0, exactly as before.
+  if(opts.realInsets){const iv=String(opts.realInsets).split(',').map(Number);const [it,ib]=iv;const il=iv.length>2?iv[2]:0,ir=iv.length>3?iv[3]:0;
+    if(!(it>=0&&ib>=0&&il>=0&&ir>=0)||iv.length<2||iv.length>4)throw new Error('L.launch: realInsets must be "<top>,<bottom>" or "<top>,<bottom>,<left>,<right>", not '+JSON.stringify(opts.realInsets));
     if(geo.safe)throw new Error('L.launch: realInsets with a geo that also sets ct_safe ('+geo.safe+') would count the insets twice');
-    const cdp=await ctx.newCDPSession(page);await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:it,bottom:ib,left:0,right:0}});
-    console.log('     realInsets: env(safe-area-inset-top/bottom) = '+it+'/'+ib+' (Chromium reports them; the page pads as on a phone)');}
+    const cdp=await ctx.newCDPSession(page);await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:it,bottom:ib,left:il,right:ir}});
+    console.log('     realInsets: env(safe-area-inset-top/bottom'+(iv.length>2?'/left/right':'')+') = '+it+'/'+ib+(iv.length>2?'/'+il+'/'+ir:'')+' (Chromium reports them; the page pads as on a phone)');}
   const errs=[],noise=[];
   page.on('console',m=>{if(m.type()==='error'){const t=m.text();(NET_NOISE.test(t)?noise:errs).push(t.slice(0,300));}});
   page.on('pageerror',e=>errs.push('PAGEERROR '+String(e).slice(0,300)));
