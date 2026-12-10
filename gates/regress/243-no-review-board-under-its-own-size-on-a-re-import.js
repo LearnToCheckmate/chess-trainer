@@ -28,6 +28,15 @@
 //      since #553 and is the likeliest reason, not separated here. With nothing able to redden it, TC-R441b would be decoration, so it
 //      prints what it measured as a NOT CHECKED note, never a PASS. Re-arm it (an L.say on the same predicate: no frame under W0-0.6) on
 //      the day a control is seen to reach the floor again; the note says so itself if a frame ever measures under W0.
+// TC-R441b IS RETIRED, AT #555 B2 [jobs/gate-243-has-no-live-assertion-of-the-lesson-floor-flash-2026-12-04, job 48, its second close:
+// "the case retired with a reason"; it also closes job 8's (the-lesson-board-paints-half-width...) gap on this gate]. THE REASON: a live line
+// needs a control that reaches the 192 floor, and none exists on this tree - every route measured (vs the computer + Review, Analyze this
+// line, the 45-ply Pass & Play game + Review, the gallery's RVW then DSK) stays at W0 or wider at 375x679 and 375x812 (#554 B5, 2 Dec) AND
+// at 375x761 (#555 B3: W0 320, narrowest 320) WITH c280816e's fix REVERTED, so an L.say on 'no frame under W0' could not go red and would be
+// decoration (CLAUDE.md: a set that has only been run over the tree that contains its subject has not been shown able to fail). What is
+// kept: the fix itself (_fitScreen's !(mode==='analyze'&&analyzing)), the live route and denominator (TC-R441, TC-R441a, TC-R441f at all
+// three geometries, 375x761 his phone included), and the note below as a TRIP WIRE - it prints the narrowest frame against W0 on every run
+// and says 're-arm TC-R441b' the day a frame measures under W0, which is the day a control can reach the floor again.
 // WHAT IS STILL ASSERTED, by the player's route (no gallery, no dev seam), at 375x679, 375x761 (since #555) and 375x812:
 //  TC-R441 ROUTE       both imports reached their review: the Opera Game pasted on the Review list, then, with its review in state (the
 //                      moves view at ply 13), the Immortal Game played to mate in Pass & Play and its Review tapped (the Play row's play-review; the end-of-game 'Review this game' if that is the one showing).
@@ -74,7 +83,7 @@ L.run(async()=>{
     const aw2=rec.filter(x=>x.aw).length;
     L.say(W0!=null&&rev1&&inState&&aw2>0&&!!rv2&&rv2.fresh&&rv2.plies===45,lab+': TC-R441a DENOMINATOR the first import painted its waiting board ('+W0+') and then its review; with that review in state (moves view: '+inState+'), the second import SHOWED its waiting board ('+aw2+' frame change(s) under ana-wait) and made a new 45-ply review ('+(rv2&&rv2.plies)+')',{W0,rev1,inState,aw2,rv2});
     const ws2=rec.filter(x=>x.w!=null).map(x=>x.w);const min=ws2.length?Math.min(...ws2):null;
-    L.note(lab+': TC-R441b NOT CHECKED (retired at #554, see the header: no route reaches the floor on this tree with the fix reverted, so this line could not go red) - measured: narrowest board from the tap '+min+' against W0 '+W0+(min!=null&&W0!=null&&min<W0-TOL?' - UNDER W0: the floor is back, re-arm TC-R441b':''));
+    L.note(lab+': TC-R441b RETIRED (#555 job 48, see the header: no route reaches the floor on this tree with the fix reverted, so this line could not go red; this note is its trip wire) - measured: narrowest board from the tap '+min+' against W0 '+W0+(min!=null&&W0!=null&&min<W0-TOL?' - UNDER W0: the floor is back, re-arm TC-R441b':''));
     L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,lab+': TC-R441f zero app errors beyond the allowed engine trap',b.errs.slice(0,2));
     await b.close();
   }
