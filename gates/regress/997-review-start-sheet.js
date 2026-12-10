@@ -22,6 +22,8 @@
 //  ss7 a done job's result goes into the review cache and opens as a review graded by the app (engine path 'cache', no search), whose
 //      grades are the server's own, move for move.
 //  ss8 a game already reviewed at its level opens at once, with no sheet.
+//  ss10 the app closed and opened again: a server review it started (ct_srvjobs) is watched again once he is signed in, and when it is done
+//      it opens as a review from the cache with the "Your review is ready" banner on the screen he is on, and is forgotten.
 // KNOW ITS LIMIT: the real notification (permission prompt, FCM, the service worker's push and tap) and the real Firestore watch are
 // device and deploy checks; the stand-ins hold the app to what it sends and what it does with each answer.
 // CONTROL-RECORD: b6c13172 2026-12-10 total=33 red=24 scope=trial:28d9d436296b how=#555 B2 job 51: THE TREE BEFORE (b214310e's chess.jsx, no start sheet, no server review, the Stop ask under the tab bar) - every ss1, ss3..ss8 and ss9 line red at kunal761 and se; ss0, the denominators, ss2 and the zero-errors lines green; the head (trial 6555d4a19a5f) 33/0
@@ -35,6 +37,7 @@ const GEOS=(process.env.CT_G997SS_GEOS||'kunal761,se').split(',');
 L.run(async()=>{
  // the Corner game's server review, computed once in Node with the app's own engine and grader
  let srv=null;try{const {openEngine}=require(path.join(FN,'sfnode.js'));const RUN=require(path.join(FN,'review-run.js'));const e=await openEngine();srv=await RUN.runReview(e,RV.PGN_CORNER,0);e.quit();}catch(e){L.note('the server review of the Corner game did not run: '+e.message);}
+ let srv2=null;const PGN_LI=RV.SEED.ct_acctgames['li:kunalchess'][0].pgn;try{const {openEngine}=require(path.join(FN,'sfnode.js'));const RUN=require(path.join(FN,'review-run.js'));const e=await openEngine();srv2=await RUN.runReview(e,PGN_LI,0);e.quit();}catch(e){L.note('the server review of the Lichess game did not run: '+e.message);}
  L.say(!!(srv&&srv.entry&&srv.grades.length===RV.CORNER_PLIES),'TC-R555ss7 PRECONDITION the Corner game reviewed on the server side in Node ('+(srv&&srv.grades.length)+' grades)',srv&&srv.counts);
  // ss0 the switch off
  {const b=await L.launch({geo:'kunal761',name:'g997-off',store:{ct_pool:'1',...RV.SEED}});await b.open();
@@ -93,6 +96,16 @@ L.run(async()=>{
    // ss8 the same game again: cached, no sheet
    try{await RV.toList(b);}catch(e){}await tapRow(b,corner);await b.settle(900);r=await rd(b);
    L.say(!r.sheet&&(r.review||r.wait===false),geo+': TC-R555ss8 a game already reviewed at its level opens at once, with no start sheet ('+JSON.stringify({sheet:!!r.sheet,review:!!r.review})+')');}
+  // ss10 relaunch
+  if(srv2){try{await RV.toList(b);}catch(e){}const li=await rowN(b,/Bullet/);await tapRow(b,li);await b.settle(700);try{await b.tapCt('srv-server',1200);}catch(e){}
+   const kept0=await b.page.evaluate(()=>JSON.parse(localStorage.getItem('ct_srvjobs')||'[]').map(x=>x.id));const jid=kept0[kept0.length-1];
+   await b.page.reload();await b.page.waitForFunction(()=>document.getElementById('root')&&document.getElementById('root').children.length>0,null,{timeout:30000}).catch(()=>{});await b.settle(800);
+   await b.home().catch(()=>{});await stubs(b);
+   const watched=await b.page.evaluate((id)=>!!(window.__srvCbs&&window.__srvCbs[id]),jid);
+   await b.page.evaluate((a)=>window.__srvCbs&&window.__srvCbs[a.id]&&window.__srvCbs[a.id]({status:'done',progress:1,result:a.res}),{id:jid,res:{entry:srv2.entry,key:srv2.key,grades:srv2.grades}});
+   let got=null;for(let i=0;i<30&&!got;i++){await b.page.waitForTimeout(150);got=await b.page.evaluate(()=>{const v=window.__ctReview;return v&&v.plies&&v.plies.length===10?{path:v.engine&&v.engine.path}:null;});}
+   await b.settle(300);const after=await b.page.evaluate(()=>({banner:!!document.querySelector('[data-ct="rev-ready"]'),kept:JSON.parse(localStorage.getItem('ct_srvjobs')||'[]').length}));
+   L.say(!!jid&&watched&&!!got&&got.path==='cache'&&after.banner&&after.kept===0,geo+': TC-R555ss10 after the app is closed and opened again the kept server review is watched ('+watched+'), opens from the cache when done ('+(got&&got.path)+') with the ready banner ('+after.banner+'), and is forgotten ('+after.kept+' kept)');}
   L.say(b.errs.length===0,geo+': TC-R555ss zero app errors',b.errs.slice(0,3));
   await b.close();}
 },'997-review-start-sheet');
@@ -103,7 +116,7 @@ async function stubs(b){await b.page.evaluate(()=>{const C=window.CTCloud;window
   C._pushEnable=()=>{window.__srv.push++;window.__srv.order.push('push');return Promise.resolve(true);};
   C._reviewQueue=(d)=>{window.__srv.q.push(JSON.parse(JSON.stringify(d)));window.__srv.order.push('queue');return Promise.resolve({jobId:'job-'+window.__srv.q.length});};
   C._reviewStop=(id)=>{window.__srv.stop.push(id);return Promise.resolve({ok:true});};
-  C._reviewWatch=(id,cb)=>{window.__srvCb=cb;return ()=>{if(window.__srvCb===cb)window.__srvCb=null;};};
+  C._reviewWatch=(id,cb)=>{window.__srvCb=cb;(window.__srvCbs=window.__srvCbs||{})[id]=cb;return ()=>{if(window.__srvCb===cb)window.__srvCb=null;if(window.__srvCbs&&window.__srvCbs[id]===cb)delete window.__srvCbs[id];};};
   try{C._emit({uid:'gate-uid',displayName:'Gate',email:'gate@example.invalid',photoURL:''});}catch(e){}});await b.settle(300);}
 async function rowN(b,re){return b.page.evaluate((src)=>{const re=new RegExp(src);const rows=[...document.querySelectorAll('[data-ct="game-row"]')];return rows.findIndex(r=>re.test(r.innerText));},re.source);}
 async function tapRow(b,n){try{const el=b.page.locator('[data-ct="game-row"]').nth(n);await el.scrollIntoViewIfNeeded({timeout:4000}).catch(()=>{});const box=await el.boundingBox({timeout:4000});if(box)await b.page.mouse.click(box.x+20,box.y+12);return !!box;}catch(e){L.note('no game row '+n+' to tap: '+String(e.message).split('\n')[0]);return false;}}   /* a missing row is the next assertion's red, not a halt */

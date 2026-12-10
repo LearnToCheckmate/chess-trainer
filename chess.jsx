@@ -7345,7 +7345,7 @@ function AppMain(){
   const stopReview=()=>{const st=anaStopRef.current;if(st){st.on=true;st.ext=true;}anaStopRef.current=null;
     /* #555 B2 (job 51): stopping a server review stops the server job too (reviewStop), so it costs nothing more; its finished groups stay on
        the server, so the same game sent again picks up there */
-    {const J=srvJobRef.current;if(J&&!J.done){try{const p=window.CTCloud&&window.CTCloud.reviewStop&&window.CTCloud.reviewStop(J.id);if(p&&p.catch)p.catch(()=>{});}catch(e){}setSrvJob(null);}}try{poolClose();}catch(e){}setAnaLoadAt(0);setAnaStopAsk(false);setAnaView(null);setAnaClock(null);setAnalyzing(false);setProgress(0);};
+    {const J=srvJobRef.current;if(J&&!J.done){try{const p=window.CTCloud&&window.CTCloud.reviewStop&&window.CTCloud.reviewStop(J.id);if(p&&p.catch)p.catch(()=>{});}catch(e){}srvKeep(J,false);setSrvJob(null);}}try{poolClose();}catch(e){}setAnaLoadAt(0);setAnaStopAsk(false);setAnaView(null);setAnaClock(null);setAnalyzing(false);setProgress(0);};
   useEffect(()=>{if(!analyzing)return;const t=setInterval(()=>setAnaTick(x=>x+1),5000);return ()=>clearInterval(t);},[analyzing]);
   /* #555 B2 (job 51, his word of 23 Nov 7:30pm - "tapping it asks once, Stop review or Keep going"): THE ASK IS BROUGHT ABOVE THE TAB BAR. Stop
      sits just above the tab bar (647-691 over a bar at 711 at 375x761; 454-498 over 518 at 320x568), and its ask is 60 taller, so Stop review and
@@ -10482,9 +10482,12 @@ function AppMain(){
     if(!r||!r.jobId){setSrvErr('The server did not answer. Review it here instead.');return;}
     let res=null;try{const st=pgnStart(S.pgn);res=loadSANs(parsePGN(S.pgn),st.game);res.fen=st.fen;}catch(e){}
     setSrvSheet(null);setAnaFail(null);setAnaStopAsk(false);setRevReady(null);
-    const J={id:r.jobId,pgn:S.pgn,meta:{...S.meta,depth:S.lv},lv:S.lv,key:res?revCacheKey(evalCacheKeyOf(res.plies,res.fen),S.lv):null,push};setSrvJob(J);
+    const J={id:r.jobId,pgn:S.pgn,meta:{...S.meta,depth:S.lv},lv:S.lv,key:res?revCacheKey(evalCacheKeyOf(res.plies,res.fen),S.lv):null,push};setSrvJob(J);srvKeep(J,true);
     anaStopRef.current={on:false,srv:r.jobId};
     if(res){setAnaView({positions:res.positions,plies:res.plies,lv:S.lv,flip:!!(S.meta&&S.meta.userColor==='b')});}setAnaCur(0);setAnaShow(0);setAnaClock({t:Date.now(),p:0});setProgress(0);setAnalyzing(true);};
+  /* #555 B2 (job 51): the server reviews this device started and has not yet opened (localStorage ct_srvjobs, at most 20), so one that finishes
+     while the app is closed opens with the "Your review is ready" banner the next time the app is opened, with or without the notification */
+  const srvKeep=(J,on)=>{try{const a=JSON.parse(localStorage.getItem('ct_srvjobs')||'[]').filter(x=>x&&x.id!==J.id);if(on)a.push({id:J.id,pgn:J.pgn,meta:J.meta,lv:J.lv});localStorage.setItem('ct_srvjobs',JSON.stringify(a.slice(-20)));}catch(e){}};
   const srvTitle=(pgn,meta)=>{try{const h=parsePGNHeaders(pgn)||{};const uc=meta&&meta.userColor;return uc==='w'?('Game vs '+(h.Black||'Black')):uc==='b'?('Game vs '+(h.White||'White')):((h.White||'White')+' vs '+(h.Black||'Black'));}catch(e){return '';}};
   const srvErrText=(e)=>{const m=String((e&&e.message)||'');const c=String((e&&e.code)||'');
     if(/unauthenticated/.test(c)||m==='unauthenticated')return 'Sign in to review on the server.';
@@ -10497,10 +10500,17 @@ function AppMain(){
   useEffect(()=>{if(!srvJob||!srvJob.id||srvJob.done)return;let off=null;
     try{off=window.CTCloud.reviewWatch(srvJob.id,(d)=>{if(!d)return;const J=srvJobRef.current;if(!J||J.id!==srvJob.id)return;
       if(typeof d.progress==='number'&&analyzingRef.current!==false)setProgress(Math.max(0,Math.min(1,d.progress)));
-      if(d.status==='done'&&d.result&&d.result.entry&&d.result.key){try{evalCacheSet(d.result.key,d.result.entry);}catch(e){}setSrvJob({...J,done:true});anaStopRef.current=null;setAnalyzing(false);importGame(J.pgn,J.meta);}
-      else if(d.status==='failed'){setSrvJob(null);anaStopRef.current=null;setAnaFail({pgn:J.pgn,meta:J.meta,why:'other'});}
-      else if(d.status==='stopped'){setSrvJob(null);anaStopRef.current=null;setAnalyzing(false);setProgress(0);setAnaView(null);}});}catch(e){off=null;}
+      if(d.status==='done'&&d.result&&d.result.entry&&d.result.key){try{evalCacheSet(d.result.key,d.result.entry);}catch(e){}srvKeep(J,false);setSrvJob({...J,done:true});anaStopRef.current=null;setAnalyzing(false);importGame(J.pgn,J.meta);}
+      else if(d.status==='failed'){srvKeep(J,false);setSrvJob(null);anaStopRef.current=null;setAnaFail({pgn:J.pgn,meta:J.meta,why:'other'});}
+      else if(d.status==='stopped'){srvKeep(J,false);setSrvJob(null);anaStopRef.current=null;setAnalyzing(false);setProgress(0);setAnaView(null);}});}catch(e){off=null;}
     return()=>{try{off&&off();}catch(e){}};},[srvJob&&srvJob.id,srvJob&&srvJob.done]);
+  /* #555 B2 (job 51): once signed in, the kept jobs are watched; a finished one goes into the cache and opens as a review the way a review
+     that finished on another screen does (importGame: the ready banner off the Review screen); a stopped or failed one is forgotten */
+  useEffect(()=>{if(!SRV_REVIEW||!cloudUser)return;let a=[];try{a=JSON.parse(localStorage.getItem('ct_srvjobs')||'[]');}catch(e){a=[];}
+    const offs=[];for(const J of a){if(!J||!J.id||(srvJobRef.current&&srvJobRef.current.id===J.id))continue;
+      try{const off=window.CTCloud.reviewWatch(J.id,(d)=>{if(!d)return;if(d.status==='done'&&d.result&&d.result.entry&&d.result.key){try{evalCacheSet(d.result.key,d.result.entry);}catch(e){}srvKeep(J,false);try{off&&off();}catch(e){}if(!(srvJobRef.current&&srvJobRef.current.id===J.id))importGame(J.pgn,J.meta);}
+        else if(d.status==='stopped'||d.status==='failed'){srvKeep(J,false);try{off&&off();}catch(e){}}});offs.push(off);}catch(e){}}
+    return()=>{for(const f of offs){try{f&&f();}catch(e){}}};},[cloudUser]);
   /* #555 B2 (job 51): the notification's tap opens the app at ?review=<job> (or tells an open one, sw.js): that job is watched and opened */
   useEffect(()=>{if(!SRV_REVIEW)return;const open=(id)=>{if(!id)return;let off=null;try{off=window.CTCloud.reviewWatch(id,(d)=>{if(!d||d.status!=='done'||!d.result||!d.result.entry)return;try{off&&off();}catch(e){}
       try{evalCacheSet(d.result.key,d.result.entry);}catch(e){}setHomeScreen(false);setMode('analyze');importGame(d.pgn,{depth:d.lv});});}catch(e){}};
