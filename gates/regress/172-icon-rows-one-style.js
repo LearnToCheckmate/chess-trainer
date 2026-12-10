@@ -34,6 +34,10 @@
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib');
 const P=require('../drive/play'),Z=require('../drive/puzzles'),D=require('../drive/lesson'),M=require('../drive/menu');const RV=require('../drive/review');
+// ONE ANALYSIS OF THE REFERENCE GAME [#555 B2, jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18]: review-row imports and
+// analyses the Opera Game in each of its four launches (two phones, two skins); this gate reads the row's buttons, not the analysis, so it
+// takes drive/review's shared analysis (the app's own cache path, the one a player takes on reopening a game). Every assertion is unchanged.
+RV.shareAnalysis();
 // #554 item 59 (his q1 pick A, 30 Nov): the three rows that still had words - Game review's bottom row, and a PHONE held sideways at game
 // over and in a puzzle - are rows here now. A sideways row is reached upright and then turned to 812x375 (gate 256's way), so it runs at
 // kunal761 only.
