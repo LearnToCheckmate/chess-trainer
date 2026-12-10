@@ -1,0 +1,48 @@
+transcript	seat label	model	jobs	input	output	cacheWrite	cacheRead	weighted
+982ed331-1625-5aad-88d4-c4cf31b89853.jsonl	LEAD (this session)	claude-opus-5-5	(not job-specific)	3419	729253	1839585	616487505	67597915.75
+agent-a18142608fa3e019f.jsonl	Seat B1 Sonnet: re-run four pairs jobs	claude-sonnet-5-5	(none named in seat label)	44	6500	447160	1423270	733821
+agent-a228ea351f745b7d6.jsonl	Seat B1 Sonnet: job 47 first half	claude-sonnet-5-5	jobs 47	34	5991	490079	1166324	759220.15
+agent-a32b4a07bbfe7824c.jsonl	Seat B2f: re-runs, 75, 236, job 52	claude-opus-5-5	jobs 52	718	171348	14706348	104502586	29690651.6
+agent-a337ed79ad005eb15.jsonl	Seat B2e: jobs 15, 52, 50 rest	claude-opus-5-5	jobs 15+52+50	758	196388	8156014	120706524	23248367.9
+agent-a37fac908c5d675f1.jsonl	Seat B2b: batch 16 list continues	claude-opus-5-5	(none named in seat label)	580	154048	7659795	92564676	19602031.35
+agent-a44eecb86196193eb.jsonl	Seat B2: explanation rebuild (job 2)	claude-opus-5-5	jobs 2	456	171828	6794153	60741623	15426449.55
+agent-a5310eb38b1865580.jsonl	Seat B2: gate 133 fix, drill fx, job 13	claude-opus-5-5	jobs 13	634	135748	5802126	83785046	16310536.1
+agent-a537c3d4cc6f6968c.jsonl	Seat B2l: verdict-flow test, then job 36	claude-opus-5-5	jobs 36 | brief mentions: job 36; job 1	234	66645	440084	19141197	2797683.7
+agent-a540097985df24762.jsonl	Seat B3: jobs 16, 19, 21, 22	claude-opus-5-5	jobs 16+19+21+22	304	85072	1302477	30326464	5086406.65
+agent-a5560198fec11e2a7.jsonl	Seat B3: job 3 part (b), jobs 5, 8	claude-opus-5-5	jobs 3+5+8	416	98877	6191188	45999665	12833752.5
+agent-a58dcb41840811180.jsonl	Seat B1: job 4 Puzzles board text size	claude-opus-5-5	jobs 4	382	102188	5204192	41226814	11139243.4
+agent-a5fe9d67b2ea04435.jsonl	Seat B1 Sonnet: puzzle gates on head	claude-sonnet-5-5	(none named in seat label)	188	29818	2270585	9020086	3889517.85
+agent-a62269612eddc8856.jsonl	Seat B2m: gate 84 small-screen re-key	claude-opus-5-5	(none named in seat label)	32	7369	69640	1296719	253598.9
+agent-a65f9a831578831ba.jsonl	Seat B1: stale breaks, BLINDs, jobs 15, 17	claude-opus-5-5	jobs 15+17	412	95967	4337107	40751950	9976825.75
+agent-a6fa5cd21ee9f8bdc.jsonl	Seat B2h: board at 226 on every screen	claude-opus-5-5	(none named in seat label)	604	171029	11289477	88080974	23775692.65
+agent-a6fd1edaf97c68e13.jsonl	Seat B2k: job 52, 53f, 38, 37, 54	claude-opus-5-5	jobs 52+53 | brief mentions: Job 78; Job 52; Job 53; Job 38; Job 37; Job 54; job 34; job 36	602	156785	5156911	83873287	15617994.45
+agent-a7be3e697e01aa7c2.jsonl	Seat B3 Sonnet: checks, measures, small jobs	claude-sonnet-5-5	(none named in seat label)	356	80629	2066086	32299016	6216010.1
+agent-a812d316afbd80b5c.jsonl	Seat B3 Sonnet: faint-text measurement	claude-sonnet-5-5	(none named in seat label)	74	17872	116320	3579464	592780.4
+agent-a85eb553f58695202.jsonl	Seat B1: jobs 11, 14, 12	claude-opus-5-5	jobs 11+14+12	292	68941	5514549	25017357	9739918.95
+agent-a86dee14183ea3e54.jsonl	Seat B1 Sonnet: bisect 77, 178; run rest	claude-sonnet-5-5	(none named in seat label)	176	29674	2366494	7670627	3873726.2
+agent-a8a087ccc4710f474.jsonl	Seat B2: job 2 remaining steps	claude-opus-5-5	jobs 2	412	122238	2784860	50980551	9190732.1
+agent-a8c5647d44e9b96b3.jsonl	Antagonist B on build #554	claude-opus-5-5	(none named in seat label)	128	41687	129421	5058282	876167.45
+agent-a935a4dbea827c502.jsonl	Seat B2g: 300, 79, X glyph, job 52	claude-opus-5-5	jobs 52	258	53811	1376670	19822153	3972365.8
+agent-a96cf8a2ab39ac60e.jsonl	Seat B2p: gate 125 red, then job 51	claude-opus-5-5	jobs 51 | brief mentions: JOB 1; JOB 2; job 51; jobs/long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22; jobs/long-reviews-keep-running-in-the-app-and-say-plainly-that-the-app-must-stay-open-	500	194261	1499853	82731714	11119792.65
+agent-a9881e95590b9c5b1.jsonl	Seat B2j: queue from job 2	claude-opus-5-5	jobs 2 | brief mentions: job 2; job 3; job 53; job 52; job 78; job 48; job 8; job 36	658	180593	5841316	111310248	19336292.8
+agent-a9e54036bed67003f.jsonl	Seat B3 Sonnet: job 43 eval bar	claude-sonnet-5-5	jobs 43	132	26881	736351	7723975	1827373.25
+agent-a9fbc2426c725ac30.jsonl	Seat B3: lessons moves row (job 3)	claude-opus-5-5	jobs 3	208	51815	3922793	15079332	6670707.45
+agent-aa9317d2be2bcc94b.jsonl	Check-in bookkeeping reads	claude-opus-5-5	(none named in seat label)	46	16965	182978	3425819	656175.4
+agent-ab2e9dd4f99a8bbe0.jsonl	Seat B1 Sonnet: job 16 engineFail	claude-sonnet-5-5	jobs 16	110	27306	263873	7197528	1186234.05
+agent-ab64fae048e661806.jsonl	Seat B2c: job 31 fallout, then list	claude-opus-5-5	jobs 31	624	157600	11040854	80064485	22596140
+agent-ac1596111ae24ee6a.jsonl	Seat B1: job 9 fastgate gatelogs	claude-sonnet-5-5	jobs 9	128	23809	159607	7964292	1115110.95
+agent-ac1cadaf0957fac7f.jsonl	Seat B2d: lesson fallout, then list	claude-opus-5-5	(none named in seat label)	554	146138	6775636	70062380	16207027
+agent-ac5b8131b3d7c0392.jsonl	Seat B1 Sonnet: status sweep of 56 jobs	claude-sonnet-5-5	(none named in seat label) | brief mentions: job 29; Job 52; Job 2; Job 3; Job 29; job 53; job 27; job 4	108	39899	313974	11565006	1748571.1
+agent-ad001cc6c5adb624d.jsonl	Seat B2r: job 54 and job 10 gallery cards	claude-opus-5-5	jobs 54+10 | brief mentions: JOB 1; job 54; jobs/preview-gallery-cards-for-every-look-batch-15-left-waiting-on-him-2026-12-04; JOB 2; job 10; jobs/load-the-550-phone-checks-into-the-preview-gallery-2026-11-16; job 1	550	177653	2882645	84107627	12902883.95
+agent-ad0798c267044c0e6.jsonl	Seat B2: control-audit rest, job 18	claude-opus-5-5	jobs 18	454	114713	8171257	47669033	15554993.55
+agent-ad955183d83920f1f.jsonl	Seat B3: jobs 23, 24, 30, 31	claude-opus-5-5	jobs 23+24+30+31	312	89444	2550502	27907437	6426403.2
+agent-ae94bbaf169cd8e3c.jsonl	Seat B3 Sonnet: measure five jobs ahead	claude-sonnet-5-5	(none named in seat label)	72	19485	132499	4170682	680188.95
+agent-af04712763fc981d7.jsonl	Seat B3 Sonnet: pre-landing leftovers	claude-sonnet-5-5	(none named in seat label)	100	24340	347470	6190081	1175145.6
+agent-af3193131339571e8.jsonl	Seat B2: job 18, then list order	claude-opus-5-5	jobs 18	938	241513	13583030	180314447	36218735.2
+agent-af366cda3ab9989a0.jsonl	Seat B2o: job 4 Review, landscape jobs	claude-opus-5-5	jobs 4 | brief mentions: job 4; jobs/boards-are-narrower-than-his-screen-on-his-phone-puzzles-329-and-review-313-2026-12-04; jobs/landscape-puzzles-panel-runs-7px-under-the-tab-rail-with-real-side-insets-2026-12-08; jobs/antagonist-b-554-p2-set-larger-text-landscape-insets-taps-and-the-result-badge-2026-12-08; jobs/the-review-move-strip-chips-are-22-points-tall-aud-r03-2026-12-01; job 30; jobs/landscape-review-controls-cross-the-bottom-inset-and-two-buttons-are-30-tall-2026-11-23; job 22	400	121590	2234485	51439328	8545389.05
+agent-af458aa65c1105c3c.jsonl	Seat B1 Sonnet: job 7 token totals	claude-sonnet-5-5	jobs 7 | brief mentions: Job 7; jobs/the-fleet-has-no-token-or-cost-instrumentation-at-all-2026-10-06; job 34; JOB 1; job 4	18	4609	87766	650033	197773.8
+agent-af88c5c31206c1337.jsonl	Seat B1 Sonnet: job 29 premise checks	claude-sonnet-5-5	jobs 29	54	12723	206360	2366408	558259.8
+agent-af92a16a8307c0d38.jsonl	Seat B2q: job 51's remaining parts	claude-opus-5-5	jobs 51 | brief mentions: Job 51; job 51	250	69084	647593	19483597	3103520.95
+agent-afda351f3b5aa270a.jsonl	Seat B2i: one-height fallout, then 52	claude-opus-5-5	(none named in seat label)	652	155096	7995999	85246462	19295776.95
+agent-afe03ae37c8649c34.jsonl	Seat B2n: job 34, then job 38	claude-opus-5-5	jobs 34+38 | brief mentions: job 36; JOB 1; job 34; jobs/on-full-the-three-line-cards-share-one-row-so-the-graph-gets-58-points-2026-12-04; job 33; JOB 2; job 38; jobs/saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01	342	110813	1018457	39188545	5746332.75
+agent-aff6d8821c5b5abf6.jsonl	Seat B1 Sonnet: gate 294 red on #554?	claude-sonnet-5-5	(none named in seat label) | brief mentions: job 2	24	5227	72534	958591	212685.6
