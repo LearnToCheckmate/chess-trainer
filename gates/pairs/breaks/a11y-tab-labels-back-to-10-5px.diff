@@ -1,16 +1,19 @@
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -5573,5 +5573,5 @@
+@@ -6361,14 +6361,14 @@
+     {tabs.map(([k,lab])=>{const on=active===k;const c=on?'var(--ac2)':'rgba(255,255,255,.6)';return(
        <button key={k} onClick={()=>go(k)} aria-label={lab} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,background:'none',border:'none',cursor:'pointer',padding:'2px 1px',color:c,minWidth:0,minHeight:44}}>
          <span style={{display:'inline-flex',width:24,height:24,alignItems:'center',justifyContent:'center'}}>{_navIcon(k,c)}</span>
 -        <span style={{fontSize:12,lineHeight:'13px' /* #553 q23 (his pick A, Desk card 95): 12px minimum; was 10.5, the line box kept at 13 so the bar does not grow */,fontWeight:on?800:600,letterSpacing:.2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}}>{lab}</span>
 +        <span style={{fontSize:10.5,lineHeight:'13px' /* #553 q23 (his pick A, Desk card 95): 12px minimum; was 10.5, the line box kept at 13 so the bar does not grow */,fontWeight:on?800:600,letterSpacing:.2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}}>{lab}</span>
        </button>);})}
    </div>);
-@@ -5580,5 +5580,5 @@
+   return(<div data-ct="tabbar" style={{position:'fixed',left:0,right:0,bottom:0,zIndex:470,display:'flex',justifyContent:'space-around',alignItems:'stretch',minHeight:56,background:'rgba(13,16,21,.97)',backdropFilter:'blur(10px)',WebkitBackdropFilter:'blur(10px)',borderTop:'1px solid rgba(255,255,255,.10)',padding:'5px 2px calc(6px + env(safe-area-inset-bottom,0px))' /* #550 FMT-A-11: 5 on top so the tabs are 44 tall in the same 56 bar */,paddingLeft:'max(2px, calc((100vw - 660px) / 2))',paddingRight:'max(2px, calc((100vw - 660px) / 2))' /* #550 DSK-06: the five tabs sit in the 660 column on a wide window; the bar's background stays full width */,boxShadow:'0 -6px 20px rgba(0,0,0,.45)',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+     {tabs.map(([k,lab])=>{const on=active===k;const c=on?'var(--ac2)':'rgba(255,255,255,.6)';return(
        <button key={k} onClick={()=>go(k)} className="ct-hit44" /* readability check A11Y-15 (Kunal's pick 12 Nov): 43 tall in a 56 bar; the tap area is 44, the bar unchanged */ style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,background:'none',border:'none',cursor:'pointer',padding:'2px 1px',color:c,minWidth:0,minHeight:44}}>
          <span style={{display:'inline-flex',width:24,height:24,alignItems:'center',justifyContent:'center'}}>{_navIcon(k,c)}</span>
--        <span style={{fontSize:12,lineHeight:'13px' /* #553 q23 (his pick A, Desk card 95): 12px minimum; was 10.5, the line box kept at 13 so the bar does not grow */,fontWeight:on?800:600,letterSpacing:.2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}}>{lab}</span>
-+        <span style={{fontSize:10.5,lineHeight:'13px' /* #553 q23 (his pick A, Desk card 95): 12px minimum; was 10.5, the line box kept at 13 so the bar does not grow */,fontWeight:on?800:600,letterSpacing:.2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}}>{lab}</span>
+-        <span data-ct="tab-label" ref={_tabLabelFit} style={{fontSize:12,lineHeight:'13px' /* #553 q23 (his pick A, Desk card 95): 12px minimum; was 10.5, the line box kept at 13 so the bar does not grow */,fontWeight:on?800:600,letterSpacing:.2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}}>{lab}</span>
++        <span data-ct="tab-label" ref={_tabLabelFit} style={{fontSize:10.5,lineHeight:'13px' /* #553 q23 (his pick A, Desk card 95): 12px minimum; was 10.5, the line box kept at 13 so the bar does not grow */,fontWeight:on?800:600,letterSpacing:.2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}}>{lab}</span>
        </button>);})}
    </div>);
+ }
