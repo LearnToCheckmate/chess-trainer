@@ -28,6 +28,10 @@
 //   TC-FD990g  the second look is about 2 seconds (1500..2500 ms) and freeMove judges through freeJudge (not freeNetVerdict directly).
 // CONTROL: the chess.jsx before job 36 (CT_SRC) - no freeJudge, so the flow driven is the one-look flow it shipped (printed as such) and
 // TC-FD990e and TC-FD990g go red while TC-FD990d stays green.
+// NOT COVERED, measured while choosing the cases (K 8 at 8/8/8/2B5/2B2K1k/8/8/8 w): 6.Bd4 and 6.Be6, truth mate in 9 against the best 8,
+// are refused by BOTH looks (each reads 11 = K+3), so the second look does not keep every correct move; and 5.Ke4/5.Ke5 at K 12 (truth
+// 11 and 13 against the best 8) are kept by the second look. Both are the slack's judgement (M >= K+3), not the second look's.
+// CONTROL-RECORD: b5abb0f2 2026-12-10 total=18 red=4 scope=env:CT_SRC=170250ed-chess.jsx-md5-19ee51209e45 how=#555 B2 job 36, THE TREE BEFORE (170250ed's chess.jsx, no freeJudge: the one-look flow driven, printed as such) - TC-FD990e red at 5.Ke5 (M 17 against K 14) and 6.Bb4 (M 11 against K 8), both TC-FD990g lines red; TC-FD990d (the refusal reproduced) and TC-FD990f green there. The head 18/0 (src 4c0d90be3b61), twice, the PASS/FAIL lines identical
 const L=require('../lib');
 const fs=require('fs'),path=require('path'),cp=require('child_process');
 Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:(k)=>k==='ct_engdet'?'1':null}});   // engDet(): under test
