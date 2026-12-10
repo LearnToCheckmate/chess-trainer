@@ -20,6 +20,7 @@
 //   aw7 two questions: each is sent with the position on the board, the move and (the second) the first question and answer as history, and
 //   both questions and answers are listed in order; aw8 they are still listed after the sheet is closed and after a reload (ct_askwhy);
 //   aw9 a signed-out answer, a missing function and the function's own limit sentence each show their words, and nothing is added.
+// CONTROL-RECORD: 02048355 2026-12-10 total=37 red=6 scope=trial:40b6fa63a811 how=#555 B2 job 37, from the grading machine (pairs break failures-say-nothing: askErrText returns 'The answer did not come' for every failure) - TC-R555aw9 unauth, none and limit red at kunal761 and at 320x568; history-not-sent reddens TC-R555aw7's second-question line at both (trial 7308879e66e6, 2 of 37) and no-daily-limit TC-R555aw3 (trial e99daf258731, 1 of 37); the head 37/0 on trial c6750356854a
 // KNOW ITS LIMIT: whether the model's answers are good chess is his look after his deploy; the prompt is held to its parts, not its quality.
 const L=require('../lib');const RV=require('../drive/review');
 const path=require('path'),Module=require('module');
