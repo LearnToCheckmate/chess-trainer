@@ -1,0 +1,19 @@
+{
+ "job": "speed-check-regressions-2026-11-12",
+ "about": "#555 B2, SPD-06's second half: the Review games list stays mounted (hidden, display:none) across a tab-bar switch, frozen (GlistFreeze, rows not even built) while hidden and for the first frame back, so coming back paints all 200 rows at the list's kept place in one frame, and leaving costs no more than before. Graded by gate 993 (placeholder number) at kunal761 with his data's size (465 games), the two tab taps at 4x CPU. NOT COVERED: SPD-04 (the code split, with the orchestrator); leaving by Home or into a review/drill (those unmount as before); a real phone's timing.",
+ "gate": "gates/regress/993-review-list-kept-across-tabs.js",
+ "checks": ["TC-R555kl[1-8] "],
+ "build": "always",
+ "situations": [
+  {"name": "375x761 kunal761 (ct_safe 51,31), 465 games, 4x CPU on the tab taps", "match": "^TC-R555kl[1-8] "}
+ ],
+ "breaks": [
+  {"name": "list-unmounted-on-tab-switch", "patch": "breaks/993-list-unmounted-on-tab-switch.diff",
+   "why": "the list is drawn only while it is up, as before: unmounted on the other tab, remounted in two steps and its place clamped (kl3, kl4, kl5 red)"},
+  {"name": "kept-list-resets-its-steps", "patch": "breaks/993-kept-list-resets-its-steps.diff",
+   "why": "a kept list is still reset to its first 40 rows on the way out, so when it thaws the page shrinks and the place is lost (kl4 red)"},
+  {"name": "no-freeze-for-the-first-frame-back", "patch": "breaks/993-no-freeze-for-the-first-frame-back.diff",
+   "why": "the first frame back re-renders the whole kept list instead of showing it as it was (kl5's time)"}
+ ],
+ "timeoutSec": 1800
+}

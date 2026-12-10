@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7913,7 +7913,7 @@
+   useEffect(()=>{if(!_glistOn||!glFrozenRef.current)return;let t=null;const f=requestAnimationFrame(()=>{t=setTimeout(()=>{glFrozenRef.current=false;setGlTab(false);setGlTick(n=>n+1);},30);});
+     return()=>{cancelAnimationFrame(f);if(t)clearTimeout(t);};},[_glistOn]);
+   useEffect(()=>{if(mode==='analyze'&&glTab&&!_glistOn){glFrozenRef.current=false;setGlTab(false);}},[mode,glTab,_glistOn]);   // back by another way (a review): not kept
+-  useEffect(()=>{if(!_glistOn){if(!glKept)setGRender(GLIST_FIRST);return;}if(gRender>=gPage)return;const t=setTimeout(()=>setGRender(gPage),16);return()=>clearTimeout(t);},[_glistOn,glKept,gRender,gPage]);   /* #553 SPD-06; #555 B2: a kept list keeps its steps */
++  useEffect(()=>{if(!_glistOn){setGRender(GLIST_FIRST);return;}if(gRender>=gPage)return;const t=setTimeout(()=>setGRender(gPage),16);return()=>clearTimeout(t);},[_glistOn,glKept,gRender,gPage]);   /* #553 SPD-06; #555 B2: a kept list keeps its steps */
+   revNowRef.current=review;   /* #553: the open review, read by a deeper pass when it finishes */
+   const inDemo=mode==='learn'&&learnPhase==='demo'&&learnLine.length>0;
+   const demoSt=useMemo(()=>inDemo?demoState(learnLine,demoPly,learnFEN):null,[inDemo,learnLine,demoPly,learnFEN]);
