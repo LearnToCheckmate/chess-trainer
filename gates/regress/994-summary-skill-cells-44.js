@@ -10,6 +10,7 @@
 //  TC-R555sk1 DENOMINATOR the Skills table is on the summary with 2 cells for each of its 9 rows (18).
 //  TC-R555sk2 every cell is at least 44 tall (within 0.5).
 //  TC-R555sk3 every cell, scrolled into view, hit-tests to itself at its centre (nothing else takes the tap).
+// CONTROL-RECORD: b8774e6c 2026-12-10 total=9 red=2 scope=trial:3b847e668ab5 how=#555 B2, the tree before (0cc97027's chess.jsx): the Skills cells 24.4 to 29.2 tall - TC-R555sk2 red at 375x761 and 320x568. The tree at b8774e6c (trial 9862c64800d8) reads 9 pass, 0 fail
 const L=require('../lib');const R=require('../drive/review');
 L.run(async()=>{
   for(const geo of ['kunal761','se']){const T=geo+': ';

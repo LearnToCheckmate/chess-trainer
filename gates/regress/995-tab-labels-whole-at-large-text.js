@@ -14,6 +14,7 @@
 //  TC-R555tl2 at S 1.75 and 2 each label is drawn at 16 (15.5 to 16.05: stopped at 16, not shrunk further).
 //  TC-R555tl3 at every S each label is whole - its text not wider than its box (no ellipsis) - and inside its tab.
 //  TC-R555tl4 at S 1 the labels are drawn at 12, unzoomed: normal text unchanged.
+// CONTROL-RECORD: b8774e6c 2026-12-10 total=13 red=4 scope=trial:3b847e668ab5 how=#555 B2, the tree before (0cc97027's chess.jsx): the labels grow to 21 and 24 and Discover, Puzzles and Review are cut (90/72 at x1.75) - TC-R555tl2 and tl3 red at x1.75 and x2; x1 green. The tree at b8774e6c (trial 9862c64800d8) reads 13 pass, 0 fail
 const L=require('../lib');const TS=require('../drive/textscale');
 const READ=()=>{const bar=document.querySelector('[data-ct="tabbar"]');if(!bar)return null;
   const t=document.createElement('span');t.style.cssText='font-size:20px';t.style.zoom='0.5';document.body.appendChild(t);const zr=Math.abs(parseFloat(getComputedStyle(t).fontSize)-10)<0.5;t.remove();
