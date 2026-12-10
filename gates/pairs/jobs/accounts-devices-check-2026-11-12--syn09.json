@@ -1,0 +1,17 @@
+{
+ "job": "accounts-devices-check-2026-11-12",
+ "about": "#555 B2, SYN-09 of the accounts-devices check: users/{uid} is one Firestore document (1 MiB). The backup syncs ct_gamestats without the background estimate rows and with at most the newest 1500 full-review rows, does not send a backup over 900000 characters, and reports the cloud's size refusal (resource-exhausted / 'too large') as a size error. Graded by gate 991 (placeholder number) at kunal761 with gate 145's stand-in cloud. NOT COVERED: a real Firestore round trip; moving tallies to a subcollection (not built: it changes the data layout and waits on Kunal); SYN-10.",
+ "gate": "gates/regress/991-account-backup-size.js",
+ "checks": ["TC-R555sz[1-5] "],
+ "build": "always",
+ "situations": [
+  {"name": "375x761 kunal761 (ct_safe 51,31), stand-in cloud", "match": "^TC-R555sz[1-5] "}
+ ],
+ "breaks": [
+  {"name": "gamestats-synced-whole", "patch": "breaks/991-gamestats-synced-whole.diff",
+   "why": "ct_gamestats goes to the account whole: the estimate rows and every review row are sent (sz2 and sz3 red)"},
+  {"name": "size-refusal-reported-as-generic", "patch": "breaks/991-size-refusal-reported-as-generic.diff",
+   "why": "the cloud's resource-exhausted refusal is reported as 'Could not back up' (sz4 red)"}
+ ],
+ "timeoutSec": 1800
+}

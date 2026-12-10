@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 7665ca43..acedc13d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6564,7 +6564,7 @@ function AppMain(){
+       prog[SYNC_META]=JSON.stringify(syncMetaLoad());   /* #550 SYN-03/04: the per-key change times and the per-item tombstones ride with the values */
+       if(prog.ct_gamestats!=null)prog.ct_gamestats=gsForSync(prog.ct_gamestats);   /* #555 B2 SYN-09 (jobs/accounts-devices-check-2026-11-12): see gsForSync */
+       {const _sz=syncBytes(prog);if(_sz>SYNC_DOC_MAX){toastRef.current(SYNC_SIZE_MSG,'err');return;}}   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
+-      C.save({ctProgress:prog}).catch((err)=>{if(syncTooBig(err)){toastRef.current(SYNC_SIZE_MSG,'err');return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(navigator.onLine===false?'You are offline. Your progress is saved on this device and backs up when you reconnect.':'Could not back up your progress just now. It is saved on this device and will try again.','err');syncDirtyRef.current=true;});}catch(e){}}};
++      C.save({ctProgress:prog}).catch((err)=>{   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */toastRef.current(navigator.onLine===false?'You are offline. Your progress is saved on this device and backs up when you reconnect.':'Could not back up your progress just now. It is saved on this device and will try again.','err');syncDirtyRef.current=true;});}catch(e){}}};
+   const syncPushRef=useRef(syncPush);syncPushRef.current=syncPush;const syncSaveRef=useRef(syncSave);syncSaveRef.current=syncSave;
+   const syncDirtyRef=useRef(false);   // #550 SYN-08: a failed backup is tried again when the connection comes back
+   useEffect(()=>{const on=()=>{if(syncDirtyRef.current){syncDirtyRef.current=false;syncPushRef.current();}};try{window.addEventListener('online',on);}catch(e){}return ()=>{try{window.removeEventListener('online',on);}catch(e){}};},[]);
