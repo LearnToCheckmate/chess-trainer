@@ -19,6 +19,7 @@
 //  TC-R555lc6 the board is the same on Full and on Half (his rule: the board is as big as it can be; the cards' row is not paid for by it),
 //             and under the short fit (375x730, where the graph is drawn under the cards) the graph's room is 58 or more on Full.
 //  TC-R555lc7 zero app errors.
+// CONTROL-RECORD: 1ad1af92 2026-12-10 total=78 red=23 scope=trial:0622d6838e8a how=#555 B2 job 34: the tree before the change (044d2055's chess.jsx, the cards stacked on Full at 360 wide and up and 700 tall and up, no side label) - TC-R555lc2 red on Full at kunal761, kunal730 and 390 at both plies (21 or 27 tall, stacked), TC-R555lc4 red at all 16 readings (no label), TC-R555lc6 red at kunal730 (the graph's room 40); the change (trial a49d6563bbe7) 78/0
 // KNOW ITS LIMIT: one game, two positions, engine line off; the open-line card (a card tapped) is gate 306's.
 const L=require('../lib');const R=require('../drive/review');
 const read=(b)=>b.page.evaluate(()=>{
