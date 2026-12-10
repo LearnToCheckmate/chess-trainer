@@ -12,6 +12,7 @@
 // is read again 3.5 s later. A separate launch per screen reads the board three times at rest (1.5, 3 and 6 s) to prove the wake does not
 // move a board nothing disturbed.
 // CONTROL-RECORD: 0865529 2026-11-12 total=28 red=6 scope=trial:d44218fc8379 how=#550 item (91): the tree before the idle wake - every TC-R201a recovery line red (the board stays trimmed), the preconditions, TC-R201b and TC-R201c green
+// CONTROL-RECORD: d3e75a58 2026-12-10 total=15 red=1 scope=trial:93ddf340ed8a how=#555 B2 job 1: the tree before the Play slot fix (d3e75a58's chess.jsx, the absorber named 'play-moves-top', which no element carries) with CT_G125_GEOS=375x667 - TC-R201a Play's recovery red alone (259.03 -> 323.03, fresh 375.03); the fix (trial 28d9d436296b) 28/0 at 375x667+se and 28/0 at the default geometries; #554's tree (bcd70c911c08) 251.03 -> 375.03 green
 const L=require('../lib');
 const P=require('../drive/play'),R=require('../drive/review'),Z=require('../drive/puzzles');
 const bw=(b)=>b.page.evaluate(()=>{let m=0,t=0;for(const e of document.querySelectorAll('div'))if(/repeat\(8,/.test(e.style.gridTemplateColumns||'')){const r=e.getBoundingClientRect();if(r.width>m){m=r.width;t=r.top;}}
