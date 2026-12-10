@@ -27,6 +27,7 @@
 // CONTROL: the tree before part 7 (acf514be, the parent of 08350970) - its cards carry no fx (TC-R576b red) and the judge finds causes on
 // 18.Kd2's 'went from losing to completely losing' (an allowed mate unsaid; TC-R576c and d red).
 // CONTROL-RECORD: bf5da4a2 2026-12-08 total=9 red=5 scope=trial:8624673e0e3b how=#555 B2 the tree before part 7 (acf514be's chess.jsx 396ace912409, CT_SRC that source): cards stored with no engine lines - TC-R576b, TC-R576c, TC-R576d on 10.Bb5 and 14.Qc1 and its denominator red [cited at bf5da4a2, the first commit carrying the gate under its number; run at 9568c97d, the head before the gate was committed; its L.say lines are identical at every commit of its history (log --follow), #555 B2 batch 16]
+// CONTROL-RECORD: 922deeab 2026-12-10 total=10 red=2 scope=trial:ac1a4ec26a48 how=#555 B2 q7 (b), THE TREE BEFORE (b2913c7a's bundle, no second search): TC-R576e red (the 14.Nd4 card, whose review line f3d4 d8d4 d2d4 wins the exchange, carries no w2) and TC-R576d red on it (the drill says 'Nd4 attacks the queen on c6, which is short of defenders'); the head (trial 0f69562afb7e) 10/0 with that card's w2 0 - the deeper search disagreed
 // Runs at kunal761. About 4 minutes (one fresh review at pool 3, then one launch per card, at most 4).
 const L=require('../lib');const E=require('../engine-extract');const T=require('../explain-truth');
 const fs=require('fs'),path=require('path');
