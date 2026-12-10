@@ -287,7 +287,11 @@ const readTac=b=>b.page.evaluate(()=>new Promise(res=>requestAnimationFrame(()=>
       shown,fullAbove,lastLine:shown[shown.length-1]||'',nLines:Math.round(nLines*100)/100,whole:nLines>=0.98&&Math.abs(nLines-Math.round(nLines))<0.02,btn:btn?(btn.textContent||'').trim():null,btnAt:cr?[cr.left,cr.top,cr.width,cr.height].map(v=>Math.round(v)).join(','):null,over,
       mask:(bcs.webkitMaskImage&&bcs.webkitMaskImage!=='none')||(bcs.maskImage&&bcs.maskImage!=='none'),sliver,
       panel:panel?{fs:parseFloat(getComputedStyle(panel).fontSize),top:Math.round(pr2.top),bottom:Math.round(pr2.bottom),barTop:tb?Math.round(tb.getBoundingClientRect().top):null,whole:panel.scrollHeight<=panel.clientHeight+1,coversBox:pr2.top<=br.top+0.5&&pr2.bottom>=br.bottom-0.5,bg:getComputedStyle(panel).backgroundImage+' '+getComputedStyle(panel).backgroundColor}:null};})();
-  res({more:MO,kind:box?box.getAttribute('data-ct'):null,head:kids[0]&&kids[0].children[0]?tx(kids[0].children[0]):null,chip:kids[0]&&kids[0].children[1]?tx(kids[0].children[1]):null,
+  /* #555 B2 job 3 (b), his q4 (152 A): upright the name and 'Motif N of 13' / 'Idea N of 18' are in the top row (tactics-name, tactics-count-txt)
+     and the card's header holds the switch and the level chip (tactics-level); sideways the header is as before (name, then 'level · N/13') */
+  const nmE=q('[data-ct="tactics-name"]'),cnE=q('[data-ct="tactics-count-txt"]'),lvE=q('[data-ct="tactics-level"]');
+  res({more:MO,kind:box?box.getAttribute('data-ct'):null,head:nmE?tx(nmE):(kids[0]&&kids[0].children[0]?tx(kids[0].children[0]):null),chip:nmE?(lvE?tx(lvE):null):(kids[0]&&kids[0].children[1]?tx(kids[0].children[1]):null),
+    cnt:cnE?tx(cnE).replace(/\s*\u25be\s*$/,'').trim():null,
     parts:kids.slice(1).map(tx),wrong:tx(w),wrongIn:(wr&&br)?(wr.top>=br.top-0.5&&wr.bottom<=br.bottom+0.5&&wr.height>0):null,wrongH:wr?Math.round(wr.height):null,boxH:br?Math.round(br.height):null,
     cells,ans:ans?[...ans.children].map(tx):null,hint:tx(hint),
     wrongFs:w?parseFloat(getComputedStyle(w).fontSize):null,boxFs:box?parseFloat(getComputedStyle(box).fontSize):null,
@@ -311,7 +315,7 @@ L.run(async()=>{
     for(let i=0;i<TAC.length;i++){const row=TAC[i];const nm='Tactics "'+row.motif+'"';const p=P(row.fen);
       const key=legal(p).find(m=>from(m)===row.from&&to(m)===row.to);
       let s=await readTac(b);
-      L.say(s.head===row.motif&&s.parts.length===1&&s.parts[0]===row.idea&&s.chip===row.level+' · '+(i+1)+'/'+TAC.length,g+'TC-R246d '+nm+': the screen shows the card\'s name, place and idea as the row has them',{head:s.head,chip:s.chip,parts:s.parts});
+      L.say(s.head===row.motif&&s.parts.length===1&&s.parts[0]===row.idea&&(s.cnt!=null?(s.chip===row.level&&s.cnt==='Motif '+(i+1)+' of '+TAC.length):s.chip===row.level+' · '+(i+1)+'/'+TAC.length),g+'TC-R246d '+nm+': the screen shows the card\'s name, place and idea as the row has them',{head:s.head,chip:s.chip,cnt:s.cnt,parts:s.parts});
       const bm=boardMatches(s.cells,row.fen);L.say(bm==='',g+'TC-R246d '+nm+': the board on screen is the row\'s position, square by square'+(bm?' ('+bm+')':''),row.fen);
       if(!L.say(!!key&&san(p,key)===row.san,g+'TC-R246b '+nm+': the stored move is legal and its name is the one the card prints ('+row.san+')',key?san(p,key):'no such legal move')){await b.tapCt('tactics-show',200);await b.tapCt('tactics-next',250);continue;}
       // the hint, read off the screen
@@ -404,7 +408,7 @@ L.run(async()=>{
     await b.tapText(/^Strategy$/);await b.settle(400);
     for(let i=0;i<STR.length;i++){const row=STR[i];const nm='Strategy "'+row.title+'"';const p=P(row.fen);p._fen=row.fen;
       const s=await readTac(b);
-      L.say(s.kind==='tactics-strat-text'&&s.head===row.title&&s.parts.length===2&&s.parts[0]==='👀 '+row.look&&s.parts[1]===row.text,g+'TC-R246d '+nm+': the screen shows the card\'s title, look line and text as the row has them',{head:s.head,parts:s.parts});
+      L.say(s.kind==='tactics-strat-text'&&s.head===row.title&&s.parts.length===2&&s.parts[0]==='👀 '+row.look&&s.parts[1]===row.text&&(s.cnt==null||s.cnt==='Idea '+(i+1)+' of '+STR.length),g+'TC-R246d '+nm+': the screen shows the card\'s title, look line and text as the row has them',{head:s.head,parts:s.parts});
       const bm=boardMatches(s.cells,row.fen);L.say(bm==='',g+'TC-R246d '+nm+': the board on screen is the row\'s position, square by square'+(bm?' ('+bm+')':''),row.fen);
       const claims=SCL[row.title]||[];
       L.say(claims.length>=1,g+'TC-R246c '+nm+': DENOMINATOR this gate holds '+claims.length+' claim(s) for the card',claims.length);

@@ -5974,6 +5974,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
   const cur=TACTICS[mi%TACTICS.length];
   const pos=fromFEN(cur.fen);
   const nextM=()=>{setMi(i=>(i+1)%TACTICS.length);setSel(null);setSolved(false);setShown(false);setWrong(false);setShowHint(false);setAnsHide(false);};
+  const prevM=()=>{setMi(i=>((i%TACTICS.length)-1+TACTICS.length)%TACTICS.length);setSel(null);setSolved(false);setShown(false);setWrong(false);setShowHint(false);setAnsHide(false);};   /* #555 B2 job 3 (b), his q4 (152 A): Tactics gains a Previous motif */
   const goM=(k)=>{setMPick(false);setMi(k);setSel(null);setSolved(false);setShown(false);setWrong(false);setShowHint(false);setAnsHide(false);};
   const mPickEl=mPick?(<div data-ct="tactics-pick" onClick={()=>setMPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} role="dialog" aria-label="Choose a motif" style={{width:'100%',maxWidth:440,maxHeight:'80vh',overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'12px 14px calc(16px + env(safe-area-inset-bottom,0px))',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
     <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8}}><span style={{flex:1,fontSize:15,fontWeight:800,color:'#fff'}}>{'Go to a motif \u00b7 '+mDone.length+' of '+TACTICS.length+' solved'}</span><button data-ct="tactics-pick-close" onClick={()=>setMPick(false)} aria-label="Close" style={{...TOP_BTN,fontSize:15}}>{'\u2715'}</button></div>
@@ -6021,7 +6022,15 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
     const _pri={..._ab,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800};
     const _chip={flexShrink:0,fontSize:13,color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px'};
     const _box={flex:'1 1 auto',minHeight:0,overflowY:'auto',background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.26)',borderRadius:12,padding:'8px 12px',fontSize:'clamp(14px,3.1vw,15px)',color:'rgba(255,255,255,.9)',lineHeight:1.45,marginBottom:0 /* #555 B2: the box is above the board now; the 6 under it is the board's own margin */};
-    const _hd=(t,c,hide,pick)=>(<div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,marginBottom:3,...(hide?{visibility:'hidden'}:null)}}><span style={{fontSize:16,fontWeight:800,color:'#fff',minWidth:0}}>{t}</span>{pick?mCount(_chip,c):<span style={_chip}>{c}</span>}</div>);
+    /* #555 B2 job 3 (b), his q4 (Desk 152 A, 9 Dec 2026): upright, the card's header holds the Tactics/Strategy switch (it left the top row,
+       which is now Back, Previous, 'Motif N of 13' over the motif's name, Next, Menu, as the drills have it); Tactics keeps its level chip */
+    const _swB=(k,lbl)=>(<button key={k} type="button" data-ct={'tactics-tab-'+k} className="ct-hit44" aria-pressed={tab===k} onClick={()=>setTab(k)} style={{height:28,padding:'0 10px',boxSizing:'border-box',borderRadius:14,background:tab===k?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:tab===k?'1px solid var(--ac)':'1px solid rgba(255,255,255,.14)',color:tab===k?'var(--ac2)':'rgba(255,255,255,.8)',fontWeight:800,fontSize:13.5,cursor:'pointer',fontFamily:'inherit',flexShrink:0}}>{lbl}</button>);
+    const _hd=(t,c,hide)=>(<div data-ct="tactics-head" style={{display:'flex',alignItems:'center',gap:6,marginBottom:4,...(hide?{visibility:'hidden'}:null)}}>{_swB('motifs','Tactics')}{_swB('strategy','Strategy')}<span style={{flex:1}}/>{c?<span data-ct="tactics-level" style={_chip}>{c}</span>:null}</div>);
+    const vwT=(typeof window!=='undefined'&&window.innerWidth)||375;
+    const _tn=tab==='motifs'?{n:(mi%TACTICS.length)+1,m:TACTICS.length,w:'Motif',name:cur.motif}:{n:(si%STRAT.length)+1,m:STRAT.length,w:'Idea',name:cstr.title};
+    const _ms={flex:'1 1 auto',minWidth:0,minHeight:TOP_SZ,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:1,lineHeight:1.18,overflow:'hidden',padding:0,margin:0,background:'none',border:'none',fontFamily:'inherit',color:'inherit'};
+    const _mid=(<><span data-ct="tactics-count-txt" style={{fontSize:(vwT<=340?12.5:13.5),fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>{tab==='motifs'?(<span style={{textDecoration:'underline dotted',textUnderlineOffset:3}}>{_tn.w+' '+_tn.n+' of '+_tn.m}</span>):(_tn.w+' '+_tn.n+' of '+_tn.m)}{tab==='motifs'?' \u25be':''}</span>
+      <span data-ct="tactics-name" style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'}}>{_tn.name}</span></>);
     const _st=wrong?<div key="wrong" ref={wrongRef} data-ct="tactics-wrong" style={{color:'#f0a24e',fontWeight:700,marginBottom:3}}>{wrongTxt||'Not the key move. Try again.'}</div>
       :(showHint&&!doneM)?<div data-ct="tactics-hint" style={{color:'rgba(255,255,255,.78)',marginBottom:3}}>💡 {sanTx(cur.hint)}</div>
       :(sel&&!doneM)?<div style={{color:'rgba(255,255,255,.62)',marginBottom:3}}>Now tap where it goes.</div>
@@ -6037,7 +6046,12 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
     return(<div style={{width:'100%',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{mPickEl}
       <div data-ct="tactics-bar" style={{display:'flex',alignItems:'center',gap:6,height:TOP_SZ,padding:'0 '+TOP_EDGE+'px',boxSizing:'border-box',width:'100vw',marginLeft:'calc(50% - 50vw)',position:'sticky',top:0,zIndex:5}}>
         <TopBack ct="tactics-back" onClick={onBack}/>
-        {tabBtn('motifs','Tactics')}{tabBtn('strategy','Strategy')}
+        {tab==='motifs'?(<><RowBtn ct="tactics-prev" label="Previous motif" flex="0 0 44px" onClick={prevM}><NavTri dir="left"/></RowBtn>
+            <button type="button" data-ct="tactics-count" className="ct-hit44" onClick={()=>setMPick(true)} aria-label={'Motif '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose a motif'} style={{..._ms,cursor:'pointer'}}>{_mid}</button>
+            <RowBtn ct="tactics-next" label="Next motif" flex="0 0 44px" onClick={nextM}><NavTri dir="right"/></RowBtn></>)
+          :(<><RowBtn ct="strat-prev" label="Previous idea" flex="0 0 44px" onClick={()=>setSi(i=>(i-1+STRAT.length)%STRAT.length)}><NavTri dir="left"/></RowBtn>
+            <div data-ct="strat-count" aria-label={'Idea '+_tn.n+' of '+_tn.m+', '+_tn.name} style={_ms}>{_mid}</div>
+            <RowBtn ct="strat-next" label="Next idea" flex="0 0 44px" onClick={()=>setSi(i=>(i+1)%STRAT.length)}><NavTri dir="right"/></RowBtn></>)}
         {onMenu?<TopMenu ct="tactics-menu" onClick={onMenu}/>:<span style={{width:TOP_SZ,flexShrink:0}}/>}
       </div>
       {/* #555 B2 one board height: the card box is above the board (upH, see fit), the board at 226, the row right under it */}
@@ -6046,18 +6060,18 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
         {tab==='motifs'&&_wcut&&wrongOpen&&(<div data-ct="tactics-wrong-open" onClick={()=>setWrongOpen(false)} style={{position:'absolute',left:4,right:4,top:0,minHeight:upH||undefined,maxHeight:'70vh',overflowY:'auto',boxSizing:'border-box',zIndex:6,background:'linear-gradient(rgba(var(--acr),.14),rgba(var(--acr),.14)),rgb(20,22,27)',border:'1px solid rgba(var(--acr),.45)',borderRadius:12,boxShadow:'0 -6px 18px rgba(0,0,0,.45)',padding:'8px 80px 8px 12px',fontSize:'clamp(14px,3.1vw,15px)',lineHeight:1.45,color:'#f0a24e',fontWeight:700}}>{sanTx(wrongTxt)}</div>)}
         {tab==='motifs'&&_wcut&&(<button data-ct="tactics-wrong-more" aria-label={wrongOpen?'Show less of the line':'Show the rest of the line'} onClick={()=>setWrongOpen(o=>!o)} style={{position:'absolute',right:12,bottom:6,zIndex:7,minHeight:28,padding:'3px 10px',borderRadius:14,border:'1px solid rgba(255,255,255,.35)',background:'rgba(20,24,32,.92)',color:'#fff',fontSize:12.5,fontWeight:800,cursor:'pointer'}}>{wrongOpen?'\u25b4 less':'\u25be more'}</button>)}
         {tab==='motifs'?(<div ref={ideaRef} data-ct="tactics-idea" data-fit={wrong?wrongFit:undefined} onScroll={ideaCheck} style={{..._box,...(_wf?{overflowY:'hidden'}:null),WebkitMaskImage:(ideaMore&&!_wf)?'linear-gradient(#000 70%,transparent)':undefined,maskImage:(ideaMore&&!_wf)?'linear-gradient(#000 70%,transparent)':undefined}}>
-            {_hd(cur.motif,cur.level+' · '+((mi%TACTICS.length)+1)+'/'+TACTICS.length,_wf&&wrongUp,true)}{_st}<div style={_wf?{visibility:'hidden'}:undefined}>{cur.idea}</div></div>)
+            {_hd(cur.motif,cur.level,_wf&&wrongUp)}{_st}<div style={_wf?{visibility:'hidden'}:undefined}>{cur.idea}</div></div>)
           :(<div ref={stratRef} data-ct="tactics-strat-text" onScroll={stratCheck} style={{..._box,WebkitMaskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined}}>
-            {_hd(cstr.title,((si%STRAT.length)+1)+'/'+STRAT.length)}<div style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>👀 {cstr.look}</div><div style={{color:'rgba(255,255,255,.88)'}}>{cstr.text}</div></div>)}
+            {_hd(cstr.title,null)}<div style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>👀 {cstr.look}</div><div style={{color:'rgba(255,255,255,.88)'}}>{cstr.text}</div></div>)}
       </div>
       {tab==='motifs'?_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>cell(r,c))),_ans)
         :_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>scell(r,c))),null)}
       <div ref={belowRef} data-ct="tactics-below" style={{display:'flex',flexDirection:'column',marginTop:8,minHeight:0,padding:'0 4px',position:'relative'}}>
-        <div data-ct="tactics-row" style={{display:'flex',gap:8,flexShrink:0}}>
+        <div data-ct="tactics-row" style={{display:'flex',gap:8,flexShrink:0,minHeight:ACT_H /* #555 B2 job 3 (b): Previous and Next are in the top row now, so Strategy's row and a solved motif's row hold nothing; the row keeps its height so nothing moves */}}>
           {/* batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18: Tactics and Strategy's row is RowBtn, icons only;
               Next motif and Strategy's Previous / Next go to another item, so they are the blue NavTri */}
-          {tab==='motifs'?(doneM?<RowBtn ct="tactics-next" label="Next motif" onClick={nextM}><NavTri dir="right"/></RowBtn>:<><RowBtn ct="tactics-hintbtn" label="Hint" hot={!!showHint} onClick={()=>setShowHint(h=>!h)}><RowIcon name="hint"/></RowBtn><RowBtn ct="tactics-show" label="Show answer" onClick={()=>{setShown(true);setSel(null);setAnsHide(false);}}><RowIcon name="show"/></RowBtn></>)
-            :<><RowBtn ct="strat-prev" label="Previous idea" onClick={()=>setSi(i=>(i-1+STRAT.length)%STRAT.length)}><NavTri dir="left"/></RowBtn><RowBtn ct="strat-next" label="Next idea" onClick={()=>setSi(i=>(i+1)%STRAT.length)}><NavTri dir="right"/></RowBtn></>}
+          {tab==='motifs'?(doneM?null:<><RowBtn ct="tactics-hintbtn" label="Hint" hot={!!showHint} onClick={()=>setShowHint(h=>!h)}><RowIcon name="hint"/></RowBtn><RowBtn ct="tactics-show" label="Show answer" onClick={()=>{setShown(true);setSel(null);setAnsHide(false);}}><RowIcon name="show"/></RowBtn></>)
+            :null}
         </div>
       </div>
     </div>);

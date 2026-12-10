@@ -1,0 +1,67 @@
+'use strict';
+// gates/regress/991-tactics-top-row.js - TACTICS AND STRATEGY, UPRIGHT: THE TOP ROW IS BACK, PREVIOUS, 'MOTIF N OF 13' OVER THE NAME, NEXT,
+// MENU; THE TACTICS/STRATEGY SWITCH IS IN THE CARD'S HEADER; PREVIOUS MOTIF; NEXT WHILE A MOTIF WAITS; THE BOARD DOES NOT MOVE.
+// US-R555j3b / TC-R555j3a..g. (Placeholder number: the run assigns the gate's number.)
+//
+// WHY [#555 B2; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b), his q4: Desk 152 A
+// and 153 Yes, 9:34pm and 9:35pm EST Wed 9 Dec 2026]: "upright, the top row of Tactics and Strategy becomes Back, Previous, 'Motif N of 13'
+// over the motif's name, Next, Menu, as the drills have it; the Tactics/Strategy switch moves into the card's header; Tactics gains a
+// Previous motif; the board does not move for this" and "Next motif works while a motif still waits for his answer".
+// At 375x761 (his phone), 390x844 and 320x568:
+//  TC-R555j3a the top row holds, left to right, Back, Previous motif, the count, Next motif, Menu - each 44 tall, nothing else in it; the
+//             count reads 'Motif 1 of 13' over the first motif's name, whole (no text cut).
+//  TC-R555j3b the switch (Tactics, Strategy) is in the card box's header and not in the top row; Strategy's tap shows its card with
+//             'Idea 1 of 18' over the idea's title in the top row, and its Previous / Next idea there.
+//  TC-R555j3c Previous motif: from motif 3 it goes to motif 2; from motif 1 to motif 13 (round, as Next goes round from 13 to 1).
+//  TC-R555j3d Next motif works while the motif waits for an answer (nothing tapped, no answer shown): motif 1 -> motif 2, no answer panel.
+//  TC-R555j3e the board's top is the same on every card and both tabs (226 within 1 on the two tall phones) and the board is the full width.
+//  TC-R555j3f every motif's name is whole in the count at this width (13 read) and every idea's title (18 read).
+//  TC-R555j3g zero app errors.
+// CONTROL: the tree before (CT_APP a bundle of the chess.jsx before this change) - the switch is in the top row and there is no Previous
+// motif, so j3a, j3b, j3c and j3d go red.
+const L=require('../lib');const D=require('../drive/lesson');
+const GEOS=(process.env.CT_G991_GEOS||'kunal761,390,se').split(',');
+const TARGET=226;
+const READ=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return null;return {x:r1(r.left),t:r1(r.top),b:r1(r.bottom),w:r1(r.width),h:r1(r.height)};};
+  const q=k=>document.querySelector('[data-ct="'+k+'"]');const bar=q('tactics-bar');
+  const kids=bar?[...bar.children].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&getComputedStyle(e).visibility!=='hidden';}).map(e=>({ct:e.getAttribute('data-ct'),aria:e.getAttribute('aria-label'),r:R(e)})):[];
+  const cut=e=>!!e&&e.scrollWidth>e.clientWidth+1;const tx=e=>e?(e.textContent||'').replace(/\s*▾\s*$/,'').trim():null;
+  const box=q('tactics-idea')||q('tactics-strat-text');const sw=['motifs','strategy'].map(k=>{const e=q('tactics-tab-'+k);return {k,in:!!(e&&box&&box.contains(e)),inBar:!!(e&&bar&&bar.contains(e)),txt:tx(e)};});
+  const barTabs=bar?[...bar.querySelectorAll('button')].filter(e=>/^(Tactics|Strategy)$/.test((e.textContent||'').trim())).length:0;
+  return {vw:innerWidth,bar:R(bar),kids,cnt:tx(q('tactics-count-txt')),name:tx(q('tactics-name')),nameCut:cut(q('tactics-name')),cntCut:cut(q('tactics-count-txt')),sw,barTabs,kind:box&&box.getAttribute('data-ct'),
+    board:R(q('tactics-board')),ans:!!q('tactics-answer'),solvedOrShown:!!q('tactics-answer')};};
+L.run(async()=>{
+  for(const geo of GEOS){const T=geo+': ';const tall=geo!=='se';
+    const b=await L.launch({geo,name:'g991-'+geo});await b.open();let ok=true;try{await D.states['tactics'](b);await b.settle(900);}catch(e){ok=false;}
+    const m=ok?await b.page.evaluate(READ):null;
+    if(!L.say(ok&&!!m&&m.kind==='tactics-idea'&&!!m.board,T+'TC-R555j3 PRECONDITION Tactics is on screen upright with its board',m&&{kind:m.kind,board:m.board})){await b.close();continue;}
+    const order=m.kids.map(k=>k.ct);const want=['tactics-back','tactics-prev','tactics-count','tactics-next','tactics-menu'];
+    L.say(JSON.stringify(order)===JSON.stringify(want)&&m.kids.every(k=>k.r&&k.r.h>=43.5)&&m.kids.every((k,i)=>i===0||k.r.x>=m.kids[i-1].r.x+m.kids[i-1].r.w-0.5),T+'TC-R555j3a the top row is Back, Previous motif, the count, Next motif, Menu, left to right, each 44 tall: '+order.join(', '),m.kids);
+    L.say(m.cnt==='Motif 1 of 13'&&!!m.name&&!m.nameCut&&!m.cntCut,T+'TC-R555j3a the count reads "'+m.cnt+'" over the motif\'s name "'+m.name+'", whole',{cnt:m.cnt,name:m.name,nameCut:m.nameCut,cntCut:m.cntCut});
+    L.say(m.sw.every(x=>x.in&&!x.inBar)&&m.barTabs===0&&m.sw[0].txt==='Tactics'&&m.sw[1].txt==='Strategy',T+'TC-R555j3b the Tactics/Strategy switch is in the card box\'s header, not the top row',m.sw);
+    const tops=[m.board.t];const widths=[m.board.w];
+    // j3d: Next while waiting
+    await b.tapCt('tactics-next',500);let n=await b.page.evaluate(READ);tops.push(n.board&&n.board.t);widths.push(n.board&&n.board.w);
+    L.say(n.cnt==='Motif 2 of 13'&&!n.ans,T+'TC-R555j3d Next motif works while motif 1 waits for an answer: "'+n.cnt+'" ('+n.name+'), no answer shown',{cnt:n.cnt,ans:n.ans});
+    await b.tapCt('tactics-next',500);n=await b.page.evaluate(READ);L.say(n.cnt==='Motif 3 of 13',T+'TC-R555j3c PRECONDITION on motif 3: "'+n.cnt+'"');
+    await b.tapCt('tactics-prev',500);n=await b.page.evaluate(READ);tops.push(n.board&&n.board.t);
+    L.say(n.cnt==='Motif 2 of 13',T+'TC-R555j3c Previous motif from motif 3 goes to "'+n.cnt+'"');
+    await b.tapCt('tactics-prev',500);await b.tapCt('tactics-prev',500);n=await b.page.evaluate(READ);
+    L.say(n.cnt==='Motif 13 of 13',T+'TC-R555j3c Previous motif from motif 1 comes round to "'+n.cnt+'"');
+    await b.tapCt('tactics-next',500);
+    // j3f: every motif's name whole
+    const names=[];for(let i=0;i<13;i++){const r=await b.page.evaluate(READ);names.push({c:r.cnt,n:r.name,cut:r.nameCut||r.cntCut});tops.push(r.board&&r.board.t);widths.push(r.board&&r.board.w);await b.tapCt('tactics-next',300);}
+    L.say(names.length===13&&names.every((x,i)=>x.c==='Motif '+(i+1)+' of 13'&&x.n&&!x.cut),T+'TC-R555j3f every motif\'s count and name is whole in the top row ('+names.filter(x=>!x.cut).length+' of 13)',names.filter(x=>x.cut));
+    // Strategy
+    await b.tapCt('tactics-tab-strategy',600);let s=await b.page.evaluate(READ);tops.push(s.board&&s.board.t);widths.push(s.board&&s.board.w);
+    const so=s.kids.map(k=>k.ct);
+    L.say(s.kind==='tactics-strat-text'&&s.cnt==='Idea 1 of 18'&&!!s.name&&JSON.stringify(so)===JSON.stringify(['tactics-back','strat-prev','strat-count','strat-next','tactics-menu'])&&s.sw.every(x=>x.in&&!x.inBar),T+'TC-R555j3b the switch\'s Strategy shows its card, "'+s.cnt+'" over "'+s.name+'", its Previous and Next idea in the top row ('+so.join(', ')+')',{kind:s.kind,order:so,sw:s.sw});
+    const ideas=[];for(let i=0;i<18;i++){const r=await b.page.evaluate(READ);ideas.push({c:r.cnt,n:r.name,cut:r.nameCut||r.cntCut});tops.push(r.board&&r.board.t);await b.tapCt('strat-next',250);}
+    L.say(ideas.every((x,i)=>x.c==='Idea '+(i+1)+' of 18'&&x.n&&!x.cut),T+'TC-R555j3f every idea\'s count and title is whole in the top row ('+ideas.filter(x=>!x.cut).length+' of 18)',ideas.filter(x=>x.cut));
+    await b.tapCt('strat-prev',400);s=await b.page.evaluate(READ);L.say(s.cnt==='Idea 18 of 18',T+'TC-R555j3b Previous idea from idea 1 comes round to "'+s.cnt+'"');
+    await b.tapCt('tactics-tab-motifs',600);s=await b.page.evaluate(READ);L.say(s.kind==='tactics-idea'&&/^Motif \d+ of 13$/.test(s.cnt||''),T+'TC-R555j3b the switch\'s Tactics goes back to the motifs: "'+s.cnt+'"');
+    const tt=tops.filter(v=>v!=null);const spread=Math.max(...tt)-Math.min(...tt);
+    L.say(tt.length===tops.length&&spread<=0.5&&(!tall||Math.abs(tt[0]-TARGET)<=1)&&widths.every(w=>w!=null&&Math.abs(w-m.vw)<=0.5),T+'TC-R555j3e the board does not move: its top is '+tt[0]+' on all '+tt.length+' cards of both tabs (spread '+Math.round(spread*10)/10+(tall?', 226 within 1':'')+') and it is the full width',{tops:[...new Set(tt)],widths:[...new Set(widths)]});
+    L.say(b.errs.length===0,T+'TC-R555j3g zero app errors',b.errs.slice(0,3));
+    await b.close();}
+});
