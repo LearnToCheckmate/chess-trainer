@@ -27,8 +27,8 @@
 // the cell tag> runs some cells only (a subset is never the whole gate).
 // KNOW ITS LIMIT: rects in Chromium with a text scaler, not his iPhone at Larger Text; one game, one position. A band covered only by text that
 // overflows its own box counts as covered (it is painted), which is what he would see.
-// CONTROL-RECORD: 110a23c1 2026-12-10 total=105 red=1 scope=trial:46fc4a4e6749 how=#555 B2 job A: THE TREE BEFORE (4e3c6dd0's chess.jsx, the fit loop held its first shrink) - TC-R555rb2 red at kunal761 text x2 Full, move view: the board 326 at 226 with a 42px plain band (657-699) between the cards and the buttons; the change (trial ea6c81e368f2) 105/0
-// CONTROL-RECORD: 110a23c1 2026-12-10 total=105 red=8 scope=trial:1b01ed533983 how=#555 B2 job A: THE #554 TREE (61b1c57e's chess.jsx, where he read 313) - TC-R555rb5 red installed at x1.5 (345 at 169) and x2 (313 at 169, his reading) in the move and line views on Full and Half; rb2 stays green there (its rows were full of text, not plain background)
+// CONTROL-RECORD: cb003dc4 2026-12-10 total=105 red=1 scope=trial:46fc4a4e6749 how=(run at 110a23c1) #555 B2 job A: THE TREE BEFORE (4e3c6dd0's chess.jsx, the fit loop held its first shrink) - TC-R555rb2 red at kunal761 text x2 Full, move view: the board 326 at 226 with a 42px plain band (657-699) between the cards and the buttons; the change (trial ea6c81e368f2) 105/0
+// CONTROL-RECORD: cb003dc4 2026-12-10 total=105 red=8 scope=trial:1b01ed533983 how=(run at 110a23c1) #555 B2 job A: THE #554 TREE (61b1c57e's chess.jsx, where he read 313) - TC-R555rb5 red installed at x1.5 (345 at 169) and x2 (313 at 169, his reading) in the move and line views on Full and Half; rb2 stays green there (its rows were full of text, not plain background)
 const L=require('../lib');const R=require('../drive/review');const TS=require('../drive/textscale');
 const ONLY=process.env.CT_G990RB_ONLY?new RegExp(process.env.CT_G990RB_ONLY):null;
 const read=(b)=>b.page.evaluate(()=>{

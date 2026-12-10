@@ -11,7 +11,7 @@
 //  TC-R555tp2 it answers a tap at its centre and 21 above, below, left and right of it (a 42 square inside the 44).
 //  TC-R555tp3 zero app errors.
 // KNOW ITS LIMIT: hit tests in Chromium, not a finger.
-// CONTROL-RECORD: 971cf6f8 2026-12-10 total=7 red=2 scope=trial:46fc4a4e6749 how=#555 B2 job C item 4: THE TREE BEFORE (4e3c6dd0's chess.jsx, no tap area round the 40 button) - TC-R555tp2 red at 844x390 and 932x430 (the four points 21 out miss); the change (trial 403aa0734668) 7/0
+// CONTROL-RECORD: cb003dc4 2026-12-10 total=7 red=2 scope=trial:46fc4a4e6749 how=(run at 971cf6f8) #555 B2 job C item 4: THE TREE BEFORE (4e3c6dd0's chess.jsx, no tap area round the 40 button) - TC-R555tp2 red at 844x390 and 932x430 (the four points 21 out miss); the change (trial 403aa0734668) 7/0
 const L=require('../lib');const R=require('../drive/review');
 L.run(async()=>{
   for(const geo of ['w844h390','w932h430']){const tag=L.GEOS[geo].label;const b=await L.launch({geo,name:'g993tp-'+geo,store:{ct_pool:'3'}});await b.open();let c=[];
