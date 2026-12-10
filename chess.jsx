@@ -163,6 +163,22 @@ function freeHangs(board,att){const def=opp(att);for(let r=0;r<8;r++)for(let c=0
 function freeSyncVerdict(ng){const st=getStatus(ng);if(st==='checkmate')return {ok:true,mate:true};if(st==='stalemate')return {ok:false,why:'stalemate'};const h=freeHangs(ng.board,opp(ng.turn));if(h)return {ok:false,why:'hangs',sq:h.sq,t:h.t};return {ok:true};}
 function freeNetVerdict(K,sc){if(!sc)return {ok:true,M:K,why:'no-engine'};const M=(sc.mate!=null&&sc.mate<=0)?-sc.mate:null;const cp=(sc.cp!=null)?-sc.cp:null;
   if(K!=null&&M!=null&&M>=K+3)return {ok:false,M,why:'looser'};if(K!=null&&K<=5&&M==null)return {ok:false,M,why:'lost-mate'};if(M==null&&cp!=null&&cp<150)return {ok:false,M,why:'not-winning'};return {ok:true,M};}
+/* #555 B2, jobs/the-two-bishops-free-defender-trial-ships-on-with-a-slack-calibrated-on-a-fast-node-and-may-reject-a-correct-move-on-a-
+   phone-2026-11-07, his pick A (Desk card 130, 2 Dec 2026): BEFORE SAYING TRY AGAIN, LOOK AGAIN FOR ABOUT 2 SECONDS. #553 B3 measured
+   (gates/measure-free-defender-slack.js) that every correct move the 500 ms look refused was a NOISY mate distance - Bf5 with a true mate
+   in 8 read as mate in 14 - and that a 2000 ms look of the same position kept all five while still refusing 8 of 18 suspected escapes.
+   So: one look of FREE_MS as before; only when freeNetVerdict would refuse, a second look of FREE_RELOOK_MS of the same position, and the
+   move is refused only if the second look refuses it too (judged against the same K). A kept move then carries the second look's mate
+   distance and its reply. No added wait on a move the first look keeps. search(ms) resolves {pv,sc} or null (a failed or abandoned
+   search); a second look that fails keeps the first look's verdict, which is what shipped before. gate 990-free-defender-relook drives
+   this function in node over the app's own engine. */
+const FREE_RELOOK_MS=2000;
+async function freeJudge(K,search,ms){
+  const r=await search(ms);const v=freeNetVerdict(K,(r&&r.pv)?r.sc:null);
+  if(v.ok||!(r&&r.pv))return {v,r,looks:1};
+  const r2=await search(FREE_RELOOK_MS);
+  if(!(r2&&r2.pv))return {v,r,looks:2,first:v};
+  return {v:freeNetVerdict(K,r2.sc),r:r2,looks:2,first:v};}
 /* the reply when no engine is available (no Worker): the lone king heads for the centre, the textbook defence. */
 function freeFallbackReply(g){const ms=getLegal(g);if(!ms.length)return null;let best=null,bv=-1e9;for(const m of ms){const v=-Math.max(Math.abs(3.5-m.tr),Math.abs(3.5-m.tc))-0.1*(Math.abs(3.5-m.tr)+Math.abs(3.5-m.tc));if(v>bv){bv=v;best=m;}}return best;}
 /* #550, jobs/lessons-teach-the-finish-not-the-method-2026-09-24 (the remainder: "the schema cannot express a technique"), in its smallest
@@ -10613,10 +10629,13 @@ function AppMain(){
     if(sv.mate){freeSet({hist,moves:n,hint:null,off,busy:false});setOpenStep(line.length);setOpenMsg('\ud83c\udf89 '+san+' is checkmate! That\'s the '+learnLabel+'.'+finishRep());return;}
     freeSet({hist,moves:n,hint:null,off,busy:true});setOpenStep(Math.min(line.length-1,hist.length-1));setOpenMsg('\u2713 '+san+': the king is thinking\u2026');
     const tok=++freeTokRef.current,fen=toFEN(ng);
-    (async()=>{let sc=null,pv=null;
-      try{if(sfReadyRef.current&&await ensureAna())pv=await sfBestLine(fen,FREE_MS,(x)=>{if(x&&(x.mpv||1)===1)sc=x;});}catch(e){pv=null;}
-      if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;
-      const v=freeNetVerdict(F.K,pv?sc:null);
+    (async()=>{const live=()=>tok===freeTokRef.current&&modeRef.current==='learn'&&learnPhaseRef.current==='practice';
+      /* #555 his pick A: freeJudge looks once, and again for FREE_RELOOK_MS only when the first look would refuse (see freeJudge) */
+      const search=async(ms)=>{if(!live())return null;let sc=null,pv=null;
+        try{if(sfReadyRef.current&&await ensureAna())pv=await sfBestLine(fen,ms,(x)=>{if(x&&(x.mpv||1)===1)sc=x;});}catch(e){pv=null;}return {pv,sc};};
+      let J=null;try{J=await freeJudge(F.K,search,FREE_MS);}catch(e){J=null;}
+      if(!live())return;
+      const pv=(J&&J.r)?J.r.pv:null;const v=J?J.v:freeNetVerdict(F.K,null);
       if(!v.ok){learnRepRef.current.miss=true;freeSet({...F,busy:false});setGame(g);setLastMv(F.last||null);setOpenStep(Math.min(line.length-1,F.hist.length-1));
         /* #550 HEX-T-15 (docs/hint-audit-2026-11-12): the two engine verdicts now name the king's answer - the reply the SAME search returned
            (pv[0], the move the mate distance was measured after) - so the line says where the king gets out rather than only that it did. */
