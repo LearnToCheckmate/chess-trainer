@@ -1,17 +1,15 @@
-diff --git a/chess.jsx b/chess.jsx
-index 9e496455..a45ed457 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8638,7 +8638,7 @@ function AppMain(){
-        scored differently - the same game reviewed twice gave Black 84.6% one run and 58.4% the next, with the
-        verdicts to match. A fixed DEPTH makes a review reproducible, correct on the Opera Game's famous moves,
-        and about 7 s faster. `fresh` clears the table for the handful of positions that need a clean look. */
--    try{slot.w.postMessage('setoption name UCI_LimitStrength value false');if(fresh)slot.w.postMessage('ucinewgame');slot.w.postMessage('position fen '+fen);slot.w.postMessage('go depth '+(DCAP+(dx>0?dx:0)));slot.S.go.current++;}catch(e){finish(null,false);}};
-+    try{slot.w.postMessage('setoption name UCI_LimitStrength value false');if(fresh)slot.w.postMessage('ucinewgame');slot.w.postMessage('position fen '+fen);slot.w.postMessage('go depth '+DCAP);slot.S.go.current++;}catch(e){finish(null,false);}};
-     if(!slot.S.go.current&&!slot.S.owed.current)run();
-     else stopIdle(slot.w,slot.S,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}run();});
-   });
-@@ -8701,7 +8701,7 @@ function AppMain(){
+@@ -4047,7 +4047,7 @@
+ const REV_TBLK=4;    /* #377: the table is cleared at every position index that is a multiple of this, so the answer is a function of the game */
+ const REV_UCI_SETUP=['uci','setoption name MultiPV value 2','setoption name Hash value '+REVIEW_HASH_MB];   /* a review worker's options (ensurePool) */
+ /* the commands of one review search (sfEvalOn): fresh clears the table first */
+-function revGoCmds(fen,fresh,dx){return ['setoption name UCI_LimitStrength value false',...(fresh?['ucinewgame']:[]),'position fen '+fen,'go depth '+(REV_DCAP+(dx>0?dx:0))];}
++function revGoCmds(fen,fresh,dx){return ['setoption name UCI_LimitStrength value false',...(fresh?['ucinewgame']:[]),'position fen '+fen,'go depth '+REV_DCAP];}
+ /* one engine 'info' line -> its score (poolSlotMsg), or null when it carries none */
+ function uciScoreOf(msg){if(!(msg.startsWith('info')&&msg.indexOf(' score ')!==-1))return null;
+   const pvm=msg.match(/ multipv (\d+)/);const mpv=pvm?parseInt(pvm[1],10):1;
+@@ -9620,7 +9620,7 @@
      const _dx=REV_DEPTHS[_lv].dx;
      if(_deep)setDeepRun({lv:_lv,n:res.plies.length,f:0});
      if(_main)setAnaView({positions:res.positions,plies:res.plies,lv:_lv,flip:!!(meta&&meta.userColor==='b')});   /* #553: the waiting screen's board and its real time */

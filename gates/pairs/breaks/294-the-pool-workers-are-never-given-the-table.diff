@@ -1,13 +1,11 @@
-diff --git a/chess.jsx b/chess.jsx
-index 0c054179..c9f06696 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8733,7 +8733,7 @@ function AppMain(){
+@@ -9509,7 +9509,7 @@
+         const w=new Worker('./stockfish-18-lite-single.js');
+         w.onmessage=poolSlotMsg(slot);
          w.onerror=()=>{slot.ready=false;slot.dead=true;slot.S.go.current=0;slot.S.owed.current=0;slot.S.wait.current=null;};
-         w.postMessage('uci');
-         w.postMessage('setoption name MultiPV value 2');
--        w.postMessage('setoption name Hash value '+REVIEW_HASH_MB);   // #554 his q10 answer B: 64 MB (was 16, 'keep each worker small'): a long endgame filled 16 MB (hashfull 999) and game 29 of kunal-40 took 196 s, 118 s at 64 MB
-+        /* pairs break */   // #554 his q10 answer B: 64 MB (was 16, 'keep each worker small'): a long endgame filled 16 MB (hashfull 999) and game 29 of kunal-40 took 196 s, 118 s at 64 MB
+-        for(const _c of REV_UCI_SETUP)w.postMessage(_c);   /* #555 B2 (job 51): uci, MultiPV 2 and the review table (REV_UCI_SETUP, shared with the server review) */   // #554 his q10 answer B: 64 MB (was 16, 'keep each worker small'): a long endgame filled 16 MB (hashfull 999) and game 29 of kunal-40 took 196 s, 118 s at 64 MB
++        for(const _c of REV_UCI_SETUP)if(!/Hash/.test(_c))w.postMessage(_c);   /* #555 B2 (job 51): uci, MultiPV 2 and the review table (REV_UCI_SETUP, shared with the server review) */   // #554 his q10 answer B: 64 MB (was 16, 'keep each worker small'): a long endgame filled 16 MB (hashfull 999) and game 29 of kunal-40 took 196 s, 118 s at 64 MB
          w.postMessage('isready');
          slot.w=w;sfPoolRef.current.push(slot);
        }
