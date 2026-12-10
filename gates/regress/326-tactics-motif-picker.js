@@ -24,8 +24,11 @@ const open=async(b)=>{await LS.states['tactics'](b);await b.settle(300);};
 const count=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="tactics-count"]');if(!e)return null;const q=e.getBoundingClientRect();
   const cx=q.left+q.width/2,cy=q.top+q.height/2;const hit=(y)=>{const h=document.elementFromPoint(cx,y);return !!(h&&h.closest('[data-ct="tactics-count"]'));};
   let up=0,dn=0;while(up<40&&hit(cy-up-0.5))up++;while(dn<40&&hit(cy+dn+0.5))dn++;   // the hit-testable extent through the centre, 1px steps
-  return {tag:e.tagName,txt:(e.innerText||'').trim(),h:+q.height.toFixed(1),tapH:up+dn,up,dn,cls:e.className,cx,cy,
-    head:(e.parentElement&&e.parentElement.firstElementChild?(e.parentElement.firstElementChild.innerText||'').trim():'')};});
+  /* #555 B2 job 3 (b), his q4 (Desk 152 A): upright the counter is the top row's 'Motif N of 13' over the motif's name (tactics-name); sideways
+     it is still the card's 'level · N/13' chip beside the name. Both read here as n of N and the name. */
+  const txt=(e.innerText||'').replace(/\s+/g,' ').trim();const mU=/Motif (\d+) of (\d+)/.exec(txt),mS=/(\d+)\/(\d+)$/.exec(txt);const nmE=document.querySelector('[data-ct="tactics-name"]');
+  return {tag:e.tagName,txt,n:mU?+mU[1]:(mS?+mS[1]:0),N:mU?+mU[2]:(mS?+mS[2]:0),h:+q.height.toFixed(1),tapH:up+dn,up,dn,cls:e.className,cx,cy,
+    head:nmE&&e.contains(nmE)?(nmE.innerText||'').trim():(e.parentElement&&e.parentElement.firstElementChild?(e.parentElement.firstElementChild.innerText||'').trim():'')};});
 const sheet=(b)=>b.page.evaluate(()=>{const s=document.querySelector('[data-ct="tactics-pick"]');if(!s)return null;
   const rows=[...s.querySelectorAll('[data-ct="tactics-pick-row"]')].map(r=>{const q=r.getBoundingClientRect();return {h:+q.height.toFixed(1),done:r.getAttribute('data-done')==='1',txt:(r.innerText||'').replace(/\s+/g,' ').trim(),cur:r.style.border.indexOf('var(--ac)')>=0};});
   return {rows,title:(s.innerText||'').split('\n')[0]};});
@@ -35,14 +38,14 @@ L.run(async()=>{
     try{
       await open(b);
       const c=await count(b);
-      L.say(!!c&&c.tag==='BUTTON'&&/\b1\/\d+$/.test(c.txt),g+' TC-LS-555a the motif counter is a button ('+(c?c.tag+' "'+c.txt+'"':'absent')+')',c);
+      L.say(!!c&&c.tag==='BUTTON'&&c.n===1&&c.N>0,g+' TC-LS-555a the motif counter is a button ('+(c?c.tag+' "'+c.txt+'"':'absent')+')',c);
       if(!c){await b.close();continue;}
       /* ct-hit44 draws a 44 tap area around the chip. What a finger can reach of it is MEASURED, not assumed: upright the idea box
          (overflow auto) clips the top 1px of it, so 43 of 44 hit-test; sideways the sticky top bar (zIndex 5) covers 5px, so 39.
          Pinned at those measured values (51099e9c + this build, trial 698700e33c79), so a regression shows; not 44, and said so. */
       const want=g==='w844h390'?39:43;
       L.say(c.tapH>=want&&/ct-hit44/.test(c.cls),g+' TC-LS-555a its tap area is '+c.tapH+'px tall through the '+c.h+'px chip ('+c.up+' up, '+c.dn+' down; at least '+want+' here, ct-hit44)',c);
-      const N=+(/\/(\d+)$/.exec(c.txt)||[0,0])[1];
+      const N=c.N;
       await b.page.mouse.click(c.cx,c.cy);await b.settle(400);
       let s=await sheet(b);
       L.say(!!s,g+' TC-LS-555a a tap on the counter opens the motif sheet');
@@ -54,7 +57,7 @@ L.run(async()=>{
       const fifth=s.rows[4].txt;
       await b.page.evaluate(()=>document.querySelectorAll('[data-ct="tactics-pick-row"]')[4].click());await b.settle(400);
       const c5=await count(b);const gone=!(await sheet(b));
-      L.say(gone&&!!c5&&new RegExp('\\b5/'+N+'$').test(c5.txt)&&fifth.indexOf(c5.head)>=0&&c5.head.length>2,g+' TC-LS-555c choosing the fifth row closes the sheet and shows it: "'+(c5&&c5.head)+'" '+(c5&&c5.txt)+' (row "'+fifth+'")',{gone,c5});
+      L.say(gone&&!!c5&&c5.n===5&&c5.N===N&&fifth.indexOf(c5.head)>=0&&c5.head.length>2,g+' TC-LS-555c choosing the fifth row closes the sheet and shows it: "'+(c5&&c5.head)+'" '+(c5&&c5.txt)+' (row "'+fifth+'")',{gone,c5});
       // Show answer: read the lit squares, then check nothing was ticked
       const sq=async()=>b.page.evaluate(()=>{const cells=[...document.querySelectorAll('[data-ct="tactics-board"] > div')];const f=[],t=[];cells.forEach((e,i)=>{const bg=getComputedStyle(e).backgroundColor;if(bg==='rgb(216, 178, 74)')f.push(i);if(bg==='rgb(82, 183, 136)')t.push(i);});return {n:cells.length,f,t};});
       await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="tactics-show"]')||[...document.querySelectorAll('button')].find(x=>/^Show answer$/.test((x.innerText||'').trim()));if(e)e.click();});await b.settle(500);

@@ -116,7 +116,7 @@ const READ=(MS)=>{const vw=innerWidth,vh=innerHeight;const M={};for(const k in M
       glyph:/[▶◀⏮⏭⏸▸◂⏪⏩]/.test(text),
       curl:sh.some(x=>x.tag==='path')&&!sh.some(x=>x.tag==='polygon')||/[↺↻]/.test(text),
       arc:[...e.querySelectorAll('svg path')].some(p=>/[aA]\s*-?[\d.]/.test(p.getAttribute('d')||'')),   // #555 job 78: a curved stroke, the curled arrow's shape
-      accent:(()=>{const c=getComputedStyle(e).color;const ac=(()=>{const t=document.createElement('span');t.style.color='var(--ac2)';document.body.appendChild(t);const v=getComputedStyle(t).color;t.remove();return v;})();
+      accent:(()=>{const c=getComputedStyle(e).color;const ac=(()=>{const t=document.createElement('span');t.style.color='var(--ac2)';(e.parentElement||document.body).appendChild(t);   /* in the button's own place: the skin's --ac2 is set on the app's root, not on body */const v=getComputedStyle(t).color;t.remove();return v;})();
         return c===ac||sh.some(x=>x.fill===ac||x.stroke===ac);})(),
       pressed:e.getAttribute('aria-pressed')==='true',
     };
