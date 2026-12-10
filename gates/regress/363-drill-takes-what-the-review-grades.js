@@ -19,7 +19,7 @@
 //  TC-R555dc3 per game: the deck gained exactly as many cards as his moves graded Blunder or Mistake with a best move, and the labels agree
 //             one for one (Blunders with Blunders); each new card carries wc.g equal to its label.
 //  TC-R555dc4 zero app errors.
-// CONTROL-RECORD: 0b9adecb 2026-12-10 total=5 red=1 scope=trial:8264dab89559 how=(run at b7185578, the gate as committed at 0b9adecb) #555 B2 job 87: a copy of the 375def33 bundle (fa7e3f8c4b06) whose capture selects on the old centipawn ladder (the pre-a37 pool) - TC-R555dc3 red, 21 cards (14 Mistake, 7 Blunder) against the 16 graded (games 1, 2, 3, 4: 6/8, 2/1, 8/3, 5/4); on fa7e3f8c4b06 5/0. Pairs job drill-cards-blunders-and-mistakes-only-2026-11-12 ALL CHECKED at 0b9adecb (both breaks caught)
+// CONTROL-RECORD: a301cd4e 2026-12-10 total=5 red=1 scope=trial:8264dab89559 how=(run at 0b9adecb) (run at b7185578, the gate as committed at 0b9adecb) #555 B2 job 87: a copy of the 375def33 bundle (fa7e3f8c4b06) whose capture selects on the old centipawn ladder (the pre-a37 pool) - TC-R555dc3 red, 21 cards (14 Mistake, 7 Blunder) against the 16 graded (games 1, 2, 3, 4: 6/8, 2/1, 8/3, 5/4); on fa7e3f8c4b06 5/0. Pairs job drill-cards-blunders-and-mistakes-only-2026-11-12 ALL CHECKED at 0b9adecb (both breaks caught)
 const L=require('../lib');const RV=require('../drive/review');
 const fs=require('fs'),path=require('path');
 const FX=path.join(__dirname,'..','fixtures','kunal');
