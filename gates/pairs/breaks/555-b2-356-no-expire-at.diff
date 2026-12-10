@@ -1,0 +1,11 @@
+--- a/functions/reviewjob.js
++++ b/functions/reviewjob.js
+@@ -32,7 +32,7 @@
+ const PROGRESS_EVERY = 0.04;          // progress rides on a group's write when it has moved 4 per cent (every write is a Firestore write and wakes reviewRun once)
+ 
+ // the TTL field: a Date, which the Admin SDK stores as a Firestore Timestamp (a TTL policy reads only a Timestamp)
+-const expireAt = (ms) => new Date(ms + JOB_TTL_MS);
++const expireAt = (ms) => undefined;
+ const flat = (s, n) => String(s == null ? "" : s).replace(/\r/g, "").slice(0, n);
+ 
+ // is the server review switched on? (the SERVER_REVIEW parameter; anything but 'on' is off)

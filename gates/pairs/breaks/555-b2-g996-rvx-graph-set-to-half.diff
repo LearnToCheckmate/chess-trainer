@@ -1,0 +1,11 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13236,7 +13236,7 @@
+     {at:1500,id:'RVX-1',l:'While it analyses: the board plays the game from move 1, in order'},
+     {at:50000,id:'RVX-2',l:'Summary: the zero counts and the word no easy to read; each Skills number a full tap'},
+     {at:57000,id:'RVX-3',l:'The start position: no empty band around the board',fn:()=>{setReviewView('moves');setPly(0);}},
+-    {at:63000,id:'RVX-4',l:'Move 4 for Black, the graph on Full: the board full width; the three line cards in one row, labelled for Black',fn:()=>{setGraphSize('full');setPly(7);}},
++    {at:63000,id:'RVX-4',l:'Move 4 for Black, the graph on Full: the board full width; the three line cards in one row, labelled for Black',fn:()=>{setGraphSize('half');setPly(7);}},
+     {at:71000,id:'RVX-5',l:'Next key moment: it lands on a graded move, never on a book move',fn:()=>_dom('[aria-label^="Next key moment"]')},
+     {at:78000,id:'RVX-6',l:'The grade sheet: its close X on the move\'s own line, the rest of the line for words',fn:()=>{if(window.__ctRvxGradeWas==null)window.__ctRvxGradeWas=revGradeOpen?1:0;setRevGradeOpen(true);}},
+     {at:85000,id:'RVX-7',l:'Ask why: the sheet with its question box and this game\'s questions',fn:()=>_dom('[data-ct="rev-ask-open"]')},

@@ -35,6 +35,7 @@
 // CONTROL-RECORD: 29953417 2026-12-10 total=31 red=2 scope=trial:eec24f518819 how=(run at 7e4f08f9) #555 B2 job 51, from the grading machine (break stop-leaves-the-server-running): Stop review never sends reviewStop - TC-R555ss6 red at kunal761 and se (run at 7e4f08f9)
 // CONTROL-RECORD: 29953417 2026-12-10 total=31 red=4 scope=trial:61515096b8fd how=(run at 7e4f08f9) #555 B2 job 51, from the grading machine (break the-result-is-not-cached): a done job's entry is not cached, so the phone searches the game again - both TC-R555ss7 lines red at kunal761 and se (run at 7e4f08f9)
 // CONTROL-RECORD: 390079e9 2026-12-10 total=48 red=9 scope=trial:3dbcdf6d64ce how=(run on the working tree that became 390079e9) #555 B2 job 51 left item 1, THE TREE BEFORE: d5997346's chess.jsx and functions/reviewjob.js (the tap watched at once, before sign-in, and opened with only {depth}) - the ss11 precondition (no colour, account or game key sent), both no-watch-before-sign-in lines, the other-device meta line (got {depth:0}), both flip lines, both forgotten lines (?review= stays) and the this-device opens-on-Review line red; the head (trial 12d0bb0f3a7d) 48/0. (An earlier record here, total=46 red=7 at da9f5a28, was taken before the sign-in line was added and is replaced.)
+// CONTROL-RECORD: d56f7dd0 2026-12-10 total=49 red=1 scope=trial:04d4e2717459 how=#555 B2 (job 51, his q34 B), THE TREE BEFORE: eed77c63's chess.jsx with ccGamesRef (the sheet for every level) - TC-R555ss12 red (the sheet opened for a Quick review); the tree at d56f7dd0 (trial ff80c861c24c) reads 49 pass, 0 fail
 const L=require('../lib');const RV=require('../drive/review');
 const path=require('path');
 const FN=path.join(__dirname,'..','..','functions');
@@ -59,7 +60,7 @@ L.run(async()=>{
  {const b=await L.launch({geo:'kunal761',name:'g997-quick',store:{ct_pool:'1',ct_srvreview:'1',...RV.SEED}});await b.open();
   let ok=true;try{await RV.toList(b);}catch(e){ok=false;}
   await stubs(b);const n=await rowN(b,/Blitz/);if(n>=0)await tapRow(b,n);await b.settle(900);const r=await rd(b);
-  L.say(ok&&n>=0&&!r.sheet&&!!r.wait&&!!r.keepOpen&&r.calls.q.length===0&&r.calls.push===0,'TC-R555ss12 switch on, a Quick review: no start sheet, the review starts at once here ("Keep the app open"), nothing sent to the server ('+JSON.stringify({sheet:!!r.sheet,wait:!!r.wait,q:r.calls.q.length})+'); a Deep one opens the sheet (ss1)');
+  L.say(ok&&n>=0&&!r.sheet&&!!r.wait&&!!r.keepOpen&&r.calls.q.length===0&&r.calls.push===0,'kunal761: TC-R555ss12 switch on, a Quick review: no start sheet, the review starts at once here ("Keep the app open"), nothing sent to the server ('+JSON.stringify({sheet:!!r.sheet,wait:!!r.wait,q:r.calls.q.length})+'); a Deep one opens the sheet (ss1)');
   await b.close();}
  for(const geo of GEOS){
   const b=await L.launch({geo,name:'g997-'+geo,store:{ct_pool:'1',ct_srvreview:'1',...RV.SEED,ct_gdepth:GDEPTH}});await b.open();

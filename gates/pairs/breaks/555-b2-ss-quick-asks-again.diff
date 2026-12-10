@@ -1,0 +1,11 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10475,7 +10475,7 @@
+   const pickCcGame=(g,lv)=>{const info=gameInfo(g);setPgnText(g.pgn);const meta={key:gkey(g),userColor:info.userColor,acctId:g.acct?acctId(g.src,g.acct):null,...(lv!=null?{depth:lv}:{})};
+     /* #555 B2 (job 51, NOT LIVE): with the server review on, a review not yet run at this level asks first - here, or on the server */
+     /* #555 B2, his q34 B (12:55pm EST Thu 10 Dec 2026): the sheet only for Deep, Deeper and Deepest - a Quick review (about 20 s) starts at once, here, with no sheet. Gate 357 TC-R555ss12 */
+-    {const _lv=revLevel(lv!=null?lv:gdepthAll()[meta.key]);if(SRV_REVIEW&&_lv>0&&!srvCached(g.pgn,meta)){setSrvErr('');setSrvSheet({pgn:g.pgn,meta,lv:_lv});return;}}
++    {const _lv=revLevel(lv!=null?lv:gdepthAll()[meta.key]);if(SRV_REVIEW&&!srvCached(g.pgn,meta)){setSrvErr('');setSrvSheet({pgn:g.pgn,meta,lv:_lv});return;}}
+     importGame(g.pgn,meta);};
+   /* #555 B2 (job 51): is this game's review already in the cache at the level asked for or deeper (importGame's own test, so a review that
+      opens at once never asks)? A game that cannot be read answers true, so importGame says why as it always has. */

@@ -1,0 +1,42 @@
+{
+ "job": "preview-gallery-cards-for-every-look-batch-15-left-waiting-on-him-2026-12-04",
+ "about": "#555 B2, job 54 (and job 10's desktop part two): the seven Preview gallery cards #555 added (10 BRD, 11 RVX, 12 HOM, 13 BRX, 14 DSX, 15 KEV, 16 LNG), walked by Play all from card 10 (ct_walkfrom) at 375x761 by gate 996 (placeholder): every step's caption, in order, over the screen it names, and the walk to RECORDING COMPLETE. NOT covered here: the frame recorder, shrink and page-scroll checks of gates 15 and 249 (they walk cards 1-9); what he sees on the steps that need him (sideways, solving a card).",
+ "gate": "gates/regress/996-gallery-new-look-cards-walk-to-their-end.js",
+ "checks": [
+  "TC-GL-03"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "375x761",
+   "match": "^375x761: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "kev-reads-its-own-render",
+   "patch": "breaks/555-b2-g996-kev-reads-its-own-render.diff",
+   "why": "KEV looks for his game in the list its own render saw, which can still be empty, so the Kevitsch review never opens",
+   "mustFailIn": [
+    "375x761"
+   ]
+  },
+  {
+   "name": "rvx-graph-set-to-half",
+   "patch": "breaks/555-b2-g996-rvx-graph-set-to-half.diff",
+   "why": "RVX-4 sets the graph to Half, so the three line cards are stacked under a caption that names them in one row",
+   "mustFailIn": [
+    "375x761"
+   ]
+  },
+  {
+   "name": "brd-step-caption-loses-its-check",
+   "patch": "breaks/555-b2-g996-brd-step-captions-lost.diff",
+   "why": "BRD-3's caption no longer names what to look for (the board at the same height, no tab bar)",
+   "mustFailIn": [
+    "375x761"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

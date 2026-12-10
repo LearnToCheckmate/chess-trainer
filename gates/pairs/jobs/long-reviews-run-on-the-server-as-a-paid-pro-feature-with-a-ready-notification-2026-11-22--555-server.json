@@ -1,23 +1,66 @@
 {
  "job": "long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22",
- "about": "#555 B2, job 51 (Kunal's card 71 of 23 Nov, build-as-shown; NOT LIVE): the server review is the app's own review - its search pieces and grader generated from chess.jsx (functions/review-core.gen.js), the app's own Stockfish in Node - and the server's rules (signed in, switched on, Pro, 10 a day, resume, stop, legs). Graded by gate 356-server-review in plain Node: the server's engine output equals the app's recorded output (kunal-40, three shortest games) number for number, the grades agree, and the queue/stop/leg rules with an in-memory store. And the job document keeping the app's colour, account and game key for a notification tap (TC-R555sr9). NOT covered: Firestore triggers, FCM delivery, a real deploy, the time a Cloud Run vCPU takes.",
+ "about": "#555 B2, job 51 (Kunal's card 71 of 23 Nov, build-as-shown; NOT LIVE): the server review is the app's own review - its search pieces and grader generated from chess.jsx (functions/review-core.gen.js), the app's own Stockfish in Node - and the server's rules (signed in, switched on, Pro, 10 a day, resume, stop, legs). Graded by gate 356-server-review in plain Node: the server's engine output equals the app's recorded output (kunal-40, three shortest games) number for number, the grades agree, and the queue/stop/leg rules with an in-memory store. And the job document keeping the app's colour, account and game key for a notification tap (TC-R555sr9). NOT covered: Firestore triggers, FCM delivery, a real deploy, the time a Cloud Run vCPU takes. #555 B2, his q33 A and q35 A (12:55pm EST Thu 10 Dec 2026): at most 3 of the 10 a day at Deepest (TC-R555sr10) and expireAt for the TTL policy (TC-R555sr11).",
  "gate": "gates/regress/356-server-review.js",
  "checks": [
   "TC-R555sr"
  ],
  "build": "never",
  "situations": [
-  {"name":"node","match":"^TC-R555sr"}
+  {
+   "name": "node",
+   "match": "^TC-R555sr"
+  }
  ],
  "breaks": [
-  {"name":"the-table-is-never-cleared","patch":"breaks/555-b2-996-the-table-is-never-cleared.diff",
-   "why": "the server searches every position on one table instead of clearing it at each group of four as the app does, so its numbers are not the app's", "mustFailIn": ["node"]},
-  {"name":"no-pro-check","patch":"breaks/555-b2-996-no-pro-check.diff",
-   "why": "the server queues a review for anyone signed in, Pro or not", "mustFailIn": ["node"]},
-  {"name":"a-stop-does-not-stop","patch":"breaks/555-b2-996-a-stop-does-not-stop.diff",
-   "why": "a stopped job keeps searching to the end (and costs the whole review) and sends the ready notification", "mustFailIn": ["node"]},
-  {"name":"the-job-keeps-no-meta","patch":"breaks/555-b2-356-the-job-keeps-no-meta.diff",
-   "why": "the job document does not keep the app's colour, account and game key, so a tap on another device opens the review as nobody's game", "mustFailIn": ["node"]}
+  {
+   "name": "the-table-is-never-cleared",
+   "patch": "breaks/555-b2-996-the-table-is-never-cleared.diff",
+   "why": "the server searches every position on one table instead of clearing it at each group of four as the app does, so its numbers are not the app's",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "no-pro-check",
+   "patch": "breaks/555-b2-996-no-pro-check.diff",
+   "why": "the server queues a review for anyone signed in, Pro or not",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "a-stop-does-not-stop",
+   "patch": "breaks/555-b2-996-a-stop-does-not-stop.diff",
+   "why": "a stopped job keeps searching to the end (and costs the whole review) and sends the ready notification",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-job-keeps-no-meta",
+   "patch": "breaks/555-b2-356-the-job-keeps-no-meta.diff",
+   "why": "the job document does not keep the app's colour, account and game key, so a tap on another device opens the review as nobody's game",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "deepest-not-counted",
+   "patch": "breaks/555-b2-356-deepest-not-counted.diff",
+   "why": "his q33 A: the Deepest counter is never asked, so a fourth Deepest review a day queues (TC-R555sr10)",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "no-expire-at",
+   "patch": "breaks/555-b2-356-no-expire-at.diff",
+   "why": "his q35 A: no job carries expireAt, so the TTL policy on reviewJobs deletes nothing (TC-R555sr11)",
+   "mustFailIn": [
+    "node"
+   ]
+  }
  ],
  "timeoutSec": 900
 }

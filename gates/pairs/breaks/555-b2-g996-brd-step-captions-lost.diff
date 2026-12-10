@@ -1,0 +1,11 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13222,7 +13222,7 @@
+    steps:[
+     {at:1500,id:'BRD-1',l:'Puzzles: the board at the one height, full width, no tab bar; the hollow triangles and Puzzle N of M in the top row'},
+     {at:8000,id:'BRD-2',l:'Tap the puzzle count: a box to type a puzzle number',fn:()=>_dom('[data-ct="pz-count"]')},
+-    {at:15000,id:'BRD-3',l:'A game against the computer: the board at the same height, no tab bar',fn:()=>{_dom('[data-ct="pz-go-close"]');_autogame(['e4','e5','Nf3','Nc6']);}},
++    {at:15000,id:'BRD-3',l:'A game against the computer',fn:()=>{_dom('[data-ct="pz-go-close"]');_autogame(['e4','e5','Nf3','Nc6']);}},
+     {at:24000,id:'BRD-4',l:'King and Queen Mate nine moves in: the method note whole in the text box, the board under it at the same height',fn:()=>{const j=LIB.findIndex(o=>o.name==='King & Queen Mate');if(j<0)return;setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('learn');selectOpening(j);setDemoPlaying(false);setTimeout(()=>{setIntroCard(false);setDemoPlaying(false);setDemoPly(9);},300);}},
+     {at:33000,id:'BRD-5',l:'Tactics: Back, Previous, Motif 1 of 13 over its name, Next and Menu in the top row; Tactics and Strategy in the card',fn:()=>{setOpenIdx(null);setHomeScreen(false);setMode('learn');setLearnGroup('tactics');}},
+     {at:41000,id:'BRD-6',l:'Strategy, from the switch in the card: the board at the same height',fn:()=>_dom('[data-ct="tactics-tab-strategy"]')},
