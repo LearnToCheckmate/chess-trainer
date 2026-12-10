@@ -1,0 +1,11 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11926,7 +11926,7 @@
+      Hint and Flip, and that was already true before this build. It is the same COST portrait pays - the tab
+      bar absent for the whole game - which is the defensible claim and the weaker one.
+      Amber record: flags/amber-435-landscape-game-over-matches-portrait */
+-  const _hideTabs=(mode==='play'&&!_psLay&&opponent)||(inReview&&revCompact&&reviewView!=='summary')||boardNoTabs;
++  const _hideTabs=(mode==='play'&&!_psLay&&opponent)||(inReview&&revCompact&&reviewView!=='summary'&&!wide)||boardNoTabs;
+   /* #554 item 117: the puzzle's history. Every new LIVE position on the browse screen is appended (the start, his moves, the replies, a
+      finish); nothing is appended while he looks at an earlier one (the reply and the finish add theirs themselves then). pzStepTo shows
+      position i; the last index is the live one, so stepping to it hands the board back to play. */

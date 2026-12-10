@@ -1,0 +1,19 @@
+{
+ "job": "landscape-puzzles-panel-runs-7px-under-the-tab-rail-with-real-side-insets-2026-12-08",
+ "about": "#555 B2, a filed P1: at 844x390 and 932x430 with real insets 0/21/47/47 (every notched iPhone sideways; L.launch realInsets now takes left and right), the Puzzles, Review and game screens draw no tab rail, or keep every button left of it; every button's whole box hit-tests to itself; no word runs off the screen or under the rail. Gate 991 (TC-R555si), every cell. NOT covered: a tablet, the Home and list screens sideways (they keep the rail), corner rounding.",
+ "gate": "gates/regress/991-sideways-side-insets-nothing-under-the-rail.js",
+ "checks": ["TC-R555si"],
+ "build": "auto",
+ "situations": [
+  {"name": "puzzles", "match": "^TC-R555si\\d (DENOMINATOR )?\\S+ insets \\S+ puzzles"},
+  {"name": "review", "match": "^TC-R555si\\d (DENOMINATOR )?\\S+ insets \\S+ review"},
+  {"name": "game", "match": "^TC-R555si\\d (DENOMINATOR )?\\S+ insets \\S+ game"}
+ ],
+ "breaks": [
+  {"name": "puzzles-rail-sideways", "patch": "breaks/555-b2-si-puzzles-rail-sideways.diff",
+   "why": "sideways the Puzzles board draws the tab rail again (gate 333's hiding upright only), and with 47-point side insets the rail grows to 110 wide over Menu, Next move and Next puzzle - the P1 as filed on #554's bundle", "mustFailIn": ["puzzles"]},
+  {"name": "review-bar-sideways", "patch": "breaks/555-b2-si-review-bar-sideways.diff",
+   "why": "sideways Review draws the tab bar again, and it covers the Analyze button", "mustFailIn": ["review"]}
+ ],
+ "timeoutSec": 1500
+}
