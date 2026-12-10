@@ -1,11 +1,11 @@
 --- a/functions/reviewjob.js
 +++ b/functions/reviewjob.js
-@@ -82,7 +82,7 @@
-   }
-   if (old && old.data && old.data.status === "done") return {jobId: old.id, resumed: true, done: true};
-   // #555 B2, his q33 A: a Deepest review also counts against its own three a day, asked first so a refused Deepest costs none of the ten
+@@ -69,7 +69,7 @@
+ // findJob(uid, key) -> {id, data} | null, addJob(data) -> id, setJob(id, patch). now() -> ms.
+ // the day's counters: a Deepest review also counts against its own three a day (his q33 A), asked first so a refused Deepest costs none of the ten
+ async function charge(store, auth, a) {
 -  if (a.lv === 3 && !(await store.underLimit(auth.uid + "_review_deepest", REVIEW_DEEPEST_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough Deepest reviews on the server for today (3 a day). Pick Deeper, review it here, or try again tomorrow."};
 +  if (false && a.lv === 3 && !(await store.underLimit(auth.uid + "_review_deepest", REVIEW_DEEPEST_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough Deepest reviews on the server for today (3 a day). Pick Deeper, review it here, or try again tomorrow."};
    if (!(await store.underLimit(auth.uid + "_review", REVIEW_PER_DAY))) throw {code: "resource-exhausted", message: "That is enough server reviews for today. Review it here, or try again tomorrow."};
-   const id = await store.addJob({uid: auth.uid, pgn: a.pgn, lv: a.lv, key: a.key, plies: a.plies, title: a.title, meta: a.meta, status: "queued", progress: 0, part: {}, leg: 0, createdAt: now(), updatedAt: now()});
-   return {jobId: id, resumed: false};
+ }
+ 

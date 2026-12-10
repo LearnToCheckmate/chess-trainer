@@ -1,0 +1,16 @@
+--- a/functions/reviewjob.js
++++ b/functions/reviewjob.js
+@@ -83,12 +83,7 @@
+   const old = await store.findJob(auth.uid, a.key);
+   if (old && old.data && old.data.status !== "done") {
+     if (old.data.status === "queued" || old.data.status === "running") return {jobId: old.id, resumed: true};
+-    // #555 B2 antagonist P1: a re-queue keeps the legs the job already used (they count against LEG_MAX), and a FAILED job is charged
+-    // against the day's counters like a new one, so no loop of fail and re-queue runs without limit. A STOPPED job (the player's own
+-    // stop, or the switch going off) resumes free: it only ever continues the same review, and its kept legs bound the total.
+-    if ((old.data.leg || 0) >= LEG_MAX) throw {code: "resource-exhausted", message: "That review has already used all its time on the server (" + LEG_MAX + " legs). Review it here instead."};
+-    if (old.data.status === "failed") await charge(store, auth, a);
+-    await store.setJob(old.id, {status: "queued", leg: old.data.leg || 0, error: null, expireAt: null, updatedAt: now()});
++    await store.setJob(old.id, {status: "queued", leg: 0, error: null, expireAt: null, updatedAt: now()});
+     return {jobId: old.id, resumed: true};
+   }
+   if (old && old.data && old.data.status === "done") return {jobId: old.id, resumed: true, done: true};

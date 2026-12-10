@@ -60,6 +60,14 @@
    "mustFailIn": [
     "node"
    ]
+  },
+  {
+   "name": "requeue-resets-the-leg",
+   "patch": "breaks/555-b2-356-requeue-resets-the-leg.diff",
+   "why": "pre-push antagonist P1: a stopped or failed job queued again goes back to leg 0 and is charged nothing, so a loop of fail and re-queue runs unlimited 48-minute engine runs (TC-R555sr12)",
+   "mustFailIn": [
+    "node"
+   ]
   }
  ],
  "timeoutSec": 900
