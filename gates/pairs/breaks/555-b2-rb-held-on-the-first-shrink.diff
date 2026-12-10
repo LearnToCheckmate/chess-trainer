@@ -1,0 +1,20 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8496,7 +8496,7 @@
+          memory. The memory outlives the wake (a ref), so a ply change on an unchanged layout cannot restart the pair, and the idle wake below
+          does not re-arm on the held reading. So a future phantom costs at most one step once, not a shake on every move. */
+       const _t0=boardTrimRef.current;{const _L=fitLeftRef.current;if(_L&&_L.to===_t0&&_L.o===null&&over<=0)_L.o=over;}
+-      const _held=(nt)=>{const _L=fitLeftRef.current;return !!_L&&_L.to===_t0&&_L.o!==null&&(_L.n||0)>=2&&nt<=_L.from&&Math.abs(over-_L.o)<2;};   /* #555 B2: held from the second shrink of the pair (fitFlipRef) */
++      const _held=(nt)=>{const _L=fitLeftRef.current;return !!_L&&_L.to===_t0&&_L.o!==null&&nt<=_L.from&&Math.abs(over-_L.o)<2;};   /* #555 B2: held from the second shrink of the pair (fitFlipRef) */
+       /* #549 run fix (fixr5a, antagonist A round 5, A1-R5): PLAY'S GROWTH STOPS AT THE WIDTH CAP. 1029033 made _fitOver count the
+          slack the player bars and moves panel swallow, so on a phone where the board is already WIDTH-bound (375x761, 375x730,
+          390x844) "over" now reads well under -24 at rest and the growth branch walked the trim down to -480, where no trim moves
+@@ -8565,7 +8565,7 @@
+     if(!_fs)return;let last=null;
+     const id=setInterval(()=>{if(!fitIdleRef.current)return;const t=boardTrimRef.current,o=_fitOver();
+       const need=(t>0&&o<-24)||o>0||(inReview&&revCompact&&t>0&&o<=0&&(t-Math.max(0,Math.min(t,sqTrimFloorRef.current)))<=-o);   /* batch 13: the Review snap to trim 0 above */if(!need){last=null;return;}
+-      {const _L=fitLeftRef.current;if(!(o>0)&&_L&&_L.to===t&&_L.o!==null&&(_L.n||0)>=2&&Math.abs(o-_L.o)<2)return;}   /* #550 US-R151: the loop is holding this trim on this reading on purpose (see _held); waking it would change nothing */
++      {const _L=fitLeftRef.current;if(!(o>0)&&_L&&_L.to===t&&_L.o!==null&&Math.abs(o-_L.o)<2)return;}   /* #550 US-R151: the loop is holding this trim on this reading on purpose (see _held); waking it would change nothing */
+       if(last&&last.t===t&&Math.abs(last.o-o)<2)return;last={t,o};setFitBump(b=>b+1);},600);
+     return()=>clearInterval(id);},[wide,inReview,revCompact,mode,playSetup,pzView,_fitOver]);
+   const sideW=wide?Math.max(200,Math.min(vp.w-boardPx-20,520)):RAIL;   // #550 a8: the sideways Puzzles rail leaves room for the tab rail

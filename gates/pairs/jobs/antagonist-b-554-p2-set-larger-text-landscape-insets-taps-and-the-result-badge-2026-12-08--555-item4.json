@@ -1,0 +1,18 @@
+{
+ "job": "antagonist-b-554-p2-set-larger-text-landscape-insets-taps-and-the-result-badge-2026-12-08",
+ "about": "#555 B2, item (4) of the P2 set, the part no other job owns: sideways Review's round Analyze button (drawn 40 in the 44 bottom bar) answers a tap 21 out from its centre on every side, at 844x390 and 932x430. Gate 993 (TC-R555tp), every cell. NOT covered: the summary's skill cells (56 x 27-29, rows 5 apart - a 44 tap each needs the table to grow; left for his word), 'Play this move out' sideways (46 x 26, overflow hidden), the strip chips (job 30).",
+ "gate": "gates/regress/993-sideways-review-analyze-takes-a-44-tap.js",
+ "checks": ["TC-R555tp"],
+ "build": "auto",
+ "situations": [
+  {"name": "844x390", "match": "^TC-R555tp\\d (DENOMINATOR )?844x390[ :]"},
+  {"name": "932x430", "match": "^TC-R555tp\\d (DENOMINATOR )?932x430[ :]"}
+ ],
+ "breaks": [
+  {"name": "fab-tap-area-removed", "patch": "breaks/555-b2-tp-fab-tap-area-removed.diff",
+   "why": "the Analyze button loses its tap area and answers only inside its drawn 40", "mustFailIn": ["844x390", "932x430"]},
+  {"name": "the-tap-rule-counts-40", "patch": "breaks/555-b2-tp-the-tap-rule-counts-40.diff",
+   "why": "the shared ct-hit44 rule reaches only 40, so a 40 button gets nothing", "mustFailIn": ["844x390", "932x430"]}
+ ],
+ "timeoutSec": 900
+}

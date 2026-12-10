@@ -1,0 +1,21 @@
+{
+ "job": "antagonist-b-554-p2-set-larger-text-landscape-insets-taps-and-the-result-badge-2026-12-08",
+ "about": "#555 B2, item (5) of the P2 set: at the last ply of a game that ended on the board (the Opera mate, Loyd's stalemate) an upright Review draws no result card over the final position - the line-card box says how it ended - while a resigned game keeps its card and sideways keeps it too. Gate 992 (TC-R555rc), every cell. NOT covered: items 1-4 of the set (measured and reported, not built here), a tablet, a larger text size.",
+ "gate": "gates/regress/992-review-result-card-off-the-final-position.js",
+ "checks": ["TC-R555rc"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^TC-R555rc\\d (DENOMINATOR |PRECONDITION )?kunal761[ :]"},
+  {"name": "small", "match": "^TC-R555rc\\d (DENOMINATOR |PRECONDITION )?se[ :]"},
+  {"name": "sideways", "match": "^TC-R555rc\\d (DENOMINATOR )?844x390[ :]"}
+ ],
+ "breaks": [
+  {"name": "card-over-the-mate", "patch": "breaks/555-b2-rc-card-over-the-mate.diff",
+   "why": "the result card is drawn over the final position again whatever the box under the board says - 'White won by checkmate' over c5-f4 at 375x761", "mustFailIn": ["kunal761", "small"]},
+  {"name": "card-gone-for-every-ending", "patch": "breaks/555-b2-rc-card-gone-for-every-ending.diff",
+   "why": "the card goes for a resigned game too, where the box shows three lines and nothing says who won", "mustFailIn": ["kunal761"]},
+  {"name": "card-gone-sideways-too", "patch": "breaks/555-b2-rc-card-gone-sideways-too.diff",
+   "why": "the card goes sideways too, where there are no line cards and nothing else says the result", "mustFailIn": ["sideways"]}
+ ],
+ "timeoutSec": 1500
+}
