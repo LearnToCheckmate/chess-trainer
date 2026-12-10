@@ -44,7 +44,13 @@ L.run(async()=>{
        choice (ct_revgrade, as gate 22 does) and is up the moment ply 19 lands. */
     const b=await L.launch(L.geoOpts({geo:g,store:Object.assign({ct_revgrade:'1'},R.SEED),name:'g299-'+g}));await b.open();let r=null,err=null;
     try{
-      await R.states['moves-ply0'](b);await R.goPly(b,0);await b.settle(500);
+      await R.states['moves-ply0'](b);
+      /* #555 B2: since c892eb83 (the grade sheet closes on the summary, gate 951 TC-951e) the sheet ct_revgrade left open is shut by the time
+         the moves screen is reached, so the jump to ply 19 found no reason anywhere (13 red, the same on a33b4ddf's tree and on the head, so not
+         the one board height). The sheet is opened as a player opens it - the why chip, at ply 1, where there is a move to grade (the chip is
+         hidden at the start position) - and it stays up across plies; the jump below is then from ply 1. */
+      await R.goPly(b,1);await b.settle(500);const up=await R.gradeSheet(b,true);
+      L.say(up===true,tag+'TC-R540 PRECONDITION the grade sheet is up at ply 1 before the jump (the why chip, as a player opens it)',{up});
       r=await b.page.evaluate(async(n)=>{
         const raf=()=>new Promise(res=>requestAnimationFrame(()=>res()));const sleep=(ms)=>new Promise(res=>setTimeout(res,ms));
         const RC=(e)=>{if(!e)return null;const q=e.getBoundingClientRect();return {l:+q.left.toFixed(1),t:+q.top.toFixed(1),r:+q.right.toFixed(1),b:+q.bottom.toFixed(1),w:+q.width.toFixed(1),h:+q.height.toFixed(1)};};

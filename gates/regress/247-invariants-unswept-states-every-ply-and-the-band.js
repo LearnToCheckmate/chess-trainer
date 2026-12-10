@@ -419,7 +419,7 @@ L.run(async()=>{
         let hit=null;if(xr&&xr.height>0){const h=document.elementFromPoint(xr.left+xr.width/2,xr.top+xr.height/2);hit=h?(h.closest('[data-ct="eval-graph"]')?'graph':(h.closest('[data-ct="rev-why-txt"]')?'txt':(h.getAttribute('data-ct')||h.tagName))):null;}
         const pend=tx?tx.getAttribute('data-pending')==='1':false;const t=Math.round(performance.now()-t0);
         const tt=tx?(tx.textContent||'').trim():'';if(lastTxt!==null&&tt!==lastTxt){changedAt=t;changes++;}lastTxt=tt;
-        out.push({t,txt:tx?(tx.textContent||'').trim():'',pend,ink:ink==null?null:+ink.toFixed(1),xTop:xr?+xr.top.toFixed(1):null,xBot:xr?+xr.bottom.toFixed(1):null,gTop:(gr&&gr.height>0&&gPaint)?+gr.top.toFixed(1):null,gRaw:(gr&&gr.height>0)?+gr.top.toFixed(1):null,inSheet,hit});
+        out.push({t,txt:tx?(tx.textContent||'').trim():'',pend,ink:ink==null?null:+ink.toFixed(1),xTop:xr?+xr.top.toFixed(1):null,xBot:xr?+xr.bottom.toFixed(1):null,gTop:(gr&&gr.height>0&&gPaint)?+gr.top.toFixed(1):null,gRaw:(gr&&gr.height>0)?+gr.top.toFixed(1):null,gBot:(gr&&gr.height>0)?+gr.bottom.toFixed(1):null,inSheet,hit,head:!!document.querySelector('[data-ct="rev-head"]')});
         if(!stop)requestAnimationFrame(samp);};
       requestAnimationFrame(samp);
       const s=document.querySelectorAll('[data-mstrip] span[style*="cursor: pointer"]');if(!s.length||n>s.length)throw new Error('ply '+n+' is past the strip ('+s.length+' moves)');s[n-1].click();
@@ -451,8 +451,15 @@ L.run(async()=>{
           // bundle that lacks the fix for the wrong reason (CLAUDE.md, #432: a check that reads only what the fix added cannot see the
           // defect the fix removes). The mark is reported beside it (markN) and not asserted.
           const pendN=fr.filter(f=>f.txt!==last.txt).length,markN=fr.filter(f=>f.pend).length,graphN=fr.filter(f=>f.gTop!=null).length;
-          const overTxt=fr.filter(f=>f.gTop!=null&&f.ink!=null&&f.gTop<f.ink-0.5);
-          const inPend=fr.filter(f=>f.txt!==last.txt&&f.gTop!=null&&f.xBot!=null&&f.gTop<f.xBot-0.5);
+          /* #555 B2 (the one board height, c18094cd): on a tall upright phone Review's eval graph is drawn in the slot ABOVE the board
+             (rev-graph-top, gTop 48 at kunal761) and the reason far below it (669..686), so "the graph's top sits above the reason's last line"
+             - written when the graph could only be in the band UNDER the reason - read every frame as a graph over the text (b and c red at
+             plies 19, 25, 31, 33 on the head, 15 of 22). A graph is over the reason only where the two MEET: its top above the reason's last
+             painted line (or the box's bottom) AND its bottom below the box's top. In the band, where the graph's bottom is always under the
+             box's top, that is the same test as before to the frame. */
+          const meets=(f,lo)=>f.gBot!=null&&f.xTop!=null&&f.gBot>f.xTop+0.5&&lo;
+          const overTxt=fr.filter(f=>f.gTop!=null&&f.ink!=null&&meets(f,f.gTop<f.ink-0.5));
+          const inPend=fr.filter(f=>f.txt!==last.txt&&f.gTop!=null&&f.xBot!=null&&meets(f,f.gTop<f.xBot-0.5));
           const onCentre=fr.filter(f=>f.hit==='graph');
           const finalAt=(fr.find(f=>f.txt===last.txt)||{}).t;
           L.say(fr.length>=60&&last.t>=2000,g+' TC-R239 PRECONDITION ply '+n+': '+fr.length+' animation frames sampled from the jump over '+(last.t||0)+'ms, the reason final from '+finalAt+'ms - the verdicts below are over every frame of that window',{frames:fr.length,ms:last.t,finalAt,firstTxt:first.txt,lastTxt:last.txt});
@@ -467,12 +474,12 @@ L.run(async()=>{
           // the box's centre lies in those lines - measured on ca53d655 at 320x568, 'Checkmate.' inks to 457 and the graph starts at 463. That
           // the graph is there and stays there is 15e's claim; what this block forbids is a graph that comes and goes over a reason.
           if(n===SHORT_PLY){
-            const ins=fr.filter(f=>f.gTop!=null&&f.xBot!=null&&f.gTop<f.xBot-0.5);
+            const ins=fr.filter(f=>f.gTop!=null&&f.xBot!=null&&meets(f,f.gTop<f.xBot-0.5));
             /* batch 13 (jobs/short-upright-boards-sized-to-height-2026-11-12, FB-07 "full width ... the rows under it giving way"): at 320x568 and
                375x568 the board is now the width and the explanation's box is ONE line (it was three), so there are no empty lines for the
                graph to take and it is not drawn there - the graph gives way to the board. Re-keyed for those two geometries only; the claim
                that the graph never sits over a reason (15c) is unchanged everywhere. */
-            const rawN=fr.filter(f=>f.gRaw!=null).length,rawIns=fr.filter(f=>f.gRaw!=null&&f.xBot!=null&&f.gRaw<f.xBot-0.5).length;
+            const rawN=fr.filter(f=>f.gRaw!=null).length,rawIns=fr.filter(f=>f.gRaw!=null&&f.xBot!=null&&meets(f,f.gRaw<f.xBot-0.5)).length;
             /* #554 B3 landing fallout: in the grade sheet (q19 C) the reason is not in the band, so on these two short phones the band's graph
                is drawn under the line cards where there is room (375x568: the lead's 'the graph slims to what is left'; 320x568: none). What
                this line forbids there is the graph painted in the reason's box, which in the sheet it never is. */
@@ -482,6 +489,13 @@ L.run(async()=>{
                over the band, so the graph can no longer be drawn in them - that case is gone on an upright phone. What stays is the line's
                other half: the graph IS drawn (his kunal761, measured on c4b04133 at 674..699 with the sheet closed, hit-tested on top), and the
                detector sees it where it meets the reason's box - under the sheet, painted in none of those frames. */
+            /* #555 B2 (the one board height, c18094cd): on a TALL upright phone - where Review's fit takes its top row (rev-head drawn: revFit
+               head, only from 700 tall and only where the room allows it, so kunal761 has it and kunal730 does not) - the graph is drawn in the
+               slot above the board, so it never meets the reason's box at all - the case the line below was written for (graph under the sheet) is
+               gone there. Keyed on the top row, which every tree since the head fit draws (a33b4ddf's too), not on the slot this change adds. The claim on a tall phone, stated: the graph IS drawn in every frame and wholly ABOVE the reason's box (its bottom over
+               the box's top), meeting it in none. The line below stays for an upright phone under 700 where the band graph is still drawn. */
+            else if(q19&&fr.length>0&&fr.every(f=>f.head)){const above=fr.filter(f=>f.gBot!=null&&f.xTop!=null&&f.gBot<=f.xTop+0.5).length;
+              L.say(fr.length>0&&rawN===fr.length&&above===fr.length&&rawIns===0&&ins.length===0,g+' TC-R239e ply '+n+' (a one-line final reason, tall upright phone): the eval graph IS drawn in every frame ('+rawN+' of '+fr.length+'), wholly above the reason\'s box in '+above+', meeting it in '+rawIns+' - the graph is above the board and never over the reason',{rawFrames:rawN,above,rawInBox:rawIns,paintedInBox:ins.length,txt:last.txt,gRaw:last.gRaw,gBot:last.gBot,xTop:last.xTop});}
             else if(q19) L.say(rawN>0&&rawIns>0&&ins.length===0,g+' TC-R239e ply '+n+' (a one-line final reason, in the grade sheet): the eval graph IS drawn ('+rawN+' of '+fr.length+' frames), it meets the reason box in '+rawIns+' frames and is painted over it in '+ins.length+' - the sheet covers it, so the detector sees a graph in the box and none over the reason',{rawFrames:rawN,rawInBox:rawIns,paintedInBox:ins.length,txt:last.txt,gRaw:last.gRaw,xBot:last.xBot});
             /* #555 B2 (jobs/gate-247-tc-r239e-is-red-sideways-the-graph-is-never-in-the-reason-box-2026-12-02): SIDEWAYS the reason and the graph
                are separate rows of the rail (the graph eval-graph data-side under the explanation, chess.jsx), so the upright claim below - the
