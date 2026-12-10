@@ -1,6 +1,6 @@
 {
  "job": "long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22",
- "about": "#555 B2, job 51 (Kunal's card 71 of 23 Nov, build-as-shown; NOT LIVE - SRV_REVIEW off by default, ct_srvreview '1' for the gate): the review start sheet (Review here / Review on the server, Pro), the server review's waiting screen ('You can close the app', the server's progress), Stop review stopping the server job, and a done job opening as the app's own review from the cache with the server's grades. Graded by gate 997-review-start-sheet at kunal761 and 320x568 with CTCloud's server seams replaced. NOT covered: the real notification (permission prompt, FCM, the service worker), the real Firestore watch, his look on the phone.",
+ "about": "#555 B2, job 51 (Kunal's card 71 of 23 Nov, build-as-shown; NOT LIVE - SRV_REVIEW off by default, ct_srvreview '1' for the gate): the review start sheet (Review here / Review on the server, Pro), the server review's waiting screen ('You can close the app', the server's progress), Stop review stopping the server job, a done job opening as the app's own review from the cache with the server's grades, and a kept job opening with the ready banner after the app is opened again. Graded by gate 997-review-start-sheet at kunal761 and 320x568 with CTCloud's server seams replaced. NOT covered: the real notification (permission prompt, FCM, the service worker), the real Firestore watch, his look on the phone.",
  "gate": "gates/regress/997-review-start-sheet.js",
  "checks": ["TC-R555ss"],
  "build": "always",
@@ -14,7 +14,9 @@
   {"name": "stop-leaves-the-server-running", "patch": "breaks/555-b2-997-stop-leaves-the-server-running.diff",
    "why": "Stop review closes the waiting screen but never stops the server job, which keeps running and costing", "mustFailIn": ["kunal761", "small"]},
   {"name": "the-result-is-not-cached", "patch": "breaks/555-b2-997-the-result-is-not-cached.diff",
-   "why": "a done job's result is not put in the review cache, so the app searches the whole game again on the phone", "mustFailIn": ["kunal761", "small"]}
+   "why": "a done job's result is not put in the review cache, so the app searches the whole game again on the phone", "mustFailIn": ["kunal761", "small"]},
+  {"name": "jobs-are-not-kept", "patch": "breaks/555-b2-997-jobs-are-not-kept.diff",
+   "why": "the device does not keep the server reviews it started, so one that finishes while the app is closed never opens unless the notification is tapped", "mustFailIn": ["kunal761", "small"]}
  ],
  "timeoutSec": 1800
 }

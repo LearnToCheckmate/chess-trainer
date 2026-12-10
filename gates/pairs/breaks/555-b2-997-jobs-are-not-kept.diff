@@ -1,0 +1,11 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10487,7 +10487,7 @@
+     if(res){setAnaView({positions:res.positions,plies:res.plies,lv:S.lv,flip:!!(S.meta&&S.meta.userColor==='b')});}setAnaCur(0);setAnaShow(0);setAnaClock({t:Date.now(),p:0});setProgress(0);setAnalyzing(true);};
+   /* #555 B2 (job 51): the server reviews this device started and has not yet opened (localStorage ct_srvjobs, at most 20), so one that finishes
+      while the app is closed opens with the "Your review is ready" banner the next time the app is opened, with or without the notification */
+-  const srvKeep=(J,on)=>{try{const a=JSON.parse(localStorage.getItem('ct_srvjobs')||'[]').filter(x=>x&&x.id!==J.id);if(on)a.push({id:J.id,pgn:J.pgn,meta:J.meta,lv:J.lv});localStorage.setItem('ct_srvjobs',JSON.stringify(a.slice(-20)));}catch(e){}};
++  const srvKeep=(J,on)=>{return;try{const a=JSON.parse(localStorage.getItem('ct_srvjobs')||'[]').filter(x=>x&&x.id!==J.id);if(on)a.push({id:J.id,pgn:J.pgn,meta:J.meta,lv:J.lv});localStorage.setItem('ct_srvjobs',JSON.stringify(a.slice(-20)));}catch(e){}};
+   const srvTitle=(pgn,meta)=>{try{const h=parsePGNHeaders(pgn)||{};const uc=meta&&meta.userColor;return uc==='w'?('Game vs '+(h.Black||'Black')):uc==='b'?('Game vs '+(h.White||'White')):((h.White||'White')+' vs '+(h.Black||'Black'));}catch(e){return '';}};
+   const srvErrText=(e)=>{const m=String((e&&e.message)||'');const c=String((e&&e.code)||'');
+     if(/unauthenticated/.test(c)||m==='unauthenticated')return 'Sign in to review on the server.';
