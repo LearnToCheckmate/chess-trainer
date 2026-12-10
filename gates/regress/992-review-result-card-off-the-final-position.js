@@ -19,6 +19,9 @@
 //  TC-R555rc4 sideways (844x390), where there are no line cards, the card still says 'White won by checkmate'.
 //  TC-R555rc5 zero app errors.
 // KNOW ITS LIMIT: three games; the card on a non-terminal ending still covers the board (it says who won there and nothing else does).
+// AND: the card is pointer-events none, so the square hit test cannot see it - rc2's teeth are the card reader (any 'White won' / 'Black won' /
+// 'Draw' box inside the board), and rc3 proves that reader finds a card when one is drawn.
+// CONTROL-RECORD: 2d1bd971 2026-12-10 total=16 red=4 scope=trial:46fc4a4e6749 how=#555 B2 job C item 5: THE TREE BEFORE (4e3c6dd0's chess.jsx, the card over every final position) - TC-R555rc2 red at kunal761 and se for the mate ('White won by checkmate' over the board) and the stalemate ('Draw' over it); rc3 (the resigned game keeps its card), rc4 (sideways keeps it) and the denominators green. The change (trial ea6c81e368f2, which also carries job A's fit change) 16/0
 const L=require('../lib');const R=require('../drive/review');
 const STALE='[Event "Loyd stalemate"]\n[White "Loyd"]\n[Black "Stalemate"]\n[Result "1/2-1/2"]\n\n1. e3 a5 2. Qh5 Ra6 3. Qxa5 h5 4. h4 Rah6 5. Qxc7 f6 6. Qxd7+ Kf7 7. Qxb7 Qd3 8. Qxb8 Qh7 9. Qxc8 Kg6 10. Qe6 1/2-1/2';
 const RESIGN=R.PGN_OPERA.replace('[Event "Live Chess"]','[Event "Resigned"]').replace(' Nxb8 17. Rd8# 1-0',' 1-0');
