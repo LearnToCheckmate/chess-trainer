@@ -8294,7 +8294,12 @@ function AppMain(){
     /* #555 B2, the one board height: the room the slot above the board holds (boardAtSlotRef) is slack by construction - it is only ever
        the spare the absorber under the board gave up - so while the board is trimmed it counts as room, and a trim that a stale slot caused
        (one render on the way between two screens) comes back. Counted only while trimmed, as the other absorbers above. */
-    if(boardTrimRef.current>0){const sl=rEl.querySelector('[data-ct="rev-graph-top"],[data-ct="pz-above-board"],[data-ct="play-moves-top"]');if(sl)absorbed+=sl.getBoundingClientRect().height;}
+    /* #555 B2 (gate 125 TC-R201a, Play at 375x667: 259 -> 323 after a transient, fresh 375): Play's slot is the moves box itself
+       ([data-ct="moves-panel"][data-k="play"], abc6356e), not the "play-moves-top" this line first named, which no element carries - so the
+       room the moves box took above the board while it was trimmed (72.5 -> 112) read as content and the board stayed 52 short. Only its
+       height above the moves box's own floor (PLAY_ROWS_MOVES-10, its height when the slot holds nothing) is slack. */
+    if(boardTrimRef.current>0){const sl=rEl.querySelector('[data-ct="rev-graph-top"],[data-ct="pz-above-board"]');if(sl)absorbed+=sl.getBoundingClientRect().height;
+      const pm=rEl.querySelector('[data-ct="moves-panel"][data-k="play"]');if(pm)absorbed+=Math.max(0,pm.getBoundingClientRect().height-(PLAY_ROWS_MOVES-10));}
     const padB=parseFloat(getComputedStyle(rEl).paddingBottom)||0;
     /* batch 14, jobs/short-upright-boards-sized-to-height-2026-11-12 (Kunal, 22 Nov 2026, Version 552 in the Home Screen app: "The chess
        board still isn't full size" - Review 330ish of 375 with about 100 empty under the explanation, Play full width): THE ROOM IS THE
