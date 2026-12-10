@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 35ada983..e3ab9c89 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -179,5 +179,5 @@ async function freeJudge(K,search,ms){
+   const r2=await search(FREE_RELOOK_MS);
+   if(!(r2&&r2.pv))return {v,r,looks:2,first:v};
+-  return {v:freeNetVerdict(K,r2.sc),r:r2,looks:2,first:v};}
++  return {v:{ok:true,M:K},r:r2,looks:2,first:v};}
+ /* the reply when no engine is available (no Worker): the lone king heads for the centre, the textbook defence. */
+ function freeFallbackReply(g){const ms=getLegal(g);if(!ms.length)return null;let best=null,bv=-1e9;for(const m of ms){const v=-Math.max(Math.abs(3.5-m.tr),Math.abs(3.5-m.tc))-0.1*(Math.abs(3.5-m.tr)+Math.abs(3.5-m.tc));if(v>bv){bv=v;best=m;}}return best;}

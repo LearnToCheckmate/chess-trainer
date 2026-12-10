@@ -48,7 +48,12 @@ const TRUTH_NODES=6000000;
 // THE CASES (fixed): learner moves from the start, in UCI; the last one is the target. kind 'correct' (refused by one look, a truth-correct
 // move) or 'escape' (a move the truth says loosens the net). The defender's replies are NOT listed: the flow returns them.
 const CASES=[
-  /*CASES*/
+  // 5.Ke5 (the best move, truth mate in 11): one look reads mate in 17 against K 14 and refuses; the second look reads 11.
+  {name:'C1 5.Ke5',kind:'correct',moves:['d4c5','e2d1','d1b3','b3d5','e4e5'],fen:'4k3/8/8/2BB4/4K3/8/8/8 w - - 0 1'},
+  // 6.Bb4 (truth mate in 9, the best 8): one look reads 11 against K 8; the second look reads 8.
+  {name:'C2 6.Bb4',kind:'correct',moves:['d4c5','e2c4','c5d6','e4f4','d6c5','c5b4'],fen:'8/8/8/2B5/2B2K1k/8/8/8 w - - 0 1'},
+  // 7.Ke3 (truth mate in 12 against the best 8: the king steps away from the box): one look reads 12 and the second 11, against K 8.
+  {name:'E1 7.Ke3',kind:'escape',moves:['d4c5','e2c4','c5d6','e4f4','d6c5','c5e7','f4e3'],fen:'8/4B3/8/7k/2B2K2/8/8/8 w - - 0 1'},
 ];
 function engine(hashMb){
   const p=cp.spawn(process.execPath,[SF],{stdio:['pipe','pipe','ignore']});let buf='',waiter=null;
@@ -96,8 +101,14 @@ L.run(async()=>{
       // the target
       L.say(fen===C.fen,'TC-FD990a '+C.name+' the replay reaches the target position (K '+K+')',fen);
       if(fen!==C.fen){ok=false;break;}
-      const best=await eng.truth(fen),mine=await eng.truth(fen,mv);
-      const bM=best.mate!=null&&best.mate>0?best.mate:null,mM=mine.mate!=null&&mine.mate>0?mine.mate:null;
+      // the truth: the best mate from the position before (learner to move), and the mate after the move (defender to move, so its
+      // score is negative and the learner's distance is the defender's distance plus the move itself: -mate + 1 counts the move made)
+      // A mate score is an upper bound (a mate the search found), so the move's distance is the shorter of two readings: the position
+      // after it, and the position before it searched with only that move (searchmoves). Measured here: 6.Be6 read 13 one way and 9 the other.
+      const best=await eng.truth(fen),mine=await eng.truth(f2),mine2=await eng.truth(fen,mv);
+      const bM=best.mate!=null&&best.mate>0?best.mate:null;
+      const mR=[mine.mate!=null&&mine.mate<=0?(-mine.mate+1):null,mine2.mate!=null&&mine2.mate>0?mine2.mate:null].filter(x=>x!=null);
+      const mM=mR.length?Math.min(...mR):null;
       const first=X.freeNetVerdict(K,(await search(FREE_MS)).sc);
       const n0=eng.asked.length;const J=await judge(K,search,FREE_MS);const asked=eng.asked.slice(n0);
       if(C.kind==='correct'){

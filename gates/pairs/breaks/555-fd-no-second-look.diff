@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 35ada983..9d068881 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -176,5 +176,5 @@ const FREE_RELOOK_MS=2000;
+ async function freeJudge(K,search,ms){
+   const r=await search(ms);const v=freeNetVerdict(K,(r&&r.pv)?r.sc:null);
+-  if(v.ok||!(r&&r.pv))return {v,r,looks:1};
++  return {v,r,looks:1};
+   const r2=await search(FREE_RELOOK_MS);
+   if(!(r2&&r2.pv))return {v,r,looks:2,first:v};

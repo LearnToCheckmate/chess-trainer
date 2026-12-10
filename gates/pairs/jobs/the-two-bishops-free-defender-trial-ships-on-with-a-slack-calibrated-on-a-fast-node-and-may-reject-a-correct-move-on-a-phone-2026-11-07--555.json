@@ -1,0 +1,42 @@
+{
+ "job": "the-two-bishops-free-defender-trial-ships-on-with-a-slack-calibrated-on-a-fast-node-and-may-reject-a-correct-move-on-a-phone-2026-11-07",
+ "about": "#555 B2, job 36, his pick A (Desk card 130): before the Two Bishops free-defender verdict says Try again it looks again for FREE_RELOOK_MS (2000) and refuses only if the second look agrees (chess.jsx freeJudge, called by freeMove). Graded lines: the placeholder gate 990-free-defender-relook (node, the shipped freeJudge and freeNetVerdict over the app's own stockfish build at fixed node budgets): correct moves the one look refuses are kept after the second look, a real escape is still refused, the second look is about 2 seconds and freeMove goes through freeJudge. NOT covered: the browser screen (gate 84) and timing on his phone. Breaks: no second look, a second look that keeps every move, freeMove skipping freeJudge.",
+ "gate": "gates/regress/990-free-defender-relook.js",
+ "checks": [
+  "^TC-FD990"
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "node",
+   "env": {}
+  }
+ ],
+ "breaks": [
+  {
+   "name": "no-second-look",
+   "patch": "breaks/555-fd-no-second-look.diff",
+   "why": "freeJudge returns the first look's verdict whatever it says, as before his pick A: the correct moves the 500 ms look refuses are refused",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "second-look-keeps-every-move",
+   "patch": "breaks/555-fd-second-look-keeps-every-move.diff",
+   "why": "the second look keeps the move without judging it: a real escape is let through",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "freemove-skips-the-second-look",
+   "patch": "breaks/555-fd-freemove-skips-the-second-look.diff",
+   "why": "freeMove judges with one search and freeNetVerdict, not through freeJudge: the app never looks again though the function exists",
+   "mustFailIn": [
+    "node"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

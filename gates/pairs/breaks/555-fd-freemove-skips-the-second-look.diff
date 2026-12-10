@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 35ada983..2c9f8ce2 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10634,5 +10634,5 @@ function AppMain(){
+       const search=async(ms)=>{if(!live())return null;let sc=null,pv=null;
+         try{if(sfReadyRef.current&&await ensureAna())pv=await sfBestLine(fen,ms,(x)=>{if(x&&(x.mpv||1)===1)sc=x;});}catch(e){pv=null;}return {pv,sc};};
+-      let J=null;try{J=await freeJudge(F.K,search,FREE_MS);}catch(e){J=null;}
++      let J=null;try{const _r=await search(FREE_MS);J={v:freeNetVerdict(F.K,(_r&&_r.pv)?_r.sc:null),r:_r};}catch(e){J=null;}
+       if(!live())return;
+       const pv=(J&&J.r)?J.r.pv:null;const v=J?J.v:freeNetVerdict(F.K,null);
