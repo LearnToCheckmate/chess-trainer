@@ -5074,7 +5074,7 @@ function _CIcon({name,size=21,style}){
     hint:<g fill="currentColor"><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2v.7h5.2v-.7c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/><rect x="9.4" y="18" width="5.2" height="2" rx="1"/><rect x="10" y="20.6" width="4" height="1.8" rx=".9"/></g>,
     /* #555 B2 job 78 (jobs/play-button-row-uses-card-70s-icon-set-2026-12-04, his A on question 138, 7 Dec): Flip was two curved arrows, which
        read as card 70's curled reset arrow; it is two straight arrows, up and down, so the curl means only reset and retry */
-    flip:<g fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M8 20V4M4.4 7.6 8 4l3.6 3.6"/><path d="M16 4v16M12.4 16.4 16 20l3.6-3.6"/></g>,
+    flip:<g fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M8 21V3M4.4 6.6 8 3l3.6 3.6"/><path d="M16 3v18M12.4 17.4 16 21l3.6-3.6"/></g>,
     more:<g fill="currentColor"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></g>,
     takeback:<g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 7 L4 11 L9 15"/><path d="M4 11h9a6 6 0 0 1 0 12h-1"/></g>,
     resign:<path fill="currentColor" d="M5 3v18h2.2v-7l3.8 1.4c2 .8 4 .2 6-1V4c-2 1.2-4 1.8-6 1L7.2 3.5C6.6 3.3 5.8 3 5 3z"/>,
@@ -5508,7 +5508,7 @@ const ROW_ICON_PATHS={
 };
 /* ONE PAINTED SIZE: each icon's drawn ink differs inside the same 24 box (the More dots 16 wide, the eye 22), so RowIcon scales each by its own
    factor to about 19.5 of ink on its larger side - the StepArrow's 19.7, the size gate 157 holds a row to (CLAUDE.md, #395: the ink, not the box). */
-const ROW_ICON_K={moves:1.22,hint:1.0,flip:1.08 /* #555 job 78: the straight up-and-down arrows are 18 of ink at 24, so 1.08 for the row's 19.5 */,more:1.22,analyze:1.04,review:1.04,rematch:1.02,show:0.88,reset:1.08 /* flip and reset measured 21 of ink at 1.03 and 1.14 beside the bar's 19-20 (gate 157 TC-IR-02 at se, tolerance 1) */,close:1.35,copy:0.97,share:1.02,lines:0.97,tick:1.1,feedback:1.08};
+const ROW_ICON_K={moves:1.22,hint:1.0,flip:0.98 /* #555 job 78: the straight arrows span the box as the curved ones did (3 to 21, about 19.7 of ink), so the box keeps its 23.5 (gate 26's pins) */,more:1.22,analyze:1.04,review:1.04,rematch:1.02,show:0.88,reset:1.08 /* flip and reset measured 21 of ink at 1.03 and 1.14 beside the bar's 19-20 (gate 157 TC-IR-02 at se, tolerance 1) */,close:1.35,copy:0.97,share:1.02,lines:0.97,tick:1.1,feedback:1.08};
 function RowIcon({name,size:size0=ROW_ICON_PX}){
   const size=Math.round(size0*(ROW_ICON_K[name]||1)*10)/10;
   const own=ROW_ICON_PATHS[name];
