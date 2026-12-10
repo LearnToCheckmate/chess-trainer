@@ -1,7 +1,7 @@
 {
  "job": "landscape-puzzles-panel-runs-7px-under-the-tab-rail-with-real-side-insets-2026-12-08",
  "about": "#555 B2, a filed P1: at 844x390 and 932x430 with real insets 0/21/47/47 (every notched iPhone sideways; L.launch realInsets now takes left and right), the Puzzles, Review and game screens draw no tab rail, or keep every button left of it; every button's whole box hit-tests to itself; no word runs off the screen or under the rail. Gate 991 (TC-R555si), every cell. NOT covered: a tablet, the Home and list screens sideways (they keep the rail), corner rounding.",
- "gate": "gates/regress/991-sideways-side-insets-nothing-under-the-rail.js",
+ "gate": "gates/regress/353-sideways-side-insets-nothing-under-the-rail.js",
  "checks": ["TC-R555si"],
  "build": "auto",
  "situations": [

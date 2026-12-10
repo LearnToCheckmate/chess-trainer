@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3', so the app runs its POOLED Stockfish path; the assertions
 // read hit tests only.
-// gates/regress/993-sideways-review-analyze-takes-a-44-tap.js - SIDEWAYS, REVIEW'S ROUND ANALYZE BUTTON IS A 44 TAP. TC-R555tp1..tp3.
+// gates/regress/355-sideways-review-analyze-takes-a-44-tap.js - SIDEWAYS, REVIEW'S ROUND ANALYZE BUTTON IS A 44 TAP. TC-R555tp1..tp3.
 // WHY [#555 B2, jobs/antagonist-b-554-p2-set-larger-text-landscape-insets-taps-and-the-result-badge-2026-12-08, item (4), the part not owned by
 // another job]: measured on the head (4e3c6dd0, trial 46fc4a4e6749), the round Analyze button in the sideways bottom player bar is 40 x 40 at
 // 844x390 and 932x430, under the 44 tap. It keeps its drawn 40 (the bar stays 44.4) and takes a 44 tap area, the app's ct-hit44, as the tab bar
@@ -22,4 +22,4 @@ L.run(async()=>{
     L.say(c.length===1,'TC-R555tp1 DENOMINATOR '+tag+': the sideways Analyze button is drawn ('+c.map(x=>x.w+'x'+x.h).join(',')+')');
     L.say(c.length===1&&c[0].miss.length===0,'TC-R555tp2 '+tag+': it answers a tap at its centre and 21 above, below, left and right of it'+(c[0]&&c[0].miss.length?' - misses '+c[0].miss.join(' '):''),c);
     L.say(b.errs.length===0,'TC-R555tp3 '+tag+': zero app errors',b.errs.slice(0,3));await b.close();}
-},'993-sideways-review-analyze-takes-a-44-tap');
+},'355-sideways-review-analyze-takes-a-44-tap');

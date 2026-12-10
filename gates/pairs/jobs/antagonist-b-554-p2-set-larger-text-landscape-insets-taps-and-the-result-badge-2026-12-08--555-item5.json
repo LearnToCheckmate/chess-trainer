@@ -1,7 +1,7 @@
 {
  "job": "antagonist-b-554-p2-set-larger-text-landscape-insets-taps-and-the-result-badge-2026-12-08",
  "about": "#555 B2, item (5) of the P2 set: at the last ply of a game that ended on the board (the Opera mate, Loyd's stalemate) an upright Review draws no result card over the final position - the line-card box says how it ended - while a resigned game keeps its card and sideways keeps it too. Gate 992 (TC-R555rc), every cell. NOT covered: items 1-4 of the set (measured and reported, not built here), a tablet, a larger text size.",
- "gate": "gates/regress/992-review-result-card-off-the-final-position.js",
+ "gate": "gates/regress/354-review-result-card-off-the-final-position.js",
  "checks": ["TC-R555rc"],
  "build": "auto",
  "situations": [

@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3', so the app runs its POOLED Stockfish path; the assertions
 // read the final position's squares and the line-card box, which is read off the position itself.
-// gates/regress/992-review-result-card-off-the-final-position.js - AT THE LAST PLY OF A GAME THAT ENDED ON THE BOARD, REVIEW'S RESULT CARD NO
+// gates/regress/354-review-result-card-off-the-final-position.js - AT THE LAST PLY OF A GAME THAT ENDED ON THE BOARD, REVIEW'S RESULT CARD NO
 // LONGER COVERS THE FINAL POSITION ON AN UPRIGHT PHONE: THE LINE-CARD BOX SAYS HOW IT ENDED. TC-R555rc1..rc5.
 // WHY [#555 B2, jobs/antagonist-b-554-p2-set-larger-text-landscape-insets-taps-and-the-result-badge-2026-12-08, item (5); his rule: the board
 // is always as big as it can be, a bar, row or text box gives way to it]: on #554's bundle the final-position card 'Black won by checkmate'
@@ -51,4 +51,4 @@ L.run(async()=>{
     L.say(!!r&&r.occ>=10,'TC-R555rc1 DENOMINATOR 844x390 the Opera game (mate): the last ply, the board '+(r&&r.w)+' wide');
     L.say(!!r&&r.card==='White won by checkmate','TC-R555rc4 844x390: sideways, with no line cards, the result card still says it ("'+(r&&r.card)+'")',r);
     L.say(b.errs.length===0,'TC-R555rc5 844x390: zero app errors',b.errs.slice(0,3));await b.close();}
-},'992-review-result-card-off-the-final-position');
+},'354-review-result-card-off-the-final-position');

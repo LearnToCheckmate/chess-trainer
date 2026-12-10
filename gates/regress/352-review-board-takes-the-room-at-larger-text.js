@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3', so the app runs its POOLED Stockfish path; the
 // assertions read the layout, not the engine's numbers (the line cards only have to be there to be tapped).
-// gates/regress/990-review-board-takes-the-room-at-larger-text.js - REVIEW'S BOARD IS AS WIDE AS THE ROOM ALLOWS ON HIS PHONE, IN THE MOVE
+// gates/regress/352-review-board-takes-the-room-at-larger-text.js - REVIEW'S BOARD IS AS WIDE AS THE ROOM ALLOWS ON HIS PHONE, IN THE MOVE
 // VIEW AND IN A LINE CARD STEPPED INTO, ON THE GRAPH'S FULL AND HALF SETTINGS, AT HIS TEXT SIZES. TC-R555rb1..rb4.
 // WHY [#555 B2, jobs/boards-are-narrower-than-his-screen-on-his-phone-puzzles-329-and-review-313-2026-12-04, the REVIEW half; his rule: the board
 // is always as big as it can be, a bar, row or text box gives way to the board]. His Layout overlay of 4 Dec, the installed app on his 375x812
@@ -84,4 +84,4 @@ L.run(async()=>{
       if(g==='inst'&&S>1){const fl=S===1.5?374.5:350;L.say(r.w>=fl,'TC-R555rb5 '+tag+' '+v+': on his phone installed the board is at least '+fl+' wide at this text size, the one-board-height tree\'s figure ('+r.w+' at '+r.top+'; the #554 tree read 345 at x1.5 and 313 at x2, his 313)');}}
     L.say(b.errs.length===0,'TC-R555rb4 '+tag+': zero app errors',b.errs.slice(0,3));
     await b.close();}
-},'990-review-board-takes-the-room-at-larger-text');
+},'352-review-board-takes-the-room-at-larger-text');

@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3', so the app runs its POOLED Stockfish path; the assertions
 // read the layout only.
-// gates/regress/991-sideways-side-insets-nothing-under-the-rail.js - A PHONE HELD SIDEWAYS WITH REAL SIDE INSETS: THE PUZZLES, REVIEW AND GAME
+// gates/regress/353-sideways-side-insets-nothing-under-the-rail.js - A PHONE HELD SIDEWAYS WITH REAL SIDE INSETS: THE PUZZLES, REVIEW AND GAME
 // SCREENS KEEP EVERY BUTTON AND EVERY WORD CLEAR OF THE TAB RAIL (OR DRAW NO RAIL). TC-R555si1..si4.
 // WHY [#555 B2, jobs/landscape-puzzles-panel-runs-7px-under-the-tab-rail-with-real-side-insets-2026-12-08, a filed P1]: measured by an antagonist
 // on #554's bundle at 844x390 with insets left 47, right 47, bottom 21 (every notched iPhone sideways): the tab rail grew to 110 wide from x 725
@@ -59,4 +59,4 @@ L.run(async()=>{
       L.say(r.cut.length===0,'TC-R555si4 '+tag+': no word runs off the screen or under the rail'+(r.cut.length?' - '+r.cut.slice(0,5).join('; '):''),r.cut);}
     L.say(b.errs.length===0,'TC-R555si5 '+tag+': zero app errors',b.errs.slice(0,3));
     await b.close();}
-},'991-sideways-side-insets-nothing-under-the-rail');
+},'353-sideways-side-insets-nothing-under-the-rail');

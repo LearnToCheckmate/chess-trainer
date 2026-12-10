@@ -1,7 +1,7 @@
 {
  "job": "boards-are-narrower-than-his-screen-on-his-phone-puzzles-329-and-review-313-2026-12-04",
  "about": "#555 B2, the REVIEW half: Review's board takes the room it has (no plain band over 24 beside a narrower board, TC-R555rb2), is 375 at text x1 (rb3) and holds the one-board-height figures installed at a larger text (rb5: 375 at x1.5, 350+ at x2, where the #554 layout read 345 and 313), in the move view and with card 1 stepped into. The fit loop now holds a shrink only from the second time it shrinks between the same two trims, so a transient no longer keeps the board small for good (kunal761 at text x2: 326 with a 42 plain band before). Graded cells (CT_G990RB_ONLY): kunal761 x2 Full, installed x1.5 and x2 Full. NOT covered: the other cells (the gate runs them), real iOS Larger Text.",
- "gate": "gates/regress/990-review-board-takes-the-room-at-larger-text.js",
+ "gate": "gates/regress/352-review-board-takes-the-room-at-larger-text.js",
  "env": {"CT_G990RB_ONLY": "^(kunal761 text x2 full|inst text x(1\\.5|2) full)$"},
  "checks": ["TC-R555rb[1-5] "],
  "build": "auto",
