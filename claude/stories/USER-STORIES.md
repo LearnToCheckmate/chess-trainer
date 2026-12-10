@@ -3057,3 +3057,27 @@ As a player reviewing a game, when a Brilliant or Great move's explanation is st
 - One tap: the graph in the box, the words hidden, the review not jumped. (TC-R540c)
 - Another tap: the words again. (TC-R540d)
 - Once the explanation is final, the button is gone and the row is six again. (TC-R540e)
+
+### US-R263 I can send a long review to the server (Pro), close the app, and open it when I am told it is ready
+*Added #555 B2, jobs/long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22 (Kunal's card 71 of 23 Nov 2026, "build-as-shown", and his word of 23 Nov 7:30pm on stopping). NOT LIVE: SRV_REVIEW_DEFAULT is off until he agrees the costs and the daily cap (claude/agents/555-long-reviews-server-cost.md).*
+As a player opening a game whose review is not done yet, I choose: review it here (free, keep the app open, the level's real time) or on the server (Pro: I can close the app and I am told when it is ready). A server review shows its progress, stops when I stop it, and opens as the app's own review, with the same grades, however I come back to it - in the app, after reopening the app, or from the notification on any of my devices.
+- With the switch off, tapping a game starts its review at once, as before. (TC-R555ss0)
+- Tapping a game not yet reviewed opens the start sheet and starts nothing: Review here (Free, the time, keep the app open) and Review on the server (Pro, close the app), both 44 tall and on screen. (TC-R555ss1)
+- Review here runs the review in the app with its "Keep the app open" waiting screen. (TC-R555ss2)
+- Without Pro, the server choice opens the Pro panel with its sentence and sends nothing. (TC-R555ss3)
+- With Pro, the notification is asked for first, then the game is queued once; the waiting screen says I can close the app and shows the server's progress. (TC-R555ss4, TC-R555ss5)
+- Stop, then Stop review, stops the server job and my games list is back at once; the Stop ask's buttons take a tap where they are drawn. (TC-R555ss6, TC-R555ss9)
+- A finished job opens from the cache with no search, graded move for move as the server graded it; the same game again opens at once. (TC-R555ss7, TC-R555ss8)
+- After the app is closed and opened again, a server review this device started opens when it is done, with the ready banner, and is forgotten. (TC-R555ss10)
+- Tapping the notification opens the review exactly as one started in the app (my colour, so my side at the bottom, the account, the game, the level) on this device or another, only once I am signed in, and the address loses ?review=. (TC-R555ss11)
+
+### US-R264 A review on the server is the app's own review, and only I can see mine
+*Added #555 B2, the same job. NOT LIVE: the functions' SERVER_REVIEW parameter defaults to 'off'.*
+As a Pro player, a review the server makes for me uses the app's own engine and grading, so it gives the same numbers and the same grades; the server starts one only for Pro, only when switched on and within a daily cap, picks up a stopped one where it stopped, and keeps it to me: nobody else can read my review jobs or my devices' notification tokens, and nobody can write a review job from the app.
+- The server's review code is what chess.jsx generates today. (TC-R555sr1)
+- The server's engine output is the app's recorded output number for number, and the grades agree. (TC-R555sr2, TC-R555sr3)
+- The queue refuses signed out, switched off, not Pro, unreadable and over-long games; Pro is queued; the eleventh new review of a day is refused; the same game again picks up its job. (TC-R555sr4)
+- A run finishes with the review's entry and one ready notification; a stop ends it before the next search and keeps what it finished; a run out of time queues the next leg; a sixth leg is the last. (TC-R555sr5, TC-R555sr6, TC-R555sr7)
+- The functions are exported with the right triggers and limits and the switch defaults to off. (TC-R555sr8)
+- The job keeps the app's colour, account and game key, and nothing else in their place. (TC-R555sr9)
+- The rules (a static check of their text, not an emulator test): my review jobs are readable by me only and writable by no client; my push tokens are mine only, in the app's shape; nothing else opens either; and the app stays inside them. (TC-R555fr1, TC-R555fr2, TC-R555fr3, TC-R555fr4)
