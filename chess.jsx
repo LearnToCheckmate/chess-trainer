@@ -6364,6 +6364,10 @@ const ACHV=[
 ];
 
 const Arrows=memo(_Arrows),_PieceM=memo(_Piece),AppIcon=memo(_AppIcon),Coach=memo(_Coach),BotFace=memo(_BotFace);
+/* #555 B2 SPD-06's second half (jobs/speed-check-regressions-2026-11-12): what it wraps is NOT re-rendered while `frozen` - React keeps the last
+   output (and its DOM) as it was. The Review games list sits in one while it is kept hidden on another tab, so a list of 200 rows costs the other
+   tabs nothing per render, and stays frozen for the first frame back, so that frame is the kept DOM shown again rather than a render. */
+const GlistFreeze=memo(function GlistFreeze(p){return p.render();},(a,b)=>!!b.frozen);   // render, not children: a frozen list's 200 rows are not even built
 /* #367: Piece is memoised on its props, but it reads the piece SET from a module global, so switching sets left
    every piece already on screen showing the old set until something else re-rendered it (found by the picker
    gate: the preview kept Classic after Merida was tapped; the menu's own Piece style row had the same defect on
@@ -7889,7 +7893,27 @@ function AppMain(){
 
   const inReview=mode==='analyze'&&review!==null;
   const _glistOn=mode==='analyze'&&!inReview&&!analyzing;   // the screen the games list is drawn on (the import panel below)
-  useEffect(()=>{if(!_glistOn){setGRender(GLIST_FIRST);return;}if(gRender>=gPage)return;const t=setTimeout(()=>setGRender(gPage),16);return()=>clearTimeout(t);},[_glistOn,gRender,gPage]);   /* #553 SPD-06 */
+  /* #555 B2 SPD-06's second half (jobs/speed-check-regressions-2026-11-12, "stays mounted across a tab switch"): THE GAMES LIST IS KEPT WHILE
+     ANOTHER TAB IS UP. Leaving Review by the tab bar unmounted the list, so coming back mounted it again in two steps (40 rows, then the page a
+     tick later) - and #553 B1's place-keeping put #root back before paint onto a page only 40 rows tall, so a place past those rows was
+     clamped (measured at 375x761: left at 6033, back at 5058; at 4x CPU the first frame 97 ms after the tap had 40 rows, all 200 at 452 ms).
+     Now a TAB-BAR switch away from the list (glTab, set in the tab bar's _go) hides it (display:none, so it takes no space and no tap) and does
+     not unmount it. GlistFreeze keeps it from re-rendering from the leaving render on (so leaving costs no render of its rows) and for the
+     first frame back, so that frame shows the kept rows at the kept place; the list catches up with anything that changed meanwhile (a game
+     graded) a few frames later. Freezing at the leaving render is sound only for the tab bar: nothing the tab tap changes is drawn in the list,
+     and the list's full-screen sheets cover the tab bar, so none is open when it is tapped. Any other way out of the list (a review; a drill,
+     whose Practice all closes the Brilliant library in the same render - kept frozen, the next return would flash it; a lesson opened from
+     Home) unmounts it as before. */
+  /* no state is set on the way out or in before the first frame back has painted - a tab tap's effects run before paint, so each one would
+     be a whole extra render on the clock of the tap (measured: leaving went from 63-73 ms to 117-133 ms at 4x CPU with one) */
+  const [glTab,setGlTab]=useState(false);const [,setGlTick]=useState(0);const glFrozenRef=useRef(false);
+  const glKept=glTab&&mode!=='analyze';
+  if(glKept)glFrozenRef.current=true;   // hidden on another tab: frozen until the first frame back has painted
+  const glFrozen=!_glistOn||glFrozenRef.current;
+  useEffect(()=>{if(!_glistOn||!glFrozenRef.current)return;let t=null;const f=requestAnimationFrame(()=>{t=setTimeout(()=>{glFrozenRef.current=false;setGlTab(false);setGlTick(n=>n+1);},30);});
+    return()=>{cancelAnimationFrame(f);if(t)clearTimeout(t);};},[_glistOn]);
+  useEffect(()=>{if(mode==='analyze'&&glTab&&!_glistOn){glFrozenRef.current=false;setGlTab(false);}},[mode,glTab,_glistOn]);   // back by another way (a review): not kept
+  useEffect(()=>{if(!_glistOn){if(!glKept)setGRender(GLIST_FIRST);return;}if(gRender>=gPage)return;const t=setTimeout(()=>setGRender(gPage),16);return()=>clearTimeout(t);},[_glistOn,glKept,gRender,gPage]);   /* #553 SPD-06; #555 B2: a kept list keeps its steps */
   revNowRef.current=review;   /* #553: the open review, read by a deeper pass when it finishes */
   const inDemo=mode==='learn'&&learnPhase==='demo'&&learnLine.length>0;
   const demoSt=useMemo(()=>inDemo?demoState(learnLine,demoPly,learnFEN):null,[inDemo,learnLine,demoPly,learnFEN]);
@@ -14994,7 +15018,8 @@ function AppMain(){
       {/* #548 item (103): the CLASSIC review header that rendered here is retired with the layout. */}
 
       {/* ── Analyze: import panel (no review yet) ── */}
-      {mode==='analyze'&&!inReview&&!analyzing&&(
+      {/* #555 B2 SPD-06's second half: kept, hidden, while another tab is up (glKept); display:contents leaves the layout as it was */}
+      {(_glistOn||glKept)&&(<div data-ct="glist-keep" style={{display:_glistOn?'contents':'none'}}><GlistFreeze frozen={glFrozen} render={()=>(
         <div style={{width:_npG(boardPx+22),maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',gap:10,marginTop:6}}>
           {/* batch 13, jobs/review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18 (Q25 B with FB-02 and FB-05): the
               '‹ Back to your analysis' pill is the top row's back icon now (search _rvBk), and the 'Review any game, from anywhere' line is cut -
@@ -15745,7 +15770,7 @@ function AppMain(){
               {_shown.length===0&&_anyF&&(<div data-ct="glist-empty" style={{padding:'10px 2px',fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.66)',lineHeight:1.5}}>{_emptyTxt} <button data-ct="glist-empty-clear" onClick={_clearAll} style={{minHeight:44,padding:'0 11px',marginLeft:2,borderRadius:9,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.22)',color:'#fff',fontWeight:700,cursor:'pointer',fontSize:'clamp(13.5px,2.9vw,15px)',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>Clear filters</button></div>)}
               </div>);})()}
         </div>
-      )}
+      )}/></div>)}
 
       {/* ── Analyze: analyzing progress ── */}
       {mode==='analyze'&&analyzing&&anaFail&&(
@@ -17640,7 +17665,7 @@ function AppMain(){
         <button data-ct="rev-ready-open" onClick={()=>{setRevReady(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');}} style={{flex:'0 0 auto',minHeight:44,padding:'0 14px',borderRadius:10,background:'#2f8a5b',border:'none',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer'}}>Open</button>
         <button data-ct="rev-ready-close" aria-label="Close" onClick={()=>setRevReady(null)} style={{flex:'0 0 auto',width:44,height:44,borderRadius:10,background:'transparent',border:'none',color:'rgba(255,255,255,.8)',cursor:'pointer',display:'inline-flex',alignItems:'center',justifyContent:'center',padding:0}}><svg viewBox="0 0 24 24" width={18} height={18} aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none"/></svg></button>
       </div>)}
-      {!homeScreen&&!_hideTabs&&(()=>{/* #554 B3 item 48, AUD-R15: a drill is opened from Review and its back button says Review, so the tab bar lights Review while one is open (it lit Puzzles) */const _ta=mode==='learn'?'learn':mode==='puzzle'?(mistakeMode?'analyze':'puzzle'):mode==='analyze'?'analyze':mode==='play'?'play':'';const _go=(k)=>{setMenuOpen(false);setCoachOpen(false);if(k==='home'){setHomeScreen(true);return;}setHomeScreen(false);if(k==='learn'){setMode('learn');setOpenIdx(null);setLearnGroup(null);setLearnCat(null);}else if(k==='puzzle'){setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}else if(k==='analyze'){setMode('analyze');}else if(k==='play'){setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}};return lessonFocus?null:<_TabBar active={_ta} go={_go} side={sideRail||pageRail} sideRight={pageRail?0:pzRail?Math.max(0,_grpPad-1)/* the rail is 63 painted (62 + its 1px left border), so it starts one px further right than the 62 the group pad centres; flush, not over the column */:(tacRail?_tacPad:0)}/>;})()}
+      {!homeScreen&&!_hideTabs&&(()=>{/* #554 B3 item 48, AUD-R15: a drill is opened from Review and its back button says Review, so the tab bar lights Review while one is open (it lit Puzzles) */const _ta=mode==='learn'?'learn':mode==='puzzle'?(mistakeMode?'analyze':'puzzle'):mode==='analyze'?'analyze':mode==='play'?'play':'';const _go=(k)=>{setMenuOpen(false);setCoachOpen(false);if(_glistOn&&k!=='analyze'&&k!=='home')setGlTab(true);   /* #555 B2 SPD-06's second half: the list is kept across this switch */if(k==='home'){setHomeScreen(true);return;}setHomeScreen(false);if(k==='learn'){setMode('learn');setOpenIdx(null);setLearnGroup(null);setLearnCat(null);}else if(k==='puzzle'){setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}else if(k==='analyze'){setMode('analyze');}else if(k==='play'){setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}};return lessonFocus?null:<_TabBar active={_ta} go={_go} side={sideRail||pageRail} sideRight={pageRail?0:pzRail?Math.max(0,_grpPad-1)/* the rail is 63 painted (62 + its 1px left border), so it starts one px further right than the 62 the group pad centres; flush, not over the column */:(tacRail?_tacPad:0)}/>;})()}
       {/* #394 (kunal-lesson-footer-icons-small): THE BOXES WERE NEVER THE PROBLEM, THE GLYPHS WERE.
           Measured off his screenshot (1125x2436, 2.616 px/pt, so pt == CSS px): the five buttons are 50.5pt
           square, ABOVE the 44pt minimum and the same height as the pills above them - but the ink inside them

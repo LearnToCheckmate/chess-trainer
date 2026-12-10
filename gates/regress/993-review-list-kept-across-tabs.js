@@ -1,0 +1,74 @@
+'use strict';
+// INPUT SPACE: VISITS the Review list at kunal761 (375x761, insets 51/31), PLAYER view, his data's size (465 stored games under one account,
+//   gate 147's and gate 192's shape), scrolled deep (past the first 40 rows), then the Puzzles tab, then the Review tab again with the page's CPU
+//   throttled 4x through CDP for the two tab taps (leaving and coming back). NEVER VISITS: the other tabs as the one left to but Puzzles (Discover takes the same path: the
+//   tab bar's setMode; Play opens its New game sheet over the tab bar, so it is left by Home, not a tab), a sideways phone, a review opened and closed (gate 192 TC-R317's ground), the Home screen (it lies over the tab screens,
+//   so the list was never unmounted under it), a real phone's timing.
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; nothing here reads an engine number.
+// gates/regress/993-review-list-kept-across-tabs.js (placeholder number; the lead numbers it) - THE REVIEW GAMES LIST STAYS MOUNTED ACROSS A TAB
+// SWITCH, SO COMING BACK IS AT ONCE AND KEEPS ITS PLACE. TC-R555kl1..kl7.
+// WHY [#555 B2, jobs/speed-check-regressions-2026-11-12 SPD-06's second half: "the 200-row games list renders the first 30-50 rows and extends
+// on scroll or Show more, AND STAYS MOUNTED ACROSS A TAB SWITCH"; #553 B3 built the first half (GLIST_FIRST) and noted the second as not built].
+// Before it, leaving Review for another tab unmounted the list; coming back mounted it again in two steps (40 rows, then the page a tick
+// later), and #553 B1's place-keeping put #root back before paint - onto a page only 40 rows tall, so a place past those rows was clamped.
+//  TC-R555kl1 DENOMINATOR the list is up with 200 rows of 465, #root scrolled past the first 40 rows, and the Puzzles tab reached.
+//  TC-R555kl2 on Puzzles no game row is painted (the hidden list takes no space and no tap) and the Puzzles screen's own words are on screen.
+//  TC-R555kl3 the list is KEPT: on Puzzles its 200 rows are still in the document (hidden, not unmounted).
+//  TC-R555kl4 back on Review the list is where it was left: #root within 2px of its place in the first frame that paints games, and after.
+//  TC-R555kl5 at 4x CPU the first frame after the tap that paints games already has all 200 rows at the list's place, within BACK_MS (250)
+//             of the tap. MEASURED at 4x, frame times read before the frame's own reading: the kept list 127-136 ms (3 runs, bundle 957c83e83eb6);
+//             the tree before 81-153 ms for its first frame - 40 rows, at the clamped 5058 - and all 200 at 368-452 ms, never at the place.
+//             The kept list's catch-up render after that frame shows as one gap of about 120 ms between frames (the tree before: three of
+//             130-164 ms while it mounted).
+//  TC-R555kl6 the list still works when it comes back: the count reads 465 loaded, and a tap on Show more games draws more rows.
+//  TC-R555kl7 zero app errors.
+//  TC-R555kl8 leaving costs no more than it did: at 4x CPU the Puzzles roadmap paints with no game row within LEAVE_MS (150) of the tab tap.
+//             MEASURED: the kept list 65-73 ms (3 runs), the tree before 74-85 ms (2 runs). A first draft built the hidden list's rows on every
+//             render (memo skipped the reconciling, not the building) and set state in effects on the way out: 117-133 ms.
+const L=require('../lib');
+const LEAVE_MS=150,BACK_MS=250;
+const PGN='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2025.10.01"]\n[White "Kunal2023"]\n[Black "Opp"]\n[Result "1-0"]\n[TimeControl "180"]\n\n1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0';
+const games=[],stats={};const t0=1760000000000;
+for(let i=0;i<465;i++){const date=t0+i*3600000;games.push({src:'cc',acct:'kunal2023',pgn:PGN,white:'Kunal2023',black:'Opp',wr:'win',tc:'blitz',date});
+  stats['cc:'+date+':Kunal2023:Opp']={src:'review',bril:0,great:1,inacc:2,mist:1,blun:0,acc:80};}
+const STORE={ct_ccuser:'',ct_liuser:'',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':games},ct_gamestats:stats,ct_bril_reset_v1:'1',ct_pool:'3'};
+const rowsNow=()=>{const rs=[...document.querySelectorAll('[data-ct="game-row"]')];return {dom:rs.length,painted:rs.filter(e=>{const q=e.getBoundingClientRect();return q.width>0&&q.height>0;}).length,
+  st:Math.round(document.getElementById('root').scrollTop),sh:document.getElementById('root').scrollHeight,
+  cnt:([...document.querySelectorAll('span')].map(e=>(e.innerText||'').trim()).find(t=>/^\d+ (loaded|of \d+)$/.test(t))||null)};};
+L.run(async()=>{
+  const b=await L.launch({geo:'kunal761',dev:false,name:'g993',store:STORE});await b.open();
+  let ok=true,p0=null,place=0;
+  try{await b.tile('Review');for(let i=0;i<20;i++){await b.settle(500);const r=await b.page.evaluate(rowsNow);if(r.painted>=200)break;}await b.settle(1500);
+    // past the first 40 rows: the 45th row's top, so the place cannot be kept by a page only 40 rows tall
+    place=await b.page.evaluate(()=>{const rs=document.querySelectorAll('[data-ct="game-row"]');const R=document.getElementById('root');const e=rs[44];if(!e)return 0;
+      return Math.round(e.getBoundingClientRect().top+R.scrollTop-200);});
+    p0=await b.page.evaluate((p)=>{const r=document.getElementById('root');r.scrollTop=p;return Math.round(r.scrollTop);},place);await b.settle(800);
+    p0=await b.page.evaluate(()=>Math.round(document.getElementById('root').scrollTop));}catch(e){ok=false;L.note('open: '+String(e).slice(0,160));}
+  const r40=await b.page.evaluate(()=>{const rs=document.querySelectorAll('[data-ct="game-row"]');const R=document.getElementById('root');const e=rs[39];return e?Math.round(e.getBoundingClientRect().bottom+R.scrollTop):null;});
+  // every tab tap below is timed at 4x CPU: a capture-phase click listener stamps the tap, a rAF loop reads every frame for 3 s
+  const arm=()=>b.page.evaluate(()=>{window.__k=[];window.__kt=null;const h=()=>{document.removeEventListener('click',h,true);window.__kt=performance.now();
+      const f=()=>{const t=Math.round(performance.now()-window.__kt);const rs=document.querySelectorAll('[data-ct="game-row"]');   /* the frame's time is read FIRST: the reading below walks every row, which costs more with 200 kept rows than with none */let p=0;for(const e of rs){const q=e.getBoundingClientRect();if(q.height>0)p++;}const z=document.querySelector('[data-ct="pz-road"]');
+        window.__k.push({t,p,pz:!!z&&z.getBoundingClientRect().height>0,st:Math.round(document.getElementById('root').scrollTop)});if(performance.now()-window.__kt<3000)requestAnimationFrame(f);};requestAnimationFrame(f);};
+    document.addEventListener('click',h,true);});
+  let cdp=null;try{cdp=await b.page.context().newCDPSession(b.page);}catch(e){L.note('cdp: '+String(e).slice(0,120));}
+  const timed=async(name)=>{await arm();if(cdp)await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});try{await b.tab(name);await b.settle(3200);}finally{if(cdp)await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});}return await b.page.evaluate(()=>window.__k||[]);};
+  let onPlay=null,lv=[];try{lv=await timed('Puzzles');await b.settle(800);onPlay=await b.page.evaluate(()=>{const o=(()=>{const rs=[...document.querySelectorAll('[data-ct="game-row"]')];return {dom:rs.length,painted:rs.filter(e=>{const q=e.getBoundingClientRect();return q.width>0&&q.height>0;}).length};})();
+      const t=document.body.innerText;o.playText=/Start training|YOUR JOURNEY/.test(t);o.listText=/\d+ loaded|Your games|Paste a PGN/.test(t);return o;});}catch(e){ok=false;L.note('play: '+String(e).slice(0,160));}
+  L.say(ok&&p0!=null&&r40!=null&&p0>r40-761&&p0>2000&&!!onPlay,'TC-R555kl1 DENOMINATOR the list was up with its rows, #root scrolled to '+p0+' (the 40th row ends at '+r40+', so a 40-row page could not hold this place), and the Puzzles tab reached',{p0,place,r40,onPlay});
+  L.say(!!onPlay&&onPlay.painted===0&&onPlay.playText&&!onPlay.listText,'TC-R555kl2 on Puzzles no game row is painted ('+(onPlay&&onPlay.painted)+') and none of the list\'s words are on screen ('+(onPlay&&onPlay.listText)+'); Puzzles\' own words are ('+(onPlay&&onPlay.playText)+')',onPlay);
+  L.say(!!onPlay&&onPlay.dom>=200,'TC-R555kl3 the list is kept: on Puzzles its rows are still in the document, hidden ('+(onPlay&&onPlay.dom)+' rows; unmounted reads 0)',onPlay);
+  {const pz=lv.find(x=>x.pz&&x.p===0)||null;
+   L.say(!!pz&&pz.t<=LEAVE_MS,'TC-R555kl8 leaving costs no more than it did: at 4x CPU the Puzzles roadmap paints, with no game row, '+(pz?pz.t:'-')+' ms after the tap (bar '+LEAVE_MS+' ms; '+lv.length+' frames)',{pz,frames:lv.slice(0,8)});}
+  // the return
+  let fr=[];try{fr=await timed('Review');}catch(e){ok=false;L.note('return: '+String(e).slice(0,160));}
+  await b.settle(1000);
+  const back=await b.page.evaluate(rowsNow);
+  const first=fr.find(x=>x.p>0)||null,full=fr.find(x=>x.p>=200&&Math.abs(x.st-p0)<=2)||null;
+  L.say(!!first&&Math.abs(first.st-p0)<=2&&Math.abs(back.st-p0)<=2,'TC-R555kl4 back on Review the list is where it was left: '+p0+', the first frame with games at '+(first&&first.st)+' and settled at '+back.st,{first,back:back.st,p0});
+  L.say(!!first&&!!full&&full===first&&first.t<=BACK_MS,'TC-R555kl5 at 4x CPU the first frame painting games has all 200 rows at the place, '+(first?first.t:'-')+' ms after the tap ('+(first?first.p:'-')+' rows at '+(first?first.st:'-')+'; all 200 at the place at '+(full?full.t+' ms':'never')+'; '+fr.length+' frames)',{first,full,frames:fr.slice(0,12)});
+  let more=null;try{const n0=back.dom;await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="glist-more"]');if(e)e.scrollIntoView({block:'center'});});await b.settle(500);
+    await b.page.locator('[data-ct="glist-more"]').click({timeout:4000});await b.settle(2000);more={n0,n1:(await b.page.evaluate(rowsNow)).painted};}catch(e){L.note('more: '+String(e).slice(0,140));}
+  L.say(back.cnt==='465 loaded'&&!!more&&more.n1>more.n0,'TC-R555kl6 the list still works when it comes back: "'+back.cnt+'", and Show more games draws more rows ('+(more?more.n0+' -> '+more.n1:'no tap')+')',{cnt:back.cnt,more});
+  L.say(b.errs.length===0,'TC-R555kl7 zero app errors',b.errs.slice(0,3));
+  await b.close();
+},'993-review-list-kept-across-tabs');
