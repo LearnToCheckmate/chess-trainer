@@ -18,9 +18,9 @@
  ],
  "breaks": [
   {
-   "name": "the-lesson-close-glyph-shrinks-back",
-   "patch": "breaks/157-the-lesson-close-glyph-shrinks-back.diff",
-   "why": "the lesson bar's Close glyph drops back to the row's base size (1.0 em instead of 1.5), so it paints smaller than its neighbours - the job's 'too small, not consistent' defect",
+   "name": "the-lesson-more-glyph-shrinks",
+   "patch": "breaks/157-the-lesson-more-glyph-shrinks.diff",
+   "why": "the lesson bar's More glyph (the dots, LF_EM.dots) is drawn at 0.7 em instead of 1.06, so it paints smaller than its neighbours - the job's 'too small, not consistent' defect. (#555 B2: replaces the-lesson-close-glyph-shrinks-back, which read BLIND on 8285177f because Close left the demo bar for the lesson's top row at job 3 (b); the row gate 157 measures no longer draws it.)",
    "mustFailIn": [
     "kunal761",
     "320x568"
