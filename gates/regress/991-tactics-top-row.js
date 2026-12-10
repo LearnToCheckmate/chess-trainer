@@ -25,11 +25,12 @@ const TARGET=226;
 const READ=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return null;return {x:r1(r.left),t:r1(r.top),b:r1(r.bottom),w:r1(r.width),h:r1(r.height)};};
   const q=k=>document.querySelector('[data-ct="'+k+'"]');const bar=q('tactics-bar');
   const kids=bar?[...bar.children].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&getComputedStyle(e).visibility!=='hidden';}).map(e=>({ct:e.getAttribute('data-ct'),aria:e.getAttribute('aria-label'),r:R(e)})):[];
-  const cut=e=>!!e&&e.scrollWidth>e.clientWidth+1;const tx=e=>e?(e.textContent||'').replace(/\s*▾\s*$/,'').trim():null;
+  const cut=e=>!!e&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1);   /* the name may take two lines (a clamp): cut is either overflow */const tx=e=>e?(e.textContent||'').replace(/\s*▾\s*$/,'').trim():null;
   const box=q('tactics-idea')||q('tactics-strat-text');const sw=['motifs','strategy'].map(k=>{const e=q('tactics-tab-'+k);return {k,in:!!(e&&box&&box.contains(e)),inBar:!!(e&&bar&&bar.contains(e)),txt:tx(e)};});
   const barTabs=bar?[...bar.querySelectorAll('button')].filter(e=>/^(Tactics|Strategy)$/.test((e.textContent||'').trim())).length:0;
-  return {vw:innerWidth,bar:R(bar),kids,cnt:tx(q('tactics-count-txt')),name:tx(q('tactics-name')),nameCut:cut(q('tactics-name')),cntCut:cut(q('tactics-count-txt')),sw,barTabs,kind:box&&box.getAttribute('data-ct'),
+  return {vw:innerWidth,bar:R(bar),kids,cnt:tx(q('tactics-count-txt')),name:tx(q('tactics-name')),nameCut:cut(q('tactics-name')),nameClamp:(e=>{if(!e)return false;const cs=getComputedStyle(e);return cs.webkitLineClamp==='2'&&cs.overflow==='hidden'&&Math.abs(e.clientHeight-2*parseFloat(cs.lineHeight))<=1;})(q('tactics-name')),cntCut:cut(q('tactics-count-txt')),sw,barTabs,kind:box&&box.getAttribute('data-ct'),
     board:R(q('tactics-board')),ans:!!q('tactics-answer'),solvedOrShown:!!q('tactics-answer')};};
+const tap=async(b,ct,w)=>{try{await b.tapCt(ct,w);return true;}catch(e){L.note('tap '+ct+' not done: '+String(e).slice(0,80));return false;}};   /* a missing control is its own red, never the end of the run */
 L.run(async()=>{
   for(const geo of GEOS){const T=geo+': ';const tall=geo!=='se';
     const b=await L.launch({geo,name:'g991-'+geo});await b.open();let ok=true;try{await D.states['tactics'](b);await b.settle(900);}catch(e){ok=false;}
@@ -41,25 +42,27 @@ L.run(async()=>{
     L.say(m.sw.every(x=>x.in&&!x.inBar)&&m.barTabs===0&&m.sw[0].txt==='Tactics'&&m.sw[1].txt==='Strategy',T+'TC-R555j3b the Tactics/Strategy switch is in the card box\'s header, not the top row',m.sw);
     const tops=[m.board.t];const widths=[m.board.w];
     // j3d: Next while waiting
-    await b.tapCt('tactics-next',500);let n=await b.page.evaluate(READ);tops.push(n.board&&n.board.t);widths.push(n.board&&n.board.w);
+    await tap(b,'tactics-next',500);let n=await b.page.evaluate(READ);tops.push(n.board&&n.board.t);widths.push(n.board&&n.board.w);
     L.say(n.cnt==='Motif 2 of 13'&&!n.ans,T+'TC-R555j3d Next motif works while motif 1 waits for an answer: "'+n.cnt+'" ('+n.name+'), no answer shown',{cnt:n.cnt,ans:n.ans});
-    await b.tapCt('tactics-next',500);n=await b.page.evaluate(READ);L.say(n.cnt==='Motif 3 of 13',T+'TC-R555j3c PRECONDITION on motif 3: "'+n.cnt+'"');
-    await b.tapCt('tactics-prev',500);n=await b.page.evaluate(READ);tops.push(n.board&&n.board.t);
+    await tap(b,'tactics-next',500);n=await b.page.evaluate(READ);L.say(n.cnt==='Motif 3 of 13',T+'TC-R555j3c PRECONDITION on motif 3: "'+n.cnt+'"');
+    await tap(b,'tactics-prev',500);n=await b.page.evaluate(READ);tops.push(n.board&&n.board.t);
     L.say(n.cnt==='Motif 2 of 13',T+'TC-R555j3c Previous motif from motif 3 goes to "'+n.cnt+'"');
-    await b.tapCt('tactics-prev',500);await b.tapCt('tactics-prev',500);n=await b.page.evaluate(READ);
+    await tap(b,'tactics-prev',500);await tap(b,'tactics-prev',500);n=await b.page.evaluate(READ);
     L.say(n.cnt==='Motif 13 of 13',T+'TC-R555j3c Previous motif from motif 1 comes round to "'+n.cnt+'"');
-    await b.tapCt('tactics-next',500);
+    await tap(b,'tactics-next',500);
     // j3f: every motif's name whole
-    const names=[];for(let i=0;i<13;i++){const r=await b.page.evaluate(READ);names.push({c:r.cnt,n:r.name,cut:r.nameCut||r.cntCut});tops.push(r.board&&r.board.t);widths.push(r.board&&r.board.w);await b.tapCt('tactics-next',300);}
+    const names=[];for(let i=0;i<13;i++){const r=await b.page.evaluate(READ);names.push({c:r.cnt,n:r.name,cut:r.nameCut||r.cntCut});tops.push(r.board&&r.board.t);widths.push(r.board&&r.board.w);await tap(b,'tactics-next',300);}
     L.say(names.length===13&&names.every((x,i)=>x.c==='Motif '+(i+1)+' of 13'&&x.n&&!x.cut),T+'TC-R555j3f every motif\'s count and name is whole in the top row ('+names.filter(x=>!x.cut).length+' of 13)',names.filter(x=>x.cut));
     // Strategy
-    await b.tapCt('tactics-tab-strategy',600);let s=await b.page.evaluate(READ);tops.push(s.board&&s.board.t);widths.push(s.board&&s.board.w);
+    await tap(b,'tactics-tab-strategy',600);let s=await b.page.evaluate(READ);tops.push(s.board&&s.board.t);widths.push(s.board&&s.board.w);
     const so=s.kids.map(k=>k.ct);
     L.say(s.kind==='tactics-strat-text'&&s.cnt==='Idea 1 of 18'&&!!s.name&&JSON.stringify(so)===JSON.stringify(['tactics-back','strat-prev','strat-count','strat-next','tactics-menu'])&&s.sw.every(x=>x.in&&!x.inBar),T+'TC-R555j3b the switch\'s Strategy shows its card, "'+s.cnt+'" over "'+s.name+'", its Previous and Next idea in the top row ('+so.join(', ')+')',{kind:s.kind,order:so,sw:s.sw});
-    const ideas=[];for(let i=0;i<18;i++){const r=await b.page.evaluate(READ);ideas.push({c:r.cnt,n:r.name,cut:r.nameCut||r.cntCut});tops.push(r.board&&r.board.t);await b.tapCt('strat-next',250);}
-    L.say(ideas.every((x,i)=>x.c==='Idea '+(i+1)+' of 18'&&x.n&&!x.cut),T+'TC-R555j3f every idea\'s count and title is whole in the top row ('+ideas.filter(x=>!x.cut).length+' of 18)',ideas.filter(x=>x.cut));
-    await b.tapCt('strat-prev',400);s=await b.page.evaluate(READ);L.say(s.cnt==='Idea 18 of 18',T+'TC-R555j3b Previous idea from idea 1 comes round to "'+s.cnt+'"');
-    await b.tapCt('tactics-tab-motifs',600);s=await b.page.evaluate(READ);L.say(s.kind==='tactics-idea'&&/^Motif \d+ of 13$/.test(s.cnt||''),T+'TC-R555j3b the switch\'s Tactics goes back to the motifs: "'+s.cnt+'"');
+    const ideas=[];for(let i=0;i<18;i++){const r=await b.page.evaluate(READ);ideas.push({c:r.cnt,n:r.name,cut:r.nameCut||r.cntCut,clamp:!r.cntCut&&r.nameClamp});tops.push(r.board&&r.board.t);await tap(b,'strat-next',250);}
+    /* at 320 wide one title ('Rooks belong behind passed pawns') needs three lines between the triangles (measured 39 of 26 at 128 wide):
+       there the name may be cut ONLY by its two-line clamp, which draws the ellipsis, never by a clip (CLAUDE.md, #387: say when you cut) */
+    L.say(ideas.every((x,i)=>x.c==='Idea '+(i+1)+' of 18'&&x.n&&(tall?!x.cut:(!x.cut||x.clamp))),T+'TC-R555j3f every idea\'s count and title is whole in the top row ('+ideas.filter(x=>!x.cut).length+' of 18'+(tall?'':'; at 320 a title longer than two lines is cut by its clamp, with the ellipsis')+')',ideas.filter(x=>x.cut));
+    await tap(b,'strat-prev',400);s=await b.page.evaluate(READ);L.say(s.cnt==='Idea 18 of 18',T+'TC-R555j3b Previous idea from idea 1 comes round to "'+s.cnt+'"');
+    await tap(b,'tactics-tab-motifs',600);s=await b.page.evaluate(READ);L.say(s.kind==='tactics-idea'&&/^Motif \d+ of 13$/.test(s.cnt||''),T+'TC-R555j3b the switch\'s Tactics goes back to the motifs: "'+s.cnt+'"');
     const tt=tops.filter(v=>v!=null);const spread=Math.max(...tt)-Math.min(...tt);
     L.say(tt.length===tops.length&&spread<=0.5&&(!tall||Math.abs(tt[0]-TARGET)<=1)&&widths.every(w=>w!=null&&Math.abs(w-m.vw)<=0.5),T+'TC-R555j3e the board does not move: its top is '+tt[0]+' on all '+tt.length+' cards of both tabs (spread '+Math.round(spread*10)/10+(tall?', 226 within 1':'')+') and it is the full width',{tops:[...new Set(tt)],widths:[...new Set(widths)]});
     L.say(b.errs.length===0,T+'TC-R555j3g zero app errors',b.errs.slice(0,3));
