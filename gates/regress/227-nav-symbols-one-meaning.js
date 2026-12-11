@@ -93,7 +93,11 @@ const STATES=[
   ['lesson-complete',b=>D.states['practice-complete-closed'](b)/* #555 AUD-L12: the finish card closed */,['item']],
   ['review-moves',b=>R.states['moves-ply10'](b),['move']],
   ['review-sheet',sheet,['move','play'],['kunal761']],
-  ['review-desk',b=>R.states['moves-ply10'](b),['move','play'],['desk']],
+  /* #555 B2x: SINCE 41bf1d52 (his q30 A) a sideways Game review's row is First, Previous move, Next move, Last, and Auto-play lives in the ... sheet's
+     First/Play/Last row, as upright - the 1280x800 desk is that sideways row, so 'play' is read where it now is, in the sheet (review-desk-sheet),
+     and the row itself keeps its move arrows (review-desk). On main's 6fb0fcd83928 the row still carried Auto-play. */
+  ['review-desk',b=>R.states['moves-ply10'](b),['move'],['desk']],
+  ['review-desk-sheet',sheet,['move','play'],['desk']],
 ];
 const GEO={kunal761:'kunal761',se:'se',desk:{w:1280,h:800,safe:''}};
 const ONLY=(process.env.CT_G227_ONLY||'').split(',').filter(Boolean);
