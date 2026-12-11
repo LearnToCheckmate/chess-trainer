@@ -166,7 +166,11 @@ async function screens(geo,skin,sstore,pro){
     L.say(!!r&&r.sans.length===3&&new Set(r.sans).size===3&&r.sans.every(s=>legalSans(g).includes(s)),T+'i ITALIAN: three different legal moves for Black sit in the best-moves row ('+(r&&r.slots.map(x=>x.text).join(' | '))+')',r&&r.slots);
     L.say(!!r&&r.head==='BEST'&&r.vis==='visible',T+'i ITALIAN: the row is headed BEST',r&&{head:r.head,vis:r.vis});
     if(r&&r.sheet)L.say(r.y>=-0.5&&r.y+r.h<=b.geo.h+0.5&&r.x>=-0.5&&r.right<=r.vw+0.5,T+'i ITALIAN: with Moves tapped it heads the sheet, inside the screen (row '+r.x+'..'+r.right+' at y '+r.y+')',{y:r.y,h:r.h,x:r.x,right:r.right});
-    else L.say(!!r&&!!B0&&r.y>=B0.y+B0.w-0.5&&r.x>=-0.5&&r.right<=r.vw+0.5,T+'i ITALIAN: it is under the board (row top '+(r&&r.y)+', board bottom '+(B0&&(B0.y+B0.w))+') and inside the screen',r&&{y:r.y,x:r.x,right:r.right});
+    /* #555 B2x: SINCE abc6356e (the one board height for Play, his q18 pick; gate 344's f: 'Play - the moves box above the top bar') a tall
+       phone draws the moves box, and with it this BEST row, in the room ABOVE the board, so at kunal761 the row sits at 52 over a board at
+       226..601 and 'under the board' went red on a row that is where his pick puts it. What the line protects is unchanged: the row is clear of
+       the board (wholly under it, or wholly above its top) and inside the screen. */
+    else L.say(!!r&&!!B0&&(r.y>=B0.y+B0.w-0.5||r.y+r.h<=B0.y+0.5)&&r.x>=-0.5&&r.right<=r.vw+0.5&&r.y>=-0.5&&r.y+r.h<=b.geo.h+0.5,T+'i ITALIAN: it is clear of the board - under it, or in the room above it (row '+(r&&r.y)+'..'+(r&&Math.round((r.y+r.h)*10)/10)+', board '+(B0&&B0.y)+'..'+(B0&&(B0.y+B0.w))+') - and inside the screen',r&&{y:r.y,h:r.h,x:r.x,right:r.right});
     L.say(!!r&&r.slots.every(x=>!x.cut&&/^[+-]?\d+\.\d$|^-?M\d+$|^-?#$/.test(x.ev)),T+'i ITALIAN: each move carries a score and none is cut ('+(r&&r.slots.map(x=>x.ev+' in '+x.w).join(', '))+')',r&&r.slots);
     L.say(!!plain&&!!B0&&Math.abs(B0.w-plain.w)<0.6,T+'n ITALIAN: the board is the size of an ordinary game\'s on this phone ('+(B0&&B0.w)+' against '+(plain&&plain.w)+') - the row costs it nothing',{scan:B0,plain});
     stage='ITALIAN his move and the reply';
