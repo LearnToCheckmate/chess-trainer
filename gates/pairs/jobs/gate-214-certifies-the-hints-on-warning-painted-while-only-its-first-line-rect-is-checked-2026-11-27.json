@@ -12,7 +12,7 @@
   {
    "name": "prompt-unclamped",
    "patch": "breaks/g214-prompt-unclamped.diff",
-   "why": "the lesson prompt line loses its line clamp: the hints-on warning wraps to three lines of which only the first is inside the note box, and no ellipsis shows - the first line alone is painted, which is all the old check read",
+   "why": "the lesson prompt line loses its line clamp: the hints-on warning wraps to three lines of which only the first is inside the note box, and no ellipsis shows - the first line alone is painted, which is all the old check read RE-CUT at #555 B2 wrap-up (seat B2): since his q1 answer (the text box six lines in every phase, the noteL effect) the practice box at kunal761 and 320x568 has room for the whole unclamped warning (2 of 2 rects inside, read BLIND on 2d9ac21f) - the box's height, not the clamp, kept it in. The break now also holds the practice box at its old three lines (noteL pinned to 3 when learnPhase is practice), the box this break was cut against; that pin ALONE is 13/0 at all three geometries (trial 42f3800ae505), so the clamp is still what is under test.",
    "mustFailIn": ["kunal761", "se 320x568"]
   },
   {
