@@ -12,7 +12,7 @@
  ],
  "breaks": [
   {"name": "held-on-the-first-shrink", "patch": "breaks/555-b2-rb-held-on-the-first-shrink.diff",
-   "why": "the fit loop holds a shrink from the first time again, so the transient on a ply change at text x2 keeps the board at 326 with a 42 plain band under the cards", "mustFailIn": ["kunal761-x2"]},
+   "why": "the fit loop holds a shrink from the first time again, so the transient on a ply change at text x2 keeps the board at 326 with a 42 plain band under the cards. RE-CUT at #555 B2 wrap-up (seat B2): read BLIND at kunal761-x2 on 2d9ac21f because the transient itself is gone - bisected on trials of this break: red at 09517ea1 and 6ebe11f4, green from 41bf1d52 (his q32 B: the tab labels zoomed down to 16 at a larger text), and with that zoom disabled the break is red again at the head (trial 58f89222212e, TC-R555rb2 1 FAIL) while the zoom disabled ALONE is 5/0 (68db160e6a2b). So the hold is no longer exercised; the break now also turns the label zoom off (the tab labels grow with the text as before q32 B), which restores the transient the hold must survive. The hold is still the thing under test.", "mustFailIn": ["kunal761-x2"]},
   {"name": "review-never-grows-back", "patch": "breaks/555-b2-rb-review-never-grows-back.diff",
    "why": "Review's board never grows back from a trim (no snap to trim 0, no growth step), so any shrink is for good", "mustFailIn": ["kunal761-x2"]}
  ],
