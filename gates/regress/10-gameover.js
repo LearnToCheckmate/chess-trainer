@@ -50,7 +50,13 @@ L.run(async()=>{
       // deliberate change, never re-pin it to whatever a build produces.
       // #550 the player's route: Pass & Play at 375x679 folds 'vs Human' into the top row (BSA-P-36, gate 13's pp pin), so the board sits at
       // 103.7, not the dev card's 100 - measured on 77ffccc15668 mid-game and at mate. The width is the same 375.
-      const WANT_TOP={kunal:103.7,'390':128};   // #548 item (92): 78 -> 102 and 103 -> 128, measured (see WANT); #550: 102 -> 100 at 375x679, measured (see WANT)
+      // #555 RE-KEYED TO THE ONE BOARD HEIGHT [jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09; his q18, docs/run-answers
+      // build__1796689671409-q18-answer: "every board starts 226 points from the top of the screen ... the board is always as big as it can be ...
+      // outranks the height"; gate 344 is that job's gate]: the Pass & Play board now starts at 226 at 390x844 (was 128), and at 375x679, where
+      // the full-width board cannot also start at 226 and keep its row on the screen, at 191.5 (was 103.7) - MEASURED mid-game and at mate on
+      // the #555 bundle c8766586b794, against 103.7 and 128 on a trial of a33b4ddf's chess.jsx (73eff6f2a05f, the tree before that job).
+      // Still a pin, not only 'top unchanged': a board at the wrong height for the whole game reddens here.
+      const WANT_TOP={kunal:191.5,'390':226};   // #548 item (92): 78 -> 102 and 103 -> 128, measured (see WANT); #550: 102 -> 100 at 375x679, measured (see WANT); #555 one height: 103.7 -> 191.5 and 128 -> 226, measured (above)
       if(WANT_TOP[geo]!=null)L.say(Math.abs(end.board.top-WANT_TOP[geo])<0.6,geo+': the board at game over sits at top '+WANT_TOP[geo]+', the measured position for this geometry - not merely where it was a moment ago',{measured:end.board.top,want:WANT_TOP[geo]});
     }
     L.say(end.over.over<=0,geo+': nothing scrolls at game over',end.over);
@@ -60,7 +66,8 @@ L.run(async()=>{
     // 48 and 53.7 tall against 52 and 46, so its board sits at 375@103.7. At 390x844 and kunal761 the two routes read the same (390@128,
     // 375@120.5). 'demo' is set only by the dev gallery (setOpponent('demo'), one call), so no player sees the card's layout and the pin is
     // the one a player gets. The cause is asserted here, so a board that moves for any other reason does not pass as this one.
-    if(L.geoIs(geo,375,679))L.say(/vs Human/.test(chrome||''),geo+': the top row names the opponent ("vs Human"), which is the Pass & Play fold that puts this board at 103.7 rather than the dev card\'s 100 ('+chrome+')',{chrome});
+    // #555: the 103.7 above is history - the one board height (WANT_TOP) puts this board at 191.5 at 375x679; the fold is still asserted, as the route.
+    if(L.geoIs(geo,375,679))L.say(/vs Human/.test(chrome||''),geo+': the top row names the opponent ("vs Human"), the Pass & Play fold (BSA-P-36) this game is played in, not the dev card\'s \'demo\' layout ('+chrome+')',{chrome});
     L.say(row.includes('Review')&&row.includes('Rematch')&&!row.includes('Resign'),geo+': row reads Review · Rematch, no Resign',row.join(' | '));
     L.say(b.errs.length===0,geo+': zero app errors',b.errs.slice(0,3));
     await b.close();
