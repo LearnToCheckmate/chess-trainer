@@ -59,10 +59,12 @@ L.run(async()=>{
     L.say(b.errs.length===0,tag+': TC-R217 Discover zero app errors',b.errs.slice(0,3));await b.close();}
   // DSK-08: the lists without a board (Openings, the Puzzles roadmap) are the same 660 column on a computer window, centred; read as the widest
   // list button above the tab bar.
+  // #555 B2x: since 5d73f82a (job 15, L08) the Openings list opens grouped - its rows are section headers drawn as div role="button"
+  // (lib-sec, 351 wide at kunal761), not <button>s, so the read found only the 44px Back and read 44 wide; it now reads both kinds of button.
   for(const sz of [[1920,970],['kunal761']]){
     const geo=typeof sz[0]==='string'?sz[0]:{w:sz[0],h:sz[1],safe:'',label:sz[0]+'x'+sz[1]};const tag=geo.label||geo;
     const b=await L.launch({geo:L.geoKey(geo),name:'lists141'});await b.open();
-    const widest=()=>b.page.evaluate(()=>{let w=0,l=0,r=0;for(const d of document.getElementById('root').querySelectorAll('button')){const q=d.getBoundingClientRect();if(q.top>innerHeight-80||q.height<=40)continue;if(q.width>w&&q.width<innerWidth-2){w=q.width;l=q.left;r=q.right;}}return {w:Math.round(w),c:Math.round((l+r)/2),vw:innerWidth};});
+    const widest=()=>b.page.evaluate(()=>{let w=0,l=0,r=0;for(const d of document.getElementById('root').querySelectorAll('button,[role="button"]')){const q=d.getBoundingClientRect();if(q.top>innerHeight-80||q.height<=40)continue;if(q.width>w&&q.width<innerWidth-2){w=q.width;l=q.left;r=q.right;}}return {w:Math.round(w),c:Math.round((l+r)/2),vw:innerWidth};});
     let ok=true,op=null,rm=null;try{await b.tile('Discover');await b.settle(800);await b.tapText(/^Openings$/,{wait:900});op=await widest();await b.tile('Puzzles');await b.settle(900);rm=await widest();}catch(e){ok=false;}
     L.say(ok&&!!op&&!!rm&&op.w>0&&rm.w>0,tag+': TC-R217 PRECONDITION the Openings list and the Puzzles roadmap opened, their rows read',{op,rm});
     if(!isPhone(geo))for(const [n,x] of [['Openings',op],['Puzzles roadmap',rm]])L.say(!!x&&x.w<=662&&Math.abs(x.c-x.vw/2)<=12,tag+': TC-R217g the '+n+' rows sit in the centred 660 column ('+(x&&x.w)+' wide, centre '+(x&&x.c)+')',x);
