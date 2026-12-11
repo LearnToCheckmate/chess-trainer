@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH: the screen half launches with ct_pool '3'; the single-worker path and the engineFail 'pool'|'all'|'review' fallbacks are not visited. Its assertions read the Ask why sheet and the askWhy function, not an engine number, so they do not depend on the branch.
 // gates/regress/348-review-ask-why.js - REVIEW'S ASK WHY: A BUTTON OPENS A SHEET WITH A QUESTION BOX AND THIS GAME'S EARLIER QUESTIONS AND
 // ANSWERS; THE askWhy FUNCTION CHECKS, LIMITS AND ASKS. TC-R555aw1..aw9.
 //

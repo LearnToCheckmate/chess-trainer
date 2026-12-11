@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH: the on-screen half launches with ct_pool '3' (the pooled path); the single-worker path and the engineFail 'pool'|'all'|'review' fallbacks are not visited. The card's lines come from that review, so the on-screen assertions depend on it; the node half reads recorded facts and does not.
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
 //   VISITS: the drill cards of the kunal-40 corpus in node against its recorded engine facts (kunal-40-facts.json), and the real review's
 //   14.Nd4 card on screen at kunal761, pool 3.

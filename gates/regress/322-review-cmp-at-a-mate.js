@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH: every launch passes ct_pool '3', so only the pooled review path runs; the single-worker path and the engineFail 'pool'|'all'|'review' fallbacks are not visited. The strip's values come from that pooled review, so its assertions DO depend on the engine branch.
 // gates/regress/322-review-cmp-at-a-mate.js - THE COMPARISON STRIP (rev-cmp) AT A FORCED MATE: THE SECOND LINE PRINTS ITS OWN VALUE, NOT
 // ARITHMETIC ON THE CLAMPED 99. TC-R09e (US-R37 clause (3), the render site TC-R09d reads and could never exercise).
 //

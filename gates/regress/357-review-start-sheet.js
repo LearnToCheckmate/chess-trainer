@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH: every launch passes ct_pool '1', the single-worker path; the pooled path and the engineFail 'pool'|'all'|'review' fallbacks are not visited here. The server seams are stand-ins and the assertions read the start sheet and the waiting screen, not an engine number, so they do not depend on the branch.
 // gates/regress/357-review-start-sheet.js - THE REVIEW START SHEET: REVIEW HERE OR ON THE SERVER (PRO); A SERVER REVIEW'S WAITING SCREEN SAYS THE
 // APP CAN BE CLOSED, ITS STOP STOPS THE SERVER JOB, AND ITS RESULT OPENS AS THE APP'S OWN REVIEW; A QUICK REVIEW HAS NO SHEET (q34 B). TC-R555ss0..ss12.
 //

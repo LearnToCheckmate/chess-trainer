@@ -1,4 +1,5 @@
 'use strict';
+// THE ENGINE BRANCH: every launch passes ct_pool '3'; the single-worker path and the engineFail 'pool'|'all'|'review' fallbacks are not visited. Its assertions read board geometry only, not any engine number, so they do not depend on the branch.
 // gates/regress/344-board-at-one-height.js (placeholder number; the lead numbers it)
 // TC-R555bh (jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09; his pick, docs/run-answers
 // build__1796689671409-q18-answer, 3:21pm EST Wed 9 Dec 2026: "every board starts 226 points from the top of the screen ... the board is
