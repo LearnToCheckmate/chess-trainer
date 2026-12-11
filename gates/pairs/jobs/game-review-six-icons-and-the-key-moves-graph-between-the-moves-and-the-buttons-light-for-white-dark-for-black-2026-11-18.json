@@ -32,7 +32,7 @@
   {
    "name": "the-graph-only-at-the-start",
    "patch": "breaks/291-the-graph-only-at-the-start.diff",
-   "why": "the graph gives way under 40px again, so it is gone under every explanation",
+   "why": "RE-CUT at #555 B2 wrap-up (seat B2): the graph does not slim down - it gives way wherever it lacks its full height (GRAPH_SLIM_MIN 92, the 84 drawing plus its 8), so on his phone it is gone. WAS: the graph gives way under 40px again, so it is gone under every explanation - BLIND at kunal761 on 2d9ac21f, because since the one board height (79196298) the explanation is in the grade sheet and the graph is drawn in the slot above the board at 226, whose room at kunal761 is 51.5 at every ply: never under 40, so a 40 bound could not reach it. The same constant, re-cut to the room the slim graph now actually has (drawn 43.5 of its 84 there); TC-R532c/d/e red at kunal761 on trial 2075e0b13a8f.",
    "mustFailIn": ["kunal761"]
   }
  ],
