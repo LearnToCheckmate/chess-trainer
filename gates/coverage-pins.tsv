@@ -71,7 +71,7 @@
 167-pro-owner-grant	-	-	#554	recorded from #554
 168-brilliant-famous-games	kunal761,se	store=ct_bril_lib+ct_bril_reset_v1+ct_mybrilliancies+ct_pool,store=ct_bril_reset_v1+ct_mybrilliancies+ct_pool	#554	recorded from #554
 169-review-sentences-name-moves	kunal761,se	store=ct_acctgames+ct_accts+ct_bril_reset_v1+ct_pool,store=ct_pool	#554	recorded from #554
-17-drill-grade-arithmetic	-	-	#554	recorded from #554
+17-drill-grade-arithmetic	-	-	#554	retired: at #555 by f0086459 (gatemanifest.sh retire, jobs/delete-the-drills-dead-local-quick-grade-path-and-gate-17s-drill-grade-arithmetic-2026-12-01) - every assertion read the deleted drill grader; no section in a log after it
 170-coach-mode	kunal761,se	store=ct_coachgames+ct_pool,store=ct_pool	#554	recorded from #554
 171-signin-home-screen	kunal761,se,w820h1180	default	#554	recorded from #554
 172-icon-rows-one-style	kunal761,se	default,pro+store=ct_mymistakes+ct_pool+ct_skin,pro+store=ct_skin,store=ct_mymistakes+ct_pool	#554	recorded from #554

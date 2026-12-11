@@ -4,6 +4,7 @@
 # A gate leaves only in a commit that deletes its row AND lowers the door:control-floor pin in gates/harness-case-counts.tsv.
 # Seeded #550 test-system helper A from the audit at 2994c8f (log 549-all.log accepted): every gate it read COVERED or PARTIAL.
 # gate	verdict when seeded
+# LEFT: 17-drill-grade-arithmetic at #555 (B2x wrap-up) - retired by f0086459 (gatemanifest.sh retire; jobs/delete-the-drills-dead-local-quick-grade-path-and-gate-17s-drill-grade-arithmetic-2026-12-01: the grader it read is deleted), so the audit has no such gate; door:control-floor 157 -> 156 in the same diff
 19-review-grade-counts	PARTIAL at 2994c8f
 20-review	PARTIAL at 2994c8f
 46-play	PARTIAL at 2994c8f
@@ -13,7 +14,6 @@
 14-uat-review-card	COVERED at 2994c8f
 15-gallery-playall	COVERED at 2994c8f
 16-cpu-result-line	COVERED at 2994c8f
-17-drill-grade-arithmetic	COVERED at 2994c8f
 21-review-brilliant	COVERED at 2994c8f
 22-engline-recovery	COVERED at 2994c8f
 24-opponent-handshake	COVERED at 2994c8f
