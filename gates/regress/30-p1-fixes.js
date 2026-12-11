@@ -17,6 +17,12 @@ L.run(async()=>{
     // A-04
     const hm=await b.rect('[data-ct="home-menu"]');
     L.say(!!hm&&hm.w>=40&&hm.h>=40,geo+': A-04 Home has a ☰ button of at least 40px',hm);
+    // #555 B2x: HOME CARRIES ITS OWN 'Look and feel' BUTTON since 32f9d4a7 (job 15, AUD-H06: home-look's label went from 'Colors & pieces' to
+    // 'Look and feel'), so the word count below reads Home's button with the menu shut and the close line went red (2 -> 1) on a menu that
+    // closed (measured on c8766586b794: the one leaf left is home-look in home-footrow at 80,600). The count is now taken against a BASELINE read
+    // before the menu opens - still by words, not by any hook, so a renamed menu-sheet that stays up still reddens it (see the CONTROL-RECORDs).
+    const mWords=()=>b.page.evaluate(()=>[...document.querySelectorAll('button,div')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0&&/^Look and feel/.test((x.innerText||'').trim())&&!x.querySelector('button,div');}).length);
+    const wBase=await mWords();
     await b.tapCt('home-menu',500);const sheet=await b.rect('[data-ct="menu-sheet"]');
     L.say(!!sheet,geo+': A-04 the ☰ on Home opens the menu sheet');
     // A-16 (the sheet from Home is the same sheet; measure it here and again from Discover)
@@ -30,9 +36,8 @@ L.run(async()=>{
     L.say(links.length===4&&links.every(h=>h>=40),geo+': A-11 the four footer links are at least 40px tall',links);
     // #550 #432 sweep (lead): the sheet is also counted by its WORDS - a painted 'Look and feel' row, which only the menu sheet carries - so the
     // absence line below does not read only the hook (a build that renamed menu-sheet and left the sheet up would pass a hook-only read)
-    const mWords=()=>b.page.evaluate(()=>[...document.querySelectorAll('button,div')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0&&/^Look and feel/.test((x.innerText||'').trim())&&!x.querySelector('button,div');}).length);
-    const w0=await mWords();L.say(w0>0,geo+': PRECONDITION the open menu shows its Look and feel row ('+w0+')',w0);
-    await b.page.mouse.click(4,4);await b.settle(300);const w1=await mWords();L.say(!(await b.rect('[data-ct="menu-sheet"]'))&&w1===0,geo+': the menu closes on a backdrop tap (by hook, and by its words: '+w0+' -> '+w1+')',{w0,w1});
+    const w0=await mWords();L.say(w0>wBase,geo+': PRECONDITION the open menu shows its Look and feel row ('+wBase+' with the menu shut -> '+w0+' open)',{wBase,w0});
+    await b.page.mouse.click(4,4);await b.settle(300);const w1=await mWords();L.say(!(await b.rect('[data-ct="menu-sheet"]'))&&w1===wBase,geo+': the menu closes on a backdrop tap (by hook, and by its words: '+w0+' -> '+w1+', '+wBase+' with the menu shut)',{wBase,w0,w1});
     // #550 jobs/build-menu-one-screen: the five piece chips live on the Look and feel screen only (one home), so A-11 reads them there
     await b.tapCt('home-menu',500);await b.tapCt('menu-look',700);
     const chips=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="look"] button[data-ct^="look-pc-"]')].map(x=>Math.round(x.getBoundingClientRect().height)));
