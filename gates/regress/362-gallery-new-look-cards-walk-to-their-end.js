@@ -76,7 +76,7 @@ const CARDS=[
   {id:'DSX-7',w:/^End of card$/,end:true},
  ]},
  {id:'KEV',steps:[
-  {id:'KEV-1',w:/^Your game against Kevitsch opens from your list and is analysed$/,chk:`(()=>{const r=document.getElementById('root');return !!window.__ctReview||/Kevitsch/.test((r&&r.innerText)||'');})()`},
+  {id:'KEV-1',w:/^Your game against Kevitsch opens from your list and is analyzed$/,chk:`(()=>{const r=document.getElementById('root');return !!window.__ctReview||/Kevitsch/.test((r&&r.innerText)||'');})()`},
   {id:'KEV-2',w:/^The summary: both players' grade rows and accuracies, beside chess\.com's 58\.8 and 47\.5$/,chk:`(()=>{const s=document.querySelector('[data-ct="rev-summary"]');return !!s&&/Kevitsch/.test(s.innerText||'');})()`},
   {id:'KEV-3',w:/^End of card$/,end:true},
  ]},
