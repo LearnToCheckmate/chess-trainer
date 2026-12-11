@@ -1,9 +1,10 @@
 {
  "job": "lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18",
- "about": "#555 B2, his q15 answer (docs/run-answers build__1796689671409-q15-answer): on the Puzzles screen the board and its five-button row move down together, the room goes above the board under the goal card, and a band of about 70 stays at the foot. Graded by gate 77's q15 lines (TC-S04, puzzles train / train-solved / train-fail / train-hint at 375x761 real), run with CT_G77_ONLY on those four states. NOT COVERED: other phones (the q15 lines are asserted at 375x761 real only).",
+ "about": "#555 B2, his q15 answer (docs/run-answers build__1796689671409-q15-answer): on the Puzzles screen the board and its five-button row move down together, the room goes above the board under the goal card, and a band of about 70 stays at the foot. Graded by gate 77's q15 lines (TC-S04, puzzles train / train-solved / train-fail / train-hint at 375x761 real), run with CT_G77_ONLY on those four states. The checks take the ': one height - ' lines too [#555 B2 wrap-up]: the one board height's re-key of gate 77 (b3d5ea0f) relabelled two of the four q15 lines - the room above the board (now: it puts the board at 226) and the foot band under the row (now 40 to 120) - from 'q15' to 'one height', so ': q15 ' alone graded only the row-under-the-board and other-bands lines and room-goes-under-the-row read BLIND on 2d9ac21f while the gate itself went red on it (the room line: board at 224 against 226, the room 10 where the real code has 12 - the goal card grew, so the room this break removes is 12 at 375x761 real, no longer about 50). NOT COVERED: other phones (the q15 lines are asserted at 375x761 real only).",
  "gate": "gates/regress/77-empty-bands.js",
  "checks": [
-  ": q15 "
+  ": q15 ",
+  ": one height - "
  ],
  "build": "auto",
  "env": {
@@ -19,7 +20,7 @@
   {
    "name": "room-goes-under-the-row",
    "patch": "breaks/555-q15-room-goes-under-the-row.diff",
-   "why": "the layout before his answer: no room above the board and the foot spacer takes all the spare (flex 1 1 0), so the board and row stay up and 110 is left at the foot (the first cut kept the room spacer, shared the spare between the two and came out BLIND)",
+   "why": "the layout before his answer: no room above the board and the foot spacer takes all the spare (flex 1 1 0), so the board and row stay up and 110 is left at the foot (the first cut kept the room spacer, shared the spare between the two and came out BLIND). Since q1 grew the goal card (it ends 214 at 375x761 real) the room this break removes is 12, so the board stays up by 2 (224 against 226) and the foot reads 110 inside the 40-120 band: the break is seen by the one-height room line (226 within 1), which the checks now grade [#555 B2 wrap-up]",
    "mustFailIn": [
     "375x761 real"
    ]
