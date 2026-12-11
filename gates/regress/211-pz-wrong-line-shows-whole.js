@@ -25,7 +25,11 @@ const L=require('../lib');
 const Z=require('../drive/puzzles');
 const GEOS=(process.env.CT_G211_GEOS||'kunal761,se').split(',');
 const SKINS=(process.env.CT_G211_SKINS||'classic,medieval').split(',');
-const PIN={'375x761':{top:173,w:375},'320x568':{top:104,w:320},'375x568':{top:104,w:350},'375x679':{top:104,w:375},'390x844':{top:217,w:390}};   // the last three measured at #554 B2 on trial 96c417628f2c (the pre-fix head), classic and medieval alike [jobs/gate-211s-other-geometry-override-...-2026-11-27]
+// #555 RE-KEYED TO THE ONE BOARD HEIGHT [jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09, his q18; gates 344 and 337]:
+// the Puzzles board starts at 226 at 375x761, 375x679 and 390x844; at 320x568 at 188 and at 375x568 full width (375) at 132.5, where the
+// board-size rule outranks the height - all MEASURED on the #555 bundle c8766586b794 with the wrong-move line up (classic), against the old pins
+// (173, 104, 104@350, 104, 217) on a trial of a33b4ddf's chess.jsx (73eff6f2a05f, the tree before that job). The old row is kept beside it.
+const PIN={'375x761':{top:226,w:375},'320x568':{top:188,w:320},'375x568':{top:132.5,w:375},'375x679':{top:226,w:375},'390x844':{top:226,w:390}};   // was {'375x761':{top:173,w:375},'320x568':{top:104,w:320},'375x568':{top:104,w:350},'375x679':{top:104,w:375},'390x844':{top:217,w:390}} -   // the last three measured at #554 B2 on trial 96c417628f2c (the pre-fix head), classic and medieval alike [jobs/gate-211s-other-geometry-override-...-2026-11-27]
 const SECOND=/^✗ Kf1 is not a check, and the mate needs one now\. Tap \u{1F441} to see the move\.$/u;
 const lines=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^✗/.test((e.textContent||'').trim())).map(e=>{
   const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(!(r.width>0&&r.height>0)||cs.visibility==='hidden'||cs.display==='none')return null;
@@ -39,8 +43,8 @@ const pinVerdict=(P,bd)=>!P?'notchecked':(!!bd&&Math.abs(bd.y-P.top)<0.6&&Math.a
 const whole=(x)=>!!x&&x.sw<=x.cw+1&&x.sh<=x.ch+1&&x.op>0.5&&x.r[0]>=-0.5&&x.r[1]>=-0.5&&x.r[2]<=x.vw+0.5&&x.r[3]<=x.vh+0.5;
 L.run(async()=>{
   // TC-R344 SELFTEST S1-S4: each branch of the pin line, driven through pinVerdict with fixture boards (no browser).
-  L.say(pinVerdict(PIN['375x761'],{y:173,w:375.03})==='pass','TC-R344 SELFTEST S1 a pinned geometry whose board is on its pin reads pass');
-  L.say(pinVerdict(PIN['375x761'],{y:179,w:375.03})==='fail','TC-R344 SELFTEST S2 a pinned geometry whose board moved reads fail');
+  L.say(pinVerdict(PIN['375x761'],{y:226,w:375.03})==='pass','TC-R344 SELFTEST S1 a pinned geometry whose board is on its pin reads pass');
+  L.say(pinVerdict(PIN['375x761'],{y:232,w:375.03})==='fail','TC-R344 SELFTEST S2 a pinned geometry whose board moved reads fail');
   L.say(pinVerdict(PIN['375x761'],null)==='fail','TC-R344 SELFTEST S3 a pinned geometry with no board read reads fail, never pass');
   L.say(pinVerdict(PIN['999x999'],{y:173,w:375})==='notchecked','TC-R344 SELFTEST S4 a geometry with no pin reads NOT CHECKED, not fail and not pass');
   for(const geo of GEOS)for(const sk of SKINS){
