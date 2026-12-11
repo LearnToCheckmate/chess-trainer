@@ -308,6 +308,9 @@ const click=async(b,sq)=>{const c=await b.sqCenter(sq);await b.page.mouse.click(
 L.run(async()=>{
   for(const geo of GEOS){
     const g=geo+' ';
+    /* #555 B2x (gate 178's cut count at 320x568@125 and 360x640@125): at a width of 360 or less the top row's count drops its word - '1 of 13',
+       '1 of 18' - and wider (his phone, 375) it reads 'Motif N of 13' / 'Idea N of 18' in full. The count is pinned to the form for THIS width. */
+    const cntW=(word,n,m)=>(L.GEOS[geo].w<=360?'':word+' ')+n+' of '+m;
     const b=await L.launch({geo:L.geoKey(geo),name:'g175-'+geo});await b.open();
     let reached=true;try{await D.states['tactics'](b);await b.settle(700);}catch(e){reached=false;}
     const first=reached?await readTac(b):{};
@@ -316,7 +319,7 @@ L.run(async()=>{
     for(let i=0;i<TAC.length;i++){const row=TAC[i];const nm='Tactics "'+row.motif+'"';const p=P(row.fen);
       const key=legal(p).find(m=>from(m)===row.from&&to(m)===row.to);
       let s=await readTac(b);
-      L.say(s.head===row.motif&&s.parts.length===1&&s.parts[0]===row.idea&&(s.cnt!=null?(s.chip===row.level&&s.cnt==='Motif '+(i+1)+' of '+TAC.length):s.chip===row.level+' · '+(i+1)+'/'+TAC.length),g+'TC-R246d '+nm+': the screen shows the card\'s name, place and idea as the row has them',{head:s.head,chip:s.chip,cnt:s.cnt,parts:s.parts});
+      L.say(s.head===row.motif&&s.parts.length===1&&s.parts[0]===row.idea&&(s.cnt!=null?(s.chip===row.level&&s.cnt===cntW('Motif',i+1,TAC.length)):s.chip===row.level+' · '+(i+1)+'/'+TAC.length),g+'TC-R246d '+nm+': the screen shows the card\'s name, place and idea as the row has them',{head:s.head,chip:s.chip,cnt:s.cnt,parts:s.parts});
       const bm=boardMatches(s.cells,row.fen);L.say(bm==='',g+'TC-R246d '+nm+': the board on screen is the row\'s position, square by square'+(bm?' ('+bm+')':''),row.fen);
       if(!L.say(!!key&&san(p,key)===row.san,g+'TC-R246b '+nm+': the stored move is legal and its name is the one the card prints ('+row.san+')',key?san(p,key):'no such legal move')){await b.tapCt('tactics-show',200);await b.tapCt('tactics-next',250);continue;}
       // the hint, read off the screen
@@ -409,7 +412,7 @@ L.run(async()=>{
     await b.tapText(/^Strategy$/);await b.settle(400);
     for(let i=0;i<STR.length;i++){const row=STR[i];const nm='Strategy "'+row.title+'"';const p=P(row.fen);p._fen=row.fen;
       const s=await readTac(b);
-      L.say(s.kind==='tactics-strat-text'&&s.head===row.title&&s.parts.length===2&&s.parts[0]==='👀 '+row.look&&s.parts[1]===row.text&&(s.cnt==null||s.cnt==='Idea '+(i+1)+' of '+STR.length),g+'TC-R246d '+nm+': the screen shows the card\'s title, look line and text as the row has them',{head:s.head,parts:s.parts});
+      L.say(s.kind==='tactics-strat-text'&&s.head===row.title&&s.parts.length===2&&s.parts[0]==='👀 '+row.look&&s.parts[1]===row.text&&(s.cnt==null||s.cnt===cntW('Idea',i+1,STR.length)),g+'TC-R246d '+nm+': the screen shows the card\'s title, look line and text as the row has them',{head:s.head,parts:s.parts});
       const bm=boardMatches(s.cells,row.fen);L.say(bm==='',g+'TC-R246d '+nm+': the board on screen is the row\'s position, square by square'+(bm?' ('+bm+')':''),row.fen);
       const claims=SCL[row.title]||[];
       L.say(claims.length>=1,g+'TC-R246c '+nm+': DENOMINATOR this gate holds '+claims.length+' claim(s) for the card',claims.length);

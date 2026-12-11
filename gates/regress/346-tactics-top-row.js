@@ -34,34 +34,37 @@ const READ=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;co
 const tap=async(b,ct,w)=>{try{await b.tapCt(ct,w);return true;}catch(e){L.note('tap '+ct+' not done: '+String(e).slice(0,80));return false;}};   /* a missing control is its own red, never the end of the run */
 L.run(async()=>{
   for(const geo of GEOS){const T=geo+': ';const tall=geo!=='se';
+    /* #555 B2x (gate 178: 'Motif 1 of 13' cut at 320x568@125 and 360x640@125): at a width of 360 or less the count drops its word ('1 of 13',
+       '1 of 18'); wider, his phone included, it reads in full. Each count line below is pinned to the form for this width. */
+    const cntW=(word,n,m)=>(L.GEOS[geo].w<=360?'':word+' ')+n+' of '+m;
     const b=await L.launch({geo,name:'g991-'+geo});await b.open();let ok=true;try{await D.states['tactics'](b);await b.settle(900);}catch(e){ok=false;}
     const m=ok?await b.page.evaluate(READ):null;
     if(!L.say(ok&&!!m&&m.kind==='tactics-idea'&&!!m.board,T+'TC-R555j3 PRECONDITION Tactics is on screen upright with its board',m&&{kind:m.kind,board:m.board})){await b.close();continue;}
     const order=m.kids.map(k=>k.ct);const want=['tactics-back','tactics-prev','tactics-count','tactics-next','tactics-menu'];
     L.say(JSON.stringify(order)===JSON.stringify(want)&&m.kids.every(k=>k.r&&k.r.h>=43.5)&&m.kids.every((k,i)=>i===0||k.r.x>=m.kids[i-1].r.x+m.kids[i-1].r.w-0.5),T+'TC-R555j3a the top row is Back, Previous motif, the count, Next motif, Menu, left to right, each 44 tall: '+order.join(', '),m.kids);
-    L.say(m.cnt==='Motif 1 of 13'&&!!m.name&&!m.nameCut&&!m.cntCut,T+'TC-R555j3a the count reads "'+m.cnt+'" over the motif\'s name "'+m.name+'", whole',{cnt:m.cnt,name:m.name,nameCut:m.nameCut,cntCut:m.cntCut});
+    L.say(m.cnt===cntW('Motif',1,13)&&!!m.name&&!m.nameCut&&!m.cntCut,T+'TC-R555j3a the count reads "'+m.cnt+'" over the motif\'s name "'+m.name+'", whole',{cnt:m.cnt,name:m.name,nameCut:m.nameCut,cntCut:m.cntCut});
     L.say(m.sw.every(x=>x.in&&!x.inBar)&&m.barTabs===0&&m.sw[0].txt==='Tactics'&&m.sw[1].txt==='Strategy',T+'TC-R555j3b the Tactics/Strategy switch is in the card box\'s header, not the top row',m.sw);
     const tops=[m.board.t];const widths=[m.board.w];
     // j3d: Next while waiting
     await tap(b,'tactics-next',500);let n=await b.page.evaluate(READ);tops.push(n.board&&n.board.t);widths.push(n.board&&n.board.w);
-    L.say(n.cnt==='Motif 2 of 13'&&!n.ans,T+'TC-R555j3d Next motif works while motif 1 waits for an answer: "'+n.cnt+'" ('+n.name+'), no answer shown',{cnt:n.cnt,ans:n.ans});
-    await tap(b,'tactics-next',500);n=await b.page.evaluate(READ);L.say(n.cnt==='Motif 3 of 13',T+'TC-R555j3c PRECONDITION on motif 3: "'+n.cnt+'"');
+    L.say(n.cnt===cntW('Motif',2,13)&&!n.ans,T+'TC-R555j3d Next motif works while motif 1 waits for an answer: "'+n.cnt+'" ('+n.name+'), no answer shown',{cnt:n.cnt,ans:n.ans});
+    await tap(b,'tactics-next',500);n=await b.page.evaluate(READ);L.say(n.cnt===cntW('Motif',3,13),T+'TC-R555j3c PRECONDITION on motif 3: "'+n.cnt+'"');
     await tap(b,'tactics-prev',500);n=await b.page.evaluate(READ);tops.push(n.board&&n.board.t);
-    L.say(n.cnt==='Motif 2 of 13',T+'TC-R555j3c Previous motif from motif 3 goes to "'+n.cnt+'"');
+    L.say(n.cnt===cntW('Motif',2,13),T+'TC-R555j3c Previous motif from motif 3 goes to "'+n.cnt+'"');
     await tap(b,'tactics-prev',500);await tap(b,'tactics-prev',500);n=await b.page.evaluate(READ);
-    L.say(n.cnt==='Motif 13 of 13',T+'TC-R555j3c Previous motif from motif 1 comes round to "'+n.cnt+'"');
+    L.say(n.cnt===cntW('Motif',13,13),T+'TC-R555j3c Previous motif from motif 1 comes round to "'+n.cnt+'"');
     await tap(b,'tactics-next',500);
     // j3f: every motif's name whole
     const names=[];for(let i=0;i<13;i++){const r=await b.page.evaluate(READ);names.push({c:r.cnt,n:r.name,cut:r.nameCut||r.cntCut});tops.push(r.board&&r.board.t);widths.push(r.board&&r.board.w);await tap(b,'tactics-next',300);}
-    L.say(names.length===13&&names.every((x,i)=>x.c==='Motif '+(i+1)+' of 13'&&x.n&&!x.cut),T+'TC-R555j3f every motif\'s count and name is whole in the top row ('+names.filter(x=>!x.cut).length+' of 13)',names.filter(x=>x.cut));
+    L.say(names.length===13&&names.every((x,i)=>x.c===cntW('Motif',i+1,13)&&x.n&&!x.cut),T+'TC-R555j3f every motif\'s count and name is whole in the top row ('+names.filter(x=>!x.cut).length+' of 13)',names.filter(x=>x.cut));
     // Strategy
     await tap(b,'tactics-tab-strategy',600);let s=await b.page.evaluate(READ);tops.push(s.board&&s.board.t);widths.push(s.board&&s.board.w);
     const so=s.kids.map(k=>k.ct);
-    L.say(s.kind==='tactics-strat-text'&&s.cnt==='Idea 1 of 18'&&!!s.name&&JSON.stringify(so)===JSON.stringify(['tactics-back','strat-prev','strat-count','strat-next','tactics-menu'])&&s.sw.every(x=>x.in&&!x.inBar),T+'TC-R555j3b the switch\'s Strategy shows its card, "'+s.cnt+'" over "'+s.name+'", its Previous and Next idea in the top row ('+so.join(', ')+')',{kind:s.kind,order:so,sw:s.sw});
+    L.say(s.kind==='tactics-strat-text'&&s.cnt===cntW('Idea',1,18)&&!!s.name&&JSON.stringify(so)===JSON.stringify(['tactics-back','strat-prev','strat-count','strat-next','tactics-menu'])&&s.sw.every(x=>x.in&&!x.inBar),T+'TC-R555j3b the switch\'s Strategy shows its card, "'+s.cnt+'" over "'+s.name+'", its Previous and Next idea in the top row ('+so.join(', ')+')',{kind:s.kind,order:so,sw:s.sw});
     const ideas=[];for(let i=0;i<18;i++){const r=await b.page.evaluate(READ);ideas.push({c:r.cnt,n:r.name,cut:r.nameCut||r.cntCut,clamp:!r.cntCut&&r.nameClamp});tops.push(r.board&&r.board.t);await tap(b,'strat-next',250);}
     /* at 320 wide one title ('Rooks belong behind passed pawns') needs three lines between the triangles (measured 39 of 26 at 128 wide):
        there the name may be cut ONLY by its two-line clamp, which draws the ellipsis, never by a clip (CLAUDE.md, #387: say when you cut) */
-    L.say(ideas.every((x,i)=>x.c==='Idea '+(i+1)+' of 18'&&x.n&&(tall?!x.cut:(!x.cut||x.clamp))),T+'TC-R555j3f every idea\'s count and title is whole in the top row ('+ideas.filter(x=>!x.cut).length+' of 18'+(tall?'':'; at 320 a title longer than two lines is cut by its clamp, with the ellipsis')+')',ideas.filter(x=>x.cut));
+    L.say(ideas.every((x,i)=>x.c===cntW('Idea',i+1,18)&&x.n&&(tall?!x.cut:(!x.cut||x.clamp))),T+'TC-R555j3f every idea\'s count and title is whole in the top row ('+ideas.filter(x=>!x.cut).length+' of 18'+(tall?'':'; at 320 a title longer than two lines is cut by its clamp, with the ellipsis')+')',ideas.filter(x=>x.cut));
     await tap(b,'strat-prev',400);s=await b.page.evaluate(READ);L.say(s.cnt==='Idea 18 of 18',T+'TC-R555j3b Previous idea from idea 1 comes round to "'+s.cnt+'"');
     await tap(b,'tactics-tab-motifs',600);s=await b.page.evaluate(READ);L.say(s.kind==='tactics-idea'&&/^Motif \d+ of 13$/.test(s.cnt||''),T+'TC-R555j3b the switch\'s Tactics goes back to the motifs: "'+s.cnt+'"');
     const tt=tops.filter(v=>v!=null);const spread=Math.max(...tt)-Math.min(...tt);
