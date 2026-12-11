@@ -65,7 +65,10 @@ function MEASURE(){
     }
     return {l,t,r:rt,b,w:Math.max(0,rt-l),h:Math.max(0,b-t),cutX,cutY};};
   const says=(from,to)=>{for(let p=from;p&&p.nodeType===1;p=p.parentElement){const c=cs(p);if(c.textOverflow==='ellipsis'||(c.webkitLineClamp&&c.webkitLineClamp!=='none'))return true;if(p===to)break;}return false;};
-  const desc=(e,txt)=>{let ct='';for(let p=e,i=0;p&&p.nodeType===1&&i<7;p=p.parentElement,i++){const a=p.getAttribute&&p.getAttribute('data-ct');if(a){ct=a;break;}}
+  /* #555 B2x: a data-ct on a display:contents wrapper (glist-keep, 4cf9fb0c: the Review games list kept mounted across a tab switch) draws no box
+     and names no place on the screen, so it is skipped - it renamed every finding under it ('[glist-keep] input ...'), and the review list's two
+     pinned findings (gates/fixtures/177-layout-pins.json, job 13) read as new reds on unchanged pixels */
+  const desc=(e,txt)=>{let ct='';for(let p=e,i=0;p&&p.nodeType===1&&i<7;p=p.parentElement,i++){const a=p.getAttribute&&p.getAttribute('data-ct');if(a&&getComputedStyle(p).display!=='contents'){ct=a;break;}}
     const t=String(txt!=null?txt:(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||'')).replace(/\s+/g,' ').trim().replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g,"Mon").replace(/\d+/g,"#").slice(0,22);
     return (ct?'['+ct+'] ':'')+e.tagName.toLowerCase()+(t?' "'+t+'"':'');};
   const inFront=(e,c)=>{ // not covered by ANOTHER fixed layer at its sample points
