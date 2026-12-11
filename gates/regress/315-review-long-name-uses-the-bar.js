@@ -25,7 +25,11 @@
 const L=require('../lib');const R=require('../drive/review');
 const LONG='Duke Karl of Brunswick / Count Isouard';
 // the tree before's figures, read from de6b994922db (6464ef4c's chess.jsx; b413437a's bar is the same): bar heights top/bottom and the board
-const BEFORE={kunal761:{bt:46,bb:46,w:375,top:118},kunal730:{bt:46,bb:46,w:375,top:72},se:{bt:32,bb:32,w:320,top:58},short375:{bt:32,bb:32,w:341,top:58}};
+// #555 RE-KEYED at kunal761 ONLY, TO THE ONE BOARD HEIGHT [jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09, his q18;
+// gate 344]: Review's board now starts at 225.5 there (was 118), MEASURED at plies 0, 16 and 31 on the #555 bundle c8766586b794, bars still
+// 46/46; the 118 reads on a trial of a33b4ddf's chess.jsx (73eff6f2a05f, the tree before that job). kunal730, se and short375 read their old
+// figures on that bundle and are unchanged. The question is the same - the rating's move does not move the bars or the board.
+const BEFORE={kunal761:{bt:46,bb:46,w:375,top:225.5},kunal730:{bt:46,bb:46,w:375,top:72},se:{bt:32,bb:32,w:320,top:58},short375:{bt:32,bb:32,w:341,top:58}};
 const read=(b)=>b.page.evaluate(()=>{
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];const gr=g&&g.getBoundingClientRect();
   const bar=(k)=>{const e=document.querySelector('[data-ct="pbar-'+k+'"]');if(!e)return null;const br=e.getBoundingClientRect();
