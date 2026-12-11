@@ -22,6 +22,7 @@
 // passes on the tree before too (it pins that the cut, where it stays, is at 14 with an ellipsis). What moves a phone is the rating.
 // CONTROL-RECORD: b413437a 2026-12-02 total=29 red=9 scope=trial:0a3f1d3fcd5b how=#554 AUD-R05 (seat B5): b413437a's chess.jsx, before the change (the rating on the name's line) - TC-R566a red at kunal761 (276 of 309 shown) and TC-R566c red for both bars at all four geometries (the rating on the name line); TC-R566b, d, e and f green
 // CONTROL-RECORD: b99f9465 2026-12-08 total=29 red=9 scope=trial:6e86332712d5 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): the tree its old record meant (b413437a's chess.jsx, before the gate existed): the long name is cut in the review bar and the rating sits on the name line - red: TC-R566a, TC-R566c; run against the trial bundle with CT_SRC that tree's chess.jsx
+// CONTROL-RECORD: 01505d20 2026-12-11 total=29 red=1 scope=trial:73eff6f2a05f how=#555 B2x, THE SUBJECT REMOVED: the tree before the one board height (a33b4ddf's chess.jsx) - the re-keyed TC-R566d kunal761 line red (375@118 at plies 0, 16 and 31 against 225.5), every other line green; the #555 bundle c8766586b794 29/0
 const L=require('../lib');const R=require('../drive/review');
 const LONG='Duke Karl of Brunswick / Count Isouard';
 // the tree before's figures, read from de6b994922db (6464ef4c's chess.jsx; b413437a's bar is the same): bar heights top/bottom and the board
