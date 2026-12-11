@@ -7,20 +7,31 @@
 //            Puzzles top row: each inside the row's own box, the triangles 44x44, the count's text whole (scrollWidth within clientWidth),
 //            and no second count anywhere on the screen (the count row under the step row is the sideways rail's alone). Taller than 700
 //            and wider than 340 the rating follows the tier on the count's second line (pz-count-rating, '· <rating>' or '· ✓'), drawn whole.
-//            The board is as wide as the screen and its top is where it was before (BOARD_TOP, measured on the tree before the change, which
-//            had the count row UNDER the board - so moving the count up must not move the board).
+//            The board is as wide as the screen and the count's move did not move it: it sits at the ONE BOARD HEIGHT gate 344 pins (TC-R555bh,
+//            jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09, his q18 pick, his rule that the board is as big as it
+//            can be): taller than 700 its top is BOARD_AT (226, within 1); under 700 tall its top is where the one-height slot puts it on that
+//            screen (SHORT_AT: 226 at 375x679, where the room still reaches it; 188 at 320x568, where the board-size rule outranks the height
+//            and the full-width board plus the button row leave 188 above it - measured on 082ecd92's trial 821f79912402) and the Puzzles button
+//            row (pz-row) ends on the screen. Under 700 tall a count row back in the column takes the slot's room and lifts the board (138 at
+//            320x568 and 193.5 at 375x679 on the control below), which gate 344's looser 'at or above 226' would let through - hence the pin.
+//            A short geometry with no SHORT_AT entry falls back to gate 344's rule (at or above 226, the button row on the screen).
+//            [#555 B2 wrap-up re-key: this line pinned the board's top to the tree before part (c) (173 at kunal761, 217 at 390, 104 at 375x679
+//            and 320x568). The one board height (gate 344) then put every upright board at 226 on a tall phone and at the fit's own top on a
+//            short one (188 at 320x568), so the old pins went red on the real code at kunal761 and se. The question they asked - did moving the
+//            count move the board - is now answered against the place the board is meant to be, gate 344's, not against a superseded number.]
 // TC-R555go  a tap on the count opens the number box (pz-go); 0 and M+1 are refused with a note naming 1 to M and the box stays up on the
 //            same puzzle; 3 goes to puzzle 3 (the count reads 3 of M) and the box closes; the box's Close shuts it with nothing changed.
 // CONTROL-RECORD: b38e5f25 2026-12-09 total=35 red=10 scope=trial:7f94a964327a how=(run at ba71a05f) #555 B2 seat 4, THE TREE BEFORE (a4f2898a's chess.jsx): at kunal761 and 390 Previous, the count and Next are under the board (TC-R555pt row and 44x44 red - the count row's triangles are 68.6 and 71.6 wide - and no rating line), and at all four phones a tap on the count opens nothing (TC-R555go red; its later lines unrun, so total 35 of 49); the change (trial 611bc2d0ab72) 49/0 with the 390 board-top pin at 217
 const L=require('../lib');const Z=require('../drive/puzzles');
 const GEOS=(process.env.CT_G990_GEOS||'kunal761,390,kunal,se').split(',');
-/* the board's top in Start training on the tree before (a4f2898a, trial 7f94a964327a), measured - the change must not move it */
-const BOARD_TOP={kunal761:173,'390':217,kunal:104,se:104};
+/* the one board height (gate 344's TARGET, chess.jsx BOARD_AT): the board's top on a tall phone; a short phone keeps it at or above */
+const BOARD_AT=226;
+const SHORT_AT={kunal:226,se:188};   /* under 700 tall: the one height's place on that screen, measured at 082ecd92 (see the header) */
 const read=(b)=>b.page.evaluate(()=>{const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,r:r.right,b:r.bottom,t:(e.innerText||'').replace(/\s+/g,' ').trim(),sw:e.scrollWidth,cw:e.clientWidth};};
   const q=s=>R(document.querySelector(s));const vis=[...document.querySelectorAll('[data-ct="pz-count"]')].filter(e=>e.getBoundingClientRect().width>0);
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
   return {vw:innerWidth,vh:innerHeight,row:q('[data-ct="pz-toprow"]'),prev:q('[data-ct="pz-prev"]'),next:q('[data-ct="pz-next"]'),count:q('[data-ct="pz-count"]'),txt:q('[data-ct="pz-count-txt"]'),
-    tier:q('[data-ct="pz-count-tier"]'),rating:q('[data-ct="pz-count-rating"]'),nCount:vis.length,board:R(g),go:q('[data-ct="pz-go"]'),note:q('[data-ct="pz-go-note"]')};});
+    tier:q('[data-ct="pz-count-tier"]'),rating:q('[data-ct="pz-count-rating"]'),nCount:vis.length,board:R(g),pzRow:q('[data-ct="pz-row"]'),go:q('[data-ct="pz-go"]'),note:q('[data-ct="pz-go-note"]')};});
 const inRow=(e,row)=>!!e&&!!row&&e.y>=row.y-0.5&&e.b<=row.b+0.5&&e.x>=row.x-0.5&&e.r<=row.r+0.5;
 const NofM=(t)=>{const m=/(?:Puzzle\s+)?(\d+)\s*(?:of|\/)\s*(\d+)/.exec(t||'');return m?{n:+m[1],m:+m[2]}:null;};
 L.run(async()=>{
@@ -35,7 +46,9 @@ L.run(async()=>{
     L.say(m.nCount===1,geo+': TC-R555pt exactly one count on the screen - none under the board ('+m.nCount+')',{n:m.nCount});
     if(tall&&wideTxt)L.say(!!m.rating&&/^·\s*(\d{3,4}|✓|🔥)/.test(m.rating.t)&&!!m.tier&&m.tier.sw<=m.tier.cw+1,geo+': TC-R555pt taller than 700 and wider than 340 the rating follows the tier, whole ('+(m.tier&&m.tier.t)+')',{tier:m.tier,rating:m.rating});
     L.say(Math.abs(m.board.w-m.vw)<1,geo+': TC-R555pt the board is the screen\'s width ('+Math.round(m.board.w*100)/100+' of '+m.vw+')',m.board);
-    if(BOARD_TOP[geo]!=null)L.say(Math.abs(m.board.y-BOARD_TOP[geo])<1,geo+': TC-R555pt the board\'s top is where it was before the change ('+Math.round(m.board.y*10)/10+', was '+BOARD_TOP[geo]+')',{y:m.board.y});
+    if(tall)L.say(Math.abs(m.board.y-BOARD_AT)<=1,geo+': TC-R555pt the count in the top row did not move the board: its top is the one board height ('+Math.round(m.board.y*10)/10+', 226 within 1, gate 344)',{y:m.board.y});
+    else{const want=SHORT_AT[geo];const topOk=want!=null?Math.abs(m.board.y-want)<=1:m.board.y<=BOARD_AT+1;
+      L.say(topOk&&!!m.pzRow&&m.pzRow.b<=m.vh+0.5,geo+': TC-R555pt the count in the top row did not move the board: short screen, its top '+Math.round(m.board.y*10)/10+' is '+(want!=null?'the one height\'s place here ('+want+' within 1)':'at or above 226')+' and the button row ends at '+(m.pzRow&&Math.round(m.pzRow.b*10)/10)+' on the '+m.vh+' screen (gate 344)',{y:m.board.y,want,pzRow:m.pzRow});}
     // TC-R555go
     const c0=NofM(m.txt.t);let ok=!!c0;
     if(ok){await b.page.click('[data-ct="pz-count"]');await b.settle(400);}
