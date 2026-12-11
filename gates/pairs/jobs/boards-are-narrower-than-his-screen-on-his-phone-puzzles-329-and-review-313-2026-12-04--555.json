@@ -17,7 +17,7 @@
   {"name": "the-fold-waits-for-40px", "patch": "breaks/320-the-fold-waits-for-40px.diff",
    "why": "the fold's bound is 40 instead of 2, so at x1.5 (about 20px short) the tall layout stays and the board is narrower than the screen", "mustFailIn": ["installed-x1.5"]},
   {"name": "solved-drops-the-goals-height", "patch": "breaks/320-solved-drops-the-goals-height.diff",
-   "why": "'Solved' no longer keeps the height of the two-line goal it replaces, so on the short layout at x2 the board moves up on the solve", "mustFailIn": ["installed-x2"]}
+   "why": "'Solved' no longer keeps the height of the two-line goal it replaces, so on the short layout at x2 the board moves up on the solve. RE-CUT at #555 B2 wrap-up (seat B2): read BLIND at installed-x2 on 2d9ac21f because since the one board height (79196298, 9 Dec, after this job) the room above the board (pz-above-board, boardAtSlotRef) grows by what the goal gives up and keeps the board at 226 (the goal 213.2 -> 178.2, the board stays at 276.7). That slot is now the mechanism, so the break also stops the slot taking more room on a solved puzzle; then the board moves up 35 at x2 (276.7 -> 241.7, TC-R555d red; trial 1235ff4a8a0f), and the slot change ALONE is 28/0 (c31e6944756a), so the goal's kept height is still what is under test.", "mustFailIn": ["installed-x2"]}
  ],
  "timeoutSec": 1500
 }

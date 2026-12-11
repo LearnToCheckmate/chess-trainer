@@ -1,8 +1,15 @@
 diff --git a/chess.jsx b/chess.jsx
-index a13f1f2f..ab8ea63f 100644
+index c81078e4..89bff177 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15753,5 +15753,5 @@ function AppMain(){
+@@ -7870,5 +7870,5 @@ function AppMain(){
+     {const rt=document.getElementById('root');const ov=rt?rt.scrollHeight-rt.clientHeight:0;if(ov>0.5)spare=Math.min(spare,-ov);}   /* the column overflows (a larger text grew the rows after the room was given): the slot gives the overflow back first, before the fit loop takes it from the board */
+     let want=Math.min(h+(T-bt),h+spare);if(h<boardAtX-0.5&&want>boardAtX)want=boardAtX;   /* the slot already gives way (a short column): asking for more cannot move the board */
+-    want=Math.max(0,Math.floor(want*2)/2);if(boardAt.k!==k||Math.abs(want-boardAtX)>=0.5)setBoardAt({k,x:want});}catch(e){}});
++    if(k==='pz'&&puzSolved&&want>boardAtX)want=boardAtX;want=Math.max(0,Math.floor(want*2)/2);if(boardAt.k!==k||Math.abs(want-boardAtX)>=0.5)setBoardAt({k,x:want});}catch(e){}});
+   /* #550 helper B, jobs/offline-notice-words-cover-bottom-controls-for-five-seconds-2026-11-13: the offline words sat in the toast place for their
+      5 s, over Moves/Back/Forward/Hint/Flip/More in Pass and Play, the lesson's moves panel and Puzzles' Previous..Next at 320x568. Like the bank
+@@ -16697,5 +16697,5 @@ function AppMain(){
          <div style={{width:'100%',position:'relative',boxSizing:'border-box',...((puzSolved&&!_pzS)?{paddingBottom:8+(vp.h<820?30:74)}:null)}}>
          <div style={{width:'100%',visibility:(puzSolved&&!_pzS)?'hidden':'visible',background:puzSolved?'rgba(123,216,143,.12)':'rgba(var(--acr),.1)',border:`1px solid ${puzSolved?'rgba(123,216,143,.4)':'rgba(var(--acr),.3)'}`,borderRadius:12,padding:_pzS?'9px 12px':'12px 14px' /* #550 short upright (9 not 6: the solved verdict reuses this card's box, and gate 57 D measured a 150-character verdict 5px past its reserve at 6) - (jobs/short-upright-boards-sized-to-height): the board is sized to the height there, so every pixel the card gives back goes to the board */}}>
 -          <div ref={pzGoalRef} style={{fontSize:'clamp(15px,3.8vw,17px)',fontWeight:800,color:'#fff',marginBottom:6,...((puzSolved&&_pzS&&pzGoalHRef.current>0)?{minHeight:pzGoalHRef.current,boxSizing:'border-box'}:null) /* #555 B1: 'Solved' keeps the height the prompt had (two lines at a larger text size), so the board does not move up on a solve */}}>🎯 {(puzSolved&&_pzS)?'Solved':p.goal}</div>{/* #554 (jobs/puzzle-screen-celebration-overlaps-and-dead-space-2026-09-24, the orchestrator's 15 Nov gap (1)): on a short phone the card stays (a42) while the verdict shows over the board, and it went on reading the prompt ('White to move: mate in 2') beside 'Solved!' - two boxes telling two states. It says Solved now; same box, so the board does not move */}
