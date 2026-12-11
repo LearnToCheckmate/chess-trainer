@@ -1,16 +1,15 @@
-diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6029,7 +6029,7 @@
+@@ -6239,7 +6239,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
      /* #555 B2 job 3 (b), his q4 (Desk 152 A, 9 Dec 2026): upright, the card's header holds the Tactics/Strategy switch (it left the top row,
         which is now Back, Previous, 'Motif N of 13' over the motif's name, Next, Menu, as the drills have it); Tactics keeps its level chip */
      const _swB=(k,lbl)=>(<button key={k} type="button" data-ct={'tactics-tab-'+k} className="ct-hit44" aria-pressed={tab===k} onClick={()=>setTab(k)} style={{height:28,padding:'0 10px',boxSizing:'border-box',borderRadius:14,background:tab===k?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:tab===k?'1px solid var(--ac)':'1px solid rgba(255,255,255,.14)',color:tab===k?'var(--ac2)':'rgba(255,255,255,.8)',fontWeight:800,fontSize:13.5,cursor:'pointer',fontFamily:'inherit',flexShrink:0}}>{lbl}</button>);
--    const _hd=(t,c,hide)=>(<div data-ct="tactics-head" style={{display:'flex',alignItems:'center',gap:6,marginBottom:4,...(hide?{visibility:'hidden'}:null)}}>{_swB('motifs','Tactics')}{_swB('strategy','Strategy')}<span style={{flex:1}}/>{c?<span data-ct="tactics-level" style={_chip}>{c}</span>:null}</div>);
-+    const _hd=(t,c,hide)=>(<div data-ct="tactics-head" style={{display:'flex',alignItems:'center',gap:6,marginBottom:4,...(hide?{visibility:'hidden'}:null)}}>{_swB('motifs','Tactics')}{_swB('strategy','Plans')}<span style={{flex:1}}/>{c?<span data-ct="tactics-level" style={_chip}>{c}</span>:null}</div>);
+-    const _hd=(t,c,hide)=>(<div data-ct="tactics-head" style={{display:'flex',alignItems:'center',gap:(vwT<=300?4:6),marginBottom:4,...(hide?{visibility:'hidden'}:null)}}>{_swB('motifs','Tactics')}{_swB('strategy','Strategy')}<span style={{flex:1}}/>{c?<span data-ct="tactics-level" style={_chip}>{c}</span>:null}</div>);
++    const _hd=(t,c,hide)=>(<div data-ct="tactics-head" style={{display:'flex',alignItems:'center',gap:(vwT<=300?4:6),marginBottom:4,...(hide?{visibility:'hidden'}:null)}}>{_swB('motifs','Tactics')}{_swB('strategy','Plans')}<span style={{flex:1}}/>{c?<span data-ct="tactics-level" style={_chip}>{c}</span>:null}</div>);
      const vwT=(typeof window!=='undefined'&&window.innerWidth)||375;
      const _tn=tab==='motifs'?{n:(mi%TACTICS.length)+1,m:TACTICS.length,w:'Motif',name:cur.motif}:{n:(si%STRAT.length)+1,m:STRAT.length,w:'Idea',name:cstr.title};
      const _ms={flex:'1 1 auto',minWidth:0,minHeight:TOP_SZ,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:0,lineHeight:1.18,overflow:'hidden',padding:0,margin:0,background:'none',border:'none',fontFamily:'inherit',color:'inherit'};
-@@ -6085,14 +6085,14 @@
+@@ -6295,14 +6295,14 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
    return(<div data-ct={land?'tactics-land':undefined} style={{width:'100%',fontFamily:"'Segoe UI',system-ui,sans-serif",...((_bar&&!land)?{paddingLeft:4,paddingRight:4,boxSizing:'border-box'}:null),..._lg}}>{mPickEl}
      {_bar?(<div data-ct="tactics-bar" style={{display:'flex',alignItems:'stretch',gap:6,marginBottom:land?6:10,position:'sticky',top:0,zIndex:5,..._lr}}>
        <button data-ct="tactics-back" onClick={onBack} aria-label="Back" style={{flexShrink:0,width:44,minHeight:44,borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.9)',cursor:'pointer',padding:0,display:'flex',alignItems:'center',justifyContent:'center'}}><ChevIcon size={20} dir="left"/></button>

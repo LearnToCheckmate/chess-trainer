@@ -1,11 +1,11 @@
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13274,7 +13274,7 @@
+@@ -13338,7 +13338,7 @@ function AppMain(){
      {at:90000,id:'DSX-7',l:'End of card',fn:()=>setRevMore(false)},
     ], h:93000},
    {id:"KEV",c:"Your game against Kevitsch: our review beside chess.com's",l:"15 · KEV · Your game against Kevitsch: our review beside chess.com's", n:"Use your own phone with your games in it (chess.com game 184179360928, 21 Sep). Press play and screen-record. It opens that game from your Review list and reviews it, then shows the summary: both players' grade rows and accuracies. chess.com's own review gave 58.8 for you and 47.5 for Kevitsch. If the game is not in your list, fetch your chess.com games first. Then upload it in the Claude chat.",
 -   r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const g=(ccGamesRef.current||[]).find(x=>/184179360928/.test(x.pgn||''));if(g)pickCcGame(g);},900);},
 +   r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);const g=(ccGames||[]).find(x=>/184179360928/.test(x.pgn||''));if(g)setTimeout(()=>pickCcGame(g),400);},
     steps:[
-     {at:1500,id:'KEV-1',l:'Your game against Kevitsch opens from your list and is analysed'},
+     {at:1500,id:'KEV-1',l:'Your game against Kevitsch opens from your list and is analyzed'},
      {at:55000,id:'KEV-2',l:'The summary: both players\' grade rows and accuracies, beside chess.com\'s 58.8 and 47.5'},
