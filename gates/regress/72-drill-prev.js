@@ -645,7 +645,12 @@ L.run(async()=>{
    L.say(others.length===N-1,'TC-R108 A3pre the other '+(N-1)+' rows are in the store to be read',{n:others.length});
    L.say(others.length===N-1&&others.every(x=>!x.practisedAt),'TC-R108 A3 and NO card the drill has not yet served is stamped - the instrument can say no, and the stamp is not sprayed over the queue',{stamped:others.filter(x=>x.practisedAt).map(x=>x.fen)});
    await b.close();}
-  {const mk=i=>({fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 '+(i+1),uci:'b2b7',label:'Blunder',played:'Kd1',ts:1791000000000-i*1000,last:null,why:'w'+i,hint:'h'+i,...(i>=10&&i<20?{practisedAt:1791000000000}:{})});
+  // #555 B2x: SINCE f62a2d8d (his q25 C) EACH MISTAKE TYPE KEEPS ITS OWN CAP (MISTAKE_TYPE_CAP, 300 in all), and the app types an untyped card
+  // a few at a time after it draws (typeMistakes(prev,3) every 60ms), re-capping each time - so 310 untyped rows of ONE position became one type
+  // over its cap while this block read the store, and A4/A5 read 284 rows with 0 practised left on the #555 bundle c8766586b794 (a race, not the
+  // load cap). The rows are seeded as the app stores a card whose type cannot be read (typeV 1, type null, see typeMistakes): no type cap counts
+  // them and none is re-typed, so the 300 load cap is again the only thing that binds, as this block asks. A bundle before f62a2d8d ignores the fields.
+  {const mk=i=>({fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 '+(i+1),uci:'b2b7',label:'Blunder',played:'Kd1',ts:1791000000000-i*1000,last:null,why:'w'+i,hint:'h'+i,typeV:1,type:null,...(i>=10&&i<20?{practisedAt:1791000000000}:{})});
    const CAP=300;const seed=Array.from({length:CAP+10},(_,i)=>mk(i));   // newest first: index CAP+9 is the oldest; ten practised rows at 10..19. #554 B2 item 91: his answer moved the cap from 150 to 300
    const b=await L.launch({geo:L.geoKey({w:375,h:761,safe:'51,31'}),name:'drill-pool-cap-on-load',store:{ct_mymistakes:seed,ct_pool:'3'}});
    await b.open();await b.settle(1500);
