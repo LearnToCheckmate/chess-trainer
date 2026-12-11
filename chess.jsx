@@ -13340,7 +13340,7 @@ function AppMain(){
   {id:"KEV",c:"Your game against Kevitsch: our review beside chess.com's",l:"15 · KEV · Your game against Kevitsch: our review beside chess.com's", n:"Use your own phone with your games in it (chess.com game 184179360928, 21 Sep). Press play and screen-record. It opens that game from your Review list and reviews it, then shows the summary: both players' grade rows and accuracies. chess.com's own review gave 58.8 for you and 47.5 for Kevitsch. If the game is not in your list, fetch your chess.com games first. Then upload it in the Claude chat.",
    r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const g=(ccGamesRef.current||[]).find(x=>/184179360928/.test(x.pgn||''));if(g)pickCcGame(g);},900);},
    steps:[
-    {at:1500,id:'KEV-1',l:'Your game against Kevitsch opens from your list and is analysed'},
+    {at:1500,id:'KEV-1',l:'Your game against Kevitsch opens from your list and is analyzed'},
     {at:55000,id:'KEV-2',l:'The summary: both players\' grade rows and accuracies, beside chess.com\'s 58.8 and 47.5'},
     {at:68000,id:'KEV-3',l:'End of card'},
    ], h:71000},
@@ -16926,7 +16926,7 @@ function AppMain(){
         const _rh=boardAtFor('pz');const _tyOn=mistakeMode&&!!drillTypeN&&drillKindRef.current==='mistake'&&_rh>=32;const _ch=Math.min(44,Math.floor(_rh));
         const _tyL={all:'All',mate:'Mate',fork:'Fork',pin:'Pin',material:'Material',defence:'Defense',check:'Check',discovered:'Discovered',promotion:'Promotion',quiet:'Quiet'};
         return(<div ref={boardAtSlotRef} data-ct="pz-above-board" data-k="pz" aria-hidden={_tyOn?undefined:'true'} style={{order:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:'0 1 '+_rh+'px',minHeight:0,width:'100%',...(_tyOn?{display:'flex',alignItems:'center',overflow:'hidden'}:null)}}>
-          {_tyOn&&(<div data-ct="pz-types" role="group" aria-label="Practise one type of mistake" style={{flex:'1 1 auto',minWidth:0,height:_ch,display:'flex',gap:6,overflowX:'auto',overflowY:'hidden',padding:'0 6px',boxSizing:'border-box',scrollbarWidth:'none'}}>
+          {_tyOn&&(<div data-ct="pz-types" role="group" aria-label="Practice one type of mistake" style={{flex:'1 1 auto',minWidth:0,height:_ch,display:'flex',gap:6,overflowX:'auto',overflowY:'hidden',padding:'0 6px',boxSizing:'border-box',scrollbarWidth:'none'}}>
             {['all',...MISTAKE_TYPES.filter(t=>drillTypeN[t]>0),...MISTAKE_TYPES.filter(t=>!(drillTypeN[t]>0))].map(t=>{const n=drillTypeN[t]||0;const on=t==='all'?!drillType:drillType===t;const dis=n===0;return(
               <button key={t} type="button" data-ct="pz-type" data-type={t} data-n={n} aria-pressed={on?'true':'false'} disabled={dis} aria-label={_tyL[t]+': '+n+' card'+(n===1?'':'s')} onClick={()=>{if(!dis&&!on)pickDrillType(t==='all'?null:t);}}
                 ref={on?(el)=>{if(el&&el.parentNode){const p=el.parentNode,l=el.offsetLeft-p.offsetLeft,r=l+el.offsetWidth;if(l<p.scrollLeft||r>p.scrollLeft+p.clientWidth)p.scrollLeft=Math.max(0,l-6);}}:undefined}
