@@ -95,7 +95,11 @@ MOT=[];eq(/forcing/.test(mistakeHint(pos,mvEmpty)),false,'quiet hint contains no
 const hints=[mistakeHint(pos,mvEmpty),mistakeHint(posCap,mvCap)];
 eq(new Set(hints).size,2,'two different shapes give two different hints');
 console.log('\n--- the mistakes pool cap: practised first, then oldest [#548 item (132), Kunal\'s default B8-SMALL-DEFAULTS (2)] ---');
-{const cm={exports:{}};new Function('module',grab('capMistakes')+'\nmodule.exports=capMistakes;')(cm);const capMistakes=cm.exports;
+{const cm={exports:{}};
+ /* #555 wrap-up: capMistakes reads MISTAKE_TYPES_V and MISTAKE_TYPE_CAP since f62a2d8d (job 38 step 2, the per-type caps), so the slice
+    carries both consts from the source by name. A missing const is a loud red here (the throw below), never a silent pass. */
+ const constLine=n=>{const m=new RegExp('^const '+n+'=.*;$','m').exec(src);if(!m)throw new Error('unit-drill-why: const '+n+' not found in chess.jsx');return m[0];};
+ new Function('module',constLine('MISTAKE_TYPES_V')+'\n'+constLine('MISTAKE_TYPE_CAP')+'\n'+grab('capMistakes')+'\nmodule.exports=capMistakes;')(cm);const capMistakes=cm.exports;
  const mk=(n,pr)=>Array.from({length:n},(_,i)=>({fen:'F'+i,...(pr&&pr(i)?{practisedAt:1}:{})}));   // index 0 is the newest
  const base=mk(150,i=>i>=40&&i<50);                                  // ten practised entries in the middle of a full pool
  const add5=[...mk(5).map(x=>({fen:'N'+x.fen})),...base];
