@@ -28,12 +28,22 @@
 //  TC-R555q1g nothing is over the screen and nothing scrolls sideways;
 //  TC-R555q1h the board, the text box and the rows do not move between the four states (each top and the board's width to 0.5px);
 //  TC-R555q1i sideways (761x375) no Lesson row and no top row (as main), the board the screen's height; zero app errors at every geometry.
+// RE-KEYED [#555 B2 wrap-up, seat B2; his rule of 9 Dec, run-answers build__1796689671409-the-board-is-always-as-big-as-it-can-be-wed-9-dec,
+// "The board size should always be maximized", built at 6a0b9ce6 (q14's option B, lessonCountFold = vp.h < 700)]: UNDER 700 TALL (320x568 se and
+// 375x679 kunal) the Lesson N of M row is the More sheet's first row, not a row in the column, so the board is the screen's width. This gate
+// predated that and went red at se on the shipped tree (13 of 31: q1b no row on screen, q1c measured against the missing row, q1d 4.02 lines
+// against three, q1h the row's top null). There, now: q1b - no Lesson row on screen, and the More sheet ("More for this lesson") carries it as
+// its own 44 row reading 'Lesson 1 of N Openings', previous off, next on; q1c - the box right under the TOP row (within 6) and on the board;
+// q1d - the lines pinned per geometry to what the shipped layout gives (WANT_L: six at kunal761, 390x844 and 375x679, four at 320x568, measured
+// 4.02 on 2d9ac21f: box 48..142.1); q1e - at 320x568 the board is the screen's width (320, top 144.1), no longer 'at least 300'; q1h - the row
+// stays off screen in every state. 700 and over (kunal761, 390x844) is unchanged.
 // KNOW ITS LIMIT: headless Chromium with ct_safe's numbers at kunal761 (they pad nothing); one lesson (the Italian Game) - a group's last
 // lesson (next switched off) is not driven; the type is this container's fonts, not his phone's.
 // CONTROL-RECORD: 62d084e5 2026-12-09 total=69 red=34 scope=env:CT_G997_GEOS=kunal761,se how=(run at 18640564) #555 B2: THE TREE BEFORE (the head before q1, 048f2296's chess.jsx, trial 6c20eb607dd4: q17's merged top row, the note box under the board) - TC-R555q1a (prev and next in the top row), q1b (no Lesson row), q1c (the box at 458..533 under the board) in every state at both phones, q1d (2.98 lines, six wanted) and q1e (board top 48) at kunal761, q1h at kunal761; q1f, q1g, q1i and the error lines green. The fix (trial b0d2c35a2c44) 135/0 at its four phones and sideways
 const L=require('../lib');const LS=require('../drive/lesson');
 const GEOS=(process.env.CT_G997_GEOS||'kunal761,390,kunal,se').split(',');
 const STATES=['demo-m0','demo-end','practice-m0','practice-complete'];
+const WANT_L={kunal761:6,'390':6,kunal:6,se:4};   /* the text box's lines per geometry on the shipped layout (see RE-KEYED above): six where the room allows, four at 320x568 */
 const READ=()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;const q=e.getBoundingClientRect();return {top:q.top,bottom:q.bottom,h:q.height,w:q.width};};
   const top=document.querySelector('[data-ct="lesson-top"]'),cr=document.querySelector('[data-ct="lesson-count-row"]');const inner=document.querySelector('[data-ct="lesson-note"] .scroll');
   const lh=inner?parseFloat(getComputedStyle(inner).lineHeight):null;
@@ -51,15 +61,21 @@ L.run(async()=>{
       try{await b.open();await LS.states[st](b);await b.settle(1200);R=await b.page.evaluate(READ);bd=await b.board();m=await b.metrics();}catch(e){err=String(e.message||e).slice(0,200);}
       const vw=m?m.vw:null,vh=m?m.vh:null;
       L.say(!err&&!!R&&!!R.top&&R.topClose&&R.topName&&!R.topNav&&R.top.top<=4,T+'TC-R555q1a the top row holds Close and the name and no previous or next lesson (top '+f1(R&&R.top&&R.top.top)+', nav in it '+(R&&R.topNav)+')',err);
-      L.say(!!R&&!!R.count&&!!R.top&&Math.abs(R.count.top-R.top.bottom)<=2&&Math.abs(R.count.h-44)<=0.5&&/^Lesson 1 of \d+ Openings$/.test(R.countTxt||'')&&R.prevOff===true&&R.nextOn===true,
+      const fold=vh!=null&&vh<700;
+      if(!fold)L.say(!!R&&!!R.count&&!!R.top&&Math.abs(R.count.top-R.top.bottom)<=2&&Math.abs(R.count.h-44)<=0.5&&/^Lesson 1 of \d+ Openings$/.test(R.countTxt||'')&&R.prevOff===true&&R.nextOn===true,
         T+'TC-R555q1b the Lesson row is its own 44 row under the top row (at '+f1(R&&R.count&&R.count.top)+' against '+f1(R&&R.top&&R.top.bottom)+'), reads "'+(R&&R.countTxt)+'", previous off '+(R&&R.prevOff)+', next on '+(R&&R.nextOn));
-      L.say(!!R&&!!R.note&&!!R.count&&!!bd&&R.note.top>=R.count.bottom-0.5&&R.note.top-R.count.bottom<=6&&Math.abs(bd.y-R.note.bottom)<=4,
-        T+'TC-R555q1c the text box sits between the Lesson row and the board (box '+f1(R&&R.note&&R.note.top)+'..'+f1(R&&R.note&&R.note.bottom)+', board top '+f1(bd&&bd.y)+')');
-      const lines=R&&R.win&&R.lh?R.win/R.lh:null;const want6=(gn==='kunal761'||gn==='390'),want3=(gn==='se');
-      L.say(lines!=null&&lines>=3-0.05&&(!want6||Math.abs(R.win-6*R.lh)<=1)&&(!want3||Math.abs(R.win-3*R.lh)<=1),
-        T+'TC-R555q1d the text box holds '+(lines==null?'?':lines.toFixed(2))+' lines'+(want6?' (six wanted)':want3?' (three: the screen is too short for more)':' (three or more)'));
+      else{let S=null,serr=null;if(R&&R.count===null){try{const fc=b.page.locator('[data-ct="lesson-finish-close"]');if(await fc.count()){await fc.first().click({timeout:3000});await b.settle(400);}   /* at practice-complete the finish card is over the foot: closed first, as he would, to reach More */
+          await b.page.click('button[aria-label="More for this lesson"]',{timeout:3000});await b.settle(600);S=await b.page.evaluate(READ);}catch(e){serr=String(e.message||e).slice(0,160);}}
+        L.say(!!R&&R.count===null&&!!S&&!!S.count&&Math.abs(S.count.h-44)<=0.5&&/^Lesson 1 of \d+ Openings$/.test(S.countTxt||'')&&S.prevOff===true&&S.nextOn===true,
+          T+'TC-R555q1b under 700 tall the Lesson row is not in the column (on screen: '+(R&&R.count?'at '+f1(R.count.top):'none')+') and is the More sheet\'s own 44 row ('+f1(S&&S.count&&S.count.h)+'), reads "'+(S&&S.countTxt)+'", previous off '+(S&&S.prevOff)+', next on '+(S&&S.nextOn),serr);}
+      const _above=fold?(R&&R.top):(R&&R.count);
+      L.say(!!R&&!!R.note&&!!_above&&!!bd&&R.note.top>=_above.bottom-0.5&&R.note.top-_above.bottom<=6&&Math.abs(bd.y-R.note.bottom)<=4,
+        T+'TC-R555q1c the text box sits between the '+(fold?'top row (the Lesson row is in the More sheet)':'Lesson row')+' and the board (box '+f1(R&&R.note&&R.note.top)+'..'+f1(R&&R.note&&R.note.bottom)+', above it '+f1(_above&&_above.bottom)+', board top '+f1(bd&&bd.y)+')');
+      const lines=R&&R.win&&R.lh?R.win/R.lh:null;const wantL=WANT_L[gn]||null;
+      L.say(lines!=null&&lines>=3-0.05&&(!wantL||Math.abs(R.win-wantL*R.lh)<=1),
+        T+'TC-R555q1d the text box holds '+(lines==null?'?':lines.toFixed(2))+' lines'+(wantL?' ('+wantL+' wanted'+(gn==='se'?': under 700 tall the Lesson row is in the More sheet, so the box keeps four':'')+')':' (three or more)'));
       const full=!!bd&&vw!=null&&Math.abs(bd.w-vw)<=1;
-      L.say(!!bd&&(gn==='se'?bd.w>=300:full)&&(gn!=='kunal761'||(bd.y>=222&&bd.y<=236)),T+'TC-R555q1e the board '+(bd?f1(bd.w)+' wide at '+f1(bd.y):'none')+' ('+(gn==='se'?'at least 300':'the screen\'s width')+(gn==='kunal761'?', top 222..236':'')+')');
+      L.say(!!bd&&full&&(gn!=='kunal761'||(bd.y>=222&&bd.y<=236)),T+'TC-R555q1e the board '+(bd?f1(bd.w)+' wide at '+f1(bd.y):'none')+' (the screen\'s width'+(gn==='kunal761'?', top 222..236':'')+')');
       const room=R&&R.line&&R.foot?R.foot.top-R.line.bottom:null;
       L.say(!!R&&!!R.line&&!!bd&&!!R.foot&&Math.abs(R.line.top-(bd.y+bd.h))<=4&&Math.abs(R.foot.bottom-vh)<=1&&room>=-0.5&&(gn!=='kunal761'||room>=50),
         T+'TC-R555q1f the moves line under the board (at '+f1(R&&R.line&&R.line.top)+', board ends '+f1(bd&&bd.y+bd.h)+'), the icon row at the foot (ends '+f1(R&&R.foot&&R.foot.bottom)+' of '+vh+'), room between '+f1(room));
@@ -67,7 +83,7 @@ L.run(async()=>{
       if(R&&bd)seen[st]={board:bd.y,bw:bd.w,note:R.note&&R.note.top,nh:R.note&&R.note.h,count:R.count&&R.count.top};
       L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));
       await b.close();}
-    const vals=Object.values(seen);const same=(k)=>vals.length===STATES.length&&vals.every(v=>v[k]!=null&&Math.abs(v[k]-vals[0][k])<=0.5);
+    const vals=Object.values(seen);const same=(k)=>vals.length===STATES.length&&vals.every(v=>(k==='count'&&v[k]===null&&vals[0][k]===null)||(v[k]!=null&&vals[0][k]!=null&&Math.abs(v[k]-vals[0][k])<=0.5));   /* count null in every state: the Lesson row is in the More sheet (under 700 tall) */
     L.say(same('board')&&same('bw')&&same('note')&&same('nh')&&same('count'),gn+': TC-R555q1h the board, the text box and the Lesson row do not move between '+STATES.join(', ')+' '+JSON.stringify(seen));
   }
   {const gn='w761h375';const b=await L.launch({geo:gn,name:'g997-'+gn,store:{ct_pool:'3'}});let R=null,bd=null,m=null,err=null;

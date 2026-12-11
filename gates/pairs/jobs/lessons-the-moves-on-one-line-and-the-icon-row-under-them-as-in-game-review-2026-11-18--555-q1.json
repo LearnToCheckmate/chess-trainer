@@ -13,7 +13,7 @@
   {"name": "text-box-stays-three-lines", "patch": "breaks/555-q1-text-box-stays-three-lines.diff",
    "why": "the text box never grows past today's three lines, so at his phone it is 75 and the board sits 57 higher than his 'about 229', with the room left over under the moves line", "mustFailIn": ["kunal761"]},
   {"name": "count-row-dropped", "patch": "breaks/555-q1-count-row-dropped.diff",
-   "why": "the Lesson N of M row is not drawn: the top row, then the text box straight under it", "mustFailIn": ["kunal761", "se 320x568"]},
+   "why": "the Lesson N of M row is not drawn: the top row, then the text box straight under it - and, under 700 tall, not in the More sheet either. RE-CUT at #555 B2 wrap-up (seat B2): since 6a0b9ce6 (his rule of 9 Dec, the board is always as big as it can be) the row is the More sheet's first row under 700 tall, and gate 335 was re-keyed to read it there at 320x568 (it was red 13 of 31 on the real code at se). The break's column hunk alone changes nothing at se (the row is not in the column there), so it now also drops the More sheet's row: trial be4246f0d5d4 TC-R555q1b red at se in all four states.", "mustFailIn": ["kunal761", "se 320x568"]},
   {"name": "box-follows-the-note-length", "patch": "breaks/555-q1-box-follows-the-note-length.diff",
    "why": "the box takes the note's own length (three to six lines) instead of the screen's room, so the board under it moves between plies and phases", "mustFailIn": ["kunal761"]}
  ],
