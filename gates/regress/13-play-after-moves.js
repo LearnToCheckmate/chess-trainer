@@ -56,8 +56,13 @@ const L=require('../lib');
 // batch 13 (jobs/short-upright-boards-sized-to-height-2026-11-12, the Play part, his q29 of 20 Nov 2026): the kunal card pin moves
 // 353@109 -> 375@113 - at 375x679 a game against the computer now has the eval bar ABOVE and the board the full width (chess.jsx playFit),
 // where the bar sat beside (a35, reversed on his word). The old pin held on 54754943's tree (trial a5a69f3a4462); see the CONTROL-RECORD.
-const PIN={kunal:{card:{w:375,top:113},pp:{w:375,top:103.7}},
-'390':{card:{w:390,top:150},pp:{w:390,top:128}}};
+// #555 RE-KEYED TO THE ONE BOARD HEIGHT [jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09, his q18; gate 344]: the
+// board now starts at 226 at 390x844 in both configurations (was 150 and 128), and at 375x679, where the full-width board cannot also start
+// at 226 and keep its row on the screen, at 198.5 against the computer and 191.5 in Pass & Play (was 113 and 103.7) - MEASURED after four and
+// five plies on the #555 bundle c8766586b794, against the old pins on a trial of a33b4ddf's chess.jsx (73eff6f2a05f, the tree before that job).
+// Widths unchanged. Same numbers as gate 10's Pass & Play re-key.
+const PIN={kunal:{card:{w:375,top:198.5},pp:{w:375,top:191.5}},
+'390':{card:{w:390,top:226},pp:{w:390,top:226}}};
 L.run(async()=>{
   for(const geo of ['kunal','390']){
     const b=await L.launch(L.geoOpts({geo,name:'k8-'+geo}));await b.open();
