@@ -94,7 +94,9 @@ const PRE=[
   // #555 B2 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04): the engine fact sheet's rungs, each a
   // phrasing measured in this corpus once its caches are re-checked on open (step 6)
   ['reply: allows mate in N', /allows mate in (?:three|four|five|six|seven|eight|nine|ten|\d+): $/,['after']],   // "It allows mate in three: ...Rxd4 with check, 19.exd4 Bf4 with check, 20.Kd1 Qxh1 mate."
-  ['reply: allows a forced mate', /allows a forced mate in \w+, starting $/,['after']],      // "It allows a forced mate in 12, starting ...Be5 with check."
+  // #555 B2x: since e96a3dde (his q3 pick A) a mate past five is said with no count - 'It allows a forced mate, starting ...Qf3 with check.' -
+  // so the count is optional here; the move is still checked in the position after the ply, as before.
+  ['reply: allows a forced mate', /allows a forced mate(?: in \w+)?, starting $/,['after']],      // "It allows a forced mate, starting ...Be5 with check."
   ['reply: wins (W7)', new RegExp('(?:wins?|could win) (?:(?:White|Black)’s PIECE|your PIECE|their PIECE|material): $'),['after']],   // "White wins Black’s pawn: 31.Nxe5 Rf4 32.Qd7 with check, Kh8 33.Rae1."
   ['reply: is mate next', /only legal move, and $/,['after']],                                  // "The only legal move, and 33.Rxd8 is mate next."
   ['reply: mates at once', /mates at once: $/,['after']],                                       // "White’s blunder. Black mates at once: ...Rd1 mate."
@@ -114,7 +116,7 @@ const CONN=[
   ['line: loses ... to', new RegExp('^(?: with check)? loses (?:White|Black)’s '+PIECE+' to $'),'chain'],
   ['line: threatening', /^(?: with check)?, threatening $/,'chainthreat'],
   ['line: threatening mate', /^(?: with check)?, threatening mate: $/,'chainthreat'],             // "Black plays ...Qxg2, threatening mate: 18...Qxh1 with check, 19.Kd2 Rxd4 ..."
-  ['line: threatening mate in N', /^(?: with check)?, threatening mate in \w+, starting $/,'chainthreat'],   // "Black could play ...c6, threatening mate in 12, starting 42...Qh3 with check."
+  ['line: threatening mate in N', /^(?: with check)?, threatening (?:mate in \w+|a forced mate), starting $/,'chainthreat'],   // #555 B2x, e96a3dde (q3): past five 'threatening a forced mate, starting 42...cxd5'   // "Black could play ...c6, threatening mate in 12, starting 42...Qh3 with check."
   // an engine line written out (rtRun): the next numbered move follows the previous one after at most one move written bare, which is
   // played here from the previous move's position ("19.Kd2 Rxd4 with check, 20.exd4": Rxd4 is Black's move between)
   ['line: a run', /^(?: with check)?,? (?:(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](?:x[a-h])?[1-8](?:=[QRBN])?|O-O(?:-O)?)(?: with check)?,? )?$/,'run'],                       // "Black plays ...Qxg2, threatening 18...Qxh1." (#555: the engine's threat)
