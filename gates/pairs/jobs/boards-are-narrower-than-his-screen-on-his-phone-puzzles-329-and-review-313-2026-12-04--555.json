@@ -13,7 +13,7 @@
  ],
  "breaks": [
   {"name": "a-tall-phone-never-folds", "patch": "breaks/320-a-tall-phone-never-folds.diff",
-   "why": "pzShort is the old 'under 700 tall' alone, so a tall phone at a larger text size keeps the verdict slot, the chips and the count row and the board narrows to 352 / 312 (his 329)", "mustFailIn": ["installed-x1.5", "installed-x2"]},
+   "why": "pzShort is the old 'under 700 tall' alone, so a tall phone at a larger text size keeps the verdict slot, the chips and the count row and the board narrows (his 329). RE-CUT at #555 B2 wrap-up to the orchestrator's ruling q44 B: this batch's layout (the tab bar hidden on board screens, the count in the top row, the one board height) leaves about 48 points to spare at installed x1.5, so the fold alone no longer decides the board's width there and the old cut read BLIND at x1.5 and x2. The break now ALSO puts the tab bar back on the Puzzles board (boardNoTabs' Puzzles term false - a break mutation, test files only), which is the room his 329 was measured with, and it is graded at installed-x2 only, where the never-folding tall layout narrows the board (the previous seat measured 323-331 wide). Ruling: q44 B.", "mustFailIn": ["installed-x2"]},
   {"name": "the-fold-waits-for-40px", "patch": "breaks/320-the-fold-waits-for-40px.diff",
    "why": "the fold's bound is 40 instead of 2, so at x1.5 (about 20px short) the tall layout stays and the board is narrower than the screen", "mustFailIn": ["installed-x1.5"]},
   {"name": "solved-drops-the-goals-height", "patch": "breaks/320-solved-drops-the-goals-height.diff",

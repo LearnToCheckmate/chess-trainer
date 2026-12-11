@@ -1,8 +1,15 @@
 diff --git a/chess.jsx b/chess.jsx
-index a13f1f2f..3ed7b921 100644
+index c81078e4..ea3d6e61 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11529,5 +11529,5 @@ function AppMain(){
+@@ -8288,5 +8288,5 @@ function AppMain(){
+   const tacRail=wide&&mode==='learn'&&learnGroup==='tactics'&&openIdx===null;   /* #550 BSA-L-01: sideways Tactics & Strategy - the tab bar is the right rail, the board the full height */
+   const sideRail=pzRail||tacRail;
+-  const boardNoTabs=!homeScreen&&((mode==='puzzle'&&(pzView==='browse'||pzView==='online'))||(mode==='learn'&&learnGroup==='tactics'&&openIdx===null));   /* #555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04 (his note of 2 Dec, B14-Q29: the row with the home icon is not shown on screens with a board): the Puzzles board (training, free play, online), the mistakes drill (a puzzle-mode board) and the Tactics and Strategy page hide the tab bar as Play, the review move screens and lessons already did. Each keeps its back button in the top row. Sideways the rail goes with it, so pzRail and tacRail reserve none of its width. */
++  const boardNoTabs=!homeScreen&&((false)||(mode==='learn'&&learnGroup==='tactics'&&openIdx===null));   /* #555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04 (his note of 2 Dec, B14-Q29: the row with the home icon is not shown on screens with a board): the Puzzles board (training, free play, online), the mistakes drill (a puzzle-mode board) and the Tactics and Strategy page hide the tab bar as Play, the review move screens and lessons already did. Each keeps its back button in the top row. Sideways the rail goes with it, so pzRail and tacRail reserve none of its width. */
+   /* #550 helper B (jobs/landscape-puzzle-prev-next-unnamed-and-under-the-tab-bar-2026-11-03, whatIsLeft; Kunal's Option A, answer a8: "on
+      sideways ... that floating row at the bottom should not be there"): THE OTHER SIDEWAYS PAGES on a phone turned - Discover and its lists,
+@@ -12241,5 +12241,5 @@ function AppMain(){
    useLayoutEffect(()=>{try{const e=pzGoalRef.current;if(e&&!puzSolved){const h=e.getBoundingClientRect().height;if(h>0)pzGoalHRef.current=h;}}catch(e){}});
    const _pzFoldKey=vp.w+'x'+vp.h;
 -  const pzShort=!wide&&(vp.h<700||pzFold===_pzFoldKey);   /* #555 B1: the Puzzles screen's short-phone layout: under 700 tall, or a tall phone whose column cannot hold the board (pzFold) */
