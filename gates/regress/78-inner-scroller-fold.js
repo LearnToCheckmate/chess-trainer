@@ -67,18 +67,25 @@ L.run(async()=>{
   // skips this block and runs only the primary-actions loop below (TC-INV-08f..08j at Kunal's phone and the seven columns).
   if(!process.env.CT_G78_PRIM_ONLY){const g='kunal761';const b=await L.launch(L.geoOpts({geo:g,name:'tactics-late-settle'}));await b.open();let ok=true;
    const rd=()=>b.page.evaluate(()=>{const gs=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).gridTemplateColumns.split(' ').length===8&&d.getBoundingClientRect().width>100).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width);
-     const bar=document.querySelector('[data-ct="tabbar"]')||{getBoundingClientRect:()=>({top:window.innerHeight,height:0,bottom:window.innerHeight})};if(!gs.length||!bar)return null;const r=gs[0].getBoundingClientRect();return {top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,barTop:Math.round(bar.getBoundingClientRect().top*10)/10};});
+     const bar=document.querySelector('[data-ct="tabbar"]')||{getBoundingClientRect:()=>({top:window.innerHeight,height:0,bottom:window.innerHeight})};if(!gs.length||!bar)return null;const r=gs[0].getBoundingClientRect();const ab=document.querySelector('[data-ct="tactics-above"]');return {top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,barTop:Math.round(bar.getBoundingClientRect().top*10)/10,above:ab?Math.round(ab.getBoundingClientRect().top*10)/10:null};});
    try{await D.states['tactics'](b);await b.settle(600);
      await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(x=>/^Show answer$/.test(((x.innerText||'').trim()||x.getAttribute('aria-label')||'')));if(x)x.click();});await b.settle(600);}catch(e){ok=false;}
    const m0=ok?await rd():null;   // card 1 with its answer shown, so the next tap is "Next motif" - a CARD CHANGE, which is what re-runs fit()
    const push=m0?Math.round(Math.max(40,m0.barTop-m0.bottom+40)):0;   // far enough that a board NOT re-measured ends 40px under the tab bar: at kunal761 the board is width-bound with room below it
    if(m0){await b.page.evaluate((push)=>{const tgt=()=>{const gs=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).gridTemplateColumns.split(' ').length===8&&d.getBoundingClientRect().width>100).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width);return gs[0]?gs[0].parentElement:null;};
-       const mo=new MutationObserver(()=>{mo.disconnect();requestAnimationFrame(()=>{const p=tgt();if(p){p.style.paddingTop=push+'px';window.__late08p=true;}});});
+       const mo=new MutationObserver(()=>{mo.disconnect();requestAnimationFrame(()=>{const ab=document.querySelector('[data-ct="tactics-above"]');if(ab){ab.style.marginTop=(parseFloat(getComputedStyle(ab).marginTop)||0)+push+'px';window.__late08p=true;window.__above08p=true;return;}const p=tgt();if(p){p.style.paddingTop=push+'px';window.__late08p=true;}});});
        mo.observe(document.getElementById('root'),{subtree:true,childList:true,characterData:true,attributes:true});
        const x=[...document.querySelectorAll('button')].find(x=>/^Next motif/.test(((x.innerText||'').trim()||x.getAttribute('aria-label')||'')));window.__next08p=!!x;if(x)x.click();},push);
      await b.settle(900);}
    const m1=m0?await rd():null;const late=await b.page.evaluate(()=>!!window.__late08p&&!!window.__next08p);
-   L.say(!!m0&&!!m1&&late&&Math.abs((m1.top-m0.top)-push)<=2,'TC-INV-08p '+g+' PRECONDITION the late layout was provoked: the board\'s top moved '+(m0&&m1?Math.round((m1.top-m0.top)*10)/10:'?')+'px after the first frame of the card change (pushed '+push+'px, enough that an unre-measured board ends 40px under the tab bar)',{m0,m1,late,push});
+   // #555 B2x: SINCE f94a1df1 (the one board height for Tactics and Strategy) THE CARD BOX IS ABOVE THE BOARD (tactics-above, height upH) and
+   // fit() counts the board's room from THAT box's top, not the board's - so a push between the box and the board (the board's parent, where
+   // this block used to push) is a place fit() by design does not measure, and the board ended 40px under the foot on the #555 bundle
+   // c8766586b794 while every re-measure ran. The late layout is now provoked ABOVE what fit() measures: the box's own top margin grows by the
+   // push (a row above it settling late). The question is unchanged - is the layout re-measured in a later frame - and so is the line below.
+   // On a bundle with no tactics-above (before f94a1df1) the push stays on the board's parent and the precondition reads the board's top.
+   const above=await b.page.evaluate(()=>!!window.__above08p);const dq=above?(m0&&m1&&m0.above!=null&&m1.above!=null?m1.above-m0.above:null):(m0&&m1?m1.top-m0.top:null);
+   L.say(!!m0&&!!m1&&late&&dq!=null&&Math.abs(dq-push)<=2,'TC-INV-08p '+g+' PRECONDITION the late layout was provoked: '+(above?'the card box above the board':'the board\'s top')+' moved '+(dq!=null?Math.round(dq*10)/10:'?')+'px after the first frame of the card change (pushed '+push+'px, enough that an unre-measured board ends 40px under the tab bar)',{m0,m1,late,push,above});
    L.say(!!m1&&m1.bottom<=m1.barTop,'TC-INV-08p '+g+' after a layout that settles AFTER the first frame, the board was re-measured: it ends '+(m1?(m1.barTop-m1.bottom>=0?(Math.round((m1.barTop-m1.bottom)*10)/10+'px above'):(Math.round((m1.bottom-m1.barTop)*10)/10+'px UNDER')):'?')+' the tab bar',{m0,m1});
    L.say(b.errs.length===0,'TC-INV-08p '+g+' zero app errors',b.errs.slice(0,3));
    await b.close();}
@@ -210,7 +217,7 @@ L.run(async()=>{
     const rsc=root?Math.max(0,root.scrollHeight-root.clientHeight):null;
     const back=[...document.querySelectorAll('button')].find(x=>/^(‹ Back)$/.test((x.innerText||'').trim())||x.getAttribute('aria-label')==='Back');const backTop=back?Math.round(back.getBoundingClientRect().top):null;
     const btn=re=>[...document.querySelectorAll('button')].some(x=>re.test((x.innerText||'').trim()||x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().height>2);   // batch 13: icons-only RowBtn named by aria-label
-    const ctr=[...document.querySelectorAll('span,[data-ct="tactics-count"]')].map(x=>(x.innerText||'').trim()).map(t=>/(?:^|· )(\d+)\/(\d+)$/.exec(t)).find(Boolean);   // #555 B1 (AUD-L04): the motif counter is a button now (tactics-count); Strategy's stays a span
+    const ctr=[...document.querySelectorAll('span,[data-ct="tactics-count"]')].map(x=>(x.innerText||'').trim()).map(t=>/(?:^|· )(\d+)\/(\d+)$/.exec(t)||/^(?:Motif|Idea) (\d+) of (\d+)(?:\s|$)/.exec(t)).find(Boolean);   /* #555 B2x: since 0db9e4e3 (job 3 (b), his q4) the count is in the top row upright, 'Motif N of 13' / 'Idea N of 18' (tactics-count-txt) - the N/M form stays for a bundle before it */   // #555 B1 (AUD-L04): the motif counter is a button now (tactics-count); Strategy's stays a span
     const o={board:!!gs.length,bar:!!bar,head,tacticsCtl:btn(/^Show answer$/),strategyCtl:btn(/^(‹ Prev|Previous idea)$/),card:ctr?+ctr[1]:null,of:ctr?+ctr[2]:null,ctls,rsc,backTop};
     if(!gs.length||!bar)return o;const r=gs[0].getBoundingClientRect(),t=bar.getBoundingClientRect();
     return Object.assign(o,{top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,barTop:Math.round(t.top*10)/10,left:Math.round(r.left*10)/10,right:Math.round(r.right*10)/10,vw:window.innerWidth});});
