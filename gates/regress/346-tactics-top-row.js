@@ -65,8 +65,8 @@ L.run(async()=>{
     /* at 320 wide one title ('Rooks belong behind passed pawns') needs three lines between the triangles (measured 39 of 26 at 128 wide):
        there the name may be cut ONLY by its two-line clamp, which draws the ellipsis, never by a clip (CLAUDE.md, #387: say when you cut) */
     L.say(ideas.every((x,i)=>x.c===cntW('Idea',i+1,18)&&x.n&&(tall?!x.cut:(!x.cut||x.clamp))),T+'TC-R555j3f every idea\'s count and title is whole in the top row ('+ideas.filter(x=>!x.cut).length+' of 18'+(tall?'':'; at 320 a title longer than two lines is cut by its clamp, with the ellipsis')+')',ideas.filter(x=>x.cut));
-    await tap(b,'strat-prev',400);s=await b.page.evaluate(READ);L.say(s.cnt==='Idea 18 of 18',T+'TC-R555j3b Previous idea from idea 1 comes round to "'+s.cnt+'"');
-    await tap(b,'tactics-tab-motifs',600);s=await b.page.evaluate(READ);L.say(s.kind==='tactics-idea'&&/^Motif \d+ of 13$/.test(s.cnt||''),T+'TC-R555j3b the switch\'s Tactics goes back to the motifs: "'+s.cnt+'"');
+    await tap(b,'strat-prev',400);s=await b.page.evaluate(READ);L.say(s.cnt===cntW('Idea',18,18),T+'TC-R555j3b Previous idea from idea 1 comes round to "'+s.cnt+'"');
+    await tap(b,'tactics-tab-motifs',600);s=await b.page.evaluate(READ);L.say(s.kind==='tactics-idea'&&new RegExp('^'+cntW('Motif','\\d+',13)+'$').test(s.cnt||''),T+'TC-R555j3b the switch\'s Tactics goes back to the motifs: "'+s.cnt+'"');
     const tt=tops.filter(v=>v!=null);const spread=Math.max(...tt)-Math.min(...tt);
     L.say(tt.length===tops.length&&spread<=0.5&&(!tall||Math.abs(tt[0]-TARGET)<=1)&&widths.every(w=>w!=null&&Math.abs(w-m.vw)<=0.5),T+'TC-R555j3e the board does not move: its top is '+tt[0]+' on all '+tt.length+' cards of both tabs (spread '+Math.round(spread*10)/10+(tall?', 226 within 1':'')+') and it is the full width',{tops:[...new Set(tt)],widths:[...new Set(widths)]});
     L.say(b.errs.length===0,T+'TC-R555j3g zero app errors',b.errs.slice(0,3));
