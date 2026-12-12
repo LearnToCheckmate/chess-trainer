@@ -96,7 +96,7 @@
 193-grade-table-dots-apart	kunal761,se	default	#554	recorded from #554
 194-drill-jump-to-a-card	kunal761,se	store=ct_bril_lib+ct_bril_reset_v1+ct_mybrilliancies+ct_pool,store=ct_mymistakes+ct_pool	#554	recorded from #554
 195-mate-line-on-the-board	kunal761,se	store=ct_bril_lib+ct_bril_reset_v1+ct_mybrilliancies+ct_pool	#554	recorded from #554
-196-newest-move-in-view	kunal761,se,w761h375	store=ct_mymistakes+ct_pool,store=ct_pool	#554	recorded from #554
+196-newest-move-in-view	kunal761,se	store=ct_mymistakes+ct_pool,store=ct_pool	#555	narrowed: gate 196 split at the 900 s per-gate limit: its sideways geometry (w761h375) moved to gate 368-newest-move-in-view-sideways, which carries it [record-sections, 555-subset-all.log, #555]
 20-review	390,kunal,kunal730,kunal761,se,short375	store=ct_acctgames+ct_accts+ct_evalcache+ct_revgrade,store=ct_acctgames+ct_accts+ct_revgrade,store=ct_evalcache+ct_pool+ct_revgrade,store=ct_evalcache+ct_revgrade,store=ct_evalgraph+ct_pool+ct_revgrade,store=ct_pool+ct_revgrade,store=ct_revgrade	#554	recorded from #554
 200-review-graph-markers-inside	kunal761,se,w844h390	store=ct_pool	#554	recorded from #554
 201-book-only-bubble	kunal761,se	store=ct_acctgames+ct_accts+ct_bril_reset_v1+ct_pool	#554	recorded from #554
