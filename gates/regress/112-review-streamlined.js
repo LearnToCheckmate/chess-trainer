@@ -38,6 +38,12 @@ L.run(async()=>{
   for(const G of GEOS){const tag=G.label||G.g;
     const b=await L.launch({geo:L.geoKey(G.g),name:'stream-'+tag,store:{ct_pool:'3'}});await b.open();
     let ok=true;try{await R.importPgn(b,R.PGN_OPERA);await b.tapText(/^Start review ›$/,{wait:900});await R.goPly(b,19);await b.settle(900);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,140));}
+    /* #555 wrap-up (the 10:26Z final suite, red at kunal761 only, green in three earlier runs on the same bundle): while the
+       explanation is still coming, the toolbar carries a seventh button, rev-why-graph 'Show the graph while the explanation is
+       coming' (chess.jsx, the _whyRow FootBtn), by design. TC-R192c is about the SETTLED toolbar, so wait for that button to go
+       (up to 30 s) before reading; if it never goes, the read happens anyway and TC-R192c reports the seven buttons it sees. */
+    let whyWait=null;if(ok){const t0=Date.now();whyWait=await b.page.waitForFunction(()=>!document.querySelector('[data-ct="rev-why-graph"]'),null,{timeout:30000}).then(()=>Date.now()-t0,()=>-1);await b.settle(300);}
+    if(whyWait!==null)L.note(tag+': waited '+whyWait+' ms for the explanation to arrive (rev-why-graph gone; -1 = it never went)');
     const m=ok?await read(b):null;
     L.say(ok&&!!m&&!!m.board,tag+': TC-R192 DENOMINATOR the review is at 10.Nxb5 and the board is measured',m&&m.board);
     if(!m||!m.board){await b.close();continue;}
