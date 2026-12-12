@@ -1,12 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9623,7 +9623,7 @@
-       poolClose();
-       for(let i=0;i<N;i++)out.push(sfGradePly(res.positions[i],res.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,MISSED_BRIL,gradeHist(res,evW,bU,i)));
-       /* #555 B2: the engine fact sheet of each move (factSheet), built from this review's own engine output; rtLadder reads it as a.fx */
--      for(let i=0;i<N;i++){try{if(!pvU[i]||!pvU[i+1])continue;const t=thU[i];const F=factSheet(res.positions[i],res.plies[i].move,{pre:{pv:pvU[i],cpW:evW[i]},post:{pv:pvU[i+1],cpW:evW[i+1]},rep:t?t.rep:null,thr:t||null,pre2:d2U[i]||null});if(F)out[i].fx=F;}catch(e){}}
-+      for(let i=0;i<N;i++){try{if(!pvU[i]||!pvU[i+1])continue;const t=thU[i];const F=factSheet(res.positions[i],res.plies[i].move,{pre:{pv:pvU[i],cpW:evW[i]},post:{pv:pvU[i+1],cpW:evW[i+1]},rep:t?t.rep:null,thr:t||null,pre2:d2U[i]||null});if(F&&false)out[i].fx=F;}catch(e){}}
+@@ -9908,7 +9908,7 @@ function AppMain(){
+          MessageChannel turn, not a timer, so a review left running in a hidden tab is not held to the browser's background timer rate. Nothing
+          here reads state outside this review's own arrays, so the sheets are the same ones. */
+       const _yield=()=>new Promise(r=>{try{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r();};c.port2.postMessage(0);}catch(e){setTimeout(r,0);}});
+-      for(let i=0;i<N;i++){if(i%6===0)await _yield();try{if(!pvU[i]||!pvU[i+1])continue;const t=thU[i];const F=factSheet(res.positions[i],res.plies[i].move,{pre:{pv:pvU[i],cpW:evW[i]},post:{pv:pvU[i+1],cpW:evW[i+1]},rep:t?t.rep:null,thr:t||null,pre2:d2U[i]||null});if(F)out[i].fx=F;}catch(e){}}
++      for(let i=0;i<N;i++){if(i%6===0)await _yield();try{if(!pvU[i]||!pvU[i+1])continue;const t=thU[i];const F=factSheet(res.positions[i],res.plies[i].move,{pre:{pv:pvU[i],cpW:evW[i]},post:{pv:pvU[i+1],cpW:evW[i+1]},rep:t?t.rep:null,thr:t||null,pre2:d2U[i]||null});if(F&&false)out[i].fx=F;}catch(e){}}
        // #357 done in a second pass because the line reads FORWARD from each move, so the whole
        // array has to exist first. Only the classes that are worth a demonstration carry one.
        for(let i=0;i<out.length;i++){

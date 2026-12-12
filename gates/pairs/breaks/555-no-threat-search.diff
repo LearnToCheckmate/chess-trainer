@@ -1,11 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
-index de9c251c..30c6f9c0 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9408,5 +9408,5 @@ function AppMain(){
+@@ -9872,7 +9872,7 @@ function AppMain(){
+          sheet's threat. One search per slip, on a fresh table, at the review's own depth; a search that does not finish leaves that slip
           with no threat (and so no threat sentence), never a partial one. */
        try{const _sl3=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
--        for(let i=0;i<N;i++){if(thU[i]||!pvU[i]||!pvU[i+1])continue;let g=null;try{g=sfGradePly(res.positions[i],res.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,MISSED_BRIL,gradeHist(res,evW,bU,i));}catch(e){}
-+        for(let i=0;i<N;i++){if(true)continue;let g=null;try{g=sfGradePly(res.positions[i],res.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,MISSED_BRIL,gradeHist(res,evW,bU,i));}catch(e){}
+-        for(let i=0;i<N;i++){if(thU[i]||!pvU[i]||!pvU[i+1])continue;let g=null;try{g=_gr(i);}catch(e){}
++        for(let i=0;i<N;i++){if(true)continue;let g=null;try{g=_gr(i);}catch(e){}
            const _L=g&&g.cls&&g.cls.label;if(!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test(_L||''))continue;
            const post=res.positions[i+1];const rp=(bU[i+1]&&uciToMove(post,bU[i+1]))||(res.plies[i+1]&&res.plies[i+1].move)||null;if(!rp)continue;
+           const g3=makeMove(post,rp);const Ot=post.turn,M=Ot==='w'?'b':'w';if(isInCheck(g3.board,M))continue;const nf=toFEN({...g3,turn:Ot,ep:null});
