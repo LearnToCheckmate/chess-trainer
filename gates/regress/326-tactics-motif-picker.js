@@ -25,9 +25,11 @@ const open=async(b)=>{await LS.states['tactics'](b);await b.settle(300);};
 const count=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="tactics-count"]');if(!e)return null;const q=e.getBoundingClientRect();
   const cx=q.left+q.width/2,cy=q.top+q.height/2;const hit=(y)=>{const h=document.elementFromPoint(cx,y);return !!(h&&h.closest('[data-ct="tactics-count"]'));};
   let up=0,dn=0;while(up<40&&hit(cy-up-0.5))up++;while(dn<40&&hit(cy+dn+0.5))dn++;   // the hit-testable extent through the centre, 1px steps
+  /* #555 wrap-up (gate 178's fix, 7858905c): at a width of 360 or less the count drops its word ('1 of 13'), wider it keeps
+     'Motif N of 13' (his 375 phone). The counter is read in the form for the width, so the wrong form at either width reads n=0. */
   /* #555 B2 job 3 (b), his q4 (Desk 152 A): upright the counter is the top row's 'Motif N of 13' over the motif's name (tactics-name); sideways
      it is still the card's 'level · N/13' chip beside the name. Both read here as n of N and the name. */
-  const txt=(e.innerText||'').replace(/\s+/g,' ').trim();const mU=/Motif (\d+) of (\d+)/.exec(txt),mS=/(\d+)\/(\d+)$/.exec(txt);const nmE=document.querySelector('[data-ct="tactics-name"]');
+  const txt=(e.innerText||'').replace(/\s+/g,' ').trim();const mU=(innerWidth<=360?/^(\d+) of (\d+)/:/Motif (\d+) of (\d+)/).exec(txt),mS=/(\d+)\/(\d+)$/.exec(txt);const nmE=document.querySelector('[data-ct="tactics-name"]');
   return {tag:e.tagName,txt,n:mU?+mU[1]:(mS?+mS[1]:0),N:mU?+mU[2]:(mS?+mS[2]:0),h:+q.height.toFixed(1),tapH:up+dn,up,dn,cls:e.className,cx,cy,
     head:nmE&&e.contains(nmE)?(nmE.innerText||'').trim():(e.parentElement&&e.parentElement.firstElementChild?(e.parentElement.firstElementChild.innerText||'').trim():'')};});
 const sheet=(b)=>b.page.evaluate(()=>{const s=document.querySelector('[data-ct="tactics-pick"]');if(!s)return null;
