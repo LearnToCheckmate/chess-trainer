@@ -215,3 +215,4 @@
 297	295	raise	2026-12-10	555	build__1796689671409	seat B2 placeholders 990 and 991 numbered 363 (job 87) and 364 (job 97 SYN-09)	-	d32d284599d1
 298	297	raise	2026-12-10	555	build__1796689671409	seat B1 placeholder 997 numbered 365 (job 118, Play at larger text)	-	b81699191e01
 300	298	raise	2026-12-10	555	build__1796689671409	seat B2 placeholders 992 and 993 numbered 366 (job 97 SYN-10) and 367 (job 86 SPD-06)	-	182e817ef459
+301	300	raise	2026-12-12	555	build__1796689671409	gate 196 split at the 900 s per-gate limit: its sideways geometry runs as 368-newest-move-in-view-sideways (#555 wrap-up)	-	6bcec78ee1cc
