@@ -25,8 +25,8 @@ const L=require('../lib');const RV=require('../drive/review');const cp=require('
 const RUNS=Math.max(2,parseInt(process.env.CT_G166_RUNS||'5',10));
 const REC=()=>{const W=window.Worker;if(!W||window.__engRec)return;const all=window.__engRec=[];
   window.Worker=function(u,o){const w=new W(u,o);const rec={url:String(u),searches:[],cur:null,cleared:false,fen:null};all.push(rec);const pm=w.postMessage.bind(w);
-    w.postMessage=function(m){try{const s=String(m);if(s==='ucinewgame')rec.cleared=true;else if(s.indexOf('position fen ')===0)rec.fen=s.slice(13);
-      else if(s.indexOf('go ')===0){rec.cur={go:s,fen:rec.fen,cleared:rec.cleared,pv:null,best:null};rec.cleared=false;}}catch(e){}return pm(m);};
+    w.postMessage=function(m){try{const s=String(m);if(s==='stop'){if(rec.cur)rec.cur.stopped=true;}else if(s==='ucinewgame')rec.cleared=true;else if(s.indexOf('position fen ')===0)rec.fen=s.slice(13);
+      else if(s.indexOf('go ')===0){rec.cur={go:s,fen:rec.fen,cleared:rec.cleared,pv:null,best:null,stopped:false};rec.cleared=false;}}catch(e){}return pm(m);};
     w.addEventListener('message',e=>{try{const s=String(e.data);const c=rec.cur;if(!c)return;
       if(/ pv /.test(s)&&!/ multipv [2-9]/.test(s))c.pv=s.split(' pv ')[1];
       else if(s.indexOf('bestmove')===0){c.best=s.split(' ')[1];rec.searches.push(c);rec.cur=null;}}catch(e){}});
@@ -53,6 +53,15 @@ async function oneRun(name,opts){
   await b.close();return {ok,head,why,eng,det,rv,sheet};
 }
 const timed=r=>{const out=[];for(const w of r.eng)for(const s of w.searches)if(!/^go depth /.test(s.go)||/movetime/.test(s.go))out.push(s);return out;};
+/* #555 B2z: A SEARCH THE APP STOPPED IS NOT AN ANSWER. The best-lines engine (chess.jsx makeBestLines, 'go nodes' for BEST_LINES_MS) is
+   asked for the start position when Review opens at ply 0, and goPly(25) asks it again moments later (startReview settles 600 ms) - its ask() posts 'stop' to the
+   running search and its onMsg DISCARDS that search's bestmove (S.next set: start the newer question). On a loaded machine the 1.2M-node
+   start-position search had not finished by then, so its cut-short line (d2d4 alone, or e2e4 e7e6) was compared as though it were the
+   engine's answer: the #555 final suite's 'rnbqkbnr/... w KQkq - 0 1 differs' red, reproduced on the bundle before b4c65796 as well
+   (0512391370cd). A node count makes a search that RUNS TO ITS END repeatable; one stopped by a newer question ends where the clock
+   left it, by design. So the comparisons below read only searches with no 'stop' posted while they ran; the stopped ones are counted
+   in a note, and TC-R228c's precondition still needs the ply-25 refutation answered in full in every run. */
+const answered=r=>timed(r).filter(s=>!s.stopped);
 const gos=r=>{const out=[];for(const w of r.eng)for(const s of w.searches)out.push(s.go);return out;};
 L.run(async()=>{
   // ── TC-R228f: THE ONE PLACE A TIMED SEARCH IS WRITTEN, ON chess.jsx ITSELF (gates/engine-extract.js; control CT_SRC) ─────────
@@ -87,7 +96,8 @@ L.run(async()=>{
   // the ply-25 refutation search: the FEN searched with 'go nodes' whose answered line starts with the bishop taking on e7 (g5e7)
   // every timed search, whatever its command: under test they are all 'go nodes' (TC-R228b), and on a copy that keeps the clock the
   // same comparison is what shows the lines drifting, rather than finding nothing to compare
-  const byFen=runs.map(r=>{const m={};for(const s of timed(r))if(s.fen){(m[s.fen]=m[s.fen]||[]).push((s.pv||s.best||'').trim());}return m;});
+  L.note('    searches stopped by a newer question and so not compared, per run: '+runs.map(r=>timed(r).filter(s=>s.stopped).map(s=>s.fen.split(' ')[0]===('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR')?'start':s.fen.slice(0,12)).join('+')||'0').join(', '));
+  const byFen=runs.map(r=>{const m={};for(const s of answered(r))if(s.fen){(m[s.fen]=m[s.fen]||[]).push((s.pv||s.best||'').trim());}return m;});
   const common=Object.keys(byFen[0]||{}).filter(f=>byFen.every(m=>m[f]));
   const target=common.find(f=>byFen[0][f].some(pv=>/^g5e7\b/.test(pv)));
   L.say(!!target,'TC-R228c PRECONDITION the refutation search of ply 25 (a timed search answered with g5e7, Bxe7) was found in all '+runs.length+' runs; '+common.length+' positions were searched in every run',{target,common:common.length});
