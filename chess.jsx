@@ -3008,7 +3008,10 @@ function fxLine(g,ucis,max,lead){const o={sans:[],ucis:[],mate:false,net:0,caps:
       let v=0;if(cap)v+=SEEVAL[cap.t]||0;if(m.promo)v+=(SEEVAL[String(m.promo).toLowerCase()]||0)-1;
       const nx=makeMove(cur,m);o.sans.push(san);o.ucis.push(String(ucis[k]));
       if(counting){o.net+=side===me?v:-v;if(cap)o.caps.push({k,side,t:cap.t});if(cap||m.promo||/[+#]$/.test(san))last=k;o.n=k+1;if(k-last>=2)counting=false;}
-      cur=nx;if(getStatus(cur)==='checkmate'){o.mate=true;break;}}}catch(e){}
+      cur=nx;const _hs=nx.history&&nx.history[nx.history.length-1];if(_hs?(/#$/.test(_hs.san)||(m.castle&&getStatus(cur)==='checkmate')):getStatus(cur)==='checkmate'){o.mate=true;break;}}}catch(e){}
+  /* #555 B2y: makeMove has already counted the reply's legal moves and written '#' exactly when the side to move is in check with none
+     (getStatus's checkmate on the same board, turn, castling and ep), so the line reads its own SAN instead of counting them again - except
+     a castle, which makeMove writes bare (O-O) even when it mates. */
   return o;}
 const fxU=(m)=>m?(rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'')):null;
 /* eng: {pre:{pv,cpW}, post:{pv,cpW}, rep:<uci the threat is relative to>, thr:{pv,cpW}} - pre/post the engine's best line and White-frame
@@ -9713,6 +9716,14 @@ function AppMain(){
       const N=res.plies.length;
       const evW=new Array(N+1),ev2W=new Array(N+1),bU=new Array(N),aU=new Array(N);
       const pvU=new Array(N+1);let thU={};const d2U={};   /* #555 B2: the engine's best line at every position, and the null-move threat after each slip's reply: the fact sheet's engine output */
+      /* #555 B2y (gate 147 TC-R439, a stored game's review): ONE GRADE PER PLY, MEMOIZED. The slip pass (a cached review), the threat pass, the
+         deeper-search pass and the final grading each graded every ply with the same arguments, so a review's end ran up to four full
+         sfGradePly passes in one synchronous task (the threat pass came with cb322435; longest task 2.0-3.7 s at 4x against main's 0.9). The
+         arguments (evW, ev2W, bU, aU, the positions) are final before the first of these passes runs and sfGradePly reads nothing else that
+         moves, so the first call's result is the answer for every later one; a call that throws is not kept and throws again where it did.
+         The passes before the final one only read the label, so sharing the object the final pass keeps (and later gives fx and pv) changes
+         nothing they read. */
+      const _grC=new Array(N);const _gr=(i)=>_grC[i]!==undefined?_grC[i]:(_grC[i]=sfGradePly(res.positions[i],res.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,MISSED_BRIL,gradeHist(res,evW,bU,i)));
       // NOTE: never change this tag without a reason. Bumping it from sf18b to sf18c in #343 silently threw away
       // every review Kunal had cached, which is why a repeat review suddenly took a minute again.
       const _ck=_ckEarly;const _hit=evalCacheGet(_ck);
@@ -9728,7 +9739,7 @@ function AppMain(){
            are searched once on the pool at the review's depth, then each slip's null-move threat, and the lines are cached with the entry -
            the next open reads them. Only the slips: about three searches each. A search that does not finish leaves that slip with no sheet. */
         if(!(Array.isArray(_hit.pvU)&&_hit.pvU.length===N+1)){try{
-          const slips=[];for(let i=0;i<N;i++){let g=null;try{g=sfGradePly(res.positions[i],res.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,MISSED_BRIL,gradeHist(res,evW,bU,i));}catch(e){}
+          const slips=[];for(let i=0;i<N;i++){let g=null;try{g=_gr(i);}catch(e){}
             if(/^(Inaccuracy|Mistake|Blunder|Miss)$/.test((g&&g.cls&&g.cls.label)||''))slips.push(i);}
           const sl=slips.length?(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead):[];
           if(sl.length){const ps=[...new Set(slips.flatMap(i=>[i,i+1]))];const tot=ps.length+slips.length;let k=0,dn=0;
@@ -9861,7 +9872,7 @@ function AppMain(){
          sheet's threat. One search per slip, on a fresh table, at the review's own depth; a search that does not finish leaves that slip
          with no threat (and so no threat sentence), never a partial one. */
       try{const _sl3=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
-        for(let i=0;i<N;i++){if(thU[i]||!pvU[i]||!pvU[i+1])continue;let g=null;try{g=sfGradePly(res.positions[i],res.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,MISSED_BRIL,gradeHist(res,evW,bU,i));}catch(e){}
+        for(let i=0;i<N;i++){if(thU[i]||!pvU[i]||!pvU[i+1])continue;let g=null;try{g=_gr(i);}catch(e){}
           const _L=g&&g.cls&&g.cls.label;if(!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test(_L||''))continue;
           const post=res.positions[i+1];const rp=(bU[i+1]&&uciToMove(post,bU[i+1]))||(res.plies[i+1]&&res.plies[i+1].move)||null;if(!rp)continue;
           const g3=makeMove(post,rp);const Ot=post.turn,M=Ot==='w'?'b':'w';if(isInCheck(g3.board,M))continue;const nf=toFEN({...g3,turn:Ot,ep:null});
@@ -9879,7 +9890,7 @@ function AppMain(){
          depth plus 4 per such card (14.Nd4 of game 183973696270: the review's 14...Rxd4 15.Qxd4 wins the exchange; depth 18's 14...Qxg2
          and depth 22's 14...Qa6 win nothing). */
       try{const FX_D2=4;const _c2=evalCacheGet(_ck);if(_c2&&_c2.d2U&&typeof _c2.d2U==='object')Object.assign(d2U,_c2.d2U);
-        const want=[];for(let i=0;i<N;i++){if(d2U[i]!==undefined||!Array.isArray(pvU[i])||!pvU[i][0])continue;let g=null;try{g=sfGradePly(res.positions[i],res.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,MISSED_BRIL,gradeHist(res,evW,bU,i));}catch(e){}
+        const want=[];for(let i=0;i<N;i++){if(d2U[i]!==undefined||!Array.isArray(pvU[i])||!pvU[i][0])continue;let g=null;try{g=_gr(i);}catch(e){}
           const _L=(g&&(GRADES2?(g.cls&&g.cls.label):(g.sel||(g.cls&&g.cls.label))))||'';if(!/^(Mistake|Blunder)$/.test(_L))continue;
           const L1=fxLine(res.positions[i],pvU[i]);if(L1.mate||Math.abs(evW[i])>=90000||!(L1.net>=1))continue;want.push(i);}
         if(want.length&&!_anaStop.on){const sl=(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead);let k=0,_new=0;
@@ -9890,9 +9901,14 @@ function AppMain(){
           if(_new&&!_anaStop.on){const c=evalCacheGet(_ck);if(c)evalCacheSet(_ck,{...c,d2U});}}
       }catch(e){if(e&&e.ctStop)throw e;}
       poolClose();
-      for(let i=0;i<N;i++)out.push(sfGradePly(res.positions[i],res.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,MISSED_BRIL,gradeHist(res,evW,bU,i)));
+      for(let i=0;i<N;i++)out.push(_gr(i));
       /* #555 B2: the engine fact sheet of each move (factSheet), built from this review's own engine output; rtLadder reads it as a.fx */
-      for(let i=0;i<N;i++){try{if(!pvU[i]||!pvU[i+1])continue;const t=thU[i];const F=factSheet(res.positions[i],res.plies[i].move,{pre:{pv:pvU[i],cpW:evW[i]},post:{pv:pvU[i+1],cpW:evW[i+1]},rep:t?t.rep:null,thr:t||null,pre2:d2U[i]||null});if(F)out[i].fx=F;}catch(e){}}
+      /* #555 B2y (gate 147 TC-R439): the sheets are built six plies to a task - each sheet plays three engine lines of up to 16 plies (about
+         30 ms a ply at 4x), so a whole game in one go was a second-long task on the page thread at the review's end. The yield is a
+         MessageChannel turn, not a timer, so a review left running in a hidden tab is not held to the browser's background timer rate. Nothing
+         here reads state outside this review's own arrays, so the sheets are the same ones. */
+      const _yield=()=>new Promise(r=>{try{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r();};c.port2.postMessage(0);}catch(e){setTimeout(r,0);}});
+      for(let i=0;i<N;i++){if(i%6===0)await _yield();try{if(!pvU[i]||!pvU[i+1])continue;const t=thU[i];const F=factSheet(res.positions[i],res.plies[i].move,{pre:{pv:pvU[i],cpW:evW[i]},post:{pv:pvU[i+1],cpW:evW[i+1]},rep:t?t.rep:null,thr:t||null,pre2:d2U[i]||null});if(F)out[i].fx=F;}catch(e){}}
       // #357 done in a second pass because the line reads FORWARD from each move, so the whole
       // array has to exist first. Only the classes that are worth a demonstration carry one.
       for(let i=0;i<out.length;i++){
