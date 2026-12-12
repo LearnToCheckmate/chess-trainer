@@ -30,6 +30,10 @@
 // for Coach's own marks); Review analysis keeps the game's moves in its box (current = the ply he branched from) and is covered by the
 // Review stepping, not by playing moves in it. His look on the phone is his.
 // CT_196_GEOS=kunal761,se,land picks geometries; CT_196_PARTS=drill,play,review picks parts.
+// SPLIT AT #555 [wrap-up, 12 Dec 2026]: the default is now kunal761,se; the sideways geometry (land, 761x375) runs as
+// gates/regress/368-newest-move-in-view-sideways.js, which sets CT_196_GEOS=land and runs this file. Measured on 0512391370cd, quiet
+// machine: kunal761 330 s, se 345 s, land about 300 s - 975 s in one gate against the suite's 900 s per-gate limit, which it
+// crossed in the 01:55Z final suite (TIMED OUT at 82 PASS). CT_196_GEOS=kunal761,se,land still runs all three here.
 // PAIRS (1df7cb96, 2026-11-24): gates/pairs/run-pairs.js --job every-move-list-...-2026-11-19 (drill part, kunal761, 320x568, 761x375): CHECKED - real 18/18, 19/19, 18/18; break box-not-listing 3 FAIL at kunal761 (the gate stops at its precondition elsewhere); newest-not-scrolled 2 FAIL at each size; engine-line-runs-off 2 FAIL at 320x568 and 1 at 761x375 (at 375 the lines tried fit on one row, so the break is invisible there by design)
 // CONTROL-RECORD: 1df7cb96 2026-11-24 total=5 red=2 scope=trial:a3a8058b9f4f how=CT_196_GEOS=kunal761 CT_196_PARTS=play, the Play screen's move list with its scroll-to-the-end ref removed (chess.jsx, the moves panel's inner scroller): the after-each-move line red from ply 25 (Qc2 below the box) and the three-Backs line red (c6 at 829 in a 761 screen); the real tree 13/13 at all three sizes
 // CONTROL-RECORD: 1df7cb96 2026-11-24 total=5 red=2 scope=trial:dd51b405f8b4 how=CT_196_GEOS=kunal761 CT_196_PARTS=review, the Review box's current-move ref removed: red from ply 7 (Ke2 at 359.7..405.4 in a box ending 366) and after Last (Rh7 at 5320); the real tree 15/15 at all three sizes
@@ -209,9 +213,9 @@ async function review(G){
 
 L.run(async()=>{
   console.log('# '+UCIS.length+' plies; the node replay read chess.jsx md5 '+E.SOURCE_MD5+'; last SANs '+REP.san.slice(-4).join(' '));
-  const geos=(process.env.CT_196_GEOS||'kunal761,se,land').split(',');const parts=(process.env.CT_196_PARTS||'drill,play,review').split(',');
+  const geos=(process.env.CT_196_GEOS||'kunal761,se').split(',');const parts=(process.env.CT_196_PARTS||'drill,play,review').split(',');
   for(const g of geos){const G=GEO[g];if(!G)throw new Error('unknown geometry '+g);
     if(parts.includes('drill'))await drill(G);
     if(parts.includes('play'))await play(G);
     if(parts.includes('review'))await review(G);}
-},'196-newest-move-in-view');
+},process.env.CT_196_LABEL||'196-newest-move-in-view');   /* gate 368 runs this file under its own label */

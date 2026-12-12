@@ -6,9 +6,9 @@
  "checks": ["TC-R29[4-6]"],
  "build": "always",
  "situations": [
-  {"name": "375x761 kunal761 (ct_safe 51,31)", "match": "^TC-R29[4-6] (PRECONDITION )?kunal761 "},
-  {"name": "320x568", "match": "^TC-R29[4-6] (PRECONDITION )?320x568 "},
-  {"name": "761x375 sideways", "match": "^TC-R29[4-6] (PRECONDITION )?761x375 "}
+  {"name": "375x761 kunal761 (ct_safe 51,31)", "env": {"CT_196_GEOS": "kunal761"}, "match": "^TC-R29[4-6] (PRECONDITION )?kunal761 "},
+  {"name": "320x568", "env": {"CT_196_GEOS": "se"}, "match": "^TC-R29[4-6] (PRECONDITION )?320x568 "},
+  {"name": "761x375 sideways", "env": {"CT_196_GEOS": "land"}, "match": "^TC-R29[4-6] (PRECONDITION )?761x375 "}
  ],
  "breaks": [
   {"name": "box-not-listing", "patch": "breaks/196-box-not-listing.diff",
