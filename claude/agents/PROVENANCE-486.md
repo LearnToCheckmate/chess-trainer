@@ -83,3 +83,22 @@ These rows are also in `gates/provenance-rows.tsv`, which `assert-commit-provena
 "held by a provenance row, NOT by a trailer". A row never holds the signature clause. The script's
 selftest arms P9 to P12b test the route. P12b is the control: with the row lookup removed, a commit
 held by a row refuses.
+
+<a id="555"></a>
+## #555: two commits whose whole message is the trailer block (added 2026-12-13 by the batch 16 landing, run build__1797186874028)
+
+Two commits on #555's line (`claude/exciting-noether-wked6k`) were made with a message that is ONLY the
+trailer block - `Co-Authored-By: ...` then `Claude-Session: ...` - and no subject line. Git therefore reads
+the first trailer line as the commit's subject and the block is not a trailer at all, so
+`gates/audit/assert-commit-provenance.sh trailer` finds no `Claude-Session` and the records door refused
+the #555 suite at 3cbca303 on them. Both are signed (one `gpgsig` header each) and both were pushed before
+the check named them, so amending them would rewrite pushed history. **The session is known and is written
+in the message itself:** https://claude.ai/code/session_01RC45u4RhtZ7AhFyMon5Qu8, #555's lead session.
+
+| sha | committed | change | parent |
+|---|---|---|---|
+| `1dded013` | 2026-12-08T10:30:57+00:00 | +1 line in `gates/regress/106-games-list-four-counts.js` | `6113d5da` (#555 B2 control-audit) |
+| `eac60b66` | 2026-12-08T04:52:53+00:00 | +1 line in `gates/gate-manifest.tsv` | `0ef8e8c6` (#555 B1 gate 318) |
+
+These rows are also in `gates/provenance-rows.tsv`, so the trailer clause passes them by full sha as "held by
+a provenance row, NOT by a trailer". The cause to avoid: `git commit -m "$(trailers)"` with an empty subject.
