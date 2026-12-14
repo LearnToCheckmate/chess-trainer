@@ -133,10 +133,14 @@ function runFast(root){
   const res=[];
   for(const [name,cmd,args] of FAST){
     if(!fs.existsSync(path.join(root,args[0]))){res.push({name,ok:0,fail:0,rc:-1,missing:true});continue;}
-    const r=cp.spawnSync(cmd,args,{cwd:root,encoding:'utf8',timeout:600000});
+    // [QA1, #556] THE CEILING IS THE SUITE'S OWN, NOT A GUESS: gates.sh runs fastgate-drive under DRIVE_TIMEOUT (CT_DRIVE_TIMEOUT,
+    // default 3600 s). This used 600 s for every layer, and the first real combine (batch 17, over a synthetic red of 555-all.log)
+    // was refused with 'fastgate-drive is not green now (exit null, 26 ok)': the layer was KILLED at 600 s in this container, not red.
+    const lim=name==='fastgate-drive'?(+process.env.CT_DRIVE_TIMEOUT||3600):600;
+    const r=cp.spawnSync(cmd,args,{cwd:root,encoding:'utf8',timeout:lim*1000});
     const o=(r.stdout||'')+'\n'+(r.stderr||'');
     const ok=(o.match(/^  ok  +.*$/mg)||[]).length,fail=(o.match(/^  FAIL/mg)||[]).length;
-    res.push({name,ok,fail,rc:r.status,pass:(r.stdout||'').split('\n').filter(l=>/^  ok  +/.test(l)).map(l=>'PASS '+name+' '+l.replace(/^  ok  +/,''))});}
+    res.push({name,ok,fail,rc:r.status==null?'KILLED at its '+lim+' s ceiling ('+(r.signal||'no signal')+')':r.status,pass:(r.stdout||'').split('\n').filter(l=>/^  ok  +/.test(l)).map(l=>'PASS '+name+' '+l.replace(/^  ok  +/,''))});}
   return res;
 }
 
