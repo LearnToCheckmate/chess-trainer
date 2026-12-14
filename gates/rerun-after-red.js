@@ -14,6 +14,8 @@
 //   combine <red-log> <subset-log> [out]   re-derives the plan, checks the subset rerun covers it green over the SAME bundle md5
 //                                          and the same toolchain, reruns the four fast layers (unit-drill-why, unit-held-guard, token-use,
 //                                          fastgate-drive) itself, and writes one combined log
+//   verify  <combined-log> [#N]            THE PUSH ARM (batch 17 QA1): accept a combined log only on V1..V9 (see verify below);
+//                                          gates/verify-log.sh --combined <log> [#N] calls this and nothing else
 //   selftest                               the controls, over constructed logs in a scratch git repository
 //
 // THE RULE (the design's three points):
@@ -168,11 +170,88 @@ function combine(root,redLog,subLog,outPath,opts={}){
   total=lines.filter(l=>/^PASS/.test(l)).length;
   lines.push('regression and fast-layer assertions (PASS lines): '+total);
   lines.push('gates combined ('+(p.keep.length+p.rerun.length)+'): kept '+p.keep.length+', rerun '+p.rerun.length);
-  lines.push('RERUN-AFTER-RED COMBINED GREEN '+R.tag+' - NOT A PUSH AUTHORITY: gates/verify-log.sh has no combined arm yet');
+  lines.push('RERUN-AFTER-RED COMBINED GREEN '+R.tag+' - NOT A PUSH AUTHORITY BY ITSELF: only gates/verify-log.sh --combined <this log> exiting 0 makes it one');
   const text=lines.join('\n')+'\n';
   if(/GATES GREEN/.test(text))return refuse('a copied section carries the push string; refusing to write a log a grep could mistake for a push authority');
   if(outPath)fs.writeFileSync(outPath,text);
   return {ok:true,text,plan:p};
+}
+
+// ---------------------------------------------------------------------------------------------------------------- verify
+// verify <combined-log> [#N]: THE PUSH ARM [batch 17 QA1, #556; the job's whatIsLeft (1); the design's point 3]. Called by
+// `gates/verify-log.sh --combined <log> [#N]`, which is the one place that decides whether a log authorises a push. A combined
+// log is accepted ONLY when every one of these holds, and each refusal has a control in `selftest` (RAR-25 onward):
+//   V1  it is a regular non-empty file whose first line is the combine header and whose last line is the combine verdict, both
+//       naming one build, and the build matches the one asked for
+//   V2  it carries no line beginning GATES GREEN (combine refuses to write one; a hand-edited log could)
+//   V3  its own PASS footer equals its ^PASS lines (the #405 self-consistency, the same shape verify-log.sh check (6) uses)
+//   V4  the red suite's log and the rerun's log it names are found (gates/logs, then claude/agents/gatelogs) and neither was
+//       launched with a CT_* scoping variable (gates/ct-scoping-vars.sh --named, exit 0 only: a log with no 'ct environment:'
+//       line is refused here, because every log that can feed a combine is newer than #554)
+//   V5  the red suite's manifest footer reads 0 missing, 0 unlisted and 0 unreadable, and its reqset was VERIFIED
+//   V6  HEAD is the commit the rerun ran over and the tracked tree is clean, so the tree being pushed is the tree the rerun gated
+//   V7  RE-DERIVED, NOT READ: combine() is run again now over the two named logs - so the md5 identity, the toolchain, the plan,
+//       a green section for every gate in it and the fast layers are all measured again - and the re-derived log must carry the
+//       same gate sections in the same order with the same PASS count per section as the one on disk
+//   V8  the three footer checks a full suite applies before it may print GATES GREEN, run fresh over the combined log and the
+//       tree: the assertion-count ratchet (gates/assertcount.sh check), the coverage ratchet (gates/coverage-ratchet.js check)
+//       and the records door (gates/records-gate.sh <merge-base with origin/main> HEAD, --harnesses, --checks)
+//   V9  the tree is not on the held register (gates/held.sh check, exit 0 only; 1 is HELD and 2 is not a clearance)
+// WHAT IT DOES NOT DO, said so it is not over-read: it trusts combine()'s read-set scan, which is textual (the design's first
+// risk); and the rule that sends a red fixed in APP CODE to a full rerun is rule 1 of plan(), re-run at V7, not a separate check.
+function findLog(root,name,dirs){for(const d of dirs){const f=path.join(root,d,name);if(fs.existsSync(f)&&fs.statSync(f).isFile())return f;}return null;}
+function realExt(root){return (name,args)=>{const r=cp.spawnSync(name==='node'?'node':'bash',args,{cwd:root,encoding:'utf8',timeout:900000});
+  return {rc:r.status==null?-1:r.status,out:((r.stdout||'')+(r.stderr||'')).trim()};};}
+function verify(root,file,want,opts={}){
+  const refuse=(id,why)=>({refused:id+': '+why});
+  const ext=opts.ext||realExt(root),dirs=opts.logDirs||['gates/logs','claude/agents/gatelogs'];
+  if(!file||!fs.existsSync(file)||!fs.statSync(file).isFile()||fs.statSync(file).size===0)return refuse('V1',(file||'(none)')+' is missing, empty or not a regular file');
+  const text=fs.readFileSync(file,'utf8'),L=text.replace(/\n$/,'').split('\n');
+  const h=L[0].match(/^rerun-after-red COMBINED (#\d{1,4})  bundle md5 ([0-9a-f]{12})  /);
+  const v=L[L.length-1].match(/^RERUN-AFTER-RED COMBINED GREEN (#\d{1,4}) - /);
+  if(!h)return refuse('V1','the first line is not a combine header: '+L[0].slice(0,120));
+  if(!v)return refuse('V1','the last line is not a combine verdict: '+L[L.length-1].slice(0,120));
+  if(h[1]!==v[1])return refuse('V1','headed '+h[1]+' but footed '+v[1]);
+  if(want&&want!==h[1])return refuse('V1','you said '+want+' but the combined log is for '+h[1]);
+  if(L.some(l=>/^GATES GREEN/.test(l)))return refuse('V2','it carries a line beginning GATES GREEN, which combine never writes');
+  const cl=text.match(/^regression and fast-layer assertions \(PASS lines\): (\d+)$/m),act=L.filter(l=>/^PASS/.test(l)).length;
+  if(!cl||+cl[1]!==act||act===0)return refuse('V3','its PASS footer ('+(cl?cl[1]:'absent')+') does not equal its '+act+' PASS lines, or is 0');
+  const rm=text.match(/^red suite: (\S+) \(HEAD ([0-9a-f]{40})/m),sm=text.match(/^rerun: (\S+) \(HEAD (\S+),/m);
+  if(!rm||!sm)return refuse('V4','it does not name the red suite\'s log and the rerun\'s log');
+  const red=findLog(root,rm[1],dirs),sub=findLog(root,sm[1],dirs);
+  if(!red)return refuse('V4','the red suite\'s log '+rm[1]+' is in none of '+dirs.join(', '));
+  if(!sub)return refuse('V4','the rerun\'s log '+sm[1]+' is in none of '+dirs.join(', '));
+  for(const [k,f] of [['red',red],['rerun',sub]]){const r=ext('bash',['gates/ct-scoping-vars.sh','--named',f,root]);
+    if(r.rc!==0)return refuse('V4','the '+k+' log\'s CT_* environment is not clean (ct-scoping-vars.sh --named exit '+r.rc+(r.rc===3?': no ct environment line':'')+'): '+r.out.slice(0,200));}
+  const R=parseLog(fs.readFileSync(red,'utf8')),S=parseLog(fs.readFileSync(sub,'utf8'));
+  const man=fs.readFileSync(red,'utf8').match(/^gate manifest: (\d+) required, (\d+) present, (\d+) missing, (\d+) unlisted.*?, (\d+) unreadable/m);
+  if(!man)return refuse('V5','the red suite\'s log carries no complete "gate manifest:" footer');
+  if(+man[3]||+man[4]||+man[5])return refuse('V5','the red suite\'s manifest reads '+man[3]+' missing, '+man[4]+' unlisted, '+man[5]+' unreadable');
+  if(!/^gate reqset: VERIFIED against the register/m.test(fs.readFileSync(red,'utf8')))return refuse('V5','the red suite\'s log does not carry "gate reqset: VERIFIED against the register"');
+  let headNow;try{headNow=git(root,['rev-parse','HEAD']).trim();}catch(e){return refuse('V6','HEAD is unreadable here');}
+  if(!S.head||S.head!==headNow)return refuse('V6','the rerun ran over HEAD '+(S.head||'?').slice(0,12)+' but HEAD is '+headNow.slice(0,12)+': the tree being pushed is not the tree the rerun gated');
+  const dirty=git(root,['status','--porcelain','--untracked-files=no']).trim();
+  if(dirty)return refuse('V6','the tracked tree is dirty ('+dirty.split('\n').length+' path(s)), so HEAD is not what would be pushed');
+  if(R.md5!==h[2])return refuse('V7','the combined log names bundle '+h[2]+' and its red suite measured '+R.md5);
+  const c=combine(root,red,sub,null,opts);
+  if(c.refused)return refuse('V7','re-deriving the combine now refuses: '+c.refused);
+  const secs=(t)=>{const o=[];let cur=null;for(const l of t.split('\n')){const m=l.match(/^=== (\S+) ===$/);if(m){cur={g:m[1],n:0};o.push(cur);continue;}
+    if(/^    \[\S+ from the /.test(l)){cur=null;continue;}if(cur&&/^PASS/.test(l))cur.n++;}return o.map(x=>x.g+':'+x.n).join(' ');};
+  const a=secs(text),b=secs(c.text);
+  if(a!==b)return refuse('V7','the log on disk does not match its re-derivation (sections and per-section PASS counts differ): disk ['+a.slice(0,160)+'] now ['+b.slice(0,160)+']');
+  let r=ext('bash',['gates/assertcount.sh','check',file]);
+  if(r.rc!==0)return refuse('V8','the assertion-count ratchet refuses the combined log (assertcount.sh check exit '+r.rc+'): '+r.out.slice(0,240));
+  r=ext('node',['gates/coverage-ratchet.js','check','gates/coverage-pins.tsv',file]);
+  if(r.rc!==0)return refuse('V8','the coverage ratchet refuses the combined log (coverage-ratchet.js check exit '+r.rc+'): '+r.out.slice(0,240));
+  let base='';try{base=git(root,['merge-base','origin/main','HEAD']).trim();}catch(e){}
+  if(!base)return refuse('V8','no merge-base with origin/main, so the records door has no range (fetch origin first)');
+  if(base!==headNow){r=ext('bash',['gates/records-gate.sh',base,headNow]);
+    if(r.rc!==0)return refuse('V8','the records door refuses '+base.slice(0,12)+'..'+headNow.slice(0,12)+' (exit '+r.rc+')');}
+  for(const flag of ['--harnesses','--checks']){r=ext('bash',['gates/records-gate.sh',flag]);
+    if(r.rc!==0)return refuse('V8','the records door refuses '+flag+' (exit '+r.rc+')');}
+  r=ext('bash',['gates/held.sh','check']);
+  if(r.rc!==0)return refuse('V9','gates/held.sh check exits '+r.rc+(r.rc===1?' (HELD)':' (not a clearance)')+': '+r.out.split('\n').slice(-2).join(' | ').slice(0,200));
+  return {ok:true,tag:h[1],md5:h[2],head:headNow,kept:c.plan.keep.length,rerun:c.plan.rerun.length,red:path.relative(root,red),sub:path.relative(root,sub)};
 }
 
 // ---------------------------------------------------------------------------------------------------------------- selftest
@@ -217,7 +296,7 @@ function selftest(){
   w('gates/lib.js','// lib2');p=plan(T,red);t('RAR-07',!p.full&&['10-a','11-b','12-c','13-d'].every(g=>p.rerun.includes(g)),'gates/lib.js changed: every gate that loads it reruns ('+p.rerun.join(' ')+')');sh(['checkout','-q','--','gates/lib.js']);
   // RAR-24 a file named only in a comment or a prose string is not in the read set (a docs commit does not rerun the suite)
   w('NOTES.md','n');w('gates/regress/15-f.js',"// see NOTES.md\nconst L=require('../lib');const why='the column NOTES.md names';");
-  sh(['-c','user.email=t@t','-c','user.name=t','-c','commit.gpgsign=false','add','-A']);
+  sh(['-c','user.email=t@t','-c','user.name=t','-c','commit.gpgsign=false','add','NOTES.md','gates/regress/15-f.js']);   // [QA1] the two files only: add -A staged logs/ too, and verify's V6 then read the scratch tree as dirty
   const tr=new Set(cp.execFileSync('git',['ls-files'],{cwd:T,encoding:'utf8'}).split('\n').filter(Boolean));
   t('RAR-24',!readSet(T,'gates/regress/15-f.js',tr).has('NOTES.md')&&readSet(T,'gates/regress/12-c.js',tr).has('chess.jsx'),'a file named in a comment or a prose string is not read; one named as a path literal is');
   sh(['rm','-q','--cached','NOTES.md','gates/regress/15-f.js']);fs.unlinkSync(path.join(T,'NOTES.md'));fs.unlinkSync(path.join(T,'gates/regress/15-f.js'));
@@ -249,6 +328,51 @@ function selftest(){
   // RAR-23 the verify-log.sh consumers cannot read it as a push: no GATES GREEN line
   c=combine(T,red,sub,null,{fast:FASTOK});t('RAR-23',!!c.ok&&!c.text.split('\n').some(l=>/^GATES GREEN/.test(l)),'the combined log carries no GATES GREEN line, so verify-log.sh refuses it as a push authority today');
   void ex;
+  // ---- verify (the push arm, RAR-25 onward): each refusal V1..V9 has a control that flips exactly one input
+  const MAN='gate manifest: 5 required, 5 present, 0 missing, 0 unlisted, 0 known-absent, 0 retired, 0 unjustified, 0 unreadable, 5 floor, abc reqset\ngate reqset: VERIFIED against the register (abc)';
+  const addMan=(f,man)=>{const x=fs.readFileSync(f,'utf8').replace(/^regression assertions/m,man+'\nregression assertions');fs.writeFileSync(f,x);return f;};
+  const vred=addMan(mk('logs/9v-all.log',{red:['11-b']}),MAN);
+  const vsub=mk('logs/9v-subset-all.log',{only:['11-b'],verdict:'SUBSET OK #9 — NOT A PUSH GATE'});
+  sh(['update-ref','refs/remotes/origin/main','HEAD']);
+  const okExt=()=>({rc:0,out:'ok'});
+  const extWith=(match,rc)=>(name,args)=>args.join(' ').includes(match)?{rc,out:'stub '+match+' exit '+rc}:{rc:0,out:'ok'};
+  const VO=(o={})=>Object.assign({fast:FASTOK,ext:okExt,logDirs:['logs']},o);
+  const cv=combine(T,vred,vsub,path.join(T,'logs/9v-combined.log'),{fast:FASTOK});const CF=path.join(T,'logs/9v-combined.log');
+  let v=verify(T,CF,'#9',VO());
+  t('RAR-25',!!cv.ok&&!!v.ok,'verify accepts the sound combined log: re-derived, footer checks and held register all clear'+(v.refused?' (refused: '+v.refused+')':cv.refused?' (combine refused: '+cv.refused+')':''));
+  const vcase=(id,mut,o,re,msg)=>{const f=path.join(T,'logs/9x-combined.log');fs.writeFileSync(f,mut(fs.readFileSync(CF,'utf8')));const r=verify(T,f,o.want===undefined?'#9':o.want,VO(o));
+    t(id,!!r.refused&&re.test(r.refused),msg+' ('+(r.refused||'ACCEPTED')+')');};
+  vcase('RAR-26',x=>x,{want:'#8'},/^V1: you said #8/,'refused: the build asked for is not the combined log\'s');
+  vcase('RAR-27',x=>x.replace(/\nRERUN-AFTER-RED COMBINED GREEN #9 - [^\n]*\n$/,'\n'),{},/^V1: the last line/,'refused: the combine verdict line is gone (a truncated log)');
+  vcase('RAR-28',x=>x.replace(/^rerun-after-red COMBINED #9/,'rerun-after-red COMBINED #7'),{want:''},/^V1: headed #7 but footed #9/,'refused: header and footer name different builds');
+  vcase('RAR-29',x=>x.replace(/\nRERUN-AFTER-RED COMBINED GREEN/,'\nGATES GREEN #9\nRERUN-AFTER-RED COMBINED GREEN'),{},/^V2:/,'refused: a hand-added GATES GREEN line');
+  vcase('RAR-30',x=>x.replace(/^PASS 10-a one\n/m,''),{},/^V3:/,'refused: a PASS line removed, so the footer no longer agrees with the body');
+  vcase('RAR-31',x=>x.replace('red suite: 9v-all.log','red suite: 9zz-all.log'),{},/^V4: the red suite's log 9zz-all.log/,'refused: the red suite\'s log it names cannot be found');
+  vcase('RAR-32',x=>x,{ext:extWith('ct-scoping-vars.sh',1)},/^V4: the red log's CT_\* environment/,'refused: a log launched with a CT_* scoping variable');
+  vcase('RAR-33',x=>x,{ext:extWith('ct-scoping-vars.sh',3)},/no ct environment line/,'refused: a log with no ct environment line is not a clearance');
+  const redTxt=fs.readFileSync(vred,'utf8');
+  fs.writeFileSync(vred,redTxt.replace(', 0 missing,',', 1 missing,'));vcase('RAR-34',x=>x,{},/^V5: .*1 missing/,'refused: the red suite ran with a required gate missing');
+  fs.writeFileSync(vred,redTxt.replace(/^gate reqset: VERIFIED[^\n]*\n/m,''));vcase('RAR-35',x=>x,{},/^V5: .*reqset/,'refused: the red suite\'s reqset was not verified');
+  fs.writeFileSync(vred,redTxt);
+  w('chess.jsx','src-dirty');vcase('RAR-36',x=>x,{},/^V6: the tracked tree is dirty/,'refused: the tracked tree is dirty');sh(['checkout','-q','--','chess.jsx']);
+  w('gates/regress/10-a.js',"const L=require('../lib');// fix");sh(['-c','user.email=t@t','-c','user.name=t','-c','commit.gpgsign=false','commit','-qam','fix']);
+  vcase('RAR-37',x=>x,{},/^V6: the rerun ran over HEAD/,'refused: HEAD moved past the commit the rerun gated');
+  sh(['reset','-q','--hard','HEAD~1']);
+  w('app.js','bundle-2');sh(['-c','user.email=t@t','-c','user.name=t','-c','commit.gpgsign=false','commit','-qam','app']);
+  const vsub2=mk('logs/9w-subset-all.log',{only:['11-b'],verdict:'SUBSET OK #9',hd:cp.execFileSync('git',['rev-parse','HEAD'],{cwd:T,encoding:'utf8'}).trim()});
+  vcase('RAR-38',x=>x.replace('rerun: 9v-subset-all.log','rerun: 9w-subset-all.log').replace(/\(HEAD [0-9a-f]{40}, gates/,'(HEAD '+cp.execFileSync('git',['rev-parse','HEAD'],{cwd:T,encoding:'utf8'}).trim()+', gates'),{},/^V7: re-deriving .*FULL/,'refused: the bundle moved after the red suite, so the re-derived plan is FULL');
+  sh(['reset','-q','--hard','HEAD~1']);void vsub2;
+  vcase('RAR-39',x=>x.replace(/^=== 10-a ===\nPASS 10-a one\n/m,'=== 10-a ===\nPASS 10-a one\nPASS 10-a two\n').replace(/\(PASS lines\): (\d+)/,(m,n)=>'(PASS lines): '+(+n+1)),{},/^V7: the log on disk does not match/,'refused: a section carries a PASS line its re-derivation does not (a forged kept green)');
+  vcase('RAR-40',x=>x,{fast:[FASTOK[0],{name:'unit-held-guard',ok:0,fail:1,rc:1,pass:[]},FASTOK[2]]},/^V7: re-deriving .*unit-held-guard/,'refused: a fast layer is red when the combine is re-derived');
+  vcase('RAR-41',x=>x,{ext:extWith('assertcount.sh',1)},/^V8: the assertion-count ratchet/,'refused: a gate fell below its assertion pin');
+  vcase('RAR-42',x=>x,{ext:extWith('coverage-ratchet.js',1)},/^V8: the coverage ratchet/,'refused: a gate narrowed its coverage');
+  vcase('RAR-43',x=>x,{ext:extWith('--checks',1)},/^V8: the records door refuses --checks/,'refused: the records door refuses');
+  sh(['update-ref','-d','refs/remotes/origin/main']);vcase('RAR-44',x=>x,{},/^V8: no merge-base/,'refused: no origin/main, so the records door has no range');sh(['update-ref','refs/remotes/origin/main','HEAD']);
+  vcase('RAR-45',x=>x,{ext:extWith('held.sh',1)},/^V9: .*HELD/,'refused: the tree is on the held register');
+  vcase('RAR-46',x=>x,{ext:extWith('held.sh',2)},/^V9: .*not a clearance/,'refused: the held check could not answer (exit 2)');
+  // RAR-47: the records range is asked when HEAD is ahead of origin/main, and its refusal is reported
+  sh(['update-ref','refs/remotes/origin/main','HEAD~0']);
+  vcase('RAR-47',x=>x,{ext:(n,a)=>a.join(' ').includes('records-gate.sh --harnesses')?{rc:2,out:'x'}:{rc:0,out:'ok'}},/^V8: the records door refuses --harnesses/,'refused: the records door\'s harness half refuses');
   fs.rmSync(T,{recursive:true,force:true});
   console.log('rerun-after-red selftest: '+pass+' ok, '+fail+' FAIL');
   return fail?1:0;
@@ -260,7 +384,12 @@ if(require.main===module){
   else if(verb==='combine'&&a[1]){const r=combine(root,a[0],a[1],a[2],{app:process.env.CT_APP});
     if(r.refused){console.log('REFUSED: '+r.refused);process.exitCode=1;return;}
     console.log(a[2]?'wrote '+a[2]:r.text);console.log('RERUN-AFTER-RED: combined, '+r.plan.keep.length+' kept, '+r.plan.rerun.length+' rerun');process.exitCode=0;}
+  else if(verb==='verify'&&a[0]){if(a[1]&&!/^#\d{3,4}$/.test(a[1])){console.log('REFUSED: '+a[1]+' is not a build number (#NNN)');process.exitCode=1;return;}
+    const r=verify(root,path.resolve(a[0]),a[1]||null);
+    if(r.refused){console.log('REFUSED: '+r.refused);process.exitCode=1;return;}
+    console.log('OK: '+a[0]+' is a COMBINED push authority for '+r.tag+' at HEAD '+r.head.slice(0,12)+' over bundle md5 '+r.md5+' - '+r.kept+' gate(s) kept from '+r.red+', '+r.rerun+' rerun in '+r.sub+'; re-derived now, assertion counts, coverage, records door and held register clear');
+    process.exitCode=0;}
   else if(verb==='selftest')process.exitCode=selftest();
-  else{console.log('usage: node gates/rerun-after-red.js plan <red-log> | combine <red-log> <subset-log> [out] | selftest');process.exitCode=2;}
+  else{console.log('usage: node gates/rerun-after-red.js plan <red-log> | combine <red-log> <subset-log> [out] | verify <combined-log> [#N] | selftest');process.exitCode=2;}
 }
-module.exports={plan,combine,parseLog,readSet,stripComments};
+module.exports={plan,combine,verify,parseLog,readSet,stripComments};

@@ -3,6 +3,7 @@
 # The four options may come in any order, before or after the build number. An unrecognised token is REFUSED at
 # exit 1 and never read as the build number: a misspelled flag used to be swallowed silently and the gate then
 # answered OK over a question nobody had asked (#537).
+# gates/verify-log.sh --combined <combined-log> [#NNN]   <- a rerun-after-red combined log; see the arm after the GIT_* scrub (QA1)
 # gates/verify-log.sh --citations     <- reads the TREE, not a log: do the registers' citations resolve? (12)
 # gates/verify-log.sh --citations     <- and arm (5): does the register join to the story list at all? (13)
 #
@@ -108,6 +109,22 @@ set -uo pipefail
 # repository passes a path, which still works.
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES \
       GIT_NAMESPACE GIT_CEILING_DIRECTORIES GIT_COMMON_DIR GIT_DISCOVERY_ACROSS_FILESYSTEM 2>/dev/null || true
+# --combined <combined-log> [#NNN]: THE RERUN-AFTER-RED ARM [batch 17 QA1, #556; jobs/after-a-red-suite-rerun-only-the-checks-that-
+# read-what-the-dropped-fixes-changed-instead-of-the-whole-suite-2026-10-28, whatIsLeft (1); claude/DESIGN-RERUN-AFTER-RED-2026-11-05.md
+# point 3]. A combined log (gates/rerun-after-red.js combine) never ends GATES GREEN, so nothing below can accept it, and nothing below is
+# changed for any other log: this arm runs ONLY when --combined is the FIRST argument, and hands the whole decision to
+# `node gates/rerun-after-red.js verify`, whose nine checks V1..V9 and their 22 refusal controls (RAR-25..RAR-47, its selftest) are
+# written there beside the code they control. It re-derives the combine from the two logs it names rather than trusting the file, then
+# runs the three footer checks a full suite applies before it may print GATES GREEN (assertion counts, coverage, the records door) and
+# the held register. Placed after the GIT_* scrub above so git inside it reads this repository and nothing a caller exported.
+# NOT USED BY BATCH 17's OWN LANDING, which reruns in full the old way (Kunal's pick B, 14 Dec 2026); batch 18 is its first user, and the
+# prompts/build-run rule that permits it is the orchestrator's to write.
+if [ "${1:-}" = "--combined" ]; then
+  shift
+  [ -n "${1:-}" ] || { echo "usage: gates/verify-log.sh --combined <combined-log> [#NNN]"; exit 1; }
+  [ "$#" -le 2 ] || { echo "REFUSED: --combined takes a combined log and at most a build number; got $# arguments"; exit 1; }
+  exec node "$(cd "$(dirname "$0")" && pwd)/rerun-after-red.js" verify "$@"
+fi
 
 # ── (12) THE CITATIONS MODE, added by the 2026-10-03 process burst for
 # jobs/nothing-checks-that-the-registers-citations-resolve-2026-09-30 (p9, test-authoring).
