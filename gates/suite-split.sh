@@ -37,7 +37,14 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; G="$HERE"; ROOT="$(dirname "$G")"
 . "$HERE/suite-resume.sh" || { echo "SPLIT JOIN REFUSED: could not load $HERE/suite-resume.sh"; exit 2; }
 no(){ echo "SPLIT JOIN REFUSED: $1"; [ -n "${2:-}" ] && echo "  $2"; echo "  Nothing was written. Re-run the part(s) named, or fix the cause, and join again."; exit 1; }
-roster_from_tree(){ gates=("$G/mountcheck.js"); local f; for f in "$G"/regress/*.js; do [ -e "$f" ] && gates+=("$f"); done; }
+roster_from_tree(){ gates=("$G/mountcheck.js"); local f n all=() nm=() out
+  for f in "$G"/regress/*.js; do [ -e "$f" ] && all+=("$f"); done
+  # [QA4, #556] the SAME order gates.sh runs (gates/gate-order.js, riskiest first), or the plan's positions would name other gates
+  for f in "${all[@]}"; do nm+=("$(basename "$f" .js)"); done
+  out="$(node "$G/gate-order.js" order "$(dirname "$G")" "${nm[@]}" 2>/dev/null)"
+  if [ $? -eq 0 ] && [ "$(sort <<<"$out")" = "$(printf '%s\n' "${nm[@]}" | sort)" ]; then
+    while IFS= read -r n; do gates+=("$G/regress/$n.js"); done <<<"$out"
+  else gates+=("${all[@]}"); fi; }
 
 cmd="${1:-}"; shift || true
 case "$cmd" in

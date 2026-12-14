@@ -370,7 +370,9 @@ if git -C "$REPO" cat-file -e "$BASE:gates/gates.sh" 2>/dev/null; then
     "$rb $rn $(cmp -s "$TD/base.out" "$TD/new.out" && echo same-stdout || echo stdout-differs)" "0 0 same-stdout"
   ( cd "$SB" && env -u CT_RESUME -u CT_RESUMABLE DRV_STEM=995 bash "$DRVB" ) >/dev/null 2>&1; cp "$L/995-all.log" "$TD/base.all"
   ( cd "$SB" && env -u CT_RESUME -u CT_RESUMABLE DRV_STEM=995 bash "$DRV" ) >/dev/null 2>&1
-  eqc "TC-R241d3 and the same -all.log, with no journal written" "$(cmp -s "$TD/base.all" "$L/995-all.log" && echo same || echo differs) $( [ -e "$L/995-resume.tsv" ] && echo journal || echo no-journal) $(grep -c 'resume' "$L/995-all.log")" "same no-journal 0"
+  # [QA4, #556] the gate loop now writes one '    gate-seconds: <gate> <s> of 900' line per section (gates/gate-order.js reads them);
+  # it is not a resume artefact and its value is a wall clock, so both logs are compared WITHOUT those lines, and only those lines
+  eqc "TC-R241d3 and the same -all.log, with no journal written" "$(cmp -s <(grep -v '^    gate-seconds: ' "$TD/base.all") <(grep -v '^    gate-seconds: ' "$L/995-all.log") && echo same || echo differs) $( [ -e "$L/995-resume.tsv" ] && echo journal || echo no-journal) $(grep -c 'resume' "$L/995-all.log")" "same no-journal 0"
 else
   bad "TC-R241d1 NOT CHECKED: commit $BASE is not in this repository, so the base loop cannot be compared (set CT_SR_BASE)"
 fi

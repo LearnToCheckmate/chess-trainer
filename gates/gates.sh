@@ -2861,7 +2861,22 @@ if [ -n "$SUBSET" ]; then
   echo "SUBSET RUN: ${#gates[@]} of $(( ${#ALLREG[@]} + 1 )) gates — $SUBSET" | tee -a "$ALL"
   echo "THIS LOG CANNOT AUTHORISE A PUSH. The full suite runs from the top before every push." | tee -a "$ALL"
 else
-  gates+=("${ALLREG[@]}")
+  # [batch 17 QA4, #556; jobs/the-gates-closest-to-their-time-limits-run-first-2026-12-14; Kunal, Sat 12 Dec 2026: "Run the
+  # riskiest tests first"] A FULL RUN TAKES ITS GATES RISKIEST FIRST: by share of the 900 s limit each one used in the newest
+  # green full log committed in claude/agents/gatelogs (its 'gate-seconds:' lines, written below since QA4), unmeasured gates after
+  # them in this glob's own order. gates/gate-order.js has the rule and its controls (--selftest, GO-01..13). The ORDER only: every
+  # gate still runs once, alone, under the same limit. gates/suite-split.sh's roster_from_tree calls the same script, so a split's
+  # plan and a resume's roster see the same order. If the script fails or returns any other SET of gates, the run says so and
+  # falls back to name order - a wrong order costs time, never a verdict, and a different set must never run.
+  GO_NAMES=(); for f in "${ALLREG[@]}"; do GO_NAMES+=("$(basename "$f" .js)"); done
+  GO_OUT="$(node "$G/gate-order.js" order "$ROOT" "${GO_NAMES[@]}" 2>/dev/null)"; GO_RC=$?
+  if [ "$GO_RC" -eq 0 ] && [ "$(sort <<<"$GO_OUT")" = "$(printf '%s\n' "${GO_NAMES[@]}" | sort)" ]; then
+    while IFS= read -r go_n; do gates+=("$G/regress/$go_n.js"); done <<<"$GO_OUT"
+    node "$G/gate-order.js" explain "$ROOT" "${GO_NAMES[@]}" 2>&1 | tee -a "$ALL"
+  else
+    gates+=("${ALLREG[@]}")
+    echo "gate order: NAME ORDER - gates/gate-order.js exited $GO_RC or returned a different set of gates, so this run keeps the glob's order" | tee -a "$ALL"
+  fi
 fi
 
 red=0
@@ -3360,7 +3375,9 @@ for f in "${gates[@]}"; do
   # EVERY GATE RUNS WITH THE INPUT RECORDER PRELOADED [#546, item (86)]: `-r gates/lib.js` makes the fs recorder live in
   # gates that never require the harness, and CT_OBSERVE_EXIT makes such a gate print its inputs line on exit. A section
   # with no inputs line is RED below: an unobserved gate is exactly the blind spot the source parser kept missing.
+  GSEC0=$(date +%s)   # [QA4] the gate's wall seconds, written into its section below for gates/gate-order.js
   ( cd "$ROOT" && CT_OBSERVE_EXIT=1 timeout 900 node -r "$G/lib.js" "$f" ) > "$log" 2>&1; rc=$?
+  GSEC=$(( $(date +%s) - GSEC0 ))
   obs=$(grep -c '^     inputs observed (' "$log" || true)
   orec="$(obs_records "$log" "$G/fastgate.sh")"; orc=$?   # #549 item (71): what this gate READ that fastgate calls records
   cat "$log" >> "$ALL"
@@ -3387,6 +3404,8 @@ for f in "${gates[@]}"; do
   elif [ "$orc" -ne 0 ]; then red=1; echo "    $name: RED (NOT CHECKED - classify() could not be read out of gates/fastgate.sh, so whether this gate read a records-only path is unknown; never a pass)" | tee -a "$ALL"
   elif [ -n "$orec" ]; then red=1; echo "    $name: RED (READ A RECORDS-ONLY PATH - gates/fastgate.sh's classify() calls these RECORDS, so a records commit could change this gate's verdict while the fast tier reports no gate can differ: $(printf '%s' "$orec" | tr '\n' ' ') - make the path FORCE in classify(), or stop reading it [#549 item (71)])" | tee -a "$ALL"
   elif [ $rc -ne 0 ] || [ "$fails" -gt 0 ] || [ "$marks" -gt 0 ]; then red=1; echo "    $name: RED (exit $rc, $fails FAIL lines, $marks <<<)" | tee -a "$ALL"; grep '^FAIL' "$log" | head -5 | tee -a "$ALL"; else echo "    $name: green ($passn PASS)" | tee -a "$ALL"; fi
+  # [QA4] the last line of the section before its resume mark (a mark must stay last: verify-join.sh); read by gates/gate-order.js
+  echo "    gate-seconds: $name $GSEC of 900" >> "$ALL"
   if [ "$SR_ON" = 1 ]; then sr_mark "$name"; fi   # [suite-resume hook c] mark + journal row; nothing unless opted in
 done
 if [ -n "${SR_PK:-}" ]; then sr_part_footer; exit $?; fi   # [suite-split] a part ends here: PART OK / PART RED, never GATES GREEN
