@@ -15,19 +15,32 @@
 //  (c) TC-PL-071c the four buttons Review, Rematch, New game and More are on screen, each 44px or taller, every centre hit-tests to its
 //      own button, and the rail does not scroll; the bottom player bar is on screen too.
 //  (d) TC-PL-071d no result card is drawn over the board (the rail carries it).
+//  (e) TC-PL-071e [batch 17 LY1, MOV-06; his q41 A, Thu 10 Dec 2026: "the button row (Moves, Back, Forward, Hint, Flip, More) stays exactly
+//      where it was during the game; the result card takes the place of the last moves line above it, and its big buttons (Review, Rematch,
+//      New game, More) go under the row"]: at the finished game the row is still Moves Back Forward Hint Flip More (Hint dimmed), its top
+//      and height equal the LIVE game's to 0.6px, the card sits above it and the four big buttons under it. Asserted for Pass & Play at
+//      761x375 and 730x375 and, for the graph row (44 tall), against the computer at 761x375 (gates/drive/play.js cpu-4ply / cpu-resigned).
 // DENOMINATOR per launch: the game reached the state (two plies live; checkmate) and the board is measured.
 // CONTROL-RECORD: 372f372 2026-11-11 total=17 red=8 scope=trial:bbdae501c49d how=#550 answer a23: the tree before Option A (bars round a 216 board, the result card on the board, the six-button row) - TC-PL-071a-d red at 761x375 and 730x375; the denominators and the error lines green. On t58 17 of 17 green
 // CONTROL-RECORD: e4a169a 2026-11-12 total=17 red=8 scope=trial:3ab724514641 how=#550 re-control of the gate as it stands today (the control audit read ASSERTIONS-MOVED): origin/main's own #549 bundle, which carries none of batch 10 - first red: 761x375 live: TC-PL-071a the board is 216 tall and on screen, both pla
 // CONTROL-RECORD: 5f4cbe38 2026-12-03 total=17 red=2 scope=trial:5d8e3e2267c9 how=#554 B3, TC-PL-071c re-keyed to the four's aria-labels (culprit 4d692dcc): f4cfdbf8 with the sideways Rematch named 'Play again' - TC-PL-071c red at 761x375 and 730x375, every other line green; on f4cfdbf8 (47c224e35e5c) 17/0
-const L=require('../lib');
+// CONTROL-RECORD: 5ff652ea 2026-12-14 total=25 red=4 scope=trial:a667c20d68ba how=batch 17 LY1 (his q41 A): origin/main's #555 bundle, the tree before the row stays - TC-PL-071e red at 761x375 and 730x375 Pass & Play and both computer lines (no play-ctlrow at a sideways game over); the fixed trial e6440973823c src reads 25/0
+const L=require('../lib');const P=require('../drive/play');
 const SIZES=[{w:761,h:375},{w:730,h:375}];
 const read=(b)=>b.page.evaluate(()=>{const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8/.test(d.style.gridTemplateColumns)).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
   const q=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return r.height>0?{x:r.left,y:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height}:null;};
   const rail=document.querySelector('.ctside');const btns=['land-review','land-rematch','land-newgame','land-more'].map(k=>{const e=document.querySelector('[data-ct="'+k+'"]');if(!e)return null;const r=e.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {k,t:(e.innerText||'').trim(),a:(e.getAttribute('aria-label')||'').trim(),h:r.height,y:r.top,b:r.bottom,hit:!!hit&&(hit===e||e.contains(hit))};});
   const card=document.querySelector('[data-ct="land-result"]');const over=[...document.querySelectorAll('div')].some(d=>{const r=d.getBoundingClientRect();return bd&&/Checkmate!/.test(d.textContent||'')&&r.left>=bd.left&&r.right<=bd.right&&r.top>=bd.top&&r.bottom<=bd.bottom&&r.width<bd.width*0.9;});
-  return {vh:innerHeight,board:bd?{x:bd.left,y:bd.top,w:bd.width,b:bd.bottom,r:bd.right}:null,pt:q('[data-ct="pbar-top"]'),pb:q('[data-ct="pbar-bottom"]'),rail:rail?{sh:rail.scrollHeight,ch:rail.clientHeight}:null,btns,card:card?(card.innerText||'').replace(/\s+/g,' ').trim():null,overBoard:over};});
+  const ctlE=document.querySelector('[data-ct="play-ctlrow"]');const ctl=ctlE?(()=>{const r=ctlE.getBoundingClientRect();return {y:r.top,h:r.height,b:r.bottom,labels:[...ctlE.querySelectorAll('button')].map(x=>(x.getAttribute('aria-label')||'')+(x.disabled?'(dim)':''))};})():null;
+  const lbE=document.querySelector('[data-ct="land-over-btns"]');const lb=lbE?lbE.getBoundingClientRect().top:null;const cdE=document.querySelector('[data-ct="land-result"]');const cdb=cdE?cdE.getBoundingClientRect().bottom:null;
+  return {ctl,lb,cdb,vh:innerHeight,board:bd?{x:bd.left,y:bd.top,w:bd.width,b:bd.bottom,r:bd.right}:null,pt:q('[data-ct="pbar-top"]'),pb:q('[data-ct="pbar-bottom"]'),rail:rail?{sh:rail.scrollHeight,ch:rail.clientHeight}:null,btns,card:card?(card.innerText||'').replace(/\s+/g,' ').trim():null,overBoard:over};});
+// TC-PL-071e's predicate: live and finished rows at one top and one height, the live labels with Hint dimmed, card above, buttons under
+const ROW_E=['Moves','Back','Forward','Hint(dim)','Flip','More'];
+function rowStays(live,m,who){const o=m&&m.ctl;if(!live||!o)return false;
+  const labs=o.labels.filter(x=>x!=='Best moves'&&x!=='Best moves(dim)').map(x=>x.replace(/^(Back|Forward)\(dim\)$/,'$1'));
+  return Math.abs(o.y-live.y)<0.6&&Math.abs(o.h-live.h)<0.6&&labs.join(',')===ROW_E.join(',')&&m.cdb!=null&&m.cdb<=o.y+0.5&&m.lb!=null&&m.lb>=o.b-0.5;}
 L.run(async()=>{
-  for(const S of SIZES){const tag=S.w+'x'+S.h;let live=null;
+  for(const S of SIZES){const tag=S.w+'x'+S.h;let live=null,liveCtl=null;
     for(const kind of ['live','over']){
       const b=await L.launch({geo:'kunal761',name:'landA-'+kind+'-'+S.w});await b.open();
       let ok=true;try{await b.tile('Play');await b.tapText(/^Pass & Play$/);await b.tapText(/^Start game$/,{wait:900});
@@ -37,7 +50,7 @@ L.run(async()=>{
       L.say(ok&&!!m&&!!m.board,tag+' '+kind+': TC-PL-071 DENOMINATOR the game is '+(kind==='over'?'checkmated':'two plies in')+' sideways and the board is measured',m&&m.board);
       if(m&&m.board){
         const railOk=!!m.rail&&m.rail.sh-m.rail.ch<=1;
-        if(kind==='live'){live=m.board;
+        if(kind==='live'){live=m.board;liveCtl=m.ctl;
           L.say(m.board.w>=340&&m.board.y>=0&&m.board.b<=m.vh+0.5&&!!m.pt&&!!m.pb&&m.pt.x>=m.board.r&&m.pb.x>=m.board.r&&railOk,tag+' live: TC-PL-071a the board is '+Math.round(m.board.w)+' tall and on screen, both player bars are in the rail, and the rail does not scroll ('+(m.rail&&(m.rail.sh+'/'+m.rail.ch))+')',{board:m.board,pt:m.pt,pb:m.pb,rail:m.rail});
         }else{
           L.say(!!live&&Math.abs(m.board.w-live.w)<0.6&&Math.abs(m.board.y-live.y)<0.6&&/Checkmate/.test(m.card||'')&&/Black wins/.test(m.card||''),tag+' over: TC-PL-071b the board is the live size ('+Math.round(m.board.w)+' against '+(live&&Math.round(live.w))+') and the result card reads "'+m.card+'"',{board:m.board,live,card:m.card});
@@ -47,11 +60,22 @@ L.run(async()=>{
           const nm=x=>x&&(x.a||x.t.replace(/[^A-Za-z ]/g,'').trim());
           const bs=m.btns;L.say(bs.every(x=>x&&x.h>=43.5&&x.y>=0&&x.b<=m.vh+0.5&&x.hit)&&bs.map(nm).join('|')==='Review|Rematch|New game|More'&&railOk&&!!m.pb&&m.pb.b<=m.vh+0.5,tag+' over: TC-PL-071c Review, Rematch, New game and More are on screen, 44px or taller and hit-testable, with the bottom bar on screen and the rail unscrolled ('+bs.map(x=>x?(nm(x)+' '+Math.round(x.h)):'missing').join(', ')+')',{btns:bs,rail:m.rail,pb:m.pb});
           L.say(!m.overBoard,tag+' over: TC-PL-071d no result card is drawn over the board',{overBoard:m.overBoard});
+          L.say(rowStays(liveCtl,m,'Pass & Play'),tag+' over: TC-PL-071e the row stays where it was during the game (top '+(m.ctl&&m.ctl.y.toFixed(1))+' h '+(m.ctl&&m.ctl.h.toFixed(1))+' against live '+(liveCtl&&liveCtl.y.toFixed(1))+' h '+(liveCtl&&liveCtl.h.toFixed(1))+'), is still Moves Back Forward Hint Flip More with Hint dimmed, the card above it and the big buttons under it',{live:liveCtl,over:m.ctl,card:m.cdb,btns:m.lb});
         }
       }
       L.say(b.errs.length===0,tag+' '+kind+': TC-PL-071 zero app errors',b.errs.slice(0,3));
       await b.close();
     }
   }
+  // TC-PL-071e against the computer: the live row is the graph row (44 tall), so the finished game keeps THAT height and top
+  {const tag='761x375 computer';let liveCtl=null;
+    for(const kind of ['cpu-4ply','cpu-resigned']){const b=await L.launch({geo:'kunal761',name:'landA-'+kind});await b.open();
+      let ok=true;try{await P.states[kind](b);await b.page.setViewportSize({width:761,height:375});await b.settle(1600);}catch(e){ok=false;L.note(tag+' '+kind+': '+String(e).slice(0,120));}
+      const m=ok?await read(b):null;
+      L.say(ok&&!!m&&!!m.ctl,tag+' '+kind+': TC-PL-071e DENOMINATOR the game is '+(kind==='cpu-4ply'?'four plies in':'resigned')+' sideways and the row is measured',m&&m.ctl);
+      if(kind==='cpu-4ply')liveCtl=m&&m.ctl;
+      else{L.say(!!m&&!!liveCtl&&liveCtl.h<47&&rowStays(liveCtl,m,'computer'),tag+' over: TC-PL-071e the graph row (live h '+(liveCtl&&liveCtl.h.toFixed(1))+') stays where it was (top '+(m&&m.ctl&&m.ctl.y.toFixed(1))+' against '+(liveCtl&&liveCtl.y.toFixed(1))+'), Hint dimmed, card above, buttons under',{live:liveCtl,over:m&&m.ctl,card:m&&m.cdb,btns:m&&m.lb});
+        L.say(!!m&&!!m.rail&&m.rail.sh-m.rail.ch<=1,tag+' over: TC-PL-071e the rail does not scroll',m&&m.rail);}
+      L.say(b.errs.length===0,tag+' '+kind+': TC-PL-071e zero app errors',b.errs.slice(0,3));await b.close();}}
 },'113-landscape-play-option-a');
 // SELECTOR-OPENED: land-result reading=presence round 4: TC-PL-071b needs the card to read Checkmate and Black wins; the over-board check is by words

@@ -25,8 +25,8 @@
 //           10 painted texts were read in it (never a pass over nothing).
 //  TC-R415  every painted text in the rail lies inside its clip box (0.5px), and the rail does not scroll (scrollHeight within 1px of
 //           its clientHeight), so nothing in it sits below the fold.
-//  TC-R415  at 360 tall or more the move strip is painted inside the clip box with at least one move; texts hidden on purpose occur only
-//           in the move strip and only under 360 tall.
+//  TC-R415  [re-keyed batch 17 LY1, his q41 A] texts hidden on purpose occur only in the move strip, which at every height is the hidden
+//           live log the result card took the place of, and it still holds the moves. (Before: painted at 360 tall or more.)
 //  TC-R431  the time ending costs no height the resign ending does not: the result card and the four buttons sit at the same y (1px) after
 //           a flag as after a resign at the same size and ply count (the lead job's 34.5px).
 // CT_G237_SIZES=730x375,... runs only those sizes (a subset is never the whole gate).
@@ -87,8 +87,12 @@ L.run(async()=>{
       L.say(!!m&&want.test(m.card||'')&&/You lose/.test(m.card||'')&&m.n>=10,tag+' '+end+': TC-R415 DENOMINATOR the game ended '+(end==='flag'?'on time':'by resigning')+' vs the computer, sideways, and '+(m?m.n:0)+' painted texts in the rail were read against their clip box',m&&{card:m.card,n:m.n});
       if(m){
         L.say(m.cut.length===0&&m.rail.sh-m.rail.ch<=1,tag+' '+end+': TC-R415 every painted text in the rail lies inside its clip box and the rail does not scroll ('+m.rail.sh+' against '+m.rail.ch+'), so nothing in it waits below the fold',{cut:m.cut.slice(0,6),rail:m.rail});
-        const hidOk=m.hidden.every(x=>x.in==='play-moverow')&&(S.h<360||m.hidden.length===0);
-        L.say(hidOk&&(S.h<360||(!!m.strip&&m.strip.inClip&&m.strip.moves>=1)),tag+' '+end+': TC-R415 '+(S.h<360?'under 360 tall the move strip is the only text hidden on purpose (a live log, #550 a23)':'the move strip is painted inside the clip box with its moves, and no text is hidden'),{strip:m.strip,hidden:m.hidden.slice(0,8)});
+        /* RE-KEYED [batch 17 LY1, MOV-06; his q41 A, Thu 10 Dec 2026: "the result card takes the place of the last moves line"]: at every
+           height the finished sideways game's move strip is now the visually hidden live log (it was painted at 360 tall or more), so the
+           assertion is that the ONLY texts hidden on purpose are the strip's and that the strip still holds the game's moves (a screen
+           reader keeps them; the Moves button in the row opens the list). Measured on the trial: hidden = 1…Nc6, 2.Nf3, ... all in play-moverow. */
+        const hidOk=m.hidden.every(x=>x.in==='play-moverow')&&m.hidden.length>=1;
+        L.say(hidOk,tag+' '+end+': TC-R415 the move strip is the only text hidden on purpose (a live log, the result card in its place - his q41 A) and it still holds the moves ('+m.hidden.length+' hidden texts)',{strip:m.strip,hidden:m.hidden.slice(0,8)});
       }
       L.say(b.errs.length===0,tag+' '+end+': TC-R415 zero app errors',b.errs.slice(0,3));
       await b.close();

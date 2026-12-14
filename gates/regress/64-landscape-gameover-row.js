@@ -178,8 +178,13 @@ async function assertOver(b,tag,shots){
   await assertWide(b,row,tag);
   L.say(has('Review')&&has('Rematch'),
     tag+' a finished game offers Review AND Rematch in the control row',{labels:row.labels.join(',')});
-  L.say(!has('Hint'),
-    tag+' and offers NO Hint - the control that is enabled and does nothing at game over is absent, not merely clipped',{labels:row.labels.join(',')});
+  /* RE-KEYED [batch 17 LY1, MOV-06; his q41 A, Thu 10 Dec 2026: sideways, "the button row (Moves, Back, Forward, Hint, Flip, More) stays
+     exactly where it was during the game"]: Hint is in the finished game's row again, DIMMED. The defect this guarded (#437) was a Hint that
+     was ENABLED AND INERT, so the assertion is now that no Hint is enabled - and since Hint is expected back, that it is there and disabled,
+     so a build that drops it from the row reads red too. Measured on the trial: labels Moves,Back,Forward,Hint,Flip,More then the four. */
+  const hints=row.items.filter(i=>i.label==='Hint');
+  L.say(hints.length===1&&hints.every(i=>i.dis),
+    tag+' and its Hint is in the row and DIMMED - no control that is enabled and does nothing at game over ('+hints.map(i=>i.dis?'dimmed':'ENABLED').join(',')+')',{labels:row.labels.join(','),hints});
   const bad=hm.filter(h=>h.ok<h.total||!h.centre);
   L.say(hm.length>0&&bad.length===0,
     tag+' EVERY control in the row is hit-testable down its WHOLE height (4px steps) and at its own centre',
