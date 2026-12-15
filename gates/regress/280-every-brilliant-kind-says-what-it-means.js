@@ -27,6 +27,8 @@
 // CONTROL-RECORD: 7cca42eb 2026-12-01 total=16 red=4 scope=trial:f76d8daf2c82 how=#554 n108, his q5 answer (1 Dec, 'Keep only on the solved card'): the tree before taking the sheet line out - both TC-R468b answer lines and both TC-R468c lines red (the sheet showed King hunt's, then Deflection's sentence); the fix 16/0 (trial 6cf4075f225d) (the gate as run is 7cca42eb; the control tree 1c58db90)
 // SELECTOR-OPENED: pz-kind-line reading=presence B6 batch 17: TC-R468d compares the kind line's words read through this hook to the card's kind and hit-tests it
 // SELECTOR-OPENED: pz-kind-goal reading=unread B6 batch 17: read into d.goal and d.goalCut, which no line asserts on; the hook is gone from chess.jsx since the sentence left the goal line
+// CONTROL-RECORD: ffc1d7d8 2026-12-14 total=16 red=2 scope=trial:0fb07fc7ac28 how=QA12 (batch 17, B6), THE DEFECT PLANTED under another hook: the deflection sentence drawn in the kinds sheet (data-ct planted-mean, no bril-kind-mean) - TC-R468c red at kunal761 and se on the sheet's words (1 sentence found at both moments); the OLD gate text on the same bundle was 16/0, green (the hook-only line could not see it); the real tree 16/0 on trial c43eebae6bcb
+// SELECTOR-OPENED: bril-kind-mean control=ffc1d7d8 QA12: the hook is emitted nowhere in chess.jsx since his q5 answer; TC-R468c now reads the kinds' sentences in the sheet's words, and the recorded control planted one and went red
 const L=require('../lib');const E=require('../engine-extract.js');
 const MEAN=E.BRIL_KIND_MEANING||{},NAME=E.BRIL_KIND_NAME||{};
 L.run(async()=>{

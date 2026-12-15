@@ -40,6 +40,8 @@
 // SELECTOR-OPENED: ana-stop-no reading=presence B6 batch 17: TC-R389 asked compares this button's exact words
 // SELECTOR-OPENED: rev-ready reading=presence B6 batch 17: TC-R391 ready matches the banner's words read through this hook; the later absence read (opened) sits behind it
 // SELECTOR-OPENED: rev-ready-open reading=nav B6 batch 17: clicked only once ready is true; on absence the click throws and opened stays false (TC-R391 red)
+// CONTROL-RECORD: ffc1d7d8 2026-12-14 total=45 red=12 scope=trial:9134afd97e3f how=QA12 (batch 17, B6), the hook renamed AND the defect planted: ana-stop-ask renamed (ana-stop-asx) and Keep going made a no-op, so the ask stays up - TC-R389's Keep going line red on the ask's words (and the stop drive after it); the real tree 45/0 on trial c43eebae6bcb. The old line (hook only) was not re-run on this bundle before the stop
+// SELECTOR-OPENED: ana-stop-ask control=ffc1d7d8 QA12: the ask is read by its words (Stop review / Keep going buttons) as well as by this hook; the recorded control renamed the hook and left the ask up, and TC-R389 went red
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G230_GEOS||'kunal761,se').split(',');
 const LBL={kunal761:'375x761',se:'320x568'};
