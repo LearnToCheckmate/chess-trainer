@@ -12,14 +12,18 @@
 //   * THE INVARIANTS are gate 205's, relative and not absolute pixels: (a) the board's right edge is inside the viewport, (b) its bottom is above the
 //     tab bar where the screen has one (the lesson hides it: then above the lesson footer, else the viewport's foot), (c) its width and top are the same
 //     across two settles, (d) #root has nothing to scroll.
-// NOT COVERED, NAMED: the control-row budget from gate 48 (not exported by gate 48); a real iOS Larger Text (his phone); Review and Play (their boards
-// are sized by revFit/playFit row floors, not by the text above them: a separate input).
+// NOT COVERED, NAMED: a real iOS Larger Text (his phone). [batch 17 B4, QA23] Review and Play, named here as not covered until then, are now block PR
+// below (TC-R430e/f): their boards are sized by revFit/playFit row floors and the one board height, not by the text, so the assertion is the stronger
+// one - the larger text moves NEITHER the board NOR its control row - and gate 48's control-row budget is read the way it now applies (since #554 Q28 the
+// lesson row is the foot row, the screen's width, so it no longer depends on the board's width; what "the board is never trimmed below its controls"
+// asks on these two screens is that the button row under the board stays whole, 44 tall, on one line, inside the screen and above the floor).
 // CT_G241_ONLY=<regex on 'screen geo'> runs only those launches (a subset is never the whole gate).
 // CONTROL-RECORD: 089a17e9 2026-11-25 total=40 red=1 scope=trial:2d13612720bd how=#553 B1, break 241-drill-board-ignores-its-text (pzStackH dropped from the height cap AND the fit loop skipped for the drill), CT_G241_ONLY=^drill: TC-R430d red at drill 320x568 x1.25 (#root 604 of 568), every other line green; the real tree's trial be6e3f495d40 reads 131/0
 // CONTROL-RECORD: 089a17e9 2026-11-25 total=92 red=1 scope=trial:18f17af5a150 how=#553 B1, break 241-board-ignores-its-text-and-the-loop-is-blind (pzStackH dropped and the fit loop reading zero overflow), CT_G241_ONLY=^(drill|puzzle): TC-R430d red at drill 320x568 x1.25 (#root 604 of 568); the larger phones and the other sizes have the room, so they are not asked to go red
 // CONTROL-RECORD: a685175e 2026-12-08 total=40 red=1 scope=env:CT_G241_ONLY=^(drill_(se|kunal761)|puzzle_w360)$ how=on trial bundle 81bb1a88b2d0, #555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/the-suite-varies-seven-geometries-and-exactly-one-font-so-no-gate-covers-a-larger-accessibility-font-2026-10-06--boards-at-125.json, run at base 15c04624; the real tree bundle 6a075be48691 passed every checked line): break drill-board-ignores-its-text, the drill board no longer gives way to the text around it (pzStackH dropped from the height cap and the fit loop skipped for the drill), so at 125% text the 320x568 screen runs past its foot - red: TC-R430d
 // CONTROL-RECORD: a685175e 2026-12-08 total=40 red=1 scope=env:CT_G241_ONLY=^(drill_(se|kunal761)|puzzle_w360)$ how=on trial bundle 1692a07c7c09, #555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/the-suite-varies-seven-geometries-and-exactly-one-font-so-no-gate-covers-a-larger-accessibility-font-2026-10-06--boards-at-125.json, run at base 15c04624; the real tree bundle 6a075be48691 passed every checked line): break board-ignores-its-text-and-the-loop-is-blind, the puzzle screens' height cap drops the text's height and the fit loop runs but reads no overflow, so at 125% text the drill on the small phone scrolls - red: TC-R430d
 // CONTROL-RECORD: 8ce0ec22 2026-12-10 total=40 red=2 scope=trial:76dfe3615389 how=#555 B2, the one board height's re-key (the room above the board counts as the quantity that moved), CT_G241_ONLY=^drill: the head's chess.jsx with the one-height slot taking the room that puts the board at 226 whatever the column needs (want=h+(T-bt): no spare clamp, no overflow given back) - TC-R430d red at drill se x1 and x1.25 (#root 606 of 568, the board at 226); the head 40/0 under the same switch (trial 74d7542c0bff, 241-head). Two mutants read 40/0 and are not controls: the pairs break 241-board-ignores-its-text-and-the-loop-is-blind (trial 1807ed8493c2) and the slot made rigid by flex (trial 7293a7553ec3) - the slot's own size recomputes from the layout, so it still gives way
+// CONTROL-RECORD: 13f3b0a6 2026-12-14 total=91 red=10 scope=trial:e6b1e60cb779 how=batch 17 B4 QA23, CT_G241_PR_ONLY=1: Play's moves slot above the board made content-sized (its _playTop height -> minHeight) with the 'Moves' heading's line-height 12, so the slot grows with the text and pushes the board down - TC-R430e red at play kunal761 (top 316 -> 353.5 at x1.25), TC-R430f red at play w375h667 and kunal761 (the row off the screen's foot), TC-R430b/d with them; Review and se green; the head trial 6b1f1c5560e7 97/0
 // SELECTOR-OPENED: pz-above-board reading=alternative B6 batch 17: one term of TC-R429's precondition OR (moved); on absence the slot reads 0 and the other terms must hold
 // SELECTOR-OPENED: pz-types reading=precondition B6 batch 17: only subtracts the type row's text from the measured text height in TC-R429's precondition; no verdict line reads it
 // TWO BREAKS THAT LOOKED LIKE CONTROLS WERE BLIND AT x1.25 AND ARE NOT SHIPPED: the fit loop skipped for the drill alone, and for the lessons alone (40/0 each) - at his 125% the drill gives way through pzStackH and the lesson board does not need to give way at all.
@@ -46,7 +50,46 @@ const rd=(b)=>b.page.evaluate(()=>{const gs=[...document.querySelectorAll('div')
   const floor=vis(bar)?bar.getBoundingClientRect().top:(vis(foot)?foot.getBoundingClientRect().top:innerHeight);
   const root=document.getElementById('root');
   return {top:Math.round(r.top*10)/10,right:Math.round(r.right*10)/10,bottom:Math.round(r.bottom*10)/10,w:Math.round(r.width*10)/10,floor:Math.round(floor*10)/10,floorIs:vis(bar)?'tab bar':(vis(foot)?'lesson footer':'viewport foot'),iw:innerWidth,sh:root.scrollHeight,ch:root.clientHeight,slot:(()=>{const e=document.querySelector('[data-ct="pz-above-board"]');return e?Math.round(e.getBoundingClientRect().height*10)/10:0;})()};});
+// ════════ BLOCK PR - REVIEW AND PLAY AT x1 AND x1.25 [batch 17 B4, QA23; the job's remainingToClose: "Review and Play under the text scaler" and
+// "board-never-trimmed-below-its-controls"] ════════
+// A live game vs the Computer at 4 plies (drive/play cpu-4ply) and a review on the move screen at ply 10 (drive/review moves-ply10), each at se, w375h667
+// and kunal761. MEASURED before it was written (trial 6b1f1c5560e7): at x1.25 the scaler reached 40 (Play) and 98..112 (Review) elements and the text
+// height grew 18-26%, and the board's top and width and the six-button row did not move a pixel (Review at kunal761: top 225.5 -> 226). So:
+//   TC-R430e the board is the same width and at the same top (within 1px) at x1.25 as at x1 - the larger text neither trims it nor pushes it down;
+//   TC-R430f the control row under the board is whole: the six buttons, each at least 44 tall, on one line, inside the screen's width, at or below the
+//            board's bottom and at or above the floor (the tab bar, else the viewport's foot), and at the same place as at x1;
+// plus gate 241's own (a)..(d) at each launch. TC-R429's PRECONDITION here asks only that the text grew (these boards are not sized from text).
+// CT_G241_ONLY applies (on 'play <geo>' / 'review <geo>'); CT_G241_PR_ONLY=1 runs this block alone.
+const PR=[['play',b=>require('../drive/play').states['cpu-4ply'](b),'[data-ct="play-ctlrow"]'],['review',b=>require('../drive/review').states['moves-ply10'](b),'[data-ct="rev-row1"]']];
+const rowRd=(b,sel)=>b.page.evaluate((sel)=>{const row=document.querySelector(sel);if(!row)return null;const vis=e=>{const q=e.getBoundingClientRect();return q.height>0&&q.width>0&&getComputedStyle(e).visibility!=='hidden';};
+  return [...row.querySelectorAll('button')].filter(vis).map(x=>{const q=x.getBoundingClientRect();return {l:Math.round(q.left*10)/10,t:Math.round(q.top*10)/10,r:Math.round(q.right*10)/10,b:Math.round(q.bottom*10)/10,h:Math.round(q.height*10)/10,n:(x.title||x.getAttribute('aria-label')||'').trim()};});},sel);
+async function blockPR(){
+  for(const [scr,enter,sel] of PR)for(const g of ['se','w375h667','kunal761']){
+    const base={};
+    for(const S of SCALES){
+      const tag=scr+' '+g+' text x'+S;if(ONLY&&!ONLY.test(scr+' '+g))continue;
+      const b=await L.launch(L.geoOpts({geo:g,name:'g241-'+scr+'-'+g+'-'+S}));await TS.install(b,S);await b.open();let ok=true,err='';
+      try{await enter(b);await b.settle(1200);}catch(e){ok=false;err=String(e.message||e).slice(0,160);}
+      const m1=ok?await rd(b):null,r1=ok?await rowRd(b,sel):null;await b.settle(700);const m2=ok?await rd(b):null;const st=await TS.stats(b);
+      L.say(!!m1&&!!m2&&st.scaled>=10&&!!r1&&r1.length===6,'TC-R429 PRECONDITION '+tag+': the board and its six-button row are on screen and the text scaler reached '+st.scaled+' elements'+(err?' - '+err:''),{m1,st,row:r1&&r1.map(x=>x.n)});
+      if(S===1){base.m=m1;base.r=r1;base.th=st.textHeight;}
+      else L.say(st.textHeight>=base.th*(1+(S-1)*0.3),'TC-R429 PRECONDITION '+tag+': the larger text moved the measured quantity - the text height grew '+base.th+' -> '+st.textHeight,{base:base.th,now:st.textHeight});
+      if(m1&&m2){
+        L.say(m1.right<=m1.iw+0.5&&m2.right<=m2.iw+0.5,'TC-R430a '+tag+': the board\'s right edge ('+m2.right+') is inside the viewport ('+m2.iw+')',{m1,m2});
+        L.say(m1.bottom<=m1.floor+0.5&&m2.bottom<=m2.floor+0.5,'TC-R430b '+tag+': the board ends above the '+m2.floorIs+' ('+m2.bottom+' against '+m2.floor+')',{m1,m2});
+        L.say(Math.abs(m1.w-m2.w)<=0.5&&Math.abs(m1.top-m2.top)<=0.5,'TC-R430c '+tag+': the board is the same size and place across two settles ('+m1.w+' at '+m1.top+' then '+m2.w+' at '+m2.top+')',{m1,m2});
+        L.say(m1.sh<=m1.ch+1&&m2.sh<=m2.ch+1,'TC-R430d '+tag+': the screen needs no scrolling - #root holds its content ('+m2.sh+' of '+m2.ch+')',{m1,m2});
+        if(S>1&&base.m)L.say(Math.abs(m2.w-base.m.w)<=1&&Math.abs(m2.top-base.m.top)<=1,'TC-R430e '+tag+': the larger text neither trims nor moves the board - '+m2.w+' wide at '+m2.top+' against '+base.m.w+' at '+base.m.top+' at x1',{x1:base.m,now:m2});
+      }
+      if(r1&&r1.length===6&&m2){
+        const oneLine=r1.every(x=>Math.abs(x.t-r1[0].t)<=1),tall=r1.every(x=>x.h>=44-0.5),inW=r1.every(x=>x.l>=-0.5&&x.r<=m2.iw+0.5),below=r1.every(x=>x.t>=m2.bottom-0.5),above=r1.every(x=>x.b<=m2.floor+0.5);
+        const same=S===1||!base.r||(base.r.length===6&&r1.every((x,i)=>Math.abs(x.t-base.r[i].t)<=1&&Math.abs(x.l-base.r[i].l)<=1));
+        L.say(oneLine&&tall&&inW&&below&&above&&same,'TC-R430f '+tag+': the board is never trimmed below its controls - its six buttons ('+r1.map(x=>x.n).join(', ')+') are whole, on one line at '+r1[0].t+', 44 tall, inside the width, under the board ('+m2.bottom+') and above the '+m2.floorIs+' ('+m2.floor+')'+(S>1?', where they were at x1':''),{oneLine,tall,inW,below,above,same,row:r1});
+      }
+      L.say(b.errs.length===0,'TC-R429 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}}
+}
 L.run(async()=>{
+  if(process.env.CT_G241_PR_ONLY==='1'){L.note('CT_G241_PR_ONLY=1: block PR alone - a control or a probe, never the whole gate');await blockPR();return;}
   for(const [scr,enter,geos,store,boardFromText] of SCREENS)for(const g of geos){
     const base={};
     for(const S of SCALES){
@@ -68,4 +111,5 @@ L.run(async()=>{
         L.say(Math.abs(m1.w-m2.w)<=0.5&&Math.abs(m1.top-m2.top)<=0.5,'TC-R430c '+tag+': the board is the same size and place across two settles ('+m1.w+' at '+m1.top+' then '+m2.w+' at '+m2.top+')',{m1,m2});
         sayOr(m1.sh<=m1.ch+1&&m2.sh<=m2.ch+1,'TC-R430d',tag+': the screen needs no scrolling - #root holds its content ('+m2.sh+' of '+m2.ch+')',{m1,m2});}
       L.say(b.errs.length===0,'TC-R429 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}}
+  await blockPR();
 },'241-boards-at-larger-text');
