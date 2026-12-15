@@ -2580,3 +2580,18 @@ register row named them, so the features play-hint and play-clocks-offline read 
 | TC-PL-016 | US-PL-07 | the hint clears the moment a move is played |
 | TC-PL-019 | US-PL-09 | a 1 min clock shows 1:00 on both sides at move 0, and neither side loses a second before the first move (3 s wait) |
 | TC-PL-020 | US-PL-09 | after 1.e4 the side that moved is not charged; the side to move loses about 4 s over a 4 s wait |
+
+## Registered at batch 17 - the five SHIPPED features section 2 of FEATURE-COVERAGE-550.md left with no case (gates/regress/375-puzzle-payoff-and-online-rating.js)
+
+QA8's remainder (batch 17, B4; jobs/coverage-count-features). NONE OF THE FIVE HAS A USER STORY (fmap: "the other 25: none"; no story in
+USER-STORIES.md is about any of them), so the story cell reads "no story (feature x)" and these rows count toward no feature: they record what
+a gate asserts, they do not move the features-covered count, and no story is invented for them. Two were already asserted (achievements by gate
+73's TC-R49, feedback by gates 258, 266 and 298) and are pointed at here; two are asserted by the new gate 375; lesson-notation has no route a
+player can take (the coach sheet that holds 'Read chess notation' has no opener since #314), so it has no case.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-FC-375a | no story (feature `lesson-auto-finish`, #358) | Gate 375 block b at kunal761: generated puzzle g56 (puzzle 57 of the first rank), solved by Rxe6 fxe6 Qxg6+, which is not mate; with no input the app plays its payoff (its own depth-2 search, finishLine) to checkmate - the board's occupied squares end on the mate position's, computed by the gate with the app's move code. Control: the payoff call removed (trial e6362de9cf8d) - red, the board stays on the solved position. |
+| TC-FC-375b | no story (feature `rating`, #349) | Gate 375 block c at kunal761: an online game on gate 103's stand-in cloud settles 1-0 with both players rated 400 on the game record; ct_rating goes 400 -> 428 over 1 game (K 56 x (1 - 0.5), computed by the gate) and [data-ct=rating-change] reads +28. Control: the exchange skipped (trial 2f524acd5355) - both lines red (400 over 0 games, no change shown). |
+| TC-FC-ACH | no story (feature `achievements`) | Gate 73's TC-R49 (registered under US-R36, the Review list): from three seeded stores, Self-Aware (rv1) unlocks exactly when a game has been reviewed and Analyst (rv10) exactly at ten, read from ct_achv. Mutant: rv1's test raised to 99 reviews (trial c611079aa449) - see FEATURE-COVERAGE-550.md section 7 for its run. |
+| TC-FC-FBK | no story (feature `feedback`) | Gates 258 (TC-R462a: 'Copy for Claude' at least 44 tall), 266 (TC-R463a-f: the sheet shares a picture of the screen) and 298 (TC-R539a-e: the note is kept on the device, 50 at most, and the Firestore write is behind its flag), each with its own CONTROL-RECORD (298's: today's tree before the change, 4 red of 7). |

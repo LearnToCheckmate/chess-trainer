@@ -558,3 +558,24 @@ for f in feats:
 print('features',len(feats),'mapped',sum(1 for f in feats if fmap.get(f)),'covered',len(cov))
 print('uncovered:',' '.join(unc))
 ```
+
+## 7. Batch 17 (B4, QA8's remainder): the five SHIPPED features with no case - the count stays 30 / 55, because none of the five has a story
+
+Written 17:16Z Tue 15 Dec 2026 on the run branch at `39d6726a`. **Features covered: 30 / 55, unchanged** (`join.py` as in section 6:
+1249 case rows -> 1253, `ok.txt` 301 -> 306 required-and-on-disk gates with gate 375 added; `features 55 mapped 31 covered 30` before and after).
+The reason is structural, not a gap in the work: a feature counts as covered only through a case row whose story the feature maps to, and
+**all five map to no story** - section 5's `fmap` puts each in "the other 25: none", and USER-STORIES.md has no story about any of them
+(searched: notation, auto-play/payoff, achievement/badge, rating change, feedback). No story is invented here; writing one is the
+orchestrator's or Kunal's. What was done instead is to make sure each one is asserted by a gate that can fail, and to register that:
+
+| feature | asserted by | case row | shown able to fail |
+|---|---|---|---|
+| `lesson-auto-finish` (#358) | **new** gate 375 block b: puzzle g56 solved by Rxe6 fxe6 Qxg6+ (not mate); the app plays the payoff to checkmate with no input, checked against the mate position the gate computes with the app's move code | TC-FC-375a | the payoff call removed (trial e6362de9cf8d): 1 red of 10 |
+| `rating` (#349) | **new** gate 375 block c: an online game (gate 103's stand-in cloud) settles 1-0 at 400 v 400; ct_rating 400 -> 428 over 1 game (56 x 0.5) and `rating-change` reads +28 | TC-FC-375b | the exchange skipped (trial 2f524acd5355): 2 red of 10 |
+| `achievements` | gate 73's TC-R49 (already, under US-R36): Self-Aware and Analyst unlock from real reviews only, read from ct_achv | TC-FC-ACH | rv1's test raised to 99 (trial c611079aa449): gate 73 187/2, both TC-R49 lines red; the tree's trial e38bb94641c8 189/0 |
+| `feedback` | gates 258 (TC-R462a), 266 (TC-R463a-f), 298 (TC-R539a-e), already | TC-FC-FBK | each gate's own CONTROL-RECORD (298: the tree before the change, 4 red of 7) |
+| `lesson-notation` | **nothing can**: 'Read chess notation' is a row of the coach sheet only, and the one control that opens that sheet (Home's coach card, `_coach` / `setCoachOpen(true)`) has been rendered nowhere since #314 (`44984f93`, 6 Sep 2026, the slim coach line replaced it) - the feature is unreachable, which the inventory's "SHIPPED (unfindable)" understated | none | - |
+
+Gate 375 on the tree's trial e38bb94641c8 (src dc88f7990825): 10 / 0. The notation finding is for whoever owns Discover's reshuffle (the
+inventory folded its findability there): it is a route to add or a feature to retire, not a test to write. The coach sheet's other rows are in
+the same position; `coach` itself is counted covered (US-HM-09, section 6) through the Home coach LINE, which is a different control.
