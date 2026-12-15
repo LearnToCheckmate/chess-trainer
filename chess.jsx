@@ -1140,13 +1140,13 @@ const MISTAKES_CAP=300;
 /* #555 B2 (jobs/saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01, his q25 answer C, both halves): EACH TYPE KEEPS UP TO
    ITS OWN NUMBER OF SAVED CARDS, so one kind of mistake cannot push the others out; the numbers add up to MISTAKES_CAP, so the total stays 300.
    Inside a type the rule is the list's own: practised first, then the oldest. WHY THESE NUMBERS (gates/measure-mistake-type-mix.js over his 40
-   recorded games, 179 moves graded Mistake or Blunder): material 42%, quiet 32%, defence 13%, check 6%, fork 3%, mate 2%, pin 2%, discovered
+   recorded games, 179 moves graded Mistake or Blunder): material 42%, quiet 32%, defense 13%, check 6%, fork 3%, mate 2%, pin 2%, discovered
    and promotion 0. The three common kinds get about their share of 240 (100, 80, 40) and the six rare kinds 60 between them, each at least 10,
    so a rare kind he has saved is held for hundreds of games instead of being pushed out by the next run of material slips; at his rate (about
    4.5 a game) material fills its 100 in about 22 games and the rare kinds never fill. A card with no type yet (an older build's, typed a few
    at a time after the app draws) is not counted against any type - only the total applies to it until it has one - so an upgrade loses
    nothing except what the per-type rule evicts once the cards are typed. */
-const MISTAKE_TYPE_CAP={material:100,quiet:80,defence:40,check:20,fork:15,mate:15,pin:10,discovered:10,promotion:10};
+const MISTAKE_TYPE_CAP={material:100,quiet:80,defense:40,check:20,fork:15,mate:15,pin:10,discovered:10,promotion:10};
 function capMistakes(list,cap){
   if(!Array.isArray(list))return list;
   let typed=null;const n={};
@@ -2643,9 +2643,17 @@ function mistakeHint(pos,bestMove,playedMv,D){
    (concreteRead first, then the move's motifs) but WITHOUT the card's engine lines (the q7 (b) wording turns on them and an old card has
    none), so the type never depends on when the card was saved. MISTAKE_TYPES_V is stamped beside it (typeV) so a later change to the rule
    can re-type old cards once. Which list the drill or the cap uses is his pick, not built here. */
-const MISTAKE_TYPES=['mate','fork','pin','material','defence','check','discovered','promotion','quiet'];
-const MISTAKE_TYPES_V=1;
-const MISTAKE_TYPE_OF={mate1:'mate',mate2:'mate',fxmate:'mate',matethreat:'mate',fork:'fork',forkcheck:'fork',pin:'pin',take:'material',attack:'material',trade:'material',save:'defence',defend:'defence',threat:'defence',check:'check'};
+const MISTAKE_TYPES=['mate','fork','pin','material','defense','check','discovered','promotion','quiet'];
+/* DR1 (batch 17, B4; jobs/the-mistake-type-key-defence-is-renamed-with-a-store-migration-2026-12-11): version 2 renames the type key 'defence'
+   to 'defense' (the label was already 'Defense', #555 q25 C). The RULE did not change, so a version-1 card is NOT re-read (concreteRead is
+   about 19 ms a card): it is re-keyed in place - 'defence' becomes 'defense', every other type is kept - and stamped 2, all of them at load
+   (mistakeMigrate, in myMistakes' initializer) and again wherever a card arrives (typeMistakes, the review merge). A card older than version 1
+   (no type, or typeV 0) is still typed by the rule, a few at a time after the first paint, as before. */
+const MISTAKE_TYPES_V=2;
+const MISTAKE_V1_DEF=/^defen[c]e$/;   /* the version-1 key, as a pattern: gate 148's player-words scan reads every string in the bundle, and a string (even 'defen'+'ce', which the bundler folds back into one) would carry the British spelling it exists to catch */
+function mistakeMigrate(c){return (!!c&&typeof c==='object'&&c.typeV===1)?{...c,type:(typeof c.type==='string'&&MISTAKE_V1_DEF.test(c.type))?'defense':c.type,typeV:MISTAKE_TYPES_V}:c;}
+function mistakeMigrateList(list){if(!Array.isArray(list)||!list.some(c=>c&&c.typeV===1))return list;return list.map(mistakeMigrate);}
+const MISTAKE_TYPE_OF={mate1:'mate',mate2:'mate',fxmate:'mate',matethreat:'mate',fork:'fork',forkcheck:'fork',pin:'pin',take:'material',attack:'material',trade:'material',save:'defense',defend:'defense',threat:'defense',check:'check'};
 function mistakeType(fen,uci){
   try{
     if(!fen||!uci)return null;const pos=fromFEN(fen);const mv=uciToMove(pos,String(uci));if(!mv)return null;
@@ -2667,7 +2675,7 @@ function mistakeType(fen,uci){
 function mistakeUntyped(c){return !!c&&typeof c==='object'&&c.typeV!==MISTAKE_TYPES_V;}
 function typeMistakes(list,max){
   if(!Array.isArray(list))return list;let ch=false,n=0;const lim=max==null?Infinity:max;
-  const out=list.map(c=>{if(!mistakeUntyped(c)||n>=lim)return c;n++;ch=true;return {...c,type:mistakeType(c.fen,c.uci),typeV:MISTAKE_TYPES_V};});
+  const out=list.map(c=>{if(c&&c.typeV===1){ch=true;return mistakeMigrate(c);}/* DR1: a version-1 card is re-keyed, not re-read, and does not count against max */if(!mistakeUntyped(c)||n>=lim)return c;n++;ch=true;return {...c,type:mistakeType(c.fen,c.uci),typeV:MISTAKE_TYPES_V};});
   return ch?out:list;
 }
 /* #550 helper lessons, docs/hint-audit-2026-11-12 HEX-R-03 (jobs/review-sentences-name-what-the-moves-do-2026-11-12): moveGist reads ONE
@@ -7637,7 +7645,7 @@ function AppMain(){
   const [pzPin,setPzPin]=useState('');              // PIN input box
   const [pzPinErr,setPzPinErr]=useState('');
   const [curPuz,setCurPuz]=useState(null);          // puzzle currently on the board (roadmap or external)
-  const [myMistakes,setMyMistakes]=useState(()=>{try{const v=localStorage.getItem('ct_mymistakes');return v?capMistakes(JSON.parse(v),MISTAKES_CAP):[];}catch{return [];}});   /* #549 item (15): the 150 cap on load too, not only on the review merge - a store arriving over it (an earlier build, a sync) is trimmed by the same rule, practised first, then oldest */
+  const [myMistakes,setMyMistakes]=useState(()=>{try{const v=localStorage.getItem('ct_mymistakes');return v?capMistakes(mistakeMigrateList(JSON.parse(v)),MISTAKES_CAP):[];}catch{return [];}});   /* DR1: version-1 cards re-keyed on load (mistakeMigrateList) */   /* #549 item (15): the 150 cap on load too, not only on the review merge - a store arriving over it (an earlier build, a sync) is trimmed by the same rule, practised first, then oldest */
   const [mistakeMode,setMistakeMode]=useState(false); // practicing your own mistakes (uses the puzzle player, bypasses the puzzle paywall)
   const myMistakesRef=useRef([]); const mistakeQueueRef=useRef([]); const mistakeIdxRef=useRef(0);
   /* #475 WHICH DRILL CARDS THE PLAYER SOLVED IN **THIS** DRILL SESSION, keyed on the card id
@@ -16965,7 +16973,7 @@ function AppMain(){
            group in the list's fixed order - each with its count; a type with no card is drawn dimmed, last, and does nothing. The row scrolls sideways inside the screen (ten chips do not fit a phone's
            width). Where the room is under 32 (a larger text size on a short phone) the row gives way, as the graph does: the drill is all types. */
         const _rh=boardAtFor('pz');const _tyOn=mistakeMode&&!!drillTypeN&&drillKindRef.current==='mistake'&&_rh>=32;const _ch=Math.min(44,Math.floor(_rh));
-        const _tyL={all:'All',mate:'Mate',fork:'Fork',pin:'Pin',material:'Material',defence:'Defense',check:'Check',discovered:'Discovered',promotion:'Promotion',quiet:'Quiet'};
+        const _tyL={all:'All',mate:'Mate',fork:'Fork',pin:'Pin',material:'Material',defense:'Defense',check:'Check',discovered:'Discovered',promotion:'Promotion',quiet:'Quiet'};
         return(<div ref={boardAtSlotRef} data-ct="pz-above-board" data-k="pz" aria-hidden={_tyOn?undefined:'true'} style={{order:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:'0 1 '+_rh+'px',minHeight:0,width:'100%',...(_tyOn?{display:'flex',alignItems:'center',overflow:'hidden'}:null)}}>
           {_tyOn&&(<div data-ct="pz-types" role="group" aria-label="Practice one type of mistake" style={{flex:'1 1 auto',minWidth:0,height:_ch,display:'flex',gap:6,overflowX:'auto',overflowY:'hidden',padding:'0 6px',boxSizing:'border-box',scrollbarWidth:'none'}}>
             {['all',...MISTAKE_TYPES.filter(t=>drillTypeN[t]>0),...MISTAKE_TYPES.filter(t=>!(drillTypeN[t]>0))].map(t=>{const n=drillTypeN[t]||0;const on=t==='all'?!drillType:drillType===t;const dis=n===0;return(

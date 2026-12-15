@@ -66,7 +66,7 @@ L.run(async()=>{
     for(let i=0;i<5;i++)many.push({fen:('3k4/8/8/8/8/8/'+i+'R'+(7-i)+'/4K3 w - - 0 1').replace('/0R','/R'),uci:'a1a2',label:'Blunder',played:'Kd1',ts:1789000000000-i,last:null,wc:{g:'Blunder',drop:25}});
     const b=await L.launch({geo:'kunal761',name:'g991ty-up',store:{ct_pool:'3',ct_mymistakes:many}});await b.open();await b.settle(1500);
     const st=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_mymistakes')||'[]');}catch(e){return [];}});
-    const mat=st.filter(c=>c.type==='material'),frk=st.filter(c=>c.type==='fork'),unt=st.filter(c=>c.typeV!==1||!c.type);
+    const mat=st.filter(c=>c.type==='material'),frk=st.filter(c=>c.type==='fork'),unt=st.filter(c=>c.typeV!==E.MISTAKE_TYPES_V||!c.type);   /* DR1 (batch 17): the version the shipped code stamps (2 since the 'defense' key; the seeds above are stored as version 1 and re-keyed on load) */
     L.say(many.length===140&&mat.length===100&&frk.length===5&&st.filter(c=>c.fen&&c.fen.startsWith('3k4')).length===5&&mat.every(c=>many.indexOf(many.find(x=>x.fen===c.fen))<100),'TC-R555ty4 on upgrade a store of 130 material, 5 fork and 5 untyped is cut on load to 100 material (the newest 100) and the 10 others kept: '+st.length+' in the store (material '+mat.length+', fork '+frk.length+', untyped or typed since '+unt.length+')',{n:st.length});
     L.say(b.errs.length===0,'TC-R555ty8 upgrade launch: zero app errors',b.errs.slice(0,3));await b.close();}
   for(const geo of ['kunal761','se','app']){const G=GEO[geo];
