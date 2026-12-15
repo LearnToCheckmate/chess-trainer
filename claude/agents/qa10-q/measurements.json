@@ -1,0 +1,456 @@
+{
+ "w667h375": {
+  "before": {
+   "board": {
+    "x": 3,
+    "y": 0,
+    "w": 375,
+    "h": 375
+   },
+   "head": null,
+   "room": {
+    "h": 36,
+    "bottom": 102
+   },
+   "railOverflow": null,
+   "rootOverflow": 0
+  },
+  "natural": {
+   "board": {
+    "x": 3,
+    "y": 0,
+    "w": 375,
+    "h": 375
+   },
+   "head": {
+    "x": 392,
+    "y": 67.8,
+    "w": 272,
+    "h": 32.5,
+    "sh": 33,
+    "ch": 33,
+    "clamp": "2",
+    "fs": "13px",
+    "lh": "16.25px"
+   },
+   "room": {
+    "h": 36,
+    "bottom": 102
+   },
+   "railOverflow": null,
+   "rootOverflow": 0,
+   "text": "💡 There is mate in two, and it starts with a check."
+  },
+  "need": {
+   "w": 272,
+   "n": 890,
+   "hist": {
+    "1": 80,
+    "2": 633,
+    "3": 177
+   },
+   "over2": 177
+  },
+  "longest": {
+   "id": "g719",
+   "hint": "It is mate in 3. Their bishop on g3 can be taken: take it, even though it can be taken back.",
+   "need": 3
+  },
+  "two": {
+   "id": "g688",
+   "hint": "Your queen has a check that also hits the rook on e8.",
+   "need": 2
+  },
+  "twoM": {
+   "board": {
+    "x": 3,
+    "y": 0,
+    "w": 375,
+    "h": 375
+   },
+   "head": {
+    "x": 392,
+    "y": 67.8,
+    "w": 272,
+    "h": 32.5,
+    "sh": 33,
+    "ch": 33,
+    "clamp": "2",
+    "fs": "13px",
+    "lh": "16.25px"
+   },
+   "room": {
+    "h": 36,
+    "bottom": 102
+   },
+   "railOverflow": null,
+   "rootOverflow": 0
+  },
+  "longM": {
+   "board": {
+    "x": 3,
+    "y": 0,
+    "w": 375,
+    "h": 375
+   },
+   "head": {
+    "x": 392,
+    "y": 67.8,
+    "w": 272,
+    "h": 32.5,
+    "sh": 49,
+    "ch": 33,
+    "clamp": "2",
+    "fs": "13px",
+    "lh": "16.25px"
+   },
+   "room": {
+    "h": 36,
+    "bottom": 102
+   },
+   "railOverflow": null,
+   "rootOverflow": 0
+  },
+  "A": {
+   "board": {
+    "x": 3,
+    "y": 0,
+    "w": 375,
+    "h": 375
+   },
+   "head": {
+    "x": 392,
+    "y": 66.1,
+    "w": 272,
+    "h": 48.8,
+    "sh": 49,
+    "ch": 49,
+    "clamp": "3",
+    "fs": "13px",
+    "lh": "16.25px"
+   },
+   "room": {
+    "h": 49,
+    "bottom": 115
+   },
+   "railOverflow": null,
+   "rootOverflow": 0
+  },
+  "B": {
+   "board": {
+    "x": 3,
+    "y": 0,
+    "w": 375,
+    "h": 375
+   },
+   "head": {
+    "x": 392,
+    "y": 66,
+    "w": 272,
+    "h": 32.5,
+    "sh": 49,
+    "ch": 33,
+    "clamp": "2",
+    "fs": "13px",
+    "lh": "16.25px"
+   },
+   "room": {
+    "h": 32.5,
+    "bottom": 98.5
+   },
+   "railOverflow": null,
+   "rootOverflow": 0
+  }
+ },
+ "w568h320": {
+  "before": {
+   "board": {
+    "x": 3,
+    "y": 0,
+    "w": 320,
+    "h": 320
+   },
+   "head": null,
+   "room": {
+    "h": 36,
+    "bottom": 102
+   },
+   "railOverflow": null,
+   "rootOverflow": 0
+  },
+  "natural": {
+   "board": {
+    "x": 3,
+    "y": 0,
+    "w": 320,
+    "h": 320
+   },
+   "head": {
+    "x": 337,
+    "y": 44.8,
+    "w": 228,
+    "h": 32.5,
+    "sh": 33,
+    "ch": 33,
+    "clamp": "2",
+    "fs": "13px",
+    "lh": "16.25px"
+   },
+   "room": {
+    "h": 36,
+    "bottom": 79
+   },
+   "railOverflow": {
+    "sh": 343,
+    "ch": 320
+   },
+   "rootOverflow": 0,
+   "text": "💡 There is mate in two, and it starts with a check."
+  },
+  "need": {
+   "w": 228,
+   "n": 890,
+   "hist": {
+    "1": 78,
+    "2": 510,
+    "3": 294,
+    "4": 8
+   },
+   "over2": 302
+  },
+  "longest": {
+   "id": "g719",
+   "hint": "It is mate in 3. Their bishop on g3 can be taken: take it, even though it can be taken back.",
+   "need": 4
+  },
+  "two": {
+   "id": "g665",
+   "hint": "Their queen on g2 is short of defenders. Attack it.",
+   "need": 2
+  },
+  "twoM": {
+   "board": {
+    "x": 3,
+    "y": 0,
+    "w": 320,
+    "h": 320
+   },
+   "head": {
+    "x": 337,
+    "y": 44.8,
+    "w": 228,
+    "h": 32.5,
+    "sh": 33,
+    "ch": 33,
+    "clamp": "2",
+    "fs": "13px",
+    "lh": "16.25px"
+   },
+   "room": {
+    "h": 36,
+    "bottom": 79
+   },
+   "railOverflow": {
+    "sh": 343,
+    "ch": 320
+   },
+   "rootOverflow": 0
+  },
+  "longM": {
+   "board": {
+    "x": 3,
+    "y": 0,
+    "w": 320,
+    "h": 320
+   },
+   "head": {
+    "x": 337,
+    "y": 44.8,
+    "w": 228,
+    "h": 32.5,
+    "sh": 65,
+    "ch": 33,
+    "clamp": "2",
+    "fs": "13px",
+    "lh": "16.25px"
+   },
+   "room": {
+    "h": 36,
+    "bottom": 79
+   },
+   "railOverflow": {
+    "sh": 343,
+    "ch": 320
+   },
+   "rootOverflow": 0
+  },
+  "A": {
+   "board": {
+    "x": 3,
+    "y": 0,
+    "w": 320,
+    "h": 320
+   },
+   "head": {
+    "x": 337,
+    "y": 43,
+    "w": 228,
+    "h": 65,
+    "sh": 65,
+    "ch": 65,
+    "clamp": "4",
+    "fs": "13px",
+    "lh": "16.25px"
+   },
+   "room": {
+    "h": 65,
+    "bottom": 108
+   },
+   "railOverflow": {
+    "sh": 372,
+    "ch": 320
+   },
+   "rootOverflow": 0
+  },
+  "B": {
+   "board": {
+    "x": 3,
+    "y": 0,
+    "w": 320,
+    "h": 320
+   },
+   "head": {
+    "x": 337,
+    "y": 46,
+    "w": 228,
+    "h": 32.5,
+    "sh": 65,
+    "ch": 33,
+    "clamp": "2",
+    "fs": "13px",
+    "lh": "16.25px"
+   },
+   "room": {
+    "h": 32.5,
+    "bottom": 78.5
+   },
+   "railOverflow": {
+    "sh": 340,
+    "ch": 320
+   },
+   "rootOverflow": 0
+  }
+ },
+ "w761h375": {
+  "before": {
+   "board": {
+    "x": 3,
+    "y": 0,
+    "w": 375,
+    "h": 375
+   },
+   "head": null,
+   "room": {
+    "h": 36,
+    "bottom": 102
+   },
+   "railOverflow": null,
+   "rootOverflow": 0
+  },
+  "natural": {
+   "board": {
+    "x": 3,
+    "y": 0,
+    "w": 375,
+    "h": 375
+   },
+   "head": {
+    "x": 392,
+    "y": 67.8,
+    "w": 366,
+    "h": 32.5,
+    "sh": 33,
+    "ch": 33,
+    "clamp": "2",
+    "fs": "13px",
+    "lh": "16.25px"
+   },
+   "room": {
+    "h": 36,
+    "bottom": 102
+   },
+   "railOverflow": null,
+   "rootOverflow": 0,
+   "text": "💡 There is mate in two, and it starts with a check."
+  },
+  "need": {
+   "w": 366,
+   "n": 890,
+   "hist": {
+    "1": 190,
+    "2": 700
+   },
+   "over2": 0
+  },
+  "longest": {
+   "id": "g719",
+   "hint": "It is mate in 3. Their bishop on g3 can be taken: take it, even though it can be taken back.",
+   "need": 2
+  },
+  "two": {
+   "id": "g520",
+   "hint": "Your queen has a check that also hits the bishop on f1.",
+   "need": 2
+  },
+  "twoM": {
+   "board": {
+    "x": 3,
+    "y": 0,
+    "w": 375,
+    "h": 375
+   },
+   "head": {
+    "x": 392,
+    "y": 67.8,
+    "w": 366,
+    "h": 32.5,
+    "sh": 33,
+    "ch": 33,
+    "clamp": "2",
+    "fs": "13px",
+    "lh": "16.25px"
+   },
+   "room": {
+    "h": 36,
+    "bottom": 102
+   },
+   "railOverflow": null,
+   "rootOverflow": 0
+  },
+  "longM": {
+   "board": {
+    "x": 3,
+    "y": 0,
+    "w": 375,
+    "h": 375
+   },
+   "head": {
+    "x": 392,
+    "y": 67.8,
+    "w": 366,
+    "h": 32.5,
+    "sh": 33,
+    "ch": 33,
+    "clamp": "2",
+    "fs": "13px",
+    "lh": "16.25px"
+   },
+   "room": {
+    "h": 36,
+    "bottom": 102
+   },
+   "railOverflow": null,
+   "rootOverflow": 0
+  }
+ }
+}
