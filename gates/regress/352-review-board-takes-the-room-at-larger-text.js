@@ -23,6 +23,14 @@
 //             least 350 at x2 (measured 353 to 361 there on 4e3c6dd0). The #554 layout read 345 and 313 (his reading); this is the pin that tree reddens,
 //             since there its rows were full of text, not plain background, and TC-R555rb2 alone cannot see it.
 //  TC-R555rb4 zero app errors.
+//  TC-R555rb6 [batch 17 B4, QA7; jobs/gate-352-catches-its-breaks-only-on-a-quiet-machine-2026-12-11]: THE SHRINK TRANSIENT, DRIVEN. The two
+//             pairs breaks (review-never-grows-back, held-on-the-first-shrink) were CAUGHT only when a shrink transient happened on its own
+//             at a ply change (it did on a quiet machine and not with a second lane busy). At kunal761, in the move view, the gate now makes
+//             one: an 80px block goes in above the button row, the fit loop shrinks the board, and in the same animation frame the block
+//             comes out - so the loop's next reading is plain room at a smaller board, which is the case both breaks mishandle. 2.5 s later
+//             the board must be back at the width it had (the never-grows-back break leaves it small; the hold-from-the-first-shrink break
+//             holds it). Its PRECONDITION line requires the shrink to have happened, so a transient that never moved the board is a red,
+//             not a pass. Measured at batch 17 on the head (7c3e24c7a4bd): 375 -> 358 (x1) / 310 (x2) -> 375; both breaks: 350 and 294, held.
 // THE CELLS: inst (gate 252/320's installed launch), hsa (L.HOME_SCREEN_APP), kunal761; x1, x1.5 and x2; Full and Half. CT_G990RB_ONLY=<regex on
 // the cell tag> runs some cells only (a subset is never the whole gate).
 // KNOW ITS LIMIT: rects in Chromium with a text scaler, not his iPhone at Larger Text; one game, one position. A band covered only by text that
@@ -71,6 +79,13 @@ L.run(async()=>{
     const b=await launch(c);let err='',m=null,l=null;
     try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,18);await b.settle(800);
       for(let i=0;i<30;i++){await b.page.waitForTimeout(300);m=await read(b);if(m&&m.state==='ready')break;}
+      if(g==='kunal761'){const w0=m?m.w:null;
+        const d=await b.page.evaluate(()=>new Promise(res=>{const bd=()=>[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
+          const x0=bd().getBoundingClientRect().width;const tb=document.querySelector('[data-ct="rev-toolbar"]');const blk=document.createElement('div');blk.style.cssText='flex-shrink:0;height:80px';tb.parentElement.insertBefore(blk,tb);
+          let n=0;const tick=()=>{n++;const w=bd().getBoundingClientRect().width;if(w<x0-0.5){blk.remove();res({x0:Math.round(x0*10)/10,shrunk:Math.round(w*10)/10,frames:n});return;}if(n>240){blk.remove();res({x0:Math.round(x0*10)/10,shrunk:null,frames:n});return;}requestAnimationFrame(tick);};requestAnimationFrame(tick);}));
+        await b.settle(2500);const after=await read(b);
+        L.say(!!d&&d.shrunk!=null,'TC-R555rb6 PRECONDITION '+tag+': the driven transient (80px above the button row, out again in the frame the board shrank) shrank the board: '+(d&&d.x0)+' -> '+(d&&d.shrunk)+' in '+(d&&d.frames)+' frame(s)',d);
+        L.say(!!d&&d.shrunk!=null&&!!after&&w0!=null&&Math.abs(after.w-w0)<=0.6,'TC-R555rb6 '+tag+': and 2.5 s after the transient the board is back at its width - '+(after&&after.w)+' against '+w0+' (a board left at '+(d&&d.shrunk)+' is a fit loop that never grows back, or holds the first shrink)',{d,after:after&&after.w,w0});}
       await b.page.locator('[data-ct="rev-line-card"][data-rank="1"]').click();await b.settle(700);
       for(let k=0;k<2;k++){await b.page.click('[data-ct="rev-line-next"]');await b.settle(450);}
       await b.settle(600);l=await read(b);}catch(e){err=String(e.message||e).slice(0,140);}
