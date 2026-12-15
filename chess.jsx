@@ -13313,7 +13313,7 @@ function AppMain(){
       {revDepthMenu&&inReview&&<DepthMenu m={revDepthMenu} cur={revDepthMenu.cur} onClose={()=>setRevDepthMenu(null)} onPick={(l)=>{const R=review;setRevDepthMenu(null);setRevMore(false);if(!R)return;const k=R.meta&&R.meta.key;if(k)setGameDepth(k,l);if(l!==revDepthMenu.cur)importGame(R.pgn,{...(R.meta||{}),depth:l,deeper:true});}}/>}
       {devOn&&preview&&(()=>{const _ev=LIB.findIndex(o=>o.name&&o.name.indexOf('Evans')>=0);
         const _lesson=(i)=>{const j=i>=0?i:0;setHomeScreen(false);setMode('learn');selectOpening(j);setTimeout(()=>setIntroCard(false),60);};
-        const _picker=(i)=>{const j=i>=0?i:0;setHomeScreen(false);setMode('learn');selectOpening(j);setDemoPlaying(false);setTimeout(()=>{setDemoPlaying(false);setDemoPly((LIB[j].line||[]).length);},200);};
+        const _picker=(i,_closeIntro)=>{const j=i>=0?i:0;setHomeScreen(false);setMode('learn');selectOpening(j);setDemoPlaying(false);if(_closeIntro)setTimeout(()=>setIntroCard(false),60);/* QA37 (batch 17, jobs/gallery-card-2-the-lesson-intro-sheet-hides-its-first-checks-2026-12-15): the lesson's intro sheet (Got it, play) was left over the lesson at LSN-1, LSN-2 and LSN-7, hiding the footer and the Copy row they check; closed as _lesson closes it, for the LSN card only (_closeIntro): the k11 and LESSON-DEMO fixtures that gates 11 and others drive keep their sheet */setTimeout(()=>{setDemoPlaying(false);setDemoPly((LIB[j].line||[]).length);},200);};
         /* #547 item (190): the `_play(fen,col)` helper that stood here was called nowhere (#466's class sweep) - deleted. */
         const _autogame=(SCRIPT_IN,FEN)=>{   /* #554 B3: FEN, a game from a set-up position (card PLY), started as the scan route starts one */
           setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('play');setOpponent('demo');setPColor('w');setTimeCtrl(null);timeCtrlRef.current=null;setFlip(false);
@@ -13399,7 +13399,7 @@ function AppMain(){
      his answer to q31 (how part logs travel between test machines), which has no screen; it stays on the Desk. Steps that reach for a
      control the screen does not have (no stored games, no drill cards) do nothing, so the card still runs to its end. */
   {id:"LSN",c:"Lessons and Tactics: seven checks",l:"2 · LSN · Lessons and Tactics: seven checks, one after another", n:"Press play and screen-record. It shows a lesson at the end of its demo (the footer icons, then Copy), practice with hints on, the Two Bishops Mate lesson, Tactics and Strategy, and last asks you to turn Airplane mode on for the offline notice, then off again. Open the app from your Home Screen icon for this one. The bar at the top names each check as it plays.",
-   r:()=>{setMenuOpen(false);setLookOpen(false);setPlaySetup(false);setLearnGroup(null);_picker(_kg);},
+   r:()=>{setMenuOpen(false);setLookOpen(false);setPlaySetup(false);setLearnGroup(null);_picker(_kg,true);},
    steps:[
     {at:1500,id:'LSN-1',l:'Lesson at the demo\'s end: the footer icons are one size, as on Review'},
     {at:8000,id:'LSN-2',l:'Copy moves from the lesson\'s ⋯ sheet: its row says Copied and the sheet stays up',fn:()=>{setLessonMore(true);setTimeout(()=>_dom('[data-ct="lesson-sheet-copy"]'),400);}},   /* #554 item 116 fallout (gate 250 LSN-2): since Q28 Copy moves is a row of the lesson's ⋯ sheet, not a chip beside Analyze, so this step tapped nothing */
@@ -13407,7 +13407,7 @@ function AppMain(){
     {at:24000,id:'LSN-4',l:'Two Bishops Mate from your Home Screen icon: the board is full width',fn:()=>{setShowHint(false);_lesson(LIB.findIndex(o=>o.name&&/Two Bishops/.test(o.name)));}},
     {at:32000,id:'LSN-5',l:'Tactics: the Pawn fork card, its words match the board',fn:()=>{setOpenIdx(null);setHomeScreen(false);setMode('learn');setLearnGroup('tactics');}},
     {at:40000,id:'LSN-6',l:'Strategy: the positions match their words',fn:()=>_dom('button','Strategy')},
-    {at:48000,id:'LSN-7',l:'Turn Airplane mode ON now: the offline words show whole, then a thin amber line covering nothing',fn:()=>{setLearnGroup(null);_picker(_kg);}},
+    {at:48000,id:'LSN-7',l:'Turn Airplane mode ON now: the offline words show whole, then a thin amber line covering nothing',fn:()=>{setLearnGroup(null);_picker(_kg,true);}},
     {at:62000,id:'LSN-8',l:'Turn Airplane mode off again. End of card'},
    ], h:66000},
   {id:"DRL",c:"Puzzles and the drills: seven checks",l:"3 · DRL · Puzzles and the two drills: seven checks, one after another", n:"Press play and screen-record. It shows a puzzle with its hint, then opens Practice your mistakes (its hint, Show move and the advantage bar, Next) and Your brilliant moves (the counter's chooser, Show move and its more button). Use your own phone with your own drill cards in it. The bar at the top names each check as it plays.",
