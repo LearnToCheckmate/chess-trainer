@@ -19,6 +19,7 @@
 // CONTROL-RECORD: a47d3a9d 2026-12-08 total=7 red=2 scope=trial:03218a41ed30 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/review-analyze-engine-line-is-cut-through-its-glyphs-by-rev-compact-on-kunals-phone-since-553-2026-11-27--554.json, CHECKED at base 52c47fe5; the real tree bundle 547aed912203): break the-line-is-not-scrolled-into-the-box, the switched-on line is not scrolled into the explanation box, so its last row straddles the edge - the gate's one run over every situation
 // CONTROL-RECORD: 300c6084 2026-12-10 total=7 red=1 scope=trial:d33c05bc4ec0 how=#555 B2, the q19 re-key: 22d28add's chess.jsx with the room's engine-line scroller (rev-engline-top) held to maxHeight 16 - TC-R466b red at kunal761 (10 of 10 rows outside 69.8-85.8); 22d28add's tree (7fd83a177582) 7/0
 // SELECTOR-OPENED: rev-engline-top reading=fallback B6 batch 17: the engine line's box is this hook or, without it, rev-compact
+// CONTROL-RECORD: 969e0486 2026-12-15 total=7 red=1 scope=trial:cd4c208b2b30 how=QA17 (batch 17, B6), a fresh control on the gate as it stands (the 300c6084 record cites a sha not in this history): 969e0486's chess.jsx with the room's engine-line scroller (rev-engline-top) held to maxHeight 16 - TC-R466b red at kunal761 (10 of 10 rows outside 69.8-85.8); the real tree 7/0 (trial d837557114f2)
 const L=require('../lib');const R=require('../drive/review');
 L.run(async()=>{
   for(const geo of ['kunal761','se']){const T=geo+': ';
