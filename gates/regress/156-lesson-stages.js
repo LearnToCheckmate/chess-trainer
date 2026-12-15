@@ -34,6 +34,8 @@
 //             from the lesson's position (not the standard start: the board ends with exactly three pieces, on a5, c6 and c3) to the note
 //             that says why it is a draw; and 'Now I'll try it' after it practises the LESSON (stage 1's text, the start position), never the
 //             failure line.
+//   TC-LS-078 [batch 17 LS5, his Desk 195 B] (browser, 375x761) a move that grows the box by at most 2 while the queen holds the king is ACCEPTED
+//             with a note naming the growth: 2.Qe6 after 1.Qe4 Kc5 (12 -> 14); 2.Qe2 (12 -> 20) is still refused with the way out (TC-LS-073).
 //   TC-LS-074 (browser, 375x761) THE OLD LESSONS PLAY AS BEFORE: King & Queen Mate (scripted, no stages) opens practice with no stage text,
 //             refuses the safe non-book Qd3 (guarded by the king) with the board unmoved, and accepts its book Qd8.
 //
@@ -250,6 +252,18 @@ L.run(async()=>{
    wayOut('stage 2 Qd5',g6,r2,'edge');
    const n7=await P.play('Qb4#');
    L.say(/ is checkmate!/.test(n7)&&(await learnDays(b,NAME))===0,'TC-LS-073 the run still mates, and with the two stage refusals in it (and nothing else refused) it banks nothing (ct_learnprog: '+(await learnDays(b,NAME))+')',n7);});
+  /* TC-LS-078 [batch 17 LS5, his Desk 195 B (1:51am EST Tue 15 Dec 2026)]: a move that lets the box grow by at most 2 squares while the queen still
+     holds the king is ACCEPTED with a note that names the growth ("This lets the box grow by 2. It still wins, but the method keeps it from
+     growing."); a bigger growth is still refused with the way out (TC-LS-073's 2.Qe2, 12 -> 20). After 1.Qe4 Kc5, 2.Qe6 takes the box from 12 to 14
+     (the gate's own flood counts it) and is played and the king answers. */
+  await block('TC-LS-078','g156-grow2',async(b)=>{
+   await openPractice(b,/^Queen Mate: the Box Method$/);const P=mkPlayer(b);
+   await P.play('Qe4');const g1=P.g;const m6=bySan(E,g1,'Qe6');const ng6=m6&&E.makeMove(g1,m6);
+   const b0=ownBox(E,g1.board).length,b1=ng6?ownBox(E,ng6.board).length:null;
+   L.say(E.toFEN(g1).split(' ')[0].indexOf('2k')>=0&&b0===12&&b1===14,'TC-LS-078 PRECONDITION after 1.Qe4 Kc5 the box is 12 and 2.Qe6 makes it 14 (the gate\'s own flood: '+b0+' -> '+b1+')',{fen:E.toFEN(g1),b0,b1});
+   const p0=await position(b);const n=await P.play('Qe6');const p1=await position(b);
+   L.say(/^✓ Qe6: the king answers \S+\. This lets the box grow by 2\. It still wins, but the method keeps it from growing\./.test(n)&&p0!==p1,'TC-LS-078 2.Qe6 (12 -> 14) is accepted with the note naming the growth, and the board moves on ("'+n.slice(0,140)+'")',{n,moved:p0!==p1});
+   });
   await block('TC-LS-073 stalemate','g156-stalemate',async(b)=>{
    await openPractice(b,/^Queen Mate: the Box Method$/);const P=mkPlayer(b);
    for(const s of ['Qe4','Kd2','Kc3','Qe6','Qd6','Kc4'])await P.play(s);
@@ -352,3 +366,4 @@ L.run(async()=>{
 // CONTROL-RECORD: cc278cb4 2026-12-08 total=45 red=2 scope=trial:9fc956aa6ea8 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): the repetition sentence removed (_repTail='') - red: TC-LS-076; CT_SRC the mutant's chess.jsx
 // CONTROL-RECORD: d9ce0aea 2026-12-14 total=52 red=3 scope=trial:0adbc03f8ab2 how=batch 17 B4 LS5 THE SUBJECT REMOVED (app): the tree before (06ddd998's chess.jsx: no pickFail, no 'What goes wrong' block) with this build's lessons.js - TC-LS-077's three browser lines red (no sheet block, the demo never leaves 'Press Play to watch', the start position stays); the node lines and the practice line green; the fix (trial a8f5a3b38a9a) 52/0
 // CONTROL-RECORD: d9ce0aea 2026-12-14 total=52 red=3 scope=env:CT_LESSONS=lessons-06ddd998.js how=batch 17 B4 LS5 THE SUBJECT REMOVED (content): 06ddd998's lessons.js (no fails) for the node layer, on the fix bundle a8f5a3b38a9a - TC-LS-077's three node lines red (no failure line, nothing to replay, no stalemate)
+// CONTROL-RECORD: 00904ec6 2026-12-15 total=54 red=4 scope=trial:292011995a53 how=batch 17 LS5, THE SUBJECT REMOVED: today's bundle (ae6eae65's app.js, before the change) - TC-LS-078 red: 2.Qe6 is refused ('its box grows from 12 squares to 14', the way out Kd4); its precondition (12 -> 14 by the gate's flood) green. Also red there, not this change's subject: the three TC-LS-077 lines (that bundle predates B4's failure-line build). Trial 7273b5ec77f5: 54 pass, 0 fail

@@ -10946,6 +10946,10 @@ function AppMain(){
     const clr=()=>{UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
     const F=freeRef.current,line=learnLineRef.current,K=Math.min(F.stage||0,op.stages.length-1),st=op.stages[K];
     let v=null;if(!sv.mate){v=stageVerdict(st,g,ng);
+      /* batch 17 LS5, his Desk 195 B (1:51am EST Tue 15 Dec 2026): a move that lets the box grow by AT MOST 2 squares, while the queen still holds the
+         king (it is on the board and safe - freeSyncVerdict passed), is ACCEPTED with a note saying so; a bigger growth is refused as before, with
+         the way out. 2.Qe6 after 1.Qe4 Kc5 (12 -> 14) is accepted, 2.Qe2 (12 -> 20) refused. */
+      if(!v.ok&&v.why==='box'&&v.to>v.from&&v.to-v.from<=2&&ng.board.some(row=>row.some(p=>p&&p.t==='q'&&p.c===op.side))){const _af=stageBox(ng.board,ng.turn);v={ok:true,done:!!(st&&st.done==='edge'&&stageEdge(_af)),size:v.to,edge:stageEdge(_af),relaxed:false,grew:v.to-v.from};}
       if(!v.ok){learnRepRef.current.miss=true;
         /* theFailureLineIsPartOfTheLesson: the refusal shows the king's way out ON THE BOARD - the refused move, the king's step (stageEscape,
            a legal move the app's own move code made), then the board goes back - so the learner sees the box open rather than reads it. */
@@ -10977,7 +10981,8 @@ function AppMain(){
       const seen=new Set(hist2.filter(x=>x.turn===op.side).map(x=>stageKey(x.board)));
       let hint=null;if(off2){try{hint=_mvUci(stageHint(op.stages[K2],ng2,seen));}catch(e){hint=null;}}
       const _fn=off2?'':String((learnNotesRef.current||[])[iBook]||'').trim();
-      const tail=(K2!==K)?(' Stage '+(K+1)+' done. '+stageIntro(op.stages,K2)):(v.relaxed?(' No move here could keep to the stage rule, so any safe move was allowed; the box is '+v.size+' square'+(v.size===1?'':'s')+'.'):(_fn?(' '+_fn):(' Its box: '+v.size+' square'+(v.size===1?'':'s')+'.')));
+      const _grow=(v&&v.grew)?(' This lets the box grow by '+v.grew+'. It still wins, but the method keeps it from growing.'):'';   /* batch 17 LS5 (his Desk 195 B) */
+      const tail=_grow+((K2!==K)?(' Stage '+(K+1)+' done. '+stageIntro(op.stages,K2)):(v.relaxed?(' No move here could keep to the stage rule, so any safe move was allowed; the box is '+v.size+' square'+(v.size===1?'':'s')+'.'):(_fn?(' '+_fn):(' Its box: '+v.size+' square'+(v.size===1?'':'s')+'.'))));
       freeSet({hist:hist2,hint,off:off2,busy:false,last:rm,stage:K2});setOpenMsg('\u2713 '+san+': the king answers '+rsan+'.'+tail+_repTail);repaint();
     },STAGE_MS);
   };
@@ -13195,6 +13200,7 @@ function AppMain(){
             <button title="First move" aria-label="First move" onClick={()=>{setRevAuto(false);setPly(0);setRevMore(false);}} style={_sb}><span style={{display:'inline-flex',alignItems:'center',gap:6}}><StepEnd size={20} dir="left"/>First</span></button>
             <button title={revAuto?'Pause':'Auto-play'} aria-label={revAuto?'Pause':'Auto-play'} onClick={()=>{if(ply>=review.plies.length){setPly(0);setRevAuto(true);}else setRevAuto(a=>!a);setRevMore(false);}} style={_sb}><span style={{display:'inline-flex',alignItems:'center',gap:6}}>{revAuto?<PauseCircle size={20}/>:<PlayCircle size={20}/>}{revAuto?'Pause':'Play'}</span></button>
             <button title="Last move" aria-label="Last move" onClick={()=>{setRevAuto(false);setPly(review.plies.length);setRevMore(false);}} style={_sb}><span style={{display:'inline-flex',alignItems:'center',gap:6}}>Last<StepEnd size={20} dir="right"/></span></button>
+            {landRev&&keyPlies.length>0&&(<button data-ct="rev-sheet-key" title={'Next key moment ('+keyPlies.length+')'} aria-label={'Next key moment ('+keyPlies.length+')'} onClick={()=>{jumpKey(1);setRevMore(false);}} style={_sb}><span style={{display:'inline-flex',alignItems:'center',gap:6}}><StarIcon size={18}/>Key</span></button>)}{/* batch 17 LY5 part 1 (his Desk 196 B): sideways the key-moment star lives here, beside Auto-play, as it left the row */}
           </div>);})()}
         <div data-ct="rev-sheet-items" style={_rsTwo?{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',columnGap:8,alignItems:'start'}:(_rsShort?{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',columnGap:7,alignItems:'stretch'}:undefined)}>
         <_SheetItem icon="hint" label={showBest?'Hide best move':'Show best move'} on={()=>{setShowBest(b=>!b);setRevMore(false);}}/>
@@ -16143,7 +16149,7 @@ function AppMain(){
               {landRev?cb(<StepArrow size={20} dir="left"/>,()=>{setRevAuto(false);setPly(p=>Math.max(0,p-1));},0,false,'Previous move'):cb(revAuto?<PauseCircle size={22}/>:<PlayCircle size={22}/>,()=>{if(ply>=review.plies.length){setPly(0);setRevAuto(true);}else setRevAuto(a=>!a);},0,revAuto,revAuto?'Pause':'Auto-play')}
               {landRev&&cb(<StepArrow size={20} dir="right"/>,()=>{setRevAuto(false);setPly(p=>Math.min(review.plies.length,p+1));},0,false,'Next move')}
               {cb(<StepEnd size={20} dir="right"/>,()=>{setRevAuto(false);setPly(review.plies.length);},0,false,'Last move')}
-              {keyPlies.length>0&&cb('\u2605',()=>jumpKey(1),0,true,'Next key moment ('+keyPlies.length+')')}
+              {keyPlies.length>0&&!landRev /* batch 17 LY5 part 1, his Desk 196 B (1:51am EST Tue 15 Dec 2026): sideways the star moves into the ... sheet, as Auto-play did, so First, Previous, Next and Last keep 44 or more at 667x375 and 568x320 (35.9 with five) */&&cb('\u2605',()=>jumpKey(1),0,true,'Next key moment ('+keyPlies.length+')')}
               {/* #366 y15b: Analyze moved onto the board as the round button (rev-fab). */}
               {landRev&&<span data-ct="rev-count" style={{flex:'0 0 auto',alignSelf:'center',width:(2*String(review.plies.length).length+1)+'ch',textAlign:'right',whiteSpace:'nowrap',fontSize:'clamp(12.5px,2.4vw,13.5px)',color:'rgba(255,255,255,.55)',fontFamily:'monospace',fontWeight:700}}>{ply}/{review.plies.length}</span>}{/* #550: sideways the move counter sits at the end of this row - in the move line it wrapped that line onto a second row at 667 */}{/* #550 US-R151 MOV-03: ONE WIDTH FOR THE WHOLE GAME - the widest "N/N" this game can print, right-aligned, so the four buttons sharing this row do not resize and shift 2 to 6px when the ply gains or loses a digit (9/33 -> 10/33). Gate 143 TC-R219d */}
             </>)}
