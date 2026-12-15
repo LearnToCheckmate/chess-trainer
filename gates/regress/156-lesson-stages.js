@@ -65,6 +65,12 @@ const NAME='Queen Mate: the Box Method';
 const START='8/8/3k4/8/8/8/8/4K2Q w - - 0 1';
 const BOOK=['Qe4','Kc5','Kd2','Kd6','Kc3','Kc5','Qe6','Kb5','Qd6','Ka5','Kc4','Ka4','Qb4#'];
 const BOX_QE4=['a5','a6','a7','b5','b6','b8','c5','c7','c8','d6','d7','d8'];
+// batch 17 B4 (jobs/lessons-teach-the-finish-not-the-method-2026-09-24 work item 3, Kunal's B on Desk 194): THE SECOND STAGE LESSON, King & Rook Mate.
+const KR='King & Rook Mate',KR_START='8/8/4k3/8/4K3/8/8/R7 w - - 0 1';
+const KR_BOOK=['Ra6+','Kd7','Rf6','Ke7','Ke5','Kd7','Re6','Kc7','Rd6','Kb7','Ke6','Kc7','Kd5','Kb7','Rc6','Kb8','Kd6','Kb7','Kd7','Kb8','Rc7','Ka8','Kc6','Kb8','Kb6','Ka8','Rc8#'];
+// read off the board by hand: after 1.Ra6+ the king is held on the 7th and 8th ranks, and the a-file takes a7 and a8
+const BOX_RA6=['b7','b8','c7','c8','d7','d8','e7','e8','f7','f8','g7','g8','h7','h8'];
+const STAGED=[NAME,KR];
 
 function stageHelpers(){
   const E=require('../engine-extract.js');
@@ -107,9 +113,10 @@ async function openPractice(b,re){await D.openLesson(b,'Endgames',re);await D.st
 L.run(async()=>{
   const X=stageHelpers();const E=X.E;
   // ════════ TC-LS-070: the schema ════════
-  {const all=loadLessons();const st=all.filter(o=>o&&o.stages!=null);const op=st[0];
+  {const all=loadLessons();const st=all.filter(o=>o&&o.stages!=null);const op=st.find(o=>o.name===NAME);
    L.say(all.length>100,'TC-LS-070 PRECONDITION lessons.js loads ('+all.length+' lessons)');
-   L.say(st.length===1&&op.name===NAME,'TC-LS-070 exactly one lesson carries stages, and it is "'+NAME+'" - no other lesson changes format',st.map(o=>o.name));
+   /* batch 17 B4 (Desk 194 B, "the mates first"): King & Rook Mate is the second stage lesson; Two Bishops and the king-and-pawn lessons are not yet */
+   L.say(st.length===STAGED.length&&STAGED.every(n=>st.some(o=>o.name===n)),'TC-LS-070 exactly '+STAGED.length+' lessons carry stages, and they are '+STAGED.map(n=>'"'+n+'"').join(' and ')+' - no other lesson changes format',st.map(o=>o.name));
    const okSt=!!op&&Array.isArray(op.stages)&&op.stages.length>=2&&op.stages.every(s=>s&&s.name&&s.goal&&s.rule&&Array.isArray(s.keep)&&s.keep.length&&s.keep.every(k=>k==='box'||k==='edge')&&(s.done==='edge'||s.done==='mate'));
    L.say(okSt&&op.stages[op.stages.length-1].done==='mate','TC-LS-070 every stage has a name, a goal, a rule, keep tests from {box, edge} and a done test, and the last stage ends in mate',op&&op.stages);
    L.say(!!op&&op.fen===START&&JSON.stringify(op.line)===JSON.stringify(BOOK)&&Array.isArray(op.notes)&&op.notes.length===BOOK.length,'TC-LS-070 the worked example starts from '+START+' and its demo line is the 13 plies this gate replays, each with a note',op&&{fen:op.fen,line:op.line});}
@@ -266,7 +273,7 @@ L.run(async()=>{
    L.say(/^2 of 5 · ✓ Qd8/.test(n2),'TC-LS-074 and accepts its book move Qd8 (its line led by the count, #553 card 83 pick A)',n2);});
   // TC-LS-077: the failure line (batch 17 LS5)
   {const op=loadLessons().find(o=>o&&o.name===NAME)||{};const withF=loadLessons().filter(o=>o&&o.fails!=null);const F=Array.isArray(op.fails)?op.fails:[];
-   L.say(F.length>=1&&withF.length===1&&withF[0].name===NAME,'TC-LS-077 the worked example carries named failure lines ('+F.length+') and no other lesson does ('+withF.map(o=>o.name).join(', ')+')');
+   L.say(F.length>=1&&withF.length===STAGED.length&&STAGED.every(n=>withF.some(o=>o.name===n)),'TC-LS-077 the worked example carries named failure lines ('+F.length+'), and the lessons that carry them are exactly the stage lessons ('+withF.map(o=>o.name).join(', ')+')');
    const chk=F.map(f=>{let g=E.fromFEN(op.fen||START),ok=!!(f&&f.name&&f.why&&Array.isArray(f.line)&&Array.isArray(f.notes)&&f.notes.length===f.line.length),bad=null;
      for(let i=0;ok&&i<f.line.length;i++){const m=bySan(E,g,f.line[i]);if(!m){ok=false;bad='ply '+(i+1)+' '+f.line[i];break;}g=E.makeMove(g,m);}
      return {name:f&&f.name,ok,bad,status:ok?E.getStatus(g):null,turn:g.turn};});
@@ -286,8 +293,61 @@ L.run(async()=>{
    await D.tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,900);
    const t=(await D.noteText(b))||'';const occ2=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;return [...g.children].slice(0,64).map((k,i)=>k.querySelector('img')?i:-1).filter(i=>i>=0);});
    L.say(/Stage 1 of 2/.test(t)&&!!occ2&&JSON.stringify(occ2)==='[19,60,63]','TC-LS-077 "Now I\'ll try it" after the failure line practises the lesson itself: stage 1\'s text and the start position d6, e1, h1 ('+t.slice(0,60)+'; cells '+JSON.stringify(occ2)+')',{t,occ2});});
+  // ════════ TC-LS-078: KING & ROOK MATE AS STAGES [batch 17 B4; jobs/lessons-teach-the-finish-not-the-method-2026-09-24 work item 3, Desk 194 B] ════════
+  // (node) the lesson's schema (two stages, box then edge, ending in mate), the box after 1.Ra6+ pinned to the 14 squares read off the board, the book
+  // line replayed with the app's own stage test - every white move passes (none by relaxation), every black move is the lone king's own reply, stage 1
+  // closes at 11.Rc7 (ply 21: the king can reach only a8 and b8) and 14.Rc8# mates - and the gate's own flood agreeing with stageBox on every position;
+  // after 1.Ra6+ Kd7 the non-book 2.Rg6 passes (14 -> 12), 2.Ra1 is refused (the box grows 14 -> 40) and 2.Rd6+ is refused as a hanging rook; the
+  // failure line 'The rook left hanging' is legal from the lesson's own position and ends with the two kings alone.
+  // (browser, kunal761) practice opens on stage 1's goal; 1.Ra6+ is accepted and the king answers with its own move; 2.Rd6+ is refused with the
+  // hanging-rook note and the board unmoved; the More sheet offers 'The rook left hanging', and it plays to the note that says why.
+  {const kr=loadLessons().find(o=>o&&o.name===KR)||{};const sts=Array.isArray(kr.stages)?kr.stages:[];
+   L.say(kr.fen===KR_START&&sts.length===2&&sts[0].keep.join()==='box'&&sts[0].done==='edge'&&sts[1].keep.join()==='edge'&&sts[1].done==='mate'&&sts.every(x=>x.name&&x.goal&&x.rule)&&JSON.stringify(kr.line)===JSON.stringify(KR_BOOK)&&Array.isArray(kr.notes)&&kr.notes.length===KR_BOOK.length,
+     'TC-LS-078 King & Rook Mate is a stage lesson from '+KR_START+': stage 1 keeps the box and closes on the edge, stage 2 keeps the edge and closes on mate, and its demo is the '+KR_BOOK.length+' plies this gate replays, each with a note',{fen:kr.fen,stages:sts.map(x=>x.name),n:(kr.line||[]).length});
+   if(X.H){const {H}=X;const ST2=sts.length===2?sts:[{keep:['box'],done:'edge'},{keep:['edge'],done:'mate'}];
+     const g0=E.fromFEN(KR_START),g1=E.makeMove(g0,bySan(E,g0,'Ra6+'));
+     L.say(JSON.stringify(H.stageBox(g1.board,'b'))===JSON.stringify(BOX_RA6)&&JSON.stringify(ownBox(E,g1.board))===JSON.stringify(BOX_RA6),'TC-LS-078 after 1.Ra6+ the box is exactly the fourteen squares read off the board ('+BOX_RA6.join(' ')+'), by stageBox and by the gate\'s own flood',{stageBox:H.stageBox(g1.board,'b'),own:ownBox(E,g1.board)});
+     let g=g0,si=0,allPass=true,replies=true,closedAt=null,mated=false,agree=0,cmp=0;const why=[];
+     for(let i=0;i<KR_BOOK.length;i++){const m=bySan(E,g,KR_BOOK[i]);if(!m){allPass=false;why.push('ply '+(i+1)+' illegal');break;}const ng=E.makeMove(g,m);
+       if(i%2===0){const sv=H.freeSyncVerdict(ng);if(!sv.ok){allPass=false;why.push('ply '+(i+1)+' '+JSON.stringify(sv));}else if(sv.mate){mated=i===KR_BOOK.length-1;}else{const v=H.stageVerdict(ST2[si],g,ng);if(!v.ok||v.relaxed){allPass=false;why.push('ply '+(i+1)+' '+JSON.stringify(v));}if(v.done&&closedAt==null){closedAt=i+1;si++;}}
+         cmp++;if(JSON.stringify(H.stageBox(ng.board,'b'))===JSON.stringify(ownBox(E,ng.board)))agree++;
+         if(!sv.mate){const rp=H.freeFallbackReply(ng);if(!rp||E.cleanSAN(sanOf(E,ng,rp))!==E.cleanSAN(KR_BOOK[i+1]||'')){replies=false;why.push('ply '+(i+2)+' defender plays '+(rp&&sanOf(E,ng,rp)));}}}
+       g=ng;}
+     L.say(allPass,'TC-LS-078 every white move of the King & Rook book line passes its stage\'s test, none by relaxation',why);
+     L.say(replies,'TC-LS-078 every black move of the book line is the reply the app\'s lone king gives (the demo is what practice plays)',why);
+     L.say(closedAt===21&&mated&&E.getStatus(g)==='checkmate','TC-LS-078 stage 1 closes at 11.Rc7 (ply 21: the king can reach only a8 and b8) and 14.Rc8# is mate',{closedAt,mated});
+     L.say(cmp>=13&&agree===cmp,'TC-LS-078 the gate\'s own flood agrees with stageBox on all '+cmp+' positions after a book white move',{agree,cmp});
+     const p2=E.makeMove(g1,bySan(E,g1,'Kd7'));const rg6=E.makeMove(p2,bySan(E,p2,'Rg6')),ra1=E.makeMove(p2,bySan(E,p2,'Ra1')),rd6=E.makeMove(p2,bySan(E,p2,'Rd6+'));
+     const vG=H.stageVerdict(ST2[0],p2,rg6),vA=H.stageVerdict(ST2[0],p2,ra1),sD=H.freeSyncVerdict(rd6);
+     L.say(vG.ok===true&&!vG.relaxed&&vG.size===12&&ownBox(E,rg6.board).length===12,'TC-LS-078 after 1.Ra6+ Kd7 the NON-book 2.Rg6 (the book plays Rf6) passes stage 1: the box shrinks 14 -> 12 (gate\'s flood: '+ownBox(E,rg6.board).length+')',vG);
+     L.say(vA.ok===false&&vA.why==='box'&&vA.from===14&&vA.to===40&&ownBox(E,ra1.board).length===40,'TC-LS-078 2.Ra1 is refused: the box grows from 14 to 40 (gate\'s flood: '+ownBox(E,ra1.board).length+')',vA);
+     L.say(sD.ok===false&&sD.why==='hangs'&&sD.sq==='d6'&&sD.t==='r','TC-LS-078 2.Rd6+ is refused: it leaves the rook on d6 for the king to take',sD);}
+   const F=Array.isArray(kr.fails)?kr.fails:[];const f=F.find(x=>x&&x.name==='The rook left hanging');let gf=E.fromFEN(KR_START),fok=!!(f&&f.why&&Array.isArray(f.line)&&Array.isArray(f.notes)&&f.notes.length===f.line.length);
+   if(fok)for(const sn of f.line){const m=bySan(E,gf,sn);if(!m){fok=false;break;}gf=E.makeMove(gf,m);}
+   const left=fok?gf.board.flat().filter(Boolean).map(p=>p.c+p.t).sort().join(','):null;
+   L.say(fok&&left==='bk,wk','TC-LS-078 the failure line "The rook left hanging" has a why and one note a ply, is legal from the lesson\'s own position, and ends with the two kings alone ('+left+')',{name:f&&f.name,left});}
+  await block('TC-LS-078','g156-kr',async(b)=>{
+   await openPractice(b,/^King & Rook Mate$/);
+   const t0=(await D.noteText(b))||'';
+   L.say(/Stage 1 of 2 · Cut it off: cut the king off with the rook/.test(t0),'TC-LS-078 King & Rook Mate practice opens on stage 1\'s goal ("'+t0.slice(0,70)+'")',t0);
+   let g=E.fromFEN(KR_START);const n1=await tapMove(b,E,g,bySan(E,g,'Ra6+'));g=E.makeMove(g,bySan(E,g,'Ra6+'));
+   const rs=(n1.match(/answers (\S+?)\./)||[])[1];const rm=rs&&bySan(E,g,rs);
+   L.say(/^✓ Ra6\+/.test(n1)&&!!rm,'TC-LS-078 1.Ra6+ is accepted and the lone king answers with a legal move of its own ('+(rs||'none')+')',n1);
+   if(rm){g=E.makeMove(g,rm);const m=bySan(E,g,'Rd6+')||bySan(E,g,'Rd6');const p0=await position(b);const n2=m?await tapMove(b,E,g,m):'(Rd6 not legal here)';const p1=await position(b);
+     L.say(/^✗ Rd6\+? leaves your rook on d6 for the king to take/.test(n2)&&p0===p1,'TC-LS-078 2.Rd6 next to the king is refused as a hanging rook and the board does not move ("'+n2.slice(0,80)+'")',n2);}
+   else L.say(false,'TC-LS-078 2.Rd6 could not be tried: the king\'s answer to 1.Ra6+ was not read');});
+  await block('TC-LS-078 fail','g156-kr-fail',async(b)=>{
+   await D.openLesson(b,'Endgames',/^King & Rook Mate$/);await D.startDemoPaused(b);
+   await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='More for this lesson');if(e)e.click();});await b.settle(500);
+   const btn=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="lesson-fail"]');return e?(e.innerText||'').trim():null;});
+   L.say(/The rook left hanging/.test(btn||''),'TC-LS-078 the lesson\'s More sheet offers the failure line "'+btn+'"',btn);
+   await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="lesson-fail"]');if(e)e.click();});
+   let n='';for(let i=0;i<60;i++){n=(await D.noteText(b))||'';if(/Only the two kings are left: a draw/.test(n))break;await b.page.waitForTimeout(300);}await b.settle(1200);
+   const occ=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;return [...g.children].slice(0,64).map((k,i)=>k.querySelector('img')?i:-1).filter(i=>i>=0);});
+   L.say(/Only the two kings are left: a draw/.test(n)&&!!occ&&JSON.stringify(occ)==='[19,36]','TC-LS-078 it plays from the lesson\'s own position to the note that says why it fails, and the board ends with the two kings alone, on d6 and e4 (cells '+JSON.stringify(occ)+')',{n:n.slice(0,90),occ});});
   L.done();
 },'156-lesson-stages');
+// CONTROL-RECORD: 92ac3d4c 2026-12-15 total=67 red=9 scope=trial:64687354ff45 how=batch 17 B4 LS5 work item 3, THE SUBJECT REMOVED, run with lessons.js at 931ab728 on disk: 931ab728's lessons.js on disk (King & Rook Mate scripted, no stages, no failure line) with the same bundle (chess.jsx unchanged by this build) - TC-LS-070 (two stage lessons), TC-LS-077 (the lessons with fails), TC-LS-078's schema and failure-line node lines and all five of its browser lines red (practice reads '1 of 11', 1.Ra6+ 'isn't the line', no failure button); the replay lines stay green because they test the app's stage code against this gate's own book, which the content cannot change; the tree with the lesson 67/0
 // CONTROL-RECORD: 8eb78e0 2026-11-13 total=45 red=4 scope=trial:68181e018d4e how=TC-LS-076 THE SUBJECT REMOVED: t179, the tree before the repetition rule - the second and third occurrence lines and the draw line red, and the over-check throws (no draw to read); with the rule (t180 9aa49ab2df6f) 45/0
 // CONTROL-RECORD: cc278cb4 2026-12-08 total=45 red=2 scope=trial:9fc956aa6ea8 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): the repetition sentence removed (_repTail='') - red: TC-LS-076; CT_SRC the mutant's chess.jsx
 // CONTROL-RECORD: d9ce0aea 2026-12-14 total=52 red=3 scope=trial:0adbc03f8ab2 how=batch 17 B4 LS5 THE SUBJECT REMOVED (app): the tree before (06ddd998's chess.jsx: no pickFail, no 'What goes wrong' block) with this build's lessons.js - TC-LS-077's three browser lines red (no sheet block, the demo never leaves 'Press Play to watch', the start position stays); the node lines and the practice line green; the fix (trial a8f5a3b38a9a) 52/0
