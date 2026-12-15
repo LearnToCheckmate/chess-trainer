@@ -37,6 +37,7 @@
 // CONTROL-RECORD: 980dee44 2026-12-02 total=157 red=12 scope=env:CT_G144_ONLY=i how=#554 B3 landing fallout THE SUBJECT REMOVED: the lead's tree 6464ef4c (trial 17a7dde8b85c), rev-line-rank at 11.5px (q19 C) and pz-count's tier line at 11px (item 117) - 10 TC-R440 review lines red (rank digits 1 2 3 at 11.5px, review-moves and review-summary in both skins at kunal761 and se, stored-review at both) and the 2 se puzzle lines; with 980dee44 (trial 903e359f932b) the whole gate 212/2, the 2 left being the pz-count lines held for the lead
 // CONTROL-RECORD: e2f24bdc 2026-12-02 total=171 red=8 scope=env:CT_G144_ONLY=i how=#554 B3 landing fallout THE SUBJECT REMOVED: b413437a (trial fc0230a04a40), pz-count's tier line at 11px on one line - TC-R440 classic and playful se puzzle red (11px) and TC-R550e x3 in each skin red ('Grandmaster 10/10' cut, 120 in 112; 'Free play' and 'Apprentice' at 11px); TC-R550f green there by design (one line moves nothing); with e2f24bdc (trial 40efb0030c9b) 171/0, whole gate 228/0
 // CONTROL-RECORD: dbbe5779 2026-12-14 total=189 red=6 scope=env:CT_G144_ONLY=i how=batch 17 B4 HM1 (q23 part 2b) THE SUBJECT REMOVED: the #556 bundle 292011995a53 (the tree before: the Layout readout, the Layout overlay and the bank toast's second line at 11.5px) - TC-R440 extra red at kunal761 and se for menu.menu-readout (10 under, 11.5px [menu-more]), menu.menu-overlay-on (1 under [layout-grid]) and the held bank toast (1 under [celebrate]); every other line green. The fix (trial 10ae4f55871e) 189/0
+// CONTROL-RECORD: 4bdf740a 2026-12-14 total=9 red=4 scope=env:CT_G144_ONLY=j how=batch 17 B4 LY3 THE SUBJECT REMOVED: the tree before (trial 312e26cb4348, dd4a79c4's chess.jsx: the picker 40 and the username box 38) - TC-R220j 'each at least 44' and 'one top' red at kunal761 and se; its denominator and error lines green; the fix (trial f63acc70b766) 9/0
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib');
 /* #550 helper A, r19 audit A4 [jobs/r19-phone-geometry-audit-is-red-on-the-branch-and-a4c-reads-short-as-a-dead-geos-key-2026-11-14]:
@@ -189,7 +190,22 @@ async function blockI(){
     L.say(ok&&up&&m.small.length===0,tag+' no text under 12px but the board letters ('+m.coords+' excluded): '+(m.small.length?m.small.length+' under: '+m.small.join('; '):'none'),m.small);
     L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));await b.close();}
 }
+/* (j) TC-R220j [batch 17 B4, LY3; jobs/formatting-audit-p2-p3-2026-11-12, FMT-B-06 'Review games list': the site picker 40 and the username box
+   38 tall beside the 44 Fetch]: at kunal761 and 320x568, on the Review list, the import row's site picker, username box and Fetch are each at least
+   44 tall (their own boxes - a select and an input take the tap over their whole box) and share one top, so the row is one 44 line.
+   CT_G144_ONLY=j runs this block alone. */
+async function blockJ(){
+  for(const geo of ['kunal761','se']){const b=await L.launch({geo,name:'imp144-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;try{await R.toList(b);await b.settle(800);}catch(e){ok=false;}
+    const m=ok?await b.page.evaluate(()=>{const q=(s)=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return r.width>0?{t:Math.round(r.top*10)/10,h:Math.round(r.height*10)/10,w:Math.round(r.width)}:null;};
+      return {sel:q('select[aria-label="Choose site"]'),inp:q('input[placeholder$="username"]'),fx:q('[data-ct="import-fetch"]')};}):null;
+    const all=m&&m.sel&&m.inp&&m.fx;
+    L.say(!!all,'TC-R220j '+geo+' DENOMINATOR the Review list shows its import row: the site picker, the username box and Fetch',m);
+    L.say(!!all&&m.sel.h>=43.5&&m.inp.h>=43.5&&m.fx.h>=43.5,'TC-R220j '+geo+' each is at least 44 tall (picker '+(m&&m.sel&&m.sel.h)+', username box '+(m&&m.inp&&m.inp.h)+', Fetch '+(m&&m.fx&&m.fx.h)+')',m);
+    L.say(!!all&&Math.abs(m.sel.t-m.fx.t)<0.6&&Math.abs(m.inp.t-m.fx.t)<0.6,'TC-R220j '+geo+' and the three share one top, one 44 row ('+(all?[m.sel.t,m.inp.t,m.fx.t].join(', '):'-')+')',m);
+    L.say(b.errs.length===0,'TC-R220j '+geo+' zero app errors',b.errs.slice(0,3));await b.close();}
+}
 L.run(async()=>{
+  if(process.env.CT_G144_ONLY==='j'){L.note('CT_G144_ONLY=j: block (j) alone - a control or a probe, never the suite');await blockJ();return;}
   if(process.env.CT_G144_ONLY==='i'){L.note('CT_G144_ONLY=i: block (i) alone - a control or a probe, never the suite');await blockI();return;}
   if(process.env.CT_G144_ONLY==='h'){L.note('CT_G144_ONLY=h: block (h) alone - a control or a probe, never the suite');await blockH();return;}
   L.say(THEMES.length>=12&&SKINS.indexOf('classic')>=0&&SKINS.indexOf('playful')>=0&&SKINS.indexOf('medieval')>=0,'TC-R220 PRECONDITION the bundle names '+THEMES.length+' colour themes ('+THEMES.join(', ')+') and the skins '+SKINS.join(', '),{THEMES,SKINS,PAL});
@@ -283,6 +299,7 @@ L.run(async()=>{
    L.say(b.errs.length===0,'TC-R220g '+geo+' zero app errors',b.errs.slice(0,3));await b.close();}
   await blockH();
   await blockI();
+  await blockJ();
 },'144-readable-everywhere');
 // SELECTOR-OPENED: eval-graph-dot reading=precondition round 2: PRECONDITION dots at least 3
 // SELECTOR-OPENED: eval-graph-hit reading=precondition round 2: read inside the dots the precondition requires
