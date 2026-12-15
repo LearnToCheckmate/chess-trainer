@@ -1,5 +1,5 @@
 // regress/61-review-list-month-independence.js
-// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: 375x730 (kunal730, where its counts were pinned) and his phone (kunal761), plus the TA-7 phone list for its layout block: the list's month windows are data, the TA-7 sweep is the layout half.
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: 375x730 (kunal730, where its counts were pinned) and kunal761 (375x761, R19), plus the TA-7 phone list for its layout block: the list's month windows are data, the TA-7 sweep is the layout half.
 // GUARDS: US-R25 - "The Review list offers every game the connected account has, bounded only by a limit the
 // app states on screen, AND THE NUMBER OF GAMES IT CAN SHOW NEVER DEPENDS ON WHICH MONTH IT IS."
 // IMPLEMENTS: TC-R35 (i), (ii), (iii) plus one assertion TC-R35 implies and does not name (A5, persistence).

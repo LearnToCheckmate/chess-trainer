@@ -1,5 +1,5 @@
 // regress/29-draws.js   A DRAWN GAME MUST END. #414.
-// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: 375x730 (kunal730, where it was written) and his phone (kunal761): what it asserts is that a drawn game ends, which the screen size does not change.
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: 375x730 (kunal730, where it was written) and kunal761 (375x761, R19): what it asserts is that a drawn game ends, which the screen size does not change.
 // CONTROL-RECORD: a0ebc70 2026-11-03 total=35 red=4 scope=trial:e950c3422e02 how=#547 item (106)'s pre-fix bundle without the insufficient-material draw: (G) and TC-PL-041 (F) red (run nc106) [#547 close-out, ratchet]
 // CONTROL-RECORD: 32315a1 2026-11-07 total=48 red=5 scope=trial:74129dbff0e0 how=#549 item (92) pre-fix tree (e982dcb chess.jsx, no deadPosition, no online material push, online card head "Draw agreed"): (H) found, (I) dead x2, (J) push and card red; (I) material green as #547 shipped it
 // CONTROL-RECORD: 32315a1 2026-11-07 total=51 red=1 scope=trial:313b3350731f how=#549 item (92) deadPosition with the king-walk capture check removed: (H) case set red, bad = R4 lone blocked e-pawns

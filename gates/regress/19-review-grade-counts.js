@@ -1,5 +1,5 @@
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
-// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: 375x730 (kunal730, the column its pinned counts were measured at, kept since R19), his phone (kunal761), 320x568 (se) and a 700x1000 window: the grade counts must agree with the moves they name wherever the list is drawn.
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: 375x730 (kunal730, the column its pinned counts were measured at, kept since R19), kunal761 (375x761, R19), 320x568 (se) and a 700x1000 window: the grade counts must agree with the moves they name wherever the list is drawn.
 //   VISITS: the short constructed games of its FIX table, each loaded whole and reviewed at pool 3 (ct_book_table 0), at least one with a
 //   book prefix of zero and one above zero; the counts read from the painted badges and the summary.
 //   NEVER VISITS: a full-length real game (his kunal-40 corpus), the single-worker pool (pool 1), a game started from a set-up position,
