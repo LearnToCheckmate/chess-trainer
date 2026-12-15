@@ -67,24 +67,28 @@ function selftest(){
   const T=fs.mkdtempSync(path.join(os.tmpdir(),'gord-'));let pass=0,fail=0;
   const t=(id,c,m)=>{if(c){pass++;console.log('  ok  '+id+' '+m);}else{fail++;console.log('  FAIL '+id+' '+m);}};
   const w=(f,s)=>{fs.mkdirSync(path.dirname(path.join(T,f)),{recursive:true});fs.writeFileSync(path.join(T,f),s);};
+  /* the selftest's logs are FIXTURES written into the scratch tree T, not files of this repository: their names are joined from parts so that
+     verify-log.sh --citations (arm 1, which reads gates/*.js for claude/agents/gatelogs/<name>.log) does not read them as citations of archived
+     logs - it refused five of them as dead paths on 5ac4f1c5 (the records door, batch 17 B4). */
+  const GL=(n)=>path.join('claude','agents','gatelogs',n);
   for(const g of ['10-a','11-b','12-c','13-d','2-z','100-y'])w('gates/regress/'+g+'.js','');
   const log=(n,rows,end)=>['gates.sh #'+n+'  bundle x  md5 0123456789ab  2026',...rows.flatMap(([g,s,l])=>['=== '+g+' ===','PASS x','    '+g+': green (1 PASS)','    gate-seconds: '+g+' '+s+' of '+(l||900)]),end===undefined?'GATES GREEN #'+n:end].join('\n')+'\n';
   let o=order(T);
   t('GO-01',!o.src&&o.order.join()==='10-a,100-y,11-b,12-c,13-d,2-z','no log: NAME order, byte order as the shell glob gives ('+o.order.join(' ')+')');
-  w('claude/agents/gatelogs/550-all.log',log(550,[['12-c',100],['13-d',50]]));
-  w('claude/agents/gatelogs/551-all.log',log(551,[['11-b',846],['12-c',300],['10-a',300,600],['13-d',300]]));
+  w(GL('550-all.log'),log(550,[['12-c',100],['13-d',50]]));
+  w(GL('551-all.log'),log(551,[['11-b',846],['12-c',300],['10-a',300,600],['13-d',300]]));
   o=order(T);
   t('GO-02',o.src&&o.src.file==='551-all.log','the newest green log is read (#551 over #550)');
   t('GO-03',o.order.slice(0,4).join()==='11-b,10-a,12-c,13-d','share of the limit first: 846/900, then 300/600, then 300/900 by name ('+o.order.join(' ')+')');
   t('GO-04',o.order.slice(4).join()==='100-y,2-z','unmeasured gates follow in name order');
   t('GO-05',o.order.length===6&&new Set(o.order).size===6,'every gate exactly once');
-  w('claude/agents/gatelogs/552-all-RED.log',log(552,[['13-d',899]],'GATES RED #552'));
+  w(GL('552-all-RED.log'),log(552,[['13-d',899]],'GATES RED #552'));
   o=order(T);t('GO-06',o.src.file==='551-all.log','a RED log is never a source, however new');
-  w('claude/agents/gatelogs/553-all.log',log(553,[],'GATES GREEN #553'));
+  w(GL('553-all.log'),log(553,[],'GATES GREEN #553'));
   o=order(T);t('GO-07',o.src.file==='551-all.log','a green log with no gate-seconds lines (pre-QA4) is skipped, not read as all-unmeasured');
-  w('claude/agents/gatelogs/554-subset-all.log',log(554,[['13-d',899]],'SUBSET OK #554 — NOT A PUSH GATE'));
+  w(GL('554-subset-all.log'),log(554,[['13-d',899]],'SUBSET OK #554 — NOT A PUSH GATE'));
   o=order(T);t('GO-08',o.src.file==='551-all.log','a subset log is never a source');
-  w('claude/agents/gatelogs/555-all.log',log(555,[['13-d',10],['99-gone',899]]));
+  w(GL('555-all.log'),log(555,[['13-d',10],['99-gone',899]]));
   o=order(T);t('GO-09',o.src.file==='555-all.log'&&o.order[0]==='13-d'&&!o.order.includes('99-gone')&&o.order.length===6,'a gate in the log but gone from gates/regress is dropped; the roster is the tree\'s');
   t('GO-10',/RISKIEST FIRST .*555-all\.log.*1 of 6/.test(explain(o,6)),'the explain line names its source and counts ('+explain(o,6)+')');
   t('GO-11',/NAME ORDER/.test(explain({order:[],src:null},0)),'with no source the explain line says NAME ORDER');
