@@ -122,7 +122,59 @@ async function blockG(){
     await g.close();
   }
 }
+// ════════ BLOCK H - THE HOME RE-CHECK'S VERDICT, RENDERED ════════
+// [batch 17 B6, QA40; jobs/background-grading-sets-a-stored-games-verdict-with-no-rendered-check-2026-12-15]: a call site of the ladder this header
+// did not list. On Home, a pass with its own Stockfish worker (chess.jsx, the ct_regrade550 effect: sfEval1 at depth 12 on the
+// position before and after the move played) sets each stored drill card's verdict - winDrop(b,a,g.turn) -> classifyMove(drop,...,true) - and
+// a card it does not call Mistake or Blunder leaves the deck. Nothing rendered was asserted about it. THE DROPS ARE SEEDED: the pass's own
+// worker answers the real engine for everything but its two searches of each seeded card, which are answered with a fixed score (a wrapper
+// around Worker installed before the page's scripts, matching the position by its board and side to move). Five cards, the queen on a2, b2, c2, d2 or f2,
+// each a drop chosen inside a band of the item (20) ladder the pass uses, written HERE from the published thresholds (CLS_BANDS2: under 3
+// Excellent, 6 Good, 10 Inaccuracy, 25 Mistake, else Blunder): 5 Good and 9 Inaccuracy leave the deck, 11 and 24 Mistake and 30 Blunder
+// stay (the queen on c2, d2 and f2). The verdict is then read off the screen: Practice your mistakes (Review, "find the move you missed"), its counter's "Card 1 of N"
+// and the queen's square on every card, walked with Next. H0 proves the pass ran over the seeded scores (its record says 5 checked, and the
+// wrapper answered all 10 searches). CT_G66_H_ONLY=1 runs this block alone. KNOW ITS LIMIT: the engine's own scores are replaced, so this
+// asserts the grading and the deck, not Stockfish's numbers.
+async function blockH(){
+  const wp=(cp)=>50+50*(2/(1+Math.exp(-0.00368208*cp))-1);
+  const BANDS=[[3,'Excellent'],[6,'Good'],[10,'Inaccuracy'],[25,'Mistake']];const lab=(d)=>{for(const [t,n] of BANDS)if(d<t)return n;return 'Blunder';};
+  const FILES=['a','b','c','d','f'],TARGET=[5,9,11,24,30];   /* not e2: a queen there checks the king on e8 with White to move, and the drill skips a position that cannot arise */
+  // the opponent's score after the move (the engine speaks for the side to move) that gives the mover a drop of d from a level position
+  const cpFor=(d)=>{let lo=0,hi=3000;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(wp(0)-wp(-m)<d)lo=m;else hi=m;}return Math.round((lo+hi)/2);};
+  const cards=FILES.map((f,i)=>{const fi='abcdefgh'.indexOf(f);const r2=(fi>0?String(fi):'')+'Q'+(7-fi>0?String(7-fi):'');const fen='4k3/8/8/8/8/8/'+r2+'/4K3 w - - 0 1';
+    const after='4k3/8/8/8/8/8/'+r2+'/3K4 b';const cp=cpFor(TARGET[i]);const d=wp(0)-wp(-cp);return {f,fen,before:fen.split(' ').slice(0,2).join(' '),after,cp,d,label:lab(d)};});
+  const keep=cards.filter(c=>c.label==='Mistake'||c.label==='Blunder').map(c=>c.f);
+  L.note('H seeded drops: '+cards.map(c=>c.f+'2 '+c.d.toFixed(2)+' '+c.label).join(', ')+' -> the deck keeps '+keep.join(', '));
+  const SCORES={};for(const c of cards){SCORES[c.before]=0;SCORES[c.after]=c.cp;}
+  const MM=cards.map((c,i)=>({fen:c.fen,uci:c.f+'2'+c.f+'7',label:'Mistake',played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the king (card '+(i+1)+')'}));
+  const b=await L.launch({geo:L.geoKey({w:375,h:730}),name:'winprob-regrade',store:{ct_pool:'3',ct_mymistakes:JSON.stringify(MM),ct_bril_reset_v1:'1'}});
+  await b.ctx.addInitScript((SC)=>{try{const RW=window.Worker;if(!RW||window.__g66h)return;window.__g66h={answered:0};
+    const W=function(url,o){const w=new RW(url,o);if(!/stockfish/i.test(String(url)))return w;const pm=w.postMessage.bind(w);let pos=null;
+      w.postMessage=function(m){const t=String(m);const x=/^position fen (\S+ [wb])/.exec(t);if(x)pos=x[1];
+        if(/^go depth 12\b/.test(t)&&pos!=null&&Object.prototype.hasOwnProperty.call(SC,pos)){const cp=SC[pos];window.__g66h.answered++;
+          setTimeout(()=>{const f=(l)=>{try{if(w.onmessage)w.onmessage({data:l});}catch(e){}};f('info depth 12 seldepth 12 multipv 1 score cp '+cp+' nodes 1000 pv e1d1');f('bestmove e1d1');},30);return;}
+        return pm(m);};return w;};
+    W.prototype=RW.prototype;window.Worker=W;}catch(e){}},SCORES);
+  await b.open();
+  let rec=null;for(let i=0;i<60;i++){rec=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_regrade550')||'null');}catch(e){return null;}});if(rec&&rec.checked>=5)break;await b.settle(1000);}
+  const ans=await b.page.evaluate(()=>window.__g66h?window.__g66h.answered:0);
+  L.say(!!rec&&rec.checked===5&&ans===10,'H0 PRECONDITION the Home re-check ran over the five seeded cards: its record says '+(rec?rec.checked:'?')+' checked, and the wrapper answered '+ans+' of its 10 searches with the seeded scores',{rec,ans});
+  let ok=true,n=null,label='';const seen=[];
+  try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1200);}catch(e){ok=false;L.note('H open: '+String(e).slice(0,160));}
+  const qFile=()=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;
+    const kids=[...g.children].slice(0,64);const bl=kids[56]?(kids[56].innerText||''):'';const flip=/h/.test(bl)&&!/a/.test(bl);
+    const occ=kids.map((k,i)=>k.querySelector('img')?i:-1).filter(i=>i>=0).map(i=>{const dr=Math.floor(i/8),dc=i%8;const r=flip?7-dr:dr,c=flip?7-dc:dc;return 'abcdefgh'[c]+(8-r);});
+    const q=occ.filter(sq=>sq!=='e8'&&sq!=='e1');return q.length===1&&/2$/.test(q[0])?q[0][0]:occ.join(' ');});
+  if(ok){label=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="drill-counter"]');return e?e.getAttribute('aria-label')||'':'';});const m=/Card \d+ of (\d+)/.exec(label);n=m?+m[1]:1;
+    for(let i=0;i<n;i++){seen.push(await qFile());if(i<n-1){try{await b.page.locator('[data-ct="drill-next"]').first().click({timeout:4000});await b.settle(900);}catch(e){break;}}}}
+  const got=[...new Set(seen)].sort();
+  L.say(ok&&n===keep.length,'H1 the deck Practice your mistakes shows holds '+n+' cards ("'+label+'"), the '+keep.length+' the published thresholds call Mistake or Blunder',{label,n,keep});
+  L.say(ok&&JSON.stringify(got)===JSON.stringify(keep.slice().sort())&&seen.length===keep.length,'H2 and they are the queen on '+keep.map(f=>f+'2').join(', ')+' (drops 11, 24 and 30); the a2 (Good) and b2 (Inaccuracy) cards left - the cards on screen: '+seen.map(f=>f+'2').join(', '),{seen,keep});
+  L.say(b.errs.length===0,'H zero app errors',b.errs.slice(0,3));
+  await b.close();
+}
 L.run(async()=>{
+  if(process.env.CT_G66_H_ONLY==='1'){L.note('CT_G66_H_ONLY=1: block H alone - a control or a probe, never the suite');await blockH();return;}
   if(process.env.CT_G66_G_ONLY==='1'){L.note('CT_G66_G_ONLY=1: block G alone - a control or a probe, never the suite');await blockG();return;}
   // ════════ BLOCK A - THE LADDER, AS SHIPPED, PER INPUT ════════
   const src=fs.readFileSync(BUNDLE,'utf8');
@@ -535,6 +587,7 @@ L.run(async()=>{
     await f.close();
   }
   await blockG();
+  await blockH();   /* batch 17 B6, QA40 */
 });
 // THE CONTROL RECORD gates/control-audit.js READS [#546 item (89)]. #545 measured this control and deferred the line so its gated
 // tree would not change; its trial bundle did not survive its container, so it was REBUILT from the recipe at #546 with
