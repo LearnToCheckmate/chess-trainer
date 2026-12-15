@@ -19,6 +19,8 @@
 // Elements are found by hooks that predate this build (game-depth and depth-menu: 3dd181fe, depth-opt, tabbar), the rows also by their words.
 //
 // CONTROLS: today's bundle 292011995a53 (before the fix).
+// CONTROL-RECORD: 28ddad1f 2026-12-15 total=8 red=2 scope=trial:292011995a53 how=RV35 THE SUBJECT REMOVED: today's bundle (before the fix) - TC-RV35-b red at both geometries: 375x761 the menu opens down from the button at 510 to 731, Deepest ends 724 under the tab bar from 705; 375x812 Home Screen it opens down to 750, Deepest ends 743 under the tab bar from 725 (his recording's defect). Fix trial 80d0b1c23fe5: 8/0
+// CONTROL-RECORD: 28ddad1f 2026-12-15 total=8 red=2 scope=trial:d7210ca55a32 how=RV35 the menu kept whole above the tab bar but parted from its button (depthMenuAt's top = the floor less the menu's height, always) - TC-RV35-c red at both geometries (475..697 against the button 466..510; 495..717 against 485..529); TC-RV35-b green
 const L=require('../lib');const R=require('../drive/review');
 const DAY=86400000,D0=1763000000000;
 const ME=['cc','jsmiller1112','Jsmiller1112'];

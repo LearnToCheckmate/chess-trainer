@@ -25,7 +25,7 @@
 //            analysis board to a move number is the recorded remainder, not guessed here.
 //
 // CONTROLS: today's bundle 292011995a53 (before the fix) and CT_SRC = the tree before.
-// CONTROL-RECORD: ae24b75b 2026-12-15 total=11 red=6 scope=trial:292011995a53 how=PL8 THE SUBJECT REMOVED: today's bundle (before the fix), CT_SRC the tree before (35781c67's chess.jsx, no fenPlyBase): TC-PL8-a PRECONDITION red (its value line does not run, hence total 11), TC-PL8-b list '1. Nc6' and log '1.Nc6', TC-PL8-c list '1. Bc4 Nf6' and log '1.Bc41...Nf6', TC-PL8-d '1. Qxf3 dxe5' - every number line red; the presence lines green. Fix trial 0277008e35af: 12 lines (11 TC-PL8 + the font pin) all PASS
+// CONTROL-RECORD: 6b9ff921 2026-12-15 total=11 red=6 scope=trial:292011995a53 how=PL8 THE SUBJECT REMOVED: today's bundle (before the fix), CT_SRC the tree before (35781c67's chess.jsx, no fenPlyBase): TC-PL8-a PRECONDITION red (its value line does not run, hence total 11), TC-PL8-b list '1. Nc6' and log '1.Nc6', TC-PL8-c list '1. Bc4 Nf6' and log '1.Bc41...Nf6', TC-PL8-d '1. Qxf3 dxe5' - every number line red; the presence lines green. Fix trial 0277008e35af: 12 lines (11 TC-PL8 + the font pin) all PASS
 const L=require('../lib');
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','..');
