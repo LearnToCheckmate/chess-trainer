@@ -18,6 +18,7 @@
 // CONTROL-RECORD: 64afd33 2026-11-12 total=17 red=8 scope=trial:b06b4a724838 how=#550 item (64): the tree before the migration - TC-R198a and TC-R198b red, the preconditions and TC-R198c green
 // CONTROL-RECORD: 976131a 2026-11-12 total=21 red=4 scope=trial:fa0485d4646e how=#550 a35: the trial before his final rule (portrait above everywhere, landscape bar on the left) - both TC-R198d and both TC-R198e lines red
 // CONTROL-RECORD: 54754943 2026-11-20 total=21 red=2 scope=trial:a5a69f3a4462 how=batch 13, q29 (the Play part of job 12): the tree before playFit, where a short portrait screen keeps the bar beside - both new TC-R198d lines red (bar beside, 298 of 320 and 353 of 375); the OLD TC-R198d lines read 21/0 on that same trial, and the new ones 21/0 on the fix's trial a4e4b10faa66
+// CONTROL-RECORD: 0b2c5959 2026-12-15 total=21 red=2 scope=trial:21028801e30b how=QA17 (batch 17, B6), a fresh control on the gate as it stands (its two newest records are FAULT: lines changed since): 0b2c5959's chess.jsx with playUp forced false, so a short upright game against the computer keeps the bar beside - both TC-R198d lines red (320x568 board 298, 375x667 353.03); the real tree 21/0 (trial d837557114f2)
 const L=require('../lib');
 const P=require('../drive/play');
 const board=(b)=>b.page.evaluate(()=>{const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
