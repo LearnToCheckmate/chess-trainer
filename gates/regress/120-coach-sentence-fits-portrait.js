@@ -10,6 +10,7 @@
 // CONTROL-RECORD: f7a8f9e 2026-11-11 total=5 red=2 scope=trial:695f98c6ca36 how=#550: rev-why-txt lineHeight 1.3 -> 1.36 (t81) - TC-R118's fit line red at 375x761 and 375x730 (53.02 in 51 at ply 3); the denominators and error line green
 // CONTROL-RECORD: 68517678 2026-12-03 total=7 red=6 scope=trial:ce8bb460f20f how=#554 seat B4 q19 C re-key: rev-why-txt not rendered in the grade sheet (_reasonH>0&&!gs) - the DENOMINATOR and both fit lines red at 375x761 and 375x730 (0 of 85 plies measured)
 // CONTROL-RECORD: 68517678 2026-12-03 total=9 red=4 scope=trial:cd6216b7dcd8 how=#554 seat B4 q19 C re-key: the grade-sheet sentence held at the band's fixed height (_reasonH, not auto) - 'WHOLE at every ply' and 'fits its box' red at 375x761 and 375x730 (cut at 85 of 85; tightest ply 46, 67.56 in 33.78)
+// SELECTOR-OPENED: rev-grade-sheet reading=note B6 batch 17: read only into inSheet for an L.note count; no line asserts on it
 const L=require('../lib');
 L.run(async()=>{
   /* ── TC-R118, BLOCK U: THE COACH SENTENCE FITS ITS BOX AT EVERY PLY, WITH NO CLAMP DOING THE FITTING (#550 item (55)) ─────────────

@@ -690,3 +690,6 @@ if(blk('K')){
 },'PLAY-SETUP');
 // SELECTOR-OPENED: bot-row-more reading=conjoined round 4: the chip-goes line also needs the last bot in the row, which only the chip's taps achieve
 // SELECTOR-OPENED: pbar-top reading=presence round 4: the bar must name the bot
+// SELECTOR-OPENED: bot-back reading=nav B6 batch 17: the helpers' test for the opponents screen; on absence toMain never leaves it and every main-sheet tap the gate makes misses (red)
+// SELECTOR-OPENED: setup-time reading=presence B6 batch 17: the time-control reads and picks go through this hook's select; on absence no option is found and the time lines are red
+// SELECTOR-OPENED: top-title reading=presence B6 batch 17: TC-PS-008 compares the title's exact words (Choose your opponent) read through this hook

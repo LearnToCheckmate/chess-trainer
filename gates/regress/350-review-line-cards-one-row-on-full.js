@@ -26,6 +26,7 @@
 //             (Qxf3, Qb4+, Rxd7, Bxf6 on #556), so the case that was cut is the case that is read. CT_G990LC_RV_GEOS narrows it.
 // CONTROL-RECORD: 96cd4463 2026-12-10 total=78 red=23 scope=trial:0622d6838e8a how=(run at 1ad1af92) #555 B2 job 34: the tree before the change (044d2055's chess.jsx, the cards stacked on Full at 360 wide and up and 700 tall and up, no side label) - TC-R555lc2 red on Full at kunal761, kunal730 and 390 at both plies (21 or 27 tall, stacked), TC-R555lc4 red at all 16 readings (no label), TC-R555lc6 red at kunal730 (the graph's room 40); the change (trial a49d6563bbe7) 78/0
 // CONTROL-RECORD: 566e044c 2026-12-14 total=120 red=22 scope=trial:292011995a53 how=batch 17 B4 RV1: the #556 bundle (the tree before, rev-line-first flex 0 1 auto in a 101/102 card) - TC-R556rv1 red at kunal761 and se on Full at plies 8, 9, 14, 18-22, 24-26 (11 each: Qxf3 30/26, Rxd7 30/26, O-O-O, 30/27 at 320); the denominator lines and every other line green
+// SELECTOR-OPENED: rev-lines-side reading=presence B6 batch 17: TC-R555lc4 needs exactly one label read through this hook with the wanted words
 // CT_G990LC_GEOS (default kunal761,kunal730,390,se) runs some geometries only - the grading machine's job runs kunal761, kunal730 and se.
 // KNOW ITS LIMIT: one game, two positions, engine line off; the open-line card (a card tapped) is gate 306's.
 const L=require('../lib');const R=require('../drive/review');

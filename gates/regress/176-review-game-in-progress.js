@@ -299,3 +299,5 @@ L.run(async()=>{
     await b.close();}
 },'176-review-game-in-progress');
 // SELECTOR-OPENED: live-section reading=presence the layout line (TC-R247h) needs the section's own box, so a missing hook reads null and reds; the two absence lines (a, b) also read the page's words and the route's request count, which no hook feeds
+// SELECTOR-OPENED: live-depth reading=presence B6 batch 17: TC-R247m needs the depth button read through this hook on every game in progress, 44 tall; it is also tapped
+// SELECTOR-OPENED: live-depth-face reading=presence B6 batch 17: TC-R247m needs Quick read through this hook on every game in progress

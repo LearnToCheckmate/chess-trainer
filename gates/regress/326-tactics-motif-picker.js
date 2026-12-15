@@ -19,6 +19,9 @@
 // CONTROL-RECORD: bc118ac9 2026-12-08 total=37 red=3 scope=trial:7ef503052307 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/app-audit-findings-2026-11-11--aud-l04-555.json, run at base 77fac3c0; the real tree bundle 676747b4f6b7 passed every checked line): break show-answer-ticks, Show answer ticks the motif as if he had solved it, so the ticks no longer say what he solved - red: TC-LS-555d
 // CONTROL-RECORD: bc118ac9 2026-12-08 total=37 red=9 scope=trial:cbc05e1af749 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/app-audit-findings-2026-11-11--aud-l04-555.json, run at base 77fac3c0; the real tree bundle 676747b4f6b7 passed every checked line): break the-sheet-goes-one-past, choosing a motif in the sheet shows the one after it - red: TC-LS-555c, TC-LS-555d, TC-LS-555e
 // CONTROL-RECORD: 56ab7a93 2026-12-12 total=37 red=3 scope=trial:c8766586b794 how=#555 wrap-up, THE SUBJECT REMOVED: the bundle before gate 178's fix, where the count keeps its word ('Motif 1 of 13') at 320 - TC-LS-555a, 555b and 555c red at se, every kunal761 line green; on 0512391370cd 37/0
+// SELECTOR-OPENED: tactics-count reading=presence B6 batch 17: TC-LS-555a needs the counter read through this hook to be a button with N of M; on absence c is null and the line is red
+// SELECTOR-OPENED: tactics-pick reading=presence B6 batch 17: TC-LS-555a/b need the sheet read through this hook after the tap
+// SELECTOR-OPENED: tactics-pick-row reading=presence B6 batch 17: TC-LS-555b needs the sheet's rows read through this hook to number the counter's total
 const L=require('../lib');
 const LS=require('../drive/lesson');
 const GEOS=['kunal761','se','w844h390'];

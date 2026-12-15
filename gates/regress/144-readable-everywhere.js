@@ -328,3 +328,4 @@ L.run(async()=>{
 },'144-readable-everywhere');
 // SELECTOR-OPENED: eval-graph-dot reading=precondition round 2: PRECONDITION dots at least 3
 // SELECTOR-OPENED: eval-graph-hit reading=precondition round 2: read inside the dots the precondition requires
+// SELECTOR-OPENED: pz-count reading=presence B6 batch 17: TC-R550e's precondition needs the count's tier line read through this hook (W non-null, three strings set)

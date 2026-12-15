@@ -29,6 +29,19 @@
 //  and zero app errors at each geometry.
 // CONTROL-RECORD: 1c91d737 2026-12-01 total=25 red=1 scope=trial:36e5e212e7b5 how=#554 n77, CT_G230_GEOS=kunal761: the tree before (the board follows anaCur, the group the pool finished last) - TC-R392's in-order line red (read 0,24,0,12,25,1,26,27,2,13,...: his recording's jumps), its denominator and first-move lines green. The fix 25/0 on trial 9f2fa950a2a7 (300 ms steps; at 600 ms TC-R386 saw 7 positions by 30 per cent)
 // CONTROL-RECORD: 6bc9f079 2026-12-08 total=25 red=1 scope=trial:d59f1f6dd1da how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/review-waiting-board-plays-the-game-in-order-2026-12-01.json, run at base 3bd69f73; the real tree bundle a91ed3fc5855 passed every checked line): break the-board-follows-the-last-group, the waiting board reads anaCur again, the group the pool finished last, so it jumps - red: TC-R392
+// SELECTOR-OPENED: ana-wait reading=presence B6 batch 17: TC-R386 DENOMINATOR needs on (this hook) in every reading, so a missing hook reddens it; the absence reads (stopped, noSum, onPz) also need the games list's Analyze button or the Puzzles words
+// SELECTOR-OPENED: ana-board reading=presence B6 batch 17: TC-R386 needs 64 squares and a 112px board read through this hook
+// SELECTOR-OPENED: ana-strip-fill reading=presence B6 batch 17: TC-R386 needs the strip read through this hook to grow by 5px
+// SELECTOR-OPENED: ana-keep-open reading=presence B6 batch 17: TC-R388 matches the box's words read through this hook
+// SELECTOR-OPENED: ana-suggest-title reading=presence B6 batch 17: TC-R388 matches the offer's words read through this hook
+// SELECTOR-OPENED: ana-suggest-try reading=presence B6 batch 17: TC-R388 needs Try it read through this hook, 44 tall
+// SELECTOR-OPENED: ana-stop reading=nav B6 batch 17: clicked; on absence the click throws, asked stays false and TC-R389's first line is red
+// SELECTOR-OPENED: ana-stop-yes reading=presence B6 batch 17: TC-R389 asked compares this button's exact words
+// SELECTOR-OPENED: ana-stop-no reading=presence B6 batch 17: TC-R389 asked compares this button's exact words
+// SELECTOR-OPENED: rev-ready reading=presence B6 batch 17: TC-R391 ready matches the banner's words read through this hook; the later absence read (opened) sits behind it
+// SELECTOR-OPENED: rev-ready-open reading=nav B6 batch 17: clicked only once ready is true; on absence the click throws and opened stays false (TC-R391 red)
+// CONTROL-RECORD: 3616e27a 2026-12-14 total=45 red=12 scope=trial:9134afd97e3f how=QA12 (batch 17, B6), the hook renamed AND the defect planted: ana-stop-ask renamed (ana-stop-asx) and Keep going made a no-op, so the ask stays up - TC-R389's Keep going line red on the ask's words (and the stop drive after it); the real tree 45/0 on trial c43eebae6bcb. The old line (hook only) was not re-run on this bundle before the stop
+// SELECTOR-OPENED: ana-stop-ask control=3616e27a QA12: the ask is read by its words (Stop review / Keep going buttons) as well as by this hook; the recorded control renamed the hook and left the ask up, and TC-R389 went red
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G230_GEOS||'kunal761,se').split(',');
 const LBL={kunal761:'375x761',se:'320x568'};
@@ -76,7 +89,11 @@ L.run(async()=>{
       asked=await b.page.evaluate(()=>{const y=document.querySelector('[data-ct="ana-stop-yes"]'),n=document.querySelector('[data-ct="ana-stop-no"]');return !!(y&&n&&y.textContent==='Stop review'&&n.textContent==='Keep going'&&document.querySelector('[data-ct="ana-wait"]'));});
       await b.page.locator('[data-ct="ana-stop-no"]').click();pBefore=pctOf((await st(b)).prog);
       const tk=Date.now();while(Date.now()-tk<15000){const x=await st(b);if(!x.on)break;pAfter=pctOf(x.prog);if(pAfter>pBefore&&pAfter>=35)break;await b.page.waitForTimeout(300);}
-      kept=(await st(b)).on&&pAfter>pBefore&&!(await b.page.locator('[data-ct="ana-stop-ask"]').count());
+      /* QA12 (batch 17, B6; jobs/an-assertion-keyed-to-a-selector-its-own-build-adds-cannot-control-2026-09-29): "the ask has closed" read the hook
+         ONLY (!count of ana-stop-ask), so a build that renamed the hook and left the ask up passed it. It now reads the ask by its WORDS - no button
+         on screen says Stop review or Keep going - with the hook kept as a second, not the only, witness. */
+      const askUp=await b.page.evaluate(()=>!!document.querySelector('[data-ct="ana-stop-ask"]')||[...document.querySelectorAll('button')].some(x=>{const t=(x.innerText||'').trim();const r=x.getBoundingClientRect();return (t==='Stop review'||t==='Keep going')&&r.width>0&&r.height>0;}));
+      kept=(await st(b)).on&&pAfter>pBefore&&!askUp;
       await b.page.locator('[data-ct="ana-stop"]').click();await b.page.waitForTimeout(200);
       const ts=Date.now();await b.page.locator('[data-ct="ana-stop-yes"]').click();
       try{await b.page.getByText(/^⚡ Analyze [Gg]ame$/).first().waitFor({state:'visible',timeout:1000});stopped=!(await st(b)).on&&Date.now()-ts<=1500;}catch(e){stopped=false;}

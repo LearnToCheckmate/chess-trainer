@@ -522,3 +522,4 @@ L.run(async()=>{
 });
 // SELECTOR-OPENED: eval-graph-dot control=aaec56b round 2: the marks read by accessible name and by ink; c1 renamed both hooks and kept a raw grade on a book ply, A7 red
 // SELECTOR-OPENED: eval-graph-hit control=aaec56b round 2: same c1 control as the dot
+// SELECTOR-OPENED: rev-graph-top reading=fallback B6 batch 17: the graph is read under this hook, then rev-graph-band, then the More sheet

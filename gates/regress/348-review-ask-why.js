@@ -22,6 +22,15 @@
 //   both questions and answers are listed in order; aw8 they are still listed after the sheet is closed and after a reload (ct_askwhy);
 //   aw9 a signed-out answer, a missing function and the function's own limit sentence each show their words, and nothing is added.
 // CONTROL-RECORD: dbf1286d 2026-12-10 total=37 red=6 scope=trial:40b6fa63a811 how=(run at 02048355) #555 B2 job 37, from the grading machine (pairs break failures-say-nothing: askErrText returns 'The answer did not come' for every failure) - TC-R555aw9 unauth, none and limit red at kunal761 and at 320x568; history-not-sent reddens TC-R555aw7's second-question line at both (trial 7308879e66e6, 2 of 37) and no-daily-limit TC-R555aw3 (trial e99daf258731, 1 of 37); the head 37/0 on trial c6750356854a
+// SELECTOR-OPENED: ask-sheet reading=presence B6 batch 17: TC-R555aw6 needs the sheet's box on screen; the closed read (TC-R555aw8, !x3.sheet) sits behind that presence
+// SELECTOR-OPENED: ask-input reading=presence B6 batch 17: TC-R555aw6 needs the question box 44 tall; it is also filled (nav), which throws on absence
+// SELECTOR-OPENED: ask-send reading=presence B6 batch 17: TC-R555aw6 needs the Ask button 44 tall; it is also tapped (nav)
+// SELECTOR-OPENED: ask-q reading=presence B6 batch 17: TC-R555aw7 needs two questions with their words read through this hook; the opening qs.length===0 sits behind it
+// SELECTOR-OPENED: ask-a reading=presence B6 batch 17: TC-R555aw7 needs both answers' words read through this hook
+// SELECTOR-OPENED: ask-empty reading=presence B6 batch 17: TC-R555aw6 needs the empty note present (r1.empty); the later !x2.empty sits behind that presence
+// SELECTOR-OPENED: ask-msg reading=presence B6 batch 17: TC-R555aw9 compares the message's exact words read through this hook
+// SELECTOR-OPENED: ask-close reading=nav B6 batch 17: tapped; on absence tapCt throws and TC-R555aw8 never passes
+// SELECTOR-OPENED: rev-ask-open reading=presence B6 batch 17: TC-R555aw6 needs the Ask why button 44 tall in the grade sheet; it is also tapped (nav)
 // KNOW ITS LIMIT: whether the model's answers are good chess is his look after his deploy; the prompt is held to its parts, not its quality.
 const L=require('../lib');const RV=require('../drive/review');
 const path=require('path'),Module=require('module');

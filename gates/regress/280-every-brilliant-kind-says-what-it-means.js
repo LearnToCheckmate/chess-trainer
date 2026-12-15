@@ -25,6 +25,10 @@
 // CONTROL-RECORD: e061f3e4 2026-12-01 total=14 red=9 scope=trial:c86583298fcd how=#554 n108: the tree before (no BRIL_KIND_MEANING, no meaning line, no kind line on the card), CT_SRC its chess.jsx - TC-R468a and, at both phones, both TC-R468b, TC-R468c and TC-R468d red; the denominators and zero errors green. The fix 14/0 (trial f620bea74335); gate 168 69/0 on it
 // CONTROL-RECORD: 06493e72 2026-12-01 total=14 red=4 scope=trial:3ab0248aac2d how=#554 n108: the first draft (the line under the shelf's chips, every picked kind) - both TC-R468b last-kind lines and both TC-R468c red (the line at 716-753 below the Practice button at 697 at kunal761, 493-548 at se)
 // CONTROL-RECORD: 7cca42eb 2026-12-01 total=16 red=4 scope=trial:f76d8daf2c82 how=#554 n108, his q5 answer (1 Dec, 'Keep only on the solved card'): the tree before taking the sheet line out - both TC-R468b answer lines and both TC-R468c lines red (the sheet showed King hunt's, then Deflection's sentence); the fix 16/0 (trial 6cf4075f225d) (the gate as run is 7cca42eb; the control tree 1c58db90)
+// SELECTOR-OPENED: pz-kind-line reading=presence B6 batch 17: TC-R468d compares the kind line's words read through this hook to the card's kind and hit-tests it
+// SELECTOR-OPENED: pz-kind-goal reading=unread B6 batch 17: read into d.goal and d.goalCut, which no line asserts on; the hook is gone from chess.jsx since the sentence left the goal line
+// CONTROL-RECORD: 3616e27a 2026-12-14 total=16 red=2 scope=trial:0fb07fc7ac28 how=QA12 (batch 17, B6), THE DEFECT PLANTED under another hook: the deflection sentence drawn in the kinds sheet (data-ct planted-mean, no bril-kind-mean) - TC-R468c red at kunal761 and se on the sheet's words (1 sentence found at both moments); the OLD gate text on the same bundle was 16/0, green (the hook-only line could not see it); the real tree 16/0 on trial c43eebae6bcb
+// SELECTOR-OPENED: bril-kind-mean control=3616e27a QA12: the hook is emitted nowhere in chess.jsx since his q5 answer; TC-R468c now reads the kinds' sentences in the sheet's words, and the recorded control planted one and went red
 const L=require('../lib');const E=require('../engine-extract.js');
 const MEAN=E.BRIL_KIND_MEANING||{},NAME=E.BRIL_KIND_NAME||{};
 L.run(async()=>{
@@ -38,15 +42,21 @@ L.run(async()=>{
       return [...document.querySelectorAll('[data-ct="bril-kind-mean"]')].map(e=>{const r=e.getBoundingClientRect();return {kd:e.getAttribute('data-kd'),tx:(e.innerText||'').replace(/\s+/g,' ').trim(),
         on:r.top>=-0.5&&r.bottom<=innerHeight+0.5&&r.left>=-0.5&&r.right<=innerWidth+0.5&&r.height>0,above:!!g&&r.bottom<=g.top+0.5,inSheet:!!lib&&lib.contains(e),t:Math.round(r.top),b:Math.round(r.bottom),goT:g?Math.round(g.top):null};});});
     const chip=async(k)=>{const el=b.page.locator('[data-ct="bril-ckind"][data-k="'+k+'"]').first();await el.scrollIntoViewIfNeeded({timeout:3000}).catch(()=>{});await el.click({timeout:3000});await b.settle(400);};
-    let m0=null,m1=null,m2=null;
+    let m0=null,m1=null,m2=null,w0=null,w2=null;
+    const SENT=Object.values(MEAN).filter(x=>typeof x==='string'&&x.length>10);
+    const words=()=>b.page.evaluate((S)=>{const lib=document.querySelector('[data-ct="bril-lib"]');const t=lib?(lib.innerText||'').replace(/\s+/g,' '):'';return {lib:!!lib,found:S.filter(x=>t.indexOf(x)>=0)};},SENT);
     try{await b.open();await b.tile('Review');await b.settle(800);await b.page.locator('[data-ct="bril-tile"]').click({timeout:4000});await b.settle(700);
-      m0=await means();await chip('classic|deflection');await chip('classic|king-hunt');m1=await means();await chip('classic|king-hunt');m2=await means();await chip('classic|deflection');await chip('classic|king-hunt');}catch(e){ok=false;L.note(T+'sheet: '+String(e).slice(0,160));}
+      m0=await means();w0=await words();await chip('classic|deflection');await chip('classic|king-hunt');m1=await means();await chip('classic|king-hunt');m2=await means();w2=await words();await chip('classic|deflection');await chip('classic|king-hunt');}catch(e){ok=false;L.note(T+'sheet: '+String(e).slice(0,160));}
     const want='King hunt: '+KH;
     const sheetHas=()=>b.page.evaluate((s)=>{const lib=document.querySelector('[data-ct="bril-lib"]');return {lib:!!lib,has:!!lib&&(lib.innerText||'').replace(/\s+/g,' ').indexOf(s)>=0,pressed:!!document.querySelector('[data-ct="bril-ckind"][data-k="classic|king-hunt"][aria-pressed="true"]')};},KH);
     let sh=null;try{sh=await sheetHas();}catch(e){L.note(T+'sheet pick: '+String(e).slice(0,120));}
     L.say(ok&&!!sh&&sh.lib&&sh.pressed,T+'TC-R468b DENOMINATOR the kinds sheet is open with King hunt picked',sh);
     L.say(!!sh&&!sh.has&&!!m1&&m1.length===0,T+'TC-R468b his q5 answer ("Keep only on the solved card"): the sheet shows no kind sentence, by its words and by its hook ('+(sh&&sh.has)+', '+(m1&&m1.length)+')',{sh,m1});
-    L.say(!!m0&&m0.length===0&&!!m2&&m2.length===0,T+'TC-R468c ... with nothing picked and after unpicking, none either',{m0,m2});
+    /* QA12 (batch 17, B6; jobs/an-assertion-keyed-to-a-selector-its-own-build-adds-cannot-control-2026-09-29): TC-R468c read the hook ONLY (no
+       bril-kind-mean), and since his q5 answer took the sentence out of the sheet chess.jsx emits that hook nowhere, so the line could not fail -
+       a build that put a kind's sentence back in the sheet under any other hook passed it. It now also reads the sheet's WORDS at both moments:
+       none of the kinds' sentences (BRIL_KIND_MEANING) is in the sheet's text. */
+    L.say(!!m0&&m0.length===0&&!!m2&&m2.length===0&&!!w0&&w0.lib&&w0.found.length===0&&!!w2&&w2.lib&&w2.found.length===0,T+'TC-R468c ... with nothing picked and after unpicking, none either - by its hook and by its words (sentences found in the sheet: '+(w0&&w0.found.length)+', '+(w2&&w2.found.length)+')',{m0,m2,w0,w2});
     let d=null,bd0=null,bd1=null;
     try{await b.page.locator('[data-ct="bril-lib-go"]').click({timeout:3000});await b.settle(1500);bd0=await b.board();await b.move('h5','h7',0);await b.settle(2500);bd1=await b.board();
       d=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-msg-text"]');const k=document.querySelector('[data-ct="pz-kind-line"]');const g=document.querySelector('[data-ct="pz-kind-goal"]');

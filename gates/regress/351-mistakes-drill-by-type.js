@@ -23,6 +23,9 @@
 //             cards; All deals the three again; a type with no card is disabled.
 //  TC-R555ty8 zero app errors.
 // CONTROL-RECORD: 96cd4463 2026-12-10 total=38 red=27 scope=trial:c2a089aa2806 how=(run at f62a2d8d) #555 B2 job 38 step 2: the tree before the change (9633e840's chess.jsx, CT_SRC and CT_APP both on it) - no MISTAKE_TYPE_CAP and the old capMistakes (TC-R555ty1 both, ty2 two, ty3 the typed pool, ty4 the upgrade: 140 kept), and no type row in the drill (ty5 and ty7 at kunal761, 320x568 and the Home Screen app; ty6 and ty8 green); the change (trial 53f31283a202) 38/0
+// SELECTOR-OPENED: drill-count reading=fallback B6 batch 17: the counter is read through drill-counter or this hook; with neither, m is null and TC-R555ty7's counts are red
+// SELECTOR-OPENED: pz-types reading=presence B6 batch 17: TC-R555ty5 needs the type row read through this hook inside the screen between the goal and the board
+// SELECTOR-OPENED: pz-type reading=presence B6 batch 17: TC-R555ty5 needs ten chips read through this hook, 44 tall, and TC-R555ty7 taps them by it
 // KNOW ITS LIMIT: three hand-made cards; the type of a real card is gate 347's. A larger text size on a short phone, where the room is under 32
 // and the row gives way, is not driven here.
 const L=require('../lib');const E=require('../engine-extract');

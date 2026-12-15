@@ -118,3 +118,5 @@ L.run(async()=>{
 // SELECTOR-OPENED: deep-progress control=pairs a pass that never reports leaves it absent and TC-R281 reds
 // SELECTOR-OPENED: top-title-box reading=presence where it is absent at kunal761 the line is not under the title and TC-R281 reds
 // SELECTOR-OPENED: rev-head reading=presence at kunal761 its rect must be read before and during the pass, so a missing hook reads null and reds
+// SELECTOR-OPENED: deep-progress reading=presence B6 batch 17: TC-R281/R284 match the line's words (Going deeper: ...) read through this hook
+// SELECTOR-OPENED: rev-depth reading=presence B6 batch 17: read in the More sheet and tapped to open the depth menu; on absence the menu lines read null and are red

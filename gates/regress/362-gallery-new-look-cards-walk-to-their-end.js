@@ -21,6 +21,10 @@
 // run over these seven; several of them walk lists that scroll by design (the Review list, the Puzzles road). Steps that need him (turn the
 // phone sideways, solve a card) are captioned and pinned like any other; what he sees then is his.
 // CONTROL-RECORD: c54ab4ee 2026-12-10 total=85 red=81 scope=trial:3b847e668ab5 how=(run at a25615e2) #555 B2 (job 54), THE SUBJECT REMOVED: 0cc97027's chess.jsx, which has none of the seven cards and no walk seam (Play all walks cards 1-9 from the top) - every caption, screen and order line red; the two PRECONDITION lines, the Play all line and zero errors green. The tree at d56f7dd0 (trial ec96fc3c958e) reads 85 pass, 0 fail in 494 s
+// SELECTOR-OPENED: ask-sheet reading=presence B6 batch 17: step RVX-7's check is this hook present at that step of the card's walk
+// SELECTOR-OPENED: pz-go reading=presence B6 batch 17: step BRD-2's check is this hook present at that step of the card's walk
+// SELECTOR-OPENED: pz-types reading=presence B6 batch 17: step BRD-7's check is this hook present at that step of the card's walk
+// SELECTOR-OPENED: tactics-count-txt reading=presence B6 batch 17: step BRD-5's check reads Motif 1 of 13 through this hook
 const L=require('../lib');const fs=require('fs');const path=require('path');
 const vis=`const vis=(e)=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&getComputedStyle(e).visibility!=='hidden';};`;
 const q=(sel)=>`(()=>{${vis}return [...document.querySelectorAll('${sel}')].some(vis);})()`;

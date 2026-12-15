@@ -837,3 +837,5 @@ L.run(async()=>{
 },'LESSON');
 // SELECTOR-OPENED: lesson-name reading=presence round 4: TC-R152a needs the line on screen naming the lesson
 // SELECTOR-OPENED: lesson-hint-words reading=fallback round 4: the hints-off line also reads the note's words for the hint, not only the hook
+// SELECTOR-OPENED: lesson-count reading=exclusion B6 batch 17: only used to leave the count's words out of the footer text; on absence those words count too, which can only add a red, never hide one
+// SELECTOR-OPENED: lesson-moves-line reading=presence B6 batch 17: TC-LS-046b's precondition needs the moves line read through this hook with its whole line in it
