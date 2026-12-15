@@ -703,31 +703,55 @@ const ENDGAMES=[
     ] },
   { name:"King & Rook Mate", eco:"K+R", side:"w", cat:"♚ Endgames & Theory",
     fen:"8/8/4k3/8/4K3/8/8/R7 w - - 0 1",
-    idea:"King and rook vs king. The most important basic mate to know. The rook can't do it alone, so your king takes away escape squares while the rook delivers.",
-    plans:"Walk your king up to take squares from the enemy king, then check with the rook to pin it against the edge.",
-    line:["Rd1","Kf6","Rd6+","Ke7","Ke5","Kf7","Rd5","Ke7","Kf5","Kf7","Rd7+","Ke8","Ke6","Kf8","Kf6","Kg8","Rd8+","Kh7","Re8","Kh6","Rh8#"],
+    /* batch 17 B4 (jobs/lessons-teach-the-finish-not-the-method-2026-09-24, work item 3; Kunal's B on Desk 194, 1:51am EST Tue 15 Dec 2026:
+       "the mates first"): A STAGE LESSON, the second after the Box Method. Practice is played against a king that picks its own replies
+       (freeFallbackReply in chess.jsx) and each move is judged on the board by the open stage's test (stageVerdict), not matched to the line.
+       The line and notes are the demo and are exactly what the lone king answers if you play them; every box size and "only move" in the
+       notes was measured with the app's own move code. The rook's box is the same box as the queen's: every square the king can walk to. */
+    stages:[
+      { name:"Cut it off", goal:"cut the king off with the rook and shrink its box, bringing your king up to guard the rook, until every square it can reach is on the edge.",
+        rule:"Its box is every square it can walk to. Never let the box grow, and never leave the rook where the king can take it.", keep:["box"], done:"edge" },
+      { name:"Mate on the edge", goal:"checkmate it there.",
+        rule:"Keep it on the edge: every square it can reach must stay on the edge.", keep:["edge"], done:"mate" }
+    ],
+    idea:"King and rook vs king, the most important basic mate to know, taught as the box method. The king's box is every square it can walk to. The rook cuts the king off and shrinks the box one line at a time; your king comes up to guard the rook whenever the rook cannot shrink it safely alone; and on the edge, your king and rook mate together.",
+    plans:"Stage 1: never let the box grow and never leave the rook unguarded. Shrink the box with the rook when it is safe; when it is not, walk your king up. Stage 2: with the king on the edge, keep it there and mate it. Any move that keeps to the stage's rule is accepted, not only the moves shown.",
+    fails:[
+      /* the job's theFailureLineIsPartOfTheLesson: one named failure line from the lesson's own position. 2.Rd6+?? checks from a square
+         the king can take and your king does not guard (it is on e4): 2...Kxd6 and only the two kings are left, a draw. */
+      { name:"The rook left hanging", why:"The rook checked from a square next to the king that your king does not guard, so the king took it. With only the two kings left it is a draw. Before a rook move, make sure the king cannot take it, or that your king guards it.",
+        line:["Ra6+","Kd7","Rd6+","Kxd6"],
+        notes:["The same start: check on the 6th rank cuts the king off. Box: 14 squares.","The king steps back to d7.","Rd6+?? checks, but d6 is next to the king and your king on e4 does not guard it.","The king takes the rook. Only the two kings are left: a draw."] }
+    ],
+    line:["Ra6+","Kd7","Rf6","Ke7","Ke5","Kd7","Re6","Kc7","Rd6","Kb7","Ke6","Kc7","Kd5","Kb7","Rc6","Kb8","Kd6","Kb7","Kd7","Kb8","Rc7","Ka8","Kc6","Kb8","Kb6","Ka8","Rc8#"],
     notes:[
-      "The rook cuts the king off along the d-file: it is held on the e- to h-files.",
-      "The king moves away from your king.",
-      "Check on the 6th rank: the king has to drop back.",
+      "Cut it off: check on the 6th rank. The king is held on the 7th and 8th ranks, and the rook's a-file takes a7 and a8. Box: 14 squares.",
+      "The king steps back inside its box.",
+      "The rook slides to f6: it still holds the 6th rank and now takes the f-file too. Box: 10 squares, a7 to e8.",
       "It attacks the rook.",
-      "Your king defends the rook, and takes e6 and f6 as well.",
+      "Your king guards the rook. No rook move shrinks the box here, so the king comes up. Still 10 squares.",
       "The king steps away.",
-      "A waiting move. The rook still holds the d-file, and now the 5th rank too.",
-      "The king has to move, and it shuffles back.",
-      "Your king walks up beside the king.",
-      "The kings now face each other with one square between them. That is the opposition.",
-      "With the kings in opposition, the rook checks and the king must go to the last rank.",
-      "It attacks the rook again.",
-      "Your king defends it. The box is now the 8th rank alone.",
-      "The king slides along the back rank.",
-      "Follow it, step for step.",
-      "It reaches g8.",
-      "Check on the back rank.",
-      "Its only way out is h7, the corner pocket.",
-      "A quiet move. The rook keeps the back rank, and your king holds g6 and g7.",
-      "Its last free square.",
-      "The rook checks down the h-file. Your king covers g5, g6 and g7: checkmate."
+      "The rook shrinks it from e6, guarded by your king. Box: 8 squares, a7 to d8.",
+      "It steps away from the rook.",
+      "Again, one file over: Rd6, still guarded. Box: 6 squares, a7 to c8.",
+      "Back it goes.",
+      "No rook move can shrink the box safely now, so your king walks up. Still 6 squares.",
+      "The king walks about inside its box.",
+      "Your king steps to d5, where it will guard c6.",
+      "Back to b7.",
+      "Now Rc6 is guarded. Box: 4 squares, a7, a8, b7 and b8.",
+      "To b8.",
+      "Your king follows, still guarding the rook.",
+      "It walks up to the rook, but your king guards it.",
+      "Your king steps to d7, guarding c6 and taking c7 and c8.",
+      "Back to b8.",
+      "The rook drops to c7, guarded by your king. The box is a8 and b8, both on the edge: stage 1 done. Not stalemate.",
+      "Its only move.",
+      "Stage 2, mate on the edge. Your king comes round to c6, still guarding the rook.",
+      "Its only move.",
+      "Your king takes a7 and b7 from b6.",
+      "Its only move.",
+      "The rook checks along the back rank, and your king covers a7 and b7: checkmate."
     ] },
   { name:"Two Bishops Mate", eco:"2B", side:"w", cat:"♚ Endgames & Theory",
     fen:"8/8/4k3/8/3BK3/8/4B3/8 w - - 0 1",
