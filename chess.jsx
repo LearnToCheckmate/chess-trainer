@@ -6217,7 +6217,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
       if(up&&barEl){const sc=root?root.scrollTop:0;const upTop=up.getBoundingClientRect().top+sc;
         const R=Math.floor((bar?bar.getBoundingClientRect().top:(window.innerHeight-(safeB||0)))-upTop-6-8);   /* the same room as av2 above, counted from where the board used to start (the box now starts there) */
         const c3=Math.max(176,Math.min(wmax,R-TT_BELOW.phone));setCap(c3);   /* so the board is the size it was */
-        const want=Math.floor(barEl.getBoundingClientRect().top+sc-2+BOARD_AT-6-upTop);   /* the box, then 6, then the board at the target */
+        const want=Math.floor(BOARD_AT-6-(upTop-sc));   /* the box, then 6, then the board at the target - batch 17 LY19: 226 from the top of the page (the screen's top in the Home Screen app), not from the top bar, which sits under the status bar there */
         const minUp=TT_BELOW.phone-ACT_H-8-10,maxUp=R-c3-6-8-ACT_H;
         setUpH(Math.max(minUp,Math.min(want,maxUp)));setBelowH(0);return;}
       setBelowH(av2-c2-10);};   // at the 176 floor the area gives way, never the tab bar: it keeps status and buttons, and the text box shrinks
@@ -6648,7 +6648,7 @@ function AppMain(){
   const [noteOpen,setNoteOpen]=useState(false);     // #375 (audit A2-02): the whole lesson note when the 75px box cannot hold it
   const [noteOver,setNoteOver]=useState(false);
   const noteInnerRef=useRef(null);
-  const [noteL,setNoteL]=useState(3);   // #554 B4 AUD-L13: the lesson note's lines in a demo (3 is the 75 box); grown only into the moves panel's own slack
+  const [noteL,setNoteL]=useState(3);const [noteSp,setNoteSp]=useState(0);   /* batch 17 LY19: the spacer under the lesson's text box in the Home Screen app */   // #554 B4 AUD-L13: the lesson note's lines in a demo (3 is the 75 box); grown only into the moves panel's own slack
   const [notePW,setNotePW]=useState(null);   // #550 helper lessons (lesson-practice-small-defects (2), the checker's 'the ellipsis eats the 5'): the note scroller's width less its own padding, and its font family, so the one-line prompt can be measured
   const [noteSClamp,setNoteSClamp]=useState(3); // #550 jobs/lesson-practice-small-defects-2026-11-13 (1)(2): lines the practice prompt/confirm line may take, 3 less the hint's (at most 2)
   const introHoldRef=useRef(false); // #315: intro card auto-dismiss (effect lives after state decls)
@@ -7987,7 +7987,13 @@ function AppMain(){
     if(!s||!bd||!s.isConnected||!bd.isConnected){if(boardAt.x!==0||boardAt.k!=='')setBoardAt({k:'',x:0});return;}
     const k=s.getAttribute('data-k')||'';if(s.getAttribute('data-off')==='1'){if(boardAt.k!==k||boardAt.x!==0)setBoardAt({k,x:0});return;}
     const boardAtX=boardAt.k===k?boardAt.x:0;
-    const T=BOARD_AT+(safeFake?0:safeTop);const h=s.getBoundingClientRect().height,bt=bd.getBoundingClientRect().top;
+    /* batch 17 LY19 (jobs/boards-on-a-game-a-lesson-tactics-and-strategy-are-not-at-226-on-his-phone-2026-12-15; his pick: "every board starts 226
+       points from the top of the screen"): THE TARGET IS 226 FROM THE TOP OF THE PAGE, which in the Home Screen app is the top of his screen (the
+       shell paints the status bar's 51 too). It was BOARD_AT + safeTop, so where the app read the real top inset the board sat at 277 from the
+       screen's top (measured in the app emulation: Puzzles, the drill, Play at 277), and where it read 0 (his phone at mount, by his recording)
+       at 226 - one rule, two answers, depending on a measure the app takes once. Now it depends on nothing: 226 from the top, the room above the
+       board gives the inset back. */
+    const T=BOARD_AT;const h=s.getBoundingClientRect().height,bt=bd.getBoundingClientRect().top;
     let spare=1e6;const a=boardAtAbsRef.current;if(a&&a.isConnected){const f=a.getAttribute('data-floor');spare=a.getBoundingClientRect().height-(f!=null?(parseFloat(f)||0):(parseFloat(getComputedStyle(a).minHeight)||0));}   /* below its floor (a board that grew back) the slot gives the difference back */
     {const rt=document.getElementById('root');const ov=rt?rt.scrollHeight-rt.clientHeight:0;if(ov>0.5)spare=Math.min(spare,-ov);}   /* the column overflows (a larger text grew the rows after the room was given): the slot gives the overflow back first, before the fit loop takes it from the board */
     let want=Math.min(h+(T-bt),h+spare);if(h<boardAtX-0.5&&want>boardAtX)want=boardAtX;   /* the slot already gives way (a short column): asking for more cannot move the board */
@@ -8274,7 +8280,15 @@ function AppMain(){
       if(boardPx<(sqBoard0Ref.current||0)-0.5){if(noteL>3)setNoteL(noteL-1);return;}
       const kids=[...pn.children];const pr=pn.getBoundingClientRect();const used=kids.length?Math.max(...kids.map(k=>k.getBoundingClientRect().bottom)):pr.top;
       const S=Math.floor(pr.bottom-used-1)+(noteL-3)*lh;
-      const L=Math.max(3,Math.min(6,3+Math.floor(S/lh)));if(L!==noteL)setNoteL(L);}catch(e){}
+      /* batch 17 LY19: the lesson's rows put its board at 226 from the TOP ROW; in the Home Screen app the top row sits under the status bar (its top
+         51 down), so the board sat at 277 from the screen's top. The box gives back whole lines for that offset and a spacer under it makes up the
+         rest, so the board starts at 226 from the top of the page there too (6 lines at kunal761; with a 51 inset 3 lines and a spacer, read off the board's own top). */
+      const top=document.querySelector('[data-ct="lesson-top"]');const off=top?Math.max(0,Math.round(top.getBoundingClientRect().top-2)):0;
+      const give=off>0?Math.ceil(off/lh):0;const cap=Math.max(3,6-give);
+      const L=Math.max(3,Math.min(cap,3+Math.floor(S/lh)));if(L!==noteL)setNoteL(L);
+      /* the spacer is read off the board itself once the box has its lines: whatever is still between the board's top and 226 */
+      let sp=0;if(off>0){const bd=boardRef.current;sp=noteSp;if(bd&&L===noteL)sp=Math.max(0,Math.round((noteSp+BOARD_AT-bd.getBoundingClientRect().top)*2)/2);}
+      if(Math.abs(sp-noteSp)>=0.5)setNoteSp(sp);}catch(e){}
   });
   /* #550 answer a21 (Kunal on the Desk, B10-Q21: "Option B: the move list under the board"; jobs/a-streamlined-board-view-like-chesscoms-2026-11-11,
      mockup claude/agents/shots/550-65-mock-B-375x761.png): THE STREAMLINED REVIEW on a phone - a header (back, Game Review, more), the eval
@@ -13091,7 +13105,7 @@ function AppMain(){
      explanation (this note box, moved from above the board), then the icon row at the foot and "Lesson N of M" under it. The note box is the
      same element in both places (75 tall, three lines), so gate 11's TC-LS-058 note count is measured in the box that is drawn. */
   useEffect(()=>{setFinGone(false);},[openIdx,learnPhase,openStep]);   /* #555 AUD-L12: a closed finish card comes back on the next Complete! */
-  const _lessonNote=(mode==='learn'&&openIdx!==null&&LIB[openIdx])?(<div data-ct="lesson-note" onClick={()=>{if(noteOver)setNoteOpen(true);}} style={{margin:lessonShort?'2px 0 0':'3px auto 0',flexShrink:0,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12 /* #550 cg6 FMT-A-09: one card radius, 12 */,padding:'7px 11px',height:noteL>3?('calc(75px + '+((noteL-3)*1.32).toFixed(2)+'em)'):75 /* #554 B4 AUD-L13: grown by whole lines into the panel's slack, see the noteL effect */,boxSizing:'border-box',overflow:'hidden',fontSize:14.5,lineHeight:1.32,textAlign:'left',color:'rgba(255,255,255,.88)',position:'relative',cursor:noteOver?'pointer':'default'}}><div ref={noteInnerRef} className="scroll" style={{height:(noteL*1.32).toFixed(2)+'em' /* #550 jobs/lesson-practice-hint-words-sit-below-the-note-box-edge-2026-11-13: exactly three 1.32 lines (57.4 of the 59 inside), so a fourth line is never painted as a strip at the edge; the 'more' chip says there is more */,overflowY:'auto',overflowX:'hidden',WebkitOverflowScrolling:'touch',paddingRight:noteOver?74:0}}>
+  const _lessonNote=(mode==='learn'&&openIdx!==null&&LIB[openIdx])?(<div data-ct="lesson-note" onClick={()=>{if(noteOver)setNoteOpen(true);}} style={{margin:lessonShort?('2px 0 '+(noteSp||0)+'px'):('3px auto '+(noteSp||0)+'px'),flexShrink:0,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12 /* #550 cg6 FMT-A-09: one card radius, 12 */,padding:'7px 11px',height:noteL>3?('calc(75px + '+((noteL-3)*1.32).toFixed(2)+'em)'):75 /* #554 B4 AUD-L13: grown by whole lines into the panel's slack, see the noteL effect */,boxSizing:'border-box',overflow:'hidden',fontSize:14.5,lineHeight:1.32,textAlign:'left',color:'rgba(255,255,255,.88)',position:'relative',cursor:noteOver?'pointer':'default'}}><div ref={noteInnerRef} className="scroll" style={{height:(noteL*1.32).toFixed(2)+'em' /* #550 jobs/lesson-practice-hint-words-sit-below-the-note-box-edge-2026-11-13: exactly three 1.32 lines (57.4 of the 59 inside), so a fourth line is never painted as a strip at the edge; the 'more' chip says there is more */,overflowY:'auto',overflowX:'hidden',WebkitOverflowScrolling:'touch',paddingRight:noteOver?74:0}}>
             {learnPhase==='demo'
               ? (demoPly===0?<span style={{color:'var(--ac2)'}}><span style={{display:'inline-block',verticalAlign:'-3px',marginRight:4}}><PlayCircle size={16}/></span>Press Play to watch</span>:<span><span style={{fontWeight:700,color:'#f0b429'}}>{Math.ceil(demoPly/2)}{demoPly%2===1?'.':'…'} {sanTx(learnLine[demoPly-1])}</span>{curNote?<span>: {sanTx(curNote)}</span>:null}</span>)
               : <>{lessonHintTxt?<span data-ct="lesson-hint-words" data-clamp={noteSClamp===0?3:2} style={{display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:noteSClamp===0?3:2,overflow:'hidden',color:'rgba(255,255,255,.92)',fontWeight:600}}>{sanTx(lessonHintTxt)}</span>:null/* #550 HEX-T-13: the hint in words. jobs/lesson-practice-hint-words-sit-below-the-note-box-edge-2026-11-13: it FOLLOWED the last move's note ('\u2713 e4, correct: ...' runs two lines), so at kunal761 the hint started below the box edge (lines at 71-87 and 90-106 against a box ending at 72) and the player saw '\u00b7 4 of 5 \ud83d\udca1' and a 'more' chip. The hint is what the player needs now, so it comes FIRST, on its own line; the note of the move just played follows and the 'more' chip opens it */}<span data-ct="lesson-prompt" data-clamp={noteSClamp} style={{display:noteSClamp===0?'none':'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:noteSClamp,overflow:'hidden',fontWeight:600,color:openMsg.startsWith('✗')?'#ffb86b':(openMsg.startsWith('🎉')?'var(--ac2)' /* #554 item 119: var(--ac) read 3.81:1 on the lesson card */:'var(--ac2)')}}>{(()=>{const _cnt=((p=>(p&&!/^\u{1F389}/u.test(openMsg||''))?(p.m?(' · '+p.n+' of '+p.m):(' · move '+p.n)):'')(freeSt.on?{n:freeSt.moves+1,m:0}/* #549 item (85): a free run has no fixed length to count against */:lessonMovePos(LIB[openIdx],learnLine,openStep)));if(openMsg)return sanTx((/^✓/.test(openMsg)&&/^ · \d+ of \d+$/.test(_cnt))?(_cnt.slice(3)+' · '+openMsg):(openMsg+_cnt)); /* #553 B3, his pick A on Desk card 83 (run-answers orchestrator-B14-Q10-2026-11-24): a right move's confirm line STARTS with the count ('4 of 5 · ✓ Nf3, correct: ...') so the count always shows on his phone, where the note behind it may be clamped; the prompt, a miss and a free run's 'move N' keep the count where it was */const _full='Your move ('+(LIB[openIdx].side==='w'?'White':'Black')+')'+_cnt;

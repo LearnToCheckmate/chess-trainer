@@ -36,7 +36,17 @@ const LY=require('../drive/layout');
 // state imports and analyses the Opera Game in its own launch; this gate reads the screens' layout, not the analysis, so it takes drive/review's
 // shared analysis (the app's own cache path, the one a player takes on reopening a game). Every state and every assertion is unchanged.
 R.shareAnalysis();
-const GEOS=(process.env.CT_G990_GEOS||'kunal761,390,se').split(',');
+const GEOS=(process.env.CT_G990_GEOS||'kunal761,app,390,se').split(',');
+/* batch 17 LY19 (jobs/boards-on-a-game-a-lesson-tactics-and-strategy-are-not-at-226-on-his-phone-2026-12-15): 'app' is HIS PHONE FROM THE HOME SCREEN
+   ICON, L.HOME_SCREEN_APP - a 761 layout viewport on the 375x812 screen, the 812 shell and the real insets 51 above and 31 below (env(), not ct_safe).
+   The board's top is read in page coordinates there, which in that shell are the screen's: 226 from the top of his screen. Where a screen does not
+   reach 226 there yet (APP_OPEN), the gate says so in a NOTE with the measured top and credits nothing for it - a missing reading is reported,
+   never passed. */
+const APP_OPEN={'review':'Review\'s rows (323 with the header row) and a 375 board do not fit the 730 the insets leave, so revFit drops the header and the board sits under the top bar - an open choice (LY19 report)',
+  'review-analysis':'as Review',
+  'drill-analysis':'as Review',
+  'play':'the moves box stops at its floor (PLAY_ROWS_MOVES-10 = 55) 8 short of 226 with the eval bar above the board - an open choice (LY19 report)'};
+const LAUNCH=(geo,name)=>geo==='app'?L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name,store:Object.assign({},L.HOME_SCREEN_APP.store,{ct_pool:'3'})}))):L.launch({geo,name,store:{ct_pool:'3'}});
 const ONLY=(process.env.CT_G990_ONLY||'').split(',').filter(Boolean);
 const TARGET=226;
 // [screen, how to reach it, its marker part, the part that must sit above the board's top bar (or right under the board), the foot row]
@@ -62,14 +72,15 @@ const tops={};
 L.run(async()=>{
   for(const geo of GEOS){const tall=geo!=='se';
     for(const [nm,go,marker,foot] of SCREENS){if(ONLY.length&&!ONLY.includes(nm))continue;const T=geo+' '+nm+': ';
-      const b=await L.launch({geo,name:'g990-'+geo+'-'+nm,store:{ct_pool:'3'}});let err=null,m=null;
+      const b=await LAUNCH(geo,'g990-'+geo+'-'+nm);let err=null,m=null;
       try{await go(b);await b.settle(1400);m=await b.page.evaluate(READ);}catch(e){err=String(e).slice(0,160);}
       const ok=!err&&!!m&&!!m.board&&!!m.parts[marker];
       L.say(ok,T+'TC-R555bh-a PRECONDITION the screen was reached with its board and its '+marker+(err?' ('+err+')':''),m&&{board:m.board,marker:m.parts[marker]});
       if(!ok){await b.browser.close();continue;}
       const bd=m.board;tops[geo+' '+nm]=bd.t;
       L.say(Math.abs(bd.w-m.vw)<=0.5&&Math.abs(bd.x)<=0.5,T+'TC-R555bh-b the board is the full width: '+bd.w+' of '+m.vw+' at x '+bd.x,bd);
-      if(tall)L.say(Math.abs(bd.t-TARGET)<=1,T+'TC-R555bh-c the board\'s top is '+bd.t+' (226 within 1)',bd);
+      if(geo==='app'&&APP_OPEN[nm]){delete tops[geo+' '+nm];L.note(T+'TC-R555bh-c NOT ASSERTED in the Home Screen app: the board\'s top is '+bd.t+' of 226 - '+APP_OPEN[nm]);await b.browser.close();continue;}
+      if(tall)L.say(Math.abs(bd.t-TARGET)<=1,T+'TC-R555bh-c the board\'s top is '+bd.t+' (226 within 1)'+(geo==='app'?' from the top of the 812 screen, in the Home Screen app (LY19)':''),bd);
       else{const f=m.parts[foot];
         L.say(bd.t<=TARGET+1&&!!f&&f.b<=m.vh+0.5,T+'TC-R555bh-d short screen: the top '+bd.t+' is at or above 226 and the foot row ('+foot+') ends at '+(f&&f.b)+' on the '+m.vh+' screen',{board:bd,foot:f});}
       if(tall){const p=m.parts;
@@ -81,7 +92,8 @@ L.run(async()=>{
       L.say(b.errs.length===0,T+'TC-R555bh zero app errors',b.errs.slice(0,3));
       await b.browser.close();}
     if(tall&&!ONLY.length){const ts=Object.keys(tops).filter(k=>k.startsWith(geo+' ')).map(k=>tops[k]);
-      L.say(ts.length===SCREENS.length&&Math.max(...ts)-Math.min(...ts)<=1,geo+': TC-R555bh-e every screen\'s board starts at one height: '+ts.length+' of '+SCREENS.length+' screens read, tops '+ts.join(', '),tops);}
+      const want=SCREENS.filter(([nm])=>!(geo==='app'&&APP_OPEN[nm])).length;
+      L.say(ts.length===want&&Math.max(...ts)-Math.min(...ts)<=1,geo+': TC-R555bh-e every screen\'s board starts at one height: '+ts.length+' of '+want+' screens read, tops '+ts.join(', '),tops);}
   }
   // ── q19 and q21 [#555 B2]: read at the two tall phones, where the room above the board is given
   const RQ=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&getComputedStyle(d).visibility!=='hidden').sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
@@ -91,7 +103,7 @@ L.run(async()=>{
     const tx=document.querySelector('[data-ct="rev-why-txt"]');const cs=tx&&getComputedStyle(tx);
     return {vw:innerWidth,vh:innerHeight,board:R(g),slot:R(slot),head:q('rev-head'),strip:q('strip-row'),box:q('rev-engline-top'),lab:q('rev-engline-label'),eng:q('rev-engline'),labIn:inSlot('rev-engline-label'),engIn:inSlot('rev-engline'),
       engN:document.querySelectorAll('[data-ct="rev-engline"]').length,txt:R(tx),txtVis:!!tx&&cs.visibility!=='hidden'&&cs.display!=='none',graph:q('eval-graph')};};
-  const QGEOS=GEOS.filter(g=>g!=='se');
+  const QGEOS=GEOS.filter(g=>g!=='se'&&g!=='app');   /* LY19: Review's analysis is open in the app (APP_OPEN) */
   if(!ONLY.length||ONLY.includes('q19'))for(const geo of QGEOS)for(const [nm,go] of [['review-analysis',async b=>{await R.states['analysis'](b);}],['drill-analysis',async b=>{await b.open();await LY.drivers.own.states['drill-analysis'](b);}]]){
     const T=geo+' '+nm+': ';const b=await L.launch({geo,name:'g990q19-'+geo+'-'+nm,store:{ct_pool:'3'}});let m=null,err=null;
     try{await go(b);await b.settle(2500);m=await b.page.evaluate(RQ);}catch(e){err=String(e).slice(0,160);}
