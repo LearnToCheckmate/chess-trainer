@@ -15,6 +15,8 @@
 // code; the key rows are checked against the GRADE each row prints (the six key grades and no others), and against the domain: the Opera Game
 // has 33 plies. A note is checked against the sentence the Review shows under that move when the board is on it (rev-why-txt).
 // ASSERT PRESENCE BEFORE ABSENCE: the two phone lines first assert the sideways / upright Review was reached.
+// CONTROL-RECORD: 37ab30cb 2026-12-14 total=52 red=36 scope=trial:292011995a53 how=LY4 (batch 17, B6), THE SUBJECT REMOVED: today's app.js (c8688f8c's tree before DSK-07, no move list) - every TC-369a..f line red at 1920x1080, 1440x900 and 1280x600, and TC-369g's in-list line; the page-scroll line and the phone absence lines (TC-369h) green there by design; the DSK-07 tree 55/0 on trial d79b4e7ea101
+// CONTROL-RECORD: 37ab30cb 2026-12-14 total=55 red=1 scope=trial:d5f66834e04b how=LY4: the DSK-07 tree with the 600-tall condition removed (_dskRevList=wide), so the list also draws on a phone turned sideways - TC-369h red at 761x375 alone
 const L=require('../lib');const R=require('../drive/review');
 const G=(w,h)=>({w,h,safe:'',label:w+'x'+h});
 const KEY=['Brilliant','Great','Miss','Inaccuracy','Mistake','Blunder'];
