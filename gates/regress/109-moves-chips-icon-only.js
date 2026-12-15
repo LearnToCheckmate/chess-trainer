@@ -20,9 +20,13 @@
 //  (d) TC-R189d at kunal761: the foot row's Analyze this line is icon-only (an svg, no text, aria-label 'Analyze this line') in a
 //      tap box at least 44x44.
 //  (e) TC-R189e at 320x568: the ⋯ sheet holds Analyze this line and Copy moves as rows at least 44 tall.
+//  (f) TC-R189f [batch 17 B4, LS4; the folded jobs/copy-chip-is-a-live-control-that-does-nothing-with-no-moves-2026-09-29]: at kunal761
+//      and 320x568, at lesson practice move 0 the lesson's ⋯ sheet holds Copy moves (presence first) and it is DISABLED - copyMoves returns
+//      at once on an empty history, so a live control there would do nothing; after the first move (1.e4) the same row is enabled.
 // CONTROL-RECORD: 139f155 2026-11-11 total=11 red=4 scope=trial:455ff0ea4f3f how=#550 answer a6: the tree before the icon chips (worded 'Analyze' / 'Copy' pills, 61.4 and 46 wide, no aria-label) - TC-R189a and TC-R189b red at kunal761 and se; the DENOMINATORS, TC-R189c and the font pin green. On t52 (28378590a526) 11 of 11 green
 // CONTROL-RECORD: bf82b579 2026-12-01 total=17 red=2 scope=trial:dbceec659901 how=#554 item 116 fallout re-key (seat B5): the tree before item 116 (29daa8c2's chess.jsx) - TC-R189d and TC-R189e DENOMINATORS red (no foot-row Analyze, no ⋯ sheet rows); the sideways TC-R189a..c green there (that row did not change). And bf82b579's own bundle (trial fd7c9b9c37ae, before this commit's 44 floor on the sheet rows): TC-R189e red, Analyze and Copy 39 tall. This commit's tree: 17/0 (trial 998e9bf8c163)
 // CONTROL-RECORD: 5f4cbe38 2026-12-03 total=17 red=1 scope=trial:95e62b86eedd how=#554 B3, TC-R189e re-keyed to bring each sheet row by the sheet's own scroller: f4cfdbf8 with the lesson More sheet overflowY auto -> hidden (no finger can scroll it) - se TC-R189e DENOMINATOR red (Copy moves stays below the screen), every other line green; on f4cfdbf8 (47c224e35e5c) 17/0
+// CONTROL-RECORD: 35a624e1 2026-12-14 total=25 red=2 scope=trial:74245111fa42 how=batch 17 B4 LS4: the current tree with lesson-sheet-copy's disabled removed (a live Copy moves row at move 0) - TC-R189f 'at practice move 0 Copy moves is disabled' red at kunal761 and se; its denominator and the after-1.e4 line green; the real tree (312e26cb4348) 25/0
 const L=require('../lib');const D=require('../drive/lesson');
 const bring=(b,ct)=>b.page.evaluate(async(ct)=>{const e=document.querySelector('[data-ct="'+ct+'"]');if(!e)return false;
   for(let a=e.parentElement;a&&a!==document.documentElement;a=a.parentElement){const s=getComputedStyle(a);
@@ -74,4 +78,14 @@ L.run(async()=>{
     if(an&&cp)L.say(an.h>=44&&cp.h>=44&&/Analyze/.test(an.txt+an.aria)&&/Copy/.test(cp.txt+cp.aria),geo+': TC-R189e each is a row at least 44 tall (Analyze '+an.h+', Copy '+cp.h+') that names itself',m);
     L.say(b.errs.length===0,geo+': zero app errors',b.errs.slice(0,3));
     await b.close(); }
+  for(const geo of ['kunal761','se']){const b=await L.launch(L.geoOpts({geo,name:'chips-m0-'+geo}));await b.open();
+    const more=async()=>{await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='More for this lesson');if(e)e.click();});await b.settle(500);
+      return b.page.evaluate(()=>{const e=document.querySelector('[data-ct="lesson-sheet-copy"]');if(!e)return null;const r=e.getBoundingClientRect();return {dis:e.disabled,h:Math.round(r.height),aria:e.getAttribute('aria-label')};});};
+    let ok=true,c0=null,c1=null;try{await D.states['practice-m0'](b);await b.settle(600);c0=await more();
+      await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='More for this lesson');if(e)e.click();});await b.settle(400);
+      await b.move('e2','e4',1200);c1=await more();}catch(e){ok=false;L.note(geo+' TC-R189f drive: '+String(e).slice(0,140));}
+    L.say(ok&&!!c0&&/Copy moves/.test(c0.aria||''),geo+': TC-R189f DENOMINATOR at practice move 0 the lesson\'s ⋯ sheet holds Copy moves',c0);
+    L.say(!!c0&&c0.dis===true,geo+': TC-R189f at practice move 0 (no moves yet) Copy moves is disabled, not a live control that does nothing ('+(c0&&('disabled '+c0.dis))+')',c0);
+    L.say(!!c1&&c1.dis===false,geo+': TC-R189f after 1.e4 the same row is enabled ('+(c1&&('disabled '+c1.dis))+')',c1);
+    L.say(b.errs.length===0,geo+': TC-R189f zero app errors',b.errs.slice(0,3));await b.close();}
 },'109-moves-chips-icon-only');
