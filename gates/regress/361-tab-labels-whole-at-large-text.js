@@ -18,6 +18,7 @@
 //  TC-R555tl3 at every S each label is whole - its text not wider than its box (no ellipsis) - and inside its tab.
 //  TC-R555tl4 at S 1 the labels are drawn at 12, unzoomed: normal text unchanged.
 // CONTROL-RECORD: c54ab4ee 2026-12-10 total=13 red=4 scope=trial:3b847e668ab5 how=(run at b8774e6c) #555 B2, the tree before (0cc97027's chess.jsx): the labels grow to 21 and 24 and Discover, Puzzles and Review are cut (90/72 at x1.75) - TC-R555tl2 and tl3 red at x1.75 and x2; x1 green. The tree at b8774e6c (trial 9862c64800d8) reads 13 pass, 0 fail
+// CONTROL-RECORD: 2a525346 2026-12-15 total=25 red=3 scope=trial:292011995a53 how=batch 17 LY5 part 2, THE SUBJECT REMOVED: the #556 bundle before the change (app.js) - at 320x568 x1.25 TC-R555tl5 red (every label 15, unzoomed) and TC-R555tl3 red (Discover 65 in 61); at x2 TC-R555tl3 red (Discover 103 in 92); every kunal761 line green. Trial fc4f9c42e11b: 25 pass, 0 fail
 const L=require('../lib');const TS=require('../drive/textscale');
 const READ=()=>{const bar=document.querySelector('[data-ct="tabbar"]');if(!bar)return null;
   const t=document.createElement('span');t.style.cssText='font-size:20px';t.style.zoom='0.5';document.body.appendChild(t);const zr=Math.abs(parseFloat(getComputedStyle(t).fontSize)-10)<0.5;t.remove();
