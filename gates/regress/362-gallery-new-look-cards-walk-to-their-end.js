@@ -33,6 +33,7 @@ const board=`(()=>[...document.querySelectorAll('div')].some(d=>/repeat\\(8,/.te
 const noTabs=`(()=>{${vis}return ![...document.querySelectorAll('[data-ct="tabbar"]')].some(vis);})()`;
 const and=(...a)=>`(${a.join('&&')})`;
 const NOLIST=process.env.CT_362_NOLIST==='1';   /* QA35, see below */
+const REVIEWED=process.env.CT_362_REVIEWED==='1';   /* QA36, see below */
 const CARDS_ALL=[
  {id:'BRD',steps:[
   {id:'BRD-1',w:/^Puzzles: the board at the one height, full width, no tab bar/,chk:and(board,noTabs,q('[data-ct="pz-count"]'))},
@@ -90,7 +91,7 @@ const CARDS_ALL=[
   {id:'LNG-2',w:/^Keep recording past move 68 of 103 until the summary shows\. End of card$/,end:true},
  ]},
 ];
-const CARDS=NOLIST?CARDS_ALL.filter(c=>c.id==='KEV'||c.id==='LNG'):CARDS_ALL;
+const CARDS=NOLIST?CARDS_ALL.filter(c=>c.id==='KEV'||c.id==='LNG'):(REVIEWED?CARDS_ALL.filter(c=>c.id==='RVX').map(c=>({id:c.id,steps:c.steps.map(st=>st.id==='RVX-1'?Object.assign({},st,{chk:q('[data-ct="ana-progress"]')}):st)})):CARDS_ALL);   /* QA36: on his phone RVX-1 is read by the waiting line's own hook (the old read, 'analy|engine|Loading' in the page text, is also satisfied by a finished review's screen) */
 // gate 250's drill seed: black king e8, a white queen on rank 2, the answer is the queen up its file
 const SEED=['a','b','c'].map((f,i)=>{const fi='abcdefgh'.indexOf(f);const r2=(fi>0?String(fi):'')+'Q'+(7-fi>0?String(7-fi):'');return {fen:'4k3/8/8/8/8/8/'+r2+'/4K3 w - - 0 1',uci:f+'2'+f+'7'};});
 const rows=(label)=>SEED.map((s,i)=>({fen:s.fen,uci:s.uci,label,played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the king (card '+(i+1)+')',hint:'look up the file (card '+(i+1)+')',wc:label==='Blunder'?{g:'Blunder',drop:25}:undefined}));
@@ -100,7 +101,9 @@ const LNGP=fs.readFileSync(path.join(__dirname,'..','fixtures','kunal','kunal-40
 const game=(p,date)=>({src:'cc',acct:'alpha',white:hdr(p,'White'),black:hdr(p,'Black'),wr:'win',tc:'blitz',date,pgn:p});
 const GAMES=[KEVP&&game(KEVP,1758494831000),LNGP&&game(LNGP,1757139490000)].filter(Boolean);
 /* QA35 (jobs/gallery-cards-kev-and-lng-never-open-their-games-on-his-phone-2026-12-15): CT_362_NOLIST=1 is HIS PHONE - a loaded list that holds neither KEV nor LNG (his goes back to Nov 14; the games are 21 and 5 Sep). The walk then starts at card 15 and walks KEV and LNG only, and each must open its own game. */
-const STORE={ct_pool:'3',ct_walkfrom:NOLIST?'14':'9',ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0',
+/* QA36 (jobs/gallery-analysis-wait-steps-skip-on-his-phone-2026-12-15): CT_362_REVIEWED=1 is HIS PHONE the other way round - the Opera Game is already reviewed there (gates/fixtures/opera-review-cache.json is a real review of it, ct_evalcache as the app wrote it). The walk runs card 11, RVX, alone: RVX-1 must still show the waiting line, and when Play all is done his stored review is back, unchanged, and nothing is left aside. */
+const OPCACHE=REVIEWED?JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','opera-review-cache.json'),'utf8')):null;
+const STORE={ct_pool:'3',ct_walkfrom:NOLIST?'14':(REVIEWED?'10':'9'),...(REVIEWED?{ct_walkn:'1',ct_evalcache:OPCACHE.ct_evalcache,ct_anapart:OPCACHE.ct_anapart}:{}),ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0',
   ct_ccuser:'',ct_liuser:'',ct_accts:NOLIST?[]:['cc:alpha'],ct_acctgames:NOLIST?{}:{'cc:alpha':GAMES}};
 const CAP=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rec-cap"]');if(!e)return null;const d=e.querySelectorAll(':scope > div');
   const head=d.length>=2?(d[d.length-2].innerText||''):'';const body=d.length>=1?(d[d.length-1].innerText||''):'';return {head:head.replace(/\s+/g,' ').trim(),body:body.replace(/\s+/g,' ').trim()};});
@@ -123,7 +126,8 @@ L.run(async()=>{
       if(st&&st.chk){const v=await b.page.evaluate(st.chk).catch(()=>false);const r=res[sid]||(res[sid]={any:false,last:false,n:0});r.n++;if(v)r.any=true;r.last=!!v;}}
     await b.settle(250);
   }
-  if(NOLIST)L.say(!!firstHead&&/\u00b7\s1\/2\s\u00b7\sKEV/.test(firstHead),T+'TC-GL-030 (his phone: no games in the loaded list) the walk starts at card 15, KEV, as the first of two ("'+firstHead+'")');
+  if(REVIEWED)L.say(!!firstHead&&/\u00b7\s1\/1\s\u00b7\sRVX/.test(firstHead),T+'TC-GL-030 (his phone: the Opera Game already reviewed) the walk is card 11, RVX, alone ("'+firstHead+'")');
+  else if(NOLIST)L.say(!!firstHead&&/\u00b7\s1\/2\s\u00b7\sKEV/.test(firstHead),T+'TC-GL-030 (his phone: no games in the loaded list) the walk starts at card 15, KEV, as the first of two ("'+firstHead+'")');
   else L.say(!!firstHead&&/\u00b7\s1\/7\s\u00b7\sBRD/.test(firstHead),T+'TC-GL-030 the walk starts at card 10, BRD, as the first of seven ("'+firstHead+'")');
   for(const C of CARDS){const tag=T+C.id+': ';
     const ids=seen.filter(s=>s.id.split('-')[0]===C.id).map(s=>s.id);const want=C.steps.map(s=>s.id);
@@ -134,6 +138,11 @@ L.run(async()=>{
   }
   const order=[...new Set(seen.map(s=>s.id.split('-')[0]))];
   L.say(done&&JSON.stringify(order)===JSON.stringify(CARDS.map(c=>c.id)),T+'TC-GL-033 Play all reaches RECORDING COMPLETE having walked the seven cards in order ('+order.join(',')+'; '+Math.round((Date.now()-t0)/1000)+' s)',{done,order});
+  if(REVIEWED){const ls=await b.page.evaluate(()=>({ec:localStorage.getItem('ct_evalcache'),ap:localStorage.getItem('ct_anapart'),aside:localStorage.getItem('ct_galaside')}));
+    const got=JSON.parse(ls.ec||'{}');const same=Object.keys(OPCACHE.ct_evalcache).length>0&&Object.keys(OPCACHE.ct_evalcache).every(k=>JSON.stringify(got[k])===JSON.stringify(OPCACHE.ct_evalcache[k]));
+    L.say(Object.keys(OPCACHE.ct_evalcache).length>0,T+'TC-GL-035 PRECONDITION the seeded store holds a review of the game ('+Object.keys(OPCACHE.ct_evalcache).length+' entry)');
+    L.say(same,T+'TC-GL-035 when Play all is done his stored review of the game is back exactly as it was ('+Object.keys(got).length+' in the cache)');
+    L.say(ls.aside===null,T+'TC-GL-035 nothing is left aside ('+(ls.aside===null?'ct_galaside absent':'ct_galaside present')+')');}
   L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,T+'TC-GL-034 zero app errors across the walk',b.errs.slice(0,3));
   await b.close();
 },'362-gallery-new-look-cards-walk-to-their-end');
