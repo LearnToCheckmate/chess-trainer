@@ -31,7 +31,7 @@ L.note('chess.jsx read through engine-extract: md5 '+E.SOURCE_MD5);
 {const T=E.MISTAKE_TYPES||[],Q=E.MISTAKE_TYPE_CAP||{};const sum=T.reduce((a,t)=>a+(Q[t]||0),0);
   L.say(T.length===9&&T.every(t=>Q[t]>=1),'TC-R555ty1 DENOMINATOR the nine types each have a number: '+T.map(t=>t+' '+Q[t]).join(', '),Q);
   L.say(sum===E.MISTAKES_CAP&&E.MISTAKES_CAP===300,'TC-R555ty1 the numbers add up to the list\'s 300 ('+sum+' of '+E.MISTAKES_CAP+')');
-  const mk=(t,i,p)=>Object.assign({fen:'p'+i,uci:'a1a2',ts:i},t?{type:t,typeV:1}:{},p?{practisedAt:1}:{});
+  const mk=(t,i,p)=>Object.assign({fen:'p'+i,uci:'a1a2',ts:i},t?{type:t,typeV:E.MISTAKE_TYPES_V}:{},p?{practisedAt:1}:{});   /* DR1 (batch 17): typed by the shipped version (2 since the 'defense' key); a version-1 card is re-keyed on load before any cap reads it */
   const q=Q.material||100;
   // newest first: index 0 is the newest. q+30 material, every 5th practised; 6 fork; 4 untyped
   const L1=[];for(let i=0;i<q+30;i++)L1.push(mk('material',i,i%5===2));for(let i=0;i<6;i++)L1.push(mk('fork',500+i));for(let i=0;i<4;i++)L1.push(mk(null,600+i));
