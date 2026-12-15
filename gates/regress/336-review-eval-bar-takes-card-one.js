@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: 375x679 (kunal), his phone (kunal761) and 320x568 (se): the eval bar against card 1's score at the short, the tall and the narrow phone.
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so the app runs its pooled Stockfish path; the assertions compare two numbers the screen prints and do not depend on which engine produced them.
 // gates/regress/336-review-eval-bar-takes-card-one.js - THE REVIEW'S EVAL BAR SHOWS CARD 1'S SCORE AT THE POSITION ON SCREEN. TC-R555eb-a..c.
 //

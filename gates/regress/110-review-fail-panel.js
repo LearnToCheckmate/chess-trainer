@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: its assertions read the app's engine-failure handling and the panel's words and buttons, which the screen size does not change, so his phone (kunal761, 375x761, R19) is the one geometry; the layout at other widths is the sweep gates' (26, 35, 177/178).
 // gates/regress/110-review-fail-panel.js - A REVIEW WHOSE ENGINE STOPS ANSWERING SAYS SO, WITH TRY AGAIN AND BACK TO GAMES. TC-R190a..d, US-R123.
 //
 // WHY [#550, answer a32 of directOpening_2026_11_11_batch10; Kunal 2026-11-11, "a short message with Try again and Back to games when a

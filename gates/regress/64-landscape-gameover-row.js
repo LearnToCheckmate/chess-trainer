@@ -1,4 +1,5 @@
 // gates/regress/64-landscape-gameover-row.js
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: 375x730 upright and five sideways phones (730x375, 844x390, 667x375, 568x320, 480x320): it is about the landscape game-over row, so it sweeps sideways sizes.
 // US-PL-13 / TC-PL-035. #438, from
 // jobs/landscape-game-over-keeps-the-live-row-and-the-rail-clips-half-of-it-2026-09-30, which #437's TWO
 // antagonists found independently from different doors and #437 handed over on the pen.

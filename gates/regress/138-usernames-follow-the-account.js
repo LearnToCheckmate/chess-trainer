@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: its assertions read the app's account sync of usernames and games, which the screen size does not change, so his phone (kunal761, 375x761, R19) is the one geometry; the layout at other widths is the sweep gates' (26, 35, 177/178).
 // gates/regress/138-usernames-follow-the-account.js - HIS USERNAMES FOLLOW HIS ACCOUNT, AND HIS GAMES ARRIVE ON A NEW DEVICE. US-R146 / TC-R214a..d.
 //
 // WHY [#550, run-answers build__1794388896663-hold-landing, his report (a), Kunal 12 Nov on his computer, live #549: "I'm signed in. Why is

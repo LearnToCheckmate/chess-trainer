@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: his phone (kunal761) plus the window sizes its own list builds with L.geoKey (it is about EVERY window width, so it sweeps widths rather than the named phones).
 // gates/regress/141-home-one-column-every-width.js - HOME IS ONE CENTRED COLUMN AT EVERY WINDOW SIZE, FITTED TO THE HEIGHT. US-R149 / TC-R217a..d.
 //
 // WHY [#550, run-answers build__1794388896663-hold-landing, THREE MORE CHECKS (1); docs/desktop-check-2026-11-12 DSK-01 (P1) and DSK-02;

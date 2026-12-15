@@ -1,4 +1,5 @@
 // regress/24-opponent-handshake.js  THE OPPONENT'S MOVE SEARCH MUST HANDSHAKE BEFORE IT POSTS.
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: 375x730 (kunal730, the column it was written at, kept since R19): what it asserts is the engine worker's handshake before a search is posted, which the screen size does not change.
 //
 // #396, Kunal's decision of 2026-09-15: "fix the cause, and add the gate that can see it", chosen over three
 // alternatives including doing nothing, explicitly so this project stops building a third fallback for the

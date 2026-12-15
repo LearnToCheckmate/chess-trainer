@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: the shorter-phone column (kunal, 375x679) and his phone (kunal761): its assertions read the app's engine work bound on a long review, which the screen size does not change; it was written there and kept.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62]: the one launch in this file passes ct_pool '3', the pool path.
 // gates/regress/294-a-long-endgame-review-is-bounded-by-its-work.js - HIS LONG ENDGAME GAME IS REVIEWED WITH A BOUNDED AMOUNT OF ENGINE
 // WORK. US-R257 / TC-R535a..d.

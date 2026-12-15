@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: sideways only (761x375 his phone turned, 730x375 the superseded column) plus kunal761 for the upright reference: what it asserts is the sideways Play layout, which exists only in landscape.
 // gates/regress/113-landscape-play-option-a.js - SIDEWAYS PLAY: THE BOARD FILLS THE HEIGHT, EVERYTHING ELSE ON THE RIGHT. TC-PL-071a..d, US-PL-27.
 //
 // WHY [#550, answer a23 of directOpening_2026_11_11_batch10; Kunal on the Desk, B10-Q23: "Option A: the board on the left, everything else

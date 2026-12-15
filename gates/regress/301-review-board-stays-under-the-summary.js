@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: his phone (kunal761) and two tablet sizes (1180x820, 1366x1024): the review summary must cover the board on the phone and on the wide layouts where they sit side by side.
 // gates/regress/301-review-board-stays-under-the-summary.js - NOTHING OF THE REVIEW BOARD SHOWS THROUGH THE GAME REVIEW SUMMARY. TC-R542a..d.
 //
 // WHY [#554; jobs/the-review-board-draws-with-no-squares-and-huge-pieces-in-chrome-on-the-ipad-2026-11-25, his answer to q3 (card 102): a

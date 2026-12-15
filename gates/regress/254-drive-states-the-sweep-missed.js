@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: his phone (kunal761, 375x761, R19) and the narrowest named screen (se, 320x568): the two ends of the phone range US-INV-01 names, where the ten drive states it reaches runs out of room first.
 // gates/regress/254-drive-states-the-sweep-missed.js - THE TEN DRIVE STATES THE 16 NOV SWEEP COULD NOT REACH ARE REACHED, AT HIS PHONE AND THE
 // SMALL ONE, IN BOTH SKINS; A SIGNED-OUT STATE IS NAMED SO IN A SIGNED-IN SKIN. TC-SUITE-254a..c.
 //

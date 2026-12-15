@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: its assertions read the app's account sheet contents (which rows a player is offered), which the screen size does not change, so his phone (kunal761, 375x761, R19) is the one geometry; the layout at other widths is the sweep gates' (26, 35, 177/178).
 // gates/regress/104-no-test-pro-for-players.js - THE ACCOUNT SHEET OFFERS NO "Unlock Pro (test mode)" TO A PLAYER. TC-HM-058a..b, US-HM-17.
 //
 // WHY [#550; docs/app-audit-2026-11-11 AUD-H14, P1: "Unlock Pro (test mode)" sat in the shipped Account sheet for every player -

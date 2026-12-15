@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: its assertions read the app's feedback write and its flag, which the screen size does not change, so his phone (kunal761, 375x761, R19) is the one geometry; the layout at other widths is the sweep gates' (26, 35, 177/178).
 // gates/regress/298-feedback-goes-to-firestore-behind-a-flag.js - IN-APP FEEDBACK: THE CLIENT WRITE TO FIRESTORE feedback/{id} (THE PICTURE TO
 // STORAGE feedback/{uid}/), SWITCHED OFF BY A FLAG UNTIL KUNAL PUBLISHES THE RULES; THE DEVICE KEEPS ITS LAST 50 NOTES. TC-R539a..e.
 //

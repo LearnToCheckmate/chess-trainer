@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: the shorter-phone column (kunal, 375x679) and his phone (kunal761): its assertions read the app's drill capture from graded reviews, which the screen size does not change; it was written there and kept.
 // INPUT SPACE: VISITS games 1-4 of the kunal-40 corpus (CT_G990_NG widens it), each from its RECORDED engine output, at kunal761, from an empty
 //   deck. NEVER VISITS: a live engine pass, the grades switch off (ct_grades2 '0', the old ladder, which is meant to select differently), a
 //   game whose account he marked not his, a card already in the deck before its game is reviewed (gates 134, 244 and 260 cover those).

@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: its assertions read the app's skin icon sets, which the screen size does not change, so his phone (kunal761, 375x761, R19) is the one geometry; the layout at other widths is the sweep gates' (26, 35, 177/178).
 // gates/regress/92-skin-icons.js - EVERY SKIN HAS ITS OWN ICONS. TC-HM-057a..c, US-HM-15.
 //
 // WHY [#550, item (68) of directOpening_2026_11_11_batch10; jobs/playful-and-classic-skins-show-the-same-icon-2026-11-11].

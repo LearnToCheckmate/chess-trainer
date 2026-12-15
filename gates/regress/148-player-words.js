@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: his phone (kunal761) and 320x568 (se), the two ends of the phone range (US-INV-01); most of it reads the bundle's text, which the screen size does not change.
 // gates/regress/148-player-words.js - A PLAYER SEES NO DEVELOPER TOOLS AND NO DEVELOPER WORDS. US-R156 / TC-R224a..o.
 //
 // WHY [#550, wording check docs/wording-check-2026-11-12, Kunal "Only you" and "Batch 10", 12 Nov 2026]: the preview gallery (the

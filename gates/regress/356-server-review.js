@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: the shorter-phone column (kunal, 375x679): its assertions read the app's server review against the app's own review, which the screen size does not change; it was written there and kept.
 // gates/regress/356-server-review.js - A REVIEW ON THE SERVER IS THE APP'S OWN REVIEW: THE SAME SEARCH, THE SAME NUMBERS, THE SAME GRADES; AND
 // THE SERVER STARTS ONE ONLY FOR PRO, ONLY WHEN SWITCHED ON, WITHIN A DAILY CAP, RESUMES ONE, STOPS ONE AND SAYS WHEN ONE IS READY.
 // TC-R555sr1..sr11 (sr10 the Deepest counter, his q33 A; sr11 the TTL field expireAt, his q35 A).

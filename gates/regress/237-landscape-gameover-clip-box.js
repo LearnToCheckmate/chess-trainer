@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: sideways (730x375, 761x375 and a 730x350 short landscape) plus kunal761 upright: what it asserts is the sideways game-over layout, which exists only in landscape.
 // gates/regress/237-landscape-gameover-clip-box.js - A SIDEWAYS GAME THAT ENDS VS THE COMPUTER, ON TIME OR BY RESIGNING, PAINTS EVERYTHING IN
 // ITS RAIL INSIDE THE RAIL'S CLIP BOX AT FIRST PAINT. TC-R415, TC-R431, US-R250.
 //

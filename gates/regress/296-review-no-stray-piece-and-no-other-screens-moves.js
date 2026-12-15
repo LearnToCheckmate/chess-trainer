@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: his phone (kunal761, 375x761, R19) and the narrowest named screen (se, 320x568): the two ends of the phone range US-INV-01 names, where the review board and the screens around it runs out of room first.
 // gates/regress/296-review-no-stray-piece-and-no-other-screens-moves.js - REVIEW: NO PIECE IS LEFT ON THE BOARD BY THE BEST LINE'S PLAYBACK, AND
 // THE WAITING SCREEN SHOWS NO OTHER SCREEN'S MOVES. TC-R537a..f.
 //

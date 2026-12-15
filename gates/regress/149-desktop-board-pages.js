@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: his phone (kunal761) as the upright reference plus the computer windows it builds: it is about board pages on a computer window.
 // gates/regress/149-desktop-board-pages.js - BOARD PAGES ON A COMPUTER WINDOW: ONE CENTRED GROUP THAT FITS, AND NO FLIP AT SQUARE. US-R157 / TC-R225a..g.
 //
 // WHY [#550, docs/desktop-check-2026-11-12, Kunal 12 Nov on his computer: "when I expand the screen, it looks like this and it looks messy and

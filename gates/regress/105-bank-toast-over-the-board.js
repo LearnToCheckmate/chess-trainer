@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: his phone (kunal761, 375x761, R19) and the narrowest named screen (se, 320x568): the two ends of the phone range US-INV-01 names, where the board and a toast centred over it runs out of room first.
 // gates/regress/105-bank-toast-over-the-board.js - THE "LINE LEARNED" TOAST SHOWS OVER THE BOARD AND CLOSES ITSELF. TC-LS-060a..c, US-LS-14.
 //
 // WHY [#550, batch 10 item (84); jobs/explanation-boxes-must-not-time-out-2026-09-24; the orchestrator's answer a11 on docs/run-questions

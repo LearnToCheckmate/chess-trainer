@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: its assertions read the app's account backup size, which the screen size does not change, so his phone (kunal761, 375x761, R19) is the one geometry; the layout at other widths is the sweep gates' (26, 35, 177/178).
 // INPUT SPACE: VISITS a signed-in device at kunal761 with a stand-in cloud (gate 145's: window.CTCloud's _load and _save replaced in the
 //   page), four seeded stores. NEVER VISITS: a real Firestore round trip (the 1 MiB limit is Firestore's and is NOT exercised here - the
 //   refusal is the stand-in's), the pull's merge of a pruned cloud copy into a device holding more (a union, gate 145's ground), a second device.

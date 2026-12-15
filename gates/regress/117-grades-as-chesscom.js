@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: its assertions read the app's move grading, which the screen size does not change, so his phone (kunal761, 375x761, R19) is the one geometry; the layout at other widths is the sweep gates' (26, 35, 177/178).
 // gates/regress/117-grades-as-chesscom.js - MOVE GRADES AS CHESS.COM GIVES THEM, ON WITH THEIR SWITCH. US-R128 / TC-R196a..h.
 //
 // WHY [#550 item (20), jobs/reconcile-kevitsch-review-vs-chesscom]: Kunal's answers B9C-GRADE-BEST ("what does chess.com do? Align wiht

@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: his phone (kunal761) only, at very large text (the text scaler): the tab labels' fit is a text-size question asked on his phone.
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3'; nothing here reads the engine - only the tab bar's labels on Discover.
 // gates/regress/361-tab-labels-whole-at-large-text.js (placeholder number; the lead numbers it) - AT VERY LARGE TEXT THE TAB LABELS STOP AT 16
 // POINTS AND SHOW WHOLE WORDS; AT NORMAL TEXT NOTHING CHANGES. TC-R555tl1..tl4.

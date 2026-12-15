@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: the shorter-phone column (kunal, 375x679) and his phone (kunal761): its assertions read the app's stored cards and their grades, which the screen size does not change; it was written there and kept.
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
 //   VISITS: game 1 of the kunal-40 corpus (CT_G260_GAME picks another), from its RECORDED engine output, at kunal761.
 //   NEVER VISITS: games 2-40, a live engine pass, a card captured at a position this build no longer captures, a card synced from another

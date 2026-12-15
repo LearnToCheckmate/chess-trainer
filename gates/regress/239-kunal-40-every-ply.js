@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: his phone (kunal761) and the shorter-phone column (kunal, 375x679): it walks every ply of his 40 games, and its assertions read the grades and words, which the screen size does not change.
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
 //   VISITS: every ply of all 40 games of his corpus (gates/fixtures/kunal/kunal-40.pgn, 2405 plies) in node, against their recorded
 //   engine output (39 recorded; game 29 never finishes its review and is listed as unrecorded).

@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: its assertions read the app's video call timeout and opt-out, which the screen size does not change, so his phone (kunal761, 375x761, R19) is the one geometry; the layout at other widths is the sweep gates' (26, 35, 177/178).
 // gates/regress/96-video-call-timeout-and-optout.js - AN UNANSWERED CALL GIVES UP, AND A PLAYER CAN REFUSE CALLS ONCE. TC-PL-068a..c, US-PL-24.
 //
 // WHY [#550, item (87) of directOpening_2026_11_11_batch10; jobs/video-call-timeout-and-optout; decisions/desk-round-1-2026-09-19,

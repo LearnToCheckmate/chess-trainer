@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: his phone (kunal761, 375x761, R19) and the narrowest named screen (se, 320x568): the two ends of the phone range US-INV-01 names, where the Discover tiles and their icons runs out of room first.
 // gates/regress/108-medieval-discover-icons.js - THE MEDIEVAL SKIN DRAWS ITS OWN DISCOVER ICONS; THE OTHER SKINS KEEP TODAY'S. TC-LS-061a..c, US-LS-15.
 //
 // WHY [#550 answer a22; jobs/discover-tile-icons-should-match-each-theme-2026-11-11; Kunal's pick in chat, about 9:55am EST Wed 11 Nov

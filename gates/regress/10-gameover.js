@@ -1,4 +1,5 @@
 // regress/10-gameover.js  (port of gameover371.js)  k10 / A-02 / X-01: a finished game keeps the board.
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: 390x844 and 375x679 (kunal), the wider and the shorter phone columns: a finished game must keep the board's size and top at both, the width-bound and the height-bound board.
 // A Pass & Play game of Scholar's mate in seven plies (was gallery card 1, k10, until #550). The board's width and top mid-game must equal
 // its width and top after the mate; nothing scrolls; the row reads Review · Rematch; zero app errors.
 // CONTROL-RECORD: ccbe925 2026-10-30 total=17 red=4 scope=full how=gate mutant pads #root's top by 10px after open - the WANT_TOP pin is red at both geometries while the width pin and 'top unchanged' stay green; 'nothing scrolls' also reddens because the pad overflows [#546 item (72)]

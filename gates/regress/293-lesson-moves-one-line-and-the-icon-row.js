@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: his phone (kunal761, 375x761, R19) and the narrowest named screen (se, 320x568): the two ends of the phone range US-INV-01 names, where the lesson's moves line and icon row runs out of room first.
 // gates/regress/293-lesson-moves-one-line-and-the-icon-row.js - LESSONS LAID OUT LIKE GAME REVIEW: CLOSE TOP LEFT BESIDE THE NAME, THE MOVES ON
 // ONE LINE UNDER THE BOARD (THE COMING MOVES GREYED), THE EXPLANATION, THE ICON ROW AT THE FOOT AND "LESSON N OF M" UNDER IT. TC-R534a..i.
 //

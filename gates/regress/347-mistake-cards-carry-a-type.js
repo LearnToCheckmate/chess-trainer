@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: the shorter-phone column (kunal, 375x679) and his phone (kunal761): its assertions read the app's mistake-card types, which the screen size does not change; it was written there and kept.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; the reviews take their RECORDED engine output (the cache
 // path, gate 244's route), so no live search decides what is captured.
 // gates/regress/347-mistake-cards-carry-a-type.js - EVERY SAVED MISTAKE CARD CARRIES A TYPE, THE SAME ON CAPTURE AND FOR A CARD AN OLDER BUILD

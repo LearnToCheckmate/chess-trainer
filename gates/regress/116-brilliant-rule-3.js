@@ -1,4 +1,5 @@
 // CONTROL-RECORD: ad34c09 2026-11-11 total=39 red=1 scope=env:CT_SRC=nc-A how=clause A removed (no lossWin test in rule 3's ok) - TC-R194b A1 red alone
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: its assertions read the app's move grading (the brilliant rule), which the screen size does not change, so his phone (kunal761, 375x761, R19) is the one geometry; the layout at other widths is the sweep gates' (26, 35, 177/178).
 // CONTROL-RECORD: ad34c09 2026-11-11 total=39 red=1 scope=env:CT_SRC=nc-B how=clause B removed (originPre not subtracted on the hanging arm) - TC-R194c B1 red alone
 // CONTROL-RECORD: ad34c09 2026-11-11 total=39 red=2 scope=env:CT_SRC=nc-C how=clause C removed (hangAge read, never applied) - TC-R194d C3 and TC-R194i G2 red
 // CONTROL-RECORD: ad34c09 2026-11-11 total=39 red=1 scope=env:CT_SRC=nc-D how=clause D removed (the landing arm counts in check) - TC-R194e D1 red alone

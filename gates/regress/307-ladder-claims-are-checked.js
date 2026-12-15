@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: the shorter-phone column (kunal, 375x679): its assertions read the app's mistake-ladder sentence checks, which the screen size does not change; it was written there and kept.
 // gates/regress/307-ladder-claims-are-checked.js - THE MISTAKE LADDER'S SENTENCE IS CHECKED ON THE BOARD BEFORE IT IS SHOWN. US-R127 / TC-R560a..e.
 //
 // WHY [#554 seat B4, item 83: jobs/explanation-claims-are-checked-before-they-are-shown-2026-12-01, its NON-BRILLIANT half; the orch2

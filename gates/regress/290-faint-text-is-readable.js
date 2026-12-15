@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: his phone (kunal761, 375x761, R19) and the narrowest named screen (se, 320x568): the two ends of the phone range US-INV-01 names, where text contrast on the named screens runs out of room first.
 // gates/regress/290-faint-text-is-readable.js - THE REALLY FAINT TEXT IS READABLE: ON THE SCREENS HIS FAINT-TEXT PICK NAMED, NO TEXT READS UNDER
 // 4.5 TO 1 (3 TO 1 LARGE), AT HIS PHONE AND THE SMALL ONE, IN BOTH SKINS. TC-R530a..b.
 //

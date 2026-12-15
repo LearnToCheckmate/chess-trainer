@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: sideways only (844x390 and 932x430, the wide phones turned, where side insets exist): it reads the landscape rail's layout against the insets.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3', so the app runs its POOLED Stockfish path; the assertions
 // read the layout only.
 // gates/regress/353-sideways-side-insets-nothing-under-the-rail.js - A PHONE HELD SIDEWAYS WITH REAL SIDE INSETS: THE PUZZLES, REVIEW AND GAME

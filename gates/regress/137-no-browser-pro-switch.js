@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: its assertions read the app's Pro, account and sign-out rules and the page's content security policy, which the screen size does not change, so his phone (kunal761, 375x761, R19) is the one geometry; the layout at other widths is the sweep gates' (26, 35, 177/178).
 // gates/regress/137-no-browser-pro-switch.js - PRO COMES ONLY FROM THE SUBSCRIPTION; AN ACCOUNT CAN BE DELETED; SIGNING OUT LEAVES NOTHING
 // BEHIND. US-R145 / TC-R213a..i. (i) SEC-19: the page declares and enforces a content security policy that breaks nothing reachable here.
 //

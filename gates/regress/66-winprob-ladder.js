@@ -1,4 +1,5 @@
 // gates/regress/66-winprob-ladder.js - #440. TC-R40 / US-R03 (the grading ladder; #440 wrote a Review story id this repo's
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: 375x730 only (kunal730, where #440 wrote it): what it asserts is the win-probability grading ladder, which the screen size does not change.
 // USER-STORIES.md never defined - re-pointed at #549 item (69) to the story TC-R40's register row already names).
 //
 // WHAT THIS GUARDS. Kunal, 2026-09-23, on a game between 2000-strength players: "you're saying they

@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: his phone (kunal761, 375x761, R19) and the narrowest named screen (se, 320x568): the two ends of the phone range US-INV-01 names, where the one-line wrong-move explanation runs out of room first.
 // gates/regress/124-wrong-move-says-why.js - A WRONG MOVE ON PUZZLES AND IN THE DRILL SAYS WHY, IN ONE LINE. US-R132 / TC-R200a..e.
 //
 // WHY [#550 item (24), jobs/pz-one-message-slot-overwrites-the-hint-2026-09-28, its folded lead

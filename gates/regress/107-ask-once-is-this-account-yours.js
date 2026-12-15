@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: his phone (kunal761, 375x761, R19) and the narrowest named screen (se, 320x568): the two ends of the phone range US-INV-01 names, where the import row and its one-time question runs out of room first.
 // gates/regress/107-ask-once-is-this-account-yours.js - AN ACCOUNT IS ASKED ABOUT ONCE, WHEN IT IS IMPORTED: IS IT HIS? TC-R188a..c, US-R121.
 //
 // WHY [#550 answer a19; jobs/follow-a-player-not-reimport-2026-09-23; Kunal on docs/run-questions build__1794388896663-q19, 11 Nov 2026:

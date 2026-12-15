@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: its assertions read the app's online clock and game-end handling, which the screen size does not change, so his phone (kunal761, 375x761, R19) is the one geometry; the layout at other widths is the sweep gates' (26, 35, 177/178).
 // gates/regress/103-online-flag-auto-end.js - AN ONLINE GAME WHOSE FLAG FELL ENDS BY ITSELF, ONCE. TC-PL-070a..c, US-PL-26.
 //
 // WHY [#550, item (101) of directOpening_2026_11_11_batch10; jobs/online-clock-flag-fall-auto-end; Kunal's Desk answer 'it should be

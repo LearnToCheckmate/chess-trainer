@@ -1,4 +1,5 @@
 // gates/regress/87-opening-book.js
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: its assertions read the app's opening book, which the screen size does not change, so his phone (kunal761, 375x761, R19) is the one geometry; the layout at other widths is the sweep gates' (26, 35, 177/178).
 // US-R110 / TC-R156..TC-R161. #549 item (98), jobs/opening-book-coverage-gap; Kunal, decisions/desk-round-1-2026-09-19 d05:
 // "Widen the opening table, KEYED BY POSITION rather than by move prefix, so it survives transpositions."
 //

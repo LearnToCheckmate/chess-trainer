@@ -1,4 +1,5 @@
 // regress/63-gameover-chrome-keying.js  -  #437.
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: 375x730 (kunal730), 320x568 (se) and 730x375 sideways: the game-over chrome keyed upright and sideways, at the columns #437 measured.
 // THE DEFECT: the play control row was chosen from `isOver`, which is getStatus(boardGame), and boardGame is
 // playHist[pvIdx] while Back/Forward preview an earlier ply. So stepping back inside a FINISHED game rebuilt the
 // row as a LIVE row: an enabled Hint whose handler returns immediately on getStatus(game), with Review and

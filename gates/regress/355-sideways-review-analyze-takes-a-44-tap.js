@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: sideways only (844x390 and 932x430): it reads the landscape Review rail's Analyze hit test.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3', so the app runs its POOLED Stockfish path; the assertions
 // read hit tests only.
 // gates/regress/355-sideways-review-analyze-takes-a-44-tap.js - SIDEWAYS, REVIEW'S ROUND ANALYZE BUTTON IS A 44 TAP. TC-R555tp1..tp3.

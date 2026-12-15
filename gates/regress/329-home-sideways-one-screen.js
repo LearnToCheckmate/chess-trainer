@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: his phone (kunal761) upright plus three sideways phones (667x375, 761x375, 844x390): it asserts Home fits one screen sideways.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch in this file passes ct_pool, so the app runs its POOLED Stockfish path; the
 // single-worker and built-in fallbacks are NOT exercised here. Its assertions do NOT depend on that branch: Home starts no engine work.
 // gates/regress/329-home-sideways-one-screen.js - SIDEWAYS, HOME IS ONE SCREEN: THE TODAY AND FIRST-LESSON CARDS SIDE BY SIDE, THE FOUR TILES IN

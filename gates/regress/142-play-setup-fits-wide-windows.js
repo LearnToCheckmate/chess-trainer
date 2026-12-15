@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: his phone (kunal761) plus the laptop window sizes its own list builds with L.geoKey: it is about wide windows, so the named phones are its reference, not its subject.
 // gates/regress/142-play-setup-fits-wide-windows.js - PLAY SETUP FITS A LAPTOP WINDOW WITH START GAME ON SCREEN. US-R150 / TC-R218a..c.
 //
 // WHY [#550, run-answers build__1794388896663-hold-landing, THREE MORE CHECKS (1); docs/desktop-check-2026-11-12 DSK-09: "The setup sheet is a

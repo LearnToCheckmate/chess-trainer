@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: the shorter-phone column (kunal, 375x679): its assertions read the app's engine search agreement, which the screen size does not change; it was written there and kept.
 // gates/regress/345-drill-win-two-depths.js - A MISTAKES DRILL CARD NAMES A MATERIAL WIN ONLY WHEN TWO SEARCH DEPTHS AGREE ON IT.
 // US-R129 / TC-R555q7a..f. (Placeholder number: the run assigns the gate's number.)
 //

@@ -1,4 +1,5 @@
 'use strict';
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: its assertions read the app's account data storage, which the screen size does not change, so his phone (kunal761, 375x761, R19) is the one geometry; the layout at other widths is the sweep gates' (26, 35, 177/178).
 // INPUT SPACE: VISITS a fresh signed-in device at kunal761 with a stand-in cloud (gate 145's and gate 364's: window.CTCloud's _load and
 //   _save replaced in the page), five account documents: only the old top-level copies, only the ctProgress copies, both disagreeing with the
 //   ctProgress copy stamped, both disagreeing with neither stamped, and the old copies holding only the 800 default. NEVER VISITS: a real
