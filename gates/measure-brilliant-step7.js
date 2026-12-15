@@ -35,6 +35,12 @@ const VARIANTS={
   D:[],
   A:[['lossWin<BRIL_A && evAfter>=BRIL_FLOOR','lossWin<3.6754 && evAfter>=BRIL_FLOOR']],
   C:[['lossWin<BRIL_A && evAfter>=BRIL_FLOOR','lossWin<3.6754 && evAfter>=BRIL_FLOOR'],['if(originPre>=3&&gapWin<BRIL_A){escape=brilHasEscape(pos,pl);if(!escape)land=0;}','if(originPre>=3){land=0;}']]};
+// CT_BR1=1 [batch 17 BR1, jobs/measure-which-brilliant-rule-comes-closest-to-chess-com-2026-12-14]: the best-move rules, each rule D with clause A's line
+// (loss under 8.2096 win percent) replaced: M0 the move IS the engine's best (lossWin is 0 for a played best move); M1 and M2 best or within 1 / 2 win
+// percent of it; M3 within the top of the Excellent band (3.6754), which is option A's own line - so M3 reproduces A, the control for the other two.
+// Report-only, and the default output of this script is unchanged without the flag.
+if(process.env.CT_BR1){const L='lossWin<BRIL_A && evAfter>=BRIL_FLOOR';
+  for(const [n,m] of [['M0','0.0001'],['M1','1'],['M2','2']])VARIANTS[n]=[[L,'lossWin<'+m+' && evAfter>=BRIL_FLOOR']];}
 function engine(){
   const p=cp.spawn(process.execPath,[SF],{stdio:['pipe','pipe','ignore']});let buf='',waiter=null;
   p.stdout.on('data',d=>{buf+=d;let k;while((k=buf.indexOf('\n'))>=0){const line=buf.slice(0,k).trim();buf=buf.slice(k+1);if(waiter)waiter(line);}});
