@@ -19,7 +19,13 @@
 //  TC-R555lc6 the board is the same on Full and on Half (his rule: the board is as big as it can be; the cards' row is not paid for by it),
 //             and under the short fit (375x730, where the graph is drawn under the cards) the graph's room is 58 or more on Full.
 //  TC-R555lc7 zero app errors.
+//  TC-R556rv1 [batch 17 B4, RV1; jobs/review-line-cards-ellipsize-a-four-character-move-on-his-phone-2026-12-14]: side by side (Full at
+//             375x761, and 320x568) every card's first move is WHOLE - rev-line-first scrollWidth <= clientWidth - and so is its score, at
+//             every ply 8 to 26 of the Opera game (#556 read 'Rxd7' 30 in a 26 box at 375x761, 30 in 27 at 320x568: 'Rx...'). Its
+//             DENOMINATOR line requires three cards with a move at every ply and at least one move of four or more characters in the walk
+//             (Qxf3, Qb4+, Rxd7, Bxf6 on #556), so the case that was cut is the case that is read. CT_G990LC_RV_GEOS narrows it.
 // CONTROL-RECORD: 96cd4463 2026-12-10 total=78 red=23 scope=trial:0622d6838e8a how=(run at 1ad1af92) #555 B2 job 34: the tree before the change (044d2055's chess.jsx, the cards stacked on Full at 360 wide and up and 700 tall and up, no side label) - TC-R555lc2 red on Full at kunal761, kunal730 and 390 at both plies (21 or 27 tall, stacked), TC-R555lc4 red at all 16 readings (no label), TC-R555lc6 red at kunal730 (the graph's room 40); the change (trial a49d6563bbe7) 78/0
+// CONTROL-RECORD: 566e044c 2026-12-14 total=120 red=22 scope=trial:292011995a53 how=batch 17 B4 RV1: the #556 bundle (the tree before, rev-line-first flex 0 1 auto in a 101/102 card) - TC-R556rv1 red at kunal761 and se on Full at plies 8, 9, 14, 18-22, 24-26 (11 each: Qxf3 30/26, Rxd7 30/26, O-O-O, 30/27 at 320); the denominator lines and every other line green
 // CT_G990LC_GEOS (default kunal761,kunal730,390,se) runs some geometries only - the grading machine's job runs kunal761, kunal730 and se.
 // KNOW ITS LIMIT: one game, two positions, engine line off; the open-line card (a card tapped) is gate 306's.
 const L=require('../lib');const R=require('../drive/review');
@@ -57,6 +63,24 @@ L.run(async()=>{
       if(geo==='kunal730'&&size==='full'&&ply===7)L.say(!!r.graph&&r.graph.h>=58,'TC-R555lc6 kunal730 full: under the short fit the graph under the cards has 58 or more ('+(r.graph&&r.graph.h)+')',r.graph);
     }
     L.say(b.errs.length===0,'TC-R555lc7 '+geo+' '+size+': zero app errors',b.errs.slice(0,3));
+    await b.close();
+  }
+  // TC-R556rv1: the walk, plies 8..26, Full (side by side) at his phone and 320x568
+  const rdW=(b)=>b.page.evaluate(()=>({state:(document.querySelector('[data-ct="rev-lines"]')||{getAttribute:()=>null}).getAttribute('data-state'),
+    cards:[...document.querySelectorAll('[data-ct="rev-line-card"]')].map(c=>{const f=c.querySelector('[data-ct="rev-line-first"]'),s=c.querySelector('[data-ct="rev-line-score"]');
+      return {w:+c.getBoundingClientRect().width.toFixed(1),t:f?(f.innerText||'').trim():'',sw:f?f.scrollWidth:-1,cw:f?f.clientWidth:-1,sc:s?(s.innerText||'').trim():'',ssw:s?s.scrollWidth:-1,scw:s?s.clientWidth:-1};})}));
+  for(const geo of String(process.env.CT_G990LC_RV_GEOS||'kunal761,se').split(',').filter(Boolean)){
+    const b=await L.launch({geo,name:'g990rv-'+geo,store:{ct_pool:'3',ct_graphsize:'full',ct_evalgraph:'1'}});await b.open();let ok=true;
+    try{await R.ensureReview(b,'opera');await R.startReview(b);}catch(e){ok=false;L.note(geo+' rv walk: review not reached: '+String(e).slice(0,120));}
+    let longest=0,denOk=ok;
+    for(let ply=8;ply<=26;ply++){let r=null;try{await R.goPly(b,ply);await b.settle(400);for(let i=0;i<40;i++){await b.page.waitForTimeout(300);r=await rdW(b);if(r.state==='ready'||r.state==='none')break;}}catch(e){L.note(geo+' ply '+ply+': '+String(e).slice(0,100));}
+      const cs=(r&&r.cards)||[];if(!(cs.length===3&&cs.every(c=>c.t.length>=2&&c.t!=='\u2026')))denOk=false;
+      cs.forEach(c=>{longest=Math.max(longest,c.t.length);});
+      const bad=cs.filter(c=>!(c.sw>=0&&c.sw<=c.cw+0.5&&c.ssw<=c.scw+0.5));
+      L.say(cs.length===3&&bad.length===0,'TC-R556rv1 '+geo+' full ply '+ply+': every card\'s move and score are whole ('+cs.map(c=>c.t+' '+c.sw+'/'+c.cw+' '+c.sc+' '+c.ssw+'/'+c.scw+' in '+c.w).join(', ')+')',bad);
+    }
+    L.say(denOk&&longest>=4,'TC-R556rv1 DENOMINATOR '+geo+': three cards with a move at every ply 8..26, the longest move '+longest+' characters (four or more)');
+    L.say(b.errs.length===0,'TC-R556rv1 '+geo+': zero app errors',b.errs.slice(0,3));
     await b.close();
   }
   for(const geo of Object.keys(boards)){const f=boards[geo].full||[],h=boards[geo].half||[];

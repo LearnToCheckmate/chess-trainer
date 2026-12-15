@@ -36,6 +36,7 @@
 // CONTROL-RECORD: a5ddc8cc 2026-11-25 total=10 red=4 scope=env:CT_G144_ONLY=h how=#553 B3 THE SUBJECT REMOVED: the tree before (trial 98eae81eb01b, the label at 55% black and the boxes at 18% white) - TC-R425a 3.33 and TC-R425b 1.74 red at kunal761 and se; the preconditions, denominators and error lines green
 // CONTROL-RECORD: 980dee44 2026-12-02 total=157 red=12 scope=env:CT_G144_ONLY=i how=#554 B3 landing fallout THE SUBJECT REMOVED: the lead's tree 6464ef4c (trial 17a7dde8b85c), rev-line-rank at 11.5px (q19 C) and pz-count's tier line at 11px (item 117) - 10 TC-R440 review lines red (rank digits 1 2 3 at 11.5px, review-moves and review-summary in both skins at kunal761 and se, stored-review at both) and the 2 se puzzle lines; with 980dee44 (trial 903e359f932b) the whole gate 212/2, the 2 left being the pz-count lines held for the lead
 // CONTROL-RECORD: e2f24bdc 2026-12-02 total=171 red=8 scope=env:CT_G144_ONLY=i how=#554 B3 landing fallout THE SUBJECT REMOVED: b413437a (trial fc0230a04a40), pz-count's tier line at 11px on one line - TC-R440 classic and playful se puzzle red (11px) and TC-R550e x3 in each skin red ('Grandmaster 10/10' cut, 120 in 112; 'Free play' and 'Apprentice' at 11px); TC-R550f green there by design (one line moves nothing); with e2f24bdc (trial 40efb0030c9b) 171/0, whole gate 228/0
+// CONTROL-RECORD: dbbe5779 2026-12-14 total=189 red=6 scope=env:CT_G144_ONLY=i how=batch 17 B4 HM1 (q23 part 2b) THE SUBJECT REMOVED: the #556 bundle 292011995a53 (the tree before: the Layout readout, the Layout overlay and the bank toast's second line at 11.5px) - TC-R440 extra red at kunal761 and se for menu.menu-readout (10 under, 11.5px [menu-more]), menu.menu-overlay-on (1 under [layout-grid]) and the held bank toast (1 under [celebrate]); every other line green. The fix (trial 10ae4f55871e) 189/0
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib');
 /* #550 helper A, r19 audit A4 [jobs/r19-phone-geometry-audit-is-red-on-the-branch-and-a4c-reads-short-as-a-dead-geos-key-2026-11-14]:
@@ -145,10 +146,11 @@ const SMALL_TEXT=`(()=>{const bd=[...document.querySelectorAll('div')].filter(d=
 // TC-R440 EXTENDED [#553 B3, q23 part 2a; the lead: his pick A covers the screens outside the survey]: the drive states where the census
 // (gates/drive/sweep.js CT_SWEEP_MEASURE=small over all 176 states, job field a11y19Census_553) found player-facing text under 12px, and the
 // preview gallery, which he reads on his phone. Classic only (the survey measured the same counts in both skins). NOT HERE: the puzzle hint
-// header at 320 wide (an open question to him: 12px needs a fourth line there), the three dev readouts and the five screens no drive state
-// reaches (part 2b).
+// header at 320 wide (an open question to him: 12px needs a fourth line there), and the five screens no drive state reaches (part 2b). The two
+// dev readouts still under 12 (menu-readout, menu-overlay-on) joined the list at batch 17 (HM1).
 const BLOCK_I_EXTRA=[['home','home-look'],['home','home-gallery'],['home','home-wave'],['lesson','gambit-demo-end'],['menu','menu-puzzles'],
-  ['play','setup-bots'],['review','analysis'],['menu','menu-play-live'],['review','list-stored'],['review','stored-review']];
+  ['play','setup-bots'],['review','analysis'],['menu','menu-play-live'],['review','list-stored'],['review','stored-review'],
+  ['menu','menu-readout'],['menu','menu-overlay-on']];   /* HM1 (batch 17, B4; q23 part 2b item 1): the two developer readouts, the Layout readout's monospace box and the Layout overlay's numbers (data-ct layout-grid), both 11.5px until this build - he reads them on his phone when he sends a layout report */
 async function blockI(){
   for(const sk of ['classic','playful'])for(const geo of ['kunal761','se'])for(const st of Object.keys(BLOCK_I_STATES)){
     const tag='TC-R440 '+sk+' '+geo+' '+st;const b=await L.launch(L.geoOpts({geo,name:'small144-'+sk+'-'+geo+'-'+st,store:{ct_pool:'3',ct_skin:String(SKINS.indexOf(sk))},pro:sk!=='classic'}));
@@ -174,6 +176,17 @@ async function blockI(){
     const m=ok?await b.page.evaluate(SMALL_TEXT):{seen:0,coords:0,small:[]};
     L.say(ok&&m.seen>=5,tag+' PRECONDITION the state is reached and shows text ('+m.seen+' texts)');
     L.say(ok&&m.seen>=5&&m.small.length===0,tag+' no text under 12px but the board letters ('+m.coords+' excluded): '+(m.small.length?m.small.length+' under: '+m.small.join('; '):'none'),m.small);
+    L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));await b.close();}
+  /* HM1 (batch 17, B4; q23 part 2b item 2, one of the five screens no drive state reached): the 'Line learned' bank toast, held up with the
+     ct_celebrate_ms '0' seam (gate 105 TC-LS-060d's) after a flawless practice line - its second line ('Italian Game · 1/4 lines') was 11.5px.
+     The toast is found by its hook and the small-text census is read with it on screen. */
+  for(const geo of ['kunal761','se']){
+    const tag='TC-R440 extra '+geo+' celebrate (bank toast held)';const b=await L.launch(L.geoOpts({geo,name:'small144c-'+geo,store:{ct_pool:'3',ct_celebrate_ms:'0'}}));
+    let ok=true;try{await b.open();await b.settle(1200);await require('../drive/lesson').states['practice-complete'](b);await b.settle(1500);}catch(e){ok=false;L.note(tag+' did not reach the state: '+String(e.message||e).split('\n')[0].slice(0,140));}
+    const up=ok?await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="celebrate"]');return !!e&&e.getBoundingClientRect().height>0&&/\S/.test(e.innerText||'');}):false;
+    const m=ok?await b.page.evaluate(SMALL_TEXT):{seen:0,coords:0,small:[]};
+    L.say(ok&&up&&m.seen>=5,tag+' PRECONDITION the bank toast is up with its words ('+m.seen+' texts on screen)');
+    L.say(ok&&up&&m.small.length===0,tag+' no text under 12px but the board letters ('+m.coords+' excluded): '+(m.small.length?m.small.length+' under: '+m.small.join('; '):'none'),m.small);
     L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));await b.close();}
 }
 L.run(async()=>{

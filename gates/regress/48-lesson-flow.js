@@ -161,6 +161,7 @@ const PAGELOCK_OK=(p)=>!!p&&p.bodyPos==='fixed'&&p.htmlOvY==='hidden'&&p.bodyOvY
 // CONTROL-RECORD: e4a169a 2026-11-12 total=480 red=3 scope=trial:3ab724514641 how=#550 re-control of the gate as it stands today (the control audit read ASSERTIONS-MOVED): origin/main's own #549 bundle, which carries none of batch 10 - first red: 375x520 [endgame-demo-end]: the Flip branch is CONTAINED in its own ro
 // CONTROL-RECORD: 1eea4384 2026-12-02 total=285 red=3 scope=trial:f3705861f6b6 how=#554 seat B4 AUD-L13 re-key (the long-note box is 75 plus whole lines; badge and sheet where it still overflows, whole where it fits): the fix's chess.jsx with the grown box 6px off a whole line - the box line red at se, kunal730 and 390 (100.1, 138.4, 119.3); the fix 285/0 (trial 96af7bbac735)
 // CONTROL-RECORD: cc278cb4 2026-12-08 total=285 red=10 scope=trial:1a9202de1281 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): the tree before the gate's last change (c186c214's chess.jsx, before his q17 top row) - red: ; run against the trial bundle with CT_SRC that tree's chess.jsx
+// CONTROL-RECORD: 2822c87e 2026-12-14 total=320 red=21 scope=trial:2ba9e50e7438 how=batch 17 B4 QA5, TC-LS-DEMOLATCH: the #556 tree with a latch forced in the lesson DEMO only (SQ's _trim = boardTrim + 40 while mode is learn and learnPhase is demo, built with CT_OUT) - TC-LS-DEMOLATCH red at both states of short375, 390x568, 375x520, 320x520, 320x540 and 320x568 (12: 318.88/287.19/300.39 against 342.88/295.19/303.19/320, 'SMALLER: the board latched'); green at 375x761, where the board is width-bound and the trim leaves it 375.03; the other 9 red are gate 48's se demo and practice pins (board 318.9 at top 125, note box 75) seeing the same shrink
 const D=require('../drive/lesson');
 /* #550 re-keyed (formatting audit FMT-A-05, Kunal's pick 12 Nov; run-answers a42): on a SHORT upright phone (vh<700) the lesson's rows under the board fold into the lesson bar - Now I'll try it
    is a bar button, Other lines is in the ⋯ sheet, the practice row (Flip, Hints, Try again) sits in the bar - so the assertions about those
@@ -917,6 +918,28 @@ L.run(async()=>{
     remembered: the two children's resolved tracks plus the gap come to 231.55px at every geometry under rowNarrow
     (both labels are fixed strings there), so the residual at any height is simply 231.55 minus the board width. */
  L.say(SHEET_SEEN.length>0,'TC-LS-017 the note sheet was driven at at least one geometry where the long note still overflows its grown box ('+(SHEET_SEEN.join(', ')||'none')+') - its lines above did not all go unrun',SHEET_SEEN);   /* #554 B4 AUD-L13: a missing denominator is reported, never credited */
+ /* TC-LS-DEMOLATCH [batch 17 B4, QA5; jobs/the-demo-block-lost-its-latch-detector-and-the-sigpipe-race-is-a-paragraph-not-a-command-2026-10-03,
+    its check verdict of 25 Nov: GAP on item 1]. THE DEMO BOARD'S LATCH DETECTOR, OUT OF THE BLOCK THAT NO LONGER RUNS. a539615 put the
+    detector (DEMO_SETTLED, below) inside the wide-and-short block, and #550 a42 / #554 item 116 then folded the demo row into the lesson bar on
+    every upright phone - '[data-ct="lesson-lines"]' is no longer in chess.jsx at all - so that block is SKIP for good and the detector was
+    exercised nowhere (#553's checker: all six lines NOT RUN). The board itself is still drawn by the fit loop (setBoardTrim, ceil(over/8)*8+8
+    per pass), which is what latches, so the detector does not need the row: it reads the BOARD (L's board(), the painted 8x8 grid) in this
+    gate's own visit, at the demo's first ply and at its end, twice each 1.5 s apart, and pins the width per geometry. A red means the board
+    latched (or grew), not that the pin is stale; re-pin only after reading why it moved. Settled widths measured on #556 (292011995a53),
+    stable over both samples in both states: short375 and 390x568 342.88 (height-bound, top 125), 375x520 295.19, 320x520 303.19, 320x540 320
+    (width-bound), 375x761 (his phone) 375.03, 320x568 320. The old DEMO_SETTLED pins (270.88 / 270.88 / 223.19 / 231.19 / 236.39) are the
+    tree before the fold and stay where they are, unrun, with the block they belong to. */
+ {const LATCH={'short375':342.88,'w390h568':342.88,'w375h520':295.19,'w320h520':303.19,'w320h540':320,'kunal761':375.03,'se':320};
+  for(const geo of String(process.env.CT_G48_LATCH_GEOS||Object.keys(LATCH).join(',')).split(',').filter(Boolean)){
+   const want=LATCH[geo];const b=await L.launch({geo,name:'lesson-flow-latch-'+geo});await b.open();
+   for(const st of ['demo-m0','demo-end']){let a=null,c=null,err=null;
+     try{await D.states[st](b);await b.settle(800);a=await b.board();await b.page.waitForTimeout(1500);c=await b.board();}catch(e){err=String(e&&e.message||e).slice(0,140);}
+     L.say(!err&&!!a&&!!c&&a.kids>=64&&c.kids>=64,geo+' '+st+': TC-LS-DEMOLATCH PRECONDITION the lesson demo is reached with the 8x8 board on screen (64 squares, plus an overlay child at the demo end)'+(err?' ('+err+')':''),{a,c});
+     const r2=(n)=>Math.round(n*100)/100;
+     L.say(!!a&&!!c&&Math.abs(a.w-want)<=0.6&&Math.abs(c.w-want)<=0.6,geo+' '+st+': TC-LS-DEMOLATCH the demo board is at its settled width and stays there - '+(a?r2(a.w):'-')+' then '+(c?r2(c.w):'-')+' 1.5 s later, against '+want+(a&&a.w<want-0.6?' (SMALLER: the board latched)':(a&&a.w>want+0.6?' (LARGER than settled)':'')),{first:a,second:c,settled:want});
+   }
+   L.say(b.errs.length===0,geo+': TC-LS-DEMOLATCH zero app errors',b.errs.slice(0,3));
+   await b.close();}}
  for(const geo of ['short375','390x568','375x520','320x520','320x540']){
   SKIP='every geometry here is a short phone: the demo row this block measures is in the lesson bar, #550 a42';
   /* #555 B2 (jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18, part 2): WHILE SKIP IS SET THIS BLOCK CANNOT ASSERT
