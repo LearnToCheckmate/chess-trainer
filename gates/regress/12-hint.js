@@ -10,6 +10,7 @@
 // CONTROL-RECORD: 6bc9f079 2026-12-08 total=94 red=4 scope=trial:0c2841ff2b8f how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/gate-12-clipping-assertion-cannot-fail-while-the-clamp-is-what-cuts-2026-09-30.json, run at base 3bd69f73; the real tree bundle acac6ddf1e5f passed every checked line): break the-long-curated-hints-come-back, the ten curated hints are back to their long wording, so with the motif and level prefix they need 4 or 5 lines on the short phones and the clamp cuts them - the job's defect - red: TC-PZ-04c
 // CONTROL-RECORD: 6bc9f079 2026-12-08 total=94 red=1 scope=trial:f468c32cc21f how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/gate-12-clipping-assertion-cannot-fail-while-the-clamp-is-what-cuts-2026-09-30.json, run at base 3bd69f73; the real tree bundle acac6ddf1e5f passed every checked line): break the-long-trade-hint-comes-back, the position-read trade hint is back to its long wording, so generated puzzle g6 needs 4 lines at 320 - red: TC-PZ-04c
 // CONTROL-RECORD: 6bc9f079 2026-12-08 total=94 red=1 scope=trial:97e36436ca3a how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/gate-12-clipping-assertion-cannot-fail-while-the-clamp-is-what-cuts-2026-09-30.json, run at base 3bd69f73; the real tree bundle acac6ddf1e5f passed every checked line): break the-320-hint-font-grows-to-12, the hint header's font at 320 wide grows from 11 to 12px, so hints that fit at 11 need a fourth line - red: TC-PZ-04c
+// CONTROL-RECORD: 4b093cca 2026-12-14 total=102 red=2 scope=trial:c1776ff22ad6 how=batch 17 B4 QA10 (jobs/harness-names-three-of-seven-geometries, the sideways hint header): the sideways pz-hint-head font 13 -> 16 (chess.jsx, fontSize:(vp.h<400?16:13)) - red: TC-PZ-04d at w761h375 (47 of 890 need 3 lines) and w844h390 (5 need 3); the head trial e2c4137dc934 102/0
 // the header row and never moves the board. The Puzzles route enters the first puzzle (PZ[0]) and the gate taps 💡 Hint (#549 item (76); it was gallery card 5, which set the hint after 700ms): the
 // board top before the hint must equal the board top with the hint showing; the hint header is on screen and its
 // text is not clipped (scrollHeight == clientHeight).
@@ -66,7 +67,46 @@ async function corpusFit(b,geo){
      L.say(!!fit&&!!fit.cut&&fit.cut.need>fit.clamp,geo+': TC-PZ-04b DENOMINATOR the over-long input needs more lines than the clamp draws ('+(fit&&fit.cut&&fit.cut.need)+' > '+(fit&&fit.clamp)+'), so the box below is read in a state where something cuts',fit&&fit.cut);
      L.say(!!fit&&!!fit.cut&&fit.box.length===0,geo+': TC-PZ-04b the CLAMP, never the box edge, is what cuts - set into the real hint box, all '+(fit?fit.n+1:'?')+' inputs give a box no taller than the clamp\'s '+(fit&&fit.clamp)+' lines and no shorter than the lines the text needs ('+(fit?fit.box.length:'?')+' do not; the over-long one draws '+(fit&&fit.cut&&fit.cut.lines)+' lines)',fit&&fit.box.slice(0,4));
 }
+/* TC-PZ-04d [batch 17 B4, QA10; jobs/gate-12-clipping-assertion-cannot-fail-while-the-clamp-is-what-cuts-2026-09-30, whatIsLeft: "the
+   sideways two-line layout under 400 tall is not covered"]: SIDEWAYS, UNDER 400 TALL, the hint header clamps at TWO lines (measured at
+   batch 17 on 7c3e24c7-era tree: clamp 2 at 480x320, 568x320, 667x375, 730x375, 761x375 and 844x390; 3 at 932x430), and the header shows the
+   hint with no motif/level prefix (that prefix is the short UPRIGHT phone's). Every puzzle hint as displayed (DISPLAY: the 14 curated and the
+   generated set) is set into an unclamped probe of the real box's width and font: it must need no more lines than the clamp draws. The
+   denominator asserts the clamp read is 2 and the corpus is whole, so a box that grew to 3 lines is a red here, not a silent pass.
+   CT_G12_SIDE_ONLY=1 runs this block alone (a control or a probe, never the suite). */
+// ASSERTED at his phone turned (761x375) and 844x390, where every hint fits two lines. RECORDED, NOT ASSERTED, at 667x375 and 568x320:
+// measured at batch 17 on the head (bundle e2c4137dc934), 177 of 890 hints need a third line at 667x375 (272px box) and 302 need three
+// or four at 568x320 (228px), so there the clamp cuts them with an ellipsis. That is #550's own stated trade (chess.jsx pz-head-room: the
+// three-line box overran the 375 rail, so under 400 tall it keeps two lines 'and the clamp shows an ellipsis if a hint needs a third'),
+// so changing it is a layout decision (a scrolling rail, a smaller face, or the cut) and is routed to Kunal, not made here. The numbers
+// are printed every run so the day the trade changes this can be made an assertion.
+const SIDE_GEOS=['w761h375','w844h390'],SIDE_NOTED=['w667h375','w568h320'];
+async function sideFit(b,geo){
+  const r=await b.page.evaluate((D)=>{const h=document.querySelector('[data-ct="pz-hint-head"]');if(!h)return null;const cs=getComputedStyle(h),lh=parseFloat(cs.lineHeight);
+    const clamp=parseInt(cs.webkitLineClamp||cs.WebkitLineClamp||'0',10);const pr=document.createElement('div');
+    pr.style.cssText='position:absolute;visibility:hidden;width:'+h.clientWidth+'px;font:'+cs.font+';letter-spacing:'+cs.letterSpacing+';line-height:'+cs.lineHeight+';white-space:normal;';document.body.appendChild(pr);
+    const over=[];let n=0,maxNeed=0;for(const p of D){pr.textContent='\u{1F4A1} '+p.hint;const need=Math.round(pr.getBoundingClientRect().height/lh);n++;if(need>maxNeed)maxNeed=need;if(need>clamp)over.push(p.id+' '+need+': '+p.hint.slice(0,60));}
+    pr.remove();return {n,clamp,w:h.clientWidth,over,maxNeed,prefix:/ · (Easy|Medium|Hard|Expert): /.test(h.textContent||'')};},DISPLAY);
+  L.say(!!r&&r.n===DISPLAY.length&&r.n>=800&&r.clamp===2&&!r.prefix,geo+': TC-PZ-04d DENOMINATOR sideways under 400 tall the hint header clamps at '+(r&&r.clamp)+' lines (2 expected), shows no motif/level prefix, and all '+(r&&r.n)+' displayed hints were measured in its '+(r&&r.w)+'px box',r&&{n:r.n,clamp:r.clamp,w:r.w,prefix:r.prefix});
+  L.say(!!r&&r.over.length===0,geo+': TC-PZ-04d every puzzle hint, as the sideways header displays it, fits its '+(r&&r.clamp)+' lines - '+(r?r.over.length:'?')+' need more (most needed '+(r&&r.maxNeed)+')',r&&r.over.slice(0,12));
+}
+async function sideBlock(){
+  for(const geo of SIDE_NOTED){const b=await L.launch(L.geoOpts({geo,name:'hint-side-note-'+geo}));await b.open();
+    try{await P.states['train'](b);await P.tapBtn(b,/^(\u{1F4A1} Hint|Hint)$/u,600);await b.settle(1200);
+      const r=await b.page.evaluate((D)=>{const h=document.querySelector('[data-ct="pz-hint-head"]');if(!h)return null;const cs=getComputedStyle(h),lh=parseFloat(cs.lineHeight);const clamp=parseInt(cs.webkitLineClamp||'0',10);
+        const pr=document.createElement('div');pr.style.cssText='position:absolute;visibility:hidden;width:'+h.clientWidth+'px;font:'+cs.font+';letter-spacing:'+cs.letterSpacing+';line-height:'+cs.lineHeight+';white-space:normal;';document.body.appendChild(pr);
+        let over=0,maxNeed=0;for(const p of D){pr.textContent='\u{1F4A1} '+p.hint;const need=Math.round(pr.getBoundingClientRect().height/lh);if(need>maxNeed)maxNeed=need;if(need>clamp)over++;}pr.remove();return {n:D.length,clamp,w:h.clientWidth,over,maxNeed};},DISPLAY);
+      L.note(geo+': TC-PZ-04d RECORDED, NOT ASSERTED (#550\'s two-line trade, routed to Kunal): '+(r?r.over+' of '+r.n+' displayed hints need more than the '+r.clamp+' lines of the '+r.w+'px sideways header (most needed '+r.maxNeed+'), so the clamp cuts them with an ellipsis':'no hint header'));
+    }catch(e){L.note(geo+' TC-PZ-04d record: '+String(e).slice(0,140));}
+    await b.close();}
+  for(const geo of SIDE_GEOS){const b=await L.launch(L.geoOpts({geo,name:'hint-side-'+geo}));await b.open();let ok=true;
+    try{await P.states['train'](b);await P.tapBtn(b,/^(\u{1F4A1} Hint|Hint)$/u,600);await b.settle(1200);}catch(e){ok=false;L.note(geo+' TC-PZ-04d drive: '+String(e).slice(0,140));}
+    const up=ok&&await b.page.evaluate(()=>!!document.querySelector('[data-ct="pz-hint-head"]'));
+    L.say(up,geo+': TC-PZ-04d PRECONDITION the hint header is showing after the Hint tap, sideways');
+    await sideFit(b,geo);L.say(b.errs.length===0,geo+': TC-PZ-04d zero app errors',b.errs.slice(0,3));await b.close();}
+}
 L.run(async()=>{
+  if(process.env.CT_G12_SIDE_ONLY==='1'){L.note('CT_G12_SIDE_ONLY=1: the sideways block alone - a control or a probe, never the suite');await sideBlock();return;}
   for(const geo of ['kunal','390','se']){
     const b=await L.launch(L.geoOpts({geo,name:'hint-'+geo}));await b.open();
     // THE ROUTE IN IS THE PLAYER'S, NOT A DEV GALLERY CARD [#549, item (76); jobs/five-gates-enter-their-state-by-tapping-a-dev-
@@ -137,4 +177,5 @@ L.run(async()=>{
     L.say(b.errs.length===0,geo+': zero app errors',b.errs.slice(0,3));
     await b.close();
   }
+  await sideBlock();
 },'HINT');

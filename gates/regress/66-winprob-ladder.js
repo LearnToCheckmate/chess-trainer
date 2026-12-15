@@ -83,7 +83,47 @@ const WANT=[[1.3804,15,'Best'],[3.6754,40,'Excellent'],[8.2096,90,'Good'],[14.31
 // said Blunder. Both reachable: loss is an integer in the Stockfish path. A27 below is the assertion that
 // would have caught it and A6..A10 could not, because their tolerance is 0.01cp against a 1.5e-4cp error.
 
+// ════════ BLOCK G - THE ACCURACY ARITHMETIC, RENDERED ════════
+// [batch 17 B4, QA11; jobs/gate-66-block-a-is-27-assertions-that-cannot-fail-2026-09-30, its remainder: "the accuracy half (moveAcc/gameAcc)
+// still has no rendered arithmetic assertion beyond B3/B5 bands"]. Block B reads the Opera game's accuracies only against loose bands
+// (>=70, >=80). This block fixes every evaluation (a seeded ct_evalcache entry, block F's route, so no engine drift) in a shape where the
+// arithmetic has ONE answer that does not depend on the volatility weights: every position alternates 0 and -X (white-POV cp), so every
+// White move drops 0 -> -X and every Black move -X -> 0, and BOTH sides lose the same win-chance D = wp(0) - wp(-X) on every move. With all
+// of a side's per-move accuracies equal, the weighted mean and the harmonic mean are both that one value, so the side's game accuracy must
+// be moveAcc(D) - ACC_SHIFT. The numbers are computed HERE from the published formulas, not read from the bundle: wp is Lichess's win%
+// curve (0.00368208), moveAcc is 103.1668*exp(-0.04354*D) - 3.1669, and the shift is Kunal's a39 "lowered 10" (12 Nov). Two inputs:
+// X=100 (D 9.10, moveAcc 66.24, expected 56.2) and X=300 (D 25.11, moveAcc 31.40, expected 21.4), two points on the curve so a changed
+// constant cannot agree with both by luck. NOT COVERED, and why: a39's floor of 25 in the harmonic half. With equal moves under 25 the
+// result is (m+25)/2-10 < 15 with the floor and m-10 < 15 without, and the summary clamps both to 15, so no input of this shape can tell
+// them apart on screen; it needs unequal moves, where the volatility weights enter. CT_G66_G_ONLY=1 runs this
+// block alone. G0 proves the seeded entry was read, as F0 does.
+async function blockG(){
+  const wp=(cp)=>50+50*(2/(1+Math.exp(-0.00368208*cp))-1);
+  const mAcc=(d)=>Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*Math.max(0,d))-3.1669));
+  const SANS=['a3','a6','b3','b6','c3','c6','d3','d6','e3','e6','f3','f6','g3','g6','h3','h6','a4','a5','h4','h5','Na3','Na6','Nh3','Nh6','Nb1','Nb8','Ng1','Ng8','Nd2','Nd7'];
+  const N=SANS.length;let pg='[Event "batch 17 accuracy arithmetic"]\n[White "W"]\n[Black "B"]\n[Result "*"]\n\n';
+  for(let k=0;k<N;k+=2)pg+=(k/2+1)+'. '+SANS[k]+' '+SANS[k+1]+' ';pg+='*';
+  let h=5381;const ks=SANS.join(' ')+'|sf18c';for(let i=0;i<ks.length;i++)h=((h<<5)+h+ks.charCodeAt(i))>>>0;const key='g'+h.toString(36)+'-'+N;
+  const nul=n=>new Array(n).fill(null);
+  for(const X of [100,300]){
+    const evW=[];for(let i=0;i<=N;i++)evW.push(i%2===0?0:-X);
+    const D=wp(0)-wp(-X),m=mAcc(D),want=Math.round(Math.max(15,Math.min(99.5,(m+Math.max(25,m))/2-10))*10)/10;
+    const g=await L.launch({geo:L.geoKey({w:375,h:730}),name:'winprob-acc-'+X,store:{ct_pool:'3',ct_evalcache:JSON.stringify({[key]:{evW,ev2W:nul(N+1),bU:nul(N),aU:nul(N),at:1}})}});
+    await g.open();await g.home();await g.settle(2500);await g.tile('Review');
+    await g.page.locator('textarea').first().fill(pg);await g.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
+    let up=true;try{await g.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});}catch(x){up=false;}
+    await g.settle(1200);
+    const hit=await g.page.evaluate((k)=>{try{const v=JSON.parse(localStorage.getItem('ct_evalcache')||'{}')[k];return v?{at:v.at,evW:v.evW}:null;}catch(e){return null;}},key);
+    const txt=up?await g.page.locator('[data-ct="rev-summary"]').innerText():'';
+    const accs=[...txt.matchAll(/([\d.]+)%\s*\n\s*ACCURACY/g)].map(x=>parseFloat(x[1]));
+    L.say(up&&!!hit&&hit.at>1&&JSON.stringify(hit.evW)===JSON.stringify(evW)&&accs.length===2,'G0 PRECONDITION X='+X+': the review graded the SEEDED evaluations (cache entry read, unchanged) and both accuracies parsed off the summary ('+accs.join(', ')+')',{up,at:hit&&hit.at,accs});
+    L.say(accs.length===2&&accs.every(a=>Math.abs(a-want)<=0.15),'G1 X='+X+': every move of both sides loses '+D.toFixed(2)+' win-chance, so each side\'s accuracy is moveAcc('+D.toFixed(2)+') = '+m.toFixed(2)+' through the game mean, less 10 = '+want+' - the summary shows White '+accs[0]+' and Black '+accs[1],{D,m,want,accs});
+    L.say(g.errs.length===0,'G X='+X+': zero app errors',g.errs.slice(0,3));
+    await g.close();
+  }
+}
 L.run(async()=>{
+  if(process.env.CT_G66_G_ONLY==='1'){L.note('CT_G66_G_ONLY=1: block G alone - a control or a probe, never the suite');await blockG();return;}
   // ════════ BLOCK A - THE LADDER, AS SHIPPED, PER INPUT ════════
   const src=fs.readFileSync(BUNDLE,'utf8');
   // Extract rather than assume. Each of these is a number the bundle must carry for #440 to be in it.
@@ -494,6 +534,7 @@ L.run(async()=>{
     }
     await f.close();
   }
+  await blockG();
 });
 // THE CONTROL RECORD gates/control-audit.js READS [#546 item (89)]. #545 measured this control and deferred the line so its gated
 // tree would not change; its trial bundle did not survive its container, so it was REBUILT from the recipe at #546 with
@@ -508,3 +549,4 @@ L.run(async()=>{
 // CONTROL-RECORD: d76455f2 2026-12-03 total=87 red=28 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - Block E's PRECONDITION and rung lines and Block F's rows red at 375x730 (no move line); the re-key 87/0 on 47c224e35e5c
 // CONTROL-RECORD: fcec73f6 2026-12-08 total=87 red=1 scope=trial:3f90c335d9dd how=#555 B2 (jobs/delete-the-drills-dead-local-quick-grade-path-and-gate-17s-drill-grade-arithmetic-2026-12-01): THE TREE BEFORE (4b19a401's chess.jsx, the drill's quick grade still a fourth grading site) - C7 red (5 and 5 against 4); the deletion (trial ae5c10b7f4db) 87/0
 // CONTROL-RECORD: 1ce530d1 2026-12-08 total=97 red=1 scope=trial:86e9c640293b how=#555 B1 (jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21) block B's third column, engineFail 'pool': a trial bundle of the #555 tree (src 5f2842350804) whose sfEval1 fallback searches depth 6 instead of 16 (the pool untouched) - red: only B4 [engineFail pool] (White, who won, picks up a bad row: whiteBadRows 1); the pool 3 and ct_pool=1 columns, the ROUTE line, blocks A, C and E green. A thin margin (one line) because the Opera Game's grades are robust to a shallow search; the control still crosses a line only the new column reads. The unmutated tree reads 97/0 (base bundle b27a22462f41)
+// CONTROL-RECORD: c5a6f162 2026-12-14 total=103 red=3 scope=trial:c7463942db7b how=batch 17 B4 QA11 (jobs/gate-66-block-a-is-27-assertions-that-cannot-fail-2026-09-30, the accuracy half): moveAcc's decay 0.04354 -> 0.04 (chess.jsx, search "103.1668*Math.exp(-0.04354") - red: G1 at X=100 (58.5 shown, 56.2 wanted) and X=300 (24.6 against 21.4), and A0 (the provenance read of the constant); block B's accuracy bands B3/B5 stay green on it; the head trial e2c4137dc934 103/0
