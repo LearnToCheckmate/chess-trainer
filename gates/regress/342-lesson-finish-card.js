@@ -13,6 +13,12 @@
 //   e  Next lesson opens the next lesson of the group (its name differs; the card is gone); Practice again restarts the line (card gone,
 //      no Complete! in the note)
 //   f  the X's glyph is the row's word size (its Range box within 1px of the words'), gate 26's invariant 2 on this row (#555 B2)
+//   g  [batch 17 B4, LS1; jobs/the-lesson-finish-card-clips-practice-again-at-320-2026-12-14] every button on the card is WHOLE: neither
+//      it nor anything inside it has a scrollWidth over its clientWidth (#556 at 320x568: 'Practice again' 124 in 110, centred so no
+//      ellipsis drew: the replay glyph sliced off the left and 'Practice agair'), and its ink (a Range over its contents) lies inside its box
+//   h  [LS1] the moves line above the footer is not cut by the card: either the card's top is at or below the line's bottom, or the line
+//      is not painted while the card is up (#556 at 320x568: card top 474 inside the line's 466..496, the line's '6' and its last
+//      characters left as slivers beside and above the card); and after the card's X the line is painted again
 // CONTROL-RECORD: 454980b3 2026-12-09 total=32 red=19 scope=trial:00bbd4aee66e how=(run at cfbd31b1) #555 B2, THE TREE BEFORE (c82411db's chess.jsx): Complete! is a note with a 'more' chip and no card - a, b, c (where asserted), d and both e lines red; the denominator and error lines green
 // CONTROL-RECORD: 31e3e40b 2026-12-09 total=18 red=2 scope=env:CT_G994_GEOS=kunal761,se how=#555 B2, TC-R555l12f: THE TREE BEFORE (the head 215ed908's chess.jsx, trial 7a87fe762f20: the X at fontSize 17) - TC-R555l12f red at kunal761 and se (glyph box 19 against the words' 17, 17); the fix (trial de46159f5673) 36/0 at all four phones
 const L=require('../lib');const D=require('../drive/lesson');
@@ -20,9 +26,11 @@ const GEOS=(process.env.CT_G994_GEOS||'kunal761,390,kunal,se').split(',');
 const read=(b)=>b.page.evaluate(()=>{const c=document.querySelector('[data-ct="lesson-finish"]');const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom,r:r.right,t:(e.innerText||'').replace(/\s+/g,' ').trim()};};
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
   const gh=e=>{if(!e)return null;const rg=document.createRange();rg.selectNodeContents(e);const r=rg.getBoundingClientRect();return Math.round(r.height*10)/10;};   /* the glyph's own box (a Range over the button's contents), not the button's: CLAUDE.md, a container is not its contents */
-  const bs=c?[...c.querySelectorAll('button')].map(e=>({...R(e),gh:gh(e),lab:e.getAttribute('aria-label')||''})):[];
+  const ink=e=>{const rg=document.createRange();rg.selectNodeContents(e);const r=rg.getBoundingClientRect();return {l:+r.left.toFixed(1),r:+r.right.toFixed(1)};};
+  const bs=c?[...c.querySelectorAll('button')].map(e=>({...R(e),gh:gh(e),lab:e.getAttribute('aria-label')||'',sw:Math.max(e.scrollWidth-e.clientWidth,...[...e.querySelectorAll('*')].map(k=>k.scrollWidth-k.clientWidth)),cw:0,ink:ink(e)})):[];
+  const ml=document.querySelector('[data-ct="lesson-moves-line"]');
   const title=[...document.querySelectorAll('div,span')].find(e=>/^Close$/.test(e.getAttribute('aria-label')||''));
-  return {vw:innerWidth,vh:innerHeight,card:R(c),bs,board:R(g),name:((document.querySelector('[data-ct="lesson-name"]')||{}).innerText||'')+'|'+(document.body.innerText||'').replace(/\s+/g,' ').slice(0,160),
+  return {vw:innerWidth,vh:innerHeight,card:R(c),bs,board:R(g),ml:ml?{...R(ml),vis:getComputedStyle(ml).visibility}:null,name:((document.querySelector('[data-ct="lesson-name"]')||{}).innerText||'')+'|'+(document.body.innerText||'').replace(/\s+/g,' ').slice(0,160),
     note:((document.querySelector('[data-ct="lesson-note"]')||{}).innerText||'').replace(/\s+/g,' ')};});
 L.run(async()=>{
   for(const geo of GEOS){const b=await L.launch({geo,name:'g994-'+geo});await b.open();let err=null,m=null;
@@ -41,8 +49,12 @@ L.run(async()=>{
     //   is the words' height within 1px (it was 17px type beside 15px words: a 19px box beside 17px ones).
     const xb=m.bs.find(x=>x.lab==='Close'),wds=m.bs.filter(x=>x.lab!=='Close');
     L.say(!!xb&&wds.length>=2&&wds.every(w=>Math.abs(w.gh-xb.gh)<=1),geo+': TC-R555l12f the X is the row\'s word size: its glyph box '+(xb&&xb.gh)+'px against the words\' '+wds.map(w=>w.gh).join(', ')+'px, within 1px',{x:xb,words:wds.map(w=>({t:w.t,gh:w.gh}))});
+    L.say(m.bs.length>=3&&m.bs.every(x=>x.sw<=0.5&&x.ink.l>=x.x-0.5&&x.ink.r<=x.r+0.5),geo+': TC-R555l12g every button on the card is whole ('+m.bs.map(x=>(x.lab||x.t)+' over by '+x.sw+', ink '+x.ink.l+'..'+x.ink.r+' in '+Math.round(x.x*10)/10+'..'+Math.round(x.r*10)/10).join('; ')+')',m.bs);
+    const mlOver=!!m.card&&!!m.ml&&m.ml.b>m.card.y+0.5;
+    L.say(!!m.card&&!!m.ml&&m.ml.h>0&&(!mlOver||m.ml.vis==='hidden'),geo+': TC-R555l12h the card (top '+(m.card&&Math.round(m.card.y*10)/10)+') does not cut the moves line ('+(m.ml&&(Math.round(m.ml.y*10)/10+'..'+Math.round(m.ml.b*10)/10+', '+m.ml.vis))+(mlOver?', overlapped so not painted':', clear of it')+')',{card:m.card,ml:m.ml});
     const b1=m.board;try{await b.page.click('[data-ct="lesson-finish-close"]');await b.settle(500);}catch(e){}
     const m2=await read(b);
+    L.say(!!m2.ml&&m2.ml.h>0&&m2.ml.vis==='visible',geo+': TC-R555l12h after the X the moves line is painted ('+(m2.ml&&m2.ml.vis)+')',m2.ml);
     L.say(!m2.card&&!!m2.board&&Math.abs(m2.board.y-b1.y)<0.5&&Math.abs(m2.board.w-b1.w)<0.5,geo+': TC-R555l12d the X closes the card and the board did not move (top '+Math.round(b1.y*10)/10+' -> '+(m2.board&&Math.round(m2.board.y*10)/10)+', width '+Math.round(b1.w*10)/10+' -> '+(m2.board&&Math.round(m2.board.w*10)/10)+')',{before:b1,after:m2.board});
     // e: Next lesson, then Practice again on a fresh Complete!
     let nm0=m.name,m3=null;try{await D.states['practice-complete'](b);await b.settle(900);await b.page.click('[data-ct="lesson-finish-next"]');await b.settle(1200);m3=await read(b);}catch(e){err=String(e).replace(/\u001b\[\d+m/g,'').slice(0,700);}
