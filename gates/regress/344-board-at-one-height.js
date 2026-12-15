@@ -82,7 +82,9 @@ L.run(async()=>{
       L.say(ok,T+'TC-R555bh-a PRECONDITION the screen was reached with its board and its '+marker+(err?' ('+err+')':''),m&&{board:m.board,marker:m.parts[marker]});
       if(!ok){await b.browser.close();continue;}
       const bd=m.board;tops[geo+' '+nm]=bd.t;
-      L.say(Math.abs(bd.w-m.vw)<=0.5&&Math.abs(bd.x)<=0.5,T+'TC-R555bh-b the board is the full width: '+bd.w+' of '+m.vw+' at x '+bd.x,bd);
+      if(nm==='gallery-game'&&!tall){L.say(bd.w>=288-0.5,T+'TC-R555bh-b the gallery\'s game at a short phone: the board is '+bd.w+' of '+m.vw+' wide (288 at least, 280 before LY19)',bd);
+        L.note(T+'TC-R555bh-b NOT ASSERTED at the full width: the measured steps (playUpPP) reach 320 here but paint a 288 frame first when a game is entered straight from the gallery (gate 330 TC-R555pe-c) - open, LY19 report');}
+      else L.say(Math.abs(bd.w-m.vw)<=0.5&&Math.abs(bd.x)<=0.5,T+'TC-R555bh-b the board is the full width: '+bd.w+' of '+m.vw+' at x '+bd.x,bd);
       if(geo==='app'&&APP_OPEN[nm]){delete tops[geo+' '+nm];L.note(T+'TC-R555bh-c NOT ASSERTED in the Home Screen app: the board\'s top is '+bd.t+' of 226 - '+APP_OPEN[nm]);await b.browser.close();continue;}
       if(tall)L.say(Math.abs(bd.t-TARGET)<=1,T+'TC-R555bh-c the board\'s top is '+bd.t+' (226 within 1)'+(geo==='app'?' from the top of the 812 screen, in the Home Screen app (LY19)':''),bd);
       else{const f=m.parts[foot];

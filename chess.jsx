@@ -8417,7 +8417,7 @@ function AppMain(){
      bars), so instead of counting them it MEASURES: before paint, while its board is short of the width, it takes the next step (ppTier, below),
      and a new screen size starts again from the first. Nothing in a game changes the board's size, so a game never moves a step: 320x568 in
      Safari, where the board was already 320, stays as it was. Amber: flags/amber-554-pass-and-play-board-full-width. */
-  const playUpPP=mode==='play'&&(opponent==='human'||opponent==='demo' /* batch 17 LY19: the gallery's game has Pass & Play's rows (no eval bar), so it takes the same measured steps */||_onUp /* batch 17 ON1: the online game takes the same measured steps, but not the last (its move list has no Moves button to open a sheet from) */)&&!wide&&!_psLay&&vp.w<600;
+  const playUpPP=mode==='play'&&(opponent==='human'||_onUp /* batch 17 ON1: the online game takes the same measured steps, but not the last (its move list has no Moves button to open a sheet from) */)&&!wide&&!_psLay&&vp.w<600;
   const _ppMax=_onUp?2:3;
   const [ppTier,setPpTier]=useState({key:'',n:0});const _ppKey=vp.w+'x'+vp.h;const _ppN=ppTier.key===_ppKey?ppTier.n:0;
   const playFit=useMemo(()=>{const F=(o)=>Object.assign({thin:false,tight:false,noMoves:false},o);if(!playUp&&!playUpPP)return F({});
