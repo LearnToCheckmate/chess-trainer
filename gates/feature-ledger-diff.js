@@ -54,10 +54,32 @@ function appCommits(repo, ref) {
   return out.split('\n').filter(Boolean).map(l => { const i = l.indexOf('\t'); return { sha: l.slice(0, i), subj: l.slice(i + 1) }; });
 }
 
-function diff(commits, acc, since) {
-  const builds = new Map(), unattributed = [];
+/* batch 17 OP1 (#556, seat B2): THE BATCH ERA'S COMMITS LEAD WITH A JOB CODE, NOT A BUILD NUMBER ('ON1 (batch 17, B2): ...', 'Merge seat B2
+   (batch 17): ...'), so from #555 on most app-code commits were 'unattributed' and owed no row - measured on b8beca63: 262 of them, every app
+   change of batches 15 to 17 among them. Such a commit is now attributed to THE BUILD THAT SHIPPED IT: the first commit after it on the ref that
+   changes app.js, read by the stamp gates/build.sh writes into the bundle ('#NNN - date ET'). One that no app.js after it ships yet is
+   PENDING (built on the branch, not in a bundle), which owes nothing until a bundle carries it - the #442 rule. */
+function shipOf(repo, ref, sha, cache) {
+  let s;
+  try {
+    s = cp.execFileSync('git', ['-C', repo, 'log', '--reverse', '--ancestry-path', '--format=%h', sha + '..' + ref, '--', 'app.js'],
+      { encoding: 'utf8', maxBuffer: 64 << 20 }).split('\n').filter(Boolean)[0];
+  } catch (e) { return null; }
+  if (!s) return null;
+  if (!cache.has(s)) {
+    let n = null;
+    try { const b = cp.execFileSync('git', ['-C', repo, 'show', s + ':app.js'], { encoding: 'utf8', maxBuffer: 64 << 20 });
+      const m = /#(\d{3,4}) - \d{4}-\d\d-\d\d \d\d:\d\d ET/.exec(b); n = m ? +m[1] : null; } catch (e) {}
+    cache.set(s, n);
+  }
+  return cache.get(s);
+}
+
+function diff(commits, acc, since, ship) {
+  const builds = new Map(), unattributed = [], pending = [];let shipped = 0;
   for (const c of commits) {
-    const m = /^#(\d+)[a-z]?\b/.exec(c.subj);   // #424b is #424's second commit
+    let m = /^#(\d+)[a-z]?\b/.exec(c.subj);   // #424b is #424's second commit
+    if (!m && ship) { const n = ship(c.sha); if (n != null) { m = [null, String(n)]; c.via = 'shipped in #' + n; shipped++; } else if (n === null && ship.pending(c.sha)) { pending.push(c); continue; } }
     if (!m) { unattributed.push(c); continue; }
     const n = +m[1];
     if (n < since) continue;
@@ -66,7 +88,7 @@ function diff(commits, acc, since) {
   }
   const nums = [...builds.keys()].sort((a, b) => a - b);
   const owed = nums.filter(n => !acc.has(n));
-  return { nums, owed, builds, unattributed };
+  return { nums, owed, builds, unattributed, pending, shipped };
 }
 
 function report(r, acc, since, ref) {
@@ -77,7 +99,9 @@ function report(r, acc, since, ref) {
     const cs = r.builds.get(n);
     console.log(`  OWED #${n}: ${cs.length} app-code commit(s), e.g. ${cs[cs.length - 1].sha} ${cs[cs.length - 1].subj.slice(0, 100)}`);
   }
-  console.log(`  unattributed app-code commits on ${ref} (subject leads with no #NNN, whole history): ${r.unattributed.length}`);
+  console.log(`  attributed by the bundle that shipped them (no #NNN in the subject): ${r.shipped || 0}; pending, in no bundle yet: ${(r.pending || []).length}`);
+  for (const c of (r.pending || []).slice(0, 3)) console.log(`    pending ${c.sha} ${c.subj.slice(0, 100)}`);
+  console.log(`  unattributed app-code commits on ${ref} (no #NNN and no bundle stamp to read, whole history): ${r.unattributed.length}`);
   for (const c of r.unattributed.slice(0, 5)) console.log(`    ${c.sha} ${c.subj.slice(0, 100)}`);
   console.log(`FEATURE-LEDGER ${r.owed.length ? 'RED' : 'GREEN'}: owed=${r.owed.length} of ${r.nums.length}` +
     (r.owed.length ? ' [' + r.owed.map(n => '#' + n).join(' ') + ']' : ''));
@@ -110,7 +134,10 @@ function main(argv) {
   } catch (e) { console.error('feature-ledger-diff: NOT CHECKED - ref ' + ref + ' does not resolve in ' + repo); return 2; }
   const acc = accounted(ledger);
   if (!acc.size) { console.error('feature-ledger-diff: NOT CHECKED - the ledger file carries no moved_/movedNote_/movedIn key; wrong document?'); return 2; }
-  const r = diff(appCommits(repo, ref), acc, since);
+  const cache = new Map(), ship = (sha) => shipOf(repo, ref, sha, cache);
+  let anyBundle = null;   /* a ref that has never carried a bundle has no 'pending': its unnumbered commits stay unattributed */
+  ship.pending = (sha) => { try { if (anyBundle === null) anyBundle = !!cp.execFileSync('git', ['-C', repo, 'log', '-1', '--format=%h', ref, '--', 'app.js'], { encoding: 'utf8' }).trim(); if (!anyBundle) return false; return !cp.execFileSync('git', ['-C', repo, 'log', '--format=%h', sha + '..' + ref, '--', 'app.js'], { encoding: 'utf8' }).trim(); } catch (e) { return false; } };
+  const r = diff(appCommits(repo, ref), acc, since, ship);
   if (!r.nums.length) { console.error('feature-ledger-diff: NOT CHECKED - no app-code build found on ' + ref + ' from #' + since); return 2; }
   report(r, acc, since, ref);
   return r.owed.length ? 1 : 0;
@@ -151,6 +178,15 @@ function selftest() {
     say(r.code === 1 && /OWED #421/.test(r.out), 'FLD-5', `--since widens the window: #421 becomes owed (got ${r.code})`);
     r = run({ title: 'not the ledger' }, []);
     say(r.code === 2 && /NOT CHECKED/.test(r.out), 'FLD-6', `a document with no movement keys is NOT CHECKED, exit 2 (got ${r.code})`);
+    /* batch 17 OP1: commits that lead with a job code are attributed to the bundle that shipped them */
+    commit('chess.jsx', 'ON1 (batch 17, B2): a job-coded app change');
+    fs.writeFileSync(path.join(T, 'app.js'), 'var s="#556 - 2026-12-14 18:07 ET";\n'); git('add', 'app.js'); git('-c', 'commit.gpgsign=false', 'commit', '-qm', 'bundle for the batch');
+    commit('chess.jsx', 'RV2 (batch 17, B2): built, not yet in a bundle');
+    r = run(full, ['--since', '422']);
+    say(r.code === 1 && /OWED #556/.test(r.out) && /owed=1 of 5 \[#556\]/.test(r.out), 'FLD-8', `a job-coded app commit is owed by the build whose bundle shipped it (#556) (got ${r.code})`);
+    say(/pending, in no bundle yet: 1\b/.test(r.out) && !/OWED #557/.test(r.out), 'FLD-9', 'a job-coded commit after the last bundle is PENDING and owes nothing yet');
+    r = run({ ...full, moved_556: [] }, ['--since', '422']);
+    say(r.code === 0 && /owed=0 of 5/.test(r.out), 'FLD-10', `with moved_556 written the batch is accounted for (got ${r.code})`);
     r = run(full, ['--ref', 'no-such-ref']);
     say(r.code === 2 && /does not resolve/.test(r.out), 'FLD-7', `an unresolvable ref is exit 2, never a clean bill (got ${r.code})`);
   } finally { fs.rmSync(T, { recursive: true, force: true }); }
