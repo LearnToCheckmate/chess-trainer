@@ -30,7 +30,7 @@ const STORE={ct_pool:'3',ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('B
   ct_ccuser:'',ct_liuser:'',ct_accts:['cc:alpha'],ct_acctgames:{'cc:alpha':GAMES}};
 // each reading returns {items:[{n,r:{x,y,w,h}}],missing:[names]}: the rect of every thing the step checks, or the names that are not there
 const READ=(spec)=>`(()=>{const R=e=>{const q=e.getBoundingClientRect();return {x:q.left,y:q.top,w:q.width,h:q.height};};const vis=e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&getComputedStyle(e).visibility!=='hidden';};
-  const bar=document.querySelector('[data-ct="rec-cap"]');const out={items:[],missing:[],bar:bar?R(bar):null,vh:innerHeight,vw:innerWidth,sid:(/\u00b7\s([A-Z]{3}-\d+)\s\u00b7/.exec(' '+(bar?(bar.innerText||'').replace(/\s+/g,' '):'')+' ')||[])[1]||null};   /* the caption's step id is read IN THE SAME evaluate as the things, so a step that began between the caption read and this one (LST-6 scrolling the list away from LST-5's chip) cannot lend its screen to the earlier step */
+  const bar=document.querySelector('[data-ct="rec-cap"]');const out={items:[],missing:[],bar:bar?R(bar):null,vh:innerHeight,vw:innerWidth,cap:bar?bar.innerText:null};   /* the caption's step id is read IN THE SAME evaluate as the things, so a step that began between the caption read and this one (LST-6 scrolling the list away from LST-5's chip) cannot lend its screen to the earlier step */
   for(const s of ${JSON.stringify(spec)}){let e=null;if(s.minVh&&innerHeight<s.minVh)continue;   /* a thing this layout does not draw on a short screen (the eval graph at 320x568) is not asked for there */
     if(s.ct)e=[...document.querySelectorAll('[data-ct="'+s.ct+'"]')].find(x=>vis(x)&&(!s.re||new RegExp(s.re,'i').test(x.innerText||'')));
     else if(s.text){e=[...document.querySelectorAll('button,span,div')].filter(x=>vis(x)&&x.children.length===0||x.tagName==='BUTTON').find(x=>vis(x)&&new RegExp(s.text).test((x.innerText||'').trim())&&!x.closest('[data-ct="rec-cap"]'));}
@@ -62,7 +62,7 @@ const hit=(a,b)=>!(a.y+a.h<=b.y+0.5||a.y>=b.y+b.h-0.5||a.x+a.w<=b.x+0.5||a.x>=b.
         const cap=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rec-cap"]');return e?(e.innerText||'').replace(/\s+/g,' '):null;}).catch(()=>null);
         if(!cap){if(seenAny)break;await b.settle(250);continue;}seenAny=true;
         const m=/·\s([A-Z]{3}-\d+)\s·/.exec(' '+cap+' ');const sid=m&&m[1];
-        if(sid&&C.steps[sid]){const rd=await b.page.evaluate(READ(C.steps[sid])).catch(()=>null);if(rd&&rd.sid===sid){n[sid]=(n[sid]||0)+1;last[sid]=rd;}}
+        if(sid&&C.steps[sid]){const rd=await b.page.evaluate(READ(C.steps[sid])).catch(()=>null);const rsid=rd&&rd.cap&&(/\u00b7\s([A-Z]{3}-\d+)\s\u00b7/.exec(' '+rd.cap+' ')||[])[1];if(rd&&rsid===sid){n[sid]=(n[sid]||0)+1;last[sid]=rd;}}
         await b.settle(250);
       }
       for(const sid of Object.keys(C.steps)){
