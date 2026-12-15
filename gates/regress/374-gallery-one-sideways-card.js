@@ -19,6 +19,7 @@
 //             types, the menu sheet). The harness cannot turn a phone: each geometry checks that every step REACHES its screen.
 //   TC-QA39-c the walk reaches RECORDING COMPLETE with the one card, and zero app errors.
 // The drills are seeded as gate 362 seeds them (three legal cards a type), so Practice your mistakes has a card to show.
+// CONTROL-RECORD: 848e09e3 2026-12-15 total=62 red=54 scope=trial:292011995a53 how=QA39 THE SUBJECT REMOVED: today's bundle (16 cards, no SDW), CT_SRC the tree before (5ac4f1c5's chess.jsx) - TC-QA39-a red twice (no card SDW; 10 captions and notes outside SDW ask for a turn: DRL, PLY, RVW, BRD and RVX), and at both geometries every TC-QA39-b step line red (Play with ct_walkfrom 16 walks no card) and TC-QA39-c red (no RECORDING COMPLETE of card 17); the presence lines and zero errors green. Fix trial 614cdfb52505: 62/0
 const L=require('../lib');const fs=require('fs');const path=require('path');
 const ROOT=path.join(__dirname,'..','..');
 const vis=`const vis=(e)=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&getComputedStyle(e).visibility!=='hidden';};`;
