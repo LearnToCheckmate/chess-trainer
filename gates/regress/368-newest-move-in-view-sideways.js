@@ -6,6 +6,10 @@
 // runs 196, which reads it. TC-R294..R297 at 761x375. THE ENGINE BRANCH: as gate 196 (every launch passes ct_pool; the
 // single-worker path and the engineFail fallbacks are not visited; the Review part's engine line depends on the pooled review).
 // CONTROL-RECORD: 2d428769 2026-12-12 total=21 red=2 scope=env:CT_196_PARTS=drill how=(run at 2d428769) #555 wrap-up, the grading machine's break newest-not-scrolled (gates/pairs/breaks/196-newest-move-not-scrolled-into-view.diff: the drill box lists his moves and no longer scrolls to the current one), trial ce40844ef37e, graded through this gate at 761x375 - 2 red of 21; box-not-listing (86be6f1def83) 4 red and engine-line-runs-off (7f894652ad5e) 1 red the same run; the real tree (bf1a79c54f65) 21/0 - pairs job ...-2026-11-19--368 ALL CHECKED
+// QA17 (batch 17, B6): this file is a wrapper with no L.say( of its own, so the control audit could match no record to it ("the gate
+// carried no L.say( line") and it stayed uncovered for ever. The line below is the audit's own declaration for a gate whose assertions
+// live in another file: gate 196's L.say( lines count as this gate's, read at each record's sha.
+// CONTROL-ASSERTIONS-IN: gates/regress/196-newest-move-in-view.js
 process.env.CT_196_GEOS = process.env.CT_196_GEOS || 'land';
 process.env.CT_196_LABEL = '368-newest-move-in-view-sideways';   // its COVERAGE and pass/fail lines name this gate, not 196
 require('./196-newest-move-in-view.js');
