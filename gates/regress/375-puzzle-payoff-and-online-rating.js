@@ -17,6 +17,8 @@
 //             the winner's ct_rating goes 400 -> 428 over 1 game (K 56 under 10 games, expected score 0.5: 56 x 0.5 = 28, computed here), and
 //             the result shows '+28' in [data-ct=rating-change].
 // CT_G375_ONLY=b (the payoff) or c (the rating) runs one block.
+// CONTROL-RECORD: 282d2eff 2026-12-15 total=10 red=1 scope=trial:e6362de9cf8d how=batch 17 B4 QA8: the puzzle payoff never played (chess.jsx, the solve path's playFinish call made unreachable) - TC-FC-375a's payoff line red, the board stays on the solved position; the tree's trial e38bb94641c8 10/0
+// CONTROL-RECORD: 282d2eff 2026-12-15 total=10 red=2 scope=trial:2f524acd5355 how=batch 17 B4 QA8: the online rating exchange skipped (chess.jsx, the settle effect returns before eloDelta) - both TC-FC-375b lines red (400 over 0 games, no rating-change)
 const L=require('../lib');const E=require('../engine-extract');const fs=require('fs'),path=require('path');
 const ONLY=process.env.CT_G375_ONLY||'';const on=k=>!ONLY||ONLY===k;
 const occ=(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;return [...g.children].slice(0,64).map((k,i)=>k.querySelector('img')?i:-1).filter(i=>i>=0).join(',');});
