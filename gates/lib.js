@@ -391,7 +391,14 @@ process.on('exit',()=>{try{if(_srv&&_srv.proc)_srv.proc.kill();}catch(e){}for(co
 function siteDir(app,tag){
   const swept=sweepStaleSites();if(swept)console.log('     swept '+swept+' stale site dir(s) left by a process that no longer exists [#546]');
   const d=path.join(__dirname,'.site',String(process.pid)+(tag?'-'+tag:''));fs.rmSync(d,{recursive:true,force:true});fs.mkdirSync(d,{recursive:true});_ownSites.add(d);
-  for(const f of fs.readdirSync(ROOT)){if(f==='.git'||f==='gates'||f==='app.js')continue;fs.symlinkSync(path.join(ROOT,f),path.join(d,f));}
+  /* batch 17 SP1: since the lesson library loads after Home's first paint, index.html no longer carries <script src="./lessons.js">. A bundle
+     from before that (a control, gate 147's reference, any CT_APP from an older tree) reads window.CTLESSONS as it loads, so for such a bundle
+     the site's index.html is a COPY with that tag put back in front of app.js - the page it shipped with. A bundle that loads the library
+     itself carries the string '__ctLibP' (chess.jsx libLoad). Printed when it happens, so a run says which page it served. */
+  const legacy=(()=>{try{return fs.readFileSync(app,'utf8').indexOf('__ctLibP')<0;}catch(e){return false;}})();
+  for(const f of fs.readdirSync(ROOT)){if(f==='.git'||f==='gates'||f==='app.js'||(legacy&&f==='index.html'))continue;fs.symlinkSync(path.join(ROOT,f),path.join(d,f));}
+  if(legacy){let h=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');if(h.indexOf('src="./lessons.js"')<0)h=h.replace('<script src="./app.js"></script>','<script src="./lessons.js"></script>\n  <script src="./app.js"></script>');fs.writeFileSync(path.join(d,'index.html'),h);
+    console.log('     index.html: the bundle loads no lesson library itself (no __ctLibP), so lessons.js is put back before app.js, as its own tree shipped it [batch 17 SP1]');}
   fs.copyFileSync(app,path.join(d,'app.js'));return d;
 }
 let _srv=null;

@@ -337,7 +337,12 @@ function evalPawns(game){
 // ═══════════════════════════════════════════════════════════════
 //  OPENING LIBRARY  — main lines, variations, gambits + traps
 // ═══════════════════════════════════════════════════════════════
-const OPENINGS=window.CTLESSONS.OPENINGS; // #311 split
+/* batch 17 SP1 (jobs/speed-check-regressions-2026-11-12 SPD-04, the part the orchestrator kept for this batch): THE LESSON LIBRARY LOADS AFTER
+   HOME'S FIRST PAINT. lessons.js (235 KB, 67 KB gzipped) was a blocking script before app.js; now the app asks for it once Home is on screen
+   (libLoad, below). Until it arrives these four arrays are EMPTY and are filled IN PLACE, so every reference to them stays the same array;
+   a screen that needs a lesson shows a short wait and a tap on one waits for it (selectOpening). The harness serves an older bundle with the
+   lessons.js tag put back (gates/lib.js siteDir), as its own tree shipped it. */
+const OPENINGS=[]; // #311 split; filled by libFill
 // ═══════════════════════════════════════════════════════════════
 //  PGN IMPORT + GAME ANALYSIS
 // ═══════════════════════════════════════════════════════════════
@@ -4358,7 +4363,7 @@ function regradeGame(res,cache,userColor,rule,oldVer){   // oldVer: the stored t
 }
 // Background tally of a game's move quality for the USER (or all moves if color unknown). Yields periodically so it can run without freezing the UI.
 async function analyzeGameCounts(pgn,userColor){
-  try{
+  try{if(!_libReady)await libLoad();   /* batch 17 SP1: the book plies read the lesson library's lines */
     const _st=pgnStart(pgn);if(_st.err)return null;   // #547 item (78) / #549 item (66): a refused [FEN] header is never estimated; a set-up game is estimated from its header
     const sans=parsePGN(pgn);if(!sans||!sans.length)return null;
     const res=loadSANs(sans,_st.game);if(!res||!res.plies.length)return null;
@@ -4676,7 +4681,7 @@ const PZ_TIERS=(()=>{const N=PZ.length,K=_RANKS.length,out=[];for(let k=0;k<K;k+
 const PZ_TIER_OF={}; PZ_TIERS.forEach((t,ti)=>t.ids.forEach(id=>{PZ_TIER_OF[id]=ti;}));
 // Endgame & theory lessons. Same shape as openings but each starts from a custom position (fen).
 // Validated every build with python-chess: every fen is a LEGAL position (side-not-to-move is NOT in check), every line is legal from its fen, and mating lines end in checkmate. selectOpening also guards this at load.
-const ENDGAMES=window.CTLESSONS.ENDGAMES; // #311 split
+const ENDGAMES=[]; // #311 split; filled by libFill
 
 function findMoveBySAN(game,san){const want=cleanSAN(san);for(const mv of getLegal(game)){const nb=applyMove(game.board,mv);if(cleanSAN(toSAN(game,mv,nb))===want)return mv;}return null;}
 // ── Play: adaptive strength + clock helpers ──
@@ -4697,8 +4702,18 @@ function gameAfterLine(line){let g=initGame();for(const s of line){const mv=find
 // Position + last move after the first `ply` moves of a line (drives the auto-demo)
 function demoState(line,ply,startFEN){let g=startFEN?fromFEN(startFEN):initGame(),last=null;for(let i=0;i<ply&&i<line.length;i++){const mv=findMoveBySAN(g,line[i]);if(!mv)break;last=mv;g=makeMove(g,mv);}return{game:g,last};}
 // Batch 1 additions (2026-06-19): mainstream Sicilians, anti-Sicilians, Semi-Slav, KIA + 4 gambits. Lines engine-verified.
-const MORE=window.CTLESSONS.MORE; // #311 split
-const LIB=OPENINGS.concat(ENDGAMES).concat(MORE);
+const MORE=[]; // #311 split; filled by libFill
+const LIB=[];   /* OPENINGS, ENDGAMES and MORE in that order, once lessons.js has run */
+let _libReady=false;const _libSubs=new Set();
+/* lessons.js sets window.CTLESSONS when it runs; libFill copies it in, and __ctLessonsLoaded says it has (a gate reads it). */
+function libFill(){if(_libReady)return true;if(typeof window==='undefined')return false;const C=window.CTLESSONS;if(!C||!C.OPENINGS)return false;
+  OPENINGS.push(...C.OPENINGS);ENDGAMES.push(...C.ENDGAMES);MORE.push(...C.MORE);LIB.push(...OPENINGS,...ENDGAMES,...MORE);_libReady=true;try{window.__ctLessonsLoaded=1;}catch(e){}
+  _libSubs.forEach(f=>{try{f();}catch(e){}});_libSubs.clear();return true;}
+function libLoad(){if(libFill())return Promise.resolve(true);if(typeof window==='undefined'||typeof document==='undefined')return Promise.resolve(false);if(window.__ctLibP)return window.__ctLibP;
+  window.__ctLibP=new Promise(res=>{_libSubs.add(()=>res(true));let tries=0;const go=()=>{const sc=document.createElement('script');sc.src='./lessons.js';sc.async=true;
+    sc.onload=()=>{if(!libFill()&&tries<3){tries++;setTimeout(go,1500*tries);}};sc.onerror=()=>{if(tries<3){tries++;setTimeout(go,1500*tries);}};document.head.appendChild(sc);};go();});
+  return window.__ctLibP;}
+libFill();   /* a page that ran lessons.js before the app (an older index.html, or a harness that injects it) has it at once */
 /* #549 item (65), jobs/the-openings-list-carries-petrov-and-petroff-as-two-adjacent-lessons-2026-10-04, on the orchestrator's ruling of
    4 Nov 2026: "Petroff (Russian) Defense" is the one lesson; "Petrov (Russian) Defense" is gone. Nothing a player banked under the old name
    is lost: ct_learnprog (and its '§variation' keys) and ct_train are re-keyed to the survivor on load and on a cloud merge, days unioned.
@@ -4728,7 +4743,7 @@ const migLearnProg=(o)=>{if(!o||typeof o!=='object')return o;let ch=false;const 
    slate holding a renamed or removed lesson kept a ghost: the plan read 4 of 5, every refill was capped by the raw array and the ghost could not
    be swapped out, so the tier could never clear (true of "Petrov (Russian) Defense" since #549). Names are mapped through LIB_RENAMED, any name
    the library no longer has is dropped, and duplicates go. */
-const migSlate=(a)=>{if(!Array.isArray(a))return [];const have=new Set(LIB.map(l=>l.name));const out=[];for(const x of a){if(typeof x!=='string')continue;const n=LIB_RENAMED[x]||x;if(have.has(n)&&out.indexOf(n)<0)out.push(n);}return out;};
+const migSlate=(a)=>{if(!Array.isArray(a))return [];const have=new Set(LIB.map(l=>l.name));const out=[];for(const x of a){if(typeof x!=='string')continue;const n=LIB_RENAMED[x]||x;if((!LIB.length||have.has(n))&&out.indexOf(n)<0)out.push(n);}return out;};   /* batch 17 SP1: before the library has loaded nothing is dropped (it cannot be checked yet); the slate is checked again when it arrives */
 const migTrain=(o)=>{if(!o||typeof o!=='object')return o;let ch=false;const out={...o};
   for(const k of Object.keys(o)){const to=LIB_RENAMED[k];if(!to)continue;ch=true;const a=out[to],b=o[k];
     if(!a||((b&&b.reps)||0)>((a&&a.reps)||0))out[to]=b;delete out[k];}
@@ -7204,6 +7219,15 @@ function AppMain(){
   const [trainMastery,setTrainMastery]=useState(()=>{try{return migTrain(JSON.parse(localStorage.getItem('ct_train')||'{}'));}catch{return {};}});
   const [learnLine,setLearnLine]=useState([]);
   const [lastLesson,setLastLesson]=useState(()=>{try{const v=localStorage.getItem('ct_lastlesson');return migLastLesson(v!==null&&v!==''?parseInt(v):null);}catch{return null;}});
+  /* batch 17 SP1: the lesson library (lessons.js) is asked for AFTER Home's first paint - two animation frames after mount, so the first frame is
+     drawn - and the screen re-renders when it is filled. libWait: a lesson was tapped before it arrived (a short wait is shown). The last lesson's
+     NAME is kept (ct_lastlessonname) so Home's Continue line is drawn on the first frame, before the library is there. */
+  const [libReady,setLibReady]=useState(_libReady);const [libWait,setLibWait]=useState(false);
+  useEffect(()=>{if(_libReady){setLibReady(true);return;}let dead=false;const go=()=>{libLoad().then(()=>{if(dead)return;setLibReady(true);setCoachTargets(t=>{const m=migSlate(t);return (m.length===t.length&&m.every((x,i)=>x===t[i]))?t:m;});});};
+    let r1=0,r2=0;try{r1=requestAnimationFrame(()=>{r2=requestAnimationFrame(()=>setTimeout(go,0));});}catch(e){setTimeout(go,50);}
+    return ()=>{dead=true;try{cancelAnimationFrame(r1);cancelAnimationFrame(r2);}catch(e){}};},[]);
+  const lastLessonName=(lastLesson!=null&&LIB[lastLesson])?LIB[lastLesson].name:(()=>{try{const v=localStorage.getItem('ct_lastlessonname');return (lastLesson!=null&&v)?v:null;}catch(e){return null;}})();
+  useEffect(()=>{if(libReady&&lastLesson!=null&&LIB[lastLesson]){try{localStorage.setItem('ct_lastlessonname',LIB[lastLesson].name);}catch(e){}}},[libReady,lastLesson]);
   const [learnLabel,setLearnLabel]=useState('');
   const [demoPly,setDemoPly]=useState(0);
   const [demoPlaying,setDemoPlaying]=useState(false);
@@ -9372,8 +9396,10 @@ function AppMain(){
   const readHintPrefs=()=>{if(hintPrefsRef.current===null){try{hintPrefsRef.current=JSON.parse(localStorage.getItem('ct_hintprefs')||'{}');}catch{hintPrefsRef.current={};}}return hintPrefsRef.current;};
   const setHintFor=(key,val)=>{const p=readHintPrefs();if(key)p[key]=val;try{localStorage.setItem('ct_hintprefs',JSON.stringify(p));}catch{}const C=(typeof window!=='undefined')?window.CTCloud:null;if(C&&cloudUser){try{C.save({hintprefs:p});}catch(e){}}};
   // ── Learn: load opening ──
-  const selectOpening=(idx)=>{setBankOffer(false);
+  const selectOpening=(idx)=>{if(!_libReady){setLibWait(true);libLoad().then(()=>{setLibWait(false);selectOpening(idx);});return;}   /* batch 17 SP1: a tap before the library has arrived waits for it */
+    setBankOffer(false);
     const op=LIB[idx];
+    if(!op)return;
     if(op&&op.fen){let _ok=true;try{const _g=fromFEN(op.fen);if(isInCheck(_g.board,opp(_g.turn)))_ok=false;}catch(e){_ok=false;}if(!_ok){setOnlineInfo('That position needs a fix and is unavailable right now.');return;}}
     setOpenIdx(idx);setLastLesson(idx);try{localStorage.setItem('ct_lastlesson',String(idx));}catch{}setLearnCat(op.cat);setLearnPhase('demo');setLearnLine(op.line);setLearnLabel(op.name);setOpenMsg('');setOpenStep(0);const _hp=readHintPrefs();setShowHint(_hp[op.name]!==undefined?_hp[op.name]:false);setRevealHint(false);
     setDemoPly(0);setDemoPlaying(true);
@@ -9707,6 +9733,7 @@ function AppMain(){
   });
 
   const importGame=async(pgnArg,meta)=>{
+    if(!_libReady){try{await Promise.race([libLoad(),new Promise(r=>setTimeout(r,8000))]);}catch(e){}}   /* batch 17 SP1: the opening name and the book read the lesson library */
     const text=(typeof pgnArg==='string')?pgnArg:pgnText;
     /* #554 B2: a caller that would switch to Review before the review exists (Analyze this line) passes the switch as meta.switchTo; it runs
        at once unless the game's output is cached, when it runs with the finished review, so no other Review screen paints in between. */
@@ -10777,6 +10804,7 @@ function AppMain(){
     if(mode!=='analyze'||homeScreen||regradeDoneRef.current||!ccGames||!ccGames.length)return;
     let dead=false;
     (async()=>{
+    if(!_libReady){await libLoad();if(dead)return;}   /* batch 17 SP1: the regrade's book plies read the lesson library's lines */
     const GS=gameStatsRef.current||{};const all=evalCacheAll();const games=[];let noCache=0;
     const _cacheEmpty=!all||Object.keys(all).length===0;let _t0=performance.now();
     for(const g of ccGames){
@@ -12375,7 +12403,7 @@ function AppMain(){
      const p=C.feedbackSend(d,file||null);if(p&&p.catch)p.catch(()=>{});}catch(e){}};
    const sendFbNote=()=>{const t=String(fbText||'').trim();if(!t){setFbOpen(false);return;}const ctx=fbCtx();const block='[Chess Trainer feedback]\n'+ctx+'\nnote: '+t;let ok=false;const _viaTa=()=>{try{const ta=document.createElement('textarea');ta.value=block;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();const r=document.execCommand('copy');document.body.removeChild(ta);return !!r;}catch(_){return false;}};try{const _pr=navigator.clipboard.writeText(block);ok=true;if(_pr&&_pr.catch)_pr.catch(()=>{/* #554 item 99 (gate 298 TC-R539e): a refused clipboard rejected unhandled - a page error on every send where the browser denies it; it falls back to the textarea copy and says so if that fails too */if(!_viaTa())setFbCopied(false);});}catch(e){}if(!ok){try{const ta=document.createElement('textarea');ta.value=block;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);ok=true;}catch(_){}}const _ts=Date.now();try{const arr=JSON.parse(localStorage.getItem('ct_feedback_notes')||'[]');arr.push({t,ctx,ts:_ts});localStorage.setItem('ct_feedback_notes',JSON.stringify(arr.slice(-50)));}catch(e){}try{postReport('feedback',{ctx,note:t,ts:_ts});}catch(_){}fbCloud(t,ctx,_ts,fbFile(fbShotRef.current));setFbCopied(ok);setFbSent(true);setFbText('');};
   const _lessonNm=(mode==='learn'&&openIdx!==null&&LIB[openIdx])?LIB[openIdx].name:null;
-  const _coachRec=useMemo(()=>{const lvl=cpuElo<1000?'endgames':(cpuElo<1500?'openings':'gambits');const pool=LIB.map((o,i)=>({o,i})).filter(x=>groupOf(x.o.cat)===lvl);const list=pool.length?pool:LIB.map((o,i)=>({o,i}));if(!list.length)return null;const seed=Math.floor(Date.now()/86400000);const pick=list[seed%list.length];const msg=cpuElo<1000?'New to chess? Lock in the endgame basics':(cpuElo<1500?'Build a solid opening you can trust':'Ready for sharp play? Learn to attack');return {idx:pick.i,name:pick.o.name,msg};},[cpuElo]);
+  const _coachRec=useMemo(()=>{const lvl=cpuElo<1000?'endgames':(cpuElo<1500?'openings':'gambits');const pool=LIB.map((o,i)=>({o,i})).filter(x=>groupOf(x.o.cat)===lvl);const list=pool.length?pool:LIB.map((o,i)=>({o,i}));if(!list.length)return null;const seed=Math.floor(Date.now()/86400000);const pick=list[seed%list.length];const msg=cpuElo<1000?'New to chess? Lock in the endgame basics':(cpuElo<1500?'Build a solid opening you can trust':'Ready for sharp play? Learn to attack');return {idx:pick.i,name:pick.o.name,msg};},[cpuElo,libReady]);
   const coachNudge=()=>{const pTot=pzTotalSolved(pzSolvedMap)+pzOSolved;const gReviewed=gsRealKeys().length,gAny=Object.keys(gameStatsRef.current||{}).length;const dTd=(daily&&daily.date===dstr(new Date()))?(daily.count||0):0;
     if(gReviewed===0)return{tip:gAny>0?"Review one of your games in full and I'll show you where it turned.":"Import one of your games and I'll show you exactly where it turned.",goLabel:'Review',go:()=>{setCoachOpen(false);setHomeScreen(false);setMode('analyze');}};
     if(pTot===0)return{tip:"Warm up with a quick tactics puzzle. They sharpen your eye fast.",goLabel:'Solve puzzles',go:()=>{setCoachOpen(false);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}};
@@ -13690,12 +13718,12 @@ function AppMain(){
                  Next, which goes to the next undone item (the lesson, or Continue: <lesson>, while the lesson is undone; the puzzle roadmap after it). The
                  third line keeps answer a31 (Kunal, 11 Nov 2026: 'any one lesson or puzzle keeps the streak ... so all three read as a bonus'). */
               const _today=(()=>{const t=dstr(new Date());const d=(daily3&&daily3.date===t)?daily3:{lesson:0,puz:0};const L=d.lesson>=1,P1=d.puz>=1,P2=d.puz>=2;const allDone=L&&P1&&P2;const nDone=(L?1:0)+(P1?1:0)+(P2?1:0);
-              const _ds=(daily&&daily.streak)||0;const _cont=(!L&&lastLesson!=null&&LIB[lastLesson]);
+              const _ds=(daily&&daily.streak)||0;const _cont=(!L&&!!lastLessonName) /* batch 17 SP1: the name, drawn before the library loads */;
               const goNext=()=>{setHomeScreen(false);if(!L&&_cont){setMode('learn');selectOpening(lastLesson);}else if(!L){setMode('learn');setOpenIdx(null);}else{setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}};
               const dot=(done,lab)=>(<span style={{display:'flex',alignItems:'center',gap:6,maxWidth:'100%'}}><span style={{width:18,height:18,borderRadius:9,flexShrink:0,display:'inline-flex',alignItems:'center',justifyContent:'center',fontSize:11,background:done?'#2e6b3f':'rgba(255,255,255,.08)',border:'1px solid '+(done?'#4faf6b':'rgba(255,255,255,.22)'),color:done?'#eaf6ec':'#bbb'}}>{done?'✓':''}</span><span style={{fontSize:12,color:done?'#cfe8d4':'#cfc9bd',minWidth:0,overflowWrap:'anywhere'}}>{lab}</span></span>);
               return(<button data-ct="home-today" onClick={goNext} style={{width:'100%',display:'flex',flexDirection:'column',gap:7,background:allDone?'linear-gradient(135deg,rgba(79,175,107,.16),rgba(46,107,63,.10))':'linear-gradient(135deg,rgba(212,175,55,.14),rgba(120,90,20,.10))',border:'1px solid '+(allDone?'rgba(79,175,107,.45)':'rgba(212,175,55,.4)'),borderRadius:12,padding:'11px 14px',boxShadow:SHADOW_BOX,cursor:'pointer',textAlign:'left',color:'inherit'}}>
                 <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:8}}><span style={{fontWeight:700,fontSize:14,color:'#f0e6cf',minWidth:0}}>{'🔥 '+(_ds>=1?(_ds+'-day streak'):'Start a streak')}</span><span style={{fontSize:12,fontWeight:600,color:'#d8c48d',flexShrink:0}}>{'Today '+nDone+' of 3'}</span></div>
-                <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}>{dot(L,_cont?('Continue: '+String(LIB[lastLesson].name))/* #549 item (100), jobs/labels-truncate-in-shared-rows-2026-09-24, Amber: flags/amber-549-home-continue-full-name: the WHOLE name; the label wraps inside its dot (minWidth 0) when it does not fit on one line. */:'Lesson')}{dot(P1,'Puzzle')}{dot(P2,'Puzzle')}<span style={{marginLeft:'auto',fontSize:12.5,fontWeight:700,color:'#f1d98c',flexShrink:0}}>{allDone?'Puzzles ›':'Next ›'}</span></div>
+                <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}>{dot(L,_cont?('Continue: '+String(lastLessonName))/* #549 item (100), jobs/labels-truncate-in-shared-rows-2026-09-24, Amber: flags/amber-549-home-continue-full-name: the WHOLE name; the label wraps inside its dot (minWidth 0) when it does not fit on one line. */:'Lesson')}{dot(P1,'Puzzle')}{dot(P2,'Puzzle')}<span style={{marginLeft:'auto',fontSize:12.5,fontWeight:700,color:'#f1d98c',flexShrink:0}}>{allDone?'Puzzles ›':'Next ›'}</span></div>
                 <div style={{fontSize:12 /* #553 q23: was 11 */,lineHeight:'12px' /* the line box of the 11px line it replaced, so the Today card keeps its height */,color:'#b8b0a0'}}>{allDone?'done for today':'bonus · any one keeps your streak'/* #550 answer a31 */}</div>
               </button>);})();
             const _hc=!hbig&&!hLand;   /* #550 AUD-H01 / answer a18 (Kunal on the Desk, B10-AUD-H01: 'Compact footer and tiles'): on a phone Home fits one screen - one-line tile captions, 80pt icons, a 12pt row gap, and the look, style and two icon buttons in one 44pt row with the build line on one line under it (docs/app-audit-2026-11-11 AUD-H01, its first option) */
@@ -13726,7 +13754,7 @@ function AppMain(){
               </div>
               {isPro?<span style={{flexShrink:0,fontSize:22,color:'var(--ac2)',opacity:.7}}>›</span>:<span style={{flexShrink:0,fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:'#2a2010',background:'#f0d48a',borderRadius:8,padding:'3px 8px',boxShadow:'0 2px 5px rgba(0,0,0,.35)'}}>PRO 🔒</span>}
             </div>);})();
-            const _continue=(lastLesson!=null&&LIB[lastLesson])?(<button onClick={()=>{setHomeScreen(false);setMode('learn');selectOpening(lastLesson);}} style={{width:'100%',display:'flex',alignItems:'center',gap:12,background:'linear-gradient(135deg,rgba(240,162,78,.18),rgba(180,99,31,.12))',border:'1px solid rgba(240,162,78,.42)',borderRadius:12,padding:'13px 14px',boxShadow:SHADOW_BOX,cursor:'pointer',textAlign:'left',color:'inherit'}}><span style={{fontSize:30,lineHeight:1,flexShrink:0}}>↩</span><div style={{flex:1,minWidth:0}}><div style={{fontSize:'clamp(13px,2.3vw,13px)',color:'var(--ac2)',fontWeight:800,letterSpacing:.5,textTransform:'uppercase'}}>Continue</div><div style={{fontSize:'clamp(14px,2.8vw,15.5px)',fontWeight:700,color:'#fff',lineHeight:1.3,marginTop:1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{LIB[lastLesson].name}</div></div><span style={{flexShrink:0,fontSize:22,color:'var(--ac2)',opacity:.75}}>›</span></button>):null;
+            const _continue=lastLessonName?(<button onClick={()=>{setHomeScreen(false);setMode('learn');selectOpening(lastLesson);}} style={{width:'100%',display:'flex',alignItems:'center',gap:12,background:'linear-gradient(135deg,rgba(240,162,78,.18),rgba(180,99,31,.12))',border:'1px solid rgba(240,162,78,.42)',borderRadius:12,padding:'13px 14px',boxShadow:SHADOW_BOX,cursor:'pointer',textAlign:'left',color:'inherit'}}><span style={{fontSize:30,lineHeight:1,flexShrink:0}}>↩</span><div style={{flex:1,minWidth:0}}><div style={{fontSize:'clamp(13px,2.3vw,13px)',color:'var(--ac2)',fontWeight:800,letterSpacing:.5,textTransform:'uppercase'}}>Continue</div><div style={{fontSize:'clamp(14px,2.8vw,15.5px)',fontWeight:700,color:'#fff',lineHeight:1.3,marginTop:1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{lastLessonName}</div></div><span style={{flexShrink:0,fontSize:22,color:'var(--ac2)',opacity:.75}}>›</span></button>):null;
             if(hSide)return(   /* #555 B2: his sideways Home (question 132, pick A) - see hSide */
               <div data-ct="home-side" style={{width:'100%',display:'flex',flexDirection:'column',gap:7}}>
                 <style>{'[data-ct="home-side"]>[data-ct="home-side-cards"]>div>*{margin:0!important;width:100%;height:100%}[data-ct="home-side"]>[data-ct="home-side-coach"]>*{margin:0!important}'}</style>
@@ -13770,7 +13798,7 @@ function AppMain(){
 
       {coachOpen&&(()=>{const plan=coachPlan();const rows=[];
         rows.push({ic:'🎯',lab:'Train your openings',sub:'Drill the lines you know, move by move',tint:['#14b8a6','#0f766e'],on:()=>{setCoachOpen(false);setHomeScreen(false);setMode('learn');setOpenIdx(null);setLearnGroup('train');}});
-        if(lastLesson!=null&&LIB[lastLesson])rows.push({ic:'↩',lab:'Continue where you left off',sub:LIB[lastLesson].name,tint:['#f0a24e','#b4631f'],on:()=>{setCoachOpen(false);setHomeScreen(false);selectOpening(lastLesson);}});
+        if(lastLessonName)rows.push({ic:'↩',lab:'Continue where you left off',sub:lastLessonName,tint:['#f0a24e','#b4631f'],on:()=>{setCoachOpen(false);setHomeScreen(false);selectOpening(lastLesson);}});
         if(_coachRec)rows.push({ic:'🦉',lab:"Coach's pick",sub:'Try '+_coachRec.name,tint:['#7bbf5a','#4a7a33'],on:()=>{setCoachOpen(false);setHomeScreen(false);selectOpening(_coachRec.idx);}});
         rows.push({ic:'🔤',lab:'Read chess notation',sub:'Squares, pieces & move symbols',tint:['#0ea5e9','#0369a1'],on:()=>{setCoachOpen(false);setHomeScreen(false);setMode('learn');setOpenIdx(null);setLearnGroup('notation');}});
         return(<div style={{position:'fixed',inset:0,zIndex:540,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',padding:`max(56px,calc(env(safe-area-inset-top,0px) + 12px)) 18px max(20px,env(safe-area-inset-bottom,0px))`,overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
@@ -17179,7 +17207,7 @@ function AppMain(){
           <div style={{width:'100%'}}>
             <div style={{textAlign:'center',marginBottom:16}}>
               {wide?<div style={{fontFamily:"var(--head)",fontSize:'clamp(20px,5.2vw,28px)',color:'#fff',fontWeight:700,letterSpacing:.3,lineHeight:1.12}}>What do you want to learn?</div>:<div style={{fontSize:'clamp(15px,4vw,16px)',color:'rgba(255,255,255,.88)',fontWeight:700,lineHeight:1.25}}>What do you want to learn?</div>}{/* #550 FMT-A-01: upright the title is the top row's 'Discover'; the question stays as the first line */}
-              <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.62)',marginTop:4}}>{LIB.length} lessons, taught move by move</div>
+              <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.62)',marginTop:4}}>{LIB.length?(LIB.length+' lessons, taught move by move'):'\u00a0' /* batch 17 SP1: never '0 lessons' while the library loads */}</div>
             </div>
             <div ref={discGridRef} data-ct="discover-tiles" style={{display:'grid',gridTemplateColumns:pageRail?'repeat(4,1fr)':'1fr 1fr',rowGap:6,columnGap:10,width:'100%',maxWidth:pageRail?560:380,margin:'0 auto',...(discRowH?{gridAutoRows:discRowH+'px'}:null)}}>
               {[{key:'openings',label:'Openings',icon:'🚀',tint:['#3b82f6','#1d4ed8']},{key:'gambits',label:'Gambits',icon:'⚔️',tint:['#ef4444','#b91c1c']},{key:'endgames',label:'Endgames',icon:'👑',tint:['#a855f7','#7c3aed']},{key:'tactics',label:'Tactics & strategy',icon:'💡',tint:['#10b981','#047857'],isNew:true}].map((t,gi)=>{const n=t.isNew?null:LIB.filter(o=>groupOf(o.cat)===t.key).length;if(!t.isNew&&!n)return null;return(
@@ -17780,6 +17808,7 @@ function AppMain(){
         <button data-ct="rev-ready-open" onClick={()=>{setRevReady(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');}} style={{flex:'0 0 auto',minHeight:44,padding:'0 14px',borderRadius:10,background:'#2f8a5b',border:'none',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer'}}>Open</button>
         <button data-ct="rev-ready-close" aria-label="Close" onClick={()=>setRevReady(null)} style={{flex:'0 0 auto',width:44,height:44,borderRadius:10,background:'transparent',border:'none',color:'rgba(255,255,255,.8)',cursor:'pointer',display:'inline-flex',alignItems:'center',justifyContent:'center',padding:0}}><svg viewBox="0 0 24 24" width={18} height={18} aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none"/></svg></button>
       </div>)}
+      {((!libReady&&!homeScreen&&mode==='learn')||libWait)&&(<div data-ct="lessons-wait" role="status" aria-live="polite" style={{position:'fixed',inset:0,zIndex:465,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(13,16,21,.94)',color:'rgba(255,255,255,.82)',fontSize:15,fontWeight:700,letterSpacing:.2}}>Loading the lessons…</div>)}{/* batch 17 SP1: the lesson library arrives after Home's first paint; until it has, a lesson screen says so (a short wait, under the tab bar) instead of drawing an empty list */}
       {!homeScreen&&!_hideTabs&&(()=>{/* #554 B3 item 48, AUD-R15: a drill is opened from Review and its back button says Review, so the tab bar lights Review while one is open (it lit Puzzles) */const _ta=mode==='learn'?'learn':mode==='puzzle'?(mistakeMode?'analyze':'puzzle'):mode==='analyze'?'analyze':mode==='play'?'play':'';const _go=(k)=>{setMenuOpen(false);setCoachOpen(false);if(_glistOn&&k!=='analyze'&&k!=='home')setGlTab(true);   /* #555 B2 SPD-06's second half: the list is kept across this switch */if(k==='home'){setHomeScreen(true);return;}setHomeScreen(false);if(k==='learn'){setMode('learn');setOpenIdx(null);setLearnGroup(null);setLearnCat(null);}else if(k==='puzzle'){setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}else if(k==='analyze'){setMode('analyze');}else if(k==='play'){setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}};return lessonFocus?null:<_TabBar active={_ta} go={_go} side={sideRail||pageRail} sideRight={pageRail?0:pzRail?Math.max(0,_grpPad-1)/* the rail is 63 painted (62 + its 1px left border), so it starts one px further right than the 62 the group pad centres; flush, not over the column */:(tacRail?_tacPad:0)}/>;})()}
       {/* #394 (kunal-lesson-footer-icons-small): THE BOXES WERE NEVER THE PROBLEM, THE GLYPHS WERE.
           Measured off his screenshot (1125x2436, 2.616 px/pt, so pt == CSS px): the five buttons are 50.5pt
