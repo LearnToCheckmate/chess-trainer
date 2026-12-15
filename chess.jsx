@@ -8277,7 +8277,7 @@ function AppMain(){
        untrimmed size, the box gives a line back, so the text never costs the board its width. A note taller than the box scrolls inside it with its
        'more' chip (AUD-L13, job 77), as before. */
     try{const lh=parseFloat(getComputedStyle(el).lineHeight)||19.14;
-      if(boardPx<(sqBoard0Ref.current||0)-0.5){if(noteL>3)setNoteL(noteL-1);return;}
+      if(boardPx<(sqBoard0Ref.current||0)-0.5){if(noteSp>0){setNoteSp(0);return;}if(noteL>3)setNoteL(noteL-1);return;}   /* LY19: the spacer goes first */
       const kids=[...pn.children];const pr=pn.getBoundingClientRect();const used=kids.length?Math.max(...kids.map(k=>k.getBoundingClientRect().bottom)):pr.top;
       const S=Math.floor(pr.bottom-used-1)+(noteL-3)*lh;
       /* batch 17 LY19: the lesson's rows put its board at 226 from the TOP ROW; in the Home Screen app the top row sits under the status bar (its top
@@ -8287,7 +8287,7 @@ function AppMain(){
       const give=off>0?Math.ceil(off/lh):0;const cap=Math.max(3,6-give);
       const L=Math.max(3,Math.min(cap,3+Math.floor(S/lh)));if(L!==noteL)setNoteL(L);
       /* the spacer is read off the board itself once the box has its lines: whatever is still between the board's top and 226 */
-      let sp=0;if(off>0){const bd=boardRef.current;sp=noteSp;if(bd&&L===noteL)sp=Math.max(0,Math.round((noteSp+BOARD_AT-bd.getBoundingClientRect().top)*2)/2);}
+      let sp=0;if(off>0){const bd=boardRef.current;sp=noteSp;if(bd&&L===noteL)sp=Math.max(0,Math.min(noteSp+Math.max(0,Math.floor(pr.bottom-used-1)),Math.round((noteSp+BOARD_AT-bd.getBoundingClientRect().top)*2)/2));}   /* only the panel's own slack: the spacer never costs the board its width (gate 238 at 320x568) */
       if(Math.abs(sp-noteSp)>=0.5)setNoteSp(sp);}catch(e){}
   });
   /* #550 answer a21 (Kunal on the Desk, B10-Q21: "Option B: the move list under the board"; jobs/a-streamlined-board-view-like-chesscoms-2026-11-11,
