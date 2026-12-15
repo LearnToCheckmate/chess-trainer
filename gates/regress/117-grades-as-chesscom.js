@@ -17,6 +17,7 @@
 // CONTROL-RECORD: c33e447 2026-11-11 total=19 red=1 scope=env:CT_SRC=g-prev how=gradeHist never reads the engine's own move as a zero drop - TC-R196f F2 red alone
 // CONTROL-RECORD: c33e447 2026-11-11 total=19 red=1 scope=env:CT_SRC=g-book how=Book overrides Forced - TC-R196c C3 red alone
 // CONTROL-RECORD: d8f11e60 2026-12-08 total=19 red=6 scope=env:CT_SRC=ctl117.jsx-md5-1bb3d1f60eb2 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): 0fd75fcb's chess.jsx with GRADES2_DEFAULT false (the old grades; sed 's/^const GRADES2_DEFAULT=true;/const GRADES2_DEFAULT=false;/') - A1, A2, C1, D3, D4 and E1 red; the real tree 24/0
+// CONTROL-RECORD: 8a7d3ec4 2026-12-14 total=19 red=1 scope=env:CT_SRC=D.jsx-md5-3ca3233f35de how=BR7 (batch 17, B6): the tree before rule A (a84fa9cd's chess.jsx, GRADE_VER 14) - TC-R196a A2 red alone; the rule-A tree 24/0
 const L=require('../lib');
 const E=require('../engine-extract.js');
 console.log('117-grades-as-chesscom: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5+' (blocks A-F); bundle '+(process.env.CT_APP||'app.js')+' (block Z)');

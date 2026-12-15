@@ -8,6 +8,10 @@
 // CONTROL-RECORD: ad34c09 2026-11-11 total=44 red=3 scope=trial:ae73915f78b8 how=the bundle before rule 3 (t64, no New features row for it) - TC-R194k Z1, Z2 and Z3 red; the node blocks green
 // CONTROL-RECORD: a4182f6e 2026-12-01 total=40 red=2 scope=env:CT_SRC=chess.jsx-of-a4182f6e-md5-7c9b0ced4ccc how=#554 B3, his pick B on q25: the tree before - TC-R194f E1b red (the d4 knight with safe squares is not Brilliant at gap 0) and E1 red on its escape field only (its verdict, not Brilliant, is the same before and after: E1's verdict control is the nc-E row above); on chess.jsx d8bb82a95f9b 45/0 with block Z (trial 83aca49967b0)
 // CONTROL-RECORD: d8f11e60 2026-12-08 total=40 red=1 scope=env:CT_SRC=ctl116.jsx-md5-63474dc3fb43 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): 0fd75fcb's chess.jsx with clause A removed from rule 3's ok (no lossWin<BRIL_A) - TC-R194b A1 red alone; the real tree 45/0
+// CONTROL-RECORD: 8a7d3ec4 2026-12-14 total=46 red=6 scope=env:CT_SRC=D.jsx-md5-3ca3233f35de how=BR7 (batch 17, B6): the tree before rule A (a84fa9cd's chess.jsx, rule D: clause A at 8.2096, GRADE_VER 14; CT_APP /home/user/chess-trainer/app.js) - H3, H4, H5, A4, FT01 and F-ALL red; the rule-A tree 51/0 on trial 2f79d7ffe155
+// CONTROL-RECORD: 8a7d3ec4 2026-12-14 total=46 red=3 scope=env:CT_SRC=m-noext-md5-95a7372f3ee9 how=BR7: rule-A chess.jsx with the review's handed-in lossWin ignored (brilliantGate recomputes it) - A3, A4 and A5 red
+// CONTROL-RECORD: 8a7d3ec4 2026-12-14 total=46 red=2 scope=env:CT_SRC=m-nolinea-md5-52827ea07ebb how=BR7: rule-A chess.jsx with ext.lineA ignored (the regrade preview's old side graded at 3.6754 too) - H5 and A5 red
+// CONTROL-RECORD: 8a7d3ec4 2026-12-14 total=46 red=2 scope=env:CT_SRC=m-nobump-md5-242929b11d63 how=BR7: rule-A chess.jsx with GRADE_VER's rule-3 digit left at 4 - H4 and H6 red (a review stamped with the current version lists 21.R1xb6)
 'use strict';
 // gates/regress/116-brilliant-rule-3.js - BRILLIANT RULE 3, ON BY DEFAULT WITH ITS SWITCH. US-R127 / TC-R194a..k.
 //
