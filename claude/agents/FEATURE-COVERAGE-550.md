@@ -478,3 +478,83 @@ discover-reshuffle: HM-12 · home-tile-icons: HM-03 · saved-reviews-forever: R9
   tables are the inherited ones, and `92-skin-icons.js` is wrongly listed as cited by no case at HEAD.
 - `gates/verify-log.sh --citations` and `gates/story-join` outputs were not consulted; this join is independent of
   them and may disagree with them on rows whose layout `cases.py` reads differently.
+
+
+---
+
+## 6. Batch 17 (B4, QA8): the four gate-asserted features registered - features covered 26 -> 30 of 55
+
+Re-run on the run branch at `0d1031bd` (the merge of seat B4's LY3 and PL2), from the working tree's `claude/stories/TEST-CASES.md`, with the
+scripts below (`cases.py` as in section 5; `join.py` written here, since section 5 described it in prose; it reads the 55 feature names from
+section 2's table and the feature -> story assignment from section 5's `fmap` paragraph, as used). The required-and-on-disk gate set is
+**301** (`comm -12` of `gates/gate-manifest.tsv`'s required rows and `ls gates/regress/*.js`).
+
+| | case rows | features covered |
+|---|---|---|
+| `0d1031bd` before this commit (`git show HEAD:claude/stories/TEST-CASES.md`) | 1198 | **26 / 55** - the same figure section 2 read at #550's HEAD, which is the check that this `join.py` reproduces that one |
+| after this commit (51 rows added: TC-HM-001 … 046 for US-HM-01 … 10 from `49-home.js`, TC-PL-014/015/016 and 019/020 for US-PL-07 and US-PL-09 from `46-play.js`) | 1249 | **30 / 55** |
+
+The four that moved are the ones section 2 named: `play-hint` (US-PL-07), `play-clocks-offline` (US-PL-09), `coach` (US-HM-09) and
+`home-tile-icons` (US-HM-03). **No new gate and no new assertion**: every added row is something a required gate already printed on every run;
+the register now says so. The screen half is not re-derived here (section 3's 19 / 31 is #550's reading), so the two counts published side by
+side today are **features 30 / 55** (this section) and **surfaces 19 / 31** (section 3, #550).
+
+**Still left, from the job's whatIsLeft:** five SHIPPED features with no case - `lesson-notation`, `lesson-auto-finish`, `achievements`,
+`rating`, `feedback` (section 2's seven less `play-hint` and `coach`); the features with no story (24 of 55 map to no story id in `fmap`, so
+no case can cover them until a story is written); the surface-id join's EXECUTED column (section 4); and whether 55 equals his 'split count
+plus one' member for member.
+
+```
+grep -v '^#' gates/gate-manifest.tsv | awk -F'\t' 'NF>1&&$2=="required"{print $1}' | sort > required.txt
+ls gates/regress/ | grep '\.js$' | sort > ondisk.txt; comm -12 required.txt ondisk.txt > ok.txt     # 301
+python3 cases.py claude/stories/TEST-CASES.md > cases.tsv                                          # 1249
+python3 join.py cases.tsv ok.txt                                                                   # features 55 mapped 31 covered 30
+```
+
+`join.py`:
+
+```python
+import re,sys
+doc=open('claude/agents/FEATURE-COVERAGE-550.md').read()
+# the 55 features: section 2 table rows "| n | name | ..."
+sec2=doc[doc.index('## 2.'):doc.index('## 3.')]
+feats=[]
+for l in sec2.split('\n'):
+    m=re.match(r'^\|\s*(\d+)\s*\|\s*([a-z0-9/-]+)\s*\|',l)
+    if m: feats.append(m.group(2))
+# fmap prose
+fm=doc[doc.index('**`fmap`'):]
+fm=fm[fm.index(':**')+3:fm.index('the other 25: none')]
+fm=re.sub(r'\s+',' ',fm)
+def expand(tok):
+    m=re.match(r'^([A-Z]+-?)(\d+)\.\.(\d+)$',tok)
+    if m:
+        p=m.group(1);a,b=int(m.group(2)),int(m.group(3));w=len(m.group(2))
+        return [p+str(i).zfill(w) for i in range(a,b+1)]
+    return [tok]
+fmap={}
+for part in fm.split(' · '):
+    if ':' not in part: continue
+    name,ids=part.split(':',1);name=name.strip()
+    toks=re.findall(r'[A-Z]+-?\d+(?:\.\.\d+)?',ids)
+    st=set()
+    for t in toks:
+        for x in expand(t): st.add('US-'+x)
+    for n in name.split('/'):
+        n=n.strip()
+        if n.startswith('lesson-') or '/' in name: pass
+    if name=='lesson-tactics/gambits/endgames':
+        fmap[name]=st
+    else: fmap[name]=st
+ok=set(open(sys.argv[2]).read().split())
+rows=[l.rstrip('\n').split('\t') for l in open(sys.argv[1]) if l.strip()]
+cov=[];unc=[]
+for f in feats:
+    st=fmap.get(f,set());c=False
+    for r in rows:
+        s=set(x for x in r[1].split(',') if x);g=set(x for x in (r[2].split(',') if len(r)>2 else []) if x)
+        if s&st and g&ok: c=True;break
+    (cov if c else unc).append(f)
+print('features',len(feats),'mapped',sum(1 for f in feats if fmap.get(f)),'covered',len(cov))
+print('uncovered:',' '.join(unc))
+```

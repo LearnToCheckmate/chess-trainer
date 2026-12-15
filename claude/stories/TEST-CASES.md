@@ -2509,3 +2509,74 @@ never built is accepted the same way; that residual is
 | TC-R555fr2 | US-R264 | Gate 998, the same static check. | pushTokens/{uid}: get, create/update and delete only for the signed-in owner; a write holds only tokens and at, tokens a list of at most 10; no list, no other allow line. Control: red on the pairs break push-tokens-open-to-anyone. | `gates/regress/358-server-review-rules.js` | #555 B2 |
 | TC-R555fr3 | US-R264 | Gate 998, the same static check. | The catch-all match /{document=**} denies read and write, and each collection has exactly one match block. | `gates/regress/358-server-review-rules.js` | #555 B2 |
 | TC-R555fr4 | US-R264 | Gate 998: index.html and functions/index.js as text. | The app only reads reviewJobs (one onSnapshot(doc), no client write); its pushTokens write is {tokens, at} under its own uid cut to 10; the functions write jobs through the admin Firestore. | `gates/regress/358-server-review-rules.js` | #555 B2 |
+
+## Registered at batch 17 from the gate's own source - Home (gates/regress/49-home.js)
+
+QA8 (batch 17, B4; jobs/coverage-count-features, its whatIsLeft (2)): gate 49 has asserted TC-HM-001 … TC-HM-046 on every run (024 is printed at run time by the tile loop's counter, so a grep of the source finds 45), and
+this register held none of them, because their definitions live in `claude/stories/HOME-LANE-2026-09-15.md`, which no commit holds - so
+US-HM-01 … US-HM-10 read as having no case. These rows are read from the gate's own `L.say` messages and block headers at 0d1031bd
+(each 'what it asserts' paraphrases the message the gate prints; the story is the one the gate's header lines 27-47 give that block). They are
+a record of what the suite already asserts, not new cases: re-derive with `grep -oE "TC-HM-0[0-4][0-9]" gates/regress/49-home.js | sort -u`.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-HM-001 | US-HM-01 | Home is a position:fixed layer at zIndex 500 that scrolls itself (overflowY auto) |
+| TC-HM-002 | US-HM-01 | the Home layer covers the whole viewport at 0,0 |
+| TC-HM-003 | US-HM-01 | the content column is min(viewport - 24, 420) wide |
+| TC-HM-004 | US-HM-01 | the column's content height and the overlay's travel are the pinned figures for the geometry |
+| TC-HM-005 | US-HM-01 | L.over() and the document scroll read 0 while the overlay has its own travel (rules 1 and 4) |
+| TC-HM-006 | US-HM-01 | nothing on Home escapes the viewport sideways; no horizontal document scroll |
+| TC-HM-007 | US-HM-02 | on a fresh store the column is exactly the fresh card signature, in that order |
+| TC-HM-008 | US-HM-02 | each card sits at the rect measured for this geometry |
+| TC-HM-009 | US-HM-02 | the three blocks the source builds and never paints are absent (recorded, not endorsed) |
+| TC-HM-010 | US-HM-01 | Discover is live underneath Home and the hit test goes to Home, both halves |
+| TC-HM-011 | US-HM-03 | all four tile icon hooks are present (tile-ic-learn, -puzzle, -analyze, -play) |
+| TC-HM-012 | US-HM-03 | the four tiles in DOM order, which is the painted order |
+| TC-HM-013 | US-HM-03 | each tile carries its own subtitle |
+| TC-HM-014 | US-HM-03 | every tile's icon box is the pinned size for the geometry (80x80 at full size) |
+| TC-HM-015 | US-HM-03 | each glyph carries its measured ink scale (#366 y3b) |
+| TC-HM-016 | US-HM-03 | each tile is the rect measured for this geometry, before any tap |
+| TC-HM-017 | US-HM-03 | no tile hangs off either edge of the screen |
+| TC-HM-018 | US-HM-04 | every tile can be brought fully on screen by scrolling the overlay, and is hit-testable (the bottom row is below the fold at 320x568) |
+| TC-HM-019 | US-HM-10 | the "Colours & pieces" row is reachable and hit-testable |
+| TC-HM-020 | US-HM-10 | the dev row is reachable and hit-testable |
+| TC-HM-021 | US-HM-10 | the build stamp is reachable |
+| TC-HM-022 | US-HM-10 | the build stamp reads a real stamp in the house format |
+| TC-HM-023 | US-HM-05 | the learn tile opens Discover and Home comes down |
+| TC-HM-024 | US-HM-05 | the puzzle tile opens the puzzle roadmap and Home comes down (the gate numbers the four tile lines 023-026 at run time, so 024 never appears in its source as text) |
+| TC-HM-025 | US-HM-05 | the analyze tile opens Game review and Home comes down |
+| TC-HM-026 | US-HM-05 | the play tile opens the New Game setup sheet and Home comes down |
+| TC-HM-027 | US-HM-06 | the menu button opens the menu sheet OVER Home; the overlay stays mounted and the sheet wins the hit test |
+| TC-HM-028 | US-HM-06 | signed out, the account button is a 46x46 wave beside the menu button |
+| TC-HM-029 | US-HM-06 | the account button opens the account sheet at zIndex 1100, above Home's 500 |
+| TC-HM-030 | US-HM-10 | "Colours & pieces" opens the Look screen with a real 64-cell preview board |
+| TC-HM-031 | US-HM-07 US-HM-08 | on a fresh store Home carries ONE daily goal: one "Today n of 3", no strip, no /5, no XP |
+| TC-HM-032 | US-HM-07 US-HM-08 | the Today card reads "Start a streak", "Today 0 of 3", three empty labelled dots and Next |
+| TC-HM-033 | US-HM-07 US-HM-08 | its third line is "bonus · any one keeps your streak" while anything is outstanding |
+| TC-HM-034 | US-HM-09 | the coach line is one row of exactly three spans (glyph, message, the tappable word) |
+| TC-HM-035 | US-HM-09 | with nothing learned the coach line is the new-user recommendation, not the fallback |
+| TC-HM-036 | US-HM-09 | the coach line is not clipped at any width |
+| TC-HM-037 | US-HM-07 US-HM-08 | the earned state: NEW HERE goes and nothing takes its slot |
+| TC-HM-038 | US-HM-07 US-HM-08 | the Today card is the pinned height at the column's width |
+| TC-HM-039 | US-HM-07 US-HM-08 | the card reads the streak from ct_daily and its count from ct_daily3 |
+| TC-HM-040 | US-HM-07 US-HM-08 | the 1/5 strip is off Home on the store it used to appear on; exactly one "Today n of 3" |
+| TC-HM-041 | US-HM-07 US-HM-08 | with the five-a-day goal met Home still shows no 5/5 and no XP, only the Today card |
+| TC-HM-042 | US-HM-07 US-HM-08 | the Today card's earned-state reading (block E PRECONDITION and its card words) |
+| TC-HM-043 | US-HM-07 US-HM-08 | all three done ticks all three, "Today 3 of 3", "done for today", action "Puzzles ›" |
+| TC-HM-044 | US-HM-08 | with a lesson in progress the first dot names it ("Continue: Italian Game"), truncated at 18 characters |
+| TC-HM-045 | US-HM-09 | the at-risk wording on the coach line when the streak is at risk |
+| TC-HM-046 | US-HM-09 | the dead full at-risk BANNER stays absent even in the state it was written for |
+
+## Registered at batch 17 from the gate's own source - Play hint and clock (gates/regress/46-play.js)
+
+QA8 (batch 17, B4): gate 46 asserts US-PL-07 (Hint) and US-PL-09 (the clock) in blocks marked TC-PL-014/015/016 and TC-PL-019/020, and no
+register row named them, so the features play-hint and play-clocks-offline read uncovered. (Gate 46's own comment at its game-over block reads
+'TC-PL-022/023 (US-PL-09)', but the clock is asserted at TC-PL-019/020; the game-over block is not registered here.)
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-PL-014 | US-PL-07 | no square is hint-painted before Hint is asked for |
+| TC-PL-015 | US-PL-07 | Hint paints exactly two squares, and the board does not move and nothing scrolls |
+| TC-PL-016 | US-PL-07 | the hint clears the moment a move is played |
+| TC-PL-019 | US-PL-09 | a 1 min clock shows 1:00 on both sides at move 0, and neither side loses a second before the first move (3 s wait) |
+| TC-PL-020 | US-PL-09 | after 1.e4 the side that moved is not charged; the side to move loses about 4 s over a 4 s wait |
