@@ -54,7 +54,7 @@ L.note('chess.jsx read through engine-extract: md5 '+E.SOURCE_MD5);
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7','d2d7'];const TY=['material','fork','material'];
 const rows=FENS.map((f,i)=>({fen:f,uci:UCIS[i],label:'Blunder',played:'Kd1',ts:1791000000000+(3-i)*1000,last:null,why:'w',hint:'h',wc:{g:'Blunder',drop:25},type:TY[i],typeV:1}));
 const GEO={kunal761:{geo:'kunal761'},se:{geo:'se'},app:L.HOME_SCREEN_APP};
-const BOARD={kunal761:{w:375,t:226},se:{w:320,t:188},app:{w:375,t:277}};
+const BOARD={kunal761:{w:375,t:226},se:{w:320,t:188},app:{w:375,t:226}};   /* batch 17 B4 (DR5 re-measured after LY19, 7147307c): the Home Screen app's board is at 226 from the screen top now (it was 277, 226 plus the 51 inset) - gate 123 and 344 pin the same */
 const read=(b)=>b.page.evaluate(()=>{const R=(e)=>{if(!e)return null;const q=e.getBoundingClientRect();return {t:+q.top.toFixed(1),b:+q.bottom.toFixed(1),l:+q.left.toFixed(1),r:+q.right.toFixed(1),h:+q.height.toFixed(1),w:+q.width.toFixed(1)};};
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
   const pos=g?[...g.children].slice(0,64).map(k=>{const im=k.querySelector('img');return im?'x':'.';}).join(''):null;
@@ -78,7 +78,7 @@ L.run(async()=>{
     try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1200);}catch(e){ok=false;L.note(geo+': drill not reached: '+String(e).slice(0,120));}
     const r=await read(b);const ch=r.chips;
     L.say(ok&&ch.length===10&&!!r.row,'TC-R555ty5 DENOMINATOR '+geo+': the drill is open with the type row - '+ch.length+' chips ('+ch.map(c=>c.t+' '+c.n+(c.on?'*':'')+(c.dis?' off':'')).join(', ')+')');
-    L.say(ch.length===10&&ch.every(c=>c.box&&c.box.h>=44)&&!!r.row&&r.row.l>=-0.5&&r.row.r<=r.vw+0.5&&!!r.top&&!!r.board&&r.row.t>=r.top.b-0.5&&r.row.b<=r.board.t+0.5,'TC-R555ty5 '+geo+': each chip is 44 tall, the row is inside the screen, between the goal card (ends '+(r.top&&r.top.b)+') and the board (from '+(r.board&&r.board.t)+'): row '+(r.row&&(r.row.t+'..'+r.row.b+' x '+r.row.l+'..'+r.row.r)));
+    L.say(ch.length===10&&ch.every(c=>c.box&&c.box.h>=(geo==='app'?26:44)&&(geo!=='app'||Math.abs(c.box.h-r.row.h)<=0.5))&&!!r.row&&r.row.l>=-0.5&&r.row.r<=r.vw+0.5&&!!r.top&&!!r.board&&r.row.t>=r.top.b-0.5&&r.row.b<=r.board.t+0.5,'TC-R555ty5 '+geo+': each chip is '+(geo==='app'?'the room\'s height ('+(r.row&&r.row.h)+', 26 to 44: DR5)':'44')+' tall, the row is inside the screen, between the goal card (ends '+(r.top&&r.top.b)+') and the board (from '+(r.board&&r.board.t)+'): row '+(r.row&&(r.row.t+'..'+r.row.b+' x '+r.row.l+'..'+r.row.r)));
     const B0=BOARD[geo];
     L.say(!!r.board&&Math.abs(r.board.w-B0.w)<=0.5&&Math.abs(r.board.t-B0.t)<=0.5,'TC-R555ty6 '+geo+': the board is '+(r.board&&(r.board.w+' at '+r.board.t))+', where gate 123 pins it ('+B0.w+' at '+B0.t+')');
     const all0=ch.find(c=>c.t==='all');
@@ -104,19 +104,21 @@ L.run(async()=>{
   //  TC-R555ty9 the row is on screen in that room: All and the nine, each at least 26 tall and no taller than the room, between the goal card
   //             and the board, inside the screen; the board stays 375 wide at 226.
   //  TC-R555ty9 and unpushed at kunal761 the same store draws the row at 44.
+  //  [batch 17 B4, re-measured after LY19 (7147307c)]: the Home Screen app geometry now IS his phone's layout - the board at 226 under the 51
+  //             inset, the room 31 with no push - so block C also runs there natively ('app'), and its row line is the same assertion read in his real setup.
   {const src=require('fs').readFileSync(require('path').join(__dirname,'..','..','chess.jsx'),'utf8');const _i=src.indexOf('const PZGEN_RAW=');
    const RAW=JSON.parse(src.slice(_i+16,src.indexOf('\n',_i)).replace(/;\s*$/,''));const old=[];
    for(const x of RAW){if(old.length>=189)break;try{const g=E.fromFEN(x.f);const m=E.findMoveBySAN(g,x.s[0]);if(!m)continue;old.push({fen:x.f,uci:'abcdefgh'[m.fc]+(8-m.fr)+'abcdefgh'[m.tc]+(8-m.tr),label:'Inaccuracy',played:'Qxd5+',ts:1791000000000+old.length,last:null,wc:{g:'Inaccuracy',drop:8}});}catch(e){}}
-   for(const push of [51,0]){const tag='kunal761'+(push?' with the goal card 51 lower (his phone: the board at 226 under his 51 inset)':'');
-    const b=await L.launch({geo:'kunal761',name:'g991ty-old-'+push,store:{ct_pool:'3',ct_mymistakes:old}});
+   for(const [GK,push] of [['kunal761',51],['kunal761',0],['app',0]]){const tag=(GK==='app'?'the Home Screen app (his real setup since LY19: the board at 226, the goal card under his 51 inset)':'kunal761')+(push?' with the goal card 51 lower (his phone: the board at 226 under his 51 inset)':'');
+    const b=await L.launch(GK==='app'?L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name:'g991ty-old-app',store:Object.assign({},L.HOME_SCREEN_APP.store,{ct_pool:'3',ct_mymistakes:old})})):{geo:'kunal761',name:'g991ty-old-'+push,store:{ct_pool:'3',ct_mymistakes:old}});
     if(push)await b.page.addInitScript((px)=>{document.addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='[data-ct="pz-top"]{margin-top:'+px+'px!important}';document.head.appendChild(st);});},push);
     await b.open();let ok=true;
     try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1500);}catch(e){ok=false;}
     const r=await read(b);const room=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="pz-above-board"]');return e?+e.getBoundingClientRect().height.toFixed(1):null;});
     const all0=r.chips.find(c=>c.t==='all');
-    L.say(ok&&old.length===189&&r.m!=null&&r.m>100&&room!=null&&(push?room<32:room>=44),'TC-R555ty9 PRECONDITION '+tag+': the drill is open on '+old.length+' old-format cards (no type; Card 1 of '+r.m+') and the room above the board is '+room+(push?' (under the old 32)':''),{m:r.m,room});
+    L.say(ok&&old.length===189&&r.m!=null&&r.m>100&&room!=null&&((push||GK==='app')?room<32:room>=44),'TC-R555ty9 PRECONDITION '+tag+': the drill is open on '+old.length+' old-format cards (no type; Card 1 of '+r.m+') and the room above the board is '+room+(push?' (under the old 32)':''),{m:r.m,room});
     L.say(r.chips.length===10&&!!all0&&all0.n===r.m&&!!r.row&&r.chips.every(c=>c.box&&c.box.h>=26&&c.box.h<=Math.min(44,room||0)+0.5)&&r.row.l>=-0.5&&r.row.r<=r.vw+0.5&&!!r.top&&!!r.board&&r.row.t>=r.top.b-0.5&&r.row.b<=r.board.t+0.5,
       'TC-R555ty9 '+tag+': the row of types is on screen between the goal card and the board - All '+(all0&&all0.n)+' and '+(r.chips.length-1)+' types, '+(r.chips[0]&&r.chips[0].box?r.chips[0].box.h:'-')+' tall',{row:r.row,top:r.top&&r.top.b,board:r.board&&r.board.t,chips:r.chips.map(c=>c.t+' '+c.n+' '+(c.box&&c.box.h))});
     L.say(!!r.board&&Math.abs(r.board.w-375)<=0.5&&Math.abs(r.board.t-226)<=0.5,'TC-R555ty9 '+tag+': the board stays 375 wide at 226 ('+(r.board&&(r.board.w+' at '+r.board.t))+')');
-    L.say(b.errs.length===0,'TC-R555ty8 old store '+(push?'pushed':'kunal761')+': zero app errors',b.errs.slice(0,3));await b.close();}}
+    L.say(b.errs.length===0,'TC-R555ty8 old store '+(GK==='app'?'app':(push?'pushed':'kunal761'))+': zero app errors',b.errs.slice(0,3));await b.close();}}
 },'351-mistakes-drill-by-type');
