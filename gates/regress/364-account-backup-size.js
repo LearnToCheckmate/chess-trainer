@@ -13,7 +13,10 @@
 //  TC-R555sz3 with 1600 full-review rows the backup keeps exactly the newest 1500 (the last seeded present, the first 100 gone).
 //  TC-R555sz4 a save the cloud refuses as resource-exhausted is reported as a size error ('too large'), not as 'Could not back up'; a
 //             plain failure still says 'Could not back up' (so the size words are the refusal's, not every failure's).
-//  TC-R555sz5 a backup bigger than the document is not sent, and says it is too large.
+//  TC-R555sz5 a backup bigger than the document even without its game tallies is not sent, and says it is too large (batch 17 LY5: until then
+//             the padding sat in ct_gamestats, which is now cut to fit).
+//  TC-R555sz6 (batch 17 LY5, antagonist A #555) realistic rows counted in UTF-8 bytes: over the limit the lesson progress is still sent and the
+//             game tallies are cut to the newest that fit, under 900000 bytes, and it says so.
 // CONTROL-RECORD: a301cd4e 2026-12-10 total=11 red=4 scope=trial:fa7e3f8c4b06 how=(run at f6271d76) (run at 9b01d098, the gate as committed at f6271d76) #555 B2 job 97 SYN-09, THE TREE BEFORE (375def33's bundle): sz2 red (the 3 estimate rows synced), sz3 red (1650 rows synced), sz4 red (the size refusal said 'Could not back up'), sz5 red (the 950 KB backup sent); on 4470e0bfb769 11/0
 const L=require('../lib');
 const J=(s)=>{try{return JSON.parse(s);}catch(e){return null;}};
@@ -49,10 +52,26 @@ L.run(async()=>{
       r[mode]=await waitText(b,/too large to back up|Could not back up|You are offline/);r[mode+'N']=await b.page.evaluate(()=>window.__tried);
       L.say(b.errs.length===0,'TC-R555sz zero app errors (c '+mode+')',b.errs.slice(0,3));await b.close();}
     L.say(r.bigN>0&&/too large to back up/.test(r.big)&&!/Could not back up/.test(r.big)&&r.failN>0&&/Could not back up|You are offline/.test(r.fail)&&!/too large to back up/.test(r.fail),'TC-R555sz4 a save refused as resource-exhausted says it is too large ('+(r.big.match(/[^.]*too large[^.]*\./)||['none'])[0]+'); a plain failure still says it could not back up ('+(r.fail.match(/(Could not back up|You are offline)[^.]*\./)||['none'])[0]+')',{bigTried:r.bigN,failTried:r.failN});}
-  { // (d) a backup bigger than the document
+  { // (d) [batch 17 LY5 part 3, re-keyed] the REST alone bigger than the document: nothing is sent, and it says so
     const pad='x'.repeat(950000);
-    const b=await L.launch({geo:'kunal761',name:'g991d',store:{ct_pool:'3',ct_gamestats:Object.assign(rows(2,'review','cc:r'),{'cc:pad':{src:'review',note:pad}})}});await b.open();await signIn(b,'ok');
+    const b=await L.launch({geo:'kunal761',name:'g991d',store:{ct_pool:'3',ct_gamestats:rows(2,'review','cc:r'),ct_coachgames:pad}});await b.open();await signIn(b,'ok');
     const t=await waitText(b,/too large to back up/);const sent=await b.page.evaluate(()=>(window.__saved||[]).filter(s=>s&&s.ctProgress).length);
-    L.say(/too large to back up/.test(t)&&sent===0,'TC-R555sz5 a backup of about 950 KB is not sent ('+sent+' sent) and the device says it is too large',{sent});
+    L.say(/too large to back up/.test(t)&&sent===0,'TC-R555sz5 a backup whose settings and lessons alone are about 950 KB (a padded ct_coachgames) is not sent ('+sent+' sent) and the device says it is too large',{sent});
     L.say(b.errs.length===0,'TC-R555sz zero app errors (d)',b.errs.slice(0,3));await b.close();}
+  { // (e) [batch 17 LY5 part 3] REALISTIC ROWS, COUNTED IN BYTES, AND A PARTIAL SEND. 1500 full-review rows shaped like his (a key naming
+    // the players, about 150-200 bytes of tally) whose players' names are in a 3-byte script: about 1.0 MB in UTF-8 and about 0.5 MB in UTF-16
+    // characters - so a count of characters sends it whole and the cloud refuses it. The backup must count bytes, cut the game tallies to the
+    // newest rows that fit, and still send the lesson progress, saying once that it backed up the rest.
+    const gs={};const nm='\u738b'.repeat(180);
+    for(let i=0;i<1500;i++)gs['cc:'+(1760000000000+i*3600000)+':'+nm+':Opp'+i]={src:'review',bril:0,great:1,inacc:2,mist:1,blun:0,acc:81.3,accO:77.2,gv:13,lv:0,n:62,tc:'blitz',wr:'win'};
+    const b=await L.launch({geo:'kunal761',name:'g991e',store:{ct_pool:'3',ct_gamestats:gs}});await b.open();await signIn(b,'ok');
+    const p=await waitProg(b);const g=J(p&&p.ct_gamestats)||{};const ks=Object.keys(g);
+    const u8=(x)=>Buffer.byteLength(typeof x==='string'?x:JSON.stringify(x),'utf8');const tot=p?Object.keys(p).reduce((n,k)=>n+u8(k)+1+u8(p[k])+1,0):0;
+    const one=u8(Object.keys(gs)[0])+u8(gs[Object.keys(gs)[0]]);const all=Object.keys(gs).reduce((n,k)=>n+u8(k)+u8(gs[k])+2,0);
+    const chars=Object.keys(gs).reduce((n,k)=>n+k.length+JSON.stringify(gs[k]).length+2,0);
+    L.say(one>=150&&one<=1000&&all>900000&&chars<900000,'TC-R555sz6 PRECONDITION the seeded tallies are realistic rows ('+one+' bytes each, '+ks.length+' sent) - about '+Math.round(all/1000)+' KB in bytes and '+Math.round(chars/1000)+' KB in characters, so only a count of bytes sees them over the 900 KB limit',{one,all,chars});
+    const t=await waitText(b,/too large to back up whole/);
+    L.say(!!p&&p.ct_learnprog!=null&&p.ct_elo!=null&&ks.length>0&&ks.length<1500&&!!g[Object.keys(gs)[1499]]&&!g[Object.keys(gs)[0]]&&tot<=900000,'TC-R555sz6 over the limit the backup is still sent, in bytes under it ('+tot+'): the lesson progress and rating (ct_learnprog, ct_elo), and the game tallies cut to the newest '+ks.length+' of 1500 (the newest present, the oldest gone)',{sentRows:ks.length,bytes:tot,learn:!!(p&&p.ct_learnprog)});
+    L.say(/too large to back up whole/.test(t),'TC-R555sz6 and it says what was backed up ('+((t.match(/[^.]*too large to back up whole[^.]*\./)||['none'])[0])+')');
+    L.say(b.errs.length===0,'TC-R555sz zero app errors (e)',b.errs.slice(0,3));await b.close();}
 },'364-account-backup-size');
