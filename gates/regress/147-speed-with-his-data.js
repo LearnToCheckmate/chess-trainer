@@ -40,6 +40,7 @@
 // CONTROL-RECORD: 9366bc3 2026-11-23 total=8 red=2 scope=trial:3f08597bec3e how=#553 pairs break review-renders-every-game (the games list loses its paging, 465 rows), counted at kunal761: both TC-R223a lines red; at 320x568 the Review list red and the longest task green (701 vs 402, diff 207 under the 250 floor)
 // CONTROL-RECORD: c8fd052 2026-11-15 total=8 red=2 scope=trial:ad820f8bdd63 how=#550 lead: the bundle before 90866c7 (q45's games box re-rendering the app), measured in three sessions - both TC-R223a lines red on their medians (Review list 1094 ms, longest task 984), Home green
 // CONTROL-RECORD: 34a4a6d 2026-11-13 total=7 red=4 scope=trial:fb5726af how=#550 the tree before the SPD fixes (t152): Home 3422 ms (TC-R223d), a 60307 ms task after entering Review (TC-R223a), the drill 2566 ms (TC-R223b), Next 1165 ms median (TC-R223c); on t153 7f6c50f2: Home 1864, Review 764 (longest task 443), drill 598, Next 53 - 7/0
+// CONTROL-RECORD: c1d4acc3 2026-12-15 total=6 red=1 scope=env:CT_G147_ONLY=review how=batch 17 B4 QA6, the paired rule against the tree before SPD-07 (7ea1e9ef's chess.jsx, trial e4f5b28887b7, as d093c1ac200e was) on a quiet machine: TC-R439 red, new 14002/13983/14684 ms against main's 2945/3220/3259 (diff 11057, ratio 4.35); the af1fd7d3 trial aacdba5ca44f 6/0 (diff 14, ratio 1.01)
 // LOAD SENSITIVITY, MEASURED: with two other gate runs on the machine (load average 6) the same two bundles read Home at 2090-2330 ms in
 // alternation, so TC-R223d reads honestly only on a quiet machine - which is how the suite runs it (one suite, nothing else).
 // KNOW ITS LIMIT: a headless Chromium on this container, throttled - not his phone; network not throttled (SPD-04/05 are download findings).
@@ -95,8 +96,9 @@ async function session(app,geo,S,name){
 // reviews of an older grade version and an eval cache that is not empty, the regrade pass replays every such game (~130 ms each at 4x) from
 // Review's entry; it ran straight through a review he had just tapped, and the summary waited on the page thread (measured #553 at 4x:
 // 110-148 long tasks summing 14.6-25.4 s on d093c1ac200e, against 3 summing about 1.1 s on #549 3ab724514641). The pass now waits while a
-// review runs or is open. ABSOLUTE, NOT AGAINST MAIN, because main itself carries the defect until this lands: the long tasks (>50 ms) between
-// the tap on a stored game and its summary sum to at most 5000 ms at 4x (the fix measured 1.6-1.7 s; the defect 14.6-25.4 s).
+// review runs or is open. It was ABSOLUTE until batch 17 (the long tasks (>50 ms) between the tap on a stored game and its summary at most
+// 5000 ms at 4x; the fix measured 1.6-1.7 s, the defect 14.6-25.4 s), because main itself carried the defect then; since batch 17 it is
+// new against main in paired sessions - see TC-R439 in the body.
 async function reviewSession(app,geo,S){
   const b=await L.launch(L.geoOpts({geo,name:'speed147-review',store:S,app}));
   try{
@@ -132,14 +134,26 @@ L.run(async()=>{
   const lab=(L.GEOS[GEO]||{}).label||GEO;
   L.say(S.ct_mymistakes.length===60&&S.ct_acctgames['cc:kunal2023'].length===465,'TC-R223 PRECONDITION his data shape is seeded: 465 stored games of grade version 1, 60 playable drill cards, 12 brilliant moves ('+S.ct_mymistakes.length+' cards)',{cards:S.ct_mymistakes.length});
   const NEWP=path.resolve(process.env.CT_APP||path.join(L.ROOT,'app.js'));
-  {const nStale=Object.values(S.ct_gamestats).filter(x=>x.src==='review'&&!x.gv).length,nCache=Object.keys(S.ct_evalcache).length;
-   L.say(nStale===465&&nCache>0,'TC-R439 PRECONDITION the regrade pass has work: '+nStale+' stored reviews with no grade version and '+nCache+' eval cache entry (an empty cache skips the pass)',{nStale,nCache});
-   const r=await reviewSession(NEWP,GEO,S);L.note('TC-R439 '+lab+' tap to summary '+r.ms+' ms, '+r.n+' long tasks summing '+r.sum+' ms (longest '+r.max+') at 4x');
-   L.say(r.ok&&r.sum<=5000,'TC-R439 '+lab+' a stored game\'s review does not wait on the regrade pass: the long tasks between the tap and its summary sum to '+r.sum+' ms at 4x (at most 5000; '+r.n+' tasks, summary '+(r.ok?'reached in '+r.ms+' ms':'NOT reached')+')',r);
-   L.say(r.errs.length===0,'TC-R439 '+lab+' zero app errors in the review session',r.errs);}
-  if(process.env.CT_G147_ONLY==='review')return;
   const REF=refBundle();const refOk=!!REF.path&&fs.existsSync(REF.path);
   L.say(refOk,'TC-R223 PRECONDITION a reference bundle to time against: '+REF.how+(refOk?' md5 '+md5(REF.path):''),{new:fs.existsSync(NEWP)?md5(NEWP):null});
+  /* TC-R439 SINCE BATCH 17 (B4, QA6; jobs/gate-147-reads-one-long-task-over-its-5000-ms-ceiling-2026-12-12): NEW AGAINST OLD, like the rest of
+     this gate. The absolute 5000 ms sat within one task of the normal reading - 2867, 3465 and then 5265 ms (15 tasks, ONE of 3133 ms) on one
+     unchanged bundle (0512391370cd), which turned #555's final suite red with no code change. Its header's reason for being absolute ('main
+     itself carries the defect') stopped being true when SPD-07 landed (#553). So: RN paired review sessions (default 3; CT_G147_RN), the order
+     alternating new-old / old-new, and the line is red only when BOTH the median paired difference is above 3000 ms AND the new median is
+     over 2.0x the old - the defect read 14.6-25.4 s against about 1.1-3.5 s, a 5-20x ratio and a 10 s+ difference, while one slow task moves
+     ONE pair by about 2.3 s and the median of three ignores it - or when the new median is above the catastrophe ceiling of 10000 ms. */
+  {const nStale=Object.values(S.ct_gamestats).filter(x=>x.src==='review'&&!x.gv).length,nCache=Object.keys(S.ct_evalcache).length;
+   L.say(nStale===465&&nCache>0,'TC-R439 PRECONDITION the regrade pass has work: '+nStale+' stored reviews with no grade version and '+nCache+' eval cache entry (an empty cache skips the pass)',{nStale,nCache});
+   const RN=Math.max(3,parseInt(process.env.CT_G147_RN||'3',10)||3);const RA={new:[],old:[]};const rerrs=[];
+   if(refOk)for(let i=0;i<RN;i++){for(const tag of (i%2===0?['new','old']:['old','new'])){const r=await reviewSession(tag==='new'?NEWP:REF.path,GEO,S);RA[tag].push(r);if(tag==='new')rerrs.push(...r.errs);
+     L.note('TC-R439 block '+(i+1)+' of '+RN+' '+tag+': tap to summary '+(r.ok?r.ms+' ms':'NOT reached')+', '+r.n+' long tasks summing '+r.sum+' ms (longest '+r.max+') at 4x');}}
+   const okAll=refOk&&RA.new.length===RN&&RA.old.length===RN&&RA.new.every(r=>r.ok)&&RA.old.every(r=>r.ok);
+   const nv=RA.new.map(r=>r.sum),ov=RA.old.map(r=>r.sum);const mn=median(nv),mo=median(ov),dmed=median(nv.map((v,i)=>v-ov[i]));const ratio=mo>0?mn/mo:(mn>0?99:1);
+   const slower=dmed>3000&&ratio>2.0;
+   L.say(okAll&&!slower&&mn<=10000,'TC-R439 '+lab+' a stored game\'s review does not wait on the regrade pass, against '+(REF.how.startsWith('git')?'main':'the reference')+': the long tasks between the tap and its summary sum to a median '+mn+' ms new against '+mo+' ms old at 4x (sums new '+nv.join('/')+', old '+ov.join('/')+'; ratio '+ratio.toFixed(2)+', paired median diff '+dmed+' ms; red when the diff > 3000 AND the ratio > 2.0, or the new median > 10000, or a summary is not reached)',{new:RA.new,old:RA.old});
+   L.say(rerrs.length===0,'TC-R439 '+lab+' zero app errors in the review sessions',rerrs.slice(0,3));}
+  if(process.env.CT_G147_ONLY==='review'){if(REF.tmp)try{fs.unlinkSync(REF.path);}catch(e){}return;}
   if(!refOk)return;
   L.note('NEW '+NEWP+' md5 '+md5(NEWP)+'  against OLD md5 '+md5(REF.path)+' ('+REF.how+'), '+lab+', '+N+' blocks, CPU 4x');
   // one warm-up session per bundle, discarded: the first browser of a process pays cold caches the later ones do not
