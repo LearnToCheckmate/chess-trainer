@@ -7,6 +7,6 @@ const a=rd(d+'/after-556.tsv'),b=rd('/dev/stdin'.replace('/dev/stdin',d+'/../fai
 const out=['kind\ttext\tdata_ct\tskin\tneed\tbefore_16nov\tbefore_8dec_min\tafter_head_min\tafter_state\tafter_fg\tmeets_after\tverdict'];
 for(let i=1;i<a.length;i++){const x=a[i],y=b[i];
   const nf=/NOT FOUND/.test(x[5]);
-  out.push([x[0],x[1],x[2],x[3],x[8]||y[8],x[13],y[7]||'-',nf?'-':x[7],x[4],x[9],nf?'not found':x[12],nf?'NOT FOUND on the head (see README note)':(x[12]==='NO'?'UNDER the line':'meets')].join('\t'));}
+  out.push([x[0],x[1],x[2],x[3],x[8]||y[8],x[13],y[7]||'-',nf?'-':x[7],x[4],x[9],nf?'not found':x[12],nf?x[5].replace(/^NOT FOUND \((.*)\)$/,'NOT DRAWN on the head: $1'):(x[12]==='NO'?'UNDER the line':(/found by rows556/.test(x[5])?'meets (read by rows556)':'meets'))].join('\t'));}
 fs.writeFileSync(d+'/faint-556.tsv',out.join('\n')+'\n');
 const c={};for(const r of out.slice(1)){const k=r.split('\t');const s=k[3]+' '+k[11].split(' ')[0];c[s]=(c[s]||0)+1;}console.log(JSON.stringify(c));
