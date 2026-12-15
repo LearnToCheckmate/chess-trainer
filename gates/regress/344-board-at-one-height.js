@@ -62,6 +62,8 @@ const SCREENS=[
   ['tactics',async b=>{await b.open();await D.states['tactics'](b);},'tactics-row','tactics-row'],
   ['strategy',async b=>{await b.open();await D.states['tactics'](b);await b.tapText(/^Strategy$/);await b.settle(600);},'strat-next','tactics-row'],
   ['lesson',async b=>{await b.open();await D.states['demo-m4'](b);},'lesson-icon-row','lesson-icon-row'],
+  // batch 17 LY19: THE GALLERY'S GAME (PLY-2, opponent 'demo'), which his Recording B showed about 47 above the others; read four moves in
+  ['gallery-game',async b=>{await b.open();await b.card('PLY',0);await b.page.waitForTimeout(9000);},'play-toolbar','play-toolbar'],
 ];
 const READ=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&getComputedStyle(d).visibility!=='hidden').sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
   const r1=v=>Math.round(v*10)/10;
@@ -87,7 +89,7 @@ L.run(async()=>{
       if(tall){const p=m.parts;
         if(nm==='review'){L.say(!!p['eval-graph']&&!!p['strip-row']&&!!p['pbar-top']&&p['eval-graph'].b<=p['strip-row'].t+0.5&&p['strip-row'].b<=p['pbar-top'].t+0.5&&p['pbar-top'].b<=bd.t,T+'TC-R555bh-f the eval graph ('+(p['eval-graph']&&p['eval-graph'].t)+'-'+(p['eval-graph']&&p['eval-graph'].b)+', '+(p['eval-graph']&&p['eval-graph'].h)+' tall), then the move strip ('+(p['strip-row']&&p['strip-row'].t)+'), then the top player bar ('+(p['pbar-top']&&p['pbar-top'].t)+'), then the board',p);}
         else if(nm==='review-analysis'||nm==='drill-analysis'){L.say(!!p['strip-row']&&!!p['pbar-top']&&p['strip-row'].b<=p['pbar-top'].t+0.5&&p['pbar-top'].b<=bd.t,T+'TC-R555bh-f the move strip ('+(p['strip-row']&&p['strip-row'].t)+') sits above the top player bar ('+(p['pbar-top']&&p['pbar-top'].t)+')',p);}
-        else if(nm==='play'||nm==='pass-and-play'){L.say(!!p['moves-panel']&&!!p['pbar-top']&&p['moves-panel'].b<=p['pbar-top'].t+0.5&&p['pbar-top'].b<=bd.t,T+'TC-R555bh-f the moves box ('+(p['moves-panel']&&p['moves-panel'].t)+'-'+(p['moves-panel']&&p['moves-panel'].b)+') is above the top player bar ('+(p['pbar-top']&&p['pbar-top'].t)+')',p);}
+        else if(nm==='play'||nm==='pass-and-play'||nm==='gallery-game'){L.say(!!p['moves-panel']&&!!p['pbar-top']&&p['moves-panel'].b<=p['pbar-top'].t+0.5&&p['pbar-top'].b<=bd.t,T+'TC-R555bh-f the moves box ('+(p['moves-panel']&&p['moves-panel'].t)+'-'+(p['moves-panel']&&p['moves-panel'].b)+') is above the top player bar ('+(p['pbar-top']&&p['pbar-top'].t)+')',p);}
         else if(nm!=='lesson'){const f=m.parts[foot];L.say(!!f&&f.t>=bd.t+bd.h-0.5&&f.t-(bd.t+bd.h)<=12,T+'TC-R555bh-f the button row ('+foot+') sits right under the board: '+(f&&Math.round((f.t-(bd.t+bd.h))*10)/10)+' under it (12 at most)',{board:bd,row:f});}
       }
       L.say(b.errs.length===0,T+'TC-R555bh zero app errors',b.errs.slice(0,3));

@@ -8365,7 +8365,10 @@ function AppMain(){
      ONLINE game, live or finished, takes the same order - the moves box above the opponent's bar with 'Your move' in its head row, the board at
      226, and the online card (now one row of five icons) at the foot. The waiting screen (no opponent yet) keeps its own panel under the board. */
   const _onUp=mode==='play'&&!wide&&!_psLay&&opponent==='online'&&!!onlineGame&&(onlineGame.status==='active'||!!onlineGame.result);
-  const _playB=mode==='play'&&!wide&&!_psLay&&(opponent==='computer'||opponent==='human'||_onUp);
+  /* batch 17 LY19 (jobs/boards-on-a-game-a-lesson-tactics-and-strategy-are-not-at-226-on-his-phone-2026-12-15): THE GALLERY'S GAME (opponent 'demo':
+     PLY-2 'A game four moves in', BRD-3 'A game against the computer') takes the same order. It stood in for a game against the computer and kept
+     the layout from before q48, so on his phone its board sat about 47 above every other board (rank 8 at about 179 in Recording B). */
+  const _playB=mode==='play'&&!wide&&!_psLay&&(opponent==='computer'||opponent==='human'||opponent==='demo'||_onUp);
   /* #555 B2, the one board height (his pick, docs/run-answers build__1796689671409-q18-answer): in an upright game against the computer or in
      Pass & Play the moves box goes ABOVE the opponent's bar, as tall as the room that puts the board at 226 (boardAtSlotRef), the board and
      the bars keep their size, and the rest of the spare is a foot band (play-foot) over the button row at the foot. Where the move list is a
@@ -8414,7 +8417,7 @@ function AppMain(){
      bars), so instead of counting them it MEASURES: before paint, while its board is short of the width, it takes the next step (ppTier, below),
      and a new screen size starts again from the first. Nothing in a game changes the board's size, so a game never moves a step: 320x568 in
      Safari, where the board was already 320, stays as it was. Amber: flags/amber-554-pass-and-play-board-full-width. */
-  const playUpPP=mode==='play'&&(opponent==='human'||_onUp /* batch 17 ON1: the online game takes the same measured steps, but not the last (its move list has no Moves button to open a sheet from) */)&&!wide&&!_psLay&&vp.w<600;
+  const playUpPP=mode==='play'&&(opponent==='human'||opponent==='demo' /* batch 17 LY19: the gallery's game has Pass & Play's rows (no eval bar), so it takes the same measured steps */||_onUp /* batch 17 ON1: the online game takes the same measured steps, but not the last (its move list has no Moves button to open a sheet from) */)&&!wide&&!_psLay&&vp.w<600;
   const _ppMax=_onUp?2:3;
   const [ppTier,setPpTier]=useState({key:'',n:0});const _ppKey=vp.w+'x'+vp.h;const _ppN=ppTier.key===_ppKey?ppTier.n:0;
   const playFit=useMemo(()=>{const F=(o)=>Object.assign({thin:false,tight:false,noMoves:false},o);if(!playUp&&!playUpPP)return F({});
