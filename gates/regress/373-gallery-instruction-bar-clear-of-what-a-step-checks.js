@@ -10,6 +10,8 @@
 // WHAT IT READS: per named step, sampled every 250 ms while its caption is up, the checked things (named below, found by data-ct or by their words) must ALL be on screen
 // (inside the viewport) at the step's LAST sample - and NO ONE OF THEM may intersect the bar's rect there. A thing that is missing is its own red (never a pass over
 // nothing): the denominator is that each named step was sampled at least 3 times with the bar up, and BRD-3 also asserts the opponent's bar reads Computer.
+// CONTROL-RECORD: 95761ca7 2026-12-15 total=65 red=15 scope=env:CT_G373_GEOS=kunal761,trial:292011995a53 how=QA38 (batch 17, B3), today's bundle (the bar at the top over what the steps check, two-player BRD-3, the steps not showing their things) at 375x761: TC-R556gb2 red on LSN-5, DRL-3, DRL-8, PLY-1 (no skin icons), PLY-2, LST-7 (no player bar), BRD-3 (no Computer bar), BRD-4, BRD-5, RVX-4 and HOM-3; the fix (trial 0e0bd7c2faf2, the tree rebased on 239d1274) 65 pass, 0 fail
+// CONTROL-RECORD: 95761ca7 2026-12-15 total=65 red=17 scope=env:CT_G373_GEOS=se,trial:292011995a53 how=QA38 (batch 17, B3), today's bundle at 320x568: the same steps red plus LST-4 and LST-5 (the count off screen at y 606) and HOM-4 (Apprentice at y 652); RVX-4's graph is not asked for there (the Review draws none on either bundle); the fix 65 pass, 0 fail
 // NOTE: at 320x568 the Review draws NO eval graph at all (not on today's bundle either, so the control cannot speak to it): RVX-4's graph is asked for only on screens 700+ tall; its line cards are asked for everywhere.
 // CT_G373_GEOS (default kunal761,se) and CT_G373_CARDS (comma list of card ids) narrow the run.
 const L=require('../lib');
