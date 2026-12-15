@@ -3377,7 +3377,15 @@ const BRIL_NEEDED=7.0;   // condition 4: a next best at or above this leaves the
    move: gapWin), and K (a counter-capture under a forking check). On the design's numbers it takes 33 of chess.com's 33 Brilliants in
    his 42 saved reviews with 12 to 15 extras. Its switch is on the menu's New features section (NEW_FEATURES, 'bril-rule'):
    ct_bril_rule='1' turns it off (the rule the app graded by before), '2' keeps the #549 rule for one device. */
-const BRIL_A=8.2096;     // clause A, E and K: the top of the Good band (CLS_BANDS[2][0]) in win percent
+const BRIL_A=8.2096;     // clauses E and K: the top of the Good band (CLS_BANDS[2][0]) in win percent (clause A's own line until BR7, below)
+/* BR7 (batch 17, jobs/one-brilliant-rule-with-its-sentence-replaces-twelve-items-2026-11-03): RULE A. Kunal's answer on Desk question 191
+   (chat, about 9:11pm EST Mon 14 Dec 2026, "A: keep your pick (Recommended)"): the Brilliant rule is rule 3 with CLAUSE A'S LINE CUT TO
+   3.6754, the top of the Excellent band (CLS_BANDS[1][0]) - a Brilliant is never worse than Excellent. Measured by BR1
+   (claude/agents/BR1-BRILLIANT-RULE-MEASURE-2026-12-15.md, engine stockfish-18-lite-single depth 16, MultiPV 2): all 33 of chess.com's
+   Brilliants in his 42 saved reviews kept with 9 extras (16 at 8.2096), his 20.Nxg6 kept, and 77 Brilliants in the 28 famous games, 50 of
+   their 54 named moves. Only clause A's own test moves: clauses E and K keep BRIL_A, exactly as BR1 measured it. A stored review graded
+   at 8.2096 (GRADE_VER ones digit 3 or 4) is regraded once, and the preview grades its old side at 8.2096 (regradeGame, ext.lineA). */
+const BRIL_A_LINE=3.6754;   // clause A: lossWin must be under this, the top of the Excellent band (CLS_BANDS[1][0])
 const BRIL_RULE_DEFAULT=3;
 // #550 jobs/suite-never-asserts-after-a-success-2026-09-27 theFix (4): the lesson bank celebration's auto-clear delay, as a test seam.
 // ct_celebrate_ms unset -> 2800 (shipped behaviour); '0' -> never auto-clear, so a gate can assert on the state after the success; any other positive number -> that delay.
@@ -3638,7 +3646,8 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
   const isSac3=sac>=2;
   const cap=(isSac3&&evAfter>=1.2)?220:90;
   const needed=rule===3?true:(evNext==null||evNext<BRIL_NEEDED);
-  const ok=rule===3?(isSac3 && loss<cap && lossWin<BRIL_A && evAfter>=BRIL_FLOOR):rule===2?(loss<cap && isSac && evAfter>=BRIL_FLOOR && needed):(loss<cap && isSac && evAfter>=0.8 && evBefore>-1.0 && evBefore<4.5);
+  const _lineA=(ext&&typeof ext.lineA==='number')?ext.lineA:BRIL_A_LINE;   // BR7: rule A's line; the regrade preview hands in 8.2096 for a review graded before it
+  const ok=rule===3?(isSac3 && loss<cap && lossWin<_lineA && evAfter>=BRIL_FLOOR):rule===2?(loss<cap && isSac && evAfter>=BRIL_FLOOR && needed):(loss<cap && isSac && evAfter>=0.8 && evBefore>-1.0 && evBefore<4.5);
   return {ok, rule, lossWin:lossWin==null?null:Math.round(lossWin*100)/100, gapWin:gapWin==null?null:(gapWin===Infinity?null:Math.round(gapWin*100)/100), hangAge, originPre, chk:chkV, hang:Math.round(hang*10)/10, hangT, hangSq, loss:Math.round(loss), sac:Math.round(sac*10)/10, given:Math.round(given*10)/10, evAfter:Math.round(evAfter*100)/100, evBefore:Math.round(evBefore*100)/100, cap, isSac:rule===3?isSac3:isSac,
     needed, evNext:evNext==null?null:Math.round(evNext*100)/100, arm, gT, gSq, capT, sacLand:Math.round(sacLand*10)/10, escape, take};   // sacLand: the landing-square arm alone, which is the whole of the pre-#549 measure
 }
@@ -3701,7 +3710,6 @@ const BRIL_CLASSICS=[
   ["opera:16Qb8","Morphy v the Duke and the Count, Paris 1858","4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 1","b3b8",16,"Nxb8 Rd8#","The queen is given up to pull the knight off d7. After Nxb8 the d-file is open and Rd8 is mate."],
   ["legal:5Nxe5","Legal v Saint Brie, Paris 1750","rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 1","f3e5",5,"Bxd1 Bxf7+ Ke7 Nd5#","The knight takes on e5 and leaves the queen to the bishop. If Bxd1, then Bxf7+ Ke7 and Nd5 is mate."],
   ["immortal:11Rg1","Anderssen v Kieseritzky, London 1851","rnb1kb1r/p2p1ppp/2p2n2/1B3Nq1/4PpP1/3P4/PPP4P/RNBQ1K1R w kq - 0 1","h1g1",11,"cxb5 h4 Qg6 h5 Qg5 Qf3","The rook steps aside and leaves the bishop on b5 to the pawn. After cxb5, h4 and h5 chase the queen, and White gains the time to bring every piece out."],
-  ["immortal:19e5","Anderssen v Kieseritzky, London 1851","rnb1k1nr/p2p1ppp/3B4/1p1N1N1P/4P1P1/3P1Q2/PqP5/R4Kb1 w kq - 0 1","e4e5",19,"Qxa1+ Ke2 Na6 Nxg7+ Kd8 Qf6+","A pawn move that leaves the second rook to be taken with check. It shuts the queen out of g7, and after Qxa1+ Ke2 White threatens Nxg7+ and mate."],
   ["immortal:22Qf6","Anderssen v Kieseritzky, London 1851","r1bk2nr/p2p1pNp/n2B4/1p1NP2P/6P1/3P1Q2/P1P1K3/q5b1 w - - 0 1","f3f6",22,"Nxf6 Be7#","The queen is given up to pull the knight off g8. After Nxf6 nothing guards e7, and Be7 is mate."],
   ["evergreen:20Rxe7","Anderssen v Dufresne, Berlin 1852","1r2k1r1/pbppnp1p/1bn2P2/8/Q7/B1PB1q2/P4PPP/3RR1K1 w - - 0 1","e1e7",20,"Nxe7 Qxd7+ Kxd7 Bf5+ Ke8 Bd7+ Kf8 Bxe7#","The rook takes the knight with check. After Nxe7 the queen is given up on d7 as well, and the two bishops mate."],
   ["evergreen:21Qxd7","Anderssen v Dufresne, Berlin 1852","1r2k1r1/pbppnp1p/1b3P2/8/Q7/B1PB1q2/P4PPP/3R2K1 w - - 0 1","a4d7",21,"Kxd7 Bf5+ Ke8 Bd7+ Kf8 Bxe7#","The queen is given up to drag the king to d7. Bf5+ is then a double check, from the bishop and the rook on d1, and the bishops mate: Ke8, Bd7+ Kf8, Bxe7."],
@@ -3718,7 +3726,6 @@ const BRIL_CLASSICS=[
   ["steinitz:24Rg7","Steinitz v von Bardeleben, Hastings 1895","r1r3k1/pp1q1R1p/5pp1/3p2N1/6Q1/8/PP3PPP/2R3K1 w - - 0 1","f7g7",24,"Kh8 Rxh7+","The rook still cannot be taken: Kxg7 loses the queen to Qxd7+ with check, and Qxg7 lets Rxc8+ in. The king is chased into the corner."],
   ["windmill:25Bf6","Torre v Emanuel Lasker, Moscow 1925","r3rnk1/pb3pp1/3pp2p/1q4BQ/1P1P4/4N1R1/P4PPP/4R1K1 w - - 0 1","g5f6",25,"Qxh5 Rxg7+ Kh8 Rxf7+ Kg8 Rg7+","The bishop steps to f6 and leaves the queen to be taken. After Qxh5, Rxg7+ Kh8 the rook checks back and forth along the seventh rank, taking a piece each time the bishop uncovers the king, and then takes the queen on h5."],
   ["adams:19Qc4","Adams v Torre, New Orleans 1920","2r1r1k1/1p3ppp/3p1b2/pq1P4/6Q1/5N2/PP2RPPP/4R1K1 w - - 0 1","g4c4",19,"Qd7 Qc7 Qb5 a4 Qxa4 Re4","The queen is offered where the queen can take it. Black cannot take: the black queen must keep guarding e8, and after Qxc4, Rxe8+ leads to mate on the back rank."],
-  ["adams:21a4","Adams v Torre, New Orleans 1920","2r1r1k1/1pQ2ppp/3p1b2/pq1P4/8/5N2/PP2RPPP/4R1K1 w - - 0 1","a2a4",21,"Qxa4 Re4 Qb5 Qxb7","A pawn is offered to pull the queen off b5. After Qxa4, Re4 hits it again, and it is running out of squares from which to guard e8."],
   ["adams:22Re4","Adams v Torre, New Orleans 1920","2r1r1k1/1pQ2ppp/3p1b2/p2P4/q7/5N2/1P2RPPP/4R1K1 w - - 0 1","e2e4",22,"Qb5 Qxb7","The rook steps onto e4 where the queen could take it, but the queen must keep guarding e8. After Qb5, Qxb7 leaves it nowhere to go."],
   ["capablanca:29Qb2","Capablanca (Black) v Bernstein, Moscow 1914","3r2k1/p4ppp/1q6/8/8/2R1P3/P3QPPP/6K1 b - - 0 1","b6b2",29,"Qxb2 Rd1#","The queen lands where the queen can take it. If Qxb2, Rd1 is mate on the back rank; if not, the rook on c3 is lost."],
   ["greco:7Bxh7","Greco v NN, Rome 1620","r1bq1rk1/ppppbppp/2n1p3/3nP3/3P3P/3B1N2/PPP2PP1/RNBQK2R w KQ - 0 1","d3h7",7,"Kxh7 Ng5+ Bxg5 hxg5+ Kg8 Qh5","The bishop is given up for the pawn in front of the king. After Kxh7, Ng5+ Bxg5, hxg5+ opens the h-file for the rook and the queen, and the king has no shelter."],
@@ -3738,10 +3745,8 @@ const BRIL_CLASSICS=[
   ["kasparov-topalov:25Re7","Kasparov v Topalov, Wijk aan Zee 1999","b2r3r/k4p1p/p2q1np1/Np1P4/3p1Q2/P4PPB/1PP4P/1K2R3 w - - 0 1","e1e7",25,"Kb6 Qxd4+ Kxa5 b4+ Ka4 Qc3","A second rook is offered with check. It cannot be taken: Qxe7 allows Qxd4+ and mate soon after. So the king walks forward, into the net."],
   ["kasparov-topalov:26Qxd4","Kasparov v Topalov, Wijk aan Zee 1999","b2r3r/4Rp1p/pk1q1np1/Np1P4/3p1Q2/P4PPB/1PP4P/1K6 w - - 0 1","f4d4",26,"Kxa5 b4+ Ka4 Qc3 Qxd5 Ra7","The queen takes on d4 with check and leaves the knight on a5 to the king. After Kxa5, b4+ Ka4 the king is cut off on the edge of the board."],
   ["kasparov-topalov:37Rd7","Kasparov v Topalov, Wijk aan Zee 1999","7r/1R3p1p/6p1/1p6/2q5/5PP1/1Q1r3P/1K1k1B2 w - - 0 1","b7d7",37,"Rxd7 Bxc4 bxc4 Qxh8 Rd3 Qa8","The rook is offered on d7 to pull the black rook off the d2 square. After Rxd7, Bxc4 wins the queen, because bxc4 then loses the rook on h8 to the queen."],
-  ["nezhmetdinov:28Bxf7","Nezhmetdinov v Chernikov, Rostov 1962","3q2k1/p1r2p2/3p2p1/1p2r1N1/3BPP2/1B5R/PPP3PP/5K2 w - - 0 1","b3f7",28,"Rxf7 Rh8+ Kxh8 Nxf7+ Kh7 Nxd8","The bishop is given up on f7. After Rxf7, Rh8+ drags the king to h8, and Nxf7+ forks the king and the queen."],
   ["nezhmetdinov:29Rh8","Nezhmetdinov v Chernikov, Rostov 1962","3q2k1/p4r2/3p2p1/1p2r1N1/3BPP2/7R/PPP3PP/5K2 w - - 0 1","h3h8",29,"Kxh8 Nxf7+ Kh7 Nxd8 Rxe4 Nc6","The rook is given up to drag the king to h8. After Kxh8, Nxf7+ forks the king and the queen."],
   ["petrosian-spassky:21Ne3","Petrosian v Spassky, Moscow 1966","r2q1rk1/7p/p2p4/nppPn3/2P2P2/1P5b/PQ1NB2P/R2N1RK1 w - - 0 1","d1e3",21,"Bxf1 Rxf1 Ng6 Bg4 Nxf4 Rxf4","The knight comes to e3 and leaves the rook on f1 to the bishop. That bishop was Black's best attacker, and once it is gone White's pieces take over the light squares."],
-  ["petrosian-spassky:24Rxf4","Petrosian v Spassky, Moscow 1966","r2q1rk1/7p/p2p4/nppP4/2P2nB1/1P2N3/PQ1N3P/5RK1 w - - 0 1","f1f4",24,"Rxf4 Be6+ Rf7 Ne4 Qh4 Nxd6","The rook is given up for the knight. After Rxf4, Be6+ Rf7, Ne4 the bishop on e6 and the two knights rule the board, and Black's rooks have nothing to do."],
   ["petrosian-spassky:30Qh8","Petrosian v Spassky, Moscow 1966","6k1/5r1p/p2N4/nppP2q1/2P5/1P2N3/PQ5P/7K w - - 0 1","b2h8",30,"Kxh8 Nxf7+ Kg7 Nxg5","The queen is given up to drag the king to h8. After Kxh8, Nxf7+ forks the king and the queen, and White comes out a knight ahead."],
   ["fischer-benko:19Rf6","Fischer v Benko, New York 1963","r3qr1k/pp3pbp/2pn4/7Q/3pP3/2NB3P/PPP3P1/R4RK1 w - - 0 1","f1f6",19,"Kg8 e5 h6 Ne2","The rook lands on f6, where the bishop can take it, to block the f-pawn. If Bxf6, e5 opens the bishop's line to h7 and mate follows, because the f-pawn can no longer step forward to block."],
   ["shirov:47Bh3","Shirov (Black) v Topalov, Linares 1998","8/8/4kpp1/3p1b2/p6P/2B5/6P1/6K1 b - - 0 1","f5h3",47,"gxh3 Kf5 Kf2 Ke4 Bxf6 d4","The bishop is given up on h3 just to gain a move. After gxh3 Kf5 the king reaches e4 in time, and the three passed pawns are too many for the bishop."],
@@ -4131,7 +4136,7 @@ const SRV_REVIEW_DEFAULT=false;
 const SRV_REVIEW=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_srvreview'):null;return v==='1'?true:v==='0'?false:SRV_REVIEW_DEFAULT;}catch(e){return SRV_REVIEW_DEFAULT;}})();
 /* the review cache's key of a game (importGame's evalCacheKey): the server writes its result under the same key */
 function evalCacheKeyOf(plies,fen){let h=5381;const str=plies.map(p=>p.san).join(' ')+'|sf18c'+(fen?'|'+fen:'');for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return 'g'+h.toString(36)+'-'+plies.length;}
-const GRADE_VER=(BRIL_RULE===3?4:BRIL_RULE===2?2:1)+(GRADES2?10:0);   /* #554 (his q9 answer A, 1 Dec): rule 3 counts 4 since #554's take test and claim checker changed what it grades (seat B3, items 83/84/109), so every saved review re-grades once and shows its changes the next time it is opened - 14 by default. ONE bump for both of #554's grade changes (his q10 note: 'not twice'): the 64 MB table (REVIEW_HASH_MB) changes new searches only; saved reviews re-grade from their cached evaluations. */   // #550 items (17) and (20): the ones digit is the brilliant rule (3 rule 3, the default; 2 the #549 rule; 1 the old one), plus 10 with item (20)'s grades on - so 13 by default
+const GRADE_VER=(BRIL_RULE===3?5:BRIL_RULE===2?2:1)+(GRADES2?10:0);   /* BR7 (batch 17): rule 3 counts 5 since clause A's line moved to 3.6754 (Kunal's Desk 191, rule A), so every saved review re-grades once - 15 by default. */   /* #554 (his q9 answer A, 1 Dec): rule 3 counts 4 since #554's take test and claim checker changed what it grades (seat B3, items 83/84/109), so every saved review re-grades once and shows its changes the next time it is opened - 14 by default. ONE bump for both of #554's grade changes (his q10 note: 'not twice'): the 64 MB table (REVIEW_HASH_MB) changes new searches only; saved reviews re-grade from their cached evaluations. */   // #550 items (17) and (20): the ones digit is the brilliant rule (3 rule 3, the default; 2 the #549 rule; 1 the old one), plus 10 with item (20)'s grades on - so 13 by default
 const gradeVerOf=(st)=>(st&&st.gv!==undefined)?st.gv:1;
 /* A cached tally is usable when its grading version is the current one. A src:'review' tally is ALSO left
    alone when stale, and that is not an oversight: the background pass can only produce a depth-2 ESTIMATE, so
@@ -4161,7 +4166,7 @@ function sfGradePly(pos,pl,before,after,ev2,buI,auI,okOverride,rule,wantMiss,his
     // #549 item (28): the NEEDED test reads the best move OTHER than the one played - the second line when the move was the
     // engine's first choice, the first line (evW[i] itself) when it was not. Clamped to pawns exactly as evA and evB are.
     const _nbW=nextBestW(before,ev2,_wasBest);
-    const _g=brilliantGate(pos,pl,loss,evA,evB,_nbW==null?null:Math.max(-99,Math.min(99,_nbW/100)),rule,{lossWin:_wd,playedIsBest:_wasBest,positions:hist&&hist.positions,i:hist?hist.i:undefined});
+    const _g=brilliantGate(pos,pl,loss,evA,evB,_nbW==null?null:Math.max(-99,Math.min(99,_nbW/100)),rule,{lossWin:_wd,playedIsBest:_wasBest,positions:hist&&hist.positions,i:hist?hist.i:undefined,lineA:hist?hist.lineA:undefined});
     // okOverride: the regrade preview asks what the SAME engine data graded under the previous rule (brilliantV1ok) would have
     // labelled this move, so the two runs differ in the brilliant decision and nothing else.
     const _ok=typeof okOverride==='function'?!!okOverride(_g):_g.ok;
@@ -4318,7 +4323,7 @@ function regradeGame(res,cache,userColor,rule,oldVer){   // oldVer: the stored t
   let _bkO=_bk,_bkN=_bk;   // #553: each run's own book, cut at its own first Mistake, Blunder or Miss (bookSound, applied as the plies are graded)
   for(let i=0;i<N;i++){
     const pos=res.positions[i],pl=res.plies[i].move,ev2=cache.ev2W?cache.ev2W[i]:null,bu=cache.bU?cache.bU[i]:null,au=cache.aU?cache.aU[i]:null;
-    const _h=gradeHist(res,evW,cache.bU,i),_oR=(oldVer||1)%10,_hO={..._h,grades2:(oldVer||1)>=10};   // the stored review's own rule and grades
+    const _h=gradeHist(res,evW,cache.bU,i),_oV=(oldVer||1)%10,_oR=_oV>=3?3:_oV,_hO={..._h,grades2:(oldVer||1)>=10,lineA:(_oV===3||_oV===4)?BRIL_A:undefined};   // the stored review's own rule and grades; BR7: a rule-3 review stamped 3 or 4 was graded with clause A at 8.2096
     const nw=sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,null,rule,false,_h);   // rule: the app's own (BRIL_RULE) unless a caller names one
     const ol=_oR===1?sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,brilliantV1ok,1,false,_hO):sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,null,_oR,false,_hO);
     rows.push(nw);

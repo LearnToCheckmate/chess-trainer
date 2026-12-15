@@ -124,18 +124,29 @@ L.run(async()=>{
       take test): 7...Nxe5 and 36.Bh6+ left, 10...Bxa2 arrived. On the 64 MB recording: 21 at this tree and 21 on the tree before (a4182f6e) -
       7...Nxe5 still leaves on the take test and 10...Bxa2 still arrives; 36.Bh6+ is not Brilliant on the 64 MB numbers at either tree, and
       16.Bd4 (174109203248) and 17...Qf5 (174188369534) are Brilliant at both. */
-   L.say(K.rows.length===21&&!has1('174150686016 7...Nxe5')&&!has1('996009534 36.Bh6+')&&has1('174109203248 10...Bxa2'),'TC-R490f his games: 21 Brilliants (21 before, on the 64 MB recording): 7...Nxe5 leaves on the take test, 10...Bxa2 arrives on the capture pricing, 36.Bh6+ is Brilliant at neither',K.rows);}
+   /* RE-PINNED BR7 (batch 17, rule A - Kunal's Desk 191 answer of about 9:11pm EST Mon 14 Dec 2026): 18, measured by
+      gates/measure-brilliant-554.js on this tree against the tree before (chess.jsx 3ca3233f35de, 21). Rule A cuts clause A's line to
+      3.6754 (the top of the Excellent band) and drops exactly three, each a sacrifice whose lossWin is Good, not Excellent, on the
+      recording's numbers: 174109203248 16.Bd4 (6.25, Obaidnazari's), 174109203248 26.Be2 (5.14, Obaidnazari's) and 173899498196 21.R1xb6
+      (4.36, his). Nothing arrives, and 10...Bxa2 and 17...Qf5 stay. */
+   const DROP_A=['174109203248 16.Bd4','174109203248 26.Be2','173899498196 21.R1xb6'];
+   L.say(K.rows.length===18&&!has1('174150686016 7...Nxe5')&&!has1('996009534 36.Bh6+')&&has1('174109203248 10...Bxa2')&&has1('174188369534 17...Qf5')&&DROP_A.every(d=>!has1(d+' ')),'TC-R490f his games: 18 Brilliants under rule A (21 at clause A 8.2096): 16.Bd4, 26.Be2 and 21.R1xb6 leave at the Excellent line, 7...Nxe5 and 36.Bh6+ stay out, 10...Bxa2 and 17...Qf5 stay in',K.rows);}
 
   // ── g. the famous games and the chess.com Brilliants: nothing lost by accident ─────────────────────────────────────────────
   {const Cc=await M.corpusC(false);const F=M.corpusF();
    const BEFORE=require('../fixtures/brilliancy-classics-measured.json');   // the record is re-written by #554 B3 from the same kept numbers
-   L.say(F.rows.length===13,'TC-R490g all 13 named chess.com Brilliants of brilliant-fixed-tests.json are still Brilliant ('+F.rows.length+')');
+   // RE-PINNED BR7 (rule A): 12 of 13 - FT01 17.Bxh7+ (lossWin 4.86, Good) leaves; chess.com's own 10 Nov reading grades it Good (gate 116 TC-R194h says why)
+   L.say(F.rows.length===12&&!F.rows.some(x=>x.indexOf('FT01 ')===0),'TC-R490g 12 of the 13 named chess.com Brilliants of brilliant-fixed-tests.json are Brilliant under rule A, FT01 17.Bxh7+ the one not ('+F.rows.length+')');
    /* PINNED WITH THE MEASURED REASON: on the tree before, the famous games held 75 Brilliants on these kept numbers (equal, game by game,
       to the record committed at 76d9e736); after, 84 - none of the 75 lost; added the three famous queen moves of job (109) and Adams
       20.Qc7 and 23.Qxb7 and Anand 23...Be3 (q25 pick B, as #553 B2 measured), and Boden 6.dxe5, Nezhmetdinov 21.Nxf6 and Anand 14...cxd4
       (the capture pricing). */
    const was=['opera 10.Nxb5','opera 13.Rxd7','opera 16.Qb8+','steinitz 22.Rxe7+','evergreen 20.Rxe7+','kasparov-topalov 24.Rxd4','kasparov-topalov 37.Rd7','steinitz 21.Ng5+'];
-   L.say(Cc.rows.length===84&&was.every(w=>Cc.rows.some(x=>x.indexOf(w+' ')===0)),'TC-R490g the famous games: 84 Brilliants (75 before, none lost; the reference moves all still there)',Cc.rows.length);
+   /* RE-PINNED BR7 (rule A, Desk 191): 77, BR1's figure (claude/agents/BR1-BRILLIANT-RULE-MEASURE-2026-12-15.md, "A ... 77 (27)") reproduced
+      by gates/measure-brilliant-554.js on this tree from the kept numbers. Seven leave at the Excellent line, four of them moves the games
+      file explains (the shelf drops them: 50 of its 54 rows), and the reference moves all stay. */
+   const goneA=['immortal 10.g4','immortal 19.e5','rubinstein 21...Qh4','adams 21.a4','boden 6.dxe5','nezhmetdinov 28.Bxf7+','petrosian-spassky 24.Rxf4'];
+   L.say(Cc.rows.length===77&&was.every(w=>Cc.rows.some(x=>x.indexOf(w+' ')===0))&&goneA.every(w=>!Cc.rows.some(x=>x.indexOf(w+' ')===0)),'TC-R490g the famous games: 77 Brilliants under rule A (84 at clause A 8.2096; the seven at the Excellent line gone, the reference moves all still there)',Cc.rows.length);
    L.say(Cc.rows.every(x=>!/CLAIM FAILS/.test(x)),'TC-R490g no famous-games Brilliant sentence fails the checker');
    L.say(BEFORE.games&&Object.values(BEFORE.games).reduce((s,x)=>s+x.brilliant.length,0)===Cc.rows.length,'TC-R490g the classics record (brilliancy-classics-measured.json) agrees with this tree\'s grade ('+Object.values(BEFORE.games||{}).reduce((s,x)=>s+x.brilliant.length,0)+')');}
   // ── h. 20.Nxg6 (his game, Chess.com Brilliant +7.87): jobs/review-missed-a-brilliant-that-chess-com-gives-2026-11-20 ─────────
