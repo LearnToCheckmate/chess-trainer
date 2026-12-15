@@ -20,6 +20,7 @@
 //             timed in the same process, alternating), by at least 600 ms on the medians - the bytes it no longer waits for (the bundle against itself read 371 ms apart, so 300 was within noise).
 // CT_G370_ONLY=A,B,C,D runs some blocks and CT_G370_N the timed pairs (3); CT_G370_DBG prints the requests and CT_G370_NOTHROTTLE drops the slowing
 // (probes only; never the graded run). The bundle before is served with the lessons.js tag put back (gates/lib.js siteDir), as it shipped.
+// CONTROL-RECORD: a0f0fb99 2026-12-15 total=15 red=6 scope=trial:292011995a53 how=batch 17 SP1, THE SUBJECT REMOVED: 06ddd998's app.js (the #556 bundle, lessons.js a blocking script, served with its tag put back) - TC-R556la1 red (lessons.js requested at 34 ms, Home's tiles at 12199 ms behind the 12 s-late file), la2 twice (no wait shown, the library never reported loaded), la3 (no wait), la4 after (never reported loaded), la6 (against itself: 12355 against 11354 ms). Trial f5d41639dcab: 15/0 on fbb474ab's text, and its D block 4/0 on this text (10294 against 11572 ms)
 const L=require('../lib');const LY=require('../drive/layout');const LS=require('../drive/lesson');
 const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os');
 const REF_SHA='06ddd998';
