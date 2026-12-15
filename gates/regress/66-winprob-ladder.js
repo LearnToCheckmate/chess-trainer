@@ -1,5 +1,5 @@
 // gates/regress/66-winprob-ladder.js - #440. TC-R40 / US-R03 (the grading ladder; #440 wrote a Review story id this repo's
-// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: 375x730 only (kunal730, where #440 wrote it): what it asserts is the win-probability grading ladder, which the screen size does not change.
+// GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: 375x730 only (kunal730, where #440 wrote it): what it asserts is the win-probability grading ladder, which the screen size does not change. Block H (batch 17 B6, QA40) runs at his geometry, kunal761 (R19).
 // USER-STORIES.md never defined - re-pointed at #549 item (69) to the story TC-R40's register row already names).
 //
 // WHAT THIS GUARDS. Kunal, 2026-09-23, on a game between 2000-strength players: "you're saying they
@@ -20,10 +20,15 @@
 // its arithmetic with the GATE'S OWN winPct, drop and lab; no line of the bundle's classify runs. Antagonist A of
 // #441 proved it: a bundle feeding RAW centipawn loss into the ladder, with the band table intact (867ef4cb8e60),
 // scored A0..A27 all green. So A1..A5 are labelled PROVENANCE (the shipped bundle carries these constants, which is
-// real and worth keeping), A6..A27 are labelled GATE-ARITHMETIC, and the four TC-R40 inputs with no constraint
+// real and worth keeping), A6..A27 are labelled GATE-ARITHMETIC (A6..A10 are notes since QA41, below), and the four TC-R40 inputs with no constraint
 // (clause 'unconstrained') are now notes, not PASS lines. What executes the bundle's ladder is block B (rendered
 // counts and accuracy on PGN_OPERA) and block E (#545 item (56): the Mistake and Inaccuracy rungs, rendered). A
 // rendered test for every band boundary is the job's option (1) and is block F since #549 item (62).
+// [batch 17 B6, QA41; jobs/gate-66-a6-to-a10-repeat-a1-to-a5-and-cannot-fail-alone-2026-12-15] A6..A10 ARE NOTES, NOT PASS LINES. Each inverted
+// one shipped constant with this gate's own winPct and compared it to the old centipawn cut-off within 0.01cp. Given A1..A5 (the constants
+// are exactly the five WANT values, to 1e-9) and the gate's own arithmetic, they hold by construction: no bundle can make A1..A5 green and
+// A6..A10 red, and the one error they were meant for (a band off by 1e-4cp) is below their tolerance and is caught by A27 instead. So they
+// add no assertion. They still print the inverted cut-offs as notes, and say so if one is ever more than 0.01cp out.
 // WHY BLOCK A CANNOT PASS VACUOUSLY [as an EXTRACTION, which is all it now claims]. A0 asserts every extraction FOUND something before any assertion
 // uses it. That is the E1b discipline from gate 65: a regex that cannot match reports a defect that is
 // not there, and here it would instead report a ladder that is not there. Measured while writing this:
@@ -147,7 +152,7 @@ async function blockH(){
   L.note('H seeded drops: '+cards.map(c=>c.f+'2 '+c.d.toFixed(2)+' '+c.label).join(', ')+' -> the deck keeps '+keep.join(', '));
   const SCORES={};for(const c of cards){SCORES[c.before]=0;SCORES[c.after]=c.cp;}
   const MM=cards.map((c,i)=>({fen:c.fen,uci:c.f+'2'+c.f+'7',label:'Mistake',played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the king (card '+(i+1)+')'}));
-  const b=await L.launch({geo:L.geoKey({w:375,h:730}),name:'winprob-regrade',store:{ct_pool:'3',ct_mymistakes:JSON.stringify(MM),ct_bril_reset_v1:'1'}});
+  const b=await L.launch({geo:'kunal761',name:'winprob-regrade',store:{ct_pool:'3',ct_mymistakes:JSON.stringify(MM),ct_bril_reset_v1:'1'}});
   await b.ctx.addInitScript((SC)=>{try{const RW=window.Worker;if(!RW||window.__g66h)return;window.__g66h={answered:0};
     const W=function(url,o){const w=new RW(url,o);if(!/stockfish/i.test(String(url)))return w;const pm=w.postMessage.bind(w);let pos=null;
       w.postMessage=function(m){const t=String(m);const x=/^position fen (\S+ [wb])/.exec(t);if(x)pos=x[1];
@@ -204,8 +209,8 @@ L.run(async()=>{
     WANT.forEach(([d,cp,name],k)=>{
       let lo=0,hi=6000;for(let i=0;i<300;i++){const m=(lo+hi)/2;if(drop(0,-m,'w')<nums[k])lo=m;else hi=m;}
       const got=(lo+hi)/2;
-      L.say(Math.abs(got-cp)<0.01,'A'+(6+k)+' GATE-ARITHMETIC (this gate\'s winPct over the shipped constant, not the bundle\'s classify) at eval 0 the '+name+' cut-off inverts to '+cp+'cp',
-            {invertedTo:Math.round(got*1000)/1000,oldCutoff:cp});});
+      /* QA41 (batch 17, B6): a NOTE, not a PASS line - see the header's QA41 paragraph */
+      L.note('A'+(6+k)+' NOT ASSERTED, a note (QA41): at eval 0 the '+name+' cut-off '+nums[k]+' inverts, by this gate\'s own winPct, to '+(Math.round(got*1000)/1000)+'cp (the old ladder\'s '+cp+'cp)'+(Math.abs(got-cp)<0.01?'':' - OFF BY MORE THAN 0.01cp; A27 is the line that reddens on it'));});
     // A11..A24 TC-R40: ONE identical 350cp slip, seven standing evaluations, both movers. 14 inputs, never
     // aggregated - the job's own case says a mean or a count is green on the broken build and on the fix alike.
     let n=11;
