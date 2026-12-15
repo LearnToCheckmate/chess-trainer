@@ -39,7 +39,37 @@ const read=(b)=>b.page.evaluate(()=>{const rail=document.querySelector('.ctside'
     live:live?{...box(live),t2:(live.innerText||'').trim()}:null,strip:box(rail.querySelector('[data-ct="play-moverow"]')),cnt,expl,vh:innerHeight,vw:innerWidth,docw:document.documentElement.scrollWidth};});
 const tapGraph=async(b,frac)=>{const q=await b.page.evaluate((f)=>{const rail=document.querySelector('.ctside');const s=rail&&[...rail.querySelectorAll('svg')].find(x=>x.querySelector('line[stroke-dasharray="4 3"]')&&x.getBoundingClientRect().width>0);if(!s)return null;const r=s.getBoundingClientRect();return {x:r.left+r.width*f,y:r.top+r.height/2};},frac);
   if(!q)return false;await b.page.mouse.click(q.x,q.y);await b.settle(700);return true;};
+// ── D. 568x320, THE SHORTEST SIDEWAYS PHONE: THE EXPLANATION GIVES WAY [LY2 part 2, batch 17 B4; jobs/landscape-review-board-full-height-2026-11-12,
+// Kunal's B on Desk 192 (12:04am EST Tue 15 Dec 2026): "the explanation gives way"; pictures and B2's measurements in claude/agents/ly2-q1/] ──────────
+// MEASURED on the tree before (1115f9ac's chess.jsx, trial ddc647bca8df): at Review move 10 the explanation (rev-compact) was 152 tall, the graph 0
+// (not drawn) and the rail 329 of 320; on Review analysis 193, the graph 0, the rail 367 of 320 and the bottom player bar 320..367, below the fold.
+// After (trial c8ccc4d79c3d): 109 and 113, the graph 34 tall and drawn, the rail 320 of 320, the bottom bar 270..320 and 274..320 - B2's B to the pixel.
+// The board stays 276 at the top (0). Asserted at both states: PRECONDITION the state was reached; D1 the graph is drawn, more than 0 tall and wholly on
+// screen; D2 the bottom player bar is wholly on screen; D3 the explanation is at its reduced height - under the graph's top, at least 40 tall, and its
+// text runs past it (scrollHeight > clientHeight) inside a box a finger can scroll (overflow-y auto, and scrolling it moves it); D4 nothing is cut
+// silently - while text is hidden past an edge the box carries the fade (a mask); D5 the board is 276 wide at top 0, as before; D6 the rail itself does
+// not scroll. 667x375 and taller are blocks A..C, unchanged. CT_G127_D_ONLY=1 runs this block alone.
+async function blockD(){
+  const geo={w:568,h:320,safe:'',label:'568x320'};
+  for(const st of ['moves-ply10','analysis']){
+    const tag='review '+(st==='analysis'?'analysis':'move 10')+' 568x320';const b=await L.launch({geo:L.geoKey(geo),name:'land-graph-se-'+st,store:{ct_pool:'3'}});await b.open();let ok=true;
+    try{await R.states[st](b);await b.settle(2500);}catch(e){ok=false;}
+    const r=await read(b);
+    const rc=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-compact"]');if(!e)return null;const cs=getComputedStyle(e);return {sh:e.scrollHeight,ch:e.clientHeight,st:e.scrollTop,ovy:cs.overflowY,mask:cs.webkitMaskImage||cs.maskImage||'none'};});
+    const egBox=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="eval-graph"]');if(!e)return null;const q=e.getBoundingClientRect();return {t:Math.round(q.top),b:Math.round(q.bottom),h:Math.round(q.height)};});
+    L.say(ok&&!!r&&!!r.expl&&!!rc&&!!r.pbb&&(st!=='moves-ply10'||r.cnt===10),'TC-R203 '+tag+' PRECONDITION the review'+(st==='analysis'?'\'s analysis':'')+' is open sideways with its rail, the explanation and the bottom player bar',r&&{cnt:r.cnt,rail:r.rail,expl:r.expl});
+    L.say(!!r&&!!r.graph&&r.graph.h>0&&!!egBox&&egBox.h>0&&r.graph.t>=0&&r.graph.b<=r.vh,'TC-R203f '+tag+' D1 the eval graph is drawn and wholly on screen ('+(r&&r.graph?(r.graph.t+'..'+r.graph.b+', '+r.graph.h+' tall'):'not drawn')+' of '+(r&&r.vh)+')',{graph:r&&r.graph,box:egBox});
+    L.say(!!r&&!!r.pbb&&r.pbb.t>=0&&r.pbb.b<=r.vh,'TC-R203f '+tag+' D2 the bottom player bar is wholly on screen ('+(r&&r.pbb&&(r.pbb.t+'..'+r.pbb.b))+' of '+(r&&r.vh)+')',r&&r.pbb);
+    const cut=!!rc&&rc.sh>rc.ch+1;
+    let moved=false;if(cut){moved=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-compact"]');const a=e.scrollTop;e.scrollTop=a>0?0:e.scrollHeight;const m=e.scrollTop!==a;e.scrollTop=a;return m;});}
+    L.say(!!r&&!!r.expl&&!!rc&&cut&&/auto|scroll/.test(rc.ovy)&&moved&&r.expl.h>=40&&(!r.graph||r.expl.b<=r.graph.t+1),'TC-R203f '+tag+' D3 the explanation gives way: '+(r&&r.expl&&r.expl.h)+' tall, under the graph, its text ('+(rc&&rc.sh)+') running on inside a box that scrolls (overflow-y '+(rc&&rc.ovy)+', '+(rc&&rc.ch)+' shown)',{expl:r&&r.expl,rc,moved});
+    L.say(!!rc&&(!cut||rc.mask!=='none'),'TC-R203f '+tag+' D4 nothing is cut silently: with text hidden past an edge (scrollTop '+(rc&&rc.st)+') the box draws the fade ('+(rc&&rc.mask.slice(0,40))+')',rc);
+    L.say(!!r&&Math.abs(r.board-276)<=0.5&&!!(await b.board())&&Math.abs((await b.board()).y)<=0.5,'TC-R203f '+tag+' D5 the board does not move: 276 wide at the top, as before ('+(r&&r.board)+')',{board:r&&r.board,rect:await b.board()});
+    L.say(!!r&&r.rail.sh<=r.rail.ch+1&&r.docw<=r.vw,'TC-R203f '+tag+' D6 the rail itself does not scroll ('+(r&&r.rail.sh)+' of '+(r&&r.rail.ch)+')',r&&r.rail);
+    L.say(b.errs.length===0,'TC-R203f '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
+}
 L.run(async()=>{
+  if(process.env.CT_G127_D_ONLY==='1'){L.note('CT_G127_D_ONLY=1: block D alone - a control or a probe, never the whole gate');await blockD();return;}
   for(const [w,h] of GEOS){const geo={w,h,safe:'',label:w+'x'+h};
     // ── A. REVIEW: under the explanation, the rail's width, a tap jumps ────────────────────────────────────────────────────────────
     {const tag='review '+w+'x'+h;const b=await L.launch({geo:L.geoKey(geo),name:'land-graph-rev-'+w,store:{ct_pool:'3'}});await b.open();let ok=true;
@@ -93,4 +123,5 @@ L.run(async()=>{
     L.say(ok&&!!r&&!!r.pbb,'TC-R203e 761x375 '+nm+' PRECONDITION the sideways game is on screen',r&&r.rail);
     L.say(!!r&&!r.graph,'TC-R203e 761x375 '+nm+': no eval graph',r&&r.graph);
     await b.close();}
+  await blockD();
 },'127-landscape-eval-graph');
