@@ -142,6 +142,7 @@ armed_lines() {
   if [ -n "${CT_AUDIT_ARMED:-}" ]; then cat "$CT_AUDIT_ARMED"; return; fi
   cat <<'ARMED_EOF'
 cited-not-run.sh|The roster-and-ceiling instrument's own controls over its admission arms.
+close-aboutness.js|OP4 (batch 17): a close whose evidence is not about the job it closes is flagged - the FILE and ASKED arms over fixture jobs, the 4 Oct rotation rebuilt (11 of 11 flagged), current closes (0 flagged).
 engine-branch-stated.sh|S1-S5 over fixture gates (a silent ct_pool gate red, the line or engineFail green, a comment-only ct_pool and a non-launching file out of scope, an empty scope exit 2); S6 the committed gates with every branch line stripped red; S7 the committed gates green.
 landed-on-main.sh|Its ancestry and shallow-clone arms over planted fixtures.
 r19-phone-geometry.sh|The geometry-token controls, both directions.
