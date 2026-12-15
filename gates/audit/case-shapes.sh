@@ -37,7 +37,7 @@ RESERVED=''
 check(){ ( cd "$1" && node -e '
   const fs=require("fs");let t;try{t=fs.readFileSync("claude/stories/TEST-CASES.md","utf8");}catch(e){console.log("NOT CHECKED: "+e.message);process.exit(2);}
   const say=(ok,m)=>{console.log((ok?"  ok   ":"  FAIL ")+m);if(!ok)process.exitCode=1;};
-  const ID="TC-[A-Z0-9]+[a-z]?(?:-[A-Za-z0-9]+)*";const L=t.split("\n");
+  const ID="TC-[A-Z0-9]+[a-z0-9]*(?:-[A-Za-z0-9]+)*";const L=t.split("\n");
   const row=new Map(),head=new Map(),open=new Map();let plain=0;
   const add=(m,id,i)=>{if(!m.has(id))m.set(id,[]);m.get(id).push(i+1);};
   L.forEach((l,i)=>{let m;if(/^\|\s*TC-/.test(l))plain++;
