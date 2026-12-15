@@ -61,9 +61,9 @@ L.run(async()=>{
        build__1796689671409-q18-answer, which settles q18: the drill's board at 226 with its row right under it, the room above]: the room above
        the board is now a slot that takes whatever puts the board at 226 (or, on a short phone, all the spare), so the board's top no longer moves
        when the stack above grows - the slot absorbs it. So TC-R199f pins TWO things: the board's top where the one height puts it (226 on the tall
-       columns, 277 in the Home Screen app with its 51 inset, 188 at 320x568), and the stack above it - pz-top's bottom, unchanged by this build
+       columns and, since batch 17 LY19, in the Home Screen app (277 before, the 51 inset added), 188 at 320x568), and the stack above it - pz-top's bottom, unchanged by this build
        (the old pins less the board's 10 margin) - so the 8 gap back under the top row is still red. Measured on trial 3c77508f368e. */
-    {const TOP={kunal761:{mistakes:226,brilliant:226},se:{mistakes:188,brilliant:188},'375x667':{mistakes:226,brilliant:226},app:{mistakes:277,brilliant:277}}[geo][d.k];
+    {const TOP={kunal761:{mistakes:226,brilliant:226},se:{mistakes:188,brilliant:188},'375x667':{mistakes:226,brilliant:226},app:{mistakes:226,brilliant:226}}[geo][d.k];   /* batch 17 LY19: 226 from the top of his screen in the Home Screen app too (was 277, the 51 inset added) */
      const STACK={kunal761:{mistakes:134,brilliant:134},se:{mistakes:124,brilliant:88},'375x667':{mistakes:124,brilliant:88},app:{mistakes:185,brilliant:185}}[geo][d.k];
      L.say(!!r.board&&Math.abs(r.board.t-TOP)<=0.5&&r.stack!=null&&Math.abs(r.stack-STACK)<=0.5,'TC-R199f '+tag+' the board\'s top is '+(r.board&&r.board.t)+' (pinned '+TOP+') and the stack above it ends at '+r.stack+' (pinned '+STACK+') - nothing above it has grown',{board:r.board,stack:r.stack});}
     // TC-R199d/e: AFTER INTERACTION (the #370 rule): a wrong move, Reset, then the right move with the verdict up. The board must hold the width
