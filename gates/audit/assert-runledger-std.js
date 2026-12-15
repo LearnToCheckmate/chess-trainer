@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// gates/audit/assert-runledger-std.js <export-dir> [--since <ISO>] [--run <runId>]  -> CLAUSE R43 ("the typed std block") AS A RUNNABLE PREDICATE.
+// gates/audit/assert-runledger-std.js <export-dir> [--since <ISO>] [--run <runId>] | --template [outcome] | --selftest  -> CLAUSE R43 ("the typed std block") AS A RUNNABLE PREDICATE.
 //
 // WHY [#550 test-system helper A; jobs/entry-three-contracts-become-runnable-asserts-2026-10-10 theFIX (3), and its control set (b):
 // "a known process breach, for example a check-out row missing its typed std block, must make the door REFUSE and not merely
@@ -78,6 +78,14 @@ function selftest() {
     put('c__6', { finishedAt: '2026-11-13T01:00:00Z', runId: 'c__6', std: Object.assign({}, full, { outcome: 'held', pushedShas: 'none' }) });
     [rc, out] = quiet(() => check(T, null, 'c__6')); chk('S12 every key present but outcome "held" and pushedShas a sentence: 1, both named', true, rc === 1 && /outcome "held" is not one of the six; pushedShas is not a list/.test(out));
     fs.unlinkSync(path.join(R, 'c__6.json'));
+    // S13-S14 --template (batch 17 OP3): the printed block, written as a row's std, holds R43; an outcome outside the six is refused
+    { const r1 = require('child_process').spawnSync(process.execPath, [__filename, '--template', 'shipped'], { encoding: 'utf8' });
+      let t = null; try { t = JSON.parse(r1.stdout); } catch (e) {}
+      put('d__7', { finishedAt: '2026-11-13T02:00:00Z', runId: 'd__7', std: t });
+      [rc, out] = quiet(() => check(T, null, 'd__7')); chk('S13 the --template block written as a check-out row\'s std holds R43 (23 keys, outcome shipped, pushedShas a list): 0', true, r1.status === 0 && !!t && Object.keys(t).length === 23 && rc === 0);
+      fs.unlinkSync(path.join(R, 'd__7.json'));
+      const r2 = require('child_process').spawnSync(process.execPath, [__filename, '--template', 'held'], { encoding: 'utf8' });
+      chk('S14 --template with an outcome outside the six is refused: 2', 2, r2.status); }
     // S7 THE CHECK WITH ITS SUBJECT REMOVED: with the key test defanged (no key is ever missing) the broken rows pass.
     const src = fs.readFileSync(__filename, 'utf8'), def = src.replace("STD.filter(k => !(k in s))", "[]");
     chk('S7 the defang edit applied', true, def !== src);
@@ -87,6 +95,18 @@ function selftest() {
   } finally { fs.rmSync(T, { recursive: true, force: true }); }
   console.log('runledger-std selftest: ' + ok + ' pass / ' + bad + ' fail'); return bad ? 1 : 0;
 }
+/* batch 17 OP3 (#556, seat B2; jobs/r43-std-block-missing-on-most-runledger-check-out-rows-2026-11-14): --template [outcome] PRINTS THE std
+   BLOCK TO WRITE - all 23 keys, every value null except outcome (one of the six; stood-down-empty unless named) and pushedShas ([]) - so a
+   check-out row is filled from the list this check reads rather than typed from memory. Measured on the 15 Dec export: the six-hourly routine
+   fires write std by hand and miss between 2 and 22 of the 23 keys (26 of 30 rows since 8 Dec breach); the one that passed (04:21Z 15 Dec)
+   carried all 23. A template does not fill the VALUES; it stops a key from being forgotten. */
+function template(outcome) {
+  const o = outcome || 'stood-down-empty';
+  if (!OUTCOMES.includes(o)) { console.error('runledger-std --template: outcome must be one of ' + OUTCOMES.join(', ')); return 2; }
+  const t = {}; STD.forEach(k => { t[k] = null; }); t.outcome = o; t.pushedShas = [];
+  console.log(JSON.stringify(t, null, 2)); return 0;
+}
 const a = process.argv.slice(2);
 if (a[0] === '--selftest') process.exitCode = selftest();
+else if (a[0] === '--template') process.exitCode = template(a[1]);
 else { const i = a.indexOf('--since'), j = a.indexOf('--run'); process.exitCode = check(a[0], i >= 0 ? a[i + 1] : null, j >= 0 ? a[j + 1] : null); }

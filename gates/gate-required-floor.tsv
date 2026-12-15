@@ -217,3 +217,4 @@
 300	298	raise	2026-12-10	555	build__1796689671409	seat B2 placeholders 992 and 993 numbered 366 (job 97 SYN-10) and 367 (job 86 SPD-06)	-	182e817ef459
 301	300	raise	2026-12-12	555	build__1796689671409	gate 196 split at the 900 s per-gate limit: its sideways geometry runs as 368-newest-move-in-view-sideways (#555 wrap-up)	-	6bcec78ee1cc
 302	301	raise	2026-12-15	556	build__1797281316505	LY4 DSK-07 (batch 17, B6): the laptop Review move list - every move with grade and eval, a note under each key moment, tap to jump, the key moments switch, the bottom bar at the column foot; absent on his phone	-	bd9576d23d2c
+303	302	raise	2026-12-15	556	build__1797281316505	SP1 (batch 17, B2): 370-lessons-load-after-home, the lesson library loads after Home's first paint; merged beside 369 by the lead	-	b5b07e832727

@@ -535,7 +535,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
   <div id="root"><div id="boot">Loading Chess Trainer…</div></div>
   <noscript>This app needs JavaScript enabled.</noscript>
 
-  <script src="./lessons.js"></script>
+  <!-- batch 17 SP1: lessons.js is NOT loaded here: the app asks for it after Home's first paint (chess.jsx libLoad). -->
   <script src="./app.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
