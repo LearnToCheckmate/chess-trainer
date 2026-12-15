@@ -15,6 +15,7 @@
 // AND HEX-R-11/12 (TC-R206d/e): one line in the status slot after the computer's reply (a free piece, a piece of yours attacked, the
 // checking piece), fitted in the slot's two lines at kunal761 and 320x568, and a checkmate against the computer names the mating move.
 // CONTROL-RECORD: b3ce5bf 2026-11-14 total=42 red=10 scope=trial:81ea6ac84397 how=#550 helper app A, the tree before HEX-R-11/12 (b3ce5bf's chess.jsx): the slot is blank after the free-piece and attacked-piece replies and reads 'Check!' after the check, and the mate reads 'Checkmate! You win!' on the card and in the slot, at both geometries; on t4 29df54c8df82 42/0
+// CONTROL-RECORD: 2797e41a 2026-12-15 total=42 red=10 scope=trial:c76ce3cc1287 how=QA17 (batch 17, B6), a fresh control on the gate as it stands (its records were partial: the gate grew 8 -> 14 L.say sites): 2797e41a's chess.jsx with the reply line (_replyTxt) and the mate's move name (_mateSanTxt) both made empty - every TC-R206d reply line red at kunal761 and se (free piece and attacked read empty, check reads only Check!) and all four TC-R206e mate lines red; TC-R206a/b/c green there; the real tree 42/0 (trial d837557114f2). Also measured: b3ce5bf's whole chess.jsx (trial ec9640c072a0) reads 18/24, red from the preconditions on (the scan route is missing), so it is not used as this record
 // KNOW ITS LIMIT (HEX-R-11): three readings of five - the mate-threat and other-loose-piece readings have no forced-reply position here.
 const L=require('../lib');
 const P=require('../drive/play');

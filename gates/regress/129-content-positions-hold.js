@@ -17,6 +17,7 @@
 // batch 13 added TC-R205d and TC-R205e (below, at their lines). Their control: the same gate on a trial of a70b9c65, the tree before the
 // two positions changed - TC-R205d red (c1c7 mate -1 against best g2g3 +22) and TC-R205e red (+633), every other line as before.
 // CONTROL-RECORD: ce025ff 2026-11-12 total=47 red=5 scope=trial:3ab724514641 how=#550 origin/main's own #549 bundle, the cards as the audit found them: Pawn fork -190 (TC-R205a), mate in one on Put rooks on open files, Rooks love the 7th rank and Trade pieces when you are ahead (TC-R205b), The opposition 0 cp (TC-R205c); on t124 47/0
+// CONTROL-RECORD: 2797e41a 2026-12-15 total=49 red=1 scope=trial:888a6b5fc2e6 how=QA17 (batch 17, B6), a fresh control on the gate as it stands (its one record was partial: the gate grew 6 -> 8 L.say sites, TC-R205d/e unshown): 2797e41a's chess.jsx with 'The bishop pair' given White an extra queen (2BQKB2) - TC-R205e red (758 cp for White, wanted 0..150), every other line green; the real tree 49/0 (trial d837557114f2)
 const L=require('../lib');
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
 const APP=process.env.CT_APP||path.join(__dirname,'..','..','app.js');
