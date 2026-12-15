@@ -23,6 +23,8 @@
 // the SVG); his phone check after the landing is the proof the decision asks for.
 // CONTROL-RECORD: 21ca5a7e 2026-12-01 total=11 red=8 scope=trial:a70f058b866b how=#554 n80: the tree before (no picture, no Share, the old line) - every picture line, TC-R463c, TC-R463d, both TC-R463f lines and TC-R463e's line red; the zero-errors and no-share precondition lines green
 // CONTROL-RECORD: a47d3a9d 2026-12-08 total=11 red=8 scope=trial:c65cafd75ee8 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/feedback-button-a-picture-of-the-screen-goes-with-the-note-2026-12-01.json, CHECKED at base 52c47fe5; the real tree bundle c46df0f01a7b): break no-picture-is-taken, opening the sheet takes no picture, so there is nothing to share - the gate's one run over every situation
+// SELECTOR-OPENED: fb-attach reading=presence B6 batch 17: TC-R463c matches the attach note's exact words read through this hook
+// SELECTOR-OPENED: fb-share reading=presence B6 batch 17: TC-R463c needs the Share button present (sh.share) and taps it
 const L=require('../lib');const M=require('../drive/menu');
 const STUB=()=>{window.__shareCalls=[];const f=(o)=>{window.__shareCalls.push({text:o&&o.text,files:(o&&o.files||[]).map(x=>({name:x.name,type:x.type,size:x.size}))});return Promise.resolve();};
   try{Object.defineProperty(Navigator.prototype,'share',{value:f,configurable:true,writable:true});Object.defineProperty(Navigator.prototype,'canShare',{value:(o)=>!!(o&&o.files&&o.files.length),configurable:true,writable:true});}catch(e){}};

@@ -36,6 +36,9 @@
 // CONTROL-RECORD: 434614c6 2026-12-08 total=18 red=6 scope=trial:90a09b3b06df how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): the pairs break the-button-never-shows (gates/pairs/breaks/299-the-button-never-shows.diff) at kunal761 and se (CT_G299_GEOS=kunal761,se): the graph switch is never drawn while the explanation is coming - red: TC-R540a, TC-R540c, TC-R540e; CT_SRC the break's chess.jsx
 // CONTROL-RECORD: e0135bf5 2026-12-10 total=19 red=6 scope=trial:ed6b32443df0 how=#555 B2 (the sheet opened at ply 1), the pairs break the-button-never-shows (gates/pairs/breaks/299-the-button-never-shows.diff) on the head's chess.jsx, kunal761 and se - TC-R540a, c and e red at both; the head (trial 74d7542c0bff) 19/0, a33b4ddf's tree (8b1f12f45c3e) 20/0
 // CONTROL-RECORD: e0135bf5 2026-12-10 total=19 red=15 scope=trial:5d549baf1f5f how=#555 B2, the head's chess.jsx with the why chip's onClick a no-op (the grade sheet never opens) - the new PRECONDITION (sheet up at ply 1) red at kunal761 and se, with every line after it but TC-R540f and kunal761's TC-R540a (the bottom row needs no sheet)
+// SELECTOR-OPENED: rev-grade-sheet reading=presence B6 batch 17: the precondition (R.gradeSheet) needs the sheet up at ply 1; TC-R540b's band-hit line only runs with it
+// SELECTOR-OPENED: rev-why-graph reading=presence B6 batch 17: TC-R540a needs the graph button read through this hook in its row or box, 44 by 44 and hit-tested; the final !fin.btn read sits behind that presence
+// SELECTOR-OPENED: rev-why-graph-plot reading=presence B6 batch 17: TC-R540c counts hit-test points on a graph under this hook (or eval-graph); on absence the painted graph scores 0 and the line is red
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G299_GEOS||'kunal761,se').split(',').filter(Boolean);
 const PLY=19;

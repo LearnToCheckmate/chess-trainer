@@ -14,6 +14,7 @@
 //   e  Gambits starts closed too, its header counts adding up to the group's lessons (each lesson in one section); Endgames is one
 //      category, so it has no section to collapse and draws all its lessons
 // CONTROL-RECORD: 454980b3 2026-12-09 total=5 red=4 scope=trial:00bbd4aee66e how=(run at cfbd31b1) #555 B2, THE TREE BEFORE (c82411db's chess.jsx): the lists draw every lesson with no section header, so the DENOMINATOR (section headers found) is red at all four phones and the rest of each phone's block does not run
+// SELECTOR-OPENED: lib-sec reading=presence B6 batch 17: TC-R555l08's denominator needs four section headers read through this hook; they are also tapped
 const L=require('../lib');const D=require('../drive/lesson');
 const GEOS=(process.env.CT_G995_GEOS||'kunal761,390,kunal,se').split(',');
 const GROUP_RE={Openings:/^Openings$/,Gambits:/^Gambits$/,Endgames:/^Endgames$/};

@@ -1837,3 +1837,7 @@ L.run(async()=>{
 // SELECTOR-OPENED: lesson-next reading=presence round 4: TC-LS-036 reads its label and words
 // SELECTOR-OPENED: lesson-progress reading=fallback round 4: also found as the 4px strip by structure
 // SELECTOR-OPENED: rail-more reading=presence round 4: TC-R78 needs the chip on screen and hit-testing to itself
+// SELECTOR-OPENED: lesson-finish-close reading=nav B6 batch 17: clicked (errors swallowed) to uncover the footer's More; on absence the finish card stays over it, the More click cannot land and TC-LS-036's practise-again line reads null (red)
+// SELECTOR-OPENED: lesson-icon-row reading=presence B6 batch 17: the foot-row lines need this hook's box (fr0) and Flip found inside it (_ff.flip), and TC-LS-040 needs five buttons in it
+// SELECTOR-OPENED: lesson-moves-line reading=fallback B6 batch 17: TC-LS-039's precondition needs it present (a0.head); TC-LS-042's move count falls back to the page's words when it is missing
+// SELECTOR-OPENED: lesson-sheet-copy reading=presence B6 batch 17: TC-LS-040's precondition compares this row's words (Copy moves) and the tap's acknowledgement

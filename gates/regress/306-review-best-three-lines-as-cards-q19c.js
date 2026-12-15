@@ -33,6 +33,18 @@
 // CONTROL-RECORD: 6bc9f079 2026-12-08 total=27 red=2 scope=trial:fd9e393d14a6 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/review-shows-the-best-three-lines-and-their-ideas-as-line-cards-2026-12-01--554.json, run at base 3bd69f73; the real tree bundle aed2cba0426c passed every checked line): break the-line-never-reaches-the-board, a tap selects the card and steps its note, but the board never shows the line - red: TC-R538e
 // CONTROL-RECORD: 42a104aa 2026-12-10 total=29 red=3 scope=trial:425964f38c18 how=#555 B2, the one board height re-key (jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09): THE TREE BEFORE (a33b4ddf's chess.jsx) - TC-R538d (twice) and TC-R538e red at kunal761 (the board at 118 against 225.5); TC-R538a stays green there, the old cards also lie under the bottom bar; on trial 430548cddc07 (the re-keyed tree) green
 // CONTROL-RECORD: d1d704b6 2026-12-10 total=29 red=3 scope=trial:0622d6838e8a how=#555 B2 job 34 (his q24 A), the re-key to one 44 row on Full: THE TREE BEFORE (044d2055's chess.jsx, the cards stacked 21 tall at kunal761) - TC-R538a red at kunal761 at plies 0, 7 and 18; the change (trial a49d6563bbe7) 29/0
+// SELECTOR-OPENED: rev-line-card reading=presence B6 batch 17: TC-R538a needs three cards read through this hook (cards.length===3, ranks 1-3); the later cards===0 at the mate sits behind that presence
+// SELECTOR-OPENED: rev-line-first reading=presence B6 batch 17: TC-R538a needs each card's first move, two characters or more, read through this hook
+// SELECTOR-OPENED: rev-line-score reading=presence B6 batch 17: TC-R538a matches each card's score against the eval shapes, read through this hook
+// SELECTOR-OPENED: rev-line-idea reading=presence B6 batch 17: TC-R538h needs the open card's idea to start with the first move and run past it, read through this hook
+// SELECTOR-OPENED: rev-line-note reading=presence B6 batch 17: TC-R538h needs the note to change between two positions; on absence both read empty and the line is red
+// SELECTOR-OPENED: rev-lines reading=presence B6 batch 17: TC-R538g needs data-state none read off this hook at the mate
+// SELECTOR-OPENED: rev-grade-sheet reading=presence B6 batch 17: TC-R538b needs the sheet (s1, s3) with its grade row and words; its closed read (s2) sits behind that presence
+// SELECTOR-OPENED: rev-grade-close reading=nav B6 batch 17: clicked; on absence the click throws, s2 and s3 stay null and TC-R538b is red
+// SELECTOR-OPENED: rev-why-chip reading=nav B6 batch 17: clicked; on absence the click throws and s1 stays null (TC-R538b red)
+// SELECTOR-OPENED: rev-line-next reading=nav B6 batch 17: clicked; on absence the click throws and p2..p4 stay null (TC-R538h red)
+// SELECTOR-OPENED: rev-line-prev reading=nav B6 batch 17: clicked; on absence the click throws and p3, p4 stay null (TC-R538h red)
+// SELECTOR-OPENED: rev-line-close reading=nav B6 batch 17: clicked; on absence the click throws and p4 stays null (TC-R538h red)
 const L=require('../lib');const R=require('../drive/review');
 // RE-KEYED [#555 B2, jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09, his pick docs/run-answers
 // build__1796689671409-q18-answer: "the engine lines card showing as many lines as fit above the buttons (2 at kunal761; the third is reached in
