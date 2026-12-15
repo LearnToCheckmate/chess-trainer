@@ -10,6 +10,7 @@
 // WHAT IT READS: per named step, sampled every 250 ms while its caption is up, the checked things (named below, found by data-ct or by their words) must ALL be on screen
 // (inside the viewport) at the step's LAST sample - and NO ONE OF THEM may intersect the bar's rect there. A thing that is missing is its own red (never a pass over
 // nothing): the denominator is that each named step was sampled at least 3 times with the bar up, and BRD-3 also asserts the opponent's bar reads Computer.
+// NOTE: at 320x568 the Review draws NO eval graph at all (not on today's bundle either, so the control cannot speak to it): RVX-4's graph is asked for only on screens 700+ tall; its line cards are asked for everywhere.
 // CT_G373_GEOS (default kunal761,se) and CT_G373_CARDS (comma list of card ids) narrow the run.
 const L=require('../lib');
 const GEOS=(process.env.CT_G373_GEOS||'kunal761,se').split(',').map(s=>s.trim()).filter(Boolean);
@@ -30,7 +31,7 @@ const STORE={ct_pool:'3',ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('B
 // each reading returns {items:[{n,r:{x,y,w,h}}],missing:[names]}: the rect of every thing the step checks, or the names that are not there
 const READ=(spec)=>`(()=>{const R=e=>{const q=e.getBoundingClientRect();return {x:q.left,y:q.top,w:q.width,h:q.height};};const vis=e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&getComputedStyle(e).visibility!=='hidden';};
   const bar=document.querySelector('[data-ct="rec-cap"]');const out={items:[],missing:[],bar:bar?R(bar):null,vh:innerHeight,vw:innerWidth};
-  for(const s of ${JSON.stringify(spec)}){let e=null;
+  for(const s of ${JSON.stringify(spec)}){let e=null;if(s.minVh&&innerHeight<s.minVh)continue;   /* a thing this layout does not draw on a short screen (the eval graph at 320x568) is not asked for there */
     if(s.ct)e=[...document.querySelectorAll('[data-ct="'+s.ct+'"]')].find(x=>vis(x)&&(!s.re||new RegExp(s.re,'i').test(x.innerText||'')));
     else if(s.text){e=[...document.querySelectorAll('button,span,div')].filter(x=>vis(x)&&x.children.length===0||x.tagName==='BUTTON').find(x=>vis(x)&&new RegExp(s.text).test((x.innerText||'').trim())&&!x.closest('[data-ct="rec-cap"]'));}
     if(e)out.items.push({n:s.n,r:R(e)});else out.missing.push(s.n);}
@@ -41,7 +42,7 @@ const CARDS=[
  {id:'PLY',n:4,h:58000,steps:{'PLY-1':[{n:'the Playful skin and its icons',text:'^Playful'},{n:'the Classic skin and its icons',text:'^Classic'}],'PLY-2':[{n:'the top player bar',ct:'pbar-top'}]}},
  {id:'LST',n:6,h:60000,steps:{'LST-4':[{n:'a Result chip',ct:'gf-res-win'},{n:'the N of M count',ct:'glist-count'}],'LST-5':[{n:'the Won chip',ct:'gf-res-win'},{n:'the N of M count',ct:'glist-count'}],'LST-7':[{n:'the top player bar of the review',ct:'pbar-top'}]}},
  {id:'BRD',n:10,h:69000,steps:{'BRD-3':[{n:'the opponent bar reads Computer',ct:'pbar-top',re:'Computer'}],'BRD-4':[{n:'the method note',ct:'lesson-note'}],'BRD-5':[{n:'the Motifs tab',ct:'tactics-tab-motifs'},{n:'the Strategy tab',ct:'tactics-tab-strategy'}]}},
- {id:'RVX',n:11,h:114000,steps:{'RVX-4':[{n:'the eval graph',ct:'eval-graph'},{n:'a line card',ct:'rev-line-card'}]}},
+ {id:'RVX',n:11,h:114000,steps:{'RVX-4':[{n:'the eval graph',ct:'eval-graph',minVh:700},{n:'a line card',ct:'rev-line-card'}]}},
  {id:'HOM',n:12,h:37000,steps:{'HOM-3':[{n:'a game card',ct:'game-row'},{n:'its brilliant count',ct:'gstat-bril'}],'HOM-4':[{n:'the locked rank Apprentice',text:'^Apprentice$'}]}},
 ];
 const hit=(a,b)=>!(a.y+a.h<=b.y+0.5||a.y>=b.y+b.h-0.5||a.x+a.w<=b.x+0.5||a.x>=b.x+b.w-0.5);
