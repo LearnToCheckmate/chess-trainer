@@ -30,13 +30,26 @@
 // CONTROL-RECORD: 9cc09842 2026-12-10 total=33 red=10 scope=trial:12dabe268b44 how=#555 B2, the pairs break 555-q19-engine-line-stays-under-the-board (_engTop never true), CT_G990_ONLY=q19,q21 - both TC-R555q19 room lines at Review's and the drill's Analysis at kunal761 and 390x844, and the drill Analysis board line (its room closed, the board at 166)
 // CONTROL-RECORD: 9cc09842 2026-12-10 total=33 red=2 scope=trial:590d5acb811c how=#555 B2, the pairs break 555-q21-room-stays-open-with-the-graph-off (_revSlotOff never true), CT_G990_ONLY=q19,q21 - TC-R555q21a red at kunal761 and 390x844 (the room 59.5/60, the strip 65.5/66 under the top row)
 // CONTROL-RECORD: f28f077c 2026-12-15 total=173 red=14 scope=trial:5affca0bed4d how=QA17 (batch 17, B6), a fresh control on the whole gate as it stands (its one in-scope record was partial: the gate grew 10 -> 20 L.say sites): f28f077c's chess.jsx with the pairs break gates/pairs/breaks/555-q19-engine-line-stays-under-the-board.diff applied - the TC-R555q19 room lines red at Review's and the drill's analysis, and the drill analysis board's top 166 (TC-R555bh-c and -e) at kunal761 and 390; the real tree 173/0 (trial d837557114f2)
+// CONTROL-RECORD: 1c083f4e 2026-12-15 total=211 red=6 scope=trial:292011995a53 how=LY19 (batch 17, B2), the run head 35781c67's app.js (THE TREE BEFORE), whole gate at its default geometries kunal761,app,390,se: TC-R555bh-c red at 'app' on pass-and-play, puzzles, drill, tactics, strategy (277) and the lesson (277.4), every other line green; the trial 86c174068eb1 (pre-rebase source of 2305bc5e, first committed as 14d6e6e0) 211/0
+// CONTROL-RECORD: 514d7185 2026-12-15 total=230 red=16 scope=trial:292011995a53 how=LY19 (batch 17, B2), the run head 35781c67's app.js (THE TREE BEFORE), whole gate at kunal761,app,390,se with the gallery's game: TC-R555bh-c red at 'app' on 6 screens (277) and on the gallery game at kunal761 (120.5), app (165.7) and 390 (128); its -f (moves box under the board) at those three; -b at se (280 of 320); -e at kunal761, app and 390; the trial c779fdba5b5f (0e4fcb00's chess.jsx before the rebase onto 39d6726a; first committed as 70c01859) 230/0
+// CONTROL-RECORD: e4fdfd79 2026-12-15 total=230 red=16 scope=trial:292011995a53 how=LY19 (batch 17, B2), the run head 35781c67's app.js (THE TREE BEFORE), whole gate at kunal761,app,390,se as e4fdfd79 holds it (first committed as 23c28a81) (the se gallery-game width now 288 or more): the same 16 red as 514d7185's record, the se one now 'TC-R555bh-b ... 280 of 320 (288 at least)'; the trial e1b05f0e1451 (23c28a81's chess.jsx rebased onto 39d6726a) 230/0
 const L=require('../lib');const R=require('../drive/review'),P=require('../drive/play'),Z=require('../drive/puzzles'),D=require('../drive/lesson');
 const LY=require('../drive/layout');
 // ONE ANALYSIS OF THE REFERENCE GAME [#555 B2, jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18, part 2]: each review
 // state imports and analyses the Opera Game in its own launch; this gate reads the screens' layout, not the analysis, so it takes drive/review's
 // shared analysis (the app's own cache path, the one a player takes on reopening a game). Every state and every assertion is unchanged.
 R.shareAnalysis();
-const GEOS=(process.env.CT_G990_GEOS||'kunal761,390,se').split(',');
+const GEOS=(process.env.CT_G990_GEOS||'kunal761,app,390,se').split(',');
+/* batch 17 LY19 (jobs/boards-on-a-game-a-lesson-tactics-and-strategy-are-not-at-226-on-his-phone-2026-12-15): 'app' is HIS PHONE FROM THE HOME SCREEN
+   ICON, L.HOME_SCREEN_APP - a 761 layout viewport on the 375x812 screen, the 812 shell and the real insets 51 above and 31 below (env(), not ct_safe).
+   The board's top is read in page coordinates there, which in that shell are the screen's: 226 from the top of his screen. Where a screen does not
+   reach 226 there yet (APP_OPEN), the gate says so in a NOTE with the measured top and credits nothing for it - a missing reading is reported,
+   never passed. */
+const APP_OPEN={'review':'Review\'s rows (323 with the header row) and a 375 board do not fit the 730 the insets leave, so revFit drops the header and the board sits under the top bar - an open choice (LY19 report)',
+  'review-analysis':'as Review',
+  'drill-analysis':'as Review',
+  'play':'the moves box stops at its floor (PLAY_ROWS_MOVES-10 = 55) 8 short of 226 with the eval bar above the board - an open choice (LY19 report)'};
+const LAUNCH=(geo,name)=>geo==='app'?L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name,store:Object.assign({},L.HOME_SCREEN_APP.store,{ct_pool:'3'})}))):L.launch({geo,name,store:{ct_pool:'3'}});
 const ONLY=(process.env.CT_G990_ONLY||'').split(',').filter(Boolean);
 const TARGET=226;
 // [screen, how to reach it, its marker part, the part that must sit above the board's top bar (or right under the board), the foot row]
@@ -51,6 +64,8 @@ const SCREENS=[
   ['tactics',async b=>{await b.open();await D.states['tactics'](b);},'tactics-row','tactics-row'],
   ['strategy',async b=>{await b.open();await D.states['tactics'](b);await b.tapText(/^Strategy$/);await b.settle(600);},'strat-next','tactics-row'],
   ['lesson',async b=>{await b.open();await D.states['demo-m4'](b);},'lesson-icon-row','lesson-icon-row'],
+  // batch 17 LY19: THE GALLERY'S GAME (PLY-2, opponent 'demo'), which his Recording B showed about 47 above the others; read four moves in
+  ['gallery-game',async b=>{await b.open();await b.card('PLY',0);await b.page.waitForTimeout(9000);},'play-toolbar','play-toolbar'],
 ];
 const READ=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&getComputedStyle(d).visibility!=='hidden').sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
   const r1=v=>Math.round(v*10)/10;
@@ -62,26 +77,30 @@ const tops={};
 L.run(async()=>{
   for(const geo of GEOS){const tall=geo!=='se';
     for(const [nm,go,marker,foot] of SCREENS){if(ONLY.length&&!ONLY.includes(nm))continue;const T=geo+' '+nm+': ';
-      const b=await L.launch({geo,name:'g990-'+geo+'-'+nm,store:{ct_pool:'3'}});let err=null,m=null;
+      const b=await LAUNCH(geo,'g990-'+geo+'-'+nm);let err=null,m=null;
       try{await go(b);await b.settle(1400);m=await b.page.evaluate(READ);}catch(e){err=String(e).slice(0,160);}
       const ok=!err&&!!m&&!!m.board&&!!m.parts[marker];
       L.say(ok,T+'TC-R555bh-a PRECONDITION the screen was reached with its board and its '+marker+(err?' ('+err+')':''),m&&{board:m.board,marker:m.parts[marker]});
       if(!ok){await b.browser.close();continue;}
       const bd=m.board;tops[geo+' '+nm]=bd.t;
-      L.say(Math.abs(bd.w-m.vw)<=0.5&&Math.abs(bd.x)<=0.5,T+'TC-R555bh-b the board is the full width: '+bd.w+' of '+m.vw+' at x '+bd.x,bd);
-      if(tall)L.say(Math.abs(bd.t-TARGET)<=1,T+'TC-R555bh-c the board\'s top is '+bd.t+' (226 within 1)',bd);
+      if(nm==='gallery-game'&&!tall){L.say(bd.w>=288-0.5,T+'TC-R555bh-b the gallery\'s game at a short phone: the board is '+bd.w+' of '+m.vw+' wide (288 at least, 280 before LY19)',bd);
+        L.note(T+'TC-R555bh-b NOT ASSERTED at the full width: the measured steps (playUpPP) reach 320 here but paint a 288 frame first when a game is entered straight from the gallery (gate 330 TC-R555pe-c) - open, LY19 report');}
+      else L.say(Math.abs(bd.w-m.vw)<=0.5&&Math.abs(bd.x)<=0.5,T+'TC-R555bh-b the board is the full width: '+bd.w+' of '+m.vw+' at x '+bd.x,bd);
+      if(geo==='app'&&APP_OPEN[nm]){delete tops[geo+' '+nm];L.note(T+'TC-R555bh-c NOT ASSERTED in the Home Screen app: the board\'s top is '+bd.t+' of 226 - '+APP_OPEN[nm]);await b.browser.close();continue;}
+      if(tall)L.say(Math.abs(bd.t-TARGET)<=1,T+'TC-R555bh-c the board\'s top is '+bd.t+' (226 within 1)'+(geo==='app'?' from the top of the 812 screen, in the Home Screen app (LY19)':''),bd);
       else{const f=m.parts[foot];
         L.say(bd.t<=TARGET+1&&!!f&&f.b<=m.vh+0.5,T+'TC-R555bh-d short screen: the top '+bd.t+' is at or above 226 and the foot row ('+foot+') ends at '+(f&&f.b)+' on the '+m.vh+' screen',{board:bd,foot:f});}
       if(tall){const p=m.parts;
         if(nm==='review'){L.say(!!p['eval-graph']&&!!p['strip-row']&&!!p['pbar-top']&&p['eval-graph'].b<=p['strip-row'].t+0.5&&p['strip-row'].b<=p['pbar-top'].t+0.5&&p['pbar-top'].b<=bd.t,T+'TC-R555bh-f the eval graph ('+(p['eval-graph']&&p['eval-graph'].t)+'-'+(p['eval-graph']&&p['eval-graph'].b)+', '+(p['eval-graph']&&p['eval-graph'].h)+' tall), then the move strip ('+(p['strip-row']&&p['strip-row'].t)+'), then the top player bar ('+(p['pbar-top']&&p['pbar-top'].t)+'), then the board',p);}
         else if(nm==='review-analysis'||nm==='drill-analysis'){L.say(!!p['strip-row']&&!!p['pbar-top']&&p['strip-row'].b<=p['pbar-top'].t+0.5&&p['pbar-top'].b<=bd.t,T+'TC-R555bh-f the move strip ('+(p['strip-row']&&p['strip-row'].t)+') sits above the top player bar ('+(p['pbar-top']&&p['pbar-top'].t)+')',p);}
-        else if(nm==='play'||nm==='pass-and-play'){L.say(!!p['moves-panel']&&!!p['pbar-top']&&p['moves-panel'].b<=p['pbar-top'].t+0.5&&p['pbar-top'].b<=bd.t,T+'TC-R555bh-f the moves box ('+(p['moves-panel']&&p['moves-panel'].t)+'-'+(p['moves-panel']&&p['moves-panel'].b)+') is above the top player bar ('+(p['pbar-top']&&p['pbar-top'].t)+')',p);}
+        else if(nm==='play'||nm==='pass-and-play'||nm==='gallery-game'){L.say(!!p['moves-panel']&&!!p['pbar-top']&&p['moves-panel'].b<=p['pbar-top'].t+0.5&&p['pbar-top'].b<=bd.t,T+'TC-R555bh-f the moves box ('+(p['moves-panel']&&p['moves-panel'].t)+'-'+(p['moves-panel']&&p['moves-panel'].b)+') is above the top player bar ('+(p['pbar-top']&&p['pbar-top'].t)+')',p);}
         else if(nm!=='lesson'){const f=m.parts[foot];L.say(!!f&&f.t>=bd.t+bd.h-0.5&&f.t-(bd.t+bd.h)<=12,T+'TC-R555bh-f the button row ('+foot+') sits right under the board: '+(f&&Math.round((f.t-(bd.t+bd.h))*10)/10)+' under it (12 at most)',{board:bd,row:f});}
       }
       L.say(b.errs.length===0,T+'TC-R555bh zero app errors',b.errs.slice(0,3));
       await b.browser.close();}
     if(tall&&!ONLY.length){const ts=Object.keys(tops).filter(k=>k.startsWith(geo+' ')).map(k=>tops[k]);
-      L.say(ts.length===SCREENS.length&&Math.max(...ts)-Math.min(...ts)<=1,geo+': TC-R555bh-e every screen\'s board starts at one height: '+ts.length+' of '+SCREENS.length+' screens read, tops '+ts.join(', '),tops);}
+      const want=SCREENS.filter(([nm])=>!(geo==='app'&&APP_OPEN[nm])).length;
+      L.say(ts.length===want&&Math.max(...ts)-Math.min(...ts)<=1,geo+': TC-R555bh-e every screen\'s board starts at one height: '+ts.length+' of '+want+' screens read, tops '+ts.join(', '),tops);}
   }
   // ── q19 and q21 [#555 B2]: read at the two tall phones, where the room above the board is given
   const RQ=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&getComputedStyle(d).visibility!=='hidden').sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
@@ -91,7 +110,7 @@ L.run(async()=>{
     const tx=document.querySelector('[data-ct="rev-why-txt"]');const cs=tx&&getComputedStyle(tx);
     return {vw:innerWidth,vh:innerHeight,board:R(g),slot:R(slot),head:q('rev-head'),strip:q('strip-row'),box:q('rev-engline-top'),lab:q('rev-engline-label'),eng:q('rev-engline'),labIn:inSlot('rev-engline-label'),engIn:inSlot('rev-engline'),
       engN:document.querySelectorAll('[data-ct="rev-engline"]').length,txt:R(tx),txtVis:!!tx&&cs.visibility!=='hidden'&&cs.display!=='none',graph:q('eval-graph')};};
-  const QGEOS=GEOS.filter(g=>g!=='se');
+  const QGEOS=GEOS.filter(g=>g!=='se'&&g!=='app');   /* LY19: Review's analysis is open in the app (APP_OPEN) */
   if(!ONLY.length||ONLY.includes('q19'))for(const geo of QGEOS)for(const [nm,go] of [['review-analysis',async b=>{await R.states['analysis'](b);}],['drill-analysis',async b=>{await b.open();await LY.drivers.own.states['drill-analysis'](b);}]]){
     const T=geo+' '+nm+': ';const b=await L.launch({geo,name:'g990q19-'+geo+'-'+nm,store:{ct_pool:'3'}});let m=null,err=null;
     try{await go(b);await b.settle(2500);m=await b.page.evaluate(RQ);}catch(e){err=String(e).slice(0,160);}
