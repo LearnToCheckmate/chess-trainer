@@ -1,0 +1,82 @@
+'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; the computer's reply in block B is whatever the app's
+// engine plays, and no assertion here depends on which move it is - only on the number and the side written before it.
+// gates/regress/371-play-moves-numbered-from-the-set-up-position.js - PL8, A GAME FROM A SET-UP POSITION IS NUMBERED FROM ITS OWN MOVE.
+//
+// WHY [batch 17 PL8, seat B6; jobs/a-game-from-a-set-up-position-numbers-its-moves-from-1-2026-12-15, Kunal's phone recording of the #555 Play all
+// 16, Recording A 2:40 to 2:48, gallery step PLY-3]: a game set up at move 3 showed its moves as "1. Bc4 Nf6"; they should read "3. Bc4 Nf6",
+// as the review after it already does (PLY-4). The fix (chess.jsx, search PL8): fenPlyBase(fen) gives the plies before a set-up position -
+// 2*(fullmove-1), plus one when Black is to move, the same count pgnStart gives a review - and the Play move list and the "Last moves" log
+// number from it; a game whose first move is Black's starts "N... ".
+//
+// WHAT IT READS: the bundle under test (CT_APP) at kunal761.
+//   TC-PL8-a (node) fenPlyBase read out of chess.jsx (CT_SRC): no FEN 0; '... w KQkq - 2 3' 4; '... b KQkq - 0 1' 1; '... b - - 0 10' 19.
+//   TC-PL8-b (browser) THE PLAYER'S ROUTE WITH BLACK TO MOVE: the board scan (drive/scan.js, the picture's reading doubled at the one seam the
+//            deployed bridge uses), answered "Black moves next" and "I am White", then Play. The computer moves first, as Black. The move list,
+//            found by what it says (the MOVES panel's text, not a hook this build added), reads "1... <its move>" - the defect wrote "1. <move>",
+//            a White number in front of a Black move. PRESENCE FIRST: the panel shows exactly one move before the number is read.
+//   TC-PL8-c (browser) THE RECORDING'S ROUTE: the Preview gallery's PLY card, step PLY-3 (a game set up at move 3, _autogame Bc4 Nf6 from
+//            'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3'): the move list reads "3. Bc4 Nf6", never "1. Bc4", and the
+//            "Last moves" log (role log) reads 3. and 3... in front of the two moves.
+//   TC-PL8-d (browser) REVIEW'S "PLAY FROM HERE" [the lead's ruling, 11:03am EST 15 Dec 2026]: the Opera Game reviewed (drive/review.js), on
+//            ply 8 (after 4...Bxf3, White to move at move 5), More, Play from here, Play this position, then 5.Qxf3 tapped: the move list reads
+//            "5. Qxf3 ..." - the FEN it hands Play carries the ply's move number (toFEN wrote '0 1', so Play read "1. Qxf3"). KNOW ITS LIMIT:
+//            in ANALYSIS MODE (a position off the game's own moves) Play from here still writes move 1, as before; the mapping from an
+//            analysis board to a move number is the recorded remainder, not guessed here.
+//
+// CONTROLS: today's bundle 292011995a53 (before the fix) and CT_SRC = the tree before.
+const L=require('../lib');
+const fs=require('fs'),path=require('path');
+const ROOT=path.join(__dirname,'..','..');
+const SC=require('../drive/scan');
+const SETUP3='r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';
+const AFTER_E4='rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
+function helper(){const src=fs.readFileSync(process.env.CT_SRC||path.join(ROOT,'chess.jsx'),'utf8').split('\n');
+  const i=src.findIndex(l=>/^function fenPlyBase\(/.test(l));if(i<0)return null;return new Function(src[i]+'\nreturn fenPlyBase;')();}
+// the move list as painted: the Play screen's moves panel (its data-ct predates this build), the text of its scrolling list only (not the
+// heading row, which a scan game turns into its best-moves row), spaces collapsed; null when the list is not painted
+const movesText=(b)=>b.page.evaluate(()=>{const ps=[...document.querySelectorAll('[data-ct="moves-panel"]')].filter(e=>e.getBoundingClientRect().height>0);
+  for(const p of ps){const sc=p.querySelector('.scroll');if(sc&&sc.getBoundingClientRect().height>0)return (sc.innerText||'').replace(/\s+/g,' ').trim();}return null;});
+// open the list when it is not painted: the control row's Moves button (aria-label "Moves"), as his finger would
+async function openMoves(b){if(await movesText(b))return;await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(e=>(e.getAttribute('aria-label')||'')==='Moves'&&e.getBoundingClientRect().height>0);if(x)x.click();});await b.settle(500);}
+const logText=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[role="log"][aria-label="Last moves"]');return e?(e.textContent||'').replace(/\s+/g,' ').trim():null;});
+L.run(async()=>{
+  // ── TC-PL8-a ──
+  const f=helper();
+  L.say(!!f,'TC-PL8-a PRECONDITION chess.jsx declares fenPlyBase');
+  if(f){const got=[f(null),f(SETUP3),f(AFTER_E4),f('8/8/4k3/8/8/4K3/8/8 b - - 0 10')];
+    L.say(JSON.stringify(got)==='[0,4,1,19]','TC-PL8-a the plies before a set-up position: none 0, move 3 White to move 4, move 1 Black to move 1, move 10 Black to move 19 ('+got.join(', ')+')',got);}
+  // ── TC-PL8-b: the scan route, Black to move ──
+  {const b=await L.launch({geo:'kunal761',name:'g371-scan',store:{ct_pool:'3'}});await b.open();
+   let st=null;try{st=await SC.through(b,{fen:AFTER_E4,turn:'b',side:'w',kind:'Play'});}catch(e){st='threw '+String(e.message||e).slice(0,120);}
+   let mv=null;for(let i=0;i<40;i++){const lg0=await logText(b);if(lg0&&/[a-hNBRQKO]/.test(lg0))break;await b.page.waitForTimeout(250);}
+   await b.settle(600);await openMoves(b);mv=await movesText(b);const lg=await logText(b);
+   const toks=(mv||'').split(' ').filter(x=>x&&!/^\d+\.+$/.test(x));
+   L.say(st==='ok'&&toks.length===1,'TC-PL8-b PRECONDITION the scanned position (1.e4 played, Black to move) is in play and the computer has made its one move ('+JSON.stringify(mv)+')',{st,mv});
+   L.say(/^1\.\.\.\s*\S+$/.test(mv||''),'TC-PL8-b the move list numbers Black\'s first move "1... '+(toks[0]||'?')+'", not "1. '+(toks[0]||'?')+'" ('+JSON.stringify(mv)+')',mv);
+   L.say(/^1…\s*\S+$/.test(lg||''),'TC-PL8-b the "Last moves" log reads the same ("1… '+(toks[0]||'?')+'"; '+JSON.stringify(lg)+')',lg);
+   await b.close();}
+  // ── TC-PL8-c: the gallery's PLY-3 ──
+  {const b=await L.launch({geo:'kunal761',name:'g371-ply3',store:{ct_pool:'3'}});await b.open();
+   let err=null,mv=null,lg=null,step='';
+   try{await b.card('PLY',0);const t0=Date.now();
+     while(Date.now()-t0<29000){step=await b.page.evaluate(()=>(((document.querySelector('[data-ct="rec-cap"]')||{}).innerText||'').match(/PLY-\d/)||[''])[0]);
+       if(step==='PLY-3'){const m=await movesText(b);if(m&&/Nf6/.test(m)){await b.page.waitForTimeout(400);mv=await movesText(b);lg=await logText(b);break;}}
+       await b.page.waitForTimeout(250);}}catch(e){err=String(e.message||e).slice(0,160);}
+   L.say(!err&&/Bc4/.test(mv||'')&&/Nf6/.test(mv||''),'TC-PL8-c PRECONDITION the gallery\'s PLY-3 game (set up at move 3) shows Bc4 and Nf6 in the move list ('+JSON.stringify(mv)+')',{err,step,mv});
+   L.say(/^3\.\s*Bc4\s+Nf6$/.test(mv||'')&&!/(^|\s)1\.\s*Bc4/.test(mv||''),'TC-PL8-c the move list reads "3. Bc4 Nf6", numbered from the set-up position\'s move 3 ('+JSON.stringify(mv)+')',mv);
+   L.say(/^3\.\s*Bc4\s*3…\s*Nf6$/.test(lg||''),'TC-PL8-c the "Last moves" log reads "3. Bc4 3… Nf6" ('+JSON.stringify(lg)+')',lg);
+   L.say(b.errs.length===0,'TC-PL8-c zero app errors',b.errs.slice(0,3));
+   await b.close();}
+  // ── TC-PL8-d: Review's Play from here, from ply 8 of the Opera Game ──
+  {const R=require('../drive/review');const b=await L.launch({geo:'kunal761',name:'g371-pfh',store:{ct_pool:'3'}});await b.open();
+   let err=null,mv=null,offered=false;
+   try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,8);await b.tapCt('rev-more',500);offered=(await b.texts()).some(x=>/^Play from here$/.test(x));
+     if(offered){await b.tapText(/^Play from here$/,{wait:900});await b.tapText(/^Play this position$/,{wait:1600});
+       await b.move('d1','f3',150);for(let i=0;i<40;i++){await openMoves(b);mv=await movesText(b);if(mv&&/Qxf3\s+\S+/.test(mv))break;await b.page.waitForTimeout(250);}await b.settle(400);mv=await movesText(b);}}
+   catch(e){err=String(e.message||e).slice(0,160);}
+   L.say(!err&&offered&&/Qxf3/.test(mv||''),'TC-PL8-d PRECONDITION from the review at ply 8 (4...Bxf3) Play from here starts a game and 5.Qxf3 is played in it ('+JSON.stringify(mv)+')',{err,offered,mv});
+   L.say(/^5\.\s*Qxf3(\s|$)/.test(mv||'')&&!/(^|\s)1\.\s*Qxf3/.test(mv||''),'TC-PL8-d the move list numbers the game continued from the review at move 5: "5. Qxf3", not "1. Qxf3" ('+JSON.stringify(mv)+')',mv);
+   await b.close();}
+  L.done();
+},'371-play-moves-numbered-from-the-set-up-position');
