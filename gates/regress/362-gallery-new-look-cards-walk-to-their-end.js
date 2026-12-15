@@ -45,7 +45,6 @@ const CARDS_ALL=[
   {id:'BRD-5',w:/^Tactics: Back, Previous, Motif 1 of 13 over its name/,chk:`(()=>{const e=document.querySelector('[data-ct="tactics-count-txt"]');return !!e&&/Motif 1 of 13/.test(e.innerText||'');})()`},
   {id:'BRD-6',w:/^Strategy, from the switch in the card/,chk:q('[data-ct="tactics-strat-text"]')},
   {id:'BRD-7',w:/^Practice your mistakes: the row of types above the board/,chk:q('[data-ct="pz-types"]')},
-  {id:'BRD-8',w:/^Turn the phone sideways now: the board as big as it can be/,chk:board},
   {id:'BRD-9',w:/^End of card$/,end:true},
  ]},
  {id:'RVX',steps:[
@@ -57,7 +56,6 @@ const CARDS_ALL=[
   {id:'RVX-6',w:/^The grade sheet: its close X on the move's own line/,chk:q('[data-ct="rev-grade-close"]')},
   {id:'RVX-7',w:/^Ask why: the sheet with its question box/,chk:q('[data-ct="ask-sheet"]')},
   {id:'RVX-8',w:/^The last move, 17\.Rd8 mate: no result card on the board/,chk:`(()=>{const n=document.querySelector('[data-ct="rev-lines-none"]');return !!n&&/Checkmate/.test(n.innerText||'');})()`},
-  {id:'RVX-9',w:/^Turn the phone sideways now: the row steps one move back and on; Auto-play is in the \.\.\. sheet/,chk:board},
   {id:'RVX-10',w:/^End of card$/,end:true},
  ]},
  {id:'HOM',steps:[
@@ -105,7 +103,9 @@ const GAMES=[KEVP&&game(KEVP,1758494831000),LNGP&&game(LNGP,1757139490000)].filt
 /* QA35 (jobs/gallery-cards-kev-and-lng-never-open-their-games-on-his-phone-2026-12-15): CT_362_NOLIST=1 is HIS PHONE - a loaded list that holds neither KEV nor LNG (his goes back to Nov 14; the games are 21 and 5 Sep). The walk then starts at card 15 and walks KEV and LNG only, and each must open its own game. */
 /* QA36 (jobs/gallery-analysis-wait-steps-skip-on-his-phone-2026-12-15): CT_362_REVIEWED=1 is HIS PHONE the other way round - the Opera Game is already reviewed there (gates/fixtures/opera-review-cache.json is a real review of it, ct_evalcache as the app wrote it). The walk runs card 11, RVX, alone: RVX-1 must still show the waiting line, and when Play all is done his stored review is back, unchanged, and nothing is left aside. */
 const OPCACHE=REVIEWED?JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','opera-review-cache.json'),'utf8')):null;
-const STORE={ct_pool:'3',ct_walkfrom:NOLIST?'14':(REVIEWED?'10':'9'),...(REVIEWED?{ct_walkn:'1',ct_evalcache:OPCACHE.ct_evalcache,ct_anapart:OPCACHE.ct_anapart}:{}),ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0',
+/* QA39 (batch 17, B6): BRD-8 and RVX-9 (the sideways steps) moved to card 17 SDW, gate 374; ct_walkn keeps this walk off card 17 (gate 374
+   walks it): '7' for cards 10-16, '2' for KEV and LNG under CT_362_NOLIST */
+const STORE={ct_pool:'3',ct_walkfrom:NOLIST?'14':(REVIEWED?'10':'9'),ct_walkn:NOLIST?'2':'7',...(REVIEWED?{ct_walkn:'1',ct_evalcache:OPCACHE.ct_evalcache,ct_anapart:OPCACHE.ct_anapart}:{}),ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0',
   ct_ccuser:'',ct_liuser:'',ct_accts:NOLIST?[]:['cc:alpha'],ct_acctgames:NOLIST?{}:{'cc:alpha':GAMES}};
 const CAP=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rec-cap"]');if(!e)return null;const d=e.querySelectorAll(':scope > div');
   const head=d.length>=2?(d[d.length-2].innerText||''):'';const body=d.length>=1?(d[d.length-1].innerText||''):'';return {head:head.replace(/\s+/g,' ').trim(),body:body.replace(/\s+/g,' ').trim()};});
