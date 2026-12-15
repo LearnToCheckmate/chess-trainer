@@ -32,7 +32,8 @@ const txt=(re)=>`(()=>{const r=document.getElementById('root');if(!r)return fals
 const board=`(()=>[...document.querySelectorAll('div')].some(d=>/repeat\\(8,/.test(d.style.gridTemplateColumns||'')&&d.getBoundingClientRect().width>100))()`;
 const noTabs=`(()=>{${vis}return ![...document.querySelectorAll('[data-ct="tabbar"]')].some(vis);})()`;
 const and=(...a)=>`(${a.join('&&')})`;
-const CARDS=[
+const NOLIST=process.env.CT_362_NOLIST==='1';   /* QA35, see below */
+const CARDS_ALL=[
  {id:'BRD',steps:[
   {id:'BRD-1',w:/^Puzzles: the board at the one height, full width, no tab bar/,chk:and(board,noTabs,q('[data-ct="pz-count"]'))},
   {id:'BRD-2',w:/^Tap the puzzle count: a box to type a puzzle number$/,chk:q('[data-ct="pz-go"]')},
@@ -80,7 +81,7 @@ const CARDS=[
   {id:'DSX-7',w:/^End of card$/,end:true},
  ]},
  {id:'KEV',steps:[
-  {id:'KEV-1',w:/^Your game against Kevitsch opens from your list and is analyzed$/,chk:`(()=>{const r=document.getElementById('root');return !!window.__ctReview||/Kevitsch/.test((r&&r.innerText)||'');})()`},
+  {id:'KEV-1',w:/^Your game against Kevitsch opens from your list and is analyzed$/,chk:txt('/Kevitsch/')}   /* QA35: read with the caption taken out - the caption itself says Kevitsch, so the old read passed on the Review list alone (the control on the shipped bundle showed it) */,
   {id:'KEV-2',w:/^The summary: both players' grade rows and accuracies, beside chess\.com's 58\.8 and 47\.5$/,chk:`(()=>{const s=document.querySelector('[data-ct="rev-summary"]');return !!s&&/Kevitsch/.test(s.innerText||'');})()`},
   {id:'KEV-3',w:/^End of card$/,end:true},
  ]},
@@ -89,6 +90,7 @@ const CARDS=[
   {id:'LNG-2',w:/^Keep recording past move 68 of 103 until the summary shows\. End of card$/,end:true},
  ]},
 ];
+const CARDS=NOLIST?CARDS_ALL.filter(c=>c.id==='KEV'||c.id==='LNG'):CARDS_ALL;
 // gate 250's drill seed: black king e8, a white queen on rank 2, the answer is the queen up its file
 const SEED=['a','b','c'].map((f,i)=>{const fi='abcdefgh'.indexOf(f);const r2=(fi>0?String(fi):'')+'Q'+(7-fi>0?String(7-fi):'');return {fen:'4k3/8/8/8/8/8/'+r2+'/4K3 w - - 0 1',uci:f+'2'+f+'7'};});
 const rows=(label)=>SEED.map((s,i)=>({fen:s.fen,uci:s.uci,label,played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the king (card '+(i+1)+')',hint:'look up the file (card '+(i+1)+')',wc:label==='Blunder'?{g:'Blunder',drop:25}:undefined}));
@@ -97,8 +99,9 @@ const KEVP=(()=>{const t=fs.readFileSync(path.join(__dirname,'..','fixtures','ch
 const LNGP=fs.readFileSync(path.join(__dirname,'..','fixtures','kunal','kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(s=>s.trim()).find(g=>/174055211202/.test(g))||null;
 const game=(p,date)=>({src:'cc',acct:'alpha',white:hdr(p,'White'),black:hdr(p,'Black'),wr:'win',tc:'blitz',date,pgn:p});
 const GAMES=[KEVP&&game(KEVP,1758494831000),LNGP&&game(LNGP,1757139490000)].filter(Boolean);
-const STORE={ct_pool:'3',ct_walkfrom:'9',ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0',
-  ct_ccuser:'',ct_liuser:'',ct_accts:['cc:alpha'],ct_acctgames:{'cc:alpha':GAMES}};
+/* QA35 (jobs/gallery-cards-kev-and-lng-never-open-their-games-on-his-phone-2026-12-15): CT_362_NOLIST=1 is HIS PHONE - a loaded list that holds neither KEV nor LNG (his goes back to Nov 14; the games are 21 and 5 Sep). The walk then starts at card 15 and walks KEV and LNG only, and each must open its own game. */
+const STORE={ct_pool:'3',ct_walkfrom:NOLIST?'14':'9',ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0',
+  ct_ccuser:'',ct_liuser:'',ct_accts:NOLIST?[]:['cc:alpha'],ct_acctgames:NOLIST?{}:{'cc:alpha':GAMES}};
 const CAP=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rec-cap"]');if(!e)return null;const d=e.querySelectorAll(':scope > div');
   const head=d.length>=2?(d[d.length-2].innerText||''):'';const body=d.length>=1?(d[d.length-1].innerText||''):'';return {head:head.replace(/\s+/g,' ').trim(),body:body.replace(/\s+/g,' ').trim()};});
 L.run(async()=>{
@@ -120,7 +123,8 @@ L.run(async()=>{
       if(st&&st.chk){const v=await b.page.evaluate(st.chk).catch(()=>false);const r=res[sid]||(res[sid]={any:false,last:false,n:0});r.n++;if(v)r.any=true;r.last=!!v;}}
     await b.settle(250);
   }
-  L.say(!!firstHead&&/\u00b7\s1\/7\s\u00b7\sBRD/.test(firstHead),T+'TC-GL-030 the walk starts at card 10, BRD, as the first of seven ("'+firstHead+'")');
+  if(NOLIST)L.say(!!firstHead&&/\u00b7\s1\/2\s\u00b7\sKEV/.test(firstHead),T+'TC-GL-030 (his phone: no games in the loaded list) the walk starts at card 15, KEV, as the first of two ("'+firstHead+'")');
+  else L.say(!!firstHead&&/\u00b7\s1\/7\s\u00b7\sBRD/.test(firstHead),T+'TC-GL-030 the walk starts at card 10, BRD, as the first of seven ("'+firstHead+'")');
   for(const C of CARDS){const tag=T+C.id+': ';
     const ids=seen.filter(s=>s.id.split('-')[0]===C.id).map(s=>s.id);const want=C.steps.map(s=>s.id);
     L.say(JSON.stringify(ids)===JSON.stringify(want),tag+'TC-GL-031 every step\'s caption showed, in the card\'s order ('+ids.length+' of '+want.length+': '+ids.join(',')+')');
