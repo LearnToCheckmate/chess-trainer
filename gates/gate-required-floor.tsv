@@ -220,3 +220,4 @@
 303	302	raise	2026-12-15	556	build__1797281316505	SP1 (batch 17, B2): 370-lessons-load-after-home, the lesson library loads after Home's first paint; merged beside 369 by the lead	-	b5b07e832727
 304	303	raise	2026-12-15	556	build__1797281316505	PL8 (batch 17, B6): 371-play-moves-numbered-from-the-set-up-position - a game from a set-up position (gallery PLY-3, the board scan with Black to move, Review's Play from here) numbers its Play moves from its own move	-	0cbc5cf1523d
 305	304	raise	2026-12-15	556	build__1797281316505	RV35 (batch 17, B6): 372-review-depth-menu-stays-on-screen - the Review depth menu from a card low on the screen stays whole above the tab bar, at 375x761 and the 375x812 Home Screen app	-	fc70bfbeadc5
+306	305	raise	2026-12-15	556	build__1797281316505	batch 17 B4 QA8: two shipped features no gate asserted - the payoff after a solved puzzle (#358) and the online rating (#349)	-	d2f405c8dd67
