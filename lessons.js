@@ -1334,6 +1334,14 @@ const MORE=[
     ],
     idea:"The method behind the queen mate, practiced against a king that picks its own moves. The king's box is every square it can walk to. Shrink the box with the queen, bring your king up when the queen cannot shrink it alone, and mate on the edge.",
     plans:"Stage 1: never let the box grow. A queen a knight's move from the king often shrinks it without being taken; when no safe queen move makes it smaller, walk your king up. Stage 2: with the king on the edge, keep it there and mate it. Any move that keeps to the stage's rule is accepted, not only the moves shown.",
+    fails:[
+      /* LS5 (batch 17, B4; the job's theFailureLineIsPartOfTheLesson): ONE named failure line with the reason it fails, played as a demo from
+         the lesson's own position from the More sheet. It follows the book line to 9...Ka5 and then takes the last squares WITHOUT check:
+         10.Qc6 leaves the king a5 no legal move and not in check - stalemate, a draw (checked with the app's own move code: getStatus). */
+      { name:"Stalemate", why:"The box is shut, but the king is not in check and has no move: stalemate, a draw. Before shutting the last squares, make sure the king still has a move, or that you give check.",
+        line:["Qe4","Kc5","Kd2","Kd6","Kc3","Kc5","Qe6","Kb5","Qd6","Ka5","Qc6"],
+        notes:["The same start: the queen walls off the e-file and the 4th rank. Box: 12 squares.","The king stays in its box.","Your king walks up.","The king walks about inside its box.","Your king keeps coming.","Back to c5.","The queen shrinks it from e6. Box: 5 squares.","Its only move.","The box is 3 squares: a4, a5 and b5.","The king steps onto the edge.","Qc6?? takes a4, b5 and b6 - but it is not check, and the king on a5 has no move left. Stalemate: a draw. Shut the box only when the king still has a move, or with check."] }
+    ],
     line:["Qe4","Kc5","Kd2","Kd6","Kc3","Kc5","Qe6","Kb5","Qd6","Ka5","Kc4","Ka4","Qb4#"],
     notes:[
       "Box it in: from a knight's move away the queen walls off the e-file and the 4th rank. Box: 12 squares.",

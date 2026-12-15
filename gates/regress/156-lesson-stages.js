@@ -27,6 +27,13 @@
 //             square it is "heading for" is in the new box and was won by the refused move; 2.Qe2 -> Kd5 and stage 2's Qd5 -> Ka3 heading
 //             for b2 are pinned. (browser, 375x761) the refusal's note names that line, the board PLAYS it - the refused move, then the king's
 //             step, two distinct positions - and goes back to the position before the refusal, where the next move is taken as before.
+//   TC-LS-077 [batch 17 B4, LS5; the job's theFailureLineIsPartOfTheLesson: "a technique lesson carries at least one named failure line
+//             with the reason it fails"] (node) the worked example - and only it - carries fails: each has a name, a why and a line that is
+//             legal from the lesson's own fen with one note a ply, and the 'Stalemate' line really ends in stalemate (getStatus), the white
+//             side to blame. (browser, 375x761) the lesson's More sheet shows 'What goes wrong' with a '▶ Stalemate' button; it plays the line
+//             from the lesson's position (not the standard start: the board ends with exactly three pieces, on a5, c6 and c3) to the note
+//             that says why it is a draw; and 'Now I'll try it' after it practises the LESSON (stage 1's text, the start position), never the
+//             failure line.
 //   TC-LS-074 (browser, 375x761) THE OLD LESSONS PLAY AS BEFORE: King & Queen Mate (scripted, no stages) opens practice with no stage text,
 //             refuses the safe non-book Qd3 (guarded by the king) with the board unmoved, and accepts its book Qd8.
 //
@@ -257,7 +264,31 @@ L.run(async()=>{
    L.say(/^✗/.test(n1)&&p0===p1,'TC-LS-074 King & Queen Mate still refuses a safe move that is not its line (Qd3, guarded by the king) and the board does not move',n1);
    const n2=await tapMove(b,E,g,bySan(E,g,'Qd8'));
    L.say(/^2 of 5 · ✓ Qd8/.test(n2),'TC-LS-074 and accepts its book move Qd8 (its line led by the count, #553 card 83 pick A)',n2);});
+  // TC-LS-077: the failure line (batch 17 LS5)
+  {const op=loadLessons().find(o=>o&&o.name===NAME)||{};const withF=loadLessons().filter(o=>o&&o.fails!=null);const F=Array.isArray(op.fails)?op.fails:[];
+   L.say(F.length>=1&&withF.length===1&&withF[0].name===NAME,'TC-LS-077 the worked example carries named failure lines ('+F.length+') and no other lesson does ('+withF.map(o=>o.name).join(', ')+')');
+   const chk=F.map(f=>{let g=E.fromFEN(op.fen||START),ok=!!(f&&f.name&&f.why&&Array.isArray(f.line)&&Array.isArray(f.notes)&&f.notes.length===f.line.length),bad=null;
+     for(let i=0;ok&&i<f.line.length;i++){const m=bySan(E,g,f.line[i]);if(!m){ok=false;bad='ply '+(i+1)+' '+f.line[i];break;}g=E.makeMove(g,m);}
+     return {name:f&&f.name,ok,bad,status:ok?E.getStatus(g):null,turn:g.turn};});
+   L.say(chk.length>0&&chk.every(c=>c.ok),'TC-LS-077 every failure line has a name, a why and one note a ply, and is legal from the lesson\'s own position',chk);
+   const sm=chk.find(c=>c.name==='Stalemate');
+   L.say(!!sm&&sm.status==='stalemate'&&sm.turn==='b','TC-LS-077 the "Stalemate" line ends in stalemate with Black to move (White\'s mistake): '+(sm&&sm.status),sm);}
+  await block('TC-LS-077','g156-fail',async(b)=>{
+   await D.openLesson(b,'Endgames',/^Queen Mate: the Box Method$/);await D.startDemoPaused(b);   /* past the intro card ('Got it'), the demo paused at its start */
+   await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='More for this lesson');if(e)e.click();});await b.settle(500);
+   const fb=await b.page.evaluate(()=>{const w=document.querySelector('[data-ct="lesson-sheet-fails"]');const btn=document.querySelector('[data-ct="lesson-fail"]');return {block:w?(w.innerText||'').replace(/\s+/g,' ').trim():null,btn:btn?(btn.innerText||'').trim():null};});
+   L.say(!!fb.block&&/What goes wrong/.test(fb.block)&&/Stalemate/.test(fb.btn||''),'TC-LS-077 the lesson\'s More sheet shows "What goes wrong" with a Stalemate button ('+JSON.stringify(fb)+')',fb);
+   await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="lesson-fail"]');if(e)e.click();});
+   let n='';for(let i=0;i<80;i++){n=(await D.noteText(b))||'';if(/Stalemate: a draw/.test(n))break;await b.page.waitForTimeout(300);}await b.settle(1500);   /* past the last move's slide, so the queen is in its square */
+   const occ=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;return [...g.children].slice(0,64).map((k,i)=>k.querySelector('img')?i:-1).filter(i=>i>=0);});
+   L.say(/Stalemate: a draw/.test(n),'TC-LS-077 the failure line plays to the note that says why it fails ("'+n.slice(0,90)+'")',n);
+   L.say(!!occ&&JSON.stringify(occ)==='[18,24,42]','TC-LS-077 and it is played from the lesson\'s own position: the board ends with exactly three pieces, on c6, a5 and c3 (cells '+JSON.stringify(occ)+')',occ);
+   await D.tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,900);
+   const t=(await D.noteText(b))||'';const occ2=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;return [...g.children].slice(0,64).map((k,i)=>k.querySelector('img')?i:-1).filter(i=>i>=0);});
+   L.say(/Stage 1 of 2/.test(t)&&!!occ2&&JSON.stringify(occ2)==='[19,60,63]','TC-LS-077 "Now I\'ll try it" after the failure line practises the lesson itself: stage 1\'s text and the start position d6, e1, h1 ('+t.slice(0,60)+'; cells '+JSON.stringify(occ2)+')',{t,occ2});});
   L.done();
 },'156-lesson-stages');
 // CONTROL-RECORD: 8eb78e0 2026-11-13 total=45 red=4 scope=trial:68181e018d4e how=TC-LS-076 THE SUBJECT REMOVED: t179, the tree before the repetition rule - the second and third occurrence lines and the draw line red, and the over-check throws (no draw to read); with the rule (t180 9aa49ab2df6f) 45/0
 // CONTROL-RECORD: cc278cb4 2026-12-08 total=45 red=2 scope=trial:9fc956aa6ea8 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): the repetition sentence removed (_repTail='') - red: TC-LS-076; CT_SRC the mutant's chess.jsx
+// CONTROL-RECORD: d9ce0aea 2026-12-14 total=52 red=3 scope=trial:0adbc03f8ab2 how=batch 17 B4 LS5 THE SUBJECT REMOVED (app): the tree before (06ddd998's chess.jsx: no pickFail, no 'What goes wrong' block) with this build's lessons.js - TC-LS-077's three browser lines red (no sheet block, the demo never leaves 'Press Play to watch', the start position stays); the node lines and the practice line green; the fix (trial a8f5a3b38a9a) 52/0
+// CONTROL-RECORD: d9ce0aea 2026-12-14 total=52 red=3 scope=env:CT_LESSONS=lessons-06ddd998.js how=batch 17 B4 LS5 THE SUBJECT REMOVED (content): 06ddd998's lessons.js (no fails) for the node layer, on the fix bundle a8f5a3b38a9a - TC-LS-077's three node lines red (no failure line, nothing to replay, no stalemate)
