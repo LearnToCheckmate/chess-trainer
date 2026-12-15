@@ -116,6 +116,7 @@
 // A reachability assertion is only a test on a screen where something is genuinely out of reach.
 'use strict';
 // CONTROL-RECORD: 107530f 2026-11-11 total=271 red=3 scope=trial:1aaa8b5f2858 how=#550 answer a5: the tree before the equalised opponent-tile icons (Online 19.5, Computer 18.42, Pass & Play 16.25) - the promoted TC-INV-02e line red at se, kunal730 and 430, everything else green; the a5 trial b19697cd53cb reads 271 pass, 0 fail
+// CONTROL-RECORD: c01d2be9 2026-12-14 total=131 red=4 scope=trial:e54172a3d5dc how=batch 17 B4 QA14, CT_PS_BLOCKS=C: the Pass & Play icon's eq box widened (chess.jsx _EQ_BOX human [4,19] -> [4,21]) so it paints 19.59 against 21.88 - TC-INV-02e red at se, kunal730, kunal761 (the geometry this commit adds) and 430; the tree's trial 6f98563e3985 131/0
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib');
 
