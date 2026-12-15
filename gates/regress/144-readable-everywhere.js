@@ -38,6 +38,7 @@
 // CONTROL-RECORD: e2f24bdc 2026-12-02 total=171 red=8 scope=env:CT_G144_ONLY=i how=#554 B3 landing fallout THE SUBJECT REMOVED: b413437a (trial fc0230a04a40), pz-count's tier line at 11px on one line - TC-R440 classic and playful se puzzle red (11px) and TC-R550e x3 in each skin red ('Grandmaster 10/10' cut, 120 in 112; 'Free play' and 'Apprentice' at 11px); TC-R550f green there by design (one line moves nothing); with e2f24bdc (trial 40efb0030c9b) 171/0, whole gate 228/0
 // CONTROL-RECORD: dbbe5779 2026-12-14 total=189 red=6 scope=env:CT_G144_ONLY=i how=batch 17 B4 HM1 (q23 part 2b) THE SUBJECT REMOVED: the #556 bundle 292011995a53 (the tree before: the Layout readout, the Layout overlay and the bank toast's second line at 11.5px) - TC-R440 extra red at kunal761 and se for menu.menu-readout (10 under, 11.5px [menu-more]), menu.menu-overlay-on (1 under [layout-grid]) and the held bank toast (1 under [celebrate]); every other line green. The fix (trial 10ae4f55871e) 189/0
 // CONTROL-RECORD: 4bdf740a 2026-12-14 total=9 red=4 scope=env:CT_G144_ONLY=j how=batch 17 B4 LY3 THE SUBJECT REMOVED: the tree before (trial 312e26cb4348, dd4a79c4's chess.jsx: the picker 40 and the username box 38) - TC-R220j 'each at least 44' and 'one top' red at kunal761 and se; its denominator and error lines green; the fix (trial f63acc70b766) 9/0
+// CONTROL-RECORD: cfa2aed5 2026-12-14 total=15 red=6 scope=env:CT_G144_ONLY=k how=batch 17 B4 HM1 THE SUBJECT REMOVED: the tree before (trial c445989d172e, 141fff00's chess.jsx, the tournament sheet's 10-11.5px text) - TC-R440 tournaments red in all three views at kunal761 and se; preconditions and error lines green; the fix (trial c7b3d64c24be) 15/0
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib');
 /* #550 helper A, r19 audit A4 [jobs/r19-phone-geometry-audit-is-red-on-the-branch-and-a4c-reads-short-as-a-dead-geos-key-2026-11-14]:
@@ -204,7 +205,30 @@ async function blockJ(){
     L.say(!!all&&Math.abs(m.sel.t-m.fx.t)<0.6&&Math.abs(m.inp.t-m.fx.t)<0.6,'TC-R220j '+geo+' and the three share one top, one 44 row ('+(all?[m.sel.t,m.inp.t,m.fx.t].join(', '):'-')+')',m);
     L.say(b.errs.length===0,'TC-R220j '+geo+' zero app errors',b.errs.slice(0,3));await b.close();}
 }
+/* (k) TC-R440 tournaments [batch 17 B4, HM1; jobs/readability-check-2026-11-12, q23 part 2b item 2 - one of the five screens no drive state
+   reached]: the Tournaments sheet (Play -> Online -> Tournaments, signed in) with a stand-in cloud list of one live round-robin of three, read in
+   its three views - the list, the tournament's own page (players, HOST, the rounds) and Create - at kunal761 and 320x568: no text under 12px but
+   the board letters (the SMALL_TEXT census). Before HM1 the status, the joined count, each format's clock and blurb, the start-time help, HOST,
+   ROUND n and 'vs' were 10 to 11.5px. CT_G144_ONLY=k runs this block alone. */
+async function blockK(){
+  for(const geo of ['kunal761','se']){const b=await L.launch(L.geoOpts({geo,name:'tour144-'+geo,store:{ct_pool:'3'}}));await b.open();let ok=true;
+    try{await b.page.evaluate(()=>{const C=window.CTCloud;const now=Date.now();C._tourList=(cb)=>{cb([{id:'t1',name:'Friday blitz',format:'roundrobin',tc:{init:300,inc:3},startAt:now+3600000,status:'live',host:'gate-uid',
+        players:[{uid:'gate-uid',name:'Gate'},{uid:'u2',name:'Rosa'},{uid:'u3',name:'Pip'}],schedule:[[['gate-uid','u2']],[['u3','gate-uid']]]}]);return ()=>{};};C._emit({uid:'gate-uid',name:'Gate',email:'g@example.test',photo:null});});
+      await require('../drive/play').states['setup-online'](b);await b.settle(500);
+      await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/Tournaments/.test(x.innerText||''));if(e)e.click();});await b.settle(800);}catch(e){ok=false;L.note('TC-R440 tournaments '+geo+': not reached: '+String(e.message||e).slice(0,140));}
+    const views=[['list',null],['tournament page',/Friday blitz/],['create',/Create/i]];
+    for(const [v,re] of views){
+      if(re){await b.page.evaluate((src)=>{const re=new RegExp(src[0],src[1]);const e=[...document.querySelectorAll('button')].find(x=>re.test(x.innerText||''));if(e)e.click();},[re.source,re.flags]);await b.settle(600);}
+      const on=await b.page.evaluate((v)=>{const t=(document.body.innerText||'');return /Tournaments/.test(t)&&(v==='list'?/Friday blitz/.test(t)&&/joined/.test(t):v==='create'?/Round robin/.test(t)&&/Knockout/.test(t):/ROUND 1|Round 1/i.test(t)&&/Rosa/.test(t));},v);
+      const m=ok?await b.page.evaluate(SMALL_TEXT):{seen:0,coords:0,small:[]};
+      L.say(ok&&on&&m.seen>=5,'TC-R440 tournaments '+geo+' '+v+' PRECONDITION the view is up with its words ('+m.seen+' texts)');
+      L.say(ok&&on&&m.small.length===0,'TC-R440 tournaments '+geo+' '+v+': no text under 12px ('+(m.small.length?m.small.length+' under: '+m.small.join('; '):'none')+')',m.small);
+      if(v==='tournament page')await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^(‹|←)?\s*(Back|All tournaments)/.test((x.innerText||'').trim()));if(e)e.click();});
+    }
+    L.say(b.errs.length===0,'TC-R440 tournaments '+geo+' zero app errors',b.errs.slice(0,3));await b.close();}
+}
 L.run(async()=>{
+  if(process.env.CT_G144_ONLY==='k'){L.note('CT_G144_ONLY=k: block (k) alone - a control or a probe, never the suite');await blockK();return;}
   if(process.env.CT_G144_ONLY==='j'){L.note('CT_G144_ONLY=j: block (j) alone - a control or a probe, never the suite');await blockJ();return;}
   if(process.env.CT_G144_ONLY==='i'){L.note('CT_G144_ONLY=i: block (i) alone - a control or a probe, never the suite');await blockI();return;}
   if(process.env.CT_G144_ONLY==='h'){L.note('CT_G144_ONLY=h: block (h) alone - a control or a probe, never the suite');await blockH();return;}
@@ -300,6 +324,7 @@ L.run(async()=>{
   await blockH();
   await blockI();
   await blockJ();
+  await blockK();
 },'144-readable-everywhere');
 // SELECTOR-OPENED: eval-graph-dot reading=precondition round 2: PRECONDITION dots at least 3
 // SELECTOR-OPENED: eval-graph-hit reading=precondition round 2: read inside the dots the precondition requires

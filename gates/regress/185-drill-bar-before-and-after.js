@@ -28,11 +28,13 @@
 //  e  the two values are whole: the value chip sits inside the bar, is not cut (scrollWidth <= clientWidth) and the bar is on screen;
 //     also at the text sizes of gates 177/178 (the page zoom, a W/t x H/t sheet): 375 at 125% and 50%, 320 at 125%, 430x932 at 75%
 //  f  a new card hides the bar again; no console errors
+//  g  [batch 17 HM1] the two values are drawn at 12px or more (q23, his 12px minimum)
 // KNOW ITS LIMIT: headless Chromium, the single-thread Stockfish worker; values are read once settled (depth 12), and only their sign
 // and scale are pinned. His own look on the phone is his.
 // CONTROL-RECORD: 8b321011 2026-12-01 total=39 red=10 scope=trial:13b9eb14113d how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/puzzles-the-advantage-bar-shows-before-and-after-your-move-2026-11-19.json): break bar-only-on-a-solve, the bar comes up only on a solve or Show move again, as before the fix: a wrong move shows nothing, so 'every result, right or wrong' fails - situation ? of: 375x761 kunal761 (ct_safe 51,31), with 375 and 430 text sizes 5 FAIL, 320x568, with 320 at 125% 5 FAIL; real 375x761 kunal761 (ct_safe 51,31), with 375 and 430 text sizes 21/21, 320x568, with 320 at 125% 17/17
 // CONTROL-RECORD: 8b321011 2026-12-01 total=39 red=6 scope=trial:ed80de264920 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/puzzles-the-advantage-bar-shows-before-and-after-your-move-2026-11-19.json): break before-read-from-after, the 'before' value reads the position after his move, so it shows after -> after and never where it was: a wrong move reads negative before - situation ? of: 375x761 kunal761 (ct_safe 51,31), with 375 and 430 text sizes 3 FAIL, 320x568, with 320 at 125% 3 FAIL; real 375x761 kunal761 (ct_safe 51,31), with 375 and 430 text sizes 21/21, 320x568, with 320 at 125% 17/17
 // CONTROL-RECORD: 8b321011 2026-12-01 total=39 red=4 scope=trial:a7c829b431b2 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/puzzles-the-advantage-bar-shows-before-and-after-your-move-2026-11-19.json): break bar-up-while-he-thinks, the bar is drawn as soon as the card's own position is searched, before he moves: it gives the hint his pick rules out - situation ? of: 375x761 kunal761 (ct_safe 51,31), with 375 and 430 text sizes 2 FAIL, 320x568, with 320 at 125% 2 FAIL; real 375x761 kunal761 (ct_safe 51,31), with 375 and 430 text sizes 21/21, 320x568, with 320 at 125% 17/17
+// CONTROL-RECORD: cfa2aed5 2026-12-14 total=43 red=4 scope=trial:c445989d172e how=batch 17 B4 HM1: the tree before (141fff00's chess.jsx, the two-value chip at 11px) - TC-R267g red at card W and card X at kunal761 and 320x568 (11px); every other line green; the fix (trial c7b3d64c24be) 43/0
 const L=require('../lib.js');
 
 const CARDS=[{fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1',uci:'b2b7',label:'Brilliant',ts:1791000000000,last:null,why:'Card W.'},
@@ -57,12 +59,15 @@ L.run(async()=>{
       return {hdr:hr?R(hr.getBoundingClientRect().height):null,
         bar:e?{l:R(er.left),r:R(er.right),w:R(er.width),h:R(er.height),num:n?n.innerText.replace(/\s+/g,' ').trim():null,
           before:bf?bf.innerText.trim():null,after:af?af.innerText.trim():null,
-          chip:nr?{l:R(nr.left),r:R(nr.right),sw:n.scrollWidth,cw:n.clientWidth}:null,label:e.getAttribute('aria-label')}:null,
+          chip:nr?{l:R(nr.left),r:R(nr.right),sw:n.scrollWidth,cw:n.clientWidth,fs:parseFloat(getComputedStyle(n).fontSize)}:null,label:e.getAttribute('aria-label')}:null,
         board:gr?{w:R(gr.width),top:R(gr.top)}:null,vw:innerWidth,sx:document.documentElement.scrollWidth,
         evw:t?[...t.querySelectorAll('*')].filter(x=>x.getBoundingClientRect().width>0&&((!x.children.length&&/^([+\-−]\d+(\.\d+)?|[+\-−]?M\d+|-?#|…)$/.test((x.innerText||'').trim()))||/^Evaluation for you/.test(x.getAttribute('aria-label')||''))).length:-1};});
     const settled=async()=>{let r=await rd();for(let k=0;k<40&&(!r.bar||num(r.bar.before)==null||num(r.bar.after)==null);k++){await b.page.waitForTimeout(500);r=await rd();}return r;};
     const fits=(r,where)=>{const c=r.bar&&r.bar.chip;
       L.say(!!c&&c.l>=r.bar.l-0.5&&c.r<=r.bar.r+0.5&&c.sw<=c.cw+1&&r.bar.r<=r.vw+0.5&&r.bar.l>=-0.5&&r.sx<=r.vw+1,'TC-R267e '+tag+' '+where+': both values are whole - the chip ('+(c&&c.l)+'..'+(c&&c.r)+', '+(c&&c.sw)+' of '+(c&&c.cw)+') sits inside the bar ('+(r.bar&&r.bar.l)+'..'+(r.bar&&r.bar.r)+') on a '+r.vw+' screen, no sideways scroll',{bar:r.bar,vw:r.vw,sx:r.sx});};
+    /* g [batch 17 B4, HM1; jobs/readability-check-2026-11-12, q23 part 2b - his pick A, a 12px text minimum]: the two values are drawn at 12px or
+       more (the chip was 11px; the single value already 12). Read on the same chip as e, so a larger type that no longer fits reddens e. */
+    const fs12=(r,where)=>{const c=r.bar&&r.bar.chip;L.say(!!c&&c.fs>=11.95,'TC-R267g '+tag+' '+where+': the two values are drawn at 12px or more ('+(c&&c.fs)+'px)',c);};
     const next=async()=>{let nx=true;try{await b.page.locator('[data-ct="drill-next"]').click();}catch(e){nx=false;}await b.settle(1200);return nx;};
 
     const r0=await rd();
@@ -77,6 +82,7 @@ L.run(async()=>{
     L.say(!!r1.bar&&/before your move/.test(r1.bar.label||'')&&/after it/.test(r1.bar.label||''),'TC-R267b '+tag+' card W: its accessible name says which value is which: "'+(r1.bar&&r1.bar.label)+'"',{label:r1.bar&&r1.bar.label});
     L.say(r1.hdr===r0.hdr&&!!r1.board&&r1.board.top===r0.board.top&&r1.board.w===r0.board.w,'TC-R267d '+tag+' card W: the top row ('+r0.hdr+' -> '+r1.hdr+') and the board (top '+r0.board.top+' -> '+(r1.board&&r1.board.top)+', width '+r0.board.w+' -> '+(r1.board&&r1.board.w)+') do not move',{before:r0,after:r1});
     fits(r1,'card W');
+    fs12(r1,'card W');
     // the text sizes of gates 177/178: the same screen on a W/t x H/t sheet
     const vp0=b.page.viewportSize();
     for(const z of G.zoom){await b.page.setViewportSize({width:z.w,height:z.h});await b.settle(900);const rz=await rd();
@@ -91,6 +97,7 @@ L.run(async()=>{
     L.say(x0!=null&&x1!=null&&x0>=5&&x1<=-2,'TC-R267b '+tag+' card X, wrong move: before, a queen against a hanging rook, is POSITIVE for him (at least +5); after Qd7+?? Kxd7 he is a rook down, NEGATIVE (at most -2): '+x0+' -> '+x1,{x0,x1});
     L.say(r3.hdr===r0.hdr&&!!r3.board&&r3.board.top===r2.board.top&&r3.board.w===r2.board.w,'TC-R267d '+tag+' card X, wrong move: the top row and the board do not move',{before:r2,after:r3});
     fits(r3,'card X wrong move');
+    fs12(r3,'card X wrong move');
     await b.move('d1','a4',900);await b.page.waitForTimeout(600);let r4=await settled();
     for(let k=0;k<30&&r4.bar&&num(r4.bar.after)!=null&&num(r4.bar.after)<0;k++){await b.page.waitForTimeout(500);r4=await rd();}
     const x2=num(r4.bar&&r4.bar.before),x3=num(r4.bar&&r4.bar.after);
