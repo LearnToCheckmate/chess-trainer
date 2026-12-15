@@ -51,7 +51,12 @@ mkdir -p "$TD/gates" "$TD/logs"
 cp "$SRC" "$TD/gates/verify-log.sh"; chmod +x "$TD/gates/verify-log.sh"
 # gate-manifest.tsv is read by the manifest block; copy it so the sandbox answers as the real tree does.
 [ -r "$HERE/gate-manifest.tsv" ] && cp "$HERE/gate-manifest.tsv" "$TD/gates/gate-manifest.tsv"
-[ -r "$HERE/held-trees.tsv" ] && cp "$HERE/held-trees.tsv" "$TD/gates/held-trees.tsv"
+# THE LIVE REGISTER'S FIELD-8 PREDICATES ARE BLANKED TO '-' IN THE SANDBOX COPY [batch 17 #556, after OP5 put predicates on
+# the #523 and #525 holds]. The sandbox is not a git repository, so verify-log.sh's (10d) arm cannot read ANY gated sha here
+# and every live predicate row reads PREDICATE NOT EVALUATED - which refused every fixture log (73 pass / 71 fail on
+# 5ac4f1c5, 144/0 with the register reverted). That refusal is right at the real door and meaningless here: the F8 cases
+# below write their OWN predicate rows and are what control (10d). Rows and every other field are copied unchanged.
+[ -r "$HERE/held-trees.tsv" ] && awk -F'\t' -v OFS='\t' '/^#/ || NF<8 {print; next} {$8="-"; print}' "$HERE/held-trees.tsv" > "$TD/gates/held-trees.tsv"
 # held-predicate.sh is the evaluator verify-log.sh's (10d) arm calls beside the register; without it every field-8
 # predicate reads NOT EVALUATED here, which is how the first draft of case F8 passed for the wrong reason [#546].
 [ -r "$HERE/held-predicate.sh" ] && cp "$HERE/held-predicate.sh" "$TD/gates/held-predicate.sh"
@@ -606,7 +611,7 @@ echo "      the arm roots itself from its own location and pins --git-dir and --
 SK="$TD/suite"; mkdir -p "$SK/gates/regress" "$SK/logs"
 cp "$SRC" "$SK/gates/verify-log.sh"; chmod +x "$SK/gates/verify-log.sh"
 [ -r "$HERE/gate-manifest.tsv" ] && cp "$HERE/gate-manifest.tsv" "$SK/gates/gate-manifest.tsv"
-[ -r "$HERE/held-trees.tsv" ] && cp "$HERE/held-trees.tsv" "$SK/gates/held-trees.tsv"
+[ -r "$TD/gates/held-trees.tsv" ] && cp "$TD/gates/held-trees.tsv" "$SK/gates/held-trees.tsv"   # the predicate-blanked copy (see the top): this repository carries no held-predicate.sh, so a live field 8 read NOT EVALUATED and refused all of J [batch 17 #556]
 [ -r "$HERE/ct-scoping-vars.sh" ] && cp "$HERE/ct-scoping-vars.sh" "$SK/gates/ct-scoping-vars.sh"; mkdir -p "$SK/gates/drive"; cp "$HERE"/drive/*.js "$SK/gates/drive/" 2>/dev/null   # #554 B5: as for TD above
 cp "$TD/app.js" "$SK/app.js"
 printf '// a one-assertion gate for the --this-suite cases\nL.say("J fixture", true);\n' > "$SK/gates/regress/01-selftest-gate.js"
