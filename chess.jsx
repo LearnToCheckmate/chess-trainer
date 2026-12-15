@@ -10714,6 +10714,25 @@ function AppMain(){
   const srvCached=(pgn,meta)=>{try{const st=pgnStart(pgn);if(st.err)return true;const sans=parsePGN(pgn);if(!sans.length)return true;const res=loadSANs(sans,st.game);if(!res.plies.length)return true;
     const lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0));const kb=evalCacheKeyOf(res.plies,st.fen);const all=evalCacheAll();
     for(let l=REV_DEPTHS.length-1;l>=lv0;l--){const c=all[revCacheKey(kb,l)];if(c&&c.evW&&c.evW.length===res.plies.length+1)return true;}return false;}catch(e){return true;}};
+  /* QA36 (jobs/gallery-analysis-wait-steps-skip-on-his-phone-2026-12-15): THE GALLERY'S GAME SETS HIS STORED REVIEW OF IT ASIDE. The cards RVW, RVX and DSX
+     (and the other cards that open the Opera Game) show the waiting line, and on a phone that has already reviewed that game the review comes
+     out of the cache at once, so those steps went straight to the summary and showed nothing of the wait. galAside(pgn) moves that game's entries
+     (the review cache under its key at every level, and the part-way searches ct_anapart keeps) into ct_galaside - written FIRST, so a refused
+     write leaves the review where it was - and galBack() puts them back, replacing what the card's own review wrote: at the end of Play all, on
+     closing the gallery, and at the next load (ct_galaside only exists while a card is out). A game that was not stored is left alone. */
+  const galAside=(pgn)=>{try{const st=pgnStart(pgn);if(st.err)return;const sans=parsePGN(pgn);if(!sans.length)return;const res=loadSANs(sans,st.game);if(!res.plies.length)return;const kb=evalCacheKeyOf(res.plies,st.fen);
+    let S={};try{S=JSON.parse(localStorage.getItem('ct_galaside')||'{}')||{};}catch(e){S={};}
+    const ev=evalCacheAll(),pt=anaPartAll();const mine=(o)=>Object.keys(o).filter(k=>k===kb||k.indexOf(kb+'-d')===0);
+    if(S[kb]){mine(ev).forEach(k=>{delete ev[k];});mine(pt).forEach(k=>{delete pt[k];});   /* already aside: the earlier card's own review is cleared too, so this card waits as well (his copy stays in ct_galaside) */
+      localStorage.setItem('ct_evalcache',JSON.stringify(ev));localStorage.setItem('ct_anapart',JSON.stringify(pt));return;}
+    const e={},p={};mine(ev).forEach(k=>{e[k]=ev[k];delete ev[k];});mine(pt).forEach(k=>{p[k]=pt[k];delete pt[k];});
+    S[kb]={e,p};localStorage.setItem('ct_galaside',JSON.stringify(S));
+    localStorage.setItem('ct_evalcache',JSON.stringify(ev));localStorage.setItem('ct_anapart',JSON.stringify(pt));}catch(e){}};
+  const galBack=()=>{try{const raw=localStorage.getItem('ct_galaside');if(!raw)return;const S=JSON.parse(raw)||{};const ev=evalCacheAll(),pt=anaPartAll();
+    for(const kb of Object.keys(S)){const mine=(o)=>Object.keys(o).filter(k=>k===kb||k.indexOf(kb+'-d')===0);const had=Object.keys(S[kb].e||{}).length+Object.keys(S[kb].p||{}).length>0;
+      if(!had)continue;mine(ev).forEach(k=>{delete ev[k];});mine(pt).forEach(k=>{delete pt[k];});Object.assign(ev,S[kb].e||{});Object.assign(pt,S[kb].p||{});}
+    localStorage.setItem('ct_evalcache',JSON.stringify(ev));localStorage.setItem('ct_anapart',JSON.stringify(pt));localStorage.removeItem('ct_galaside');}catch(e){}};
+  useEffect(()=>{galBack();},[]);   /* QA36: a reload with a card's game still aside gets it back */
   /* #555 B2 (job 51): the server choice. Not Pro: the Pro panel says what it is part of. Pro: the notification is asked for (only now - his
      "when they allow notifications"), the review is queued, and the waiting screen shows it with the server's progress. */
   const srvStart=async()=>{const S=srvSheet;if(!S)return;
@@ -13282,6 +13301,9 @@ function AppMain(){
            gallery, then I just have to record it and upload it to you." Each card below puts the app into the exact
            state a build claims to have fixed, so Run all + one screen recording is the whole test. The old cards are gone. */
         const _kg=Math.max(0,LIB.findIndex(o=>o.name&&/King's Gambit/.test(o.name)&&o.vars&&o.vars.length));
+        /* QA35 (jobs/gallery-cards-kev-and-lng-never-open-their-games-on-his-phone-2026-12-15): KEV and LNG carry their own game, so they open on a phone whose loaded list does not hold them (his goes back to Nov 14 only; the games are 21 and 5 Sep). His list's copy is used when it is there, so its stored review and level are his; this is the fallback. */
+        const _KEVG={src:'cc',acct:'Kunal2023',white:'Kunal2023',black:'Kevitsch',wr:'win',tc:'blitz',date:1758494831000,pgn:"[Date \"2026.09.21\"]\n[White \"Kunal2023\"]\n[Black \"Kevitsch\"]\n[Result \"1-0\"]\n[ECO \"D02\"]\n[WhiteElo \"709\"]\n[BlackElo \"702\"]\n[TimeControl \"300\"]\n[Termination \"Kunal2023 won on time\"]\n[Link \"https://www.chess.com/game/live/184179360928\"]\n[EndTimeUTC \"2026-09-21T22:47:11Z\"]\n[TimeClass \"blitz\"]\n[Rules \"chess\"]\n[ApiWhiteAccuracy \"58.77\"]\n[ApiBlackAccuracy \"47.51\"]\n\n1. d4 d5 2. Nf3 f6 3. c3 c6 4. e3 Bf5 5. Bd3 Bxd3 6. Qxd3 Qb6 7. O-O e6 8. Nbd2 Nd7 9. b4 O-O-O 10. a4 g5 11. Nb3 g4 12. a5 Qc7 13. Ne1 h5 14. Nc5 Nxc5 15. dxc5 Bg7 16. g3 f5 17. Ng2 Ne7 18. Nf4 Qd7 19. Bb2 h4 20. Rab1 e5 21. Ne2 e4 22. Qc2 h3 23. Qa4 a6 24. Nd4 Bxd4 25. cxd4 Kc7 26. Bc3 Rb8 27. Qb3 Ng6 28. Rb2 Qf7 29. Rfb1 f4 30. exf4 Nxf4 31. gxf4 Qxf4 32. Bd2 Qf5 33. Be3 Rhg8 34. Qd1 Rbf8 35. Qd2 Qf3 36. Kf1 Qg2+ 37. Ke2 Rxf2+ 38. Bxf2 Rf8 39. Rf1 Qxh2 40. Qh6 Rd8 41. Qg7+ Rd7 42. Qxg4 Rf7 43. Qg3+ Qxg3 44. Bxg3+ 1-0"};
+        const _LNGG={src:'cc',acct:'Kunal2023',white:'ishfaqk119',black:'Kunal2023',wr:'win',tc:'blitz',date:1757112627000,pgn:"[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2026.09.05\"]\n[White \"ishfaqk119\"]\n[Black \"Kunal2023\"]\n[Result \"1-0\"]\n[WhiteElo \"781\"]\n[BlackElo \"743\"]\n[TimeControl \"300\"]\n[Link \"https://www.chess.com/game/live/174055211202\"]\n\n1. e4 e5 2. Bc4 f5 3. exf5 Nc6 4. d3 Nf6 5. Nf3 Bc5 6. O-O d5 7. Bb3 Bxf5 8. Bg5 Qe7 9. Bxf6 gxf6 10. Nc3 d4 11. Nd5 Qd6 12. Nh4 Bg6 13. Qg4 f5 14. Qg5 Rf8 15. Nxg6 hxg6 16. f4 Ne7 17. Nxe7 Qxe7 18. Qxg6+ Kd7 19. fxe5 Rae8 20. Rxf5 Kc8 21. Rxf8 Rxf8 22. Qg4+ Kb8 23. e6 Qf6 24. Qe2 c6 25. e7 Bxe7 26. c3 dxc3 27. bxc3 Qxc3 28. Rf1 Bc5+ 29. Kh1 Rd8 30. h3 a6 31. Rf3 Qc1+ 32. Rf1 Qc3 33. h4 Rxd3 34. Qe8+ Ka7 35. Rf3 Rxf3 36. gxf3 Qxf3+ 37. Kh2 Bd6+ 38. Kg1 Qg3+ 39. Kf1 Qh3+ 40. Ke2 Qh2+ 41. Kd3 Qh3+ 42. Ke2 Qg4+ 43. Kd3 Qxh4 44. Qe3+ Ka8 45. Qe8+ Bb8 46. Kc3 Qh3+ 47. Kb2 Qh2+ 48. Ka3 Qd6+ 49. Kb2 Qd2+ 50. Ka3 Qa5+ 51. Kb2 Qd2+ 52. Ka3 1-0"};
         const _OPERA='[White "Morphy"] [Black "Duke Karl / Count Isouard"] 1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0';
         /* #451 THE FLUSH AND THE RELOAD (jobs/preview-gallery-flush-and-load-current-asks, priority 10, Kunal
            2026-09-22: "make sure that the preview gallery is flushed of everything that you don't need anymore or
@@ -13379,7 +13401,7 @@ function AppMain(){
     {at:55000,id:'PLY-6',l:'End of card',fn:()=>setMenuOpen(false)},
    ], h:58000},
   {id:"RVW",c:"Review of a game: seven checks",l:"5 · RVW · Review of a game: seven checks, one after another", n:"Press play and screen-record. It imports and reviews a game (about 45 seconds; watch the waiting line), then shows the summary's table, the sentence under the board, a tap on Next, the engine line, the analysis board and its Exit, and last asks you to turn the phone sideways for the sentence box. The bar at the top names each check as it plays.",
-   r:()=>{setMenuOpen(false);setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,{});},
+   r:()=>{setMenuOpen(false);setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;galAside(_OPERA);setPgnText(_OPERA);importGame(_OPERA,{});},
    steps:[
     {at:1500,id:'RVW-1',l:'While it analyses: the waiting line says what it waits for, the seconds counting'},
     {at:52000,id:'RVW-2',l:'Summary: White and Black over their numbers; Best, Excellent and Good in three greens'},
@@ -13480,7 +13502,7 @@ function AppMain(){
     {at:66000,id:'BRD-9',l:'End of card'},
    ], h:69000},
   {id:"RVX",c:"Review: the line cards, Ask why, the last move and sideways",l:"11 · RVX · Review of a game: the summary, the line cards on Full, the grade sheet, Ask why, the last move and sideways", n:"Press play and screen-record on your phone. It reviews the Opera Game (about 45 seconds, quicker if you reviewed it before; watch the board play the game from move 1 while it waits), then shows the summary, the start position, the three line cards with the graph on Full, Next key moment, the grade sheet, the Ask why sheet, the last move, and asks you to turn the phone sideways for the button row. The answer to a question needs the askWhy function you deploy, so the card only opens the sheet. It puts your graph setting back at the end. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
-   r:()=>{setMenuOpen(false);setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;if(window.__ctRvxGraphWas==null)window.__ctRvxGraphWas=graphSize;setPgnText(_OPERA);importGame(_OPERA,{});},
+   r:()=>{setMenuOpen(false);setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;if(window.__ctRvxGraphWas==null)window.__ctRvxGraphWas=graphSize;galAside(_OPERA);setPgnText(_OPERA);importGame(_OPERA,{});},
    steps:[
     {at:1500,id:'RVX-1',l:'While it analyses: the board plays the game from move 1, in order'},
     {at:50000,id:'RVX-2',l:'Summary: the zero counts and the word no easy to read; each Skills number a full tap'},
@@ -13518,19 +13540,19 @@ function AppMain(){
     {at:8000,id:'DSX-2',l:'Discover, the openings list: one centered group',fn:()=>{setHomeScreen(false);setOpenIdx(null);setMode('learn');setLearnGroup('openings');}},
     {at:15000,id:'DSX-3',l:'A lesson\'s practice: the board as tall as the window allows',fn:()=>{setLearnGroup(null);const j=Math.max(0,LIB.findIndex(o=>o.name==='Italian Game'));selectOpening(j);setTimeout(()=>{setIntroCard(false);startPractice(LIB[j].line,LIB[j].name);},300);}},
     {at:24000,id:'DSX-4',l:'Play setup: the sheet whole, nothing scrolling',fn:()=>{setOpenIdx(null);setHomeScreen(false);setMode('play');setPlaySetup(true);}},
-    {at:31000,id:'DSX-5',l:'A reviewed game (about 45 seconds the first time): the board as tall as the window allows',fn:()=>{setPlaySetup(false);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,{});}},
+    {at:31000,id:'DSX-5',l:'A reviewed game (about 45 seconds the first time): the board as tall as the window allows',fn:()=>{setPlaySetup(false);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;galAside(_OPERA);setPgnText(_OPERA);importGame(_OPERA,{});}},
     {at:82000,id:'DSX-6',l:'Its More sheet: every row on screen, nothing scrolling',fn:()=>{setReviewView('moves');setPly(19);setTimeout(()=>setRevMore(true),600);}},
     {at:90000,id:'DSX-7',l:'End of card',fn:()=>setRevMore(false)},
    ], h:93000},
   {id:"KEV",c:"Your game against Kevitsch: our review beside chess.com's",l:"15 · KEV · Your game against Kevitsch: our review beside chess.com's", n:"Use your own phone with your games in it (chess.com game 184179360928, 21 Sep). Press play and screen-record. It opens that game from your Review list and reviews it, then shows the summary: both players' grade rows and accuracies. chess.com's own review gave 58.8 for you and 47.5 for Kevitsch. If the game is not in your list, fetch your chess.com games first. Then upload it in the Claude chat.",
-   r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const g=(ccGamesRef.current||[]).find(x=>/184179360928/.test(x.pgn||''));if(g)pickCcGame(g);},900);},
+   r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const g=(ccGamesRef.current||[]).find(x=>/184179360928/.test(x.pgn||''))||_KEVG;pickCcGame(g);},900);},
    steps:[
     {at:1500,id:'KEV-1',l:'Your game against Kevitsch opens from your list and is analyzed'},
     {at:55000,id:'KEV-2',l:'The summary: both players\' grade rows and accuracies, beside chess.com\'s 58.8 and 47.5'},
     {at:68000,id:'KEV-3',l:'End of card'},
    ], h:71000},
   {id:"LNG",c:"Your game that stalled at move 68: its review runs to the end",l:"16 · LNG · Your game that stalled at move 68 of 103: its review runs to the end", n:"Use your own phone with your games in it (chess.com game 174055211202, your daily game of July to September). Press play and screen-record. It opens that game from your Review list; watch the waiting line count past move 68 of 103, and keep recording until the summary shows - it can take a few minutes. The card's bar goes after about a minute and the review keeps going; when Play all ends and the gallery comes back, close it with the X to watch the review finish. If the game is not in your list, fetch your chess.com games first. Then upload it in the Claude chat.",
-   r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const g=(ccGamesRef.current||[]).find(x=>/174055211202/.test(x.pgn||''));if(g)pickCcGame(g);},900);},
+   r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const g=(ccGamesRef.current||[]).find(x=>/174055211202/.test(x.pgn||''))||_LNGG;pickCcGame(g);},900);},
    steps:[
     {at:1500,id:'LNG-1',l:'Your 103-move game opens from your list: the waiting line counts the moves'},
     {at:50000,id:'LNG-2',l:'Keep recording past move 68 of 103 until the summary shows. End of card'},
@@ -13640,7 +13662,7 @@ function AppMain(){
         const _runWalk=()=>{
           setPreview(false);setTrainerDemo(false);const N=WK.length;let i=0;
           const go=()=>{
-            if(i>=N){clearCapTimer();setRecCap({i:N,n:N,done:true,id:'END',l:'RECORDING COMPLETE: you can stop now.'});armCapTimer(()=>{setRecCap(null);setPreview(true);setTrainerDemo(false);setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);setLookOpen(false);},6000);return;}
+            if(i>=N){galBack();clearCapTimer();setRecCap({i:N,n:N,done:true,id:'END',l:'RECORDING COMPLETE: you can stop now.'});armCapTimer(()=>{setRecCap(null);setPreview(true);setTrainerDemo(false);setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);setLookOpen(false);},6000);return;}
             setAcctOpen(false);setCoachOpen(false);setStreakPreview(false);setIntroCard(false);setDemoBest(null);
             const sc=WK[i];if(sc.id!=='MENU')setMenuOpen(false);if(sc.id!=='LOOK')setLookOpen(false);
             setRecCap({i:i+1,n:N,id:sc.id||'',l:sc.l});sc.r();_steps(sc);const hold=Math.max(2500,sc.h||2500);i++;setTimeout(go,hold);
@@ -13656,13 +13678,13 @@ function AppMain(){
           let _WS=SC;try{const _f=localStorage.getItem('ct_walkfrom'),_n=localStorage.getItem('ct_walkn');const _a=(_f!=null&&/^\d+$/.test(_f))?+_f:0;_WS=SC.slice(_a,(_n!=null&&/^\d+$/.test(_n))?_a+(+_n):undefined);}catch(e){}
           setPreview(false);setTrainerDemo(false);const N=_WS.length;let i=0;
           const go=()=>{
-            if(i>=N){clearCapTimer();setRecCap({i:N,n:N,done:true,id:'END',l:'RECORDING COMPLETE: you can stop now.'});armCapTimer(()=>{setRecCap(null);setPreview(true);setTrainerDemo(false);setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);},6000);return;}
+            if(i>=N){galBack();clearCapTimer();setRecCap({i:N,n:N,done:true,id:'END',l:'RECORDING COMPLETE: you can stop now.'});armCapTimer(()=>{setRecCap(null);setPreview(true);setTrainerDemo(false);setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);},6000);return;}
             setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);setStreakPreview(false);setIntroCard(false);setDemoBest(null);const sc=_WS[i];setRecCap({i:i+1,n:N,id:sc.id||'',l:sc.c||sc.l});sc.r();_steps(sc);const hold=Math.max(5000,sc.h||5000);i++;setTimeout(go,hold);
           };
           clearCapTimer();setRecCap({i:0,n:N,l:'Starting…'});setTimeout(go,1300);
         };
         return(<div data-ct="gallery-panel" style={{position:'fixed',inset:0,zIndex:9990,background:'#080a10' /* #554 B3 item 48, AUD-H19: opaque; at .94 Home's tiles and labels showed through the cards' text */,display:'flex',flexDirection:'column',padding:'calc(env(safe-area-inset-top,0px) + 16px) 12px 16px' /* #550 FMT-A-08: the 12 gutter */}}>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:4}}><div style={{...SHEET_TITLE /* #550 FMT-A-04 */}}>Preview gallery {BUILD_INFO&&<span style={{fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 11 */,fontWeight:700,color:'var(--ac2)',fontFamily:'ui-monospace,Menlo,Consolas,monospace',marginLeft:6}}>{BUILD_INFO.split(' ')[0]}</span>}</div><button onClick={()=>setPreview(false)} aria-label="Close the preview gallery" style={{...SHEET_X,margin:'-5px -5px -5px 0'}}>✕</button></div>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:4}}><div style={{...SHEET_TITLE /* #550 FMT-A-04 */}}>Preview gallery {BUILD_INFO&&<span style={{fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 11 */,fontWeight:700,color:'var(--ac2)',fontFamily:'ui-monospace,Menlo,Consolas,monospace',marginLeft:6}}>{BUILD_INFO.split(' ')[0]}</span>}</div><button onClick={()=>{galBack();setPreview(false);}} aria-label="Close the preview gallery" style={{...SHEET_X,margin:'-5px -5px -5px 0'}}>✕</button></div>
           {/* #548 item (129), jobs/gallery-header-takes-69-percent-of-a-320x568-screen-2026-10-01, Kunal's default B8-SMALL-DEFAULTS (6): THE HEADER IS SHORTER ON SMALL PHONES. Below 640px of height the five-sentence explanation (151px at 320x568, of a 390px header) folds to one line that still names both card kinds, and opens on a tap; taller phones show it whole as before. (119): the YOUR TAPS sentence now says the hold is when the card is tapped on its own. */}
           {(vp.h<640&&!galBlurb)?<button data-ct="gallery-blurb-more" onClick={()=>setGalBlurb(true)} style={{display:'block',width:'100%',textAlign:'left',background:'none',border:'none',padding:'2px 0',minHeight:44 /* a full-width control is a 44px target (gate 15 F1) */,fontSize:12,color:'rgba(255,255,255,.55)',marginBottom:8,lineHeight:1.4,cursor:'pointer'}}>Cards are ↻ DRIVES ITSELF or ☞ YOUR TAPS, marked on each · <span style={{color:'var(--ac2)',fontWeight:700}}>how it works ▾</span></button>
           :<div style={{fontSize:12,color:'rgba(255,255,255,.55)',marginBottom:14,lineHeight:1.4}}>Two kinds of card, each marked on its face. ↻ DRIVES ITSELF: the app sets the screen up, you capture it. ☞ YOUR TAPS: only you can do it, on your own account, and when you tap the card on its own its instruction stays up until you hide it with the ✕. Send exactly what the card names. Play all screen-records the self-driving cards back to back, so one recording holds every card. This list holds only what I still need.</div>}
