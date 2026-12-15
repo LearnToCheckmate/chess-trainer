@@ -204,7 +204,30 @@ async function blockJ(){
     L.say(!!all&&Math.abs(m.sel.t-m.fx.t)<0.6&&Math.abs(m.inp.t-m.fx.t)<0.6,'TC-R220j '+geo+' and the three share one top, one 44 row ('+(all?[m.sel.t,m.inp.t,m.fx.t].join(', '):'-')+')',m);
     L.say(b.errs.length===0,'TC-R220j '+geo+' zero app errors',b.errs.slice(0,3));await b.close();}
 }
+/* (k) TC-R440 tournaments [batch 17 B4, HM1; jobs/readability-check-2026-11-12, q23 part 2b item 2 - one of the five screens no drive state
+   reached]: the Tournaments sheet (Play -> Online -> Tournaments, signed in) with a stand-in cloud list of one live round-robin of three, read in
+   its three views - the list, the tournament's own page (players, HOST, the rounds) and Create - at kunal761 and 320x568: no text under 12px but
+   the board letters (the SMALL_TEXT census). Before HM1 the status, the joined count, each format's clock and blurb, the start-time help, HOST,
+   ROUND n and 'vs' were 10 to 11.5px. CT_G144_ONLY=k runs this block alone. */
+async function blockK(){
+  for(const geo of ['kunal761','se']){const b=await L.launch(L.geoOpts({geo,name:'tour144-'+geo,store:{ct_pool:'3'}}));await b.open();let ok=true;
+    try{await b.page.evaluate(()=>{const C=window.CTCloud;const now=Date.now();C._tourList=(cb)=>{cb([{id:'t1',name:'Friday blitz',format:'roundrobin',tc:{init:300,inc:3},startAt:now+3600000,status:'live',host:'gate-uid',
+        players:[{uid:'gate-uid',name:'Gate'},{uid:'u2',name:'Rosa'},{uid:'u3',name:'Pip'}],schedule:[[['gate-uid','u2']],[['u3','gate-uid']]]}]);return ()=>{};};C._emit({uid:'gate-uid',name:'Gate',email:'g@example.test',photo:null});});
+      await require('../drive/play').states['setup-online'](b);await b.settle(500);
+      await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/Tournaments/.test(x.innerText||''));if(e)e.click();});await b.settle(800);}catch(e){ok=false;L.note('TC-R440 tournaments '+geo+': not reached: '+String(e.message||e).slice(0,140));}
+    const views=[['list',null],['tournament page',/Friday blitz/],['create',/Create/i]];
+    for(const [v,re] of views){
+      if(re){await b.page.evaluate((src)=>{const re=new RegExp(src[0],src[1]);const e=[...document.querySelectorAll('button')].find(x=>re.test(x.innerText||''));if(e)e.click();},[re.source,re.flags]);await b.settle(600);}
+      const on=await b.page.evaluate((v)=>{const t=(document.body.innerText||'');return /Tournaments/.test(t)&&(v==='list'?/Friday blitz/.test(t)&&/joined/.test(t):v==='create'?/Round robin/.test(t)&&/Knockout/.test(t):/ROUND 1|Round 1/i.test(t)&&/Rosa/.test(t));},v);
+      const m=ok?await b.page.evaluate(SMALL_TEXT):{seen:0,coords:0,small:[]};
+      L.say(ok&&on&&m.seen>=5,'TC-R440 tournaments '+geo+' '+v+' PRECONDITION the view is up with its words ('+m.seen+' texts)');
+      L.say(ok&&on&&m.small.length===0,'TC-R440 tournaments '+geo+' '+v+': no text under 12px ('+(m.small.length?m.small.length+' under: '+m.small.join('; '):'none')+')',m.small);
+      if(v==='tournament page')await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^(‹|←)?\s*(Back|All tournaments)/.test((x.innerText||'').trim()));if(e)e.click();});
+    }
+    L.say(b.errs.length===0,'TC-R440 tournaments '+geo+' zero app errors',b.errs.slice(0,3));await b.close();}
+}
 L.run(async()=>{
+  if(process.env.CT_G144_ONLY==='k'){L.note('CT_G144_ONLY=k: block (k) alone - a control or a probe, never the suite');await blockK();return;}
   if(process.env.CT_G144_ONLY==='j'){L.note('CT_G144_ONLY=j: block (j) alone - a control or a probe, never the suite');await blockJ();return;}
   if(process.env.CT_G144_ONLY==='i'){L.note('CT_G144_ONLY=i: block (i) alone - a control or a probe, never the suite');await blockI();return;}
   if(process.env.CT_G144_ONLY==='h'){L.note('CT_G144_ONLY=h: block (h) alone - a control or a probe, never the suite');await blockH();return;}
@@ -300,6 +323,7 @@ L.run(async()=>{
   await blockH();
   await blockI();
   await blockJ();
+  await blockK();
 },'144-readable-everywhere');
 // SELECTOR-OPENED: eval-graph-dot reading=precondition round 2: PRECONDITION dots at least 3
 // SELECTOR-OPENED: eval-graph-hit reading=precondition round 2: read inside the dots the precondition requires
