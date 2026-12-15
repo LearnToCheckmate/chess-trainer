@@ -5905,21 +5905,34 @@ const BEST_LINES_MS=1500;
    and is built on claude/exciting-noether-6skurd-b5e (f704bda7), unmerged. Turning this on again is card 100's next pass, with gate 297
    (retired here) restored from git. */
 const REV_LINE_CARDS_ON=true;   /* #554 card 100 back on (orchestrator-B15-CARD-100-IS-NOT-BRILLIANT-2026-12-01), as his q19 C: kept as a kill switch rather than deleted, since C's cards, their arrows and their engine all read it */
+/* RV36 (batch 17, B4; jobs/review-best-three-cards-can-show-the-same-move-twice-2026-12-15): ONE CARD PER FIRST MOVE. His screenshot (12:25pm EST
+   15 Dec, his game with kvigchess after 28.a4) read Black's best 3 as 28...Re5 -3.8, 28...Re5 -3.7, 28...Re1+ -4.0 - Black has one rook, so cards 1
+   and 2 were the same move. makeBestLines kept the newest info line per MultiPV SLOT (rows[multipv]) and never asked whether two slots held the same
+   first move: when the search stops part-way through an update, a move that has just moved up to slot 2 is still sitting in slot 1 from the
+   iteration before. bestLinesPick(rows) keeps, for each first move, its deepest line (the newest of equal depth), then takes the slots in the
+   engine's order with the first move each one keeps, up to three - fewer cards rather than a repeat. rows: {slot:{pv,cp,mate,depth,seq}}. */
+function bestLinesPick(rows){
+  const slots=Object.keys(rows||{}).map(Number).sort((a,b)=>a-b);const best={};
+  for(const k of slots){const r=rows[k];const m=r&&r.pv&&r.pv[0];if(!m)continue;const b=best[m];
+    if(!b||(r.depth||0)>(b.r.depth||0)||((r.depth||0)===(b.r.depth||0)&&(r.seq||0)>(b.r.seq||0)))best[m]={k,r};}
+  const out=[];for(const k of slots){const r=rows[k];const m=r&&r.pv&&r.pv[0];if(m&&best[m]&&best[m].k===k)out.push(r);if(out.length===3)break;}
+  return out;
+}
 function makeBestLines(){
   const S={w:null,ready:false,dead:false,cur:null,next:null,to:null};
   const fail=()=>{S.dead=true;clearTimeout(S.to);const c=S.cur,n=S.next;S.cur=null;S.next=null;try{if(S.w)S.w.terminate();}catch(e){}S.w=null;const q=n||c;if(q)try{q.cb(null);}catch(e){}};
-  const start=()=>{const q=S.next;if(!q||!S.w||!S.ready||S.cur)return;S.next=null;S.cur={fen:q.fen,cb:q.cb,rows:{}};
+  const start=()=>{const q=S.next;if(!q||!S.w||!S.ready||S.cur)return;S.next=null;S.cur={fen:q.fen,cb:q.cb,rows:{},seq:0};
     clearTimeout(S.to);S.to=setTimeout(fail,20000);
     try{S.w.postMessage('ucinewgame');S.w.postMessage('position fen '+q.fen);S.w.postMessage(engDetSearch(BEST_LINES_MS));}catch(e){fail();}};
   const onMsg=(e)=>{const msg=String(e.data||'');
     if(msg==='readyok'){S.ready=true;start();return;}
     const c=S.cur;if(!c)return;
     if(msg.startsWith('info')&&msg.indexOf(' score ')!==-1&&msg.indexOf(' pv ')!==-1&&msg.indexOf('bound')===-1){
-      const pm=msg.match(/ multipv (\d+)/),pv=(msg.split(' pv ')[1]||'').trim().split(/\s+/).filter(Boolean).slice(0,6),cm=msg.match(/score cp (-?\d+)/),mm=msg.match(/score mate (-?\d+)/);
-      if(pv.length&&(cm||mm))c.rows[pm?parseInt(pm[1],10):1]={pv,cp:cm?parseInt(cm[1],10):null,mate:mm?parseInt(mm[1],10):null};
+      const pm=msg.match(/ multipv (\d+)/),dm=msg.match(/ depth (\d+)/),pv=(msg.split(' pv ')[1]||'').trim().split(/\s+/).filter(Boolean).slice(0,6),cm=msg.match(/score cp (-?\d+)/),mm=msg.match(/score mate (-?\d+)/);
+      if(pv.length&&(cm||mm))c.rows[pm?parseInt(pm[1],10):1]={pv,cp:cm?parseInt(cm[1],10):null,mate:mm?parseInt(mm[1],10):null,depth:dm?parseInt(dm[1],10):0,seq:++c.seq};   /* RV36: depth and arrival order, so bestLinesPick can keep one line per first move */
     }else if(msg.startsWith('bestmove')){clearTimeout(S.to);S.cur=null;
       if(S.next){start();return;}
-      const out=Object.keys(c.rows).map(Number).sort((a,b)=>a-b).slice(0,3).map(k=>c.rows[k]);
+      const out=bestLinesPick(c.rows);
       try{c.cb(out.length?out:null);}catch(_e){}}
   };
   return {
