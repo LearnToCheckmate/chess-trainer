@@ -21,9 +21,11 @@
 //            footer, the hint words, the Tactics board, the drill counter and its chooser, the Look and feel sheet, the review strip
 //            reading '3. Bc4' for the set-up game, the menu sheet, the review summary, the engine line, the games list ...), true at
 //            some sample of the step ('any') or at its last sample ('last', where the step's point is that a thing has gone).
+//  TC-GL-024 [QA37, batch 17] LSN-1, LSN-2 and LSN-7 play with no lesson intro sheet ('Got it, play') over the lesson, at any sample.
 //  and zero app errors.
 // CT_G250_GEOS (default kunal761,se) and CT_G250_CARDS (default all five, comma list of ids) narrow the run; gates/pairs runs PLY and DRL.
 // STEPS THAT NEED HIM (turn the phone sideways, Airplane mode) are captioned and pinned here like any other; what he sees then is his.
+// CONTROL-RECORD: 1b2b31c6 2026-12-15 total=45 red=6 scope=env:CT_G250_CARDS=LSN,trial:292011995a53 how=QA37 (batch 17, B3), today's bundle (the LSN card's _picker leaving the lesson intro sheet up): TC-GL-024 red on LSN-1, LSN-2 and LSN-7 at 375x761 and 320x568 (the sheet up at 26, 27 and 55 of 26, 27 and 55 samples); the fix (trial 26022b521c6f, chess.jsx 94ea03ccd18f) 45 pass, 0 fail
 // CONTROL-RECORD: 083b8c98 2026-12-08 total=39 red=2 scope=env:CT_G250_CARDS=RVW,trial:3bcfdd285290 how=#555 B3, the tree before the RVW-7 caption (a545fd5e's chess.jsx): TC-GL-021 RVW-7 red at 375x761 and 320x568. The fixed bundle reads 39 pass, 0 fail
 // CONTROL-RECORD: 2c71be5a 2026-12-01 total=13 red=10 scope=trial:c99ccda23e3f how=#554 B3, THE SUBJECT REMOVED: the five look cards deleted from SC (EXP and AUD already gone) - every card's TC-GL-020 precondition red at kunal761 and 320x568, the font pin and the two zero-errors lines green
 // CONTROL-RECORD: c4eeead6 2026-12-10 total=31 red=1 scope=env:CT_G250_CARDS=PLY,trial:b59b50960da5 how=#555 B2, the tree before the PLY-4 step's Start review (the one board height tree, b2913c7a + jobs 2/3/78): TC-GL-023 PLY-4 red at 375x761 - a tall phone draws the move strip above the player bar only off the summary, so the strip the caption names is not on the page while the summary is up (46 samples, none reads 3. Bc4); green at 320x568, where the strip still sat unseen under the summary. The fix (the card's step taps Start review, trial b2a84c1bb728) 31/0
@@ -48,13 +50,13 @@ const txt=(re)=>`(()=>{const r=document.getElementById('root');if(!r)return fals
    left this list and each card's h is its new length (DRL 56 s, PLY 45 s, RVW 91 s). */
 const CARDS=[
  {id:'LSN',n:2,h:66000,steps:[
-  {id:'LSN-1',w:/footer icons are one size/,chk:q('[data-ct="lesson-footer"]')},
-  {id:'LSN-2',w:/Copy moves from the lesson's ⋯ sheet: its row says Copied/,chk:`(()=>{const e=document.querySelector('[data-ct="lesson-sheet-copy"]');return !!e&&/Copied/i.test(e.innerText||'');})()`},   /* #554 item 116 fallout: re-keyed to the ⋯ sheet's Copy moves row (the chip beside Analyze is gone since Q28); the reading is the row itself, so 'Copy failed' or a tap on nothing reads false */
+  {id:'LSN-1',noIntro:true,w:/footer icons are one size/,chk:q('[data-ct="lesson-footer"]')},
+  {id:'LSN-2',noIntro:true,w:/Copy moves from the lesson's ⋯ sheet: its row says Copied/,chk:`(()=>{const e=document.querySelector('[data-ct="lesson-sheet-copy"]');return !!e&&/Copied/i.test(e.innerText||'');})()`},   /* #554 item 116 fallout: re-keyed to the ⋯ sheet's Copy moves row (the chip beside Analyze is gone since Q28); the reading is the row itself, so 'Copy failed' or a tap on nothing reads false */
   {id:'LSN-3',w:/Practice with hints on: the hint words sit inside the note box/,chk:`(()=>{${vis}const e=document.querySelector('[data-ct="lesson-hint-words"]');return vis(e)&&(e.innerText||'').trim().length>3;})()`},
   {id:'LSN-4',w:/Two Bishops Mate from your Home Screen icon: the board is full width/,chk:`(()=>{const e=document.querySelector('[data-ct="lesson-name"]');return !!e&&/Two Bishops/.test(e.innerText||'');})()`},
   {id:'LSN-5',w:/Tactics: the Pawn fork card/,chk:q('[data-ct="tactics-board"]')},
   {id:'LSN-6',w:/Strategy: the positions match their words/,chk:q('[data-ct="tactics-board"]')},
-  {id:'LSN-7',w:/Airplane mode ON now: the offline words/,chk:q('[data-ct="lesson-footer"]')},
+  {id:'LSN-7',noIntro:true,w:/Airplane mode ON now: the offline words/,chk:q('[data-ct="lesson-footer"]')},
   {id:'LSN-8',w:/Airplane mode off again\. End of card/,end:true},
  ]},
  {id:'DRL',n:3,h:56000,steps:[
@@ -133,7 +135,7 @@ const CAP=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="re
         const m=/\u00b7\s([A-Z]{3}-\d+)\s\u00b7/.exec(' '+c.head+' ');const sid=m?m[1]:null;
         if(sid&&(!seen.length||seen[seen.length-1].id!==sid))seen.push({id:sid,words:c.body,at:Date.now()-t0});
         const st=sid&&C.steps.find(s=>s.id===sid);
-        if(st&&st.chk){const v=await b.page.evaluate(st.chk).catch(()=>false);const r=res[sid]||(res[sid]={any:false,last:false,n:0});r.n++;if(v)r.any=true;r.last=!!v;}
+        if(st&&st.chk){const v=await b.page.evaluate(st.chk).catch(()=>false);const r=res[sid]||(res[sid]={any:false,last:false,n:0,intro:0});r.n++;if(v)r.any=true;r.last=!!v;if(st.noIntro&&r.n>1){/* the sheet is closed 60 ms after the step starts, so the step's FIRST sample can still catch it going; every later one must not */const up=await b.page.evaluate(()=>[...document.querySelectorAll('button')].some(x=>/^Got it, play$/.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>1));if(up)r.intro++;}}
         await b.settle(250);
       }
       const ids=seen.map(s=>s.id);
@@ -144,6 +146,7 @@ const CAP=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="re
         L.say(!!s&&st.w.test(s.words),tag+'TC-GL-021 '+st.id+' is captioned with the words that name its check',{want:String(st.w),got:s?s.words:null});
         if(st.chk){const r=res[st.id];const ok=!!r&&(st.mode==='last'?r.last:r.any);
           L.say(ok,tag+'TC-GL-023 '+st.id+' plays over the screen its caption names ('+(st.mode==='last'?'at its last sample':'at some sample')+', '+(r?r.n:0)+' samples)',{r});}
+        if(st.noIntro){const r=res[st.id];L.say(!!r&&r.n>=4&&r.intro===0,tag+'TC-GL-024 [QA37] '+st.id+' plays with no lesson intro sheet (Got it, play) over the lesson: it was up at '+(r?r.intro:'?')+' of '+(r?r.n-1:0)+' samples after the first (the footer reading above is the denominator: the lesson is on screen)',{r});}
       }
       const last=seen[seen.length-1];const endStep=C.steps.find(s=>s.end);
       L.say(!!last&&last.id===endStep.id&&endStep.w.test(last.words)&&gone,tag+'TC-GL-022 the card reaches its end: "'+(last?last.words:'-')+'" shows last and the bar then goes ('+(goneAt===null?'never':goneAt+'ms')+', hold '+C.h+'ms)',{last,gone,goneAt});
