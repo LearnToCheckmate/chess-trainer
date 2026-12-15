@@ -339,10 +339,13 @@ if(blk('B'))for(const geo of GEOS){
 }
 
 // =========================================================================================================
-// PS-C..PS-H  The controls. Driven at three geometries - the 568 floor, Kunal's real phone, and a tall one -
-// because these are state assertions with a geometry component, not pure layout.
+// PS-C..PS-H  The controls. Driven at four geometries - the 568 floor, 375x730, Kunal's real phone (kunal761,
+// 375x761, R19) and a tall one - because these are state assertions with a geometry component, not pure layout.
+// [batch 17 B4, QA14; jobs/invariant-2-measures-the-box-not-the-ink, its fresh checker's note (1) of 14 Nov: "gate 45
+// block C runs at se, kunal730 and 430, never at kunal761" - so the promoted TC-INV-02e setup-tile ink line had never
+// been read on his phone. kunal730 stays for the numbers already pinned there; kunal761 is added, not substituted.]
 // =========================================================================================================
-if(blk('C'))for(const geo of ['se','kunal730','430']){
+if(blk('C'))for(const geo of ['se','kunal730','kunal761','430']){
   const b=await L.launch(L.geoOpts({geo,name:'ps-c-'+geo}));await b.open();await openSetup(b);
 
   // ---- PS-C the three opponent tiles. TC-PS-011..014
