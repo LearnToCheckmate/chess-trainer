@@ -69,6 +69,8 @@
 //            only 1..6 (chess.jsx poolWanted), so it sizes the pool and cannot switch the engine off, and a
 //            grep of the whole gates/ tree for any mechanism that blocks the worker returns nothing. Building
 //            that route is test-authoring's job above, not something to fake here.
+//            [batch 17 B6, QA42] NO LONGER TRUE: gates/lib.js engineFail 'all' (ee54165) is that route, and BLOCK I drives a review
+//            through this branch at kunal761, asserting its grades and White's accuracy on screen. The paragraph above is kept as history.
 //   NOT DRIVEN - the background summary pass (the third call site), which runs off the review screen.
 // This is CLAUDE.md's #375 rule and the reason it is written down: a gate that covers one branch of a
 // device-chosen path would have gone green on every broken build.
@@ -178,7 +180,51 @@ async function blockH(){
   L.say(b.errs.length===0,'H zero app errors',b.errs.slice(0,3));
   await b.close();
 }
+// ════════ BLOCK I - THE DEPTH-2 FALLBACK'S GRADES AND ACCURACY, RENDERED ════════
+// [batch 17 B6, QA42; jobs/the-depth-2-fallback-grading-path-has-no-rendered-accuracy-check-2026-12-15]: the branch this header lists as NOT
+// DRIVEN - importGame's `}else{ QDEPTH=2; ... rankMoves(...,2) }`, taken when no Stockfish is available - now is. engineFail 'all' makes every
+// Stockfish worker fail (gates/lib.js), so the review runs the built-in depth-2 search; I0 asserts it did (engine path 'builtin', workers
+// failed). The game is a set-up position (no book moves) where White plays the built-in search's own best move every time and Black plays
+// one move inside each of four bands: 1...d5 Inaccuracy, 2...Nb8 Good, 3...Nxd5 Mistake, 4...f5 Excellent. THE EXPECTATIONS ARE COMPUTED
+// HERE: each move's drop from the built-in search's scores (rankMoves at depth 2, read out of chess.jsx by engine-extract - the INPUTS, the
+// same numbers the review is handed) through this gate's own copy of the published win% curve (0.00368208) and bands (CLS_BANDS2: under 3
+// Excellent, 6 Good, 10 Inaccuracy, 25 Mistake), and White's accuracy from the published moveAcc (103.1668, 0.04354, 3.1669) and a39's
+// shift: every White move drops 0, so White reads moveAcc(0) less 10 = 90.0 whatever the weights. I1 Black's four grade rows read off the
+// summary match the bands; I2 White's four moves are Best; I3 White's accuracy is 90.0. CT_G66_I_ONLY=1 runs this block alone. At kunal761.
+const I_START='r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4';
+const I_SANS=['Nc3','d5','exd5','Nb8','Nxe5','Nxd5','Bxd5','f5'];
+async function blockI(){
+  const E=require('../engine-extract.js');
+  const wp=(cp)=>50+50*(2/(1+Math.exp(-0.00368208*cp))-1);
+  const mAcc=(d)=>Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*Math.max(0,d))-3.1669));
+  const BANDS=[[3,'Excellent'],[6,'Good'],[10,'Inaccuracy'],[25,'Mistake']];const lab=(d)=>{for(const [t,n] of BANDS)if(d<t)return n;return 'Blunder';};
+  let g=E.fromFEN(I_START);const exp=[];let legalOk=true;
+  for(const san of I_SANS){const sc=E.rankMoves(g,2);const m=sc.find(x=>E.cleanSAN(E.toSAN(g,x.m,E.applyMove(g.board,x.m)))===E.cleanSAN(san));if(!m){legalOk=false;break;}
+    const s=g.turn==='w'?1:-1;const top=m===sc[0];const d=top?0:Math.max(0,wp(s*sc[0].v)-wp(s*m.v));exp.push({side:g.turn,san,top,d:Math.round(d*100)/100,L:top?'Best':lab(d)});g=E.makeMove(g,m.m);}
+  const want={w:{},b:{}};for(const x of exp)want[x.side][x.L]=(want[x.side][x.L]||0)+1;
+  const accW=Math.round(Math.max(15,Math.min(99.5,(mAcc(0)+Math.max(25,mAcc(0)))/2-10))*10)/10;
+  L.note('I expectations (source '+E.SOURCE_MD5+'): '+exp.map(x=>x.side+' '+x.san+' '+x.d+' '+x.L).join(', ')+'; White accuracy '+accW);
+  const pg='[Event "batch 17 QA42 fallback"]\n[SetUp "1"]\n[FEN "'+I_START+'"]\n[White "W"]\n[Black "B"]\n[Result "*"]\n\n4. Nc3 d5 5. exd5 Nb8 6. Nxe5 Nxd5 7. Bxd5 f5 *';
+  const b=await L.launch({geo:'kunal761',name:'winprob-fallback',store:{ct_pool:'1'},engineFail:'all'});await b.open();await b.home();await b.settle(1500);await b.tile('Review');
+  await b.page.locator('textarea').first().fill(pg);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
+  let up=true;try{await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});}catch(x){up=false;}
+  await b.settle(1200);
+  const ef=await b.engineFail().catch(()=>null);const pth=await b.page.evaluate(()=>{const rv=window.__ctReview;return rv&&rv.engine?rv.engine.path:null;}).catch(()=>null);
+  const txt=up?await b.page.locator('[data-ct="rev-summary"]').innerText():'';
+  const accs=[...txt.matchAll(/([\d.]+)%\s*\n\s*ACCURACY/g)].map(x=>parseFloat(x[1]));
+  const grade={};for(const r of L.GRADES){const m=txt.match(new RegExp('\\n'+r+'\\s*\\n\\s*(\\d+)\\s*\\n\\s*(\\d+)'));grade[r]=m?{w:+m[1],b:+m[2]}:null;}
+  const parsed=accs.length===2&&L.GRADES.every(r=>grade[r]);
+  L.say(legalOk&&up&&!!ef&&ef.failed>0&&pth==='builtin'&&parsed,'I0 PRECONDITION the set-up game was reviewed by the BUILT-IN depth-2 search (engine path '+pth+', '+(ef?ef.failed:'?')+' Stockfish workers failed) and the summary parsed: both accuracies and all ten grade rows',{legalOk,up,ef,pth,accs});
+  const bRows=['Excellent','Good','Inaccuracy','Mistake','Blunder','Best'];
+  const gotB=parsed?bRows.map(r=>r+' '+grade[r].b).join(', '):'-',wantB=bRows.map(r=>r+' '+(want.b[r]||0)).join(', ');
+  L.say(parsed&&gotB===wantB,'I1 Black\'s grade rows read off the summary are the published bands\' verdicts on the built-in search\'s drops ('+exp.filter(x=>x.side==='b').map(x=>x.san+' '+x.d).join(', ')+'): '+gotB,{want:wantB,got:gotB});
+  L.say(parsed&&grade.Best.w===4&&exp.filter(x=>x.side==='w').every(x=>x.top),'I2 White, who plays the built-in search\'s best move every time, has four Best on the summary ('+(parsed?grade.Best.w:'?')+')',{best:parsed&&grade.Best.w});
+  L.say(parsed&&Math.abs(accs[0]-accW)<=0.05,'I3 White\'s accuracy is moveAcc(0) less 10 = '+accW+', from the published constants - the summary shows '+(accs[0]),{want:accW,got:accs[0]});
+  L.say(b.errs.length===0,'I zero app errors',b.errs.slice(0,3));
+  await b.close();
+}
 L.run(async()=>{
+  if(process.env.CT_G66_I_ONLY==='1'){L.note('CT_G66_I_ONLY=1: block I alone - a control or a probe, never the suite');await blockI();return;}
   if(process.env.CT_G66_H_ONLY==='1'){L.note('CT_G66_H_ONLY=1: block H alone - a control or a probe, never the suite');await blockH();return;}
   if(process.env.CT_G66_G_ONLY==='1'){L.note('CT_G66_G_ONLY=1: block G alone - a control or a probe, never the suite');await blockG();return;}
   // ════════ BLOCK A - THE LADDER, AS SHIPPED, PER INPUT ════════
@@ -593,6 +639,7 @@ L.run(async()=>{
   }
   await blockG();
   await blockH();   /* batch 17 B6, QA40 */
+  await blockI();   /* batch 17 B6, QA42 */
 });
 // THE CONTROL RECORD gates/control-audit.js READS [#546 item (89)]. #545 measured this control and deferred the line so its gated
 // tree would not change; its trial bundle did not survive its container, so it was REBUILT from the recipe at #546 with
