@@ -5305,6 +5305,14 @@ function _CIcon({name,size=21,style}){
 /* batch 13 / #553: THE DEPTH MENU (Review depth: Quick, Deep, Deeper, Deepest with his rough times, the current one ticked), one component for
    the game card's button and the review sheet's Review depth row. m = {left,top,w,z?}: fixed to the viewport; a tap outside, a scroll or a
    touch move closes it. */
+/* RV35 (batch 17, B6; jobs/the-review-depth-menu-runs-off-the-bottom-of-the-screen-2026-12-15, his recording LST-2): WHERE THE MENU GOES.
+   It opened downward whenever it fitted above the bottom of the WINDOW, so from a card low in the list it ran over the tab bar (and, in the
+   Home Screen app, off the screen: Deeper cut, Deepest gone). The floor is now the top of the tab bar when one is drawn below the button
+   (else the window), less 8: below when the whole menu fits above it, else above the button, and never lower than whole above that floor.
+   r = the button's rect, vp = {w,h}. */
+function depthMenuAt(r,vp){const W=Math.min(248,vp.w-16),H=46+44*REV_DEPTHS.length;const left=Math.max(8,Math.min(vp.w-8-W,r.right-W));let lim=vp.h-8;
+  try{const tb=[...document.querySelectorAll('[data-ct="tabbar"]')].map(e=>e.getBoundingClientRect()).filter(x=>x.height>0&&x.width>0&&x.top>=r.bottom-1).sort((a,b)=>a.top-b.top)[0];if(tb)lim=Math.min(lim,tb.top-8);}catch(e){}
+  const top=(r.bottom+6+H<=lim)?r.bottom+6:Math.max(8,Math.min(r.top-6-H,lim-H));return {left,top,w:W};}
 function DepthMenu({m,cur,onPick,onClose}){
   return(<div data-ct="depth-menu-veil" onClick={onClose} onWheel={onClose} onTouchMove={onClose} style={{position:'fixed',inset:0,zIndex:m.z||9980,touchAction:'none'}}>
     <div data-ct="depth-menu" role="menu" aria-label="Review depth" onClick={e=>e.stopPropagation()} style={{position:'fixed',left:m.left,top:m.top,width:m.w,boxSizing:'border-box',padding:'6px 0',borderRadius:12,background:'#18202b',border:'1px solid rgba(255,255,255,.24)',boxShadow:'0 12px 32px rgba(0,0,0,.65)',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
@@ -10681,7 +10689,7 @@ function AppMain(){
           <span data-ct="live-sub" style={{fontSize:'clamp(13.5px,2.9vw,14.5px)',color:'rgba(255,255,255,.7)',lineHeight:1.4}}>{_w?'Your game. Its review opens when it ends.':(tcLabel(g.tc)+' \u00b7 '+n+(n===1?' move':' moves')+' played \u00b7 '+(g.turn==='b'?'Black':'White')+' to move')}</span>
           </span>
           {!_w&&(<button data-ct="live-depth" data-level={_llv} aria-haspopup="menu" aria-expanded={depthMenu&&depthMenu.key===_lk?'true':'false'} aria-label={'Review depth: '+REV_DEPTHS[_llv].name}
-            onClick={e=>{e.stopPropagation();if(depthMenu&&depthMenu.key===_lk){setDepthMenu(null);return;}const f=e.currentTarget.firstElementChild||e.currentTarget;const r=f.getBoundingClientRect();const W=Math.min(248,vp.w-16),H=46+44*REV_DEPTHS.length;const left=Math.max(8,Math.min(vp.w-8-W,r.right-W));const below=r.bottom+6+H<=vp.h-8;setDepthMenu({key:_lk,g,live:true,left,top:below?r.bottom+6:Math.max(8,r.top-6-H),w:W});}}
+            onClick={e=>{e.stopPropagation();if(depthMenu&&depthMenu.key===_lk){setDepthMenu(null);return;}const f=e.currentTarget.firstElementChild||e.currentTarget;const r=f.getBoundingClientRect();const _dm=depthMenuAt(r,vp);setDepthMenu({key:_lk,g,live:true,left:_dm.left,top:_dm.top,w:_dm.w});}}
             style={{flexShrink:0,padding:'7px 0',margin:'-7px 0',background:'none',border:'none',cursor:'pointer',position:'relative',zIndex:1}}>
             <span data-ct="live-depth-face" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),minHeight:0,height:30,width:vp.w<360?88:100,boxSizing:'border-box',padding:0,borderRadius:9,fontSize:15,fontWeight:800,letterSpacing:0,gap:4}}>{REV_DEPTHS[_llv].name}<span aria-hidden="true">{'\u25be'}</span></span>
           </button>)}
@@ -13213,7 +13221,7 @@ function AppMain(){
           if(!review.openingName&&!_dOn)return null;
           return(<div data-ct="rev-sheet-head" style={{display:'flex',alignItems:'center',justifyContent:'center',gap:10,height:_dOn?32:undefined,fontSize:'clamp(13.5px,2.5vw,14px)',color:'rgba(255,255,255,.8)',marginBottom:_rsTwo?10:(_dOn?4:6)}}>
             {review.openingName&&<div data-ct="rev-opening" style={_dOn?{flex:'0 1 auto',minWidth:0,lineHeight:'16px',maxHeight:32,overflow:'hidden',display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,overflowWrap:'anywhere'}:undefined}>📖 {_dOn?null:'Opening: '}<b style={{color:'var(--ac2)'}}>{review.openingName.name}</b></div>}
-            {_dOn&&<button data-ct="rev-depth" aria-haspopup="menu" aria-expanded={revDepthMenu?'true':'false'} onClick={(e)=>{const r=e.currentTarget.getBoundingClientRect();const W=Math.min(248,vp.w-16),H=46+44*REV_DEPTHS.length;const left=Math.max(8,Math.min(vp.w-8-W,r.right-W));const below=r.bottom+6+H<=vp.h-8;setRevDepthMenu({left,top:below?r.bottom+6:Math.max(8,r.top-6-H),w:W,z:9995,cur:_lvR});}}
+            {_dOn&&<button data-ct="rev-depth" aria-haspopup="menu" aria-expanded={revDepthMenu?'true':'false'} onClick={(e)=>{const r=e.currentTarget.getBoundingClientRect();const _dm=depthMenuAt(r,vp);setRevDepthMenu({left:_dm.left,top:_dm.top,w:_dm.w,z:9995,cur:_lvR});}}
               style={{flex:'0 0 auto',height:44,margin:'-6px 0',padding:0,background:'none',border:'none',cursor:'pointer',display:'flex',alignItems:'center',fontFamily:'inherit'}}>
               <span data-ct="rev-depth-face" style={{display:'inline-flex',alignItems:'center',gap:5,height:30,boxSizing:'border-box',padding:'0 11px',borderRadius:9,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',color:'#fff',fontSize:14,fontWeight:700,whiteSpace:'nowrap'}}>{'Review depth: '}<span data-ct="rev-depth-level" style={{color:'var(--ac2)'}}>{REV_DEPTHS[_lvR].name}</span><span aria-hidden="true">{'\u25be'}</span></span>
             </button>}
@@ -15926,7 +15934,7 @@ function AppMain(){
                     {/* the depth button: Fetch's look (btn's accent primary, so it follows whatever the primary buttons become), 30px tall inside a 44px tap box
                         (padding cancelled by an equal negative margin, the Filter button's idiom, so row 2 keeps its 30px). */}
                     <button data-ct="game-depth" data-level={_lv} aria-haspopup="menu" aria-expanded={depthMenu&&depthMenu.key===_k?'true':'false'} data-kept={_kept?'1':'0'} title={_kept?(REV_DEPTHS[_lv].name+' grades kept: '+REV_DEPTHS[_lvPick].name+' was picked, but the deeper review is held'):undefined} aria-label={'Review depth: '+REV_DEPTHS[_lv].name+(_kept?' ('+REV_DEPTHS[_lvPick].name+' was picked; the deeper grades are kept)':'')}
-                      onClick={e=>{e.stopPropagation();if(depthMenu&&depthMenu.key===_k){setDepthMenu(null);return;}const f=e.currentTarget.firstElementChild||e.currentTarget;const r=f.getBoundingClientRect();const W=Math.min(248,vp.w-16),H=46+44*REV_DEPTHS.length;const left=Math.max(8,Math.min(vp.w-8-W,r.right-W));const below=r.bottom+6+H<=vp.h-8;setDepthMenu({key:_k,g,left,top:below?r.bottom+6:Math.max(8,r.top-6-H),w:W});}}
+                      onClick={e=>{e.stopPropagation();if(depthMenu&&depthMenu.key===_k){setDepthMenu(null);return;}const f=e.currentTarget.firstElementChild||e.currentTarget;const r=f.getBoundingClientRect();const _dm=depthMenuAt(r,vp);setDepthMenu({key:_k,g,left:_dm.left,top:_dm.top,w:_dm.w});}}
                       style={{flexShrink:0,padding:'7px 0',margin:'-7px 0',background:'none',border:'none',cursor:'pointer',position:'relative',zIndex:1}}>
                       <span data-ct="game-depth-face" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),minHeight:0,height:30,width:_nar?88:100,boxSizing:'border-box',padding:0,borderRadius:9,fontSize:15,fontWeight:800,letterSpacing:0,gap:4}}>{REV_DEPTHS[_lv].name}<span aria-hidden="true">{'▾'}</span></span>
                     </button>
