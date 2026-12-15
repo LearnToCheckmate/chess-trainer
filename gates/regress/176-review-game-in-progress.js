@@ -157,7 +157,46 @@ async function blockK(){
   L.say(tapped&&w.ok&&r.plies===46&&/opponent-fixture vs Kunal2023/i.test(r.sumText)&&/In progress/.test(r.sumText)&&/\b23 moves so far/.test(r.sumText),tag+' a tap on recorded game 1 opens its review: '+r.plies+' plies graded, the summary "'+r.sumText.replace(/Checked \d{1,2}:\d\d\s?[AP]M/,'Checked <time>').slice(0,120)+'"',{tapped,ok:w.ok,plies:r.plies});   /* #555 jobs/suite-compare-reads-a-month-name-or-am-pm-as-a-difference: the time of day the summary was checked is left out of the assertion text (it shifted the 120-character cut by a letter between runs); the assertions above test the whole sumText */
   L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));await b.close();
 }
+// ── n [batch 17 RV2, jobs/a-game-in-progress-review-adds-only-the-new-moves-2026-12-14; Kunal, 13 Dec 2026: "every time another move is played
+// in the game, it has to go through the whole review. That shouldn't happen. It should be automatic."]: A GROWING REVIEW SEARCHES ONLY WHAT IT
+// DOES NOT HOLD. kunal761, game A. Read by the worker recorder (the board field of every position posted to Stockfish), not by a hook:
+//   n1 the 6-ply review opens (its positions S6 posted); n2 the fixture gains two plies and the open review grows to 8 with no waiting panel;
+//   n3 the growth posts the two new positions and re-searches at most REV_TBLK (4) of the old ones - the table group holding the first new
+//      position is searched whole from its cleared start and the last old position is searched for its best move (base: all 7 again);
+//   n4 the grades of the six earlier plies are unchanged; n5 after a reload, with the game at 10 plies, a tap on A shows NO waiting screen and
+//      re-searches at most 4 of the 9 positions already reviewed (base: the waiting screen, every position again); n6 and that review's grades and
+//      evaluations equal a review of the 10 plies from nothing in a clean browser (the answer is a function of the game, #377).
+// CT_G176_RV2=only runs this block alone (controls; never the graded run).
+const rvRead=(b)=>b.page.evaluate(()=>{const rv=window.__ctReview;return {plies:rv&&rv.plies?rv.plies.length:null,grades:rv&&rv.analysis?rv.analysis.map(a=>a&&a.cls&&a.cls.label):null,ev:rv&&rv.analysis?rv.analysis.map(a=>a&&a.evalAfter):null};});
+async function blockN(){const tag='kunal761 TC-R247n';
+  const S={hits:[],plies:6};const b=await L.launch({geo:'kunal761',name:'liverev-rv2',store:{...STORE,ct_live_review:'1'}});await b.ctx.addInitScript(recordPos);await stub(b,S);await b.open();await b.tile('Review');
+  const w0=await until(b,r=>!!r.A,20000);let tapped=false;
+  const tapA=async()=>{try{const el=b.page.locator('button,[role="button"]',{hasText:/gatefriend vs Stranger99/}).first();await el.scrollIntoViewIfNeeded();await el.click({timeout:5000});return true;}catch(e){L.note(tag+' tap A: '+String(e).replace(/\s+/g,' ').slice(0,200));return false;}};
+  if(w0.ok)tapped=await tapA();
+  const w1=await until(b,r=>r.summary&&r.plies===6,150000);await b.settle(2500);const r1=await read(b);const S6=new Set(r1.pos);const g1=await rvRead(b);
+  L.say(tapped&&w1.ok&&S6.size>=7&&!!g1.grades&&g1.grades.length===6,tag+' PRECONDITION A opens as a 6-ply review and the recorder saw its '+S6.size+' positions posted to Stockfish',{ok:w1.ok,posted:S6.size});
+  const n1=r1.pos.length;S.plies=8;let sawWait=false;const t0=Date.now();let r2=null;
+  for(;;){r2=await read(b);if(r2.analyzing)sawWait=true;if(r2.plies===8||Date.now()-t0>120000)break;await b.settle(300);}
+  await b.settle(1500);r2=await read(b);const G=new Set(r2.pos.slice(n1));const reS=[...G].filter(f=>S6.has(f)).length,newS=[...G].filter(f=>!S6.has(f)).length;const g2=await rvRead(b);
+  L.say(r2.plies===8&&!sawWait&&r2.summary,tag+' the open review grows to 8 plies with no tap and no waiting panel ('+Math.round((Date.now()-t0)/1000)+'s)',{plies:r2.plies,sawWait});
+  L.say(r2.plies===8&&newS===2&&reS<=4&&S6.size-reS>=3,tag+' the growth searches the 2 new positions and re-searches '+reS+' of the '+S6.size+' it already had (at most 4: the table group holding the first new position, from its cleared start), not the whole game ('+G.size+' posted)',{newS,reS,posted:G.size,had:S6.size});
+  L.say(!!g1.grades&&!!g2.grades&&g2.grades.length===8&&g1.grades.every((x,i)=>x===g2.grades[i]),tag+' the six earlier plies keep their grades ('+(g1.grades||[]).join(',')+' -> '+((g2.grades||[]).slice(0,6).join(','))+')',{before:g1.grades,after:g2.grades});
+  // n5: the game is now at 10; after a reload, opened again from the list
+  S.plies=10;await b.open();await b.tile('Review');let listed=false;for(let i=0;i<120&&!listed;i++){listed=/\b5 moves played/.test((await b.page.locator('button,[role="button"]',{hasText:/gatefriend vs Stranger99/}).first().innerText().catch(()=>'')));if(!listed)await b.settle(1000);}
+  const had=new Set([...S6,...G]);const r4a=await read(b);const n4=r4a.pos.length;let sawW2=false;let r4=null;
+  if(listed&&await tapA()){const t1=Date.now();for(;;){r4=await read(b);if(r4.analyzing)sawW2=true;if((r4.summary&&r4.plies===10)||Date.now()-t1>150000)break;await b.settle(250);}await b.settle(1500);r4=await read(b);}
+  const P=r4?new Set(r4.pos.slice(n4)):new Set();const re4=[...P].filter(f=>had.has(f)).length,new4=[...P].filter(f=>!had.has(f)).length;
+  L.say(listed&&!!r4&&r4.plies===10&&new4===2,tag+' PRECONDITION after a reload the list shows A at 5 moves and a tap opens its 10-ply review, the recorder seeing the 2 new positions posted ('+new4+')',{listed,plies:r4&&r4.plies,new4});
+  L.say(!!r4&&r4.plies===10&&!sawW2&&re4<=4&&had.size-re4>=5,tag+' opened again a few moves on, it shows no waiting screen and re-searches '+re4+' of the '+had.size+' positions already reviewed, not the whole game',{sawWait:sawW2,re4,had:had.size,posted:P.size});
+  const g4=await rvRead(b);L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));await b.close();
+  // n6: the same 10 plies reviewed from nothing
+  const S2={hits:[],plies:10};const b2=await L.launch({geo:'kunal761',name:'liverev-rv2-fresh',store:{...STORE,ct_live_review:'1'}});await stub(b2,S2);await b2.open();await b2.tile('Review');
+  const w5=await until(b2,r=>!!r.A,20000);let t5=false;if(w5.ok){try{const el=b2.page.locator('button,[role="button"]',{hasText:/gatefriend vs Stranger99/}).first();await el.scrollIntoViewIfNeeded();await el.click({timeout:5000});t5=true;}catch(e){}}
+  const w6=await until(b2,r=>r.summary&&r.plies===10,150000);const g6=await rvRead(b2);
+  L.say(t5&&w6.ok&&!!g4.grades&&!!g6.grades&&JSON.stringify(g4.grades)===JSON.stringify(g6.grades)&&JSON.stringify(g4.ev)===JSON.stringify(g6.ev),tag+' and its grades and evaluations are the ones a review of the 10 plies from nothing gives ('+(g4.grades||[]).join(',')+' | '+(g6.grades||[]).join(',')+')',{grown:g4,fresh:g6});
+  L.say(b2.errs.length===0,tag+' the fresh review: zero app errors',b2.errs.slice(0,3));await b2.close();}
 L.run(async()=>{
+  if(process.env.CT_G176_RV2==='only'){L.note('CT_G176_RV2=only: block n alone - a control or a probe, never the graded run');await blockN();return;}
   if(process.env.CT_G176_REC==='only'){L.note('CT_G176_REC=only: block k alone - a control or a probe, never the graded run');await blockK();return;}
   for(const geo of (process.env.CT_G176_GEO?process.env.CT_G176_GEO.split(','):['kunal761','se'])){   // CT_G176_GEO=se runs one geometry (a rerun while fixing; never the graded run)
     const tag=geo;const full=L.geoIs(geo,375,761);
@@ -241,6 +280,7 @@ L.run(async()=>{
     await b.close();
   }
   if(!process.env.CT_G176_GEO||process.env.CT_G176_GEO.split(',').includes('kunal761'))await blockK();
+  if(!process.env.CT_G176_GEO||process.env.CT_G176_GEO.split(',').includes('kunal761'))await blockN();   /* batch 17 RV2 */
   // ── m [#554, decisions/games-in-progress-get-a-deep-review-choice-2026-11-27; jobs/games-in-progress-the-quick-and-deep-review-choice-2026-12-01]:
   // every card under Games in progress carries the finished cards' depth button; picking Deep on his own game C opens its review at Deep.
   if(!process.env.CT_G176_GEO||process.env.CT_G176_GEO.split(',').includes('kunal761')){const tag='kunal761';

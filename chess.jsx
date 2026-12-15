@@ -4293,6 +4293,13 @@ const _tallyBucket=(L)=>L==='Brilliant'?'bril':(L==='Best'||L==='Great')?'great'
    graded on it: Opera ply 12, Inaccuracy with "White is clearly better.", read "Black's good move", Excellent, with that one evaluation gone.
    The cache is now taken only when every evaluation is a finite number (a checkmate position may be missing: the #371 patch fills it from the
    position), so a review with a hole is searched again and the regrade preview declines it rather than invent a grade. */
+/* batch 17 RV2 (jobs/a-game-in-progress-review-adds-only-the-new-moves-2026-12-14; Kunal, 13 Dec 2026: "every time another move is played in the
+   game, it has to go through the whole review. That shouldn't happen."): THE LONGEST SHORTER GAME WITH THE SAME MOVES WHOSE REVIEW IS CACHED WHOLE
+   at this level - a game in progress reviewed at 6 plies is the first 6 plies of the same game at 8. Its positions are the same positions, so
+   their evaluations are the same evaluations; the caller searches only what that review does not hold. Returns {M,c} (M plies) or null. */
+function revPrefixOf(all,plies,fen,lv,positions){if(!all||!plies||plies.length<2)return null;
+  for(let M=plies.length-1;M>=1;M--){const c=all[revCacheKey(evalCacheKeyOf(plies.slice(0,M),fen),lv)];if(c&&evCacheWhole(c,M,positions.slice(0,M+1)))return {M,c};}
+  return null;}
 function evCacheWhole(c,N,positions){
   if(!c||!c.evW||c.evW.length!==N+1)return false;
   for(let i=0;i<=N;i++){const v=c.evW[i];if(typeof v==='number'&&isFinite(v))continue;let mate=false;try{mate=!!(positions&&positions[i]&&getStatus(positions[i])==='checkmate');}catch(e){}if(!mate)return false;}
@@ -9682,7 +9689,11 @@ function AppMain(){
        waiting board (238 at 375x679, 320 at 375x761) for 550 to 700 ms before the review's own. The review is set as one step when it is ready;
        if it fails, the failure panel still shows (catch, below). */
     const _cachedNow=(()=>{if(_grow||_deep)return false;try{const lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0));const kb=evalCacheKey(res.plies,_st.fen);const all=evalCacheAll();
-      for(let l=REV_DEPTHS.length-1;l>=lv0;l--){const c=all[revCacheKey(kb,l)];if(c&&c.evW&&c.evW.length===res.plies.length+1)return true;}}catch(e){}return false;})();
+      for(let l=REV_DEPTHS.length-1;l>=lv0;l--){const c=all[revCacheKey(kb,l)];if(c&&c.evW&&c.evW.length===res.plies.length+1)return true;}
+      /* batch 17 RV2: the same game a few moves on (a game in progress opened again from the list) - its earlier moves are cached, and what is
+         left to search is at most two of the review's table groups (REV_TBLK positions each, the group holding the first new position searched
+         whole from its cleared start), a second or two of engine time: no waiting screen, the review comes up in one step when it is ready. */
+      const pf=revPrefixOf(all,res.plies,_st.fen,lv0,res.positions);if(pf&&(res.plies.length+1)-Math.floor(pf.M/REV_TBLK)*REV_TBLK<=2*REV_TBLK)return true;}catch(e){}return false;})();
     if(_grow||_deep||_cachedNow)analyzingRef.current=true;else{setAnaFail(null);setAnalyzing(true);setProgress(0);}
     if(_cachedNow)setAnaFail(null);else _swGo();
     await new Promise(r=>setTimeout(r,30));
@@ -9821,6 +9832,20 @@ function AppMain(){
            search it gave up on; after two failed tries the group goes to the analysis worker (one group at a time - _onAna), which follows
            the same discipline and so returns the same numbers. Only a group that fails everywhere is stored from what it got, and then the
            review is not cached (`abandoned`), so the next review of the game tries again rather than serving it for ever (#389). */
+        /* batch 17 RV2: A SHORTER REVIEW OF THE SAME GAME IS A PREFIX OF THIS ONE (revPrefixOf). Its plies 0..M-1 are taken whole - evaluation,
+           second line, best and alternative move, engine line, the slip threats and the deeper lines (position M is the shorter game's last, cached
+           without its best move, so it is searched). A table group lying wholly inside what is taken is not searched; the group holding the first
+           position searched is searched WHOLE from its cleared start, as a fresh review would search it, so every number is the one a review of the
+           whole game would give (the #377 rule: the answer is a function of the game). The mate-boundary re-searches skip the groups not searched,
+           whose stored values already carry them. _eng.prefix says how many plies were taken. */
+        const _pre=new Set();
+        if(!_deep){try{const pf=revPrefixOf(evalCacheAll(),res.plies,_st.fen,_lv,res.positions);
+          if(pf&&pf.c.bU&&pf.c.aU){const c=pf.c,M=pf.M;
+            for(let i=0;i<M;i++){evW[i]=c.evW[i];ev2W[i]=c.ev2W?c.ev2W[i]:null;bU[i]=c.bU[i];aU[i]=c.aU[i];pvU[i]=Array.isArray(c.pvU)?(c.pvU[i]||null):null;_pre.add(i);}
+            if(c.thU&&typeof c.thU==='object')for(const k of Object.keys(c.thU)){if(+k<M-1)thU[k]=c.thU[k];}
+            if(c.d2U&&typeof c.d2U==='object')for(const k of Object.keys(c.d2U)){if(+k<M)d2U[k]=c.d2U[k];}
+            _eng.prefix=M;}}catch(e){}}
+        const _skip=new Set();   /* the positions of the table groups taken whole from the shorter review */
         let done=0;
         const _okR=(r)=>!!(r&&r.ok);
         let _anaQ=Promise.resolve();
@@ -9839,10 +9864,12 @@ function AppMain(){
            (_part, kept per group under the review's cache key), and each group searched now is kept as soon as it is done. A group is read
            back only whole, so every number comes from a group searched from its own cleared table, as a fresh run would search it. */
         const _part=_eng.abandoned?{}:anaPartGet(_ck);const _hasG=(g0,g1)=>{for(let i=g0;i<=g1;i++)if(!_part[i]||!_part[i].ok)return false;return true;};
-        const _block=async(ev,lo,hi)=>{for(let g=lo;g<=hi;g+=_TBLK){if(_anaStop.on)return;const g1=Math.min(hi,g+_TBLK-1);const _was=_hasG(g,g1);const rs=_was?Array.from({length:g1-g+1},(_,j)=>_part[g+j]):await _group(ev,g,g1);if(_anaStop.on)return;/* A3-5: nothing a stopped run computed reaches the store or the progress ring */for(let i=g;i<=g1;i++){_store(i,rs[i-g]);done++;}
+        const _block=async(ev,lo,hi)=>{for(let g=lo;g<=hi;g+=_TBLK){if(_anaStop.on)return;const g1=Math.min(hi,g+_TBLK-1);
+          {let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(pf){for(let i=g;i<=g1;i++){_skip.add(i);done++;}if(_main)setAnaCur(g1);_setP(done/(N+1));continue;}}   /* batch 17 RV2: taken whole from the shorter review */
+          const _was=_hasG(g,g1);const rs=_was?Array.from({length:g1-g+1},(_,j)=>_part[g+j]):await _group(ev,g,g1);if(_anaStop.on)return;/* A3-5: nothing a stopped run computed reaches the store or the progress ring */for(let i=g;i<=g1;i++){_store(i,rs[i-g]);done++;}
           if(!_was&&!_deep&&!_grow){const _kp={};for(let i=g;i<=g1;i++)_kp[i]=rs[i-g];anaPartPut(_ck,_kp);}
           if(_main)setAnaCur(g1);_setP(done/(N+1));}};
-        if(_main){let _rz=0;for(let g=0;g<=N;g+=_TBLK){const g1=Math.min(N,g+_TBLK-1);if(_hasG(g,g1))_rz+=g1-g+1;}setAnaClock({t:Date.now(),p:_rz/(N+1)});}
+        if(_main){let _rz=0;for(let g=0;g<=N;g+=_TBLK){const g1=Math.min(N,g+_TBLK-1);let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(_hasG(g,g1)||pf)_rz+=g1-g+1;}setAnaClock({t:Date.now(),p:_rz/(N+1)});}
       if(_slots.length>=1){
         _eng.workers=_slots.length;
         const _chunk=Math.max(_TBLK,Math.ceil(Math.ceil((N+1)/_slots.length)/_TBLK)*_TBLK);
@@ -9868,7 +9895,7 @@ function AppMain(){
         const _sl2=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
         /* #549 item (30): on whichever worker is there - a pool slot, else the analysis worker - and only a finished search replaces the
            stored one (a fresh table on either gives the same answer). */
-        if(_fix.length)for(const i of _fix.slice(0,8)){
+        if(_fix.length)for(const i of _fix.slice(0,8)){if(_skip.has(i))continue;   /* batch 17 RV2: a group taken from the shorter review carries its re-search already */
           let r2=null;try{r2=(await _group(_sl2.length?((j,f)=>sfEvalOn(_sl2[0],_fen(j),MT,true,_dx)):((j,f)=>_onAna(()=>_ev1(_fen(j),MT,16,true))),i,i))[0];}catch(e){if(e&&e.ctStop)throw e;}   /* #550 A3-6: one boundary that no engine finishes keeps its first search and the other boundaries are still re-searched */
           if(_okR(r2)&&(r2.mate!=null||r2.cp!=null))_store(i,r2);
         }
