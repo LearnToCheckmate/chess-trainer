@@ -13448,7 +13448,7 @@ function AppMain(){
     _t(17000,()=>{setLearnGroup(null);_picker(0);});
     _t(26000,()=>{setOpenIdx(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');pzEnterBrowse(0,0);});
     _t(33000,()=>{_autogame(['e4','e5','Nf3','Nc6']);});
-    _t(45000,()=>{setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;galAside(_OPERA);setPgnText(_OPERA);importGame(_OPERA,{});});
+    _t(45000,()=>{setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,{});});
     _t(100000,()=>{setReviewView('moves');setPly(19);});}, h:108000},
   /* Card 5, SPD: the speed check with his own games, on his phone (docs/speed-check-2026-11-12; jobs/speed-check-regressions-2026-11-12).
      SPD-05 (no engine in Home's first seconds), SPD-06 (the games list's first rows), SPD-07 (a stored game's summary while the regrade
@@ -13606,7 +13606,7 @@ function AppMain(){
   {id:"k11",c:"practice: board edge to edge, same top edge as the demo",l:"4 · k11 · Lesson in practice (#371, #372)", n:"The same lesson, practice phase, before your first move. Board edge to edge, top edge in the same place as in the demo, the moves panel under the buttons. Play one move if you can: the board must not change size (before #372 it dropped to 320 after the first move).", r:()=>{const j=_kg;setHomeScreen(false);setMode('learn');selectOpening(j);setTimeout(()=>{setIntroCard(false);startPractice(LIB[j].line,LIB[j].name);},300);}, h:9000},
   {id:"A-06",c:"the whole hint reads in the header, no piece covered",l:"5 · A-06 · Puzzle with a hint showing (#372)", n:"The first puzzle with Hint pressed. The hint should read in full in the header row at the top, the board should be edge to edge and no piece should be covered. Before #371 it was one clipped line; #371 put a banner over rank 8, which covered the pieces the hint talks about.", r:()=>{setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);pzEnterBrowse(0,0);setTimeout(()=>{const q=PZ[0];if(q&&q.hint)setPuzMsg('💡 '+q.hint);},700);}, h:7000},
   {id:"US-R01",c:"Review: the Opera Game is being imported and analyzed (about 45 s, the card waits)",l:"6 · US-R · The Review journey: import, summary, brilliancy, checkmate, analysis board (#373 UAT)", n:"One card plays the Review screen's user stories end to end (claude/stories/USER-STORIES.md). The PGN is imported and analyzed (about 45 seconds), the summary shows accuracy, the ten counts for both sides and the Skills panel with its footer pinned (US-R03); the review opens at the first move with the board full width and the eval bar on the left (US-R04); 10.Nxb5!! shows a reason naming the sacrifice and the forcing line (US-R06); 17.Rd8# reads 1-0 in the eval label with a white bar (k12, US-R05); the round button opens the analysis board with Undo and Exit (US-R07); Exit returns to the summary (US-R09).",
-   r:()=>{setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;galAside(_OPERA);setPgnText(_OPERA);importGame(_OPERA,{});},
+   r:()=>{setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,{});},
    steps:[
     {at:52000,id:'US-R03',l:'Summary: accuracy, ten counts per side, Skills panel, footer pinned'},
     {at:58000,id:'US-R04',l:'Move screen at ply 0: board full width, eval bar on the left, nothing scrolls',fn:()=>{setReviewView('moves');setPly(0);}},
@@ -13647,7 +13647,7 @@ function AppMain(){
   {id:'PUZZLE-HINT',l:'PUZZLES - the same puzzle with the hint showing. It must read in full and cover no piece',r:()=>{setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);pzEnterBrowse(0,0);setTimeout(()=>{const q=PZ[0];if(q&&q.hint)setPuzMsg('\u{1F4A1} '+q.hint);},700);},h:6000},
   {id:'REVIEW-ENTRY',l:'REVIEW - the entry screen, before a game is imported',r:()=>{setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);},h:5000},
   {id:'REVIEW',l:'REVIEW - importing and analyzing the Opera Game (about 45 s, the walk waits)',
-   r:()=>{setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;galAside(_OPERA);setPgnText(_OPERA);importGame(_OPERA,{});},
+   r:()=>{setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,{});},
    steps:[
     {at:52000,id:'REVIEW-SUMMARY',l:'REVIEW - the summary: accuracy, the ten counts per side, the Skills panel'},
     {at:59000,id:'REVIEW-MOVES',l:'REVIEW - the move screen at the start position',fn:()=>{setReviewView('moves');setPly(0);}},
