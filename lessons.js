@@ -759,6 +759,27 @@ const ENDGAMES=[
        In practice the defender chooses its own moves (the engine) and any move that keeps the mating net is accepted; the
        line and notes below stay as the demo. Only this lesson carries it until he has judged it. flags/amber-549-two-bishops-free-defender */
     defender:"free",
+    /* LS5 (batch 17, B6; Kunal's Desk 194 B, 15 Dec 2026: "convert King and Rook Mate and Two Bishops Mate to stages"), converted IN PLACE so
+       no stored lesson index moves. The free defender stays (the lead's ruling, 2:37am EST: his 'one-first' answer is not dropped): the
+       engine still chooses the king's replies and still judges the net (freeMove). The stages keep only 'net' - the engine's own test -
+       because the box rule is useless for two bishops: measured with the app's stageBox, the book's own Be5 grows the box 25 -> 36 and Bg3
+       35 -> 38, and in four engine-against-engine games from this position (Stockfish 300 ms a move) the winning side's moves grew it 3 to 6
+       times a game. A stage closes on the board: 'corner' (stageCorner: every square the king can reach is on the edge within two squares of
+       one corner), then mate. On the book line 8.Bh4+ closes stage 1 (box a8 b8 c8). */
+    stages:[
+      { name:"Into the corner", goal:"herd the king into a corner, until every square it can reach is on the edge within two squares of one corner.",
+        rule:"Two bishops side by side make a wall the king cannot step through; your own king does the pushing. Any move that keeps the mating net is accepted.", keep:["net"], done:"corner" },
+      { name:"Mate in the corner", goal:"checkmate it there.",
+        rule:"Do not shut the last square without check: a king with no move that is not in check is stalemate, a draw.", keep:["net"], done:"mate" }
+    ],
+    fails:[
+      /* LS5 (batch 17, B6; the job's theFailureLineIsPartOfTheLesson): ONE named failure line from the lesson's own position, played as a
+         demo from the More sheet. It follows the book line to 10...Ka8 and then takes the king's last square WITHOUT check: 11.Be5 covers b8,
+         and the king on a8 is not in check and has no move - stalemate, a draw (checked with the app's own move code: getStatus). */
+      { name:"Stalemate in the corner", why:"The king is in the corner, but 11.Be5 takes its last square without check: it has no move and is not in check - stalemate, a draw. In the corner, give check (Bb7+) or leave it a square.",
+        line:["Be5","Kd7","Kd5","Kc8","Kd6","Kb7","Kc5","Kc8","Bb5","Kb7","Bg3","Kc8","Kb6","Kd8","Bh4+","Kc8","Bf6","Kb8","Ba6","Ka8","Be5"],
+        notes:["The dark bishop takes d6 and f6: a wall. (Bc4+ mates faster here; the wall is the method to learn.)", "The king backs away.", "Your king steps in front, taking c6, d6 and e6.", "The king runs for the queenside, away from your king.", "Follow it. Your king does the pushing; the bishops only fence.", "It heads for the a-file.", "Your king takes b6 and c6, keeping it boxed.", "Back it goes.", "The light bishop joins. From b5 it covers a6, c6 and d7.", "The king shuffles.", "A waiting move. The dark bishop stays on the h2-b8 diagonal, so c7 and b8 stay covered.", "It has to move again.", "Your king moves to b6, taking a7, b7 and c7.", "The king tries to slip out on the d-file.", "Check on the h4-d8 diagonal turns it back.", "Back to c8.", "The dark bishop guards d8, so the king is caught on the back rank, near the corner.", "It steps toward the corner.", "The light bishop takes b7 and c8. Only a8 is left.", "Into the corner.", "Be5?? takes b8 - but it is not check, and the king on a8 has no move left: a7 and b7 are your king's, b8 the bishop's. Stalemate: a draw. The book plays Bb7+ here, a check, and mates next move."] }
+    ],
     idea:"Two bishops and a king can force mate, but only in a corner. Work the bishops side by side to build a wall, herd the lone king to the corner, and bring your own king up to finish.",
     plans:"Keep the bishops on adjacent diagonals so they fence the enemy king toward a corner; march your king up for support; then mate with both bishops raking the corner squares.",
     line:["Be5","Kd7","Kd5","Kc8","Kd6","Kb7","Kc5","Kc8","Bb5","Kb7","Bg3","Kc8","Kb6","Kd8","Bh4+","Kc8","Bf6","Kb8","Ba6","Ka8","Bb7+","Kb8","Be5#"],

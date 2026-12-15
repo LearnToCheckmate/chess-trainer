@@ -21,6 +21,12 @@
 //             and required to be a real loosening: no mate seen, or a mate 3+ moves further) is refused with "out of the net"
 //             and the board does not move; the hint on the book line paints the book move; the run still ends in mate and
 //             banks nothing, because a refused move is not flawless.
+//   TC-LS-080 [batch 17 B6, LS5; Kunal's Desk 194 B "convert ... Two Bishops Mate to stages", the lead's ruling that the engine defender
+//             stays] (browser, the three sizes) the lesson now has stages and the engine still answers: in the same engine-defended run,
+//             the note closes stage 1 on exactly the white move after which the king's box is first in a corner by THIS gate's own flood
+//             (ownCorner84), and the run goes on to mate. TC-LS-077's replyMismatch 0 is what shows the replies are still the engine's.
+//             The two older lines this change touched: the driver's mate test reads ' is checkmate!' (the stage goal 'checkmate it there.'
+//             matched the bare word), and the 'move 1' line takes the 'Stage 1 of 2 · ' prefix off before its ' of N' test.
 //
 // CONTROLS: CT_APP trial bundles, one change each to chess.jsx; NC2 also runs its unit layer on the mutated source (CT_SRC). Baseline on
 // the shipped trial a943b81e0a47: 94 pass / 0 fail, twice.
@@ -31,6 +37,7 @@
 // CONTROL-RECORD: 603bf4c2 2026-12-01 total=100 red=3 scope=trial:b6a6b31055a2 how=#554 B3 the gate as committed at 603bf4c2, i.e. WITHOUT the driver's table (its worker on Stockfish's default 16 MB) against the head's bundle, whose analysis worker the free defender uses is sent 64 MB since e6aeb3ac: TC-LS-077 red at kunal761, se and 390 (1 king reply of 11 differs at each); with the driver given the app's table (this commit) the same bundle reads 100/0. Bisected: the 603bf4c2 gate on the head with ONLY that worker's Hash line removed (trial 2d68a6a8972f) reads 100/0, so e6aeb3ac's Hash on ensureAna's worker is the whole cause
 // CONTROL-RECORD: f36c94f8 2026-12-09 total=100 red=15 scope=trial:6c20eb607dd4 how=#555 B2, THE TREE BEFORE q1 (048f2296's chess.jsx, trial 6c20eb607dd4: q17's merged top row, the note box under the board at 48) on the q1 re-key: TC-LS-055 the board top (48, not 226.4 or 169) and the box (75, not 132.4) at kunal761, 390 and se; the fix green
 // CONTROL-RECORD: ff9e2136 2026-12-10 total=100 red=6 scope=trial:974f78e0e8b9 how=#555 B2, THE TREE BEFORE the board-always-as-big-as-it-can-be change (e96a3dde's chess.jsx, the commit before 6a0b9ce6; Lesson N of M row still above the text box at 320x568) on the se re-key: TC-LS-055 se board top (169, not 144.1) and text box (75, not 94.1) red at all three moments; the head (trial 4fa2063595df) 100/0
+// CONTROL-RECORD: 650f04d7 2026-12-14 total=103 red=3 scope=trial:1d45d879032d how=batch 17 B6 LS5 Two Bishops stages (CT_SRC the mutant's chess.jsx): stageNext returns K, so no stage ever closes - TC-LS-080 red at all three sizes (the gate's corner reached, no 'Stage 1 done' note). The fix trial 50464c459838 is 103 pass 0 fail
 'use strict';
 const L=require('../lib');
 const D=require('../drive/lesson');
@@ -52,6 +59,14 @@ function freeHelpers(){
 const sanOf=(E,g,m)=>E.toSAN(g,m,E.applyMove(g.board,m));
 const bySan=(E,g,san)=>E.getLegal(g).find(m=>E.cleanSAN(sanOf(E,g,m))===E.cleanSAN(san))||null;
 const uciOf=(E,m)=>E.FILES[m.fc]+(8-m.fr)+E.FILES[m.tc]+(8-m.tr);
+/* LS5 (batch 17, B6; Desk 194 B): THE GATE'S OWN CORNER, written here from the lesson's stage goal ("every square it can reach is on the edge
+   within two squares of one corner") and not read from chess.jsx's stageCorner: the black king's box is every square it can walk to over
+   squares no white piece attacks with the king lifted off; it is in a corner when it is non-empty and inside one corner's 3x3 block on the rim. */
+function ownBox84(E,board){const b=board.map(r=>r.slice());let k=null;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]&&b[r][c].c==='b'&&b[r][c].t==='k'){k=[r,c];b[r][c]=null;}
+  if(!k)return [];const ok=(r,c)=>!b[r][c]&&!E.isAttacked(b,r,c,'w');const seen={},res=[];const st=[k];seen[k[0]*8+k[1]]=1;if(ok(k[0],k[1]))res.push(k);
+  while(st.length){const [r,c]=st.pop();for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const nr=r+dr,nc=c+dc;if(nr<0||nr>7||nc<0||nc>7||seen[nr*8+nc])continue;seen[nr*8+nc]=1;if(ok(nr,nc)){res.push([nr,nc]);st.push([nr,nc]);}}}
+  return res;}
+const ownCorner84=(E,board)=>{const bx=ownBox84(E,board);return bx.length>0&&[[0,0],[0,7],[7,0],[7,7]].some(([cr,cc])=>bx.every(([r,c])=>(r===0||r===7||c===0||c===7)&&Math.abs(r-cr)<=2&&Math.abs(c-cc)<=2));};
 const sqs=(E,m)=>[E.FILES[m.fc]+(8-m.fr),E.FILES[m.tc]+(8-m.tr)];
 
 // ── page helpers (the same readings gate 48 takes; copied, not imported, because that file is a gate and not a library) ──
@@ -143,9 +158,12 @@ async function driveToMate(b,E,g0,startPly,opts){
       const cv=await appVerdict(b,E,H,g,c,K);if(cv.ok){mv=c;v=cv;break;}excl.add(uciOf(E,c));predictedRefused++;}
     if(!mv)return {mated:false,why:'no engine move the app would keep ('+excl.size+' excluded)',ply,replies,refused,last,predictedRefused,replyMismatch};
     last=await tapMove(b,E,g,mv);
-    if(/checkmate/.test(last))return {mated:true,ply:ply+1,replies,refused,last,predictedRefused,replyMismatch};
+    /* LS5 (batch 17, B6): the app's mate line is '🎉 <move> is checkmate!'; since Two Bishops Mate has stages its notes also carry the stage
+       goal 'Mate in the corner: checkmate it there.', which the bare word matched, so the driver stopped at move 11 and called it mate */
+    if(/ is checkmate!/.test(last))return {mated:true,ply:ply+1,replies,refused,last,predictedRefused,replyMismatch};
     if(/^✗/.test(last)){refused++;excl.add(uciOf(E,mv));if(refused>3)return {mated:false,why:'refused 4 engine moves',ply,replies,refused,last,predictedRefused,replyMismatch};continue;}
     g=E.makeMove(g,mv);ply++;K=v.M;
+    if(o.stage){if(o.stage.corner==null&&ownCorner84(E,g.board))o.stage.corner=ply;if(o.stage.done==null&&/ Stage 1 done\. Stage 2 of 2/.test(last))o.stage.done=ply;}
     const rs=(last.match(/answers (\S+?)\./)||[])[1];const rm=rs&&bySan(E,g,rs);if(!rm)return {mated:false,why:'no defender reply read from "'+last+'"',ply,replies,refused,last,predictedRefused,replyMismatch};
     if(v.reply&&uciOf(E,rm)!==v.reply)replyMismatch++;
     replies.push({ply,san:sanOf(E,g,rm)});g=E.makeMove(g,rm);ply++;
@@ -199,7 +217,10 @@ L.run(async()=>{
     const demoW=await openPractice(b);
     await pins(b,geo,'at practice move 1',demoW);
     const t0=(await D.noteText(b))||'';
-    L.say(/· move 1\b/.test(t0)&&!/ of \d/.test(t0),'TC-LS-055 '+geo+': the progress text counts moves ("move 1") and not a fixed length ("1 of 12")',t0);
+    /* LS5 (batch 17, B6): the lesson has stages, so the note opens on 'Stage 1 of 2 · Into the corner: ...' - a stage count, not a line length;
+       it is taken off before the ' of N' test (the stage text itself is TC-LS-080's, gate 156) */
+    const t0p=t0.replace(/Stage \d+ of \d+ · /,'');
+    L.say(/· move 1\b/.test(t0p)&&!/ of \d/.test(t0p),'TC-LS-055 '+geo+': the progress text counts moves ("move 1") and not a fixed length ("1 of 12")',t0);
     L.say(!(await b.page.$('[data-ct="lesson-progress"]')),'TC-LS-055 '+geo+': the line-length progress strip is not drawn in this lesson');
     const ok=await sfInit(b);L.say(ok,'TC-LS-055 '+geo+' PRECONDITION the gate\'s own engine is up in the page');
     let g=E.fromFEN('8/8/4k3/8/3BK3/8/4B3/8 w - - 0 1');const p0=await position(b);
@@ -210,12 +231,13 @@ L.run(async()=>{
     if(!rm){await b.close();continue;}
     const replies=[{ply:1,san:sanOf(E,g,rm)}];g=E.makeMove(g,rm);
     await pins(b,geo,'after the first exchange',demoW);
-    const R=await driveToMate(b,E,g,2,{H:X.H,K:v1.M});replies.push(...R.replies);
+    const STG={corner:null,done:null};const R=await driveToMate(b,E,g,2,{H:X.H,K:v1.M,stage:STG});replies.push(...R.replies);
     L.note('    TC-LS-055 '+geo+': the driver set aside '+R.predictedRefused+' engine choice(s) the app would have refused; the app refused '+R.refused+'; its replies differed from the predicted ones '+R.replyMismatch+' time(s) (0 means the driver and the app searched alike)');
     L.note('APP_HASH '+geo+': the driver searches with a '+APP_HASH+' MB table; the page\'s workers were sent Hash '+((await hashSeen(b)).join(', ')||'nothing')+' (the gate\'s own worker is one of them)');
     L.say(R.replyMismatch===0&&R.replies.length>0,'TC-LS-077 '+geo+': the driver predicts the app exactly - every king reply the app played ('+R.replies.length+') is the one the driver\'s copy of the app\'s search returned ('+R.replyMismatch+' differ), so no move it plays can be refused by a search it did not foresee',{mismatch:R.replyMismatch,setAside:R.predictedRefused});
     const diff=replies.filter(x=>E.cleanSAN(x.san)!==E.cleanSAN(BOOK[x.ply]||''));
     L.say(diff.length>=1,'TC-LS-055 '+geo+': the defender\'s replies are its own - '+diff.length+' of '+replies.length+' differ from the script\'s move at that ply',replies.map(x=>x.ply+':'+x.san).join(' '));
+    L.say(R.mated&&STG.corner!=null&&STG.done===STG.corner,'TC-LS-080 '+geo+': in the engine-defended run the note closes stage 1 ("Stage 1 done. Stage 2 of 2") on exactly the white move after which the king\'s box is first in a corner by the gate\'s own flood (ply '+STG.done+'; gate\'s corner at ply '+STG.corner+'), and the run goes on to mate',STG);
     L.say(R.mated&&R.refused===0,'TC-LS-055 '+geo+': a game that left the book on move 1 still ends in checkmate, with no engine move refused ('+(R.mated?'mate at ply '+R.ply:R.why)+')',R.last);
     L.say(/Flawless/.test(R.last||'')&&(await learnDays(b))===1,'TC-LS-055 '+geo+': the flawless run banks the day whatever its length (ct_learnprog: '+(await learnDays(b))+' day)',R.last);
     await pins(b,geo,'at the mate',demoW);
