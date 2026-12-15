@@ -44,6 +44,8 @@ const q=(sel)=>`(()=>{${vis}return [...document.querySelectorAll('${sel}')].some
 // checked were the same object)
 const txt=(re)=>`(()=>{const r=document.getElementById('root');if(!r)return false;const c=document.querySelector('[data-ct="rec-cap"]');const all=r.innerText||'';const cap=c&&r.contains(c)?(c.innerText||''):'';return ${re}.test(cap?all.split(cap).join(' '):all);})()`;
 // THE CARDS: id, the label's number, its hold, and per step the words its caption must carry and the reading of its screen.
+/* QA39 (batch 17, B6): DRL-2, PLY-5 and RVW-7 - the steps that asked him to turn the phone - moved to card 17 SDW (gate 374), so their rows
+   left this list and each card's h is its new length (DRL 56 s, PLY 45 s, RVW 91 s). */
 const CARDS=[
  {id:'LSN',n:2,h:66000,steps:[
   {id:'LSN-1',w:/footer icons are one size/,chk:q('[data-ct="lesson-footer"]')},
@@ -55,9 +57,8 @@ const CARDS=[
   {id:'LSN-7',w:/Airplane mode ON now: the offline words/,chk:q('[data-ct="lesson-footer"]')},
   {id:'LSN-8',w:/Airplane mode off again\. End of card/,end:true},
  ]},
- {id:'DRL',n:3,h:66000,steps:[
+ {id:'DRL',n:3,h:56000,steps:[
   {id:'DRL-1',w:/A puzzle with its hint: the hint reads whole/,chk:txt('/\\u{1F4A1}/u')},
-  {id:'DRL-2',w:/sideways now: Prev and Next puzzle are clear of the tab bar/,chk:q('[data-ct="pz-top"]')},
   {id:'DRL-3',w:/Practice your mistakes: the hint names this position's idea/,chk:`(()=>{const t=document.querySelector('[data-ct="pz-top"]');return !!document.querySelector('[data-ct="drill-counter"]')&&!!t&&/\\b\\d+ of 3\\b/.test(t.innerText||'');})()`},
   {id:'DRL-4',w:/Show move: the advantage bar reads before and after/,chk:q('[data-ct="drill-counter"]')},
   {id:'DRL-5',w:/Next: Prev and Next sit clear of the tab bar/,chk:`(()=>{const t=document.querySelector('[data-ct="pz-top"]');return !!t&&/\\b2 of 3\\b/.test(t.innerText||'');})()`},
@@ -66,22 +67,20 @@ const CARDS=[
   {id:'DRL-8',w:/Show move: the explanation, and more shows all of it/,chk:q('[data-ct="drill-counter"]')},
   {id:'DRL-9',w:/^End of card$/,end:true},
  ]},
- {id:'PLY',n:4,h:58000,steps:[
+ {id:'PLY',n:4,h:45000,steps:[
   {id:'PLY-1',w:/Look and feel: Playful and Classic each show their own icons/,chk:q('[data-ct="look"]')},
   {id:'PLY-2',w:/A game four moves in: the board sits between the two player bars/,chk:q('[data-ct="play-toolbar"],[data-ct="play-ctlrow"]')},
   {id:'PLY-3',w:/A game from a set-up position: 3\. Bc4 Nf6, numbered from move 3/,chk:q('[data-ct="play-toolbar"],[data-ct="play-ctlrow"]')},
   {id:'PLY-4',w:/Analyze it: the review strip reads 3\. Bc4 Nf6, not 1\./,chk:`(()=>[...document.querySelectorAll('[data-ct="strip-row"]')].some(e=>/\\b3\\.\\s*Bc4\\b/.test(e.innerText||'')))()`},
-  {id:'PLY-5',w:/The menu: turn the phone sideways, tap outside the sheet/,chk:q('[data-ct="menu-sheet"]')},
   {id:'PLY-6',w:/^End of card$/,end:true},
  ]},
- {id:'RVW',n:5,h:100000,steps:[
+ {id:'RVW',n:5,h:91000,steps:[
   {id:'RVW-1',w:/While it analyses: the waiting line says what it waits for/,chk:txt('/analy[sz]|engine|Loading/i')},
   {id:'RVW-2',w:/Summary: White and Black over their numbers; Best, Excellent and Good/,chk:q('[data-ct="rev-summary"]')},
   {id:'RVW-3',w:/Move 7: the grade sheet, opened by the why chip, says what the moves do/ /* #555 B2: re-pinned with the caption (was 'the sentence under the board says what the moves do') */,chk:`(()=>{const e=document.querySelector('[data-ct="rev-why-txt"]');return !!e&&(e.innerText||'').trim().length>8;})()`},
   {id:'RVW-4',w:/Next tapped: one move on, never the star/,chk:q('[data-ct="rev-why-txt"]')},
   {id:'RVW-5',w:/The engine line on: its moves come in/,chk:q('[data-ct="rev-engline"]')},
   {id:'RVW-6',w:/Engine line off, the analysis board, then Exit: the engine line stays off/,chk:`(()=>{${vis}return ![...document.querySelectorAll('[data-ct="rev-engline"]')].some(vis)&&![...document.querySelectorAll('button')].some(b=>(b.innerText||'').trim()==='\\u2715 Exit analysis');})()`,mode:'last'},
-  {id:'RVW-7',w:/sideways now: the sentence under the board shows both lines whole\. Upright it is in the grade sheet, behind the why chip/,chk:q('[data-ct="rev-why-txt"]')},
   {id:'RVW-8',w:/^End of card$/,end:true},
  ]},
  {id:'LST',n:6,h:60000,steps:[

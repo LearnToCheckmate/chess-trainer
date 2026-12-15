@@ -1,0 +1,89 @@
+'use strict';
+// THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; the card reviews the Opera Game and nothing here reads an engine number.
+// gates/regress/374-gallery-one-sideways-card.js - QA39, ONE GALLERY CARD TURNS THE PHONE: EVERY SIDEWAYS CHECK, THEN THE SAME SCREENS UPRIGHT.
+//
+// WHY [batch 17 QA39, seat B6; jobs/one-sideways-card-all-sideways-checks-then-all-upright-2026-12-15], his words 10:50am EST Tue 15 Dec 2026: "just
+// record all of them in landscape once, and then I can flip the phone to portrait, and then you can run all of those again. I don't want to keep
+// flipping the phone back and forth." Card 17 SDW asks once for sideways, plays the five checks that were sideways in cards 3, 4, 5, 10 and 11
+// (RVW-7 the Review sentence, RVX-9 the Review row, DRL-2 the puzzle's Prev and Next, BRD-8 the drill board, PLY-5 the menu), asks once for
+// upright and plays the same five upright. Those five steps left their cards.
+//
+// WHAT IT READS:
+//   TC-QA39-a (node, chess.jsx or CT_SRC) the gallery list SC, read as text: the card SDW exists with its thirteen steps in this order, the
+//             sideways instruction once (SDW-1) and the upright instruction once (SDW-7), five checks between each; and NO OTHER CARD - no
+//             step caption and no card note outside SDW - says sideways, upright, landscape, portrait or "turn the phone". PRESENCE FIRST: the
+//             list is read (at least sixteen other cards) before the absence is asserted.
+//   TC-QA39-b (browser) Play all with ct_walkfrom '16' and ct_walkn '1' (chess.jsx _runAll's walk segment seam: card 17 alone), at kunal761
+//             (upright) and w761h375 (sideways - what he holds for SDW-1..6): every step's caption shows in order with its words, and the
+//             screen it names is on show under it (the Review move screen, the grade sheet's sentence, the puzzle's top row, the drill's row of
+//             types, the menu sheet). The harness cannot turn a phone: each geometry checks that every step REACHES its screen.
+//   TC-QA39-c the walk reaches RECORDING COMPLETE with the one card, and zero app errors.
+// The drills are seeded as gate 362 seeds them (three legal cards a type), so Practice your mistakes has a card to show.
+const L=require('../lib');const fs=require('fs');const path=require('path');
+const ROOT=path.join(__dirname,'..','..');
+const vis=`const vis=(e)=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&getComputedStyle(e).visibility!=='hidden';};`;
+const q=(sel)=>`(()=>{${vis}return [...document.querySelectorAll('${sel}')].some(vis);})()`;
+const board=`(()=>[...document.querySelectorAll('div')].some(d=>/repeat\\(8,/.test(d.style.gridTemplateColumns||'')&&d.getBoundingClientRect().width>100))()`;
+const and=(...a)=>`(${a.join('&&')})`;
+const txt=(re)=>`(()=>{const r=document.getElementById('root');if(!r)return false;const c=document.querySelector('[data-ct="rec-cap"]');const all=r.innerText||'';const cap=c&&r.contains(c)?(c.innerText||''):'';return ${re}.test(cap?all.split(cap).join(' '):all);})()`;
+const revMoves=and(board,q('[data-ct="strip-row"]'));
+const STEPS=[
+ {id:'SDW-1',w:/^Turn the phone sideways now, and keep it sideways until the card asks you to turn it back/,chk:txt('/analy[sz]|engine|Loading/i')},
+ {id:'SDW-2',w:/^Sideways, move 7 in Review: the sentence under the board shows both lines whole \(was RVW-7\)$/,chk:revMoves},
+ {id:'SDW-3',w:/^Sideways, Review: the row steps one move back and on; Auto-play is in the \.\.\. sheet \(was RVX-9\)$/,chk:revMoves},
+ {id:'SDW-4',w:/^Sideways, a puzzle: Prev and Next puzzle are clear of the bottom \(was DRL-2\)$/,chk:q('[data-ct="pz-top"]')},
+ {id:'SDW-5',w:/^Sideways, Practice your mistakes: the board as big as it can be, no tab bar \(was BRD-8\)$/,chk:and(board,q('[data-ct="pz-types"],[data-ct="drill-next"]'))},
+ {id:'SDW-6',w:/^Sideways, the menu: tap outside the sheet, it closes \(was PLY-5\)$/,chk:q('[data-ct="menu-sheet"]')},
+ {id:'SDW-7',w:/^Now turn the phone upright, and keep it upright to the end of the card$/,chk:revMoves},
+ {id:'SDW-8',w:/^Upright, move 7 in Review: the sentence is in the grade sheet, opened by the why chip$/,chk:q('[data-ct="rev-why-txt"]')},
+ {id:'SDW-9',w:/^Upright, Review: the row steps one move back and on$/,chk:revMoves},
+ {id:'SDW-10',w:/^Upright, a puzzle: Prev and Next puzzle are clear of the tab bar$/,chk:q('[data-ct="pz-top"]')},
+ {id:'SDW-11',w:/^Upright, Practice your mistakes: the board at the one height, full width$/,chk:and(board,q('[data-ct="pz-types"],[data-ct="drill-next"]'))},
+ {id:'SDW-12',w:/^Upright, the menu: tap outside the sheet, it closes$/,chk:q('[data-ct="menu-sheet"]')},
+ {id:'SDW-13',w:/^End of card$/},
+];
+// the gallery list as text: from 'const SC=[' to its closing '        ];'
+function readSC(){const s=fs.readFileSync(process.env.CT_SRC||path.join(ROOT,'chess.jsx'),'utf8');const a=s.indexOf('        const SC=[');if(a<0)return null;const z=s.indexOf('\n        ];',a);if(z<0)return null;
+  const t=s.slice(a,z);const cards=[];const re=/\n  \{id:"([A-Z]+)",c:"((?:[^"\\]|\\.)*)",l:"((?:[^"\\]|\\.)*)", n:"((?:[^"\\]|\\.)*)"/g;let m;const starts=[];
+  while((m=re.exec(t)))starts.push({id:m[1],c:m[2],l:m[3],n:m[4],at:m.index});
+  for(let i=0;i<starts.length;i++){const body=t.slice(starts[i].at,i+1<starts.length?starts[i+1].at:t.length);const steps=[];const sr=/\{at:(\d+),id:'([A-Z]+-\d+)',l:'((?:[^'\\]|\\.)*)'/g;let k;while((k=sr.exec(body)))steps.push({at:+k[1],id:k[2],l:k[3]});cards.push(Object.assign({},starts[i],{steps}));}
+  return cards;}
+const TURN=/sideways|upright|landscape|portrait|turn the phone/i;
+// gate 362's drill seed: black king e8, a white queen on rank 2, the answer is the queen up its file
+const SEED=['a','b','c'].map((f,i)=>{const fi='abcdefgh'.indexOf(f);const r2=(fi>0?String(fi):'')+'Q'+(7-fi>0?String(7-fi):'');return {fen:'4k3/8/8/8/8/8/'+r2+'/4K3 w - - 0 1',uci:f+'2'+f+'7'};});
+const rows=(label)=>SEED.map((s,i)=>({fen:s.fen,uci:s.uci,label,played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the king (card '+(i+1)+')',hint:'look up the file (card '+(i+1)+')',wc:label==='Blunder'?{g:'Blunder',drop:25}:undefined}));
+const STORE={ct_pool:'3',ct_walkfrom:'16',ct_walkn:'1',ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0'};
+const CAP=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rec-cap"]');if(!e)return null;const d=e.querySelectorAll(':scope > div');
+  const head=d.length>=2?(d[d.length-2].innerText||''):'';const body=d.length>=1?(d[d.length-1].innerText||''):'';return {head:head.replace(/\s+/g,' ').trim(),body:body.replace(/\s+/g,' ').trim()};});
+L.run(async()=>{
+  // ── TC-QA39-a ──
+  const SC=readSC();const others=(SC||[]).filter(c=>c.id!=='SDW');const sdw=(SC||[]).find(c=>c.id==='SDW');
+  L.say(!!SC&&others.length>=16,'TC-QA39-a PRECONDITION the gallery list is read: '+(SC?SC.length:0)+' cards ('+(SC||[]).map(c=>c.id).join(' ')+')');
+  L.say(!!sdw&&JSON.stringify(sdw.steps.map(s=>s.id))===JSON.stringify(STEPS.map(s=>s.id))&&sdw.steps.filter(s=>/turn the phone sideways/i.test(s.l)).map(s=>s.id).join()==='SDW-1'&&sdw.steps.filter(s=>/turn the phone upright/i.test(s.l)).map(s=>s.id).join()==='SDW-7'&&sdw.steps.slice(1,6).every(s=>/^Sideways, /.test(s.l))&&sdw.steps.slice(7,12).every(s=>/^Upright, /.test(s.l)),
+    'TC-QA39-a card SDW has its thirteen steps in order: the sideways instruction once (SDW-1), five sideways checks, the upright instruction once (SDW-7), the same five upright, the end',sdw&&sdw.steps.map(s=>s.id+': '+s.l.slice(0,50)));
+  const turns=[];for(const c of others){if(TURN.test(c.n)||TURN.test(c.l)||TURN.test(c.c))turns.push(c.id+' (its title or note)');for(const s of c.steps)if(TURN.test(s.l))turns.push(s.id+': '+s.l.slice(0,70));}
+  L.say(!!SC&&others.length>=16&&turns.length===0,'TC-QA39-a no other card asks him to turn the phone: no caption and no card note outside SDW says sideways, upright, landscape, portrait or "turn the phone" ('+turns.length+' found)',turns);
+  // ── TC-QA39-b/c ──
+  for(const geo of ['kunal761','w761h375']){const T=geo+': ';
+    const b=await L.launch(L.geoOpts({geo,name:'g374-'+geo,store:STORE}));await b.open();
+    await b.home();let opened=false;try{const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:8000});await gb.click();await b.settle(500);opened=true;}catch(e){}
+    const pab=b.page.locator('button',{hasText:/^Play( all \d+)? \(screen-record this\)$/});const pabN=opened?await pab.count():0;
+    if(!L.say(pabN>0,T+'TC-QA39-b PRECONDITION the gallery offers Play ('+pabN+')')){await b.close();continue;}
+    await pab.first().click();const t0=Date.now();const seen=[];const res={};let done=false;
+    while(Date.now()-t0<240000){const c=await CAP(b).catch(()=>null);
+      if(c&&/RECORDING COMPLETE/i.test(c.body)){done=true;break;}
+      if(c){const m=/\u00b7\s([A-Z]{3}-\d+)\s\u00b7/.exec(' '+c.head+' ');const sid=m?m[1]:null;
+        if(sid&&(!seen.length||seen[seen.length-1].id!==sid))seen.push({id:sid,words:c.body,at:Date.now()-t0});
+        const st=sid&&STEPS.find(s=>s.id===sid);
+        if(st&&st.chk){const v=await b.page.evaluate(st.chk).catch(()=>false);const r=res[sid]||(res[sid]={any:false,n:0});r.n++;if(v)r.any=true;}}
+      await b.settle(250);}
+    const ids=seen.map(s=>s.id);
+    L.say(JSON.stringify(ids)===JSON.stringify(STEPS.map(s=>s.id)),T+'TC-QA39-b every step\'s caption showed, in order, and no other card\'s ('+ids.join(',')+')');
+    for(const st of STEPS){const s=seen.find(x=>x.id===st.id);
+      L.say(!!s&&st.w.test(s.words),T+'TC-QA39-b '+st.id+' is captioned with the words that name its check',{want:String(st.w),got:s?s.words:null});
+      if(st.chk){const r=res[st.id];L.say(!!r&&r.any,T+'TC-QA39-b '+st.id+' plays over the screen its caption names ('+(r?r.n:0)+' samples)',{r});}}
+    L.say(done,T+'TC-QA39-c Play reaches RECORDING COMPLETE ('+Math.round((Date.now()-t0)/1000)+' s)');
+    L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,T+'TC-QA39-c zero app errors across the card',b.errs.slice(0,3));
+    await b.close();}
+  L.done();
+},'374-gallery-one-sideways-card');
