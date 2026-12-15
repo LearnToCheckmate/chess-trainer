@@ -39,6 +39,7 @@
 // SELECTOR-OPENED: rev-grade-sheet reading=presence B6 batch 17: the precondition (R.gradeSheet) needs the sheet up at ply 1; TC-R540b's band-hit line only runs with it
 // SELECTOR-OPENED: rev-why-graph reading=presence B6 batch 17: TC-R540a needs the graph button read through this hook in its row or box, 44 by 44 and hit-tested; the final !fin.btn read sits behind that presence
 // SELECTOR-OPENED: rev-why-graph-plot reading=presence B6 batch 17: TC-R540c counts hit-test points on a graph under this hook (or eval-graph); on absence the painted graph scores 0 and the line is red
+// CONTROL-RECORD: 279bbe90 2026-12-15 total=20 red=6 scope=trial:c982774f4358 how=QA17 (batch 17, B6), a fresh control on the gate as it stands (its records were partial or cited lines since changed): 279bbe90's chess.jsx with the pairs break gates/pairs/breaks/299-the-button-never-shows.diff applied - TC-R540a, c and e red at kunal761 and se; the real tree 20/0 (trial d837557114f2)
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G299_GEOS||'kunal761,se').split(',').filter(Boolean);
 const PLY=19;
