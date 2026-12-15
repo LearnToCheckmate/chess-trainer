@@ -10946,6 +10946,10 @@ function AppMain(){
     const clr=()=>{UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
     const F=freeRef.current,line=learnLineRef.current,K=Math.min(F.stage||0,op.stages.length-1),st=op.stages[K];
     let v=null;if(!sv.mate){v=stageVerdict(st,g,ng);
+      /* batch 17 LS5, his Desk 195 B (1:51am EST Tue 15 Dec 2026): a move that lets the box grow by AT MOST 2 squares, while the queen still holds the
+         king (it is on the board and safe - freeSyncVerdict passed), is ACCEPTED with a note saying so; a bigger growth is refused as before, with
+         the way out. 2.Qe6 after 1.Qe4 Kc5 (12 -> 14) is accepted, 2.Qe2 (12 -> 20) refused. */
+      if(!v.ok&&v.why==='box'&&v.to>v.from&&v.to-v.from<=2&&ng.board.some(row=>row.some(p=>p&&p.t==='q'&&p.c===op.side))){const _af=stageBox(ng.board,ng.turn);v={ok:true,done:!!(st&&st.done==='edge'&&stageEdge(_af)),size:v.to,edge:stageEdge(_af),relaxed:false,grew:v.to-v.from};}
       if(!v.ok){learnRepRef.current.miss=true;
         /* theFailureLineIsPartOfTheLesson: the refusal shows the king's way out ON THE BOARD - the refused move, the king's step (stageEscape,
            a legal move the app's own move code made), then the board goes back - so the learner sees the box open rather than reads it. */
@@ -10977,7 +10981,8 @@ function AppMain(){
       const seen=new Set(hist2.filter(x=>x.turn===op.side).map(x=>stageKey(x.board)));
       let hint=null;if(off2){try{hint=_mvUci(stageHint(op.stages[K2],ng2,seen));}catch(e){hint=null;}}
       const _fn=off2?'':String((learnNotesRef.current||[])[iBook]||'').trim();
-      const tail=(K2!==K)?(' Stage '+(K+1)+' done. '+stageIntro(op.stages,K2)):(v.relaxed?(' No move here could keep to the stage rule, so any safe move was allowed; the box is '+v.size+' square'+(v.size===1?'':'s')+'.'):(_fn?(' '+_fn):(' Its box: '+v.size+' square'+(v.size===1?'':'s')+'.')));
+      const _grow=(v&&v.grew)?(' This lets the box grow by '+v.grew+'. It still wins, but the method keeps it from growing.'):'';   /* batch 17 LS5 (his Desk 195 B) */
+      const tail=_grow+((K2!==K)?(' Stage '+(K+1)+' done. '+stageIntro(op.stages,K2)):(v.relaxed?(' No move here could keep to the stage rule, so any safe move was allowed; the box is '+v.size+' square'+(v.size===1?'':'s')+'.'):(_fn?(' '+_fn):(' Its box: '+v.size+' square'+(v.size===1?'':'s')+'.'))));
       freeSet({hist:hist2,hint,off:off2,busy:false,last:rm,stage:K2});setOpenMsg('\u2713 '+san+': the king answers '+rsan+'.'+tail+_repTail);repaint();
     },STAGE_MS);
   };
