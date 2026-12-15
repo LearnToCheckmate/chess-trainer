@@ -189,7 +189,22 @@ async function blockI(){
     L.say(ok&&up&&m.small.length===0,tag+' no text under 12px but the board letters ('+m.coords+' excluded): '+(m.small.length?m.small.length+' under: '+m.small.join('; '):'none'),m.small);
     L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));await b.close();}
 }
+/* (j) TC-R220j [batch 17 B4, LY3; jobs/formatting-audit-p2-p3-2026-11-12, FMT-B-06 'Review games list': the site picker 40 and the username box
+   38 tall beside the 44 Fetch]: at kunal761 and 320x568, on the Review list, the import row's site picker, username box and Fetch are each at least
+   44 tall (their own boxes - a select and an input take the tap over their whole box) and share one top, so the row is one 44 line.
+   CT_G144_ONLY=j runs this block alone. */
+async function blockJ(){
+  for(const geo of ['kunal761','se']){const b=await L.launch({geo,name:'imp144-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;try{await R.toList(b);await b.settle(800);}catch(e){ok=false;}
+    const m=ok?await b.page.evaluate(()=>{const q=(s)=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return r.width>0?{t:Math.round(r.top*10)/10,h:Math.round(r.height*10)/10,w:Math.round(r.width)}:null;};
+      return {sel:q('select[aria-label="Choose site"]'),inp:q('input[placeholder$="username"]'),fx:q('[data-ct="import-fetch"]')};}):null;
+    const all=m&&m.sel&&m.inp&&m.fx;
+    L.say(!!all,'TC-R220j '+geo+' DENOMINATOR the Review list shows its import row: the site picker, the username box and Fetch',m);
+    L.say(!!all&&m.sel.h>=43.5&&m.inp.h>=43.5&&m.fx.h>=43.5,'TC-R220j '+geo+' each is at least 44 tall (picker '+(m&&m.sel&&m.sel.h)+', username box '+(m&&m.inp&&m.inp.h)+', Fetch '+(m&&m.fx&&m.fx.h)+')',m);
+    L.say(!!all&&Math.abs(m.sel.t-m.fx.t)<0.6&&Math.abs(m.inp.t-m.fx.t)<0.6,'TC-R220j '+geo+' and the three share one top, one 44 row ('+(all?[m.sel.t,m.inp.t,m.fx.t].join(', '):'-')+')',m);
+    L.say(b.errs.length===0,'TC-R220j '+geo+' zero app errors',b.errs.slice(0,3));await b.close();}
+}
 L.run(async()=>{
+  if(process.env.CT_G144_ONLY==='j'){L.note('CT_G144_ONLY=j: block (j) alone - a control or a probe, never the suite');await blockJ();return;}
   if(process.env.CT_G144_ONLY==='i'){L.note('CT_G144_ONLY=i: block (i) alone - a control or a probe, never the suite');await blockI();return;}
   if(process.env.CT_G144_ONLY==='h'){L.note('CT_G144_ONLY=h: block (h) alone - a control or a probe, never the suite');await blockH();return;}
   L.say(THEMES.length>=12&&SKINS.indexOf('classic')>=0&&SKINS.indexOf('playful')>=0&&SKINS.indexOf('medieval')>=0,'TC-R220 PRECONDITION the bundle names '+THEMES.length+' colour themes ('+THEMES.join(', ')+') and the skins '+SKINS.join(', '),{THEMES,SKINS,PAL});
@@ -283,6 +298,7 @@ L.run(async()=>{
    L.say(b.errs.length===0,'TC-R220g '+geo+' zero app errors',b.errs.slice(0,3));await b.close();}
   await blockH();
   await blockI();
+  await blockJ();
 },'144-readable-everywhere');
 // SELECTOR-OPENED: eval-graph-dot reading=precondition round 2: PRECONDITION dots at least 3
 // SELECTOR-OPENED: eval-graph-hit reading=precondition round 2: read inside the dots the precondition requires
