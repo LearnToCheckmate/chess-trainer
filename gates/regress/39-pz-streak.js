@@ -493,7 +493,12 @@ L.run(async()=>{
         const bw=()=>{const g=[...document.querySelectorAll('div')].filter(d=>(d.getAttribute('style')||'').indexOf('repeat(8')>=0&&d.getBoundingClientRect().width>0).sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];return g?+g.getBoundingClientRect().width.toFixed(2):null;};
         const mo=new MutationObserver(ms=>{const t=performance.now()-T0;for(const m of ms){const e=m.target.nodeType===1?m.target:m.target.parentElement;if(e&&e.closest&&e.closest('[data-ct="pz-top"],[data-ct="pz-bottom"]'))window.__njMut.push(t);else if(e&&(e.getAttribute&&(e.getAttribute('style')||'').indexOf('repeat(8')>=0))window.__njMut.push(t);}});
         mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style']});
-        const loop=()=>{const t=performance.now()-T0;const w=bw();if(w!=null)window.__nj.push([Math.round(t),w,!!document.querySelector('[data-ct="pz-count-row"]')]);if(t<3000)requestAnimationFrame(loop);};requestAnimationFrame(loop);});
+        /* QA12 (batch 17, B6; jobs/an-assertion-keyed-to-a-selector-its-own-build-adds-cannot-control-2026-09-29): "NO count row under the buttons"
+           read the hook ONLY (pz-count-row) and no line here asserts that hook present, so a build that renamed it and drew the row passed. The row
+           is now also found by its WORDS: a visible "Puzzle N of M" whose top is below the board's top is the count drawn under the board. */
+        const cBelow=()=>{const g=[...document.querySelectorAll('div')].filter(d=>(d.getAttribute('style')||'').indexOf('repeat(8')>=0&&d.getBoundingClientRect().width>0).sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return false;const bt=g.getBoundingClientRect().top;
+          return [...document.querySelectorAll('span,div')].some(e=>e.childElementCount===0&&/^Puzzle \d+ of \d+$/.test((e.textContent||'').trim())&&(r=>r.width>0&&r.height>0&&r.top>bt)(e.getBoundingClientRect()));};
+        const loop=()=>{const t=performance.now()-T0;const w=bw();if(w!=null)window.__nj.push([Math.round(t),w,!!document.querySelector('[data-ct="pz-count-row"]')||cBelow()]);if(t<3000)requestAnimationFrame(loop);};requestAnimationFrame(loop);});
       await Z.tapBtn(b,/^(Start training|Train next puzzle)$/,0);await b.page.waitForTimeout(3400);
       r=await b.page.evaluate(()=>{const f=window.__nj||[];const i0=f.findIndex(x=>x[1]>=150);const fs=i0<0?[]:f.filter(x=>x[0]>=f[i0][0]&&x[0]<=f[i0][0]+1000);
         const tEnd=fs.length?fs[fs.length-1][0]:0;const late=(window.__njMut||[]).filter(t=>t>tEnd-500&&t<=tEnd).length;
