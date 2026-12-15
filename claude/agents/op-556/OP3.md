@@ -1,6 +1,6 @@
 # OP3 - R43, the check-out row's typed std block (jobs/r43-std-block-missing-on-most-runledger-check-out-rows-2026-11-14)
 
-Batch 17, seat B2 (runId build__1797281316505), 15 Dec 2026, 04:53Z-05:00Z (while gate runs for SP1 went on). For the lead to apply;
+Batch 17, seat B2 (runId build__1797281316505), 15 Dec 2026, 04:52Z-04:53Z (commit f625c3da), while the SP1 gate runs went on. For the lead to apply;
 nothing was written to the tracker.
 
 ## Measured (runledger rows finished since 14 Nov, read 15 Dec ~04:55Z: 130 check-out rows; `node gates/audit/assert-runledger-std.js <export>`)
