@@ -27,6 +27,7 @@
 // CONTROL-RECORD: d8c5414e 2026-11-25 total=30 red=3 scope=env:CT_G148_ONLY=o,trial:90de22a0bf7f how=#553 B2, the pair's always-LONG break (caption-never-falls-back: the long words painted whether or not they fit): red 3 at se x1.25 (201.3 px of words cut in a 162 px box), green at 1x where they fit
 // CONTROL-RECORD: 13566488 2026-12-09 total=78 red=1 scope=trial:00bbd4aee66e how=#555 B2, the TXT-23 re-key for AUD-H06, THE TREE BEFORE (c82411db's chess.jsx): Home's look chip reads Colors & pieces - the rendered TC-R224l TXT-23 line red; the static TXT-23 line stays green (it holds the old wordings gone, and 'Look and feel' was already the sheet's title)
 // CONTROL-RECORD: b5101a8a 2026-12-11 total=78 red=1 scope=trial:778dce343df8 how=#555 B2x, the drill type chip's label put back to 'Defence' with the key exemption in place - TC-R224n red, its only finding 'Defence' (the label value; the exempt keys read _k and ""), every other line green; the fixed tree (trial 5720f2465493) 78/0, and the #555 suite bundle c8766586b794 1 red with Defence, Practise and analysed
+// CONTROL-RECORD: dc3660d8 2026-12-14 total=78 red=1 scope=trial:88c7123f3662 how=batch 17 B4 DR1: the tree before (af82c733's chess.jsx, the type key still 'defence') with #555 B2x's exemption removed from this gate - TC-R224n TXT-36 red ('defence' at MISTAKE_TYPE_CAP, MISTAKE_TYPES and MISTAKE_TYPE_OF); the fix (trial 64f65477b3dc) 78/0
 // ON THE REAL TREE after the re-key: 78 pass, 0 fail twice (trial a017c3eaa6ec, 95a1c0c6 + 3235ab93, 25 Nov 2026, 57 s and 58 s)
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
 const L=require('../lib');
@@ -141,12 +142,10 @@ L.run(async()=>{
      /* and the one map whose KEYS are the old spellings on purpose: VAR_RENAMED, the progress migration from the British variation names (its
         values are the new names, so a reader still sees only US words) */
      .replace(/\{"Two Knights Defence":[^}]*\}/,'{}')
-     /* #555 B2x: and the mistake TYPE KEY 'defence' (f62a2d8d, his q25 C), an identifier stored in every typed card (c.type) and never shown -
-        the player reads the label map's VALUE, 'Defense'. Renaming the key needs a store migration (MISTAKE_TYPES_V), which is not a wrap-up
-        change, so exactly its three code forms are exempt and nothing else: the lowercase OBJECT KEY 'defence:' (MISTAKE_TYPE_CAP, and the
-        label map's key), and the lowercase quoted 'defence' as an ARRAY ELEMENT or MAP VALUE between , [ : and , ] } (MISTAKE_TYPES,
-        MISTAKE_TYPE_OF). Case-sensitive, so a shown 'Defence' (a label, a sentence) is still read and still red. */
-     .replace(/([{,])defence:/g,'$1_k:').replace(/([,\[:])"defence"(?=[,\]}])/g,'$1""');
+     /* #555 B2x exempted the mistake TYPE KEY 'defence' here (three code forms) until a store migration could rename it. DR1 (batch 17, B4;
+        jobs/the-mistake-type-key-defence-is-renamed-with-a-store-migration-2026-12-11) renamed it to 'defense' with MISTAKE_TYPES_V 2, so the
+        exemption is gone and any 'defence' in the code's strings is read again. */
+     ;
    const DASH=/—|–|\\u2014|\\u2013/g;
    const dashes=(t)=>{const o=[];let m;DASH.lastIndex=0;while((m=DASH.exec(t))&&o.length<6)o.push(t.slice(Math.max(0,m.index-40),m.index+30).replace(/\s+/g,' '));return o;};
    const BRIT=/(?<![-\/_.A-Za-z0-9])(centre|centres|centred|centring|centralis(?:e|ed|es|ing|ation)|defences?|manoeuvr(?:e|es|ed|ing)|favourites?|favour(?:s|ed|ing|able|ably)?|colours?|coloured|colourful|neighbour(?:s|ing)?|practis(?:e|ed|es|ing)|analys(?:e|ed|ing)|neutralis(?:e|ed|es|ing)|memoris(?:e|ed|ing)|equalis(?:e|ed|es|ing)|recognis(?:e|ed)|realis(?:e|ed)|organis(?:e|ed)|learnt|whilst|behaviour|honour|armour|fianchettos|Maroczy)(?![\/_A-Za-z0-9])/gi;   /* #550 checker seat 2's finding: a following HYPHEN is a word boundary here (centre-pawn, Maroczy-style were missed) */

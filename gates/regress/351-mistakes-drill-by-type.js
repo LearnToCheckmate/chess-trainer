@@ -31,7 +31,7 @@ L.note('chess.jsx read through engine-extract: md5 '+E.SOURCE_MD5);
 {const T=E.MISTAKE_TYPES||[],Q=E.MISTAKE_TYPE_CAP||{};const sum=T.reduce((a,t)=>a+(Q[t]||0),0);
   L.say(T.length===9&&T.every(t=>Q[t]>=1),'TC-R555ty1 DENOMINATOR the nine types each have a number: '+T.map(t=>t+' '+Q[t]).join(', '),Q);
   L.say(sum===E.MISTAKES_CAP&&E.MISTAKES_CAP===300,'TC-R555ty1 the numbers add up to the list\'s 300 ('+sum+' of '+E.MISTAKES_CAP+')');
-  const mk=(t,i,p)=>Object.assign({fen:'p'+i,uci:'a1a2',ts:i},t?{type:t,typeV:1}:{},p?{practisedAt:1}:{});
+  const mk=(t,i,p)=>Object.assign({fen:'p'+i,uci:'a1a2',ts:i},t?{type:t,typeV:E.MISTAKE_TYPES_V}:{},p?{practisedAt:1}:{});   /* DR1 (batch 17): typed by the shipped version (2 since the 'defense' key); a version-1 card is re-keyed on load before any cap reads it */
   const q=Q.material||100;
   // newest first: index 0 is the newest. q+30 material, every 5th practised; 6 fork; 4 untyped
   const L1=[];for(let i=0;i<q+30;i++)L1.push(mk('material',i,i%5===2));for(let i=0;i<6;i++)L1.push(mk('fork',500+i));for(let i=0;i<4;i++)L1.push(mk(null,600+i));
@@ -66,7 +66,7 @@ L.run(async()=>{
     for(let i=0;i<5;i++)many.push({fen:('3k4/8/8/8/8/8/'+i+'R'+(7-i)+'/4K3 w - - 0 1').replace('/0R','/R'),uci:'a1a2',label:'Blunder',played:'Kd1',ts:1789000000000-i,last:null,wc:{g:'Blunder',drop:25}});
     const b=await L.launch({geo:'kunal761',name:'g991ty-up',store:{ct_pool:'3',ct_mymistakes:many}});await b.open();await b.settle(1500);
     const st=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_mymistakes')||'[]');}catch(e){return [];}});
-    const mat=st.filter(c=>c.type==='material'),frk=st.filter(c=>c.type==='fork'),unt=st.filter(c=>c.typeV!==1||!c.type);
+    const mat=st.filter(c=>c.type==='material'),frk=st.filter(c=>c.type==='fork'),unt=st.filter(c=>c.typeV!==E.MISTAKE_TYPES_V||!c.type);   /* DR1 (batch 17): the version the shipped code stamps (2 since the 'defense' key; the seeds above are stored as version 1 and re-keyed on load) */
     L.say(many.length===140&&mat.length===100&&frk.length===5&&st.filter(c=>c.fen&&c.fen.startsWith('3k4')).length===5&&mat.every(c=>many.indexOf(many.find(x=>x.fen===c.fen))<100),'TC-R555ty4 on upgrade a store of 130 material, 5 fork and 5 untyped is cut on load to 100 material (the newest 100) and the 10 others kept: '+st.length+' in the store (material '+mat.length+', fork '+frk.length+', untyped or typed since '+unt.length+')',{n:st.length});
     L.say(b.errs.length===0,'TC-R555ty8 upgrade launch: zero app errors',b.errs.slice(0,3));await b.close();}
   for(const geo of ['kunal761','se','app']){const G=GEO[geo];
