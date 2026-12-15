@@ -66,7 +66,7 @@ const sheetOf=(b)=>b.page.evaluate(()=>{
 const resultText=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="result-card"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
 
 L.run(async()=>{
- for(const geo of ['kunal730','se']){
+ for(const geo of (process.env.CT_G63_F_ONLY==='1'?[]:['kunal730','se'])){
   const G=geo+': ';
 
   // ================= A. THE INSTRUMENT, PROVED ON A LIVE GAME BEFORE IT IS TRUSTED =================
@@ -238,7 +238,7 @@ L.run(async()=>{
    const bars=[...document.querySelectorAll('[data-ct="pbar-top"],[data-ct="pbar-bottom"]')].filter(vis).map(x=>x.getAttribute('data-ct')+'@'+rr(x));
    return {home,bars};
  });
- for(const [glab,gv] of [['kunal730','kunal730'],['se','se'],['land730',{w:730,h:375,safe:'',label:'730x375'}],['land730i',{w:730,h:375,safe:'51,31',label:'730x375 insets 51,31'}]]){
+ if(process.env.CT_G63_F_ONLY!=='1')for(const [glab,gv] of [['kunal730','kunal730'],['se','se'],['land730',{w:730,h:375,safe:'',label:'730x375'}],['land730i',{w:730,h:375,safe:'51,31',label:'730x375 insets 51,31'}]]){
    const land=typeof gv==='object';
    const b=await L.launch({geo:L.geoKey(land?{w:375,h:730,safe:gv.safe,label:'375x730 then rotated to '+gv.label}:gv),name:'gk-E-'+glab});await b.open();
    await b.tile('Play');await b.tapText(/^Pass & Play$/);await b.tapText(/^Start game$/,{wait:900});
@@ -280,6 +280,7 @@ L.run(async()=>{
  // Each site is asserted BY NAME, at the terminal ply and two plies back, so a re-mount on the step back is a named red.
  // CONTROL-RECORD: cea4753 2026-11-12 total=143 red=4 scope=trial:c3792a12131c how=#550 a23 re-key: the land-result row's headline blanked (it reads 'Black wins' with no Checkmate) - E1 and F2 red at land730 and land730i; on the un-mutated trial 10a6845dd946 159/0
 // CONTROL-RECORD: 0e3e55d 2026-11-06 total=159 red=18 scope=full how=#549 item (38) block F control: ticking, _myTurn, the play eval pill and the wide Elo pill keyed back to isOver&&!playEnd, trial md5 d155b8ff65b6 - F5 F6 F7 F9 red at kunal730 se land730 land730i and F8 at land730 land730i
+// CONTROL-RECORD: 930fa2a2 2026-12-14 total=61 red=4 scope=trial:4fa1c722c1e6 how=batch 17 B4 QA15, CT_G63_F_ONLY=1: the tree before the fix (a83938be's chess.jsx, _fin shows eloMsg on a stepped-back ply) - F11 red at kunal730, se, land730 and land730i ('▲ Strength now ~850 Elo' two plies back); the fix trial fcc67fc0c9d7 61/0 (and before the rebase onto a83938be: 6f98563e3985 57/4 against 6b1f1c5560e7 61/0)
  const zlib=require('zlib');
  const png8=()=>{const w=8,h=8,raw=Buffer.alloc(h*(1+w*3));for(let y=0;y<h;y++){raw[y*(1+w*3)]=0;for(let x=0;x<w*3;x++)raw[y*(1+w*3)+1+x]=((x+y)%2)?200:40;}
    const T=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);T[n]=c>>>0;}
@@ -333,9 +334,11 @@ L.run(async()=>{
    const arrived=!!res&&/Checkmate/i.test(res)&&/win/i.test(res);
    L.say(arrived,G+'F2 ARRIVAL the game vs the Computer ended by HIS checkmate and the screen says so',{result:res});
    const endBoard=await b.board(), endC=await cpuChromeOf(b), endSig=await sigOf(b);
+   const slotOf=()=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="play-opening"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
+   const endSlot=await slotOf();
    await (land?b.page.locator('button[aria-label="Back"]:visible').first().click({timeout:4000}):b.tapText(/^Back$/)).catch(()=>{});await b.settle(350);
    await (land?b.page.locator('button[aria-label="Back"]:visible').first().click({timeout:4000}):b.tapText(/^Back$/)).catch(()=>{});await b.settle(700);
-   const backBoard=await b.board(), backC=await cpuChromeOf(b), backSig=await sigOf(b);
+   const backBoard=await b.board(), backC=await cpuChromeOf(b), backSig=await sigOf(b), backSlot=await slotOf();
    await b.shot('gk549-F-'+glab+'-backx2');
    const stepped=!!backSig&&!!endSig&&backSig!==endSig;
    L.say(stepped,G+'F3 ARRIVAL stepping Back twice really changed the position on the board',{moved:stepped});
@@ -349,6 +352,24 @@ L.run(async()=>{
      L.say(land?(endC.elo.length===2&&JSON.stringify(endC.elo)===JSON.stringify(backC.elo)):(endC.elo.length===0&&backC.elo.length===0),
        G+'F8 the wide ELO PILL '+(land?'is mounted at the terminal ply and STAYS mounted, at the same rects, two plies back':'is absent in portrait at both plies')+' (#547 item (62))',{end:endC.elo,back:backC.elo});
      L.say(shape(endC)===shape(backC),G+'F9 and the whole vs-Computer play chrome is unchanged across the step back - bars, pills, clocks, Home, at the same rects',{end:shape(endC),back:shape(backC)});
+   }
+   /* F11 [batch 17 B4, QA15; jobs/sweep-for-regexes-checked-in-one-direction-only-2026-10-02, its gate 63 remainder, unblocked by Kunal's
+      questions/B8B-BACK-AFTER-GAME-OVER (final-only): the result is stated only at the last move]. Blocks B..D are Pass & Play, so the
+      vs-Computer branch of the status slot (_fin: the strength note, '\u25b2 Strength now ~N Elo' / '\u25bc ...' / 'Draw: strength stays ~N
+      Elo') was never reached. MEASURED on trial 6f98563e3985 before the fix: two plies back the slot read '\u25b2 Strength now ~850 Elo' at
+      all four geometries - the \u25b2 says he won, over a position from before the mate. STRENGTH63 matches all three strength wordings and
+      no opening name; RESULT63 adds the result card's words. F11a is the PRESENCE the absence is taken against: at the terminal ply the slot
+      DOES carry the strength note (portrait, the card up) or the result (sideways, the rail head). */
+   if(arrived&&stepped){
+     const STRENGTH63=/Strength (?:now|stays) ~\d+ Elo/i, RESULT63=/Checkmate|Stalemate|Time!|\bwins?\b|drawn|\bDraw\b|Resign/i;
+     // BOTH WAYS (the negated-regex register's rule for a pattern bound to a name): every wording the app can print here must match, and
+     // the opening names the slot falls back to must not - chess.jsx setEloMsg's three forms and gameResult's five heads, against openings.
+     const MUST63=['\u25b2 Strength now ~850 Elo','\u25bc Strength now ~790 Elo','Draw: strength stays ~800 Elo','Checkmate! \u00b7 Qxf7 is mate. You win! \ud83c\udf89','Resigned \u00b7 Black wins','Draw \u00b7 repetition','Time! \u00b7 White wins','Stalemate \u00b7 drawn'],
+       NOT63=['','Italian Game','Two Knights Defense','King\'s Pawn Game','Sicilian Defense: Najdorf Variation','Queen\'s Gambit Declined'];
+     const miss63=MUST63.filter(t=>!(STRENGTH63.test(t)||RESULT63.test(t))), over63=NOT63.filter(t=>STRENGTH63.test(t)||RESULT63.test(t));
+     L.say(miss63.length===0&&over63.length===0,G+'F11c the two patterns F11 negates match every strength and result wording ('+MUST63.length+') and no opening name ('+NOT63.length+')',{miss63,over63});
+     L.say(!!endSlot&&(land?RESULT63.test(endSlot):STRENGTH63.test(endSlot)),G+'F11a PRESENCE at the terminal ply the status slot states '+(land?'the result':'the strength note')+' ("'+endSlot+'") - the reading F11 is taken against',{endSlot});
+     L.say(backSlot!==null&&!STRENGTH63.test(backSlot)&&!RESULT63.test(backSlot),G+'F11 TC-PL-052 vs the Computer: two plies back the status slot states neither the result nor the strength note ("'+backSlot+'") - final-only, B8B',{backSlot});
    }
    L.say(b.errs.length===0,G+'F10 zero app errors through the vs-Computer mate and the step back',b.errs.slice(0,3));
    await b.close();
