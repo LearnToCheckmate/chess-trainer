@@ -7368,6 +7368,10 @@ function AppMain(){
   const [ccProg,setCcProg]=useState('');   // #547 item (166): what the fetch is doing, while it does it
   const [review,setReview]=useState(null);
   const [reviewView,setReviewView]=useState('moves');
+  /* LY4 DSK-07 (batch 17, seat B6; jobs/desktop-check-remaining-2026-11-12): the laptop Review move list's switch - every move, or only the key
+     moments (his comment on the pick: "can you give then the option to choose just the key moments instead of the full list too"). Kept per
+     device in ct_revlist ('key' = key moments only; anything else = every move). */
+  const [revListKey,setRevListKey]=useState(()=>{try{return typeof localStorage!=='undefined'&&localStorage.getItem('ct_revlist')==='key';}catch(e){return false;}});
   const [pgnCopied,setPgnCopied]=useState(false);
   const [lastReview,setLastReview]=useState(null);
   const [myBrilliant,setMyBrilliant]=useState(()=>{try{const v=localStorage.getItem('ct_mybrilliancies');return v?JSON.parse(v):[];}catch{return [];}});
@@ -10280,6 +10284,15 @@ function AppMain(){
   const jumpToIssue=(label)=>{setRevAuto(false);if(!review||!review.analysis)return;const idxs=[];review.analysis.forEach((o,i)=>{if(o.cls&&o.cls.label===label)idxs.push(i+1);});if(!idxs.length)return;const nxt=idxs.find(p=>p>ply);setPly(nxt!==undefined?nxt:idxs[0]);};
   const _liveOpening=useMemo(()=>{try{if(mode!=='play')return null;const h=(boardGame&&boardGame.history)||[];if(!h.length)return null;const sans=h.slice(0,24).map(x=>x.san);const o=nameOpening(sans);return (o&&o.name)?{name:String(o.name).split(' · ')[0].split(' - ')[0]}:null;}catch(e){return null;}},[mode,boardGame]); /* #370 n3; #371: the base name only - lesson titles carry commentary after an em dash (the antagonist found 49 of 114 do) */
   const keyPlies=useMemo(()=>{if(!review||!review.analysis)return [];const KS=['Brilliant','Great','Miss','Mistake','Blunder','Inaccuracy'];const out=[];const _bk=(review.summary&&review.summary.book)||0;review.analysis.forEach((o,i)=>{if(o.cls&&KS.indexOf(effLabel(o.cls,i,_bk))>=0)out.push(i+1);});return out;},[review]);   /* #554, jobs/grade-ladder-has-five-independent-copies: key moments are the grades the chip SHOWS (effLabel), so 'Next key moment' never lands on a ply badged Book. Amber: flags/amber-554-key-moments-skip-book */
+  /* LY4 DSK-07: on a computer window (sideways and at least 600 tall) the Review's right column lists the game's moves, with a note under each
+     key moment. The note is the move's own Review sentence (reviewText, the line rev-why-txt shows at that move, without the refutation that
+     arrives later from the engine), worked out once per review for the key moments only. */
+  const _dskRevList=wide&&vp.h>=600;
+  const revListNotes=useMemo(()=>{if(!_dskRevList||!review||!review.analysis||!review.plies)return null;const _bk=(review.summary&&review.summary.book)||0;const out={};
+    for(const p of keyPlies){const i=p-1;const a=review.analysis[i];if(!a)continue;let t='';
+      try{const r=reviewText(a,{mover:revMover(review,i)==='w'?'White':'Black',label:effLabel(a.cls,i,_bk),moveNo:Math.floor((revBase(review)+i)/2)+1,opening:review.openingName||null,userColor:(review.summary&&review.summary.userColor)||(review.meta&&review.meta.userColor)||null,pos:review.positions&&review.positions[i],ply:review.plies[i],prev:(i>0&&review.plies[i-1]&&review.positions)?{move:review.plies[i-1].move,pos:review.positions[i-1],chain:revChain(review,i-1)}:null,next:review.analysis[i+1],nextPly:review.plies[i+1],nextPos:review.positions&&review.positions[i+1],refute:null,refuteDue:false,maxw:WHY_MAXW});t=(r&&r.line)||'';}catch(e){t='';}
+      out[i]=t;}
+    return out;},[_dskRevList,review,keyPlies]);
   const jumpKey=(d)=>{setRevAuto(false);if(!keyPlies.length)return;let nx;if(d>0){nx=keyPlies.find(p=>p>ply);if(nx===undefined)nx=keyPlies[0];}else{const b=keyPlies.filter(p=>p<ply);nx=b.length?b[b.length-1]:keyPlies[keyPlies.length-1];}setPly(nx);};
   // #353 every imported account contributes; a fetch adds to the pile instead of becoming it.
   // Deduped on the game key, because re-fetching an account returns games you already have.
@@ -16021,6 +16034,38 @@ function AppMain(){
         {_arrows&&_abtn(<StepArrow size={17} dir="right"/>,()=>{setRevAuto(false);setPly(p=>Math.min(review.plies.length,p+1));},'Next move')}
         {revStream&&!anaMode&&<button data-ct="rev-why-chip" aria-label="This move: its grade and why" aria-expanded={revGradeOpen?'true':'false'} onClick={()=>{if(curAnno)setRevGradeOpen(o=>!o);}} style={{flex:'0 0 auto',minWidth:44,height:44,margin:'-4px 0' /* a 44 tap box in the strip's 36 row; the margin cancels the extra, so the strip does not grow */,boxSizing:'border-box',borderRadius:8,background:revGradeOpen?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.14)',color:'var(--ac2)',fontSize:13,fontWeight:800,cursor:curAnno?'pointer':'default',padding:'0 6px',visibility:curAnno?'visible':'hidden' /* the start position has no move to grade; the chip keeps its place so the strip never moves */,position:'relative'}}>why{/* #555 jobs/a-dot-on-the-why-chip-at-a-move-with-his-coach-note (his pick A, q134): a small dot where the move has HIS coach note, so he sees there is one before opening the sheet. A note only: a move that merely records a hint or a take-back has none. */(!!(_cNote&&_cNote.note))&&<span data-ct="rev-why-dot" aria-hidden="true" style={{position:'absolute',top:5,right:4,width:7,height:7,borderRadius:'50%',background:'#f0b429',pointerEvents:'none'}}/>}</button>}{/* #554 q19 C (the lead's call): the one tap that opens the grade-and-explanation sheet, at the end of the move strip's row */}
       </div>);};
+        /* LY4 DSK-07 (batch 17, seat B6), Kunal's Desk pick of 11:39pm EST Sun 15 Nov 2026 (questions/B10-REVIEW-WIDE-SPACE, "Move list with grades"):
+           on a laptop the Review keeps the board at full height and the bottom player bar at the FOOT of the right column; above the bar the
+           column shows every move with its grade mark and evaluation, a note under each graded move, a tap jumps to the move, and a switch shows
+           only the key moments. "Graded" is read as the key moments (Brilliant, Great, Miss, Inaccuracy, Mistake, Blunder - keyPlies, the same set
+           the Key move button steps through): the moves whose grade the strip already colours. On a phone turned sideways (under 600 tall) the
+           column has no room and nothing changes. Gate 369-laptop-review-move-list. */
+        const _revListOn=landRev&&_dskRevList&&!anaMode&&!!review&&!review.fromDrill&&!!review.plies&&review.plies.length>0;
+        const _revList=_revListOn?(()=>{const _bk=(review.summary&&review.summary.book)||0;const keys=new Set(keyPlies.map(p=>p-1));
+          const idx=revListKey?keyPlies.map(p=>p-1):review.plies.map((_,i)=>i);
+          const seg=(on,lbl,onClick,ct)=>(<button data-ct={ct} aria-pressed={on?'true':'false'} onClick={onClick} style={{flex:'1 1 0',minHeight:36,padding:'0 10px',border:'none',borderRadius:8,cursor:'pointer',fontSize:14,fontWeight:800,background:on?'rgba(var(--acr),.28)':'transparent',color:on?'#fff':'rgba(255,255,255,.7)'}}>{lbl}</button>);
+          const setKey=(k)=>{setRevListKey(k);try{localStorage.setItem('ct_revlist',k?'key':'all');}catch(e){}};
+          return(<div data-ct="rev-list" data-mode={revListKey?'key':'all'} style={{flex:'1 1 0',minHeight:0,display:'flex',flexDirection:'column',gap:6,marginTop:2}}>
+            <div data-ct="rev-list-switch" role="group" aria-label="Moves to list" style={{flexShrink:0,display:'flex',gap:4,padding:3,borderRadius:11,background:'rgba(0,0,0,.3)',border:'1px solid rgba(255,255,255,.08)'}}>
+              {seg(!revListKey,'All moves',()=>setKey(false),'rev-list-all')}{seg(revListKey,'Key moments ('+keyPlies.length+')',()=>setKey(true),'rev-list-key')}
+            </div>
+            <div data-ct="rev-list-rows" className="scroll" style={{flex:'1 1 0',minHeight:0,overflowY:'auto',overflowX:'hidden',borderRadius:12,background:'rgba(0,0,0,.3)',border:'1px solid rgba(255,255,255,.08)',padding:'4px 0'}}>
+              {idx.length===0&&<div data-ct="rev-list-empty" style={{padding:'10px 12px',fontSize:14,color:'rgba(255,255,255,.7)'}}>No key moments in this game: every move was book or a good move.</div>}
+              {idx.map(i=>{const a0=review.analysis[i]||{};const c=effCls(a0.cls,i,_bk)||{};const isKey=keys.has(i);const isCur=ply===i+1;const mv=revMover(review,i);const note=isKey&&revListNotes?(revListNotes[i]||''):'';
+                return(<div key={i} data-ct="rev-list-row" data-ply={i+1} data-key={isKey?'1':undefined} data-cur={isCur?'1':undefined} role="button" tabIndex={0}
+                  ref={isCur?(el=>{if(!el)return;const sc=el.closest('[data-ct="rev-list-rows"]');if(!sc)return;const r=el.getBoundingClientRect(),q=sc.getBoundingClientRect();if(r.top<q.top||r.bottom>q.bottom)sc.scrollTop+=(r.top-q.top)-(q.height-r.height)/2;}):undefined}
+                  onClick={()=>{setRevAuto(false);setPly(i+1);}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setRevAuto(false);setPly(i+1);}}}
+                  style={{cursor:'pointer',padding:'6px 12px',minHeight:32,background:isCur?(isKey&&c.c?c.c+'33':'rgba(255,216,77,.16)'):'transparent',boxShadow:isCur?('inset 3px 0 0 '+(isKey&&c.c?c.c:'rgba(255,216,77,.7)')):'none'}}>
+                  <div style={{display:'flex',alignItems:'baseline',gap:8,fontSize:15,whiteSpace:'nowrap'}}>
+                    <span data-ct="rev-list-no" style={{flex:'0 0 auto',minWidth:'4.2ch',color:'#a6a9ae',fontFamily:'monospace'}}>{revNo(review,i)}{mv==='w'?'.':'\u2026'}</span>
+                    <span data-ct="rev-list-san" style={{flex:'0 0 auto',fontWeight:isCur?800:600,color:isKey&&c.c?GRADE_INK(c.c):(mv==='w'?'#e0e0e0':'var(--ac2)')}}>{sanTx(review.plies[i].san)}</span>
+                    <span data-ct="rev-list-grade" style={{flex:'1 1 auto',minWidth:0,overflow:'hidden',textOverflow:'ellipsis',color:c.c?GRADE_INK(c.c):'rgba(255,255,255,.7)',fontSize:13.5,fontWeight:700}}>{c.i?c.i+' ':''}{c.label||''}</span>
+                    <span data-ct="rev-list-eval" style={{flex:'0 0 auto',fontFamily:'ui-monospace,Menlo,monospace',fontSize:13.5,color:'rgba(255,255,255,.78)'}}>{evPawnsTxt(a0.evalAfter)}</span>
+                  </div>
+                  {note&&<div data-ct="rev-list-note" style={{marginTop:2,paddingLeft:'calc(4.2ch + 8px)',fontSize:13.5,lineHeight:1.35,color:'rgba(255,255,255,.78)',whiteSpace:'normal'}}>{note}</div>}
+                </div>);})}
+            </div>
+          </div>);})():null;
         const _controls=(<>
       {revStream&&!revFit.head&&_stripEl()}{/* #555 B2 one board height: on a tall phone the strip is drawn above the top player bar (in _board) */}
       {/* ── Review controls, one-screen preview (#333) ── */}
@@ -17732,7 +17777,7 @@ function AppMain(){
         return railed ? (
           <div style={outerRowStyle}>
             {_board}
-            <div style={{position:'relative',display:'flex',minWidth:0}}><div className="ctside" ref={railRef} onScroll={railCheck} style={sideColStyle}>{landBars&&pBar(topColor,true)}{_blurbs}{_controls}{landBars&&pBar(bottomColor,false)}</div>{railMore&&(/* #549 item (25) A3-R2, jobs/landscape-puzzle-prev-next-unnamed-and-under-the-tab-bar-2026-11-03: the chip hangs BELOW the rail's clip, in the strip between the rail and the tab bar (about 22px at 730x375, 844x390, 667x375 and 956x440), not inside it. Sticky inside the scroller it sat ON the last visible row - at 844x390 it covered the Show button, whose centre hit-tested to the chip (antagonist A, round 2). Outside the scroller it covers no rail control at rest and adds no height to the rail, so it still cannot change the answer it reports. The wrapper is display:flex with minWidth:0 so the rail shrinks exactly as it did as a direct flex item. */<button data-ct="rail-more" onClick={()=>{const e=railRef.current;if(e)e.scrollBy({top:Math.round(e.clientHeight*0.8),behavior:'smooth'});}} aria-label="More below - scroll" style={{position:'absolute',top:'100%',marginTop:1,left:'50%',transform:'translateX(-50%)',zIndex:5,padding:'2px 12px',lineHeight:1.2,borderRadius:14,border:'1px solid rgba(255,255,255,.25)',background:'rgba(16,18,24,.94)',color:'#cfe0ff',fontSize:12,fontWeight:800,cursor:'pointer',boxShadow:'0 2px 8px rgba(0,0,0,.45)',whiteSpace:'nowrap'}}>▾ More below</button>)}</div>
+            <div style={{position:'relative',display:'flex',minWidth:0}}><div className="ctside" ref={railRef} onScroll={railCheck} style={sideColStyle}>{landBars&&pBar(topColor,true)}{_blurbs}{_controls}{_revList}{landBars&&pBar(bottomColor,false)}</div>{railMore&&(/* #549 item (25) A3-R2, jobs/landscape-puzzle-prev-next-unnamed-and-under-the-tab-bar-2026-11-03: the chip hangs BELOW the rail's clip, in the strip between the rail and the tab bar (about 22px at 730x375, 844x390, 667x375 and 956x440), not inside it. Sticky inside the scroller it sat ON the last visible row - at 844x390 it covered the Show button, whose centre hit-tested to the chip (antagonist A, round 2). Outside the scroller it covers no rail control at rest and adds no height to the rail, so it still cannot change the answer it reports. The wrapper is display:flex with minWidth:0 so the rail shrinks exactly as it did as a direct flex item. */<button data-ct="rail-more" onClick={()=>{const e=railRef.current;if(e)e.scrollBy({top:Math.round(e.clientHeight*0.8),behavior:'smooth'});}} aria-label="More below - scroll" style={{position:'absolute',top:'100%',marginTop:1,left:'50%',transform:'translateX(-50%)',zIndex:5,padding:'2px 12px',lineHeight:1.2,borderRadius:14,border:'1px solid rgba(255,255,255,.25)',background:'rgba(16,18,24,.94)',color:'#cfe0ff',fontSize:12,fontWeight:800,cursor:'pointer',boxShadow:'0 2px 8px rgba(0,0,0,.45)',whiteSpace:'nowrap'}}>▾ More below</button>)}</div>
           </div>
         ) : (mode==='learn'&&openIdx!==null) ? (
           <div style={{flex:1,alignSelf:'stretch',width:'100%',minHeight:0,display:'flex',flexDirection:'column',alignItems:'center'}}>
