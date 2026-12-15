@@ -11,6 +11,8 @@
 // CONTROL-RECORD: 6bc9f079 2026-12-08 total=94 red=1 scope=trial:f468c32cc21f how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/gate-12-clipping-assertion-cannot-fail-while-the-clamp-is-what-cuts-2026-09-30.json, run at base 3bd69f73; the real tree bundle acac6ddf1e5f passed every checked line): break the-long-trade-hint-comes-back, the position-read trade hint is back to its long wording, so generated puzzle g6 needs 4 lines at 320 - red: TC-PZ-04c
 // CONTROL-RECORD: 6bc9f079 2026-12-08 total=94 red=1 scope=trial:97e36436ca3a how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/gate-12-clipping-assertion-cannot-fail-while-the-clamp-is-what-cuts-2026-09-30.json, run at base 3bd69f73; the real tree bundle acac6ddf1e5f passed every checked line): break the-320-hint-font-grows-to-12, the hint header's font at 320 wide grows from 11 to 12px, so hints that fit at 11 need a fourth line - red: TC-PZ-04c
 // CONTROL-RECORD: 4b093cca 2026-12-14 total=102 red=2 scope=trial:c1776ff22ad6 how=batch 17 B4 QA10 (jobs/harness-names-three-of-seven-geometries, the sideways hint header): the sideways pz-hint-head font 13 -> 16 (chess.jsx, fontSize:(vp.h<400?16:13)) - red: TC-PZ-04d at w761h375 (47 of 890 need 3 lines) and w844h390 (5 need 3); the head trial e2c4137dc934 102/0
+// CONTROL-RECORD: 72d41bdd 2026-12-15 total=41 red=2 scope=env:CT_G12_MORE_ONLY=1 how=batch 17 B4 QA10 last part (Desk 197 B), THE MORE TAP ABSENT: the run head 1d6f8458's chess.jsx built as trial c63d3435b6d1 (no more tap) - TC-PZ-04e 'more is drawn exactly when the rendered header is cut' red for PZ[95] at w667h375 and w568h320 (cut true, more absent); the fix trial 6b4286d36c3b 59/0
+// CONTROL-RECORD: 72d41bdd 2026-12-15 total=113 red=6 scope=env:CT_G12_MORE_ONLY=1 how=batch 17 B4 QA10 last part, THE MORE TAP ON AN UNCUT HINT: the fix with its cut test removed (pzMoreCut = the header exists, not scrollHeight > clientHeight + 1), trial dcc7190fc59f - TC-PZ-04e 'more is drawn exactly when the rendered header is cut' red for PZ[0] at all four sizes and PZ[95] at w761h375 and w844h390 (cut false, more drawn)
 // the header row and never moves the board. The Puzzles route enters the first puzzle (PZ[0]) and the gate taps 💡 Hint (#549 item (76); it was gallery card 5, which set the hint after 700ms): the
 // board top before the hint must equal the board top with the hint showing; the hint header is on screen and its
 // text is not clipped (scrollHeight == clientHeight).
@@ -79,7 +81,8 @@ async function corpusFit(b,geo){
 // or four at 568x320 (228px), so there the clamp cuts them with an ellipsis. That is #550's own stated trade (chess.jsx pz-head-room: the
 // three-line box overran the 375 rail, so under 400 tall it keeps two lines 'and the clamp shows an ellipsis if a hint needs a third'),
 // so changing it is a layout decision (a scrolling rail, a smaller face, or the cut) and is routed to Kunal, not made here. The numbers
-// are printed every run so the day the trade changes this can be made an assertion.
+// are printed every run so the day the trade changes this can be made an assertion. KUNAL RULED, Desk 197 B (15 Dec 2026): keep the two
+// lines and add a 'more' tap that opens the whole hint - built at QA10's last part and asserted in TC-PZ-04e below.
 const SIDE_GEOS=['w761h375','w844h390'],SIDE_NOTED=['w667h375','w568h320'];
 async function sideFit(b,geo){
   const r=await b.page.evaluate((D)=>{const h=document.querySelector('[data-ct="pz-hint-head"]');if(!h)return null;const cs=getComputedStyle(h),lh=parseFloat(cs.lineHeight);
@@ -105,7 +108,53 @@ async function sideBlock(){
     L.say(up,geo+': TC-PZ-04d PRECONDITION the hint header is showing after the Hint tap, sideways');
     await sideFit(b,geo);L.say(b.errs.length===0,geo+': TC-PZ-04d zero app errors',b.errs.slice(0,3));await b.close();}
 }
+/* TC-PZ-04e [batch 17 B4, QA10's last part; jobs/gate-12-clipping-assertion-cannot-fail-while-the-clamp-is-what-cuts-2026-09-30; Kunal, Desk
+   197 B, 15 Dec 2026]: SIDEWAYS UNDER 400 TALL THE HINT KEEPS TWO LINES, AND A 'more' TAP OPENS THE WHOLE HINT - only when the clamp is
+   actually cutting it. CUT is read from the rendered header (scrollHeight past clientHeight; R18 above measured that a clamped box's
+   scrollHeight counts the hidden lines in this Chromium), never from the hint's length. Two puzzles: PZ[0] (its 51-character hint fits two
+   lines at every sideways size measured) and PZ[95] (c0, the Novice tier's longest: it needs 3 lines at 667x375 and 4 at 568x320, and fits
+   two at 761x375 and 844x390). For each, PRESENCE FIRST: the header is up and its cut state is read; then 'more' is drawn IFF that cut is
+   true. Where it is drawn: its tap box is at least 44x44, every corner and its centre hit-test to it, it lies inside the header row's width
+   and on screen; tapping it opens pz-hint-full with the header's whole text, itself uncut, below the header row; tapping the overlay
+   closes it. The board's rect is read before the Hint, with the hint up, with the overlay open and after it closes: it must not move.
+   CT_G12_MORE_ONLY=1 runs this block alone (a control or a probe, never the suite). */
+const MORE_CUT=['w667h375','w568h320'],MORE_FIT=['w761h375','w844h390'];
+async function moreRead(b){return b.page.evaluate(()=>{const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:+r.left.toFixed(1),y:+r.top.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1),b:+r.bottom.toFixed(1),r:+r.right.toFixed(1)};};
+  const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((x,y)=>y.getBoundingClientRect().width-x.getBoundingClientRect().width)[0];
+  const h=document.querySelector('[data-ct="pz-hint-head"]'),m=document.querySelector('[data-ct="pz-hint-more"]'),f=document.querySelector('[data-ct="pz-hint-full"]'),room=document.querySelector('[data-ct="pz-head-room"]');
+  let hits=null;if(m){const r=m.getBoundingClientRect();hits=[[r.left+1,r.top+1],[r.right-1,r.top+1],[r.left+1,r.bottom-1],[r.right-1,r.bottom-1],[r.left+r.width/2,r.top+r.height/2]].map(([x,y])=>{const e=document.elementFromPoint(x,y);return !!(e&&m.contains(e));});}
+  return {board:R(g),head:R(h),cut:h?h.scrollHeight>h.clientHeight+1:null,sh:h&&h.scrollHeight,ch:h&&h.clientHeight,clamp:h?parseInt(getComputedStyle(h).webkitLineClamp||'0',10):null,headTxt:h?(h.textContent||'').trim():null,
+    room:R(room),more:R(m),hits,full:R(f),fullTxt:f?(f.textContent||'').trim():null,fullCut:f?f.scrollHeight>f.clientHeight+1:null,vw:innerWidth,vh:innerHeight};});}
+async function moreBlock(){
+  for(const geo of [...MORE_CUT,...MORE_FIT]){
+    for(const which of ['PZ[0]','PZ[95]']){
+      const b=await L.launch(L.geoOpts({geo,name:'hint-more-'+geo+'-'+(which==='PZ[0]'?'p0':'c0')}));await b.open();const tag=geo+' '+which+': TC-PZ-04e ';let ok=true,before=null;
+      try{if(which==='PZ[0]')await P.states['train'](b);else{await P.seedSolved(b,P.FIRST95);await b.tile('Puzzles');await b.settle(500);await P.tapBtn(b,/^(✓|🌱)\s*Novice/u,900);}
+        await b.settle(600);before=await moreRead(b);await P.tapBtn(b,/^(\u{1F4A1} Hint|Hint)$/u,600);await b.settle(1200);}catch(e){ok=false;L.note(tag+'drive: '+String(e).slice(0,160));}
+      const up=ok?await moreRead(b):null;
+      L.say(!!up&&!!up.head&&!!up.headTxt&&/^\u{1F4A1}/u.test(up.headTxt)&&up.clamp===2&&!!before&&!before.head,tag+'PRECONDITION the hint header is up after the Hint tap (absent before it), clamped at '+(up&&up.clamp)+' lines (2 expected)',up&&{headTxt:up.headTxt&&up.headTxt.slice(0,70),clamp:up.clamp,beforeHead:before&&!!before.head});
+      if(!up||!up.head){await b.close();continue;}
+      const wantCut=MORE_CUT.includes(geo)&&which==='PZ[95]';
+      L.say(up.cut===wantCut,tag+'the RENDERED header is '+(up.cut?'cut':'not cut')+' (scroll '+up.sh+' vs client '+up.ch+'; '+(wantCut?'this hint needs more than two lines here':'this hint fits two lines here')+')',{sh:up.sh,ch:up.ch});
+      L.say(!!up.more===!!up.cut,tag+'\'more\' is drawn exactly when the rendered header is cut: cut '+up.cut+', more '+(up.more?'drawn':'absent'),{more:up.more});
+      if(up.more){
+        L.say(up.more.w>=44&&up.more.h>=44,tag+'the more tap is at least 44x44 ('+up.more.w+' x '+up.more.h+')');
+        L.say(!!up.hits&&up.hits.every(Boolean),tag+'all four corners and the centre of the more tap hit-test to it',up.hits);
+        L.say(!!up.room&&up.more.x>=up.room.x-0.5&&up.more.r<=up.room.r+0.5&&up.more.y>=0&&up.more.b<=up.vh&&up.more.r<=up.vw,tag+'the more tap lies inside the header row\'s width ('+up.more.x+'..'+up.more.r+' in '+(up.room&&up.room.x)+'..'+(up.room&&up.room.r)+') and on screen');
+        await b.page.click('[data-ct="pz-hint-more"]');await b.settle(500);const op=await moreRead(b);
+        L.say(!!op.full&&op.fullTxt===up.headTxt,tag+'tapping more opens pz-hint-full with the header\'s whole hint',{full:op.fullTxt&&op.fullTxt.slice(0,90),head:up.headTxt.slice(0,90)});
+        L.say(!!op.full&&op.fullCut===false&&op.full.y>=(op.room?op.room.b:0)-0.5&&op.full.b<=op.vh&&op.full.x>=0&&op.full.r<=op.vw,tag+'the whole hint is not cut and opens below the header row, on screen',op.full);
+        L.say(!!op.board&&!!before.board&&Math.abs(op.board.y-before.board.y)<0.6&&Math.abs(op.board.x-before.board.x)<0.6&&Math.abs(op.board.w-before.board.w)<0.6,tag+'the board does not move with the whole hint open ('+JSON.stringify(before.board)+' -> '+JSON.stringify(op.board)+')');
+        L.say(!!op.room&&!!up.room&&Math.abs(op.room.x-up.room.x)<0.6&&Math.abs(op.room.y-up.room.y)<0.6,tag+'the header row does not move with the whole hint open (rail not scrolled)',{up:up.room,open:op.room});
+        if(op.full){await b.page.click('[data-ct="pz-hint-full"]');await b.settle(400);}const cl=await moreRead(b);
+        L.say(!cl.full&&!!cl.more,tag+'tapping the whole hint closes it, and more is still there',{full:!!cl.full,more:!!cl.more});
+        L.say(!!cl.board&&Math.abs(cl.board.y-before.board.y)<0.6&&Math.abs(cl.board.w-before.board.w)<0.6,tag+'the board is where it was before the Hint after the overlay closes');
+      }
+      L.say(!!up.board&&!!before.board&&Math.abs(up.board.y-before.board.y)<0.6&&Math.abs(up.board.x-before.board.x)<0.6&&Math.abs(up.board.w-before.board.w)<0.6,tag+'the board does not move with the hint up ('+JSON.stringify(before.board)+' -> '+JSON.stringify(up.board)+')');
+      L.say(b.errs.length===0,tag+'zero app errors',b.errs.slice(0,3));await b.close();}}
+}
 L.run(async()=>{
+  if(process.env.CT_G12_MORE_ONLY==='1'){L.note('CT_G12_MORE_ONLY=1: the more-tap block alone - a control or a probe, never the suite');await moreBlock();return;}
   if(process.env.CT_G12_SIDE_ONLY==='1'){L.note('CT_G12_SIDE_ONLY=1: the sideways block alone - a control or a probe, never the suite');await sideBlock();return;}
   for(const geo of ['kunal','390','se']){
     const b=await L.launch(L.geoOpts({geo,name:'hint-'+geo}));await b.open();
@@ -178,4 +227,5 @@ L.run(async()=>{
     await b.close();
   }
   await sideBlock();
+  await moreBlock();
 },'HINT');
