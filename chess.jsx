@@ -10306,11 +10306,17 @@ function AppMain(){
     if(anaStopRef.current!==_anaStop)return;   /* #553: stopped by him (the Stop control) - his games list stays */
     anaStopRef.current=null;
     const _swNow=!_swDone&&!!_sw;_swGo();   /* #554 B2: a deferred switch to Review lands with the review itself */
-    setReview(_rv);setLastReview(_rv);setReviewView('summary');
+    /* RV37 (batch 17, B6; jobs/a-game-in-progress-review-opens-at-its-last-move-2026-12-15), his words about 12:27pm EST 15 Dec 2026: "whenever
+       this happens, like the review happens and the page opens, you should not start with the first move, you should start with the last move" -
+       his pick A on question 200, games in progress only: a review of a game IN PROGRESS (meta.live, a game opened from the list of games being
+       played) opens on the move screen at its last move, the position he is playing; Back still leads to its summary. A finished game is
+       unchanged: its summary, then move 1. When a move arrives he still follows it from the last move (the _grow branch above). */
+    const _liveLast=!!(meta&&meta.live);
+    setReview(_rv);setLastReview(_rv);setReviewView(_liveLast?'moves':'summary');
     /* #553 (card 71, mock-up 3): finished while he was on another screen - the "Your review is ready" banner, on whatever screen he is on */
     if(!_swNow&&(modeRef.current!=='analyze'||homeScreenRef.current)){const _h=headers||{};const _uc=meta&&meta.userColor;setRevReady({who:_uc==='w'?('Game vs '+(_h.Black||'Black')):_uc==='b'?('Game vs '+(_h.White||'White')):((_h.White||'White')+' vs '+(_h.Black||'Black'))});}
     if(typeof window!=='undefined')window.__ctReview=_rv; /* #549 item (55), jobs/widen-the-input-space: the harness seam - review.analysis is React state, so a per-ply invariant over a real review needs one page.evaluate per game instead of one tap per ply. Read-only, invisible to a player. */
-    setPly(0);setFlip((meta&&meta.userColor==='b')?true:false);setAnalyzing(false);setProgress(1);
+    setPly(_liveLast?_rv.plies.length:0);setFlip((meta&&meta.userColor==='b')?true:false);setAnalyzing(false);setProgress(1);
     }catch(e){
       if(_anaStop.ext)return;   /* #553: stopped from outside (stopDeep, or his Stop on the waiting screen): the pool is already another run's or closed - leave it alone */
       _anaStop.on=true;try{poolClose();}catch(_){}setAnaLoadAt(0);
