@@ -3,6 +3,7 @@
 // state at kunal761 (as shots556.js does), then for each target text finds every DOM text node that starts with it (ANY visibility, so off-screen and
 // below-the-fold text is found too), reports how many were in the DOM and whether painted, scrolls each painted/offscreen one to the centre of its scroller
 // and runs shots556.js's own MEASURE over the viewport, keeping the items that match the target. The MEASURE source is read out of shots556.js (not copied).
+// A task may carry tap (a CSS selector clicked after the state) and pro (true/false, overriding the skin-0-means-Pro default).
 // A target beginning with ~ is matched as a substring instead of a prefix.
 // Result: OUTDIR/rows.jsonl, one object per (task,target): {dom:[{vis,rect}],items:[...]}.
 const M=process.env.CT_GATES||__dirname+'/../../../gates';
@@ -24,6 +25,7 @@ const FIND=`(async(targets)=>{const MEASURE=${MSRC};const out={};
   for(const k of tasks){const tag=k.skin+'-'+k.mod+'.'+k.state;let b=null;const r={task:k,tag};
     try{b=await L.launch({geo:'kunal761',name:'t17-'+tag,dpr:1,pro:k.pro!==undefined?k.pro:k.skin==='0',store:Object.assign({ct_skin:k.skin},SEED)});
       await b.open();await Promise.race([MODS[k.mod].states[k.state](b),new Promise((_,j)=>setTimeout(()=>j(new Error('state timeout '+TMO/1000+'s')),TMO))]);
+      if(k.tap){await b.page.locator(k.tap).first().click({timeout:8000});await b.settle(700);}   // optional: a selector tapped after the state (the signed-in Account sheet is button[title="Account"])
       await b.settle(500);
       r.skinBg=await b.page.evaluate(()=>getComputedStyle(document.body).backgroundColor+' | '+(document.getElementById('root')?getComputedStyle(document.getElementById('root')).backgroundColor:''));
       r.res=await b.page.evaluate(FIND+'('+JSON.stringify(k.targets)+')');r.ok=true;}
