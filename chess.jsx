@@ -9365,6 +9365,7 @@ function AppMain(){
     UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
   };
   const startPractice=(line,label)=>{
+    {const _opF=LIB[openIdxRef.current];if(_opF&&Array.isArray(_opF.fails)&&Array.isArray(line)&&_opF.fails.some(f=>f&&f.line&&f.line.join('|')===line.join('|'))){line=_opF.line;label=_opF.name;}}   /* LS5: a failure line is watched, never practised - the run is the lesson's own */
     setBankOffer(false);setRevealHint(false);   // #550 a33: a new run is a new offer; Bank it starts with the hint off and unrevealed
     /* #547 item (134), jobs/try-again-clears-the-wrong-try-so-a-flawless-day-banks-on-a-run-that-was-not-flawless-2026-10-06: this
        used to reset miss to false, and '↻ Try again' re-enters here - so a wrong move, Try again, finish banked a FLAWLESS day.
@@ -9386,6 +9387,11 @@ function AppMain(){
     if(_stg&&op.line.join('|')===line.join('|'))setOpenMsg(stageIntro(op.stages,0));
     setGame(g);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
   };
+  /* LS5 (batch 17, B4; jobs/lessons-teach-the-finish-not-the-method-2026-09-24, theFailureLineIsPartOfTheLesson): a technique lesson's named
+     failure line (op.fails), played as a demo from the lesson's OWN position (pickVariation restarts from the standard start, which is right
+     for an opening's variations and wrong for an endgame). Its last note says why it fails. It is never practised: 'Now I'll try it' after
+     it practises the lesson itself (startPractice). */
+  const pickFail=(f)=>{const op=LIB[openIdxRef.current];if(!op||!f)return;setLearnPhase('demo');setDemoPly(0);setDemoPlaying(true);setLearnLine(f.line);setLearnLabel(op.name+' \u2192 What goes wrong: '+f.name);setOpenMsg('');setOpenStep(0);setLearnNotes(f.notes||[]);setLearnPlans(op.plans||'');setLearnIdea(op.idea||'');setLearnArrows(null);setLearnVideo(op.video||null);setShowVideo(false);setVideoOpen(false);setFlip(op.side==='b');setGame(op.fen?fromFEN(op.fen):initGame());setLastMv(null);setInfoOpen(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
   const pickVariation=(v)=>{const op=LIB[openIdxRef.current];const _tl=op.line||[];let _cp=0;while(_cp<v.line.length&&_cp<_tl.length&&v.line[_cp]===_tl[_cp])_cp++;setLearnPhase('demo');setDemoPly(_cp);setDemoPlaying(true);setLearnLine(v.line);setLearnLabel(op.name+' → '+v.name);setOpenMsg('');setOpenStep(0);setLearnNotes(v.notes||[]);setLearnPlans(v.plans||op.plans||'');setLearnIdea(v.idea||op.idea||'');setLearnArrows(v.arrows||null);setLearnVideo(op.video||null);setShowVideo(false);setVideoOpen(false);setFlip(op.side==='b');setGame(initGame());setLastMv(null);setInfoOpen(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
 
   // ── Puzzles ──
@@ -17818,6 +17824,10 @@ function AppMain(){
           {LIB[openIdx].vars&&LIB[openIdx].vars.length>0&&(<div data-ct="lesson-sheet-lines" style={{background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'9px 11px'}}>
             <div style={{fontSize:13,color:'var(--ac2)',fontWeight:700,marginBottom:6}}>{learnLabel.includes(' → ')?"♟ See another of White's replies":"♟ How does White reply? Tap a line to watch it through"}</div>
             <div style={{display:'flex',gap:7,flexWrap:'wrap'}}>{LIB[openIdx].vars.map((v,vi)=>{const active=learnLabel.endsWith(v.name);const got=lineDays(LIB[openIdx].name+'§'+v.name).length>=1;return(<button key={vi} onClick={()=>{setLessonMore(false);pickVariation(v);}} style={{padding:'8px 13px',borderRadius:18,border:active?'1.5px solid var(--ac)':'1px solid rgba(255,255,255,.22)',background:active?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',color:active?'var(--ac2)':'#fff',fontWeight:800,fontSize:13,cursor:'pointer'}}>{got?'✓ ':''}{v.name}</button>);})}</div>
+          </div>)}
+          {Array.isArray(LIB[openIdx].fails)&&LIB[openIdx].fails.length>0&&(<div data-ct="lesson-sheet-fails" style={{background:'rgba(236,92,78,.10)',border:'1px solid rgba(236,92,78,.35)',borderRadius:12,padding:'9px 11px'}}>{/* LS5: the technique's named failure lines */}
+            <div style={{fontSize:13,color:'#f3a59c',fontWeight:700,marginBottom:6}}>What goes wrong - watch it, then avoid it</div>
+            <div style={{display:'flex',gap:7,flexWrap:'wrap'}}>{LIB[openIdx].fails.map((f,fi)=>(<button key={fi} data-ct="lesson-fail" onClick={()=>{setLessonMore(false);pickFail(f);}} style={{minHeight:44,padding:'8px 13px',borderRadius:18,border:'1px solid rgba(236,92,78,.5)',background:'rgba(236,92,78,.12)',color:'#fff',fontWeight:800,fontSize:13,cursor:'pointer'}}>{'\u25B6 '+f.name}</button>))}</div>
           </div>)}
           <button data-ct="lesson-more-flip" onClick={()=>{setLessonMore(false);setFlip(f=>!f);}} style={{width:'100%',minHeight:44 /* #554 B3 item 48, AUD-L14: 44 (was 39) */,padding:'11px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.2)',color:'#eee',fontSize:13,cursor:'pointer'}}>⟳ Flip board</button>
           {lessonShort&&learnPhase!=='practice'&&!lessonRow7&&<button data-ct="lesson-sheet-analyze" disabled={!(boardGame.history&&boardGame.history.length)} onClick={()=>{setLessonMore(false);analyzeLine();}} style={{width:'100%',minHeight:44 /* #554 item 116 fallout (gate 109 TC-R189e): the row was 39 tall, under the 44 floor */,padding:'11px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.2)',color:'#eee',fontSize:13,cursor:'pointer',opacity:(boardGame.history&&boardGame.history.length)?1:.45}}>Analyze this line</button>}{/* #554 item 116: under 360 wide the foot row has no room for Analyze; it is here */}
