@@ -18,6 +18,7 @@
 //             wide, the count whole, nothing past the column - at 568x320 too (added to the geometries).
 //  TC-R555sw7 (same) the star is in the ... sheet, 44 or more, and a tap on it jumps to the next key moment and closes the sheet.
 // CONTROL-RECORD: c54ab4ee 2026-12-10 total=19 red=9 scope=trial:3b847e668ab5 how=(run at b8774e6c) #555 B2, the tree before (0cc97027's chess.jsx): the sideways row is First, Auto-play, Last and the star - TC-R555sw2, sw4 and sw5 red at 844x390, 667x375 and 932x430. The tree at b8774e6c (trial 9862c64800d8) reads 19 pass, 0 fail
+// CONTROL-RECORD: 8532e572 2026-12-15 total=33 red=8 scope=trial:292011995a53 how=batch 17 LY5 part 1, THE SUBJECT REMOVED: ae6eae65's app.js (the star still in the sideways row, none in the sheet) - TC-R555sw6 red at all four geometries (five buttons: 35.9 each at 667x375 and 568x320, the star among them at 844x390 and 932x430) and TC-R555sw7 red at all four (no star in the sheet); every other line green. Trial 54e92738ffca: 33 pass, 0 fail
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G993_GEOS||'w844h390,w667h375,w932h430,w568h320').split(',');   /* batch 17 LY5 part 1: 568x320 added, the other 250-wide column */
 const READ=()=>{const row=document.querySelector('[data-ct="rev-row1"]');const R=(e)=>{const q=e.getBoundingClientRect();return {l:+q.left.toFixed(1),r:+q.right.toFixed(1),t:+q.top.toFixed(1),b:+q.bottom.toFixed(1),h:+q.height.toFixed(1),w:+q.width.toFixed(1)};};
