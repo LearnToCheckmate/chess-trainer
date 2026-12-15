@@ -189,7 +189,9 @@ function freeFallbackReply(g){const ms=getLegal(g);if(!ms.length)return null;let
    must not grow; 'edge' - every square of the box must be on the edge of the board (as a keep) / is (as a done); 'mate'. In every stage a stalemate,
    or a piece left where the lone king takes it, is refused (freeSyncVerdict). stageBox is the box: the squares the lone king (colour def)
    can walk to - a flood from its square over squares no attacking piece covers, with the king lifted off the board so a line through it
-   still counts, and never onto an attacking piece. The two-bishop lesson keeps its own engine test (defender:'free'); stages do not use it. */
+   still counts, and never onto an attacking piece. The two-bishop lesson keeps its own engine test (defender:'free'): since LS5 it has stages
+   too, and there the engine still judges the net and chooses the king's replies (freeMove); its stages keep only 'net' (the engine's test -
+   the box is useless for two bishops, see freeNetVerdict's header) and close on 'corner' (stageCorner) and mate. */
 function stageBox(board,def){const att=opp(def);const b=board.map(row=>row.slice());let kr=-1,kc=-1;
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p&&p.c===def&&p.t==='k'){kr=r;kc=c;b[r][c]=null;}}
   if(kr<0)return [];const free=(r,c)=>r>=0&&r<8&&c>=0&&c<8&&!b[r][c]&&!isAttacked(b,r,c,att);
@@ -200,6 +202,16 @@ function stageBox(board,def){const att=opp(def);const b=board.map(row=>row.slice
    box that runs round a corner (h8, g8 and h7, say) as well as one along a single rank or file */
 const stageRim=(s)=>/^[ah]|[18]$/.test(s);
 function stageEdge(box){return !!(box&&box.length&&box.every(stageRim));}
+/* LS5 (batch 17, B6; Kunal's Desk 194 B, 15 Dec 2026: "convert King and Rook Mate and Two Bishops Mate to stages"). THE CORNER: a box is
+   IN A CORNER when it is on the edge (stageEdge) and every square of it lies within two squares of one corner of the board (the 3x3 block
+   at a1, a8, h1 or h8), which leaves at most a8 b8 c8 a7 a6 (or the same at another corner). Two bishops mate only there. */
+function stageCorner(box){return stageEdge(box)&&['a1','a8','h1','h8'].some(k=>box.every(s=>Math.abs(s.charCodeAt(0)-k.charCodeAt(0))<=2&&Math.abs(+s[1]-(+k[1]))<=2));}
+/* a stage's done test on the box after the learner's move: 'edge' (stageEdge), 'corner' (stageCorner); 'mate' is not a box test (the caller
+   sees the mate). Read by stageNext, the free-defender stage path's stage counter. */
+function stageDone(st,box){return !!st&&(st.done==='edge'?stageEdge(box):(st.done==='corner'?stageCorner(box):false));}
+/* the open stage after the learner's move g -> ng, from stage K: every stage whose done test the new box passes closes, so a move that
+   reaches the edge AND the corner at once (Bd8+ in a measured engine game) closes two stages. The last stage never closes here (mate). */
+function stageNext(stages,K,ng){const box=stageBox(ng.board,ng.turn);let k=K;while(k+1<stages.length&&stageDone(stages[k],box))k++;return k;}
 /* the keep tests alone on g -> ng: null when they pass, else {why:'box',from,to} | {why:'edge',sq} */
 function stageKeepFail(st,g,ng){const keep=(st&&Array.isArray(st.keep))?st.keep:[];const def=ng.turn;const before=stageBox(g.board,def),after=stageBox(ng.board,def);
   if(keep.includes('box')&&after.length>before.length)return {why:'box',from:before.length,to:after.length};
@@ -10994,7 +11006,16 @@ function AppMain(){
     if(!sv.ok){learnRepRef.current.miss=true;
       setOpenMsg('\u2717 '+san+(sv.why==='stalemate'?' is stalemate: the king has no move but is not in check, so it is a draw. Try again.':(' leaves your '+(PCN[sv.t]||'piece')+' on '+sv.sq+' for the king to take, and the mate needs it. Try again.')));clr();return;}
     const _op=LIB[openIdxRef.current];
-    if(_op&&Array.isArray(_op.stages)&&_op.stages.length){stageMove(g,mv,ng,san,sv,_op);return;}   // #550: a stage lesson, judged on the board
+    const _stF=!!(_op&&Array.isArray(_op.stages)&&_op.stages.length);
+    if(_stF&&_op.defender!=='free'){stageMove(g,mv,ng,san,sv,_op);return;}   // #550: a stage lesson, judged on the board
+    /* LS5 (batch 17, B6; Desk 194 B, and the lead's ruling of 2:37am EST 15 Dec 2026: his earlier 'one-first' answer is not dropped): a
+       stage lesson that ALSO says defender:'free' (Two Bishops Mate) keeps the engine. The open stage's keep tests judge the learner's move
+       first, exactly as stageMove does (a refusal goes to stageMove, which refuses it and shows the way out); a move that passes goes on
+       to the free run below, so the engine still judges the net (freeJudge) and still CHOOSES THE KING'S REPLY. Only the stage counter
+       (stageNext) and the stage-done line are added to it. */
+    let _sK=0,_sK2=0;if(_stF){_sK=Math.min(F.stage||0,_op.stages.length-1);_sK2=_sK;
+      if(!sv.mate){const _v0=stageVerdict(_op.stages[_sK],g,ng);if(!_v0.ok){stageMove(g,mv,ng,san,sv,_op);return;}_sK2=stageNext(_op.stages,_sK,ng);}}
+    const _stTail=(_stF&&_sK2!==_sK)?(' '+(_sK2-_sK>1?('Stages '+(_sK+1)+' to '+_sK2):('Stage '+(_sK+1)))+' done. '+stageIntro(_op.stages,_sK2)):'';
     const hist=F.hist.concat([ng]),n=F.moves+1,iBook=F.hist.length-1,off=F.off||cleanSAN(san)!==cleanSAN(line[iBook]||'');
     setGame(ng);setLastMv(mv);setRevealHint(false);clr();
     if(sv.mate){freeSet({hist,moves:n,hint:null,off,busy:false});setOpenStep(line.length);setOpenMsg('\ud83c\udf89 '+san+' is checkmate! That\'s the '+learnLabel+'.'+finishRep());return;}
@@ -11018,11 +11039,11 @@ function AppMain(){
       const off2=off||cleanSAN(rsan)!==cleanSAN(line[iBook+1]||'');
       const hint=(fromEngine&&pv.length>1)?pv[1]:null;
       setGame(ng2);setLastMv(rm);setOpenStep(Math.min(line.length-1,hist2.length-1));
-      if(n>=FREE_MAXMOVES){learnRepRef.current.miss=true;freeSet({hist:hist2,K:v.M,hint:null,off:off2,busy:false,over:true,last:rm});setOpenMsg('\u2717 '+FREE_MAXMOVES+' moves and no mate: by the 50-move rule that is a draw. Tap \u21bb Try again.');repaint();return;}
+      if(n>=FREE_MAXMOVES){learnRepRef.current.miss=true;freeSet({hist:hist2,K:v.M,hint:null,off:off2,busy:false,over:true,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2717 '+FREE_MAXMOVES+' moves and no mate: by the 50-move rule that is a draw. Tap \u21bb Try again.');repaint();return;}
       /* #550 HEX-T-15: a kept move on the book line gets the lesson's own note for it (the demo's reason), after the king's answer. Only while
          the move AND the reply are both the book's (off2 false), because a note describes the scripted position and may name the reply. */
       const _fn=off2?'':String((learnNotesRef.current||[])[iBook]||'').trim();
-      freeSet({hist:hist2,K:v.M,hint,off:off2,busy:false,last:rm});setOpenMsg('\u2713 '+san+': the king answers '+rsan+'.'+(_fn?(' '+_fn):''));repaint();
+      freeSet({hist:hist2,K:v.M,hint,off:off2,busy:false,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2713 '+san+': the king answers '+rsan+'.'+(_fn?(' '+_fn):'')+_stTail);repaint();
     })();
   };
   const sfxMove=(gB,mv)=>{try{if(!gB||!mv)return;const ng=makeMove(gB,mv);let k='move';if(ng&&ng.board&&isInCheck(ng.board,ng.turn))k='check';else if(mv.castle)k='castle';else if(mv.promo)k='promote';else if((gB.board&&gB.board[mv.tr]&&gB.board[mv.tr][mv.tc])||mv.epCap)k='capture';playSfx(k);}catch(e){}};
