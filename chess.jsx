@@ -2660,6 +2660,12 @@ function mistakeHint(pos,bestMove,playedMv,D){
    (concreteRead first, then the move's motifs) but WITHOUT the card's engine lines (the q7 (b) wording turns on them and an old card has
    none), so the type never depends on when the card was saved. MISTAKE_TYPES_V is stamped beside it (typeV) so a later change to the rule
    can re-type old cards once. Which list the drill or the cap uses is his pick, not built here. */
+/* DR5 (batch 17, B4; jobs/no-row-of-mistake-types-above-the-drill-board-on-his-phone-2026-12-15): THE ROW OF TYPES IS DRAWN DOWN TO A 26PX ROOM,
+   NOT 32. On his phone (the Home Screen app, recording B 1:48 at BRD-7) the drill board sits at 226, 51 higher than the harness's Home Screen
+   layout put it (277), so the room between the goal card and the board is about 31 - under the old 32 floor, and the row gave way: no types,
+   though his pick C on Desk 172 says the row is there. The chips take the room they are given (min(44, room)), so at 31 they are 31 tall and
+   the board does not move. Under 26 (a larger text size on a short phone: 320x568 at x1.25 leaves 18) the row still gives way. */
+const DRILL_TYPE_MIN=26;
 const MISTAKE_TYPES=['mate','fork','pin','material','defense','check','discovered','promotion','quiet'];
 /* DR1 (batch 17, B4; jobs/the-mistake-type-key-defence-is-renamed-with-a-store-migration-2026-12-11): version 2 renames the type key 'defence'
    to 'defense' (the label was already 'Defense', #555 q25 C). The RULE did not change, so a version-1 card is NOT re-read (concreteRead is
@@ -17150,8 +17156,8 @@ function AppMain(){
            NINE TYPES sits in this room above the board - the room the one board height leaves (82 at 375x761, 54 at 320x568) - so it costs the board
            nothing: the slot keeps the height it is given and the row is drawn inside it, centred. All first, then the nine - the ones he has cards of first, each
            group in the list's fixed order - each with its count; a type with no card is drawn dimmed, last, and does nothing. The row scrolls sideways inside the screen (ten chips do not fit a phone's
-           width). Where the room is under 32 (a larger text size on a short phone) the row gives way, as the graph does: the drill is all types. */
-        const _rh=boardAtFor('pz');const _tyOn=mistakeMode&&!!drillTypeN&&drillKindRef.current==='mistake'&&_rh>=32;const _ch=Math.min(44,Math.floor(_rh));
+           width). Where the room is under DRILL_TYPE_MIN, 26 (a larger text size on a short phone; it was 32 until DR5) the row gives way, as the graph does: the drill is all types. */
+        const _rh=boardAtFor('pz');const _tyOn=mistakeMode&&!!drillTypeN&&drillKindRef.current==='mistake'&&_rh>=DRILL_TYPE_MIN;const _ch=Math.min(44,Math.floor(_rh));   /* DR5 (batch 17, B4): was _rh>=32 - see DRILL_TYPE_MIN */
         const _tyL={all:'All',mate:'Mate',fork:'Fork',pin:'Pin',material:'Material',defense:'Defense',check:'Check',discovered:'Discovered',promotion:'Promotion',quiet:'Quiet'};
         return(<div ref={boardAtSlotRef} data-ct="pz-above-board" data-k="pz" aria-hidden={_tyOn?undefined:'true'} style={{order:1 /* after pz-top in the DOM, so between the goal card (order 1) and the board (order 2) */,flex:'0 1 '+_rh+'px',minHeight:0,width:'100%',...(_tyOn?{display:'flex',alignItems:'center',overflow:'hidden'}:null)}}>
           {_tyOn&&(<div data-ct="pz-types" role="group" aria-label="Practice one type of mistake" style={{flex:'1 1 auto',minWidth:0,height:_ch,display:'flex',gap:6,overflowX:'auto',overflowY:'hidden',padding:'0 6px',boxSizing:'border-box',scrollbarWidth:'none'}}>
