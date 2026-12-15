@@ -23,6 +23,7 @@
 //             cards; All deals the three again; a type with no card is disabled.
 //  TC-R555ty8 zero app errors.
 // CONTROL-RECORD: 96cd4463 2026-12-10 total=38 red=27 scope=trial:c2a089aa2806 how=(run at f62a2d8d) #555 B2 job 38 step 2: the tree before the change (9633e840's chess.jsx, CT_SRC and CT_APP both on it) - no MISTAKE_TYPE_CAP and the old capMistakes (TC-R555ty1 both, ty2 two, ty3 the typed pool, ty4 the upgrade: 140 kept), and no type row in the drill (ty5 and ty7 at kunal761, 320x568 and the Home Screen app; ty6 and ty8 green); the change (trial 53f31283a202) 38/0
+// CONTROL-RECORD: e4e18e25 2026-12-15 total=46 red=1 scope=trial:292011995a53 how=DR5 (batch 17 B4): the run head's own bundle, before the change (the row needs a 32 room) - TC-R555ty9's row line red with the goal card 51 lower (room 31, no pz-types); unpushed and every other line green; the fix trial 50a1ec6e9c01 46/0
 // SELECTOR-OPENED: drill-count reading=fallback B6 batch 17: the counter is read through drill-counter or this hook; with neither, m is null and TC-R555ty7's counts are red
 // SELECTOR-OPENED: pz-types reading=presence B6 batch 17: TC-R555ty5 needs the type row read through this hook inside the screen between the goal and the board
 // SELECTOR-OPENED: pz-type reading=presence B6 batch 17: TC-R555ty5 needs ten chips read through this hook, 44 tall, and TC-R555ty7 taps them by it
@@ -92,4 +93,30 @@ L.run(async()=>{
     const z=al.chips.filter(c=>c.n===0);
     L.say(z.length===7&&z.every(c=>c.dis),'TC-R555ty7 '+geo+': the seven types with no card are disabled ('+z.map(c=>c.t).join(',')+')');
     L.say(b.errs.length===0,'TC-R555ty8 '+geo+': zero app errors',b.errs.slice(0,3));await b.close();}
+  // ── C: HIS STORE ON HIS PHONE'S ROOM [DR5, batch 17 B4; jobs/no-row-of-mistake-types-above-the-drill-board-on-his-phone-2026-12-15] ──────────────
+  // His phone (recording B 1:48, gallery step BRD-7, the Home Screen app): "Practice your mistakes (Card 1 of 189)" and NO row of types; the board
+  // at 226. The harness's Home Screen layout puts the drill board at 277, so the room between the goal card and the board reads 82 here; his board
+  // sits 51 higher, which leaves about 31 - under the 32 the row needed, so it gave way. MEASURED on the run head's bundle 292011995a53 at kunal761
+  // with the goal card pushed down 51 (his top inset, the board staying at 226): room 31, no pz-types; with the fix (DRILL_TYPE_MIN 26) the row is
+  // 31 tall in it. The store is like his: TC-R555ty9's cards are the generated puzzles' positions saved by an older build - no type, no version.
+  //  TC-R555ty9 PRECONDITION the drill opened on the old-format store (All counts the playable cards) and the room really is under 32 (the
+  //             push reached the layout; at kunal761 unpushed it is 82).
+  //  TC-R555ty9 the row is on screen in that room: All and the nine, each at least 26 tall and no taller than the room, between the goal card
+  //             and the board, inside the screen; the board stays 375 wide at 226.
+  //  TC-R555ty9 and unpushed at kunal761 the same store draws the row at 44.
+  {const src=require('fs').readFileSync(require('path').join(__dirname,'..','..','chess.jsx'),'utf8');const _i=src.indexOf('const PZGEN_RAW=');
+   const RAW=JSON.parse(src.slice(_i+16,src.indexOf('\n',_i)).replace(/;\s*$/,''));const old=[];
+   for(const x of RAW){if(old.length>=189)break;try{const g=E.fromFEN(x.f);const m=E.findMoveBySAN(g,x.s[0]);if(!m)continue;old.push({fen:x.f,uci:'abcdefgh'[m.fc]+(8-m.fr)+'abcdefgh'[m.tc]+(8-m.tr),label:'Inaccuracy',played:'Qxd5+',ts:1791000000000+old.length,last:null,wc:{g:'Inaccuracy',drop:8}});}catch(e){}}
+   for(const push of [51,0]){const tag='kunal761'+(push?' with the goal card 51 lower (his phone: the board at 226 under his 51 inset)':'');
+    const b=await L.launch({geo:'kunal761',name:'g991ty-old-'+push,store:{ct_pool:'3',ct_mymistakes:old}});
+    if(push)await b.page.addInitScript((px)=>{document.addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='[data-ct="pz-top"]{margin-top:'+px+'px!important}';document.head.appendChild(st);});},push);
+    await b.open();let ok=true;
+    try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1500);}catch(e){ok=false;}
+    const r=await read(b);const room=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="pz-above-board"]');return e?+e.getBoundingClientRect().height.toFixed(1):null;});
+    const all0=r.chips.find(c=>c.t==='all');
+    L.say(ok&&old.length===189&&r.m!=null&&r.m>100&&room!=null&&(push?room<32:room>=44),'TC-R555ty9 PRECONDITION '+tag+': the drill is open on '+old.length+' old-format cards (no type; Card 1 of '+r.m+') and the room above the board is '+room+(push?' (under the old 32)':''),{m:r.m,room});
+    L.say(r.chips.length===10&&!!all0&&all0.n===r.m&&!!r.row&&r.chips.every(c=>c.box&&c.box.h>=26&&c.box.h<=Math.min(44,room||0)+0.5)&&r.row.l>=-0.5&&r.row.r<=r.vw+0.5&&!!r.top&&!!r.board&&r.row.t>=r.top.b-0.5&&r.row.b<=r.board.t+0.5,
+      'TC-R555ty9 '+tag+': the row of types is on screen between the goal card and the board - All '+(all0&&all0.n)+' and '+(r.chips.length-1)+' types, '+(r.chips[0]&&r.chips[0].box?r.chips[0].box.h:'-')+' tall',{row:r.row,top:r.top&&r.top.b,board:r.board&&r.board.t,chips:r.chips.map(c=>c.t+' '+c.n+' '+(c.box&&c.box.h))});
+    L.say(!!r.board&&Math.abs(r.board.w-375)<=0.5&&Math.abs(r.board.t-226)<=0.5,'TC-R555ty9 '+tag+': the board stays 375 wide at 226 ('+(r.board&&(r.board.w+' at '+r.board.t))+')');
+    L.say(b.errs.length===0,'TC-R555ty8 old store '+(push?'pushed':'kunal761')+': zero app errors',b.errs.slice(0,3));await b.close();}}
 },'351-mistakes-drill-by-type');
