@@ -19,6 +19,11 @@
 //  TC-R555lc6 the board is the same on Full and on Half (his rule: the board is as big as it can be; the cards' row is not paid for by it),
 //             and under the short fit (375x730, where the graph is drawn under the cards) the graph's room is 58 or more on Full.
 //  TC-R555lc7 zero app errors.
+//  TC-R556rv36 [batch 17 B4, RV36; jobs/review-best-three-cards-can-show-the-same-move-twice-2026-12-15] (node, no browser): ONE CARD PER
+//             FIRST MOVE. chess.jsx's own makeBestLines (read out of CT_SRC or chess.jsx) is driven by a stand-in Worker fed UCI info lines: a
+//             search that stops part-way through its depth-13 update leaves Re5 (e8e5) in slot 1 from depth 12 and in slot 2 from depth 13 - his
+//             screenshot's 28...Re5 -3.8, 28...Re5 -3.7, 28...Re1+ -4.0. The answer must name each first move once (here two cards: e8e5 at its
+//             depth-13 score -370, then e8e1), and a clean depth-12 search with three different moves still gives all three in slot order.
 //  TC-R556rv1 [batch 17 B4, RV1; jobs/review-line-cards-ellipsize-a-four-character-move-on-his-phone-2026-12-14]: side by side (Full at
 //             375x761, and 320x568) every card's first move is WHOLE - rev-line-first scrollWidth <= clientWidth - and so is its score, at
 //             every ply 8 to 26 of the Opera game (#556 read 'Rxd7' 30 in a 26 box at 375x761, 30 in 27 at 320x568: 'Rx...'). Its
@@ -26,6 +31,7 @@
 //             (Qxf3, Qb4+, Rxd7, Bxf6 on #556), so the case that was cut is the case that is read. CT_G990LC_RV_GEOS narrows it.
 // CONTROL-RECORD: 96cd4463 2026-12-10 total=78 red=23 scope=trial:0622d6838e8a how=(run at 1ad1af92) #555 B2 job 34: the tree before the change (044d2055's chess.jsx, the cards stacked on Full at 360 wide and up and 700 tall and up, no side label) - TC-R555lc2 red on Full at kunal761, kunal730 and 390 at both plies (21 or 27 tall, stacked), TC-R555lc4 red at all 16 readings (no label), TC-R555lc6 red at kunal730 (the graph's room 40); the change (trial a49d6563bbe7) 78/0
 // CONTROL-RECORD: 566e044c 2026-12-14 total=120 red=22 scope=trial:292011995a53 how=batch 17 B4 RV1: the #556 bundle (the tree before, rev-line-first flex 0 1 auto in a 101/102 card) - TC-R556rv1 red at kunal761 and se on Full at plies 8, 9, 14, 18-22, 24-26 (11 each: Qxf3 30/26, Rxd7 30/26, O-O-O, 30/27 at 320); the denominator lines and every other line green
+// CONTROL-RECORD: 0ca1aab4 2026-12-15 total=3 red=1 scope=env:CT_G350_ONLY=rv36 how=batch 17 B4 RV36, THE SUBJECT REMOVED: run with CT_SRC = 096b4702's chess.jsx (makeBestLines keeping one line per MultiPV slot) - TC-R556rv36's stopped-search line red (e8e5 -380, e8e5 -370, e8e1 -400: the same move twice); this tree 3/0
 // SELECTOR-OPENED: rev-lines-side reading=presence B6 batch 17: TC-R555lc4 needs exactly one label read through this hook with the wanted words
 // CT_G990LC_GEOS (default kunal761,kunal730,390,se) runs some geometries only - the grading machine's job runs kunal761, kunal730 and se.
 // KNOW ITS LIMIT: one game, two positions, engine line off; the open-line card (a card tapped) is gate 306's.
@@ -42,7 +48,28 @@ const read=(b)=>b.page.evaluate(()=>{
     label:lbl.map(e=>({txt:(e.innerText||'').replace(/\s+/g,' ').trim(),box:R(e),cut:e.scrollWidth>e.clientWidth+1})),graph:eg[0]||null};});
 const waitReady=async(b)=>{let r=null;for(let i=0;i<40;i++){await b.page.waitForTimeout(400);r=await read(b);if(r.state==='ready'||r.state==='none')break;}return r;};
 const sc=(s)=>{const m=String(s).match(/^(-?)M(\d+)$/);if(m)return m[1]?-1000+(+m[2]):1000-(+m[2]);const v=parseFloat(s);return isFinite(v)?v:NaN;};
+// RV36: makeBestLines out of the source, in node, under a stand-in Worker that the test feeds line by line.
+function bestLinesProbe(lines){
+  const fs=require('fs'),path=require('path');const src=fs.readFileSync(process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'),'utf8').split('\n');
+  const starts=[];for(let i=0;i<src.length;i++)if(/^(async\s+function|function|const|let|var)\s/.test(src[i]))starts.push(i);
+  const out={};for(let s=0;s<starts.length;s++){const m=/^(?:function|const)\s+([A-Za-z_$][\w$]*)/.exec(src[starts[s]]);if(m&&(m[1]==='makeBestLines'||m[1]==='bestLinesPick'))out[m[1]]=src.slice(starts[s],s+1<starts.length?starts[s+1]:src.length).join('\n');}
+  if(!out.makeBestLines)return {err:'makeBestLines not found'};
+  let W=null;class Worker{constructor(){this.sent=[];W=this;}postMessage(m){this.sent.push(m);}terminate(){}}
+  const mk=new Function('Worker','engDetSearch','BEST_LINES_MS',(out.bestLinesPick||'')+'\n'+out.makeBestLines+'\nreturn makeBestLines;')(Worker,()=>'go nodes 30000',1500);
+  const E=mk();let got='none';E.ask('4r1k1/8/8/8/P7/8/8/6K1 b - - 0 28',(rows)=>{got=rows;});
+  W.onmessage({data:'readyok'});for(const l of lines)W.onmessage({data:l});W.onmessage({data:'bestmove e8e5'});return {got,sent:W.sent};
+}
 L.run(async()=>{
+  {const STALE=['info depth 12 seldepth 18 multipv 1 score cp -380 nodes 1 pv e8e5 a4a5','info depth 12 seldepth 18 multipv 2 score cp -400 nodes 1 pv e8e1 g1h2','info depth 12 seldepth 18 multipv 3 score cp -420 nodes 1 pv g8f7 a4a5',
+      'info depth 13 seldepth 20 multipv 2 score cp -370 nodes 2 pv e8e5 a4a5','info depth 13 seldepth 20 multipv 3 score cp -400 nodes 2 pv e8e1 g1h2'];
+   const CLEAN=STALE.slice(0,3);
+   const a=bestLinesProbe(STALE),c=bestLinesProbe(CLEAN);
+   const fm=(r)=>Array.isArray(r)?r.map(x=>x.pv[0]):r;
+   L.say(!a.err&&Array.isArray(a.got)&&Array.isArray(c.got)&&a.sent.some(m=>/^position fen /.test(m)),'TC-R556rv36 PRECONDITION chess.jsx\'s makeBestLines answered both fed searches through the stand-in worker ('+JSON.stringify(fm(a.got))+'; '+JSON.stringify(fm(c.got))+')',{err:a.err});
+   const f=fm(a.got)||[];
+   L.say(Array.isArray(a.got)&&new Set(f).size===f.length&&f.length===2&&f[0]==='e8e5'&&a.got[0].cp===-370&&f[1]==='e8e1','TC-R556rv36 a search stopped part-way through an update (Re5 in slots 1 and 2) gives each first move once: '+JSON.stringify(a.got&&a.got.map(x=>x.pv[0]+' '+x.cp))+' (want e8e5 -370, e8e1 -400)',a.got);
+   L.say(JSON.stringify(fm(c.got))===JSON.stringify(['e8e5','e8e1','g8f7']),'TC-R556rv36 a clean search with three different moves still gives all three, in slot order ('+JSON.stringify(fm(c.got))+')',c.got);}
+  if(process.env.CT_G350_ONLY==='rv36'){L.note('CT_G350_ONLY=rv36: the node block alone');return;}
   const boards={};
   for(const geo of String(process.env.CT_G990LC_GEOS||'kunal761,kunal730,390,se').split(','))for(const size of ['full','half']){
     const b=await L.launch({geo,name:'g990lc-'+geo+'-'+size,store:{ct_pool:'3',ct_graphsize:size,ct_evalgraph:'1'}});await b.open();let ok=true;
