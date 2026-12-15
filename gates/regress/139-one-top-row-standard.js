@@ -89,6 +89,23 @@ L.run(async()=>{
    L.say(r.w!=null&&Math.abs(r.w-r.vw)<=1&&Math.abs(r.x)<=1,'TC-R215s '+tag+' the lobby board is the screen width ('+r.w+' of '+r.vw+' at x '+r.x+')',r);
    L.say(r.join!=null&&r.tab!=null&&r.join<=r.tab+0.5,'TC-R215s '+tag+' Join is reachable by scrolling and ends on screen, above the tab bar if one is shown (bottom '+r.join+', limit '+r.tab+')',r);
    L.say(b.errs.length===0,'TC-R215s '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
+  // ── TC-R215zy [#556 B3 LY7, jobs/formatting-audit-p1s-2026-11-12, FMT-B-03]: THE SIGNED-OUT ONLINE SCREEN'S BACK IS THE TOP ROW'S 44x44 CORNER. Play -> Online -> Continue
+  //    with no account (no stub): the Back (data-ct online-back, aria-label Back) is the row's left corner - 44x44 at x TOP_EDGE (8), y TOP_Y (2),
+  //    the same box Home takes on every other Play screen - not a 68x40 pill under the board (radius 10, y 476 at kunal761 and 397 at 320x568),
+  //    and tapping it opens the setup sheet. PRECONDITION first: the screen is the sign-in one (its words), the menu corner is on screen.
+  for(const [gn,geo] of [['kunal761','kunal761'],['320x568','se']]){const tag='online sign-in '+gn;
+   const b=await L.launch({geo:L.geoKey(geo),name:'top139-signedout',store:{ct_pool:'3'}});await b.open();let ok=true;
+   try{await P.states['online-continue'](b);await b.page.waitForFunction(()=>/Sign in with Google/.test(document.body.innerText||''),{timeout:15000});await b.settle(800);}catch(e){ok=false;L.note(tag+': '+String(e).slice(0,120));}
+   const r=await b.page.evaluate(()=>{const R=e=>{if(!e)return null;const q=e.getBoundingClientRect();return {x:+q.left.toFixed(1),y:+q.top.toFixed(1),w:+q.width.toFixed(1),h:+q.height.toFixed(1),br:getComputedStyle(e).borderTopLeftRadius};};
+     const bs=[...document.querySelectorAll('button[aria-label="Back"]')].filter(x=>x.getBoundingClientRect().width>0);
+     return {n:bs.length,back:R(bs[0]),menu:R([...document.querySelectorAll('button[aria-label="Menu and settings"]')].find(x=>x.getBoundingClientRect().width>0))};});
+   L.say(ok&&r.n>=1&&!!r.menu,'TC-R215zy '+tag+' PRECONDITION the sign-in screen (Sign in with Google) shows a Back and the menu corner',r);
+   const bk=r.back;
+   L.say(!!bk&&Math.abs(bk.w-44)<=0.6&&Math.abs(bk.h-44)<=0.6,'TC-R215zy '+tag+' the Back is a 44x44 corner ('+(bk&&bk.w+'x'+bk.h)+')',r);
+   L.say(!!bk&&!!r.menu&&at8(bk.x)&&atY(bk.y,geo)&&Math.abs(bk.y-r.menu.y)<=0.6&&bk.br==='12px','TC-R215zy '+tag+' the Back sits at x '+(bk&&bk.x)+' y '+(bk&&bk.y)+' in the top row with the menu at y '+(r.menu&&r.menu.y)+', radius '+(bk&&bk.br)+' (8, TOP_Y, same row, 12)',r);
+   try{await b.tapCt('online-back',700);}catch(e){}
+   const t=await b.texts();L.say(t.some(x=>/^‹ Home$/.test(x)),'TC-R215zy '+tag+' tapping the Back opens the setup sheet (its ‹ Home is shown)');
+   L.say(b.errs.length===0,'TC-R215zy '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
   // ── TC-R215t..y [cg6, jobs/formatting-audit-p2-p3-2026-11-12, the parts not built], at kunal761, every element found by its words or role:
   //    t (A-09) one card radius, 12: the lesson note box and moves panel (8 on the tip), the puzzle Solved box (10), the Account sheet (18) and
   //      its Pro card (14); u (A-08) the lesson note box takes the same left and right edges as the row and the moves panel under the board
