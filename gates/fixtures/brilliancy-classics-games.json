@@ -1,5 +1,5 @@
 {
- "about": "The game scores behind the Brilliant library's famous-games shelf (batch 13, jobs/brilliancy-library-and-motif-coverage-2026-09-23, seeding source 3). `games`: each a famous game as a move list (or, with `fen`, a position and the moves from it), `who` as the card names it, and `why`: the explanation written for this app for each move that may enter the shelf, keyed by move as gates/make-brilliancy-classics.js names it (16.Qb8+, 17...Be6). A move enters chess.jsx's BRIL_CLASSICS only when it has a `why` here AND gates/fixtures/brilliancy-classics-measured.json records that the app's own engine and rule grade it Brilliant. Game scores are facts; no explanation is copied from anywhere. Every move list is replayed strictly (each move must be legal and written exactly as the app writes it) by the script and by gate 168. `threat`: for a move the game ENDED on (the opponent resigned), the line the move threatened, used as the card's line; it is analysis of a forced line, checked for legality by the tagger's own replay.",
+ "about": "The game scores behind the Brilliant library's famous-games shelf (batch 13, jobs/brilliancy-library-and-motif-coverage-2026-09-23, seeding source 3). `games`: each a famous game as a move list (or, with `fen`, a position and the moves from it), `who` as the card names it, and `why`: the explanation written for this app for each move that may enter the shelf, keyed by move as gates/make-brilliancy-classics.js names it (16.Qb8+, 17...Be6). A move enters chess.jsx's BRIL_CLASSICS only when it has a `why` here AND gates/fixtures/brilliancy-classics-measured.json records that the app's own engine and rule grade it Brilliant. Game scores are facts; no explanation is copied from anywhere. Every move list is replayed strictly (each move must be legal and written exactly as the app writes it) by the script and by gate 168. `threat`: for a move the game ENDED on (the opponent resigned), the line the move threatened, used as the card's line; it is analysis of a forced line, checked for legality by the tagger's own replay. BR7 (batch 17, Kunal's Desk 191 answer, rule A: clause A's line at 3.6754): four explained moves are no longer graded Brilliant by the app (immortal 19.e5, adams 21.a4, nezhmetdinov 28.Bxf7+, petrosian-spassky 24.Rxf4, each a sacrifice whose lossWin is Good, not Excellent), so their explanations moved from `why` to `whyNotBrilliantUnderRuleA`, kept word for word and read by nothing, so the shelf and gate 168's TC-R233a agree that an explanation is written only for a move the app grades Brilliant.",
  "games": [
   {
    "id": "opera",
@@ -25,8 +25,10 @@
    "pgn": "1.e4 e5 2.f4 exf4 3.Bc4 Qh4+ 4.Kf1 b5 5.Bxb5 Nf6 6.Nf3 Qh6 7.d3 Nh5 8.Nh4 Qg5 9.Nf5 c6 10.g4 Nf6 11.Rg1 cxb5 12.h4 Qg6 13.h5 Qg5 14.Qf3 Ng8 15.Bxf4 Qf6 16.Nc3 Bc5 17.Nd5 Qxb2 18.Bd6 Bxg1 19.e5 Qxa1+ 20.Ke2 Na6 21.Nxg7+ Kd8 22.Qf6+ Nxf6 23.Be7#",
    "why": {
     "11.Rg1": "The rook steps aside and leaves the bishop on b5 to the pawn. After cxb5, h4 and h5 chase the queen, and White gains the time to bring every piece out.",
-    "19.e5": "A pawn move that leaves the second rook to be taken with check. It shuts the queen out of g7, and after Qxa1+ Ke2 White threatens Nxg7+ and mate.",
     "22.Qf6+": "The queen is given up to pull the knight off g8. After Nxf6 nothing guards e7, and Be7 is mate."
+   },
+   "whyNotBrilliantUnderRuleA": {
+    "19.e5": "A pawn move that leaves the second rook to be taken with check. It shuts the queen out of g7, and after Qxa1+ Ke2 White threatens Nxg7+ and mate."
    }
   },
   {
@@ -105,8 +107,10 @@
    "pgn": "1.e4 e5 2.Nf3 d6 3.d4 exd4 4.Qxd4 Nc6 5.Bb5 Bd7 6.Bxc6 Bxc6 7.Nc3 Nf6 8.O-O Be7 9.Nd5 Bxd5 10.exd5 O-O 11.Bg5 c6 12.c4 cxd5 13.cxd5 Re8 14.Rfe1 a5 15.Re2 Rc8 16.Rae1 Qd7 17.Bxf6 Bxf6 18.Qg4 Qb5 19.Qc4 Qd7 20.Qc7 Qb5 21.a4 Qxa4 22.Re4 Qb5 23.Qxb7",
    "why": {
     "19.Qc4": "The queen is offered where the queen can take it. Black cannot take: the black queen must keep guarding e8, and after Qxc4, Rxe8+ leads to mate on the back rank.",
-    "21.a4": "A pawn is offered to pull the queen off b5. After Qxa4, Re4 hits it again, and it is running out of squares from which to guard e8.",
     "22.Re4": "The rook steps onto e4 where the queen could take it, but the queen must keep guarding e8. After Qb5, Qxb7 leaves it nowhere to go."
+   },
+   "whyNotBrilliantUnderRuleA": {
+    "21.a4": "A pawn is offered to pull the queen off b5. After Qxa4, Re4 hits it again, and it is running out of squares from which to guard e8."
    }
   },
   {
@@ -206,8 +210,10 @@
    "who": "Nezhmetdinov v Chernikov, Rostov 1962",
    "pgn": "1.e4 c5 2.Nf3 Nc6 3.d4 cxd4 4.Nxd4 g6 5.Nc3 Bg7 6.Be3 Nf6 7.Bc4 O-O 8.Bb3 Ng4 9.Qxg4 Nxd4 10.Qh4 Qa5 11.O-O Bf6 12.Qxf6 Ne2+ 13.Nxe2 exf6 14.Nc3 Re8 15.Nd5 Re6 16.Bd4 Kg7 17.Rad1 d6 18.Rd3 Bd7 19.Rf3 Bb5 20.Bc3 Qd8 21.Nxf6 Be2 22.Nxh7+ Kg8 23.Rh3 Re5 24.f4 Bxf1 25.Kxf1 Rc8 26.Bd4 b5 27.Ng5 Rc7 28.Bxf7+ Rxf7 29.Rh8+ Kxh8 30.Nxf7+ Kh7 31.Nxd8 Rxe4 32.Nc6 Rxf4+ 33.Ke2",
    "why": {
-    "28.Bxf7+": "The bishop is given up on f7. After Rxf7, Rh8+ drags the king to h8, and Nxf7+ forks the king and the queen.",
     "29.Rh8+": "The rook is given up to drag the king to h8. After Kxh8, Nxf7+ forks the king and the queen."
+   },
+   "whyNotBrilliantUnderRuleA": {
+    "28.Bxf7+": "The bishop is given up on f7. After Rxf7, Rh8+ drags the king to h8, and Nxf7+ forks the king and the queen."
    }
   },
   {
@@ -216,11 +222,13 @@
    "pgn": "1.Nf3 Nf6 2.g3 g6 3.c4 Bg7 4.Bg2 O-O 5.O-O Nc6 6.Nc3 d6 7.d4 a6 8.d5 Na5 9.Nd2 c5 10.Qc2 e5 11.b3 Ng4 12.e4 f5 13.exf5 gxf5 14.Nd1 b5 15.f3 e4 16.Bb2 exf3 17.Bxf3 Bxb2 18.Qxb2 Ne5 19.Be2 f4 20.gxf4 Bh3 21.Ne3 Bxf1 22.Rxf1 Ng6 23.Bg4 Nxf4 24.Rxf4 Rxf4 25.Be6+ Rf7 26.Ne4 Qh4 27.Nxd6 Qg5+ 28.Kh1 Ra7 29.Bxf7+ Rxf7 30.Qh8+",
    "why": {
     "21.Ne3": "The knight comes to e3 and leaves the rook on f1 to the bishop. That bishop was Black's best attacker, and once it is gone White's pieces take over the light squares.",
-    "24.Rxf4": "The rook is given up for the knight. After Rxf4, Be6+ Rf7, Ne4 the bishop on e6 and the two knights rule the board, and Black's rooks have nothing to do.",
     "30.Qh8+": "The queen is given up to drag the king to h8. After Kxh8, Nxf7+ forks the king and the queen, and White comes out a knight ahead."
    },
    "threat": {
     "30.Qh8+": "Kxh8 Nxf7+ Kg7 Nxg5"
+   },
+   "whyNotBrilliantUnderRuleA": {
+    "24.Rxf4": "The rook is given up for the knight. After Rxf4, Be6+ Rf7, Ne4 the bishop on e6 and the two knights rule the board, and Black's rooks have nothing to do."
    }
   },
   {

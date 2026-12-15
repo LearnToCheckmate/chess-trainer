@@ -31,15 +31,19 @@ const fs=require('fs'),path=require('path'),cp=require('child_process'),os=requi
 const ROOT=path.join(__dirname,'..');const SF=path.join(ROOT,'stockfish-18-lite-single.js');const DEPTH=16;
 const CACHE=path.join(ROOT,'claude','agents','brilliant','555-step7-engine.json');
 const NEAR=3.6754;
+// BR7 (batch 17): rule A shipped, so clause A's test in chess.jsx now reads lossWin<_lineA (BRIL_A_LINE 3.6754). The variants are written
+// against whichever form the measured tree carries, so D, A and C mean the same rules on a tree before BR7 and after it.
+const SRC0=(()=>{try{return fs.readFileSync(process.env.CT_SRC||path.join(ROOT,'chess.jsx'),'utf8');}catch(e){return '';}})();
+const LA=SRC0.indexOf('lossWin<_lineA && evAfter>=BRIL_FLOOR')>=0?'lossWin<_lineA && evAfter>=BRIL_FLOOR':'lossWin<BRIL_A && evAfter>=BRIL_FLOOR';
 const VARIANTS={
-  D:[],
-  A:[['lossWin<BRIL_A && evAfter>=BRIL_FLOOR','lossWin<3.6754 && evAfter>=BRIL_FLOOR']],
-  C:[['lossWin<BRIL_A && evAfter>=BRIL_FLOOR','lossWin<3.6754 && evAfter>=BRIL_FLOOR'],['if(originPre>=3&&gapWin<BRIL_A){escape=brilHasEscape(pos,pl);if(!escape)land=0;}','if(originPre>=3){land=0;}']]};
+  D:LA==='lossWin<BRIL_A && evAfter>=BRIL_FLOOR'?[]:[[LA,'lossWin<8.2096 && evAfter>=BRIL_FLOOR']],
+  A:[[LA,'lossWin<3.6754 && evAfter>=BRIL_FLOOR']],
+  C:[[LA,'lossWin<3.6754 && evAfter>=BRIL_FLOOR'],['if(originPre>=3&&gapWin<BRIL_A){escape=brilHasEscape(pos,pl);if(!escape)land=0;}','if(originPre>=3){land=0;}']]};
 // CT_BR1=1 [batch 17 BR1, jobs/measure-which-brilliant-rule-comes-closest-to-chess-com-2026-12-14]: the best-move rules, each rule D with clause A's line
 // (loss under 8.2096 win percent) replaced: M0 the move IS the engine's best (lossWin is 0 for a played best move); M1 and M2 best or within 1 / 2 win
 // percent of it; M3 within the top of the Excellent band (3.6754), which is option A's own line - so M3 reproduces A, the control for the other two.
 // Report-only, and the default output of this script is unchanged without the flag.
-if(process.env.CT_BR1){const L='lossWin<BRIL_A && evAfter>=BRIL_FLOOR';
+if(process.env.CT_BR1){const L=LA;
   for(const [n,m] of [['M0','0.0001'],['M1','1'],['M2','2']])VARIANTS[n]=[[L,'lossWin<'+m+' && evAfter>=BRIL_FLOOR']];}
 function engine(){
   const p=cp.spawn(process.execPath,[SF],{stdio:['pipe','pipe','ignore']});let buf='',waiter=null;

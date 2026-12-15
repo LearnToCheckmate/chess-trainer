@@ -27,6 +27,7 @@
 // CONTROL-RECORD: 76d9e736 2026-11-19 total=64 red=2 scope=trial:e922f8502f5f how=batch 13 control E (not a pairs break): starting a deck writes the famous cards into his own stored list - TC-R233m 'the famous moves are not his' red at both sizes (6 stored, 4 of theirs)
 // CONTROL-RECORD: ecc1f082 2026-12-01 total=69 red=4 scope=trial:5353187a8ec5 how=#554 n100: the tree before (a solved brilliant card draws no badge) - both TC-R233s lines red at kunal761 and se (no badge read); the other 65 green
 // CONTROL-RECORD: a685175e 2026-12-08 total=69 red=4 scope=trial:de542db73b51 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/a-brilliant-card-marks-the-move-brilliant-when-he-finds-it-with-the-reviews-cyan-double-exclamation-mark-2026-11-22--554.json, run at base 15c04624; the real tree bundle 72d3cbba8b6b passed every checked line): break no-mark-on-a-solved-brilliant-card, the solved card draws no badge - red: TC-R233s
+// CONTROL-RECORD: 8a7d3ec4 2026-12-14 total=70 red=2 scope=env:CT_SRC=D.jsx-md5-3ca3233f35de how=BR7 (batch 17, B6): the tree before rule A (a84fa9cd's chess.jsx, 54-row table; CT_APP /home/user/chess-trainer/app.js 292011995a53) against the rule-A classics record - TC-R233a every-row and the new TC-R233c 50-row line red; the TC-R233c precondition (seven rows plus the Immortal 19.e5 from the game) is green on both trees by design; the rule-A tree 70/0 on trial 2f79d7ffe155
 const L=require('../lib');
 // RE-PINNED at #555 B3 (jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b), his q17 with his q13 A): upright,
 // the drill's count sits in the top row between Previous and Next card, 'Card N of M' (just 'N of M' at 340 wide and under once M has two digits) and
@@ -69,8 +70,17 @@ L.run(async()=>{
      if(why.length)bad.push(c.classic+': '+why.join(', '));}
    L.say(CL.length>0&&bad.length===0,'node TC-R233b every one of the '+CL.length+' rows is a legal move the gate reads as a sacrifice, once only, with a line that plays move by move, who played it, its move number and an explanation',bad.slice(0,5));}
   // ── node: the rules that read the line, pinned to games ──────────────────────────────────────────────────────────────────────────
-  const op=byId('opera:16Qb8'),lt=byId('lasker-thomas:11Qxh7'),re=byId('reti:9Qd8'),bg=byId('polish-immortal:13Bg1'),im=byId('immortal:19e5'),ph=byId('philidor-legacy:1Qg8'),cap=byId('capablanca:29Qb2'),gc=byId('gold-coins:22Rxh3');
-  L.say([op,lt,re,bg,im,ph,cap,gc].every(Boolean),'node TC-R233c PRECONDITION the eight named rows are in the table (Opera 16.Qb8+, Lasker v Thomas 11.Qxh7+, Reti 9.Qd8+, Najdorf 13...Bg1, the Immortal 19.e5, Philidor\'s legacy, Capablanca 29...Qb2, Marshall 22...Rxh3)');
+  const op=byId('opera:16Qb8'),lt=byId('lasker-thomas:11Qxh7'),re=byId('reti:9Qd8'),bg=byId('polish-immortal:13Bg1'),ph=byId('philidor-legacy:1Qg8'),cap=byId('capablanca:29Qb2'),gc=byId('gold-coins:22Rxh3');
+  /* RE-PINNED BR7 (batch 17, rule A - Kunal's Desk 191 answer, 14 Dec 2026): the Immortal Game's 19.e5 costs lossWin above 3.6754 on the
+     kept engine numbers (Good, not Excellent), so rule A no longer grades it Brilliant and it LEAVES the table (50 rows, from 54: with
+     Adams 21.a4, Nezhmetdinov 28.Bxf7+ and Petrosian 24.Rxf4; measured by gates/measure-brilliant-554.js and
+     claude/agents/BR1-BRILLIANT-RULE-MEASURE-2026-12-15.md, "A ... famous-game moves kept 50 of 54"). Its INTERFERENCE reading is a
+     fact about the tagger, not the table, so TC-R233e below still asks it, of the position the game reaches (card built from the game). */
+  const imRow=byId('immortal:19e5');
+  const im=(()=>{try{const g=gen&&gen.games.find(x=>x.id==='immortal');const R=g&&M.replay(g);if(!R)return null;const i=R.r.plies.findIndex((p,k)=>R.name(k)==='19.e5');if(i<0)return null;
+    const m=R.r.plies[i].move;return {fen:E.toFEN(R.r.positions[i]),uci:E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc)+(m.promo||''),line:M.lineOf(R,i,g)};}catch(e){return null;}})();
+  L.say([op,lt,re,bg,ph,cap,gc].every(Boolean)&&!!im,'node TC-R233c PRECONDITION the seven named rows are in the table (Opera 16.Qb8+, Lasker v Thomas 11.Qxh7+, Reti 9.Qd8+, Najdorf 13...Bg1, Philidor\'s legacy, Capablanca 29...Qb2, Marshall 22...Rxh3), and the Immortal 19.e5 replays from the game');
+  L.say(!imRow&&!CL.some(c=>/^(immortal:19e5|adams:21a4|nezhmetdinov:28Bxf7|petrosian-spassky:24Rxf4)$/.test(c.classic))&&CL.length===50,'node TC-R233c BR7 rule A: the four explained moves rule A grades Good, not Brilliant (Immortal 19.e5, Adams 21.a4, Nezhmetdinov 28.Bxf7+, Petrosian 24.Rxf4) are not on the shelf, which holds 50 ('+CL.length+')');
   L.say(has(op,'deflection','high')&&has(op,'back-rank','high')&&has(op,'queen-sac','high'),'node TC-R233c DEFLECTION: the Opera Game\'s 16.Qb8+ pulls the knight off the d-file - deflection, a back-rank mate and a queen sacrifice',op&&tagsOf(op).t.tags);
   L.say(has(cap,'deflection','high')&&has(cap,'back-rank','high'),'node TC-R233c DEFLECTION: Capablanca\'s 29...Qb2 (Qxb2 Rd1 mate) is a deflection and a back-rank mate',cap&&tagsOf(cap).t.tags);
   L.say(!!gc&&!has(gc,'deflection')&&!has(gc,'attraction')&&!has(gc,'king-hunt'),'node TC-R233c and Marshall\'s 22...Rxh3 (a fork follows, nothing is pulled away) is none of deflection, drawing the king out or king hunt',gc&&tagsOf(gc).t.tags);

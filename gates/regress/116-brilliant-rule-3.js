@@ -8,6 +8,10 @@
 // CONTROL-RECORD: ad34c09 2026-11-11 total=44 red=3 scope=trial:ae73915f78b8 how=the bundle before rule 3 (t64, no New features row for it) - TC-R194k Z1, Z2 and Z3 red; the node blocks green
 // CONTROL-RECORD: a4182f6e 2026-12-01 total=40 red=2 scope=env:CT_SRC=chess.jsx-of-a4182f6e-md5-7c9b0ced4ccc how=#554 B3, his pick B on q25: the tree before - TC-R194f E1b red (the d4 knight with safe squares is not Brilliant at gap 0) and E1 red on its escape field only (its verdict, not Brilliant, is the same before and after: E1's verdict control is the nc-E row above); on chess.jsx d8bb82a95f9b 45/0 with block Z (trial 83aca49967b0)
 // CONTROL-RECORD: d8f11e60 2026-12-08 total=40 red=1 scope=env:CT_SRC=ctl116.jsx-md5-63474dc3fb43 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): 0fd75fcb's chess.jsx with clause A removed from rule 3's ok (no lossWin<BRIL_A) - TC-R194b A1 red alone; the real tree 45/0
+// CONTROL-RECORD: 8a7d3ec4 2026-12-14 total=46 red=6 scope=env:CT_SRC=D.jsx-md5-3ca3233f35de how=BR7 (batch 17, B6): the tree before rule A (a84fa9cd's chess.jsx, rule D: clause A at 8.2096, GRADE_VER 14; CT_APP /home/user/chess-trainer/app.js) - H3, H4, H5, A4, FT01 and F-ALL red; the rule-A tree 51/0 on trial 2f79d7ffe155
+// CONTROL-RECORD: 8a7d3ec4 2026-12-14 total=46 red=3 scope=env:CT_SRC=m-noext-md5-95a7372f3ee9 how=BR7: rule-A chess.jsx with the review's handed-in lossWin ignored (brilliantGate recomputes it) - A3, A4 and A5 red
+// CONTROL-RECORD: 8a7d3ec4 2026-12-14 total=46 red=2 scope=env:CT_SRC=m-nolinea-md5-52827ea07ebb how=BR7: rule-A chess.jsx with ext.lineA ignored (the regrade preview's old side graded at 3.6754 too) - H5 and A5 red
+// CONTROL-RECORD: 8a7d3ec4 2026-12-14 total=46 red=2 scope=env:CT_SRC=m-nobump-md5-242929b11d63 how=BR7: rule-A chess.jsx with GRADE_VER's rule-3 digit left at 4 - H4 and H6 red (a review stamped with the current version lists 21.R1xb6)
 'use strict';
 // gates/regress/116-brilliant-rule-3.js - BRILLIANT RULE 3, ON BY DEFAULT WITH ITS SWITCH. US-R127 / TC-R194a..k.
 //
@@ -35,7 +39,22 @@ const pick=g=>g&&{ok:g.ok,arm:g.arm,gT:g.gT,gSq:g.gSq,sac:g.sac,lossWin:g.lossWi
 L.run(async()=>{
   // ── H. THE DEFAULT AND ITS NUMBER ────────────────────────────────────────────────────────────────────────────────────────────
   L.say(E.BRIL_RULE_DEFAULT===3&&E.BRIL_RULE===3,'TC-R194a H1 rule 3 is the default (BRIL_RULE_DEFAULT '+E.BRIL_RULE_DEFAULT+', BRIL_RULE with no key '+E.BRIL_RULE+')');
-  L.say(E.BRIL_A===E.CLS_BANDS[2][0]&&E.BRIL_A===8.2096,'TC-R194a H2 clause A\'s number is the top of the Good band, 8.2096 (CLS_BANDS[2][0] '+E.CLS_BANDS[2][0]+')');
+  L.say(E.BRIL_A===E.CLS_BANDS[2][0]&&E.BRIL_A===8.2096,'TC-R194a H2 clauses E and K read the top of the Good band, 8.2096 (CLS_BANDS[2][0] '+E.CLS_BANDS[2][0]+')');
+  /* RE-PINNED BR7 (batch 17, Kunal's Desk 191 answer of about 9:11pm EST Mon 14 Dec 2026, "A: keep your pick"): RULE A - clause A's line
+     is cut to 3.6754, the top of the Excellent band, as BR1 measured it (claude/agents/BR1-BRILLIANT-RULE-MEASURE-2026-12-15.md: 33 of
+     chess.com's 33 kept, 9 extras). The line is asserted by its BEHAVIOUR on both sides of it (A3, A4 below), not by the constant alone. */
+  L.say(E.BRIL_A_LINE===E.CLS_BANDS[1][0]&&E.BRIL_A_LINE===3.6754,'TC-R194a H3 BR7 rule A: clause A\'s own line is the top of the Excellent band, 3.6754 (CLS_BANDS[1][0] '+E.CLS_BANDS[1][0]+', BRIL_A_LINE '+E.BRIL_A_LINE+')');
+  /* BR7: a review graded before rule A (stamped 14: rule 3 at clause A 8.2096, grades on) is regraded ONCE and the Grading changed sheet
+     lists what rule A takes away. His game 173899498196 (Kunal2023 v fernando1967, 2 Sep 2026) on its recorded numbers
+     (gates/fixtures/kunal/kunal-40-evals.json): 21.R1xb6 costs lossWin 4.36 (Good), Brilliant at 8.2096 and not under rule A. */
+  {const fs=require('fs'),path=require('path');const P=fs.readFileSync(path.join(__dirname,'../fixtures/kunal/kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(x=>x.trim()).filter(x=>/^\[/.test(x));
+   const KD=JSON.parse(fs.readFileSync(path.join(__dirname,'../fixtures/kunal/kunal-40-evals.json'),'utf8'));const url=Object.keys(KD.games).find(u=>/173899498196$/.test(u));
+   const KG=url&&KD.games[url];const R=KG&&E.loadSANs(E.parsePGN(P[KG.gi]));
+   const r14=R?E.regradeGame(R,KG.entry,'w',undefined,14):null,rNow=R?E.regradeGame(R,KG.entry,'w',undefined,E.GRADE_VER):null;
+   const ch=(r)=>r?r.changes.map(c=>c.no+c.side+' '+c.san+' '+c.from+'->'+c.to):null;
+   L.say(E.GRADE_VER===15,'TC-R194a H4 BR7 GRADE_VER moves to 15 with rule A (14 graded clause A at 8.2096), so every saved review is graded again once ('+E.GRADE_VER+')');
+   L.say(!!r14&&r14.changes.length===1&&r14.changes[0].san==='R1xb6'&&r14.changes[0].from==='Brilliant'&&r14.delta.bril===-1,'TC-R194a H5 BR7 the regrade of a review stamped 14 lists 21.R1xb6 Brilliant -> not Brilliant (its old side graded at 8.2096, its new side at 3.6754)',ch(r14));
+   L.say(!!rNow&&rNow.changes.length===0,'TC-R194a H6 BR7 and a review already stamped with this GRADE_VER lists nothing',ch(rNow));}
 
   // ── A. NEVER AN INACCURACY: lossWin < 8.2096 ─────────────────────────────────────────────────────────────────────────────────
   // The bishop on c4 left to the b5 pawn (gate 82's HANG). Loss 200 with the mover +3 after: under the 220 cap, so rule 2 calls it
@@ -45,8 +64,15 @@ L.run(async()=>{
    L.say(!!a2&&a2.ok===true,'TC-R194b A0 PRECONDITION rule 2 calls 1.Kf1 Brilliant at loss 200, +3 after (the 220 cap)',pick(a2));
    L.say(!!a3&&a3.ok===false&&a3.lossWin>=8.2096,'TC-R194b A1 rule 3 does not: it costs '+(a3&&a3.lossWin)+' points of win chance, an Inaccuracy',pick(a3));
    L.say(!!a0&&a0.ok===true&&a0.lossWin===0,'TC-R194b A2 the same move at loss 0 IS Brilliant under rule 3 (lossWin '+(a0&&a0.lossWin)+')',pick(a0));
-   const ax=G(HANG,'g1','f1',200,3.0,5.0,null,3,{lossWin:4.0}).g;
-   L.say(!!ax&&ax.ok===true&&ax.lossWin===4,'TC-R194b A3 a lossWin handed in by the review (sfGradePly\'s _wd) is the one read: 4.0 passes',pick(ax));}
+   // RE-PINNED BR7 (rule A, Desk 191): this read 4.0 passes, which was true at clause A's old line 8.2096. A lossWin of 4.0 is Good, not
+   // Excellent, so under rule A it fails (A4); 3.0 is Excellent and passes (A3). The two together put the line between 3.0 and 4.0.
+   const ax=G(HANG,'g1','f1',200,3.0,5.0,null,3,{lossWin:3.0}).g;
+   L.say(!!ax&&ax.ok===true&&ax.lossWin===3,'TC-R194b A3 a lossWin handed in by the review (sfGradePly\'s _wd) is the one read: 3.0 (Excellent) passes',pick(ax));
+   const a4=G(HANG,'g1','f1',200,3.0,5.0,null,3,{lossWin:4.0}).g;
+   L.say(!!a4&&a4.ok===false&&a4.lossWin===4&&a4.sac>=2,'TC-R194b A4 BR7 rule A: the same sacrifice at lossWin 4.0 (Good, not Excellent) is NOT Brilliant - clause A\'s line is 3.6754, not 8.2096 (sac '+(a4&&a4.sac)+')',pick(a4));
+   // ... and the regrade preview's old side: a review stamped before rule A hands in its own line (ext.lineA 8.2096), and 4.0 passes there
+   const a5=G(HANG,'g1','f1',200,3.0,5.0,null,3,{lossWin:4.0,lineA:8.2096}).g;
+   L.say(!!a5&&a5.ok===true,'TC-R194b A5 BR7: with the old line handed in (ext.lineA 8.2096, what regradeGame passes for a review graded before rule A) 4.0 passes',pick(a5));}
 
   // ── B. A PIECE SAVED IS NOT A PIECE OFFERED (originPre) ──────────────────────────────────────────────────────────────────────
   // Knight d4 attacked by the e5 pawn and bishop c4 by the b5 pawn: 1.Nf3 saves the knight and leaves the bishop, which was lost anyway.
@@ -104,11 +130,16 @@ L.run(async()=>{
    L.say(!!kc&&kc.chk===0&&kc.ok===false,'TC-R194g K4 taking a piece that is not the checker but leaving nothing the checker can win: chk 0, not Brilliant',pick(kc));}
 
   // ── F. THE THIRTEEN CHESS.COM BRILLIANTS (the app engine's numbers), ALL STILL BRILLIANT ─────────────────────────────────────
-  {const T=require('../brilliant-fixed-tests.json').tests;let n=0;
+  /* RE-PINNED BR7 (rule A, Desk 191): 12 of the 13. FT01 17.Bxh7+ (174386847848) costs lossWin 4.86 on the app engine's numbers - Good,
+     not Excellent - so rule A drops it; chess.com itself no longer grades it Brilliant (Good on the 10 Nov saved-review reading:
+     claude/agents/brilliant/br1-rules-d-a-c-best-move.txt, "DROPS 174386847848 Kunal2023-madefrom_WAR 17.Bxh7+ [chess.com Good]"), which is
+     why BR1's 33 of 33 does not count it. brilliant-fixed-tests.json keeps want:true for it because gate 82 grades it under rule 2. */
+  {const T=require('../brilliant-fixed-tests.json').tests;let n=0;const DROP_A={FT01:true};
    for(const t of T){const pos=E.fromFEN(t.fen);const pl=E.getLegal(pos).find(m=>E.cleanSAN(E.toSAN(pos,m,E.applyMove(pos.board,m)))===E.cleanSAN(t.san));
      const g=pl?E.brilliantGate(pos,pl,t.loss,t.evA,t.evB,t.evN,3):null;if(g&&g.ok)n++;
-     L.say(!!g&&g.ok===(t.want!==false),'TC-R194h '+t.id+' '+t.label+' ('+t.game+') is Brilliant under rule 3: '+(g&&g.arm)+' sac '+(g&&g.sac)+', lossWin '+(g&&g.lossWin),pick(g));}
-   L.say(T.length===13&&n===13,'TC-R194h F-ALL 13 of 13 named chess.com Brilliants are Brilliant under rule 3 ('+n+' of '+T.length+')');}
+     const want=DROP_A[t.id]?false:(t.want!==false);
+     L.say(!!g&&g.ok===want&&(!DROP_A[t.id]||(g.isSac&&g.lossWin>=3.6754&&g.lossWin<8.2096)),'TC-R194h '+t.id+' '+t.label+' ('+t.game+') is '+(want?'':'NOT ')+'Brilliant under rule 3'+(DROP_A[t.id]?' with rule A (a sacrifice whose lossWin is Good, not Excellent)':'')+': '+(g&&g.arm)+' sac '+(g&&g.sac)+', lossWin '+(g&&g.lossWin),pick(g));}
+   L.say(T.length===13&&n===12,'TC-R194h F-ALL 12 of 13 named chess.com Brilliants are Brilliant under rule A, FT01 17.Bxh7+ the one dropped ('+n+' of '+T.length+')');}
 
   // ── G. THE REVIEW'S GRADER HANDS RULE 3 ITS INPUTS ───────────────────────────────────────────────────────────────────────────
   // sfGradePly over the clause-C game: ply 4's move is graded with the game's own positions (the third leave is stale) when the

@@ -1,5 +1,5 @@
 {
- "srcMd5": "d8bb82a95f9b",
+ "srcMd5": "a3ae765548c1",
  "engine": "stockfish-18-lite-single.js",
  "depth": 16,
  "rule": 3,
@@ -51,25 +51,11 @@
    "status": "checkmate",
    "brilliant": [
     {
-     "i": 18,
-     "move": "10.g4",
-     "evBefore": -22,
-     "evAfter": -85,
-     "best": "b5a4"
-    },
-    {
      "i": 20,
      "move": "11.Rg1",
      "evBefore": -38,
      "evAfter": -27,
      "best": "h1g1"
-    },
-    {
-     "i": 36,
-     "move": "19.e5",
-     "evBefore": 216,
-     "evAfter": 130,
-     "best": "f3d1"
     },
     {
      "i": 42,
@@ -79,7 +65,7 @@
      "best": "f3f6"
     }
    ],
-   "labels": "Be Ex In Be Be Ex Be In Be Ex Be Be Go In In Be Gr Ex Br Go Br Mi Gr Gr Gr Ex Gr Go Be Be Gr Mi Mi Gr Bl Mi Br Be Gr Bl Gr Fo Br Be Gr"
+   "labels": "Be Ex In Be Be Ex Be In Be Ex Be Be Go In In Be Gr Ex Go Go Br Mi Gr Gr Gr Ex Gr Go Be Be Gr Mi Mi Gr Bl Mi In Be Gr Bl Gr Fo Br Be Gr"
   },
   "evergreen": {
    "plies": 47,
@@ -212,13 +198,6 @@
      "best": "f6g4"
     },
     {
-     "i": 41,
-     "move": "21...Qh4",
-     "evBefore": -308,
-     "evAfter": -201,
-     "best": "g4h2"
-    },
-    {
      "i": 43,
      "move": "22...Rxc3",
      "evBefore": -474,
@@ -233,7 +212,7 @@
      "best": "d8d2"
     }
    ],
-   "labels": "Ex Be Be Ex Ex Ex Ex Ex Ex Be Ex Be Be Ex Be Be Be Be Ex Be Go Be Be Be Be Ex Ex Be Be Ex Be Be Ex Be Go Ex Mi Ex Be Br Be Br Mi Br In Br Ex Gr Be Be"
+   "labels": "Ex Be Be Ex Ex Ex Ex Ex Ex Be Ex Be Be Ex Be Be Be Be Ex Be Go Be Be Be Be Ex Ex Be Be Ex Be Be Ex Be Go Ex Mi Ex Be Br Be In Mi Br In Br Ex Gr Be Be"
   },
   "steinitz": {
    "plies": 49,
@@ -310,13 +289,6 @@
      "best": "c4c7"
     },
     {
-     "i": 40,
-     "move": "21.a4",
-     "evBefore": 50,
-     "evAfter": 1,
-     "best": "c7c4"
-    },
-    {
      "i": 42,
      "move": "22.Re4",
      "evBefore": 49,
@@ -331,7 +303,7 @@
      "best": "c7b7"
     }
    ],
-   "labels": "Be Ex Be Ex Be Be Ex Be Be Ex Ex Be Be Ex Be Be Ex Ex Be Be Ex Ex Go Be Be Be Ex Ex Ex Go Be Gr Go Be Br Gr Br Gr Br Gr Br Gr Br In Br"
+   "labels": "Be Ex Be Ex Be Be Ex Be Be Ex Ex Be Be Ex Be Be Ex Ex Be Be Ex Ex Go Be Be Be Ex Ex Ex Go Be Gr Go Be Br Gr Br Gr Br Gr Go Gr Br In Br"
   },
   "capablanca": {
    "plies": 58,
@@ -408,13 +380,6 @@
    "status": "checkmate",
    "brilliant": [
     {
-     "i": 10,
-     "move": "6.dxe5",
-     "evBefore": 35,
-     "evAfter": -29,
-     "best": "f3g5"
-    },
-    {
      "i": 27,
      "move": "14...Qxc3+",
      "evBefore": -99800,
@@ -422,7 +387,7 @@
      "best": "f6c3"
     }
    ],
-   "labels": "Be Ex Be Ex Ex Ex Mi Mi Go Be Br Gr Gr Be Go Be Go Ex Be Ex Be Ex Be In Mi Gr Bl Br Fo Gr"
+   "labels": "Be Ex Be Ex Ex Ex Mi Mi Go Be Go Gr Gr Be Go Be Go Ex Be Ex Be Ex Be In Mi Gr Bl Br Fo Gr"
   },
   "fischer-byrne63": {
    "plies": 42,
@@ -625,13 +590,6 @@
      "best": "f2f4"
     },
     {
-     "i": 54,
-     "move": "28.Bxf7+",
-     "evBefore": 517,
-     "evAfter": 420,
-     "best": "d4e5"
-    },
-    {
      "i": 56,
      "move": "29.Rh8+",
      "evBefore": 398,
@@ -639,7 +597,7 @@
      "best": "h3h8"
     }
    ],
-   "labels": "Be Be Ex Be Be Be Be Ex Be Be Be Be Be Be Be Br Be Be Be Ex Be Be Br Br Gr Gr Be Go Ex Be Be Ex Ex In Be Ex Be Be In Be Br Mi Br Be In Be Br In Mi Ex Be In Be Mi Br Be Br Be Gr Ex Gr Be Be Be Be"
+   "labels": "Be Be Ex Be Be Be Be Ex Be Be Be Be Be Be Be Br Be Be Be Ex Be Be Br Br Gr Gr Be Go Ex Be Be Ex Ex In Be Ex Be Be In Be Br Mi Br Be In Be Br In Mi Ex Be In Be Mi Go Be Br Be Gr Ex Gr Be Be Be Be"
   },
   "petrosian-spassky": {
    "plies": 59,
@@ -667,13 +625,6 @@
      "best": "d1e3"
     },
     {
-     "i": 46,
-     "move": "24.Rxf4",
-     "evBefore": 316,
-     "evAfter": 224,
-     "best": "d2e4"
-    },
-    {
      "i": 58,
      "move": "30.Qh8+",
      "evBefore": 657,
@@ -681,7 +632,7 @@
      "best": "b2h8"
     }
    ],
-   "labels": "Ex Be Ex Ex Ex Be Be Ex Ex Ex Ex Ex Be Ex Ex Be Ex Be Ex Go Ex Ex Ex Be Be Be Go Ex Be Br Be Be Be Be Be Be Ex In Mi Br Br Go Be Be Be Mi Br Ex Gr Be Be Be Gr Ex Be In Bl Be Br"
+   "labels": "Ex Be Ex Ex Ex Be Be Ex Ex Ex Ex Ex Be Ex Ex Be Ex Be Ex Go Ex Ex Ex Be Be Be Go Ex Be Br Be Be Be Be Be Be Ex In Mi Br Br Go Be Be Be Mi In Ex Gr Be Be Be Gr Ex Be In Bl Be Br"
   },
   "fischer-benko": {
    "plies": 41,
