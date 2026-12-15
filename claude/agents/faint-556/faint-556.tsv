@@ -1,0 +1,221 @@
+kind	text	data_ct	skin	need	before_16nov	before_8dec_min	after_head_min	after_state	after_fg	meets_after	verdict
+E	1:00	pbar-clock	Classic	4.5	1.29	1.05	1.05	play.cpu-clock-m0	rgb(20, 80, 26)	NO	UNDER the line
+E	1:00	pbar-clock	Playful	4.5	1.29	1.05	1.05	play.cpu-clock-m0	rgb(20, 80, 26)	NO	UNDER the line
+E	1:00	pbar-clock	Classic	4.5	1.29	1.05	1.05	play.cpu-clock-m0	rgb(20, 80, 26)	NO	UNDER the line
+E	1:00	pbar-clock	Playful	4.5	1.29	1.05	1.05	play.cpu-clock-m0	rgb(20, 80, 26)	NO	UNDER the line
+D	Hint		Classic	4.5	1.74	-	-	-		not found	NOT FOUND on the head (see README note)
+D	Hint		Playful	4.5	1.74	-	-	-		not found	NOT FOUND on the head (see README note)
+D	Hint		Classic	4.5	1.74	-	-	-		not found	NOT FOUND on the head (see README note)
+D	Hint		Playful	4.5	1.74	-	-	-		not found	NOT FOUND on the head (see README note)
+E	White wins		Classic	4.5	1.77	1.43	1.43	play.pp-scholar-mate	rgb(58, 65, 80)	NO	UNDER the line
+E	White wins		Playful	4.5	1.77	1.43	1.43	play.pp-scholar-mate	rgb(58, 65, 80)	NO	UNDER the line
+E	White wins		Classic	4.5	1.77	1.43	1.43	play.pp-scholar-mate	rgb(58, 65, 80)	NO	UNDER the line
+E	White wins		Playful	4.5	1.77	1.43	1.43	play.pp-scholar-mate	rgb(58, 65, 80)	NO	UNDER the line
+E	by checkmate		Classic	4.5	1.77	1.43	-	-		not found	NOT FOUND on the head (see README note)
+E	by checkmate		Playful	4.5	1.77	1.43	-	-		not found	NOT FOUND on the head (see README note)
+E	by checkmate		Classic	4.5	1.77	1.43	-	-		not found	NOT FOUND on the head (see README note)
+E	by checkmate		Playful	4.5	1.77	1.43	-	-		not found	NOT FOUND on the head (see README note)
+D	Takeback	more-takeback	Classic	4.5	1.86	1.86	1.86	play.cpu-resigned-more	rgba(255, 255, 255, 0.32) op0.6	NO	UNDER the line
+D	Takeback	more-takeback	Playful	4.5	1.86	1.86	1.86	play.cpu-resigned-more	rgba(255, 255, 255, 0.32) op0.6	NO	UNDER the line
+D	Build #	home-build	Classic	4.5	2.67	6.66	6.66	home.home-look-chip	rgba(255, 255, 255, 0.62)	yes	meets
+D	Build #	home-build	Playful	4.5	2.67	6.71	6.71	home.home-look-chip	rgba(255, 255, 255, 0.62)	yes	meets
+D	0		Classic	4.5	2.69	2.56	5.05	review.summary	rgba(255, 255, 255, 0.55)	yes	meets
+D	0		Playful	4.5	2.69	2.55	5.03	review.summary	rgba(255, 255, 255, 0.55)	yes	meets
+D	Apprentice		Classic	4.5	2.69	2.62	5	home.home-daily3-lesson	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Apprentice		Playful	4.5	2.69	2.62	5	home.home-daily3-lesson	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Build #	home-build/setup-build	Classic	4.5	2.69	6.56	6.56	home.home	rgba(255, 255, 255, 0.62)	yes	meets
+D	Build #	home-build/setup-build	Playful	4.5	2.69	6.53	6.53	home.home	rgba(255, 255, 255, 0.62)	yes	meets
+D	Expert		Classic	4.5	2.69	2.62	5	puzzles.roadmap-bottom	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Expert		Playful	4.5	2.69	2.62	5	puzzles.roadmap-bottom	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Grandmaster		Classic	4.5	2.69	2.62	5	puzzles.roadmap-bottom	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Grandmaster		Playful	4.5	2.69	2.62	5	puzzles.roadmap-bottom	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Master		Classic	4.5	2.69	2.62	5	puzzles.roadmap-bottom	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Master		Playful	4.5	2.69	2.62	5	puzzles.roadmap-bottom	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Skilled		Classic	4.5	2.69	2.62	5	puzzles.roadmap-bottom	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Skilled		Playful	4.5	2.69	2.62	5	puzzles.roadmap-bottom	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Student		Classic	4.5	2.69	2.62	-	-		not found	NOT FOUND on the head (see README note)
+D	Student		Playful	4.5	2.69	2.62	-	-		not found	NOT FOUND on the head (see README note)
+D	no		Classic	4.5	2.69	2.56	5.05	review.summary-scrolled	rgba(255, 255, 255, 0.55)	yes	meets
+D	no		Playful	4.5	2.69	2.55	5.03	review.summary-scrolled	rgba(255, 255, 255, 0.55)	yes	meets
+D	0		Classic	4.5	2.7	2.56	5.05	review.summary	rgba(255, 255, 255, 0.55)	yes	meets
+D	0		Playful	4.5	2.7	2.55	5.03	review.summary	rgba(255, 255, 255, 0.55)	yes	meets
+D	Apprentice		Classic	4.5	2.7	2.62	5	home.home-daily3-lesson	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Apprentice		Playful	4.5	2.7	2.62	5	home.home-daily3-lesson	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Build #	home-build/setup-build	Classic	4.5	2.7	6.56	6.56	home.home	rgba(255, 255, 255, 0.62)	yes	meets
+D	Build #	home-build/setup-build	Playful	4.5	2.7	6.53	6.53	home.home	rgba(255, 255, 255, 0.62)	yes	meets
+D	Expert		Classic	4.5	2.7	2.62	5	puzzles.roadmap-bottom	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Expert		Playful	4.5	2.7	2.62	5	puzzles.roadmap-bottom	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Grandmaster		Classic	4.5	2.7	2.62	5	puzzles.roadmap-bottom	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Grandmaster		Playful	4.5	2.7	2.62	5	puzzles.roadmap-bottom	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Master		Classic	4.5	2.7	2.62	5	puzzles.roadmap-bottom	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Master		Playful	4.5	2.7	2.62	5	puzzles.roadmap-bottom	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Skilled		Classic	4.5	2.7	2.62	5	puzzles.roadmap-bottom	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Skilled		Playful	4.5	2.7	2.62	5	puzzles.roadmap-bottom	rgba(255, 255, 255, 0.88) op0.6	yes	meets
+D	Student		Classic	4.5	2.7	2.62	-	-		not found	NOT FOUND on the head (see README note)
+D	Student		Playful	4.5	2.7	2.62	-	-		not found	NOT FOUND on the head (see README note)
+D	no		Classic	4.5	2.7	2.56	5.05	review.summary-scrolled	rgba(255, 255, 255, 0.55)	yes	meets
+D	no		Playful	4.5	2.7	2.55	5.03	review.summary-scrolled	rgba(255, 255, 255, 0.55)	yes	meets
+E	‹ First lesson		Classic	4.5	2.87	2.87	2.87	lesson.demo-end-lines	rgb(238, 238, 238) op0.35	NO	UNDER the line
+E	‹ First lesson		Playful	4.5	2.87	2.87	2.87	lesson.demo-end-lines	rgb(238, 238, 238) op0.35	NO	UNDER the line
+D	Build #		Classic	4.5	2.9	6.56	6.56	menu.card7	rgba(255, 255, 255, 0.62)	yes	meets
+D	Build #		Playful	4.5	2.9	6.53	6.53	menu.card7	rgba(255, 255, 255, 0.62)	yes	meets
+E	?? 0	gstat-blun	Classic	4.5	3.03	5.2	5.2	menu.menu-review	rgb(244, 155, 146)	yes	meets
+E	?? 0	gstat-blun	Playful	4.5	3.03	5.22	5.22	menu.menu-review	rgb(244, 155, 146)	yes	meets
+E	?? 1	gstat-blun	Classic	4.5	3.03	5.2	5.2	menu.menu-review	rgb(244, 155, 146)	yes	meets
+E	?? 1	gstat-blun	Playful	4.5	3.03	5.22	5.22	menu.menu-review	rgb(244, 155, 146)	yes	meets
+E	?? 0	gstat-blun	Classic	4.5	3.05	5.2	5.2	menu.menu-review	rgb(244, 155, 146)	yes	meets
+E	?? 0	gstat-blun	Playful	4.5	3.05	5.22	5.22	menu.menu-review	rgb(244, 155, 146)	yes	meets
+E	?? 1	gstat-blun	Classic	4.5	3.05	5.2	5.2	menu.menu-review	rgb(244, 155, 146)	yes	meets
+E	?? 1	gstat-blun	Playful	4.5	3.05	5.22	5.22	menu.menu-review	rgb(244, 155, 146)	yes	meets
+E	! 0	gstat-great	Classic	4.5	3.37	5.51	5.51	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+E	! 0	gstat-great	Playful	4.5	3.37	5.5	5.5	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+E	! 0	gstat-great	Classic	4.5	3.37	5.51	5.51	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+E	! 0	gstat-great	Playful	4.5	3.37	5.5	5.5	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+E	G		Classic	4.5	3.56	3.56	3.56	home.home-wave	rgb(66, 133, 244)	NO	UNDER the line
+E	G		Playful	4.5	3.56	-	-	-		not found	NOT FOUND on the head (see README note)
+H	1		Classic	4.5	3.67	5.24	5.24	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+H	1		Playful	4.5	3.67	5.22	5.22	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+H	2		Classic	4.5	3.67	5.24	5.24	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+H	2		Playful	4.5	3.67	5.22	5.22	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+H	1		Classic	4.5	3.68	5.24	5.24	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+H	1		Playful	4.5	3.68	5.22	5.22	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+H	2		Classic	4.5	3.68	5.24	5.24	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+H	2		Playful	4.5	3.68	5.22	5.22	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+H	3+1 means 3 minutes, plus 1 second a move		Classic	4.5	3.81	6.56	6.56	play.setup	rgba(255, 255, 255, 0.62)	yes	meets
+H	3+1 means 3 minutes, plus 1 second a move		Playful	4.5	3.81	6.53	6.53	play.setup	rgba(255, 255, 255, 0.62)	yes	meets
+H	Accuracy is estimated from how much each move changed your c	rev-summary-note	Classic	4.5	3.81	6.56	6.56	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	Accuracy is estimated from how much each move changed your c	rev-summary-note	Playful	4.5	3.81	6.53	6.53	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	Beginner		Classic	4.5	3.81	6.56	6.56	play.setup-bots	rgba(255, 255, 255, 0.62)	yes	meets
+H	Beginner		Playful	4.5	3.81	6.53	6.53	play.setup-bots	rgba(255, 255, 255, 0.62)	yes	meets
+H	Club		Classic	4.5	3.81	6.56	6.56	play.setup-bots	rgba(255, 255, 255, 0.62)	yes	meets
+H	Club		Playful	4.5	3.81	6.53	6.53	play.setup-bots	rgba(255, 255, 255, 0.62)	yes	meets
+H	Online · play a friend by invite code		Classic	4.5	3.81	6.56	6.56	play.setup-online	rgba(255, 255, 255, 0.62)	yes	meets
+H	Online · play a friend by invite code		Playful	4.5	3.81	6.53	6.53	play.setup-online	rgba(255, 255, 255, 0.62)	yes	meets
+H	Pass & play on one device · No clock		Classic	4.5	3.81	6.56	6.56	play.setup-passplay	rgba(255, 255, 255, 0.62)	yes	meets
+H	Pass & play on one device · No clock		Playful	4.5	3.81	6.53	6.53	play.setup-passplay	rgba(255, 255, 255, 0.62)	yes	meets
+H	Point at a board, or pick a screenshot.		Classic	4.5	3.81	6.56	6.56	play.setup	rgba(255, 255, 255, 0.62)	yes	meets
+H	Point at a board, or pick a screenshot.		Playful	4.5	3.81	6.53	6.53	play.setup	rgba(255, 255, 255, 0.62)	yes	meets
+H	Strong		Classic	4.5	3.81	6.56	6.56	play.setup-bots	rgba(255, 255, 255, 0.62)	yes	meets
+H	Strong		Playful	4.5	3.81	6.53	6.53	play.setup-bots	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Astrid · White · No clock		Classic	4.5	3.81	6.56	6.56	play.setup-bot-astrid	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Astrid · White · No clock		Playful	4.5	3.81	6.53	6.53	play.setup-bot-astrid	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Computer · Black · No clock		Classic	4.5	3.81	6.56	6.56	play.setup-black	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Computer · Black · No clock		Playful	4.5	3.81	6.53	6.53	play.setup-black	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Computer · White · 1 min		Classic	4.5	3.81	6.56	6.56	play.setup-clock	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Computer · White · 1 min		Playful	4.5	3.81	6.53	6.53	play.setup-clock	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Computer · White · No clock		Classic	4.5	3.81	6.56	6.56	play.setup	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Computer · White · No clock		Playful	4.5	3.81	6.53	6.53	play.setup	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Milo · White · No clock		Classic	4.5	3.81	6.56	6.56	play.setup-bot-milo	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Milo · White · No clock		Playful	4.5	3.81	6.53	6.53	play.setup-bot-milo	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Pip · White · No clock		Classic	4.5	3.81	6.56	6.56	play.setup-bot-pip	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Pip · White · No clock		Playful	4.5	3.81	6.53	6.53	play.setup-bot-pip	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Rosa · White · No clock		Classic	4.5	3.81	6.56	6.56	play.setup-bot-rosa	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Rosa · White · No clock		Playful	4.5	3.81	6.53	6.53	play.setup-bot-rosa	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Viktor · White · No clock		Classic	4.5	3.81	6.56	6.56	play.setup-bot-viktor	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Viktor · White · No clock		Playful	4.5	3.81	6.53	6.53	play.setup-bot-viktor	rgba(255, 255, 255, 0.62)	yes	meets
+H	minutes + increment in seconds: e.g. 3+1 = 3 min, +1s per mo		Classic	4.5	3.82	7.45	7.45	menu.menu-play-live	rgba(255, 255, 255, 0.62)	yes	meets
+H	minutes + increment in seconds: e.g. 3+1 = 3 min, +1s per mo		Playful	4.5	3.82	7.45	7.45	menu.menu-play-live	rgba(255, 255, 255, 0.62)	yes	meets
+H	3+1 means 3 minutes, plus 1 second a move		Classic	4.5	3.83	6.56	6.56	play.setup	rgba(255, 255, 255, 0.62)	yes	meets
+H	3+1 means 3 minutes, plus 1 second a move		Playful	4.5	3.83	6.53	6.53	play.setup	rgba(255, 255, 255, 0.62)	yes	meets
+H	Accuracy is estimated from how much each move changed your c	rev-summary-note	Classic	4.5	3.83	6.56	6.56	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	Accuracy is estimated from how much each move changed your c	rev-summary-note	Playful	4.5	3.83	6.53	6.53	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	Beginner		Classic	4.5	3.83	6.56	6.56	play.setup-bots	rgba(255, 255, 255, 0.62)	yes	meets
+H	Beginner		Playful	4.5	3.83	6.53	6.53	play.setup-bots	rgba(255, 255, 255, 0.62)	yes	meets
+H	Club		Classic	4.5	3.83	6.56	6.56	play.setup-bots	rgba(255, 255, 255, 0.62)	yes	meets
+H	Club		Playful	4.5	3.83	6.53	6.53	play.setup-bots	rgba(255, 255, 255, 0.62)	yes	meets
+H	Online · play a friend by invite code		Classic	4.5	3.83	6.56	6.56	play.setup-online	rgba(255, 255, 255, 0.62)	yes	meets
+H	Online · play a friend by invite code		Playful	4.5	3.83	6.53	6.53	play.setup-online	rgba(255, 255, 255, 0.62)	yes	meets
+H	Pass & play on one device · No clock		Classic	4.5	3.83	6.56	6.56	play.setup-passplay	rgba(255, 255, 255, 0.62)	yes	meets
+H	Pass & play on one device · No clock		Playful	4.5	3.83	6.53	6.53	play.setup-passplay	rgba(255, 255, 255, 0.62)	yes	meets
+H	Point at a board, or pick a screenshot.		Classic	4.5	3.83	6.56	6.56	play.setup	rgba(255, 255, 255, 0.62)	yes	meets
+H	Point at a board, or pick a screenshot.		Playful	4.5	3.83	6.53	6.53	play.setup	rgba(255, 255, 255, 0.62)	yes	meets
+H	Strong		Classic	4.5	3.83	6.56	6.56	play.setup-bots	rgba(255, 255, 255, 0.62)	yes	meets
+H	Strong		Playful	4.5	3.83	6.53	6.53	play.setup-bots	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Astrid · White · No clock		Classic	4.5	3.83	6.56	6.56	play.setup-bot-astrid	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Astrid · White · No clock		Playful	4.5	3.83	6.53	6.53	play.setup-bot-astrid	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Computer · Black · No clock		Classic	4.5	3.83	6.56	6.56	play.setup-black	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Computer · Black · No clock		Playful	4.5	3.83	6.53	6.53	play.setup-black	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Computer · White · 1 min		Classic	4.5	3.83	6.56	6.56	play.setup-clock	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Computer · White · 1 min		Playful	4.5	3.83	6.53	6.53	play.setup-clock	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Computer · White · No clock		Classic	4.5	3.83	6.56	6.56	play.setup	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Computer · White · No clock		Playful	4.5	3.83	6.53	6.53	play.setup	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Milo · White · No clock		Classic	4.5	3.83	6.56	6.56	play.setup-bot-milo	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Milo · White · No clock		Playful	4.5	3.83	6.53	6.53	play.setup-bot-milo	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Pip · White · No clock		Classic	4.5	3.83	6.56	6.56	play.setup-bot-pip	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Pip · White · No clock		Playful	4.5	3.83	6.53	6.53	play.setup-bot-pip	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Rosa · White · No clock		Classic	4.5	3.83	6.56	6.56	play.setup-bot-rosa	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Rosa · White · No clock		Playful	4.5	3.83	6.53	6.53	play.setup-bot-rosa	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Viktor · White · No clock		Classic	4.5	3.83	6.56	6.56	play.setup-bot-viktor	rgba(255, 255, 255, 0.62)	yes	meets
+H	vs Viktor · White · No clock		Playful	4.5	3.83	6.53	6.53	play.setup-bot-viktor	rgba(255, 255, 255, 0.62)	yes	meets
+H	pairs you with anyone else searching		Classic	4.5	3.94	-	-	-		not found	NOT FOUND on the head (see README note)
+H	pairs you with anyone else searching		Playful	4.5	3.94	5.93	5.93	play.online-continue	rgba(255, 255, 255, 0.62)	yes	meets
+H	· latest first		Classic	4.5	3.97	6.56	6.56	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+H	· latest first		Playful	4.5	3.97	6.53	6.53	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+H	· latest first		Classic	4.5	3.99	6.56	6.56	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+H	· latest first		Playful	4.5	3.99	6.53	6.53	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+H	Sync your Elo, theme & lesson settings across all your devic		Classic	4.5	4.09	7.45	7.45	home.discover-menu	rgba(255, 255, 255, 0.62)	yes	meets
+H	Sync your Elo, theme & lesson settings across all your devic		Playful	4.5	4.09	-	-	-		not found	NOT FOUND on the head (see README note)
+H	FUNDAMENTALS		Classic	4.5	4.34	5.97	-	-		not found	NOT FOUND on the head (see README note)
+H	FUNDAMENTALS		Playful	4.5	4.34	5.95	-	-		not found	NOT FOUND on the head (see README note)
+H	FUNDAMENTALS		Classic	4.5	4.34	5.97	-	-		not found	NOT FOUND on the head (see README note)
+H	FUNDAMENTALS		Playful	4.5	4.34	5.95	-	-		not found	NOT FOUND on the head (see README note)
+H	OPENING		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	OPENING		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	OPENING		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	OPENING		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	STRATEGY		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	STRATEGY		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	STRATEGY		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	STRATEGY		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	TACTICS		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	TACTICS		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	TACTICS		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	TACTICS		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	checks this side had to answer		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	checks this side had to answer		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	checks this side had to answer		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	checks this side had to answer		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	doubled and isolated pawns in the final position		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	doubled and isolated pawns in the final position		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	doubled and isolated pawns in the final position		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	doubled and isolated pawns in the final position		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	moves that attacked two pieces at once		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	moves that attacked two pieces at once		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	moves that attacked two pieces at once		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	moves that attacked two pieces at once		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	moves that followed a line in the lesson library		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	moves that followed a line in the lesson library		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	moves that followed a line in the lesson library		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	moves that followed a line in the lesson library		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	moves that left a piece the other side could simply win		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	moves that left a piece the other side could simply win		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	moves that left a piece the other side could simply win		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	moves that left a piece the other side could simply win		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	of the first ten moves (or as many as were played), how many		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	of the first ten moves (or as many as were played), how many		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	of the first ten moves (or as many as were played), how many		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	of the first ten moves (or as many as were played), how many		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	rook moves onto a file with none of its own pawns		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	rook moves onto a file with none of its own pawns		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	rook moves onto a file with none of its own pawns		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	rook moves onto a file with none of its own pawns		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	the engine had a fork and something else was played		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	the engine had a fork and something else was played		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	the engine had a fork and something else was played		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	the engine had a fork and something else was played		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	the move it happened on		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	the move it happened on		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	the move it happened on		Classic	4.5	4.34	5.97	5.97	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	the move it happened on		Playful	4.5	4.34	5.95	5.95	review.summary-scrolled	rgba(255, 255, 255, 0.62)	yes	meets
+H	Imported		Classic	4.5	4.35	6.03	6.03	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+H	Imported		Playful	4.5	4.35	6	6	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+E	Rd8# !		Classic	4.5	4.35	-	-	-		not found	NOT FOUND on the head (see README note)
+E	Rd8# !		Playful	4.5	4.35	-	-	-		not found	NOT FOUND on the head (see README note)
+E	Rd8# !		Classic	4.5	4.36	-	-	-		not found	NOT FOUND on the head (see README note)
+E	Rd8# !		Playful	4.5	4.36	-	-	-		not found	NOT FOUND on the head (see README note)
+H	Imported		Classic	4.5	4.37	6.03	6.03	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+H	Imported		Playful	4.5	4.37	6	6	menu.menu-review	rgba(255, 255, 255, 0.62)	yes	meets
+E	Black wins		Classic	4.5	4.44	4.05	3.53	play.pp-mate-more	rgb(255, 216, 77) op0.48	NO	UNDER the line
+E	Black wins		Playful	4.5	4.44	3.49	4.62	play.pp-mate-more	rgb(255, 216, 77) op0.59	yes	meets
+E	Black wins		Classic	4.5	4.48	4.05	3.53	play.pp-mate-more	rgb(255, 216, 77) op0.48	NO	UNDER the line
+E	Black wins		Playful	4.5	4.48	3.49	4.62	play.pp-mate-more	rgb(255, 216, 77) op0.59	yes	meets

@@ -1,0 +1,6 @@
+HM3 (batch 17, B1): per-row before/after for the 110-row list, both skins, kunal761, bundle app.js md5 292011995a53 (stamp #556 - 2026-12-14 18:07 ET), run from the #556 head.
+Re-run: CT_APP=<repo>/app.js node shots556.js sweep <outdir>; node match556.js <outdir>/sweep.jsonl after-556.tsv; node join556.js  (writes faint-556.tsv).
+Sweep: 128 runs, 125 ok; failed (skin 0): home.home-wave (Sign in locator), menu.menu-review-more, review.moves-last-engine (60 s state timeouts).
+Result of the 220 readings: 182 meet, 15 under the line (9 Classic, 6 Playful), 23 not found (11 Classic, 12 Playful).
+The 15 under: 1:00 pbar-clock 1.05 and White wins 1.43 are the sweep's gradient-minimum on a light bar; pixel-read-555.tsv reads 1:00 at 6.45 (running, light bar), and White wins is no longer drawn. Takeback 1.86 and ' First lesson' 2.87 are switched-off buttons, left by his pick. G (Classic) 3.56 is the Google brand mark. Black wins (pp-mate-more) 3.53 Classic is read at ancestor opacity 0.48 (a fade caught at 500 ms; Playful reads 4.62 at 0.59): a lower bound.
+Not found (23): Hint, by checkmate, Student, Rd8# !, FUNDAMENTALS and others; 'by checkmate' is 8.78 by pixel read (pixel-read-555.tsv).
