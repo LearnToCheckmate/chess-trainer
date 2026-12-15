@@ -17,6 +17,12 @@
 //  TC-R555pe-b no recorded frame inside either game has the page over the screen by more than half a pixel (the largest is printed);
 //  TC-R555pe-c in each game the board is painted at one width from its first frame;
 //  TC-R555pe-d zero app errors.
+// WHY THE GALLERY CARD STAYS THE ROUTE [QA13, batch 17, B6; jobs/five-gates-enter-their-state-by-tapping-a-dev-gallery-card-2026-10-01]: that job moves
+// gates off dev gallery cards onto the player's route, and this is the one suite gate left on a card that tests a state rather than the gallery.
+// It stays, deliberately, because no player route reaches the transition it measures: measured 15 Dec 2026 at 320x568 on the tree before the fix
+// (4d66198b^'s chess.jsx, trial 12f323cfc2af) and on the head (d837557114f2), a 4-ply game against the computer left for Home and resumed with
+// "Resume your game" painted one frame at 320 wide, 0 over, on BOTH trees (the board was already sized under the Home layer), so a resume route
+// would be green on the defect. The card's _autogame switches into Play and plays the moves in, which is the job-of-record's own route.
 // KNOW ITS LIMIT: headless Chromium; the gallery's route into a game with moves (the job's own); a game started from the setup sheet at move 0
 // was measured clean before the fix and is gate 75's.
 // CONTROL-RECORD: d7640170 2026-12-08 total=19 red=2 scope=trial:fa7c261f4bad how=(run at 8cabf9de) #555 B2: THE TREE BEFORE (0734614c's chess.jsx, the pre-paint refit for Review only) - TC-R555pe-b and -c red at se for PLY-2 (320 over 28 -> 296 over 4 -> 280); PLY-3 and the other two phones green (width-bound, painted clean before and after). The fix (trial 8c99c9509fd9) 19/0 [cited at 5ec611a9, the commit that numbered the gate 99x; run at the sha first written here, under the 9xx name; the L.say lines are unchanged by the rename]
