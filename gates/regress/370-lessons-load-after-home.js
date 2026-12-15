@@ -17,7 +17,7 @@
 //  TC-R556la4 the mistakes drill opens and draws its board before the library arrives, and again after.
 //  TC-R556la5 zero app errors in every launch.
 //  TC-R556la6 (the time) with his data on the slowed profile, Home is up sooner than on the bundle before the change (06ddd998's app.js,
-//             timed in the same process, alternating), by at least 300 ms on the medians - the bytes it no longer waits for.
+//             timed in the same process, alternating), by at least 600 ms on the medians - the bytes it no longer waits for (the bundle against itself read 371 ms apart, so 300 was within noise).
 // CT_G370_ONLY=A,B,C,D runs some blocks and CT_G370_N the timed pairs (3); CT_G370_DBG prints the requests and CT_G370_NOTHROTTLE drops the slowing
 // (probes only; never the graded run). The bundle before is served with the lessons.js tag put back (gates/lib.js siteDir), as it shipped.
 const L=require('../lib');const LY=require('../drive/layout');const LS=require('../drive/lesson');
@@ -76,7 +76,7 @@ L.run(async()=>{const ONLY=process.env.CT_G370_ONLY||'';const on=(k)=>!ONLY||ONL
    if(ref)for(let i=0;i<N;i++){const order=i%2?[[ref,od],[me,nw]]:[[me,nw],[ref,od]];for(const [a,arr] of order){const r=await homeTime(a,'g370d');arr.push(r.h);if(a===me)errs+=r.e;}L.note(T+'block '+(i+1)+': new '+nw[nw.length-1]+' ms, before '+od[od.length-1]+' ms');}
    const med=(a)=>{const x=a.slice().sort((p,q)=>p-q);return x.length?x[x.length>>1]:0;};
    L.say(!!ref&&nw.length===N&&od.length===N&&nw.every(x=>x>0)&&od.every(x=>x>0),T+'TC-R556la6 PRECONDITION Home was timed '+N+' times on each bundle (the bundle before: '+REF_SHA+':app.js) - new '+nw.join('/')+' ms, before '+od.join('/')+' ms',{nw,od});
-   L.say(!!ref&&med(nw)>0&&med(od)>0&&med(nw)<=med(od)-300,T+'TC-R556la6 with his data on the slowed profile Home is up sooner: median '+med(nw)+' ms against '+med(od)+' ms before',{nw,od});
+   L.say(!!ref&&med(nw)>0&&med(od)>0&&med(nw)<=med(od)-600,T+'TC-R556la6 with his data on the slowed profile Home is up sooner: median '+med(nw)+' ms against '+med(od)+' ms before',{nw,od});
    L.say(errs===0,T+'TC-R556la5 zero app errors in the timed launches',{errs});
    if(ref)try{fs.unlinkSync(ref);}catch(e){}}
 },'370-lessons-load-after-home');
