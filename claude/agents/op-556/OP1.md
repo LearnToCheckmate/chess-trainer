@@ -1,6 +1,6 @@
 # OP1 - the feature ledger (jobs/the-feature-ledger-has-no-row-for-six-consecutive-builds-2026-09-30)
 
-Batch 17, seat B2 (runId build__1797281316505), 15 Dec 2026, 04:27Z-04:45Z. For the lead to apply; nothing here was written to the tracker.
+Batch 17, seat B2 (runId build__1797281316505), 15 Dec 2026, 04:27Z-04:29Z (commit cbbf18a8 at 04:29:22Z). For the lead to apply; nothing here was written to the tracker.
 
 ## What was measured (b8beca63, complete clone: `git rev-parse --is-shallow-repository` false)
 

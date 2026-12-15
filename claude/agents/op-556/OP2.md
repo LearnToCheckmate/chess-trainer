@@ -1,9 +1,9 @@
 # OP2 - scores documents (jobs/scores-mean-claims-to-be-re-derived-from-an-array-that-holds-one-row-2026-09-30)
 
-Batch 17, seat B2 (runId build__1797281316505), 15 Dec 2026, 04:45Z-04:55Z. For the lead to apply; nothing was written to the tracker
+Batch 17, seat B2 (runId build__1797281316505), 15 Dec 2026, 04:29Z-04:30Z (commit 53417c32 at 04:30:33Z). For the lead to apply; nothing was written to the tracker
 (a build seat does not write the scores collection).
 
-## Measured, 15 Dec 2026 04:5xZ (the scores collection dumped with ArtifactData list; `node gates/audit/scores-count.js <dump>`, exit 1)
+## Measured, 15 Dec 2026 04:29Z (the scores collection dumped with ArtifactData list; `node gates/audit/scores-count.js <dump>`, exit 1)
 
 | verdict | lanes |
 |---|---|
