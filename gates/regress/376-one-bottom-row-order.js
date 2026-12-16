@@ -16,10 +16,11 @@
 //  TC-R556br2 the row's buttons, by their names (aria-label), are exactly pick A's order for that screen and width.
 //  TC-R556br3 every button in the row is at least 44 wide (Review's gap is 7 so its seven are 44.7 on his phone; B4 measured 43.8 at 8).
 //  TC-R556br4 the row's Flip draws the app's own flip icon and turns the board (the board's text changes, and a second tap puts it back).
+//  TC-R556br6 [QA44] sideways (761x375) every board screen reaches a Flip - in its row, or in its ⋯ sheet - and the Flip turns the board.
 //  TC-R556br5 at 320 wide Review keeps six and Flip is in its ... sheet; the online game's Chat & video call is in the row at every width
 //             (run question q8, Option 1: B4's 35.6 at 320 was the layout before ON1; five are 59.2 here and the board stays 320). The graph button that shows while Review's explanation loads is gate 299's (it is in the
 //             explanation's own box now).
-// CT_G376_ONLY=<screen,...> and CT_G376_GEOS narrow a probe run.
+// CT_G376_ONLY=<screen,...> and CT_G376_GEOS narrow a probe run; CT_G376_ONLY=side runs the sideways block alone.
 // CONTROL-RECORD: 0b7517de 2026-12-16 total=154 red=37 scope=trial:4b17823ca136 how=LY20 (batch 17, B2), THE TREE BEFORE: 1d6f8458's chess.jsx (base.js, the run head the job started from; his q6 = Desk 202 A pick A not built) - TC-R556br2 (the order) red on every screen at app, kunal761 and se where base's order differs, TC-R556br4 (Flip draws the flip icon and turns the board) red where base's row has no Flip (Review, Puzzles, the drill, Tactics); br3 and br5 cannot go red on base (its rows are wide and have no Flip at 320) - see the second record. The trial ce65786b6336 (0b7517de's chess.jsx) 165/0
 // CONTROL-RECORD: 0b7517de 2026-12-16 total=165 red=7 scope=trial:bc5e56ac2ca7 how=LY20 (batch 17, B2), a MUTANT of the LY20 tree (Review's gap back to 8, Flip forced into Review's row at 320, Chat under the online row at 320): TC-R556br3 red at app and kunal761 Review (43.8-43.9 each) and se Review (37.7), br2 and br5 red at se Review (Flip in the row) and se online (Chat not in the row); every other line green
 const L=require('../lib');const R=require('../drive/review'),P=require('../drive/play'),Z=require('../drive/puzzles'),D=require('../drive/lesson');const LY=require('../drive/layout');R.shareAnalysis();
@@ -75,4 +76,30 @@ L.run(async()=>{
     if(nm==='online')L.say(!!m.talk&&m.talk.inRow,T+'TC-R556br5 Chat & video call is in the row at this width (q8 Option 1: at 320 too, so the board keeps the screen width)',m.talk);
     L.say(b.errs.length===0,T+'TC-R556br zero app errors',b.errs.slice(0,3));
     await b.browser.close();}
+  /* QA44 (B1's sideways drive of the gallery's SRW card, the lead's 11:17pm ET note): EVERY BOARD SCREEN REACHES FLIP SIDEWAYS - in its own row,
+     or (where the sideways row has no room for it) in that screen's ⋯ sheet, as Review's has since LY5. TC-R556br6: a Flip control is on the screen
+     at rest, or the screen's ⋯ opens a sheet whose Flip is on screen or brought there by the sheet's own scroller; and a tap on it turns the board.
+     Read at 761x375 (w761h375), his phone turned. */
+  const SIDE=[
+    ['review',b=>R.states['moves-ply10'](b),'[data-ct="rev-more"]'],
+    ['play',async b=>{await b.open();await P.states['cpu-4ply'](b);},null],
+    ['puzzles',async b=>{await b.open();await Z.states['train'](b);},null],
+    ['drill',async b=>{await b.open();await LY.drivers.own.states['drill'](b);},null],
+    ['lesson-demo',async b=>{await b.open();await D.states['demo-m4'](b);},'[aria-label="More for this lesson"]'],
+    ['lesson-practice',async b=>{await b.open();await D.states['practice-m0'](b);},'[aria-label="More for this lesson"]'],
+    ['tactics',async b=>{await b.open();await D.states['tactics'](b);},null],
+  ];
+  const FLIPS=()=>{const vis=e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&q.top>=-0.5&&q.bottom<=innerHeight+0.5&&q.left>=-0.5&&q.right<=innerWidth+0.5&&getComputedStyle(e).visibility!=='hidden';};
+    return [...document.querySelectorAll('button,[role="button"]')].filter(x=>/^Flip( board| the board)?$/.test((x.getAttribute('aria-label')||x.title||(x.innerText||'').trim()))||x.getAttribute('data-ct')==='lesson-more-flip').map((x,i)=>{x.setAttribute('data-g376f',String(i));let sc=null,p=x.parentElement;while(p&&p!==document.body){const cs=getComputedStyle(p);if(/(auto|scroll)/.test(cs.overflowY)&&p.scrollHeight>p.clientHeight+1&&p.id!=='root'){sc=true;break;}p=p.parentElement;}return {i,ct:x.getAttribute('data-ct')||'',vis:vis(x),scroller:!!sc};});};
+  if(!ONLY.length||ONLY.includes('side'))for(const [nm,go,more] of SIDE){const T='w761h375 '+nm+': ';
+    const b=await L.launch({geo:'w761h375',name:'g376s-'+nm,store:{ct_pool:'3'}});let err=null;
+    try{await go(b);await b.settle(1500);}catch(e){err=String(e).slice(0,140);}
+    let f=await b.page.evaluate(FLIPS);let where='the row';
+    let pick=f.find(x=>x.vis);
+    if(!pick&&more){await b.page.evaluate((sel)=>{const e=document.querySelector(sel);if(e)e.click();},more);await b.settle(800);f=await b.page.evaluate(FLIPS);where='the ⋯ sheet';
+      pick=f.find(x=>x.vis);if(!pick){const s2=f.find(x=>x.scroller);if(s2){await b.page.evaluate((i)=>{const e=document.querySelector('[data-g376f="'+i+'"]');if(e)e.scrollIntoView({block:'center'});},s2.i);await b.settle(400);f=await b.page.evaluate(FLIPS);pick=f.find(x=>x.vis);where='the ⋯ sheet, scrolled to';}}}
+    L.say(!err&&!!pick,T+'TC-R556br6 a Flip is reachable sideways - '+(pick?'in '+where+' ('+(pick.ct||'no data-ct')+')':'none found ('+f.length+' Flip controls, none on screen'+(more?', with the ⋯ sheet opened':'')+')')+(err?' ('+err+')':''),f);
+    if(pick){const s0=await boardSig(b);await b.page.evaluate((i)=>{const e=document.querySelector('[data-g376f="'+i+'"]');if(e)e.click();},pick.i);await b.settle(900);const s1=await boardSig(b);
+      L.say(!!s0&&!!s1&&s1!==s0,T+'TC-R556br6 that Flip turns the board ('+(s0===s1?'unchanged':'turned')+')',{s0:s0&&s0.slice(0,50),s1:s1&&s1.slice(0,50)});}
+    L.say(b.errs.length===0,T+'TC-R556br zero app errors (sideways)',b.errs.slice(0,3));await b.browser.close();}
 },'376-one-bottom-row-order');
