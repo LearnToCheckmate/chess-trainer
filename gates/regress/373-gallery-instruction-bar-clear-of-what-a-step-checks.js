@@ -38,14 +38,15 @@ const READ=(spec)=>`(()=>{const R=e=>{const q=e.getBoundingClientRect();return {
     else if(s.text){e=[...document.querySelectorAll('button,span,div')].filter(x=>vis(x)&&x.children.length===0||x.tagName==='BUTTON').find(x=>vis(x)&&new RegExp(s.text).test((x.innerText||'').trim())&&!x.closest('[data-ct="rec-cap"]'));}
     if(e)out.items.push({n:s.n,r:R(e)});else out.missing.push(s.n);}
   return out;})()`;
+/* RE-KEYED batch 17 QA44: the upright group's places (gate 15's pin) - BRD 8, HOM 10 - and the 15 Dec PASS steps flushed (LST-4, RVX-4, so RVX has no step
+   here) */
 const CARDS=[
  {id:'LSN',n:2,h:66000,steps:{'LSN-5':[{n:'the Tactics card words',ct:'tactics-idea'}]}},
  {id:'DRL',n:3,h:66000,steps:{'DRL-3':[{n:'the drill hint',ct:'pz-msg-text',re:'\\S{3}'}],'DRL-8':[{n:'the drill explanation',ct:'pz-msg-text',re:'\\S{3}'}]}},
  {id:'PLY',n:4,h:58000,steps:{'PLY-1':[{n:'the Playful skin and its icons',text:'^Playful'},{n:'the Classic skin and its icons',text:'^Classic'}],'PLY-2':[{n:'the top player bar',ct:'pbar-top'}]}},
- {id:'LST',n:6,h:60000,steps:{'LST-4':[{n:'a Result chip',ct:'gf-res-win'},{n:'the N of M count',ct:'glist-count'}],'LST-5':[{n:'the Won chip',ct:'gf-res-win'},{n:'the N of M count',ct:'glist-count'}],'LST-7':[{n:'the top player bar of the review',ct:'pbar-top'}]}},
- {id:'BRD',n:10,h:69000,steps:{'BRD-3':[{n:'the opponent bar reads Computer',ct:'pbar-top',re:'Computer'}],'BRD-4':[{n:'the method note',ct:'lesson-note'}],'BRD-5':[{n:'the Motifs tab',ct:'tactics-tab-motifs'},{n:'the Strategy tab',ct:'tactics-tab-strategy'}]}},
- {id:'RVX',n:11,h:114000,steps:{'RVX-4':[{n:'the eval graph',ct:'eval-graph',minVh:700},{n:'a line card',ct:'rev-line-card'}]}},
- {id:'HOM',n:12,h:37000,steps:{'HOM-3':[{n:'a game card',ct:'game-row'},{n:'its brilliant count',ct:'gstat-bril'}],'HOM-4':[{n:'the locked rank Apprentice',text:'^Apprentice$'}]}},
+ {id:'LST',n:6,h:60000,steps:{'LST-5':[{n:'the Won chip',ct:'gf-res-win'},{n:'the N of M count',ct:'glist-count'}],'LST-7':[{n:'the top player bar of the review',ct:'pbar-top'}]}},
+ {id:'BRD',n:8,h:69000,steps:{'BRD-3':[{n:'the opponent bar reads Computer',ct:'pbar-top',re:'Computer'}],'BRD-4':[{n:'the method note',ct:'lesson-note'}],'BRD-5':[{n:'the Motifs tab',ct:'tactics-tab-motifs'},{n:'the Strategy tab',ct:'tactics-tab-strategy'}]}},
+ {id:'HOM',n:10,h:37000,steps:{'HOM-3':[{n:'a game card',ct:'game-row'},{n:'its brilliant count',ct:'gstat-bril'}],'HOM-4':[{n:'the locked rank Apprentice',text:'^Apprentice$'}]}},
 ];
 const hit=(a,b)=>!(a.y+a.h<=b.y+0.5||a.y>=b.y+b.h-0.5||a.x+a.w<=b.x+0.5||a.x>=b.x+b.w-0.5);
 (async()=>{

@@ -38,8 +38,6 @@ const NOLIST=process.env.CT_362_NOLIST==='1';   /* QA35, see below */
 const REVIEWED=process.env.CT_362_REVIEWED==='1';   /* QA36, see below */
 const CARDS_ALL=[
  {id:'BRD',steps:[
-  {id:'BRD-1',w:/^Puzzles: the board at the one height, full width, no tab bar/,chk:and(board,noTabs,q('[data-ct="pz-count"]'))},
-  {id:'BRD-2',w:/^Tap the puzzle count: a box to type a puzzle number$/,chk:q('[data-ct="pz-go"]')},
   {id:'BRD-3',w:/^A game against the computer: the board at the same height, no tab bar$/,chk:and(noTabs,q('[data-ct="play-toolbar"],[data-ct="play-ctlrow"]'))},
   {id:'BRD-4',w:/^King and Queen Mate nine moves in: the method note whole/,chk:`(()=>{const e=document.querySelector('[data-ct="lesson-name"]');return !!e&&/King & Queen Mate/.test(e.innerText||'');})()`},
   {id:'BRD-5',w:/^Tactics: Back, Previous, Motif 1 of 13 over its name/,chk:`(()=>{const e=document.querySelector('[data-ct="tactics-count-txt"]');return !!e&&/Motif 1 of 13/.test(e.innerText||'');})()`},
@@ -49,37 +47,19 @@ const CARDS_ALL=[
  ]},
  {id:'RVX',steps:[
   {id:'RVX-1',w:/^While it analyses: the board plays the game from move 1/,chk:txt('/analy[sz]|engine|Loading/i')},
-  {id:'RVX-2',w:/^Summary: the zero counts and the word no easy to read; each Skills number a full tap$/,chk:q('[data-ct="rev-skills"]')},
-  {id:'RVX-3',w:/^The start position: no empty band around the board$/,chk:and(board,q('[data-ct="strip-row"]'))},
-  {id:'RVX-4',w:/^Move 4 for Black, the graph on Full: the board full width; the three line cards in one row/,chk:`(()=>{const c=[...document.querySelectorAll('[data-ct="rev-line-card"]')].filter(e=>e.getBoundingClientRect().width>1);return c.length===3&&new Set(c.map(e=>Math.round(e.getBoundingClientRect().top))).size===1;})()`},
-  {id:'RVX-5',w:/^Next key moment: it lands on a graded move, never on a book move$/,chk:board},
-  {id:'RVX-6',w:/^The grade sheet: its close X on the move's own line/,chk:q('[data-ct="rev-grade-close"]')},
-  {id:'RVX-7',w:/^Ask why: the sheet with its question box/,chk:q('[data-ct="ask-sheet"]')},
-  {id:'RVX-8',w:/^The last move, 17\.Rd8 mate: no result card on the board/,chk:`(()=>{const n=document.querySelector('[data-ct="rev-lines-none"]');return !!n&&/Checkmate/.test(n.innerText||'');})()`},
   {id:'RVX-10',w:/^End of card$/,end:true},
  ]},
  {id:'HOM',steps:[
-  {id:'HOM-1',w:/^Home at full size: nothing shrunk, spread evenly down to the tab bar/,chk:q('[data-ct="home-col"]')},
-  {id:'HOM-2',w:/^The Review list: each account a chip at the top; the tab labels whole words/,chk:and(q('[data-ct="games-section"]'),q('[data-ct="acct-chip"]'))},
   {id:'HOM-3',w:/^Your game cards: your brilliant moves marked/,chk:q('[data-ct="game-row"]')},
   {id:'HOM-4',w:/^The Puzzles road: the locked rank names easy to read$/,chk:q('[data-ct="pz-road"]')},
   {id:'HOM-5',w:/^End of card$/,end:true},
  ]},
  {id:'BRX',steps:[
-  {id:'BRX-1',w:/^Your brilliant moves: play the brilliant move yourself now$/,chk:q('[data-ct="drill-counter"]')},
+  {id:'BRX-1',w:/^(Your brilliant moves: play the brilliant move yourself now|\u261e Play the brilliant move on the board yourself, then tap the screen)$/ /* QA44: a tap step shows what to tap while it waits, then its words */,chk:q('[data-ct="drill-counter"]')},
   {id:'BRX-2',w:/^Solved: the Brilliant !! on its square/},
-  {id:'BRX-3',w:/^Tap the circled Play: the line plays out on the board$/},
-  {id:'BRX-4',w:/^Now play on with a weak move: it is named with why, marked \?\?/},
+  {id:'BRX-3',w:/^(Tap the circled Play: the line plays out on the board|\u261e Tap the circled Play, watch the line, then tap the screen)$/},
+  {id:'BRX-4',w:/^(Now play on with a weak move: it is named with why, marked \?\?|\u261e Play on with a weak move yourself, then tap the screen)/},
   {id:'BRX-5',w:/^End of card$/,end:true},
- ]},
- {id:'DSX',steps:[
-  {id:'DSX-1',w:/^The Review list: one centered column/,chk:q('[data-ct="games-section"]')},
-  {id:'DSX-2',w:/^Discover, the openings list: one centered group$/,chk:txt('/Opening/')},
-  {id:'DSX-3',w:/^A lesson's practice: the board as tall as the window allows$/,chk:board},
-  {id:'DSX-4',w:/^Play setup: the sheet whole, nothing scrolling$/,chk:q('[data-ct="setup-sheet"]')},
-  {id:'DSX-5',w:/^A reviewed game \(about 45 seconds the first time\)/,chk:txt('/analy[sz]|engine|Loading|Opera|Morphy/i')},
-  {id:'DSX-6',w:/^Its More sheet: every row on screen, nothing scrolling$/,chk:q('[data-ct="rev-sheet"]')},
-  {id:'DSX-7',w:/^End of card$/,end:true},
  ]},
  {id:'KEV',steps:[
   {id:'KEV-1',w:/^Your game against Kevitsch opens from your list and is analyzed$/,chk:txt('/Kevitsch/')}   /* QA35: read with the caption taken out - the caption itself says Kevitsch, so the old read passed on the Review list alone (the control on the shipped bundle showed it) */,
@@ -91,7 +71,7 @@ const CARDS_ALL=[
   {id:'LNG-2',w:/^Keep recording past move 68 of 103 until the summary shows\. End of card$/,end:true},
  ]},
 ];
-const CARDS=NOLIST?CARDS_ALL.filter(c=>c.id==='KEV'||c.id==='LNG'):(REVIEWED?CARDS_ALL.filter(c=>c.id==='RVX').map(c=>({id:c.id,steps:c.steps.map(st=>st.id==='RVX-1'?Object.assign({},st,{chk:q('[data-ct="ana-progress"]')}):st)})):CARDS_ALL);   /* QA36: on his phone RVX-1 is read by the waiting line's own hook (the old read, 'analy|engine|Loading' in the page text, is also satisfied by a finished review's screen) */
+const CARDS=NOLIST?CARDS_ALL.filter(c=>c.id==='BRX'||c.id==='KEV'||c.id==='LNG'):(!REVIEWED?CARDS_ALL.filter(c=>c.id==='BRD'||c.id==='RVX'||c.id==='HOM'):null)||(REVIEWED?CARDS_ALL.filter(c=>c.id==='RVX').map(c=>({id:c.id,steps:c.steps.map(st=>st.id==='RVX-1'?Object.assign({},st,{chk:q('[data-ct="ana-progress"]')}):st)})):CARDS_ALL);   /* QA36: on his phone RVX-1 is read by the waiting line's own hook (the old read, 'analy|engine|Loading' in the page text, is also satisfied by a finished review's screen) */
 // gate 250's drill seed: black king e8, a white queen on rank 2, the answer is the queen up its file
 const SEED=['a','b','c'].map((f,i)=>{const fi='abcdefgh'.indexOf(f);const r2=(fi>0?String(fi):'')+'Q'+(7-fi>0?String(7-fi):'');return {fen:'4k3/8/8/8/8/8/'+r2+'/4K3 w - - 0 1',uci:f+'2'+f+'7'};});
 const rows=(label)=>SEED.map((s,i)=>({fen:s.fen,uci:s.uci,label,played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the king (card '+(i+1)+')',hint:'look up the file (card '+(i+1)+')',wc:label==='Blunder'?{g:'Blunder',drop:25}:undefined}));
@@ -105,7 +85,10 @@ const GAMES=[KEVP&&game(KEVP,1758494831000),LNGP&&game(LNGP,1757139490000)].filt
 const OPCACHE=REVIEWED?JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','opera-review-cache.json'),'utf8')):null;
 /* QA39 (batch 17, B6): BRD-8 and RVX-9 (the sideways steps) moved to card 17 SDW, gate 374; ct_walkn keeps this walk off card 17 (gate 374
    walks it): '7' for cards 10-16, '2' for KEV and LNG under CT_362_NOLIST */
-const STORE={ct_pool:'3',ct_walkfrom:NOLIST?'14':(REVIEWED?'10':'9'),ct_walkn:NOLIST?'2':'7',...(REVIEWED?{ct_walkn:'1',ct_evalcache:OPCACHE.ct_evalcache,ct_anapart:OPCACHE.ct_anapart}:{}),ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0',
+/* RE-KEYED batch 17 QA44: the walk is the UPRIGHT group's Record button; its cards are 1 SCR .. 26 LNG (gate 15's pin). This gate walks two segments of it:
+   BRD RVX HOM (from 7, three) by default, and BRX KEV LNG (from 23, three) under CT_362_NOLIST; RVX alone (from 8) under CT_362_REVIEWED. DSX is flushed (a Desk item),
+   and the 15 Dec PASS steps (BRD-1/2, RVX-2..8, HOM-1/2) with it. ct_galtap caps BRX's tap waits. */
+const STORE={ct_pool:'3',ct_galtap:'4000',ct_walkfrom:NOLIST?'23':(REVIEWED?'8':'7'),ct_walkn:NOLIST?'3':'3',...(REVIEWED?{ct_walkn:'1',ct_evalcache:OPCACHE.ct_evalcache,ct_anapart:OPCACHE.ct_anapart}:{}),ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0',
   ct_ccuser:'',ct_liuser:'',ct_accts:NOLIST?[]:['cc:alpha'],ct_acctgames:NOLIST?{}:{'cc:alpha':GAMES}};
 const CAP=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rec-cap"]');if(!e)return null;const d=e.querySelectorAll(':scope > div');
   const head=d.length>=2?(d[d.length-2].innerText||''):'';const body=d.length>=1?(d[d.length-1].innerText||''):'';return {head:head.replace(/\s+/g,' ').trim(),body:body.replace(/\s+/g,' ').trim()};});
@@ -114,8 +97,8 @@ L.run(async()=>{
   const geo='kunal761';const T='375x761: ';
   const b=await L.launch(L.geoOpts({geo,name:'g996',store:STORE}));await b.open();
   await b.home();let opened=false;try{const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:8000});await gb.click();await b.settle(500);opened=true;}catch(e){}
-  const pab=b.page.locator('button',{hasText:/^Play( all \d+)? \(screen-record this\)$/});const pabN=opened?await pab.count():0;
-  if(!L.say(pabN>0,T+'TC-GL-030 PRECONDITION the gallery offers Play all ('+pabN+')')){await b.close();return;}
+  const pab=b.page.locator('button[data-ct="gal-rec-up"]');const pabN=opened?await pab.count():0;   /* QA44: Record upright */
+  if(!L.say(pabN>0,T+'TC-GL-030 PRECONDITION the gallery offers Record upright ('+pabN+')')){await b.close();return;}
   await pab.first().click();const t0=Date.now();
   const seen=[];const res={};let done=false;let firstHead=null;
   while(Date.now()-t0<720000){
@@ -128,9 +111,9 @@ L.run(async()=>{
       if(st&&st.chk){const v=await b.page.evaluate(st.chk).catch(()=>false);const r=res[sid]||(res[sid]={any:false,last:false,n:0});r.n++;if(v)r.any=true;r.last=!!v;}}
     await b.settle(250);
   }
-  if(REVIEWED)L.say(!!firstHead&&/\u00b7\s1\/1\s\u00b7\sRVX/.test(firstHead),T+'TC-GL-030 (his phone: the Opera Game already reviewed) the walk is card 11, RVX, alone ("'+firstHead+'")');
-  else if(NOLIST)L.say(!!firstHead&&/\u00b7\s1\/2\s\u00b7\sKEV/.test(firstHead),T+'TC-GL-030 (his phone: no games in the loaded list) the walk starts at card 15, KEV, as the first of two ("'+firstHead+'")');
-  else L.say(!!firstHead&&/\u00b7\s1\/7\s\u00b7\sBRD/.test(firstHead),T+'TC-GL-030 the walk starts at card 10, BRD, as the first of seven ("'+firstHead+'")');
+  if(REVIEWED)L.say(!!firstHead&&/\u00b7\s1\/1\s\u00b7\sRVX/.test(firstHead),T+'TC-GL-030 (his phone: the Opera Game already reviewed) the walk is card 9, RVX, alone ("'+firstHead+'")');
+  else if(NOLIST)L.say(!!firstHead&&/\u00b7\s1\/3\s\u00b7\sBRX/.test(firstHead),T+'TC-GL-030 (his phone: no games in the loaded list) the walk starts at card 24, BRX, as the first of three ("'+firstHead+'")');
+  else L.say(!!firstHead&&/\u00b7\s1\/3\s\u00b7\sBRD/.test(firstHead),T+'TC-GL-030 the walk starts at card 8, BRD, as the first of three ("'+firstHead+'")');
   for(const C of CARDS){const tag=T+C.id+': ';
     const ids=seen.filter(s=>s.id.split('-')[0]===C.id).map(s=>s.id);const want=C.steps.map(s=>s.id);
     L.say(JSON.stringify(ids)===JSON.stringify(want),tag+'TC-GL-031 every step\'s caption showed, in the card\'s order ('+ids.length+' of '+want.length+': '+ids.join(',')+')');
@@ -139,7 +122,7 @@ L.run(async()=>{
       if(st.chk){const r=res[st.id];L.say(!!r&&(st.mode==='last'?r.last:r.any),tag+'TC-GL-032 '+st.id+' plays over the screen its caption names ('+(r?r.n:0)+' samples)',{r});}}
   }
   const order=[...new Set(seen.map(s=>s.id.split('-')[0]))];
-  L.say(done&&JSON.stringify(order)===JSON.stringify(CARDS.map(c=>c.id)),T+'TC-GL-033 Play all reaches RECORDING COMPLETE having walked the seven cards in order ('+order.join(',')+'; '+Math.round((Date.now()-t0)/1000)+' s)',{done,order});
+  L.say(done&&JSON.stringify(order)===JSON.stringify(CARDS.map(c=>c.id)),T+'TC-GL-033 Record upright reaches RECORDING COMPLETE having walked its '+CARDS.length+' cards in order ('+order.join(',')+'; '+Math.round((Date.now()-t0)/1000)+' s)',{done,order});
   if(REVIEWED){const ls=await b.page.evaluate(()=>({ec:localStorage.getItem('ct_evalcache'),ap:localStorage.getItem('ct_anapart'),aside:localStorage.getItem('ct_galaside')}));
     const got=JSON.parse(ls.ec||'{}');const same=Object.keys(OPCACHE.ct_evalcache).length>0&&Object.keys(OPCACHE.ct_evalcache).every(k=>JSON.stringify(got[k])===JSON.stringify(OPCACHE.ct_evalcache[k]));
     L.say(Object.keys(OPCACHE.ct_evalcache).length>0,T+'TC-GL-035 PRECONDITION the seeded store holds a review of the game ('+Object.keys(OPCACHE.ct_evalcache).length+' entry)');

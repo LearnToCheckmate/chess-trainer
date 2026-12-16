@@ -19,6 +19,11 @@
 //             types, the menu sheet). The harness cannot turn a phone: each geometry checks that every step REACHES its screen.
 //   TC-QA39-c the walk reaches RECORDING COMPLETE with the one card, and zero app errors.
 // The drills are seeded as gate 362 seeds them (three legal cards a type), so Practice your mistakes has a card to show.
+// RE-KEYED batch 17 QA44 (jobs/preview-gallery-two-record-buttons-and-a-card-for-every-look-he-owes-2026-12-15): the phone now turns ONCE BETWEEN TWO
+// RECORDINGS, not inside a card. SDW is the sideways group's first card (its sideways half: SDW-1..6, then SDW-7 the end) and its upright half is the
+// upright group's card SDU. TC-QA39-a reads the queue the app built (window.__ctGallery): SDW in group sw with its seven steps, SDU in group up with its
+// five upright checks, and NO UPRIGHT-GROUP card asks him to turn the phone or says sideways or landscape. TC-QA39-b/c walk Record sideways with
+// ct_walkn '1' (SDW alone).
 // CONTROL-RECORD: 848e09e3 2026-12-15 total=62 red=54 scope=trial:292011995a53 how=QA39 THE SUBJECT REMOVED: today's bundle (16 cards, no SDW), CT_SRC the tree before (5ac4f1c5's chess.jsx) - TC-QA39-a red twice (no card SDW; 10 captions and notes outside SDW ask for a turn: DRL, PLY, RVW, BRD and RVX), and at both geometries every TC-QA39-b step line red (Play with ct_walkfrom 16 walks no card) and TC-QA39-c red (no RECORDING COMPLETE of card 17); the presence lines and zero errors green. Fix trial 614cdfb52505: 62/0
 const L=require('../lib');const fs=require('fs');const path=require('path');
 const ROOT=path.join(__dirname,'..','..');
@@ -29,19 +34,13 @@ const and=(...a)=>`(${a.join('&&')})`;
 const txt=(re)=>`(()=>{const r=document.getElementById('root');if(!r)return false;const c=document.querySelector('[data-ct="rec-cap"]');const all=r.innerText||'';const cap=c&&r.contains(c)?(c.innerText||''):'';return ${re}.test(cap?all.split(cap).join(' '):all);})()`;
 const revMoves=and(board,q('[data-ct="strip-row"]'));
 const STEPS=[
- {id:'SDW-1',w:/^Turn the phone sideways now, and keep it sideways until the card asks you to turn it back/,chk:txt('/analy[sz]|engine|Loading/i')},
+ {id:'SDW-1',w:/^Sideways: the game is being reviewed \(about 45 seconds\)$/,chk:txt('/analy[sz]|engine|Loading/i')},
  {id:'SDW-2',w:/^Sideways, move 7 in Review: the sentence under the board shows both lines whole \(was RVW-7\)$/,chk:revMoves},
  {id:'SDW-3',w:/^Sideways, Review: the row steps one move back and on; Auto-play is in the \.\.\. sheet \(was RVX-9\)$/,chk:revMoves},
  {id:'SDW-4',w:/^Sideways, a puzzle: Prev and Next puzzle are clear of the bottom \(was DRL-2\)$/,chk:q('[data-ct="pz-top"]')},
  {id:'SDW-5',w:/^Sideways, Practice your mistakes: the board as big as it can be, no tab bar \(was BRD-8\)$/,chk:and(board,q('[data-ct="pz-types"],[data-ct="drill-next"]'))},
  {id:'SDW-6',w:/^Sideways, the menu: tap outside the sheet, it closes \(was PLY-5\)$/,chk:q('[data-ct="menu-sheet"]')},
- {id:'SDW-7',w:/^Now turn the phone upright, and keep it upright to the end of the card$/,chk:revMoves},
- {id:'SDW-8',w:/^Upright, move 7 in Review: the sentence is in the grade sheet, opened by the why chip$/,chk:q('[data-ct="rev-why-txt"]')},
- {id:'SDW-9',w:/^Upright, Review: the row steps one move back and on$/,chk:revMoves},
- {id:'SDW-10',w:/^Upright, a puzzle: Prev and Next puzzle are clear of the tab bar$/,chk:q('[data-ct="pz-top"]')},
- {id:'SDW-11',w:/^Upright, Practice your mistakes: the board at the one height, full width$/,chk:and(board,q('[data-ct="pz-types"],[data-ct="drill-next"]'))},
- {id:'SDW-12',w:/^Upright, the menu: tap outside the sheet, it closes$/,chk:q('[data-ct="menu-sheet"]')},
- {id:'SDW-13',w:/^End of card$/},
+ {id:'SDW-7',w:/^End of card$/},
 ];
 // the gallery list as text: from 'const SC=[' to its closing '        ];'
 function readSC(){const s=fs.readFileSync(process.env.CT_SRC||path.join(ROOT,'chess.jsx'),'utf8');const a=s.indexOf('        const SC=[');if(a<0)return null;const z=s.indexOf('\n        ];',a);if(z<0)return null;
@@ -53,22 +52,25 @@ const TURN=/sideways|upright|landscape|portrait|turn the phone/i;
 // gate 362's drill seed: black king e8, a white queen on rank 2, the answer is the queen up its file
 const SEED=['a','b','c'].map((f,i)=>{const fi='abcdefgh'.indexOf(f);const r2=(fi>0?String(fi):'')+'Q'+(7-fi>0?String(7-fi):'');return {fen:'4k3/8/8/8/8/8/'+r2+'/4K3 w - - 0 1',uci:f+'2'+f+'7'};});
 const rows=(label)=>SEED.map((s,i)=>({fen:s.fen,uci:s.uci,label,played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the king (card '+(i+1)+')',hint:'look up the file (card '+(i+1)+')',wc:label==='Blunder'?{g:'Blunder',drop:25}:undefined}));
-const STORE={ct_pool:'3',ct_walkfrom:'16',ct_walkn:'1',ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0'};
+const STORE={ct_pool:'3',ct_walkfrom:'0',ct_walkn:'1',ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0'};
 const CAP=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rec-cap"]');if(!e)return null;const d=e.querySelectorAll(':scope > div');
   const head=d.length>=2?(d[d.length-2].innerText||''):'';const body=d.length>=1?(d[d.length-1].innerText||''):'';return {head:head.replace(/\s+/g,' ').trim(),body:body.replace(/\s+/g,' ').trim()};});
 L.run(async()=>{
-  // ── TC-QA39-a ──
-  const SC=readSC();const others=(SC||[]).filter(c=>c.id!=='SDW');const sdw=(SC||[]).find(c=>c.id==='SDW');
-  L.say(!!SC&&others.length>=16,'TC-QA39-a PRECONDITION the gallery list is read: '+(SC?SC.length:0)+' cards ('+(SC||[]).map(c=>c.id).join(' ')+')');
-  L.say(!!sdw&&JSON.stringify(sdw.steps.map(s=>s.id))===JSON.stringify(STEPS.map(s=>s.id))&&sdw.steps.filter(s=>/turn the phone sideways/i.test(s.l)).map(s=>s.id).join()==='SDW-1'&&sdw.steps.filter(s=>/turn the phone upright/i.test(s.l)).map(s=>s.id).join()==='SDW-7'&&sdw.steps.slice(1,6).every(s=>/^Sideways, /.test(s.l))&&sdw.steps.slice(7,12).every(s=>/^Upright, /.test(s.l)),
-    'TC-QA39-a card SDW has its thirteen steps in order: the sideways instruction once (SDW-1), five sideways checks, the upright instruction once (SDW-7), the same five upright, the end',sdw&&sdw.steps.map(s=>s.id+': '+s.l.slice(0,50)));
-  const turns=[];for(const c of others){if(TURN.test(c.n)||TURN.test(c.l)||TURN.test(c.c))turns.push(c.id+' (its title or note)');for(const s of c.steps)if(TURN.test(s.l))turns.push(s.id+': '+s.l.slice(0,70));}
-  L.say(!!SC&&others.length>=16&&turns.length===0,'TC-QA39-a no other card asks him to turn the phone: no caption and no card note outside SDW says sideways, upright, landscape, portrait or "turn the phone" ('+turns.length+' found)',turns);
+  // ── TC-QA39-a (QA44: the queue the app built) ──
+  {const b=await L.launch(L.geoOpts({geo:'kunal761',name:'g374-a',store:STORE}));await b.open();await b.home();
+    try{const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:8000});await gb.click();await b.settle(500);}catch(e){}
+    const G=await b.page.evaluate(()=>window.__ctGallery||null);await b.close();
+    const up=(G||[]).filter(c=>c.g==='up'),sw=(G||[]).filter(c=>c.g==='sw');const sdw=(G||[]).find(c=>c.id==='SDW'),sdu=(G||[]).find(c=>c.id==='SDU');
+    L.say(!!G&&up.length>=16&&sw.length>=1,'TC-QA39-a PRECONDITION the gallery queue is read: '+(G?G.length:0)+' cards, '+up.length+' upright and '+sw.length+' sideways');
+    L.say(!!sdw&&sdw.g==='sw'&&sw[0]&&sw[0].id==='SDW'&&JSON.stringify(sdw.steps.map(s=>s.id))===JSON.stringify(STEPS.map(s=>s.id)),'TC-QA39-a SDW is the sideways group\'s first card, with its seven steps in order ('+(sdw?sdw.g+': '+sdw.steps.map(s=>s.id).join(','):'none')+')');
+    L.say(!!sdu&&sdu.g==='up'&&sdu.steps.filter(s=>/^Upright, /.test(s.l)).length===5,'TC-QA39-a SDU (SDW\'s upright half) is in the upright group with its five upright checks ('+(sdu?sdu.g+': '+sdu.steps.map(s=>s.id).join(','):'none')+')');
+    const SIDE=/sideways|landscape|turn the phone/i;const turns=[];for(const c of up){if(SIDE.test(c.c))turns.push(c.id);for(const st of c.steps)if(SIDE.test(st.l)||(st.tap&&SIDE.test(st.tap)))turns.push(st.id+': '+st.l.slice(0,60));}
+    L.say(!!G&&up.length>=16&&turns.length===0,'TC-QA39-a no upright-group card asks him to turn the phone or says sideways or landscape ('+turns.length+' found'+(turns.length?': '+turns.slice(0,4).join(' | '):'')+')',turns);}
   // ── TC-QA39-b/c ──
   for(const geo of ['kunal761','w761h375']){const T=geo+': ';
     const b=await L.launch(L.geoOpts({geo,name:'g374-'+geo,store:STORE}));await b.open();
     await b.home();let opened=false;try{const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:8000});await gb.click();await b.settle(500);opened=true;}catch(e){}
-    const pab=b.page.locator('button',{hasText:/^Play( all \d+)? \(screen-record this\)$/});const pabN=opened?await pab.count():0;
+    const pab=b.page.locator('button[data-ct="gal-rec-sw"]');const pabN=opened?await pab.count():0;   /* QA44: Record sideways */
     if(!L.say(pabN>0,T+'TC-QA39-b PRECONDITION the gallery offers Play ('+pabN+')')){await b.close();continue;}
     await pab.first().click();const t0=Date.now();const seen=[];const res={};let done=false;
     while(Date.now()-t0<240000){const c=await CAP(b).catch(()=>null);

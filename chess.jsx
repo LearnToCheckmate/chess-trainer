@@ -13405,7 +13405,7 @@ function AppMain(){
            LSN-4/6, LST-1/4/6, RVW-5, RVX-2..8), the desktop cards DSK and DSX and the speed card SPD (Desk items, not phone looks). A card marked
            stub is a place held for a look whose card is still to be built; gate 377 is red while any stub is left. A step with tap:"..." pauses
            the recording on its caption until he taps the screen (gallery runner _gPlay), then goes on. */
-        const _stub=(id,g,looks,jobs,c)=>({id,g,looks,jobs,c,l:c,stub:true,r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setHomeScreen(true);},steps:[{at:1500,id:id+'-1',l:'TO BUILD: '+c},{at:4000,id:id+'-E',l:'End of card'}],h:5000});
+        const _stub=(id,g,looks,jobs,c)=>({id,g,looks,jobs,c,l:c,stub:true,r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setHomeScreen(true);},steps:[{at:1500,id:id+'-1',l:'TO BUILD: '+c},{at:4000,id:id+'-2',l:'End of card'}],h:5000});
         const SC=[
   {id:"SCR",g:"up",looks:"L26",jobs:"LY8",c:"The bottom of the screen: no blank strip",l:"1 \u00b7 SCR \u00b7 The bottom of every page reaches the bottom of your screen", n:"Press play and screen-record. The card shows Home, then Discover with the tab bar. Look at the very bottom of your screen each time: the page should be painted all the way down, the tab bar should rest on the home bar, and the plain strip about the height of the status bar should be gone. Open the app from your Home Screen icon for this, not from Safari, because the strip only happens in the installed app.", r:()=>{setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setHomeScreen(true);setTimeout(()=>{setHomeScreen(false);setMode('learn');},4500);}, h:9000},
   {id:"LSN",g:"up",looks:"L01,L03,L21,L29",jobs:"LS4,LS6,TS2",c:"Lessons and Tactics: seven checks",l:"2 · LSN · Lessons and Tactics: seven checks, one after another", n:"Press play and screen-record. It shows a lesson at the end of its demo (the footer icons, then Copy), practice with hints on, the Two Bishops Mate lesson, Tactics and Strategy, and last asks you to turn Airplane mode on for the offline notice, then off again. Open the app from your Home Screen icon for this one. The bar at the top names each check as it plays.",
@@ -13501,7 +13501,7 @@ function AppMain(){
     {at:68000,id:'SDU-3',l:'Upright, a puzzle: Prev and Next puzzle are clear of the tab bar',fn:()=>{setHomeScreen(false);setMode('puzzle');pzEnterBrowse(0,0);setPuzMsg('');}},
     {at:76000,id:'SDU-4',l:'Upright, Practice your mistakes: the board at the one height, full width',fn:()=>startMistakes()},
     {at:84000,id:'SDU-5',l:'Upright, the menu: tap outside the sheet, it closes',fn:()=>{setMistakeMode(false);setHomeScreen(true);setMenuOpen(true);}},
-    {at:92000,id:'SDU-E',l:'End of card',fn:()=>{setMenuOpen(false);const w=window.__ctSdwGradeWas;window.__ctSdwGradeWas=null;if(w!=null)setRevGradeOpen(w===1);}},
+    {at:92000,id:'SDU-6',l:'End of card',fn:()=>{setMenuOpen(false);const w=window.__ctSdwGradeWas;window.__ctSdwGradeWas=null;if(w!=null)setRevGradeOpen(w===1);}},
    ], h:95000},
   _stub("ROW","up","S03,L12","LY20,PL4,HM7","Every board screen’s bottom row in one order, Flip in each: Play, Pass and Play, Puzzles, the drill, Review, a lesson, Tactics"),
   _stub("PZW","up","L07","PZ8","Puzzles: two wrong moves in a row - the second wrong-move line reads whole, ending: Tap the eye to see the move"),
@@ -13541,13 +13541,13 @@ function AppMain(){
   {id:"SDW",g:"sw",looks:"S01,S02,L04",jobs:"LY2,LY10,RV40,LY12,QA10",c:"Sideways: Review, a puzzle, the drill and the menu",l:"Sideways: Review, a puzzle, the drill and the menu",
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,{});},
    steps:[
-    {at:1500,id:'SDW-1',l:'Turn the phone sideways now, and keep it sideways until the card asks you to turn it back. The game is being reviewed'},
+    {at:1500,id:'SDW-1',l:'Sideways: the game is being reviewed (about 45 seconds)'},
     {at:52000,id:'SDW-2',l:'Sideways, move 7 in Review: the sentence under the board shows both lines whole (was RVW-7)',fn:()=>{setReviewView('moves');setPly(13);}},
     {at:60000,id:'SDW-3',l:'Sideways, Review: the row steps one move back and on; Auto-play is in the ... sheet (was RVX-9)',fn:()=>setPly(10)},
     {at:68000,id:'SDW-4',l:'Sideways, a puzzle: Prev and Next puzzle are clear of the bottom (was DRL-2)',fn:()=>{setHomeScreen(false);setMode('puzzle');pzEnterBrowse(0,0);setPuzMsg('');}},
     {at:76000,id:'SDW-5',l:'Sideways, Practice your mistakes: the board as big as it can be, no tab bar (was BRD-8)',fn:()=>startMistakes()},
     {at:84000,id:'SDW-6',l:'Sideways, the menu: tap outside the sheet, it closes (was PLY-5)',fn:()=>{setMistakeMode(false);setHomeScreen(true);setMenuOpen(true);}},
-    {at:92000,id:'SDW-E',l:'End of card',fn:()=>{setMenuOpen(false);}},
+    {at:92000,id:'SDW-7',l:'End of card',fn:()=>{setMenuOpen(false);}},
    ], h:95000},
   _stub("SPZ","sw","L04","QA10","Sideways, puzzle 96: the hint cut at two lines ends in a more tap that opens all of it over the verdict box"),
   _stub("SRV","sw","S01","LY2,LY10,RV40","Sideways Review: the board full height, the eval graph in the right-hand space, the best-line cards"),

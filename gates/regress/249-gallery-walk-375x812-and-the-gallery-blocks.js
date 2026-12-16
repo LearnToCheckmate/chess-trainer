@@ -199,13 +199,16 @@ const TOL=0.6, HOLD=250, WIN=900, STEP=50, TICK=60;
 /* #554 B3, batch 15 n26 (jobs/set-up-the-jobs-that-wait-on-his-look-as-preview-gallery-cards-2026-11-30): EXP and AUD leave the queue (the
    orchestrator told him they can wait) and the five cards for the 35 jobs that wait on his look join, in an order that keeps DSK's
    baseline a Review board as before (RVW and LST end on the Opera review): 2 LSN, 3 DRL, 4 PLY, 5 RVW, 6 LST; DSK and SPD renumber. */
-const PINNED_IDS='1 SCR|2 LSN|3 DRL|4 PLY|5 RVW|6 LST|7 DSK|8 SPD|9 PZS|10 BRD|11 RVX|12 HOM|13 BRX|14 DSX|15 KEV|16 LNG|17 SDW';   /* #555 B2 (job 54): + 10 BRD .. 16 LNG, the looks no card held */   /* #555 B2: + 9 PZS (jobs/puzzles-icon-buttons-...-2026-11-18 part 4) */   /* #550 hold-landing (6): his iPad card, every screen the desktop and tablet rule touches */ //   /* #550 item (11): EXP, the plain-words engine reading, joined as card 3 (card 2 since a29) */
-const EXPECTED_N=17;   // QA39 (batch 17, B6): + SDW, the one card that turns the phone (gate 374)
+/* RE-PINNED batch 17 QA44 (jobs/preview-gallery-two-record-buttons-and-a-card-for-every-look-he-owes-2026-12-15): the queue is two groups - the upright
+   cards 1-26, then the sideways cards 27-31 - DSK, DSX and SPD flushed (Desk items), SDW split into SDU (upright) and SDW (sideways), the stub ids of the
+   looks still to build (each filled under its own id). Gate 377 owns the groups; this pin owns the order. */
+const PINNED_IDS='1 SCR|2 LSN|3 DRL|4 PLY|5 RVW|6 LST|7 PZS|8 BRD|9 RVX|10 HOM|11 SDU|12 ROW|13 PZW|14 PZL|15 DRX|16 RV6|17 RE1|18 RVF|19 RVE|20 INP|21 TLY|22 ONU|23 MNU|24 BRX|25 KEV|26 LNG|27 SDW|28 SPZ|29 SRV|30 SBD|31 SRW';   /* #555 B2 (job 54): + 10 BRD .. 16 LNG, the looks no card held */   /* #555 B2: + 9 PZS (jobs/puzzles-icon-buttons-...-2026-11-18 part 4) */   /* #550 hold-landing (6): his iPad card, every screen the desktop and tablet rule touches */ //   /* #550 item (11): EXP, the plain-words engine reading, joined as card 3 (card 2 since a29) */
+const EXPECTED_N=31;   // QA44: 26 upright + 5 sideways   // QA39 (batch 17, B6): + SDW, the one card that turns the phone (gate 374)
 //   // #555 B2 (job 54): + BRD RVX HOM BRX DSX KEV LNG
 /* #555 B2 (job 54), THE WALK SEGMENT: this gate walks cards 1-9 only (ct_walkn, read by chess.jsx _runAll). The seven cards #555 added
    (10 BRD .. 16 LNG) are walked by gate 996 at 375x761; one gate walking all sixteen would run past the 900 s gates.sh gives a gate (this
    one ran 640-670 s over the nine). The queue pin above still names all sixteen: it reads the gallery, which shows every card. */
-const WALK_SEG={ct_walkn:'9'};
+const WALK_SEG={ct_walkn:'7'};   // QA44: the upright group's first seven - SCR LSN DRL PLY RVW LST PZS, the cards this walk measured before less DSK and SPD (flushed)
 const WALK_N=(n)=>WALK_SEG.ct_walkn!=null?Math.min(n,+WALK_SEG.ct_walkn):n;
    // #555 B2: + PZS   // #550 hold-landing (6): + 3 IPAD; #553 B1: IPAD out, AUD, DSK and SPD in; #554 B3: EXP and AUD out, LSN DRL PLY RVW LST in
 /* #451: WHICH PINNED CARDS SHOW A BOARD, AS AN EXPLICIT TWO-SIDED PIN - and this is the assertion that would
@@ -610,7 +613,7 @@ L.run(async()=>{
        CT_* override that truncates or empties SC at launch, in the shape of CT_HM_BLOCKS. That lives in chess.jsx,
        which this run may not touch, so the empty and one-card states still have no POSITIVE coverage - this guard
        only stops the gate from throwing when they arrive. Recorded on that job as a skip, not as done. */
-    const pab=b.page.locator('button',{hasText:/^Play( all \d+)? \(screen-record this\)$/});
+    const pab=b.page.locator('button[data-ct="gal-rec-up"]');   /* QA44: the walk is the upright group's Record button (Play all is gone: two buttons, upright then sideways) */
     const pabN=await pab.count();
     L.say(pabN>0,lab+': the gallery offers a Play-all button to walk ('+pabN+' found) - if the ask queue is EMPTY this is the expected red and the walk below is skipped BY DECLARATION, not by a harness throw',{pabN,asks:N});
     if(pabN===0){L.note(lab+': walk skipped - no Play-all button, which is what an empty ask queue renders. The queue pin above still ran, so this run is not vacuous about the queue itself.');await b.close();continue;}
