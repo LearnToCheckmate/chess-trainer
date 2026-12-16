@@ -13398,49 +13398,37 @@ function AppMain(){
            gate 15 pins this list by id; its PINNED_IDS and its EXPECTED count are changed in THIS commit, which is
            the deal in the job's gate15Decision - an explicit external expectation a human edits, never derived from
            SC at runtime, because a gate that reads SC to check SC cannot see a card go missing. */
+        /* QA44 (batch 17, jobs/preview-gallery-two-record-buttons-and-a-card-for-every-look-he-owes-2026-12-15; his words 8:38-8:43pm EST 15 Dec:
+           "organized conveniently for me to just be able to press click once ... one in landscape, one in portrait ... Don't land without it"):
+           THE QUEUE IS TWO GROUPS. g:"up" plays from Record upright, g:"sw" from Record sideways; each card names the looks it serves (looks, the
+           inventory's L/S ids, claude/agents/qa44/inventory.json) and the jobs (jobs). Flushed: the 15 Dec PASS steps (BRD-1/2, DRL-1/4, HOM-1/2,
+           LSN-4/6, LST-1/4/6, RVW-5, RVX-2..8), the desktop cards DSK and DSX and the speed card SPD (Desk items, not phone looks). A card marked
+           stub is a place held for a look whose card is still to be built; gate 377 is red while any stub is left. A step with tap:"..." pauses
+           the recording on its caption until he taps the screen (gallery runner _gPlay), then goes on. */
+        const _stub=(id,g,looks,jobs,c)=>({id,g,looks,jobs,c,l:c,stub:true,r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setHomeScreen(true);},steps:[{at:1500,id:id+'-1',l:'TO BUILD: '+c},{at:4000,id:id+'-E',l:'End of card'}],h:5000});
         const SC=[
-  /* #547, item (53); jobs/preview-gallery-flush-and-load-current-asks: card 1 (PHONE, the Layout readout screenshot)
-     is removed - Kunal's phone is settled at 375x761 - so KEV renumbers to 1. KEV stays until the fleet side confirms the
-     Kevitsch file is held; gate 15's PINNED_IDS changes in the same commit. */
-  /* #550 answer a29 (the orchestrator, 11:37am ET): the Kevitsch review screenshot is held (docs/chesscom-review-screenshot-kevitsch-184179360928), so
-     the KEV card is removed as provided; SCR is card 1 and EXP card 2. Gate 15's PINNED_IDS changes in the same commit. */
-  /* #550, item (1); jobs/a-51-point-strip-at-the-bottom-of-every-page-is-never-painted-on-kunals-phone-2026-11-11: his phone
-     check of the full-screen shell, which no rig here can render (gate 90 proves the sizing, not the paint). It plays by
-     itself: Home, then Discover with its tab bar, each held long enough to see the bottom edge. */
-  {id:"SCR",c:"The bottom of the screen: no blank strip",l:"1 \u00b7 SCR \u00b7 The bottom of every page reaches the bottom of your screen", n:"Press play and screen-record. The card shows Home, then Discover with the tab bar. Look at the very bottom of your screen each time: the page should be painted all the way down, the tab bar should rest on the home bar, and the plain strip about the height of the status bar should be gone. Open the app from your Home Screen icon for this, not from Safari, because the strip only happens in the installed app.", r:()=>{setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setHomeScreen(true);setTimeout(()=>{setHomeScreen(false);setMode('learn');},4500);}, h:9000},
-  /* Batch 15 n26 (#554 B3), jobs/set-up-the-jobs-that-wait-on-his-look-as-preview-gallery-cards-2026-11-30: THE 35 JOBS THAT WAIT ON HIS LOOK,
-     AS FIVE CARDS HE RECORDS IN ONE GO. His rule of 16 Nov 2026 ("Anything I need to check should be setup and put there first") over the
-     35 jobs docs/batch-15-job-list names (key gallery-looks), grouped by screen. Each card plays every check for its area by itself, one
-     step per check, and each step's caption names the check (the step id, e.g. LSN-3, is on the bar and in each job's record). The last
-     step of every card reads 'End of card'. A step that needs the phone turned or Airplane mode says so in its caption and waits; nothing
-     else needs a tap. EXP and AUD leave the queue (the orchestrator told him they can wait). Not a card: the-full-suite-is-split-... asks
-     his answer to q31 (how part logs travel between test machines), which has no screen; it stays on the Desk. Steps that reach for a
-     control the screen does not have (no stored games, no drill cards) do nothing, so the card still runs to its end. */
-  {id:"LSN",c:"Lessons and Tactics: seven checks",l:"2 · LSN · Lessons and Tactics: seven checks, one after another", n:"Press play and screen-record. It shows a lesson at the end of its demo (the footer icons, then Copy), practice with hints on, the Two Bishops Mate lesson, Tactics and Strategy, and last asks you to turn Airplane mode on for the offline notice, then off again. Open the app from your Home Screen icon for this one. The bar at the top names each check as it plays.",
+  {id:"SCR",g:"up",looks:"L26",jobs:"LY8",c:"The bottom of the screen: no blank strip",l:"1 \u00b7 SCR \u00b7 The bottom of every page reaches the bottom of your screen", n:"Press play and screen-record. The card shows Home, then Discover with the tab bar. Look at the very bottom of your screen each time: the page should be painted all the way down, the tab bar should rest on the home bar, and the plain strip about the height of the status bar should be gone. Open the app from your Home Screen icon for this, not from Safari, because the strip only happens in the installed app.", r:()=>{setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setHomeScreen(true);setTimeout(()=>{setHomeScreen(false);setMode('learn');},4500);}, h:9000},
+  {id:"LSN",g:"up",looks:"L01,L03,L21,L29",jobs:"LS4,LS6,TS2",c:"Lessons and Tactics: seven checks",l:"2 · LSN · Lessons and Tactics: seven checks, one after another", n:"Press play and screen-record. It shows a lesson at the end of its demo (the footer icons, then Copy), practice with hints on, the Two Bishops Mate lesson, Tactics and Strategy, and last asks you to turn Airplane mode on for the offline notice, then off again. Open the app from your Home Screen icon for this one. The bar at the top names each check as it plays.",
    r:()=>{setMenuOpen(false);setLookOpen(false);setPlaySetup(false);setLearnGroup(null);_picker(_kg,true);},
    steps:[
     {at:1500,id:'LSN-1',l:'Lesson at the demo\'s end: the footer icons are one size, as on Review'},
     {at:8000,id:'LSN-2',l:'Copy moves from the lesson\'s ⋯ sheet: its row says Copied and the sheet stays up',fn:()=>{setLessonMore(true);setTimeout(()=>_dom('[data-ct="lesson-sheet-copy"]'),400);}},   /* #554 item 116 fallout (gate 250 LSN-2): since Q28 Copy moves is a row of the lesson's ⋯ sheet, not a chip beside Analyze, so this step tapped nothing */
     {at:15000,id:'LSN-3',l:'Practice with hints on: the hint words sit inside the note box, a cut line ends in …',fn:()=>{setLessonMore(false);const j=Math.max(0,LIB.findIndex(o=>o.name==='Italian Game'));setHomeScreen(false);setMode('learn');selectOpening(j);setTimeout(()=>{setIntroCard(false);startPractice(LIB[j].line,LIB[j].name);setShowHint(true);},300);}},
-    {at:24000,id:'LSN-4',l:'Two Bishops Mate from your Home Screen icon: the board is full width',fn:()=>{setShowHint(false);_lesson(LIB.findIndex(o=>o.name&&/Two Bishops/.test(o.name)));}},
     {at:32000,id:'LSN-5',bp:'b',l:'Tactics: the Pawn fork card, its words match the board',fn:()=>{setOpenIdx(null);setHomeScreen(false);setMode('learn');setLearnGroup('tactics');}},
-    {at:40000,id:'LSN-6',l:'Strategy: the positions match their words',fn:()=>_dom('button','Strategy')},
     {at:48000,id:'LSN-7',l:'Turn Airplane mode ON now: the offline words show whole, then a thin amber line covering nothing',fn:()=>{setLearnGroup(null);_picker(_kg,true);}},
     {at:62000,id:'LSN-8',l:'Turn Airplane mode off again. End of card'},
    ], h:66000},
-  {id:"DRL",c:"Puzzles and the drills: seven checks",l:"3 · DRL · Puzzles and the two drills: seven checks, one after another", n:"Press play and screen-record. It shows a puzzle with its hint, then opens Practice your mistakes (its hint, Show move and the advantage bar, Next) and Your brilliant moves (the counter's chooser, Show move and its more button). Use your own phone with your own drill cards in it. The bar at the top names each check as it plays.",
+  {id:"DRL",g:"up",looks:"L05",jobs:"DR4,PZ7",c:"Puzzles and the drills: seven checks",l:"3 · DRL · Puzzles and the two drills: seven checks, one after another", n:"Press play and screen-record. It shows a puzzle with its hint, then opens Practice your mistakes (its hint, Show move and the advantage bar, Next) and Your brilliant moves (the counter's chooser, Show move and its more button). Use your own phone with your own drill cards in it. The bar at the top names each check as it plays.",
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');pzEnterBrowse(0,0);},
    steps:[
-    {at:1500,id:'DRL-1',l:'A puzzle with its hint: the hint reads whole',fn:()=>setTimeout(()=>{const q=PZ[0];if(q&&q.hint)setPuzMsg('\u{1F4A1} '+q.hint);},700)},
     {at:8000,id:'DRL-3',bp:'b',l:'Practice your mistakes: the hint names this position\'s idea',fn:()=>{startMistakes();setTimeout(()=>_dom('[aria-label="Hint"]'),2500);}},
-    {at:16000,id:'DRL-4',l:'Show move: the advantage bar reads before and after the move',fn:()=>_dom('[aria-label="Show move"]')},
     {at:23000,id:'DRL-5',l:'Next: Prev and Next sit clear of the tab bar',fn:()=>_dom('[data-ct="drill-next"]')},
     {at:30000,id:'DRL-6',l:'Your brilliant moves: the counter opens a chooser of card numbers',fn:()=>{startBrilliant();setTimeout(()=>_dom('[data-ct="drill-counter"]'),2000);}},
     {at:37000,id:'DRL-7',l:'The last number picked: that card is on the board',fn:()=>{const n=[...document.querySelectorAll('[data-ct="drill-pick-n"]')];if(n.length)n[n.length-1].click();}},
     {at:43000,id:'DRL-8',bp:'b',l:'Show move: the explanation, and more shows all of it',fn:()=>{_dom('[aria-label="Show move"]');setTimeout(()=>_dom('[data-ct="pz-msg-more"]'),3000);}},
     {at:52000,id:'DRL-9',l:'End of card'},
    ], h:56000},
-  {id:"PLY",c:"Play and the look: five checks",l:"4 · PLY · Play and the look of the app: five checks, one after another", n:"Press play and screen-record. It shows the Look and feel sheet (each skin with its own icons), a game four moves in, and a game played from a set-up position and its analysis. The bar at the top names each check as it plays.",
+  {id:"PLY",g:"up",looks:"L11,L12,L28",jobs:"PL8,PL4,HM3",c:"Play and the look: five checks",l:"4 · PLY · Play and the look of the app: five checks, one after another", n:"Press play and screen-record. It shows the Look and feel sheet (each skin with its own icons), a game four moves in, and a game played from a set-up position and its analysis. The bar at the top names each check as it plays.",
    r:()=>{setMenuOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setHomeScreen(true);setLookOpen(true);},
    steps:[
     {at:1500,id:'PLY-1',l:'Look and feel: Playful and Classic each show their own icons',fn:()=>{setTimeout(()=>{setLookOpen(false);setSkinOpen(true);},3500);}},   /* QA38: the Style sheet is where each skin shows its own icons; the Look sheet only had the board and the pieces */
@@ -13452,100 +13440,37 @@ function AppMain(){
       let _k=0;const _sr=setInterval(()=>{_k++;const b=[...document.querySelectorAll('[data-ct="rev-summary"] button')].find(x=>/^Start review/.test((x.innerText||'').trim()));if(b){b.click();clearInterval(_sr);}else if(_k>40)clearInterval(_sr);},200);}},   /* by its button, as his finger would: a step's closure is the render the card was tapped in, so analyzeLine() there read the old board. 400ms, not 900: the review must be on screen early in the step, or the caption's first second shows the play board turning into another (gate 15's settle window is 900ms) */
     {at:42000,id:'PLY-6',l:'End of card',fn:()=>{resetReview();setHomeScreen(true);setMenuOpen(false);}},   /* QA39: PLY-5 (the menu sideways) moved to card 17; PLY-4 leaves the review summary up over Home (fixed, zIndex 500), so the card's end leaves the review, as PLY-5 did */
    ], h:45000},
-  {id:"RVW",c:"Review of a game: seven checks",l:"5 · RVW · Review of a game: seven checks, one after another", n:"Press play and screen-record. It imports and reviews a game (about 45 seconds; watch the waiting line), then shows the summary's table, the sentence under the board, a tap on Next, the engine line, and the analysis board and its Exit. The bar at the top names each check as it plays.",
+  {id:"RVW",g:"up",looks:"L16,L18,L27",jobs:"RV9,RV26,LY14",c:"Review of a game: seven checks",l:"5 · RVW · Review of a game: seven checks, one after another", n:"Press play and screen-record. It imports and reviews a game (about 45 seconds; watch the waiting line), then shows the summary's table, the sentence under the board, a tap on Next, the engine line, and the analysis board and its Exit. The bar at the top names each check as it plays.",
    r:()=>{setMenuOpen(false);setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;galAside(_OPERA);setPgnText(_OPERA);importGame(_OPERA,{});},
    steps:[
     {at:1500,id:'RVW-1',l:'While it analyses: the waiting line says what it waits for, the seconds counting'},
     {at:52000,id:'RVW-2',l:'Summary: White and Black over their numbers; Best, Excellent and Good in three greens'},
     {at:59000,id:'RVW-3',l:'Move 7: the grade sheet, opened by the why chip, says what the moves do' /* #555 B2 (jobs/the-rvw-7-gallery-caption-no-longer-matches-the-upright-review-2026-12-04, the RVW-3 half): was 'the sentence under the board' - upright the sentence is in the grade sheet the why chip opens (q19 C), as this card's own fn does */,fn:()=>{setReviewView('moves');setPly(13);if(window.__ctRvwGradeWas==null)window.__ctRvwGradeWas=revGradeOpen?1:0;setRevGradeOpen(true);/* #554 q19 C: on an upright phone the sentence is in the grade sheet, opened as a player would with the why chip; it stays up for RVW-4, RVW-5 and RVW-7. Its state before the card (revGradeOpen as this card's render saw it) is kept on window and put back at RVW-8, so the card does not leave his sheet open through ct_revgrade */}},
     {at:66000,id:'RVW-4',l:'Next tapped: one move on, never the star',fn:()=>_dom('[aria-label="Next move"]')},
-    {at:72000,id:'RVW-5',l:'The engine line on: its moves come in within a second or two',fn:()=>{setEngOn(true);setPly(19);}},
     {at:80000,id:'RVW-6',l:'Engine line off, the analysis board, then Exit: the engine line stays off',fn:()=>{setEngOn(false);setTimeout(()=>_dom('[data-ct="rev-fab"]'),600);setTimeout(()=>_dom('button','✕ Exit analysis'),4000);}},
     {at:88000,id:'RVW-8',l:'End of card',fn:()=>{const w=window.__ctRvwGradeWas;if(w!=null){window.__ctRvwGradeWas=null;setRevGradeOpen(w===1);}}},
    ], h:91000},
-  {id:"LST",c:"The Review list with your games: seven checks",l:"6 · LST · The Review list with your own games: seven checks, one after another", n:"Use your own phone with your games in it. Press play and screen-record. It shows the Review list (the page scrolls as one), a game card's depth button, the blue buttons, the Filter with Result and Time control chips and the count, the line at the foot of the list, and your newest game's review with each player's flag. The bar at the top names each check as it plays.",
+  {id:"LST",g:"up",looks:"L19,L20",jobs:"RV35,RV30,RV24,RV27",c:"The Review list with your games: seven checks",l:"6 · LST · The Review list with your own games: seven checks, one after another", n:"Use your own phone with your games in it. Press play and screen-record. It shows the Review list (the page scrolls as one), a game card's depth button, the blue buttons, the Filter with Result and Time control chips and the count, the line at the foot of the list, and your newest game's review with each player's flag. The bar at the top names each check as it plays.",
    r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;},300);},
    steps:[
-    {at:1500,id:'LST-1',l:'The Review list: Analyze game near the top, Your games with its search box, the page scrolls as one'},
     {at:8000,id:'LST-2',l:'A game card: three rows and its depth button (Quick, Deep, Deeper, Deepest)',fn:()=>_dom('[data-ct="game-depth"]')},
     {at:15000,id:'LST-3',l:'Fetch and Analyze game: white words on the deeper blue',fn:()=>setDepthMenu(null)},
-    {at:21000,id:'LST-4',l:'Filter: the Result and Time control chips, and the N of M count',fn:()=>{_dom('[data-ct="gf-toggle"]');setTimeout(()=>_scrollTo('[data-ct="glist-filters"]',135),500);}},   /* QA38: the chips and the count sit below the bar */
     {at:28000,id:'LST-5',l:'Won picked: only your wins, and the count says how many of all',fn:()=>{_dom('[data-ct="gf-res-win"]');setTimeout(()=>_scrollTo('[data-ct="glist-filters"]',135),500);}},
-    {at:35000,id:'LST-6',l:'The foot of the list: the line that says how many games are shown',fn:()=>{_dom('[data-ct="gf-res-win"]');_dom('[data-ct="gf-toggle"]');const R=document.getElementById('root');if(R)R.scrollTo({top:R.scrollHeight,behavior:'smooth'});}},
     {at:43000,id:'LST-7',l:'Your newest game: each player\'s flag beside the name',fn:()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;setTimeout(()=>_dom('[data-ct="game-row"]'),600);
       /* QA38: the flags are in the REVIEW's player bars, which show only once the review is done and its moves are open: wait for the summary (up to 12 s) and press Start review, as PLY-4 does, so the bars are on screen */
       let _k=0;const _sr=setInterval(()=>{_k++;const b=[...document.querySelectorAll('[data-ct="rev-summary"] button')].find(x=>/^Start review/.test((x.innerText||'').trim()));if(b){b.click();clearInterval(_sr);}else if(_k>60)clearInterval(_sr);},200);}},
     {at:56000,id:'LST-8',l:'End of card'},
    ], h:60000},
-  /* #553 B1, jobs/load-the-550-phone-checks-into-the-preview-gallery-2026-11-16, the orchestrator's q26 ruling (run-answers
-     orchestrator-B14-Q26-RULING-2026-11-24). His rule of 16 Nov: "Anything I need to check should be setup and put there first".
-     THE IPAD CARD IS RETIRED: CLAUDE.md's Parked line - "The iPad, entirely, until the phone layout is settled. Do not spend a run
-     on it and do not ask about it again." - so it leaves the ask queue (q26 (4)). Its walk, which visits every screen the desktop
-     and tablet rule touches, is kept as the DESKTOP card's walk (card 4), so nothing it drove is lost.
-     The wording card (q26 (3)) waits for his three answers and the readability card for q23; neither is here.
-     Card 3, AUD: his page-audit picks of Sat 14 Nov (answered 11:17pm Sat to 12:09am Sun EST on the Desk), each with the screen it
-     changed and what to look at. Read against this head (23c3d5d2's tree): two picks KEEP a screen as it is, and NONE of the eight
-     picks that change a screen is built yet - Home still has Colors & pieces and Style as two buttons; Puzzles and lessons keep
-     their layout; no finish card, no motif list behind the Tactics counter, no sections in the lists, no welcome screen (searched
-     chess.jsx and the commit log since 14 Nov). The card says so for each, so he sees today's screens and knows which are still to
-     come. The laptop Review pick (DSK-07) is on card 4. */
-  /* Card 4, DSK: his desktop look, written without helper 5's draft (q26 (2)): Home, Puzzles, Review and the other screens in his
-     own full window at 1920x1080 and at 1440x900, which closes the desktop check DSK-03 to DSK-12 (docs/desktop-check-2026-11-12).
-     DSK-07, his laptop Review pick of 11:39pm Sun 15 Nov (the bottom player bar at the foot of the right column, the space beside it
-     for the move list with grades and a key moments switch), is NOT built on this head (seat B2's recheck_553; this tree's Review
-     has no such column), and the card says so. The walk is the retired IPAD card's, unchanged. */
-  {id:"DSK",c:"Your computer: every board and page screen at 1920x1080 and 1440x900",l:"7 · DSK · Your computer in its full window: record it at 1920 by 1080, then at 1440 by 900", n:"Open this page on your computer in its full window, about 1920 by 1080, press play and screen-record. It shows Home, Discover, Tactics, a lesson, Puzzles, a game against the computer, then a reviewed game (that one takes about 45 seconds to analyze). Then make the window about 1440 by 900 and play it again. Look for: one centered group, the board as tall as the window allows, nothing scrolling and nothing running over the edge. One pick is not built yet: Review on a laptop with the bottom player bar at the foot of the right column and the move list with grades and a key moments switch beside it (your pick of 15 Nov), so Review still shows today's layout. Then upload it in the Claude chat.", r:()=>{setMenuOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setHomeScreen(true);
-    const _t=(ms,fn)=>setTimeout(()=>{try{fn();}catch(e){}},ms);
-    _t(5000,()=>{setHomeScreen(false);setMode('learn');setOpenIdx(null);setLearnGroup(null);});
-    _t(10000,()=>{setLearnGroup('tactics');});
-    _t(17000,()=>{setLearnGroup(null);_picker(0);});
-    _t(26000,()=>{setOpenIdx(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');pzEnterBrowse(0,0);});
-    _t(33000,()=>{_autogame(['e4','e5','Nf3','Nc6']);});
-    _t(45000,()=>{setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,{});});
-    _t(100000,()=>{setReviewView('moves');setPly(19);});}, h:108000},
-  /* Card 5, SPD: the speed check with his own games, on his phone (docs/speed-check-2026-11-12; jobs/speed-check-regressions-2026-11-12).
-     SPD-05 (no engine in Home's first seconds), SPD-06 (the games list's first rows), SPD-07 (a stored game's summary while the regrade
-     pass waits) and SPD-10 (the Puzzles glow rests after four pulses) are merged on this head; SPD-04 (load less code at start) is open,
-     and the card says so. It opens the newest stored game by tapping the list's first row, as his finger would. */
-  {id:"SPD",c:"Speed with your own games: Home, the games list and a review",l:"8 · SPD · Speed on your phone with your own games: time each screen", n:"Open the app on your phone with your own games in it, press play and screen-record. It shows Home, then the Review list of your games, then opens your newest game's review, then the Puzzles home. Watch how long each takes to appear and whether anything stalls. Built since your last check: Home no longer starts the engine at once, the games list shows its first rows first, a stored game's summary no longer waits behind the regrading of your other games, and the Puzzles glow stops after four pulses. Not built yet: loading less code when the app starts. Then upload it in the Claude chat.", r:()=>{setMenuOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setHomeScreen(true);
-    const _t=(ms,fn)=>setTimeout(()=>{try{fn();}catch(e){}},ms);
-    _t(8000,()=>{setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);});
-    _t(18000,()=>{const r=document.querySelector('[data-ct="game-row"]');if(r)r.click();});
-    _t(45000,()=>{setHomeScreen(false);setOpenIdx(null);setMistakeMode(false);setMode('puzzle');setPzView('roadmap');});}, h:60000},
-  /* #555 B2, jobs/puzzles-icon-buttons-previous-and-next-puzzle-triangles-and-the-solved-banner-glow-and-sound-2026-11-18, part (4): THE CARD
-     THAT PLAYS A SOLVE. It opens the first training puzzle (Re8+ Rf8 Rxf8#) and plays the two moves itself through doMove, the path his
-     finger takes, so the solved banner, the glow on f8 and the short sound are the real ones. It solves inside pzSandboxRef (above), so his
-     solved count, streak, XP and Daily 3 are not touched; gate 9xx-puzzle-solve-card-sandboxed reads his stored progress before and after.
-     The sound needs the audio unlocked by a tap, so the card's own tap opens it (_sfxCtx) before any timer runs. The instruction bar is taken
-     down just before the mate, because it sits over the header where the banner shows. */
-  {id:"PZS",c:"Puzzles: a solve plays itself - the banner, the glow and the sound",l:"9 \u00b7 PZS \u00b7 Puzzles: a solve plays itself, with the banner, the glow and the sound", n:"Turn the sound on in the menu and the ringer on, press play and screen-record. The first puzzle opens and the app plays the solve itself: Re8+, the reply, then Rxf8 mate. On the mate the Solved banner shows above the board, the f8 square glows and one short sound plays. This solve is a demonstration and is not added to your puzzles, streak or XP. Then upload it in the Claude chat.", r:()=>{_sfxCtx();setMenuOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');
+  {id:"PZS",g:"up",looks:"L06",jobs:"PZ4,PZ6,PZ2",c:"Puzzles: a solve plays itself - the banner, the glow and the sound",l:"9 \u00b7 PZS \u00b7 Puzzles: a solve plays itself, with the banner, the glow and the sound", n:"Turn the sound on in the menu and the ringer on, press play and screen-record. The first puzzle opens and the app plays the solve itself: Re8+, the reply, then Rxf8 mate. On the mate the Solved banner shows above the board, the f8 square glows and one short sound plays. This solve is a demonstration and is not added to your puzzles, streak or XP. Then upload it in the Claude chat.", r:()=>{_sfxCtx();setMenuOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');
     const p0=PZ[0];pzSandboxRef.current={id:p0.id,until:Date.now()+30000,solves:0};pzEnterBrowse(0,0);
     const _t=(ms,fn)=>setTimeout(()=>{try{fn();}catch(e){}},ms);
     const _play=()=>{const p=curPuzRef.current,g=gameRef.current;if(!p||p.id!==p0.id||!g)return;const mv=findMoveBySAN(g,p.sol[puzStepRef.current]||'');if(mv)doMove(g,mv);};
     _t(3000,_play);_t(6500,_play);
     _t(6200,()=>setRecCap(p=>(p&&p.id==='PZS')?null:p));   /* the instruction bar sits over the puzzle's header, where the Solved banner shows: it goes just before the mate, so the recording sees the banner (gate 9xx TC-R555pz-b hit-tests it); only this card's bar, never a later card's */
     _t(15000,()=>{pzSandboxRef.current=null;});}, h:16000},
-  /* #555 B2, jobs/preview-gallery-cards-for-every-look-batch-15-left-waiting-on-him-2026-12-04 (job 54) and jobs/load-the-550-phone-checks-into-the-
-     preview-gallery-2026-11-16 (job 10). His rule of 16 Nov 2026: "Anything I need to check should be set up and put there first". SEVEN CARDS FOR THE
-     LOOKS NO CARD HELD, grouped by screen, most important first: BRD (this batch's one board height, gate 344, with the tab bar hidden on board screens
-     333, the board upright and sideways - batch 15 n57 -, the puzzle count and go-to-a-number 337, the King and Queen Mate method note at nine moves -
-     n37 - in the q1 lesson layout 334/335, the Tactics and Strategy top row 346 and the mistakes drill's type row 351); RVX (Review: the waiting board
-     n77, the summary's readable zeros 338 and its 44-point Skills cells (q31 A), the start position n47, the line cards on Full 350 with the board at
-     his text size 352 and the side to move, Next key moment n60, the grade sheet's close X 324, Ask why 348 - the answer needs his deploy -, the
-     result card gone at checkmate 354, and sideways the row's Previous and Next move with Auto-play in the ... sheet (q30 A)); HOM (Home at full size
-     spread to the tab bar n29/n71, the Review list's account chips AUD-R11, the game cards' brilliant marks n27 and a game in progress with its depth
-     button n81, the tab labels at the largest text sizes (q32 B), the Puzzles road's readable locked ranks 338); BRX (his own brilliant cards, his
-     taps: the !! on a solved card n100, its line played out n114, playing on n120); DSX (the rest of his desktop look, DSK-03..12, that card 7 does
-     not walk); KEV (the Kevitsch game against chess.com, n53); LNG (his game that stalled at move 68 of 103, run to the end, n113) - LNG LAST, so
-     its long review runs on after Play all ends rather than under the next card. A card step
-     that reaches for something his phone does not have (no drill cards, the game not in his list) does nothing, so the card still runs to its end.
-     The navigation symbols of card 70's set (n56) are named in BRD-1 and RVX's sideways step rather than given a card of their own.
-     Gates 15 and 249 walk cards 1-9 and gate 996 walks these (the ct_walkfrom seam in _runAll); gate 15's PINNED_IDS lists all of them. */
-  {id:"BRD",c:"Every board screen: one height, full width, no tab bar",l:"10 · BRD · Every screen with a board: the board at one height, full width, no tab bar", n:"Press play and screen-record on your phone. It shows Puzzles (and the box to type a puzzle number), a game against the computer, the King and Queen Mate lesson nine moves in, Tactics, Strategy and Practice your mistakes. On every one the board should start at the same height, about a third of the way down, be as wide as the screen, and have no tab bar under it. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
+  {id:"BRD",g:"up",looks:"L09",jobs:"LY13,LY11,LY19,LY6",c:"Every board screen: one height, full width, no tab bar",l:"10 · BRD · Every screen with a board: the board at one height, full width, no tab bar", n:"Press play and screen-record on your phone. It shows Puzzles (and the box to type a puzzle number), a game against the computer, the King and Queen Mate lesson nine moves in, Tactics, Strategy and Practice your mistakes. On every one the board should start at the same height, about a third of the way down, be as wide as the screen, and have no tab bar under it. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');pzEnterBrowse(0,0);},
    steps:[
-    {at:1500,id:'BRD-1',l:'Puzzles: the board at the one height, full width, no tab bar; the hollow triangles and Puzzle N of M in the top row'},
-    {at:8000,id:'BRD-2',l:'Tap the puzzle count: a box to type a puzzle number',fn:()=>_dom('[data-ct="pz-count"]')},
     {at:15000,id:'BRD-3',bp:'b',l:'A game against the computer: the board at the same height, no tab bar',fn:()=>{_dom('[data-ct="pz-go-close"]');_cpugame();}},   /* QA38: a game against the computer, as the words say (it was _autogame, two players) */
     {at:24000,id:'BRD-4',bp:'b',l:'King and Queen Mate nine moves in: the method note whole in the text box, the board under it at the same height',fn:()=>{const j=LIB.findIndex(o=>o.name==='King & Queen Mate');if(j<0)return;setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('learn');selectOpening(j);setDemoPlaying(false);setTimeout(()=>{setIntroCard(false);setDemoPlaying(false);setDemoPly(9);},300);}},
     {at:33000,id:'BRD-5',bp:'b',l:'Tactics: Back, Previous, Motif 1 of 13 over its name, Next and Menu in the top row; Tactics and Strategy in the card',fn:()=>{setOpenIdx(null);setHomeScreen(false);setMode('learn');setLearnGroup('tactics');}},
@@ -13553,69 +13478,67 @@ function AppMain(){
     {at:48000,id:'BRD-7',l:'Practice your mistakes: the row of types above the board, each with how many it keeps',fn:()=>{setLearnGroup(null);setOpenIdx(null);setHomeScreen(false);setMode('puzzle');startMistakes();}},
     {at:56000,id:'BRD-9',l:'End of card'},
    ], h:59000},
-  {id:"RVX",c:"Review: the line cards, Ask why and the last move",l:"11 · RVX · Review of a game: the summary, the line cards on Full, the grade sheet, Ask why and the last move", n:"Press play and screen-record on your phone. It reviews the Opera Game (about 45 seconds, quicker if you reviewed it before; watch the board play the game from move 1 while it waits), then shows the summary, the start position, the three line cards with the graph on Full, Next key moment, the grade sheet, the Ask why sheet and the last move. The answer to a question needs the askWhy function you deploy, so the card only opens the sheet. It puts your graph setting back at the end. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
+  {id:"RVX",g:"up",looks:"L18",jobs:"RV26",c:"Review: the line cards, Ask why and the last move",l:"11 · RVX · Review of a game: the summary, the line cards on Full, the grade sheet, Ask why and the last move", n:"Press play and screen-record on your phone. It reviews the Opera Game (about 45 seconds, quicker if you reviewed it before; watch the board play the game from move 1 while it waits), then shows the summary, the start position, the three line cards with the graph on Full, Next key moment, the grade sheet, the Ask why sheet and the last move. The answer to a question needs the askWhy function you deploy, so the card only opens the sheet. It puts your graph setting back at the end. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
    r:()=>{setMenuOpen(false);setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;if(window.__ctRvxGraphWas==null)window.__ctRvxGraphWas=graphSize;galAside(_OPERA);setPgnText(_OPERA);importGame(_OPERA,{});},
    steps:[
     {at:1500,id:'RVX-1',l:'While it analyses: the board plays the game from move 1, in order'},
-    {at:50000,id:'RVX-2',l:'Summary: the zero counts and the word no easy to read; each Skills number a full tap'},
-    {at:57000,id:'RVX-3',l:'The start position: no empty band around the board',fn:()=>{setReviewView('moves');setPly(0);}},
-    {at:63000,id:'RVX-4',bp:152,l:'Move 4 for Black, the graph on Full: the board full width; the three line cards in one row, labelled for Black',fn:()=>{setGraphSize('full');setPly(7);}},
-    {at:71000,id:'RVX-5',l:'Next key moment: it lands on a graded move, never on a book move',fn:()=>_dom('[aria-label^="Next key moment"]')},
-    {at:78000,id:'RVX-6',l:'The grade sheet: its close X on the move\'s own line, the rest of the line for words',fn:()=>{if(window.__ctRvxGradeWas==null)window.__ctRvxGradeWas=revGradeOpen?1:0;setRevGradeOpen(true);}},
-    {at:85000,id:'RVX-7',l:'Ask why: the sheet with its question box and this game\'s questions',fn:()=>_dom('[data-ct="rev-ask-open"]')},
-    {at:93000,id:'RVX-8',l:'The last move, 17.Rd8 mate: no result card on the board; the box under it says how it ended',fn:()=>{_dom('[data-ct="ask-close"]');setRevGradeOpen(false);setPly(33);}},
     {at:100000,id:'RVX-10',l:'End of card',fn:()=>{const g=window.__ctRvxGraphWas;window.__ctRvxGraphWas=null;if(g)setGraphSize(g);const w=window.__ctRvxGradeWas;window.__ctRvxGradeWas=null;if(w!=null)setRevGradeOpen(w===1);}},
    ], h:103000},
-  {id:"HOM",c:"Home, the Review list and the Puzzles road",l:"12 · HOM · Home at full size, the Review list's accounts and game cards, and the Puzzles road", n:"Use your own phone with your games in it. Press play and screen-record. It shows Home, then the Review list (the account chips, your game cards' marks and a game in progress with its depth button), then the Puzzles road. If you use the largest text sizes, look at the tab labels too: whole words in smaller type, no dots. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
+  {id:"HOM",g:"up",looks:"L20,L28",jobs:"RV19,HM3",c:"Home, the Review list and the Puzzles road",l:"12 · HOM · Home at full size, the Review list's accounts and game cards, and the Puzzles road", n:"Use your own phone with your games in it. Press play and screen-record. It shows Home, then the Review list (the account chips, your game cards' marks and a game in progress with its depth button), then the Puzzles road. If you use the largest text sizes, look at the tab labels too: whole words in smaller type, no dots. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(true);},
    steps:[
-    {at:1500,id:'HOM-1',l:'Home at full size: nothing shrunk, spread evenly down to the tab bar, Colors and Style last'},
-    {at:9000,id:'HOM-2',l:'The Review list: each account a chip at the top; the tab labels whole words, at the largest text sizes too',fn:()=>{setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;},300);}},
     {at:17000,id:'HOM-3',l:'Your game cards: your brilliant moves marked, an opponent\'s not counted as yours; a game in progress has the depth button',fn:()=>{_scrollTo('[data-ct="game-row"]',175);}},   /* QA38: the first game card (its brilliant marks, a game in progress's depth button) starts under the bar, not at the top where the bar covers it */
     {at:26000,id:'HOM-4',l:'The Puzzles road: the locked rank names easy to read',fn:()=>{setHomeScreen(false);setOpenIdx(null);setMistakeMode(false);setMode('puzzle');setPzView('roadmap');setTimeout(()=>{const n=PZ_TIERS[1]&&PZ_TIERS[1].name;const e=[...document.querySelectorAll('[data-ct="pz-road"] *')].find(x=>x.children.length===0&&(x.textContent||'').trim()===n);if(e&&e.scrollIntoView)e.scrollIntoView({block:'center'});},900);}},   /* QA38: a LOCKED rank's name (Apprentice) scrolled to the middle of the screen, where it was at the foot of the first view */
     {at:34000,id:'HOM-5',l:'End of card'},
    ], h:37000},
-  {id:"BRX",c:"Your brilliant moves: solve one yourself, then play on",l:"13 · BRX · Your brilliant moves: you solve one, see its line, then play on", n:"Use your own phone with your brilliant cards in it. Press play and screen-record. It opens Your brilliant moves; when the bar says so, play the brilliant move yourself. Then look for the Brilliant !! on its square, tap the circled Play to see the line played out, and then play on with a weak move: it is named with why, marked ??, and the curled arrow puts you back. This is the real drill, so your solve counts as any drill solve does. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
+  /* QA44: the upright half of QA39's SDW card (its steps SDW-8..12), now in the UPRIGHT group so the phone turns once, between the two recordings */
+  {id:"SDU",g:"up",looks:"S03,L12",jobs:"LY20,HM7",c:"Upright: the Review row, a puzzle, the drill board and the menu",l:"Upright: the Review row, a puzzle, the drill board and the menu",
+   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,{});setTimeout(()=>{setReviewView('moves');setPly(0);},45000);},
+   steps:[
+    {at:1500,id:'SDU-0',l:'Upright: the game is being reviewed (about 45 seconds)'},
+    {at:52000,id:'SDU-1',l:'Upright, move 7 in Review: the sentence is in the grade sheet, opened by the why chip',fn:()=>{setPly(13);if(window.__ctSdwGradeWas==null)window.__ctSdwGradeWas=revGradeOpen?1:0;setRevGradeOpen(true);}},
+    {at:60000,id:'SDU-2',l:'Upright, Review: the row steps one move back and on',fn:()=>{setRevGradeOpen(false);setPly(10);}},
+    {at:68000,id:'SDU-3',l:'Upright, a puzzle: Prev and Next puzzle are clear of the tab bar',fn:()=>{setHomeScreen(false);setMode('puzzle');pzEnterBrowse(0,0);setPuzMsg('');}},
+    {at:76000,id:'SDU-4',l:'Upright, Practice your mistakes: the board at the one height, full width',fn:()=>startMistakes()},
+    {at:84000,id:'SDU-5',l:'Upright, the menu: tap outside the sheet, it closes',fn:()=>{setMistakeMode(false);setHomeScreen(true);setMenuOpen(true);}},
+    {at:92000,id:'SDU-E',l:'End of card',fn:()=>{setMenuOpen(false);const w=window.__ctSdwGradeWas;window.__ctSdwGradeWas=null;if(w!=null)setRevGradeOpen(w===1);}},
+   ], h:95000},
+  _stub("ROW","up","S03,L12","LY20,PL4,HM7","Every board screen’s bottom row in one order, Flip in each: Play, Pass and Play, Puzzles, the drill, Review, a lesson, Tactics"),
+  _stub("PZW","up","L07","PZ8","Puzzles: two wrong moves in a row - the second wrong-move line reads whole, ending: Tap the eye to see the move"),
+  _stub("PZL","up","L08","PZ5","Puzzles with the Layout readout on: the board 375 wide, no empty band"),
+  _stub("DRX","up","L05","DR3","The mistakes drill: a card whose second-best move is Excellent says so"),
+  _stub("RV6","up","L14","RV36","Review: the best-three cards never show the same first move twice"),
+  _stub("RE1","up","L15","RV39,RV32,RV7,RV9","Your game against rodelguadalupe, 7.Re1: the why sheet - every sentence whole, a cut one ends in a more tap"),
+  _stub("RVF","up","L13","RV4,RV5,RV14,RV25","Review flipped to Black: every score counts from the side at the bottom of the board"),
+  _stub("RVE","up","L25","RV29","Review, the Moves view engine line: how long it takes on your phone"),
+  _stub("INP","up","L17","RV37,RV15,RV2","A game in progress: Review opens at its last move; the list shows its depth buttons; a new move adds only itself"),
+  _stub("TLY","up","L20","RV28,RV19","The Review list with tallied games: the first tallied row, and the marker on a reviewed game"),
+  _stub("ONU","up","L10","ON1,LY7","An online game upright: the board at 226 full width, Resign, Draw, Leave, Chat, Flip in one row; signed out, Online’s Back is the corner"),
+  _stub("MNU","up","L30,L27","PL6,LS7,HM4,LY14","The menu’s opening book row, the Openings list, Home’s pages and Play setup on one screen"),
+  {id:"BRX",g:"up",looks:"L22",jobs:"BR2,BR3,BR6,BR9",c:"Your brilliant moves: solve one yourself, then play on",l:"13 · BRX · Your brilliant moves: you solve one, see its line, then play on", n:"Use your own phone with your brilliant cards in it. Press play and screen-record. It opens Your brilliant moves; when the bar says so, play the brilliant move yourself. Then look for the Brilliant !! on its square, tap the circled Play to see the line played out, and then play on with a weak move: it is named with why, marked ??, and the curled arrow puts you back. This is the real drill, so your solve counts as any drill solve does. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setHomeScreen(false);setMode('puzzle');startBrilliant();},
    steps:[
-    {at:1500,id:'BRX-1',l:'Your brilliant moves: play the brilliant move yourself now'},
+    {at:1500,id:'BRX-1',tap:'Play the brilliant move on the board yourself, then tap the screen',l:'Your brilliant moves: play the brilliant move yourself now'},
     {at:14000,id:'BRX-2',l:'Solved: the Brilliant !! on its square, and one row with the circled Play in the middle'},
-    {at:22000,id:'BRX-3',l:'Tap the circled Play: the line plays out on the board'},
-    {at:34000,id:'BRX-4',l:'Now play on with a weak move: it is named with why, marked ??, and the curled arrow takes you back'},
+    {at:22000,id:'BRX-3',tap:'Tap the circled Play, watch the line, then tap the screen',l:'Tap the circled Play: the line plays out on the board'},
+    {at:34000,id:'BRX-4',tap:'Play on with a weak move yourself, then tap the screen',l:'Now play on with a weak move: it is named with why, marked ??, and the curled arrow takes you back'},
     {at:50000,id:'BRX-5',l:'End of card'},
    ], h:53000},
-  {id:"DSX",c:"Your computer, part two: the screens card 7 does not walk",l:"14 · DSX · Your computer in its full window, part two: the Review list, the More sheet, the openings, Play setup and a lesson's practice", n:"Open this page on your computer in its full window, about 1920 by 1080, press play and screen-record, then again at about 1440 by 900. It shows the Review list, the openings list, a lesson's practice, Play setup, and last a reviewed game with its More sheet (that one takes about 45 seconds, quicker if card 7 just reviewed it). Look for: one centered group, the board as tall as the window allows, nothing scrolling and nothing running over the edge. Then upload it in the Claude chat.",
-   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');setReview(null);},
-   steps:[
-    {at:1500,id:'DSX-1',l:'The Review list: one centered column, nothing over the edge'},
-    {at:8000,id:'DSX-2',l:'Discover, the openings list: one centered group',fn:()=>{setHomeScreen(false);setOpenIdx(null);setMode('learn');setLearnGroup('openings');}},
-    {at:15000,id:'DSX-3',l:'A lesson\'s practice: the board as tall as the window allows',fn:()=>{setLearnGroup(null);const j=Math.max(0,LIB.findIndex(o=>o.name==='Italian Game'));selectOpening(j);setTimeout(()=>{setIntroCard(false);startPractice(LIB[j].line,LIB[j].name);},300);}},
-    {at:24000,id:'DSX-4',l:'Play setup: the sheet whole, nothing scrolling',fn:()=>{setOpenIdx(null);setHomeScreen(false);setMode('play');setPlaySetup(true);}},
-    {at:31000,id:'DSX-5',l:'A reviewed game (about 45 seconds the first time): the board as tall as the window allows',fn:()=>{setPlaySetup(false);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;galAside(_OPERA);setPgnText(_OPERA);importGame(_OPERA,{});}},
-    {at:82000,id:'DSX-6',l:'Its More sheet: every row on screen, nothing scrolling',fn:()=>{setReviewView('moves');setPly(19);setTimeout(()=>setRevMore(true),600);}},
-    {at:90000,id:'DSX-7',l:'End of card',fn:()=>setRevMore(false)},
-   ], h:93000},
-  {id:"KEV",c:"Your game against Kevitsch: our review beside chess.com's",l:"15 · KEV · Your game against Kevitsch: our review beside chess.com's", n:"Use your own phone with your games in it (chess.com game 184179360928, 21 Sep). Press play and screen-record. It opens that game from your Review list and reviews it, then shows the summary: both players' grade rows and accuracies. chess.com's own review gave 58.8 for you and 47.5 for Kevitsch. If the game is not in your list, fetch your chess.com games first. Then upload it in the Claude chat.",
+  {id:"KEV",g:"up",looks:"L23",jobs:"RV12,RV22",c:"Your game against Kevitsch: our review beside chess.com's",l:"15 · KEV · Your game against Kevitsch: our review beside chess.com's", n:"Use your own phone with your games in it (chess.com game 184179360928, 21 Sep). Press play and screen-record. It opens that game from your Review list and reviews it, then shows the summary: both players' grade rows and accuracies. chess.com's own review gave 58.8 for you and 47.5 for Kevitsch. If the game is not in your list, fetch your chess.com games first. Then upload it in the Claude chat.",
    r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const g=(ccGamesRef.current||[]).find(x=>/184179360928/.test(x.pgn||''))||_KEVG;pickCcGame(g);},900);},
    steps:[
     {at:1500,id:'KEV-1',l:'Your game against Kevitsch opens from your list and is analyzed'},
     {at:55000,id:'KEV-2',l:'The summary: both players\' grade rows and accuracies, beside chess.com\'s 58.8 and 47.5'},
     {at:68000,id:'KEV-3',l:'End of card'},
    ], h:71000},
-  {id:"LNG",c:"Your game that stalled at move 68: its review runs to the end",l:"16 · LNG · Your game that stalled at move 68 of 103: its review runs to the end", n:"Use your own phone with your games in it (chess.com game 174055211202, your daily game of July to September). Press play and screen-record. It opens that game from your Review list; watch the waiting line count past move 68 of 103, and keep recording until the summary shows - it can take a few minutes. The card's bar goes after about a minute and the review keeps going; when Play all ends and the gallery comes back, close it with the X to watch the review finish. If the game is not in your list, fetch your chess.com games first. Then upload it in the Claude chat.",
+  {id:"LNG",g:"up",looks:"L24",jobs:"RV18",c:"Your game that stalled at move 68: its review runs to the end",l:"16 · LNG · Your game that stalled at move 68 of 103: its review runs to the end", n:"Use your own phone with your games in it (chess.com game 174055211202, your daily game of July to September). Press play and screen-record. It opens that game from your Review list; watch the waiting line count past move 68 of 103, and keep recording until the summary shows - it can take a few minutes. The card's bar goes after about a minute and the review keeps going; when Play all ends and the gallery comes back, close it with the X to watch the review finish. If the game is not in your list, fetch your chess.com games first. Then upload it in the Claude chat.",
    r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const g=(ccGamesRef.current||[]).find(x=>/174055211202/.test(x.pgn||''))||_LNGG;pickCcGame(g);},900);},
    steps:[
     {at:1500,id:'LNG-1',l:'Your 103-move game opens from your list: the waiting line counts the moves'},
     {at:50000,id:'LNG-2',l:'Keep recording past move 68 of 103 until the summary shows. End of card'},
    ], h:53000},
-  /* QA39 (batch 17, B6; jobs/one-sideways-card-all-sideways-checks-then-all-upright-2026-12-15), his words 10:50am EST Tue 15 Dec 2026: "just
-     record all of them in landscape once, and then I can flip the phone to portrait, and then you can run all of those again. I don't want to
-     keep flipping the phone back and forth." ONE card turns the phone: it asks once for sideways, plays every check that was sideways in
-     cards 3, 4, 5, 10 and 11 back to back (DRL-2 the puzzle's Prev and Next, BRD-8 the drill board, RVW-7 the Review sentence, RVX-9 the
-     Review row, PLY-5 the menu and his tap outside it), then asks once for upright and plays the same screens upright. Those five steps left
-     their cards, so no other card asks him to turn the phone. The Opera Game is reviewed first (the card's own import), while he turns the
-     phone; the review stays loaded through the puzzle and menu steps and is shown again for the upright pass. */
-  {id:"SDW",c:"Sideways once, then upright: every check that turns the phone",l:"17 · SDW · Turn the phone once: every sideways check, then the same screens upright", n:"Press play and screen-record on your phone. It asks you once to turn the phone sideways and keep it there: it reviews the Opera Game (about 45 seconds), then shows the Review sentence under the board, the Review row's back and on, a puzzle's Prev and Next, Practice your mistakes, and the menu, where you tap outside the sheet to close it. Then it asks you once to turn the phone upright and shows the same five screens upright. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
+  /* QA44: the SIDEWAYS group - he turns the phone once, before pressing Record sideways */
+  {id:"SDW",g:"sw",looks:"S01,S02,L04",jobs:"LY2,LY10,RV40,LY12,QA10",c:"Sideways: Review, a puzzle, the drill and the menu",l:"Sideways: Review, a puzzle, the drill and the menu",
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,{});},
    steps:[
     {at:1500,id:'SDW-1',l:'Turn the phone sideways now, and keep it sideways until the card asks you to turn it back. The game is being reviewed'},
@@ -13624,20 +13547,22 @@ function AppMain(){
     {at:68000,id:'SDW-4',l:'Sideways, a puzzle: Prev and Next puzzle are clear of the bottom (was DRL-2)',fn:()=>{setHomeScreen(false);setMode('puzzle');pzEnterBrowse(0,0);setPuzMsg('');}},
     {at:76000,id:'SDW-5',l:'Sideways, Practice your mistakes: the board as big as it can be, no tab bar (was BRD-8)',fn:()=>startMistakes()},
     {at:84000,id:'SDW-6',l:'Sideways, the menu: tap outside the sheet, it closes (was PLY-5)',fn:()=>{setMistakeMode(false);setHomeScreen(true);setMenuOpen(true);}},
-    {at:97000,id:'SDW-7',l:'Now turn the phone upright, and keep it upright to the end of the card',fn:()=>{setMenuOpen(false);setHomeScreen(false);setMode('analyze');setReviewView('moves');setPly(0);}},
-    {at:104000,id:'SDW-8',l:'Upright, move 7 in Review: the sentence is in the grade sheet, opened by the why chip',fn:()=>{setPly(13);if(window.__ctSdwGradeWas==null)window.__ctSdwGradeWas=revGradeOpen?1:0;setRevGradeOpen(true);}},
-    {at:112000,id:'SDW-9',l:'Upright, Review: the row steps one move back and on',fn:()=>{setRevGradeOpen(false);setPly(10);}},
-    {at:120000,id:'SDW-10',l:'Upright, a puzzle: Prev and Next puzzle are clear of the tab bar',fn:()=>{setHomeScreen(false);setMode('puzzle');pzEnterBrowse(0,0);setPuzMsg('');}},
-    {at:128000,id:'SDW-11',l:'Upright, Practice your mistakes: the board at the one height, full width',fn:()=>startMistakes()},
-    {at:136000,id:'SDW-12',l:'Upright, the menu: tap outside the sheet, it closes',fn:()=>{setMistakeMode(false);setHomeScreen(true);setMenuOpen(true);}},
-    {at:149000,id:'SDW-13',l:'End of card',fn:()=>{setMenuOpen(false);const w=window.__ctSdwGradeWas;window.__ctSdwGradeWas=null;if(w!=null)setRevGradeOpen(w===1);}},
-   ], h:152000},
+    {at:92000,id:'SDW-E',l:'End of card',fn:()=>{setMenuOpen(false);}},
+   ], h:95000},
+  _stub("SPZ","sw","L04","QA10","Sideways, puzzle 96: the hint cut at two lines ends in a more tap that opens all of it over the verdict box"),
+  _stub("SRV","sw","S01","LY2,LY10,RV40","Sideways Review: the board full height, the eval graph in the right-hand space, the best-line cards"),
+  _stub("SBD","sw","S02","LY12,LS9,PL7,TS1,ON1","Sideways boards full height: Puzzles, the drill, a lesson, Play, Tactics and an online game"),
+  _stub("SRW","sw","S03","LY20","Sideways: every board screen’s row in the same order as upright, Flip in each"),
         ];
         /* THE ASK-QUEUE SEAM [#547, item (51); jobs/the-gallery-ask-queue-has-no-coverage-for-being-empty-which-is-its-
            success-condition-2026-10-01]. localStorage ct_scmax=<n> truncates SC to its first n cards at render, so a gate can
            reach the EMPTY queue - the queue's success condition - and the one-card queue without editing this list. Dev
            surface only: nothing sets the key except a gate, and an absent or unreadable key leaves SC as written. */
         try{const _scm=localStorage.getItem('ct_scmax');if(_scm!=null&&/^\d+$/.test(_scm))SC.splice(+_scm);}catch(e){}
+        /* QA44: every card's label is numbered by its place in the queue ('N · ID · caption'), which is how the gates' b.card() finds a card; the number is computed, not written, so the queue can change without renumbering by hand */
+        SC.forEach((x,i)=>{x.l=(i+1)+' \u00b7 '+x.id+' \u00b7 '+String(x.c||x.l).replace(/^\d+ \u00b7 [A-Z0-9]+ \u00b7 /,'');});
+        const GUP=SC.filter(x=>x.g==='up'),GSW=SC.filter(x=>x.g==='sw');
+        try{window.__ctGallery=SC.map(x=>({id:x.id,g:x.g,looks:String(x.looks||'').split(',').filter(Boolean),jobs:String(x.jobs||'').split(',').filter(Boolean),stub:!!x.stub,c:x.c||'',steps:(x.steps||[]).map(t=>({id:t.id,l:t.l,tap:t.tap||null}))}));}catch(e){}
         /* THE STEPS SEAM [#549, item (51); jobs/three-latent-faults-the-452-hold-opens-steps-fallback-x-locator-and-landscape-
            2026-10-01]. No ask card declares steps today, so _steps' fallback (a step arriving after Hide, which must bring the bar
            back WITH its hold) is unreachable by any gate. localStorage ct_scsteps=<ms> gives every step-less ask card one step at
@@ -13751,6 +13676,37 @@ function AppMain(){
           clearCapTimer();setRecCap({i:0,n:N,id:'BUILD',l:'FULL WALK of '+(BUILD_INFO||'dev build')+': every screen, in order. Put the phone down.'});
           setTimeout(go,4000);
         };
+        /* QA44: THE GROUP RUNNER. A card's steps play IN ORDER from one clock (each waits its 'at' after the card's start, less the time the
+           steps before it took), so a step with tap:'...' can PAUSE the recording: its caption says what to tap, and the next step waits for his
+           tap anywhere on the screen (pointerdown), up to 90 s, and then goes on. ct_galx=<n> (dev, a gate only, like ct_walkn) runs the clock n
+           times faster; ct_galtap=<ms> caps the tap wait. window.__ctGalLog records what played, for gate 377. */
+        const _gx=()=>{try{const v=+localStorage.getItem('ct_galx');return v>0?v:1;}catch(e){return 1;}};
+        const _gtap=()=>{try{const v=+localStorage.getItem('ct_galtap');return v>0?v:90000;}catch(e){return 90000;}};
+        const _glog=(o)=>{try{(window.__ctGalLog=window.__ctGalLog||[]).push(Object.assign({t:Date.now()},o));}catch(e){}};
+        const _gPlay=(sc,done)=>{const X=_gx();const st=(sc.steps||[]).slice().sort((a,b)=>a.at-b.at);let k=0,t0=Date.now(),lost=0;
+          const nextStep=()=>{
+            if(k>=st.length){const rest=Math.max(0,(Math.max(5000,sc.h||5000)/X)-((Date.now()-t0)-lost));setTimeout(done,rest);return;}
+            const s0=st[k];const due=(s0.at/X)-((Date.now()-t0)-lost);
+            setTimeout(()=>{
+              setRecCap(p=>p?{...p,id:s0.id||p.id,l:s0.tap?('\u261e '+s0.tap):(s0.l||p.l),pos:s0.bp}:{i:0,n:0,id:s0.id||'',l:s0.tap?('\u261e '+s0.tap):(s0.l||''),pos:s0.bp});
+              _glog({k:'step',id:s0.id,card:sc.id,tap:!!s0.tap});
+              try{if(s0.fn)s0.fn();}catch(e){}
+              k++;
+              if(s0.tap){const w0=Date.now();let fired=false;const go=()=>{if(fired)return;fired=true;window.removeEventListener('pointerdown',onTap,true);lost+=Date.now()-w0;_glog({k:'tapped',id:s0.id,card:sc.id});setRecCap(p=>p?{...p,l:s0.l||p.l}:p);nextStep();};
+                const onTap=(ev)=>{const c=ev.target&&ev.target.closest&&ev.target.closest('[data-ct="rec-cap"]');if(c)return;setTimeout(go,1200);};
+                setTimeout(()=>window.addEventListener('pointerdown',onTap,true),300);setTimeout(go,_gtap()/X);}
+              else nextStep();
+            },Math.max(0,due));};
+          nextStep();};
+        const _runGroup=(g)=>{
+          let G=g==='sw'?GSW:GUP;try{const _f=localStorage.getItem('ct_walkfrom'),_n=localStorage.getItem('ct_walkn');const _a=(_f!=null&&/^\d+$/.test(_f))?+_f:0;G=G.slice(_a,(_n!=null&&/^\d+$/.test(_n))?_a+(+_n):undefined);}catch(e){}
+          setPreview(false);setTrainerDemo(false);const N=G.length;let i=0;window.__ctGalLog=[];_glog({k:'group',g,n:N});
+          const go=()=>{
+            if(i>=N){galBack();clearCapTimer();_glog({k:'end',g});setRecCap({i:N,n:N,done:true,id:'END',l:'RECORDING COMPLETE: you can stop now.'+(g==='up'?' Next: turn the phone sideways and press Record sideways.':'')});armCapTimer(()=>{setRecCap(null);setPreview(true);setTrainerDemo(false);setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);},12000/_gx());return;}
+            setAcctOpen(false);setMenuOpen(false);setCoachOpen(false);setStreakPreview(false);setIntroCard(false);setDemoBest(null);
+            const sc=G[i];i++;_glog({k:'card',id:sc.id,g:sc.g,i});setRecCap({i,n:N,id:sc.id||'',l:sc.c||sc.l});try{sc.r();}catch(e){}_gPlay(sc,go);};
+          clearCapTimer();setRecCap({i:0,n:N,id:'START',l:g==='sw'?'RECORD SIDEWAYS: keep the phone sideways to the end. Put it down.':'RECORD UPRIGHT: keep the phone upright to the end. Put it down.'});setTimeout(go,4000/_gx());
+        };
         const _runAll=()=>{
           /* #555 B2 (job 54), THE WALK SEGMENT SEAM: localStorage ct_walkfrom=<k> starts Play all at card k+1 and ct_walkn=<n> walks n cards, so the
              gates can walk the queue in parts (gates 15 and 249 walk cards 1-9, gate 996 the rest) - one gate walking every card would pass the
@@ -13768,12 +13724,14 @@ function AppMain(){
           {/* #548 item (129), jobs/gallery-header-takes-69-percent-of-a-320x568-screen-2026-10-01, Kunal's default B8-SMALL-DEFAULTS (6): THE HEADER IS SHORTER ON SMALL PHONES. Below 640px of height the five-sentence explanation (151px at 320x568, of a 390px header) folds to one line that still names both card kinds, and opens on a tap; taller phones show it whole as before. (119): the YOUR TAPS sentence now says the hold is when the card is tapped on its own. */}
           {(vp.h<640&&!galBlurb)?<button data-ct="gallery-blurb-more" onClick={()=>setGalBlurb(true)} style={{display:'block',width:'100%',textAlign:'left',background:'none',border:'none',padding:'2px 0',minHeight:44 /* a full-width control is a 44px target (gate 15 F1) */,fontSize:12,color:'rgba(255,255,255,.55)',marginBottom:8,lineHeight:1.4,cursor:'pointer'}}>Cards are ↻ DRIVES ITSELF or ☞ YOUR TAPS, marked on each · <span style={{color:'var(--ac2)',fontWeight:700}}>how it works ▾</span></button>
           :<div style={{fontSize:12,color:'rgba(255,255,255,.55)',marginBottom:14,lineHeight:1.4}}>Two kinds of card, each marked on its face. ↻ DRIVES ITSELF: the app sets the screen up, you capture it. ☞ YOUR TAPS: only you can do it, on your own account, and when you tap the card on its own its instruction stays up until you hide it with the ✕. Send exactly what the card names. Play all screen-records the self-driving cards back to back, so one recording holds every card. This list holds only what I still need.</div>}
-          {SC.length>=1&&<button onClick={_runAll} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:8,width:'100%',padding:'13px 15px',minHeight:44,borderRadius:12,marginBottom:8,background:'linear-gradient(135deg,#6ea8fe,#3b76e8)',border:'none',color:'#0a1020',fontSize:14,fontWeight:800,cursor:'pointer'}}>Play {SC.length>1?('all '+SC.length+' '):''}(screen-record this)</button>}
-          {WK.length>=1&&<button data-ct="preview-walk" onClick={_runWalk} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:8,width:'100%',padding:'13px 15px',minHeight:44,borderRadius:12,marginBottom:8,background:'linear-gradient(135deg,#7bd88f,#39a35d)',border:'none',color:'#06180c',fontSize:14,fontWeight:800,cursor:'pointer'}}>🎬 Walk every screen ({WK.length}, about {Math.round(WK.reduce((a,x)=>a+Math.max(2500,x.h||2500),0)/60000*10)/10} min)</button>}
-          <button onClick={()=>{const j=collectDiagnostics();let ok=false;try{navigator.clipboard.writeText(j);ok=true;}catch(e){}if(!ok){try{const ta=document.createElement('textarea');ta.value=j;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);ok=true;}catch(_){}}try{postReport('diag',JSON.parse(j));}catch(_){}setPreview(false);setDiagMsg(LOG_ENDPOINT?('Sent to Claude'+(ok?' and copied':'')):(ok?'Copied. Paste it to Claude here.':'Could not copy. Screenshot this instead.'));setTimeout(()=>setDiagMsg(''),5000);}} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:8,width:'100%',padding:'12px 15px',minHeight:44,borderRadius:12,marginBottom:8,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'#cfe0ff',fontSize:13,fontWeight:700,cursor:'pointer'}}>🩺 Send Claude a diagnostics report</button>
-          <div style={{display:'flex',flexDirection:'column',gap:8,overflowY:'auto'}}>{SC.map((x,i)=>(<button key={i} data-ct="ask-card" onClick={()=>{setPreview(false);setDemoBest(null);clearCapTimer();setRecCap({i:0,n:0,id:x.id||'',l:x.c||x.l,hold:!!x.m});x.r();_steps(x);if(!x.m)armCapTimer(()=>setRecCap(null),Math.max(5000,x.h||5000));}} style={{textAlign:'left',padding:'13px 15px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.14)',cursor:'pointer'}}><div style={{fontSize:14,fontWeight:700,color:'#fff'}}>{x.l}</div><div data-ct="ask-mode" style={{fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 10 */,fontWeight:800,letterSpacing:.3,marginTop:3,color:x.m?'#ffd98a':'#9fe8b4'}}>{x.m?'\u261e YOUR TAPS \u00b7 tapped on its own, its instruction stays up until you hide it' /* #548 item (119), Kunal's default B8-SMALL-DEFAULTS (6): the hold is true only when the card is tapped on its own - inside Play all the walk moves on - so the badge says when it holds */:'\u21bb DRIVES ITSELF \u00b7 it sets the screen up for you'}</div><div style={{fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 11 */,color:'rgba(255,255,255,.62)',marginTop:2}}>{x.n}</div></button>))}{SC.length===0&&<div style={{padding:'18px 4px',color:'rgba(255,255,255,.62)',fontSize:13,lineHeight:1.5}}>Nothing needed right now. I will add screens here whenever I need a fresh recording, and remove them once you send them.</div>}
+          {/* QA44: TWO BUTTONS, and nothing else for him to press: upright first, then (the phone turned once) sideways */}
+          <button data-ct="gal-rec-up" onClick={()=>_runGroup('up')} disabled={!GUP.length} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:8,width:'100%',padding:'14px 15px',minHeight:48,borderRadius:12,marginBottom:8,background:'linear-gradient(135deg,#6ea8fe,#3b76e8)',border:'none',color:'#0a1020',fontSize:15,fontWeight:800,cursor:'pointer'}}>1 · Record upright ({GUP.length} cards, about {Math.round(GUP.reduce((a,x)=>a+Math.max(5000,x.h||5000),0)/60000)} min)</button>
+          <button data-ct="gal-rec-sw" onClick={()=>_runGroup('sw')} disabled={!GSW.length} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:8,width:'100%',padding:'14px 15px',minHeight:48,borderRadius:12,marginBottom:8,background:'linear-gradient(135deg,#f0c24d,#d39b1c)',border:'none',color:'#1a1204',fontSize:15,fontWeight:800,cursor:'pointer'}}>2 · Turn the phone sideways, then Record sideways ({GSW.length} cards, about {Math.round(GSW.reduce((a,x)=>a+Math.max(5000,x.h||5000),0)/60000)} min)</button>
+          <div style={{display:'flex',flexDirection:'column',gap:8,overflowY:'auto'}}><div data-ct="gal-line" style={{marginTop:6,paddingTop:10,borderTop:'1px solid rgba(255,255,255,.12)',fontSize:12,color:'rgba(255,255,255,.62)',lineHeight:1.45}}>Below the line: <b>nothing you need to press</b>. The same cards one at a time (for a re-shoot), then the fixed states the test harness drives.</div>{SC.map((x,i)=>(<button key={i} data-ct="ask-card" onClick={()=>{setPreview(false);setDemoBest(null);clearCapTimer();setRecCap({i:0,n:0,id:x.id||'',l:x.c||x.l,hold:!!x.m});x.r();_steps(x);if(!x.m)armCapTimer(()=>setRecCap(null),Math.max(5000,x.h||5000));}} style={{textAlign:'left',padding:'13px 15px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.14)',cursor:'pointer'}}><div style={{fontSize:14,fontWeight:700,color:'#fff'}}>{x.l}</div><div data-ct="ask-mode" style={{fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 10 */,fontWeight:800,letterSpacing:.3,marginTop:3,color:x.m?'#ffd98a':'#9fe8b4'}}>{x.m?'\u261e YOUR TAPS \u00b7 tapped on its own, its instruction stays up until you hide it' /* #548 item (119), Kunal's default B8-SMALL-DEFAULTS (6): the hold is true only when the card is tapped on its own - inside Play all the walk moves on - so the badge says when it holds */:'\u21bb DRIVES ITSELF \u00b7 it sets the screen up for you'}</div><div style={{fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 11 */,color:'rgba(255,255,255,.62)',marginTop:2}}>{x.n}</div></button>))}{SC.length===0&&<div style={{padding:'18px 4px',color:'rgba(255,255,255,.62)',fontSize:13,lineHeight:1.5}}>Nothing needed right now. I will add screens here whenever I need a fresh recording, and remove them once you send them.</div>}
             {/* #451: the harness fixtures, below Kunal's queue and labelled as not an ask. Same cards, same labels,
                 different meaning - see the TS comment above for why they cannot simply be deleted. */}
+            {WK.length>=1&&<button data-ct="preview-walk" onClick={_runWalk} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:8,width:'100%',padding:'13px 15px',minHeight:44,borderRadius:12,marginBottom:8,background:'linear-gradient(135deg,#7bd88f,#39a35d)',border:'none',color:'#06180c',fontSize:14,fontWeight:800,cursor:'pointer'}}>🎬 Walk every screen ({WK.length}, about {Math.round(WK.reduce((a,x)=>a+Math.max(2500,x.h||2500),0)/60000*10)/10} min)</button>}
+            <button onClick={()=>{const j=collectDiagnostics();let ok=false;try{navigator.clipboard.writeText(j);ok=true;}catch(e){}if(!ok){try{const ta=document.createElement('textarea');ta.value=j;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);ok=true;}catch(_){}}try{postReport('diag',JSON.parse(j));}catch(_){}setPreview(false);setDiagMsg(LOG_ENDPOINT?('Sent to Claude'+(ok?' and copied':'')):(ok?'Copied. Paste it to Claude here.':'Could not copy. Screenshot this instead.'));setTimeout(()=>setDiagMsg(''),5000);}} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:8,width:'100%',padding:'12px 15px',minHeight:44,borderRadius:12,marginBottom:8,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'#cfe0ff',fontSize:13,fontWeight:700,cursor:'pointer'}}>🩺 Send Claude a diagnostics report</button>
             <div style={{marginTop:14,paddingTop:10,borderTop:'1px solid rgba(255,255,255,.12)',fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 11 */,color:'rgba(255,255,255,.62)',lineHeight:1.45}}>Below: fixed states the test harness drives. <b>Not things I need from you</b>: they are how the gates reach a screen. Tap one to see that state on its own.</div>
             {TS.map((x,i)=>(<button key={'ts'+i} data-ct="state-card" onClick={()=>{setPreview(false);setDemoBest(null);clearCapTimer();setRecCap({i:0,n:0,id:x.id||'',l:x.c||x.l});x.r();_steps(x);armCapTimer(()=>setRecCap(null),Math.max(5000,x.h||5000));}} style={{textAlign:'left',padding:'11px 15px',borderRadius:12,background:'rgba(255,255,255,.035)',border:'1px solid rgba(255,255,255,.09)',cursor:'pointer',opacity:.82}}><div style={{fontSize:13,fontWeight:700,color:'rgba(255,255,255,.8)'}}>{x.l}</div><div style={{fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 10.5 */,color:'rgba(255,255,255,.62)',marginTop:2}}>{x.n}</div></button>))}</div>
         </div>);})()}
