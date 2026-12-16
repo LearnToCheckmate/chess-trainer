@@ -960,7 +960,7 @@ L.run(async()=>{
      the actual broken build. Result in the run report and in the control-record line below. */
   const MODE_AUTO='DRIVES ITSELF', MODE_MANUAL='YOUR TAPS';
   const MANUAL_CARD=null;     // #550 a29: no manual card in the queue (it was '1 · KEV'); the manual-card blocks below report NOT RUN rather than pass
-  const EXPECTED_MANUAL=0, EXPECTED_AUTO=17 /* QA39 (batch 17, B6): + SDW, which drives itself */ /* #555 B2 (job 54): + the seven look cards, all drive themselves */ /* #555 B2: + PZS, which drives itself (it plays the solve) */ /* #550: + IPAD, which drives itself; #553 B1: IPAD out, AUD, DSK and SPD in, all three drive themselves; #554 B3: EXP and AUD out, LSN DRL PLY RVW LST in, all five drive themselves (was left at 5, so M2 read red on 8 cards) */, HOLD_MS=30000;   // #547: PHONE was the one self-driving ask card; #550 item (1): SCR is the self-driving one now
+  const EXPECTED_MANUAL=0, EXPECTED_AUTO=31 /* QA44: the 31 cards of the two groups, all self-driving (BRX's tap steps pause the recording; the card has no manual hold) */ /* QA39 (batch 17, B6): + SDW, which drives itself */ /* #555 B2 (job 54): + the seven look cards, all drive themselves */ /* #555 B2: + PZS, which drives itself (it plays the solve) */ /* #550: + IPAD, which drives itself; #553 B1: IPAD out, AUD, DSK and SPD in, all three drive themselves; #554 B3: EXP and AUD out, LSN DRL PLY RVW LST in, all five drive themselves (was left at 5, so M2 read red on 8 cards) */, HOLD_MS=30000;   // #547: PHONE was the one self-driving ask card; #550 item (1): SCR is the self-driving one now
   {
     const b=await L.launch({geo:'kunal730',name:'modes-kunal730',store:{ct_pool:'3'}});await b.open();
     await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
@@ -1245,7 +1245,7 @@ L.run(async()=>{
     const q=await b.page.evaluate(()=>({asks:document.querySelectorAll('button[data-ct="ask-card"]').length,
       askW:[...document.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();return r.width>0&&r.height>0&&/^\s*(\u21bb DRIVES ITSELF|\u261e YOUR TAPS)/m.test(x.innerText||'');}).length,
       states:document.querySelectorAll('button[data-ct="state-card"]').length,
-      play:[...document.querySelectorAll('button')].map(x=>(x.innerText||'').replace(/\s+/g,' ').trim()).filter(t=>/^Play( all \d+)? \(screen-record this\)$/.test(t)),
+      play:[...document.querySelectorAll('button[data-ct="gal-rec-up"],button[data-ct="gal-rec-sw"]')].filter(x=>!x.disabled).map(x=>x.getAttribute('data-ct')+': '+(x.innerText||'').replace(/\s+/g,' ').trim()),   /* QA44: the two Record buttons; one with no cards in its group is switched off */
       empty:[...document.querySelectorAll('div')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^Nothing needed right now\./.test((d.innerText||'').trim())).map(d=>{const r=d.getBoundingClientRect();return {t:(d.innerText||'').trim().slice(0,60),h:Math.round(r.height),top:Math.round(r.top),vh:innerHeight};})}));
     L.say(q.states>=4,'Q '+qlab+': PRECONDITION the gallery opened - '+q.states+' harness state cards are on screen, so what follows is read off a rendered gallery',q);
     L.say(q.asks===wantAsks&&q.askW===wantAsks,'Q '+qlab+': the ask queue holds exactly '+wantAsks+' card(s) (by hook '+q.asks+', by their mode badges '+q.askW+')',q);
@@ -1254,8 +1254,8 @@ L.run(async()=>{
        top inside the viewport) at zero cards and absent at one, so a build that drops it, or shows it beside a card, is red. */
     if(wantAsks===0)L.say(q.empty.length===1&&q.empty[0].h>0&&q.empty[0].top<q.empty[0].vh,'Q empty: TC-GL-005 an EMPTY queue renders its empty-state sentence ("Nothing needed right now. ...") on screen',q.empty);
     else L.say(q.empty.length===0,'Q one: TC-GL-005 a queue holding a card does NOT render the empty-state sentence',q.empty);
-    if(wantAsks===0)L.say(q.play.length===0,'Q empty: TC-GL-003 an EMPTY queue offers NO Play button - there is nothing to walk, and a button that walked zero cards would say otherwise',q.play);
-    else L.say(q.play.length===1&&!/\ball\b/i.test(q.play[0]),'Q one: TC-GL-003 a ONE-card queue offers one Play button and it does not say "all" - "Play all 1" would claim a set',q.play);
+    if(wantAsks===0)L.say(q.play.length===0,'Q empty: TC-GL-003 an EMPTY queue offers NO live Record button - there is nothing to walk, and a button that walked zero cards would say otherwise (QA44)',q.play);
+    else L.say(q.play.length===1&&/^gal-rec-up: .*\(1 cards?,/.test(q.play[0]),'Q one: TC-GL-003 a ONE-card queue (its card upright) offers only Record upright, counting one card; Record sideways, with no card, is switched off (QA44)',q.play);
     L.say(b.errs.length===0,'Q '+qlab+': zero app errors',b.errs.slice(0,2));
     await b.close();
   }
