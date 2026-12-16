@@ -267,7 +267,10 @@ L.run(async()=>{
       const f=cand.filter(x=>mt!=null&&Math.abs(x.getBoundingClientRect().top-mt)<4).sort((a,c)=>a.getBoundingClientRect().left-c.getBoundingClientRect().left).map(x=>x.getAttribute('aria-label'));
       const cl=[...document.querySelectorAll('button[aria-label="Close lesson"]')].find(x=>x.getBoundingClientRect().width>0);const cq=cl&&cl.getBoundingClientRect();
       const closeTL=!!cq&&cq.top<70&&cq.left<=16&&![...document.querySelectorAll('button')].some(x=>{const q=x.getBoundingClientRect();return x!==cl&&q.width>0&&Math.abs(q.top-cq.top)<4&&q.left<cq.left;});
-      const dots=[...document.querySelectorAll('button')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0&&/^[⋯]$/.test((x.innerText||'').trim());}).length;
+      /* RE-KEYED [#556 landing, batch 17 QA43]: the lesson foot row's More became the drawn svg More (RowIcon 'more'), so it no longer carries the
+         text ⋯ and this count read 0 on the QA43 bundle in suite A (556-all.log). A More is now a visible button whose text is ⋯ OR whose label is
+         More / More for this lesson - by what it is, not by which glyph draws it - so two Mores (the old practice defect) still read 2. */
+      const dots=[...document.querySelectorAll('button')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0&&(/^[⋯]$/.test((x.innerText||'').trim())||/^more( for this lesson)?$/i.test(x.getAttribute('aria-label')||''));}).length;
       const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];const root=document.getElementById('root');
       return {f,closeTL,dots,w:g?+g.width.toFixed(1):null,vw,sh:root.scrollHeight-root.clientHeight};});
     L.say(ok&&r.f.length>=2,'TC-R215 '+tag+' PRECONDITION the lesson bar is on screen ('+r.f.join(', ')+')',r);
