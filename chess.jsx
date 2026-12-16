@@ -13513,7 +13513,14 @@ function AppMain(){
     {at:11000,id:'PZW-3',bp:'b',l:'The same wrong move again: the second line is longer and must read WHOLE, ending: Tap the eye to see the move - nothing cut, nothing over the board',fn:()=>{const g=gameRef.current;const mv=g&&findMoveBySAN(g,'Kf1');if(mv)doMove(g,mv);}},
     {at:19000,id:'PZW-4',l:'End of card',fn:()=>{pzSandboxRef.current=null;}},
    ], h:21000},
-  _stub("PZL","up","L08","PZ5","Puzzles with the Layout readout on: the board 375 wide, no empty band"),
+  {id:"PZL",g:"up",looks:"L08",jobs:"PZ5",c:"Puzzles with the Layout readout on: the board 375 wide, no empty band",l:"Puzzles with the Layout readout on: the board 375 wide, no empty band",
+   /* QA44 PZL (B3): PZ5's look is on HIS OWN overlay (the Layout overlay in the dev rows of the menu), because his screenshot of the board at 329 wide came from it. The card switches that overlay on over a puzzle for the step and puts his setting back at the end (ct_layoutgrid). The Review board of PZ5 is the RVE and RVF cards' screen. */
+   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');pzEnterBrowse(0,0);window.__ctPzlWas=layoutGrid?1:0;setLayoutGrid(false);},
+   steps:[
+    {at:1500,id:'PZL-1',l:'The first puzzle, upright, before the overlay: the board runs the full width of the screen'},
+    {at:5500,id:'PZL-2',l:'The Layout overlay is on over the same puzzle: read the board width in it - 375, the same as the screen - and see no empty band left or right of the board',fn:()=>setLayoutGrid(true)},
+    {at:12500,id:'PZL-3',l:'End of card',fn:()=>{const w=window.__ctPzlWas;window.__ctPzlWas=null;setLayoutGrid(w===1);}},
+   ], h:14500},
   _stub("DRX","up","L05","DR3","The mistakes drill: a card whose second-best move is Excellent says so"),
   _stub("RV6","up","L14","RV36","Review: the best-three cards never show the same first move twice"),
   _stub("RE1","up","L15","RV39,RV32,RV7,RV9","Your game against rodelguadalupe, 7.Re1: the why sheet - every sentence whole, a cut one ends in a more tap"),
