@@ -762,8 +762,11 @@ L.run(async()=>{
     const g=await L.gameOverArms('cpu-resigned-with-moves',Object.assign({ending:'resign',steps:1,read:reader(r)},stepper(r)));
     L.say(g.terminal.card===null&&g.terminal.slot==='Resigned · You lose'&&g.terminal.row===ROW_OVER.join(','),
       geo+': TC-PL-073(a) a resigned four-ply game, past the card\'s unmount: the slot states "Resigned · You lose" over the game-over row',g.terminal);
-    L.say(/^▼ Strength now ~\d+ Elo$/.test(g.back[0].slot||'')&&g.back[0].row===ROW_OVER.join(','),
-      geo+': TC-PL-073(b) one ply back the slot gives up the result (final-only) and shows the adaptive-strength note instead, over the same game-over row. Identical on the ply-keyed control: playEnd is true at every ply of a resignation, which is why the harness asks for a board ending as well',g.back[0]);
+    // RE-PINNED [batch 17, QA15 930fa2a2, his B8B-BACK-AFTER-GAME-OVER final-only: the lead's call, 15 Dec 2026]: the adaptive-strength note ('▼ Strength now ~N Elo') is the game's outcome restated, so it is final-only too. One ply back
+    // the slot shows neither the result nor the note: it names the opening if the position has one, and in this game (1.f3 ... resigned at four plies) it has none, so the EXACT value is the empty string. Positive and exact, not a negation:
+    // the ply really moved (the arm's DENOMINATOR lines above), the slot is the string '' (a missing hook reads null and fails it), and the row is still the game-over row.
+    L.say(g.back[0].slot===''&&g.back[0].row===ROW_OVER.join(','),
+      geo+': TC-PL-073(b) one ply back the slot gives up the result and the strength note alike - final-only, the strength note included (QA15, 930fa2a2): it reads exactly "" here (the opening name, none in this game), over the same game-over row. Identical on the ply-keyed control: playEnd is true at every ply of a resignation, which is why the harness asks for a board ending as well',g.back[0]);
     L.say(g.forward.slot==='Resigned · You lose'&&g.forward.card===null,
       geo+': TC-PL-073(c) Forward restores the result and the card stays dismissed',g.forward);
     L.say(r.errs.length===0,geo+': zero app errors across the resigned game\'s round trip',r.errs.slice(0,3));
@@ -1028,6 +1031,7 @@ L.run(async()=>{
 // THE CONTROL RECORD gates/control-audit.js READS [#546 item (89)]. #545 measured this control and deferred the line so its gated
 // tree would not change; its trial bundle did not survive its container, so it was REBUILT from the recipe at #546 with
 // gates/build.sh + CT_OUT (app.js untouched) and re-run against this file at a35524b, whose L.say set is today's.
+// CONTROL-RECORD: 1ffd44b0 2026-12-16 total=240 red=1 scope=trial:d433fe416bd8 how=QA15 (batch 17, B3) re-pin of TC-PL-073(b), THE TREE BEFORE QA15 (5ff652ea's bundle, the strength note still shown one ply back in a resigned game): TC-PL-073(b) red at kunal761 (the slot reads '▼ Strength now ~450 Elo', the pin is exactly the empty string), every other line green; the fixed tree (c78d1e41 with the re-pin, trial db2355fabe77) 240 pass, 0 fail
 // CONTROL-RECORD: a35524b 2026-10-30 total=206 red=26 scope=trial:95bf8d0efc91 how=chess.jsx's player bar width:boardPx+60, one change - the painted-box overhang line goes red at all three geometries, and the widened bars cascade into the bar-width, board-size and game-over-row lines (#545 read 23 red on the 196-assertion gate) [rebuild of #545's ebf59f1ad606]
 // CONTROL-RECORD: 54754943 2026-11-20 total=240 red=5 scope=trial:a5a69f3a4462 how=batch 13, his q29 (jobs/short-upright-boards-sized-to-height-2026-11-12): the tree before playFit - the se vs-Computer pins (320 at (0,129), bars 320 wide and 53 tall, the width with the list toggled, the board at a previewed ply) red against 298 at (20,88); the old gate read 240/0 on that trial and the new one 240/0 on the fix's trial a4e4b10faa66
 // CONTROL-RECORD: 8c9a628 2026-11-05 total=218 red=33 scope=trial:c7f6a1228e43 how=#548: main #547 (no phone top row) - TC-PL-057 (Home and Menu in the player bar, the strip still painted) and the re-pinned board sizes red
