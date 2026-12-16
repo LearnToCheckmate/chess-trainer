@@ -13556,7 +13556,7 @@ function AppMain(){
   {id:"RV6",g:"up",looks:"L14",jobs:"RV36",c:"Review: the best-three cards never show the same first move twice",l:"Review: the best-three cards never show the same first move twice",
    r:()=>{_opera();},
    steps:[
-    {at:1500,id:'RV6-1',l:'The Opera Game is being analysed (about 45 seconds)'},
+    {at:1500,id:'RV6-1',l:'The Opera Game is being analyzed (about 45 seconds)'},
     {at:52000,id:'RV6-2',l:'Move 4, three line cards under the board: each names a different first move',fn:()=>{setReviewView('moves');setPly(8);}},
     {at:60000,id:'RV6-3',l:'Moves stepped quickly, searches cut short each time: watch the three cards while they change',fn:()=>{[20,21,22,23,24,25,26].forEach((p,i)=>setTimeout(()=>setPly(p),i*350));}},
     {at:68000,id:'RV6-4',l:'Settled on move 13: three cards, no first move named twice'},
@@ -13565,7 +13565,7 @@ function AppMain(){
   {id:"RE1",g:"up",looks:"L15",jobs:"RV39,RV32,RV7,RV9",c:"Your game against rodelguadalupe, 7.Re1: the why sheet - every sentence whole, a cut one ends in a more tap",l:"Your game against rodelguadalupe, 7.Re1: the why sheet - every sentence whole, a cut one ends in a more tap",
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');setReview(null);window.__ctRe1Own=null;setTimeout(()=>{const g=(ccGamesRef.current||[]).find(x=>/rodelguadalupe/i.test(x.black||'')&&_re1ok(x.pgn));window.__ctRe1Own=!!g;pickCcGame(g||_RE1G);},900);},
    steps:[
-    {at:1500,id:'RE1-1',l:'Your game against rodelguadalupe opens and is analysed (about 40 seconds)'},
+    {at:1500,id:'RE1-1',l:'Your game against rodelguadalupe opens and is analyzed (about 40 seconds)'},
     {at:55000,id:'RE1-2',l:'7.Re1, the why sheet: each sentence whole, or a cut one ending in a more tap',fn:()=>{setReviewView('moves');setPly(13);if(window.__ctRe1GradeWas==null)window.__ctRe1GradeWas=revGradeOpen?1:0;setRevGradeOpen(true);if(!window.__ctRe1Own)setRecCap(p=>p?{...p,l:p.l+' (stand-in game, yours is not in this list: only 7.Re1 e5 is yours)'}:p);}},
     {at:66000,id:'RE1-3',l:'Still move 7: does the slip sentence say whose move it was, what it did, and name Nbd2; does the explanation name ...e4 as the threat'},
     {at:75000,id:'RE1-4',l:'End of card',fn:()=>{const w=window.__ctRe1GradeWas;window.__ctRe1GradeWas=null;if(w!=null)setRevGradeOpen(w===1);}},
@@ -13573,7 +13573,7 @@ function AppMain(){
   {id:"RVF",g:"up",looks:"L13",jobs:"RV4,RV5,RV14,RV25",c:"Review flipped to Black: every score counts from the side at the bottom of the board",l:"Review flipped to Black: every score counts from the side at the bottom of the board",
    r:()=>{if(window.__ctRvfGraphWas==null)window.__ctRvfGraphWas=graphSize;_opera();},
    steps:[
-    {at:1500,id:'RVF-1',l:'The Opera Game is being analysed (about 45 seconds)'},
+    {at:1500,id:'RVF-1',l:'The Opera Game is being analyzed (about 45 seconds)'},
     {at:52000,id:'RVF-2',l:'Move 4, graph on Full, board as normal: note the first card\'s score and the graph',fn:()=>{setGraphSize('full');setReviewView('moves');setPly(7);setFlip(false);}},
     {at:62000,id:'RVF-3',l:'Flipped: Black at the bottom. Every score now counts from Black\'s side - the cards and the graph turn over together',fn:()=>setFlip(true)},
     {at:72000,id:'RVF-4',l:'One move on, still flipped: the scores still count from the bottom side',fn:()=>setPly(8)},
@@ -13582,7 +13582,7 @@ function AppMain(){
   {id:"RVE",g:"up",looks:"L25",jobs:"RV29",c:"Review, the Moves view engine line: how long it takes on your phone",l:"Review, the Moves view engine line: how long it takes on your phone",
    r:()=>{_opera();},
    steps:[
-    {at:1500,id:'RVE-1',l:'The Opera Game is being analysed (about 45 seconds)'},
+    {at:1500,id:'RVE-1',l:'The Opera Game is being analyzed (about 45 seconds)'},
     {at:52000,id:'RVE-2',l:'Moves view, move 10: engine line off - the line row is empty',fn:()=>{setReviewView('moves');setEngOn(false);setPly(19);}},
     {at:58000,id:'RVE-3',l:'Engine line on now: watch how long the line takes to arrive on your phone',fn:()=>setEngOn(true)},
     {at:72000,id:'RVE-4',l:'The line, once it has arrived'},
