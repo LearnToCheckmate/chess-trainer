@@ -71,9 +71,16 @@ L.run(async()=>{
        the feature worked. Found by antagonist A on #451; gate 15 has always located the same button with
        `/^\u25b6 Play/`, so this is the two files agreeing rather than a new invention. The ASSERTION is unchanged -
        the button must still exist, because the walk is an ADDITION and not a replacement. */
-    const playAll=await b.page.evaluate(()=>{const els=[...document.querySelectorAll('button')];const x=els.find(e=>/^Play( all \d+)? \(screen-record this\)$/.test((e.innerText||'').trim()));return x?(x.innerText||'').trim():null;});
-    L.say(!!playAll,geo+': the "Play" button still exists - the walk is an ADDITION, not a replacement (gate 15 pins the cards themselves)',playAll);
+    /* RE-KEYED [#556 landing, batch 17 QA44]: the one Play button became two, Record upright and Record sideways (his words of 15 Dec,
+       run-answers-2 v20); the walk is still an ADDITION to them. Suite A (556-all.log) read null for the old words. */
+    const playAll=await b.page.evaluate(()=>{const els=[...document.querySelectorAll('button')];const x=els.find(e=>/^First: Record upright \(\d+ cards?, about \d+ min\)$/.test((e.innerText||'').trim()));return x?(x.innerText||'').trim():null;});
+    L.say(!!playAll,geo+': the "Record upright" button still exists - the walk is an ADDITION, not a replacement (gate 15 pins the cards themselves)',playAll);
     L.say(!!walk&&/\d+, about [\d.]+ min/.test(walk.text),geo+': the button says how many screens and roughly how long, because he has to hold the phone for it',walk&&walk.text);
+    /* #556 landing: QA44 seeded 29 cards above the line, so the walk button now sits about 4600px down the gallery's scroller (measured at
+       kunal730: y 4624 in a 730 viewport) and a tap at its rect landed on nothing - the caption never appeared. Bring it on screen first. */
+    await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="preview-walk"]');if(e)e.scrollIntoView({block:'center'});});await b.settle(400);
+    const wOn=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="preview-walk"]');if(!e)return false;const r=e.getBoundingClientRect();const h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return r.top>=0&&r.bottom<=innerHeight&&!!h&&(h===e||e.contains(h));});
+    L.say(wOn,geo+': the walk button is on screen and under the finger before it is tapped',wOn);
     await b.tapCt('preview-walk',1500);
     // the opening frame names the build
     const c0=await cap(b);
