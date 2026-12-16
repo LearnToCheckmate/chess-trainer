@@ -25,6 +25,7 @@
 //   real game in progress of his own, ON1 at his two-device sitting (Desk 207), LY7 at his computer signed out (Desk 206). No in-app stand-in.
 // CT_G377_ONLY=static,up,sw narrows a probe run.
 // CONTROL-RECORD: afb6fc88 2026-12-16 total=45 red=38 scope=trial:bbb4c82964d0 how=QA44 (batch 17, B2), THE TREE BEFORE: f9a3dcaf's chess.jsx (one Play all button, the 15 Dec PASS steps, DSK/SPD/DSX in the queue, no window.__ctGallery) - red on the two Record buttons (none above the line), the queue it exposes (none), per-look and per-job coverage, the groups and RECORDING COMPLETE; green only on the 8 state cards and the walk below the line, which that tree already had
+// CONTROL-RECORD: 3a931f08 2026-12-16 total=43 red=36 scope=trial:bbb4c82964d0 how=QA44 q11 (batch 17, B2), re-run at this text (INP and ONU to the Desk, 29 cards) on THE TREE BEFORE QA44, f9a3dcaf's chess.jsx - red on the two Record buttons, the exposed queue, per-look and per-job coverage, the groups and RECORDING COMPLETE; green on the state cards and the walk below the line
 const L=require('../lib');
 const ONLY=(process.env.CT_G377_ONLY||'').split(',').filter(Boolean);
 // the looks he owes and the group each is recorded in (B3's inventory, the orchestrator's q10 settlement)
