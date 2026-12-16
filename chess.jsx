@@ -13624,7 +13624,7 @@ function AppMain(){
     {at:84000,id:'SDW-6',l:'Sideways, the menu: tap outside the sheet, it closes (was PLY-5)',fn:()=>{setMistakeMode(false);setHomeScreen(true);setMenuOpen(true);}},
     {at:92000,id:'SDW-7',l:'End of card',fn:()=>{setMenuOpen(false);}},
    ], h:95000},
-  {id:"SPZ",g:"sw",looks:"L04",jobs:"QA10",c:"Sideways, puzzle 96: the hint cut at two lines ends in a more tap that opens all of it over the verdict box",l:"Sideways, puzzle 96: the hint cut at two lines ends in a more tap that opens all of it over the verdict box",
+  {id:"SPZ",g:"sw",looks:"L04",jobs:"QA10",c:"Sideways, puzzle 96: its longest hint reads to the last word - at your 761x375 it fits in its two lines, so no more tap shows (a cut hint would end in one)",l:"Sideways, puzzle 96: its longest hint reads to the last word - at your 761x375 it fits in its two lines, so no more tap shows (a cut hint would end in one)",
    /* QA44 SPZ (B3): QA10's look, Desk 197 B. Puzzle 96 (PZ[95], the Novice tier's longest hint) in the Puzzles browser, the Hint tapped through its own button, then the 'more' pill tapped IF the header is cut (the card drives it: _dom does nothing where there is no pill). MEASURED by gate 12 TC-PZ-04d: no hint of the 890 is cut at 761x375 or 844x390 - his phone turned is 761 wide - so on HIS phone this hint fits its two lines and no pill is drawn; the pill shows at 667x375 and 568x320 only. The captions say both, so the recording reads right either way. */
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');pzSandboxRef.current=null;pzEnterBrowse(95,0);},
    steps:[
