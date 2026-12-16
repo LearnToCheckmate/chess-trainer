@@ -13508,9 +13508,32 @@ function AppMain(){
     {at:92000,id:'SDU-6',l:'End of card',fn:()=>{setMenuOpen(false);const w=window.__ctSdwGradeWas;window.__ctSdwGradeWas=null;if(w!=null)setRevGradeOpen(w===1);}},
    ], h:95000},
   _stub("ROW","up","S03,L12","LY20,PL4,HM7","Every board screen’s bottom row in one order, Flip in each: Play, Pass and Play, Puzzles, the drill, Review, a lesson, Tactics"),
-  _stub("PZW","up","L07","PZ8","Puzzles: two wrong moves in a row - the second wrong-move line reads whole, ending: Tap the eye to see the move"),
-  _stub("PZL","up","L08","PZ5","Puzzles with the Layout readout on: the board 375 wide, no empty band"),
-  _stub("DRX","up","L05","DR3","The mistakes drill: a card whose second-best move is Excellent says so"),
+  {id:"PZW",g:"up",looks:"L07",jobs:"PZ8",c:"Puzzles: two wrong moves in a row - the second wrong-move line reads whole, ending: Tap the eye to see the move",l:"Puzzles: two wrong moves in a row - the second wrong-move line reads whole, ending: Tap the eye to see the move",
+   /* QA44 PZW (B3): PZ8's look. The first training puzzle (Re8+ Rf8 Rxf8#, a back-rank mate in 2) gets the wrong move Kf1 twice through doMove, the path his finger takes (gate 259's own drive); the second wrong-move line is the long one ('Kf1 is not a check, and the mate needs one now. Tap the eye to see the move.'). It runs inside pzSandboxRef (as PZS did), so his streak and solved count are not touched. */
+   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');pzSandboxRef.current={id:PZ[0].id,until:Date.now()+60000,solves:0};pzEnterBrowse(0,0);},
+   steps:[
+    {at:1500,id:'PZW-1',l:'The first puzzle, White to move: mate in 2. Nothing has been played yet'},
+    {at:5000,id:'PZW-2',bp:'b',l:'A first wrong move (Kf1): its line shows under the top row, short, with the eye to tap',fn:()=>{const g=gameRef.current;const mv=g&&findMoveBySAN(g,'Kf1');if(mv)doMove(g,mv);}},
+    {at:11000,id:'PZW-3',bp:'b',l:'The same wrong move again: the second line is longer and must read WHOLE, ending: Tap the eye to see the move - nothing cut, nothing over the board',fn:()=>{const g=gameRef.current;const mv=g&&findMoveBySAN(g,'Kf1');if(mv)doMove(g,mv);}},
+    {at:19000,id:'PZW-4',l:'End of card',fn:()=>{pzSandboxRef.current=null;}},
+   ], h:21000},
+  {id:"PZL",g:"up",looks:"L08",jobs:"PZ5",c:"Puzzles with the Layout readout on: the board 375 wide, no empty band",l:"Puzzles with the Layout readout on: the board 375 wide, no empty band",
+   /* QA44 PZL (B3): PZ5's look is on HIS OWN overlay (the Layout overlay in the dev rows of the menu), because his screenshot of the board at 329 wide came from it. The card switches that overlay on over a puzzle for the step and puts his setting back at the end (ct_layoutgrid). The Review board of PZ5 is the RVE and RVF cards' screen. */
+   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');pzEnterBrowse(0,0);window.__ctPzlWas=layoutGrid?1:0;setLayoutGrid(false);},
+   steps:[
+    {at:1500,id:'PZL-1',l:'The first puzzle, upright, before the overlay: the board runs the full width of the screen'},
+    {at:5500,id:'PZL-2',l:'The Layout overlay is on over the same puzzle: read the board width in it - 375, the same as the screen - and see no empty band left or right of the board',fn:()=>setLayoutGrid(true)},
+    {at:12500,id:'PZL-3',l:'End of card',fn:()=>{const w=window.__ctPzlWas;window.__ctPzlWas=null;setLayoutGrid(w===1);}},
+   ], h:14500},
+  {id:"DRX",g:"up",looks:"L05",jobs:"DR3",c:"The mistakes drill: a card whose second-best move is Excellent says so",l:"The mistakes drill: a card whose second-best move is Excellent says so",
+   /* QA44 DRX (B3): DR3's look. A drill card is seeded for the card ONLY - myMistakesRef.current is set to gate 52's CARD2 (rooks d1 and h5, black queen d5; his stored move was Kf1, the best Rdxd5, the review's second move Rhxd5 graded Excellent: alt2) and startMistakes() copies it into the drill's own queue in the same tick, so nothing is written to his stored cards (the ref is reset by the next render, the queue keeps the seed). The solve runs inside pzSandboxRef, as PZS does, so his streak, XP and Daily 3 are not touched. The accept is the app's own path: Rhxd5 through doMove. */
+   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setPzView('roadmap');},
+   steps:[
+    {at:1500,id:'DRX-1',l:'Practice your mistakes, one seeded card: White to move, the card keeps his stored move Kf1 as the mistake. Look at the board'},
+    {at:4500,id:'DRX-2',bp:'b',l:'The drill card is on the board: the best move here is Rdxd5, the review ranked Rhxd5 second and graded it Excellent',fn:()=>{myMistakesRef.current=[{fen:'6k1/5ppp/8/3q3R/8/8/5PPP/3R2K1 w - - 0 1',uci:'d1d5',label:'Mistake',played:'Kf1',ts:1,last:null,wc:{g:'Mistake',drop:15,v:1},hint:'There was a better move than the one you chose. Look for the most forcing or solid option.',alt2:{uci:'h5d5',san:'Rhxd5',label:'Excellent'}}];startMistakes();}},
+    {at:9000,id:'DRX-3',bp:'b',l:'Now Rhxd5, the second move, is played for you: the drill must ACCEPT it and name it Excellent, with the review\'s first choice Rdxd5 beside it',fn:()=>{const p=curPuzRef.current;if(p&&p.id)pzSandboxRef.current={id:p.id,until:Date.now()+30000,solves:0};setTimeout(()=>{const g=gameRef.current;const mv=g&&findMoveBySAN(g,'Rhxd5');if(mv)doMove(g,mv);},600);}},
+    {at:16000,id:'DRX-4',l:'End of card',fn:()=>{pzSandboxRef.current=null;setMistakeMode(false);}},
+   ], h:18000},
   {id:"RV6",g:"up",looks:"L14",jobs:"RV36",c:"Review: the best-three cards never show the same first move twice",l:"Review: the best-three cards never show the same first move twice",
    r:()=>{_opera();},
    steps:[
@@ -13556,7 +13579,17 @@ function AppMain(){
     {at:24000,id:'TLY-4',l:'End of card',fn:()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;}},
    ], h:27000},
   _stub("ONU","up","L10","ON1,LY7","An online game upright: the board at 226 full width, Resign, Draw, Leave, Chat, Flip in one row; signed out, Online’s Back is the corner"),
-  _stub("MNU","up","L30,L27","PL6,LS7,HM4,LY14","The menu’s opening book row, the Openings list, Home’s pages and Play setup on one screen"),
+  {id:"MNU",g:"up",looks:"L30,L27",jobs:"PL6,LS7,HM4,LY14",c:"The menu’s opening book row, the Openings list, Home’s pages and Play setup on one screen",l:"The menu’s opening book row, the Openings list, Home’s pages and Play setup on one screen",
+   /* QA44 MNU (B3): four small looks on one card. PL6 - the menu's 'Opening book table' row (key ct_book_table); LS7 - the Openings list under Discover; HM4 - Home and Discover, the pages of the 11 Nov audit (the job names no screen: these two are the pages a phone check of it would open, marked ambiguous in the inventory); LY14 - Play setup whole on one screen with nothing scrolling. */
+   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(true);},
+   steps:[
+    {at:1500,id:'MNU-1',bp:'b',l:'The menu: find the Opening book table row and read what it says',fn:()=>{setMenuOpen(true);setMenuMore(true);setTimeout(()=>{const e=document.querySelector('[data-ct="newfeat-book-table"]');if(e&&e.scrollIntoView)e.scrollIntoView({block:'center'});},900);}},   /* the row sits under the foot line's More settings, in New features (a developer's menu - the gallery is one) */
+    {at:7500,id:'MNU-2',bp:'b',l:'The Openings list under Discover: look for how a long list is found its way around (search, filter, a place marker)',fn:()=>{setMenuMore(false);setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setMode('learn');setLearnGroup('openings');}},
+    {at:14500,id:'MNU-3',l:'Home: the page as a first screen - nothing cut, every tile whole',fn:()=>{setLearnGroup(null);setHomeScreen(true);}},
+    {at:20500,id:'MNU-4',l:'Discover: the second page of the audit - tiles whole, nothing running off the screen',fn:()=>{setHomeScreen(false);setOpenIdx(null);setMode('learn');setLearnGroup(null);}},
+    {at:26500,id:'MNU-5',bp:'b',l:'Play setup: the whole sheet on ONE screen, nothing scrolling, Start game in view',fn:()=>{setHomeScreen(false);setOpenIdx(null);setMode('play');setPlaySetup(true);}},
+    {at:33000,id:'MNU-6',l:'End of card',fn:()=>{setPlaySetup(false);}},
+   ], h:35000},
   {id:"BRX",g:"up",looks:"L22",jobs:"BR2,BR3,BR6,BR9",c:"Your brilliant moves: solve one yourself, then play on",l:"13 · BRX · Your brilliant moves: you solve one, see its line, then play on", n:"Use your own phone with your brilliant cards in it. Press play and screen-record. It opens Your brilliant moves; when the bar says so, play the brilliant move yourself. Then look for the Brilliant !! on its square, tap the circled Play to see the line played out, and then play on with a weak move: it is named with why, marked ??, and the curled arrow puts you back. This is the real drill, so your solve counts as any drill solve does. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setHomeScreen(false);setMode('puzzle');startBrilliant();},
    steps:[
@@ -13591,7 +13624,15 @@ function AppMain(){
     {at:84000,id:'SDW-6',l:'Sideways, the menu: tap outside the sheet, it closes (was PLY-5)',fn:()=>{setMistakeMode(false);setHomeScreen(true);setMenuOpen(true);}},
     {at:92000,id:'SDW-7',l:'End of card',fn:()=>{setMenuOpen(false);}},
    ], h:95000},
-  _stub("SPZ","sw","L04","QA10","Sideways, puzzle 96: the hint cut at two lines ends in a more tap that opens all of it over the verdict box"),
+  {id:"SPZ",g:"sw",looks:"L04",jobs:"QA10",c:"Sideways, puzzle 96: the hint cut at two lines ends in a more tap that opens all of it over the verdict box",l:"Sideways, puzzle 96: the hint cut at two lines ends in a more tap that opens all of it over the verdict box",
+   /* QA44 SPZ (B3): QA10's look, Desk 197 B. Puzzle 96 (PZ[95], the Novice tier's longest hint) in the Puzzles browser, the Hint tapped through its own button, then the 'more' pill tapped IF the header is cut (the card drives it: _dom does nothing where there is no pill). MEASURED by gate 12 TC-PZ-04d: no hint of the 890 is cut at 761x375 or 844x390 - his phone turned is 761 wide - so on HIS phone this hint fits its two lines and no pill is drawn; the pill shows at 667x375 and 568x320 only. The captions say both, so the recording reads right either way. */
+   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');pzSandboxRef.current=null;pzEnterBrowse(95,0);},
+   steps:[
+    {at:1500,id:'SPZ-1',l:'Sideways, puzzle 96 of 111 - the Novice tier\'s longest hint is about to be asked for. Keep the phone sideways'},
+    {at:5000,id:'SPZ-2',bp:'b',l:'The hint header is up: it keeps two lines. Read it to the last word. If it ends in an ellipsis, a pill that says more sits at its right end',fn:()=>{_dom('[aria-label="Hint"]');}},
+    {at:11000,id:'SPZ-3',bp:'b',l:'If there is a more pill it is tapped now and the whole hint opens over the verdict box, nothing moves. With no pill the hint already fits - that is the answer at this size',fn:()=>{_dom('[data-ct="pz-hint-more"]');}},
+    {at:17000,id:'SPZ-4',l:'End of card',fn:()=>{_dom('[data-ct="pz-hint-full"]');setPuzMsg('');}},
+   ], h:19000},
   _stub("SRV","sw","S01","LY2,LY10,RV40","Sideways Review: the board full height, the eval graph in the right-hand space, the best-line cards"),
   _stub("SBD","sw","S02","LY12,LS9,PL7,TS1,ON1","Sideways boards full height: Puzzles, the drill, a lesson, Play, Tactics and an online game"),
   _stub("SRW","sw","S03","LY20","Sideways: every board screen’s row in the same order as upright, Flip in each"),
