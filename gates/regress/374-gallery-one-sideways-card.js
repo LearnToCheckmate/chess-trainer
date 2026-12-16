@@ -25,6 +25,7 @@
 // five upright checks, and NO UPRIGHT-GROUP card asks him to turn the phone or says sideways or landscape. TC-QA39-b/c walk Record sideways with
 // ct_walkn '1' (SDW alone).
 // CONTROL-RECORD: 848e09e3 2026-12-15 total=62 red=54 scope=trial:292011995a53 how=QA39 THE SUBJECT REMOVED: today's bundle (16 cards, no SDW), CT_SRC the tree before (5ac4f1c5's chess.jsx) - TC-QA39-a red twice (no card SDW; 10 captions and notes outside SDW ask for a turn: DRL, PLY, RVW, BRD and RVX), and at both geometries every TC-QA39-b step line red (Play with ct_walkfrom 16 walks no card) and TC-QA39-c red (no RECORDING COMPLETE of card 17); the presence lines and zero errors green. Fix trial 614cdfb52505: 62/0
+// CONTROL-RECORD: 99c28ec4 2026-12-16 total=7 red=6 scope=trial:bbb4c82964d0 how=QA44 (batch 17, B2), THE TREE BEFORE: f9a3dcaf's chess.jsx (one Play all button, the 15 Dec PASS steps, DSK/SPD/DSX in the queue, no window.__ctGallery) - red on TC-QA39-a (no __ctGallery: SDW is not the first sideways card, SDU absent) and on the SDW-1..7 walk from Record sideways (no such button)
 const L=require('../lib');const fs=require('fs');const path=require('path');
 const ROOT=path.join(__dirname,'..','..');
 const vis=`const vis=(e)=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&getComputedStyle(e).visibility!=='hidden';};`;

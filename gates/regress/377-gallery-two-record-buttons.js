@@ -19,6 +19,7 @@
 //  TC-R556qa44e each group plays every one of its cards, in order, each through its last step, and ends on RECORDING COMPLETE.
 //  TC-R556qa44f the harness's fixed states are below the line, labelled '^N · <id> ·' as before.
 // CT_G377_ONLY=static,up,sw narrows a probe run.
+// CONTROL-RECORD: afb6fc88 2026-12-16 total=45 red=38 scope=trial:bbb4c82964d0 how=QA44 (batch 17, B2), THE TREE BEFORE: f9a3dcaf's chess.jsx (one Play all button, the 15 Dec PASS steps, DSK/SPD/DSX in the queue, no window.__ctGallery) - red on the two Record buttons (none above the line), the queue it exposes (none), per-look and per-job coverage, the groups and RECORDING COMPLETE; green only on the 8 state cards and the walk below the line, which that tree already had
 const L=require('../lib');
 const ONLY=(process.env.CT_G377_ONLY||'').split(',').filter(Boolean);
 // the looks he owes and the group each is recorded in (B3's inventory, the orchestrator's q10 settlement)
