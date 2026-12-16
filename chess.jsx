@@ -13407,7 +13407,7 @@ function AppMain(){
            "organized conveniently for me to just be able to press click once ... one in landscape, one in portrait ... Don't land without it"):
            THE QUEUE IS TWO GROUPS. g:"up" plays from Record upright, g:"sw" from Record sideways; each card names the looks it serves (looks, the
            inventory's L/S ids, claude/agents/qa44/inventory.json) and the jobs (jobs). Flushed: the 15 Dec PASS steps (BRD-1/2, DRL-1/4, HOM-1/2,
-           LSN-4/6, LST-1/4/6, RVW-5, RVX-2..8), the desktop cards DSK and DSX and the speed card SPD (Desk items, not phone looks). A card marked
+           LSN-4/6, LST-1/4/6, RVW-5, RVX-2..8), the desktop cards DSK and DSX and the speed card SPD (Desk items, not phone looks). INP (a game in progress: RV37, RV15, RV2) and ONU (the online game: ON1, LY7) left at q11 (answer A, 16 Dec): looks the app cannot set up honestly, so they are Desk items too. A card marked
            stub is a place held for a look whose card is still to be built; gate 377 is red while any stub is left. A step with tap:"..." pauses
            the recording on its caption until he taps the screen (gallery runner _gPlay), then goes on. */
         const _stub=(id,g,looks,jobs,c)=>({id,g,looks,jobs,c,l:c,stub:true,r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setHomeScreen(true);},steps:[{at:1500,id:id+'-1',l:'TO BUILD: '+c},{at:4000,id:id+'-2',l:'End of card'}],h:5000});
@@ -13588,7 +13588,6 @@ function AppMain(){
     {at:72000,id:'RVE-4',l:'The line, once it has arrived'},
     {at:78000,id:'RVE-5',l:'End of card',fn:()=>setEngOn(false)},
    ], h:81000},
-  _stub("INP","up","L17","RV37,RV15,RV2","A game in progress: Review opens at its last move; the list shows its depth buttons; a new move adds only itself"),
   {id:"TLY",g:"up",looks:"L20",jobs:"RV28,RV19",c:"The Review list with tallied games: the first tallied row, and the marker on a reviewed game",l:"The Review list with tallied games: the first tallied row, and the marker on a reviewed game",
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');setReview(null);setTimeout(()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;},300);},
    steps:[
@@ -13597,7 +13596,6 @@ function AppMain(){
     {at:16000,id:'TLY-3',l:'A game where your opponent played a brilliant move: the !! marker beside the name',fn:()=>{if(!_scrollTo('[data-ct="opp-bril-mark"]',260))_scrollTo('[data-ct="game-row"]',175);}},
     {at:24000,id:'TLY-4',l:'End of card',fn:()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;}},
    ], h:27000},
-  _stub("ONU","up","L10","ON1,LY7","An online game upright: the board at 226 full width, Resign, Draw, Leave, Chat, Flip in one row; signed out, Online’s Back is the corner"),
   {id:"MNU",g:"up",looks:"L30,L27",jobs:"PL6,LS7,HM4,LY14",c:"The menu’s opening book row, the Openings list, Home’s pages and Play setup on one screen",l:"The menu’s opening book row, the Openings list, Home’s pages and Play setup on one screen",
    /* QA44 MNU (B3): four small looks on one card. PL6 - the menu's 'Opening book table' row (key ct_book_table); LS7 - the Openings list under Discover; HM4 - Home and Discover, the pages of the 11 Nov audit (the job names no screen: these two are the pages a phone check of it would open, marked ambiguous in the inventory); LY14 - Play setup whole on one screen with nothing scrolling. */
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(true);},

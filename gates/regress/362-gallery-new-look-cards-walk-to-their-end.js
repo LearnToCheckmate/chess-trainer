@@ -89,7 +89,7 @@ const OPCACHE=REVIEWED?JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixt
 /* RE-KEYED batch 17 QA44: the walk is the UPRIGHT group's Record button; its cards are 1 SCR .. 26 LNG (gate 15's pin). This gate walks two segments of it:
    BRD RVX HOM (from 7, three) by default, and BRX KEV LNG (from 23, three) under CT_362_NOLIST; RVX alone (from 8) under CT_362_REVIEWED. DSX is flushed (a Desk item),
    and the 15 Dec PASS steps (BRD-1/2, RVX-2..8, HOM-1/2) with it. ct_galtap caps BRX's tap waits. */
-const STORE={ct_pool:'3',ct_galtap:'4000',ct_walkfrom:NOLIST?'23':(REVIEWED?'8':'7'),ct_walkn:NOLIST?'3':'3',...(REVIEWED?{ct_walkn:'1',ct_evalcache:OPCACHE.ct_evalcache,ct_anapart:OPCACHE.ct_anapart}:{}),ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0',
+const STORE={ct_pool:'3',ct_galtap:'4000',ct_walkfrom:NOLIST?'21':(REVIEWED?'8':'7'),ct_walkn:NOLIST?'3':'3',...(REVIEWED?{ct_walkn:'1',ct_evalcache:OPCACHE.ct_evalcache,ct_anapart:OPCACHE.ct_anapart}:{}),ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0',
   ct_ccuser:'',ct_liuser:'',ct_accts:NOLIST?[]:['cc:alpha'],ct_acctgames:NOLIST?{}:{'cc:alpha':GAMES}};
 const CAP=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rec-cap"]');if(!e)return null;const d=e.querySelectorAll(':scope > div');
   const head=d.length>=2?(d[d.length-2].innerText||''):'';const body=d.length>=1?(d[d.length-1].innerText||''):'';return {head:head.replace(/\s+/g,' ').trim(),body:body.replace(/\s+/g,' ').trim()};});

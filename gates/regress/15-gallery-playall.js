@@ -222,9 +222,10 @@ const TOL=0.6, HOLD=250, WIN=900, STEP=50, TICK=60;
    baseline a Review board as before (RVW and LST end on the Opera review): 2 LSN, 3 DRL, 4 PLY, 5 RVW, 6 LST; DSK and SPD renumber. */
 /* RE-PINNED batch 17 QA44 (jobs/preview-gallery-two-record-buttons-and-a-card-for-every-look-he-owes-2026-12-15): the queue is two groups - the upright
    cards 1-26, then the sideways cards 27-31 - DSK, DSX and SPD flushed (Desk items), SDW split into SDU (upright) and SDW (sideways), the stub ids of the
-   looks still to build (each filled under its own id). Gate 377 owns the groups; this pin owns the order. */
-const PINNED_IDS='1 SCR|2 LSN|3 DRL|4 PLY|5 RVW|6 LST|7 PZS|8 BRD|9 RVX|10 HOM|11 SDU|12 ROW|13 PZW|14 PZL|15 DRX|16 RV6|17 RE1|18 RVF|19 RVE|20 INP|21 TLY|22 ONU|23 MNU|24 BRX|25 KEV|26 LNG|27 SDW|28 SPZ|29 SRV|30 SBD|31 SRW';   /* #555 B2 (job 54): + 10 BRD .. 16 LNG, the looks no card held */   /* #555 B2: + 9 PZS, the card that plays a puzzle solve in a sandbox (jobs/puzzles-icon-buttons-...-2026-11-18 part 4) */   /* #550 hold-landing (6): his iPad card, every screen the desktop and tablet rule touches */ //   /* #550 item (11): EXP, the plain-words engine reading, joined as card 3 (card 2 since a29) */
-const EXPECTED_N=31;   // QA44: 26 upright + 5 sideways   // QA39 (batch 17, B6): + SDW, the one card that turns the phone (gate 374)
+   looks still to build (each filled under its own id). Gate 377 owns the groups; this pin owns the order.
+   q11 (answer A, 16 Dec): the stubs INP and ONU left for the Desk (no in-app stand-in), so 24 upright cards then the sideways cards 25-29. */
+const PINNED_IDS='1 SCR|2 LSN|3 DRL|4 PLY|5 RVW|6 LST|7 PZS|8 BRD|9 RVX|10 HOM|11 SDU|12 ROW|13 PZW|14 PZL|15 DRX|16 RV6|17 RE1|18 RVF|19 RVE|20 TLY|21 MNU|22 BRX|23 KEV|24 LNG|25 SDW|26 SPZ|27 SRV|28 SBD|29 SRW';   /* #555 B2 (job 54): + 10 BRD .. 16 LNG, the looks no card held */   /* #555 B2: + 9 PZS, the card that plays a puzzle solve in a sandbox (jobs/puzzles-icon-buttons-...-2026-11-18 part 4) */   /* #550 hold-landing (6): his iPad card, every screen the desktop and tablet rule touches */ //   /* #550 item (11): EXP, the plain-words engine reading, joined as card 3 (card 2 since a29) */
+const EXPECTED_N=29;   // q11 (answer A): INP and ONU to the Desk, 24 upright + 5 sideways   // QA44: 26 upright + 5 sideways   // QA39 (batch 17, B6): + SDW, the one card that turns the phone (gate 374)
 //   // #555 B2 (job 54): + BRD RVX HOM BRX DSX KEV LNG
 /* #555 B2 (job 54), THE WALK SEGMENT: this gate walks cards 1-9 only (ct_walkn, read by chess.jsx _runAll). The seven cards #555 added
    (10 BRD .. 16 LNG) are walked by gate 996 at 375x761; one gate walking all sixteen would run past the 900 s gates.sh gives a gate (this

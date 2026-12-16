@@ -20,16 +20,20 @@
 //   SCR and PZS run on their own timers inside r() and have no step list, so 'each card ran through its last step' is EMPTY for those two:
 //   for them this gate shows only that they played in order and the group went on to RECORDING COMPLETE, not that they ran to their end.
 //  TC-R556qa44f the harness's fixed states are below the line, labelled '^N · <id> ·' as before.
+// DESK ALSO HOLDS, since q11 (answer A, the orchestrator 1:06am ET 16 Dec): looks L17 and L10 and jobs RV37, RV15, RV2, ON1 and LY7 -
+//   these five are looks the app cannot set up honestly; gate 176 proves RV37, RV15 and RV2 on every suite. RV37, RV15 and RV2 he looks at on a
+//   real game in progress of his own, ON1 at his two-device sitting (Desk 207), LY7 at his computer signed out (Desk 206). No in-app stand-in.
 // CT_G377_ONLY=static,up,sw narrows a probe run.
 // CONTROL-RECORD: afb6fc88 2026-12-16 total=45 red=38 scope=trial:bbb4c82964d0 how=QA44 (batch 17, B2), THE TREE BEFORE: f9a3dcaf's chess.jsx (one Play all button, the 15 Dec PASS steps, DSK/SPD/DSX in the queue, no window.__ctGallery) - red on the two Record buttons (none above the line), the queue it exposes (none), per-look and per-job coverage, the groups and RECORDING COMPLETE; green only on the 8 state cards and the walk below the line, which that tree already had
 const L=require('../lib');
 const ONLY=(process.env.CT_G377_ONLY||'').split(',').filter(Boolean);
 // the looks he owes and the group each is recorded in (B3's inventory, the orchestrator's q10 settlement)
-const OWED={up:['L01','L03','L05','L06','L07','L08','L09','L10','L11','L12','L13','L14','L15','L16','L17','L18','L19','L20','L21','L22','L23','L24','L25','L26','L27','L28','L29','L30','S03'],
+const OWED={up:['L01','L03','L05','L06','L07','L08','L09','L11','L12','L13','L14','L15','L16','L18','L19','L20','L21','L22','L23','L24','L25','L26','L27','L28','L29','L30','S03'],
             sw:['L04','S01','S02','S03']};
-const JOBS=['LS4','LS6','TS2','QA10','DR4','PZ7','PZ4','PZ6','PZ2','PZ8','PZ1','PZ5','LY13','LY11','LY19','LY6','LY7','PL8','PL4','HM7','RV4','RV5','RV14','RV25','RV36','RV39','RV32','RV7','RV9','RV37','RV15','RV2','RV26','RV35','RV30','RV24','RV27','RV28','RV19','BR2','BR3','BR6','BR9','RV12','RV22','RV18','RV29','LY8','LY14','HM3','PL6','LS7','HM4','LY2','LY10','RV40','LY12','LS9','PL7','TS1','ON1','LY20','DR3'];
+const JOBS=['LS4','LS6','TS2','QA10','DR4','PZ7','PZ4','PZ6','PZ2','PZ8','PZ1','PZ5','LY13','LY11','LY19','LY6','PL8','PL4','HM7','RV4','RV5','RV14','RV25','RV36','RV39','RV32','RV7','RV9','RV26','RV35','RV30','RV24','RV27','RV28','RV19','BR2','BR3','BR6','BR9','RV12','RV22','RV18','RV29','LY8','LY14','HM3','PL6','LS7','HM4','LY2','LY10','RV40','LY12','LS9','PL7','TS1','LY20','DR3'];
 const DONE=['BRD-1','BRD-2','DRL-1','DRL-4','HOM-1','HOM-2','LSN-4','LSN-6','LST-1','LST-4','LST-6','RVW-5','RVX-2','RVX-3','RVX-4','RVX-5','RVX-6','RVX-7','RVX-8'];
-const DESK=['RV8','SC1','SC2','AC4','AC5','LY4','ON3','PL5','ON2','RV21','QA23','RV31','HM9','RV10','RV33','LY15','LY17'];
+const DESK=['RV8','SC1','SC2','AC4','AC5','LY4','ON3','PL5','ON2','RV21','QA23','RV31','HM9','RV10','RV33','LY15','LY17',
+  'L17','L10','RV37','RV15','RV2','ON1','LY7'];
 const openGallery=async(b)=>{await b.home();const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:8000});await gb.click();await b.page.waitForTimeout(500);};
 L.run(async()=>{
   if(!ONLY.length||ONLY.includes('static')){
@@ -51,7 +55,7 @@ L.run(async()=>{
     L.say(wrong.length===0,'TC-R556qa44c no card sits in the wrong group: each card\'s looks are owed in its group ('+(wrong.map(x=>x.id+'['+x.g+':'+x.looks.join('/')+']').join(', ')||'none of '+gal.length)+')',wrong);
     const left=gal.flatMap(x=>x.steps.map(s=>s.id)).filter(id=>DONE.includes(id));
     L.say(left.length===0,'TC-R556qa44d flushed: no 15 Dec PASS step is left ('+(left.join(', ')||'none')+')',left);
-    const desk=gal.filter(x=>x.jobs.some(j=>DESK.includes(j)));
+    const desk=gal.filter(x=>x.jobs.some(j=>DESK.includes(j))||x.looks.some(l=>DESK.includes(l)));
     L.say(desk.length===0,'TC-R556qa44d no Desk-only or not-owed job has a card ('+(desk.map(x=>x.id).join(', ')||'none')+')',desk.map(x=>x.id));
     const stubs=gal.filter(x=>x.stub);
     L.say(stubs.length===0,'TC-R556qa44d no card is a stub still TO BUILD ('+(stubs.map(x=>x.id).join(', ')||'none')+')',stubs.map(x=>x.id));
