@@ -13582,7 +13582,15 @@ function AppMain(){
     {at:84000,id:'SDW-6',l:'Sideways, the menu: tap outside the sheet, it closes (was PLY-5)',fn:()=>{setMistakeMode(false);setHomeScreen(true);setMenuOpen(true);}},
     {at:92000,id:'SDW-7',l:'End of card',fn:()=>{setMenuOpen(false);}},
    ], h:95000},
-  _stub("SPZ","sw","L04","QA10","Sideways, puzzle 96: the hint cut at two lines ends in a more tap that opens all of it over the verdict box"),
+  {id:"SPZ",g:"sw",looks:"L04",jobs:"QA10",c:"Sideways, puzzle 96: the hint cut at two lines ends in a more tap that opens all of it over the verdict box",l:"Sideways, puzzle 96: the hint cut at two lines ends in a more tap that opens all of it over the verdict box",
+   /* QA44 SPZ (B3): QA10's look, Desk 197 B. Puzzle 96 (PZ[95], the Novice tier's longest hint) in the Puzzles browser, the Hint tapped through its own button, then the 'more' pill tapped IF the header is cut (the card drives it: _dom does nothing where there is no pill). MEASURED by gate 12 TC-PZ-04d: no hint of the 890 is cut at 761x375 or 844x390 - his phone turned is 761 wide - so on HIS phone this hint fits its two lines and no pill is drawn; the pill shows at 667x375 and 568x320 only. The captions say both, so the recording reads right either way. */
+   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');pzSandboxRef.current=null;pzEnterBrowse(95,0);},
+   steps:[
+    {at:1500,id:'SPZ-1',l:'Sideways, puzzle 96 of 111 - the Novice tier\'s longest hint is about to be asked for. Keep the phone sideways'},
+    {at:5000,id:'SPZ-2',bp:'b',l:'The hint header is up: it keeps two lines. Read it to the last word. If it ends in an ellipsis, a pill that says more sits at its right end',fn:()=>{_dom('[aria-label="Hint"]');}},
+    {at:11000,id:'SPZ-3',bp:'b',l:'If there is a more pill it is tapped now and the whole hint opens over the verdict box, nothing moves. With no pill the hint already fits - that is the answer at this size',fn:()=>{_dom('[data-ct="pz-hint-more"]');}},
+    {at:17000,id:'SPZ-4',l:'End of card',fn:()=>{_dom('[data-ct="pz-hint-full"]');setPuzMsg('');}},
+   ], h:19000},
   _stub("SRV","sw","S01","LY2,LY10,RV40","Sideways Review: the board full height, the eval graph in the right-hand space, the best-line cards"),
   _stub("SBD","sw","S02","LY12,LS9,PL7,TS1,ON1","Sideways boards full height: Puzzles, the drill, a lesson, Play, Tactics and an online game"),
   _stub("SRW","sw","S03","LY20","Sideways: every board screen’s row in the same order as upright, Flip in each"),
