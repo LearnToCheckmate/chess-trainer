@@ -13537,7 +13537,17 @@ function AppMain(){
   _stub("INP","up","L17","RV37,RV15,RV2","A game in progress: Review opens at its last move; the list shows its depth buttons; a new move adds only itself"),
   _stub("TLY","up","L20","RV28,RV19","The Review list with tallied games: the first tallied row, and the marker on a reviewed game"),
   _stub("ONU","up","L10","ON1,LY7","An online game upright: the board at 226 full width, Resign, Draw, Leave, Chat, Flip in one row; signed out, Online’s Back is the corner"),
-  _stub("MNU","up","L30,L27","PL6,LS7,HM4,LY14","The menu’s opening book row, the Openings list, Home’s pages and Play setup on one screen"),
+  {id:"MNU",g:"up",looks:"L30,L27",jobs:"PL6,LS7,HM4,LY14",c:"The menu’s opening book row, the Openings list, Home’s pages and Play setup on one screen",l:"The menu’s opening book row, the Openings list, Home’s pages and Play setup on one screen",
+   /* QA44 MNU (B3): four small looks on one card. PL6 - the menu's 'Opening book table' row (key ct_book_table); LS7 - the Openings list under Discover; HM4 - Home and Discover, the pages of the 11 Nov audit (the job names no screen: these two are the pages a phone check of it would open, marked ambiguous in the inventory); LY14 - Play setup whole on one screen with nothing scrolling. */
+   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(true);},
+   steps:[
+    {at:1500,id:'MNU-1',bp:'b',l:'The menu: find the Opening book table row and read what it says',fn:()=>{setMenuOpen(true);setMenuMore(true);setTimeout(()=>{const e=document.querySelector('[data-ct="newfeat-book-table"]');if(e&&e.scrollIntoView)e.scrollIntoView({block:'center'});},900);}},   /* the row sits under the foot line's More settings, in New features (a developer's menu - the gallery is one) */
+    {at:7500,id:'MNU-2',bp:'b',l:'The Openings list under Discover: look for how a long list is found its way around (search, filter, a place marker)',fn:()=>{setMenuMore(false);setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setMode('learn');setLearnGroup('openings');}},
+    {at:14500,id:'MNU-3',l:'Home: the page as a first screen - nothing cut, every tile whole',fn:()=>{setLearnGroup(null);setHomeScreen(true);}},
+    {at:20500,id:'MNU-4',l:'Discover: the second page of the audit - tiles whole, nothing running off the screen',fn:()=>{setHomeScreen(false);setOpenIdx(null);setMode('learn');setLearnGroup(null);}},
+    {at:26500,id:'MNU-5',bp:'b',l:'Play setup: the whole sheet on ONE screen, nothing scrolling, Start game in view',fn:()=>{setHomeScreen(false);setOpenIdx(null);setMode('play');setPlaySetup(true);}},
+    {at:33000,id:'MNU-6',l:'End of card',fn:()=>{setPlaySetup(false);}},
+   ], h:35000},
   {id:"BRX",g:"up",looks:"L22",jobs:"BR2,BR3,BR6,BR9",c:"Your brilliant moves: solve one yourself, then play on",l:"13 · BRX · Your brilliant moves: you solve one, see its line, then play on", n:"Use your own phone with your brilliant cards in it. Press play and screen-record. It opens Your brilliant moves; when the bar says so, play the brilliant move yourself. Then look for the Brilliant !! on its square, tap the circled Play to see the line played out, and then play on with a weak move: it is named with why, marked ??, and the curled arrow puts you back. This is the real drill, so your solve counts as any drill solve does. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setHomeScreen(false);setMode('puzzle');startBrilliant();},
    steps:[
