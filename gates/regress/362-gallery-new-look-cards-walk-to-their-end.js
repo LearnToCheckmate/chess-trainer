@@ -105,7 +105,7 @@ L.run(async()=>{
     const c=await CAP(b).catch(()=>null);
     if(c&&/RECORDING COMPLETE/i.test(c.body)){done=true;break;}
     if(c){if(firstHead===null&&/\u00b7\s1\/\d+\s\u00b7/.test(c.head))firstHead=c.head;
-      const m=/\u00b7\s([A-Z]{3}-\d+)\s\u00b7/.exec(' '+c.head+' ');const sid=m?m[1]:null;
+      const m=/\u00b7\s([A-Z][A-Z0-9]{2}-\d+)\s\u00b7/.exec(' '+c.head+' ');const sid=m?m[1]:null;
       if(sid&&(!seen.length||seen[seen.length-1].id!==sid))seen.push({id:sid,words:c.body,at:Date.now()-t0});
       const st=sid&&CARDS.flatMap(x=>x.steps).find(s=>s.id===sid);
       if(st&&st.chk){const v=await b.page.evaluate(st.chk).catch(()=>false);const r=res[sid]||(res[sid]={any:false,last:false,n:0});r.n++;if(v)r.any=true;r.last=!!v;}}

@@ -75,7 +75,7 @@ L.run(async()=>{
     await pab.first().click();const t0=Date.now();const seen=[];const res={};let done=false;
     while(Date.now()-t0<240000){const c=await CAP(b).catch(()=>null);
       if(c&&/RECORDING COMPLETE/i.test(c.body)){done=true;break;}
-      if(c){const m=/\u00b7\s([A-Z]{3}-\d+)\s\u00b7/.exec(' '+c.head+' ');const sid=m?m[1]:null;
+      if(c){const m=/\u00b7\s([A-Z][A-Z0-9]{2}-\d+)\s\u00b7/.exec(' '+c.head+' ');const sid=m?m[1]:null;
         if(sid&&(!seen.length||seen[seen.length-1].id!==sid))seen.push({id:sid,words:c.body,at:Date.now()-t0});
         const st=sid&&STEPS.find(s=>s.id===sid);
         if(st&&st.chk){const v=await b.page.evaluate(st.chk).catch(()=>false);const r=res[sid]||(res[sid]={any:false,n:0});r.n++;if(v)r.any=true;}}
