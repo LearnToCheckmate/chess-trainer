@@ -13504,7 +13504,15 @@ function AppMain(){
     {at:92000,id:'SDU-6',l:'End of card',fn:()=>{setMenuOpen(false);const w=window.__ctSdwGradeWas;window.__ctSdwGradeWas=null;if(w!=null)setRevGradeOpen(w===1);}},
    ], h:95000},
   _stub("ROW","up","S03,L12","LY20,PL4,HM7","Every board screen’s bottom row in one order, Flip in each: Play, Pass and Play, Puzzles, the drill, Review, a lesson, Tactics"),
-  _stub("PZW","up","L07","PZ8","Puzzles: two wrong moves in a row - the second wrong-move line reads whole, ending: Tap the eye to see the move"),
+  {id:"PZW",g:"up",looks:"L07",jobs:"PZ8",c:"Puzzles: two wrong moves in a row - the second wrong-move line reads whole, ending: Tap the eye to see the move",l:"Puzzles: two wrong moves in a row - the second wrong-move line reads whole, ending: Tap the eye to see the move",
+   /* QA44 PZW (B3): PZ8's look. The first training puzzle (Re8+ Rf8 Rxf8#, a back-rank mate in 2) gets the wrong move Kf1 twice through doMove, the path his finger takes (gate 259's own drive); the second wrong-move line is the long one ('Kf1 is not a check, and the mate needs one now. Tap the eye to see the move.'). It runs inside pzSandboxRef (as PZS did), so his streak and solved count are not touched. */
+   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');pzSandboxRef.current={id:PZ[0].id,until:Date.now()+60000,solves:0};pzEnterBrowse(0,0);},
+   steps:[
+    {at:1500,id:'PZW-1',l:'The first puzzle, White to move: mate in 2. Nothing has been played yet'},
+    {at:5000,id:'PZW-2',bp:'b',l:'A first wrong move (Kf1): its line shows under the top row, short, with the eye to tap',fn:()=>{const g=gameRef.current;const mv=g&&findMoveBySAN(g,'Kf1');if(mv)doMove(g,mv);}},
+    {at:11000,id:'PZW-3',bp:'b',l:'The same wrong move again: the second line is longer and must read WHOLE, ending: Tap the eye to see the move - nothing cut, nothing over the board',fn:()=>{const g=gameRef.current;const mv=g&&findMoveBySAN(g,'Kf1');if(mv)doMove(g,mv);}},
+    {at:19000,id:'PZW-4',l:'End of card',fn:()=>{pzSandboxRef.current=null;}},
+   ], h:21000},
   _stub("PZL","up","L08","PZ5","Puzzles with the Layout readout on: the board 375 wide, no empty band"),
   _stub("DRX","up","L05","DR3","The mistakes drill: a card whose second-best move is Excellent says so"),
   _stub("RV6","up","L14","RV36","Review: the best-three cards never show the same first move twice"),
