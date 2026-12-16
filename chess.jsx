@@ -13661,7 +13661,7 @@ function AppMain(){
     {at:68000,id:'SRV-4',l:'The three best-line cards (Qb3, Bc4, Nc3) are not shown sideways yet - that is the job RV40 - so what is there is the move line, the graph and the move strip',fn:()=>{setPly(14);}},
     {at:76000,id:'SRV-5',l:'End of card',fn:()=>{resetReview();setHomeScreen(true);}},
    ], h:79000},
-  {id:"SBD",g:"sw",looks:"S02",jobs:"LY12,LS9,PL7,TS1,ON1",c:"Sideways boards full height: Puzzles, the drill, a lesson, Play, Tactics and an online game",l:"Sideways boards full height: Puzzles, the drill, a lesson, Play, Tactics and an online game",
+  {id:"SBD",g:"sw",looks:"S02",jobs:"LY12,LS9,PL7,TS1",c:"Sideways boards full height: Puzzles, the drill, a lesson, Play and Tactics",l:"Sideways boards full height: Puzzles, the drill, a lesson, Play and Tactics",
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setLearnGroup(null);setMistakeMode(false);setLessonMore(false);setPlaySetup(false);setHomeScreen(false);setMode('puzzle');pzEnterBrowse(0,0);setPuzMsg('');},   /* QA44 (B1): each board screen sideways, the board's height read against the screen's. The ONLINE game (ON1) has no step: the online game here needs a live opponent and the app has no stand-in for one (only the gates' own stand-in cloud), so it stays Kunal's own look on a second device */
    steps:[
     {at:1500,id:'SBD-1',l:'Sideways, Puzzles: the board as tall as the screen allows, nothing under or over it'},
@@ -13671,7 +13671,7 @@ function AppMain(){
     {at:26000,id:'SBD-5',l:'Sideways, Play against the computer: the board as tall as the screen allows',fn:()=>{_cpugame();}},
     {at:32000,id:'SBD-6',l:'Sideways, Pass and Play, four moves in: the same board height',fn:()=>{_autogame(['e4','e5','Nf3','Nc6']);}},
     {at:38500,id:'SBD-7',l:'Sideways, Tactics: the board as tall as the screen allows',fn:()=>{setOpenIdx(null);setHomeScreen(false);setMode('learn');setLearnGroup('tactics');}},
-    {at:45000,id:'SBD-8',l:'End of card (the online game has no step here: it needs a live opponent, so look at it on your own phone)',fn:()=>{setLearnGroup(null);setHomeScreen(true);}},
+    {at:45000,id:'SBD-8',l:'End of card',fn:()=>{setLearnGroup(null);setHomeScreen(true);}},
    ], h:48000},
   {id:"SRW",g:"sw",looks:"S03",jobs:"LY20",c:"Sideways: every board screen’s row in the same order as upright, Flip in each",l:"Sideways: every board screen’s row in the same order as upright, Flip in each",
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setLearnGroup(null);setMistakeMode(false);setLessonMore(false);_cpugame();},   /* QA44 (B1): ROW's walk with the phone sideways - the same order, the same Flip taps; no online step (no stand-in game inside the app) */
