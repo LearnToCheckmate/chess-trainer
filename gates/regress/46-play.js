@@ -762,8 +762,11 @@ L.run(async()=>{
     const g=await L.gameOverArms('cpu-resigned-with-moves',Object.assign({ending:'resign',steps:1,read:reader(r)},stepper(r)));
     L.say(g.terminal.card===null&&g.terminal.slot==='Resigned · You lose'&&g.terminal.row===ROW_OVER.join(','),
       geo+': TC-PL-073(a) a resigned four-ply game, past the card\'s unmount: the slot states "Resigned · You lose" over the game-over row',g.terminal);
-    L.say(/^▼ Strength now ~\d+ Elo$/.test(g.back[0].slot||'')&&g.back[0].row===ROW_OVER.join(','),
-      geo+': TC-PL-073(b) one ply back the slot gives up the result (final-only) and shows the adaptive-strength note instead, over the same game-over row. Identical on the ply-keyed control: playEnd is true at every ply of a resignation, which is why the harness asks for a board ending as well',g.back[0]);
+    // RE-PINNED [batch 17, QA15 930fa2a2, his B8B-BACK-AFTER-GAME-OVER final-only: the lead's call, 15 Dec 2026]: the adaptive-strength note ('▼ Strength now ~N Elo') is the game's outcome restated, so it is final-only too. One ply back
+    // the slot shows neither the result nor the note: it names the opening if the position has one, and in this game (1.f3 ... resigned at four plies) it has none, so the EXACT value is the empty string. Positive and exact, not a negation:
+    // the ply really moved (the arm's DENOMINATOR lines above), the slot is the string '' (a missing hook reads null and fails it), and the row is still the game-over row.
+    L.say(g.back[0].slot===''&&g.back[0].row===ROW_OVER.join(','),
+      geo+': TC-PL-073(b) one ply back the slot gives up the result and the strength note alike - final-only, the strength note included (QA15, 930fa2a2): it reads exactly "" here (the opening name, none in this game), over the same game-over row. Identical on the ply-keyed control: playEnd is true at every ply of a resignation, which is why the harness asks for a board ending as well',g.back[0]);
     L.say(g.forward.slot==='Resigned · You lose'&&g.forward.card===null,
       geo+': TC-PL-073(c) Forward restores the result and the card stays dismissed',g.forward);
     L.say(r.errs.length===0,geo+': zero app errors across the resigned game\'s round trip',r.errs.slice(0,3));
