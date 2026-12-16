@@ -72,11 +72,11 @@ const NAMED=[
   ['play-resume',async b=>{await P.states['pp-m0'](b);await b.move('f2','f3');await b.move('e7','e5');await b.move('g2','g4');await b.tapCt('play-home').catch(()=>{});await b.settle(400);await b.tile('Play');await b.settle(800);await toWords(b,/^Resume your game in progress/);},/^Resume your game in progress/],
   ['lesson-demo-again',async b=>{await lessonSheet(b);await toWords(b,/^Watch the demo again$/);},/^Watch the demo again$/],
   ['lesson-video',async b=>{await demoSheet(b);await openVideo(b);await toWords(b,/^Watch in app$/);},/^Watch in app$/],   // the video box is in the DEMO phase's More sheet (measured: 0 in practice's, 6 in demo's)
-  ['gallery',async b=>{await b.home();await b.settle(500);await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="home-preview"]');if(e)e.scrollIntoView({block:'center'});});await b.settle(300);await b.tapCt('home-preview',900);},/^First: Record upright \(\d+ cards?, about \d+ min\)$/],
+  ['gallery',async b=>{await b.home();await b.settle(500);await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="home-preview"]');if(e)e.scrollIntoView({block:'center'});});await b.settle(300);await b.tapCt('home-preview',900);},/^First: Record upright \(\d+ card/],
   /* RE-KEYED [#556 landing, batch 17 QA44]: the gallery's one worded Play button became two, Record upright and Record sideways (his words of
      15 Dec, run-answers-2 v20), and QA44 first drew them with a text play sign, which his pick A of 23 Nov keeps for playing a line only - suite A
-     (556-all.log) found it here. Both are reached by their words, each in its own row. */
-  ['gallery-sw',async b=>{await b.home();await b.settle(500);await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="home-preview"]');if(e)e.scrollIntoView({block:'center'});});await b.settle(300);await b.tapCt('home-preview',900);},/^Then turn the phone sideways: Record sideways \(\d+ cards?, about \d+ min\)$/],
+     (556-all.log) found it here. Both are reached by their words, each in its own row; READ keeps a button's first 40 characters (text.slice(0,40)), so each pattern is a prefix that fits in 40. */
+  ['gallery-sw',async b=>{await b.home();await b.settle(500);await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="home-preview"]');if(e)e.scrollIntoView({block:'center'});});await b.settle(300);await b.tapCt('home-preview',900);},/^Then turn the phone sideways: Record/],
 ];
 // key -> [enter, meanings the state must show, geometries (default kunal761 and se), extra store]
 const STATES=[
