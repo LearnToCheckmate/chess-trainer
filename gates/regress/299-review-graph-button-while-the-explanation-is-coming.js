@@ -40,6 +40,7 @@
 // SELECTOR-OPENED: rev-why-graph reading=presence B6 batch 17: TC-R540a needs the graph button read through this hook in its row or box, 44 by 44 and hit-tested; the final !fin.btn read sits behind that presence
 // SELECTOR-OPENED: rev-why-graph-plot reading=presence B6 batch 17: TC-R540c counts hit-test points on a graph under this hook (or eval-graph); on absence the painted graph scores 0 and the line is red
 // CONTROL-RECORD: 279bbe90 2026-12-15 total=20 red=6 scope=trial:c982774f4358 how=QA17 (batch 17, B6), a fresh control on the gate as it stands (its records were partial or cited lines since changed): 279bbe90's chess.jsx with the pairs break gates/pairs/breaks/299-the-button-never-shows.diff applied - TC-R540a, c and e red at kunal761 and se; the real tree 20/0 (trial d837557114f2)
+// CONTROL-RECORD: 0b7517de 2026-12-16 total=20 red=2 scope=trial:4b17823ca136 how=LY20 (batch 17, B2), THE TREE BEFORE: 1d6f8458's chess.jsx (base.js, the run head the job started from; his q6 = Desk 202 A pick A not built) - TC-R540a (the graph button in the box's corner, never on the row, and the row seven) and TC-R540e (the row seven at gap 7 when the words are final) red at kunal761; se green (base's 320 already had the corner). Trial 20/0
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G299_GEOS||'kunal761,se').split(',').filter(Boolean);
 const PLY=19;
