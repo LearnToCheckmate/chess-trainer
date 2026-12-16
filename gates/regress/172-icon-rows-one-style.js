@@ -32,6 +32,7 @@
 // CONTROL-RECORD: e6aeb3ac 2026-12-01 total=47 red=24 scope=env:CT_G172_ONLY=review-row,play-over-sideways,puzzle-sideways how=#554 item 59 (his q1 pick A): the tree before (trial 8fd023944381) - the three new rows red for their own reasons: Review's Key move and Analyze with their words and 88px widths (TC-R237b, c), the sideways game over's four worded buttons with their own border and radius (TC-R237b, c, d), the sideways puzzle row's worded Hint/Show/Reset and Prev/Next (TC-R237a: no 'Previous puzzle' face of the shared style, b, c); the fix 47/0 (trial 726f3638ac67)
 // CONTROL-RECORD: 5eaba686 2026-12-09 total=105 red=4 scope=env:CT_G172_ONLY=puzzle-short,puzzle-short-top,puzzle-solved-short,puzzle-solved-short-top how=#555 B1 (Sonnet), THE TREE BEFORE (a4f2898a's chess.jsx, trial 7e48510b7978): TC-R555top red at 375x761 in both skins on puzzle-short-top and puzzle-solved-short-top (Previous and Next puzzle at top 606, under the board, not in the top row); the head (trial d6fa9f1d28d8) 105/0. The five-and-two split alone was green on the tree before, which is why TC-R555top exists
 // CONTROL-RECORD: 6a0b9ce6 2026-12-09 total=25 red=10 scope=trial:64cd1168f1af how=#555 B2, lesson-count re-keyed (read with the More sheet open under 700 tall), CT_G172_ONLY=lesson-count: the tree before it (7aea262e's chess.jsx, the row under the top row at se, so the sheet holds none) - TC-R237a..e red at 320x568 in both skins, 15/10; the fix (trial 6542cbe49cf1) 25/0
+// CONTROL-RECORD: 0b7517de 2026-12-16 total=101 red=82 scope=trial:4b17823ca136 how=LY20 (batch 17, B2), THE TREE BEFORE: 1d6f8458's chess.jsx (base.js, the run head the job started from; his q6 = Desk 202 A pick A not built) - (run by seat B4) CT_G172_ONLY=puzzle-short,puzzle-solved-short,puzzle-sideways,drill,tactics: TC-R237a PRECONDITION red ('MISSING Flip') at 375x761 and 320x568 in both skins - the DISCRIMINATING line; TC-R237b..e cascade red from it with empty data. puzzle-sideways is kunal761-only by the gate's onlyGeo. Trial (full gate) 523/0
 // SELECTOR-OPENED: lesson-icon-row control=13410212 B6 batch 17: the row scope: the recorded control on the tree without these hooks (no lesson-icon-row, lesson-top or lesson-count-row) went red on every re-keyed lesson row
 // SELECTOR-OPENED: lesson-top control=13410212 B6 batch 17: the row scope: the same recorded control, every re-keyed lesson row red without the hook
 // SELECTOR-OPENED: lesson-count-row control=13410212 B6 batch 17: the row scope: the same recorded control, every re-keyed lesson row red without the hook
@@ -52,6 +53,7 @@ const drill=async(b)=>{await b.tile('Review');await b.settle(700);await b.tapTex
 const strategy=async(b)=>{await D.states.tactics(b);await b.tapText(/^Strategy$/,{wait:700});};
 const answered=async(b)=>{await D.states.tactics(b);await b.tapText(/^(Show answer)$/,{wait:900});};
 // key -> [state, members, {step:[names], nav:[names], start:[names]}, extra store]. A member is a list of accepted names (alternatives).
+// RE-KEYED batch 17 LY20 (his q6 = Desk 202 A, pick A): the puzzle rows, the drill's and Tactics' gain Flip (the app's flip icon), one size with the row
 const ROWS=[
   ['play-live',b=>P.states['cpu-4ply'](b),[['Moves'],['Back'],['Forward'],['Hint'],['Flip'],['More']],{step:['Back','Forward']}],
   ['play-over',b=>P.states['cpu-resigned'](b),[['Moves'],['Back'],['Forward'],['Review'],['Rematch'],['More']],{step:['Back','Forward']}],
@@ -61,20 +63,20 @@ const ROWS=[
      pinned all seven as one row at kunal761; the triangles left the count row, which is now drawn only sideways.) */
   /* on a short phone (se, under 700 tall; the lead's ruling of 1 Dec) the two puzzle triangles are in the TOP row at 44x44, so the step row
      and the top pair are two rows here, each one size */
-  ['puzzle-short',b=>Z.states['train-step1'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Next move']],{step:['Previous move','Next move']},null,null],
+  ['puzzle-short',b=>Z.states['train-step1'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Flip'],['Next move']],{step:['Previous move','Next move']},null,null],
   ['puzzle-short-top',b=>Z.states['train-step1'](b),[['Previous puzzle'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,null],
-  ['puzzle-solved-short',b=>Z.states['train-solved'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Next move']],{step:['Previous move','Next move']},null,null],
+  ['puzzle-solved-short',b=>Z.states['train-solved'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Flip'],['Next move']],{step:['Previous move','Next move']},null,null],
   ['puzzle-solved-short-top',b=>Z.states['train-solved'](b),[['Previous puzzle'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,null],
   // RE-KEYED [#555 B3; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b), his q17 with his q13 A]:
   // upright, the drill's Previous and Next card are in the TOP ROW either side of the count (as Puzzles' and Lessons' are), so the drill is two
   // rows here as puzzle-short is, each one size: the helpers under the board, and the two triangles in pz-toprow. Was one row of five.
-  ['drill',drill,[['Hint'],['Show move'],['Reset']],{},DSTORE,null,'[data-ct="drill-row"]'],
+  ['drill',drill,[['Hint'],['Show move'],['Reset'],['Flip']],{},DSTORE,null,'[data-ct="drill-row"]'],
   ['drill-top',drill,[['Previous card'],['Next card']],{nav:['Previous card','Next card']},DSTORE,null,'[data-ct="pz-toprow"]'],
   // RE-KEYED [#555 B2; the lessons job part (b), his q4: Desk 152 A, 153 Yes]: upright, Tactics' Previous and Next motif and Strategy's Previous and
   // Next idea are the TOP ROW either side of 'Motif N of 13' / 'Idea N of 18' (as the drill's are), so they are read in tactics-bar, a pair of one
   // size there (-top rows: TC-R555top holds them in the top row); under the board Tactics keeps Hint and Show answer, and an answered motif's row
   // holds nothing (Next motif was its only member: it is in the top row now, live before and after the answer).
-  ['tactics',b=>D.states.tactics(b),[['Hint'],['Show answer']],{}],
+  ['tactics',b=>D.states.tactics(b),[['Hint'],['Show answer'],['Flip']],{}],
   ['tactics-top',b=>D.states.tactics(b),[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif']},null,null,'[data-ct="tactics-bar"]'],
   ['tactics-answered-top',answered,[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif']},null,null,'[data-ct="tactics-bar"]'],
   ['strategy-top',strategy,[['Previous idea'],['Next idea']],{nav:['Previous idea','Next idea']},null,null,'[data-ct="tactics-bar"]'],
@@ -99,7 +101,7 @@ const ROWS=[
   ['lesson-count',async b=>{await D.states['demo-m4'](b);if(await b.page.evaluate(()=>innerHeight<700)){await b.page.locator('button[aria-label="More for this lesson"]').click();await b.settle(600);}},[['Previous lesson*'],['Next lesson*']],{nav:['Previous lesson*','Next lesson*']},null,null,'[data-ct="lesson-count-row"]'],
   ['review-row',b=>RV.states['moves-ply10'](b),[['Previous move'],['Next key moment*','No key moments*'],['Analyze this position'],['Next move']],{step:['Previous move','Next move']}],
   ['play-over-sideways',async b=>{await P.states['cpu-resigned'](b);await SIDE(b);},[['Review'],['Rematch'],['New game'],['More']],{},null,'kunal761'],
-  ['puzzle-sideways',async b=>{await Z.states['train-step1'](b);await SIDE(b);},[['Previous move'],['Hint'],['Show move'],['Reset'],['Next move'],['Previous puzzle'],['Next puzzle']],{step:['Previous move','Next move'],nav:['Previous puzzle','Next puzzle']},null,'kunal761'],
+  ['puzzle-sideways',async b=>{await Z.states['train-step1'](b);await SIDE(b);},[['Previous move'],['Hint'],['Show move'],['Reset'],['Flip'],['Next move'],['Previous puzzle'],['Next puzzle']],{step:['Previous move','Next move'],nav:['Previous puzzle','Next puzzle']},null,'kunal761'],
   ['menu-share',b=>M.states['menu-discover'](b),[['Share Chess Trainer','Share','Share Chess Trainer'],['Send feedback','Feedback']],{}],
 ];
 const SKINS=[['classic',{}],['medieval',{ct_skin:'2'},true]];

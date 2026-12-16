@@ -195,8 +195,9 @@ const overhangLive=(b)=>b.page.evaluate(()=>{
 const CPU={se:{bw:320,bx:0,by:129,barW:320,barH:53},kunal730:{bw:375,bx:0,by:226,barW:375,barH:46},'390':{bw:390,bx:0,by:226,barW:390,barH:46}};
 // #550 short upright (BSA-P-27, q42): at 320x568 Pass & Play folds 'vs Human' into the top row and trims its gaps, so the board is the full 320 at x=0, y=82.8 (measured on the round-7 bundle c5269256d63e)
 const PP ={se:{bw:320,bx:0,by:150,barW:320,barH:33},kunal730:{bw:375,bx:0,by:221.5,barW:375,barH:58.7},'390':{bw:390,bx:0,by:226,barW:390,barH:74}};
-const ROW_LIVE=['Moves','Back','Forward','Hint','Flip','More'];
-const ROW_OVER=['Moves','Back','Forward','Review','Rematch','More'];
+// RE-KEYED batch 17 LY20 (pick A): Back is the row's first [0], Forward its last [5], Review the third [2] (was [1], [2], [3])
+const ROW_LIVE=['Back','Moves','Hint','More','Flip','Forward']; // RE-KEYED batch 17 LY20 (his q6 = Desk 202 A, pick A): back arrows left, the screen's own buttons, Flip, forward arrows right
+const ROW_OVER=['Back','Moves','Review','Rematch','More','Forward'];
 
 L.run(async()=>{
 
@@ -209,7 +210,7 @@ L.run(async()=>{
     // --- TC-PL-005/006: at move 0 there is nothing to step through.
     const r0=await rowBtns(b);
     L.say(r0.length===6&&r0.map(x=>x.t).join(',')===ROW_LIVE.join(','),geo+': at move 0 the control row is exactly '+ROW_LIVE.join(' · '),r0.map(x=>x.t).join(','));
-    L.say(r0[1]&&r0[1].dis===true&&r0[2]&&r0[2].dis===true,geo+': at move 0 Back AND Forward are disabled - there is no position behind and none ahead',{back:r0[1]&&r0[1].dis,forward:r0[2]&&r0[2].dis});
+    L.say(r0[0]&&r0[0].dis===true&&r0[5]&&r0[5].dis===true,geo+': at move 0 Back AND Forward are disabled - there is no position behind and none ahead',{back:r0[0]&&r0[0].dis,forward:r0[5]&&r0[5].dis});
     L.say((await plyCount(b))===0,geo+': the MOVES panel holds no plies at move 0 (the empty-state line is not a ply)',await plyCount(b));
 
     await P.states['cpu-4ply'](b);
@@ -286,7 +287,7 @@ L.run(async()=>{
     L.note(geo+': narrowest control button is '+Math.min(...r4.map(x=>x.w))+' wide x 44 tall (K-PL-1 ANSWERED - decisions/k5k7-tap-size-44, \'No - 44 binds only where a story says so\', so 44 is not a floor here)');
 
     // --- TC-PL-007: Back is live after moves, Forward is dead at the head.
-    L.say(r4[1].dis===false&&r4[2].dis===true,geo+': after four plies Back is live and Forward is dead - the board is at the head of the game',{back:r4[1].dis,forward:r4[2].dis});
+    L.say(r4[0].dis===false&&r4[5].dis===true,geo+': after four plies Back is live and Forward is dead - the board is at the head of the game',{back:r4[0].dis,forward:r4[5].dis});
 
     // --- TC-PL-009 (US-PL-04): the #373 rule. Moves toggles the CONTENT, never the row: the panel is always
     // laid out and only its visibility changes, so the fit loop never hands its ~64px to the board. Before
@@ -309,7 +310,7 @@ L.run(async()=>{
     await P.tapBtn(b,/^Back$/,600);
     const backP=await plyCount(b),rb=await rowBtns(b),gb=await b.metrics();
     L.say(backP===liveP-1,geo+': Back steps the painted position back exactly one ply ('+liveP+' -> '+backP+')',{live:liveP,back:backP});
-    L.say(rb[2].dis===false,geo+': Forward comes alive as soon as the board is behind the head',{forward:rb[2].dis});
+    L.say(rb[5].dis===false,geo+': Forward comes alive as soon as the board is behind the head',{forward:rb[5].dis});
     L.say(near(gb.board&&gb.board.w,W.bw)&&near(gb.board&&gb.board.top,W.by),geo+': the board does not move when a past ply is previewed',{measured:gb.board,want:W});
 
     // --- TC-PL-012 (US-PL-06): a board tap while previewing returns to LIVE and plays NO move. onPtrDown
@@ -319,7 +320,7 @@ L.run(async()=>{
     await b.tapSq('d2');await b.settle(500);
     const afterTap=await plyCount(b),rt=await rowBtns(b);
     L.say(afterTap===liveP,geo+': one board tap while previewing returns to the live position and plays NO move ('+backP+' -> '+afterTap+', the game still has '+liveP+' plies)',{back:backP,afterTap,live:liveP});
-    L.say(rt[2].dis===true,geo+': and Forward is dead again, because the board is back at the head',{forward:rt[2].dis});
+    L.say(rt[5].dis===true,geo+': and Forward is dead again, because the board is back at the head',{forward:rt[5].dis});
     L.say(b.errs.length===0,geo+': zero app errors across the live screen',b.errs.slice(0,3));
     await b.shot('play-'+geo+'-live');
     await b.close();
@@ -475,7 +476,7 @@ L.run(async()=>{
     L.say(rE.every(x=>near(x.h,44)),geo+': and every one of them is still 44 tall, so the row below the board did not change height',rE.map(x=>x.t+':'+x.h).join(' '));
     L.say(rE.every(x=>x.bottom<=b.geo.h+0.5),geo+': the whole game-over row is inside the viewport before any tap',{bottom:rE[0]&&rE[0].bottom,vh:b.geo.h});
     // --- TC-PL-024: Review is live once there are moves to review.
-    L.say(rE[3].t==='Review'&&rE[3].dis===false,geo+': Review is live on a finished four-ply game',{review:rE[3]});
+    L.say(rE[2].t==='Review'&&rE[2].dis===false,geo+': Review is live on a finished four-ply game',{review:rE[2]});
 
     // --- TC-PL-025: the sheet at game over. Resign has gone; the rows that remain all fit ON SCREEN.
     // The container fitting is not the test - the Review lane's ⋯ sheet ends exactly at the viewport bottom
@@ -795,8 +796,8 @@ L.run(async()=>{
     L.say(card==='Resigned You lose','the second tap resigns and the card says so',{card});
     L.say(rowOver.map(x=>x.t).join(',')===ROW_OVER.join(','),'a resigned game gets the same game-over row as a mated one',rowOver.map(x=>x.t).join(','));
     // THE EMPTY STATE: a game with nothing in it cannot be reviewed.
-    L.say(rowOver[3].t==='Review'&&rowOver[3].dis===true,'resigning at move 0 leaves Review DISABLED - there is no game to review',{review:rowOver[3]});
-    L.say(rowOver[1].dis===true&&rowOver[2].dis===true,'and Back and Forward are dead too, because no ply was ever played',{back:rowOver[1].dis,forward:rowOver[2].dis});
+    L.say(rowOver[2].t==='Review'&&rowOver[2].dis===true,'resigning at move 0 leaves Review DISABLED - there is no game to review',{review:rowOver[2]});
+    L.say(rowOver[0].dis===true&&rowOver[5].dis===true,'and Back and Forward are dead too, because no ply was ever played',{back:rowOver[0].dis,forward:rowOver[5].dis});
     L.say(near(m.board.w,W.bw)&&near(m.board.top,W.by),'the board is still the pinned '+W.bw+' after a resignation at move 0',{measured:m.board,want:W});
     L.say(m.over.over<=0,'nothing scrolls after a resignation',m.over);
     await b.shot('play-resign-m0');
@@ -927,9 +928,9 @@ L.run(async()=>{
       'and it is a real game-over row, the same one a mate gives: '+ROW_OVER.join(' · ')+' (read at the head as restored by the Forward tap below, which is the same state)',row0.map(x=>x.t).join(','));
     // --- TC-PL-029: the discriminator. Review is LIVE here and DEAD in the move-0 ending asserted above, so
     // that block's empty-state assertion is falsifiable rather than merely true. One field, two endings.
-    L.say(row0[3].t==='Review'&&row0[3].dis===false,
-      'Review is LIVE on a resigned game that HAS moves - the mirror of "resigning at move 0 leaves Review DISABLED" twenty lines above, and what makes that assertion mean something',{review:row0[3]});
-    L.say(row0[1].dis===false&&row0[2].dis===true,
+    L.say(row0[2].t==='Review'&&row0[2].dis===false,
+      'Review is LIVE on a resigned game that HAS moves - the mirror of "resigning at move 0 leaves Review DISABLED" twenty lines above, and what makes that assertion mean something',{review:row0[2]});
+    L.say(row0[0].dis===false&&row0[5].dis===true,
       'Back is live and Forward is dead at the live head of a resigned game - the head is a head, not a preview',{back:row0[1].dis,forward:row0[2].dis});
 
     // [FIX 1] THE CLOCK LINE. Its own assertion, not a conjunct, so a slow container reddens HERE and the
@@ -942,7 +943,7 @@ L.run(async()=>{
       {card:cardB,plies:pliesB,msSinceGameOver:sinceB});
     L.say(kidsB===kids0-1,
       'and the board grid loses exactly one child with it ('+kids0+' -> '+kidsB+') - a CONSISTENCY check and not an independent witness: TC-PL-027 above establishes that the extra child IS the card, so these two readings share a subtree. What it catches is a card detached from the grid, or a grid losing a child for another reason',{withCard:kids0,back:kidsB});
-    L.say(rowB[2].dis===false,'Forward comes alive the moment there is something ahead of the previewed ply',{forward:rowB[2].dis});
+    L.say(rowB[5].dis===false,'Forward comes alive the moment there is something ahead of the previewed ply',{forward:rowB[5].dis});
 
     // [FIX 5] the precondition, as its own PASS line, before the Forward verdict is believed.
     L.say(backHappened,
@@ -1043,4 +1044,5 @@ L.run(async()=>{
 // CONTROL-RECORD: 5e770a56 2026-12-01 total=240 red=1 scope=trial:078b2994da9c how=#554 seat B4 item 41 (jobs/no-gate-mates-a-game-and-then-steps-the-ply-2026-09-30), the fresh checker the #550 outcome left: chess.jsx at 5e770a56 with the play status slot's `_done=_gameOver` put back to the ply-keyed pre-#473 `(isOver||playEnd)` - TC-PL-072(c) red at kunal761 (the slot reads 'Check!' two plies back from the mate), every other line green; the same gate on the head bundle f36f19feb304 is 240/0. A first run of this control (2026-12-01 6:0x pm ET, under load) also showed four hint reds (TC-PL-055, 'Hint paints exactly TWO squares'); they did not repeat on the second run or on the head, so they are not counted. Gate 16 on the same control stays 214/0, so 46 is the suite's one discriminating gate for this keying (TC-PL-074).
 // CONTROL-RECORD: 9cad3b19 2026-12-03 total=240 red=4 scope=trial:9e0a41d1c470 how=#554 seat B4 TC-PL-055 hint wait: the hint never set (setPlayHintMv dropped from the hint handler) - the two hint reads wait out their 10s ceiling and go red ('exactly TWO squares' painted 0, TC-PL-055 PRECONDITION h0 0, and its two dependent lines); 240/0 twice on the fix
 // CONTROL-RECORD: 8ce0ec22 2026-12-10 total=240 red=15 scope=trial:8b1f12f45c3e how=#555 B2, the one board height's re-pin (3cc292bc: CPU and PP pins at 226, bars 46), THE TREE BEFORE (a33b4ddf's chess.jsx) - the vs-Computer board at 132.7 (kunal730) and 150 (390) against the pinned 226 and their bars 56.7/74 against 46, the board-does-not-move lines there, and Pass & Play's game-over and round-trip pins (se 82.8 against 150, kunal730 112.7 against 221.5) red: 15 lines; the head 240/0 (last seat)
+// CONTROL-RECORD: 0b7517de 2026-12-16 total=240 red=36 scope=trial:4b17823ca136 how=LY20 (batch 17, B2), THE TREE BEFORE: 1d6f8458's chess.jsx (base.js, the run head the job started from; his q6 = Desk 202 A pick A not built) - run on the merged gate text (B3's TC-PL-073(b) re-pin at f06c2918 included): the row-order lines (ROW_LIVE / ROW_OVER and the Back/Forward/Review positions) red at se, kunal730, kunal761 and 390; TC-PL-073(a)/(b) red on base for the ROW clause only (base's row Moves,Back,Forward,...; the slot reads '' as B3's re-pin wants). Trial ce65786b6336 240/0
 // SELECTOR-OPENED: chrome-app reading=presence round 2: an opacity read off a missing hook is null and fails both ===1 and ===0

@@ -17,7 +17,7 @@
 // about 1.3 s: a driver round trip per tap could miss it on a busy machine. "Still coming" is read from the TEXT (the reason grows to its final
 // words), not only from the app's own data-pending mark, so a build that never marks it is red rather than vacuous.
 //  TC-R540 PRECONDITION the jump reached ply 19 and its explanation was still coming (the reason later grew to its final text).
-//  TC-R540a while it is coming the graph button is there - on the bottom row where seven fit at 44 (364 wide and up; his q12 said 360, and at
+//  TC-R540a [re-keyed batch 17 LY20: the graph button is in the box's corner at every width, the row holds Flip at 360 and up] while it is coming the graph button is there - on the bottom row where seven fit at 44 (364 wide and up; his q12 said 360, and at
 //           360 seven would be 43.4), as one of SEVEN buttons, each at least 44 wide (44 tall, or card 74's thin 32 where the row is thin),
 //           on screen, not overlapping, 6 apart; under 364 in the explanation box's corner with its 44 tap ending above the bottom row - and its
 //           centre takes the tap (hit test).
@@ -40,6 +40,7 @@
 // SELECTOR-OPENED: rev-why-graph reading=presence B6 batch 17: TC-R540a needs the graph button read through this hook in its row or box, 44 by 44 and hit-tested; the final !fin.btn read sits behind that presence
 // SELECTOR-OPENED: rev-why-graph-plot reading=presence B6 batch 17: TC-R540c counts hit-test points on a graph under this hook (or eval-graph); on absence the painted graph scores 0 and the line is red
 // CONTROL-RECORD: 279bbe90 2026-12-15 total=20 red=6 scope=trial:c982774f4358 how=QA17 (batch 17, B6), a fresh control on the gate as it stands (its records were partial or cited lines since changed): 279bbe90's chess.jsx with the pairs break gates/pairs/breaks/299-the-button-never-shows.diff applied - TC-R540a, c and e red at kunal761 and se; the real tree 20/0 (trial d837557114f2)
+// CONTROL-RECORD: 0b7517de 2026-12-16 total=20 red=2 scope=trial:4b17823ca136 how=LY20 (batch 17, B2), THE TREE BEFORE: 1d6f8458's chess.jsx (base.js, the run head the job started from; his q6 = Desk 202 A pick A not built) - TC-R540a (the graph button in the box's corner, never on the row, and the row seven) and TC-R540e (the row seven at gap 7 when the words are final) red at kunal761; se green (base's 320 already had the corner). Trial 20/0
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G299_GEOS||'kunal761,se').split(',').filter(Boolean);
 const PLY=19;
@@ -99,19 +100,20 @@ L.run(async()=>{
     const {s0,s1,s2,s3,fin}=r;const wide=s0.vw>=364;   /* seven fit the bottom row at 44 with 6 between from 364 (45.6 at 375, 43.4 at 360) */
     const thin=s0.row.length>0&&s0.row.every(x=>Math.abs(x.h-32)<0.6);   /* card 74's thin row (REV_THIN_BTN): 32 tall by design where the rows give way, as gate 291 reads it */
     L.say(s1.pend&&s2.pend,tag+'TC-R540 PRECONDITION both taps landed while the explanation was still coming (else c and d prove nothing)',{s1:s1.pend,s2:s2.pend});
-    if(wide){const bs=s0.row;let over=0;for(let i=1;i<bs.length;i++)if(bs[i].l<bs[i-1].r-0.5)over++;
-      L.say(!!s0.btn&&s0.btnInRow&&bs.length===7&&bs.every(x=>x.w>=44-0.05&&(thin||x.h>=44-0.05)&&x.l>=-0.5&&x.r<=s0.vw+0.5)&&over===0&&Math.abs(s0.gap-6)<0.01&&s0.hit,
-        tag+'TC-R540a the graph button is on the bottom row: seven buttons, each 44 or more, on screen, apart, 6 between, and it takes the tap ('+bs.map(x=>x.lab.split(' ')[0]+' '+x.w).join(', ')+'; gap '+s0.gap+')',{row:bs,gap:s0.gap,hit:s0.hit});}
-    else L.say(!!s0.btn&&!s0.btnInRow&&s0.btnInWhy&&s0.btn.w>=44-0.05&&s0.btn.h>=44-0.05&&s0.btn.r<=s0.vw+0.5&&s0.hit&&!!s0.rowR&&s0.btn.b<=s0.rowR.t+0.5&&s0.row.length===6,
-        tag+'TC-R540a under 364 the graph button sits in the explanation box\'s corner, 44 or more, on screen, takes the tap, its tap area ends above the bottom row, and the row stays six',{btn:s0.btn,why:s0.why,rowTop:s0.rowR&&s0.rowR.t,hit:s0.hit,row:s0.row.length});
+    /* batch 17 LY20 (his q6 = Desk 202 A, pick A on question 201): the bottom row holds FLIP at 360 and up (seven: Flip between Analyze and the
+       forward arrows) and six under 360, and the graph button is NEVER on it - at every width it sits in the explanation box's corner. Before
+       LY20 it was the row's seventh at 364 and up. */
+    const rowN=s0.vw>=360?7:6;void wide;
+    L.say(!!s0.btn&&!s0.btnInRow&&s0.btnInWhy&&s0.btn.w>=44-0.05&&s0.btn.h>=44-0.05&&s0.btn.r<=s0.vw+0.5&&s0.hit&&!!s0.rowR&&s0.btn.b<=s0.rowR.t+0.5&&s0.row.length===rowN,
+      tag+'TC-R540a the graph button sits in the explanation box\'s corner (never on the bottom row, LY20), 44 or more, on screen, takes the tap, its tap area ends above the bottom row, and the row stays '+rowN+' ('+s0.row.length+')',{btn:s0.btn,why:s0.why,rowTop:s0.rowR&&s0.rowR.t,hit:s0.hit,row:s0.row.length});
     L.say(s0.vis==='visible'&&s0.pts===6&&s0.pW===6&&s0.pG===0,tag+'TC-R540b the default is the words: all six points across the reason box hit the painted words and none a graph ('+s0.pW+' words, '+s0.pG+' graph of '+s0.pts+')',{vis:s0.vis,pW:s0.pW,pG:s0.pG,tx:s0.tx});
     if(s0.sheet&&s0.bandHit)L.say(s0.bandHit!=='eval-graph',tag+'TC-R540b and the band graph under the grade sheet is not what shows: its centre hit-tests to '+s0.bandHit+', not to the graph',{bandHit:s0.bandHit});
     else L.note(tag+'TC-R540b band-graph check NOT CHECKED here: '+(s0.sheet?'no band graph is drawn (no room)':'no grade sheet on this screen'));
     const still=(a)=>a.ply===PLY&&a.board&&s0.board&&Math.abs(a.board.t-s0.board.t)<=0.6&&Math.abs(a.board.w-s0.board.w)<=0.6;
     L.say(s1.vis==='hidden'&&s1.pts===6&&s1.pG>=5&&s1.pW===0&&still(s1),tag+'TC-R540c one tap PAINTS the graph in the reason\'s box: at least five of six points hit a graph, none the words, and the review does not jump ('+s1.pG+' graph, '+s1.pW+' words of '+s1.pts+')',{vis:s1.vis,pG:s1.pG,pW:s1.pW,tx:s1.tx,ply:s1.ply,board:s1.board});
     L.say(s2.vis==='visible'&&s2.pts===6&&s2.pW===6&&s2.pG===0&&still(s2),tag+'TC-R540d another tap paints the words again and no graph in the box, the same ply ('+s2.pW+' words, '+s2.pG+' graph of '+s2.pts+')',{vis:s2.vis,pW:s2.pW,pG:s2.pG,ply:s2.ply});
-    L.say(s3.vis==='hidden'&&!fin.btn&&fin.vis==='visible'&&!fin.pend&&fin.row.length===6&&Math.abs(fin.gap-(s0.vw>=360?8:6))<0.01&&fin.txt.length>s0.txt.length,
-      tag+'TC-R540e once the explanation is final the button is gone, the row is six again at its own gap ('+fin.gap+'), and the final words are painted (left on before: '+s3.vis+')',{fin:{btn:fin.btn,vis:fin.vis,row:fin.row.length,gap:fin.gap,txt:fin.txt}});
+    L.say(s3.vis==='hidden'&&!fin.btn&&fin.vis==='visible'&&!fin.pend&&fin.row.length===(s0.vw>=360?7:6)&&Math.abs(fin.gap-(s0.vw>=360?7:6))<0.01&&fin.txt.length>s0.txt.length,
+      tag+'TC-R540e once the explanation is final the button is gone, the row is '+(s0.vw>=360?'seven':'six')+' at its own gap ('+fin.gap+'), and the final words are painted (left on before: '+s3.vis+')',{fin:{btn:fin.btn,vis:fin.vis,row:fin.row.length,gap:fin.gap,txt:fin.txt}});
     L.say(b.errs.length===0,tag+'TC-R540f zero app errors',b.errs.slice(0,3));await b.close();
   }
 },'299-review-graph-button-while-the-explanation-is-coming');

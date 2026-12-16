@@ -20,6 +20,7 @@
 // CONTROL-RECORD: bdcb9ea7 2026-12-01 total=4 red=1 scope=trial:d00b4d7ce60a how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/short-upright-boards-sized-to-height-2026-11-12--play-best-button-small-phone.json): break no-best-button, the Best button is never shown - batch 13 as built (option 4), the BEST row reachable only through Moves - situation se of: se 1 FAIL; real se 7/7, kunal761-absent 1/1
 // CONTROL-RECORD: bdcb9ea7 2026-12-01 total=8 red=1 scope=trial:3cd66dd50ca1 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/short-upright-boards-sized-to-height-2026-11-12--play-best-button-small-phone.json): break best-opens-nothing, the button is drawn but its tap does nothing, so the BEST row never shows - situation se of: se 1 FAIL; real se 7/7, kunal761-absent 1/1
 // CONTROL-RECORD: bdcb9ea7 2026-12-01 total=8 red=1 scope=trial:4dbd3874cc03 how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/short-upright-boards-sized-to-height-2026-11-12--play-best-button-small-phone.json): break the-gaps-stay-six, the row keeps its 6px gaps, so seven 44-wide buttons need 344 of a 320 screen and run off its edge - situation se of: se 1 FAIL; real se 7/7, kunal761-absent 1/1
+// CONTROL-RECORD: 0b7517de 2026-12-16 total=8 red=1 scope=trial:4b17823ca136 how=LY20 (batch 17, B2), THE TREE BEFORE: 1d6f8458's chess.jsx (base.js, the run head the job started from; his q6 = Desk 202 A pick A not built) - TC-R402 (Best moves after Moves and before Hint) red at se. Trial 8/0
 const L=require('../lib');const P=require('../drive/play');
 const GEO=process.env.CT_G235_GEO||'se';
 const FEN0='r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';
@@ -43,9 +44,9 @@ L.run(async()=>{
     L.say(!!row&&labs.includes('Moves')&&!best,tag+'TC-R402 where the move list is not a sheet the row is as it was: no Best moves button ('+labs.join(', ')+')',{labs,sheetish});
     await b.close();return;}
   L.say(!!row&&labs.includes('Moves')&&sheetish!=='open',tag+'TC-R402 PRECONDITION the move list is a closed sheet here (Moves in the row, the list not painted: '+sheetish+')',{labs,sheetish});
-  const iF=labs.indexOf('Forward'),iB=labs.indexOf('Best moves'),iH=labs.indexOf('Hint');
+  const iF=labs.indexOf('Moves') /* RE-KEYED batch 17 LY20 (pick A): Best moves sits after Moves (Back, Moves, Best, Hint, More, Flip, Forward); was after Forward */,iB=labs.indexOf('Best moves'),iH=labs.indexOf('Hint');
   const inside=!!row&&row.bs.every(x=>x.l>=-0.5&&x.r<=row.vw+0.5);const apart=!!row&&row.bs.every((x,i)=>i===0||x.l>=row.bs[i-1].r-0.5);
-  L.say(!!best&&iB===iF+1&&iH===iB+1&&inside&&apart,tag+'TC-R402 the row carries a "Best moves" button after Forward and before Hint, and all '+labs.length+' buttons lie inside the screen without overlapping ('+(row?row.bs.map(x=>x.lab+' '+x.w+'x'+x.h).join(', '):'no row')+')',row);
+  L.say(!!best&&iB===iF+1&&iH===iB+1&&inside&&apart,tag+'TC-R402 the row carries a "Best moves" button after Moves and before Hint (LY20), and all '+labs.length+' buttons lie inside the screen without overlapping ('+(row?row.bs.map(x=>x.lab+' '+x.w+'x'+x.h).join(', '):'no row')+')',row);
   if(best){
     // the star's painted ink (its larger side) against the row's other icons' (gate 157's measure: the shapes' union, not the svg box)
     const ink=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="play-ctlrow"] button')].map(x=>{let l=1e9,t=1e9,r=-1e9,bt=-1e9;

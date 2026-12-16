@@ -29,6 +29,7 @@
 // CONTROL-RECORD: 6bc9f079 2026-12-08 total=67 red=28 scope=trial:163a51dcdc65 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/game-review-six-icons-and-the-key-moves-graph-between-the-moves-and-the-buttons-light-for-white-dark-for-black-2026-11-18.json, run at base 3bd69f73; the real tree bundle e232c3600f23 passed every checked line): break first-and-last-missing, the row is back to four icons, no First or Last (his FB-08 note) - red: TC-R532b, TC-R532f
 // CONTROL-RECORD: 6bc9f079 2026-12-08 total=67 red=22 scope=trial:e2a45a4cf64c how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/game-review-six-icons-and-the-key-moves-graph-between-the-moves-and-the-buttons-light-for-white-dark-for-black-2026-11-18.json, run at base 3bd69f73; the real tree bundle e232c3600f23 passed every checked line): break the-graph-only-at-the-start, the graph gives way under 40px again, so it is gone under every explanation - red: TC-R532c, TC-R532d, TC-R532e
 // CONTROL-RECORD: 42a104aa 2026-12-10 total=67 red=6 scope=trial:425964f38c18 how=#555 B2, the one board height re-key (jobs/the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09): THE TREE BEFORE (a33b4ddf's chess.jsx) - TC-R532c red at kunal761 in both skins at ply 0, 5 and 10 (the graph in the band under the cards, 25 tall, not under the top row); on trial 430548cddc07 (the re-keyed tree) green
+// CONTROL-RECORD: 0b7517de 2026-12-16 total=67 red=12 scope=trial:4b17823ca136 how=LY20 (batch 17, B2), THE TREE BEFORE: 1d6f8458's chess.jsx (base.js, the run head the job started from; his q6 = Desk 202 A pick A not built) - TC-R532b both lines (the seven with Flip board, and each 44 wide) red at kunal761 in both skins at ply 0, 10 and 5 (base: six at 52.5); se green (six at 320 by design). Trial 67/0
 // SELECTOR-OPENED: eval-graph-black reading=presence B6 batch 17: TC-R532d compares the black side's colour read through this hook against the white side's
 // SELECTOR-OPENED: eval-graph-white reading=presence B6 batch 17: TC-R532d compares the white side's colour read through this hook against the black side's
 // SELECTOR-OPENED: eval-graph-cur reading=presence B6 batch 17: TC-R532e measures the current move mark's colour read through this hook
@@ -39,6 +40,8 @@ const src=fs.readFileSync(process.env.CT_SRC||path.join(L.ROOT,'chess.jsx'),'utf
 const skinIdx=(key)=>{const a=src.indexOf('const SKINS=[');const keys=[...src.slice(a,src.indexOf('\n];',a)).matchAll(/\{ key:'([a-z]+)'/g)].map(m=>m[1]);return keys.indexOf(key);};
 const SKIN={classic:{store:{ct_skin:String(skinIdx('classic'))},pro:false},playful:{store:{ct_skin:String(skinIdx('playful'))},pro:true}};
 const WANT=['First move','Previous move','Next key moment','Analyze this position','Next move','Last move'];
+// batch 17 LY20 (his q6 = Desk 202 A, pick A): at 360 wide and up the row is SEVEN - Flip board between Analyze and the forward arrows; at 320 the six
+const WANT7=['First move','Previous move','Next key moment','Analyze this position','Flip board','Next move','Last move'];
 const lum=(c)=>{const v=(String(c).match(/[\d.]+/g)||[]).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4));return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2];};
 const ratio=(a,b)=>{const x=lum(a),y=lum(b);return Math.round(((Math.max(x,y)+0.05)/(Math.min(x,y)+0.05))*100)/100;};
 const hexRgb=(h)=>{h=String(h||'').trim();if(/^#[0-9a-f]{6}$/i.test(h))return 'rgb('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(', ')+')';return h;};
@@ -66,9 +69,9 @@ L.run(async()=>{
         const t=T+'ply '+ply+': ';
         L.say(!!r&&r.cnt===ply+'/33',t+'TC-R532a DENOMINATOR the moves view at this ply ('+(r&&r.cnt)+')'+(err?' '+err:''));
         if(!r)continue;
-        const names=r.btns.map(x=>x.n);const ord=names.length===6&&WANT.every((w,i)=>names[i].indexOf(w)===0);
+        const names=r.btns.map(x=>x.n);const W=geo==='se'?WANT:WANT7;const ord=names.length===W.length&&W.every((w,i)=>names[i].indexOf(w)===0);
         const hMin=r.thin?32:44;const small=r.btns.filter(x=>x.w<44||x.h<hMin-0.5);
-        L.say(ord,t+'TC-R532b the bottom row is six buttons in Q26 order ('+names.join(' | ')+')',names);
+        L.say(ord,t+'TC-R532b the bottom row is '+(geo==='se'?'six buttons in Q26 order':'seven, Q26 with Flip board before the forward arrows (LY20)')+' ('+names.join(' | ')+')',names);
         L.say(ord&&small.length===0,t+'TC-R532b ... each at least 44 wide and '+hMin+' tall'+(r.thin?' (the thin row, card 74)':'')+' ('+r.btns.map(x=>x.w+'x'+x.h).join(', ')+')',r.btns);
         /* RE-PINNED [#554 q19 C - his Desk pick on card 116 (docs/run-answers orchestrator-B15-DESK-ANSWERS-Q12-TO-Q19-2026-12-01 part 7), later than
            Q26 - and the lead's call of 1 Dec that C's three cards take the graph's start-of-review room and the graph slims to what is left]: the

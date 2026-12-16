@@ -38,6 +38,7 @@
 // CONTROL-RECORD: f36c94f8 2026-12-09 total=100 red=15 scope=trial:6c20eb607dd4 how=#555 B2, THE TREE BEFORE q1 (048f2296's chess.jsx, trial 6c20eb607dd4: q17's merged top row, the note box under the board at 48) on the q1 re-key: TC-LS-055 the board top (48, not 226.4 or 169) and the box (75, not 132.4) at kunal761, 390 and se; the fix green
 // CONTROL-RECORD: ff9e2136 2026-12-10 total=100 red=6 scope=trial:974f78e0e8b9 how=#555 B2, THE TREE BEFORE the board-always-as-big-as-it-can-be change (e96a3dde's chess.jsx, the commit before 6a0b9ce6; Lesson N of M row still above the text box at 320x568) on the se re-key: TC-LS-055 se board top (169, not 144.1) and text box (75, not 94.1) red at all three moments; the head (trial 4fa2063595df) 100/0
 // CONTROL-RECORD: 650f04d7 2026-12-14 total=103 red=3 scope=trial:1d45d879032d how=batch 17 B6 LS5 Two Bishops stages (CT_SRC the mutant's chess.jsx): stageNext returns K, so no stage ever closes - TC-LS-080 red at all three sizes (the gate's corner reached, no 'Stage 1 done' note). The fix trial 50464c459838 is 103 pass 0 fail
+// CONTROL-RECORD: 0b7517de 2026-12-16 total=103 red=9 scope=trial:4b17823ca136 how=LY20 (batch 17, B2), THE TREE BEFORE: 1d6f8458's chess.jsx (base.js, the run head the job started from; his q6 = Desk 202 A pick A not built) - (run by seat B4) TC-LS-055 (the practice buttons Hints, Try again, Flip board in that order) red at kunal761, se and 390 at practice move 1, after the first exchange and at the mate. Trial 35612533357e 103/0
 'use strict';
 const L=require('../lib');
 const D=require('../drive/lesson');
@@ -105,8 +106,8 @@ async function pins(b,geo,when,demoW){
   const _fh=55;   /* RE-PINNED [#555, his q17]: the Lesson N of M row is the top row on every phone, so the foot is the icon row alone at every height (was innerHeight<700?55:102); measured on trial b49424381168 */
   L.say(!!f&&near(f.h,_fh),'TC-LS-055 '+geo+' '+when+': the footer is '+_fh+' tall',f);
   // At the mate "Try again" gives way to the finished-lesson button (as in every lesson), so three of the four remain.
-  const want=/mate/.test(when)?['Flip board','Hints']:['Flip board','Hints','Try again'];   // #550 re-keyed (formatting audit FMT-A-05, Kunal's pick 12 Nov): one ⋯ per screen - the row's More actions went into the bar's ⋯ sheet
-  L.say(r.map(x=>x.a).join()===want.join()&&r.every(x=>near(x.h,44)),'TC-LS-055 '+geo+' '+when+': the practice buttons ('+want.length+') are 44 tall',r);
+  const want=/mate/.test(when)?['Hints','Flip board']:['Hints','Try again','Flip board']; // RE-KEYED batch 17 LY20 (his q6 = Desk 202 A, pick A): back arrows left, the screen's own buttons, Flip, forward arrows right   // #550 re-keyed (formatting audit FMT-A-05, Kunal's pick 12 Nov): one ⋯ per screen - the row's More actions went into the bar's ⋯ sheet
+  L.say(r.map(x=>x.a).join()===want.join()&&r.every(x=>near(x.h,44)),'TC-LS-055 '+geo+' '+when+': the practice buttons are '+want.join(', ')+' in that order (LY20: Flip last) and 44 tall - reads '+r.map(x=>x.a).join(', '),r);
   L.say(m.over.over<=0&&sw===m.vw,'TC-LS-055 '+geo+' '+when+': no page scroll (over '+m.over.over+', scrollWidth '+sw+' of '+m.vw+')');
 }
 // The white side, played by a Stockfish of the gate's own in the page - a separate worker, so it shares nothing with the app's.

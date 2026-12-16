@@ -40,6 +40,7 @@
 // CONTROL-RECORD: a685175e 2026-12-08 total=75 red=4 scope=trial:024c25fa75e1 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18--554-q28.json, run at base 15c04624; the real tree bundle b3e86ff8ef7c passed every checked line): break next-lesson-reopens-the-same, the next-lesson triangle reopens the lesson he is on instead of the next one - red: TC-R534g
 // CONTROL-RECORD: f36c94f8 2026-12-09 total=38 red=13 scope=env:CT_G293_GEO=kunal761,CT_G293_SKIN=classic how=#555 B2, THE TREE BEFORE q1 (048f2296's chess.jsx, trial 6c20eb607dd4: q17's merged top row, the note box under the board at 48) on the q1 re-key: TC-R534b (no Lesson row under Close's), c (the order: no Lesson row, the explanation 458-533 under the board 48-423), g ('Lesson 1 of 92 Italian Game', not over the group word) in all four states, and j; the fix green
 // CONTROL-RECORD: 6a0b9ce6 2026-12-09 total=73 red=2 scope=trial:64cd1168f1af how=#555 B2, the board-max rule (the Lesson row read in the More sheet under 700 tall), CT_G293_GEO=se: the tree before it (7aea262e's chess.jsx) - TC-R534h red in both skins (169/310.9, want 320), 71/2; the fix (trial 6542cbe49cf1) 73/0
+// CONTROL-RECORD: 0b7517de 2026-12-16 total=146 red=16 scope=trial:4b17823ca136 how=LY20 (batch 17, B2), THE TREE BEFORE: 1d6f8458's chess.jsx (base.js, the run head the job started from; his q6 = Desk 202 A pick A not built) - (run by seat B4) TC-R534f (the icon row in pick A's order) red at kunal761 and se in both skins in demo-m0, demo-m4, demo-end and practice-m0. Trial 35612533357e 146/0
 // SELECTOR-OPENED: lesson-close reading=presence B6 batch 17: TC-R534b needs the Close lesson button read through this hook, 44 wide, labelled and first
 // SELECTOR-OPENED: lesson-count reading=presence B6 batch 17: TC-R534g matches the count's words (Lesson N of M ...) read through this hook; the inTop/inFoot absence reads sit behind that presence
 // SELECTOR-OPENED: lesson-count-row reading=presence B6 batch 17: at 761 tall TC-R534b/c need the count row under the top row (below(top,countRow)); the under-700 fold read (its absence) sits behind that presence on the same hook
@@ -52,9 +53,9 @@ const L=require('../lib');const D=require('../drive/lesson');const fs=require('f
 const src=fs.readFileSync(process.env.CT_SRC||path.join(L.ROOT,'chess.jsx'),'utf8');
 const skinIdx=(key)=>{const a=src.indexOf('const SKINS=[');const keys=[...src.slice(a,src.indexOf('\n];',a)).matchAll(/\{ key:'([a-z]+)'/g)].map(m=>m[1]);return keys.indexOf(key);};
 const SKIN={classic:{store:{ct_skin:String(skinIdx('classic'))},pro:false},playful:{store:{ct_skin:String(skinIdx('playful'))},pro:true}};
-const DEMO7=["Now I'll try it",'Back a move','Play or pause','Forward a move','Flip board','Analyze this line','More for this lesson'];
-const DEMO5=["Now I'll try it",'Back a move','Play or pause','Forward a move','More for this lesson'];
-const PRAC=['Flip board','Hints','Try again','Analyze this line','More for this lesson'];
+const DEMO7=['Back a move',"Now I'll try it",'Play or pause','Analyze this line','More for this lesson','Flip board','Forward a move']; // RE-KEYED batch 17 LY20 (his q6 = Desk 202 A, pick A): back arrows left, the screen's own buttons, Flip, forward arrows right
+const DEMO5=['Back a move',"Now I'll try it",'Play or pause','More for this lesson','Forward a move'];
+const PRAC=['Hints','Try again','Analyze this line','More for this lesson','Flip board'];
 const SHOTS=process.env.CT_Q116_SHOTS||'';
 const ratio=(a,b)=>{const x=lum(a),y=lum(b);return Math.round(((Math.max(x,y)+0.05)/(Math.min(x,y)+0.05))*100)/100;};
 const lum=(c)=>{const v=(String(c).match(/[\d.]+/g)||[]).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4));return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2];};
@@ -111,7 +112,7 @@ L.run(async()=>{
         else L.say(r.mv.every(m=>m.st!=='ahead'),t+'TC-R534e in practice no coming move is shown ('+r.mv.length+' moves, none ahead)');
         const names=r.btns.map(x=>x.n);const want=prac?PRAC:(r.vw>=360?DEMO7:DEMO5);const ord=names.length===want.length&&want.every((w,i)=>names[i]===w);
         const bad=r.btns.filter((x,i)=>x.w<44||x.h<44||x.l<-0.5||x.r>r.vw+0.5||(i>0&&x.l<r.btns[i-1].r-0.5));   // and none over the one before it (#554: the practice three once ran under Analyze)
-        L.say(ord&&bad.length===0,t+'TC-R534f the icon row in Q28\'s order ('+names.join(' | ')+'), each at least 44x44 on the screen, none over another ('+r.btns.map(x=>x.w+'x'+x.h).join(', ')+')',{want,bad});
+        L.say(ord&&bad.length===0,t+'TC-R534f the icon row in pick A\'s order (LY20; want '+want.join(' | ')+'; reads '+names.join(' | ')+'), each at least 44x44 on the screen, none over another ('+r.btns.map(x=>x.w+'x'+x.h).join(', ')+')',{want,bad});
         // g: on a short phone (under 700 tall) the count row is the More sheet's first row (the board is sacred), so it is read there
         if(r.fold){try{await b.page.click('button[aria-label="More for this lesson"]',{timeout:3000});await b.settle(500);const r2=await read(b);r.countTxt=r2.countTxt;r.prev=r2.prev;r.next=r2.next;
           await b.page.mouse.click(8,8);await b.settle(400);}catch(e){L.note(t+'the More sheet: '+String(e).slice(0,120));}}

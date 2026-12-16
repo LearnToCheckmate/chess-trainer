@@ -26,6 +26,7 @@
 // CONTROL-RECORD: e4a169a 2026-11-12 total=17 red=8 scope=trial:3ab724514641 how=#550 re-control of the gate as it stands today (the control audit read ASSERTIONS-MOVED): origin/main's own #549 bundle, which carries none of batch 10 - first red: 761x375 live: TC-PL-071a the board is 216 tall and on screen, both pla
 // CONTROL-RECORD: 5f4cbe38 2026-12-03 total=17 red=2 scope=trial:5d8e3e2267c9 how=#554 B3, TC-PL-071c re-keyed to the four's aria-labels (culprit 4d692dcc): f4cfdbf8 with the sideways Rematch named 'Play again' - TC-PL-071c red at 761x375 and 730x375, every other line green; on f4cfdbf8 (47c224e35e5c) 17/0
 // CONTROL-RECORD: 2443768f 2026-12-14 total=25 red=4 scope=trial:a667c20d68ba how=batch 17 LY1 (his q41 A): origin/main's #555 bundle, the tree before the row stays - TC-PL-071e red at 761x375 and 730x375 Pass & Play and both computer lines (no play-ctlrow at a sideways game over); the fixed trial e6440973823c src reads 25/0
+// CONTROL-RECORD: 0b7517de 2026-12-16 total=25 red=3 scope=trial:4b17823ca136 how=LY20 (batch 17, B2), THE TREE BEFORE: 1d6f8458's chess.jsx (base.js, the run head the job started from; his q6 = Desk 202 A pick A not built) - (run by seat B4) TC-PL-071e (the row's order, Back Moves Hint More Flip Forward) red at 761x375 over, 730x375 over and 761x375 computer over; the row's position is unchanged on base. Trial 25/0
 const L=require('../lib');const P=require('../drive/play');
 const SIZES=[{w:761,h:375},{w:730,h:375}];
 const read=(b)=>b.page.evaluate(()=>{const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8/.test(d.style.gridTemplateColumns)).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
@@ -36,7 +37,7 @@ const read=(b)=>b.page.evaluate(()=>{const bd=[...document.querySelectorAll('div
   const lbE=document.querySelector('[data-ct="land-over-btns"]');const lb=lbE?lbE.getBoundingClientRect().top:null;const cdE=document.querySelector('[data-ct="land-result"]');const cdb=cdE?cdE.getBoundingClientRect().bottom:null;
   return {ctl,lb,cdb,vh:innerHeight,board:bd?{x:bd.left,y:bd.top,w:bd.width,b:bd.bottom,r:bd.right}:null,pt:q('[data-ct="pbar-top"]'),pb:q('[data-ct="pbar-bottom"]'),rail:rail?{sh:rail.scrollHeight,ch:rail.clientHeight}:null,btns,card:card?(card.innerText||'').replace(/\s+/g,' ').trim():null,overBoard:over};});
 // TC-PL-071e's predicate: live and finished rows at one top and one height, the live labels with Hint dimmed, card above, buttons under
-const ROW_E=['Moves','Back','Forward','Hint(dim)','Flip','More'];
+const ROW_E=['Back','Moves','Hint(dim)','More','Flip','Forward']; // RE-KEYED batch 17 LY20 (his q6 = Desk 202 A, pick A): back arrows left, the screen's own buttons, Flip, forward arrows right
 function rowStays(live,m,who){const o=m&&m.ctl;if(!live||!o)return false;
   const labs=o.labels.filter(x=>x!=='Best moves'&&x!=='Best moves(dim)').map(x=>x.replace(/^(Back|Forward)\(dim\)$/,'$1'));
   return Math.abs(o.y-live.y)<0.6&&Math.abs(o.h-live.h)<0.6&&labs.join(',')===ROW_E.join(',')&&m.cdb!=null&&m.cdb<=o.y+0.5&&m.lb!=null&&m.lb>=o.b-0.5;}
