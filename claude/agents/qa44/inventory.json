@@ -1,0 +1,2112 @@
+{
+ "asOf": "run head cc6d54da / bb6414d4 chess.jsx; tracker read 2026-12-16T03:2xZ",
+ "looksOwed": [
+  {
+   "g": "L01",
+   "jobs": [
+    {
+     "code": "LS4",
+     "id": "copy-chip-flash-slides-analyze-under-the-finger-2026-09-29"
+    },
+    {
+     "code": "LS6",
+     "id": "lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18"
+    }
+   ],
+   "look": "Lesson footer icons one size (as Review) and the Copy moves row in the ⋯ sheet saying Copied with the sheet staying up; the moves on one line with the icon row under them",
+   "orientation": "upright",
+   "state": "King's Gambit lesson at the demo's end (selectOpening, demo ply = line length), ⋯ sheet open, tap Copy moves row",
+   "existingCard": "SC card 2 LSN steps LSN-1, LSN-2 (batch 17 QA37 closes the intro sheet that hid both)",
+   "ownTap": false,
+   "recorded": {
+    "LSN-2": [
+     "NOT SEEN"
+    ]
+   },
+   "confidence": "clear",
+   "note": "LSN-2 read NOT SEEN on the 15 Dec recording because the intro sheet covered it; fixed by QA37, so this look is owed again",
+   "jobCodes": [
+    "LS4",
+    "LS6"
+   ]
+  },
+  {
+   "g": "L02",
+   "jobs": [
+    {
+     "code": "LS10",
+     "id": "the-lesson-board-shrinks-to-half-width-in-the-home-screen-app-because-fit-measures-against-761-not-812-2026-11-24"
+    }
+   ],
+   "look": "Two Bishops Mate board full width in the Home Screen app (not half)",
+   "orientation": "upright",
+   "state": "Two Bishops Mate lesson opened from Home (selectOpening, intro closed) at his 375x812 Home Screen geometry",
+   "existingCard": "SC card 2 LSN-4",
+   "ownTap": false,
+   "recorded": {
+    "LSN-4": [
+     "PASS"
+    ]
+   },
+   "confidence": "ambiguous",
+   "note": "Recorded PASS (board full width, but it starts at 278) on the #555 build; the job says the look is owed after THIS batch lands (main still shipped the old fit) and LY19 moved the lesson board top since - re-record",
+   "jobCodes": [
+    "LS10"
+   ]
+  },
+  {
+   "g": "L03",
+   "jobs": [
+    {
+     "code": "TS2",
+     "id": "tactics-strategy-wrong-chess-and-messages-2026-11-12"
+    }
+   ],
+   "look": "Tactics Pawn fork card: its words match the board; four Strategy positions match their words; the longer wrong-try lines read on a short phone",
+   "orientation": "upright (short phone too)",
+   "state": "Tactics tab, motif 1 Fork; then Strategy switch; wrong-move lines need a wrong move played",
+   "existingCard": "SC card 2 LSN-5 (Tactics), LSN-6 (Strategy); BRD-5/BRD-6",
+   "ownTap": false,
+   "recorded": {
+    "LSN-5": [
+     "NOT SEEN"
+    ],
+    "LSN-6": [
+     "PASS"
+    ]
+   },
+   "confidence": "ambiguous",
+   "note": "LSN-5 NOT SEEN (instruction bar covered the card's words; QA38 moved the bar). The wrong-try lines on a SHORT phone (320x568) need a second geometry: a recording on his phone is 375x761 only",
+   "jobCodes": [
+    "TS2"
+   ]
+  },
+  {
+   "g": "L04",
+   "jobs": [
+    {
+     "code": "QA10",
+     "id": "gate-12-clipping-assertion-cannot-fail-while-the-clamp-is-what-cuts-2026-09-30"
+    }
+   ],
+   "look": "Puzzle hint reads whole upright (done); sideways under 400 tall a hint cut at 2 lines ends in a 'more' tap that opens the whole hint over the verdict box",
+   "orientation": "both (upright PASS recorded; sideways owed)",
+   "state": "Puzzles, a puzzle whose hint needs 3+ lines at 667x375/568x320 (puzzle 96 per QA10), Hint tapped, then the more tap",
+   "existingCard": "upright: SC card 3 DRL-1 (PASS). sideways more tap: NONE (SDW-4 is Prev/Next only)",
+   "ownTap": false,
+   "recorded": {
+    "DRL-1": [
+     "PASS"
+    ]
+   },
+   "confidence": "clear",
+   "note": "needs a new sideways step in SDW: Hint on puzzle 96, tap the more pill",
+   "jobCodes": [
+    "QA10"
+   ]
+  },
+  {
+   "g": "L05",
+   "jobs": [
+    {
+     "code": "DR4",
+     "id": "drill-hints-name-the-positions-point-2026-11-12"
+    },
+    {
+     "code": "PZ7",
+     "id": "puzzles-the-advantage-bar-shows-before-and-after-your-move-2026-11-19"
+    }
+   ],
+   "look": "Mistakes drill: the Hint names the position's idea; Show move: the advantage bar reads before and after; explanation with the more tap shows all of it",
+   "orientation": "upright",
+   "state": "Practice your mistakes with three seeded cards (gate 194 positions): Hint, Show move, Next; brilliant drill DRL-6/7/8",
+   "existingCard": "SC card 3 DRL-3, DRL-4, DRL-8 (QA38 moved the bar off the hint and explanation)",
+   "ownTap": false,
+   "recorded": {
+    "DRL-4": [
+     "PASS"
+    ]
+   },
+   "confidence": "clear",
+   "note": "DRL-4 recorded PASS (bar +2.5 after the move); DRL-3/DRL-8 were covered by the bar until QA38",
+   "jobCodes": [
+    "DR4",
+    "PZ7"
+   ]
+  },
+  {
+   "g": "L06",
+   "jobs": [
+    {
+     "code": "PZ4",
+     "id": "puzzles-icon-buttons-previous-and-next-puzzle-triangles-and-the-solved-banner-glow-and-sound-2026-11-18"
+    },
+    {
+     "code": "PZ6",
+     "id": "puzzle-screen-celebration-overlaps-and-dead-space-2026-09-24"
+    },
+    {
+     "code": "PZ2",
+     "id": "puzzles-the-button-row-is-the-same-every-time-2026-12-01"
+    }
+   ],
+   "look": "Puzzles: solved banner glow and chime, the celebration not over the prompt, the button row the same five every time",
+   "orientation": "upright",
+   "state": "first training puzzle, Re8+ Rf8 Rxf8# played through doMove (sandboxed)",
+   "existingCard": "SC card 9 PZS (no steps; one caption)",
+   "ownTap": false,
+   "recorded": null,
+   "confidence": "ambiguous",
+   "note": "PZ2's row (solved daily keeps Reset live, Hint and Show off) and PZ6 (celebration over prompt text) are not shown by PZS's first-puzzle solve alone: PZ2 wants an already-solved puzzle open; unverified that PZS covers it",
+   "jobCodes": [
+    "PZ4",
+    "PZ6",
+    "PZ2"
+   ]
+  },
+  {
+   "g": "L07",
+   "jobs": [
+    {
+     "code": "PZ8",
+     "id": "puzzles-the-second-wrong-move-line-is-cut-on-his-phone-hiding-tap-the-eye-to-see-the-move-2026-11-18"
+    }
+   ],
+   "look": "Puzzles: the second wrong-move line is cut after 'the mate needs' hiding 'one now. Tap the eye to see the move'",
+   "orientation": "upright",
+   "state": "a puzzle where he plays two wrong moves in a row (second wrong-move line shown)",
+   "existingCard": null,
+   "ownTap": false,
+   "recorded": null,
+   "confidence": "clear",
+   "note": "NEW card: drive two wrong moves via doMove on a mate puzzle, caption names the line to read",
+   "jobCodes": [
+    "PZ8"
+   ]
+  },
+  {
+   "g": "L08",
+   "jobs": [
+    {
+     "code": "PZ5",
+     "id": "boards-are-narrower-than-his-screen-on-his-phone-puzzles-329-and-review-313-2026-12-04"
+    }
+   ],
+   "look": "Puzzles board 375 wide (was 329) and the Review board in its move and line views 375 wide, no empty band",
+   "orientation": "upright",
+   "state": "Puzzles (training) at ply 0; Review of the Opera Game moves view and line view",
+   "existingCard": "SC card 10 BRD-1 (Puzzles, PASS recorded), SC card 11 RVX-3 (PASS) and RVX-4",
+   "ownTap": false,
+   "recorded": {
+    "BRD-1": [
+     "PASS"
+    ],
+    "RVX-3": [
+     "PASS"
+    ],
+    "RVX-4": [
+     "PASS"
+    ]
+   },
+   "confidence": "ambiguous",
+   "note": "PZ5's close wants his OWN overlay readout (Layout readout switch) - the cards do not switch it on; ambiguous whether the plain recording closes it",
+   "jobCodes": [
+    "PZ5"
+   ]
+  },
+  {
+   "g": "L09",
+   "jobs": [
+    {
+     "code": "LY13",
+     "id": "the-board-starts-at-one-height-on-every-screen-with-a-board-2026-12-09"
+    },
+    {
+     "code": "LY11",
+     "id": "short-upright-boards-sized-to-height-2026-11-12"
+    },
+    {
+     "code": "LY19",
+     "id": "boards-on-a-game-a-lesson-tactics-and-strategy-are-not-at-226-on-his-phone-2026-12-15"
+    },
+    {
+     "code": "LY6",
+     "id": "the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04"
+    }
+   ],
+   "look": "Every screen with a board starts at the one height (226 from the screen top), full width, no tab bar, upright and sideways rails",
+   "orientation": "upright (sideways for LY6 rails)",
+   "state": "Puzzles ply 0; game vs the COMPUTER (BRD-3, was two-player); King and Queen Mate nine moves in; Tactics; Strategy; Practice your mistakes",
+   "existingCard": "SC card 10 BRD-1..BRD-7 (BRD-3/4/5/6/7 read FAIL on the 15 Dec recording at 277/vs Human; LY19, QA38 fixed)",
+   "ownTap": false,
+   "recorded": {
+    "BRD-1": [
+     "PASS"
+    ],
+    "BRD-2": [
+     "PASS"
+    ],
+    "BRD-3": [
+     "FAIL"
+    ],
+    "BRD-4": [
+     "FAIL"
+    ],
+    "BRD-5": [
+     "FAIL"
+    ],
+    "BRD-6": [
+     "FAIL"
+    ],
+    "BRD-7": [
+     "FAIL"
+    ]
+   },
+   "confidence": "clear",
+   "note": "short-phone geometries (LY11: 375x667, 320x568) cannot be recorded on his 375x761 phone",
+   "jobCodes": [
+    "LY13",
+    "LY11",
+    "LY19",
+    "LY6"
+   ]
+  },
+  {
+   "g": "L10",
+   "jobs": [
+    {
+     "code": "LY7",
+     "id": "formatting-audit-p1s-2026-11-12"
+    }
+   ],
+   "look": "Formatting P1s: one centred title style, 44x44 corners, lesson X far left, signed-out Online Back as the top row's 44x44 corner, online game over full width",
+   "orientation": "upright",
+   "state": "Play -> Online -> Continue signed out; the other screens' top rows",
+   "existingCard": null,
+   "ownTap": false,
+   "recorded": null,
+   "confidence": "ambiguous",
+   "note": "FMT-B-03 (signed-out Online screen) has no card; the title/corner look is a walk of many screens (BRD/HOM top rows cover some). Signed-out state: a stored-games launch may be signed in (ambiguous)",
+   "jobCodes": [
+    "LY7"
+   ]
+  },
+  {
+   "g": "L11",
+   "jobs": [
+    {
+     "code": "PL8",
+     "id": "a-game-from-a-set-up-position-numbers-its-moves-from-1-2026-12-15"
+    }
+   ],
+   "look": "A game from a set-up position numbers its moves from 3 (Bc4 Nf6; Black first reads 1... Nc6) in the move list and the log",
+   "orientation": "upright",
+   "state": "Play from a set-up FEN, two moves; Analyze it",
+   "existingCard": "SC card 4 PLY-3, PLY-4",
+   "ownTap": false,
+   "recorded": null,
+   "confidence": "clear",
+   "note": "",
+   "jobCodes": [
+    "PL8"
+   ]
+  },
+  {
+   "g": "L12",
+   "jobs": [
+    {
+     "code": "PL4",
+     "id": "play-button-row-uses-card-70s-icon-set-2026-12-04"
+    },
+    {
+     "code": "HM7",
+     "id": "one-set-of-navigation-symbols-means-one-thing-everywhere-in-the-app-2026-11-23"
+    }
+   ],
+   "look": "Play's Moves and Flip icons in card 70's set (no blue on Moves, straight Flip arrows); one navigation symbol one meaning everywhere",
+   "orientation": "both (Play upright; sideways Review row)",
+   "state": "Play game four plies in with the Moves toggle on; Review row; lesson footer; puzzle row",
+   "existingCard": "SC card 4 PLY-2 (game four moves in) shows the row; no card names the icon set",
+   "ownTap": false,
+   "recorded": null,
+   "confidence": "ambiguous",
+   "note": "PL4's own close line says 'his look on a gallery card' (any card showing Play's row); HM7 is a whole-app walk - PLY-2, BRD-3, LSN-1, SDW-3 together show most rows",
+   "jobCodes": [
+    "PL4",
+    "HM7"
+   ]
+  },
+  {
+   "g": "L13",
+   "jobs": [
+    {
+     "code": "RV4",
+     "id": "every-review-score-counts-from-the-side-at-the-bottom-of-the-board-2026-12-04"
+    },
+    {
+     "code": "RV5",
+     "id": "on-full-the-three-line-cards-share-one-row-so-the-graph-gets-58-points-2026-12-04"
+    },
+    {
+     "code": "RV14",
+     "id": "eval-graph-into-the-band"
+    },
+    {
+     "code": "RV25",
+     "id": "review-shows-the-best-three-lines-and-their-ideas-as-line-cards-2026-12-01"
+    }
+   ],
+   "look": "Review: scores count from the side at the bottom and flip with the board; on Full the three line cards share one row (44 tall) labelled for the side to move; graph under the board",
+   "orientation": "upright",
+   "state": "Opera Game review move 4 (ply 7) graph Full, Flip tapped",
+   "existingCard": "SC card 11 RVX-4 (PASS recorded); Flip not driven by any step",
+   "ownTap": false,
+   "recorded": {
+    "RVX-4": [
+     "PASS"
+    ]
+   },
+   "confidence": "ambiguous",
+   "note": "RV4's flip needs one extra step (tap Flip) - no card does",
+   "jobCodes": [
+    "RV4",
+    "RV5",
+    "RV14",
+    "RV25"
+   ]
+  },
+  {
+   "g": "L14",
+   "jobs": [
+    {
+     "code": "RV36",
+     "id": "review-best-three-cards-can-show-the-same-move-twice-2026-12-15"
+    }
+   ],
+   "look": "Best-three cards show each first move once (his e8e5 twice case)",
+   "orientation": "upright",
+   "state": "Review of a position where the engine's lines start with the same first move (his game; gate 350 TC-R556rv36 fixture)",
+   "existingCard": null,
+   "ownTap": false,
+   "recorded": null,
+   "confidence": "ambiguous",
+   "note": "the game with e8e5 twice is not named; gate 350 node-only fixture. NEW card needs the position; ambiguous which game",
+   "jobCodes": [
+    "RV36"
+   ]
+  },
+  {
+   "g": "L15",
+   "jobs": [
+    {
+     "code": "RV39",
+     "id": "line-card-sentence-cut-with-no-more-tap-2026-12-15"
+    },
+    {
+     "code": "RV32",
+     "id": "review-slip-sentences-say-whose-move-and-why-2026-11-14"
+    },
+    {
+     "code": "RV7",
+     "id": "explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04"
+    },
+    {
+     "code": "RV9",
+     "id": "review-sentences-name-what-the-moves-do-2026-11-12"
+    }
+   ],
+   "look": "Desk 208: the why sheet at 7.Re1 in his game against rodelguadalupe (ply 13 of 27, him White): the line card sentence cut (RV39 more tap), the slip sentence names whose move/what it does/Nbd2 (RV32), the explanation names the real threat ...e4 not 8.Nxe5 (RV7)",
+   "orientation": "upright",
+   "state": "Review of Kunal2023 vs rodelguadalupe (chess.com game in his list; find by opponent name like KEV/LNG find by id), ply 13, grade sheet opened by the why chip; the line card before and after its more tap. Fixture position: gate 133 F1 = FEN r2qkb1r/1pp2ppp/p1n1pn2/3p4/3P2b1/2PBPN2/PP3PPP/RNBQ1RK1 w kq - 0 7, move 7.Re1 (Inaccuracy, reply e5, best Nbd2)",
+   "existingCard": null,
+   "ownTap": false,
+   "recorded": null,
+   "confidence": "ambiguous",
+   "note": "NEW card. The PGN of the game is NOT in the repo (only gate 133's position); the card must read it from his stored games (ccGamesRef/ct_acctgames, which the harness lacks) or rebuild a game that reaches the FEN - undecided; RV39 is batch 18 and not built yet",
+   "jobCodes": [
+    "RV39",
+    "RV32",
+    "RV7",
+    "RV9"
+   ]
+  },
+  {
+   "g": "L16",
+   "jobs": [
+    {
+     "code": "RV9",
+     "id": "review-sentences-name-what-the-moves-do-2026-11-12"
+    }
+   ],
+   "look": "Review sentences name what the moves do: the grade sheet opened by the why chip at move 7",
+   "orientation": "upright",
+   "state": "Opera Game review move 7 (ply 13), why chip -> grade sheet",
+   "existingCard": "SC card 5 RVW-3",
+   "ownTap": false,
+   "recorded": {
+    "RVW-3": [
+     "CHECK"
+    ]
+   },
+   "confidence": "clear",
+   "note": "recorded CHECK (the words are general), not PASS",
+   "jobCodes": [
+    "RV9"
+   ]
+  },
+  {
+   "g": "L17",
+   "jobs": [
+    {
+     "code": "RV37",
+     "id": "a-game-in-progress-review-opens-at-its-last-move-2026-12-15"
+    },
+    {
+     "code": "RV15",
+     "id": "games-in-progress-the-quick-and-deep-review-choice-2026-12-01"
+    },
+    {
+     "code": "RV2",
+     "id": "a-game-in-progress-review-adds-only-the-new-moves-2026-12-14"
+    }
+   ],
+   "look": "A game in progress: Review opens on the move screen at its last move; the games list shows the depth button on it; a grown review searches only new positions",
+   "orientation": "upright",
+   "state": "a chess.com game in progress in his games list, opened from it",
+   "existingCard": "SC card 6 LST-2 (depth button on a game card) only",
+   "ownTap": true,
+   "recorded": null,
+   "confidence": "ambiguous",
+   "note": "needs a game in progress: his own live daily game, or a stored game with an unfinished result; gate 176 block o seeds one - not available to a card on his phone without a seeded store (ambiguous)",
+   "jobCodes": [
+    "RV37",
+    "RV15",
+    "RV2"
+   ]
+  },
+  {
+   "g": "L18",
+   "jobs": [
+    {
+     "code": "RV26",
+     "id": "review-waiting-board-plays-the-game-in-order-2026-12-01"
+    }
+   ],
+   "look": "Review waiting screen: the board plays the game from move 1 in order at a steady pace",
+   "orientation": "upright",
+   "state": "Opera Game imported with no stored review (galAside/galBack, QA36)",
+   "existingCard": "SC card 5 RVW-1 and card 11 RVX-1 (RVX-1 read NOT SEEN: the game was already reviewed; QA36 sets the review aside)",
+   "ownTap": false,
+   "recorded": {
+    "RVX-1": [
+     "NOT SEEN"
+    ]
+   },
+   "confidence": "clear",
+   "note": "",
+   "jobCodes": [
+    "RV26"
+   ]
+  },
+  {
+   "g": "L19",
+   "jobs": [
+    {
+     "code": "RV35",
+     "id": "the-review-depth-menu-runs-off-the-bottom-of-the-screen-2026-12-15"
+    }
+   ],
+   "look": "The Review depth menu opens whole above the tab bar from a card low on the screen",
+   "orientation": "upright (375x812 Home Screen app)",
+   "state": "Review list with games; tap a low game card's depth button",
+   "existingCard": "SC card 6 LST-2 (taps depth on the first card only)",
+   "ownTap": false,
+   "recorded": null,
+   "confidence": "ambiguous",
+   "note": "needs a card low on the screen: scroll so a game card sits above the tab bar, then tap its depth button; no step does that",
+   "jobCodes": [
+    "RV35"
+   ]
+  },
+  {
+   "g": "L20",
+   "jobs": [
+    {
+     "code": "RV30",
+     "id": "the-review-list-scrolls-the-whole-page-or-the-list-under-a-fixed-top-decided-on-the-desk-with-pictures-first-2026-11-22"
+    },
+    {
+     "code": "RV24",
+     "id": "review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18"
+    },
+    {
+     "code": "RV27",
+     "id": "search-and-filter-your-games-2026-11-15"
+    },
+    {
+     "code": "RV28",
+     "id": "the-first-tallied-game-row-is-still-below-the-tab-bar-on-kunals-phone-2026-11-05"
+    },
+    {
+     "code": "RV19",
+     "id": "opponent-brilliancies-on-the-games-list-2026-09-30"
+    }
+   ],
+   "look": "Review list: scrolls as one page; search box on the Your games line; Result and Time control chips with the N of M count; first tallied game row clear of the tab bar; opponent brilliant marker",
+   "orientation": "upright",
+   "state": "Review list with his games (8 seeded in gate 250)",
+   "existingCard": "SC card 6 LST-1, LST-4, LST-5, LST-6 (+ HOM-3 for marks); LST-4/5 count NOT SEEN on the recording, QA38 scrolls it into view",
+   "ownTap": false,
+   "recorded": {
+    "LST-1": [
+     "PASS"
+    ],
+    "LST-4": [
+     "PASS"
+    ],
+    "LST-5": [
+     "NOT SEEN"
+    ],
+    "LST-6": [
+     "PASS"
+    ],
+    "HOM-3": [
+     "NOT SEEN"
+    ]
+   },
+   "confidence": "clear",
+   "note": "RV19/RV28/HOM-3 marks depend on HIS games (brilliant marks, an opponent's brilliant move): a gate seed does not show his marks; ambiguous",
+   "jobCodes": [
+    "RV30",
+    "RV24",
+    "RV27",
+    "RV28",
+    "RV19"
+   ]
+  },
+  {
+   "g": "L21",
+   "jobs": [
+    {
+     "code": "LS6",
+     "id": "lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18"
+    }
+   ],
+   "look": "Lessons: Lesson N of M row under the top row, text box above the board",
+   "orientation": "upright",
+   "state": "lesson at the demo's end; King's Gambit",
+   "existingCard": "SC card 2 LSN-1",
+   "ownTap": false,
+   "recorded": null,
+   "confidence": "ambiguous",
+   "note": "same state as L01",
+   "jobCodes": [
+    "LS6"
+   ]
+  },
+  {
+   "g": "L22",
+   "jobs": [
+    {
+     "code": "BR2",
+     "id": "a-brilliant-card-marks-the-move-brilliant-when-he-finds-it-with-the-reviews-cyan-double-exclamation-mark-2026-11-22"
+    },
+    {
+     "code": "BR3",
+     "id": "a-brilliant-card-plays-its-line-out-on-the-board-with-back-and-forward-buttons-and-a-play-button-2026-11-22"
+    },
+    {
+     "code": "BR6",
+     "id": "every-brilliant-kind-says-what-it-means-in-one-plain-sentence-in-the-kinds-sheet-and-on-each-card-2026-11-22"
+    },
+    {
+     "code": "BR9",
+     "id": "when-he-plays-on-after-the-brilliant-move-and-loses-the-card-names-the-move-that-lost-and-why-ends-the-celebration-and-lets-him-retry-2026-11-22"
+    }
+   ],
+   "look": "Brilliant cards: the !! mark when he finds it, the line plays out with Back/Forward/Play, each kind says what it means in a sentence, play on and lose names the move that lost and why",
+   "orientation": "upright",
+   "state": "Your brilliant moves drill (his stored brilliant cards): solve, tap the circled Play, play a weak move",
+   "existingCard": "SC card 13 BRX-1..BRX-4 (needs his own cards and his own moves)",
+   "ownTap": true,
+   "recorded": null,
+   "confidence": "clear",
+   "note": "card pauses for HIS tap by design; depends on his stored brilliant cards (gate seeds three)",
+   "jobCodes": [
+    "BR2",
+    "BR3",
+    "BR6",
+    "BR9"
+   ]
+  },
+  {
+   "g": "L23",
+   "jobs": [
+    {
+     "code": "RV12",
+     "id": "best-excellent-boundary-vs-chesscom-2026-09-23"
+    },
+    {
+     "code": "RV22",
+     "id": "reconcile-kevitsch-review-vs-chesscom"
+    }
+   ],
+   "look": "Review beside chess.com's: our Best/Excellent boundary and the Kunal2023 v Kevitsch numbers",
+   "orientation": "upright",
+   "state": "the Kevitsch game (chess.com 184179360928) reviewed, summary",
+   "existingCard": "SC card 15 KEV (QA35 gives it its own game)",
+   "ownTap": false,
+   "recorded": null,
+   "confidence": "clear",
+   "note": "",
+   "jobCodes": [
+    "RV12",
+    "RV22"
+   ]
+  },
+  {
+   "g": "L24",
+   "jobs": [
+    {
+     "code": "RV18",
+     "id": "one-of-his-games-never-finishes-its-review-it-stalls-at-move-68-of-103-2026-11-24"
+    }
+   ],
+   "look": "His 103-move game's review runs past move 68 to the summary",
+   "orientation": "upright",
+   "state": "chess.com game 174055211202 opened from the list",
+   "existingCard": "SC card 16 LNG (QA35 gives it its own game)",
+   "ownTap": false,
+   "recorded": null,
+   "confidence": "clear",
+   "note": "a long review: the card keeps recording past its bar, up to minutes",
+   "jobCodes": [
+    "RV18"
+   ]
+  },
+  {
+   "g": "L25",
+   "jobs": [
+    {
+     "code": "RV29",
+     "id": "the-moves-view-engine-line-searches-to-depth-16-so-on-a-phone-the-line-takes-longer-than-main-2026-11-07"
+    }
+   ],
+   "look": "Whether the moves-view engine line feels slow on his phone (depth 16)",
+   "orientation": "upright",
+   "state": "Opera Game, engine line on at ply 19",
+   "existingCard": "SC card 5 RVW-5 (PASS recorded: line shows +2.9 10...Qb4+)",
+   "ownTap": false,
+   "recorded": {
+    "RVW-5": [
+     "PASS"
+    ]
+   },
+   "confidence": "ambiguous",
+   "note": "the job's own words: 'needs a recording' of the timing - RVW-5 is that recording; closing is his call",
+   "jobCodes": [
+    "RV29"
+   ]
+  },
+  {
+   "g": "L26",
+   "jobs": [
+    {
+     "code": "LY8",
+     "id": "a-51-point-strip-at-the-bottom-of-every-page-is-never-painted-on-kunals-phone-2026-11-11"
+    }
+   ],
+   "look": "Every page paints to the bottom (no blank 51 strip), tab bar resting on the home bar, shell steady across resizes",
+   "orientation": "upright (Home Screen app, 375x812)",
+   "state": "Home then Discover with tab bar",
+   "existingCard": "SC card 1 SCR",
+   "ownTap": false,
+   "recorded": null,
+   "confidence": "clear",
+   "note": "",
+   "jobCodes": [
+    "LY8"
+   ]
+  },
+  {
+   "g": "L27",
+   "jobs": [
+    {
+     "code": "LY14",
+     "id": "pages-that-scroll-must-fit-on-one-screen-2026-11-11"
+    }
+   ],
+   "look": "Pages that scroll fit on one screen: Home, Play setup, Game Review summary, Tactics and Strategy",
+   "orientation": "upright",
+   "state": "Home; Play setup; review summary; Tactics",
+   "existingCard": "SC card 1 SCR (Home), card 5 RVW-2 (summary), card 10 BRD-5 (Tactics); Play setup only in the harness WK PLAY-SETUP",
+   "ownTap": false,
+   "recorded": null,
+   "confidence": "ambiguous",
+   "note": "no card for Play setup",
+   "jobCodes": [
+    "LY14"
+   ]
+  },
+  {
+   "g": "L28",
+   "jobs": [
+    {
+     "code": "HM3",
+     "id": "the-really-faint-text-made-readable-leaving-the-board-letters-and-switched-off-buttons-2026-11-18"
+    }
+   ],
+   "look": "Faint text readable: Home, Play, review summary, puzzle ranks (before and after pictures)",
+   "orientation": "upright",
+   "state": "Home; Play; review summary; puzzles road",
+   "existingCard": "SC card 12 HOM-1, HOM-4; card 5 RVW-2; card 4 PLY-2",
+   "ownTap": false,
+   "recorded": {
+    "HOM-1": [
+     "PASS"
+    ]
+   },
+   "confidence": "ambiguous",
+   "note": "the close line is pictures posted as a run question, not a recording: not clearly a gallery look",
+   "jobCodes": [
+    "HM3"
+   ]
+  },
+  {
+   "g": "L29",
+   "jobs": [
+    {
+     "code": "LS4",
+     "id": "copy-chip-flash-slides-analyze-under-the-finger-2026-09-29"
+    }
+   ],
+   "look": "the Copy chip no longer slides Analyze from under the finger",
+   "orientation": "upright",
+   "state": "lesson ⋯ sheet Copy then Analyze",
+   "existingCard": "SC card 2 LSN-2",
+   "ownTap": true,
+   "recorded": {
+    "LSN-2": [
+     "NOT SEEN"
+    ]
+   },
+   "confidence": "ambiguous",
+   "note": "the 'slide under the finger' is a TAP behaviour: a self-playing card cannot show it; the chips moved to the ⋯ sheet in #554 so the look may be moot",
+   "jobCodes": [
+    "LS4"
+   ]
+  },
+  {
+   "g": "L30",
+   "jobs": [
+    {
+     "code": "PL6",
+     "id": "opening-book-coverage-gap"
+    },
+    {
+     "code": "LS7",
+     "id": "bench-97-lesson-list-is-5934px-of-scroll-with-no-filter-and-no-position-marker-2026-10-06"
+    },
+    {
+     "code": "HM4",
+     "id": "app-audit-findings-2026-11-11"
+    }
+   ],
+   "look": "menu row / openings list / audit items: his look at a row or a list",
+   "orientation": "upright",
+   "state": "menu; Discover openings list",
+   "existingCard": "none specific (DSX-2 is desktop)",
+   "ownTap": false,
+   "recorded": null,
+   "confidence": "ambiguous",
+   "note": "thin: PL6 'his look at the menu row after the landing' names no state; LS7 'his phone check' of the openings list; HM4 is an audit umbrella - mark as NOT gallery-ready until the orchestrator names the screens",
+   "jobCodes": [
+    "PL6",
+    "LS7",
+    "HM4"
+   ]
+  },
+  {
+   "g": "S01",
+   "jobs": [
+    {
+     "code": "LY2",
+     "id": "landscape-review-board-full-height-2026-11-12"
+    },
+    {
+     "code": "LY10",
+     "id": "landscape-eval-graph-in-the-right-hand-space-2026-11-12"
+    },
+    {
+     "code": "RV40",
+     "id": "sideways-review-shows-no-best-line-cards-2026-12-15"
+    }
+   ],
+   "look": "Sideways Review: board full height (360 of 375), player bars moved, the eval graph in the right-hand space, best-line cards shown",
+   "orientation": "sideways",
+   "state": "Review of the Opera Game at ply 10 sideways (667x375 / 844x390 on his phone is 812x375)",
+   "existingCard": "SC card 17 SDW-2, SDW-3 (sentence, the row steps), no graph/best-cards step",
+   "ownTap": false,
+   "recorded": null,
+   "confidence": "ambiguous",
+   "note": "LY10 waits on his answer q38 (where the graph goes) - the look follows the answer; RV40 is batch 18, not built",
+   "jobCodes": [
+    "LY2",
+    "LY10",
+    "RV40"
+   ]
+  },
+  {
+   "g": "S02",
+   "jobs": [
+    {
+     "code": "LY12",
+     "id": "sideways-puzzles-and-drills-board-full-height-2026-11-12"
+    },
+    {
+     "code": "LS9",
+     "id": "lesson-sideways-board-full-height-2026-11-12"
+    },
+    {
+     "code": "PL7",
+     "id": "sideways-play-board-full-height-2026-11-12"
+    },
+    {
+     "code": "TS1",
+     "id": "tactics-strategy-sideways-board-full-height-2026-11-12"
+    },
+    {
+     "code": "ON1",
+     "id": "online-game-board-full-size-2026-11-12"
+    }
+   ],
+   "look": "Sideways: the board at the full height (360 of 375) on Puzzles and both drills, the lesson, Play vs computer and Pass and Play, Tactics and Strategy, the online game",
+   "orientation": "sideways",
+   "state": "Puzzle; Practice your mistakes; lesson demo; Play game 4 plies; Tactics; online game (needs a live online game)",
+   "existingCard": "SC card 17 SDW-4 (puzzle), SDW-5 (mistakes drill) only",
+   "ownTap": false,
+   "recorded": null,
+   "confidence": "ambiguous",
+   "note": "all five jobs' close is 'his look at q40'; lesson, Play, Pass and Play, Tactics/Strategy sideways have no step; ON1's online game needs a live online game (second device or server) so it stays a Desk item",
+   "jobCodes": [
+    "LY12",
+    "LS9",
+    "PL7",
+    "TS1",
+    "ON1"
+   ]
+  },
+  {
+   "g": "S03",
+   "jobs": [
+    {
+     "code": "LY20",
+     "id": "one-bottom-row-pattern-on-every-board-screen-2026-12-15"
+    }
+   ],
+   "look": "One bottom-row order on every board screen, Flip in each (pick A); his OK on the mock-ups first",
+   "orientation": "both",
+   "state": "Play, Pass and Play, Puzzles, drill, Review, lesson, Tactics rows",
+   "existingCard": "SC card 10 BRD (rows visible at BRD-3/4/5/7) and SDW",
+   "ownTap": false,
+   "recorded": null,
+   "confidence": "ambiguous",
+   "note": "LY20 waits on his OK of mock-ups AND the phone look; a row-by-row card is new",
+   "jobCodes": [
+    "LY20"
+   ]
+  }
+ ],
+ "deskOnly": [
+  {
+   "jobs": [
+    {
+     "code": "ON3",
+     "id": "video-call-timeout-and-optout"
+    }
+   ],
+   "why": "second device: a call not answered (20 s) and the ring switch need two phones",
+   "kind": "second device"
+  },
+  {
+   "jobs": [
+    {
+     "code": "ON2",
+     "id": "online-clock-flag-fall-auto-end"
+    }
+   ],
+   "why": "online clocks: the flag falling needs two phones in a live game",
+   "kind": "second device"
+  },
+  {
+   "jobs": [
+    {
+     "code": "PL5",
+     "id": "draws-insufficient-material-and-dead-positions"
+    }
+   ],
+   "why": "online game reduced to bare kings: two phones, Firestore",
+   "kind": "second device"
+  },
+  {
+   "jobs": [
+    {
+     "code": "ON1",
+     "id": "online-game-board-full-size-2026-11-12"
+    }
+   ],
+   "why": "the online game board (192 upright): a live online game; it appears under S02 for its sideways look only if a live game exists (second device)",
+   "kind": "second device"
+  },
+  {
+   "jobs": [
+    {
+     "code": "RV8",
+     "id": "review-ask-why-opens-a-sheet-with-a-question-box-and-this-games-questions-2026-12-01"
+    }
+   ],
+   "why": "Ask why needs his `firebase deploy --only functions:askWhy` before it answers",
+   "kind": "deploy"
+  },
+  {
+   "jobs": [
+    {
+     "code": "RV10",
+     "id": "long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-2026-11-22"
+    }
+   ],
+   "why": "long reviews on the server: his hand deploy of the Cloud Functions, the switch-on, Pro",
+   "kind": "deploy + own account"
+  },
+  {
+   "jobs": [
+    {
+     "code": "RV33",
+     "id": "follow-a-player-not-reimport-2026-09-23"
+    },
+    {
+     "code": "AC5",
+     "id": "usernames-follow-the-account-2026-11-12"
+    }
+   ],
+   "why": "follow a player once / usernames follow his account: his own signed-in account and a new device",
+   "kind": "own account"
+  },
+  {
+   "jobs": [
+    {
+     "code": "SC1",
+     "id": "scan-orientation-double-check"
+    }
+   ],
+   "why": "a real scan photo on his phone (camera)",
+   "kind": "own device input"
+  },
+  {
+   "jobs": [
+    {
+     "code": "HM5",
+     "id": "feedback-button-a-picture-of-the-screen-goes-with-the-note-2026-12-01"
+    }
+   ],
+   "why": "feedback button: the picture taken and shared with the note proved on his phone (his own tap and his own feedback relay) - ambiguous",
+   "kind": "own tap, own feedback relay"
+  },
+  {
+   "jobs": [
+    {
+     "code": "QA23",
+     "id": "the-suite-varies-seven-geometries-and-exactly-one-font-so-no-gate-covers-a-larger-accessibility-font-2026-10-06"
+    },
+    {
+     "code": "LY17",
+     "id": "the-app-follows-the-iphone-text-size-up-to-125-percent-2026-11-19"
+    }
+   ],
+   "why": "real iOS Larger Text / text size 125 percent is a setting of his phone, not something the app sets up (gate 365/241 cover the scaler in the harness)",
+   "kind": "his phone's own setting"
+  },
+  {
+   "jobs": [
+    {
+     "code": "LY15",
+     "id": "in-the-ipad-home-screen-app-landscape-reviews-board-uses-the-full-screen-height-under-the-status-bar-and-the-bottom-strip-2026-11-25"
+    }
+   ],
+   "why": "his iPad: parked by CLAUDE.md until the phone layout is settled",
+   "kind": "parked"
+  },
+  {
+   "jobs": [
+    {
+     "code": "RV31",
+     "id": "forty-rows-is-not-evidence-of-a-cut-on-the-deployed-app-2026-09-30"
+    }
+   ],
+   "why": "a real legacy 40-row store cannot be fabricated; his own phone's store",
+   "kind": "his own store"
+  },
+  {
+   "jobs": [
+    {
+     "code": "DR3",
+     "id": "drill-accepts-one-move-only"
+    }
+   ],
+   "why": "a drill card whose review had an Excellent second move: his own stored card (a seeded card is not his)",
+   "kind": "his own store (ambiguous)"
+  },
+  {
+   "jobs": [
+    {
+     "code": "RV21",
+     "id": "played-game-review-shows-no-rating-though-the-app-holds-one-2026-09-28"
+    }
+   ],
+   "why": "a game he played in the app has no rating: needs his own played game (online ones need the account)",
+   "kind": "his own game (ambiguous)"
+  },
+  {
+   "jobs": [
+    {
+     "code": "LS8",
+     "id": "desk-flip-branch-wrap-decision-2026-09-28"
+    },
+    {
+     "code": "RV20",
+     "id": "picking-quick-after-a-deeper-review-keeps-the-deeper-grades-under-the-quick-label-2026-11-20"
+    },
+    {
+     "code": "HM8",
+     "id": "wording-check-2026-11-12"
+    },
+    {
+     "code": "HM2",
+     "id": "post-product-questions-in-batches"
+    },
+    {
+     "code": "LS11",
+     "id": "bench-lesson-one-format-two-content-types-2026-09-28"
+    },
+    {
+     "code": "BR4",
+     "id": "brilliancy-library-seeds-from-lichess-public-puzzles-2026-11-21"
+    },
+    {
+     "code": "QA33",
+     "id": "registers-canonise-375x730-after-r19-settled-761-2026-10-06"
+    },
+    {
+     "code": "SP1",
+     "id": "speed-check-regressions-2026-11-12"
+    },
+    {
+     "code": "LS2",
+     "id": "explanation-boxes-must-not-time-out-2026-09-24"
+    }
+   ],
+   "why": "not a look at app state: decisions, Desk posting, audits, pictures for a run question, or toast timings that need a rank-up/online (LS2)",
+   "kind": "not a gallery look"
+  },
+  {
+   "jobs": [
+    {
+     "code": "LY4",
+     "id": "desktop-check-remaining-2026-11-12"
+    }
+   ],
+   "why": "DSK-07 laptop Review list: a look at his COMPUTER window, not his phone (desktop cards DSK/DSX exist)",
+   "kind": "desktop, not phone"
+  },
+  {
+   "jobs": [
+    {
+     "code": "OP13",
+     "id": "preview-gallery-cards-for-every-look-batch-15-left-waiting-on-him-2026-12-04"
+    },
+    {
+     "code": "OP8",
+     "id": "load-the-550-phone-checks-into-the-preview-gallery-2026-11-16"
+    }
+   ],
+   "why": "the gallery-building jobs themselves: their close is his recording of the gallery, so they close when QA44 is recorded",
+   "kind": "the gallery itself"
+  }
+ ],
+ "cards": [
+  {
+   "id": "SCR",
+   "c": "The bottom of the screen: no blank strip",
+   "l": "1 \\u00b7 SCR \\u00b7 The bottom of every page reaches the bottom of your screen",
+   "steps": [],
+   "h": null,
+   "hasR": false,
+   "servesJobs": "LY8",
+   "lookStatus": "OWED",
+   "orientation": "upright",
+   "group": "gallery ask queue SC (Preview gallery, in the card order shown)",
+   "harnessFixedState": false
+  },
+  {
+   "id": "LSN",
+   "c": "Lessons and Tactics: seven checks",
+   "l": "2 · LSN · Lessons and Tactics: seven checks, one after another",
+   "steps": [
+    {
+     "id": "LSN-1",
+     "at": 1500,
+     "caption": "Lesson at the demo\\'s end: the footer icons are one size, as on Review",
+     "recordedVerdict": null
+    },
+    {
+     "id": "LSN-2",
+     "at": 8000,
+     "caption": "Copy moves from the lesson\\'s ⋯ sheet: its row says Copied and the sheet stays up",
+     "recordedVerdict": [
+      "NOT SEEN"
+     ]
+    },
+    {
+     "id": "LSN-3",
+     "at": 15000,
+     "caption": "Practice with hints on: the hint words sit inside the note box, a cut line ends in …",
+     "recordedVerdict": null
+    },
+    {
+     "id": "LSN-4",
+     "at": 24000,
+     "caption": "Two Bishops Mate from your Home Screen icon: the board is full width",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "LSN-5",
+     "at": 32000,
+     "caption": "Tactics: the Pawn fork card, its words match the board",
+     "recordedVerdict": [
+      "NOT SEEN"
+     ]
+    },
+    {
+     "id": "LSN-6",
+     "at": 40000,
+     "caption": "Strategy: the positions match their words",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "LSN-7",
+     "at": 48000,
+     "caption": "Turn Airplane mode ON now: the offline words show whole, then a thin amber line covering nothing",
+     "recordedVerdict": null
+    },
+    {
+     "id": "LSN-8",
+     "at": 62000,
+     "caption": "Turn Airplane mode off again. End of card",
+     "recordedVerdict": null
+    }
+   ],
+   "h": 66000,
+   "hasR": true,
+   "servesJobs": "LS4,LS6,LS10,TS2",
+   "lookStatus": "mixed: LSN-4 PASS recorded, LSN-2/5 NOT SEEN (re-record), LSN-6 PASS; the card as a whole OWED",
+   "orientation": "upright",
+   "group": "gallery ask queue SC (Preview gallery, in the card order shown)",
+   "harnessFixedState": false
+  },
+  {
+   "id": "DRL",
+   "c": "Puzzles and the drills: seven checks",
+   "l": "3 · DRL · Puzzles and the two drills: seven checks, one after another",
+   "steps": [
+    {
+     "id": "DRL-1",
+     "at": 1500,
+     "caption": "A puzzle with its hint: the hint reads whole",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "DRL-3",
+     "at": 8000,
+     "caption": "Practice your mistakes: the hint names this position\\'s idea",
+     "recordedVerdict": null
+    },
+    {
+     "id": "DRL-4",
+     "at": 16000,
+     "caption": "Show move: the advantage bar reads before and after the move",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "DRL-5",
+     "at": 23000,
+     "caption": "Next: Prev and Next sit clear of the tab bar",
+     "recordedVerdict": null
+    },
+    {
+     "id": "DRL-6",
+     "at": 30000,
+     "caption": "Your brilliant moves: the counter opens a chooser of card numbers",
+     "recordedVerdict": null
+    },
+    {
+     "id": "DRL-7",
+     "at": 37000,
+     "caption": "The last number picked: that card is on the board",
+     "recordedVerdict": null
+    },
+    {
+     "id": "DRL-8",
+     "at": 43000,
+     "caption": "Show move: the explanation, and more shows all of it",
+     "recordedVerdict": null
+    },
+    {
+     "id": "DRL-9",
+     "at": 52000,
+     "caption": "End of card",
+     "recordedVerdict": null
+    }
+   ],
+   "h": 56000,
+   "hasR": true,
+   "servesJobs": "QA10,DR4,PZ7",
+   "lookStatus": "mixed: DRL-1 and DRL-4 PASS recorded; DRL-3/8 OWED (bar covered them)",
+   "orientation": "upright",
+   "group": "gallery ask queue SC (Preview gallery, in the card order shown)",
+   "harnessFixedState": false
+  },
+  {
+   "id": "PLY",
+   "c": "Play and the look: five checks",
+   "l": "4 · PLY · Play and the look of the app: five checks, one after another",
+   "steps": [
+    {
+     "id": "PLY-1",
+     "at": 1500,
+     "caption": "Look and feel: Playful and Classic each show their own icons",
+     "recordedVerdict": null
+    },
+    {
+     "id": "PLY-2",
+     "at": 8000,
+     "caption": "A game four moves in: the board sits between the two player bars and stays full size",
+     "recordedVerdict": null
+    },
+    {
+     "id": "PLY-3",
+     "at": 20000,
+     "caption": "A game from a set-up position: 3. Bc4 Nf6, numbered from move 3",
+     "recordedVerdict": null
+    },
+    {
+     "id": "PLY-4",
+     "at": 30000,
+     "caption": "Analyze it: the review strip reads 3. Bc4 Nf6, not 1.",
+     "recordedVerdict": null
+    },
+    {
+     "id": "PLY-6",
+     "at": 42000,
+     "caption": "End of card",
+     "recordedVerdict": null
+    }
+   ],
+   "h": 45000,
+   "hasR": true,
+   "servesJobs": "PL8,PL4,HM7",
+   "lookStatus": "OWED (PLY-3/4 for PL8)",
+   "orientation": "upright",
+   "group": "gallery ask queue SC (Preview gallery, in the card order shown)",
+   "harnessFixedState": false
+  },
+  {
+   "id": "RVW",
+   "c": "Review of a game: seven checks",
+   "l": "5 · RVW · Review of a game: seven checks, one after another",
+   "steps": [
+    {
+     "id": "RVW-1",
+     "at": 1500,
+     "caption": "While it analyses: the waiting line says what it waits for, the seconds counting",
+     "recordedVerdict": null
+    },
+    {
+     "id": "RVW-2",
+     "at": 52000,
+     "caption": "Summary: White and Black over their numbers; Best, Excellent and Good in three greens",
+     "recordedVerdict": null
+    },
+    {
+     "id": "RVW-3",
+     "at": 59000,
+     "caption": "Move 7: the grade sheet, opened by the why chip, says what the moves do",
+     "recordedVerdict": [
+      "CHECK"
+     ]
+    },
+    {
+     "id": "RVW-4",
+     "at": 66000,
+     "caption": "Next tapped: one move on, never the star",
+     "recordedVerdict": null
+    },
+    {
+     "id": "RVW-5",
+     "at": 72000,
+     "caption": "The engine line on: its moves come in within a second or two",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "RVW-6",
+     "at": 80000,
+     "caption": "Engine line off, the analysis board, then Exit: the engine line stays off",
+     "recordedVerdict": null
+    },
+    {
+     "id": "RVW-8",
+     "at": 88000,
+     "caption": "End of card",
+     "recordedVerdict": null
+    }
+   ],
+   "h": 91000,
+   "hasR": true,
+   "servesJobs": "RV9,RV26,RV29",
+   "lookStatus": "mixed: RVW-3 CHECK, RVW-5 PASS",
+   "orientation": "upright",
+   "group": "gallery ask queue SC (Preview gallery, in the card order shown)",
+   "harnessFixedState": false
+  },
+  {
+   "id": "LST",
+   "c": "The Review list with your games: seven checks",
+   "l": "6 · LST · The Review list with your own games: seven checks, one after another",
+   "steps": [
+    {
+     "id": "LST-1",
+     "at": 1500,
+     "caption": "The Review list: Analyze game near the top, Your games with its search box, the page scrolls as one",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "LST-2",
+     "at": 8000,
+     "caption": "A game card: three rows and its depth button (Quick, Deep, Deeper, Deepest)",
+     "recordedVerdict": null
+    },
+    {
+     "id": "LST-3",
+     "at": 15000,
+     "caption": "Fetch and Analyze game: white words on the deeper blue",
+     "recordedVerdict": null
+    },
+    {
+     "id": "LST-4",
+     "at": 21000,
+     "caption": "Filter: the Result and Time control chips, and the N of M count",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "LST-5",
+     "at": 28000,
+     "caption": "Won picked: only your wins, and the count says how many of all",
+     "recordedVerdict": [
+      "NOT SEEN"
+     ]
+    },
+    {
+     "id": "LST-6",
+     "at": 35000,
+     "caption": "The foot of the list: the line that says how many games are shown",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "LST-7",
+     "at": 43000,
+     "caption": "Your newest game: each player\\'s flag beside the name",
+     "recordedVerdict": null
+    },
+    {
+     "id": "LST-8",
+     "at": 56000,
+     "caption": "End of card",
+     "recordedVerdict": null
+    }
+   ],
+   "h": null,
+   "hasR": true,
+   "servesJobs": "RV30,RV24,RV27,RV31,RV15",
+   "lookStatus": "mixed: LST-1 and LST-6 PASS; LST-4/5 count NOT SEEN (QA38 fixed)",
+   "orientation": "upright",
+   "group": "gallery ask queue SC (Preview gallery, in the card order shown)",
+   "harnessFixedState": false
+  },
+  {
+   "id": "DSK",
+   "c": "Your computer: every board and page screen at 1920x1080 and 1440x900",
+   "l": "7 · DSK · Your computer in its full window: record it at 1920 by 1080, then at 1440 by 900",
+   "steps": [],
+   "h": null,
+   "hasR": false,
+   "servesJobs": "LY4 (desktop)",
+   "lookStatus": "OWED but a desktop look, not a phone look",
+   "orientation": "desktop 1920x1080 / 1440x900",
+   "group": "gallery ask queue SC (Preview gallery, in the card order shown)",
+   "harnessFixedState": false
+  },
+  {
+   "id": "SPD",
+   "c": "Speed with your own games: Home, the games list and a review",
+   "l": "8 · SPD · Speed on your phone with your own games: time each screen",
+   "steps": [],
+   "h": null,
+   "hasR": false,
+   "servesJobs": "SP1 speed check (ambiguous: also listed under deskOnly as not a look at app state)",
+   "lookStatus": "OWED (with his own games)",
+   "orientation": "upright",
+   "group": "gallery ask queue SC (Preview gallery, in the card order shown)",
+   "harnessFixedState": false
+  },
+  {
+   "id": "PZS",
+   "c": "Puzzles: a solve plays itself - the banner, the glow and the sound",
+   "l": "9 \\u00b7 PZS \\u00b7 Puzzles: a solve plays itself, with the banner, the glow and the sound",
+   "steps": [],
+   "h": null,
+   "hasR": false,
+   "servesJobs": "PZ4,PZ6",
+   "lookStatus": "OWED",
+   "orientation": "upright",
+   "group": "gallery ask queue SC (Preview gallery, in the card order shown)",
+   "harnessFixedState": false
+  },
+  {
+   "id": "BRD",
+   "c": "Every board screen: one height, full width, no tab bar",
+   "l": "10 · BRD · Every screen with a board: the board at one height, full width, no tab bar",
+   "steps": [
+    {
+     "id": "BRD-1",
+     "at": 1500,
+     "caption": "Puzzles: the board at the one height, full width, no tab bar; the hollow triangles and Puzzle N of M in the top row",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "BRD-2",
+     "at": 8000,
+     "caption": "Tap the puzzle count: a box to type a puzzle number",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "BRD-3",
+     "at": 15000,
+     "caption": "A game against the computer: the board at the same height, no tab bar",
+     "recordedVerdict": [
+      "FAIL"
+     ]
+    },
+    {
+     "id": "BRD-4",
+     "at": 24000,
+     "caption": "King and Queen Mate nine moves in: the method note whole in the text box, the board under it at the same height",
+     "recordedVerdict": [
+      "FAIL"
+     ]
+    },
+    {
+     "id": "BRD-5",
+     "at": 33000,
+     "caption": "Tactics: Back, Previous, Motif 1 of 13 over its name, Next and Menu in the top row; Tactics and Strategy in the card",
+     "recordedVerdict": [
+      "FAIL"
+     ]
+    },
+    {
+     "id": "BRD-6",
+     "at": 41000,
+     "caption": "Strategy, from the switch in the card: the board at the same height",
+     "recordedVerdict": [
+      "FAIL"
+     ]
+    },
+    {
+     "id": "BRD-7",
+     "at": 48000,
+     "caption": "Practice your mistakes: the row of types above the board, each with how many it keeps",
+     "recordedVerdict": [
+      "FAIL"
+     ]
+    },
+    {
+     "id": "BRD-9",
+     "at": 56000,
+     "caption": "End of card",
+     "recordedVerdict": null
+    }
+   ],
+   "h": 59000,
+   "hasR": true,
+   "servesJobs": "LY13,LY11,LY6,LY19",
+   "lookStatus": "mixed: BRD-1/2 PASS; BRD-3..7 recorded FAIL on the old layout - LY19/QA38 re-record OWED",
+   "orientation": "upright",
+   "group": "gallery ask queue SC (Preview gallery, in the card order shown)",
+   "harnessFixedState": false
+  },
+  {
+   "id": "RVX",
+   "c": "Review: the line cards, Ask why and the last move",
+   "l": "11 · RVX · Review of a game: the summary, the line cards on Full, the grade sheet, Ask why and the last move",
+   "steps": [
+    {
+     "id": "RVX-1",
+     "at": 1500,
+     "caption": "While it analyses: the board plays the game from move 1, in order",
+     "recordedVerdict": [
+      "NOT SEEN"
+     ]
+    },
+    {
+     "id": "RVX-2",
+     "at": 50000,
+     "caption": "Summary: the zero counts and the word no easy to read; each Skills number a full tap",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "RVX-3",
+     "at": 57000,
+     "caption": "The start position: no empty band around the board",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "RVX-4",
+     "at": 63000,
+     "caption": "Move 4 for Black, the graph on Full: the board full width; the three line cards in one row, labelled for Black",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "RVX-5",
+     "at": 71000,
+     "caption": "Next key moment: it lands on a graded move, never on a book move",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "RVX-6",
+     "at": 78000,
+     "caption": "The grade sheet: its close X on the move\\'s own line, the rest of the line for words",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "RVX-7",
+     "at": 85000,
+     "caption": "Ask why: the sheet with its question box and this game\\'s questions",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "RVX-8",
+     "at": 93000,
+     "caption": "The last move, 17.Rd8 mate: no result card on the board; the box under it says how it ended",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "RVX-10",
+     "at": 100000,
+     "caption": "End of card",
+     "recordedVerdict": null
+    }
+   ],
+   "h": 103000,
+   "hasR": true,
+   "servesJobs": "RV5,RV4,RV7,RV9",
+   "lookStatus": "mixed: RVX-2..8 PASS recorded; RVX-1 NOT SEEN (QA36)",
+   "orientation": "upright",
+   "group": "gallery ask queue SC (Preview gallery, in the card order shown)",
+   "harnessFixedState": false
+  },
+  {
+   "id": "HOM",
+   "c": "Home, the Review list and the Puzzles road",
+   "l": "12 · HOM · Home at full size, the Review list's accounts and game cards, and the Puzzles road",
+   "steps": [
+    {
+     "id": "HOM-1",
+     "at": 1500,
+     "caption": "Home at full size: nothing shrunk, spread evenly down to the tab bar, Colors and Style last",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "HOM-2",
+     "at": 9000,
+     "caption": "The Review list: each account a chip at the top; the tab labels whole words, at the largest text sizes too",
+     "recordedVerdict": [
+      "PASS"
+     ]
+    },
+    {
+     "id": "HOM-3",
+     "at": 17000,
+     "caption": "Your game cards: your brilliant moves marked, an opponent\\'s not counted as yours; a game in progress has the depth button",
+     "recordedVerdict": [
+      "NOT SEEN"
+     ]
+    },
+    {
+     "id": "HOM-4",
+     "at": 26000,
+     "caption": "The Puzzles road: the locked rank names easy to read",
+     "recordedVerdict": [
+      "NOT SEEN"
+     ]
+    },
+    {
+     "id": "HOM-5",
+     "at": 34000,
+     "caption": "End of card",
+     "recordedVerdict": null
+    }
+   ],
+   "h": 37000,
+   "hasR": true,
+   "servesJobs": "HM3,RV19,RV28,PZ-road",
+   "lookStatus": "mixed: HOM-1/2 PASS; HOM-3/4 NOT SEEN (QA38 fixed)",
+   "orientation": "upright",
+   "group": "gallery ask queue SC (Preview gallery, in the card order shown)",
+   "harnessFixedState": false
+  },
+  {
+   "id": "BRX",
+   "c": "Your brilliant moves: solve one yourself, then play on",
+   "l": "13 · BRX · Your brilliant moves: you solve one, see its line, then play on",
+   "steps": [
+    {
+     "id": "BRX-1",
+     "at": 1500,
+     "caption": "Your brilliant moves: play the brilliant move yourself now",
+     "recordedVerdict": null
+    },
+    {
+     "id": "BRX-2",
+     "at": 14000,
+     "caption": "Solved: the Brilliant !! on its square, and one row with the circled Play in the middle",
+     "recordedVerdict": null
+    },
+    {
+     "id": "BRX-3",
+     "at": 22000,
+     "caption": "Tap the circled Play: the line plays out on the board",
+     "recordedVerdict": null
+    },
+    {
+     "id": "BRX-4",
+     "at": 34000,
+     "caption": "Now play on with a weak move: it is named with why, marked ??, and the curled arrow takes you back",
+     "recordedVerdict": null
+    },
+    {
+     "id": "BRX-5",
+     "at": 50000,
+     "caption": "End of card",
+     "recordedVerdict": null
+    }
+   ],
+   "h": 53000,
+   "hasR": true,
+   "servesJobs": "BR2,BR3,BR9,BR6",
+   "lookStatus": "OWED (needs his own cards and tap)",
+   "orientation": "upright",
+   "group": "gallery ask queue SC (Preview gallery, in the card order shown)",
+   "harnessFixedState": false
+  },
+  {
+   "id": "DSX",
+   "c": "Your computer, part two: the screens card 7 does not walk",
+   "l": "14 · DSX · Your computer in its full window, part two: the Review list, the More sheet, the openings, Play setup and a lesson's practice",
+   "steps": [
+    {
+     "id": "DSX-1",
+     "at": 1500,
+     "caption": "The Review list: one centered column, nothing over the edge",
+     "recordedVerdict": null
+    },
+    {
+     "id": "DSX-2",
+     "at": 8000,
+     "caption": "Discover, the openings list: one centered group",
+     "recordedVerdict": null
+    },
+    {
+     "id": "DSX-3",
+     "at": 15000,
+     "caption": "A lesson\\'s practice: the board as tall as the window allows",
+     "recordedVerdict": null
+    },
+    {
+     "id": "DSX-4",
+     "at": 24000,
+     "caption": "Play setup: the sheet whole, nothing scrolling",
+     "recordedVerdict": null
+    },
+    {
+     "id": "DSX-5",
+     "at": 31000,
+     "caption": "A reviewed game (about 45 seconds the first time): the board as tall as the window allows",
+     "recordedVerdict": null
+    },
+    {
+     "id": "DSX-6",
+     "at": 82000,
+     "caption": "Its More sheet: every row on screen, nothing scrolling",
+     "recordedVerdict": null
+    },
+    {
+     "id": "DSX-7",
+     "at": 90000,
+     "caption": "End of card",
+     "recordedVerdict": null
+    }
+   ],
+   "h": 93000,
+   "hasR": true,
+   "servesJobs": "LY4 desktop list",
+   "lookStatus": "OWED, desktop look",
+   "orientation": "desktop 1920x1080 / 1440x900",
+   "group": "gallery ask queue SC (Preview gallery, in the card order shown)",
+   "harnessFixedState": false
+  },
+  {
+   "id": "KEV",
+   "c": "Your game against Kevitsch: our review beside chess.com's",
+   "l": "15 · KEV · Your game against Kevitsch: our review beside chess.com's",
+   "steps": [
+    {
+     "id": "KEV-1",
+     "at": 1500,
+     "caption": "Your game against Kevitsch opens from your list and is analyzed",
+     "recordedVerdict": null
+    },
+    {
+     "id": "KEV-2",
+     "at": 55000,
+     "caption": "The summary: both players\\' grade rows and accuracies, beside chess.com\\'s 58.8 and 47.5",
+     "recordedVerdict": null
+    },
+    {
+     "id": "KEV-3",
+     "at": 68000,
+     "caption": "End of card",
+     "recordedVerdict": null
+    }
+   ],
+   "h": 71000,
+   "hasR": true,
+   "servesJobs": "RV22,RV12",
+   "lookStatus": "OWED",
+   "orientation": "upright",
+   "group": "gallery ask queue SC (Preview gallery, in the card order shown)",
+   "harnessFixedState": false
+  },
+  {
+   "id": "LNG",
+   "c": "Your game that stalled at move 68: its review runs to the end",
+   "l": "16 · LNG · Your game that stalled at move 68 of 103: its review runs to the end",
+   "steps": [
+    {
+     "id": "LNG-1",
+     "at": 1500,
+     "caption": "Your 103-move game opens from your list: the waiting line counts the moves",
+     "recordedVerdict": null
+    },
+    {
+     "id": "LNG-2",
+     "at": 50000,
+     "caption": "Keep recording past move 68 of 103 until the summary shows. End of card",
+     "recordedVerdict": null
+    }
+   ],
+   "h": null,
+   "hasR": true,
+   "servesJobs": "RV18",
+   "lookStatus": "OWED",
+   "orientation": "upright",
+   "group": "gallery ask queue SC (Preview gallery, in the card order shown)",
+   "harnessFixedState": false
+  },
+  {
+   "id": "SDW",
+   "c": "Sideways once, then upright: every check that turns the phone",
+   "l": "17 · SDW · Turn the phone once: every sideways check, then the same screens upright",
+   "steps": [
+    {
+     "id": "SDW-1",
+     "at": 1500,
+     "caption": "Turn the phone sideways now, and keep it sideways until the card asks you to turn it back. The game is being reviewed",
+     "recordedVerdict": null
+    },
+    {
+     "id": "SDW-2",
+     "at": 52000,
+     "caption": "Sideways, move 7 in Review: the sentence under the board shows both lines whole (was RVW-7)",
+     "recordedVerdict": null
+    },
+    {
+     "id": "SDW-3",
+     "at": 60000,
+     "caption": "Sideways, Review: the row steps one move back and on; Auto-play is in the ... sheet (was RVX-9)",
+     "recordedVerdict": null
+    },
+    {
+     "id": "SDW-4",
+     "at": 68000,
+     "caption": "Sideways, a puzzle: Prev and Next puzzle are clear of the bottom (was DRL-2)",
+     "recordedVerdict": null
+    },
+    {
+     "id": "SDW-5",
+     "at": 76000,
+     "caption": "Sideways, Practice your mistakes: the board as big as it can be, no tab bar (was BRD-8)",
+     "recordedVerdict": null
+    },
+    {
+     "id": "SDW-6",
+     "at": 84000,
+     "caption": "Sideways, the menu: tap outside the sheet, it closes (was PLY-5)",
+     "recordedVerdict": null
+    },
+    {
+     "id": "SDW-7",
+     "at": 97000,
+     "caption": "Now turn the phone upright, and keep it upright to the end of the card",
+     "recordedVerdict": null
+    },
+    {
+     "id": "SDW-8",
+     "at": 104000,
+     "caption": "Upright, move 7 in Review: the sentence is in the grade sheet, opened by the why chip",
+     "recordedVerdict": null
+    },
+    {
+     "id": "SDW-9",
+     "at": 112000,
+     "caption": "Upright, Review: the row steps one move back and on",
+     "recordedVerdict": null
+    },
+    {
+     "id": "SDW-10",
+     "at": 120000,
+     "caption": "Upright, a puzzle: Prev and Next puzzle are clear of the tab bar",
+     "recordedVerdict": null
+    },
+    {
+     "id": "SDW-11",
+     "at": 128000,
+     "caption": "Upright, Practice your mistakes: the board at the one height, full width",
+     "recordedVerdict": null
+    },
+    {
+     "id": "SDW-12",
+     "at": 136000,
+     "caption": "Upright, the menu: tap outside the sheet, it closes",
+     "recordedVerdict": null
+    },
+    {
+     "id": "SDW-13",
+     "at": 149000,
+     "caption": "End of card",
+     "recordedVerdict": null
+    }
+   ],
+   "h": 152000,
+   "hasR": true,
+   "servesJobs": "LY2,LY12,RV40 (sideways steps), QA39",
+   "lookStatus": "OWED",
+   "orientation": "sideways then upright",
+   "group": "gallery ask queue SC (Preview gallery, in the card order shown)",
+   "harnessFixedState": false
+  }
+ ],
+ "harnessFixedStates": [
+  {
+   "id": "k10",
+   "what": "game over: board the size it was mid-game, row Review/Rematch",
+   "list": "TS (the ask-queue fixtures gates drive through b.card(...): gates 10, 11, 12, 13, 14, 30, 31, 35, 15 and drive/*.js)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "k8",
+   "what": "four plies in: board the size it was at move 0",
+   "list": "TS (the ask-queue fixtures gates drive through b.card(...): gates 10, 11, 12, 13, 14, 30, 31, 35, 15 and drive/*.js)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "k11 (demo end)",
+   "what": "demo end: board edge to edge, Other lines where Flip was",
+   "list": "TS (the ask-queue fixtures gates drive through b.card(...): gates 10, 11, 12, 13, 14, 30, 31, 35, 15 and drive/*.js)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "k11 (practice)",
+   "what": "practice: edge to edge, same top as the demo",
+   "list": "TS (the ask-queue fixtures gates drive through b.card(...): gates 10, 11, 12, 13, 14, 30, 31, 35, 15 and drive/*.js)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "A-06",
+   "what": "the whole hint in the header, no piece covered",
+   "list": "TS (the ask-queue fixtures gates drive through b.card(...): gates 10, 11, 12, 13, 14, 30, 31, 35, 15 and drive/*.js)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "US-R01",
+   "what": "Review: Opera Game imported and analysed (about 45 s)",
+   "list": "TS (the ask-queue fixtures gates drive through b.card(...): gates 10, 11, 12, 13, 14, 30, 31, 35, 15 and drive/*.js)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "y3 (layout readout)",
+   "what": "tile ink line",
+   "list": "TS (the ask-queue fixtures gates drive through b.card(...): gates 10, 11, 12, 13, 14, 30, 31, 35, 15 and drive/*.js)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "y3 (home emoji)",
+   "what": "Home: four emoji, one visual size",
+   "list": "TS (the ask-queue fixtures gates drive through b.card(...): gates 10, 11, 12, 13, 14, 30, 31, 35, 15 and drive/*.js)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "HOME",
+   "what": "the four tiles",
+   "list": "WK (Play all full walk, gate 23 and gate 15 walk it)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "MENU",
+   "what": "settings sheet",
+   "list": "WK (Play all full walk, gate 23 and gate 15 walk it)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "LOOK",
+   "what": "colors and pieces picker",
+   "list": "WK (Play all full walk, gate 23 and gate 15 walk it)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "PLAY-SETUP",
+   "what": "opponent, color, time control",
+   "list": "WK (Play all full walk, gate 23 and gate 15 walk it)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "PLAY-LIVE",
+   "what": "live game four plies in",
+   "list": "WK (Play all full walk, gate 23 and gate 15 walk it)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "PLAY-OVER",
+   "what": "game over",
+   "list": "WK (Play all full walk, gate 23 and gate 15 walk it)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "LESSON-LIST",
+   "what": "openings list",
+   "list": "WK (Play all full walk, gate 23 and gate 15 walk it)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "LESSON-DEMO",
+   "what": "demo at last move",
+   "list": "WK (Play all full walk, gate 23 and gate 15 walk it)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "LESSON-PRACTICE",
+   "what": "practice before first move",
+   "list": "WK (Play all full walk, gate 23 and gate 15 walk it)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "PUZZLE",
+   "what": "first puzzle",
+   "list": "WK (Play all full walk, gate 23 and gate 15 walk it)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "PUZZLE-HINT",
+   "what": "puzzle with hint",
+   "list": "WK (Play all full walk, gate 23 and gate 15 walk it)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "REVIEW-ENTRY",
+   "what": "review entry",
+   "list": "WK (Play all full walk, gate 23 and gate 15 walk it)",
+   "harnessFixedState": true,
+   "keep": true
+  },
+  {
+   "id": "REVIEW",
+   "what": "importing the Opera Game",
+   "list": "WK (Play all full walk, gate 23 and gate 15 walk it)",
+   "harnessFixedState": true,
+   "keep": true
+  }
+ ],
+ "method": "178 open jobs (status != closed) read via ArtifactData query; 82 matched a look/phone/recording phrase in whatWouldCloseIt, remainingToClose*, outcome.whatIsLeft/status; the 14 batch-17 table rows whose waitsOn names his look/phone are inside that set; recorded verdicts from the 26 open jobs that carry lookOnPhone_2026_12_15 (the 15 Dec recording of Play all 16)"
+}
