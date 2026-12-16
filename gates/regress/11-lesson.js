@@ -226,7 +226,7 @@ L.run(async()=>{
                   fs:parseFloat(getComputedStyle(e).fontSize),gw,gh,svg:!!svg};
         }).filter(Boolean);
       });
-      const GLYPH_PIN_ALL={'Back a move':27,'Forward a move':27,'Play or pause':25.9 /* #553, see GLYPH_PIN */,'Close lesson':36,'More for this lesson':26};   // PIN MOVED WITH A FIX [#550 helper lessons, jobs/lesson-footer-icons-still-differ-6-to-8px-while-gate-157-is-green-2026-11-14]: see GLYPH_PIN // the practice block's copy of GLYPH_PIN below [#549 item (54)]; text pin 22 -> 24 at #549 item (80), see GLYPH_PIN
+      const GLYPH_PIN_ALL={'Back a move':27,'Forward a move':27,'Play or pause':25.9 /* #553, see GLYPH_PIN */,'Close lesson':36,'More for this lesson':29.3 /* RE-PINNED batch 17 QA43: the svg More (RowIcon, 19.5 of ink on its larger side) where the ⋯ text glyph was 26 */};   // PIN MOVED WITH A FIX [#550 helper lessons, jobs/lesson-footer-icons-still-differ-6-to-8px-while-gate-157-is-green-2026-11-14]: see GLYPH_PIN // the practice block's copy of GLYPH_PIN below [#549 item (54)]; text pin 22 -> 24 at #549 item (80), see GLYPH_PIN
       if(st==='demo-end'){
         L.say(foot.length===5,name+': the lesson footer shows its five buttons (precondition - without this the size checks below pass by measuring nothing)',foot.map(f=>f.aria));
         L.say(foot.every(f=>f.h>=44&&f.h<=46),name+': every footer button is still 44 to 46 tall - the fix had to go INSIDE the box, because this row is fixed and any growth here is board height spent',foot.map(f=>f.h));
@@ -243,7 +243,7 @@ L.run(async()=>{
         // (size={27}) that fontSize cannot see: size={10} left it green. It now claims only what fontSize governs, the three
         // TEXT glyphs, and the band below holds all five glyphs at their measured heights.
         const tsizes=[...new Set(foot.filter(f=>!f.svg).map(f=>f.fs))];
-        L.say(tsizes.length===1&&foot.filter(f=>!f.svg).length===2,name+': the two TEXT glyphs (Close and More) carry ONE font size (the play button shipped at 13px because it used to carry the word "Pause" - #347; since #553 it is an svg, the curled arrow at the end). fontSize does not size the three SVGs; the band below does',{textSizes:tsizes,svgCount:foot.filter(f=>f.svg).length});
+        L.say(tsizes.length===1&&foot.filter(f=>!f.svg).length===1 /* RE-KEYED batch 17 QA43: More is an svg now, so Close is the one text glyph left */,name+': the TEXT glyph (Close; More is the svg since QA43) carries ONE font size (the play button shipped at 13px because it used to carry the word "Pause" - #347; since #553 it is an svg, the curled arrow at the end). fontSize does not size the three SVGs; the band below does',{textSizes:tsizes,svgCount:foot.filter(f=>f.svg).length});
         // THE GLYPH BAND, two-sided as #395 needs: a floor cannot see a glyph GROW, and growth here costs board height.
         // Pinned to the heights measured at #545 on 049b41dfb6f1 at all four geometries: chevron SVG box 27, text line box 22.
         // NOTE the 27 is the SVG BOX, which is what the size prop sets; the polyline INK inside it is 16.2 (gate 26's lesson
@@ -259,7 +259,7 @@ L.run(async()=>{
         // PIN MOVED WITH A FIX [#553 jobs/one-set-of-navigation-symbols-means-one-thing-everywhere-in-the-app-2026-11-23, card 70]: the Play button
         // is an svg now, and at the demo's end it draws the curled arrow (RowIcon reset, a 24 x 1.08 = 25.9 box) where it painted a 33 line box of
         // the ↻ glyph; its ink is held with the others' by gate 157 TC-IR-02 (100/0 on the fix). Measured 25.9 at every geometry; the band is unchanged.
-        const GLYPH_PIN={'Back a move':27,'Forward a move':27,'Play or pause':25.9,'Close lesson':36,'More for this lesson':26};
+        const GLYPH_PIN={'Back a move':27,'Forward a move':27,'Play or pause':25.9,'Close lesson':36,'More for this lesson':29.3 /* QA43: the svg More */};
         const offBand=foot.filter(f=>!(Math.abs(f.gh-(GLYPH_PIN[f.aria]??-99))<=1.5)).map(f=>({a:f.aria,gh:f.gh,pin:GLYPH_PIN[f.aria]}));
         L.say(offBand.length===0,name+': every footer glyph is within 1.5px of its pinned height (chevrons 27, text 24) - a band, so a chevron shrunk to size={10} or grown past the row is red',offBand.length?offBand:foot.map(f=>({a:f.aria,gh:f.gh})));
         // ROTATION AUDIT [#549 item (54)]: this line DISCRIMINATES (slack 11px wide, 11px tall at the 44px box), but its HEIGHT
@@ -786,6 +786,7 @@ L.run(async()=>{
   // CONTROL-RECORD: f4199b8 2026-11-14 total=17 red=10 scope=env:CT_LS064_ONLY=1 how=trial:b400c5030c1b, the checker's mutant on f4199b8 (the wrong-move reason and the correct-move note removed: _why null, _n empty) - TC-LS-064 red 5 times at each of kunal761 and se ("Nxe5 isn't the line", "e4, correct!", "Nf3, correct!", "The book move is Bc4" without the reason, "Bc4, correct!"); precondition, board and error lines green; the tip trial:920ed207ebc6 is 17 pass 0 fail
 // CONTROL-RECORD: f36c94f8 2026-12-09 total=330 red=10 scope=trial:e082ad2be5b6 how=#555 B2 seat 4, THE TREE BEFORE q1 (048f2296's chess.jsx: the note box under the board, the board at 48): the q1 re-key's board-top lines red - demo end at kunal (207.3) and 390 (226.4), and TC-R73b at demo-end and practice-m0 at 320x568 (169), 360x640 and 375x667 (188.1) and 375x730 (226.4); the head (trial 7f94a964327a's tree) reads 330/0
 // CONTROL-RECORD: 6a0b9ce6 2026-12-09 total=330 red=7 scope=trial:64cd1168f1af how=#555 B2, the board-max rule (q14 option B: the Lesson row in the More sheet under 700 tall): the tree before it (7aea262e's chess.jsx) - the board-top lines red at kunal (207.3), 320x568 demo-end and practice-m0 (169, the board 310.9), 360x640 and 375x667 (188.1), 323/7; the fix (trial 6542cbe49cf1) 330/0
+// CONTROL-RECORD: 88234ead 2026-12-16 total=330 red=12 scope=trial:2c58deb08222 how=QA43 (batch 17, B2), THE TREE BEFORE: bb6414d4's chess.jsx - the re-keyed footer lines red at 320x568, 360x640, 375x667 and 375x730: the one text glyph (Close; More was a second text glyph), and the demo and practice glyph bands (More 26 against the svg's 29.3 pin). Trial bbb4c82964d0 330/0
   if(!process.env.CT_LS058_ONLY&&!process.env.CT_LS061_ONLY){
     const lc=(t)=>{t=String(t||'').trim();return t?t.charAt(0).toLowerCase()+t.slice(1).replace(/\.?$/,'.'):'';};
     for(const geo of ['kunal761','se']){
