@@ -13358,6 +13358,10 @@ function AppMain(){
         /* QA35 (jobs/gallery-cards-kev-and-lng-never-open-their-games-on-his-phone-2026-12-15): KEV and LNG carry their own game, so they open on a phone whose loaded list does not hold them (his goes back to Nov 14 only; the games are 21 and 5 Sep). His list's copy is used when it is there, so its stored review and level are his; this is the fallback. */
         const _KEVG={src:'cc',acct:'Kunal2023',white:'Kunal2023',black:'Kevitsch',wr:'win',tc:'blitz',date:1758494831000,pgn:"[Date \"2026.09.21\"]\n[White \"Kunal2023\"]\n[Black \"Kevitsch\"]\n[Result \"1-0\"]\n[ECO \"D02\"]\n[WhiteElo \"709\"]\n[BlackElo \"702\"]\n[TimeControl \"300\"]\n[Termination \"Kunal2023 won on time\"]\n[Link \"https://www.chess.com/game/live/184179360928\"]\n[EndTimeUTC \"2026-09-21T22:47:11Z\"]\n[TimeClass \"blitz\"]\n[Rules \"chess\"]\n[ApiWhiteAccuracy \"58.77\"]\n[ApiBlackAccuracy \"47.51\"]\n\n1. d4 d5 2. Nf3 f6 3. c3 c6 4. e3 Bf5 5. Bd3 Bxd3 6. Qxd3 Qb6 7. O-O e6 8. Nbd2 Nd7 9. b4 O-O-O 10. a4 g5 11. Nb3 g4 12. a5 Qc7 13. Ne1 h5 14. Nc5 Nxc5 15. dxc5 Bg7 16. g3 f5 17. Ng2 Ne7 18. Nf4 Qd7 19. Bb2 h4 20. Rab1 e5 21. Ne2 e4 22. Qc2 h3 23. Qa4 a6 24. Nd4 Bxd4 25. cxd4 Kc7 26. Bc3 Rb8 27. Qb3 Ng6 28. Rb2 Qf7 29. Rfb1 f4 30. exf4 Nxf4 31. gxf4 Qxf4 32. Bd2 Qf5 33. Be3 Rhg8 34. Qd1 Rbf8 35. Qd2 Qf3 36. Kf1 Qg2+ 37. Ke2 Rxf2+ 38. Bxf2 Rf8 39. Rf1 Qxh2 40. Qh6 Rd8 41. Qg7+ Rd7 42. Qxg4 Rf7 43. Qg3+ Qxg3 44. Bxg3+ 1-0"};
         const _LNGG={src:'cc',acct:'Kunal2023',white:'ishfaqk119',black:'Kunal2023',wr:'win',tc:'blitz',date:1757112627000,pgn:"[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2026.09.05\"]\n[White \"ishfaqk119\"]\n[Black \"Kunal2023\"]\n[Result \"1-0\"]\n[WhiteElo \"781\"]\n[BlackElo \"743\"]\n[TimeControl \"300\"]\n[Link \"https://www.chess.com/game/live/174055211202\"]\n\n1. e4 e5 2. Bc4 f5 3. exf5 Nc6 4. d3 Nf6 5. Nf3 Bc5 6. O-O d5 7. Bb3 Bxf5 8. Bg5 Qe7 9. Bxf6 gxf6 10. Nc3 d4 11. Nd5 Qd6 12. Nh4 Bg6 13. Qg4 f5 14. Qg5 Rf8 15. Nxg6 hxg6 16. f4 Ne7 17. Nxe7 Qxe7 18. Qxg6+ Kd7 19. fxe5 Rae8 20. Rxf5 Kc8 21. Rxf8 Rxf8 22. Qg4+ Kb8 23. e6 Qf6 24. Qe2 c6 25. e7 Bxe7 26. c3 dxc3 27. bxc3 Qxc3 28. Rf1 Bc5+ 29. Kh1 Rd8 30. h3 a6 31. Rf3 Qc1+ 32. Rf1 Qc3 33. h4 Rxd3 34. Qe8+ Ka7 35. Rf3 Rxf3 36. gxf3 Qxf3+ 37. Kh2 Bd6+ 38. Kg1 Qg3+ 39. Kf1 Qh3+ 40. Ke2 Qh2+ 41. Kd3 Qh3+ 42. Ke2 Qg4+ 43. Kd3 Qxh4 44. Qe3+ Ka8 45. Qe8+ Bb8 46. Kc3 Qh3+ 47. Kb2 Qh2+ 48. Ka3 Qd6+ 49. Kb2 Qd2+ 50. Ka3 Qa5+ 51. Kb2 Qd2+ 52. Ka3 1-0"};
+        /* QA44 RE1: his game against rodelguadalupe is not in the repo (only gate 133's position F1). The card looks for it in his list, by the opponent and the position after ply 12; if it is not there this constructed game (legal, 27 plies, reaching F1 after 6...a6, checked with this file's own move code) stands in - only 7.Re1 e5 is his. */
+        const _RE1G={src:'cc',acct:'Kunal2023',white:'Kunal2023',black:'rodelguadalupe',wr:'agreed',tc:'blitz',date:1765497600000,pgn:"[Event \"Constructed stand-in (QA44), not his real game after move 7\"]\n[Site \"Chess.com\"]\n[Date \"2026.12.12\"]\n[White \"Kunal2023\"]\n[Black \"rodelguadalupe\"]\n[Result \"1/2-1/2\"]\n\n1. d4 d5 2. e3 Nf6 3. Bd3 Nc6 4. c3 Bg4 5. Nf3 e6 6. O-O a6 7. Re1 e5 8. Nbd2 Bd6 9. h3 Bh5 10. dxe5 Nxe5 11. Nxe5 Bxe5 12. Nf3 Bd6 13. e4 dxe4 14. Bxe4 1/2-1/2"};
+        const _re1ok=(p)=>{try{const sans=parsePGN(p||'');if(sans.length<13)return false;let g=initGame();for(let i=0;i<12;i++){const mv=findMoveBySAN(g,sans[i]);if(!mv)return false;g=makeMove(g,mv);}return toFEN(g).split(' ').slice(0,4).join(' ')==='r2qkb1r/1pp2ppp/p1n1pn2/3p4/3P2b1/2PBPN2/PP3PPP/RNBQ1RK1 w kq -'&&sans[12]==='Re1';}catch(e){return false;}};
+        const _opera=()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;galAside(_OPERA);setPgnText(_OPERA);importGame(_OPERA,{});};
         const _OPERA='[White "Morphy"] [Black "Duke Karl / Count Isouard"] 1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0';
         /* #451 THE FLUSH AND THE RELOAD (jobs/preview-gallery-flush-and-load-current-asks, priority 10, Kunal
            2026-09-22: "make sure that the preview gallery is flushed of everything that you don't need anymore or
@@ -13507,12 +13511,50 @@ function AppMain(){
   _stub("PZW","up","L07","PZ8","Puzzles: two wrong moves in a row - the second wrong-move line reads whole, ending: Tap the eye to see the move"),
   _stub("PZL","up","L08","PZ5","Puzzles with the Layout readout on: the board 375 wide, no empty band"),
   _stub("DRX","up","L05","DR3","The mistakes drill: a card whose second-best move is Excellent says so"),
-  _stub("RV6","up","L14","RV36","Review: the best-three cards never show the same first move twice"),
-  _stub("RE1","up","L15","RV39,RV32,RV7,RV9","Your game against rodelguadalupe, 7.Re1: the why sheet - every sentence whole, a cut one ends in a more tap"),
-  _stub("RVF","up","L13","RV4,RV5,RV14,RV25","Review flipped to Black: every score counts from the side at the bottom of the board"),
-  _stub("RVE","up","L25","RV29","Review, the Moves view engine line: how long it takes on your phone"),
+  {id:"RV6",g:"up",looks:"L14",jobs:"RV36",c:"Review: the best-three cards never show the same first move twice",l:"Review: the best-three cards never show the same first move twice",
+   r:()=>{_opera();},
+   steps:[
+    {at:1500,id:'RV6-1',l:'The Opera Game is being analysed (about 45 seconds)'},
+    {at:52000,id:'RV6-2',l:'Move 4, three line cards under the board: each names a different first move',fn:()=>{setReviewView('moves');setPly(8);}},
+    {at:60000,id:'RV6-3',l:'Moves stepped quickly, searches cut short each time: watch the three cards while they change',fn:()=>{[20,21,22,23,24,25,26].forEach((p,i)=>setTimeout(()=>setPly(p),i*350));}},
+    {at:68000,id:'RV6-4',l:'Settled on move 13: three cards, no first move named twice'},
+    {at:76000,id:'RV6-5',l:'End of card'},
+   ], h:79000},
+  {id:"RE1",g:"up",looks:"L15",jobs:"RV39,RV32,RV7,RV9",c:"Your game against rodelguadalupe, 7.Re1: the why sheet - every sentence whole, a cut one ends in a more tap",l:"Your game against rodelguadalupe, 7.Re1: the why sheet - every sentence whole, a cut one ends in a more tap",
+   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');setReview(null);window.__ctRe1Own=null;setTimeout(()=>{const g=(ccGamesRef.current||[]).find(x=>/rodelguadalupe/i.test(x.black||'')&&_re1ok(x.pgn));window.__ctRe1Own=!!g;pickCcGame(g||_RE1G);},900);},
+   steps:[
+    {at:1500,id:'RE1-1',l:'Your game against rodelguadalupe opens and is analysed (about 40 seconds)'},
+    {at:55000,id:'RE1-2',l:'7.Re1, the why sheet: each sentence whole, or a cut one ending in a more tap',fn:()=>{setReviewView('moves');setPly(13);if(window.__ctRe1GradeWas==null)window.__ctRe1GradeWas=revGradeOpen?1:0;setRevGradeOpen(true);if(!window.__ctRe1Own)setRecCap(p=>p?{...p,l:p.l+' (stand-in game, yours is not in this list: only 7.Re1 e5 is yours)'}:p);}},
+    {at:66000,id:'RE1-3',l:'Still move 7: does the slip sentence say whose move it was, what it did, and name Nbd2; does the explanation name ...e4 as the threat'},
+    {at:75000,id:'RE1-4',l:'End of card',fn:()=>{const w=window.__ctRe1GradeWas;window.__ctRe1GradeWas=null;if(w!=null)setRevGradeOpen(w===1);}},
+   ], h:78000},
+  {id:"RVF",g:"up",looks:"L13",jobs:"RV4,RV5,RV14,RV25",c:"Review flipped to Black: every score counts from the side at the bottom of the board",l:"Review flipped to Black: every score counts from the side at the bottom of the board",
+   r:()=>{if(window.__ctRvfGraphWas==null)window.__ctRvfGraphWas=graphSize;_opera();},
+   steps:[
+    {at:1500,id:'RVF-1',l:'The Opera Game is being analysed (about 45 seconds)'},
+    {at:52000,id:'RVF-2',l:'Move 4, graph on Full, board as normal: note the first card\'s score and the graph',fn:()=>{setGraphSize('full');setReviewView('moves');setPly(7);setFlip(false);}},
+    {at:62000,id:'RVF-3',l:'Flipped: Black at the bottom. Every score now counts from Black\'s side - the cards and the graph turn over together',fn:()=>setFlip(true)},
+    {at:72000,id:'RVF-4',l:'One move on, still flipped: the scores still count from the bottom side',fn:()=>setPly(8)},
+    {at:82000,id:'RVF-5',l:'End of card',fn:()=>{setFlip(false);const g=window.__ctRvfGraphWas;window.__ctRvfGraphWas=null;if(g)setGraphSize(g);}},
+   ], h:85000},
+  {id:"RVE",g:"up",looks:"L25",jobs:"RV29",c:"Review, the Moves view engine line: how long it takes on your phone",l:"Review, the Moves view engine line: how long it takes on your phone",
+   r:()=>{_opera();},
+   steps:[
+    {at:1500,id:'RVE-1',l:'The Opera Game is being analysed (about 45 seconds)'},
+    {at:52000,id:'RVE-2',l:'Moves view, move 10: engine line off - the line row is empty',fn:()=>{setReviewView('moves');setEngOn(false);setPly(19);}},
+    {at:58000,id:'RVE-3',l:'Engine line on now: watch how long the line takes to arrive on your phone',fn:()=>setEngOn(true)},
+    {at:72000,id:'RVE-4',l:'The line, once it has arrived'},
+    {at:78000,id:'RVE-5',l:'End of card',fn:()=>setEngOn(false)},
+   ], h:81000},
   _stub("INP","up","L17","RV37,RV15,RV2","A game in progress: Review opens at its last move; the list shows its depth buttons; a new move adds only itself"),
-  _stub("TLY","up","L20","RV28,RV19","The Review list with tallied games: the first tallied row, and the marker on a reviewed game"),
+  {id:"TLY",g:"up",looks:"L20",jobs:"RV28,RV19",c:"The Review list with tallied games: the first tallied row, and the marker on a reviewed game",l:"The Review list with tallied games: the first tallied row, and the marker on a reviewed game",
+   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');setReview(null);setTimeout(()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;},300);},
+   steps:[
+    {at:2000,id:'TLY-1',l:'Your Review list, your own games with their tallies'},
+    {at:8000,id:'TLY-2',l:'The first tallied game row: whole, clear of the tab bar at the bottom',fn:()=>_scrollTo('[data-ct="game-row"]',175)},
+    {at:16000,id:'TLY-3',l:'A game where your opponent played a brilliant move: the !! marker beside the name',fn:()=>{if(!_scrollTo('[data-ct="opp-bril-mark"]',260))_scrollTo('[data-ct="game-row"]',175);}},
+    {at:24000,id:'TLY-4',l:'End of card',fn:()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;}},
+   ], h:27000},
   _stub("ONU","up","L10","ON1,LY7","An online game upright: the board at 226 full width, Resign, Draw, Leave, Chat, Flip in one row; signed out, Online’s Back is the corner"),
   _stub("MNU","up","L30,L27","PL6,LS7,HM4,LY14","The menu’s opening book row, the Openings list, Home’s pages and Play setup on one screen"),
   {id:"BRX",g:"up",looks:"L22",jobs:"BR2,BR3,BR6,BR9",c:"Your brilliant moves: solve one yourself, then play on",l:"13 · BRX · Your brilliant moves: you solve one, see its line, then play on", n:"Use your own phone with your brilliant cards in it. Press play and screen-record. It opens Your brilliant moves; when the bar says so, play the brilliant move yourself. Then look for the Brilliant !! on its square, tap the circled Play to see the line played out, and then play on with a weak move: it is named with why, marked ??, and the curled arrow puts you back. This is the real drill, so your solve counts as any drill solve does. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
