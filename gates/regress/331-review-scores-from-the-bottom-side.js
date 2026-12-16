@@ -31,7 +31,7 @@ const read=(b)=>b.page.evaluate(()=>{
   return {sc,bar:bar?(bar.innerText||'').trim():null,gr};});
 const NUM=(t)=>{if(t==null)return null;const m=String(t).match(/^([+-]?)(\d+(?:\.\d+)?)$/);if(m)return (m[1]==='-'?-1:1)*parseFloat(m[2]);const k=String(t).match(/^(-?)M(\d+)$/);if(k)return (k[1]?-1:1)*(100+ +k[2]);return null;};
 const NEG=(a,b)=>{const x=NUM(a),y=NUM(b);return x!=null&&y!=null&&x!==0&&x===-y;};
-async function flipBoard(b){await b.tapCt('rev-more',400);await b.tapText(/^Flip board$/);await b.settle(700);
+async function flipBoard(b){/* #556 landing (LY20): Review's row carries a wordless Flip (rev-flip) at 375 and wider, and tapText picks the smallest match, so the sheet route tapped the row button under the open sheet; flip by the row where it is, by the ... sheet at 320 */await (async()=>{if(await b.page.locator('[data-ct="rev-flip"]').first().isVisible().catch(()=>false)){await b.tapCt('rev-flip',400);}else{await b.tapCt('rev-more',400);await b.tapText(/^Flip board$/);}})();await b.settle(700);
   if(await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-more-sheet"],[data-ct="sheet-x"]')))await b.page.keyboard.press('Escape').catch(()=>{});await b.settle(300);}
 async function ready(b,G){const t0=Date.now();let r=null;while(Date.now()-t0<20000){r=await read(b);if(r.sc.length===3&&r.sc.every(s=>NUM(s)!=null)&&r.bar&&(!G||(r.gr&&r.gr.cy!=null)))return r;await b.page.waitForTimeout(250);}return r;}
 L.run(async()=>{
