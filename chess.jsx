@@ -5286,7 +5286,7 @@ function _RoadScenery({theme,RW,PH}){
   return(<svg width={RW} height={PH} viewBox={'0 0 '+RW+' '+PH} style={{position:'absolute',left:0,top:0,zIndex:0,pointerEvents:'none',overflow:'visible'}}>{el}</svg>);
 }
 
-function _CIcon({name,size=21,style}){
+function _CIcon({name,size=21,style,k}){
   const P={
     moves:<g fill="currentColor"><rect x="4" y="5" width="16" height="2.4" rx="1.2"/><rect x="4" y="10.8" width="16" height="2.4" rx="1.2"/><rect x="4" y="16.6" width="16" height="2.4" rx="1.2"/></g>,
     back:<path fill="currentColor" d="M15 5 L8 12 L15 19 Z"/>,
@@ -5306,7 +5306,7 @@ function _CIcon({name,size=21,style}){
     newgame:<g fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8" stroke="currentColor"/></g>,
     analyze:<g fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round"><circle cx="10.3" cy="10.1" r="6.2"/><path d="M15 14.8 L20.6 20.4"/></g>,
   };
-  return(<svg viewBox="0 0 24 24" width={size} height={size} style={{display:'block',...style}}>{P[name]||null}</svg>);
+  return(<svg viewBox={vbK(k)} width={size} height={size} style={{display:'block',...style}}>{P[name]||null}</svg>);
 }
 /* batch 13 / #553: THE DEPTH MENU (Review depth: Quick, Deep, Deeper, Deepest with his rough times, the current one ticked), one component for
    the game card's button and the review sheet's Review depth row. m = {left,top,w,z?}: fixed to the viewport; a tap outside, a scroll or a
@@ -5517,7 +5517,7 @@ function EvalGraph({analysis,plies,ply,onJump,width:askW,height,missed,bookN,pov
    shapes so its painted height is 18 viewBox units - for a row whose icons must paint one size. Only the Play setup tiles pass it (online 18 units
    as drawn, computer 17, human 15: 19.5 / 18.42 / 16.25px at 26px); every other use of these drawings is unchanged. */
 const _EQ_BOX={online:[3,21],computer:[3.5,20.5],human:[4,19]};
-function _AppIcon({name,size=24,color='currentColor',sw=2,style,eq}){
+function _AppIcon({name,size=24,color='currentColor',sw=2,style,eq,k}){
   const P={
     learn:<><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></>,
     puzzle:<path d="M9 3a2 2 0 0 1 4 0c0 .6-.2 1-.5 1.4H15a1 1 0 0 1 1 1v2.1c.4-.3.8-.5 1.4-.5a2 2 0 0 1 0 4c-.6 0-1-.2-1.4-.5V17a1 1 0 0 1-1 1h-2.6c.3-.4.5-.8.5-1.4a2 2 0 0 0-4 0c0 .6.2 1 .5 1.4H6a1 1 0 0 1-1-1v-2.6c-.4.3-.8.5-1.4.5a2 2 0 0 1 0-4c.6 0 1 .2 1.4.5V5.4A1 1 0 0 1 6 4.4h2.5C8.2 4 8 3.6 8 3"/>,
@@ -5530,7 +5530,7 @@ function _AppIcon({name,size=24,color='currentColor',sw=2,style,eq}){
     graph:<><path d="M3 20.5h18"/><path d="M3.5 16l5-5.5 4 3.5 7.5-9"/></>,   /* #554 item 106 (his q12 A): Review's graph button, a rising line over its axis (the q4/q12 pictures) */
   };
   const _eb=eq&&_EQ_BOX[name];const _k=_eb?18/(_eb[1]-_eb[0]):1,_cy=_eb?(_eb[0]+_eb[1])/2:12;
-  return(<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={_eb?sw/_k:sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={style}>{_eb?<g transform={'translate(12 '+_cy+') scale('+_k.toFixed(4)+') translate(-12 '+(-_cy)+')'}>{P[name]||null}</g>:(P[name]||null)}</svg>);
+  return(<svg width={size} height={size} viewBox={vbK(k)} fill="none" stroke={color} strokeWidth={_eb?sw/_k:sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={style}>{_eb?<g transform={'translate(12 '+_cy+') scale('+_k.toFixed(4)+') translate(-12 '+(-_cy)+')'}>{P[name]||null}</g>:(P[name]||null)}</svg>);
 }
 function _Coach({size=46,accent='var(--ac)',style='comb'}){
   /* #548 item (113), jobs/ship-the-owl-coach-drawing-approved-14-sept-2026-10-10, Kunal's answer questions/B8B-OWL ('new'): A NEW OWL
@@ -5659,9 +5659,9 @@ function MagIcon({size=23}){
    a 46% fill, while the neighbouring transport glyphs draw 21x12. That is the same defect Kunal
    caught on the analyze icon, and #359 made these arrows visible by default. Drawn, not typed. */
 // #550 round-3 suite (gate 26 TC-INV-02a): the review toolbar's star as a glyph of its own box, so every icon in that row is one height.
-function StarIcon({size=20,color='currentColor'}){
+function StarIcon({size=20,color='currentColor',k}){
   const c=size/2,R=size*0.48,r=R*0.42,pts=[];for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?r:R;pts.push((c+q*Math.cos(a)).toFixed(2)+','+(c+q*Math.sin(a)).toFixed(2));}
-  return(<svg width={size} height={size} viewBox={'0 0 '+size+' '+size} aria-hidden="true" style={{display:'block'}}><polygon points={pts.join(' ')} fill={color}/></svg>);
+  return(<svg width={size} height={size} viewBox={vbK(k,size)} aria-hidden="true" style={{display:'block'}}><polygon points={pts.join(' ')} fill={color}/></svg>);
 }
 /* #550 jobs/lesson-footer-icons-consistent, the sweep's last three rows (Review's Back|More, the puzzle row, the solved puzzle row) and
    the drill row beside them: ONE ICON SIZE WITHIN A ROW, judged by the PAINTED INK (the glyph's larger dimension), not by its box. Measured
@@ -5747,15 +5747,21 @@ const ROW_ICON_PX=24;
    Fill says what moves: hollow = items, solid = moves. A screen's 'back' (the corner chevron, ChevIcon) is none of the four.
    Amber: flags/amber-553-nav-symbols. Gate 227 walks the screens and reddens on a symbol used for another meaning.
    The boxes keep their old sizes (StepArrow 27, NavTri 26.6), so no row moves (gate 26's icon pins). */
-function StepArrow({dir='right',size=27}){
+/* batch 17 QA43 (jobs/qa29-report-only-ink-rows-at-375x761-2026-12-15, the orchestrator's ruling option 1): vbK(k) scales an icon's INK inside
+   an unchanged box - the svg keeps its width and height (so no glyph box, button or row moves) and its viewBox narrows by k about the centre. */
+/* QA43: Review's bottom row, every glyph in a 20 box, painted to ONE larger-side ink of 18 (measured at k=1, kunal761, trial 2c58deb08222: the
+   bar-ended StepEnd 15.33, StepArrow 14.08, the star 18.3 wide, Analyze 15.17, Flip 16.75) - the boxes stay 20, so nothing moves. */
+const REV_INK=18,REV_INK_K={end:REV_INK/15.33,step:REV_INK/14.08,star:REV_INK/18.3,analyze:REV_INK/15.17,flip:REV_INK/16.75};
+const vbK=(k,s=24)=>{if(!k||k===1)return '0 0 '+s+' '+s;const v=s/k,o=(s-v)/2;return o.toFixed(3)+' '+o.toFixed(3)+' '+v.toFixed(3)+' '+v.toFixed(3);};
+function StepArrow({dir='right',size=27,k}){
   const pts=dir==='left'?'17,4.25 7,12 17,19.75':'7,4.25 17,12 7,19.75';   /* 19 of ink at 27, the row's size (gate 157 TC-IR-02: 21 read one too tall beside Close's 19) */
-  return(<svg data-icon={'step-'+dir} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{display:'block'}}>
+  return(<svg data-icon={'step-'+dir} width={size} height={size} viewBox={vbK(k)} aria-hidden="true" style={{display:'block'}}>
     <polygon points={pts} fill="#ffffff" stroke="#ffffff" strokeWidth="1.4" strokeLinejoin="round"/>
   </svg>);
 }
-function StepEnd({dir='right',size=27}){
+function StepEnd({dir='right',size=27,k}){
   const pts=dir==='left'?'19,3.5 8.5,12 19,20.5':'5,3.5 15.5,12 5,20.5';
-  return(<svg data-icon={'step-'+(dir==='left'?'first':'last')} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{display:'block'}}>
+  return(<svg data-icon={'step-'+(dir==='left'?'first':'last')} width={size} height={size} viewBox={vbK(k)} aria-hidden="true" style={{display:'block'}}>
     <polygon points={pts} fill="#ffffff" stroke="#ffffff" strokeWidth="1.4" strokeLinejoin="round"/><rect x={dir==='left'?3.6:17.4} y="3.6" width="3" height="16.8" rx="1" fill="#ffffff"/>
   </svg>);
 }
@@ -5798,12 +5804,12 @@ const ROW_ICON_PATHS={
 /* ONE PAINTED SIZE: each icon's drawn ink differs inside the same 24 box (the More dots 16 wide, the eye 22), so RowIcon scales each by its own
    factor to about 19.5 of ink on its larger side - the StepArrow's 19.7, the size gate 157 holds a row to (CLAUDE.md, #395: the ink, not the box). */
 const ROW_ICON_K={moves:1.22,hint:1.0,flip:0.98 /* #555 job 78: the straight arrows span the box as the curved ones did (3 to 21, about 19.7 of ink), so the box keeps its 23.5 (gate 26's pins) */,more:1.22,analyze:1.04,review:1.04,rematch:1.02,show:0.88,reset:1.08 /* flip and reset measured 21 of ink at 1.03 and 1.14 beside the bar's 19-20 (gate 157 TC-IR-02 at se, tolerance 1) */,close:1.35,copy:0.97,share:1.02,lines:0.97,tick:1.1,feedback:1.08};
-function RowIcon({name,size:size0=ROW_ICON_PX}){
+function RowIcon({name,size:size0=ROW_ICON_PX,k}){
   const size=Math.round(size0*(ROW_ICON_K[name]||1)*10)/10;
   const own=ROW_ICON_PATHS[name];
-  if(own)return(<svg data-icon={name} viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" style={{display:'block'}}>{own}</svg>);
+  if(own)return(<svg data-icon={name} viewBox={vbK(k)} width={size} height={size} aria-hidden="true" style={{display:'block'}}>{own}</svg>);
   const alias={review:'analyze',rematch:'newgame',feedback:'chat'}[name]||name;
-  return <span data-icon={name} style={{display:'inline-flex'}}><_CIcon name={alias} size={size}/></span>;
+  return <span data-icon={name} style={{display:'inline-flex'}}><_CIcon name={alias} size={size} k={k}/></span>;
 }
 /* RowBtn: `label` is REQUIRED (it is the button's only name). `dis` dims it and makes it inert; `hot` is the toggled-on tint (the
    footer's gold); `primary` the one solid-accent action of a row. Children are ONE icon: RowIcon, StepArrow or NavTri. */
@@ -16297,14 +16303,14 @@ function AppMain(){
         const _revFlip=vp.w>=360;   /* batch 17 LY20 (jobs/one-bottom-row-pattern-on-every-board-screen-2026-12-15, his q6 = Desk 202 A): back arrows, Key move and Analyze, FLIP, then the forward arrows; at 320 the six stay and Flip is in the ... sheet only. The gap goes 8 -> 7 so the seven are 44 or more on his phone (B4 measured 43.8 at 8) */
         const _tb=(anaMode?_row1:(<div data-ct="rev-row1" data-tb="1" style={{display:'flex',gap:((vp.w<360||_whyRow)?6:(_revFlip?7:8)) /* #554 item 115: six at 320 - (320-20-5x6)/6 = 45, over 44. #554 item 106 (his q12 A): with the graph button, seven at 6 apart - 45.6 at 375 */,alignItems:'stretch'}}>{/* #550 antagonist A round 3, A3-1: Key move is NOT beside Forward - item (2) was the star 6pt from next; Analyze sits between them */}
             {/* #550 round-3 suite, gate 26 TC-INV-02a: ONE glyph height across the toolbar - chevrons, star and Analyze all 20px (they were 22, text and 17) */}
-            {cb(<StepEnd size={20} dir="left"/>,()=>{setRevAuto(false);setPly(0);},0,false,'First move')}{/* #554 item 115 (his FB-08 note: "add a way to get to the first and the last move played also so those are two extra buttons"): six icons - first, back, key move, analyze, forward, last (Q26-v2), card 70's StepEnd */}
-            {cb(<StepArrow size={20} dir="left"/>,()=>{setRevAuto(false);setPly(p=>Math.max(0,p-1));},0,false,'Previous move')}
-            {cb(_tbLbl(<StarIcon size={20}/>,'Key move'),()=>jumpKey(1),0 /* #554 item 59: icons only, the four the same width as his q1 picture */,false /* #554: no blue tint - card 70's standard (Play is the only blue control) wins over the q1 picture, the orchestrator's ruling on q8; the button's name still says whether there are key moments */,keyPlies.length?('Next key moment ('+keyPlies.length+')'):'No key moments in this game')}
-            <FootBtn ct="rev-fab" onClick={()=>_goAnalyze()} label="Analyze this position" wide={wide} thin={_thin} flex="1 1 0" minW={0}>{_tbLbl(<AppIcon name="analyze" size={20} sw={2.2}/>,'Analyze')}</FootBtn>
-            {_revFlip&&<FootBtn ct="rev-flip" onClick={()=>setFlip(f=>!f)} label="Flip board" wide={wide} thin={_thin} flex="1 1 0" minW={0}><RowIcon name="flip" size={20.41} /* 20 of box after ROW_ICON_K.flip 0.98: the row's one glyph height (gate 26 TC-INV-02a/03) */ /></FootBtn>}{/* batch 17 LY20: Flip, the app's own flip icon, between Analyze and the forward arrows */}
+            {cb(<StepEnd size={20} dir="left" k={REV_INK_K.end}/>,()=>{setRevAuto(false);setPly(0);},0,false,'First move')}{/* #554 item 115 (his FB-08 note: "add a way to get to the first and the last move played also so those are two extra buttons"): six icons - first, back, key move, analyze, forward, last (Q26-v2), card 70's StepEnd */}
+            {cb(<StepArrow size={20} dir="left" k={REV_INK_K.step}/>,()=>{setRevAuto(false);setPly(p=>Math.max(0,p-1));},0,false,'Previous move')}
+            {cb(_tbLbl(<StarIcon size={20} k={REV_INK_K.star}/>,'Key move'),()=>jumpKey(1),0 /* #554 item 59: icons only, the four the same width as his q1 picture */,false /* #554: no blue tint - card 70's standard (Play is the only blue control) wins over the q1 picture, the orchestrator's ruling on q8; the button's name still says whether there are key moments */,keyPlies.length?('Next key moment ('+keyPlies.length+')'):'No key moments in this game')}
+            <FootBtn ct="rev-fab" onClick={()=>_goAnalyze()} label="Analyze this position" wide={wide} thin={_thin} flex="1 1 0" minW={0}>{_tbLbl(<AppIcon name="analyze" size={20} sw={2.2} k={REV_INK_K.analyze}/>,'Analyze')}</FootBtn>
+            {_revFlip&&<FootBtn ct="rev-flip" onClick={()=>setFlip(f=>!f)} label="Flip board" wide={wide} thin={_thin} flex="1 1 0" minW={0}><RowIcon name="flip" size={20.41} k={REV_INK_K.flip} /* 20 of box after ROW_ICON_K.flip 0.98: the row's one glyph height (gate 26 TC-INV-02a/03) */ /></FootBtn>}{/* batch 17 LY20: Flip, the app's own flip icon, between Analyze and the forward arrows */}
             {_whyRow&&<FootBtn ct="rev-why-graph" onClick={()=>setRevWhyGraph(v=>!v)} label={_whyGraph?'Show the explanation':'Show the graph while the explanation is coming'} hot={_whyGraph} wide={wide} thin={_thin} flex="1 1 0" minW={0}><AppIcon name="graph" size={20} sw={2.2}/></FootBtn>}{/* #554 item 106: the graph button, there only while the explanation is coming */}
-            {cb(<StepArrow size={20} dir="right"/>,()=>{setRevAuto(false);setPly(p=>Math.min(review.plies.length,p+1));},0,false,'Next move')}
-            {cb(<StepEnd size={20} dir="right"/>,()=>{setRevAuto(false);setPly(review.plies.length);},0,false,'Last move')}
+            {cb(<StepArrow size={20} dir="right" k={REV_INK_K.step}/>,()=>{setRevAuto(false);setPly(p=>Math.min(review.plies.length,p+1));},0,false,'Next move')}
+            {cb(<StepEnd size={20} dir="right" k={REV_INK_K.end}/>,()=>{setRevAuto(false);setPly(review.plies.length);},0,false,'Last move')}
           </div>));
         /* #554 q19 C (his Desk pick on card 116, docs/run-answers orchestrator-B15-DESK-ANSWERS-Q12-TO-Q19-2026-12-01 part 7; the lead's calls of 1 Dec):
            on an upright phone the band under the move strip holds the THREE LINE CARDS at every position, and the grade row (the move, its grade,
@@ -18044,7 +18050,7 @@ function AppMain(){
             {lessonRow7&&<RowBtn ct="lesson-row-analyze" onClick={analyzeLine} dis={_anaDis} label="Analyze this line" flex="1 1 0"><RowIcon name="analyze"/></RowBtn>}
           </>)}
           {learnPhase==='practice'&&(<>{_prRow(true)}<RowBtn ct="lesson-row-analyze" onClick={analyzeLine} dis={_anaDis} label="Analyze this line" flex="1 1 0"><RowIcon name="analyze"/></RowBtn></>)}
-          <FootBtn onClick={()=>setLessonMore(v=>!v)} label="More for this lesson" hot={lessonMore} flex="1 1 0"><IconGlyph g={'\u22EF'} em={LF_EM.dots}/></FootBtn>
+          <FootBtn onClick={()=>setLessonMore(v=>!v)} label="More for this lesson" hot={lessonMore} flex="1 1 0"><RowIcon name="more"/></FootBtn>{/* batch 17 QA43: the same svg More as Play's row (19.5 of ink on its larger side, the row's size); it was the ⋯ text glyph, whose ink no instrument here can read past its line box */}
           {(learnPhase==='practice'||lessonRow7)&&<RowBtn ct={learnPhase==='practice'?'lesson-flip':'lesson-row-flip'} onClick={()=>setFlip(f=>!f)} label="Flip board" flex="1 1 0"><RowIcon name="flip"/></RowBtn>}{/* batch 17 LY20 (his q6 = Desk 202 A): Back at the left end, Now I'll try it, Play, Analyze and More (practice: Hints, Try again, Analyze, More), FLIP, then Forward at the right end; under 360 the demo's Flip and Analyze stay in the More sheet (lessonRow7) */}
           {learnPhase!=='practice'&&<FootBtn onClick={()=>{setDemoPlaying(false);setDemoPly(p=>Math.min(learnLine.length,p+1));}} label="Forward a move" flex="1 1 0"><StepArrow dir="right"/></FootBtn>}
         </div>
