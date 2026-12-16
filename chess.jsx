@@ -13433,7 +13433,7 @@ function AppMain(){
     {at:43000,id:'DRL-8',bp:'b',l:'Show move: the explanation, and more shows all of it',fn:()=>{_dom('[aria-label="Show move"]');setTimeout(()=>_dom('[data-ct="pz-msg-more"]'),3000);}},
     {at:52000,id:'DRL-9',l:'End of card'},
    ], h:56000},
-  {id:"PLY",g:"up",looks:"L11,L12,L28",jobs:"PL8,PL4,HM3",c:"Play and the look: five checks",l:"4 · PLY · Play and the look of the app: five checks, one after another", n:"Press play and screen-record. It shows the Look and feel sheet (each skin with its own icons), a game four moves in, and a game played from a set-up position and its analysis. The bar at the top names each check as it plays.",
+  {id:"PLY",g:"up",looks:"L11,L12,L28",jobs:"PL8,PL4,HM3",c:"Play and the look: each skin with its own icons, a game four moves in at full size, a set-up game numbered from move 3 and its review strip reading 3. Bc4 Nf6",l:"Play and the look: each skin with its own icons, a game four moves in at full size, a set-up game numbered from move 3 and its review strip reading 3. Bc4 Nf6", n:"Press play and screen-record. It shows the Look and feel sheet (each skin with its own icons), a game four moves in, and a game played from a set-up position and its analysis. The bar at the top names each check as it plays.",
    r:()=>{setMenuOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setHomeScreen(true);setLookOpen(true);},
    steps:[
     {at:1500,id:'PLY-1',l:'Look and feel: Playful and Classic each show their own icons',fn:()=>{setTimeout(()=>{setLookOpen(false);setSkinOpen(true);},3500);}},   /* QA38: the Style sheet is where each skin shows its own icons; the Look sheet only had the board and the pieces */
