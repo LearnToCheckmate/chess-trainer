@@ -71,7 +71,8 @@ async function blockPR(){
       const b=await L.launch(L.geoOpts({geo:g,name:'g241-'+scr+'-'+g+'-'+S}));await TS.install(b,S);await b.open();let ok=true,err='';
       try{await enter(b);await b.settle(1200);}catch(e){ok=false;err=String(e.message||e).slice(0,160);}
       const m1=ok?await rd(b):null,r1=ok?await rowRd(b,sel):null;await b.settle(700);const m2=ok?await rd(b):null;const st=await TS.stats(b);
-      L.say(!!m1&&!!m2&&st.scaled>=10&&!!r1&&r1.length===6,'TC-R429 PRECONDITION '+tag+': the board and its six-button row are on screen and the text scaler reached '+st.scaled+' elements'+(err?' - '+err:''),{m1,st,row:r1&&r1.map(x=>x.n)});
+      const _nRow=(scr==='review'&&L.GEOS[g]&&L.GEOS[g].w>=360)?7:6;   /* RE-KEYED batch 17 LY20 (pick A): Review's row holds Flip at 360 and up - seven */
+      L.say(!!m1&&!!m2&&st.scaled>=10&&!!r1&&r1.length===_nRow,'TC-R429 PRECONDITION '+tag+': the board and its '+_nRow+'-button row are on screen and the text scaler reached '+st.scaled+' elements'+(err?' - '+err:''),{m1,st,row:r1&&r1.map(x=>x.n)});
       if(S===1){base.m=m1;base.r=r1;base.th=st.textHeight;}
       else L.say(st.textHeight>=base.th*(1+(S-1)*0.3),'TC-R429 PRECONDITION '+tag+': the larger text moved the measured quantity - the text height grew '+base.th+' -> '+st.textHeight,{base:base.th,now:st.textHeight});
       if(m1&&m2){

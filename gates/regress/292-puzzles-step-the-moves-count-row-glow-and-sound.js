@@ -42,7 +42,7 @@ const L=require('../lib');const Z=require('../drive/puzzles');const fs=require('
 const src=fs.readFileSync(process.env.CT_SRC||path.join(L.ROOT,'chess.jsx'),'utf8');
 const skinIdx=(key)=>{const a=src.indexOf('const SKINS=[');const keys=[...src.slice(a,src.indexOf('\n];',a)).matchAll(/\{ key:'([a-z]+)'/g)].map(m=>m[1]);return keys.indexOf(key);};
 const SKINS={classic:String(skinIdx('classic')),playful:String(skinIdx('playful'))};
-const ROW=['Previous move','Hint','Show move','Reset','Next move'];
+const ROW=['Previous move','Hint','Show move','Reset','Flip','Next move'];   /* the forward arrow is index 5 now (LY20) */ // RE-KEYED batch 17 LY20 (his q6 = Desk 202 A, pick A): back arrows left, the screen's own buttons, Flip, forward arrows right
 // every oscillator the page creates, with the page clock when it was created (the app's sound is WebAudio oscillators: playSfx)
 const SPY=()=>{try{window.__g292osc=[];const B=window.BaseAudioContext||window.AudioContext;if(!B||!B.prototype.createOscillator)return;const o=B.prototype.createOscillator;
   B.prototype.createOscillator=function(){window.__g292osc.push(performance.now());return o.apply(this,arguments);};}catch(e){}};
@@ -84,7 +84,7 @@ L.run(async()=>{
     const r0=s0?s0.row:[];
     L.say(!!s0&&s0.oneRow&&r0.every((x,i)=>x&&i>0?x.x>r0[i-1].x:true),T+'TC-R533b the row is '+ROW.join(', ')+' in that order: '+r0.map(x=>x?x.n:'missing').join(', '),r0);
     L.say(!!s0&&s0.oneRow&&r0.every(x=>x.w>=44&&x.h>=44&&sameBox(x,r0[0])),T+'TC-R533b all five one size, at least 44x44: '+r0.map(x=>x?(x.w+'x'+x.h):'-').join(' '),r0);
-    L.say(!!s0&&SOLID(r0[0]&&r0[0].shape)&&SOLID(r0[4]&&r0[4].shape)&&!s0.blue,T+'TC-R533b the ends draw the solid white step triangle and nothing on the rows is blue',{a:r0[0]&&r0[0].shape,z:r0[4]&&r0[4].shape,blue:s0&&s0.blue});
+    L.say(!!s0&&SOLID(r0[0]&&r0[0].shape)&&SOLID(r0[5]&&r0[5].shape)&&!s0.blue,T+'TC-R533b the ends draw the solid white step triangle and nothing on the rows is blue',{a:r0[0]&&r0[0].shape,z:r0[5]&&r0[5].shape,blue:s0&&s0.blue});
     // c
     const c0=s0&&s0.count,rowB=s0&&s0.oneRow?Math.max(...r0.map(x=>x.b)):null;
     const SHORT=geo==='se';
@@ -109,8 +109,8 @@ L.run(async()=>{
       st={backLive:nm('Previous move')&&nm('Previous move').dis===false,fwdOff:nm('Next move')&&nm('Next move').dis===true};
       const tap=async(n)=>{const s=await read(b);const x=s.row.find(y=>y&&y.n===n);await b.page.mouse.click(x.x+x.w/2,x.y+x.h/2);await b.settle(450);return read(b);};
       const a1=await tap('Previous move');const a2=await tap('Previous move');
-      st.b1=a1.sig!==live.sig&&a1.sig!==s0.sig;st.b2start=a2.sig===s0.sig;st.backOffAtStart=a2.row[0].dis===true;st.fwdLiveBack=a2.row[4].dis===false;
-      const f1=await tap('Next move');const f2=await tap('Next move');st.f1=f1.sig===a1.sig;st.fLive=f2.sig===live.sig;st.fwdOffLive=f2.row[4].dis===true;st.msgKept=!!f2.msg&&/^✓/.test(f2.msg.t);}
+      st.b1=a1.sig!==live.sig&&a1.sig!==s0.sig;st.b2start=a2.sig===s0.sig;st.backOffAtStart=a2.row[0].dis===true;st.fwdLiveBack=a2.row[5].dis===false;
+      const f1=await tap('Next move');const f2=await tap('Next move');st.f1=f1.sig===a1.sig;st.fLive=f2.sig===live.sig;st.fwdOffLive=f2.row[5].dis===true;st.msgKept=!!f2.msg&&/^✓/.test(f2.msg.t);}
     catch(e){L.note(T+'stepping: '+String(e).slice(0,160));}
     L.say(!!st&&st.backLive&&st.fwdOff,T+'TC-R533e after Re8+ and the reply Previous move is live and Next move off',st);
     L.say(!!st&&st.b1&&st.b2start&&st.backOffAtStart&&st.fwdLiveBack,T+'TC-R533e Previous move shows the position before the reply, then the start, where it is off',st);

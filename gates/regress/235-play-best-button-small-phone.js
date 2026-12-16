@@ -43,9 +43,9 @@ L.run(async()=>{
     L.say(!!row&&labs.includes('Moves')&&!best,tag+'TC-R402 where the move list is not a sheet the row is as it was: no Best moves button ('+labs.join(', ')+')',{labs,sheetish});
     await b.close();return;}
   L.say(!!row&&labs.includes('Moves')&&sheetish!=='open',tag+'TC-R402 PRECONDITION the move list is a closed sheet here (Moves in the row, the list not painted: '+sheetish+')',{labs,sheetish});
-  const iF=labs.indexOf('Forward'),iB=labs.indexOf('Best moves'),iH=labs.indexOf('Hint');
+  const iF=labs.indexOf('Moves') /* RE-KEYED batch 17 LY20 (pick A): Best moves sits after Moves (Back, Moves, Best, Hint, More, Flip, Forward); was after Forward */,iB=labs.indexOf('Best moves'),iH=labs.indexOf('Hint');
   const inside=!!row&&row.bs.every(x=>x.l>=-0.5&&x.r<=row.vw+0.5);const apart=!!row&&row.bs.every((x,i)=>i===0||x.l>=row.bs[i-1].r-0.5);
-  L.say(!!best&&iB===iF+1&&iH===iB+1&&inside&&apart,tag+'TC-R402 the row carries a "Best moves" button after Forward and before Hint, and all '+labs.length+' buttons lie inside the screen without overlapping ('+(row?row.bs.map(x=>x.lab+' '+x.w+'x'+x.h).join(', '):'no row')+')',row);
+  L.say(!!best&&iB===iF+1&&iH===iB+1&&inside&&apart,tag+'TC-R402 the row carries a "Best moves" button after Moves and before Hint (LY20), and all '+labs.length+' buttons lie inside the screen without overlapping ('+(row?row.bs.map(x=>x.lab+' '+x.w+'x'+x.h).join(', '):'no row')+')',row);
   if(best){
     // the star's painted ink (its larger side) against the row's other icons' (gate 157's measure: the shapes' union, not the svg box)
     const ink=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="play-ctlrow"] button')].map(x=>{let l=1e9,t=1e9,r=-1e9,bt=-1e9;

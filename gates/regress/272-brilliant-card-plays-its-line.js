@@ -31,7 +31,7 @@ const GEOS=(process.env.CT_G272_GEOS||'kunal761,se').split(',');
 // RE-PINNED at #555 B3 (jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b), his q17 with his q13 A):
 // upright, previous and next CARD moved to the top row either side of 'Card N of M', so the solved card's row is the five line controls; the card
 // arrows are read in the top row (TOPCT). Was seven with drill-prev and drill-next at the ends, and the counter read '\u2728 Famous games \u00b7 N of M'.
-const ORDER=['pz-line-back','drill-analyse','pz-line-play','drill-reset-solved','pz-line-fwd'];
+const ORDER=['pz-line-back','drill-analyse','pz-line-play','drill-reset-solved','drill-flip','pz-line-fwd'];   // RE-KEYED batch 17 LY20 (his q6 = Desk 202 A, pick A): Flip before the forward arrow - six
 L.run(async()=>{
   L.say(LINE.length===14,'TC-R511 PRECONDITION the Lasker v Thomas card stores the game\'s 14 moves to mate ('+LINE.length+')');
   for(const geo of GEOS){
@@ -56,8 +56,8 @@ L.run(async()=>{
     let solved=true;try{await b.move('h5','h7',0);await b.settle(2500);}catch(e){solved=false;}
     const bd1=await b.board();const r1=await row();const h1=await boardHtml();
     // a. one row, in his order, 44 tall, inside the screen; the board did not move
-    L.say(solved&&!!r1&&r1.line==='1'&&r1.btns.map(x=>x.ct).join(',')===ORDER.join(','),geo+' TC-R511a the solved card puts every line control on ONE row, from the ends inwards: move back, analyze, PLAY, reset, move forward (the card arrows are in the top row) ('+(r1&&r1.btns.map(x=>x.ct).join(', '))+')',r1&&r1.btns.map(x=>({ct:x.ct,x:Math.round(x.x),w:Math.round(x.w)})));
-    L.say(!!r1&&r1.btns.length===5&&r1.btns.every(x=>x.h>=43.5&&x.x>=-0.5&&x.r<=r1.vw+0.5&&Math.abs(x.t-r1.btns[0].t)<0.5),geo+' TC-R511a all five are 44 tall, on one line, inside the screen (narrowest '+(r1&&Math.round(Math.min(...r1.btns.map(x=>x.w))))+' wide)');
+    L.say(solved&&!!r1&&r1.line==='1'&&r1.btns.map(x=>x.ct).join(',')===ORDER.join(','),geo+' TC-R511a the solved card puts every line control on ONE row, from the ends inwards: move back, analyze, PLAY, reset, FLIP, move forward (the card arrows are in the top row) ('+(r1&&r1.btns.map(x=>x.ct).join(', '))+')',r1&&r1.btns.map(x=>({ct:x.ct,x:Math.round(x.x),w:Math.round(x.w)})));
+    L.say(!!r1&&r1.btns.length===6&&r1.btns.every(x=>x.h>=43.5&&x.x>=-0.5&&x.r<=r1.vw+0.5&&Math.abs(x.t-r1.btns[0].t)<0.5),geo+' TC-R511a all six are 44 tall, on one line, inside the screen (narrowest '+(r1&&Math.round(Math.min(...r1.btns.map(x=>x.w))))+' wide)');
     L.say(!!bd0&&!!bd1&&Math.abs(bd1.y-bd0.y)<0.5&&Math.abs(bd1.w-bd0.w)<0.5&&!!r0&&!!r1&&Math.abs(r1.h-r0.h)<0.5&&Math.abs(r1.t-r0.t)<0.5,geo+' TC-R511a nothing moved when the card was solved: the board ('+(bd0&&Math.round(bd0.y))+' -> '+(bd1&&Math.round(bd1.y))+') and the row ('+(r0&&Math.round(r0.h))+' -> '+(r1&&Math.round(r1.h))+' tall)',{bd0,bd1});
     // b. the symbols mean one thing: Play is the circled triangle (the only circle in the row); the card arrows are not the move arrows
     const P=r1&&r1.btns.find(x=>x.ct==='pz-line-play'),CP=await b.page.evaluate(()=>{const x=document.querySelector('[data-ct="pz-toprow"] [data-ct="drill-prev"]');return x?{svg:(x.querySelector('svg')||{}).outerHTML||''}:null;}),MB=r1&&r1.btns.find(x=>x.ct==='pz-line-back');

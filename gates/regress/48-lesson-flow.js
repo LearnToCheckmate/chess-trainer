@@ -466,7 +466,7 @@ const FOOT_H_OF=(vh)=>SHORT(vh)?FOOT_H_SHORT:FOOT_H_TALL;
 const ICON_ROW=(btns)=>(btns||[]).filter(a=>!/^(Previous|Next) lesson/.test(a));   // the icon row's names, the count row's two triangles left out
 const COUNT_ROW=(btns)=>(btns||[]).filter(a=>/^(Previous|Next) lesson/.test(a));
 const LINE=['1. e4','1… e5','2. Nf3','2… Nc6','3. Bc4','3… Bc5','4. c3','4… Nf6','5. d3','5… d6']; // LIB 0, the Italian Game
-const ROW=['Flip board','Hints','Try again'];   // #550 FMT-A-05: one ⋯ per screen - the row's own ⋯ (More actions) went into the bar's ⋯ sheet
+const ROW=['Hints','Try again','Flip board']; // RE-KEYED batch 17 LY20 (his q6 = Desk 202 A, pick A): back arrows left, the screen's own buttons, Flip, forward arrows right   // #550 FMT-A-05: one ⋯ per screen - the row's own ⋯ (More actions) went into the bar's ⋯ sheet
 // #550 item (47): TC-INV-05c's sweep, one helper so every state the main loop visits runs it (US-INV-05 bullet 3 names no state, and the
 // first version read only demo-end: a control pushing the practice footer's ⋯ 60px past the edge left it green - measured on c47).
 async function ctlSweep(b,geo,state){
@@ -543,9 +543,9 @@ L.run(async()=>{
     const FOOT_H=FOOT_H_OF(vh);
     L.say(!!f0&&near(f0.h,FOOT_H),geo+': the lesson footer is '+FOOT_H+' tall ('+'the icon row; the Lesson N of M row is the top row since #555'+')',f0&&f0.h);
     L.say(!!f0&&near(f0.bottom,vh)&&near(f0.top,vh-FOOT_H),geo+': and is pinned to the bottom of the viewport (top '+(f0&&f0.top)+' = '+vh+' - '+FOOT_H+')',f0);
-    const DEMO_ROW="Now I'll try it,Back a move,Play or pause,Forward a move,"+(vw>=360?'Flip board,Analyze this line,':'')+'More for this lesson';
+    const DEMO_ROW="Back a move,Now I'll try it,Play or pause,"+(vw>=360?'Analyze this line,':'')+'More for this lesson,'+(vw>=360?'Flip board,':'')+'Forward a move';   /* RE-KEYED batch 17 LY20 (pick A) */
     L.say(!!f0&&ICON_ROW(f0.btns).join(',')===DEMO_ROW&&COUNT_ROW(f0.btns).length===0 /* #555: was (SHORT(vh)?0:2) - the triangles are the top row's */,
-      geo+': in the demo the foot row is Q28\'s - Now I\'ll try it, the transport, '+(vw>=360?'Flip, Analyze, ':'')+'and the ⋯ LAST'+', and no previous or next lesson in the foot (they are the top row\'s, #555)',f0&&f0.btns.join(','));
+      geo+': in the demo the foot row is pick A\'s (LY20) - Back, Now I\'ll try it, Play, '+(vw>=360?'Analyze, ':'')+'⋯, '+(vw>=360?'Flip, ':'')+'then Forward LAST'+', and no previous or next lesson in the foot (they are the top row\'s, #555)',f0&&f0.btns.join(','));
 
     // --- TC-LS-008: THE ASSERTION L.over() CANNOT MAKE. over() <= 0 above says the column ends at the
     // viewport; it says nothing about the 61px of it the fixed footer covers. Every laid-out control must end
@@ -736,15 +736,16 @@ L.run(async()=>{
     // scroll a control into view first and a row a thumb cannot reach would pass.
     SKIP=SHORT(vh)?'short phone: the practice row is in the bar, #550 a42':null;
     const r0=await row(b);
-    say(r0.length===3&&r0.map(x=>x.a).join(',')===ROW.join(','),geo+': the practice row is exactly ⟳ · 💡 · ↻ Try again (#550 FMT-A-05: its ⋯ went into the bar)',r0.map(x=>x.a).join(','));
+    say(r0.length===3&&r0.map(x=>x.a).join(',')===ROW.join(','),geo+': the practice row is exactly '+ROW.join(' · ')+' (#550 FMT-A-05: its ⋯ went into the bar; LY20 pick A: Flip last)',r0.map(x=>x.a).join(','));
     say(r0.length===3&&r0.every(x=>near(x.h,44)),geo+': every button on it is 44 tall',r0.map(x=>x.a+':'+x.h).join(' '));
     say(r0.length===3&&r0.every(x=>x.x>=-0.6&&x.right<=vw+0.6),
       geo+': and the whole row is inside the viewport BEFORE any tap. #384: the flexible ↻ button defaulted to min-width:auto, refused to shrink, and pushed the ⋯ 3.1px off a 320 screen with no page scroll to recover it',{left:r0[0]&&r0[0].x,right:r0[3]&&r0[2].right,vw});
     // RE-KEYED [#554 item 116, Q28]: the three are the first three of the ONE foot row (then Analyze and More), which runs the screen's width
     // inside the foot's 8px gutters - not the board's width under the board, where the row used to be.
     const fr0=await b.page.evaluate(()=>{const r=document.querySelector('[data-ct="lesson-icon-row"]');const q=r&&r.getBoundingClientRect();return q?{l:Math.round(q.left*100)/100,r:Math.round(q.right*100)/100}:null;});
-    say(r0.length===3&&!!fr0&&near(fr0.l,8)&&near(fr0.r,vw-8)&&near(r0[0].x,fr0.l)&&r0[2].right<fr0.r-2*44,
-      geo+': the row is the foot row, the screen\'s width less its 8px gutters (8 to '+(vw-8)+'), the three first and Analyze and More after them',{row:fr0,first:r0[0]&&r0[0].x,third:r0[2]&&r0[2].right});
+    /* RE-KEYED batch 17 LY20 (his q6 = Desk 202 A, pick A): Hints and Try again first, then Analyze and More, and Flip LAST at the row's right end */
+    say(r0.length===3&&!!fr0&&near(fr0.l,8)&&near(fr0.r,vw-8)&&near(r0[0].x,fr0.l)&&r0[1].right<fr0.r-3*44&&r0[2].a==='Flip board'&&near(r0[2].right,fr0.r),
+      geo+': the row is the foot row, the screen\'s width less its 8px gutters (8 to '+(vw-8)+'), Hints and Try again first, Analyze and More after them, Flip at the right end (LY20)',{row:fr0,first:r0[0]&&r0[0].x,second:r0[1]&&r0[1].right,flipRight:r0[2]&&r0[2].right});
     /* #384's other half: the label shortens when it does not fit and ONLY then. THIS EXPECTATION USED TO READ
        `vw<=340`, WHICH IS THE VIEWPORT, AND THE VIEWPORT NEVER DECIDED IT - the same fault #406 fixed in the
        app for six sites and in gate 35's own label assertion, sitting here unfixed in the expectation. The row
@@ -768,21 +769,21 @@ L.run(async()=>{
        route, one of the NINE questions decisions/desk-round-1-2026-09-19 leaves unsettled and bars this lane
        from. An assertion that can only be satisfied by touching a barred decision is not a gate, it is a block
        - so the mismatch is filed and routed rather than silently satisfied either way. [R18, R33] */
-    const mustBeShort=budget<92.52;
-    say(r0.length===3&&!(mustBeShort&&r0[2].t==='↻ Try again'),
+    const mustBeShort=budget<92.52;const _ta=r0.find(x=>x.a==='Try again')||{};   /* LY20: Try again is the second button now; read it by its name */
+    say(r0.length===3&&!(mustBeShort&&_ta.t==='↻ Try again'),
       geo+': the ↻ button is never the LONG label when the budget cannot hold it - budget '+Math.round(budget*100)/100+
       'px against the long label\'s 92.52px min-content, so short is '+(mustBeShort?'REQUIRED':'not required')+
-      ' and it reads "'+(r0[2]&&r0[2].t)+'" (#384: the long label painted 8.83px outside its own button and 2.83px '+
+      ' and it reads "'+_ta.t+'" (#384: the long label painted 8.83px outside its own button and 2.83px '+
       'over the ⋯ next to it, which is the one-directional defect this guards)',
-      {label:r0[2]&&r0[2].t,budget:Math.round(budget*100)/100,longNeeds:92.52,mustBeShort:mustBeShort});
+      {label:_ta.t,budget:Math.round(budget*100)/100,longNeeds:92.52,mustBeShort:mustBeShort});
     // TC-LS-035 [#547 item (187)]: THE OTHER DIRECTION, now that the app keys the words to the budget. Where the
     // budget clears the long label with a margin (>= 96px, against its measured 92.52) the label is the LONG one.
     // The window between 92.52 and 96 is left to a note, so the margin is the app's choice and not a pin.
     /* RE-KEYED [batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18; Kunal, questions/Q24 'A, icons only']:
        the row is icons only, so the third button carries no words at any budget; its name, read by a screen reader and by every finder, is 'Try again'. */
-    say(r0.length===3&&!/[A-Za-z]/.test(r0[2].t||'')&&r0[2].a==='Try again',
-      geo+': TC-LS-035 the third button is the reset icon with no words, named "Try again" (it read "↻ Try again" when the budget ('+Math.round(budget*100)/100+'px) held the words; icons only since batch 13)',
-      {label:r0[2]&&r0[2].t,budget:Math.round(budget*100)/100});
+    say(r0.length===3&&!/[A-Za-z]/.test(_ta.t||'')&&_ta.a==='Try again',
+      geo+': TC-LS-035 the Try again button (second since LY20) is the reset icon with no words, named "Try again" (it read "↻ Try again" when the budget ('+Math.round(budget*100)/100+'px) held the words; icons only since batch 13)',
+      {label:_ta.t,budget:Math.round(budget*100)/100});
 
     /* #409: AND THE INK, not only the boxes. The defect that produced these two assertions painted the long
        label 8.83px past its own right edge and 2.83px OVER the ⋯ button beside it, at 375x568 and 390x568,
@@ -800,8 +801,8 @@ L.run(async()=>{
       geo+': the practice board is '+Pr.w+' wide at left '+Pr.left+', top '+BOARD_TOP+(Pr.w===Dm.w?' - the SAME square as the demo\'s '+Dm.w+' (#547 (124): the progress strip no longer takes layout)':' - a different square from the demo\'s '+Dm.w),{measured:p0.board,want:Pr});
     L.say(p0.over.over<=0,geo+': nothing scrolls in practice either',p0.over);
     const fp=await footer(b);
-    L.say(!!fp&&ICON_ROW(fp.btns).join(',')==='Flip board,Hints,Try again,Analyze this line,More for this lesson'&&COUNT_ROW(fp.btns).length===0 /* #555: was (SHORT(vh)?0:2) */,
-      geo+': in practice the foot row drops the transport and carries the practice row, Analyze and ⋯ - there is no demo to step through',fp&&fp.btns.join(','));
+    L.say(!!fp&&ICON_ROW(fp.btns).join(',')==='Hints,Try again,Analyze this line,More for this lesson,Flip board' /* RE-KEYED batch 17 LY20 (pick A) */&&COUNT_ROW(fp.btns).length===0 /* #555: was (SHORT(vh)?0:2) */,
+      geo+': in practice the foot row drops the transport and reads Hints, Try again, Analyze, ⋯, Flip (LY20 pick A) - there is no demo to step through',fp&&fp.btns.join(','));
     L.say(!!fp&&near(fp.h,FOOT_H_OF(vh))&&near(fp.bottom,vh),geo+': and it is the same '+FOOT_H_OF(vh)+'px bar pinned to the same place, so the screen does not jump when the phase changes',fp);
     const lo=await laidOut(b);
     L.say(lo.length>0&&lo.every(x=>!x.underFoot),geo+': no practice control is hidden under the fixed footer',lo.filter(x=>x.underFoot).map(x=>x.t+'@'+x.bottom).join(' ')||'none of '+lo.length);

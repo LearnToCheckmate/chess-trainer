@@ -36,7 +36,7 @@ const read=(b)=>b.page.evaluate(()=>{const bd=[...document.querySelectorAll('div
   const lbE=document.querySelector('[data-ct="land-over-btns"]');const lb=lbE?lbE.getBoundingClientRect().top:null;const cdE=document.querySelector('[data-ct="land-result"]');const cdb=cdE?cdE.getBoundingClientRect().bottom:null;
   return {ctl,lb,cdb,vh:innerHeight,board:bd?{x:bd.left,y:bd.top,w:bd.width,b:bd.bottom,r:bd.right}:null,pt:q('[data-ct="pbar-top"]'),pb:q('[data-ct="pbar-bottom"]'),rail:rail?{sh:rail.scrollHeight,ch:rail.clientHeight}:null,btns,card:card?(card.innerText||'').replace(/\s+/g,' ').trim():null,overBoard:over};});
 // TC-PL-071e's predicate: live and finished rows at one top and one height, the live labels with Hint dimmed, card above, buttons under
-const ROW_E=['Moves','Back','Forward','Hint(dim)','Flip','More'];
+const ROW_E=['Back','Moves','Hint(dim)','More','Flip','Forward']; // RE-KEYED batch 17 LY20 (his q6 = Desk 202 A, pick A): back arrows left, the screen's own buttons, Flip, forward arrows right
 function rowStays(live,m,who){const o=m&&m.ctl;if(!live||!o)return false;
   const labs=o.labels.filter(x=>x!=='Best moves'&&x!=='Best moves(dim)').map(x=>x.replace(/^(Back|Forward)\(dim\)$/,'$1'));
   return Math.abs(o.y-live.y)<0.6&&Math.abs(o.h-live.h)<0.6&&labs.join(',')===ROW_E.join(',')&&m.cdb!=null&&m.cdb<=o.y+0.5&&m.lb!=null&&m.lb>=o.b-0.5;}

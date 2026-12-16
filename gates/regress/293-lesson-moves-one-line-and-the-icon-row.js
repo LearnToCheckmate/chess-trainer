@@ -52,9 +52,9 @@ const L=require('../lib');const D=require('../drive/lesson');const fs=require('f
 const src=fs.readFileSync(process.env.CT_SRC||path.join(L.ROOT,'chess.jsx'),'utf8');
 const skinIdx=(key)=>{const a=src.indexOf('const SKINS=[');const keys=[...src.slice(a,src.indexOf('\n];',a)).matchAll(/\{ key:'([a-z]+)'/g)].map(m=>m[1]);return keys.indexOf(key);};
 const SKIN={classic:{store:{ct_skin:String(skinIdx('classic'))},pro:false},playful:{store:{ct_skin:String(skinIdx('playful'))},pro:true}};
-const DEMO7=["Now I'll try it",'Back a move','Play or pause','Forward a move','Flip board','Analyze this line','More for this lesson'];
-const DEMO5=["Now I'll try it",'Back a move','Play or pause','Forward a move','More for this lesson'];
-const PRAC=['Flip board','Hints','Try again','Analyze this line','More for this lesson'];
+const DEMO7=['Back a move',"Now I'll try it",'Play or pause','Analyze this line','More for this lesson','Flip board','Forward a move']; // RE-KEYED batch 17 LY20 (his q6 = Desk 202 A, pick A): back arrows left, the screen's own buttons, Flip, forward arrows right
+const DEMO5=['Back a move',"Now I'll try it",'Play or pause','More for this lesson','Forward a move'];
+const PRAC=['Hints','Try again','Analyze this line','More for this lesson','Flip board'];
 const SHOTS=process.env.CT_Q116_SHOTS||'';
 const ratio=(a,b)=>{const x=lum(a),y=lum(b);return Math.round(((Math.max(x,y)+0.05)/(Math.min(x,y)+0.05))*100)/100;};
 const lum=(c)=>{const v=(String(c).match(/[\d.]+/g)||[]).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4));return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2];};
@@ -111,7 +111,7 @@ L.run(async()=>{
         else L.say(r.mv.every(m=>m.st!=='ahead'),t+'TC-R534e in practice no coming move is shown ('+r.mv.length+' moves, none ahead)');
         const names=r.btns.map(x=>x.n);const want=prac?PRAC:(r.vw>=360?DEMO7:DEMO5);const ord=names.length===want.length&&want.every((w,i)=>names[i]===w);
         const bad=r.btns.filter((x,i)=>x.w<44||x.h<44||x.l<-0.5||x.r>r.vw+0.5||(i>0&&x.l<r.btns[i-1].r-0.5));   // and none over the one before it (#554: the practice three once ran under Analyze)
-        L.say(ord&&bad.length===0,t+'TC-R534f the icon row in Q28\'s order ('+names.join(' | ')+'), each at least 44x44 on the screen, none over another ('+r.btns.map(x=>x.w+'x'+x.h).join(', ')+')',{want,bad});
+        L.say(ord&&bad.length===0,t+'TC-R534f the icon row in pick A\'s order (LY20; want '+want.join(' | ')+'; reads '+names.join(' | ')+'), each at least 44x44 on the screen, none over another ('+r.btns.map(x=>x.w+'x'+x.h).join(', ')+')',{want,bad});
         // g: on a short phone (under 700 tall) the count row is the More sheet's first row (the board is sacred), so it is read there
         if(r.fold){try{await b.page.click('button[aria-label="More for this lesson"]',{timeout:3000});await b.settle(500);const r2=await read(b);r.countTxt=r2.countTxt;r.prev=r2.prev;r.next=r2.next;
           await b.page.mouse.click(8,8);await b.settle(400);}catch(e){L.note(t+'the More sheet: '+String(e).slice(0,120));}}
