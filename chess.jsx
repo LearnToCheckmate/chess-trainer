@@ -13527,13 +13527,13 @@ function AppMain(){
     {at:122000,id:'ROW-14',l:'Tap Flip in Review: the board turns round, the row stays the same',fn:()=>{_dom('[data-ct="rev-flip"]');}},
     {at:128000,id:'ROW-15',l:'End of card',fn:()=>{resetReview();setHomeScreen(true);}},
    ], h:131000},
-  {id:"PZW",g:"up",looks:"L07",jobs:"PZ8",c:"Puzzles: two wrong moves in a row - the second wrong-move line reads whole, ending: Tap the eye to see the move",l:"Puzzles: two wrong moves in a row - the second wrong-move line reads whole, ending: Tap the eye to see the move",
+  {id:"PZW",g:"up",looks:"L07",jobs:"PZ8,PZ1",c:"Puzzles: two wrong moves in a row - the second wrong-move line reads whole, ending: Tap the eye to see the move",l:"Puzzles: two wrong moves in a row - the second wrong-move line reads whole, ending: Tap the eye to see the move",
    /* QA44 PZW (B3): PZ8's look. The first training puzzle (Re8+ Rf8 Rxf8#, a back-rank mate in 2) gets the wrong move Kf1 twice through doMove, the path his finger takes (gate 259's own drive); the second wrong-move line is the long one ('Kf1 is not a check, and the mate needs one now. Tap the eye to see the move.'). It runs inside pzSandboxRef (as PZS did), so his streak and solved count are not touched. */
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');pzSandboxRef.current={id:PZ[0].id,until:Date.now()+60000,solves:0};pzEnterBrowse(0,0);},
    steps:[
     {at:1500,id:'PZW-1',l:'The first puzzle, White to move: mate in 2. Nothing has been played yet'},
-    {at:5000,id:'PZW-2',bp:'b',l:'A first wrong move (Kf1): its line shows under the top row, short, with the eye to tap',fn:()=>{const g=gameRef.current;const mv=g&&findMoveBySAN(g,'Kf1');if(mv)doMove(g,mv);}},
-    {at:11000,id:'PZW-3',bp:'b',l:'The same wrong move again: the second line is longer and must read WHOLE, ending: Tap the eye to see the move - nothing cut, nothing over the board',fn:()=>{const g=gameRef.current;const mv=g&&findMoveBySAN(g,'Kf1');if(mv)doMove(g,mv);}},
+    {at:5000,id:'PZW-2',bp:'b',l:'A first wrong move (Kf1): its line shows under the top row, short, with the eye to tap, and the line sits above the board, not over its top rank (the black king on h8 stays in view)',fn:()=>{const g=gameRef.current;const mv=g&&findMoveBySAN(g,'Kf1');if(mv)doMove(g,mv);}},
+    {at:11000,id:'PZW-3',bp:'b',l:'The same wrong move again: the second line is longer and must read WHOLE, ending: Tap the eye to see the move - nothing cut, and the line sits above the board, not over its top rank',fn:()=>{const g=gameRef.current;const mv=g&&findMoveBySAN(g,'Kf1');if(mv)doMove(g,mv);}},
     {at:19000,id:'PZW-4',l:'End of card',fn:()=>{pzSandboxRef.current=null;}},
    ], h:21000},
   {id:"PZL",g:"up",looks:"L08",jobs:"PZ5",c:"Puzzles with the Layout readout on: the board 375 wide, no empty band",l:"Puzzles with the Layout readout on: the board 375 wide, no empty band",

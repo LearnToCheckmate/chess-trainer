@@ -27,7 +27,7 @@ const ONLY=(process.env.CT_G377_ONLY||'').split(',').filter(Boolean);
 // the looks he owes and the group each is recorded in (B3's inventory, the orchestrator's q10 settlement)
 const OWED={up:['L01','L03','L05','L06','L07','L08','L09','L10','L11','L12','L13','L14','L15','L16','L17','L18','L19','L20','L21','L22','L23','L24','L25','L26','L27','L28','L29','L30','S03'],
             sw:['L04','S01','S02','S03']};
-const JOBS=['LS4','LS6','TS2','QA10','DR4','PZ7','PZ4','PZ6','PZ2','PZ8','PZ5','LY13','LY11','LY19','LY6','LY7','PL8','PL4','HM7','RV4','RV5','RV14','RV25','RV36','RV39','RV32','RV7','RV9','RV37','RV15','RV2','RV26','RV35','RV30','RV24','RV27','RV28','RV19','BR2','BR3','BR6','BR9','RV12','RV22','RV18','RV29','LY8','LY14','HM3','PL6','LS7','HM4','LY2','LY10','RV40','LY12','LS9','PL7','TS1','ON1','LY20','DR3'];
+const JOBS=['LS4','LS6','TS2','QA10','DR4','PZ7','PZ4','PZ6','PZ2','PZ8','PZ1','PZ5','LY13','LY11','LY19','LY6','LY7','PL8','PL4','HM7','RV4','RV5','RV14','RV25','RV36','RV39','RV32','RV7','RV9','RV37','RV15','RV2','RV26','RV35','RV30','RV24','RV27','RV28','RV19','BR2','BR3','BR6','BR9','RV12','RV22','RV18','RV29','LY8','LY14','HM3','PL6','LS7','HM4','LY2','LY10','RV40','LY12','LS9','PL7','TS1','ON1','LY20','DR3'];
 const DONE=['BRD-1','BRD-2','DRL-1','DRL-4','HOM-1','HOM-2','LSN-4','LSN-6','LST-1','LST-4','LST-6','RVW-5','RVX-2','RVX-3','RVX-4','RVX-5','RVX-6','RVX-7','RVX-8'];
 const DESK=['RV8','SC1','SC2','AC4','AC5','LY4','ON3','PL5','ON2','RV21','QA23','RV31','HM9','RV10','RV33','LY15','LY17'];
 const openGallery=async(b)=>{await b.home();const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:8000});await gb.click();await b.page.waitForTimeout(500);};
