@@ -13521,7 +13521,15 @@ function AppMain(){
     {at:5500,id:'PZL-2',l:'The Layout overlay is on over the same puzzle: read the board width in it - 375, the same as the screen - and see no empty band left or right of the board',fn:()=>setLayoutGrid(true)},
     {at:12500,id:'PZL-3',l:'End of card',fn:()=>{const w=window.__ctPzlWas;window.__ctPzlWas=null;setLayoutGrid(w===1);}},
    ], h:14500},
-  _stub("DRX","up","L05","DR3","The mistakes drill: a card whose second-best move is Excellent says so"),
+  {id:"DRX",g:"up",looks:"L05",jobs:"DR3",c:"The mistakes drill: a card whose second-best move is Excellent says so",l:"The mistakes drill: a card whose second-best move is Excellent says so",
+   /* QA44 DRX (B3): DR3's look. A drill card is seeded for the card ONLY - myMistakesRef.current is set to gate 52's CARD2 (rooks d1 and h5, black queen d5; his stored move was Kf1, the best Rdxd5, the review's second move Rhxd5 graded Excellent: alt2) and startMistakes() copies it into the drill's own queue in the same tick, so nothing is written to his stored cards (the ref is reset by the next render, the queue keeps the seed). The solve runs inside pzSandboxRef, as PZS does, so his streak, XP and Daily 3 are not touched. The accept is the app's own path: Rhxd5 through doMove. */
+   r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setPzView('roadmap');},
+   steps:[
+    {at:1500,id:'DRX-1',l:'Practice your mistakes, one seeded card: White to move, the card keeps his stored move Kf1 as the mistake. Look at the board'},
+    {at:4500,id:'DRX-2',bp:'b',l:'The drill card is on the board: the best move here is Rdxd5, the review ranked Rhxd5 second and graded it Excellent',fn:()=>{myMistakesRef.current=[{fen:'6k1/5ppp/8/3q3R/8/8/5PPP/3R2K1 w - - 0 1',uci:'d1d5',label:'Mistake',played:'Kf1',ts:1,last:null,wc:{g:'Mistake',drop:15,v:1},hint:'There was a better move than the one you chose. Look for the most forcing or solid option.',alt2:{uci:'h5d5',san:'Rhxd5',label:'Excellent'}}];startMistakes();}},
+    {at:9000,id:'DRX-3',bp:'b',l:'Now Rhxd5, the second move, is played for you: the drill must ACCEPT it and name it Excellent, with the review\'s first choice Rdxd5 beside it',fn:()=>{const p=curPuzRef.current;if(p&&p.id)pzSandboxRef.current={id:p.id,until:Date.now()+30000,solves:0};setTimeout(()=>{const g=gameRef.current;const mv=g&&findMoveBySAN(g,'Rhxd5');if(mv)doMove(g,mv);},600);}},
+    {at:16000,id:'DRX-4',l:'End of card',fn:()=>{pzSandboxRef.current=null;setMistakeMode(false);}},
+   ], h:18000},
   _stub("RV6","up","L14","RV36","Review: the best-three cards never show the same first move twice"),
   _stub("RE1","up","L15","RV39,RV32,RV7,RV9","Your game against rodelguadalupe, 7.Re1: the why sheet - every sentence whole, a cut one ends in a more tap"),
   _stub("RVF","up","L13","RV4,RV5,RV14,RV25","Review flipped to Black: every score counts from the side at the bottom of the board"),
