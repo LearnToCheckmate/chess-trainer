@@ -48,21 +48,19 @@ const txt=(re)=>`(()=>{const r=document.getElementById('root');if(!r)return fals
 // THE CARDS: id, the label's number, its hold, and per step the words its caption must carry and the reading of its screen.
 /* QA39 (batch 17, B6): DRL-2, PLY-5 and RVW-7 - the steps that asked him to turn the phone - moved to card 17 SDW (gate 374), so their rows
    left this list and each card's h is its new length (DRL 56 s, PLY 45 s, RVW 91 s). */
+/* RE-KEYED batch 17 QA44: the 15 Dec PASS steps are flushed from the gallery (LSN-4, LSN-6, DRL-1, DRL-4, RVW-5, LST-1, LST-4, LST-6) and from this list;
+   the five cards keep their places 2-6 in the upright group (gate 15's pin) */
 const CARDS=[
  {id:'LSN',n:2,h:66000,steps:[
   {id:'LSN-1',noIntro:true,w:/footer icons are one size/,chk:q('[data-ct="lesson-footer"]')},
   {id:'LSN-2',noIntro:true,w:/Copy moves from the lesson's ⋯ sheet: its row says Copied/,chk:`(()=>{const e=document.querySelector('[data-ct="lesson-sheet-copy"]');return !!e&&/Copied/i.test(e.innerText||'');})()`},   /* #554 item 116 fallout: re-keyed to the ⋯ sheet's Copy moves row (the chip beside Analyze is gone since Q28); the reading is the row itself, so 'Copy failed' or a tap on nothing reads false */
   {id:'LSN-3',w:/Practice with hints on: the hint words sit inside the note box/,chk:`(()=>{${vis}const e=document.querySelector('[data-ct="lesson-hint-words"]');return vis(e)&&(e.innerText||'').trim().length>3;})()`},
-  {id:'LSN-4',w:/Two Bishops Mate from your Home Screen icon: the board is full width/,chk:`(()=>{const e=document.querySelector('[data-ct="lesson-name"]');return !!e&&/Two Bishops/.test(e.innerText||'');})()`},
   {id:'LSN-5',w:/Tactics: the Pawn fork card/,chk:q('[data-ct="tactics-board"]')},
-  {id:'LSN-6',w:/Strategy: the positions match their words/,chk:q('[data-ct="tactics-board"]')},
   {id:'LSN-7',noIntro:true,w:/Airplane mode ON now: the offline words/,chk:q('[data-ct="lesson-footer"]')},
   {id:'LSN-8',w:/Airplane mode off again\. End of card/,end:true},
  ]},
  {id:'DRL',n:3,h:56000,steps:[
-  {id:'DRL-1',w:/A puzzle with its hint: the hint reads whole/,chk:txt('/\\u{1F4A1}/u')},
   {id:'DRL-3',w:/Practice your mistakes: the hint names this position's idea/,chk:`(()=>{const t=document.querySelector('[data-ct="pz-top"]');return !!document.querySelector('[data-ct="drill-counter"]')&&!!t&&/\\b\\d+ of 3\\b/.test(t.innerText||'');})()`},
-  {id:'DRL-4',w:/Show move: the advantage bar reads before and after/,chk:q('[data-ct="drill-counter"]')},
   {id:'DRL-5',w:/Next: Prev and Next sit clear of the tab bar/,chk:`(()=>{const t=document.querySelector('[data-ct="pz-top"]');return !!t&&/\\b2 of 3\\b/.test(t.innerText||'');})()`},
   {id:'DRL-6',w:/Your brilliant moves: the counter opens a chooser/,chk:q('[data-ct="drill-pick"]')},
   {id:'DRL-7',w:/The last number picked: that card is on the board/,chk:`(()=>{const t=document.querySelector('[data-ct="pz-top"]');return !!t&&/\\b3 of 3\\b/.test(t.innerText||'')&&!document.querySelector('[data-ct="drill-pick"]');})()`,mode:'last'},
@@ -81,17 +79,13 @@ const CARDS=[
   {id:'RVW-2',w:/Summary: White and Black over their numbers; Best, Excellent and Good/,chk:q('[data-ct="rev-summary"]')},
   {id:'RVW-3',w:/Move 7: the grade sheet, opened by the why chip, says what the moves do/ /* #555 B2: re-pinned with the caption (was 'the sentence under the board says what the moves do') */,chk:`(()=>{const e=document.querySelector('[data-ct="rev-why-txt"]');return !!e&&(e.innerText||'').trim().length>8;})()`},
   {id:'RVW-4',w:/Next tapped: one move on, never the star/,chk:q('[data-ct="rev-why-txt"]')},
-  {id:'RVW-5',w:/The engine line on: its moves come in/,chk:q('[data-ct="rev-engline"]')},
   {id:'RVW-6',w:/Engine line off, the analysis board, then Exit: the engine line stays off/,chk:`(()=>{${vis}return ![...document.querySelectorAll('[data-ct="rev-engline"]')].some(vis)&&![...document.querySelectorAll('button')].some(b=>(b.innerText||'').trim()==='\\u2715 Exit analysis');})()`,mode:'last'},
   {id:'RVW-8',w:/^End of card$/,end:true},
  ]},
  {id:'LST',n:6,h:60000,steps:[
-  {id:'LST-1',w:/The Review list: Analyze game near the top, Your games with its search box/,chk:q('[data-ct="games-section"]')},
   {id:'LST-2',w:/A game card: three rows and its depth button/,chk:q('[data-ct="depth-menu"]')},
   {id:'LST-3',w:/Fetch and Analyze game: white words on the deeper blue/,chk:`(()=>!document.querySelector('[data-ct="depth-menu"]'))()`,mode:'last'},
-  {id:'LST-4',w:/Filter: the Result and Time control chips, and the N of M count/,chk:q('[data-ct="gf-res-win"]')},
   {id:'LST-5',w:/Won picked: only your wins/,chk:q('[data-ct="gf-res-win"][aria-pressed="true"]')},
-  {id:'LST-6',w:/The foot of the list: the line that says how many games are shown/,chk:q('[data-ct="games-section"]')},
   {id:'LST-7',w:/Your newest game: each player's flag beside the name/,chk:`(()=>!document.querySelector('[data-ct="games-section"]')&&!!document.querySelector('[data-ct="rev-summary"],[data-ct="rev-head"],[data-ct="pbar-top"]'))()`},
   {id:'LST-8',w:/^End of card$/,end:true},
  ]},
