@@ -91,3 +91,4 @@ L.run(async()=>{
     await b.close();}
   L.done();
 },'374-gallery-one-sideways-card');
+// CONTROL-RECORD: a79c118a 2026-12-17 total=39 red=1 scope=trial:d94a0c6ea5e9 how=#556 landing verify step, THE SUBJECT REMOVED: the run head 3a9aa05a with card SDW renamed SDX (chess.jsx line 13633) built as a trial, so the sideways group has no SDW - TC-QA39-a 'SDW is the sideways group's first card' red, every other line green (the gate's present 39 assertions, all of them run); on #556 c4c593d519d0 39/0 (suite B, 556d-all.log)
