@@ -1,0 +1,134 @@
+gates.sh #556  bundle /home/user/chess-trainer/app.js  md5 c4c593d519d0  2026-12-17 18:25:56 UTC
+browsers at launch: 0 Chromium processes besides this suite's own
+ct environment: CT_APP=/home/user/chess-trainer/app.js CT_RUNID=build__1797281316505
+KNOWN-ABSENT GATE(S) - recorded as not on this tree, NOT a failure, reported every run on purpose:
+    76-no-control-under-the-fixed-tab-bar.js
+  A defect class with no gate on main is the thing that was previously invisible. Read the note column.
+gate anchor: origin/main, 0 vanished, 0 weakened
+floor anchor: origin/main, committed rows intact
+gate reqset: VERIFIED against the register (2414aedbbf38)
+gate manifest: 310 required, 310 present, 0 missing, 0 unlisted, 1 known-absent, 2 retired, 0 unjustified, 0 unreadable, 310 floor, 2414aedbbf38 reqset
+build-number series: REPORTED, NOT REFUSED - #556 is ABOVE the base series top #555 (the test is -gt, and this line read "at or above" until antagonist B of #533 read the two together - escaped, because unescaped inner double quotes CLOSE the string and the three words printed bare, which is the round-five mechanism losing punctuation instead of running a command [antagonist A of the third pair, P3-4 and antagonist B of the fourth pair, P3-2, the same site from both doors]; a row AT the top is caught one branch earlier as base-held), so it EXTENDS the series and is not a gap fill. kind=extends mintedBy=[build__1797281316505] state=[built]. This door does not judge the extends class. BE EXACT ABOUT WHAT DOES [antagonist B of the third pair, P2-2]: gates/fastgate.sh's register arm bounds this class by contiguity with a ceiling of 3 ON THE FAST PATH ONLY, and fastgate.sh is the tool that decides whether a tree may push WITHOUT the full suite - it does not run on a full-suite push, and gates.sh never invokes it. So on the path THIS log authorises, nothing bounds the extends class, and the damage is permanent and one row wide: one above-top row makes gates/buildnum.sh next refuse for every later run, and the register is append-only, so removing it trips this door's own deletion refusal. That is a declared limit on G6 and it is the honest statement of it.
+build-number series: REPORTED, NOT REFUSED - #556 is ABOVE the base series top #555 (the test is -gt, and this line read "at or above" until antagonist B of #533 read the two together - escaped, because unescaped inner double quotes CLOSE the string and the three words printed bare, which is the round-five mechanism losing punctuation instead of running a command [antagonist A of the third pair, P3-4 and antagonist B of the fourth pair, P3-2, the same site from both doors]; a row AT the top is caught one branch earlier as base-held), so it EXTENDS the series and is not a gap fill. kind=extends mintedBy=[build__1797281316505] state=[built]. This door does not judge the extends class. BE EXACT ABOUT WHAT DOES [antagonist B of the third pair, P2-2]: gates/fastgate.sh's register arm bounds this class by contiguity with a ceiling of 3 ON THE FAST PATH ONLY, and fastgate.sh is the tool that decides whether a tree may push WITHOUT the full suite - it does not run on a full-suite push, and gates.sh never invokes it. So on the path THIS log authorises, nothing bounds the extends class, and the damage is permanent and one row wide: one above-top row makes gates/buildnum.sh next refuse for every later run, and the register is append-only, so removing it trips this door's own deletion refusal. That is a declared limit on G6 and it is the honest statement of it.
+build-number series: REPORTED, NOT REFUSED - #556 is ABOVE the base series top #555 (the test is -gt, and this line read "at or above" until antagonist B of #533 read the two together - escaped, because unescaped inner double quotes CLOSE the string and the three words printed bare, which is the round-five mechanism losing punctuation instead of running a command [antagonist A of the third pair, P3-4 and antagonist B of the fourth pair, P3-2, the same site from both doors]; a row AT the top is caught one branch earlier as base-held), so it EXTENDS the series and is not a gap fill. kind=extends mintedBy=[build__1797281316505] state=[built]. This door does not judge the extends class. BE EXACT ABOUT WHAT DOES [antagonist B of the third pair, P2-2]: gates/fastgate.sh's register arm bounds this class by contiguity with a ceiling of 3 ON THE FAST PATH ONLY, and fastgate.sh is the tool that decides whether a tree may push WITHOUT the full suite - it does not run on a full-suite push, and gates.sh never invokes it. So on the path THIS log authorises, nothing bounds the extends class, and the damage is permanent and one row wide: one above-top row makes gates/buildnum.sh next refuse for every later run, and the register is append-only, so removing it trips this door's own deletion refusal. That is a declared limit on G6 and it is the honest statement of it.
+build-number series: REPORTED, NOT REFUSED - #556 is ABOVE the base series top #555 (the test is -gt, and this line read "at or above" until antagonist B of #533 read the two together - escaped, because unescaped inner double quotes CLOSE the string and the three words printed bare, which is the round-five mechanism losing punctuation instead of running a command [antagonist A of the third pair, P3-4 and antagonist B of the fourth pair, P3-2, the same site from both doors]; a row AT the top is caught one branch earlier as base-held), so it EXTENDS the series and is not a gap fill. kind=extends mintedBy=[build__1797281316505] state=[minted]. This door does not judge the extends class. BE EXACT ABOUT WHAT DOES [antagonist B of the third pair, P2-2]: gates/fastgate.sh's register arm bounds this class by contiguity with a ceiling of 3 ON THE FAST PATH ONLY, and fastgate.sh is the tool that decides whether a tree may push WITHOUT the full suite - it does not run on a full-suite push, and gates.sh never invokes it. So on the path THIS log authorises, nothing bounds the extends class, and the damage is permanent and one row wide: one above-top row makes gates/buildnum.sh next refuse for every later run, and the register is append-only, so removing it trips this door's own deletion refusal. That is a declared limit on G6 and it is the honest statement of it.
+build-number series: ok - runId=build__1797281316505 escape=[(unset)] base=5ff652ea5740 merge-base=5ff652ea5740; rows read: base=560 head=564 worktree=564 merge-base=560; appended=4 (head-vs-base=4 worktree-vs-head=0); gap-fill=0 (yours=0 census=0 override=0 unaccounted=0); base-held=0; extends-the-series=4; deletions: merge-base-vs-head=0 head-vs-worktree=0
+SUBSET RUN: 3 of 311 gates — 367-review-list-kept-across-tabs 374-gallery-one-sideways-card
+THIS LOG CANNOT AUTHORISE A PUSH. The full suite runs from the top before every push.
+tree unchanged before the browser gates: tracked bytes, untracked set, refs and .git config/hooks/info as at the start [#546]
+=== mountcheck ===
+PASS harness: L.launch with no geo is refused, not defaulted to 375x679  [L.launch: no geo given - name one ({geo:'kunal761'} is Kunal's phone, 375x761 with insets,]
+     bundle: app.js  md5 c4c593d519d0  stamp #556 - 2026-12-16 16:17 ET  (CT_APP)
+     toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json]
+     fontconfig: gates/fonts.conf  ->  sans-serif resolves to "DejaVu Sans"   [#485, demoted to provenance at #544 - the browser, not fc-match, is what the pins depend on]
+PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
+     text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+PASS kunal: build stamp in the DOM  [#556 - 2026-12-16 16:17 ET]
+PASS kunal: stamp is #556  [#556 - 2026-12-16 16:17 ET]
+PASS kunal: four home tiles render (1305ms to mount)  [["Discover","Puzzles","Review","Play"]]
+PASS kunal: zero app console errors on Home  [[]]
+PASS kunal: Discover opens with zero errors  [[]]
+     Discover metrics {"board":null,"over":{"bottom":679,"vh":679,"over":0,"scrollY":0,"docScroll":0},"vw":375,"vh":679,"errs":0}
+PASS kunal: Puzzles opens with zero errors  [[]]
+     Puzzles metrics {"board":null,"over":{"bottom":1784,"vh":679,"over":1105,"scrollY":0,"docScroll":0},"vw":375,"vh":679,"errs":0}
+PASS kunal: Review opens with zero errors  [[]]
+     Review metrics {"board":null,"over":{"bottom":679,"vh":679,"over":0,"scrollY":0,"docScroll":0},"vw":375,"vh":679,"errs":0}
+PASS kunal: Play opens with zero errors  [[]]
+     Play metrics {"board":{"w":344,"top":127,"left":24.5,"flip":false},"over":{"bottom":679,"vh":679,"over":0,"scrollY":0,"docScroll":0},"vw":375,"vh":679,"errs":0}
+PASS 390: build stamp in the DOM  [#556 - 2026-12-16 16:17 ET]
+PASS 390: stamp is #556  [#556 - 2026-12-16 16:17 ET]
+PASS 390: four home tiles render (1214ms to mount)  [["Discover","Puzzles","Review","Play"]]
+PASS 390: zero app console errors on Home  [[]]
+PASS 390: Discover opens with zero errors  [[]]
+     Discover metrics {"board":null,"over":{"bottom":844,"vh":844,"over":0,"scrollY":0,"docScroll":0},"vw":390,"vh":844,"errs":0}
+PASS 390: Puzzles opens with zero errors  [[]]
+     Puzzles metrics {"board":null,"over":{"bottom":1761,"vh":844,"over":917,"scrollY":0,"docScroll":0},"vw":390,"vh":844,"errs":0}
+PASS 390: Review opens with zero errors  [[]]
+     Review metrics {"board":null,"over":{"bottom":844,"vh":844,"over":0,"scrollY":0,"docScroll":0},"vw":390,"vh":844,"errs":0}
+PASS 390: Play opens with zero errors  [[]]
+     Play metrics {"board":{"w":384,"top":149,"left":3,"flip":false},"over":{"bottom":844,"vh":844,"over":0,"scrollY":0,"docScroll":0},"vw":390,"vh":844,"errs":0}
+     inputs observed (4 repository files read through fs or require): app.js gates/fonts.conf gates/lib.js gates/mountcheck.js
+COVERAGE MOUNTCHECK geos=kunal,390 configs=default
+MOUNTCHECK: 18 pass, 0 fail
+    mountcheck: green (18 PASS)
+    gate-seconds: mountcheck 20 of 900
+=== 367-review-list-kept-across-tabs ===
+     bundle: app.js  md5 c4c593d519d0  stamp #556 - 2026-12-16 16:17 ET  (CT_APP)
+     toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json]
+     fontconfig: gates/fonts.conf  ->  sans-serif resolves to "DejaVu Sans"   [#485, demoted to provenance at #544 - the browser, not fc-match, is what the pins depend on]
+     dev: off - the player view (no developer tools)
+PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
+     text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+PASS TC-R555kl1 DENOMINATOR the list was up with its rows, #root scrolled to 6033 (the 40th row ends at 5695, so a 40-row page could not hold this place), and the Puzzles tab reached  [{"p0":6033,"place":6033,"r40":5695,"onPlay":{"dom":200,"painted":0,"playText":true,"listText":false}}]
+PASS TC-R555kl2 on Puzzles no game row is painted (0) and none of the list's words are on screen (false); Puzzles' own words are (true)  [{"dom":200,"painted":0,"playText":true,"listText":false}]
+PASS TC-R555kl3 the list is kept: on Puzzles its rows are still in the document, hidden (200 rows; unmounted reads 0)  [{"dom":200,"painted":0,"playText":true,"listText":false}]
+PASS TC-R555kl8 leaving costs no more than it did: at 4x CPU the Puzzles roadmap paints, with no game row, 81 ms after the tap (bar 150 ms; 177 frames)  [{"pz":{"t":81,"p":0,"pz":true,"st":0},"frames":[{"t":81,"p":0,"pz":true,"st":0},{"t":94,"p":0,"pz":true,"st":0},{"t":117,"p":0,"pz":true,"st":0},{"t":127,"p":0,"pz":true,"st":0},{"t":144,"p":0,"pz":true,"st":0},{"t":160,"p":0,"pz":true,"st":0},{"t":177,"p":0,"pz":true,"st":0},{"t":193,"p":0,"pz":true,"st":0}]}]
+PASS TC-R555kl4 back on Review the list is where it was left: 6033, the first frame with games at 6033 and settled at 6033  [{"first":{"t":174,"p":200,"pz":false,"st":6033},"back":6033,"p0":6033}]
+PASS TC-R555kl5 at 4x CPU the first frame painting games has all 200 rows at the place, 174 ms after the tap (200 rows at 6033; all 200 at the place at 174 ms; 156 frames)  [{"first":{"t":174,"p":200,"pz":false,"st":6033},"full":{"t":174,"p":200,"pz":false,"st":6033},"frames":[{"t":174,"p":200,"pz":false,"st":6033},{"t":374,"p":200,"pz":false,"st":6033},{"t":464,"p":200,"pz":false,"st":6033},{"t":474,"p":200,"pz":false,"st":6033},{"t":488,"p":200,"pz":false,"st":6033},{"t":511,"p":200,"pz":false,"st":6033},{"t":527,"p":200,"pz":false,"st":6033},{"t":536,"p":200,"pz":false,"st":6033},{"t":552,"p":200,"pz":false,"st":6033},{"t":566,"p":200,"pz":false,"st":6033},{"t":583,"p":200,"pz":false,"st":6033},{"t":599,"p":200,"pz":false,"st":6033}]}]
+PASS TC-R555kl6 the list still works when it comes back: "465 loaded", and Show more games draws more rows (200 -> 400)  [{"cnt":"465 loaded","more":{"n0":200,"n1":400}}]
+PASS TC-R555kl7 zero app errors  [[]]
+     inputs observed (4 repository files read through fs or require): app.js gates/fonts.conf gates/lib.js gates/regress/367-review-list-kept-across-tabs.js
+COVERAGE 367-review-list-kept-across-tabs geos=kunal761 configs=dev=off+store=ct_acctgames+ct_accts+ct_bril_reset_v1+ct_ccuser+ct_gamestats+ct_liuser+ct_pool
+367-review-list-kept-across-tabs: 9 pass, 0 fail
+    367-review-list-kept-across-tabs: green (9 PASS)
+    gate-seconds: 367-review-list-kept-across-tabs 19 of 900
+=== 374-gallery-one-sideways-card ===
+     bundle: app.js  md5 c4c593d519d0  stamp #556 - 2026-12-16 16:17 ET  (CT_APP)
+     toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json]
+     fontconfig: gates/fonts.conf  ->  sans-serif resolves to "DejaVu Sans"   [#485, demoted to provenance at #544 - the browser, not fc-match, is what the pins depend on]
+PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
+     text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+PASS TC-QA39-a PRECONDITION the gallery queue is read: 29 cards, 24 upright and 5 sideways
+PASS TC-QA39-a SDW is the sideways group's first card, with its seven steps in order (sw: SDW-1,SDW-2,SDW-3,SDW-4,SDW-5,SDW-6,SDW-7)
+PASS TC-QA39-a SDU (SDW's upright half) is in the upright group with its five upright checks (up: SDU-0,SDU-1,SDU-2,SDU-3,SDU-4,SDU-5,SDU-6)
+PASS TC-QA39-a no upright-group card asks him to turn the phone or says sideways or landscape (0 found)  [[]]
+PASS kunal761: TC-QA39-b PRECONDITION the gallery offers Play (1)
+PASS kunal761: TC-QA39-b every step's caption showed, in order, and no other card's (SDW-1,SDW-2,SDW-3,SDW-4,SDW-5,SDW-6,SDW-7)
+PASS kunal761: TC-QA39-b SDW-1 is captioned with the words that name its check  [{"want":"/^Sideways: the game is being reviewed \\(about 45 seconds\\)$/","got":"Sideways: the game is being reviewed (about 45 seconds)"}]
+PASS kunal761: TC-QA39-b SDW-1 plays over the screen its caption names (197 samples)  [{"r":{"any":true,"n":197}}]
+PASS kunal761: TC-QA39-b SDW-2 is captioned with the words that name its check  [{"want":"/^Sideways, move 7 in Review: the sentence under the board shows both lines whole \\(was RVW-7\\)$/","got":"Sideways, move 7 in Review: the sentence under the board shows both lines whole (was RVW-7)"}]
+PASS kunal761: TC-QA39-b SDW-2 plays over the screen its caption names (31 samples)  [{"r":{"any":true,"n":31}}]
+PASS kunal761: TC-QA39-b SDW-3 is captioned with the words that name its check  [{"want":"/^Sideways, Review: the row steps one move back and on; Auto-play is in the \\.\\.\\. sheet \\(was RVX-9\\)$/","got":"Sideways, Review: the row steps one move back and on; Auto-play is in the ... sheet (was RVX-9)"}]
+PASS kunal761: TC-QA39-b SDW-3 plays over the screen its caption names (32 samples)  [{"r":{"any":true,"n":32}}]
+PASS kunal761: TC-QA39-b SDW-4 is captioned with the words that name its check  [{"want":"/^Sideways, a puzzle: Prev and Next puzzle are clear of the bottom \\(was DRL-2\\)$/","got":"Sideways, a puzzle: Prev and Next puzzle are clear of the bottom (was DRL-2)"}]
+PASS kunal761: TC-QA39-b SDW-4 plays over the screen its caption names (31 samples)  [{"r":{"any":true,"n":31}}]
+PASS kunal761: TC-QA39-b SDW-5 is captioned with the words that name its check  [{"want":"/^Sideways, Practice your mistakes: the board as big as it can be, no tab bar \\(was BRD-8\\)$/","got":"Sideways, Practice your mistakes: the board as big as it can be, no tab bar (was BRD-8)"}]
+PASS kunal761: TC-QA39-b SDW-5 plays over the screen its caption names (31 samples)  [{"r":{"any":true,"n":31}}]
+PASS kunal761: TC-QA39-b SDW-6 is captioned with the words that name its check  [{"want":"/^Sideways, the menu: tap outside the sheet, it closes \\(was PLY-5\\)$/","got":"Sideways, the menu: tap outside the sheet, it closes (was PLY-5)"}]
+PASS kunal761: TC-QA39-b SDW-6 plays over the screen its caption names (31 samples)  [{"r":{"any":true,"n":31}}]
+PASS kunal761: TC-QA39-b SDW-7 is captioned with the words that name its check  [{"want":"/^End of card$/","got":"End of card"}]
+PASS kunal761: TC-QA39-c Play reaches RECORDING COMPLETE (99 s)
+PASS kunal761: TC-QA39-c zero app errors across the card  [[]]
+PASS w761h375: TC-QA39-b PRECONDITION the gallery offers Play (1)
+PASS w761h375: TC-QA39-b every step's caption showed, in order, and no other card's (SDW-1,SDW-2,SDW-3,SDW-4,SDW-5,SDW-6,SDW-7)
+PASS w761h375: TC-QA39-b SDW-1 is captioned with the words that name its check  [{"want":"/^Sideways: the game is being reviewed \\(about 45 seconds\\)$/","got":"Sideways: the game is being reviewed (about 45 seconds)"}]
+PASS w761h375: TC-QA39-b SDW-1 plays over the screen its caption names (197 samples)  [{"r":{"any":true,"n":197}}]
+PASS w761h375: TC-QA39-b SDW-2 is captioned with the words that name its check  [{"want":"/^Sideways, move 7 in Review: the sentence under the board shows both lines whole \\(was RVW-7\\)$/","got":"Sideways, move 7 in Review: the sentence under the board shows both lines whole (was RVW-7)"}]
+PASS w761h375: TC-QA39-b SDW-2 plays over the screen its caption names (31 samples)  [{"r":{"any":true,"n":31}}]
+PASS w761h375: TC-QA39-b SDW-3 is captioned with the words that name its check  [{"want":"/^Sideways, Review: the row steps one move back and on; Auto-play is in the \\.\\.\\. sheet \\(was RVX-9\\)$/","got":"Sideways, Review: the row steps one move back and on; Auto-play is in the ... sheet (was RVX-9)"}]
+PASS w761h375: TC-QA39-b SDW-3 plays over the screen its caption names (32 samples)  [{"r":{"any":true,"n":32}}]
+PASS w761h375: TC-QA39-b SDW-4 is captioned with the words that name its check  [{"want":"/^Sideways, a puzzle: Prev and Next puzzle are clear of the bottom \\(was DRL-2\\)$/","got":"Sideways, a puzzle: Prev and Next puzzle are clear of the bottom (was DRL-2)"}]
+PASS w761h375: TC-QA39-b SDW-4 plays over the screen its caption names (31 samples)  [{"r":{"any":true,"n":31}}]
+PASS w761h375: TC-QA39-b SDW-5 is captioned with the words that name its check  [{"want":"/^Sideways, Practice your mistakes: the board as big as it can be, no tab bar \\(was BRD-8\\)$/","got":"Sideways, Practice your mistakes: the board as big as it can be, no tab bar (was BRD-8)"}]
+PASS w761h375: TC-QA39-b SDW-5 plays over the screen its caption names (31 samples)  [{"r":{"any":true,"n":31}}]
+PASS w761h375: TC-QA39-b SDW-6 is captioned with the words that name its check  [{"want":"/^Sideways, the menu: tap outside the sheet, it closes \\(was PLY-5\\)$/","got":"Sideways, the menu: tap outside the sheet, it closes (was PLY-5)"}]
+PASS w761h375: TC-QA39-b SDW-6 plays over the screen its caption names (32 samples)  [{"r":{"any":true,"n":32}}]
+PASS w761h375: TC-QA39-b SDW-7 is captioned with the words that name its check  [{"want":"/^End of card$/","got":"End of card"}]
+PASS w761h375: TC-QA39-c Play reaches RECORDING COMPLETE (99 s)
+PASS w761h375: TC-QA39-c zero app errors across the card  [[]]
+     inputs observed (4 repository files read through fs or require): app.js gates/fonts.conf gates/lib.js gates/regress/374-gallery-one-sideways-card.js
+COVERAGE GATE geos=kunal761,w761h375 configs=store=ct_bril_lib+ct_bril_reset_v1+ct_mybrilliancies+ct_mymistakes+ct_pool+ct_walkfrom+ct_walkn
+GATE: 39 pass, 0 fail
+    374-gallery-one-sideways-card: green (39 PASS)
+    gate-seconds: 374-gallery-one-sideways-card 204 of 900
+regression assertions (PASS lines): 66
+unit-layer assertions (PASS lines before the first gate section, not regress gates): 0; all PASS lines: 66
+gate manifest: 310 required, 310 present, 0 missing, 0 unlisted, 1 known-absent, 2 retired, 0 unjustified, 0 unreadable, 310 floor, 2414aedbbf38 reqset
+build-number series: ok - runId=build__1797281316505 escape=[(unset)] base=5ff652ea5740 merge-base=5ff652ea5740; rows read: base=560 head=564 worktree=564 merge-base=560; appended=4 (head-vs-base=4 worktree-vs-head=0); gap-fill=0 (yours=0 census=0 override=0 unaccounted=0); base-held=0; extends-the-series=4; deletions: merge-base-vs-head=0 head-vs-worktree=0
+gates ran (3): mountcheck 367-review-list-kept-across-tabs 374-gallery-one-sideways-card 
+instrument: toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json] | text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images | calibration AGREES - measured [402.12 322.15 348.28 322.15] equals the #534 calibration, authoritative by decisions/an-off-calibration-suite-may-not-push-2026-10-27; the target every green log from #485 to #534 read, on chromium 141.0.7390.37 | A GATE SINCE #544: an off-calibration or mid-run-drifted full run cannot reach the verdict below [decisions/an-off-calibration-suite-may-not-push-2026-10-27]
+ref: HEAD b238db51c282eeb0b3ea225c9db4aa867b12436d | bundle md5 c4c593d519d0 | origin/main 5ff652ea5740fa88d4cbbe6653b155d7b93dc80f | NOT ON MAIN - 273 commit(s) ahead, on: claude/exciting-noether-ljmnx3,remotes/origin/claude/exciting-noether-ljmnx3
+SUBSET OK #556 — NOT A PUSH GATE (3 gates ran: 367-review-list-kept-across-tabs 374-gallery-one-sideways-card)
