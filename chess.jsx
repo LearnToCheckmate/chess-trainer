@@ -15557,7 +15557,7 @@ function AppMain(){
             const _addTail=!!(ccErr||(ccLoading&&ccProg)||pgnErr||(acctAsk&&ccAccts.indexOf(acctAsk)>=0)||(ACCT_UNREAD&&ccAccts.length>0));   /* folded with a line under the row: the box keeps its bottom padding */
             const _rowFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u){setAddOpen(true);return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};
             return(
-          <div data-ct="add-games-box" style={{background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.25)',borderRadius:12,padding:addOn?((!wide&&vp.h<700)?'0 6px 8px 12px':'0 6px 12px 12px'):(_addTail?'0 6px 10px 12px':'0 6px 0 12px'),display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9}}>
+          <div style={{ /* no data-ct on this box or its body: gates 177/178 name the fields inside by their nearest hook, and their pins name them without one */background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.25)',borderRadius:12,padding:addOn?((!wide&&vp.h<700)?'0 6px 8px 12px':'0 6px 12px 12px'):(_addTail?'0 6px 10px 12px':'0 6px 0 12px'),display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9}}>
             <div data-ct="add-games" style={{display:'flex',alignItems:'center',gap:6,minHeight:44}}>
               <button data-ct="add-games-toggle" onClick={()=>setAddOpen(!addOn)} aria-expanded={addOn?'true':'false'} aria-label={'Add games: '+_addSub} style={{flex:'1 1 0',minWidth:0,display:'flex',alignItems:'center',minHeight:44,padding:0,background:'transparent',border:'none',color:'#fff',cursor:'pointer',textAlign:'left',fontFamily:'inherit'}}>
                 <span style={{flex:1,minWidth:0}}>
@@ -15602,7 +15602,7 @@ function AppMain(){
             {ACCT_UNREAD&&ccAccts.length>0&&<div data-ct="acct-unread" role="status" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>{'Your saved games couldn\u2019t be read on this device this time, so they aren\u2019t shown. Nothing has been deleted.'}</div>}
             {ccLoading&&ccProg&&<div data-ct="cc-progress" role="status" aria-live="polite" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>{ccProg}</div>}
             {ccErr&&<div style={{fontSize:'clamp(14px,3.1vw,16px)',color:'#ffb86b',lineHeight:1.5}}>{ccErr}</div>}
-            {addOn&&(<div data-ct="add-games-body" style={{display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9,marginLeft:(!wide&&vp.h<700)?-4:0,paddingRight:(!wide&&vp.h<700)?2:6 /* the box's right padding stays 6 open or folded, so the row's fetch icon and chevron never move when it opens */}}>
+            {addOn&&(<div style={{display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9,marginLeft:(!wide&&vp.h<700)?-4:0,paddingRight:(!wide&&vp.h<700)?2:6 /* the box's right padding stays 6 open or folded, so the row's fetch icon and chevron never move when it opens */}}>
               {/* batch 13 (Q25 B): the Import box is its import row - site, username and the fetch icon; the '📥 Import from' heading line is cut
                   (the site picker and the username box say what the row is), and Fetch is an icon with its name kept for a screen reader. */}
               <div style={{display:'flex',gap:7,alignItems:'center'}}>{/* no data-ct here: gates 177/178 name their findings by the nearest hook, and their pins name these fields without one */}

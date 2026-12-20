@@ -247,6 +247,7 @@ L.run(async()=>{
     const SEEDED={ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':[0,1,2].map(i=>({src:'cc',acct:'jsmiller1112',pgn:_R.PGN_OPERA,white:'Jsmiller1112',black:'Opp'+i,wr:'win',tc:'blitz',date:Date.now()-86400000*(i+1)}))}};
     const b=await L.launch(L.geoOpts({geo,name:'reach-'+geo,store:SEEDED}));await b.open();
     await b.tile('Review');await b.settle(700);
+    await _R.openAdd(b);   // RV41 (#557): with stored games the paste row (its '?' and the how-to this gate reads) is folded into Add games; the sweep reads the page with it open
 
     const bf=await scan(b);
     const stranded=bf.items.filter(x=>!x.reached);

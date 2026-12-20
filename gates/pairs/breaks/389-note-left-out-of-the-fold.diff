@@ -1,8 +1,6 @@
-diff --git a/chess.jsx b/chess.jsx
-index 233970f3..cad22e78 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15730,5 +15730,5 @@ function AppMain(){
+@@ -15735,5 +15735,5 @@
                    // #549 item (31), the folded-in store-eviction job: an account the device had no room to keep is said.
                    const _dtxt=_drop.length?('There wasn\u2019t room on this device to keep '+_join(_drop.map(_u))+'\u2019s games.'):'';
 -                  return <div data-ct="games-cap" style={_sty}>{[_lim,_capTxt,_gtxt2,_dtxt].filter(Boolean).join(' ')}</div>;})()}
