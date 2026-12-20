@@ -1,0 +1,22 @@
+{
+ "job": "review-ready-card-sits-over-the-middle-of-the-board-2026-12-20",
+ "about": "LY22 (#557, batch 18 B6): 'Your review is ready' is a card over the middle of the board (his picture 1b), not a banner over the top row. Gate 388, every block: a review started from his list (the Opera Game, Blitz, he won) finishes while he is on Tactics; the card's centre is the board's centre and it lies inside the board; Open the review and Later each 44 or more; the top row hit-tests to itself and no point between the top and the board's top lands in the card; the words, whole; it stays 8 s and after a tap on the top row; the board does not move when it comes; on the Discover list (no board) it is in the middle of the screen; Later puts it away (375x761, 844x390), Open the review opens the review (320x568, 1280x800). Situations: his phone 375x761, 320x568, sideways 844x390, a laptop window 1280x800. NOT covered: the other board screens (a lesson, a puzzle, Play: the card finds them by the same rule, the main board or tactics-board, untested here), real safe-area padding (ct_safe pads nothing, so the top row starts at 0 in the gate, not at 51), skins, and his look on his phone.",
+ "gate": "gates/regress/388-review-ready-card-on-the-board.js",
+ "checks": ["TC-R557rr[1-8] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^375x761 "},
+  {"name": "small", "match": "^320x568 "},
+  {"name": "sideways", "match": "^844x390 "},
+  {"name": "laptop", "match": "^1280x800 "}
+ ],
+ "breaks": [
+  {"name": "banner-back-over-the-top-row", "patch": "breaks/388-banner-back-over-the-top-row.diff",
+   "why": "the card goes back to the banner's place, safeTop+56 under the top of the screen, instead of the board's middle: his 74 s on the #556 recording", "mustFailIn": ["kunal761", "small", "sideways", "laptop"]},
+  {"name": "card-goes-by-itself", "patch": "breaks/388-card-goes-by-itself.diff",
+   "why": "the card puts itself away after 3 s, so he can miss it: his 'Easy to miss otherwise'", "mustFailIn": ["kunal761", "small", "sideways", "laptop"]},
+  {"name": "buttons-under-44", "patch": "breaks/388-buttons-under-44.diff",
+   "why": "Open the review is 36 tall, under the 44 point minimum the job names", "mustFailIn": ["kunal761", "small", "sideways", "laptop"]}
+ ],
+ "timeoutSec": 2400
+}
