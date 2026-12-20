@@ -192,7 +192,10 @@ const overhangLive=(b)=>b.page.evaluate(()=>{
    at the one height, 226, and the bars sit at their floor, 46 (the spare is the moves box's above and the foot's); Pass & Play is 226 at 390x844,
    221.5 at 375x730 (its taller button row leaves less spare than 226 needs) and 150 at 320x568 (its move list above the top bar now). 320x568 vs
    the computer is unchanged (the sheet tier). Measured on trial 3c77508f368e (f94a1df1's tree). */
-const CPU={se:{bw:320,bx:0,by:129,barW:320,barH:53},kunal730:{bw:375,bx:0,by:226,barW:375,barH:46},'390':{bw:390,bx:0,by:226,barW:390,barH:46}};
+/* batch 18 LY23 (jobs/every-board-starts-at-226-the-computer-game-gets-the-thin-eval-bar-and-review-holds-226-without-its-graph-2026-12-20): the
+   bar above the board 17+5 -> 8+6, so at 320x568 the 8 it gave back went 4 to the top player bar and 4 to the board's top (129 -> 125); both bars 53 -> 57 (
+   measured on the trial aa91fd529177); kunal730 and 390 unchanged (the moves box absorbs). */
+const CPU={se:{bw:320,bx:0,by:125,barW:320,barH:57},kunal730:{bw:375,bx:0,by:226,barW:375,barH:46},'390':{bw:390,bx:0,by:226,barW:390,barH:46}};
 // #550 short upright (BSA-P-27, q42): at 320x568 Pass & Play folds 'vs Human' into the top row and trims its gaps, so the board is the full 320 at x=0, y=82.8 (measured on the round-7 bundle c5269256d63e)
 const PP ={se:{bw:320,bx:0,by:150,barW:320,barH:33},kunal730:{bw:375,bx:0,by:221.5,barW:375,barH:58.7},'390':{bw:390,bx:0,by:226,barW:390,barH:74}};
 // RE-KEYED batch 17 LY20 (pick A): Back is the row's first [0], Forward its last [5], Review the third [2] (was [1], [2], [3])
@@ -269,7 +272,7 @@ L.run(async()=>{
     // 390 101 -> 103): the column's own 2px gap, not a row. The first draft asserted <= 1px and went red on main at all three,
     // which is the measurement, so the pin moved to it. #351's row was 40px; anything that occupies vertical space is red.
     // #550 item (64) move 1: the eval bar now sits ABOVE the board by default (Kunal's B9C-BOARD-SIZE), so in a game against the computer
-    // that band holds exactly one thing, [data-ct="eval-bar-h"], 17px tall with a 5px bottom margin. Its outer height comes off the gap
+    // that band holds exactly one thing, [data-ct="eval-bar-h"], 17px tall with a 5px bottom margin (8 and 6 since batch 18 LY23; the outer height is read, not pinned). Its outer height comes off the gap
     // and the rest must still be the 2px column gap; the bar must also lie inside the band, so a row added beside it is still red.
     const evh=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="eval-bar-h"]');if(!e)return null;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);
       return {top:r.top,bottom:r.bottom,outer:r.height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0)};});
