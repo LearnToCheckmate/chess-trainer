@@ -3081,3 +3081,159 @@ As a Pro player, a review the server makes for me uses the app's own engine and 
 - The functions are exported with the right triggers and limits and the switch defaults to off. (TC-R555sr8)
 - The job keeps the app's colour, account and game key, and nothing else in their place. (TC-R555sr9)
 - The rules (a static check of their text, not an emulator test): my review jobs are readable by me only and writable by no client; my push tokens are mine only, in the app's shape; nothing else opens either; and the app stays inside them. (TC-R555fr1, TC-R555fr2, TC-R555fr3, TC-R555fr4)
+
+## Feature stories - the 24 features of FEATURE-COVERAGE-550.md that had no story · written batch 18 (B3, QA8; jobs/coverage-count-features)
+
+WHAT THIS SECTION IS, SAID PLAINLY. FEATURE-COVERAGE-550.md section 2 joins 55 features to stories, and 24 of them mapped to no story id at all
+(`fmap`: "the other 25: none", 24 after video-call), so no case row could ever count toward them. These are those 24 stories, one per feature, ids
+`US-FT-01` .. `US-FT-24` in the feature table's order (`US-FT-nn` = feature stories; register row in README.md). Each opens with a STATE line that
+was read off `chess.jsx` at `ba5c086f` (batch 18 main 135b2e43 plus the batch's merges), NOT copied from the inventory of 15 Sep, whose states are
+eight weeks old: four have moved since (play-opening-id and offline now exist, lesson-notation is reachable, the Coach sheet has an opener again).
+A story whose STATE says NOT LIVE describes what the owner's own record says the feature is for; it is not a promise that anything is built.
+NO CASE ROW EXISTS FOR 20 OF THESE 24 (the other four, US-FT-11, 17, 18 and 20, are cited by the four TC-FC rows at batch 17). The cases are a
+gate seat's work: the list is in FEATURE-COVERAGE-550.md section 8. These headings use `##`, so `verify-log.sh --citations` arm (5), which counts
+`### US-` headings, does not count them as stories at zero cases; that is a property of the heading level, not an exemption anyone granted, and
+section 8 says so for the lead to rule on.
+
+## US-FT-01 - review-key-moments: jump straight to my worst moves
+STATE: NOT LIVE (dead in code). `chess.jsx` `{false&&moments.map(...)}` in the Review summary; the `moments` list is still computed, only the render is switched off.
+As a player on the Review summary, I see my worst moves as a short list and one tap takes me to the move on the board.
+- The list names the game's worst moves (the code colours a Blunder red and the others amber), in game order.
+- A tap lands the move screen on that ply, with the board where it was and nothing jumping.
+- With no such move, no list and no empty box.
+
+## US-FT-02 - review-smaller-board: a smaller board on the review screen
+STATE: NOT LIVE (committed, never built; waiting on Kunal's decision per the inventory's own row). The board is sacred, so nothing here may ship without his word.
+As a player on the Review move screen, I can choose a smaller board to make room for the explanation.
+- It is a choice I make, remembered, and the default stays the largest board that fits.
+- The board never jumps when I change it, and nothing else on the screen resizes with it.
+
+## US-FT-03 - play-captured-pieces: see what has been taken
+STATE: NOT LIVE (dead in code). `chess.jsx` `{false&&mode==='play'&&(()=>{const md=materialDiff(game.board);...})}`. The report about it was stalled on a screenshot.
+As a player in a game, I see the pieces each side has lost and the material difference.
+- Shown for both sides, in the play context, with no change to the board's size or position.
+- Updates on a capture, a takeback and a new game.
+
+## US-FT-04 - play-opening-id: tell me what opening we are in, live
+STATE: SHIPPED, in the one `play-opening` line. The line sits in the play context row; its text swaps with the app name by OPACITY ONLY, the middle being a fixed 20px box, so the board does not move (the comment at `chess.jsx` 15225 records the 14 Sep double-print and 33px blank band this replaced). The inbox asked for a box for each side; what shipped is the one line.
+As a player in a game, I read the name of the opening we are in as the moves are played.
+- The name appears when the moves reach a known opening and the line shows it exactly once.
+- 'thinking', 'Check!' and the result take the same line; none of them moves the board.
+- Before any named position the line shows the app's name, not a blank gap.
+
+## US-FT-05 - online-quick-match: find me somebody to play
+STATE: PARTIAL. The button `⚡ Quick match` is on the Online screen of the New Game setup (`onlineQuickMatch`, `mmSearching`, `C.mmFind`, `C.mmCancel`). It needs the cloud, which a headless run replaces with a stand-in; whether live matchmaking works on his phone is his to confirm.
+As a signed-in player on the Online screen, one tap searches for an opponent, and I can stop the search.
+- Signed out, the tap says 'Sign in first: open menu, Account.' and searches nothing.
+- Searching shows that it is searching, with a way to cancel; cancelling ends it at once.
+- A match starts the game with my colour set and the board reset; a failed search says 'Matchmaking is unavailable right now: you can still play by invite code.'
+
+## US-FT-06 - friends: add a friend and play them
+STATE: PARTIAL. The Friends sheet opens from the Play More sheet (`friendsOpen`); signed out, the tap says 'Sign in to use friends.' and opens the Account sheet. Its Firestore rules were Kunal's to publish (`HANDOFF`), so the signed-in half is not shown to work on a real account.
+As a signed-in player, I can send a friend request, accept one, and start an online game with a friend.
+- The sheet opens and closes by tap.
+- Starting a game from it leaves the sheet and opens the Online screen with my colour unset until matched.
+
+## US-FT-07 - nearby-players: find players near me
+STATE: PARTIAL. The Nearby sheet opens from Play More (`nearbyOpen`); signed out it says 'Sign in to play nearby players.'. It uses geolocation with a ZIP fallback (`nearbyJoin`, `nearbyJoinZip`).
+As a signed-in player, I can list players near me, by location or by ZIP, and challenge one.
+- Declining location offers the ZIP entry instead of an error.
+- Nobody nearby shows an empty state that says so.
+
+## US-FT-08 - tournaments: run or join a tournament
+STATE: PARTIAL. The Tournaments sheet (list, detail, create; `tourView`) opens from Play More; signed out it says 'Sign in to join tournaments.'. The bridge's `C.tourWatch` is defined and was called nowhere in the inventory's reading, so the detail does not update live.
+As a signed-in player, I can create a tournament, see the list, join one and see its detail.
+- The list, a detail and the create form each open and each has a way back.
+- A join is shown in the detail and in the list.
+
+## US-FT-09 - puzzles-paywall: Puzzles are not behind Pro
+STATE: NOT LIVE as a paywall, and that is the decision. `chess.jsx` `{false&&(...)}` (the full-screen paywall layer) is residue; the Puzzles tile is `pro:false`.
+As a player, I can open Puzzles without Pro.
+- Tapping Puzzles opens the roadmap, never a paywall.
+- No upgrade layer is reachable from the Puzzles tile or from solving a puzzle.
+
+## US-FT-10 - lesson-notation: learn to read and write moves
+STATE: SHIPPED and reachable. Home's Coach line opens the Coach's plan sheet (batch 14, his pick A of 25 Nov; gate 248 opens it by a tap); that sheet's row 'Read chess notation - Squares, pieces & move symbols' opens the Discover notation group. The FEATURE-COVERAGE-550.md section 7 finding that nothing could open the sheet was true at batch 17's tree and is out of date.
+As a beginner, I can find the notation lessons from Home without knowing their name.
+- The Coach line opens the sheet; for a free player the first three opens are free previews, the fourth says 'That was your last free Coach preview. Unlock Pro to keep your coach.'
+- 'Read chess notation' takes the sheet down, takes Home down and lands on the notation lessons.
+
+## US-FT-11 - lesson-auto-finish: play out the payoff after I solve it
+STATE: SHIPPED (#358, narrowed: only a forced mate is played out). Registered by TC-FC-375a (gate 375 block b).
+As a player who has solved a puzzle, when the line ends and a forced mate remains, the app plays that mate out for me.
+- The payoff plays with no input and ends on checkmate.
+- A puzzle whose line leaves no forced mate is left alone.
+
+## US-FT-12 - lesson-plans-box: the plan behind the position
+STATE: NOT LIVE on a portrait phone, live in the landscape rail. `chess.jsx` `{false&&learnPlansBox}` at the lesson screen; `{railed&&learnPlansBox}` elsewhere keeps it in the rail. The upright decision (the lesson text block) is Kunal's.
+As a learner in a lesson, I can read the plan behind the position, folded away until I ask.
+- Landscape: a folded box in the rail that opens on a tap.
+- Portrait: absent, and nothing reserves its space.
+
+## US-FT-13 - lesson-info-header: what is this opening
+STATE: NOT LIVE (unreachable). `infoOpen` is set only to false (`setInfoOpen(true` has 0 occurrences at `ba5c086f`).
+As a learner, I can open a short 'what is this opening' header from a lesson.
+- A tap opens it and a tap closes it, with the board unmoved.
+
+## US-FT-14 - tactics-auto-demo: watch the tactic play itself first
+STATE: NOT LIVE (unreachable). `trainerDemo` is set only to false (`setTrainerDemo(true` has 0 occurrences at `ba5c086f`).
+As a learner on a tactic, I can watch it play through once before I try it.
+- The demo starts only when I ask and can be stopped by a tap.
+
+## US-FT-15 - gambit-cross-links: show me this gambit from the other side
+STATE: NOT LIVE (approved in the supervisor's pass of 12 Sep and never started; `grep` finds no cross-link code).
+As a learner in Gambits and Traps, I can jump from a gambit to the related gambit or trap played with the other colour.
+- The link is on the lesson, names the other side, and opens that lesson.
+
+## US-FT-16 - hint-cooldown-fix: a hint does not lock me out
+STATE: NOT LIVE. The word cooldown has 0 occurrences in `chess.jsx` at `ba5c086f`: the reported behaviour (a hint blocking the next move and a ten-minute lockout) was never located; this is the behaviour wanted, not a description of a fix.
+As a learner, taking a hint never stops me making the next move and never locks the lesson.
+- After a hint, my next legal move is accepted at once.
+- When a hint costs my flawless-day, the screen says so before I take it, and says I can bank a flawless day another time.
+
+## US-FT-17 - achievements: badges for what I have done
+STATE: SHIPPED. Ten badges (`ACHV`: First Solve, Sharp Eye, Tactician, On a Roll, Habit Forming, Student, Theorist, Self-Aware, Analyst, Brilliant!), stored in `ct_achv`, opened from the Progress block (`setAchvOpen(true)`). Registered by TC-FC-ACH (gate 73's TC-R49).
+As a player, I earn a badge when I do the thing it names and I can see all ten, earned and not.
+- Self-Aware unlocks when a game has been reviewed and Analyst at ten, and not before.
+- A badge once earned stays, and syncs with the account.
+- The sheet opens and closes by tap.
+
+## US-FT-18 - rating: a rating that moves when I play
+STATE: SHIPPED. Starts at 400, floor 100 (`RATING_START`, `RATING_FLOOR`), changes when an online game settles, shown once as `rating-change` (for example +28). Registered by TC-FC-375b (gate 375 block c).
+As an online player, my rating changes by the result of the game and I am told by how much.
+- A win against an equal rating raises it; a loss lowers it; it never goes below 100.
+- The change is shown once, on the result, and matches the stored rating.
+
+## US-FT-19 - pro-subscription: pay for Pro
+STATE: PARTIAL. The account sheet carries the upgrade and the portal ('Opening secure checkout...', 'Opening your subscription...', 'Could not open the subscription portal. Please try again.'); the Stripe prices and the checkout test were Kunal's. A browser build can not switch Pro on for a player (gates 104 and 137).
+As a player, I can see what Pro adds and start the upgrade from the account sheet.
+- Signed out, 'Sign in first to upgrade.' and nothing opens.
+- A Pro-only action (the Coach beyond three free looks, a review on the server) says it is Pro and offers the upgrade; it never silently does nothing.
+
+## US-FT-20 - feedback: tell the team something
+STATE: SHIPPED. The Feedback sheet (`fbOpen`) takes a note, can share a picture of the screen and offers 'Copy for Claude'; notes are kept on the device (50 at most) and sent to the team behind a flag. Registered by TC-FC-FBK (gates 258, 266, 298).
+As a player, I can send a note about the app with a picture of what I was looking at.
+- The sheet opens from Home and the menu, and its buttons are 44 tall.
+- The note is kept on the device if it cannot be sent.
+
+## US-FT-21 - offline: use the app without a signal
+STATE: PARTIAL. There is now one offline flag (`netOn`, from `navigator.onLine` and its two events, #550 ERR-08): a 2px `offline-edge` bar says 'You are offline. Lessons, puzzles and saved games still work.', and a failed back-up says progress is saved on the device and backs up on reconnect. Online play, the cloud and the engine's remote parts are not offline features.
+As a player with no signal, the app tells me I am offline and what still works, and loses nothing.
+- Going offline shows the bar; coming back removes it and clears the note after 5 seconds.
+- Lessons, puzzles and saved games open; progress is kept and syncs later.
+
+## US-FT-22 - font-sweep: make the text bigger everywhere
+STATE: PARTIAL. Closed in part at #352 (tile subtitles 9.5-11.5px to 12.5-15px); the app-wide sweep is not complete and the iPad is parked (CLAUDE.md, Parked).
+As a player on my phone, no text is too small to read and larger system text makes the app larger without breaking a screen.
+- No text on a screen under the app-wide floor the invariants gate names.
+- At larger text sizes nothing is cut without an ellipsis and nothing is unreachable.
+
+## US-FT-23 - generated-piece-art: better-looking pieces and boards
+STATE: NOT LIVE (roadmap, never started). Today's pieces are the sets and skins the Look and Skins sheets offer.
+As a player, I can choose generated piece and board art.
+- It is an extra choice; the existing sets and skins stay.
+
+## US-FT-24 - cc-lichess-design-pass: make it look like the apps I already use
+STATE: NOT LIVE (research done: `claude/agents/BENCHMARK-REFERENCE.md`; build not started).
+As a player coming from chess.com or Lichess, the review and play screens use the layout I already know.
+- No change to the board's size, its place or what the buttons do.

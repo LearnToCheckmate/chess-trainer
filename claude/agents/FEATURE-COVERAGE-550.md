@@ -579,3 +579,73 @@ orchestrator's or Kunal's. What was done instead is to make sure each one is ass
 Gate 375 on the tree's trial e38bb94641c8 (src dc88f7990825): 10 / 0. The notation finding is for whoever owns Discover's reshuffle (the
 inventory folded its findability there): it is a route to add or a feature to retire, not a test to write. The coach sheet's other rows are in
 the same position; `coach` itself is counted covered (US-HM-09, section 6) through the Home coach LINE, which is a different control.
+
+## 8. Batch 18 (B3, QA8): the re-count on the batch's tree, and 24 feature stories - features covered 30 -> 34 of 55
+
+Written 20 Dec 2026 on the batch 18 run branch at `ba5c086f` (main `135b2e43` plus batch 18's merges to that point: LY22 `e19d51c6`, the PZ4 and QA7 and RV6
+re-cuts, HM3 `efdcad68`, QA48 B1 `99253a22` with gate 393 added, and QA48 B3's disposition `ba5c086f`; none of these touches `claude/stories/` or
+`gates/gate-manifest.tsv` apart from gate 393's row). Read from the working tree, no browser, no gate run. Scripts as in sections 5 and 6 (`cases.py`, `join.py`).
+
+**THE RE-COUNT BEFORE ANY EDIT** (`required.txt` rows of `gates/gate-manifest.tsv` `comm -12` the files of `gates/regress/`): **312** required-and-on-disk gates,
+**1253** case rows, `features 55 mapped 31 covered 30` - section 6's figure, unchanged by sections 7 and by the batch since. The 25 uncovered are the
+24 with no story (listed in the table below) plus `board-scan`, which has a story (US-SC-01) and a gate (28-scan-client) and is cited by no case row.
+
+**WHAT THIS COMMIT DOES.** (1) Writes the 24 stories, `US-FT-01` .. `US-FT-24`, as the last section of `claude/stories/USER-STORIES.md`, each with a STATE line read
+off `chess.jsx` at `ba5c086f`. (2) Points the four TC-FC rows registered at batch 17 (375a, 375b, ACH, FBK) at the four stories that describe what they assert
+(US-FT-11, 18, 17, 20), which is the only change to a case row. **No case was written and no gate was run or edited.** (3) Adds the feature -> story assignments
+below, which `join.py` needs and which the `fmap` paragraph of section 5 does not carry. Re-run with `join8.py` below.
+
+**THE RE-COUNT AFTER:** `features 55 mapped 55 covered 34` on **1253** case rows and **312** gates: the four above moved from uncovered to covered, and nothing else did.
+Each of the 20 other stories has no case row yet, so its feature is mapped and still uncovered. This is the figure the batch report card prints beside screens.
+
+| story | feature | STATE at ba5c086f (read off chess.jsx) | covered after | what makes it covered |
+|---|---|---|---|---|
+| US-FT-01 | review-key-moments | NOT LIVE, dead in code | no | a case for a dead feature is an ABSENCE assertion - see the Opus list |
+| US-FT-02 | review-smaller-board | NOT LIVE, waiting on Kunal | no | nothing to assert until he answers |
+| US-FT-03 | play-captured-pieces | NOT LIVE, dead in code | no | absence assertion |
+| US-FT-04 | play-opening-id | SHIPPED (the `play-opening` line) | no | gates 16, 45, 46, 55, 63, 70, 130, 170 read `play-opening`; a case row naming one of them is the whole job (to verify what each asserts) |
+| US-FT-05 | online-quick-match | PARTIAL | no | a stand-in-cloud gate (103's, 375 block c's) |
+| US-FT-06 | friends | PARTIAL | no | signed-out message at least; signed-in needs the stand-in |
+| US-FT-07 | nearby-players | PARTIAL | no | as friends |
+| US-FT-08 | tournaments | PARTIAL | no | as friends |
+| US-FT-09 | puzzles-paywall | NOT LIVE, decided | no | absence assertion: Puzzles tile opens the roadmap |
+| US-FT-10 | lesson-notation | SHIPPED, reachable (Home coach line, gate 248) | no | a case row naming gate 248 plus the 'Read chess notation' tap |
+| US-FT-11 | lesson-auto-finish | SHIPPED | **yes** | TC-FC-375a |
+| US-FT-12 | lesson-plans-box | NOT LIVE portrait, live in the landscape rail | no | landscape presence and portrait absence |
+| US-FT-13 | lesson-info-header | NOT LIVE, unreachable | no | absence assertion |
+| US-FT-14 | tactics-auto-demo | NOT LIVE, unreachable | no | absence assertion |
+| US-FT-15 | gambit-cross-links | NOT LIVE, never started | no | nothing to assert |
+| US-FT-16 | hint-cooldown-fix | NOT LIVE, behaviour never located | no | a case that a hint never blocks the next move |
+| US-FT-17 | achievements | SHIPPED | **yes** | TC-FC-ACH (gate 73's TC-R49 asserts the unlocks; the sheet itself has no gate) |
+| US-FT-18 | rating | SHIPPED | **yes** | TC-FC-375b |
+| US-FT-19 | pro-subscription | PARTIAL | no | gates 104 and 137 assert Pro cannot be switched on; no gate reads the upgrade messages |
+| US-FT-20 | feedback | SHIPPED | **yes** | TC-FC-FBK |
+| US-FT-21 | offline | PARTIAL, now has `netOn` and `offline-edge` | no | gates 145, 146, 161 mention offline; whether any asserts the bar is to verify |
+| US-FT-22 | font-sweep | PARTIAL | no | gate 26 / 177's text-size pins are the candidates |
+| US-FT-23 | generated-piece-art | NOT LIVE, never started | no | nothing to assert |
+| US-FT-24 | cc-lichess-design-pass | NOT LIVE, research only | no | nothing to assert |
+
+**FOR AN OPUS SEAT - the gate cases, and nothing here is written.** In order of cost, with the count each would add to 34:
+1. **No new gate (register only, 4 features -> 38):** US-FT-04 (play-opening-id: pick the gate among 16/45/46/55/63/70/130/170 whose assertion reads the `play-opening` text, name it in a `TC-FT-OPEN` row); US-FT-10 (lesson-notation: gate 248 opens the Coach sheet by a tap - add the 'Read chess notation' row's tap and the landing on the notation lessons to it or to a sibling, case `TC-FT-NOTATION`); US-FT-21 (offline: find the gate that sets `navigator.onLine` false, 146 or 161, and assert `[data-ct="offline-edge"]` shows and then goes, case `TC-FT-OFFLINE`, screen Home, state offline); US-FT-22 (font-sweep: a row naming gate 26 or 177's text-size state, case `TC-FT-FONT`).
+2. **A stand-in cloud, one gate (3 features -> 41):** a new gate on gate 375 block c's stand-in: signed in, Online setup, tap `Quick match`, assert the search shows and `Cancel` ends it (`TC-FT-QM`, US-FT-05); signed out, the Play More sheet's Friends, Nearby and Tournaments each say their sign-in message and open the Account sheet (`TC-FT-SOCIAL-OUT`, US-FT-06, 07, 08). The signed-in halves need Firestore rules Kunal owns and are out of scope here.
+3. **Absence cases (6 features, dead or unreachable code):** US-FT-01 (no `moments` list on the Review summary), 03 (no captured-pieces row in a game), 09 (the Puzzles tile opens the roadmap, no paywall layer), 12 (portrait lesson: no plans box; landscape: present, folded), 13 and 14 (no control opens the info header or the demo). Each is a case that goes red the day someone switches the dead block on without a story - which is the value; Kunal should say whether he wants them counted as coverage at all, because a feature nobody can use is covered by a test that it is absent.
+4. **US-FT-19 (pro-subscription):** assert the three upgrade messages ('Sign in first to upgrade.', the Coach's fourth-look message, the server-review message) by their trigger; gates 104 and 137 already assert the negative.
+5. **Waits on Kunal, no case possible:** US-FT-02, 15, 16 (the cooldown was never located), 23, 24.
+
+`join8.py` (the section 6 `join.py` with this section's table as an addendum to `fmap`; run from the repo root):
+
+```
+python3 cases.py claude/stories/TEST-CASES.md > cases.tsv
+python3 join8.py cases.tsv ok.txt join.py        # features 55 mapped 55 covered 34
+```
+
+`join8.py` itself (it reads the table above and then runs `join.py` unchanged):
+
+```python
+import re,sys
+src=open(sys.argv[3]).read()
+# join.py with the section 8 fmap addendum applied
+src=src.replace("ok=set(","for _l in open('claude/agents/FEATURE-COVERAGE-550.md').read().split('## 8.')[-1].split('\\n'):\n    _m=re.match(r'^\\| (US-FT-\\d+) \\| ([a-z0-9/-]+) \\|',_l)\n    if _m: fmap.setdefault(_m.group(2),set()).add(_m.group(1))\nok=set(",1)
+sys.argv=[sys.argv[0],sys.argv[1],sys.argv[2]]
+exec(src)
+```
