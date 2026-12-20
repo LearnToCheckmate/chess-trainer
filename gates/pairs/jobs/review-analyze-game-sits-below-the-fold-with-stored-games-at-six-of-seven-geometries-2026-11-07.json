@@ -1,19 +1,59 @@
 {
  "job": "review-analyze-game-sits-below-the-fold-with-stored-games-at-six-of-seven-geometries-2026-11-07",
- "about": "#553 (B1). #550's answer a12 moved the paste row (paste box, '?', '⚡ Analyze Game') above Import, and the check of 15 Nov found it MET. Re-measured on #553 after card 69 (the Review list scrolls as one page): with stored games the button is at 116-160 and owns its centre at all eight geometries. Gate 78 with CT_G78_PRIM_ONLY=1 runs only its primary-actions loop; graded here are the stored-games lines TC-INV-08f (reached, carries the button), 08i (on arrival, unscrolled, above the fold) and 08j (reachable, owns its centre). Breaks: the paste row pushed 100vh down when games are stored (08i red at all eight); the row hidden when games are stored (08f red at all eight); the Analyze button taking no taps (08j red at all eight, empty and stored). NOT COVERED: the Puzzles and empty-Review lines of the same loop are run but not graded; Kunal's look on his phone.",
+ "about": "#553 (B1). #550's answer a12 moved the paste row (paste box, '?', '⚡ Analyze Game') above Import, and the check of 15 Nov found it MET. Re-measured on #553 after card 69 (the Review list scrolls as one page): with stored games the button is at 116-160 and owns its centre at all eight geometries. Gate 78 with CT_G78_PRIM_ONLY=1 runs only its primary-actions loop; graded here are the stored-games lines TC-INV-08f (reached, carries the button), 08i (on arrival, unscrolled, above the fold) and 08j (reachable, owns its centre). Breaks: the paste row pushed 100vh down when games are stored (08i red at all eight); the row hidden when games are stored (08f red at all eight); the Analyze button taking no taps (08j red at all eight, empty and stored). NOT COVERED: the Puzzles and empty-Review lines of the same loop are run but not graded; Kunal's look on his phone. #557 RV41 (batch 18 B6; his pick 3 of 19 Dec, jobs/the-review-list-folds-its-setup-into-one-add-games-row-2026-12-20): with stored games the paste row is folded into the Add games row, so gate 78's review-stored primary action is that row (it opens the PGN box; gate 389 asserts what it opens). The three breaks are re-aimed at it with the same three shapes: the row pushed 100vh down with games stored, hidden with games stored, taking no taps. The old three (rag-paste-row-*, rag-analyze-takes-no-taps) read BLIND at a52749ef+ because nothing on arrival carries Analyze any more; their files are kept.",
  "gate": "gates/regress/78-inner-scroller-fold.js",
- "env": {"CT_G78_PRIM_ONLY": "1"},
- "checks": ["review-stored: TC-INV-08[fij] "],
+ "env": {
+  "CT_G78_PRIM_ONLY": "1"
+ },
+ "checks": [
+  "review-stored: TC-INV-08[fij] "
+ ],
  "build": "auto",
  "situations": [
-  {"name": "kunal761", "match": "^375x761\\+51,31 review-stored"},
-  {"name": "320x568", "match": "^320x568 review-stored"},
-  {"name": "440x956", "match": "^440x956 review-stored"}
+  {
+   "name": "kunal761",
+   "match": "^375x761\\+51,31 review-stored"
+  },
+  {
+   "name": "320x568",
+   "match": "^320x568 review-stored"
+  },
+  {
+   "name": "440x956",
+   "match": "^440x956 review-stored"
+  }
  ],
  "breaks": [
-  {"name": "paste-row-pushed-below-the-fold", "patch": "breaks/rag-paste-row-pushed-below-the-fold.diff", "why": "with stored games the paste row sits a screen lower, as the Analyze box under the games list did before a12", "mustFailIn": ["kunal761", "320x568", "440x956"]},
-  {"name": "paste-row-hidden-with-games", "patch": "breaks/rag-paste-row-hidden-with-games.diff", "why": "with stored games the paste row is not drawn, so there is no Analyze Game to reach", "mustFailIn": ["kunal761", "320x568", "440x956"]},
-  {"name": "analyze-takes-no-taps", "patch": "breaks/rag-analyze-takes-no-taps.diff", "why": "the Analyze button is on screen but pointer-events none, so a tap at its centre lands on the row behind it", "mustFailIn": ["kunal761", "320x568", "440x956"]}
+  {
+   "name": "add-games-pushed-below-the-fold",
+   "patch": "breaks/rag-add-games-pushed-below-the-fold.diff",
+   "why": "#557: with stored games the Add games row (the way to the PGN box and Analyze) sits a screen lower",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "440x956"
+   ]
+  },
+  {
+   "name": "add-games-hidden-with-games",
+   "patch": "breaks/rag-add-games-hidden-with-games.diff",
+   "why": "#557: with stored games the Add games row is not drawn, so there is no way to the PGN box",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "440x956"
+   ]
+  },
+  {
+   "name": "add-games-takes-no-taps",
+   "patch": "breaks/rag-add-games-takes-no-taps.diff",
+   "why": "#557: the Add games row is on screen but pointer-events none, so a tap at its centre lands behind it",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "440x956"
+   ]
+  }
  ],
  "timeoutSec": 900
 }
