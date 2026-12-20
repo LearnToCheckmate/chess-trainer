@@ -16,7 +16,9 @@
 //  c  after Start review the moves view holds exactly one again (the page-level button is back where the summary is gone)
 //  d  a Deeper pass running behind the open review (Going deeper: ...), back on the summary: still exactly one
 //  e  zero app errors
-// CONTROL-RECORD: none yet - the pairs job gates/pairs/jobs/the-sideways-summary-shows-two-menu-buttons-while-a-review-runs-2026-12-20.json holds its three breaks.
+// CONTROL-RECORD: 1195b09e 2026-12-20 total=21 red=8 scope=trial:8b410c29e4da how=#557 B1 pairs break 557-rv45-page-menu-under-the-summary (the tree before the fix): TC-R557rv45b and rv45d red at all four sideways geometries
+// CONTROL-RECORD: 1195b09e 2026-12-20 total=21 red=8 scope=trial:8011bb971ef5 how=#557 B1 pairs break 557-rv45-page-menu-removed-everywhere: TC-R557rv45a and rv45c red at all four geometries
+// CONTROL-RECORD: 1195b09e 2026-12-20 total=21 red=8 scope=trial:ddc5637a2736 how=#557 B1 pairs break 557-rv45-summary-own-menu-removed: TC-R557rv45b and rv45d red at all four geometries
 const L=require('../lib');const R=require('../drive/review');
 const D0=1763000000000,DAY=86400000;const ME=['cc','jsmiller1112','Jsmiller1112'];
 const G=[{src:'cc',acct:ME[1],white:ME[2],black:'DukeKarl',wr:'win',tc:'blitz',date:D0-DAY,pgn:R.PGN_OPERA}];

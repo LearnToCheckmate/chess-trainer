@@ -18,7 +18,9 @@
 //  d  320: whatever the count line says it is whole (not cut) and the bar is still there; the name may be left out for width
 //  e  the board's top and the top row's height are the same before the move and after it
 //  f  zero app errors
-// CONTROL-RECORD: none yet - gates/pairs/jobs/the-drills-eval-bar-hides-its-header-subtitle-2026-12-20.json holds its three breaks.
+// CONTROL-RECORD: 1195b09e 2026-12-20 total=25 red=4 scope=trial:5de12fdb86b7 how=#557 B1 pairs break 557-dr6-count-line-over-the-bar (bar pulled 9px up under the count line): TC-R557dr6b line and TC-R557dr6b overlap red at kunal761 and 320x568
+// CONTROL-RECORD: 1195b09e 2026-12-20 total=25 red=2 scope=trial:6511c3539a67 how=#557 B1 pairs break 557-dr6-name-never-shown (the tree before the fix, name never drawn): TC-R557dr6c red at kunal761 in both drills
+// CONTROL-RECORD: 1195b09e 2026-12-20 total=25 red=2 scope=trial:b56701d27e72 how=#557 B1 pairs break 557-dr6-name-shown-without-fit (name forced in at 320): TC-R557dr6d red in both drills at 320x568
 const L=require('../lib');
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7'];
 const rows=(label)=>FENS.map((f,i)=>({fen:f,uci:UCIS[i],label,played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',...(label==='Brilliant'?{}:{wc:{g:label,drop:25}})}));
