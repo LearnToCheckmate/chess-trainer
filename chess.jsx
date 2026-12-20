@@ -13709,6 +13709,26 @@ function AppMain(){
     {at:122000,id:'SRW-14',l:'Sideways, Review\'s ⋯ sheet: Flip board is in it; tap it and the board turns round',fn:()=>{_dom('[data-ct="rev-more"]');setTimeout(()=>_dom('button','Flip board'),1200);}},
     {at:128000,id:'SRW-15',l:'End of card',fn:()=>{setRevMore(false);resetReview();setHomeScreen(true);}},
    ], h:131000},
+  /* QA48 (batch 18, B1; jobs/the-44-older-looks-and-sittings-go-into-the-next-gallery-set-closed-where-replaced-carded-where-they-stand-2026-12-20):
+     the two older looks that stand, are not Desk-only (no second phone, no chess.com beside the app, no Firebase) and had no card. Each plays itself on
+     his own games, as LST and TLY do. They sit last in the queue so no card's number moves; QA47 places them in the one-press item. */
+  {id:"RVQ",g:"up",looks:"L20",jobs:"RV20",c:"The Review list: after a Deep review, picking Quick leaves the card reading Deep, and says Quick was set aside",l:"The Review list: after a Deep review, picking Quick leaves the card reading Deep, and says Quick was set aside", n:"Use your own phone with your games in it. Press play and screen-record. It picks Deep on your newest game (about a minute), goes back to the list, picks Quick on the same card and goes back again. The card should still read Deep, and its title should say Quick was picked. The bar at the top names each check as it plays.",
+   r:()=>{setMenuOpen(false);setLookOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setMode('analyze');setReview(null);setTimeout(()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;},300);},
+   steps:[
+    {at:3000,id:'RVQ-1',l:'Your newest game: Deep picked on its depth button, the review runs (about a minute)',fn:()=>{_scrollTo('[data-ct="game-row"]',175);setTimeout(()=>{_dom('[data-ct="game-depth"]');setTimeout(()=>_dom('[data-ct="depth-opt"][data-level="1"]'),500);},400);}},
+    {at:95000,id:'RVQ-2',l:'The Deep review is done: back to the games',fn:()=>_dom('[data-ct="rev-summary-back"]')},
+    {at:103000,id:'RVQ-3',l:'Quick picked on the same card',fn:()=>{_scrollTo('[data-ct="game-row"]',175);setTimeout(()=>{_dom('[data-ct="game-depth"]');setTimeout(()=>_dom('[data-ct="depth-opt"][data-level="0"]'),500);},400);}},
+    {at:125000,id:'RVQ-4',l:'Back to the games: the card still reads Deep, the grades it holds, and says Quick was picked',fn:()=>{_dom('[data-ct="rev-summary-back"]');setTimeout(()=>_scrollTo('[data-ct="game-row"]',175),600);}},
+    {at:135000,id:'RVQ-5',l:'End of card'},
+   ], h:138000},
+  {id:"RVA",g:"up",looks:"L20",jobs:"RV23",c:"The Review list's accounts: no remove cross beside the mine toggle, and the gear opens the Accounts sheet",l:"The Review list's accounts: no remove cross beside the mine toggle, and the gear opens the Accounts sheet", n:"Use your own phone with your accounts in it. Press play and screen-record. It shows the Review list's account chips (no remove cross beside the mine toggle), opens the Manage accounts gear's sheet (each account with a tall Remove, and Done) and closes it by a tap outside. Nothing is removed. The bar at the top names each check as it plays.",
+   r:()=>{setMenuOpen(false);setLookOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setMode('analyze');setReview(null);setTimeout(()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;},300);},
+   steps:[
+    {at:2000,id:'RVA-1',l:'Your account chips: tapping a chip marks it mine or not, and no remove cross sits beside it',fn:()=>{_scrollTo('[data-ct="acct-chips"]',175);}},
+    {at:9000,id:'RVA-2',l:'The gear (Manage accounts) opens the Accounts sheet: each account with a tall Remove, and Done',fn:()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;setTimeout(()=>_dom('[data-ct="acct-gear"]'),500);}},
+    {at:18000,id:'RVA-3',l:'A tap outside the sheet closes it, and nothing was removed',fn:()=>_dom('[data-ct="acct-sheet-bg"]')},
+    {at:24000,id:'RVA-4',l:'End of card'},
+   ], h:27000},
         ];
         /* THE ASK-QUEUE SEAM [#547, item (51); jobs/the-gallery-ask-queue-has-no-coverage-for-being-empty-which-is-its-
            success-condition-2026-10-01]. localStorage ct_scmax=<n> truncates SC to its first n cards at render, so a gate can
