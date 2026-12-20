@@ -3305,8 +3305,8 @@ function reviewMore(a,ctx){const r=reviewText(a,ctx);return (r&&r.more)||'';}
 // for, and a constant cannot know about a wrapped name, a two-line reason, a mate score or a larger system font.
 const FOOT_ICON_GLYPH='clamp(21px,5.4vw,26px)';  // #549 item (80), jobs/lesson-footer-icons-consistent: the ONE glyph size of every footer icon button (FootBtn below). It was the Review transport row's own size; the lesson footer's old clamp(20px,5.4vw,24px) folds into it.
 const BOARD_AT=226,REV_TALL_FLOOR=44;
-const EVAL_BAR_THIN=8,EVAL_BAR_THIN_GAP=6;
-const BUB_MIN_ROOM=100;   /* batch 18 RV39: the room above the board under which Review's line bubble goes under the board (the header 36, two 24 lines and its padding) */   /* batch 18 LY23: the game against the computer's eval bar above the board - 8 + 6 = 14, 8 under the 17 + 5 it had, which is what his Home Screen app's board was over 226 (234) */   /* #555 B2: every upright board's top at his phone's size (see boardAtSlotRef) */
+const EVAL_BAR_THIN=8,EVAL_BAR_THIN_GAP=6;   /* batch 18 LY23: the game against the computer's eval bar above the board - 8 + 6 = 14, 8 under the 17 + 5 it had, which is what his Home Screen app's board was over 226 (234) */   /* #555 B2: every upright board's top at his phone's size (see boardAtSlotRef) */
+const BUB_MIN_ROOM=100;   /* batch 18 RV39: the room above the board under which Review's line bubble goes under the board (the header 36, two 24 lines and its padding) */
 const PZ_FOOT=31;   // #555 B2 q15: the Puzzles foot band spacer basis (see pz-above-board); with the bottom inset and the column foot it reads 70 at 375x761 (measured: 39 + PZ_FOOT)
 const LESSON_FOOT_GLYPH=FOOT_ICON_GLYPH;  // #394 (kunal-lesson-footer-icons-small): one glyph size for all five lesson-footer buttons. #347's shape, scaled to this row's 44px box rather than that one's 48px. Raised INSIDE the box, so no layout height moves.
 /* #549 item (80), jobs/lesson-footer-icons-consistent (Kunal 2026-09-14: lesson and demo footer icons "consistent with Review").
@@ -11789,7 +11789,7 @@ function AppMain(){
     return()=>{dead=true;};
   },[engOn,revStream,inReview,anaMode,review,ply]);
   useEffect(()=>()=>{try{if(bestLinesRef.current)bestLinesRef.current.close();}catch(e){}},[]);
-  const revLineGo=(k,i)=>{const c=revLines&&revLines.rows&&revLines.rows[k];if(!c)return;const j=Math.max(0,Math.min(c.moves.length,i));bestLineTokenRef.current++;setRevLineSel({k,i:j});setBestLineBoard(j===0?null:c.states[j]);};
+  const revLineGo=(k,i)=>{const c=revLines&&revLines.rows&&revLines.rows[k];if(!c)return;const j=Math.max(0,Math.min(c.moves.length,i));bestLineTokenRef.current++;setRevLineSel({k,i:j});setBestLineBoard(j===0?null:c.states[j]);};   // #548 item (114): the reading belongs to one position; a new one closes it
   /* batch 18 RV39 (jobs/line-card-sentence-cut-with-no-more-tap-2026-12-15; his pick B on Desk 214, 6:52pm EST Fri 18 Dec 2026, and his follow-ups at 6:53pm and
      7:45pm): ON AN UPRIGHT PHONE AN OPEN LINE CARD'S SENTENCE IS A LIGHT BUBBLE AT THE TOP, WHOLE. Its bottom edge sits on the top of the eval bar above
      the board (on the board's top edge when the bar is off), its tail points at the move's square, and it grows UPWARD with its text over the
@@ -11827,7 +11827,7 @@ function AppMain(){
         {revBubMore&&<div data-ct="rev-line-bubble-fade" aria-hidden="true" style={{position:'absolute',left:0,right:compact?40:10,bottom:0,height:compact?16:28,background:'linear-gradient(rgba(245,243,238,0),'+BG+')',pointerEvents:'none'}}/>}
       </div>
       <div data-ct="rev-line-bubble-tail" aria-hidden="true" style={{position:'absolute',...(below?{top:-TAIL,borderBottom:TAIL+'px solid '+BG}:{bottom:-TAIL,borderTop:TAIL+'px solid '+BG}),left:tailX-TAIL,width:0,height:0,borderLeft:TAIL+'px solid transparent',borderRight:TAIL+'px solid transparent'}}/>
-    </div>);};   // #548 item (114): the reading belongs to one position; a new one closes it
+    </div>);};
   useEffect(()=>{
     if(!engOn||!inReview||!review||!review.positions){setEngLine(null);return;}
     const pos=anaMode?game:review.positions[ply];if(!pos){setEngLine(null);return;}
