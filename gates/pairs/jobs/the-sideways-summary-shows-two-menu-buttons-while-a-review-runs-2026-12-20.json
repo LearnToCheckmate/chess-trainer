@@ -1,0 +1,37 @@
+{
+ "job": "the-sideways-summary-shows-two-menu-buttons-while-a-review-runs-2026-12-20",
+ "about": "#557 RV45 (batch 18 B1). Gate 394 at four sideways geometries (844x390, 730x375 with the 51,31 insets, 667x375, 932x430): the sideways Review summary holds exactly one 'Menu and settings' button, its own (rev-summary-menu), with and without a Deeper pass running behind the review; the analysing pane and the moves view each still hold exactly one. NOT COVERED: upright (the page-level menu is a sideways-only button), the painted look (the second button is covered by the opaque summary, so the gate counts buttons, not pixels), tablets and laptops.",
+ "gate": "gates/regress/394-sideways-summary-one-menu-button.js",
+ "env": {},
+ "checks": [
+  "TC-R557rv45[abcd] "
+ ],
+ "build": "auto",
+ "situations": [
+  {"name": "844x390", "match": "^w844h390 "},
+  {"name": "730x375-insets", "match": "^w730h375i "},
+  {"name": "667x375", "match": "^w667h375 "},
+  {"name": "932x430", "match": "^w932h430 "}
+ ],
+ "breaks": [
+  {
+   "name": "page-menu-under-the-summary",
+   "patch": "breaks/557-rv45-page-menu-under-the-summary.diff",
+   "why": "the page-level sideways menu is drawn under the summary again (the defect): two Menu buttons on the summary",
+   "mustFailIn": ["844x390", "730x375-insets", "667x375", "932x430"]
+  },
+  {
+   "name": "page-menu-removed-everywhere",
+   "patch": "breaks/557-rv45-page-menu-removed-everywhere.diff",
+   "why": "the page-level menu is never drawn sideways: the analysing pane and the moves view lose their only Menu button",
+   "mustFailIn": ["844x390", "730x375-insets", "667x375", "932x430"]
+  },
+  {
+   "name": "summary-own-menu-removed",
+   "patch": "breaks/557-rv45-summary-own-menu-removed.diff",
+   "why": "the summary's own menu is removed instead: the summary has no Menu button at all",
+   "mustFailIn": ["844x390", "730x375-insets", "667x375", "932x430"]
+  }
+ ],
+ "timeoutSec": 2400
+}

@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 8289003d..6ff5d503 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15327,5 +15327,5 @@ function AppMain(){
+           <TopRow ct="rev-summary-top" style={{height:46,marginTop:TOP_Y /* #550 FMT-A-06: TOP_Y under the safe area, as on every screen */}} title={deepRun?null:'Game review'} mid={deepRun?deepTitle(TOP_TITLE):null}
+             back={<TopBack ct="rev-summary-back" label="Back to games" onClick={resetReview}/>}
+-            menu={<TopBtn ct="rev-summary-menu" onClick={()=>setMenuOpen(true)} label="Menu and settings">{'\u2630'}</TopBtn>}/>{/* #550 FMT-B-01/B-03 (Kunal's pick 12 Nov): the standard top row - Back top-left (the same as the footer's Back to games), the title centred at the one size, the menu 44x44 at TOP_EDGE (was 38x30 at 12) */}
++            menu={null}/>{/* #550 FMT-B-01/B-03 (Kunal's pick 12 Nov): the standard top row - Back top-left (the same as the footer's Back to games), the title centred at the one size, the menu 44x44 at TOP_EDGE (was 38x30 at 12) */}
+           {/* #334: the summary scrolls inside this box; the two action buttons live in a footer pinned to the bottom of the screen (Kunal: no scrolling to reach Start review or Back) */}
+           <div className="scroll" style={{flex:1,minHeight:0,overflowY:'auto',display:'flex',flexDirection:'column',alignItems:'center',padding:'8px 12px 16px' /* #550 FMT-B-05: the 12 gutter (was 18) */,WebkitOverflowScrolling:'touch'}}>
