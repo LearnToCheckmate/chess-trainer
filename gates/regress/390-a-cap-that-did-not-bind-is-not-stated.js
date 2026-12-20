@@ -28,6 +28,9 @@
 //  and zero app errors.
 // CT_G390_GEOS=kunal761,se narrows a run (a subset is never the whole gate).
 // CONTROLS: gates/pairs/jobs/forty-rows-is-not-evidence-of-a-cut-on-the-deployed-app-2026-09-30--557.json.
+// CONTROL-RECORD: a52749ef 2026-12-20 total=23 red=4 scope=trial:9184e0219082 how=pairs break sitting-at-the-cap-read-as-cut (any account at the store cap read as cut, the tree before RV31): cap2 and cap3 red at 375x761 and 320x568
+// CONTROL-RECORD: a52749ef 2026-12-20 total=23 red=4 scope=trial:a1eca3840007 how=pairs break the-cap-never-stated (the cap sentence dropped): cap4 and cap5 red at both sizes
+// CONTROL-RECORD: a52749ef 2026-12-20 total=23 red=2 scope=trial:73f41085fefe how=pairs break forty-rows-read-as-cut-again (a bound-less 40-row store read as cut by the legacy cap): cap6 red at both sizes
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G390_GEOS||'kunal761,se').split(',');
 const LBL={kunal761:'375x761',se:'320x568'};

@@ -30,6 +30,9 @@
 //  and zero app errors at each geometry.
 // CONTROLS: gates/pairs/jobs/review-ready-card-sits-over-the-middle-of-the-board-2026-12-20.json (the banner back over the top row; the card
 // that goes by itself after 3 s; buttons under 44).
+// CONTROL-RECORD: 672406b8 2026-12-20 total=49 red=16 scope=trial:696a5237e765 how=pairs break banner-back-over-the-top-row (the card in the banner's place, safeTop+56): rr1 and rr3 red at every size, rr5 and rr6 where the board sits low
+// CONTROL-RECORD: 672406b8 2026-12-20 total=49 red=12 scope=trial:46467c2338b5 how=pairs break card-goes-by-itself (the card puts itself away after 3 s): rr5 red in all four situations
+// CONTROL-RECORD: 672406b8 2026-12-20 total=49 red=4 scope=trial:6f212fc89702 how=pairs break buttons-under-44 (Open the review and Later 36 tall): rr2 red in all four situations
 const L=require('../lib');const RV=require('../drive/review');const D=require('../drive/lesson');
 const GEOS=(process.env.CT_G388_GEOS||'kunal761,se,w844h390,w1280h800').split(',');
 const LBL={kunal761:'375x761',se:'320x568',w844h390:'844x390',w1280h800:'1280x800'};

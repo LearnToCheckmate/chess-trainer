@@ -33,6 +33,10 @@
 // CT_G389_RUNS=kunal761:classic,kunal761:medieval,se:classic,w1280h800:classic narrows a run (a subset is never the whole gate).
 // CONTROLS: gates/pairs/jobs/the-review-list-folds-its-setup-into-one-add-games-row-2026-12-20.json (the accounts back on the page; a row
 // that does not open; the note left out of the fold).
+// CONTROL-RECORD: e19d51c6 2026-12-20 total=39 red=27 scope=trial:ddc51cfce4b4 how=THE TREE BEFORE (e19d51c6's chess.jsx, no Add games row): ag2-ag7 red at 375x761 Classic and Medieval, 320x568 and 1280x800, ag8 red where it runs (no row to start open); ag1 and the error lines green
+// CONTROL-RECORD: a52749ef 2026-12-20 total=39 red=12 scope=trial:c92322ad5352 how=pairs break nothing-folds-with-accounts (the row's body shows whenever an account is listed): ag2, ag4 and ag6 red in all four situations
+// CONTROL-RECORD: a52749ef 2026-12-20 total=39 red=4 scope=trial:e4fae098aa08 how=pairs break the-row-does-not-open (the toggle does nothing): ag5 red in all four situations
+// CONTROL-RECORD: a52749ef 2026-12-20 total=39 red=4 scope=trial:f3f239d49cab how=pairs break note-left-out-of-the-fold (the note is dropped): ag5 red in all four situations
 const L=require('../lib');const R=require('../drive/review');
 const RUNS=(process.env.CT_G389_RUNS||'kunal761:classic,kunal761:medieval,se:classic,w1280h800:classic').split(',').map(x=>x.split(':'));
 const LBL={kunal761:'375x761',se:'320x568',w1280h800:'1280x800'};
