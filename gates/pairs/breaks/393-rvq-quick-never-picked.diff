@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index e3f80717..f17a830d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13717,7 +13717,7 @@ function AppMain(){
+    steps:[
+     {at:3000,id:'RVQ-1',l:'Your newest game: Deep picked on its depth button, the review runs (about a minute)',fn:()=>{_scrollTo('[data-ct="game-row"]',175);setTimeout(()=>{_dom('[data-ct="game-depth"]');setTimeout(()=>_dom('[data-ct="depth-opt"][data-level="1"]'),500);},400);}},
+     {at:95000,id:'RVQ-2',l:'The Deep review is done: back to the games',fn:()=>_dom('[data-ct="rev-summary-back"]')},
+-    {at:103000,id:'RVQ-3',l:'Quick picked on the same card',fn:()=>{_scrollTo('[data-ct="game-row"]',175);setTimeout(()=>{_dom('[data-ct="game-depth"]');setTimeout(()=>_dom('[data-ct="depth-opt"][data-level="0"]'),500);},400);}},
++    {at:103000,id:'RVQ-3',l:'Quick picked on the same card',fn:()=>{_scrollTo('[data-ct="game-row"]',175);setTimeout(()=>{_dom('[data-ct="game-depth"]');setTimeout(()=>_dom('[data-ct="depth-opt"][data-level="1"]'),500);},400);}},
+     {at:125000,id:'RVQ-4',l:'Back to the games: the card still reads Deep, the grades it holds, and says Quick was picked',fn:()=>{_dom('[data-ct="rev-summary-back"]');setTimeout(()=>_scrollTo('[data-ct="game-row"]',175),600);}},
+     {at:135000,id:'RVQ-5',l:'End of card'},
+    ], h:138000},
