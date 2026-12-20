@@ -1,10 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
+index 518b1031..f9cff696 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9113,7 +9113,7 @@
-        if it fails, the failure panel still shows (catch, below). */
-     const _cachedNow=(()=>{if(_grow||_deep)return false;try{const lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0));const kb=evalCacheKey(res.plies,_st.fen);const all=evalCacheAll();
-       for(let l=REV_DEPTHS.length-1;l>=lv0;l--){const c=all[revCacheKey(kb,l)];if(c&&c.evW&&c.evW.length===res.plies.length+1)return true;}}catch(e){}return false;})();
+@@ -9850,7 +9850,7 @@ function AppMain(){
+          left to search is at most two of the review's table groups (REV_TBLK positions each, the group holding the first new position searched
+          whole from its cleared start), a second or two of engine time: no waiting screen, the review comes up in one step when it is ready. */
+       const pf=revPrefixOf(all,res.plies,_st.fen,lv0,res.positions);if(pf&&(res.plies.length+1)-Math.floor(pf.M/REV_TBLK)*REV_TBLK<=2*REV_TBLK)return true;}catch(e){}return false;})();
 -    if(_grow||_deep||_cachedNow)analyzingRef.current=true;else{setAnaFail(null);setAnalyzing(true);setProgress(0);}
 +    if(true||_grow||_deep||_cachedNow)analyzingRef.current=true;else{setAnaFail(null);setAnalyzing(true);setProgress(0);}
      if(_cachedNow)setAnaFail(null);else _swGo();
