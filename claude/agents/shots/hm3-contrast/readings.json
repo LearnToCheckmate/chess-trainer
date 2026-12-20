@@ -116,7 +116,7 @@
    "found": "White wins",
    "text": "White wins",
    "color": "rgb(58, 65, 80)",
-   "opacity": 0.78,
+   "opacity": 1,
    "nMatches": 1,
    "rect": [
     117.9,
@@ -130,10 +130,10 @@
      "fs": 14,
      "fw": 800,
      "fg": "rgb(58, 65, 80)",
-     "op": 0.78,
+     "op": 1,
      "bg": "rgb(20,22,27)",
-     "flat": 1.53,
-     "min": 1.32,
+     "flat": 1.77,
+     "min": 1.43,
      "grad": true,
      "need": 4.5,
      "low": true,
@@ -143,7 +143,8 @@
     }
    ]
   },
-  "ok": true
+  "ok": true,
+  "pixelRead": "card bg (243,245,247) under ink (58,65,80): 9.36:1; the sweep reads 1.77 flat / 1.43 min because its composite misses the light card"
  },
  {
   "stem": "04-white-wins",
@@ -154,7 +155,7 @@
    "found": "White wins",
    "text": "White wins",
    "color": "rgb(58, 65, 80)",
-   "opacity": 0.78,
+   "opacity": 1,
    "nMatches": 1,
    "rect": [
     117.9,
@@ -168,10 +169,10 @@
      "fs": 14,
      "fw": 800,
      "fg": "rgb(58, 65, 80)",
-     "op": 0.78,
+     "op": 1,
      "bg": "rgb(14,22,38)",
-     "flat": 1.53,
-     "min": 1.31,
+     "flat": 1.77,
+     "min": 1.43,
      "grad": true,
      "need": 4.5,
      "low": true,
@@ -181,7 +182,8 @@
     }
    ]
   },
-  "ok": true
+  "ok": true,
+  "pixelRead": "card bg (243,245,247) under ink (58,65,80): 9.36:1; the sweep reads 1.77 flat / 1.43 min because its composite misses the light card"
  },
  {
   "stem": "05-takeback",
@@ -364,7 +366,7 @@
    "found": "Black wins",
    "text": "Black wins",
    "color": "rgb(255, 216, 77)",
-   "opacity": 0.11,
+   "opacity": 1,
    "nMatches": 1,
    "rect": [
     117.9,
@@ -378,19 +380,20 @@
      "fs": 14,
      "fw": 800,
      "fg": "rgb(255, 216, 77)",
-     "op": 0.11,
+     "op": 1,
      "bg": "rgb(20,22,27)",
-     "flat": 1.27,
-     "min": 1.23,
+     "flat": 13.08,
+     "min": 10.61,
      "grad": true,
      "need": 4.5,
-     "low": true,
+     "low": false,
      "small": true,
      "ct": "",
      "font": "Segoe UI"
     }
    ]
   },
-  "ok": true
+  "ok": true,
+  "pixelRead": "ink (255,216,77) on card (6,7,11): ~13.1:1, matches the sweep at full opacity (13.08 flat, 10.61 min)"
  }
 ]
