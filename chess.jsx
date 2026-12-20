@@ -7843,6 +7843,20 @@ function AppMain(){
   const flipRef=useRef(flip); flipRef.current=flip;
   const modeRef=useRef(mode); modeRef.current=mode;
   useEffect(()=>{if(mode==='analyze'&&!homeScreen)setRevReady(null);},[mode,homeScreen]);   /* #553: the ready banner goes once he is on Review (opened it himself or by its Open) */
+  /* #557 LY22 (batch 18, B6; jobs/review-ready-card-sits-over-the-middle-of-the-board-2026-12-20, his picture 1b 'Yes, as drawn', Sat 19 Dec):
+     the "Your review is ready" card sits over the MIDDLE OF THE BOARD on the screen he is on (the top row stays clear), and stays until he taps
+     Open the review or Later. rrAt is that board's painted centre and size, read off the board itself (the main board, a tactics or a puzzle
+     board), and only a board that is actually showing under its own centre counts - a board mounted under Home's layer is not one. With no
+     board on screen the card sits in the middle of the screen. Read before paint (useLayoutEffect), and again every 300 ms while the card is up,
+     so a board that grows or turns sideways keeps it centred. */
+  const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const _rrOn=!!revReady&&!(mode==='analyze'&&!homeScreen);
+  useLayoutEffect(()=>{if(!_rrOn){setRrAt(null);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
+      const cands=[boardRef.current,...document.querySelectorAll('[data-ct="tactics-board"],[data-ct="ana-board"]')].filter(Boolean);let best=null;
+      for(const g of cands){const r=g.getBoundingClientRect();if(r.width<120||r.height<120)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cx>W||cy<0||cy>H)continue;
+        const top=document.elementsFromPoint(cx,cy).find(e=>!(card&&card.contains(e)));if(!top||!g.contains(top))continue;
+        if(!best||r.width*r.height>best.w*best.h)best={x:Math.round(cx*10)/10,y:Math.round(cy*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10};}
+      setRrAt(p=>(p&&best&&p.x===best.x&&p.y===best.y&&p.w===best.w&&p.h===best.h)||(!p&&!best)?p:best);}catch(e){}t=setTimeout(find,300);};
+    find();return ()=>clearTimeout(t);},[_rrOn]);
   useLayoutEffect(()=>{if(!analyzing||mode!=='analyze'||homeScreen)return;const el=anaWaitRef.current;if(!el)return;const bd=el.querySelector('[data-ct="ana-board"]');if(!bd)return;   /* #553: see anaBs */
     const tb=document.querySelector('[data-ct="tabbar"]');const rt=document.getElementById('root');const _wh=window.__ctFullH||window.innerHeight;const lim=(tb&&!tb.dataset.side)?tb.getBoundingClientRect().top:_wh;   /* #554 item 1: the bottom of what is painted - the shell's screen height in the installed app (812 on his phone), not the 761 page, or the waiting board stops 51pt short */
     const r=el.getBoundingClientRect();const cur=bd.getBoundingClientRect().height;const sy=rt?rt.scrollTop:0;
@@ -10349,7 +10363,12 @@ function AppMain(){
     const _liveLast=!!(meta&&meta.live);
     setReview(_rv);setLastReview(_rv);setReviewView(_liveLast?'moves':'summary');
     /* #553 (card 71, mock-up 3): finished while he was on another screen - the "Your review is ready" banner, on whatever screen he is on */
-    if(!_swNow&&(modeRef.current!=='analyze'||homeScreenRef.current)){const _h=headers||{};const _uc=meta&&meta.userColor;setRevReady({who:_uc==='w'?('Game vs '+(_h.Black||'Black')):_uc==='b'?('Game vs '+(_h.White||'White')):((_h.White||'White')+' vs '+(_h.Black||'Black'))});}
+    if(!_swNow&&(modeRef.current!=='analyze'||homeScreenRef.current)){const _h=headers||{};const _uc=meta&&meta.userColor;
+      /* #557 LY22: the card's second line names the game as his picture does - 'Game vs <opponent> · <time class> · you won' - the time class
+         when the game came from his list (meta.tc), the result when his side is known */
+      const _res=String(_h.Result||'');const _out=(_uc==='w'||_uc==='b')?(_res==='1/2-1/2'?'drawn':(_res==='1-0'||_res==='0-1')?(((_res==='1-0')===(_uc==='w'))?'you won':'you lost'):''):'';
+      const _tcn=meta&&meta.tc?tcLabel(/^correspondence$/i.test(meta.tc)?'daily':meta.tc):'';
+      setRevReady({who:_uc==='w'?('Game vs '+(_h.Black||'Black')):_uc==='b'?('Game vs '+(_h.White||'White')):((_h.White||'White')+' vs '+(_h.Black||'Black')),sub:[_tcn,_out].filter(Boolean)});}
     if(typeof window!=='undefined')window.__ctReview=_rv; /* #549 item (55), jobs/widen-the-input-space: the harness seam - review.analysis is React state, so a per-ply invariant over a real review needs one page.evaluate per game instead of one tap per ply. Read-only, invisible to a player. */
     setPly(_liveLast?_rv.plies.length:0);setFlip((meta&&meta.userColor==='b')?true:false);setAnalyzing(false);setProgress(1);
     }catch(e){
@@ -10758,7 +10777,7 @@ function AppMain(){
   const _liveUrl=(liveOn&&mode==='analyze'&&review&&review.meta&&review.meta.live)?review.meta.live.url:null;liveRevRef.current=_liveUrl?review:null;
   useEffect(()=>{liveCurRef.current=_liveUrl;if(!_liveUrl)return;const t=setInterval(()=>{try{liveTickRef.current&&liveTickRef.current();}catch(e){}},5000);return ()=>clearInterval(t);},[_liveUrl]);   /* asked only while that review is open; liveAsk spaces the requests */
   useEffect(()=>{if(liveOn&&mode==='analyze'&&!review)liveListRefresh();},[liveOn,mode,!review,ccAccts.join(',')]);
-  const pickCcGame=(g,lv)=>{const info=gameInfo(g);setPgnText(g.pgn);const meta={key:gkey(g),userColor:info.userColor,acctId:g.acct?acctId(g.src,g.acct):null,...(lv!=null?{depth:lv}:{})};
+  const pickCcGame=(g,lv)=>{const info=gameInfo(g);setPgnText(g.pgn);const meta={key:gkey(g),userColor:info.userColor,acctId:g.acct?acctId(g.src,g.acct):null,...(g.tc?{tc:g.tc}:{}) /* #557 LY22: the ready card names the time class */,...(lv!=null?{depth:lv}:{})};
     /* #555 B2 (job 51, NOT LIVE): with the server review on, a review not yet run at this level asks first - here, or on the server */
     /* #555 B2, his q34 B (12:55pm EST Thu 10 Dec 2026): the sheet only for Deep, Deeper and Deepest - a Quick review (about 20 s) starts at once, here, with no sheet. Gate 357 TC-R555ss12 */
     {const _lv=revLevel(lv!=null?lv:gdepthAll()[meta.key]);if(SRV_REVIEW&&_lv>0&&!srvCached(g.pgn,meta)){setSrvErr('');setSrvSheet({pgn:g.pgn,meta,lv:_lv});return;}}
@@ -18101,14 +18120,21 @@ function AppMain(){
       {srvSheet&&(()=>{const _L=REV_DEPTHS[revLevel(srvSheet.lv)];const _ab=String(_L.about).replace(/(\d+) s$/,'$1 seconds').replace(/^about 1 min$/,'about 1 minute').replace(/(\d+) min$/,'$1 minutes');
         return <SrvStartSheet lvName={_L.name} about={_ab} pro={isPro} busy={srvSheet.busy} msg={srvErr} onClose={()=>{setSrvSheet(null);setSrvErr('');}}
           onHere={()=>{const S=srvSheet;setSrvSheet(null);setSrvErr('');importGame(S.pgn,S.meta);}} onServer={()=>{if(srvSheet.busy)return;setSrvSheet({...srvSheet,busy:true});srvStart().finally(()=>setSrvSheet(x=>x?{...x,busy:false}:x));}}/>;})()}{/* #555 B2 (job 51): the review start sheet (SRV_REVIEW) */}
-      {revReady&&!(mode==='analyze'&&!homeScreen)&&(<div data-ct="rev-ready" role="status" style={{position:'fixed',top:safeTop+56,left:'50%',transform:'translateX(-50%)',width:'min(420px, calc(100vw - 16px))',boxSizing:'border-box',zIndex:520,display:'flex',alignItems:'center',gap:8,padding:'6px 6px 6px 12px',borderRadius:12,background:'#173a2a',border:'1.5px solid #4caf7a',boxShadow:'0 8px 24px rgba(0,0,0,.5)'}}>
-        <div style={{flex:'1 1 auto',minWidth:0}}>
-          <div data-ct="rev-ready-title" style={{fontSize:'clamp(14.5px,3.8vw,16px)',fontWeight:800,color:'#fff'}}>Your review is ready</div>
-          <div style={{fontSize:'clamp(13px,3.3vw,13.5px)',fontWeight:600,color:'rgba(255,255,255,.78)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{revReady.who}</div>
-        </div>
-        <button data-ct="rev-ready-open" onClick={()=>{setRevReady(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');}} style={{flex:'0 0 auto',minHeight:44,padding:'0 14px',borderRadius:10,background:'#2f8a5b',border:'none',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.6vw,15px)',cursor:'pointer'}}>Open</button>
-        <button data-ct="rev-ready-close" aria-label="Close" onClick={()=>setRevReady(null)} style={{flex:'0 0 auto',width:44,height:44,borderRadius:10,background:'transparent',border:'none',color:'rgba(255,255,255,.8)',cursor:'pointer',display:'inline-flex',alignItems:'center',justifyContent:'center',padding:0}}><svg viewBox="0 0 24 24" width={18} height={18} aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none"/></svg></button>
-      </div>)}
+      {_rrOn&&(()=>{/* #557 LY22 (batch 18, B6): THE CARD OVER THE MIDDLE OF THE BOARD, his picture 1b. It was a banner at safeTop+56 over the top row of
+          every screen (74 s on his #556 recording); now it is centred on the board he is looking at (rrAt), or on the screen when there is no board,
+          and it never reaches up into the top row. Open the review goes to the finished review; Later puts it away; it stays until one of the two
+          (or until he opens Review himself). Over the screen, never in its flow, so nothing under it moves when it comes or goes. */
+        const _H=vp.h,_W=vw;const _cw=Math.round(Math.min(360,_W-24,rrAt?Math.max(264,rrAt.w-40):360));
+        const _cx=rrAt?rrAt.x:_W/2;const _cy=rrAt?rrAt.y:(safeTop+(_H-safeBot))/2;
+        const _l=Math.max(12,Math.min(_W-12-_cw,_cx-_cw/2));
+        return(<div ref={rrCardRef} data-ct="rev-ready" data-at={rrAt?'board':'screen'} role="dialog" aria-modal="false" aria-labelledby="rev-ready-title" style={{position:'fixed',left:_l,top:_cy,transform:'translateY(-50%)',width:_cw,boxSizing:'border-box',zIndex:520,display:'flex',flexDirection:'column',gap:4,padding:'14px 16px 16px',borderRadius:16,background:'#10201a',border:'2px solid #4caf7a',boxShadow:'0 0 0 4px rgba(0,0,0,.28),0 12px 32px rgba(0,0,0,.55)'}}>
+          <div id="rev-ready-title" data-ct="rev-ready-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>Your review is ready</div>
+          <div data-ct="rev-ready-game" style={{fontSize:'clamp(13.5px,3.6vw,14.5px)',fontWeight:600,color:'rgba(255,255,255,.78)',lineHeight:1.35,overflowWrap:'anywhere'}}>{/* the whole line, wrapping: a long name must not hide the time class and the result */}{[revReady.who,...(revReady.sub||[])].join(' \u00b7 ')}</div>
+          <div style={{display:'flex',gap:10,marginTop:10}}>
+            <button data-ct="rev-ready-open" onClick={()=>{setRevReady(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');}} style={{flex:'1 1 auto',minHeight:44,padding:'0 12px',borderRadius:12,background:'#2f8a5b',border:'none',color:'#fff',fontWeight:800,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'}}>Open the review</button>
+            <button data-ct="rev-ready-later" onClick={()=>setRevReady(null)} style={{flex:'0 0 auto',minWidth:96,minHeight:44,padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1.5px solid rgba(255,255,255,.32)',color:'#fff',fontWeight:700,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'}}>Later</button>
+          </div>
+        </div>);})()}
       {((!libReady&&!homeScreen&&mode==='learn')||libWait)&&(<div data-ct="lessons-wait" role="status" aria-live="polite" style={{position:'fixed',inset:0,zIndex:465,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(13,16,21,.94)',color:'rgba(255,255,255,.82)',fontSize:15,fontWeight:700,letterSpacing:.2}}>Loading the lessons…</div>)}{/* batch 17 SP1: the lesson library arrives after Home's first paint; until it has, a lesson screen says so (a short wait, under the tab bar) instead of drawing an empty list */}
       {!homeScreen&&!_hideTabs&&(()=>{/* #554 B3 item 48, AUD-R15: a drill is opened from Review and its back button says Review, so the tab bar lights Review while one is open (it lit Puzzles) */const _ta=mode==='learn'?'learn':mode==='puzzle'?(mistakeMode?'analyze':'puzzle'):mode==='analyze'?'analyze':mode==='play'?'play':'';const _go=(k)=>{setMenuOpen(false);setCoachOpen(false);if(_glistOn&&k!=='analyze'&&k!=='home')setGlTab(true);   /* #555 B2 SPD-06's second half: the list is kept across this switch */if(k==='home'){setHomeScreen(true);return;}setHomeScreen(false);if(k==='learn'){setMode('learn');setOpenIdx(null);setLearnGroup(null);setLearnCat(null);}else if(k==='puzzle'){setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}else if(k==='analyze'){setMode('analyze');}else if(k==='play'){setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}};return lessonFocus?null:<_TabBar active={_ta} go={_go} side={sideRail||pageRail} sideRight={pageRail?0:pzRail?Math.max(0,_grpPad-1)/* the rail is 63 painted (62 + its 1px left border), so it starts one px further right than the 62 the group pad centres; flush, not over the column */:(tacRail?_tacPad:0)}/>;})()}
       {/* #394 (kunal-lesson-footer-icons-small): THE BOXES WERE NEVER THE PROBLEM, THE GLYPHS WERE.
