@@ -20,7 +20,8 @@
 //  a DENOMINATOR the list is up: ten game cards, the Import box, the name box, both practice cards
 //  b the top row: "Game review" centred on the screen within 2px; the menu at the right; no painted "Back to your analysis" anywhere;
 //    and the old heading line "Review any game, from anywhere" is not painted
-//  c the order down the page: YOUR PROGRESS, the PGN box, the practice cards, the Import box, the Your games line, the cards
+//  c the order down the page: YOUR PROGRESS, the practice cards, the Add games box (holding the PGN box), the Your games line, the cards
+//    (since #557 RV41: a, c, d, f and g are read with Add games opened, the box that holds the PGN box, the import row and the accounts)
 //  d the PGN box with its two icons: the '?' and Analyze are 44x44 beside the box on its line, and Analyze paints no letters
 //  e the practice cards side by side: one row (tops within 1px), not overlapping, each at least 44 tall, and no description painted
 //    (each card paints only its name and its icon glyph)
@@ -101,17 +102,24 @@ function read(){
 
 async function check(b,tag,narrow){
   const m=await b.page.evaluate(read);
-  const den=m.rows.length===10&&!!m.imp&&m.nb.length===1&&!!m.mk&&!!m.br;
-  L.say(den,tag+' TC-R258a DENOMINATOR the list is up: '+m.rows.length+' game cards, the Import box '+!!m.imp+', the name box x'+m.nb.length+', the practice cards '+!!m.mk+' and '+!!m.br,{rows:m.rows.length,imp:!!m.imp,nb:m.nb.length,mk:!!m.mk,br:!!m.br});
+  // RV41 (#557, jobs/the-review-list-folds-its-setup-into-one-add-games-row-2026-12-20, which carries this gate's job RV24): with games stored
+  // the PGN box, the import row and the accounts fold into one Add games row. The folded list (m) is read for b, e, h and i; a, c, d, f and g
+  // read the Import box, the PGN box and the import row with that row OPENED (mo), and it is folded again before j and k.
+  let mo=null;try{await b.page.locator('[data-ct="add-games-toggle"]').first().click({timeout:3000});await b.settle(600);mo=await b.page.evaluate(read);
+    await b.page.evaluate(()=>{const r=document.getElementById('root');if(r)r.scrollTop=0;});await b.settle(200);await b.page.locator('[data-ct="add-games-toggle"]').first().click({timeout:3000});await b.settle(600);}catch(e){L.note(tag+' Add games: '+String(e).slice(0,100));}
+  const M=mo||{rows:[],nb:[],nbIn:{}};
+  const den=m.rows.length===10&&!!M.imp&&m.nb.length===1&&!!m.mk&&!!m.br;
+  L.say(den,tag+' TC-R258a DENOMINATOR the list is up: '+m.rows.length+' game cards, the Import box (Add games opened) '+!!M.imp+', the name box x'+m.nb.length+', the practice cards '+!!m.mk+' and '+!!m.br,{rows:m.rows.length,imp:!!M.imp,nb:m.nb.length,mk:!!m.mk,br:!!m.br});
   L.say(!!m.title&&near(m.title.cx,m.vw/2,2)&&!!m.menu&&m.menu.r>m.vw-16&&near(m.menu.cy,m.title.t+m.title.h/2,4)&&!m.backWords&&!m.oldHead,tag+' TC-R258b the top row: "Game review" centred ('+(m.title&&m.title.cx.toFixed(1))+' on '+(m.vw/2)+'), the menu at its right, no "Back to your analysis" painted ('+m.backWords+') and no "Review any game, from anywhere" line ('+m.oldHead+')',{title:m.title,menu:m.menu});
-  const ord=[m.prog&&m.prog.b,m.paste&&m.paste.t,m.paste&&m.paste.b,m.mk&&m.mk.t,m.mk&&m.mk.b,m.imp&&m.imp.t,m.imp&&m.imp.b,m.nb[0]&&m.nb[0].t,m.nb[0]&&m.nb[0].b,m.rows[0]&&m.rows[0].t];
-  L.say(ord.every(x=>x!=null)&&ord.every((x,i)=>i===0||x>=ord[i-1]-0.5),tag+' TC-R258c the order down the page: YOUR PROGRESS, the PGN box, the practice cards, the Import box, the Your games line, the cards ('+ord.map(x=>x==null?'-':Math.round(x)).join(' <= ')+')',ord);
-  L.say(!!m.paste&&!!m.help&&!!m.ana&&[m.help,m.ana].every(x=>near(x.w,44,1)&&near(x.h,44,1)&&near(x.cy,m.paste.cy,2))&&m.help.l>=m.paste.r&&m.ana.l>=m.help.r&&!/[A-Za-z]/.test(m.anaPainted||''),tag+' TC-R258d the PGN box with its two icons: ? and Analyze 44x44 on its line ('+(m.help&&Math.round(m.help.w)+'x'+Math.round(m.help.h))+', '+(m.ana&&Math.round(m.ana.w)+'x'+Math.round(m.ana.h))+'), Analyze paints "'+m.anaPainted+'"',{help:m.help,ana:m.ana});
+  /* RV41 RE-PIN of c (#557): the PGN box left the line under YOUR PROGRESS for the opened Add games box; the order is YOUR PROGRESS, the practice cards, the Add games box (holding the PGN box), the Your games line, the cards - read with Add games opened */
+  const ord=[M.prog&&M.prog.b,M.mk&&M.mk.t,M.mk&&M.mk.b,M.imp&&M.imp.t,M.paste&&M.paste.t,M.paste&&M.paste.b,M.imp&&M.imp.b,M.nb[0]&&M.nb[0].t,M.nb[0]&&M.nb[0].b,M.rows[0]&&M.rows[0].t];
+  L.say(ord.every(x=>x!=null)&&ord.every((x,i)=>i===0||x>=ord[i-1]-0.5),tag+' TC-R258c the order down the page: YOUR PROGRESS, the practice cards, the Add games box holding the PGN box, the Your games line, the cards ('+ord.map(x=>x==null?'-':Math.round(x)).join(' <= ')+')',ord);
+  {const m=M;L.say(!!m.paste&&!!m.help&&!!m.ana&&[m.help,m.ana].every(x=>near(x.w,44,1)&&near(x.h,44,1)&&near(x.cy,m.paste.cy,2))&&m.help.l>=m.paste.r&&m.ana.l>=m.help.r&&!/[A-Za-z]/.test(m.anaPainted||''),tag+' TC-R258d the PGN box with its two icons: ? and Analyze 44x44 on its line ('+(m.help&&Math.round(m.help.w)+'x'+Math.round(m.help.h))+', '+(m.ana&&Math.round(m.ana.w)+'x'+Math.round(m.ana.h))+'), Analyze paints "'+m.anaPainted+'"',{help:m.help,ana:m.ana});}
   const a=m.mk,c=m.br;
   L.say(!!a&&!!c&&near(a.t,c.t,1)&&near(a.h,c.h,1)&&(a.r<=c.l+0.5||c.r<=a.l+0.5)&&a.h>=44-0.5&&c.h>=44-0.5&&a.texts.filter(t=>/[A-Za-z]/.test(t)).join('|')==='Practice your mistakes'&&/^(Famous|Your) brilliant moves$/.test(c.texts.filter(t=>/[A-Za-z]/.test(t)).join('|'))&&a.l>=11&&c.r<=m.vw-11,tag+' TC-R258e the practice cards side by side on one row ('+(a&&Math.round(a.l)+'..'+Math.round(a.r)+' and '+Math.round(c.l)+'..'+Math.round(c.r)+', '+Math.round(a.h)+'px tall')+'), each painting only its name, beside its icon ('+JSON.stringify(a&&a.texts)+', '+JSON.stringify(c&&c.texts)+')',{a,c});
-  L.say(!!m.sel&&!!m.user&&!!m.fetch&&near(m.sel.cy,m.fetch.cy,4)&&near(m.user.cy,m.fetch.cy,4)&&m.sel.r<=m.user.l+0.5&&m.user.r<=m.fetch.l+0.5&&near(m.fetch.w,44,1)&&m.fetch.h>=44-0.5&&!/[A-Za-z]/.test(m.fetchPainted||''),tag+' TC-R258f the import row: site, username and the fetch icon on one line (fetch '+(m.fetch&&Math.round(m.fetch.w)+'x'+Math.round(m.fetch.h))+', painting "'+m.fetchPainted+'")',{sel:m.sel,user:m.user,fetch:m.fetch});
+  {const m=M;L.say(!!m.sel&&!!m.user&&!!m.fetch&&near(m.sel.cy,m.fetch.cy,4)&&near(m.user.cy,m.fetch.cy,4)&&m.sel.r<=m.user.l+0.5&&m.user.r<=m.fetch.l+0.5&&near(m.fetch.w,44,1)&&m.fetch.h>=44-0.5&&!/[A-Za-z]/.test(m.fetchPainted||''),tag+' TC-R258f the import row: site, username and the fetch icon on one line (fetch '+(m.fetch&&Math.round(m.fetch.w)+'x'+Math.round(m.fetch.h))+', painting "'+m.fetchPainted+'")',{sel:m.sel,user:m.user,fetch:m.fetch});}
   const cw=m.vw-24;
-  L.say(m.secOutsideImp&&!m.nbIn.imp&&!!m.imp&&!!m.nb[0]&&m.nb[0].t>=m.imp.b-0.5&&m.rows.length>0&&m.rows.every(r=>near(r.w,cw,1)),tag+' TC-R258g Your games is its own section below the Import box and outside it, its cards the content width ('+(m.rows[0]&&m.rows[0].w.toFixed(1))+' of '+cw+')',{imp:m.imp,nb:m.nb[0],w:m.rows.slice(0,3).map(r=>r.w)});
+  {const m=M;L.say(m.secOutsideImp&&!m.nbIn.imp&&!!m.imp&&!!m.nb[0]&&m.nb[0].t>=m.imp.b-0.5&&m.rows.length>0&&m.rows.every(r=>near(r.w,cw,1)),tag+' TC-R258g Your games is its own section below the Import box and outside it, its cards the content width ('+(m.rows[0]&&m.rows[0].w.toFixed(1))+' of '+cw+')',{imp:m.imp,nb:m.nb[0],w:m.rows.slice(0,3).map(r=>r.w)});}
   const n=m.nb[0];
   L.say(!!n&&!!m.tog&&!!m.cnt&&near(n.cy,m.tog.cy,4)&&near(m.cnt.cy,m.tog.cy,4)&&n.r<=m.tog.l+0.5&&m.tog.r<=m.cnt.l+0.5&&m.cnt.r>=m.vw-12-1&&n.l<=12+1&&!m.yourGamesTitle&&/^10 loaded$/.test(m.cntTxt||''),tag+' TC-R258h the search box on the Your games line: the box ('+(n&&Math.round(n.l)+'..'+Math.round(n.r)+' at '+n.cy.toFixed(1))+'), the filter button ('+(m.tog&&m.tog.cy.toFixed(1))+') and "'+m.cntTxt+'" ('+(m.cnt&&m.cnt.cy.toFixed(1))+') on one line, in the title\'s place (a "Your games" title painted: '+m.yourGamesTitle+')',{n,tog:m.tog,cnt:m.cnt});
   // #553 B1 RE-PIN of i [jobs/the-review-list-scrolls-the-whole-page-or-the-list-under-a-fixed-top-decided-on-the-desk-with-pictures-first-2026-11-22,

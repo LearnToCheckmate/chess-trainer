@@ -657,7 +657,7 @@ L.run(async()=>{
          if(log.armed&&!log.killed&&!pool&&(t==='go movetime 700'||t==='go nodes 560000')){   /* #551: under ct_engdet sacRun's 700ms search is 'go nodes 560000' (chess.jsx engDetSearch) */ log.killed=Math.round(performance.now());log.nAtKill=log.n;setTimeout(()=>{try{w.dispatchEvent(new ErrorEvent('error',{message:'injected worker death'}));w.terminate();}catch(e){}},150);}
          return pm(m,...a);};return w;};window.Worker.prototype=W.prototype;});
    await b.open();let ok=true,short=null,landed=null,got=null,atT=null;
-   try{await b.tile('Review');await b.page.locator('textarea').first().fill(KPGN);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
+   try{await b.tile('Review');await require('../drive/review').openAdd(b);   /* RV41 (#557): with R.SEED's stored games the PGN box is folded into Add games */await b.page.locator('textarea').first().fill(KPGN);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
      await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(600);
      await b.tapText(/^Start review/,{wait:900});
      await fwd(b,T-2,80);await b.settle(4000);
@@ -710,7 +710,7 @@ L.run(async()=>{
    const IF=(x)=>!!x&&/\bIf\s+\S+(?: with check)?,\s+\S+/.test(x)   /* batch 13, Desk q7: a capture that checks reads "If 38.Qxf7 with check, Kxf7." */;
    const why=(bb)=>bb.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-why-txt"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
    const b=await L.launch({geo:'kunal761',store:{ct_pool:'3',ct_safe:'51,31'},name:'coach-sentence-only-grows'});await b.open();let ok=true;
-   try{await b.tile('Review');await b.page.locator('textarea').first().fill(KPGN);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
+   try{await b.tile('Review');await require('../drive/review').openAdd(b);   /* RV41 (#557): with R.SEED's stored games the PGN box is folded into Add games */await b.page.locator('textarea').first().fill(KPGN);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
      await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(600);
      await b.tapText(/^Start review/,{wait:900});}catch(e){ok=false;}
    let at=0;

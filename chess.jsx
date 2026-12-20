@@ -7316,6 +7316,7 @@ function AppMain(){
 
   // Analyze / Review
   const [pasteHelp,setPasteHelp]=useState(false);   // #550 a12: the paste row's '?' how-to
+  const [addOpen,setAddOpen]=useState(null);   // RV41 (batch 18, jobs/the-review-list-folds-its-setup-into-one-add-games-row-2026-12-20): the Review list's Add games row - null follows the list (open with no games, folded with games); a tap, or typing in it, sets it
   const [pgnText,setPgnText]=useState('');
   const [chessUser,setChessUser]=useState(()=>{try{return localStorage.getItem('ct_ccuser')||'';}catch{return '';}});
   const [lichessUser,setLichessUser]=useState(()=>{try{return localStorage.getItem('ct_liuser')||'';}catch{return '';}});
@@ -13478,7 +13479,7 @@ function AppMain(){
    r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;},300);},
    steps:[
     {at:8000,id:'LST-2',l:'A game card: three rows and its depth button (Quick, Deep, Deeper, Deepest)',fn:()=>_dom('[data-ct="game-depth"]')},
-    {at:15000,id:'LST-3',l:'Fetch and Analyze game: white words on the deeper blue',fn:()=>setDepthMenu(null)},
+    {at:15000,id:'LST-3',l:'Add games opened. Fetch and Analyze game: white words on the deeper blue',fn:()=>{setDepthMenu(null);setAddOpen(true);/* RV41 (#557): Fetch and Analyze are folded into Add games with games stored */}},
     {at:28000,id:'LST-5',l:'Won picked: only your wins, and the count says how many of all',fn:()=>{if(!document.querySelector('[data-ct="gf-res-win"]'))_dom('[data-ct="gf-toggle"]');/* QA44: LST-4 (which opened the filter) is flushed, so this step opens it */setTimeout(()=>_dom('[data-ct="gf-res-win"]'),400);setTimeout(()=>_scrollTo('[data-ct="glist-filters"]',135),500);}},
     {at:43000,id:'LST-7',l:'Your newest game: each player\'s flag beside the name',fn:()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;setTimeout(()=>_dom('[data-ct="game-row"]'),600);
       /* QA38: the flags are in the REVIEW's player bars, which show only once the review is done and its moves are open: wait for the summary (up to 12 s) and press Start review, as PLY-4 does, so the bars are on screen */
@@ -15461,24 +15462,6 @@ function AppMain(){
               </div>
               </div>)}
             </div>);})()}
-          {/* #550 answer a12 (item 95), jobs/review-analyze-game-sits-below-the-fold-with-stored-games-at-six-of-seven-geometries-2026-11-07: Option A,
-              docs/mockup-q12-paste-2026-11-11 (the orchestrator's pick after Kunal said no preference). The paste box was a 130px textarea with its
-              Analyze button UNDER the games list, so with stored games it sat below the fold at six of seven geometries. It is now ONE LINE above
-              Import - the box (still a textarea, so a pasted PGN keeps its line breaks), a '?' that shows the how-to, and Analyze - and the intro is
-              its one heading line. */}
-          <div data-ct="paste-row" style={{display:'flex',gap:6,alignItems:'stretch'}}>
-            <textarea data-ct="paste-box" rows={1} value={pgnText} onChange={e=>setPgnText(e.target.value)} placeholder="Paste a PGN here" aria-label="Paste a PGN here"
-              style={{flex:1,minWidth:0,height:44,minHeight:44,padding:'11px 10px',borderRadius:10,background:'#2a2a40',color:'#fff',border:'1.5px solid rgba(255,255,255,.18)',fontSize:'clamp(14px,3.4vw,16px)',resize:'none',lineHeight:1.3,fontFamily:'monospace',overflow:'hidden',whiteSpace:'nowrap'}}/>
-            <button data-ct="paste-help" onClick={()=>setPasteHelp(h=>!h)} aria-expanded={pasteHelp} aria-label="How to get a PGN" style={{flexShrink:0,width:44,minHeight:44,borderRadius:10,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.2)',color:'#fff',fontWeight:800,fontSize:17,cursor:'pointer',padding:0}}>?</button>
-            <button data-ct="paste-analyze" onClick={importGame} aria-label="Analyze game" title="Analyze game" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),flexShrink:0,position:'relative',width:44,minHeight:44,padding:0,fontSize:18,fontWeight:700,lineHeight:1}}><span><span aria-hidden="true">⚡</span><span style={{fontSize:0}}> Analyze game</span></span></button>{/* batch 13 (Q25 B): the PGN box with its two icons. The name is an
-              INLINE zero-size run inside one span with the glyph (the button is a flex box, so two children would read as two lines), not SR_ONLY's absolute box, so the button's text still reads '⚡ Analyze game' on one line - the words some 30 gates
-              (and gates/drive/review.js importPgn) find it by - while only the ⚡ is painted. */}
-          </div>
-          {pgnErr&&<div style={{fontSize:'clamp(14px,3.1vw,16px)',color:'#ffb86b',lineHeight:1.4}}>{pgnErr}</div>}
-          {pasteHelp&&(<div data-ct="paste-howto" style={{fontSize:'clamp(14.5px,3vw,15.5px)',color:'rgba(255,255,255,.6)',lineHeight:1.6}}>
-            <b style={{color:'rgba(255,255,255,.75)'}}>Getting your game from Chess.com:</b><br/>
-            Open the finished game → tap <b>Share</b> → <b>PGN</b> → copy, then paste it above. The review finds your mistakes, blunders, and the moves you should have played.
-          </div>)}
           {/* batch 13, jobs/review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18 (Q25 B with FB-03, his pick: "the two
               practice cards side by side, without their description lines"): Practice your mistakes and the Brilliant tile share ONE ROW under the
               PGN box, each a 46px card with its icon and its name; one alone takes the row. Their sentences (the count of positions, 'find the
@@ -15553,30 +15536,31 @@ function AppMain(){
           {/* #550 helper B, q45 (a) - the lead's ruling under Kunal's a42 (collapse rows, keep everything): on a short phone (under 700 tall) the card
               is tighter (padding 8, gap 6), 'Imported' and its chips share one line, and the name filter lives behind the Filter button (shown while
               it is open or holds text), so the games box has room for at least one whole game with the next one showing. Every word stays. */}
-          <div style={{background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.25)',borderRadius:12,padding:(!wide&&vp.h<700)?'8px 8px':'12px 12px',display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9}}>
-            {/* batch 13 (Q25 B): the Import box is its import row - site, username and the fetch icon; the '📥 Import from' heading line is cut
-                (the site picker and the username box say what the row is), and Fetch is an icon with its name kept for a screen reader. */}
-            <div style={{display:'flex',gap:7,alignItems:'center'}}>{/* no data-ct here: gates 177/178 name their findings by the nearest hook, and their pins name these fields without one */}
-              <select value={importSrc} onChange={e=>setImportSrc(e.target.value)} aria-label="Choose site" style={{flexShrink:0,height:44,boxSizing:'border-box' /* LY3 (batch 17, B4; formatting audit FMT-B-06): the site picker and the username box were 40 and 38 tall beside the 44 Fetch; one 44 row */,padding:'9px 8px',borderRadius:8,background:'#2a2a40',color:'#fff',border:'1.5px solid rgba(255,255,255,.18)',fontSize:'clamp(15px,3.4vw,17px)',fontWeight:700,maxWidth:'40%'}}>
-                <option value="cc">Chess.com</option>
-                <option value="li">Lichess</option>
-              </select>
-              <input value={importSrc==='cc'?chessUser:lichessUser} onChange={e=>(importSrc==='cc'?setChessUser:setLichessUser)(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')(importSrc==='cc'?fetchChessCom:fetchLichess)();}} placeholder={importSrc==='cc'?'Chess.com username':'Lichess username'} style={{flex:1,minWidth:0,height:44,boxSizing:'border-box' /* LY3: 44, as the picker and Fetch */,padding:'9px 11px',borderRadius:8,background:'#2a2a40',color:'#fff',border:'1.5px solid rgba(255,255,255,.18)',fontSize:'clamp(15px,3.4vw,17px)'}}/>
-              <button data-ct="import-fetch" onClick={()=>(importSrc==='cc'?fetchChessCom:fetchLichess)()} disabled={ccLoading} aria-label="Fetch" title="Fetch games" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),position:'relative',flexShrink:0,width:44,padding:0,opacity:ccLoading?.6:1}}>{ccLoading?'…':(<><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg><span style={SR_ONLY}>Fetch</span></>)}</button>
+          {/* RV41 (batch 18, jobs/the-review-list-folds-its-setup-into-one-add-games-row-2026-12-20, his pick 'Yes, as drawn' on picture 3 of Sat 19 Dec):
+              on his phone the first screen of this list showed 1.5 games because the top 560 points were setup. Fetching, pasting a game, his
+              accounts and the note on how far back the games go FOLD into this one Add games row, which opens when tapped; YOUR PROGRESS and
+              the two practice cards stay above it, so four game cards start above the tab bar at 375x761. It follows the list until he taps it:
+              open while there are no games (there is nothing to fold away, and the first fetch must be findable), folded once games are held;
+              a tap, or typing into one of its boxes, sets it, so it never folds under his finger when a fetch brings the first games in. The
+              row's own fetch icon fetches the username in the site box, as the fetch icon inside does; with no username it opens the row.
+              What must be seen whatever the row's state stays outside the fold: the fetch's progress and errors, a paste error, the
+              'is this your account?' question, the unreadable-store line and the Accounts sheet. RV24 (Q25 B) closes with this job. */}
+          {(()=>{const addOn=addOpen!==null?addOpen:!(ccGames&&ccGames.length>0);const _nA=ccAccts.length;
+            const _addSub='Fetch, paste a PGN'+(_nA>0?(', your '+(_nA===1?'account':(_nA+' accounts'))):'');
+            const _addTail=!!(ccErr||(ccLoading&&ccProg)||pgnErr||(acctAsk&&ccAccts.indexOf(acctAsk)>=0)||(ACCT_UNREAD&&ccAccts.length>0));   /* folded with a line under the row: the box keeps its bottom padding */
+            const _rowFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u){setAddOpen(true);return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};
+            return(
+          <div data-ct="add-games-box" style={{background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.25)',borderRadius:12,padding:addOn?((!wide&&vp.h<700)?'0 6px 8px 12px':'0 6px 12px 12px'):(_addTail?'0 6px 10px 12px':'0 6px 0 12px'),display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9}}>
+            <div data-ct="add-games" style={{display:'flex',alignItems:'center',gap:6,minHeight:44}}>
+              <button data-ct="add-games-toggle" onClick={()=>setAddOpen(!addOn)} aria-expanded={addOn?'true':'false'} aria-label={'Add games: '+_addSub} style={{flex:'1 1 0',minWidth:0,display:'flex',alignItems:'center',minHeight:44,padding:0,background:'transparent',border:'none',color:'#fff',cursor:'pointer',textAlign:'left',fontFamily:'inherit'}}>
+                <span style={{flex:1,minWidth:0}}>
+                  <span style={{display:'block',fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,lineHeight:1.2}}>Add games</span>
+                  <span data-ct="add-games-sub" style={{display:'block',fontSize:'clamp(12px,2.9vw,13.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,lineHeight:1.3,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{_addSub}</span>
+                </span>
+              </button>
+              <button data-ct="add-games-fetch" onClick={_rowFetch} disabled={ccLoading} aria-label="Fetch games" title="Fetch games" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),position:'relative',flexShrink:0,width:44,height:44,minHeight:44,padding:0,opacity:ccLoading?.6:1}}>{ccLoading?'\u2026':(<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg>)}</button>
+              <span aria-hidden="true" onClick={()=>setAddOpen(!addOn)} style={{flexShrink:0,width:18,textAlign:'center',fontSize:18,color:'var(--ac2)',opacity:.8,lineHeight:1,cursor:'pointer',transform:addOn?'rotate(90deg)':'none'}}>›</span>
             </div>
-            {ccAccts.length>0&&(<div data-ct="acct-chips" style={{display:'flex',gap:(!wide&&vp.h<700)?4:6,flexWrap:'wrap',alignItems:'center',marginTop:(!wide&&vp.h<700)?0:2}}>
-              <span style={{fontSize:(!wide&&vp.h<700)?12:'clamp(13px,2.4vw,13.5px)',color:'rgba(255,255,255,.62)',fontWeight:700}}>Imported</span>
-              {ccAccts.map(id=>{const _s=id.split(':')[0],_u=id.slice(_s.length+1),_n=((acctGamesRef.current||{})[id]||[]).length;return(
-                <span key={id} data-ct="acct-chip" data-acct={id} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 6px 4px 10px',borderRadius:16,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.16)',fontSize:'clamp(13px,2.5vw,14px)',color:'#fff',fontWeight:700}}>
-                  {_u}<span style={{color:'rgba(255,255,255,.62)',fontWeight:600}}>{_n}</span>
-                  {/* #547 item (79): his, or not his - only his feed the mistakes drill and brilliant moves */}
-                  <button data-ct="acct-mine" onClick={()=>setAcctMine(m=>{const n={...m};if(n[id]===false)delete n[id];else n[id]=false;return n;})} aria-label={(acctMine[id]===false?'Mark '+_u+' as your account':'Mark '+_u+' as not your account')} aria-pressed={acctMine[id]!==false} title={acctMine[id]===false?'Not yours: its games stay out of your mistakes drill and brilliant moves. Tap if it is yours.':'Yours: its games feed your mistakes drill and brilliant moves. Tap if it is someone else\u2019s.'} style={{height:20,borderRadius:10,border:'1px solid '+(acctMine[id]===false?'rgba(255,255,255,.18)':'rgba(123,216,143,.5)'),background:acctMine[id]===false?'transparent':'rgba(123,216,143,.14)',color:acctMine[id]===false?'rgba(255,255,255,.5)':'#9be3ab',cursor:'pointer',fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 11.5 */,fontWeight:700,lineHeight:1,padding:'0 7px'}}>{acctMine[id]===false?'not mine':'mine'}</button>
-                </span>);})}
-              {/* #554 B2, AUD-R11: the gear lives in the games list's header line (beside Filter), where it costs no height at any width; it
-                  is drawn here, at the end of the Imported row, only when there is no games list to hold it (an account whose games could
-                  not be read this launch), so an account can always be removed. */}
-              {!(ccGames&&ccGames.length>0)&&acctGearEl(30,{marginLeft:'auto'})}
-            </div>)}
             {acctSheet&&ccAccts.length>0&&(()=>{const _nOf=(id)=>((acctGamesRef.current||{})[id]||[]).length,_gw=(n)=>(ACCT_UNREAD?'games':(n+(n===1?' game':' games')));   /* the store could not be read this launch (#549 A3-R5): no count is stated, since none is known */
               const _uOf=(id)=>id.slice(id.indexOf(':')+1),_site=(id)=>(id.split(':')[0]==='li'?'Lichess':'Chess.com');
               const _ask=acctRmAsk&&ccAccts.indexOf(acctRmAsk)>=0?acctRmAsk:null;
@@ -15611,7 +15595,154 @@ function AppMain(){
             {ACCT_UNREAD&&ccAccts.length>0&&<div data-ct="acct-unread" role="status" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>{'Your saved games couldn\u2019t be read on this device this time, so they aren\u2019t shown. Nothing has been deleted.'}</div>}
             {ccLoading&&ccProg&&<div data-ct="cc-progress" role="status" aria-live="polite" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>{ccProg}</div>}
             {ccErr&&<div style={{fontSize:'clamp(14px,3.1vw,16px)',color:'#ffb86b',lineHeight:1.5}}>{ccErr}</div>}
-          </div>
+            {addOn&&(<div data-ct="add-games-body" style={{display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9,marginLeft:(!wide&&vp.h<700)?-4:0,paddingRight:(!wide&&vp.h<700)?2:6 /* the box's right padding stays 6 open or folded, so the row's fetch icon and chevron never move when it opens */}}>
+              {/* batch 13 (Q25 B): the Import box is its import row - site, username and the fetch icon; the '📥 Import from' heading line is cut
+                  (the site picker and the username box say what the row is), and Fetch is an icon with its name kept for a screen reader. */}
+              <div style={{display:'flex',gap:7,alignItems:'center'}}>{/* no data-ct here: gates 177/178 name their findings by the nearest hook, and their pins name these fields without one */}
+                <select value={importSrc} onChange={e=>{setImportSrc(e.target.value);setAddOpen(true);}} aria-label="Choose site" style={{flexShrink:0,height:44,boxSizing:'border-box' /* LY3 (batch 17, B4; formatting audit FMT-B-06): the site picker and the username box were 40 and 38 tall beside the 44 Fetch; one 44 row */,padding:'9px 8px',borderRadius:8,background:'#2a2a40',color:'#fff',border:'1.5px solid rgba(255,255,255,.18)',fontSize:'clamp(15px,3.4vw,17px)',fontWeight:700,maxWidth:'40%'}}>
+                  <option value="cc">Chess.com</option>
+                  <option value="li">Lichess</option>
+                </select>
+                <input value={importSrc==='cc'?chessUser:lichessUser} onChange={e=>{(importSrc==='cc'?setChessUser:setLichessUser)(e.target.value);setAddOpen(true);}} onKeyDown={e=>{if(e.key==='Enter')(importSrc==='cc'?fetchChessCom:fetchLichess)();}} placeholder={importSrc==='cc'?'Chess.com username':'Lichess username'} style={{flex:1,minWidth:0,height:44,boxSizing:'border-box' /* LY3: 44, as the picker and Fetch */,padding:'9px 11px',borderRadius:8,background:'#2a2a40',color:'#fff',border:'1.5px solid rgba(255,255,255,.18)',fontSize:'clamp(15px,3.4vw,17px)'}}/>
+                <button data-ct="import-fetch" onClick={()=>{setAddOpen(true);(importSrc==='cc'?fetchChessCom:fetchLichess)();}} disabled={ccLoading} aria-label="Fetch" title="Fetch games" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),position:'relative',flexShrink:0,width:44,padding:0,opacity:ccLoading?.6:1}}>{ccLoading?'…':(<><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg><span style={SR_ONLY}>Fetch</span></>)}</button>
+              </div>
+              {ccAccts.length>0&&(<div data-ct="acct-chips" style={{display:'flex',gap:(!wide&&vp.h<700)?4:6,flexWrap:'wrap',alignItems:'center',marginTop:(!wide&&vp.h<700)?0:2}}>
+                <span style={{fontSize:(!wide&&vp.h<700)?12:'clamp(13px,2.4vw,13.5px)',color:'rgba(255,255,255,.62)',fontWeight:700}}>Imported</span>
+                {ccAccts.map(id=>{const _s=id.split(':')[0],_u=id.slice(_s.length+1),_n=((acctGamesRef.current||{})[id]||[]).length;return(
+                  <span key={id} data-ct="acct-chip" data-acct={id} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 6px 4px 10px',borderRadius:16,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.16)',fontSize:'clamp(13px,2.5vw,14px)',color:'#fff',fontWeight:700}}>
+                    {_u}<span style={{color:'rgba(255,255,255,.62)',fontWeight:600}}>{_n}</span>
+                    {/* #547 item (79): his, or not his - only his feed the mistakes drill and brilliant moves */}
+                    <button data-ct="acct-mine" onClick={()=>setAcctMine(m=>{const n={...m};if(n[id]===false)delete n[id];else n[id]=false;return n;})} aria-label={(acctMine[id]===false?'Mark '+_u+' as your account':'Mark '+_u+' as not your account')} aria-pressed={acctMine[id]!==false} title={acctMine[id]===false?'Not yours: its games stay out of your mistakes drill and brilliant moves. Tap if it is yours.':'Yours: its games feed your mistakes drill and brilliant moves. Tap if it is someone else\u2019s.'} style={{height:20,borderRadius:10,border:'1px solid '+(acctMine[id]===false?'rgba(255,255,255,.18)':'rgba(123,216,143,.5)'),background:acctMine[id]===false?'transparent':'rgba(123,216,143,.14)',color:acctMine[id]===false?'rgba(255,255,255,.5)':'#9be3ab',cursor:'pointer',fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 11.5 */,fontWeight:700,lineHeight:1,padding:'0 7px'}}>{acctMine[id]===false?'not mine':'mine'}</button>
+                  </span>);})}
+                {/* #554 B2, AUD-R11: the gear lives in the games list's header line (beside Filter), where it costs no height at any width; it
+                    is drawn here, at the end of the Imported row, only when there is no games list to hold it (an account whose games could
+                    not be read this launch), so an account can always be removed. */}
+                {!(ccGames&&ccGames.length>0)&&acctGearEl(30,{marginLeft:'auto'})}
+              </div>)}
+                {/* #431 US-R25: the limit is one the app STATES. The count above is a count, not a
+                    limit. ACCT_GMAX is rendered, never retyped, so the number on screen cannot drift
+                    from the number the store keeps.
+                    #432 AND IT MUST BE THE LIMIT THAT ACTUALLY BOUND. Two limits exist; #431 printed
+                    one of them unconditionally, so a thin-but-long history read a sentence about 200
+                    games while 6 months was what stopped it. `months` wins the union deliberately: it
+                    is the bound with games behind it that the player cannot reach by any interaction,
+                    so it is the one worth a line. When NO account was cut there is no limit to state
+                    and the line does not render - which is also what gives the shortest screens their
+                    24.8px back. WITHDRAWN AS FIRST WRITTEN [R18]: that said "on every history that fits", and
+                    antagonist A disproved it by measuring a 7-month index of 5 games a month - 30 games, all 30
+                    on screen, nothing cut - where the line still renders. `bound` records HOW THE WALK EXITED,
+                    not whether anything was actually cut, so 'months' fires whenever the index is longer than
+                    ACCT_GMONTHS even if the older months are empty. The sentence is still TRUE there (the app
+                    really is showing the last 6 months); what was false was my claim about when it costs nothing.
+                    The accurate statement is: the height comes back on every history whose ARCHIVE INDEX is at
+                    most ACCT_GMONTHS months long. Deriving the bound from what was cut rather than from the exit
+                    is jobs/the-bound-records-how-the-walk-exited-not-whether-anything-was-cut-2026-09-29.
+                    The job's draft wording was "Showing your last 6 months (30 games)."; the count is left OUT
+                    because "N loaded" sits one row above and already carries it. With more than one account that
+                    count is a TOTAL, so "per account (90 games)" would read as 90 each - and two readouts of one
+                    quantity that can disagree is the trap #385 shipped. State the bound here, the count there. */}
+                {(()=>{const _C=acctCapRef.current||{};const _M=acctGamesRef.current||{};
+                  // #432 THE RETURNING USER. An account imported before this build has rows in ACCT_G and no
+                  // entry in ACCT_C, and with no entry there is nothing to filter on - so the first version of
+                  // this block rendered NO limit line at all for every existing player until they re-fetched,
+                  // silently dropping the statement US-R25 requires and that #431 got right. Measured on the
+                  // launch-after-import path (ct_ccuser empty, so no auto-fetch: chess.jsx:3689). The bound is
+                  // INFERRED instead, from the one thing the old store does tell us: a stored account sitting
+                  // at ACCT_GMAX was cut by the games cap. Below it we cannot tell months from exhausted, and
+                  // 'all' is the honest answer there - it says nothing rather than naming a limit we cannot
+                  // know bound.
+                  // A store with no recorded bound was written before #432. It can only have been capped at
+                  // ACCT_GMAX_LEGACY, so THAT is the threshold to infer at - not today's ACCT_GMAX, which no
+                  // such store can reach.
+                  // #433 THE NUMBER STATED MUST BE THE CAP THAT ACTUALLY CUT THAT ACCOUNT, and the first
+                  // version of this fallback got that wrong in the other direction: it correctly inferred
+                  // 'games' from a legacy store at 40 and then printed ACCT_GMAX, so a store cut at 40 read
+                  // "Showing up to 200 games per account." - silence replaced by a different wrong number.
+                  // So the bound carries its own cap out of here rather than being looked up at render.
+                  const _bound1=(id)=>{const v=_C[id];
+                    if(v){const p=String(v).split('+');return {b:p[0],cap:ACCT_GMAX,gap:p.length>1};}
+                    // THE STORE WITH NO RECORDED BOUND IS NOT "PRE-#431", IT IS PRE-#432, AND THAT IS A
+                    // DIFFERENT POPULATION. ct_acctcap arrives in #432 and #432 has never shipped; origin/main
+                    // is #431, which raised the cap to ACCT_GMAX and records nothing - so the deployed app
+                    // writes stores of up to ACCT_GMAX rows with no bound on them, and the installed base is
+                    // NOT capped at 40. Measured by antagonist A: `git show origin/main:app.js | grep -c
+                    // ct_acctcap` is 0 with ACCT_GMAX=200 in the same tree.
+                    // This app has shipped exactly TWO caps, ACCT_GMAX_LEGACY and ACCT_GMAX, so a store with
+                    // no recorded bound is evidence of a cut ONLY when it sits exactly at one of them. The
+                    // first version inferred the cap as the ROW COUNT, which printed 41, 137 and 199 back at
+                    // the player as limits this app has never had - 160 invented caps, and the #431 defect
+                    // (a limit stated that did not bind) with a worse number in it.
+                    const _n=(_M[id]||[]).length;
+                    if(_n>=ACCT_GMAX)return {b:'games',cap:ACCT_GMAX,gap:false};
+                    // #550 item (111) [jobs/forty-rows-is-not-evidence-of-a-cut-on-the-deployed-app-2026-09-30; Kunal, B8-SMALL-DEFAULTS
+                    // (4): the line appears only when that limit actually cut games]. A bound-less store of EXACTLY 40 rows used to read
+                    // as cut by ACCT_GMAX_LEGACY. It is not evidence of a cut: #431 (cap 200, no ct_acctcap) writes 40-row stores of
+                    // accounts that simply have 40 games, so the line stated a limit that did not bind. 40 now reads like 39 and 41.
+                    // What kept #548 from shipping this - one sentence over a legacy and a month-bound account - is gone since #549
+                    // item (31) names each cut account with its own date. acctCanGrow still OFFERS Load older games at 40: offering
+                    // to look is not a claim that anything was cut.
+                    return {b:'all',cap:0,gap:false};};
+                  // #549 item (31) [Amber: flags/amber-549-merged-list-limit-line] THE LINE NAMES WHAT IS HELD, NOT THE LAST
+                  // WALK. Kunal, merge-big on questions/B8B-MERGED-GAMES: "the stated limit names what is held, not the last
+                  // N months". Once a refresh merges instead of replacing, the list holds every game any walk ever brought
+                  // in, so "your 6 most recent months of play" and "up to 200 games" - true of ONE walk - stop being true of
+                  // the list: a merged account holds games older than the window and more than 200 of them. What IS true of
+                  // an account that was cut (an older game exists that is not held) is how far back it reaches, so that is
+                  // the quantity stated: the date of its oldest held game, read off the rows themselves rather than inferred.
+                  // The walk caps ACCT_GMONTHS and ACCT_GMAX are no longer printed, because neither bounds what is held;
+                  // the store's own cap is printed only when an account actually sits at it, which is the only state in which
+                  // it is the limit that bound (#431's rule: never state a limit that did not bind). The bound VALUES are
+                  // unchanged ('games' / 'months' / 'all' + '+gap'), and so is when the line renders: nothing cut, no line.
+                  const _scap=acctStoreCap();
+                  const _b=ccAccts.map(id=>{const x=_bound1(id);const rs=_M[id]||[];
+                    let old=0;rs.forEach(g=>{const d=(g&&g.date)||0;if(d>0&&(!old||d<old))old=d;});
+                    const full=rs.length>=_scap;
+                    return {...x,b:full?'games':x.b,id,old,full,n:rs.length};});
+                  const _cut=_b.filter(x=>x.n>0&&(x.b==='games'||x.b==='months'));
+                  const _gap=_b.some(x=>x.gap);
+                  const _drop=(acctDropped||[]).filter(Boolean);
+                  if(!_cut.length&&!_gap&&!_drop.length)return null;
+                  const _sty={fontSize:'clamp(12px,2.1vw,12.5px)',color:'rgba(255,255,255,.60)',marginTop:-1,lineHeight:1.4};
+                  const _u=(id)=>id.slice(id.indexOf(':')+1);
+                  const _d=(t)=>{try{return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});}catch(e){return '';}};
+                  const _dated=_cut.filter(x=>x.old>0).map(x=>({u:_u(x.id),d:_d(x.old)})).filter(x=>x.d);
+                  const _one=_dated.length>0&&_dated.every(x=>x.d===_dated[0].d);
+                  // "for <account>" only when it is needed to make the sentence true: with one account, or when every
+                  // account was cut back to the same day, the bare date is true of all of them (#433's "per account" rule).
+                  const _all=_cut.length===_b.filter(x=>x.n>0).length;
+                  const _join=(xs)=>xs.length<2?xs.join(''):xs.slice(0,-1).join(', ')+' and '+xs[xs.length-1];
+                  const _lim=!_cut.length?''
+                    :!_dated.length?'Older games aren\u2019t loaded.'
+                    :(_one&&(_all||_dated.length===1&&_cut.length===1))?('Games back to '+_dated[0].d+(_all?'':' for '+_dated[0].u)+'; older ones aren\u2019t loaded.')
+                    :('Games back to '+_join(_dated.map(x=>x.d+' for '+x.u))+'; older ones aren\u2019t loaded.');
+                  const _capTxt=_cut.some(x=>x.full)?('This app keeps up to '+_scap.toLocaleString('en-US')+' games per account.'):'';
+                  // #433 a failed month is stated rather than swallowed, and it is a SEPARATE sentence because
+                  // it is a different fact: the one above says what bound the list, this one says the list is
+                  // short of that bound. Both can be true at once and either can be true alone.
+                  const _gtxt2=_gap?'Some months couldn\u2019t be loaded, so some games are missing.':'';
+                  // #549 item (31), the folded-in store-eviction job: an account the device had no room to keep is said.
+                  const _dtxt=_drop.length?('There wasn\u2019t room on this device to keep '+_join(_drop.map(_u))+'\u2019s games.'):'';
+                  return <div data-ct="games-cap" style={_sty}>{[_lim,_capTxt,_gtxt2,_dtxt].filter(Boolean).join(' ')}</div>;})()}
+            {/* #550 answer a12 (item 95), jobs/review-analyze-game-sits-below-the-fold-with-stored-games-at-six-of-seven-geometries-2026-11-07: Option A,
+                docs/mockup-q12-paste-2026-11-11 (the orchestrator's pick after Kunal said no preference). The paste box was a 130px textarea with its
+                Analyze button UNDER the games list, so with stored games it sat below the fold at six of seven geometries. It is now ONE LINE above
+                Import - the box (still a textarea, so a pasted PGN keeps its line breaks), a '?' that shows the how-to, and Analyze - and the intro is
+                its one heading line. */}
+            <div data-ct="paste-row" style={{display:'flex',gap:6,alignItems:'stretch'}}>
+              <textarea data-ct="paste-box" rows={1} value={pgnText} onChange={e=>{setPgnText(e.target.value);setAddOpen(true);}} placeholder="Paste a PGN here" aria-label="Paste a PGN here"
+                style={{flex:1,minWidth:0,height:44,minHeight:44,padding:'11px 10px',borderRadius:10,background:'#2a2a40',color:'#fff',border:'1.5px solid rgba(255,255,255,.18)',fontSize:'clamp(14px,3.4vw,16px)',resize:'none',lineHeight:1.3,fontFamily:'monospace',overflow:'hidden',whiteSpace:'nowrap'}}/>
+              <button data-ct="paste-help" onClick={()=>setPasteHelp(h=>!h)} aria-expanded={pasteHelp} aria-label="How to get a PGN" style={{flexShrink:0,width:44,minHeight:44,borderRadius:10,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.2)',color:'#fff',fontWeight:800,fontSize:17,cursor:'pointer',padding:0}}>?</button>
+              <button data-ct="paste-analyze" onClick={importGame} aria-label="Analyze game" title="Analyze game" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),flexShrink:0,position:'relative',width:44,minHeight:44,padding:0,fontSize:18,fontWeight:700,lineHeight:1}}><span><span aria-hidden="true">⚡</span><span style={{fontSize:0}}> Analyze game</span></span></button>{/* batch 13 (Q25 B): the PGN box with its two icons. The name is an
+                INLINE zero-size run inside one span with the glyph (the button is a flex box, so two children would read as two lines), not SR_ONLY's absolute box, so the button's text still reads '⚡ Analyze game' on one line - the words some 30 gates
+                (and gates/drive/review.js importPgn) find it by - while only the ⚡ is painted. */}
+            </div>
+            {pasteHelp&&(<div data-ct="paste-howto" style={{fontSize:'clamp(14.5px,3vw,15.5px)',color:'rgba(255,255,255,.6)',lineHeight:1.6}}>
+              <b style={{color:'rgba(255,255,255,.75)'}}>Getting your game from Chess.com:</b><br/>
+              Open the finished game → tap <b>Share</b> → <b>PGN</b> → copy, then paste it above. The review finds your mistakes, blunders, and the moves you should have played.
+            </div>)}
+            </div>)}
+            {pgnErr&&<div style={{fontSize:'clamp(14px,3.1vw,16px)',color:'#ffb86b',lineHeight:1.4}}>{pgnErr}</div>}
+          </div>);})()}
           {/* batch 13, jobs/review-a-chess-com-game-while-it-is-being-played-kept-private-2026-11-16: GAMES IN PROGRESS, developer only
               (liveOn). A game one of his accounts plays in opens live like any other since his 19 Nov answer; with LIVE_OWN_GAMES_WAIT on it says its review opens when the game ends (liveReviewWaits). */}
             {liveOn&&!(ccGames&&ccGames.length>0)&&liveSecEl()}{/* batch 14: with no finished games there is no games box, so the section
@@ -15927,110 +16058,6 @@ function AppMain(){
                 <span data-ct="glist-count" style={{flexShrink:0,fontSize:'clamp(14px,2.9vw,15px)',color:'rgba(255,255,255,.60)',fontWeight:600}}>{_anyF?(_shown.length+' of '+ccGames.length):(ccGames.length+' loaded')}</span>
                 </span>
               </div>
-              {/* #431 US-R25: the limit is one the app STATES. The count above is a count, not a
-                  limit. ACCT_GMAX is rendered, never retyped, so the number on screen cannot drift
-                  from the number the store keeps.
-                  #432 AND IT MUST BE THE LIMIT THAT ACTUALLY BOUND. Two limits exist; #431 printed
-                  one of them unconditionally, so a thin-but-long history read a sentence about 200
-                  games while 6 months was what stopped it. `months` wins the union deliberately: it
-                  is the bound with games behind it that the player cannot reach by any interaction,
-                  so it is the one worth a line. When NO account was cut there is no limit to state
-                  and the line does not render - which is also what gives the shortest screens their
-                  24.8px back. WITHDRAWN AS FIRST WRITTEN [R18]: that said "on every history that fits", and
-                  antagonist A disproved it by measuring a 7-month index of 5 games a month - 30 games, all 30
-                  on screen, nothing cut - where the line still renders. `bound` records HOW THE WALK EXITED,
-                  not whether anything was actually cut, so 'months' fires whenever the index is longer than
-                  ACCT_GMONTHS even if the older months are empty. The sentence is still TRUE there (the app
-                  really is showing the last 6 months); what was false was my claim about when it costs nothing.
-                  The accurate statement is: the height comes back on every history whose ARCHIVE INDEX is at
-                  most ACCT_GMONTHS months long. Deriving the bound from what was cut rather than from the exit
-                  is jobs/the-bound-records-how-the-walk-exited-not-whether-anything-was-cut-2026-09-29.
-                  The job's draft wording was "Showing your last 6 months (30 games)."; the count is left OUT
-                  because "N loaded" sits one row above and already carries it. With more than one account that
-                  count is a TOTAL, so "per account (90 games)" would read as 90 each - and two readouts of one
-                  quantity that can disagree is the trap #385 shipped. State the bound here, the count there. */}
-              {(()=>{const _C=acctCapRef.current||{};const _M=acctGamesRef.current||{};
-                // #432 THE RETURNING USER. An account imported before this build has rows in ACCT_G and no
-                // entry in ACCT_C, and with no entry there is nothing to filter on - so the first version of
-                // this block rendered NO limit line at all for every existing player until they re-fetched,
-                // silently dropping the statement US-R25 requires and that #431 got right. Measured on the
-                // launch-after-import path (ct_ccuser empty, so no auto-fetch: chess.jsx:3689). The bound is
-                // INFERRED instead, from the one thing the old store does tell us: a stored account sitting
-                // at ACCT_GMAX was cut by the games cap. Below it we cannot tell months from exhausted, and
-                // 'all' is the honest answer there - it says nothing rather than naming a limit we cannot
-                // know bound.
-                // A store with no recorded bound was written before #432. It can only have been capped at
-                // ACCT_GMAX_LEGACY, so THAT is the threshold to infer at - not today's ACCT_GMAX, which no
-                // such store can reach.
-                // #433 THE NUMBER STATED MUST BE THE CAP THAT ACTUALLY CUT THAT ACCOUNT, and the first
-                // version of this fallback got that wrong in the other direction: it correctly inferred
-                // 'games' from a legacy store at 40 and then printed ACCT_GMAX, so a store cut at 40 read
-                // "Showing up to 200 games per account." - silence replaced by a different wrong number.
-                // So the bound carries its own cap out of here rather than being looked up at render.
-                const _bound1=(id)=>{const v=_C[id];
-                  if(v){const p=String(v).split('+');return {b:p[0],cap:ACCT_GMAX,gap:p.length>1};}
-                  // THE STORE WITH NO RECORDED BOUND IS NOT "PRE-#431", IT IS PRE-#432, AND THAT IS A
-                  // DIFFERENT POPULATION. ct_acctcap arrives in #432 and #432 has never shipped; origin/main
-                  // is #431, which raised the cap to ACCT_GMAX and records nothing - so the deployed app
-                  // writes stores of up to ACCT_GMAX rows with no bound on them, and the installed base is
-                  // NOT capped at 40. Measured by antagonist A: `git show origin/main:app.js | grep -c
-                  // ct_acctcap` is 0 with ACCT_GMAX=200 in the same tree.
-                  // This app has shipped exactly TWO caps, ACCT_GMAX_LEGACY and ACCT_GMAX, so a store with
-                  // no recorded bound is evidence of a cut ONLY when it sits exactly at one of them. The
-                  // first version inferred the cap as the ROW COUNT, which printed 41, 137 and 199 back at
-                  // the player as limits this app has never had - 160 invented caps, and the #431 defect
-                  // (a limit stated that did not bind) with a worse number in it.
-                  const _n=(_M[id]||[]).length;
-                  if(_n>=ACCT_GMAX)return {b:'games',cap:ACCT_GMAX,gap:false};
-                  // #550 item (111) [jobs/forty-rows-is-not-evidence-of-a-cut-on-the-deployed-app-2026-09-30; Kunal, B8-SMALL-DEFAULTS
-                  // (4): the line appears only when that limit actually cut games]. A bound-less store of EXACTLY 40 rows used to read
-                  // as cut by ACCT_GMAX_LEGACY. It is not evidence of a cut: #431 (cap 200, no ct_acctcap) writes 40-row stores of
-                  // accounts that simply have 40 games, so the line stated a limit that did not bind. 40 now reads like 39 and 41.
-                  // What kept #548 from shipping this - one sentence over a legacy and a month-bound account - is gone since #549
-                  // item (31) names each cut account with its own date. acctCanGrow still OFFERS Load older games at 40: offering
-                  // to look is not a claim that anything was cut.
-                  return {b:'all',cap:0,gap:false};};
-                // #549 item (31) [Amber: flags/amber-549-merged-list-limit-line] THE LINE NAMES WHAT IS HELD, NOT THE LAST
-                // WALK. Kunal, merge-big on questions/B8B-MERGED-GAMES: "the stated limit names what is held, not the last
-                // N months". Once a refresh merges instead of replacing, the list holds every game any walk ever brought
-                // in, so "your 6 most recent months of play" and "up to 200 games" - true of ONE walk - stop being true of
-                // the list: a merged account holds games older than the window and more than 200 of them. What IS true of
-                // an account that was cut (an older game exists that is not held) is how far back it reaches, so that is
-                // the quantity stated: the date of its oldest held game, read off the rows themselves rather than inferred.
-                // The walk caps ACCT_GMONTHS and ACCT_GMAX are no longer printed, because neither bounds what is held;
-                // the store's own cap is printed only when an account actually sits at it, which is the only state in which
-                // it is the limit that bound (#431's rule: never state a limit that did not bind). The bound VALUES are
-                // unchanged ('games' / 'months' / 'all' + '+gap'), and so is when the line renders: nothing cut, no line.
-                const _scap=acctStoreCap();
-                const _b=ccAccts.map(id=>{const x=_bound1(id);const rs=_M[id]||[];
-                  let old=0;rs.forEach(g=>{const d=(g&&g.date)||0;if(d>0&&(!old||d<old))old=d;});
-                  const full=rs.length>=_scap;
-                  return {...x,b:full?'games':x.b,id,old,full,n:rs.length};});
-                const _cut=_b.filter(x=>x.n>0&&(x.b==='games'||x.b==='months'));
-                const _gap=_b.some(x=>x.gap);
-                const _drop=(acctDropped||[]).filter(Boolean);
-                if(!_cut.length&&!_gap&&!_drop.length)return null;
-                const _sty={fontSize:'clamp(12px,2.1vw,12.5px)',color:'rgba(255,255,255,.60)',marginTop:-1,lineHeight:1.4};
-                const _u=(id)=>id.slice(id.indexOf(':')+1);
-                const _d=(t)=>{try{return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});}catch(e){return '';}};
-                const _dated=_cut.filter(x=>x.old>0).map(x=>({u:_u(x.id),d:_d(x.old)})).filter(x=>x.d);
-                const _one=_dated.length>0&&_dated.every(x=>x.d===_dated[0].d);
-                // "for <account>" only when it is needed to make the sentence true: with one account, or when every
-                // account was cut back to the same day, the bare date is true of all of them (#433's "per account" rule).
-                const _all=_cut.length===_b.filter(x=>x.n>0).length;
-                const _join=(xs)=>xs.length<2?xs.join(''):xs.slice(0,-1).join(', ')+' and '+xs[xs.length-1];
-                const _lim=!_cut.length?''
-                  :!_dated.length?'Older games aren\u2019t loaded.'
-                  :(_one&&(_all||_dated.length===1&&_cut.length===1))?('Games back to '+_dated[0].d+(_all?'':' for '+_dated[0].u)+'; older ones aren\u2019t loaded.')
-                  :('Games back to '+_join(_dated.map(x=>x.d+' for '+x.u))+'; older ones aren\u2019t loaded.');
-                const _capTxt=_cut.some(x=>x.full)?('This app keeps up to '+_scap.toLocaleString('en-US')+' games per account.'):'';
-                // #433 a failed month is stated rather than swallowed, and it is a SEPARATE sentence because
-                // it is a different fact: the one above says what bound the list, this one says the list is
-                // short of that bound. Both can be true at once and either can be true alone.
-                const _gtxt2=_gap?'Some months couldn\u2019t be loaded, so some games are missing.':'';
-                // #549 item (31), the folded-in store-eviction job: an account the device had no room to keep is said.
-                const _dtxt=_drop.length?('There wasn\u2019t room on this device to keep '+_join(_drop.map(_u))+'\u2019s games.'):'';
-                return <div data-ct="games-cap" style={_sty}>{[_lim,_capTxt,_gtxt2,_dtxt].filter(Boolean).join(' ')}</div>;})()}
               {/* #476 `||_anyF` IS LOAD-BEARING, NOT DEFENSIVE. The row renders above six games, but gFil
                   is component state that nothing resets when the list SHRINKS - remove an account with the
                   Imported row's x and rmAcct calls mergeGames() without touching the filter. So at 7+ games

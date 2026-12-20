@@ -85,7 +85,7 @@ const CARDS=[
  ]},
  {id:'LST',n:6,h:60000,steps:[
   {id:'LST-2',w:/A game card: three rows and its depth button/,chk:q('[data-ct="depth-menu"]')},
-  {id:'LST-3',w:/Fetch and Analyze game: white words on the deeper blue/,chk:`(()=>!document.querySelector('[data-ct="depth-menu"]'))()`,mode:'last'},
+  {id:'LST-3',w:/Fetch and Analyze game: white words on the deeper blue/,chk:`(()=>!document.querySelector('[data-ct="depth-menu"]')&&!!document.querySelector('[data-ct="paste-analyze"]')&&!!document.querySelector('[data-ct="import-fetch"]'))()` /* RV41 (#557): the step opens Add games, so Fetch and Analyze are there to see */,mode:'last'},
   {id:'LST-5',w:/Won picked: only your wins/,chk:q('[data-ct="gf-res-win"][aria-pressed="true"]')},
   {id:'LST-7',w:/Your newest game: each player's flag beside the name/,chk:`(()=>!document.querySelector('[data-ct="games-section"]')&&!!document.querySelector('[data-ct="rev-summary"],[data-ct="rev-head"],[data-ct="pbar-top"]'))()`},
   {id:'LST-8',w:/^End of card$/,end:true},
