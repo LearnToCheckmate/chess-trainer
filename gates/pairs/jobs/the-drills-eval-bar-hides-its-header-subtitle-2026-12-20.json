@@ -1,0 +1,35 @@
+{
+ "job": "the-drills-eval-bar-hides-its-header-subtitle-2026-12-20",
+ "about": "#557 DR6 (batch 18 B1). Gate 395 at kunal761 and 320x568, mistakes and brilliant drills: with the advantage bar up the drill's name stays readable on the count line ('Mistakes · 1 of 2 ▾') at 375, the count line never touches the bar, is whole and inside the counter, and the board and the top row do not move. At 320 the name is left out for width (the count stays whole) and that is asserted as allowed, not required. NOT COVERED: 125% text, sideways (the bar and the counter are separate boxes in the rail row there and never overlapped), followed-player and famous-game cards (they show 'Brilliant').",
+ "gate": "gates/regress/395-drill-bar-keeps-the-drill-name.js",
+ "env": {},
+ "checks": [
+  "TC-R557dr6[abcde] "
+ ],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761 "},
+  {"name": "320x568", "match": "^se "}
+ ],
+ "breaks": [
+  {
+   "name": "name-never-shown",
+   "patch": "breaks/557-dr6-name-never-shown.diff",
+   "why": "the bar takes the second line and the name is never drawn (the defect)",
+   "mustFailIn": ["kunal761"]
+  },
+  {
+   "name": "name-shown-without-fit",
+   "patch": "breaks/557-dr6-name-shown-without-fit.diff",
+   "why": "the name is forced in whether or not it fits the counter, so at 320 the count line is cut",
+   "mustFailIn": ["320x568"]
+  },
+  {
+   "name": "count-line-over-the-bar",
+   "patch": "breaks/557-dr6-count-line-over-the-bar.diff",
+   "why": "the bar is pulled up 9px under the count line, so text and bar overlap",
+   "mustFailIn": ["kunal761", "320x568"]
+  }
+ ],
+ "timeoutSec": 2400
+}

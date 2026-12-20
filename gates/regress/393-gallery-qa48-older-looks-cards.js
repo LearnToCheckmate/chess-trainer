@@ -1,4 +1,5 @@
 'use strict';
+// CONTROL-RECORD: ccf11f83 2026-12-20 total=37 red=2 scope=trial:7a7c950a220a how=batch 18 B3 re-run: break gates/pairs/breaks/393-rvq-quick-never-picked.diff (the Quick pick never taken, trial, CT_APP, kunal761 and se) - TC-R557qa48b (after the Quick pick the card still reads Deep) red at 375x761 and 320x568; 35 lines green
 // GEOMETRY: his phone (kunal761 375x761, insets 51/31) and the small phone (se 320x568), upright. The two cards are in the UPRIGHT group.
 // INPUT SPACE: VISITS the Preview gallery from Home with eight stored games for one account (ct_acctgames, nothing fetched; the newest a real
 //   four-ply game so its review runs), each of the two QA48 cards played from its own ask-card at the card's own clock (an ask-card plays its steps in real time),
