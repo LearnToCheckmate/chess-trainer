@@ -1,0 +1,22 @@
+{
+ "job": "every-board-starts-at-226-the-computer-game-gets-the-thin-eval-bar-and-review-holds-226-without-its-graph-2026-12-20",
+ "about": "LY23 (#557, batch 18 B4): the game against the computer's eval bar above the board is 8 tall (17 before) so its board starts at 226 in his Home Screen app (234 before), and Review keeps its board at 226 with the eval graph off (166 before at 375x761) - his pick 'Yes, and Review too' on layout picture 2. Gate 383, every line: the computer game four plies in - the bar 8 tall and the board's width, the board full width, its top 226 within 1 at 375x761, the Home Screen app and 390x844 and at or above 226 with the button row on screen at 320x568; Review on move 10 with the graph on and off - the top equal both ways at every geometry, and at 375x761 and 390x844 226 with the room above the strip still open. Situations: his phone 375x761, his phone from the Home Screen icon (L.HOME_SCREEN_APP), 390x844, 320x568. NOT covered: sideways and a laptop (the bar above the board is portrait only), Review at 226 in the Home Screen app (its tall fit is not taken there - gate 344 APP_OPEN, an open reading; his recording reads Review at 226 with the graph on), skins, and his look on his phone.",
+ "gate": "gates/regress/383-every-board-at-226-thin-eval-bar.js",
+ "checks": ["TC-R557eb[1-4] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761 "},
+  {"name": "app", "match": "^app "},
+  {"name": "390x844", "match": "^390 "},
+  {"name": "small", "match": "^se "}
+ ],
+ "breaks": [
+  {"name": "computer-game-bar-back-at-17", "patch": "breaks/383-computer-game-bar-back-at-17.diff",
+   "why": "the computer game's bar goes back to 17 tall over a 5 gap, the bar of his #556 recording (234 in the Home Screen app)", "mustFailIn": ["kunal761", "app", "390x844", "small"]},
+  {"name": "thin-bar-keeps-the-old-band", "patch": "breaks/383-thin-bar-keeps-the-old-band.diff",
+   "why": "the bar is drawn 8 tall but a 14 gap keeps the old 22 band under the bar, so the board still starts at 234 in the Home Screen app: a thin bar is not the job, the board at 226 is", "mustFailIn": ["app"]},
+  {"name": "review-closes-the-room-with-the-graph-off", "patch": "breaks/383-review-closes-the-room-with-the-graph-off.diff",
+   "why": "q21 A's rule comes back: with the graph off Review closes the room above the strip and its board moves up to 166", "mustFailIn": ["kunal761", "390x844"]}
+ ],
+ "timeoutSec": 2400
+}
