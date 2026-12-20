@@ -28,7 +28,8 @@
 // (the count row would cost the board 31px there, the lead's ruling of 1 Dec) - so at se those three screens are read for (d) only, and the
 // question of that fold is his. Sideways is NOT read: the sideways screens are not changed by this build (the job's 'Sideways follows the same'
 // is the part left). Review's in-review header (Back, title, More) is not read: his picture keeps Game review unchanged.
-// CONTROL-RECORD: d72e3998 2026-12-20 total=84 red=25 scope=trial:4e69b89d9d80 how=batch 18 B2 LY24, THE TREE BEFORE THE CHANGE (740b1b6e's chess.jsx, the #557 base): TC-LY24a, b and c red at kunal761, 390 and se on the screens whose header differs (the dim 'Chess Trainer' and the outline house on a game, the '< Home' pill on New game, the X and no menu on a lesson) and TC-LY24f red (the long name in the old 15px sans face); Review's header (unchanged), every TC-LY24d board pin and every zero-errors line green; the fixed tree (parts A and B, trial 761aa650213b) 84/0
+// CONTROL-RECORD: 196c4820 2026-12-20 total=147 red=55 scope=trial:4e69b89d9d80 how=batch 18 B2 LY24, THE TREE BEFORE THE CHANGE (740b1b6e's chess.jsx, the #557 base): TC-LY24a/b/c red on every screen at kunal761, 390 and se where the old header differs (the dim 'Chess Trainer' and the outline house on a game, the '< Home' pill on New game, the X and no menu on a lesson, Back-Previous-count-Next-Menu on Puzzles, the drill and Tactics), TC-LY24e red (no count row under the buttons) and TC-LY24f red (the long name in the old 15px sans face); every TC-LY24d board pin and every zero-errors line green; the fixed tree (trial e9a605ede9e4) 147/0
+// CONTROL-RECORD: 196c4820 2026-12-20 total=147 red=30 scope=trial:1d0dca0a8e44 how=batch 18 B2 LY24, THE TREE WITH PARTS A AND B BUT NOT PART C (27ed5d22's chess.jsx: games, New game and lessons changed, Puzzles, the drill and Tactics as before): TC-LY24a, c (both lines) and e (both lines) red for puzzle, drill and tactics at kunal761 and 390; every play, setup, lesson and review line, every se line and every board pin green
 const L=require('../lib');const LS=require('../drive/lesson'),P=require('../drive/play'),Z=require('../drive/puzzles'),H=require('../drive/home'),RV=require('../drive/review');
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7','d2d7'];
 const rows=(label,n)=>FENS.slice(0,n).map((f,i)=>({fen:f,uci:UCIS[i],label,played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:label,drop:25}}));
@@ -36,6 +37,9 @@ const SCREENS=[
   {k:'play',left:'home',title:/^Play$/,go:b=>P.states['cpu-1e4'](b)},
   {k:'setup',left:'home',title:/^New game$/,go:b=>P.states['setup'](b)},
   {k:'lesson',left:'back',title:/^Italian Game$/,go:b=>LS.states['demo-m1'](b)},
+  {k:'puzzle',left:'back',title:/^Puzzles$/,tall:true,go:b=>Z.states['train'](b),cnt:{prev:'Previous puzzle',next:'Next puzzle',txt:/^Puzzle 1 of \d+/,sub:/Novice/}},
+  {k:'drill',left:'back',title:/^Mistakes drill$/,tall:true,store:{ct_mymistakes:rows('Blunder',3)},go:async b=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});},cnt:{prev:'Previous card',next:'Next card',txt:/^Card 1 of 3/,sub:/Mistakes drill/}},
+  {k:'tactics',left:'back',title:/^Tactics$/,tall:true,go:b=>H.states['discover-tactics'](b),cnt:{prev:'Previous motif',next:'Next motif',txt:/^Motif 1 of \d+/,sub:/^Fork$/}},
   {k:'review',left:'back',title:/^Game review$/,go:b=>RV.states['summary'](b)},
 ];
 // (d) the board's [top, width] on the tree before the change, measured (trial 4e69b89d9d80, this gate's own reading with CT_G378_PRINT=1)
