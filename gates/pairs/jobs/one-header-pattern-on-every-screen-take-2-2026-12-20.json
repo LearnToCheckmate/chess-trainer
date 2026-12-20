@@ -1,6 +1,6 @@
 {
  "job": "one-header-pattern-on-every-screen-take-2-2026-12-20",
- "about": "batch 18 #557 B2, LY24 (his picture A2 'Headers, take 2'): every upright top row is one line - one left control (the colourful Home on a game and New game, the back chevron on a lesson, Puzzles, the drill, Tactics and Review), ONE text which is the title in white in the heading face, centred, and the menu; on a phone 700 tall and over the count rows of Puzzles, the drill and Tactics sit under the buttons (Previous, the count over the tier / the drill's name / the motif, Next); the board tops are unchanged; a long lesson name is whole (TC-LY24a..g, gate 378). Graded at kunal761 (his phone), 390x844 and se (320x568), Classic skin. NOT covered: under 700 tall Puzzles, the drill and Tactics keep Previous, the count and Next in the top row (a question for him), so at se those three are graded for the board top only; sideways and laptops (not changed by this build); Review's in-review header (unchanged in his picture); the other skins' heading faces.",
+ "about": "batch 18 #557 B2, LY24 (his picture A2 'Headers, take 2'): every upright top row is one line - one left control (the colourful Home on a game and New game, the back chevron on a lesson, Puzzles, the drill, Tactics and Review), ONE text which is the title in white in the heading face, centred, and the menu; on a phone 700 tall and over the count rows of Puzzles, the drill and Tactics sit under the buttons (Previous, the count over the tier / the drill's name / the motif, Next); the board tops are unchanged; a long lesson name is whole (TC-LY24a..g, gate 378). Graded at kunal761 (his phone), 390x844 and se (320x568), Classic skin. SIDEWAYS (812x375, 667x375; TC-LY24h): Puzzles, the drill and Tactics have the one header in their column (the tier on the line under it, the drill's counter under the buttons, the switch off the bar with the motif in the count chip), the lesson footer goes back with the chevron, the boards unchanged; the sideways Home beside the menu is NOT changed (question q3). NOT covered: under 700 tall Puzzles, the drill and Tactics keep Previous, the count and Next in the top row (a question for him), so at se those three are graded for the board top only; laptops (not graded); Review's in-review header (unchanged in his picture); the other skins' heading faces.",
  "gate": "gates/regress/378-one-header-pattern.js",
  "checks": [
   "^TC-LY24[a-g]? "
@@ -18,6 +18,14 @@
   {
    "name": "se",
    "match": "^TC-LY24[a-g]? se "
+  },
+  {
+   "name": "side812",
+   "match": "^TC-LY24h w812h375 "
+  },
+  {
+   "name": "side667",
+   "match": "^TC-LY24h w667h375 "
   }
  ],
  "breaks": [
@@ -57,6 +65,15 @@
    "mustFailIn": [
     "kunal761",
     "390"
+   ]
+  },
+  {
+   "name": "sideways-headers-as-before",
+   "patch": "breaks/378-sideways-headers-as-before.diff",
+   "why": "the sideways part undone: Puzzles' top row carries the tier chip again with 'PUZZLE N / M' under it, the drill's top row carries the counter, Tactics' bar carries the Tactics / Strategy switch with the motif on its own line, and the lesson's footer closes with the X",
+   "mustFailIn": [
+    "side812",
+    "side667"
    ]
   }
  ],

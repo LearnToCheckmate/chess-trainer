@@ -26,10 +26,10 @@
 // (g) zero app errors.
 // KNOW ITS LIMIT, SAID PLAINLY: on a phone under 700 tall (se) Puzzles, the drill and Tactics keep Previous, the count and Next IN the top row
 // (the count row would cost the board 31px there, the lead's ruling of 1 Dec) - so at se those three screens are read for (d) only, and the
-// question of that fold is his. Sideways is NOT read: the sideways screens are not changed by this build (the job's 'Sideways follows the same'
-// is the part left). Review's in-review header (Back, title, More) is not read: his picture keeps Game review unchanged.
+// question of that fold is his. Sideways is read by (h) (TC-LY24h, batch 18 B2's second pass): Puzzles, the drill, Tactics and the lesson footer at 812x375 and 667x375; the sideways Home beside the menu is not changed (question q3). Review's in-review header (Back, title, More) is not read: his picture keeps Game review unchanged.
 // CONTROL-RECORD: 196c4820 2026-12-20 total=147 red=55 scope=trial:4e69b89d9d80 how=batch 18 B2 LY24, THE TREE BEFORE THE CHANGE (740b1b6e's chess.jsx, the #557 base): TC-LY24a/b/c red on every screen at kunal761, 390 and se where the old header differs (the dim 'Chess Trainer' and the outline house on a game, the '< Home' pill on New game, the X and no menu on a lesson, Back-Previous-count-Next-Menu on Puzzles, the drill and Tactics), TC-LY24e red (no count row under the buttons) and TC-LY24f red (the long name in the old 15px sans face); every TC-LY24d board pin and every zero-errors line green; the fixed tree (trial e9a605ede9e4) 147/0
 // CONTROL-RECORD: 196c4820 2026-12-20 total=147 red=30 scope=trial:1d0dca0a8e44 how=batch 18 B2 LY24, THE TREE WITH PARTS A AND B BUT NOT PART C (27ed5d22's chess.jsx: games, New game and lessons changed, Puzzles, the drill and Tactics as before): TC-LY24a, c (both lines) and e (both lines) red for puzzle, drill and tactics at kunal761 and 390; every play, setup, lesson and review line, every se line and every board pin green
+// CONTROL-RECORD: 04725972 2026-12-20 total=191 red=18 scope=trial:41737c7b0100 how=batch 18 B2 LY24 sideways part, THE TREE BEFORE IT (8c87206e's chess.jsx: the upright headers done, sideways as before): every red a TC-LY24h line at 812x375 and 667x375 - Puzzles (the tier chip in the top row, no line under it), the drill (the counter in the top row), Tactics (the switch in the bar, the motif on its own line) and the lesson footer's X; every upright line and every board pin green; this tree (trial 02790995c396) 191/0
 const L=require('../lib');const LS=require('../drive/lesson'),P=require('../drive/play'),Z=require('../drive/puzzles'),H=require('../drive/home'),RV=require('../drive/review');
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7','d2d7'];
 const rows=(label,n)=>FENS.slice(0,n).map((f,i)=>({fen:f,uci:UCIS[i],label,played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:label,drop:25}}));
@@ -114,4 +114,46 @@ L.run(async()=>{
       const lh=parseFloat(cs.lineHeight);return {h:q.height,t:q.top,b:q.bottom,sh:e.scrollHeight,ch:e.clientHeight,lines:Math.round(e.scrollHeight/lh),ff:cs.fontFamily,col:cs.color};});
     L.say(ok&&!!r&&r.sh<=r.ch+1&&r.lines<=2&&r.b<=50&&/Playfair/.test(r.ff)&&r.col==='rgb(255, 255, 255)','TC-LY24f '+geo+' the longest lesson name is whole in the top row ('+(r&&(r.lines+' lines, scroll '+r.sh+' in '+r.ch+', '+r.t+'..'+r.b))+'), white, in the heading face',r);
     L.say(b.errs.length===0,'TC-LY24g '+geo+' longname zero app errors',b.errs.slice(0,3));await b.close();}
+  // (h) SIDEWAYS [batch 18 B2, LY24's sideways part, the lead's ruling of 20 Dec: q3 asks about the Home on Home and on a lesson, so those stay]:
+  // at 812x375 (his phone turned) and 667x375 (a narrow rail) Puzzles, the drill and Tactics have the one header in their column - Back, the title,
+  // the menu - with the tier on the line under it (Puzzles), the counter under the buttons (the drill) and the switch off the top row with the motif
+  // in the count chip (Tactics); the lesson's footer goes back with the chevron, not an X; the boards as before.
+  const SIDE=[
+    {k:'puzzle',title:/^Puzzles$/,go:b=>Z.states['train'](b)},
+    {k:'drill',title:/^Mistakes drill$/,store:{ct_mymistakes:rows('Blunder',3)}},
+    {k:'tactics',title:/^Tactics$/,go:b=>H.states['discover-tactics'](b)},
+    {k:'lesson',go:b=>LS.states['demo-m1'](b)}];
+  const drillGo=async b=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});};
+  const SWANT={w812h375:{puzzle:[0,375],drill:[0,375],tactics:[0,375],lesson:[0,375]},w667h375:{puzzle:[0,375],drill:[0,375],tactics:[0,375],lesson:[0,375]}};
+  for(const geo of (process.env.CT_G378_SIDE||'w812h375,w667h375').split(',').filter(Boolean))for(const sc of SIDE){if(ONLY.length&&!ONLY.includes('side-'+sc.k))continue;
+    const tag=geo+' '+sc.k;const b=await L.launch({geo,name:'g378s-'+sc.k+'-'+geo,store:Object.assign({ct_pool:'3'},sc.store||{})});await b.open();let ok=true;
+    try{await (sc.k==='drill'?drillGo(b):sc.go(b));await b.settle(1200);}catch(e){ok=false;L.note(tag+' could not reach the screen: '+String(e&&e.message||e).split('\n')[0]);}
+    const m=await b.page.evaluate(()=>{const R=e=>{const q=e.getBoundingClientRect();return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
+      const shown=e=>{for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
+      const top=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));};
+      const menu=[...document.querySelectorAll('button')].filter(e=>e.getAttribute('aria-label')==='Menu and settings'&&shown(e)&&top(e)).sort((p,q)=>p.getBoundingClientRect().top-q.getBoundingClientRect().top)[0];
+      /* the row: the nearest ancestor of the menu 40 to 60 tall; everything is read inside it */
+      let row=null;for(let y=menu;y;y=y.parentElement){const r=y.getBoundingClientRect();if(r.height>=40&&r.height<=60&&y!==menu){row=y;break;}}
+      const btns=row?[...row.querySelectorAll('button,[role=button]')].filter(e=>shown(e)&&top(e)).map(e=>({n:e.getAttribute('aria-label')||'',txt:(e.innerText||'').trim(),svg:!!e.querySelector('svg'),...R(e)})).sort((p,q)=>p.l-q.l):[];
+      const texts=row?[...row.querySelectorAll('div,span')].filter(e=>!e.closest('button,[role=button]')&&[...e.childNodes].some(c=>c.nodeType===3&&c.textContent.trim())&&shown(e)&&e.getBoundingClientRect().width>2).map(e=>{const cs=getComputedStyle(e);return {txt:[...e.childNodes].filter(c=>c.nodeType===3).map(c=>c.textContent.trim()).join(' ').trim(),ff:cs.fontFamily,col:cs.color,...R(e)};}):[];
+      const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];
+      const vis=e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&shown(e);};
+      const find=(re)=>[...document.querySelectorAll('div,span,button')].filter(e=>vis(e)&&re.test((e.innerText||'').trim())).map(e=>({...R(e),txt:(e.innerText||'').trim().slice(0,60)})).sort((p,q)=>p.w*p.h-q.w*q.h)[0]||null;
+      const hint=[...document.querySelectorAll('button')].filter(e=>vis(e)&&/^Hint$/.test(e.getAttribute('aria-label')||e.innerText||'')).map(R).sort((p,q)=>q.t-p.t)[0]||null;
+      const close=[...document.querySelectorAll('button')].filter(e=>vis(e)&&e.getAttribute('aria-label')==='Close lesson').map(e=>({svg:!!e.querySelector('svg'),txt:(e.innerText||'').trim(),...R(e)}))[0]||null;
+      const sw=[...document.querySelectorAll('button')].filter(e=>vis(e)&&/^(Tactics|Strategy)$/.test((e.innerText||'').trim())).map(R);
+      return {row:row?R(row):null,btns,texts,board:g?R(g):null,
+        tier:find(/^\S*\s?Novice \d+\/10$/),cnt:find(/1 of 3/),chip:find(/^Fork · \w+ · 1\/13$/),sw,hint,close};});
+    L.say(ok&&!!m.board,'TC-LY24h '+tag+' PRECONDITION the screen is reached sideways with its board',{btns:m.btns.map(x=>x.n),row:m.row});
+    if(sc.k!=='lesson'){const [lf,mn]=[m.btns[0],m.btns[m.btns.length-1]];
+      L.say(m.btns.length===2&&!!lf&&lf.svg&&!/[A-Za-z0-9]/.test(lf.txt)&&Math.abs(lf.w-44)<=1&&Math.abs(lf.h-44)<=1&&!!mn&&mn.n==='Menu and settings'&&Math.abs(lf.t-mn.t)<=1,'TC-LY24h '+tag+' the top row holds exactly the back chevron and the menu, 44x44 and level ('+m.btns.map(x=>(x.n||x.txt)+'@'+x.l+' '+x.w+'x'+x.h).join(' | ')+')',m.btns);
+      const t=m.texts.length===1?m.texts[0]:null;const mid=lf&&mn?(lf.l+mn.r)/2:null;
+      L.say(!!t&&sc.title.test(t.txt)&&t.col==='rgb(255, 255, 255)'&&/Playfair/.test(t.ff)&&mid!=null&&Math.abs((t.l+t.r)/2-mid)<=2,'TC-LY24h '+tag+' ONE text in the top row, the title "'+(t&&t.txt)+'", white, in the heading face, centred in the row ('+m.texts.map(x=>'"'+x.txt+'"').join(', ')+')',m.texts);}
+    if(sc.k==='puzzle')L.say(!!m.tier&&!!m.row&&m.tier.t>=m.row.b-0.5&&m.tier.t<=m.row.b+60,'TC-LY24h '+tag+' the tier "'+(m.tier&&m.tier.txt)+'" is on the line under the top row ('+(m.tier&&m.tier.t)+', the row ends '+(m.row&&m.row.b)+')',m.tier);
+    if(sc.k==='drill')L.say(!!m.cnt&&!!m.hint&&m.cnt.t>=m.hint.b-0.5,'TC-LY24h '+tag+' the counter "'+(m.cnt&&m.cnt.txt)+'" is under the button row ('+(m.cnt&&m.cnt.t)+', Hint ends '+(m.hint&&m.hint.b)+')',{cnt:m.cnt,hint:m.hint});
+    if(sc.k==='tactics')L.say(m.sw.length===2&&!!m.row&&m.sw.every(x=>x.t>=m.row.b-0.5)&&!!m.chip,'TC-LY24h '+tag+' the Tactics / Strategy switch is under the top row ('+m.sw.map(x=>x.t).join(', ')+') and the motif is in the count chip ("'+(m.chip&&m.chip.txt)+'")',{sw:m.sw,chip:m.chip});
+    if(sc.k==='lesson')L.say(!!m.close&&m.close.svg&&!/\u2715/.test(m.close.txt),'TC-LY24h '+tag+' the lesson\'s way back is the chevron, not an X ("'+(m.close&&m.close.txt)+'", svg '+(m.close&&m.close.svg)+')',m.close);
+    const w=(SWANT[geo]||{})[sc.k];if(w)L.say(!!m.board&&Math.abs(m.board.t-w[0])<=0.6&&Math.abs(m.board.w-w[1])<=0.6,'TC-LY24h '+tag+' the board top and width are as before the change ('+(m.board&&(m.board.t+' / '+m.board.w))+', want '+w.join(' / ')+')',m.board);
+    L.say(b.errs.length===0,'TC-LY24h '+tag+' zero app errors',b.errs.slice(0,3));
+    await b.close();}
 },'378-one-header-pattern');
