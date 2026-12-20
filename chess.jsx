@@ -7371,6 +7371,18 @@ function AppMain(){
   useEffect(()=>{try{localStorage.setItem('ct_acctmine',JSON.stringify(acctMine));}catch(e){}},[acctMine]);
   const [ccAccts,setCcAccts]=useState(()=>{try{return JSON.parse(localStorage.getItem(ACCT_K)||'[]')||[];}catch(e){return [];}});
   const acctAsk=acctAskQ.find(id=>ccAccts.indexOf(id)>=0)||null;
+  const acctAskQRef=useRef(acctAskQ);acctAskQRef.current=acctAskQ;
+  /* batch 18 RV33 (jobs/follow-a-player-not-reimport-2026-09-23, the checker's gap of 15 Nov): (1) an account ALREADY HELD when this build first runs
+     (peter-patzer since 21 Sep) was never asked and stayed his, so his games kept feeding the mistakes drill. Once per device, the held accounts
+     with no answer (no ct_acctasked, no ct_acctmine entry) and that are not the names in his own import boxes are put on the ask queue. (2) An
+     account whose question is still unanswered feeds neither pool (see acctNotMine) until he says Yes. */
+  useEffect(()=>{if(ACCT_UNREAD)return;let done=null;try{done=localStorage.getItem('ct_acctask_swept');}catch(e){}if(done)return;
+    const own=[acctId('cc',chessUser),acctId('li',lichessUser)];let asked={};try{asked=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};}catch(e){}
+    const held=(ccAccts||[]).filter(id=>typeof id==='string'&&!asked[id]&&acctMineRef.current[id]===undefined&&own.indexOf(id)<0);
+    try{localStorage.setItem('ct_acctask_swept','1');}catch(e){}
+    if(held.length)setAcctAskQ(q=>[...q,...held.filter(id=>q.indexOf(id)<0)]);
+  },[]);
+  const acctNotMine=(id)=>!!id&&(((acctMineRef.current||{})[id]===false)||(acctAskQRef.current||[]).indexOf(id)>=0);
   /* #554 B2, AUD-R11 (Kunal's q26 pick B, 11:09 and 11:13pm ET 1 Dec 2026): an account is removed only from the Accounts sheet, behind
      the Review list's gear, and only after it asks. The chips lost their 20pt x, which sat 6pt from the mine toggle, so one slip
      deleted an account and its games. acctSheet opens the sheet; acctRmAsk is the account whose removal is being asked. */
@@ -10213,7 +10225,7 @@ function AppMain(){
     // Capture the user's Mistakes/Blunders (to practice) and Brilliant moves (to replay)
     try{
       const uc2=meta&&meta.userColor;
-      const _notMine=!!(meta&&meta.acctId&&(acctMineRef.current||{})[meta.acctId]===false);   // #547 item (79): an account he marked not his feeds neither pool
+      const _notMine=acctNotMine(meta&&meta.acctId);   // #547 item (79): an account he marked not his feeds neither pool
       if(uc2&&!_notMine){
         const caps=[],bril=[];
         const lastOf=(j)=>{if(j<=0||!res.plies[j-1])return null;const lm=res.plies[j-1].move;return {fr:lm.fr,fc:lm.fc,tr:lm.tr,tc:lm.tc};};
@@ -10994,7 +11006,7 @@ function AppMain(){
       for(const f of ['bril','great','inacc','mist','blun','obril'])if(d[f])nt[f]=Math.max(0,(nt[f]||0)+d[f]);
       for(const f of ['best','grt'])if(d[f]&&nt[f]!=null)nt[f]=Math.max(0,nt[f]+d[f]);   // #550 a9: only a tally that already carries the split
       recordGameStats(G.key,nt);
-      const _notMine=!!(G.acct&&(acctMineRef.current||{})[G.acct]===false);   // #547 item (79): an account he marked not his feeds no pool
+      const _notMine=acctNotMine(G.acct);   // #547 item (79): an account he marked not his feeds no pool
       if(_notMine)continue;
       for(const c of G.changes){if(!c.mine)continue;
         if(c.from==='Brilliant')dropB.add(c.fen+'|'+c.uci);
