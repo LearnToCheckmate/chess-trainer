@@ -672,7 +672,8 @@ async function launch(opts={}){
     async home(){if(await b.onHome())return;
       const vis=async(sel)=>page.locator(sel).last().isVisible().catch(()=>false);
       const has=async(re)=>page.evaluate((s)=>{const r=new RegExp(s);return [...document.querySelectorAll('button')].some(x=>r.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>0);},re.source);
-      if(await has(/^‹ Home$/)){await b.tapText(/^‹ Home$/);}                 // the Play setup sheet (covers the tab bar)
+      if(await vis('[data-ct="setup-home"]')){await b.tapCt('setup-home');}    // the Play setup sheet (covers the tab bar): its Home corner (batch 18 LY24: the house, was '‹ Home')
+      else if(await has(/^‹ Home$/)){await b.tapText(/^‹ Home$/);}            // a bundle from before batch 18
       else if(await vis('[data-ct="play-home"]')){await b.tapCt('play-home');} // a live game: the house in the top bar (#371)
       else if(await vis('[data-ct="rev-back"]')){await b.tapCt('rev-back');await b.settle(300);}
       if(!(await b.onHome())){try{await page.locator('div[style*="position: fixed"][style*="bottom: 0px"] button',{hasText:/^Home$/}).last().click({timeout:2500});}catch(e){}}

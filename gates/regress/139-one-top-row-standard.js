@@ -106,7 +106,7 @@ L.run(async()=>{
    L.say(!!bk&&Math.abs(bk.w-44)<=0.6&&Math.abs(bk.h-44)<=0.6,'TC-R215zy '+tag+' the Back is a 44x44 corner ('+(bk&&bk.w+'x'+bk.h)+')',r);
    L.say(!!bk&&!!r.menu&&at8(bk.x)&&atY(bk.y,geo)&&Math.abs(bk.y-r.menu.y)<=0.6&&bk.br==='12px','TC-R215zy '+tag+' the Back sits at x '+(bk&&bk.x)+' y '+(bk&&bk.y)+' in the top row with the menu at y '+(r.menu&&r.menu.y)+', radius '+(bk&&bk.br)+' (8, TOP_Y, same row, 12)',r);
    try{await b.tapCt('online-back',700);}catch(e){}
-   const t=await b.texts();L.say(t.some(x=>/^‹ Home$/.test(x)),'TC-R215zy '+tag+' tapping the Back opens the setup sheet (its ‹ Home is shown)');
+   const t=await b.texts();const sh=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="setup-sheet"] [data-ct="setup-home"]');return !!e&&e.getBoundingClientRect().width>1;});L.say(t.some(x=>/^‹ Home$/.test(x))||sh,'TC-R215zy '+tag+' tapping the Back opens the setup sheet (its Home corner is shown; batch 18 LY24: the house, was the words ‹ Home)');
    L.say(b.errs.length===0,'TC-R215zy '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
   // ── TC-R215t..y [cg6, jobs/formatting-audit-p2-p3-2026-11-12, the parts not built], at kunal761, every element found by its words or role:
   //    t (A-09) one card radius, 12: the lesson note box and moves panel (8 on the tip), the puzzle Solved box (10), the Account sheet (18) and
