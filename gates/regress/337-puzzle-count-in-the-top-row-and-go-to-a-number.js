@@ -38,7 +38,8 @@ const SHORT_AT={kunal:226,se:188};   /* under 700 tall: the one height's place o
 const read=(b)=>b.page.evaluate(()=>{const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,r:r.right,b:r.bottom,t:(e.innerText||'').replace(/\s+/g,' ').trim(),sw:e.scrollWidth,cw:e.clientWidth};};
   const q=s=>R(document.querySelector(s));const vis=[...document.querySelectorAll('[data-ct="pz-count"]')].filter(e=>e.getBoundingClientRect().width>0);
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
-  return {vw:innerWidth,vh:innerHeight,row:q('[data-ct="pz-toprow"]'),prev:q('[data-ct="pz-prev"]'),next:q('[data-ct="pz-next"]'),count:q('[data-ct="pz-count"]'),txt:q('[data-ct="pz-count-txt"]'),
+  const tt=document.querySelector('[data-ct="pz-toprow"] [data-ct="top-title"]');
+  return {vw:innerWidth,vh:innerHeight,crow:q('[data-ct="pz-count-row"]'),title:tt?(tt.textContent||'').trim():null,row:q('[data-ct="pz-toprow"]'),prev:q('[data-ct="pz-prev"]'),next:q('[data-ct="pz-next"]'),count:q('[data-ct="pz-count"]'),txt:q('[data-ct="pz-count-txt"]'),
     tier:q('[data-ct="pz-count-tier"]'),rating:q('[data-ct="pz-count-rating"]'),nCount:vis.length,board:R(g),pzRow:q('[data-ct="pz-row"]'),go:q('[data-ct="pz-go"]'),note:q('[data-ct="pz-go-note"]')};});
 const inRow=(e,row)=>!!e&&!!row&&e.y>=row.y-0.5&&e.b<=row.b+0.5&&e.x>=row.x-0.5&&e.r<=row.r+0.5;
 const NofM=(t)=>{const m=/(?:Puzzle\s+)?(\d+)\s*(?:of|\/)\s*(\d+)/.exec(t||'');return m?{n:+m[1],m:+m[2]}:null;};
@@ -48,8 +49,13 @@ L.run(async()=>{
     L.say(!err&&!!m&&!!m.row&&!!m.board,geo+': TC-R555pt DENOMINATOR Start training reached with the top row and a board',{err});
     if(!m||!m.row){await b.close();continue;}
     const tall=m.vh>=700,wideTxt=m.vw>340;
-    L.say(inRow(m.prev,m.row)&&inRow(m.count,m.row)&&inRow(m.next,m.row),geo+': TC-R555pt Previous puzzle, the count and Next puzzle are all inside the top row',{row:m.row&&[m.row.y,m.row.b],prev:m.prev&&[m.prev.y,m.prev.b],count:m.count&&[m.count.y,m.count.b],next:m.next&&[m.next.y,m.next.b]});
-    L.say(!!m.prev&&!!m.next&&Math.abs(m.prev.w-44)<0.6&&Math.abs(m.prev.h-44)<0.6&&Math.abs(m.next.w-44)<0.6&&Math.abs(m.next.h-44)<0.6,geo+': TC-R555pt the two triangles are 44x44',{prev:m.prev&&[m.prev.w,m.prev.h],next:m.next&&[m.next.w,m.next.h]});
+    /* RE-KEYED [batch 18 #557 B2, LY24, jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2 'A puzzle: one line; Novice 10/10
+       moves to the row under the buttons']: 700 tall and over the top row is Back, 'Puzzles', Menu, and Previous puzzle, the count over the tier and
+       Next puzzle are the count row under the button row (pz-count-row, its triangles the width of the step arrows' columns above them, 44 tall);
+       under 700 tall (375x679, 320x568) they stay in the top row, 44x44, as before. */
+    const home=tall?m.crow:m.row;
+    L.say(inRow(m.prev,home)&&inRow(m.count,home)&&inRow(m.next,home)&&(!tall||(!!m.pzRow&&m.crow.y>=m.pzRow.b-0.5&&m.title==='Puzzles')),geo+': TC-R555pt Previous puzzle, the count and Next puzzle are all inside the '+(tall?'count row under the buttons (the top row\'s title "'+m.title+'")':'top row'),{row:home&&[home.y,home.b],prev:m.prev&&[m.prev.y,m.prev.b],count:m.count&&[m.count.y,m.count.b],next:m.next&&[m.next.y,m.next.b]});
+    L.say(!!m.prev&&!!m.next&&(tall?(m.prev.w>=43.5&&m.next.w>=43.5):(Math.abs(m.prev.w-44)<0.6&&Math.abs(m.next.w-44)<0.6))&&Math.abs(m.prev.h-44)<0.6&&Math.abs(m.next.h-44)<0.6,geo+': TC-R555pt the two triangles are '+(tall?'44 tall and at least 44 wide':'44x44'),{prev:m.prev&&[m.prev.w,m.prev.h],next:m.next&&[m.next.w,m.next.h]});
     L.say(!!NofM(m.txt&&m.txt.t)&&m.txt.sw<=m.txt.cw+1,geo+': TC-R555pt the count reads N of M, whole ('+(m.txt&&m.txt.t)+')',m.txt);
     L.say(m.nCount===1,geo+': TC-R555pt exactly one count on the screen - none under the board ('+m.nCount+')',{n:m.nCount});
     if(tall&&wideTxt)L.say(!!m.rating&&/^·\s*(\d{3,4}|✓|🔥)/.test(m.rating.t)&&!!m.tier&&m.tier.sw<=m.tier.cw+1,geo+': TC-R555pt taller than 700 and wider than 340 the rating follows the tier, whole ('+(m.tier&&m.tier.t)+')',{tier:m.tier,rating:m.rating});

@@ -70,9 +70,14 @@ L.run(async()=>{
     const b=await launch(c);let err='',m0=null,m0b=null,m1=null,m2=null;
     try{await Z.states['train'](b);await b.settle(1200);m0=await rd(b);await b.settle(700);m0b=await rd(b);}catch(e){err='train: '+String(e.message||e).slice(0,140);}
     const st=await TS.stats(b);
-    if(c.S===1)base[c.g]=st.textHeight;
+    if(c.S===1){base[c.g]=st.textHeight;base[c.g+'#n']=st.textBoxes;}
     L.say(!!m0&&!!m0b&&st.scaled>=10,'TC-R555a PRECONDITION '+tag+': the puzzle board is on screen ('+(m0&&m0.w)+') and the text scaler reached '+st.scaled+' elements'+(err?' - '+err:''),{m0,st});
-    if(c.S>1)L.say(!!base[c.g]&&st.textHeight>=base[c.g]*(1+(c.S-1)*0.3),'TC-R555a PRECONDITION '+tag+': the larger text moved the quantity - the text height grew '+base[c.g]+' -> '+st.textHeight,{base:base[c.g],st});
+    /* RE-KEYED batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20): the count row under the buttons is back on a tall phone, and
+       at a larger text a tall phone whose column cannot hold the board takes the short layout (pzFold, #555 B1), which puts the tier and the chips away -
+       so the NUMBER of text boxes differs between x1 and the larger text (24 against 20 at kunal761 x1.5) and their summed height undercounts the
+       growth (386.2 -> 429.1). The quantity is read per text box (the mean height), which the fold does not change; the bar is the same 30% of the step. */
+    const avg=(h,n)=>n>0?h/n:0;const bAvg=avg(base[c.g],base[c.g+'#n']),sAvg=avg(st.textHeight,st.textBoxes);
+    if(c.S>1)L.say(!!base[c.g]&&bAvg>0&&sAvg>=bAvg*(1+(c.S-1)*0.3),'TC-R555a PRECONDITION '+tag+': the larger text moved the quantity - the mean text box grew '+bAvg.toFixed(1)+' -> '+sAvg.toFixed(1)+' (summed '+base[c.g]+' over '+base[c.g+'#n']+' -> '+st.textHeight+' over '+st.textBoxes+')',{base:base[c.g],st});
     if(m0&&m0b){
       const full=m0.iw-1,blank=Math.max(0,m0.top-10-m0.above)+Math.max(0,m0.floor-m0.below);
       L.say(m0.w>=full||blank<=24,'TC-R555b '+tag+': the board takes the room it has - '+m0.w+' wide of '+m0.iw+', with '+Math.round(blank)+'px blank above it ('+m0.above+' to '+m0.top+') and under the controls ('+m0.below+' to '+m0.floor+')',m0);

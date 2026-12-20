@@ -1,0 +1,117 @@
+'use strict';
+// gates/regress/378-one-header-pattern.js - ONE HEADER ON EVERY SCREEN: one way out at the left, a white title in the heading face, the menu
+// at the right; the count rows under the buttons; the board tops unchanged. TC-LY24a..g.
+//
+// WHY [batch 18 #557 B2; jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2 'Headers, take 2' ('Yes, take 2', Sat 19 Dec)]:
+// every screen's top row is one line - the colourful Home where it goes Home (a game, New game) or a back arrow where it goes back a screen
+// (a lesson, a puzzle, the drill, Tactics, Review) - the title in white in Game review's face (Playfair, the Classic skin's heading font), the
+// menu at the right. Games are titled Play; lessons lose their X; the dim 'Chess Trainer' and New game's '< Home' pill go. The puzzle's tier,
+// the drill's name and the motif move into the count box of the row under the buttons.
+// THE ENGINE BRANCH: every launch passes ct_pool '3'; nothing asserted depends on the engine.
+// WHAT IT READS: the bundle under test (CT_APP), the Classic skin, at kunal761 (his phone), 390x844 and se (320x568). Every control is found by
+// its NAME (aria-label) and its place, the title by its WORDS, never by a hook this build added (#432). A control counts only where it is the
+// element under its own centre (elementFromPoint), so a top row mounted under a sheet (Play's header under New game's sheet) is not read.
+// (a) the top row (every control whose box lies in the top 50px) holds EXACTLY two controls: the left one 44x44 at x 8, the menu
+//     ('Menu and settings') 44x44 at the right edge less 8, level with it;
+// (b) the left control is the colourful Home where the screen goes Home (named 'Home', drawing the house emoji) and the back chevron where it
+//     goes back a screen (an svg, no letters);
+// (c) ONE visible text in the row, the screen's title by its words (Play, New game, the lesson's name, Puzzles, Mistakes drill, Tactics, Game
+//     review), white, in the heading face (its font-family names Playfair on Classic), centred on the screen (within 2px), inside the 44 row;
+// (d) the board's top is where it was before the change (pinned per screen and geometry, measured on the tree before the change, f5caba8a's
+//     parent 740b1b6e trial 4e69b89d9d80), and its width;
+// (e) on a phone 700 tall and over, the count row is under the buttons: Previous and Next (puzzle / card / motif) under the board and under the
+//     button row (Hint), level with each other, with the count ('Puzzle 1 of 111', 'Card 1 of 3', 'Motif 1 of 13') and its second line (the
+//     tier 'Novice', 'Mistakes drill', the motif 'Fork') between them;
+// (f) a lesson's name too long for one line at 18 is drawn whole on two lines (never cut) - 'Albin Counter-Gambit: Lasker Trap' at se;
+// (g) zero app errors.
+// KNOW ITS LIMIT, SAID PLAINLY: on a phone under 700 tall (se) Puzzles, the drill and Tactics keep Previous, the count and Next IN the top row
+// (the count row would cost the board 31px there, the lead's ruling of 1 Dec) - so at se those three screens are read for (d) only, and the
+// question of that fold is his. Sideways is NOT read: the sideways screens are not changed by this build (the job's 'Sideways follows the same'
+// is the part left). Review's in-review header (Back, title, More) is not read: his picture keeps Game review unchanged.
+// CONTROL-RECORD: 196c4820 2026-12-20 total=147 red=55 scope=trial:4e69b89d9d80 how=batch 18 B2 LY24, THE TREE BEFORE THE CHANGE (740b1b6e's chess.jsx, the #557 base): TC-LY24a/b/c red on every screen at kunal761, 390 and se where the old header differs (the dim 'Chess Trainer' and the outline house on a game, the '< Home' pill on New game, the X and no menu on a lesson, Back-Previous-count-Next-Menu on Puzzles, the drill and Tactics), TC-LY24e red (no count row under the buttons) and TC-LY24f red (the long name in the old 15px sans face); every TC-LY24d board pin and every zero-errors line green; the fixed tree (trial e9a605ede9e4) 147/0
+// CONTROL-RECORD: 196c4820 2026-12-20 total=147 red=30 scope=trial:1d0dca0a8e44 how=batch 18 B2 LY24, THE TREE WITH PARTS A AND B BUT NOT PART C (27ed5d22's chess.jsx: games, New game and lessons changed, Puzzles, the drill and Tactics as before): TC-LY24a, c (both lines) and e (both lines) red for puzzle, drill and tactics at kunal761 and 390; every play, setup, lesson and review line, every se line and every board pin green
+const L=require('../lib');const LS=require('../drive/lesson'),P=require('../drive/play'),Z=require('../drive/puzzles'),H=require('../drive/home'),RV=require('../drive/review');
+const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7','d2d7'];
+const rows=(label,n)=>FENS.slice(0,n).map((f,i)=>({fen:f,uci:UCIS[i],label,played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:label,drop:25}}));
+const SCREENS=[
+  {k:'play',left:'home',title:/^Play$/,go:b=>P.states['cpu-1e4'](b)},
+  {k:'setup',left:'home',title:/^New game$/,go:b=>P.states['setup'](b)},
+  {k:'lesson',left:'back',title:/^Italian Game$/,go:b=>LS.states['demo-m1'](b)},
+  {k:'puzzle',left:'back',title:/^Puzzles$/,tall:true,go:b=>Z.states['train'](b),cnt:{prev:'Previous puzzle',next:'Next puzzle',txt:/^Puzzle 1 of \d+/,sub:/Novice/}},
+  {k:'drill',left:'back',title:/^Mistakes drill$/,tall:true,store:{ct_mymistakes:rows('Blunder',3)},go:async b=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});},cnt:{prev:'Previous card',next:'Next card',txt:/^Card 1 of 3/,sub:/Mistakes drill/}},
+  {k:'tactics',left:'back',title:/^Tactics$/,tall:true,go:b=>H.states['discover-tactics'](b),cnt:{prev:'Previous motif',next:'Next motif',txt:/^Motif 1 of \d+/,sub:/^Fork$/}},
+  {k:'review',left:'back',title:/^Game review$/,go:b=>RV.states['summary'](b)},
+];
+// (d) the board's [top, width] on the tree before the change, measured (trial 4e69b89d9d80, this gate's own reading with CT_G378_PRINT=1)
+const WANT={kunal761:{play:[226,375],setup:null,lesson:[226.4,375],puzzle:[226,375],drill:[226,375],tactics:[226,375],review:[76,375]},
+  '390':{play:[226,390],setup:null,lesson:[226.4,390],puzzle:[226,390],drill:[226,390],tactics:[226,390],review:[76,390]},   /* 390's three: the one board height, 226, that gate 337 TC-R555pt and gate 344 hold on main at every tall phone */
+  se:{play:[125,320] /* 129 on 740b1b6e; 125 since LY23 (batch 18 B4, 6780ad2b: the computer game's thin eval bar), which this change does not move */,setup:null,lesson:[144.1,320],puzzle:[188,320],drill:[188,320],tactics:[182,320],review:[76,281]}};   /* setup: the board is the game's, under the sheet - not read */
+const read=(b)=>b.page.evaluate(()=>{
+  const R=e=>{const q=e.getBoundingClientRect();return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
+  const shown=e=>{for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
+  const top=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));};
+  /* the row's band: the menu's own box (the topmost 'Menu and settings' that is the element under its centre), 4px either side; a screen whose row
+     sits under a safe-area pad (Review's summary layer at kunal761 starts at 53) is read where its row is */
+  const menu=[...document.querySelectorAll('button')].filter(e=>e.getAttribute('aria-label')==='Menu and settings'&&shown(e)&&top(e)).map(e=>e.getBoundingClientRect()).sort((p,q)=>p.top-q.top)[0];
+  const B0=menu?menu.top-4:-1,B1=menu?menu.bottom+4:52;
+  const btns=[...document.querySelectorAll('button,[role=button]')].filter(e=>{const q=e.getBoundingClientRect();return q.top>=B0&&q.bottom<=B1&&q.width>1&&shown(e)&&top(e);})
+    .map(e=>({n:e.getAttribute('aria-label')||'',txt:(e.innerText||'').trim(),svg:!!e.querySelector('svg'),...R(e)})).sort((p,q)=>p.l-q.l);
+  // the row's visible text: elements with a non-blank text node of their own, in the top 50px, not inside a button, shown
+  const texts=[];for(const e of document.querySelectorAll('div,span')){if(e.closest('button,[role=button]'))continue;const own=[...e.childNodes].filter(c=>c.nodeType===3&&c.textContent.trim()).map(c=>c.textContent.trim()).join(' ');if(!own)continue;
+    const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1)||q.top<B0||q.bottom>B1||!shown(e))continue;
+    if(q.width<=2||q.height<=2)continue;   /* a screen-reader-only text (1x1, clipped) is not painted */
+    // covered? the element under the text's centre must belong to the same ROW as the text: the nearest ancestor (or itself) 40 to 60 tall and at least
+    // 80% of the screen wide. A title under New game's sheet, or a number under Review's opaque summary layer, belongs to another row and is not read.
+    const rowOf=x=>{for(let y=x;y&&y.nodeType===1;y=y.parentElement){const r=y.getBoundingClientRect();if(r.height>=40&&r.height<=60&&r.width>=0.8*innerWidth)return y;}return null;};
+    const cx=q.left+q.width/2,cy=q.top+q.height/2;const h=document.elementFromPoint(cx,cy);
+    if(!h||rowOf(h)!==rowOf(e))continue;
+    const cs=getComputedStyle(e);texts.push({txt:own,ff:cs.fontFamily,col:cs.color,fs:parseFloat(cs.fontSize),cut:e.scrollHeight>e.clientHeight+1&&cs.overflow!=='visible',...R(e)});}
+  const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];
+  return {vw:innerWidth,band:[Math.round(B0),Math.round(B1)],btns,texts,board:g?R(g):null};});
+const readCnt=(b,c)=>b.page.evaluate((c)=>{
+  const R=e=>{const q=e.getBoundingClientRect();return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
+  const vis=e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&getComputedStyle(e).visibility!=='hidden';};
+  const by=n=>[...document.querySelectorAll('button,[role=button]')].filter(e=>vis(e)&&(e.getAttribute('aria-label')||'')===n).map(R)[0]||null;
+  const hint=[...document.querySelectorAll('button')].filter(e=>vis(e)&&/^Hint$/.test(e.getAttribute('aria-label')||'')).map(R)[0]||null;
+  const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];
+  const gb=g?g.getBoundingClientRect().bottom:0;
+  /* the smallest painted element under the board whose whole text matches and that holds a text node of its own (React splits 'Puzzle {N} of {M}' into several) */
+  const tx=(re)=>{const r=new RegExp(re[0],re[1]);return [...document.querySelectorAll('div,span')].filter(e=>vis(e)&&e.getBoundingClientRect().top>=gb&&[...e.childNodes].some(x=>x.nodeType===3)&&r.test((e.textContent||'').trim())).map(e=>({...R(e),txt:e.textContent.trim().slice(0,40)})).sort((p,q)=>p.w-q.w)[0]||null;};
+  return {prev:by(c.prev),next:by(c.next),hint,txt:tx(c.txt),sub:tx(c.sub),board:g?R(g):null};},{prev:c.prev,next:c.next,txt:[c.txt.source,c.txt.flags],sub:[c.sub.source,c.sub.flags]});   /* a RegExp does not cross into the page: its source and flags do */
+L.run(async()=>{
+  const GEOS=(process.env.CT_G378_GEOS||'kunal761,390,se').split(',');const ONLY=(process.env.CT_G378_ONLY||'').split(',').filter(Boolean);
+  for(const geo of GEOS)for(const sc of SCREENS){if(ONLY.length&&!ONLY.includes(sc.k))continue;
+    const tag=geo+' '+sc.k;const b=await L.launch({geo,name:'g378-'+sc.k+'-'+geo,store:Object.assign({ct_pool:'3'},sc.store||{})});await b.open();let ok=true;
+    try{await sc.go(b);await b.settle(1200);}catch(e){ok=false;L.note(tag+' could not reach the screen: '+(e&&e.message||e).toString().split('\n')[0]);}
+    const m=await read(b);const vh=await b.page.evaluate(()=>innerHeight);const tallOnly=sc.tall&&vh<700;
+    if(process.env.CT_G378_PRINT)L.note(tag+' READING '+JSON.stringify(m));
+    L.say(ok&&!!m,'TC-LY24 '+tag+' PRECONDITION the screen is reached ('+m.btns.length+' controls and '+m.texts.length+' texts in the top row)',{btns:m.btns.map(x=>x.n||x.txt),texts:m.texts.map(x=>x.txt)});
+    if(!tallOnly){
+      const [lf,mn]=[m.btns[0],m.btns[m.btns.length-1]];
+      L.say(m.btns.length===2&&!!lf&&!!mn&&Math.abs(lf.l-8)<=1&&Math.abs(lf.w-44)<=1&&Math.abs(lf.h-44)<=1&&mn.n==='Menu and settings'&&Math.abs(mn.r-(m.vw-8))<=1&&Math.abs(mn.w-44)<=1&&Math.abs(lf.t-mn.t)<=1,
+        'TC-LY24a '+tag+' the top row holds exactly two controls, the left one 44x44 at x 8 and the menu 44x44 at the right edge, level ('+m.btns.map(x=>(x.n||x.txt)+'@'+x.l+' '+x.w+'x'+x.h).join(' | ')+')',m.btns);
+      const isHome=!!lf&&lf.n==='Home'&&/\u{1F3E0}/u.test(lf.txt),isBack=!!lf&&lf.svg&&!/[A-Za-z0-9]/.test(lf.txt)&&!/\u{1F3E0}/u.test(lf.txt);
+      L.say(sc.left==='home'?isHome:isBack,'TC-LY24b '+tag+' the left control is the '+(sc.left==='home'?'colourful Home (named Home, the house)':'back chevron (an svg, no words)')+' (read: "'+(lf&&lf.n)+'" "'+(lf&&lf.txt)+'" svg '+(lf&&lf.svg)+')',lf);
+      const T=m.texts;const t=T.length===1?T[0]:null;
+      L.say(!!t&&sc.title.test(t.txt),'TC-LY24c '+tag+' ONE text in the top row and it is the title by its words ('+T.map(x=>'"'+x.txt+'"').join(', ')+')',T);
+      L.say(!!t&&t.col==='rgb(255, 255, 255)'&&/Playfair/.test(t.ff)&&Math.abs((t.l+t.r)/2-m.vw/2)<=2&&t.t>=m.band[0]&&t.b<=m.band[1]&&!t.cut,
+        'TC-LY24c '+tag+' the title is white ('+(t&&t.col)+'), in the heading face ('+(t&&t.ff)+'), centred ('+(t&&((t.l+t.r)/2))+' of '+(m.vw/2)+'), inside the row ('+(t&&(t.t+'..'+t.b))+'), not cut',t);
+    }
+    const w=(WANT[geo]||{})[sc.k];
+    if(w)L.say(!!m.board&&Math.abs(m.board.t-w[0])<=0.6&&Math.abs(m.board.w-w[1])<=0.6,'TC-LY24d '+tag+' the board top and width are as before the change ('+(m.board&&(m.board.t+' / '+m.board.w))+', want '+w.join(' / ')+')',m.board);
+    else L.note(tag+' (d) no board pin here (no board on this screen, or not pinned at this geometry): board '+JSON.stringify(m.board));
+    if(sc.cnt&&!tallOnly){const c=await readCnt(b,sc.cnt);
+      const ok2=!!c.prev&&!!c.next&&!!c.board&&!!c.hint&&c.prev.t>=c.board.b-0.5&&c.prev.t>=c.hint.b-0.5&&Math.abs(c.prev.t-c.next.t)<=1&&c.prev.w>=43.5&&Math.abs(c.prev.h-44)<=1&&c.next.b<=vh+0.5;
+      L.say(ok2,'TC-LY24e '+tag+' Previous and Next are under the board ('+(c.board&&c.board.b)+') and under the button row (Hint '+(c.hint&&c.hint.b)+'), level, 44 tall and at least 44 wide (prev '+(c.prev&&(c.prev.t+' '+c.prev.w+'x'+c.prev.h))+', next '+(c.next&&c.next.t)+')',c);
+      const mid=x=>!!x&&!!c.prev&&!!c.next&&x.l>=c.prev.r-0.5&&x.r<=c.next.l+0.5&&x.t>=c.prev.t-1&&x.b<=c.prev.b+1;
+      L.say(mid(c.txt)&&mid(c.sub),'TC-LY24e '+tag+' the count "'+(c.txt&&c.txt.txt)+'" and its second line "'+(c.sub&&c.sub.txt)+'" are between them, in their row',{txt:c.txt,sub:c.sub});}
+    L.say(b.errs.length===0,'TC-LY24g '+tag+' zero app errors',b.errs.slice(0,3));
+    await b.close();}
+  // (f) the longest lesson name, whole on two lines at se
+  if(!ONLY.length||ONLY.includes('longname')){const geo=GEOS.includes('se')?'se':GEOS[0];const b=await L.launch({geo,name:'g378-longname-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
+    try{await LS.openLesson(b,'Gambits',/^Albin Counter-Gambit: Lasker Trap/);await b.settle(600);const g=b.page.locator('button',{hasText:/^Got it/});if(await g.count()){await g.first().click({timeout:3000});}await b.settle(1200);}catch(e){ok=false;L.note('longname: '+(e&&e.message||e).toString().split('\n')[0]);}
+    const r=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].find(x=>[...x.childNodes].some(c=>c.nodeType===3&&/^Albin Counter-Gambit: Lasker Trap$/.test(c.textContent.trim()))&&x.getBoundingClientRect().top<50);if(!e)return null;const q=e.getBoundingClientRect();const cs=getComputedStyle(e);
+      const lh=parseFloat(cs.lineHeight);return {h:q.height,t:q.top,b:q.bottom,sh:e.scrollHeight,ch:e.clientHeight,lines:Math.round(e.scrollHeight/lh),ff:cs.fontFamily,col:cs.color};});
+    L.say(ok&&!!r&&r.sh<=r.ch+1&&r.lines<=2&&r.b<=50&&/Playfair/.test(r.ff)&&r.col==='rgb(255, 255, 255)','TC-LY24f '+geo+' the longest lesson name is whole in the top row ('+(r&&(r.lines+' lines, scroll '+r.sh+' in '+r.ch+', '+r.t+'..'+r.b))+'), white, in the heading face',r);
+    L.say(b.errs.length===0,'TC-LY24g '+geo+' longname zero app errors',b.errs.slice(0,3));await b.close();}
+},'378-one-header-pattern');

@@ -101,13 +101,16 @@ const storeLen=(b)=>b.page.evaluate(()=>{try{return (JSON.parse(localStorage.get
 // ruling answers/drill-eval-bar-placement-2026-10-10; #553 'Before and after'). The old reader asked for eval-bar-v / eval-bar-h,
 // the REVIEW screen's two renderers, which the drill never draws - so its note read 'would be FAIL' over a bar that was there.
 const evalBarOnDrill=(b)=>b.page.evaluate(()=>{
-  const e=document.querySelector('[data-ct="drill-eval"]'),row=document.querySelector('[data-ct="pz-toprow"]');
+  /* RE-KEYED batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2): 700 tall and over the drill's count box - and the bar
+     that takes its second line once the card is solved - is the count row under the buttons (drill-count-row), under the board; under 700 it is the
+     top row as before. 'row' is whichever holds the count box, and 'under' says which side of the board it is on */
+  const crow=document.querySelector('[data-ct="drill-count-row"]');const e=document.querySelector('[data-ct="drill-eval"]'),row=(innerHeight>=700&&crow)?crow:document.querySelector('[data-ct="pz-toprow"]');
   const bf=document.querySelector('[data-ct="drill-eval-before"]'),af=document.querySelector('[data-ct="drill-eval-after"]');
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
   const R=(x)=>Math.round(x*10)/10;const er=e&&e.getBoundingClientRect(),rr=row&&row.getBoundingClientRect(),gr=g&&g.getBoundingClientRect();
   return {bar:(e&&er.width>1&&er.height>1)?{top:R(er.top),bottom:R(er.bottom),l:R(er.left),r:R(er.right),h:R(er.height),
       inRow:!!rr&&er.top>=rr.top-0.5&&er.bottom<=rr.bottom+0.5,before:bf?bf.innerText.trim():null,after:af?af.innerText.trim():null,
-      label:e.getAttribute('aria-label')}:null,
+      label:e.getAttribute('aria-label'),under:row===crow}:null,
     board:gr?{top:R(gr.top),w:R(gr.width)}:null,vw:innerWidth};});
 // the bar's values are a live engine read: poll until both are numbers (or 20s), as gate 185's settled() does
 const barNum=(t)=>{t=String(t||'').replace('\u2212','-').trim();if(/^#$/.test(t))return 99;if(/^-#$/.test(t))return -99;let m=t.match(/^(-?)M(\d+)$/);if(m)return m[1]?-50:50;m=t.match(/^([+-]?\d+(\.\d+)?)$/);return m?parseFloat(m[1]):null;};
@@ -169,7 +172,7 @@ L.run(async()=>{
   {const pre=stored.bar,a=stored.barAfter,w=bad.barAfter;
    const s0=barNum(a.bar&&a.bar.before),s1=barNum(a.bar&&a.bar.after),b0=barNum(w.bar&&w.bar.before),b1=barNum(w.bar&&w.bar.after);
    L.say(!!pre.board&&pre.bar===null,'C8a TC-R545 the mistakes drill shows NO advantage bar while he thinks (his #553 pick: no hint before the move)',pre);
-   L.say(!!a.bar&&a.bar.inRow&&!!a.board&&a.bar.bottom<=a.board.top+0.5&&a.bar.l>=-0.5&&a.bar.r<=a.vw+0.5,'C8b TC-R545 after the stored solve the drill-eval bar is painted, inside the top row and above the board (top-bar ruling): bar '+(a.bar&&(a.bar.top+'..'+a.bar.bottom+' x '+a.bar.l+'..'+a.bar.r))+', board top '+(a.board&&a.board.top),a);
+   L.say(!!a.bar&&a.bar.inRow&&!!a.board&&(a.bar.under?a.bar.top>=a.board.top+a.board.w-0.5:a.bar.bottom<=a.board.top+0.5)&&a.bar.l>=-0.5&&a.bar.r<=a.vw+0.5,'C8b TC-R545 after the stored solve the drill-eval bar is painted, inside '+(a.bar&&a.bar.under?'the count row under the buttons, below the board (batch 18 LY24)':'the top row and above the board (top-bar ruling)')+': bar '+(a.bar&&(a.bar.top+'..'+a.bar.bottom+' x '+a.bar.l+'..'+a.bar.r))+', board top '+(a.board&&a.board.top),a);
    L.say(s0!=null&&s1!=null&&s0>=3&&s1>=3,'C8c TC-R545 after Rdxd5 it reads before -> after from HIS side, both White well ahead (at least +3): '+s0+' -> '+s1,{label:a.bar&&a.bar.label});
    L.say(!!w.bar&&b0!=null&&b1!=null&&b0>=3&&b1<=-2,'C8d TC-R545 after the WRONG move h5h7 the bar is up too ("every result, right or wrong"): before positive (at least +3), after h5h7?? (Qxd1 mates on the back rank) NEGATIVE (at most -2): '+b0+' -> '+b1,{label:w.bar&&w.bar.label});
    L.say(!!pre.board&&!!a.board&&pre.board.top===a.board.top&&pre.board.w===a.board.w,'C8e TC-R545 the bar costs the board nothing: board top '+(pre.board&&pre.board.top)+' -> '+(a.board&&a.board.top)+', width '+(pre.board&&pre.board.w)+' -> '+(a.board&&a.board.w),{pre:pre.board,after:a.board});}

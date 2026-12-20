@@ -71,15 +71,15 @@ const ROWS=[
   // upright, the drill's Previous and Next card are in the TOP ROW either side of the count (as Puzzles' and Lessons' are), so the drill is two
   // rows here as puzzle-short is, each one size: the helpers under the board, and the two triangles in pz-toprow. Was one row of five.
   ['drill',drill,[['Hint'],['Show move'],['Reset'],['Flip']],{},DSTORE,null,'[data-ct="drill-row"]'],
-  ['drill-top',drill,[['Previous card'],['Next card']],{nav:['Previous card','Next card']},DSTORE,null,'[data-ct="pz-toprow"]'],
+  ['drill-top',drill,[['Previous card'],['Next card']],{nav:['Previous card','Next card']},DSTORE,null,{tall:'[data-ct="drill-count-row"]',short:'[data-ct="pz-toprow"]'}],   /* batch 18 LY24: 700 tall and over the pair is the count row under the buttons */
   // RE-KEYED [#555 B2; the lessons job part (b), his q4: Desk 152 A, 153 Yes]: upright, Tactics' Previous and Next motif and Strategy's Previous and
   // Next idea are the TOP ROW either side of 'Motif N of 13' / 'Idea N of 18' (as the drill's are), so they are read in tactics-bar, a pair of one
   // size there (-top rows: TC-R555top holds them in the top row); under the board Tactics keeps Hint and Show answer, and an answered motif's row
   // holds nothing (Next motif was its only member: it is in the top row now, live before and after the answer).
   ['tactics',b=>D.states.tactics(b),[['Hint'],['Show answer'],['Flip']],{}],
-  ['tactics-top',b=>D.states.tactics(b),[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif']},null,null,'[data-ct="tactics-bar"]'],
-  ['tactics-answered-top',answered,[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif']},null,null,'[data-ct="tactics-bar"]'],
-  ['strategy-top',strategy,[['Previous idea'],['Next idea']],{nav:['Previous idea','Next idea']},null,null,'[data-ct="tactics-bar"]'],
+  ['tactics-top',b=>D.states.tactics(b),[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif']},null,null,{tall:'[data-ct="tactics-count-row"]',short:'[data-ct="tactics-bar"]'}],   /* batch 18 LY24: the count row under the buttons, 700 tall and over */
+  ['tactics-answered-top',answered,[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif']},null,null,{tall:'[data-ct="tactics-count-row"]',short:'[data-ct="tactics-bar"]'}],   /* batch 18 LY24: the count row under the buttons, 700 tall and over */
+  ['strategy-top',strategy,[['Previous idea'],['Next idea']],{nav:['Previous idea','Next idea']},null,null,{tall:'[data-ct="tactics-count-row"]',short:'[data-ct="tactics-bar"]'}],   /* batch 18 LY24: the count row under the buttons, 700 tall and over */
   // RE-KEYED [#554 item 116; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18, Q28; the lead's 1 Dec
   // note on gate 172's 14 reds]: the lesson's buttons are ONE foot row at every height ([data-ct="lesson-icon-row"]) - in the demo Now I'll try it
   // (the amber start button, the row's primary), Back, Play, Forward, Flip, Analyze, More (under 360 wide Flip and Analyze are More-sheet rows, so
@@ -90,7 +90,9 @@ const ROWS=[
   ['lesson-demo',b=>D.states['demo-m1'](b),[["Now I'll try it"],['Back a move'],['Play or pause'],['Forward a move'],['Flip board'],['Analyze this line'],['More for this lesson']],{step:['Back a move','Forward a move'],primary:["Now I'll try it"]},null,'kunal761','[data-ct="lesson-icon-row"]'],
   ['lesson-demo-end',b=>D.states['demo-end'](b),[["Now I'll try it"],['Back a move'],['Play or pause'],['Forward a move'],['Flip board'],['Analyze this line'],['More for this lesson']],{step:['Back a move','Forward a move'],primary:["Now I'll try it"]},null,'kunal761','[data-ct="lesson-icon-row"]'],
   ['lesson-demo-short',b=>D.states['demo-m4'](b),[["Now I'll try it"],['Back a move'],['Play or pause'],['Forward a move'],['More for this lesson']],{step:['Back a move','Forward a move'],primary:["Now I'll try it"]},null,'se','[data-ct="lesson-icon-row"]'],
-  ['lesson-top',b=>D.states['demo-m4'](b),[['Close lesson']],{},null,null,'[data-ct="lesson-top"]'],
+  // RETIRED ROW batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2 'lessons lose their x'): 'lesson-top' read Close as an
+  // icon-row button with the shared RowBtn face. Close is now the top row's standard back corner (TopBack, TOP_BTN's face with its 1px edge, as on
+  // every top row), so it is not an icon row and this gate's face does not apply: gate 139 (the top-row corners) and gate 378 TC-LY24a/b hold it.
   ['lesson-practice',b=>D.states['practice-wrong'](b),[['Flip board'],['Hints'],['Try again'],['Analyze this line'],['More for this lesson']],{},null,null,'[data-ct="lesson-icon-row"]'],
   ['lesson-complete',b=>D.states['practice-complete-closed'](b)/* #555 AUD-L12: the finish card closed, its X gives the footer row back */,[['Flip board'],['Hints'],['Next lesson*'],['Analyze this line'],['More for this lesson']],{nav:['Next lesson*']},null,null,'[data-ct="lesson-icon-row"]'],
   // RE-KEYED [#555 B2, his q1 final answer (run-answers build__1796689671409-q1-answer-final-tue-8-dec)]: the q17 merge is undone - Lesson N of M
@@ -140,7 +142,8 @@ L.run(async()=>{
     try{await enter(b);await b.settle(700);}catch(e){ok=false;err=e.message;}
     for(const [key,,members,roles,,,scope] of rows){
     const tag=(L.geoIs(geo,375,761)?'375x761':'320x568')+' '+skin+' '+key;
-    const r=await b.page.evaluate(READ,[members,roles,scope||null]);
+    const tall=L.geoIs(geo,375,761);const sc=(scope&&typeof scope==='object')?(tall?scope.tall:scope.short):scope;   /* batch 18 LY24: a row whose container depends on the phone's height */
+    const r=await b.page.evaluate(READ,[members,roles,sc||null]);
     const ms=r.out;
     L.say(ok&&ms.every(m=>m.found),'TC-R237a '+tag+' PRECONDITION the state is reached and every member is on screen and takes a tap ('+ms.map(m=>m.found?m.name:'MISSING '+m.alts.join('|')).join(', ')+'; skin font '+r.ac+')',{err,ms:ms.map(m=>({n:m.name||m.alts,f:m.found}))});
     const fm=ms.filter(m=>m.found);const row=fm.filter(m=>!inRole(m,roles.start));
@@ -152,7 +155,9 @@ L.run(async()=>{
     const face=m=>(inRole(m,roles.primary)||(m.pressed==='true')||m.bg==='rgba(255, 255, 255, 0.08)')&&m.bi==='none'&&(m.bs==='none'||parseFloat(m.bw)===0)&&m.rad==='12px';
     const bad=row.filter(m=>!face(m));
     L.say(fm.length===ms.length&&row.length>0&&bad.length===0,'TC-R237d '+tag+' every row button has the shared face ('+(bad.length?bad.map(m=>m.name+' bg '+m.bg+(m.bi!=='none'?' gradient':'')+' border '+m.bw+' r'+m.rad).join('; '):'all '+row.length)+')',bad);
-    if(/-top$/.test(key))L.say(fm.length===ms.length&&row.length>0&&row.every(m=>m.top<70),'TC-R555top '+tag+' the puzzle pair is in the TOP row, not under the board ('+row.map(m=>m.name+' top '+m.top).join('; ')+')',row.map(m=>[m.name,m.top]));   // #555 B1: on every upright phone (part (c)); the five-and-two split above is green on the tree before without this
+    /* RE-KEYED batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2): 700 tall and over (375x761) the pair is the count row
+       UNDER the buttons (below the board, its top past 600), and the top row is one line; under 700 (320x568) it stays in the top row */
+    if(/-top$/.test(key))L.say(fm.length===ms.length&&row.length>0&&row.every(m=>tall?m.top>600:m.top<70),'TC-R555top '+tag+' the pair is in the '+(tall?'count row under the buttons (batch 18 LY24)':'TOP row, not under the board')+' ('+row.map(m=>m.name+' top '+m.top).join('; ')+')',row.map(m=>[m.name,m.top]));   // #555 B1: on every upright phone (part (c)); the five-and-two split above is green on the tree before without this
     const st=fm.filter(m=>inRole(m,roles.step)),nv=fm.filter(m=>inRole(m,roles.nav));
     if(st.length||nv.length||roles.step||roles.nav){
       const want=(roles.step?roles.step.length:0)+(roles.nav?roles.nav.filter(x=>members.some(a=>a.includes(x))).length:0);

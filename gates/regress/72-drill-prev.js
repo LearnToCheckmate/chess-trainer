@@ -117,7 +117,9 @@ async function placement(b){return b.page.evaluate(()=>{
     return im?(i+':'+String(im.getAttribute('src')||'').slice(-10)):null;}).filter(Boolean).join('|');});}
 
 // the drill header counter, e.g. "Your mistakes - 2 of 5". Returns {i,n} or null.
-async function idx(b){return b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');if(!t)return null;
+/* RE-KEYED batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2): 700 tall and over the drill's count is in the count
+   row under the buttons (drill-count-row), read first when it is there; under 700 it is in pz-top's top row as before */
+async function idx(b){return b.page.evaluate(()=>{const t=document.querySelector('[data-ct="drill-count-row"]')||document.querySelector('[data-ct="pz-top"]');if(!t)return null;
   const m=(t.innerText||'').match(/(\d+)\s+of\s+(\d+)/);return m?{i:+m[1],n:+m[2]}:null;});}
 // is the drill asking this card, or showing it as done? Both read from the DOM, never from a colour.
 async function state(b){return b.page.evaluate(()=>{const vis=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};
@@ -390,7 +392,7 @@ L.run(async()=>{
               board:gr?{w:Math.round(gr.width),top:Math.round(gr.top)}:null,vw:innerWidth,
               /* #550 #432 sweep (lead): the bar also counted by its WORDS - a painted evaluation ('+9.0', '-1.2', 'M3', or the waiting '\u2026') or an element named 'Evaluation for you' inside the drill's top panel -
                  so D1/D5/D7's absence lines do not read only the hooks this build added */
-              evw:t?[...t.querySelectorAll('*')].filter(x=>x.getBoundingClientRect().width>0&&((!x.children.length&&/^([+\-\u2212]\d+(\.\d+)?|[+\-\u2212]?M\d+|\u2026)$/.test((x.innerText||'').trim()))||/^Evaluation for you/.test(x.getAttribute('aria-label')||''))).length:-1};});
+              evw:t?[...t.querySelectorAll('*'),...(document.querySelector('[data-ct="drill-count-row"]')?document.querySelector('[data-ct="drill-count-row"]').querySelectorAll('*'):[])/* batch 18 LY24: and the count row under the buttons, where the bar shows on a tall phone */].filter(x=>x.getBoundingClientRect().width>0&&((!x.children.length&&/^([+\-\u2212]\d+(\.\d+)?|[+\-\u2212]?M\d+|\u2026)$/.test((x.innerText||'').trim()))||/^Evaluation for you/.test(x.getAttribute('aria-label')||''))).length:-1};});
     const settled=async()=>{let r=await rd();for(let k=0;k<20&&r.bar&&(r.bar.num==='…'||r.bar.num==null);k++){await b.page.waitForTimeout(500);r=await rd();}return r;};
     const r0=await rd();
     if(!L.say(ok&&!!r0.board&&r0.hdr>0,'TC-R81 D0 '+tag+' PRECONDITION the brilliancies drill opened with its header row and a board',r0)){await b.close();continue;}
@@ -691,7 +693,7 @@ L.run(async()=>{
    const p0=ok?await idx(b):null;const tag=L.GEOS[geo].w+'x'+L.GEOS[geo].h+' '+D.k;
    L.say(ok&&!!p0&&p0.i===1&&p0.n===N,tag+': TC-R178 PRECONDITION the drill opened on card 1 of '+N,{p0});
    if(ok&&p0){
-    const c=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');if(!t)return null;let best=null,ba=1e9;for(const e of t.querySelectorAll('*')){const x=(e.innerText||'').trim();if(!/\b\d+ of \d+\b/.test(x))continue;const r=e.getBoundingClientRect();const a=r.width*r.height;if(r.width>1&&a<ba){ba=a;best={x:r.left+r.width/2,y:r.top+r.height/2};}}return best;});
+    const c=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="drill-count-row"]')||document.querySelector('[data-ct="pz-top"]');/* batch 18 LY24: on a tall phone the counter is in the count row under the buttons */if(!t)return null;let best=null,ba=1e9;for(const e of t.querySelectorAll('*')){const x=(e.innerText||'').trim();if(!/\b\d+ of \d+\b/.test(x))continue;const r=e.getBoundingClientRect();const a=r.width*r.height;if(r.width>1&&a<ba){ba=a;best={x:r.left+r.width/2,y:r.top+r.height/2};}}return best;});
     if(c){await b.page.mouse.click(c.x,c.y);await b.settle(600);}
     const nb=await b.page.evaluate((n)=>{const x=[...document.querySelectorAll('button')].filter(e=>(e.innerText||'').trim()===String(n)&&e.getBoundingClientRect().width>1);return x.length?(()=>{const r=x[x.length-1].getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height};})():null;},N);
     L.say(!!c&&!!nb,tag+': TC-R178 a tap on the counter opens a chooser that offers card '+N,{counter:c,last:nb});

@@ -1,0 +1,14 @@
+diff --git a/chess.jsx b/chess.jsx
+index 314bd6ec..7c6a299a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13159,7 +13159,7 @@ function AppMain(){
+      title's 18, two lines of 17 (15px) when it needs them (gate 11 TC-R152b). */
+   const _lessonTop=(_lessonNav&&LIB[openIdx])?(<div data-ct="lesson-top" style={{display:'flex',alignItems:'center',gap:6,height:44,boxSizing:'border-box',margin:'0 auto',padding:'0 '+TOP_EDGE+'px'}}>
+-    <TopBack ct="lesson-close" label="Close lesson" onClick={()=>{setLessonMore(false);setOpenIdx(null);}}/>{/* its name stays 'Close lesson' (it closes the lesson and shows the list, as before): eleven gates find it by it */}
++    <FootBtn ct="lesson-close" onClick={()=>{setLessonMore(false);setOpenIdx(null);}} label="Close lesson" flex="0 0 44px"><IconGlyph g={'\u2715'} em={LF_EM.x}/></FootBtn>{/* its name stays 'Close lesson' (it closes the lesson and shows the list, as before): eleven gates find it by it */}
+     <div data-ct="lesson-name" title={LIB[openIdx].name} style={{flex:'1 1 auto',minWidth:0,textAlign:'center',fontFamily:'var(--head)',fontSize:(lessonNameLong?15:TOP_TITLE.fontSize),lineHeight:(lessonNameLong?'17px':'22px'),fontWeight:TOP_TITLE.fontWeight,letterSpacing:TOP_TITLE.letterSpacing,color:TOP_TITLE.color,display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,overflow:'hidden',overflowWrap:'anywhere'}}>{LIB[openIdx].name}</div>{/* #549 item (100)'s rule, kept: the name is never cut - the longest real name ("Albin Counter-Gambit: Lasker Trap") takes two lines of 17 inside the 44 row at 320 (gate 11 TC-R152b) */}
+-    <TopMenu ct="lesson-menu" onClick={()=>setMenuOpen(true)}/>
++    <span aria-hidden="true" style={{flex:'0 0 44px'}}/>
+   </div>):null;
+   /* #555 B2, his q1 final answer (run-answers build__1796689671409-q1-answer-final-tue-8-dec, Desk question 149 A, 6:55pm EST Tue 8 Dec 2026;
