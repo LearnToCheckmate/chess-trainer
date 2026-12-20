@@ -1,4 +1,5 @@
 'use strict';
+// CONTROL-RECORD: ccf11f83 2026-12-20 total=37 red=1 scope=trial:4f87919bcf18 how=batch 18 B3 re-run: the job's break gates/pairs/breaks/383-thin-bar-keeps-the-old-band.diff applied to the tree and built (trial, CT_APP, all geometries) - TC-R557eb3 red at the app geometry (board top 234, not 226); the other 36 lines green, the diff's mutation is the old 8+6 bar band
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3' (the pooled Stockfish path); the single-worker and built-in
 // fallbacks are not visited. The assertions read board and bar geometry only, never an engine number.
 // gates/regress/383-every-board-at-226-thin-eval-bar.js - THE GAME AGAINST THE COMPUTER GETS THE THIN EVAL BAR, AND REVIEW HOLDS 226 WITH ITS

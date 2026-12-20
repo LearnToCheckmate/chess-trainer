@@ -1,4 +1,5 @@
 'use strict';
+// CONTROL-RECORD: ccf11f83 2026-12-20 total=49 red=16 scope=trial:572a88614809 how=batch 18 B3 re-run: break gates/pairs/breaks/388-banner-back-over-the-top-row.diff (the card back over the top row, built as a trial, CT_APP) - TC-R557rr1 (card over the board's middle, inside the board), rr3 (top row clear) and rr5 (stays until tapped) red at 375x761 among 16 reds; 33 lines green
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch here passes ct_pool 1, so the app runs its POOLED Stockfish path with one worker;
 // the single-worker and built-in fallbacks are not exercised. The subject is where the ready card sits, not the analysis, and one worker keeps
 // the review long enough to leave Review before it finishes.
