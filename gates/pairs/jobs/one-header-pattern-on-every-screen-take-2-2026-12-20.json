@@ -1,0 +1,46 @@
+{
+ "job": "one-header-pattern-on-every-screen-take-2-2026-12-20",
+ "about": "batch 18 #557 B2, LY24 (his picture A2 'Headers, take 2'): every upright top row is one line - one left control (the colourful Home on a game and New game, the back chevron on a lesson and Review), ONE text which is the title in white in the heading face, centred, and the menu; the board tops are unchanged; a long lesson name is whole (TC-LY24a..d, f, g, gate 378). Graded at kunal761 (his phone), 390x844 and se (320x568), Classic skin. NOT covered here: Puzzles, the drill and Tactics (their part is its own commit and adds its screens and a break); sideways and laptops (not changed by this build); Review's in-review header (unchanged in his picture); the other skins' heading faces.",
+ "gate": "gates/regress/378-one-header-pattern.js",
+ "checks": [
+  "^TC-LY24[a-g]? "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^TC-LY24[a-g]? kunal761 "
+  },
+  {
+   "name": "390",
+   "match": "^TC-LY24[a-g]? 390 "
+  },
+  {
+   "name": "se",
+   "match": "^TC-LY24[a-g]? se "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "game-keeps-the-dim-app-name",
+   "patch": "breaks/378-game-keeps-the-dim-app-name.diff",
+   "why": "a game's top row reads the dim 'Chess Trainer' in the accent colour again instead of the white title 'Play'",
+   "mustFailIn": [
+    "kunal761",
+    "390",
+    "se"
+   ]
+  },
+  {
+   "name": "lesson-keeps-its-x-and-no-menu",
+   "patch": "breaks/378-lesson-keeps-its-x-and-no-menu.diff",
+   "why": "a lesson's top row is the X and the name with a blank where the menu goes, as before the change",
+   "mustFailIn": [
+    "kunal761",
+    "390",
+    "se"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}
