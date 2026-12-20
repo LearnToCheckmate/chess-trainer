@@ -60,7 +60,7 @@ const read=(b)=>b.page.evaluate(()=>{
   const R=(e)=>{if(!e)return null;const q=e.getBoundingClientRect();return {t:Math.round(q.top),b:Math.round(q.bottom),l:Math.round(q.left),r:Math.round(q.right),h:Math.round(q.height)};};
   const strip=R(document.querySelector('[data-ct="strip-row"]')),pb=R(document.querySelector('[data-ct="pbar-bottom"]')),tb=R(document.querySelector('[data-ct="rev-toolbar"]'));
   const cards=[...document.querySelectorAll('[data-ct="rev-line-card"]')].map(c=>({rank:c.getAttribute('data-rank'),on:c.getAttribute('data-on')==='1',first:((c.querySelector('[data-ct="rev-line-first"]')||{}).innerText||'').trim(),
-    score:((c.querySelector('[data-ct="rev-line-score"]')||{}).innerText||'').trim(),idea:((c.querySelector('[data-ct="rev-line-idea"]')||{}).innerText||'').trim(),box:R(c)}));
+    score:((c.querySelector('[data-ct="rev-line-score"]')||{}).innerText||'').trim(),idea:((c.querySelector('[data-ct="rev-line-idea"]')||(c.getAttribute('data-on')==='1'&&document.querySelector('[data-ct="rev-line-bubble"] [data-ct="rev-line-idea"]'))||{}).innerText||'').trim(),box:R(c)}));   /* batch 18 RV39: an open card's idea is drawn in the bubble at the top (rev-line-bubble), not in the card */
   const band=document.querySelector('[data-ct="rev-compact"]');const sheet=document.querySelector('[data-ct="rev-grade-sheet"]');
   return {board:r?{w:+r.width.toFixed(1),top:+r.top.toFixed(1)}:null,pos,cards,strip,pb,tb,vw:innerWidth,vh:innerHeight,
     arrows:[...document.querySelectorAll('[data-arrow-n]')].map(a=>a.getAttribute('data-arrow-n')).sort().join(','),state:(document.querySelector('[data-ct="rev-lines"]')||{getAttribute:()=>null}).getAttribute('data-state'),
