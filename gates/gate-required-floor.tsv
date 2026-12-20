@@ -226,3 +226,4 @@
 309	308	raise	2026-12-16	556	build__1797281316505	LY20 (batch 17): gate 376, one bottom-row order on every board screen	-	cdaff125e2db
 310	309	raise	2026-12-16	556	build__1797281316505	QA44 (batch 17): gate 377, the Preview gallery - two Record buttons, a card for every look he owes	-	2414aedbbf38
 311	310	raise	2026-12-20	557	build__1797783639411	"YOUR REVIEW IS READY" IS A CARD OVER THE MIDDLE OF THE BOARD. TC-R557rr1..rr8 - LY22 (batch 18, B6)	-	eb07c1e0c2fe
+312	311	raise	2026-12-20	557	build__1797783639411	QA48 cards RVQ and RVA: gate 393	-	7fed5e22e247
