@@ -13609,9 +13609,9 @@ function AppMain(){
    steps:[
     {at:1500,id:'RVE-1',l:'The Opera Game is being analyzed (about 45 seconds)'},
     {at:52000,id:'RVE-2',l:'Moves view, move 10: engine line off - the line row is empty',fn:()=>{setReviewView('moves');setEngOn(false);setPly(19);}},
-    {at:58000,id:'RVE-3',l:'Engine line on now: watch how long the line takes to arrive on your phone',fn:()=>setEngOn(true)},
-    {at:72000,id:'RVE-4',l:'The line, once it has arrived'},
-    {at:78000,id:'RVE-5',l:'End of card',fn:()=>setEngOn(false)},
+    {at:58000,id:'RVE-3',l:'Engine line on now: watch how long the line takes to arrive on your phone',fn:()=>{setEngOn(true);_rveWatch();}},   /* QA48 B3: the caption counts the seconds, then names the number */
+    {at:72000,id:'RVE-4',l:'The line, once it has arrived',fn:()=>_rveShow()},
+    {at:78000,id:'RVE-5',l:'End of card',fn:()=>{_rveStop();setEngOn(false);}},
    ], h:81000},
   {id:"TLY",g:"up",looks:"L20",jobs:"RV28,RV19",c:"The Review list with tallied games: the first tallied row, and the marker on a reviewed game",l:"The Review list with tallied games: the first tallied row, and the marker on a reviewed game",
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setMistakeMode(false);setHomeScreen(false);setMode('analyze');setReview(null);setTimeout(()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;},300);},
@@ -13632,15 +13632,16 @@ function AppMain(){
     {at:26500,id:'MNU-5',bp:'b',l:'Play setup: the whole sheet on ONE screen, nothing scrolling, Start game in view',fn:()=>{setHomeScreen(false);setOpenIdx(null);setMode('play');setPlaySetup(true);}},
     {at:33000,id:'MNU-6',l:'End of card',fn:()=>{setPlaySetup(false);}},
    ], h:35000},
-  {id:"BRX",g:"up",looks:"L22",jobs:"BR2,BR3,BR6,BR9",c:"Your brilliant moves: solve one yourself, then play on",l:"13 · BRX · Your brilliant moves: you solve one, see its line, then play on", n:"Use your own phone with your brilliant cards in it. Press play and screen-record. It opens Your brilliant moves; when the bar says so, play the brilliant move yourself. Then look for the Brilliant !! on its square, tap the circled Play to see the line played out, and then play on with a weak move: it is named with why, marked ??, and the curled arrow puts you back. This is the real drill, so your solve counts as any drill solve does. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
+  {id:"BRX",g:"up",looks:"L22",jobs:"BR2,BR3,BR6,BR9",c:"Your brilliant moves: solve one yourself, then play on",l:"13 · BRX · Your brilliant moves: you solve one, see its line, then play on", n:"Use your own phone with your brilliant cards in it. Press play and screen-record. It opens Your brilliant moves; when the bar says so, play the brilliant move yourself. Then look for the Brilliant !! on its square and the sentence that says what its kind means, tap the circled Play to see the line played out, and then play on with a weak move: it is named with why, marked ??, and the curled arrow puts you back. This is the real drill, so your solve counts as any drill solve does. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
    r:()=>{setMenuOpen(false);setLookOpen(false);setOpenIdx(null);setPlaySetup(false);setLearnGroup(null);setHomeScreen(false);setMode('puzzle');startBrilliant();},
    steps:[
     {at:1500,id:'BRX-1',tap:'Play the brilliant move on the board yourself, then tap the screen',l:'Your brilliant moves: play the brilliant move yourself now'},
     {at:14000,id:'BRX-2',l:'Solved: the Brilliant !! on its square, and one row with the circled Play in the middle'},
-    {at:22000,id:'BRX-3',tap:'Tap the circled Play, watch the line, then tap the screen',l:'Tap the circled Play: the line plays out on the board'},
-    {at:34000,id:'BRX-4',tap:'Play on with a weak move yourself, then tap the screen',l:'Now play on with a weak move: it is named with why, marked ??, and the curled arrow takes you back'},
-    {at:50000,id:'BRX-5',l:'End of card'},
-   ], h:53000},
+    {at:18000,id:'BRX-3',l:'The solved card names its Brilliant kind in one plain sentence, under the explanation (the kinds sheet shows none)',fn:()=>{/* QA48 B3, BR6 (his Desk 224 A): the sentence sits at the foot of the solved box and is only on screen once the box is opened or scrolled - and only until the circled Play is pressed, which is why this step sits before it */try{const m=document.querySelector('[data-ct="pz-msg-more"]');const k0=document.querySelector('[data-ct="pz-kind-line"]');if(m&&k0){const r=k0.getBoundingClientRect(),bx=k0.closest('[data-ct="pz-msg-text"]'),q=bx?bx.getBoundingClientRect():null;if(q&&(r.bottom>q.bottom+0.5||r.top<q.top-0.5))m.click();}setTimeout(()=>{const k=document.querySelector('[data-ct="pz-kind-line"]');if(k)k.scrollIntoView({block:'nearest'});},500);}catch(e){}}},
+    {at:26000,id:'BRX-4',tap:'Tap the circled Play, watch the line, then tap the screen',l:'Tap the circled Play: the line plays out on the board'},
+    {at:38000,id:'BRX-5',tap:'Play on with a weak move yourself, then tap the screen',l:'Now play on with a weak move: it is named with why, marked ??, and the curled arrow takes you back'},
+    {at:54000,id:'BRX-6',l:'End of card'},
+   ], h:57000},
   {id:"KEV",g:"up",looks:"L23",jobs:"RV12,RV22",c:"Your game against Kevitsch: our review beside chess.com's",l:"15 · KEV · Your game against Kevitsch: our review beside chess.com's", n:"Use your own phone with your games in it (chess.com game 184179360928, 21 Sep). Press play and screen-record. It opens that game from your Review list and reviews it, then shows the summary: both players' grade rows and accuracies. chess.com's own review gave 58.8 for you and 47.5 for Kevitsch. If the game is not in your list, fetch your chess.com games first. Then upload it in the Claude chat.",
    r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const g=(ccGamesRef.current||[]).find(x=>/184179360928/.test(x.pgn||''))||_KEVG;pickCcGame(g);},900);},
    steps:[
@@ -13843,6 +13844,15 @@ function AppMain(){
         const _dom=(sel,txt)=>{const els=[...document.querySelectorAll(sel)];const el=txt?els.find(x=>(x.innerText||'').trim()===txt):els[0];if(el)el.click();return !!el;};
         /* QA38 (batch 17, jobs/gallery-instruction-bar-covers-what-a-step-checks-2026-12-15): scroll the page (the app's own scroller, #root) so a thing a step checks sits BELOW the bar (its top at `at` px) instead of wherever the last step left it. */
         const _scrollTo=(sel,at)=>{const R=document.getElementById('root');const e=document.querySelector(sel);if(R&&e)R.scrollTop+=e.getBoundingClientRect().top-at;return !!e;};
+        /* QA48 (batch 18, B3; jobs/the-44-older-looks-and-sittings-...-2026-12-20, the orchestrator's ruling (e)): card RVE shows ON SCREEN the seconds the Moves-view engine line took to arrive, so his recording gives a number (RV29). The watcher counts from the moment RVE-3 turns the line on and reads the line itself: in the Moves view since #554 item 63 that is the best-three line cards (rev-lines in state ready), on the analysis board the engine row (rev-engline-moves holds text other than the placeholder dots); window.__ctRve records the number for the gate. */
+        const _rveStop=()=>{try{if(window.__ctRve&&window.__ctRve.iv){clearInterval(window.__ctRve.iv);window.__ctRve.iv=null;}}catch(e){}};
+        const _rveCap=(t)=>setRecCap(p=>p?{...p,l:t}:p);
+        const _rveWatch=()=>{_rveStop();const t0=Date.now();const R=window.__ctRve={t0,secs:null,iv:null};let lastSec=-1;
+          R.iv=setInterval(()=>{const e=document.querySelector('[data-ct="rev-engline-moves"]');const tx=e?(e.textContent||'').trim():'';const ln=document.querySelector('[data-ct="rev-lines"][data-state="ready"] [data-ct="rev-line-card"]');const s=(Date.now()-t0)/1000;
+            if(ln||(tx&&tx!=='\u2026')){R.secs=s.toFixed(1);_rveStop();_rveCap('The engine line arrived after '+R.secs+' seconds');return;}
+            if(s>60){_rveStop();return;}
+            const w=Math.floor(s);if(w!==lastSec){lastSec=w;_rveCap('Waiting for the engine line: '+w+' seconds so far');}},200);};
+        const _rveShow=()=>{const R=window.__ctRve;if(!R)return;if(R.secs!=null)_rveCap('The engine line arrived after '+R.secs+' seconds');else _rveCap('No engine line yet after '+Math.floor((Date.now()-R.t0)/1000)+' seconds');};
         /* QA38 BRD-3: a game AGAINST THE COMPUTER (the step's words), as the setup sheet's Start makes one - opponent computer, white, no clock, then White's first two moves by doMove (the path a finger takes) so the engine answers. _autogame is a two-player scripted game (opponent 'demo'). */
         const _cpugame=()=>{setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('play');setOpponent('computer');setPColor('w');setTimeCtrl(null);timeCtrlRef.current=null;setFlip(false);fullReset(initGame());
           const _mv=(san)=>{const g=gameRef.current;const mv=g&&findMoveBySAN(g,san);if(mv)doMove(g,mv);};setTimeout(()=>_mv('e4'),900);setTimeout(()=>_mv('Nf3'),5200);};
