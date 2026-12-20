@@ -73,7 +73,7 @@ function read(){
   const menu=btns.find(e=>/^Menu and settings$/.test(e.getAttribute('aria-label')||''));
   const back=btns.find(e=>(e.getAttribute('aria-label')||'')==='Back to your analysis');
   const prog=document.querySelector('[data-ct="prog-panel"]');
-  const pasteBox=[...document.querySelectorAll('textarea')].find(e=>e.placeholder==='Paste a PGN here');
+  const pasteBox=[...document.querySelectorAll('textarea')].find(e=>/^Paste a PGN( here)?$/.test(e.placeholder||''));
   const help=btns.find(e=>/How to get a PGN/.test(e.getAttribute('aria-label')||''));
   const ana=btns.find(e=>/Analyze game/.test((e.getAttribute('aria-label')||'')+(e.innerText||'')));
   const card=(name)=>{const leaf=[...root.querySelectorAll('span,div,b')].find(z=>(typeof __ctLeaf==='function'?__ctLeaf(z):z.children.length===0)&&(z.textContent||'').trim()===name&&!sr(z));const e=leaf&&leaf.closest('button');

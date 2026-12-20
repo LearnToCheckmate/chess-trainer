@@ -52,7 +52,7 @@ function read(){
   const root=document.getElementById('root');
   const tb=document.querySelector('[data-ct="tabbar"]');const tab=tb&&tb.getBoundingClientRect().height>0?tb.getBoundingClientRect().top:innerHeight;
   const btns=[...document.querySelectorAll('button')];
-  const paste=[...document.querySelectorAll('textarea')].find(e=>e.placeholder==='Paste a PGN here');
+  const paste=[...document.querySelectorAll('textarea')].find(e=>/^Paste a PGN( here)?$/.test(e.placeholder||''));
   const help=btns.find(e=>/How to get a PGN/.test(e.getAttribute('aria-label')||''));
   const ana=btns.find(e=>/^(\u26a1 )?Analyze game$/i.test(((e.getAttribute('aria-label')||'')||(e.innerText||'')).trim())||/Analyze game/i.test(e.innerText||''));
   const site=[...document.querySelectorAll('select')].find(e=>[...e.options].some(o=>o.value==='cc'));
@@ -108,7 +108,7 @@ L.run(async()=>{
     for(const k of FOLDED){const r=o.ctl[k];if(!r){miss.push(k);continue;}
       const rs=Array.isArray(r)?r:[r];for(const x of rs){if(onScreen(x,o))continue;
         // below the fold is not unreachable: scroll the page's scroller to it and read again
-        const ok=await b.page.evaluate((k)=>{const f={paste:()=>[...document.querySelectorAll('textarea')].find(e=>e.placeholder==='Paste a PGN here'),note:()=>[...document.querySelectorAll('div')].find(x=>x.children.length===0&&/games back to/i.test(x.textContent||''))}[k];const e=f&&f();if(!e)return null;const sc=document.getElementById('root');const q=e.getBoundingClientRect();sc.scrollTop+=q.bottom-(innerHeight*0.6);const q2=e.getBoundingClientRect();return q2.top>=0&&q2.bottom<=innerHeight-60;},k);
+        const ok=await b.page.evaluate((k)=>{const f={paste:()=>[...document.querySelectorAll('textarea')].find(e=>/^Paste a PGN( here)?$/.test(e.placeholder||'')),note:()=>[...document.querySelectorAll('div')].find(x=>x.children.length===0&&/games back to/i.test(x.textContent||''))}[k];const e=f&&f();if(!e)return null;const sc=document.getElementById('root');const q=e.getBoundingClientRect();sc.scrollTop+=q.bottom-(innerHeight*0.6);const q2=e.getBoundingClientRect();return q2.top>=0&&q2.bottom<=innerHeight-60;},k);
         if(!ok)off.push(k);break;}}
     L.say(opened&&miss.length===0&&off.length===0&&o.nChips===3&&o.expanded==='true'&&!!o.box&&!!o.line&&o.line.t>=o.box.b-0.5,tag+' TC-R557ag5 tapped, Add games opens every folded control: missing ['+miss.join(',')+'], not on screen ['+off.join(',')+'], account toggles x'+o.nChips+', the note "'+(o.noteTxt||'').slice(0,60)+'", aria-expanded '+o.expanded+', the Your games line at '+(o.line?Math.round(o.line.t):'-')+' below the box ending '+(o.box?Math.round(o.box.b):'-'),{miss,off,box:o.box,line:o.line});
     // ag6: fold it again
