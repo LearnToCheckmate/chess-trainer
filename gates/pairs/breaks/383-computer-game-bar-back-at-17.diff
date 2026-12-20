@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2c457c96..66cc3fe4 100644
+index 56b7a64a..8d7364f4 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -3306,5 +3306,5 @@ function reviewMore(a,ctx){const r=reviewText(a,ctx);return (r&&r.more)||'';}
@@ -7,5 +7,5 @@ index 2c457c96..66cc3fe4 100644
  const BOARD_AT=226,REV_TALL_FLOOR=44;
 -const EVAL_BAR_THIN=8,EVAL_BAR_THIN_GAP=6;   /* batch 18 LY23: the game against the computer's eval bar above the board - 8 + 6 = 14, 8 under the 17 + 5 it had, which is what his Home Screen app's board was over 226 (234) */   /* #555 B2: every upright board's top at his phone's size (see boardAtSlotRef) */
 +const EVAL_BAR_THIN=17,EVAL_BAR_THIN_GAP=5;   /* batch 18 LY23: the game against the computer's eval bar above the board - 8 + 6 = 14, 8 under the 17 + 5 it had, which is what his Home Screen app's board was over 226 (234) */   /* #555 B2: every upright board's top at his phone's size (see boardAtSlotRef) */
+ const BUB_MIN_ROOM=100;   /* batch 18 RV39: the room above the board under which Review's line bubble goes under the board (the header 36, two 24 lines and its padding) */
  const PZ_FOOT=31;   // #555 B2 q15: the Puzzles foot band spacer basis (see pz-above-board); with the bottom inset and the column foot it reads 70 at 375x761 (measured: 39 + PZ_FOOT)
- const LESSON_FOOT_GLYPH=FOOT_ICON_GLYPH;  // #394 (kunal-lesson-footer-icons-small): one glyph size for all five lesson-footer buttons. #347's shape, scaled to this row's 44px box rather than that one's 48px. Raised INSIDE the box, so no layout height moves.
