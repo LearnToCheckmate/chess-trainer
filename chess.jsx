@@ -10438,6 +10438,13 @@ function AppMain(){
     a.sort((x,y)=>(y.date||0)-(x.date||0));
     setCcGames(a.length?a:null);
   };
+  // RV41 (#557): does the device hold any game the list can show (the stored accounts, or a fetch held in memory)? Read from the store, not from
+  // ccGames, which is null both before the store is read and when it is empty.
+  const hasStoredGames=()=>{const M=acctGamesRef.current||{};return Object.keys(M).some(k=>(M[k]||[]).length>0)||!!(ccRawRef.current&&ccRawRef.current.length)||!!(liRawRef.current&&liRawRef.current.length);};
+  // RV41: THE ADD GAMES ROW LATCHES OPEN for a player with no games once the store has been read, so the first games a fetch (his own, or the
+  // quiet refresh of an account already listed) brings in never fold the row away under his finger. A returning player's games are in the store
+  // by then, so his row stays folded and does not flash open on the way.
+  useEffect(()=>{if(addOpen===null&&mode==='analyze'&&acctLoadedRef.current&&!hasStoredGames())setAddOpen(true);});
   // #549 item (31) THE STORE IS READ ONCE, BEFORE ANY WRITE. acctReady() swaps the first-paint localStorage map
   // for what IndexedDB holds (or what the migration just put there), and every writer awaits it first - so a fetch
   // that lands before the read cannot merge into a stale map and write it over the real store.
@@ -15545,7 +15552,7 @@ function AppMain(){
               row's own fetch icon fetches the username in the site box, as the fetch icon inside does; with no username it opens the row.
               What must be seen whatever the row's state stays outside the fold: the fetch's progress and errors, a paste error, the
               'is this your account?' question, the unreadable-store line and the Accounts sheet. RV24 (Q25 B) closes with this job. */}
-          {(()=>{const addOn=addOpen!==null?addOpen:!(ccGames&&ccGames.length>0);const _nA=ccAccts.length;
+          {(()=>{const addOn=addOpen!==null?addOpen:(acctLoadedRef.current&&!hasStoredGames()&&!(ccGames&&ccGames.length>0));const _nA=ccAccts.length;
             const _addSub='Fetch, paste a PGN'+(_nA>0?(', your '+(_nA===1?'account':(_nA+' accounts'))):'');
             const _addTail=!!(ccErr||(ccLoading&&ccProg)||pgnErr||(acctAsk&&ccAccts.indexOf(acctAsk)>=0)||(ACCT_UNREAD&&ccAccts.length>0));   /* folded with a line under the row: the box keeps its bottom padding */
             const _rowFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u){setAddOpen(true);return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};

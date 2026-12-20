@@ -162,6 +162,9 @@ L.run(async()=>{
     const gd=(await store(b)).gd;
     L.say(!!mShut&&!mShut.menu&&mShut.list&&!mShut.summary&&JSON.stringify(gd)===JSON.stringify(DEPTH)&&m0.cards.length>0&&mShut.cards.length===mOpen.cards.length&&mShut.cards.every((c,i)=>near(c.card.t,mOpen.cards[i].card.t)&&near(c.card.h,mOpen.cards[i].card.h)),tag+' TC-R242f a tap outside closes the menu and changes nothing: no review, the stored depths as seeded, every card where it was while the menu was open',{gd,menu:mShut&&mShut.menu});
     // LAYOUT, read after that interaction
+    // RV41 (#557): with games stored the Import box is folded into Add games, so 'Your games is not inside the Import box' is read with the row
+    // opened (the box is there to be outside of), then the row is folded again.
+    if(mShut){try{if(await require('../drive/review').openAdd(b)){const mi=await readCards(b);mShut.importHoldsList=mi.importHoldsList;await b.page.evaluate(()=>{const r=document.getElementById('root');if(r)r.scrollTop=0;});await b.page.locator('[data-ct="add-games-toggle"]').first().click();await b.settle(500);}}catch(e){L.note(tag+' Add games: '+String(e).slice(0,100));}}
     if(mShut)layout(tag,mShut,narrow);else L.say(false,tag+' TC-R242a DENOMINATOR the list could not be read after the menu closed',{});
     // THE CARD OPENS THE REVIEW (Quick): the short game, every search at depth 16
     if(!skin){

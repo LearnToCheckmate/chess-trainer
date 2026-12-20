@@ -82,7 +82,7 @@ L.run(async()=>{
     // TC-R437 [#553 B3, SPD-06]: every animation frame from the tap until 3 s later, the number of game rows drawn (a rAF loop installed BEFORE
     // the tap; rows found by data-ct="game-row", which the tree before carries too, so the control reads the same way).
     await b.page.evaluate(()=>{window.__g437=[];const t0=performance.now();const f=()=>{window.__g437.push(document.querySelectorAll('[data-ct="game-row"]').length);if(performance.now()-t0<3000)requestAnimationFrame(f);};requestAnimationFrame(f);});
-    try{await b.tile('Review');await b.settle(1500);}catch(e){ok=false;L.note(gn+' open: '+String(e).slice(0,120));}
+    try{await b.tile('Review');await b.settle(1500);await require('../drive/review').openAdd(b);   /* RV41 (#557): with games stored the PGN box and the Import box are folded into Add games; this gate reads the page with it OPEN, the tallest top it can have */}catch(e){ok=false;L.note(gn+' open: '+String(e).slice(0,120));}
     const m=await b.page.evaluate(read);
     {const fr=await b.page.evaluate(()=>window.__g437||[]);const first=fr.find(n=>n>0)||0,last=fr.length?fr[fr.length-1]:0,more=!!(await b.page.$('[data-ct="glist-more"]'));
      L.say(fr.length>10&&last>=200,gn+' TC-R437 DENOMINATOR '+fr.length+' frames read after the tap and the page ends with '+last+' rows drawn (the first page of 465)',{frames:fr.length,last});
