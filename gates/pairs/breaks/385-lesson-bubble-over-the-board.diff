@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index b58ba4fe..ca9f2b22 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13221,5 +13221,5 @@ function AppMain(){
+     </button>);
+     const TAIL=9,INS=8;const col=boardLast?(flip?7-boardLast.tc:boardLast.tc):3.5;const bw=vp.w-2*INS;const tailX=Math.max(20,Math.min(bw-20,(col+0.5)*SQ-INS));const BG='#f5f3ee';
+-    return(<div data-ct="lesson-bubble" role="dialog" aria-label={mv?('Note on '+mv):'Lesson note'} style={{position:'absolute',left:INS-1,right:INS-1,bottom:TAIL,maxHeight:Math.max(60,lnBubRoom),display:'flex',flexDirection:'column',background:BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:'6px 4px 10px 14px',boxSizing:'border-box',textAlign:'left'}}>
++    return(<div data-ct="lesson-bubble" role="dialog" aria-label={mv?('Note on '+mv):'Lesson note'} style={{position:'absolute',left:INS-1,right:INS-1,bottom:-30,maxHeight:Math.max(60,lnBubRoom),display:'flex',flexDirection:'column',background:BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:'6px 4px 10px 14px',boxSizing:'border-box',textAlign:'left'}}>
+       <div style={{flex:'0 0 auto',display:'flex',alignItems:'center',gap:8,minHeight:36}}>
+         <b data-ct="lesson-bubble-move" style={{flex:'1 1 auto',fontSize:18,fontWeight:800,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{mv}</b>

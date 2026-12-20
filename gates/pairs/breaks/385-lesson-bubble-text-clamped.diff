@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index b58ba4fe..c429b2de 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13226,5 +13226,5 @@ function AppMain(){
+         <button data-ct="lesson-bubble-close" aria-label="Fold the note to one line" className="ct-hit44" onClick={(e)=>{e.stopPropagation();setLnBubOff(true);}} style={{flex:'0 0 auto',width:36,height:36,display:'inline-flex',alignItems:'center',justifyContent:'center',background:'transparent',border:0,padding:0,color:'#55565e',cursor:'pointer'}}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{display:'block'}}><path d="M3 3 L13 13 M13 3 L3 13" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/></svg>{/* drawn, not a character: the note's text (innerText, which the lesson's readers match) stays the note */}</button>
+       </div>
+-      <div ref={lnBubTxtRef} data-ct="lesson-bubble-txt" className="ct-bubscroll" style={{flex:'0 1 auto',minHeight:0,overflowY:'auto',paddingRight:10,fontSize:17,lineHeight:'23px'}}>
++      <div ref={lnBubTxtRef} data-ct="lesson-bubble-txt" className="ct-bubscroll" style={{flex:'0 1 auto',minHeight:0,overflowY:'hidden',maxHeight:69,paddingRight:10,fontSize:17,lineHeight:'23px'}}>
+         {parts.filter(Boolean).map((t,k)=>(<div key={k} style={k>0?{marginTop:4,...(t===warn?{color:'#5b5d66'}:null)}:null}>{t}</div>))}
+       </div>
