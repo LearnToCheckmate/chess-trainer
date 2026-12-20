@@ -613,10 +613,12 @@ function mkTap(b,READ){
       if(chosen)chosen.scrollTop=Math.min(chosen.scrollHeight,chosen.scrollTop+(before.top-innerHeight/2));
       const after=el.getBoundingClientRect();
       return {found:true,beforeTop:Math.round(before.top*10)/10,afterTop:Math.round(after.top*10)/10,
-              moved:Math.round((before.top-after.top)*10)/10,onScreen:after.top>=0&&after.bottom<=innerHeight+0.5,
+              moved:Math.round((before.top-after.top)*10)/10,onScreen:after.top>=0&&after.bottom<=innerHeight+0.5,beforeOn:before.top>=0&&before.bottom<=innerHeight+0.5,
               scroller:chosen?(chosen.id||chosen.className||chosen.tagName):null};});
-    L.say(reach.found&&reach.onScreen&&reach.moved!==0,
-      'B6c the empty state is REACHABLE: scrolling its real scrolling ancestor moves it and brings it fully on screen',reach);
+    // RV41 (#557) RE-PIN: with the Review list's setup folded into Add games the empty state can arrive ALREADY on screen, where there is
+    // nothing to scroll; it must then be on screen before and after. Arriving below the fold, scrolling must still move it on screen.
+    L.say(reach.found&&reach.onScreen&&(reach.moved!==0||reach.beforeOn),
+      'B6c the empty state is REACHABLE: on screen on arrival, or scrolling its real scrolling ancestor moves it and brings it fully on screen',reach);
     // the Clear control returns the whole list
     const pre=await READ(b);
     /* #507 B7 NOW REQUIRES INK, BECAUSE PRESENCE ALONE CAN NO LONGER FAIL. The Clear chip is always in the
@@ -878,6 +880,7 @@ function mkTap(b,READ){
     const d1=await tapD('gf-blun');
     L.say(d1.rows===1&&d1.count==='1 of 7','D1 the blunder filter narrows to the one seeded blunder',{rows:d1.rows,count:d1.count});
     // remove the OTHER account: the list falls to 5, BELOW the >6 threshold the filter row is gated on
+    await require('../drive/review').openAdd(b);   /* RV41 (#557): the account chips are folded into Add games with games stored */
     const x=b.page.locator(chipSel('alpha')).last();
     /* #508 THIS WAS ALSO ID'd `D2`, so two mutually exclusive assertions shared one id and `grep '^PASS D2 '`
        over a log could not say which ran - a log is the evidence this project pushes on. Renamed D2z. */

@@ -574,7 +574,7 @@ L.run(async()=>{
   {
     const ID='cc:dukekarlcountisouard99';
     const c=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'drill-not-mine',store:{...ACCT,ct_acctmine:{[ID]:false},ct_mymistakes:[],ct_mybrilliancies:[]}});await c.open();
-    await c.tile('Review');await c.settle(700);
+    await c.tile('Review');await c.settle(700);await require('../drive/review').openAdd(c);   /* RV41 (#557): the account chips are folded into Add games with games stored */
     const chip=await c.page.evaluate(()=>{const e=document.querySelector('[data-ct="acct-mine"]');return e?{t:(e.innerText||'').trim(),p:e.getAttribute('aria-pressed')}:null;});
     L.say(!!chip&&chip.t==='not mine'&&chip.p==='false','TC-R74 PRECONDITION the account chip reads "not mine" - the switch the player sets is on screen, and set',chip);
     let done=true;try{await c.page.locator('[data-ct="game-row"]').first().click();await c.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await c.settle(1200);}catch(e){done=false;}

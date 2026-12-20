@@ -40,7 +40,7 @@ L.run(async()=>{
   for(const geo of GEOS){const T=geo+': ';
     const b=await L.launch({geo,name:'g311-'+geo,store:STORE});await b.open();
     if(geo===GEOS[0])L.note('bundle on the page: '+(await b.stamp()));
-    await b.tile('Review');await b.settle(1500);
+    await b.tile('Review');await b.settle(1500);await require('../drive/review').openAdd(b);   /* RV41 (#557): the account chips are folded into Add games with games stored */
     const RD=()=>b.page.evaluate(()=>{const R=e=>{const q=e.getBoundingClientRect();return {x:q.left,y:q.top,w:q.width,h:q.height};};
       const vis=e=>{const q=e.getBoundingClientRect();return q.width>0&&q.height>0;};
       const dlg=[...document.querySelectorAll('[role="dialog"]')].find(e=>e.getAttribute('aria-label')==='Accounts'&&vis(e))||null;

@@ -42,7 +42,7 @@
 // CONTROLS: gates/pairs/jobs/line-card-sentence-cut-with-no-more-tap-2026-12-15.json.
 // CONTROL-RECORD: fb637785 2026-12-20 total=37 red=16 scope=trial:dff6b35b10df how=#557 RV39 B4, the pairs break 384-bubble-over-the-board (the bubble 40 into the board): TC-R557lb3, lb4, lb5 and lb6 red at kunal761, 390, app and se; the real tree (trial 7e7b355f1b17) 37/0
 // CONTROL-RECORD: fb637785 2026-12-20 total=37 red=5 scope=trial:b49553741431 how=#557 RV39 B4, the pairs break 384-bubble-text-does-not-scroll (the bubble's text overflow-y hidden): TC-R557lb6 red at all four geometries and TC-R557lb2 at se (the short sentence already scrolls there)
-// THE TREE BEFORE (827e4226's chess.jsx, trial ac9179355e24, no bubble): 5 PASS 4 FAIL - TC-R557lb1 red at all four and the rest skipped behind it (not a CONTROL-RECORD: the precondition stops the count). The third break,
+// THE TREE BEFORE (827e4226's chess.jsx, trial ac9179355e24, no bubble): 5 PASS 4 FAIL - TC-R557lb1 red at all four and the rest skipped behind it (not a control record - the precondition stops the count). The third break,
 // 384-bubble-does-not-grow, was not run to its end at fb637785 (stopped on the lead's load rule, 20 Dec 20:51Z); its record below is from the re-run at 82450726.
 // CONTROL-RECORD: 82450726 2026-12-20 total=37 red=2 scope=trial:149b081a03c3 how=#557 RV39 B4, the pairs break 384-bubble-does-not-grow (the bubble capped at 110 tall): TC-R557lb6 red at kunal761 and 390 (the long sentence's bubble does not reach the top); the real tree (trial aff79a44d642) 37/0, run-pairs CHECKED
 const L=require('../lib');const R=require('../drive/review');R.shareAnalysis();
