@@ -3304,7 +3304,8 @@ function reviewMore(a,ctx){const r=reviewText(a,ctx);return (r&&r.more)||'';}
 // shrinks the board until there is none. Do not tune this number to fix a specific phone - that is what the loop is
 // for, and a constant cannot know about a wrapped name, a two-line reason, a mate score or a larger system font.
 const FOOT_ICON_GLYPH='clamp(21px,5.4vw,26px)';  // #549 item (80), jobs/lesson-footer-icons-consistent: the ONE glyph size of every footer icon button (FootBtn below). It was the Review transport row's own size; the lesson footer's old clamp(20px,5.4vw,24px) folds into it.
-const BOARD_AT=226,REV_TALL_FLOOR=44;   /* #555 B2: every upright board's top at his phone's size (see boardAtSlotRef) */
+const BOARD_AT=226,REV_TALL_FLOOR=44;
+const EVAL_BAR_THIN=8,EVAL_BAR_THIN_GAP=6;   /* batch 18 LY23: the game against the computer's eval bar above the board - 8 + 6 = 14, 8 under the 17 + 5 it had, which is what his Home Screen app's board was over 226 (234) */   /* #555 B2: every upright board's top at his phone's size (see boardAtSlotRef) */
 const PZ_FOOT=31;   // #555 B2 q15: the Puzzles foot band spacer basis (see pz-above-board); with the bottom inset and the column foot it reads 70 at 375x761 (measured: 39 + PZ_FOOT)
 const LESSON_FOOT_GLYPH=FOOT_ICON_GLYPH;  // #394 (kunal-lesson-footer-icons-small): one glyph size for all five lesson-footer buttons. #347's shape, scaled to this row's 44px box rather than that one's 48px. Raised INSIDE the box, so no layout height moves.
 /* #549 item (80), jobs/lesson-footer-icons-consistent (Kunal 2026-09-14: lesson and demo footer icons "consistent with Review").
@@ -8365,7 +8366,10 @@ function AppMain(){
      fills the mistakes drill's Analysis room, which had no graph to draw and stood empty; and with the eval graph switched off Review
      CLOSES the room (the slot is off, so it holds 0 and the board's rows start under the top row). */
   const _engTop=revHead&&anaMode&&engOn&&!wide;
-  const _revSlotOff=revHead&&!_engTop&&!(evalGraph&&review&&review.analysis&&review.analysis.length>1);
+  /* batch 18 LY23 (his pick 'Yes, and Review too', layout picture 2, Sat 19 Dec 2026), which REPLACES q21 A's "closes the room": with the eval
+     graph off (or no graph to draw) Review KEEPS the room above the strip, empty, so its board holds 226 as with the graph on (it went up to 166
+     at kunal761, 218 on his phone). The slot is never off now; the name stays so the reader at the slot reads the same. */
+  const _revSlotOff=false;
   const _engLineEls=()=>(<>
             {engOn&&anaMode&&(<div data-ct="rev-engline-label" style={{fontSize:'clamp(12px,2.6vw,12.5px)' /* #553 q23 part 2a (his pick A, 12px minimum): was min 11.5 */,fontWeight:800,letterSpacing:.4,color:'rgba(255,255,255,.55)',lineHeight:1.2,marginBottom:-2}}>Engine's best line</div>)}
             {engOn&&(<div data-ct="rev-engline" data-wrap={anaMode?'1':undefined} onClick={()=>{if(engLine&&engLine.pv&&engLine.pv.length)setEngWhy(o=>!o);}} role={engLine&&engLine.pv&&engLine.pv.length?"button":undefined} tabIndex={engLine&&engLine.pv&&engLine.pv.length?0:undefined} onKeyDown={(e)=>{if((e.key==="Enter"||e.key===" ")&&engLine&&engLine.pv&&engLine.pv.length){e.preventDefault();setEngWhy(o=>!o);}}} aria-label={(anaMode?"Engine's best line":"Engine line")+" - tap for what each move is for"} style={{...(anaMode?{minHeight:20,whiteSpace:'normal',overflowX:'hidden',lineHeight:1.35}:{height:20,whiteSpace:'nowrap',overflowX:'auto'}),flexShrink:0,display:'flex',alignItems:'baseline',gap:7,fontSize:'clamp(13px,2.8vw,14.5px)',overflowY:'hidden',cursor:'pointer'}} className="scroll">
@@ -17969,7 +17973,7 @@ function AppMain(){
         {_showBars&&!landBars&&pBar(topColor,true)}
         {/* #340: eval bar ABOVE the board (Kunal), full width, so the board itself keeps every pixel of screen width. The number sits at the leading end, horizontal and readable. */}
         {_evalOn&&evalTop&&(()=>{const fr=Math.max(0.03,Math.min(0.97,0.5+evalNow/12));const wb=bottomColor==='w';const _wAhead=evalNow>=0;const _num=(inReview&&typeof evalTxt==='string')?povTxt(evalTxt,_revPov):null;return(
-          <div data-ct="eval-bar-h" style={{width:boardPx,height:17,marginBottom:5,borderRadius:5,overflow:'hidden',position:'relative',background:'#2b2932',boxShadow:'inset 0 0 0 1px rgba(0,0,0,.45)',flexShrink:0}}>
+          <div data-ct="eval-bar-h" data-thin={inReview?undefined:'1'} style={{width:boardPx,height:inReview?17:EVAL_BAR_THIN,marginBottom:inReview?5:EVAL_BAR_THIN_GAP /* batch 18 LY23 (jobs/every-board-starts-at-226-the-computer-game-gets-the-thin-eval-bar-and-review-holds-226-without-its-graph-2026-12-20, his pick 'Yes, and Review too' on layout picture 2): against the computer the bar is the thin one, 8 tall and 6 over the board (17 and 5 before), so in his Home Screen app the board's top comes up from 234 to 226; Review keeps 17, its number is drawn inside it */,borderRadius:5,overflow:'hidden',position:'relative',background:'#2b2932',boxShadow:'inset 0 0 0 1px rgba(0,0,0,.45)',flexShrink:0}}>
             <div style={{position:'absolute',top:0,bottom:0,[wb?'left':'right']:0,width:(fr*100)+'%',background:'linear-gradient(90deg,#f6f4ee,#dcd9cf)',transition:'width .35s ease'}}/>
             <div style={{position:'absolute',top:0,bottom:0,left:'50%',width:1,background:'rgba(0,0,0,.35)'}}/>
             {_num&&<div data-ct="eval-bar-num" style={{position:'absolute',top:0,bottom:0,[(_wAhead===wb)?'left':'right']:7,display:'flex',alignItems:'center',fontSize:13,fontWeight:800,fontFamily:'ui-monospace,Menlo,monospace',letterSpacing:'.2px',color:_wAhead?'#141414':'#f2f2f2',textShadow:_wAhead?'none':'0 1px 1px rgba(0,0,0,.5)',zIndex:2,pointerEvents:'none'}}>{_num}</div>}

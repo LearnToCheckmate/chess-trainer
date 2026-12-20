@@ -24,6 +24,10 @@
 //   q21 [his q21 answer A, build__1796689671409-q21-answer]: (a) Review with the eval graph switched off (ct_graphsize none) CLOSES the room
 //      above the player bar - the room holds 0, the move strip starts at the top row's foot plus its own 6 gap (6.5 at most), and the board is the full width; (b) the
 //      drill's Analysis room is not empty: the engine's line fills it (the q19 line at drill-analysis is that check)
+//      RE-KEYED [batch 18 LY23, jobs/every-board-starts-at-226-the-computer-game-gets-the-thin-eval-bar-and-review-holds-226-without-its-graph-2026-12-20]:
+//      his pick 'Yes, and Review too' on layout picture 2 (Sat 19 Dec) REPLACES (a): with the graph off Review KEEPS the room, empty, and the
+//      board holds 226. TC-R555q21a now asserts the room is open (59.5 or more) with no graph in it, the strip under it, and the board at 226 and
+//      the full width (it asserted the room closed and the strip 6 under the top row until this build; THE TREE BEFORE reads the board at 166).
 // CT_G990_ONLY=<screen,...> and CT_G990_GEOS narrow a probe run (q19/q21 run with ONLY empty or naming 'q19' / 'q21').
 // CONTROL-RECORD: 8e14768c 2026-12-09 total=141 red=34 scope=trial:425964f38c18 how=(run at 15d06f09) #555 B2, THE TREE BEFORE (a33b4ddf's chess.jsx, the lead's head before this job): c red on all ten screens at 375x761 and 390x844 but the lesson (tops 118, 118, 140.5, 120.5, 295, 144, 118, 52, 52 against the lesson's 226.4), f red on Review, both Analyses, Play, Pass & Play, Tactics and Strategy at both, e red at both; the 320x568 lines stay green there (the old tops are all above 226 and the foot rows on screen); the same gate on 3c77508f368e (f94a1df1's tree) 141/0
 // CONTROL-RECORD: 9cc09842 2026-12-10 total=33 red=10 scope=trial:74d7542c0bff how=#555 B2 q19 B and q21 A, THE TREE BEFORE (c18094cd's chess.jsx), CT_G990_ONLY=q19,q21 at kunal761 and 390x844 - TC-R555q19 (the engine's line under the board, nothing in the room above) red at both analysis screens and both phones, and TC-R555q21a (the room still 59.5/60 with the graph off) red at both; 22d28add's tree (trial 7fd83a177582) 33/0
@@ -48,7 +52,8 @@ const GEOS=(process.env.CT_G990_GEOS||'kunal761,app,390,se').split(',');
 const APP_OPEN={'review':'Review\'s rows (323 with the header row) and a 375 board do not fit the 730 the insets leave, so revFit drops the header and the board sits under the top bar - an open choice (LY19 report)',
   'review-analysis':'as Review',
   'drill-analysis':'as Review',
-  'play':'the moves box stops at its floor (PLAY_ROWS_MOVES-10 = 55) 8 short of 226 with the eval bar above the board - an open choice (LY19 report)'};
+  /* batch 18 LY23: 'play' (234 here, the moves box at its floor with the 17-tall eval bar) left this list - the computer game's bar is 8 tall
+     now and its board's top is 226 in the app; asserted below and in gate 383 */};
 const LAUNCH=(geo,name)=>geo==='app'?L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name,store:Object.assign({},L.HOME_SCREEN_APP.store,{ct_pool:'3'})}))):L.launch({geo,name,store:{ct_pool:'3'}});
 const ONLY=(process.env.CT_G990_ONLY||'').split(',').filter(Boolean);
 const TARGET=226;
@@ -128,7 +133,7 @@ L.run(async()=>{
     const ok=!err&&!!m&&!!m.board&&!!m.head&&!!m.strip;
     L.say(ok&&!m.graph,T+'TC-R555q21a PRECONDITION Review was reached with its top row, its move strip and its board, and no eval graph is drawn'+(err?' ('+err+')':''),m&&{board:m.board,head:m.head,strip:m.strip,graph:m.graph});
     if(ok){const bd=m.board,gap=Math.round((m.strip.t-m.head.b)*10)/10;
-      L.say((!m.slot||m.slot.h<=0.5)&&gap>=-0.5&&gap<=6.5,T+'TC-R555q21a the room above the player bar is closed: it holds '+(m.slot?m.slot.h:0)+' and the move strip starts '+gap+' under the top row (its own 6 gap at most)',{slot:m.slot,head:m.head,strip:m.strip});
-      L.say(Math.abs(bd.w-m.vw)<=0.5&&Math.abs(bd.x)<=0.5,T+'TC-R555q21a the board is the full width: '+bd.w+' at '+bd.t,bd);}
+      L.say(!!m.slot&&m.slot.h>=59&&m.strip.t>=m.slot.b-0.5,T+'TC-R555q21a (LY23) the room above the strip stays open with the graph off: it holds '+(m.slot?m.slot.h:0)+' (59 or more, empty) and the move strip starts at '+m.strip.t+' under it (the top row ends at '+m.head.b+', '+gap+' over the strip)',{slot:m.slot,head:m.head,strip:m.strip});
+      L.say(Math.abs(bd.w-m.vw)<=0.5&&Math.abs(bd.x)<=0.5&&Math.abs(bd.t-TARGET)<=1,T+'TC-R555q21a (LY23) the board is the full width and holds 226: '+bd.w+' at '+bd.t,bd);}
     L.say(b.errs.length===0,T+'TC-R555q21a zero app errors',b.errs.slice(0,3));await b.browser.close();}
 });
