@@ -16,7 +16,7 @@
   {"name": "card-goes-by-itself", "patch": "breaks/388-card-goes-by-itself.diff",
    "why": "the card puts itself away after 3 s, so he can miss it: his 'Easy to miss otherwise'", "mustFailIn": ["kunal761", "small", "sideways", "laptop"]},
   {"name": "buttons-under-44", "patch": "breaks/388-buttons-under-44.diff",
-   "why": "Open the review is 36 tall, under the 44 point minimum the job names", "mustFailIn": ["kunal761", "small", "sideways", "laptop"]}
+   "why": "Open the review and Later are 36 tall, under the 44 point minimum the job names (both: with only Open at 36 the row stretched it back to Later's 44 and the gate rightly stayed green, measured on the first cut of this break)", "mustFailIn": ["kunal761", "small", "sideways", "laptop"]}
  ],
  "timeoutSec": 2400
 }
