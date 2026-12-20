@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index cf83c254..3919b8c4 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13637,7 +13637,7 @@ function AppMain(){
+    steps:[
+     {at:1500,id:'BRX-1',tap:'Play the brilliant move on the board yourself, then tap the screen',l:'Your brilliant moves: play the brilliant move yourself now'},
+     {at:14000,id:'BRX-2',l:'Solved: the Brilliant !! on its square, and one row with the circled Play in the middle'},
+-    {at:18000,id:'BRX-3',l:'The solved card names its Brilliant kind in one plain sentence, under the explanation (the kinds sheet shows none)',fn:()=>{/* QA48 B3, BR6 (his Desk 224 A): the sentence sits at the foot of the solved box and is only on screen once the box is opened or scrolled - and only until the circled Play is pressed, which is why this step sits before it */try{const m=document.querySelector('[data-ct="pz-msg-more"]');const k0=document.querySelector('[data-ct="pz-kind-line"]');if(m&&k0){const r=k0.getBoundingClientRect(),bx=k0.closest('[data-ct="pz-msg-text"]'),q=bx?bx.getBoundingClientRect():null;if(q&&(r.bottom>q.bottom+0.5||r.top<q.top-0.5))m.click();}setTimeout(()=>{const k=document.querySelector('[data-ct="pz-kind-line"]');if(k)k.scrollIntoView({block:'nearest'});},500);}catch(e){}}},
++    {at:30000,id:'BRX-3',l:'The solved card names its Brilliant kind in one plain sentence, under the explanation (the kinds sheet shows none)',fn:()=>{/* QA48 B3, BR6 (his Desk 224 A): the sentence sits at the foot of the solved box and is only on screen once the box is opened or scrolled - and only until the circled Play is pressed, which is why this step sits before it */try{const m=document.querySelector('[data-ct="pz-msg-more"]');const k0=document.querySelector('[data-ct="pz-kind-line"]');if(m&&k0){const r=k0.getBoundingClientRect(),bx=k0.closest('[data-ct="pz-msg-text"]'),q=bx?bx.getBoundingClientRect():null;if(q&&(r.bottom>q.bottom+0.5||r.top<q.top-0.5))m.click();}setTimeout(()=>{const k=document.querySelector('[data-ct="pz-kind-line"]');if(k)k.scrollIntoView({block:'nearest'});},500);}catch(e){}}},
+     {at:26000,id:'BRX-4',tap:'Tap the circled Play, watch the line, then tap the screen',l:'Tap the circled Play: the line plays out on the board'},
+     {at:38000,id:'BRX-5',tap:'Play on with a weak move yourself, then tap the screen',l:'Now play on with a weak move: it is named with why, marked ??, and the curled arrow takes you back'},
+     {at:54000,id:'BRX-6',l:'End of card'},

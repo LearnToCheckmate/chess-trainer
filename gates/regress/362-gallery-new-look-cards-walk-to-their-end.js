@@ -59,9 +59,10 @@ const CARDS_ALL=[
  {id:'BRX',steps:[
   {id:'BRX-1',w:/^(Your brilliant moves: play the brilliant move yourself now|\u261e Play the brilliant move on the board yourself, then tap the screen)$/ /* QA44: a tap step shows what to tap while it waits, then its words */,chk:q('[data-ct="drill-counter"]')},
   {id:'BRX-2',w:/^Solved: the Brilliant !! on its square/},
-  {id:'BRX-3',w:/^(Tap the circled Play: the line plays out on the board|\u261e Tap the circled Play, watch the line, then tap the screen)$/},
-  {id:'BRX-4',w:/^(Now play on with a weak move: it is named with why, marked \?\?|\u261e Play on with a weak move yourself, then tap the screen)/},
-  {id:'BRX-5',w:/^End of card$/,end:true},
+  {id:'BRX-3',w:/^The solved card names its Brilliant kind in one plain sentence/ /* QA48 B3, BR6: caption only here - this walk never solves the card; gate 393 reads the sentence on screen */},
+  {id:'BRX-4',w:/^(Tap the circled Play: the line plays out on the board|\u261e Tap the circled Play, watch the line, then tap the screen)$/},
+  {id:'BRX-5',w:/^(Now play on with a weak move: it is named with why, marked \?\?|\u261e Play on with a weak move yourself, then tap the screen)/},
+  {id:'BRX-6',w:/^End of card$/,end:true},
  ]},
  {id:'KEV',steps:[
   {id:'KEV-1',w:/^Your game against Kevitsch opens from your list and is analyzed$/,chk:txt('/Kevitsch/')}   /* QA35: read with the caption taken out - the caption itself says Kevitsch, so the old read passed on the Review list alone (the control on the shipped bundle showed it) */,

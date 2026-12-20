@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index cf83c254..c10bbadd 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13610,7 +13610,7 @@ function AppMain(){
+     {at:1500,id:'RVE-1',l:'The Opera Game is being analyzed (about 45 seconds)'},
+     {at:52000,id:'RVE-2',l:'Moves view, move 10: engine line off - the line row is empty',fn:()=>{setReviewView('moves');setEngOn(false);setPly(19);}},
+     {at:58000,id:'RVE-3',l:'Engine line on now: watch how long the line takes to arrive on your phone',fn:()=>{setEngOn(true);_rveWatch();}},   /* QA48 B3: the caption counts the seconds, then names the number */
+-    {at:72000,id:'RVE-4',l:'The line, once it has arrived',fn:()=>_rveShow()},
++    {at:72000,id:'RVE-4',l:'The line, once it has arrived'},
+     {at:78000,id:'RVE-5',l:'End of card',fn:()=>{_rveStop();setEngOn(false);}},
+    ], h:81000},
+   {id:"TLY",g:"up",looks:"L20",jobs:"RV28,RV19",c:"The Review list with tallied games: the first tallied row, and the marker on a reviewed game",l:"The Review list with tallied games: the first tallied row, and the marker on a reviewed game",
