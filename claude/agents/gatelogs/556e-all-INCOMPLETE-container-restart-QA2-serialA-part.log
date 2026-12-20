@@ -1,0 +1,933 @@
+gates.sh #556  bundle /home/user/chess-trainer/app.js  md5 c4c593d519d0  2026-12-18 21:49:29 UTC
+browsers at launch: 0 Chromium processes besides this suite's own
+ct environment: CT_RESUMABLE=1 CT_RUNID=build__1797281316505
+KNOWN-ABSENT GATE(S) - recorded as not on this tree, NOT a failure, reported every run on purpose:
+    76-no-control-under-the-fixed-tab-bar.js
+  A defect class with no gate on main is the thing that was previously invisible. Read the note column.
+gate anchor: origin/main, 0 vanished, 0 weakened
+floor anchor: origin/main, committed rows intact
+gate reqset: VERIFIED against the register (2414aedbbf38)
+gate manifest: 310 required, 310 present, 0 missing, 0 unlisted, 1 known-absent, 2 retired, 0 unjustified, 0 unreadable, 310 floor, 2414aedbbf38 reqset
+build-number series: NOT CHECKED - runId=build__1797281316505 escape=[(unset)] base=72b7a8baa647 merge-base=72b7a8baa647; rows read: base=564 head=564 worktree=564 merge-base=564; appended=0 (head-vs-base=0 worktree-vs-head=0); gap-fill=0 (yours=0 census=0 override=0 unaccounted=0); base-held=0; extends-the-series=0; deletions: merge-base-vs-head=0 head-vs-worktree=0; base-at-HEAD=yes (the base ref points at HEAD, so head-vs-base is 0 BY CONSTRUCTION and the 564 committed row(s) were NOT compared; the 0 uncommitted row(s) were APPENDED, of which 0 were JUDGED by this door, 0 are base-held and 0 EXTEND the series, NEITHER of which this door judges; a deletion could only be seen against the working tree) - the base ref refs/remotes/origin/main points at HEAD (72b7a8baa647), so there is no base to judge appended rows against - every committed row reads as already in the base and 'appended' would read 0 on a tree that may carry any number of them. This is what a throwaway 'git update-ref refs/remotes/origin/main HEAD' does, and it is why this door answers NOT CHECKED here rather than claiming a green it has not earned. Point the ref at the real base: git ls-remote origin refs/heads/main gives the sha, and in a shallow clone git fetch --deepen 200 origin first.
+gate order: NAME ORDER - no green full log in claude/agents/gatelogs carries gate-seconds lines (QA4 orders from the newest one that does)
+suite-resume: resumable run - every finished gate is journaled in /home/user/chess-trainer/gates/logs/556e-resume.tsv and marked in this log (bundle c4c593d519d0f200a9ab234a9bdb1098).
+--- unit-drill-why (unit layer, not a regress gate, not in the roster) ---
+PASS unit-drill-why whyBand(0) -> "level"
+PASS unit-drill-why whyBand(0.49) -> "level"
+PASS unit-drill-why whyBand(-0.49) -> "level"
+PASS unit-drill-why whyBand(0.5) -> "slightly better"
+PASS unit-drill-why whyBand(-0.5) -> "slightly worse"
+PASS unit-drill-why whyBand(1.49) -> "slightly better"
+PASS unit-drill-why whyBand(1.5) -> "clearly better"
+PASS unit-drill-why whyBand(-1.5) -> "clearly worse"
+PASS unit-drill-why whyBand(2.99) -> "clearly better"
+PASS unit-drill-why whyBand(3) -> "winning"
+PASS unit-drill-why whyBand(-3) -> "losing"
+PASS unit-drill-why whyBand(5.99) -> "winning"
+PASS unit-drill-why whyBand(6) -> "completely winning"
+PASS unit-drill-why whyBand(-6) -> "completely losing"
+PASS unit-drill-why whyBand(99) -> "completely winning"
+PASS unit-drill-why whyBand(-99) -> "completely losing"
+PASS unit-drill-why black, same band, white-frame positive -> "Qb4+ was stronger. cxb5 left you losing."
+PASS unit-drill-why white, same band -> "Qb4+ was stronger. cxb5 left you winning."
+PASS unit-drill-why white, crossing, BOTH bands named at the #548 budget of 72 -> "Rf3 was stronger. Qxh3 went from clearly better to level."
+PASS unit-drill-why black frame mirrors it -> "Rf3 was stronger. Qxh3 went from clearly better to level."
+PASS unit-drill-why the REASON and the band pair BOTH fit at 72 - the two-clause sentence Kunal agreed on 2026-09-20 -> "Rf3 was stronger. Qxh3 went from level to clearly better."
+PASS unit-drill-why fork clause with the band pair (both clauses survive at 72) -> "Nd5 forks two pieces. Qxc2 went from slightly better to level."
+PASS unit-drill-why mate clause -> "Rd8 forces mate. Kh8 left you completely winning."
+PASS unit-drill-why capture clause, black -> "Qxd7 wins material. Nxd7 left you completely losing."
+PASS unit-drill-why no engine units [0] -> false
+PASS unit-drill-why no engine units [1] -> false
+PASS unit-drill-why worst case <= WHY_DRILL_MAXW (72) -> true
+PASS unit-drill-why the comparison survives the budget (played move still named) -> true
+PASS unit-drill-why the worst case still names the better move AND a band -> true
+PASS unit-drill-why with short band words the REASON survives (A 4b: the old order spent this first) -> true
+PASS unit-drill-why no bestSan -> ""
+PASS unit-drill-why no playedSan -> ""
+PASS unit-drill-why null bestMove AND no evalAfter -> no sentence, never a fabricated band -> ""
+PASS unit-drill-why null bestMove with a real evalAfter still yields a sentence (White-frame +4 = Black losing) -> "Qb4+ was stronger. cxb5 left you losing."
+PASS unit-drill-why mate hint -> "There is a forcing line here, and it ends the game."
+PASS unit-drill-why fork hint -> "One move can hit two things at once."
+PASS unit-drill-why quiet hint does not say "forcing" -> "No tactic to spot here: look for the move that improves your worst piece."
+PASS unit-drill-why capture hint -> "There is material to be taken here."
+PASS unit-drill-why quiet hint contains no "forcing" -> false
+PASS unit-drill-why two different shapes give two different hints -> 2
+PASS unit-drill-why cap: five new captures over a full pool keep it at 150 -> 150
+PASS unit-drill-why cap: all five new captures are kept -> 5
+PASS unit-drill-why cap: the five dropped are practised ones (ten practised before, five after) -> 5
+PASS unit-drill-why cap: no UNPRACTISED entry is dropped while a practised one remains -> true
+PASS unit-drill-why cap: the oldest unpractised entry (the tail) survives when practised ones can go instead - the old .slice(0,150) dropped it -> true
+PASS unit-drill-why cap: twenty new over a full pool keep it at 150 -> 150
+PASS unit-drill-why cap: all ten practised entries go first -> 0
+PASS unit-drill-why cap: then the ten OLDEST unpractised go (130 of the 140 left) -> 130
+PASS unit-drill-why cap: the ones dropped after the practised are the tail - F140 to F149 - and F139 stays -> true
+PASS unit-drill-why cap: a pool under the cap is returned unchanged -> 10
+PASS unit-drill-why explainLine and evalWords load from the real chess.jsx -> true
+PASS unit-drill-why golden: the line is numbered from the FEN -> "22.Be3 Bd3 23.Nde2 f1=Q+"
+PASS unit-drill-why golden 22.Be3: attacks the f2 pawn (reference: "attacks the f2 pawn") -> "hits the pawn on f2"
+PASS unit-drill-why golden 22...Bd3: aims at f1 (reference: "aims through e2 at f1") -> "aims at f1, where the f-pawn queens"
+PASS unit-drill-why golden 23.Nde2: blocks that diagonal (reference: "blocks that diagonal") -> "blocks the bishop on d3"
+PASS unit-drill-why golden 23...f1=Q+: queens with check (reference: "queens anyway, with check") -> "queens, with check"
+PASS unit-drill-why an app-written FEN (move 1) is numbered from the CALLER's move number -> "22.Be3 Bd3 23.Nde2 f1=Q+"
+PASS unit-drill-why bestLineTail numbers from the caller too -> "22…Bd3 23.Nde2 f1=Q+"
+PASS unit-drill-why bestLineTail refuses a line that does not start with the card's own better move -> ""
+PASS unit-drill-why the Opera ply-24 line is read from 13.Rxd7 -> "13.Rxd7"
+PASS unit-drill-why 13.Rxd7 says what it TAKES (it read "chases the queen off e7") -> "takes the knight on d7"
+PASS unit-drill-why no move in that line is said to chase a piece -> false
+PASS unit-drill-why evalWords row 1 (-0.78) -> "Black is better by about three quarters of a pawn"
+PASS unit-drill-why evalWords row 2 (-1.33) -> "Black is better by about a pawn and a quarter"
+PASS unit-drill-why evalWords near zero -> "About level"
+PASS unit-drill-why evalWords on a mate score -> "White has a forced mate"
+PASS unit-drill-why the corpus explained at least 100 moves, so the cap below is a measurement and not a sample of one -> true
+PASS unit-drill-why NOT GENERIC: no phrase family explains more than 25% of the moves (wins 15%) -> true
+PASS unit-drill-why the corpus has at least 50 'wins' phrases, so the property below is read over a population (143) -> true
+PASS unit-drill-why NO 'WINS' ON A TRADE: no capture the line's next move takes back like for like reads 'wins the X' -> 0
+PASS unit-drill-why Qxf6 exf6+ is a queen trade, not 'wins the queen' twice (1…Qxf6 [trades the queens] 2.exf6+ [takes back on f6, so the queens are traded, with check] Kxf6 [wins the pawn]) -> true
+PASS unit-drill-why Nxd4 exd4 is a knight trade, not 'wins the knight' twice (1.Nxd4 [trades the knights] exd4 [takes back on d4, so the knights are traded] 2.Bxd4 [wins the pawn]) -> true
+    unit-drill-why: green (72 ok -> 72 PASS lines)
+--- unit-held-guard (unit layer, not a regress gate, not in the roster) ---
+PASS unit-held-guard U0 held-guard: the #441 fixture decompresses to md5 f642ea094641 (read f642ea094641)
+PASS unit-held-guard U1 held-guard: verify-log.sh REFUSES the held #441 log (exit 1, names the held row: yes)
+PASS unit-held-guard U2 held-guard: with --ignore-held the same log is ACCEPTED (exit 0), so U1's refusal is the hold alone
+PASS unit-held-guard U3 held-guard: verify-log.sh ACCEPTS the clean 449-all.log (exit 0)
+PASS unit-held-guard U4 held-guard: gates/held-selftest.sh exits 0 (exit 0; 169 PASS  0 FAIL  (169 assertions over 22 inputs to `add`))
+    unit-held-guard: green (5 ok -> 5 PASS lines)
+--- token-use (unit layer, not a regress gate, not in the roster) ---
+PASS token-use dup: two model rows (the attachment line with no model is ignored)
+PASS token-use dup: msg_A on three lines is one call (got 1)
+PASS token-use dup: model-one five numbers are 10/100/1000/20 (largest output wins)
+PASS token-use dup: model-one weighted is exactly 335 (got 335)
+PASS token-use dup: model-two is one call, weighted exactly 36
+PASS token-use dup: from is the first line of the call, to is the last call
+PASS token-use dup: the attachment line huge usage is not counted
+PASS token-use empty: exit 0, no crash
+PASS token-use empty: every number is zero
+PASS token-use empty: no model and no times invented
+PASS token-use window: whole file is 2 calls, weighted exactly 371 (got 2/371)
+PASS token-use window: [10:03, 10:10] holds only msg_B
+PASS token-use window: a window with no calls is zero
+PASS token-use window: the block has exactly the six fields
+PASS token-use map: job-x lists three {part, model} rows (p1 x two models, p2)
+PASS token-use map: model-one summary is 335+24=359 weighted, 60 min estimate, 359 per hour
+PASS token-use map: wall minutes is first call to last call (about 29.98)
+PASS token-use map: the lead block counts the lead transcript
+PASS token-use map: a markdown table follows the JSON
+    token-use: green (19 ok -> 19 PASS lines)
+--- fastgate-drive (unit layer, not a regress gate, not in the roster) ---
+PASS fastgate-drive H1 [TC-SUITE-057]  (exit 0, FAST GATE GREEN)
+PASS fastgate-drive H2 [TC-SUITE-058]  (exit 0, FAST GATE GREEN)
+PASS fastgate-drive H3 [TC-SUITE-059]  (exit 2, LOWER than the base)
+PASS fastgate-drive H4 [TC-SUITE-060]  (exit 2, later than the wall clock)
+PASS fastgate-drive H5 [TC-SUITE-061]  (exit 2, EARLIER than the base stamp date)
+PASS fastgate-drive H6 [TC-SUITE-062]  (exit 2, no `built` row)
+PASS fastgate-drive H7 [TC-SUITE-063]  (exit 2, whose bundle field is)
+PASS fastgate-drive H8 [TC-SUITE-064]  (exit 1, an honest mint would have made it)
+PASS fastgate-drive H8b [TC-SUITE-065]  (exit 2, buildnum.sh next refuses on the planted tree - the wedge the refusal prevents)
+PASS fastgate-drive H9 [TC-SUITE-066]  (exit 2, NOT-STAMP-ONLY)
+PASS fastgate-drive H14 [TC-SUITE-071]  (exit 2, later than the wall clock)
+PASS fastgate-drive H15 [TC-SUITE-072]  (exit 1, an honest mint would have made it)
+PASS fastgate-drive H16 [TC-SUITE-073]  (exit 1, an honest mint would have made it)
+PASS fastgate-drive H17 [TC-SUITE-074]  (exit 1, with BUILDNUM_MAX_DELTA=1000, OVERRIDDEN by BUILDNUM_MAX_DELTA=1000 in the environment)
+PASS fastgate-drive H18 [TC-SUITE-075]  (exit 2, fills a gap and turns a number)
+PASS fastgate-drive H19 [TC-SUITE-076]  (exit 1, NEW build numbers ABOVE the base top)
+PASS fastgate-drive H20 [TC-SUITE-077]  (exit 0, 3 new build number(s) above the base register)
+PASS fastgate-drive H21 [TC-SUITE-078]  (exit 0, with BUILDNUM_MAX_DELTA=20, margin 20 [OVERRIDDEN by BUILDNUM_MAX_DELTA=20)
+PASS fastgate-drive H22 [TC-SUITE-079]  (exit 1, more than six digits)
+PASS fastgate-drive H23 [TC-SUITE-080]  (exit 0, 1 of them count toward the ceiling of three)
+PASS fastgate-drive H24 [TC-SUITE-081]  (exit 1, an honest mint would have made it)
+PASS fastgate-drive H25 [TC-SUITE-082]  (exit 1, are NOT vouched for by a row in gates/held-trees.tsv)
+PASS fastgate-drive H26 [TC-SUITE-083]  (exit 1, are NOT vouched for by a row in gates/held-trees.tsv)
+PASS fastgate-drive H27 [TC-SUITE-084]  (exit 1, are NOT vouched for by a row in gates/held-trees.tsv)
+PASS fastgate-drive H10 [TC-SUITE-085]  (exit 1, this tier READS a verdict out of these files, naming gates/regress/49-home.js; refused by route: assume-unchanged clean-filter)
+PASS fastgate-drive H11 [TC-SUITE-086]  (exit 1, this tier READS a verdict out of these files, naming gates/regress/10-gameover.js; refused by route: assume-unchanged)
+PASS fastgate-drive H28 [TC-SUITE-087]  (exit 1, the catch-all names claude/stories/TEST-CASES.md; refused by route: assume-unchanged skip-worktree clean-filter stale-stat)
+PASS fastgate-drive H30 [TC-SUITE-088]  (exit 1, THE PREMISE IS BROKEN, naming claude/process-log/lane-2.md; refused by route: assume-unchanged)
+PASS fastgate-drive H31 [TC-SUITE-089]  (exit 1, THE PREMISE IS BROKEN, naming claude/agents/zz-h31-fixture.js; refused by route: info-exclude)
+PASS fastgate-drive H32 [TC-SUITE-090]  (exit 1, this tier EXECUTES these files, naming gates/verify-log.sh; refused by route: assume-unchanged skip-worktree clean-filter)
+PASS fastgate-drive H29 [TC-SUITE-091]  (exit 1 at the series ceiling, and TMPDIR held nothing afterwards)
+PASS fastgate-drive H33 [TC-SUITE-092]  (exit 0, FAST GATE GREEN)
+PASS fastgate-drive H34 [TC-SUITE-093]  (exit 2, with BUILDNUM_MAX_DELTA=99999999999999999999, an environment fault, not a fault of the tree)
+PASS fastgate-drive H35 [TC-SUITE-094]  (exit 1, BYTE-IDENTICAL copy)
+PASS fastgate-drive H36 [TC-SUITE-095]  (exit 1, names bundle ffffffffffff)
+PASS fastgate-drive H37 [TC-SUITE-096]  (exit 0, FAST GATE GREEN)
+PASS fastgate-drive H38 [TC-SUITE-097]  (exit 1, later than the wall clock plus ten minutes)
+PASS fastgate-drive H39 [TC-SUITE-098]  (exit 1, is earlier than the stamp origin/main already serves)
+PASS fastgate-drive H40 [TC-SUITE-099]  (exit 1, names bundle ffffffffffff)
+PASS fastgate-drive H41 [TC-SUITE-100]  (exit 1, names bundle ffffffffffff)
+PASS fastgate-drive H42 [TC-SUITE-101]  (exit 1, names bundle sha-only)
+PASS fastgate-drive H43 [TC-SUITE-102]  (exit 1, names bundle ffffffffffff)
+PASS fastgate-drive H44 [TC-SUITE-103]  (exit 2, sits inside the base series)
+PASS fastgate-drive H45 [TC-SUITE-104]  (exit 0, FAST GATE GREEN)
+PASS fastgate-drive H46 [TC-SUITE-105]  (exit 1, names bundle 0bbc5c85b1df)
+PASS fastgate-drive H47 [TC-SUITE-106]  (exit 1, names bundle ffffffffffff)
+PASS fastgate-drive H48 [TC-SUITE-107]  (exit 1, names bundle d0d0e0000559)
+PASS fastgate-drive H13 [TC-SUITE-068]  (exit 2, refuses by name, recursed into no case and printed no ok)
+PASS fastgate-drive H49 [TC-SUITE-109]  (exit 2, the untracked-file scan names gates/zz-h49-steer.js and no records verdict was computed; refused by route: info-exclude)
+PASS fastgate-drive H50 [TC-SUITE-110]  (exit 2, the untracked-file scan names claude/agents/gatelogs/999999-all.log and control-audit.js never audited it; refused by route: info-exclude)
+PASS fastgate-drive H51 [TC-SUITE-111]  (exit 2, the untracked-DIRECTORY scan names gates/zz-h51-dead-citation.js and no records verdict was computed; refused by route: info-exclude)
+PASS fastgate-drive H52 [TC-SUITE-178]  (exit 1, FAST GATE REFUSED naming the gates/verify-log.sh tamper, with a plant that is first shown to route the honest tree to exit 2 on its own; refused by route: plant-steers tamper-alone tamper-plus-plant)
+PASS fastgate-drive H53 [TC-SUITE-185]  (exit 2, FULL SUITE REQUIRED naming gates/records-gate.sh, and the head's --entries arm never ran: no marker)
+PASS fastgate-drive H54 [TC-SUITE-186]  (exit 1 at the series ceiling with the 999 row and no marker; exit 2 FULL SUITE REQUIRED naming gates/buildnum.sh beside an honest mint, and the head's next arm never ran: no marker)
+PASS fastgate-drive H55 [TC-SUITE-212]  (base widthrise=2; head unchanged -> exit 1 RED, not grandfathered; head improved -> exit 0 green; head worsened -> exit 1 RED)
+PASS fastgate-drive H56 [TC-SUITE-227]  (exit 1 at a path containing a space, refusing the bogus base by name, with the provenance reading 'head 72b7a8baa647178f0ecb73676818d4aa8c812135')
+PASS fastgate-drive H57 [TC-SUITE-234]  (exit 2, the extensionless-shadow scan names BOTH plants, and node's own resolver confirms require('../lib') from gates/regress/ loads the plant)
+PASS fastgate-drive H58 [TC-SUITE-239]  (exit 1 naming the name MISSING on both sides; with the conjunct dropped MISSING = MISSING is credited as a match and the run falls through to exit 2)
+PASS fastgate-drive H59 [TC-SUITE-240]  (exit 2 reporting the empty pin set; with the branch disabled an empty pin is silent and the run goes on to exit 2)
+PASS fastgate-drive H60 [TC-SUITE-241]  (exit 2 naming the mode-120000 entry; with the mode test dropped the link is hashed as its target's bytes and the run answers exit 2 instead)
+PASS fastgate-drive H61 [TC-SUITE-242]  (exit 1 naming the stop and the unhashed remainder; with the branch disabled the stop is silent and the refusal counts 0 bad files at exit 2)
+PASS fastgate-drive H62 [TC-SUITE-246]  (exit 0 FAST GATE GREEN over a row written by `buildnum.sh clear`; on the pre-veto script this answered exit 1 'a row no tool in gates/ writes')
+PASS fastgate-drive H63 [TC-SUITE-272]  (exit 2, chess.jsx)
+PASS fastgate-drive H64 [TC-SUITE-273]  (exit 1, got SHORTER)
+PASS fastgate-drive H65 [TC-SUITE-274]  (exit 0, FAST GATE GREEN)
+PASS fastgate-drive H66 [TC-SUITE-275]  (exit 2, chess.jsx)
+PASS fastgate-drive H67 [TC-SUITE-276]  (exit 0, NOT SCANNED: no shell script's reads)
+PASS fastgate-drive H68 [TC-SUITE-306]  (exit 64, usage error, not a verdict code)
+PASS fastgate-drive H69 [TC-SUITE-386]  (exit 1, this tier EXECUTES these files naming gates/door-checks.sh, and the doctored copy never ran: no marker)
+PASS fastgate-drive H70 [TC-SUITE-388]  (exit 1, this tier EXECUTES these files naming gates/audit/control-floor.sh, and the doctored copy never ran: no marker)
+PASS fastgate-drive H71 [TC-SUITE-389]  (exit 1, records: RED, the door refused on control-floor: 374-gallery-one-sideways-card is on the floor and the audit does not read it covered)
+PASS fastgate-drive H72 [TC-SUITE-393]  (exit 1, this tier EXECUTES these files naming gates/audit/contract-asserts.sh, and the doctored copy never ran: no marker)
+PASS fastgate-drive H73 [TC-SUITE-394]  (exit 1, records: RED, the contract runner refused on CLAUDE.md#commit-trailer)
+PASS fastgate-drive H74 [TC-SUITE-399]  (exit 1 naming gate 81: a records commit that adds a log for an excused number makes its exception row stale)
+PASS fastgate-drive H75 [TC-SUITE-400]  (exit 0 FAST GATE GREEN with gate 81 run and green over the added file)
+PASS fastgate-drive H76 [TC-SUITE-401]  (exit 1 naming gate 219: a records commit that breaks a case row's published count is refused)
+PASS fastgate-drive H77 [TC-SUITE-402]  (exit 0 FAST GATE GREEN, and gate 219 was not run: the range touched neither path)
+PASS fastgate-drive H78 [TC-SUITE-403]  (exit 1, this tier EXECUTES these files naming gates/audit/control-zero.sh, and the doctored copy never ran: no marker)
+PASS fastgate-drive H79 [TC-SUITE-404]  (exit 1, records: RED, the door refused on control-zero: the base's unparsable=1 is a standing breach, not grandfathered)
+    fastgate-drive: green (79 ok -> 79 PASS lines, 1 skipped, of 80 declared, matching 80 case id(s) in the committed tc() table)
+tree unchanged before the browser gates: tracked bytes, untracked set, refs and .git config/hooks/info as at the start [#546]
+=== mountcheck ===
+PASS harness: L.launch with no geo is refused, not defaulted to 375x679  [L.launch: no geo given - name one ({geo:'kunal761'} is Kunal's phone, 375x761 with insets,]
+     bundle: app.js  md5 c4c593d519d0  stamp #556 - 2026-12-16 16:17 ET  (CT_APP)
+     toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json]
+     fontconfig: gates/fonts.conf  ->  sans-serif resolves to "DejaVu Sans"   [#485, demoted to provenance at #544 - the browser, not fc-match, is what the pins depend on]
+PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
+     text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+PASS kunal: build stamp in the DOM  [#556 - 2026-12-16 16:17 ET]
+PASS kunal: stamp is #556  [#556 - 2026-12-16 16:17 ET]
+PASS kunal: four home tiles render (1128ms to mount)  [["Discover","Puzzles","Review","Play"]]
+PASS kunal: zero app console errors on Home  [[]]
+PASS kunal: Discover opens with zero errors  [[]]
+     Discover metrics {"board":null,"over":{"bottom":679,"vh":679,"over":0,"scrollY":0,"docScroll":0},"vw":375,"vh":679,"errs":0}
+PASS kunal: Puzzles opens with zero errors  [[]]
+     Puzzles metrics {"board":null,"over":{"bottom":1784,"vh":679,"over":1105,"scrollY":0,"docScroll":0},"vw":375,"vh":679,"errs":0}
+PASS kunal: Review opens with zero errors  [[]]
+     Review metrics {"board":null,"over":{"bottom":679,"vh":679,"over":0,"scrollY":0,"docScroll":0},"vw":375,"vh":679,"errs":0}
+PASS kunal: Play opens with zero errors  [[]]
+     Play metrics {"board":{"w":344,"top":127,"left":24.5,"flip":false},"over":{"bottom":679,"vh":679,"over":0,"scrollY":0,"docScroll":0},"vw":375,"vh":679,"errs":0}
+PASS 390: build stamp in the DOM  [#556 - 2026-12-16 16:17 ET]
+PASS 390: stamp is #556  [#556 - 2026-12-16 16:17 ET]
+PASS 390: four home tiles render (1063ms to mount)  [["Discover","Puzzles","Review","Play"]]
+PASS 390: zero app console errors on Home  [[]]
+PASS 390: Discover opens with zero errors  [[]]
+     Discover metrics {"board":null,"over":{"bottom":844,"vh":844,"over":0,"scrollY":0,"docScroll":0},"vw":390,"vh":844,"errs":0}
+PASS 390: Puzzles opens with zero errors  [[]]
+     Puzzles metrics {"board":null,"over":{"bottom":1761,"vh":844,"over":917,"scrollY":0,"docScroll":0},"vw":390,"vh":844,"errs":0}
+PASS 390: Review opens with zero errors  [[]]
+     Review metrics {"board":null,"over":{"bottom":844,"vh":844,"over":0,"scrollY":0,"docScroll":0},"vw":390,"vh":844,"errs":0}
+PASS 390: Play opens with zero errors  [[]]
+     Play metrics {"board":{"w":384,"top":149,"left":3,"flip":false},"over":{"bottom":844,"vh":844,"over":0,"scrollY":0,"docScroll":0},"vw":390,"vh":844,"errs":0}
+     inputs observed (4 repository files read through fs or require): app.js gates/fonts.conf gates/lib.js gates/mountcheck.js
+COVERAGE MOUNTCHECK geos=kunal,390 configs=default
+MOUNTCHECK: 18 pass, 0 fail
+    mountcheck: green (18 PASS)
+    gate-seconds: mountcheck 20 of 900
+    resume-mark: gate 1/311 mountcheck | run 556e | bundle c4c593d519d0f200a9ab234a9bdb1098 | head 72b7a8baa647178f0ecb73676818d4aa8c812135 | tree ccdb1ac871f1d96ba211fecb73540bc2eb64ebe5 | state 5db1b36f6a5f7aae.d41d8cd98f00b204e9800998ecf8427e.97df614cfe9873be9e54557089172100 | body md5 3659ea3e5579f4a7e4740ff77cb44419
+=== 10-gameover ===
+     bundle: app.js  md5 c4c593d519d0  stamp #556 - 2026-12-16 16:17 ET  (CT_APP)
+     toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json]
+     fontconfig: gates/fonts.conf  ->  sans-serif resolves to "DejaVu Sans"   [#485, demoted to provenance at #544 - the browser, not fc-match, is what the pins depend on]
+PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
+     text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+PASS kunal: board present mid-game and after the mate  [{"mid":{"w":375,"top":191.5,"left":0,"flip":false},"end":{"w":375,"top":191.5,"left":0,"flip":true}}]
+PASS kunal: board width unchanged at game over (375 -> 375)
+PASS kunal: board top unchanged at game over (191.5 -> 191.5)
+PASS kunal: the board at game over is 375 wide, the measured size for this geometry - not merely the same as it was a moment ago  [{"measured":375,"want":375}]
+PASS kunal: the board at game over sits at top 191.5, the measured position for this geometry - not merely where it was a moment ago  [{"measured":191.5,"want":191.5}]
+PASS kunal: nothing scrolls at game over  [{"bottom":679,"vh":679,"over":0,"scrollY":0,"docScroll":0}]
+PASS kunal: the top row names the opponent ("vs Human"), the Pass & Play fold (BSA-P-36) this game is played in, not the dev card's 'demo' layout (⌂ 👤 vs Human · no clock ☰)  [{"chrome":"⌂ 👤 vs Human · no clock ☰"}]
+PASS kunal: row reads Review · Rematch, no Resign  [⌂ | ☰ | Back | Moves | Review | Rematch | More | Forward]
+PASS kunal: zero app errors  [[]]
+PASS 390: board present mid-game and after the mate  [{"mid":{"w":390,"top":226,"left":0,"flip":false},"end":{"w":390,"top":226,"left":0,"flip":true}}]
+PASS 390: board width unchanged at game over (390 -> 390)
+PASS 390: board top unchanged at game over (226 -> 226)
+PASS 390: the board at game over is 390 wide, the measured size for this geometry - not merely the same as it was a moment ago  [{"measured":390,"want":390}]
+PASS 390: the board at game over sits at top 226, the measured position for this geometry - not merely where it was a moment ago  [{"measured":226,"want":226}]
+PASS 390: nothing scrolls at game over  [{"bottom":844,"vh":844,"over":0,"scrollY":0,"docScroll":0}]
+PASS 390: row reads Review · Rematch, no Resign  [⌂ | ☰ | Back | Moves | Review | Rematch | More | Forward]
+PASS 390: zero app errors  [[]]
+     inputs observed (5 repository files read through fs or require): app.js gates/drive/play.js gates/fonts.conf gates/lib.js gates/regress/10-gameover.js
+COVERAGE GAMEOVER geos=kunal,390 configs=default
+GAMEOVER: 18 pass, 0 fail
+    10-gameover: green (18 PASS)
+    gate-seconds: 10-gameover 23 of 900
+    resume-mark: gate 2/311 10-gameover | run 556e | bundle c4c593d519d0f200a9ab234a9bdb1098 | head 72b7a8baa647178f0ecb73676818d4aa8c812135 | tree ccdb1ac871f1d96ba211fecb73540bc2eb64ebe5 | state 5db1b36f6a5f7aae.d41d8cd98f00b204e9800998ecf8427e.97df614cfe9873be9e54557089172100 | body md5 6d734ac626847589fe50cee9451e7a8f
+=== 100-online-review-rating ===
+     bundle: app.js  md5 c4c593d519d0  stamp #556 - 2026-12-16 16:17 ET  (CT_APP)
+     toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json]
+     fontconfig: gates/fonts.conf  ->  sans-serif resolves to "DejaVu Sans"   [#485, demoted to provenance at #544 - the browser, not fc-match, is what the pins depend on]
+PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
+     text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+PASS kunal761: TC-R57 DENOMINATOR the finished online game is on screen and its player bars print two different ratings (White 1512, Black 1437)  [{"w":"1512","b":"1437"}]
+PASS kunal761: TC-R57 "Review this game" opens the review summary of the online game  [{"rev":true}]
+PASS kunal761: TC-R57 the review summary shows the ratings the player bars showed for the same sides (summary White 1512, Black 1437)  [{"bars":{"w":"1512","b":"1437"},"sum":{"w":"1512","b":"1437"}}]
+PASS kunal761: TC-R57 zero app errors  [[]]
+PASS se: TC-R57 DENOMINATOR the finished online game is on screen and its player bars print two different ratings (White 1512, Black 1437)  [{"w":"1512","b":"1437"}]
+PASS se: TC-R57 "Review this game" opens the review summary of the online game  [{"rev":true}]
+PASS se: TC-R57 the review summary shows the ratings the player bars showed for the same sides (summary White 1512, Black 1437)  [{"bars":{"w":"1512","b":"1437"},"sum":{"w":"1512","b":"1437"}}]
+PASS se: TC-R57 zero app errors  [[]]
+     inputs observed (4 repository files read through fs or require): app.js gates/fonts.conf gates/lib.js gates/regress/100-online-review-rating.js
+COVERAGE 100-online-review-rating geos=kunal761,se configs=store=ct_pool
+100-online-review-rating: 9 pass, 0 fail
+    100-online-review-rating: green (9 PASS)
+    gate-seconds: 100-online-review-rating 11 of 900
+    resume-mark: gate 3/311 100-online-review-rating | run 556e | bundle c4c593d519d0f200a9ab234a9bdb1098 | head 72b7a8baa647178f0ecb73676818d4aa8c812135 | tree ccdb1ac871f1d96ba211fecb73540bc2eb64ebe5 | state 5db1b36f6a5f7aae.d41d8cd98f00b204e9800998ecf8427e.97df614cfe9873be9e54557089172100 | body md5 93c200a2f964c747cb6d308ca5ecd1a9
+=== 101-review-summary-you-left ===
+     bundle: app.js  md5 c4c593d519d0  stamp #556 - 2026-12-16 16:17 ET  (CT_APP)
+     toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json]
+     fontconfig: gates/fonts.conf  ->  sans-serif resolves to "DejaVu Sans"   [#485, demoted to provenance at #544 - the browser, not fc-match, is what the pins depend on]
+PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
+     text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+PASS TC-R185a DENOMINATOR the summary of the game played as White is reached with both accuracy cards  [{"w":103,"b":272,"ghT":["White","Black"],"skT":["White","Black"]}]
+PASS TC-R185a his (White) accuracy card is the LEFT one (x 103 against 272)  [{"w":103,"b":272,"ghT":["White","Black"],"skT":["White","Black"]}]
+PASS TC-R185a the count columns are headed White then Black (read: White, Black)  [["White","Black"]]
+PASS TC-R185a the Skills columns are headed White then Black (read: White, Black)  [["White","Black"]]
+PASS TC-R185b DENOMINATOR the summary of the game played as Black is reached with both accuracy cards  [{"w":272,"b":103,"ghT":["Black","White"],"skT":["Black","White"]}]
+PASS TC-R185b his (Black) accuracy card is the LEFT one (x 103 against 272)  [{"w":272,"b":103,"ghT":["Black","White"],"skT":["Black","White"]}]
+PASS TC-R185b the count columns are headed Black then White (read: Black, White)  [["Black","White"]]
+PASS TC-R185b the Skills columns are headed Black then White (read: Black, White)  [["Black","White"]]
+     inputs observed (5 repository files read through fs or require): app.js gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/101-review-summary-you-left.js
+COVERAGE 101-review-summary-you-left geos=kunal761 configs=store=ct_acctgames+ct_accts+ct_bril_reset_v1+ct_pool
+101-review-summary-you-left: 9 pass, 0 fail
+    101-review-summary-you-left: green (9 PASS)
+    gate-seconds: 101-review-summary-you-left 22 of 900
+    resume-mark: gate 4/311 101-review-summary-you-left | run 556e | bundle c4c593d519d0f200a9ab234a9bdb1098 | head 72b7a8baa647178f0ecb73676818d4aa8c812135 | tree ccdb1ac871f1d96ba211fecb73540bc2eb64ebe5 | state 5db1b36f6a5f7aae.d41d8cd98f00b204e9800998ecf8427e.97df614cfe9873be9e54557089172100 | body md5 7a7c1eb33ab1b721fdf7dd2ebf9507d4
+=== 102-engine-no-go-into-a-running-search ===
+     bundle: app.js  md5 c4c593d519d0  stamp #556 - 2026-12-16 16:17 ET  (CT_APP)
+     toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json]
+     fontconfig: gates/fonts.conf  ->  sans-serif resolves to "DejaVu Sans"   [#485, demoted to provenance at #544 - the browser, not fc-match, is what the pins depend on]
+PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
+     text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+PASS TC-R186 review DENOMINATOR the engines searched: 40 go, 40 bestmove over 5 worker(s)  [[{"id":0,"gos":1,"bms":1,"early":0},{"id":2,"gos":15,"bms":15,"early":0},{"id":3,"gos":12,"bms":12,"early":0},{"id":4,"gos":10,"bms":10,"early":0},{"id":5,"gos":2,"bms":2,"early":0}]]
+PASS TC-R186 review no worker was sent "go" while its last search was still running (0 early)  [[{"id":0,"gos":1,"bms":1,"early":0},{"id":2,"gos":15,"bms":15,"early":0},{"id":3,"gos":12,"bms":12,"early":0},{"id":4,"gos":10,"bms":10,"early":0},{"id":5,"gos":2,"bms":2,"early":0}]]
+PASS TC-R186 review and no engine trapped (no "unreachable"/RuntimeError page error)  [[]]
+     play: 16 Back/Forward clicks in 8 double steps
+PASS TC-R186 play DENOMINATOR the engines searched: 12 go, 12 bestmove over 1 worker(s)  [[{"id":0,"gos":12,"bms":12,"early":0}]]
+PASS TC-R186 play no worker was sent "go" while its last search was still running (0 early)  [[{"id":0,"gos":12,"bms":12,"early":0}]]
+PASS TC-R186 play and no engine trapped (no "unreachable"/RuntimeError page error)  [[]]
+     inputs observed (6 repository files read through fs or require): app.js gates/drive/play.js gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/102-engine-no-go-into-a-running-search.js
+COVERAGE 102-engine-no-go-into-a-running-search geos=kunal761 configs=store=ct_pool
+102-engine-no-go-into-a-running-search: 7 pass, 0 fail
+    102-engine-no-go-into-a-running-search: green (7 PASS)
+    gate-seconds: 102-engine-no-go-into-a-running-search 33 of 900
+    resume-mark: gate 5/311 102-engine-no-go-into-a-running-search | run 556e | bundle c4c593d519d0f200a9ab234a9bdb1098 | head 72b7a8baa647178f0ecb73676818d4aa8c812135 | tree ccdb1ac871f1d96ba211fecb73540bc2eb64ebe5 | state 5db1b36f6a5f7aae.d41d8cd98f00b204e9800998ecf8427e.97df614cfe9873be9e54557089172100 | body md5 fa66aee4f247125d987750a4c9e51a4d
+=== 103-online-flag-auto-end ===
+PASS TC-PL-070 the grace is 15 seconds (FLAG_GRACE_MS: 15000)  [{"m":"15000"}]
+     bundle: app.js  md5 c4c593d519d0  stamp #556 - 2026-12-16 16:17 ET  (CT_APP)
+     toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json]
+     fontconfig: gates/fonts.conf  ->  sans-serif resolves to "DejaVu Sans"   [#485, demoted to provenance at #544 - the browser, not fc-match, is what the pins depend on]
+PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
+     text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+PASS TC-PL-070a DENOMINATOR the stand-in game (1 min, White's flag fell 20s before opening) was joined on the loser's phone  [{"ok":true}]
+PASS TC-PL-070a the loss on time is recorded once by this phone: [{"result":"0-1","status":"over","endBy":"time"}]  [[{"result":"0-1","status":"over","endBy":"time"}]]
+PASS TC-PL-070b DENOMINATOR the stand-in game (1 min, White's flag fell 20s before opening) was joined on the winner's phone  [{"ok":true}]
+PASS TC-PL-070b the loss on time is recorded once by this phone: [{"result":"0-1","status":"over","endBy":"time"}]  [[{"result":"0-1","status":"over","endBy":"time"}]]
+PASS TC-PL-070c DENOMINATOR the stand-in game (1 min, White's flag fell 5s before opening) was joined on the winner, early's phone  [{"ok":true}]
+PASS TC-PL-070c nothing is written inside the 15s grace (read 4s after opening, 5s after the flag)  [[]]
+PASS TC-PL-070c the loss on time is recorded once by this phone: [{"result":"0-1","status":"over","endBy":"time"}]  [[{"result":"0-1","status":"over","endBy":"time"}]]
+     inputs observed (5 repository files read through fs or require): app.js chess.jsx gates/fonts.conf gates/lib.js gates/regress/103-online-flag-auto-end.js
+COVERAGE 103-online-flag-auto-end geos=kunal761 configs=default
+103-online-flag-auto-end: 9 pass, 0 fail
+    103-online-flag-auto-end: green (9 PASS)
+    gate-seconds: 103-online-flag-auto-end 31 of 900
+    resume-mark: gate 6/311 103-online-flag-auto-end | run 556e | bundle c4c593d519d0f200a9ab234a9bdb1098 | head 72b7a8baa647178f0ecb73676818d4aa8c812135 | tree ccdb1ac871f1d96ba211fecb73540bc2eb64ebe5 | state 5db1b36f6a5f7aae.d41d8cd98f00b204e9800998ecf8427e.97df614cfe9873be9e54557089172100 | body md5 4dddedbc9dfdf578c3bda6ea1ff18218
+=== 104-no-test-pro-for-players ===
+     bundle: app.js  md5 c4c593d519d0  stamp #556 - 2026-12-16 16:17 ET  (CT_APP)
+     toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json]
+     fontconfig: gates/fonts.conf  ->  sans-serif resolves to "DejaVu Sans"   [#485, demoted to provenance at #544 - the browser, not fc-match, is what the pins depend on]
+PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
+     text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+PASS TC-HM-058a DENOMINATOR the Account sheet opened from Home on a player's store and shows its Pro plans  [{"ok":true,"plans":true,"test":false}]
+PASS TC-HM-058a a player is NOT offered "Unlock Pro (test mode)" (Kunal, a1: hide it from players)  [{"ok":true,"plans":true,"test":false}]
+PASS TC-HM-058b (re-keyed at #550 SEC-01) even on a store holding ct_protest=1 and ct_pro=1 the sheet shows the paid plans and offers no test unlock - there is no browser switch for Pro  [{"ok":true,"plans":true,"test":false}]
+     inputs observed (4 repository files read through fs or require): app.js gates/fonts.conf gates/lib.js gates/regress/104-no-test-pro-for-players.js
+COVERAGE 104-no-test-pro-for-players geos=kunal761 configs=default,store=ct_pro+ct_protest
+104-no-test-pro-for-players: 4 pass, 0 fail
+    104-no-test-pro-for-players: green (4 PASS)
+    gate-seconds: 104-no-test-pro-for-players 6 of 900
+    resume-mark: gate 7/311 104-no-test-pro-for-players | run 556e | bundle c4c593d519d0f200a9ab234a9bdb1098 | head 72b7a8baa647178f0ecb73676818d4aa8c812135 | tree ccdb1ac871f1d96ba211fecb73540bc2eb64ebe5 | state 5db1b36f6a5f7aae.d41d8cd98f00b204e9800998ecf8427e.97df614cfe9873be9e54557089172100 | body md5 4493475095185f0a1ea3ea56cb5fdbc4
+=== 105-bank-toast-over-the-board ===
+     bundle: app.js  md5 c4c593d519d0  stamp #556 - 2026-12-16 16:17 ET  (CT_APP)
+     toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json]
+     fontconfig: gates/fonts.conf  ->  sans-serif resolves to "DejaVu Sans"   [#485, demoted to provenance at #544 - the browser, not fc-match, is what the pins depend on]
+PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
+     text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+PASS kunal761: TC-LS-060a DENOMINATOR the "Line learned" bank toast appeared after a flawless practice run  [{"seen":{"x":188,"y":414,"t":1797633689587,"txt":"✅ Line learned · flawless Italian Game · 1/4 lines","bx":187.5,"by":413.921875}}]
+PASS kunal761: TC-LS-060b the toast sits over the CENTRE of the board (188,414 against the board centre 188,414), not at the top of the screen  [{"seen":{"x":188,"y":414,"t":1797633689587,"txt":"✅ Line learned · flawless Italian Game · 1/4 lines","bx":187.5,"by":413.921875},"board":{"w":375,"top":226.4,"left":0,"flip":false}}]
+PASS kunal761: TC-LS-060c and it is gone 3.5s later without a tap (it closes by itself)  [{"still":false}]
+PASS kunal761: zero app errors  [[]]
+PASS se: TC-LS-060a DENOMINATOR the "Line learned" bank toast appeared after a flawless practice run  [{"seen":{"x":160,"y":304,"t":1797633710540,"txt":"✅ Line learned · flawless Italian Game · 1/4 lines","bx":160,"by":304.125}}]
+PASS se: TC-LS-060b the toast sits over the CENTRE of the board (160,304 against the board centre 160,304), not at the top of the screen  [{"seen":{"x":160,"y":304,"t":1797633710540,"txt":"✅ Line learned · flawless Italian Game · 1/4 lines","bx":160,"by":304.125},"board":{"w":320,"top":144.1,"left":0,"flip":false}}]
+PASS se: TC-LS-060c and it is gone 3.5s later without a tap (it closes by itself)  [{"still":false}]
+PASS se: zero app errors  [[]]
+PASS kunal761: TC-LS-060d DENOMINATOR with ct_celebrate_ms=0 the bank celebration appeared after a flawless practice run  [{"seen":{"x":188,"y":414,"t":1797633731496,"txt":"✅ Line learned · flawless Italian Game · 1/4 lines","bx":187.5,"by":413.921875}}]
+PASS kunal761: TC-LS-060d 4.5s after it appeared - past the shipped 2800ms - the celebration is STILL on screen, by its hook and by its words (["Line learned · flawless"])  [{"hook":true,"text":["Line learned · flawless"],"inHook":true,"bx":187.5,"by":413.921875,"complete":true,"scroll":0}]
+PASS kunal761: TC-LS-060d the board under the held celebration is where it was in the frame the celebration appeared (centre 188,414 against 188,414)  [{"seen":{"x":188,"y":414,"t":1797633731496,"txt":"✅ Line learned · flawless Italian Game · 1/4 lines","bx":187.5,"by":413.921875},"held":{"hook":true,"text":["Line learned · flawless"],"inHook":true,"bx":187.5,"by":413.921875,"complete":true,"scroll":0}}]
+PASS kunal761: TC-LS-060d under the celebration the lesson says the line is complete ("Complete!")  [{"complete":true}]
+PASS kunal761: TC-LS-060d nothing scrolls under the held celebration (0)  [0]
+PASS kunal761: TC-LS-060d a tap closes the held celebration and the board does not move  [{"gone":true,"bx":187.5,"by":413.921875}]
+PASS kunal761: TC-LS-060d zero app errors  [[]]
+PASS se: TC-LS-060d DENOMINATOR with ct_celebrate_ms=0 the bank celebration appeared after a flawless practice run  [{"seen":{"x":160,"y":304,"t":1797633753116,"txt":"✅ Line learned · flawless Italian Game · 1/4 lines","bx":160,"by":304.125}}]
+PASS se: TC-LS-060d 4.5s after it appeared - past the shipped 2800ms - the celebration is STILL on screen, by its hook and by its words (["Line learned · flawless"])  [{"hook":true,"text":["Line learned · flawless"],"inHook":true,"bx":160,"by":304.125,"complete":true,"scroll":0}]
+PASS se: TC-LS-060d the board under the held celebration is where it was in the frame the celebration appeared (centre 160,304 against 160,304)  [{"seen":{"x":160,"y":304,"t":1797633753116,"txt":"✅ Line learned · flawless Italian Game · 1/4 lines","bx":160,"by":304.125},"held":{"hook":true,"text":["Line learned · flawless"],"inHook":true,"bx":160,"by":304.125,"complete":true,"scroll":0}}]
+PASS se: TC-LS-060d under the celebration the lesson says the line is complete ("Complete!")  [{"complete":true}]
+PASS se: TC-LS-060d nothing scrolls under the held celebration (0)  [0]
+PASS se: TC-LS-060d a tap closes the held celebration and the board does not move  [{"gone":true,"bx":160,"by":304.125}]
+PASS se: TC-LS-060d zero app errors  [[]]
+     inputs observed (5 repository files read through fs or require): app.js gates/drive/lesson.js gates/fonts.conf gates/lib.js gates/regress/105-bank-toast-over-the-board.js
+COVERAGE 105-bank-toast-over-the-board geos=kunal761,se configs=default,store=ct_celebrate_ms
+105-bank-toast-over-the-board: 23 pass, 0 fail
+    105-bank-toast-over-the-board: green (23 PASS)
+    gate-seconds: 105-bank-toast-over-the-board 86 of 900
+    resume-mark: gate 8/311 105-bank-toast-over-the-board | run 556e | bundle c4c593d519d0f200a9ab234a9bdb1098 | head 72b7a8baa647178f0ecb73676818d4aa8c812135 | tree ccdb1ac871f1d96ba211fecb73540bc2eb64ebe5 | state 5db1b36f6a5f7aae.d41d8cd98f00b204e9800998ecf8427e.97df614cfe9873be9e54557089172100 | body md5 a3e24ae13e81565bfaf7068dac754c4b
+=== 106-games-list-four-counts ===
+     bundle: app.js  md5 c4c593d519d0  stamp #556 - 2026-12-16 16:17 ET  (CT_APP)
+     toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json]
+     fontconfig: gates/fonts.conf  ->  sans-serif resolves to "DejaVu Sans"   [#485, demoted to provenance at #544 - the browser, not fc-match, is what the pins depend on]
+PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
+     text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+PASS TC-R187d DENOMINATOR the background estimate stored a SPLIT tally for the listed game (src est, best 5, grt 0)  [{"est":{"bril":1,"great":5,"inacc":1,"mist":1,"blun":1,"obril":1,"best":5,"grt":0,"src":"est","gv":15}}]
+PASS TC-R187d and the row prints the estimate's own Best, Great and Blunder ("!! 1 ★ 5 ! 0 ?? 1")  [{"est":{"bril":1,"great":5,"inacc":1,"mist":1,"blun":1,"obril":1,"best":5,"grt":0,"src":"est","gv":15},"estRow":{"best":"★ 5","great":"! 0","both":null,"blun":"?? 1","line":"!! 1 ★ 5 ! 0 ?? 1","tops":[479],"pill":"!! 1","pillInCol":true}}]
+PASS TC-R187a DENOMINATOR the Opera review summary is reached and his column is read: {"Brilliant":3,"Great":4,"Best":4,"Excellent":3,"Good":0,"Book":3,"Inaccuracy":0,"Miss":0,"Mistake":0,"Blunder":0}  [{"sum":{"Brilliant":3,"Great":4,"Best":4,"Excellent":3,"Good":0,"Book":3,"Inaccuracy":0,"Miss":0,"Mistake":0,"Blunder":0}}]
+PASS TC-R187a the stored tally is the summary's own: best 4/4, great 4/4, brilliant 3/3, blunder 0/0  [{"st":{"bril":3,"great":11,"inacc":0,"mist":0,"blun":0,"obril":0,"src":"review","engine":"sf","dp":0,"gv":15,"best":4,"grt":4},"sum":{"Brilliant":3,"Great":4,"Best":4,"Excellent":3,"Good":0,"Book":3,"Inaccuracy":0,"Miss":0,"Mistake":0,"Blunder":0}}]
+PASS TC-R187a and the row prints those numbers, the brilliant count in the box under the result box: {"best":"★ 4","great":"! 4","blun":"?? 0","pill":"!! 3"}  [{"r":{"best":"★ 4","great":"! 4","both":null,"blun":"?? 0","line":"!! 3 ★ 4 ! 4 ?? 0","tops":[479],"pill":"!! 3","pillInCol":true},"st":{"bril":3,"great":11,"inacc":0,"mist":0,"blun":0,"obril":0,"src":"review","engine":"sf","dp":0,"gv":15,"best":4,"grt":4}}]
+PASS TC-R187a zero app errors  [[]]
+PASS kunal761: TC-R187b DENOMINATOR both seeded rows are on the list (2 rows)  [{"rows":["opp2 vs alpha WON Blitz Sep 4 Quick ▾ !! 0 ★ - ! - ?? 2","opp1 vs alpha WON Blitz Sep 4 Quick ▾ !! 1 ★ 3 ! 2 ?? 1"]}]
+PASS kunal761: TC-R187b the split row reads ★ 3, ! 2, ?? 1 and no Mistake count ("!! 1 ★ 3 ! 2 ?? 1")  [{"a":{"best":"★ 3","great":"! 2","both":null,"blun":"?? 1","line":"!! 1 ★ 3 ! 2 ?? 1","tops":[611],"pill":"!! 1","pillInCol":true}}]
+PASS kunal761: TC-R187b its Brilliant count is the box under the result box, exactly as wide ("!! 1")  [{"a":{"best":"★ 3","great":"! 2","both":null,"blun":"?? 1","line":"!! 1 ★ 3 ! 2 ?? 1","tops":[611],"pill":"!! 1","pillInCol":true}}]
+PASS kunal761: TC-R187b the four counts are ONE row (box tops [611])  [{"a":{"best":"★ 3","great":"! 2","both":null,"blun":"?? 1","line":"!! 1 ★ 3 ! 2 ?? 1","tops":[611],"pill":"!! 1","pillInCol":true}}]
+PASS kunal761: TC-R187c a tally stored before the split shows a dash for Best and for Great, never a guessed split and never the two added together ("!! 0 ★ - ! - ?? 2")  [{"c":{"best":"★ -","great":"! -","both":null,"blun":"?? 2","line":"!! 0 ★ - ! - ?? 2","tops":[479],"pill":"!! 0","pillInCol":true}}]
+PASS kunal761: zero app errors  [[]]
+PASS se: TC-R187b DENOMINATOR both seeded rows are on the list (2 rows)  [{"rows":["opp2 vs alpha Sep 4 WON Blitz Quick ▾ !! 0 ★ - ! - ?? 2","opp1 vs alpha Sep 4 WON Blitz Quick ▾ !! 1 ★ 3 ! 2 ?? 1"]}]
+PASS se: TC-R187b the split row reads ★ 3, ! 2, ?? 1 and no Mistake count ("!! 1 ★ 3 ! 2 ?? 1")  [{"a":{"best":"★ 3","great":"! 2","both":null,"blun":"?? 1","line":"!! 1 ★ 3 ! 2 ?? 1","tops":[559],"pill":"!! 1","pillInCol":true}}]
+PASS se: TC-R187b its Brilliant count is the box under the result box, exactly as wide ("!! 1")  [{"a":{"best":"★ 3","great":"! 2","both":null,"blun":"?? 1","line":"!! 1 ★ 3 ! 2 ?? 1","tops":[559],"pill":"!! 1","pillInCol":true}}]
+PASS se: TC-R187b the four counts are ONE row (box tops [559])  [{"a":{"best":"★ 3","great":"! 2","both":null,"blun":"?? 1","line":"!! 1 ★ 3 ! 2 ?? 1","tops":[559],"pill":"!! 1","pillInCol":true}}]
+PASS se: TC-R187c a tally stored before the split shows a dash for Best and for Great, never a guessed split and never the two added together ("!! 0 ★ - ! - ?? 2")  [{"c":{"best":"★ -","great":"! -","both":null,"blun":"?? 2","line":"!! 0 ★ - ! - ?? 2","tops":[443],"pill":"!! 0","pillInCol":true}}]
+PASS se: zero app errors  [[]]
+PASS kunal761: TC-R187e DENOMINATOR all five fixture games are on the list, each found by its opponent (5 rows: DukeKarlCountIsouard99, Shortname, Abcdefghijklmnopqrstuvwxy, Kevitsch, Xopp)  [{"C":[{"opp":"DukeKarlCountIsouard99","acct":"kunal2023","sq":"w","sqW":12,"side":false,"date":"Sep 4","dateIn":true,"nm":false,"nmFirst":false,"sub":{"sw":133,"cw":133,"lines":1,"t":"DailySep 4"},"cnt":{"sw":0,"cw":0,"tops":1,"t":"!! 2 ★ 5 ! 4 ?? 1"},"word":false,"btn":true,"h":122},{"opp":"Shortname","acct":"kunal2023","sq":"b","sqW":12,"side":false,"date":"Jul 26","dateIn":true,"nm":false,"nmFirst":false,"sub":{"sw":133,"cw":133,"lines":1,"t":"BlitzJul 26"},"cnt":{"sw":0,"cw":0,"tops":1,"t":"!! 0 ★ 0 ! 0 ?? 0"},"word":false,"btn":true,"h":122},{"opp":"Abcdefghijklmnopqrstuvwxy","acct":"kunalschess","sq":"b","sqW":12,"side":false,"date":"Jun 6","dateIn":true,"nm":false,"nmFirst":false,"sub":{"sw":133,"cw":133,"lines":1,"t":"RapidJun 6"},"cnt":{"sw":0,"cw":0,"tops":1,"t":"!! 0 ★ 0 ! 0 ?? 0"},"word":false,"btn":true,"h":122},{"opp":"Kevitsch","acct":"peter-patzer","sq":"w","sqW":12,"side":false,"date":"Apr 7","dateIn":true,"nm":true,"nmFirst":true,"sub":{"sw":133,"cw":133,"lines":1,"t":"BulletApr 7"},"cnt":{"sw":0,"cw":0,"tops":1,"t":"!! 1 ★ 25 ! 12 ?? 10"},"word":false,"btn":true,"h":122},{"opp":"Xopp","acct":"peter-patzer","sq":"b","sqW":12,"side":false,"date":"Feb 16","dateIn":true,"nm":true,"nmFirst":true,"sub":{"sw":133,"cw":133,"lines":1,"t":"DailyFeb 16"},"cnt":{"sw":0,"cw":0,"tops":1,"t":"!! 0 ★ 0 ! 0 ?? 0"},"word":false,"btn":true,"h":122}]}]
+PASS kunal761: TC-R187e every card names the account that played it (DukeKarlCountIsouard99->kunal2023; Shortname->kunal2023; Abcdefghijklmnopqrstuvwxy->kunalschess; Kevitsch->peter-patzer; Xopp->peter-patzer)  [[["DukeKarlCountIsouard99","kunal2023"],["Shortname","kunal2023"],["Abcdefghijklmnopqrstuvwxy","kunalschess"],["Kevitsch","peter-patzer"],["Xopp","peter-patzer"]]]
+PASS kunal761: TC-R187f each card shows a colour square for the side its account played, in place of the words "as White"/"as Black" (DukeKarlCountIsouard99:w Shortname:b Abcdefghijklmnopqrstuvwxy:b Kevitsch:w Xopp:b)  [[["DukeKarlCountIsouard99","w",12,false],["Shortname","b",12,false],["Abcdefghijklmnopqrstuvwxy","b",12,false],["Kevitsch","w",12,false],["Xopp","b",12,false]]]
+PASS kunal761: TC-R187g the middle of row 2 (square, time control and, where there is room, the date) is ONE line and is NOT cut on any card (133/133 133/133 133/133 133/133 133/133)  [[{"sw":133,"cw":133,"lines":1,"t":"DailySep 4"},{"sw":133,"cw":133,"lines":1,"t":"BlitzJul 26"},{"sw":133,"cw":133,"lines":1,"t":"RapidJun 6"},{"sw":133,"cw":133,"lines":1,"t":"BulletApr 7"},{"sw":133,"cw":133,"lines":1,"t":"DailyFeb 16"}]]
+PASS kunal761: TC-R187g the four counts are ONE row and none is cut on any card, the largest tally included ("!! 2 ★ 5 ! 4 ?? 1" over by 0; "!! 0 ★ 0 ! 0 ?? 0" over by 0; "!! 0 ★ 0 ! 0 ?? 0" over by 0; "!! 1 ★ 25 ! 12 ?? 10" over by 0; "!! 0 ★ 0 ! 0 ?? 0" over by 0)  [[{"sw":0,"cw":0,"tops":1,"t":"!! 2 ★ 5 ! 4 ?? 1"},{"sw":0,"cw":0,"tops":1,"t":"!! 0 ★ 0 ! 0 ?? 0"},{"sw":0,"cw":0,"tops":1,"t":"!! 0 ★ 0 ! 0 ?? 0"},{"sw":0,"cw":0,"tops":1,"t":"!! 1 ★ 25 ! 12 ?? 10"},{"sw":0,"cw":0,"tops":1,"t":"!! 0 ★ 0 ! 0 ?? 0"}]]
+PASS kunal761: TC-R187h each card shows its own date, inside the card (DukeKarlCountIsouard99:Sep 4 Shortname:Jul 26 Abcdefghijklmnopqrstuvwxy:Jun 6 Kevitsch:Apr 7 Xopp:Feb 16)  [{"dates":["Sep 4","Jul 26","Jun 6","Apr 7","Feb 16"],"C":[["DukeKarlCountIsouard99","Sep 4",true],["Shortname","Jul 26",true],["Abcdefghijklmnopqrstuvwxy","Jun 6",true],["Kevitsch","Apr 7",true],["Xopp","Feb 16",true]]}]
+PASS kunal761: TC-R187i exactly the two peter-patzer cards (the account marked not his) say "not mine", right after the account name and inside the card, tallied or not (Kevitsch, Xopp)  [[["DukeKarlCountIsouard99",false,false],["Shortname",false,false],["Abcdefghijklmnopqrstuvwxy",false,false],["Kevitsch",true,true],["Xopp",true,true]]]
+PASS kunal761: TC-R187j no card spends its width on the word "Review": the whole card is the button  [[["DukeKarlCountIsouard99",false,true],["Shortname",false,true],["Abcdefghijklmnopqrstuvwxy",false,true],["Kevitsch",false,true],["Xopp",false,true]]]
+PASS kunal761: TC-R187k no card is taller than the three row card (122px) and every card is one height (122)  [{"hs":[122,122,122,122,122]}]
+PASS kunal761: TC-R187e zero app errors  [[]]
+PASS se: TC-R187e DENOMINATOR all five fixture games are on the list, each found by its opponent (5 rows: DukeKarlCountIsouard99, Shortname, Abcdefghijklmnopqrstuvwxy, Kevitsch, Xopp)  [{"C":[{"opp":"DukeKarlCountIsouard99","acct":"kunal2023","sq":"w","sqW":12,"side":false,"date":"Sep 4","dateIn":true,"nm":false,"nmFirst":false,"sub":{"sw":104,"cw":104,"lines":1,"t":"Daily"},"cnt":{"sw":0,"cw":0,"tops":1,"t":"!! 2 ★ 5 ! 4 ?? 1"},"word":false,"btn":true,"h":106},{"opp":"Shortname","acct":"kunal2023","sq":"b","sqW":12,"side":false,"date":"Jul 26","dateIn":true,"nm":false,"nmFirst":false,"sub":{"sw":104,"cw":104,"lines":1,"t":"Blitz"},"cnt":{"sw":0,"cw":0,"tops":1,"t":"!! 0 ★ 0 ! 0 ?? 0"},"word":false,"btn":true,"h":106},{"opp":"Abcdefghijklmnopqrstuvwxy","acct":"kunalschess","sq":"b","sqW":12,"side":false,"date":"Jun 6","dateIn":true,"nm":false,"nmFirst":false,"sub":{"sw":104,"cw":104,"lines":1,"t":"Rapid"},"cnt":{"sw":0,"cw":0,"tops":1,"t":"!! 0 ★ 0 ! 0 ?? 0"},"word":false,"btn":true,"h":106},{"opp":"Kevitsch","acct":"peter-patzer","sq":"w","sqW":12,"side":false,"date":"Apr 7","dateIn":true,"nm":true,"nmFirst":true,"sub":{"sw":104,"cw":104,"lines":1,"t":"Bullet"},"cnt":{"sw":0,"cw":0,"tops":1,"t":"!! 1 ★ 25 ! 12 ?? 10"},"word":false,"btn":true,"h":106},{"opp":"Xopp","acct":"peter-patzer","sq":"b","sqW":12,"side":false,"date":"Feb 16","dateIn":true,"nm":true,"nmFirst":true,"sub":{"sw":104,"cw":104,"lines":1,"t":"Daily"},"cnt":{"sw":0,"cw":0,"tops":1,"t":"!! 0 ★ 0 ! 0 ?? 0"},"word":false,"btn":true,"h":106}]}]
+PASS se: TC-R187e every card names the account that played it (DukeKarlCountIsouard99->kunal2023; Shortname->kunal2023; Abcdefghijklmnopqrstuvwxy->kunalschess; Kevitsch->peter-patzer; Xopp->peter-patzer)  [[["DukeKarlCountIsouard99","kunal2023"],["Shortname","kunal2023"],["Abcdefghijklmnopqrstuvwxy","kunalschess"],["Kevitsch","peter-patzer"],["Xopp","peter-patzer"]]]
+PASS se: TC-R187f each card shows a colour square for the side its account played, in place of the words "as White"/"as Black" (DukeKarlCountIsouard99:w Shortname:b Abcdefghijklmnopqrstuvwxy:b Kevitsch:w Xopp:b)  [[["DukeKarlCountIsouard99","w",12,false],["Shortname","b",12,false],["Abcdefghijklmnopqrstuvwxy","b",12,false],["Kevitsch","w",12,false],["Xopp","b",12,false]]]
+PASS se: TC-R187g the middle of row 2 (square, time control and, where there is room, the date) is ONE line and is NOT cut on any card (104/104 104/104 104/104 104/104 104/104)  [[{"sw":104,"cw":104,"lines":1,"t":"Daily"},{"sw":104,"cw":104,"lines":1,"t":"Blitz"},{"sw":104,"cw":104,"lines":1,"t":"Rapid"},{"sw":104,"cw":104,"lines":1,"t":"Bullet"},{"sw":104,"cw":104,"lines":1,"t":"Daily"}]]
+PASS se: TC-R187g the four counts are ONE row and none is cut on any card, the largest tally included ("!! 2 ★ 5 ! 4 ?? 1" over by 0; "!! 0 ★ 0 ! 0 ?? 0" over by 0; "!! 0 ★ 0 ! 0 ?? 0" over by 0; "!! 1 ★ 25 ! 12 ?? 10" over by 0; "!! 0 ★ 0 ! 0 ?? 0" over by 0)  [[{"sw":0,"cw":0,"tops":1,"t":"!! 2 ★ 5 ! 4 ?? 1"},{"sw":0,"cw":0,"tops":1,"t":"!! 0 ★ 0 ! 0 ?? 0"},{"sw":0,"cw":0,"tops":1,"t":"!! 0 ★ 0 ! 0 ?? 0"},{"sw":0,"cw":0,"tops":1,"t":"!! 1 ★ 25 ! 12 ?? 10"},{"sw":0,"cw":0,"tops":1,"t":"!! 0 ★ 0 ! 0 ?? 0"}]]
+PASS se: TC-R187h each card shows its own date, inside the card (DukeKarlCountIsouard99:Sep 4 Shortname:Jul 26 Abcdefghijklmnopqrstuvwxy:Jun 6 Kevitsch:Apr 7 Xopp:Feb 16)  [{"dates":["Sep 4","Jul 26","Jun 6","Apr 7","Feb 16"],"C":[["DukeKarlCountIsouard99","Sep 4",true],["Shortname","Jul 26",true],["Abcdefghijklmnopqrstuvwxy","Jun 6",true],["Kevitsch","Apr 7",true],["Xopp","Feb 16",true]]}]
+PASS se: TC-R187i exactly the two peter-patzer cards (the account marked not his) say "not mine", right after the account name and inside the card, tallied or not (Kevitsch, Xopp)  [[["DukeKarlCountIsouard99",false,false],["Shortname",false,false],["Abcdefghijklmnopqrstuvwxy",false,false],["Kevitsch",true,true],["Xopp",true,true]]]
+PASS se: TC-R187j no card spends its width on the word "Review": the whole card is the button  [[["DukeKarlCountIsouard99",false,true],["Shortname",false,true],["Abcdefghijklmnopqrstuvwxy",false,true],["Kevitsch",false,true],["Xopp",false,true]]]
+PASS se: TC-R187k no card is taller than the three row card (106px) and every card is one height (106)  [{"hs":[106,106,106,106,106]}]
+PASS se: TC-R187e zero app errors  [[]]
+PASS kunal761 one account: TC-R187e the card names the account even when it is the only one imported, not the site (kunal2023, kunal2023)  [[["DukeKarlCountIsouard99","kunal2023"],["Shortname","kunal2023"]]]
+     inputs observed (5 repository files read through fs or require): app.js gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/106-games-list-four-counts.js
+COVERAGE 106-games-list-four-counts geos=kunal761,se configs=store=ct_acctgames+ct_accts+ct_bril_reset_v1+ct_pool,store=ct_acctgames+ct_accts+ct_ccuser+ct_gamestats+ct_liuser,store=ct_acctasked+ct_acctgames+ct_acctmine+ct_accts+ct_ccuser+ct_gamestats+ct_liuser,store=ct_acctasked+ct_acctgames+ct_accts+ct_ccuser+ct_liuser
+106-games-list-four-counts: 40 pass, 0 fail
+    106-games-list-four-counts: green (40 PASS)
+    gate-seconds: 106-games-list-four-counts 31 of 900
+    resume-mark: gate 9/311 106-games-list-four-counts | run 556e | bundle c4c593d519d0f200a9ab234a9bdb1098 | head 72b7a8baa647178f0ecb73676818d4aa8c812135 | tree ccdb1ac871f1d96ba211fecb73540bc2eb64ebe5 | state 5db1b36f6a5f7aae.d41d8cd98f00b204e9800998ecf8427e.97df614cfe9873be9e54557089172100 | body md5 af12d092ca9c55a680acdd1d87563bb7
+=== 107-ask-once-is-this-account-yours ===
+     bundle: app.js  md5 c4c593d519d0  stamp #556 - 2026-12-16 16:17 ET  (CT_APP)
+     toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json]
+     fontconfig: gates/fonts.conf  ->  sans-serif resolves to "DejaVu Sans"   [#485, demoted to provenance at #544 - the browser, not fc-match, is what the pins depend on]
+PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
+     text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+PASS kunal761: TC-R188a DENOMINATOR the import of "friendacct" landed through the stub (2 request(s); ct_accts ["cc:friendacct"])  [{"accts":["cc:friendacct"],"hits":2}]
+PASS kunal761: TC-R188a the question "Is friendacct your account?" is on screen with Yes and No ("Is friendacct your account? Only your own games feed your mistakes drill and your brillian")  [{"q":{"txt":"Is friendacct your account? Only your own games feed your mistakes drill and your brilliant moves. Yes, it’s mine No","yes":{"l":38,"r":183,"h":44},"no":{"l":191,"r":337,"h":44},"vw":375,"byText":true}}]
+PASS kunal761: TC-R188a both answers are at least 44px tall and inside the 375px width  [{"q":{"txt":"Is friendacct your account? Only your own games feed your mistakes drill and your brilliant moves. Yes, it’s mine No","yes":{"l":38,"r":183,"h":44},"no":{"l":191,"r":337,"h":44},"vw":375,"byText":true}}]
+PASS kunal761: TC-R188b No switches the account off (ct_acctmine {"cc:friendacct":false}, the chip's switch aria-pressed false) and the question is gone  [{"mine":{"cc:friendacct":false},"pressed":"false","gone":true}]
+PASS kunal761: TC-R188b a second Fetch of the same account does not ask again
+PASS kunal761: zero app errors  [[]]
+PASS se: TC-R188a DENOMINATOR the import of "friendacct" landed through the stub (2 request(s); ct_accts ["cc:friendacct"])  [{"accts":["cc:friendacct"],"hits":2}]
+PASS se: TC-R188a the question "Is friendacct your account?" is on screen with Yes and No ("Is friendacct your account? Only your own games feed your mistakes drill and your brillian")  [{"q":{"txt":"Is friendacct your account? Only your own games feed your mistakes drill and your brilliant moves. Yes, it’s mine No","yes":{"l":34,"r":174,"h":44},"no":{"l":182,"r":286,"h":44},"vw":320,"byText":true}}]
+PASS se: TC-R188a both answers are at least 44px tall and inside the 320px width  [{"q":{"txt":"Is friendacct your account? Only your own games feed your mistakes drill and your brilliant moves. Yes, it’s mine No","yes":{"l":34,"r":174,"h":44},"no":{"l":182,"r":286,"h":44},"vw":320,"byText":true}}]
+PASS se: TC-R188c Yes keeps it his (no ct_acctmine entry; the switch aria-pressed true) and the question is gone  [{"mine":{},"pressed":"true","gone":true}]
+PASS se: TC-R188c a second Fetch of the same account does not ask again
+PASS se: zero app errors  [[]]
+PASS kunal761: TC-R188c DENOMINATOR the already-imported account was fetched again (["cc:oldacct"])  [{"accts":["cc:oldacct"]}]
+PASS kunal761: TC-R188c an account imported before (already on the list) is not asked about
+     inputs observed (4 repository files read through fs or require): app.js gates/fonts.conf gates/lib.js gates/regress/107-ask-once-is-this-account-yours.js
+COVERAGE 107-ask-once-is-this-account-yours geos=kunal761,se configs=default,store=ct_acctgames+ct_accts
+107-ask-once-is-this-account-yours: 15 pass, 0 fail
+    107-ask-once-is-this-account-yours: green (15 PASS)
+    gate-seconds: 107-ask-once-is-this-account-yours 19 of 900
+    resume-mark: gate 10/311 107-ask-once-is-this-account-yours | run 556e | bundle c4c593d519d0f200a9ab234a9bdb1098 | head 72b7a8baa647178f0ecb73676818d4aa8c812135 | tree ccdb1ac871f1d96ba211fecb73540bc2eb64ebe5 | state 5db1b36f6a5f7aae.d41d8cd98f00b204e9800998ecf8427e.97df614cfe9873be9e54557089172100 | body md5 7285ed0d7aac535753bab7bc43a4c23f
+=== 108-medieval-discover-icons ===
+     bundle: app.js  md5 c4c593d519d0  stamp #556 - 2026-12-16 16:17 ET  (CT_APP)
+     toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json]
+     fontconfig: gates/fonts.conf  ->  sans-serif resolves to "DejaVu Sans"   [#485, demoted to provenance at #544 - the browser, not fc-match, is what the pins depend on]
+     pro: a stand-in CTCloud signs in a fake subscriber (proWatch answers true) - Pro the way a subscriber gets it
+PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
+     text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+PASS kunal761 Medieval: TC-LS-061a DENOMINATOR the four Discover tiles were found by their labels  [[{"lab":"Openings","set":"medieval-b","svg":true,"w":158,"h":158,"txt":""},{"lab":"Gambits","set":"medieval-b","svg":true,"w":158,"h":158,"txt":""},{"lab":"Endgames","set":"medieval-b","svg":true,"w":158,"h":158,"txt":""},{"lab":"Tactics","set":"medieval-b","svg":true,"w":158,"h":158,"txt":""}]]
+PASS kunal761 Medieval: TC-LS-061a every tile draws the medieval-b SVG, painted and square (Openings 158x158, Gambits 158x158, Endgames 158x158, Tactics 158x158), and no emoji  [[{"lab":"Openings","set":"medieval-b","svg":true,"w":158,"h":158,"txt":""},{"lab":"Gambits","set":"medieval-b","svg":true,"w":158,"h":158,"txt":""},{"lab":"Endgames","set":"medieval-b","svg":true,"w":158,"h":158,"txt":""},{"lab":"Tactics","set":"medieval-b","svg":true,"w":158,"h":158,"txt":""}]]
+PASS kunal761 Medieval: zero app errors  [[]]
+     pro: a stand-in CTCloud signs in a fake subscriber (proWatch answers true) - Pro the way a subscriber gets it
+PASS kunal761 Classic: TC-LS-061b DENOMINATOR the four Discover tiles were found by their labels  [[{"lab":"Openings","set":"classic-a1-3d","svg":true,"w":158,"h":158,"txt":""},{"lab":"Gambits","set":"classic-a1-3d","svg":true,"w":158,"h":158,"txt":""},{"lab":"Endgames","set":"classic-a1-3d","svg":true,"w":158,"h":158,"txt":""},{"lab":"Tactics","set":"classic-a1-3d","svg":true,"w":158,"h":158,"txt":""}]]
+PASS kunal761 Classic: TC-LS-061b every tile draws the classic-a1-3d SVG, painted and square (Openings 158x158, Gambits 158x158, Endgames 158x158, Tactics 158x158), and no emoji  [[{"lab":"Openings","set":"classic-a1-3d","svg":true,"w":158,"h":158,"txt":""},{"lab":"Gambits","set":"classic-a1-3d","svg":true,"w":158,"h":158,"txt":""},{"lab":"Endgames","set":"classic-a1-3d","svg":true,"w":158,"h":158,"txt":""},{"lab":"Tactics","set":"classic-a1-3d","svg":true,"w":158,"h":158,"txt":""}]]
+PASS kunal761 Classic: zero app errors  [[]]
+     pro: a stand-in CTCloud signs in a fake subscriber (proWatch answers true) - Pro the way a subscriber gets it
+PASS kunal761 Playful: TC-LS-061c DENOMINATOR the four Discover tiles were found by their labels  [[{"lab":"Openings","set":null,"svg":false,"w":0,"h":0,"txt":"🚀"},{"lab":"Gambits","set":null,"svg":false,"w":0,"h":0,"txt":"⚔️"},{"lab":"Endgames","set":null,"svg":false,"w":0,"h":0,"txt":"👑"},{"lab":"Tactics","set":null,"svg":false,"w":0,"h":0,"txt":"💡"}]]
+PASS kunal761 Playful: TC-LS-061c every tile keeps today's emoji (🚀 ⚔️ 👑 💡) and no SVG  [[{"lab":"Openings","set":null,"svg":false,"w":0,"h":0,"txt":"🚀"},{"lab":"Gambits","set":null,"svg":false,"w":0,"h":0,"txt":"⚔️"},{"lab":"Endgames","set":null,"svg":false,"w":0,"h":0,"txt":"👑"},{"lab":"Tactics","set":null,"svg":false,"w":0,"h":0,"txt":"💡"}]]
+PASS kunal761 Playful: zero app errors  [[]]
+     pro: a stand-in CTCloud signs in a fake subscriber (proWatch answers true) - Pro the way a subscriber gets it
+PASS se Medieval: TC-LS-061a DENOMINATOR the four Discover tiles were found by their labels  [[{"lab":"Openings","set":"medieval-b","svg":true,"w":117.4,"h":117.4,"txt":""},{"lab":"Gambits","set":"medieval-b","svg":true,"w":117.4,"h":117.4,"txt":""},{"lab":"Endgames","set":"medieval-b","svg":true,"w":117.4,"h":117.4,"txt":""},{"lab":"Tactics","set":"medieval-b","svg":true,"w":117.4,"h":117.4,"txt":""}]]
+PASS se Medieval: TC-LS-061a every tile draws the medieval-b SVG, painted and square (Openings 117.4x117.4, Gambits 117.4x117.4, Endgames 117.4x117.4, Tactics 117.4x117.4), and no emoji  [[{"lab":"Openings","set":"medieval-b","svg":true,"w":117.4,"h":117.4,"txt":""},{"lab":"Gambits","set":"medieval-b","svg":true,"w":117.4,"h":117.4,"txt":""},{"lab":"Endgames","set":"medieval-b","svg":true,"w":117.4,"h":117.4,"txt":""},{"lab":"Tactics","set":"medieval-b","svg":true,"w":117.4,"h":117.4,"txt":""}]]
+PASS se Medieval: zero app errors  [[]]
+     pro: a stand-in CTCloud signs in a fake subscriber (proWatch answers true) - Pro the way a subscriber gets it
+PASS se Classic: TC-LS-061b DENOMINATOR the four Discover tiles were found by their labels  [[{"lab":"Openings","set":"classic-a1-3d","svg":true,"w":117.4,"h":117.4,"txt":""},{"lab":"Gambits","set":"classic-a1-3d","svg":true,"w":117.4,"h":117.4,"txt":""},{"lab":"Endgames","set":"classic-a1-3d","svg":true,"w":117.4,"h":117.4,"txt":""},{"lab":"Tactics","set":"classic-a1-3d","svg":true,"w":117.4,"h":117.4,"txt":""}]]
+PASS se Classic: TC-LS-061b every tile draws the classic-a1-3d SVG, painted and square (Openings 117.4x117.4, Gambits 117.4x117.4, Endgames 117.4x117.4, Tactics 117.4x117.4), and no emoji  [[{"lab":"Openings","set":"classic-a1-3d","svg":true,"w":117.4,"h":117.4,"txt":""},{"lab":"Gambits","set":"classic-a1-3d","svg":true,"w":117.4,"h":117.4,"txt":""},{"lab":"Endgames","set":"classic-a1-3d","svg":true,"w":117.4,"h":117.4,"txt":""},{"lab":"Tactics","set":"classic-a1-3d","svg":true,"w":117.4,"h":117.4,"txt":""}]]
+PASS se Classic: zero app errors  [[]]
+     pro: a stand-in CTCloud signs in a fake subscriber (proWatch answers true) - Pro the way a subscriber gets it
+PASS se Playful: TC-LS-061c DENOMINATOR the four Discover tiles were found by their labels  [[{"lab":"Openings","set":null,"svg":false,"w":0,"h":0,"txt":"🚀"},{"lab":"Gambits","set":null,"svg":false,"w":0,"h":0,"txt":"⚔️"},{"lab":"Endgames","set":null,"svg":false,"w":0,"h":0,"txt":"👑"},{"lab":"Tactics","set":null,"svg":false,"w":0,"h":0,"txt":"💡"}]]
+PASS se Playful: TC-LS-061c every tile keeps today's emoji (🚀 ⚔️ 👑 💡) and no SVG  [[{"lab":"Openings","set":null,"svg":false,"w":0,"h":0,"txt":"🚀"},{"lab":"Gambits","set":null,"svg":false,"w":0,"h":0,"txt":"⚔️"},{"lab":"Endgames","set":null,"svg":false,"w":0,"h":0,"txt":"👑"},{"lab":"Tactics","set":null,"svg":false,"w":0,"h":0,"txt":"💡"}]]
+PASS se Playful: zero app errors  [[]]
+     inputs observed (5 repository files read through fs or require): app.js gates/drive/lesson.js gates/fonts.conf gates/lib.js gates/regress/108-medieval-discover-icons.js
+COVERAGE 108-medieval-discover-icons geos=kunal761,se configs=pro+store=ct_skin
+108-medieval-discover-icons: 19 pass, 0 fail
+    108-medieval-discover-icons: green (19 PASS)
+    gate-seconds: 108-medieval-discover-icons 21 of 900
+    resume-mark: gate 11/311 108-medieval-discover-icons | run 556e | bundle c4c593d519d0f200a9ab234a9bdb1098 | head 72b7a8baa647178f0ecb73676818d4aa8c812135 | tree ccdb1ac871f1d96ba211fecb73540bc2eb64ebe5 | state 5db1b36f6a5f7aae.d41d8cd98f00b204e9800998ecf8427e.97df614cfe9873be9e54557089172100 | body md5 38c78e3aadc7e6f6743b905da3530e6f
+=== 109-moves-chips-icon-only ===
+     bundle: app.js  md5 c4c593d519d0  stamp #556 - 2026-12-16 16:17 ET  (CT_APP)
+     toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json]
+     fontconfig: gates/fonts.conf  ->  sans-serif resolves to "DejaVu Sans"   [#485, demoted to provenance at #544 - the browser, not fc-match, is what the pins depend on]
+PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
+     text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+PASS w761h375: TC-R189a DENOMINATOR the sideways lesson's moves row has Analyze and Copy on screen at the demo end (brought there by its own scroller)  [{"an":{"txt":"","aria":"Analyze this line","svg":true,"l":669.984375,"r":713.984375,"t":155.515625,"b":199.515625,"w":44,"h":44,"chipW":30},"cp":{"txt":"","aria":"Copy moves","svg":true,"l":713.984375,"r":757.984375,"t":155.515625,"b":199.515625,"w":44,"h":44,"chipW":30},"vw":761,"vh":375}]
+PASS w761h375: TC-R189a both are ICON-ONLY - an svg, no text ("", ""), and an aria-label naming each ("Analyze this line", "Copy moves")  [{"an":{"txt":"","aria":"Analyze this line","svg":true,"l":669.984375,"r":713.984375,"t":155.515625,"b":199.515625,"w":44,"h":44,"chipW":30},"cp":{"txt":"","aria":"Copy moves","svg":true,"l":713.984375,"r":757.984375,"t":155.515625,"b":199.515625,"w":44,"h":44,"chipW":30},"vw":761,"vh":375}]
+PASS w761h375: TC-R189b each keeps a full tap box (Analyze 44x44, Copy 44x44, at least 44x44) around a small chip (at most 32 wide: 30, 30)  [{"an":{"txt":"","aria":"Analyze this line","svg":true,"l":669.984375,"r":713.984375,"t":155.515625,"b":199.515625,"w":44,"h":44,"chipW":30},"cp":{"txt":"","aria":"Copy moves","svg":true,"l":713.984375,"r":757.984375,"t":155.515625,"b":199.515625,"w":44,"h":44,"chipW":30},"vw":761,"vh":375}]
+PASS w761h375: TC-R189c the two tap boxes do not overlap (overlap 0px)  [{"ov":0}]
+PASS w761h375: zero app errors  [[]]
+PASS w844h390: TC-R189a DENOMINATOR the sideways lesson's moves row has Analyze and Copy on screen at the demo end (brought there by its own scroller)  [{"an":{"txt":"","aria":"Analyze this line","svg":true,"l":709,"r":753,"t":170.5,"b":214.5,"w":44,"h":44,"chipW":30},"cp":{"txt":"","aria":"Copy moves","svg":true,"l":753,"r":797,"t":170.5,"b":214.5,"w":44,"h":44,"chipW":30},"vw":844,"vh":390}]
+PASS w844h390: TC-R189a both are ICON-ONLY - an svg, no text ("", ""), and an aria-label naming each ("Analyze this line", "Copy moves")  [{"an":{"txt":"","aria":"Analyze this line","svg":true,"l":709,"r":753,"t":170.5,"b":214.5,"w":44,"h":44,"chipW":30},"cp":{"txt":"","aria":"Copy moves","svg":true,"l":753,"r":797,"t":170.5,"b":214.5,"w":44,"h":44,"chipW":30},"vw":844,"vh":390}]
+PASS w844h390: TC-R189b each keeps a full tap box (Analyze 44x44, Copy 44x44, at least 44x44) around a small chip (at most 32 wide: 30, 30)  [{"an":{"txt":"","aria":"Analyze this line","svg":true,"l":709,"r":753,"t":170.5,"b":214.5,"w":44,"h":44,"chipW":30},"cp":{"txt":"","aria":"Copy moves","svg":true,"l":753,"r":797,"t":170.5,"b":214.5,"w":44,"h":44,"chipW":30},"vw":844,"vh":390}]
+PASS w844h390: TC-R189c the two tap boxes do not overlap (overlap 0px)  [{"ov":0}]
+PASS w844h390: zero app errors  [[]]
+PASS kunal761: TC-R189d DENOMINATOR the lesson foot row's Analyze this line is on screen at the demo end  [{"vw":375,"vh":761,"lesson-row-analyze":{"txt":"","aria":"Analyze this line","svg":true,"l":164.4375,"r":210.578125,"t":713,"b":757,"w":46.1,"h":44,"chipW":25}}]
+PASS kunal761: TC-R189d it is ICON-ONLY (an svg, no text "", aria-label "Analyze this line") in a tap box at least 44x44 (46.1x44)  [{"txt":"","aria":"Analyze this line","svg":true,"l":164.4375,"r":210.578125,"t":713,"b":757,"w":46.1,"h":44,"chipW":25}]
+PASS kunal761: zero app errors  [[]]
+     se: Copy moves was brought on screen by scrolling the sheet (top 572.8 -> 340.828125), not found there
+PASS se: TC-R189e DENOMINATOR under 360 wide the lesson's ⋯ sheet holds Analyze this line and Copy moves, on screen  [{"vw":320,"vh":568,"lesson-sheet-analyze":{"txt":"Analyze this line","aria":"","svg":false,"l":14,"r":306,"t":518.828125,"b":562.828125,"w":292,"h":44,"chipW":null},"lesson-sheet-copy":{"txt":"Copy moves","aria":"Copy moves","svg":false,"l":14,"r":306,"t":340.828125,"b":384.828125,"w":292,"h":44,"chipW":null},"copyTopBefore":572.8}]
+PASS se: TC-R189e each is a row at least 44 tall (Analyze 44, Copy 44) that names itself  [{"vw":320,"vh":568,"lesson-sheet-analyze":{"txt":"Analyze this line","aria":"","svg":false,"l":14,"r":306,"t":518.828125,"b":562.828125,"w":292,"h":44,"chipW":null},"lesson-sheet-copy":{"txt":"Copy moves","aria":"Copy moves","svg":false,"l":14,"r":306,"t":340.828125,"b":384.828125,"w":292,"h":44,"chipW":null},"copyTopBefore":572.8}]
+PASS se: zero app errors  [[]]
+PASS kunal761: TC-R189f DENOMINATOR at practice move 0 the lesson's ⋯ sheet holds Copy moves  [{"dis":true,"h":44,"aria":"Copy moves"}]
+PASS kunal761: TC-R189f at practice move 0 (no moves yet) Copy moves is disabled, not a live control that does nothing (disabled true)  [{"dis":true,"h":44,"aria":"Copy moves"}]
+PASS kunal761: TC-R189f after 1.e4 the same row is enabled (disabled false)  [{"dis":false,"h":44,"aria":"Copy moves"}]
+PASS kunal761: TC-R189f zero app errors  [[]]
+PASS se: TC-R189f DENOMINATOR at practice move 0 the lesson's ⋯ sheet holds Copy moves  [{"dis":true,"h":44,"aria":"Copy moves"}]
+PASS se: TC-R189f at practice move 0 (no moves yet) Copy moves is disabled, not a live control that does nothing (disabled true)  [{"dis":true,"h":44,"aria":"Copy moves"}]
+PASS se: TC-R189f after 1.e4 the same row is enabled (disabled false)  [{"dis":false,"h":44,"aria":"Copy moves"}]
+PASS se: TC-R189f zero app errors  [[]]
+     inputs observed (5 repository files read through fs or require): app.js gates/drive/lesson.js gates/fonts.conf gates/lib.js gates/regress/109-moves-chips-icon-only.js
+COVERAGE 109-moves-chips-icon-only geos=w761h375,w844h390,kunal761,se configs=default
+109-moves-chips-icon-only: 25 pass, 0 fail
+    109-moves-chips-icon-only: green (25 PASS)
+    gate-seconds: 109-moves-chips-icon-only 58 of 900
+    resume-mark: gate 12/311 109-moves-chips-icon-only | run 556e | bundle c4c593d519d0f200a9ab234a9bdb1098 | head 72b7a8baa647178f0ecb73676818d4aa8c812135 | tree ccdb1ac871f1d96ba211fecb73540bc2eb64ebe5 | state 5db1b36f6a5f7aae.d41d8cd98f00b204e9800998ecf8427e.97df614cfe9873be9e54557089172100 | body md5 06578cb6110303cc2b1e878eb35e3f42
+=== 11-lesson ===
+     bundle: app.js  md5 c4c593d519d0  stamp #556 - 2026-12-16 16:17 ET  (CT_APP)
+     toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json]
+     fontconfig: gates/fonts.conf  ->  sans-serif resolves to "DejaVu Sans"   [#485, demoted to provenance at #544 - the browser, not fc-match, is what the pins depend on]
+PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
+     text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+PASS kunal: demo end shows a board  [{"w":375,"top":182.4,"left":0,"flip":false}]
+PASS kunal: demo end board is 375 wide (375)
+PASS kunal: demo end board top is 182.4 (182.4)
+PASS kunal: note box is 75px plus whole lines (132.40625 = 75 + 3.00 lines)  [132.40625]
+PASS kunal: no scroll at the demo end  [{"bottom":679,"vh":679,"over":0,"scrollY":0,"docScroll":0}]
+PASS kunal: practice board = demo board (w 375 top 182.4)
+PASS kunal: board unchanged after one practice move (w 375 top 182.4)
+PASS kunal: no scroll after the move  [{"bottom":679,"vh":679,"over":0,"scrollY":0,"docScroll":0}]
+PASS kunal: zero app errors  [[]]
+PASS 390: demo end shows a board  [{"w":390,"top":226.4,"left":0,"flip":false}]
+PASS 390: demo end board is 390 wide, edge to edge (390)
+PASS 390: demo end board top is 226.4 (226.4)
+PASS 390: note box is 75px plus whole lines (132.40625 = 75 + 3.00 lines)  [132.40625]
+PASS 390: no scroll at the demo end  [{"bottom":844,"vh":844,"over":0,"scrollY":0,"docScroll":0}]
+PASS 390: practice board = demo board (w 390 top 226.4)
+PASS 390: board unchanged after one practice move (w 390 top 226.4)
+PASS 390: no scroll after the move  [{"bottom":844,"vh":844,"over":0,"scrollY":0,"docScroll":0}]
+PASS 390: zero app errors  [[]]
+PASS 375x520 demo-end: TC-LS-046b PRECONDITION the moves line was found with the whole line in it (10 moves) and wider than its box (505 > 373)  [{"h":30,"n":10,"tops":[426],"sw":505,"cw":373}]
+PASS 375x520 demo-end: TC-LS-046b the moves line is ONE line at a no-headroom geometry (30px, ceiling 32; its moves on 1 row(s))  [{"h":30,"n":10,"tops":[426],"sw":505,"cw":373}]
+PASS 320x540 demo-end: TC-LS-046b PRECONDITION the moves line was found with the whole line in it (10 moves) and wider than its box (505 > 318)  [{"h":30,"n":10,"tops":[451],"sw":505,"cw":318}]
+PASS 320x540 demo-end: TC-LS-046b the moves line is ONE line at a no-headroom geometry (30px, ceiling 32; its moves on 1 row(s))  [{"h":30,"n":10,"tops":[451],"sw":505,"cw":318}]
+PASS 320x568 demo-end: TC-LS-046 PRECONDITION the moves line was found with the whole line in it (10 moves)  [{"h":30,"n":10,"tops":[470]}]
+PASS 320x568 demo-end: TC-LS-046 the moves line is ONE line (30px, ceiling 32; its moves on 1 row(s))  [{"h":30,"n":10,"tops":[470]}]
+PASS 320x568 demo-end: the lesson board is on screen  [{"w":320,"x":0,"top":144.1}]
+PASS 320x568 demo-end: the column fills the viewport (bottom 568 of 568). NOTE: this cannot fail while the MOVES panel flexes, so it explains the shape rather than guarding it.  [{"bottom":568,"vh":568}]
+PASS 320x568 demo-end: TC-R339 PRECONDITION the MOVES panel and the fixed lesson footer are both laid out  [{"panelBottom":513,"panelH":46.9,"footTop":513,"fixed":true,"band":0}]
+PASS 320x568 demo-end: TC-R339 no blank band opens under the lesson column - the MOVES panel runs down to the footer (0px between them; 9 measured, band 0 to 10.5)  [{"panelBottom":513,"panelH":46.9,"footTop":513,"fixed":true,"band":0}]
+PASS 320x568 demo-end: TC-R73b the lesson board top is 144.1 (144.1)  [{"w":320,"x":0,"top":144.1}]
+PASS 320x568 demo-end: the board is 320 wide, or exactly one 8px fit-trim step under it (312) - the two states this column is bistable between on one bundle, and nothing else. Smaller than that and the board lost space; larger and the chrome did.  [{"measured":320,"pin":320,"lowerState":312,"atPin":true,"oneStepUnder":false,"trimStep":8}]
+PASS 320x568 demo-end: the board never exceeds the viewport width  [{"w":320,"x":0,"top":144.1}]
+PASS 320x568 demo-end: the width the board cannot use is shared evenly - it stays centred rather than pinned to one side (x 0, expected 0)  [{"w":320,"x":0,"top":144.1}]
+PASS 320x568: the lesson footer shows its five buttons (precondition - without this the size checks below pass by measuring nothing)  [["Close lesson","Back a move","Play or pause","More for this lesson","Forward a move"]]
+PASS 320x568: every footer button is still 44 to 46 tall - the fix had to go INSIDE the box, because this row is fixed and any growth here is board height spent  [[44,44,44,44,44]]
+PASS 320x568: every footer GLYPH is at least 20px tall. The boxes were always big enough; the ink was not, and that is what he reported  [[{"a":"Close lesson","gh":36},{"a":"Back a move","gh":27},{"a":"Play or pause","gh":25.9},{"a":"More for this lesson","gh":29.3},{"a":"Forward a move","gh":27}]]
+PASS 320x568: and at least 16px wide  [[{"a":"Close lesson","gw":26.7},{"a":"Back a move","gw":27},{"a":"Play or pause","gw":25.9},{"a":"More for this lesson","gw":29.3},{"a":"Forward a move","gw":27}]]
+     320x568: FOOTER GLYPHS [{"a":"Close lesson","gh":36,"gw":26.7,"svg":false,"fs":21},{"a":"Back a move","gh":27,"gw":27,"svg":true,"fs":21},{"a":"Play or pause","gh":25.9,"gw":25.9,"svg":true,"fs":21},{"a":"More for this lesson","gh":29.3,"gw":29.3,"svg":true,"fs":21},{"a":"Forward a move","gh":27,"gw":27,"svg":true,"fs":21}]
+PASS 320x568: the TEXT glyph (Close; More is the svg since QA43) carries ONE font size (the play button shipped at 13px because it used to carry the word "Pause" - #347; since #553 it is an svg, the curled arrow at the end). fontSize does not size the three SVGs; the band below does  [{"textSizes":[21],"svgCount":4}]
+PASS 320x568: every footer glyph is within 1.5px of its pinned height (chevrons 27, text 24) - a band, so a chevron shrunk to size={10} or grown past the row is red  [[{"a":"Close lesson","gh":36},{"a":"Back a move","gh":27},{"a":"Play or pause","gh":25.9},{"a":"More for this lesson","gh":29.3},{"a":"Forward a move","gh":27}]]
+PASS 320x568: and no glyph fills its box edge to edge - raising the ink must not make the button look like a solid block  [[{"a":"Close lesson","gw":26.7,"w":44},{"a":"Back a move","gw":27,"w":56},{"a":"Play or pause","gw":25.9,"w":56},{"a":"More for this lesson","gw":29.3,"w":56},{"a":"Forward a move","gw":27,"w":56}]]
+PASS 320x568 practice-m0: the lesson board is on screen  [{"w":320,"x":0,"top":144.1}]
+PASS 320x568 practice-m0: the column fills the viewport (bottom 568 of 568). NOTE: this cannot fail while the MOVES panel flexes, so it explains the shape rather than guarding it.  [{"bottom":568,"vh":568}]
+PASS 320x568 practice-m0: TC-R339 PRECONDITION the MOVES panel and the fixed lesson footer are both laid out  [{"panelBottom":513,"panelH":46.9,"footTop":513,"fixed":true,"band":0}]
+PASS 320x568 practice-m0: TC-R339 no blank band opens under the lesson column - the MOVES panel runs down to the footer (0px between them; 9 measured, band 0 to 10.5)  [{"panelBottom":513,"panelH":46.9,"footTop":513,"fixed":true,"band":0}]
+PASS 320x568 practice-m0: TC-R73b the lesson board top is 144.1 (144.1)  [{"w":320,"x":0,"top":144.1}]
+PASS 320x568 practice-m0: the board is 320 wide, or exactly one 8px fit-trim step under it (312) - the two states this column is bistable between on one bundle, and nothing else. Smaller than that and the board lost space; larger and the chrome did.  [{"measured":320,"pin":320,"lowerState":312,"atPin":true,"oneStepUnder":false,"trimStep":8}]
+PASS 320x568 practice-m0: the board never exceeds the viewport width  [{"w":320,"x":0,"top":144.1}]
+PASS 320x568 practice-m0: the width the board cannot use is shared evenly - it stays centred rather than pinned to one side (x 0, expected 0)  [{"w":320,"x":0,"top":144.1}]
+PASS 320x568: PRACTICE footer PRECONDITION shows exactly Close and More, the transport hidden - so practice was reached and the lines below measure two glyphs, not none  [["Close lesson","More for this lesson"]]
+PASS 320x568: PRACTICE every footer button is 44 to 46 tall  [[44,44]]
+PASS 320x568: PRACTICE every footer glyph is within 1.5px of its pinned height (24, the demo end's text pin) - a band, so a practice-only glyph grown or shrunk is red  [[{"a":"Close lesson","gh":36},{"a":"More for this lesson","gh":29.3}]]
+PASS 320x568: PRACTICE every footer glyph is 16px wide or more and does not fill its box edge to edge  [[{"a":"Close lesson","gw":26.7,"w":44},{"a":"More for this lesson","gw":29.3,"w":56}]]
+PASS 320x568: TC-R73 DENOMINATOR the board was measured in both demo-end and practice-m0  [{"demo-end":320,"practice-m0":320}]
+PASS 320x568: TC-R73 entering practice from the finished demo changes the board width by 0px - no more than the #428 baseline of 40px (the job measured 56 after #428; the target is 0, so this ceiling only falls)  [{"jump":0,"demoEnd":320,"practice":320}]
+PASS 360x640 demo-end: TC-LS-046 PRECONDITION the moves line was found with the whole line in it (10 moves)  [{"h":30,"n":10,"tops":[548]}]
+PASS 360x640 demo-end: TC-LS-046 the moves line is ONE line (30px, ceiling 32; its moves on 1 row(s))  [{"h":30,"n":10,"tops":[548]}]
+PASS 360x640 demo-end: the lesson board is on screen  [{"w":360,"x":0,"top":182.4}]
+PASS 360x640 demo-end: the column fills the viewport (bottom 640 of 640). NOTE: this cannot fail while the MOVES panel flexes, so it explains the shape rather than guarding it.  [{"bottom":640,"vh":640}]
+PASS 360x640 demo-end: TC-R339 PRECONDITION the MOVES panel and the fixed lesson footer are both laid out  [{"panelBottom":585,"panelH":40.6,"footTop":585,"fixed":true,"band":0}]
+PASS 360x640 demo-end: TC-R339 no blank band opens under the lesson column - the MOVES panel runs down to the footer (0px between them; 9 measured, band 0 to 10.5)  [{"panelBottom":585,"panelH":40.6,"footTop":585,"fixed":true,"band":0}]
+PASS 360x640 demo-end: TC-R73b the lesson board top is 182.4 (182.4)  [{"w":360,"x":0,"top":182.4}]
+PASS 360x640 demo-end: the board is 360 wide, or exactly one 8px fit-trim step under it (352) - the two states this column is bistable between on one bundle, and nothing else. Smaller than that and the board lost space; larger and the chrome did.  [{"measured":360,"pin":360,"lowerState":352,"atPin":true,"oneStepUnder":false,"trimStep":8}]
+PASS 360x640 demo-end: the board never exceeds the viewport width  [{"w":360,"x":0,"top":182.4}]
+PASS 360x640 demo-end: the width the board cannot use is shared evenly - it stays centred rather than pinned to one side (x 0, expected 0)  [{"w":360,"x":0,"top":182.4}]
+PASS 360x640: the lesson footer shows its five buttons (precondition - without this the size checks below pass by measuring nothing)  [["Close lesson","Back a move","Play or pause","More for this lesson","Forward a move"]]
+PASS 360x640: every footer button is still 44 to 46 tall - the fix had to go INSIDE the box, because this row is fixed and any growth here is board height spent  [[44,44,44,44,44]]
+PASS 360x640: every footer GLYPH is at least 20px tall. The boxes were always big enough; the ink was not, and that is what he reported  [[{"a":"Close lesson","gh":36},{"a":"Back a move","gh":27},{"a":"Play or pause","gh":25.9},{"a":"More for this lesson","gh":29.3},{"a":"Forward a move","gh":27}]]
+PASS 360x640: and at least 16px wide  [[{"a":"Close lesson","gw":26.7},{"a":"Back a move","gw":27},{"a":"Play or pause","gw":25.9},{"a":"More for this lesson","gw":29.3},{"a":"Forward a move","gw":27}]]
+     360x640: FOOTER GLYPHS [{"a":"Close lesson","gh":36,"gw":26.7,"svg":false,"fs":21},{"a":"Back a move","gh":27,"gw":27,"svg":true,"fs":21},{"a":"Play or pause","gh":25.9,"gw":25.9,"svg":true,"fs":21},{"a":"More for this lesson","gh":29.3,"gw":29.3,"svg":true,"fs":21},{"a":"Forward a move","gh":27,"gw":27,"svg":true,"fs":21}]
+PASS 360x640: the TEXT glyph (Close; More is the svg since QA43) carries ONE font size (the play button shipped at 13px because it used to carry the word "Pause" - #347; since #553 it is an svg, the curled arrow at the end). fontSize does not size the three SVGs; the band below does  [{"textSizes":[21],"svgCount":4}]
+PASS 360x640: every footer glyph is within 1.5px of its pinned height (chevrons 27, text 24) - a band, so a chevron shrunk to size={10} or grown past the row is red  [[{"a":"Close lesson","gh":36},{"a":"Back a move","gh":27},{"a":"Play or pause","gh":25.9},{"a":"More for this lesson","gh":29.3},{"a":"Forward a move","gh":27}]]
+PASS 360x640: and no glyph fills its box edge to edge - raising the ink must not make the button look like a solid block  [[{"a":"Close lesson","gw":26.7,"w":44},{"a":"Back a move","gw":27,"w":44},{"a":"Play or pause","gw":25.9,"w":44},{"a":"More for this lesson","gw":29.3,"w":44},{"a":"Forward a move","gw":27,"w":44}]]
+PASS 360x640 practice-m0: the lesson board is on screen  [{"w":360,"x":0,"top":182.4}]
+PASS 360x640 practice-m0: the column fills the viewport (bottom 640 of 640). NOTE: this cannot fail while the MOVES panel flexes, so it explains the shape rather than guarding it.  [{"bottom":640,"vh":640}]
+PASS 360x640 practice-m0: TC-R339 PRECONDITION the MOVES panel and the fixed lesson footer are both laid out  [{"panelBottom":585,"panelH":40.6,"footTop":585,"fixed":true,"band":0}]
+PASS 360x640 practice-m0: TC-R339 no blank band opens under the lesson column - the MOVES panel runs down to the footer (0px between them; 9 measured, band 0 to 10.5)  [{"panelBottom":585,"panelH":40.6,"footTop":585,"fixed":true,"band":0}]
+PASS 360x640 practice-m0: TC-R73b the lesson board top is 182.4 (182.4)  [{"w":360,"x":0,"top":182.4}]
+PASS 360x640 practice-m0: the board is 360 wide, or exactly one 8px fit-trim step under it (352) - the two states this column is bistable between on one bundle, and nothing else. Smaller than that and the board lost space; larger and the chrome did.  [{"measured":360,"pin":360,"lowerState":352,"atPin":true,"oneStepUnder":false,"trimStep":8}]
+PASS 360x640 practice-m0: the board never exceeds the viewport width  [{"w":360,"x":0,"top":182.4}]
+PASS 360x640 practice-m0: the width the board cannot use is shared evenly - it stays centred rather than pinned to one side (x 0, expected 0)  [{"w":360,"x":0,"top":182.4}]
+PASS 360x640: PRACTICE footer PRECONDITION shows exactly Close and More, the transport hidden - so practice was reached and the lines below measure two glyphs, not none  [["Close lesson","More for this lesson"]]
+PASS 360x640: PRACTICE every footer button is 44 to 46 tall  [[44,44]]
+PASS 360x640: PRACTICE every footer glyph is within 1.5px of its pinned height (24, the demo end's text pin) - a band, so a practice-only glyph grown or shrunk is red  [[{"a":"Close lesson","gh":36},{"a":"More for this lesson","gh":29.3}]]
+PASS 360x640: PRACTICE every footer glyph is 16px wide or more and does not fill its box edge to edge  [[{"a":"Close lesson","gw":26.7,"w":44},{"a":"More for this lesson","gw":29.3,"w":64}]]
+PASS 360x640: TC-R73 DENOMINATOR the board was measured in both demo-end and practice-m0  [{"demo-end":360,"practice-m0":360}]
+PASS 360x640: TC-R73 entering practice from the finished demo changes the board width by 0px - no more than the #428 baseline of 40px (the job measured 56 after #428; the target is 0, so this ceiling only falls)  [{"jump":0,"demoEnd":360,"practice":360}]
+PASS 375x667 demo-end: TC-LS-046 PRECONDITION the moves line was found with the whole line in it (10 moves)  [{"h":30,"n":10,"tops":[563]}]
+PASS 375x667 demo-end: TC-LS-046 the moves line is ONE line (30px, ceiling 32; its moves on 1 row(s))  [{"h":30,"n":10,"tops":[563]}]
+PASS 375x667 demo-end: the lesson board is on screen  [{"w":375,"x":0,"top":182.4}]
+PASS 375x667 demo-end: the column fills the viewport (bottom 667 of 667). NOTE: this cannot fail while the MOVES panel flexes, so it explains the shape rather than guarding it.  [{"bottom":667,"vh":667}]
+PASS 375x667 demo-end: TC-R339 PRECONDITION the MOVES panel and the fixed lesson footer are both laid out  [{"panelBottom":612,"panelH":52.6,"footTop":612,"fixed":true,"band":0}]
+PASS 375x667 demo-end: TC-R339 no blank band opens under the lesson column - the MOVES panel runs down to the footer (0px between them; 9 measured, band 0 to 10.5)  [{"panelBottom":612,"panelH":52.6,"footTop":612,"fixed":true,"band":0}]
+PASS 375x667 demo-end: TC-R73b the lesson board top is 182.4 (182.4)  [{"w":375,"x":0,"top":182.4}]
+PASS 375x667 demo-end: the board is 375 wide, or exactly one 8px fit-trim step under it (367) - the two states this column is bistable between on one bundle, and nothing else. Smaller than that and the board lost space; larger and the chrome did.  [{"measured":375,"pin":375,"lowerState":367,"atPin":true,"oneStepUnder":false,"trimStep":8}]
+PASS 375x667 demo-end: the board never exceeds the viewport width  [{"w":375,"x":0,"top":182.4}]
+PASS 375x667 demo-end: the width the board cannot use is shared evenly - it stays centred rather than pinned to one side (x 0, expected 0)  [{"w":375,"x":0,"top":182.4}]
+PASS 375x667: the lesson footer shows its five buttons (precondition - without this the size checks below pass by measuring nothing)  [["Close lesson","Back a move","Play or pause","More for this lesson","Forward a move"]]
+PASS 375x667: every footer button is still 44 to 46 tall - the fix had to go INSIDE the box, because this row is fixed and any growth here is board height spent  [[44,44,44,44,44]]
+PASS 375x667: every footer GLYPH is at least 20px tall. The boxes were always big enough; the ink was not, and that is what he reported  [[{"a":"Close lesson","gh":36},{"a":"Back a move","gh":27},{"a":"Play or pause","gh":25.9},{"a":"More for this lesson","gh":29.3},{"a":"Forward a move","gh":27}]]
+PASS 375x667: and at least 16px wide  [[{"a":"Close lesson","gw":26.7},{"a":"Back a move","gw":27},{"a":"Play or pause","gw":25.9},{"a":"More for this lesson","gw":29.3},{"a":"Forward a move","gw":27}]]
+     375x667: FOOTER GLYPHS [{"a":"Close lesson","gh":36,"gw":26.7,"svg":false,"fs":21},{"a":"Back a move","gh":27,"gw":27,"svg":true,"fs":21},{"a":"Play or pause","gh":25.9,"gw":25.9,"svg":true,"fs":21},{"a":"More for this lesson","gh":29.3,"gw":29.3,"svg":true,"fs":21},{"a":"Forward a move","gh":27,"gw":27,"svg":true,"fs":21}]
+PASS 375x667: the TEXT glyph (Close; More is the svg since QA43) carries ONE font size (the play button shipped at 13px because it used to carry the word "Pause" - #347; since #553 it is an svg, the curled arrow at the end). fontSize does not size the three SVGs; the band below does  [{"textSizes":[21],"svgCount":4}]
+PASS 375x667: every footer glyph is within 1.5px of its pinned height (chevrons 27, text 24) - a band, so a chevron shrunk to size={10} or grown past the row is red  [[{"a":"Close lesson","gh":36},{"a":"Back a move","gh":27},{"a":"Play or pause","gh":25.9},{"a":"More for this lesson","gh":29.3},{"a":"Forward a move","gh":27}]]
+PASS 375x667: and no glyph fills its box edge to edge - raising the ink must not make the button look like a solid block  [[{"a":"Close lesson","gw":26.7,"w":44},{"a":"Back a move","gw":27,"w":46.1},{"a":"Play or pause","gw":25.9,"w":46.1},{"a":"More for this lesson","gw":29.3,"w":46.1},{"a":"Forward a move","gw":27,"w":46.1}]]
+PASS 375x667 practice-m0: the lesson board is on screen  [{"w":375,"x":0,"top":182.4}]
+PASS 375x667 practice-m0: the column fills the viewport (bottom 667 of 667). NOTE: this cannot fail while the MOVES panel flexes, so it explains the shape rather than guarding it.  [{"bottom":667,"vh":667}]
+PASS 375x667 practice-m0: TC-R339 PRECONDITION the MOVES panel and the fixed lesson footer are both laid out  [{"panelBottom":612,"panelH":52.6,"footTop":612,"fixed":true,"band":0}]
+PASS 375x667 practice-m0: TC-R339 no blank band opens under the lesson column - the MOVES panel runs down to the footer (0px between them; 9 measured, band 0 to 10.5)  [{"panelBottom":612,"panelH":52.6,"footTop":612,"fixed":true,"band":0}]
+PASS 375x667 practice-m0: TC-R73b the lesson board top is 182.4 (182.4)  [{"w":375,"x":0,"top":182.4}]
+PASS 375x667 practice-m0: the board is 375 wide, or exactly one 8px fit-trim step under it (367) - the two states this column is bistable between on one bundle, and nothing else. Smaller than that and the board lost space; larger and the chrome did.  [{"measured":375,"pin":375,"lowerState":367,"atPin":true,"oneStepUnder":false,"trimStep":8}]
+PASS 375x667 practice-m0: the board never exceeds the viewport width  [{"w":375,"x":0,"top":182.4}]
+PASS 375x667 practice-m0: the width the board cannot use is shared evenly - it stays centred rather than pinned to one side (x 0, expected 0)  [{"w":375,"x":0,"top":182.4}]
+PASS 375x667: PRACTICE footer PRECONDITION shows exactly Close and More, the transport hidden - so practice was reached and the lines below measure two glyphs, not none  [["Close lesson","More for this lesson"]]
+PASS 375x667: PRACTICE every footer button is 44 to 46 tall  [[44,44]]
+PASS 375x667: PRACTICE every footer glyph is within 1.5px of its pinned height (24, the demo end's text pin) - a band, so a practice-only glyph grown or shrunk is red  [[{"a":"Close lesson","gh":36},{"a":"More for this lesson","gh":29.3}]]
+PASS 375x667: PRACTICE every footer glyph is 16px wide or more and does not fill its box edge to edge  [[{"a":"Close lesson","gw":26.7,"w":44},{"a":"More for this lesson","gw":29.3,"w":67}]]
+PASS 375x667: TC-R73 DENOMINATOR the board was measured in both demo-end and practice-m0  [{"demo-end":375,"practice-m0":375}]
+PASS 375x667: TC-R73 entering practice from the finished demo changes the board width by 0px - no more than the #428 baseline of 40px (the job measured 56 after #428; the target is 0, so this ceiling only falls)  [{"jump":0,"demoEnd":375,"practice":375}]
+PASS 375x730 demo-end: TC-LS-046 PRECONDITION the moves line was found with the whole line in it (10 moves)  [{"h":30,"n":10,"tops":[607]}]
+PASS 375x730 demo-end: TC-LS-046 the moves line is ONE line (30px, ceiling 32; its moves on 1 row(s))  [{"h":30,"n":10,"tops":[607]}]
+PASS 375x730 demo-end: the lesson board is on screen  [{"w":375,"x":0,"top":226.4}]
+PASS 375x730 demo-end: the column fills the viewport (bottom 730 of 730). NOTE: this cannot fail while the MOVES panel flexes, so it explains the shape rather than guarding it.  [{"bottom":730,"vh":730}]
+PASS 375x730 demo-end: TC-R339 PRECONDITION the MOVES panel and the fixed lesson footer are both laid out  [{"panelBottom":675,"panelH":71.6,"footTop":675,"fixed":true,"band":0}]
+PASS 375x730 demo-end: TC-R339 no blank band opens under the lesson column - the MOVES panel runs down to the footer (0px between them; 9 measured, band 0 to 10.5)  [{"panelBottom":675,"panelH":71.6,"footTop":675,"fixed":true,"band":0}]
+PASS 375x730 demo-end: TC-R73b the lesson board top is 226.4 (226.4)  [{"w":375,"x":0,"top":226.4}]
+PASS 375x730 demo-end: the board is 375 wide, or exactly one 8px fit-trim step under it (367) - the two states this column is bistable between on one bundle, and nothing else. Smaller than that and the board lost space; larger and the chrome did.  [{"measured":375,"pin":375,"lowerState":367,"atPin":true,"oneStepUnder":false,"trimStep":8}]
+PASS 375x730 demo-end: the board never exceeds the viewport width  [{"w":375,"x":0,"top":226.4}]
+PASS 375x730 demo-end: the width the board cannot use is shared evenly - it stays centred rather than pinned to one side (x 0, expected 0)  [{"w":375,"x":0,"top":226.4}]
+PASS 375x730: the lesson footer shows its five buttons (precondition - without this the size checks below pass by measuring nothing)  [["Close lesson","Back a move","Play or pause","More for this lesson","Forward a move"]]
+PASS 375x730: every footer button is still 44 to 46 tall - the fix had to go INSIDE the box, because this row is fixed and any growth here is board height spent  [[44,44,44,44,44]]
+PASS 375x730: every footer GLYPH is at least 20px tall. The boxes were always big enough; the ink was not, and that is what he reported  [[{"a":"Close lesson","gh":36},{"a":"Back a move","gh":27},{"a":"Play or pause","gh":25.9},{"a":"More for this lesson","gh":29.3},{"a":"Forward a move","gh":27}]]
+PASS 375x730: and at least 16px wide  [[{"a":"Close lesson","gw":26.7},{"a":"Back a move","gw":27},{"a":"Play or pause","gw":25.9},{"a":"More for this lesson","gw":29.3},{"a":"Forward a move","gw":27}]]
+     375x730: FOOTER GLYPHS [{"a":"Close lesson","gh":36,"gw":26.7,"svg":false,"fs":21},{"a":"Back a move","gh":27,"gw":27,"svg":true,"fs":21},{"a":"Play or pause","gh":25.9,"gw":25.9,"svg":true,"fs":21},{"a":"More for this lesson","gh":29.3,"gw":29.3,"svg":true,"fs":21},{"a":"Forward a move","gh":27,"gw":27,"svg":true,"fs":21}]
+PASS 375x730: the TEXT glyph (Close; More is the svg since QA43) carries ONE font size (the play button shipped at 13px because it used to carry the word "Pause" - #347; since #553 it is an svg, the curled arrow at the end). fontSize does not size the three SVGs; the band below does  [{"textSizes":[21],"svgCount":4}]
+PASS 375x730: every footer glyph is within 1.5px of its pinned height (chevrons 27, text 24) - a band, so a chevron shrunk to size={10} or grown past the row is red  [[{"a":"Close lesson","gh":36},{"a":"Back a move","gh":27},{"a":"Play or pause","gh":25.9},{"a":"More for this lesson","gh":29.3},{"a":"Forward a move","gh":27}]]
+PASS 375x730: and no glyph fills its box edge to edge - raising the ink must not make the button look like a solid block  [[{"a":"Close lesson","gw":26.7,"w":44},{"a":"Back a move","gw":27,"w":46.1},{"a":"Play or pause","gw":25.9,"w":46.1},{"a":"More for this lesson","gw":29.3,"w":46.1},{"a":"Forward a move","gw":27,"w":46.1}]]
+PASS 375x730 practice-m0: the lesson board is on screen  [{"w":375,"x":0,"top":226.4}]
+PASS 375x730 practice-m0: the column fills the viewport (bottom 730 of 730). NOTE: this cannot fail while the MOVES panel flexes, so it explains the shape rather than guarding it.  [{"bottom":730,"vh":730}]
+PASS 375x730 practice-m0: TC-R339 PRECONDITION the MOVES panel and the fixed lesson footer are both laid out  [{"panelBottom":675,"panelH":71.6,"footTop":675,"fixed":true,"band":0}]
+PASS 375x730 practice-m0: TC-R339 no blank band opens under the lesson column - the MOVES panel runs down to the footer (0px between them; 9 measured, band 0 to 10.5)  [{"panelBottom":675,"panelH":71.6,"footTop":675,"fixed":true,"band":0}]
+PASS 375x730 practice-m0: TC-R73b the lesson board top is 226.4 (226.4)  [{"w":375,"x":0,"top":226.4}]
+PASS 375x730 practice-m0: the board is 375 wide, or exactly one 8px fit-trim step under it (367) - the two states this column is bistable between on one bundle, and nothing else. Smaller than that and the board lost space; larger and the chrome did.  [{"measured":375,"pin":375,"lowerState":367,"atPin":true,"oneStepUnder":false,"trimStep":8}]
+PASS 375x730 practice-m0: the board never exceeds the viewport width  [{"w":375,"x":0,"top":226.4}]
+PASS 375x730 practice-m0: the width the board cannot use is shared evenly - it stays centred rather than pinned to one side (x 0, expected 0)  [{"w":375,"x":0,"top":226.4}]
+PASS 375x730: PRACTICE footer PRECONDITION shows exactly Close and More, the transport hidden - so practice was reached and the lines below measure two glyphs, not none  [["Close lesson","More for this lesson"]]
+PASS 375x730: PRACTICE every footer button is 44 to 46 tall  [[44,44]]
+PASS 375x730: PRACTICE every footer glyph is within 1.5px of its pinned height (24, the demo end's text pin) - a band, so a practice-only glyph grown or shrunk is red  [[{"a":"Close lesson","gh":36},{"a":"More for this lesson","gh":29.3}]]
+PASS 375x730: PRACTICE every footer glyph is 16px wide or more and does not fill its box edge to edge  [[{"a":"Close lesson","gw":26.7,"w":44},{"a":"More for this lesson","gw":29.3,"w":67}]]
+PASS 375x730: TC-R73 DENOMINATOR the board was measured in both demo-end and practice-m0  [{"demo-end":375,"practice-m0":375}]
+PASS 375x730: TC-R73 entering practice from the finished demo changes the board width by 0px - no more than the #428 baseline of 40px (the job measured 56 after #428; the target is 0, so this ceiling only falls)  [{"jump":0,"demoEnd":375,"practice":375}]
+PASS TC-R64c T0a 375x536 INSTRUMENT: exactly one button is reachable by the ACCESSIBLE NAME 'Try again' - the one string that is identical at every geometry  [{"seen":[{"t":"","a":"Try again","w":67}],"newHits":1}]
+PASS TC-R64c T0b 375x536 NEGATIVE CONTROL: the OLD selector /^↻ Try again$/ matches NO button here, which is why gates/drive/lesson.js's practice-tryagain threw at this geometry on every bundle  [{"seen":[{"t":"","a":"Try again","w":67}],"oldHits":0}]
+PASS TC-R64c T1 375x536 the wrong-move line IS PRESENT before anything claims it was cleared [#385]  [{"note":"✗ d4 isn't the line. Try again. (Tap 💡 Hint to see it.) · 1 of 5"}]
+PASS TC-R64c T1e 375x536 zero app errors in the wrong state  [[]]
+PASS TC-R64c T2 375x536 D.states['practice-tryagain'] REACHES ITS STATE instead of throwing - tapBtn throws when its target is absent, which is how this state failed silently rather than loudly  [{"threw":null}]
+PASS TC-R64c T3 375x536 and the wrong-move line is CLEARED: the note is back to the move-0 prompt  [{"note":"Your move (White) · 1 of 5 Using 💡 means this run won’t bank a day."}]
+PASS TC-R64c T3e 375x536 zero app errors through the Try-again tap  [[]]
+PASS TC-R64c T0a 320x540 INSTRUMENT: exactly one button is reachable by the ACCESSIBLE NAME 'Try again' - the one string that is identical at every geometry  [{"seen":[{"t":"","a":"Try again","w":56}],"newHits":1}]
+PASS TC-R64c T0b 320x540 NEGATIVE CONTROL: the OLD selector /^↻ Try again$/ matches NO button here, which is why gates/drive/lesson.js's practice-tryagain threw at this geometry on every bundle  [{"seen":[{"t":"","a":"Try again","w":56}],"oldHits":0}]
+PASS TC-R64c T1 320x540 the wrong-move line IS PRESENT before anything claims it was cleared [#385]  [{"note":"✗ d4 isn't the line. Try again. (Tap 💡 Hint to see it.) · 1 of 5"}]
+PASS TC-R64c T1e 320x540 zero app errors in the wrong state  [[]]
+PASS TC-R64c T2 320x540 D.states['practice-tryagain'] REACHES ITS STATE instead of throwing - tapBtn throws when its target is absent, which is how this state failed silently rather than loudly  [{"threw":null}]
+PASS TC-R64c T3 320x540 and the wrong-move line is CLEARED: the note is back to the move-0 prompt  [{"note":"Your move (White) · 1 of 5 Using 💡 means this run won’t bank a day."}]
+PASS TC-R64c T3e 320x540 zero app errors through the Try-again tap  [[]]
+PASS 375x761: TC-LS-051 DENOMINATOR the Review transport row shows its controls at ply 10 (First move | Previous move | Next key moment (11) | Analyze this position | Flip board | Next move | Last move)  [[{"a":"First move","glyph":false,"fs":14,"rad":"12px","bw":0,"mh":"44px","ff":"\"Segoe UI\", system-ui, sans-serif","w":44.7,"h":44},{"a":"Previous move","glyph":false,"fs":14,"rad":"12px","bw":0,"mh":"44px","ff":"\"Segoe UI\", system-ui, sans-serif","w":44.7,"h":44},{"a":"Next key moment (11)","glyph":false,"fs":14,"rad":"12px","bw":0,"mh":"44px","ff":"\"Segoe UI\", system-ui, sans-serif","w":44.7,"h":44},{"a":"Analyze this position","glyph":false,"fs":21,"rad":"12px","bw":0,"mh":"44px","ff":"\"Segoe UI\", system-ui, sans-serif","w":44.7,"h":44},{"a":"Flip board","glyph":false,"fs":21,"rad":"12px","bw":0,"mh":"44px","ff":"\"Segoe UI\", system-ui, sans-serif","w":44.7,"h":44},{"a":"Next move","glyph":false,"fs":14,"rad":"12px","bw":0,"mh":"44px","ff":"\"Segoe UI\", system-ui, sans-serif","w":44.7,"h":44},{"a":"Last move","glyph":false,"fs":14,"rad":"12px","bw":0,"mh":"44px","ff":"\"Segoe UI\", system-ui, sans-serif","w":44.7,"h":44}]]
+PASS 375x761 demo-end: TC-LS-051 DENOMINATOR the lesson footer shows its 5 buttons  [["Close lesson","Back a move","Play or pause","More for this lesson","Forward a move"]]
+PASS 375x761 demo-end: TC-LS-051 every lesson footer TEXT glyph carries the footer glyph size (21px; lesson 21)  [[]]
+PASS 375x761 demo-end: TC-LS-051 every lesson footer button has the Review button SHAPE - radius 12px, no outline, min-height 44px, one font family  [[]]
+PASS 375x761 demo-end: TC-LS-051 every footer icon tap target on both rows is at least 44 tall and every glyph button at least 44 wide  [[]]
+PASS 375x761 practice-m0: TC-LS-051 DENOMINATOR the lesson footer shows its 2 buttons  [["Close lesson","More for this lesson"]]
+PASS 375x761 practice-m0: TC-LS-051 every lesson footer TEXT glyph carries the footer glyph size (21px; lesson 21)  [[]]
+PASS 375x761 practice-m0: TC-LS-051 every lesson footer button has the Review button SHAPE - radius 12px, no outline, min-height 44px, one font family  [[]]
+PASS 375x761 practice-m0: TC-LS-051 every footer icon tap target on both rows is at least 44 tall and every glyph button at least 44 wide  [[]]
+PASS 320x568: TC-LS-051 DENOMINATOR the Review transport row shows its controls at ply 10 (First move | Previous move | Next key moment (11) | Analyze this position | Next move | Last move)  [[{"a":"First move","glyph":false,"fs":14,"rad":"12px","bw":0,"mh":"44px","ff":"\"Segoe UI\", system-ui, sans-serif","w":45,"h":44},{"a":"Previous move","glyph":false,"fs":14,"rad":"12px","bw":0,"mh":"44px","ff":"\"Segoe UI\", system-ui, sans-serif","w":45,"h":44},{"a":"Next key moment (11)","glyph":false,"fs":14,"rad":"12px","bw":0,"mh":"44px","ff":"\"Segoe UI\", system-ui, sans-serif","w":45,"h":44},{"a":"Analyze this position","glyph":false,"fs":21,"rad":"12px","bw":0,"mh":"44px","ff":"\"Segoe UI\", system-ui, sans-serif","w":45,"h":44},{"a":"Next move","glyph":false,"fs":14,"rad":"12px","bw":0,"mh":"44px","ff":"\"Segoe UI\", system-ui, sans-serif","w":45,"h":44},{"a":"Last move","glyph":false,"fs":14,"rad":"12px","bw":0,"mh":"44px","ff":"\"Segoe UI\", system-ui, sans-serif","w":45,"h":44}]]
+PASS 320x568 demo-end: TC-LS-051 DENOMINATOR the lesson footer shows its 5 buttons  [["Close lesson","Back a move","Play or pause","More for this lesson","Forward a move"]]
+PASS 320x568 demo-end: TC-LS-051 every lesson footer TEXT glyph carries the footer glyph size (21px; lesson 21)  [[]]
+PASS 320x568 demo-end: TC-LS-051 every lesson footer button has the Review button SHAPE - radius 12px, no outline, min-height 44px, one font family  [[]]
+PASS 320x568 demo-end: TC-LS-051 every footer icon tap target on both rows is at least 44 tall and every glyph button at least 44 wide  [[]]
+PASS 320x568 practice-m0: TC-LS-051 DENOMINATOR the lesson footer shows its 2 buttons  [["Close lesson","More for this lesson"]]
+PASS 320x568 practice-m0: TC-LS-051 every lesson footer TEXT glyph carries the footer glyph size (21px; lesson 21)  [[]]
+PASS 320x568 practice-m0: TC-LS-051 every lesson footer button has the Review button SHAPE - radius 12px, no outline, min-height 44px, one font family  [[]]
+PASS 320x568 practice-m0: TC-LS-051 every footer icon tap target on both rows is at least 44 tall and every glyph button at least 44 wide  [[]]
+PASS TC-R64e DENOMINATOR: the gallery renders BOTH lists - 29 ask card(s) and 8 state card(s) - and the state card numbered 3 exists, so an ordinal collision is constructible and distinguishable  [{"asks":29,"states":8,"third":"3 · k11 · Lesson at the end of the demo (#371)"}]
+PASS TC-R64e the third ask card was INJECTED into the ask list AND SITS BEFORE THE FIRST STATE CARD in DOM order (index 29 against 30), so the queue now numbers to 3 the way it will when Kunal asks a third question - the two lists share one flex column, so position is the whole point  [{"ok":true,"asks":30,"injectedIndex":29,"firstStateIndex":30}]
+PASS TC-R64e NEGATIVE CONTROL: the OLD unscoped locator `button` + /^3 · / resolves to the ASK card - "3 · DRL · The drills: the mistake hint names the idea, Prev and Next clear of the tab bar, the brilliant chooser, Show move with its whole explanation" - which is the defect reproduced, so this pair is measuring the scope and not a selector that was never ambiguous  [{"ct":"ask-card","title":"3 · DRL · The drills: the mistake hint names the idea, Prev and Next clear of the tab bar, the brilliant chooser, Show move with its whole explanation"}]
+PASS TC-R64e and the SCOPED locator used by b.card(N) resolves to the STATE card - "3 · k11 · Lesson at the end of the demo (#371)" - with a third ask card present, so the lesson gates keep reaching the k11 demo-end fixture  [{"ct":"state-card","title":"3 · k11 · Lesson at the end of the demo (#371)"}]
+PASS TC-R64e and the two resolutions are DIFFERENT buttons, so neither assertion above could have been satisfied by both locators finding the same thing  [{"unscoped":"3 · DRL · The drills: the mistake hint names the idea, Prev and Next clear of the tab bar, the brilliant chooser, Show move with its whole explanation","scoped":"3 · k11 · Lesson at the end of the demo (#371)"}]
+PASS TC-R152e 320x568 DENOMINATOR the last lesson is the longest real name in the library ("Albin Counter-Gambit: Lasker Trap", 33 characters, of 166)  [{"nm":"Albin Counter-Gambit: Lasker Trap","i":26,"n":166}]
+PASS TC-R152e 320x568: Home's Daily 3 card names the lesson to continue IN FULL ("Continue: Albin Counter-Gambit: Lasker Trap") and paints all of it on screen  [{"t":"Continue: Albin Counter-Gambit: Lasker Trap","sw":239,"cw":239,"inkR":0,"clipR":-71.4,"vw":320,"right":248.6}]
+PASS TC-R152e 320x568: zero app errors  [[]]
+PASS TC-R152e 375x761 DENOMINATOR the last lesson is the longest real name in the library ("Albin Counter-Gambit: Lasker Trap", 33 characters, of 166)  [{"nm":"Albin Counter-Gambit: Lasker Trap","i":26,"n":166}]
+PASS TC-R152e 375x761: Home's Daily 3 card names the lesson to continue IN FULL ("Continue: Albin Counter-Gambit: Lasker Trap") and paints all of it on screen  [{"t":"Continue: Albin Counter-Gambit: Lasker Trap","sw":239,"cw":239,"inkR":0,"clipR":-97.2,"vw":375,"right":277.8}]
+PASS TC-R152e 375x761: zero app errors  [[]]
+PASS TC-LS-053 PRECONDITION the placement read sees a board of 64 squares with the pieces on it (32 occupied), so equality below compares a real position  [{"n":64,"pieces":32}]
+PASS TC-LS-053 PRECONDITION practice reached and 1.e4 accepted: the note reads the correct-move line and the footer is the practice footer  [{"n0":"2 of 5 · ✓ e4, correct: king's pawn. The most popular and best first move.","f0":"Close lesson|More for this lesson"}]
+PASS TC-LS-053 closed with X and re-opened from the SAME row: the note is the one it was left on, not the demo at ply 0  [{"r1":true,"n0":"2 of 5 · ✓ e4, correct: king's pawn. The most popular and best first move.","n1":"2 of 5 · ✓ e4, correct: king's pawn. The most popular and best first move."}]
+PASS TC-LS-053 and it is still PRACTICE: the footer is Close and More only, the demo transport is not back  [{"f1":"Close lesson|More for this lesson"}]
+PASS TC-LS-053 and the BOARD is the one it was left on: the placement after X and the same row equals the placement read before the close (1.e4 and the book reply on it)  [{"same":true,"before":32,"after":32}]
+PASS TC-LS-053 PRECONDITION the Home route was driven without a page reload (the marker survived)  [{"r2":true,"mk":true}]
+PASS TC-LS-053 PRECONDITION Home was ON SCREEN between the close and the re-open (b.onHome() after b.home()), so the route is X -> Home -> Discover and not a jump from the lesson list  [{"onH":true}]
+PASS TC-LS-053 left to Home and re-reached through Discover -> Openings -> the same row: still practice, on the same note  [{"r2":true,"n2":"2 of 5 · ✓ e4, correct: king's pawn. The most popular and best first move.","f2":"Close lesson|More for this lesson"}]
+PASS TC-LS-053 and through Home the BOARD is still the one it was left on (placement equal to the one read before the first close)  [{"same":true,"before":32,"after":32}]
+PASS TC-LS-053 zero app errors through close and re-open  [[]]
+PASS TC-R152 320x568 demo-end DENOMINATOR the content set is the real lesson library: window.CTLESSONS names 166 lessons, so the widest name below is drawn from all of them  [{"n":166}]
+PASS TC-R152a 320x568 demo-end: the lesson name has its own line ([data-ct="lesson-name"]) on screen, it names the open lesson, and it paints all of itself (scrollWidth 208 <= clientWidth 208)  [{"txt":"King's Gambit","vis":true,"sw":208,"cw":208}]
+PASS TC-R152b 320x568 demo-end: that line holds the LONGEST real lesson name whole ("Albin Counter-Gambit: Lasker Trap", 292.33px on one line) in at most two lines ({"sw":208,"cw":208,"sh":34,"ch":34,"lines":2}), so no lesson in the library is cut  [{"need":292.33,"widest":"Albin Counter-Gambit: Lasker Trap","fit":{"sw":208,"cw":208,"sh":34,"ch":34,"lines":2}}]
+PASS TC-R152c 320x568 demo-end: the footer row of controls carries no lesson name any more - a variable-length label does not share a row with fixed controls  [{"footTexts":["✋"]}]
+PASS TC-R152d 320x568 PRECONDITION the More sheet opened from the footer and shows its two lesson buttons, and the widest real name was measured in their font ("Albin Counter-Gambit: Lasker Trap", 200.9px)  [{"opened":true,"n":2,"widest":"Albin Counter-Gambit: Lasker Trap","needPx":200.9}]
+PASS TC-R152d 320x568: each previous/next lesson button, holding the LONGEST real lesson name, paints all of it inside the button - the name wraps instead of being cut  [[{"t":"‹ Albin Counter-Gambit: Lasker Trap","cw":140,"sw":140,"sh":46,"ch":46,"ok":true},{"t":"Albin Counter-Gambit: Lasker Trap ›","cw":140,"sw":140,"sh":63,"ch":63,"ok":true}]]
+PASS TC-R152 320x568 demo-end: zero app errors  [[]]
+PASS TC-R152 320x568 practice DENOMINATOR the content set is the real lesson library: window.CTLESSONS names 166 lessons, so the widest name below is drawn from all of them  [{"n":166}]
+PASS TC-R152a 320x568 practice: the lesson name has its own line ([data-ct="lesson-name"]) on screen, it names the open lesson, and it paints all of itself (scrollWidth 208 <= clientWidth 208)  [{"txt":"King's Gambit","vis":true,"sw":208,"cw":208}]
+PASS TC-R152b 320x568 practice: that line holds the LONGEST real lesson name whole ("Albin Counter-Gambit: Lasker Trap", 292.33px on one line) in at most two lines ({"sw":208,"cw":208,"sh":34,"ch":34,"lines":2}), so no lesson in the library is cut  [{"need":292.33,"widest":"Albin Counter-Gambit: Lasker Trap","fit":{"sw":208,"cw":208,"sh":34,"ch":34,"lines":2}}]
+PASS TC-R152c 320x568 practice: the footer row of controls carries no lesson name any more - a variable-length label does not share a row with fixed controls  [{"footTexts":[]}]
+PASS TC-R152 320x568 practice: zero app errors  [[]]
+PASS TC-R152 375x568 demo-end DENOMINATOR the content set is the real lesson library: window.CTLESSONS names 166 lessons, so the widest name below is drawn from all of them  [{"n":166}]
+PASS TC-R152a 375x568 demo-end: the lesson name has its own line ([data-ct="lesson-name"]) on screen, it names the open lesson, and it paints all of itself (scrollWidth 263 <= clientWidth 263)  [{"txt":"King's Gambit","vis":true,"sw":263,"cw":263}]
+PASS TC-R152b 375x568 demo-end: that line holds the LONGEST real lesson name whole ("Albin Counter-Gambit: Lasker Trap", 292.33px on one line) in at most two lines ({"sw":263,"cw":263,"sh":34,"ch":34,"lines":2}), so no lesson in the library is cut  [{"need":292.33,"widest":"Albin Counter-Gambit: Lasker Trap","fit":{"sw":263,"cw":263,"sh":34,"ch":34,"lines":2}}]
+PASS TC-R152c 375x568 demo-end: the footer row of controls carries no lesson name any more - a variable-length label does not share a row with fixed controls  [{"footTexts":["✋"]}]
+PASS TC-R152d 375x568 PRECONDITION the More sheet opened from the footer and shows its two lesson buttons, and the widest real name was measured in their font ("Albin Counter-Gambit: Lasker Trap", 200.9px)  [{"opened":true,"n":2,"widest":"Albin Counter-Gambit: Lasker Trap","needPx":200.9}]
+PASS TC-R152d 375x568: each previous/next lesson button, holding the LONGEST real lesson name, paints all of it inside the button - the name wraps instead of being cut  [[{"t":"‹ Albin Counter-Gambit: Lasker Trap","cw":168,"sw":168,"sh":46,"ch":46,"ok":true},{"t":"Albin Counter-Gambit: Lasker Trap ›","cw":168,"sw":168,"sh":46,"ch":46,"ok":true}]]
+PASS TC-R152 375x568 demo-end: zero app errors  [[]]
+PASS TC-R152 375x568 practice DENOMINATOR the content set is the real lesson library: window.CTLESSONS names 166 lessons, so the widest name below is drawn from all of them  [{"n":166}]
+PASS TC-R152a 375x568 practice: the lesson name has its own line ([data-ct="lesson-name"]) on screen, it names the open lesson, and it paints all of itself (scrollWidth 263 <= clientWidth 263)  [{"txt":"King's Gambit","vis":true,"sw":263,"cw":263}]
+PASS TC-R152b 375x568 practice: that line holds the LONGEST real lesson name whole ("Albin Counter-Gambit: Lasker Trap", 292.33px on one line) in at most two lines ({"sw":263,"cw":263,"sh":34,"ch":34,"lines":2}), so no lesson in the library is cut  [{"need":292.33,"widest":"Albin Counter-Gambit: Lasker Trap","fit":{"sw":263,"cw":263,"sh":34,"ch":34,"lines":2}}]
+PASS TC-R152c 375x568 practice: the footer row of controls carries no lesson name any more - a variable-length label does not share a row with fixed controls  [{"footTexts":[]}]
+PASS TC-R152 375x568 practice: zero app errors  [[]]
+PASS TC-R152 360x640 demo-end DENOMINATOR the content set is the real lesson library: window.CTLESSONS names 166 lessons, so the widest name below is drawn from all of them  [{"n":166}]
+PASS TC-R152a 360x640 demo-end: the lesson name has its own line ([data-ct="lesson-name"]) on screen, it names the open lesson, and it paints all of itself (scrollWidth 248 <= clientWidth 248)  [{"txt":"King's Gambit","vis":true,"sw":248,"cw":248}]
+PASS TC-R152b 360x640 demo-end: that line holds the LONGEST real lesson name whole ("Albin Counter-Gambit: Lasker Trap", 292.33px on one line) in at most two lines ({"sw":248,"cw":248,"sh":34,"ch":34,"lines":2}), so no lesson in the library is cut  [{"need":292.33,"widest":"Albin Counter-Gambit: Lasker Trap","fit":{"sw":248,"cw":248,"sh":34,"ch":34,"lines":2}}]
+PASS TC-R152c 360x640 demo-end: the footer row of controls carries no lesson name any more - a variable-length label does not share a row with fixed controls  [{"footTexts":["✋"]}]
+PASS TC-R152d 360x640 PRECONDITION the More sheet opened from the footer and shows its two lesson buttons, and the widest real name was measured in their font ("Albin Counter-Gambit: Lasker Trap", 200.9px)  [{"opened":true,"n":2,"widest":"Albin Counter-Gambit: Lasker Trap","needPx":200.9}]
+PASS TC-R152d 360x640: each previous/next lesson button, holding the LONGEST real lesson name, paints all of it inside the button - the name wraps instead of being cut  [[{"t":"‹ Albin Counter-Gambit: Lasker Trap","cw":160,"sw":160,"sh":46,"ch":46,"ok":true},{"t":"Albin Counter-Gambit: Lasker Trap ›","cw":160,"sw":160,"sh":46,"ch":46,"ok":true}]]
+PASS TC-R152 360x640 demo-end: zero app errors  [[]]
+PASS TC-R152 360x640 practice DENOMINATOR the content set is the real lesson library: window.CTLESSONS names 166 lessons, so the widest name below is drawn from all of them  [{"n":166}]
+PASS TC-R152a 360x640 practice: the lesson name has its own line ([data-ct="lesson-name"]) on screen, it names the open lesson, and it paints all of itself (scrollWidth 248 <= clientWidth 248)  [{"txt":"King's Gambit","vis":true,"sw":248,"cw":248}]
+PASS TC-R152b 360x640 practice: that line holds the LONGEST real lesson name whole ("Albin Counter-Gambit: Lasker Trap", 292.33px on one line) in at most two lines ({"sw":248,"cw":248,"sh":34,"ch":34,"lines":2}), so no lesson in the library is cut  [{"need":292.33,"widest":"Albin Counter-Gambit: Lasker Trap","fit":{"sw":248,"cw":248,"sh":34,"ch":34,"lines":2}}]
+PASS TC-R152c 360x640 practice: the footer row of controls carries no lesson name any more - a variable-length label does not share a row with fixed controls  [{"footTexts":[]}]
+PASS TC-R152 360x640 practice: zero app errors  [[]]
+PASS TC-R152 375x761 demo-end DENOMINATOR the content set is the real lesson library: window.CTLESSONS names 166 lessons, so the widest name below is drawn from all of them  [{"n":166}]
+PASS TC-R152a 375x761 demo-end: the lesson name has its own line ([data-ct="lesson-name"]) on screen, it names the open lesson, and it paints all of itself (scrollWidth 263 <= clientWidth 263)  [{"txt":"King's Gambit","vis":true,"sw":263,"cw":263}]
+PASS TC-R152b 375x761 demo-end: that line holds the LONGEST real lesson name whole ("Albin Counter-Gambit: Lasker Trap", 292.33px on one line) in at most two lines ({"sw":263,"cw":263,"sh":34,"ch":34,"lines":2}), so no lesson in the library is cut  [{"need":292.33,"widest":"Albin Counter-Gambit: Lasker Trap","fit":{"sw":263,"cw":263,"sh":34,"ch":34,"lines":2}}]
+PASS TC-R152c 375x761 demo-end: the footer row of controls carries no lesson name any more - a variable-length label does not share a row with fixed controls  [{"footTexts":["✋"]}]
+PASS TC-R152d 375x761 PRECONDITION the More sheet opened from the footer and shows its two lesson buttons, and the widest real name was measured in their font ("Albin Counter-Gambit: Lasker Trap", 200.9px)  [{"opened":true,"n":2,"widest":"Albin Counter-Gambit: Lasker Trap","needPx":200.9}]
+PASS TC-R152d 375x761: each previous/next lesson button, holding the LONGEST real lesson name, paints all of it inside the button - the name wraps instead of being cut  [[{"t":"‹ Albin Counter-Gambit: Lasker Trap","cw":168,"sw":168,"sh":46,"ch":46,"ok":true},{"t":"Albin Counter-Gambit: Lasker Trap ›","cw":168,"sw":168,"sh":46,"ch":46,"ok":true}]]
+PASS TC-R152 375x761 demo-end: zero app errors  [[]]
+PASS TC-R152 375x761 practice DENOMINATOR the content set is the real lesson library: window.CTLESSONS names 166 lessons, so the widest name below is drawn from all of them  [{"n":166}]
+PASS TC-R152a 375x761 practice: the lesson name has its own line ([data-ct="lesson-name"]) on screen, it names the open lesson, and it paints all of itself (scrollWidth 263 <= clientWidth 263)  [{"txt":"King's Gambit","vis":true,"sw":263,"cw":263}]
+PASS TC-R152b 375x761 practice: that line holds the LONGEST real lesson name whole ("Albin Counter-Gambit: Lasker Trap", 292.33px on one line) in at most two lines ({"sw":263,"cw":263,"sh":34,"ch":34,"lines":2}), so no lesson in the library is cut  [{"need":292.33,"widest":"Albin Counter-Gambit: Lasker Trap","fit":{"sw":263,"cw":263,"sh":34,"ch":34,"lines":2}}]
+PASS TC-R152c 375x761 practice: the footer row of controls carries no lesson name any more - a variable-length label does not share a row with fixed controls  [{"footTexts":[]}]
+PASS TC-R152 375x761 practice: zero app errors  [[]]
+PASS TC-R152 390x844 demo-end DENOMINATOR the content set is the real lesson library: window.CTLESSONS names 166 lessons, so the widest name below is drawn from all of them  [{"n":166}]
+PASS TC-R152a 390x844 demo-end: the lesson name has its own line ([data-ct="lesson-name"]) on screen, it names the open lesson, and it paints all of itself (scrollWidth 278 <= clientWidth 278)  [{"txt":"King's Gambit","vis":true,"sw":278,"cw":278}]
+PASS TC-R152b 390x844 demo-end: that line holds the LONGEST real lesson name whole ("Albin Counter-Gambit: Lasker Trap", 292.33px on one line) in at most two lines ({"sw":278,"cw":278,"sh":34,"ch":34,"lines":2}), so no lesson in the library is cut  [{"need":292.33,"widest":"Albin Counter-Gambit: Lasker Trap","fit":{"sw":278,"cw":278,"sh":34,"ch":34,"lines":2}}]
+PASS TC-R152c 390x844 demo-end: the footer row of controls carries no lesson name any more - a variable-length label does not share a row with fixed controls  [{"footTexts":["✋"]}]
+PASS TC-R152d 390x844 PRECONDITION the More sheet opened from the footer and shows its two lesson buttons, and the widest real name was measured in their font ("Albin Counter-Gambit: Lasker Trap", 200.9px)  [{"opened":true,"n":2,"widest":"Albin Counter-Gambit: Lasker Trap","needPx":200.9}]
+PASS TC-R152d 390x844: each previous/next lesson button, holding the LONGEST real lesson name, paints all of it inside the button - the name wraps instead of being cut  [[{"t":"‹ Albin Counter-Gambit: Lasker Trap","cw":175,"sw":175,"sh":46,"ch":46,"ok":true},{"t":"Albin Counter-Gambit: Lasker Trap ›","cw":175,"sw":175,"sh":46,"ch":46,"ok":true}]]
+PASS TC-R152 390x844 demo-end: zero app errors  [[]]
+PASS TC-R152 390x844 practice DENOMINATOR the content set is the real lesson library: window.CTLESSONS names 166 lessons, so the widest name below is drawn from all of them  [{"n":166}]
+PASS TC-R152a 390x844 practice: the lesson name has its own line ([data-ct="lesson-name"]) on screen, it names the open lesson, and it paints all of itself (scrollWidth 278 <= clientWidth 278)  [{"txt":"King's Gambit","vis":true,"sw":278,"cw":278}]
+PASS TC-R152b 390x844 practice: that line holds the LONGEST real lesson name whole ("Albin Counter-Gambit: Lasker Trap", 292.33px on one line) in at most two lines ({"sw":278,"cw":278,"sh":34,"ch":34,"lines":2}), so no lesson in the library is cut  [{"need":292.33,"widest":"Albin Counter-Gambit: Lasker Trap","fit":{"sw":278,"cw":278,"sh":34,"ch":34,"lines":2}}]
+PASS TC-R152c 390x844 practice: the footer row of controls carries no lesson name any more - a variable-length label does not share a row with fixed controls  [{"footTexts":[]}]
+PASS TC-R152 390x844 practice: zero app errors  [[]]
+PASS 375x761 demo-end: TC-R339 PRECONDITION the MOVES panel and the fixed lesson footer are both laid out  [{"panelBottom":706,"panelH":102.6,"footTop":706,"fixed":true,"band":0}]
+PASS 375x761 demo-end: TC-R339 no blank band opens under the lesson column - the MOVES panel runs down to the footer (0px between them; 9 measured, band 0 to 10.5)  [{"panelBottom":706,"panelH":102.6,"footTop":706,"fixed":true,"band":0}]
+PASS 375x761 demo-end: TC-R339 zero app errors  [[]]
+PASS 375x761 practice-m0: TC-R339 PRECONDITION the MOVES panel and the fixed lesson footer are both laid out  [{"panelBottom":706,"panelH":102.6,"footTop":706,"fixed":true,"band":0}]
+PASS 375x761 practice-m0: TC-R339 no blank band opens under the lesson column - the MOVES panel runs down to the footer (0px between them; 9 measured, band 0 to 10.5)  [{"panelBottom":706,"panelH":102.6,"footTop":706,"fixed":true,"band":0}]
+PASS 375x761 practice-m0: TC-R339 zero app errors  [[]]
+PASS TC-LS-058 kunal761 DENOMINATOR every note in the library was laid out: 2259 notes of 166 lessons in the painted box's own font and width  [{"w":351,"h":115,"font":"14.5px 19.14px"}]
+PASS TC-LS-058 kunal761 notes that do not fit the 115px note scroller: 2 of 2259 (pin 54); the longest need 134px (Evans Gambit ply 19), 134px (Bishop & Knight Mate ply 31)  [{"w":351,"h":115,"font":"14.5px 19.14px","lessons":166,"n":2259,"over":2,"worst":[[134,"Evans Gambit",19],[134,"Bishop & Knight Mate",31]]}]
+PASS TC-LS-058b kunal761 Back-Rank Mate ply 1: the method clause ends at 36.1px of the 115px note scroller - read without "more"  [{"name":"Back-Rank Mate","ply":1,"found":true,"over":false,"end":36.1,"h":115}]
+PASS TC-LS-058b kunal761 King & Queen Mate ply 9: the method clause ends at 36.1px of the 115px note scroller - read without "more"  [{"name":"King & Queen Mate","ply":9,"found":true,"over":false,"end":36.1,"h":115}]
+PASS TC-LS-058b kunal761 Queen vs Pawn ply 11: the method clause ends at 36.1px of the 115px note scroller - read without "more"  [{"name":"Queen vs Pawn","ply":11,"found":true,"over":false,"end":36.1,"h":115}]
+PASS TC-LS-058b kunal761 Bishop & Knight Mate ply 31: the method clause ends at 36.1px of the 115px note scroller (the note overflows; laid out beside the more chip) - read without "more"  [{"name":"Bishop & Knight Mate","ply":31,"found":true,"over":true,"end":36.1,"h":115}]
+PASS TC-LS-058b kunal761 Rook vs Pawn ply 3: the method clause ends at 36.1px of the 115px note scroller - read without "more"  [{"name":"Rook vs Pawn","ply":3,"found":true,"over":false,"end":36.1,"h":115}]
+PASS TC-LS-058 se DENOMINATOR every note in the library was laid out: 2259 notes of 166 lessons in the painted box's own font and width  [{"w":296,"h":77,"font":"14.5px 19.14px"}]
+PASS TC-LS-058 se notes that do not fit the 77px note scroller: 39 of 2259 (pin 101); the longest need 153px (Evans Gambit ply 19), 153px (Bishop & Knight Mate ply 31), 134px (Smothered Mate ply 3)  [{"w":296,"h":77,"font":"14.5px 19.14px","lessons":166,"n":2259,"over":39,"worst":[[153,"Evans Gambit",19],[153,"Bishop & Knight Mate",31],[134,"Smothered Mate",3]]}]
+PASS TC-LS-058b se Back-Rank Mate ply 1: the method clause ends at 36.1px of the 77px note scroller (the note overflows; laid out beside the more chip) - read without "more"  [{"name":"Back-Rank Mate","ply":1,"found":true,"over":true,"end":36.1,"h":77}]
+PASS TC-LS-058b se King & Queen Mate ply 9: the method clause ends at 36.1px of the 77px note scroller - read without "more"  [{"name":"King & Queen Mate","ply":9,"found":true,"over":false,"end":36.1,"h":77}]
+PASS TC-LS-058b se Queen vs Pawn ply 11: the method clause ends at 55.3px of the 77px note scroller (the note overflows; laid out beside the more chip) - read without "more"  [{"name":"Queen vs Pawn","ply":11,"found":true,"over":true,"end":55.3,"h":77}]
+PASS TC-LS-058b se Bishop & Knight Mate ply 31: the method clause ends at 36.1px of the 77px note scroller (the note overflows; laid out beside the more chip) - read without "more"  [{"name":"Bishop & Knight Mate","ply":31,"found":true,"over":true,"end":36.1,"h":77}]
+PASS TC-LS-058b se Rook vs Pawn ply 3: the method clause ends at 55.3px of the 77px note scroller (the note overflows; laid out beside the more chip) - read without "more"  [{"name":"Rook vs Pawn","ply":3,"found":true,"over":true,"end":55.3,"h":77}]
+PASS TC-LS-061 kunal761 PRECONDITION practice is at move 1 of the Italian Game with hints OFF  [{"note":"Your move (White) · 1 of 5 Using 💡 means this run won’t bank a day.","warn":"Using 💡 means this run won’t bank a day."}]
+PASS TC-LS-061 kunal761 with hints OFF the prompt carries no hint words (neither the hook nor the note's text)  [{"note":"Your move (White) · 1 of 5 Using 💡 means this run won’t bank a day."}]
+PASS TC-LS-061 kunal761 with hints ON the prompt says the lesson's note for move 1 in words, without naming the move ("💡 King's pawn. The most popular and best first move.", want "King's pawn. The most popular and best first move")  [{"note":"💡 King's pawn. The most popular and best first move. Your move (White) · 1 of 5 Hints are on, so this run won’t bank a day. more ▾","words":"💡 King's pawn. The most popular and best first move."}]
+PASS TC-LS-061 kunal761 turning hints on to show the words does not move the board  [{"before":{"x":-0.015625,"y":226.40625,"w":375.03125,"h":375.03125,"sq":46.87890625,"flip":false,"kids":64},"after":{"x":-0.015625,"y":226.40625,"w":375.03125,"h":375.03125,"sq":46.87890625,"flip":false,"kids":64}}]
+PASS TC-LS-061c kunal761 move 1, hints on: the line "Your move (White) · 1 of 5" is either whole inside the box [100,215] or clamped with an ellipsis ending inside it (cut true, clamp 1, element ends 157, lines 139-155)  [{"found":true,"text":"Your move (White) · 1 of 5","box":[100,215],"cut":true,"clamp":"1","elBot":157,"endsIn":true,"lines":"139-155","cnt":{"in":true,"at":"139-155","value":"1 of 5","clamped":true,"onLast":true,"right":226.5,"lineEnd":289,"ell":14.5,"whole":true}}]
+PASS TC-LS-061c kunal761 move 1, hints on: the count "N of M" stays inside the box as it shows (at 139-155, box [100,215])  [{"found":true,"text":"Your move (White) · 1 of 5","box":[100,215],"cut":true,"clamp":"1","elBot":157,"endsIn":true,"lines":"139-155","cnt":{"in":true,"at":"139-155","value":"1 of 5","clamped":true,"onLast":true,"right":226.5,"lineEnd":289,"ell":14.5,"whole":true}}]
+PASS TC-LS-061c kunal761 move 1, hints on: the count is painted whole as "1 of 5" - on the clamped last line, its right edge 226.5 + the ellipsis 14.5 against the line end 289  [{"in":true,"at":"139-155","value":"1 of 5","clamped":true,"onLast":true,"right":226.5,"lineEnd":289,"ell":14.5,"whole":true}]
+PASS TC-LS-061b kunal761 at move 1 the hint words lie inside the note box as it shows, without a tap (words 101-117,120-136 in box [100,215]), and no line is cut at its edge ()  [{"box":[100,215],"words":"101-117,120-136","wordsIn":true,"strip":[],"st":0}]
+PASS TC-LS-061c kunal761 after e4, hints on: the line "2 of 5 · ✓ e4, correct: king's pawn. The most popular and be" is either whole inside the box [100,215] or clamped with an ellipsis ending inside it (cut false, clamp 2, element ends 157, lines 120-136,139-155)  [{"found":true,"text":"2 of 5 · ✓ e4, correct: king's pawn. The most popular and be","box":[100,215],"cut":false,"clamp":"2","elBot":157,"endsIn":true,"lines":"120-136,139-155","cnt":{"in":true,"at":"120-136","value":"2 of 5","clamped":false,"onLast":false,"right":58.5,"lineEnd":363,"ell":14.5,"whole":true}}]
+PASS TC-LS-061b kunal761 after a correct move the next hint's words lie inside the note box as it shows (words 101-117 in box [100,215]), and no line is cut at its edge ()  [{"box":[100,215],"words":"101-117","wordsIn":true,"strip":[],"st":0}]
+PASS TC-LS-061b kunal761 the board has not moved after the correct move  [{"before":{"x":-0.015625,"y":226.40625,"w":375.03125,"h":375.03125,"sq":46.87890625,"flip":false,"kids":64},"after":{"x":-0.015625,"y":226.40625,"w":375.03125,"h":375.03125,"sq":46.87890625,"flip":false,"kids":64}}]
+PASS TC-LS-061c kunal761 after Nf3, hints on: the line "3 of 5 · ✓ " is either whole inside the box [100,215] or clamped with an ellipsis ending inside it (cut false, clamp none, element ends 174, lines 139-155)  [{"found":true,"text":"3 of 5 · ✓ ","box":[100,215],"cut":false,"clamp":"none","elBot":174,"endsIn":true,"lines":"139-155","cnt":{"in":true,"at":"139-155","value":"3 of 5","clamped":false,"onLast":false,"right":58.5,"lineEnd":266.8,"ell":14.5,"whole":true}}]
+PASS TC-LS-061b kunal761 after Nf3 too the hint words lie inside the note box (words 101-117,120-136 in box [100,215]), no line cut at its edge (), board still  [{"box":[100,215],"words":"101-117,120-136","wordsIn":true,"strip":[],"st":0}]
+PASS TC-LS-061 kunal761 after a correct e4 and the reply, the hint words are the note of the NEXT own move ("💡 Develop the knight and hit e5.", want "Develop the knight and hit e5"), not of e4  [{"note":"💡 Develop the knight and hit e5. 2 of 5 · ✓ e4, correct: king's pawn. The most popular and best first move.","words":"💡 Develop the knight and hit e5."}]
+PASS TC-LS-061 kunal761: zero app errors  [[]]
+PASS TC-LS-061 se PRECONDITION practice is at move 1 of the Italian Game with hints OFF  [{"note":"Your move (White) · 1 of 5 Using 💡 means this run won’t bank a day.","warn":"Using 💡 means this run won’t bank a day."}]
+PASS TC-LS-061 se with hints OFF the prompt carries no hint words (neither the hook nor the note's text)  [{"note":"Your move (White) · 1 of 5 Using 💡 means this run won’t bank a day."}]
+PASS TC-LS-061 se with hints ON the prompt says the lesson's note for move 1 in words, without naming the move ("💡 King's pawn. The most popular and best first move.", want "King's pawn. The most popular and best first move")  [{"note":"💡 King's pawn. The most popular and best first move. Your move · 1 of 5 Hints are on, so this run won’t bank a day. more ▾","words":"💡 King's pawn. The most popular and best first move."}]
+PASS TC-LS-061 se turning hints on to show the words does not move the board  [{"before":{"x":0,"y":144.125,"w":320,"h":320,"sq":40,"flip":false,"kids":64},"after":{"x":0,"y":144.125,"w":320,"h":320,"sq":40,"flip":false,"kids":64}}]
+PASS TC-LS-061c se move 1, hints on: the line "Your move · 1 of 5" is either whole inside the box [56,133] or clamped with an ellipsis ending inside it (cut true, clamp 1, element ends 113, lines 95-111)  [{"found":true,"text":"Your move · 1 of 5","box":[56,133],"cut":true,"clamp":"1","elBot":113,"endsIn":true,"lines":"95-111","cnt":{"in":true,"at":"95-111","value":"1 of 5","clamped":true,"onLast":true,"right":160.2,"lineEnd":234,"ell":14.5,"whole":true}}]
+PASS TC-LS-061c se move 1, hints on: the count "N of M" stays inside the box as it shows (at 95-111, box [56,133])  [{"found":true,"text":"Your move · 1 of 5","box":[56,133],"cut":true,"clamp":"1","elBot":113,"endsIn":true,"lines":"95-111","cnt":{"in":true,"at":"95-111","value":"1 of 5","clamped":true,"onLast":true,"right":160.2,"lineEnd":234,"ell":14.5,"whole":true}}]
+PASS TC-LS-061c se move 1, hints on: the count is painted whole as "1 of 5" - on the clamped last line, its right edge 160.2 + the ellipsis 14.5 against the line end 234  [{"in":true,"at":"95-111","value":"1 of 5","clamped":true,"onLast":true,"right":160.2,"lineEnd":234,"ell":14.5,"whole":true}]
+PASS TC-LS-061b se at move 1 the hint words lie inside the note box as it shows, without a tap (words 57-73,76-92,95-111 in box [56,133]), and no line is cut at its edge ()  [{"box":[56,133],"words":"57-73,76-92,95-111","wordsIn":true,"strip":[],"st":0}]
+PASS TC-LS-061c se after e4, hints on: the line "2 of 5 · ✓ e4, correct: king's pawn. The most popular and be" is either whole inside the box [56,133] or clamped with an ellipsis ending inside it (cut true, clamp 1, element ends 113, lines 95-111,114-130,134-150,153-169)  [{"found":true,"text":"2 of 5 · ✓ e4, correct: king's pawn. The most popular and be","box":[56,133],"cut":true,"clamp":"1","elBot":113,"endsIn":true,"lines":"95-111,114-130,134-150,153-169","cnt":{"in":true,"at":"95-111","value":"2 of 5","clamped":true,"onLast":true,"right":58.5,"lineEnd":234,"ell":14.5,"whole":true}}]
+PASS TC-LS-061b se after a correct move the next hint's words lie inside the note box as it shows (words 57-73,76-92 in box [56,133]), and no line is cut at its edge ()  [{"box":[56,133],"words":"57-73,76-92","wordsIn":true,"strip":[],"st":0}]
+PASS TC-LS-061b se the board has not moved after the correct move  [{"before":{"x":0,"y":144.125,"w":320,"h":320,"sq":40,"flip":false,"kids":64},"after":{"x":0,"y":144.125,"w":320,"h":320,"sq":40,"flip":false,"kids":64}}]
+PASS TC-LS-061c se after Nf3, hints on: the line "3 of 5 · ✓ " is either whole inside the box [56,133] or clamped with an ellipsis ending inside it (cut false, clamp none, element ends 0, lines )  [{"found":true,"text":"3 of 5 · ✓ ","box":[56,133],"cut":false,"clamp":"none","elBot":0,"endsIn":true,"lines":"","cnt":{"in":false,"at":"","value":"3 of 5","clamped":false,"onLast":false,"right":0,"lineEnd":0,"ell":14.5,"whole":true}}]
+PASS TC-LS-061b se after Nf3 too the hint words lie inside the note box (words 57-73,76-92,95-111 in box [56,133]), no line cut at its edge (), board still  [{"box":[56,133],"words":"57-73,76-92,95-111","wordsIn":true,"strip":[],"st":0}]
+PASS TC-LS-061 se after a correct e4 and the reply, the hint words are the note of the NEXT own move ("💡 Develop the knight and hit e5.", want "Develop the knight and hit e5"), not of e4  [{"note":"💡 Develop the knight and hit e5. 2 of 5 · ✓ e4, correct: king's pawn. The most popular and best first move. more ▾","words":"💡 Develop the knight and hit e5."}]
+PASS TC-LS-061 se: zero app errors  [[]]
+PASS TC-LS-064 kunal761 PRECONDITION practice is at move 1 of the Italian Game (e4 e5 Nf3 Nc6 Bc4) with hints OFF  [{"note":"Your move (White) · 1 of 5 Using 💡 means this run won’t bank a day.","warn":"Using 💡 means this run won’t bank a day.","line":["e4","e5","Nf3","Nc6","Bc4"]}]
+         TC-LS-064 kunal761 after e4 the note reads: 2 of 5 · ✓ e4, correct: king's pawn. The most popular and best first move.
+PASS TC-LS-064 kunal761 a correct e4 is confirmed with the lesson's own note for it ("✓ e4, correct: king's pawn. The most popular and best first move.")  [{"note":"2 of 5 · ✓ e4, correct: king's pawn. The most popular and best first move."}]
+PASS TC-R419 kunal761 the confirm after e4 starts with the count: "2 of 5 · ✓ e4, correct: king's pawn. The"  [{"note":"2 of 5 · ✓ e4, correct: king's pawn. The most popular and best first move."}]
+         TC-LS-064 kunal761 after Nf3 the note reads: 3 of 5 · ✓ Nf3, correct: develop the knight and hit e5.
+PASS TC-LS-064 kunal761 a correct Nf3 is confirmed with the lesson's own note for it ("✓ Nf3, correct: develop the knight and hit e5.")  [{"note":"3 of 5 · ✓ Nf3, correct: develop the knight and hit e5."}]
+PASS TC-R419 kunal761 and after Nf3 too: "3 of 5 · ✓ Nf3, correct: develop the kni"  [{"note":"3 of 5 · ✓ Nf3, correct: develop the knight and hit e5."}]
+         TC-LS-064 kunal761 3.Nxe5 with hints off, the note reads: ✗ Nxe5 hangs the knight (Nxe5). Try again. (Tap 💡 Hint to see it.) · 3 of 5
+PASS TC-LS-064 kunal761 with hints OFF a wrong 3.Nxe5 gives its reason ("✗ Nxe5 hangs the knight (Nxe5). Try again."), not "isn't the line"  [{"note":"✗ Nxe5 hangs the knight (Nxe5). Try again. (Tap 💡 Hint to see it.) · 3 of 5"}]
+         TC-LS-064 kunal761 hints turned on after the miss, the note reads: ✗ Nxe5 hangs the knight (Nxe5). Try again. (Tap 💡 Hint to see it.) · 3 of 5
+         TC-LS-064 kunal761 3.Nxe5 with hints on, the note reads: ✗ Nxe5 hangs the knight (Nxe5). The book move is Bc4: the Italian bishop, aimed at f7. Black's softest square. Try again. · 3 of 5 more ▾
+PASS TC-LS-064 kunal761 with hints ON the same wrong move gives the reason, the book move and what it is for ("✗ Nxe5 hangs the knight (Nxe5). The book move is Bc4: the Italian bishop, aimed at f7. Black's softest square. Try again.")  [{"note":"✗ Nxe5 hangs the knight (Nxe5). The book move is Bc4: the Italian bishop, aimed at f7. Black's softest square. Try again. · 3 of 5 more ▾","warn":null}]
+         TC-LS-064 kunal761 after Bc4 the note reads: 💡 Prepare d4 for a big center, and give the bishop a retreat. 4 of 5 · ✓ Bc4, correct: the Italian bishop, aimed at f7. Black's softest square. more ▾ | hint words for the next move: 💡 Prepare d4 for a big center, and give the bishop a retreat.
+PASS TC-LS-064 kunal761 then a correct Bc4 is confirmed with its note ("✓ Bc4, correct: the Italian bishop, aimed at f7. Black's softest square."), on screen or in the sheet behind the more chip  [{"note":"💡 Prepare d4 for a big center, and give the bishop a retreat. 4 of 5 · ✓ Bc4, correct: the Italian bishop, aimed at f7. Black's softest square. more ▾","sheet":null,"closed":null}]
+PASS TC-LS-064 kunal761 the board does not move through the correct moves, the two misses and the hint switch  [{"bd0":{"x":-0.015625,"y":226.40625,"w":375.03125,"h":375.03125,"sq":46.87890625,"flip":false,"kids":64},"bd1":{"x":-0.015625,"y":226.40625,"w":375.03125,"h":375.03125,"sq":46.87890625,"flip":false,"kids":64},"bd3":{"x":-0.015625,"y":226.40625,"w":375.03125,"h":375.03125,"sq":46.87890625,"flip":false,"kids":64},"bd5":{"x":-0.015625,"y":226.40625,"w":375.03125,"h":375.03125,"sq":46.87890625,"flip":false,"kids":64},"bd6":{"x":-0.015625,"y":226.40625,"w":375.03125,"h":375.03125,"sq":46.87890625,"flip":false,"kids":64}}]
+PASS TC-LS-064 kunal761: zero app errors  [[]]
+PASS TC-LS-064 se PRECONDITION practice is at move 1 of the Italian Game (e4 e5 Nf3 Nc6 Bc4) with hints OFF  [{"note":"Your move (White) · 1 of 5 Using 💡 means this run won’t bank a day.","warn":"Using 💡 means this run won’t bank a day.","line":["e4","e5","Nf3","Nc6","Bc4"]}]
+         TC-LS-064 se after e4 the note reads: 2 of 5 · ✓ e4, correct: king's pawn. The most popular and best first move.
+PASS TC-LS-064 se a correct e4 is confirmed with the lesson's own note for it ("✓ e4, correct: king's pawn. The most popular and best first move.")  [{"note":"2 of 5 · ✓ e4, correct: king's pawn. The most popular and best first move."}]
+PASS TC-R419 se the confirm after e4 starts with the count: "2 of 5 · ✓ e4, correct: king's pawn. The"  [{"note":"2 of 5 · ✓ e4, correct: king's pawn. The most popular and best first move."}]
+         TC-LS-064 se after Nf3 the note reads: 3 of 5 · ✓ Nf3, correct: develop the knight and hit e5.
+PASS TC-LS-064 se a correct Nf3 is confirmed with the lesson's own note for it ("✓ Nf3, correct: develop the knight and hit e5.")  [{"note":"3 of 5 · ✓ Nf3, correct: develop the knight and hit e5."}]
+PASS TC-R419 se and after Nf3 too: "3 of 5 · ✓ Nf3, correct: develop the kni"  [{"note":"3 of 5 · ✓ Nf3, correct: develop the knight and hit e5."}]
+         TC-LS-064 se 3.Nxe5 with hints off, the note reads: ✗ Nxe5 hangs the knight (Nxe5). Try again. (Tap 💡 Hint to see it.) · 3 of 5
+PASS TC-LS-064 se with hints OFF a wrong 3.Nxe5 gives its reason ("✗ Nxe5 hangs the knight (Nxe5). Try again."), not "isn't the line"  [{"note":"✗ Nxe5 hangs the knight (Nxe5). Try again. (Tap 💡 Hint to see it.) · 3 of 5"}]
+         TC-LS-064 se hints turned on after the miss, the note reads: ✗ Nxe5 hangs the knight (Nxe5). Try again. (Tap 💡 Hint to see it.) · 3 of 5
+         TC-LS-064 se 3.Nxe5 with hints on, the note reads: ✗ Nxe5 hangs the knight (Nxe5). The book move is Bc4: the Italian bishop, aimed at f7. Black's softest square. Try again. · 3 of 5 more ▾
+PASS TC-LS-064 se with hints ON the same wrong move gives the reason, the book move and what it is for ("✗ Nxe5 hangs the knight (Nxe5). The book move is Bc4: the Italian bishop, aimed at f7. Black's softest square. Try again.")  [{"note":"✗ Nxe5 hangs the knight (Nxe5). The book move is Bc4: the Italian bishop, aimed at f7. Black's softest square. Try again. · 3 of 5 more ▾","warn":null}]
+         TC-LS-064 se after Bc4 the note reads: 💡 Prepare d4 for a big center, and give the bishop a retreat. more ▾ | hint words for the next move: 💡 Prepare d4 for a big center, and give the bishop a retreat.
+PASS TC-LS-064 se then a correct Bc4 is confirmed with its note ("✓ Bc4, correct: the Italian bishop, aimed at f7. Black's softest square."), on screen or in the sheet behind the more chip (read from the sheet, then closed: true)  [{"note":"💡 Prepare d4 for a big center, and give the bishop a retreat. more ▾","sheet":"✓ Bc4, correct: the Italian bishop, aimed at f7. Black's softest square. 💡 Prepare d4 for a big center, and give the bishop a retreat. Close","closed":true}]
+PASS TC-LS-064 se the board does not move through the correct moves, the two misses and the hint switch  [{"bd0":{"x":0,"y":144.125,"w":320,"h":320,"sq":40,"flip":false,"kids":64},"bd1":{"x":0,"y":144.125,"w":320,"h":320,"sq":40,"flip":false,"kids":64},"bd3":{"x":0,"y":144.125,"w":320,"h":320,"sq":40,"flip":false,"kids":64},"bd5":{"x":0,"y":144.125,"w":320,"h":320,"sq":40,"flip":false,"kids":64},"bd6":{"x":0,"y":144.125,"w":320,"h":320,"sq":40,"flip":false,"kids":64}}]
+PASS TC-LS-064 se: zero app errors  [[]]
+     inputs observed (6 repository files read through fs or require): app.js gates/drive/lesson.js gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/11-lesson.js
+COVERAGE LESSON geos=kunal,390,w375h520,w320h540,se,w360,w375h667,kunal730,w375h536,kunal761,short375 configs=default,store=ct_acctgames+ct_accts
+LESSON: 330 pass, 0 fail
+    11-lesson: green (330 PASS)
+    gate-seconds: 11-lesson 460 of 900
+    resume-mark: gate 13/311 11-lesson | run 556e | bundle c4c593d519d0f200a9ab234a9bdb1098 | head 72b7a8baa647178f0ecb73676818d4aa8c812135 | tree ccdb1ac871f1d96ba211fecb73540bc2eb64ebe5 | state 5db1b36f6a5f7aae.d41d8cd98f00b204e9800998ecf8427e.97df614cfe9873be9e54557089172100 | body md5 145bced173a9494567505fe36fb3e147
+=== 110-review-fail-panel ===
+     bundle: app.js  md5 c4c593d519d0  stamp #556 - 2026-12-16 16:17 ET  (CT_APP)
+     toolchain: playwright 1.63.0 (/opt/node22/lib/node_modules/playwright)  chromium 158.0.8127.88  [no browser is pinned in gates/package.json]
+     fontconfig: gates/fonts.conf  ->  sans-serif resolves to "DejaVu Sans"   [#485, demoted to provenance at #544 - the browser, not fc-match, is what the pins depend on]
+     engineFail: review (stockfish workers are made to fail by the harness; read b.engineFail() for the count)
+PASS TC-SUITE-233 FONT PIN: the app stack's FIRST family "Segoe UI" falls through to the sentinel (322.15), which is true if and only if the calibrated fontconfig is in force. It read 322.15. A value ABOVE the sentinel means a system alias substituted a face - Inter in these images at 373.42 - and every absolute text-derived pin in this suite is then OFF CALIBRATION [#537 reddened ten gates on main's own unchanged bundle this way, with the face line printing clean]  [{"segoe":322.15,"sentinel":322.15,"systemUi":402.12,"sansSerif":348.28,"fontconfig":"gates/fonts.conf","fcMatchFace":"DejaVu Sans"}]
+     text metrics @16px over the reference string: system-ui 402.12  "Segoe UI" 322.15  sans-serif 348.28  (fall-through sentinel 322.15)  -- 'Segoe UI' (the app stack's first family) is unresolvable, so the root renders system-ui; expected in these images
+     NOTE: the app's stack and bare sans-serif differ by 53.84px on one line here, so every absolute text-derived pin in this suite is container-dependent [#480].
+PASS TC-R190 DENOMINATOR the review started and the harness killed 4 engine worker(s) on their review search  [{"started":true,"ef1":{"mode":"review","created":5,"failed":4,"spared":0}}]
+PASS TC-R190a the failure panel says the review stopped and that the engine stopped answering ("The review stopped before it finished." / "The engine stopped answering. Nothing you did caused it.")  [{"title":"The review stopped before it finished.","why":"The engine stopped answering. Nothing you did caused it.","retry":{"t":324.1875,"b":368.1875,"l":55.625,"r":161.484375,"h":44},"back":{"t":324.1875,"b":368.1875,"l":171.484375,"r":319.375,"h":44},"prog":false,"summ":false,"vw":375,"vh":761,"seam":{"why":"engine","msg":"engine-stopped"}}]
+PASS TC-R190a no review summary is shown for a review no engine finished  [{"summ":false,"seam":{"why":"engine","msg":"engine-stopped"}}]
+PASS TC-R190b Try again and Back to games are on screen, 44px or taller, and the progress line is gone  [{"retry":{"t":324.1875,"b":368.1875,"l":55.625,"r":161.484375,"h":44},"back":{"t":324.1875,"b":368.1875,"l":171.484375,"r":319.375,"h":44},"prog":false}]
+PASS TC-R190c Try again ran the review again (engine workers failed 4 -> 8) and ended on the panel again  [{"again":true,"ef1":{"mode":"review","created":5,"failed":4,"spared":0},"ef2":{"mode":"review","created":9,"failed":8,"spared":0}}]
+PASS TC-R190d Back to games leaves the panel and the Review entry screen (its paste box) is back  [{"back":true}]
+PASS TC-R190 zero app errors  [[]]
+     inputs observed (5 repository files read through fs or require): app.js gates/drive/review.js gates/fonts.conf gates/lib.js gates/regress/110-review-fail-panel.js
+COVERAGE 110-review-fail-panel geos=kunal761 configs=engineFail=review+store=ct_pool
+110-review-fail-panel: 8 pass, 0 fail
+    110-review-fail-panel: green (8 PASS)
+    gate-seconds: 110-review-fail-panel 98 of 900
+    resume-mark: gate 14/311 110-review-fail-panel | run 556e | bundle c4c593d519d0f200a9ab234a9bdb1098 | head 72b7a8baa647178f0ecb73676818d4aa8c812135 | tree ccdb1ac871f1d96ba211fecb73540bc2eb64ebe5 | state 5db1b36f6a5f7aae.d41d8cd98f00b204e9800998ecf8427e.97df614cfe9873be9e54557089172100 | body md5 9fcbf55c936ecb08b3432488ff9a56c1
+=== 111-bank-after-another-lesson ===
