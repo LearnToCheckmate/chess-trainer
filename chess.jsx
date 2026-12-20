@@ -15703,8 +15703,13 @@ function AppMain(){
                   const _scap=acctStoreCap();
                   const _b=ccAccts.map(id=>{const x=_bound1(id);const rs=_M[id]||[];
                     let old=0;rs.forEach(g=>{const d=(g&&g.date)||0;if(d>0&&(!old||d<old))old=d;});
-                    const full=rs.length>=_scap;
-                    return {...x,b:full?'games':x.b,id,old,full,n:rs.length};});
+                    // RV31 (#557, batch 18; jobs/forty-rows-is-not-evidence-of-a-cut-on-the-deployed-app-2026-09-30, the orchestrator's decision of
+                    // 20 Dec 2026: "A bound that did not bind is not stated"). SITTING AT THE STORE CAP IS NOT BY ITSELF A CUT: a store that dropped
+                    // games when a merge ran past the cap records 'games' (acctStore: merged.length>cap), so a store at exactly the cap whose recorded
+                    // bound is 'all' (his whole history fetched, and it is exactly that long) or 'months' (the walk's months filled it, nothing was
+                    // dropped) held no more than it shows. The cap sentence is stated only when the account's bound says the games cap cut it.
+                    const full=rs.length>=_scap&&x.b==='games';
+                    return {...x,id,old,full,n:rs.length};});
                   const _cut=_b.filter(x=>x.n>0&&(x.b==='games'||x.b==='months'));
                   const _gap=_b.some(x=>x.gap);
                   const _drop=(acctDropped||[]).filter(Boolean);
