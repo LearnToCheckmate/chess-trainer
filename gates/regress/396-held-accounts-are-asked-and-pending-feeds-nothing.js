@@ -11,7 +11,7 @@
 //  (e) kunal761: No, then a reload: ct_acctmine false, no question again (the once-per-device sweep flag), chip not-his.
 //  (f) kunal761: a game of the held account reviewed while its question is UNANSWERED adds nothing to the mistakes drill or the brilliant moves;
 //      the DENOMINATOR is the same game from the same account already answered Yes (ct_acctasked), which captures at least one row.
-// CONTROL-RECORD: PENDING 2026-12-20 total=0 red=0 scope=trial:000000000000 how=placeholder
+// CONTROL-RECORD: f3afcb4d 2026-12-20 total=16 red=11 scope=trial:6474ae0b4f2e how=THE PAIRS BREAK held-accounts-never-swept (the launch sweep never queues a held account, i.e. the tree before): the question lines and the reload line are red at kunal761 and se; the real tree reads 17 pass, 0 fail on trial 911920af1b4e (the three other pairs breaks, own-box-account-is-asked and pending-account-feeds-the-pools, each go red on their own lines)
 const L=require('../lib');
 const PGN=`[Event "Live Chess"]
 [Site "Chess.com"]
