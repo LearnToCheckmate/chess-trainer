@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 095f6458..a4de129c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11824,5 +11824,5 @@ function AppMain(){
+       {compact&&close}
+       <div style={{position:'relative',flex:'0 1 auto',minHeight:0,display:'flex',flexDirection:'column'}}>
+-        <div ref={revBubTxtRef} data-ct="rev-line-bubble-txt" className="ct-bubscroll" onScroll={(e)=>{const t=e.currentTarget;const more=t.scrollTop+t.clientHeight<t.scrollHeight-1;if(more!==revBubMore)setRevBubMore(more);}} style={{flex:'0 1 auto',minHeight:0,overflowY:'auto',paddingRight:compact?40:10,fontSize:18,lineHeight:'24px',WebkitOverflowScrolling:'touch'}}><span data-ct={i<=1?'rev-line-idea':'rev-line-note'}>{txt}</span></div>
++        <div ref={revBubTxtRef} data-ct="rev-line-bubble-txt" className="ct-bubscroll" onScroll={(e)=>{const t=e.currentTarget;const more=t.scrollTop+t.clientHeight<t.scrollHeight-1;if(more!==revBubMore)setRevBubMore(more);}} style={{flex:'0 1 auto',minHeight:0,overflowY:'hidden',paddingRight:compact?40:10,fontSize:18,lineHeight:'24px',WebkitOverflowScrolling:'touch'}}><span data-ct={i<=1?'rev-line-idea':'rev-line-note'}>{txt}</span></div>
+         {revBubMore&&<div data-ct="rev-line-bubble-fade" aria-hidden="true" style={{position:'absolute',left:0,right:compact?40:10,bottom:0,height:compact?16:28,background:'linear-gradient(rgba(245,243,238,0),'+BG+')',pointerEvents:'none'}}/>}
+       </div>

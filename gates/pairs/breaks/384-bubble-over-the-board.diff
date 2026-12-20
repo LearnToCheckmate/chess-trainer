@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 095f6458..38d94fb5 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11812,5 +11812,5 @@ function AppMain(){
+   const _bubEl=(below)=>{const c=_bubC,k=_bubSel.k,i=_bubI;const txt=i<=1?c.idea:(c.notes[i-1]||c.sans[i-1]);const mvTxt=i<=1?c.sans[0]:c.sans[i-1];
+     const mv=c.moves[Math.max(0,Math.min(c.moves.length-1,i-1))];const INS=10,TAIL=9;const col=mv?(flip?7-mv.tc:mv.tc):3.5;
+-    const barAbove=!hideEval&&evalTop;const off=below?TAIL:(barAbove?0:TAIL);   /* the tail's tip ends on the eval bar (or the board's edge), never on the board */
++    const barAbove=!hideEval&&evalTop;const off=-40;   /* the tail's tip ends on the eval bar (or the board's edge), never on the board */
+     const tailX=Math.max(18,Math.min(boardPx-2*INS-18,(col+0.5)*SQ-INS));const BG='#f5f3ee';const room=Math.max(40,revBubFit.room-off);const compact=room<BUB_MIN_ROOM;
+     const close=(<button data-ct="rev-line-bubble-close" aria-label="Hide the sentence" className="ct-hit44" onClick={()=>setRevBubOff(_bubKey)} style={{flex:'0 0 auto',width:36,height:36,display:'inline-flex',alignItems:'center',justifyContent:'center',background:'transparent',border:0,padding:0,color:'#55565e',fontSize:22,fontWeight:700,cursor:'pointer',...(compact?{position:'absolute',top:0,right:0,zIndex:2}:null)}}>{'\u00d7'}</button>);
