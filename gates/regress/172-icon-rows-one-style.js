@@ -90,7 +90,9 @@ const ROWS=[
   ['lesson-demo',b=>D.states['demo-m1'](b),[["Now I'll try it"],['Back a move'],['Play or pause'],['Forward a move'],['Flip board'],['Analyze this line'],['More for this lesson']],{step:['Back a move','Forward a move'],primary:["Now I'll try it"]},null,'kunal761','[data-ct="lesson-icon-row"]'],
   ['lesson-demo-end',b=>D.states['demo-end'](b),[["Now I'll try it"],['Back a move'],['Play or pause'],['Forward a move'],['Flip board'],['Analyze this line'],['More for this lesson']],{step:['Back a move','Forward a move'],primary:["Now I'll try it"]},null,'kunal761','[data-ct="lesson-icon-row"]'],
   ['lesson-demo-short',b=>D.states['demo-m4'](b),[["Now I'll try it"],['Back a move'],['Play or pause'],['Forward a move'],['More for this lesson']],{step:['Back a move','Forward a move'],primary:["Now I'll try it"]},null,'se','[data-ct="lesson-icon-row"]'],
-  ['lesson-top',b=>D.states['demo-m4'](b),[['Close lesson']],{},null,null,'[data-ct="lesson-top"]'],
+  // RETIRED ROW batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2 'lessons lose their x'): 'lesson-top' read Close as an
+  // icon-row button with the shared RowBtn face. Close is now the top row's standard back corner (TopBack, TOP_BTN's face with its 1px edge, as on
+  // every top row), so it is not an icon row and this gate's face does not apply: gate 139 (the top-row corners) and gate 378 TC-LY24a/b hold it.
   ['lesson-practice',b=>D.states['practice-wrong'](b),[['Flip board'],['Hints'],['Try again'],['Analyze this line'],['More for this lesson']],{},null,null,'[data-ct="lesson-icon-row"]'],
   ['lesson-complete',b=>D.states['practice-complete-closed'](b)/* #555 AUD-L12: the finish card closed, its X gives the footer row back */,[['Flip board'],['Hints'],['Next lesson*'],['Analyze this line'],['More for this lesson']],{nav:['Next lesson*']},null,null,'[data-ct="lesson-icon-row"]'],
   // RE-KEYED [#555 B2, his q1 final answer (run-answers build__1796689671409-q1-answer-final-tue-8-dec)]: the q17 merge is undone - Lesson N of M

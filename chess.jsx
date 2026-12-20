@@ -13169,12 +13169,21 @@ function AppMain(){
      (his q13 A), on every phone: Close, the previous lesson (card 70's NavTri, switched off on the first), 'Lesson N of M' over the lesson's name,
      the next lesson. The row under the icon row and the More sheet's copy of it are gone; the rest of the lesson screen stays as built. The name
      is never cut (#549 item (100)): it takes up to two lines of 13 under the count. */
+  /* batch 18 LY24: the lesson's name is drawn at the one title's 18 when it fits one line, else at 15 on two lines of 17 (never cut). Measured after
+     layout: at 18 it is one line of 22 when its scrollHeight is under two lines. Reset on every lesson, width and skin, before paint. */
+  const [lessonNameLong,setLessonNameLong]=useState(false);
+  useLayoutEffect(()=>{setLessonNameLong(false);},[openIdx,vw,vp.h,skin]);
+  useLayoutEffect(()=>{if(lessonNameLong)return;const el=document.querySelector('[data-ct="lesson-name"]');if(!el)return;if(el.scrollHeight>33)setLessonNameLong(true);});
   const _lessonNav=(()=>{if(!(mode==='learn'&&openIdx!==null&&LIB[openIdx]))return null;const _g=groupOf(LIB[openIdx].cat);const _ix=LIB.map((o,i)=>groupOf(o.cat)===_g?i:-1).filter(i=>i>=0);const _p=_ix.indexOf(openIdx);
     return {p:_p,n:_ix.length,pv:_p>0?_ix[_p-1]:-1,nx:(_p>=0&&_p<_ix.length-1)?_ix[_p+1]:-1};})();
-  const _lessonTop=(_lessonNav&&LIB[openIdx])?(<div data-ct="lesson-top" style={{display:'flex',alignItems:'center',gap:6,height:44,boxSizing:'border-box',margin:'0 auto',padding:'0 6px'}}>
-    <FootBtn ct="lesson-close" onClick={()=>{setLessonMore(false);setOpenIdx(null);}} label="Close lesson" flex="0 0 44px"><IconGlyph g={'\u2715'} em={LF_EM.x}/></FootBtn>{/* the same button and glyph Close had in the foot row (gate 11 TC-LS-051's shape, its glyph pin) */}
-    <div data-ct="lesson-name" title={LIB[openIdx].name} style={{flex:'1 1 auto',minWidth:0,textAlign:'center',fontSize:15,lineHeight:'17px',fontWeight:800,color:'#fff',display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,overflow:'hidden',overflowWrap:'anywhere'}}>{LIB[openIdx].name}</div>{/* #549 item (100)'s rule, kept: the name is never cut - the longest real name ("Albin Counter-Gambit: Lasker Trap") takes two lines of 17 inside the 44 row at 320 (gate 11 TC-R152b) */}
-    <span aria-hidden="true" style={{flex:'0 0 44px'}}/>
+  /* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2 'Headers, take 2'): the lesson's top row is the one
+     header - the back chevron (it goes back a screen, to the lesson list; the X goes), the lesson's name in the one title's white heading face,
+     the menu at the right where a 44 spacer was. The corners sit at TOP_EDGE as on every top row. The name is still never cut: one line at the
+     title's 18, two lines of 17 (15px) when it needs them (gate 11 TC-R152b). */
+  const _lessonTop=(_lessonNav&&LIB[openIdx])?(<div data-ct="lesson-top" style={{display:'flex',alignItems:'center',gap:6,height:44,boxSizing:'border-box',margin:'0 auto',padding:'0 '+TOP_EDGE+'px'}}>
+    <TopBack ct="lesson-close" label="Close lesson" onClick={()=>{setLessonMore(false);setOpenIdx(null);}}/>{/* its name stays 'Close lesson' (it closes the lesson and shows the list, as before): eleven gates find it by it */}
+    <div data-ct="lesson-name" title={LIB[openIdx].name} style={{flex:'1 1 auto',minWidth:0,textAlign:'center',fontFamily:'var(--head)',fontSize:(lessonNameLong?15:TOP_TITLE.fontSize),lineHeight:(lessonNameLong?'17px':'22px'),fontWeight:TOP_TITLE.fontWeight,letterSpacing:TOP_TITLE.letterSpacing,color:TOP_TITLE.color,display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,overflow:'hidden',overflowWrap:'anywhere'}}>{LIB[openIdx].name}</div>{/* #549 item (100)'s rule, kept: the name is never cut - the longest real name ("Albin Counter-Gambit: Lasker Trap") takes two lines of 17 inside the 44 row at 320 (gate 11 TC-R152b) */}
+    <TopMenu ct="lesson-menu" onClick={()=>setMenuOpen(true)}/>
   </div>):null;
   /* #555 B2, his q1 final answer (run-answers build__1796689671409-q1-answer-final-tue-8-dec, Desk question 149 A, 6:55pm EST Tue 8 Dec 2026;
      jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18): the q17 merge of Lesson N of M into the top

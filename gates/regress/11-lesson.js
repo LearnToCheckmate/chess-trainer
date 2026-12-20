@@ -226,7 +226,7 @@ L.run(async()=>{
                   fs:parseFloat(getComputedStyle(e).fontSize),gw,gh,svg:!!svg};
         }).filter(Boolean);
       });
-      const GLYPH_PIN_ALL={'Back a move':27,'Forward a move':27,'Play or pause':25.9 /* #553, see GLYPH_PIN */,'Close lesson':36,'More for this lesson':29.3 /* RE-PINNED batch 17 QA43: the svg More (RowIcon, 19.5 of ink on its larger side) where the ⋯ text glyph was 26 */};   // PIN MOVED WITH A FIX [#550 helper lessons, jobs/lesson-footer-icons-still-differ-6-to-8px-while-gate-157-is-green-2026-11-14]: see GLYPH_PIN // the practice block's copy of GLYPH_PIN below [#549 item (54)]; text pin 22 -> 24 at #549 item (80), see GLYPH_PIN
+      const GLYPH_PIN_ALL={'Back a move':27,'Forward a move':27,'Play or pause':25.9 /* #553, see GLYPH_PIN */,'Close lesson':20 /* RE-PINNED batch 18 LY24 (his A2, lessons lose their X): Close is TopBack's chevron, the top row's standard back (ChevIcon size 20), where the X was a 36 line box */,'More for this lesson':29.3 /* RE-PINNED batch 17 QA43: the svg More (RowIcon, 19.5 of ink on its larger side) where the ⋯ text glyph was 26 */};   // PIN MOVED WITH A FIX [#550 helper lessons, jobs/lesson-footer-icons-still-differ-6-to-8px-while-gate-157-is-green-2026-11-14]: see GLYPH_PIN // the practice block's copy of GLYPH_PIN below [#549 item (54)]; text pin 22 -> 24 at #549 item (80), see GLYPH_PIN
       if(st==='demo-end'){
         L.say(foot.length===5,name+': the lesson footer shows its five buttons (precondition - without this the size checks below pass by measuring nothing)',foot.map(f=>f.aria));
         L.say(foot.every(f=>f.h>=44&&f.h<=46),name+': every footer button is still 44 to 46 tall - the fix had to go INSIDE the box, because this row is fixed and any growth here is board height spent',foot.map(f=>f.h));
@@ -243,7 +243,7 @@ L.run(async()=>{
         // (size={27}) that fontSize cannot see: size={10} left it green. It now claims only what fontSize governs, the three
         // TEXT glyphs, and the band below holds all five glyphs at their measured heights.
         const tsizes=[...new Set(foot.filter(f=>!f.svg).map(f=>f.fs))];
-        L.say(tsizes.length===1&&foot.filter(f=>!f.svg).length===1 /* RE-KEYED batch 17 QA43: More is an svg now, so Close is the one text glyph left */,name+': the TEXT glyph (Close; More is the svg since QA43) carries ONE font size (the play button shipped at 13px because it used to carry the word "Pause" - #347; since #553 it is an svg, the curled arrow at the end). fontSize does not size the three SVGs; the band below does',{textSizes:tsizes,svgCount:foot.filter(f=>f.svg).length});
+        L.say(tsizes.length===0&&foot.filter(f=>!f.svg).length===0 /* RE-KEYED batch 17 QA43: More is an svg now, so Close is the one text glyph left. RE-KEYED batch 18 LY24 (his A2, lessons lose their X): Close is TopBack's chevron svg, so no text glyph is left and every glyph's size is held by the band below */,name+': no TEXT glyph is left (Close is the back chevron since batch 18 LY24, More the svg since QA43) (the play button shipped at 13px because it used to carry the word "Pause" - #347; since #553 it is an svg, the curled arrow at the end). fontSize does not size the three SVGs; the band below does',{textSizes:tsizes,svgCount:foot.filter(f=>f.svg).length});
         // THE GLYPH BAND, two-sided as #395 needs: a floor cannot see a glyph GROW, and growth here costs board height.
         // Pinned to the heights measured at #545 on 049b41dfb6f1 at all four geometries: chevron SVG box 27, text line box 22.
         // NOTE the 27 is the SVG BOX, which is what the size prop sets; the polyline INK inside it is 16.2 (gate 26's lesson
@@ -259,7 +259,7 @@ L.run(async()=>{
         // PIN MOVED WITH A FIX [#553 jobs/one-set-of-navigation-symbols-means-one-thing-everywhere-in-the-app-2026-11-23, card 70]: the Play button
         // is an svg now, and at the demo's end it draws the curled arrow (RowIcon reset, a 24 x 1.08 = 25.9 box) where it painted a 33 line box of
         // the ↻ glyph; its ink is held with the others' by gate 157 TC-IR-02 (100/0 on the fix). Measured 25.9 at every geometry; the band is unchanged.
-        const GLYPH_PIN={'Back a move':27,'Forward a move':27,'Play or pause':25.9,'Close lesson':36,'More for this lesson':29.3 /* QA43: the svg More */};
+        const GLYPH_PIN={'Back a move':27,'Forward a move':27,'Play or pause':25.9,'Close lesson':20 /* batch 18 LY24: TopBack's chevron, see GLYPH_PIN_ALL */,'More for this lesson':29.3 /* QA43: the svg More */};
         const offBand=foot.filter(f=>!(Math.abs(f.gh-(GLYPH_PIN[f.aria]??-99))<=1.5)).map(f=>({a:f.aria,gh:f.gh,pin:GLYPH_PIN[f.aria]}));
         L.say(offBand.length===0,name+': every footer glyph is within 1.5px of its pinned height (chevrons 27, text 24) - a band, so a chevron shrunk to size={10} or grown past the row is red',offBand.length?offBand:foot.map(f=>({a:f.aria,gh:f.gh})));
         // ROTATION AUDIT [#549 item (54)]: this line DISCRIMINATES (slack 11px wide, 11px tall at the 44px box), but its HEIGHT
@@ -434,8 +434,13 @@ L.run(async()=>{
       const R=rg[0];
       const lg=lf.filter(k=>k.glyph);
       const offFs=lg.filter(k=>Math.abs(k.fs-FIG)>0.01).map(k=>({a:k.a,fs:k.fs}));
-      L.say(lg.length>0&&offFs.length===0,dim+' '+st+': TC-LS-051 every lesson footer TEXT glyph carries the footer glyph size ('+FIG+'px; lesson '+lg.map(k=>k.fs).join('/')+')',offFs);
-      const offShape=lf.filter(k=>k.rad!==R.rad||k.bw>0.01||k.mh!==R.mh||k.ff!==R.ff).map(k=>({a:k.a,rad:k.rad,bw:k.bw,mh:k.mh}));
+      /* RE-KEYED batch 18 LY24 (his A2, lessons lose their X): Close, the one TEXT glyph left after QA43, is TopBack's chevron svg now, so no lesson
+         button carries a text glyph and none can carry the wrong size; a text glyph coming back is red here (it must then be given FIG and this re-keyed) */
+      L.say(lg.length===0&&offFs.length===0,dim+' '+st+': TC-LS-051 no lesson button draws a TEXT glyph any more (the X became the back chevron, batch 18 LY24), so every glyph is an svg held by the band ('+lg.map(k=>k.a+' '+k.fs).join('/')+')',offFs);
+      /* RE-KEYED batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2): Close is the top row's standard back corner now
+         (TopBack: TOP_BTN's 1px edge, as every top row's corner - gate 139 and gate 378 hold it), not a footer button, so the footer SHAPE is read
+         over the footer's own buttons; Close stays in the DENOMINATOR above, which reads that it is on screen */
+      const offShape=lf.filter(k=>k.a!=='Close lesson').filter(k=>k.rad!==R.rad||k.bw>0.01||k.mh!==R.mh||k.ff!==R.ff).map(k=>({a:k.a,rad:k.rad,bw:k.bw,mh:k.mh}));
       L.say(offShape.length===0,dim+' '+st+': TC-LS-051 every lesson footer button has the Review button SHAPE - radius '+R.rad+', no outline, min-height '+R.mh+', one font family',offShape);
       const small=lf.concat(rv).filter(k=>k.h<43.99||(k.w<43.99&&k.glyph));
       L.say(small.length===0,dim+' '+st+': TC-LS-051 every footer icon tap target on both rows is at least 44 tall and every glyph button at least 44 wide',small);
