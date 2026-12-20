@@ -1,0 +1,396 @@
+[
+ {
+  "stem": "01-clock-1-00",
+  "mod": "play",
+  "state": "cpu-clock-m0",
+  "skin": "1",
+  "res": {
+   "found": "1:00",
+   "text": "1:00",
+   "color": "rgb(20, 80, 26)",
+   "opacity": 1,
+   "nMatches": 2,
+   "rect": [
+    302.3,
+    611.5,
+    63.8,
+    29
+   ],
+   "got": [
+    {
+     "t": "1:00",
+     "fs": 16.5,
+     "fw": 800,
+     "fg": "rgb(255, 255, 255)",
+     "op": 1,
+     "bg": "rgb(39,41,45)",
+     "flat": 14.62,
+     "min": 11.71,
+     "grad": true,
+     "need": 4.5,
+     "low": false,
+     "small": false,
+     "ct": "pbar-clock",
+     "font": "monospace"
+    },
+    {
+     "t": "1:00",
+     "fs": 16.5,
+     "fw": 800,
+     "fg": "rgb(20, 80, 26)",
+     "op": 1,
+     "bg": "rgb(40,57,41)",
+     "flat": 1.29,
+     "min": 1.05,
+     "grad": true,
+     "need": 4.5,
+     "low": true,
+     "small": false,
+     "ct": "pbar-clock",
+     "font": "monospace"
+    }
+   ]
+  },
+  "ok": true
+ },
+ {
+  "stem": "02-clock-1-00",
+  "mod": "play",
+  "state": "cpu-clock-m0",
+  "skin": "0",
+  "res": {
+   "found": "1:00",
+   "text": "1:00",
+   "color": "rgb(20, 80, 26)",
+   "opacity": 1,
+   "nMatches": 2,
+   "rect": [
+    302.3,
+    611.5,
+    63.8,
+    29
+   ],
+   "got": [
+    {
+     "t": "1:00",
+     "fs": 16.5,
+     "fw": 800,
+     "fg": "rgb(255, 255, 255)",
+     "op": 1,
+     "bg": "rgb(33,41,55)",
+     "flat": 14.65,
+     "min": 11.7,
+     "grad": true,
+     "need": 4.5,
+     "low": false,
+     "small": false,
+     "ct": "pbar-clock",
+     "font": "monospace"
+    },
+    {
+     "t": "1:00",
+     "fs": 16.5,
+     "fw": 800,
+     "fg": "rgb(20, 80, 26)",
+     "op": 1,
+     "bg": "rgb(35,57,49)",
+     "flat": 1.29,
+     "min": 1.05,
+     "grad": true,
+     "need": 4.5,
+     "low": true,
+     "small": false,
+     "ct": "pbar-clock",
+     "font": "monospace"
+    }
+   ]
+  },
+  "ok": true
+ },
+ {
+  "stem": "03-white-wins",
+  "mod": "play",
+  "state": "pp-scholar-mate",
+  "skin": "1",
+  "res": {
+   "found": "White wins",
+   "text": "White wins",
+   "color": "rgb(58, 65, 80)",
+   "opacity": 0.78,
+   "nMatches": 1,
+   "rect": [
+    117.9,
+    418,
+    139.2,
+    16
+   ],
+   "got": [
+    {
+     "t": "White wins",
+     "fs": 14,
+     "fw": 800,
+     "fg": "rgb(58, 65, 80)",
+     "op": 0.78,
+     "bg": "rgb(20,22,27)",
+     "flat": 1.53,
+     "min": 1.32,
+     "grad": true,
+     "need": 4.5,
+     "low": true,
+     "small": true,
+     "ct": "",
+     "font": "Segoe UI"
+    }
+   ]
+  },
+  "ok": true
+ },
+ {
+  "stem": "04-white-wins",
+  "mod": "play",
+  "state": "pp-scholar-mate",
+  "skin": "0",
+  "res": {
+   "found": "White wins",
+   "text": "White wins",
+   "color": "rgb(58, 65, 80)",
+   "opacity": 0.78,
+   "nMatches": 1,
+   "rect": [
+    117.9,
+    418,
+    139.2,
+    16
+   ],
+   "got": [
+    {
+     "t": "White wins",
+     "fs": 14,
+     "fw": 800,
+     "fg": "rgb(58, 65, 80)",
+     "op": 0.78,
+     "bg": "rgb(14,22,38)",
+     "flat": 1.53,
+     "min": 1.31,
+     "grad": true,
+     "need": 4.5,
+     "low": true,
+     "small": true,
+     "ct": "",
+     "font": "Segoe UI"
+    }
+   ]
+  },
+  "ok": true
+ },
+ {
+  "stem": "05-takeback",
+  "mod": "play",
+  "state": "cpu-resigned-more",
+  "skin": "1",
+  "res": {
+   "found": "Takeback",
+   "text": "Takeback",
+   "color": "rgba(255, 255, 255, 0.32)",
+   "opacity": 0.6,
+   "nMatches": 1,
+   "rect": [
+    15,
+    537,
+    345,
+    45
+   ],
+   "got": [
+    {
+     "t": "Takeback",
+     "fs": 14,
+     "fw": 700,
+     "fg": "rgba(255, 255, 255, 0.32)",
+     "op": 0.6,
+     "bg": "rgb(28,34,40)",
+     "flat": 1.86,
+     "min": 1.86,
+     "grad": false,
+     "need": 4.5,
+     "low": true,
+     "small": true,
+     "ct": "more-takeback",
+     "font": "Arial"
+    }
+   ]
+  },
+  "ok": true
+ },
+ {
+  "stem": "06-takeback",
+  "mod": "play",
+  "state": "cpu-resigned-more",
+  "skin": "0",
+  "res": {
+   "found": "Takeback",
+   "text": "Takeback",
+   "color": "rgba(255, 255, 255, 0.32)",
+   "opacity": 0.6,
+   "nMatches": 1,
+   "rect": [
+    15,
+    537,
+    345,
+    45
+   ],
+   "got": [
+    {
+     "t": "Takeback",
+     "fs": 14,
+     "fw": 700,
+     "fg": "rgba(255, 255, 255, 0.32)",
+     "op": 0.6,
+     "bg": "rgb(28,34,40)",
+     "flat": 1.86,
+     "min": 1.86,
+     "grad": false,
+     "need": 4.5,
+     "low": true,
+     "small": true,
+     "ct": "more-takeback",
+     "font": "Arial"
+    }
+   ]
+  },
+  "ok": true
+ },
+ {
+  "stem": "07-first-lesson",
+  "mod": "lesson",
+  "state": "demo-end-lines",
+  "skin": "1",
+  "res": {
+   "found": "First lesson",
+   "text": "First lesson",
+   "color": "rgb(238, 238, 238)",
+   "opacity": 0.35,
+   "nMatches": 1,
+   "rect": [
+    14,
+    228.1,
+    169.5,
+    44
+   ],
+   "got": []
+  },
+  "ok": true
+ },
+ {
+  "stem": "08-first-lesson",
+  "mod": "lesson",
+  "state": "demo-end-lines",
+  "skin": "0",
+  "res": {
+   "found": "First lesson",
+   "text": "First lesson",
+   "color": "rgb(238, 238, 238)",
+   "opacity": 0.35,
+   "nMatches": 1,
+   "rect": [
+    14,
+    228.1,
+    169.5,
+    44
+   ],
+   "got": []
+  },
+  "ok": true
+ },
+ {
+  "stem": "09-google-G",
+  "mod": "home",
+  "state": "home-wave",
+  "skin": "1",
+  "res": {
+   "found": "G",
+   "text": "G",
+   "color": "rgb(66, 133, 244)",
+   "opacity": 1,
+   "nMatches": 1,
+   "rect": [
+    112.2,
+    321.5,
+    10.9,
+    16
+   ],
+   "got": [
+    {
+     "t": "G",
+     "fs": 14,
+     "fw": 800,
+     "fg": "rgb(66, 133, 244)",
+     "op": 1,
+     "bg": "rgb(255,255,255)",
+     "flat": 3.56,
+     "min": 3.56,
+     "grad": false,
+     "need": 4.5,
+     "low": true,
+     "small": true,
+     "ct": "",
+     "font": "Arial"
+    },
+    {
+     "t": "Gambits",
+     "fs": 15.375,
+     "fw": 800,
+     "fg": "rgba(255, 255, 255, 0.98)",
+     "op": 1,
+     "bg": "rgb(20,22,27)",
+     "flat": 17.39,
+     "min": 14.15,
+     "grad": true,
+     "need": 4.5,
+     "low": false,
+     "small": false,
+     "ct": "",
+     "font": "Arial"
+    }
+   ]
+  },
+  "ok": true
+ },
+ {
+  "stem": "10-black-wins",
+  "mod": "play",
+  "state": "pp-mate-more",
+  "skin": "1",
+  "res": {
+   "found": "Black wins",
+   "text": "Black wins",
+   "color": "rgb(255, 216, 77)",
+   "opacity": 0.11,
+   "nMatches": 1,
+   "rect": [
+    117.9,
+    418,
+    139.2,
+    16
+   ],
+   "got": [
+    {
+     "t": "Black wins",
+     "fs": 14,
+     "fw": 800,
+     "fg": "rgb(255, 216, 77)",
+     "op": 0.11,
+     "bg": "rgb(20,22,27)",
+     "flat": 1.27,
+     "min": 1.23,
+     "grad": true,
+     "need": 4.5,
+     "low": true,
+     "small": true,
+     "ct": "",
+     "font": "Segoe UI"
+    }
+   ]
+  },
+  "ok": true
+ }
+]
