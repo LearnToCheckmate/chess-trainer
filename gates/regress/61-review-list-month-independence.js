@@ -369,6 +369,7 @@ async function READ(b){
 async function rowsSettled(b,nAccts){
   let last=-1,same=0,read=null;
   for(let i=0;i<80;i++){
+    if(i%4===0)await require('../drive/review').openAdd(b);   // RV41 (#557): the Fetch control this poll reads is folded into Add games once games are stored
     const _AG=await L.acctGames(b.page);   // #549 item (31): the store is IndexedDB now
     read=await b.page.evaluate((M)=>{
       const ids=Object.keys(M);let rows=0;ids.forEach(id=>{rows+=(M[id]||[]).length;});
