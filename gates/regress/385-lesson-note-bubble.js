@@ -32,6 +32,9 @@
 // CONTROL-RECORD: 32259210 2026-12-21 total=43 red=9 scope=trial:f913c8e00eba how=#557 LS13 B4, the pairs break 385-lesson-bubble-over-the-board (the bubble 30 into the board): TC-R557ln3 at demo-m4 and ln2/ln7 at practice-m0 and longnote red at kunal761, app and se; the real tree (trial 58b56725d444) 43/0, run-pairs CHECKED
 // CONTROL-RECORD: 32259210 2026-12-21 total=43 red=3 scope=trial:2d484b207378 how=#557 LS13 B4, the pairs break 385-folded-note-takes-two-lines (the folded line 64 tall): TC-R557ln6 red at kunal761, app and se
 // CONTROL-RECORD: 32259210 2026-12-21 total=43 red=6 scope=trial:28b73a777473 how=#557 LS13 B4, the pairs break 385-lesson-bubble-text-clamped (the bubble's text capped at 40 with no scroll): TC-R557ln7 and one more red at each of kunal761, app and se
+// CONTROL-RECORD: 4380fd1d 2026-12-21 total=43 red=9 scope=trial:9074912d4a30 how=#557 LS13 B4 (after his answer A: the bubble's 14.5/19 text, its padding and 7 tail), the pairs break 385-lesson-bubble-over-the-board re-cut: ln3, and ln2/ln7 red at kunal761, app and se; the real tree (trial 7720cd1930b4) 43/0, run-pairs CHECKED
+// CONTROL-RECORD: 4380fd1d 2026-12-21 total=43 red=3 scope=trial:0b4a203409fd how=#557 LS13 B4 (after answer A), the pairs break 385-folded-note-takes-two-lines: TC-R557ln6 red at kunal761, app and se
+// CONTROL-RECORD: 4380fd1d 2026-12-21 total=43 red=6 scope=trial:3142acb9c446 how=#557 LS13 B4 (after answer A), the pairs break 385-lesson-bubble-text-clamped re-cut: ln7 and one more red at each of kunal761, app and se
 const L=require('../lib');const D=require('../drive/lesson');
 const GEOS=(process.env.CT_G385_GEOS||'kunal761,app,se').split(',');
 const LAUNCH=(geo,name)=>{const s={ct_pool:'3'};return geo==='app'?L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name,store:Object.assign({},L.HOME_SCREEN_APP.store,s)}))):L.launch({geo,name,store:s});};
