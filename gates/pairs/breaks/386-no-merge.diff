@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 09caf3e5..1524ef61 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3745,5 +3745,5 @@ function cardRunFollows(a,b){try{if(!a||!b||!a.played||!a.fen||!b.fen)return fal
+ const _cardRunMemo=new Map();
+ function cardRuns(list,keyOf){
+-  if(!Array.isArray(list)||list.length<2)return list;
++  if(true||!Array.isArray(list)||list.length<2)return list;
+   const key=(c)=>{try{return c?keyOf(c):null;}catch(e){return null;}};
+   // a card whose position is already inside another card's run is that run's
