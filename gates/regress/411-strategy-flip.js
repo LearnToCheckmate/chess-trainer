@@ -12,7 +12,7 @@
 //  TC-TS4e the count row did not move between the tabs, and the icon row kept its height (44).
 //  TC-TS4f the flip holds on the next idea, and a second tap turns it back to the first reading.
 //  TC-TS4g Previous and Next under 330 of column are triangles only, as TS3 built them (words drawn from 330).
-// CONTROL-RECORD: 0000000 2026-12-21 total=0 red=0 scope=trial:000000000000 how=PLACEHOLDER
+// CONTROL-RECORD: f4d26a69 2026-12-21 total=33 red=12 scope=trial:6ff0dee2729b how=THE TREE BEFORE (HEAD~1 chess.jsx, no Strategy Flip): TC-TS4b x4 (no Flip button on Strategy), c x4 (the board cannot turn), f x4 (the flip cannot hold or turn back) at all four sizes; a, d, e, g and zero-errors green; the TS4 tree (trial e811073818f3) 33/0
 const L=require('../lib');const D=require('../drive/lesson');
 const GEOS=(process.env.CT_G411_GEOS||'kunal761,se,w761h375,w568h320').split(',');
 const READ=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();if(r.width<1&&r.height<1)return null;return {l:r1(r.left),t:r1(r.top),w:r1(r.width),h:r1(r.height)};};
