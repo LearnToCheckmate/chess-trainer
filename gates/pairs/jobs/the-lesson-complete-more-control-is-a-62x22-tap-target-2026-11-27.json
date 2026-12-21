@@ -32,9 +32,9 @@
    ]
   },
   {
-   "name": "note-tap-does-nothing",
-   "patch": "breaks/g255-note-tap-does-nothing.diff",
-   "why": "the note box's onClick does nothing: the chip is drawn and the hit test still lands on the note, but a tap no longer opens the full note",
+   "name": "folded-line-tap-does-nothing",
+   "patch": "breaks/g255-folded-line-tap-does-nothing.diff",
+   "why": "RE-CUT [batch 18 LS13, his answer A: the note is the white bubble upright] of note-tap-does-nothing: a tap on the folded line does not open the bubble again",
    "mustFailIn": [
     "kunal761",
     "short375",

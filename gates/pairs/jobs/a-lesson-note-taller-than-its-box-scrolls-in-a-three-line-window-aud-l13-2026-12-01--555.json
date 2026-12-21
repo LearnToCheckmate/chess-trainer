@@ -31,9 +31,9 @@
    "why": "RE-CUT [batch 18 LS13, his answer A: the note is the white bubble upright]: the fade is drawn on every note, whole or not, so the sign means nothing"
   },
   {
-   "name": "tap-opens-nothing",
-   "patch": "breaks/555-ln-tap-opens-nothing.diff",
-   "why": "the chip shows but a tap on the note opens nothing, so the rest of a long note can only be scrolled",
+   "name": "bubble-text-cannot-scroll",
+   "patch": "breaks/385-lesson-bubble-text-clamped.diff",
+   "why": "RE-CUT [batch 18 LS13, his answer A: the note is the white bubble upright] of tap-opens-nothing: the whole note is reached by scrolling the bubble now (no sheet); its text is capped with no scroll, so the end cannot be reached",
    "mustFailIn": [
     "320x568"
    ]
