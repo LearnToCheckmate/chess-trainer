@@ -244,4 +244,5 @@
 330	329	raise	2026-12-21	557	build__1797783639411	batch 18 LY25: gate 400, sideways drill and Puzzles clear of the home bar (B2)	-	ab3fd92c4e4f
 329	330	lower	2026-12-21	557	build__1797783639411	retire 256-play-transport-tap-44.js at 557 (build__1797783639411): batch 18 PL9 (B4): every line measured the four sideways step buttons his pick G removes; LIVE and the remaining controls are held by gate 402	256-play-transport-tap-44.js	2383a87dfe46
 330	329	raise	2026-12-21	557	build__1797783639411	batch 18 PL9: gate 402, sideways games follow sideways Review take 4 (B4)	-	69548cc71901
-331	330	raise	2026-12-21	557	build__1797783639411	batch 18 TS3 merged onto the run branch (B6): gate 405, sideways Tactics as picture F	-	8cf50c8ae1b0
+331	330	raise	2026-12-21	557	build__1797783639411	batch 18 RV18: gate 404, a slow position holds only its own worker (B4)	-	e68861dfc1c3
+332	331	raise	2026-12-21	557	build__1797783639411	batch 18 B6: run branch head merged into b6-ly21 (TS3 gate 405 beside RV18 404)	-	f1ee231f2956
