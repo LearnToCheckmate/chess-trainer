@@ -30,6 +30,9 @@
 //           live log the result card took the place of, and it still holds the moves. (Before: painted at 360 tall or more.)
 //  TC-R431  the time ending costs no height the resign ending does not: the result card and the four buttons sit at the same y (1px) after
 //           a flag as after a resign at the same size and ply count (the lead job's 34.5px).
+//  RE-KEYED [#557 batch 18 B6, PL9, his Desk 233 B (run-answers-2 v67)]: a finished sideways game keeps its moves line painted, so TC-R415's
+//           hidden-on-purpose line is now: no text hidden on purpose, and the painted moves line inside its clip box holding the moves; TC-R431
+//           compares the result card (now over the board) and the one row's Review, Rematch and More (New game is in More, not a button).
 // CT_G237_SIZES=730x375,... runs only those sizes (a subset is never the whole gate).
 // CONTROLS, measured on the batch head d7089287 (gate 237 28/0 on its bundle 7bb4c6b70611). THE TREE BEFORE OPTION A (372f372^, built as
 // c787fb87fc02) CANNOT BE DRIVEN by today's Play drive - its setup sheet has no [data-ct=setup-time] select, so the one-minute clock is
@@ -43,6 +46,7 @@
 // CONTROL-RECORD: 6f64fe5e 2026-11-25 total=28 red=6 scope=trial:a1b1d39bc7a7 how=marginBottom 140 under the four buttons, the rail running below the fold - TC-R415 red after both endings at 730x375, 761x375 and 730x350 (the strength pill and the bottom bar below the window)
 // CONTROL-RECORD: b7dd8cac 2026-12-02 total=28 red=3 scope=trial:6ca7695e2f43 how=#554 B3, TC-R431 re-keyed to the sideways four's aria-labels (culprit 4d692dcc): ab8c8dc4's chess.jsx with the sideways Rematch RowBtn named 'Play again' - TC-R431 red at 730x375, 761x375 and 730x350 (rematch null after both endings), every other line green; the re-keyed gate 28/0 on ab8c8dc4 (trial b84a7d503456) and on main 939d00d3 (trial 28bbbd5c84ab)
 // CONTROL-RECORD: 2443768f 2026-12-14 total=28 red=4 scope=trial:a667c20d68ba how=batch 17 LY1 (his q41 A): origin/main's #555 bundle, which still PAINTS the move strip at a sideways game over - the re-keyed TC-R415 (strip is the hidden log) red after both endings at 730x375 and 761x375; the fixed trial e6440973823c src reads 28/0
+// CONTROL-RECORD: 1b1553d3 2026-12-21 total=28 red=6 scope=trial:804514a49038 how=#557 PL9 B6 re-key (his Desk 233 B), THE TREE BEFORE (d7673964's chess.jsx): TC-R415 'no text hidden on purpose, the moves line painted' red after both endings at 730x375, 761x375 and 730x350 (the strip the hidden live log); TC-R431 green there (the four at one y after both endings); the fix (trial 8d4569a1c21c) 28/0
 const L=require('../lib');const P=require('../drive/play');
 const ALL=[{w:730,h:375},{w:761,h:375},{w:730,h:350}];
 const SIZES=process.env.CT_G237_SIZES?process.env.CT_G237_SIZES.split(',').map(s=>{const [w,h]=s.split('x').map(Number);return {w,h};}):ALL;
@@ -73,7 +77,7 @@ const read=(b)=>b.page.evaluate(()=>{
   const ml=[...rail.querySelectorAll('[data-ct="play-moverow"],[data-ct="moves-panel"]')].find(e=>painted(e)&&!hiddenOnPurpose(e))||null;let strip=null;
   if(ml){const r=ml.getBoundingClientRect();const c=clipOf(ml);strip={ct:ml.getAttribute('data-ct'),top:+r.top.toFixed(1),bot:+r.bottom.toFixed(1),clip:[+c.t.toFixed(1),+c.b.toFixed(1)],inClip:r.top>=c.t-0.5&&r.bottom<=c.b+0.5,moves:(ml.innerText.match(/[KQRBN]?[a-h]?x?[a-h][1-8]/g)||[]).length};}
   return {vh:innerHeight,rail:{sh:rail.scrollHeight,ch:rail.clientHeight,st:rail.scrollTop},n,cut,hidden,strip,card:(card.innerText||'').replace(/\s+/g,' ').slice(0,60),
-    ys:{card:+card.getBoundingClientRect().top.toFixed(1),review:btnY(/^Review$/),rematch:btnY(/^Rematch$/),newgame:btnY(/^New game$/),more:btnY(/^More$/)}};});
+    ys:{card:+card.getBoundingClientRect().top.toFixed(1),review:btnY(/^Review$/),rematch:btnY(/^Rematch$/),more:btnY(/^More$/)} /* #557 B6 PL9 (Desk 233 B): New game is no longer a button of a finished sideways game */};});
 const clickBtn=(b,re)=>b.page.evaluate((s)=>{const R=new RegExp(s);const e=[...document.querySelectorAll('button')].find(x=>R.test((x.getAttribute('aria-label')||'').trim())||R.test((x.innerText||'').trim()));if(e)e.click();return !!e;},re);
 L.run(async()=>{
   for(const S of SIZES){const tag=S.w+'x'+S.h;const got={};
@@ -93,14 +97,15 @@ L.run(async()=>{
            height the finished sideways game's move strip is now the visually hidden live log (it was painted at 360 tall or more), so the
            assertion is that the ONLY texts hidden on purpose are the strip's and that the strip still holds the game's moves (a screen
            reader keeps them; the Moves button in the row opens the list). Measured on the trial: hidden = 1…Nc6, 2.Nf3, ... all in play-moverow. */
-        const hidOk=m.hidden.every(x=>x.in==='play-moverow')&&m.hidden.length>=1;
-        L.say(hidOk,tag+' '+end+': TC-R415 the move strip is the only text hidden on purpose (a live log, the result card in its place - his q41 A) and it still holds the moves ('+m.hidden.length+' hidden texts)',{strip:m.strip,hidden:m.hidden.slice(0,8)});
+        /* RE-KEYED [#557 B6, PL9, his Desk 233 B]: the column stays as in the game, so the moves line is painted again at the end */
+        const hidOk=m.hidden.length===0&&!!m.strip&&m.strip.ct==='play-moverow'&&m.strip.inClip&&m.strip.moves>=1;
+        L.say(hidOk,tag+' '+end+': TC-R415 no text is hidden on purpose and the moves line is painted inside its clip box holding the moves (his Desk 233 B: the column as in the game) ('+m.hidden.length+' hidden texts; line '+(m.strip&&(m.strip.ct+' '+m.strip.top+'..'+m.strip.bot+', '+m.strip.moves+' moves'))+')',{strip:m.strip,hidden:m.hidden.slice(0,8)});
       }
       L.say(b.errs.length===0,tag+' '+end+': TC-R415 zero app errors',b.errs.slice(0,3));
       await b.close();
     }
     const f=got.flag,r=got.resign;
     const same=!!f&&!!r&&Object.keys(f.ys).every(k=>f.ys[k]!=null&&r.ys[k]!=null&&Math.abs(f.ys[k]-r.ys[k])<=1);
-    L.say(same,tag+': TC-R431 the time ending costs no height the resign ending does not - the result card and the four buttons sit at the same y after a flag as after a resign',{flag:f&&f.ys,resign:r&&r.ys});
+    L.say(same,tag+': TC-R431 the time ending costs no height the resign ending does not - the result card and the row\'s Review, Rematch and More sit at the same y after a flag as after a resign',{flag:f&&f.ys,resign:r&&r.ys});
   }
 },'237-landscape-gameover-clip-box');
