@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 6e4d0001..b176f0e9 100644
+index 30774a37..1fb6e720 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17598,5 +17598,5 @@ function AppMain(){
-             <RowBtn ct="pz-prev" label="Previous puzzle" dis={_atFirst} onClick={pzGoPrev} pzw={_pzW}><span style={{display:'flex',opacity:(_pzW&&_atFirst)?.45:1}}><NavTri dir="left" size={_pzW?18:undefined}/></span>{_pzWords&&<span data-ct="pz-prev-word" style={_pzWord}>Previous</span>}</RowBtn>
+@@ -17633,5 +17633,5 @@ function AppMain(){
+             <RowBtn ct="pz-prev" label="Previous puzzle" dis={_atFirst} onClick={pzGoPrev} pzw={_pzW}><span style={{display:'flex',opacity:(_pzW&&_atFirst)?.45:1}}><NavTri dir="left" size={_pzW?19:undefined}/></span>{_pzWords&&<span data-ct="pz-prev-word" style={_pzWord}>Previous</span>}</RowBtn>
              {pzGoEl()}<div data-ct="pz-count" aria-live="polite" role="button" tabIndex={0} aria-haspopup="dialog" title="Tap to go to a puzzle number" onClick={()=>setPzGo({v:'',err:''})} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setPzGo({v:'',err:''});}}} style={{cursor:'pointer',gridColumn:_pzW?'2 / 3':'2 / 6' /* batch 17 LY20: over the middle four */,..._pzBox,minWidth:0,position:'relative',minHeight:pzCntMin||undefined /* #555 B1: the height the count and its 'solved' line take together, before and after the solve, so the row does not grow on a solve */,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',lineHeight:1.15,whiteSpace:'nowrap',overflow:'hidden'}}>
 -              <span data-ct="pz-count-txt" style={{fontSize:_pzW?[16,15,14][pzRowLvl]:(vw<=340?15:16),fontWeight:800,color:(!wide&&puzSolved)?'#86d99a':'#fff'}}>Puzzle {_N} of {_M}{!wide?' \u25be':''}</span>
 +              <span data-ct="pz-count-txt" style={{fontSize:_pzW?20:(vw<=340?15:16),fontWeight:800,color:(!wide&&puzSolved)?'#86d99a':'#fff'}}>Puzzle {_N} of {_M}{!wide?' \u25be':''}</span>
