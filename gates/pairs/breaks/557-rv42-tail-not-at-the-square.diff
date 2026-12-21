@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 74c2e89d..30285146 100644
+index c74e30c4..26ba55b2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11939,7 +11939,7 @@ function AppMain(){
-   const [sideBubOff,setSideBubOff]=useState('');const sideBubRef=useRef(null),sideBubTxtRef=useRef(null);const [sideBubFit,setSideBubFit]=useState(null);
+@@ -11992,7 +11992,7 @@ function AppMain(){
+   const [sideBubOff,setSideBubOff]=useState('');const sideBubRef=useRef(null),sideBubTxtRef=useRef(null);const [sideBubFit,setSideBubFit]=useState(null);const [sideBubMore,setSideBubMore]=useState(false);
    useEffect(()=>{setSideBubOff('');},[ply]);   /* the x hides it until the next move */
    useLayoutEffect(()=>{const el=sideBubRef.current;if(!el){if(sideBubFit)setSideBubFit(null);return;}try{const wrap=el.parentElement,bd=boardRef.current;if(!wrap||!bd)return;
 -    const W=wrap.getBoundingClientRect(),B=bd.getBoundingClientRect();const row=+el.getAttribute('data-row');const tipY=B.top+(row+0.5)*(B.height/8)-W.top;
