@@ -31,7 +31,7 @@
   {
    "name": "bars-48",
    "patch": "breaks/557-pl9-bars-48.diff",
-   "why": "a sideways game's player bars lose their 44 and go back to the 48 their content gives them",
+   "why": "a sideways game's player bars lose their 44 and the padding that went with it, back to the 48 they were before take 4",
    "mustFailIn": ["761x375", "667x375", "568x320", "844x390", "730x350"]
   }
  ],
