@@ -1705,7 +1705,10 @@ L.run(async()=>{
  for(const g of [{w:956,h:440,safe:'',label:'956x440'},{w:568,h:320,safe:'',label:'568x320'}]){
    const n=g.w+'x'+g.h;const b=await L.launch({geo:L.geoKey(g),name:'lesson-railmore-'+n});await b.open();
    let ok=true;try{await D.states['demo-end'](b);await b.settle(1500);}catch(e){ok=false;}
-   const rd=()=>b.page.evaluate(()=>{const t=[...document.querySelectorAll('button')].find(x=>/try it/i.test(x.innerText||''));const m=document.querySelector('[data-ct="rail-more"]');const q=t&&t.getBoundingClientRect();const mq=m&&m.getBoundingClientRect();
+   /* RE-KEYED [#557 LS12, batch 18 B6; jobs/sideways-lessons-take-3-...-2026-12-20]: sideways 'Now I'll try it' is the hand in the lesson foot's icon row (his
+      take 3), named by its aria-label and drawn with no words, so the control is found by its words OR its name, among the buttons laid out. In the fixed
+      foot it is on screen at rest, which takes the note branch below (stated, not credited). */
+   const rd=()=>b.page.evaluate(()=>{const t=[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>0).find(x=>/try it/i.test(x.innerText||'')||/try it/i.test(x.getAttribute('aria-label')||''));const m=document.querySelector('[data-ct="rail-more"]');const q=t&&t.getBoundingClientRect();const mq=m&&m.getBoundingClientRect();
      const h=m&&document.elementFromPoint(mq.left+mq.width/2,mq.top+mq.height/2);return {tryBot:q?q.bottom:null,vh:innerHeight,more:!!m,moreOn:!!mq&&mq.top>=0&&mq.bottom<=innerHeight,moreSelf:!!(m&&h&&(h===m||m.contains(h)))};});
    const r=await rd();
    L.say(ok&&r.tryBot!=null,n+': TC-R78 PRECONDITION the demo reached its end and the "Now I\'ll try it" control is in the DOM',r);

@@ -240,3 +240,4 @@
 326	325	raise	2026-12-21	557	build__1797783639411	batch 18 RV42: gate 379, sideways Review take 4 (B2)	-	9e8e175b59f3
 327	326	raise	2026-12-21	557	build__1797783639411	batch 18 LS14: gate 387, the lesson rows under the board (B4)	-	aec8cebb4d89
 328	327	raise	2026-12-21	557	build__1797783639411	batch 18 B2 PZ10 merged with LS14: gate 399 (Puzzles row under the buttons) beside gate 387	-	15102c83b834
+329	328	raise	2026-12-21	557	build__1797783639411	batch 18 LS12 merged onto the run branch (B6): gate 398 beside 379, 387 and 399	-	4db38a9b2470
