@@ -1810,12 +1810,14 @@ function replyWhy(g2,r,sc,base,pv){
 }
 // #557 DR4: the first capture in the engine's line (from the reply on, within 8 plies) after which the side that played the wrong move is
 // behind in material, and stays behind at every later ply of the line shown - at least one ply must follow it, so a recapture would be seen.
+// The capture must come within the first five plies (the reply, and the opponent's next two moves): a pawn that falls deeper is not shown.
 // Returns "then exd6 wins a pawn" ("winning a pawn" when the reply itself is that capture), or null.
 function lineWinWhy(g2,pv){
   try{const me=opp(g2.turn);const mat=(b)=>{let d=0;for(const row of b)for(const q of row)if(q&&q.t!=='k')d+=(q.c===me?1:-1)*(SEEVAL[q.t]||0);return d;};
     let g=g2;const m0=mat(g.board),seq=[];
     for(const u of pv.slice(0,8)){const m=uciToMove(g,u);if(!m)break;const ct=g.board[m.tr]&&g.board[m.tr][m.tc],cap=!!ct||!!m.ep;const san=toSAN(g,m,applyMove(g.board,m));const by=g.turn;g=makeMove(g,m);seq.push({san,cap,ct:ct?ct.t:(m.ep?'p':null),by,d:mat(g.board)-m0});}
-    for(let k=0;k<seq.length-1;k++){const x=seq[k];if(!x.cap||x.by===me||x.d>-1)continue;
+    for(let k=0;k<Math.min(5,seq.length-1);k++){const x=seq[k];   /* the win must come by the opponent's third move (ply 5), where a player can see it */
+      if(!x.cap||x.by===me||x.d>-1)continue;
       const rest=seq.slice(k+1);if(!rest.every(y=>y.d<=-1))continue;const lo=-Math.max(x.d,...rest.map(y=>y.d));   /* the gain the whole line holds */
       const what=lo>=9?'the queen':lo>=5?'a rook':lo>=3?'a piece':lo>=2?(x.ct==='r'?'the exchange':'two pawns'):'a pawn';
       return k===0?('winning '+what):('then '+x.san+' wins '+what);}
