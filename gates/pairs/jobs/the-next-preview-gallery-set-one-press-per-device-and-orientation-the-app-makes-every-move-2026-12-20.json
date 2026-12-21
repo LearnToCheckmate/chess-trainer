@@ -1,0 +1,50 @@
+{
+ "job": "the-next-preview-gallery-set-one-press-per-device-and-orientation-the-app-makes-every-move-2026-12-20",
+ "about": "QA47 (batch 18, B3), the parts that do not wait on batch 18 screens or the #556 flush: the five one-press items (iPhone upright, iPhone sideways, iPad upright, iPad sideways, the computer screen) as five Record buttons in his order with the hands-on opener, the iPhone items opening with the test sound and the line asking for the ringer on and the volume up, the nine hands-on items (second device, two devices, two phones, a game in progress, the iPad Home Screen app, Airplane mode, tap outside the menu, iOS Larger Text, chess.com beside the app) held on the bar as captions, and BRX making every move itself (no tap pause in any step). Graded at his phone (375x761) and 320x568 for the buttons, and at his phone upright and sideways for the opening sound. NOT covered here: the three newer items played whole at iPad and computer sizes (the gate does it, about 10 minutes at 25x, and gate 377 plays the two iPhone items whole), sound leaving a speaker, a real iPad or computer, the #556 card flush and every batch 18 card (they wait).",
+ "gate": "gates/regress/396-gallery-five-one-press-items-and-hands-on-list.js",
+ "checks": [
+  "TC-R557qa47[a-g] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "buttons-and-hands-on",
+   "env": {
+    "CT_G396_ONLY": "static,small"
+   }
+  },
+  {
+   "name": "opening-sound",
+   "env": {
+    "CT_G396_ONLY": "up,sw"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-iphone-items-open-with-no-test-sound",
+   "patch": "breaks/396-the-iphone-items-open-with-no-test-sound.diff",
+   "why": "the runner never opens the iPhone items with the SOUND frame: TC-R557qa47d (the line, the two plays, the order) must go red",
+   "mustFailIn": ["opening-sound"]
+  },
+  {
+   "name": "the-computer-item-keeps-the-phone-only-cards",
+   "patch": "breaks/396-the-computer-item-keeps-the-phone-only-cards.diff",
+   "why": "the computer item is given the Home Screen strip, bottom-row and one-height cards that are the phone's own: TC-R557qa47b (without the phone-only ones) must go red",
+   "mustFailIn": ["buttons-and-hands-on"]
+  },
+  {
+   "name": "the-airplane-mode-item-is-dropped",
+   "patch": "breaks/396-the-airplane-mode-item-is-dropped.diff",
+   "why": "the Airplane mode hands-on item has another id, so the list is not the nine his rule names: TC-R557qa47c must go red",
+   "mustFailIn": ["buttons-and-hands-on"]
+  },
+  {
+   "name": "brx-asks-him-to-play-again",
+   "patch": "breaks/396-brx-asks-him-to-play-again.diff",
+   "why": "BRX-1 waits for his tap again, so a card of the five items asks him to make a move: TC-R557qa47f must go red",
+   "mustFailIn": ["buttons-and-hands-on"]
+  }
+ ],
+ "timeoutSec": 1800
+}
