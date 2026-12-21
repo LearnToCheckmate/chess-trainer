@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2d6a4be5..0c231048 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11875,5 +11875,5 @@ function AppMain(){
+       const cards=[];
+       for(const r of rows){try{
+-        const mW=r.mate!=null?mateW(r.mate,sgn):null;const cpW=mW!=null?(mW>0?99:-99):(r.cp!=null?sgn*r.cp/100:null);
++        const mW=r.mate!=null?mateW(r.mate,sgn):null;const cpW=mW!=null?(mW>0?99:-99):(r.cp!=null?r.cp/100:null);
+         const txt=mW!=null?mateLbl(mW):(cpW==null?'':((cpW>0?'+':'')+cpW.toFixed(1)));
+         const moves=[],states=[pos],sans=[];let g=pos,num=no,first=true;
