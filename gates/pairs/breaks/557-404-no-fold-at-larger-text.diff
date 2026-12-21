@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 9ca2625c..f5056230 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12725,5 +12725,5 @@ function AppMain(){
+   const pzNavTop=!wide&&pzFold===_pzFoldKey;
+   useLayoutEffect(()=>{
+-    if(!pzLow||pzView!=='browse'||wide){if(pzFold!==null)setPzFold(null);return;}   /* batch 18 LY24's short-phone part: was also vp.h<700, where the top row always held the count; now a short phone has the count row too, so at a larger text size it folds the same way a tall phone does (gate 205: at 320x568 x1.6 the row cost the board 320 -> 299, at x2.4 265 -> 192 and a scroll) */
++    if(!pzLow||pzView!=='browse'||wide||vp.h<700){if(pzFold!==null)setPzFold(null);return;}   /* batch 18 LY24's short-phone part: was also vp.h<700, where the top row always held the count; now a short phone has the count row too, so at a larger text size it folds the same way a tall phone does (gate 205: at 320x568 x1.6 the row cost the board 320 -> 299, at x2.4 265 -> 192 and a scroll) */
+     if(pzFold===_pzFoldKey)return;
+     if(pzFold!==null){setPzFold(null);return;}
