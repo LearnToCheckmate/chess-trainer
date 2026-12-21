@@ -44,5 +44,8 @@
    ]
   }
  ],
- "timeoutSec": 1800
+ "timeoutSec": 1800,
+ "env": {
+  "CT_G405_TGEOS": "-"
+ }
 }

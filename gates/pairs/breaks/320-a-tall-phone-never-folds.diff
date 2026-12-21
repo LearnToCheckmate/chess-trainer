@@ -1,23 +1,23 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9ca2625c..4e88925f 100644
+index 69a05931..14a6a425 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8575,5 +8575,5 @@ function AppMain(){
+@@ -8576,5 +8576,5 @@ function AppMain(){
    const tacRail=wide&&mode==='learn'&&learnGroup==='tactics'&&openIdx===null;   /* #550 BSA-L-01: sideways Tactics & Strategy - the tab bar is the right rail, the board the full height */
    const sideRail=pzRail||tacRail;
 -  const boardNoTabs=!homeScreen&&((mode==='puzzle'&&(pzView==='browse'||pzView==='online'))||(mode==='learn'&&learnGroup==='tactics'&&openIdx===null));   /* #555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04 (his note of 2 Dec, B14-Q29: the row with the home icon is not shown on screens with a board): the Puzzles board (training, free play, online), the mistakes drill (a puzzle-mode board) and the Tactics and Strategy page hide the tab bar as Play, the review move screens and lessons already did. Each keeps its back button in the top row. Sideways the rail goes with it, so pzRail and tacRail reserve none of its width. */
 +  const boardNoTabs=!homeScreen&&((false)||(mode==='learn'&&learnGroup==='tactics'&&openIdx===null));   /* #555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04 (his note of 2 Dec, B14-Q29: the row with the home icon is not shown on screens with a board): the Puzzles board (training, free play, online), the mistakes drill (a puzzle-mode board) and the Tactics and Strategy page hide the tab bar as Play, the review move screens and lessons already did. Each keeps its back button in the top row. Sideways the rail goes with it, so pzRail and tacRail reserve none of its width. */
    /* #550 helper B (jobs/landscape-puzzle-prev-next-unnamed-and-under-the-tab-bar-2026-11-03, whatIsLeft; Kunal's Option A, answer a8: "on
       sideways ... that floating row at the bottom should not be there"): THE OTHER SIDEWAYS PAGES on a phone turned - Discover and its lists,
-@@ -12714,5 +12714,5 @@ function AppMain(){
+@@ -12716,5 +12716,5 @@ function AppMain(){
    useLayoutEffect(()=>{try{const e=pzGoalRef.current;if(e&&!puzSolved){const h=e.getBoundingClientRect().height;if(h>0)pzGoalHRef.current=h;}}catch(e){}});
    const _pzFoldKey=vp.w+'x'+vp.h;
 -  const pzShort=!wide&&(vp.h<700||pzFold===_pzFoldKey);   /* #555 B1: the Puzzles screen's short-phone layout: under 700 tall, or a tall phone whose column cannot hold the board (pzFold) */
 +  const pzShort=!wide&&vp.h<700;   /* #555 B1: the Puzzles screen's short-phone layout: under 700 tall, or a tall phone whose column cannot hold the board (pzFold) */
    /* batch 18 LY24's short-phone part (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his Desk 227 answer, 8:59pm ET Sun 20 Dec:
       'on phones under 700 tall shrink the task box above the board so Previous, the count and Next stay in the row under the buttons and the
-@@ -12723,5 +12723,5 @@ function AppMain(){
-      look at the pictures (claude/agents/shots/557-ly24-short-*). Only a TALL phone whose column cannot hold the board at a larger text size (pzFold) still folds them
+@@ -12726,5 +12726,5 @@ function AppMain(){
+      DRILL_TYPE_MIN either way), so it waits on a ruling with the pictures (claude/agents/shots/557-ly24-short-*). Only a TALL phone whose column cannot hold the board at a larger text size (pzFold) still folds them
       into the top row - that fold is #555 B1's answer to a larger text, not to a short screen, and his answer does not reach it. */
 -  const pzNavTop=!wide&&pzFold===_pzFoldKey;
 +  const pzNavTop=false;
