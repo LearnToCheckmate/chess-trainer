@@ -1,0 +1,35 @@
+{
+ "job": "follow-a-player-not-reimport-2026-09-23",
+ "about": "Batch 18 B1, RV33. Gate 396: an account held before the is-this-yours question existed (peter-patzer) is asked once, his own box account is not, No sticks across a reload, and a game of an account whose question is still unanswered adds nothing to the mistakes drill or the brilliant moves (the same game from an answered account does). Geometries kunal761 and 320x568 for the question; the pool lines run at kunal761 only. NOT COVERED: Lichess accounts, the cloud-sync path, his phone.",
+ "gate": "gates/regress/396-held-accounts-are-asked-and-pending-feeds-nothing.js",
+ "env": {},
+ "checks": [
+  "TC-R188[def] "
+ ],
+ "build": "auto",
+ "situations": [
+  { "name": "kunal761", "match": "^kunal761: " },
+  { "name": "320x568", "match": "^se: " }
+ ],
+ "breaks": [
+  {
+   "name": "held-accounts-never-swept",
+   "patch": "breaks/396-held-accounts-never-swept.diff",
+   "why": "the launch sweep never queues a held account, so peter-patzer is never asked",
+   "mustFailIn": ["kunal761", "320x568"]
+  },
+  {
+   "name": "own-box-account-is-asked",
+   "patch": "breaks/396-own-box-account-is-asked.diff",
+   "why": "the sweep also asks about the account named in his own import box",
+   "mustFailIn": ["kunal761", "320x568"]
+  },
+  {
+   "name": "pending-account-feeds-the-pools",
+   "patch": "breaks/396-pending-account-feeds-the-pools.diff",
+   "why": "an account whose question is unanswered still feeds the mistakes drill, as before",
+   "mustFailIn": ["kunal761"]
+  }
+ ],
+ "timeoutSec": 2400
+}

@@ -45,7 +45,7 @@ async function review(b,fx){await RV.toList(b);
   return b.page.evaluate(()=>{const rv=window.__ctReview;return {path:rv&&rv.engine&&rv.engine.path,plies:rv&&rv.plies?rv.plies.length:-1};});}
 L.run(async()=>{
   const fx=REC.games[tag(G,'Link')];
-  const store0={ct_pool:'3',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':[{src:'cc',acct:'kunal2023',pgn:G,white:tag(G,'White'),black:tag(G,'Black'),wr:'win',tc:'blitz',date:Date.now()-3600000}]}};
+  const store0={ct_pool:'3',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':[{src:'cc',acct:'kunal2023',pgn:G,white:tag(G,'White'),black:tag(G,'Black'),wr:'win',tc:'blitz',date:Date.now()-3600000}]}};
   // A: what this bundle captures from the game on an empty store
   let capA=[],rA=null;
   {const b=await L.launch({geo:'kunal761',name:'g260a',store:store0});await b.open();await b.tile('Review');await b.settle(800);

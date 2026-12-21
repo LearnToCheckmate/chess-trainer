@@ -40,7 +40,7 @@ const readRow=(b,i)=>b.page.evaluate((i)=>{const r=document.querySelectorAll('[d
   return {best:t('[data-ct="gstat-best"]'),great:t('[data-ct="gstat-great"]'),both:t('[data-ct="gstat-bestgreat"]'),blun:t('[data-ct="gstat-blun"]'),line:boxes.length?boxes.map(c=>c.textContent.replace(/\s+/g,' ').trim()).join(' '):null,tops,pill:pill?pill.textContent.replace(/\s+/g,' ').trim():null,pillInCol:under};},i);
 L.run(async()=>{
   // (a) end to end
-  {const store={ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':[{...OPERA,date:Date.now()-DAY}]},ct_pool:'3',ct_bril_reset_v1:'1'};
+  {const store={ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':[{...OPERA,date:Date.now()-DAY}]},ct_pool:'3',ct_bril_reset_v1:'1'};
    const b=await L.launch({geo:'kunal761',name:'four-counts-e2e',store});await b.open();
    /* TC-R187d [#550 antagonist A round 2, A2-9]: THE ESTIMATE PATH. Before any review, the background pass grades the listed game with
       analyzeGameCounts (book plies kept out) and stores src 'est'; the row must print THAT tally's Best and Great, split. Read before the
@@ -64,7 +64,7 @@ L.run(async()=>{
   const g1=mk(1,1757000001000),g2=mk(2,1757000002000);const gk=g=>g.src+':'+g.date+':'+g.white+':'+g.black;
   const TALLY={[gk(g1)]:{bril:1,great:5,best:3,grt:2,inacc:0,mist:4,blun:1,src:'review'},[gk(g2)]:{bril:0,great:4,inacc:0,mist:1,blun:2,src:'review'}};
   for(const geo of ['kunal761','se']){
-    const b=await L.launch(L.geoOpts({geo,name:'four-counts-'+geo,store:{ct_ccuser:'',ct_liuser:'',ct_accts:['cc:alpha'],ct_acctgames:{'cc:alpha':[g2,g1]},ct_gamestats:TALLY}}));await b.open();
+    const b=await L.launch(L.geoOpts({geo,name:'four-counts-'+geo,store:{ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:alpha'],ct_acctgames:{'cc:alpha':[g2,g1]},ct_gamestats:TALLY}}));await b.open();
     try{await b.tile('Review');await b.settle(1200);}catch(e){L.note(geo+' open: '+String(e).slice(0,100));}
     const rows=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="game-row"]')].map(r=>r.innerText.replace(/\s+/g,' ')));
     const i1=rows.findIndex(t=>/opp1\b/.test(t)),i2=rows.findIndex(t=>/opp2\b/.test(t));
@@ -124,7 +124,7 @@ L.run(async()=>{
     await b.close();}
    // ONE ACCOUNT: the card names it too (it used to read the site, 'Chess.com', whenever only one account was imported)
    {const one={'cc:kunal2023':GAMES['cc:kunal2023']};
-    const b=await L.launch({geo:'kunal761',name:'whose-game-one',store:{ct_ccuser:'',ct_liuser:'',ct_accts:['cc:kunal2023'],ct_acctgames:one,ct_acctasked:{'cc:kunal2023':1}}});await b.open();
+    const b=await L.launch({geo:'kunal761',name:'whose-game-one',store:{ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctgames:one,ct_acctasked:{'cc:kunal2023':1}}});await b.open();
     try{await b.tile('Review');await b.settle(1200);}catch(e){L.note('one open: '+String(e).slice(0,100));}
     const C=await readCards(b);
     L.say(C.length===2&&C.every(c=>c.acct==='kunal2023'),'kunal761 one account: TC-R187e the card names the account even when it is the only one imported, not the site ('+C.map(c=>c.acct).join(', ')+')',C.map(c=>[c.opp,c.acct]));

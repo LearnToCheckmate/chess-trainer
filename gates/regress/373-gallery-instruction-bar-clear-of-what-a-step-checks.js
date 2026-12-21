@@ -30,7 +30,7 @@ const GAMES=[{src:'cc',acct:'alpha',white:'alpha',black:'opp1',wr:'win',tc:'blit
 // the Filter button shows only over more than six games (chess.jsx, gf-toggle: ccGames.length>6), so five more, headers only
 for(let i=4;i<=8;i++)GAMES.push({src:'cc',acct:'alpha',white:'alpha',black:'opp'+i,wr:i%2?'win':'draw',tc:'blitz',date:1757000000000-i*1000,pgn:pg('alpha','opp'+i,i%2?'1-0':'1/2-1/2')});
 const STORE={ct_pool:'3',ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0',
-  ct_ccuser:'',ct_liuser:'',ct_accts:['cc:alpha'],ct_acctgames:{'cc:alpha':GAMES}};
+  ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:alpha'],ct_acctgames:{'cc:alpha':GAMES}};
 // each reading returns {items:[{n,r:{x,y,w,h}}],missing:[names]}: the rect of every thing the step checks, or the names that are not there
 const READ=(spec)=>`(()=>{const R=e=>{const q=e.getBoundingClientRect();return {x:q.left,y:q.top,w:q.width,h:q.height};};const vis=e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&getComputedStyle(e).visibility!=='hidden';};
   const bar=document.querySelector('[data-ct="rec-cap"]');const out={items:[],missing:[],bar:bar?R(bar):null,vh:innerHeight,vw:innerWidth,cap:bar?bar.innerText:null};   /* the caption's step id is read IN THE SAME evaluate as the things, so a step that began between the caption read and this one (LST-6 scrolling the list away from LST-5's chip) cannot lend its screen to the earlier step */

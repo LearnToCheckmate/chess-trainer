@@ -22,7 +22,7 @@ const L=require('../lib');const R=require('../drive/review');
 const D0=1763000000000,DAY=86400000;const ME=['cc','jsmiller1112','Jsmiller1112'];
 const G=[{src:'cc',acct:ME[1],white:ME[2],black:'DukeKarl',wr:'win',tc:'blitz',date:D0-DAY,pgn:R.PGN_OPERA},
   {src:'cc',acct:ME[1],white:ME[2],black:'magnus',wr:'win',tc:'blitz',date:D0-2*DAY,pgn:'[White "Jsmiller1112"]\n[Black "magnus"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 *'}];
-const STORE={ct_ccuser:'',ct_liuser:'',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':G},ct_pool:'3',ct_bril_reset_v1:'1'};
+const STORE={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':G},ct_pool:'3',ct_bril_reset_v1:'1'};
 const cards=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="game-row"]')].map(r=>{const bt=r.querySelector('[data-ct="game-depth"]');const f=r.querySelector('[data-ct="game-depth-face"]');const fr=f.getBoundingClientRect();
   return {face:f.textContent.replace(/[^A-Za-z]/g,''),level:bt.getAttribute('data-level'),kept:bt.getAttribute('data-kept'),aria:bt.getAttribute('aria-label'),h:fr.height,sw:f.scrollWidth,cw:f.clientWidth,rowH:r.getBoundingClientRect().height};}));
 L.run(async()=>{

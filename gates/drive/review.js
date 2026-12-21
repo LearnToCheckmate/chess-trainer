@@ -59,7 +59,7 @@ const OPERA_PLIES=33, CORNER_PLIES=7;
 const DAY=86400000;
 // two stored accounts; shape from chess.jsx acctStore/mergeGames: map acctId -> [{src,acct,pgn,white,black,wr,tc,date}]
 const SEED={
-  ct_accts:['cc:jsmiller1112','li:kunalchess'],
+  ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112','li:kunalchess'],
   ct_acctgames:{
     'cc:jsmiller1112':[
       {src:'cc',acct:'jsmiller1112',pgn:PGN_OPERA,white:'Jsmiller1112',black:'DukeKarlCountIsouard99',wr:'win',tc:'blitz',date:Date.now()-1*DAY},
