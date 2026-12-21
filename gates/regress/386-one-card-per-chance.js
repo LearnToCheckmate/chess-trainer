@@ -26,6 +26,9 @@
 //  and zero app errors.
 // NOT COVERED: a review run end to end (the capture loop's own push is not driven - the merge runs on the store on every change, which this gate
 // drives through load); a sync merge from another device; his look on his phone.
+// CONTROL-RECORD: 0970b682 2026-12-21 total=24 red=10 scope=trial:301f3a572d73 how=#557 BR13 B4, the pairs break 386-no-merge (cardRuns merges nothing): TC-R557oc2, oc3, oc4, oc6, oc7 red at kunal761 and se (the sheet 'Queen sacrifice 3'); the real tree (trial 0f6fc9017c0e) 24/0, run-pairs CHECKED
+// CONTROL-RECORD: 0970b682 2026-12-21 total=24 red=8 scope=trial:aad5fd3e5aad how=#557 BR13 B4, the pairs break 386-merge-any-two-of-a-kind (cardRunFollows always true): TC-R557oc5 (two chances made one) and three more red at kunal761 and se
+// CONTROL-RECORD: 0970b682 2026-12-21 total=24 red=4 scope=trial:f412342284f9 how=#557 BR13 B4, the pairs break 386-no-run-line (runLine empty): TC-R557oc4 and oc6 red at kunal761 and se
 const L=require('../lib');const E=require('../engine-extract.js');
 const T=require('../brilliant-fixed-tests.json').tests;
 const GEOS=(process.env.CT_G386_GEOS||'kunal761,se').split(',');
