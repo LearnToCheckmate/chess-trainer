@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/405-short-phone-puzzles-count-row.js - ON A PHONE UNDER 700 TALL, PUZZLES' PREVIOUS, COUNT AND NEXT STAY IN THE ROW UNDER THE
+// gates/regress/408-short-phone-puzzles-count-row.js - ON A PHONE UNDER 700 TALL, PUZZLES' PREVIOUS, COUNT AND NEXT STAY IN THE ROW UNDER THE
 // BUTTONS, THE TOP ROW IS THE ONE HEADER, THE BOARD STAYS FULL WIDTH AND NOTHING SCROLLS. TC-LY24s1..s6.
 //
 // WHY [batch 18 #557 B2; jobs/one-header-pattern-on-every-screen-take-2-2026-12-20 field answerDesk227_2026_12_20, his own option on Desk 227,
@@ -31,10 +31,10 @@
 //  TC-LY24t3 the row takes at least 31 under the buttons, the board is the screen's full width, and #root holds its content.
 //  TC-LY24t4 the motif's idea is never cut silently: it fits its box, or the box scrolls (overflow-y auto or scroll) and scrolled to its end shows
 //            the idea's last line inside it.
-// CONTROL-RECORD: 21d39b45 2026-12-21 total=32 red=6 scope=trial:801efd2b73cb how=batch 18 B2 pairs break count-back-in-the-top-row (557-405-count-back-in-the-top-row.diff, CT_G405_TGEOS=-): TC-LY24s1, s2, s3 red at w375h667 and se; the real tree (6df7c4d57a0b) 14/14 and 17/17. Also THE TREE BEFORE (dc36084b, f9e11cf2ea78) read the same 6 red of 32 at b0ff0479, when this gate was 404
-// CONTROL-RECORD: 21d39b45 2026-12-21 total=32 red=1 scope=trial:427b2a2099dc how=batch 18 B2 pairs break no-fold-at-larger-text (557-405-no-fold-at-larger-text.diff, CT_G405_TGEOS=-): TC-LY24s5 red at se x1.6 (the board pays for the row)
-// CONTROL-RECORD: 21d39b45 2026-12-21 total=13 red=6 scope=trial:4218c9991e4e how=batch 18 B2 pairs break tactics-count-back-in-the-top-row (557-405-tactics-count-back-in-the-top-row.diff, CT_G405_GEOS=-): TC-LY24t1, t2, t3 red at w375h667 and se; the real tree (9b43aea1a203) 5/5 and 5/5
-// CONTROL-RECORD: 21d39b45 2026-12-21 total=13 red=1 scope=trial:f3617990ad60 how=batch 18 B2 pairs break tactics-idea-box-clips (557-405-tactics-idea-box-clips.diff, CT_G405_GEOS=-): TC-LY24t4 red at se (the Fork idea 89 in 72, clipped, not scrolled)
+// CONTROL-RECORD: 21d39b45 2026-12-21 total=32 red=6 scope=trial:801efd2b73cb how=batch 18 B2 pairs break count-back-in-the-top-row (557-408-count-back-in-the-top-row.diff, CT_G408_TGEOS=-): TC-LY24s1, s2, s3 red at w375h667 and se; the real tree (6df7c4d57a0b) 14/14 and 17/17. Also THE TREE BEFORE (dc36084b, f9e11cf2ea78) read the same 6 red of 32 at b0ff0479, when this gate was 404
+// CONTROL-RECORD: 21d39b45 2026-12-21 total=32 red=1 scope=trial:427b2a2099dc how=batch 18 B2 pairs break no-fold-at-larger-text (557-408-no-fold-at-larger-text.diff, CT_G408_TGEOS=-): TC-LY24s5 red at se x1.6 (the board pays for the row)
+// CONTROL-RECORD: 21d39b45 2026-12-21 total=13 red=6 scope=trial:4218c9991e4e how=batch 18 B2 pairs break tactics-count-back-in-the-top-row (557-408-tactics-count-back-in-the-top-row.diff, CT_G408_GEOS=-): TC-LY24t1, t2, t3 red at w375h667 and se; the real tree (9b43aea1a203) 5/5 and 5/5
+// CONTROL-RECORD: 21d39b45 2026-12-21 total=13 red=1 scope=trial:f3617990ad60 how=batch 18 B2 pairs break tactics-idea-box-clips (557-408-tactics-idea-box-clips.diff, CT_G408_GEOS=-): TC-LY24t4 red at se (the Fork idea 89 in 72, clipped, not scrolled)
 const L=require('../lib');const Z=require('../drive/puzzles');const H=require('../drive/home');const TS=require('../drive/textscale');
 const read=(b)=>b.page.evaluate(()=>{
   const R=e=>{const q=e.getBoundingClientRect();return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
@@ -47,10 +47,10 @@ const read=(b)=>b.page.evaluate(()=>{
   const root=document.getElementById('root');
   return {vw:innerWidth,vh:innerHeight,root:[root.scrollHeight,root.clientHeight],board:g?R(g):null,prev:by('Previous puzzle'),next:by('Next puzzle'),hint:by('Hint')[0]||null,cnt,title};});
 L.run(async()=>{
-  const GEOS=(process.env.CT_G405_GEOS||'w375h667,se').split(',').filter(x=>x&&x!=='-');   /* '-' runs none (Tactics only); CT_G405_TGEOS the same for Tactics */
+  const GEOS=(process.env.CT_G408_GEOS||'w375h667,se').split(',').filter(x=>x&&x!=='-');   /* '-' runs none (Tactics only); CT_G408_TGEOS the same for Tactics */
   for(const geo of GEOS){const base={};
     for(const st of ['train','train-hint','train-fail','train-solved']){const tag=geo+' '+st;
-      const b=await L.launch({geo,name:'g405-'+st+'-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
+      const b=await L.launch({geo,name:'g408-'+st+'-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
       try{await Z.states[st](b);await b.settle(1200);}catch(e){ok=false;L.note(tag+' could not reach the state: '+String(e&&e.message||e).split('\n')[0]);}
       const m=await read(b);
       L.say(ok&&!!m.board&&m.vh<700,'TC-LY24s '+tag+' PRECONDITION the puzzle is up on a phone under 700 tall (board '+(m.board&&(m.board.t+' / '+m.board.w))+', '+m.vw+'x'+m.vh+')',m.board);
@@ -70,16 +70,16 @@ L.run(async()=>{
       }
       L.say(b.errs.length===0,'TC-LY24s6 '+tag+' zero app errors',b.errs.slice(0,3));
       await b.close();}}
-  if(!process.env.CT_G405_GEOS||process.env.CT_G405_GEOS.split(',').includes('se')){const tag='se text x1.6 train';
-    const b=await L.launch({geo:'se',name:'g405-x16',store:{ct_pool:'3'}});await TS.install(b,1.6);await b.open();let ok=true;
+  if(!process.env.CT_G408_GEOS||process.env.CT_G408_GEOS.split(',').includes('se')){const tag='se text x1.6 train';
+    const b=await L.launch({geo:'se',name:'g408-x16',store:{ct_pool:'3'}});await TS.install(b,1.6);await b.open();let ok=true;
     try{await Z.states['train'](b);await b.settle(2000);}catch(e){ok=false;L.note(tag+': '+String(e&&e.message||e).split('\n')[0]);}
     const m=await read(b);const st=await TS.stats(b);
     L.say(ok&&!!m.board&&st.scaled>=10,'TC-LY24s '+tag+' PRECONDITION the puzzle is up and the text scaler reached '+st.scaled+' elements',st);
     L.say(!!m.board&&Math.abs(m.board.w-m.vw)<=0.6&&m.root[0]<=m.root[1],'TC-LY24s5 '+tag+' the board stays '+(m.board&&m.board.w)+' of '+m.vw+' wide at '+(m.board&&m.board.t)+' and #root holds its content ('+m.root[0]+' of '+m.root[1]+')',{board:m.board,root:m.root});
     L.say(b.errs.length===0,'TC-LY24s6 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
   // TACTICS [his Desk 230 A]
-  for(const geo of (process.env.CT_G405_TGEOS||'w375h667,se').split(',').filter(x=>x&&x!=='-')){const tag=geo+' tactics';
-    const b=await L.launch({geo,name:'g405-tac-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
+  for(const geo of (process.env.CT_G408_TGEOS||'w375h667,se').split(',').filter(x=>x&&x!=='-')){const tag=geo+' tactics';
+    const b=await L.launch({geo,name:'g408-tac-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
     try{await H.states['discover-tactics'](b);await b.settle(1500);}catch(e){ok=false;L.note(tag+' could not reach Tactics: '+String(e&&e.message||e).split('\n')[0]);}
     const m=await b.page.evaluate(()=>{
       const R=e=>{const q=e.getBoundingClientRect();return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
@@ -105,4 +105,4 @@ L.run(async()=>{
     L.say(room!=null&&room>=31&&!!m.board&&Math.abs(m.board.w-m.vw)<=0.6&&m.root[0]<=m.root[1],'TC-LY24t3 '+tag+' the row takes '+room+' under the buttons (at least 31), the board is '+(m.board&&m.board.w)+' of '+m.vw+' wide, #root '+m.root[0]+' of '+m.root[1],{room,board:m.board,root:m.root});
     L.say(!!m.fit&&m.fit.whole,'TC-LY24t4 '+tag+' the idea is whole or its box scrolls to it: '+JSON.stringify(m.fit),m.fit);
     L.say(b.errs.length===0,'TC-LY24s6 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
-},'405-short-phone-puzzles-count-row');
+},'408-short-phone-puzzles-count-row');

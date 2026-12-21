@@ -1,7 +1,7 @@
 {
  "job": "one-header-pattern-on-every-screen-take-2-2026-12-20--short-phones",
- "about": "batch 18 #557 B2, LY24's short-phone part (his Desk 227 answer, answerDesk227_2026_12_20): on Puzzles under 700 tall Previous puzzle, the count and Next puzzle stay in the row under the buttons, the top row is the one header (Back, Puzzles, menu), the row takes at least the 31 points with the board full width and no screen scrolling, the board does not move across a hint, a wrong move and a solve, and at a larger text (x1.6 at 320x568) the row folds into the top row rather than take the board (TC-LY24s1..s6, gate 405). Graded at 375x667 (w375h667) and 320x568 (se). NOT covered: the mistakes drill and Tactics (at 320x568 the room would cost the drill its type row and cut Tactics' task - his look at the pictures claude/agents/shots/557-ly24-short-*); his look on a short phone.",
- "gate": "gates/regress/405-short-phone-puzzles-count-row.js",
+ "about": "batch 18 #557 B2, LY24's short-phone part (his Desk 227 answer, answerDesk227_2026_12_20): on Puzzles under 700 tall Previous puzzle, the count and Next puzzle stay in the row under the buttons, the top row is the one header (Back, Puzzles, menu), the row takes at least the 31 points with the board full width and no screen scrolling, the board does not move across a hint, a wrong move and a solve, and at a larger text (x1.6 at 320x568) the row folds into the top row rather than take the board (TC-LY24s1..s6, gate 408). Graded at 375x667 (w375h667) and 320x568 (se). NOT covered: the mistakes drill and Tactics (at 320x568 the room would cost the drill its type row and cut Tactics' task - his look at the pictures claude/agents/shots/557-ly24-short-*); his look on a short phone.",
+ "gate": "gates/regress/408-short-phone-puzzles-count-row.js",
  "checks": [
   "^TC-LY24s[1-6]? "
  ],
@@ -19,7 +19,7 @@
  "breaks": [
   {
    "name": "count-back-in-the-top-row",
-   "patch": "breaks/557-405-count-back-in-the-top-row.diff",
+   "patch": "breaks/557-408-count-back-in-the-top-row.diff",
    "why": "under 700 tall Previous puzzle, the count and Next puzzle go back into the top row and the count row under the buttons is not drawn, as before his Desk 227 answer",
    "mustFailIn": [
     "375x667",
@@ -28,7 +28,7 @@
   },
   {
    "name": "count-in-the-top-row-and-under",
-   "patch": "breaks/557-405-count-in-the-top-row-and-under.diff",
+   "patch": "breaks/557-408-count-in-the-top-row-and-under.diff",
    "why": "the count row is drawn under the buttons but the top row keeps Previous, the count and Next too (no one header)",
    "mustFailIn": [
     "375x667",
@@ -37,7 +37,7 @@
   },
   {
    "name": "no-fold-at-larger-text",
-   "patch": "breaks/557-405-no-fold-at-larger-text.diff",
+   "patch": "breaks/557-408-no-fold-at-larger-text.diff",
    "why": "a short phone at a larger text keeps the count row under the buttons and the board pays for it (320 -> 299 at x1.6)",
    "mustFailIn": [
     "se"
@@ -46,6 +46,6 @@
  ],
  "timeoutSec": 1800,
  "env": {
-  "CT_G405_TGEOS": "-"
+  "CT_G408_TGEOS": "-"
  }
 }
