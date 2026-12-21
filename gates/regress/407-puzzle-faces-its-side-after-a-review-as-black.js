@@ -26,7 +26,7 @@
 //  TC-PZ11e the review keeps HIS side: Open the review, Start review - the move screen has Black at the bottom (bottom-left reads rank 8, file h).
 //  and zero app errors at each geometry.
 // CONTROLS: gates/pairs/jobs/puzzle-1-opened-upside-down-after-a-review-of-a-game-he-played-as-black-2026-12-20.json.
-// CONTROL-RECORD: 314ebbf3 2026-12-21 total=14 red=6 scope=trial:6ff0dee2729b how=THE TREE BEFORE (60d32161's chess.jsx, the fix not there): TC-PZ11b, c and d red at 375x761 and at 812x375 (the board turned to Black under the ready card); a, e and zero errors green
+// CONTROL-RECORD: a175d1fc 2026-12-21 total=14 red=6 scope=trial:6ff0dee2729b how=THE TREE BEFORE (60d32161's chess.jsx, the fix not there): TC-PZ11b, c and d red at 375x761 and at 812x375 (the board turned to Black under the ready card); a, e and zero errors green
 const L=require('../lib');const RV=require('../drive/review');const fs=require('fs');const path=require('path');
 const GEOS=(process.env.CT_G407_GEOS||'kunal761,w812h375').split(',');
 const INS={w812h375:'0,21,47,47'};
