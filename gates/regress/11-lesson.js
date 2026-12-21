@@ -721,12 +721,20 @@ L.run(async()=>{
         // #550 jobs/lesson-practice-hint-words-sit-below-the-note-box-edge-2026-11-13: WHERE the words are, not only that they are in the DOM.
         // vis: every line box of the hint words inside the note's visible box (its scroller, at scrollTop 0), and every line of any text in the
         // box either wholly inside it or wholly outside it (no line painted as a strip at the edge)
-        const vis=()=>b.page.evaluate(()=>{const n=document.querySelector('[data-ct="lesson-note"]');const sc=n&&n.querySelector('.scroll');if(!sc)return null;const q=sc.getBoundingClientRect();
+        /* RE-KEYED [batch 18 LS13, his answer A on the LS13 question (docs/run-answers-2 v62)]: upright the note is the bubble, and on a short phone its text may run past the bubble's fold: that is allowed only below the hint words (they
+           stay whole above it), with the fade painted while it is there, and with the rest reached by ACTUALLY SCROLLING the bubble (its last line inside
+           the box at the scroll's end). fold/fade/stripBelow/reach report it; the scroll is put back. */
+        const vis=()=>b.page.evaluate(async()=>{const n=document.querySelector('[data-ct="lesson-note"]');const sc=n&&n.querySelector('.scroll');if(!sc)return null;const q=sc.getBoundingClientRect();
           const nq=n.getBoundingClientRect();const top=Math.max(q.top,nq.top),bot=Math.min(q.bottom,nq.bottom-parseFloat(getComputedStyle(n).borderBottomWidth||0)-parseFloat(getComputedStyle(n).paddingBottom||0)+0.01);
           const rects=(el)=>{const g=document.createRange();g.selectNodeContents(el);return [...g.getClientRects()].filter(x=>x.width>0.5&&x.height>2);};
           const hw=n.querySelector('[data-ct="lesson-hint-words"]');const W=hw?rects(hw):[];const tn=[];const tw=document.createTreeWalker(sc,NodeFilter.SHOW_TEXT);let x;while((x=tw.nextNode()))if(x.textContent.trim()){const g=document.createRange();g.selectNodeContents(x);tn.push(...[...g.getClientRects()].filter(r=>r.width>0.5&&r.height>2));}
           const strip=tn.filter(r=>r.top<bot-0.5&&r.bottom>bot+0.5).map(r=>Math.round(r.top)+'-'+Math.round(r.bottom));
-          return {box:[Math.round(top),Math.round(bot)],words:W.map(r=>Math.round(r.top)+'-'+Math.round(r.bottom)).join(','),wordsIn:W.length>0&&W.every(r=>r.top>=top-0.5&&r.bottom<=bot+0.5),strip,st:sc.scrollTop};});
+          const fold=sc.getAttribute('data-ct')==='lesson-bubble-txt';const fe=document.querySelector('[data-ct="lesson-bubble-fade"]');const fade=!!fe&&fe.getBoundingClientRect().height>0&&getComputedStyle(fe).visibility!=='hidden';
+          const wb=W.length?Math.max(...W.map(r=>r.bottom)):top;const stripBelow=tn.filter(r=>r.top<bot-0.5&&r.bottom>bot+0.5).every(r=>r.top>=wb-0.5);
+          let reach=false;if(fold){sc.scrollTop=sc.scrollHeight;sc.dispatchEvent(new Event('scroll'));await new Promise(r=>setTimeout(r,250));const q2=sc.getBoundingClientRect();const all=[];const tw2=document.createTreeWalker(sc,NodeFilter.SHOW_TEXT);let y;while((y=tw2.nextNode()))if(y.textContent.trim()){const g=document.createRange();g.selectNodeContents(y);all.push(...[...g.getClientRects()].filter(r=>r.width>0.5&&r.height>2));}
+            reach=all.length>0&&Math.max(...all.map(r=>r.bottom))<=q2.bottom+0.5;sc.scrollTop=0;sc.dispatchEvent(new Event('scroll'));await new Promise(r=>setTimeout(r,250));}
+          return {box:[Math.round(top),Math.round(bot)],words:W.map(r=>Math.round(r.top)+'-'+Math.round(r.bottom)).join(','),wordsIn:W.length>0&&W.every(r=>r.top>=top-0.5&&r.bottom<=bot+0.5),strip,st:sc.scrollTop,fold,fade,stripBelow,reach};});
+        const foldOk=v=>!!v&&(v.strip.length===0||(v.fold&&v.fade&&v.stripBelow&&v.reach));   /* RE-KEYED [batch 18 LS13, his answer A on the LS13 question (docs/run-answers-2 v62)] */
         // TC-LS-061c [#550 jobs/lesson-practice-small-defects-2026-11-13 (1)(2)]: the prompt or confirm line is found by WHAT IT SAYS (a text node
         // starting 'Your move' or the tick), not by the data-ct hook this fix adds [#432]. (1) if any of its text lies past the box's bottom edge,
         // or its element is taller than it shows, it is clamped (an ellipsis) and its element ends inside the box; (2) at move 1 with hints on,
@@ -746,8 +754,10 @@ L.run(async()=>{
             let ell=0;try{const c=document.createElement('canvas').getContext('2d');c.font=ecs.fontWeight+' '+ecs.fontSize+' '+ecs.fontFamily;ell=c.measureText('\u2026').width;}catch(e){}
             const onLast=clamped&&cb<=lastBot+0.5&&cb>lastBot-parseFloat(ecs.lineHeight||'19')-0.5;
             cnt.clamped=clamped;cnt.onLast=onLast;cnt.right=+cR.toFixed(1);cnt.lineEnd=+right.toFixed(1);cnt.ell=+ell.toFixed(1);cnt.whole=!onLast||cR+ell<=right+0.5;}
-          return {found:true,text:t.textContent.slice(0,60),box:[Math.round(q.top),Math.round(q.bottom)],cut,clamp,elBot:Math.round(er.bottom),endsIn:er.bottom<=q.bottom+0.5,lines:rs.map(r=>Math.round(r.top)+'-'+Math.round(r.bottom)).join(','),cnt};});
-        const say061c=(p,tag,needCount)=>{L.say(!!p&&p.found&&(!p.cut||(p.clamp!=='none'&&p.endsIn)),'TC-LS-061c '+geo+' '+tag+': the line "'+(p&&p.text)+'" is either whole inside the box '+JSON.stringify(p&&p.box)+' or clamped with an ellipsis ending inside it (cut '+(p&&p.cut)+', clamp '+(p&&p.clamp)+', element ends '+(p&&p.elBot)+', lines '+(p&&p.lines)+')',p);
+          const fe=document.querySelector('[data-ct="lesson-bubble-fade"]');const fade=!!fe&&fe.getBoundingClientRect().height>0;const fold=sc.getAttribute('data-ct')==='lesson-bubble-txt';
+          let reach=false;if(fold&&cut){const st=sc.scrollTop;sc.scrollTop=sc.scrollHeight;const q2=sc.getBoundingClientRect();const rs2=[...g.getClientRects()].filter(r=>r.width>0.5&&r.height>2);reach=rs2.length>0&&rs2.every(r=>r.top>=q2.top-0.5&&r.bottom<=q2.bottom+0.5);sc.scrollTop=st;}
+          return {found:true,text:t.textContent.slice(0,60),box:[Math.round(q.top),Math.round(q.bottom)],cut,clamp,elBot:Math.round(er.bottom),endsIn:er.bottom<=q.bottom+0.5,lines:rs.map(r=>Math.round(r.top)+'-'+Math.round(r.bottom)).join(','),cnt,fold,fade,reach};});
+        const say061c=(p,tag,needCount)=>{L.say(!!p&&p.found&&(!p.cut||(p.clamp!=='none'&&p.endsIn)||(!needCount&&p.fold&&p.fade&&p.reach) /* RE-KEYED [batch 18 LS13, his answer A on the LS13 question (docs/run-answers-2 v62)]: after a move the confirm may run past the bubble's fold under the fade and be read by scrolling it; at move 1 the prompt stays whole */),'TC-LS-061c '+geo+' '+tag+': the line "'+(p&&p.text)+'" is either whole inside the box '+JSON.stringify(p&&p.box)+' or clamped with an ellipsis ending inside it, or (after a move) continued under the bubble\'s painted fade and reached by scrolling it (fade '+(p&&p.fade)+', reach '+(p&&p.reach)+') (cut '+(p&&p.cut)+', clamp '+(p&&p.clamp)+', element ends '+(p&&p.elBot)+', lines '+(p&&p.lines)+')',p);
           if(needCount){L.say(!!p&&!!p.cnt&&p.cnt.in,'TC-LS-061c '+geo+' '+tag+': the count "N of M" stays inside the box as it shows (at '+(p&&p.cnt&&p.cnt.at)+', box '+JSON.stringify(p&&p.box)+')',p);
             // [#550 helper lessons] the count read as a VALUE: it says '1 of 5' (move 1 of White's five in the Italian line) and is painted WHOLE -
             // not on a clamped last line whose ellipsis needs the room it ends in (the checker's '1 of \u2026' at 320x568, 016ccda)
@@ -762,16 +772,16 @@ L.run(async()=>{
         L.say(!!bd0&&!!bd1&&Math.abs(bd0.y-bd1.y)<0.5&&Math.abs(bd0.w-bd1.w)<0.5,'TC-LS-061 '+geo+' turning hints on to show the words does not move the board',{before:bd0,after:bd1});
         const v1=await vis();
         say061c(await pv(),'move 1, hints on',true);
-        L.say(!!v1&&v1.wordsIn&&v1.strip.length===0,'TC-LS-061b '+geo+' at move 1 the hint words lie inside the note box as it shows, without a tap (words '+(v1&&v1.words)+' in box '+JSON.stringify(v1&&v1.box)+'), and no line is cut at its edge ('+(v1&&v1.strip.join(' '))+')',v1);
+        L.say(!!v1&&v1.wordsIn&&foldOk(v1),'TC-LS-061b '+geo+' at move 1 the hint words lie inside the note box as it shows, without a tap (words '+(v1&&v1.words)+' in box '+JSON.stringify(v1&&v1.box)+'), and no line is cut at its edge ('+(v1&&v1.strip.join(' '))+') - or, in the bubble, only below the words, under its painted fade and reached by scrolling it ('+(v1&&[v1.fold,v1.fade,v1.stripBelow,v1.reach].join('/'))+')',v1);
         await b.move('e2','e4',1400);await b.settle(500);
         const s2=await read();const v2=await vis();const bd2=await b.board();
         say061c(await pv(),'after e4, hints on',false);
-        L.say(!!v2&&v2.wordsIn&&v2.strip.length===0,'TC-LS-061b '+geo+' after a correct move the next hint\'s words lie inside the note box as it shows (words '+(v2&&v2.words)+' in box '+JSON.stringify(v2&&v2.box)+'), and no line is cut at its edge ('+(v2&&v2.strip.join(' '))+')',v2);
+        L.say(!!v2&&v2.wordsIn&&foldOk(v2),'TC-LS-061b '+geo+' after a correct move the next hint\'s words lie inside the note box as it shows (words '+(v2&&v2.words)+' in box '+JSON.stringify(v2&&v2.box)+'), and no line is cut at its edge ('+(v2&&v2.strip.join(' '))+') - or only below the words under the fade, reached by scrolling ('+(v2&&[v2.fold,v2.fade,v2.stripBelow,v2.reach].join('/'))+')',v2);
         L.say(!!bd0&&!!bd2&&Math.abs(bd0.y-bd2.y)<0.5&&Math.abs(bd0.w-bd2.w)<0.5,'TC-LS-061b '+geo+' the board has not moved after the correct move',{before:bd0,after:bd2});
         // and after the next correct move (Nf3: the checker found it after every one, '\u00b7 4 of 5 \ud83d\udca1' showing and the words below the edge)
         try{await b.move('g1','f3',1400);await b.settle(500);}catch(e){}const v3=await vis();const bd3=await b.board();
         say061c(await pv(),'after Nf3, hints on',false);
-        L.say(!!v3&&v3.wordsIn&&v3.strip.length===0&&!!bd3&&Math.abs(bd0.y-bd3.y)<0.5,'TC-LS-061b '+geo+' after Nf3 too the hint words lie inside the note box (words '+(v3&&v3.words)+' in box '+JSON.stringify(v3&&v3.box)+'), no line cut at its edge ('+(v3&&v3.strip.join(' '))+'), board still',v3);
+        L.say(!!v3&&v3.wordsIn&&foldOk(v3)&&!!bd3&&Math.abs(bd0.y-bd3.y)<0.5,'TC-LS-061b '+geo+' after Nf3 too the hint words lie inside the note box (words '+(v3&&v3.words)+' in box '+JSON.stringify(v3&&v3.box)+'), no line cut at its edge ('+(v3&&v3.strip.join(' '))+'), board still',v3);
         const want2=s2.notes?String(s2.notes[2]).trim().replace(/\.?$/,''):'?';
         L.say(/e4, correct/.test(s2.note||'')&&!!s2.words&&s2.words.indexOf(want2)>=0&&s2.words.indexOf(want1)<0&&!/Nf3/.test(s2.words),'TC-LS-061 '+geo+' after a correct e4 and the reply, the hint words are the note of the NEXT own move ("'+s2.words+'", want "'+want2+'"), not of e4',{note:s2.note,words:s2.words});
       }
