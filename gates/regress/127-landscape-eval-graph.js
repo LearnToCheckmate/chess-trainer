@@ -33,12 +33,13 @@ const read=(b)=>b.page.evaluate(()=>{const rail=document.querySelector('.ctside'
   const bd=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
   const box=(e)=>{if(!e)return null;const q=e.getBoundingClientRect();return q.height>0?{t:Math.round(q.top),b:Math.round(q.bottom),l:Math.round(q.left),r:Math.round(q.right),h:Math.round(q.height)}:null;};
   const tb=['Moves','Back','Forward','Hint','Flip','More'].map(t=>rail.querySelector('button[title="'+t+'"]'));
-  const live=[...rail.querySelectorAll('span')].find(s=>/● LIVE|^Move \d+\/\d+$/.test((s.innerText||'').trim()));
+  const live=[...rail.querySelectorAll('button')].find(s=>/LIVE/.test((s.innerText||'').trim())&&s.getBoundingClientRect().height>0);   /* RE-KEYED #557 PL9 (his pick G, take 4): the step row and its '● LIVE' / 'Move n/m' readout went; LIVE is the tap at the moves line's right end, enabled while a move is previewed */
+  const mvr=rail.querySelector('[data-ct="play-moverow"]');const plies=mvr?mvr.children.length:null;
   const cnt=(()=>{const rc=document.querySelector('[data-ct="rev-count"]')||document.querySelector('[data-ct="rev-compact"]') /* #557 RV42: sideways the counter is in the button row at the foot, under the bottom bar, not in rev-compact */;const m=rc&&(rc.innerText||'').match(/\b(\d+)\/(\d+)\b/);return m?+m[1]:null;})();
   const expl=(()=>{const rc=document.querySelector('[data-ct="rev-compact"]');return box(rc);})();
   return {rail:{t:Math.round(rr.top),b:Math.round(rr.bottom),sh:rail.scrollHeight,ch:rail.clientHeight},graph:g?{...box(g),w:Math.round(gq.width),pts}:null,
     board:bd?Math.round(bd.width*100)/100:null,tb:tb.map(box),pbt:box(document.querySelector('[data-ct="pbar-top"]')),pbb:box(document.querySelector('[data-ct="pbar-bottom"]')),
-    live:live?{...box(live),t2:(live.innerText||'').trim()}:null,strip:box(rail.querySelector('[data-ct="play-moverow"]')),cnt,expl,vh:innerHeight,vw:innerWidth,docw:document.documentElement.scrollWidth};});
+    live:live?{...box(live),t2:(live.innerText||'').trim(),dis:live.disabled}:null,plies,strip:box(rail.querySelector('[data-ct="play-moverow"]')),cnt,expl,vh:innerHeight,vw:innerWidth,docw:document.documentElement.scrollWidth};});
 const tapGraph=async(b,frac)=>{const q=await b.page.evaluate((f)=>{const rail=document.querySelector('.ctside');const s=rail&&[...rail.querySelectorAll('svg')].find(x=>x.querySelector('line[stroke-dasharray="4 3"]')&&x.getBoundingClientRect().width>0);if(!s)return null;const r=s.getBoundingClientRect();return {x:r.left+r.width*f,y:r.top+r.height/2};},frac);
   if(!q)return false;await b.page.mouse.click(q.x,q.y);await b.settle(700);return true;};
 // ── D. 568x320, THE SHORTEST SIDEWAYS PHONE: THE EXPLANATION GIVES WAY [LY2 part 2, batch 17 B4; jobs/landscape-review-board-full-height-2026-11-12,
@@ -94,15 +95,16 @@ L.run(async()=>{
      const r=await read(b);
      L.say(ok&&!!r&&!!r.pbt&&!!r.pbb,'TC-R203 '+tag+' PRECONDITION a 4-ply game against the computer in the sideways rail',r&&r.rail);
      const tbb=r&&Math.max(...r.tb.filter(Boolean).map(x=>x.b));
-     L.say(!!r&&!!r.graph&&!!r.live&&r.graph.t>=tbb-1&&r.graph.b<=r.live.t+1,'TC-R203c '+tag+' the eval graph sits under the toolbar and above the MOVES row (toolbar bottom '+tbb+', graph '+(r&&r.graph&&(r.graph.t+'-'+r.graph.b))+', MOVES row top '+(r&&r.live&&r.live.t)+')',r&&{graph:r.graph,live:r.live});
+     const tbt=r&&Math.min(...r.tb.filter(Boolean).map(x=>x.t));   /* RE-KEYED #557 PL9 (his pick G, take 4): the graph sits under the opponent's bar, over the moves line with LIVE; the toolbar is the column's foot, under his bar (it was: the graph under the toolbar and over the MOVES row) */
+     L.say(!!r&&!!r.graph&&!!r.live&&!!r.pbt&&!!r.pbb&&r.graph.t>=r.pbt.b-1&&r.graph.b<=r.live.t+1&&r.live.b<=r.pbb.t+1&&tbt>=r.pbb.b-1,'TC-R203c '+tag+' the eval graph sits under the opponent\'s bar and above the moves line with LIVE, the toolbar at the foot under his bar (bar bottom '+(r&&r.pbt&&r.pbt.b)+', graph '+(r&&r.graph&&(r.graph.t+'-'+r.graph.b))+', LIVE top '+(r&&r.live&&r.live.t)+', his bar bottom '+(r&&r.pbb&&r.pbb.b)+', toolbar top '+tbt+')',r&&{graph:r.graph,live:r.live});
      L.say(!!r&&!!r.graph&&r.graph.h>=36&&r.graph.w>=r.vw*0.3&&r.graph.pts===4,'TC-R203c '+tag+' it grows move by move: '+(r&&r.graph&&r.graph.pts)+' points for 4 plies, '+(r&&r.graph&&(r.graph.w+'x'+r.graph.h)),r&&r.graph);
      L.say(!!r&&!!r.strip&&r.tb.every(x=>!!x&&x.h>=43.5&&(x.r-x.l)>=43.5&&x.r<=r.vw)&&!!r.live&&r.live.b<=r.vh&&!!r.pbb&&r.pbb.b<=r.vh&&!!r.pbt,'TC-R203d '+tag+' every row is kept and on screen: the move strip, the six toolbar buttons 44 or more tall AND wide and on screen ('+(r&&r.tb.map(x=>x&&(x.h+'x'+(x.r-x.l))).join(','))+'), the MOVES row, both player bars',r&&{tb:r.tb,live:r.live,pbb:r.pbb,strip:r.strip});
      L.say(!!r&&r.rail.sh<=r.rail.ch+1&&r.docw<=r.vw,'TC-R203d '+tag+' the rail does not scroll ('+(r&&r.rail.sh)+' of '+(r&&r.rail.ch)+') and nothing spills sideways',r&&r.rail);
      L.say(!!r&&Math.abs(r.board-BOARD('play',w,h))<=1,'TC-R203d '+tag+' the board is as big as the screen allows ('+(r&&r.board)+' against '+BOARD('play',w,h)+')');
      const t1=await tapGraph(b,0.01);const r1=await read(b);
-     L.say(t1&&!!r1&&!!r1.live&&r1.live.t2==='Move 1/4','TC-R203b '+tag+' a tap at the graph\'s first point previews that move, as Back does ("'+(r1&&r1.live&&r1.live.t2)+'")',r1&&r1.live);
+     L.say(t1&&!!r1&&!!r1.live&&r1.live.dis===false&&r1.plies===1,'TC-R203b '+tag+' a tap at the graph\'s first point previews that move, as Back does (the moves line holds '+(r1&&r1.plies)+' move, LIVE "'+(r1&&r1.live&&r1.live.t2)+'" enabled '+(r1&&r1.live&&!r1.live.dis)+')',r1&&r1.live);   /* RE-KEYED #557 PL9: the 'Move 1/4' readout went with the step row */
      const t2=await tapGraph(b,0.985);/* inside the drawing: its last pixel column is the svg's edge */const r2=await read(b);
-     L.say(t2&&!!r2&&!!r2.live&&/LIVE/.test(r2.live.t2),'TC-R203b '+tag+' a tap at its last point is the live position again ("'+(r2&&r2.live&&r2.live.t2)+'")',r2&&r2.live);
+     L.say(t2&&!!r2&&!!r2.live&&/LIVE/.test(r2.live.t2)&&r2.live.dis===true&&r2.plies===3,'TC-R203b '+tag+' a tap at its last point is the live position again ("'+(r2&&r2.live&&r2.live.t2)+'")',r2&&r2.live);
      L.say(b.errs.length===0,'TC-R203 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}}
   // ── B2. THE VALUES, NOT JUST THE COUNT (#550 antagonist A, F1: the first build filled the position after each of the player's moves,
   // which the bar never reads, with the static material count, so every other point was a different instrument - a 1.6-pawn sawtooth on
