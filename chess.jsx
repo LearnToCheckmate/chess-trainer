@@ -12714,8 +12714,17 @@ function AppMain(){
   useLayoutEffect(()=>{try{const e=pzGoalRef.current;if(e&&!puzSolved){const h=e.getBoundingClientRect().height;if(h>0)pzGoalHRef.current=h;}}catch(e){}});
   const _pzFoldKey=vp.w+'x'+vp.h;
   const pzShort=!wide&&(vp.h<700||pzFold===_pzFoldKey);   /* #555 B1: the Puzzles screen's short-phone layout: under 700 tall, or a tall phone whose column cannot hold the board (pzFold) */
+  /* batch 18 LY24's short-phone part (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his Desk 227 answer, 8:59pm ET Sun 20 Dec:
+     'on phones under 700 tall shrink the task box above the board so Previous, the count and Next stay in the row under the buttons and the
+     board stays full width', on Puzzles, the mistakes drill and Tactics): ON PUZZLES under 700 tall the count row is under the buttons as on a tall phone,
+     and the top row is the one header - the room is the slot above the board (boardAtSlotRef), which gives it whole at 375x667 and 320x568
+     with the board full width and nothing cut. The drill and Tactics keep their top-row fold: at 320x568 the room would cost the drill its
+     row of types (the slot falls from 54 to 2, under DRILL_TYPE_MIN) and cut Tactics' task (the idea 89 in a 72 box), so they wait on his
+     look at the pictures (claude/agents/shots/557-ly24-short-*). Only a TALL phone whose column cannot hold the board at a larger text size (pzFold) still folds them
+     into the top row - that fold is #555 B1's answer to a larger text, not to a short screen, and his answer does not reach it. */
+  const pzNavTop=!wide&&pzFold===_pzFoldKey;
   useLayoutEffect(()=>{
-    if(!pzLow||pzView!=='browse'||wide||vp.h<700){if(pzFold!==null)setPzFold(null);return;}
+    if(!pzLow||pzView!=='browse'||wide){if(pzFold!==null)setPzFold(null);return;}   /* batch 18 LY24's short-phone part: was also vp.h<700, where the top row always held the count; now a short phone has the count row too, so at a larger text size it folds the same way a tall phone does (gate 205: at 320x568 x1.6 the row cost the board 320 -> 299, at x2.4 265 -> 192 and a scroll) */
     if(pzFold===_pzFoldKey)return;
     if(pzFold!==null){setPzFold(null);return;}
     /* the room, read from the column as laid out and before it is painted: the fit loop's own overflow reading (_fitOver) with the current
@@ -17536,7 +17545,7 @@ function AppMain(){
               chevron at 340 and below, which is what the HINT branch of this very row already does (#372 Y-03),
               and which is why the precedent is safe. Nothing changes at 360 and above: measured identical. */}
           <TopBack ct="pz-back" label="Back to Journey" onClick={()=>setPzView('roadmap')}/>
-          {(!wide&&!pzShort)?(<><div data-ct="top-title" style={TOP_TITLE}>Puzzles</div><TopMenu ct="pz-menu" onClick={()=>setMenuOpen(true)}/></>)/* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2): on an upright phone with the room (not pzShort) the top row is the one header - Back, 'Puzzles' in the one title's face, the menu - and Previous, the count with the tier and Next are the count row under the buttons (pz-count-row, below). On a short phone (pzShort: under 700 tall, or a column that cannot hold the board) they stay in this row as before: the count row there costs the board 31 (the lead's ruling of 1 Dec) - a question for him (the board rule against the one-line header) */
+          {(!wide&&!pzNavTop)?(<><div data-ct="top-title" style={TOP_TITLE}>Puzzles</div><TopMenu ct="pz-menu" onClick={()=>setMenuOpen(true)}/></>)/* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2): on an upright phone with the room (not pzShort) the top row is the one header - Back, 'Puzzles' in the one title's face, the menu - and Previous, the count with the tier and Next are the count row under the buttons (pz-count-row, below). On a short phone (pzShort: under 700 tall, or a column that cannot hold the board) they stay in this row as before: the count row there costs the board 31 (the lead's ruling of 1 Dec) - a question for him (the board rule against the one-line header) */
           :(!wide)?(()=>{/* #555 B2 (jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (c), his q17 with
               his q13 A, as 5667120d built it): on EVERY upright phone, not only a short one - 'keep it consistent here too and all other places'.
               Taller than 700 the rating (or the streak, or the tick) follows the tier on the count's second line (pz-count-rating), as the old
@@ -17644,7 +17653,7 @@ function AppMain(){
             {!_nr&&<RowBtn ct="pz-stepfwd" label="Next move" dis={_at==null} onClick={()=>pzStepBy(1)}><StepArrow dir="right"/></RowBtn>}
           </>);})()}
         </div>):null}
-        {((pzRail&&vp.h<500)||(!wide&&!pzShort))&&(()=>{/* #555 B2 (his q17, part (c)): upright, every phone has Previous and Next puzzle and the count in the top row now, so this count row is the sideways rail's alone. batch 18 LY24 (his A2): upright with the room (not pzShort) it is back, the count over the tier and the rating, under the buttons, so the top row is one line */
+        {((pzRail&&vp.h<500)||(!wide&&!pzNavTop))&&(()=>{/* #555 B2 (his q17, part (c)): upright, every phone has Previous and Next puzzle and the count in the top row now, so this count row is the sideways rail's alone. batch 18 LY24 (his A2): upright with the room (not pzShort) it is back, the count over the tier and the rating, under the buttons, so the top row is one line */
           /* #554 item 117 (his FB-13: 'Puzzle 3 of 10' under the buttons, another symbol for moving between puzzles; FB-09: the next and the
              previous puzzle): THE COUNT ROW. Card 70's item symbol (the hollow NavTri with a bar, not blue - the orchestrator's q8 ruling over the
              picture's blue) either side of 'Puzzle N of M', each triangle the row's own box (the same flex column, so it lines up with the step
