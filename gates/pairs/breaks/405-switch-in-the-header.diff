@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6454,5 +6454,5 @@
+         <div data-ct="tactics-bar" style={{display:'flex',alignItems:'center',gap:6,height:TOP_SZ,marginBottom:6,position:'sticky',top:0,zIndex:5,..._col}}>
+           <TopBack ct="tactics-back" onClick={onBack}/>
+-          <div data-ct="top-title" style={TOP_TITLE}>{tab==='motifs'?'Tactics':'Strategy'}</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/>
++          {tabBtn('motifs','Tactics')}{tabBtn('strategy','Strategy')}
+           {onMenu?<TopMenu ct="tactics-menu" onClick={onMenu}/>:<span style={{width:TOP_SZ,flexShrink:0}}/>}
+         </div>
