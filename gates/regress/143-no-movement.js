@@ -101,7 +101,9 @@ async function lessonSide(w,h){const tag=w+'x'+h+' sideways lesson';
   const b=await L.launch({geo:L.geoKey({w,h,safe:'',label:w+'x'+h}),name:'mov143-les-'+w});await b.open();let ok=true;
   try{await LS.states['practice-m0'](b);await b.settle(900);}catch(e){ok=false;}
   const rd=()=>b.page.evaluate(()=>{const r=document.querySelector('.ctside');if(!r||getComputedStyle(r).display!=='flex')return null;const o={};
-    for(const x of r.querySelectorAll('button')){const k=(x.getAttribute('aria-label')||x.innerText||'').trim();if(/^(Flip board|Hints|↻ Try again|Try again)$/.test(k)){const q=x.getBoundingClientRect();o[k]=Math.round(q.top*10)/10;}}return o;});
+    /* RE-KEYED [#557 LS12, batch 18 B6; jobs/sideways-lessons-take-3-...-2026-12-20]: sideways Hints, Try again and Flip are in the lesson foot's icon row
+       under the column (his take 3), not in the column; the three are read in the column OR the foot - the same names, the same place-keeping question */
+    const ft=document.querySelector('[data-ct="lesson-footer"]');for(const x of [...r.querySelectorAll('button'),...(ft?ft.querySelectorAll('button'):[])]){const k=(x.getAttribute('aria-label')||x.innerText||'').trim();if(/^(Flip board|Hints|↻ Try again|Try again)$/.test(k)){const q=x.getBoundingClientRect();o[k]=Math.round(q.top*10)/10;}}return o;});
   const a=await rd();L.say(ok&&!!a&&Object.keys(a).length>=3,tag+': TC-R219 PRECONDITION practice is up sideways and Flip, Hints and Try again are found by their names ('+JSON.stringify(a)+')',a);
   let moved=true;try{await b.move('e2','e4',1500);await b.settle(900);}catch(e){moved=false;}
   const note=await b.page.evaluate(()=>{const n=document.querySelector('[data-ct="lesson-note"]');return n?(n.innerText||'').trim().slice(0,40):'';});

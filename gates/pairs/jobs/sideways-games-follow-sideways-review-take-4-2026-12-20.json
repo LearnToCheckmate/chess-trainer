@@ -1,0 +1,39 @@
+{
+ "job": "sideways-games-follow-sideways-review-take-4-2026-12-20",
+ "about": "#557 PL9 (batch 18 B4). Gate 402 on a sideways game against the computer (2.Nf3 and its reply; resigned) and in Pass and Play (1.e4 e5; Fool's mate), each started upright at kunal761 and turned to 761x375, 667x375, 568x320, 844x390 and 730x350, plus upright kunal761 and a stepped-back game at 761x375: the rows in order (top row, the opponent's bar, the graph or the move list, the moves line with LIVE, his bar, the button row at the foot), both bars 44, every button 44, the step arrows gone, LIVE a tap at the moves line's end with a 44 tap box that returns a stepped-back game to the latest move, the column not scrolling, a finished game's row and bar where they were live with the card and the four buttons between the bars, the Pass and Play tip whole (and not drawn under 340 tall), upright nothing of it. NOT COVERED: an online game, the computer with the graph off, real touch, iOS Safari, tablets and laptops, his look on his phone.",
+ "gate": "gates/regress/402-sideways-games-take-4.js",
+ "env": {},
+ "checks": [
+  "TC-PL9[a-j] "
+ ],
+ "build": "auto",
+ "situations": [
+  {"name": "761x375", "match": "^761x375 "},
+  {"name": "667x375", "match": "^667x375 "},
+  {"name": "568x320", "match": "^568x320 "},
+  {"name": "844x390", "match": "^844x390 "},
+  {"name": "730x350", "match": "^730x350 "},
+  {"name": "kunal761", "match": "^kunal761 "}
+ ],
+ "breaks": [
+  {
+   "name": "row-mid-column",
+   "patch": "breaks/557-pl9-row-mid-column.diff",
+   "why": "the button row goes back mid-column (under the coach line, over the graph), where it was before take 4: the rows are out of order and the row is not the column's foot",
+   "mustFailIn": ["761x375", "667x375", "568x320", "844x390", "730x350"]
+  },
+  {
+   "name": "step-arrows-back",
+   "patch": "breaks/557-pl9-step-arrows-back.diff",
+   "why": "the 30-tall step arrows (First, Previous, Next, Last move) come back under the move list in Pass and Play",
+   "mustFailIn": ["761x375", "667x375", "568x320", "844x390", "730x350"]
+  },
+  {
+   "name": "bars-48",
+   "patch": "breaks/557-pl9-bars-48.diff",
+   "why": "a sideways game's player bars lose their 44 and the padding that went with it, back to the 48 they were before take 4",
+   "mustFailIn": ["761x375", "667x375", "568x320", "844x390", "730x350"]
+  }
+ ],
+ "timeoutSec": 3600
+}
