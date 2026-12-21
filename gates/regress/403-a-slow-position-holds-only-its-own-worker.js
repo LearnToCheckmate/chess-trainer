@@ -33,7 +33,7 @@
 //      pool 1 and the analysis worker: 6, positions 0-5); on the tree before it counted whole groups (pool 2: 18; pool 1 and one: 4).
 //  TC-R557rv18d pool 2: both workers searched (the queue really is shared - neither did every group).
 // ON THE REAL TREE: 13 pass, 0 fail on trial 99b755ad013a (B4 worktree on d97d3625), 21 Dec 2026, about 140 s.
-// CONTROL-RECORD: d97d3625 2026-12-21 total=13 red=4 scope=trial:4fcc9d2c8c93 how=batch 18 RV18 THE TREE BEFORE (d97d3625's chess.jsx, fixed blocks per worker and a count per group): TC-R557rv18b pool2 red (20 of 34 finished at release, worker 2's block ran out), TC-R557rv18c red on pool2 (move 18 against 20 finished), pool1 and one (move 4 against 6 finished); the denominators, rv18d and the error lines stay green
+// CONTROL-RECORD: 118d3b8d 2026-12-21 total=13 red=4 scope=trial:4fcc9d2c8c93 how=batch 18 RV18 (gate as at 118d3b8d) THE TREE BEFORE (d97d3625's chess.jsx, fixed blocks per worker and a count per group): TC-R557rv18b pool2 red (20 of 34 finished at release, worker 2's block ran out), TC-R557rv18c red on pool2 (move 18 against 20 finished), pool1 and one (move 4 against 6 finished); the denominators, rv18d and the error lines stay green
 // KNOW ITS LIMIT: a wrapper's slowness, not Stockfish's own; his game itself takes minutes here (probe:
 // /tmp scratch repro, outcome on the job); his phone is his.
 const L=require('../lib');const RV=require('../drive/review');
