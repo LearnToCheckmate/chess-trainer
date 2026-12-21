@@ -23,7 +23,9 @@
 //  TC-LY24s5 a larger text (x1.6 at 320x568): the board stays 320 wide and the screen does not scroll (the row folds into the top row there, as on a
 //            tall phone at a larger text, rather than take the board).
 //  TC-LY24s6 zero app errors.
-// CONTROL-RECORD: 31a92f0e 2026-12-21 total=32 red=6 scope=trial:f9e11cf2ea78 how=batch 18 B2 LY24 short-phone part, THE TREE BEFORE IT (dc36084b's chess.jsx, the count in the top row under 700 tall): TC-LY24s1, s2 and s3 red at w375h667 and se (Previous, the count and Next in the top row, no title, no row under the buttons); s4, s5, s6 and the preconditions green (the board does not move there either)
+// CONTROL-RECORD: b0ff0479 2026-12-21 total=32 red=6 scope=trial:f9e11cf2ea78 how=batch 18 B2 LY24 short-phone part, THE TREE BEFORE IT (dc36084b's chess.jsx, the count in the top row under 700 tall): TC-LY24s1, s2 and s3 red at w375h667 and se (Previous, the count and Next in the top row, no title, no row under the buttons); s4, s5, s6 and the preconditions green (the board does not move there either)
+// CONTROL-RECORD: f40eec84 2026-12-21 total=32 red=3 scope=trial:6d8f35528574 how=batch 18 B2 pairs break count-back-in-the-top-row (557-404-count-back-in-the-top-row.diff): TC-LY24s1, s2, s3 red at w375h667 and se; the real tree (4f8be89c67b7) 14/14 and 17/17
+// CONTROL-RECORD: f40eec84 2026-12-21 total=32 red=1 scope=trial:5efa0e690261 how=batch 18 B2 pairs break no-fold-at-larger-text (557-404-no-fold-at-larger-text.diff): TC-LY24s5 red at se x1.6 (the board pays for the row)
 const L=require('../lib');const Z=require('../drive/puzzles');const TS=require('../drive/textscale');
 const read=(b)=>b.page.evaluate(()=>{
   const R=e=>{const q=e.getBoundingClientRect();return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
