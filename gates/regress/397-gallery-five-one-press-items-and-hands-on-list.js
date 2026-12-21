@@ -7,8 +7,8 @@
 //   computer (the screens are the named sizes), sound actually leaving a speaker (headless Chromium has no output: what is read is that the app
 //   asked for the test notes, window.__ctTestSound, and showed the line), his own games, a second device.
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3'; nothing asserted reads an engine number.
-// CONTROL-RECORD: PENDING
-// gates/regress/396-gallery-five-one-press-items-and-hands-on-list.js - THE GALLERY IS FIVE ONE-PRESS ITEMS (ONE PER DEVICE AND ORIENTATION) AND A SHORT HANDS-ON LIST.
+// CONTROL-RECORD: 5e2f8fc4 2026-12-21 total=11 red=9 scope=trial:60e4fa2e63a5 how=THE TREE BEFORE (5e2f8fc4's chess.jsx, CT_APP): red on the five Record buttons and the hands-on opener (a), the five items and their cards (b: none exposed), the tap steps of BRX (f), and the harness threw at the missing hands-on opener so the hands-on, small-phone, sound and three whole-item lines never ran there (they are green only on the head, 44 pass 0 fail at trial 70681648c4b1)
+// gates/regress/397-gallery-five-one-press-items-and-hands-on-list.js - THE GALLERY IS FIVE ONE-PRESS ITEMS (ONE PER DEVICE AND ORIENTATION) AND A SHORT HANDS-ON LIST.
 // TC-R557qa47a..g. Batch 18 QA47 (jobs/the-next-preview-gallery-set-one-press-per-device-and-orientation-the-app-makes-every-move-2026-12-20; his words
 // 9:12pm and 9:20pm EST Sat 19 Dec 2026: "one-click items ... different machines, different landscapes", "try to just make those moves automatically yourself",
 // and the ringer was off).
@@ -27,7 +27,7 @@
 //  TC-R557qa47f nothing in the five items makes a move for him to make: no step of any card of any item carries a tap pause (the app makes every move).
 //  TC-R557qa47g at 320x568 the five Record buttons and the hands-on opener are all on screen or reachable by scrolling the panel, each 44 tall or more.
 const L=require('../lib');
-const ONLY=(process.env.CT_G396_ONLY||'').split(',').filter(Boolean);
+const ONLY=(process.env.CT_G397_ONLY||'').split(',').filter(Boolean);
 const KEYS=['up','sw','pdu','pds','dsk'];
 const NAMES={up:/iPhone/,sw:/iPhone/,pdu:/iPad upright/,pds:/iPad sideways/,dsk:/computer screen/};
 const GEO={up:'kunal761',sw:'w761h375',pdu:'w820h1180',pds:'w1180h820',dsk:'w1100h800'};
@@ -35,7 +35,7 @@ const HANDS_NEED=['HND-DEV','HND-ON','HND-PH','HND-GIP','HND-IPD','HND-AIR','HND
 const openGallery=async(b)=>{await b.home();const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:8000});await gb.click();await b.page.waitForTimeout(500);};
 L.run(async()=>{
   if(!ONLY.length||ONLY.includes('static')){
-    const b=await L.launch({geo:'kunal761',name:'g396-static',store:{ct_pool:'3'}});await b.open();await openGallery(b);
+    const b=await L.launch({geo:'kunal761',name:'g397-static',store:{ct_pool:'3'}});await b.open();await openGallery(b);
     const m=await b.page.evaluate(()=>{const P=document.querySelector('[data-ct="gallery-panel"]');const line=document.querySelector('[data-ct="gal-line"]');const lt=line?line.getBoundingClientRect().top:Infinity;
       const above=[...(P?P.querySelectorAll('button'):[])].filter(x=>{const r=x.getBoundingClientRect();return r.height>0&&r.top<lt&&!/^Close the preview gallery$/.test(x.getAttribute('aria-label')||'')&&!/gallery-blurb-more/.test(x.getAttribute('data-ct')||'');}).map(x=>({d:x.getAttribute('data-ct')||'',t:(x.innerText||'').trim(),dis:!!x.disabled}));
       return {above,handsShown:document.querySelectorAll('[data-ct="hand-card"]').length,items:window.__ctGalItems||null,hands:window.__ctGalHands||null,gal:window.__ctGallery||null};});
@@ -73,7 +73,7 @@ L.run(async()=>{
     L.say(b.errs.length===0,'TC-R557qa47 zero app errors (static)',b.errs.slice(0,3));await b.browser.close();
   }
   if(!ONLY.length||ONLY.includes('small')){
-    const b=await L.launch({geo:'se',name:'g396-small',store:{ct_pool:'3'}});await b.open();await openGallery(b);
+    const b=await L.launch({geo:'se',name:'g397-small',store:{ct_pool:'3'}});await b.open();await openGallery(b);
     const r=await b.page.evaluate(async()=>{const out=[];const P=document.querySelector('[data-ct="gallery-panel"]');
       for(const d of ['gal-rec-up','gal-rec-sw','gal-rec-pdu','gal-rec-pds','gal-rec-dsk','gal-hands']){const e=document.querySelector('[data-ct="'+d+'"]');if(!e){out.push({d,miss:true});continue;}
         const r0=e.getBoundingClientRect();out.push({d,h:Math.round(r0.height)});}
@@ -84,11 +84,11 @@ L.run(async()=>{
   // THE OPENING SOUND, on each of the five items: the two iPhone items must show the line and play the notes twice before their first card; the others none
   for(const k of KEYS){if(ONLY.length&&!ONLY.includes('sound')&&!ONLY.includes(k))continue;if(ONLY.length&&!ONLY.includes('sound')&&['pdu','pds','dsk'].includes(k))continue;
     if(!ONLY.length&&['pdu','pds','dsk'].includes(k))continue;   // the newer three are played whole below, and their sound line is read there
-    const b=await L.launch({geo:GEO[k],name:'g396-snd-'+k,store:{ct_pool:'3',ct_galx:'25',ct_galtap:'3000',ct_walkn:'1'}});await b.open();await openGallery(b);
-    await b.page.evaluate(()=>{window.__g396caps=[];new MutationObserver(()=>{const c=document.querySelector('[data-ct="rec-cap"]');if(c){const t=(c.innerText||'').replace(/\s+/g,' ');const a=window.__g396caps;if(a[a.length-1]!==t)a.push(t);}}).observe(document.body,{subtree:true,childList:true,characterData:true});});
+    const b=await L.launch({geo:GEO[k],name:'g397-snd-'+k,store:{ct_pool:'3',ct_galx:'25',ct_galtap:'3000',ct_walkn:'1'}});await b.open();await openGallery(b);
+    await b.page.evaluate(()=>{window.__g397caps=[];new MutationObserver(()=>{const c=document.querySelector('[data-ct="rec-cap"]');if(c){const t=(c.innerText||'').replace(/\s+/g,' ');const a=window.__g397caps;if(a[a.length-1]!==t)a.push(t);}}).observe(document.body,{subtree:true,childList:true,characterData:true});});
     await b.page.locator('[data-ct="gal-rec-'+k+'"]').click();
-    const t0=Date.now();let done=false;while(Date.now()-t0<120000){await b.page.waitForTimeout(500);done=await b.page.evaluate(()=>(window.__g396caps||[]).some(t=>/RECORDING COMPLETE/.test(t)));if(done)break;}
-    const r=await b.page.evaluate(()=>({caps:window.__g396caps||[],snd:window.__ctTestSound||0,log:window.__ctGalLog||[]}));
+    const t0=Date.now();let done=false;while(Date.now()-t0<120000){await b.page.waitForTimeout(500);done=await b.page.evaluate(()=>(window.__g397caps||[]).some(t=>/RECORDING COMPLETE/.test(t)));if(done)break;}
+    const r=await b.page.evaluate(()=>({caps:window.__g397caps||[],snd:window.__ctTestSound||0,log:window.__ctGalLog||[]}));
     const iph=(k==='up'||k==='sw');
     const iSound=r.caps.findIndex(t=>/TEST SOUND/.test(t)),iCard=r.log.findIndex(x=>x.k==='card'),iS=r.log.findIndex(x=>x.k==='sound');
     if(iph){
@@ -100,11 +100,11 @@ L.run(async()=>{
   }
   // THE THREE NEWER ITEMS, played whole at their own screens
   for(const k of ['pdu','pds','dsk']){if(ONLY.length&&!ONLY.includes(k)&&!ONLY.includes('play'))continue;
-    const b=await L.launch({geo:GEO[k],name:'g396-'+k,store:{ct_pool:'3',ct_galx:'25',ct_galtap:'3000'}});await b.open();await openGallery(b);
+    const b=await L.launch({geo:GEO[k],name:'g397-'+k,store:{ct_pool:'3',ct_galx:'25',ct_galtap:'3000'}});await b.open();await openGallery(b);
     const want=await b.page.evaluate((k)=>((window.__ctGalItems||[]).find(x=>x.k===k)||{cards:[]}).cards.map(id=>({id,steps:((window.__ctGallery||[]).find(c=>c.id===id)||{steps:[]}).steps.map(s=>s.id)})),k);
-    await b.page.evaluate(()=>{window.__g396done=false;new MutationObserver(()=>{const c=document.querySelector('[data-ct="rec-cap"]');if(c&&/RECORDING COMPLETE/.test(c.innerText||''))window.__g396done=true;}).observe(document.body,{subtree:true,childList:true,characterData:true});});
+    await b.page.evaluate(()=>{window.__g397done=false;new MutationObserver(()=>{const c=document.querySelector('[data-ct="rec-cap"]');if(c&&/RECORDING COMPLETE/.test(c.innerText||''))window.__g397done=true;}).observe(document.body,{subtree:true,childList:true,characterData:true});});
     await b.page.locator('[data-ct="gal-rec-'+k+'"]').click();
-    const t0=Date.now();let done=false;while(Date.now()-t0<600000){await b.page.waitForTimeout(1000);done=await b.page.evaluate(()=>window.__g396done===true);if(done)break;}
+    const t0=Date.now();let done=false;while(Date.now()-t0<600000){await b.page.waitForTimeout(1000);done=await b.page.evaluate(()=>window.__g397done===true);if(done)break;}
     const log=await b.page.evaluate(()=>window.__ctGalLog||[]);const cards=log.filter(x=>x.k==='card').map(x=>x.id);const steps=log.filter(x=>x.k==='step');
     L.say(want.length>0,'TC-R557qa47e PRECONDITION '+k+' has cards ('+want.length+')',want.map(x=>x.id));
     L.say(done&&log.some(x=>x.k==='end'&&x.g===k)&&log.some(x=>x.k==='group'&&x.g===k),'TC-R557qa47e '+k+' ends on RECORDING COMPLETE as its own item ('+(done?'reached':'NOT reached')+' in '+Math.round((Date.now()-t0)/1000)+' s at 25x)',{done});
@@ -114,4 +114,4 @@ L.run(async()=>{
     L.say(!log.some(x=>x.k==='sound'),'TC-R557qa47d '+k+': it opened with no sound frame');
     L.say(b.errs.length===0,'TC-R557qa47 zero app errors ('+k+')',b.errs.slice(0,3));await b.browser.close();
   }
-},'396-gallery-five-one-press-items-and-hands-on-list');
+},'397-gallery-five-one-press-items-and-hands-on-list');
