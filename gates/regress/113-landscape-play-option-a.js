@@ -21,6 +21,9 @@
 //      New game, More) go under the row"]: at the finished game the row is still Moves Back Forward Hint Flip More (Hint dimmed), its top
 //      and height equal the LIVE game's to 0.6px, the card sits above it and the four big buttons under it. Asserted for Pass & Play at
 //      761x375 and 730x375 and, for the graph row (44 tall), against the computer at 761x375 (gates/drive/play.js cpu-4ply / cpu-resigned).
+//      RE-KEYED [#557 batch 18 PL9, his pick G 'Sideways games' (take 4), jobs/sideways-games-follow-sideways-review-take-4-2026-12-20]: the
+//      row is now the column's foot, under his bar, so 'under the row' has no room; the four big buttons sit under the card and over his
+//      bar (gate 402 TC-PL9g). The row's top and height still equal the live game's, the card is still above it.
 // DENOMINATOR per launch: the game reached the state (two plies live; checkmate) and the board is measured.
 // CONTROL-RECORD: 372f372 2026-11-11 total=17 red=8 scope=trial:bbdae501c49d how=#550 answer a23: the tree before Option A (bars round a 216 board, the result card on the board, the six-button row) - TC-PL-071a-d red at 761x375 and 730x375; the denominators and the error lines green. On t58 17 of 17 green
 // CONTROL-RECORD: e4a169a 2026-11-12 total=17 red=8 scope=trial:3ab724514641 how=#550 re-control of the gate as it stands today (the control audit read ASSERTIONS-MOVED): origin/main's own #549 bundle, which carries none of batch 10 - first red: 761x375 live: TC-PL-071a the board is 216 tall and on screen, both pla
@@ -40,7 +43,7 @@ const read=(b)=>b.page.evaluate(()=>{const bd=[...document.querySelectorAll('div
 const ROW_E=['Back','Moves','Hint(dim)','More','Flip','Forward']; // RE-KEYED batch 17 LY20 (his q6 = Desk 202 A, pick A): back arrows left, the screen's own buttons, Flip, forward arrows right
 function rowStays(live,m,who){const o=m&&m.ctl;if(!live||!o)return false;
   const labs=o.labels.filter(x=>x!=='Best moves'&&x!=='Best moves(dim)').map(x=>x.replace(/^(Back|Forward)\(dim\)$/,'$1'));
-  return Math.abs(o.y-live.y)<0.6&&Math.abs(o.h-live.h)<0.6&&labs.join(',')===ROW_E.join(',')&&m.cdb!=null&&m.cdb<=o.y+0.5&&m.lb!=null&&m.lb>=o.b-0.5;}
+  return Math.abs(o.y-live.y)<0.6&&Math.abs(o.h-live.h)<0.6&&labs.join(',')===ROW_E.join(',')&&m.cdb!=null&&m.cdb<=o.y+0.5&&m.lb!=null&&m.lb>=m.cdb-0.5&&!!m.pb&&m.lb+43.5<=m.pb.y+0.5;}   // RE-KEYED batch 18 PL9 (his pick G, take 4): the row is at the foot under his bar, so the four big buttons sit under the card and over his bar (was: under the row)
 L.run(async()=>{
   for(const S of SIZES){const tag=S.w+'x'+S.h;let live=null,liveCtl=null;
     for(const kind of ['live','over']){
