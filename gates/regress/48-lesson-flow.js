@@ -812,7 +812,8 @@ L.run(async()=>{
     const fp=await footer(b);
     L.say(!!fp&&ICON_ROW(fp.btns).join(',')==='Hints,Try again,Analyze this line,More for this lesson,Flip board' /* RE-KEYED batch 17 LY20 (pick A) */&&COUNT_ROW(fp.btns).length===(SHORT(vh)?0:2) /* #555: was (SHORT(vh)?0:2); batch 18 LS14: it is again */,
       geo+': in practice the foot row drops the transport and reads Hints, Try again, Analyze, ⋯, Flip (LY20 pick A) - there is no demo to step through',fp&&fp.btns.join(','));
-    L.say(!!fp&&!!f0&&near(fp.h,f0.h)&&near(fp.top,f0.top)&&near(fp.bottom,f0.bottom)&&fp.flow===f0.flow,geo+': and it is the same '+(f0&&f0.h)+'px '+(f0&&f0.flow?'foot under the board':'bar')+' in the same place, so the screen does not jump when the phase changes',{demo:f0,practice:fp});
+    const _fh=SHORT(vh)?FOOT_H_OF(vh):FOOT_H_FLOW;   /* batch 18 LS14: the demo's foot is read in another block; the same height and place, pinned to the same numbers */
+    L.say(!!fp&&near(fp.h,_fh)&&fp.flow===!SHORT(vh)&&(fp.flow?near(fp.top,fp.bb):near(fp.bottom,vh)),geo+': and it is the same '+_fh+'px '+(SHORT(vh)?'bar pinned to the same place':'foot from the board\'s bottom ('+(fp&&fp.top)+' against '+(fp&&fp.bb)+')')+', so the screen does not jump when the phase changes',fp);
     const lo=await laidOut(b);
     L.say(lo.length>0&&lo.every(x=>!x.underFoot),geo+': no practice control is hidden under the fixed footer',lo.filter(x=>x.underFoot).map(x=>x.t+'@'+x.bottom).join(' ')||'none of '+lo.length);
     L.say(lo.length>0&&lo.every(x=>x.own),geo+': and each one is hit-testable at its centre',lo.filter(x=>!x.own).map(x=>x.t).join(' ')||'all '+lo.length);
