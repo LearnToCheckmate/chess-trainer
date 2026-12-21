@@ -110,7 +110,9 @@ const ROWS=[
   /* RE-KEYED [#557 B6, after PL9 (dc36084b)]: sideways at game over the screen has TWO buttons named More - the four-button row's (land-more) and
      the live row's (play-more, 63.2 wide in a row of six) - and PL9 put the live row under the four, so an unscoped 'More' read the six-row's and
      TC-R237c went red with the four still one size (93.8 each, measured on PL9's merge, trial ef280163c960). The row is read in its own box. */
-  ['play-over-sideways',async b=>{await P.states['cpu-resigned'](b);await SIDE(b);},[['Review'],['Rematch'],['New game'],['More']],{},null,'kunal761','[data-ct="land-over-btns"]'],
+  /* RE-KEYED [#557 B6, PL9 his Desk 233 B (run-answers-2 v67)]: the four big buttons went - the finished sideways game's buttons join the one row at
+     the foot, as upright: Back, Moves, Review, Rematch, More, Flip, Forward, seven 44s. Read inside play-ctlrow. Was the four inside land-over-btns. */
+  ['play-over-sideways',async b=>{await P.states['cpu-resigned'](b);await SIDE(b);},[['Back'],['Moves'],['Review'],['Rematch'],['More'],['Flip'],['Forward']],{step:['Back','Forward']},null,'kunal761','[data-ct="play-ctlrow"]'],
   /* RE-KEYED [#557 B2, LY25 (jobs/sideways-drill-and-puzzles-end-the-same-way-clear-of-the-home-bar-2026-12-20, his picture E)]: sideways
      Previous and Next puzzle are the three boxes under the six icons, with their words where they fit (gate 400 holds that row), so the icon row
      read here is the six. Was the six plus the two triangles as one size. */
