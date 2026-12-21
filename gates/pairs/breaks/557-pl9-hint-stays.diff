@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 70c8b7ca..893ce41b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17302,7 +17302,7 @@ function AppMain(){
+                 against an instrument validated as moving it in a live landscape game in the same session. Both
+                 antagonists of #437 found this independently from different doors. Portrait at the same ply is
+                 correct, so this is one predicate disagreeing with itself across an orientation, not two defects. */}
+-            {_gameOver /* batch 18 PL9, his Desk 233 B: sideways too the finished game's Review and Rematch take Hint's place in the one row (was &&!landPlay, with four big buttons under it) */?(<>
++            {_gameOver&&!landPlay /* batch 18 PL9, his Desk 233 B: sideways too the finished game's Review and Rematch take Hint's place in the one row (was &&!landPlay, with four big buttons under it) */?(<>
+               <RowBtn ct="play-review" label="Review" dis={!(game.history&&game.history.length>=2)} onClick={reviewPlayedGame}><RowIcon name="review"/></RowBtn>
+               <RowBtn ct="play-rematch" label="Rematch" onClick={()=>{fullReset();}}><RowIcon name="rematch"/></RowBtn>
+             </>):(<>
