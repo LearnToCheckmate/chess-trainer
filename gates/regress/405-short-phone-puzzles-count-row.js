@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/404-short-phone-puzzles-count-row.js - ON A PHONE UNDER 700 TALL, PUZZLES' PREVIOUS, COUNT AND NEXT STAY IN THE ROW UNDER THE
+// gates/regress/405-short-phone-puzzles-count-row.js - ON A PHONE UNDER 700 TALL, PUZZLES' PREVIOUS, COUNT AND NEXT STAY IN THE ROW UNDER THE
 // BUTTONS, THE TOP ROW IS THE ONE HEADER, THE BOARD STAYS FULL WIDTH AND NOTHING SCROLLS. TC-LY24s1..s6.
 //
 // WHY [batch 18 #557 B2; jobs/one-header-pattern-on-every-screen-take-2-2026-12-20 field answerDesk227_2026_12_20, his own option on Desk 227,
@@ -24,8 +24,8 @@
 //            tall phone at a larger text, rather than take the board).
 //  TC-LY24s6 zero app errors.
 // CONTROL-RECORD: b0ff0479 2026-12-21 total=32 red=6 scope=trial:f9e11cf2ea78 how=batch 18 B2 LY24 short-phone part, THE TREE BEFORE IT (dc36084b's chess.jsx, the count in the top row under 700 tall): TC-LY24s1, s2 and s3 red at w375h667 and se (Previous, the count and Next in the top row, no title, no row under the buttons); s4, s5, s6 and the preconditions green (the board does not move there either)
-// CONTROL-RECORD: f40eec84 2026-12-21 total=32 red=3 scope=trial:6d8f35528574 how=batch 18 B2 pairs break count-back-in-the-top-row (557-404-count-back-in-the-top-row.diff): TC-LY24s1, s2, s3 red at w375h667 and se; the real tree (4f8be89c67b7) 14/14 and 17/17
-// CONTROL-RECORD: f40eec84 2026-12-21 total=32 red=1 scope=trial:5efa0e690261 how=batch 18 B2 pairs break no-fold-at-larger-text (557-404-no-fold-at-larger-text.diff): TC-LY24s5 red at se x1.6 (the board pays for the row)
+// CONTROL-RECORD: f40eec84 2026-12-21 total=32 red=3 scope=trial:6d8f35528574 how=batch 18 B2 pairs break count-back-in-the-top-row (557-405-count-back-in-the-top-row.diff): TC-LY24s1, s2, s3 red at w375h667 and se; the real tree (4f8be89c67b7) 14/14 and 17/17
+// CONTROL-RECORD: f40eec84 2026-12-21 total=32 red=1 scope=trial:5efa0e690261 how=batch 18 B2 pairs break no-fold-at-larger-text (557-405-no-fold-at-larger-text.diff): TC-LY24s5 red at se x1.6 (the board pays for the row)
 const L=require('../lib');const Z=require('../drive/puzzles');const TS=require('../drive/textscale');
 const read=(b)=>b.page.evaluate(()=>{
   const R=e=>{const q=e.getBoundingClientRect();return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
@@ -38,10 +38,10 @@ const read=(b)=>b.page.evaluate(()=>{
   const root=document.getElementById('root');
   return {vw:innerWidth,vh:innerHeight,root:[root.scrollHeight,root.clientHeight],board:g?R(g):null,prev:by('Previous puzzle'),next:by('Next puzzle'),hint:by('Hint')[0]||null,cnt,title};});
 L.run(async()=>{
-  const GEOS=(process.env.CT_G404_GEOS||'w375h667,se').split(',').filter(Boolean);
+  const GEOS=(process.env.CT_G405_GEOS||'w375h667,se').split(',').filter(Boolean);
   for(const geo of GEOS){const base={};
     for(const st of ['train','train-hint','train-fail','train-solved']){const tag=geo+' '+st;
-      const b=await L.launch({geo,name:'g404-'+st+'-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
+      const b=await L.launch({geo,name:'g405-'+st+'-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
       try{await Z.states[st](b);await b.settle(1200);}catch(e){ok=false;L.note(tag+' could not reach the state: '+String(e&&e.message||e).split('\n')[0]);}
       const m=await read(b);
       L.say(ok&&!!m.board&&m.vh<700,'TC-LY24s '+tag+' PRECONDITION the puzzle is up on a phone under 700 tall (board '+(m.board&&(m.board.t+' / '+m.board.w))+', '+m.vw+'x'+m.vh+')',m.board);
@@ -61,11 +61,11 @@ L.run(async()=>{
       }
       L.say(b.errs.length===0,'TC-LY24s6 '+tag+' zero app errors',b.errs.slice(0,3));
       await b.close();}}
-  if(!process.env.CT_G404_GEOS||process.env.CT_G404_GEOS.split(',').includes('se')){const tag='se text x1.6 train';
-    const b=await L.launch({geo:'se',name:'g404-x16',store:{ct_pool:'3'}});await TS.install(b,1.6);await b.open();let ok=true;
+  if(!process.env.CT_G405_GEOS||process.env.CT_G405_GEOS.split(',').includes('se')){const tag='se text x1.6 train';
+    const b=await L.launch({geo:'se',name:'g405-x16',store:{ct_pool:'3'}});await TS.install(b,1.6);await b.open();let ok=true;
     try{await Z.states['train'](b);await b.settle(2000);}catch(e){ok=false;L.note(tag+': '+String(e&&e.message||e).split('\n')[0]);}
     const m=await read(b);const st=await TS.stats(b);
     L.say(ok&&!!m.board&&st.scaled>=10,'TC-LY24s '+tag+' PRECONDITION the puzzle is up and the text scaler reached '+st.scaled+' elements',st);
     L.say(!!m.board&&Math.abs(m.board.w-m.vw)<=0.6&&m.root[0]<=m.root[1],'TC-LY24s5 '+tag+' the board stays '+(m.board&&m.board.w)+' of '+m.vw+' wide at '+(m.board&&m.board.t)+' and #root holds its content ('+m.root[0]+' of '+m.root[1]+')',{board:m.board,root:m.root});
     L.say(b.errs.length===0,'TC-LY24s6 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
-},'404-short-phone-puzzles-count-row');
+},'405-short-phone-puzzles-count-row');
