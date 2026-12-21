@@ -4,7 +4,7 @@
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62]: it drives ALL THREE review paths a device can be given - the pooled path at
 // ct_pool 2 (an ordinary phone: poolWanted() gives 2 for hardwareConcurrency 4 or deviceMemory 4 and under), the pooled path at ct_pool 1 (one
 // worker: hardwareConcurrency 2 or 3), and the analysis worker alone (harness engineFail 'pool': no pool worker can start, path 'one').
-// gates/regress/403-a-slow-position-holds-only-its-own-worker.js - A SLOW POSITION HOLDS ONLY ITS OWN WORKER, AND THE COUNT MOVES WITH EACH
+// gates/regress/404-a-slow-position-holds-only-its-own-worker.js - A SLOW POSITION HOLDS ONLY ITS OWN WORKER, AND THE COUNT MOVES WITH EACH
 // POSITION. TC-R557rv18a..d.
 //
 // WHY [batch 18 RV18, jobs/one-of-his-games-never-finishes-its-review-it-stalls-at-move-68-of-103-2026-11-24 (P1); his #556 recording LNG
@@ -33,12 +33,12 @@
 //      pool 1 and the analysis worker: 6, positions 0-5); on the tree before it counted whole groups (pool 2: 18; pool 1 and one: 4).
 //  TC-R557rv18d pool 2: both workers searched (the queue really is shared - neither did every group).
 // ON THE REAL TREE: 13 pass, 0 fail on trial 99b755ad013a (B4 worktree on d97d3625), 21 Dec 2026, about 140 s.
-// CONTROL-RECORD: 118d3b8d 2026-12-21 total=13 red=4 scope=trial:4fcc9d2c8c93 how=batch 18 RV18 (gate as at 118d3b8d) THE TREE BEFORE (d97d3625's chess.jsx, fixed blocks per worker and a count per group): TC-R557rv18b pool2 red (20 of 34 finished at release, worker 2's block ran out), TC-R557rv18c red on pool2 (move 18 against 20 finished), pool1 and one (move 4 against 6 finished); the denominators, rv18d and the error lines stay green
+// CONTROL-RECORD: 118d3b8d 2026-12-21 total=13 red=4 scope=trial:4fcc9d2c8c93 how=batch 18 RV18 (the gate as at 118d3b8d, then numbered 403; renamed 404 by the lead's assignment, assertions unchanged) THE TREE BEFORE (d97d3625's chess.jsx, fixed blocks per worker and a count per group): TC-R557rv18b pool2 red (20 of 34 finished at release, worker 2's block ran out), TC-R557rv18c red on pool2 (move 18 against 20 finished), pool1 and one (move 4 against 6 finished); the denominators, rv18d and the error lines stay green
 // KNOW ITS LIMIT: a wrapper's slowness, not Stockfish's own; his game itself takes minutes here (probe:
 // /tmp scratch repro, outcome on the job); his phone is his.
 const L=require('../lib');const RV=require('../drive/review');
 const HELD='position fen rn1qkbnr/ppp2ppp/3p4/4p3/3PP1b1/5N2/PPP2PPP/RNBQKB1R w ';
-const wrap=({held,hold})=>{const RW=window.Worker;const st={held:0,heldMs:0,fin:new Set(),byW:{},rel:null};window.__g403=st;let n=0;
+const wrap=({held,hold})=>{const RW=window.Worker;const st={held:0,heldMs:0,fin:new Set(),byW:{},rel:null};window.__g404=st;let n=0;
   function W(u,o){const w=new RW(u,o);const id=n++;let cur=null,holding=false,q=[];const pm=w.postMessage.bind(w);
     w.postMessage=(m)=>{const s=String(m);if(s.startsWith('position fen '))cur=s;
       if(s.startsWith('go')&&cur&&!st.held&&cur.startsWith(held)){st.held=1;st.heldOn=id;holding=true;const t0=Date.now();
@@ -54,12 +54,12 @@ const RUNS=[
   {tag:'pool2',store:{ct_pool:'2'},hold:45000,path:'pool',fin:32,k:32},
   {tag:'pool1',store:{ct_pool:'1'},hold:15000,path:'pool',fin:6,k:6},
   {tag:'one',store:{ct_pool:'2'},engineFail:'pool',hold:12000,path:'one',fin:6,k:6}];
-const ONLY=(process.env.CT_G403_ONLY||'').split(',').filter(Boolean);
+const ONLY=(process.env.CT_G404_ONLY||'').split(',').filter(Boolean);
 L.run(async()=>{
   for(const R of RUNS){if(ONLY.length&&!ONLY.includes(R.tag))continue;const tag=R.tag;let b=null,r=null,err=null;
-    try{b=await L.launch(Object.assign({geo:'kunal761',name:'g403-'+tag,store:R.store},R.engineFail?{engineFail:R.engineFail}:{}));await b.ctx.addInitScript(wrap,{held:HELD,hold:R.hold});
+    try{b=await L.launch(Object.assign({geo:'kunal761',name:'g404-'+tag,store:R.store},R.engineFail?{engineFail:R.engineFail}:{}));await b.ctx.addInitScript(wrap,{held:HELD,hold:R.hold});
       await b.open();const t0=Date.now();await RV.importPgn(b,RV.PGN_OPERA,240000);
-      r=await b.page.evaluate(()=>{const v=window.__ctReview;const h=window.__g403;return {engine:v&&v.engine,plies:v&&v.plies?v.plies.length:-1,held:h.held,heldMs:h.heldMs,rel:h.rel,byW:h.byW};});
+      r=await b.page.evaluate(()=>{const v=window.__ctReview;const h=window.__g404;return {engine:v&&v.engine,plies:v&&v.plies?v.plies.length:-1,held:h.held,heldMs:h.heldMs,rel:h.rel,byW:h.byW};});
       r.secs=Math.round((Date.now()-t0)/100)/10;}catch(e){err=String(e.message||e).slice(0,160);}
     const eng=r&&r.engine;
     L.say(!err&&!!r&&r.held===1&&r.heldMs>=R.hold-50&&!!eng&&eng.path===R.path&&r.plies===33&&eng.retried===0&&eng.abandoned===0,'TC-R557rv18a '+tag+' DENOMINATOR: one search held '+(r?r.heldMs:0)+' ms (at least '+R.hold+'), the review reached its summary on path '+(eng&&eng.path)+' (want '+R.path+') with '+(r?r.plies:'-')+' plies, retried '+(eng&&eng.retried)+', abandoned '+(eng&&eng.abandoned)+', in '+(r?r.secs:'-')+' s',err||r);
@@ -69,4 +69,4 @@ L.run(async()=>{
       const ws=r?Object.values(r.byW||{}):[];L.say(ws.length>=2&&ws.every(x=>x>0)&&Math.max(...ws)<34,'TC-R557rv18d '+tag+': both workers searched the review ('+JSON.stringify(r&&r.byW)+')',r&&r.byW);}
     L.say(!!km&&+km[2]===33&&!!rel&&+km[1]===rel.fin&&rel.fin===R.k,'TC-R557rv18c '+tag+': the waiting screen counts each finished position - it read "'+(rel&&rel.txt)+'" at release with '+(rel?rel.fin:'-')+' finished (want move '+R.k+' of 33)',rel);
     if(b){L.say(b.errs.length===0,'TC-R557rv18a '+tag+' zero app errors',b.errs.slice(0,3));if(R.engineFail){const ef=await b.engineFail();L.say(!!ef&&ef.failed>0,'TC-R557rv18a '+tag+' the harness really failed the pool workers ('+JSON.stringify(ef)+')',ef);}await b.close();}}
-},'403-a-slow-position-holds-only-its-own-worker');
+},'404-a-slow-position-holds-only-its-own-worker');
