@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6e4d0001..eabce08d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17594,5 +17594,5 @@ function AppMain(){
+              second line is the tier as A2 draws it (LY24), not Desk 215's 'tap to go to a puzzle' - A2 is the later of his two pictures. Sideways
+              keeps the six-column row (LY25's). */
+-          const _pzW=!wide;const _pzWords=_pzW&&!pzRowBare;const _pzWord={fontSize:13.5,fontWeight:800,letterSpacing:0,lineHeight:1,whiteSpace:'nowrap'};const _pzBox={background:ROW_BTN_BG,borderRadius:12,minHeight:Math.max(44,pzCntMin||0)};
++          const _pzW=false&&!wide;const _pzWords=_pzW&&!pzRowBare;const _pzWord={fontSize:13.5,fontWeight:800,letterSpacing:0,lineHeight:1,whiteSpace:'nowrap'};const _pzBox={background:ROW_BTN_BG,borderRadius:12,minHeight:Math.max(44,pzCntMin||0)};
+           return(<div data-ct="pz-count-row" data-pzw={_pzW?'1':undefined} style={{display:'grid',gridTemplateColumns:_pzW?'minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr)' /* batch 18 PZ10 (his Desk 215 pick A, and A2 'Headers, take 2'): upright, three boxes - Previous, the count, Next - the outer two the same width, the count the widest; was the six columns below */:'repeat(6,minmax(0,1fr))' /* batch 17 LY20: six, as the row above now holds Flip. Was: the row above's five columns: a triangle under each step arrow, the count over the middle three */,gap:6,width:'100%',alignItems:'stretch'}}>
+             <RowBtn ct="pz-prev" label="Previous puzzle" dis={_atFirst} onClick={pzGoPrev} pzw={_pzW}><span style={{display:'flex',opacity:(_pzW&&_atFirst)?.45:1}}><NavTri dir="left" size={_pzW?18:undefined}/></span>{_pzWords&&<span data-ct="pz-prev-word" style={_pzWord}>Previous</span>}</RowBtn>
