@@ -25,6 +25,10 @@
 //  g  zero app errors.
 // KNOW ITS LIMIT: Larger Text (gate 320) folds Puzzles into the short layout on his phone at x1.5 and over, where the count is in the top row; that
 // fold is PZ9's question, measured and reported by this build, not asserted here.
+// CONTROL-RECORD: a5134640 2026-12-21 total=76 red=18 scope=trial:49c69cf67fef how=batch 18 B2 PZ10, THE TREE BEFORE (c44be768's chess.jsx, LY24's six-column row): TC-PZ10b (no 'Previous'/'Next' words) and TC-PZ10e (the row's text denominator: 2-3 texts) red in all 9 geometry-state runs; TC-PZ10a/c/d/f/g green (the row, the count and the board were already there); the fixed tree 76/0 (trial 79d7983467ea)
+// CONTROL-RECORD: 47cfd288 2026-12-21 total=76 red=6 scope=trial:9b00cfac34b0 how=pairs break disabled-previous-faint (switched-off Previous at opacity .42): TC-PZ10e red at train and train-solved at kunal761, 390, w414; run-pairs CHECKED, real 747ba00b7053 75/0 over the three situations
+// CONTROL-RECORD: 47cfd288 2026-12-21 total=76 red=18 scope=trial:194df51cbf1d how=pairs break count-row-six-columns (LY24's six columns, bare triangles): TC-PZ10b and TC-PZ10e red in every geometry and state
+// CONTROL-RECORD: 47cfd288 2026-12-21 total=76 red=9 scope=trial:d5dfcf3cc868 how=pairs break count-text-not-fitted (the count at 20px, no step): TC-PZ10c red in every geometry and state
 const L=require('../lib');const Z=require('../drive/puzzles');const {COMP}=require('../contrast');
 const GEOS=(process.env.CT_G399_GEOS||'kunal761,390,w414').split(',');
 const STATES=(process.env.CT_G399_STATES||'train,train-solved,free-play-next').split(',');
