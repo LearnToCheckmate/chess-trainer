@@ -1,0 +1,22 @@
+{
+ "job": "the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20",
+ "about": "LS13's follow-up (#557, batch 18 B4): the lesson bubble's close (a 44 square with a drawn x) stays inside the bubble. On 11048cf2 its 44 box started 5 above the bubble's top (margin -8 in a 28 header row) in every demo cell, and on a one-line practice note (a wrong move at 50% text, where the column is 640 wide) the bubble was 25 tall under a 44 close, so the close and its drawn x ran 19 and 7 past the bubble's foot onto the tail and the board's top - gates 177 and 178 TC-R248c red in lesson-demo, lesson-demo-end and lesson-practice-wrong. The fix: the close sits on the bubble's top edge (its x held at the header's centre by 7 of padding), and the bubble is never shorter than 44. Graded on gates 177 and 178 at the four lesson states, every phone and text size. NOT COVERED: sideways (no bubble there), the folded one-line note (its own 44 row, gate 385), his look on his phone.",
+ "gate": "gates/regress/178-clean-at-every-width-and-text-size-small-phones.js",
+ "cmd": ["sh", "-c", "node gates/regress/177-clean-at-every-width-and-text-size.js; node gates/regress/178-clean-at-every-width-and-text-size-small-phones.js"],
+ "env": {"CT_G177_STATES": "^lesson-(demo|demo-end|practice|practice-wrong)$"},
+ "checks": ["TC-R248c "],
+ "build": "always",
+ "situations": [
+  {"name": "the notch phones (375x761 his, 390, 414, 430)", "match": "^TC-R248c notch "},
+  {"name": "the small phones (320x568, 360x640, 375x667, 375x730)", "match": "^TC-R248c flat "}
+ ],
+ "breaks": [
+  {"name": "close-five-above-the-bubble", "patch": "breaks/ls13-close-five-above-the-bubble.diff",
+   "why": "the close's 44 box starts 5 above the bubble's top again (margin -8), over the room above it - the 11048cf2 layout",
+   "mustFailIn": ["the notch phones (375x761 his, 390, 414, 430)", "the small phones (320x568, 360x640, 375x667, 375x730)"]},
+  {"name": "bubble-shorter-than-its-close", "patch": "breaks/ls13-bubble-shorter-than-its-close.diff",
+   "why": "the bubble may be shorter than its 44 close again, so on a one-line note the close and its drawn x hang past the bubble's foot onto the board",
+   "mustFailIn": ["the notch phones (375x761 his, 390, 414, 430)", "the small phones (320x568, 360x640, 375x667, 375x730)"]}
+ ],
+ "timeoutSec": 2400
+}
