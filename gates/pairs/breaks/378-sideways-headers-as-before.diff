@@ -1,7 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
+index 953eee30..7d83b882 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6470,7 +6470,7 @@
+@@ -6525,7 +6525,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
    return(<div data-ct={land?'tactics-land':undefined} style={{width:'100%',fontFamily:"'Segoe UI',system-ui,sans-serif",...((_bar&&!land)?{paddingLeft:4,paddingRight:4,boxSizing:'border-box'}:null),..._lg}}>{mPickEl}
      {_bar?(<div data-ct="tactics-bar" style={{display:'flex',alignItems:'stretch',gap:6,marginBottom:land?6:10,position:'sticky',top:0,zIndex:5,..._lr}}>
        <button data-ct="tactics-back" onClick={onBack} aria-label="Back" style={{flexShrink:0,width:44,minHeight:44,borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.9)',cursor:'pointer',padding:0,display:'flex',alignItems:'center',justifyContent:'center'}}><ChevIcon size={20} dir="left"/></button>
@@ -10,7 +11,7 @@ diff --git a/chess.jsx b/chess.jsx
        {onMenu&&<button data-ct="tactics-menu" onClick={onMenu} aria-label="Menu and settings" style={{flexShrink:0,width:44,minHeight:44,borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.9)',cursor:'pointer',padding:0,fontSize:18}}>☰</button>}
      </div>):(<>
      <div style={{textAlign:'center',marginBottom:12}}>
-@@ -6479,9 +6479,9 @@
+@@ -6534,9 +6534,9 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
      </div>
      <div style={{display:'flex',gap:6,marginBottom:12}}>{tabBtn('motifs','Tactics')}{tabBtn('strategy','Strategy')}</div></>)}
      {tab==='motifs'&&(<div style={land?{display:'contents'}:undefined}>
@@ -23,7 +24,7 @@ diff --git a/chess.jsx b/chess.jsx
        </div>
        <div style={{..._lr,background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:11,padding:'11px 13px',fontSize:'clamp(14.5px,3.1vw,16px)',color:'rgba(255,255,255,.9)',lineHeight:1.5,marginBottom:11}}><div ref={ideaRef} data-ct="tactics-idea" onScroll={ideaCheck} style={{height:'3em',overflowY:'auto',WebkitMaskImage:ideaMore?'linear-gradient(#000 60%,transparent)':undefined,maskImage:ideaMore?'linear-gradient(#000 60%,transparent)':undefined}}>{cur.idea}</div></div>
        <div ref={bRef} data-ct="tactics-board" style={{maxWidth:cap,margin:'0 auto',...((_bar&&!land)?{width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginRight:0}:null),..._lb,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
-@@ -6507,14 +6507,14 @@
+@@ -6562,14 +6562,14 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
      </div>)}
      {tab==='strategy'&&(<div style={land?{display:'contents'}:undefined}>
        <div ref={rowRef} style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:land?6:8,minHeight:rowH||undefined,..._lr}}>
@@ -33,7 +34,7 @@ diff --git a/chess.jsx b/chess.jsx
 +        <span style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px'}}>{(si%STRAT.length)+1}/{STRAT.length}</span>
        </div>
        <div ref={bRef} data-ct="tactics-board" style={{maxWidth:cap,margin:_bar?'0 auto 10px':'0 auto 11px',...((_bar&&!land)?{width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginRight:0}:null),..._lb,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
-         {Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>scell(r,c)))}
+         {Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?scell(7-r,7-c):scell(r,c)))}
        </div>
        <div ref={belowRef} data-ct={_bar?'tactics-below':undefined} style={land?{gridColumn:2,gridRow:'3 / -1',alignSelf:'stretch',display:'flex',flexDirection:'column',minHeight:0}:(_bar?{height:belowH||undefined,display:'flex',flexDirection:'column',minHeight:0}:undefined)}>
 -      <div style={{background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:11,padding:'9px 12px',fontSize:'clamp(14px,2.7vw,14px)',color:'var(--ac2)',fontWeight:700,textAlign:'center',marginBottom:9,flexShrink:0}}>{_bar&&<div data-ct="tactics-strat-title" style={{color:'#fff',fontWeight:800,marginBottom:3}}>{cstr.title}</div>/* batch 18 LY24: the idea's title, which the switch's line no longer has room for, heads its own box */}👀 {cstr.look}</div>
@@ -41,7 +42,7 @@ diff --git a/chess.jsx b/chess.jsx
        <div data-ct={_bar?'tactics-strat-text':undefined} ref={stratRef} onScroll={stratCheck} style={{WebkitMaskImage:_bar&&stratMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:_bar&&stratMore?'linear-gradient(#000 70%,transparent)':undefined,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:11,padding:'11px 13px',fontSize:'clamp(13.5px,2.8vw,14.5px)',color:'rgba(255,255,255,.88)',lineHeight:1.5,marginBottom:11,...(_bar?{flex:'1 1 auto',minHeight:0,overflowY:'auto'}:null)}}>{cstr.text}</div>
        <div style={{display:'flex',gap:8,...(_bar?{marginTop:'auto',flexShrink:0}:null)}}>
          <button onClick={()=>setSi(i=>(i-1+STRAT.length)%STRAT.length)} style={{flex:1,padding:'10px',borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.85)',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)',cursor:'pointer'}}>‹ Prev</button>
-@@ -17557,8 +17557,7 @@
+@@ -17636,8 +17636,7 @@ function AppMain(){
            {/* #549 item (16) veto fix (antagonist A1-R1): the chip does NOT shrink - flex 0 0 auto - so its n/need fraction can never be cut;
                the counter beside it keeps minWidth 0 and its ellipsis, and is the child that yields when the row is tight (after a solve,
                on a 4-digit rating). nowrap on both, so the row height does not change. Gate 39 TC-PZ-CHIP asserts not-cut at every geometry. */}
@@ -51,7 +52,7 @@ diff --git a/chess.jsx b/chess.jsx
          </div>
          {/* #549 item (46), jobs/pz-one-message-slot-overwrites-the-hint-2026-09-28, amber flags/amber-549-pz-hint-rail: #547 kept the
              hint in the phone header but the LANDSCAPE rail still held it only in puzMsg, so a wrong move replaced it there (and at
-@@ -17573,8 +17572,8 @@
+@@ -17652,8 +17651,8 @@ function AppMain(){
          {vp.h<400&&pzMoreCut&&!puzSolved&&((puzMsg&&/^💡/.test(puzMsg))||pzHintMsg)&&(<button data-ct="pz-hint-more" aria-expanded={pzMoreOpen} aria-label={pzMoreOpen?'Hide the whole hint':'Show the whole hint'} onClick={()=>setPzMoreOpen(o=>!o)} style={{position:'absolute',right:0,top:-4,width:52,height:44,padding:'0 0 3px 0',margin:0,border:'none',background:'transparent',display:'flex',alignItems:'flex-end',justifyContent:'flex-end',cursor:'pointer',WebkitTapHighlightColor:'transparent'}}><span style={{display:'inline-block',minWidth:40,height:19,lineHeight:'17px',padding:'0 7px',borderRadius:10,border:'1px solid rgba(207,224,255,.6)',background:'#1c2a44',color:'#cfe0ff',fontSize:12,fontWeight:700,textAlign:'center',boxSizing:'border-box'}}>{pzMoreOpen?'less':'more'}</span></button>)}
          {vp.h<400&&pzMoreCut&&pzMoreOpen&&!puzSolved&&((puzMsg&&/^💡/.test(puzMsg))||pzHintMsg)&&(<div data-ct="pz-hint-full" role="dialog" aria-label="The whole hint" onClick={()=>setPzMoreOpen(false)} style={{position:'absolute',left:0,right:0,top:'calc(100% + 4px)',zIndex:40,background:'#16233b',border:'1px solid rgba(207,224,255,.5)',borderRadius:10,padding:'8px 10px',color:'#cfe0ff',fontSize:13,fontWeight:700,lineHeight:1.25,boxShadow:'0 6px 18px rgba(0,0,0,.6)',boxSizing:'border-box'}}>{sanTx((puzMsg&&/^💡/.test(puzMsg))?puzMsg:pzHintMsg)}</div>)}
          {!(!puzSolved&&((puzMsg&&/^💡/.test(puzMsg))||pzHintMsg))&&(<div style={{width:'100%',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
@@ -62,7 +63,7 @@ diff --git a/chess.jsx b/chess.jsx
          </div>)}
          </div>)}
          {/* #428, Kunal on the Desk (bench-puzzles-solved-explanation, "yes"): once the puzzle is SOLVED the goal
-@@ -17738,25 +17737,6 @@
+@@ -17817,25 +17816,7 @@ function AppMain(){
                opens a chooser of the card numbers; choosing one shows that card, and Prev and Next work on from there. Both drills. */
            const _ctrEl=((_drill&&_dn>1)?(<button data-ct="drill-counter" onClick={()=>setDrillPick(true)} aria-label={'Card '+_di+' of '+_dn+': choose a card'} style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',background:'none',border:'none',padding:0,margin:0,cursor:'pointer',fontFamily:'inherit',textAlign:'left',minWidth:0,minHeight:TOP_SZ,display:'inline-flex',alignItems:'center' /* #550 FMT-A-11: the counter is a 44pt tap target (was 39) */}}>{(drillKindRef.current==='brilliant'?((p&&(puzSolved||puzReveal||!!drillAfter))?'✨':(p&&p.fol?('✨ '+p.fol)/* batch 13 q4: the followed player's name */:p&&p.who?'✨ Famous games'/* batch 13: a famous-games card is not his move; short, so the counter beside it stays whole at 320 */:'✨ Your brilliant moves')):((p&&(puzSolved||puzReveal||!!drillAfter))?'🔎':'🔎 Mistakes drill'))+((p&&(puzSolved||puzReveal||!!drillAfter))?' ':' · ')}<span style={{textDecoration:'underline dotted',textUnderlineOffset:3}}>{_di+' of '+_dn}</span> ▾</button>)
            :(<span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{_drill?((drillKindRef.current==='brilliant'?((p&&(puzSolved||puzReveal||!!drillAfter))?'✨':(p&&p.fol?('✨ '+p.fol)/* batch 13 q4: the followed player's name */:p&&p.who?'✨ Famous games'/* batch 13: a famous-games card is not his move; short, so the counter beside it stays whole at 320 */:'✨ Your brilliant moves')):((p&&(puzSolved||puzReveal||!!drillAfter))?'🔎':'🔎 Mistakes drill'))+(_dn>1?(((p&&(puzSolved||puzReveal||!!drillAfter))?' ':' · ')+_di+' of '+_dn):'')):('🌐 Lichess · ✓ '+pzOSolved+' solved')}</span>));
@@ -85,10 +86,11 @@ diff --git a/chess.jsx b/chess.jsx
 -            </div>);
 -            return(<><div data-ct="top-title" style={TOP_TITLE}>{drillKindRef.current==='brilliant'?'Brilliant moves':'Mistakes drill'}</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>);}
 -          if(wide&&_drill){_drNavEl=(<>{_barEl}{_ctrEl}</>);return(<><div data-ct="top-title" style={TOP_TITLE}>{drillKindRef.current==='brilliant'?'Brilliant moves':'Mistakes drill'}</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>);}   /* batch 18 LY24 (his A2, 'Sideways follows the same'): sideways the top row is Back, the drill's name, the menu; the counter (and the advantage bar once it shows) go to the row under the buttons, drawn by the bottom panel (drill-count-row) */
++
            if(wide||!_drill)return(<>{_barEl}{_ctrEl}</>);
            /* batch 16 #555 B3, jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b), his q17
               ('since we're putting the arrows of previous and next puzzle on the top why not keep it consistent here too and all other places')
-@@ -17919,7 +17899,7 @@
+@@ -17998,7 +17979,7 @@ function AppMain(){
              {wide&&vp.h>=500&&(<RowBtn ct="drill-prev" label="Previous card" dis={!_hp} onClick={()=>{if(_hp)prevMistake();}}><NavTri dir="left"/></RowBtn>)}
              {wide&&vp.h>=500&&(<RowBtn ct="drill-next" label="Next card" onClick={nextOnline}><NavTri dir="right"/></RowBtn>)}
            </div>);})()}
@@ -97,7 +99,7 @@ diff --git a/chess.jsx b/chess.jsx
          <div style={{position:'relative'}}>
          {(<div aria-hidden={(p&&puzSolved)||undefined} aria-disabled={!p||undefined} style={{display:'flex',gap:7,flexWrap:'wrap',justifyContent:'center',visibility:(p&&puzSolved)?'hidden':'visible',pointerEvents:(!p||puzSolved)?'none':'auto',...(!p?{opacity:.42}:null)}}>
            <button onClick={()=>setPuzMsg('💡 '+pzText(p).hint)} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>💡 Hint</button>
-@@ -18642,7 +18622,7 @@
+@@ -18733,7 +18714,7 @@ function AppMain(){
            it), analyze, more. The row and the count line are the same height in the demo and in practice, so the board never moves between them. */}
        {lessonFocus&&((lessonShort&&!lessonUp)||lessonSide)&&_lessonFoot(false)}
        {lessonFocus&&!lessonShort&&!lessonSide/* batch 18 LS12: sideways has the two-row foot (_lessonFoot, data-side) above; no screen reaches this bar now (kept for its history) */&&(<div data-ct="lesson-footer" style={{position:'fixed',left:lessonSide?Math.round(_grpPad+boardPx+(_edge?0:3)+12):0 /* #550 BSA-L-03: sideways the footer sits under the right-hand column, so the board takes the full height. #550 DSK-03/10: and the column is in the centred group, so the footer takes the group's edges (_grpPad), not the window's */,right:lessonSide?_grpPad:0,bottom:0,zIndex:471,display:'flex',gap:lessonSide?5:(lessonShort?6:10),alignItems:'center',padding:lessonSide?'8px 6px calc(8px + env(safe-area-inset-bottom,0px))':(lessonShort?'8px 8px calc(8px + env(safe-area-inset-bottom,0px))':'8px 12px calc(8px + env(safe-area-inset-bottom,0px))') /* #550 a42: a short phone's bar carries six buttons in the demo (Now I'll try it joins it), so its gaps close to 6 and its sides to 8 - at 320 it would otherwise run 24 past the edge */,minWidth:0,background:'rgba(13,16,21,.97)',borderTop:'1px solid rgba(255,255,255,.12)'}}>
