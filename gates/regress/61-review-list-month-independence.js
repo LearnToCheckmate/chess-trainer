@@ -220,6 +220,9 @@ async function showAll(b){let n=0;
 // unchanged and still compare every reachable row with the rows stored.
 async function drawnSettled(b){let last=-1,same=0;for(let i=0;i<60;i++){const n=await b.page.evaluate(()=>document.querySelectorAll('[data-ct="game-row"]').length);if(n===last){if(++same>=2)return n;}else same=0;last=n;await b.page.waitForTimeout(200);}return last;}
 async function READ(b){
+  // RV41 (#557, jobs/the-review-list-folds-its-setup-into-one-add-games-row-2026-12-20): with games stored the note on how far back the games go
+  // and the account chips are folded into the Add games row; it is opened (if folded) before every reading, so the limit line is read where it lives.
+  await require('../drive/review').openAdd(b);
   const pages=await showAll(b);await drawnSettled(b);
   const AG=await L.acctGames(b.page);
   const held={};Object.keys(AG.map).forEach(id=>{const rs=AG.map[id]||[];let old=0;rs.forEach(g=>{const d=(g&&g.date)||0;if(d>0&&(!old||d<old))old=d;});held[id]={n:rs.length,old};});
@@ -366,6 +369,7 @@ async function READ(b){
 async function rowsSettled(b,nAccts){
   let last=-1,same=0,read=null;
   for(let i=0;i<80;i++){
+    if(i%4===0)await require('../drive/review').openAdd(b);   // RV41 (#557): the Fetch control this poll reads is folded into Add games once games are stored
     const _AG=await L.acctGames(b.page);   // #549 item (31): the store is IndexedDB now
     read=await b.page.evaluate((M)=>{
       const ids=Object.keys(M);let rows=0;ids.forEach(id=>{rows+=(M[id]||[]).length;});
@@ -405,7 +409,7 @@ async function input(seed,n,geo,name,thin){
     }
     if(!ready){L.note('       ADD-ACCOUNT BLOCKED after '+added+' of '+n+' accounts: no visible, enabled button reading exactly "Fetch" within 15s. A0b asserts this.');break;}
     try{
-      await b.page.locator('input[placeholder="Chess.com username"]').fill(ACCTS[i]);
+      await require('../drive/review').openAdd(b);await b.page.locator('input[placeholder="Chess.com username"]').fill(ACCTS[i]);
       await b.settle(150);
       await b.tapText(/^Fetch$/,{wait:1800});
       added++;
@@ -507,7 +511,7 @@ async function blockA10(){
                   {n:41,expect:null,why:'one row above the legacy cap: the cheapest case where a row count is not a cap'},
                   {n:9,expect:null,why:'below any cap this app has shipped, so nothing is known to have been cut'}]){
     const rows=[];for(let i=0;i<t.n;i++)rows.push({src:'cc',acct:'me',pgn:PGN,white:'me',black:'opp'+i,wr:'win',tc:'blitz',date:Date.UTC(2026,7,1+(i%28),12,0,0)});
-    const b=await L.launch({geo:L.geoKey(A10GEO()),name:'legacy-'+t.n,store:{ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows}}});
+    const b=await L.launch({geo:L.geoKey(A10GEO()),name:'legacy-'+t.n,store:{ct_acctask_swept:'1',ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows}}});
     await b.open(); await b.tile('Review'); await b.settle(1200);
     const r=await READ(b);
     // #474 THE TAG IS BUILT FROM THE FIXTURE'S OWN FACTS AND NEVER FROM A CONSTANT SENTENCE.
@@ -743,7 +747,7 @@ async function blockA10(){
     for(const t of ROWS){
       const rows=[];for(let i=0;i<t.n;i++)rows.push({src:'cc',acct:'me',pgn:PGN,white:'me',black:'opp'+i,wr:'win',tc:'blitz',date:Date.UTC(2026,7,1+(i%28),12,0,0)});
       const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'returning-'+t.n,
-        store:{ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows}}});
+        store:{ct_acctask_swept:'1',ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows}}});
       await b.open(); await b.tile('Review'); await b.settle(1200);
       const r=await READ(b);
       const tag='RETURNING USER, '+t.n+' rows stored by an earlier build, no ct_acctcap';
@@ -775,7 +779,7 @@ async function blockA10(){
     const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:'[]',ct_acctgames:'{}'},name:'mixed-bounds'});
     await stub(b,state); await b.open();
     await b.tile('Review'); await b.settle(1800);                       // acct1 = thin, months-bound
-    await b.page.locator('input[placeholder="Chess.com username"]').fill(ACCTS[1]);
+    await require('../drive/review').openAdd(b);await b.page.locator('input[placeholder="Chess.com username"]').fill(ACCTS[1]);
     await b.settle(150); await b.tapText(/^Fetch$/,{wait:2600});        // acct2 = busy, games-bound
     await b.settle(800);
     const settledM=await rowsSettled(b,2);
@@ -941,7 +945,7 @@ async function blockA10(){
     const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'legacy-plus-months',
       // #549 item (103): kunalold is stamped as fetched just now, so the once-a-day follow refresh (A24) leaves it alone and this
       // block still reads a legacy store beside one fetched account - which is its subject - and not a refreshed legacy store.
-      store:{ct_ccuser:ACCTS[0],ct_accts:['cc:kunalold'],ct_acctgames:{'cc:kunalold':legacy},ct_acctfresh:{'cc:kunalold':{ok:Date.now(),at:Date.now()}}}});
+      store:{ct_ccuser:ACCTS[0],ct_acctask_swept:'1',ct_accts:['cc:kunalold'],ct_acctgames:{'cc:kunalold':legacy},ct_acctfresh:{'cc:kunalold':{ok:Date.now(),at:Date.now()}}}});
     await stub(b,state); await b.open(); await b.tile('Review'); await b.settle(2400);
     const r=await READ(b); r.hitCount=state.hits.length;
     const tag='LEGACY 40 (no ct_acctcap) BESIDE a fetched account the MONTH window bound';
@@ -1129,7 +1133,7 @@ async function blockA10(){
     const PGN='[Event "Live Chess"]\n[Site "Chess.com"]\n[White "me"]\n[Black "opp"]\n[Result "1-0"]\n\n'+MOVES+'\n';
     const mk=(i,day)=>({src:'cc',acct:'me',pgn:PGN,white:'me',black:'mig'+i,wr:'win',tc:'blitz',date:Date.UTC(2026,6,day,12,i%60,0)});
     const rows=[];for(let i=0;i<50;i++)rows.push(mk(i,1+(i%28)));
-    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows}},name:'migrate'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_acctask_swept:'1',ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows}},name:'migrate'});
     await b.open();await b.tile('Review');await b.settle(1200);
     const r=await READ(b);const tag='TC-R120 MIGRATION, 50 games in localStorage from an earlier build';
     L.say(r.rows===50,'A21-0 vacuity '+tag+': the 50 stored games are on screen',{rows:r.rows});
@@ -1160,7 +1164,7 @@ async function blockA10(){
       const fill=await b.page.evaluate(()=>{const A=(localStorage.getItem('ct_acctgames')||'').length;let lo=0,hi=12e6;
         while(hi-lo>2000){const mid=Math.floor((lo+hi)/2);try{localStorage.setItem('zz_fill','x'.repeat(mid));lo=mid;}catch(e){hi=mid;}}
         const keep=Math.max(0,lo-Math.floor(A/2));try{localStorage.setItem('zz_fill','x'.repeat(keep));}catch(e){}return {A,fill:keep};});
-      await b.page.locator('input[placeholder="Chess.com username"]').fill(ACCTS[1]);await b.settle(150);
+      await require('../drive/review').openAdd(b);await b.page.locator('input[placeholder="Chess.com username"]').fill(ACCTS[1]);await b.settle(150);
       await b.tapText(/^Fetch$/,{wait:2400});await b.settle(800);await rowsSettled(b,2);
       const r1=await READ(b);const stored=r1.stored;
       L.say(r1.rows===stored&&stored>0,'A22a '+tag+': the rows on screen are the rows STORED - the screen does not count games the device could not keep',{onScreen:r1.rows,stored,fill});
@@ -1240,7 +1244,7 @@ async function blockA10(){
     const state={seed:'c',hits:[],refuse:false};
     // #549 item (103): gateold is stamped as fetched just now, so the once-a-day follow refresh (A24) leaves it alone and this block's
     // OLDEST account still holds exactly its seeded games when the failure is injected (unstamped it is refreshed to 170 and A31-0 reds).
-    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:[OLDID],ct_acctgames:{[OLDID]:oldRows()},ct_acctfresh:{[OLDID]:{ok:Date.now(),at:Date.now()}}},name:'idb-fail-'+cfg.kind+cfg.rw});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_acctask_swept:'1',ct_accts:[OLDID],ct_acctgames:{[OLDID]:oldRows()},ct_acctfresh:{[OLDID]:{ok:Date.now(),at:Date.now()}}},name:'idb-fail-'+cfg.kind+cfg.rw});
     await b.ctx.addInitScript(SEAM);await stub(b,state);
     const tag='TC-R143 A2-R5, '+cfg.rw+' '+(cfg.kind==='quota'?'QuotaExceededError':'UnknownError')+' on the write after a refresh, with '+OLD+' ('+OLDN+' games) held as the OLDEST account';
     const r0=await refresh(b,state,{});
@@ -1269,7 +1273,7 @@ async function blockA10(){
     // on which IndexedDB will not open used to load {} and present the held account with no games and no word about it; and
     // removing the account in that session deleted it from localStorage only, so its IndexedDB record came back next launch.
     const state={seed:'c',hits:[],refuse:true};
-    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_accts:[OLDID],ct_acctgames:{[OLDID]:oldRows()}},name:'idb-unreadable'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_acctask_swept:'1',ct_accts:[OLDID],ct_acctgames:{[OLDID]:oldRows()}},name:'idb-unreadable'});
     await b.ctx.addInitScript(SEAM);await stub(b,state);
     const tag='TC-R144 A3-R5, IndexedDB will not open on a launch after the migration, with '+OLD+' ('+OLDN+' games) held';
     await b.open();await b.tile('Review');await b.settle(1200);
@@ -1310,7 +1314,7 @@ async function blockA10(){
     const BOX='cc:'+ACCTS[0];
     const boxRows=oldRows().slice(0,5).map(g=>({...g,acct:ACCTS[0],white:ACCTS[0]}));
     const state={seed:'c',hits:[],refuse:true};
-    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:[OLDID,BOX],ct_acctgames:{[OLDID]:oldRows(),[BOX]:boxRows},ct_acctcap:{[OLDID]:'months',[BOX]:'all'},ct_acctfresh:{[OLDID]:{ok:Date.now(),at:Date.now()}}},name:'idb-unread-store'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_acctask_swept:'1',ct_accts:[OLDID,BOX],ct_acctgames:{[OLDID]:oldRows(),[BOX]:boxRows},ct_acctcap:{[OLDID]:'months',[BOX]:'all'},ct_acctfresh:{[OLDID]:{ok:Date.now(),at:Date.now()}}},name:'idb-unread-store'});
     await b.ctx.addInitScript(SEAM);await stub(b,state);
     const tag='TC-R174 B1-F/B2-F, a box-account fetch on a launch whose IndexedDB will not open, with '+OLD+' (bound months) and '+ACCTS[0]+' (bound all) held';
     const LSR=()=>b.page.evaluate(()=>{const j=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return 'unparsable';}};return {accts:j('ct_accts'),cap:j('ct_acctcap'),g:localStorage.getItem('ct_acctgames'),m:localStorage.getItem('ct_acctgames_migrated')};});
@@ -1347,13 +1351,13 @@ async function blockA10(){
     const FA='gatefollowa',FC='gatefollowc',FAID='cc:'+FA,FCID='cc:'+FC,HR=3600e3,NOW=Date.now(),DELAY=4000;
     const held=(who)=>[30,29,28].map(d=>({src:'cc',acct:who,pgn:'[Event "Live Chess"]\n[Site "Chess.com"]\n[White "'+who+'"]\n[Black "'+who+'_held'+d+'"]\n[Result "1-0"]\n\n'+MOVES+'\n',white:who,black:who+'_held'+d,wr:'win',tc:'blitz',date:Date.UTC(2026,7,d,12,0,0)}));
     const state={seed:'c',hits:[],refuse:false};
-    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_accts:[FAID,FCID],ct_acctgames:{[FAID]:held(FA),[FCID]:held(FC)},ct_acctfresh:{[FCID]:{ok:NOW-50*HR,at:NOW-50*HR},[FAID]:{ok:NOW-2*HR,at:NOW-2*HR}}},name:'remove-mid-walk'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_acctask_swept:'1',ct_accts:[FAID,FCID],ct_acctgames:{[FAID]:held(FA),[FCID]:held(FC)},ct_acctfresh:{[FCID]:{ok:NOW-50*HR,at:NOW-50*HR},[FAID]:{ok:NOW-2*HR,at:NOW-2*HR}}},name:'remove-mid-walk'});
     await stub(b,state);
     const asked=[];   // month requests as they ARRIVE (the stub records a hit only when the held request reaches it)
     await b.ctx.route(/api\.chess\.com.*games\/\d{4}\/\d{2}$/,async(route)=>{asked.push(route.request().url().replace('https://api.chess.com/pub/player/',''));await new Promise(r=>setTimeout(r,DELAY));await route.fallback();});
     const tag='TC-R175 A1-F, '+FC+' (50h stale, followed) removed from the Accounts sheet (gear, Remove, Remove) while its quiet refresh walk is in flight';
     const RD=()=>b.page.evaluate(()=>({accts:(()=>{try{return JSON.parse(localStorage.getItem('ct_accts')||'null');}catch(e){return null;}})(),chips:[...document.querySelectorAll('[data-ct="acct-mine"]')].map(e=>(e.getAttribute('aria-label')||'').replace(/^Mark (.*) as (not )?your account$/,'$1'))}));
-    await b.open();await b.tile('Review');await b.settle(1200);
+    await b.open();await b.tile('Review');await b.settle(1200);await require('../drive/review').openAdd(b);   /* RV41 (#557): the chips are in the Add games row */
     const r0=await RD();const monthAsked=asked.some(h=>new RegExp('^'+FC+'/games/\\d{4}/\\d{2}$').test(h));
     const nx=await b.page.locator(chipSel(FC)).count();
     if(L.say(nx===1&&monthAsked&&!state.hits.some(h=>h.indexOf(FA+'/')===0),'A35-0 vacuity '+tag+': the chip is there to tap and the walk for '+FC+' alone is under way (a month asked, held '+DELAY+'ms)',{chips:r0.chips,asked,hits:state.hits})){
@@ -1366,7 +1370,7 @@ async function blockA10(){
       L.say(walked>=2,'A35-0c vacuity '+tag+': the walk ran on after the tap ('+walked+' requests for '+FC+')',{hits:state.hits});
       L.say(Array.isArray(r2.accts)&&r2.accts.indexOf(FCID)<0&&r2.chips.indexOf(FC)<0,'A35a '+tag+': once the walk ends '+FC+' is still not listed and has no chip (pre-fix the walk put it back)',r2);
       L.say(held2===0,'A35b '+tag+': and the store holds no game of '+FC+' (pre-fix the walk wrote its games back)',{held:held2,keys:Object.keys(AG.map||{})});
-      state.refuse=true;await b.open();await b.tile('Review');await b.settle(1500);
+      state.refuse=true;await b.open();await b.tile('Review');await b.settle(1500);await require('../drive/review').openAdd(b);
       const r3=await RD();
       L.say(Array.isArray(r3.accts)&&r3.accts.indexOf(FCID)<0&&r3.chips.indexOf(FC)<0&&r3.accts.indexOf(FAID)>=0,'A35c '+tag+': and on the next launch it is still gone while '+FA+' is untouched',r3);
     }
@@ -1540,7 +1544,7 @@ async function blockA10(){
      ['404',route=>route.fulfill({status:404,contentType:'application/json',body:'{}'})],['500',route=>route.fulfill({status:500,contentType:'application/json',body:'{}'})],['abort',route=>route.abort()]];
    const said={};
    for(const [k,h] of CASES){const b=await L.launch({geo:'kunal730',name:'r91-'+k});await b.ctx.route(/api\.chess\.com/,h);await b.open();
-     let ok=true;try{await b.tile('Review');await b.settle(500);await b.page.locator('input[placeholder="Chess.com username"]').fill('r91');await b.settle(150);await b.tapText(/^Fetch$/,{wait:2500});}catch(e){ok=false;}
+     let ok=true;try{await b.tile('Review');await b.settle(500);await require('../drive/review').openAdd(b);await b.page.locator('input[placeholder="Chess.com username"]').fill('r91');await b.settle(150);await b.tapText(/^Fetch$/,{wait:2500});}catch(e){ok=false;}
      let t=null;for(let w=0;w<20&&!t;w++){t=await b.page.evaluate(()=>{const m=(document.body.innerText||'').match(/(Couldn.t reach Chess\.com|Chess\.com has no account|Chess\.com answered)[^\n]*/);return m?m[0]:null;});if(!t)await b.settle(250);}
      said[k]=ok?t:null;await b.close();}
    if(L.say(Object.values(said).every(x=>!!x),'TC-R91 PRECONDITION each of the four fetch outcomes put a Chess.com sentence on the Review screen',said)){
@@ -1560,7 +1564,7 @@ async function blockA10(){
      if(/\/games\/archives$/.test(u))return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({archives:['2026/07','2026/08','2026/09','2026/10'].map(m=>'https://api.chess.com/pub/player/r95/games/'+m)})});
      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(mk(+u.slice(-2),3))});});
    await b.open();let ok=true;
-   try{await b.tile('Review');await b.settle(500);await b.page.locator('input[placeholder="Chess.com username"]').fill('r95');await b.settle(150);await b.tapText(/^Fetch$/,{wait:50});}catch(e){ok=false;}
+   try{await b.tile('Review');await b.settle(500);await require('../drive/review').openAdd(b);await b.page.locator('input[placeholder="Chess.com username"]').fill('r95');await b.settle(150);await b.tapText(/^Fetch$/,{wait:50});}catch(e){ok=false;}
    const seen=[];let rowsAt=-1;
    for(let w=0;w<60&&ok;w++){const r=await b.page.evaluate(()=>{const m=(document.body.innerText||'').match(/(Reading Chess\.com|Asking Chess\.com)[^\n]*/);return {line:m?m[0]:null,rows:document.querySelectorAll('[data-ct="game-row"],[data-ct="games-row"]').length,fetchBtn:[...document.querySelectorAll('button')].some(x=>(x.innerText||'').trim()==='Fetch')};});
      if(r.line&&seen[seen.length-1]!==r.line)seen.push(r.line);if(r.fetchBtn&&w>3){rowsAt=w;break;}await b.page.waitForTimeout(150);}

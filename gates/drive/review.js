@@ -59,7 +59,7 @@ const OPERA_PLIES=33, CORNER_PLIES=7;
 const DAY=86400000;
 // two stored accounts; shape from chess.jsx acctStore/mergeGames: map acctId -> [{src,acct,pgn,white,black,wr,tc,date}]
 const SEED={
-  ct_accts:['cc:jsmiller1112','li:kunalchess'],
+  ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112','li:kunalchess'],
   ct_acctgames:{
     'cc:jsmiller1112':[
       {src:'cc',acct:'jsmiller1112',pgn:PGN_OPERA,white:'Jsmiller1112',black:'DukeKarlCountIsouard99',wr:'win',tc:'blitz',date:Date.now()-1*DAY},
@@ -73,7 +73,10 @@ const SEED={
 const vis=(b,sel)=>b.page.locator(sel).last().isVisible().catch(()=>false);
 const onSummary=(b)=>vis(b,'[data-ct="rev-summary"]');
 async function inMoves(b){return (await vis(b,'[data-ct="strip-row"]'))&&!(await onSummary(b));}
-async function onList(b){return (await vis(b,'textarea'))&&!(await onSummary(b))&&!(await vis(b,'[data-ct="strip-row"]'));}
+// RV41 (#557, batch 18): with games stored, the PGN box is folded into the Add games row, so the list is the box OR that row
+async function onList(b){return ((await vis(b,'textarea'))||(await vis(b,'[data-ct="add-games-toggle"]')))&&!(await onSummary(b))&&!(await vis(b,'[data-ct="strip-row"]'));}
+// RV41: open the Add games row when it is folded (with games stored it starts folded), so the PGN box, the import row and the account chips are on screen
+async function openAdd(b){if(await vis(b,'textarea'))return false;const t=b.page.locator('[data-ct="add-games-toggle"]');if(await t.count()===0)return false;if((await t.first().getAttribute('aria-expanded'))==='true')return false;await t.first().click();await b.settle(400);return true;}
 // the Review list from anywhere (summary -> Back to games; move screen -> back arrow, then Back to games)
 async function toList(b){
   if(await onList(b))return;
@@ -117,6 +120,7 @@ async function importPgn(b,pgn,timeout){
   if(_shareOn&&b.bundleMd5){sk=await _shareKey(b,pgn);const v=_shareGet(sk);
     before=await b.page.evaluate(()=>{try{return Object.keys(JSON.parse(localStorage.getItem('ct_evalcache')||'{}')||{});}catch(e){return [];}});
     if(v&&!before.includes(v.key)){seeded=await b.page.evaluate((v)=>{try{const all=JSON.parse(localStorage.getItem('ct_evalcache')||'{}')||{};all[v.key]=Object.assign({},v.entry,{at:Date.now()});localStorage.setItem('ct_evalcache',JSON.stringify(all));return true;}catch(e){return false;}},v);}}
+  await openAdd(b);
   await b.page.locator('textarea').fill(pgn);await b.settle(150);
   await b.tapText(/^⚡ Analyze [Gg]ame$/);
   await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:timeout||180000});
@@ -219,5 +223,5 @@ const states={
   'fab-corner-mid':async(b)=>{await exitAnalysis(b);await movesAt(b,6,'corner');},
   'stored-review':async(b)=>{await seed(b,SEED);await b.open();b._ctReview=null;await b.tile('Review');await b.settle(700);await b.page.locator('[data-ct="game-row"]').first().click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(900);b._ctReview='stored';}
 };
-module.exports={REOPEN_AFTER_SUMMARY,keepGradeOpen,gradeSheet,operaBlack,shareAnalysis,navTap,engineSet,states,PGN_OPERA,PGN_CORNER,SEED,OPERA_PLIES,CORNER_PLIES,goPly,importPgn,toList,inMoves,onSummary,onList,ensureReview,startReview,closeSheet,exitAnalysis,seed,engineSet,
+module.exports={REOPEN_AFTER_SUMMARY,keepGradeOpen,gradeSheet,operaBlack,shareAnalysis,navTap,engineSet,states,PGN_OPERA,PGN_CORNER,SEED,OPERA_PLIES,CORNER_PLIES,goPly,importPgn,openAdd,toList,inMoves,onSummary,onList,ensureReview,startReview,closeSheet,exitAnalysis,seed,engineSet,
   notes:'Home tile Review -> the list (textarea + "⚡ Analyze Game"). The summary is a fixed overlay (rev-summary) with a pinned footer (rev-summary-foot: "‹ Back to games" / "Start review ›"). The move screen: top player bar holds rev-back and rev-more, the round rev-fab sits on the board, rev-compact holds the move line, the reason (rev-why/rev-why-txt), the control row (rev-row1: ⏮ ▶ ⏭ ★) and the strip (strip-row: 26px arrows + [data-mstrip] move spans). Plies are reached by clicking the strip spans (goPly). Stored games render as "Review ›" rows from ct_accts/ct_acctgames (SEED). The eval cache (ct_evalcache) makes a repeat import instant; a first analysis of the Opera Game takes ~20-60 s with ct_pool=3. b._ctReview remembers which PGN is loaded.'};

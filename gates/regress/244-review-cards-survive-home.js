@@ -43,7 +43,7 @@ L.run(async()=>{
   const now=Date.now();
   const list=GAMES.slice(0,NG).map((g,i)=>({src:'cc',acct:'kunal2023',pgn:g,white:tag(g,'White'),black:tag(g,'Black'),wr:'win',tc:'blitz',date:now-(i+1)*3600000}));
   const links=GAMES.slice(0,NG).map(g=>tag(g,'Link'));
-  const b=await L.launch({geo:'kunal761',name:'g244',store:{ct_pool:'3',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':list}}});await b.open();
+  const b=await L.launch({geo:'kunal761',name:'g244',store:{ct_pool:'3',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':list}}});await b.open();
   await b.tile('Review');await b.settle(800);
   const got=[];
   for(let gi=0;gi<NG;gi++){

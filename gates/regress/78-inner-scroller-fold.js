@@ -132,7 +132,10 @@ L.run(async()=>{
     // #550 answer a12 (item 95): REV_PIN IS RETIRED. The paste row now sits above Import (Option A, docs/mockup-q12-paste-2026-11-11), so with
     // stored games "⚡ Analyze Game" is on screen on arrival at every column (measured on trial a6ef99c17548: its row top 123..128 at every
     // geometry, the tab bar at 512..900) and TC-INV-08i asserts that, as 08g and 08h do. REV_PIN above is kept as the record of what it was.
-    {key:'review-stored',label:'Review list (stored games)',re:/^⚡ Analyze [Gg]ame$/,name:'"⚡ Analyze Game"',go:b=>R.states['list-stored'](b),pinned:false}];
+    // RV41 (#557, jobs/the-review-list-folds-its-setup-into-one-add-games-row-2026-12-20): with stored games the PGN box, Analyze, the import row,
+    // the accounts and the note fold into one Add games row, so the primary action on arrival is that row (it opens them); Analyze is checked
+    // inside it by gate 389. With no stored games the row starts open, so review-empty still carries Analyze.
+    {key:'review-stored',label:'Review list (stored games)',re:/^Add games(\s|$)/,name:'"Add games"',go:b=>R.states['list-stored'](b),pinned:false}];
   for(const g of ['kunal761',...L.TA7]){
     const geo=L.GEOS[g];const n=geo.w+'x'+geo.h+(geo.safe?'+'+geo.safe:'');
     const b=await L.launch(L.geoOpts({geo:g,name:'prim-'+n}));await b.open();

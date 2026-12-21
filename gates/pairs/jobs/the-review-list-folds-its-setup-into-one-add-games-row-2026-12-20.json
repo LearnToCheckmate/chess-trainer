@@ -1,0 +1,22 @@
+{
+ "job": "the-review-list-folds-its-setup-into-one-add-games-row-2026-12-20",
+ "about": "RV41 (#557, batch 18 B6; carries RV24): the Review list folds fetching, pasting a PGN, his accounts and the note on how far back his games go into one Add games row that opens when tapped (his pick 3 of 19 Dec), so four game cards start on the first screen. Gate 389, every block, with his shape of store (three Chess.com accounts, one not his, 50 games, one walk bound so the note shows): the list is up; folded on arrival none of the folded controls is painted and the row is one 46px row naming Add games and his 3 accounts with a 44x44 fetch icon; the order progress, practice cards, Add games, the Your games line, the cards; four cards start above the tab bar (375x761, 1280x800), the first whole and the second starting (320x568); tapped, every folded control is painted and on screen; tapped again it folds and the first card is back where it was; the row's fetch icon with no username opens the row; with no games stored the row starts open. Situations: his phone 375x761 in Classic and Medieval, 320x568, a laptop window 1280x800. NOT covered: sideways, other skins than Classic and Medieval, a real fetch from the row's icon (the network is stubbed nowhere here: only the no-username arm is driven), the latch that keeps the row open when a fetch brings a new player's first games (gate 107 drives that path), real safe-area padding, and his look on his phone.",
+ "gate": "gates/regress/389-review-list-add-games-row.js",
+ "checks": ["TC-R557ag[1-8] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^375x761 classic "},
+  {"name": "kunal761-medieval", "match": "^375x761 medieval "},
+  {"name": "small", "match": "^320x568 "},
+  {"name": "laptop", "match": "^1280x800 "}
+ ],
+ "breaks": [
+  {"name": "nothing-folds-with-accounts", "patch": "breaks/389-nothing-folds-with-accounts.diff",
+   "why": "the row's body shows whenever an account is listed, so with his 3 accounts the setup is all on the page again and 1.5 games show: the screen of his #556 recording", "mustFailIn": ["kunal761", "kunal761-medieval", "small", "laptop"]},
+  {"name": "the-row-does-not-open", "patch": "breaks/389-the-row-does-not-open.diff",
+   "why": "tapping Add games does nothing, so the folded controls (the PGN box, the accounts, the note) cannot be reached with games stored", "mustFailIn": ["kunal761", "kunal761-medieval", "small", "laptop"]},
+  {"name": "note-left-out-of-the-fold", "patch": "breaks/389-note-left-out-of-the-fold.diff",
+   "why": "the note on how far back his games go is dropped instead of folded: the opened row is missing one of the four things his picture folds into it", "mustFailIn": ["kunal761", "kunal761-medieval", "small", "laptop"]}
+ ],
+ "timeoutSec": 2400
+}

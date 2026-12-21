@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index b35f7761..6c34b064 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7378,7 +7378,7 @@ function AppMain(){
+      account whose question is still unanswered feeds neither pool (see acctNotMine) until he says Yes. */
+   useEffect(()=>{if(ACCT_UNREAD)return;let done=null;try{done=localStorage.getItem('ct_acctask_swept');}catch(e){}if(done)return;
+     const own=[acctId('cc',chessUser),acctId('li',lichessUser)];let asked={};try{asked=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};}catch(e){}
+-    const held=(ccAccts||[]).filter(id=>typeof id==='string'&&!asked[id]&&acctMineRef.current[id]===undefined&&own.indexOf(id)<0);
++    const held=(ccAccts||[]).filter(id=>typeof id==='string'&&!asked[id]&&acctMineRef.current[id]===undefined);
+     try{localStorage.setItem('ct_acctask_swept','1');}catch(e){}
+     if(held.length)setAcctAskQ(q=>[...q,...held.filter(id=>q.indexOf(id)<0)]);
+   },[]);

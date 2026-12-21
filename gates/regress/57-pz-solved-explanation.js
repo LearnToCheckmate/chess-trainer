@@ -358,7 +358,7 @@ L.run(async()=>{
     if(ord&&ord.T&&ord.T[0]){const T0=ord.T[0];
       for(const [label,geo] of [['375x730',{w:375,h:730,safe:''}],['320x568',{w:320,h:568,safe:''}]]){
         const b=await L.launch({geo:L.geoKey(geo),name:'pz57-r84-'+geo.w+'x'+geo.h});await b.open();
-        const at=async()=>absIdx(await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');return t?(t.innerText||'').replace(/\s+/g,' '):'';}),ord);
+        const at=async()=>absIdx(await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]'),c=document.querySelector('[data-ct="pz-count-row"]');/* RE-KEYED batch 18 LY24 (his A2): 700 tall and over the count is the count row under the buttons */return t?((t.innerText||'')+' '+(c?(c.innerText||''):'')).replace(/\s+/g,' '):'';}),ord);
         let ok=true;try{await Z.states['train'](b);await b.settle(500);}catch(e){ok=false;}
         const i0=await at();
         if(!L.say(ok&&i0===T0.start+1,'TC-R84 '+label+' PRECONDITION a fresh store starts training on the first tier\'s first puzzle ('+i0+' of '+ord.N+', tier 1 spans '+(T0.start+1)+'..'+T0.end+')',{i0,start:T0.start+1,end:T0.end})){await b.close();continue;}
@@ -380,7 +380,7 @@ L.run(async()=>{
         const b=await L.launch({geo:L.geoKey(geo),name:'pz57-r58-'+geo.w+'x'+geo.h});await b.open();
         let ok=true;
         try{await Z.seedSolved(b,seed);await Z.startTraining(b);for(let k=startAt;k<at;k++)await Z.tapAria(b,'Next puzzle',120);await b.settle(500);}catch(e){ok=false;}
-        const top=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');return t?(t.innerText||'').replace(/\s+/g,' '):'';});
+        const top=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]'),c=document.querySelector('[data-ct="pz-count-row"]');/* RE-KEYED batch 18 LY24 (his A2): 700 tall and over the count is the count row under the buttons */return t?((t.innerText||'')+' '+(c?(c.innerText||''):'')).replace(/\s+/g,' '):'';});
         L.say(ok&&absIdx(top,ord)===at+1&&/Smothered mate|mate in 2/i.test(top),'TC-R58 '+label+' PRECONDITION the screen is on c7: header '+(at+1)+'/'+ord.N+', mate in 2',{top:top.slice(0,140)});
         await b.move('d5','g8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('h6','f7',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1500);
         // TC-R82 (US-R77), #547 item (115): the rank-up card EXPLAINS, so it must still be up after 10s with no interaction (it

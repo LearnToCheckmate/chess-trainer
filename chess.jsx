@@ -6404,7 +6404,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
   return(<div data-ct={land?'tactics-land':undefined} style={{width:'100%',fontFamily:"'Segoe UI',system-ui,sans-serif",...((_bar&&!land)?{paddingLeft:4,paddingRight:4,boxSizing:'border-box'}:null),..._lg}}>{mPickEl}
     {_bar?(<div data-ct="tactics-bar" style={{display:'flex',alignItems:'stretch',gap:6,marginBottom:land?6:10,position:'sticky',top:0,zIndex:5,..._lr}}>
       <button data-ct="tactics-back" onClick={onBack} aria-label="Back" style={{flexShrink:0,width:44,minHeight:44,borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.9)',cursor:'pointer',padding:0,display:'flex',alignItems:'center',justifyContent:'center'}}><ChevIcon size={20} dir="left"/></button>
-      {tabBtn('motifs','Tactics')}{tabBtn('strategy','Strategy')}
+      <div data-ct="top-title" style={TOP_TITLE}>{tab==='motifs'?'Tactics':'Strategy'}</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/>{/* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2, 'Sideways follows the same'): the bar is the one header - Back, the title, the menu; the Tactics / Strategy switch moves to the card's first line, as upright it is in the card's header */}
       {onMenu&&<button data-ct="tactics-menu" onClick={onMenu} aria-label="Menu and settings" style={{flexShrink:0,width:44,minHeight:44,borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.9)',cursor:'pointer',padding:0,fontSize:18}}>☰</button>}
     </div>):(<>
     <div style={{textAlign:'center',marginBottom:12}}>
@@ -6413,9 +6413,9 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
     </div>
     <div style={{display:'flex',gap:6,marginBottom:12}}>{tabBtn('motifs','Tactics')}{tabBtn('strategy','Strategy')}</div></>)}
     {tab==='motifs'&&(<div style={land?{display:'contents'}:undefined}>
-      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:land?6:8,..._lr}}>
-        <span style={{fontSize:'clamp(15px,3.5vw,17px)',fontWeight:800,color:'#fff'}}>{cur.motif}</span>
-        {mCount({fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px'},cur.level+' · '+((mi%TACTICS.length)+1)+'/'+TACTICS.length)}
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:6,marginBottom:land?6:8,..._lr}}>
+        {_bar?(<div data-ct="tactics-switch" style={{display:'flex',gap:6,flex:'1 1 auto',minWidth:0}}>{tabBtn('motifs','Tactics')}{tabBtn('strategy','Strategy')}</div>):(<span style={{fontSize:'clamp(15px,3.5vw,17px)',fontWeight:800,color:'#fff'}}>{cur.motif}</span>)}
+        {mCount({fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px',flexShrink:0,whiteSpace:'nowrap'},(_bar?cur.motif+' \u00b7 ':'')+cur.level+' · '+((mi%TACTICS.length)+1)+'/'+TACTICS.length)}{/* batch 18 LY24 (his A2 'the motif moves into the count box'): with the switch on this line the motif's name joins the count */}
       </div>
       <div style={{..._lr,background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:11,padding:'11px 13px',fontSize:'clamp(14.5px,3.1vw,16px)',color:'rgba(255,255,255,.9)',lineHeight:1.5,marginBottom:11}}><div ref={ideaRef} data-ct="tactics-idea" onScroll={ideaCheck} style={{height:'3em',overflowY:'auto',WebkitMaskImage:ideaMore?'linear-gradient(#000 60%,transparent)':undefined,maskImage:ideaMore?'linear-gradient(#000 60%,transparent)':undefined}}>{cur.idea}</div></div>
       <div ref={bRef} data-ct="tactics-board" style={{maxWidth:cap,margin:'0 auto',...((_bar&&!land)?{width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginRight:0}:null),..._lb,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
@@ -6441,14 +6441,14 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
     </div>)}
     {tab==='strategy'&&(<div style={land?{display:'contents'}:undefined}>
       <div ref={rowRef} style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:land?6:8,minHeight:rowH||undefined,..._lr}}>
-        <span style={{fontSize:'clamp(14px,3.2vw,17px)',fontWeight:800,color:'#fff'}}>{cstr.title}</span>
-        <span style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px'}}>{(si%STRAT.length)+1}/{STRAT.length}</span>
+        {_bar?(<div data-ct="tactics-switch" style={{display:'flex',gap:6,flex:'1 1 auto',minWidth:0}}>{tabBtn('motifs','Tactics')}{tabBtn('strategy','Strategy')}</div>):(<span style={{fontSize:'clamp(14px,3.2vw,17px)',fontWeight:800,color:'#fff'}}>{cstr.title}</span>)}
+        <span style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px',flexShrink:0,whiteSpace:'nowrap'}}>{(si%STRAT.length)+1}/{STRAT.length}</span>
       </div>
       <div ref={bRef} data-ct="tactics-board" style={{maxWidth:cap,margin:_bar?'0 auto 10px':'0 auto 11px',...((_bar&&!land)?{width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginRight:0}:null),..._lb,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
         {Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>scell(r,c)))}
       </div>
       <div ref={belowRef} data-ct={_bar?'tactics-below':undefined} style={land?{gridColumn:2,gridRow:'3 / -1',alignSelf:'stretch',display:'flex',flexDirection:'column',minHeight:0}:(_bar?{height:belowH||undefined,display:'flex',flexDirection:'column',minHeight:0}:undefined)}>
-      <div style={{background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:11,padding:'9px 12px',fontSize:'clamp(14px,2.7vw,14px)',color:'var(--ac2)',fontWeight:700,textAlign:'center',marginBottom:9,flexShrink:0}}>👀 {cstr.look}</div>
+      <div style={{background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:11,padding:'9px 12px',fontSize:'clamp(14px,2.7vw,14px)',color:'var(--ac2)',fontWeight:700,textAlign:'center',marginBottom:9,flexShrink:0}}>{_bar&&<div data-ct="tactics-strat-title" style={{color:'#fff',fontWeight:800,marginBottom:3}}>{cstr.title}</div>/* batch 18 LY24: the idea's title, which the switch's line no longer has room for, heads its own box */}👀 {cstr.look}</div>
       <div data-ct={_bar?'tactics-strat-text':undefined} ref={stratRef} onScroll={stratCheck} style={{WebkitMaskImage:_bar&&stratMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:_bar&&stratMore?'linear-gradient(#000 70%,transparent)':undefined,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:11,padding:'11px 13px',fontSize:'clamp(13.5px,2.8vw,14.5px)',color:'rgba(255,255,255,.88)',lineHeight:1.5,marginBottom:11,...(_bar?{flex:'1 1 auto',minHeight:0,overflowY:'auto'}:null)}}>{cstr.text}</div>
       <div style={{display:'flex',gap:8,...(_bar?{marginTop:'auto',flexShrink:0}:null)}}>
         <button onClick={()=>setSi(i=>(i-1+STRAT.length)%STRAT.length)} style={{flex:1,padding:'10px',borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.85)',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)',cursor:'pointer'}}>‹ Prev</button>
@@ -7326,6 +7326,7 @@ function AppMain(){
 
   // Analyze / Review
   const [pasteHelp,setPasteHelp]=useState(false);   // #550 a12: the paste row's '?' how-to
+  const [addOpen,setAddOpen]=useState(null);   // RV41 (batch 18, jobs/the-review-list-folds-its-setup-into-one-add-games-row-2026-12-20): the Review list's Add games row - null follows the list (open with no games, folded with games); a tap, or typing in it, sets it
   const [pgnText,setPgnText]=useState('');
   const [chessUser,setChessUser]=useState(()=>{try{return localStorage.getItem('ct_ccuser')||'';}catch{return '';}});
   const [lichessUser,setLichessUser]=useState(()=>{try{return localStorage.getItem('ct_liuser')||'';}catch{return '';}});
@@ -7371,6 +7372,18 @@ function AppMain(){
   useEffect(()=>{try{localStorage.setItem('ct_acctmine',JSON.stringify(acctMine));}catch(e){}},[acctMine]);
   const [ccAccts,setCcAccts]=useState(()=>{try{return JSON.parse(localStorage.getItem(ACCT_K)||'[]')||[];}catch(e){return [];}});
   const acctAsk=acctAskQ.find(id=>ccAccts.indexOf(id)>=0)||null;
+  const acctAskQRef=useRef(acctAskQ);acctAskQRef.current=acctAskQ;
+  /* batch 18 RV33 (jobs/follow-a-player-not-reimport-2026-09-23, the checker's gap of 15 Nov): (1) an account ALREADY HELD when this build first runs
+     (peter-patzer since 21 Sep) was never asked and stayed his, so his games kept feeding the mistakes drill. Once per device, the held accounts
+     with no answer (no ct_acctasked, no ct_acctmine entry) and that are not the names in his own import boxes are put on the ask queue. (2) An
+     account whose question is still unanswered feeds neither pool (see acctNotMine) until he says Yes. */
+  useEffect(()=>{if(ACCT_UNREAD)return;let done=null;try{done=localStorage.getItem('ct_acctask_swept');}catch(e){}if(done)return;
+    const own=[acctId('cc',chessUser),acctId('li',lichessUser)];let asked={};try{asked=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};}catch(e){}
+    const held=(ccAccts||[]).filter(id=>typeof id==='string'&&!asked[id]&&acctMineRef.current[id]===undefined&&own.indexOf(id)<0);
+    try{localStorage.setItem('ct_acctask_swept','1');}catch(e){}
+    if(held.length)setAcctAskQ(q=>[...q,...held.filter(id=>q.indexOf(id)<0)]);
+  },[]);
+  const acctNotMine=(id)=>!!id&&(((acctMineRef.current||{})[id]===false)||(acctAskQRef.current||[]).indexOf(id)>=0);
   /* #554 B2, AUD-R11 (Kunal's q26 pick B, 11:09 and 11:13pm ET 1 Dec 2026): an account is removed only from the Accounts sheet, behind
      the Review list's gear, and only after it asks. The chips lost their 20pt x, which sat 6pt from the mine toggle, so one slip
      deleted an account and its games. acctSheet opens the sheet; acctRmAsk is the account whose removal is being asked. */
@@ -10216,7 +10229,7 @@ function AppMain(){
     // Capture the user's Mistakes/Blunders (to practice) and Brilliant moves (to replay)
     try{
       const uc2=meta&&meta.userColor;
-      const _notMine=!!(meta&&meta.acctId&&(acctMineRef.current||{})[meta.acctId]===false);   // #547 item (79): an account he marked not his feeds neither pool
+      const _notMine=acctNotMine(meta&&meta.acctId);   // #547 item (79): an account he marked not his feeds neither pool
       if(uc2&&!_notMine){
         const caps=[],bril=[];
         const lastOf=(j)=>{if(j<=0||!res.plies[j-1])return null;const lm=res.plies[j-1].move;return {fr:lm.fr,fc:lm.fc,tr:lm.tr,tc:lm.tc};};
@@ -10453,6 +10466,13 @@ function AppMain(){
     a.sort((x,y)=>(y.date||0)-(x.date||0));
     setCcGames(a.length?a:null);
   };
+  // RV41 (#557): does the device hold any game the list can show (the stored accounts, or a fetch held in memory)? Read from the store, not from
+  // ccGames, which is null both before the store is read and when it is empty.
+  const hasStoredGames=()=>{const M=acctGamesRef.current||{};return Object.keys(M).some(k=>(M[k]||[]).length>0)||!!(ccRawRef.current&&ccRawRef.current.length)||!!(liRawRef.current&&liRawRef.current.length);};
+  // RV41: THE ADD GAMES ROW LATCHES OPEN for a player with no games once the store has been read, so the first games a fetch (his own, or the
+  // quiet refresh of an account already listed) brings in never fold the row away under his finger. A returning player's games are in the store
+  // by then, so his row stays folded and does not flash open on the way.
+  useEffect(()=>{if(addOpen===null&&mode==='analyze'&&acctLoadedRef.current&&!hasStoredGames())setAddOpen(true);});
   // #549 item (31) THE STORE IS READ ONCE, BEFORE ANY WRITE. acctReady() swaps the first-paint localStorage map
   // for what IndexedDB holds (or what the migration just put there), and every writer awaits it first - so a fetch
   // that lands before the read cannot merge into a stale map and write it over the real store.
@@ -10990,7 +11010,7 @@ function AppMain(){
       for(const f of ['bril','great','inacc','mist','blun','obril'])if(d[f])nt[f]=Math.max(0,(nt[f]||0)+d[f]);
       for(const f of ['best','grt'])if(d[f]&&nt[f]!=null)nt[f]=Math.max(0,nt[f]+d[f]);   // #550 a9: only a tally that already carries the split
       recordGameStats(G.key,nt);
-      const _notMine=!!(G.acct&&(acctMineRef.current||{})[G.acct]===false);   // #547 item (79): an account he marked not his feeds no pool
+      const _notMine=acctNotMine(G.acct);   // #547 item (79): an account he marked not his feeds no pool
       if(_notMine)continue;
       for(const c of G.changes){if(!c.mine)continue;
         if(c.from==='Brilliant')dropB.add(c.fen+'|'+c.uci);
@@ -13574,7 +13594,7 @@ function AppMain(){
    r:()=>{setMenuOpen(false);setHomeScreen(false);setOpenIdx(null);setPlaySetup(false);setMode('analyze');setReview(null);setTimeout(()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;},300);},
    steps:[
     {at:8000,id:'LST-2',l:'A game card: three rows and its depth button (Quick, Deep, Deeper, Deepest)',fn:()=>_dom('[data-ct="game-depth"]')},
-    {at:15000,id:'LST-3',l:'Fetch and Analyze game: white words on the deeper blue',fn:()=>setDepthMenu(null)},
+    {at:15000,id:'LST-3',l:'Add games opened. Fetch and Analyze game: white words on the deeper blue',fn:()=>{setDepthMenu(null);setAddOpen(true);/* RV41 (#557): Fetch and Analyze are folded into Add games with games stored */}},
     {at:28000,id:'LST-5',l:'Won picked: only your wins, and the count says how many of all',fn:()=>{if(!document.querySelector('[data-ct="gf-res-win"]'))_dom('[data-ct="gf-toggle"]');/* QA44: LST-4 (which opened the filter) is flushed, so this step opens it */setTimeout(()=>_dom('[data-ct="gf-res-win"]'),400);setTimeout(()=>_scrollTo('[data-ct="glist-filters"]',135),500);}},
     {at:43000,id:'LST-7',l:'Your newest game: each player\'s flag beside the name',fn:()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;setTimeout(()=>_dom('[data-ct="game-row"]'),600);
       /* QA38: the flags are in the REVIEW's player bars, which show only once the review is done and its moves are open: wait for the summary (up to 12 s) and press Start review, as PLY-4 does, so the bars are on screen */
@@ -14707,8 +14727,8 @@ function AppMain(){
           with no title="Home" button at all; on #435 they are [HOME,menu,-,+,Moves,Back,Forward,Hint,Flip,More].
           Gate 16 E11/F11 assert this button is present; nothing asserts Review or Rematch here, and landscape
           does not offer them at game over anyway (:6226 gives them slots only when !wide). */}
-      {!pzLow&&wide&&(homeScreen||(mode==='play'&&!playSetup&&opponent)||lessonFocus)&&(<button onClick={()=>setHomeScreen(true)} title="Home" aria-label="Home" style={{...TOP_BTN,position:'fixed',top:'calc(env(safe-area-inset-top,0px) + 6px)',right:'calc(env(safe-area-inset-right,0px) + '+(_grpPad+TOP_EDGE+TOP_SZ+6)+'px)',zIndex:60,fontSize:16}}>🏠</button>)}
-      {!pzLow&&wide&&!tacRail/* #550 jobs/tactics-sideways-paints-a-second-page-level-menu-button-2026-11-13: sideways Tactics & strategy draws its own menu in its bar (TacticsTrainer onMenu), so this one was a second button - beside the group at 1920x1080, under the rail's Home tab on laptops (gate 149 TC-R225k) */&&!(inReview&&reviewView==='summary'&&review&&review.summary&&!analyzing)/* RV45 (batch 18, B1; jobs/the-sideways-summary-shows-two-menu-buttons-while-a-review-runs-2026-12-20): the review summary is a full-screen layer with its own menu (rev-summary-menu), so this page-level one - still mounted at z60 underneath it - is a second 'Menu and settings' button in the sideways page; it is not drawn while the summary is up */&&(<button onClick={()=>setMenuOpen(true)} title="Menu and settings" aria-label="Menu and settings" style={{...TOP_BTN,position:'fixed',top:'calc(env(safe-area-inset-top,0px) + 6px)',right:'calc(env(safe-area-inset-right,0px) + '+(_grpPad+TOP_EDGE+(pageRail?TAB_RAIL_W:0))+'px)',zIndex:60,fontSize:17}}>☰</button>)}
+      {false/* batch 18 LY24, q3 answered (his yes, and his sideways pick G): this page-level house beside the menu is gone - on Home it led nowhere, a lesson goes back by its own chevron, and a sideways game has Home at the LEFT of its own top row (side-top, beside the bar) */&&(<button onClick={()=>setHomeScreen(true)} title="Home" aria-label="Home" style={{...TOP_BTN,position:'fixed',top:'calc(env(safe-area-inset-top,0px) + 6px)',right:'calc(env(safe-area-inset-right,0px) + '+(_grpPad+TOP_EDGE+TOP_SZ+6)+'px)',zIndex:60,fontSize:16}}>🏠</button>)}
+      {!pzLow&&wide&&!tacRail&&!(landPlay||landOn)/* batch 18 LY24: a sideways game's menu is in its own top row (side-top) */ /* #550 jobs/tactics-sideways-paints-a-second-page-level-menu-button-2026-11-13: sideways Tactics & strategy draws its own menu in its bar (TacticsTrainer onMenu), so this one was a second button - beside the group at 1920x1080, under the rail's Home tab on laptops (gate 149 TC-R225k) */&&!(inReview&&reviewView==='summary'&&review&&review.summary&&!analyzing)/* RV45 (batch 18, B1; jobs/the-sideways-summary-shows-two-menu-buttons-while-a-review-runs-2026-12-20): the review summary is a full-screen layer with its own menu (rev-summary-menu), so this page-level one - still mounted at z60 underneath it - is a second 'Menu and settings' button in the sideways page; it is not drawn while the summary is up */&&(<button onClick={()=>setMenuOpen(true)} title="Menu and settings" aria-label="Menu and settings" style={{...TOP_BTN,position:'fixed',top:'calc(env(safe-area-inset-top,0px) + 6px)',right:'calc(env(safe-area-inset-right,0px) + '+(_grpPad+TOP_EDGE+(pageRail?TAB_RAIL_W:0))+'px)',zIndex:60,fontSize:17}}>☰</button>)}
       {!netOn&&(<div data-ct="offline-edge" role="status" aria-label="You are offline. Lessons, puzzles and saved games still work." style={{position:'fixed',top:'env(safe-area-inset-top,0px)',left:0,right:0,height:2,zIndex:9995,pointerEvents:'none',background:'#f0b429'}}/>)}{!netOn&&offNote&&offAt&&!offAt.none&&(<div data-ct="offline-banner" aria-hidden="true" style={{position:'fixed',top:offAt.top,left:offAt.left,width:offAt.w,zIndex:9999,pointerEvents:'none',boxSizing:'border-box',padding:OFF_PAD,borderRadius:10,background:'rgba(52,40,16,.97)',border:'1px solid rgba(240,180,41,.6)',color:'#ffe7a8',fontSize:13,fontWeight:700,lineHeight:'18px',textAlign:'center',boxShadow:'0 4px 14px rgba(0,0,0,.5)',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{offAt.short?OFF_SHORT:OFF_WORDS}</div>)}{/* #550 errors check ERR-08 (US-R154): an overlay, out of the flow - it moves nothing on the page and takes no tap. jobs/notices-cut-their-own-key-words-on-kunals-phone-2026-11-13: it was ONE nowrap pill over the top row, cut to 'You are offline \u00b7 lessons, puzzle...' at kunal761 and painted over the lesson prompt, the Puzzles title and Home's corner buttons, because no screen has a free band at the top. Now the words show WHOLE (they wrap) for 5 s in the app's toast place, like every other notice, and what STAYS is a 2px amber line along the top edge (above every top row: the corner buttons start 2px down), which covers no text and no control */}
       {acctOpen&&(<div onClick={()=>setAcctOpen(false)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16,overflowY:'auto'}}>
         <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:430,background:'#191622',borderRadius:12 /* #550 cg6 FMT-A-09 */,border:'1px solid rgba(255,255,255,.12)',padding:'18px 18px 20px',boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
@@ -15587,24 +15607,6 @@ function AppMain(){
               </div>
               </div>)}
             </div>);})()}
-          {/* #550 answer a12 (item 95), jobs/review-analyze-game-sits-below-the-fold-with-stored-games-at-six-of-seven-geometries-2026-11-07: Option A,
-              docs/mockup-q12-paste-2026-11-11 (the orchestrator's pick after Kunal said no preference). The paste box was a 130px textarea with its
-              Analyze button UNDER the games list, so with stored games it sat below the fold at six of seven geometries. It is now ONE LINE above
-              Import - the box (still a textarea, so a pasted PGN keeps its line breaks), a '?' that shows the how-to, and Analyze - and the intro is
-              its one heading line. */}
-          <div data-ct="paste-row" style={{display:'flex',gap:6,alignItems:'stretch'}}>
-            <textarea data-ct="paste-box" rows={1} value={pgnText} onChange={e=>setPgnText(e.target.value)} placeholder="Paste a PGN here" aria-label="Paste a PGN here"
-              style={{flex:1,minWidth:0,height:44,minHeight:44,padding:'11px 10px',borderRadius:10,background:'#2a2a40',color:'#fff',border:'1.5px solid rgba(255,255,255,.18)',fontSize:'clamp(14px,3.4vw,16px)',resize:'none',lineHeight:1.3,fontFamily:'monospace',overflow:'hidden',whiteSpace:'nowrap'}}/>
-            <button data-ct="paste-help" onClick={()=>setPasteHelp(h=>!h)} aria-expanded={pasteHelp} aria-label="How to get a PGN" style={{flexShrink:0,width:44,minHeight:44,borderRadius:10,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.2)',color:'#fff',fontWeight:800,fontSize:17,cursor:'pointer',padding:0}}>?</button>
-            <button data-ct="paste-analyze" onClick={importGame} aria-label="Analyze game" title="Analyze game" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),flexShrink:0,position:'relative',width:44,minHeight:44,padding:0,fontSize:18,fontWeight:700,lineHeight:1}}><span><span aria-hidden="true">⚡</span><span style={{fontSize:0}}> Analyze game</span></span></button>{/* batch 13 (Q25 B): the PGN box with its two icons. The name is an
-              INLINE zero-size run inside one span with the glyph (the button is a flex box, so two children would read as two lines), not SR_ONLY's absolute box, so the button's text still reads '⚡ Analyze game' on one line - the words some 30 gates
-              (and gates/drive/review.js importPgn) find it by - while only the ⚡ is painted. */}
-          </div>
-          {pgnErr&&<div style={{fontSize:'clamp(14px,3.1vw,16px)',color:'#ffb86b',lineHeight:1.4}}>{pgnErr}</div>}
-          {pasteHelp&&(<div data-ct="paste-howto" style={{fontSize:'clamp(14.5px,3vw,15.5px)',color:'rgba(255,255,255,.6)',lineHeight:1.6}}>
-            <b style={{color:'rgba(255,255,255,.75)'}}>Getting your game from Chess.com:</b><br/>
-            Open the finished game → tap <b>Share</b> → <b>PGN</b> → copy, then paste it above. The review finds your mistakes, blunders, and the moves you should have played.
-          </div>)}
           {/* batch 13, jobs/review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18 (Q25 B with FB-03, his pick: "the two
               practice cards side by side, without their description lines"): Practice your mistakes and the Brilliant tile share ONE ROW under the
               PGN box, each a 46px card with its icon and its name; one alone takes the row. Their sentences (the count of positions, 'find the
@@ -15679,30 +15681,31 @@ function AppMain(){
           {/* #550 helper B, q45 (a) - the lead's ruling under Kunal's a42 (collapse rows, keep everything): on a short phone (under 700 tall) the card
               is tighter (padding 8, gap 6), 'Imported' and its chips share one line, and the name filter lives behind the Filter button (shown while
               it is open or holds text), so the games box has room for at least one whole game with the next one showing. Every word stays. */}
-          <div style={{background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.25)',borderRadius:12,padding:(!wide&&vp.h<700)?'8px 8px':'12px 12px',display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9}}>
-            {/* batch 13 (Q25 B): the Import box is its import row - site, username and the fetch icon; the '📥 Import from' heading line is cut
-                (the site picker and the username box say what the row is), and Fetch is an icon with its name kept for a screen reader. */}
-            <div style={{display:'flex',gap:7,alignItems:'center'}}>{/* no data-ct here: gates 177/178 name their findings by the nearest hook, and their pins name these fields without one */}
-              <select value={importSrc} onChange={e=>setImportSrc(e.target.value)} aria-label="Choose site" style={{flexShrink:0,height:44,boxSizing:'border-box' /* LY3 (batch 17, B4; formatting audit FMT-B-06): the site picker and the username box were 40 and 38 tall beside the 44 Fetch; one 44 row */,padding:'9px 8px',borderRadius:8,background:'#2a2a40',color:'#fff',border:'1.5px solid rgba(255,255,255,.18)',fontSize:'clamp(15px,3.4vw,17px)',fontWeight:700,maxWidth:'40%'}}>
-                <option value="cc">Chess.com</option>
-                <option value="li">Lichess</option>
-              </select>
-              <input value={importSrc==='cc'?chessUser:lichessUser} onChange={e=>(importSrc==='cc'?setChessUser:setLichessUser)(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')(importSrc==='cc'?fetchChessCom:fetchLichess)();}} placeholder={importSrc==='cc'?'Chess.com username':'Lichess username'} style={{flex:1,minWidth:0,height:44,boxSizing:'border-box' /* LY3: 44, as the picker and Fetch */,padding:'9px 11px',borderRadius:8,background:'#2a2a40',color:'#fff',border:'1.5px solid rgba(255,255,255,.18)',fontSize:'clamp(15px,3.4vw,17px)'}}/>
-              <button data-ct="import-fetch" onClick={()=>(importSrc==='cc'?fetchChessCom:fetchLichess)()} disabled={ccLoading} aria-label="Fetch" title="Fetch games" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),position:'relative',flexShrink:0,width:44,padding:0,opacity:ccLoading?.6:1}}>{ccLoading?'…':(<><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg><span style={SR_ONLY}>Fetch</span></>)}</button>
+          {/* RV41 (batch 18, jobs/the-review-list-folds-its-setup-into-one-add-games-row-2026-12-20, his pick 'Yes, as drawn' on picture 3 of Sat 19 Dec):
+              on his phone the first screen of this list showed 1.5 games because the top 560 points were setup. Fetching, pasting a game, his
+              accounts and the note on how far back the games go FOLD into this one Add games row, which opens when tapped; YOUR PROGRESS and
+              the two practice cards stay above it, so four game cards start above the tab bar at 375x761. It follows the list until he taps it:
+              open while there are no games (there is nothing to fold away, and the first fetch must be findable), folded once games are held;
+              a tap, or typing into one of its boxes, sets it, so it never folds under his finger when a fetch brings the first games in. The
+              row's own fetch icon fetches the username in the site box, as the fetch icon inside does; with no username it opens the row.
+              What must be seen whatever the row's state stays outside the fold: the fetch's progress and errors, a paste error, the
+              'is this your account?' question, the unreadable-store line and the Accounts sheet. RV24 (Q25 B) closes with this job. */}
+          {(()=>{const addOn=addOpen!==null?addOpen:(acctLoadedRef.current&&!hasStoredGames()&&!(ccGames&&ccGames.length>0));const _nA=ccAccts.length;
+            const _addSub='Fetch, paste a PGN'+(_nA>0?(', your '+(_nA===1?'account':(_nA+' accounts'))):'');
+            const _addTail=!!(ccErr||(ccLoading&&ccProg)||pgnErr||(acctAsk&&ccAccts.indexOf(acctAsk)>=0)||(ACCT_UNREAD&&ccAccts.length>0));   /* folded with a line under the row: the box keeps its bottom padding */
+            const _rowFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u){setAddOpen(true);return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};
+            return(
+          <div style={{ /* no data-ct on this box or its body: gates 177/178 name the fields inside by their nearest hook, and their pins name them without one */background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.25)',borderRadius:12,padding:addOn?((!wide&&vp.h<700)?'0 6px 8px 12px':'0 6px 12px 12px'):(_addTail?'0 6px 10px 12px':'0 6px 0 12px'),display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9}}>
+            <div data-ct="add-games" style={{display:'flex',alignItems:'center',gap:6,minHeight:44}}>
+              <button data-ct="add-games-toggle" onClick={()=>setAddOpen(!addOn)} aria-expanded={addOn?'true':'false'} aria-label={'Add games: '+_addSub} style={{flex:'1 1 0',minWidth:0,display:'flex',alignItems:'center',minHeight:44,padding:0,background:'transparent',border:'none',color:'#fff',cursor:'pointer',textAlign:'left',fontFamily:'inherit'}}>
+                <span style={{flex:1,minWidth:0}}>
+                  <span style={{display:'block',fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,lineHeight:1.2}}>Add games</span>
+                  <span data-ct="add-games-sub" style={{display:'block',fontSize:'clamp(12px,2.9vw,13.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,lineHeight:1.3,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{_addSub}</span>
+                </span>
+              </button>
+              <button data-ct="add-games-fetch" onClick={_rowFetch} disabled={ccLoading} aria-label="Fetch games" title="Fetch games" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),position:'relative',flexShrink:0,width:44,height:44,minHeight:44,padding:0,opacity:ccLoading?.6:1}}>{ccLoading?'\u2026':(<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg>)}</button>
+              <span aria-hidden="true" onClick={()=>setAddOpen(!addOn)} style={{flexShrink:0,width:18,textAlign:'center',fontSize:18,color:'var(--ac2)',opacity:.8,lineHeight:1,cursor:'pointer',transform:addOn?'rotate(90deg)':'none'}}>›</span>
             </div>
-            {ccAccts.length>0&&(<div data-ct="acct-chips" style={{display:'flex',gap:(!wide&&vp.h<700)?4:6,flexWrap:'wrap',alignItems:'center',marginTop:(!wide&&vp.h<700)?0:2}}>
-              <span style={{fontSize:(!wide&&vp.h<700)?12:'clamp(13px,2.4vw,13.5px)',color:'rgba(255,255,255,.62)',fontWeight:700}}>Imported</span>
-              {ccAccts.map(id=>{const _s=id.split(':')[0],_u=id.slice(_s.length+1),_n=((acctGamesRef.current||{})[id]||[]).length;return(
-                <span key={id} data-ct="acct-chip" data-acct={id} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 6px 4px 10px',borderRadius:16,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.16)',fontSize:'clamp(13px,2.5vw,14px)',color:'#fff',fontWeight:700}}>
-                  {_u}<span style={{color:'rgba(255,255,255,.62)',fontWeight:600}}>{_n}</span>
-                  {/* #547 item (79): his, or not his - only his feed the mistakes drill and brilliant moves */}
-                  <button data-ct="acct-mine" onClick={()=>setAcctMine(m=>{const n={...m};if(n[id]===false)delete n[id];else n[id]=false;return n;})} aria-label={(acctMine[id]===false?'Mark '+_u+' as your account':'Mark '+_u+' as not your account')} aria-pressed={acctMine[id]!==false} title={acctMine[id]===false?'Not yours: its games stay out of your mistakes drill and brilliant moves. Tap if it is yours.':'Yours: its games feed your mistakes drill and brilliant moves. Tap if it is someone else\u2019s.'} style={{height:20,borderRadius:10,border:'1px solid '+(acctMine[id]===false?'rgba(255,255,255,.18)':'rgba(123,216,143,.5)'),background:acctMine[id]===false?'transparent':'rgba(123,216,143,.14)',color:acctMine[id]===false?'rgba(255,255,255,.5)':'#9be3ab',cursor:'pointer',fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 11.5 */,fontWeight:700,lineHeight:1,padding:'0 7px'}}>{acctMine[id]===false?'not mine':'mine'}</button>
-                </span>);})}
-              {/* #554 B2, AUD-R11: the gear lives in the games list's header line (beside Filter), where it costs no height at any width; it
-                  is drawn here, at the end of the Imported row, only when there is no games list to hold it (an account whose games could
-                  not be read this launch), so an account can always be removed. */}
-              {!(ccGames&&ccGames.length>0)&&acctGearEl(30,{marginLeft:'auto'})}
-            </div>)}
             {acctSheet&&ccAccts.length>0&&(()=>{const _nOf=(id)=>((acctGamesRef.current||{})[id]||[]).length,_gw=(n)=>(ACCT_UNREAD?'games':(n+(n===1?' game':' games')));   /* the store could not be read this launch (#549 A3-R5): no count is stated, since none is known */
               const _uOf=(id)=>id.slice(id.indexOf(':')+1),_site=(id)=>(id.split(':')[0]==='li'?'Lichess':'Chess.com');
               const _ask=acctRmAsk&&ccAccts.indexOf(acctRmAsk)>=0?acctRmAsk:null;
@@ -15737,7 +15740,159 @@ function AppMain(){
             {ACCT_UNREAD&&ccAccts.length>0&&<div data-ct="acct-unread" role="status" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>{'Your saved games couldn\u2019t be read on this device this time, so they aren\u2019t shown. Nothing has been deleted.'}</div>}
             {ccLoading&&ccProg&&<div data-ct="cc-progress" role="status" aria-live="polite" style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>{ccProg}</div>}
             {ccErr&&<div style={{fontSize:'clamp(14px,3.1vw,16px)',color:'#ffb86b',lineHeight:1.5}}>{ccErr}</div>}
-          </div>
+            {addOn&&(<div style={{display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9,marginLeft:(!wide&&vp.h<700)?-4:0 /* the box's right padding stays 6 open or folded, so the row's fetch icon and chevron never move when it opens; the fields inside run to that same right edge, so the inner Fetch and Analyze line up under the row's fetch icon */}}>
+              {/* batch 13 (Q25 B): the Import box is its import row - site, username and the fetch icon; the '📥 Import from' heading line is cut
+                  (the site picker and the username box say what the row is), and Fetch is an icon with its name kept for a screen reader. */}
+              <div style={{display:'flex',gap:7,alignItems:'center'}}>{/* no data-ct here: gates 177/178 name their findings by the nearest hook, and their pins name these fields without one */}
+                <select value={importSrc} onChange={e=>{setImportSrc(e.target.value);setAddOpen(true);}} aria-label="Choose site" style={{flexShrink:0,height:44,boxSizing:'border-box' /* LY3 (batch 17, B4; formatting audit FMT-B-06): the site picker and the username box were 40 and 38 tall beside the 44 Fetch; one 44 row */,padding:'9px 8px',borderRadius:8,background:'#2a2a40',color:'#fff',border:'1.5px solid rgba(255,255,255,.18)',fontSize:'clamp(15px,3.4vw,17px)',fontWeight:700,maxWidth:'40%'}}>
+                  <option value="cc">Chess.com</option>
+                  <option value="li">Lichess</option>
+                </select>
+                <input value={importSrc==='cc'?chessUser:lichessUser} onChange={e=>{(importSrc==='cc'?setChessUser:setLichessUser)(e.target.value);setAddOpen(true);}} onKeyDown={e=>{if(e.key==='Enter')(importSrc==='cc'?fetchChessCom:fetchLichess)();}} placeholder={importSrc==='cc'?'Chess.com username':'Lichess username'} style={{flex:1,minWidth:0,height:44,boxSizing:'border-box' /* LY3: 44, as the picker and Fetch */,padding:'9px 11px',borderRadius:8,background:'#2a2a40',color:'#fff',border:'1.5px solid rgba(255,255,255,.18)',fontSize:'clamp(15px,3.4vw,17px)'}}/>
+                <button data-ct="import-fetch" onClick={()=>{setAddOpen(true);(importSrc==='cc'?fetchChessCom:fetchLichess)();}} disabled={ccLoading} aria-label="Fetch" title="Fetch games" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),position:'relative',flexShrink:0,width:44,padding:0,opacity:ccLoading?.6:1}}>{ccLoading?'…':(<><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg><span style={SR_ONLY}>Fetch</span></>)}</button>
+              </div>
+              {ccAccts.length>0&&(<div data-ct="acct-chips" style={{display:'flex',gap:(!wide&&vp.h<700)?4:6,flexWrap:'wrap',alignItems:'center',marginTop:(!wide&&vp.h<700)?0:2}}>
+                <span style={{fontSize:(!wide&&vp.h<700)?12:'clamp(13px,2.4vw,13.5px)',color:'rgba(255,255,255,.62)',fontWeight:700}}>Imported</span>
+                {ccAccts.map(id=>{const _s=id.split(':')[0],_u=id.slice(_s.length+1),_n=((acctGamesRef.current||{})[id]||[]).length;return(
+                  <span key={id} data-ct="acct-chip" data-acct={id} style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 6px 4px 10px',borderRadius:16,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.16)',fontSize:'clamp(13px,2.5vw,14px)',color:'#fff',fontWeight:700}}>
+                    {_u}<span style={{color:'rgba(255,255,255,.62)',fontWeight:600}}>{_n}</span>
+                    {/* #547 item (79): his, or not his - only his feed the mistakes drill and brilliant moves */}
+                    <button data-ct="acct-mine" onClick={()=>setAcctMine(m=>{const n={...m};if(n[id]===false)delete n[id];else n[id]=false;return n;})} aria-label={(acctMine[id]===false?'Mark '+_u+' as your account':'Mark '+_u+' as not your account')} aria-pressed={acctMine[id]!==false} title={acctMine[id]===false?'Not yours: its games stay out of your mistakes drill and brilliant moves. Tap if it is yours.':'Yours: its games feed your mistakes drill and brilliant moves. Tap if it is someone else\u2019s.'} style={{height:20,borderRadius:10,border:'1px solid '+(acctMine[id]===false?'rgba(255,255,255,.18)':'rgba(123,216,143,.5)'),background:acctMine[id]===false?'transparent':'rgba(123,216,143,.14)',color:acctMine[id]===false?'rgba(255,255,255,.5)':'#9be3ab',cursor:'pointer',fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was 11.5 */,fontWeight:700,lineHeight:1,padding:'0 7px'}}>{acctMine[id]===false?'not mine':'mine'}</button>
+                  </span>);})}
+                {/* #554 B2, AUD-R11: the gear lives in the games list's header line (beside Filter), where it costs no height at any width; it
+                    is drawn here, at the end of the Imported row, only when there is no games list to hold it (an account whose games could
+                    not be read this launch), so an account can always be removed. */}
+                {!(ccGames&&ccGames.length>0)&&acctGearEl(30,{marginLeft:'auto'})}
+              </div>)}
+                {/* #431 US-R25: the limit is one the app STATES. The count above is a count, not a
+                    limit. ACCT_GMAX is rendered, never retyped, so the number on screen cannot drift
+                    from the number the store keeps.
+                    #432 AND IT MUST BE THE LIMIT THAT ACTUALLY BOUND. Two limits exist; #431 printed
+                    one of them unconditionally, so a thin-but-long history read a sentence about 200
+                    games while 6 months was what stopped it. `months` wins the union deliberately: it
+                    is the bound with games behind it that the player cannot reach by any interaction,
+                    so it is the one worth a line. When NO account was cut there is no limit to state
+                    and the line does not render - which is also what gives the shortest screens their
+                    24.8px back. WITHDRAWN AS FIRST WRITTEN [R18]: that said "on every history that fits", and
+                    antagonist A disproved it by measuring a 7-month index of 5 games a month - 30 games, all 30
+                    on screen, nothing cut - where the line still renders. `bound` records HOW THE WALK EXITED,
+                    not whether anything was actually cut, so 'months' fires whenever the index is longer than
+                    ACCT_GMONTHS even if the older months are empty. The sentence is still TRUE there (the app
+                    really is showing the last 6 months); what was false was my claim about when it costs nothing.
+                    The accurate statement is: the height comes back on every history whose ARCHIVE INDEX is at
+                    most ACCT_GMONTHS months long. Deriving the bound from what was cut rather than from the exit
+                    is jobs/the-bound-records-how-the-walk-exited-not-whether-anything-was-cut-2026-09-29.
+                    The job's draft wording was "Showing your last 6 months (30 games)."; the count is left OUT
+                    because "N loaded" sits one row above and already carries it. With more than one account that
+                    count is a TOTAL, so "per account (90 games)" would read as 90 each - and two readouts of one
+                    quantity that can disagree is the trap #385 shipped. State the bound here, the count there. */}
+                {(()=>{const _C=acctCapRef.current||{};const _M=acctGamesRef.current||{};
+                  // #432 THE RETURNING USER. An account imported before this build has rows in ACCT_G and no
+                  // entry in ACCT_C, and with no entry there is nothing to filter on - so the first version of
+                  // this block rendered NO limit line at all for every existing player until they re-fetched,
+                  // silently dropping the statement US-R25 requires and that #431 got right. Measured on the
+                  // launch-after-import path (ct_ccuser empty, so no auto-fetch: chess.jsx:3689). The bound is
+                  // INFERRED instead, from the one thing the old store does tell us: a stored account sitting
+                  // at ACCT_GMAX was cut by the games cap. Below it we cannot tell months from exhausted, and
+                  // 'all' is the honest answer there - it says nothing rather than naming a limit we cannot
+                  // know bound.
+                  // A store with no recorded bound was written before #432. It can only have been capped at
+                  // ACCT_GMAX_LEGACY, so THAT is the threshold to infer at - not today's ACCT_GMAX, which no
+                  // such store can reach.
+                  // #433 THE NUMBER STATED MUST BE THE CAP THAT ACTUALLY CUT THAT ACCOUNT, and the first
+                  // version of this fallback got that wrong in the other direction: it correctly inferred
+                  // 'games' from a legacy store at 40 and then printed ACCT_GMAX, so a store cut at 40 read
+                  // "Showing up to 200 games per account." - silence replaced by a different wrong number.
+                  // So the bound carries its own cap out of here rather than being looked up at render.
+                  const _bound1=(id)=>{const v=_C[id];
+                    if(v){const p=String(v).split('+');return {b:p[0],cap:ACCT_GMAX,gap:p.length>1};}
+                    // THE STORE WITH NO RECORDED BOUND IS NOT "PRE-#431", IT IS PRE-#432, AND THAT IS A
+                    // DIFFERENT POPULATION. ct_acctcap arrives in #432 and #432 has never shipped; origin/main
+                    // is #431, which raised the cap to ACCT_GMAX and records nothing - so the deployed app
+                    // writes stores of up to ACCT_GMAX rows with no bound on them, and the installed base is
+                    // NOT capped at 40. Measured by antagonist A: `git show origin/main:app.js | grep -c
+                    // ct_acctcap` is 0 with ACCT_GMAX=200 in the same tree.
+                    // This app has shipped exactly TWO caps, ACCT_GMAX_LEGACY and ACCT_GMAX, so a store with
+                    // no recorded bound is evidence of a cut ONLY when it sits exactly at one of them. The
+                    // first version inferred the cap as the ROW COUNT, which printed 41, 137 and 199 back at
+                    // the player as limits this app has never had - 160 invented caps, and the #431 defect
+                    // (a limit stated that did not bind) with a worse number in it.
+                    const _n=(_M[id]||[]).length;
+                    if(_n>=ACCT_GMAX)return {b:'games',cap:ACCT_GMAX,gap:false};
+                    // #550 item (111) [jobs/forty-rows-is-not-evidence-of-a-cut-on-the-deployed-app-2026-09-30; Kunal, B8-SMALL-DEFAULTS
+                    // (4): the line appears only when that limit actually cut games]. A bound-less store of EXACTLY 40 rows used to read
+                    // as cut by ACCT_GMAX_LEGACY. It is not evidence of a cut: #431 (cap 200, no ct_acctcap) writes 40-row stores of
+                    // accounts that simply have 40 games, so the line stated a limit that did not bind. 40 now reads like 39 and 41.
+                    // What kept #548 from shipping this - one sentence over a legacy and a month-bound account - is gone since #549
+                    // item (31) names each cut account with its own date. acctCanGrow still OFFERS Load older games at 40: offering
+                    // to look is not a claim that anything was cut.
+                    return {b:'all',cap:0,gap:false};};
+                  // #549 item (31) [Amber: flags/amber-549-merged-list-limit-line] THE LINE NAMES WHAT IS HELD, NOT THE LAST
+                  // WALK. Kunal, merge-big on questions/B8B-MERGED-GAMES: "the stated limit names what is held, not the last
+                  // N months". Once a refresh merges instead of replacing, the list holds every game any walk ever brought
+                  // in, so "your 6 most recent months of play" and "up to 200 games" - true of ONE walk - stop being true of
+                  // the list: a merged account holds games older than the window and more than 200 of them. What IS true of
+                  // an account that was cut (an older game exists that is not held) is how far back it reaches, so that is
+                  // the quantity stated: the date of its oldest held game, read off the rows themselves rather than inferred.
+                  // The walk caps ACCT_GMONTHS and ACCT_GMAX are no longer printed, because neither bounds what is held;
+                  // the store's own cap is printed only when an account actually sits at it, which is the only state in which
+                  // it is the limit that bound (#431's rule: never state a limit that did not bind). The bound VALUES are
+                  // unchanged ('games' / 'months' / 'all' + '+gap'), and so is when the line renders: nothing cut, no line.
+                  const _scap=acctStoreCap();
+                  const _b=ccAccts.map(id=>{const x=_bound1(id);const rs=_M[id]||[];
+                    let old=0;rs.forEach(g=>{const d=(g&&g.date)||0;if(d>0&&(!old||d<old))old=d;});
+                    // RV31 (#557, batch 18; jobs/forty-rows-is-not-evidence-of-a-cut-on-the-deployed-app-2026-09-30, the orchestrator's decision of
+                    // 20 Dec 2026: "A bound that did not bind is not stated"). SITTING AT THE STORE CAP IS NOT BY ITSELF A CUT: a store that dropped
+                    // games when a merge ran past the cap records 'games' (acctStore: merged.length>cap), so a store at exactly the cap whose recorded
+                    // bound is 'all' (his whole history fetched, and it is exactly that long) or 'months' (the walk's months filled it, nothing was
+                    // dropped) held no more than it shows. The cap sentence is stated only when the account's bound says the games cap cut it.
+                    const full=rs.length>=_scap&&x.b==='games';
+                    return {...x,id,old,full,n:rs.length};});
+                  const _cut=_b.filter(x=>x.n>0&&(x.b==='games'||x.b==='months'));
+                  const _gap=_b.some(x=>x.gap);
+                  const _drop=(acctDropped||[]).filter(Boolean);
+                  if(!_cut.length&&!_gap&&!_drop.length)return null;
+                  const _sty={fontSize:'clamp(12px,2.1vw,12.5px)',color:'rgba(255,255,255,.60)',marginTop:-1,lineHeight:1.4};
+                  const _u=(id)=>id.slice(id.indexOf(':')+1);
+                  const _d=(t)=>{try{return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});}catch(e){return '';}};
+                  const _dated=_cut.filter(x=>x.old>0).map(x=>({u:_u(x.id),d:_d(x.old)})).filter(x=>x.d);
+                  const _one=_dated.length>0&&_dated.every(x=>x.d===_dated[0].d);
+                  // "for <account>" only when it is needed to make the sentence true: with one account, or when every
+                  // account was cut back to the same day, the bare date is true of all of them (#433's "per account" rule).
+                  const _all=_cut.length===_b.filter(x=>x.n>0).length;
+                  const _join=(xs)=>xs.length<2?xs.join(''):xs.slice(0,-1).join(', ')+' and '+xs[xs.length-1];
+                  const _lim=!_cut.length?''
+                    :!_dated.length?'Older games aren\u2019t loaded.'
+                    :(_one&&(_all||_dated.length===1&&_cut.length===1))?('Games back to '+_dated[0].d+(_all?'':' for '+_dated[0].u)+'; older ones aren\u2019t loaded.')
+                    :('Games back to '+_join(_dated.map(x=>x.d+' for '+x.u))+'; older ones aren\u2019t loaded.');
+                  const _capTxt=_cut.some(x=>x.full)?('This app keeps up to '+_scap.toLocaleString('en-US')+' games per account.'):'';
+                  // #433 a failed month is stated rather than swallowed, and it is a SEPARATE sentence because
+                  // it is a different fact: the one above says what bound the list, this one says the list is
+                  // short of that bound. Both can be true at once and either can be true alone.
+                  const _gtxt2=_gap?'Some months couldn\u2019t be loaded, so some games are missing.':'';
+                  // #549 item (31), the folded-in store-eviction job: an account the device had no room to keep is said.
+                  const _dtxt=_drop.length?('There wasn\u2019t room on this device to keep '+_join(_drop.map(_u))+'\u2019s games.'):'';
+                  return <div data-ct="games-cap" style={_sty}>{[_lim,_capTxt,_gtxt2,_dtxt].filter(Boolean).join(' ')}</div>;})()}
+            {/* #550 answer a12 (item 95), jobs/review-analyze-game-sits-below-the-fold-with-stored-games-at-six-of-seven-geometries-2026-11-07: Option A,
+                docs/mockup-q12-paste-2026-11-11 (the orchestrator's pick after Kunal said no preference). The paste box was a 130px textarea with its
+                Analyze button UNDER the games list, so with stored games it sat below the fold at six of seven geometries. It is now ONE LINE above
+                Import - the box (still a textarea, so a pasted PGN keeps its line breaks), a '?' that shows the how-to, and Analyze - and the intro is
+                its one heading line. */}
+            <div data-ct="paste-row" style={{display:'flex',gap:6,alignItems:'stretch'}}>
+              <textarea data-ct="paste-box" rows={1} value={pgnText} onChange={e=>{setPgnText(e.target.value);setAddOpen(true);}} placeholder="Paste a PGN" aria-label="Paste a PGN here" /* RV41 (#557): "Paste a PGN" - inside the Add games box the box is 18px narrower and "here" was cut at 125% text (gate 177, 375x761 and 390x844); its name for a screen reader keeps "here" */
+                style={{flex:1,minWidth:0,height:44,minHeight:44,padding:'11px 10px',borderRadius:10,background:'#2a2a40',color:'#fff',border:'1.5px solid rgba(255,255,255,.18)',fontSize:'clamp(14px,3.4vw,16px)',resize:'none',lineHeight:1.3,fontFamily:'monospace',overflow:'hidden',whiteSpace:'nowrap'}}/>
+              <button data-ct="paste-help" onClick={()=>setPasteHelp(h=>!h)} aria-expanded={pasteHelp} aria-label="How to get a PGN" style={{flexShrink:0,width:44,minHeight:44,borderRadius:10,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.2)',color:'#fff',fontWeight:800,fontSize:17,cursor:'pointer',padding:0}}>?</button>
+              <button data-ct="paste-analyze" onClick={importGame} aria-label="Analyze game" title="Analyze game" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),flexShrink:0,position:'relative',width:44,minHeight:44,padding:0,fontSize:18,fontWeight:700,lineHeight:1}}><span><span aria-hidden="true">⚡</span><span style={{fontSize:0}}> Analyze game</span></span></button>{/* batch 13 (Q25 B): the PGN box with its two icons. The name is an
+                INLINE zero-size run inside one span with the glyph (the button is a flex box, so two children would read as two lines), not SR_ONLY's absolute box, so the button's text still reads '⚡ Analyze game' on one line - the words some 30 gates
+                (and gates/drive/review.js importPgn) find it by - while only the ⚡ is painted. */}
+            </div>
+            {pasteHelp&&(<div data-ct="paste-howto" style={{fontSize:'clamp(14.5px,3vw,15.5px)',color:'rgba(255,255,255,.6)',lineHeight:1.6}}>
+              <b style={{color:'rgba(255,255,255,.75)'}}>Getting your game from Chess.com:</b><br/>
+              Open the finished game → tap <b>Share</b> → <b>PGN</b> → copy, then paste it above. The review finds your mistakes, blunders, and the moves you should have played.
+            </div>)}
+            </div>)}
+            {pgnErr&&<div style={{fontSize:'clamp(14px,3.1vw,16px)',color:'#ffb86b',lineHeight:1.4}}>{pgnErr}</div>}
+          </div>);})()}
           {/* batch 13, jobs/review-a-chess-com-game-while-it-is-being-played-kept-private-2026-11-16: GAMES IN PROGRESS, developer only
               (liveOn). A game one of his accounts plays in opens live like any other since his 19 Nov answer; with LIVE_OWN_GAMES_WAIT on it says its review opens when the game ends (liveReviewWaits). */}
             {liveOn&&!(ccGames&&ccGames.length>0)&&liveSecEl()}{/* batch 14: with no finished games there is no games box, so the section
@@ -16053,110 +16208,6 @@ function AppMain(){
                 <span data-ct="glist-count" style={{flexShrink:0,fontSize:'clamp(14px,2.9vw,15px)',color:'rgba(255,255,255,.60)',fontWeight:600}}>{_anyF?(_shown.length+' of '+ccGames.length):(ccGames.length+' loaded')}</span>
                 </span>
               </div>
-              {/* #431 US-R25: the limit is one the app STATES. The count above is a count, not a
-                  limit. ACCT_GMAX is rendered, never retyped, so the number on screen cannot drift
-                  from the number the store keeps.
-                  #432 AND IT MUST BE THE LIMIT THAT ACTUALLY BOUND. Two limits exist; #431 printed
-                  one of them unconditionally, so a thin-but-long history read a sentence about 200
-                  games while 6 months was what stopped it. `months` wins the union deliberately: it
-                  is the bound with games behind it that the player cannot reach by any interaction,
-                  so it is the one worth a line. When NO account was cut there is no limit to state
-                  and the line does not render - which is also what gives the shortest screens their
-                  24.8px back. WITHDRAWN AS FIRST WRITTEN [R18]: that said "on every history that fits", and
-                  antagonist A disproved it by measuring a 7-month index of 5 games a month - 30 games, all 30
-                  on screen, nothing cut - where the line still renders. `bound` records HOW THE WALK EXITED,
-                  not whether anything was actually cut, so 'months' fires whenever the index is longer than
-                  ACCT_GMONTHS even if the older months are empty. The sentence is still TRUE there (the app
-                  really is showing the last 6 months); what was false was my claim about when it costs nothing.
-                  The accurate statement is: the height comes back on every history whose ARCHIVE INDEX is at
-                  most ACCT_GMONTHS months long. Deriving the bound from what was cut rather than from the exit
-                  is jobs/the-bound-records-how-the-walk-exited-not-whether-anything-was-cut-2026-09-29.
-                  The job's draft wording was "Showing your last 6 months (30 games)."; the count is left OUT
-                  because "N loaded" sits one row above and already carries it. With more than one account that
-                  count is a TOTAL, so "per account (90 games)" would read as 90 each - and two readouts of one
-                  quantity that can disagree is the trap #385 shipped. State the bound here, the count there. */}
-              {(()=>{const _C=acctCapRef.current||{};const _M=acctGamesRef.current||{};
-                // #432 THE RETURNING USER. An account imported before this build has rows in ACCT_G and no
-                // entry in ACCT_C, and with no entry there is nothing to filter on - so the first version of
-                // this block rendered NO limit line at all for every existing player until they re-fetched,
-                // silently dropping the statement US-R25 requires and that #431 got right. Measured on the
-                // launch-after-import path (ct_ccuser empty, so no auto-fetch: chess.jsx:3689). The bound is
-                // INFERRED instead, from the one thing the old store does tell us: a stored account sitting
-                // at ACCT_GMAX was cut by the games cap. Below it we cannot tell months from exhausted, and
-                // 'all' is the honest answer there - it says nothing rather than naming a limit we cannot
-                // know bound.
-                // A store with no recorded bound was written before #432. It can only have been capped at
-                // ACCT_GMAX_LEGACY, so THAT is the threshold to infer at - not today's ACCT_GMAX, which no
-                // such store can reach.
-                // #433 THE NUMBER STATED MUST BE THE CAP THAT ACTUALLY CUT THAT ACCOUNT, and the first
-                // version of this fallback got that wrong in the other direction: it correctly inferred
-                // 'games' from a legacy store at 40 and then printed ACCT_GMAX, so a store cut at 40 read
-                // "Showing up to 200 games per account." - silence replaced by a different wrong number.
-                // So the bound carries its own cap out of here rather than being looked up at render.
-                const _bound1=(id)=>{const v=_C[id];
-                  if(v){const p=String(v).split('+');return {b:p[0],cap:ACCT_GMAX,gap:p.length>1};}
-                  // THE STORE WITH NO RECORDED BOUND IS NOT "PRE-#431", IT IS PRE-#432, AND THAT IS A
-                  // DIFFERENT POPULATION. ct_acctcap arrives in #432 and #432 has never shipped; origin/main
-                  // is #431, which raised the cap to ACCT_GMAX and records nothing - so the deployed app
-                  // writes stores of up to ACCT_GMAX rows with no bound on them, and the installed base is
-                  // NOT capped at 40. Measured by antagonist A: `git show origin/main:app.js | grep -c
-                  // ct_acctcap` is 0 with ACCT_GMAX=200 in the same tree.
-                  // This app has shipped exactly TWO caps, ACCT_GMAX_LEGACY and ACCT_GMAX, so a store with
-                  // no recorded bound is evidence of a cut ONLY when it sits exactly at one of them. The
-                  // first version inferred the cap as the ROW COUNT, which printed 41, 137 and 199 back at
-                  // the player as limits this app has never had - 160 invented caps, and the #431 defect
-                  // (a limit stated that did not bind) with a worse number in it.
-                  const _n=(_M[id]||[]).length;
-                  if(_n>=ACCT_GMAX)return {b:'games',cap:ACCT_GMAX,gap:false};
-                  // #550 item (111) [jobs/forty-rows-is-not-evidence-of-a-cut-on-the-deployed-app-2026-09-30; Kunal, B8-SMALL-DEFAULTS
-                  // (4): the line appears only when that limit actually cut games]. A bound-less store of EXACTLY 40 rows used to read
-                  // as cut by ACCT_GMAX_LEGACY. It is not evidence of a cut: #431 (cap 200, no ct_acctcap) writes 40-row stores of
-                  // accounts that simply have 40 games, so the line stated a limit that did not bind. 40 now reads like 39 and 41.
-                  // What kept #548 from shipping this - one sentence over a legacy and a month-bound account - is gone since #549
-                  // item (31) names each cut account with its own date. acctCanGrow still OFFERS Load older games at 40: offering
-                  // to look is not a claim that anything was cut.
-                  return {b:'all',cap:0,gap:false};};
-                // #549 item (31) [Amber: flags/amber-549-merged-list-limit-line] THE LINE NAMES WHAT IS HELD, NOT THE LAST
-                // WALK. Kunal, merge-big on questions/B8B-MERGED-GAMES: "the stated limit names what is held, not the last
-                // N months". Once a refresh merges instead of replacing, the list holds every game any walk ever brought
-                // in, so "your 6 most recent months of play" and "up to 200 games" - true of ONE walk - stop being true of
-                // the list: a merged account holds games older than the window and more than 200 of them. What IS true of
-                // an account that was cut (an older game exists that is not held) is how far back it reaches, so that is
-                // the quantity stated: the date of its oldest held game, read off the rows themselves rather than inferred.
-                // The walk caps ACCT_GMONTHS and ACCT_GMAX are no longer printed, because neither bounds what is held;
-                // the store's own cap is printed only when an account actually sits at it, which is the only state in which
-                // it is the limit that bound (#431's rule: never state a limit that did not bind). The bound VALUES are
-                // unchanged ('games' / 'months' / 'all' + '+gap'), and so is when the line renders: nothing cut, no line.
-                const _scap=acctStoreCap();
-                const _b=ccAccts.map(id=>{const x=_bound1(id);const rs=_M[id]||[];
-                  let old=0;rs.forEach(g=>{const d=(g&&g.date)||0;if(d>0&&(!old||d<old))old=d;});
-                  const full=rs.length>=_scap;
-                  return {...x,b:full?'games':x.b,id,old,full,n:rs.length};});
-                const _cut=_b.filter(x=>x.n>0&&(x.b==='games'||x.b==='months'));
-                const _gap=_b.some(x=>x.gap);
-                const _drop=(acctDropped||[]).filter(Boolean);
-                if(!_cut.length&&!_gap&&!_drop.length)return null;
-                const _sty={fontSize:'clamp(12px,2.1vw,12.5px)',color:'rgba(255,255,255,.60)',marginTop:-1,lineHeight:1.4};
-                const _u=(id)=>id.slice(id.indexOf(':')+1);
-                const _d=(t)=>{try{return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});}catch(e){return '';}};
-                const _dated=_cut.filter(x=>x.old>0).map(x=>({u:_u(x.id),d:_d(x.old)})).filter(x=>x.d);
-                const _one=_dated.length>0&&_dated.every(x=>x.d===_dated[0].d);
-                // "for <account>" only when it is needed to make the sentence true: with one account, or when every
-                // account was cut back to the same day, the bare date is true of all of them (#433's "per account" rule).
-                const _all=_cut.length===_b.filter(x=>x.n>0).length;
-                const _join=(xs)=>xs.length<2?xs.join(''):xs.slice(0,-1).join(', ')+' and '+xs[xs.length-1];
-                const _lim=!_cut.length?''
-                  :!_dated.length?'Older games aren\u2019t loaded.'
-                  :(_one&&(_all||_dated.length===1&&_cut.length===1))?('Games back to '+_dated[0].d+(_all?'':' for '+_dated[0].u)+'; older ones aren\u2019t loaded.')
-                  :('Games back to '+_join(_dated.map(x=>x.d+' for '+x.u))+'; older ones aren\u2019t loaded.');
-                const _capTxt=_cut.some(x=>x.full)?('This app keeps up to '+_scap.toLocaleString('en-US')+' games per account.'):'';
-                // #433 a failed month is stated rather than swallowed, and it is a SEPARATE sentence because
-                // it is a different fact: the one above says what bound the list, this one says the list is
-                // short of that bound. Both can be true at once and either can be true alone.
-                const _gtxt2=_gap?'Some months couldn\u2019t be loaded, so some games are missing.':'';
-                // #549 item (31), the folded-in store-eviction job: an account the device had no room to keep is said.
-                const _dtxt=_drop.length?('There wasn\u2019t room on this device to keep '+_join(_drop.map(_u))+'\u2019s games.'):'';
-                return <div data-ct="games-cap" style={_sty}>{[_lim,_capTxt,_gtxt2,_dtxt].filter(Boolean).join(' ')}</div>;})()}
               {/* #476 `||_anyF` IS LOAD-BEARING, NOT DEFENSIVE. The row renders above six games, but gFil
                   is component state that nothing resets when the list SHRINKS - remove an account with the
                   Imported row's x and rmAcct calls mergeGames() without touching the filter. So at 7+ games
@@ -17240,7 +17291,8 @@ function AppMain(){
           {/* #549 item (16) veto fix (antagonist A1-R1): the chip does NOT shrink - flex 0 0 auto - so its n/need fraction can never be cut;
               the counter beside it keeps minWidth 0 and its ellipsis, and is the child that yields when the row is tight (after a solve,
               on a 4-digit rating). nowrap on both, so the row height does not change. Gate 39 TC-PZ-CHIP asserts not-cut at every geometry. */}
-          <span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,whiteSpace:'nowrap',flex:'0 0 auto',overflow:'hidden',textOverflow:'ellipsis'}}>{pzTrainTier!=null?(PZ_TIERS[pzTrainTier].icon+' '+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play · ✓ '+pzTotalSolved(pzSolvedMap))}</span><TopMenu ct="pz-menu" onClick={()=>setMenuOpen(true)}/></>)}</>)}
+          {wide?(<><div data-ct="top-title" style={TOP_TITLE}>Puzzles</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>)/* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2, 'Sideways follows the same'): sideways the top row is Back, 'Puzzles', the menu; the tier moves to the line under it (pz-head-room), beside the rating */
+          :(<span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,whiteSpace:'nowrap',flex:'0 0 auto',overflow:'hidden',textOverflow:'ellipsis'}}>{pzTrainTier!=null?(PZ_TIERS[pzTrainTier].icon+' '+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play · ✓ '+pzTotalSolved(pzSolvedMap))}</span>)}<TopMenu ct="pz-menu" onClick={()=>setMenuOpen(true)}/></>)}</>)}
         </div>
         {/* #549 item (46), jobs/pz-one-message-slot-overwrites-the-hint-2026-09-28, amber flags/amber-549-pz-hint-rail: #547 kept the
             hint in the phone header but the LANDSCAPE rail still held it only in puzMsg, so a wrong move replaced it there (and at
@@ -17255,8 +17307,8 @@ function AppMain(){
         {vp.h<400&&pzMoreCut&&!puzSolved&&((puzMsg&&/^💡/.test(puzMsg))||pzHintMsg)&&(<button data-ct="pz-hint-more" aria-expanded={pzMoreOpen} aria-label={pzMoreOpen?'Hide the whole hint':'Show the whole hint'} onClick={()=>setPzMoreOpen(o=>!o)} style={{position:'absolute',right:0,top:-4,width:52,height:44,padding:'0 0 3px 0',margin:0,border:'none',background:'transparent',display:'flex',alignItems:'flex-end',justifyContent:'flex-end',cursor:'pointer',WebkitTapHighlightColor:'transparent'}}><span style={{display:'inline-block',minWidth:40,height:19,lineHeight:'17px',padding:'0 7px',borderRadius:10,border:'1px solid rgba(207,224,255,.6)',background:'#1c2a44',color:'#cfe0ff',fontSize:12,fontWeight:700,textAlign:'center',boxSizing:'border-box'}}>{pzMoreOpen?'less':'more'}</span></button>)}
         {vp.h<400&&pzMoreCut&&pzMoreOpen&&!puzSolved&&((puzMsg&&/^💡/.test(puzMsg))||pzHintMsg)&&(<div data-ct="pz-hint-full" role="dialog" aria-label="The whole hint" onClick={()=>setPzMoreOpen(false)} style={{position:'absolute',left:0,right:0,top:'calc(100% + 4px)',zIndex:40,background:'#16233b',border:'1px solid rgba(207,224,255,.5)',borderRadius:10,padding:'8px 10px',color:'#cfe0ff',fontSize:13,fontWeight:700,lineHeight:1.25,boxShadow:'0 6px 18px rgba(0,0,0,.6)',boxSizing:'border-box'}}>{sanTx((puzMsg&&/^💡/.test(puzMsg))?puzMsg:pzHintMsg)}</div>)}
         {!(!puzSolved&&((puzMsg&&/^💡/.test(puzMsg))||pzHintMsg))&&(<div style={{width:'100%',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
-          <span style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',fontWeight:600,letterSpacing:.5}}>PUZZLE {puzIdx+1} / {PZ.length}</span>
-          <span style={{fontSize:'clamp(13px,2.2vw,13px)',color:'var(--ac2)',fontWeight:700}}>{pzStreak>=2?('🔥 '+pzStreak+' in a row · '):''}{pzSolvedMap[p.id]?'✓ solved':('rating '+p.rating)}</span>
+          <span data-ct="pz-head-tier" style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',fontWeight:600,whiteSpace:'nowrap',minWidth:0,overflow:'hidden',textOverflow:'ellipsis'}}>{pzTrainTier!=null?(PZ_TIERS[pzTrainTier].icon+' '+PZ_TIERS[pzTrainTier].name+' '+Math.min(pzSolvedInTier(pzSolvedMap,pzTrainTier),PZ_TIERS[pzTrainTier].need)+'/'+PZ_TIERS[pzTrainTier].need):('Free play \u00b7 \u2713 '+pzTotalSolved(pzSolvedMap))}</span>{/* batch 18 LY24 (his A2): sideways the tier (it was the top row's chip) heads this line; 'PUZZLE N / M' is the count row's 'Puzzle N of M' under the buttons, or the number after the rating where that row has no count */}
+          <span style={{fontSize:'clamp(13px,2.2vw,13px)',color:'var(--ac2)',fontWeight:700,whiteSpace:'nowrap',flexShrink:0}}>{pzStreak>=2?('🔥 '+pzStreak+' in a row · '):''}{pzSolvedMap[p.id]?'✓ solved':('rating '+p.rating)}{!(pzRail&&vp.h<500&&sideW>=294)?(' \u00b7 #'+(puzIdx+1)):''}</span>
         </div>)}
         </div>)}
         {/* #428, Kunal on the Desk (bench-puzzles-solved-explanation, "yes"): once the puzzle is SOLVED the goal
@@ -17413,6 +17465,7 @@ function AppMain(){
               opens a chooser of the card numbers; choosing one shows that card, and Prev and Next work on from there. Both drills. */
           const _ctrEl=((_drill&&_dn>1)?(<button data-ct="drill-counter" onClick={()=>setDrillPick(true)} aria-label={'Card '+_di+' of '+_dn+': choose a card'} style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',background:'none',border:'none',padding:0,margin:0,cursor:'pointer',fontFamily:'inherit',textAlign:'left',minWidth:0,minHeight:TOP_SZ,display:'inline-flex',alignItems:'center' /* #550 FMT-A-11: the counter is a 44pt tap target (was 39) */}}>{(drillKindRef.current==='brilliant'?((p&&(puzSolved||puzReveal||!!drillAfter))?'✨':(p&&p.fol?('✨ '+p.fol)/* batch 13 q4: the followed player's name */:p&&p.who?'✨ Famous games'/* batch 13: a famous-games card is not his move; short, so the counter beside it stays whole at 320 */:'✨ Your brilliant moves')):((p&&(puzSolved||puzReveal||!!drillAfter))?'🔎':'🔎 Mistakes drill'))+((p&&(puzSolved||puzReveal||!!drillAfter))?' ':' · ')}<span style={{textDecoration:'underline dotted',textUnderlineOffset:3}}>{_di+' of '+_dn}</span> ▾</button>)
           :(<span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{_drill?((drillKindRef.current==='brilliant'?((p&&(puzSolved||puzReveal||!!drillAfter))?'✨':(p&&p.fol?('✨ '+p.fol)/* batch 13 q4: the followed player's name */:p&&p.who?'✨ Famous games'/* batch 13: a famous-games card is not his move; short, so the counter beside it stays whole at 320 */:'✨ Your brilliant moves')):((p&&(puzSolved||puzReveal||!!drillAfter))?'🔎':'🔎 Mistakes drill'))+(_dn>1?(((p&&(puzSolved||puzReveal||!!drillAfter))?' ':' · ')+_di+' of '+_dn):'')):('🌐 Lichess · ✓ '+pzOSolved+' solved')}</span>));
+          if(wide&&_drill){_drNavEl=(<>{_barEl}{_ctrEl}</>);return(<><div data-ct="top-title" style={TOP_TITLE}>{drillKindRef.current==='brilliant'?'Brilliant moves':'Mistakes drill'}</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/></>);}   /* batch 18 LY24 (his A2, 'Sideways follows the same'): sideways the top row is Back, the drill's name, the menu; the counter (and the advantage bar once it shows) go to the row under the buttons, drawn by the bottom panel (drill-count-row) */
           if(wide||!_drill)return(<>{_barEl}{_ctrEl}</>);
           /* batch 16 #555 B3, jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b), his q17
              ('since we're putting the arrows of previous and next puzzle on the top why not keep it consistent here too and all other places')
@@ -17575,7 +17628,7 @@ function AppMain(){
             {wide&&(<RowBtn ct="drill-prev" label="Previous card" dis={!_hp} onClick={()=>{if(_hp)prevMistake();}}><NavTri dir="left"/></RowBtn>)}
             {wide&&(<RowBtn ct="drill-next" label="Next card" onClick={nextOnline}><NavTri dir="right"/></RowBtn>)}
           </div>);})()}
-          {(!wide&&!pzShort&&_drNavEl)&&(<div data-ct="drill-count-row" style={{display:'flex',alignItems:'stretch',justifyContent:'center',gap:6,width:'100%',height:TOP_SZ,flexShrink:0}}>{_drNavEl}</div>)/* batch 18 LY24 (his A2): upright with the room, the drill's Previous card, 'Card N of M' over the drill's name (or the advantage bar once it shows) and Next card are this row under the buttons, built in the top row's code (_drNavEl), so the top row is Back, the drill's name, the menu */}</>):(<>
+          {(_drNavEl&&(wide||!pzShort))&&(<div data-ct="drill-count-row" style={{display:'flex',alignItems:wide?'center':'stretch',justifyContent:'center',gap:6,width:'100%',minHeight:TOP_SZ,...(wide?null:{height:TOP_SZ}),flexShrink:0}}>{_drNavEl}</div>)/* batch 18 LY24 (his A2): upright with the room, the drill's Previous card, 'Card N of M' over the drill's name (or the advantage bar once it shows) and Next card are this row under the buttons, built in the top row's code (_drNavEl), so the top row is Back, the drill's name, the menu */}</>):(<>
         <div style={{position:'relative'}}>
         {(<div aria-hidden={(p&&puzSolved)||undefined} aria-disabled={!p||undefined} style={{display:'flex',gap:7,flexWrap:'wrap',justifyContent:'center',visibility:(p&&puzSolved)?'hidden':'visible',pointerEvents:(!p||puzSolved)?'none':'auto',...(!p?{opacity:.42}:null)}}>
           <button onClick={()=>setPuzMsg('💡 '+pzText(p).hint)} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>💡 Hint</button>
@@ -18010,7 +18063,7 @@ function AppMain(){
           const _hbS=_hb&&!landBars&&(vp.h<640||revFit.bars32);   /* #555 B3 [jobs/landscape-review-controls-cross-the-bottom-inset-and-two-buttons-are-30-tall-2026-11-23]: NOT sideways. There the bar sits in the right-hand rail beside a board sized by the height, and is already 44.4 tall (its landBars minHeight), so Back and More are drawn the full 44 in it at no cost to the board; the bar drops its 4px vertical padding so it stays 44.4. */   /* #550 helper app A, FMT-B-03 follow-up: under 640 tall this bar is 32 (its minHeight, the flex squeeze), so the 44x44 corners were drawn from y-4 at 320x568 and 375x568, and the eval bar under the bar painted over their last 5px. Here they draw 30 tall inside the bar and keep a 44 TAP area: an invisible ::after (ct-hitdn) from 2px above to 12px below (over the eval bar, which takes no taps), raised over it. The bar and the board do not move. Gate 144 TC-R220f. */
           const _hbSty={...TOP_BTN,background:_pillBg,border:'1px solid '+_pillBd,color:_fg,fontWeight:800,...(_hbS?{height:30,minHeight:30,position:'relative',zIndex:1}:null)};
           const _hbX=_hbS?'ct-hitdn':undefined;   /* a ::after, not a child: a child box would enter the glyph's Range (gate 26 reads ⋯ by its contents) */   /* #550 FMT-B-03 (Kunal's pick 12 Nov): the standard 44x44 corner button, radius 12 (was 34x30 radius 9); the bar's padding gives 1px top and bottom so the bar stays 52 and the board does not move */
-          return(<div data-ct={'pbar-'+(isTop?'top':'bottom')} style={{width:landBars?'auto':boardPx,marginLeft:landBars?0:evalW,...(landBars?{flexShrink:0}:null),...((landBars&&isTop)?{marginRight:landRev?(TOP_EDGE+TOP_SZ+6):(TOP_EDGE+2*TOP_SZ+6+6)}:null) /* #550 a38: the sideways top bar sits beside the corner buttons (Review: the menu; a game: Home and the menu). #550 desktop check: the slot is the buttons' own width plus a 6px gap (58 and 108) - 52 and 100 left the bar touching the menu and 2px under Home */,display:'flex',alignItems:'center',gap:8,padding:_hb?((landBars&&isTop)?'0 9px':'4px 9px'):'5px 9px',...((inReview||mode==='play')?(wide?{flex:'0 0 auto',minHeight:landBars?44:52}:{flex:_playTop?'0 0 0px' /* #555 B2: at their floor; the spare is the moves box's and the foot's */:'1 1 0',minHeight:((vp.h<640||(mode==='play'&&playFit.thin))?32:((inReview&&revFit.bars32)?38:46)) /* batch 13: playFit.thin - an upright game against the computer on a short phone */,maxHeight:(inReview?52:(vp.h>900?86:74))}):null),background:_barBg,boxShadow:_myTurn?(_lightBar?'inset 0 0 0 3px rgba(var(--acr),1), inset 0 0 0 5px rgba(0,0,0,.22)':'inset 0 0 0 3px rgba(var(--acr),.95)'):(_lightBar?'inset 0 0 0 1px rgba(0,0,0,.10)':'inset 0 0 0 1px rgba(255,255,255,.05)'),borderRadius:landBars?12:(isTop?'12px 12px 0 0':'0 0 12px 12px'),boxSizing:'border-box',[isTop?'marginBottom':'marginTop']:2}}>{_hb&&<button data-ct="rev-back" onClick={()=>{if(review&&review.fromDrill){leaveDrillAnalysis();return;}setReviewView('summary');}} aria-label="Back" title="Back to the summary" className={_hbX} style={{..._hbSty,fontSize:25}}><ChevIcon size={ICON_ROW_CHEV} dir="left"/></button>}
+          return(<div data-ct={'pbar-'+(isTop?'top':'bottom')} style={{width:landBars?'auto':boardPx,marginLeft:landBars?0:evalW,...(landBars?{flexShrink:0}:null),...((landRev&&isTop)?{marginRight:(TOP_EDGE+TOP_SZ+6)}:null) /* batch 18 LY24: a sideways game's bar no longer sits beside Home and the menu (they are its own top row, side-top) */ /* #550 a38: the sideways top bar sits beside the corner buttons (Review: the menu; a game: Home and the menu). #550 desktop check: the slot is the buttons' own width plus a 6px gap (58 and 108) - 52 and 100 left the bar touching the menu and 2px under Home */,display:'flex',alignItems:'center',gap:8,padding:_hb?((landBars&&isTop)?'0 9px':'4px 9px'):'5px 9px',...((inReview||mode==='play')?(wide?{flex:'0 0 auto',minHeight:landBars?44:52}:{flex:_playTop?'0 0 0px' /* #555 B2: at their floor; the spare is the moves box's and the foot's */:'1 1 0',minHeight:((vp.h<640||(mode==='play'&&playFit.thin))?32:((inReview&&revFit.bars32)?38:46)) /* batch 13: playFit.thin - an upright game against the computer on a short phone */,maxHeight:(inReview?52:(vp.h>900?86:74))}):null),background:_barBg,boxShadow:_myTurn?(_lightBar?'inset 0 0 0 3px rgba(var(--acr),1), inset 0 0 0 5px rgba(0,0,0,.22)':'inset 0 0 0 3px rgba(var(--acr),.95)'):(_lightBar?'inset 0 0 0 1px rgba(0,0,0,.10)':'inset 0 0 0 1px rgba(255,255,255,.05)'),borderRadius:landBars?12:(isTop?'12px 12px 0 0':'0 0 12px 12px'),boxSizing:'border-box',[isTop?'marginBottom':'marginTop']:2}}>{_hb&&<button data-ct="rev-back" onClick={()=>{if(review&&review.fromDrill){leaveDrillAnalysis();return;}setReviewView('summary');}} aria-label="Back" title="Back to the summary" className={_hbX} style={{..._hbSty,fontSize:25}}><ChevIcon size={ICON_ROW_CHEV} dir="left"/></button>}
             {/* #548 item (92): Home moved OUT of the player bar into data-ct="board-chrome", the top row of its own. */}
             {isTop&&_evalOn&&!inReview&&!(mode==='play'?_gameOver:isOver)&&<span style={{fontFamily:'monospace',fontSize:'clamp(14px,2.6vw,14px)',fontWeight:800,padding:'3px 8px',borderRadius:8,flexShrink:0,background:_pillBg,border:'1px solid '+_pillBd,color:_fg}}>{evalTxt}</span>}
             {!(landBars&&vp.w<720)&&!_hb&&av}{/* #550 FMT-B-03: where back and ⋯ sit in this bar (a short phone's Review) they are 44 wide now, so the decorative avatar gives up its 46 and the player's name keeps its room */}{/* #550 antagonist B F2/F8: under 720 wide a sideways bar is about 250, and the decorative avatar's 46 is what the captured pieces need (667 Review: 6 pieces cut by 83) */}
@@ -18063,7 +18116,7 @@ function AppMain(){
                 {marks.map((m,i)=>(<line key={i} x1={m.x} y1="1" x2={m.x} y2={gh-1} stroke={m.c} strokeWidth="1.5"/>))}
                 {cur>=0&&<line x1={xs(cur)} y1="0" x2={xs(cur)} y2={gh} stroke="var(--ac)" strokeWidth="2"/>}
               </svg>);})()}
-            {_hb&&<button data-ct="rev-more" onClick={()=>setRevMore(true)} aria-label="More" className={_hbX} style={{..._hbSty,fontSize:ICON_ROW_DOTS}}>{'\u22ef'}</button>}
+            {_hb&&<button data-ct="rev-more" onClick={()=>setRevMore(true)} aria-label="More" className={_hbX} style={{..._hbSty,fontSize:ICON_ROW_DOTS}}>{'\u22ef'}</button>}{_hb&&!landBars&&<button data-ct="rev-menu" onClick={()=>setMenuOpen(true)} aria-label="Menu and settings" title="Menu and settings" className={_hbX} style={{..._hbSty,fontSize:18}}>{'\u2630'}</button>}{/* batch 18 LY24, q3 answered (his B): on a short phone, where Back and More sit in the top player's bar, the menu sits beside More too */}
             {/* #381 A-08: Analyze, moved off the board into the right edge of the bottom player bar ("Morphy's
                 box"). Kept ROUND and kept at 40px rather than taking the 34x30 of its siblings: A-11, the
                 under-40px tap targets, is still UNANSWERED - he replied asking about the render, not choosing an
@@ -18088,7 +18141,7 @@ function AppMain(){
           <div data-ct="rev-head" style={{position:'relative',width:vp.w,display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,padding:'0 '+TOP_EDGE+'px 2px',boxSizing:'border-box',flexShrink:0}}>{/* the row stays 46 tall: 44 buttons and 2 under, where it was 2 + 40 + 4 */}
             <button data-ct="rev-back" onClick={()=>{if(review&&review.fromDrill){leaveDrillAnalysis();return;}setReviewView('summary');}} aria-label="Back" title="Back to the summary" style={{..._hs,fontSize:24}}><ChevIcon size={ICON_ROW_CHEV} dir="left"/></button>
             {(!anaMode&&deepRun)?deepTitle({...TOP_TITLE,bottom:2}):<div data-ct="top-title" style={{...TOP_TITLE,bottom:2}}>{anaMode?'Analysis':'Game review'}</div>}{/* #550 FMT-B-01: centred, the one title style */}
-            <button data-ct="rev-more" onClick={()=>setRevMore(true)} aria-label="More" style={{..._hs,fontSize:ICON_ROW_DOTS}}>{'\u22ef'}</button>
+            <div data-ct="rev-head-right" style={{display:'flex',gap:6,flexShrink:0}}><button data-ct="rev-more" onClick={()=>setRevMore(true)} aria-label="More" style={{..._hs,fontSize:ICON_ROW_DOTS}}>{'\u22ef'}</button><TopMenu ct="rev-menu" onClick={()=>setMenuOpen(true)}/></div>{/* batch 18 LY24, question q3 answered (his B): stepping through the moves the row is Back, the title, More and the menu */}
           </div>);})()}
         {/* #555 B2, the one board height (his pick, docs/run-answers build__1796689671409-q18-answer): UPRIGHT REVIEW reads, top to bottom, the top
             row, the eval graph - drawn as tall as the room above the board allows (boardAtSlotRef: the room that puts the board at 226) - the
@@ -18216,7 +18269,7 @@ function AppMain(){
         return railed ? (
           <div style={outerRowStyle}>
             {_board}
-            <div style={{position:'relative',display:'flex',minWidth:0}}><div className="ctside" ref={railRef} onScroll={railCheck} style={sideColStyle}>{landBars&&pBar(topColor,true)}{_blurbs}{_controls}{_revList}{landBars&&pBar(bottomColor,false)}</div>{railMore&&(/* #549 item (25) A3-R2, jobs/landscape-puzzle-prev-next-unnamed-and-under-the-tab-bar-2026-11-03: the chip hangs BELOW the rail's clip, in the strip between the rail and the tab bar (about 22px at 730x375, 844x390, 667x375 and 956x440), not inside it. Sticky inside the scroller it sat ON the last visible row - at 844x390 it covered the Show button, whose centre hit-tested to the chip (antagonist A, round 2). Outside the scroller it covers no rail control at rest and adds no height to the rail, so it still cannot change the answer it reports. The wrapper is display:flex with minWidth:0 so the rail shrinks exactly as it did as a direct flex item. */<button data-ct="rail-more" onClick={()=>{const e=railRef.current;if(e)e.scrollBy({top:Math.round(e.clientHeight*0.8),behavior:'smooth'});}} aria-label="More below - scroll" style={{position:'absolute',top:'100%',marginTop:1,left:'50%',transform:'translateX(-50%)',zIndex:5,padding:'2px 12px',lineHeight:1.2,borderRadius:14,border:'1px solid rgba(255,255,255,.25)',background:'rgba(16,18,24,.94)',color:'#cfe0ff',fontSize:12,fontWeight:800,cursor:'pointer',boxShadow:'0 2px 8px rgba(0,0,0,.45)',whiteSpace:'nowrap'}}>▾ More below</button>)}</div>
+            <div style={{position:'relative',display:'flex',minWidth:0}}><div className="ctside" ref={railRef} onScroll={railCheck} style={sideColStyle}>{(landPlay||landOn)&&(<div data-ct="side-top" style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'space-between',height:TOP_SZ,flexShrink:0}}>{(opponent==='online'&&!cloudUser)?<TopBack ct="online-back" onClick={()=>{setPlaySetup(true);}}/>:<TopHome ct="play-home" onClick={()=>setHomeScreen(true)}/>}<div data-ct="top-title" style={{...TOP_TITLE,left:TOP_SZ+6,right:TOP_SZ+6}}>Play</div><TopMenu ct="play-menu" onClick={()=>setMenuOpen(true)}/></div>)/* batch 18 LY24, q3 answered (his sideways pick G): a sideways game's top row is Home at the left, 'Play', the menu, in its column, as upright */}{landBars&&pBar(topColor,true)}{_blurbs}{_controls}{_revList}{landBars&&pBar(bottomColor,false)}</div>{railMore&&(/* #549 item (25) A3-R2, jobs/landscape-puzzle-prev-next-unnamed-and-under-the-tab-bar-2026-11-03: the chip hangs BELOW the rail's clip, in the strip between the rail and the tab bar (about 22px at 730x375, 844x390, 667x375 and 956x440), not inside it. Sticky inside the scroller it sat ON the last visible row - at 844x390 it covered the Show button, whose centre hit-tested to the chip (antagonist A, round 2). Outside the scroller it covers no rail control at rest and adds no height to the rail, so it still cannot change the answer it reports. The wrapper is display:flex with minWidth:0 so the rail shrinks exactly as it did as a direct flex item. */<button data-ct="rail-more" onClick={()=>{const e=railRef.current;if(e)e.scrollBy({top:Math.round(e.clientHeight*0.8),behavior:'smooth'});}} aria-label="More below - scroll" style={{position:'absolute',top:'100%',marginTop:1,left:'50%',transform:'translateX(-50%)',zIndex:5,padding:'2px 12px',lineHeight:1.2,borderRadius:14,border:'1px solid rgba(255,255,255,.25)',background:'rgba(16,18,24,.94)',color:'#cfe0ff',fontSize:12,fontWeight:800,cursor:'pointer',boxShadow:'0 2px 8px rgba(0,0,0,.45)',whiteSpace:'nowrap'}}>▾ More below</button>)}</div>
           </div>
         ) : (mode==='learn'&&openIdx!==null) ? (
           <div style={{flex:1,alignSelf:'stretch',width:'100%',minHeight:0,display:'flex',flexDirection:'column',alignItems:'center'}}>
@@ -18313,7 +18366,7 @@ function AppMain(){
         </div>
       </div>);})()}
       {lessonFocus&&!lessonShort&&(<div data-ct="lesson-footer" style={{position:'fixed',left:lessonSide?Math.round(_grpPad+boardPx+(_edge?0:3)+12):0 /* #550 BSA-L-03: sideways the footer sits under the right-hand column, so the board takes the full height. #550 DSK-03/10: and the column is in the centred group, so the footer takes the group's edges (_grpPad), not the window's */,right:lessonSide?_grpPad:0,bottom:0,zIndex:471,display:'flex',gap:lessonSide?5:(lessonShort?6:10),alignItems:'center',padding:lessonSide?'8px 6px calc(8px + env(safe-area-inset-bottom,0px))':(lessonShort?'8px 8px calc(8px + env(safe-area-inset-bottom,0px))':'8px 12px calc(8px + env(safe-area-inset-bottom,0px))') /* #550 a42: a short phone's bar carries six buttons in the demo (Now I'll try it joins it), so its gaps close to 6 and its sides to 8 - at 320 it would otherwise run 24 past the edge */,minWidth:0,background:'rgba(13,16,21,.97)',borderTop:'1px solid rgba(255,255,255,.12)'}}>
-        {/* #550 FMT-A-05 (Kunal's pick 12 Nov): the close X is ALWAYS far left of this bar and ⋯ always far right, in demo, practice and finish */}<FootBtn onClick={()=>{setLessonMore(false);setOpenIdx(null);}} label="Close lesson"><IconGlyph g={'\u2715'} em={LF_EM.x}/></FootBtn>
+        {/* #550 FMT-A-05 (Kunal's pick 12 Nov): the close X is ALWAYS far left of this bar and ⋯ always far right, in demo, practice and finish */}<FootBtn onClick={()=>{setLessonMore(false);setOpenIdx(null);}} label="Close lesson"><ChevIcon size={20} dir="left"/></FootBtn>{/* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2 'lessons lose their x'; 'Sideways follows the same'): the way back to the lesson list is the back chevron here too */}
         {learnPhase!=='practice'&&(<><FootBtn onClick={()=>{setDemoPlaying(false);setDemoPly(p=>Math.max(0,p-1));}} label="Back a move"><StepArrow dir="left"/></FootBtn>
         <FootBtn onClick={()=>{if(demoPly>=learnLine.length){setDemoPly(0);setDemoPlaying(true);}else setDemoPlaying(p=>!p);}} label="Play or pause">{/* batch 13 (icons-only rows): 44 wide like the rest of the bar, one size per row. #553 nav symbols (card 70): Play is the circled triangle, the one blue symbol, on the row's plain face; while it plays the blue circled pause; at the end of the line the curled arrow (replay), not blue. Amber: flags/amber-553-nav-symbols */}{demoPlaying?<PauseCircle size={27} ink={19.5}/>:(demoPly>=learnLine.length?<RowIcon name="reset"/>:<PlayCircle size={27} ink={19.5}/>)}</FootBtn>
         <FootBtn onClick={()=>{setDemoPlaying(false);setDemoPly(p=>Math.min(learnLine.length,p+1));}} label="Forward a move"><StepArrow dir="right"/></FootBtn></>)}

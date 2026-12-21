@@ -231,4 +231,6 @@
 315	313	raise	2026-12-20	557	build__1797783639411	batch 18 DR6 and RV45: gates 394 (one menu on the sideways summary) and 395 (the drill name joins the count line)	-	715196c6d284
 316	315	raise	2026-12-20	557	build__1797783639411	batch 18 LY24: gate 378, one header on every upright screen	-	1219d29d8602
 317	316	raise	2026-12-20	557	build__1797783639411	batch 18 RV39: gate 384, the Review sentence bubble	-	7e841df0aa88
-318	317	raise	2026-12-20	557	build__1797783639411	batch 18 LS13: gate 385, the lesson note in the white bubble	-	c6129cbdbfd0
+319	317	raise	2026-12-20	557	build__1797783639411	batch 18 RV41 and RV31: gates 389 (the Add games row) and 390 (a cap that did not bind is not stated)	-	ab855b1941fa
+320	319	raise	2026-12-21	557	build__1797783639411	batch 18 RV33: gate 396, held accounts are asked once and a pending account feeds no pool	-	89128e867cd4
+321	320	raise	2026-12-21	557	build__1797783639411	batch 18 LS13: gate 385, the lesson note in the white bubble	-	ce4e21364d1f

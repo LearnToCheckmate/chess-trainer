@@ -24,7 +24,7 @@ const L=require('../lib');
 const RV=require('../drive/review');
 const mk=(res)=>'[Event "gate 201"]\n[White "Bookwhite201"]\n[Black "Bookblack201"]\n[Result "'+res+'"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 '+res;
 const CASES=[['lost','0-1','loss'],['won','1-0','win'],['drawn','1/2-1/2','agreed']];
-const ACCT=(u,pgn,white,black,wr)=>({ct_accts:['cc:'+u],ct_acctgames:{['cc:'+u]:[{src:'cc',acct:u,pgn,white,black,wr,tc:'blitz',date:Date.now()-86400000}]},ct_pool:'3',ct_bril_reset_v1:'1'});
+const ACCT=(u,pgn,white,black,wr)=>({ct_acctask_swept:'1',ct_accts:['cc:'+u],ct_acctgames:{['cc:'+u]:[{src:'cc',acct:u,pgn,white,black,wr,tc:'blitz',date:Date.now()-86400000}]},ct_pool:'3',ct_bril_reset_v1:'1'});
 const LIST=/key moments|below show|(Step through|See) (it|them) below|blunders? below\./;
 const sumRead=(b)=>b.page.evaluate(()=>{const tx=(e)=>e?(e.innerText||'').replace(/\s+/g,' ').trim():null;
   const bub=[...document.querySelectorAll('[data-ct="rev-summary"] div')].find(d=>d.children.length===2&&(d.firstElementChild.textContent||'').trim()==='\u{1F4AC}');

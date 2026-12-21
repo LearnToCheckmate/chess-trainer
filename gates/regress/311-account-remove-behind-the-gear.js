@@ -35,12 +35,12 @@ const MOVES='1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 1-0';
 const pg=(w,b)=>['[Event "Live Chess"]','[Site "Chess.com"]','[Date "2026.09.01"]','[White "'+w+'"]','[Black "'+b+'"]','[Result "1-0"]','[TimeControl "180"]',''].join('\n')+MOVES+'\n';
 const rows=(a,n,d0)=>Array.from({length:n},(_,i)=>({src:'cc',acct:a,white:a,black:'opp'+i,wr:'win',tc:'blitz',date:d0+i*1000,pgn:pg(a,'opp'+i)}));
 const U1='jsmiller1112',U2='kunal2023',ID1='cc:'+U1,ID2='cc:'+U2,N1=3,N2=5;
-const STORE={ct_pool:'3',ct_ccuser:'',ct_liuser:'',ct_accts:[ID1,ID2],ct_acctgames:{[ID1]:rows(U1,N1,1757000001000),[ID2]:rows(U2,N2,1757100001000)},ct_acctasked:{[ID1]:1,[ID2]:1}};
+const STORE={ct_pool:'3',ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:[ID1,ID2],ct_acctgames:{[ID1]:rows(U1,N1,1757000001000),[ID2]:rows(U2,N2,1757100001000)},ct_acctasked:{[ID1]:1,[ID2]:1}};
 L.run(async()=>{
   for(const geo of GEOS){const T=geo+': ';
     const b=await L.launch({geo,name:'g311-'+geo,store:STORE});await b.open();
     if(geo===GEOS[0])L.note('bundle on the page: '+(await b.stamp()));
-    await b.tile('Review');await b.settle(1500);
+    await b.tile('Review');await b.settle(1500);await require('../drive/review').openAdd(b);   /* RV41 (#557): the account chips are folded into Add games with games stored */
     const RD=()=>b.page.evaluate(()=>{const R=e=>{const q=e.getBoundingClientRect();return {x:q.left,y:q.top,w:q.width,h:q.height};};
       const vis=e=>{const q=e.getBoundingClientRect();return q.width>0&&q.height>0;};
       const dlg=[...document.querySelectorAll('[role="dialog"]')].find(e=>e.getAttribute('aria-label')==='Accounts'&&vis(e))||null;

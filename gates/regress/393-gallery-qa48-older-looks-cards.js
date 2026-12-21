@@ -31,7 +31,7 @@ const GAMES=[{src:'cc',acct:'alpha',white:'alpha',black:'opp1',wr:'win',tc:'blit
  {src:'cc',acct:'alpha',white:'opp2',black:'alpha',wr:'draw',tc:'rapid',date:1757000002000,pgn:pg('opp2','alpha','1/2-1/2')},
  {src:'cc',acct:'alpha',white:'alpha',black:'opp3',wr:'resigned',tc:'bullet',date:1757000001000,pgn:pg('alpha','opp3','0-1')}];
 for(let i=4;i<=8;i++)GAMES.push({src:'cc',acct:'alpha',white:'alpha',black:'opp'+i,wr:i%2?'win':'draw',tc:'blitz',date:1757000000000-i*1000,pgn:pg('alpha','opp'+i,i%2?'1-0':'1/2-1/2')});
-const STORE={ct_pool:'3',ct_galtap:'6000',ct_mybrilliancies:EVG?[EVG]:[],ct_bril_lib:'0',ct_ccuser:'',ct_liuser:'',ct_accts:['cc:alpha'],ct_acctgames:{'cc:alpha':GAMES},ct_bril_reset_v1:'1'};
+const STORE={ct_pool:'3',ct_galtap:'6000',ct_mybrilliancies:EVG?[EVG]:[],ct_bril_lib:'0',ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:alpha'],ct_acctgames:{'cc:alpha':GAMES},ct_bril_reset_v1:'1'};
 const CARDS=[
  {id:'RVQ',n:30,h:138000,steps:['RVQ-1','RVQ-2','RVQ-3','RVQ-4','RVQ-5']},
  {id:'RVA',n:31,h:27000,steps:['RVA-1','RVA-2','RVA-3','RVA-4']},

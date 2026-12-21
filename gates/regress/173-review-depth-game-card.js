@@ -68,7 +68,7 @@ const G=[mk(1,'DukeKarlCountIsouard99','win','blitz',true,R.PGN_OPERA),mk(2,'mag
 const gk=g=>g.src+':'+g.date+':'+g.white+':'+g.black;
 const TALLY={[gk(G[0])]:{bril:1,great:5,best:3,grt:2,inacc:0,mist:4,blun:1,src:'review'},[gk(G[2])]:{bril:0,great:0,best:0,grt:0,inacc:0,mist:0,blun:0,src:'review'},[gk(G[3])]:{bril:0,great:4,inacc:0,mist:1,blun:2,src:'review'}};
 const DEPTH={[gk(G[2])]:3,[gk(G[3])]:1};
-const STORE={ct_ccuser:'',ct_liuser:'',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':G},ct_gamestats:TALLY,ct_gdepth:DEPTH,ct_pool:'3',ct_bril_reset_v1:'1'};
+const STORE={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':G},ct_gamestats:TALLY,ct_gdepth:DEPTH,ct_pool:'3',ct_bril_reset_v1:'1'};
 // records every 'go depth N' the app posts to a Stockfish worker: window.__ctGo is the list of N since the last reset
 function recordGo(){try{const RW=window.Worker;if(!RW||window.__ctGo)return;window.__ctGo=[];
   const W=function(url,o){const w=new RW(url,o);if(!/stockfish/i.test(String(url)))return w;const pm=w.postMessage.bind(w);w.postMessage=function(m){try{const x=/^go depth (\d+)$/.exec(String(m));if(x)window.__ctGo.push(+x[1]);}catch(e){}return pm.apply(null,arguments);};return w;};
@@ -162,6 +162,9 @@ L.run(async()=>{
     const gd=(await store(b)).gd;
     L.say(!!mShut&&!mShut.menu&&mShut.list&&!mShut.summary&&JSON.stringify(gd)===JSON.stringify(DEPTH)&&m0.cards.length>0&&mShut.cards.length===mOpen.cards.length&&mShut.cards.every((c,i)=>near(c.card.t,mOpen.cards[i].card.t)&&near(c.card.h,mOpen.cards[i].card.h)),tag+' TC-R242f a tap outside closes the menu and changes nothing: no review, the stored depths as seeded, every card where it was while the menu was open',{gd,menu:mShut&&mShut.menu});
     // LAYOUT, read after that interaction
+    // RV41 (#557): with games stored the Import box is folded into Add games, so 'Your games is not inside the Import box' is read with the row
+    // opened (the box is there to be outside of), then the row is folded again.
+    if(mShut){try{if(await require('../drive/review').openAdd(b)){const mi=await readCards(b);mShut.importHoldsList=mi.importHoldsList;await b.page.evaluate(()=>{const r=document.getElementById('root');if(r)r.scrollTop=0;});await b.page.locator('[data-ct="add-games-toggle"]').first().click();await b.settle(500);}}catch(e){L.note(tag+' Add games: '+String(e).slice(0,100));}}
     if(mShut)layout(tag,mShut,narrow);else L.say(false,tag+' TC-R242a DENOMINATOR the list could not be read after the menu closed',{});
     // THE CARD OPENS THE REVIEW (Quick): the short game, every search at depth 16
     if(!skin){

@@ -1,0 +1,20 @@
+{
+ "job": "forty-rows-is-not-evidence-of-a-cut-on-the-deployed-app-2026-09-30",
+ "about": "RV31's #557 part (batch 18 B6; the orchestrator's decision of 20 Dec 2026, 'A bound that did not bind is not stated'): an account sitting at the store cap (ACCT_GMAX_STORE, 2000) whose recorded bound says the cap did not cut it ('all': his whole history; 'months': the walked months filled it, nothing dropped) reads no cap sentence; one whose bound is 'games' (a merge dropped games past the cap) and an earlier build's store with no bound at 2000 rows still state 'This app keeps up to 2,000 games per account.'; a bound-less store of 40 rows reads no limit line. Gate 390 at 375x761 and 320x568, the note read in the opened Add games row (RV41). The 40-row half of this job (#550 item (111)) stays graded by the job's first pairs file on gate 61's A10. NOT COVERED: a Lichess account, the localStorage fallback store (cap 200 there), a store that drops games during this session (acctStore's 'games' write is seeded here, not driven), and his look on his phone with his real store.",
+ "gate": "gates/regress/390-a-cap-that-did-not-bind-is-not-stated.js",
+ "checks": ["TC-R557cap[1-6] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^375x761 "},
+  {"name": "small", "match": "^320x568 "}
+ ],
+ "breaks": [
+  {"name": "sitting-at-the-cap-read-as-cut", "patch": "breaks/390-sitting-at-the-cap-read-as-cut.diff",
+   "why": "the shape before #557: any account at the store cap is read as cut whatever its bound, so a whole history of exactly 2000 games is told older ones are not loaded and the cap is stated", "mustFailIn": ["kunal761", "small"]},
+  {"name": "the-cap-never-stated", "patch": "breaks/390-the-cap-never-stated.diff",
+   "why": "the cap sentence is dropped altogether, so a store the cap really cut says nothing about it - the over-correction the vacuity cases exist for", "mustFailIn": ["kunal761", "small"]},
+  {"name": "forty-rows-read-as-cut-again", "patch": "breaks/390-forty-rows-read-as-cut-again.diff",
+   "why": "_bound1 reads a bound-less store of exactly 40 rows as cut by the legacy cap again: the decision's own example", "mustFailIn": ["kunal761", "small"]}
+ ],
+ "timeoutSec": 2400
+}

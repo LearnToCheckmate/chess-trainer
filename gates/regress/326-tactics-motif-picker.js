@@ -35,7 +35,7 @@ const count=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="
      it is still the card's 'level · N/13' chip beside the name. Both read here as n of N and the name. */
   const txt=(e.innerText||'').replace(/\s+/g,' ').trim();const mU=(innerWidth<=360?/^(\d+) of (\d+)/:/Motif (\d+) of (\d+)/).exec(txt),mS=/(\d+)\/(\d+)$/.exec(txt);const nmE=document.querySelector('[data-ct="tactics-name"]');
   return {tag:e.tagName,txt,n:mU?+mU[1]:(mS?+mS[1]:0),N:mU?+mU[2]:(mS?+mS[2]:0),h:+q.height.toFixed(1),tapH:up+dn,up,dn,cls:e.className,cx,cy,
-    head:nmE&&e.contains(nmE)?(nmE.innerText||'').trim():(e.parentElement&&e.parentElement.firstElementChild?(e.parentElement.firstElementChild.innerText||'').trim():'')};});
+    head:nmE&&e.contains(nmE)?(nmE.innerText||'').trim():(/^(.+?) \u00b7 .+ \u00b7 \d+\/\d+$/.test(txt)?/^(.+?) \u00b7 /.exec(txt)[1]/* RE-KEYED batch 18 LY24 (his A2, 'the motif moves into the count box'; sideways the switch takes the card's first line): the name is the chip's first part */:(e.parentElement&&e.parentElement.firstElementChild?(e.parentElement.firstElementChild.innerText||'').trim():''))};});
 const sheet=(b)=>b.page.evaluate(()=>{const s=document.querySelector('[data-ct="tactics-pick"]');if(!s)return null;
   const rows=[...s.querySelectorAll('[data-ct="tactics-pick-row"]')].map(r=>{const q=r.getBoundingClientRect();return {h:+q.height.toFixed(1),done:r.getAttribute('data-done')==='1',txt:(r.innerText||'').replace(/\s+/g,' ').trim(),cur:r.style.border.indexOf('var(--ac)')>=0};});
   return {rows,title:(s.innerText||'').split('\n')[0]};});
