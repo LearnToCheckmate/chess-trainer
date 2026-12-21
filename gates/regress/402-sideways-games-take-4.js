@@ -33,6 +33,7 @@
 // NOT COVERED: an online game (not part of take 4), a game against the computer with the graph off (the move list takes the graph's room,
 // as Pass and Play), real touch, iOS Safari, tablets and laptops (wide but not phone-high), his look on his phone.
 // CONTROLS: gates/pairs/jobs/sideways-games-follow-sideways-review-take-4-2026-12-20.json.
+// CONTROL-RECORD: 5ac0549c 2026-12-21 total=182 red=90 scope=trial:971cca6a581b how=#557 PL9 B4, THE TREE BEFORE (22506c6a's chess.jsx, the run head the job started from): TC-PL9a x20 (the row mid-column, the moves line over the row), b x20 (bars 48), c x15 (the 30-tall step arrows), d x10, e x11 (no LIVE tap), f x3 (the rail 343 and 347 of 320 against the computer and 334 in Pass and Play finished, at 568x320), g x6 (the four buttons under the row; at 568x320 his bar moved 4 and 14 at the end), h x5 (the tip behind his bar, 312..346 against 327) red; i and j green (upright is unchanged by design); the fix (trial 02513d93ef4e) 182/0
 const L=require('../lib');const P=require('../drive/play');
 const SIZES=(process.env.CT_G402_SIZES||'761x375,667x375,568x320,844x390,730x350').split(',').map(s=>{const [w,h]=s.split('x').map(Number);return {w,h,tag:s};});
 const STEPS=['First move','Previous move','Next move','Last move'];
