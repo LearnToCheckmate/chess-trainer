@@ -1,0 +1,26 @@
+{
+ "job": "one-of-his-games-never-finishes-its-review-it-stalls-at-move-68-of-103-2026-11-24",
+ "about": "Batch 18 RV18 (#557): while one review position is slow, the other pool worker takes every other table group (one shared queue, not a fixed block per worker), and the waiting screen's 'Analyzing move K of N' counts each finished position rather than each finished group of 4. Graded by gate 403 at kunal761 on the Opera Game with a Worker wrapper holding the search of position 6 (3...Bg4, the third of group 4-7): pool 2 (45 s hold), pool 1 (15 s) and the analysis worker alone (engineFail 'pool', 12 s). NOT COVERED: his game 174055211202 itself in the browser (minutes of engine time; a probe measured it, 275 s before and 174 s after at pool 2); a single slow position still holds the count for as long as it searches (95.7 s here at ply 73: jobs/a-long-endgame-position-takes-90-to-160-seconds-at-the-reviews-depth-16-2026-11-25); his phone. The liveness-ping half of this job is graded by the job's other pairs file (gate 246).",
+ "gate": "gates/regress/403-a-slow-position-holds-only-its-own-worker.js",
+ "checks": [
+  "^TC-R557rv18[abcd] "
+ ],
+ "build": "always",
+ "situations": [
+  {"name": "pool2", "match": "^TC-R557rv18[abcd] pool2"},
+  {"name": "pool1", "match": "^TC-R557rv18[abcd] pool1"},
+  {"name": "one", "match": "^TC-R557rv18[abcd] one"}
+ ],
+ "breaks": [
+  {"name": "each-worker-owns-a-fixed-block", "patch": "breaks/403-each-worker-owns-a-fixed-block.diff",
+   "why": "the tree before's split: each pool worker owns (N+1)/workers positions in whole groups, so the worker whose block runs out idles while a slow position holds the other block (his game: worker 1 idle 205 s at pool 2)",
+   "mustFailIn": ["pool2"]},
+  {"name": "the-count-moves-only-per-group", "patch": "breaks/403-the-count-moves-only-per-group.diff",
+   "why": "the tree before's count: 'Analyzing move K' moves only when a whole group of 4 finishes, so a slow position freezes it for the whole group",
+   "mustFailIn": ["pool2", "pool1", "one"]},
+  {"name": "a-position-counts-when-its-search-starts", "patch": "breaks/403-a-position-counts-when-its-search-starts.diff",
+   "why": "the count runs ahead of the engine: a position counts as soon as its search is asked for, so the screen says a move is done that is still being searched",
+   "mustFailIn": ["pool2", "pool1", "one"]}
+ ],
+ "timeoutSec": 900
+}
