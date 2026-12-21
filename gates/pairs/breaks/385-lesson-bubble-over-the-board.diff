@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index e26c68ef..0a04f1da 100644
+index 44ce63b4..f1a3ff87 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13221,5 +13221,5 @@ function AppMain(){
+@@ -13241,5 +13241,5 @@ function AppMain(){
      </button>);
-     const TAIL=8,INS=8;const col=boardLast?(flip?7-boardLast.tc:boardLast.tc):3.5;const bw=vp.w-2*INS;const tailX=Math.max(20,Math.min(bw-20,(col+0.5)*SQ-INS));const BG='#f5f3ee';
--    return(<div data-ct="lesson-bubble" role="dialog" aria-label={mv?('Note on '+mv):'Lesson note'} style={{position:'absolute',left:INS-1,right:INS-1,bottom:TAIL,maxHeight:Math.max(44,lnBubRoom),display:'flex',flexDirection:'column',background:BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:'4px 4px 6px 12px',boxSizing:'border-box',textAlign:'left'}}>
-+    return(<div data-ct="lesson-bubble" role="dialog" aria-label={mv?('Note on '+mv):'Lesson note'} style={{position:'absolute',left:INS-1,right:INS-1,bottom:-30,maxHeight:Math.max(44,lnBubRoom),display:'flex',flexDirection:'column',background:BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:'4px 4px 6px 12px',boxSizing:'border-box',textAlign:'left'}}>
+     const TAIL=7,INS=8;const col=boardLast?(flip?7-boardLast.tc:boardLast.tc):3.5;const bw=vp.w-2*INS;const tailX=Math.max(20,Math.min(bw-20,(col+0.5)*SQ-INS));const BG='#f5f3ee';
+-    return(<div data-ct="lesson-bubble" role="dialog" aria-label={mv?('Note on '+mv):'Lesson note'} style={{position:'absolute',left:INS-1,right:INS-1,bottom:TAIL,maxHeight:Math.max(44,lnBubRoom),display:'flex',flexDirection:'column',background:BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:'3px 4px 3px 12px',boxSizing:'border-box',textAlign:'left'}}>
++    return(<div data-ct="lesson-bubble" role="dialog" aria-label={mv?('Note on '+mv):'Lesson note'} style={{position:'absolute',left:INS-1,right:INS-1,bottom:-30,maxHeight:Math.max(44,lnBubRoom),display:'flex',flexDirection:'column',background:BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:'3px 4px 3px 12px',boxSizing:'border-box',textAlign:'left'}}>
        <div style={{flex:'0 0 auto',display:'flex',alignItems:'center',gap:8,...(mv?{minHeight:28}:{height:0}) /* with no move (practice) no header row: the close floats at the top right over the text's right margin */}}>
          <b data-ct="lesson-bubble-move" style={{flex:'1 1 auto',fontSize:16,fontWeight:800,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{mv}</b>

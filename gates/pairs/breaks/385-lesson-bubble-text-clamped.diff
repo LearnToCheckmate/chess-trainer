@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index e26c68ef..d75af530 100644
+index 44ce63b4..dbab64c3 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13227,5 +13227,5 @@ function AppMain(){
+@@ -13247,5 +13247,5 @@ function AppMain(){
        </div>
        <div style={{position:'relative',flex:'0 1 auto',minHeight:0,display:'flex',flexDirection:'column'}}>
--        <div ref={lnBubTxtRef} data-ct="lesson-bubble-txt" className="scroll ct-bubscroll" onScroll={(e)=>{const t=e.currentTarget;const more=t.scrollTop+t.clientHeight<t.scrollHeight-1;if(more!==lnBubMore)setLnBubMore(more);}} style={{flex:'0 1 auto',minHeight:0,overflowY:'auto',paddingRight:mv?10:40,fontSize:15,lineHeight:'20px'}}>
-+        <div ref={lnBubTxtRef} data-ct="lesson-bubble-txt" className="scroll ct-bubscroll" onScroll={(e)=>{const t=e.currentTarget;const more=t.scrollTop+t.clientHeight<t.scrollHeight-1;if(more!==lnBubMore)setLnBubMore(more);}} style={{flex:'0 1 auto',minHeight:0,overflowY:'hidden',maxHeight:40,paddingRight:mv?10:40,fontSize:15,lineHeight:'20px'}}>
-           {parts.map((t,k)=>t?(<div key={k} data-ct={hooks[k]} style={{...(k>0&&parts.slice(0,k).some(Boolean)?{marginTop:4}:null),...(hooks[k]==='lesson-hint-warn'?{color:'#5b5d66'}:null)}}>{t}</div>):null)}
+-        <div ref={lnBubTxtRef} data-ct="lesson-bubble-txt" className="scroll ct-bubscroll" onScroll={(e)=>{const t=e.currentTarget;const more=t.scrollTop+t.clientHeight<t.scrollHeight-1;if(more!==lnBubMore)setLnBubMore(more);}} style={{flex:'0 1 auto',minHeight:0,overflowY:'auto',paddingRight:mv?10:40,fontSize:14.5,lineHeight:'19px' /* his q LS13 answer A: on a short phone the hint and the prompt stay whole above the fold (four 19px lines fit 320x568's room), the warning one scroll away under the fade */}}>
++        <div ref={lnBubTxtRef} data-ct="lesson-bubble-txt" className="scroll ct-bubscroll" onScroll={(e)=>{const t=e.currentTarget;const more=t.scrollTop+t.clientHeight<t.scrollHeight-1;if(more!==lnBubMore)setLnBubMore(more);}} style={{flex:'0 1 auto',minHeight:0,overflowY:'hidden',maxHeight:40,paddingRight:mv?10:40,fontSize:14.5,lineHeight:'19px' /* his q LS13 answer A: on a short phone the hint and the prompt stay whole above the fold (four 19px lines fit 320x568's room), the warning one scroll away under the fade */}}>
+           {parts.map((t,k)=>t?(<div key={k} data-ct={hooks[k]} style={{...(k>0&&parts.slice(0,k).some(Boolean)?{marginTop:2}:null),...(hooks[k]==='lesson-hint-warn'?{color:'#5b5d66'}:null)}}>{t}</div>):null)}
          </div>
