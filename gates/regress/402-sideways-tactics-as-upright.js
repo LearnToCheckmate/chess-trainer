@@ -18,7 +18,7 @@
 //          rectangle.
 // Every line names the size; zero app errors per size.
 // CT_G402_GEOS=w812h375,... narrows the sizes (a scoped run is never the whole gate).
-// CONTROL-RECORD: 3fbcc348 2026-12-21 total=67 red=36 scope=trial:ea6370048fa3 how=#557 B6 TS3, THE TREE BEFORE (0f9ba4d7's chess.jsx, the run branch head): TC-TS3c x12 (the switch is its own row above the card and the level is in the old 'Fork · Easy · 1/13' chip, not in the card), d x6 (no icon row: the words Hint and Show answer), e x6 (no motif row), g x6 and h x6 (no row to hold its place; Strategy's '‹ Prev' and 'Next ›') at all six sizes; a, b, f, the count's list and zero-errors green; the TS3 tree (trial 9de9abf48029) 67/0
+// CONTROL-RECORD: b2279968 2026-12-21 total=67 red=36 scope=trial:ea6370048fa3 how=#557 B6 TS3, THE TREE BEFORE (0f9ba4d7's chess.jsx, the run branch head): TC-TS3c x12 (the switch is its own row above the card and the level is in the old 'Fork · Easy · 1/13' chip, not in the card), d x6 (no icon row: the words Hint and Show answer), e x6 (no motif row), g x6 and h x6 (no row to hold its place; Strategy's '‹ Prev' and 'Next ›') at all six sizes; a, b, f, the count's list and zero-errors green; the TS3 tree (trial 9de9abf48029) 67/0 (run at 3fbcc348 as gate 401; renamed 402 at b2279968 with no assertion changed)
 const L=require('../lib');const D=require('../drive/lesson');
 const SIDE=(process.env.CT_G402_GEOS||'w812h375,w761h375,w667h375,w568h320,w844h390,w1280h720').split(',');
 // the board as the tree before (0f9ba4d7's chess.jsx, trial ea6370048fa3) measured it on Tactics sideways, [left, top, width]
