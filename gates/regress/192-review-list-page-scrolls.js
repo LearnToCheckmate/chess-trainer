@@ -43,7 +43,7 @@ const PGN='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2025.10.01"]\n[White
 const games=[],stats={};const t0=1760000000000;
 for(let i=0;i<465;i++){const date=t0+i*3600000;games.push({src:'cc',acct:'kunal2023',pgn:PGN,white:'Kunal2023',black:'Opp',wr:'win',tc:'blitz',date});
   stats['cc:'+date+':Kunal2023:Opp']={src:'review',bril:0,great:1,inacc:2,mist:1,blun:0,acc:80};}
-const STORE={ct_ccuser:'',ct_liuser:'',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':games},ct_gamestats:stats,ct_bril_reset_v1:'1',ct_pool:'3'};
+const STORE={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':games},ct_gamestats:stats,ct_bril_reset_v1:'1',ct_pool:'3'};
 const GEOS=(process.env.CT_G192_GEOS||'kunal761,se,844x390').split(',');
 const near=(a,b,t)=>a!=null&&b!=null&&Math.abs(a-b)<=(t==null?1:t);
 

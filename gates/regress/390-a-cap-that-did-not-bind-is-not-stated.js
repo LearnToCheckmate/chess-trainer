@@ -47,7 +47,7 @@ const LIMIT=/games back to|older (ones|games) aren.t loaded|keeps up to|up to\s+
 L.run(async()=>{
   for(const geo of GEOS){const gn=LBL[geo]||geo;const den=[];
     for(const c of CASES){
-      const store={ct_ccuser:'',ct_liuser:'',ct_pool:'3',ct_bril_reset_v1:'1',ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows(c.n)},...(c.bound?{ct_acctcap:{'cc:me':c.bound}}:{})};
+      const store={ct_ccuser:'',ct_liuser:'',ct_pool:'3',ct_bril_reset_v1:'1',ct_acctask_swept:'1',ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows(c.n)},...(c.bound?{ct_acctcap:{'cc:me':c.bound}}:{})};
       const b=await L.launch(L.geoOpts({geo,dev:false,name:'b390-'+geo+'-'+c.id,store}));await b.open();
       let opened=false;try{await b.tile('Review');await b.settle(1800);await R.openAdd(b);opened=(await b.page.locator('[data-ct="add-games-toggle"][aria-expanded="true"]').count())>0||(await b.page.locator('textarea').count())>0;}catch(e){L.note(gn+' '+c.id+' open: '+String(e).slice(0,120));}
       const m=await b.page.evaluate((src)=>{const re=new RegExp(src,'i');const vis=(e)=>{const q=e.getBoundingClientRect();return q.width>0&&q.height>0;};

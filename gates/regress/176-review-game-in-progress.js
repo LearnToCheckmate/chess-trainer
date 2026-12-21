@@ -69,7 +69,7 @@ const donePgn=(w,b)=>['[Event "Live Chess"]','[Site "Chess.com"]','[Date "2026.1
 const doneGame=(u,opp,id)=>({url:'https://www.chess.com/game/live/'+id,pgn:donePgn(u,opp),time_control:'600',end_time:T(2026,10,12),rated:true,time_class:'rapid',rules:'chess',white:{username:u,result:'win',rating:1400},black:{username:opp,result:'resigned',rating:1390}});
 // the finished game each account already holds (the stored row's shape), which is also what its October archive answers
 const heldRow=(u,opp)=>({src:'cc',acct:u,white:u,black:opp,wr:'win',tc:'rapid',date:T(2026,10,12)*1000,pgn:donePgn(u,opp)});
-const STORE={ct_ccuser:'gateme',ct_liuser:'',ct_accts:['cc:gateme','cc:gatefriend'],ct_acctmine:{'cc:gatefriend':false},ct_acctasked:{'cc:gateme':1,'cc:gatefriend':1},ct_acctgames:{'cc:gateme':[heldRow('gateme','oldrival')],'cc:gatefriend':[heldRow('gatefriend','oldfoe')]},ct_pool:'3',ct_bril_reset_v1:'1'};
+const STORE={ct_ccuser:'gateme',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:gateme','cc:gatefriend'],ct_acctmine:{'cc:gatefriend':false},ct_acctasked:{'cc:gateme':1,'cc:gatefriend':1},ct_acctgames:{'cc:gateme':[heldRow('gateme','oldrival')],'cc:gatefriend':[heldRow('gatefriend','oldfoe')]},ct_pool:'3',ct_bril_reset_v1:'1'};
 // the rank-4 strings of every position of B (1.d4 d5 2.c4 e6) and C (1.c4 e5) after its first move; A and the finished games open 1.e4
 const OWN_RANK4=['3P4','2PP4','2P5'];
 // records every position posted to a Stockfish worker: window.__ctPos is the list of FEN board fields
@@ -151,7 +151,7 @@ const liveLineOk=(x)=>!!x&&!!x.moves&&!!x.at&&x.moves.lines===1&&x.at.lines===1&
 // side to move as the response says; and a tap on the first opens its review, the summary naming the players and reading In progress
 // with its moves so far. CT_G176_REC=only runs this block alone (controls; never the graded run).
 const REC=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','chesscom-current-daily-games-recorded-2026-11-25.json'),'utf8'));
-const REC_STORE={ct_ccuser:'kunal2023',ct_liuser:'',ct_accts:['cc:kunal2023'],ct_acctasked:{'cc:kunal2023':1},ct_acctgames:{'cc:kunal2023':[heldRow('kunal2023','oldrival')]},ct_pool:'3',ct_live_review:'1'};
+const REC_STORE={ct_ccuser:'kunal2023',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctasked:{'cc:kunal2023':1},ct_acctgames:{'cc:kunal2023':[heldRow('kunal2023','oldrival')]},ct_pool:'3',ct_live_review:'1'};
 const REC_GAMES=[{re:/opponent-fixture vs Kunal2023/,np:46,turn:'White to move'},{re:/Kunal2023 vs opponent-fixture/,np:59,turn:'Black to move'}];
 async function blockK(){
   const tag='kunal761 TC-R247k RECORDED';const S={hits:[]};const b=await L.launch({geo:'kunal761',name:'liverev-recorded',store:{...REC_STORE}});

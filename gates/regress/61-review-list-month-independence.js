@@ -511,7 +511,7 @@ async function blockA10(){
                   {n:41,expect:null,why:'one row above the legacy cap: the cheapest case where a row count is not a cap'},
                   {n:9,expect:null,why:'below any cap this app has shipped, so nothing is known to have been cut'}]){
     const rows=[];for(let i=0;i<t.n;i++)rows.push({src:'cc',acct:'me',pgn:PGN,white:'me',black:'opp'+i,wr:'win',tc:'blitz',date:Date.UTC(2026,7,1+(i%28),12,0,0)});
-    const b=await L.launch({geo:L.geoKey(A10GEO()),name:'legacy-'+t.n,store:{ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows}}});
+    const b=await L.launch({geo:L.geoKey(A10GEO()),name:'legacy-'+t.n,store:{ct_acctask_swept:'1',ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows}}});
     await b.open(); await b.tile('Review'); await b.settle(1200);
     const r=await READ(b);
     // #474 THE TAG IS BUILT FROM THE FIXTURE'S OWN FACTS AND NEVER FROM A CONSTANT SENTENCE.
@@ -747,7 +747,7 @@ async function blockA10(){
     for(const t of ROWS){
       const rows=[];for(let i=0;i<t.n;i++)rows.push({src:'cc',acct:'me',pgn:PGN,white:'me',black:'opp'+i,wr:'win',tc:'blitz',date:Date.UTC(2026,7,1+(i%28),12,0,0)});
       const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'returning-'+t.n,
-        store:{ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows}}});
+        store:{ct_acctask_swept:'1',ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows}}});
       await b.open(); await b.tile('Review'); await b.settle(1200);
       const r=await READ(b);
       const tag='RETURNING USER, '+t.n+' rows stored by an earlier build, no ct_acctcap';
@@ -945,7 +945,7 @@ async function blockA10(){
     const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'legacy-plus-months',
       // #549 item (103): kunalold is stamped as fetched just now, so the once-a-day follow refresh (A24) leaves it alone and this
       // block still reads a legacy store beside one fetched account - which is its subject - and not a refreshed legacy store.
-      store:{ct_ccuser:ACCTS[0],ct_accts:['cc:kunalold'],ct_acctgames:{'cc:kunalold':legacy},ct_acctfresh:{'cc:kunalold':{ok:Date.now(),at:Date.now()}}}});
+      store:{ct_ccuser:ACCTS[0],ct_acctask_swept:'1',ct_accts:['cc:kunalold'],ct_acctgames:{'cc:kunalold':legacy},ct_acctfresh:{'cc:kunalold':{ok:Date.now(),at:Date.now()}}}});
     await stub(b,state); await b.open(); await b.tile('Review'); await b.settle(2400);
     const r=await READ(b); r.hitCount=state.hits.length;
     const tag='LEGACY 40 (no ct_acctcap) BESIDE a fetched account the MONTH window bound';
@@ -1133,7 +1133,7 @@ async function blockA10(){
     const PGN='[Event "Live Chess"]\n[Site "Chess.com"]\n[White "me"]\n[Black "opp"]\n[Result "1-0"]\n\n'+MOVES+'\n';
     const mk=(i,day)=>({src:'cc',acct:'me',pgn:PGN,white:'me',black:'mig'+i,wr:'win',tc:'blitz',date:Date.UTC(2026,6,day,12,i%60,0)});
     const rows=[];for(let i=0;i<50;i++)rows.push(mk(i,1+(i%28)));
-    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows}},name:'migrate'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_acctask_swept:'1',ct_accts:['cc:me'],ct_acctgames:{'cc:me':rows}},name:'migrate'});
     await b.open();await b.tile('Review');await b.settle(1200);
     const r=await READ(b);const tag='TC-R120 MIGRATION, 50 games in localStorage from an earlier build';
     L.say(r.rows===50,'A21-0 vacuity '+tag+': the 50 stored games are on screen',{rows:r.rows});
@@ -1244,7 +1244,7 @@ async function blockA10(){
     const state={seed:'c',hits:[],refuse:false};
     // #549 item (103): gateold is stamped as fetched just now, so the once-a-day follow refresh (A24) leaves it alone and this block's
     // OLDEST account still holds exactly its seeded games when the failure is injected (unstamped it is refreshed to 170 and A31-0 reds).
-    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:[OLDID],ct_acctgames:{[OLDID]:oldRows()},ct_acctfresh:{[OLDID]:{ok:Date.now(),at:Date.now()}}},name:'idb-fail-'+cfg.kind+cfg.rw});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_acctask_swept:'1',ct_accts:[OLDID],ct_acctgames:{[OLDID]:oldRows()},ct_acctfresh:{[OLDID]:{ok:Date.now(),at:Date.now()}}},name:'idb-fail-'+cfg.kind+cfg.rw});
     await b.ctx.addInitScript(SEAM);await stub(b,state);
     const tag='TC-R143 A2-R5, '+cfg.rw+' '+(cfg.kind==='quota'?'QuotaExceededError':'UnknownError')+' on the write after a refresh, with '+OLD+' ('+OLDN+' games) held as the OLDEST account';
     const r0=await refresh(b,state,{});
@@ -1273,7 +1273,7 @@ async function blockA10(){
     // on which IndexedDB will not open used to load {} and present the held account with no games and no word about it; and
     // removing the account in that session deleted it from localStorage only, so its IndexedDB record came back next launch.
     const state={seed:'c',hits:[],refuse:true};
-    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_accts:[OLDID],ct_acctgames:{[OLDID]:oldRows()}},name:'idb-unreadable'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_acctask_swept:'1',ct_accts:[OLDID],ct_acctgames:{[OLDID]:oldRows()}},name:'idb-unreadable'});
     await b.ctx.addInitScript(SEAM);await stub(b,state);
     const tag='TC-R144 A3-R5, IndexedDB will not open on a launch after the migration, with '+OLD+' ('+OLDN+' games) held';
     await b.open();await b.tile('Review');await b.settle(1200);
@@ -1314,7 +1314,7 @@ async function blockA10(){
     const BOX='cc:'+ACCTS[0];
     const boxRows=oldRows().slice(0,5).map(g=>({...g,acct:ACCTS[0],white:ACCTS[0]}));
     const state={seed:'c',hits:[],refuse:true};
-    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_accts:[OLDID,BOX],ct_acctgames:{[OLDID]:oldRows(),[BOX]:boxRows},ct_acctcap:{[OLDID]:'months',[BOX]:'all'},ct_acctfresh:{[OLDID]:{ok:Date.now(),at:Date.now()}}},name:'idb-unread-store'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_ccuser:ACCTS[0],ct_acctask_swept:'1',ct_accts:[OLDID,BOX],ct_acctgames:{[OLDID]:oldRows(),[BOX]:boxRows},ct_acctcap:{[OLDID]:'months',[BOX]:'all'},ct_acctfresh:{[OLDID]:{ok:Date.now(),at:Date.now()}}},name:'idb-unread-store'});
     await b.ctx.addInitScript(SEAM);await stub(b,state);
     const tag='TC-R174 B1-F/B2-F, a box-account fetch on a launch whose IndexedDB will not open, with '+OLD+' (bound months) and '+ACCTS[0]+' (bound all) held';
     const LSR=()=>b.page.evaluate(()=>{const j=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return 'unparsable';}};return {accts:j('ct_accts'),cap:j('ct_acctcap'),g:localStorage.getItem('ct_acctgames'),m:localStorage.getItem('ct_acctgames_migrated')};});
@@ -1351,7 +1351,7 @@ async function blockA10(){
     const FA='gatefollowa',FC='gatefollowc',FAID='cc:'+FA,FCID='cc:'+FC,HR=3600e3,NOW=Date.now(),DELAY=4000;
     const held=(who)=>[30,29,28].map(d=>({src:'cc',acct:who,pgn:'[Event "Live Chess"]\n[Site "Chess.com"]\n[White "'+who+'"]\n[Black "'+who+'_held'+d+'"]\n[Result "1-0"]\n\n'+MOVES+'\n',white:who,black:who+'_held'+d,wr:'win',tc:'blitz',date:Date.UTC(2026,7,d,12,0,0)}));
     const state={seed:'c',hits:[],refuse:false};
-    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_accts:[FAID,FCID],ct_acctgames:{[FAID]:held(FA),[FCID]:held(FC)},ct_acctfresh:{[FCID]:{ok:NOW-50*HR,at:NOW-50*HR},[FAID]:{ok:NOW-2*HR,at:NOW-2*HR}}},name:'remove-mid-walk'});
+    const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),store:{ct_acctask_swept:'1',ct_accts:[FAID,FCID],ct_acctgames:{[FAID]:held(FA),[FCID]:held(FC)},ct_acctfresh:{[FCID]:{ok:NOW-50*HR,at:NOW-50*HR},[FAID]:{ok:NOW-2*HR,at:NOW-2*HR}}},name:'remove-mid-walk'});
     await stub(b,state);
     const asked=[];   // month requests as they ARRIVE (the stub records a hit only when the held request reaches it)
     await b.ctx.route(/api\.chess\.com.*games\/\d{4}\/\d{2}$/,async(route)=>{asked.push(route.request().url().replace('https://api.chess.com/pub/player/',''));await new Promise(r=>setTimeout(r,DELAY));await route.fallback();});

@@ -61,7 +61,7 @@ L.run(async()=>{
     L.say(T.length>=5&&Object.values(M).every(t=>T.includes(t))&&T.includes('quiet'),'TC-R555mt0 every mapped type is on the one list ('+T.join(',')+'), and quiet is its fallback',T);}
   const all=[];
   for(const gi of PICK){const G=GAMES[gi];const fx=REC.games[tag(G,'Link')];
-    const store0={ct_pool:'3',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':[{src:'cc',acct:'kunal2023',pgn:G,white:tag(G,'White'),black:tag(G,'Black'),wr:'win',tc:'blitz',date:Date.now()-3600000}]}};
+    const store0={ct_pool:'3',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':[{src:'cc',acct:'kunal2023',pgn:G,white:tag(G,'White'),black:tag(G,'Black'),wr:'win',tc:'blitz',date:Date.now()-3600000}]}};
     const b=await L.launch({geo:'kunal761',name:'g990mt-a'+gi,store:store0});await b.open();await b.tile('Review');await b.settle(800);
     let r=null,cards=[];try{r=await review(b,fx);cards=await readM(b);}catch(e){L.note('game '+gi+' threw: '+String(e.message||e).slice(0,140));}
     L.say(!!r&&r.path==='cache'&&cards.length>0,'TC-R555mt1 DENOMINATOR game '+gi+' was reviewed from its recorded output and captured '+cards.length+' card(s)',r);

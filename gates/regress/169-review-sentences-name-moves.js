@@ -266,7 +266,7 @@ L.run(async()=>{
   // recipe) points at what is there. The Opera Game as BLACK (a lost game): the bubble's blunder count is the Blunder tile's, and a tap on
   // that tile opens a move graded Blunder - the pointer is followed, not only read. A book-only game as WHITE (lost): the bubble says the
   // moves were all book and points at no list. Both at kunal761 and 320x568.
-  const ACCT=(u,pgn,white,black,wr)=>({ct_accts:['cc:'+u],ct_acctgames:{['cc:'+u]:[{src:'cc',acct:u,pgn,white,black,wr,tc:'blitz',date:Date.now()-86400000}]},ct_pool:'3',ct_bril_reset_v1:'1'});
+  const ACCT=(u,pgn,white,black,wr)=>({ct_acctask_swept:'1',ct_accts:['cc:'+u],ct_acctgames:{['cc:'+u]:[{src:'cc',acct:u,pgn,white,black,wr,tc:'blitz',date:Date.now()-86400000}]},ct_pool:'3',ct_bril_reset_v1:'1'});
   const BOOK='[Event "gate 169 book"]\n[White "Bookwhite169"]\n[Black "Bookblack169"]\n[Result "0-1"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 0-1';
   const LIST=/key moments|below show|(Step through|See) (it|them) below|blunders? below\./;
   const sumRead=(b)=>b.page.evaluate(()=>{const tx=(e)=>e?(e.innerText||'').replace(/\s+/g,' ').trim():null;const bub=[...document.querySelectorAll('[data-ct="rev-summary"] div')].find(d=>d.children.length===2&&(d.firstElementChild.textContent||'').trim()==='\u{1F4AC}');   /* found by WHAT IT IS (the speech-bubble glyph and its sentence), never by the rev-bubble hook this build added (CLAUDE.md: a check keyed to a hook its own build adds cannot see the defect) */

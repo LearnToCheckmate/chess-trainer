@@ -51,7 +51,7 @@ const row=(g)=>({src:g.src,acct:g.acct,white:g.white,black:g.black,wr:g.wr,tc:g.
 const gk=(g)=>g.src+':'+g.date+':'+g.white+':'+g.black;
 const T=(o)=>Object.assign({bril:0,great:0,inacc:0,mist:0,blun:0,src:'review',gv:GV},o);
 const STATS={};STATS[gk(G[0])]=T({bril:1});STATS[gk(G[1])]=T({blun:1});STATS[gk(G[3])]=T({blun:1});STATS[gk(G[5])]=T({bril:1});
-const STORE={ct_ccuser:'',ct_liuser:'',ct_accts:['cc:alpha','cc:beta','li:gamma'],
+const STORE={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:alpha','cc:beta','li:gamma'],
   ct_acctgames:{'cc:alpha':G.slice(0,5).map(row),'cc:beta':[row(G[5])],'li:gamma':G.slice(6).map(row)},ct_gamestats:STATS};
 const OPP=(g)=>g.white===g.acct?g.black:g.white;
 const set=(...ns)=>ns.map(n=>OPP(G[+n.slice(1)-1])).sort().join(',');
