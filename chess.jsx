@@ -3757,7 +3757,14 @@ function cardRuns(list,keyOf){
   const keep=list.map((c,i)=>!(c&&inRun.has(c.fen)&&inRun.get(c.fen)!==i&&key(c)!=null&&key(c)===key(list[inRun.get(c.fen)])));
   const idx=list.map((c,i)=>i).filter(i=>keep[i]&&key(list[i])!=null);
   const nxt=new Map(),hasPrev=new Set();
-  for(const i of idx)for(const j of idx){if(i===j||nxt.has(i)||hasPrev.has(j))continue;const a=list[i],b=list[j];if(key(a)!==key(b))continue;
+  /* #557 lead (gate 72 drill-pool-cap-on-load timed out at load): a card can only follow another one move number later with the
+     same side to move, so index by key, side and move number and run the chess check (cardRunFollows) only on those candidates -
+     the all-pairs loop ran it ~96,000 times on a 310-card store and blocked the page from loading */
+  const mvOf=(c)=>{if(c&&c.no!=null&&isFinite(+c.no))return +c.no;const f=c&&c.fen?String(c.fen).split(' '):[];const n=+f[5];return isFinite(n)&&f.length>=6?n:null;};
+  const sideOf=(c)=>{const f=c&&c.fen?String(c.fen).split(' '):[];return f[1]||'';};
+  const byKey=new Map();for(const j of idx){const c=list[j],m=mvOf(c);const k=key(c)+'|'+sideOf(c)+'|'+(m==null?'?':m);if(!byKey.has(k))byKey.set(k,[]);byKey.get(k).push(j);}
+  const cands=(i)=>{const a=list[i],m=mvOf(a),base=key(a)+'|'+sideOf(a)+'|';if(m==null){const out=[];for(const [k,v] of byKey)if(k.startsWith(base))out.push(...v);return out;}return [...(byKey.get(base+(m+1))||[]),...(byKey.get(base+'?')||[])];};
+  for(const i of idx)for(const j of cands(i)){if(i===j||nxt.has(i)||hasPrev.has(j))continue;const a=list[i],b=list[j];if(key(a)!==key(b))continue;
     const ak=a.fen+'>'+b.fen;let f=_cardRunMemo.get(ak);if(f===undefined){f=cardRunFollows(a,b);_cardRunMemo.set(ak,f);}
     if(f){nxt.set(i,j);hasPrev.add(j);}}
   if(!nxt.size&&keep.every(Boolean))return list;
