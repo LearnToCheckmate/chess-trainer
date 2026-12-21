@@ -31,7 +31,7 @@
 //  and zero app errors.
 // NOT COVERED: sideways (the rail is LS12's), the lesson's More sheet over the rows, every lesson phase beyond the three named, the gallery card,
 // his look on his phone. The buttons' x inside the icon row are the lesson's own (7 in the demo, 5 in practice; Puzzles has 6).
-// CONTROL-RECORD: 85fb27eb 2026-12-21 total=76 red=30 scope=trial:33c52566ddd6 how=#557 LS14 B4, THE TREE BEFORE (85fb27eb's chess.jsx: the moves line under the board, the icon row in the bar fixed at the foot, the count row at the top): TC-R557ls2, ls4 and ls5 red in all three lesson states and ls7 at Complete!, at kunal761, app and 390 (30 red); the fix (trial 6cda7921e2ca) 76/0
+// CONTROL-RECORD: a4a3a645 2026-12-21 total=76 red=30 scope=trial:33c52566ddd6 how=#557 LS14 B4, THE TREE BEFORE (85fb27eb's chess.jsx: the moves line under the board, the icon row in the bar fixed at the foot, the count row at the top): TC-R557ls2, ls4 and ls5 red in all three lesson states and ls7 at Complete!, at kunal761, app and 390 (30 red); the fix (trial 6cda7921e2ca) 76/0
 const L=require('../lib');const D=require('../drive/lesson');const P=require('../drive/puzzles');
 const GEOS=(process.env.CT_G387_GEOS||'kunal761,app,390,se').split(',');
 const LAUNCH=(geo,name)=>{const s={ct_pool:'3'};return geo==='app'?L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name,store:Object.assign({},L.HOME_SCREEN_APP.store,s)}))):L.launch({geo,name,store:s});};
