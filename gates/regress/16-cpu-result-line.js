@@ -650,9 +650,9 @@ L.run(async()=>{
      await P.tapBtn(b,/^(🔍 )?Review$/,1200);
      await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(800);}catch(e){ok=false;}
    const r=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-summary"]');if(!s)return null;const e=s.querySelector('[data-ct="rev-ended"]');
-     const q=e&&e.getBoundingClientRect();const c=[...s.querySelectorAll('div')].find(d=>(d.innerText||'').trim()==="Coach's take");
+     const q=e&&e.getBoundingClientRect();const c=[...s.querySelectorAll('div,b,span')].find(d=>(d.textContent||'').trim()==="Coach's take");   /* RV44 (#557): the label is now inline at the head of the take's own line (its words follow it in the same box), so the words are its parent's text after the label; before, a label div with the words in the next sibling */
      return {ended:e?(e.innerText||'').trim():null,rect:q?[Math.round(q.left),Math.round(q.top),Math.round(q.width),Math.round(q.height)]:null,vw:innerWidth,
-       coach:c&&c.nextElementSibling?(c.nextElementSibling.innerText||'').trim():null};});
+       coach:c?(c.nextElementSibling?(c.nextElementSibling.textContent||'').trim():((c.parentElement&&c.parentElement.textContent)||'').replace(/^\s*Coach.s take/,'').trim()):null};});
    if(L.say(ok&&!!r&&r.ended!==null,geo+': TC-PL-063 PRECONDITION ('+k.id+') the game-over Review reached the summary and it carries a rev-ended line',r)){
      L.say(r.ended===k.want,geo+': TC-PL-063 ('+k.id+') the summary says how the game ended: "'+r.ended+'" (want "'+k.want+'")',r);
      L.say(!!r.rect&&r.rect[2]>0&&r.rect[3]>0&&r.rect[0]>=0&&r.rect[0]+r.rect[2]<=r.vw+0.5,geo+': TC-PL-063 ('+k.id+') and that line is painted inside the viewport',{rect:r.rect,vw:r.vw});

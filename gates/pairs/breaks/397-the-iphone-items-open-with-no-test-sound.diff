@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14000,5 +14000,5 @@
+           clearCapTimer();setRecCap({i:0,n:N,id:'START',l:IT.start});
+           /* QA47: the iPhone items open with the test sound, after the opening frame and before the first card: the line, three notes at once and again 3.5 s later, held 8 s */
+-          if(IT.snd)setTimeout(()=>{_glog({k:'sound',g});setRecCap({i:0,n:N,id:'SOUND',l:_SOUNDLINE});try{playTestSound();}catch(e){}setTimeout(()=>{try{playTestSound();}catch(e){}},3500/_gx());setTimeout(go,8000/_gx());},4000/_gx());
++          if(false&&IT.snd)setTimeout(()=>{_glog({k:'sound',g});setRecCap({i:0,n:N,id:'SOUND',l:_SOUNDLINE});try{playTestSound();}catch(e){}setTimeout(()=>{try{playTestSound();}catch(e){}},3500/_gx());setTimeout(go,8000/_gx());},4000/_gx());
+           else setTimeout(go,4000/_gx());
+         };

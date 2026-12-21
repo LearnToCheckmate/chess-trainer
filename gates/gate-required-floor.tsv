@@ -233,3 +233,7 @@
 317	316	raise	2026-12-20	557	build__1797783639411	batch 18 RV39: gate 384, the Review sentence bubble	-	7e841df0aa88
 319	317	raise	2026-12-20	557	build__1797783639411	batch 18 RV41 and RV31: gates 389 (the Add games row) and 390 (a cap that did not bind is not stated)	-	ab855b1941fa
 320	319	raise	2026-12-21	557	build__1797783639411	batch 18 RV33: gate 396, held accounts are asked once and a pending account feeds no pool	-	89128e867cd4
+321	320	raise	2026-12-21	557	build__1797783639411	QA47: the five one-press gallery items, the opening sound and the hands-on list	-	0bbe218f96d1
+323	321	raise	2026-12-21	557	build__1797783639411	batch 18 RV43 and RV44: gates 391 (sideways summary take 3) and 392 (upright summary coach first), B6	-	780448e72236
+324	323	raise	2026-12-21	557	build__1797783639411	batch 18 LS13: gate 385, the upright lesson note in the Review bubble (B4)	-	430b95cbefd4
+325	324	raise	2026-12-21	557	build__1797783639411	batch 18 BR13: gate 386, one drill card per missed chance (B4)	-	bfec3eb6709b

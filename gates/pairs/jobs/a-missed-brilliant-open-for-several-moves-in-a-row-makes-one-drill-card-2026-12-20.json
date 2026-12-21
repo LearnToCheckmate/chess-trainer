@@ -1,0 +1,20 @@
+{
+ "job": "a-missed-brilliant-open-for-several-moves-in-a-row-makes-one-drill-card-2026-12-20",
+ "about": "BR13 (#557, batch 18 B4): a chance open on several of his consecutive turns in one game is one drill card (his Desk 225 pick A) - missed Brilliants merged by kind, mistakes by answer move, read off the positions (the next card is the position after his played move and a reply, one move number later); merged on load and on every change; the card's explanation says 'This was there for N moves in a row.' Gate 386, every line: the fixture (FT03's 22...Qxc3 queen sacrifice still on after ...a6 Kh2 and ...b6 Kg1, built with the shipped engine) reads queen-sac three times; the brilliant store merges to one missed card (run 3) with the played card untouched and the tile at '1 you missed'; the kinds sheet's missed shelf and chip read 1; the drill's card, finished, carries the line; two separate chances stay two cards; a later review's re-added position folds in; the mistakes store merges the same run to one card with the line. Situations: his phone 375x761, 320x568. NOT covered: a review run end to end, a sync merge from another device, his look on his phone.",
+ "gate": "gates/regress/386-one-card-per-chance.js",
+ "checks": ["TC-R557oc[1-7] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761: "},
+  {"name": "small", "match": "^se: "}
+ ],
+ "breaks": [
+  {"name": "no-merge", "patch": "breaks/386-no-merge.diff",
+   "why": "cardRuns merges nothing: the shelf reads Queen sacrifice 3 for one chance, his screenshot of 20 Dec", "mustFailIn": ["kunal761", "small"]},
+  {"name": "merge-any-two-of-a-kind", "patch": "breaks/386-merge-any-two-of-a-kind.diff",
+   "why": "every two cards of one kind merge, consecutive or not: two different chances in one game become one card, which his pick does not ask", "mustFailIn": ["kunal761", "small"]},
+  {"name": "no-run-line", "patch": "breaks/386-no-run-line.diff",
+   "why": "the merged card does not say how long the chance stayed open", "mustFailIn": ["kunal761", "small"]}
+ ],
+ "timeoutSec": 2400
+}

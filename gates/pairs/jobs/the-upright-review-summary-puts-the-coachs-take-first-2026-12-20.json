@@ -1,0 +1,18 @@
+{
+ "job": "the-upright-review-summary-puts-the-coachs-take-first-2026-12-20",
+ "about": "RV44 (#557, batch 18 B6): the upright Review summary as drawn in his picture D (Sat 19 Dec), in the same order as sideways take 3: the coach's take first in two lines with a more tap, its two buttons just above Skills, six grade rows whole on the first screen at 375x761 (three in this harness before), every count a 44 point tap. Gate 392, every block, over the Opera Game at 375x761 (his phone, insets 51/31), 320x568 and 390x844. NOT COVERED: a game whose take fits two lines (no more tap, the gate asserts it is offered for this one), the Skills panel's contents, and his look on his phone.",
+ "gate": "gates/regress/392-upright-summary-coach-first.js",
+ "checks": ["TC-R557su[1-6] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^375x761 "},
+  {"name": "small", "match": "^320x568 "},
+  {"name": "390x844", "match": "^390x844 "}
+ ],
+ "breaks": [
+  {"name": "coach-take-below-the-grades", "patch": "breaks/392-coach-take-below-the-grades.diff", "why": "upright the coach's take sits under the grade card again instead of first", "mustFailIn": ["kunal761", "small", "390x844"]},
+  {"name": "buttons-back-in-the-coach-take", "patch": "breaks/392-buttons-back-in-the-coach-take.diff", "why": "the two buttons go back up beside the coach's take, so they are not above Skills and the grades lose their first screen", "mustFailIn": ["kunal761", "small", "390x844"]},
+  {"name": "coach-take-not-clamped", "patch": "breaks/392-coach-take-not-clamped.diff", "why": "the coach's take runs all its lines (no two-line clamp): his 'shorter', and the grades pushed down", "mustFailIn": ["kunal761", "small", "390x844"]}
+ ],
+ "timeoutSec": 2400
+}

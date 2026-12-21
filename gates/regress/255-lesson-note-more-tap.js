@@ -27,9 +27,11 @@ L.run(async()=>{
       const b=await L.launch(L.geoOpts({geo,name:'g255-'+geo+'-'+sname.split(' ')[0],store:{}}));await b.open();let ok=true;
       try{await enter(b);}catch(e){ok=false;L.say(false,tag+': TC-R470a the state was reached',String(e).slice(0,160));}
       if(ok){
-        const read=()=>b.page.evaluate(()=>{const c=document.querySelector('[data-ct="lesson-note-more"]');const n=document.querySelector('[data-ct="lesson-note"]');
+        /* RE-KEYED [batch 18 LS13, jobs/the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20]: the note is the bubble; its 'more' is the folded line's, so the bubble is folded first and the chip and the box are the line's */
+        try{await b.page.click('[data-ct="lesson-bubble-close"]');await b.settle(400);}catch(e){}
+        const read=()=>b.page.evaluate(()=>{const c=document.querySelector('[data-ct="lesson-note-line-more"]');const n=document.querySelector('[data-ct="lesson-note-line"]');
           if(!c||!n)return {chip:null};const q=c.getBoundingClientRect(),nr=n.getBoundingClientRect();const cx=q.x+q.width/2,cy=q.y+q.height/2;
-          const pts={centre:[cx,cy],tl:[cx-22,cy-22],tr:[cx+22,cy-22],bl:[cx-22,cy+22],br:[cx+22,cy+22]};const hits={};
+          const pts={centre:[cx,cy],tl:[cx-22,cy-21.5],tr:[cx+22,cy-21.5],bl:[cx-22,cy+21.5],br:[cx+22,cy+21.5]};   /* LS13: the folded line is exactly 44, so the square's top and bottom corners are read half a point inside its edges */const hits={};
           for(const k of Object.keys(pts)){const h=document.elementFromPoint(pts[k][0],pts[k][1]);hits[k]=!!h&&n.contains(h)&&getComputedStyle(h).pointerEvents!=='none';}
           return {chip:[+q.width.toFixed(1),+q.height.toFixed(1)],cx,cy,box:[+(cy-22).toFixed(1),+(cy+22).toFixed(1),+(cx-22).toFixed(1),+(cx+22).toFixed(1)],
             note:[+nr.top.toFixed(1),+nr.bottom.toFixed(1),+nr.left.toFixed(1),+nr.right.toFixed(1)],hits,
@@ -40,9 +42,9 @@ L.run(async()=>{
           L.say(s.inside,tag+': TC-R470b the 44 square round the chip (y '+s.box[0]+'-'+s.box[1]+', x '+s.box[2]+'-'+s.box[3]+') is inside the note box (y '+s.note[0]+'-'+s.note[1]+', x '+s.note[2]+'-'+s.note[3]+')',s);
           L.say(Object.values(s.hits).every(Boolean),tag+': TC-R470b a hit test at the centre and the four corners of that square finds the note box or its text, which take the tap',s.hits);
           await b.page.mouse.click(s.cx,s.cy+21);await b.settle(500);
-          const open=await b.page.evaluate(()=>!!document.querySelector('[data-ct="lesson-note-sheet"]'));
+          const open=await b.page.evaluate(()=>!!document.querySelector('[data-ct="lesson-bubble"]'));   /* RE-KEYED [batch 18 LS13, jobs/the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20]: the tap opens the note's bubble again */
           L.say(open,tag+': TC-R470c a tap 21 below the chip\'s centre (the edge of the 44 square) opens the full note');
-          if(open)await b.page.mouse.click(8,8);await b.settle(400);
+          await b.settle(400);
           const bd=await b.board();
           L.say(!!bd0&&!!bd&&Math.abs(bd0.y-bd.y)<0.5&&Math.abs(bd0.w-bd.w)<0.5,tag+': TC-R470c the board is where it was (top '+(bd&&bd.y)+' against '+(bd0&&bd0.y)+', width '+(bd&&bd.w)+')',{bd0,bd});
         }

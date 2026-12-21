@@ -410,9 +410,12 @@ const note=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="l
   const r=e.getBoundingClientRect(),i=e.querySelector('.scroll');
   return {h:+r.height.toFixed(1),w:+r.width.toFixed(1),top:+r.top.toFixed(1),
           sh:i?i.scrollHeight:-1,ch:i?i.clientHeight:-1,len:i?(i.innerText||'').replace(/\s+/g,' ').trim().length:-1,
-          more:!!document.querySelector('[data-ct="lesson-note-more"]'),vw:innerWidth};});
-const noteSheet=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="lesson-note-sheet"]');if(!e)return null;
-  const inner=e.firstElementChild;const r=inner.getBoundingClientRect();
+          more:!!document.querySelector('[data-ct="lesson-note-more"],[data-ct="lesson-bubble-fade"]'),vw:innerWidth};});   /* RE-KEYED [batch 18 LS13, jobs/the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20]: upright the note is the bubble (its text is the first .scroll in the room) and the sign of more is its fade */
+/* RE-KEYED [batch 18 LS13, jobs/the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20]: the way to the whole note is scrolling the bubble's text to its end (no sheet upright); the shape is the sheet's, so the lines below read
+   it unchanged: sh is the text scrolled into view at the end (scrollTop + clientHeight), so 'unclipped' means the end of the note is reachable. */
+const noteSheet=(b)=>b.page.evaluate(async()=>{const e=document.querySelector('[data-ct="lesson-note-sheet"]');const bt=document.querySelector('[data-ct="lesson-bubble-txt"]');
+  if(!e&&bt){bt.scrollTop=bt.scrollHeight;await new Promise(r=>setTimeout(r,300));const r=bt.getBoundingClientRect();return {sh:bt.scrollHeight,ch:Math.ceil(bt.scrollTop+bt.clientHeight),len:(bt.textContent||'').replace(/\s+/g,' ').trim().length,w:+r.width.toFixed(1),bottom:+r.bottom.toFixed(1),vh:innerHeight};}
+  if(!e)return null;const inner=e.firstElementChild;const r=inner.getBoundingClientRect();
   return {sh:inner.scrollHeight,ch:inner.clientHeight,len:(inner.innerText||'').replace(/\s+/g,' ').trim().length,
           w:+r.width.toFixed(1),bottom:+r.bottom.toFixed(1),vh:innerHeight};});
 // The squares painted with HL_HINT (chess.jsx:1114 'rgba(255,200,30,.75)', painted at 6190), by ALGEBRAIC NAME
@@ -710,7 +713,7 @@ L.run(async()=>{
     L.say(!!n&&n.more===true,geo+': and exactly then the "more ▾" badge appears',n&&n.more);
 
     // --- TC-LS-017: the sheet is the other way to the note, and the WHOLE note must fit in it unclipped.
-    await b.tapCt('lesson-note',700);
+    if(!(await b.page.evaluate(()=>!!document.querySelector('[data-ct="lesson-bubble"]'))))await b.tapCt('lesson-note',700);   /* RE-KEYED [batch 18 LS13, jobs/the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20]: with the bubble up the note is scrolled, not tapped */
     const sh=await noteSheet(b);
     L.say(!!sh,geo+': tapping an overflowing note opens the note sheet',sh);
     L.say(!!sh&&sh.sh<=sh.ch,geo+': and in the sheet the whole note is laid out UNCLIPPED (scrollHeight '+(sh&&sh.sh)+' <= clientHeight '+(sh&&sh.ch)+') - the sheet is the answer to the clip, so a sheet that clips too would be no answer',sh);

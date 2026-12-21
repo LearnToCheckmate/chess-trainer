@@ -2,20 +2,50 @@
  "job": "gate-214-certifies-the-hints-on-warning-painted-while-only-its-first-line-rect-is-checked-2026-11-27",
  "about": "#555 B3. Gate 214's TC-R346 lines at his phone 375x761, at 375x568 (short375, now a default geometry, the one the close condition names) and at 320x568: at move 1 with Hints on, the warning's first line is inside the note box AND every line rect of it is inside the box or the rest is cut by the prompt's line clamp. short375 passes on today's tree (the note box sits under the board since #554; the warning's first line 473-489 in a box 433.9-491.3). NOT COVERED: the later-move hint and board lines (TC-R347), which this change did not touch.",
  "gate": "gates/regress/214-lesson-hint-words-whole.js",
- "checks": ["TC-R346 "],
+ "checks": [
+  "TC-R346 "
+ ],
  "build": "auto",
  "situations": [
-  {"name": "kunal761", "env": {"CT_G214_GEOS": "kunal761"}},
-  {"name": "short375 375x568", "env": {"CT_G214_GEOS": "short375"}},
-  {"name": "se 320x568", "env": {"CT_G214_GEOS": "se"}}
+  {
+   "name": "kunal761",
+   "env": {
+    "CT_G214_GEOS": "kunal761"
+   }
+  },
+  {
+   "name": "short375 375x568",
+   "env": {
+    "CT_G214_GEOS": "short375"
+   }
+  },
+  {
+   "name": "se 320x568",
+   "env": {
+    "CT_G214_GEOS": "se"
+   }
+  }
  ],
  "breaks": [
-  {"name": "prompt-unclamped", "patch": "breaks/g214-prompt-unclamped.diff",
-   "why": "the lesson prompt line loses its line clamp: the hints-on warning wraps to three lines of which only the first is inside the note box, and no ellipsis shows (measured red at all three geometries, #555) RE-CUT at #555 B2 wrap-up (seat B2): since his q1 answer (the text box six lines in every phase, the noteL effect) the practice box at kunal761 and 320x568 has room for the whole unclamped warning (2 of 2 rects inside, read BLIND on 2d9ac21f) - the box's height, not the clamp, kept it in. The break now also holds the practice box at its old three lines (noteL pinned to 3 when learnPhase is practice), the box this break was cut against; that pin ALONE is 13/0 at all three geometries (trial 42f3800ae505), so the clamp is still what is under test.",
-   "mustFailIn": ["kunal761", "short375 375x568", "se 320x568"]},
-  {"name": "warning-removed", "patch": "breaks/g214-warning-removed.diff",
-   "why": "the hints-on warning is not rendered at all",
-   "mustFailIn": ["kunal761", "short375 375x568", "se 320x568"]}
+  {
+   "name": "bubble-fade-never-drawn",
+   "patch": "breaks/ls13-bubble-fade-never-drawn.diff",
+   "why": "RE-CUT [batch 18 LS13, his answer A: the note is the white bubble upright] of prompt-unclamped (the prompt's clamp is in the hidden measuring copy now, so that break could not reach the screen and read BLIND): the fade is never drawn, so the warning under the fold has no cue",
+   "mustFailIn": [
+    "short375 375x568",
+    "se 320x568"
+   ]
+  },
+  {
+   "name": "warning-removed",
+   "patch": "breaks/ls13-warning-removed.diff",
+   "why": "RE-CUT [batch 18 LS13, his answer A: the note is the white bubble upright]: the hints-on warning is left out of the bubble's text (the old patch removed it from the dark box, now only the hidden measuring copy)",
+   "mustFailIn": [
+    "kunal761",
+    "short375 375x568",
+    "se 320x568"
+   ]
+  }
  ],
  "timeoutSec": 900
 }

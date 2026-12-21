@@ -102,3 +102,18 @@ in the message itself:** https://claude.ai/code/session_01RC45u4RhtZ7AhFyMon5Qu8
 
 These rows are also in `gates/provenance-rows.tsv`, so the trailer clause passes them by full sha as "held by
 a provenance row, NOT by a trailer". The cause to avoid: `git commit -m "$(trailers)"` with an empty subject.
+
+## #557
+
+Three merge commits of build run build__1797783639411 (session_01RC45u5RHNBpmHPRQSP6ras) carry no
+Claude-Session trailer, because they were made with git's default merge message (`git merge --no-edit`).
+All three are signed. The lead found them on 21 Dec 2026 at about 05:20Z while merging RV43/RV44, amended
+the one not yet pushed (now 19610bb7), and holds the three below here and in `gates/provenance-rows.tsv`.
+
+| sha | committed | what | authoring |
+|---|---|---|---|
+| `78f58995` | 2026-12-21T02:49:14+00:00 | merge of B2's LY24 seat branch (d2f740ae) | #557 lead |
+| `39a9d4ea` | 2026-12-21T03:48:40+00:00 | merge of B3's QA47 seat branch (50e809fd) | #557 lead |
+| `a620b76e` | 2026-12-21T02:51:49+00:00 | B6's merge of the lead's 78f58995 into its seat branch (four seat commits on top) | #557 seat B6 |
+
+The cause to avoid: `git merge --no-edit`. Every merge from here passes `-F` with the trailer block.

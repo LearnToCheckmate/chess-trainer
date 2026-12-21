@@ -63,6 +63,7 @@
 // Measured, and the numbers are in the run report rather than only here.
 'use strict';
 // CONTROL-RECORD: e80c285 2026-11-11 total=45 red=2 scope=trial:962efa8a5c77 how=#550 item (124): c124, chess.jsx's DRILL_GRADES with Miss removed and Book added (['Mistake','Blunder','Book']) - G2 CONTROL Miss red (a Miss row flattened to 'a mistake') and G3b red (a Book row says 'a book'); every other line green; good trial 762fd238c730 45/0
+// CONTROL-RECORD: d4ddd97f 2026-12-21 total=46 red=2 scope=trial:05a4833c49e4 how=#557 BR13 follow-up: on the merged BR13 head d4ddd97f the coach's take counted every saved position while the drill store now keeps one card per chance - TC-R180 'the number it prints is the number the same review saved' red at kunal761 and se (5 against 4); with the count taken in chances (lead's fix, trial 785bc1ef1380) the gate is 46 of 46 green
 // CONTROL-RECORD: c33e447 2026-11-11 total=44 red=4 scope=trial:1ddf30c42dc4 how=#550 item (20): a mutant whose ct_grades2 switch is ignored (t78) - the four TC-R180 coach lines red (the new bands label 5...Qxd5 a Mistake, so the fixture's premise breaks)
 // CONTROL-RECORD: 5796549d 2026-11-24 total=45 red=3 scope=trial:8dc3968456f8 how=#553 B1 (the TC-SELCLS-CONSUMERS line added): record 1's mutant again, chess.jsx's DRILL_GRADES ['Mistake','Blunder','Book'] - G2 CONTROL Miss and G3b red, and TC-SELCLS-CONSUMERS red with them (33 PASS, 2 FAIL counted); good trial 7c25ad4319c4 45/0 with the line reading 35 PASS, 0 FAIL
 // CONTROL-RECORD: d76455f2 2026-12-03 total=46 red=2 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - D0c (every ply rendered a move line) and the consumer summary red at 375x730; the re-key 46/0 on 47c224e35e5c
@@ -752,7 +753,7 @@ L.run(async()=>{
        r=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-summary"]');const t=s.innerText||'';
          let mm=[];try{mm=JSON.parse(localStorage.getItem('ct_mymistakes')||'[]');}catch(e){}
          const you=(t.match(/\b(White|Black)\s+YOU\b/i)||[])[1]||null;
-         return {coach:(t.match(/Coach.s take\s*\n([^\n]+)/)||[])[1]||null,you,saved:mm.length};});}catch(e){r={err:String(e).slice(0,160)};}
+         return {coach:(t.match(/Coach.s take[ \t]*\n?[ \t]*([^\n]+)/)||[])[1]||null,   /* RV44 (#557): the label now heads the take's own line */you,saved:mm.length};});}catch(e){r={err:String(e).slice(0,160)};}
      await b.close();return r;};
    for(const geo of ['kunal761','se']){
      const r=await coach(geo,'Crusher9000','b','Jsmiller1112','Crusher9000',REF);

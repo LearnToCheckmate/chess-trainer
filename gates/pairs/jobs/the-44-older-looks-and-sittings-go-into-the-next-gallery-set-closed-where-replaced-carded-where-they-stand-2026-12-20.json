@@ -60,7 +60,7 @@
   {
    "name": "brx-kind-step-after-the-circled-play",
    "patch": "breaks/393-brx-kind-step-after-the-circled-play.diff",
-   "why": "the kind-sentence step is moved to 30 s, after the circled Play step, where the line is playing and the sentence is gone: TC-R557qa48g and the order line must go red",
+   "why": "the kind-sentence step is moved to 30 s, after the circled Play step (18 s), where the line is playing and the sentence is gone: TC-R557qa48g and the order line must go red",
    "mustFailIn": [
     "kunal761",
     "small-320"
