@@ -110,7 +110,14 @@ L.run(async()=>{
        if(idx<0)throw new Error('no game on screen');
        await b.page.locator('[data-ct="game-opp"]').nth(idx).click();
        await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(1000);
-       await b.tapText(/^‹ Back to games$/,{wait:1200});await b.settle(900);
+       /* RV43 (#557, batch 18 B2 re-key): sideways the summary's footer is gone and its Back to games is the top row's back arrow
+          (data-ct rev-summary-back, aria-label 'Back to games', there since #550 FMT-B-01); upright the footer's '‹ Back to games' stays.
+          So tap the footer's text button where it is drawn and the top-row back where it is not - the one Back to games each size shows. */
+       const bk=await b.page.evaluate(()=>{const v=(e)=>{const q=e.getBoundingClientRect();return q.width>0&&q.height>0&&q.top>=0&&q.bottom<=innerHeight;};
+         return [...document.querySelectorAll('button')].some(e=>/^‹ Back to games$/.test((e.innerText||'').trim())&&v(e))?'foot':[...document.querySelectorAll('[data-ct="rev-summary-back"]')].some(e=>e.getAttribute('aria-label')==='Back to games'&&v(e))?'top':null;});
+       if(!bk)throw new Error('no Back to games on the summary');
+       if(bk==='foot')await b.tapText(/^‹ Back to games$/,{wait:1200});else await b.page.locator('[data-ct="rev-summary-back"]').first().click();
+       await b.settle(900);
        p1=await b.page.evaluate(()=>Math.round(document.getElementById('root').scrollTop));}catch(e){ok7=false;L.note(gn+' place: '+String(e).slice(0,140));}
      L.say(ok7&&p0>0&&p1!=null&&Math.abs(p1-p0)<=2,gn+' TC-R317 the list keeps its place: scrolled to '+p0+', a game opened and reviewed, Back to games, and it is at '+p1+' ('+Math.round((Date.now()-t0)/1000)+' s)',{p0,p1});
      try{await b.page.evaluate(()=>{document.getElementById('root').scrollTop=0;});await b.settle(500);}catch(e){}}
