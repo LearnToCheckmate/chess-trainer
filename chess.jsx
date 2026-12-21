@@ -6397,7 +6397,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
   };
   const tabBtn=(k,lbl)=>(<button key={k} onClick={()=>setTab(k)} style={{flex:1,padding:'10px 4px',...((_bar&&!land)?{height:TOP_SZ,padding:'0 4px',boxSizing:'border-box',minWidth:0}:null),borderRadius:12,background:tab===k?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:tab===k?'1px solid var(--ac)':'1px solid rgba(255,255,255,.14)',color:tab===k?'var(--ac2)':'rgba(255,255,255,.8)',fontWeight:800,fontSize:'clamp(14px,2.7vw,14px)',cursor:'pointer'}}>{lbl}</button>);
   const cstr=STRAT[si%STRAT.length];const spos=fromFEN(cstr.fen);
-  const scell=(r,c)=>{const lt=(r+c)%2===0;const p=spos.board[r][c];return(<div key={r+'-'+c} style={{aspectRatio:'1',background:lt?light:dark,position:'relative',display:'flex',alignItems:'center',justifyContent:'center'}}>{c===0&&<span style={{position:'absolute',top:1,left:2,fontSize:9,fontWeight:700,color:lt?'#6b8460':'#d4dccd'}}>{8-r}</span>}{r===7&&<span style={{position:'absolute',bottom:0,right:2,fontSize:9,fontWeight:700,color:lt?'#6b8460':'#d4dccd'}}>{FILES[c]}</span>}{p&&<Piece t={p.t} color={p.c} sz={psz}/>}</div>);};
+  const scell=(r,c)=>{const lt=(r+c)%2===0;const p=spos.board[r][c];return(<div key={r+'-'+c} style={{aspectRatio:'1',background:lt?light:dark,position:'relative',display:'flex',alignItems:'center',justifyContent:'center'}}>{c===(tflip?7:0)&&<span style={{position:'absolute',top:1,left:2,fontSize:9,fontWeight:700,color:lt?'#6b8460':'#d4dccd'}}>{8-r}</span>}{r===(tflip?0:7)&&<span style={{position:'absolute',bottom:0,right:2,fontSize:9,fontWeight:700,color:lt?'#6b8460':'#d4dccd'}}>{FILES[c]}</span>}{p&&<Piece t={p.t} color={p.c} sz={psz}/>}</div>);};   /* batch 18 TS4 (Desk 238 follow-up): Strategy's board turns with Tactics' Flip (tflip), its letters and numbers with it */
   /* #550 formatting audit FMT-A-03/A-06 and run-answers a42 (Kunal's pick 12 Nov): ON A PHONE UPRIGHT THE BOARD SITS DIRECTLY UNDER THE TOP
      ROW ON BOTH TABS - same top, same size - and everything else is below it: one card box (the motif or idea, its line, the hint or the
      reason for a miss) that scrolls inside itself, then one row of 44pt action buttons. The answer opens OVER the board, at its foot, and
@@ -6463,7 +6463,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
           {onMenu?<TopMenu ct="tactics-menu" onClick={onMenu}/>:<span style={{width:TOP_SZ,flexShrink:0}}/>}
         </div>
         <div ref={bRef} data-ct="tactics-board" style={{gridColumn:1,gridRow:'1 / -1',width:LB,maxWidth:LB,margin:0,alignSelf:'start',display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
-          {tab==='motifs'?Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?cell(7-r,7-c):cell(r,c))):Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>scell(r,c)))}
+          {tab==='motifs'?Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?cell(7-r,7-c):cell(r,c))):Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?scell(7-r,7-c):scell(r,c)))}
         </div>
         <div ref={belowRef} data-ct="tactics-below" style={{..._col,gridRow:2,display:'flex',flexDirection:'column',minHeight:0,gap:6}}>
           {tab==='motifs'?(<>
@@ -6483,6 +6483,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
         <div data-ct="tactics-foot" style={{..._col,gridRow:3,display:'flex',flexDirection:'column',gap:6,marginTop:6,paddingBottom:'env(safe-area-inset-bottom,0px)'}}>
           <div data-ct="tactics-row" style={{display:'flex',gap:6,height:44,flexShrink:0}}>
             {tab==='motifs'&&!doneM&&<><RowBtn ct="tactics-hintbtn" label="Hint" hot={!!showHint} onClick={()=>setShowHint(h=>!h)}><RowIcon name="hint"/></RowBtn><RowBtn ct="tactics-show" label="Show answer" onClick={()=>{setShown(true);setSel(null);}}><RowIcon name="show"/></RowBtn><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}
+            {tab==='strategy'&&<><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 TS4 (Desk 238 A, follow-up): Strategy's Flip is in the third slot, where it is on Tactics; the two before it hold their place */}
           </div>
           <div data-ct="tactics-count-row" data-side="1" style={{display:'flex',alignItems:'stretch',justifyContent:'space-between',gap:6,height:TOP_SZ,flexShrink:0}}>{_sNav}</div>
         </div>
@@ -6505,13 +6506,14 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
             {_hd(cstr.title,null)}<div style={{color:'var(--ac2)',fontWeight:700,marginBottom:4}}>👀 {cstr.look}</div><div style={{color:'rgba(255,255,255,.88)'}}>{cstr.text}</div></div>)}
       </div>
       {tab==='motifs'?_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?cell(7-r,7-c):cell(r,c))),_ans)
-        :_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>scell(r,c))),null)}
+        :_bd(Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?scell(7-r,7-c):scell(r,c))),null)}
       <div ref={belowRef} data-ct="tactics-below" style={{display:'flex',flexDirection:'column',marginTop:8,minHeight:0,padding:'0 4px',position:'relative'}}>
         <div data-ct="tactics-row" style={{display:'flex',gap:8,flexShrink:0,minHeight:ACT_H /* #555 B2 job 3 (b): Previous and Next are in the top row now, so Strategy's row and a solved motif's row hold nothing; the row keeps its height so nothing moves */}}>
           {/* batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18: Tactics and Strategy's row is RowBtn, icons only;
               Next motif and Strategy's Previous / Next go to another item, so they are the blue NavTri */}
           {tab==='motifs'?(doneM?null:<><RowBtn ct="tactics-hintbtn" label="Hint" hot={!!showHint} onClick={()=>setShowHint(h=>!h)}><RowIcon name="hint"/></RowBtn><RowBtn ct="tactics-show" label="Show answer" onClick={()=>{setShown(true);setSel(null);setAnsHide(false);}}><RowIcon name="show"/></RowBtn></>)
             :null}
+          {tab==='strategy'&&<><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 TS4: Flip in the third slot, as Tactics */}
           {tab==='motifs'&&!doneM&&<RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn>}{/* batch 17 LY20 (his q6 = Desk 202 A): Hint, Show answer, then FLIP; a solved card's row stays empty, as before */}
         </div>
         {!_tShort&&(<div data-ct="tactics-count-row" style={{display:'flex',alignItems:'stretch',justifyContent:'center',gap:6,height:TOP_SZ,flexShrink:0,marginTop:6}}>{_tNav}</div>)}{/* batch 18 LY24 (his A2): the count row under the buttons - Previous, 'Motif N of M' over the motif (the strategy idea on Strategy), Next - as the lesson row's group word */}
@@ -6564,7 +6566,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
         <span style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px',flexShrink:0,whiteSpace:'nowrap'}}>{(si%STRAT.length)+1}/{STRAT.length}</span>
       </div>
       <div ref={bRef} data-ct="tactics-board" style={{maxWidth:cap,margin:_bar?'0 auto 10px':'0 auto 11px',...((_bar&&!land)?{width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginRight:0}:null),..._lb,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
-        {Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>scell(r,c)))}
+        {Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?scell(7-r,7-c):scell(r,c)))}
       </div>
       <div ref={belowRef} data-ct={_bar?'tactics-below':undefined} style={land?{gridColumn:2,gridRow:'3 / -1',alignSelf:'stretch',display:'flex',flexDirection:'column',minHeight:0}:(_bar?{height:belowH||undefined,display:'flex',flexDirection:'column',minHeight:0}:undefined)}>
       <div style={{background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:11,padding:'9px 12px',fontSize:'clamp(14px,2.7vw,14px)',color:'var(--ac2)',fontWeight:700,textAlign:'center',marginBottom:9,flexShrink:0}}>{_bar&&<div data-ct="tactics-strat-title" style={{color:'#fff',fontWeight:800,marginBottom:3}}>{cstr.title}</div>/* batch 18 LY24: the idea's title, which the switch's line no longer has room for, heads its own box */}👀 {cstr.look}</div>
