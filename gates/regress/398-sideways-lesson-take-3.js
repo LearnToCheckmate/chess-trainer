@@ -29,7 +29,7 @@
 //           the icon row; the foot inside the window; a tap on the count opens the list of the group's lessons (this one marked) and a row in it
 //           opens that lesson (demo-m4 at 761x375 and 568x320).
 //  TC-LS12h the board does not move: its rectangle is the one the tree before measured (each size, both states), and the same open and folded.
-//  TC-LS12i upright did not move (kunal761): the board, the top row, the count row, the bubble and the foot at the tree before's rectangles.
+//  TC-LS12i upright did not move (kunal761): the board, the top row, the count row, the bubble and the foot at the run branch's rectangles (LS14's).
 //  and zero app errors.
 // NOT COVERED: the real safe-area insets of a phone held sideways (env() is 0 in headless Chromium and ct_safe pads nothing; the foot's bottom
 // padding carries env(safe-area-inset-bottom)), every lesson phase beyond demo move 4 and practice move 1, the gallery card, his look on his phone.
@@ -39,8 +39,12 @@ const SIDE=(process.env.CT_G398_GEOS||'w761h375,w667h375,w568h320,w844h390,w812h
 const UPRIGHT=process.env.CT_G398_NO_UP?[]:['kunal761'];
 // the board as the tree before (85fb27eb, trial 33c52566ddd6) measured it, [left, top, width], the same in demo and practice
 const BOARD={w761h375:[3,0,375],w667h375:[3,0,375],w568h320:[3,21,278],w844h390:[3,0,390],w812h375:[3,0,375],w1280h720:null};
-// upright at kunal761 on the tree before (demo-m4): board, lesson-top, lesson-count-row, lesson-bubble, lesson-footer as [l,t,r,b]
-const UP={board:[0,226.4,375,601.4],top:[0,2,375,46],cnt:[0,46,375,90],bub:[8,163.4,367,216.4],foot:[0,706,375,761]};
+// upright at kunal761 (demo-m4): board, lesson-top, lesson-count-row, lesson-bubble, lesson-footer as [l,t,r,b]. RE-PINNED [#557 B6, the merge onto
+// the run branch]: LS14 (gate 387, jobs/upright-lesson-buttons-and-the-lesson-row-sit-right-under-the-board-with-the-moves-line-above-2026-12-20)
+// moved the count row and the foot into the column under the board and the bubble up on purpose; these are the run branch head's own rectangles
+// (0f9ba4d7, trial ea6370048fa3, read by this gate), which the merged tree must hold - LS12 changes nothing upright. Was cnt 0,46,375,90, bub
+// 8,163.4,367,216.4, foot 0,706,375,761 (85fb27eb, trial 33c52566ddd6).
+const UP={board:[0,226.4,375,601.4],top:[0,2,375,46],cnt:[4,658.9,371,702.9],bub:[8,130.9,367,183.9],foot:[0,600.9,375,702.9]};
 const LAUNCH=(geo,name)=>L.launch({geo,name,store:{ct_pool:'3'}});
 const READ=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();if(r.width<1&&r.height<1)return null;return {l:r1(r.left),t:r1(r.top),r:r1(r.right),b:r1(r.bottom),w:r1(r.width),h:r1(r.height)};};
   const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;const cs=getComputedStyle(e);return cs.visibility!=='hidden'&&cs.display!=='none';};
@@ -125,6 +129,6 @@ L.run(async()=>{
     const P=geo+' demo-m4: ';
     L.say(!!m&&!!m.board&&!!m.foot,P+'TC-LS12a PRECONDITION the upright lesson is up'+(err?' ('+err+')':''),m&&{board:m.board,foot:m.foot});
     if(m){const got={board:m.board,top:m.top,cnt:m.cnt,bub:m.bub,foot:m.foot};const bad=Object.keys(UP).filter(k=>!eqR(got[k],UP[k]));
-      L.say(bad.length===0,P+'TC-LS12i upright did not move: the board, top row, count row, bubble and foot at the tree before\'s rectangles'+(bad.length?' - MOVED: '+bad.map(k=>k+' '+JSON.stringify(got[k])+' (was '+UP[k].join(',')+')').join('; '):''),got);}
+      L.say(bad.length===0,P+'TC-LS12i upright did not move: the board, top row, count row, bubble and foot at the run branch\'s (LS14\'s) rectangles'+(bad.length?' - MOVED: '+bad.map(k=>k+' '+JSON.stringify(got[k])+' (was '+UP[k].join(',')+')').join('; '):''),got);}
     L.say(!!m&&b.errs.length===0,P+'TC-LS12 zero app errors',b.errs.slice(0,3));await b.close();}
 },'398-sideways-lesson-take-3');

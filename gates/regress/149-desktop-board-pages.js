@@ -54,6 +54,7 @@
 // CONTROL-RECORD: efdc7792 2026-12-21 total=55 red=6 scope=env:CT_149_TAC_ONLY=1,trial:60a0dd9534ff how=#557 B2 (gate 149 after LY24), a break shifting the Tactics group 60px left (translateX on its fixed container): TC-R225a red at all six computer sizes (centre 576 against 636 at 1280x600); the real tree 55/0
 // CONTROL-RECORD: efdc7792 2026-12-21 total=215 red=20 scope=trial:c4a3e1bf9d3a how=#557 B2, a break putting the sideways top bar 40px up over its top row (games and Review): TC-R225f red at the 4 Review sizes and 12 game lines (2 corner buttons met), plus the 4 TC-R225m reds that are red on the real tree too (B6's, LS12); the real tree (734d7e59dca6) 211/4
 // CONTROL-RECORD: efdc7792 2026-12-21 total=215 red=4 scope=trial:4f83af987f8b how=#557 B2, 78f58995's chess.jsx (LY24 landed, the tree the 23 reds were read on) under the re-keyed gate and lib.onHome: only the 4 TC-R225m lines red (B6's) - TC-R225a, TC-R225f and the 761x375 pp-m0 precondition green, so those 19 reds were the pins, not the app
+// CONTROL-RECORD: 17a7e2db 2026-12-21 total=222 red=17 scope=trial:c9f32a87283b how=#557 B6 (LS12 merged onto the run branch), TC-R225m re-keyed from /^(Home|Menu and settings)$/ (one button since q3) to the sideways lesson's top row /^(Close lesson|Menu and settings)$/: a break that does not draw the lesson's top row (lesson-side-top behind false&&) - the TC-R225m practice-m0 PRECONDITION red at 667x375, 761x375, 844x390 and 932x430 (btns 0) and TC-R225j's corner PRECONDITION red at the four laptop sizes; the real merged tree (trial 3d98d889d0ad) 241/0
 const L=require('../lib');const LS=require('../drive/lesson');const P=require('../drive/play');const R=require('../drive/review');
 /* #550 helper A, r19 audit A4 [jobs/r19-phone-geometry-audit-is-red-on-the-branch-and-a4c-reads-short-as-a-dead-geos-key-2026-11-14]:
    a geometry is asked by its ENTRY (w, h), never its key or label, so a renamed GEOS key throws here instead of silently skipping a branch. */
@@ -167,7 +168,10 @@ L.run(async()=>{
     L.say(!!pn&&pn.found&&pn.visible,tag+' practice-m0: TC-R225n practice opens with its "Your move" prompt on screen in the column (at '+(pn&&pn.at)+', column '+(pn&&pn.clip)+', scrolled '+(pn&&pn.scroll)+')',pn);
     // TC-R225m needs the column SCROLLED (a player reading down): scroll it to its foot, as a finger would, then read.
     await b.page.evaluate(()=>{const col=document.querySelector('.ctside');if(col)col.scrollTop=col.scrollHeight;});await b.settle(400);
-    const m=await b.page.evaluate(()=>{const bt=[...document.querySelectorAll('button')].filter(x=>/^(Home|Menu and settings)$/.test(x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().width>0).map(x=>x.getBoundingClientRect());
+    // [#557 B6, LS12 take 3] the corner Home went at LY24's q3 and a sideways lesson's top row (lesson-side-top) now heads its column: the back
+    // chevron 'Close lesson' beside the name, and the menu. Those two are what the column's text must not paint under, so they are the pair
+    // asked for (the old /^(Home|Menu and settings)$/ found one button since q3, so the precondition below was red on every tree).
+    const m=await b.page.evaluate(()=>{const bt=[...document.querySelectorAll('button')].filter(x=>/^(Close lesson|Menu and settings)$/.test(x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().width>0).map(x=>x.getBoundingClientRect());
       const col=document.querySelector('.ctside');if(!col||bt.length<2)return {btns:bt.length,col:!!col};const cr=col.getBoundingClientRect();
       const tw=document.createTreeWalker(col,NodeFilter.SHOW_TEXT);let n;const under=[];
       while((n=tw.nextNode())){if(!n.textContent.trim())continue;const el=n.parentElement;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||+cs.opacity===0)continue;
@@ -178,7 +182,7 @@ L.run(async()=>{
         if(q.width>0&&q.height>0&&cs.visibility!=='hidden'&&+cs.opacity>0)stray.push(el.tagName+'@'+Math.round(q.left)+','+Math.round(q.top));}
       return {btns:bt.length,col:true,colTop:Math.round(cr.top),scroll:Math.round(col.scrollTop),btnBottom:Math.round(Math.max(...bt.map(k=>k.bottom))),under,stray};});
     L.say(ok&&m.btns===2&&m.col&&m.scroll>0,tag+' practice-m0: TC-R225m PRECONDITION the sideways lesson is in practice with its column scrolled to its foot ('+JSON.stringify({btns:m.btns,col:m.col,scroll:m.scroll})+')',m);
-    if(m.col&&m.btns===2){L.say(m.under.length===0,tag+' practice-m0: TC-R225m no text of the scrolled column paints under the corner Home or menu ('+(m.under.slice(0,4).join(' | ')||'none')+'; column clips at '+m.colTop+', buttons end at '+m.btnBottom+')',m);
+    if(m.col&&m.btns===2){L.say(m.under.length===0,tag+' practice-m0: TC-R225m no text of the scrolled column paints under the top row Close lesson or menu ('+(m.under.slice(0,4).join(' | ')||'none')+'; column clips at '+m.colTop+', buttons end at '+m.btnBottom+')',m);
       L.say(m.stray.length===0,tag+' practice-m0: TC-R225m no stray menu glyph is painted outside a menu button ('+(m.stray.join(' ')||'none')+')',m.stray);}
     L.say(b.errs.length===0,tag+': TC-R225m zero app errors',b.errs.slice(0,3));await b.close();}
   // (d) the Review More sheet, (e) the Review corner slot
