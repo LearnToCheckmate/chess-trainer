@@ -36,7 +36,7 @@ const CARDS=[
  {id:'RVQ',n:30,h:138000,steps:['RVQ-1','RVQ-2','RVQ-3','RVQ-4','RVQ-5']},
  {id:'RVA',n:31,h:27000,steps:['RVA-1','RVA-2','RVA-3','RVA-4']},
  {id:'RVE',look:'L25',job:'RV29',n:19,h:81000,steps:['RVE-1','RVE-2','RVE-3','RVE-4','RVE-5']},
- {id:'BRX',look:'L22',job:'BR6',n:22,h:57000,steps:['BRX-1','BRX-2','BRX-3','BRX-4','BRX-5','BRX-6']},
+ {id:'BRX',look:'L22',job:'BR6',n:22,h:51000,steps:['BRX-1','BRX-2','BRX-3','BRX-4','BRX-5','BRX-6']},
 ];
 const CAP=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rec-cap"]');if(!e)return null;const d=e.querySelectorAll(':scope > div');
   const head=d.length>=2?(d[d.length-2].innerText||''):'';const body=d.length>=1?(d[d.length-1].innerText||''):'';return {head:head.replace(/\s+/g,' ').trim(),body:body.replace(/\s+/g,' ').trim()};});
@@ -55,7 +55,9 @@ const READ=()=>{const vis=(e)=>{if(!e)return false;const r=e.getBoundingClientRe
     engTx:(()=>{const e=document.querySelector('[data-ct="rev-engline-moves"]');const t=e?(e.textContent||'').trim():'';const c=document.querySelector('[data-ct="rev-lines"][data-state="ready"] [data-ct="rev-line-card"]');return c?'LINES':(t||null);})(),   /* the line has arrived: the best-three cards (the Moves view since #554 item 63) or the engine row */
     kind:(()=>{const k=document.querySelector('[data-ct="pz-kind-line"]');if(!k)return null;const r=k.getBoundingClientRect();const x=r.left+Math.min(40,r.width/2),y=r.top+Math.min(9,r.height/2);const h=document.elementFromPoint(x,y);
       return {tx:(k.innerText||'').replace(/\s+/g,' ').trim(),on:r.top>=0&&r.bottom<=innerHeight&&r.height>0,hit:!!h&&(h===k||k.contains(h))};})(),
-    solved:!!document.querySelector('[data-ct="pz-msg"]')};};
+    solved:!!document.querySelector('[data-ct="pz-msg"]'),
+    lineSay:(()=>{const e=document.querySelector('[data-ct="pz-line-say"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;})(),   /* QA47 (batch 18, B3): the circled Play's line, as the card says it ('3 of 8: ...') */
+    lost:!!document.querySelector('[data-ct="pz-on-say"][data-lost="1"]'),badge:(()=>{const e=document.querySelector('[data-ct="rev-badge"]');return e?(e.textContent||'').trim():null;})()};};
 L.run(async()=>{
   for(const geo of GEOS){
     const g=geo==='se'?'320x568':(geo==='kunal761'?'375x761':geo);
@@ -81,7 +83,7 @@ L.run(async()=>{
         const m=/\u00b7\s([A-Z]{3}-\d+)\s\u00b7/.exec(' '+c.head+' ');const sid=m?m[1]:null;
         if(sid&&(!seen.length||seen[seen.length-1].id!==sid))seen.push({id:sid,words:c.body,last:c.body});else if(sid)seen[seen.length-1].last=c.body;
         if(sid){const r=await b.page.evaluate(READ).catch(()=>null);if(r)(reads[sid]||(reads[sid]=[])).push(r);
-          if(C.id==='BRX'&&sid==='BRX-1'&&!moved){moved=true;try{await b.move('e1','e7',0);}catch(e){}}   /* he plays the brilliant move; the tap wait ends on that press */
+          /* QA47 (batch 18, B3): the app plays the brilliant move itself at BRX-1 (his rule of 19 Dec), so the gate no longer plays it for him */
           if(C.id==='RVE'&&r&&(sid==='RVE-3'||sid==='RVE-4')){if(tFirst===null)tFirst=Date.now();if(tLine===null&&r.engTx&&r.engTx!=='\u2026')tLine=Date.now();}}
         await b.settle(250);
       }
@@ -102,6 +104,11 @@ L.run(async()=>{
         const k3=R('BRX-3').filter(r=>r.kind);const sol=R('BRX-2').some(r=>r.solved);
         L.say(sol,tag+'TC-R557qa48g PRECONDITION the card was solved by the brilliant move and its box is up at BRX-2',{n:R('BRX-2').length});
         L.say(k3.length>=1&&k3.some(r=>r.kind.on&&r.kind.hit&&/^[A-Z][^:]*: [A-Z].*\.$/.test(r.kind.tx)),tag+'TC-R557qa48g BRX-3 shows the solved card\'s kind sentence ON SCREEN and it is what a finger hits ('+k3.length+' samples: "'+(k3.length?k3[k3.length-1].kind.tx:'none')+'")',{k3:k3.slice(-2)});
+        /* QA47 (batch 18, B3): the app makes every move on BRX - it solved the card itself (BRX-2 reads solved with no move from this gate), pressed the circled Play (BRX-4 reads the line's own 'N of M' words) and played on with a weak move that the card names and marks ?? (BRX-5 reads lost and the ?? badge) */
+        const l4=R('BRX-4').filter(r=>r.lineSay),l5=R('BRX-5').filter(r=>r.lost);
+        L.say(sol&&R('BRX-1').length>=1,tag+'TC-R557qa47h the app played the brilliant move: the card is solved at BRX-2 and this gate played no move ('+R('BRX-2').filter(r=>r.solved).length+' samples solved)',{n:R('BRX-2').length});
+        L.say(l4.length>=1&&l4.some(r=>/^\d+ of \d+: /.test(r.lineSay)),tag+'TC-R557qa47h the app pressed the circled Play: the line says its step by itself at BRX-4 ("'+(l4.length?l4[l4.length-1].lineSay:'none')+'")',{n:l4.length});
+        L.say(l5.length>=1&&l5.some(r=>r.badge==='??'),tag+'TC-R557qa47h the app played on with a weak move: the card names it lost and marks it ?? at BRX-5 ('+l5.length+' samples)',{n:l5.length,badge:l5.slice(-1).map(r=>r.badge)});
       }else{
         const a1=R('RVA-1');
         L.say(a1.length>=1&&a1.some(r=>r.chipsVis&&r.chips>0),tag+'TC-R557qa48c DENOMINATOR the account chips are on screen ('+a1.filter(r=>r.chipsVis).length+' of '+a1.length+' samples, up to '+Math.max(0,...a1.map(r=>r.chips))+' chip parts)',{a1:a1.slice(0,2)});
