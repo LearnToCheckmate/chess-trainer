@@ -32,6 +32,7 @@
 // group word under the count, the row above the board; f next and previous lesson (the name read from the top row's lesson-name); g in
 // practice; h with the More sheet up one count on the screen, above the board. Where each row sits is gate 997's (TC-R555q1a..h).
 // CONTROL-RECORD: 969f2903 2026-12-09 total=13 red=4 scope=env:CT_G300_GEO=se how=#555 B2, his rule of 9 Dec (docs/run-answers build__1796689671409-the-board-is-always-as-big-as-it-can-be-wed-9-dec: "The board size should always be maximized ... a bar, a row or a text box gives way to it"), THE TREE BEFORE THE FOLD (e96a3dde's chess.jsx, trial 0268abc143ea: the Lesson row on the screen under the top row at 320x568, the board 310.9): the gives-way line (counts 1, board 310.9), the in-the-sheet line, TC-R541f and TC-R541h (the count not the sheet's) red; the head (trial 7a87fe762f20) 35/0 at kunal761, 390 and se
+// CONTROL-RECORD: 5656371f 2026-12-21 total=35 red=4 scope=trial:e83d4d6759c2 how=#557 B2, THE TREE BEFORE LS14 (53314f1e's chess.jsx, src 1e594672a798: the Lesson row above the board at 700 tall and up) on the re-key to the row UNDER the board: TC-R541e (the row under the board) and TC-R541h (the one count under the board) red at kunal761 and 390 (row top 46, count top 53, board 226..601); se green (unchanged). The head (trial 25cbef5ca085) 35/0
 // RE-KEYED [#555 B2, the same rule; the lead's ruling that it governs here]: UNDER 700 TALL (se) the Lesson row gives way to the board and is the More
 // sheet's first row (6a0b9ce6's lessonCountFold), so a new line asserts it is gone from the screen with the board the screen's width, and TC-R541e..h
 // read it with the More sheet open (e and h: the count inside the sheet). 700 AND OVER (kunal761, 390) nothing changes: the row is above the board.
@@ -73,7 +74,10 @@ L.run(async()=>{
     L.say(!!lw&&!!lp&&lp.dis===true&&!!ln&&ln.dis===false&&l.words.filter(x=>/^Lesson \d+ of \d+$/.test(x.t)).length===1,T+'TC-R541e "Lesson 1 of M" is painted between them, once on the screen, the previous lesson off on the first and the next on',l&&{words:l.words.map(x=>x.t),prev:lp&&lp.dis,next:ln&&ln.dis});
     L.say(!!lw&&!!lw.under&&lw.under.t==='Openings'&&lw.under.y>=lw.b-0.5&&lw.under.b<=lp.b+0.5&&!lw.under.cut&&l.lessonName==='Italian Game',T+'TC-R541e the group word is under the count, inside the row, not cut, and the lesson\'s name is the top row\'s ('+JSON.stringify(lw&&lw.under)+', '+(l&&l.lessonName)+')');
     const lwS=l&&l.words.find(x=>/^Lesson \d+ of \d+$/.test(x.t));
-    L.say(!!l&&!!l.board&&Math.abs(l.board.w-l.vw)<=0.6&&!!lp&&!!lwS&&(fold?lwS.sheet:(!lwS.sheet&&lp.b<=l.board.y+0.5)),T+(fold?'TC-R541e (under 700 tall) the Lesson row is in the More sheet':'TC-R541e the Lesson row is above the board')+' and the board is as wide as the screen ('+(l&&l.board?l.board.w+' of '+l.vw+', top '+l.board.y:'none')+', in the sheet '+(lwS&&lwS.sheet)+')',l&&l.board);
+    L.say(!!l&&!!l.board&&Math.abs(l.board.w-l.vw)<=0.6&&!!lp&&!!lwS&&(fold?lwS.sheet:(!lwS.sheet&&lp.y>=l.board.b-0.5&&lwS.y>=l.board.b-0.5)),T+(fold?'TC-R541e (under 700 tall) the Lesson row is in the More sheet':'TC-R541e the Lesson row is under the board (LS14)')+' and the board is as wide as the screen ('+(l&&l.board?l.board.w+' of '+l.vw+', top '+l.board.y+', bottom '+l.board.b:'none')+', row top '+(lp&&lp.y)+', count top '+(lwS&&lwS.y)+', in the sheet '+(lwS&&lwS.sheet)+')',l&&l.board);
+    /* RE-KEYED [#557 B2, LS14 ee0357ef, jobs/...-lesson-row-right-under-the-board-with-the-moves-line-above-2026-12-20]: at 700 tall and up the
+       Previous / Lesson N of M / Next row sits in the column UNDER the board (659 at 375x761), so the line reads the previous-lesson button's top
+       and the count's top at or below the board's bottom; it was "above the board" (lp.b <= board top). Under 700 tall nothing changes. */
     /* RE-KEYED [#555 B2, his rule of 9 Dec, docs/run-answers build__1796689671409-the-board-is-always-as-big-as-it-can-be-wed-9-dec: "The board size should
        always be maximized ... a bar, a row or a text box gives way to it"]: under 700 tall the row is read in the More sheet and the board is the screen's
        width (320 at se, was at least 300 beside the row's 310.88); 700 and over the row is on the screen above the board, unchanged. */
@@ -96,11 +100,11 @@ L.run(async()=>{
         const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];
         const sheetUp=[...document.querySelectorAll('button')].some(x=>v(x)&&/^Copy moves$/.test((x.getAttribute('aria-label')||x.textContent||'').trim()))||[...document.querySelectorAll('button')].some(x=>v(x)&&/^(‹|›)/.test((x.textContent||'').trim()));
         const inSheet=e=>{for(let x=e.parentElement;x;x=x.parentElement){if(getComputedStyle(x).position==='fixed'&&!(g&&x.contains(g)))return true;}return false;};
-        const we=[...document.querySelectorAll('div,span')].filter(e=>v(e)&&[...e.childNodes].some(c=>c.nodeType===3&&/^Lesson \d+ of \d+$/.test(c.textContent.trim())));const w=we.map(e=>Math.round(e.getBoundingClientRect().bottom));
-        return {sheetUp,w,sheet:we.map(inSheet),boardTop:g?Math.round(g.getBoundingClientRect().top):null};});
+        const we=[...document.querySelectorAll('div,span')].filter(e=>v(e)&&[...e.childNodes].some(c=>c.nodeType===3&&/^Lesson \d+ of \d+$/.test(c.textContent.trim())));const w=we.map(e=>Math.round(e.getBoundingClientRect().bottom)),wTop=we.map(e=>Math.round(e.getBoundingClientRect().top));
+        return {sheetUp,w,wTop,sheet:we.map(inSheet),boardTop:g?Math.round(g.getBoundingClientRect().top):null,boardBot:g?Math.round(g.getBoundingClientRect().bottom):null};});
       await b.page.mouse.click(8,8);await b.settle(300);}catch(e){L.note(T+'more sheet: '+String(e).slice(0,140));}
     L.say(!!h&&h.sheetUp,T+'TC-R541h DENOMINATOR the More sheet is up ('+JSON.stringify(h)+')');
-    L.say(!!h&&h.w.length===1&&h.boardTop!=null&&(fold?h.sheet[0]===true:(h.sheet[0]===false&&h.w[0]<=h.boardTop+0.5)),T+'TC-R541h with the More sheet up there is ONE "Lesson N of M" on the screen and it is the Lesson row\'s, '+(fold?'the sheet\'s first row (under 700 tall)':'above the board')+' ('+JSON.stringify(h)+')');
+    L.say(!!h&&h.w.length===1&&h.boardTop!=null&&(fold?h.sheet[0]===true:(h.sheet[0]===false&&h.boardBot!=null&&h.wTop[0]>=h.boardBot-0.5)),T+'TC-R541h with the More sheet up there is ONE "Lesson N of M" on the screen and it is the Lesson row\'s, '+(fold?'the sheet\'s first row (under 700 tall)':'under the board (LS14; was above it)')+' ('+JSON.stringify(h)+')');
     L.say(b.errs.length===0,T+'TC-R541 zero app errors',b.errs.slice(0,3));
     await b.browser.close();}
 },'300-previous-and-next-in-the-top-row-everywhere');
