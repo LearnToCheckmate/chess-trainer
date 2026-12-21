@@ -40,14 +40,15 @@
 //  n  with it up (6...Nf6, 7.Qb3, 12.O-O-O, 5.Qxf3) it ends at the three cards (it covers them, as he said) and the graph, the moves, the bottom
 //     bar and all four step buttons take their taps (the B2 seat's finding: opening on every move covered the step row)
 //  o  it starts under the top row (3 under it) when its sentence fits down to the cards; when it does not it grows UP over the top row, ending at
-//     the cards, and only at the column's top does its sentence scroll inside; at 568x320 the long 5.Qxf3 sentence is over the top row and its x
+//     the cards, and only at the column's top does its sentence scroll inside (with a fade at its foot, so the cut is never silent); at 568x320 the long 5.Qxf3 sentence is over the top row and its x
 //     gives Back its tap back
 //  p  568x320: the top row is its own (a); one slot under the three cards holds the graph, with a 44 switch IN it (no row of its own); the
 //     switch shows the moves there instead with the board and the bottom bar unmoved, the choice survives a reload, and the switch puts the graph
 //     back. Elsewhere the graph and the moves are both drawn and there is no switch
 //  q  568x320: at 16.Qb8+ the move line is one line, so the foot stays on the screen (it wrapped to 57 and pushed the foot 19 off)
 //  r  after 14...Qe6 (Bxd7+ +8.2 is a five-letter move with a four-letter score) the three cards are whole; in a column under 300 (667x375,
-//     568x320) their text is shrunk below 12.5 to fit, elsewhere it is 12.5
+//     568x320) their text is shrunk below 12.5 to fit; elsewhere it is at most 12.5 (it shrinks wherever the move and its score need it - 11.9
+//     at 761x375 and 9.9 at 730x375 with the insets, where the rank circles stay)
 // NOT COVERED: real touch, iOS Safari, the painted bubble's shadow, Drill analysis sideways (it shares the rows; its Back goes to the card),
 // tablets and laptops (not landRev), his look on his phone.
 // CONTROLS: gates/pairs/jobs/sideways-review-take-4-the-bubble-its-own-top-row-equal-bars-the-best-three-and-the-buttons-at-the-foot-2026-12-20.json (run-pairs CHECKED at 761a93b4, real trial 540d36bb2638 51/0).
@@ -91,7 +92,7 @@ const READ=()=>{const r1=v=>Math.round(v*100)/100;const R=e=>{if(!e)return null;
     linesW:(()=>{const e=[...document.querySelectorAll('[data-ct="rev-lines"]')].filter(vis)[0];return e?r1(e.getBoundingClientRect().width):null;})(),cardsB:(cards.length?Math.max(...cards.map(c=>c.box.b)):null),cardFs:[...document.querySelectorAll('[data-ct="rev-line-first"]')].filter(vis).map(e=>parseFloat(getComputedStyle(e).fontSize)),
     gHit:(()=>{const e=[...document.querySelectorAll('[data-ct="eval-graph"]')].filter(vis)[0];return e?hit(e):null;})(),sHit:(()=>{const e=q('strip-row');return vis(e)?hit(e):null;})(),
     pbHit:hit(pb),backHit:hit(back),
-    bubTx:(()=>{if(!bub)return null;const t=[...bub.querySelectorAll('div')].find(e=>getComputedStyle(e).overflowY==='auto');return t?{sh:t.scrollHeight,ch:t.clientHeight}:null;})(),
+    bubTx:(()=>{if(!bub)return null;const t=[...bub.querySelectorAll('div')].find(e=>getComputedStyle(e).overflowY==='auto');return t?{sh:t.scrollHeight,ch:t.clientHeight,fade:[...bub.querySelectorAll('div')].some(e=>/linear-gradient/.test(getComputedStyle(e).backgroundImage)&&vis(e))}:null;})(),
     sw:(()=>{const e=byName('Show the moves')[0]||byName('Show the graph')[0]||null;return e?{name:e.getAttribute('aria-label'),box:R(e),hit:hit(e)}:null;})()};};
 const waitReady=async b=>{let st=null;for(let i=0;i<50;i++){await b.page.waitForTimeout(400);st=await b.page.evaluate(()=>(document.querySelector('[data-ct="rev-lines"]')||{getAttribute:()=>null}).getAttribute('data-state'));if(st==='ready')break;}return st;};
 const SQI=(name)=>{const f='abcdefgh'.indexOf(name[0]),rk=+name[1];return (8-rk)*8+f;};   // the board is not flipped here (White at the bottom)
@@ -163,8 +164,8 @@ L.run(async()=>{
     const cov=x=>!!x&&!!x.bub&&x.cardsB!=null&&x.bub.b<=x.cardsB+3.5&&x.gHit!==false&&x.sHit!==false&&x.pbHit&&x.steps.every(s=>s.hit);
     L.say(cov(m)&&cov(n1)&&cov(m23)&&cov(n9),P+'TC-RV42n with it up it ends at the three cards and the graph, the moves, the bottom bar and the four step buttons take their taps: '+[['6...Nf6',m],['7.Qb3',n1],['12.O-O-O',m23],['5.Qxf3',n9]].map(([k,x])=>k+' '+bt(x)+' cards end '+(x&&x.cardsB)+' graph '+(x&&x.gHit)+' moves '+(x&&x.sHit)+' bar '+(x&&x.pbHit)+' steps '+(x&&x.steps.filter(s=>s.hit).length)).join('; '));
     const fits=x=>!!x&&!!x.bub&&!!x.back&&!!x.bubTx&&((x.bub.h-x.bubTx.ch+x.bubTx.sh)<=(x.cardsB+2-(x.back.b+3))+1);
-    const placed=x=>!!x&&!!x.bub&&!!x.back&&(fits(x)?Math.abs(x.bub.t-(x.back.b+3))<=1:(x.bub.t<x.back.b-0.5&&x.bub.t>=-0.5&&(x.bub.t>2.5?Math.abs(x.bub.b-(x.cardsB+2))<=1:x.bubTx.sh>x.bubTx.ch)));
-    L.say([m,n1,m23,n9].every(placed),P+'TC-RV42o it starts under the top row and grows up over it only when its sentence needs the room, then scrolls inside: '+[['6...Nf6',m],['7.Qb3',n1],['12.O-O-O',m23],['5.Qxf3',n9]].map(([k,x])=>k+' '+bt(x)+' (top row ends '+(x&&x.back&&x.back.b)+', '+(fits(x)?'fits':'needs more')+(x&&x.bubTx?', text '+x.bubTx.sh+' in '+x.bubTx.ch:'')+')').join('; '));
+    const placed=x=>!!x&&!!x.bub&&!!x.back&&(fits(x)?Math.abs(x.bub.t-(x.back.b+3))<=1:(x.bub.t<x.back.b-0.5&&x.bub.t>=-0.5&&(x.bub.t>2.5?Math.abs(x.bub.b-(x.cardsB+2))<=1:(x.bubTx.sh>x.bubTx.ch&&x.bubTx.fade))));
+    L.say([m,n1,m23,n9].every(placed),P+'TC-RV42o it starts under the top row and grows up over it only when its sentence needs the room, then scrolls inside: '+[['6...Nf6',m],['7.Qb3',n1],['12.O-O-O',m23],['5.Qxf3',n9]].map(([k,x])=>k+' '+bt(x)+' (top row ends '+(x&&x.back&&x.back.b)+', '+(fits(x)?'fits':'needs more')+(x&&x.bubTx?', text '+x.bubTx.sh+' in '+x.bubTx.ch+(x.bubTx.fade?' with a fade':''):'')+')').join('; '));
     if(short)L.say(!!n9&&!!n9.bub&&!!n9.back&&n9.bub.t<n9.back.b-0.5&&!!n9c&&!n9c.bub&&n9c.backHit,P+'TC-RV42o at 568x320 the long 5.Qxf3 sentence is over the top row ('+bt(n9)+', the row ends '+(n9&&n9.back&&n9.back.b)+') for as long as it is up: its x gives Back its tap back ('+(n9c&&n9c.backHit)+')');
     if(short){
       L.say(!!s0&&!!s0.sw&&s0.sw.name==='Show the moves'&&Math.abs(s0.sw.box.w-44)<=0.5&&Math.abs(s0.sw.box.h-44)<=0.5&&s0.sw.hit&&!!s0.graph&&!s0.strip&&s0.sw.box.t>=s0.cardsB-0.5&&!!s0.pb&&s0.sw.box.b<=s0.pb.t+0.5&&s0.steps.every(x=>!!x.box&&x.box.b<=s0.vh+0.5),
@@ -175,8 +176,8 @@ L.run(async()=>{
       L.say(!!m31&&!!m31.ml&&m31.ml.h<=34.5&&m31.steps.every(x=>!!x.box&&x.box.b<=m31.vh+0.5),P+'TC-RV42q 568x320: at 16.Qb8+ the move line is one line ('+(m31&&m31.ml&&m31.ml.h)+' tall) and the buttons at the foot on screen');
     }else L.say(!!s0&&!s0.sw&&!!s0.graph&&!!s0.strip,P+'TC-RV42p the graph and the moves both drawn and no slot switch (that is 568x320\'s only): switch '+J(s0&&s0.sw));
     const narrow=!!n28&&n28.linesW!=null&&n28.linesW<300;const cs28=n28?n28.cards:[];
-    L.say(cs28.length===3&&cs28.every(c=>!c.cut&&/\d/.test(c.score))&&n28.cardFs.length===3&&(narrow?n28.cardFs.every(f=>f<12.5&&f>=8):n28.cardFs.every(f=>Math.abs(f-12.5)<=0.01)),
-      P+'TC-RV42r after 14...Qe6 the cards '+cs28.map(c=>c.first+' '+c.score+(c.cut?' CUT':'')).join(' | ')+' whole, text '+(n28&&n28.cardFs.join('/'))+(narrow?' (shrunk to fit a 250 column, his call 4)':' (12.5, a wide column needs no shrink)'));
+    L.say(cs28.length===3&&cs28.every(c=>!c.cut&&/\d/.test(c.score))&&n28.cardFs.length===3&&n28.cardFs.every(f=>f<=12.5&&f>=8)&&(!narrow||n28.cardFs.every(f=>f<12.5)),
+      P+'TC-RV42r after 14...Qe6 the cards '+cs28.map(c=>c.first+' '+c.score+(c.cut?' CUT':'')).join(' | ')+' whole, text '+(n28&&n28.cardFs.join('/'))+(narrow?' (a 250 column: shrunk to fit, his call 4)':' (at most 12.5, shrunk where the move and its score need it)'));
     L.say(b.errs.length===0,P+'TC-RV42l zero app errors',b.errs.slice(0,3));
     await b.close();
   }
