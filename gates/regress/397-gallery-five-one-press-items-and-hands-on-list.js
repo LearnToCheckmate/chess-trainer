@@ -74,11 +74,15 @@ L.run(async()=>{
   }
   if(!ONLY.length||ONLY.includes('small')){
     const b=await L.launch({geo:'se',name:'g397-small',store:{ct_pool:'3'}});await b.open();await openGallery(b);
-    const r=await b.page.evaluate(async()=>{const out=[];const P=document.querySelector('[data-ct="gallery-panel"]');
-      for(const d of ['gal-rec-up','gal-rec-sw','gal-rec-pdu','gal-rec-pds','gal-rec-dsk','gal-hands']){const e=document.querySelector('[data-ct="'+d+'"]');if(!e){out.push({d,miss:true});continue;}
-        const r0=e.getBoundingClientRect();out.push({d,h:Math.round(r0.height)});}
+    /* below 640 tall the iPad, computer and hands-on controls fold under ONE line (gate 249 TC-GL-007: six buttons pushed the first card out of its clip at 320x568): up, sideways and that line are above, and opening it shows the other four */
+    const rd=()=>b.page.evaluate(()=>{const out=[];const P=document.querySelector('[data-ct="gallery-panel"]');
+      for(const d of ['gal-rec-up','gal-rec-sw','gal-more','gal-rec-pdu','gal-rec-pds','gal-rec-dsk','gal-hands']){const e=document.querySelector('[data-ct="'+d+'"]');if(!e){out.push({d,miss:true});continue;}const r0=e.getBoundingClientRect();out.push({d,h:Math.round(r0.height)});}
       return {out,cw:P?P.scrollWidth<=P.clientWidth+1:false};});
-    L.say(r.out.length===6&&r.out.every(x=>!x.miss&&x.h>=44)&&r.cw,'TC-R557qa47g at 320x568 the five Record buttons and the hands-on opener are each 44 tall or more and nothing spills sideways ('+r.out.map(x=>x.d.replace('gal-','')+':'+(x.h||'-')).join(' ')+')',r);
+    const r0=await rd();const folded=r0.out.filter(x=>!x.miss).map(x=>x.d);
+    L.say(JSON.stringify(folded)===JSON.stringify(['gal-rec-up','gal-rec-sw','gal-more'])&&r0.out.filter(x=>!x.miss).every(x=>x.h>=44),'TC-R557qa47g at 320x568 the two iPhone buttons and ONE line for the rest are on screen, each 44 tall or more ('+folded.join(', ')+')',r0);
+    await b.page.locator('[data-ct="gal-more"]').click();await b.page.waitForTimeout(300);
+    const r=await rd();
+    L.say(r.out.length===7&&r.out.every(x=>!x.miss&&x.h>=44)&&r.cw,'TC-R557qa47g opened, the five Record buttons and the hands-on opener are each 44 tall or more and nothing spills sideways ('+r.out.map(x=>x.d.replace('gal-','')+':'+(x.h||'-')).join(' ')+')',r);
     L.say(b.errs.length===0,'TC-R557qa47 zero app errors (small)',b.errs.slice(0,3));await b.browser.close();
   }
   // THE OPENING SOUND, on each of the five items: the two iPhone items must show the line and play the notes twice before their first card; the others none
