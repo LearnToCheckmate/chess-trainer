@@ -20,6 +20,7 @@
 // THE ENGINE BRANCH, STATED: launches pass ct_pool '3', so the drill's engine is the pooled Stockfish path as in gate 124. Which line the engine
 // returns is not under the gate's control; b and c were measured identical over repeated runs on this machine (DR4 build notes), and a's pins
 // use fixed lines so the rule itself is pinned without the engine.
+// CONTROL-RECORD: 892ce05f 2026-12-21 total=31 red=5 scope=trial:7ab93be8cb30 how=THE TREE BEFORE (60d32161's chess.jsx, bundle and CT_SRC): TC-DR4a A1 and A2 red (null), TC-DR4b's reading line red at kunal761, se and 390 ('a6 isn't it' nine seconds on); every N line, TC-DR4c and the preconditions green
 // CT_G403_GEOS=kunal761,se narrows block b's sizes (a scoped run is never the whole gate).
 const L=require('../lib');
 const E=require('../engine-extract.js');

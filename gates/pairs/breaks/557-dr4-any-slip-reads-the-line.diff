@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0e34ab2f..400a1e6d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1805,5 +1805,5 @@ function replyWhy(g2,r,sc,base,pv){
+        nothing (a quiet line, a capture traded back, a line that stops on the capture) the plain line stays. pv is the engine's line from the
+        reply on (uci); without it, or without a baseline (Puzzles), nothing changes. */
+-    if(Array.isArray(pv)&&sc&&typeof sc.cp==='number'&&sc.mate==null&&typeof base==='number'&&isFinite(base)&&base-(-sc.cp/100)>=0.5){const lw=lineWinWhy(g2,pv);if(lw)return 'allows '+s+', '+lw;}
++    if(Array.isArray(pv)&&sc&&typeof sc.cp==='number'&&sc.mate==null&&typeof base==='number'&&isFinite(base)&&base-(-sc.cp/100)>=0){const lw=lineWinWhy(g2,pv);if(lw)return 'allows '+s+', '+lw;}
+     return null;
+   }catch(e){return null;}
