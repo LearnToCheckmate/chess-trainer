@@ -327,7 +327,7 @@ L.run(async()=>{
         /* RE-KEYED batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2 'Novice 10/10 moves to the row under the buttons'):
            700 tall and over the tier line is in the count box of the count row under the buttons, and the top row is one line (Back, Puzzles, Menu);
            there the chip is read in that row. Under 700 tall it is in the top row as before. */
-        const crow=document.querySelector('[data-ct="pz-count-row"]');const tallRow=!!crow&&crow.getBoundingClientRect().height>0&&innerHeight>=700;
+        const crow=document.querySelector('[data-ct="pz-count-row"]');const tallRow=!!crow&&crow.getBoundingClientRect().height>0;   /* RE-KEYED batch 18 #557 B2, LY24's short-phone part (his Desk 227 answer): under 700 tall too the tier is in the count row's box under the buttons, so the chip is read there wherever that row is drawn (was &&innerHeight>=700) */
         let r=tallRow?crow:(top&&top.querySelector('div'));let k=tallRow?crow.querySelector('[data-ct="pz-count-tier"]'):(r&&[...r.children].filter(x=>(x.getAttribute('aria-label')||'')!=='Menu and settings').pop());   /* re-keyed by formatting audit FMT-A-02, Kunal's pick 12 Nov: the row now ends in the 44x44 menu, so the chip is the last child that is not the menu (was lastElementChild) */
         /* #554 item 117 (the lead's ruling of 1 Dec): on a short phone (under 700 tall) the row's middle is Previous puzzle, the count over the
            chip, Next puzzle - so the last child is the Next puzzle triangle, and the chip is found by its words inside the row (the tier's

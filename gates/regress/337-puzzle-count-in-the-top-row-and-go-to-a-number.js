@@ -34,7 +34,7 @@ const L=require('../lib');const Z=require('../drive/puzzles');
 const GEOS=(process.env.CT_G990_GEOS||'kunal761,390,kunal,se').split(',');
 /* the one board height (gate 344's TARGET, chess.jsx BOARD_AT): the board's top on a tall phone; a short phone keeps it at or above */
 const BOARD_AT=226;
-const SHORT_AT={kunal:226,se:188};   /* under 700 tall: the one height's place on that screen, measured at 082ecd92 (see the header) */
+const SHORT_AT={kunal:193.5,se:138};   /* batch 18 #557 B2, LY24's short-phone part (his Desk 227 answer): the count row under the buttons takes its 50 out of the slot above the board, so the board moves up (226 -> 193.5 at 375x679, 188 -> 138 at 320x568) at the same width; was {kunal:226,se:188} */   /* under 700 tall: the one height's place on that screen, measured at 082ecd92 (see the header) */
 const read=(b)=>b.page.evaluate(()=>{const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,r:r.right,b:r.bottom,t:(e.innerText||'').replace(/\s+/g,' ').trim(),sw:e.scrollWidth,cw:e.clientWidth};};
   const q=s=>R(document.querySelector(s));const vis=[...document.querySelectorAll('[data-ct="pz-count"]')].filter(e=>e.getBoundingClientRect().width>0);
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
@@ -52,17 +52,19 @@ L.run(async()=>{
     /* RE-KEYED [batch 18 #557 B2, LY24, jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2 'A puzzle: one line; Novice 10/10
        moves to the row under the buttons']: 700 tall and over the top row is Back, 'Puzzles', Menu, and Previous puzzle, the count over the tier and
        Next puzzle are the count row under the button row (pz-count-row, its triangles the width of the step arrows' columns above them, 44 tall);
-       under 700 tall (375x679, 320x568) they stay in the top row, 44x44, as before. */
-    const home=tall?m.crow:m.row;
-    L.say(inRow(m.prev,home)&&inRow(m.count,home)&&inRow(m.next,home)&&(!tall||(!!m.pzRow&&m.crow.y>=m.pzRow.b-0.5&&m.title==='Puzzles')),geo+': TC-R555pt Previous puzzle, the count and Next puzzle are all inside the '+(tall?'count row under the buttons (the top row\'s title "'+m.title+'")':'top row'),{row:home&&[home.y,home.b],prev:m.prev&&[m.prev.y,m.prev.b],count:m.count&&[m.count.y,m.count.b],next:m.next&&[m.next.y,m.next.b]});
-    L.say(!!m.prev&&!!m.next&&(tall?(m.prev.w>=43.5&&m.next.w>=43.5):(Math.abs(m.prev.w-44)<0.6&&Math.abs(m.next.w-44)<0.6))&&Math.abs(m.prev.h-44)<0.6&&Math.abs(m.next.h-44)<0.6,geo+': TC-R555pt the two triangles are '+(tall?'44 tall and at least 44 wide':'44x44'),{prev:m.prev&&[m.prev.w,m.prev.h],next:m.next&&[m.next.w,m.next.h]});
+       under 700 tall (375x679, 320x568) they stay in the top row, 44x44, as before. RE-KEYED AGAIN [batch 18 #557 B2, LY24's short-phone part, his Desk 227
+       answer 'on phones under 700 tall ... Previous, the count and Next stay in the row under the buttons and the board stays full width']: under 700
+       tall too they are the count row under the buttons, so every upright phone reads the count row (the board's place under 700 is SHORT_AT). */
+    const home=m.crow;
+    L.say(inRow(m.prev,home)&&inRow(m.count,home)&&inRow(m.next,home)&&!!m.pzRow&&!!m.crow&&m.crow.y>=m.pzRow.b-0.5&&m.title==='Puzzles',geo+': TC-R555pt Previous puzzle, the count and Next puzzle are all inside the count row under the buttons (the top row\'s title "'+m.title+'")',{row:home&&[home.y,home.b],prev:m.prev&&[m.prev.y,m.prev.b],count:m.count&&[m.count.y,m.count.b],next:m.next&&[m.next.y,m.next.b]});
+    L.say(!!m.prev&&!!m.next&&(m.prev.w>=43.5&&m.next.w>=43.5)&&Math.abs(m.prev.h-44)<0.6&&Math.abs(m.next.h-44)<0.6,geo+': TC-R555pt the two triangles are 44 tall and at least 44 wide',{prev:m.prev&&[m.prev.w,m.prev.h],next:m.next&&[m.next.w,m.next.h]});
     L.say(!!NofM(m.txt&&m.txt.t)&&m.txt.sw<=m.txt.cw+1,geo+': TC-R555pt the count reads N of M, whole ('+(m.txt&&m.txt.t)+')',m.txt);
     L.say(m.nCount===1,geo+': TC-R555pt exactly one count on the screen - none under the board ('+m.nCount+')',{n:m.nCount});
     if(tall&&wideTxt)L.say(!!m.rating&&/^·\s*(\d{3,4}|✓|🔥)/.test(m.rating.t)&&!!m.tier&&m.tier.sw<=m.tier.cw+1,geo+': TC-R555pt taller than 700 and wider than 340 the rating follows the tier, whole ('+(m.tier&&m.tier.t)+')',{tier:m.tier,rating:m.rating});
     L.say(Math.abs(m.board.w-m.vw)<1,geo+': TC-R555pt the board is the screen\'s width ('+Math.round(m.board.w*100)/100+' of '+m.vw+')',m.board);
     if(tall)L.say(Math.abs(m.board.y-BOARD_AT)<=1,geo+': TC-R555pt the count in the top row did not move the board: its top is the one board height ('+Math.round(m.board.y*10)/10+', 226 within 1, gate 344)',{y:m.board.y});
     else{const want=SHORT_AT[geo];const topOk=want!=null?Math.abs(m.board.y-want)<=1:m.board.y<=BOARD_AT+1;
-      L.say(topOk&&!!m.pzRow&&m.pzRow.b<=m.vh+0.5,geo+': TC-R555pt the count in the top row did not move the board: short screen, its top '+Math.round(m.board.y*10)/10+' is '+(want!=null?'the one height\'s place here ('+want+' within 1)':'at or above 226')+' and the button row ends at '+(m.pzRow&&Math.round(m.pzRow.b*10)/10)+' on the '+m.vh+' screen (gate 344)',{y:m.board.y,want,pzRow:m.pzRow});}
+      L.say(topOk&&!!m.pzRow&&m.pzRow.b<=m.vh+0.5&&!!m.crow&&m.crow.b<=m.vh+0.5 /* and the count row under it */,geo+': TC-R555pt the count in the top row did not move the board: short screen, its top '+Math.round(m.board.y*10)/10+' is '+(want!=null?'the one height\'s place here ('+want+' within 1)':'at or above 226')+' and the button row ends at '+(m.pzRow&&Math.round(m.pzRow.b*10)/10)+' on the '+m.vh+' screen (gate 344)',{y:m.board.y,want,pzRow:m.pzRow});}
     // TC-R555go
     const c0=NofM(m.txt.t);let ok=!!c0;
     if(ok){await b.page.click('[data-ct="pz-count"]');await b.settle(400);}

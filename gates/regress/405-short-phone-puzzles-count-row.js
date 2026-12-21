@@ -7,8 +7,8 @@
 // the buttons and the board stays full width ... measure that it covers the 31 points at 375x667 and 320x568 with no screen scrolling, else a run
 // question with pictures rather than shrink the board". On Puzzles the room is the slot above the board (boardAtSlotRef, which kept the board at
 // 188 at 320x568 and 226 at 375x667 with the count in the top row): the count row's 50 (44 and its 6) comes out of it whole and the board moves up,
-// full width. The drill and Tactics are NOT read here: at 320x568 the room would cost the drill its row of types and cut Tactics' task, so they wait
-// on his look at the pictures (claude/agents/shots/557-ly24-short-*).
+// full width. TACTICS follows (his Desk 230 A: the text box gives the room and scrolls, as on lessons) and is read by TC-LY24t. The DRILL is not
+// read here: at 320x568 the room would cost it its row of types, so it waits on a ruling with the pictures (claude/agents/shots/557-ly24-short-*).
 // THE ENGINE BRANCH: every launch passes ct_pool '3'; nothing asserted depends on the engine.
 // WHAT IT READS: the bundle under test (CT_APP), the training puzzle (drive/puzzles 'train', 'train-hint', 'train-fail', 'train-solved'), at
 // 375x667 (w375h667) and 320x568 (se), and at 320x568 with the text 1.6 times larger (drive/textscale). Every control by its NAME (aria-label),
@@ -23,10 +23,18 @@
 //  TC-LY24s5 a larger text (x1.6 at 320x568): the board stays 320 wide and the screen does not scroll (the row folds into the top row there, as on a
 //            tall phone at a larger text, rather than take the board).
 //  TC-LY24s6 zero app errors.
+// TACTICS (his Desk 230 A, 11:3xam ET Mon 21 Dec: 'the row goes under the buttons and the text box gives the room (it scrolls, as on lessons)'),
+// at 375x667 and 320x568, the Tactics tab's first motif (drive/home 'discover-tactics'):
+//  TC-LY24t1 Previous motif and Next motif are under the board and under the Hint button, level, 44 tall, with the count ('Motif 1 of 13', or the
+//            shorter '1 of 13' at 320) between them, on screen.
+//  TC-LY24t2 the top row is the one header: no motif arrows and no count in the top 50px, and 'Tactics' there.
+//  TC-LY24t3 the row takes at least 31 under the buttons, the board is the screen's full width, and #root holds its content.
+//  TC-LY24t4 the motif's idea is never cut silently: it fits its box, or the box scrolls (overflow-y auto or scroll) and scrolled to its end shows
+//            the idea's last line inside it.
 // CONTROL-RECORD: b0ff0479 2026-12-21 total=32 red=6 scope=trial:f9e11cf2ea78 how=batch 18 B2 LY24 short-phone part, THE TREE BEFORE IT (dc36084b's chess.jsx, the count in the top row under 700 tall): TC-LY24s1, s2 and s3 red at w375h667 and se (Previous, the count and Next in the top row, no title, no row under the buttons); s4, s5, s6 and the preconditions green (the board does not move there either)
 // CONTROL-RECORD: f40eec84 2026-12-21 total=32 red=3 scope=trial:6d8f35528574 how=batch 18 B2 pairs break count-back-in-the-top-row (557-405-count-back-in-the-top-row.diff): TC-LY24s1, s2, s3 red at w375h667 and se; the real tree (4f8be89c67b7) 14/14 and 17/17
 // CONTROL-RECORD: f40eec84 2026-12-21 total=32 red=1 scope=trial:5efa0e690261 how=batch 18 B2 pairs break no-fold-at-larger-text (557-405-no-fold-at-larger-text.diff): TC-LY24s5 red at se x1.6 (the board pays for the row)
-const L=require('../lib');const Z=require('../drive/puzzles');const TS=require('../drive/textscale');
+const L=require('../lib');const Z=require('../drive/puzzles');const H=require('../drive/home');const TS=require('../drive/textscale');
 const read=(b)=>b.page.evaluate(()=>{
   const R=e=>{const q=e.getBoundingClientRect();return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
   const vis=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
@@ -38,7 +46,7 @@ const read=(b)=>b.page.evaluate(()=>{
   const root=document.getElementById('root');
   return {vw:innerWidth,vh:innerHeight,root:[root.scrollHeight,root.clientHeight],board:g?R(g):null,prev:by('Previous puzzle'),next:by('Next puzzle'),hint:by('Hint')[0]||null,cnt,title};});
 L.run(async()=>{
-  const GEOS=(process.env.CT_G405_GEOS||'w375h667,se').split(',').filter(Boolean);
+  const GEOS=(process.env.CT_G405_GEOS||'w375h667,se').split(',').filter(x=>x&&x!=='-');   /* '-' runs none (Tactics only); CT_G405_TGEOS the same for Tactics */
   for(const geo of GEOS){const base={};
     for(const st of ['train','train-hint','train-fail','train-solved']){const tag=geo+' '+st;
       const b=await L.launch({geo,name:'g405-'+st+'-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
@@ -67,5 +75,33 @@ L.run(async()=>{
     const m=await read(b);const st=await TS.stats(b);
     L.say(ok&&!!m.board&&st.scaled>=10,'TC-LY24s '+tag+' PRECONDITION the puzzle is up and the text scaler reached '+st.scaled+' elements',st);
     L.say(!!m.board&&Math.abs(m.board.w-m.vw)<=0.6&&m.root[0]<=m.root[1],'TC-LY24s5 '+tag+' the board stays '+(m.board&&m.board.w)+' of '+m.vw+' wide at '+(m.board&&m.board.t)+' and #root holds its content ('+m.root[0]+' of '+m.root[1]+')',{board:m.board,root:m.root});
+    L.say(b.errs.length===0,'TC-LY24s6 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
+  // TACTICS [his Desk 230 A]
+  for(const geo of (process.env.CT_G405_TGEOS||'w375h667,se').split(',').filter(x=>x&&x!=='-')){const tag=geo+' tactics';
+    const b=await L.launch({geo,name:'g405-tac-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
+    try{await H.states['discover-tactics'](b);await b.settle(1500);}catch(e){ok=false;L.note(tag+' could not reach Tactics: '+String(e&&e.message||e).split('\n')[0]);}
+    const m=await b.page.evaluate(()=>{
+      const R=e=>{const q=e.getBoundingClientRect();return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
+      const vis=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
+      const by=n=>[...document.querySelectorAll('button,[role=button]')].filter(e=>vis(e)&&(e.getAttribute('aria-label')||'')===n).map(R);
+      const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];
+      const cnt=[...document.querySelectorAll('div,span,button')].filter(e=>vis(e)&&[...e.childNodes].some(x=>x.nodeType===3)&&/^(Motif )?\d+( of |\/)\d+/.test((e.textContent||'').trim())).map(e=>({...R(e),txt:e.textContent.trim().slice(0,40)})).sort((p,q)=>p.w*p.h-q.w*q.h);
+      const title=[...document.querySelectorAll('div,span')].filter(e=>vis(e)&&[...e.childNodes].some(x=>x.nodeType===3&&/^Tactics$/.test(x.textContent.trim()))).map(R).filter(q=>q.t<50&&q.b<=50);
+      /* the idea: the element whose own text is the first motif's idea; its scroller is the nearest ancestor whose content overflows it */
+      const idea=[...document.querySelectorAll('div')].find(e=>[...e.childNodes].some(x=>x.nodeType===3&&/^White to play\. One knight move hits two things at once\.$/.test(x.textContent.trim())));
+      let sc=null;for(let x=idea&&idea.parentElement;x&&x!==document.body;x=x.parentElement){if(x.scrollHeight>x.clientHeight+1){sc=x;break;}}
+      let fit=null;if(idea){if(!sc){const q=idea.getBoundingClientRect(),p=idea.parentElement.getBoundingClientRect();fit={scroller:false,whole:q.bottom<=p.bottom+1};}
+        else{const oy=getComputedStyle(sc).overflowY;sc.scrollTop=sc.scrollHeight;const q=idea.getBoundingClientRect(),p=sc.getBoundingClientRect();fit={scroller:true,oy,sh:sc.scrollHeight,ch:sc.clientHeight,whole:/auto|scroll/.test(oy)&&q.bottom<=p.bottom+1};sc.scrollTop=0;}}
+      const root=document.getElementById('root');
+      return {vw:innerWidth,vh:innerHeight,root:[root.scrollHeight,root.clientHeight],board:g?R(g):null,prev:by('Previous motif'),next:by('Next motif'),hint:by('Hint')[0]||null,cnt,title,fit};});
+    L.say(ok&&!!m.board&&m.vh<700,'TC-LY24t '+tag+' PRECONDITION Tactics is up on a phone under 700 tall (board '+(m.board&&(m.board.t+' / '+m.board.w))+')',m.board);
+    const pv=m.prev.find(x=>m.board&&x.t>=m.board.b-0.5),nx=m.next.find(x=>m.board&&x.t>=m.board.b-0.5),h=m.hint;
+    const c=m.cnt.find(x=>pv&&nx&&x.l>=pv.r-0.5&&x.r<=nx.l+0.5&&x.t>=pv.t-1&&x.b<=pv.b+1);
+    L.say(!!pv&&!!nx&&!!h&&pv.t>=h.b-0.5&&Math.abs(pv.t-nx.t)<=1&&Math.abs(pv.h-44)<=1&&Math.abs(nx.h-44)<=1&&pv.b<=m.vh+0.5&&!!c,'TC-LY24t1 '+tag+' Previous and Next motif are under the board ('+(m.board&&m.board.b)+') and the Hint button ('+(h&&h.b)+'), level and 44 tall (prev '+(pv&&(pv.t+' '+pv.w+'x'+pv.h))+'), the count "'+(c&&c.txt)+'" between them, on screen',{prev:m.prev,next:m.next,hint:h,cnt:m.cnt.slice(0,4)});
+    const topNav=m.prev.concat(m.next).filter(x=>x.b<=50),topCnt=m.cnt.filter(x=>x.b<=50);
+    L.say(topNav.length===0&&topCnt.length===0&&m.title.length>=1,'TC-LY24t2 '+tag+' the top row is the one header: '+topNav.length+' motif arrows and '+topCnt.length+' counts in it, and the title "Tactics" '+(m.title.length?'there':'missing'),{topNav,topCnt,title:m.title});
+    const room=pv&&h?Math.round((pv.b-h.b)*10)/10:null;
+    L.say(room!=null&&room>=31&&!!m.board&&Math.abs(m.board.w-m.vw)<=0.6&&m.root[0]<=m.root[1],'TC-LY24t3 '+tag+' the row takes '+room+' under the buttons (at least 31), the board is '+(m.board&&m.board.w)+' of '+m.vw+' wide, #root '+m.root[0]+' of '+m.root[1],{room,board:m.board,root:m.root});
+    L.say(!!m.fit&&m.fit.whole,'TC-LY24t4 '+tag+' the idea is whole or its box scrolls to it: '+JSON.stringify(m.fit),m.fit);
     L.say(b.errs.length===0,'TC-LY24s6 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
 },'405-short-phone-puzzles-count-row');
