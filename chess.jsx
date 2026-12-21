@@ -10142,16 +10142,29 @@ function AppMain(){
            (_part, kept per group under the review's cache key), and each group searched now is kept as soon as it is done. A group is read
            back only whole, so every number comes from a group searched from its own cleared table, as a fresh run would search it. */
         const _part=_eng.abandoned?{}:anaPartGet(_ck);const _hasG=(g0,g1)=>{for(let i=g0;i<=g1;i++)if(!_part[i]||!_part[i].ok)return false;return true;};
-        const _block=async(ev,lo,hi)=>{for(let g=lo;g<=hi;g+=_TBLK){if(_anaStop.on)return;const g1=Math.min(hi,g+_TBLK-1);
-          {let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(pf){for(let i=g;i<=g1;i++){_skip.add(i);done++;}if(_main)setAnaCur(g1);_setP(done/(N+1));continue;}}   /* batch 17 RV2: taken whole from the shorter review */
-          const _was=_hasG(g,g1);const rs=_was?Array.from({length:g1-g+1},(_,j)=>_part[g+j]):await _group(ev,g,g1);if(_anaStop.on)return;/* A3-5: nothing a stopped run computed reaches the store or the progress ring */for(let i=g;i<=g1;i++){_store(i,rs[i-g]);done++;}
+        /* batch 18 RV18 (jobs/one-of-his-games-never-finishes-its-review-it-stalls-at-move-68-of-103-2026-11-24, his #556 recording LNG 25:11-26:30:
+           'Analyzing move 68 of 103' for the 80 s he watched): THE COUNT MOVES WITH EACH POSITION, NOT EACH GROUP. It counted only whole table
+           groups (REV_TBLK positions), so while one hard endgame position searched (58 s and 90 s at depth 16, plies 69-77 of chess.com
+           174055211202, measured here at pool 2) the line stood still for minutes. A position whose search has finished now counts at once
+           (_inF, per group in flight); a group that is searched again starts its count again, and the shown count never goes back (_pTop). */
+        const _inF={};let _pTop=0;const _pNow=()=>{let x=done;for(const k in _inF)x+=_inF[k];const f=x/(N+1);if(f>_pTop)_pTop=f;_setP(_pTop);};
+        const _block=async(ev0,lo,hi)=>{for(let g=lo;g<=hi;g+=_TBLK){if(_anaStop.on)return;const g1=Math.min(hi,g+_TBLK-1);
+          const ev=(i,f)=>{if(i===g)_inF[g]=0;return Promise.resolve(ev0(i,f)).then(r=>{if(_okR(r)&&!_anaStop.on&&_inF[g]!=null){_inF[g]=i-g+1;_pNow();}return r;});};
+          {let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(pf){for(let i=g;i<=g1;i++){_skip.add(i);done++;}if(_main)setAnaCur(g1);_pNow();continue;}}   /* batch 17 RV2: taken whole from the shorter review */
+          const _was=_hasG(g,g1);const rs=_was?Array.from({length:g1-g+1},(_,j)=>_part[g+j]):await _group(ev,g,g1);if(_anaStop.on)return;/* A3-5: nothing a stopped run computed reaches the store or the progress ring */delete _inF[g];for(let i=g;i<=g1;i++){_store(i,rs[i-g]);done++;}
           if(!_was&&!_deep&&!_grow){const _kp={};for(let i=g;i<=g1;i++)_kp[i]=rs[i-g];anaPartPut(_ck,_kp);}
-          if(_main)setAnaCur(g1);_setP(done/(N+1));}};
+          if(_main)setAnaCur(g1);_pNow();}};
         if(_main){let _rz=0;for(let g=0;g<=N;g+=_TBLK){const g1=Math.min(N,g+_TBLK-1);let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(_hasG(g,g1)||pf)_rz+=g1-g+1;}setAnaClock({t:Date.now(),p:_rz/(N+1)});}
       if(_slots.length>=1){
         _eng.workers=_slots.length;
-        const _chunk=Math.max(_TBLK,Math.ceil(Math.ceil((N+1)/_slots.length)/_TBLK)*_TBLK);
-        await Promise.all(_slots.map(async(sl,_k)=>_block((i,f)=>sfEvalOn(sl,_fen(i),MT,f,_dx),_k*_chunk,Math.min(N,(_k+1)*_chunk-1))));
+        /* batch 18 RV18 (the same job): A WORKER THAT IS FREE TAKES THE NEXT GROUP. Each worker used to own a fixed block of the game
+           ((N+1)/workers, in whole groups), so the review waited on whichever block held the slow positions while the other workers sat
+           idle: measured on his game 174055211202 at pool 2 on the tree before, worker 1 finished its block (positions 0-51) at 50 s and
+           idled for 205 s while worker 2 searched 52-103, whose plies 69-77 alone took 3 1/2 minutes (275 s in all). The groups are
+           independent - each is searched from its own cleared table (#377's cadence, fresh at g), and the block split never decided an
+           answer - so the workers now take groups from one queue, in order, and a slow group holds only its own worker. */
+        let _gq=0;
+        await Promise.all(_slots.map(async(sl)=>{while(!_anaStop.on){const g=_gq;if(g>N)return;_gq+=_TBLK;await _block((i,f)=>sfEvalOn(sl,_fen(i),MT,f,_dx),g,Math.min(N,g+_TBLK-1));}}));
       }else{
         /* #549 item (30): THE SAME TABLE CADENCE ON THE ANALYSIS WORKER. This loop searched every position on one uncleared table, and
            skipped the mate-boundary re-search below (it ran only on a pool slot), so the review a device got with no pool worker was a
