@@ -242,8 +242,11 @@ L.run(async()=>{
    const land=typeof gv==='object';
    const b=await L.launch({geo:L.geoKey(land?{w:375,h:730,safe:gv.safe,label:'375x730 then rotated to '+gv.label}:gv),name:'gk-E-'+glab});await b.open();
    await b.tile('Play');await b.tapText(/^Pass & Play$/);await b.tapText(/^Start game$/,{wait:900});
-   await b.move('f2','f3',500);await b.move('e7','e5',500);await b.move('g2','g4',500);await b.move('d8','h4',500);await b.settle(1100);
+   await b.move('f2','f3',500);await b.move('e7','e5',500);await b.move('g2','g4',500);
+   /* RE-KEYED [#557 B6, PL9, his Desk 233 B]: sideways the result is only the card over the board, which fades after about 3 seconds, so the
+      phone is turned BEFORE the mate and E1 reads the card inside its 3 seconds (mate, turn, read took 2.6 s and raced the fade) */
    if(land){await b.page.setViewportSize({width:gv.w,height:gv.h});await b.settle(1500);}   // the insets ride on the launch (ct_safe), as on a real phone
+   await b.move('d8','h4',500);await b.settle(1100);
    /* #547, the full suite: E1 read only [data-ct=result-card], and in LANDSCAPE the result is not a card - the rail's head
       [data-ct=play-opening] reads 'Checkmate! · Black wins' (measured on a1b7914 and c7f6a1228e43). E1 went red at land730/land730i on
       every bundle since block E was written at 5386af5, which was never a defect in the app. It now reads the card, or in landscape
@@ -352,8 +355,10 @@ L.run(async()=>{
      L.say(evals(endC)===0&&evals(backC)===0,G+'F5 the EVAL PILL stays down two plies back in a finished game (it re-mounted on the previewed ply before #547)',{end:endC.bars.map(x=>x.evalPill),back:backC.bars.map(x=>x.evalPill)});
      L.say(endC.bars.every(x=>x.clocks.length===1)&&!tick(endC)&&!tick(backC),G+'F6 no CLOCK ticks two plies back in a finished game - `ticking` reads the real game (#437)',{end:endC.bars.map(x=>x.clocks),back:backC.bars.map(x=>x.clocks)});
      L.say(!ring(endC)&&!ring(backC),G+'F7 no player bar carries the TURN RING two plies back in a finished game - `_myTurn` reads the real game (#437)',{end:endC.bars.map(x=>x.ring),back:backC.bars.map(x=>x.ring)});
-     L.say(land?(endC.elo.length===2&&JSON.stringify(endC.elo)===JSON.stringify(backC.elo)):(endC.elo.length===0&&backC.elo.length===0),
-       G+'F8 the wide ELO PILL '+(land?'is mounted at the terminal ply and STAYS mounted, at the same rects, two plies back':'is absent in portrait at both plies')+' (#547 item (62))',{end:endC.elo,back:backC.elo});
+     /* RE-KEYED [#557 B6, PL9, his Desk 233 B]: sideways the pill went with the right-hand result card; the strength is the line in the coach
+        line's place (F11a), so the pill is absent at both plies sideways as upright. Was (land): mounted at the terminal ply and two plies back. */
+     L.say(endC.elo.length===0&&backC.elo.length===0,
+       G+'F8 the wide ELO PILL is absent at both plies'+(land?' (sideways too since his Desk 233 B)':' in portrait')+' (#547 item (62))',{end:endC.elo,back:backC.elo});
      L.say(shape(endC)===shape(backC),G+'F9 and the whole vs-Computer play chrome is unchanged across the step back - bars, pills, clocks, Home, at the same rects',{end:shape(endC),back:shape(backC)});
    }
    /* F11 [batch 17 B4, QA15; jobs/sweep-for-regexes-checked-in-one-direction-only-2026-10-02, its gate 63 remainder, unblocked by Kunal's
@@ -371,7 +376,7 @@ L.run(async()=>{
        NOT63=['','Italian Game','Two Knights Defense','King\'s Pawn Game','Sicilian Defense: Najdorf Variation','Queen\'s Gambit Declined'];
      const miss63=MUST63.filter(t=>!(STRENGTH63.test(t)||RESULT63.test(t))), over63=NOT63.filter(t=>STRENGTH63.test(t)||RESULT63.test(t));
      L.say(miss63.length===0&&over63.length===0,G+'F11c the two patterns F11 negates match every strength and result wording ('+MUST63.length+') and no opening name ('+NOT63.length+')',{miss63,over63});
-     L.say(!!endSlot&&(land?RESULT63.test(endSlot):STRENGTH63.test(endSlot)),G+'F11a PRESENCE at the terminal ply the status slot states '+(land?'the result':'the strength note')+' ("'+endSlot+'") - the reading F11 is taken against',{endSlot});
+     L.say(!!endSlot&&STRENGTH63.test(endSlot),G+'F11a PRESENCE at the terminal ply the status slot states the strength note ("'+endSlot+'") - the reading F11 is taken against (sideways too since his Desk 233 B: the result is only the card on the board)',{endSlot});
      L.say(backSlot!==null&&!STRENGTH63.test(backSlot)&&!RESULT63.test(backSlot),G+'F11 TC-PL-052 vs the Computer: two plies back the status slot states neither the result nor the strength note ("'+backSlot+'") - final-only, B8B',{backSlot});
    }
    L.say(b.errs.length===0,G+'F10 zero app errors through the vs-Computer mate and the step back',b.errs.slice(0,3));
