@@ -1,0 +1,22 @@
+{
+ "job": "upright-lesson-buttons-and-the-lesson-row-sit-right-under-the-board-with-the-moves-line-above-2026-12-20",
+ "about": "LS14 (#557, batch 18 B4): upright at 700 tall and up, the lesson's moves line is above the board; its icon row sits 8 under the board and the Previous / Lesson N of M / Next row 6 under that, at Puzzles' pz-row and pz-count-row heights and edges (his picture C2, take 2); the board at 226 and unmoved between demo, practice and Complete!; at Complete! the finish card covers exactly those two rows. Gate 387, TC-R557ls1..ls7, on the King's Gambit demo end and practice move 1 and the Italian at Complete!, each against Puzzles' training screen at the same geometry. Situations: his phone 375x761, his phone from the Home Screen icon, 390x844. NOT covered: under 700 tall (TC-R557ls8 pins it unchanged there, graded by gate 387's own se lines, not by this job), sideways, the More sheet over the rows, the gallery card, his look on his phone.",
+ "gate": "gates/regress/387-lesson-rows-under-the-board.js",
+ "env": {"CT_G387_GEOS": "kunal761,app,390"},
+ "checks": ["TC-R557ls[1-7] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761: "},
+  {"name": "app", "match": "^app: "},
+  {"name": "wide", "match": "^390: "}
+ ],
+ "breaks": [
+  {"name": "moves-line-under-the-board", "patch": "breaks/387-moves-line-under-the-board.diff",
+   "why": "the moves line is drawn under the board again, over the icon row, as before his C2 pick", "mustFailIn": ["kunal761", "app", "wide"]},
+  {"name": "icon-row-off-puzzles-height", "patch": "breaks/387-icon-row-off-puzzles-height.diff",
+   "why": "the icon row and the count row sit 20 lower than Puzzles' rows, so they do not line up", "mustFailIn": ["kunal761", "app", "wide"]},
+  {"name": "finish-card-left-at-the-foot", "patch": "breaks/387-finish-card-left-at-the-foot.diff",
+   "why": "at Complete! the finish card stays fixed at the screen's foot, cutting the icon row in half instead of covering the two rows", "mustFailIn": ["kunal761", "app", "wide"]}
+ ],
+ "timeoutSec": 2400
+}

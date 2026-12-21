@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14200,7 +14200,7 @@
+         /* batch 18 LS14: at 700 tall and up the icon row and the count row sit under the board, in the column; the card covers exactly those
+            two rows (its top on the icon row's, its height theirs), as it covered the foot bar before - never the board, never half a row. */
+         const _finRef=(el)=>{if(el&&lessonUp){const ft=document.querySelector('[data-ct="lesson-footer"][data-flow="1"]');if(ft){const r=ft.getBoundingClientRect();const t=r.top+8,h=Math.max(0,r.bottom-t);
+-            if(h>0&&t+h<=innerHeight-(safeBot||0)+0.5){el.style.top=t+'px';el.style.bottom='auto';el.style.minHeight=h+'px';}}}
++            if(false&&h>0&&t+h<=innerHeight-(safeBot||0)+0.5){el.style.top=t+'px';el.style.bottom='auto';el.style.minHeight=h+'px';}}}
+           const ml=document.querySelector('[data-ct="lesson-moves-line"]');if(!ml)return;ml.style.visibility='';if(!el)return;if(lessonUp)return;   /* LS14: the line is above the board there, never under the card */const a=el.getBoundingClientRect(),m=ml.getBoundingClientRect();
+           if(m.height>0&&m.bottom>a.top+0.5&&m.top<a.bottom)ml.style.visibility='hidden';};
+         return(<div data-ct="lesson-finish" ref={_finRef} role="dialog" aria-label="Lesson complete" style={{position:'fixed',left:8,right:8,bottom:(safeBot||0)+4,zIndex:480 /* over the lesson footer (471), under the sheets */,boxSizing:'border-box',padding:'6px 10px 8px',borderRadius:14,background:'linear-gradient(150deg,#1f3a2a,#16261d)',border:'1px solid rgba(110,200,130,.55)',boxShadow:'0 -6px 24px rgba(0,0,0,.45)',color:'#fff',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>

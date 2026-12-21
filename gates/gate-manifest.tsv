@@ -357,3 +357,4 @@
 392-upright-summary-coach-first.js	required	557	2026-12-21	build__1797783639411	THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch here passes ct_pool 3 (the	THE REVIEW SUMMARY, COACH FIRST: SIDEWAYS TAKE 3 (391, RV43) AND UPRIGHT D (392, RV44) - batch 18, B6
 386-one-card-per-chance.js	required	557	2026-12-21	build__1797783639411	THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; no rev	batch 18 BR13: gate 386, one drill card per chance
 379-sideways-review-take-4.js	required	557	2026-12-21	build__1797783639411	gates/regress/379-sideways-review-take-4.js - SIDEWAYS REVIEW AS DRAWN IN TAKE 4: the se	batch 18 RV42: gate 379, sideways Review take 4 (B2)
+387-lesson-rows-under-the-board.js	required	557	2026-12-21	build__1797783639411	THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; the le	LS14 (batch 18, B4): gate 387, the upright lesson rows under the board at Puzzles heights
