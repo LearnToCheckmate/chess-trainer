@@ -27,7 +27,7 @@
 //             screen's foot, the room between them is not negative, and at kunal761 it is at least 50 (his 'about 70');
 //  TC-R555q1g nothing is over the screen and nothing scrolls sideways;
 //  TC-R555q1h the board, the text box and the rows do not move between the four states (each top and the board's width to 0.5px);
-//  TC-R555q1i sideways (761x375) no Lesson row and no top row (as main), the board the screen's height; zero app errors at every geometry.
+//  TC-R555q1i sideways (761x375) the top row and the Lesson row right of the board (LS12, take 3; was 'none, as main'), the board the screen's height; zero app errors at every geometry.
 // RE-KEYED [#555 B2 wrap-up, seat B2; his rule of 9 Dec, run-answers build__1796689671409-the-board-is-always-as-big-as-it-can-be-wed-9-dec,
 // "The board size should always be maximized", built at 6a0b9ce6 (q14's option B, lessonCountFold = vp.h < 700)]: UNDER 700 TALL (320x568 se and
 // 375x679 kunal) the Lesson N of M row is the More sheet's first row, not a row in the column, so the board is the screen's width. This gate
@@ -88,8 +88,13 @@ L.run(async()=>{
     L.say(same('board')&&same('bw')&&same('note')&&same('nh')&&same('count'),gn+': TC-R555q1h the board, the text box and the Lesson row do not move between '+STATES.join(', ')+' '+JSON.stringify(seen));
   }
   {const gn='w761h375';const b=await L.launch({geo:gn,name:'g997-'+gn,store:{ct_pool:'3'}});let R=null,bd=null,m=null,err=null;
-    try{await b.open();await LS.states['demo-end'](b);await b.settle(1200);R=await b.page.evaluate(READ);bd=await b.board();m=await b.metrics();}catch(e){err=String(e.message||e).slice(0,200);}
-    L.say(!err&&!!R&&R.count===null&&R.top===null&&!!bd&&Math.abs(bd.h-m.vh)<=1,gn+' demo-end: TC-R555q1i sideways there is no Lesson row and no top row, as on main, and the board is the screen\'s height ('+(bd?f1(bd.h):'none')+' of '+(m&&m.vh)+')',err);
+    let LX=null;try{await b.open();await LS.states['demo-end'](b);await b.settle(1200);R=await b.page.evaluate(READ);bd=await b.board();m=await b.metrics();
+      LX=await b.page.evaluate(()=>{const l=s=>{const e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect().left*10)/10:null;};return {top:l('[data-ct="lesson-top"]'),count:l('[data-ct="lesson-count-row"]')};});}catch(e){err=String(e.message||e).slice(0,200);}
+    /* RE-KEYED [#557 LS12, batch 18 B6; jobs/sideways-lessons-take-3-...-2026-12-20, his 'Yes, take 3' on picture 5c]: sideways the lesson HAS a top row (the back
+       chevron, the name, the menu) heading the right column and a Lesson row (Previous, Lesson N of M, Next) in the foot under it - both to the board's right,
+       so the board keeps the screen's height. It read 'no Lesson row and no top row, as on main' (#555 q1), which take 3 replaces. */
+    const bR=bd?bd.x+bd.w:null;
+    L.say(!err&&!!R&&!!R.count&&!!R.top&&!!LX&&LX.top!=null&&LX.count!=null&&bR!=null&&LX.top>=bR-0.5&&LX.count>=bR-0.5&&!!bd&&Math.abs(bd.h-m.vh)<=1,gn+' demo-end: TC-R555q1i sideways the top row and the Lesson row sit right of the board (left '+(LX&&LX.top)+' and '+(LX&&LX.count)+' against its right '+(bR!=null?f1(bR):'none')+'; take 3), and the board is the screen\'s height ('+(bd?f1(bd.h):'none')+' of '+(m&&m.vh)+')',err||LX);
     L.say(b.errs.length===0,gn+': TC-R555q1i zero app errors',b.errs.slice(0,3));
     await b.close();}
 },'335-lesson-text-box-above-the-board');
