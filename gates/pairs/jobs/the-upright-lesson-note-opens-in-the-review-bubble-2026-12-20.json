@@ -1,0 +1,21 @@
+{
+ "job": "the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20",
+ "about": "LS13 (#557, batch 18 B4): upright, the lesson's note is the white bubble of Game review (RV39) in the room above the board - the whole note, a header with the move and a close, its tail at the move's square; a long note grows the bubble up and then scrolls; × folds it to one 44 line with a more tap, a tap on which opens it again; the board stays at 226. Gate 385, every line, on the Italian's demo four moves in (2... Nc6), its practice at move 1 and the back-rank lesson's long note: the bubble drawn and no dark box; the note whole (shown or scrolling, no clamp) with the move in the header; the bubble and its tail clear of the board; the tail in c6's column; the board at 226 (at or above at 320x568) and unmoved open, folded, reopened and folded a move on; the folded line 44 tall, one line, a more tap; the close a 44 tap. Situations: his phone 375x761, his phone from the Home Screen icon, 320x568. NOT covered: sideways (LS12), a wrong move's note and Complete!, the gallery card, his look on his phone.",
+ "gate": "gates/regress/385-lesson-note-bubble.js",
+ "checks": ["TC-R557ln[1-8] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761: "},
+  {"name": "app", "match": "^app: "},
+  {"name": "small", "match": "^se: "}
+ ],
+ "breaks": [
+  {"name": "lesson-bubble-over-the-board", "patch": "breaks/385-lesson-bubble-over-the-board.diff",
+   "why": "the bubble sits 30 into the board's top rows, which his picture and the board rule forbid", "mustFailIn": ["kunal761", "app", "small"]},
+  {"name": "folded-note-takes-two-lines", "patch": "breaks/385-folded-note-takes-two-lines.diff",
+   "why": "the folded note is 64 tall, not the one 44 line he asked for", "mustFailIn": ["kunal761", "app", "small"]},
+  {"name": "lesson-bubble-text-clamped", "patch": "breaks/385-lesson-bubble-text-clamped.diff",
+   "why": "the bubble's text is cut at three lines with no scroll: the long note is not whole, the dark box's old defect in the new bubble", "mustFailIn": ["kunal761", "app", "small"]}
+ ],
+ "timeoutSec": 2400
+}
