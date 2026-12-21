@@ -1,0 +1,18 @@
+{
+ "job": "puzzle-1-opened-upside-down-after-a-review-of-a-game-he-played-as-black-2026-12-20",
+ "about": "PZ11 (#557, batch 18 B4): a puzzle faces its own side to move, whatever Review left behind. Gate 407, every line: a review of the game he played as Black (Morphy vs kunalchess, started from his list) runs while he opens Puzzles -> Start training = Puzzle 1 (White to move); once the review lands (the ready card is up) the board's bottom-left still reads rank 1 / file a, the white king is painted in the bottom half and the black king in the top half, and e1 then e8 tapped where they are with White at the bottom plays Re8+; then Open the review, Start review shows HIS side, Black at the bottom. Situations: his phone 375x761 (insets 51/31) and his phone sideways 812x375 (insets 0,21,47,47). NOT covered: a review landing over the other board screens (a lesson, Play, the drill, Tactics) - the same guard covers them but no line reads them; the single-worker and built-in engine paths (ct_pool 1 only); skins other than the default piece set; his look on his phone.",
+ "gate": "gates/regress/407-puzzle-faces-its-side-after-a-review-as-black.js",
+ "checks": ["TC-PZ11[a-e]? "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^375x761 "},
+  {"name": "sideways", "match": "^812x375 "}
+ ],
+ "breaks": [
+  {"name": "review-turns-whatever-board-is-up", "patch": "breaks/407-review-turns-whatever-board-is-up.diff",
+   "why": "the defect on his #556 recording: a review that finishes elsewhere turns the board on screen to his side (setFlip on landing, wherever he is), so Puzzle 1 goes upside down under the ready card", "mustFailIn": ["kunal761", "sideways"]},
+  {"name": "review-never-takes-his-side", "patch": "breaks/407-review-never-takes-his-side.diff",
+   "why": "the puzzle is left alone but the finished review never takes his side when he opens it, so his game as Black opens with White at the bottom (the half of the fix that keeps Review right)", "mustFailIn": ["kunal761", "sideways"]}
+ ],
+ "timeoutSec": 2400
+}
