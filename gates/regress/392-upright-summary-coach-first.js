@@ -25,6 +25,9 @@
 // CT_G392_GEOS=kunal761,se,390 narrows a run (a subset is never the whole gate).
 // CONTROLS: gates/pairs/jobs/the-upright-review-summary-puts-the-coachs-take-first-2026-12-20.json.
 // CONTROL-RECORD: 5e2f8fc4 2026-12-21 total=22 red=11 scope=trial:d36913e26719 how=THE TREE BEFORE (5e2f8fc4's chess.jsx: the coach's take under the players line, four lines with its buttons inside it): su2, su3, su5 red at all three sizes, su4 at 375x761 (3 rows) and 320x568 (0 rows)
+// CONTROL-RECORD: c4a073a8 2026-12-21 total=22 red=3 scope=trial:e0034b5bc42b how=pairs break coach-take-below-the-grades: su2 red at all three sizes
+// CONTROL-RECORD: c4a073a8 2026-12-21 total=22 red=4 scope=trial:a17d224893bb how=pairs break buttons-back-in-the-coach-take: su5 red at all three sizes, su4 at 375x761
+// CONTROL-RECORD: c4a073a8 2026-12-21 total=22 red=7 scope=trial:978dd1e5f84c how=pairs break coach-take-not-clamped: su2 and su3 at all three sizes, su4 at 375x761
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G392_GEOS||'kunal761,se,390').split(',');
 const LBL={kunal761:'375x761',se:'320x568','390':'390x844'};

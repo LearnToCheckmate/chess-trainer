@@ -33,6 +33,9 @@
 // CT_G391_GEOS=w812h375,w844h390,w667h375,w730h375i narrows a run (a subset is never the whole gate).
 // CONTROLS: gates/pairs/jobs/sideways-review-summary-take-3-the-coachs-take-on-top-and-one-table-2026-12-20.json.
 // CONTROL-RECORD: 5e2f8fc4 2026-12-21 total=36 red=27 scope=trial:d36913e26719 how=THE TREE BEFORE (5e2f8fc4's chess.jsx: the upright summary sideways - the coach's take with its buttons under the players line, the grade card of ten rows, the footer): st2 to st8 red at all four geometries (st6 at the three it runs), st1 and the error lines green
+// CONTROL-RECORD: c4a073a8 2026-12-21 total=36 red=15 scope=trial:bc47df7475c2 how=pairs break a-second-column-again (sideways falls back to the upright grade card): st3, st4, st5 and st6 red where they run
+// CONTROL-RECORD: c4a073a8 2026-12-21 total=36 red=4 scope=trial:662d08fad12b how=pairs break counts-drawn-under-44 (the table's counts drawn 34 tall): st4 red at all four geometries
+// CONTROL-RECORD: c4a073a8 2026-12-21 total=36 red=4 scope=trial:c40c9d70cbd4 how=pairs break the-footer-comes-back (the Back to games / Start review footer sideways): st6 red at the three fit sizes and one more at 730x375
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G391_GEOS||'w812h375,w844h390,w667h375,w730h375i').split(',');
 const FIT={w812h375:1,w844h390:1,w667h375:1};
