@@ -61,10 +61,12 @@ const CARDS=[
   {id:'LSN-8',w:/Airplane mode off again\. End of card/,end:true},
  ]},
  {id:'DRL',n:3,h:56000,steps:[
-  {id:'DRL-3',w:/Practice your mistakes: the hint names this position's idea/,chk:`(()=>{const t=document.querySelector('[data-ct="pz-top"]');return !!document.querySelector('[data-ct="drill-counter"]')&&!!t&&/\\b\\d+ of 3\\b/.test(t.innerText||'');})()`},
-  {id:'DRL-5',w:/Next: Prev and Next sit clear of the tab bar/,chk:`(()=>{const t=document.querySelector('[data-ct="pz-top"]');return !!t&&/\\b2 of 3\\b/.test(t.innerText||'');})()`},
+  /* RE-KEYED batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2): 700 tall and over the drill's count is the count row under the
+     buttons (drill-count-row), so DRL-3, DRL-5 and DRL-7 read it there first; under 700 tall it is pz-top's top row as before */
+  {id:'DRL-3',w:/Practice your mistakes: the hint names this position's idea/,chk:`(()=>{const t=document.querySelector('[data-ct="drill-count-row"]')||document.querySelector('[data-ct="pz-top"]');return !!document.querySelector('[data-ct="drill-counter"]')&&!!t&&/\\b\\d+ of 3\\b/.test(t.innerText||'');})()`},
+  {id:'DRL-5',w:/Next: Prev and Next sit clear of the tab bar/,chk:`(()=>{const t=document.querySelector('[data-ct="drill-count-row"]')||document.querySelector('[data-ct="pz-top"]');return !!t&&/\\b2 of 3\\b/.test(t.innerText||'');})()`},
   {id:'DRL-6',w:/Your brilliant moves: the counter opens a chooser/,chk:q('[data-ct="drill-pick"]')},
-  {id:'DRL-7',w:/The last number picked: that card is on the board/,chk:`(()=>{const t=document.querySelector('[data-ct="pz-top"]');return !!t&&/\\b3 of 3\\b/.test(t.innerText||'')&&!document.querySelector('[data-ct="drill-pick"]');})()`,mode:'last'},
+  {id:'DRL-7',w:/The last number picked: that card is on the board/,chk:`(()=>{const t=document.querySelector('[data-ct="drill-count-row"]')||document.querySelector('[data-ct="pz-top"]');return !!t&&/\\b3 of 3\\b/.test(t.innerText||'')&&!document.querySelector('[data-ct="drill-pick"]');})()`,mode:'last'},
   {id:'DRL-8',w:/Show move: the explanation, and more shows all of it/,chk:q('[data-ct="drill-counter"]')},
   {id:'DRL-9',w:/^End of card$/,end:true},
  ]},
@@ -85,7 +87,7 @@ const CARDS=[
  ]},
  {id:'LST',n:6,h:60000,steps:[
   {id:'LST-2',w:/A game card: three rows and its depth button/,chk:q('[data-ct="depth-menu"]')},
-  {id:'LST-3',w:/Fetch and Analyze game: white words on the deeper blue/,chk:`(()=>!document.querySelector('[data-ct="depth-menu"]'))()`,mode:'last'},
+  {id:'LST-3',w:/Fetch and Analyze game: white words on the deeper blue/,chk:`(()=>!document.querySelector('[data-ct="depth-menu"]')&&!!document.querySelector('[data-ct="paste-analyze"]')&&!!document.querySelector('[data-ct="import-fetch"]'))()` /* RV41 (#557): the step opens Add games, so Fetch and Analyze are there to see */,mode:'last'},
   {id:'LST-5',w:/Won picked: only your wins/,chk:q('[data-ct="gf-res-win"][aria-pressed="true"]')},
   {id:'LST-7',w:/Your newest game: each player's flag beside the name/,chk:`(()=>!document.querySelector('[data-ct="games-section"]')&&!!document.querySelector('[data-ct="rev-summary"],[data-ct="rev-head"],[data-ct="pbar-top"]'))()`},
   {id:'LST-8',w:/^End of card$/,end:true},
@@ -104,7 +106,7 @@ const GAMES=[{src:'cc',acct:'alpha',white:'alpha',black:'opp1',wr:'win',tc:'blit
 // the Filter button shows only over more than six games (chess.jsx, gf-toggle: ccGames.length>6), so five more, headers only
 for(let i=4;i<=8;i++)GAMES.push({src:'cc',acct:'alpha',white:'alpha',black:'opp'+i,wr:i%2?'win':'draw',tc:'blitz',date:1757000000000-i*1000,pgn:pg('alpha','opp'+i,i%2?'1-0':'1/2-1/2')});
 const STORE={ct_pool:'3',ct_mymistakes:rows('Blunder'),ct_mybrilliancies:rows('Brilliant'),ct_bril_reset_v1:'1',ct_bril_lib:'0',
-  ct_ccuser:'',ct_liuser:'',ct_accts:['cc:alpha'],ct_acctgames:{'cc:alpha':GAMES}};
+  ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:alpha'],ct_acctgames:{'cc:alpha':GAMES}};
 const CAP=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rec-cap"]');if(!e)return null;const d=e.querySelectorAll(':scope > div');
   const head=d.length>=2?(d[d.length-2].innerText||''):'';const body=d.length>=1?(d[d.length-1].innerText||''):'';return {head:head.replace(/\s+/g,' ').trim(),body:body.replace(/\s+/g,' ').trim()};});
 (async()=>{

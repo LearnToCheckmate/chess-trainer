@@ -32,7 +32,7 @@ const PGN='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2025.10.01"]\n[White
 const games=[],stats={};const t0=1760000000000;
 for(let i=0;i<465;i++){const date=t0+i*3600000;games.push({src:'cc',acct:'kunal2023',pgn:PGN,white:'Kunal2023',black:'Opp',wr:'win',tc:'blitz',date});
   stats['cc:'+date+':Kunal2023:Opp']={src:'review',bril:0,great:1,inacc:2,mist:1,blun:0,acc:80};}
-const STORE={ct_ccuser:'',ct_liuser:'',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':games},ct_gamestats:stats,ct_bril_reset_v1:'1',ct_pool:'3'};
+const STORE={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':games},ct_gamestats:stats,ct_bril_reset_v1:'1',ct_pool:'3'};
 const rowsNow=()=>{const rs=[...document.querySelectorAll('[data-ct="game-row"]')];return {dom:rs.length,painted:rs.filter(e=>{const q=e.getBoundingClientRect();return q.width>0&&q.height>0;}).length,
   st:Math.round(document.getElementById('root').scrollTop),sh:document.getElementById('root').scrollHeight,
   cnt:([...document.querySelectorAll('span')].map(e=>(e.innerText||'').trim()).find(t=>/^\d+ (loaded|of \d+)$/.test(t))||null)};};

@@ -59,7 +59,7 @@ const OPERA_PLIES=33, CORNER_PLIES=7;
 const DAY=86400000;
 // two stored accounts; shape from chess.jsx acctStore/mergeGames: map acctId -> [{src,acct,pgn,white,black,wr,tc,date}]
 const SEED={
-  ct_accts:['cc:jsmiller1112','li:kunalchess'],
+  ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112','li:kunalchess'],
   ct_acctgames:{
     'cc:jsmiller1112':[
       {src:'cc',acct:'jsmiller1112',pgn:PGN_OPERA,white:'Jsmiller1112',black:'DukeKarlCountIsouard99',wr:'win',tc:'blitz',date:Date.now()-1*DAY},
@@ -72,15 +72,20 @@ const SEED={
 };
 const vis=(b,sel)=>b.page.locator(sel).last().isVisible().catch(()=>false);
 const onSummary=(b)=>vis(b,'[data-ct="rev-summary"]');
-async function inMoves(b){return (await vis(b,'[data-ct="strip-row"]'))&&!(await onSummary(b));}
-async function onList(b){return (await vis(b,'textarea'))&&!(await onSummary(b))&&!(await vis(b,'[data-ct="strip-row"]'));}
+// batch 18 RV42 (his Desk 232 B): at 568x320 sideways the moves strip and the graph share one slot (rev-side-slot), the graph by default, so the
+// moves screen there is told by the slot as well as by the strip.
+async function inMoves(b){return ((await vis(b,'[data-ct="strip-row"]'))||(await vis(b,'[data-ct="rev-side-slot"]')))&&!(await onSummary(b));}
+// RV41 (#557, batch 18): with games stored, the PGN box is folded into the Add games row, so the list is the box OR that row
+async function onList(b){return ((await vis(b,'textarea'))||(await vis(b,'[data-ct="add-games-toggle"]')))&&!(await onSummary(b))&&!(await vis(b,'[data-ct="strip-row"]'));}
+// RV41: open the Add games row when it is folded (with games stored it starts folded), so the PGN box, the import row and the account chips are on screen
+async function openAdd(b){if(await vis(b,'textarea'))return false;const t=b.page.locator('[data-ct="add-games-toggle"]');if(await t.count()===0)return false;if((await t.first().getAttribute('aria-expanded'))==='true')return false;await t.first().click();await b.settle(400);return true;}
 // the Review list from anywhere (summary -> Back to games; move screen -> back arrow, then Back to games)
 async function toList(b){
   if(await onList(b))return;
   if(await inMoves(b)){if(await vis(b,'[data-ct="rev-more"]')){ /* a sheet may be open: close it first */ }
     if(await vis(b,'[data-ct="rev-sheet"]')){await b.page.mouse.click(8,8);await b.settle(300);}
     await b.tapCt('rev-back');await b.settle(400);}
-  if(await onSummary(b)){await b.tapText(/^‹ Back to games$/);await b.settle(500);}
+  if(await onSummary(b)){if(await vis(b,'[data-ct="rev-summary-foot"]'))await b.tapText(/^‹ Back to games$/);else await b.tapCt('rev-summary-back');   /* RV43 (#557): sideways the summary has no footer; its top row's back arrow goes back to the games */await b.settle(500);}
   if(await onList(b))return;
   await b.home();await b.tile('Review');await b.settle(600);
   if(!(await onList(b)))throw new Error('toList: the Review list did not open');
@@ -117,6 +122,7 @@ async function importPgn(b,pgn,timeout){
   if(_shareOn&&b.bundleMd5){sk=await _shareKey(b,pgn);const v=_shareGet(sk);
     before=await b.page.evaluate(()=>{try{return Object.keys(JSON.parse(localStorage.getItem('ct_evalcache')||'{}')||{});}catch(e){return [];}});
     if(v&&!before.includes(v.key)){seeded=await b.page.evaluate((v)=>{try{const all=JSON.parse(localStorage.getItem('ct_evalcache')||'{}')||{};all[v.key]=Object.assign({},v.entry,{at:Date.now()});localStorage.setItem('ct_evalcache',JSON.stringify(all));return true;}catch(e){return false;}},v);}}
+  await openAdd(b);
   await b.page.locator('textarea').fill(pgn);await b.settle(150);
   await b.tapText(/^⚡ Analyze [Gg]ame$/);
   await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:timeout||180000});
@@ -135,7 +141,7 @@ async function ensureReview(b,which){
   if(inRev&&b._ctReview===which){if(await inMoves(b)){if(await vis(b,'[data-ct="rev-sheet"]')){await b.page.mouse.click(8,8);await b.settle(300);}await b.tapCt('rev-back');await b.settle(400);}return;}
   await importPgn(b,which==='corner'?PGN_CORNER:PGN_OPERA);
 }
-async function startReview(b){if(await inMoves(b))return;await b.tapText(/^Start review ›$/);await b.page.locator('[data-ct="strip-row"]').last().waitFor({state:'visible',timeout:8000});await b.settle(600);}
+async function startReview(b){if(await inMoves(b))return;await b.tapText(/^Start review ›$/);await b.page.locator('[data-ct="strip-row"],[data-ct="rev-side-slot"]').last().waitFor({state:'visible',timeout:8000});await b.settle(600);}
 // #550 a21: the streamlined review's toolbar is Back, Analyze, Key move, Forward - First move and Last move live in the more sheet
 // (data-ct rev-sheet-nav). A visible titled button is tapped where there is one; otherwise the sheet is opened and its button tapped.
 async function navTap(b,title){const v=b.page.locator('button[title="'+title+'"]:visible');if(await v.count()){await v.last().click();return;}
@@ -157,12 +163,16 @@ const REOPEN_AFTER_SUMMARY=()=>{try{let want=localStorage.getItem('ct_revgrade')
     if(!c)return;const open=c.getAttribute('aria-expanded')==='true';
     if(pend){if(open){pend=false;return;}const st=getComputedStyle(c);if(st.visibility!=='hidden'&&st.display!=='none'&&c.getBoundingClientRect().width>0){c.click();}return;}
     want=open;}catch(e){}},40);}catch(e){}};
+// batch 18 RV42: where the slot shows the graph (568x320), goPly does what a player does to pick a move from the list - shows the moves with the
+// slot's switch, taps the move, and puts the graph back (so the kept choice is unchanged).
+const slotShow=async(b,want)=>{const r=await b.page.evaluate((w)=>{const s=document.querySelector('[data-ct="rev-side-slot"]');if(!s||s.getAttribute('data-show')===w)return false;const k=s.querySelector('[data-ct="rev-side-slot-switch"]');if(!k)return false;k.click();return true;},want);if(r)await b.settle(300);return r;};
 async function goPly(b,n){
+  const _flip=await slotShow(b,'moves');
   const N=await b.page.evaluate(()=>document.querySelectorAll('[data-mstrip] span[style*="cursor: pointer"]').length);
   if(n<=0){await navTap(b,'First move');}
   else if(n>=N){await navTap(b,'Last move');}
   else{await b.page.evaluate((i)=>{const s=document.querySelectorAll('[data-mstrip] span[style*="cursor: pointer"]');s[i-1].click();},n);}
-  await b.settle(700);if(_keepGrade)await gradeSheet(b,true);return N;
+  await b.settle(700);if(_flip)await slotShow(b,'graph');if(_keepGrade)await gradeSheet(b,true);return N;
 }
 async function movesAt(b,n,which){await ensureReview(b,which||'opera');await startReview(b);await goPly(b,n);}
 async function closeSheet(b){if(await vis(b,'[data-ct="rev-sheet"]')){await b.page.mouse.click(8,8);await b.settle(350);}}
@@ -219,5 +229,5 @@ const states={
   'fab-corner-mid':async(b)=>{await exitAnalysis(b);await movesAt(b,6,'corner');},
   'stored-review':async(b)=>{await seed(b,SEED);await b.open();b._ctReview=null;await b.tile('Review');await b.settle(700);await b.page.locator('[data-ct="game-row"]').first().click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(900);b._ctReview='stored';}
 };
-module.exports={REOPEN_AFTER_SUMMARY,keepGradeOpen,gradeSheet,operaBlack,shareAnalysis,navTap,engineSet,states,PGN_OPERA,PGN_CORNER,SEED,OPERA_PLIES,CORNER_PLIES,goPly,importPgn,toList,inMoves,onSummary,onList,ensureReview,startReview,closeSheet,exitAnalysis,seed,engineSet,
+module.exports={slotShow,REOPEN_AFTER_SUMMARY,keepGradeOpen,gradeSheet,operaBlack,shareAnalysis,navTap,engineSet,states,PGN_OPERA,PGN_CORNER,SEED,OPERA_PLIES,CORNER_PLIES,goPly,importPgn,openAdd,toList,inMoves,onSummary,onList,ensureReview,startReview,closeSheet,exitAnalysis,seed,engineSet,
   notes:'Home tile Review -> the list (textarea + "⚡ Analyze Game"). The summary is a fixed overlay (rev-summary) with a pinned footer (rev-summary-foot: "‹ Back to games" / "Start review ›"). The move screen: top player bar holds rev-back and rev-more, the round rev-fab sits on the board, rev-compact holds the move line, the reason (rev-why/rev-why-txt), the control row (rev-row1: ⏮ ▶ ⏭ ★) and the strip (strip-row: 26px arrows + [data-mstrip] move spans). Plies are reached by clicking the strip spans (goPly). Stored games render as "Review ›" rows from ct_accts/ct_acctgames (SEED). The eval cache (ct_evalcache) makes a repeat import instant; a first analysis of the Opera Game takes ~20-60 s with ct_pool=3. b._ctReview remembers which PGN is loaded.'};

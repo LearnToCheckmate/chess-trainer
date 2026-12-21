@@ -47,7 +47,8 @@ L.run(async()=>{
       return {gal:window.__ctGallery||null,above,ts,walkBelow:!!wk&&wk.getBoundingClientRect().top>=lt};});
     L.say(!!m.gal&&m.gal.length>0,'TC-R556qa44 PRECONDITION the gallery exposes its queue (window.__ctGallery): '+(m.gal?m.gal.length:0)+' cards',m.gal&&m.gal.length);
     const gal=m.gal||[];
-    L.say(m.above.length===2&&/^gal-rec-up\|/.test(m.above[0])&&/^gal-rec-sw\|/.test(m.above[1]),'TC-R556qa44a above the line: exactly the two Record buttons, upright then sideways ('+m.above.join(' ; ')+')',m.above);
+    /* QA47 (batch 18, B3): the two Record buttons are now the FIRST TWO of five one-press items (iPhone upright, iPhone sideways, iPad upright, iPad sideways, the computer screen) and a sixth control opens the hands-on list; gate 396 owns the five and the list, this line pins that nothing ELSE sits above the line and that the two iPhone buttons still come first, upright then sideways */
+    L.say(m.above.length===6&&/^gal-rec-up\|/.test(m.above[0])&&/^gal-rec-sw\|/.test(m.above[1])&&/^gal-rec-pdu\|/.test(m.above[2])&&/^gal-rec-pds\|/.test(m.above[3])&&/^gal-rec-dsk\|/.test(m.above[4])&&/^gal-hands\|/.test(m.above[5]),'TC-R556qa44a above the line: exactly the five Record buttons (iPhone upright, iPhone sideways, iPad upright, iPad sideways, the computer screen) and the hands-on opener ('+m.above.join(' ; ')+')',m.above);
     for(const g of ['up','sw'])for(const look of OWED[g]){const c=gal.filter(x=>x.g===g&&x.looks.includes(look));
       L.say(c.length>0,'TC-R556qa44b look '+look+' has a card in the '+(g==='up'?'upright':'sideways')+' group ('+(c.map(x=>x.id).join(', ')||'none')+')',c.map(x=>x.id));}
     const served=new Set(gal.flatMap(x=>x.jobs));const miss=JOBS.filter(j=>!served.has(j));

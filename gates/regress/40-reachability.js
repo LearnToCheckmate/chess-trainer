@@ -52,6 +52,7 @@
 //   AND THIS GATE'S FIRST VERSION WENT GREEN ON THE REAL CONTROL TOO, 12 of 12, for both reasons above. A gate
 //   written to warn about a measurement error, making exactly that error, is the most useful thing in this file.
 'use strict';
+// CONTROL-RECORD: 827e4226 2026-12-21 total=42 red=1 scope=trial:594176b9da01 how=#557 LY24 header re-pin: on the bundle of the lead's tree before LY24 (827e4226; Previous puzzle, the count and Next puzzle still in the top row at 375x730) the re-pinned kunal730 header line is the one red; on the merged head's trial 4116e43d7fc3 (39a9d4ea: back 44@8, 'Puzzles' 259@58, menu 44@323) the gate is 42 of 42 green
 // CONTROL-RECORD: b15b7567 2026-11-19 total=42 red=1 scope=trial:2c909a2c92c1 how=batch 13, kunal730's denominator re-declared 'some' for the three row game card: on the bundle of the lead's tree before the card (c27de58b) nothing sits below the fold at 375x730, so the re-declared line is the one red; on the merged head's trial (7870b3a5e846) 5 boxes sit below the fold there, all 5 are scrolled on screen, and the gate is 42 of 42 green
 // CONTROL-RECORD: ce729f6 2026-11-11 total=42 red=5 scope=trial:b19697cd53cb how=#550 answer a12: the tree before the paste row (paste box under the games list, no '?') - both TC-R40-HELP-REST lines red at se and kunal730 (no '?' to find), and kunal730's declared-none denominator red because the old entry screen put 10 boxes below the fold there; the a12 trial a6ef99c17548 reads 42 pass, 0 fail
 const L=require('../lib');
@@ -244,9 +245,10 @@ L.run(async()=>{
        a zero denominator everywhere - its own across-the-sweep floor went red, as it was written to. Three stored games put the list and its rows
        below the fold again, which is the screen a player with an account actually reaches. */
     const _R=require('../drive/review');
-    const SEEDED={ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':[0,1,2].map(i=>({src:'cc',acct:'jsmiller1112',pgn:_R.PGN_OPERA,white:'Jsmiller1112',black:'Opp'+i,wr:'win',tc:'blitz',date:Date.now()-86400000*(i+1)}))}};
+    const SEEDED={ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':[0,1,2].map(i=>({src:'cc',acct:'jsmiller1112',pgn:_R.PGN_OPERA,white:'Jsmiller1112',black:'Opp'+i,wr:'win',tc:'blitz',date:Date.now()-86400000*(i+1)}))}};
     const b=await L.launch(L.geoOpts({geo,name:'reach-'+geo,store:SEEDED}));await b.open();
     await b.tile('Review');await b.settle(700);
+    await _R.openAdd(b);   // RV41 (#557): with stored games the paste row (its '?' and the how-to this gate reads) is folded into Add games; the sweep reads the page with it open
 
     const bf=await scan(b);
     const stranded=bf.items.filter(x=>!x.reached);
@@ -370,10 +372,14 @@ L.run(async()=>{
       // phone now, between the back button and the menu, and over 700 tall the tier rides on the count's second line (no separate chip). So the
       // row is back 44@8, Previous 44@56, the count 167@104, Next 44@275, menu 44@323 - measured on the head trial 5844e54e5e5a at 375x730.
       // The ends (back 44@8, menu 44@323) are where #550 put them; the 320 fix still moves nothing here. Was the four-child row below.
-      const want=[{w:44,x:8},{w:44,x:56},{w:167,x:104},{w:44,x:275},{w:44,x:323}];   // was [{w:44,x:8},{w:93,x:77},{w:102,x:195},{w:44,x:323}]
+      // RE-PINNED [#557 lead; LY24 one header on every screen, merged 8c87206e and 78f58995]: on a phone 700 tall or more the top row is
+      // back, the white title and the menu only - Previous puzzle, the count and Next puzzle moved to the row under the buttons (gate 378
+      // TC-LY24, gate 123 TC-R199a). So the row is back 44@8, 'Puzzles' 259@58, menu 44@323, measured by B1 on 43c43ec7257f (78f58995) at
+      // 375x730. The ends are where #550 put them, which is what Z-06 protects; the 320 fix still moves nothing here. Was the five-child row.
+      const want=[{w:44,x:8},{w:259,x:58},{w:44,x:323}];   // was [{w:44,x:8},{w:44,x:56},{w:167,x:104},{w:44,x:275},{w:44,x:323}]
       const got=(row&&row.kids)||[];
       const same=got.length===want.length&&want.every((wv,i)=>Math.abs(got[i].w-wv.w)<1.5&&Math.abs(got[i].x-wv.x)<1.5);
-      L.say(same,'kunal730: the header is UNCHANGED at 375 by the 320 fix - back 44@8, Previous puzzle 44@56, the count 167@104, Next puzzle 44@275, menu 44@323 (re-pinned at #549 for the new chip text, at #550 for the standard top row, and at #555 for the puzzle pair in the top row). His Z-06 condition was that fixing the small screen must not move the large one, so it is measured here rather than asserted in a commit message.',got);
+      L.say(same,'kunal730: the header is UNCHANGED at 375 by the 320 fix - back 44@8, the title 259@58, menu 44@323 (re-pinned at #549 for the new chip text, at #550 for the standard top row, at #555 for the puzzle pair in the top row, and at #557 for LY24 moving that pair under the buttons). His Z-06 condition was that fixing the small screen must not move the large one, so it is measured here rather than asserted in a commit message.',got);
     }
     // NOT asserted here, and said out loud so nobody reads its absence as coverage: at 375x730 a board-square box
     // inside the grid measures 49.69 wide ending at 376.39, 1.39px past the viewport, clipped by an ancestor at

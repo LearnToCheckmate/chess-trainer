@@ -65,7 +65,9 @@ async function tapBtn(b,re,wait){
   await b.page.mouse.click(box.x+box.width/2,box.y+box.height/2);await b.page.waitForTimeout(wait==null?400:wait);return box;
 }
 async function hasBtn(b,re){return b.page.evaluate((src)=>{const re=new RegExp(src[0],src[1]);return [...document.querySelectorAll('button')].some(el=>{const r=el.getBoundingClientRect();return r.width>1&&(re.test((el.innerText||'').replace(/\s+/g,' ').trim())||re.test(el.getAttribute('aria-label')||''));});},[re.source,re.flags]);}
-async function noteText(b){return b.text(NOTE);}
+/* RE-KEYED [batch 18 LS13, jobs/the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20]: upright the note is the white bubble - its move in the header, the note under it; this reads it back in the box's own shape
+   ('2… Nc6: Defend e5 and develop.'), and falls back to the room's text (sideways, the folded line, any screen with no bubble). */
+async function noteText(b){const t=await b.page.evaluate(()=>{const bb=document.querySelector('[data-ct="lesson-bubble"]');if(!bb)return null;const mv=((bb.querySelector('[data-ct="lesson-bubble-move"]')||{}).innerText||'').trim();const tx=((bb.querySelector('[data-ct="lesson-bubble-txt"]')||{}).innerText||'').replace(/\s*\n\s*/g,' ').trim();return mv?(mv+(tx?': '+tx:'')):tx;});return t!=null?t:b.text(NOTE);}
 async function demoPly(b){const t=(await noteText(b))||'';if(/Press Play/.test(t))return 0;const m=t.match(/^(\d+)(\.|…)\s/);if(!m)return -1;return m[2]==='.'?2*(+m[1])-1:2*(+m[1]);}
 // #553 nav symbols (card 70): the button draws an svg now (line-play, line-pause, the curled arrow 'reset'), not a text glyph, so its state is
 // read from the icon it draws and reported in the glyphs every caller already compares against (▶ paused, ⏸ playing, ↻ at the end).

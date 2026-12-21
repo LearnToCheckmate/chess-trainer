@@ -1,0 +1,22 @@
+{
+ "job": "line-card-sentence-cut-with-no-more-tap-2026-12-15",
+ "about": "RV39 (#557, batch 18 B4): an open line card's sentence is whole in a light bubble at the top (his pick B on Desk 214) that grows upward with its text and scrolls inside with a fade, its bottom edge on the eval bar's top and its tail at the move's square, never over the board; the card under the board keeps the rank, the move, the score, its arrows and its close, without the sentence; the bubble's close hides it until the line steps. Gate 384, every line, on the Opera Game's review at ply 18 with line card 1 opened: the sentence whole (shown or scrolling, never clamped) and the card without it and uncut; the bubble and its tail clear of the board (no top- or bottom-rank square hit-tests into it) and the board unmoved; above the board at 375x761 and 390x844 (bottom on the eval bar's top, 18px, the header), under the board at 320x568 and in the Home Screen app (the room above is under 100 there); the tail in the destination square's column; a long sentence (a layout probe: the text made five times longer in the page) grows the bubble to the top at the tall phones and scrolls inside with the fade, which goes at the end; the bubble's close, the next arrow, the card's close; the close a 44 tap. Situations: his phone 375x761, 390x844, his phone from the Home Screen icon, 320x568. NOT covered: sideways (RV40), the gallery card the job names (a [FEN] start at 16.Bh7+ Kh8), real touch scrolling on iOS, his look on his phone.",
+ "gate": "gates/regress/384-review-line-bubble.js",
+ "checks": ["TC-R557lb[1-8] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761: "},
+  {"name": "390x844", "match": "^390: "},
+  {"name": "app", "match": "^app: "},
+  {"name": "small", "match": "^se: "}
+ ],
+ "breaks": [
+  {"name": "bubble-text-does-not-scroll", "patch": "breaks/384-bubble-text-does-not-scroll.diff",
+   "why": "the bubble's text box clips instead of scrolling (overflow-y hidden): a sentence longer than the room is cut with no way to read the rest - his 'there's no way for me to read it' moved into the bubble", "mustFailIn": ["kunal761", "390x844", "app", "small"]},
+  {"name": "bubble-over-the-board", "patch": "breaks/384-bubble-over-the-board.diff",
+   "why": "the bubble sits 40 into the board (above: its bottom edge over the board's top rows; under: its top over the bottom rank), which his pick forbids and his #556 recording at 4:20 showed", "mustFailIn": ["kunal761", "390x844", "app", "small"]},
+  {"name": "bubble-does-not-grow", "patch": "breaks/384-bubble-does-not-grow.diff",
+   "why": "the bubble is capped at 110 tall: it does not grow up over the header with its text, so a long sentence scrolls in a small box where his pick has it reach the top first", "mustFailIn": ["kunal761", "390x844"]}
+ ],
+ "timeoutSec": 3000
+}

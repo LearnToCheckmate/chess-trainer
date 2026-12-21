@@ -1,0 +1,18 @@
+{
+ "job": "puzzles-navigation-row-under-the-buttons-2026-12-19",
+ "about": "PZ10 (batch 18, B2): on an upright phone 700 tall and over, Puzzles' row under the six buttons is three boxes - Previous with its icon and word (switched off at the tier's first puzzle, its word still at 4.5 to 1), the count 'Puzzle N of M' with the down mark over the tier line (a tap opens Go to a puzzle), Next with its word and icon - each 44 tall, Previous and Next equal; every text in the top row and the row at 4.5 to 1; the board's top and width unchanged. Gate 399 TC-PZ10a..g at kunal761, 390x844 and 414x896 in train, train-solved and free-play-next. NOT COVERED: short phones (under 700 tall: the count stays in the top row, Desk 227's part), sideways (LY25), Larger Text (gate 320; Puzzles folds to the short layout at x1.5 on his phone), a narrow tall phone where a word drops to its icon, and a three-digit N that steps the count's size.",
+ "gate": "gates/regress/399-puzzles-row-under-the-buttons.js",
+ "checks": ["TC-PZ10"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761 "},
+  {"name": "390x844", "match": "^390 "},
+  {"name": "414x896", "match": "^w414 "}
+ ],
+ "breaks": [
+  {"name": "disabled-previous-faint", "patch": "breaks/557-399-disabled-previous-faint.diff", "why": "switched off, Previous is drawn at opacity .42 again, so its word reads under 4.5 to 1 (the haze he measured at 1.5 to 1 on the old count)", "mustFailIn": ["kunal761", "390x844", "414x896"]},
+  {"name": "count-row-six-columns", "patch": "breaks/557-399-count-row-six-columns.diff", "why": "the row is LY24's six columns again: two bare triangles either side of the count, no words", "mustFailIn": ["kunal761", "390x844", "414x896"]},
+  {"name": "count-text-not-fitted", "patch": "breaks/557-399-count-text-not-fitted.diff", "why": "the count is set at 20px with no step down, so 'Puzzle N of M' is wider than its box and cut", "mustFailIn": ["kunal761", "390x844", "414x896"]}
+ ],
+ "timeoutSec": 1800
+}

@@ -43,7 +43,7 @@ const FACTS=JSON.parse(fs.readFileSync(path.join(FX,'kunal-40-facts.json'),'utf8
 const key=(fen)=>fen.split(' ').slice(0,4).join(' ');
 const uci=(m)=>E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'');
 const ID='cc:ramarinchen';
-const ACCT={ct_ccuser:'',ct_liuser:'',ct_accts:[ID],ct_acctgames:{[ID]:[{src:'cc',acct:'ramarinchen',pgn:PGN,white:'ramarinchen',black:'Kunal2023',wr:'loss',tc:'rapid',date:Date.now()-86400000}]},ct_pool:'3'};
+const ACCT={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:[ID],ct_acctgames:{[ID]:[{src:'cc',acct:'ramarinchen',pgn:PGN,white:'ramarinchen',black:'Kunal2023',wr:'loss',tc:'rapid',date:Date.now()-86400000}]},ct_pool:'3'};
 const graded=(m)=>m&&!m.wc?Object.assign({},m,{wc:{g:m.label||'Mistake',drop:15,v:1}}):m;   // as gate 51: the Home re-grade keeps it
 // the judge's row for a card: its position, move played, best move and engine facts before and after the move played - by default THE
 // CARD'S OWN LINES (fx: bl/bm the best line and its mate from the card's position, al/am the line after the move played), so the judge

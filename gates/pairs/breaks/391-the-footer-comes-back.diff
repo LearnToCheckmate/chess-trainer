@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15567,5 +15567,5 @@
+           </div>
+           </div>
+-          {!_sideways&&<div data-ct="rev-summary-foot" style={{flexShrink:0,display:'flex',gap:10,alignItems:'stretch',justifyContent:'center',padding:'10px 12px calc(10px + env(safe-area-inset-bottom,0px))' /* #550 FMT-B-05 (was 14) */,background:'rgba(13,16,21,.97)',backdropFilter:'blur(10px)',WebkitBackdropFilter:'blur(10px)',borderTop:'1px solid rgba(255,255,255,.10)',boxShadow:'0 -6px 20px rgba(0,0,0,.45)'}}>
++          {true&&<div data-ct="rev-summary-foot" style={{flexShrink:0,display:'flex',gap:10,alignItems:'stretch',justifyContent:'center',padding:'10px 12px calc(10px + env(safe-area-inset-bottom,0px))' /* #550 FMT-B-05 (was 14) */,background:'rgba(13,16,21,.97)',backdropFilter:'blur(10px)',WebkitBackdropFilter:'blur(10px)',borderTop:'1px solid rgba(255,255,255,.10)',boxShadow:'0 -6px 20px rgba(0,0,0,.45)'}}>
+             <button onClick={resetReview} style={{...navBtn(false),flex:'0 0 auto',minWidth:0,minHeight:ACT_H,padding:'0 16px',fontSize:'clamp(14px,3.2vw,16px)'}}>‹ Back to games</button>
+             <button onClick={()=>{setRevAuto(false);setPly(0);setReviewView('moves');}} style={{...navBtn(true),flex:'1 1 0',minWidth:0,maxWidth:432,minHeight:ACT_H,padding:'0 16px' /* #550 FMT-B-07: the footer's two buttons 44 high radius 12 (were 50 and 52, radius 13) */}}>Start review ›</button> {/* #375 (SAT TC-R08): it says Start, so it starts at move 0; the summary's chips open a particular move and "Back to your analysis" resumes */}

@@ -96,7 +96,7 @@ L.run(async()=>{
   const store=(o)=>{const F=o.fx||FXR,opp=o.opp||'WataGwaan76',fs2=o.fx?E.loadSANs(E.parsePGN(F.pgn)).plies.map(p=>p.san):sans;
     const me=o.meBlack?{white:opp,black:'Kunal2023',wr:'loss'}:{white:'Kunal2023',black:opp,wr:'win'};
     const row={src:'cc',acct:'kunal2023',pgn:F.pgn,...me,tc:'blitz',date:1793640000000};
-    const st={ct_ccuser:'kunal2023',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':[row]},ct_pool:'3',ct_evalcache:{[ckey(fs2)]:{...F.cache,at:Date.now()}},ct_mybrilliancies:[]};
+    const st={ct_ccuser:'kunal2023',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':[row]},ct_pool:'3',ct_evalcache:{[ckey(fs2)]:{...F.cache,at:Date.now()}},ct_mybrilliancies:[]};
     st.ct_bril_rule=o.rule2?'2':'1';st.ct_missed_bril=o.on?'1':'0';return st;};
   const TARGET=45;   // 23.bxc6 is ply index 44, shown at ply 45
   // #550 [jobs/an-assertion-keyed-to-a-selector-its-own-build-adds-cannot-control-2026-09-29]: the three marks are found by WHAT THEY ARE,

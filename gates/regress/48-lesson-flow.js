@@ -173,9 +173,12 @@ const SHORT=(vh)=>vh<700;
 // ── local helpers ────────────────────────────────────────────────────────────────────────────────────────
 // The fixed lesson footer. It has no data-ct (chess.jsx:6311); zIndex 471 is its only unique mark, so that is
 // what identifies it. Deliberately NOT matched on its height, which is one of the things under test.
-const footer=(b)=>b.page.evaluate(()=>{const f=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='471');
-  if(!f)return null;const r=f.getBoundingClientRect();
-  return {top:+r.top.toFixed(1),h:+r.height.toFixed(1),bottom:+r.bottom.toFixed(1),vh:innerHeight,
+// batch 18 LS14 RE-KEY (jobs/upright-lesson-buttons-and-the-lesson-row-sit-right-under-the-board-with-the-moves-line-above-2026-12-20, his C2):
+// at 700 tall and up the foot is IN THE COLUMN under the board (data-flow 1: 8 of gap, the icon row, 6, the Lesson N of M row = 102), not a bar
+// fixed at the screen's foot; flow says which, and bb is the board's bottom it must start at.
+const footer=(b)=>b.page.evaluate(()=>{const f=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='471')||document.querySelector('[data-ct="lesson-footer"][data-flow="1"]');
+  if(!f)return null;const r=f.getBoundingClientRect();const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
+  return {top:+r.top.toFixed(1),h:+r.height.toFixed(1),bottom:+r.bottom.toFixed(1),vh:innerHeight,flow:f.getAttribute('data-flow')==='1',bb:g?+g.getBoundingClientRect().bottom.toFixed(1):null,
           btns:[...f.querySelectorAll('button')].map(x=>x.getAttribute('aria-label'))};});
 // Every LAID-OUT (non-fixed) button, with its rect, whether it is under the fixed footer, and whether a tap at
 // its centre would actually reach it. Rule 1's second half: reachability is elementFromPoint, never scrollY.
@@ -410,9 +413,12 @@ const note=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="l
   const r=e.getBoundingClientRect(),i=e.querySelector('.scroll');
   return {h:+r.height.toFixed(1),w:+r.width.toFixed(1),top:+r.top.toFixed(1),
           sh:i?i.scrollHeight:-1,ch:i?i.clientHeight:-1,len:i?(i.innerText||'').replace(/\s+/g,' ').trim().length:-1,
-          more:!!document.querySelector('[data-ct="lesson-note-more"]'),vw:innerWidth};});
-const noteSheet=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="lesson-note-sheet"]');if(!e)return null;
-  const inner=e.firstElementChild;const r=inner.getBoundingClientRect();
+          more:!!document.querySelector('[data-ct="lesson-note-more"],[data-ct="lesson-bubble-fade"]'),vw:innerWidth};});   /* RE-KEYED [batch 18 LS13, jobs/the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20]: upright the note is the bubble (its text is the first .scroll in the room) and the sign of more is its fade */
+/* RE-KEYED [batch 18 LS13, jobs/the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20]: the way to the whole note is scrolling the bubble's text to its end (no sheet upright); the shape is the sheet's, so the lines below read
+   it unchanged: sh is the text scrolled into view at the end (scrollTop + clientHeight), so 'unclipped' means the end of the note is reachable. */
+const noteSheet=(b)=>b.page.evaluate(async()=>{const e=document.querySelector('[data-ct="lesson-note-sheet"]');const bt=document.querySelector('[data-ct="lesson-bubble-txt"]');
+  if(!e&&bt){bt.scrollTop=bt.scrollHeight;await new Promise(r=>setTimeout(r,300));const r=bt.getBoundingClientRect();return {sh:bt.scrollHeight,ch:Math.ceil(bt.scrollTop+bt.clientHeight),len:(bt.textContent||'').replace(/\s+/g,' ').trim().length,w:+r.width.toFixed(1),bottom:+r.bottom.toFixed(1),vh:innerHeight};}
+  if(!e)return null;const inner=e.firstElementChild;const r=inner.getBoundingClientRect();
   return {sh:inner.scrollHeight,ch:inner.clientHeight,len:(inner.innerText||'').replace(/\s+/g,' ').trim().length,
           w:+r.width.toFixed(1),bottom:+r.bottom.toFixed(1),vh:innerHeight};});
 // The squares painted with HL_HINT (chess.jsx:1114 'rgba(255,200,30,.75)', painted at 6190), by ALGEBRAIC NAME
@@ -464,6 +470,7 @@ const PRAC={se:{w:320,left:0}/* as DEMO (was 310.88 at 4.56) *//* #555 q1: as DE
 const BTOP={se:144.1,kunal730:226.4,'390':226.4}, NOTEH={se:94.1,/* se (q14 option B: the Lesson row in the More sheet under 700 tall, so the box keeps four lines and the board is 320 at top 144.1): RE-PINNED [#555 B2, his rule of 9 Dec, run-answers build__1796689671409-the-board-is-always-as-big-as-it-can-be-wed-9-dec: "The board size should always be maximized"]: q14's option B - under 700 tall the Lesson N of M row is the More sheet's first row again (as on main), so at 320x568 the lesson board is 320 again (top 144.1, a four-line box) and in the installed 320x568 320 (top 145, three lines), measured on trial 6542cbe49cf1 (was 169 and 75) */kunal730:132.4,'390':132.4}, FOOT_H_SHORT=55, FOOT_H_TALL=55; /* RE-PINNED [#555 B2, his q1 final answer, run-answers build__1796689671409-q1-answer-final-tue-8-dec]: the top row (44), the Lesson N of M row (44) and the text box (six lines where the room allows, 132.4; three at 320x568, 75) sit ABOVE the board now, so the board starts under the box (2 + 44 + 44 + 2 + box + 2): 226.4 at 375x730 and 390x844, 169 at 320x568, where the three-line box leaves the board 310.88 wide (was 320, top 48) */
 let SHEET_SEEN=[];   // #554 B4 AUD-L13: the geometries where the long note still overflowed, so the note sheet (TC-LS-017) was driven
 const FOOT_H_OF=(vh)=>SHORT(vh)?FOOT_H_SHORT:FOOT_H_TALL;
+const FOOT_H_FLOW=8+44+6+44;   // batch 18 LS14: at 700 tall and up, the foot in the column under the board
 const ICON_ROW=(btns)=>(btns||[]).filter(a=>!/^(Previous|Next) lesson/.test(a));   // the icon row's names, the count row's two triangles left out
 const COUNT_ROW=(btns)=>(btns||[]).filter(a=>/^(Previous|Next) lesson/.test(a));
 const LINE=['1. e4','1… e5','2. Nf3','2… Nc6','3. Bc4','3… Bc5','4. c3','4… Nf6','5. d3','5… d6']; // LIB 0, the Italian Game
@@ -541,12 +548,12 @@ L.run(async()=>{
 
     // --- TC-LS-007: the footer. Rule 4 - L.over() cannot see it, so it is measured on its own.
     const f0=await footer(b);
-    const FOOT_H=FOOT_H_OF(vh);
-    L.say(!!f0&&near(f0.h,FOOT_H),geo+': the lesson footer is '+FOOT_H+' tall ('+'the icon row; the Lesson N of M row is the top row since #555'+')',f0&&f0.h);
-    L.say(!!f0&&near(f0.bottom,vh)&&near(f0.top,vh-FOOT_H),geo+': and is pinned to the bottom of the viewport (top '+(f0&&f0.top)+' = '+vh+' - '+FOOT_H+')',f0);
+    const FOOT_H=SHORT(vh)?FOOT_H_OF(vh):FOOT_H_FLOW;
+    L.say(!!f0&&near(f0.h,FOOT_H)&&f0.flow===!SHORT(vh),geo+': the lesson footer is '+FOOT_H+' tall ('+(SHORT(vh)?'the icon row in the bar at the foot; the Lesson N of M row is the More sheet\'s under 700 tall':'8, the icon row, 6 and the Lesson N of M row, in the column under the board - LS14, his C2')+')',f0&&{h:f0.h,flow:f0.flow});
+    L.say(!!f0&&(f0.flow?near(f0.top,f0.bb):(near(f0.bottom,vh)&&near(f0.top,vh-FOOT_H))),geo+': and '+(SHORT(vh)?'is pinned to the bottom of the viewport (top '+(f0&&f0.top)+' = '+vh+' - '+FOOT_H+')':'starts at the board\'s bottom (top '+(f0&&f0.top)+', the board ends at '+(f0&&f0.bb)+')'),f0);
     const DEMO_ROW="Back a move,Now I'll try it,Play or pause,"+(vw>=360?'Analyze this line,':'')+'More for this lesson,'+(vw>=360?'Flip board,':'')+'Forward a move';   /* RE-KEYED batch 17 LY20 (pick A) */
-    L.say(!!f0&&ICON_ROW(f0.btns).join(',')===DEMO_ROW&&COUNT_ROW(f0.btns).length===0 /* #555: was (SHORT(vh)?0:2) - the triangles are the top row's */,
-      geo+': in the demo the foot row is pick A\'s (LY20) - Back, Now I\'ll try it, Play, '+(vw>=360?'Analyze, ':'')+'⋯, '+(vw>=360?'Flip, ':'')+'then Forward LAST'+', and no previous or next lesson in the foot (they are the top row\'s, #555)',f0&&f0.btns.join(','));
+    L.say(!!f0&&ICON_ROW(f0.btns).join(',')===DEMO_ROW&&COUNT_ROW(f0.btns).length===(SHORT(vh)?0:2) /* #555: was (SHORT(vh)?0:2) - the triangles were the top row's; batch 18 LS14 (his C2): at 700 tall and up they are the row under the icon row again */,
+      geo+': in the demo the foot row is pick A\'s (LY20) - Back, Now I\'ll try it, Play, '+(vw>=360?'Analyze, ':'')+'⋯, '+(vw>=360?'Flip, ':'')+'then Forward LAST'+(SHORT(vh)?', and no previous or next lesson in the foot (the More sheet\'s under 700 tall)':', and the previous and next lesson under it (LS14)'),f0&&f0.btns.join(','));
 
     // --- TC-LS-008: THE ASSERTION L.over() CANNOT MAKE. over() <= 0 above says the column ends at the
     // viewport; it says nothing about the 61px of it the fixed footer covers. Every laid-out control must end
@@ -710,7 +717,7 @@ L.run(async()=>{
     L.say(!!n&&n.more===true,geo+': and exactly then the "more ▾" badge appears',n&&n.more);
 
     // --- TC-LS-017: the sheet is the other way to the note, and the WHOLE note must fit in it unclipped.
-    await b.tapCt('lesson-note',700);
+    if(!(await b.page.evaluate(()=>!!document.querySelector('[data-ct="lesson-bubble"]'))))await b.tapCt('lesson-note',700);   /* RE-KEYED [batch 18 LS13, jobs/the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20]: with the bubble up the note is scrolled, not tapped */
     const sh=await noteSheet(b);
     L.say(!!sh,geo+': tapping an overflowing note opens the note sheet',sh);
     L.say(!!sh&&sh.sh<=sh.ch,geo+': and in the sheet the whole note is laid out UNCLIPPED (scrollHeight '+(sh&&sh.sh)+' <= clientHeight '+(sh&&sh.ch)+') - the sheet is the answer to the clip, so a sheet that clips too would be no answer',sh);
@@ -745,8 +752,9 @@ L.run(async()=>{
     // inside the foot's 8px gutters - not the board's width under the board, where the row used to be.
     const fr0=await b.page.evaluate(()=>{const r=document.querySelector('[data-ct="lesson-icon-row"]');const q=r&&r.getBoundingClientRect();return q?{l:Math.round(q.left*100)/100,r:Math.round(q.right*100)/100}:null;});
     /* RE-KEYED batch 17 LY20 (his q6 = Desk 202 A, pick A): Hints and Try again first, then Analyze and More, and Flip LAST at the row's right end */
-    say(r0.length===3&&!!fr0&&near(fr0.l,8)&&near(fr0.r,vw-8)&&near(r0[0].x,fr0.l)&&r0[1].right<fr0.r-3*44&&r0[2].a==='Flip board'&&near(r0[2].right,fr0.r),
-      geo+': the row is the foot row, the screen\'s width less its 8px gutters (8 to '+(vw-8)+'), Hints and Try again first, Analyze and More after them, Flip at the right end (LY20)',{row:fr0,first:r0[0]&&r0[0].x,second:r0[1]&&r0[1].right,flipRight:r0[2]&&r0[2].right});
+    const GUT=SHORT(vh)?8:4;   /* batch 18 LS14: in the column the row takes Puzzles' 4 gutters (pz-row 4 to vw-4) */
+    say(r0.length===3&&!!fr0&&near(fr0.l,GUT)&&near(fr0.r,vw-GUT)&&near(r0[0].x,fr0.l)&&r0[1].right<fr0.r-3*44&&r0[2].a==='Flip board'&&near(r0[2].right,fr0.r),
+      geo+': the row is the foot row, the screen\'s width less its '+GUT+'px gutters ('+GUT+' to '+(vw-GUT)+'), Hints and Try again first, Analyze and More after them, Flip at the right end (LY20)',{row:fr0,first:r0[0]&&r0[0].x,second:r0[1]&&r0[1].right,flipRight:r0[2]&&r0[2].right});
     /* #384's other half: the label shortens when it does not fit and ONLY then. THIS EXPECTATION USED TO READ
        `vw<=340`, WHICH IS THE VIEWPORT, AND THE VIEWPORT NEVER DECIDED IT - the same fault #406 fixed in the
        app for six sites and in gate 35's own label assertion, sitting here unfixed in the expectation. The row
@@ -802,9 +810,10 @@ L.run(async()=>{
       geo+': the practice board is '+Pr.w+' wide at left '+Pr.left+', top '+BOARD_TOP+(Pr.w===Dm.w?' - the SAME square as the demo\'s '+Dm.w+' (#547 (124): the progress strip no longer takes layout)':' - a different square from the demo\'s '+Dm.w),{measured:p0.board,want:Pr});
     L.say(p0.over.over<=0,geo+': nothing scrolls in practice either',p0.over);
     const fp=await footer(b);
-    L.say(!!fp&&ICON_ROW(fp.btns).join(',')==='Hints,Try again,Analyze this line,More for this lesson,Flip board' /* RE-KEYED batch 17 LY20 (pick A) */&&COUNT_ROW(fp.btns).length===0 /* #555: was (SHORT(vh)?0:2) */,
+    L.say(!!fp&&ICON_ROW(fp.btns).join(',')==='Hints,Try again,Analyze this line,More for this lesson,Flip board' /* RE-KEYED batch 17 LY20 (pick A) */&&COUNT_ROW(fp.btns).length===(SHORT(vh)?0:2) /* #555: was (SHORT(vh)?0:2); batch 18 LS14: it is again */,
       geo+': in practice the foot row drops the transport and reads Hints, Try again, Analyze, ⋯, Flip (LY20 pick A) - there is no demo to step through',fp&&fp.btns.join(','));
-    L.say(!!fp&&near(fp.h,FOOT_H_OF(vh))&&near(fp.bottom,vh),geo+': and it is the same '+FOOT_H_OF(vh)+'px bar pinned to the same place, so the screen does not jump when the phase changes',fp);
+    const _fh=SHORT(vh)?FOOT_H_OF(vh):FOOT_H_FLOW;   /* batch 18 LS14: the demo's foot is read in another block; the same height and place, pinned to the same numbers */
+    L.say(!!fp&&near(fp.h,_fh)&&fp.flow===!SHORT(vh)&&(fp.flow?near(fp.top,fp.bb):near(fp.bottom,vh)),geo+': and it is the same '+_fh+'px '+(SHORT(vh)?'bar pinned to the same place':'foot from the board\'s bottom ('+(fp&&fp.top)+' against '+(fp&&fp.bb)+')')+', so the screen does not jump when the phase changes',fp);
     const lo=await laidOut(b);
     L.say(lo.length>0&&lo.every(x=>!x.underFoot),geo+': no practice control is hidden under the fixed footer',lo.filter(x=>x.underFoot).map(x=>x.t+'@'+x.bottom).join(' ')||'none of '+lo.length);
     L.say(lo.length>0&&lo.every(x=>x.own),geo+': and each one is hit-testable at its centre',lo.filter(x=>!x.own).map(x=>x.t).join(' ')||'all '+lo.length);
@@ -1696,7 +1705,10 @@ L.run(async()=>{
  for(const g of [{w:956,h:440,safe:'',label:'956x440'},{w:568,h:320,safe:'',label:'568x320'}]){
    const n=g.w+'x'+g.h;const b=await L.launch({geo:L.geoKey(g),name:'lesson-railmore-'+n});await b.open();
    let ok=true;try{await D.states['demo-end'](b);await b.settle(1500);}catch(e){ok=false;}
-   const rd=()=>b.page.evaluate(()=>{const t=[...document.querySelectorAll('button')].find(x=>/try it/i.test(x.innerText||''));const m=document.querySelector('[data-ct="rail-more"]');const q=t&&t.getBoundingClientRect();const mq=m&&m.getBoundingClientRect();
+   /* RE-KEYED [#557 LS12, batch 18 B6; jobs/sideways-lessons-take-3-...-2026-12-20]: sideways 'Now I'll try it' is the hand in the lesson foot's icon row (his
+      take 3), named by its aria-label and drawn with no words, so the control is found by its words OR its name, among the buttons laid out. In the fixed
+      foot it is on screen at rest, which takes the note branch below (stated, not credited). */
+   const rd=()=>b.page.evaluate(()=>{const t=[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().width>0).find(x=>/try it/i.test(x.innerText||'')||/try it/i.test(x.getAttribute('aria-label')||''));const m=document.querySelector('[data-ct="rail-more"]');const q=t&&t.getBoundingClientRect();const mq=m&&m.getBoundingClientRect();
      const h=m&&document.elementFromPoint(mq.left+mq.width/2,mq.top+mq.height/2);return {tryBot:q?q.bottom:null,vh:innerHeight,more:!!m,moreOn:!!mq&&mq.top>=0&&mq.bottom<=innerHeight,moreSelf:!!(m&&h&&(h===m||m.contains(h)))};});
    const r=await rd();
    L.say(ok&&r.tryBot!=null,n+': TC-R78 PRECONDITION the demo reached its end and the "Now I\'ll try it" control is in the DOM',r);

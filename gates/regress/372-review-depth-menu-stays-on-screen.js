@@ -32,7 +32,7 @@ const G=[mk(1,'DukeKarlCountIsouard99','win','blitz',true,R.PGN_OPERA),mk(2,'mag
 const gk=g=>g.src+':'+g.date+':'+g.white+':'+g.black;
 const TALLY={[gk(G[0])]:{bril:1,great:5,best:3,grt:2,inacc:0,mist:4,blun:1,src:'review'},[gk(G[2])]:{bril:0,great:0,best:0,grt:0,inacc:0,mist:0,blun:0,src:'review'},[gk(G[3])]:{bril:0,great:4,inacc:0,mist:1,blun:2,src:'review'}};
 const DEPTH={[gk(G[2])]:3,[gk(G[3])]:1};
-const STORE={ct_ccuser:'',ct_liuser:'',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':G},ct_gamestats:TALLY,ct_gdepth:DEPTH,ct_pool:'3',ct_bril_reset_v1:'1'};
+const STORE={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':G},ct_gamestats:TALLY,ct_gdepth:DEPTH,ct_pool:'3',ct_bril_reset_v1:'1'};
 const near=(a,b,t)=>Math.abs(a-b)<=t;
 const read=(b,i)=>b.page.evaluate((i)=>{const rr=e=>{if(!e)return null;const x=e.getBoundingClientRect();return {t:x.top,b:x.bottom,l:x.left,r:x.right,h:x.height};};
   const btn=document.querySelectorAll('[data-ct="game-depth"]')[i];const m=document.querySelector('[data-ct="depth-menu"]');

@@ -580,7 +580,7 @@ if(blk('J'))for(const geo of ['se','kunal730']){
   // heuristic that any panel reading "Play" satisfies.
   const rowBefore=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="play-moverow"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
   await openSetup(b);
-  await TAP(b,'‹ Home',700);
+  await b.tapCt('setup-home',700);   // batch 18 LY24: the sheet's Home is the house corner (data-ct setup-home), the '‹ Home' pill is gone
   const left=await b.page.evaluate(()=>!!document.querySelector('[data-ct="setup-sheet"]'));
   const rowAfter=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="play-moverow"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
   const homeScreen=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="home-menu"]');if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;});

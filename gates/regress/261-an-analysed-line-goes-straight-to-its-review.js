@@ -69,7 +69,7 @@ L.run(async()=>{
       L.say(b.errs.length===0,gn+': TC-R484 route L zero app errors',b.errs.slice(0,3));await b.close();}
     // ROUTE G
     {const fx=RECJ.games[tag(G,'Link')];
-      const b=await L.launch({geo:L.geoKey(geo),name:'g261g-'+gn,store:{ct_pool:'3',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':[{src:'cc',acct:'kunal2023',pgn:G,white:tag(G,'White'),black:tag(G,'Black'),wr:'win',tc:'blitz',date:Date.now()-3600000}]}}});
+      const b=await L.launch({geo:L.geoKey(geo),name:'g261g-'+gn,store:{ct_pool:'3',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':[{src:'cc',acct:'kunal2023',pgn:G,white:tag(G,'White'),black:tag(G,'Black'),wr:'win',tc:'blitz',date:Date.now()-3600000}]}}});
       await b.open();await b.tile('Review');await b.settle(800);let rec=[],p=null,err=null;
       try{await RV.toList(b);await b.settle(400);
         await b.page.evaluate(([k,e])=>{localStorage.setItem('ct_evalcache',JSON.stringify({[k]:Object.assign({},e,{at:Date.now()})}));},[fx.key,fx.entry]);

@@ -63,6 +63,7 @@
 // Measured, and the numbers are in the run report rather than only here.
 'use strict';
 // CONTROL-RECORD: e80c285 2026-11-11 total=45 red=2 scope=trial:962efa8a5c77 how=#550 item (124): c124, chess.jsx's DRILL_GRADES with Miss removed and Book added (['Mistake','Blunder','Book']) - G2 CONTROL Miss red (a Miss row flattened to 'a mistake') and G3b red (a Book row says 'a book'); every other line green; good trial 762fd238c730 45/0
+// CONTROL-RECORD: d4ddd97f 2026-12-21 total=46 red=2 scope=trial:05a4833c49e4 how=#557 BR13 follow-up: on the merged BR13 head d4ddd97f the coach's take counted every saved position while the drill store now keeps one card per chance - TC-R180 'the number it prints is the number the same review saved' red at kunal761 and se (5 against 4); with the count taken in chances (lead's fix, trial 785bc1ef1380) the gate is 46 of 46 green
 // CONTROL-RECORD: c33e447 2026-11-11 total=44 red=4 scope=trial:1ddf30c42dc4 how=#550 item (20): a mutant whose ct_grades2 switch is ignored (t78) - the four TC-R180 coach lines red (the new bands label 5...Qxd5 a Mistake, so the fixture's premise breaks)
 // CONTROL-RECORD: 5796549d 2026-11-24 total=45 red=3 scope=trial:8dc3968456f8 how=#553 B1 (the TC-SELCLS-CONSUMERS line added): record 1's mutant again, chess.jsx's DRILL_GRADES ['Mistake','Blunder','Book'] - G2 CONTROL Miss and G3b red, and TC-SELCLS-CONSUMERS red with them (33 PASS, 2 FAIL counted); good trial 7c25ad4319c4 45/0 with the line reading 35 PASS, 0 FAIL
 // CONTROL-RECORD: d76455f2 2026-12-03 total=46 red=2 scope=trial:7deb03cef163 how=#554 B2 q19 C, the grade sheet drawn empty (f4cfdbf8's chess.jsx with {_gradeEls(true)} removed from rev-grade-sheet, built as trial #990) - D0c (every ply rendered a move line) and the consumer summary red at 375x730; the re-key 46/0 on 47c224e35e5c
@@ -279,7 +280,7 @@ L.run(async()=>{
   // exist". THAT WAS FALSE, both antagonists caught it, and the veto was upheld. MEASURED: the route
   // exists twice over, in this same suite, today.
   //   gates/regress/51-drill-explain-why.js:101 is a ONE-LINE localStorage fixture,
-  //     `ACCT={ct_accts:['cc:dukekarlcountisouard99'],ct_acctgames:{...}}` - no network, no real account;
+  //     `ACCT={ct_acctask_swept:'1',ct_accts:['cc:dukekarlcountisouard99'],ct_acctgames:{...}}` - no network, no real account;
   //   51:170 launches with `store:ACCT` and 51:186 then asserts the app CAPTURED AT LEAST 2 OF THE USER'S
   //     OWN MISTAKES FROM A REAL REVIEW, which is the PRODUCER running with meta.userColor set - the exact
   //     thing the old comment called unreachable;
@@ -745,14 +746,14 @@ L.run(async()=>{
   {const REF='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2026.09.01"]\n[White "Jsmiller1112"]\n[Black "Crusher9000"]\n[Result "0-1"]\n[TimeControl "600"]\n\n1. e4 e5 2. Qh5 Nc6 3. Qxf7+ Kxf7 4. Nc3 d5 5. exd5 Qxd5 6. Be2 Qxg2 7. Nf3 Qxh1+ 8. Bf1 Nf6 9. d3 Bd6 10. Bg5 Qg2 11. Bxf6 gxf6 12. Ne4 Bb4+ 13. c3 Bxc3+ 14. bxc3 Qxf1+ 15. Kd2 Qxa1 0-1\n';
    const SCH='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2026.09.02"]\n[White "Scholar"]\n[Black "Victim"]\n[Result "1-0"]\n[TimeControl "600"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0\n';
    const coach=async(geo,acct,me,white,black,pgn)=>{const id='cc:'+acct.toLowerCase();
-     const b=await L.launch({geo:L.geoKey(geo),name:'r180-'+acct+'-'+geo,store:{ct_pool:'3',ct_grades2:'0'/* #550 item (20): the fixture is a game whose LABELS show no mistake; the item (20) bands label its 5...Qxd5 a Mistake, so the case runs on the grades it was written against - the coach behaviour it checks does not depend on the bands */,ct_ccuser:'',ct_liuser:'',ct_accts:[id],ct_acctgames:{[id]:[{src:'cc',acct,white,black,wr:'win',tc:'rapid',date:1757000001000,pgn}]}}});
+     const b=await L.launch({geo:L.geoKey(geo),name:'r180-'+acct+'-'+geo,store:{ct_pool:'3',ct_grades2:'0'/* #550 item (20): the fixture is a game whose LABELS show no mistake; the item (20) bands label its 5...Qxd5 a Mistake, so the case runs on the grades it was written against - the coach behaviour it checks does not depend on the bands */,ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:[id],ct_acctgames:{[id]:[{src:'cc',acct,white,black,wr:'win',tc:'rapid',date:1757000001000,pgn}]}}});
      await b.open();let r=null;
      try{await b.tile('Review');await b.settle(1200);await b.page.locator('[data-ct="game-row"]').first().click();
        await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(1500);
        r=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-summary"]');const t=s.innerText||'';
          let mm=[];try{mm=JSON.parse(localStorage.getItem('ct_mymistakes')||'[]');}catch(e){}
          const you=(t.match(/\b(White|Black)\s+YOU\b/i)||[])[1]||null;
-         return {coach:(t.match(/Coach.s take\s*\n([^\n]+)/)||[])[1]||null,you,saved:mm.length};});}catch(e){r={err:String(e).slice(0,160)};}
+         return {coach:(t.match(/Coach.s take[ \t]*\n?[ \t]*([^\n]+)/)||[])[1]||null,   /* RV44 (#557): the label now heads the take's own line */you,saved:mm.length};});}catch(e){r={err:String(e).slice(0,160)};}
      await b.close();return r;};
    for(const geo of ['kunal761','se']){
      const r=await coach(geo,'Crusher9000','b','Jsmiller1112','Crusher9000',REF);

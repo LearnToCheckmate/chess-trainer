@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13461,5 +13461,5 @@
+           {learnPhase!=='practice'&&<FootBtn onClick={()=>{setDemoPlaying(false);setDemoPly(p=>Math.min(learnLine.length,p+1));}} label="Forward a move" flex="1 1 0"><StepArrow dir="right"/></FootBtn>}
+         </div>
+-        {inFlow&&_lessonCountRow(44,true)}{_lsd&&_lessonSideCount}
++        {inFlow&&_lessonCountRow(44,true)}
+       </div>);};
+   /* THE MOVES ON ONE LINE, under the board as Game review's strip: in the demo the whole line, the moves still to come greyed and the move on

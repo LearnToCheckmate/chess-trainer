@@ -49,7 +49,7 @@ L.run(async()=>{
     // Online lobby without sign-in has a way back
     await b.home();await b.tile('Play');await b.tapText(/^Online$/);await b.tapText(/^Continue/,{wait:800});
     const back=await b.rect('[data-ct="online-back"]');L.say(!!back&&back.h>=40,geo+': the Online lobby without sign-in has a ‹ Back of at least 40px (N-play-1)',back&&{w:back.w,h:back.h});
-    if(back){await b.tapCt('online-back',600);const t=await b.texts();L.say(t.some(x=>/^‹ Home$/.test(x)),geo+': ‹ Back returns to the setup sheet');}
+    if(back){await b.tapCt('online-back',600);const t=await b.texts();const sh=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="setup-sheet"] [data-ct="setup-home"]');return !!e&&e.getBoundingClientRect().width>1;});L.say(t.some(x=>/^‹ Home$/.test(x))||sh,geo+': ‹ Back returns to the setup sheet (its Home corner shown; batch 18 LY24: the house, was ‹ Home)');}
     L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,geo+': no app error beyond the allowed trap',b.errs.slice(0,2));
     await b.close();
   }

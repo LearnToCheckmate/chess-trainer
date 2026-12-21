@@ -1,0 +1,15 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15454,5 +15454,5 @@
+                 buttons beside it; the Skills row opens the full panel. Start review moves into the top row (no footer), so the whole summary fits one
+                 sideways screen (812x375). */}
+-            {_CO&&<SumCoach text={sanTx(_CO.msg)}/>}
++            {_CO&&_sideways&&<SumCoach text={sanTx(_CO.msg)}/>}
+             <div data-ct="sum-headrow" style={_sideways?{display:'flex',alignItems:'center',gap:10}:{display:'contents'}}><div style={_sideways?{flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',gap:2}:{display:'contents'}}>
+             <div style={{textAlign:_sideways?'left':'center'}}>
+@@ -15502,4 +15502,5 @@
+             </div>);})()}
+             </>)}
++            {!_sideways&&_CO&&<SumCoach text={sanTx(_CO.msg)}/>}
+             {!_sideways&&_CO&&(<div data-ct="sum-coach-btns" style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+               {_CO.trainIdx>=0&&<button data-ct="sum-chip" onClick={()=>{setMode('learn');selectOpening(_CO.trainIdx);}} style={{background:'rgba(212,175,55,.18)',border:'1px solid rgba(212,175,55,.5)',borderRadius:9,color:'#f0e6cf',fontSize:12,padding:'0 13px',minHeight:44,cursor:'pointer'}}>Train this opening</button>}

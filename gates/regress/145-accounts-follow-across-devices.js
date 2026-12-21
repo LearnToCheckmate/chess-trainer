@@ -77,7 +77,7 @@ L.run(async()=>{
   if(ONLY.length)L.note('CT_145_BLOCKS='+ONLY.join(',')+': a SUBSET of this gate ran');
   const doc={};
   if(on('a')){ // (a) device 1 follows two accounts and switched one off; it signs in to an empty account and saves
-    const b=await L.launch({geo:'kunal761',name:'acct145d1',store:Object.assign({},SEED,{ct_accts:['cc:kunal2023','cc:friendx'],ct_acctmine:{'cc:friendx':false},ct_acctasked:{'cc:kunal2023':1,'cc:friendx':1}})});
+    const b=await L.launch({geo:'kunal761',name:'acct145d1',store:Object.assign({},SEED,{ct_acctask_swept:'1',ct_accts:['cc:kunal2023','cc:friendx'],ct_acctmine:{'cc:friendx':false},ct_acctasked:{'cc:kunal2023':1,'cc:friendx':1}})});
     await stub(b);await b.open();await signIn(b,null,'gate-uid');
     let p=null;for(let i=0;i<20;i++){await b.settle(500);p=lastProg(await saves(b));if(p&&p.ct_accts)break;}
     const ac=J(p&&p.ct_accts)||[],am=J(p&&p.ct_acctmine)||{};
@@ -122,7 +122,7 @@ L.run(async()=>{
     const brMine=[{fen:card(1,'bm').fen,uci:'e1e2',ts:1},{fen:card(2,'bm').fen,uci:'e1e2',ts:2}],brTheirs=[{fen:card(3,'bt').fen,uci:'e1e2',ts:3}];
     const acct={ctProgress:{ct_mymistakes:JSON.stringify(theirs),ct_mybrilliancies:JSON.stringify(brTheirs),ct_accts:JSON.stringify(['cc:kunal2023']),
       ct_syncmeta:JSON.stringify({t:{ct_mymistakes:now-1000,ct_accts:now-1000},s:{ct_mymistakes:{[X.fen]:[0,now-2000]},ct_accts:{'cc:oldfriend':[1,now-2000]}}})}};
-    const b=await L.launch({geo:'kunal761',name:'acct145d4',store:Object.assign({},SEED,{ct_mymistakes:mine,ct_mybrilliancies:brMine,ct_accts:['cc:kunal2023','cc:oldfriend']})});
+    const b=await L.launch({geo:'kunal761',name:'acct145d4',store:Object.assign({},SEED,{ct_mymistakes:mine,ct_mybrilliancies:brMine,ct_acctask_swept:'1',ct_accts:['cc:kunal2023','cc:oldfriend']})});
     await stub(b);await b.open();await b.settle(2500);
     const pre=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_mymistakes')||'[]').map(x=>x.fen);}catch(e){return [];}});
     L.say(pre.indexOf(X.fen)>=0&&pre.length===6,'TC-R221 PRECONDITION before sign-in this device holds its 6 cards, the one removed elsewhere among them ('+pre.length+')',pre.length);
@@ -139,7 +139,7 @@ L.run(async()=>{
     L.say(b.errs.length===0,'TC-R221 zero app errors (unions)',b.errs.slice(0,3));await b.close();
   }
   if(on('f')){ // (f) a different account on the same device starts clean
-    const b=await L.launch({geo:'kunal761',name:'acct145d5',store:Object.assign({},SEED,{ct_owner:'gate-uid',ct_accts:['cc:kunal2023'],ct_acctmine:{'cc:kunal2023':false},ct_acctasked:{'cc:kunal2023':1},ct_syncmeta:{t:{ct_elo:1},s:{}},ct_mymistakes:[card(1,'u1')]})});
+    const b=await L.launch({geo:'kunal761',name:'acct145d5',store:Object.assign({},SEED,{ct_owner:'gate-uid',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctmine:{'cc:kunal2023':false},ct_acctasked:{'cc:kunal2023':1},ct_syncmeta:{t:{ct_elo:1},s:{}},ct_mymistakes:[card(1,'u1')]})});
     await stub(b);await b.open();
     await signIn(b,null,'other-uid');await b.settle(2500);   // the ct_owner check wipes and reloads
     await b.page.waitForLoadState('load').catch(()=>{});await b.settle(1500);

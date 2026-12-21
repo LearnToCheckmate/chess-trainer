@@ -1,0 +1,96 @@
+{
+ "job": "sideways-review-take-4-the-bubble-its-own-top-row-equal-bars-the-best-three-and-the-buttons-at-the-foot-2026-12-20",
+ "about": "#557 RV42 (batch 18 B2). Gate 379 on the Opera Game at four sideways geometries (761x375, 667x375, 568x320, 730x375 with the 51,31 insets) and upright at kunal761: the top row (Back, 'Game review', More, the menu), both bars 44, the rows in order, the button row at the foot, three different best moves whole, the sentence's light bubble with its tail's tip in the move's square row (f6, c1 at 12.O-O-O, b8 at 16.Qb8+, and the open best move's square), its x and its reopening, the board unmoved and the graph over 46 where there is room; upright nothing moved. NOT COVERED: real touch, iOS Safari, the bubble's shadow, Drill analysis sideways, tablets and laptops, his look on his phone. #557 B4 (the rest of RV42, his Desk 231 A and call 3, Desk 232 B and call 4): the bubble is up on every move and its x hides it until the next move (m, h), with it up it ends at the three cards and the graph, the moves, the bottom bar and the step buttons take their taps (n), it starts under the top row and grows over it only when its sentence needs the room, then scrolls (o), at 568x320 the top row is its own and one slot holds the graph with a 44 switch to the moves, kept across a reload (p), the move line stays one line there (q), and the three cards' text shrinks to keep Bxd7+ +8.2 whole in a 250 column (r). NOT COVERED by B4's lines: the bubble's growing over the top row is read at the plies drawn here, not every ply.",
+ "gate": "gates/regress/379-sideways-review-take-4.js",
+ "env": {},
+ "checks": [
+  "TC-RV42[a-r] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "761x375",
+   "match": "^w761h375 "
+  },
+  {
+   "name": "667x375",
+   "match": "^w667h375 "
+  },
+  {
+   "name": "568x320",
+   "match": "^w568h320 "
+  },
+  {
+   "name": "730x375-insets",
+   "match": "^w730h375i "
+  },
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "tail-not-at-the-square",
+   "patch": "breaks/557-rv42-tail-not-at-the-square.diff",
+   "why": "the bubble's tail points at the board's middle whatever the move: its tip is not in the move's square row",
+   "mustFailIn": [
+    "761x375",
+    "667x375",
+    "568x320",
+    "730x375-insets"
+   ]
+  },
+  {
+   "name": "buttons-not-at-the-foot",
+   "patch": "breaks/557-rv42-buttons-not-at-the-foot.diff",
+   "why": "the button row goes back under the top bar (where it was before take 4): the rows are out of order and the buttons are not at the foot",
+   "mustFailIn": [
+    "761x375",
+    "667x375",
+    "568x320",
+    "730x375-insets"
+   ]
+  },
+  {
+   "name": "best-three-not-asked-sideways",
+   "patch": "breaks/557-rv42-best-three-not-asked-sideways.diff",
+   "why": "the line-card engine is not asked sideways (RV40 undone): the three best moves never arrive",
+   "mustFailIn": [
+    "761x375",
+    "667x375",
+    "568x320",
+    "730x375-insets"
+   ]
+  },
+  {
+   "name": "bubble-closed-until-asked",
+   "patch": "breaks/557-rv42-bubble-closed-until-asked.diff",
+   "why": "the bubble is back to opening only on a tap of the move (before his Desk 231 A): not up on landing",
+   "mustFailIn": [
+    "761x375",
+    "667x375",
+    "568x320",
+    "730x375-insets"
+   ]
+  },
+  {
+   "name": "slot-choice-not-kept",
+   "patch": "breaks/557-rv42-slot-choice-not-kept.diff",
+   "why": "the 568x320 slot's switch works but the choice is not kept on the device: after a reload the graph is back",
+   "mustFailIn": [
+    "568x320"
+   ]
+  },
+  {
+   "name": "cards-not-shrunk",
+   "patch": "breaks/557-rv42-cards-not-shrunk.diff",
+   "why": "the three cards' text is not shrunk in a 250 column (his call 4 undone): Bxd7+ +8.2 cuts the score",
+   "mustFailIn": [
+    "667x375",
+    "568x320"
+   ]
+  }
+ ],
+ "timeoutSec": 3600
+}

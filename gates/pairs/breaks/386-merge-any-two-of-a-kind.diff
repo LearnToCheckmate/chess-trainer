@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 09caf3e5..a726bc52 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3739,5 +3739,5 @@ function brilKind(c){
+    Played Brilliants and a card with no key are never merged; two different chances in one game stay two cards. Pure: the stores call it on load
+    and on every change, so cards saved before this build merge with no new review. */
+-function cardRunFollows(a,b){try{if(!a||!b||!a.played||!a.fen||!b.fen)return false;if(a.no!=null&&b.no!=null&&b.no!==a.no+1)return false;
++function cardRunFollows(a,b){return true;try{if(!a||!b||!a.played||!a.fen||!b.fen)return false;if(a.no!=null&&b.no!=null&&b.no!==a.no+1)return false;
+   const g=fromFEN(a.fen);const pm=findMoveBySAN(g,a.played);if(!pm)return false;const g1=makeMove(g,pm);
+   const want=String(b.fen).split(' ').slice(0,3).join(' ');

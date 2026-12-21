@@ -1,0 +1,45 @@
+{
+ "job": "the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20",
+ "about": "LS13 (#557, batch 18 B4), his answer A (docs/run-answers-2 v62) as gate 214 re-keys it: on a short phone the bubble scrolls with a fade at its foot; the hint and the prompt stay whole above the fold and the hints-on warning is one scroll away, the fade its cue. Graded by gate 214's TC-R346 lines (the warning painted in the box, or below the fold under a painted fade and inside the box once the bubble is actually scrolled to its end; the hint whole). Situations: his phone 375x761, 375x568, 320x568. NOT covered: the moves after the first (their confirm lines are TC-R347's).",
+ "gate": "gates/regress/214-lesson-hint-words-whole.js",
+ "checks": [
+  "TC-R346 "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "short375",
+   "match": "^short375 "
+  },
+  {
+   "name": "small",
+   "match": "^se "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "bubble-fade-never-drawn",
+   "patch": "breaks/ls13-bubble-fade-never-drawn.diff",
+   "why": "the fade is never drawn, so the warning below the fold has no cue - his answer A's cue gone",
+   "mustFailIn": [
+    "short375",
+    "small"
+   ]
+  },
+  {
+   "name": "warning-removed",
+   "patch": "breaks/ls13-warning-removed.diff",
+   "why": "the hints-on warning is left out of the bubble's text",
+   "mustFailIn": [
+    "kunal761",
+    "short375",
+    "small"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}

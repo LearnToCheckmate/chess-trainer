@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13359,7 +13359,7 @@
+        lesson's name, over the cards below it (it is temporary, as Review's), down to the column's foot at most and then scrolls with the fade; its tail is on
+        its LEFT edge, in the gap between the column and the board, at the height of the move's square (set after layout, see the lnBub effect) - so nothing of
+        it crosses the board's edge. */
+-    const _sd=lessonSide;
++    const _sd=false;
+     return(<div data-ct="lesson-bubble" role="dialog" aria-label={mv?('Note on '+mv):'Lesson note'} style={{position:'absolute',...(_sd?{left:TAIL,right:0,top:0}:{left:INS-1,right:INS-1,bottom:TAIL}),maxHeight:Math.max(44,lnBubRoom),minHeight:44 /* B4 LS13 follow-up: never shorter than its 44 close, so the close (and its drawn x) stays inside the bubble when the note is one short line (gate 178 TC-R248c practice-wrong at 50% text: the x ran 7 past the bubble's foot) */,display:'flex',flexDirection:'column',background:BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:'3px 4px 3px 12px',boxSizing:'border-box',textAlign:'left'}}>
+       <div style={{flex:'0 0 auto',display:'flex',alignItems:'center',gap:8,...(mv?{minHeight:28}:{height:0}) /* with no move (practice) no header row: the close floats at the top right over the text's right margin */}}>
+         <b data-ct="lesson-bubble-move" style={{flex:'1 1 auto',fontSize:16,fontWeight:800,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{mv}</b>

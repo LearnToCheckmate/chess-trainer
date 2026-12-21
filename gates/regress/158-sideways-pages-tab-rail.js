@@ -61,7 +61,7 @@ L.run(async()=>{
       const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0;};
       const row=[...document.querySelectorAll('[data-ct="pz-toprow"]')].find(vis);
       const kids=row?[...row.children].filter(vis).map(e=>({w:(e.getAttribute('aria-label')||e.innerText||'').trim().slice(0,20),r:+e.getBoundingClientRect().right.toFixed(1)})):[];
-      const chip=kids.find(k=>/\d+\/\d+$/.test(k.w))||null;
+      const chip=kids.find(k=>/\d+\/\d+$|^Puzzles$/.test(k.w))||null;   /* RE-KEYED batch 18 LY24 (his A2, 'Sideways follows the same'): the row's middle is the title 'Puzzles' now; the tier is the line under the row */
       const menu=row&&[...row.querySelectorAll('button[aria-label="Menu and settings"]')].find(vis);let menuHit=null;
       if(menu){const r=menu.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);menuHit=!!h&&(h===menu||menu.contains(h));}
       const hs=['Hint','Show move','Reset'].map(n=>{const e=[...document.querySelectorAll('button[aria-label="'+n+'"]')].find(vis);return e?{n,sw:e.scrollWidth,cw:e.clientWidth,txt:(e.innerText||'').replace(/\n/g,' '),r:+e.getBoundingClientRect().right.toFixed(1)}:{n,miss:true};});
