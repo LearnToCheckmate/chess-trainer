@@ -59,7 +59,7 @@ const read=(b)=>b.page.evaluate((ROW)=>{
     return {poly:true,fill:cs.fill,stroke:cs.stroke,bar:!!e.querySelector('svg rect')};};
   const blue=[...document.querySelectorAll('[data-ct="pz-bottom"] svg *')].some(g=>{const cs=getComputedStyle(g);return [cs.fill,cs.stroke].some(c=>{const m=String(c).match(/\d+/g);if(!m)return false;const [r,gg,bb]=m.map(Number);return bb>150&&bb>r+60;});});
   // the count line, by its words
-  const cnt=[...document.querySelectorAll('span,div')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^Puzzle \d+ of \d+$/.test((e.innerText||'').trim())&&vis(e));
+  const cnt=[...document.querySelectorAll('span,div')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^Puzzle \d+ of \d+( \u25be)?$/.test((e.innerText||'').trim())&&vis(e));   /* batch 18 LY24: the count row's count ends in the chooser's ▾ */
   const c=cnt[0]||null;
   const prev=btns.find(e=>nm(e)==='Previous puzzle')||null,next=btns.find(e=>nm(e)==='Next puzzle')||null;
   const g=[...document.querySelectorAll('div')].find(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||''));
@@ -92,8 +92,8 @@ L.run(async()=>{
     /* RE-KEYED [#555 B2 seat 4, part (c) of jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18, his q17 with q13 A]: Previous puzzle,
        the count and Next puzzle are the TOP row on EVERY upright phone now, so the count and triangle lines read the top-row form at kunal761 too
        (was: under the step row there). SHORT still decides the verdict overlay and the 320 board-width line, which did not change. */
-    const TOP=true;
-    L.say(!!c0&&s0.ncount===1&&rowB!=null&&(TOP?(c0.b<=s0.board.y+0.5):(c0.y>=rowB-0.5))&&/^Puzzle 1 of \d+$/.test(c0.t),T+'TC-R533c "Puzzle 1 of M" is painted once, '+(TOP?'in the top row, above the board':'under the row')+': '+(c0?c0.t+' at '+c0.y+'..'+c0.b+' (row ends '+rowB+', board starts '+(s0.board&&s0.board.y)+')':'none'),{c0,rowB});
+    const TOP=SHORT;   /* RE-KEYED batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2 'A puzzle: one line; Novice 10/10 moves to the row under the buttons'): 700 tall and over (kunal761) the count is the count row UNDER the button row again, the top row one line; under 700 (se) it stays in the top row. Was TOP=true (#555 B2 seat 4) */
+    L.say(!!c0&&s0.ncount===1&&rowB!=null&&(TOP?(c0.b<=s0.board.y+0.5):(c0.y>=rowB-0.5))&&/^Puzzle 1 of \d+( \u25be)?$/.test(c0.t),T+'TC-R533c "Puzzle 1 of M" is painted once, '+(TOP?'in the top row, above the board':'under the row')+': '+(c0?c0.t+' at '+c0.y+'..'+c0.b+' (row ends '+rowB+', board starts '+(s0.board&&s0.board.y)+')':'none'),{c0,rowB});
     if(SHORT)L.say(!!s0&&!!s0.board&&s0.board.w>=319.5,T+'TC-R533c on the short phone the board keeps its full width ('+(s0&&s0.board?s0.board.w:'none')+' of 320)',s0&&s0.board);
     const p0=s0&&s0.prev,n0=s0&&s0.next;
     L.say(!!c0&&!!p0&&!!n0&&p0.r<=c0.x+1&&n0.x>=c0.r-1&&Math.abs((p0.y+p0.h/2)-(c0.y+c0.h/2))<=12&&Math.abs((n0.y+n0.h/2)-(c0.y+c0.h/2))<=12,T+'TC-R533c Previous puzzle on its left and Next puzzle on its right, on its line',{p0,n0,c0});

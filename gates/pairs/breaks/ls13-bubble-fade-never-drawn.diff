@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 7faf6198..120aeb44 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13321,5 +13321,5 @@ function AppMain(){
+           {parts.map((t,k)=>t?(<div key={k} data-ct={hooks[k]} style={{...(k>0&&parts.slice(0,k).some(Boolean)?{marginTop:2}:null),...(hooks[k]==='lesson-hint-warn'?{color:'#5b5d66'}:null)}}>{t}</div>):null)}
+         </div>
+-        {lnBubMore&&<div data-ct="lesson-bubble-fade" aria-hidden="true" style={{position:'absolute',left:0,right:10,bottom:0,height:24,background:'linear-gradient(rgba(245,243,238,0),#f5f3ee)',pointerEvents:'none'}}/>}
++        {false&&lnBubMore&&<div data-ct="lesson-bubble-fade" aria-hidden="true" style={{position:'absolute',left:0,right:10,bottom:0,height:24,background:'linear-gradient(rgba(245,243,238,0),#f5f3ee)',pointerEvents:'none'}}/>}
+       </div>
+       {_sd?<div data-ct="lesson-bubble-tail" data-side="left" aria-hidden="true" style={{position:'absolute',left:-TAIL,top:14,width:0,height:0,borderTop:TAIL+'px solid transparent',borderBottom:TAIL+'px solid transparent',borderRight:TAIL+'px solid '+BG}}/>

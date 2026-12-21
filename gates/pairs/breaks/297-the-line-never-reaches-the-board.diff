@@ -1,13 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 8f344bb6..9b31af92 100644
+index 56b7a64a..6711772c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10701,7 +10701,7 @@ function AppMain(){
-     return()=>{dead=true;};
+@@ -11790,5 +11790,5 @@ function AppMain(){
    },[engOn,revStream,inReview,anaMode,review,ply]);
    useEffect(()=>()=>{try{if(bestLinesRef.current)bestLinesRef.current.close();}catch(e){}},[]);
 -  const revLineGo=(k,i)=>{const c=revLines&&revLines.rows&&revLines.rows[k];if(!c)return;const j=Math.max(0,Math.min(c.moves.length,i));bestLineTokenRef.current++;setRevLineSel({k,i:j});setBestLineBoard(j===0?null:c.states[j]);};   // #548 item (114): the reading belongs to one position; a new one closes it
 +  const revLineGo=(k,i)=>{const c=revLines&&revLines.rows&&revLines.rows[k];if(!c)return;const j=Math.max(0,Math.min(c.moves.length,i));bestLineTokenRef.current++;setRevLineSel({k,i:j});};   // #548 item (114): the reading belongs to one position; a new one closes it
-   useEffect(()=>{
-     if(!engOn||!inReview||!review||!review.positions){setEngLine(null);return;}
-     const pos=anaMode?game:review.positions[ply];if(!pos){setEngLine(null);return;}
+   /* batch 18 RV39 (jobs/line-card-sentence-cut-with-no-more-tap-2026-12-15; his pick B on Desk 214, 6:52pm EST Fri 18 Dec 2026, and his follow-ups at 6:53pm and
+      7:45pm): ON AN UPRIGHT PHONE AN OPEN LINE CARD'S SENTENCE IS A LIGHT BUBBLE AT THE TOP, WHOLE. Its bottom edge sits on the top of the eval bar above

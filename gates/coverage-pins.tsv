@@ -145,7 +145,7 @@
 253-short-boards-full-width-in-the-home-screen-app	w320h548,w375h647,w375h761	screen=320x568+store=ct_pool,screen=375x667+store=ct_pool,screen=375x812+store=ct_pool	#554	recorded from #554
 254-drive-states-the-sweep-missed	kunal761,se	pro+store=ct_skin,store=ct_skin	#554	recorded from #554
 255-lesson-note-more-tap	kunal761,se,short375	default	#554	recorded from #554
-256-play-transport-tap-44	kunal730	default	#554	recorded from #554
+256-play-transport-tap-44	-	-	#554	retired: at #557 (batch 18 PL9, gatemanifest.sh retire, jobs/sideways-games-follow-sideways-review-take-4-2026-12-20) - the four sideways step buttons it measured are removed by his pick G; no section in a log after it
 257-key-moments-are-the-grades-the-chip-shows	kunal761	store=ct_pool	#554	recorded from #554
 258-feedback-sheet-copy-is-44	kunal761,se	store=ct_pool	#554	recorded from #554
 259-pz-wrong-line-clears-the-board	kunal,kunal730,kunal761,se	default,pro+store=ct_skin	#554	recorded from #554

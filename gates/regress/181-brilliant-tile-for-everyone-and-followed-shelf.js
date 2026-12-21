@@ -137,7 +137,7 @@ L.run(async()=>{
     // 2. q2 with games listed: the famous tile is one compact card in the practice row (batch 13 Q25 B; it was the games box's first row), and the page still does not scroll
     // the store is gate 164's: one account and 40 games, the fixed Review page (only the games box scrolls) that q45 settled
     {const DAY=86400000;const games=[];for(let i=0;i<40;i++)games.push({src:'cc',acct:'jsmiller1112',pgn:R.PGN_OPERA,white:'Jsmiller1112',black:'Opponent'+i,wr:(i%3?'win':'checkmated'),tc:'blitz',date:Date.now()-(i+1)*DAY});
-     const st={ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':games},ct_pool:'3',ct_bril_reset_v1:'1'};
+     const st={ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':games},ct_pool:'3',ct_bril_reset_v1:'1'};
      const b=await L.launch(L.geoOpts({geo,dev:false,name:'b181-games-'+geo,store:st}));await b.open();await b.tile('Review').catch(()=>{});await b.settle(1500);
      const t=await tileRead(b);const f=t.tiles.find(x=>x.label==='Famous brilliant moves');
      // batch 13, jobs/review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18 (Q25 B, FB-03): the tile is a PRACTICE CARD
@@ -161,7 +161,7 @@ L.run(async()=>{
      L.say(t2.tiles.length===0,geo+' TC-R250g with the library switched off (ct_bril_lib 0) a player with no card of his own has no Brilliant tile, as before ('+t2.tiles.length+')');
      await c.close();}
     // 4. q4: the followed player's shelf - labelled by him, only for accounts still followed and still not his, practised as his deck, never his
-    {const store={ct_bril_reset_v1:'1',ct_pool:'3',ct_accts:['cc:peterpatzer','cc:myother'],ct_acctmine:{'cc:peterpatzer':false},ct_followbril:[FOL[0],FOL[1],FOL[2],MINE_FOL]};
+    {const store={ct_bril_reset_v1:'1',ct_pool:'3',ct_acctask_swept:'1',ct_accts:['cc:peterpatzer','cc:myother'],ct_acctmine:{'cc:peterpatzer':false},ct_followbril:[FOL[0],FOL[1],FOL[2],MINE_FOL]};
      const b=await L.launch(L.geoOpts({geo,name:'b181-fol-'+geo,store}));await b.open();await b.tile('Review').catch(()=>{});await b.settle(1200);
      const t=await tileRead(b);const f=t.tiles.find(x=>x.label==='Famous brilliant moves');
      L.say(!!f&&/ · 2 from players you follow · /.test(f.text||''),geo+' TC-R250h the tile counts the followed players\' moves too ("'+(f&&f.text)+'")');
@@ -184,7 +184,7 @@ L.run(async()=>{
     // 6. batch 14: the followed players' Brilliant moves FOLLOW THE ACCOUNT. Device 1 backs its card up; a second device, holding a card
     // of its own, takes the account's at sign-in and keeps its own, the library's followed shelf counts both with no reload, and device 2's
     // next backup carries both. Pinned to the cards themselves (their position and move), not to a count the app computes.
-    if(process.env.CT_G181_SYNC!=='0'){const acct={};const base={ct_bril_reset_v1:'1',ct_pool:'3',ct_accts:['cc:peterpatzer'],ct_acctmine:{'cc:peterpatzer':false}};
+    if(process.env.CT_G181_SYNC!=='0'){const acct={};const base={ct_bril_reset_v1:'1',ct_pool:'3',ct_acctask_swept:'1',ct_accts:['cc:peterpatzer'],ct_acctmine:{'cc:peterpatzer':false}};
      const key=(c)=>c&&(c.fen+'|'+c.uci);const K0=key(FOL[0]),K1=key(FOL[1]);
      const b=await L.launch(L.geoOpts({geo,name:'b181-sync1-'+geo,store:Object.assign({},base,{ct_followbril:[FOL[0]]})}));await b.open();
      await signIn(b,null,'gate-uid-181');let p1=null;for(let i=0;i<24;i++){await b.settle(500);p1=lastProg(await saves(b));if(p1&&p1.ct_followbril)break;}

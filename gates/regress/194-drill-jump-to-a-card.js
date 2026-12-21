@@ -42,9 +42,11 @@ const DRILLS=[
 const placement=(b)=>b.page.evaluate(()=>{const els=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||''));
   let best=null,bw=0;for(const e of els){const q=e.getBoundingClientRect();if(q.width>bw){bw=q.width;best=e;}}if(!best||best.children.length<64)return null;
   return [...best.children].slice(0,64).map((c,i)=>{const im=c.querySelector('img');return im?(i+':'+String(im.getAttribute('src')||'').slice(-10)):null;}).filter(Boolean).join('|');});
-const idx=(b)=>b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');if(!t)return null;const m=(t.innerText||'').match(/(\d+)\s+of\s+(\d+)/);return m?{i:+m[1],n:+m[2]}:null;});
-// the counter, found by its TEXT 'i of N' inside pz-top (the smallest element carrying it), never only by its hook
-const counterAt=(b)=>b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');if(!t)return null;let best=null,ba=1e9;
+const idx=(b)=>b.page.evaluate(()=>{const t=document.querySelector('[data-ct="drill-count-row"]')||document.querySelector('[data-ct="pz-top"]');if(!t)return null;const m=(t.innerText||'').match(/(\d+)\s+of\s+(\d+)/);return m?{i:+m[1],n:+m[2]}:null;});
+// the counter, found by its TEXT 'i of N' inside pz-top (the smallest element carrying it), never only by its hook. RE-KEYED batch 18 LY24
+// (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2): 700 tall and over the count is in the count row under the buttons
+// (drill-count-row), which idx and counterAt read first when it is there; under 700 it is in pz-top's top row as before
+const counterAt=(b)=>b.page.evaluate(()=>{const t=document.querySelector('[data-ct="drill-count-row"]')||document.querySelector('[data-ct="pz-top"]');if(!t)return null;let best=null,ba=1e9;
   for(const e of t.querySelectorAll('*')){const x=(e.innerText||'').trim();if(!/\b\d+ of \d+\b/.test(x))continue;const r=e.getBoundingClientRect();const a=r.width*r.height;if(r.width>1&&a<ba){ba=a;best={x:r.left+r.width/2,y:r.top+r.height/2};}}return best;});
 const chooser=(b)=>b.page.evaluate(()=>{const vis=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&getComputedStyle(e).visibility!=='hidden';};
   const tb=document.querySelector('[data-ct="tabbar"]');const tq=tb&&tb.getBoundingClientRect();

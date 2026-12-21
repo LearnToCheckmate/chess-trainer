@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index ce83c25a..b3553859 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17309,5 +17309,5 @@ function AppMain(){
+              the one header - Back, the drill's name in the one title's face, the menu - and Previous card, the count and Next card go to the count row
+              under the buttons (drill-count-row). On a short phone they stay here, as Puzzles' (a question for him: the board rule) */
+-          if(!pzShort){_drNavEl=_nav;return(<div data-ct="top-title" style={TOP_TITLE}>{drillKindRef.current==='brilliant'?'Brilliant moves':'Mistakes drill'}</div>);}
++          if(false){_drNavEl=_nav;return(<div data-ct="top-title" style={TOP_TITLE}>{drillKindRef.current==='brilliant'?'Brilliant moves':'Mistakes drill'}</div>);}
+           return _nav;})()}
+           {drillPick&&_drill&&(<div data-ct="drill-pick" onClick={()=>setDrillPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:440,maxHeight:'70vh',overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'12px 14px calc(16px + env(safe-area-inset-bottom,0px))'}}>

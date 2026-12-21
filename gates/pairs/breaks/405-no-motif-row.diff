@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6479,5 +6479,5 @@
+             {tab==='motifs'&&!doneM&&<><RowBtn ct="tactics-hintbtn" label="Hint" hot={!!showHint} onClick={()=>setShowHint(h=>!h)}><RowIcon name="hint"/></RowBtn><RowBtn ct="tactics-show" label="Show answer" onClick={()=>{setShown(true);setSel(null);}}><RowIcon name="show"/></RowBtn><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}
+           </div>
+-          <div data-ct="tactics-count-row" data-side="1" style={{display:'flex',alignItems:'stretch',justifyContent:'space-between',gap:6,height:TOP_SZ,flexShrink:0}}>{_sNav}</div>
++          
+         </div>
+       </div>);

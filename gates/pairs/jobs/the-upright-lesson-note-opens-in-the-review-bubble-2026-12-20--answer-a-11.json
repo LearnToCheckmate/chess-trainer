@@ -1,0 +1,42 @@
+{
+ "job": "the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20",
+ "about": "LS13 (#557, batch 18 B4), his answer A as gate 11 re-keys it: TC-LS-061b (a line cut at the bubble's fold only below the hint words, under the painted fade, the rest reached by scrolling) and TC-LS-061c (after a move the confirm may continue under the fade and be read by scrolling; at move 1 the prompt stays whole). CT_LS061_ONLY=1. Situations: his phone 375x761 and 320x568 (the block's own two).",
+ "gate": "gates/regress/11-lesson.js",
+ "env": {
+  "CT_LS061_ONLY": "1"
+ },
+ "checks": [
+  "^TC-LS-061[bc] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^TC-LS-061[bc] kunal761 "
+  },
+  {
+   "name": "small",
+   "match": "^TC-LS-061[bc] se "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "bubble-fade-never-drawn",
+   "patch": "breaks/ls13-bubble-fade-never-drawn.diff",
+   "why": "the fade is never drawn: text cut at the fold with no cue",
+   "mustFailIn": [
+    "small"
+   ]
+  },
+  {
+   "name": "bubble-text-clamped",
+   "patch": "breaks/385-lesson-bubble-text-clamped.diff",
+   "why": "the bubble's text is capped with no scroll: the rest of the note cannot be reached",
+   "mustFailIn": [
+    "kunal761",
+    "small"
+   ]
+  }
+ ],
+ "timeoutSec": 3000
+}

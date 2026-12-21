@@ -1,0 +1,22 @@
+{
+ "job": "sideways-drill-and-puzzles-end-the-same-way-clear-of-the-home-bar-2026-12-20",
+ "about": "LY25 (batch 18, B2): on a phone held sideways the drill and Puzzles end the same way - the buttons (Puzzles: Previous move, Hint, Show move, Reset, Flip, Next move; the drill: Hint, Show move, Reset, Flip), then Previous, the count box ('Puzzle 1 of N' over the tier / 'Card 1 of 3' over 'All types', a tap opens the chooser) and Next, 6 under them - and the row ends 8 above the bottom inset (346 at 761x375 with insets 0/21/47/47; at the foot with no inset); every button hit-tests to itself inside the screen less the insets; the header one line; the board unchanged; upright kunal761 nothing moved. Gate 400 TC-LY25a..j at 761x375, 812x375, 844x390, 932x430 (insets 0,21,47,47), 667x375 and 568x320 (no insets), and kunal761. NOT COVERED: Puzzles in a column under 294 (667x375 no insets: LY20's four-button row with no count; 568x320 overflowed before and is not read), solved states, the Brilliant moves drill, Larger Text, the iPad.",
+ "gate": "gates/regress/400-sideways-drill-and-puzzles-one-bottom.js",
+ "checks": ["TC-LY25"],
+ "build": "auto",
+ "situations": [
+  {"name": "761x375-his-insets", "match": "^TC-LY25\\w w761h375"},
+  {"name": "812x375-his-insets", "match": "^TC-LY25\\w w812h375"},
+  {"name": "844x390-insets", "match": "^TC-LY25\\w w844h390"},
+  {"name": "932x430-insets", "match": "^TC-LY25\\w w932h430"},
+  {"name": "667x375", "match": "^TC-LY25\\w w667h375"},
+  {"name": "568x320", "match": "^TC-LY25\\w w568h320"},
+  {"name": "kunal761-upright", "match": "^TC-LY25\\w kunal761"}
+ ],
+ "breaks": [
+  {"name": "rows-under-the-home-bar", "patch": "breaks/557-400-rows-under-the-home-bar.diff", "why": "the sideways rows keep no room for the home bar again: they run to the foot of the screen, under the 21-point bottom inset", "mustFailIn": ["761x375-his-insets", "812x375-his-insets", "844x390-insets", "932x430-insets"]},
+  {"name": "drill-prev-next-in-the-button-row", "patch": "breaks/557-400-drill-prev-next-in-the-button-row.diff", "why": "the sideways drill's button row holds Previous and Next card again (six columns), as before picture E", "mustFailIn": ["761x375-his-insets", "812x375-his-insets", "844x390-insets", "932x430-insets", "667x375", "568x320"]},
+  {"name": "puzzle-tier-not-in-the-count-box", "patch": "breaks/557-400-puzzle-tier-not-in-the-count-box.diff", "why": "sideways Puzzles' row under the buttons is LY24's six columns again - bare triangles either side of the count, no down mark and no tier under it", "mustFailIn": ["761x375-his-insets", "812x375-his-insets", "844x390-insets", "932x430-insets"]}
+ ],
+ "timeoutSec": 2400
+}

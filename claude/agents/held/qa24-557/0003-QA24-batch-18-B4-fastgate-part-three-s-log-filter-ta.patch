@@ -1,0 +1,59 @@
+From b96f3a8265712de69af622af0aefc0baa684146e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 16:41:01 +0000
+Subject: [PATCH 3/4] QA24 (batch 18, B4): fastgate part three's log filter
+ takes a suffix after -all, so #556's verified greens are read
+
+The held patches (git am of claude/agents/held/job29-premise-checks, applied clean on 135b2e43) select the newest
+committed full-suite log by '/NNN[a-z]?-all\.log$'. #556's greens are 556f-all-QA2-serialA.log, 556g-all-QA2-serialB.log
+and 556h-all-QA2-split-joined.log (verify-log.sh OK, 311 suites, 22914 PASS), so the filter fell back to 555-all.log,
+which has no observed line for the nine gates #556 added (369-377): fastgate-drive fixed read 49 ok / 30 FAIL / 1 skipped.
+The filter now admits a suffix; the GATES GREEN tail test still decides, and '-all' must follow the number directly.
+
+jobs/the-premise-checks-read-the-gates-source-instead-of-asking-them-to-declare-their-inputs-2026-10-07
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RC45u5RHNBpmHPRQSP6ras
+---
+ gates/audit/observed-premise-selftest.sh | 4 ++--
+ gates/fastgate.sh                        | 8 +++++++-
+ 2 files changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/gates/audit/observed-premise-selftest.sh b/gates/audit/observed-premise-selftest.sh
+index b0457f89..95291d65 100755
+--- a/gates/audit/observed-premise-selftest.sh
++++ b/gates/audit/observed-premise-selftest.sh
+@@ -32,9 +32,9 @@ done
+ ok "$(printf '%s\n' "$out" | grep -qP '^UNOBSERVED\tg-new$' && echo yes)" "S5 a gate with no inputs-observed line is UNOBSERVED (fastgate routes FULL)"
+ ok "$( [ -z "$(printf '%s\n' "$out" | grep -P '\tg-clean(\t|$)')" ] && echo yes)" "S6 CONTROL a gate reading only FORCE paths is named nothing"
+ ok "$( [ "$(printf '%s\n' "$out" | grep -c .)" = 5 ] && echo yes)" "S6b exactly five findings over six gates (four RECORDS, one UNOBSERVED): $(printf '%s\n' "$out" | grep -c .)"
+-# S7, printed: the real tree
++# S7, printed: the real tree. Its log filter is fastgate.sh's, kept byte-equal by hand (#557 B4 widened both for #556's suffixed greens).
+ ROOT="$(cd "$HERE/.." && pwd)"; GITR=(git -C "$ROOT")
+-L="$("${GITR[@]}" ls-tree --name-only HEAD claude/agents/gatelogs/ | grep -E '/[0-9]{3,4}[a-z]?-all\.log$' | sort -V -r | while IFS= read -r l; do [ "$("${GITR[@]}" show "HEAD:$l" | tail -1 | grep -cE '^GATES GREEN #[0-9]{3,4}$')" = 1 ] && { echo "$l"; break; }; done)"
++L="$("${GITR[@]}" ls-tree --name-only HEAD claude/agents/gatelogs/ | grep -E '/[0-9]{3,4}[a-z]?-all(-[A-Za-z0-9._-]+)?\.log$' | sort -V -r | while IFS= read -r l; do [ "$("${GITR[@]}" show "HEAD:$l" | tail -1 | grep -cE '^GATES GREEN #[0-9]{3,4}$')" = 1 ] && { echo "$l"; break; }; done)"
+ if [ -n "$L" ]; then "${GITR[@]}" show "HEAD:$L" > "$T/real"; "${GITR[@]}" ls-tree --name-only HEAD gates/regress/ | grep -E '\.js$' | sed 's#^gates/regress/##; s#\.js$##' > "$T/realg"
+   ro="$(obs_premise "$T/real" "$T/realg")"
+   echo "NOTE S7 the real tree: $L over $(grep -c . "$T/realg") gates at HEAD - RECORDS $(printf '%s\n' "$ro" | grep -c '^RECORDS'), UNOBSERVED $(printf '%s\n' "$ro" | grep -c '^UNOBSERVED') ($(printf '%s\n' "$ro" | grep '^UNOBSERVED' | cut -f2 | tr '\n' ' '))"
+diff --git a/gates/fastgate.sh b/gates/fastgate.sh
+index f19a4340..43c0d250 100755
+--- a/gates/fastgate.sh
++++ b/gates/fastgate.sh
+@@ -2368,7 +2368,13 @@ obs_premise(){   # obs_premise <full-suite log text file> <file listing regress
+   done < "$2"
+   rm -f "$1.obs"
+ }
+-OBSLOGP="$("${GIT[@]}" ls-tree --name-only "$HEAD" claude/agents/gatelogs/ 2>/dev/null | grep -E '/[0-9]{3,4}[a-z]?-all\.log$' | sort -V -r \
++# THE NAME FILTER TAKES A SUFFIX AFTER '-all' [#557 B4, QA24]. It read '/NNN[a-z]?-all\.log$' only, and #556 landed with its
++# full-suite greens named 556f-all-QA2-serialA.log, 556g-all-QA2-serialB.log and 556h-all-QA2-split-joined.log (each ends
++# GATES GREEN #556, verify-log.sh OK at 311 suites), so the filter fell back to 555-all.log, which observes none of the nine
++# gates #556 added, and fastgate-drive read 49 ok / 30 FAIL on main 135b2e43 for that reason alone. The GATES GREEN tail test
++# below is what admits a log; a RED, INCOMPLETE or subset log cannot end in that line, and the '-all' must still follow the
++# number directly, so 556-p1of2-all-*.log (one half of a split) and 556-combined-all.log are never read.
++OBSLOGP="$("${GIT[@]}" ls-tree --name-only "$HEAD" claude/agents/gatelogs/ 2>/dev/null | grep -E '/[0-9]{3,4}[a-z]?-all(-[A-Za-z0-9._-]+)?\.log$' | sort -V -r \
+   | while IFS= read -r _l; do [ "$("${GIT[@]}" show "$HEAD:$_l" 2>/dev/null | tail -1 | grep -cE '^GATES GREEN #[0-9]{3,4}$')" = 1 ] && { echo "$_l"; break; }; done)"
+ if [ -z "$OBSLOGP" ]; then
+   say ""
+-- 
+2.43.0
+

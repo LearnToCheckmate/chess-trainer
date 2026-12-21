@@ -40,7 +40,7 @@ const RUNS=[
   ['app','pp-1',APP,{ins:[51,31],row:'play-toolbar',boardW:375.03}],
   ['app','pp-mate',APP,{ins:[51,31],row:'play-toolbar',boardW:375.03}],
   ['app','rev-0',APP,{ins:[51,31],row:'rev-toolbar',boardW:375.03}],
-  ['side','rev-0',SIDE,{ins:[0,21],lr:59,row:'pbar-bottom',boardH:374.95,cdp:{top:0,bottom:21,left:59,right:59}}],
+  ['side','rev-0',SIDE,{ins:[0,21],lr:59,row:'pbar-bottom,rev-foot' /* #557 RV42 (take 4): sideways the button row sits at the foot UNDER the bottom bar, so it is the row nearest the band; both are read */,boardH:374.95,cdp:{top:0,bottom:21,left:59,right:59}}],
 ];
 const read=(b,row)=>b.page.evaluate((row)=>{
   const pr=(p)=>{const d=document.createElement('div');const hz=p==='left'||p==='right';d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;width:'+(hz?'env(safe-area-inset-'+p+',0px)':'1px')+';height:'+(hz?'1px':'env(safe-area-inset-'+p+',0px)');document.body.appendChild(d);const r=d.getBoundingClientRect();d.remove();return hz?r.width:r.height;};
@@ -48,7 +48,7 @@ const read=(b,row)=>b.page.evaluate((row)=>{
   const full=document.documentElement.classList.contains('ct-fullh')?document.documentElement.getBoundingClientRect().height:0;
   const paint=full||innerHeight,safeB=paint-ins.bottom;
   const vis=(e)=>{const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return false;for(let n=e;n&&n.nodeType===1;n=n.parentElement){const s=getComputedStyle(n);if(s.display==='none'||s.visibility==='hidden'||+s.opacity===0)return false;}return true;};
-  const rows=[...document.querySelectorAll('[data-ct="'+row+'"]')].filter(vis);
+  const rows=row.split(',').flatMap(k=>[...document.querySelectorAll('[data-ct="'+k+'"]')]).filter(vis);
   const btns=[];for(const r of rows)for(const e of r.querySelectorAll('button,[role="button"]'))if(vis(e)){const q=e.getBoundingClientRect();btns.push({ct:e.getAttribute('data-ct')||'',t:(e.getAttribute('aria-label')||e.textContent||'').trim().slice(0,24),top:+q.top.toFixed(1),bot:+q.bottom.toFixed(1)});}
   const grids=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).filter(r=>r.width>100).sort((a,b)=>b.width-a.width);
   const board=grids[0]?{w:+grids[0].width.toFixed(2),h:+grids[0].height.toFixed(2)}:null;

@@ -117,7 +117,9 @@ async function placement(b){return b.page.evaluate(()=>{
     return im?(i+':'+String(im.getAttribute('src')||'').slice(-10)):null;}).filter(Boolean).join('|');});}
 
 // the drill header counter, e.g. "Your mistakes - 2 of 5". Returns {i,n} or null.
-async function idx(b){return b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');if(!t)return null;
+/* RE-KEYED batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2): 700 tall and over the drill's count is in the count
+   row under the buttons (drill-count-row), read first when it is there; under 700 it is in pz-top's top row as before */
+async function idx(b){return b.page.evaluate(()=>{const t=document.querySelector('[data-ct="drill-count-row"]')||document.querySelector('[data-ct="pz-top"]');if(!t)return null;
   const m=(t.innerText||'').match(/(\d+)\s+of\s+(\d+)/);return m?{i:+m[1],n:+m[2]}:null;});}
 // is the drill asking this card, or showing it as done? Both read from the DOM, never from a colour.
 async function state(b){return b.page.evaluate(()=>{const vis=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};
@@ -390,7 +392,7 @@ L.run(async()=>{
               board:gr?{w:Math.round(gr.width),top:Math.round(gr.top)}:null,vw:innerWidth,
               /* #550 #432 sweep (lead): the bar also counted by its WORDS - a painted evaluation ('+9.0', '-1.2', 'M3', or the waiting '\u2026') or an element named 'Evaluation for you' inside the drill's top panel -
                  so D1/D5/D7's absence lines do not read only the hooks this build added */
-              evw:t?[...t.querySelectorAll('*')].filter(x=>x.getBoundingClientRect().width>0&&((!x.children.length&&/^([+\-\u2212]\d+(\.\d+)?|[+\-\u2212]?M\d+|\u2026)$/.test((x.innerText||'').trim()))||/^Evaluation for you/.test(x.getAttribute('aria-label')||''))).length:-1};});
+              evw:t?[...t.querySelectorAll('*'),...(document.querySelector('[data-ct="drill-count-row"]')?document.querySelector('[data-ct="drill-count-row"]').querySelectorAll('*'):[])/* batch 18 LY24: and the count row under the buttons, where the bar shows on a tall phone */].filter(x=>x.getBoundingClientRect().width>0&&((!x.children.length&&/^([+\-\u2212]\d+(\.\d+)?|[+\-\u2212]?M\d+|\u2026)$/.test((x.innerText||'').trim()))||/^Evaluation for you/.test(x.getAttribute('aria-label')||''))).length:-1};});
     const settled=async()=>{let r=await rd();for(let k=0;k<20&&r.bar&&(r.bar.num==='…'||r.bar.num==null);k++){await b.page.waitForTimeout(500);r=await rd();}return r;};
     const r0=await rd();
     if(!L.say(ok&&!!r0.board&&r0.hdr>0,'TC-R81 D0 '+tag+' PRECONDITION the brilliancies drill opened with its header row and a board',r0)){await b.close();continue;}
@@ -691,7 +693,7 @@ L.run(async()=>{
    const p0=ok?await idx(b):null;const tag=L.GEOS[geo].w+'x'+L.GEOS[geo].h+' '+D.k;
    L.say(ok&&!!p0&&p0.i===1&&p0.n===N,tag+': TC-R178 PRECONDITION the drill opened on card 1 of '+N,{p0});
    if(ok&&p0){
-    const c=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');if(!t)return null;let best=null,ba=1e9;for(const e of t.querySelectorAll('*')){const x=(e.innerText||'').trim();if(!/\b\d+ of \d+\b/.test(x))continue;const r=e.getBoundingClientRect();const a=r.width*r.height;if(r.width>1&&a<ba){ba=a;best={x:r.left+r.width/2,y:r.top+r.height/2};}}return best;});
+    const c=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="drill-count-row"]')||document.querySelector('[data-ct="pz-top"]');/* batch 18 LY24: on a tall phone the counter is in the count row under the buttons */if(!t)return null;let best=null,ba=1e9;for(const e of t.querySelectorAll('*')){const x=(e.innerText||'').trim();if(!/\b\d+ of \d+\b/.test(x))continue;const r=e.getBoundingClientRect();const a=r.width*r.height;if(r.width>1&&a<ba){ba=a;best={x:r.left+r.width/2,y:r.top+r.height/2};}}return best;});
     if(c){await b.page.mouse.click(c.x,c.y);await b.settle(600);}
     const nb=await b.page.evaluate((n)=>{const x=[...document.querySelectorAll('button')].filter(e=>(e.innerText||'').trim()===String(n)&&e.getBoundingClientRect().width>1);return x.length?(()=>{const r=x[x.length-1].getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height};})():null;},N);
     L.say(!!c&&!!nb,tag+': TC-R178 a tap on the counter opens a chooser that offers card '+N,{counter:c,last:nb});
@@ -757,4 +759,5 @@ L.run(async()=>{
 // CONTROL-RECORD: 887b947c 2026-12-08 total=31 red=2 scope=env:CT_G72_ONLY=M how=on trial bundle 38d47f9719a2, #555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/the-drill-nav-row-rests-under-the-tab-bar-at-320x568-on-main-2026-10-04.json, run at base 8bff0168; the real tree bundle 97c366347ad7 passed every checked line): break row-drops-under-the-bar, upright, the drill's five-button row is drawn 56px lower than its box (position relative), so its buttons sit under the tab bar while the layout above is unchanged - red: TC-R181 (the job also sets CT_G72_M_GEOS=se,kunal761,844x390)
 // CONTROL-RECORD: 887b947c 2026-12-08 total=31 red=3 scope=env:CT_G72_ONLY=M how=on trial bundle c77799f8b38c, #555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/the-drill-nav-row-rests-under-the-tab-bar-at-320x568-on-main-2026-10-04.json, run at base 8bff0168; the real tree bundle 97c366347ad7 passed every checked line): break row-drops-off-the-sideways-rail, sideways only, the drill's button row is drawn 80px lower, past the bottom of the screen - red: TC-R181 (the job also sets CT_G72_M_GEOS=se,kunal761,844x390)
 // CONTROL-RECORD: 1c82c0b2 2026-12-11 total=359 red=2 scope=trial:2ba73694c7e2 how=#555 B2x, THE LOAD CAP REMOVED (myMistakes' initializer stores JSON.parse(v), no capMistakes) with the rows seeded typeV 1 type null - TC-R108 A4 red (310 stored) and A5 red (10 practised left), every other line green; the #555 bundle c8766586b794 359/0
+// CONTROL-RECORD: 85fb27eb 2026-12-21 total=359 red=1 scope=trial:785bc1ef1380 how=#557 BR13 follow-up: on the merged BR13 head the load-time card merge (cardRuns) ran its chess check on every pair sharing a key - ~96,000 on drill-pool-cap-on-load's 310-card store - and the page never reached domcontentloaded: 'harness threw: page.goto: Timeout 30000ms exceeded', the gate cut off at 260 (green 359/0 on 78f58995 and 1d2ce031, before BR13); with the merge indexed by key, side and move number (lead's fix, trial ec49862a5676) the gate is 359 of 359 green in 440 s and gate 386 24 of 24
 // SELECTOR-OPENED: pz-msg control=04eb57c round 5: C6 and C7 also count the message box by what it is; c72 renamed the hook and drew a bare message on arrival, C6 red where the hook-keyed C6 was green

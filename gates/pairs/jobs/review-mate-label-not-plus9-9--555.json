@@ -1,16 +1,49 @@
 {
  "job": "review-mate-label-not-plus9-9",
- "about": "#555 B1, the remainder whatIsLeftCorrected_554 names: an input on which rev-cmp renders at a mate ply. Gate 322 TC-R09e walks Lasker v Thomas sideways (761x375, the only layout that draws rev-cmp) and grades the comparison strip's second line at stored-mate plies (also a mate: 'mate' same side; not a mate: a number under the clamp), away from mates (agrees with evalBefore -/+ altDrop/100), and the played move after a stored mate. NOT COVERED: the no-Stockfish branch (gate 305's), the upright sites (gate 20 TC-R09d), and a review stored before #555 (rows without altEv) - its fallback is read by the third break only through a mutant that drops altEv.",
+ "about": "#555 B1's gate 322 TC-R09e, re-targeted at #557 (batch 18, B2) after RV42 removed rev-cmp: it walks Lasker v Thomas sideways (761x375) and upright (kunal761) and grades the best-three cards (rev-line-card) against the stored review rows: at a stored mate the card holding the stored second line prints M<n> for the same side when that line is a mate and a number under the clamp (in sign and scale with altEv) when it is not, no card there prints a mate for the other side, away from mates that card agrees with altEv to 0.5, and card 1 at a stored mate prints M<n> with its sign. NOT COVERED: the no-Stockfish branch (gate 305's), the upright grade sheet's explanation (gate 20 TC-R09d), and the removed rev-cmp strip (its three #555 breaks retired with it: the code they mutated no longer renders).",
  "gate": "gates/regress/322-review-cmp-at-a-mate.js",
- "checks": ["TC-R09e"],
+ "checks": [
+  "TC-R09e"
+ ],
  "build": "auto",
  "situations": [
-  {"name": "761x375", "match": "^w761h375: "}
+  {
+   "name": "761x375",
+   "match": "^w761h375: "
+  },
+  {
+   "name": "kunal761",
+   "match": "^kunal761: "
+  }
  ],
  "breaks": [
-  {"name": "second-line-from-the-clamped-99", "patch": "breaks/555-cmp-second-line-from-the-clamped-99.diff", "why": "the strip rebuilds the second line as evalBefore -/+ altDrop/100 again, so at a forced mate it prints '-mate' for White second lines that are not mates and '+97.0' for one that is", "mustFailIn": ["761x375"]},
-  {"name": "second-line-in-the-movers-frame", "patch": "breaks/555-cmp-second-line-in-the-movers-frame.diff", "why": "altEv is stored in the mover's frame instead of White's, so every Black second line prints with the wrong sign", "mustFailIn": ["761x375"]},
-  {"name": "stored-row-fallback-reads-the-mate-backwards", "patch": "breaks/555-cmp-stored-row-fallback-reads-the-mate-backwards.diff", "why": "with altEv not stored, the fallback gives a same-side mate no value and calls a non-mate second line a mate for the other side", "mustFailIn": ["761x375"]}
+  {
+   "name": "second-card-from-the-clamped-99",
+   "patch": "breaks/557-322-second-card-from-the-clamped-99.diff",
+   "why": "where card 1 is a mate, the later cards' values are rebuilt as card 1's clamped 99 minus a drop measured from the mate score (the old strip's arithmetic): non-mate second lines print '-M1', mate ones a number",
+   "mustFailIn": [
+    "761x375",
+    "kunal761"
+   ]
+  },
+  {
+   "name": "mate-label-dropped",
+   "patch": "breaks/557-322-mate-label-dropped.diff",
+   "why": "a mate line prints the clamp as a number ('+99.0') instead of M<n>",
+   "mustFailIn": [
+    "761x375",
+    "kunal761"
+   ]
+  },
+  {
+   "name": "cards-in-the-movers-frame",
+   "patch": "breaks/557-322-cards-in-the-movers-frame.diff",
+   "why": "the cards' centipawn scores are left in the side to move's frame, so every Black-to-move line prints with the wrong sign",
+   "mustFailIn": [
+    "761x375",
+    "kunal761"
+   ]
+  }
  ],
  "timeoutSec": 1800
 }

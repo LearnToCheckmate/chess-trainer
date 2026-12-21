@@ -15,7 +15,8 @@
   "lesson-demo|board|the board": "",
   "lesson-demo-end|board|the board": "",
   "lesson-practice|board|the board": "",
-  "lesson-practice-wrong|board|the board": ""
+  "lesson-practice-wrong|board|the board": "",
+  "review-summary|card|[sum-coach] div \"Coach's takeMost troub\"": "RESTORED at #557 B2 (batch 18): RV43+RV44 (5a36a2e6) renamed this pin from '[rev-summary] div \"Coach's take Most trou\"' to its new hook and kept only gate 177's four cells, so gate 178's four (320x568, 360x640, 375x667, 375x730 at 50%) - the same narrow-card finding at 50% text, 460 of 640 like the [rev-summary] accuracy card pinned in the same cells - read red. Covered by jobs/every-screen-stays-clean-at-every-phone-width-and-text-size-2026-11-19 (the summary column's 460 cap at 50% text)."
  },
  "pins": {
   "account-sheet|card|div \"Account ✕ Sign in to s\"": [
@@ -498,7 +499,7 @@
    "414x896@50",
    "430x932@50"
   ],
-  "review-summary|card|[rev-summary] div \"Coach's take Most trou\"": [
+  "review-summary|card|[sum-coach] div \"Coach's takeMost troub\"": [
    "320x568@50",
    "360x640@50",
    "375x667@50",

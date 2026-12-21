@@ -27,7 +27,10 @@ const L=require('../lib');const LS=require('../drive/lesson');
 const ST=[['longnote',b=>LS.states.longnote(b)],['gambit-demo-end',b=>LS.states['gambit-demo-end'](b)],['endgame-demo-end',b=>LS.states['endgame-demo-end'](b)]];
 const read=(b)=>b.page.evaluate(()=>{const R=e=>{const q=e.getBoundingClientRect();return {t:+q.top.toFixed(1),b:+q.bottom.toFixed(1),l:+q.left.toFixed(1),r:+q.right.toFixed(1),w:+q.width.toFixed(1),h:+q.height.toFixed(1)};};
   const brd=[...document.querySelectorAll('div')].filter(d=>(d.getAttribute('style')||'').indexOf('repeat(8')>=0&&d.getBoundingClientRect().width>0).sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
-  const box=document.querySelector('[data-ct="lesson-note"]'),inner=box&&box.firstElementChild,chip=document.querySelector('[data-ct="lesson-note-more"]');
+  /* RE-KEYED [batch 18 LS13, jobs/the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20]: the note is the white bubble, in the room above the board; a note longer than the room scrolls INSIDE the bubble and the sign that
+     it does is the bubble's fade at its foot (lesson-bubble-fade), as Review's; the whole note is reached by scrolling the bubble (no sheet). So box =
+     the bubble, inner = its text, chip = its fade; ln-d scrolls the text to its end. WAS: the dark box, its more chip and the note sheet. */
+  const box=document.querySelector('[data-ct="lesson-bubble"]')||document.querySelector('[data-ct="lesson-note"]'),inner=document.querySelector('[data-ct="lesson-bubble-txt"]')||(box&&box.firstElementChild),chip=document.querySelector('[data-ct="lesson-bubble-fade"]');
   let chipR=null;if(chip){const q=chip.getBoundingClientRect();const st=getComputedStyle(chip);chipR=Object.assign(R(chip),{vis:q.width>1&&q.height>1&&st.visibility!=='hidden'&&st.display!=='none'&&+st.opacity>0.5,txt:(chip.innerText||'').trim()});}
   return {board:brd?R(brd):null,box:box?R(box):null,inner:inner?{sh:inner.scrollHeight,ch:inner.clientHeight}:null,txt:inner?(inner.innerText||'').replace(/\s+/g,' ').trim():'',chip:chipR,vh:innerHeight,vw:innerWidth};});
 L.run(async()=>{let scrolledAtSe=0;
@@ -37,15 +40,15 @@ L.run(async()=>{let scrolledAtSe=0;
     const scrolls=!!r1&&!!r1.inner&&r1.inner.sh>r1.inner.ch+1;if(gk==='se'&&scrolls)scrolledAtSe++;
     L.say(ok&&!!r1&&!!r1.inner&&!!r1.board&&r1.txt.length>20,T.replace('ln ','ln-a ')+' DENOMINATOR the note is up ('+(r1&&r1.inner?r1.inner.sh+' of text in '+r1.inner.ch:'none')+') and the board measured',r1&&{inner:r1.inner,board:r1.board});
     if(scrolls){const c=r1.chip,bx=r1.box;
-      L.say(!!c&&c.vis&&/^more/.test(c.txt)&&c.t>=bx.t-0.5&&c.b<=bx.b+0.5&&c.l>=bx.l-0.5&&c.r<=bx.r+0.5&&c.b<=r1.vh+0.5&&c.r<=r1.vw+0.5,T.replace('ln ','ln-b ')+' the note scrolls ('+r1.inner.sh+' in '+r1.inner.ch+') and says so: its more chip is painted inside the note box ('+(c?c.txt+' at '+c.l+','+c.t+' '+c.w+'x'+c.h:'NO CHIP')+')',{chip:c,box:bx});
-      try{await b.page.locator('[data-ct="lesson-note"]').first().click({position:{x:20,y:20}});await b.settle(500);
-        sheet=await b.page.evaluate((want)=>{const s=document.querySelector('[data-ct="lesson-note-sheet"]');if(!s)return null;const card=s.firstElementChild||s;const t=(card.innerText||'').replace(/\s+/g,' ').trim();
+      L.say(!!c&&c.vis&&c.t>=bx.t-0.5&&c.b<=bx.b+0.5&&c.l>=bx.l-0.5&&c.r<=bx.r+0.5&&c.b<=r1.vh+0.5&&c.r<=r1.vw+0.5,T.replace('ln ','ln-b ')+' the note scrolls ('+r1.inner.sh+' in '+r1.inner.ch+') and says so: its fade is painted inside the bubble ('+(c?c.txt+' at '+c.l+','+c.t+' '+c.w+'x'+c.h:'NO CHIP')+')',{chip:c,box:bx});
+      try{sheet=await b.page.evaluate(async(want)=>{const card=document.querySelector('[data-ct="lesson-bubble-txt"]');if(!card)return null;card.scrollTop=card.scrollHeight;card.dispatchEvent(new Event('scroll'));await new Promise(r=>setTimeout(r,400));
+          const hid=document.querySelector('[data-ct="lesson-note"] .scroll[aria-hidden="true"]');want=(hid?hid.textContent:want)||want;const t=(card.textContent||'').replace(/\s+/g,' ').trim();const atEnd=card.scrollTop+card.clientHeight>=card.scrollHeight-1;const fadeGone=!document.querySelector('[data-ct="lesson-bubble-fade"]');
           const W=x=>x.toLowerCase().replace(/[^a-z0-9#+= ]/g,' ').split(/\s+/).filter(w=>w.length>2);const ws=W(want),tw=new Set(W(t));const hit=ws.filter(w=>tw.has(w)).length;
-          return {has:ws.length>0&&hit>=Math.ceil(ws.length*0.9),words:hit+'/'+ws.length,whole:card.scrollHeight<=card.clientHeight+1,sh:card.scrollHeight,ch:card.clientHeight,len:t.length,sheet:t.slice(0,160),note:want.slice(0,160)};},r1.txt);}catch(e){sheet={err:String(e.message||e).slice(0,120)};}
-      L.say(!!sheet&&!sheet.err&&sheet.has&&sheet.whole,T.replace('ln ','ln-d ')+' a tap on the scrolling note opens the note sheet holding all of it ('+JSON.stringify(sheet)+')');
-      if(sheet&&!sheet.err){await b.page.mouse.click(5,5);await b.settle(400);}
+          return {has:ws.length>0&&hit>=Math.ceil(ws.length*0.9),words:hit+'/'+ws.length,whole:atEnd&&fadeGone&&/auto|scroll/.test(getComputedStyle(card).overflowY),sh:card.scrollHeight,ch:card.clientHeight,len:t.length,sheet:t.slice(0,160),note:want.slice(0,160)};},r1.txt);}catch(e){sheet={err:String(e.message||e).slice(0,120)};}
+      L.say(!!sheet&&!sheet.err&&sheet.has&&sheet.whole,T.replace('ln ','ln-d ')+' the scrolling note holds all of it and scrolls to its end in the bubble, where the fade goes ('+JSON.stringify(sheet)+')');
+      if(sheet&&!sheet.err){await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="lesson-bubble-txt"]');if(c){c.scrollTop=0;c.dispatchEvent(new Event('scroll'));}});await b.settle(300);}
     }else{
-      L.say(!!r1&&!r1.chip,T.replace('ln ','ln-c ')+' the note is whole ('+(r1&&r1.inner?r1.inner.sh+' in '+r1.inner.ch:'-')+') and draws no more chip ('+JSON.stringify(r1&&r1.chip)+')');
+      L.say(!!r1&&!r1.chip,T.replace('ln ','ln-c ')+' the note is whole ('+(r1&&r1.inner?r1.inner.sh+' in '+r1.inner.ch:'-')+') and draws no fade ('+JSON.stringify(r1&&r1.chip)+')');
     }
     try{for(let k=0;k<40;k++){const back=b.page.locator('button[aria-label="Back a move"]:visible').first();if(!(await back.count()))break;const dis=await back.isDisabled().catch(()=>true);if(dis)break;await back.click();await b.settle(120);}
       await b.settle(600);r0=await read(b);}catch(e){L.note(gk+' '+nm+' ply 0: '+String(e).slice(0,140));}

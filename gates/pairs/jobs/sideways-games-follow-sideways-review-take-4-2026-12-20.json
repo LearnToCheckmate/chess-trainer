@@ -1,0 +1,87 @@
+{
+ "job": "sideways-games-follow-sideways-review-take-4-2026-12-20",
+ "about": "#557 PL9 (batch 18 B4; re-keyed by B6 for his Desk 233 B, run-answers-2 v67). Gate 402 on a sideways game against the computer (2.Nf3 and its reply; resigned sideways) and in Pass and Play (1.e4 e5; Fool's mate, its last move made sideways), each started upright at kunal761 and turned to 812x375, 761x375, 667x375, 568x320 and 844x390, plus upright kunal761 and a stepped-back game at 761x375: the rows in order (top row, the opponent's bar, the graph or the move list, the moves line, his bar, the button row at the foot), both bars 44, every button 44, the step arrows gone, LIVE a tap at the moves line's end in the live game, the column not scrolling; a finished game: the row and his bar where they were live, the row the seven Back, Moves, Review, Rematch, More, Flip, Forward at 44 by 44, no right-hand card and no four big buttons, the result as the upright card over the middle of the board that fades, the column as live with no LIVE and no result words, the strength line in the coach line's place at the last move only; the Pass and Play tip whole; upright nothing of it. NOT COVERED: an online game, the computer with the graph off, real touch, iOS Safari, tablets and laptops, his look on his phone.",
+ "gate": "gates/regress/402-sideways-games-take-4.js",
+ "env": {},
+ "checks": [
+  "TC-PL9[a-m] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "812x375",
+   "match": "^812x375 "
+  },
+  {
+   "name": "761x375",
+   "match": "^761x375 "
+  },
+  {
+   "name": "667x375",
+   "match": "^667x375 "
+  },
+  {
+   "name": "568x320",
+   "match": "^568x320 "
+  },
+  {
+   "name": "844x390",
+   "match": "^844x390 "
+  },
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "row-mid-column",
+   "patch": "breaks/557-pl9-row-mid-column.diff",
+   "why": "the button row goes back mid-column (under the coach line, over the graph), where it was before take 4: the rows are out of order and the row is not the column's foot",
+   "mustFailIn": [
+    "812x375",
+    "761x375",
+    "667x375",
+    "568x320",
+    "844x390"
+   ]
+  },
+  {
+   "name": "bars-48",
+   "patch": "breaks/557-pl9-bars-48.diff",
+   "why": "a sideways game's player bars lose their 44 and the padding that went with it, back to the 48 they were before take 4",
+   "mustFailIn": [
+    "812x375",
+    "761x375",
+    "667x375",
+    "568x320",
+    "844x390"
+   ]
+  },
+  {
+   "name": "card-off-board",
+   "patch": "breaks/557-pl9-card-off-board.diff",
+   "why": "Desk 233 B: the result card is not drawn over the board on a sideways screen (as before his answer), so a finished sideways game states its result nowhere",
+   "mustFailIn": [
+    "812x375",
+    "761x375",
+    "667x375",
+    "568x320",
+    "844x390"
+   ]
+  },
+  {
+   "name": "hint-stays",
+   "patch": "breaks/557-pl9-hint-stays.diff",
+   "why": "Desk 233 B: a finished sideways game keeps the live row (Hint, no Review or Rematch), so the end-of-game buttons do not join the one row",
+   "mustFailIn": [
+    "812x375",
+    "761x375",
+    "667x375",
+    "568x320",
+    "844x390"
+   ]
+  }
+ ],
+ "timeoutSec": 3600
+}

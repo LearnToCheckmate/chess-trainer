@@ -26,9 +26,9 @@ const read=(b)=>b.page.evaluate(()=>{const R=e=>{const q=e.getBoundingClientRect
   const brd=[...document.querySelectorAll('div')].filter(d=>(d.getAttribute('style')||'').indexOf('repeat(8')>=0&&d.getBoundingClientRect().width>0).sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
   // the note box, its scrolling text and the panel by the hooks they carried BEFORE this build (lesson-note since #554 item 116, moves-panel
   // since #372, lesson-icon-row for the foot) - none of them is added here, so the tree before can be measured by the same reading
-  const box=document.querySelector('[data-ct="lesson-note"]'),inner=box&&box.firstElementChild,pn=document.querySelector('[data-ct="moves-panel"]');
+  const box=document.querySelector('[data-ct="lesson-note"]'),inner=document.querySelector('[data-ct="lesson-bubble-txt"]')||(box&&box.firstElementChild) /* RE-KEYED [batch 18 LS13, jobs/the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20]: the note's text is the bubble's */,pn=document.querySelector('[data-ct="moves-panel"]');
   const ln=document.querySelector('[data-ct="lesson-moves-line"]');const fr=document.querySelector('[data-ct="lesson-icon-row"]');const foot=fr&&fr.getBoundingClientRect().height>0?R(fr):null;
-  return {board:brd?R(brd):null,inner:inner?{sh:inner.scrollHeight,ch:inner.clientHeight,lh:parseFloat(getComputedStyle(inner).lineHeight)}:null,box:box?R(box):null,pn:pn?R(pn):null,line:ln?R(ln):null,foot,txt:inner?(inner.innerText||'').slice(0,60):null};});
+  return {board:brd?R(brd):null,inner:inner?{sh:inner.scrollHeight,ch:inner.clientHeight,lh:parseFloat(getComputedStyle(inner).lineHeight)}:null,box:box?R(box):null,pn:pn?R(pn):null,line:ln?R(ln):null,foot,txt:inner?(inner.innerText||'').slice(0,60):null,fade:!!document.querySelector('[data-ct="lesson-bubble-fade"]')};});
 L.run(async()=>{
   for(const gk of ['kunal761','se'])for(const [nm,go] of ST){const b=await L.launch(L.geoOpts({geo:gk,name:'g316-'+nm+'-'+gk}));await b.open();let ok=true,r0=null,r1=null;
     try{await go(b);await b.settle(800);r1=await read(b);
@@ -44,7 +44,7 @@ L.run(async()=>{
        box ending above the board (was: inside the panel under the board), and TC-R568c's 'no free line left' is the panel's room under the MOVES
        LINE (was: under the box): at 320x568 the box is at its three-line floor and the panel has under one line to give. */
     L.say(!!r1&&!!r1.box&&!!r1.board&&r1.box.b<=r1.board.t+0.5&&!!r0&&!!r0.foot&&!!r1.foot&&Math.abs(r0.foot.t-r1.foot.t)<0.6,'TC-R568b '+gk+' '+nm+' the note ends above the board ('+(r1&&r1.box?r1.box.b:'-')+', board at '+(r1&&r1.board?r1.board.t:'-')+') and the foot row is where it was at ply 0',{box:r1&&r1.box,pn:r1&&r1.pn,foot:[r0&&r0.foot,r1&&r1.foot]});
-    const whole=!!r1&&!!r1.inner&&r1.inner.sh<=r1.inner.ch+1;const full=!!r1&&!!r1.line&&!!r1.pn&&!!r1.inner&&(r1.pn.b-r1.line.b)<r1.inner.lh;
+    const whole=!!r1&&!!r1.inner&&(r1.inner.sh<=r1.inner.ch+1||r1.fade===true);   /* RE-KEYED [batch 18 LS13]: in the bubble, which keeps the box's room and gives a row to its header, a note longer than the room scrolls with the bubble's fade - whole by scrolling, as Review's */const full=!!r1&&!!r1.line&&!!r1.pn&&!!r1.inner&&(r1.pn.b-r1.line.b)<r1.inner.lh;
     L.say(gk==='kunal761'?whole:(whole||full),'TC-R568c '+gk+' '+nm+' the note takes the panel\'s slack: '+(whole?'whole in its box':'still scrolling, '+(full?'with no free line left under it':'WITH A FREE LINE LEFT UNDER IT'))+' ('+(r1&&r1.inner?r1.inner.sh+' in '+r1.inner.ch:'-')+', '+(r1&&r1.line&&r1.pn?(r1.pn.b-r1.line.b).toFixed(1)+' under the moves line to the panel bottom':'-')+')',{inner:r1&&r1.inner});
     L.say(b.errs.length===0,'TC-R568 '+gk+' '+nm+' zero app errors',b.errs.slice(0,2));await b.close();}
 });

@@ -129,7 +129,7 @@ const PGN77=`[Event "Live Chess"]
 [TimeControl "600"]
 
 1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0`;
-const ACCT77=(u,wr)=>({ct_accts:['cc:'+u],ct_acctgames:{['cc:'+u]:[{src:'cc',acct:u,pgn:PGN77,white:'Jsmiller1112',black:'DukeKarlCountIsouard99',wr,tc:'blitz',date:Date.now()-86400000}]},ct_pool:'3',ct_bril_reset_v1:'1'});
+const ACCT77=(u,wr)=>({ct_acctask_swept:'1',ct_accts:['cc:'+u],ct_acctgames:{['cc:'+u]:[{src:'cc',acct:u,pgn:PGN77,white:'Jsmiller1112',black:'DukeKarlCountIsouard99',wr,tc:'blitz',date:Date.now()-86400000}]},ct_pool:'3',ct_bril_reset_v1:'1'});
 const DRSEED={mistakes:null,brilliant:null};   // filled by PHASE 1 with the app's own capture
 const DRCARD={mistakes:null,brilliant:null};
 const WRONG={w:'a2a3',b:'a7a6'};

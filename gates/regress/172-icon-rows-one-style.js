@@ -33,6 +33,9 @@
 // CONTROL-RECORD: 5eaba686 2026-12-09 total=105 red=4 scope=env:CT_G172_ONLY=puzzle-short,puzzle-short-top,puzzle-solved-short,puzzle-solved-short-top how=#555 B1 (Sonnet), THE TREE BEFORE (a4f2898a's chess.jsx, trial 7e48510b7978): TC-R555top red at 375x761 in both skins on puzzle-short-top and puzzle-solved-short-top (Previous and Next puzzle at top 606, under the board, not in the top row); the head (trial d6fa9f1d28d8) 105/0. The five-and-two split alone was green on the tree before, which is why TC-R555top exists
 // CONTROL-RECORD: 6a0b9ce6 2026-12-09 total=25 red=10 scope=trial:64cd1168f1af how=#555 B2, lesson-count re-keyed (read with the More sheet open under 700 tall), CT_G172_ONLY=lesson-count: the tree before it (7aea262e's chess.jsx, the row under the top row at se, so the sheet holds none) - TC-R237a..e red at 320x568 in both skins, 15/10; the fix (trial 6542cbe49cf1) 25/0
 // CONTROL-RECORD: 0b7517de 2026-12-16 total=101 red=82 scope=trial:4b17823ca136 how=LY20 (batch 17, B2), THE TREE BEFORE: 1d6f8458's chess.jsx (base.js, the run head the job started from; his q6 = Desk 202 A pick A not built) - (run by seat B4) CT_G172_ONLY=puzzle-short,puzzle-solved-short,puzzle-sideways,drill,tactics: TC-R237a PRECONDITION red ('MISSING Flip') at 375x761 and 320x568 in both skins - the DISCRIMINATING line; TC-R237b..e cascade red from it with empty data. puzzle-sideways is kunal761-only by the gate's onlyGeo. Trial (full gate) 523/0
+// CONTROL-RECORD: 836fa436 2026-12-21 total=41 red=10 scope=trial:631954238db9 how=#557 B2 LY25 re-key, CT_G172_ONLY=puzzle-short-top,puzzle-solved-short-top,puzzle-sideways on the pairs break 172-the-sideways-puzzle-keeps-its-words (re-cut at 3295f0f5: sideways Puzzles back to its two rows of words): TC-R237a..e red on puzzle-sideways at 375x761 turned, both skins; the -short-top rows green at se; the LY25 tree (98d6af0ac70b) and the tree before (f1921277468d) 41/0
+// CONTROL-RECORD: e1fed93e 2026-12-21 total=22 red=2 scope=env:CT_G172_ONLY=play-over-sideways,trial:a01d71d1a764 how=#557 B6, play-over-sideways read inside land-over-btns: a break giving the four sideways game-over buttons columns 1fr 1fr 1fr 0.6fr - TC-R237c red in classic and medieval (104.2 x3 against More 62.5); the merged head (trial 37136ca4f259) and PL9's parent d97d3625 (trial 69bd3913e8b4) 11/0 per bundle with all four 93.8
+// CONTROL-RECORD: 0835e048 2026-12-21 total=13 red=10 scope=env:CT_G172_ONLY=play-over-sideways,trial:804514a49038 how=#557 PL9 B6 re-key (his Desk 233 B), THE TREE BEFORE (d7673964's chess.jsx): play-over-sideways read inside play-ctlrow - TC-R237a..e red in classic and medieval (Review and Rematch missing; the row was Back, Moves, Hint, More, Flip, Forward at 63.2); the fix (trial a5d8b2fab457) 13/0, the seven at 53.6x44
 // SELECTOR-OPENED: lesson-icon-row control=13410212 B6 batch 17: the row scope: the recorded control on the tree without these hooks (no lesson-icon-row, lesson-top or lesson-count-row) went red on every re-keyed lesson row
 // SELECTOR-OPENED: lesson-top control=13410212 B6 batch 17: the row scope: the same recorded control, every re-keyed lesson row red without the hook
 // SELECTOR-OPENED: lesson-count-row control=13410212 B6 batch 17: the row scope: the same recorded control, every re-keyed lesson row red without the hook
@@ -64,22 +67,25 @@ const ROWS=[
   /* on a short phone (se, under 700 tall; the lead's ruling of 1 Dec) the two puzzle triangles are in the TOP row at 44x44, so the step row
      and the top pair are two rows here, each one size */
   ['puzzle-short',b=>Z.states['train-step1'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Flip'],['Next move']],{step:['Previous move','Next move']},null,null],
-  ['puzzle-short-top',b=>Z.states['train-step1'](b),[['Previous puzzle'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,null],
+  /* RE-KEYED [#557 B2, PZ10 (his Desk 215 pick A) and LY25 (his picture E)]: 700 tall and over Previous and Next puzzle are no longer icon-row
+     triangles but the three boxes under the buttons, Previous and Next WITH their words (gates 399 and 400 hold that row), so the pair is read
+     as an icon row at se only, where it is still the top row's two 44 triangles. Was null (both phones): red at 375x761 since PZ10. */
+  ['puzzle-short-top',b=>Z.states['train-step1'](b),[['Previous puzzle'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,'se'],
   ['puzzle-solved-short',b=>Z.states['train-solved'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Flip'],['Next move']],{step:['Previous move','Next move']},null,null],
-  ['puzzle-solved-short-top',b=>Z.states['train-solved'](b),[['Previous puzzle'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,null],
+  ['puzzle-solved-short-top',b=>Z.states['train-solved'](b),[['Previous puzzle'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,'se'],   /* #557 B2: se only, as puzzle-short-top */
   // RE-KEYED [#555 B3; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b), his q17 with his q13 A]:
   // upright, the drill's Previous and Next card are in the TOP ROW either side of the count (as Puzzles' and Lessons' are), so the drill is two
   // rows here as puzzle-short is, each one size: the helpers under the board, and the two triangles in pz-toprow. Was one row of five.
   ['drill',drill,[['Hint'],['Show move'],['Reset'],['Flip']],{},DSTORE,null,'[data-ct="drill-row"]'],
-  ['drill-top',drill,[['Previous card'],['Next card']],{nav:['Previous card','Next card']},DSTORE,null,'[data-ct="pz-toprow"]'],
+  ['drill-top',drill,[['Previous card'],['Next card']],{nav:['Previous card','Next card']},DSTORE,null,{tall:'[data-ct="drill-count-row"]',short:'[data-ct="pz-toprow"]'}],   /* batch 18 LY24: 700 tall and over the pair is the count row under the buttons */
   // RE-KEYED [#555 B2; the lessons job part (b), his q4: Desk 152 A, 153 Yes]: upright, Tactics' Previous and Next motif and Strategy's Previous and
   // Next idea are the TOP ROW either side of 'Motif N of 13' / 'Idea N of 18' (as the drill's are), so they are read in tactics-bar, a pair of one
   // size there (-top rows: TC-R555top holds them in the top row); under the board Tactics keeps Hint and Show answer, and an answered motif's row
   // holds nothing (Next motif was its only member: it is in the top row now, live before and after the answer).
   ['tactics',b=>D.states.tactics(b),[['Hint'],['Show answer'],['Flip']],{}],
-  ['tactics-top',b=>D.states.tactics(b),[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif']},null,null,'[data-ct="tactics-bar"]'],
-  ['tactics-answered-top',answered,[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif']},null,null,'[data-ct="tactics-bar"]'],
-  ['strategy-top',strategy,[['Previous idea'],['Next idea']],{nav:['Previous idea','Next idea']},null,null,'[data-ct="tactics-bar"]'],
+  ['tactics-top',b=>D.states.tactics(b),[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif']},null,null,{tall:'[data-ct="tactics-count-row"]',short:'[data-ct="tactics-bar"]'}],   /* batch 18 LY24: the count row under the buttons, 700 tall and over */
+  ['tactics-answered-top',answered,[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif']},null,null,{tall:'[data-ct="tactics-count-row"]',short:'[data-ct="tactics-bar"]'}],   /* batch 18 LY24: the count row under the buttons, 700 tall and over */
+  ['strategy-top',strategy,[['Previous idea'],['Next idea']],{nav:['Previous idea','Next idea']},null,null,{tall:'[data-ct="tactics-count-row"]',short:'[data-ct="tactics-bar"]'}],   /* batch 18 LY24: the count row under the buttons, 700 tall and over */
   // RE-KEYED [#554 item 116; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18, Q28; the lead's 1 Dec
   // note on gate 172's 14 reds]: the lesson's buttons are ONE foot row at every height ([data-ct="lesson-icon-row"]) - in the demo Now I'll try it
   // (the amber start button, the row's primary), Back, Play, Forward, Flip, Analyze, More (under 360 wide Flip and Analyze are More-sheet rows, so
@@ -90,7 +96,9 @@ const ROWS=[
   ['lesson-demo',b=>D.states['demo-m1'](b),[["Now I'll try it"],['Back a move'],['Play or pause'],['Forward a move'],['Flip board'],['Analyze this line'],['More for this lesson']],{step:['Back a move','Forward a move'],primary:["Now I'll try it"]},null,'kunal761','[data-ct="lesson-icon-row"]'],
   ['lesson-demo-end',b=>D.states['demo-end'](b),[["Now I'll try it"],['Back a move'],['Play or pause'],['Forward a move'],['Flip board'],['Analyze this line'],['More for this lesson']],{step:['Back a move','Forward a move'],primary:["Now I'll try it"]},null,'kunal761','[data-ct="lesson-icon-row"]'],
   ['lesson-demo-short',b=>D.states['demo-m4'](b),[["Now I'll try it"],['Back a move'],['Play or pause'],['Forward a move'],['More for this lesson']],{step:['Back a move','Forward a move'],primary:["Now I'll try it"]},null,'se','[data-ct="lesson-icon-row"]'],
-  ['lesson-top',b=>D.states['demo-m4'](b),[['Close lesson']],{},null,null,'[data-ct="lesson-top"]'],
+  // RETIRED ROW batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2 'lessons lose their x'): 'lesson-top' read Close as an
+  // icon-row button with the shared RowBtn face. Close is now the top row's standard back corner (TopBack, TOP_BTN's face with its 1px edge, as on
+  // every top row), so it is not an icon row and this gate's face does not apply: gate 139 (the top-row corners) and gate 378 TC-LY24a/b hold it.
   ['lesson-practice',b=>D.states['practice-wrong'](b),[['Flip board'],['Hints'],['Try again'],['Analyze this line'],['More for this lesson']],{},null,null,'[data-ct="lesson-icon-row"]'],
   ['lesson-complete',b=>D.states['practice-complete-closed'](b)/* #555 AUD-L12: the finish card closed, its X gives the footer row back */,[['Flip board'],['Hints'],['Next lesson*'],['Analyze this line'],['More for this lesson']],{nav:['Next lesson*']},null,null,'[data-ct="lesson-icon-row"]'],
   // RE-KEYED [#555 B2, his q1 final answer (run-answers build__1796689671409-q1-answer-final-tue-8-dec)]: the q17 merge is undone - Lesson N of M
@@ -100,8 +108,16 @@ const ROWS=[
   // More sheet's first row again (as on main, #554 item 116), so at se the row is read with the sheet open; at kunal761 it is under the top row.
   ['lesson-count',async b=>{await D.states['demo-m4'](b);if(await b.page.evaluate(()=>innerHeight<700)){await b.page.locator('button[aria-label="More for this lesson"]').click();await b.settle(600);}},[['Previous lesson*'],['Next lesson*']],{nav:['Previous lesson*','Next lesson*']},null,null,'[data-ct="lesson-count-row"]'],
   ['review-row',b=>RV.states['moves-ply10'](b),[['Previous move'],['Next key moment*','No key moments*'],['Analyze this position'],['Next move']],{step:['Previous move','Next move']}],
-  ['play-over-sideways',async b=>{await P.states['cpu-resigned'](b);await SIDE(b);},[['Review'],['Rematch'],['New game'],['More']],{},null,'kunal761'],
-  ['puzzle-sideways',async b=>{await Z.states['train-step1'](b);await SIDE(b);},[['Previous move'],['Hint'],['Show move'],['Reset'],['Flip'],['Next move'],['Previous puzzle'],['Next puzzle']],{step:['Previous move','Next move'],nav:['Previous puzzle','Next puzzle']},null,'kunal761'],
+  /* RE-KEYED [#557 B6, after PL9 (dc36084b)]: sideways at game over the screen has TWO buttons named More - the four-button row's (land-more) and
+     the live row's (play-more, 63.2 wide in a row of six) - and PL9 put the live row under the four, so an unscoped 'More' read the six-row's and
+     TC-R237c went red with the four still one size (93.8 each, measured on PL9's merge, trial ef280163c960). The row is read in its own box. */
+  /* RE-KEYED [#557 B6, PL9 his Desk 233 B (run-answers-2 v67)]: the four big buttons went - the finished sideways game's buttons join the one row at
+     the foot, as upright: Back, Moves, Review, Rematch, More, Flip, Forward, seven 44s. Read inside play-ctlrow. Was the four inside land-over-btns. */
+  ['play-over-sideways',async b=>{await P.states['cpu-resigned'](b);await SIDE(b);},[['Back'],['Moves'],['Review'],['Rematch'],['More'],['Flip'],['Forward']],{step:['Back','Forward']},null,'kunal761','[data-ct="play-ctlrow"]'],
+  /* RE-KEYED [#557 B2, LY25 (jobs/sideways-drill-and-puzzles-end-the-same-way-clear-of-the-home-bar-2026-12-20, his picture E)]: sideways
+     Previous and Next puzzle are the three boxes under the six icons, with their words where they fit (gate 400 holds that row), so the icon row
+     read here is the six. Was the six plus the two triangles as one size. */
+  ['puzzle-sideways',async b=>{await Z.states['train-step1'](b);await SIDE(b);},[['Previous move'],['Hint'],['Show move'],['Reset'],['Flip'],['Next move']],{step:['Previous move','Next move']},null,'kunal761'],
   ['menu-share',b=>M.states['menu-discover'](b),[['Share Chess Trainer','Share','Share Chess Trainer'],['Send feedback','Feedback']],{}],
 ];
 const SKINS=[['classic',{}],['medieval',{ct_skin:'2'},true]];
@@ -140,7 +156,8 @@ L.run(async()=>{
     try{await enter(b);await b.settle(700);}catch(e){ok=false;err=e.message;}
     for(const [key,,members,roles,,,scope] of rows){
     const tag=(L.geoIs(geo,375,761)?'375x761':'320x568')+' '+skin+' '+key;
-    const r=await b.page.evaluate(READ,[members,roles,scope||null]);
+    const tall=L.geoIs(geo,375,761);const sc=(scope&&typeof scope==='object')?(tall?scope.tall:scope.short):scope;   /* batch 18 LY24: a row whose container depends on the phone's height */
+    const r=await b.page.evaluate(READ,[members,roles,sc||null]);
     const ms=r.out;
     L.say(ok&&ms.every(m=>m.found),'TC-R237a '+tag+' PRECONDITION the state is reached and every member is on screen and takes a tap ('+ms.map(m=>m.found?m.name:'MISSING '+m.alts.join('|')).join(', ')+'; skin font '+r.ac+')',{err,ms:ms.map(m=>({n:m.name||m.alts,f:m.found}))});
     const fm=ms.filter(m=>m.found);const row=fm.filter(m=>!inRole(m,roles.start));
@@ -152,7 +169,9 @@ L.run(async()=>{
     const face=m=>(inRole(m,roles.primary)||(m.pressed==='true')||m.bg==='rgba(255, 255, 255, 0.08)')&&m.bi==='none'&&(m.bs==='none'||parseFloat(m.bw)===0)&&m.rad==='12px';
     const bad=row.filter(m=>!face(m));
     L.say(fm.length===ms.length&&row.length>0&&bad.length===0,'TC-R237d '+tag+' every row button has the shared face ('+(bad.length?bad.map(m=>m.name+' bg '+m.bg+(m.bi!=='none'?' gradient':'')+' border '+m.bw+' r'+m.rad).join('; '):'all '+row.length)+')',bad);
-    if(/-top$/.test(key))L.say(fm.length===ms.length&&row.length>0&&row.every(m=>m.top<70),'TC-R555top '+tag+' the puzzle pair is in the TOP row, not under the board ('+row.map(m=>m.name+' top '+m.top).join('; ')+')',row.map(m=>[m.name,m.top]));   // #555 B1: on every upright phone (part (c)); the five-and-two split above is green on the tree before without this
+    /* RE-KEYED batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2): 700 tall and over (375x761) the pair is the count row
+       UNDER the buttons (below the board, its top past 600), and the top row is one line; under 700 (320x568) it stays in the top row */
+    if(/-top$/.test(key))L.say(fm.length===ms.length&&row.length>0&&row.every(m=>tall?m.top>600:m.top<70),'TC-R555top '+tag+' the pair is in the '+(tall?'count row under the buttons (batch 18 LY24)':'TOP row, not under the board')+' ('+row.map(m=>m.name+' top '+m.top).join('; ')+')',row.map(m=>[m.name,m.top]));   // #555 B1: on every upright phone (part (c)); the five-and-two split above is green on the tree before without this
     const st=fm.filter(m=>inRole(m,roles.step)),nv=fm.filter(m=>inRole(m,roles.nav));
     if(st.length||nv.length||roles.step||roles.nav){
       const want=(roles.step?roles.step.length:0)+(roles.nav?roles.nav.filter(x=>members.some(a=>a.includes(x))).length:0);

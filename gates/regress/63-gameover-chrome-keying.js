@@ -242,8 +242,11 @@ L.run(async()=>{
    const land=typeof gv==='object';
    const b=await L.launch({geo:L.geoKey(land?{w:375,h:730,safe:gv.safe,label:'375x730 then rotated to '+gv.label}:gv),name:'gk-E-'+glab});await b.open();
    await b.tile('Play');await b.tapText(/^Pass & Play$/);await b.tapText(/^Start game$/,{wait:900});
-   await b.move('f2','f3',500);await b.move('e7','e5',500);await b.move('g2','g4',500);await b.move('d8','h4',500);await b.settle(1100);
+   await b.move('f2','f3',500);await b.move('e7','e5',500);await b.move('g2','g4',500);
+   /* RE-KEYED [#557 B6, PL9, his Desk 233 B]: sideways the result is only the card over the board, which fades after about 3 seconds, so the
+      phone is turned BEFORE the mate and E1 reads the card inside its 3 seconds (mate, turn, read took 2.6 s and raced the fade) */
    if(land){await b.page.setViewportSize({width:gv.w,height:gv.h});await b.settle(1500);}   // the insets ride on the launch (ct_safe), as on a real phone
+   await b.move('d8','h4',500);await b.settle(1100);
    /* #547, the full suite: E1 read only [data-ct=result-card], and in LANDSCAPE the result is not a card - the rail's head
       [data-ct=play-opening] reads 'Checkmate! · Black wins' (measured on a1b7914 and c7f6a1228e43). E1 went red at land730/land730i on
       every bundle since block E was written at 5386af5, which was never a defect in the app. It now reads the card, or in landscape
@@ -281,6 +284,7 @@ L.run(async()=>{
  // CONTROL-RECORD: cea4753 2026-11-12 total=143 red=4 scope=trial:c3792a12131c how=#550 a23 re-key: the land-result row's headline blanked (it reads 'Black wins' with no Checkmate) - E1 and F2 red at land730 and land730i; on the un-mutated trial 10a6845dd946 159/0
 // CONTROL-RECORD: 0e3e55d 2026-11-06 total=159 red=18 scope=full how=#549 item (38) block F control: ticking, _myTurn, the play eval pill and the wide Elo pill keyed back to isOver&&!playEnd, trial md5 d155b8ff65b6 - F5 F6 F7 F9 red at kunal730 se land730 land730i and F8 at land730 land730i
 // CONTROL-RECORD: 930fa2a2 2026-12-14 total=61 red=4 scope=trial:4fa1c722c1e6 how=batch 17 B4 QA15, CT_G63_F_ONLY=1: the tree before the fix (a83938be's chess.jsx, _fin shows eloMsg on a stepped-back ply) - F11 red at kunal730, se, land730 and land730i ('▲ Strength now ~850 Elo' two plies back); the fix trial fcc67fc0c9d7 61/0 (and before the rebase onto a83938be: 6f98563e3985 57/4 against 6b1f1c5560e7 61/0)
+// CONTROL-RECORD: 1b1553d3 2026-12-21 total=171 red=2 scope=trial:804514a49038 how=#557 PL9 B6 re-key (his Desk 233 B), THE TREE BEFORE (d7673964's chess.jsx, the pill in the right-hand card): F8 red at land730 and land730i (the pill mounted at both plies); the fix (trial 8d4569a1c21c) 171/0
  const zlib=require('zlib');
  const png8=()=>{const w=8,h=8,raw=Buffer.alloc(h*(1+w*3));for(let y=0;y<h;y++){raw[y*(1+w*3)]=0;for(let x=0;x<w*3;x++)raw[y*(1+w*3)+1+x]=((x+y)%2)?200:40;}
    const T=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);T[n]=c>>>0;}
@@ -322,6 +326,10 @@ L.run(async()=>{
       await b.page.locator('input[type=file]').nth(1).setInputFiles({name:'board.png',mimeType:'image/png',buffer:png8()});await b.settle(1200);
       await SC.next(b);await SC.answer(b,'turn','White');await SC.answer(b,'side','White');const st=await SC.start(b,'Play');if(st!=='ok')throw new Error('the scan route did not start a game: '+st);await b.settle(1600);}
      live=await cpuChromeOf(b);
+     /* RE-KEYED [#557 B6, PL9, his Desk 233 B]: sideways the result is only the card over the board (it fades after about 3 seconds, as
+        upright) and the column says nothing of it, so in landscape the phone is turned BEFORE the mate and F2 reads the card inside its
+        3 seconds. Was: mate upright, turn, read the right-hand card (land-result), which no longer exists. */
+     if(land){await b.page.setViewportSize({width:gv.w,height:gv.h});await b.settle(1500);}
      await b.move('h5','f7',600);await b.settle(1500);
    }catch(e){L.say(false,G+'F0 harness threw driving the scan route to the vs-Computer mate (NOT an app result)',String(e&&e.message||e).slice(0,160));}
    // F1 PRESENCE BEFORE ABSENCE (#385): in the LIVE game each instrument below reads the thing it must later find absent.
@@ -329,7 +337,6 @@ L.run(async()=>{
    L.say(!!lt&&lt.evalPill.length===1,G+'F1a PRESENCE the live vs-Computer game shows the eval pill in the top bar (the instrument F5 reads)',lt&&lt.evalPill);
    L.say(!!lb&&lb.clocks.length===1&&lb.clocks[0].ticking,G+'F1b PRESENCE the live game with 1 min shows the player\'s clock TICKING (the instrument F6 reads)',lb&&lb.clocks);
    L.say(!!lb&&lb.ring,G+'F1c PRESENCE the live game rings the player\'s bar for his turn (the instrument F7 reads)',lb&&lb.ring);
-   if(land){await b.page.setViewportSize({width:gv.w,height:gv.h});await b.settle(1500);}
    const res=(await resultText(b))||(land?await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="land-result"]')||document.querySelector('[data-ct="play-opening"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;}):null);   /* #550 a23: the sideways finished game states its result in land-result, with Back and Forward at its right end as icons named by aria-label */
    const arrived=!!res&&/Checkmate/i.test(res)&&/win/i.test(res);
    L.say(arrived,G+'F2 ARRIVAL the game vs the Computer ended by HIS checkmate and the screen says so',{result:res});
@@ -349,8 +356,10 @@ L.run(async()=>{
      L.say(evals(endC)===0&&evals(backC)===0,G+'F5 the EVAL PILL stays down two plies back in a finished game (it re-mounted on the previewed ply before #547)',{end:endC.bars.map(x=>x.evalPill),back:backC.bars.map(x=>x.evalPill)});
      L.say(endC.bars.every(x=>x.clocks.length===1)&&!tick(endC)&&!tick(backC),G+'F6 no CLOCK ticks two plies back in a finished game - `ticking` reads the real game (#437)',{end:endC.bars.map(x=>x.clocks),back:backC.bars.map(x=>x.clocks)});
      L.say(!ring(endC)&&!ring(backC),G+'F7 no player bar carries the TURN RING two plies back in a finished game - `_myTurn` reads the real game (#437)',{end:endC.bars.map(x=>x.ring),back:backC.bars.map(x=>x.ring)});
-     L.say(land?(endC.elo.length===2&&JSON.stringify(endC.elo)===JSON.stringify(backC.elo)):(endC.elo.length===0&&backC.elo.length===0),
-       G+'F8 the wide ELO PILL '+(land?'is mounted at the terminal ply and STAYS mounted, at the same rects, two plies back':'is absent in portrait at both plies')+' (#547 item (62))',{end:endC.elo,back:backC.elo});
+     /* RE-KEYED [#557 B6, PL9, his Desk 233 B]: sideways the pill went with the right-hand result card; the strength is the line in the coach
+        line's place (F11a), so the pill is absent at both plies sideways as upright. Was (land): mounted at the terminal ply and two plies back. */
+     L.say(endC.elo.length===0&&backC.elo.length===0,
+       G+'F8 the wide ELO PILL is absent at both plies'+(land?' (sideways too since his Desk 233 B)':' in portrait')+' (#547 item (62))',{end:endC.elo,back:backC.elo});
      L.say(shape(endC)===shape(backC),G+'F9 and the whole vs-Computer play chrome is unchanged across the step back - bars, pills, clocks, Home, at the same rects',{end:shape(endC),back:shape(backC)});
    }
    /* F11 [batch 17 B4, QA15; jobs/sweep-for-regexes-checked-in-one-direction-only-2026-10-02, its gate 63 remainder, unblocked by Kunal's
@@ -368,7 +377,7 @@ L.run(async()=>{
        NOT63=['','Italian Game','Two Knights Defense','King\'s Pawn Game','Sicilian Defense: Najdorf Variation','Queen\'s Gambit Declined'];
      const miss63=MUST63.filter(t=>!(STRENGTH63.test(t)||RESULT63.test(t))), over63=NOT63.filter(t=>STRENGTH63.test(t)||RESULT63.test(t));
      L.say(miss63.length===0&&over63.length===0,G+'F11c the two patterns F11 negates match every strength and result wording ('+MUST63.length+') and no opening name ('+NOT63.length+')',{miss63,over63});
-     L.say(!!endSlot&&(land?RESULT63.test(endSlot):STRENGTH63.test(endSlot)),G+'F11a PRESENCE at the terminal ply the status slot states '+(land?'the result':'the strength note')+' ("'+endSlot+'") - the reading F11 is taken against',{endSlot});
+     L.say(!!endSlot&&STRENGTH63.test(endSlot),G+'F11a PRESENCE at the terminal ply the status slot states the strength note ("'+endSlot+'") - the reading F11 is taken against (sideways too since his Desk 233 B: the result is only the card on the board)',{endSlot});
      L.say(backSlot!==null&&!STRENGTH63.test(backSlot)&&!RESULT63.test(backSlot),G+'F11 TC-PL-052 vs the Computer: two plies back the status slot states neither the result nor the strength note ("'+backSlot+'") - final-only, B8B',{backSlot});
    }
    L.say(b.errs.length===0,G+'F10 zero app errors through the vs-Computer mate and the step back',b.errs.slice(0,3));

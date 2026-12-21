@@ -1027,7 +1027,7 @@ if(blk('F'))for(const geo of ['se','kunal730']){
     // The first version matched aria-label/title =~ /back|home/ and hit another sheet's "Back", so the tap never
     // reached Home - caught by this precondition going red rather than by the assertion below passing wrongly.
     const back=await b.page.evaluate(()=>{const sheet=document.querySelector('[data-ct="setup-sheet"]');
-      const bs=[...(sheet||document).querySelectorAll('button')].filter(x=>/^‹\s*Home$/.test((x.innerText||'').trim()));
+      const bs=[...(sheet||document).querySelectorAll('button')].filter(x=>/^‹\s*Home$/.test((x.innerText||'').trim())||(x.getAttribute('data-ct')==='setup-home'&&x.getAttribute('aria-label')==='Home'));   /* batch 18 LY24: the house corner, named Home */
       if(bs.length!==1)return {n:bs.length};bs[0].click();return {n:1};});
     const reHome=await b.page.evaluate((rs)=>{const ov=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='500');
       if(!ov)return {home:false,card:false};

@@ -38,12 +38,13 @@
 // pairs speed-check-regressions-2026-11-12--list-steps (base 35b02b5c) CHECKED, real 3/3 and 3/3, the break caught at both.
 // CONTROL-RECORD: 998df569 2026-11-25 total=34 red=3 scope=trial:10a45e6e4ec4 how=#553 B3 SPD-06 THE SUBJECT REMOVED: the tree before (998df569's chess.jsx, src 0346eae8ae41) - TC-R437 'first frame at most 50 rows' red at 375x761, 320x568 and 844x390 (200 rows in the first frame); every other line green
 // CONTROL-RECORD: 6bc9f079 2026-12-08 total=23 red=2 scope=env:CT_G192_GEOS=kunal761,se how=on trial bundle f77308d3ddb9, #555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/speed-check-regressions-2026-11-12--list-steps.json, run at base 3bd69f73; the real tree bundle ea66947675dd passed every checked line): break the-games-list-draws-200-rows-at-once, the list draws its whole page of 200 rows in the first frame again - red: TC-R437
+// CONTROL-RECORD: bc0b75eb 2026-12-21 total=34 red=3 scope=trial:71846b57827b how=#557 batch 18 B2, the RV43 re-key of TC-R317's Back to games (the sideways summary's top-row back, rev-summary-back): pairs break the-list-forgets-its-place (192-the-list-forgets-its-place.diff) at base bc0b75eb - TC-R317 red at 375x761, 320x568 and 844x390 (p1 0 for p0 2000), so the re-keyed tap still reaches the list and reads its place sideways; the real tree (bundle e783880b7d82) 8/8 at all three. The old key on RV43's merge 19610bb7 (trial 23e80a98eef9) and on dc36084b (f9e11cf2ea78) read 10/2 at 844x390 (R317 null, R315 its cascade); the tree before RV43 (1d2ce031, aa4b36ae0196) 12/0 with both keys
 const L=require('../lib');
 const PGN='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2025.10.01"]\n[White "Kunal2023"]\n[Black "Opp"]\n[Result "1-0"]\n[TimeControl "180"]\n\n1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0';
 const games=[],stats={};const t0=1760000000000;
 for(let i=0;i<465;i++){const date=t0+i*3600000;games.push({src:'cc',acct:'kunal2023',pgn:PGN,white:'Kunal2023',black:'Opp',wr:'win',tc:'blitz',date});
   stats['cc:'+date+':Kunal2023:Opp']={src:'review',bril:0,great:1,inacc:2,mist:1,blun:0,acc:80};}
-const STORE={ct_ccuser:'',ct_liuser:'',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':games},ct_gamestats:stats,ct_bril_reset_v1:'1',ct_pool:'3'};
+const STORE={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':games},ct_gamestats:stats,ct_bril_reset_v1:'1',ct_pool:'3'};
 const GEOS=(process.env.CT_G192_GEOS||'kunal761,se,844x390').split(',');
 const near=(a,b,t)=>a!=null&&b!=null&&Math.abs(a-b)<=(t==null?1:t);
 
@@ -64,7 +65,7 @@ function read(){
   const nb=[...document.querySelectorAll('input')].find(e=>(e.placeholder==='Player name'||e.getAttribute('aria-label')==='Filter by player name')&&e.getBoundingClientRect().width>0);
   const line=nb?nb.parentElement:null;
   const cnt=[...document.querySelectorAll('span')].find(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^\d+ (loaded|of \d+)$/.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>0);
-  const title=[...document.querySelectorAll('textarea')].find(e=>e.placeholder==='Paste a PGN here'&&e.getBoundingClientRect().width>0);   /* the PGN box, near the top at every size (a sideways phone has no 'Game review' row) */
+  const title=[...document.querySelectorAll('textarea')].find(e=>/^Paste a PGN( here)?$/.test(e.placeholder||'')&&e.getBoundingClientRect().width>0);   /* the PGN box, near the top at every size (a sideways phone has no 'Game review' row) */
   const more=[...document.querySelectorAll('button')].find(e=>e.getAttribute('data-ct')==='glist-more'||/^Show \d+ more|more games/i.test((e.innerText||'').trim()));
   const chip=document.querySelector('[data-ct="gf-bril"]');
   const last=rows[rows.length-1];
@@ -82,7 +83,7 @@ L.run(async()=>{
     // TC-R437 [#553 B3, SPD-06]: every animation frame from the tap until 3 s later, the number of game rows drawn (a rAF loop installed BEFORE
     // the tap; rows found by data-ct="game-row", which the tree before carries too, so the control reads the same way).
     await b.page.evaluate(()=>{window.__g437=[];const t0=performance.now();const f=()=>{window.__g437.push(document.querySelectorAll('[data-ct="game-row"]').length);if(performance.now()-t0<3000)requestAnimationFrame(f);};requestAnimationFrame(f);});
-    try{await b.tile('Review');await b.settle(1500);}catch(e){ok=false;L.note(gn+' open: '+String(e).slice(0,120));}
+    try{await b.tile('Review');await b.settle(1500);await require('../drive/review').openAdd(b);   /* RV41 (#557): with games stored the PGN box and the Import box are folded into Add games; this gate reads the page with it OPEN, the tallest top it can have */}catch(e){ok=false;L.note(gn+' open: '+String(e).slice(0,120));}
     const m=await b.page.evaluate(read);
     {const fr=await b.page.evaluate(()=>window.__g437||[]);const first=fr.find(n=>n>0)||0,last=fr.length?fr[fr.length-1]:0,more=!!(await b.page.$('[data-ct="glist-more"]'));
      L.say(fr.length>10&&last>=200,gn+' TC-R437 DENOMINATOR '+fr.length+' frames read after the tap and the page ends with '+last+' rows drawn (the first page of 465)',{frames:fr.length,last});
@@ -110,7 +111,14 @@ L.run(async()=>{
        if(idx<0)throw new Error('no game on screen');
        await b.page.locator('[data-ct="game-opp"]').nth(idx).click();
        await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(1000);
-       await b.tapText(/^‹ Back to games$/,{wait:1200});await b.settle(900);
+       /* RV43 (#557, batch 18 B2 re-key): sideways the summary's footer is gone and its Back to games is the top row's back arrow
+          (data-ct rev-summary-back, aria-label 'Back to games', there since #550 FMT-B-01); upright the footer's '‹ Back to games' stays.
+          So tap the footer's text button where it is drawn and the top-row back where it is not - the one Back to games each size shows. */
+       const bk=await b.page.evaluate(()=>{const v=(e)=>{const q=e.getBoundingClientRect();return q.width>0&&q.height>0&&q.top>=0&&q.bottom<=innerHeight;};
+         return [...document.querySelectorAll('button')].some(e=>/^‹ Back to games$/.test((e.innerText||'').trim())&&v(e))?'foot':[...document.querySelectorAll('[data-ct="rev-summary-back"]')].some(e=>e.getAttribute('aria-label')==='Back to games'&&v(e))?'top':null;});
+       if(!bk)throw new Error('no Back to games on the summary');
+       if(bk==='foot')await b.tapText(/^‹ Back to games$/,{wait:1200});else await b.page.locator('[data-ct="rev-summary-back"]').first().click();
+       await b.settle(900);
        p1=await b.page.evaluate(()=>Math.round(document.getElementById('root').scrollTop));}catch(e){ok7=false;L.note(gn+' place: '+String(e).slice(0,140));}
      L.say(ok7&&p0>0&&p1!=null&&Math.abs(p1-p0)<=2,gn+' TC-R317 the list keeps its place: scrolled to '+p0+', a game opened and reviewed, Back to games, and it is at '+p1+' ('+Math.round((Date.now()-t0)/1000)+' s)',{p0,p1});
      try{await b.page.evaluate(()=>{document.getElementById('root').scrollTop=0;});await b.settle(500);}catch(e){}}

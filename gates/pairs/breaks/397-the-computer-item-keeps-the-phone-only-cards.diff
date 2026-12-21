@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13825,5 +13825,5 @@
+            with a test sound and the line asking for the ringer on and the volume up (his ringer was off in #556). The iPad is parked in CLAUDE.md except
+            his own look: its items exist so he can press them when he chooses, and no card was written for the iPad. */
+-        const _poPad=['SCR','PZL'],_poDsk=['SCR','BRD','SDU','ROW','PZL'];   // the phone-only cards: the Home Screen strip, the 375-wide readout, the phone's one-height boards and bottom rows
++        const _poPad=['SCR','PZL'],_poDsk=[];   // the phone-only cards: the Home Screen strip, the 375-wide readout, the phone's one-height boards and bottom rows
+         const ITEMS=[
+           {k:'up',t:'iPhone upright',G:GUP,snd:1,start:'RECORD UPRIGHT: keep the phone upright to the end. Put it down.',next:' Next: turn the phone sideways and press Record sideways.'},

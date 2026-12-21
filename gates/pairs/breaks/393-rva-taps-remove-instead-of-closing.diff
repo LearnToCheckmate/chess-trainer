@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13818,5 +13818,5 @@
+     {at:2000,id:'RVA-1',l:'Your account chips: tapping a chip marks it mine or not, and no remove cross sits beside it',fn:()=>{setAddOpen(true);/* RV41 (#557): the account chips and the gear are folded inside the Add games row, so the card opens the row first, as LST-3 does */setTimeout(()=>_scrollTo('[data-ct="acct-chips"]',175),500);}},
+     {at:9000,id:'RVA-2',l:'The gear (Manage accounts) opens the Accounts sheet: each account with a tall Remove, and Done',fn:()=>{const R=document.getElementById('root');if(R)R.scrollTop=0;setTimeout(()=>_dom('[data-ct="acct-gear"]'),500);}},
+-    {at:18000,id:'RVA-3',l:'A tap outside the sheet closes it, and nothing was removed',fn:()=>_dom('[data-ct="acct-sheet-bg"]')},
++    {at:18000,id:'RVA-3',l:'A tap outside the sheet closes it, and nothing was removed',fn:()=>_dom('[data-ct="acct-rm"]')},
+     {at:24000,id:'RVA-4',l:'End of card'},
+    ], h:27000},

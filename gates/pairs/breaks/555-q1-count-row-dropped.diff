@@ -1,15 +1,21 @@
 diff --git a/chess.jsx b/chess.jsx
-index c81078e4..66873c82 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14852,5 +14852,5 @@ function AppMain(){
+@@ -13461,5 +13461,5 @@
+           {learnPhase!=='practice'&&<FootBtn onClick={()=>{setDemoPlaying(false);setDemoPly(p=>Math.min(learnLine.length,p+1));}} label="Forward a move" flex="1 1 0"><StepArrow dir="right"/></FootBtn>}
+         </div>
+-        {inFlow&&_lessonCountRow(44,true)}{_lsd&&_lessonSideCount}
++        {null}{_lsd&&_lessonSideCount}
+       </div>);};
+   /* THE MOVES ON ONE LINE, under the board as Game review's strip: in the demo the whole line, the moves still to come greyed and the move on
+@@ -15621,5 +15621,5 @@
               font and width and pins the count (at #550: 67 of 2262 do not fit at 375x761, 119 at 320x568; the figure this comment used to
               carry, 18 of 734, was #366's library). */
--          (lessonShort?(<>{_lessonTop}{!lessonCountFold&&_lessonCountRow(44)}{_lessonNote}</>):_lessonNote) /* #555 q1 final: the text box sits above the board again on an upright phone, under the two rows */
-+          (lessonShort?(<>{_lessonTop}{_lessonNote}</>):_lessonNote) /* #555 q1 final: the text box sits above the board again on an upright phone, under the two rows */
+-          (lessonShort?(<>{_lessonTop}{!lessonCountFold&&!lessonUp&&_lessonCountRow(44)}{_lessonNote}{lessonUp&&<div data-ct="lesson-moves-above" style={{flexShrink:0,margin:'0 0 2px'}}>{_lessonLine}</div>}</>):_lessonNote) /* #555 q1 final: the text box sits above the board again on an upright phone, under the two rows */
++          (lessonShort?(<>{_lessonTop}{_lessonNote}{lessonUp&&<div data-ct="lesson-moves-above" style={{flexShrink:0,margin:'0 0 2px'}}>{_lessonLine}</div>}</>):_lessonNote) /* #555 q1 final: the text box sits above the board again on an upright phone, under the two rows */
          )}
          {noteOpen&&(<div data-ct="lesson-note-sheet" onClick={()=>setNoteOpen(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:560,background:'#1c2130',borderRadius:'16px 16px 0 0',padding:'14px 16px calc(16px + env(safe-area-inset-bottom,0px))',boxShadow:'0 -8px 40px rgba(0,0,0,.6)',maxHeight:'70vh',overflowY:'auto',fontSize:16,lineHeight:1.45,color:'rgba(255,255,255,.92)',textAlign:'left'}}>
-@@ -17730,5 +17730,5 @@ function AppMain(){
+@@ -18644,5 +18644,5 @@
                    <button data-ct="learn-play-position" disabled={isOver} onClick={()=>{if(isOver)return;guardReset('learn-play-position',()=>{setLessonMore(false);const pos=fromFEN(toFEN(boardGame));setMode('play');setOpponent('computer');setPColor(LIB[openIdx].side);setOpenIdx(null);timeCtrlRef.current=null;setTimeCtrl(null);setPlaySetup(false);fullReset(pos);setMenuOpen(false);});}} style={{...btn('rgba(var(--acr),.2)','1px solid var(--ac)','var(--ac2)'),width:'100%',opacity:isOver?.5:1,cursor:isOver?'not-allowed':'pointer'}}>{isOver?'That position is already over':(resetArm==='learn-play-position'?'Tap again to discard your game':'Play this position vs Computer')}</button>
                    </div>)}
 -          {lessonShort&&lessonCountFold&&_lessonCountRow(44)}{/* #555 B2 (his rule of 9 Dec, the board is always as big as it can be): under 700 tall the Lesson N of M row is the More sheet's first row again, as on main (#554 item 116) */}

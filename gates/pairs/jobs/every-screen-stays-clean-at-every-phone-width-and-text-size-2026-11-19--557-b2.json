@@ -1,0 +1,39 @@
+{
+ "job": "every-screen-stays-clean-at-every-phone-width-and-text-size-2026-11-19",
+ "about": "#557 B2 (batch 18): gate 178's Review reds at 125% text on the small phones, fixed in the app. On a 320 phone at 125% text (a 256 wide page) the game card's date shows only beside an account that leaves it room (it ran 22px past the card beside a 12-character account); the badge's column is never under 56, so DRAW (51.5 at 15px bold) sits inside its border (it touched it at 360 at 125%); in Review's top bar beside Back, More and the menu (LY24) the +N material count gives way so the rating at the end of that line stays whole (it was cut 19px at 320 at 125%); and the PGN box says 'Paste PGN' under 300 wide (every field is held to 16px, so 'Paste a PGN' needed 106 of its 94). Graded on gate 178 restricted to the Review list and Review at the last move. NOT COVERED by a break: the placeholder (controlled by the tree-before run in gate 178's CONTROL-RECORD); gate 177's phones (run by the gate, not this pair).",
+ "gate": "gates/regress/178-clean-at-every-width-and-text-size-small-phones.js",
+ "env": {
+  "CT_G177_STATES": "^(review-list|review-last-move)$"
+ },
+ "checks": [
+  "TC-R248[a-f] "
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "the small phones (320x568, 360x640, 375x667, 375x730 at 50 to 125 percent)",
+   "match": "^TC-R248[a-f] flat "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "game-date-beside-any-account",
+   "patch": "breaks/557-b2-game-date-beside-any-account.diff",
+   "why": "the date at the end of the card's first line comes back beside any account of 16 characters or fewer under 320 wide, so at 320 at 125% 'Dec 20' runs past the card",
+   "mustFailIn": ["the small phones (320x568, 360x640, 375x667, 375x730 at 50 to 125 percent)"]
+  },
+  {
+   "name": "badge-column-a-quarter",
+   "patch": "breaks/557-b2-badge-column-a-quarter.diff",
+   "why": "the badge's column goes back to a quarter of the card, so DRAW runs into its border at 360 at 125%",
+   "mustFailIn": ["the small phones (320x568, 360x640, 375x667, 375x730 at 50 to 125 percent)"]
+  },
+  {
+   "name": "lead-never-gives-way",
+   "patch": "breaks/557-b2-lead-never-gives-way.diff",
+   "why": "the +N material count always shows beside the rating in Review's top bar, so at 320 at 125% the rating 1487 is cut 19px",
+   "mustFailIn": ["the small phones (320x568, 360x640, 375x667, 375x730 at 50 to 125 percent)"]
+  }
+ ],
+ "timeoutSec": 1500
+}

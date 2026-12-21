@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15735,5 +15735,5 @@
+                   // #549 item (31), the folded-in store-eviction job: an account the device had no room to keep is said.
+                   const _dtxt=_drop.length?('There wasn\u2019t room on this device to keep '+_join(_drop.map(_u))+'\u2019s games.'):'';
+-                  return <div data-ct="games-cap" style={_sty}>{[_lim,_capTxt,_gtxt2,_dtxt].filter(Boolean).join(' ')}</div>;})()}
++                  return null&&<div data-ct="games-cap" style={_sty}>{[_lim,_capTxt,_gtxt2,_dtxt].filter(Boolean).join(' ')}</div>;})()}
+             {/* #550 answer a12 (item 95), jobs/review-analyze-game-sits-below-the-fold-with-stored-games-at-six-of-seven-geometries-2026-11-07: Option A,
+                 docs/mockup-q12-paste-2026-11-11 (the orchestrator's pick after Kunal said no preference). The paste box was a 130px textarea with its

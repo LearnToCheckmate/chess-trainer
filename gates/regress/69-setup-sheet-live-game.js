@@ -233,7 +233,7 @@ L.run(async()=>{
     // B6 IS B5's SECOND DOOR, and on the first #470 candidate B5 passed while B6 failed - the guard held the
     // strength only while the sheet was up and handed it over the moment the sheet closed by ‹ Home.
     // Antagonist A's Y4: ct_elo 800 -> 750, persisted, with eloMsg never shown.
-    await P.tapBtn(b,/^‹ Home$/,900);
+    await b.tapCt('setup-home',900);
     await b.settle(2500);
     const eHome=await elo(b);
     L.say(eHome==='800','B6 closing the sheet by its own ‹ Home button does not score it either (ct_elo '+eHome+', expected 800)');
@@ -254,11 +254,11 @@ L.run(async()=>{
     await b.open();
     const live=await liveGameThenSheet(b,1);
     L.say(live.plies===1,'D1p ['+g.k+'] premise: a live 1-ply game with the sheet open (got '+live.plies+')');
-    L.say(await hasBtn(b,/^‹ Home$/)===true,'D1q ['+g.k+'] premise: the sheet carries its own ‹ Home button, which is the door D tests');
+    L.say(await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="setup-home"]');return !!e&&e.getAttribute('aria-label')==='Home'&&e.getBoundingClientRect().width>1;})===true,'D1q ['+g.k+'] premise: the sheet carries its own ‹ Home button, which is the door D tests');
     await P.tapBtn(b,/^Computer$/,900);await P.botBack(b);
     await b.settle(SETTLE_NOMOVE);
     L.say(await P.plies(b)===1,'D2 ['+g.k+'] still 1 ply with the sheet up (the A4 state, re-established inside D)');
-    await P.tapBtn(b,/^‹ Home$/,900);
+    await b.tapCt('setup-home',900);
     await b.settle(SETTLE_NOMOVE);
     L.say(await sheetUp(b)===false,'D3p ['+g.k+'] the sheet\'s ‹ Home button closed the sheet');
     const pHome=await P.plies(b), rHome=await moverow(b);
@@ -295,7 +295,7 @@ L.run(async()=>{
     await P.tapBtn(b,/^Online$/,900); await b.settle(1200);
     const rowGone=await b.page.evaluate(()=>!!document.querySelector('[data-ct="setup-resume"]'));
     L.say(rowGone===false,'E1 selecting Online hides the resume row, which is the app\'s own existing rule (opponent!==online) and is asserted so E2 is known to be a RE-appearance rather than a row that never left');
-    await P.tapBtn(b,/^‹ Home$/,900); await b.settle(600);
+    await b.tapCt('setup-home',900); await b.settle(600);
     await b.tile('Play'); await b.settle(700);
     await P.tapBtn(b,/^Pass & Play$/,700);
     const rowBack=await b.page.evaluate(()=>!!document.querySelector('[data-ct="setup-resume"]'));

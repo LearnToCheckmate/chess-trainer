@@ -71,7 +71,7 @@ L.run(async()=>{
     await b.close();
   }
   // (c) an account already on the list before this build is never asked
-  {const b=await L.launch({geo:'kunal761',name:'ask-old',store:{ct_accts:['cc:oldacct'],ct_acctgames:{'cc:oldacct':[]}}});await stub(b);await b.open();
+  {const b=await L.launch({geo:'kunal761',name:'ask-old',store:{ct_acctask_swept:'1',ct_accts:['cc:oldacct'],ct_acctgames:{'cc:oldacct':[]}}});await stub(b);await b.open();
    let ok=true;try{await fetchAcct(b,'oldacct');}catch(e){ok=false;}
    const accts=await store(b,'ct_accts');
    L.say(ok&&Array.isArray(accts)&&accts.indexOf('cc:oldacct')>=0,'kunal761: TC-R188c DENOMINATOR the already-imported account was fetched again ('+JSON.stringify(accts)+')',{accts});

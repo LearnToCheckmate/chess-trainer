@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15709,5 +15709,5 @@
+                     // bound is 'all' (his whole history fetched, and it is exactly that long) or 'months' (the walk's months filled it, nothing was
+                     // dropped) held no more than it shows. The cap sentence is stated only when the account's bound says the games cap cut it.
+-                    const full=rs.length>=_scap&&x.b==='games';
++                    const full=rs.length>=_scap;x.b=full?'games':x.b;
+                     return {...x,id,old,full,n:rs.length};});
+                   const _cut=_b.filter(x=>x.n>0&&(x.b==='games'||x.b==='months'));
