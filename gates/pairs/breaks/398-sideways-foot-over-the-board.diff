@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 7faf6198..4a3e9a20 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -18514,5 +18514,5 @@ function AppMain(){
+            Try again, Analyze, More, Flip - his list, the upright row's own order) and under it Previous, 'Lesson N of M' over the group (a tap opens the list
+            of the group's lessons) and Next. Under 360 of footer Flip and Analyze are rows in the More sheet, as upright under 360 (lessonRow7s). */
+-        const _lsd=lessonSide;const _fl=_lsd?Math.round(_grpPad+boardPx+(_edge?0:3)+12):0;
++        const _lsd=lessonSide;const _fl=0;
+         return(<div data-ct="lesson-footer" data-side={_lsd?'1':undefined} style={{position:'fixed',left:_fl,right:_lsd?_grpPad:0,bottom:0,zIndex:471,display:'flex',flexDirection:'column',gap:3,padding:'6px 8px calc(4px + env(safe-area-inset-bottom,0px))',background:'rgba(13,16,21,.97)',borderTop:'1px solid rgba(255,255,255,.12)',boxSizing:'border-box'}}>
+         {learnPhase==='practice'&&!freeSt.on&&<div data-ct="lesson-progress" style={{position:'absolute',left:8,right:8,top:2,height:4,borderRadius:2,background:'rgba(255,255,255,.12)',overflow:'hidden'}}><div style={{height:'100%',width:(learnLine.length?Math.round(100*Math.min(openStep,learnLine.length)/learnLine.length):0)+'%',background:'var(--ac)',borderRadius:2,transition:'width .25s'}}/></div>}

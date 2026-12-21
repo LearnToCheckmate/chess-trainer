@@ -33,6 +33,7 @@
 //  and zero app errors.
 // NOT COVERED: the real safe-area insets of a phone held sideways (env() is 0 in headless Chromium and ct_safe pads nothing; the foot's bottom
 // padding carries env(safe-area-inset-bottom)), every lesson phase beyond demo move 4 and practice move 1, the gallery card, his look on his phone.
+// CONTROL-RECORD: de626a3f 2026-12-21 total=112 red=60 scope=trial:33c52566ddd6 how=#557 LS12 B6, THE TREE BEFORE (85fb27eb's chess.jsx, this gate as at de626a3f): TC-LS12c (no top row in the column: the corner menu only), d (the bubble from the room's foot with its tail down under it), e (the folded line leaves the cards where they were: 0 of 31), f (the old one-row bar: no icon row) and g (no lesson row) red in demo-m4 and practice-m0 at all six sideways sizes; a, b, h, the upright TC-LS12i and every zero-errors line green; the fixed tree (trial 3b1dd4b4d876) 114/0
 const L=require('../lib');const D=require('../drive/lesson');
 const SIDE=(process.env.CT_G398_GEOS||'w761h375,w667h375,w568h320,w844h390,w812h375,w1280h720').split(',');
 const UPRIGHT=process.env.CT_G398_NO_UP?[]:['kunal761'];
