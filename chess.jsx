@@ -6464,10 +6464,10 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
           {tab==='motifs'?(<>
             <div data-ct="tactics-card" style={_cardS}>{_hd(cur.motif,cur.level)}
               <div ref={ideaRef} data-ct="tactics-idea" onScroll={ideaCheck} style={{maxHeight:'4.35em',flex:'0 1 auto',minHeight:0,overflowY:'auto',fontSize:14.5,lineHeight:1.45,WebkitMaskImage:ideaMore?'linear-gradient(#000 60%,transparent)':undefined,maskImage:ideaMore?'linear-gradient(#000 60%,transparent)':undefined}}>{cur.idea}</div></div>
-            {!doneM&&!(showHint&&!sel&&!wrong)&&<div data-ct="tactics-status" style={{minHeight:40,height:40,overflowY:'auto',textAlign:'center',flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center'}}>
-              {wrong?<span style={{color:'#f0a24e',fontWeight:700,fontSize:14}}>{wrongTxt||'Not the key move. Try again.'}</span>
-               :sel?<span style={{color:'rgba(255,255,255,.6)',fontSize:14}}>Now tap where it goes.</span>
-               :<span style={{color:'rgba(255,255,255,.6)',fontSize:14}}>Tap the piece to move.</span>}</div>}
+            {!doneM&&!(showHint&&!sel&&!wrong)&&<div data-ct="tactics-status" style={{minHeight:40,height:40,overflowY:'auto',textAlign:'center',flexShrink:0,display:'flex',flexDirection:'column'}}>{/* the line is centred by its auto margins, not by align-items: a wrong-try line of three lines then starts at the slot's top and scrolls inside it, where centring would push its first line above the slot (gate 175 TC-R246e) */}
+              {wrong?<span style={{color:'#f0a24e',fontWeight:700,fontSize:14,margin:'auto 0'}}>{wrongTxt||'Not the key move. Try again.'}</span>
+               :sel?<span style={{color:'rgba(255,255,255,.6)',fontSize:14,margin:'auto 0'}}>Now tap where it goes.</span>
+               :<span style={{color:'rgba(255,255,255,.6)',fontSize:14,margin:'auto 0'}}>Tap the piece to move.</span>}</div>}
             {doneM&&<div data-ct="tactics-answer" ref={ansRef} onScroll={ansCheck} style={{flex:'1 1 auto',minHeight:0,overflowY:'auto',WebkitMaskImage:ansMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:ansMore?'linear-gradient(#000 70%,transparent)':undefined,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:11,padding:'8px 12px',fontSize:14,color:'rgba(255,255,255,.88)',lineHeight:1.45}}><div style={{fontWeight:800,marginBottom:3,color:solved?'#6fce97':'var(--ac2)'}}>{sanTx(solved?('\u2713 '+cur.san+', correct!'):('Answer: '+cur.san))}</div>{cur.explain}</div>}
             {showHint&&!doneM&&<div data-ct="tactics-hint" ref={hintRef} onScroll={hintCheck} style={{flex:'1 1 auto',minHeight:0,overflowY:'auto',textAlign:'center',color:'rgba(255,255,255,.75)',fontSize:14,WebkitMaskImage:hintMore?'linear-gradient(#000 65%,transparent)':undefined,maskImage:hintMore?'linear-gradient(#000 65%,transparent)':undefined}}>{'\uD83D\uDCA1 '}{sanTx(cur.hint)}</div>}
           </>):(<>
