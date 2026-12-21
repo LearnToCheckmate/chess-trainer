@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 74c2e89d..4bad908e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11962,7 +11962,7 @@ function AppMain(){
+       const st=getComputedStyle(c);const avail=c.clientWidth-(parseFloat(st.paddingLeft)||0)-(parseFloat(st.paddingRight)||0)-(parseFloat(st.columnGap)||0)*(c.children.length-1)-(c.querySelector('[data-ct="rev-line-rank"]')?c.querySelector('[data-ct="rev-line-rank"]').offsetWidth:0)-1;
+       const w=(e,base)=>{const q=getComputedStyle(e);cv.font=q.fontWeight+' '+base+'px '+q.fontFamily;const t=e.textContent||'';return cv.measureText(t).width+(parseFloat(q.letterSpacing)||0)*t.length;};
+       const nat=w(f,12.5)+w(sc,12);if(nat>avail&&avail>0)need=Math.min(need,avail/nat);}
+-    const v=Math.max(0.6,Math.floor(need*100)/100);if(Math.abs(v-sideCardFs)>=0.01)setSideCardFs(v);}catch(e){}});
++    const v=1;if(Math.abs(v-sideCardFs)>=0.01)setSideCardFs(v);}catch(e){}});
+   const [revBubOff,setRevBubOff]=useState('');const revBubRef=useRef(null),revBubBelowRef=useRef(null);const [revBubFit,setRevBubFit]=useState({room:0,below:false});const [revBubMore,setRevBubMore]=useState(false);const revBubTxtRef=useRef(null);
+   const _bubSel=(inReview&&revStream&&!wide&&!anaMode&&reviewView!=='summary'&&revLineSel&&revLines&&revLines.rows&&revLines.rows[revLineSel.k])?revLineSel:null;
+   const _bubC=_bubSel?revLines.rows[_bubSel.k]:null;const _bubI=_bubSel?_bubSel.i:0;
