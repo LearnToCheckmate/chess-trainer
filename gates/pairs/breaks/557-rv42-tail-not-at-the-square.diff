@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 4531f2ef..5d4afd9d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11837,5 +11837,5 @@ function AppMain(){
+   const [sideBubOff,setSideBubOff]=useState('');const [sideBubOn,setSideBubOn]=useState(false);const sideBubRef=useRef(null),sideBubTxtRef=useRef(null);const [sideBubFit,setSideBubFit]=useState(null);
+   useLayoutEffect(()=>{const el=sideBubRef.current;if(!el){if(sideBubFit)setSideBubFit(null);return;}try{const wrap=el.parentElement,bd=boardRef.current;if(!wrap||!bd)return;
+-    const W=wrap.getBoundingClientRect(),B=bd.getBoundingClientRect();const row=+el.getAttribute('data-row');const tipY=B.top+(row+0.5)*(B.height/8)-W.top;
++    const W=wrap.getBoundingClientRect(),B=bd.getBoundingClientRect();const row=+el.getAttribute('data-row');const tipY=B.top+3.5*(B.height/8)-W.top;
+     const head=wrap.querySelector('[data-ct="rev-head"][data-side="1"]')||wrap.querySelector('[data-ct="pbar-top"]'),foot=wrap.querySelector('[data-ct="rev-foot"]');
+     const lo0=head?(head.getBoundingClientRect().bottom-W.top+4):4,hi0=foot?(foot.getBoundingClientRect().top-W.top-4):(W.height-4);
