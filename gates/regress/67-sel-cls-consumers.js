@@ -752,7 +752,7 @@ L.run(async()=>{
        r=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-summary"]');const t=s.innerText||'';
          let mm=[];try{mm=JSON.parse(localStorage.getItem('ct_mymistakes')||'[]');}catch(e){}
          const you=(t.match(/\b(White|Black)\s+YOU\b/i)||[])[1]||null;
-         return {coach:(t.match(/Coach.s take\s*\n([^\n]+)/)||[])[1]||null,you,saved:mm.length};});}catch(e){r={err:String(e).slice(0,160)};}
+         return {coach:(t.match(/Coach.s take[ \t]*\n?[ \t]*([^\n]+)/)||[])[1]||null,   /* RV44 (#557): the label now heads the take's own line */you,saved:mm.length};});}catch(e){r={err:String(e).slice(0,160)};}
      await b.close();return r;};
    for(const geo of ['kunal761','se']){
      const r=await coach(geo,'Crusher9000','b','Jsmiller1112','Crusher9000',REF);

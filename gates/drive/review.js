@@ -83,7 +83,7 @@ async function toList(b){
   if(await inMoves(b)){if(await vis(b,'[data-ct="rev-more"]')){ /* a sheet may be open: close it first */ }
     if(await vis(b,'[data-ct="rev-sheet"]')){await b.page.mouse.click(8,8);await b.settle(300);}
     await b.tapCt('rev-back');await b.settle(400);}
-  if(await onSummary(b)){await b.tapText(/^‹ Back to games$/);await b.settle(500);}
+  if(await onSummary(b)){if(await vis(b,'[data-ct="rev-summary-foot"]'))await b.tapText(/^‹ Back to games$/);else await b.tapCt('rev-summary-back');   /* RV43 (#557): sideways the summary has no footer; its top row's back arrow goes back to the games */await b.settle(500);}
   if(await onList(b))return;
   await b.home();await b.tile('Review');await b.settle(600);
   if(!(await onList(b)))throw new Error('toList: the Review list did not open');

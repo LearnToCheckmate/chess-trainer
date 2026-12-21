@@ -28,8 +28,8 @@ const ACCT=(u,pgn,white,black,wr)=>({ct_acctask_swept:'1',ct_accts:['cc:'+u],ct_
 const LIST=/key moments|below show|(Step through|See) (it|them) below|blunders? below\./;
 const sumRead=(b)=>b.page.evaluate(()=>{const tx=(e)=>e?(e.innerText||'').replace(/\s+/g,' ').trim():null;
   const bub=[...document.querySelectorAll('[data-ct="rev-summary"] div')].find(d=>d.children.length===2&&(d.firstElementChild.textContent||'').trim()==='\u{1F4AC}');
-  const s=document.querySelector('[data-ct="rev-summary"]');const c=s&&[...s.querySelectorAll('div')].find(d=>(d.innerText||'').trim()==="Coach's take");
-  return {bub:tx(bub&&bub.lastElementChild),coach:tx(c&&c.nextElementSibling),acc:tx(document.querySelector('[data-ct="rev-acc-w"]'))};});
+  const s=document.querySelector('[data-ct="rev-summary"]');const c=s&&[...s.querySelectorAll('div,b,span')].find(d=>(d.textContent||'').trim()==="Coach's take");   /* RV44 (#557): the label is inline at the head of the take's line now; its words are the rest of that line */
+  return {bub:tx(bub&&bub.lastElementChild),coach:c?(c.nextElementSibling?tx(c.nextElementSibling):((c.parentElement&&c.parentElement.textContent)||'').replace(/^\s*Coach.s take/,'').replace(/\s+/g,' ').trim()):null,acc:tx(document.querySelector('[data-ct="rev-acc-w"]'))};});
 const openFromList=async(b)=>{await b.tile('Review');await b.settle(700);await b.page.locator('[data-ct="game-row"]').first().click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(1500);};
 const SAY='Your moves all came from the opening book, so none was graded. Start the review to step through the game.';
 L.run(async()=>{
