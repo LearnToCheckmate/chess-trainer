@@ -1,4 +1,4 @@
-// gates/regress/401-sideways-tactics-as-upright.js - SIDEWAYS TACTICS IS BUILT AS UPRIGHT IS (batch 18 TS3, his 'Yes, as drawn' on picture F).
+// gates/regress/402-sideways-tactics-as-upright.js - SIDEWAYS TACTICS IS BUILT AS UPRIGHT IS (batch 18 TS3, his 'Yes, as drawn' on picture F).
 //
 // jobs/sideways-tactics-gets-the-one-line-header-chips-icons-and-the-motif-row-2026-12-20: "Sideways Tactics stops being the odd one out: the
 // one-line header; Tactics, Strategy and the level become chips in the card, as upright; icons replace the words Hint and Show answer, with
@@ -17,10 +17,10 @@
 //  TC-TS3h Strategy: the same one-line header (title 'Strategy'), the chips in the card, and Previous, 'Idea 1 of N', Next at the motif row's
 //          rectangle.
 // Every line names the size; zero app errors per size.
-// CT_G401_GEOS=w812h375,... narrows the sizes (a scoped run is never the whole gate).
+// CT_G402_GEOS=w812h375,... narrows the sizes (a scoped run is never the whole gate).
 // CONTROL-RECORD: 3fbcc348 2026-12-21 total=67 red=36 scope=trial:ea6370048fa3 how=#557 B6 TS3, THE TREE BEFORE (0f9ba4d7's chess.jsx, the run branch head): TC-TS3c x12 (the switch is its own row above the card and the level is in the old 'Fork · Easy · 1/13' chip, not in the card), d x6 (no icon row: the words Hint and Show answer), e x6 (no motif row), g x6 and h x6 (no row to hold its place; Strategy's '‹ Prev' and 'Next ›') at all six sizes; a, b, f, the count's list and zero-errors green; the TS3 tree (trial 9de9abf48029) 67/0
 const L=require('../lib');const D=require('../drive/lesson');
-const SIDE=(process.env.CT_G401_GEOS||'w812h375,w761h375,w667h375,w568h320,w844h390,w1280h720').split(',');
+const SIDE=(process.env.CT_G402_GEOS||'w812h375,w761h375,w667h375,w568h320,w844h390,w1280h720').split(',');
 // the board as the tree before (0f9ba4d7's chess.jsx, trial ea6370048fa3) measured it on Tactics sideways, [left, top, width]
 const BOARD={w812h375:[0,0,375],w761h375:[0,0,375],w667h375:[0,0,375],w568h320:[0,0,312],w844h390:[0,0,390],w1280h720:[10,0,720]};
 const READ=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();if(r.width<1&&r.height<1)return null;return {l:r1(r.left),t:r1(r.top),r:r1(r.right),b:r1(r.bottom),w:r1(r.width),h:r1(r.height)};};
@@ -44,7 +44,7 @@ const inside=(x,o,s)=>!!x&&!!o&&x.l>=o.l-(s||0.5)&&x.r<=o.r+(s||0.5)&&x.t>=o.t-(
 const sameR=(a,c)=>!!a&&!!c&&Math.abs(a.l-c.l)<=0.5&&Math.abs(a.t-c.t)<=0.5&&Math.abs(a.w-c.w)<=0.5&&Math.abs(a.h-c.h)<=0.5;
 const overlap=(bs)=>{for(let i=0;i<bs.length;i++)for(let j=i+1;j<bs.length;j++){const a=bs[i],c=bs[j];if(a.l<c.r-0.5&&c.l<a.r-0.5&&a.t<c.b-0.5&&c.t<a.b-0.5)return a.a+' / '+c.a;}return null;};
 L.run(async()=>{
-  for(const geo of SIDE){const b=await L.launch({geo,name:'g401-'+geo});let m=null,err=null;
+  for(const geo of SIDE){const b=await L.launch({geo,name:'g402-'+geo});let m=null,err=null;
     try{await b.open();await D.states['tactics'](b);await b.settle(1200);m=await b.page.evaluate(READ);}catch(e){err=String(e).slice(0,200);}
     const P=geo.replace(/^w(\d+)h(\d+)$/,'$1x$2')+' tactics: ';
     const up=!!m&&!!m.board&&!!m.bar&&!!m.idea&&m.board.w>=m.vh*0.8&&m.board.r<=(m.idea&&m.idea.l);
@@ -92,4 +92,4 @@ L.run(async()=>{
       const ok=!!s&&s.title==='Strategy'&&JSON.stringify(s.barBtns.map(x=>x.a))===JSON.stringify(['Back','Menu and settings'])&&!!t&&!!st&&t.inCard&&st.inCard&&c.length===2&&c[0].a==='Previous idea'&&c[1].a==='Next idea'&&c.every(x=>Math.abs(x.h-44)<=0.5&&x.w>=43.5) /* Strategy has no list, so its count is text between the two buttons, as upright */&&/^Idea 1 of \d+/.test(s.cntTxt||'')&&sameR(s.crow,m.crow)&&sameR(s.board,m.board);
       L.say(ok,P+'TC-TS3h Strategy: header ['+(s&&s.barBtns.map(x=>x.a).join(', '))+'] "'+(s&&s.title)+'", the chips in the card ('+(t&&t.inCard)+','+(st&&st.inCard)+'), the row ['+c.map(x=>x.a.replace(/:.*/,'')).join(', ')+'] reads "'+(s&&s.cntTxt)+'" at the motif row\'s rectangle ('+(s&&s.crow&&s.crow.t)+' against '+(m.crow&&m.crow.t)+')',s&&{crow:s.crow,cnt:s.cntTxt,sw:s.sw});}
     L.say(b.errs.length===0,P+'TC-TS3 zero app errors',b.errs.slice(0,3));await b.close();}
-},'G401');
+},'G402');
