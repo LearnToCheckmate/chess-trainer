@@ -33,6 +33,7 @@
 // CONTROL-RECORD: 5eaba686 2026-12-09 total=105 red=4 scope=env:CT_G172_ONLY=puzzle-short,puzzle-short-top,puzzle-solved-short,puzzle-solved-short-top how=#555 B1 (Sonnet), THE TREE BEFORE (a4f2898a's chess.jsx, trial 7e48510b7978): TC-R555top red at 375x761 in both skins on puzzle-short-top and puzzle-solved-short-top (Previous and Next puzzle at top 606, under the board, not in the top row); the head (trial d6fa9f1d28d8) 105/0. The five-and-two split alone was green on the tree before, which is why TC-R555top exists
 // CONTROL-RECORD: 6a0b9ce6 2026-12-09 total=25 red=10 scope=trial:64cd1168f1af how=#555 B2, lesson-count re-keyed (read with the More sheet open under 700 tall), CT_G172_ONLY=lesson-count: the tree before it (7aea262e's chess.jsx, the row under the top row at se, so the sheet holds none) - TC-R237a..e red at 320x568 in both skins, 15/10; the fix (trial 6542cbe49cf1) 25/0
 // CONTROL-RECORD: 0b7517de 2026-12-16 total=101 red=82 scope=trial:4b17823ca136 how=LY20 (batch 17, B2), THE TREE BEFORE: 1d6f8458's chess.jsx (base.js, the run head the job started from; his q6 = Desk 202 A pick A not built) - (run by seat B4) CT_G172_ONLY=puzzle-short,puzzle-solved-short,puzzle-sideways,drill,tactics: TC-R237a PRECONDITION red ('MISSING Flip') at 375x761 and 320x568 in both skins - the DISCRIMINATING line; TC-R237b..e cascade red from it with empty data. puzzle-sideways is kunal761-only by the gate's onlyGeo. Trial (full gate) 523/0
+// CONTROL-RECORD: 836fa436 2026-12-21 total=41 red=10 scope=trial:631954238db9 how=#557 B2 LY25 re-key, CT_G172_ONLY=puzzle-short-top,puzzle-solved-short-top,puzzle-sideways on the pairs break 172-the-sideways-puzzle-keeps-its-words (re-cut at 3295f0f5: sideways Puzzles back to its two rows of words): TC-R237a..e red on puzzle-sideways at 375x761 turned, both skins; the -short-top rows green at se; the LY25 tree (98d6af0ac70b) and the tree before (f1921277468d) 41/0
 // SELECTOR-OPENED: lesson-icon-row control=13410212 B6 batch 17: the row scope: the recorded control on the tree without these hooks (no lesson-icon-row, lesson-top or lesson-count-row) went red on every re-keyed lesson row
 // SELECTOR-OPENED: lesson-top control=13410212 B6 batch 17: the row scope: the same recorded control, every re-keyed lesson row red without the hook
 // SELECTOR-OPENED: lesson-count-row control=13410212 B6 batch 17: the row scope: the same recorded control, every re-keyed lesson row red without the hook
@@ -64,9 +65,12 @@ const ROWS=[
   /* on a short phone (se, under 700 tall; the lead's ruling of 1 Dec) the two puzzle triangles are in the TOP row at 44x44, so the step row
      and the top pair are two rows here, each one size */
   ['puzzle-short',b=>Z.states['train-step1'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Flip'],['Next move']],{step:['Previous move','Next move']},null,null],
-  ['puzzle-short-top',b=>Z.states['train-step1'](b),[['Previous puzzle'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,null],
+  /* RE-KEYED [#557 B2, PZ10 (his Desk 215 pick A) and LY25 (his picture E)]: 700 tall and over Previous and Next puzzle are no longer icon-row
+     triangles but the three boxes under the buttons, Previous and Next WITH their words (gates 399 and 400 hold that row), so the pair is read
+     as an icon row at se only, where it is still the top row's two 44 triangles. Was null (both phones): red at 375x761 since PZ10. */
+  ['puzzle-short-top',b=>Z.states['train-step1'](b),[['Previous puzzle'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,'se'],
   ['puzzle-solved-short',b=>Z.states['train-solved'](b),[['Previous move'],['Hint'],['Show move'],['Reset'],['Flip'],['Next move']],{step:['Previous move','Next move']},null,null],
-  ['puzzle-solved-short-top',b=>Z.states['train-solved'](b),[['Previous puzzle'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,null],
+  ['puzzle-solved-short-top',b=>Z.states['train-solved'](b),[['Previous puzzle'],['Next puzzle']],{nav:['Previous puzzle','Next puzzle']},null,'se'],   /* #557 B2: se only, as puzzle-short-top */
   // RE-KEYED [#555 B3; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b), his q17 with his q13 A]:
   // upright, the drill's Previous and Next card are in the TOP ROW either side of the count (as Puzzles' and Lessons' are), so the drill is two
   // rows here as puzzle-short is, each one size: the helpers under the board, and the two triangles in pz-toprow. Was one row of five.
@@ -103,7 +107,10 @@ const ROWS=[
   ['lesson-count',async b=>{await D.states['demo-m4'](b);if(await b.page.evaluate(()=>innerHeight<700)){await b.page.locator('button[aria-label="More for this lesson"]').click();await b.settle(600);}},[['Previous lesson*'],['Next lesson*']],{nav:['Previous lesson*','Next lesson*']},null,null,'[data-ct="lesson-count-row"]'],
   ['review-row',b=>RV.states['moves-ply10'](b),[['Previous move'],['Next key moment*','No key moments*'],['Analyze this position'],['Next move']],{step:['Previous move','Next move']}],
   ['play-over-sideways',async b=>{await P.states['cpu-resigned'](b);await SIDE(b);},[['Review'],['Rematch'],['New game'],['More']],{},null,'kunal761'],
-  ['puzzle-sideways',async b=>{await Z.states['train-step1'](b);await SIDE(b);},[['Previous move'],['Hint'],['Show move'],['Reset'],['Flip'],['Next move'],['Previous puzzle'],['Next puzzle']],{step:['Previous move','Next move'],nav:['Previous puzzle','Next puzzle']},null,'kunal761'],
+  /* RE-KEYED [#557 B2, LY25 (jobs/sideways-drill-and-puzzles-end-the-same-way-clear-of-the-home-bar-2026-12-20, his picture E)]: sideways
+     Previous and Next puzzle are the three boxes under the six icons, with their words where they fit (gate 400 holds that row), so the icon row
+     read here is the six. Was the six plus the two triangles as one size. */
+  ['puzzle-sideways',async b=>{await Z.states['train-step1'](b);await SIDE(b);},[['Previous move'],['Hint'],['Show move'],['Reset'],['Flip'],['Next move']],{step:['Previous move','Next move']},null,'kunal761'],
   ['menu-share',b=>M.states['menu-discover'](b),[['Share Chess Trainer','Share','Share Chess Trainer'],['Send feedback','Feedback']],{}],
 ];
 const SKINS=[['classic',{}],['medieval',{ct_skin:'2'},true]];
