@@ -418,7 +418,7 @@ const layer=(b)=>b.page.evaluate(()=>{
   // children: the mechanism is a height cap, so the thing to measure is whether the panel fits [#377].
   const pr=panelEl?panelEl.getBoundingClientRect():null;
   const ps=panelEl?getComputedStyle(panelEl):null;
-  return {modalZ:top?zOf(top):null,hasModal:!!top,overlayCount:overlays.length,bars,
+  return {modalZ:top?zOf(top):null,hasModal:!!top,overlayCount:overlays.length,bars,flowFoot:!!document.querySelector('[data-ct="lesson-footer"][data-flow="1"]'),
           modalHoldsTheCTA:!!(top&&cta&&top.contains(cta)),
           panelEls:panelRested,ctaInSet,
           panel:panelEl?{top:r2(pr.top),bottom:r2(pr.bottom),h:r2(pr.height),
@@ -514,9 +514,12 @@ for(const geo of GEOS){
     // card's own first two conjuncts (mode==='learn' && openIdx!==null), and the footer renders on `lessonFocus`,
     // so the footer is present WHENEVER the card is, by construction. These two therefore cannot fail while A1a
     // passes. What actually makes this gate non-vacuous is B3/B3G - whether a card reaches the bar's band at all.
-    L.say(ly.bars.length>=1,'74 A2 ['+geo+'] DIAGNOSTIC: a fixed bottom bar is on screen, so there is something that could cover the card',ly.bars);
-    const foot=ly.bars.filter(x=>x.z===471)[0]||null;
-    L.say(!!foot,'74 A2b ['+geo+'] DIAGNOSTIC: one of them is the lesson footer at zIndex 471',ly.bars);
+    /* batch 18 LS14 RE-KEY (jobs/upright-lesson-buttons-and-the-lesson-row-sit-right-under-the-board-with-the-moves-line-above-2026-12-20, his
+       C2): at 700 tall and up the lesson footer is IN THE COLUMN under the board (data-flow 1), not a bar fixed at the foot, so there is no fixed
+       bar to cover the card there and A2/A2b say so; A3 then reads the footer's z as 0 (no stacking layer) and still asks for the card at 472. */
+    const foot=ly.flowFoot?{z:0,flow:true}:(ly.bars.filter(x=>x.z===471)[0]||null);
+    L.say(ly.flowFoot?ly.bars.filter(x=>x.z===471).length===0:ly.bars.length>=1,'74 A2 ['+geo+'] DIAGNOSTIC: '+(ly.flowFoot?'the lesson footer is in the column under the board and no fixed bar at zIndex 471 is on screen (LS14)':'a fixed bottom bar is on screen, so there is something that could cover the card'),ly.bars);
+    L.say(!!foot,'74 A2b ['+geo+'] DIAGNOSTIC: '+(ly.flowFoot?'the lesson footer is found in the column (data-flow 1)':'one of them is the lesson footer at zIndex 471'),ly.bars);
     // A3 ASSERTS THE MECHANISM IN THE BUNDLE UNDER TEST, not only the symptom [#377: assert the thing itself].
     // AND IT IS PINNED TO THE CARD, NOT TO WHATEVER WON THE Z-INDEX PICK. Antagonist A's finding: `modalZ > foot.z`
     // says nothing about the intro card if some other full-viewport overlay is the top layer, so the day one joins
