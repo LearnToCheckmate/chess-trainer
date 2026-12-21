@@ -217,8 +217,8 @@ L.run(async()=>{
     if(w){const r=w.getBoundingClientRect(),st=getComputedStyle(w);const ch=Math.round(r.height*100)/100,lc=w.style.webkitLineClamp,hh=w.style.height;w.style.webkitLineClamp='none';w.style.height='auto';const sh=Math.round(w.getBoundingClientRect().height*100)/100;w.style.webkitLineClamp=lc;w.style.height=hh;
       fit={ch,sh,clamp:parseInt(st.webkitLineClamp,10)||null,lh:parseFloat(st.lineHeight),l:Math.round(r.left),r:Math.round(r.right),vw:window.innerWidth};}
     return {why:tx(w),move:tx(vis('rev-move-line')),fit};});
-  const coachTxt=(b)=>b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-summary"]');const c=s&&[...s.querySelectorAll('div')].find(d=>(d.innerText||'').trim()==="Coach's take");const e=c&&c.nextElementSibling;if(!e)return null;const r=e.getBoundingClientRect();
-    return {t:(e.innerText||'').replace(/\s+/g,' ').trim(),l:Math.round(r.left),r:Math.round(r.right),sw:e.scrollWidth,cw:e.clientWidth,vw:window.innerWidth};});
+  const coachTxt=(b)=>b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-summary"]');const c=s&&[...s.querySelectorAll('div,b,span')].find(d=>(d.textContent||'').trim()==="Coach's take");const e=c&&(c.nextElementSibling||c.parentElement);if(!e)return null;const r=e.getBoundingClientRect();   /* RV44 (#557): the label heads the take's own two-line box now (its words are that box's text after it; the full words, which the box clamps to two lines behind its more tap); before, the words were the label's next sibling */
+    return {t:(c.nextElementSibling?(e.innerText||''):(e.textContent||'').replace(/^\s*Coach.s take/,'')).replace(/\s+/g,' ').trim(),l:Math.round(r.left),r:Math.round(r.right),sw:e.scrollWidth,cw:e.clientWidth,vw:window.innerWidth};});
   /* RE-KEYED [#554 seat B4, landing fallout; culprit 65bdd101, #554 q19 C, his Desk pick on card 116]: on an upright phone the move's grade
      line (rev-move-line), its explanation (rev-why-txt) and the why pill live in the grade-and-explanation sheet, opened by the why chip at
      the end of the move strip. Every screen line below read them on the band and found null at kunal761 and 320x568 (66/20 on 9ebfdcc7,
@@ -270,10 +270,10 @@ L.run(async()=>{
   const BOOK='[Event "gate 169 book"]\n[White "Bookwhite169"]\n[Black "Bookblack169"]\n[Result "0-1"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 0-1';
   const LIST=/key moments|below show|(Step through|See) (it|them) below|blunders? below\./;
   const sumRead=(b)=>b.page.evaluate(()=>{const tx=(e)=>e?(e.innerText||'').replace(/\s+/g,' ').trim():null;const bub=[...document.querySelectorAll('[data-ct="rev-summary"] div')].find(d=>d.children.length===2&&(d.firstElementChild.textContent||'').trim()==='\u{1F4AC}');   /* found by WHAT IT IS (the speech-bubble glyph and its sentence), never by the rev-bubble hook this build added (CLAUDE.md: a check keyed to a hook its own build adds cannot see the defect) */
-    const s=document.querySelector('[data-ct="rev-summary"]');const c=s&&[...s.querySelectorAll('div')].find(d=>(d.innerText||'').trim()==="Coach's take");
+    const s=document.querySelector('[data-ct="rev-summary"]');const c=s&&[...s.querySelectorAll('div,b,span')].find(d=>(d.textContent||'').trim()==="Coach's take");   /* RV44 (#557): see coachTxt */
     const row=[...document.querySelectorAll('[data-ct="grade-row"]')].find(r=>/^Blunder/.test((r.innerText||'').trim()));const btn=row?row.querySelector('button'):null;
     let box=null;if(bub){const r=bub.getBoundingClientRect();box={l:Math.round(r.left),r:Math.round(r.right),vw:window.innerWidth};}
-    return {bub:tx(bub&&bub.lastElementChild),coach:tx(c&&c.nextElementSibling),blN:btn?+(btn.textContent||'').trim():null,box,acc:tx(document.querySelector('[data-ct="rev-acc-w"]'))};});
+    return {bub:tx(bub&&bub.lastElementChild),coach:c?(c.nextElementSibling?tx(c.nextElementSibling):((c.parentElement&&c.parentElement.textContent)||'').replace(/^\s*Coach.s take/,'').replace(/\s+/g,' ').trim()):null,blN:btn?+(btn.textContent||'').trim():null,box,acc:tx(document.querySelector('[data-ct="rev-acc-w"]'))};});
   const openFromList=async(b)=>{await b.tile('Review');await b.settle(700);await b.page.locator('[data-ct="game-row"]').first().click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(1500);};
   for(const geo of ['kunal761','se']){const G=geo+' ';
     {const b=await L.launch(L.geoOpts({geo,name:'g169-bub-o-'+geo,store:ACCT('dukekarlcountisouard99',RV.PGN_OPERA,'Jsmiller1112','DukeKarlCountIsouard99','loss')}));await b.open();let ok=true;
