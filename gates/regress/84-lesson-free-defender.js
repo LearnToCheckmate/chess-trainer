@@ -71,7 +71,7 @@ const ownCorner84=(E,board)=>{const bx=ownBox84(E,board);return bx.length>0&&[[0
 const sqs=(E,m)=>[E.FILES[m.fc]+(8-m.fr),E.FILES[m.tc]+(8-m.tr)];
 
 // ── page helpers (the same readings gate 48 takes; copied, not imported, because that file is a gate and not a library) ──
-const footer=(b)=>b.page.evaluate(()=>{const f=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='471');
+const footer=(b)=>b.page.evaluate(()=>{const f=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='471')||document.querySelector('[data-ct="lesson-footer"][data-flow="1"]');   /* batch 18 LS14: at 700 tall and up the foot is in the column under the board */
   if(!f)return null;const r=f.getBoundingClientRect();return {top:+r.top.toFixed(1),h:+r.height.toFixed(1),bottom:+r.bottom.toFixed(1)};});
 const note=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="lesson-note"]');if(!e)return null;const r=e.getBoundingClientRect();return {h:+r.height.toFixed(1),top:+r.top.toFixed(1)};});
 const row=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('button')]
@@ -103,7 +103,7 @@ async function pins(b,geo,when,demoW){
   const _BT={kunal761:226.4,'390':226.4,se:144.1}[geo],_NH={kunal761:132.4,'390':132.4,se:94.1}[geo];
   L.say(!!m.board&&near(m.board.top,_BT,1)&&(demoW==null||near(m.board.w,demoW,0.6)),'TC-LS-055 '+geo+' '+when+': the board top is '+_BT+''+(demoW==null?'':' and the board is the demo board\'s '+demoW+' wide (no jump into practice)'),m.board);
   L.say(!!n&&near(n.h,_NH),'TC-LS-055 '+geo+' '+when+': the note box is '+_NH+' tall',n);
-  const _fh=55;   /* RE-PINNED [#555, his q17]: the Lesson N of M row is the top row on every phone, so the foot is the icon row alone at every height (was innerHeight<700?55:102); measured on trial b49424381168 */
+  const _fh=m.vh<700?55:102;   /* RE-PINNED batch 18 LS14 (his C2): at 700 tall and up the foot is 8, the icon row, 6 and the Lesson N of M row, in the column under the board (102); under 700 the bar, 55. */ /* WAS, RE-PINNED [#555, his q17]: the Lesson N of M row is the top row on every phone, so the foot is the icon row alone at every height (was innerHeight<700?55:102); measured on trial b49424381168 */
   L.say(!!f&&near(f.h,_fh),'TC-LS-055 '+geo+' '+when+': the footer is '+_fh+' tall',f);
   // At the mate "Try again" gives way to the finished-lesson button (as in every lesson), so three of the four remain.
   const want=/mate/.test(when)?['Hints','Flip board']:['Hints','Try again','Flip board']; // RE-KEYED batch 17 LY20 (his q6 = Desk 202 A, pick A): back arrows left, the screen's own buttons, Flip, forward arrows right   // #550 re-keyed (formatting audit FMT-A-05, Kunal's pick 12 Nov): one ⋯ per screen - the row's More actions went into the bar's ⋯ sheet

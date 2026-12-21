@@ -237,4 +237,7 @@
 323	321	raise	2026-12-21	557	build__1797783639411	batch 18 RV43 and RV44: gates 391 (sideways summary take 3) and 392 (upright summary coach first), B6	-	780448e72236
 324	323	raise	2026-12-21	557	build__1797783639411	batch 18 LS13: gate 385, the upright lesson note in the Review bubble (B4)	-	430b95cbefd4
 325	324	raise	2026-12-21	557	build__1797783639411	batch 18 BR13: gate 386, one drill card per missed chance (B4)	-	bfec3eb6709b
-326	325	raise	2026-12-21	557	build__1797783639411	batch 18 LS12: gate 398, sideways lessons as drawn in take 3 - nothing over the board, the note in the bubble, the top row and the two rows under the right column	-	5c88295cf8df
+326	325	raise	2026-12-21	557	build__1797783639411	batch 18 RV42: gate 379, sideways Review take 4 (B2)	-	9e8e175b59f3
+327	326	raise	2026-12-21	557	build__1797783639411	batch 18 LS14: gate 387, the lesson rows under the board (B4)	-	aec8cebb4d89
+328	327	raise	2026-12-21	557	build__1797783639411	batch 18 B2 PZ10 merged with LS14: gate 399 (Puzzles row under the buttons) beside gate 387	-	15102c83b834
+329	328	raise	2026-12-21	557	build__1797783639411	batch 18 LS12 merged onto the run branch (B6): gate 398 beside 379, 387 and 399	-	4db38a9b2470

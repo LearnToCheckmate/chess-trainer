@@ -127,7 +127,7 @@ L.run(async()=>{
      /* since Q28 the row is the icon row in the fixed foot: its EDGES are the foot's own box (the buttons sit 8 in from them, as every icon row
         does), so the foot is what the note box and the moves panel line up with; before Q28 the row under the board had no container of its own
         and its buttons' span was its edge */
-     const more=[...document.querySelectorAll('button[aria-label="More for this lesson"]')].find(x=>x.getBoundingClientRect().width>0);let foot=null;for(let a=more&&more.parentElement;a;a=a.parentElement)if(getComputedStyle(a).position==='fixed'){foot=a;break;}
+     const more=[...document.querySelectorAll('button[aria-label="More for this lesson"]')].find(x=>x.getBoundingClientRect().width>0);let foot=null;for(let a=more&&more.parentElement;a;a=a.parentElement)if(getComputedStyle(a).position==='fixed'){foot=a;break;}if(!foot&&more)foot=more.closest('[data-ct="lesson-footer"][data-flow="1"]');   /* batch 18 LS14: at 700 tall and up the foot is in the column under the board (its box, 0 to the screen's width, is the edge), not fixed */
      return {note:note?R(note):null,mv:mv?R(mv):null,row:foot?R(foot):(bs.length?{l:Math.min(...bs.map(x=>x.l)),r:Math.max(...bs.map(x=>x.r))}:null)};});
    L.say(ok&&!!r.note&&!!r.mv&&!!r.row,'TC-R215t lesson demo kunal761 PRECONDITION the note box, the moves panel and the row under the board are found by their words',r);
    L.say(!!r.note&&!!r.mv&&r.note.br==='12px'&&r.mv.br==='12px','TC-R215t lesson demo kunal761 the note box and the moves panel are radius 12 ('+(r.note&&r.note.br)+' / '+(r.mv&&r.mv.br)+')',r);
@@ -262,7 +262,7 @@ L.run(async()=>{
        foot can hold a second row under it (the Lesson N of M row) - so the bar is the row of buttons, inside a position:fixed ancestor in the
        bottom 140px, that holds 'More for this lesson'; and Close left the bar for the top row's left (Q28), so it is read there (closeTL). */
     const r=await b.page.evaluate(()=>{const vw=innerWidth;const fx=x=>{for(let a=x.parentElement;a;a=a.parentElement)if(getComputedStyle(a).position==='fixed')return true;return false;};
-      const cand=[...document.querySelectorAll('button[aria-label]')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.top>innerHeight-140&&fx(x);});
+      const cand=[...document.querySelectorAll('button[aria-label]')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&((q.top>innerHeight-140&&fx(x))||!!x.closest('[data-ct="lesson-footer"][data-flow="1"] [data-ct="lesson-icon-row"]'));});   /* batch 18 LS14 (his C2): at 700 tall and up the bar's row is the icon row in the column under the board, not a fixed bar at the foot */
       const more=cand.find(x=>x.getAttribute('aria-label')==='More for this lesson');const mt=more?more.getBoundingClientRect().top:null;
       const f=cand.filter(x=>mt!=null&&Math.abs(x.getBoundingClientRect().top-mt)<4).sort((a,c)=>a.getBoundingClientRect().left-c.getBoundingClientRect().left).map(x=>x.getAttribute('aria-label'));
       const cl=[...document.querySelectorAll('button[aria-label="Close lesson"]')].find(x=>x.getBoundingClientRect().width>0);const cq=cl&&cl.getBoundingClientRect();

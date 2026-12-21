@@ -665,7 +665,7 @@ async function launch(opts={}){
     async tapCt(id,wait){const el=page.locator('[data-ct="'+id+'"]').last();await el.waitFor({state:'visible',timeout:8000});const box=await el.boundingBox();await page.mouse.click(box.x+box.width/2,box.y+box.height/2);await page.waitForTimeout(wait==null?500:wait);return box;},
     async tile(name){return b.tapText(new RegExp('^'+name+'\\n')).catch(()=>b.tapText(name));},
     async tab(name){const bt=page.locator('div[style*="position: fixed"][style*="bottom: 0px"] button',{hasText:new RegExp('^'+name+'$')}).last();await bt.waitFor({state:'visible',timeout:8000});await bt.click();await page.waitForTimeout(500);},
-    async onHome(){return page.evaluate(()=>!![...document.querySelectorAll('div')].find(d=>/(^|\n)Play\n/.test(d.innerText||'')&&d.getBoundingClientRect().height<400&&d.getBoundingClientRect().height>60));},
+    async onHome(){return page.evaluate(()=>!![...document.querySelectorAll('div')].find(d=>/(^|\n)Play\n/.test(d.innerText||'')&&d.getBoundingClientRect().height<400&&d.getBoundingClientRect().height>60&&!d.querySelector('[data-ct="side-top"]')));},   // #557 B2: NOT a box holding a sideways game's own top row - since LY24 that row reads 'Play' (its title), so at 761x375 the game's 375-tall column matched and home() returned without going Home (gate 149 TC-R225 pp-m0 at 761x375)
     async tabBarVisible(){return page.locator('div[style*="position: fixed"][style*="bottom: 0px"] button',{hasText:/^Home$/}).last().isVisible().catch(()=>false);},
     // back to the Home overlay from anywhere: the tab bar where there is one, the house in the Play bar (#371),
     // the back arrow on a review, else a reload (the app always boots on Home)

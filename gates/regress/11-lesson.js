@@ -12,9 +12,15 @@ const D=require('../drive/lesson');
 // lesson footer. See the comment where the sweep calls it.
 async function bandUnder(b,tag){
   const pf=await b.page.evaluate(()=>{const p=document.querySelector('[data-ct="moves-panel"]'),f=document.querySelector('[data-ct="lesson-footer"]');if(!p||!f)return null;
-    const q=p.getBoundingClientRect(),r=f.getBoundingClientRect();return {panelBottom:Math.round(q.bottom*10)/10,panelH:Math.round(q.height*10)/10,footTop:Math.round(r.top*10)/10,fixed:getComputedStyle(f).position==='fixed',band:Math.round((r.top-q.bottom)*10)/10};});
-  L.say(!!pf&&pf.fixed&&pf.panelH>0,tag+': TC-R339 PRECONDITION the MOVES panel and the fixed lesson footer are both laid out',pf);
-  L.say(!!pf&&pf.band>=0&&pf.band<=10.5,tag+': TC-R339 no blank band opens under the lesson column - the MOVES panel runs down to the footer ('+(pf&&pf.band)+'px between them; 9 measured, band 0 to 10.5)',pf);
+    const q=p.getBoundingClientRect(),r=f.getBoundingClientRect();const flow=f.getAttribute('data-flow')==='1';
+    return {panelBottom:Math.round(q.bottom*10)/10,panelH:Math.round(q.height*10)/10,footTop:Math.round(r.top*10)/10,fixed:getComputedStyle(f).position==='fixed',flow,inPanel:p.contains(f),
+      band:Math.round(((flow?innerHeight:r.top)-q.bottom)*10)/10};});
+  /* batch 18 LS14 RE-KEY (jobs/upright-lesson-buttons-and-the-lesson-row-sit-right-under-the-board-with-the-moves-line-above-2026-12-20): at 700 tall
+     and up the icon row and the count row are IN the panel, under the board (data-flow 1), not a bar fixed at the foot. There the same band is
+     read from the panel's bottom to the screen's bottom (the column's own 8 of padding): the panel still runs down the column with no blank band
+     under it. Under 700 tall the footer is the fixed bar and the line reads exactly as before. */
+  L.say(!!pf&&(pf.flow?(pf.inPanel&&!pf.fixed):pf.fixed)&&pf.panelH>0,tag+': TC-R339 PRECONDITION the MOVES panel and the lesson footer are both laid out ('+(pf&&pf.flow?'the rows in the panel under the board':'the footer fixed at the foot')+')',pf);
+  L.say(!!pf&&pf.band>=0&&pf.band<=10.5,tag+': TC-R339 no blank band opens under the lesson column - the MOVES panel runs down to '+(pf&&pf.flow?'the screen\'s foot':'the footer')+' ('+(pf&&pf.band)+'px between them; 9 measured, band 0 to 10.5)',pf);
 }
 L.run(async()=>{
   if(!process.env.CT_LS058_ONLY&&!process.env.CT_LS061_ONLY&&!process.env.CT_LS064_ONLY){
@@ -583,7 +589,7 @@ L.run(async()=>{
       const r=await b.page.evaluate(()=>{
         const names=[];const C=window.CTLESSONS||{};for(const k of Object.keys(C))for(const o of (C[k]||[]))if(o&&o.name)names.push(o.name);
         const ln=document.querySelector('[data-ct="lesson-name"]');
-        const f=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='471');
+        const f=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='471')||document.querySelector('[data-ct="lesson-footer"][data-flow="1"]');   /* batch 18 LS14: at 700 tall and up the footer is in the column under the board (data-flow 1), not fixed */
         const footTexts=f?[...f.querySelectorAll('*')].filter(e=>!e.closest('[data-ct="lesson-count"]')/* #554 item 116: the Lesson N of M count is a count and its group, not the lesson's name */&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(e=>e.textContent.trim()):null;
         let need=null,widest=null,cw=null,sw=null,txt=null,vis=false,fit=null;
         if(ln){const cs=getComputedStyle(ln);const pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);

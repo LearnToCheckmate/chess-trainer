@@ -53,7 +53,7 @@ const READ=()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;
     topNav:!!(top&&top.querySelector('[data-ct="lesson-prev-lesson"],[data-ct="lesson-next-lesson"]')),
     count:r('[data-ct="lesson-count-row"]'),countTxt:cr?cr.innerText.replace(/\s+/g,' ').trim():null,
     prevOff:cr?!!(cr.querySelector('[data-ct="lesson-prev-lesson"]')||{}).disabled:null,nextOn:cr?(cr.querySelector('[data-ct="lesson-next-lesson"]')||{disabled:true}).disabled===false:null,
-    note:r('[data-ct="lesson-note"]'),win:inner?inner.clientHeight:null,lh,line:r('[data-ct="lesson-moves-line"]'),foot:r('[data-ct="lesson-footer"]'),
+    note:r('[data-ct="lesson-note"]'),win:inner?inner.clientHeight:null,lh,line:r('[data-ct="lesson-moves-line"]'),foot:r('[data-ct="lesson-footer"]'),icon:r('[data-ct="lesson-icon-row"]'),flow:!!document.querySelector('[data-ct="lesson-footer"][data-flow="1"]'),
     sideways:Math.max(de.scrollWidth-de.clientWidth,root?root.scrollWidth-root.clientWidth:0)};};
 const f1=(x)=>x==null?'none':Math.round(x*10)/10;
 L.run(async()=>{
@@ -63,22 +63,28 @@ L.run(async()=>{
       const vw=m?m.vw:null,vh=m?m.vh:null;
       L.say(!err&&!!R&&!!R.top&&R.topClose&&R.topName&&!R.topNav&&R.top.top<=4,T+'TC-R555q1a the top row holds Close and the name and no previous or next lesson (top '+f1(R&&R.top&&R.top.top)+', nav in it '+(R&&R.topNav)+')',err);
       const fold=vh!=null&&vh<700;
-      if(!fold)L.say(!!R&&!!R.count&&!!R.top&&Math.abs(R.count.top-R.top.bottom)<=2&&Math.abs(R.count.h-44)<=0.5&&/^Lesson 1 of \d+ Openings$/.test(R.countTxt||'')&&R.prevOff===true&&R.nextOn===true,
-        T+'TC-R555q1b the Lesson row is its own 44 row under the top row (at '+f1(R&&R.count&&R.count.top)+' against '+f1(R&&R.top&&R.top.bottom)+'), reads "'+(R&&R.countTxt)+'", previous off '+(R&&R.prevOff)+', next on '+(R&&R.nextOn));
+      /* batch 18 LS14 RE-KEY (jobs/upright-lesson-buttons-and-the-lesson-row-sit-right-under-the-board-with-the-moves-line-above-2026-12-20, his
+         picture C2): at 700 tall and up the Lesson row is the row 6 under the icon row, under the board (Puzzles' place); the text box (the
+         bubble's room) sits between the top row and the moves line, which is right ABOVE the board; the foot starts at the board's bottom. The
+         'room' between the moves line and the icon row (his 'about 70') is the empty gap C2 removes. Under 700 tall every line is as before. */
+      if(!fold)L.say(!!R&&!!R.count&&!!R.icon&&Math.abs(R.count.top-(R.icon.bottom+6))<=1&&Math.abs(R.count.h-44)<=0.5&&/^Lesson 1 of \d+ Openings$/.test(R.countTxt||'')&&R.prevOff===true&&R.nextOn===true,
+        T+'TC-R555q1b the Lesson row is its own 44 row 6 under the icon row (at '+f1(R&&R.count&&R.count.top)+' against '+f1(R&&R.icon&&R.icon.bottom)+'), reads "'+(R&&R.countTxt)+'", previous off '+(R&&R.prevOff)+', next on '+(R&&R.nextOn));
       else{let S=null,serr=null;if(R&&R.count===null){try{const fc=b.page.locator('[data-ct="lesson-finish-close"]');if(await fc.count()){await fc.first().click({timeout:3000});await b.settle(400);}   /* at practice-complete the finish card is over the foot: closed first, as he would, to reach More */
           await b.page.click('button[aria-label="More for this lesson"]',{timeout:3000});await b.settle(600);S=await b.page.evaluate(READ);}catch(e){serr=String(e.message||e).slice(0,160);}}
         L.say(!!R&&R.count===null&&!!S&&!!S.count&&Math.abs(S.count.h-44)<=0.5&&/^Lesson 1 of \d+ Openings$/.test(S.countTxt||'')&&S.prevOff===true&&S.nextOn===true,
           T+'TC-R555q1b under 700 tall the Lesson row is not in the column (on screen: '+(R&&R.count?'at '+f1(R.count.top):'none')+') and is the More sheet\'s own 44 row ('+f1(S&&S.count&&S.count.h)+'), reads "'+(S&&S.countTxt)+'", previous off '+(S&&S.prevOff)+', next on '+(S&&S.nextOn),serr);}
-      const _above=fold?(R&&R.top):(R&&R.count);
-      L.say(!!R&&!!R.note&&!!_above&&!!bd&&R.note.top>=_above.bottom-0.5&&R.note.top-_above.bottom<=6&&Math.abs(bd.y-R.note.bottom)<=4,
-        T+'TC-R555q1c the text box sits between the '+(fold?'top row (the Lesson row is in the More sheet)':'Lesson row')+' and the board (box '+f1(R&&R.note&&R.note.top)+'..'+f1(R&&R.note&&R.note.bottom)+', above it '+f1(_above&&_above.bottom)+', board top '+f1(bd&&bd.y)+')');
+      const _above=fold?(R&&R.top):(R&&R.top);const _below=fold?(bd&&bd.y):(R&&R.line&&R.line.top);
+      L.say(!!R&&!!R.note&&!!_above&&!!bd&&_below!=null&&R.note.top>=_above.bottom-0.5&&R.note.top-_above.bottom<=(fold?6:6+19.2) /* LS14: the spacer that brings the board to 226 sits above the room, under a line's height */&&Math.abs(_below-R.note.bottom)<=4,
+        T+'TC-R555q1c the text box sits between the '+(fold?'top row (the Lesson row is in the More sheet)':'top row')+' and the '+(fold?'board':'moves line above the board')+' (box '+f1(R&&R.note&&R.note.top)+'..'+f1(R&&R.note&&R.note.bottom)+', above it '+f1(_above&&_above.bottom)+', board top '+f1(bd&&bd.y)+')');
       const lines=R&&R.win&&R.lh?R.win/R.lh:null;const wantL=WANT_L[gn]||null;
       L.say(lines!=null&&lines>=3-0.05&&(!wantL||Math.abs(R.win-wantL*R.lh)<=1),
         T+'TC-R555q1d the text box holds '+(lines==null?'?':lines.toFixed(2))+' lines'+(wantL?' ('+wantL+' wanted'+(gn==='se'?': under 700 tall the Lesson row is in the More sheet, so the box keeps four':'')+')':' (three or more)'));
       const full=!!bd&&vw!=null&&Math.abs(bd.w-vw)<=1;
       L.say(!!bd&&full&&(gn!=='kunal761'||(bd.y>=222&&bd.y<=236)),T+'TC-R555q1e the board '+(bd?f1(bd.w)+' wide at '+f1(bd.y):'none')+' (the screen\'s width'+(gn==='kunal761'?', top 222..236':'')+')');
       const room=R&&R.line&&R.foot?R.foot.top-R.line.bottom:null;
-      L.say(!!R&&!!R.line&&!!bd&&!!R.foot&&Math.abs(R.line.top-(bd.y+bd.h))<=4&&Math.abs(R.foot.bottom-vh)<=1&&room>=-0.5&&(gn!=='kunal761'||room>=50),
+      if(!fold)L.say(!!R&&!!R.line&&!!bd&&!!R.foot&&R.flow&&R.line.bottom<=bd.y+0.5&&bd.y-R.line.bottom<=4&&Math.abs(R.foot.top-(bd.y+bd.h))<=1&&R.foot.bottom<=vh+0.5,
+        T+'TC-R555q1f the moves line right above the board ('+f1(R&&R.line&&R.line.top)+'..'+f1(R&&R.line&&R.line.bottom)+', board top '+f1(bd&&bd.y)+'), the foot in the column from the board\'s bottom ('+f1(R&&R.foot&&R.foot.top)+' against '+f1(bd&&bd.y+bd.h)+') to '+f1(R&&R.foot&&R.foot.bottom)+' of '+vh);
+      else L.say(!!R&&!!R.line&&!!bd&&!!R.foot&&Math.abs(R.line.top-(bd.y+bd.h))<=4&&Math.abs(R.foot.bottom-vh)<=1&&room>=-0.5&&(gn!=='kunal761'||room>=50),
         T+'TC-R555q1f the moves line under the board (at '+f1(R&&R.line&&R.line.top)+', board ends '+f1(bd&&bd.y+bd.h)+'), the icon row at the foot (ends '+f1(R&&R.foot&&R.foot.bottom)+' of '+vh+'), room between '+f1(room));
       L.say(!!m&&m.over.over<=0.5&&!!R&&R.sideways<=0,T+'TC-R555q1g nothing over the screen ('+(m&&m.over.over)+') and nothing scrolls sideways ('+(R&&R.sideways)+')');
       if(R&&bd)seen[st]={board:bd.y,bw:bd.w,note:R.note&&R.note.top,nh:R.note&&R.note.h,count:R.count&&R.count.top};
