@@ -246,3 +246,4 @@
 330	329	raise	2026-12-21	557	build__1797783639411	batch 18 PL9: gate 402, sideways games follow sideways Review take 4 (B4)	-	69548cc71901
 331	330	raise	2026-12-21	557	build__1797783639411	batch 18 RV18: gate 404, a slow position holds only its own worker (B4)	-	e68861dfc1c3
 332	331	raise	2026-12-21	557	build__1797783639411	batch 18 TS3: gate 405, sideways Tactics as picture F (B6)	-	f1ee231f2956
+333	332	raise	2026-12-21	557	build__1797783639411	DR4 (batch 18, B2): gate 403, a small slip in the mistakes drill reads the engine line when it shows a held material win (his Desk 204 B)	-	77bd67e5b90a
