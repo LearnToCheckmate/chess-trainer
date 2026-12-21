@@ -322,6 +322,10 @@ L.run(async()=>{
       await b.page.locator('input[type=file]').nth(1).setInputFiles({name:'board.png',mimeType:'image/png',buffer:png8()});await b.settle(1200);
       await SC.next(b);await SC.answer(b,'turn','White');await SC.answer(b,'side','White');const st=await SC.start(b,'Play');if(st!=='ok')throw new Error('the scan route did not start a game: '+st);await b.settle(1600);}
      live=await cpuChromeOf(b);
+     /* RE-KEYED [#557 B6, PL9, his Desk 233 B]: sideways the result is only the card over the board (it fades after about 3 seconds, as
+        upright) and the column says nothing of it, so in landscape the phone is turned BEFORE the mate and F2 reads the card inside its
+        3 seconds. Was: mate upright, turn, read the right-hand card (land-result), which no longer exists. */
+     if(land){await b.page.setViewportSize({width:gv.w,height:gv.h});await b.settle(1500);}
      await b.move('h5','f7',600);await b.settle(1500);
    }catch(e){L.say(false,G+'F0 harness threw driving the scan route to the vs-Computer mate (NOT an app result)',String(e&&e.message||e).slice(0,160));}
    // F1 PRESENCE BEFORE ABSENCE (#385): in the LIVE game each instrument below reads the thing it must later find absent.
@@ -329,7 +333,6 @@ L.run(async()=>{
    L.say(!!lt&&lt.evalPill.length===1,G+'F1a PRESENCE the live vs-Computer game shows the eval pill in the top bar (the instrument F5 reads)',lt&&lt.evalPill);
    L.say(!!lb&&lb.clocks.length===1&&lb.clocks[0].ticking,G+'F1b PRESENCE the live game with 1 min shows the player\'s clock TICKING (the instrument F6 reads)',lb&&lb.clocks);
    L.say(!!lb&&lb.ring,G+'F1c PRESENCE the live game rings the player\'s bar for his turn (the instrument F7 reads)',lb&&lb.ring);
-   if(land){await b.page.setViewportSize({width:gv.w,height:gv.h});await b.settle(1500);}
    const res=(await resultText(b))||(land?await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="land-result"]')||document.querySelector('[data-ct="play-opening"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;}):null);   /* #550 a23: the sideways finished game states its result in land-result, with Back and Forward at its right end as icons named by aria-label */
    const arrived=!!res&&/Checkmate/i.test(res)&&/win/i.test(res);
    L.say(arrived,G+'F2 ARRIVAL the game vs the Computer ended by HIS checkmate and the screen says so',{result:res});

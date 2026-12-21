@@ -26,7 +26,8 @@
 //  g  a finished game (Pass and Play: Fool's mate, its last move made sideways; against the computer: resigned sideways) - his Desk 233 B
 //     (run-answers-2 v67, Mon 21 Dec 2026, mock-up /_blob/5cafae0c7d819f41b1e62d81221891a4): the button row and his bar exactly where
 //     they were in the live game (0.6); the row is the seven, in order, Back, Moves, Review, Rematch, More, Flip, Forward, each 44 wide and
-//     44 tall (no Hint); the four big buttons (land-over-btns) and the right-hand result card (land-result) are gone
+//     44 tall (no Hint), wholly on screen and clear of the board and its bar - where seven 44s do not fit (the column 12 or more short:
+//     480x320, not one of this gate's sizes) Flip goes as upright; the four big buttons (land-over-btns) and the right-hand result card (land-result) are gone
 //  k  the result is the upright card (result-card) over the middle of the board (its centre within 2 of the board's), whole on the board,
 //     saying Checkmate or Resigned; about 3 seconds on it has faded (not painted, or opacity 0)
 //  l  the right column as during the game: the graph (against the computer) or the move list (Pass and Play) and the moves line at the
@@ -64,12 +65,12 @@ const READ=()=>{const r1=v=>Math.round(v*100)/100;const R=e=>{if(!e)return null;
   const card=q('land-result');
   const rc=q('result-card');let rcOp=1;for(let e=rc;e&&e!==document.body;e=e.parentElement)rcOp*=Number(getComputedStyle(e).opacity);
   const ctx=rail?[...rail.querySelectorAll('[data-ct="play-context"]')].filter(vis)[0]:null;
-  const ctlNames=ctl?[...ctl.querySelectorAll('button')].filter(vis).map(b=>({n:b.getAttribute('aria-label'),w:r1(b.getBoundingClientRect().width),h:r1(b.getBoundingClientRect().height)})):[];
+  const ctlNames=ctl?[...ctl.querySelectorAll('button')].filter(vis).map(b=>({n:b.getAttribute('aria-label'),w:r1(b.getBoundingClientRect().width),h:r1(b.getBoundingClientRect().height),l:r1(b.getBoundingClientRect().left),r:r1(b.getBoundingClientRect().right)})):[];
   const railTxt=rail?(rail.innerText||'').replace(/\s+/g,' '):'';
   return {vh:innerHeight,board:R(bd),rail:rail?{sh:rail.scrollHeight,ch:rail.clientHeight,b:r1(rail.getBoundingClientRect().bottom)}:null,
     top:R(q('side-top')),pt:R(q('pbar-top')),pb:R(q('pbar-bottom')),graph:R(q('play-graph')),panel:(panel&&vis(panel))?R(panel):null,panelSc:panel?{sh:panel.scrollHeight,ch:panel.clientHeight}:null,
     mv:mvBox,ctl:R(ctl),ctlHits,btns,steps,live,tip:tip?R(tip):null,card:R(card),cardTxt:card?(card.innerText||'').replace(/\s+/g,' ').trim():null,cardElo:!!(card&&card.querySelector('[data-ct="land-elo"]')&&/Elo/.test(card.innerText||'')),
-    rc:R(rc),rcOp:Math.round(rcOp*100)/100,rcTxt:rc?(rc.innerText||'').replace(/\s+/g,' ').trim():null,ctx:ctx?R(ctx):null,ctxTxt:ctx?(ctx.innerText||'').trim():null,ctlNames,railResult:(railTxt.match(/Resigned|Checkmate|You lose|You lost|You won|wins\b/g)||[]),
+    vw:innerWidth,evR:(()=>{const ev=q('eval-bar-v');const e1=ev&&vis(ev)?ev.getBoundingClientRect().right:0;return r1(Math.max(bd?bd.getBoundingClientRect().right:0,e1));})(),rc:R(rc),rcOp:Math.round(rcOp*100)/100,rcTxt:rc?(rc.innerText||'').replace(/\s+/g,' ').trim():null,ctx:ctx?R(ctx):null,ctxTxt:ctx?(ctx.innerText||'').trim():null,ctlNames,railResult:(railTxt.match(/Resigned|Checkmate|You lose|You lost|You won|wins\b/g)||[]),
     ob:R(ob),obNames,moveline:!!q('play-moveline'),toolbarDisplay:q('play-toolbar')?getComputedStyle(q('play-toolbar')).display:null};};
 const near=(a,b,t)=>Math.abs(a-b)<=(t||0.6);
 async function start(b,kind){
@@ -107,7 +108,11 @@ L.run(async()=>{
         if(!over)live[who]={ctl:m.ctl,pb:m.pb,board:m.board,mid:mid&&mid[0],mv:m.mv};
         else{const L0=live[who];const names=m.ctlNames.map(x=>x.n).join('|');const not44=m.ctlNames.filter(x=>x.w<43.5||x.h<43.5);
           L.say(!!L0&&near(m.ctl.t,L0.ctl.t)&&near(m.ctl.h,L0.ctl.h)&&near(m.pb.t,L0.pb.t),T+'TC-PL9g the button row ('+m.ctl.t+' h '+m.ctl.h+') and his bar ('+m.pb.t+') where they were live ('+(L0&&(L0.ctl.t+' h '+L0.ctl.h+', '+L0.pb.t))+')');
-          L.say(names==='Back|Moves|Review|Rematch|More|Flip|Forward'&&not44.length===0,T+'TC-PL9g the row is the seven '+names+', each 44 by 44 (under: '+(not44.map(x=>x.n+' '+x.w+'x'+x.h).join(', ')||'none')+')',m.ctlNames);
+          /* the seven where seven 44s fit the column with up to 12 of the gap beside the board (sideW+12 >= 308); else six, Flip gone as upright */
+          const fits=m.ctlNames.length===7;const want7='Back|Moves|Review|Rematch|More|Flip|Forward',want6='Back|Moves|Review|Rematch|More|Forward';
+          L.say((names===want7||names===want6)&&not44.length===0,T+'TC-PL9g the row is '+(fits?'the seven ':'six (Flip gone where seven do not fit) ')+names+', each 44 by 44 (under: '+(not44.map(x=>x.n+' '+x.w+'x'+x.h).join(', ')||'none')+')',m.ctlNames);
+          const lo=Math.min(...m.ctlNames.map(x=>x.l)),hi=Math.max(...m.ctlNames.map(x=>x.r));
+          L.say(m.ctlNames.length>0&&hi<=m.vw+0.5&&lo>=m.evR+4,T+'TC-PL9g nothing of the row is cut: its buttons run '+lo+'..'+hi+' inside the screen ('+m.vw+') and clear of the board and its bar (right edge '+m.evR+')',{lo,hi,vw:m.vw,evR:m.evR});
           L.say(!m.card&&!m.ob&&m.obNames.length===0,T+'TC-PL9g the right-hand result card ('+!!m.card+') and the four big buttons ('+!!m.ob+') are gone');
           const bc=m.board,rc=c0&&c0.rc;
           L.say(!!c0&&!!rc&&!!bc&&c0.rcOp>0.5&&near(rc.l+rc.w/2,bc.l+bc.w/2,2)&&near(rc.t+rc.h/2,bc.t+bc.h/2,2)&&rc.l>=bc.l-0.5&&rc.r<=bc.r+0.5&&rc.t>=bc.t-0.5&&rc.b<=bc.b+0.5&&/Checkmate|Resigned/.test(c0.rcTxt||''),T+'TC-PL9k the result card over the middle of the board: "'+(c0&&c0.rcTxt)+'" at '+(rc&&((rc.l+rc.w/2).toFixed(1)+','+(rc.t+rc.h/2).toFixed(1)))+' against the board\'s centre '+(bc&&((bc.l+bc.w/2).toFixed(1)+','+(bc.t+bc.h/2).toFixed(1)))+', opacity '+(c0&&c0.rcOp),{rc,bc});

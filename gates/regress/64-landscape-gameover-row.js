@@ -112,6 +112,9 @@ const hitMap=(b,want)=>b.page.evaluate((want)=>{
 
 // The rail is the wide side column: a scroller taller than 60px whose overflow-x is hidden and which actually clips.
 const railOf=(b)=>b.page.evaluate(()=>{
+  /* RE-KEYED [#557 B6, PL9, his Desk 233 B]: a finished sideways game keeps its move list, itself a scroller right of the board, so the
+     lowest scroller is no longer the rail; the rail is the side column (.ctside) wherever there is one, the heuristic below otherwise */
+  const cs=document.querySelector('.ctside');if(cs){const r=cs.getBoundingClientRect();if(r.width>=60&&r.height>=60)return {x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height),ch:cs.clientHeight,sh:cs.scrollHeight,clipBottom:Math.round(r.top+cs.clientHeight)};}
   let best=null;
   for(const el of document.querySelectorAll('div')){
     const st=getComputedStyle(el);
@@ -131,7 +134,8 @@ const eloChrome=(b)=>b.page.evaluate(()=>{
   const sliders=[...document.querySelectorAll('input[type=range]')].filter(x=>{const r=x.getBoundingClientRect();return r.width>2&&r.height>2;}).length;
   const eloPills=[...document.querySelectorAll('span')].filter(x=>/\u2248\s*\d+\s*Elo/.test(x.innerText||'')).map(x=>(x.innerText||'').trim());
   const botChips=[...document.querySelectorAll('span')].filter(x=>/vs Computer|^(Pip|Rosa|Milo|Astrid|Viktor)$/.test((x.innerText||'').trim())).map(x=>{const r=x.getBoundingClientRect();return {t:(x.innerText||'').trim(),y:Math.round(r.top)};});
-  return {sliders,eloPills,botChips};
+  const strengthLines=[...document.querySelectorAll('span')].filter(x=>{const r=x.getBoundingClientRect();return r.width>1&&r.height>1&&+getComputedStyle(x).opacity>0&&/Strength now ~?\s*\d+\s*Elo/.test((x.innerText||'').trim())&&![...x.children].some(c=>/Strength now/.test(c.innerText||''));}).map(x=>(x.innerText||'').trim());   // #557 B6 PL9 (Desk 233 B): the strength line in the coach line's place
+  return {sliders,eloPills,botChips,strengthLines};
 });
 
 async function tapTitle(b,label,wait){
@@ -183,9 +187,11 @@ async function assertOver(b,tag,shots){
      exactly where it was during the game"]: Hint is in the finished game's row again, DIMMED. The defect this guarded (#437) was a Hint that
      was ENABLED AND INERT, so the assertion is now that no Hint is enabled - and since Hint is expected back, that it is there and disabled,
      so a build that drops it from the row reads red too. Measured on the trial: labels Moves,Back,Forward,Hint,Flip,More then the four. */
+  /* RE-KEYED [#557 batch 18 B6, PL9, his Desk 233 B (run-answers-2 v67)]: the end-of-game buttons join the one row as upright, so Review and
+     Rematch take Hint's place - no Hint at all (the #437 defect was an enabled, inert Hint; none is the strictest form). Was: Hint there, dimmed. */
   const hints=row.items.filter(i=>i.label==='Hint');
-  L.say(hints.length===1&&hints.every(i=>i.dis),
-    tag+' and its Hint is in the row and DIMMED - no control that is enabled and does nothing at game over ('+hints.map(i=>i.dis?'dimmed':'ENABLED').join(',')+')',{labels:row.labels.join(','),hints});
+  L.say(hints.length===0&&has('Review')&&has('Rematch'),
+    tag+' and no Hint is in the finished game\'s row (Review and Rematch in its place, his Desk 233 B) - no control that is enabled and does nothing at game over ('+row.labels.join(',')+')',{labels:row.labels.join(','),hints});
   const bad=hm.filter(h=>h.ok<h.total||!h.centre);
   L.say(hm.length>0&&bad.length===0,
     tag+' EVERY control in the row is hit-testable down its WHOLE height (4px steps) and at its own centre',
@@ -322,8 +328,10 @@ L.run(async()=>{
      // first draft happened to produce: the slider is gone AND the strength is still stated exactly once.
      L.say(ec.sliders===0,
        G+'C4b THE MECHANISM: at game over the wide-only Elo SLIDER is not mounted - part of the 23px that was pushing the row past the rail clip',ec);
-     L.say(ec.eloPills.length===1,
-       G+'C4d AND THE STRENGTH IS STILL STATED EXACTLY ONCE - not zero. Removing the pill too made 16-cpu-result-line E3 red (#435 reduced this from two to one, and zero is not an improvement on two)',ec);
+     /* RE-KEYED [#557 B6, PL9, his Desk 233 B]: sideways the strength is the line in the coach line's place (Desk 209 A); the pill went with
+        the right-hand card. Exactly one of either. */
+     L.say(ec.eloPills.length+ec.strengthLines.length===1,
+       G+'C4d AND THE STRENGTH IS STILL STATED EXACTLY ONCE (the pill or, since his Desk 233 B, the strength line: '+JSON.stringify(ec.eloPills.concat(ec.strengthLines))+') - not zero. Removing the pill too made 16-cpu-result-line E3 red (#435 reduced this from two to one, and zero is not an improvement on two)',ec);
      // ===1 and not <=1. Antagonist A: <=1 is satisfied by ZERO, so it cannot tell "the duplicate is gone" from
      // "both are gone" - which is exactly the distinction #435 acted on, and exactly the hole that made deleting
      // the Elo pill look fine until 16-cpu-result-line E3 went red. Strengthened before the push.
