@@ -33,6 +33,11 @@
 //  l  zero app errors
 // NOT COVERED: real touch, iOS Safari, the painted bubble's shadow, Drill analysis sideways (it shares the rows; its Back goes to the card),
 // tablets and laptops (not landRev), his look on his phone.
+// CONTROLS: gates/pairs/jobs/sideways-review-take-4-the-bubble-its-own-top-row-equal-bars-the-best-three-and-the-buttons-at-the-foot-2026-12-20.json (run-pairs CHECKED at 62a92469, real trial d096a4c3d0b9 51/0).
+// CONTROL-RECORD: a9291180 2026-12-21 total=52 red=42 scope=trial:4f83af987f8b how=#557 RV42 B2, THE TREE BEFORE (78f58995's chess.jsx): TC-RV42a-i red at all four sideways geometries (Back and More in the top bar, no title row, bottom bar 50, the step row under the top bar, no best three, no bubble), TC-RV42j red at 761x375 and 667x375 (graph 46); TC-RV42k and l green (upright unchanged); this tree 52/0 (trial 94c93ca3b8af)
+// CONTROL-RECORD: 62a92469 2026-12-21 total=51 red=16 scope=trial:7e56b05c1db4 how=#557 RV42 B2 pairs break 557-rv42-tail-not-at-the-square (the tail at the board's middle row): TC-RV42f, both g and i red at all four sideways geometries
+// CONTROL-RECORD: 62a92469 2026-12-21 total=51 red=8 scope=trial:fb4628d079cd how=#557 RV42 B2 pairs break 557-rv42-buttons-not-at-the-foot (the step row back under the top bar): TC-RV42c and d red at all four sideways geometries
+// CONTROL-RECORD: 62a92469 2026-12-21 total=51 red=8 scope=trial:a67513304eb1 how=#557 RV42 B2 pairs break 557-rv42-best-three-not-asked-sideways (RV40 undone): TC-RV42e and i red at all four sideways geometries
 const L=require('../lib');const R=require('../drive/review');R.shareAnalysis&&R.shareAnalysis();
 const GEOS=(process.env.CT_G379_GEOS||'w761h375,w667h375,w568h320,w730h375i,kunal761').split(',');
 const BOARD0={w761h375:{x:3,y:0,w:374.95},w667h375:{x:3,y:0,w:374.95},w730h375i:{x:3,y:0,w:374.95},w568h320:{x:3,y:0,w:276},kunal761:{x:-0.02,y:225.5,w:375.03}};
