@@ -24,7 +24,7 @@
 //            White's light fill is the one drawn from the bottom, flipped as well as not (kunal761; sideways draws no graph under its cards);
 //  TC-RV47-f the bar's COLOURS follow the board: its light fill is anchored at the bottom (left when the bar is horizontal) with White at the
 //            bottom, and at the top (right) once flipped, and the light fill is the larger share at the White-edge position either way; zero errors.
-// CONTROL-RECORD: PENDING
+// CONTROL-RECORD: b5e38902 2026-12-22 total=16 red=7 scope=trial:0f8073709d91 how=THE TREE BEFORE (the old flip restored: povTxt, _revPov and EvalGraph pov back, chess.jsx with 002a27b8's change reversed): flipped, the cards read -3.0 -1.3 -0.4, the bar and bubble -3.0, the short game's mate reads M1 and the graph mark moved 16.97 -> 34.53 with the dark fill at the bottom: TC-RV47-b, -c, -d, -e red at kunal761 and -b, -c, -d at sideways. The fix (trial 850144f560e0) 16/0
 const L=require('../lib');const R=require('../drive/review');
 const FOOL=`[Event "Live Chess"]
 [Site "Chess.com"]
@@ -52,7 +52,8 @@ async function flipBoard(b){if(await b.page.locator('[data-ct="rev-flip"]').firs
 async function snap(b,G){const t0=Date.now();let r=null;
   while(Date.now()-t0<25000){r=await read(b);if(r.sc.length===3&&r.sc.every(s=>NUM(s)!=null)&&r.bar&&(!G||(r.gr&&r.gr.cy!=null)))break;await b.page.waitForTimeout(250);}
   // the card bubble: tap the first card (the bubble opens at the move / in the side slot) and read its score
-  try{const c=b.page.locator('[data-ct="rev-line-card"]').first();await c.waitFor({state:'visible',timeout:8000});await c.scrollIntoViewIfNeeded().catch(()=>{});const bx=await c.boundingBox();await b.page.mouse.click(bx.x+bx.width/2,bx.y+bx.height/2);await b.settle(800);const r2=await read(b);r.bub=r2.bub;
+  try{const c=b.page.locator('[data-ct="rev-line-card"]').first();await c.waitFor({state:'visible',timeout:8000});if(await b.page.locator('[data-ct="rev-side-bubble-close"]').first().isVisible().catch(()=>false)){await b.tapCt('rev-side-bubble-close',400);}   /* sideways, the sentence's bubble can sit over the cards at this ply (measured: elementFromPoint at card 1's centre is rev-side-bubble-txt), so its x is tapped first */
+    await c.scrollIntoViewIfNeeded().catch(()=>{});const bx=await c.boundingBox();await b.page.mouse.click(bx.x+bx.width/2,bx.y+bx.height/2);await b.settle(800);let r2=await read(b);for(let i=0;i<8&&!r2.bub;i++){await b.page.waitForTimeout(400);r2=await read(b);}r.bub=r2.bub;
     if(await b.page.locator('[data-ct="rev-line-close"]').first().isVisible().catch(()=>false)){await b.tapCt('rev-line-close',500);}}catch(e){r.bubErr=String(e).slice(0,80);}
   return r;}
 L.run(async()=>{

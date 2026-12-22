@@ -4,6 +4,10 @@
 // gates/regress/331-review-scores-from-the-bottom-side.js - EVERY SCORE ON THE REVIEW SCREEN COUNTS FROM THE SIDE AT THE BOTTOM OF THE BOARD:
 // THE LINE CARDS, THE EVAL BAR'S NUMBER AND THE GRAPH FLIP TOGETHER WITH THE BOARD. TC-R555pv-a..e.
 //
+// RE-KEYED AT RV47 [batch 18, Desk 243 B, 21 Dec 2026; jobs/scores-always-written-from-whites-side-whichever-way-the-board-faces-2026-12-21]: his
+// answer to question 136 is replaced for the numbers - every score is written from White's side whichever way the board faces. So TC-R555pv-b, -c
+// and -d now assert the OPPOSITE of what they pinned: flipped, each card, the bar's number and the graph (mark and bottom fill) read exactly as
+// before the flip. The file keeps its name and ids (gate-manifest row). The signs of the subject are pinned by gates/regress/414-*.js.
 // WHY [#555 B2; jobs/every-review-score-counts-from-the-side-at-the-bottom-of-the-board-2026-12-04, his answer to question 136 (about 10:58pm
 // Wed 2 Dec 2026): "if I flip the board to black, then I want the black perspective if I flip the board to white, then I want the white
 // perspective", and at about 11:03pm the eval bar's number and the graph with it, so every score on the Review screen agrees]. chess.jsx povTxt
@@ -30,7 +34,7 @@ const read=(b)=>b.page.evaluate(()=>{
     gr={H,cy:cur?+cur.getAttribute('cy'):null,top:rect?rect.getAttribute('data-ct'):null,bottomFill:path?path.getAttribute('data-ct'):null};}
   return {sc,bar:bar?(bar.innerText||'').trim():null,gr};});
 const NUM=(t)=>{if(t==null)return null;const m=String(t).match(/^([+-]?)(\d+(?:\.\d+)?)$/);if(m)return (m[1]==='-'?-1:1)*parseFloat(m[2]);const k=String(t).match(/^(-?)M(\d+)$/);if(k)return (k[1]?-1:1)*(100+ +k[2]);return null;};
-const NEG=(a,b)=>{const x=NUM(a),y=NUM(b);return x!=null&&y!=null&&x!==0&&x===-y;};
+const SAME=(a,b)=>{const x=NUM(a),y=NUM(b);return x!=null&&y!=null&&x!==0&&x===y;};   // RV47: was NEG, the question 136 rule
 async function flipBoard(b){/* #556 landing (LY20): Review's row carries a wordless Flip (rev-flip) at 375 and wider, and tapText picks the smallest match, so the sheet route tapped the row button under the open sheet; flip by the row where it is, by the ... sheet at 320 */await (async()=>{if(await b.page.locator('[data-ct="rev-flip"]').first().isVisible().catch(()=>false)){await b.tapCt('rev-flip',400);}else{await b.tapCt('rev-more',400);await b.tapText(/^Flip board$/);}})();await b.settle(700);
   if(await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-more-sheet"],[data-ct="sheet-x"]')))await b.page.keyboard.press('Escape').catch(()=>{});await b.settle(300);}
 async function ready(b,G){const t0=Date.now();let r=null;while(Date.now()-t0<20000){r=await read(b);if(r.sc.length===3&&r.sc.every(s=>NUM(s)!=null)&&r.bar&&(!G||(r.gr&&r.gr.cy!=null)))return r;await b.page.waitForTimeout(250);}return r;}
@@ -42,10 +46,10 @@ L.run(async()=>{
       await flipBoard(b);k=await ready(b,G);await flipBoard(b);w2=await ready(b,G);}catch(e){L.note(T+String(e).slice(0,160));}
     const mid=(r)=>r&&r.gr?r.gr.H/2:null;
     L.say(!!w&&w.sc.length===3&&w.sc.every(s=>NUM(s))&&NUM(w.bar)&&(!G||(!!w.gr&&w.gr.cy!=null&&Math.abs(w.gr.cy-mid(w))>=1)),T+'TC-R555pv-a DENOMINATOR White at the bottom: cards '+(w?w.sc.join(' '):'-')+', bar '+(w&&w.bar)+', graph mark '+(w&&w.gr?(w.gr.cy+' of '+w.gr.H):'-'),w);
-    L.say(!!w&&!!k&&k.sc.length===3&&w.sc.every((s,i)=>NEG(s,k.sc[i])),T+'TC-R555pv-b flipped, each card counts from Black\'s side: '+(w?w.sc.join(' '):'-')+' -> '+(k?k.sc.join(' '):'-'),{w:w&&w.sc,k:k&&k.sc});
-    L.say(!!w&&!!k&&NEG(w.bar,k.bar),T+'TC-R555pv-c flipped, the eval bar\'s number counts from Black\'s side: '+(w&&w.bar)+' -> '+(k&&k.bar),{w:w&&w.bar,k:k&&k.bar});
-    const gOk=!!w&&!!k&&!!w.gr&&!!k.gr&&w.gr.cy!=null&&k.gr.cy!=null&&Math.abs((w.gr.cy-mid(w))+(k.gr.cy-mid(k)))<=1&&w.gr.bottomFill==='eval-graph-white'&&k.gr.bottomFill==='eval-graph-black';
-    if(G)L.say(gOk,T+'TC-R555pv-d flipped, the graph reads from Black\'s side: the mark '+(w&&w.gr?w.gr.cy:'-')+' -> '+(k&&k.gr?k.gr.cy:'-')+' about the middle '+mid(w)+', the bottom fill '+(w&&w.gr?w.gr.bottomFill:'-')+' -> '+(k&&k.gr?k.gr.bottomFill:'-'),{w:w&&w.gr,k:k&&k.gr});
+    L.say(!!w&&!!k&&k.sc.length===3&&w.sc.every((s,i)=>SAME(s,k.sc[i])),T+'TC-R555pv-b flipped, each card reads the same (White\'s side): '+(w?w.sc.join(' '):'-')+' -> '+(k?k.sc.join(' '):'-'),{w:w&&w.sc,k:k&&k.sc});
+    L.say(!!w&&!!k&&SAME(w.bar,k.bar),T+'TC-R555pv-c flipped, the eval bar\'s number reads the same (White\'s side): '+(w&&w.bar)+' -> '+(k&&k.bar),{w:w&&w.bar,k:k&&k.bar});
+    const gOk=!!w&&!!k&&!!w.gr&&!!k.gr&&w.gr.cy!=null&&k.gr.cy!=null&&Math.abs(w.gr.cy-k.gr.cy)<=1&&w.gr.bottomFill==='eval-graph-white'&&k.gr.bottomFill==='eval-graph-white';
+    if(G)L.say(gOk,T+'TC-R555pv-d flipped, the graph is unchanged, from White\'s side: the mark '+(w&&w.gr?w.gr.cy:'-')+' -> '+(k&&k.gr?k.gr.cy:'-')+' about the middle '+mid(w)+', the bottom fill '+(w&&w.gr?w.gr.bottomFill:'-')+' -> '+(k&&k.gr?k.gr.bottomFill:'-'),{w:w&&w.gr,k:k&&k.gr});
     L.say(!!w&&!!w2&&w2.sc.join('|')===w.sc.join('|')&&w2.bar===w.bar&&(!G||(!!w2.gr&&!!w.gr&&Math.abs(w2.gr.cy-w.gr.cy)<=1)),T+'TC-R555pv-e flipped back, every score reads as at first ('+(w2?w2.sc.join(' ')+', bar '+w2.bar:'-')+')',w2);
     L.say(b.errs.length===0,T+'TC-R555pv-e zero app errors',b.errs.slice(0,3));
     await b.close();}
