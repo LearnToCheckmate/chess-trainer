@@ -5950,6 +5950,31 @@ function RowBtn({label,onClick,dis,hot,on,primary,ct,flex,minW,children,hidden,p
   return(<button type="button" onClick={dis?undefined:onClick} disabled={!!dis} aria-disabled={dis?true:undefined} title={label} aria-label={label} aria-pressed={on!=null?!!on:(hot==null?undefined:!!hot)} data-ct={ct||'row-btn'} data-rowbtn="1"
     style={{...footBtnStyle({hot,primary,flex:flex||'1 1 0',minW:(minW==null?44:minW)}),...(on?{background:'rgba(255,255,255,.2)'}:null),opacity:dis?.42:1,cursor:dis?'default':'pointer',color:dis?'rgba(255,255,255,.55)':(primary?'var(--acInk,#0b0d10)':hot?'var(--ac2)':'#fff'),...(hidden?{visibility:'hidden',pointerEvents:'none'}:null),...(pzw?{gap:3,padding:'0 3px',minWidth:0,overflow:'hidden',...(dis?{opacity:1,color:'rgba(255,255,255,.62)'}:null)}:null) /* batch 18 PZ10: Puzzles' Previous and Next carry their word; switched off, the word stays at 4.5 to 1 or more (the box's face is the same) and the dimmer ink says it is off */}}>{children}</button>);
 }
+/* batch 18 LY21 (jobs/the-navigation-row-under-the-buttons-on-lessons-tactics-strategy-and-the-drill-2026-12-19, his Desk 229 A 'the row as drawn
+   at 375x761 on Lessons, Tactics, Strategy and the mistakes drill' and Desk 230 A 'at 320 wide, where Previous does not fit, the arrows show as
+   icons'): PUZZLES' ROW UNDER THE BUTTONS (pz-count-row, PZ10) as one piece for the other three pages - three boxes in the row's face, Previous
+   with its word, the count over its second line, Next with its word; the outer two the same width, the count the widest (1 : 1.7 : 1). A word
+   that does not fit its box goes and its arrow stays, drawn at the icon rows' 26.6 (bare), measured before paint so no cut frame is drawn; it
+   is measured again when the row's width or a word's size changes (a larger text). The row is 44 tall whatever it holds, so the board does not
+   move between pages. ct: the row's hook; prev/next: {ct, label, dis, onClick}; midCt, midLabel, midClick: the count box (a button when it
+   opens a chooser); mid: what the count box shows; midRef: the count box's ref, for a page that measures its own count. */
+function NavRow3({ct,prev,next,mid,midCt,midLabel,midClick,midRef,midAttrs,style}){
+  const ref=useRef(null);const [bare,setBare]=useState(false);const keyRef=useRef('');const [,setTick]=useState(0);
+  useLayoutEffect(()=>{try{const row=ref.current;if(!row)return;const key=String(row.clientWidth);
+    if(key!==keyRef.current){keyRef.current=key;if(bare){setBare(false);return;}}
+    if(bare)return;const cut=[...row.querySelectorAll('[data-navword="1"]')].some(w=>{const b=w.parentElement;return b&&b.scrollWidth>b.clientWidth+0.5;});if(cut)setBare(true);}catch(e){}});
+  useEffect(()=>{if(typeof ResizeObserver==='undefined'||!ref.current)return;let w0=null;const ro=new ResizeObserver(()=>{const row=ref.current;if(!row)return;const w=row.querySelector('[data-navword="1"]');const k=row.clientWidth+'|'+(w?getComputedStyle(w).fontSize:'');if(w0!==null&&k!==w0){keyRef.current='';setTick(t=>t+1);}w0=k;});
+    ro.observe(ref.current);ref.current.querySelectorAll('[data-navword="1"]').forEach(e=>ro.observe(e));return()=>ro.disconnect();},[]);   /* a text size changed after layout (a larger-text setting) re-sizes the words without a render: measure again from the words */
+  const _wd={fontSize:13.5,fontWeight:800,letterSpacing:0,lineHeight:1,whiteSpace:'nowrap'};
+  const _box={background:ROW_BTN_BG,borderRadius:12,minHeight:44,minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:0,lineHeight:1.15,overflow:'hidden',padding:'0 4px',margin:0,border:'none',fontFamily:'inherit',color:'#fff',whiteSpace:'nowrap',boxSizing:'border-box'};
+  const tri=(d,dis)=>(<span style={{display:'flex',opacity:dis?.45:1}}><NavTri dir={d} size={bare?26.6:19}/></span>);
+  return(<div ref={ref} data-ct={ct} data-nav3="1" data-bare={bare?'1':undefined} style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr)',gap:6,width:'100%',height:44,alignItems:'stretch',flexShrink:0,boxSizing:'border-box',...style}}>
+    <RowBtn ct={prev.ct} label={prev.label} dis={prev.dis} onClick={prev.onClick} pzw>{tri('left',prev.dis)}{!bare&&<span data-navword="1" data-ct={prev.ct+'-word'} style={_wd}>Previous</span>}</RowBtn>
+    {midClick?(<button type="button" ref={midRef} data-ct={midCt} {...(midAttrs||{})} onClick={midClick} aria-label={midLabel} style={{..._box,cursor:'pointer'}}>{mid}</button>)
+      :(<div ref={midRef} data-ct={midCt} {...(midAttrs||{})} aria-label={midLabel} style={_box}>{mid}</div>)}
+    <RowBtn ct={next.ct} label={next.label} dis={next.dis} onClick={next.onClick} pzw>{!bare&&<span data-navword="1" data-ct={next.ct+'-word'} style={_wd}>Next</span>}{tri('right',next.dis)}</RowBtn>
+  </div>);
+}
 /* batch 13, jobs/scan-check-the-board-first-then-who-moves-and-which-side-then-play-or-analyze-2026-11-18 (Kunal: questions/Q30 'Accept as
    shown', 11:24pm EST Tue 17 Nov 2026, built from FB-16 'the board the way the photo shows it ... ask it after you set it up', FB-17 a
    Check the board screen first, FB-18 the best three moves under the board, FB-19 Analyze to move both sides).
@@ -6557,7 +6582,8 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
           {tab==='strategy'&&<><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 TS4: Flip in the third slot, as Tactics */}
           {tab==='motifs'&&!doneM&&<RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn>}{/* batch 17 LY20 (his q6 = Desk 202 A): Hint, Show answer, then FLIP; a solved card's row stays empty, as before */}
         </div>
-        {!_tShort&&(<div data-ct="tactics-count-row" style={{display:'flex',alignItems:'stretch',justifyContent:'center',gap:6,height:TOP_SZ,flexShrink:0,marginTop:6}}>{_tNav}</div>)}{/* batch 18 LY24 (his A2): the count row under the buttons - Previous, 'Motif N of M' over the motif (the strategy idea on Strategy), Next - as the lesson row's group word */}
+        {!_tShort&&(tab==='motifs'?(<NavRow3 ct="tactics-count-row" style={{marginTop:6}} prev={{ct:'tactics-prev',label:'Previous motif',onClick:prevM}} next={{ct:'tactics-next',label:'Next motif',onClick:nextM}} midCt="tactics-count" midLabel={'Motif '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose a motif'} midClick={()=>setMPick(true)} mid={_mid}/>)
+          :(<NavRow3 ct="tactics-count-row" style={{marginTop:6}} prev={{ct:'strat-prev',label:'Previous idea',onClick:()=>setSi(i=>(i-1+STRAT.length)%STRAT.length)}} next={{ct:'strat-next',label:'Next idea',onClick:()=>setSi(i=>(i+1)%STRAT.length)}} midCt="strat-count" midLabel={'Idea '+_tn.n+' of '+_tn.m+', '+_tn.name} mid={_mid}/>))}{/* batch 18 LY21 (his Desk 229 A): Puzzles' three boxes - Previous and Next with their words (icons where a word does not fit), the count over the motif or the idea between them (NavRow3) */}{/* batch 18 LY24 (his A2): the count row under the buttons - Previous, 'Motif N of M' over the motif (the strategy idea on Strategy), Next - as the lesson row's group word */}
       </div>
     </div>);
   }
@@ -8514,7 +8540,7 @@ function AppMain(){
       const give=off>0?Math.ceil(off/lh):0;const cap=Math.max(3,6-give);
       const L=Math.max(3,Math.min(cap,3+Math.floor(S/lh)));if(L!==noteL)setNoteL(L);
       /* the spacer is read off the board itself once the box has its lines: whatever is still between the board's top and 226 */
-      let sp=0;if(off>0||vp.h>=700 /* lessonUp (the effect runs above its definition) - batch 18 LS14: with the moves line above the board the six lines leave the board short of 226 at his phone; the spacer makes up the rest */){const bd=boardRef.current;sp=noteSp;if(bd&&L===noteL)sp=Math.max(0,Math.min(noteSp+Math.max(0,Math.floor(pr.bottom-used-1)),Math.round((noteSp+BOARD_AT-bd.getBoundingClientRect().top)*2)/2));}   /* only the panel's own slack: the spacer never costs the board its width (gate 238 at 320x568) */
+      let sp=0;if(off>0||vp.h>=600 /* lessonUp (the effect runs above its definition; batch 18 LY21: from 600 tall, was 700, as lessonCountFold) - batch 18 LS14: with the moves line above the board the six lines leave the board short of 226 at his phone; the spacer makes up the rest */){const bd=boardRef.current;sp=noteSp;if(bd&&L===noteL)sp=Math.max(0,Math.min(noteSp+Math.max(0,Math.floor(pr.bottom-used-1)),Math.round((noteSp+BOARD_AT-bd.getBoundingClientRect().top)*2)/2));}   /* only the panel's own slack: the spacer never costs the board its width (gate 238 at 320x568) */
       if(Math.abs(sp-noteSp)>=0.5)setNoteSp(sp);}catch(e){}
   });
   useEffect(()=>{setLnBubOff(false);setLessonPick(false);},[openIdx]);   /* batch 18 LS13: a folded note opens again in the next lesson */
@@ -12434,7 +12460,7 @@ function AppMain(){
      be maximized"), settling q14 for the board with its option B: UNDER 700 TALL the Lesson N of M row (44) leaves the column for the More sheet's
      first row, as on main (#554 item 116's lessonCountFold), so the board is the screen's width again - 320x568 310.88 -> 320, the installed
      320x568 278.88 -> 320 - and the text box keeps its three lines at the least. 700 and over (his phone) the row stays under the top row. */
-  const lessonCountFold=vp.h<700;
+  const lessonCountFold=vp.h<600;   /* batch 18 LY21 (his Desk 230 A, 'Lessons take C2 under 700 tall', and Desk 244 B, 'on 568-tall phones lessons keep today's layout, the Lesson row in More, with the board full width; the change applies from about 600 tall up'): was vp.h<700. From 600 tall up the lesson is LS14's C2 - the moves line above the board, the icon row and the Lesson row under it - and the board keeps the screen's width (375x667: 375 wide, its top 182.4 -> 214.4, the moves line's 32 above it); under 600 (320x568, 375x568) it is the layout it had */
   /* batch 18 LS14 (jobs/upright-lesson-buttons-and-the-lesson-row-sit-right-under-the-board-with-the-moves-line-above-2026-12-20, his picture
      C2 'Lesson buttons upright, take 2', Sat 19 Dec: "the moves line above the board, so the buttons and the row line up with Puzzles'"): on an
      upright phone at least 700 tall the lesson reads, top to bottom, the top row, the room for the note's bubble, the MOVES LINE, the board at 226,
@@ -13596,6 +13622,14 @@ function AppMain(){
           <div data-ct="lesson-count" style={{flex:row?'1 1 auto':'0 0 auto',minWidth:row?0:undefined,textAlign:'center',lineHeight:1.1,fontFamily:"'Segoe UI',system-ui,sans-serif"}}><div data-ct="lesson-count-txt" style={{fontSize:15,fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>{'Lesson '+(_lessonNav.p+1)+' of '+_lessonNav.n}</div><div style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap'}}>{_gN}</div></div>
           <button type="button" data-ct="lesson-next-lesson" disabled={_nx<0} aria-label={_nx>=0?('Next lesson: '+LIB[_nx].name):'Next lesson (this is the last)'} title={_nx>=0?('Next lesson: '+LIB[_nx].name):'This is the last lesson'} onClick={()=>{if(_nx>=0){setLessonMore(false);selectOpening(_nx);}}} style={{flex:row?'0 0 calc((100% - 30px) / 6)' /* LS14: one of Puzzles' six columns (pz-prev, pz-next) */:'0 1 64px',minWidth:44 /* #555 B2: gives way to 44 before the count is covered (gate 178 TC-R248a, 'Lesson 1 of 92' under Next lesson at 320x568@125) */,height:h,borderRadius:12,background:ROW_BTN_BG,border:'none',display:'inline-flex',alignItems:'center',justifyContent:'center',padding:0,opacity:_nx>=0?1:.35,cursor:_nx>=0?'pointer':'default'}}><NavTri dir="right" size={h>=44?26.6:22}/></button>
         </div>);};
+  /* batch 18 LY21 (jobs/the-navigation-row-under-the-buttons-on-lessons-tactics-strategy-and-the-drill-2026-12-19, his Desk 229 A, the row as
+     drawn at 375x761): upright, the row under the icon row is Puzzles' three boxes (NavRow3) - Previous with its word, 'Lesson N of M' over the
+     group, Next with its word - switched off at the ends; a word that does not fit goes and its arrow stays (his Desk 230 A, at 320). It is the
+     row LS14 put 6 under the icon row (_lessonCountRow(44,true) drew it as two arrow buttons either side of the count, no box). */
+  const _lessonRow3=()=>{if(!_lessonNav||!LIB[openIdx])return null;const _g=groupOf(LIB[openIdx].cat);const _pv=_lessonNav.pv,_nx=_lessonNav.nx;const _gN={openings:'Openings',gambits:'Gambits & Traps',endgames:'Endgames'}[_g]||'Lessons';
+    return(<NavRow3 ct="lesson-count-row" prev={{ct:'lesson-prev-lesson',label:_pv>=0?('Previous lesson: '+LIB[_pv].name):'Previous lesson (this is the first)',dis:_pv<0,onClick:()=>{if(_pv>=0){setLessonMore(false);selectOpening(_pv);}}}}
+      next={{ct:'lesson-next-lesson',label:_nx>=0?('Next lesson: '+LIB[_nx].name):'Next lesson (this is the last)',dis:_nx<0,onClick:()=>{if(_nx>=0){setLessonMore(false);selectOpening(_nx);}}}}
+      midCt="lesson-count" mid={(<><span data-ct="lesson-count-txt" style={{fontSize:15,fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>{'Lesson '+(_lessonNav.p+1)+' of '+_lessonNav.n}</span><span style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap',maxWidth:'100%',overflow:'hidden',textOverflow:'ellipsis'}}>{_gN}</span></>)}/>);};
   /* batch 18 LS12 (his 'Yes, take 3' on picture 5c): SIDEWAYS the foot's second row - Previous, 'Lesson N of M' over the group with a ▾ (a tap opens the
      list of the group's lessons, lesson-pick), Next. The words Previous and Next are drawn when the foot has the room for them (330), else card 70's
      NavTri alone, as upright; every button is 44 tall and at least 44 wide. */
@@ -13637,7 +13671,7 @@ function AppMain(){
           {(learnPhase==='practice'||lessonRow7s)&&<RowBtn ct={learnPhase==='practice'?'lesson-flip':'lesson-row-flip'} onClick={()=>setFlip(f=>!f)} label="Flip board" flex="1 1 0"><RowIcon name="flip"/></RowBtn>}{/* batch 17 LY20 (his q6 = Desk 202 A): Back at the left end, Now I'll try it, Play, Analyze and More (practice: Hints, Try again, Analyze, More), FLIP, then Forward at the right end; under 360 the demo's Flip and Analyze stay in the More sheet (lessonRow7) */}
           {learnPhase!=='practice'&&<FootBtn onClick={()=>{setDemoPlaying(false);setDemoPly(p=>Math.min(learnLine.length,p+1));}} label="Forward a move" flex="1 1 0"><StepArrow dir="right"/></FootBtn>}
         </div>
-        {inFlow&&_lessonCountRow(44,true)}{_lsd&&_lessonSideCount}
+        {inFlow&&_lessonRow3()}{_lsd&&_lessonSideCount}
       </div>);};
   /* THE MOVES ON ONE LINE, under the board as Game review's strip: in the demo the whole line, the moves still to come greyed and the move on
      the board boxed; in practice only the moves played (the line is what he is being asked for, so it is not shown ahead). One row, never
@@ -17913,7 +17947,8 @@ function AppMain(){
           /* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2): upright with the room (not pzShort) the top row is
              the one header - Back, the drill's name in the one title's face, the menu - and Previous card, the count and Next card go to the count row
              under the buttons (drill-count-row). On a short phone they stay here, as Puzzles' (a question for him: the board rule) */
-          if(!pzShort){_drNavEl=_nav;return(<div data-ct="top-title" style={TOP_TITLE}>{drillKindRef.current==='brilliant'?'Brilliant moves':'Mistakes drill'}</div>);}
+          if(!pzShort){_drNavEl=(<NavRow3 ct="drill-count-row" prev={{ct:'drill-prev',label:'Previous card',dis:!_hp,onClick:()=>{_stp();if(_hp)prevMistake();}}} next={{ct:'drill-next',label:'Next card',onClick:()=>{_stp();nextOnline();}}} midCt={_dn>1?'drill-counter':'drill-count'} midRef={drCountRef} midAttrs={{'data-n':_di,'data-m':_dn,'data-kw':_kw,'data-full':_cnt0,'data-pick':_dn>1?'1':'0'}} midLabel={_dn>1?('Card '+_di+' of '+_dn+': choose a card'):('Card '+_di+' of '+_dn)} midClick={_dn>1?(()=>setDrillPick(true)):undefined} mid={_mid}/>);   /* batch 18 LY21 (his Desk 229 A): Puzzles' three boxes - Previous and Next card with their words (icons where a word does not fit), the count over the drill's name or the advantage bar between them (NavRow3) */
+            return(<div data-ct="top-title" style={TOP_TITLE}>{drillKindRef.current==='brilliant'?'Brilliant moves':'Mistakes drill'}</div>);}
           return _nav;})()}
           {drillPick&&_drill&&(<div data-ct="drill-pick" onClick={()=>setDrillPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:440,maxHeight:'70vh',overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'12px 14px calc(16px + env(safe-area-inset-bottom,0px))'}}>
             <div style={{fontSize:15,fontWeight:800,color:'#fff',marginBottom:10}}>Go to card</div>
@@ -18052,7 +18087,7 @@ function AppMain(){
             {wide&&vp.h>=500&&(<RowBtn ct="drill-prev" label="Previous card" dis={!_hp} onClick={()=>{if(_hp)prevMistake();}}><NavTri dir="left"/></RowBtn>)}
             {wide&&vp.h>=500&&(<RowBtn ct="drill-next" label="Next card" onClick={nextOnline}><NavTri dir="right"/></RowBtn>)}
           </div>);})()}
-          {(_drNavEl&&wide&&vp.h<500)?_drNavEl:(_drNavEl&&(wide||!pzShort))&&(<div data-ct="drill-count-row" style={{display:'flex',alignItems:wide?'center':'stretch',justifyContent:'center',gap:6,width:'100%',minHeight:TOP_SZ,...(wide?null:{height:TOP_SZ}),flexShrink:0}}>{_drNavEl}</div>)/* batch 18 LY24 (his A2): upright with the room, the drill's Previous card, 'Card N of M' over the drill's name (or the advantage bar once it shows) and Next card are this row under the buttons, built in the top row's code (_drNavEl), so the top row is Back, the drill's name, the menu */}</>):(<>
+          {(_drNavEl&&wide&&vp.h<500)?_drNavEl:(_drNavEl&&!wide&&!pzShort)?_drNavEl:(_drNavEl&&wide)&&(<div data-ct="drill-count-row" style={{display:'flex',alignItems:wide?'center':'stretch',justifyContent:'center',gap:6,width:'100%',minHeight:TOP_SZ,...(wide?null:{height:TOP_SZ}),flexShrink:0}}>{_drNavEl}</div>)/* batch 18 LY24 (his A2): upright with the room, the drill's Previous card, 'Card N of M' over the drill's name (or the advantage bar once it shows) and Next card are this row under the buttons, built in the top row's code (_drNavEl), so the top row is Back, the drill's name, the menu */}</>):(<>
         <div style={{position:'relative'}}>
         {(<div aria-hidden={(p&&puzSolved)||undefined} aria-disabled={!p||undefined} style={{display:'flex',gap:7,flexWrap:'wrap',justifyContent:'center',visibility:(p&&puzSolved)?'hidden':'visible',pointerEvents:(!p||puzSolved)?'none':'auto',...(!p?{opacity:.42}:null)}}>
           <button onClick={()=>setPuzMsg('💡 '+pzText(p).hint)} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>💡 Hint</button>
