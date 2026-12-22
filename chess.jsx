@@ -1766,7 +1766,7 @@ function missWhy(pos,mv,bestMv){
    included) - on 4k3/8/2n5/8/8/8/8/4KB2 b after Kd8, "allows Bb5, which hits the knight on c6" (gate 124 B5); (2) `base` is the engine's score for the position BEFORE the wrong move, from the
    mover's side (the caller's second search; null when it has none), so a drop of 1.5 pawns or more that crosses a band reads
    "... : you go from winning to level" even when the band after is not below -1.5. Where both hold they are joined. */
-function replyWhy(g2,r,sc,base){
+function replyWhy(g2,r,sc,base,pv){
   try{const s=toSAN(g2,r,applyMove(g2.board,r)),g3=makeMove(g2,r);if(getStatus(g3)==='checkmate')return 'allows mate ('+s+')';
     if(sc&&sc.mate!=null&&sc.mate>0)return 'allows mate in '+sc.mate+' ('+s+')';
     /* #550 helper B, jobs/drill-reply-capture-with-check-described-by-its-side-effect-2026-11-13: a reply that gives check is described by
@@ -1799,8 +1799,29 @@ function replyWhy(g2,r,sc,base){
     if(capW&&_cost)return 'allows '+s+', '+capW+(band?(band.charAt(0)===':'?band:(','+band)):'');
     if(gist&&_cost)return 'allows '+s+', which '+gist+(band?(band.charAt(0)===':'?band:(','+band)):'');
     if(band)return 'allows '+s+band;
+    /* #557 DR4, his Desk 204 pick B (jobs/drill-hints-name-the-positions-point-2026-11-12): a small slip - under the floors above, but at
+       least half a pawn below the drill's baseline - gets a short sentence from the engine's best line WHEN THAT LINE SHOWS SOMETHING CONCRETE:
+       a capture in it that wins material which the rest of the line never wins back ("allows e5, then exd6 wins a pawn"). Where the line shows
+       nothing (a quiet line, a capture traded back, a line that stops on the capture) the plain line stays. pv is the engine's line from the
+       reply on (uci); without it, or without a baseline (Puzzles), nothing changes. */
+    if(Array.isArray(pv)&&sc&&typeof sc.cp==='number'&&sc.mate==null&&typeof base==='number'&&isFinite(base)&&base-(-sc.cp/100)>=0.5){const lw=lineWinWhy(g2,pv);if(lw)return 'allows '+s+', '+lw;}
     return null;
   }catch(e){return null;}
+}
+// #557 DR4: the first capture in the engine's line (from the reply on, within 8 plies) after which the side that played the wrong move is
+// behind in material, and stays behind at every later ply of the line shown - at least one ply must follow it, so a recapture would be seen.
+// The capture must come within the first five plies (the reply, and the opponent's next two moves): a pawn that falls deeper is not shown.
+// Returns "then exd6 wins a pawn" ("winning a pawn" when the reply itself is that capture), or null.
+function lineWinWhy(g2,pv){
+  try{const me=opp(g2.turn);const mat=(b)=>{let d=0;for(const row of b)for(const q of row)if(q&&q.t!=='k')d+=(q.c===me?1:-1)*(SEEVAL[q.t]||0);return d;};
+    let g=g2;const m0=mat(g.board),seq=[];
+    for(const u of pv.slice(0,8)){const m=uciToMove(g,u);if(!m)break;const ct=g.board[m.tr]&&g.board[m.tr][m.tc],cap=!!ct||!!m.ep;const san=toSAN(g,m,applyMove(g.board,m));const by=g.turn;g=makeMove(g,m);seq.push({san,cap,ct:ct?ct.t:(m.ep?'p':null),by,d:mat(g.board)-m0});}
+    for(let k=0;k<Math.min(5,seq.length-1);k++){const x=seq[k];   /* the win must come by the opponent's third move (ply 5), where a player can see it */
+      if(!x.cap||x.by===me||x.d>-1)continue;
+      const rest=seq.slice(k+1);if(!rest.every(y=>y.d<=-1))continue;const lo=-Math.max(x.d,...rest.map(y=>y.d));   /* the gain the whole line holds */
+      const what=lo>=9?'the queen':lo>=5?'a rook':lo>=3?'a piece':lo>=2?(x.ct==='r'?'the exchange':'two pawns'):'a pawn';
+      return k===0?('winning '+what):('then '+x.san+' wins '+what);}
+    return null;}catch(e){return null;}
 }
 // Does the piece standing on (fr,fc) attack (tr,tc) on this board? A single-piece version of
 // isAttacked, so a threat can be credited to the piece that just moved rather than to the side.
@@ -11452,7 +11473,12 @@ function AppMain(){
           /* #550 HEX-T-03: in the drill, a second 300ms search on the card's own position (before the wrong move) gives replyWhy the mover's
              baseline, so a slide from winning to level is named; its score is from the mover's side (the side to move there). */
           let _base=null;if(p.mine){try{await sfBestLine(toFEN(g),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sb=x;});}catch(e){_sb=null;}if(_sb)_base=(_sb.mate!=null)?(_sb.mate>0?99:-99):(typeof _sb.cp==='number'?_sb.cp/100:null);}
-          const t=replyWhy(ng,r,_sc,_base);if(t)setPuzMsg(cur=>cur===_old?('✗ '+played+' '+t+'.'+_tail):cur);}).catch(()=>{});} UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}
+          let t=replyWhy(ng,r,_sc,_base,pv);
+          /* #557 DR4, his Desk 204 pick B: a small slip (half a pawn or more under the baseline) whose quick line showed nothing concrete gets ONE
+             longer look (1.2s) at the engine's line, read by the same rule (replyWhy's lineWinWhy, the quick search's score); still nothing, and the
+             plain line stays. Written only if the line on screen is still the one this move put there. */
+          if(!t&&p.mine&&typeof _base==='number'&&_sc&&typeof _sc.cp==='number'&&_sc.mate==null&&_base-(-_sc.cp/100)>=0.5){let pv3=null;try{pv3=await sfBestLine(toFEN(ng),1200,null);}catch(e){pv3=null;}const r3=pv3&&pv3[0]&&uciToMove(ng,pv3[0]);if(r3)t=replyWhy(ng,r3,_sc,_base,pv3);}
+          if(t)setPuzMsg(cur=>cur===_old?('✗ '+played+' '+t+'.'+_tail):cur);}).catch(()=>{});} UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}
       return;
     }
     if(modeRef.current==='learn'&&learnPhaseRef.current==='practice'&&freeRef.current.on){freeMove(g,mv);return;}   // #549 item (85)
