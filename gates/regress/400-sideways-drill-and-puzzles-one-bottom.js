@@ -39,6 +39,7 @@
 // CONTROL-RECORD: c41f3c38 2026-12-21 total=116 red=16 scope=trial:82808bc94612 how=pairs break rows-under-the-home-bar (PZ_SIDE_FOOT 0px): TC-LY25d red for both screens at 761x375, 812x375, 844x390 and 932x430 with insets, plus TC-LY25e (the buttons in the inset band); run-pairs CHECKED at 3295f0f5
 // CONTROL-RECORD: c41f3c38 2026-12-21 total=116 red=12 scope=trial:e9621595b7e7 how=pairs break drill-prev-next-in-the-button-row (the drill row six columns with Previous and Next card again): TC-LY25b red for the drill at every sideways size (and c/e where the eight buttons crowd the 761, 667 and 568 columns)
 // CONTROL-RECORD: c41f3c38 2026-12-21 total=116 red=6 scope=trial:08d2c1fccc44 how=pairs break puzzle-tier-not-in-the-count-box (sideways Puzzles' count row LY24's six columns): TC-LY25f red for Puzzles at the four inset sizes (no down mark, no tier), and c and e at 761x375 (the six columns past the column there)
+// CONTROL-RECORD: d92d87cb 2026-12-22 total=117 red=1 scope=trial:8ebfbf139afe how=batch 18 B3 LY21, THE TREE BEFORE (3ec8dbf9's chess.jsx) on the re-pinned TC-LY25j: the upright drill's Previous at 4..48 and Next at 327..371 (44 arrows) against the three boxes' 4..100 and 275..371 - red at kunal761 drill; the LY21 tree (trial 05e32227a583) read the same one red against the old pins (116/1)
 const L=require('../lib');const Z=require('../drive/puzzles');
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7','d2d7'];
 const rows=(label,n)=>FENS.slice(0,n).map((f,i)=>({fen:f,uci:UCIS[i],label,played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:label,drop:25}}));
@@ -47,7 +48,7 @@ const INS='0,21,47,47';
 const GEOS=[{g:'w761h375',ins:INS},{g:'w812h375',ins:INS},{g:'w844h390',ins:INS},{g:'w932h430',ins:INS},{g:'w667h375'},{g:'w568h320'},{g:'kunal761',up:true}];
 // (h) the board [top, width] and (j) upright rows, read on the tree before (0f9ba4d7, trial f1921277468d)
 const BOARD={w761h375:[0,375],w812h375:[0,375],w844h390:[0,390],w932h430:[0,430],w667h375:[0,375],w568h320:[0,320],kunal761:[226,375]};
-const UP={puzzle:{hint:[609,653],prev:[4,659,100,703],next:[275,659,371,703]},drill:{hint:[609,653],prev:[4,661,48,705],next:[327,661,371,705]}};
+const UP={puzzle:{hint:[609,653],prev:[4,659,100,703],next:[275,659,371,703]},drill:{hint:[609,653],prev:[4,661,100,705],next:[275,661,371,705]}};   /* RE-PINNED batch 18 LY21 (his Desk 229 A): upright the drill's ends are Puzzles' three boxes with their words, 95.9 wide at 375 (were 44 arrows); measured on trial 05e32227a583 */
 const ONLYG=(process.env.CT_G400_GEOS||'').split(',').filter(Boolean),ONLYS=(process.env.CT_G400_SCREENS||'').split(',').filter(Boolean);
 L.run(async()=>{
  for(const G of GEOS)for(const k of ['puzzle','drill']){if(ONLYG.length&&!ONLYG.includes(G.g))continue;if(ONLYS.length&&!ONLYS.includes(k))continue;
