@@ -24,6 +24,7 @@
 // TC-R418f  EARLIER GRADES KEPT, AND EQUAL A FRESH REVIEW: the six plies he had keep their grades, and all 26 grades and evaluations
 //           equal launch 2's review of the 26 plies from nothing.
 // CT_G418_GEOS=kunal761,se (default both) picks the geometries.
+// CONTROL-RECORD: 8be63f1d 2026-12-22 total=21 red=6 scope=trial:4cd3462f91b8 how=THE TREE BEFORE (f712c676's chess.jsx built as a trial): the whole gate at kunal761 and se - TC-R418b (the waiting screen showed, the board up 10377 ms and 9247 ms after the tap), TC-R418c (one reading: no review until the whole was done) and TC-R418d (no mark) red in both; a, e and f green in both (RV2 already searched only 4..26 and kept the grades). Fix trial 35870cbfae43: 11/0 at each geometry
 'use strict';
 const L=require('../lib');
 const SHOTS=process.env.CT_G418_SHOTS==='1';   // screenshots for his look (CT_SHOTS picks the folder); never in a graded run
