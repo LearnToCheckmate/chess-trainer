@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2cc808a8..d028a113 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3896,5 +3896,5 @@ function brilShowTxt(p,pos,san){
+     if(w&&s.indexOf(w+'. ')===0)s=s.slice(w.length+2).trim();
+     if(s){
+-      s=s.replace(/\bYou gave up\b/g,'You give up').replace(/\bYou left the\b/g,'You leave the').replace(/\bYou took the\b/g,'You take the')
++      s=s.replace(/\bYou gave up-NOT\b/g,'You give up').replace(/\bYou left the\b/g,'You leave the').replace(/\bYou took the\b/g,'You take the')
+         .replace(/\bYou played\b/g,'You play').replace(/\bthe position still read\b/g,'the position still reads');
+       if(w){const e=w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');s=s.replace(new RegExp(e+' gave up\\b','g'),w+' gives up').replace(new RegExp(e+' left the\\b','g'),w+' leaves the');}
