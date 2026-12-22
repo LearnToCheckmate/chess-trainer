@@ -1,0 +1,18 @@
+{
+ "job": "scores-always-written-from-whites-side-whichever-way-the-board-faces-2026-12-21",
+ "about": "RV47 (#557, batch 18 B1; Desk 243 B): every score is written from White's side whichever way the board faces. Gate 414 reads the Opera Game at ply 18 (White's edge, plus) and a short game with Black's mate in one (-M1) in the line cards, the eval bar's number, the card bubble and the graph, with White at the bottom and flipped, at kunal761 and sideways 761x375, and the bar's colours following the board. NOT COVERED: a Black mate longer than one move, the move strip (it prints no score), and the summary's accuracy numbers.",
+ "gate": "gates/regress/414-scores-from-whites-side-whichever-way-the-board-faces.js",
+ "checks": ["TC-RV47"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761: "},
+  {"name": "sideways", "match": "^sideways: "}
+ ],
+ "breaks": [
+  {"name": "cards-resign-when-flipped", "patch": "breaks/414-cards-resign-when-flipped.diff",
+   "why": "the line cards count from the side at the bottom again (question 136's rule): flipped, +3.0 reads -3.0 and a Black mate -M1 reads M1", "mustFailIn": ["kunal761", "sideways"]},
+  {"name": "bar-number-resigns-when-flipped", "patch": "breaks/414-bar-number-resigns-when-flipped.diff",
+   "why": "the eval bar's number counts from the side at the bottom again, while the cards and the graph stay on White's side", "mustFailIn": ["kunal761", "sideways"]}
+ ],
+ "timeoutSec": 1500
+}
