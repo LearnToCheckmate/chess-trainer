@@ -7,8 +7,8 @@
 // the buttons and the board stays full width ... measure that it covers the 31 points at 375x667 and 320x568 with no screen scrolling, else a run
 // question with pictures rather than shrink the board". On Puzzles the room is the slot above the board (boardAtSlotRef, which kept the board at
 // 188 at 320x568 and 226 at 375x667 with the count in the top row): the count row's 50 (44 and its 6) comes out of it whole and the board moves up,
-// full width. TACTICS follows (his Desk 230 A: the text box gives the room and scrolls, as on lessons) and is read by TC-LY24t. The DRILL is not
-// read here: at 320x568 the room would cost it its row of types, so it waits on a ruling with the pictures (claude/agents/shots/557-ly24-short-*).
+// full width. TACTICS follows (his Desk 230 A: the text box gives the room and scrolls, as on lessons) and is read by TC-LY24t. The DRILL
+// follows since his Desk 248 B (TC-LY24d): at 320x568 its task folds to one line with a more tap so the row of types keeps its room.
 // THE ENGINE BRANCH: every launch passes ct_pool '3'; nothing asserted depends on the engine.
 // WHAT IT READS: the bundle under test (CT_APP), the training puzzle (drive/puzzles 'train', 'train-hint', 'train-fail', 'train-solved'), at
 // 375x667 (w375h667) and 320x568 (se), and at 320x568 with the text 1.6 times larger (drive/textscale). Every control by its NAME (aria-label),
@@ -23,6 +23,7 @@
 //  TC-LY24s5 a larger text (x1.6 at 320x568): the board stays 320 wide and the screen does not scroll (the row folds into the top row there, as on a
 //            tall phone at a larger text, rather than take the board).
 //  TC-LY24s6 zero app errors.
+//  TC-LY24d1..d5 THE MISTAKES DRILL (his Desk 248 B) at 375x667 and 320x568 - see its block below; CT_G408_DGEOS=- runs none.
 //  TC-LY24s7 at 375x568 (short375) the board stays 375 wide and nothing scrolls: the row goes into the top row there (no room under the buttons).
 // TACTICS (his Desk 230 A, 11:3xam ET Mon 21 Dec: 'the row goes under the buttons and the text box gives the room (it scrolls, as on lessons)'),
 // at 375x667 and 320x568, the Tactics tab's first motif (drive/home 'discover-tactics'):
@@ -94,6 +95,48 @@ L.run(async()=>{
     L.say(ok&&!!m.board&&m.vh<700,'TC-LY24s '+tag+' PRECONDITION the puzzle is up on a phone under 700 tall ('+m.vw+'x'+m.vh+')',m.board);
     L.say(!!m.board&&Math.abs(m.board.w-m.vw)<=0.6&&m.root[0]<=m.root[1]&&under+top===1,'TC-LY24s7 '+tag+' the board is '+(m.board&&m.board.w)+' of '+m.vw+' wide, #root '+m.root[0]+' of '+m.root[1]+', and Previous puzzle is in one place ('+under+' under the board, '+top+' in the top row)',{board:m.board,root:m.root,under,top});
     L.say(b.errs.length===0,'TC-LY24s6 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
+  /* THE MISTAKES DRILL [batch 18 B2, his Desk 248 B (the lead's q12, Tue 22 Dec): 'on short phones the mistakes drill matches Puzzles: Previous, the count
+     and Next go in the row under the buttons; at 375x667 it fits as is; at 320x568 the task shows one line ending in a more tap that opens the white bubble,
+     so the row of mistake types keeps its place; the board stays full size (Desk 244)']. Gate 351's three typed cards (material, fork, material), entered
+     from Review as gate 123 does. TC-LY24d1 the pair under the board and the buttons with the count between them, and no card arrow or count in the top
+     row; TC-LY24d2 the board full width and #root holds its content; TC-LY24d3 the row of types (ten chips) between the task and the board, each at least
+     26 tall (DR5); TC-LY24d4 at 320x568 the task is ONE line with a more tap, the tap opens the bubble with the whole task and the board does not move,
+     and its close closes it; at 375x667 the task is whole and there is no more tap. */
+  {const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'],UCIS=['b2b7','c2c7','d2d7'],TY=['material','fork','material'];
+   const rows=FENS.map((f,i)=>({fen:f,uci:UCIS[i],label:'Blunder',played:'Kd1',ts:1791000000000+(3-i)*1000,last:null,why:'w',hint:'h',wc:{g:'Blunder',drop:25},type:TY[i],typeV:1}));
+   const rdD=(b)=>b.page.evaluate(()=>{
+     const R=e=>{const q=e.getBoundingClientRect();return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
+     const vis=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
+     const by=n=>[...document.querySelectorAll('button,[role=button]')].filter(e=>vis(e)&&(e.getAttribute('aria-label')||'')===n).map(R);
+     const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];
+     const cnt=[...document.querySelectorAll('div,span,button')].filter(e=>vis(e)&&[...e.childNodes].some(x=>x.nodeType===3)&&/^(Card )?\d+( of |\/)\d+/.test((e.textContent||'').trim())).map(e=>({...R(e),txt:e.textContent.trim().slice(0,40)})).sort((p,q)=>p.w*p.h-q.w*q.h);
+     /* the task: the painted element whose own text starts with the target and names the played move; cut = its text is wider than its box */
+     const task=[...document.querySelectorAll('div')].filter(e=>vis(e)&&[...e.childNodes].some(x=>x.nodeType===3&&/^\uD83C\uDFAF /.test(x.textContent))&&/you played Kd1/.test(e.textContent)).map(e=>({...R(e),cut:e.scrollWidth>e.clientWidth+0.5||e.scrollHeight>e.clientHeight+0.5,lines:Math.round(e.getBoundingClientRect().height/parseFloat(getComputedStyle(e).lineHeight||'20'))}));
+     const more=by('Show the whole task');
+     const chips=[...document.querySelectorAll('[data-ct="pz-type"]')].filter(vis).map(R);   /* gate 351's hook for a chip (an older build's, not this change's) */
+     const root=document.getElementById('root');
+     return {vw:innerWidth,vh:innerHeight,root:[root.scrollHeight,root.clientHeight],board:g?R(g):null,prev:by('Previous card'),next:by('Next card'),hint:by('Hint')[0]||null,cnt,task,more,chips};});
+   for(const geo of (process.env.CT_G408_DGEOS||'w375h667,se').split(',').filter(x=>x&&x!=='-')){const tag=geo+' drill';
+     const b=await L.launch({geo,name:'g408-drill-'+geo,store:{ct_mymistakes:rows,ct_pool:'3'}});await b.open();let ok=true;
+     try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1500);}catch(e){ok=false;L.note(tag+' could not reach the drill: '+String(e&&e.message||e).split('\n')[0]);}
+     const m=await rdD(b);
+     L.say(ok&&!!m.board&&m.vh<700&&m.task.length>=1,'TC-LY24d '+tag+' PRECONDITION the mistakes drill is up on a phone under 700 tall with its task (board '+(m.board&&(m.board.t+' / '+m.board.w))+', '+m.task.length+' task)',{board:m.board,task:m.task});
+     const pv=m.prev.find(x=>m.board&&x.t>=m.board.b-0.5),nx=m.next.find(x=>m.board&&x.t>=m.board.b-0.5),h=m.hint;
+     const c=m.cnt.find(x=>pv&&nx&&x.l>=pv.r-0.5&&x.r<=nx.l+0.5&&x.t>=pv.t-1&&x.b<=pv.b+1);
+     const topNav=m.prev.concat(m.next).filter(x=>x.b<=50),topCnt=m.cnt.filter(x=>x.b<=50);
+     L.say(!!pv&&!!nx&&!!h&&pv.t>=h.b-0.5&&Math.abs(pv.t-nx.t)<=1&&pv.h>=43.5&&pv.b<=m.vh+0.5&&!!c&&topNav.length===0&&topCnt.length===0,'TC-LY24d1 '+tag+' Previous and Next card are under the board ('+(m.board&&m.board.b)+') and the Hint button ('+(h&&h.b)+'), level (prev '+(pv&&(pv.t+' '+pv.w+'x'+pv.h))+', next '+(nx&&nx.t)+'), the count "'+(c&&c.txt)+'" between them; the top row holds '+topNav.length+' card arrows and '+topCnt.length+' counts',{prev:m.prev,next:m.next,cnt:m.cnt.slice(0,3)});
+     L.say(!!m.board&&Math.abs(m.board.w-m.vw)<=0.6&&m.root[0]<=m.root[1],'TC-LY24d2 '+tag+' the board is '+(m.board&&m.board.w)+' of '+m.vw+' wide and #root holds its content ('+m.root[0]+' of '+m.root[1]+')',{board:m.board,root:m.root});
+     const tk=m.task[0];
+     L.say(m.chips.length===10&&!!tk&&!!m.board&&m.chips.every(x=>x.h>=25.5&&x.t>=tk.b-0.5&&x.b<=m.board.t+0.5),'TC-LY24d3 '+tag+' the row of types is drawn: '+m.chips.length+' chips (ten wanted), each at least 26 tall ('+m.chips.map(x=>x.h).slice(0,3).join(',')+'), between the task (ends '+(tk&&tk.b)+') and the board (from '+(m.board&&m.board.t)+')',m.chips.slice(0,3));
+     if(geo==='se'){const one=!!tk&&tk.h<=26,mo=m.more[0];
+       L.say(one&&!!tk.cut&&!!mo&&mo.h>=43.5&&mo.l>=0&&mo.r<=m.vw+0.5,'TC-LY24d4 '+tag+' the task is ONE line ('+(tk&&tk.h)+' tall), cut, with a more tap ('+(mo&&(mo.w+'x'+mo.h+' at '+mo.l+'..'+mo.r))+')',{tk,more:m.more});
+       const b0=m.board;let bub=null,b1=null,shut=null;
+       if(mo){try{await b.page.getByRole('button',{name:'Show the whole task'}).click({timeout:4000});await b.settle(600);
+         const r=await b.page.evaluate(()=>{const d=document.querySelector('[role=dialog][aria-label="The task"]');const q=d&&d.getBoundingClientRect();return d?{txt:d.textContent,t:q.top,b:q.bottom,bg:getComputedStyle(d).backgroundColor}:null;});bub=r;b1=(await rdD(b)).board;
+         await b.page.getByRole('button',{name:'Close the task'}).click({timeout:4000});await b.settle(500);shut=await b.page.evaluate(()=>!document.querySelector('[role=dialog][aria-label="The task"]'));}catch(e){L.note(tag+' the more tap: '+String(e).slice(0,120));}}
+       L.say(!!bub&&/Find the stronger move\.$/.test(bub.txt.trim().replace(/\u2715$/,'').trim())&&/rgb\(245, 243, 238\)/.test(bub.bg)&&!!b1&&!!b0&&Math.abs(b1.t-b0.t)<=0.5&&Math.abs(b1.w-b0.w)<=0.5&&shut===true,'TC-LY24d4 '+tag+' the more tap opens the white bubble with the whole task ('+(bub&&JSON.stringify(bub.txt.slice(0,70)))+', '+(bub&&bub.bg)+'), the board stays ('+(b1&&(b1.t+' / '+b1.w))+'), and its close closes it ('+shut+')',{bub,b0,b1,shut});}
+     else L.say(!!tk&&!tk.cut&&m.more.length===0,'TC-LY24d4 '+tag+' the task is whole ('+(tk&&tk.h)+' tall, cut '+(tk&&tk.cut)+') and there is no more tap ('+m.more.length+')',{tk,more:m.more});
+     L.say(b.errs.length===0,'TC-LY24d5 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}}
   // TACTICS [his Desk 230 A]
   for(const geo of (process.env.CT_G408_TGEOS||'w375h667,se').split(',').filter(x=>x&&x!=='-')){const tag=geo+' tactics';
     const b=await L.launch({geo,name:'g408-tac-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;

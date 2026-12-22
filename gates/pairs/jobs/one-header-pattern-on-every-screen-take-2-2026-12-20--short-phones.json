@@ -58,6 +58,7 @@
  ],
  "timeoutSec": 1800,
  "env": {
-  "CT_G408_TGEOS": "-"
+  "CT_G408_TGEOS": "-",
+  "CT_G408_DGEOS": "-"
  }
 }

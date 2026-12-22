@@ -77,7 +77,7 @@ const ROWS=[
   // upright, the drill's Previous and Next card are in the TOP ROW either side of the count (as Puzzles' and Lessons' are), so the drill is two
   // rows here as puzzle-short is, each one size: the helpers under the board, and the two triangles in pz-toprow. Was one row of five.
   ['drill',drill,[['Hint'],['Show move'],['Reset'],['Flip']],{},DSTORE,null,'[data-ct="drill-row"]'],
-  ['drill-top',drill,[['Previous card'],['Next card']],{nav:['Previous card','Next card']},DSTORE,null,{tall:'[data-ct="drill-count-row"]',short:'[data-ct="pz-toprow"]'}],   /* batch 18 LY24: 700 tall and over the pair is the count row under the buttons */
+  ['drill-top',drill,[['Previous card'],['Next card']],{nav:['Previous card','Next card']},DSTORE,null,'[data-ct="drill-count-row"]'],   /* batch 18 LY24: the pair is the count row under the buttons, 700 tall and over and (his Desk 248 B) under 700 too */
   // RE-KEYED [#555 B2; the lessons job part (b), his q4: Desk 152 A, 153 Yes]: upright, Tactics' Previous and Next motif and Strategy's Previous and
   // Next idea are the TOP ROW either side of 'Motif N of 13' / 'Idea N of 18' (as the drill's are), so they are read in tactics-bar, a pair of one
   // size there (-top rows: TC-R555top holds them in the top row); under the board Tactics keeps Hint and Show answer, and an answered motif's row
@@ -172,8 +172,8 @@ L.run(async()=>{
     /* RE-KEYED batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2): 700 tall and over (375x761) the pair is the count row
        UNDER the buttons (below the board, its top past 600), and the top row is one line; under 700 (320x568) it stays in the top row */
     /* RE-KEYED batch 18 LY24's short-phone part (his Desk 227 and Desk 230 A): under 700 tall Puzzles' and Tactics' (and Strategy's) pair is the count row
-       under the buttons too (its top 516 at 320x568, under the board); only the mistakes drill keeps its pair in the top row there (it waits on his ruling) */
-    const under=tall||!/^drill/.test(key);
+       under the buttons too (its top 516 at 320x568, under the board); the mistakes drill too since his Desk 248 B */
+    const under=true;   /* batch 18 LY24 (his Desk 248 B): the drill's pair is the count row under the buttons on a short phone too */
     if(/-top$/.test(key))L.say(fm.length===ms.length&&row.length>0&&row.every(m=>tall?m.top>600:under?m.top>400:m.top<70),'TC-R555top '+tag+' the pair is in the '+(tall?'count row under the buttons (batch 18 LY24)':under?'count row under the buttons (batch 18 LY24, short phones)':'TOP row, not under the board')+' ('+row.map(m=>m.name+' top '+m.top).join('; ')+')',row.map(m=>[m.name,m.top]));   // #555 B1: on every upright phone (part (c)); the five-and-two split above is green on the tree before without this
     const st=fm.filter(m=>inRole(m,roles.step)),nv=fm.filter(m=>inRole(m,roles.nav));
     if(st.length||nv.length||roles.step||roles.nav){

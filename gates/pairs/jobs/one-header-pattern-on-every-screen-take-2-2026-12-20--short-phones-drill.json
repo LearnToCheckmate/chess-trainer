@@ -1,0 +1,43 @@
+{
+ "job": "one-header-pattern-on-every-screen-take-2-2026-12-20--short-phones-drill",
+ "about": "batch 18 #557 B2, LY24's short-phone part for the mistakes drill (his Desk 248 B, the lead's q12, Tue 22 Dec): on a phone under 700 tall the drill matches Puzzles - Previous card, the count and Next card in the row under the buttons, the top row the one header - and at 320x568 the task folds to one line with a more tap that opens the white bubble, so the row of mistake types keeps its place; the board full width (TC-LY24d1..d5, gate 408). Graded at 375x667 and 320x568 with gate 351's three typed cards. NOT covered: the brilliant drill (no row of types), his look on a short phone.",
+ "gate": "gates/regress/408-short-phone-puzzles-count-row.js",
+ "checks": [
+  "^TC-LY24d[1-5]? "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "375x667",
+   "match": "^TC-LY24d[1-5]? w375h667 "
+  },
+  {
+   "name": "se",
+   "match": "^TC-LY24d[1-5]? se "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "drill-count-back-in-the-top-row",
+   "patch": "breaks/557-408-drill-count-back-in-the-top-row.diff",
+   "why": "under 700 tall the drill's Previous card, count and Next card go back into the top row, as before his Desk 248 B",
+   "mustFailIn": [
+    "375x667",
+    "se"
+   ]
+  },
+  {
+   "name": "drill-task-never-folds",
+   "patch": "breaks/557-408-drill-task-never-folds.diff",
+   "why": "the task never folds to one line, so at 320x568 the room above the board is under DRILL_TYPE_MIN and the row of types gives way",
+   "mustFailIn": [
+    "se"
+   ]
+  }
+ ],
+ "timeoutSec": 1500,
+ "env": {
+  "CT_G408_GEOS": "-",
+  "CT_G408_TGEOS": "-"
+ }
+}
