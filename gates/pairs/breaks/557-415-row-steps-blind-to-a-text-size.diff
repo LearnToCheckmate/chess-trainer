@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 52ea3bf..7648ba4 100644
+index 073f89d..f923b24 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12843,7 +12843,7 @@ function AppMain(){
+@@ -12926,7 +12926,7 @@ function AppMain(){
    const [,setPzRowTick]=useState(0);const pzRowRoRef=useRef(null);
    useEffect(()=>{try{if(typeof ResizeObserver==='undefined')return;if(!pzRowRoRef.current)pzRowRoRef.current=new ResizeObserver(()=>setPzRowTick(t=>t+1));   /* one observer for the screen's life: observing an element already observed is a no-op, so each element costs one render when first seen (its size then, which a text scaler may already have changed) and one per change of size after */
      const row=pzBotRef.current&&pzBotRef.current.querySelector('[data-ct="pz-count-row"][data-pzw="1"],[data-ct="drill-count-row"][data-pzw="1"]');if(!row)return;
 -    row.querySelectorAll('[data-ct="pz-count-txt"],[data-ct="drill-count-txt"],[data-ct="pz-count-tier"],[data-ct="pz-prev-word"],[data-ct="pz-next-word"],[data-ct="drill-prev-word"],[data-ct="drill-next-word"]').forEach(e=>pzRowRoRef.current.observe(e));}catch(e){}});
 +    row.querySelectorAll('[data-ct="pz-count-txt"],[data-ct="drill-count-txt"],[data-ct="pz-count-tier"],[data-ct="pz-prev-word"],[data-ct="pz-next-word"],[data-ct="drill-prev-word"],[data-ct="drill-next-word"]').forEach(e=>void e);}catch(e){}});
    useEffect(()=>()=>{try{pzRowRoRef.current&&pzRowRoRef.current.disconnect();}catch(e){}},[]);
-   const pzGoalRef=useRef(null),pzGoalHRef=useRef(0);   /* #555 B1: the goal line's height while unsolved, which 'Solved' keeps on a short-phone layout */
-   useLayoutEffect(()=>{try{const e=pzGoalRef.current;if(e&&!puzSolved){const h=e.getBoundingClientRect().height;if(h>0)pzGoalHRef.current=h;}}catch(e){}});
+   /* batch 18 LY24 (his Desk 248 B, the lead's q12: 'at 320x568 the task shows one line ending in a more tap that opens the white bubble, so the row of
+      mistake types keeps its place; at 375x667 it fits as is'): on an upright phone under 700 tall in the MISTAKES drill, where the room above the board
