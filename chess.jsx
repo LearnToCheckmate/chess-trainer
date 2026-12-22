@@ -3876,6 +3876,35 @@ function brilWhyOf(why,who){
   return s.replace(/\bYou (gave|give) up\b/g,w+' $1 up').replace(/\bYou (left|leave) the\b/g,w+' $1 the').replace(/\bfor you\b/g,'for '+w)
     .replace(/\bagainst you\b/g,'against '+w).replace(/\byou are winning\b/g,w+' is winning').replace(/\byou hold\b/g,w+' holds').replace(/\byou keep\b/g,w+' keeps');
 }
+/* batch 18 BR12 (jobs/show-move-on-a-brilliant-card-explains-the-move-2026-12-20; his #556 recording of Sat 19 Dec): Show move on a
+   brilliant-move card printed only 'Play Nxg4: squares highlighted.' It now says, after the move, what the move does, in the card's own
+   words - the explanation the card shows after the find, which the review wrote from the engine's facts (brilCardWhy: what it gives up,
+   the line that follows, the evaluation) - said in the present tense, because the move has not been played yet. A famous card's name
+   opener ('Tal. Tal gave up ...') drops the bare name. A card with no stored sentence reads the board (concreteRead, else what it takes).
+   Pure, so gate 413 runs the shipped function. */
+function brilShowTxt(p,pos,san){
+  const mv0=String(san||'');
+  try{
+    let s=String((p&&p.explain)||'').trim();const w=String((p&&p.who)||'').trim();
+    if(w&&s.indexOf(w+'. ')===0)s=s.slice(w.length+2).trim();
+    if(s){
+      s=s.replace(/\bYou gave up\b/g,'You give up').replace(/\bYou left the\b/g,'You leave the').replace(/\bYou took the\b/g,'You take the')
+        .replace(/\bYou played\b/g,'You play').replace(/\bthe position still read\b/g,'the position still reads');
+      if(w){const e=w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');s=s.replace(new RegExp(e+' gave up\\b','g'),w+' gives up').replace(new RegExp(e+' left the\\b','g'),w+' leaves the');}
+      return mv0+'. '+s;
+    }
+    const mv=pos&&findMoveBySAN(pos,mv0);
+    if(mv){const cr=concreteRead(pos,mv);const c0=mv0.replace(/[+#]$/,'');
+      const pc=pos.board[mv.fr][mv.fc],cap=pos.board[mv.tr][mv.tc],g2=makeMove(pos,mv),them=opp(pos.turn);
+      const give=pc&&pc.t!=='k'&&seeSq({...g2,turn:them},mv.tr,mv.tc,them)>0&&(SEEVAL[pc.t]||0)>(cap?(SEEVAL[cap.t]||0):0);   /* the piece is offered (brilHint's test) */
+      const chk=getStatus(g2)==='check';
+      const g0=give?('You give up the '+(PNAME[pc.t]||'piece')+' on '+rc2sq(mv.tr,mv.tc)+(cap?(' for '+(cap.t==='p'?'a pawn':('a '+(PNAME[cap.t]||'piece')))):'')+(chk?', with check.':'.')):'';
+      if(g0)return mv0+'. '+g0+((cr&&cr.say&&/mate|fork|pin|discover|promot/.test(cr.say))?(' '+cr.say):'');   /* with the give said, only a reading that adds a reason (a mate, fork, pin) follows */
+      if(cr&&cr.say)return cr.say.indexOf(c0+' ')===0?cr.say:(mv0+'. '+cr.say);
+      return mv0+'. '+(g0||(brilPlainTxt(pos,mv,false)+'.'));}
+  }catch(e){}
+  return mv0+': squares highlighted.';
+}
 // The player's name on a card, from the account id ('cc:peterpatzer' -> 'peterpatzer').
 function followWho(acct){const a=String(acct||'');const i=a.indexOf(':');return i>=0?a.slice(i+1):a;}
 /* From one review (rows `out`, its positions and plies, the side `uc` the followed player had, his account id and the game's first ply
@@ -14162,7 +14191,7 @@ function AppMain(){
           {id:'HND-DEV',looks:'AC4,AC5,LY4',c:'On your computer: open the app and sign in with your chess.com and Lichess names. Your games and settings should follow you. Then open Review.',n:'A second device (Desk 206; AC4, AC5, LY4). Open the app on your computer and sign in with the same chess.com and Lichess names. Look: do your games and settings come across without typing them again? Then open Review and look at the desktop layout. Send a screen recording of the computer.'},
           {id:'HND-ON',looks:'ON1,ON2,ON3',c:'Two devices, one online game: start it on one, join on the other, play to the end. Watch the board, the flag falling, the video call.',n:'Two devices, one online game (Desk 207; ON1, ON2, ON3). Start an online game on one device and join it on the other. Play it to the end. Look at: the online board on both, a flag falling on the clock (the game ends by itself), and the video call (it times out after 20 seconds; the switch stops the ring).'},
           {id:'HND-PH',looks:'PL5,ON2,RV21',c:'Two phones: trade down to bare kings and see if both call the draw. Then join a 1 minute game two minutes late. Then change a setting on one phone.',n:'Two phones (Desk 144; PL5, ON2, RV21). (1) One online game traded down to bare kings: what does each phone show, and do both call the draw? (2) A 1 minute online game joined on the other phone two minutes late: still playable, finished, both ratings moved. (3) Open the finished game\'s review: it shows a rating for each player. (4) Change a setting on one phone: it shows on the other.'},
-          {id:'HND-GIP',looks:'RV37,RV15,RV2',c:'A real game of yours in progress (Live review on if it does not show): it opens at its last move and offers Quick or Deep. Play a new move: analysed alone within about 45 s.',n:'A game in progress (Desk 210; RV37, RV15, RV2). Use a real game of yours that is still going, with Live review on if it does not show. Look: it opens at its last move (RV37), it offers Quick or Deep (RV15), and a new move you play is analysed alone within about 45 seconds (RV2).'},
+          {id:'HND-GIP',looks:'RV37,RV15,RV2',c:'A real game of yours in progress (Live review on if it does not show): it opens at its last move and offers Quick or Deep. Play a new move: analyzed alone within about 45 s.',n:'A game in progress (Desk 210; RV37, RV15, RV2). Use a real game of yours that is still going, with Live review on if it does not show. Look: it opens at its last move (RV37), it offers Quick or Deep (RV15), and a new move you play is analyzed alone within about 45 seconds (RV2).'},
           {id:'HND-IPD',looks:'LY15,LY18',c:'Your iPad, the app from its Home Screen icon, Layout readout on, sideways, Review: ranks 8 and 1 clear of both strips, no page scroll. Copy the readout.',n:'Your iPad (Desk 146; LY15, and LY18 in Chrome). Open the app from its Home Screen icon, turn the Layout readout on, turn the iPad sideways and open Review. Look: ranks 8 and 1 clear of both strips, and the page does not scroll. Copy the readout and send it. Then the same in Chrome on the iPad (LY18): the board has squares and the right piece size.'},
           {id:'HND-AIR',looks:'LS6,RV13',c:'Airplane mode: turn it ON, open a lesson and a Review: the offline words show whole, then a thin amber line covering nothing. Then turn it OFF again.',n:'Airplane mode (LSN-7 and LSN-8, RV13). Turn Airplane mode ON, open a lesson, then Review: the offline words show whole, then a thin amber line that covers nothing. Turn Airplane mode OFF again.'},
           {id:'HND-OUT',looks:'S03,L12',c:'Open the menu, then tap on the dark area outside it: it closes. Do it upright, then sideways.',n:'A tap outside the menu (SDU-5 upright, SDW-6 sideways). Open the menu. Tap on the dark area outside the sheet. It should close. Do it with the phone upright, then turn it sideways and do it again.'},
@@ -17986,7 +18015,7 @@ function AppMain(){
                 {/* batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18: the drill row is RowBtn, icons only at every width;
                     Previous and Next card are the blue NavTri (another card, not a move) */}
                 <RowBtn ct="drill-hint" label="Hint" dis={puzSolved} onClick={()=>setPuzMsg('💡 '+pzText(p).hint)}><RowIcon name="hint"/></RowBtn>
-                <RowBtn ct="drill-show" label="Show move" dis={puzSolved} onClick={()=>{setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}}><RowIcon name="show"/></RowBtn>
+                <RowBtn ct="drill-show" label="Show move" dis={puzSolved} onClick={()=>{setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+((p.brill&&puzStep===0)?brilShowTxt(p,p.pos,p.sol[0]):(p.sol[puzStep]+': squares highlighted.')));/* batch 18 BR12: a brilliant card says what the move does */}}><RowIcon name="show"/></RowBtn>
                 <RowBtn ct="drill-reset" label="Reset" onClick={()=>loadExternal(curPuz)}><RowIcon name="reset"/></RowBtn>
               </div>
               {puzSolved&&mistakeMode&&(<div style={{position:'absolute',inset:0,display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:6,alignItems:'stretch'}}>{/* #550 a37 (jobs/drill-reset-after-solving-2026-11-12), Kunal: "give me the option to reset the board even after I get the answer right so I can redo it" - a solved card keeps Reset beside Analyse, in the same box, so nothing changes height */}{(pzLine&&pzLine.i!=null)?(<>{/* #553 (flags/amber-553-mate-line-player): playing the mate line - one move per tap, back and forward, and the curled arrow back to the position after his move; the same three slots, so nothing changes height */}<RowBtn ct="pz-line-back" label="Previous move of the line" dis={pzLine.i<0} onClick={()=>pzLineGo(pzLine.i-1)}><LineTri dir="left"/></RowBtn><RowBtn ct="pz-line-fwd" label="Next move of the line" dis={pzLine.i>=pzLine.chk.plies.length-1} onClick={()=>pzLineGo(pzLine.i+1)}><LineTri dir="right"/></RowBtn><RowBtn ct="pz-line-reset" label="Back to the position" onClick={pzLineReset}><RowIcon name="reset"/></RowBtn></>):(<><RowBtn ct="drill-analyse" label="Analyze this position on the review board" onClick={analyseFromDrill}><RowIcon name="analyze"/></RowBtn><RowBtn ct="drill-reset-solved" label="Reset" onClick={()=>loadExternal(curPuz)}><RowIcon name="reset"/></RowBtn>{pzLine&&(<RowBtn ct="pz-line-play" label={'Show the mate in '+pzLine.chk.n} onClick={()=>pzLineGo(0)}><PlayCircle/></RowBtn>)}</>)}</div>)}
@@ -17999,7 +18028,7 @@ function AppMain(){
         <div style={{position:'relative'}}>
         {(<div aria-hidden={(p&&puzSolved)||undefined} aria-disabled={!p||undefined} style={{display:'flex',gap:7,flexWrap:'wrap',justifyContent:'center',visibility:(p&&puzSolved)?'hidden':'visible',pointerEvents:(!p||puzSolved)?'none':'auto',...(!p?{opacity:.42}:null)}}>
           <button onClick={()=>setPuzMsg('💡 '+pzText(p).hint)} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>💡 Hint</button>
-          <button onClick={()=>{setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>👁 Show move</button>
+          <button onClick={()=>{setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+((p.brill&&puzStep===0)?brilShowTxt(p,p.pos,p.sol[0]):(p.sol[puzStep]+': squares highlighted.')));}} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>👁 Show move</button>
           <button onClick={()=>loadExternal(curPuz)} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>↺ Reset</button>
         </div>)}
         {puzSolved&&mistakeMode&&(<div style={{position:'absolute',inset:0,display:'flex',justifyContent:'center',alignItems:'center'}}><button data-ct="drill-analyse" onClick={analyseFromDrill} aria-label="Analyze this position on the review board" style={btn('rgba(var(--acr),.16)','1px solid rgba(var(--acr),.55)','#fff')}>{'\u2315 Analyze this position'}</button></div>)}

@@ -251,3 +251,4 @@
 335	334	raise	2026-12-22	557	build__1797783639411	DR4 (batch 18, B2): gate 403 merged after 407 and 410 - floor 334 to 335	-	0407bc79733e
 336	335	raise	2026-12-22	557	build__1797783639411	TS4 (batch 18, B3): gate 411 after 403, 407, 410	-	c28c7c4ca223
 337	336	raise	2026-12-22	557	build__1797783639411	SC3 (batch 18, B1): gate 412 after 411	-	017677d776fa
+338	337	raise	2026-12-22	557	build__1797783639411	BR12 (batch 18, B6): gate 413, Show move on a brilliant card says what the move does	-	dbfc4fe05b57
