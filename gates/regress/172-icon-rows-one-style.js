@@ -83,9 +83,9 @@ const ROWS=[
   // size there (-top rows: TC-R555top holds them in the top row); under the board Tactics keeps Hint and Show answer, and an answered motif's row
   // holds nothing (Next motif was its only member: it is in the top row now, live before and after the answer).
   ['tactics',b=>D.states.tactics(b),[['Hint'],['Show answer'],['Flip']],{}],
-  ['tactics-top',b=>D.states.tactics(b),[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif']},null,null,{tall:'[data-ct="tactics-count-row"]',short:'[data-ct="tactics-bar"]'}],   /* batch 18 LY24: the count row under the buttons, 700 tall and over */
-  ['tactics-answered-top',answered,[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif']},null,null,{tall:'[data-ct="tactics-count-row"]',short:'[data-ct="tactics-bar"]'}],   /* batch 18 LY24: the count row under the buttons, 700 tall and over */
-  ['strategy-top',strategy,[['Previous idea'],['Next idea']],{nav:['Previous idea','Next idea']},null,null,{tall:'[data-ct="tactics-count-row"]',short:'[data-ct="tactics-bar"]'}],   /* batch 18 LY24: the count row under the buttons, 700 tall and over */
+  ['tactics-top',b=>D.states.tactics(b),[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif']},null,null,'[data-ct="tactics-count-row"]'],   /* batch 18 LY24: the count row under the buttons, 700 tall and over; RE-KEYED batch 18 LY24's short-phone part (his Desk 230 A): under 700 tall too, so the scope is the count row at both heights (was short: tactics-bar) */
+  ['tactics-answered-top',answered,[['Previous motif'],['Next motif']],{nav:['Previous motif','Next motif']},null,null,'[data-ct="tactics-count-row"]'],   /* batch 18 LY24: the count row under the buttons, 700 tall and over; RE-KEYED batch 18 LY24's short-phone part (his Desk 230 A): under 700 tall too, so the scope is the count row at both heights (was short: tactics-bar) */
+  ['strategy-top',strategy,[['Previous idea'],['Next idea']],{nav:['Previous idea','Next idea']},null,null,'[data-ct="tactics-count-row"]'],   /* batch 18 LY24: the count row under the buttons, 700 tall and over; RE-KEYED batch 18 LY24's short-phone part (his Desk 230 A): under 700 tall too, so the scope is the count row at both heights (was short: tactics-bar) */
   // RE-KEYED [#554 item 116; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18, Q28; the lead's 1 Dec
   // note on gate 172's 14 reds]: the lesson's buttons are ONE foot row at every height ([data-ct="lesson-icon-row"]) - in the demo Now I'll try it
   // (the amber start button, the row's primary), Back, Play, Forward, Flip, Analyze, More (under 360 wide Flip and Analyze are More-sheet rows, so
@@ -171,7 +171,10 @@ L.run(async()=>{
     L.say(fm.length===ms.length&&row.length>0&&bad.length===0,'TC-R237d '+tag+' every row button has the shared face ('+(bad.length?bad.map(m=>m.name+' bg '+m.bg+(m.bi!=='none'?' gradient':'')+' border '+m.bw+' r'+m.rad).join('; '):'all '+row.length)+')',bad);
     /* RE-KEYED batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2): 700 tall and over (375x761) the pair is the count row
        UNDER the buttons (below the board, its top past 600), and the top row is one line; under 700 (320x568) it stays in the top row */
-    if(/-top$/.test(key))L.say(fm.length===ms.length&&row.length>0&&row.every(m=>tall?m.top>600:m.top<70),'TC-R555top '+tag+' the pair is in the '+(tall?'count row under the buttons (batch 18 LY24)':'TOP row, not under the board')+' ('+row.map(m=>m.name+' top '+m.top).join('; ')+')',row.map(m=>[m.name,m.top]));   // #555 B1: on every upright phone (part (c)); the five-and-two split above is green on the tree before without this
+    /* RE-KEYED batch 18 LY24's short-phone part (his Desk 227 and Desk 230 A): under 700 tall Puzzles' and Tactics' (and Strategy's) pair is the count row
+       under the buttons too (its top 516 at 320x568, under the board); only the mistakes drill keeps its pair in the top row there (it waits on his ruling) */
+    const under=tall||!/^drill/.test(key);
+    if(/-top$/.test(key))L.say(fm.length===ms.length&&row.length>0&&row.every(m=>tall?m.top>600:under?m.top>400:m.top<70),'TC-R555top '+tag+' the pair is in the '+(tall?'count row under the buttons (batch 18 LY24)':under?'count row under the buttons (batch 18 LY24, short phones)':'TOP row, not under the board')+' ('+row.map(m=>m.name+' top '+m.top).join('; ')+')',row.map(m=>[m.name,m.top]));   // #555 B1: on every upright phone (part (c)); the five-and-two split above is green on the tree before without this
     const st=fm.filter(m=>inRole(m,roles.step)),nv=fm.filter(m=>inRole(m,roles.nav));
     if(st.length||nv.length||roles.step||roles.nav){
       const want=(roles.step?roles.step.length:0)+(roles.nav?roles.nav.filter(x=>members.some(a=>a.includes(x))).length:0);
