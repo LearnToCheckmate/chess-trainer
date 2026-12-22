@@ -246,3 +246,5 @@
 330	329	raise	2026-12-21	557	build__1797783639411	batch 18 PL9: gate 402, sideways games follow sideways Review take 4 (B4)	-	69548cc71901
 331	330	raise	2026-12-21	557	build__1797783639411	batch 18 RV18: gate 404, a slow position holds only its own worker (B4)	-	e68861dfc1c3
 332	331	raise	2026-12-21	557	build__1797783639411	batch 18 TS3: gate 405, sideways Tactics as picture F (B6)	-	f1ee231f2956
+333	332	raise	2026-12-21	557	build__1797783639411	PZ11 (batch 18, B4): gate 407, a puzzle faces its side to move after a review of his game as Black lands	-	0147526ed10b
+334	333	raise	2026-12-22	557	build__1797783639411	LY28 (batch 18, B1): gate 410 merged after PZ11 407 - floor 333 to 334	-	187d47b25ecc

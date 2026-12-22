@@ -119,7 +119,17 @@
  * authority on what every gate runs, and the repo's `<N>-regate-of-the-<M>-bundle.log` full greens were
  * skipped. Filenames are not evidence.
  *
- * usage: node gates/control-audit.js [gatelog]
+ * A COMBINED LOG IS READ TOO [batch 18 QA46, #557; jobs/control-audit-cannot-read-a-combined-log-2026-12-18]. A rerun-after-red
+ * combined log (gates/rerun-after-red.js combine) never ends GATES GREEN, so plain verify-log.sh refuses it and v1 of this file
+ * could never read one: #556 landed on `verify-log.sh --combined 556-combined-all.log` while this tool read 555-all.log and
+ * reported its nine new gates uncovered (nolog 8, moved 1). acceptLog() now asks plain verify-log.sh first and, ONLY for a file
+ * whose first line is the combine's own `rerun-after-red COMBINED #N` header, asks `verify-log.sh --combined` - so the decision
+ * stays with the one place that makes it, and a combined log it refuses is refused here. A combined log carries no `ref: HEAD`
+ * line; its gated head is its `combined at HEAD <sha>` line (the rerun's head, which V6 holds equal to the tree being pushed),
+ * and parseLog() reads that line ONLY when the log was accepted as combined, so a plain log cannot borrow it. --selftest arms
+ * (13) to (13f) are its controls and (10d), (10e) run them with the new branch stubbed, where they must go red.
+ *
+ * usage: node gates/control-audit.js [gatelog]      <- a full GATES GREEN log, or a combined log verify-log.sh --combined accepts
  *        node gates/control-audit.js --selftest     <- three inputs in scratch repositories, see selftest()
  */
 'use strict';
@@ -130,24 +140,40 @@ const RE = /^\s*\/\/\s*CONTROL-RECORD:\s*([0-9a-f]{7,40})\s+(\d{4}-\d{2}-\d{2})\
 const ORDER = ['NONE', 'UNPARSABLE', 'DIRTY', 'ASSERTIONS-MOVED', 'NO-LOG', 'NO-RED', 'UNVERIFIABLE-HERE', 'BAD-RECORD', 'PARTIAL', 'COVERED'];
 
 /* ---- the log's own account of what each gate ran ---- */
-function parseLog(logText) {
+function parseLog(logText, opts) {
   const ranNow = {}, redNow = {};
   // THE SHA THE LOG GATED [#553; jobs/control-audit-holds-a-record-only-to-a-log-carrying-the-gates-current-assertion-set-
   // 2026-11-20]. gates.sh writes it on its `ref: HEAD <sha>` line. A log without one (or a sha this clone lacks) is held the
   // way every log was before #553: its count is the count, exactly. See holdTo() in audit().
   const rm = logText.match(/^ref: HEAD ([0-9a-f]{40})\b/m);
-  const logSha = rm ? rm[1] : null;
+  // [QA46] a combined log's gated head is its `combined at HEAD <sha>` line - read only when the log was ACCEPTED as combined.
+  const cm = !rm && opts && opts.combined ? logText.match(/^combined at HEAD ([0-9a-f]{40})\b/m) : null;
+  const logSha = rm ? rm[1] : cm ? cm[1] : null;
   let cur = null;
   for (const line of logText.split('\n')) {
     const h = line.match(/^=== (\S+) ===$/); if (h) { cur = h[1]; continue; }
     const g = line.match(/^\s*(\S+): green \((\d+) PASS\)/); if (g && cur) { ranNow[cur] = +g[2]; continue; }
     if (/^\s*(\S+): RED/.test(line) && cur) redNow[cur] = true;
   }
-  return { ranNow, redNow, logSha };
+  return { ranNow, redNow, logSha, shaFrom: rm ? 'its ref: HEAD line' : cm ? 'its combined at HEAD line' : null };
+}
+
+/* ---- which log may be read [QA46]. verify-log.sh decides, never this file: plain first, then --combined for a file that
+ *      carries the combine's header. Returns { mode, label } or { refused }. `verifier` is injectable so --selftest can pose
+ *      both answers without forging a full-suite green. ---- */
+const COMBINED_HEAD = /^rerun-after-red COMBINED #\d+\b/;
+function acceptLog(verifier, LOG) {
+  const r = cp.spawnSync(verifier, [LOG], { encoding: 'utf8' });
+  if (r.status === 0) return { mode: 'plain', label: 'accepted by verify-log.sh' };
+  const first = (() => { try { return fs.readFileSync(LOG, 'utf8').split('\n', 1)[0]; } catch (e) { return ''; } })();
+  if (!COMBINED_HEAD.test(first)) return { refused: 'verify-log.sh says:\n' + (r.stdout || '') + (r.stderr || '') };
+  const c = cp.spawnSync(verifier, ['--combined', LOG], { encoding: 'utf8' });
+  if (c.status === 0) return { mode: 'combined', label: 'accepted by verify-log.sh --combined' };
+  return { refused: 'a combined log, and verify-log.sh --combined says:\n' + (c.stdout || '') + (c.stderr || '') };
 }
 
 /* ---- the audit itself, over one repository root and one parsed log ---- */
-function audit(ROOT, { ranNow, redNow, logSha }) {
+function audit(ROOT, { ranNow, redNow, logSha, shaFrom }) {
   const G = (a) => cp.execSync('git -C ' + JSON.stringify(ROOT) + ' ' + a, { encoding: 'utf8', stdio: ['pipe','pipe','pipe'] }).trim();
   const Gq = (a) => { try { G(a); return true; } catch (e) { return false; } };
   // A SHALLOW CLONE CANNOT TELL A MISSING SHA FROM AN INVENTED ONE [#546, item (67); jobs/control-audit-verdict-depends-on-
@@ -305,7 +331,7 @@ function audit(ROOT, { ranNow, redNow, logSha }) {
     else { verdict = 'BAD-RECORD'; note = faults[0].fault; }
     rows.push({ name, rel, recs, bad, now, verdict, note, faults });
   }
-  rows.logSha = LOGSHA; rows.logShaCited = logSha || null;
+  rows.logSha = LOGSHA; rows.logShaCited = logSha || null; rows.shaFrom = shaFrom || 'its ref: HEAD line';
   return rows;
 }
 
@@ -317,7 +343,7 @@ function report(rows, logLabel) {
   const pad = (s, n) => String(s).padEnd(n);
   console.log('CONTROL AUDIT   log=' + logLabel + '   gates=' + rows.length);
   // [#553] which sha the counts were held against. Not on a ^(SUMMARY|CONTROL-AUDIT) line: fastgate.sh's ratchet reads those.
-  console.log('COUNTS HELD TO  ' + (rows.logSha ? 'the log\'s gated sha ' + rows.logSha.slice(0, 12) + ' (its ref: HEAD line), per gate by count set'
+  console.log('COUNTS HELD TO  ' + (rows.logSha ? 'the log\'s gated sha ' + rows.logSha.slice(0, 12) + ' (' + rows.shaFrom + '), per gate by count set'
     : rows.logShaCited ? 'the log\'s count exactly - its gated sha ' + rows.logShaCited.slice(0, 12) + ' is not a commit in this clone'
     : 'the log\'s count exactly - it carries no ref: HEAD line'));
   console.log('');
@@ -629,6 +655,38 @@ function selftest() {
     write(['// an own-function gate', DECLC, recO, "// a note: ok('own z') is how this gate asserts", OKD, "const book=(x)=>x; book(1);", "ok('own a', 1 === 1);", "ok('own b', 2 === 2);"]); commit('a comment naming ok( and a book( call added');
     r = runL(2, 'selftest-12d', o2);
     ok(/^--- COVERED \(1\) ---$/m.test(r.out), '(12d) a // comment that mentions ok( and a call to book( are not sites: still COVERED, not PARTIAL');
+    // ── (13) A COMBINED LOG [batch 18 QA46, #557; jobs/control-audit-cannot-read-a-combined-log-2026-12-18]. A stub stands in for
+    //     verify-log.sh (plain: accepts only a GATES GREEN file; --combined: accepts only a file carrying STUB-COMBINED-OK) and
+    //     writes every call it gets, so each arm can say which question was asked. The fixture is arm (8)'s: the gate grew from
+    //     three assertions (s3, the tree the log gated) to four (g4), with a record at four.
+    const VSTUB = root + '-verify.sh', VCALLS = VSTUB + '.calls';
+    fs.writeFileSync(VSTUB, ['#!/bin/sh', 'echo "$*" >> "$0.calls"',
+      'if [ "$1" = "--combined" ]; then grep -q STUB-COMBINED-OK "$2" && { echo OK; exit 0; }; echo "REFUSED: V6: stub refusal"; exit 1; fi',
+      "grep -q '^GATES GREEN' \"$1\" && { echo OK; exit 0; }; echo 'REFUSED: no GATES GREEN'; exit 1", ''].join('\n'), { mode: 0o755 });
+    const calls = () => { try { return fs.readFileSync(VCALLS, 'utf8').trim().split('\n').filter(Boolean); } catch (e) { return []; } };
+    const clog = (body) => { const f = root + '-a.log'; fs.writeFileSync(f, body); fs.rmSync(VCALLS, { force: true }); return f; };
+    const CBODY = (accept) => 'rerun-after-red COMBINED #999  bundle md5 000000000000  2026-12-21T00:00:00Z\n' + (accept ? 'STUB-COMBINED-OK\n' : '') +
+      'combined at HEAD ' + s3 + '; changed since the red suite: gates/regress/01-fixture.js\n=== 01-fixture ===\n  01-fixture: green (3 PASS)\n';
+    write(['// fixture gate', recG(4), A1, A2, A3, A4]); commit('arm (13): the grown record again');
+    let lf = clog(CBODY(true)), acc = acceptLog(VSTUB, lf);
+    ok(acc.mode === 'combined' && /verify-log\.sh --combined/.test(acc.label) && calls().join('|') === lf + '|--combined ' + lf,
+       '(13) a combined log plain verify-log.sh refuses and --combined accepts is ACCEPTED as combined, after asking plain first: ' + JSON.stringify(acc) + ' calls=' + calls().join('|'));
+    r = capture(() => report(audit(root, parseLog(fs.readFileSync(lf, 'utf8'), { combined: acc.mode === 'combined' })), 'selftest-13b (' + (acc.label || 'refused') + ')'));
+    ok(/^--- COVERED \(1\) ---$/m.test(r.out) && r.rc === 0 && /held above the log/.test(r.out) && new RegExp('^COUNTS HELD TO  the log\'s gated sha ' + s3.slice(0, 12) + ' \\(its combined at HEAD line\\)', 'm').test(r.out),
+       '(13b) read as combined, its counts are held to its `combined at HEAD` sha, as a GATES GREEN log\'s are to its ref line: the grown gate reads COVERED at exit 0, not BAD-RECORD');
+    lf = clog(CBODY(false)); acc = acceptLog(VSTUB, lf);
+    ok(acc.refused && /verify-log\.sh --combined says/.test(acc.refused) && /V6: stub refusal/.test(acc.refused) && !acc.mode,
+       '(13c) the same combined log REFUSED by verify-log.sh --combined is refused here, with its refusal quoted: ' + JSON.stringify(acc));
+    lf = clog('ref: HEAD ' + s3 + ' | bundle md5 000000000000\n=== 01-fixture ===\n  01-fixture: green (3 PASS)\nSTUB-COMBINED-OK\n'); acc = acceptLog(VSTUB, lf);
+    ok(acc.refused && calls().length === 1 && !calls().some(c => /--combined/.test(c)),
+       '(13d) a log WITHOUT the combine\'s header that plain refuses is refused, and --combined is never asked (calls: ' + calls().join('|') + ')');
+    lf = clog('=== 01-fixture ===\n  01-fixture: green (3 PASS)\ncombined at HEAD ' + s3 + '\nGATES GREEN #999\n'); acc = acceptLog(VSTUB, lf);
+    r = capture(() => report(audit(root, parseLog(fs.readFileSync(lf, 'utf8'), { combined: acc.mode === 'combined' })), 'selftest-13e'));
+    ok(acc.mode === 'plain' && /^--- BAD-RECORD \(1\) ---$/m.test(r.out) && /full-scope total=4 but the log says this gate runs 3/.test(r.out) && /it carries no ref: HEAD line/.test(r.out),
+       '(13e) a PLAIN log carrying a `combined at HEAD` line cannot borrow it: no ref line, so held to the count exactly - BAD-RECORD, as (8L)');
+    r = capture(() => report(audit(root, parseLog('ref: HEAD ' + g4 + '\ncombined at HEAD ' + s3 + '\n=== 01-fixture ===\n  01-fixture: green (3 PASS)\n', { combined: true })), 'selftest-13f'));
+    ok(new RegExp('gated sha ' + g4.slice(0, 12) + ' \\(its ref: HEAD line\\)', 'm').test(r.out),
+       '(13f) a ref: HEAD line, where one exists, wins over a combined at HEAD line');
     // ── (10) THE ARMS WITH THEIR SUBJECT REMOVED (CLAUDE.md: a new control set is run against the tree without its subject, and
     //     seen to go red, before it is counted). A copy of this file whose holdTo() always answers 'legacy' - the pre-#553
     //     behaviour - runs this same selftest; (8), (8g) and (9) must FAIL there. The child skips (10), or it would recurse.
@@ -643,7 +701,7 @@ function selftest() {
       const co = (ch.stdout || '') + (ch.stderr || '');
       // EXPECTED RED: every arm whose verdict or fault text the hold decides. (8d) and (9c) are red there by their TEXT - the
       // legacy refusal names no assertion set - which is the point: they pin the exact path's own words, not just a BAD-RECORD.
-      const want = ['(8)', '(8b)', '(8d)', '(8f)', '(8g)', '(9)', '(9c)'];
+      const want = ['(8)', '(8b)', '(8d)', '(8f)', '(8g)', '(9)', '(9c)', '(13b)'];   // (13b) since QA46: the combined head is held by holdTo() too
       const cut2 = me.replace('if (m) decl.push(m[1]); }', '}');
       ok(cut2 !== me, '(10b) the second defang edit applied (CONTROL-ASSERTIONS-IN never read)');
       fs.writeFileSync(cf, cut2);
@@ -658,6 +716,16 @@ function selftest() {
       fs.rmSync(cf, { force: true });
       const got3 = (((ch3.stdout || '') + (ch3.stderr || '')).match(/^SELFTEST FAIL \(\w+\)/gm) || []).map(l => l.replace('SELFTEST FAIL ', ''));
       ok(ch3.status === 1 && got3.join(',') === '(12),(12b),(12d)', '(10c) with the own-function declaration ignored, exactly (12), (12b), (12d) go red: ' + (got3.join(',') || 'none') + ' (exit ' + ch3.status + ')');
+      // (10d), (10e) [QA46] THE COMBINED-LOG BRANCH STUBBED. (10d): acceptLog() never asks --combined (the pre-QA46 behaviour - the
+      // file is refused as plain verify-log.sh refuses it); (13), (13b), (13c) must go red. (10e): parseLog() never reads the
+      // `combined at HEAD` line, so the accepted combined log is held exactly; (13b) alone must go red.
+      const sub = (edit, tag) => { const c = me.replace(edit[0], edit[1]); ok(c !== me, tag + ' the defang edit applied'); fs.writeFileSync(cf, c);
+        const ch = cp.spawnSync('node', [cf, '--selftest'], { encoding: 'utf8', env: Object.assign({}, process.env, { CT_CA_SUBJECT_ARM: 'off' }), maxBuffer: 1 << 24 });
+        fs.rmSync(cf, { force: true }); return { st: ch.status, got: ((((ch.stdout || '') + (ch.stderr || '')).match(/^SELFTEST FAIL \(\w+\)/gm)) || []).map(l => l.replace('SELFTEST FAIL ', '')) }; };
+      const d4 = sub(["if (!COMBINED_HEAD.test(first)) return", "if (true) return"], '(10d)');
+      ok(d4.st === 1 && d4.got.join(',') === '(13),(13b),(13c)', '(10d) with acceptLog\'s --combined branch stubbed, exactly (13), (13b), (13c) go red: ' + (d4.got.join(',') || 'none') + ' (exit ' + d4.st + ')');
+      const d5 = sub(["!rm && opts && opts.combined ?", "false ?"], '(10e)');
+      ok(d5.st === 1 && d5.got.join(',') === '(13b)', '(10e) with parseLog\'s combined-at-HEAD read stubbed, exactly (13b) goes red: ' + (d5.got.join(',') || 'none') + ' (exit ' + d5.st + ')');
       const got = (co.match(/^SELFTEST FAIL \(\w+\)/gm) || []).map(l => l.replace('SELFTEST FAIL ', ''));
       ok(ch.status === 1 && got.join(',') === want.join(',') && ['(8L)', '(8c)', '(8e)', '(9b)'].every(k => co.includes('SELFTEST PASS ' + k + ' ')),
          '(10) with the subject removed the selftest goes RED on exactly the arms the hold decides: ' + (got.join(',') || 'none') + ' failed (exit ' + ch.status + '; want ' + want.join(',') + '), while (8L), (8c), (8e), (9b) still pass');
@@ -666,6 +734,7 @@ function selftest() {
     fs.rmSync(root, { recursive: true, force: true });
     fs.rmSync(root + '-shallow', { recursive: true, force: true });
     fs.rmSync(root + '-defanged.js', { force: true });
+    for (const f of ['-verify.sh', '-verify.sh.calls', '-a.log']) fs.rmSync(root + f, { force: true });
   }
   console.log('control-audit selftest: ' + pass + ' pass / ' + fail + ' fail');
   return fail ? 1 : 0;
@@ -684,23 +753,24 @@ for (const v of ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_OBJECT_DIRECTOR
 const ROOT = path.resolve(__dirname, '..');
 const Gq = (a) => { try { cp.execSync('git -C ' + JSON.stringify(ROOT) + ' ' + a, { encoding: 'utf8', stdio: ['pipe','pipe','pipe'] }); return true; } catch (e) { return false; } };
 const LOGDIR = path.join(ROOT, 'claude/agents/gatelogs');
-let LOG = process.argv[2];
+const VERIFIER = path.join(ROOT, 'gates/verify-log.sh');
+let LOG = process.argv[2], ACC = null;
 if (LOG) {
   if (!Gq('rev-parse --git-dir') || !fs.existsSync(LOG)) { console.error('control-audit: no such log ' + LOG); process.exit(2); }
-  const r = cp.spawnSync(path.join(ROOT, 'gates/verify-log.sh'), [LOG], { encoding: 'utf8' });
-  if (r.status !== 0) { console.error('control-audit: REFUSED that log - verify-log.sh says:\n' + (r.stdout || '') + (r.stderr || '')); process.exit(2); }
+  ACC = acceptLog(VERIFIER, LOG);
+  if (ACC.refused) { console.error('control-audit: REFUSED that log - ' + ACC.refused); process.exit(2); }
 } else {
   const cands = fs.readdirSync(LOGDIR).filter(f => f.endsWith('.log'))
     .map(f => ({ f, n: parseInt(f, 10) || 0 })).sort((a, b) => b.n - a.n || (a.f < b.f ? 1 : -1));
   for (const c of cands) {
     const p = path.join(LOGDIR, c.f);
-    if (cp.spawnSync(path.join(ROOT, 'gates/verify-log.sh'), [p], { encoding: 'utf8' }).status === 0) { LOG = p; break; }
+    const a = acceptLog(VERIFIER, p); if (!a.refused) { LOG = p; ACC = a; break; }
   }
-  if (!LOG) { console.error('control-audit: no log under ' + LOGDIR + ' passes verify-log.sh'); process.exit(2); }
+  if (!LOG) { console.error('control-audit: no log under ' + LOGDIR + ' passes verify-log.sh (plain, or --combined for a combined log)'); process.exit(2); }
 }
 /* #550 (found by round 2's background suite: fastgate-drive H52/H57, and fastgate's control-audit ratchet read NOTHING on either side):
    process.exit() right after console.log TRUNCATES stdout when stdout is a PIPE - Node writes to a pipe asynchronously - and the report's
    last lines (SUMMARY, CONTROL-AUDIT RATCHET) are what every consumer greps. The report grew past the pipe buffer (419 lines, ~70KB, with
    this run's records), so `node control-audit.js | grep` read an empty tail while `> file` read it all. Setting exitCode lets Node
    drain stdout before it exits. */
-process.exitCode = report(audit(ROOT, parseLog(fs.readFileSync(LOG, 'utf8'))), path.relative(ROOT, LOG) + ' (accepted by verify-log.sh)');
+process.exitCode = report(audit(ROOT, parseLog(fs.readFileSync(LOG, 'utf8'), { combined: ACC.mode === 'combined' })), path.relative(ROOT, LOG) + ' (' + ACC.label + ')');

@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index c1c7bb6a..3278a845 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10549,5 +10549,5 @@ function AppMain(){
+       setRevReady({who:_uc==='w'?('Game vs '+(_h.Black||'Black')):_uc==='b'?('Game vs '+(_h.White||'White')):((_h.White||'White')+' vs '+(_h.Black||'Black')),sub:[_tcn,_out].filter(Boolean)});}
+     if(typeof window!=='undefined')window.__ctReview=_rv; /* #549 item (55), jobs/widen-the-input-space: the harness seam - review.analysis is React state, so a per-ply invariant over a real review needs one page.evaluate per game instead of one tap per ply. Read-only, invisible to a player. */
+-    setPly(_liveLast?_rv.plies.length:0);{const _rf=!!(meta&&meta.userColor==='b');if(_swNow||(modeRef.current==='analyze'&&!homeScreenRef.current)){revFlipPendRef.current=null;setFlip(_rf);}else revFlipPendRef.current=_rf;}/* PZ11: only the board of the review he is looking at turns; elsewhere (a puzzle, a lesson, a game) the board stays and the review takes its way round when he opens it */setAnalyzing(false);setProgress(1);
++    setPly(_liveLast?_rv.plies.length:0);{const _rf=!!(meta&&meta.userColor==='b');revFlipPendRef.current=null;setFlip(_rf);}/* PZ11: only the board of the review he is looking at turns; elsewhere (a puzzle, a lesson, a game) the board stays and the review takes its way round when he opens it */setAnalyzing(false);setProgress(1);
+     }catch(e){
+       if(_anaStop.ext)return;   /* #553: stopped from outside (stopDeep, or his Stop on the waiting screen): the pool is already another run's or closed - leave it alone */
