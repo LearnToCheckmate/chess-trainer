@@ -20,7 +20,7 @@
 //  TC-R557sm6 zero app errors.
 // NOT COVERED: a famous player's card (its name opener is dropped by the same function, unit-checked below in sm0); the puzzles screen and the
 // mistakes drill, whose Show move keeps 'squares highlighted' (out of this job); his look on his phone.
-// CONTROL-RECORD: ce2daa92 2026-12-22 total=18 red=6 scope=trial:6ede3f481031 how=#557 BR12 B6, THE TREE BEFORE (ce2daa92's chess.jsx: Show move prints 'Play X: squares highlighted.'): TC-R557sm2, sm4 and sm5 red at kunal761 and se; the real tree (trial bab42f313e5f) 18/0
+// CONTROL-RECORD: d30fdc49 2026-12-22 total=18 red=6 scope=trial:6ede3f481031 how=#557 BR12 B6, THE TREE BEFORE (ce2daa92's chess.jsx: Show move prints 'Play X: squares highlighted.'): TC-R557sm2, sm4 and sm5 red at kunal761 and se; the real tree (trial bab42f313e5f) 18/0
 const L=require('../lib');const E=require('../engine-extract.js');
 const T=require('../brilliant-fixed-tests.json').tests;
 const GEOS=(process.env.CT_G413_GEOS||'kunal761,se').split(',');

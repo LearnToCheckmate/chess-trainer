@@ -1,0 +1,18 @@
+{
+ "job": "show-move-on-a-brilliant-card-explains-the-move-2026-12-20",
+ "about": "BR12 (#557, batch 18 B6): Show move on a brilliant-move card says, after the move, what the move does - the card's own sentence (the review's brilCardWhy, from the engine facts) in the present tense, or, for a card with no sentence, the board's reading - not only 'squares highlighted' (his #556 recording, 'Play Nxg4: squares highlighted.'). Gate 413, every line: the shipped brilShowTxt's fixtures (sm0); the drill open with Show move live and no Play line before the tap (sm1); the board does not move and the line is on screen, whole or with its more chip (sm3); the line on FT01 is exactly 'Play Bxh7+. You give up the bishop for a pawn. If Kxh7, ...' (sm2) naming the stored answer (sm4); a card with no sentence reads 'Play Rxe4. You give up the rook on e4 for a knight.' (sm5); zero errors (sm6). Situations: his phone 375x761, 320x568. NOT covered: a famous card in the app (its name opener is unit-checked in sm0), the puzzles screen and the mistakes drill (they keep 'squares highlighted', out of this job), his look on his phone.",
+ "gate": "gates/regress/413-show-move-on-a-brilliant-card-explains-the-move.js",
+ "checks": ["TC-R557sm[1-6] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761: "},
+  {"name": "small", "match": "^se: "}
+ ],
+ "breaks": [
+  {"name": "show-says-only-squares", "patch": "breaks/413-show-says-only-squares.diff",
+   "why": "the drill's Show move prints 'Play X: squares highlighted.' on a brilliant card again, the line on his #556 recording", "mustFailIn": ["kunal761", "small"]},
+  {"name": "show-keeps-the-past-tense", "patch": "breaks/413-show-keeps-the-past-tense.diff",
+   "why": "the card's sentence is copied as written, 'You gave up the bishop', before the move has been played", "mustFailIn": ["kunal761", "small"]}
+ ],
+ "timeoutSec": 1500
+}
