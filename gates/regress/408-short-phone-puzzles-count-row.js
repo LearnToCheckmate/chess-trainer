@@ -23,6 +23,7 @@
 //  TC-LY24s5 a larger text (x1.6 at 320x568): the board stays 320 wide and the screen does not scroll (the row folds into the top row there, as on a
 //            tall phone at a larger text, rather than take the board).
 //  TC-LY24s6 zero app errors.
+//  TC-LY24s7 at 375x568 (short375) the board stays 375 wide and nothing scrolls: the row goes into the top row there (no room under the buttons).
 // TACTICS (his Desk 230 A, 11:3xam ET Mon 21 Dec: 'the row goes under the buttons and the text box gives the room (it scrolls, as on lessons)'),
 // at 375x667 and 320x568, the Tactics tab's first motif (drive/home 'discover-tactics'):
 //  TC-LY24t1 Previous motif and Next motif are under the board and under the Hint button, level, 44 tall, with the count ('Motif 1 of 13', or the
@@ -51,7 +52,7 @@ const read=(b)=>b.page.evaluate(()=>{
   const root=document.getElementById('root');
   return {vw:innerWidth,vh:innerHeight,root:[root.scrollHeight,root.clientHeight],board:g?R(g):null,prev:by('Previous puzzle'),next:by('Next puzzle'),hint:by('Hint')[0]||null,cnt,title};});
 L.run(async()=>{
-  const GEOS=(process.env.CT_G408_GEOS||'w375h667,se').split(',').filter(x=>x&&x!=='-');   /* '-' runs none (Tactics only); CT_G408_TGEOS the same for Tactics */
+  const GEOS=(process.env.CT_G408_GEOS||'w375h667,se').split(',').filter(x=>x&&x!=='-'&&x!=='short375');   /* short375 names the TC-LY24s7 block only */   /* '-' runs none (Tactics only); CT_G408_TGEOS the same for Tactics */
   for(const geo of GEOS){const base={};
     for(const st of ['train','train-hint','train-fail','train-solved']){const tag=geo+' '+st;
       const b=await L.launch({geo,name:'g408-'+st+'-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
@@ -80,6 +81,18 @@ L.run(async()=>{
     const m=await read(b);const st=await TS.stats(b);
     L.say(ok&&!!m.board&&st.scaled>=10,'TC-LY24s '+tag+' PRECONDITION the puzzle is up and the text scaler reached '+st.scaled+' elements',st);
     L.say(!!m.board&&Math.abs(m.board.w-m.vw)<=0.6&&m.root[0]<=m.root[1],'TC-LY24s5 '+tag+' the board stays '+(m.board&&m.board.w)+' of '+m.vw+' wide at '+(m.board&&m.board.t)+' and #root holds its content ('+m.root[0]+' of '+m.root[1]+')',{board:m.board,root:m.root});
+    L.say(b.errs.length===0,'TC-LY24s6 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
+  /* TC-LY24s7 [batch 18 B2, LY24/PZ9]: a 375 phone only 568 tall (short375, a 375 phone inside a browser's toolbars) has no room for the row under the
+     buttons with the board 375 wide (the board 375 -> 354 on trial cb5f93e73622, gate 211 TC-R344): there the row goes into the top row rather than
+     take the board (his Desk 227 'rather than shrink the board', Desk 237 B 'until the row no longer fits'). Read: the board full width, #root holds its
+     content, and Previous / Next puzzle are in ONE place (the count row or the top row, never both and never neither). */
+  if(!process.env.CT_G408_GEOS||process.env.CT_G408_GEOS.split(',').includes('short375')){const tag='short375 train';
+    const b=await L.launch({geo:'short375',name:'g408-short375',store:{ct_pool:'3'}});await b.open();let ok=true;
+    try{await Z.states['train'](b);await b.settle(1500);}catch(e){ok=false;L.note(tag+': '+String(e&&e.message||e).split('\n')[0]);}
+    const m=await read(b);
+    const under=m.prev.filter(x=>m.board&&x.t>=m.board.b-0.5).length,top=m.prev.filter(x=>x.b<=50).length;
+    L.say(ok&&!!m.board&&m.vh<700,'TC-LY24s '+tag+' PRECONDITION the puzzle is up on a phone under 700 tall ('+m.vw+'x'+m.vh+')',m.board);
+    L.say(!!m.board&&Math.abs(m.board.w-m.vw)<=0.6&&m.root[0]<=m.root[1]&&under+top===1,'TC-LY24s7 '+tag+' the board is '+(m.board&&m.board.w)+' of '+m.vw+' wide, #root '+m.root[0]+' of '+m.root[1]+', and Previous puzzle is in one place ('+under+' under the board, '+top+' in the top row)',{board:m.board,root:m.root,under,top});
     L.say(b.errs.length===0,'TC-LY24s6 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
   // TACTICS [his Desk 230 A]
   for(const geo of (process.env.CT_G408_TGEOS||'w375h667,se').split(',').filter(x=>x&&x!=='-')){const tag=geo+' tactics';

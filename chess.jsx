@@ -12878,7 +12878,7 @@ function AppMain(){
          text size the tall layout is the settled one on every tall phone, and a first-frame overflow reading must not switch it - gate 39
          TC-PZ-NOJUMP at 427x757 went red (the count row gone, 419 -> 427) when this was decided on the overflow alone */
       const g=pzGoalRef.current,gx=Math.min(17,Math.max(15,0.038*vw));const ts=g?parseFloat(getComputedStyle(g).fontSize)/gx:1;window.__ctPzTextScale=Math.round(ts*100)/100;
-      if(!(ts>=1.1))return;
+      if(!(ts>=1.1)&&!(vp.h<700))return;   /* batch 18 LY24/PZ9: a SHORT phone (under 700 tall) decides at the app's own text size too - its row is under the buttons since LY24, and where the column cannot hold the board with it (375x568: the board 375 -> 354 on trial cb5f93e73622, gate 211 TC-R344) the row goes into the top row rather than take the board (his Desk 227: 'rather than shrink the board'; Desk 237 B: 'until the row no longer fits') */
       const w=bd.getBoundingClientRect().width,full=vw-(_edge?0:6);if(!(w>0))return;
       const need=_fitOver()+Math.max(0,full-w);window.__ctPzFoldNeed=Math.round(need*10)/10;   /* the column's overflow with the board at full width (the fit loop's own reading), kept for the Layout readout */
       if(need>PZ_FOLD_SLACK)setPzFold(_st1?_pzFoldKey+'|top':_pzFoldKey);   /* batch 18 PZ9: the second step only from the first */
