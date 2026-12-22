@@ -24,6 +24,7 @@
 //              bottom is Black's (dark) - so the line and the fill read from the bottom side as the board does;
 //  TC-R555pv-e flipped back, all three read as they did at first; zero app errors.
 // CONTROL-RECORD: d7640170 2026-12-08 total=12 red=5 scope=trial:8c99c9509fd9 how=(run at 0f01a6cc) #555 B2: THE TREE BEFORE (8cabf9de's chess.jsx, every Review score from White's side) - flipped, the cards read +3.0 +1.3 +0.4 and the bar +2.8 unchanged and the graph mark stayed at 7.095: TC-R555pv-b and -c red at kunal761 and se, -d at kunal761. The fix (trial 7ce05d79ca9c) 12/0 [cited at 5ec611a9, the commit that numbered the gate 99x; run at the sha first written here, under the 9xx name; the L.say lines are unchanged by the rename]
+// CONTROL-RECORD: 82203ae3 2026-12-22 total=12 red=5 scope=trial:0f8073709d91 how=(RV47 re-key) THE TREE BEFORE (the old flip restored, chess.jsx with the RV47 change reversed): flipped, the cards read -3.0 -1.3 -0.4 and the bar -3.0 and the graph mark moved 16.97 -> 34.53: TC-R555pv-b and -c red at kunal761 and se, -d at kunal761. The fix (trial 850144f560e0) 12/0
 const L=require('../lib');const R=require('../drive/review');
 const read=(b)=>b.page.evaluate(()=>{
   const sc=[...document.querySelectorAll('[data-ct="rev-line-card"] [data-ct="rev-line-score"]')].map(e=>(e.innerText||'').trim());

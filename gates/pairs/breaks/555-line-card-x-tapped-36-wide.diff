@@ -1,11 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 095f6458..7eb3ca10 100644
+index 6a57951..08786c7 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16509,5 +16509,5 @@ function AppMain(){
-                 <span data-ct="rev-line-head" /* batch 18 RV39: the rank, the move and the score only - the sentence is in the bubble at the top (rev-line-bubble), whole */ style={{flex:'1 1 auto',minWidth:0,display:'flex',alignItems:'baseline',gap:6,whiteSpace:'nowrap',overflow:'hidden',fontSize:'clamp(14px,3.9vw,16px)',lineHeight:'20px',color:'#fff'}}><b data-ct="rev-line-rank" style={{color:sel.k===0?'#f0b429':'#c8c8d0'}}>{sel.k+1}</b><b style={{fontFamily:'ui-monospace,Menlo,monospace'}}>{c.sans[0]}</b><span data-ct="rev-line-score" style={{color:'var(--ac2)',fontWeight:800}}>{povTxt(c.txt,_revPov)}</span></span>
+@@ -17010,7 +17010,7 @@ function AppMain(){
+                 <button data-ct="rev-line-prev" aria-label="Previous move of the line" disabled={i<=0} onClick={()=>revLineGo(sel.k,i-1)} style={{...btn,opacity:i<=0?.4:1}}><StepArrow dir="left" size={22}/></button>
+                 <span data-ct="rev-line-head" /* batch 18 RV39: the rank, the move and the score only - the sentence is in the bubble at the top (rev-line-bubble), whole */ style={{flex:'1 1 auto',minWidth:0,display:'flex',alignItems:'baseline',gap:6,whiteSpace:'nowrap',overflow:'hidden',fontSize:'clamp(14px,3.9vw,16px)',lineHeight:'20px',color:'#fff'}}><b data-ct="rev-line-rank" style={{color:sel.k===0?'#f0b429':'#c8c8d0'}}>{sel.k+1}</b><b style={{fontFamily:'ui-monospace,Menlo,monospace'}}>{c.sans[0]}</b><span data-ct="rev-line-score" style={{color:'var(--ac2)',fontWeight:800}}>{c.txt}</span></span>
                  <button data-ct="rev-line-next" aria-label="Next move of the line" disabled={i>=c.moves.length} onClick={()=>revLineGo(sel.k,i+1)} style={{...btn,opacity:i>=c.moves.length?.4:1}}><StepArrow dir="right" size={22}/></button>
 -                <button data-ct="rev-line-close" aria-label="Back to the three lines" className="ct-hit44" /* #555 B3 [jobs/the-move-sheet-close-x-goes-on-its-header-line-2026-12-04]: drawn 36 wide (the note keeps its room), tapped over 44: the ::after reaches 4 into the 5 gap at its left and to the card's outer edge at its right */ onClick={()=>{bestLineTokenRef.current++;setRevLineSel(null);setBestLineBoard(null);}} style={{...btn,width:36,background:'transparent',color:'rgba(255,255,255,.8)'}}><RowIcon name="close" size={18}/></button>
 +                <button data-ct="rev-line-close" aria-label="Back to the three lines" /* #555 B3 [jobs/the-move-sheet-close-x-goes-on-its-header-line-2026-12-04]: drawn 36 wide (the note keeps its room), tapped over 44: the ::after reaches 4 into the 5 gap at its left and to the card's outer edge at its right */ onClick={()=>{bestLineTokenRef.current++;setRevLineSel(null);setBestLineBoard(null);}} style={{...btn,width:36,background:'transparent',color:'rgba(255,255,255,.8)'}}><RowIcon name="close" size={18}/></button>
                </div>
              </div>);}
+           const slots=rows==null?[null,null,null]:rows.slice(0,3);

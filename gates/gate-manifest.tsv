@@ -370,3 +370,4 @@
 411-strategy-flip.js	required	557	2026-12-22	build__1797783639411	(no header comment)	TS4 gate 411 after the run head
 412-signed-out-scan-opens-a-small-sign-in-pop-up.js	required	557	2026-12-22	build__1797783639411	gates/regress/412-signed-out-scan-opens-a-small-sign-in-pop-up.js - SIGNED OUT, SCAN WIT	SC3 gate 412
 413-show-move-on-a-brilliant-card-explains-the-move.js	required	557	2026-12-22	build__1797783639411	THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; no rev	BR12 (batch 18, B6): gate 413, Show move on a brilliant card says what the move does
+414-scores-from-whites-side-whichever-way-the-board-faces.js	required	557	2026-12-22	build__1797783639411	THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so the app runs its pooled S	RV47: gate 414 scores from White side whichever way the board faces; gate 331 re-keyed
