@@ -248,3 +248,4 @@
 332	331	raise	2026-12-21	557	build__1797783639411	batch 18 TS3: gate 405, sideways Tactics as picture F (B6)	-	f1ee231f2956
 333	332	raise	2026-12-21	557	build__1797783639411	PZ11 (batch 18, B4): gate 407, a puzzle faces its side to move after a review of his game as Black lands	-	0147526ed10b
 334	333	raise	2026-12-22	557	build__1797783639411	LY28 (batch 18, B1): gate 410 merged after PZ11 407 - floor 333 to 334	-	187d47b25ecc
+335	334	raise	2026-12-22	557	build__1797783639411	SC3 gate 412	-	09b377e07f7b
