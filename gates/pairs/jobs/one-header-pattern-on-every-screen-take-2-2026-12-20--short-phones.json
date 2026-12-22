@@ -1,19 +1,23 @@
 {
  "job": "one-header-pattern-on-every-screen-take-2-2026-12-20--short-phones",
- "about": "batch 18 #557 B2, LY24's short-phone part (his Desk 227 answer, answerDesk227_2026_12_20): on Puzzles under 700 tall Previous puzzle, the count and Next puzzle stay in the row under the buttons, the top row is the one header (Back, Puzzles, menu), the row takes at least the 31 points with the board full width and no screen scrolling, the board does not move across a hint, a wrong move and a solve, and at a larger text (x1.6 at 320x568) the row folds into the top row rather than take the board (TC-LY24s1..s6, gate 408). Graded at 375x667 (w375h667) and 320x568 (se). NOT covered: the mistakes drill and Tactics (at 320x568 the room would cost the drill its type row and cut Tactics' task - his look at the pictures claude/agents/shots/557-ly24-short-*); his look on a short phone.",
+ "about": "batch 18 #557 B2, LY24's short-phone part (his Desk 227 answer, answerDesk227_2026_12_20): on Puzzles under 700 tall Previous puzzle, the count and Next puzzle stay in the row under the buttons, the top row is the one header (Back, Puzzles, menu), the row takes at least the 31 points with the board full width and no screen scrolling, the board does not move across a hint, a wrong move and a solve, and at a larger text (x1.6 at 320x568) the row folds into the top row rather than take the board (TC-LY24s1..s6, gate 408). Graded at 375x667 (w375h667) and 320x568 (se). NOT covered: the mistakes drill and Tactics (at 320x568 the room would cost the drill its type row and cut Tactics' task - his look at the pictures claude/agents/shots/557-ly24-short-*); his look on a short phone. Also 375x568 (short375): no room for the row there, so it goes into the top row and the board stays 375 (TC-LY24s7).",
  "gate": "gates/regress/408-short-phone-puzzles-count-row.js",
  "checks": [
-  "^TC-LY24s[1-6]? "
+  "^TC-LY24s[1-7]? "
  ],
  "build": "auto",
  "situations": [
   {
    "name": "375x667",
-   "match": "^TC-LY24s[1-6]? w375h667 "
+   "match": "^TC-LY24s[1-7]? w375h667 "
   },
   {
    "name": "se",
-   "match": "^TC-LY24s[1-6]? se "
+   "match": "^TC-LY24s[1-7]? se "
+  },
+  {
+   "name": "short375",
+   "match": "^TC-LY24s[1-7]? short375 "
   }
  ],
  "breaks": [
@@ -41,6 +45,14 @@
    "why": "a short phone at a larger text keeps the count row under the buttons and the board pays for it (320 -> 299 at x1.6)",
    "mustFailIn": [
     "se"
+   ]
+  },
+  {
+   "name": "short375-row-takes-the-board",
+   "patch": "breaks/557-408-short375-row-takes-the-board.diff",
+   "why": "a short phone decides the fold only at a larger text again, so at 375x568 the count row stays under the buttons and the board pays for it (375 -> 354)",
+   "mustFailIn": [
+    "short375"
    ]
   }
  ],
