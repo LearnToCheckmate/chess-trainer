@@ -808,7 +808,11 @@ const OPERA_BLACK_LONG=process.env.CT_INV_OPERA_BLACK!==undefined?process.env.CT
    rating moved to the captured-pieces line, so at 375x568 the default 'DukeKarlCountIsouard99' now prints whole and that geometry had NO
    signalled cut left - TC-INV-04c's non-empty-population check went red there (531/1 on trial 930b0781b021, signalledMeasured 0 on every
    screen). The long pasted name is still cut there (219 of 309, 0.71, readable), so it is the member again. */
-const OPERA_BLACK_AT={kunal730:OPERA_BLACK_LONG,short375:OPERA_BLACK_LONG};
+/* batch 18 LY3 (B4; jobs/formatting-audit-p2-p3-2026-11-12, FMT-A-13): kunal761 joins them. Its only signalled cut was Home's DEV BUILD STAMP
+   (394 of text in 351 at 375, ellipsed); LY3 draws the stamp 0.6px closer so it is whole (338 in 338), the walk met no ellipsed text there and the
+   non-empty-population check went red (738/1, signalledMeasured 0, on trial edf5ccc04615) - correctly, as at kunal730 in #553. The member is the
+   same: the reference game's Black side under its long pasted name, cut in the 375 player bar. */
+const OPERA_BLACK_AT={kunal730:OPERA_BLACK_LONG,short375:OPERA_BLACK_LONG,kunal761:OPERA_BLACK_LONG};
 const READ_PIN={
   /* 'se/lesson-demo':[['Italian Game',18,80]] RETIRED at #549 item (100) [jobs/labels-truncate-in-shared-rows-2026-09-24; Amber:
      flags/amber-549-lesson-name-own-line]: the lesson name left the footer's control row for its own line at the top of the moves
