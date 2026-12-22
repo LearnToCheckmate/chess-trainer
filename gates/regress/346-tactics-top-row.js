@@ -21,6 +21,7 @@
 // motif, so j3a, j3b, j3c and j3d go red.
 // CONTROL-RECORD: 6c9e247f 2026-12-10 total=42 red=34 scope=trial:0f69562afb7e how=(run at 4fe66ea7) #555 B2 job 3 (b), THE TREE BEFORE (922deeab's chess.jsx f6991e59df14: the tabs in the top row, no Previous motif, the count in the card): j3a, j3b, j3c, j3d and j3f red at 375x761, 390x844 and 320x568 (the top row reads Back, Tactics, Strategy, Menu; no count or name there; every tap on Previous or Next in the top row finds nothing); j3e and j3g stay green; the head 46/0 (trial b59b50960da5)
 // CONTROL-RECORD: d3d30350 2026-12-11 total=46 red=10 scope=trial:c8766586b794 how=#555 B2x, THE SUBJECT REMOVED: the #555 suite bundle, before the count dropped its word at 360 wide or less - every count line at se red (10: 'Motif N of 13' / 'Idea N of 18' where '1 of 13' / '1 of 18' is pinned), kunal761 and 390 green (the full form kept); the fixed tree (trial 5720f2465493) 46/0
+// CONTROL-RECORD: 5c4e9ce8 2026-12-22 total=46 red=3 scope=trial:49aa72c0c5fe how=batch 18 B3 LY21, its first trial (NavRow3's count box with whiteSpace nowrap, so the idea's name could not take its second line): TC-R555j3f red at kunal761 (6 of 18 cut), 390 (7 of 18) and 320x568 (4 of 18); the fix (trial 05e32227a583) green
 const L=require('../lib');const D=require('../drive/lesson');
 const GEOS=(process.env.CT_G991_GEOS||'kunal761,390,se').split(',');
 const TARGET=226;
