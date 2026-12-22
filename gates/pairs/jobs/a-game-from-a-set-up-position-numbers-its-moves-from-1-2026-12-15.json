@@ -1,0 +1,12 @@
+{
+ "job": "a-game-from-a-set-up-position-numbers-its-moves-from-1-2026-12-15",
+ "about": "PL8: a game from a set-up position is numbered from that position's move (scan, gallery PLY-3, Review's Play from here on a game ply and on the analysis board). Gate 371 runs at kunal761 only (the numbering is text, not geometry). Not covered: a drill card with no known move number, which starts at 1.",
+ "gate": "gates/regress/371-play-moves-numbered-from-the-set-up-position.js",
+ "checks": ["TC-PL8-"],
+ "situations": [ {"name": "kunal761"} ],
+ "breaks": [
+  {"name": "analysis-board-starts-at-move-1", "patch": "breaks/371-analysis-board-starts-at-move-1.diff", "why": "the old line: Play from here on the analysis board hands Play a FEN at move 1"},
+  {"name": "play-ignores-the-set-up-move-number", "patch": "breaks/371-play-ignores-the-set-up-move-number.diff", "why": "fenPlyBase returns 0, so Play numbers every set-up game from 1"}
+ ],
+ "timeoutSec": 900
+}
