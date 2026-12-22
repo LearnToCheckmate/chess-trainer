@@ -1,10 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
+index 43b234a4..c13200bb 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13461,5 +13461,5 @@
+@@ -13671,7 +13671,7 @@ function AppMain(){
+           {(learnPhase==='practice'||lessonRow7s)&&<RowBtn ct={learnPhase==='practice'?'lesson-flip':'lesson-row-flip'} onClick={()=>setFlip(f=>!f)} label="Flip board" flex="1 1 0"><RowIcon name="flip"/></RowBtn>}{/* batch 17 LY20 (his q6 = Desk 202 A): Back at the left end, Now I'll try it, Play, Analyze and More (practice: Hints, Try again, Analyze, More), FLIP, then Forward at the right end; under 360 the demo's Flip and Analyze stay in the More sheet (lessonRow7) */}
            {learnPhase!=='practice'&&<FootBtn onClick={()=>{setDemoPlaying(false);setDemoPly(p=>Math.min(learnLine.length,p+1));}} label="Forward a move" flex="1 1 0"><StepArrow dir="right"/></FootBtn>}
          </div>
--        {inFlow&&_lessonCountRow(44,true)}{_lsd&&_lessonSideCount}
-+        {inFlow&&_lessonCountRow(44,true)}
+-        {inFlow&&_lessonRow3()}{_lsd&&_lessonSideCount}
++        {inFlow&&_lessonRow3()}
        </div>);};
    /* THE MOVES ON ONE LINE, under the board as Game review's strip: in the demo the whole line, the moves still to come greyed and the move on
+      the board boxed; in practice only the moves played (the line is what he is being asked for, so it is not shown ahead). One row, never
