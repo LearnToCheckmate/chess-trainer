@@ -31,10 +31,14 @@
 //  TC-LY24t3 the row takes at least 31 under the buttons, the board is the screen's full width, and #root holds its content.
 //  TC-LY24t4 the motif's idea is never cut silently: it fits its box, or the box scrolls (overflow-y auto or scroll) and scrolled to its end shows
 //            the idea's last line inside it.
-// CONTROL-RECORD: 21d39b45 2026-12-21 total=32 red=6 scope=trial:801efd2b73cb how=batch 18 B2 pairs break count-back-in-the-top-row (557-408-count-back-in-the-top-row.diff, CT_G408_TGEOS=-): TC-LY24s1, s2, s3 red at w375h667 and se; the real tree (6df7c4d57a0b) 14/14 and 17/17. Also THE TREE BEFORE (dc36084b, f9e11cf2ea78) read the same 6 red of 32 at b0ff0479, when this gate was 404
-// CONTROL-RECORD: 21d39b45 2026-12-21 total=32 red=1 scope=trial:427b2a2099dc how=batch 18 B2 pairs break no-fold-at-larger-text (557-408-no-fold-at-larger-text.diff, CT_G408_TGEOS=-): TC-LY24s5 red at se x1.6 (the board pays for the row)
-// CONTROL-RECORD: 21d39b45 2026-12-21 total=13 red=6 scope=trial:4218c9991e4e how=batch 18 B2 pairs break tactics-count-back-in-the-top-row (557-408-tactics-count-back-in-the-top-row.diff, CT_G408_GEOS=-): TC-LY24t1, t2, t3 red at w375h667 and se; the real tree (9b43aea1a203) 5/5 and 5/5
-// CONTROL-RECORD: 21d39b45 2026-12-21 total=13 red=1 scope=trial:f3617990ad60 how=batch 18 B2 pairs break tactics-idea-box-clips (557-408-tactics-idea-box-clips.diff, CT_G408_GEOS=-): TC-LY24t4 red at se (the Fork idea 89 in 72, clipped, not scrolled)
+// The four records cited at 21d39b45 (where this file was named 405, so control-audit read them BAD-RECORD) were re-run at 6eafaeee, after the
+// run-head merge (ce2daa92), by the grading machine (both pairs jobs ALL CHECKED, base 6eafaeeed661), and replace them:
+// CONTROL-RECORD: 6eafaeee 2026-12-22 total=31 red=6 scope=trial:388ad78fb865 how=batch 18 B2 pairs break count-back-in-the-top-row (557-408-count-back-in-the-top-row.diff, CT_G408_TGEOS=-): TC-LY24s1, s2, s3 red at w375h667 and se; the real tree (eb67bb548a57) 14/14 and 17/17
+// CONTROL-RECORD: 6eafaeee 2026-12-22 total=31 red=2 scope=trial:0207c8dfc8ef how=batch 18 B2 pairs break count-in-the-top-row-and-under (CT_G408_TGEOS=-): one line red at w375h667 and one at se (the count in the top row as well as the row under)
+// CONTROL-RECORD: 6eafaeee 2026-12-22 total=31 red=1 scope=trial:23e2b475feba how=batch 18 B2 pairs break no-fold-at-larger-text (557-408-no-fold-at-larger-text.diff, CT_G408_TGEOS=-): TC-LY24s5 red at se x1.6 (the board pays for the row)
+// CONTROL-RECORD: 6eafaeee 2026-12-22 total=10 red=6 scope=trial:0d33d089b2c4 how=batch 18 B2 pairs break tactics-count-back-in-the-top-row (557-408-tactics-count-back-in-the-top-row.diff, CT_G408_GEOS=-): TC-LY24t1, t2, t3 red at w375h667 and se; the real tree (e5d90d03725c) 5/5 and 5/5
+// CONTROL-RECORD: 6eafaeee 2026-12-22 total=10 red=1 scope=trial:71476cc9b2ba how=batch 18 B2 pairs break tactics-idea-box-clips (557-408-tactics-idea-box-clips.diff, CT_G408_GEOS=-): TC-LY24t4 red at se (the idea clipped, not scrolled)
+// CONTROL-RECORD: 6eafaeee 2026-12-22 total=10 red=4 scope=trial:189205c4ddfb how=batch 18 B2 pairs break tactics-fit-ignores-the-count-row (CT_G408_GEOS=-): two lines red at w375h667 and two at se (the board sized as if the count row took no room)
 const L=require('../lib');const Z=require('../drive/puzzles');const H=require('../drive/home');const TS=require('../drive/textscale');
 const read=(b)=>b.page.evaluate(()=>{
   const R=e=>{const q=e.getBoundingClientRect();return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
