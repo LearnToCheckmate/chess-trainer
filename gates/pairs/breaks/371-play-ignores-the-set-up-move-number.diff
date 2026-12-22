@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index cfeaed62..cbe27f32 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4406,5 +4406,5 @@ function offFreeSpot(full,short,sTop,sBot){ /* #550 lead (checker seat 2, notice
+    set-up position, from its FEN's own move counter - 2*(fullmove-1), plus one when Black is to move - the same count pgnStart gives a
+    review (plyBase), so the Play move list numbers a game set up at move 3 from 3, as its review does. 0 for no FEN or the initial position. */
+-function fenPlyBase(fen){if(!fen)return 0;const f=String(fen).trim().split(/\s+/);const full=Math.max(1,parseInt(f[5],10)||1);return 2*(full-1)+(f[1]==='b'?1:0);}
++function fenPlyBase(fen){if(!fen||!/ [wb] /.test(''))return 0;const f=String(fen).trim().split(/\s+/);const full=Math.max(1,parseInt(f[5],10)||1);return 2*(full-1)+(f[1]==='b'?1:0);}
+ /* PL8: the FEN with its fullmove field set to n (toFEN always writes '0 1') */
+ function fenWithMove(fen,n){const f=String(fen||'').trim().split(/\s+/);while(f.length<6)f.push(f.length===4?'0':'1');f[5]=String(Math.max(1,n|0));return f.join(' ');}
