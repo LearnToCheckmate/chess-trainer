@@ -12837,10 +12837,18 @@ function AppMain(){
     const box=tx&&tx.parentElement;const cutTx=!!(tx&&box&&tx.getBoundingClientRect().width>box.clientWidth+0.5);
     const cutW=[...row.querySelectorAll('[data-ct="pz-prev-word"],[data-ct="pz-next-word"],[data-ct="drill-prev-word"],[data-ct="drill-next-word"]')].some(w=>{const b=w.parentElement;return b&&b.scrollWidth>b.clientWidth+0.5;});
     if(cutTx&&pzRowLvl<4)setPzRowLvl(pzRowLvl+1);   /* 0..2 the size steps 16, 15, 14; batch 18 LY24's short-phone part (gate 178 TC-R248b: 'Puzzle 1 of 111 ▾' cut in the count row at 320x568 and 360x640 at 125% text) 3 drops the word 'Puzzle', 4 reads N/M - the numbers never cut */if(cutW&&!pzRowBare)setPzRowBare(true);}catch(e){}});
+  /* batch 18 PZ9: a text size changed after the row was laid out (the larger-text setting, a late font) re-sizes the count's text and its words
+     without a render of their own, so the steps above never ran and the count stayed cut ('Puzzle 1 of 111' at kunal761 x1.25 with the larger
+     text read on the tree before). A ResizeObserver on the row's text renders once when any of it changes size, and the steps above run. */
+  const [,setPzRowTick]=useState(0);const pzRowRoRef=useRef(null);
+  useEffect(()=>{try{if(typeof ResizeObserver==='undefined')return;if(!pzRowRoRef.current)pzRowRoRef.current=new ResizeObserver(()=>setPzRowTick(t=>t+1));   /* one observer for the screen's life: observing an element already observed is a no-op, so each element costs one render when first seen (its size then, which a text scaler may already have changed) and one per change of size after */
+    const row=pzBotRef.current&&pzBotRef.current.querySelector('[data-ct="pz-count-row"][data-pzw="1"],[data-ct="drill-count-row"][data-pzw="1"]');if(!row)return;
+    row.querySelectorAll('[data-ct="pz-count-txt"],[data-ct="drill-count-txt"],[data-ct="pz-count-tier"],[data-ct="pz-prev-word"],[data-ct="pz-next-word"],[data-ct="drill-prev-word"],[data-ct="drill-next-word"]').forEach(e=>pzRowRoRef.current.observe(e));}catch(e){}});
+  useEffect(()=>()=>{try{pzRowRoRef.current&&pzRowRoRef.current.disconnect();}catch(e){}},[]);
   const pzGoalRef=useRef(null),pzGoalHRef=useRef(0);   /* #555 B1: the goal line's height while unsolved, which 'Solved' keeps on a short-phone layout */
   useLayoutEffect(()=>{try{const e=pzGoalRef.current;if(e&&!puzSolved){const h=e.getBoundingClientRect().height;if(h>0)pzGoalHRef.current=h;}}catch(e){}});
   const _pzFoldKey=vp.w+'x'+vp.h;
-  const pzShort=!wide&&(vp.h<700||pzFold===_pzFoldKey);   /* #555 B1: the Puzzles screen's short-phone layout: under 700 tall, or a tall phone whose column cannot hold the board (pzFold) */
+  const pzShort=!wide&&(vp.h<700||pzFold===_pzFoldKey||pzFold===_pzFoldKey+'|top');   /* #555 B1: the Puzzles screen's short-phone layout: under 700 tall, or a tall phone whose column cannot hold the board (pzFold) */
   /* batch 18 LY24's short-phone part (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his Desk 227 answer, 8:59pm ET Sun 20 Dec:
      'on phones under 700 tall shrink the task box above the board so Previous, the count and Next stay in the row under the buttons and the
      board stays full width', on Puzzles, the mistakes drill and Tactics): ON PUZZLES under 700 tall the count row is under the buttons as on a tall phone,
@@ -12850,11 +12858,19 @@ function AppMain(){
      costs it its row of types (the slot falls from 54 to 2 with the task at three lines, to 20 with the task a two-line scroller - under
      DRILL_TYPE_MIN either way), so it waits on a ruling with the pictures (claude/agents/shots/557-ly24-short-*). Only a TALL phone whose column cannot hold the board at a larger text size (pzFold) still folds them
      into the top row - that fold is #555 B1's answer to a larger text, not to a short screen, and his answer does not reach it. */
-  const pzNavTop=!wide&&pzFold===_pzFoldKey;
+  /* batch 18 PZ9 (jobs/puzzles-folds-at-text-x1-5-where-it-has-room-not-to-2026-12-11, his Desk 237 B, 2:15pm ET Mon 21 Dec: 'at larger text keep
+     Previous, the count and Next under the buttons until the row no longer fits; at x1.5 the words do not fit, so the arrows show as icons, as on
+     the smallest phones'): THE FOLD IS TWO STEPS. A column that cannot hold the board takes the short-phone layout first (pzFold = the size: the
+     chips behind the Hint, the messages as overlays, no verdict slot) with the count row STILL under the buttons, as a short phone has it since
+     LY24; only if that column still cannot hold the board (read again, the same _fitOver reading) does the row go into the top row (pzFold =
+     the size + '|top'). Measured on the tree before at kunal761: x1.25 need -42.4 (no fold), x1.5 need 4.6 and x1.6 need 17.8 folded straight to
+     the top row while the short layout had the room for the row. Each step is decided once per screen size and held, so the board never jumps. */
+  const pzNavTop=!wide&&pzFold===_pzFoldKey+'|top';
   useLayoutEffect(()=>{
     if(!pzLow||pzView!=='browse'||wide){if(pzFold!==null)setPzFold(null);return;}   /* batch 18 LY24's short-phone part: was also vp.h<700, where the top row always held the count; now a short phone has the count row too, so at a larger text size it folds the same way a tall phone does (gate 205: at 320x568 x1.6 the row cost the board 320 -> 299, at x2.4 265 -> 192 and a scroll) */
-    if(pzFold===_pzFoldKey)return;
-    if(pzFold!==null){setPzFold(null);return;}
+    const _st1=pzFold===_pzFoldKey;   /* batch 18 PZ9: the first step taken (short layout, the row under the buttons); read again for the second */
+    if(pzFold===_pzFoldKey+'|top')return;
+    if(pzFold!==null&&!_st1){setPzFold(null);return;}
     /* the room, read from the column as laid out and before it is painted: the fit loop's own overflow reading (_fitOver) with the current
        board's shortfall from its width cap added back, so a trim the fit loop has made does not count */
     try{const bd=boardRef.current;if(!(pzStackH>0)||!bd)return;
@@ -12865,7 +12881,7 @@ function AppMain(){
       if(!(ts>=1.1))return;
       const w=bd.getBoundingClientRect().width,full=vw-(_edge?0:6);if(!(w>0))return;
       const need=_fitOver()+Math.max(0,full-w);window.__ctPzFoldNeed=Math.round(need*10)/10;   /* the column's overflow with the board at full width (the fit loop's own reading), kept for the Layout readout */
-      if(need>PZ_FOLD_SLACK)setPzFold(_pzFoldKey);
+      if(need>PZ_FOLD_SLACK)setPzFold(_st1?_pzFoldKey+'|top':_pzFoldKey);   /* batch 18 PZ9: the second step only from the first */
       /* the board fits at full width but a trim made before the stack settled keeps it short (the fit loop grows back only past 24px of
          slack: measured 370 with 9 to spare at 375x761 x1.5, the trim -42 against a height cap the stack had moved): hand it back, by the
          shortfall, so the column then overflows by need (<= 0) and the fit loop has nothing to undo */
