@@ -3883,6 +3883,35 @@ function brilWhyOf(why,who){
   return s.replace(/\bYou (gave|give) up\b/g,w+' $1 up').replace(/\bYou (left|leave) the\b/g,w+' $1 the').replace(/\bfor you\b/g,'for '+w)
     .replace(/\bagainst you\b/g,'against '+w).replace(/\byou are winning\b/g,w+' is winning').replace(/\byou hold\b/g,w+' holds').replace(/\byou keep\b/g,w+' keeps');
 }
+/* batch 18 BR12 (jobs/show-move-on-a-brilliant-card-explains-the-move-2026-12-20; his #556 recording of Sat 19 Dec): Show move on a
+   brilliant-move card printed only 'Play Nxg4: squares highlighted.' It now says, after the move, what the move does, in the card's own
+   words - the explanation the card shows after the find, which the review wrote from the engine's facts (brilCardWhy: what it gives up,
+   the line that follows, the evaluation) - said in the present tense, because the move has not been played yet. A famous card's name
+   opener ('Tal. Tal gave up ...') drops the bare name. A card with no stored sentence reads the board (concreteRead, else what it takes).
+   Pure, so gate 413 runs the shipped function. */
+function brilShowTxt(p,pos,san){
+  const mv0=String(san||'');
+  try{
+    let s=String((p&&p.explain)||'').trim();const w=String((p&&p.who)||'').trim();
+    if(w&&s.indexOf(w+'. ')===0)s=s.slice(w.length+2).trim();
+    if(s){
+      s=s.replace(/\bYou gave up\b/g,'You give up').replace(/\bYou left the\b/g,'You leave the').replace(/\bYou took the\b/g,'You take the')
+        .replace(/\bYou played\b/g,'You play').replace(/\bthe position still read\b/g,'the position still reads');
+      if(w){const e=w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');s=s.replace(new RegExp(e+' gave up\\b','g'),w+' gives up').replace(new RegExp(e+' left the\\b','g'),w+' leaves the');}
+      return mv0+'. '+s;
+    }
+    const mv=pos&&findMoveBySAN(pos,mv0);
+    if(mv){const cr=concreteRead(pos,mv);const c0=mv0.replace(/[+#]$/,'');
+      const pc=pos.board[mv.fr][mv.fc],cap=pos.board[mv.tr][mv.tc],g2=makeMove(pos,mv),them=opp(pos.turn);
+      const give=pc&&pc.t!=='k'&&seeSq({...g2,turn:them},mv.tr,mv.tc,them)>0&&(SEEVAL[pc.t]||0)>(cap?(SEEVAL[cap.t]||0):0);   /* the piece is offered (brilHint's test) */
+      const chk=getStatus(g2)==='check';
+      const g0=give?('You give up the '+(PNAME[pc.t]||'piece')+' on '+rc2sq(mv.tr,mv.tc)+(cap?(' for '+(cap.t==='p'?'a pawn':('a '+(PNAME[cap.t]||'piece')))):'')+(chk?', with check.':'.')):'';
+      if(g0)return mv0+'. '+g0+((cr&&cr.say&&/mate|fork|pin|discover|promot/.test(cr.say))?(' '+cr.say):'');   /* with the give said, only a reading that adds a reason (a mate, fork, pin) follows */
+      if(cr&&cr.say)return cr.say.indexOf(c0+' ')===0?cr.say:(mv0+'. '+cr.say);
+      return mv0+'. '+(g0||(brilPlainTxt(pos,mv,false)+'.'));}
+  }catch(e){}
+  return mv0+': squares highlighted.';
+}
 // The player's name on a card, from the account id ('cc:peterpatzer' -> 'peterpatzer').
 function followWho(acct){const a=String(acct||'');const i=a.indexOf(':');return i>=0?a.slice(i+1):a;}
 /* From one review (rows `out`, its positions and plies, the side `uc` the followed player had, his account id and the game's first ply
@@ -17996,7 +18025,7 @@ function AppMain(){
                 {/* batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18: the drill row is RowBtn, icons only at every width;
                     Previous and Next card are the blue NavTri (another card, not a move) */}
                 <RowBtn ct="drill-hint" label="Hint" dis={puzSolved} onClick={()=>setPuzMsg('💡 '+pzText(p).hint)}><RowIcon name="hint"/></RowBtn>
-                <RowBtn ct="drill-show" label="Show move" dis={puzSolved} onClick={()=>{setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}}><RowIcon name="show"/></RowBtn>
+                <RowBtn ct="drill-show" label="Show move" dis={puzSolved} onClick={()=>{setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+((p.brill&&puzStep===0)?brilShowTxt(p,p.pos,p.sol[0]):(p.sol[puzStep]+': squares highlighted.')));/* batch 18 BR12: a brilliant card says what the move does */}}><RowIcon name="show"/></RowBtn>
                 <RowBtn ct="drill-reset" label="Reset" onClick={()=>loadExternal(curPuz)}><RowIcon name="reset"/></RowBtn>
               </div>
               {puzSolved&&mistakeMode&&(<div style={{position:'absolute',inset:0,display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:6,alignItems:'stretch'}}>{/* #550 a37 (jobs/drill-reset-after-solving-2026-11-12), Kunal: "give me the option to reset the board even after I get the answer right so I can redo it" - a solved card keeps Reset beside Analyse, in the same box, so nothing changes height */}{(pzLine&&pzLine.i!=null)?(<>{/* #553 (flags/amber-553-mate-line-player): playing the mate line - one move per tap, back and forward, and the curled arrow back to the position after his move; the same three slots, so nothing changes height */}<RowBtn ct="pz-line-back" label="Previous move of the line" dis={pzLine.i<0} onClick={()=>pzLineGo(pzLine.i-1)}><LineTri dir="left"/></RowBtn><RowBtn ct="pz-line-fwd" label="Next move of the line" dis={pzLine.i>=pzLine.chk.plies.length-1} onClick={()=>pzLineGo(pzLine.i+1)}><LineTri dir="right"/></RowBtn><RowBtn ct="pz-line-reset" label="Back to the position" onClick={pzLineReset}><RowIcon name="reset"/></RowBtn></>):(<><RowBtn ct="drill-analyse" label="Analyze this position on the review board" onClick={analyseFromDrill}><RowIcon name="analyze"/></RowBtn><RowBtn ct="drill-reset-solved" label="Reset" onClick={()=>loadExternal(curPuz)}><RowIcon name="reset"/></RowBtn>{pzLine&&(<RowBtn ct="pz-line-play" label={'Show the mate in '+pzLine.chk.n} onClick={()=>pzLineGo(0)}><PlayCircle/></RowBtn>)}</>)}</div>)}
@@ -18009,7 +18038,7 @@ function AppMain(){
         <div style={{position:'relative'}}>
         {(<div aria-hidden={(p&&puzSolved)||undefined} aria-disabled={!p||undefined} style={{display:'flex',gap:7,flexWrap:'wrap',justifyContent:'center',visibility:(p&&puzSolved)?'hidden':'visible',pointerEvents:(!p||puzSolved)?'none':'auto',...(!p?{opacity:.42}:null)}}>
           <button onClick={()=>setPuzMsg('💡 '+pzText(p).hint)} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>💡 Hint</button>
-          <button onClick={()=>{setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>👁 Show move</button>
+          <button onClick={()=>{setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+((p.brill&&puzStep===0)?brilShowTxt(p,p.pos,p.sol[0]):(p.sol[puzStep]+': squares highlighted.')));}} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>👁 Show move</button>
           <button onClick={()=>loadExternal(curPuz)} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>↺ Reset</button>
         </div>)}
         {puzSolved&&mistakeMode&&(<div style={{position:'absolute',inset:0,display:'flex',justifyContent:'center',alignItems:'center'}}><button data-ct="drill-analyse" onClick={analyseFromDrill} aria-label="Analyze this position on the review board" style={btn('rgba(var(--acr),.16)','1px solid rgba(var(--acr),.55)','#fff')}>{'\u2315 Analyze this position'}</button></div>)}
