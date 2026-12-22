@@ -12,7 +12,7 @@
 //  e  Not now closes it, and a tap outside it closes it.
 //  f  SIGNED IN (the harness signs in through CTCloud._emit, the same seam onAuthStateChanged uses - gate 28's way): the tap shows no pop-up and opens the picker.
 // KNOW ITS LIMIT: the camera itself and iOS's own file sheet are not exercised; the picker is read as the input's click() being called.
-// CONTROL-RECORD: PENDING
+// CONTROL-RECORD: a55f9d82 2026-12-22 total=27 red=16 scope=trial:fccca4036737 how=THE TREE BEFORE (7f22881b's chess.jsx = fccca4036737, built as a trial bundle): every line that needs the pop-up goes red (b heading, Account not opened, c buttons/44/inside-screen, d no scan line, e Not now and tap outside) at both geometries, and the gate carries on
 const L=require('../lib');const P=require('../drive/play');
 const GEOS=(process.env.CT_G412_GEOS||'kunal761,se').split(',');
 const POP='[data-ct="scan-signin"]';
@@ -22,7 +22,9 @@ async function pop(b){return b.page.evaluate(()=>{const e=document.querySelector
   return {x:r.left,y:r.top,w:r.width,h:r.height,right:r.right,bottom:r.bottom,text:e.innerText.replace(/\s+/g,' ').trim(),go:q('[data-ct="scan-signin-go"]'),no:q('[data-ct="scan-signin-no"]'),cut:all||e.scrollHeight>e.clientHeight+1,vw:innerWidth,vh:innerHeight};});}
 const acctOpen=b=>b.page.evaluate(()=>/Sign in with Google|Sign-in unavailable here/.test(document.body.innerText)&&!document.querySelector('[data-ct="scan-signin"]'));
 const camRect=b=>b.rect('[data-ct="scan-camera"]');
-async function tapCam(b){await b.page.evaluate(()=>document.querySelector('[data-ct="scan-camera"]').click());await b.settle(350);}
+async function tapCam(b){await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="scan-camera"]');if(e)e.click();});await b.settle(350);}
+// a tap on a pop-up element that may be missing: false (and the assertion after it goes red on its own) rather than a throw that hides every later line
+async function tapSel(b,sel,ms){const ok=await b.page.evaluate(q=>{const e=document.querySelector(q);if(!e)return false;e.click();return true;},sel);await b.settle(ms||350);return ok;}
 L.run(async()=>{
   for(const geo of GEOS){
     const T=geo+' ';
@@ -41,7 +43,7 @@ L.run(async()=>{
     L.say(!!p&&!!p.go&&!!p.no&&p.go.h>=44&&p.no.h>=44,T+'c both buttons are at least 44 tall ('+(p&&p.go&&p.go.h)+' and '+(p&&p.no&&p.no.h)+')');
     L.say(!!p&&p.x>=-0.5&&p.right<=p.vw+0.5&&p.y>=-0.5&&p.bottom<=p.vh+0.5&&!p.cut&&!p.go.cut&&!p.no.cut,T+'c the pop-up is inside the screen and nothing in it is cut',p&&{x:p.x,right:p.right,y:p.y,bottom:p.bottom,cut:p.cut});
     // d Sign in
-    await b.page.evaluate(()=>document.querySelector('[data-ct="scan-signin-go"]').click());await b.settle(350);
+    await tapSel(b,'[data-ct="scan-signin-go"]');
     L.say((await pop(b))===null&&(await acctOpen(b)),T+'d Sign in closes the pop-up and opens the Account sheet');
     const said=await b.page.evaluate(()=>/Sign in to scan a board/.test(document.body.innerText));
     L.say(!said,T+'d ... and the Account sheet has no "Sign in to scan a board" line at its bottom (that line goes)');
@@ -50,7 +52,7 @@ L.run(async()=>{
     const c=await L.launch({geo:L.geoKey(geo),name:'g412e-'+geo,store:{ct_pool:'3'}});await c.open();
     await P.states['setup'](c);await c.settle(300);
     await tapCam(c);const e0=await pop(c);
-    await c.page.evaluate(()=>document.querySelector('[data-ct="scan-signin-no"]').click());await c.settle(300);
+    await tapSel(c,'[data-ct="scan-signin-no"]',300);
     L.say(!!e0&&(await pop(c))===null&&!(await acctOpen(c)),T+'e Not now closes the pop-up and opens nothing');
     await tapCam(c);const e1=await pop(c);
     await c.page.mouse.click(4,c.geo?Math.min(c.geo.h-4,200):200);await c.settle(300);
