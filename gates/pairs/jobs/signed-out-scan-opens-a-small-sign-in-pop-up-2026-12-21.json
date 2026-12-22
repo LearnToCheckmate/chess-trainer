@@ -1,0 +1,29 @@
+{
+ "job": "signed-out-scan-opens-a-small-sign-in-pop-up-2026-12-21",
+ "about": "#557 B1 (batch 18 SC3, his Desk 236 A): signed out, Scan with camera opens a small Sign in to scan a board pop-up (Sign in, Not now) instead of the Account sheet with a line at its bottom. Gate 412 holds it at 375x761 and 320x568. NOT COVERED: the camera and iOS's own file sheet.",
+ "gate": "gates/regress/412-signed-out-scan-opens-a-small-sign-in-pop-up.js",
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^se "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "scan-back-to-account-sheet",
+   "patch": "breaks/557-sc3-scan-back-to-account-sheet.diff",
+   "why": "signed-out Scan goes back to opening the Account sheet with the line at its bottom: no pop-up"
+  },
+  {
+   "name": "not-now-and-veil-do-nothing",
+   "patch": "breaks/557-sc3-not-now-and-veil-do-nothing.diff",
+   "why": "the pop-up opens but Not now and a tap outside it no longer close it"
+  }
+ ],
+ "timeoutSec": 1200
+}
