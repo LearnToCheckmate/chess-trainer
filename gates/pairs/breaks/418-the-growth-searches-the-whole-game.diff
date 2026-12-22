@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 58367b7f..bfc93630 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10252,5 +10252,5 @@ function AppMain(){
+            whose stored values already carry them. _eng.prefix says how many plies were taken. */
+         const _pre=new Set();
+-        if(!_deep){try{const pf=revPrefixOf(evalCacheAll(),res.plies,_st.fen,_lv,res.positions);
++        if(!_deep&&!_grow){try{const pf=revPrefixOf(evalCacheAll(),res.plies,_st.fen,_lv,res.positions);
+           if(pf&&pf.c.bU&&pf.c.aU){const c=pf.c,M=pf.M;
+             for(let i=0;i<M;i++){evW[i]=c.evW[i];ev2W[i]=c.ev2W?c.ev2W[i]:null;bU[i]=c.bU[i];aU[i]=c.aU[i];pvU[i]=Array.isArray(c.pvU)?(c.pvU[i]||null):null;_pre.add(i);}
