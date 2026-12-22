@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 52ea3bf..59b9a0f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12881,7 +12881,7 @@ function AppMain(){
+       if(!(ts>=1.1))return;
+       const w=bd.getBoundingClientRect().width,full=vw-(_edge?0:6);if(!(w>0))return;
+       const need=_fitOver()+Math.max(0,full-w);window.__ctPzFoldNeed=Math.round(need*10)/10;   /* the column's overflow with the board at full width (the fit loop's own reading), kept for the Layout readout */
+-      if(need>PZ_FOLD_SLACK)setPzFold(_st1?_pzFoldKey+'|top':_pzFoldKey);   /* batch 18 PZ9: the second step only from the first */
++      if(need>PZ_FOLD_SLACK)setPzFold(_pzFoldKey+'|top');   /* batch 18 PZ9: the second step only from the first */
+       /* the board fits at full width but a trim made before the stack settled keeps it short (the fit loop grows back only past 24px of
+          slack: measured 370 with 9 to spare at 375x761 x1.5, the trim -42 against a height cap the stack had moved): hand it back, by the
+          shortfall, so the column then overflows by need (<= 0) and the fit loop has nothing to undo */

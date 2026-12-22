@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 69a05931..6814685a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6408,5 +6408,5 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+     const _pri={..._ab,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800};
+     const _chip={flexShrink:0,fontSize:13,color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px'};
+-    const _box={flex:'1 1 auto',minHeight:0,overflowY:'auto',background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.26)',borderRadius:12,padding:'8px 12px',fontSize:'clamp(14px,3.1vw,15px)',color:'rgba(255,255,255,.9)',lineHeight:1.45,marginBottom:0 /* #555 B2: the box is above the board now; the 6 under it is the board's own margin */};
++    const _box={flex:'1 1 auto',minHeight:0,overflowY:'hidden',background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.26)',borderRadius:12,padding:'8px 12px',fontSize:'clamp(14px,3.1vw,15px)',color:'rgba(255,255,255,.9)',lineHeight:1.45,marginBottom:0 /* #555 B2: the box is above the board now; the 6 under it is the board's own margin */};
+     /* #555 B2 job 3 (b), his q4 (Desk 152 A, 9 Dec 2026): upright, the card's header holds the Tactics/Strategy switch (it left the top row,
+        which is now Back, Previous, 'Motif N of 13' over the motif's name, Next, Menu, as the drills have it); Tactics keeps its level chip */
