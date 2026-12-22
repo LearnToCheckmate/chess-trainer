@@ -7131,6 +7131,7 @@ function AppMain(){
   const [scanBest,setScanBest]=useState(null);
   const scanBestEngRef=useRef(null);const scanArmRef=useRef(false);
   const scanInputRef=useRef(null);
+  const [scanSignAsk,setScanSignAsk]=useState(false); // batch 18 SC3 (his Desk 236 A): signed out, Scan with camera opens a small pop-up instead of the Account sheet
   const uploadInputRef=useRef(null);
   const timeCtrlRef=useRef(null);
   const [clock,setClock]=useState({w:0,b:0,run:false}); // ms remaining; run starts after move 1
@@ -14867,7 +14868,7 @@ function AppMain(){
             :(<div style={{padding:'10px 13px',borderRadius:12,background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',fontSize:'clamp(14px,2.6vw,14px)',color:'var(--ac2)',lineHeight:1.45}}>♟ Continuing from your reviewed position. You'll play <b>{pColor==='w'?'White':'Black'}</b> (the side to move): switch the color below if you'd rather take the other side.</div>))}
           <div style={_sg(2)}>
             <div style={{display:'flex',gap:10}}>
-              <button data-ct="scan-camera" className="ct-hit44" onClick={()=>{ setScanMsg(''); setScanAsk(null); if(!cloudUser){ setUpgradeMsg('Sign in to scan a board.'); setAcctOpen(true); return; } if(scanInputRef.current) scanInputRef.current.click(); }} disabled={scanBusy} style={{flex:1,minWidth:0,padding:_tight?'9px 10px':'13px 10px',borderRadius:13,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:'clamp(13px,3vw,15px)',cursor:scanBusy?'default':'pointer',opacity:scanBusy?.6:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7}}>📷 Scan with camera</button>
+              <button data-ct="scan-camera" className="ct-hit44" onClick={()=>{ setScanMsg(''); setScanAsk(null); if(!cloudUser){ setScanSignAsk(true); return; } if(scanInputRef.current) scanInputRef.current.click(); }} disabled={scanBusy} style={{flex:1,minWidth:0,padding:_tight?'9px 10px':'13px 10px',borderRadius:13,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:'clamp(13px,3vw,15px)',cursor:scanBusy?'default':'pointer',opacity:scanBusy?.6:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7}}>📷 Scan with camera</button>
               <button data-ct="scan-upload" className="ct-hit44" onClick={()=>{ setScanMsg(''); setScanAsk(null); if(!cloudUser){ setUpgradeMsg('Sign in to read a board.'); setAcctOpen(true); return; } if(uploadInputRef.current) uploadInputRef.current.click(); }} disabled={scanBusy} style={{flex:1,minWidth:0,padding:_tight?'9px 10px':'13px 10px',borderRadius:13,border:'1px solid rgba(255,255,255,.18)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:800,fontSize:'clamp(13px,3vw,15px)',cursor:scanBusy?'default':'pointer',opacity:scanBusy?.6:1,display:'flex',alignItems:'center',justifyContent:'center',gap:7}}>🖼 Upload a photo</button>
             </div>
             <input ref={scanInputRef} type="file" accept="image/*" capture="environment" onChange={e=>{const f=e.target.files&&e.target.files[0];e.target.value='';scanBoardFile(f);}} style={{display:'none'}}/>
@@ -15130,6 +15131,13 @@ function AppMain(){
             </div>
             {delMsg&&<div data-ct="acct-delete-msg" style={{...{fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45},marginTop:10,color:'#f0d48a'}}>{delMsg}</div>}
           </div>}
+        </div>
+      </div>)}
+      {scanSignAsk&&!cloudUser&&(<div data-ct="scan-signin-veil" onClick={()=>setScanSignAsk(false)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
+        <div data-ct="scan-signin" role="dialog" aria-label="Sign in to scan a board" onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:320,boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:'18px',boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center'}}>
+          <div style={{...SHEET_TITLE,marginBottom:14,lineHeight:1.3}}>Sign in to scan a board</div>
+          <button data-ct="scan-signin-go" onClick={()=>{setScanSignAsk(false);setUpgradeMsg('');setAcctOpen(true);}} style={{width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Sign in</button>
+          <button data-ct="scan-signin-no" onClick={()=>setScanSignAsk(false)} style={{marginTop:8,width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Not now</button>
         </div>
       </div>)}
       {fbOpen&&(<div onClick={()=>setFbOpen(false)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
