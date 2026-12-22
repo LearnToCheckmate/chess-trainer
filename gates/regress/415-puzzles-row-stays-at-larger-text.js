@@ -28,6 +28,10 @@
 //  TC-PZ9g a solve keeps it: on the solved puzzle the board's top and width are those of the fresh one (0.5) and the row is still under the buttons.
 //  TC-PZ9h zero app errors.
 // CT_G415_SCALES=1.25,1.5 runs only those scales (a subset is never the whole gate).
+// CONTROL-RECORD: 32900669 2026-12-22 total=46 red=20 scope=trial:3cc011b0e900 how=batch 18 B2 PZ9, THE TREE BEFORE (7377b251's chess.jsx, the one-step fold and no ResizeObserver): TC-PZ9b, c, d, e red at x1.5 and x1.6 in both states and TC-PZ9g red there (the row in the top row), TC-PZ9b and e red at x1.25 train ('Puzzle 1 of 111' cut); the fix (trial d4e4e7487489) 46/0
+// CONTROL-RECORD: 32900669 2026-12-22 total=45 red=18 scope=trial:444fb4476c75 how=batch 18 B2 pairs break fold-straight-to-the-top-row (557-415-fold-straight-to-the-top-row.diff): 9 red at x1.5 and 9 at x1.6; the real tree (baa520ba8bea) 15/15 in each of the three situations
+// CONTROL-RECORD: 32900669 2026-12-22 total=45 red=6 scope=trial:1da0b7e87801 how=batch 18 B2 pairs break row-steps-blind-to-a-text-size (557-415-row-steps-blind-to-a-text-size.diff): 2 red in each of x1.25, x1.5 and x1.6 (the count cut)
+// CONTROL-RECORD: 32900669 2026-12-22 total=45 red=4 scope=trial:b09f2b4f9d97 how=batch 18 B2 pairs break bare-arrows-stay-small (557-415-bare-arrows-stay-small.diff): TC-PZ9d red at x1.5 and x1.6 in both states (the Previous triangle 11.9 of polygon ink)
 const L=require('../lib');const Z=require('../drive/puzzles');const TS=require('../drive/textscale');
 const read=(b)=>b.page.evaluate(()=>{
   const R=e=>{const q=e.getBoundingClientRect();return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
