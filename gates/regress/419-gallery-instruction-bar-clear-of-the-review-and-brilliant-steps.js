@@ -6,6 +6,7 @@
 // QA38 (batch 18, B1; jobs/gallery-instruction-bar-covers-what-a-step-checks-2026-12-15): the steps his #556 recording still found under the bar. Split off gate 373 only because one gate has 900 s (gates.sh).
 // WHAT IT READS: per named step, sampled every 250 ms while its caption is up, the checked things must be on screen and clear of the bar's rect at the step's last sample; an item with any:true is checked at every sample that draws it.
 // NOTE: at 320x568 the drill's circled Play has no free band for a 69px bar, so BRX-4's Play is asked for only on screens 700+ tall (his phone); its line card everywhere. The graph likewise (the Review draws none at 320x568).
+// CONTROL-RECORD: 1232b710 2026-12-22 total=31 red=7 scope=env:CT_G419_GEOS=kunal761,trial:93fb8ef0b42a how=QA38 (batch 18, B1), THE NEW bp: VALUES REMOVED: red on RVW-6 (two lines), RVF-2, RVE-2, RVE-3, RVE-4, BRX-4
 // CT_G419_GEOS and CT_G419_CARDS narrow the run.
 const L=require('../lib');
 const GEOS=(process.env.CT_G419_GEOS||'kunal761,se').split(',').map(s=>s.trim()).filter(Boolean);

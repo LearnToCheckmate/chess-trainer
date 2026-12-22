@@ -15,6 +15,7 @@
 // CONTROL-RECORD: 95761ca7 2026-12-15 total=65 red=17 scope=env:CT_G373_GEOS=se,trial:292011995a53 how=QA38 (batch 17, B3), today's bundle at 320x568: the same steps red plus LST-4 and LST-5 (the count off screen at y 606) and HOM-4 (Apprentice at y 652); RVX-4's graph is not asked for there (the Review draws none on either bundle); the fix 65 pass, 0 fail
 // CONTROL-RECORD: a83b72c9 2026-12-16 total=71 red=4 scope=trial:bbb4c82964d0 how=QA44 (batch 17, B2), THE TREE BEFORE: f9a3dcaf's chess.jsx (one Play all button, the 15 Dec PASS steps, DSK/SPD/DSX in the queue, no window.__ctGallery) - red on TC-R556gb1's precondition for BRD (n:8) and HOM (n:10) at 375x761 and 320x568 - on that tree those cards are 10 and 12, so the re-keyed numbers do not find them; the other cards' bar checks stay green
 // NOTE: at 320x568 the Review draws NO eval graph at all (not on today's bundle either, so the control cannot speak to it): RVX-4's graph is asked for only on screens 700+ tall; its line cards are asked for everywhere.
+// CONTROL-RECORD: 1232b710 2026-12-22 total=24 red=1 scope=env:CT_G373_GEOS=kunal761,CT_G373_CARDS=PLY,LST,trial:93fb8ef0b42a how=QA38 (batch 18, B1), THE NEW bp: VALUES REMOVED: red on PLY-3; LST-7 stays green (its default bar is clear of both player bars in the harness)
 // CT_G373_GEOS (default kunal761,se) and CT_G373_CARDS (comma list of card ids) narrow the run.
 const L=require('../lib');
 const GEOS=(process.env.CT_G373_GEOS||'kunal761,se').split(',').map(s=>s.trim()).filter(Boolean);
