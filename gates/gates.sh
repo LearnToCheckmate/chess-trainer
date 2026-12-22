@@ -2068,6 +2068,7 @@ export CT_EXPECT="${CT_EXPECT:-$N}"; export CT_SHOTS="${CT_SHOTS:-$G/shots/gates
 APP="${CT_APP:-$ROOT/app.js}"; export CT_APP="$APP"   # CT_APP=/path/bundle.js gates a trial bundle; the default is the repo's app.js, named explicitly so a gates/.pin-app.js cannot divert the gate
 BUNDLE_MD5="$(md5sum "$APP" | cut -c1-12)"
 echo "gates.sh $N  bundle $APP  md5 $BUNDLE_MD5  $(date '+%Y-%m-%d %H:%M:%S %Z')" | tee -a "$ALL"
+SUITE_T0=$(date +%s)   # [batch 18 QA4, #557] the header's second, for the "gate loop starts" line before the gate loop
 read -r FB_N FB_P <<<"$(foreign_browsers)"   # [#546, item (39)] before this suite has started any browser
 if [ "${FB_N:-0}" -gt 0 ]; then echo "browsers at launch: ${FB_N} Chromium process(es) NOT started by this suite (pids ${FB_P}) - settle-based assertions in this run share the CPU with them" | tee -a "$ALL"
 else echo "browsers at launch: 0 Chromium processes besides this suite's own" | tee -a "$ALL"; fi
@@ -2864,10 +2865,13 @@ else
   # [batch 17 QA4, #556; jobs/the-gates-closest-to-their-time-limits-run-first-2026-12-14; Kunal, Sat 12 Dec 2026: "Run the
   # riskiest tests first"] A FULL RUN TAKES ITS GATES RISKIEST FIRST: by share of the 900 s limit each one used in the newest
   # green full log committed in claude/agents/gatelogs (its 'gate-seconds:' lines, written below since QA4), unmeasured gates after
-  # them in this glob's own order. gates/gate-order.js has the rule and its controls (--selftest, GO-01..13). The ORDER only: every
+  # them in this glob's own order. gates/gate-order.js has the rule and its controls (--selftest, GO-01..). The ORDER only: every
   # gate still runs once, alone, under the same limit. gates/suite-split.sh's roster_from_tree calls the same script, so a split's
   # plan and a resume's roster see the same order. If the script fails or returns any other SET of gates, the run says so and
   # falls back to name order - a wrong order costs time, never a verdict, and a different set must never run.
+  # [batch 18 QA4, #557] Since #557 a same-build-or-later RED, part or subset log RAISES a gate's reading where it came closer to its
+  # limit (a timeout in a red suite is the riskiest reading there is), and the explain output prints the projected FIRST HOUR with
+  # each gate's seconds against its limit, whether every gate at or above 80% starts inside it, and the FULL order, one name each.
   GO_NAMES=(); for f in "${ALLREG[@]}"; do GO_NAMES+=("$(basename "$f" .js)"); done
   GO_OUT="$(node "$G/gate-order.js" order "$ROOT" "${GO_NAMES[@]}" 2>/dev/null)"; GO_RC=$?
   if [ "$GO_RC" -eq 0 ] && [ "$(sort <<<"$GO_OUT")" = "$(printf '%s\n' "${GO_NAMES[@]}" | sort)" ]; then
@@ -3368,6 +3372,11 @@ fi
 TREEMOVED="$(tree_fp_moved "$TREEFP0" "$(tree_fingerprint "$ROOT")")"
 if [ -n "$TREEMOVED" ]; then red=1; echo "TREE MOVED BEFORE THE BROWSER GATES: $TREEMOVED changed between the start of this suite and its first browser gate - something run above wrote to the repository, so the gates below would not read the tree this log describes. RED." | tee -a "$ALL"
 else echo "tree unchanged before the browser gates: tracked bytes, untracked set, refs and .git config/hooks/info as at the start [#546]" | tee -a "$ALL"; fi
+# [batch 18 QA4, #557; jobs/the-gates-closest-to-their-time-limits-run-first-2026-12-14] HOW LONG THE STAGES BEFORE THE FIRST GATE
+# TOOK (unit layer, fastgate-drive - which has timed out at 3600 s on #555 and #556 - and the rest), so gates/gate-order.js can say
+# which gates the NEXT suite reaches in its first hour counted from its header, rather than from its first gate. A plain line, not a
+# section: it carries no PASS, no '=== ', and sits outside the regions the suite-resume selftest's driver extracts.
+echo "gate loop starts: $(date -u +%Y-%m-%dT%H:%M:%SZ) - $(( $(date +%s) - SUITE_T0 )) s after the suite header [QA4]" | tee -a "$ALL"
 for f in "${gates[@]}"; do
   name="$(basename "$f" .js)"; log="$G/logs/$STEM-$name.log"
   if [ "$SR_ON" = 1 ] && sr_import "$name"; then continue; fi   # [suite-resume hook b] a finished gate is copied, md5-checked; nothing unless opted in

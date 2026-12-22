@@ -2184,7 +2184,13 @@ L.run(async()=>{
       L.say(want4.length>=9&&JSON.stringify(want4)===JSON.stringify(got4), g+': 4b actually measured ink against its own box on EXACTLY the '+want4.length+' pinned screens of the '+DECLARED.length+' declared (a set, not a floor: since the icon-only rows the puzzle screens carry no nowrap text here), so its zeros are measurements rather than an empty set', {screensMeasured:measuredScreens, set:got4, missing:want4.filter(x=>!got4.includes(x)), extra:got4.filter(x=>!want4.includes(x)), nowrapBoxes:nowrapSeen, spills:totalSpill, transientsSeen:totalTransient});
     } else
       L.say(measuredScreens>=10, g+': 4b actually measured ink against its own box on at least 10 of the '+DECLARED.length+' declared screens (the message said "of the 12" while the table held 13, and it holds 15 since #545), so its zeros are measurements rather than an empty set (Home measures none: its two nowrap boxes both clip)', {screensMeasured:measuredScreens, set:measuredSet, nowrapBoxes:nowrapSeen, spills:totalSpill, transientsSeen:totalTransient});
-    L.say(ivSignalled>0, g+': TC-INV-04c measured a non-empty population of ellipsed (signalled) cuts - over none, "no unreadable label" would be an empty set, not a reading',{signalledMeasured:ivSignalled});
+    /* batch 18 LY3 (B4; jobs/formatting-audit-p2-p3-2026-11-12, FMT-A-13): the population guard stands where TC-INV-04c is ASSERTED (READ_PIN_GEOS).
+       At kunal761 04c is reported, not asserted (the header), so there is no assertion for an empty population to make vacuous, and the guard
+       went red there (737/2 on trial 1f2b394026aa, signalledMeasured 0) only because its one member was Home's dev build stamp, which LY3 makes
+       whole (338 in 338). The long pasted name that serves kunal730 is NOT cut at kunal761 and it moves the Review summary's row count (9 -> 8),
+       so it is no member there. kunal761 prints its count instead. */
+    if(READ_PIN_GEOS.includes(g))L.say(ivSignalled>0, g+': TC-INV-04c measured a non-empty population of ellipsed (signalled) cuts - over none, "no unreadable label" would be an empty set, not a reading',{signalledMeasured:ivSignalled});
+    else L.note('    '+g+': TC-INV-04c population '+ivSignalled+' ellipsed (signalled) cut(s) - reported, as 04c is reported here, not asserted');
     await b.close();
   }
   // #553 B2 (jobs/gate-26-runs-at-846-of-its-900-seconds-make-it-finish-well-inside-its-limit-2026-11-25): THE THREE BLOCKS THAT

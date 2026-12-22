@@ -1,0 +1,16 @@
+{
+ "job": "review-swipe-between-games-in-progress-each-keeping-its-review-2026-12-21",
+ "about": "RV46 PART 1 only: a game in progress opened again 20 plies on (after a reload) opens its stored review at once and adds only the new moves behind it - positions 4..26 searched, no waiting panel, the board unmoved, the 'Adding 20 new moves' mark, the last move, grades equal a fresh review. Gate 418 runs kunal761 and se in one run. Not covered: part 2 (the swipe between games, waiting on his OK on mock-ups); a game one or two groups on (RV2's one-step open, gate 176 TC-R247n); a deeper level than Quick.",
+ "gate": "gates/regress/418-a-game-in-progress-keeps-its-review-and-adds-only-the-new-moves.js",
+ "checks": ["TC-R418"],
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761 "},
+  {"name": "se", "match": "^se "}
+ ],
+ "breaks": [
+  {"name": "the-whole-wait-again", "patch": "breaks/418-the-whole-wait-again.diff", "why": "the tree before in effect: the stored review is not opened first, so the full waiting screen shows until the whole 26-ply review is done (TC-R418b, c, d)"},
+  {"name": "the-growth-searches-the-whole-game", "patch": "breaks/418-the-growth-searches-the-whole-game.diff", "why": "the growth takes nothing from the stored review and searches every position again, 0..26 (TC-R418a)"},
+  {"name": "no-new-moves-mark", "patch": "breaks/418-no-new-moves-mark.diff", "why": "the new moves are added with nothing on screen saying so (TC-R418d)"}
+ ],
+ "timeoutSec": 1500
+}

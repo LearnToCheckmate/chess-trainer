@@ -1,0 +1,21 @@
+{
+ "job": "formatting-audit-p2-p3-2026-11-12",
+ "about": "LY3 (#557, batch 18 B4): the formatting audit's leftovers. Gate 416, every line: the sheets (Menu, Look and feel, Account, Send feedback, Style, the lesson intro card) 12 from the screen edges with side padding 14, radius 16 (the Account sheet included, Desk 245 A), padding 14 top and bottom on the four that are not one-screen sheets (ly1); Look and feel fits one screen (ly2); the Review list's account chip 'mine' drawn 20 with a 44 tap (ly3); Home's developer build line whole, no ellipsis (ly4). Situations: his phone 375x761, 320x568, 390x844. NOT covered: the Board colours sheet (nothing opens it today), the sideways views, his look on his phone.",
+ "gate": "gates/regress/416-sheet-edges-account-chip-and-build-line.js",
+ "checks": ["TC-R557ly[1-4] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^TC-R557ly[1-4] .*? kunal761 "},
+  {"name": "small", "match": "^TC-R557ly[1-4] .*? se "},
+  {"name": "wide", "match": "^TC-R557ly[1-4] .*? 390 "}
+ ],
+ "breaks": [
+  {"name": "sheets-back-at-16", "patch": "breaks/416-sheets-back-at-16.diff",
+   "why": "the sheets go back to 16 from the edge, radius 18, padding 18 (the Send feedback and Style sheets as they were)", "mustFailIn": ["kunal761", "small", "wide"]},
+  {"name": "mine-tap-20", "patch": "breaks/416-mine-tap-20.diff",
+   "why": "the account chip's mine toggle loses its 44 tap and is tapped only on its drawn 20", "mustFailIn": ["kunal761", "small", "wide"]},
+  {"name": "build-line-spaced", "patch": "breaks/416-build-line-spaced.diff",
+   "why": "Home's build line goes back to letter spacing .5 and is cut with an ellipsis", "mustFailIn": ["kunal761", "wide"]}
+ ],
+ "timeoutSec": 2400
+}

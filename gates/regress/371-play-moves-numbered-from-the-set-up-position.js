@@ -20,12 +20,15 @@
 //            "Last moves" log (role log) reads 3. and 3... in front of the two moves.
 //   TC-PL8-d (browser) REVIEW'S "PLAY FROM HERE" [the lead's ruling, 11:03am EST 15 Dec 2026]: the Opera Game reviewed (drive/review.js), on
 //            ply 8 (after 4...Bxf3, White to move at move 5), More, Play from here, Play this position, then 5.Qxf3 tapped: the move list reads
-//            "5. Qxf3 ..." - the FEN it hands Play carries the ply's move number (toFEN wrote '0 1', so Play read "1. Qxf3"). KNOW ITS LIMIT:
-//            in ANALYSIS MODE (a position off the game's own moves) Play from here still writes move 1, as before; the mapping from an
-//            analysis board to a move number is the recorded remainder, not guessed here.
+//            "5. Qxf3 ..." - the FEN it hands Play carries the ply's move number (toFEN wrote '0 1', so Play read "1. Qxf3").
+//   TC-PL8-e (browser) THE SAME ROW ON THE ANALYSIS BOARD [batch 18, the PL8 remainder]: from ply 8 (White to move at move 5), Analyze,
+//            then three moves off the game (5.gxf3 dxe5 6.Qxd8+), More, Play from here: the new game has Black to move at move 6, so
+//            6...Kxd8 (the only legal reply) reads "6... Kxd8" in the move list - never "1..." (the old line) and never "5..." (the review ply's
+//            number, which the analysed position has left behind). Moves are pinned to the Opera Game, not read back from the app.
 //
 // CONTROLS: today's bundle 292011995a53 (before the fix) and CT_SRC = the tree before.
 // CONTROL-RECORD: 6b9ff921 2026-12-15 total=11 red=6 scope=trial:292011995a53 how=PL8 THE SUBJECT REMOVED: today's bundle (before the fix), CT_SRC the tree before (35781c67's chess.jsx, no fenPlyBase): TC-PL8-a PRECONDITION red (its value line does not run, hence total 11), TC-PL8-b list '1. Nc6' and log '1.Nc6', TC-PL8-c list '1. Bc4 Nf6' and log '1.Bc41...Nf6', TC-PL8-d '1. Qxf3 dxe5' - every number line red; the presence lines green. Fix trial 0277008e35af: 12 lines (11 TC-PL8 + the font pin) all PASS
+// CONTROL-RECORD: c7f79a80 2026-12-22 total=14 red=1 scope=trial:227eb940635e how=PL8 remainder: this tree with the old Play-from-here line restored (analysis board hands toFEN, move 1): TC-PL8-e red, the list read '1... Kxd8 2. Nc3'; its precondition and every other line green. Fix trial 4ba6ea9d4e59: 14 PASS 0 FAIL
 const L=require('../lib');
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','..');
@@ -78,6 +81,19 @@ L.run(async()=>{
    catch(e){err=String(e.message||e).slice(0,160);}
    L.say(!err&&offered&&/Qxf3/.test(mv||''),'TC-PL8-d PRECONDITION from the review at ply 8 (4...Bxf3) Play from here starts a game and 5.Qxf3 is played in it ('+JSON.stringify(mv)+')',{err,offered,mv});
    L.say(/^5\.\s*Qxf3(\s|$)/.test(mv||'')&&!/(^|\s)1\.\s*Qxf3/.test(mv||''),'TC-PL8-d the move list numbers the game continued from the review at move 5: "5. Qxf3", not "1. Qxf3" ('+JSON.stringify(mv)+')',mv);
+   await b.close();}
+  // ── TC-PL8-e: Play from here on the analysis board, three moves past ply 8 ──
+  {const R=require('../drive/review');const b=await L.launch({geo:'kunal761',name:'g371-ana',store:{ct_pool:'3'}});await b.open();
+   let err=null,mv=null,offered=false,inAna=false;
+   try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,8);await b.tapCt('rev-fab',900);
+     await b.move('g2','f3',500);await b.move('d6','e5',500);await b.move('d1','d8',700);
+     inAna=await b.page.evaluate(()=>[...document.querySelectorAll('button')].some(x=>/Exit analysis/.test(x.textContent||'')&&x.getBoundingClientRect().height>0));
+     await b.tapCt('rev-more',500);offered=(await b.texts()).some(x=>/^Play from here$/.test(x));
+     if(offered){await b.tapText(/^Play from here$/,{wait:900});await b.tapText(/^Play this position$/,{wait:1600});
+       await b.move('e8','d8',150);for(let i=0;i<40;i++){await openMoves(b);mv=await movesText(b);if(mv&&/Kxd8/.test(mv))break;await b.page.waitForTimeout(250);}await b.settle(400);mv=await movesText(b);}}
+   catch(e){err=String(e.message||e).slice(0,160);}
+   L.say(!err&&inAna&&offered&&/Kxd8/.test(mv||''),'TC-PL8-e PRECONDITION the analysis board is 3 moves past ply 8 (5.gxf3 dxe5 6.Qxd8+), Play from here starts a game and 6...Kxd8 is played in it ('+JSON.stringify(mv)+')',{err,inAna,offered,mv});
+   L.say(/^6\.\.\.\s*Kxd8(\s|$)/.test(mv||''),'TC-PL8-e the move list numbers the game continued from the analysis board at Black\'s move 6: "6... Kxd8" ('+JSON.stringify(mv)+')',mv);
    await b.close();}
   L.done();
 },'371-play-moves-numbered-from-the-set-up-position');

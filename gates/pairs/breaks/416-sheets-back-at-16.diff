@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index f0c90515..04b1e019 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5540,7 +5540,7 @@ const SHEET_X={...TOP_BTN,fontSize:16,margin:'-7px -6px -7px 0'};
+ /* batch 18 LY3 (formatting audit FMT-A-04, the sheet's outer half): every centred sheet sits 12 from the screen edge (SHEET_EDGE), radius 16
+    (SHEET_R) and padding 14 (SHEET_PAD) - the Menu's own figures. Look and feel keeps its tight top and bottom (one screen) and takes 14 at
+    the sides; the Account sheet too (Desk 245 A, his pick: its corners 16 like every other sheet, where #550 cg6's FMT-A-09 had made it 12). */
+-const SHEET_EDGE=12,SHEET_R=16,SHEET_PAD=14;
++const SHEET_EDGE=16,SHEET_R=18,SHEET_PAD=18;
+ function TopBtn({ct,onClick,label,children,style}){return <button data-ct={ct} onClick={onClick} aria-label={label} title={label} style={{...TOP_BTN,...style}}>{children}</button>;}
+ function TopBack({ct,onClick,label}){return <TopBtn ct={ct} onClick={onClick} label={label||'Back'}><ChevIcon size={20} dir="left"/></TopBtn>;}
+ function TopMenu({ct,onClick}){return <TopBtn ct={ct} onClick={onClick} label="Menu and settings">{'☰'}</TopBtn>;}

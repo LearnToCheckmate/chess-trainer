@@ -104,6 +104,18 @@ const WANT=[[1.3804,15,'Best'],[3.6754,40,'Excellent'],[8.2096,90,'Good'],[14.31
 // result is (m+25)/2-10 < 15 with the floor and m-10 < 15 without, and the summary clamps both to 15, so no input of this shape can tell
 // them apart on screen; it needs unequal moves, where the volatility weights enter. CT_G66_G_ONLY=1 runs this
 // block alone. G0 proves the seeded entry was read, as F0 does.
+// [batch 18 B7, QA11; same job, its last remainder: "gameAcc arithmetic unasserted against the bundle"] THE THIRD INPUT, MIXED, IS THAT
+// UNEQUAL-MOVES CASE, so the aggregation itself (the volatility weights, the harmonic mean, a39's floor of 25 and the shift) is now read off
+// the screen, not only moveAcc. Same shape - every position alternates 0 and -x, each pair of plies with its own x (fifteen values from 10 to
+// 800cp) - so both sides see the same fifteen drops in the same order, but the weights differ by side (the 3-position windows sit on different
+// plies), so White and Black have different expected accuracies. The expectation is this gate's own copy of Lichess's published aggregation
+// (the mean of a volatility-weighted mean, window clamp(ceil(plies/10),2,8), sd clamped 0.5..12, and a harmonic mean with no move under 25,
+// less 10), clamped 15..99.5 and rounded to 0.1 as the summary is. G2 asserts both sides. The note before it prints what three wrong
+// aggregations would show (no floor, a plain mean for the weighted half, the harmonic half alone) so the margin each is caught by is on the
+// page rather than claimed: every one is at least 2 points from the want, against a 0.15 tolerance. For MIXED, G0 also asserts the summary counts no
+// Book move (summary.book 0), because a Book move leaves the accuracy and the expectation assumes every move counts: 1.a3 is a named opening,
+// so the sequence opens with the 600cp drop, a Blunder, where bookSound cuts (measured: with 10cp first, summary.book read 1 and White 54.3
+// against 55.2). The equal inputs X=100/300 do not need it - X=100 reads summary.book 1 - because dropping one equal move leaves the mean.
 async function blockG(){
   const wp=(cp)=>50+50*(2/(1+Math.exp(-0.00368208*cp))-1);
   const mAcc=(d)=>Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*Math.max(0,d))-3.1669));
@@ -112,19 +124,33 @@ async function blockG(){
   for(let k=0;k<N;k+=2)pg+=(k/2+1)+'. '+SANS[k]+' '+SANS[k+1]+' ';pg+='*';
   let h=5381;const ks=SANS.join(' ')+'|sf18c';for(let i=0;i<ks.length;i++)h=((h<<5)+h+ks.charCodeAt(i))>>>0;const key='g'+h.toString(36)+'-'+N;
   const nul=n=>new Array(n).fill(null);
-  for(const X of [100,300]){
-    const evW=[];for(let i=0;i<=N;i++)evW.push(i%2===0?0:-X);
-    const D=wp(0)-wp(-X),m=mAcc(D),want=Math.round(Math.max(15,Math.min(99.5,(m+Math.max(25,m))/2-10))*10)/10;
+  // the published aggregation, this gate's own copy (o: floor, plain, harmOnly are the three wrong variants the MIXED note prints)
+  const gAcc=(winsW,accs,idxs,o={})=>{const fl=o.floor==null?25:o.floor;const n=winsW.length;const ws=Math.max(2,Math.min(8,Math.ceil((n-1)/10)));let sw=0;
+    const wt=idxs.map(i=>{const lo=Math.max(0,Math.min(i-ws+1,n-ws)),w=winsW.slice(lo,lo+ws);if(w.length<2)return 0.5;const mu=w.reduce((a,b)=>a+b,0)/w.length;
+      const v=w.reduce((a,b)=>a+(b-mu)*(b-mu),0)/w.length;const sd=Math.max(0.5,Math.min(12,Math.sqrt(v)));sw+=sd;return sd;});
+    const mean=accs.reduce((a,b)=>a+b,0)/accs.length,wtd=o.plain?mean:(sw>0?accs.reduce((a,v,k)=>a+v*wt[k],0)/sw:mean);
+    const harm=accs.length/accs.reduce((a,v)=>a+1/Math.max(fl,v),0);const r=o.harmOnly?harm-10:(wtd+harm)/2-10;
+    return Math.round(Math.max(15,Math.min(99.5,r))*10)/10;};
+  const MIXED=[600,20,40,10,30,80,800,15,50,500,20,120,30,700,40];   /* 600 first: 1.a3 is a named opening, and a Blunder on ply 0 is what keeps it out of Book (bookSound cuts there) */
+  for(const X of [100,300,'MIXED']){
+    const xs=X==='MIXED'?MIXED:new Array(N/2).fill(X);
+    const evW=[];for(let i=0;i<=N;i++)evW.push(i%2===0?0:-xs[(i-1)>>1]);
+    const wantSide={},alt={};if(X==='MIXED'){const winsW=evW.map(wp);
+      for(const sd of ['w','b']){const accs=[],idxs=[];for(let i=sd==='w'?0:1;i<N;i+=2){const d=sd==='w'?wp(evW[i])-wp(evW[i+1]):wp(-evW[i])-wp(-evW[i+1]);accs.push(mAcc(d));idxs.push(i);}
+        wantSide[sd]=gAcc(winsW,accs,idxs);alt[sd]={noFloor:gAcc(winsW,accs,idxs,{floor:0.01}),plainMean:gAcc(winsW,accs,idxs,{plain:true}),harmonicOnly:gAcc(winsW,accs,idxs,{harmOnly:true})};}
+      L.note('G MIXED expectations (this gate\'s copy of the published aggregation): White '+wantSide.w+', Black '+wantSide.b+'; the wrong aggregations would show White '+JSON.stringify(alt.w)+', Black '+JSON.stringify(alt.b));}
+    const D=X==='MIXED'?NaN:wp(0)-wp(-X),m=X==='MIXED'?NaN:mAcc(D),want=X==='MIXED'?NaN:Math.round(Math.max(15,Math.min(99.5,(m+Math.max(25,m))/2-10))*10)/10;
     const g=await L.launch({geo:L.geoKey({w:375,h:730}),name:'winprob-acc-'+X,store:{ct_pool:'3',ct_evalcache:JSON.stringify({[key]:{evW,ev2W:nul(N+1),bU:nul(N),aU:nul(N),at:1}})}});
     await g.open();await g.home();await g.settle(2500);await g.tile('Review');
     await g.page.locator('textarea').first().fill(pg);await g.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
     let up=true;try{await g.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});}catch(x){up=false;}
     await g.settle(1200);
-    const hit=await g.page.evaluate((k)=>{try{const v=JSON.parse(localStorage.getItem('ct_evalcache')||'{}')[k];return v?{at:v.at,evW:v.evW}:null;}catch(e){return null;}},key);
+    const hit=await g.page.evaluate((k)=>{try{const v=JSON.parse(localStorage.getItem('ct_evalcache')||'{}')[k];const rv=window.__ctReview;return v?{at:v.at,evW:v.evW,book:rv&&rv.summary?rv.summary.book:null}:null;}catch(e){return null;}},key);
     const txt=up?await g.page.locator('[data-ct="rev-summary"]').innerText():'';
     const accs=[...txt.matchAll(/([\d.]+)%\s*\n\s*ACCURACY/g)].map(x=>parseFloat(x[1]));
-    L.say(up&&!!hit&&hit.at>1&&JSON.stringify(hit.evW)===JSON.stringify(evW)&&accs.length===2,'G0 PRECONDITION X='+X+': the review graded the SEEDED evaluations (cache entry read, unchanged) and both accuracies parsed off the summary ('+accs.join(', ')+')',{up,at:hit&&hit.at,accs});
-    L.say(accs.length===2&&accs.every(a=>Math.abs(a-want)<=0.15),'G1 X='+X+': every move of both sides loses '+D.toFixed(2)+' win-chance, so each side\'s accuracy is moveAcc('+D.toFixed(2)+') = '+m.toFixed(2)+' through the game mean, less 10 = '+want+' - the summary shows White '+accs[0]+' and Black '+accs[1],{D,m,want,accs});
+    L.say(up&&!!hit&&hit.at>1&&JSON.stringify(hit.evW)===JSON.stringify(evW)&&accs.length===2&&(X!=='MIXED'||hit.book===0),'G0 PRECONDITION X='+X+': the review graded the SEEDED evaluations (cache entry read, unchanged), '+(X==='MIXED'?'counted no Book move':'Book moves '+(hit&&hit.book)+', which cannot move an all-equal mean')+' (summary.book '+(hit&&hit.book)+') and both accuracies parsed off the summary ('+accs.join(', ')+')',{up,at:hit&&hit.at,book:hit&&hit.book,accs});
+    if(X==='MIXED')L.say(accs.length===2&&Math.abs(accs[0]-wantSide.w)<=0.15&&Math.abs(accs[1]-wantSide.b)<=0.15,'G2 MIXED: fifteen unequal drops per side (10 to 800cp, four of them under the floor of 25), so the weights, the harmonic mean, the floor and the shift all enter - the published aggregation gives White '+wantSide.w+' and Black '+wantSide.b+', the summary shows White '+accs[0]+' and Black '+accs[1],{want:wantSide,alt,accs});
+    else L.say(accs.length===2&&accs.every(a=>Math.abs(a-want)<=0.15),'G1 X='+X+': every move of both sides loses '+D.toFixed(2)+' win-chance, so each side\'s accuracy is moveAcc('+D.toFixed(2)+') = '+m.toFixed(2)+' through the game mean, less 10 = '+want+' - the summary shows White '+accs[0]+' and Black '+accs[1],{D,m,want,accs});
     L.say(g.errs.length===0,'G X='+X+': zero app errors',g.errs.slice(0,3));
     await g.close();
   }
@@ -227,7 +253,12 @@ L.run(async()=>{
   if(process.env.CT_G66_I_ONLY==='1'){L.note('CT_G66_I_ONLY=1: block I alone - a control or a probe, never the suite');await blockI();return;}
   if(process.env.CT_G66_H_ONLY==='1'){L.note('CT_G66_H_ONLY=1: block H alone - a control or a probe, never the suite');await blockH();return;}
   if(process.env.CT_G66_G_ONLY==='1'){L.note('CT_G66_G_ONLY=1: block G alone - a control or a probe, never the suite');await blockG();return;}
-  // ════════ BLOCK A - THE LADDER, AS SHIPPED, PER INPUT ════════
+  // ════════ BLOCK A - PROVENANCE (A0..A5) AND THIS GATE'S OWN ARITHMETIC (A11..A27). NOT A TEST OF THE BUNDLE'S LADDER ════════
+  // [batch 18 B7, QA11; jobs/gate-66-block-a-is-27-assertions-that-cannot-fail-2026-09-30] This heading read "THE LADDER, AS SHIPPED, PER
+  // INPUT", which is the behaviour claim the header withdrew at #545. A0..A5 read the bundle (the constants are there); every GATE-ARITHMETIC
+  // line runs this gate's own winPct, drop and lab over those five numbers and no line of the bundle's classify. They are self-checks: that
+  // the shipped constants, put through the published curve, keep the TC-R40 clauses and the eval-0 ladder. What the bundle's ladder DOES is
+  // asserted by blocks B, E and F (rendered), and the raw-cp, linear-ladder and Good-at-9.0 controls at the foot show where each goes red.
   const src=fs.readFileSync(BUNDLE,'utf8');
   // Extract rather than assume. Each of these is a number the bundle must carry for #440 to be in it.
   const mBands=src.match(/\[\[1\.3804,"[^"]+","[^"]+","[^"]+"\](?:,\[[^\]]*\])*\]/);
@@ -269,7 +300,7 @@ L.run(async()=>{
       const clause=eb===0?'(i) must be Blunder':(d<10?'(ii) must NOT be Blunder':'unconstrained');
       // #545 item (81): an input with no constraint is true && true and asserted nothing, so it is a NOTE now.
       if(clause==='unconstrained') L.note('A'+n+' TC-R40 '+mv+' at evalBefore '+eb+'cp: NOT ASSERTED (no clause constrains this input) - drop '+d.toFixed(2)+' -> '+got);
-      else L.say(ok,'A'+n+' GATE-ARITHMETIC TC-R40 '+mv+' at evalBefore '+eb+'cp: a 350cp slip drops '+d.toFixed(2)+' points -> '+got,
+      else L.say(ok,'A'+n+' GATE-ARITHMETIC SELF-CHECK (no bundle code runs) TC-R40 '+mv+' at evalBefore '+eb+'cp: a 350cp slip drops '+d.toFixed(2)+' points -> '+got,
             {mover:mv,evalBefore:eb,drop:Math.round(d*100)/100,label:got,clause});
       n++;
     }
@@ -283,16 +314,16 @@ L.run(async()=>{
     const mismatches=[];
     for(let l=0;l<=1500;l++){const a=lab(drop(0,-l,'w')),b=oldLadder(l);if(a!==b)mismatches.push({loss:l,shipped:a,pre440:b});}
     L.say(mismatches.length===0,
-      'A27 GATE-ARITHMETIC at eval 0 the ladder built from the shipped constants agrees with the pre-#440 centipawn ladder at all 1501 integer losses - the claim that a LEVEL position is unchanged, asserted over its whole input space rather than at five boundaries',
+      'A27 GATE-ARITHMETIC SELF-CHECK (no bundle code runs) at eval 0 the ladder built from the shipped constants agrees with the pre-#440 centipawn ladder at all 1501 integer losses - the claim that a LEVEL position is unchanged, asserted over its whole input space rather than at five boundaries',
       {inputs:1501,mismatches:mismatches.length,first:mismatches.slice(0,4)});
 
     // A25 THE CAP, which is a product statement and not a bug: a drop is bounded by the chances you had.
     const capped=lab(drop(-1200,-100000,'w'));
-    L.say(capped==='Best','A25 GATE-ARITHMETIC at -1200cp every move grades Best - the cap is real and is the published behaviour',
+    L.say(capped==='Best','A25 GATE-ARITHMETIC SELF-CHECK (no bundle code runs) at -1200cp every move grades Best - the cap is real and is the published behaviour',
           {worstReachableAtMinus1200:capped});
     // A26 and the asymmetry: from +1000, throwing the game away is STILL a Blunder.
     const fromWinning=lab(drop(1000,-100000,'w'));
-    L.say(fromWinning==='Blunder','A26 GATE-ARITHMETIC from +1000cp throwing the whole game away is still a Blunder (the ladder is not symmetric)',
+    L.say(fromWinning==='Blunder','A26 GATE-ARITHMETIC SELF-CHECK (no bundle code runs) from +1000cp throwing the whole game away is still a Blunder (the ladder is not symmetric)',
           {worstReachableAtPlus1000:fromWinning});
   }
 
@@ -660,3 +691,8 @@ L.run(async()=>{
 // CONTROL-RECORD: 3d65f34c 2026-12-15 total=102 red=2 scope=trial:5d258851cad9 how=batch 17 B6 QA40 at kunal761 (block H moved there in this commit), the whole gate: CLS_BANDS2's Inaccuracy edge 10 -> 12 - H1 red ('Card 1 of 2') and H2 red (d2, f2 on screen); every other line green. Block H alone (CT_G66_H_ONLY=1) on the fix trial at kunal761: 4/0
 // CONTROL-RECORD: 111fa160 2026-12-15 total=6 red=1 scope=env:CT_G66_I_ONLY=1 how=batch 17 B6 QA42, block I on trial dd645cc0f474: the fallback's drop halved (_wd2=winDrop(...)*0.5) - I1 red, Black reads Excellent 2, Good 1, Inaccuracy 1, Mistake 0 (want 1, 1, 1, 1); I0, I2, I3 and zero errors green. Fix trial a00b8ac657fb: 6/0 (with the font pin), whole gate 107/0
 // CONTROL-RECORD: 111fa160 2026-12-15 total=6 red=1 scope=env:CT_G66_I_ONLY=1 how=batch 17 B6 QA42, block I on trial 706053777891: the fallback's move accuracy broken (_ma2=moveAcc(_wd2+5)) - I3 red, White reads 69.8 not 90; the grade lines green (the bands are untouched)
+// CONTROL-RECORD: 508f875f 2026-12-22 total=110 red=36 scope=trial:00522b1bec02 how=batch 18 B7 QA11, the whole gate (no block skipped; the deferred re-measure of 94d9a75's 49-line record): winDrop returns the raw centipawn loss (chess.jsx, search "return Math.max(0,winPct(b)-winPct(a))" -> b-a) - red: B1..B4 in all three columns, F1..F7 and F11 in both F columns, G1 x2, G2, H1, H2, I1; all 19 block-A PASS lines GREEN on it (the job's finding, re-measured). Head trial ef45a8b45c90 (src 4ad8feeb3fae) 110/0
+// CONTROL-RECORD: 508f875f 2026-12-22 total=110 red=9 scope=trial:3b76be59a23a how=batch 18 B7 QA11, the whole gate: the linear ladder - the Stockfish site grades clsByName(classifyByLoss(loss)) instead of classifyMove(_wd,_wasBest,_nLeg,_G2) (chess.jsx sfGradePly) - red: B6 in all three columns (the forced move is no longer Forced), F1, F3, F5, F7 and F11 (classic column) and F11 (grades-2 column); all 19 block-A PASS lines green
+// CONTROL-RECORD: 508f875f 2026-12-22 total=92 red=2 scope=trial:d4ddbf014b13 how=batch 18 B7 QA11, the whole gate: CLS_BANDS Good cut-off 8.2096 -> 9.0 - red: A0 (the band table no longer parses as five decimals, so A1..A27 are NOT RUN behind it, which is why the total is 92 and not 110) and F6 (95cp renders Inaccuracy in the classic column)
+// CONTROL-RECORD: 508f875f 2026-12-22 total=110 red=1 scope=trial:0835c889cecb how=batch 18 B7 QA11, the accuracy formula changed: gameAcc's harmonic floor ACC_HARM_FLOOR 25 -> 0.01 (chess.jsx, search "const ACC_HARM_FLOOR=") - red: G2 alone (White 43.5, Black 36.1 against 51.4 and 44, exactly the note's noFloor prediction); B3, B5, G1 x2 green, so nothing before G2 could see it
+// CONTROL-RECORD: 508f875f 2026-12-22 total=110 red=1 scope=trial:3cd2408e0cd9 how=batch 18 B7 QA11, the accuracy formula changed: gameAcc's weighted half replaced by a plain mean (chess.jsx, search "const weighted=") - red: G2 alone (White 48.8, Black 48.8 against 51.4 and 44, the note's plainMean prediction); B3, B5, G1 x2 green

@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 58367b7f..5b9f5229 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10091,5 +10091,5 @@ function AppMain(){
+         try{const _cur=await importGame(_pre,meta);   /* the stored review: whole in the cache, so it opens in one step with no waiting screen */
+           if(liveCurRef.current===_url&&_cur&&_cur.plies&&_cur.plies.length===_pM){
+-            setNewRun({url:_url,n:_N-_pM,M:_pM,N:_N,f:0});
++            /* no mark */
+             await importGame(text,{...meta,live:{...meta.live,grow:true}});}
+         }finally{liveBusyRef.current=false;setNewRun(r=>(r&&r.url===_url)?null:r);}

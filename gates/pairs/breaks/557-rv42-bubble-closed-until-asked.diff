@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 74c2e89d..239d1583 100644
+index 6a57951..bef6dd0 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16828,7 +16828,7 @@ function AppMain(){
+@@ -16910,7 +16910,7 @@ function AppMain(){
          const _sbRows=revLines&&revLines.rows;const _sbSel=(landRev&&!anaMode&&revLineSel&&_sbRows&&_sbRows[revLineSel.k])?revLineSel:null;
-         const _sb=!landRev||anaMode||!review||!review.plies?null:_sbSel?(()=>{const c=_sbRows[_sbSel.k],i=_sbSel.i;return {key:'L'+revLines.fen+':'+_sbSel.k+':'+i,txt:i<=1?c.idea:(c.notes[i-1]||c.sans[i-1]),mv:c.moves[Math.max(0,Math.min(c.moves.length-1,i-1))],head:(<><b style={{color:_sbSel.k===0?'#c98a00':'#6e6e78'}}>{_sbSel.k+1}</b><b data-ct="rev-side-bubble-move">{sanTx(i<=1?c.sans[0]:c.sans[i-1])}</b><span data-ct="rev-side-bubble-score" style={{marginLeft:'auto',fontSize:15,fontWeight:800,background:'rgba(0,0,0,.08)',borderRadius:8,padding:'2px 8px'}}>{povTxt(c.txt,_revPov)}</span></>)};})()
+         const _sb=!landRev||anaMode||!review||!review.plies?null:_sbSel?(()=>{const c=_sbRows[_sbSel.k],i=_sbSel.i;return {key:'L'+revLines.fen+':'+_sbSel.k+':'+i,txt:i<=1?c.idea:(c.notes[i-1]||c.sans[i-1]),mv:c.moves[Math.max(0,Math.min(c.moves.length-1,i-1))],head:(<><b style={{color:_sbSel.k===0?'#c98a00':'#6e6e78'}}>{_sbSel.k+1}</b><b data-ct="rev-side-bubble-move">{sanTx(i<=1?c.sans[0]:c.sans[i-1])}</b><span data-ct="rev-side-bubble-score" style={{marginLeft:'auto',fontSize:15,fontWeight:800,background:'rgba(0,0,0,.08)',borderRadius:8,padding:'2px 8px'}}>{c.txt}</span></>)};})()
            :(ply>0&&curAnno&&review.plies[ply-1])?{key:'P'+ply,txt:(showBest&&bestSay)?bestSay:_annoWhy,mv:review.plies[ply-1].move,head:(<><b data-ct="rev-side-bubble-move">{sanTx(revNoTxt(review,ply-1)+' '+review.plies[ply-1].san)}</b>{curCls&&<span style={{display:'inline-flex',alignItems:'center',fontSize:15,fontWeight:800,color:GRADE_INK(curCls.c),background:curCls.c+'33',border:'1px solid '+curCls.c+'99',borderRadius:8,padding:'1px 7px'}} aria-label={curCls.label}>{curCls.i}</span>}</>)}:null;
 -        const _sbOn=!!(_sb&&_sb.txt&&_sb.mv&&sideBubOff!==_sb.key);   /* batch 18 RV42 (Desk 231 A): open on every move until its x is tapped */
 +        const _sbOn=!!(_sb&&_sb.txt&&_sb.mv&&sideBubOff===_sb.key);   /* batch 18 RV42 (Desk 231 A): open on every move until its x is tapped */
