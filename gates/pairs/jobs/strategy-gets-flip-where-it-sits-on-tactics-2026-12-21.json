@@ -1,0 +1,52 @@
+{
+ "job": "strategy-gets-flip-where-it-sits-on-tactics-2026-12-21",
+ "about": "#557 TS4 (batch 18 B3). Gate 411 on Strategy at kunal761 (375x761), 320x568, and sideways 761x375 and 568x320: Flip is in the third slot where it is on Tactics (same rectangle, 44 tall, an icon), a tap turns the board (the first and last squares' rank and file letters and what stands on the first square, read from the squares), the board neither moves nor resizes, the idea's text is unchanged, the count row does not move between the tabs, the flip holds on the next idea and a second tap turns it back, and Previous and Next keep their triangles under a 330 column. NOT COVERED: real touch, iOS Safari, the non-phone layout (it has no icon row), his look on his phone.",
+ "gate": "gates/regress/411-strategy-flip.js",
+ "env": {},
+ "checks": [
+  "TC-TS4[a-g] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^se "
+  },
+  {
+   "name": "761x375",
+   "match": "^w761h375 "
+  },
+  {
+   "name": "568x320",
+   "match": "^w568h320 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-board-ignores-flip",
+   "patch": "breaks/557-ts4-the-board-ignores-flip.diff",
+   "why": "the button is there and taps but Strategy's squares are drawn unflipped, so the board does not turn",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "761x375",
+    "568x320"
+   ]
+  },
+  {
+   "name": "flip-in-the-first-slot",
+   "patch": "breaks/557-ts4-flip-in-the-first-slot.diff",
+   "why": "Strategy's Flip takes the first slot instead of the third, so it is not where it sits on Tactics",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "761x375",
+    "568x320"
+   ]
+  }
+ ]
+}
