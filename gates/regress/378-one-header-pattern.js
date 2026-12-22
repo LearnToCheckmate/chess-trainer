@@ -148,7 +148,7 @@ L.run(async()=>{
       const sw=[...document.querySelectorAll('button')].filter(e=>vis(e)&&/^(Tactics|Strategy)$/.test((e.innerText||'').trim())).map(R);
       const houses=[...document.querySelectorAll('button')].filter(e=>vis(e)&&top(e)&&/\u{1F3E0}/u.test(e.innerText||'')).map(e=>({n:e.getAttribute('aria-label')||'',...R(e)}));
       return {row:row?R(row):null,btns,texts,board:g?R(g):null,
-        tier:find(/^\S*\s?Novice \d+\/10$/),cnt:find(/1 of 3/),chip:find(/^Fork · \w+ · 1\/13$/),sw,hint,close,houses};});
+        tier:find(/^\S*\s?Novice \d+\/10$/),cnt:find(/1 of 3/),chip:find(/^Motif 1 of 13 \u25be\s+Fork$/) /* RE-KEYED [#557 B6, TS3 - his picture F]: the motif's name left LY24's count chip ('Fork · Easy · 1/13') for the motif row under the icon row, under 'Motif 1 of 13' (gate 401 TC-TS3e) */,sw,hint,close,houses};});
     L.say(ok&&(sc.k==='home'||!!m.board),'TC-LY24h '+tag+' PRECONDITION the screen is reached sideways'+(sc.k==='home'?'':' with its board'),{btns:m.btns.map(x=>x.n),row:m.row});
     if(sc.k==='home'||sc.k==='lesson')L.say(m.houses.length===0,'TC-LY24i '+tag+' no colourful Home on the page (q3: the page-level house beside the menu is gone on Home and on a lesson) ('+m.houses.map(x=>x.n+'@'+x.l+','+x.t).join(' | ')+')',m.houses);
     if(sc.k==='play'){const [lf,mn]=[m.btns[0],m.btns[m.btns.length-1]];const t=m.texts.length===1?m.texts[0]:null;const mid=lf&&mn?(lf.l+mn.r)/2:null;
@@ -163,7 +163,7 @@ L.run(async()=>{
        button row; where it does not (667x375, a column under 294: LY20's row with no count) it stays on the line under the top row */
     if(sc.k==='puzzle'){const inBox=geo!=='w667h375';L.say(!!m.tier&&!!m.row&&(inBox?(!!m.hint&&m.tier.t>=m.hint.b-0.5):(m.tier.t>=m.row.b-0.5&&m.tier.t<=m.row.b+60)),'TC-LY24h '+tag+' the tier "'+(m.tier&&m.tier.txt)+'" is '+(inBox?'in the count box under the buttons ('+(m.tier&&m.tier.t)+', Hint ends '+(m.hint&&m.hint.b)+')':'on the line under the top row ('+(m.tier&&m.tier.t)+', the row ends '+(m.row&&m.row.b)+')'),m.tier);}
     if(sc.k==='drill')L.say(!!m.cnt&&!!m.hint&&m.cnt.t>=m.hint.b-0.5,'TC-LY24h '+tag+' the counter "'+(m.cnt&&m.cnt.txt)+'" is under the button row ('+(m.cnt&&m.cnt.t)+', Hint ends '+(m.hint&&m.hint.b)+')',{cnt:m.cnt,hint:m.hint});
-    if(sc.k==='tactics')L.say(m.sw.length===2&&!!m.row&&m.sw.every(x=>x.t>=m.row.b-0.5)&&!!m.chip,'TC-LY24h '+tag+' the Tactics / Strategy switch is under the top row ('+m.sw.map(x=>x.t).join(', ')+') and the motif is in the count chip ("'+(m.chip&&m.chip.txt)+'")',{sw:m.sw,chip:m.chip});
+    if(sc.k==='tactics')L.say(m.sw.length===2&&!!m.row&&m.sw.every(x=>x.t>=m.row.b-0.5)&&!!m.chip,'TC-LY24h '+tag+' the Tactics / Strategy switch is under the top row ('+m.sw.map(x=>x.t).join(', ')+') and the motif is under the count in the motif row ("'+(m.chip&&m.chip.txt)+'")',{sw:m.sw,chip:m.chip});
     if(sc.k==='lesson')L.say(!!m.close&&m.close.svg&&!/\u2715/.test(m.close.txt),'TC-LY24h '+tag+' the lesson\'s way back is the chevron, not an X ("'+(m.close&&m.close.txt)+'", svg '+(m.close&&m.close.svg)+')',m.close);
     const w=(SWANT[geo]||{})[sc.k];if(w)L.say(!!m.board&&Math.abs(m.board.t-w[0])<=0.6&&Math.abs(m.board.w-w[1])<=0.6,'TC-LY24h '+tag+' the board top and width are as before the change ('+(m.board&&(m.board.t+' / '+m.board.w))+', want '+w.join(' / ')+')',m.board);
     L.say(b.errs.length===0,'TC-LY24h '+tag+' zero app errors',b.errs.slice(0,3));

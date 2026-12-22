@@ -112,6 +112,9 @@ const hitMap=(b,want)=>b.page.evaluate((want)=>{
 
 // The rail is the wide side column: a scroller taller than 60px whose overflow-x is hidden and which actually clips.
 const railOf=(b)=>b.page.evaluate(()=>{
+  /* RE-KEYED [#557 B6, PL9, his Desk 233 B]: a finished sideways game keeps its move list, itself a scroller right of the board, so the
+     lowest scroller is no longer the rail; the rail is the side column (.ctside) wherever there is one, the heuristic below otherwise */
+  const cs=document.querySelector('.ctside');if(cs){const r=cs.getBoundingClientRect();if(r.width>=60&&r.height>=60)return {x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height),ch:cs.clientHeight,sh:cs.scrollHeight,clipBottom:Math.round(r.top+cs.clientHeight)};}
   let best=null;
   for(const el of document.querySelectorAll('div')){
     const st=getComputedStyle(el);
@@ -131,7 +134,8 @@ const eloChrome=(b)=>b.page.evaluate(()=>{
   const sliders=[...document.querySelectorAll('input[type=range]')].filter(x=>{const r=x.getBoundingClientRect();return r.width>2&&r.height>2;}).length;
   const eloPills=[...document.querySelectorAll('span')].filter(x=>/\u2248\s*\d+\s*Elo/.test(x.innerText||'')).map(x=>(x.innerText||'').trim());
   const botChips=[...document.querySelectorAll('span')].filter(x=>/vs Computer|^(Pip|Rosa|Milo|Astrid|Viktor)$/.test((x.innerText||'').trim())).map(x=>{const r=x.getBoundingClientRect();return {t:(x.innerText||'').trim(),y:Math.round(r.top)};});
-  return {sliders,eloPills,botChips};
+  const strengthLines=[...document.querySelectorAll('span')].filter(x=>{const r=x.getBoundingClientRect();return r.width>1&&r.height>1&&+getComputedStyle(x).opacity>0&&/Strength now ~?\s*\d+\s*Elo/.test((x.innerText||'').trim())&&![...x.children].some(c=>/Strength now/.test(c.innerText||''));}).map(x=>(x.innerText||'').trim());   // #557 B6 PL9 (Desk 233 B): the strength line in the coach line's place
+  return {sliders,eloPills,botChips,strengthLines};
 });
 
 async function tapTitle(b,label,wait){
@@ -183,9 +187,11 @@ async function assertOver(b,tag,shots){
      exactly where it was during the game"]: Hint is in the finished game's row again, DIMMED. The defect this guarded (#437) was a Hint that
      was ENABLED AND INERT, so the assertion is now that no Hint is enabled - and since Hint is expected back, that it is there and disabled,
      so a build that drops it from the row reads red too. Measured on the trial: labels Moves,Back,Forward,Hint,Flip,More then the four. */
+  /* RE-KEYED [#557 batch 18 B6, PL9, his Desk 233 B (run-answers-2 v67)]: the end-of-game buttons join the one row as upright, so Review and
+     Rematch take Hint's place - no Hint at all (the #437 defect was an enabled, inert Hint; none is the strictest form). Was: Hint there, dimmed. */
   const hints=row.items.filter(i=>i.label==='Hint');
-  L.say(hints.length===1&&hints.every(i=>i.dis),
-    tag+' and its Hint is in the row and DIMMED - no control that is enabled and does nothing at game over ('+hints.map(i=>i.dis?'dimmed':'ENABLED').join(',')+')',{labels:row.labels.join(','),hints});
+  L.say(hints.length===0&&has('Review')&&has('Rematch'),
+    tag+' and no Hint is in the finished game\'s row (Review and Rematch in its place, his Desk 233 B) - no control that is enabled and does nothing at game over ('+row.labels.join(',')+')',{labels:row.labels.join(','),hints});
   const bad=hm.filter(h=>h.ok<h.total||!h.centre);
   L.say(hm.length>0&&bad.length===0,
     tag+' EVERY control in the row is hit-testable down its WHOLE height (4px steps) and at its own centre',
@@ -322,8 +328,10 @@ L.run(async()=>{
      // first draft happened to produce: the slider is gone AND the strength is still stated exactly once.
      L.say(ec.sliders===0,
        G+'C4b THE MECHANISM: at game over the wide-only Elo SLIDER is not mounted - part of the 23px that was pushing the row past the rail clip',ec);
-     L.say(ec.eloPills.length===1,
-       G+'C4d AND THE STRENGTH IS STILL STATED EXACTLY ONCE - not zero. Removing the pill too made 16-cpu-result-line E3 red (#435 reduced this from two to one, and zero is not an improvement on two)',ec);
+     /* RE-KEYED [#557 B6, PL9, his Desk 233 B]: sideways the strength is the line in the coach line's place (Desk 209 A); the pill went with
+        the right-hand card. Exactly one of either. */
+     L.say(ec.eloPills.length+ec.strengthLines.length===1,
+       G+'C4d AND THE STRENGTH IS STILL STATED EXACTLY ONCE (the pill or, since his Desk 233 B, the strength line: '+JSON.stringify(ec.eloPills.concat(ec.strengthLines))+') - not zero. Removing the pill too made 16-cpu-result-line E3 red (#435 reduced this from two to one, and zero is not an improvement on two)',ec);
      // ===1 and not <=1. Antagonist A: <=1 is satisfied by ZERO, so it cannot tell "the duplicate is gone" from
      // "both are gone" - which is exactly the distinction #435 acted on, and exactly the hole that made deleting
      // the Elo pill look fine until 16-cpu-result-line E3 went red. Strengthened before the push.
@@ -364,3 +372,4 @@ L.run(async()=>{
 // CONTROL-RECORD: de85c2d 2026-11-14 total=150 red=24 scope=trial:a220f726ee22 how=#550 test-system helper B (jobs/control-audit-exists-is-red-and-nothing-runs-it part b): a finished game in landscape keeps the LIVE row - the land-over-btns block never mounts (false? for landPlay&&_gameOver?) and the control row swaps only when !wide, the #437 shape - 'offers Review AND Rematch' and 'offers NO Hint' red at the terminal ply and after Back for checkmate, resignation and vs-Computer at 730x375, 844x390 and 667x375 (labels Moves,Back,Forward,Hint,Flip,More); portrait B7 and the live baselines green. Either half alone stays 150/0 (a720a2b1cc6a, 2d273b599fa4), because the other half still supplies Review and Rematch. tip trial 86ab25a276d6 150/0
 // CONTROL-RECORD: 0b2dd208 2026-12-01 total=150 red=2 scope=trial:81e88901befa how=#554 B2 jobs/gate-64-c0-reads-the-board-a-fixed-1400ms-after-tapping-hint-and-went-red-once-at-844x390-2026-11-26, requestHint returns at once (the Hint handler disabled) - C0 INSTRUMENT VALIDATION red at 730x375 and 844x390, every other line green; and a Hint painting 10 s late (trial:82fea97a60c2, past the 5000 ms poll ceiling) reddens the same two; the real code 150/0 (pairs real run 8a2da1518f09)
 // CONTROL-RECORD: 2443768f 2026-12-14 total=150 red=12 scope=trial:a667c20d68ba how=batch 17 LY1 (his q41 A): origin/main's #555 bundle, where a sideways finished game drops Hint from the row - the re-keyed 'Hint is in the row and DIMMED' red at every terminal and after-Back read (M, R at 730x375; M at 844x390 and 667x375; C at 730x375 and 844x390); the fixed trial e6440973823c src reads 150/0
+// CONTROL-RECORD: 1b1553d3 2026-12-21 total=150 red=12 scope=trial:804514a49038 how=#557 PL9 B6 re-key (his Desk 233 B), THE TREE BEFORE (d7673964's chess.jsx, Hint dimmed in the finished sideways row): 'no Hint in the finished game's row' red at every terminal and after-Back read (M, R at 730x375; M at 844x390 and 667x375; C at 730x375 and 844x390); the fix (trial 8d4569a1c21c) 150/0 - and on trial a5d8b2fab457 (always seven, before Flip gives way where seven do not fit) TC-PL-056 was red at 480x320 (Forward not under its own centre, the column 214 against 308)

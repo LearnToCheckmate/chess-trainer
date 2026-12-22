@@ -1,0 +1,36 @@
+{
+ "job": "drill-hints-name-the-positions-point-2026-11-12",
+ "about": "DR4, his Desk 204 pick B: in the mistakes drill a small slip (half a pawn or more under the drill's baseline, under replyWhy's floors) gets a short sentence from the engine's line when that line shows something concrete - a capture by the opponent within the first five plies that wins material the rest of the line never wins back - and the plain line stays where it shows nothing. Graded by gate 403: TC-DR4a pins the rule on fixed lines (node, chess.jsx); TC-DR4b reads the drill on 1.e4 e5 2.d4 with a6 played at 375x761 (insets 51/31), 320x568 and 390x844 ('allows dxe5, winning a pawn', not cut, the board still); TC-DR4c keeps his card K10 Re7 on the plain line at kunal761. NOT COVERED: Kunal's look on his phone; which line the engine returns is not under the gate's control (measured stable on this machine); the earlier hint, verdict and board-reason parts of this job are graded by gates 124, 132 and 133.",
+ "gate": "gates/regress/403-drill-small-slip-reads-the-line.js",
+ "checks": [
+  "TC-DR4[abc] "
+ ],
+ "build": "always",
+ "situations": [
+  {"name": "node", "match": "^TC-DR4a "},
+  {"name": "kunal761", "match": "^TC-DR4[bc] kunal761 "},
+  {"name": "small", "match": "^TC-DR4b se "},
+  {"name": "wide", "match": "^TC-DR4b 390 "}
+ ],
+ "breaks": [
+  {
+   "name": "the-line-is-never-read",
+   "patch": "breaks/557-dr4-the-line-is-never-read.diff",
+   "why": "replyWhy never reads the engine's line, so a small slip reads only 'isn't it' however concrete the line is (the job's defect, as before Desk 204 B)",
+   "mustFailIn": ["node", "kunal761", "small", "wide"]
+  },
+  {
+   "name": "a-win-traded-back-still-counts",
+   "patch": "breaks/557-dr4-a-win-traded-back-still-counts.diff",
+   "why": "the 'stays behind to the end of the line' test is gone, so a capture taken straight back (exd6 Qxd6) is reported as winning a pawn - a claim the board does not bear out",
+   "mustFailIn": ["node"]
+  },
+  {
+   "name": "any-slip-reads-the-line",
+   "patch": "breaks/557-dr4-any-slip-reads-the-line.diff",
+   "why": "the half-pawn slip floor is gone, so a move that costs almost nothing is told it allows a pawn to be won",
+   "mustFailIn": ["node"]
+  }
+ ],
+ "timeoutSec": 1500
+}

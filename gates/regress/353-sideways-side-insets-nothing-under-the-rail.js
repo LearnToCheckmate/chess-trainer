@@ -44,7 +44,10 @@ const read=(b)=>b.page.evaluate(()=>{
   return {vw:innerWidth,vh:innerHeight,board:g?Math.round(g.getBoundingClientRect().width):0,rail,btns,cut};});
 async function go(b,scr){
   if(scr==='puzzles'){await b.tile('Puzzles');await b.settle(900);try{await b.tapText(/^(▶ )?(Continue|Start|Solve|Next puzzle)/i,{wait:900});}catch(e){}await b.settle(1200);}
-  else if(scr==='review'){await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,10);await b.settle(900);}
+  else if(scr==='review'){await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,10);await b.settle(900);
+    /* #557 B4 (RV42, his Desk 231 A): sideways the move's sentence bubble is up on every move and covers the top bar, the move line (its chips) and the
+       three best moves until its x - by his design; the rail and inset sweep reads the screen under it, as he sees it once he hides it */
+    const _x=b.page.locator('button[aria-label="Hide the sentence"]:visible');if(await _x.count()){await _x.first().click();await b.settle(500);}}
   else{await b.tile('Play');await b.settle(900);await b.tapText(/^Start game$/);await b.settle(1500);}
 }
 L.run(async()=>{

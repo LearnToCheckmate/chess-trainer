@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 5b840b6e..068d9e97 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10164,6 +10164,6 @@ function AppMain(){
+            independent - each is searched from its own cleared table (#377's cadence, fresh at g), and the block split never decided an
+            answer - so the workers now take groups from one queue, in order, and a slow group holds only its own worker. */
+-        let _gq=0;
+-        await Promise.all(_slots.map(async(sl)=>{while(!_anaStop.on){const g=_gq;if(g>N)return;_gq+=_TBLK;await _block((i,f)=>sfEvalOn(sl,_fen(i),MT,f,_dx),g,Math.min(N,g+_TBLK-1));}}));
++        const _chunk=Math.max(_TBLK,Math.ceil(Math.ceil((N+1)/_slots.length)/_TBLK)*_TBLK);
++        await Promise.all(_slots.map(async(sl,_k)=>_block((i,f)=>sfEvalOn(sl,_fen(i),MT,f,_dx),_k*_chunk,Math.min(N,(_k+1)*_chunk-1))));
+       }else{
+         /* #549 item (30): THE SAME TABLE CADENCE ON THE ANALYSIS WORKER. This loop searched every position on one uncleared table, and
