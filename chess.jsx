@@ -7604,11 +7604,18 @@ function AppMain(){
   /* the title while a deeper pass runs: 'Game review' moved up inside its own row, the line under it ('Going deeper: Deeper, 14 of 33') and a 2px
      bar at the row's foot - all absolute inside the title's own box, so nothing under the row moves */
   const deepLine=(d)=>'Going deeper: '+REV_DEPTHS[revLevel(d.lv)].name+', '+Math.min(d.n,Math.round((d.f||0)*(d.n+1)))+' of '+d.n;
-  const deepTitle=(base)=>(<div data-ct="top-title-box" style={{...base,lineHeight:'normal'}}>
+  /* batch 18 RV46 part 1 (jobs/review-swipe-between-games-in-progress-each-keeping-its-review-2026-12-21; Kunal 21 Dec 2026: "the whole
+     review has to happen again ... It should just pick up the latest move ... the rest of it should ... persist"): A GAME IN PROGRESS OPENED
+     AGAIN SOME MOVES ON opens its STORED review at once (the moves it had, at its last move) and the new moves are analysed behind it - the
+     same title line as a deeper pass ('Adding 20 new moves: 12 of 20' and the 2px bar, absolute inside the title's own box, so the board does
+     not move). newRun is {url,n,M,N,f}: the game, its new plies, the plies it had, all its plies and the fraction of its positions done. */
+  const [newRun,setNewRun]=useState(null);
+  const newLine=(d)=>{const k=Math.max(0,Math.min(d.n,Math.round((d.f||0)*(d.N+1))-(d.N+1-d.n)));return 'Adding '+d.n+' new move'+(d.n===1?'':'s')+': '+k+' of '+d.n;};
+  const deepTitle=(base)=>{const _nw=!deepRun&&newRun;const d=deepRun||newRun;return(<div data-ct="top-title-box" style={{...base,lineHeight:'normal'}}>
     <div data-ct="top-title" style={{position:'absolute',left:0,right:0,top:1,lineHeight:'24px',textAlign:'center',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>Game review</div>
-    <div data-ct="deep-progress" role="status" aria-live="polite" style={{position:'absolute',left:0,right:0,top:25,lineHeight:'16px',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:13,fontWeight:700,color:'var(--ac2)',letterSpacing:0,textAlign:'center',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{deepLine(deepRun)}</div>
-    <div aria-hidden="true" style={{position:'absolute',left:0,right:0,bottom:0,height:2,borderRadius:1,background:'rgba(255,255,255,.12)',overflow:'hidden'}}><div data-ct="deep-progress-bar" style={{height:'100%',width:(Math.max(0,Math.min(1,deepRun.f||0))*100)+'%',background:'var(--ac)',transition:'width .3s'}}/></div>
-  </div>);
+    <div data-ct={_nw?'rev-newmoves':'deep-progress'} role="status" aria-live="polite" style={{position:'absolute',left:0,right:0,top:25,lineHeight:'16px',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:13,fontWeight:700,color:'var(--ac2)',letterSpacing:0,textAlign:'center',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{_nw?newLine(newRun):deepLine(deepRun)}</div>
+    <div aria-hidden="true" style={{position:'absolute',left:0,right:0,bottom:0,height:2,borderRadius:1,background:'rgba(255,255,255,.12)',overflow:'hidden'}}><div data-ct={_nw?'rev-newmoves-bar':'deep-progress-bar'} style={{height:'100%',width:(Math.max(0,Math.min(1,d.f||0))*100)+'%',background:'var(--ac)',transition:'width .3s'}}/></div>
+  </div>);};
   const stopDeep=()=>{const d=deepStopRef.current;if(!d)return;d.on=true;d.ext=true;deepStopRef.current=null;try{poolClose();}catch(e){}analyzingRef.current=false;setDeepRun(null);};
   const setGameDepth=(k,lv)=>{const o={...gdepthAll()};if(lv>0)o[k]=lv;else delete o[k];try{localStorage.setItem('ct_gdepth',JSON.stringify(o));}catch(e){}setGDepth(o);};
   const [depthMenu,setDepthMenu]=useState(null);
@@ -10064,6 +10071,29 @@ function AppMain(){
        view and the move he is on kept - and is dropped if he has left that review by the time it is ready. */
     const _grow=!!(meta&&meta.live&&meta.live.grow);
     const _deep=!!(meta&&meta.deeper)&&!_grow;   /* #553: a deeper pass of the open review, run behind it (no progress panel; the 'Going deeper' line) */
+    /* batch 18 RV46 part 1 (jobs/review-swipe-between-games-in-progress-each-keeping-its-review-2026-12-21; Kunal 21 Dec 2026, on a Daily
+       game in progress: "...as opposed to like coming back then hitting review again and the whole review has to happen again ... It should just
+       pick up the latest move ... the rest of it should ... persist"). RV2 (below) took the stored evaluations of the moves he had but showed the
+       full waiting screen whenever more than two table groups were left: measured on the tree before at kunal761, a game reviewed at 6 plies and
+       opened again at 26 sat on "Analyzing move k of 26" for 12.5 s. Now a game in progress whose earlier moves are stored WHOLE (revPrefixOf)
+       opens that stored review at once - its moves, grades and his place at its last move (RV37) - and the new moves are added behind it as a
+       live growth (the batch 13 path: no waiting panel, the board where it is, the move he is on kept unless he is on the last one, when he
+       follows to the new last move). The title line says 'Adding N new moves' with a 2px bar while they are searched (newRun). The search is
+       RV2's: only the table group holding the first new position and what follows, so every grade is the one a fresh review gives. A game
+       a group or two on keeps RV2's one-step open (_cachedNow below). */
+    if(meta&&meta.live&&!_grow&&!_deep){const _pM=(()=>{try{const lv0=revLevel(meta.depth!=null?meta.depth:0);const kb=evalCacheKey(res.plies,_st.fen);const all=evalCacheAll();
+        for(let l=REV_DEPTHS.length-1;l>=lv0;l--){const c=all[revCacheKey(kb,l)];if(c&&c.evW&&c.evW.length===res.plies.length+1)return 0;}
+        const pf=revPrefixOf(all,res.plies,_st.fen,lv0,res.positions);if(pf&&pf.c.bU&&pf.c.aU&&(res.plies.length+1)-Math.floor(pf.M/REV_TBLK)*REV_TBLK>2*REV_TBLK)return pf.M;}catch(e){}return 0;})();
+      if(_pM>0){const _url=meta.live.url,_N=res.plies.length;
+        const _hdr=String(text).split(/\r?\n/).filter(l=>/^\s*\[/.test(l)).join('\n');
+        const _pre=(_hdr?_hdr+'\n\n':'')+pgnMovesFrom(res.plies.slice(0,_pM).map(p=>p.san),_st.game?_st.fen:null).text+' *';
+        liveBusyRef.current=true;
+        try{const _cur=await importGame(_pre,meta);   /* the stored review: whole in the cache, so it opens in one step with no waiting screen */
+          if(liveCurRef.current===_url&&_cur&&_cur.plies&&_cur.plies.length===_pM){
+            setNewRun({url:_url,n:_N-_pM,M:_pM,N:_N,f:0});
+            await importGame(text,{...meta,live:{...meta.live,grow:true}});}
+        }finally{liveBusyRef.current=false;setNewRun(r=>(r&&r.url===_url)?null:r);}
+        return;}}
     if(!_grow)stopDeep();   /* #553: any other review, or a second deeper pick, stops a deeper pass still running */
     /* #554 B2 (jobs/re-analysing-an-already-analysed-line-flashes-the-wait-screen-before-the-review-2026-11-25): a game whose engine output is
        already cached at the level asked for (or deeper - the same test the review makes below to take the cache path) has nothing to wait
@@ -10086,7 +10116,7 @@ function AppMain(){
     const _anaStop={on:false};if(_deep)deepStopRef.current=_anaStop;
     const _main=!_deep&&!_grow;   /* #553 (long reviews): the review the waiting screen shows - not a deeper pass behind an open review, not a growth */
     if(_main){anaStopRef.current=_anaStop;setAnaStopAsk(false);setAnaView(null);setAnaCur(0);setAnaShow(0);setAnaClock(null);setRevReady(null);revFlipPendRef.current=null;}
-    const _setP=(f)=>{if(_deep){if(deepStopRef.current===_anaStop)setDeepRun(d=>d?{...d,f}:d);}else setProgress(f);};   /* #553: a deeper pass reports to its own line, never to the analysing panel */
+    const _setP=(f)=>{if(_deep){if(deepStopRef.current===_anaStop)setDeepRun(d=>d?{...d,f}:d);}else if(_grow){const _u=meta.live.url;setNewRun(d=>(d&&d.url===_u)?{...d,f}:d);}else setProgress(f);};   /* RV46: a growth reports to the new-moves line */   /* #553: a deeper pass reports to its own line, never to the analysing panel */
     try{
     /* #549 item (30), jobs/review-accuracy-and-grade-counts-depend-on-machine-load-2026-10-04: WHICH GRADER REVIEWS THE GAME MUST NOT
        DEPEND ON HOW BUSY THE PHONE IS. This read `sfReadyRef.current?await ensureAna():false`: if the play worker had not answered readyok
@@ -10596,6 +10626,7 @@ function AppMain(){
       setRevReady({who:_uc==='w'?('Game vs '+(_h.Black||'Black')):_uc==='b'?('Game vs '+(_h.White||'White')):((_h.White||'White')+' vs '+(_h.Black||'Black')),sub:[_tcn,_out].filter(Boolean)});}
     if(typeof window!=='undefined')window.__ctReview=_rv; /* #549 item (55), jobs/widen-the-input-space: the harness seam - review.analysis is React state, so a per-ply invariant over a real review needs one page.evaluate per game instead of one tap per ply. Read-only, invisible to a player. */
     setPly(_liveLast?_rv.plies.length:0);{const _rf=!!(meta&&meta.userColor==='b');if(_swNow||(modeRef.current==='analyze'&&!homeScreenRef.current)){revFlipPendRef.current=null;setFlip(_rf);}else revFlipPendRef.current=_rf;}/* PZ11: only the board of the review he is looking at turns; elsewhere (a puzzle, a lesson, a game) the board stays and the review takes its way round when he opens it */setAnalyzing(false);setProgress(1);
+    return _rv;   /* RV46: the opened review, for the caller that opens a stored review and then adds the new moves */
     }catch(e){
       if(_anaStop.ext)return;   /* #553: stopped from outside (stopDeep, or his Stop on the waiting screen): the pool is already another run's or closed - leave it alone */
       _anaStop.on=true;try{poolClose();}catch(_){}setAnaLoadAt(0);
@@ -11007,6 +11038,7 @@ function AppMain(){
         </div>);});})()}
   </div>);
   const _liveUrl=(liveOn&&mode==='analyze'&&review&&review.meta&&review.meta.live)?review.meta.live.url:null;liveRevRef.current=_liveUrl?review:null;
+  const _newOn=!!newRun&&!!_liveUrl&&newRun.url===_liveUrl;   /* RV46: the new-moves line shows only on the review of the game it is adding to */
   useEffect(()=>{liveCurRef.current=_liveUrl;if(!_liveUrl)return;const t=setInterval(()=>{try{liveTickRef.current&&liveTickRef.current();}catch(e){}},5000);return ()=>clearInterval(t);},[_liveUrl]);   /* asked only while that review is open; liveAsk spaces the requests */
   useEffect(()=>{if(liveOn&&mode==='analyze'&&!review)liveListRefresh();},[liveOn,mode,!review,ccAccts.join(',')]);
   const pickCcGame=(g,lv)=>{const info=gameInfo(g);setPgnText(g.pgn);const meta={key:gkey(g),userColor:info.userColor,acctId:g.acct?acctId(g.src,g.acct):null,...(g.tc?{tc:g.tc}:{}) /* #557 LY22: the ready card names the time class */,...(lv!=null?{depth:lv}:{})};
@@ -15828,7 +15860,7 @@ function AppMain(){
           {/* #549 item (44), gate 26 at se: the title moved up into this row so the row costs no summary height. With the title
               left in the scroller the whole summary sat 26px lower and at 320x568 the Best row went under the footer (gate 26's
               se/rev-summary pin read 1 side-by-side row, not 2). The title stays centred and clear of the button. */}
-          <TopRow ct="rev-summary-top" style={{height:46,marginTop:TOP_Y /* #550 FMT-A-06: TOP_Y under the safe area, as on every screen */}} title={deepRun?null:'Game review'} mid={deepRun?deepTitle(TOP_TITLE):null}
+          <TopRow ct="rev-summary-top" style={{height:46,marginTop:TOP_Y /* #550 FMT-A-06: TOP_Y under the safe area, as on every screen */}} title={(deepRun||_newOn)?null:'Game review'} mid={(deepRun||_newOn)?deepTitle(TOP_TITLE):null}
             back={<TopBack ct="rev-summary-back" label="Back to games" onClick={resetReview}/>}
             menu={_sideways?(<span style={{display:'flex',alignItems:'center',gap:8,flexShrink:0}}><button data-ct="rev-summary-start" onClick={()=>{setRevAuto(false);setPly(0);setReviewView('moves');}} style={{...navBtn(true),minHeight:44,height:44,padding:'0 18px',fontSize:15,whiteSpace:'nowrap'}}>Start review ›</button><TopBtn ct="rev-summary-menu" onClick={()=>setMenuOpen(true)} label="Menu and settings">{'\u2630'}</TopBtn></span>):<TopBtn ct="rev-summary-menu" onClick={()=>setMenuOpen(true)} label="Menu and settings">{'\u2630'}</TopBtn>}/>{/* RV43 (#557): sideways, Start review sits in this top row beside the menu (his take 3 A) and the footer goes - Back to games is the back arrow - so the summary fits one sideways screen */}{/* #550 FMT-B-01/B-03 (Kunal's pick 12 Nov): the standard top row - Back top-left (the same as the footer's Back to games), the title centred at the one size, the menu 44x44 at TOP_EDGE (was 38x30 at 12) */}
           {/* #334: the summary scrolls inside this box; the two action buttons live in a footer pinned to the bottom of the screen (Kunal: no scrolling to reach Start review or Back) */}
@@ -16907,7 +16939,7 @@ function AppMain(){
         const _revHeadSide=()=>{const _hs={...TOP_BTN,fontWeight:800};const _tt={...TOP_TITLE,left:TOP_SZ+6,right:2*TOP_SZ+12,...(sideW<300?{fontSize:16}:null) /* 250 wide (667x375, 568x320): 'Game review' whole between Back and the pair */};return(
           <div data-ct="rev-head" data-side="1" style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'space-between',height:TOP_SZ,flexShrink:0}}>
             <button data-ct="rev-back" onClick={()=>{if(review&&review.fromDrill){leaveDrillAnalysis();return;}setReviewView('summary');}} aria-label="Back" title="Back to the summary" style={{..._hs,fontSize:24}}><ChevIcon size={ICON_ROW_CHEV} dir="left"/></button>
-            {(!anaMode&&deepRun)?deepTitle(_tt):<div data-ct="top-title" style={_tt}>{anaMode?'Analysis':'Game review'}</div>}
+            {(!anaMode&&(deepRun||_newOn))?deepTitle(_tt):<div data-ct="top-title" style={_tt}>{anaMode?'Analysis':'Game review'}</div>}
             <div data-ct="rev-head-right" style={{display:'flex',gap:6,flexShrink:0}}><button data-ct="rev-more" onClick={()=>setRevMore(true)} aria-label="More" style={{..._hs,fontSize:ICON_ROW_DOTS}}>{'\u22ef'}</button><TopMenu ct="rev-menu" onClick={()=>setMenuOpen(true)}/></div>
           </div>);};
         /* batch 18 RV42: the bubble (see sideBubFit) - the move's sentence, or the open best move's */
@@ -18470,7 +18502,7 @@ function AppMain(){
              rating leaves the name's line for the END of the captured-pieces line, which a 309px name left 0-102 of 311 used at kunal761,
              and the name steps down (16 -> 14 at most) before it is cut. Not where the 'Going deeper' strip holds that line. Heights unchanged. */
           const _nameFit=inReview&&!landBars;
-          const _rateDown=_nameFit&&!!rating&&!(!isTop&&inReview&&revCompact&&!revHead&&deepRun&&!anaMode);   // #550 a21: in the streamlined view back and more sit in the header row (rev-head)
+          const _rateDown=_nameFit&&!!rating&&!(!isTop&&inReview&&revCompact&&!revHead&&(deepRun||_newOn)&&!anaMode);   // #550 a21: in the streamlined view back and more sit in the header row (rev-head)
           const _hbS=_hb&&!landBars&&(vp.h<640||revFit.bars32);   /* #555 B3 [jobs/landscape-review-controls-cross-the-bottom-inset-and-two-buttons-are-30-tall-2026-11-23]: NOT sideways. There the bar sits in the right-hand rail beside a board sized by the height, and is already 44.4 tall (its landBars minHeight), so Back and More are drawn the full 44 in it at no cost to the board; the bar drops its 4px vertical padding so it stays 44.4. */   /* #550 helper app A, FMT-B-03 follow-up: under 640 tall this bar is 32 (its minHeight, the flex squeeze), so the 44x44 corners were drawn from y-4 at 320x568 and 375x568, and the eval bar under the bar painted over their last 5px. Here they draw 30 tall inside the bar and keep a 44 TAP area: an invisible ::after (ct-hitdn) from 2px above to 12px below (over the eval bar, which takes no taps), raised over it. The bar and the board do not move. Gate 144 TC-R220f. */
           const _hbSty={...TOP_BTN,background:_pillBg,border:'1px solid '+_pillBd,color:_fg,fontWeight:800,...(_hbS?{height:30,minHeight:30,position:'relative',zIndex:1}:null)};
           const _hbX=_hbS?'ct-hitdn':undefined;   /* a ::after, not a child: a child box would enter the glyph's Range (gate 26 reads ⋯ by its contents) */   /* #550 FMT-B-03 (Kunal's pick 12 Nov): the standard 44x44 corner button, radius 12 (was 34x30 radius 9); the bar's padding gives 1px top and bottom so the bar stays 52 and the board does not move */
@@ -18507,9 +18539,9 @@ function AppMain(){
                   the row identical at 76 inked columns), which is #398's own distinction between "this was cut"
                   and "this could be cut". Fixed anyway, for #398's reason: a longer tally or a larger
                   accessibility font would have cashed it in. */}
-              {(!isTop&&inReview&&revCompact&&!revHead&&deepRun&&!anaMode)?(<div data-ct="deep-progress-strip" style={{height:18,flexShrink:0,display:'flex',flexDirection:'column',justifyContent:'space-between',minWidth:0}}>{/* #553 (part 4): where the moves view has no title row (a short phone: back and the menu sit in this bar), the 'Going deeper' line takes the captured pieces' 18px line of the BOTTOM bar while the pass runs (the top bar there holds back and the menu and is about 190px wide at 320, too narrow for 'Going deeper: Deepest, 33 of 33'; the bottom bar has about 255) - nothing in the bar or under it moves, and the pieces come back when it ends [Amber: flags/amber-553-review-depth-in-review] */}
-                <div data-ct="deep-progress" role="status" aria-live="polite" style={{lineHeight:'15px',fontSize:13,fontWeight:700,color:_lightBar?'#1d4f8f':'var(--ac2)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{deepLine(deepRun)}</div>
-                <div aria-hidden="true" style={{height:2,borderRadius:1,background:_lightBar?'rgba(0,0,0,.14)':'rgba(255,255,255,.14)',overflow:'hidden'}}><div data-ct="deep-progress-bar" style={{height:'100%',width:(Math.max(0,Math.min(1,deepRun.f||0))*100)+'%',background:'var(--ac)',transition:'width .3s'}}/></div>
+              {(!isTop&&inReview&&revCompact&&!revHead&&(deepRun||_newOn)&&!anaMode)?(<div data-ct={deepRun?'deep-progress-strip':'rev-newmoves-strip'} style={{height:18,flexShrink:0,display:'flex',flexDirection:'column',justifyContent:'space-between',minWidth:0}}>{/* #553 (part 4): where the moves view has no title row (a short phone: back and the menu sit in this bar), the 'Going deeper' line takes the captured pieces' 18px line of the BOTTOM bar while the pass runs (the top bar there holds back and the menu and is about 190px wide at 320, too narrow for 'Going deeper: Deepest, 33 of 33'; the bottom bar has about 255) - nothing in the bar or under it moves, and the pieces come back when it ends [Amber: flags/amber-553-review-depth-in-review] */}
+                <div data-ct={deepRun?'deep-progress':'rev-newmoves'} role="status" aria-live="polite" style={{lineHeight:'15px',fontSize:13,fontWeight:700,color:_lightBar?'#1d4f8f':'var(--ac2)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{deepRun?deepLine(deepRun):newLine(newRun)}</div>{/* RV46: the new-moves line takes the same place where there is no title row */}
+                <div aria-hidden="true" style={{height:2,borderRadius:1,background:_lightBar?'rgba(0,0,0,.14)':'rgba(255,255,255,.14)',overflow:'hidden'}}><div data-ct={deepRun?'deep-progress-bar':'rev-newmoves-bar'} style={{height:'100%',width:(Math.max(0,Math.min(1,(deepRun||newRun).f||0))*100)+'%',background:'var(--ac)',transition:'width .3s'}}/></div>
               </div>):<div data-ct={'pbar-taken-'+col} style={{display:'flex',alignItems:'center',height:18,flexShrink:0,flexWrap:'nowrap',overflow:'hidden'}}>{taken.length>0&&<div data-ct={'pbar-takenpc-'+col} style={{display:'flex',alignItems:'center',flexWrap:'nowrap',minWidth:0,flexShrink:1,overflow:'hidden'}}>{taken.map((t,i)=>(<span key={i} style={{display:'inline-flex',marginRight:(i===taken.length-1?0:-2),...(landBars?{flex:(i===taken.length-1?'0 0 auto':'0 1 18px'),minWidth:5,overflow:'visible'}:null) /* #550 antagonist B F2: sideways a long tally overlaps tighter instead of being cut - each slot gives way, the last piece stays whole */}}><Piece t={t} color={enemy} sz={18} useFallback={fallback} onFail={onPieceFail}/></span>))}</div>}{lead>0&&!(_rateDown&&_hb&&boardPx-18-((!landBars||landRev)?3:2)*52<51+9.7*(String(lead).length+1))/* batch 18 (#557 B2, gate 178): beside Back, More and the menu (LY24) a 320 phone at 125% text leaves the name's column 53 wide, and the rating at the end of this line was cut 19px; there the +N gives way and the rating stays whole */&&<span data-ct={'pbar-lead-'+col} style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:_lightBar?'rgba(0,0,0,.72)':_fgDim /* readability check A11Y-11 (Kunal's pick 12 Nov): the material count read 3.48 to 1 on the cream bar at half ink */,marginLeft:6,flexShrink:0}}>+{lead}</span>}{_rateDown&&<span data-ct={'pbar-rating-'+col} data-at="taken" style={{marginLeft:'auto',paddingLeft:8,flexShrink:0,fontSize:'clamp(12px,2.2vw,12.5px)',fontWeight:800,color:_fg,opacity:_lightBar?1:.72,fontFamily:'ui-monospace,Menlo,monospace',lineHeight:1.15,whiteSpace:'nowrap'}}>{rating}</span>}</div>}
             </div>
             {!isTop&&inReview&&revCompact&&!revStream&&!landRev/* #550 antagonist B F8: sideways the column's own graph shows the game, so the bar's 130px copy goes and the captured pieces get its width */&&evalGraph&&!(revBandH>=40)&&boardPx>=300&&review&&review.analysis&&review.analysis.length>1&&(()=>{ /* #547 item (56): the bar fallback only where the bar (the board's width) has room for it. Once the graph was ON by default it sat in the 264px bottom bar at 320x568 and left the player's name 15 of 98px - gate 26 TC-INV-04c, measured on this run's trial; there the graph lives in the review's ⋯ sheet only */const A=review.analysis;const n=A.length;const gw=Math.max(90,Math.min(130,Math.round(boardPx*0.36))); /* #371: 154 left 'Duke Kar…' in 89px; 126 on his phone */const gh=Math.max(26,Math.min(40,(vp.h<640?32:46)-8));const mid=gh/2;const cl=(v)=>Math.max(-5,Math.min(5,(typeof v==='number'?v:0)));
@@ -18551,7 +18583,7 @@ function AppMain(){
         {revHead&&reviewView!=='summary'&&(()=>{const _hs={...TOP_BTN,fontWeight:800};   /* #550 FMT-B-03: the standard corner button (was 44x40 radius 10) */return(
           <div data-ct="rev-head" style={{position:'relative',width:vp.w,display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,padding:'0 '+TOP_EDGE+'px 2px',boxSizing:'border-box',flexShrink:0}}>{/* the row stays 46 tall: 44 buttons and 2 under, where it was 2 + 40 + 4 */}
             <button data-ct="rev-back" onClick={()=>{if(review&&review.fromDrill){leaveDrillAnalysis();return;}setReviewView('summary');}} aria-label="Back" title="Back to the summary" style={{..._hs,fontSize:24}}><ChevIcon size={ICON_ROW_CHEV} dir="left"/></button>
-            {(!anaMode&&deepRun)?deepTitle({...TOP_TITLE,bottom:2}):<div data-ct="top-title" style={{...TOP_TITLE,bottom:2}}>{anaMode?'Analysis':'Game review'}</div>}{/* #550 FMT-B-01: centred, the one title style */}
+            {(!anaMode&&(deepRun||_newOn))?deepTitle({...TOP_TITLE,bottom:2}):<div data-ct="top-title" style={{...TOP_TITLE,bottom:2}}>{anaMode?'Analysis':'Game review'}</div>}{/* #550 FMT-B-01: centred, the one title style */}
             <div data-ct="rev-head-right" style={{display:'flex',gap:6,flexShrink:0}}><button data-ct="rev-more" onClick={()=>setRevMore(true)} aria-label="More" style={{..._hs,fontSize:ICON_ROW_DOTS}}>{'\u22ef'}</button><TopMenu ct="rev-menu" onClick={()=>setMenuOpen(true)}/></div>{/* batch 18 LY24, question q3 answered (his B): stepping through the moves the row is Back, the title, More and the menu */}
           </div>);})()}
         {/* #555 B2, the one board height (his pick, docs/run-answers build__1796689671409-q18-answer): UPRIGHT REVIEW reads, top to bottom, the top
