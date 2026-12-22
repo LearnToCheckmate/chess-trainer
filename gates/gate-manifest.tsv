@@ -370,3 +370,4 @@
 411-strategy-flip.js	required	557	2026-12-22	build__1797783639411	(no header comment)	TS4 gate 411 after the run head
 412-signed-out-scan-opens-a-small-sign-in-pop-up.js	required	557	2026-12-22	build__1797783639411	gates/regress/412-signed-out-scan-opens-a-small-sign-in-pop-up.js - SIGNED OUT, SCAN WIT	SC3 gate 412
 413-show-move-on-a-brilliant-card-explains-the-move.js	required	557	2026-12-22	build__1797783639411	THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; no rev	BR12 (batch 18, B6): gate 413, Show move on a brilliant card says what the move does
+416-sheet-edges-account-chip-and-build-line.js	required	557	2026-12-22	build__1797783639411	THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; no rev	LY3 (batch 18, B4): gate 416, the formatting audit leftovers - sheet edges 12/16/14, the account chip mine 44 tap, Home build line whole
