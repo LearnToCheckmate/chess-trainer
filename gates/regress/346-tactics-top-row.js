@@ -21,6 +21,7 @@
 // motif, so j3a, j3b, j3c and j3d go red.
 // CONTROL-RECORD: 6c9e247f 2026-12-10 total=42 red=34 scope=trial:0f69562afb7e how=(run at 4fe66ea7) #555 B2 job 3 (b), THE TREE BEFORE (922deeab's chess.jsx f6991e59df14: the tabs in the top row, no Previous motif, the count in the card): j3a, j3b, j3c, j3d and j3f red at 375x761, 390x844 and 320x568 (the top row reads Back, Tactics, Strategy, Menu; no count or name there; every tap on Previous or Next in the top row finds nothing); j3e and j3g stay green; the head 46/0 (trial b59b50960da5)
 // CONTROL-RECORD: d3d30350 2026-12-11 total=46 red=10 scope=trial:c8766586b794 how=#555 B2x, THE SUBJECT REMOVED: the #555 suite bundle, before the count dropped its word at 360 wide or less - every count line at se red (10: 'Motif N of 13' / 'Idea N of 18' where '1 of 13' / '1 of 18' is pinned), kunal761 and 390 green (the full form kept); the fixed tree (trial 5720f2465493) 46/0
+// CONTROL-RECORD: 31c983eb 2026-12-22 total=46 red=3 scope=trial:49aa72c0c5fe how=batch 18 B3 LY21, its first trial (NavRow3's count box with whiteSpace nowrap, so the idea's name could not take its second line): TC-R555j3f red at kunal761 (6 of 18 cut), 390 (7 of 18) and 320x568 (4 of 18); the fix (trial 05e32227a583) green
 const L=require('../lib');const D=require('../drive/lesson');
 const GEOS=(process.env.CT_G991_GEOS||'kunal761,390,se').split(',');
 const TARGET=226;
@@ -36,7 +37,7 @@ const READ=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;co
     board:R(q('tactics-board')),ans:!!q('tactics-answer'),solvedOrShown:!!q('tactics-answer')};};
 const tap=async(b,ct,w)=>{try{await b.tapCt(ct,w);return true;}catch(e){L.note('tap '+ct+' not done: '+String(e).slice(0,80));return false;}};   /* a missing control is its own red, never the end of the run */
 L.run(async()=>{
-  for(const geo of GEOS){const T=geo+': ';const tall=geo!=='se';
+  for(const geo of GEOS){const T=geo+': ';const tall=geo!=='se',cr=true;   /* cr: the count row under the buttons - RE-KEYED batch 18 #557 B2, LY24's short-phone part (his Desk 227 and Desk 230 A answers): under 700 tall (se) too, so every geometry reads the one-line top row and the count row (was: tall only); tall still decides the 226 board line and the 320-wide title clamp */
     /* #555 B2x (gate 178: 'Motif 1 of 13' cut at 320x568@125 and 360x640@125): at a width of 360 or less the count drops its word ('1 of 13',
        '1 of 18'); wider, his phone included, it reads in full. Each count line below is pinned to the form for this width. */
     const cntW=(word,n,m)=>(L.GEOS[geo].w<=360?'':word+' ')+n+' of '+m;
@@ -49,7 +50,7 @@ L.run(async()=>{
     const order=m.kids.map(k=>k.ct);const want=['tactics-back','tactics-prev','tactics-count','tactics-next','tactics-menu'];
     const corder=m.ckids.map(k=>k.ct);const cwant=['tactics-prev','tactics-count','tactics-next'];
     const lr=ks=>ks.every((k,i)=>i===0||k.r.x>=ks[i-1].r.x+ks[i-1].r.w-0.5);
-    if(tall)L.say(JSON.stringify(order.filter(Boolean))===JSON.stringify(['tactics-back','top-title','tactics-menu'])&&m.title==='Tactics'&&JSON.stringify(corder)===JSON.stringify(cwant)&&m.ckids.every(k=>k.r&&k.r.h>=43.5)&&lr(m.ckids)&&!!m.below&&m.crow.t>=m.below.b-0.5&&m.crow.t>=m.board.b,T+'TC-R555j3a the top row is Back, "'+m.title+'", Menu ('+order.join(', ')+') and the count row under the buttons is Previous motif, the count, Next motif, left to right, each 44 tall: '+corder.join(', '),{kids:m.kids,ckids:m.ckids,crow:m.crow,below:m.below});
+    if(cr)L.say(JSON.stringify(order.filter(Boolean))===JSON.stringify(['tactics-back','top-title','tactics-menu'])&&m.title==='Tactics'&&JSON.stringify(corder)===JSON.stringify(cwant)&&m.ckids.every(k=>k.r&&k.r.h>=43.5)&&lr(m.ckids)&&!!m.below&&m.crow.t>=m.below.b-0.5&&m.crow.t>=m.board.b,T+'TC-R555j3a the top row is Back, "'+m.title+'", Menu ('+order.join(', ')+') and the count row under the buttons is Previous motif, the count, Next motif, left to right, each 44 tall: '+corder.join(', '),{kids:m.kids,ckids:m.ckids,crow:m.crow,below:m.below});
     else L.say(JSON.stringify(order)===JSON.stringify(want)&&m.kids.every(k=>k.r&&k.r.h>=43.5)&&m.kids.every((k,i)=>i===0||k.r.x>=m.kids[i-1].r.x+m.kids[i-1].r.w-0.5),T+'TC-R555j3a the top row is Back, Previous motif, the count, Next motif, Menu, left to right, each 44 tall: '+order.join(', '),m.kids);
     L.say(m.cnt===cntW('Motif',1,13)&&!!m.name&&!m.nameCut&&!m.cntCut,T+'TC-R555j3a the count reads "'+m.cnt+'" over the motif\'s name "'+m.name+'", whole',{cnt:m.cnt,name:m.name,nameCut:m.nameCut,cntCut:m.cntCut});
     L.say(m.sw.every(x=>x.in&&!x.inBar)&&m.barTabs===0&&m.sw[0].txt==='Tactics'&&m.sw[1].txt==='Strategy',T+'TC-R555j3b the Tactics/Strategy switch is in the card box\'s header, not the top row',m.sw);
@@ -68,8 +69,8 @@ L.run(async()=>{
     L.say(names.length===13&&names.every((x,i)=>x.c===cntW('Motif',i+1,13)&&x.n&&!x.cut),T+'TC-R555j3f every motif\'s count and name is whole in the top row ('+names.filter(x=>!x.cut).length+' of 13)',names.filter(x=>x.cut));
     // Strategy
     await tap(b,'tactics-tab-strategy',600);let s=await b.page.evaluate(READ);tops.push(s.board&&s.board.t);widths.push(s.board&&s.board.w);
-    const so=tall?s.ckids.map(k=>k.ct):s.kids.map(k=>k.ct);   /* batch 18 LY24: on a tall phone Strategy's Previous and Next idea are in the count row under the buttons, and the top row's title reads Strategy */
-    L.say(s.kind==='tactics-strat-text'&&s.cnt===cntW('Idea',1,18)&&!!s.name&&JSON.stringify(so)===JSON.stringify(tall?['strat-prev','strat-count','strat-next']:['tactics-back','strat-prev','strat-count','strat-next','tactics-menu'])&&(!tall||s.title==='Strategy')&&s.sw.every(x=>x.in&&!x.inBar),T+'TC-R555j3b the switch\'s Strategy shows its card, "'+s.cnt+'" over "'+s.name+'", its Previous and Next idea in the '+(tall?'count row under the buttons, the title "'+s.title+'"':'top row')+' ('+so.join(', ')+')',{kind:s.kind,order:so,sw:s.sw});
+    const so=cr?s.ckids.map(k=>k.ct):s.kids.map(k=>k.ct);   /* batch 18 LY24: on a tall phone Strategy's Previous and Next idea are in the count row under the buttons, and the top row's title reads Strategy */
+    L.say(s.kind==='tactics-strat-text'&&s.cnt===cntW('Idea',1,18)&&!!s.name&&JSON.stringify(so)===JSON.stringify(cr?['strat-prev','strat-count','strat-next']:['tactics-back','strat-prev','strat-count','strat-next','tactics-menu'])&&(!cr||s.title==='Strategy')&&s.sw.every(x=>x.in&&!x.inBar),T+'TC-R555j3b the switch\'s Strategy shows its card, "'+s.cnt+'" over "'+s.name+'", its Previous and Next idea in the '+(cr?'count row under the buttons, the title "'+s.title+'"':'top row')+' ('+so.join(', ')+')',{kind:s.kind,order:so,sw:s.sw});
     const ideas=[];for(let i=0;i<18;i++){const r=await b.page.evaluate(READ);ideas.push({c:r.cnt,n:r.name,cut:r.nameCut||r.cntCut,clamp:!r.cntCut&&r.nameClamp});tops.push(r.board&&r.board.t);await tap(b,'strat-next',250);}
     /* at 320 wide one title ('Rooks belong behind passed pawns') needs three lines between the triangles (measured 39 of 26 at 128 wide):
        there the name may be cut ONLY by its two-line clamp, which draws the ellipsis, never by a clip (CLAUDE.md, #387: say when you cut) */

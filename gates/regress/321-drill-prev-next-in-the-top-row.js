@@ -21,6 +21,7 @@
 // (f) solved: the advantage bar is inside the top row, between Previous and Next.
 // (g) zero app errors.
 // CONTROL-RECORD: a4f3a9a9 2026-12-08 total=53 red=14 scope=trial:5148109296fe how=#555 B3: the tree before the change (Previous and Next at the ends of the button row) - TC-R555b3a (both lines) and TC-R555b3c red at both geometries in both drills, TC-R555b3f red in the mistakes drill at both; the fix (trial d763e58c3daa) 53/0 [cited at a4f3a9a9, the first commit carrying the gate under its number; run at 137f3a5c, the head before the gate was committed; its L.say lines are identical at every commit of its history (log --follow), #555 B2 batch 16]
+// CONTROL-RECORD: 7c1da4a4 2026-12-22 total=53 red=4 scope=trial:05e32227a583 how=batch 18 B3 LY21, the gate BEFORE its re-key on the LY21 tree: TC-R555b3a (the ends 95.9 wide, not 44) and TC-R555b3b (switched off, the button at opacity 1 with its arrow at .45) red at kunal761 in both drills (49/4); the re-key reads the boxes' equal width and the arrow's opacity
 // KNOW ITS LIMIT: TC-R555b3f went green on the control in the brilliant drill (the bar was already in the top row there, and the old row's x order happened to bracket it), so its red comes from the mistakes drill only. Sideways (the rail) keeps Previous and Next in the button row and is not measured here (gate 72's block M reads it).
 const L=require('../lib');
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7','d2d7'];
@@ -33,7 +34,7 @@ L.run(async()=>{
     const tag=geo+' '+d.k;const b=await L.launch({geo,name:'drill-topnav-'+d.k+'-'+geo,store:d.store});await b.open();let ok=true;
     try{await b.tile('Review');await b.settle(700);await b.tapText(d.enter,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(1200);}catch(e){ok=false;}
     const rd=()=>b.page.evaluate(()=>{const R=(e)=>{if(!e)return null;const q=e.getBoundingClientRect();if(!(q.width>0))return null;const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);
-        return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10,self:!!h&&(h===e||e.contains(h)),dis:!!e.disabled,op:+getComputedStyle(e).opacity};};
+        return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10,self:!!h&&(h===e||e.contains(h)),dis:!!e.disabled,op:+getComputedStyle(e).opacity,iop:e.firstElementChild?+getComputedStyle(e.firstElementChild).opacity:1};};
       const bd=[...document.querySelectorAll('div')].filter(x=>/repeat\(8,/.test(x.style.gridTemplateColumns||'')).map(x=>x.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
       /* RE-KEYED [batch 18 #557 B2, LY24, his picture A2]: 700 tall and over the drill's Previous card, count and Next card are the count row under
          the buttons (drill-count-row) and the top row is Back, the drill's name, Menu; under 700 tall they are in the top row as before. 'tr' is
@@ -56,14 +57,14 @@ L.run(async()=>{
     L.say(ok&&!!s0.board&&!!s0.tr&&!!s0.back&&!!s0.menu&&!!s0.cnt,'TC-R555b3 '+tag+' PRECONDITION the drill is open with its board, its top row, Back, Menu and a count reading "N of M" ('+(s0.cnt&&s0.cnt.txt)+')',s0);
     const p=s0.prev,n=s0.next;
     const TALL=s0.vh>=700;
-    if(TALL)L.say(!!p&&!!n&&s0.inCrow&&s0.prevIn&&s0.nextIn&&Math.abs(p.w-44)<=1&&Math.abs(p.h-44)<=1&&Math.abs(n.w-44)<=1&&Math.abs(n.h-44)<=1&&Math.abs(p.t-n.t)<=1&&!!s0.row&&p.t>=s0.row.b-0.5&&!!s0.board&&p.t>=s0.board.b&&n.self&&s0.title===(d.k==='brilliant'?'Brilliant moves':'Mistakes drill'),
+    if(TALL)L.say(!!p&&!!n&&s0.inCrow&&s0.prevIn&&s0.nextIn&&p.w>=43.5&&Math.abs(p.w-n.w)<=1 /* RE-KEYED batch 18 LY21 (his Desk 229 A): the ends are Puzzles' boxes with their words now, the two the same width (95.9 at 375), not 44 */&&Math.abs(p.h-44)<=1&&Math.abs(n.h-44)<=1&&Math.abs(p.t-n.t)<=1&&!!s0.row&&p.t>=s0.row.b-0.5&&!!s0.board&&p.t>=s0.board.b&&n.self&&s0.title===(d.k==='brilliant'?'Brilliant moves':'Mistakes drill'),
       'TC-R555b3a '+tag+' Previous and Next card are in the count row under the buttons (batch 18 LY24), 44x44, level (prev '+(p&&(p.w+'x'+p.h+' at '+p.t))+', next '+(n&&(n.w+'x'+n.h+' at '+n.t))+', the button row ends '+(s0.row&&s0.row.b)+'); the top row is Back, "'+s0.title+'", Menu',{p,n,row:s0.row,title:s0.title});
     else L.say(!!p&&!!n&&s0.prevIn&&s0.nextIn&&Math.abs(p.w-44)<=1&&Math.abs(p.h-44)<=1&&Math.abs(n.w-44)<=1&&Math.abs(n.h-44)<=1&&s0.back&&Math.abs(p.t-s0.back.t)<=1&&Math.abs(n.t-s0.back.t)<=1&&n.self,
       'TC-R555b3a '+tag+' Previous and Next card are in the top row, 44x44, level with Back (prev '+(p&&(p.w+'x'+p.h+' at '+p.t))+', next '+(n&&(n.w+'x'+n.h+' at '+n.t))+', back at '+(s0.back&&s0.back.t)+'; inside: '+s0.prevIn+'/'+s0.nextIn+')',{p,n,back:s0.back});
     const c=s0.cnt&&s0.cnt.r;
     L.say(!!p&&!!n&&!!c&&(TALL||s0.back.r<=p.l+0.5)&&p.r<=c.l+0.5&&c.r<=n.l+0.5&&(TALL||n.r<=s0.menu.l+0.5),'TC-R555b3a '+tag+' left to right: '+(TALL?'Previous, the count, Next ('+[p&&p.l,c&&c.l,n&&n.l].join(' < ')+')':'Back, Previous, the count, Next, Menu ('+[s0.back&&s0.back.l,p&&p.l,c&&c.l,n&&n.l,s0.menu&&s0.menu.l].join(' < ')+')'),s0);
     L.say(!!s0.cnt&&/(^|\s)1 of 3/.test(s0.cnt.txt)&&!s0.cnt.cut,'TC-R555b3b '+tag+' the count reads "'+(s0.cnt&&s0.cnt.txt)+'" (1 of 3), not cut',s0.cnt);
-    L.say(!!p&&p.dis&&p.op<1,'TC-R555b3b '+tag+' Previous is switched off on the first card (disabled '+(p&&p.dis)+', opacity '+(p&&p.op)+')',p);
+    L.say(!!p&&p.dis&&(p.op<1||p.iop<1) /* RE-KEYED batch 18 LY21: switched off, the three-box row keeps the box's face and dims its arrow (.45) and word, as Puzzles' (PZ10) - the button itself at opacity 1 */,'TC-R555b3b '+tag+' Previous is switched off on the first card (disabled '+(p&&p.dis)+', opacity '+(p&&p.op)+')',p);
     const hs=(s0.rowBtns||[]).map(x=>x.h),ts=(s0.rowBtns||[]).map(x=>x.t);
     L.say(!!s0.rowBtns&&s0.rowBtns.length>=3&&!s0.rowPrev&&Math.max(...hs)-Math.min(...hs)<=1&&Math.max(...ts)-Math.min(...ts)<=1,'TC-R555b3c '+tag+' the button row under the board has no Previous or Next card and its '+(s0.rowBtns||[]).length+' buttons are one row ('+(s0.rowBtns||[]).map(x=>x.lab).join(', ')+')',s0.rowBtns);
     try{await b.page.locator('[data-ct="drill-next"]').click({timeout:4000});await b.settle(1200);}catch(e){}

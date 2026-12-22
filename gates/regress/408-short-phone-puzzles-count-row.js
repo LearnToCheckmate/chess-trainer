@@ -1,0 +1,112 @@
+'use strict';
+// gates/regress/408-short-phone-puzzles-count-row.js - ON A PHONE UNDER 700 TALL, PUZZLES' PREVIOUS, COUNT AND NEXT STAY IN THE ROW UNDER THE
+// BUTTONS, THE TOP ROW IS THE ONE HEADER, THE BOARD STAYS FULL WIDTH AND NOTHING SCROLLS. TC-LY24s1..s6.
+//
+// WHY [batch 18 #557 B2; jobs/one-header-pattern-on-every-screen-take-2-2026-12-20 field answerDesk227_2026_12_20, his own option on Desk 227,
+// 8:59pm ET Sun 20 Dec 2026]: "on phones under 700 tall, shrink the task box above the board so Previous, the count and Next stay in the row under
+// the buttons and the board stays full width ... measure that it covers the 31 points at 375x667 and 320x568 with no screen scrolling, else a run
+// question with pictures rather than shrink the board". On Puzzles the room is the slot above the board (boardAtSlotRef, which kept the board at
+// 188 at 320x568 and 226 at 375x667 with the count in the top row): the count row's 50 (44 and its 6) comes out of it whole and the board moves up,
+// full width. TACTICS follows (his Desk 230 A: the text box gives the room and scrolls, as on lessons) and is read by TC-LY24t. The DRILL is not
+// read here: at 320x568 the room would cost it its row of types, so it waits on a ruling with the pictures (claude/agents/shots/557-ly24-short-*).
+// THE ENGINE BRANCH: every launch passes ct_pool '3'; nothing asserted depends on the engine.
+// WHAT IT READS: the bundle under test (CT_APP), the training puzzle (drive/puzzles 'train', 'train-hint', 'train-fail', 'train-solved'), at
+// 375x667 (w375h667) and 320x568 (se), and at 320x568 with the text 1.6 times larger (drive/textscale). Every control by its NAME (aria-label),
+// the count by its WORDS, the board as the widest 8-column grid - never by a hook this change added (#432).
+//  TC-LY24s1 the count row is under the buttons: 'Previous puzzle' and 'Next puzzle' are under the board and under the Hint button, level, 44
+//            tall, with the count 'Puzzle 1 of N' between them; the row ends on screen.
+//  TC-LY24s2 the top row is the one header: no Previous or Next puzzle and no count in the top 50px, and 'Puzzles' is there.
+//  TC-LY24s3 the space: the count row takes at least 31 under the buttons (its bottom less the Hint row's bottom), the board is the screen's full
+//            width, and #root holds its content (no screen scrolling).
+//  TC-LY24s4 the board does not move: after a hint, a wrong move and a solve the board's top and width are those of the fresh puzzle (within 0.5),
+//            and the screen still does not scroll.
+//  TC-LY24s5 a larger text (x1.6 at 320x568): the board stays 320 wide and the screen does not scroll (the row folds into the top row there, as on a
+//            tall phone at a larger text, rather than take the board).
+//  TC-LY24s6 zero app errors.
+// TACTICS (his Desk 230 A, 11:3xam ET Mon 21 Dec: 'the row goes under the buttons and the text box gives the room (it scrolls, as on lessons)'),
+// at 375x667 and 320x568, the Tactics tab's first motif (drive/home 'discover-tactics'):
+//  TC-LY24t1 Previous motif and Next motif are under the board and under the Hint button, level, 44 tall, with the count ('Motif 1 of 13', or the
+//            shorter '1 of 13' at 320) between them, on screen.
+//  TC-LY24t2 the top row is the one header: no motif arrows and no count in the top 50px, and 'Tactics' there.
+//  TC-LY24t3 the row takes at least 31 under the buttons, the board is the screen's full width, and #root holds its content.
+//  TC-LY24t4 the motif's idea is never cut silently: it fits its box, or the box scrolls (overflow-y auto or scroll) and scrolled to its end shows
+//            the idea's last line inside it.
+// The four records cited at 21d39b45 (where this file was named 405, so control-audit read them BAD-RECORD) were re-run at 6eafaeee, after the
+// run-head merge (ce2daa92), by the grading machine (both pairs jobs ALL CHECKED, base 6eafaeeed661), and replace them:
+// CONTROL-RECORD: 6eafaeee 2026-12-22 total=31 red=6 scope=trial:388ad78fb865 how=batch 18 B2 pairs break count-back-in-the-top-row (557-408-count-back-in-the-top-row.diff, CT_G408_TGEOS=-): TC-LY24s1, s2, s3 red at w375h667 and se; the real tree (eb67bb548a57) 14/14 and 17/17
+// CONTROL-RECORD: 6eafaeee 2026-12-22 total=31 red=2 scope=trial:0207c8dfc8ef how=batch 18 B2 pairs break count-in-the-top-row-and-under (CT_G408_TGEOS=-): one line red at w375h667 and one at se (the count in the top row as well as the row under)
+// CONTROL-RECORD: 6eafaeee 2026-12-22 total=31 red=1 scope=trial:23e2b475feba how=batch 18 B2 pairs break no-fold-at-larger-text (557-408-no-fold-at-larger-text.diff, CT_G408_TGEOS=-): TC-LY24s5 red at se x1.6 (the board pays for the row)
+// CONTROL-RECORD: 6eafaeee 2026-12-22 total=10 red=6 scope=trial:0d33d089b2c4 how=batch 18 B2 pairs break tactics-count-back-in-the-top-row (557-408-tactics-count-back-in-the-top-row.diff, CT_G408_GEOS=-): TC-LY24t1, t2, t3 red at w375h667 and se; the real tree (e5d90d03725c) 5/5 and 5/5
+// CONTROL-RECORD: 6eafaeee 2026-12-22 total=10 red=1 scope=trial:71476cc9b2ba how=batch 18 B2 pairs break tactics-idea-box-clips (557-408-tactics-idea-box-clips.diff, CT_G408_GEOS=-): TC-LY24t4 red at se (the idea clipped, not scrolled)
+// CONTROL-RECORD: 6eafaeee 2026-12-22 total=10 red=4 scope=trial:189205c4ddfb how=batch 18 B2 pairs break tactics-fit-ignores-the-count-row (CT_G408_GEOS=-): two lines red at w375h667 and two at se (the board sized as if the count row took no room)
+const L=require('../lib');const Z=require('../drive/puzzles');const H=require('../drive/home');const TS=require('../drive/textscale');
+const read=(b)=>b.page.evaluate(()=>{
+  const R=e=>{const q=e.getBoundingClientRect();return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
+  const vis=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
+  const by=n=>[...document.querySelectorAll('button,[role=button]')].filter(e=>vis(e)&&(e.getAttribute('aria-label')||'')===n).map(R);
+  const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];
+  /* the count: the smallest painted element whose text starts 'Puzzle N of M' or reads 'N of M' / 'N/M' (the top row's count steps down to fit) */
+  const cnt=[...document.querySelectorAll('div,span')].filter(e=>vis(e)&&[...e.childNodes].some(x=>x.nodeType===3)&&/^(Puzzle )?\d+( of |\/)\d+/.test((e.textContent||'').trim())).map(e=>({...R(e),txt:e.textContent.trim().slice(0,40)})).sort((p,q)=>p.w*p.h-q.w*q.h);
+  const title=[...document.querySelectorAll('div,span')].filter(e=>vis(e)&&[...e.childNodes].some(x=>x.nodeType===3&&/^Puzzles$/.test(x.textContent.trim()))).map(R).filter(q=>q.t<50);
+  const root=document.getElementById('root');
+  return {vw:innerWidth,vh:innerHeight,root:[root.scrollHeight,root.clientHeight],board:g?R(g):null,prev:by('Previous puzzle'),next:by('Next puzzle'),hint:by('Hint')[0]||null,cnt,title};});
+L.run(async()=>{
+  const GEOS=(process.env.CT_G408_GEOS||'w375h667,se').split(',').filter(x=>x&&x!=='-');   /* '-' runs none (Tactics only); CT_G408_TGEOS the same for Tactics */
+  for(const geo of GEOS){const base={};
+    for(const st of ['train','train-hint','train-fail','train-solved']){const tag=geo+' '+st;
+      const b=await L.launch({geo,name:'g408-'+st+'-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
+      try{await Z.states[st](b);await b.settle(1200);}catch(e){ok=false;L.note(tag+' could not reach the state: '+String(e&&e.message||e).split('\n')[0]);}
+      const m=await read(b);
+      L.say(ok&&!!m.board&&m.vh<700,'TC-LY24s '+tag+' PRECONDITION the puzzle is up on a phone under 700 tall (board '+(m.board&&(m.board.t+' / '+m.board.w))+', '+m.vw+'x'+m.vh+')',m.board);
+      if(st==='train'){
+        const pv=m.prev.find(x=>m.board&&x.t>=m.board.b-0.5),nx=m.next.find(x=>m.board&&x.t>=m.board.b-0.5);const h=m.hint;
+        const c=m.cnt.find(x=>pv&&nx&&x.l>=pv.r-0.5&&x.r<=nx.l+0.5&&x.t>=pv.t-1&&x.b<=pv.b+1&&/^Puzzle \d+ of \d+/.test(x.txt));
+        L.say(!!pv&&!!nx&&!!h&&pv.t>=h.b-0.5&&Math.abs(pv.t-nx.t)<=1&&Math.abs(pv.h-44)<=1&&Math.abs(nx.h-44)<=1&&pv.b<=m.vh+0.5&&!!c,
+          'TC-LY24s1 '+tag+' Previous and Next puzzle are under the board ('+(m.board&&m.board.b)+') and the Hint button ('+(h&&h.b)+'), level and 44 tall (prev '+(pv&&(pv.t+' '+pv.w+'x'+pv.h))+', next '+(nx&&nx.t)+'), the count "'+(c&&c.txt)+'" between them, on screen ('+(pv&&pv.b)+' of '+m.vh+')',{prev:m.prev,next:m.next,hint:h,cnt:m.cnt.slice(0,4)});
+        const topNav=m.prev.concat(m.next).filter(x=>x.b<=50),topCnt=m.cnt.filter(x=>x.b<=50);
+        L.say(topNav.length===0&&topCnt.length===0&&m.title.length===1,'TC-LY24s2 '+tag+' the top row is the one header: '+topNav.length+' puzzle arrows and '+topCnt.length+' counts in it, and the title "Puzzles" '+(m.title.length===1?'there':'missing'),{topNav,topCnt,title:m.title});
+        const room=pv&&h?Math.round((pv.b-h.b)*10)/10:null;
+        L.say(room!=null&&room>=31&&!!m.board&&Math.abs(m.board.w-m.vw)<=0.6&&m.root[0]<=m.root[1],'TC-LY24s3 '+tag+' the row takes '+room+' under the buttons (at least 31), the board is '+(m.board&&m.board.w)+' of '+m.vw+' wide, and #root holds its content ('+m.root[0]+' of '+m.root[1]+')',{room,board:m.board,root:m.root});
+        Object.assign(base,{board:m.board});
+      }else{
+        const bd=m.board,b0=base.board;
+        L.say(!!bd&&!!b0&&Math.abs(bd.t-b0.t)<=0.5&&Math.abs(bd.w-b0.w)<=0.5&&m.root[0]<=m.root[1],'TC-LY24s4 '+tag+' the board is where the fresh puzzle had it ('+(bd&&(bd.t+' / '+bd.w))+', was '+(b0&&(b0.t+' / '+b0.w))+') and the screen does not scroll ('+m.root[0]+' of '+m.root[1]+')',{bd,b0,root:m.root});
+      }
+      L.say(b.errs.length===0,'TC-LY24s6 '+tag+' zero app errors',b.errs.slice(0,3));
+      await b.close();}}
+  if(!process.env.CT_G408_GEOS||process.env.CT_G408_GEOS.split(',').includes('se')){const tag='se text x1.6 train';
+    const b=await L.launch({geo:'se',name:'g408-x16',store:{ct_pool:'3'}});await TS.install(b,1.6);await b.open();let ok=true;
+    try{await Z.states['train'](b);await b.settle(2000);}catch(e){ok=false;L.note(tag+': '+String(e&&e.message||e).split('\n')[0]);}
+    const m=await read(b);const st=await TS.stats(b);
+    L.say(ok&&!!m.board&&st.scaled>=10,'TC-LY24s '+tag+' PRECONDITION the puzzle is up and the text scaler reached '+st.scaled+' elements',st);
+    L.say(!!m.board&&Math.abs(m.board.w-m.vw)<=0.6&&m.root[0]<=m.root[1],'TC-LY24s5 '+tag+' the board stays '+(m.board&&m.board.w)+' of '+m.vw+' wide at '+(m.board&&m.board.t)+' and #root holds its content ('+m.root[0]+' of '+m.root[1]+')',{board:m.board,root:m.root});
+    L.say(b.errs.length===0,'TC-LY24s6 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
+  // TACTICS [his Desk 230 A]
+  for(const geo of (process.env.CT_G408_TGEOS||'w375h667,se').split(',').filter(x=>x&&x!=='-')){const tag=geo+' tactics';
+    const b=await L.launch({geo,name:'g408-tac-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;
+    try{await H.states['discover-tactics'](b);await b.settle(1500);}catch(e){ok=false;L.note(tag+' could not reach Tactics: '+String(e&&e.message||e).split('\n')[0]);}
+    const m=await b.page.evaluate(()=>{
+      const R=e=>{const q=e.getBoundingClientRect();return {l:Math.round(q.left*10)/10,r:Math.round(q.right*10)/10,t:Math.round(q.top*10)/10,b:Math.round(q.bottom*10)/10,w:Math.round(q.width*10)/10,h:Math.round(q.height*10)/10};};
+      const vis=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
+      const by=n=>[...document.querySelectorAll('button,[role=button]')].filter(e=>vis(e)&&(e.getAttribute('aria-label')||'')===n).map(R);
+      const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];
+      const cnt=[...document.querySelectorAll('div,span,button')].filter(e=>vis(e)&&[...e.childNodes].some(x=>x.nodeType===3)&&/^(Motif )?\d+( of |\/)\d+/.test((e.textContent||'').trim())).map(e=>({...R(e),txt:e.textContent.trim().slice(0,40)})).sort((p,q)=>p.w*p.h-q.w*q.h);
+      const title=[...document.querySelectorAll('div,span')].filter(e=>vis(e)&&[...e.childNodes].some(x=>x.nodeType===3&&/^Tactics$/.test(x.textContent.trim()))).map(R).filter(q=>q.t<50&&q.b<=50);
+      /* the idea: the element whose own text is the first motif's idea; its scroller is the nearest ancestor whose content overflows it */
+      const idea=[...document.querySelectorAll('div')].find(e=>[...e.childNodes].some(x=>x.nodeType===3&&/^White to play\. One knight move hits two things at once\.$/.test(x.textContent.trim())));
+      let sc=null;for(let x=idea&&idea.parentElement;x&&x!==document.body;x=x.parentElement){if(x.scrollHeight>x.clientHeight+1){sc=x;break;}}
+      let fit=null;if(idea){if(!sc){const q=idea.getBoundingClientRect(),p=idea.parentElement.getBoundingClientRect();fit={scroller:false,whole:q.bottom<=p.bottom+1};}
+        else{const oy=getComputedStyle(sc).overflowY;sc.scrollTop=sc.scrollHeight;const q=idea.getBoundingClientRect(),p=sc.getBoundingClientRect();fit={scroller:true,oy,sh:sc.scrollHeight,ch:sc.clientHeight,whole:/auto|scroll/.test(oy)&&q.bottom<=p.bottom+1};sc.scrollTop=0;}}
+      const root=document.getElementById('root');
+      return {vw:innerWidth,vh:innerHeight,root:[root.scrollHeight,root.clientHeight],board:g?R(g):null,prev:by('Previous motif'),next:by('Next motif'),hint:by('Hint')[0]||null,cnt,title,fit};});
+    L.say(ok&&!!m.board&&m.vh<700,'TC-LY24t '+tag+' PRECONDITION Tactics is up on a phone under 700 tall (board '+(m.board&&(m.board.t+' / '+m.board.w))+')',m.board);
+    const pv=m.prev.find(x=>m.board&&x.t>=m.board.b-0.5),nx=m.next.find(x=>m.board&&x.t>=m.board.b-0.5),h=m.hint;
+    const c=m.cnt.find(x=>pv&&nx&&x.l>=pv.r-0.5&&x.r<=nx.l+0.5&&x.t>=pv.t-1&&x.b<=pv.b+1);
+    L.say(!!pv&&!!nx&&!!h&&pv.t>=h.b-0.5&&Math.abs(pv.t-nx.t)<=1&&Math.abs(pv.h-44)<=1&&Math.abs(nx.h-44)<=1&&pv.b<=m.vh+0.5&&!!c,'TC-LY24t1 '+tag+' Previous and Next motif are under the board ('+(m.board&&m.board.b)+') and the Hint button ('+(h&&h.b)+'), level and 44 tall (prev '+(pv&&(pv.t+' '+pv.w+'x'+pv.h))+'), the count "'+(c&&c.txt)+'" between them, on screen',{prev:m.prev,next:m.next,hint:h,cnt:m.cnt.slice(0,4)});
+    const topNav=m.prev.concat(m.next).filter(x=>x.b<=50),topCnt=m.cnt.filter(x=>x.b<=50);
+    L.say(topNav.length===0&&topCnt.length===0&&m.title.length>=1,'TC-LY24t2 '+tag+' the top row is the one header: '+topNav.length+' motif arrows and '+topCnt.length+' counts in it, and the title "Tactics" '+(m.title.length?'there':'missing'),{topNav,topCnt,title:m.title});
+    const room=pv&&h?Math.round((pv.b-h.b)*10)/10:null;
+    L.say(room!=null&&room>=31&&!!m.board&&Math.abs(m.board.w-m.vw)<=0.6&&m.root[0]<=m.root[1],'TC-LY24t3 '+tag+' the row takes '+room+' under the buttons (at least 31), the board is '+(m.board&&m.board.w)+' of '+m.vw+' wide, #root '+m.root[0]+' of '+m.root[1],{room,board:m.board,root:m.root});
+    L.say(!!m.fit&&m.fit.whole,'TC-LY24t4 '+tag+' the idea is whole or its box scrolls to it: '+JSON.stringify(m.fit),m.fit);
+    L.say(b.errs.length===0,'TC-LY24s6 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
+},'408-short-phone-puzzles-count-row');

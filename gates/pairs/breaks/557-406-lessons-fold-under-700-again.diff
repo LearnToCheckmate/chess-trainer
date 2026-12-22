@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 43b234a4..28c3e6ed 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12460,7 +12460,7 @@ function AppMain(){
+      be maximized"), settling q14 for the board with its option B: UNDER 700 TALL the Lesson N of M row (44) leaves the column for the More sheet's
+      first row, as on main (#554 item 116's lessonCountFold), so the board is the screen's width again - 320x568 310.88 -> 320, the installed
+      320x568 278.88 -> 320 - and the text box keeps its three lines at the least. 700 and over (his phone) the row stays under the top row. */
+-  const lessonCountFold=vp.h<600;   /* batch 18 LY21 (his Desk 230 A, 'Lessons take C2 under 700 tall', and Desk 244 B, 'on 568-tall phones lessons keep today's layout, the Lesson row in More, with the board full width; the change applies from about 600 tall up'): was vp.h<700. From 600 tall up the lesson is LS14's C2 - the moves line above the board, the icon row and the Lesson row under it - and the board keeps the screen's width (375x667: 375 wide, its top 182.4 -> 214.4, the moves line's 32 above it); under 600 (320x568, 375x568) it is the layout it had */
++  const lessonCountFold=vp.h<700;   /* batch 18 LY21 (his Desk 230 A, 'Lessons take C2 under 700 tall', and Desk 244 B, 'on 568-tall phones lessons keep today's layout, the Lesson row in More, with the board full width; the change applies from about 600 tall up'): was vp.h<700. From 600 tall up the lesson is LS14's C2 - the moves line above the board, the icon row and the Lesson row under it - and the board keeps the screen's width (375x667: 375 wide, its top 182.4 -> 214.4, the moves line's 32 above it); under 600 (320x568, 375x568) it is the layout it had */
+   /* batch 18 LS14 (jobs/upright-lesson-buttons-and-the-lesson-row-sit-right-under-the-board-with-the-moves-line-above-2026-12-20, his picture
+      C2 'Lesson buttons upright, take 2', Sat 19 Dec: "the moves line above the board, so the buttons and the row line up with Puzzles'"): on an
+      upright phone at least 700 tall the lesson reads, top to bottom, the top row, the room for the note's bubble, the MOVES LINE, the board at 226,

@@ -1,0 +1,26 @@
+{
+ "job": "puzzles-folds-at-text-x1-5-where-it-has-room-not-to-2026-12-11",
+ "about": "batch 18 #557 B2, PZ9 (his Desk 237 B): at a larger text on his phone (kunal761) Puzzles keeps Previous puzzle, the count and Next puzzle in the row under the buttons until the row no longer fits - the fold is two steps, the short layout with the row first - and once the words do not fit the arrows are icons at the icon rows' size; the count is never cut, the board is full width and keeps its place on a solve (TC-PZ9a..h, gate 415). Graded at kunal761 x1.25, x1.5 and x1.6. NOT covered: real iOS Larger Text (textscale.js is the headless stand-in), his look on his phone.",
+ "gate": "gates/regress/415-puzzles-row-stays-at-larger-text.js",
+ "checks": [
+  "^TC-PZ9[a-h] "
+ ],
+ "build": "auto",
+ "situations": [
+  {"name": "x1.25", "match": "^TC-PZ9[a-h] kunal761 text x1\\.25 "},
+  {"name": "x1.5", "match": "^TC-PZ9[a-h] kunal761 text x1\\.5 "},
+  {"name": "x1.6", "match": "^TC-PZ9[a-h] kunal761 text x1\\.6 "}
+ ],
+ "breaks": [
+  {"name": "fold-straight-to-the-top-row", "patch": "breaks/557-415-fold-straight-to-the-top-row.diff",
+   "why": "the fold is one step again: a column that cannot hold the board puts Previous, the count and Next into the top row at once, as before his Desk 237 B (x1.5 need 4.6, x1.6 need 17.8 on the tree before)",
+   "mustFailIn": ["x1.5", "x1.6"]},
+  {"name": "row-steps-blind-to-a-text-size", "patch": "breaks/557-415-row-steps-blind-to-a-text-size.diff",
+   "why": "the ResizeObserver watches nothing, so a text size change after the row was laid out never re-runs the count's steps and 'Puzzle 1 of 111' stays cut at x1.25 (189 in 163 on the tree before)",
+   "mustFailIn": ["x1.25"]},
+  {"name": "bare-arrows-stay-small", "patch": "breaks/557-415-bare-arrows-stay-small.diff",
+   "why": "once the words have gone the Previous triangle stays the 19 box drawn beside a word (11.9 of polygon ink) instead of the icon rows' 26.6 (16.6)",
+   "mustFailIn": ["x1.5", "x1.6"]}
+ ],
+ "timeoutSec": 1500
+}
