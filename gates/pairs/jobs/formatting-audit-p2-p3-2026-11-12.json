@@ -1,6 +1,6 @@
 {
  "job": "formatting-audit-p2-p3-2026-11-12",
- "about": "LY3 (#557, batch 18 B4): the formatting audit's leftovers. Gate 416, every line: the sheets (Menu, Look and feel, Account, Send feedback, Style, the lesson intro card) 12 from the screen edges with side padding 14, radius 16 (the Account sheet's 12 is printed, not asserted - a question for Kunal), padding 14 top and bottom on the four that are not one-screen sheets (ly1); Look and feel fits one screen (ly2); the Review list's account chip 'mine' drawn 20 with a 44 tap (ly3); Home's developer build line whole, no ellipsis (ly4). Situations: his phone 375x761, 320x568, 390x844. NOT covered: the Board colours sheet (nothing opens it today), the sideways views, his look on his phone.",
+ "about": "LY3 (#557, batch 18 B4): the formatting audit's leftovers. Gate 416, every line: the sheets (Menu, Look and feel, Account, Send feedback, Style, the lesson intro card) 12 from the screen edges with side padding 14, radius 16 (the Account sheet included, Desk 245 A), padding 14 top and bottom on the four that are not one-screen sheets (ly1); Look and feel fits one screen (ly2); the Review list's account chip 'mine' drawn 20 with a 44 tap (ly3); Home's developer build line whole, no ellipsis (ly4). Situations: his phone 375x761, 320x568, 390x844. NOT covered: the Board colours sheet (nothing opens it today), the sideways views, his look on his phone.",
  "gate": "gates/regress/416-sheet-edges-account-chip-and-build-line.js",
  "checks": ["TC-R557ly[1-4] "],
  "build": "auto",

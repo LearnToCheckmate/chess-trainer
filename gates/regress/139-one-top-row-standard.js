@@ -151,7 +151,7 @@ L.run(async()=>{
      const g=[...sh.querySelectorAll('button')].find(x=>/Sign in with Google|Sign-in unavailable/.test(x.innerText||'')&&x.getBoundingClientRect().width>0);const pro=[...sh.querySelectorAll('div')].find(d=>/Chess Trainer Pro/.test(d.innerText||'')&&getComputedStyle(d).borderTopWidth!=='0px'&&d.getBoundingClientRect().height>0);
      return {sheet:getComputedStyle(sh).borderTopLeftRadius,pro:pro?getComputedStyle(pro).borderTopLeftRadius:null,signin:g?+g.getBoundingClientRect().height.toFixed(1):null};});
    L.say(ok&&!!a&&a.pro!=null&&a.signin!=null,'TC-R215t Account sheet kunal761 PRECONDITION the sheet, its Pro card and its Sign in button are found by their words',a);
-   L.say(!!a&&a.sheet==='12px'&&a.pro==='12px','TC-R215t Account sheet kunal761 the sheet and the Pro card are radius 12 ('+(a&&a.sheet)+' / '+(a&&a.pro)+')',a);
+   L.say(!!a&&a.sheet==='16px'&&a.pro==='12px','TC-R215t Account sheet kunal761 the sheet is radius 16 (a sheet: FMT-A-04, re-keyed at batch 18 LY3 on Desk 245 A, his pick - was 12 under A-09) and the Pro card radius 12 ('+(a&&a.sheet)+' / '+(a&&a.pro)+')',a);
    L.say(!!a&&a.signin!=null&&a.signin>=43.5,'TC-R215x Account sheet kunal761 Sign in with Google is a 44 tap area ('+(a&&a.signin)+')',a);
    L.say(b.errs.length===0,'TC-R215t Account sheet zero app errors',b.errs.slice(0,3));await b.close();}
   {const b=await L.launch({geo:'kunal761',name:'top139-cg6-pz'});await b.open();let ok=true;try{await Z.states['train-solved'](b);}catch(e){ok=false;}

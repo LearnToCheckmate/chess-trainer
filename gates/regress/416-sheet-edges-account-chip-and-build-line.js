@@ -11,8 +11,8 @@
 // build line (developer view) cut with an ellipsis at his phone's width (394 of text in 351).
 // WHAT IT READS: the bundle under test (CT_APP) at kunal761 (375x761, insets 51/31), se (320x568) and 390 (390x844).
 //  ly1 the sheet edge: Menu, Look and feel, Account, Send feedback, Style and the lesson intro card - each sheet (the X's ancestor whose parent is
-//      the fixed backdrop) 12 from the left and right edges and 14 padding at the sides; radius 16 on every one but the Account sheet, whose 12 is
-//      #550 cg6's (FMT-A-09) and is a question for Kunal, so it is printed and not asserted; padding 14 top and bottom on the four sheets that are
+//      the fixed backdrop) 12 from the left and right edges and 14 padding at the sides; radius 16 on every one, the Account sheet included (Desk 245 A,
+//      his pick: its corners 16 like every other sheet; #550 cg6's FMT-A-09 had made it 12); padding 14 top and bottom on the four sheets that are
 //      not one-screen sheets (the Menu and Look and feel keep their tight 10/8 so they fit one screen).
 //  ly2 Look and feel still fits one screen (its sheet does not scroll) at all three sizes - the narrower sheet must not cost it a row.
 //  ly3 the Review list's account chip 'mine' is still drawn 20 tall (the chip row does not grow), and a tap 11 above and 11 below its box lands on it.
@@ -42,8 +42,7 @@ const SHEET=()=>{const xs=[...document.querySelectorAll('button[aria-label="Clos
       if(s&&on('1')){
         L.say(near(s.l,12)&&near(s.r,12),'TC-R557ly1 '+tag+' the sheet is 12 from the left and right edges ('+s.l+' / '+s.r+')',s);
         L.say(near(s.pl,14,0.1)&&near(s.pr,14,0.1),'TC-R557ly1 '+tag+' its side padding is 14 ('+s.pl+' / '+s.pr+')',s);
-        if(o.acct)L.note('TC-R557ly1 '+tag+': radius '+s.br+' (#550 cg6 FMT-A-09 set 12; FMT-A-04 says 16 - asked, not asserted)');
-        else L.say(near(s.br,16,0.1),'TC-R557ly1 '+tag+' its radius is 16 ('+s.br+')',s);
+        L.say(near(s.br,16,0.1),'TC-R557ly1 '+tag+' its radius is 16 ('+s.br+')',s);
         if(!o.tight)L.say(near(s.pt,14,0.1)&&near(s.pb,14,0.1),'TC-R557ly1 '+tag+' its padding is 14 top and bottom ('+s.pt+' / '+s.pb+')',s);}
       if(s&&nm==='Look and feel'&&on('2'))L.say(s.scroll<=1,'TC-R557ly2 '+tag+' Look and feel fits one screen: the sheet does not scroll ('+s.scroll+')',s);
       L.say(b.errs.length===0,'TC-R557ly1 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
