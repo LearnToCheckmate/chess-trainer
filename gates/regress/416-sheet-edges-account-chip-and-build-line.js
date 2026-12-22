@@ -22,7 +22,7 @@
 // setThemeOpen(true) in chess.jsx), so it is not reached here. The small sign-in pop-up (scan-signin, gate 412) is deliberately 320 wide and is
 // not one of these sheets.
 // CT_416_ONLY=1|2|3|4 runs one block.
-// CONTROL-RECORD: d64bbfd2 2026-12-22 total=124 red=57 scope=trial:a7eba78398d2 how=#557 LY3 B4, THE TREE BEFORE (61c9f1a3's chess.jsx, the run head): ly1 red on Look and feel (10 from the edge), Account (16, padding 18/20), Send feedback, Style and the lesson intro card (16 or 15, radius 18, padding 18) at kunal761, se and 390; ly3 red at all three (mine tapped only on its drawn 20); ly4 red at all three (394 of text in 351, 348, 366); every PRECONDITION and error line and the Menu's lines green. The fix (trial b7bf5f0fa16e) 124/0
+// CONTROL-RECORD: 1b291bf5 2026-12-22 total=127 red=60 scope=trial:a7eba78398d2 how=#557 LY3 B4, THE TREE BEFORE (61c9f1a3's chess.jsx, the run head): ly1 red on Look and feel (10 from the edge), Account (16, radius 12, padding 18/20), Send feedback, Style and the lesson intro card (16 or 15, radius 18, padding 18) at kunal761, se and 390; ly3 red at all three (mine tapped only on its drawn 20); ly4 red at all three (394 of text in 351, 348, 366); every PRECONDITION and error line and the Menu's lines green. The fix (trial edf5ccc04615, with Desk 245 A's Account radius 16) 127/0
 const L=require('../lib');const M=require('../drive/menu');const D=require('../drive/lesson');const H=require('../drive/home');const R=require('../drive/review');
 const ONLY=process.env.CT_416_ONLY||'';const on=(k)=>!ONLY||ONLY.split(',').includes(k);
 const GEOS=['kunal761','se','390'];
