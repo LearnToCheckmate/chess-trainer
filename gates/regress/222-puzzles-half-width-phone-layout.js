@@ -12,8 +12,15 @@
 // his report): the phone layout at all three half widths on both, so the report is not reproduced at these sizes.
 // WHAT IT READS: the bundle under test (CT_APP). Home -> Puzzles -> Start training, settled; the board (lib's widest 8-column grid) and the
 // five controls found by their names (Previous puzzle, Hint, Show, Reset, Next puzzle).
-// TC-R368 PHONE LAYOUT at 960x1080, 840x1050, 720x900 and 375x761 (kunal761): RE-PINNED [#555 B1 (Sonnet), part (c)]: Hint, Show and Reset lie under the board and inside its width, Previous and Next puzzle are in the top row above it (they were under the board before part (c)); all
-//         five on screen, none overlapping another or the board, and the page does not scroll.
+// TC-R368 PHONE LAYOUT at 960x1080, 840x1050, 720x900 and 375x761 (kunal761): RE-PINNED AGAIN [#557 B4, batch 18]: Hint, Show and Reset lie under the board and inside its width, and
+//         Previous and Next puzzle are in the COUNT ROW UNDER THE BUTTONS, level with each other and inside the board's width. #555 B1's part (c) had
+//         put them in the top row above the board; batch 18 LY24 (78f58995, jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2,
+//         'the puzzle's tier and the motif move into the count box under the buttons', and his Desk 227 answer 'Previous, the count and Next stay in
+//         the row under the buttons') moved them there on every upright phone 700 tall and over, which all four sizes here are - so the 9 reds this
+//         gate read from 78f58995 on (24/9) were a stale pin, not a regression. Gate 378 TC-LY24e pins the same row. What is pinned is what the design
+//         promises: all five on screen, each at least 44 tall, none overlapping another or the board, the page does not scroll, the board's top where
+//         gate 378 and this gate measure it (219 at the three half widths, 226 at his phone), and a tap on Next puzzle at its measured centre moves the
+//         count on and leaves the board where it was (the row reserves its space).
 // TC-R369 COMPUTER LAYOUT at 1280x800 and 1920x1080: every control lies to the right of the board, on screen, none overlapping, no scroll.
 // TC-R370 RESIZE: one window walked from 1000x1080 to 1180x1000 in 20px steps and back - the layout changes exactly once each way; and
 //         jiggled 10px either side of square (1000x1000 <-> 1010x1000 <-> 990x1000, four times) it never changes.
@@ -21,6 +28,8 @@
 // CONTROL-RECORD: 8b321011 2026-12-01 total=33 red=3 scope=trial:52a04f549bac how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/puzzles-in-a-computer-window-at-half-width-switch-to-the-phone-layout-below-a-set-width-2026-11-18.json): break wide-windows-get-the-phone-layout, the switch moved so high (1.7 times the height) that a 1280x800 window gets the phone layout - situation ? of: computer windows 1 FAIL, resize 2 FAIL; real half widths 15/15, kunal761 5/5, computer windows 8/8, resize 4/4
 // CONTROL-RECORD: 8b321011 2026-12-01 total=33 red=1 scope=trial:1ee55904684f how=#554 B2 item 38 back-fill from the grading machine (gates/pairs/jobs/puzzles-in-a-computer-window-at-half-width-switch-to-the-phone-layout-below-a-set-width-2026-11-18.json): break no-dead-band-at-square, DSK-12's dead band gone, so a 10px drag either side of square flips the whole page back and forth - situation ? of: resize 1 FAIL; real half widths 15/15, kunal761 5/5, computer windows 8/8, resize 4/4
 // CONTROL-RECORD: 5eaba686 2026-12-09 total=33 red=9 scope=trial:7e48510b7978 how=#555 B1 (Sonnet), THE TREE BEFORE (a4f2898a's chess.jsx): the re-pinned phone layout (Hint, Show and Reset under the board, Previous and Next puzzle above it) reads 'mixed' at 960x1080, 840x1050, 720x900 and 375x761 - TC-R368 layout, board-width and the resize walk's precondition red - 24 of 33 pass; the head (trial d6fa9f1d28d8) 33/0
+// CONTROL-RECORD: ceea9532 2026-12-22 total=45 red=16 scope=trial:04d10df32761 how=#557 B4 re-pin, THE ROW MISPLACED BACK TO THE TOP ROW (chess.jsx pzShort 'vp.h<700' -> 'vp.h<7000', so every upright phone takes the short-phone layout with Previous and Next above the board, #555 part (c)'s place): TC-R368 layout, row-under-the-buttons and tap-on-Next red at all four phone sizes, board-top red at the three half widths, and the resize walk's precondition; every TC-R369 line, the 44-tall and no-overlap lines and the resize flip and jiggle lines green; the head (trial f2e641adff4a) 45/0
+// CONTROL-RECORD: ceea9532 2026-12-22 total=45 red=18 scope=trial:21cf574a38ca how=#557 B4 re-pin, THE COUNT ROW PULLED OVER THE BOARD (pz-count-row given marginTop -80 when not wide; gates/pairs/breaks/222-count-row-over-the-board.diff): TC-R368 layout, row-under-the-buttons, tap-on-Next and on-screen/no-overlap red at all four phone sizes, board-top red at 960x1080, and the resize walk's precondition; every TC-R369 line and the resize flip and jiggle lines green
 const L=require('../lib');
 const Z=require('../drive/puzzles');
 const PHONE=[['960x1080',{w:960,h:1080,safe:'',label:'960x1080 half of 1920x1080'}],['840x1050',{w:840,h:1050,safe:'',label:'840x1050 half of 1680x1050'}],['720x900',{w:720,h:900,safe:'',label:'720x900 half of 1440x900'}],['375x761','kunal761']];
@@ -30,8 +39,9 @@ const read=(b)=>b.page.evaluate((names)=>{const out={};for(const [k,src] of name
     out[k]=e?(q=>({l:q.left,t:q.top,r:q.right,b:q.bottom}))(e.getBoundingClientRect()):null;}
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((x,y)=>y.getBoundingClientRect().width-x.getBoundingClientRect().width)[0];
   const q=g&&g.getBoundingClientRect();const root=document.getElementById('root');
-  return {c:out,bd:q?{l:q.left,t:q.top,r:q.right,b:q.bottom,w:q.width}:null,vw:innerWidth,vh:innerHeight,scroll:root?root.scrollHeight-root.clientHeight:0};},NAMES.map(([k,re])=>[k,re.source]));
-const kind=(m)=>{const cs=Object.values(m.c);if(!m.bd||cs.some(x=>!x))return 'unknown';if(cs.every(x=>x.l>=m.bd.r-0.5))return 'computer';if(['hint','show','reset'].every(k=>{const x=m.c[k];return x.t>=m.bd.b-0.5&&x.l>=m.bd.l-0.5&&x.r<=m.bd.r+0.5;})&&['prev','next'].every(k=>m.c[k].b<=m.bd.t+0.5))return 'phone';return 'mixed';};   // computer first: there the controls can also sit below the board's bottom edge (1180x1000: board 862 tall, Hint at 903), so 'under' alone does not make a phone layout
+  const ct=document.querySelector('[data-ct="pz-count-txt"]');
+  return {cnt:ct?(ct.innerText||'').trim():null,c:out,bd:q?{l:q.left,t:q.top,r:q.right,b:q.bottom,w:q.width}:null,vw:innerWidth,vh:innerHeight,scroll:root?root.scrollHeight-root.clientHeight:0};},NAMES.map(([k,re])=>[k,re.source]));
+const kind=(m)=>{const cs=Object.values(m.c);if(!m.bd||cs.some(x=>!x))return 'unknown';if(cs.every(x=>x.l>=m.bd.r-0.5))return 'computer';if(['hint','show','reset'].every(k=>{const x=m.c[k];return x.t>=m.bd.b-0.5&&x.l>=m.bd.l-0.5&&x.r<=m.bd.r+0.5;})&&['prev','next'].every(k=>{const x=m.c[k];return x.t>=Math.max(m.c.hint.b,m.c.show.b,m.c.reset.b)-0.5&&x.l>=m.bd.l-0.5&&x.r<=m.bd.r+0.5;}))return 'phone';return 'mixed';};   /* #557 B4: since LY24 the phone layout's Previous and Next are in the count row under the buttons (was: the top row above the board) */   // computer first: there the controls can also sit below the board's bottom edge (1180x1000: board 862 tall, Hint at 903), so 'under' alone does not make a phone layout
 const overlap=(a,c)=>a.l<c.r-0.5&&a.r>c.l+0.5&&a.t<c.b-0.5&&a.b>c.t+0.5;
 const tidy=(m)=>{const cs=Object.values(m.c).filter(Boolean);const on=cs.every(x=>x.l>=-0.5&&x.t>=-0.5&&x.r<=m.vw+0.5&&x.b<=m.vh+0.5);let ov=0;for(let i=0;i<cs.length;i++){if(m.bd&&overlap(cs[i],m.bd))ov++;for(let j=i+1;j<cs.length;j++)if(overlap(cs[i],cs[j]))ov++;}return {on,ov,scroll:m.scroll};};
 L.run(async()=>{
@@ -40,8 +50,16 @@ L.run(async()=>{
     const b=await L.launch({geo:L.geoKey(geo),name:'g222-'+nm});await b.open();let ok=true;try{await Z.states['train'](b);await b.settle(1200);}catch(e){ok=false;L.note(nm+': drive threw '+String(e).slice(0,120));}
     const m=await read(b);const k=kind(m),t=tidy(m);
     L.say(ok&&!!m.bd&&Object.values(m.c).every(Boolean),nm+' '+id+' PRECONDITION the puzzle board and its five controls are up',{bd:m.bd,c:m.c});
-    L.say(k===want,nm+' '+id+' the '+want+' layout: '+(want==='phone'?'Hint, Show and Reset under the board and Previous and Next puzzle above it':'every control right of the board')+' (read: '+k+')',{bd:m.bd,c:m.c});
-    if(want==='phone')L.say(['hint','show','reset'].every(k=>m.c[k]&&m.c[k].l>=m.bd.l-0.5&&m.c[k].r<=m.bd.r+0.5)&&['prev','next'].every(k=>m.c[k]&&m.c[k].b<=m.bd.t+0.5),nm+' '+id+' and Hint, Show and Reset are inside the board\'s width, Previous and Next puzzle in the top row above it',{bd:m.bd,c:m.c});
+    L.say(k===want,nm+' '+id+' the '+want+' layout: '+(want==='phone'?'Hint, Show and Reset under the board and Previous and Next puzzle in the count row under them':'every control right of the board')+' (read: '+k+')',{bd:m.bd,c:m.c});
+    if(want==='phone'){const all=['prev','hint','show','reset','next'].every(k=>m.c[k]);const btm=all?Math.max(m.c.hint.b,m.c.show.b,m.c.reset.b):0;
+      L.say(all&&['hint','show','reset'].every(k=>m.c[k].l>=m.bd.l-0.5&&m.c[k].r<=m.bd.r+0.5)&&['prev','next'].every(k=>m.c[k].t>=btm-0.5&&m.c[k].l>=m.bd.l-0.5&&m.c[k].r<=m.bd.r+0.5)&&Math.abs(m.c.prev.t-m.c.next.t)<=0.5,nm+' '+id+' and Hint, Show and Reset are inside the board\'s width, Previous and Next puzzle level in the count row under them, inside the board\'s width (buttons end '+btm+'; Previous '+(m.c.prev&&m.c.prev.t)+', Next '+(m.c.next&&m.c.next.t)+')',{bd:m.bd,c:m.c});
+      const hs=all?['prev','hint','show','reset','next'].map(k=>Math.round((m.c[k].b-m.c[k].t)*10)/10):[];
+      L.say(hs.length===5&&hs.every(h=>h>=43.5),nm+' '+id+' every one of the five is at least 44 tall ('+hs.join(', ')+')',hs);
+      const WANT_TOP={'960x1080':219,'840x1050':219,'720x900':219,'375x761':226};   /* measured on f2e641adff4a (#557 head trial); 226 at his phone is gate 378's WANT.puzzle */
+      L.say(!!m.bd&&Math.abs(m.bd.t-WANT_TOP[nm])<=0.5,nm+' '+id+' the board\'s top is where it was pinned ('+(m.bd&&m.bd.t)+', want '+WANT_TOP[nm]+')',m.bd);
+      if(all){await b.page.mouse.click((m.c.next.l+m.c.next.r)/2,(m.c.next.t+m.c.next.b)/2);await b.settle(1200);}
+      const m2=await read(b);const same=!!m.bd&&!!m2.bd&&['l','t','r','b'].every(k=>Math.abs(m.bd[k]-m2.bd[k])<=0.5);
+      L.say(all&&!!m.cnt&&!!m2.cnt&&m.cnt!==m2.cnt&&same&&kind(m2)==='phone',nm+' '+id+' a tap on Next puzzle at its centre moves the count on ("'+m.cnt+'" -> "'+m2.cnt+'"), the board does not jump ('+JSON.stringify(m.bd)+' -> '+JSON.stringify(m2.bd)+') and the layout stays ('+kind(m2)+')',{m:m.bd,m2:m2.bd});}
     L.say(t.on&&t.ov===0&&t.scroll<=1,nm+' '+id+' all five on screen, none over another or the board, and the page does not scroll ('+JSON.stringify(t)+')',t);
     L.say(b.errs.length===0,nm+' '+id+' zero app errors',b.errs.slice(0,2));await b.close();
   }
