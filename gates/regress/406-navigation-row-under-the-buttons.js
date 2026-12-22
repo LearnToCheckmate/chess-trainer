@@ -25,6 +25,7 @@
 //  TC-LY21f the lesson's finish card (practice-complete) at w375h667 covers the rows under the board, never the board: its top at or under the
 //           board's foot, its foot on screen.
 //  TC-LY21g zero app errors.
+// CONTROL-RECORD: e1b78b3f 2026-12-22 total=90 red=28 scope=trial:8ebfbf139afe how=batch 18 B3, THE TREE BEFORE (3ec8dbf9's chess.jsx, the run head with B2's LY24 merged): TC-LY21a and b red on all four pages at kunal761 and 390 (bare 44 arrows, the count with no box), a, b and d red on lessons at w375h667 and w360 (the Lesson row in More, the moves line under the board), a red on Tactics and Strategy at w375h667, w360 and se; the tree after (trial 49aa72c0c5fe, 43440ce2's chess.jsx) 90/0
 const L=require('../lib');const D=require('../drive/lesson');
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7','d2d7'];
 const ROWS=FENS.map((f,i)=>({fen:f,uci:UCIS[i],label:'Blunder',played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:'Blunder',drop:25}}));
