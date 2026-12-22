@@ -230,7 +230,12 @@ const L=require('../lib');
 // 2026-11-04: "Add 375x679 to gate 74's default GEOS, as whatWouldCloseIt requires"), over the #545 measurement above. Its block D
 // reports NOT EXERCISED there while the panel's scroll room is 0, which is now asserted on every run rather than measured once:
 // a future build that gives 375x679 scroll room is exercised here the day it happens.
-const GEOS=(process.env.CT_74_GEOS||'se,short375,kunal730,kunal').split(',');
+// batch 18 LY3 (B4; jobs/formatting-audit-p2-p3-2026-11-12, FMT-A-04): w320h520 JOINS THE DEFAULT, because B3G's population left the four
+// above. LY3 puts the intro card 12 from the screen edge (was 92% wide) with padding 14 (was 18), so its text wraps less and the card is
+// shorter: on trial 1f2b394026aa the deepest CTA at 320x568 ends at 499.14 against the bar's 513, and no card at any of the four reaches the
+// bar, so B3G went red (348/1) - correctly, as a vanished population. At 320x520 (bar at 465) Petroff's CTA ends at 477.78, so B1 and C1
+// can fail again; CT_74_GEOS=w320h520 alone read 137/0 there. The z-index fix B1 guards is unchanged.
+const GEOS=(process.env.CT_74_GEOS||'se,short375,kunal730,kunal,w320h520').split(',');
 // geometries at which no measured card reached the fixed bar, so B1 could not have failed there
 const VACUOUS=[];
 // D2EXERCISED: every geometry whose reader-drag actually scrolled something inside the card, so block D's
