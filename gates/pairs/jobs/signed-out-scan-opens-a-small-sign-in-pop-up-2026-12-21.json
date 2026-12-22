@@ -2,6 +2,9 @@
  "job": "signed-out-scan-opens-a-small-sign-in-pop-up-2026-12-21",
  "about": "#557 B1 (batch 18 SC3, his Desk 236 A): signed out, Scan with camera opens a small Sign in to scan a board pop-up (Sign in, Not now) instead of the Account sheet with a line at its bottom. Gate 412 holds it at 375x761 and 320x568. NOT COVERED: the camera and iOS's own file sheet.",
  "gate": "gates/regress/412-signed-out-scan-opens-a-small-sign-in-pop-up.js",
+ "checks": [
+  "^(kunal761|se) [a-f] "
+ ],
  "build": "auto",
  "situations": [
   {
