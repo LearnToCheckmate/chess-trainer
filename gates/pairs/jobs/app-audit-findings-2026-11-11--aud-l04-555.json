@@ -12,6 +12,7 @@
  "breaks": [
   {"name": "the-counter-opens-nothing", "patch": "breaks/555-tactics-counter-opens-nothing.diff", "why": "the counter is a button again but a tap on it does nothing, so the motifs only cycle with Next (the audit's finding)", "mustFailIn": ["kunal761", "se 320x568", "land 844x390"]},
   {"name": "show-answer-ticks", "patch": "breaks/555-tactics-show-answer-ticks.diff", "why": "Show answer ticks the motif as if he had solved it, so the ticks no longer say what he solved", "mustFailIn": ["kunal761", "se 320x568", "land 844x390"]},
+  {"name": "the-counter-30-tall-no-hit-area", "patch": "breaks/326-tactics-counter-30-tall-no-hit-area.diff", "why": "upright the count button is 30 tall with no hit area, so a finger reaches 31 of the 44 (batch 18, the re-keyed TC-LS-555a tap line)", "mustFailIn": ["kunal761", "se 320x568"]},
   {"name": "the-sheet-goes-one-past", "patch": "breaks/555-tactics-pick-goes-one-past.diff", "why": "choosing a motif in the sheet shows the one after it", "mustFailIn": ["kunal761", "se 320x568", "land 844x390"]}
  ],
  "timeoutSec": 1500

@@ -15,9 +15,14 @@
 //            deployed bridge uses), answered "Black moves next" and "I am White", then Play. The computer moves first, as Black. The move list,
 //            found by what it says (the MOVES panel's text, not a hook this build added), reads "1... <its move>" - the defect wrote "1. <move>",
 //            a White number in front of a Black move. PRESENCE FIRST: the panel shows exactly one move before the number is read.
-//   TC-PL8-c (browser) THE RECORDING'S ROUTE: the Preview gallery's PLY card, step PLY-3 (a game set up at move 3, _autogame Bc4 Nf6 from
-//            'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3'): the move list reads "3. Bc4 Nf6", never "1. Bc4", and the
-//            "Last moves" log (role log) reads 3. and 3... in front of the two moves.
+//   TC-PL8-c (browser) THE RECORDING'S GAME, BY THE PLAYER'S ROUTE [batch 18 QA13, jobs/five-gates-enter-their-state-by-tapping-a-dev-gallery-card-
+//            2026-10-01; before QA47 flushes the gallery's cards]: the board scan of the recording's own position
+//            ('r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', a game set up at move 3), answered "White moves next" and
+//            "I am White", then Analyze (the one-device game: both sides are his to move), then Bc4 and Nf6 moved on the board: the move list
+//            reads "3. Bc4 Nf6", never "1. Bc4", and the "Last moves" log (role log) reads 3. and 3... in front of the two moves.
+//            This was b.card('PLY',0) waited to its step PLY-3 (_autogame Bc4 Nf6 from the same position, against the dev-only 'demo'
+//            opponent). Same position, same two moves, the same three assertions and the same strings; only the way in moved. Measured on one
+//            bundle (trial e85e7579f56f): both routes read the list "3. Bc4 Nf6" and the log "3.Bc43…Nf6".
 //   TC-PL8-d (browser) REVIEW'S "PLAY FROM HERE" [the lead's ruling, 11:03am EST 15 Dec 2026]: the Opera Game reviewed (drive/review.js), on
 //            ply 8 (after 4...Bxf3, White to move at move 5), More, Play from here, Play this position, then 5.Qxf3 tapped: the move list reads
 //            "5. Qxf3 ..." - the FEN it hands Play carries the ply's move number (toFEN wrote '0 1', so Play read "1. Qxf3").
@@ -29,6 +34,7 @@
 // CONTROLS: today's bundle 292011995a53 (before the fix) and CT_SRC = the tree before.
 // CONTROL-RECORD: 6b9ff921 2026-12-15 total=11 red=6 scope=trial:292011995a53 how=PL8 THE SUBJECT REMOVED: today's bundle (before the fix), CT_SRC the tree before (35781c67's chess.jsx, no fenPlyBase): TC-PL8-a PRECONDITION red (its value line does not run, hence total 11), TC-PL8-b list '1. Nc6' and log '1.Nc6', TC-PL8-c list '1. Bc4 Nf6' and log '1.Bc41...Nf6', TC-PL8-d '1. Qxf3 dxe5' - every number line red; the presence lines green. Fix trial 0277008e35af: 12 lines (11 TC-PL8 + the font pin) all PASS
 // CONTROL-RECORD: c7f79a80 2026-12-22 total=14 red=1 scope=trial:227eb940635e how=PL8 remainder: this tree with the old Play-from-here line restored (analysis board hands toFEN, move 1): TC-PL8-e red, the list read '1... Kxd8 2. Nc3'; its precondition and every other line green. Fix trial 4ba6ea9d4e59: 14 PASS 0 FAIL
+// CONTROL-RECORD: 2a1961ce 2026-12-23 total=14 red=7 scope=trial:29a4cea7836f how=QA13 (batch 18, B4), TC-PL8-c moved off the gallery's PLY card onto the board scan's Analyze route: 2a1961ce's chess.jsx with the pairs break gates/pairs/breaks/371-play-ignores-the-set-up-move-number.diff (fenPlyBase returns 0): TC-PL8-c red by the new route, the list '1. Bc4 Nf6' and the log '1.Bc41…Nf6', with TC-PL8-a, both -b lines, -d and -e; every PRECONDITION green. The real tree (pairs bundle b0967298327d; trial e85e7579f56f) 14 PASS 0 FAIL, by the old route and the new, every line but the PRECONDITION's wording the same
 const L=require('../lib');
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','..');
@@ -60,14 +66,14 @@ L.run(async()=>{
    L.say(/^1\.\.\.\s*\S+$/.test(mv||''),'TC-PL8-b the move list numbers Black\'s first move "1... '+(toks[0]||'?')+'", not "1. '+(toks[0]||'?')+'" ('+JSON.stringify(mv)+')',mv);
    L.say(/^1…\s*\S+$/.test(lg||''),'TC-PL8-b the "Last moves" log reads the same ("1… '+(toks[0]||'?')+'"; '+JSON.stringify(lg)+')',lg);
    await b.close();}
-  // ── TC-PL8-c: the gallery's PLY-3 ──
+  // ── TC-PL8-c: the recording's game (set up at move 3, Bc4 Nf6), by the scan's Analyze route ──
   {const b=await L.launch({geo:'kunal761',name:'g371-ply3',store:{ct_pool:'3'}});await b.open();
-   let err=null,mv=null,lg=null,step='';
-   try{await b.card('PLY',0);const t0=Date.now();
-     while(Date.now()-t0<29000){step=await b.page.evaluate(()=>(((document.querySelector('[data-ct="rec-cap"]')||{}).innerText||'').match(/PLY-\d/)||[''])[0]);
-       if(step==='PLY-3'){const m=await movesText(b);if(m&&/Nf6/.test(m)){await b.page.waitForTimeout(400);mv=await movesText(b);lg=await logText(b);break;}}
-       await b.page.waitForTimeout(250);}}catch(e){err=String(e.message||e).slice(0,160);}
-   L.say(!err&&/Bc4/.test(mv||'')&&/Nf6/.test(mv||''),'TC-PL8-c PRECONDITION the gallery\'s PLY-3 game (set up at move 3) shows Bc4 and Nf6 in the move list ('+JSON.stringify(mv)+')',{err,step,mv});
+   let err=null,mv=null,lg=null,st=null;
+   try{st=await SC.through(b,{fen:SETUP3,turn:'w',side:'w',kind:'Analyze'});
+     if(st==='ok'){await b.move('f1','c4',400);await b.move('g8','f6',400);
+       for(let i=0;i<40;i++){await openMoves(b);const m=await movesText(b);if(m&&/Nf6/.test(m))break;await b.page.waitForTimeout(250);}
+       await b.page.waitForTimeout(400);mv=await movesText(b);lg=await logText(b);}}catch(e){err=String(e.message||e).slice(0,160);}
+   L.say(!err&&/Bc4/.test(mv||'')&&/Nf6/.test(mv||''),'TC-PL8-c PRECONDITION the scanned game (set up at move 3, both sides his) shows Bc4 and Nf6 in the move list ('+JSON.stringify(mv)+')',{err,st,mv});
    L.say(/^3\.\s*Bc4\s+Nf6$/.test(mv||'')&&!/(^|\s)1\.\s*Bc4/.test(mv||''),'TC-PL8-c the move list reads "3. Bc4 Nf6", numbered from the set-up position\'s move 3 ('+JSON.stringify(mv)+')',mv);
    L.say(/^3\.\s*Bc4\s*3…\s*Nf6$/.test(lg||''),'TC-PL8-c the "Last moves" log reads "3. Bc4 3… Nf6" ('+JSON.stringify(lg)+')',lg);
    L.say(b.errs.length===0,'TC-PL8-c zero app errors',b.errs.slice(0,3));
