@@ -73,7 +73,8 @@ L.run(async()=>{
        the button must still exist, because the walk is an ADDITION and not a replacement. */
     /* RE-KEYED [#556 landing, batch 17 QA44]: the one Play button became two, Record upright and Record sideways (his words of 15 Dec,
        run-answers-2 v20); the walk is still an ADDITION to them. Suite A (556-all.log) read null for the old words. */
-    const playAll=await b.page.evaluate(()=>{const els=[...document.querySelectorAll('button')];const x=els.find(e=>/^First: Record upright \(\d+ cards?, about \d+ min\)$/.test((e.innerText||'').trim()));return x?(x.innerText||'').trim():null;});
+    /* RE-KEYED [batch 18 QA47]: the button names its device at its end since the five one-press items (806a824e) */
+    const playAll=await b.page.evaluate(()=>{const els=[...document.querySelectorAll('button')];const x=els.find(e=>/^First: Record upright \(\d+ cards?, about \d+ min\) \u00b7 iPhone$/.test((e.innerText||'').trim()));return x?(x.innerText||'').trim():null;});
     L.say(!!playAll,geo+': the "Record upright" button still exists - the walk is an ADDITION, not a replacement (gate 15 pins the cards themselves)',playAll);
     L.say(!!walk&&/\d+, about [\d.]+ min/.test(walk.text),geo+': the button says how many screens and roughly how long, because he has to hold the phone for it',walk&&walk.text);
     /* #556 landing: QA44 seeded 29 cards above the line, so the walk button now sits about 4600px down the gallery's scroller (measured at

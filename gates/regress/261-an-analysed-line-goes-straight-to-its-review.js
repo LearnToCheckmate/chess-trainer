@@ -11,14 +11,15 @@
 // in between.
 // WHAT IT READS: the bundle under test (CT_APP), at 375x679 (kunal), 375x761 (kunal761) and 375x812, with a requestAnimationFrame recorder
 // of the widest 8-column grid, the ana-wait element, the review summary and the first 70 characters of the screen's text on every frame.
-//  ROUTE L (the job's): Learn -> Openings, lesson 1, demo paused and played to its end, 'Analyze this line' (moves-analyze until item 116; now lesson-row-analyze, see tapAnalyzeLine); Home; the same
-//  lesson to its end again; 'Analyze this line' again - the line is now cached.
+//  ROUTE L: RE-KEYED [#557 batch 18 B11, LS19, his pick on question 267, 23 Dec 2026]: a LESSON's Analyze this line opens its board at once and runs no review (gate 489),
+//  so the line is played in Pass and Play - the Italian Game's ten moves, the lesson's own line - and analyzed from the More sheet; Home; the same game opened again from
+//  its row there (PL10); Analyze again - the line is now cached.
 //  ROUTE G: a game stored under cc:kunal2023 (game 1 of gates/fixtures/kunal/kunal-40.pgn) with its recorded engine output seeded, opened
 //  from the games list (the cache path).
 //  TC-R484 DENOMINATOR the first analysis of the line painted the waiting screen (it was not cached) and the second took the cache path; the
 //          stored game took the cache path. Then from the second tap until the review summary, no frame paints ana-wait (route L), nor from
 //          the games-list tap (route G).
-//  TC-R485 route L: every frame from the tap until the review is the LESSON - its board at the width it had at the tap and its own text -
+//  TC-R485 route L: every frame from the tap until the review is the GAME - its board at the width it had at the tap and its own text -
 //          so no Review landing and no other board paints in between.
 //  TC-R486 route G: every frame from the tap until the review still shows the games list (a game row on screen) - no waiting board.
 // KNOW ITS LIMIT: the review's own fit-loop steps after it paints (375 -> 357 -> 341 at 375x679) are not read here; they are
@@ -27,8 +28,8 @@
 // the cached game each opened their review with the lesson (or the games list) on screen until the review's own frame.
 // CONTROL-RECORD: 960cbda8 2026-12-01 total=25 red=12 scope=trial:2657a0e44de7 how=#554 B2 the lead head before the fix: TC-R484 (both routes) and TC-R485/TC-R486 red at 375x679, 375x761 and 375x812 - the waiting board 238/320/359 painted 2 frames between the tap and the review on each route
 // CONTROL-RECORD: 3aa02d5a 2026-12-01 total=25 red=12 scope=trial:06d4037fc9cd how=#554 item 97 re-key (seat B5, tapAnalyzeLine): 3aa02d5a's tree with the pairs break a-cached-import-raises-the-wait-screen (the cached test always no) - TC-R484/R485 route L and TC-R484/R486 route G red at 375x679, 375x761 and 375x812, so the re-keyed route L still reddens; the same tree unbroken 25/0 (trial 6a89b75c0752, and ed2d9a4463cd)
-// SELECTOR-OPENED: lesson-sheet-analyze reading=nav B6 batch 17: tapped from the lesson's More sheet; on absence tapCt throws and the route's lines are red
-const L=require('../lib');const RV=require('../drive/review');const LS=require('../drive/lesson');
+// SELECTOR-OPENED: moves-analyze reading=nav batch 18 LS19: tapped from the game's More sheet; on absence the route throws and its lines are red
+const L=require('../lib');const RV=require('../drive/review');const P=require('../drive/play');const K=require('../drive/kept');
 const fs=require('fs'),path=require('path');
 const FX=path.join(__dirname,'..','fixtures','kunal');
 const PGN=fs.readFileSync(path.join(FX,'kunal-40.pgn'),'utf8');
@@ -44,28 +45,27 @@ const RECF=()=>{window.__g261=[];const t0=performance.now();let on=true;window._
     const last=window.__g261[window.__g261.length-1];if(!last||last.w!==w||last.aw!==aw||last.rs!==rs||last.gl!==gl||last.tx!==tx)window.__g261.push({t:Math.round(performance.now()-t0),w,aw,rs,gl,tx});if(on)requestAnimationFrame(f);};requestAnimationFrame(f);};
 const untilReview=(rec)=>{const i=rec.findIndex(x=>x.rs);return i<0?rec:rec.slice(0,i);};
 const eng=(b)=>b.page.evaluate(()=>window.__ctReview&&window.__ctReview.engine&&window.__ctReview.engine.path);
-// #554 item 97 re-key (seat B5): since item 116 (Q28) the lesson's 'Analyze this line' is the foot row's icon (lesson-row-analyze)
-// on these phones, or a row in the lesson's ⋯ sheet (lesson-sheet-analyze) where the row has no room; moves-analyze is no longer in a
-// lesson. The tap goes to whichever the screen shows, and a screen with none of them throws, so the DENOMINATOR line goes red.
-async function tapAnalyzeLine(b){
-  for(const ct of ['lesson-row-analyze','moves-analyze']){const l=b.page.locator('[data-ct="'+ct+'"]').last();if(await l.isVisible().catch(()=>false)){await b.tapCt(ct);return ct;}}
-  const more=b.page.locator('button[aria-label^="More for th"]').last();if(await more.isVisible().catch(()=>false)){await more.click();await b.settle(400);await b.tapCt('lesson-sheet-analyze');return 'lesson-sheet-analyze';}
-  throw new Error('no Analyze this line control on the lesson screen');}
-async function lineTap(b){await b.home();await LS.openLesson(b,'Openings',0);await LS.startDemoPaused(b);await LS.toEnd(b);
+const LINE=[['e2','e4'],['e7','e5'],['g1','f3'],['b8','c6'],['f1','c4'],['f8','c5'],['c2','c3'],['g8','f6'],['d2','d3'],['d7','d6']];
+async function lineTap(b,again){await b.home();
+  if(again){await K.tapRow(b,900);}else{await P.states['pp-m0'](b);for(const [f,t] of LINE)await b.move(f,t,220);}
+  await b.settle(700);const n=await P.plies(b);if(n!==10)throw new Error('the game has '+n+' moves, not 10');
   const tx0=await b.page.evaluate(()=>(document.getElementById('root').innerText||'').replace(/\s+/g,' ').slice(0,70));const bd=await b.board();
-  await b.page.evaluate(RECF);await tapAnalyzeLine(b);
+  await P.tapBtn(b,/^More$/,600);
+  // the recorder starts with the tap itself, so its first frame is the one after the sheet has gone
+  const ok=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="moves-analyze"]');if(!e||e.getBoundingClientRect().height<1)return false;window.__g261Tap=()=>e.click();return true;});if(!ok)throw new Error('no Analyze in the game\'s More sheet');
+  await b.page.evaluate(()=>window.__g261Tap());await b.page.evaluate(RECF);
   await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000});await b.settle(600);
   const rec=await b.page.evaluate(()=>{window.__g261Stop();return window.__g261;});return {rec,tx0,w0:bd?Math.round(bd.w*100)/100:null,path:await eng(b)};}
 L.run(async()=>{
   for(const [gn,geo] of GEOS){
     // ROUTE L
     {const b=await L.launch({geo:L.geoKey(geo),name:'g261l-'+gn,store:{ct_pool:'3'}});await b.open();
-      let r1=null,r2=null,err=null;try{r1=await lineTap(b);r2=await lineTap(b);}catch(e){err=String(e.message||e).slice(0,160);}
-      L.say(!err&&!!r1&&!!r2&&r1.rec.some(x=>x.aw)&&r1.path!=='cache'&&r2.path==='cache',gn+': TC-R484 DENOMINATOR route L: the first Analyze this line painted the waiting screen ('+(r1&&r1.path)+'), the second took the cache path ('+(r2&&r2.path)+')',{err,p1:r1&&r1.path,p2:r2&&r2.path});
+      let r1=null,r2=null,err=null;try{r1=await lineTap(b,false);r2=await lineTap(b,true);}catch(e){err=String(e.message||e).slice(0,160);}
+      L.say(!err&&!!r1&&!!r2&&r1.rec.some(x=>x.aw)&&r1.path!=='cache'&&r2.path==='cache',gn+': TC-R484 DENOMINATOR route L: the first Analyze painted the waiting screen ('+(r1&&r1.path)+'), the second took the cache path ('+(r2&&r2.path)+')',{err,p1:r1&&r1.path,p2:r2&&r2.path});
       const pre=r2?untilReview(r2.rec):[];
       L.say(!!r2&&r2.rec.some(x=>x.rs)&&!pre.some(x=>x.aw)&&!r2.rec.some(x=>x.aw),gn+': TC-R484 route L: no frame from the second tap to the review paints the waiting screen ('+(r2?r2.rec.filter(x=>x.aw).length:'-')+' frame(s) did)',r2&&r2.rec.filter(x=>x.aw).map(x=>x.t+'ms w'+x.w));
       const off=pre.filter(x=>!(x.w!=null&&r2&&Math.abs(x.w-r2.w0)<0.6&&x.tx===r2.tx0));
-      L.say(!!r2&&pre.length>0&&off.length===0,gn+': TC-R485 route L: every frame before the review is the lesson (board '+(r2&&r2.w0)+', its own text) - '+off.length+' frame(s) of '+pre.length+' were not',off.map(x=>x.t+'ms w'+x.w+' "'+x.tx.slice(0,30)+'"'));
+      L.say(!!r2&&pre.length>0&&off.length===0,gn+': TC-R485 route L: every frame before the review is the game (board '+(r2&&r2.w0)+', its own text) - '+off.length+' frame(s) of '+pre.length+' were not',off.map(x=>x.t+'ms w'+x.w+' "'+x.tx.slice(0,30)+'"'));
       L.say(b.errs.length===0,gn+': TC-R484 route L zero app errors',b.errs.slice(0,3));await b.close();}
     // ROUTE G
     {const fx=RECJ.games[tag(G,'Link')];

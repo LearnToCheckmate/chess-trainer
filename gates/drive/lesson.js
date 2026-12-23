@@ -93,7 +93,12 @@ async function group(b,name){await discover(b);await b.tapText(GROUP_RE[name],{w
 // the lesson rows of the open list: buttons with the ♔/♚ side badge
 async function rows(b){return b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>/[♔♚]/.test((x.innerText||'').slice(0,3))&&x.getBoundingClientRect().width>200).map(x=>{const r=x.getBoundingClientRect();const name=x.querySelector('span[style*="block"]');const idea=name&&name.nextElementSibling;return {name:(name?name.innerText:x.innerText).split('\n')[0].trim(),y:Math.round(r.top),h:Math.round(r.height),w:Math.round(r.width),nameSW:name?name.scrollWidth:0,nameCW:name?name.clientWidth:0,ideaSW:idea?idea.scrollWidth:0,ideaCW:idea?idea.clientWidth:0};}));}
 // open a lesson row by name (RegExp) or index in the open list; leaves the intro card up and HELD (touched)
-async function openRow(b,which){
+// EVERY OPENING HERE IS A FIRST VISIT [#557 B5, LS18; jobs/lessons-keep-your-place-2026-12-23]: the app keeps where each lesson was left (ct_lessonplace)
+// and shows the intro card on a first visit only, while every state of this driver starts from that card and the demo's start, also when a gate drives
+// several states of one lesson in one launch. So the kept places are emptied before the row is tapped (emptied, not removed: with no value the app counts a lesson with progress as visited). {keep:true} leaves them, for a gate that is about
+// coming back to a lesson (gate 11 TC-LS-053); gate 479 reads the app's own behaviour, by its own taps.
+async function openRow(b,which,o){
+  if(!(o&&o.keep))await b.page.evaluate(()=>{try{localStorage.setItem('ct_lessonplace','{}');}catch(e){}});
   const h=await b.page.evaluateHandle((src)=>{const bs=[...document.querySelectorAll('button')].filter(x=>/[♔♚]/.test((x.innerText||'').slice(0,3))&&x.getBoundingClientRect().width>200);let el=null;if(typeof src==='number')el=bs[src];else{const re=new RegExp(src[0],src[1]);el=bs.find(x=>re.test(((x.querySelector('span[style*="block"]')||x).innerText||'').split('\n')[0].trim()));}if(el)el.scrollIntoView({block:'center'});return el||null;},which instanceof RegExp?[which.source,which.flags]:which);
   const el=h.asElement();if(!el)throw new Error('openRow: no lesson row '+which);
   await b.page.waitForTimeout(150);const box=await el.boundingBox();await b.page.mouse.click(box.x+box.width/2,box.y+box.height/2);
@@ -135,7 +140,7 @@ async function openRow(b,which){
   // caller may legitimately be in.
   return {held:false,noCard:true};
 }
-async function openLesson(b,grp,which){await group(b,grp);await openRow(b,which);}
+async function openLesson(b,grp,which,o){await group(b,grp);await openRow(b,which,o);}
 // 'Got it', pause the autoplay at once, rewind to ply 0
 async function startDemoPaused(b){
   if(await hasBtn(b,/^Got it/))await tapBtn(b,/^Got it/,60);
@@ -281,5 +286,5 @@ S['kg-practice-m0']=async(b)=>{await S['kg-demo-end'](b);await tapBtn(b,/^(✋ N
 S['k11-demo-end']=async(b)=>{await S['kg-demo-end'](b);};
 S['k11-practice']=async(b)=>{await S['kg-practice-m0'](b);};
 
-module.exports={openSections,states:S,tapBtn,hasBtn,btnRects,textRect,scrollers,rows,noteText,demoPly,playBtnLabel,inLesson,closeSheet,openLesson,openRow,group,startDemoPaused,fwd,toEnd,lineSquares,playLine,lessonSide,NOTE,
+module.exports={tapAnalyze,openSections,states:S,tapBtn,hasBtn,btnRects,textRect,scrollers,rows,noteText,demoPly,playBtnLabel,inLesson,closeSheet,openLesson,openRow,group,startDemoPaused,fwd,toEnd,lineSquares,playLine,lessonSide,NOTE,
   notes:'Discover -> group tile -> lesson row (intro card held by touching it) -> Got it -> pause at once -> Back/Forward a move by aria-label; ply read from the note box; practice moves are piece-tap then target-tap, the app replies after 420 ms; the line squares of any lesson come from the demo highlights (lineSquares).'};

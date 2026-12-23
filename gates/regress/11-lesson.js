@@ -550,7 +550,7 @@ L.run(async()=>{
    const n0=(await D.noteText(b))||'';const f0=await foot();const p0=await place();
    L.say(!!p0&&p0.n===64&&p0.pieces>=30,'TC-LS-053 PRECONDITION the placement read sees a board of 64 squares with the pieces on it ('+(p0?p0.pieces:'no board')+' occupied), so equality below compares a real position',p0&&{n:p0.n,pieces:p0.pieces});
    if(L.say(ok&&/e4/.test(n0)&&/correct/.test(n0)&&f0==='Close lesson|More for this lesson','TC-LS-053 PRECONDITION practice reached and 1.e4 accepted: the note reads the correct-move line and the footer is the practice footer',{n0:n0.slice(0,80),f0})){
-    let r1=true;try{await D.tapBtn(b,/^Close lesson$/,600);await D.openRow(b,0);await b.settle(700);}catch(e){r1=String((e&&e.message)||e).slice(0,100);}
+    let r1=true;try{await D.tapBtn(b,/^Close lesson$/,600);await D.openRow(b,0,{keep:true} /* #557 B5, LS18: the driver opens a lesson as a first visit unless told to keep its place */);await b.settle(700);}catch(e){r1=String((e&&e.message)||e).slice(0,100);}
     const n1=(await D.noteText(b))||'';const f1=await foot();
     L.say(r1===true&&n1===n0&&!/Press Play/.test(n1),'TC-LS-053 closed with X and re-opened from the SAME row: the note is the one it was left on, not the demo at ply 0',{r1,n0:n0.slice(0,80),n1:n1.slice(0,80)});
     L.say(f1==='Close lesson|More for this lesson','TC-LS-053 and it is still PRACTICE: the footer is Close and More only, the demo transport is not back',{f1});
@@ -562,7 +562,7 @@ L.run(async()=>{
     // are ASSERTED, not assumed: Home is on screen after b.home() (b.onHome()), and a page marker proves no reload happened.
     await b.page.evaluate(()=>{window.__ctResumeMark=1;});
     let r2=true,onH=false;try{if(await D.hasBtn(b,/^Got it/))await D.tapBtn(b,/^Got it/,300);/* a lesson that re-opened at its demo raises the intro card over X */await D.tapBtn(b,/^Close lesson$/,600);
-      await b.home();await b.settle(300);onH=await b.onHome();await D.openLesson(b,'Openings',0);await b.settle(700);}catch(e){r2=String((e&&e.message)||e).slice(0,100);}
+      await b.home();await b.settle(300);onH=await b.onHome();await D.openLesson(b,'Openings',0,{keep:true});await b.settle(700);}catch(e){r2=String((e&&e.message)||e).slice(0,100);}
     const n2=(await D.noteText(b))||'';const f2=await foot();const p2=await place();const mk=await b.page.evaluate(()=>window.__ctResumeMark===1);
     L.say(r2===true&&mk,'TC-LS-053 PRECONDITION the Home route was driven without a page reload (the marker survived)',{r2,mk});
     L.say(onH===true,'TC-LS-053 PRECONDITION Home was ON SCREEN between the close and the re-open (b.onHome() after b.home()), so the route is X -> Home -> Discover and not a jump from the lesson list',{onH});
@@ -683,7 +683,7 @@ L.run(async()=>{
            clientHeight. The clause text is read from window.CTLESSONS (the note must CONTAIN it), so a note edit that drops the clause goes red
            here as 'clause not found' rather than passing over nothing. */
         const M058=[['Back-Rank Mate',1,"Make 'luft' (a flight square) with a pawn move"],['King & Queen Mate',9,'The method: box it in, bring your king, and mate on the edge.'],
-          ['Queen vs Pawn',11,'Check, freeze the pawn, king up: it beats a knight- or center-pawn.'],['Bishop & Knight Mate',31,"Mate only in the corner of your bishop's color."],
+          ['Queen vs Pawn',11,'Check, freeze the pawn, king up: it beats a knight- or center-pawn.'],['Bishop & Knight Mate',43,"This mate can be forced only in a corner of your bishop's color."],   // batch 18 LS17: the demo is a new line of 43 plies
           ['Rook vs Pawn',3,'A rook beats a runaway pawn if your king is close enough to help.']];
         const mc=await b.page.evaluate((M)=>{const box=document.querySelector('[data-ct="lesson-note"]');const sc=box&&box.firstElementChild;if(!sc)return null;
           const cs=getComputedStyle(sc);const w0=sc.clientWidth-(parseFloat(cs.paddingRight)||0);const h=sc.clientHeight;

@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2d6a4be5..17b77dc3 100644
+index a6bd899..0aee2fb 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11876,5 +11876,5 @@ function AppMain(){
-       for(const r of rows){try{
-         const mW=r.mate!=null?mateW(r.mate,sgn):null;const cpW=mW!=null?(mW>0?99:-99):(r.cp!=null?sgn*r.cp/100:null);
+@@ -13922,3 +13922,3 @@ function AppMain(){
+         const mW=r.mate!=null?onlyBack(mateW(r.mate,sgn),fw):null;const cpW=mW!=null?(mW>0?99:-99):(r.cp!=null?sgn*r.cp/100:null);
 -        const txt=mW!=null?mateLbl(mW):(cpW==null?'':((cpW>0?'+':'')+cpW.toFixed(1)));
 +        let txt=mW!=null?mateLbl(mW):(cpW==null?'':((cpW>0?'+':'')+cpW.toFixed(1)));if(cards.length&&Math.abs(cards[0].cpW)>=99){const _d=r.mate!=null?100*Math.abs(r.mate):(100000-r.cp);const _v=Math.max(-99,Math.min(99,cards[0].cpW-sgn*_d/100));txt=Math.abs(_v)>=99?(_v>0?'M1':'-M1'):((_v>0?'+':'')+_v.toFixed(1));}
          const moves=[],states=[pos],sans=[];let g=pos,num=no,first=true;
-         for(const u of r.pv){const mv=uciToMove(g,u);if(!mv)break;const san=toSAN(g,mv,applyMove(g.board,mv));const wt=g.turn==='w';

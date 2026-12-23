@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 9e56298f..16d920f7 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16974,5 +16974,5 @@ function AppMain(){
+            size, the headings still name the chosen colour and set, and each chip keeps its name as its title and aria-label. Taller phones
+            keep every word. */
+-        const _lkS=!wide&&vw<360&&vp.h<620,_lkN=_lkS||look2;   /* LY32: _lkN - the chips carry no names, the line over them says which one is picked */
++        const _lkS=!wide&&vw<360&&vp.h<620,_lkN=_lkS;   /* LY32: _lkN - the chips carry no names, the line over them says which one is picked */
+         /* #553 q23 part 2a follow-up (gate 177 TC-R248c at 125% text): the 12px names ran into their chips' borders where the sheet is narrow
+            ('Stone Keep' at 390@125, 'Dragonstone' and 'Chessnut' at 430@125 - 312 and 344 CSS px wide). A row of chips takes as many

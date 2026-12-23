@@ -38,6 +38,8 @@
 //           missed mates); his 18.Kd2 card says 'Kd2 allows mate in three'.
 //  TC-R570i (part 3) the move's own gist says 'It wins the X' only where the move with the engine's reply line nets a pawn or more; a capture
 //           the line answers is said 'It takes the X' (22 of his 1839 good-move lines said 'wins' for a trade before).
+//  TC-RV58k (batch 18, B4, US-R287) every good move's own sentence: a mate it forces within five moves or passed up in one or two is said, and is the engine's; a double check, a passed pawn
+//           and how far it has to go, an open file and a guard are what the board shows; the opening words are the grade's; no clause twice (gate 476 pins the sentences themselves).
 // CT_G318_GAMES=n walks the first n games only and SAYS so (a probe); gates.sh never sets it.
 // CONTROL-RECORD: 1b004000 2026-12-08 total=19 red=17 scope=env:CT_SRC=origin-main-61b1c57e-chess.jsx-md5-a734220e1f9e how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): the tree before the rebuild (origin/main 61b1c57e's chess.jsx: no fact sheet, no engine check, no drillFx) - every TC-R570 line red but TC-R570c and one TC-R570l line; the real tree 19/0
 // CONTROL-RECORD: e96a3dde 2026-12-09 total=24 red=3 scope=trial:babc29398186 how=#555 B2 q3, CT_SRC=the chess.jsx before q3 (29df200d's): TC-R555q3r red three times - 19 lines and cards say a count over five, 5 of 10 rungs past five and 0 of 4 drill cards say 'a forced mate' (21/3); with q3 24/0
@@ -87,6 +89,12 @@ L.run(async()=>{
   // i. #555 B2 part 3: the move's own gist says 'wins' only when the engine's line lets it keep what it took
   const gw=by(/^gist-wins-not-won$/);const gwAll=w.rows.filter(r=>/\bIt (?:wins|takes) (?:the|a|your|their|White’s|Black’s) (?:pawn|knight|bishop|rook|queen)\b/.test(r.line));
   L.say(gwAll.length>0&&gw.length===0,'TC-R570i every "It wins the X" a move\'s own line says is won along the engine\'s line, a trade is said "takes" ('+gw.length+' of '+gwAll.length+' capture lines say wins for a trade)',show(gw));
+  // RV58 (batch 18, B4): what a good move's own sentence says - a mate it forces or passed up, a double check, a passed pawn and its steps, an open file, a guard, the grade's opening word,
+  // nothing said twice - judged by goodClaims, its own reading of the board beside the same engine facts
+  {const met={},bad=[];let n=0;for(const r of w.rows){if(r.slip)continue;n++;for(const x of T.goodClaims(E,r,met))bad.push({g:r.id,ply:r.mv,cause:x.k,read:x.q,line:r.line.slice(0,150)});}
+   const need=['mate-next','mate-said','quicker-mate','quicker-said','passed-made','passed-steps','open-file','backs up','opening-word'];
+   if(!NG)L.say(need.every(k=>met[k]>0),'TC-RV58k DENOMINATOR his 40 games hold every one of these claims: '+Object.keys(met).sort().map(k=>k+' '+met[k]).join(', '),need.filter(k=>!met[k]));
+   L.say(n>0&&bad.length===0,'TC-RV58k no good move\'s sentence says one of them falsely, and no mate within five moves, quicker mate in one or two or double check is left out ('+bad.length+' flagged over '+n+' good moves)',bad.slice(0,6));}
   // l. #555 B2 part 7: the mistakes drill - every card the review would make of his slips, its stored why and the verdict it shows
   {const D=T.drillRows(E,w);const DJ=D.map(r=>{const c=T.drillCard(E,r);return {r,c,j:T.drillJudge(E,r,c)};});const bad=DJ.filter(x=>x.j.length);
     const sh=(xs)=>xs.slice(0,6).map(x=>({g:x.r.id,ply:x.r.mv,why:x.j,card:x.c.why,verdict:x.c.verdict}));

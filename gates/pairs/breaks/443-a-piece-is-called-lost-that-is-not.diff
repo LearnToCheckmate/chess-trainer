@@ -1,24 +1,19 @@
 diff --git a/chess.jsx b/chess.jsx
-index 738183bf..f7e0f71b 100644
+index a6bd899..f673b4c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3005,11 +3005,9 @@ function rtLadder0(a,ctx,V,L,w8only){
-      what is lost are asked first, and take3 is said only when none of them, nor the engine's own line (rtLadder), can name it. When the move loses nothing the
+@@ -3383,3 +3383,3 @@ function rtLadder0(a,ctx,V,L,w8only){
       missed capture leads, as it did. */
 -  const loses=F?rtLostQ(F,post)>=1:((a.gist||{}).left||[]).length>0;const lefts=!loses?[]:F?rtLefts(post,M,mv):a.gist.left;
 +  const loses=true;const lefts=rtLefts(post,M,mv).concat(((a.gist||{}).left||[]));
    if(take3&&!loses)return take3;
-   // W2: a piece of the mover's that can now be taken for less than it costs, the exchange counted to its end (seeSq)
-   for(const lf of lefts){if(small)continue;const cap=pre.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null);const sqrc=[8-(+lf.sq[1]),'abcdefgh'.indexOf(lf.sq[0])];
+@@ -3388,4 +3388,2 @@ function rtLadder0(a,ctx,V,L,w8only){
      const on=!!(rep&&rep.tr===sqrc[0]&&rep.tc===sqrc[1]);
 -    if(lf.moved&&cap&&lf.v-(SEEVAL[cap.t]||0)<1)continue;   // RV51: a trade that costs nothing is not a piece lost ('A knight for a knight.')
 -    if(F&&!on&&!rtTakenOn(post,F.after.line.ucis,sqrc[0],sqrc[1]))continue;   // RV51: the engine's own line must take it, at once or later; else the loss is somewhere else
      if(lf.moved&&cap){const t0=rtCap(V.P(M))+' '+RT_PW[lf.t]+' takes a '+RT_PW[cap.t]+' but can be taken straight back'+(on?(': '+RN):'')+'.';
-       return {w:'W2',...(lf.v===(SEEVAL[lf.t]||0)?{t:t0+' A '+RT_PW[lf.t]+' for a '+RT_PW[cap.t]+'.',short:t0}:{t:t0})};}
-@@ -3064,5 +3062,5 @@ function rtLadder(a,ctx,V,L){const F=(a&&a.fx)||null;const r=rtLadder0(a,ctx,V,L
-     const t=(!p||(F&&!F.after.line.caps.some(x=>x.k===0)&&F.best.line.net>=F.lost))?missed():null;return t||p||r;}
+@@ -3449,3 +3447,3 @@ function rtLadder(a,ctx,V,L){const F=(a&&a.fx)||null;const r=rtLadder0(a,ctx,V,L
    const ck=chk(r);
 -  if(ck.ok)return r;const f=rtLadder0(a,ctx,V,L,true)||{w:'W8',t:null};const p=plain(f)||(r.w!=='W3'?missed():null);return {...(p||f),refused:r.w,refusedWhy:ck.why};}
 +  if(ck.ok||r.w==='W2')return r;const f=rtLadder0(a,ctx,V,L,true)||{w:'W8',t:null};const p=plain(f)||(r.w!=='W3'?missed():null);return {...(p||f),refused:r.w,refusedWhy:ck.why};}
  /* #554 seat B4, item 83 (jobs/explanation-claims-are-checked-before-they-are-shown-2026-12-01, its non-Brilliant half): THE MISTAKE LADDER'S
-    SENTENCE IS CHECKED ON THE BOARD BEFORE IT IS SHOWN. Kunal, 27 Nov 2026: "people will lose confidence in the explanations even if one of

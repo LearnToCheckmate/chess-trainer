@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index cd700db1..7d0d606b 100644
+index a6bd899..308814d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16223,7 +16223,7 @@ function AppMain(){
-              symbol. Seven equal columns in the same 44-tall row, so nothing changes height when the card is solved. */
-           if(puzSolved&&pzLine&&pzLine.kind==='line'){const L0=pzLine,ii=L0.i==null?-1:L0.i,stop=()=>{setPzPlay(false);setPzOn(null);};
+@@ -20343,3 +20343,3 @@ function AppMain(){
              /* #555 B3 (his q17): upright, Previous and Next card are in the top row, so this row is the five line controls */
--            return(<div data-ct="drill-row" data-line="1" style={{display:'grid',gridTemplateColumns:'repeat('+(wide?7:5)+',minmax(0,1fr))',gap:4,width:'100%',alignItems:'stretch'}}>
-+            return(<div data-ct="drill-row" data-line="1" style={{display:'grid',gridTemplateColumns:'repeat('+(wide?7:5)+',minmax(0,1fr))',gap:4,width:'100%',alignItems:'stretch',minHeight:52}}>
-               {wide&&(<RowBtn ct="drill-prev" label="Previous card" dis={!_hp} onClick={()=>{stop();if(_hp)prevMistake();}}><NavTri dir="left"/></RowBtn>)}
-               <RowBtn ct="pz-line-back" label="Previous move of the line" dis={ii<0} onClick={()=>{stop();pzLineGo(ii-1);}}><LineTri dir="left"/></RowBtn>
-               <RowBtn ct="drill-analyse" label="Analyze this position on the review board" onClick={()=>{stop();analyseFromDrill();}}><RowIcon name="analyze"/></RowBtn>
+-            return(<div data-ct="drill-row" data-line="1" style={{display:'grid',gridTemplateColumns:'repeat('+((wide&&vp.h>=500)?8:6)+',minmax(0,1fr))' /* batch 17 LY20: and Flip before the forward arrow. batch 18 LY25: a sideways phone's Previous and Next card are the row under it */,gap:4,width:'100%',alignItems:'stretch'}}>
++            return(<div data-ct="drill-row" data-line="1" style={{display:'grid',gridTemplateColumns:'repeat('+((wide&&vp.h>=500)?8:6)+',minmax(0,1fr))' /* batch 17 LY20: and Flip before the forward arrow. batch 18 LY25: a sideways phone's Previous and Next card are the row under it */,gap:4,width:'100%',alignItems:'stretch',minHeight:52}}>
+               {wide&&vp.h>=500&&(<RowBtn ct="drill-prev" label="Previous card" dis={!_hp} onClick={()=>{stop();if(_hp)prevMistake();}}><NavTri dir="left"/></RowBtn>)}

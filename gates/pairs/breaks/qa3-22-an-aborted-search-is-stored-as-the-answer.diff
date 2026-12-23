@@ -1,0 +1,18 @@
+diff --git a/chess.jsx b/chess.jsx
+index 8c85f7c1..9ca1a58c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13819,5 +13819,5 @@ function AppMain(){
+          AWAY=1200 arm, where the reader steps off AFTER sacRun has taken the worker. */
+       const _cur=sacRef.current.byPly[w.ai];
+-      const _mine=sacRef.current.key===w.key&&_cur&&_cur.pending&&_cur.tok===w.tok;
++      const _mine=sacRef.current.key===w.key;
+       if(_mine){
+         /* #512 THE REAL-ANSWER TEST IS sacKeep(ok, line), AND THE FIRST VERSION OF IT WAS WRONG.
+@@ -13829,5 +13829,5 @@ function AppMain(){
+            closed on this very function half an hour earlier. `ok` now comes from sfBestLine's own
+            `best`-delivered flag, so the question asked here is the same one #511's `r.ok` asked. */
+-        if(sacKeep(_ansOk,sanLine))sacRef.current.byPly[w.ai]={capSan:w.t.san,replySan,replyLine:sanLine,verdict,cpW:_cpW,mateW:_mtW};
++        if(true)sacRef.current.byPly[w.ai]={capSan:w.t.san,replySan,replyLine:sanLine,verdict,cpW:_cpW,mateW:_mtW};
+         else if(_died&&(w.deadRetry||0)<SAC_DEAD_RETRY&&!sacWantRef.current)sacWantRef.current={...w,yields:0,deadRetry:(w.deadRetry||0)+1};   /* #549 (81): marker kept pending, same token; the finally re-runs it */
+         else sacRef.current.byPly[w.ai]={failed:true,tok:w.tok};   /* #549 (102): was a delete; 'failed' releases the held tail now and is dropped when the reader leaves, so a return re-queries as before */

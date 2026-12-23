@@ -28,7 +28,7 @@
 //           that owns its centre, over no neighbour.
 //  TC-RV56g the arrow is drawn as the app's next-item symbol, a hollow triangle and a bar - not the star, not a solid triangle (gate 227 holds the rule).
 //  TC-RV56h (sideways sizes) the Skills line cuts no name: every name shown is whole, 'and N more' makes up the full number, and one name more would not
-//           have fitted; the tap opens the full panel as before.
+//           have fitted; where not even one fits (568x320) it says only how many there are, 'Skills: 7 in this game'. The tap opens the full panel as before.
 //  TC-RV56i zero app errors.
 // Geometries: kunal761 (his phone), se (320x568), w812h375r (his phone sideways with his real insets, L.launch realInsets 0,21,47,47), w568h320 (one slot
 // for the graph and the list, RV42) and the laptop w1280h800 (the list of every move). CT_G455_GEOS narrows a run (a subset is never the whole gate).
@@ -36,6 +36,7 @@
 // CONTROLS: gates/pairs/jobs/a-grade-count-steps-through-its-moves-2026-12-23.json.
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G455_GEOS||'kunal761,se,w812h375r,w568h320,w1280h800').split(',');
+const SHOT=process.env.CT_G455_SHOT||process.env.CT_SHOTS||'';   // where its pictures go: this gate's own folder (then drawn at twice the size), else the run's
 const ALL={kunal761:1};
 const SOME=[['White','Brilliant'],['Black','Inaccuracy'],['Black','Blunder']];
 const GR=['Brilliant','Great','Best','Excellent','Good','Book','Inaccuracy','Miss','Mistake','Blunder'];
@@ -102,10 +103,11 @@ L.run(async()=>{
     const keys=cs?[...new Set(cs.map(c=>c.side+' '+c.grade))]:[];
     L.say(!!cs&&cs.length===20&&keys.length===20&&bad.length===0,P+'TC-RV56a DENOMINATOR twenty counts, ten grades for White and Black, each the number of that player\'s moves of that grade: '+(bad.length?bad.join('; '):cs.map(c=>c.n).join(' ')),{n:cs&&cs.length,keys:keys.length,bad});
     if(!cs||!ow||keys.length!==20){L.say(b.errs.length===0,P+'TC-RV56i zero app errors ('+b.errs.length+')',b.errs.slice(0,3));await b.close();continue;}
-    if(side){if(process.env.CT_G455_SHOT)await b.page.screenshot({path:process.env.CT_G455_SHOT+'/455-'+geo+'-summary.png'}).catch(()=>{});const k=await b.page.evaluate(skills);
-      const shown=k&&k.txt?k.txt.replace(/^Skills:?\s*/,'').replace(/ and (\d+) more$/,'').split(', ').filter(Boolean):[];const more=k&&k.txt&&(/ and (\d+) more$/.exec(k.txt)||[])[1];const nm=k?k.names.length:0;
-      const whole=shown.length>0&&shown.every((x,i)=>x===k.names[i]);const sums=shown.length+(+more||0)===nm;const tight=shown.length===nm||(k&&k.wideOf[shown.length]>k.box+0.01);
-      L.say(!!k&&!!k.txt&&nm>=3&&k.w<=k.box+0.01&&whole&&sums&&tight&&k.fs>=12,P+'TC-RV56h the Skills line cuts no name: "'+(k&&k.txt)+'" - '+shown.length+' of '+nm+' whole, '+(k?Math.round(k.w*10)/10:'-')+' wide in '+(k?Math.round(k.box*10)/10:'-')+(shown.length<nm?', one name more would need '+Math.round((k.wideOf[shown.length]||0)*10)/10:''),{names:k&&k.names});
+    if(side){if(SHOT)await b.page.screenshot({path:SHOT+'/455-'+geo+'-summary.png'}).catch(()=>{});const k=await b.page.evaluate(skills);
+      const none=k&&k.txt?/^Skills: (\d+) in this game$/.exec(k.txt):null;   // room for no name at all: the line says only how many there are
+      const shown=k&&k.txt&&!none?k.txt.replace(/^Skills:?\s*/,'').replace(/ and (\d+) more$/,'').split(', ').filter(Boolean):[];const more=none?none[1]:k&&k.txt&&(/ and (\d+) more$/.exec(k.txt)||[])[1];const nm=k?k.names.length:0;
+      const whole=(shown.length>0||!!none)&&shown.every((x,i)=>x===k.names[i]);const sums=shown.length+(+more||0)===nm;const tight=shown.length===nm||(k&&k.wideOf[shown.length]>k.box+0.01);
+      L.say(!!k&&!!k.txt&&nm>=3&&k.w<=k.box+0.01&&whole&&sums&&tight&&k.fs>=12,P+'TC-RV56h the Skills line cuts no name: "'+(k&&k.txt)+'" - '+shown.length+' of '+nm+' whole, '+(k?Math.round(k.w*10)/10:'-')+' wide in '+(k?Math.round(k.box*10)/10:'-')+(shown.length<nm?', '+(none?'and one name would need ':'one name more would need ')+Math.round((k.wideOf[shown.length]||0)*10)/10:''),{names:k&&k.names});
       const op=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="rev-summary"] button')].find(x=>/^Skills/.test((x.innerText||'').trim()));if(!e)return null;e.click();return true;});await b.settle(500);
       const pan=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-summary"] [data-ct="rev-skills"]');return !!e&&e.getBoundingClientRect().height>40;});
       L.say(!!op&&pan,P+'TC-RV56h the tap on it still opens the full Skills panel',{op,pan});
@@ -114,7 +116,7 @@ L.run(async()=>{
     for(const [s,g] of want){const key=s+' '+g,L0=ow[key];if(!L0.length){firstBad.push(key+': no such move in this game');continue;}
       await tapCount(key);let m=await look();const W=(k)=>g+' '+k+' of '+L0.length;
       if(!(m.ply===L0[0]&&!m.summary&&m.walk&&m.walk.txt===W(1)))firstBad.push(key+': on ply '+m.ply+' (wanted '+L0[0]+'), the chip '+(m.walk?'"'+m.walk.txt+'"':'absent')+' (wanted "'+W(1)+'")');
-      if(!shot&&m.walk){shot={key,m};if(process.env.CT_G455_SHOT)await b.page.screenshot({path:process.env.CT_G455_SHOT+'/455-'+geo+'-walk.png'}).catch(()=>{});}const went=[m.ply];
+      if(!shot&&m.walk){shot={key,m};if(SHOT)await b.page.screenshot({path:SHOT+'/455-'+geo+'-walk.png'}).catch(()=>{});}const went=[m.ply];
       for(let k=1;k<L0.length;k++){if(!m.walk||!m.walk.next||m.walk.next.off){walkBad.push(key+': no arrow to press at '+k+' of '+L0.length);break;}
         if(!(await tapEl(b.page.locator('button[aria-label="'+m.walk.next.name+'"]:visible'),450))){walkBad.push(key+': the arrow named "'+m.walk.next.name+'" could not be tapped');break;}m=await look();went.push(m.ply);if(!m.walk||m.walk.txt!==W(k+1))walkBad.push(key+': step '+(k+1)+' says '+(m.walk?'"'+m.walk.txt+'"':'nothing')+' (wanted "'+W(k+1)+'")');}
       if(!eq(went,L0))walkBad.push(key+': went '+went.join(', ')+' (wanted '+L0.join(', ')+')');nWalk+=went.length;

@@ -1,13 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 738183bf..7444dc83 100644
+index a6bd899..9c48860 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3300,6 +3300,6 @@ function reviewText0(a,ctx){
-     let rd=rtRead(ctx.pos,_mv0,num,V);
+@@ -3693,4 +3693,4 @@ function reviewText0(a,ctx){
      if(rd.length&&/^stops /.test(rd[0])&&ctx.pos.board[_mv0.tr][_mv0.tc]){const th=_mateInOne({...ctx.pos,turn:Ot,ep:null});if(th&&th.fr===_mv0.tr&&th.fc===_mv0.tc)rd=[];}   // RV49: the capture took the very piece that threatened the mate, which is what the sentence says already
--    if(rd.length&&_XW)did=did.slice(0,1).concat(rd).slice(0,2);   /* RV49: what the exchange came to is said first, what the capture stops or threatens after it */
--    else if(rd.length&&!_mv0.promo)did=rd.concat(did.filter(x=>!/ out of danger$/.test(x))).slice(0,2);
-+    if(false&&rd.length&&_XW)did=did.slice(0,1).concat(rd).slice(0,2);   /* RV49: what the exchange came to is said first, what the capture stops or threatens after it */
-+    else if(false&&rd.length&&!_mv0.promo)did=rd.concat(did.filter(x=>!/ out of danger$/.test(x))).slice(0,2);
+-    if(rd.length&&_XW)did=uniq(did.slice(0,1).concat(rd)).slice(0,2);   /* RV49: what the exchange came to is said first, what the capture stops or threatens after it */
+-    else if(rd.length&&!_mv0.promo)did=uniq(rd.concat(did.filter(x=>!/ out of danger$/.test(x)))).slice(0,2);
++    if(false&&rd.length&&_XW)did=uniq(did.slice(0,1).concat(rd)).slice(0,2);   /* RV49: what the exchange came to is said first, what the capture stops or threatens after it */
++    else if(false&&rd.length&&!_mv0.promo)did=uniq(rd.concat(did.filter(x=>!/ out of danger$/.test(x)))).slice(0,2);
      /* RV50: a promotion leads its sentence; what may follow it is a mate it threatens or stops, or a piece the new piece attacks or pins - nothing quieter
-        (18...dxc1=Q went on '... and backs up Black's pawn on c5') */

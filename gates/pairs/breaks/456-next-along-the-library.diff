@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index dadbec9c..a0f14123 100644
+index a6bd899..15a4833 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4990,5 +4990,5 @@ function libGroups(grp,keep){
- const _libOrd={};   /* group -> its order; LIB is filled once (libFill), so its length says whether the answer still holds */
+@@ -5832,3 +5832,3 @@ const _libOrd={};   /* group -> its order; LIB is filled once (libFill), so its
  function libOrder(grp){const c=_libOrd[grp];if(c&&c.n===LIB.length)return c.o;const o=[];libGroups(grp).forEach(g=>g.subs.forEach(s=>o.push(...s.idxs)));_libOrd[grp]={n:LIB.length,o};return o;}
 -function libStep(i,d){if(!LIB[i])return -1;const o=libOrder(groupOf(LIB[i].cat)),p=o.indexOf(i);return p<0||p+d<0||p+d>=o.length?-1:o[p+d];}
 +function libStep(i,d){if(!LIB[i])return -1;const o=LIB.map((x,k)=>k).filter(k=>groupOf(LIB[k].cat)===groupOf(LIB[i].cat)),p=o.indexOf(i);return p<0||p+d<0||p+d>=o.length?-1:o[p+d];}
- /* #549 item (65), jobs/the-openings-list-carries-petrov-and-petroff-as-two-adjacent-lessons-2026-10-04, on the orchestrator's ruling of
-    4 Nov 2026: "Petroff (Russian) Defense" is the one lesson; "Petrov (Russian) Defense" is gone. Nothing a player banked under the old name
+ /* batch 18 LS18 (jobs/lessons-keep-your-place-2026-12-23; the app audit's A5-07): WHERE EACH LESSON WAS LEFT, by the lesson's name, on this phone (ct_lessonplace).

@@ -1,0 +1,57 @@
+{
+ "job": "the-browsers-back-goes-back-one-screen-2026-12-23",
+ "about": "Batch 18 B1, HM16. Gate 471 blocks A (the record's walk: sheet, lesson, Openings, Discover, Home, then out), B (from an iPhone's Home Screen nothing changes) and F (a game against the computer, its analysis, a game of two players, an analysis board and an online game: nothing is lost). NOT COVERED HERE: every sheet, the tabs, a reload in the middle and a running review and the order of the screens in Node (gate 471 blocks C, D, E, G and N, which the suite runs), and the Back button of a real browser, which jumps over a step added without a tap: TC-HM16-p reads only that none is added, and one try on a real Android phone or a desktop Chrome is owed.",
+ "gate": "gates/regress/471-the-browsers-back-goes-back-one-screen.js",
+ "env": {
+  "CT_G471_ONLY": "A,B,F"
+ },
+ "checks": [
+  "TC-HM16-[abcdk-q] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^375x761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^320x568 "
+  },
+  {
+   "name": "sideways",
+   "match": "^812x375 "
+  },
+  {
+   "name": "laptop",
+   "match": "^1280x800 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "back-itself-adds-a-step",
+   "patch": "breaks/471-back-itself-adds-a-step.diff",
+   "why": "a press of Back that only asks is answered with a new step, which the Back button of a real browser jumps over, and every step of the app with it",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "steps-from-the-home-screen-too",
+   "patch": "breaks/471-steps-from-the-home-screen-too.diff",
+   "why": "the app on an iPhone's Home Screen gets steps, so a swipe from the left edge, beside the board, goes back",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "back-leaves-without-asking",
+   "patch": "breaks/471-back-leaves-without-asking.diff",
+   "why": "Back leaves an online game with its clock running, or the moves tried on an analysis board, at the first press",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

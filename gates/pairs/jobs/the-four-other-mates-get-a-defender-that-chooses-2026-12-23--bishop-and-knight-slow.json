@@ -1,0 +1,41 @@
+{
+ "job": "the-four-other-mates-get-a-defender-that-chooses-2026-12-23",
+ "about": "Batch 18 (#557, LS17), the exact table where the phone is slow or short of memory (gate 461, block e; the table code is one for all four lessons). Graded: with the page's processor slowed four times no task of 50 ms or more holds the screen while the table is worked out, and in a browser that refuses the table its memory the lesson opens on its one fixed line and plays it.",
+ "gate": "gates/regress/461-bishop-and-knight-mate-on-an-exact-table.js",
+ "env": {
+  "CT_B461": "e"
+ },
+ "checks": [
+  "^TC-LS-461"
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "a processor four times slower",
+   "match": "^TC-LS-461k "
+  },
+  {
+   "name": "no memory for the table",
+   "match": "^TC-LS-461l "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-table-is-worked-out-in-one-go",
+   "patch": "breaks/461-the-table-is-worked-out-in-one-go.diff",
+   "why": "the slices are gone: the whole table is worked out in one task, and the screen stands still for as long as that takes",
+   "mustFailIn": [
+    "a processor four times slower"
+   ]
+  },
+  {
+   "name": "without-a-table-the-lesson-waits-for-ever",
+   "patch": "breaks/461-without-a-table-the-lesson-waits-for-ever.diff",
+   "why": "the lesson does not go back to its fixed line when the table cannot be made: the note goes on saying that the king is getting ready and no move is taken",
+   "mustFailIn": [
+    "no memory for the table"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}

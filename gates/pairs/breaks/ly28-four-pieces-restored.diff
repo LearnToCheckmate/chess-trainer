@@ -1,10 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 6a822699..c17c3752 100644
+index a6bd899..127fe68 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15670,6 +15670,19 @@ function AppMain(){
-         </div>):(        <div data-ct="play-context" aria-live="polite" style={{display:'flex',alignItems:'center',justifyContent:'center',gap:8,marginBottom:landGraph?0:7 /* #550 a36 */,height:18,flexShrink:0,...(railed?{position:'sticky',top:0,zIndex:4,background:baseBg}:null),...(null /* batch 18 PL9, his Desk 233 B: shown at a sideways game over too (was landPlay&&_done?{display:'none'}), where it holds the strength line */) /* #547 item (126), jobs/the-landscape-result-line-lives-in-a-scroller-that-can-take-it-off-screen-2026-09-29: in the landscape rail this row is the only statement of the result, and the rail scrolls (410 vs 224), so scrolling to the Analyze hint took the result off screen or cut it in half. It is pinned to the top of the rail instead. */}}>
-           <span data-ct="play-opening" style={{fontSize:'clamp(13px,2.4vw,13px)',color:status==='check'?'#ff6b6b':(_op&&_txt===_op?'rgba(255,255,255,.62)':'rgba(255,255,255,.8)'),fontWeight:600,opacity:_txt?1:0,transition:'opacity .12s',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'96vw'}}>{_txt||'\u00a0'}</span>
+@@ -18069,2 +18069,15 @@ function AppMain(){
          </div>));})()}
 +      {true&&mode==='play'&&(()=>{const md=materialDiff(game.board);const start={p:8,n:2,b:2,r:2,q:1};const cnt={w:{},b:{}};for(const rr of game.board)for(const pp of rr)if(pp&&pp.t!=='k')cnt[pp.c][pp.t]=(cnt[pp.c][pp.t]||0)+1;const capOf=(victim)=>['q','r','b','n','p'].flatMap(t=>{const k=(start[t]||0)-(cnt[victim][t]||0);return k>0?Array.from({length:k},(_,i)=>t+'_'+i):[];});const wCap=capOf('b'),bCap=capOf('w');const gl=(arr,color)=>arr.map((tok,i)=>(<span key={i} style={{marginRight:-2}}><Piece t={tok[0]} color={color} sz={15}/></span>));return(
 +        <div style={{marginBottom:8,display:'flex',justifyContent:'center',alignItems:'center',gap:12,flexWrap:'wrap',minHeight:21}}>
@@ -20,11 +18,7 @@ index 6a822699..c17c3752 100644
 +          </div>);})}
 +      </div>)}
        {/* #435: the wide-only adaptive-strength chip that stood here is GONE. It existed because the status row
-           above was suppressed at game over in landscape, so it was the only carrier left - but it carried the
-           WRONG message: measured on #434 at 730x375 it sat at x=373.3 y=47.5 w=207.4 h=23 permanently (the y was published as 42.5 by #434 and by
-@@ -15867,6 +15880,24 @@ function AppMain(){
-                   </div>))}
-               </div>);})()}
+@@ -18254,2 +18267,20 @@ function AppMain(){
              </>}
 +            {(()=>{const moments=review.analysis.map((o,i)=>({o,i})).filter(({o,i})=>{const mc=revMover(review,i);if(S.userColor&&mc!==S.userColor)return false;const _S=o.sel||classifyByLoss(o.loss||0);/* #440: selected on the old ladder for the same reason as the drill pool - this list was ALREADY sorted
 +   by o.loss and only its filter was label-keyed, which is the tell that loss is its natural key.
@@ -45,13 +39,7 @@ index 6a822699..c17c3752 100644
 +                  </button>);})}
 +              </div>);})()}
              {(!_sideways||sumSkOpen)&&(()=>{const _H=(review&&review.headers)||{};/* RV43 (#557): sideways the accuracy note rides with the opened Skills panel, so the closed summary fits one screen */ /* #549 item (94), folded jobs/review-note-is-a-boolean-describing-a-count-2026-09-29: the note was chosen
-               from ONE boolean (any side rated) while the panel paints 0, 1 or 2 ratings, so one rating sat under "The ratings
-               are". It is now chosen from the COUNT of sides hdrElo rates - the same predicate each column's rating line asks.
-@@ -18276,6 +18307,7 @@ function AppMain(){
-             </div>
-           </>)}
+@@ -20664,2 +20695,3 @@ function AppMain(){
            {null}
 +          {true&&learnPlansBox}
            {null}
-         </>)}
-       </div>)}

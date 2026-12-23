@@ -149,6 +149,7 @@ w1280h600:{w:1280,h:600,safe:'',label:'1280x600',why:'a desktop window 1280x600 
 w1280h620:{w:1280,h:620,safe:'',label:'1280x620',why:'a desktop window 1280x620 that gate 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w1280h720:{w:1280,h:720,safe:'',label:'1280x720',why:'a desktop window 1280x720 that gate 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w1280h800:{w:1280,h:800,safe:'',label:'1280x800',why:'a desktop window 1280x800 that gates 158, 174, 222, 227 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+w1360h900:{w:1360,h:900,safe:'',label:'1360x900',why:'batch 18 LY33 (gate 493): the computer window the app audit measured the Tactics pieces in (A6-10), one of the three sizes its job is closed on.'},
 w1366h648:{w:1366,h:648,safe:'',label:'1366x648',why:'a desktop window 1366x648 that gates 141, 142, 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w1366h700:{w:1366,h:700,safe:'',label:'1366x700',why:'a desktop window 1366x700 that gate 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w1366h1024:{w:1366,h:1024,safe:'',label:'1366x1024',why:'a desktop window 1366x1024 that gate 270 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},

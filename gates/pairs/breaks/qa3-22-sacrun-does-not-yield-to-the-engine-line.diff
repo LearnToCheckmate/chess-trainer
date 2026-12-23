@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 8c85f7c1..c64c856f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13717,5 +13717,5 @@ function AppMain(){
+        BOUNDED, so a permanently busy worker cannot spin: 20 yields at 300ms is 6 seconds, after which the
+        attempt is abandoned and its marker dropped so a later visit tries again. */
+-    if(sfAnaBusyRef.current){
++    if(false){
+       w.yields=(w.yields||0)+1;
+       if(w.yields>20){

@@ -84,8 +84,9 @@ function wrong(rv,i,l,uc,kinds){const bad=[],pos=rv.positions[i],m=rv.plies[i].m
   if(m.promo){k('promotes');const w=/^[^.]*\. It (?:takes the (pawn|knight|bishop|rook|queen) and )?makes a new (knight|bishop|rook|queen)\b/.exec(l);
     if(!w||NM[w[2]]!==m.promo||(x?w[1]===undefined||NM[w[1]]!==x:w[1]!==undefined))bad.push('the promotion is not said first, with what it took ('+x+', '+m.promo+')');if(/passed pawn/.test(l))bad.push('a pawn that promoted is called passed');}
   if((q=/puts a rook on the open ([a-h]) file/.exec(l))){k('open file');const c='abcdefgh'.indexOf(q[1]);if(mover!=='r'||m.tc!==c||m.fc===c||rv.positions[i+1].board.some(r=>r[c]&&r[c].t==='p'))bad.push('no rook came to an open '+q[1]+' file');}
-  if(/(makes|pushes) a passed pawn/.test(l)){const was=free(pos.board,m.fr,m.fc,me),is=free(rv.positions[i+1].board,m.tr,m.tc,me);k(/makes a passed/.test(l)?'makes passed':'pushes passed');if(mover!=='p'||!is||(/makes a passed/.test(l)?was:!was))bad.push('passed before it: '+was+', after it: '+is);}
-  if(!m.promo&&!/^[^.]*\. It (?:(?:stops|threatens) \S+ mate, and )?(?:takes|wins|trades|gives up|starts a trade)\b/.test(l))bad.push('a capture, and the sentence does not say it first');
+  if(/makes a passed pawn|the passed pawn is /i.test(l)){const was=free(pos.board,m.fr,m.fc,me),is=free(rv.positions[i+1].board,m.tr,m.tc,me),mk=/makes a passed/.test(l);k(mk?'makes passed':'pushes passed');if(mover!=='p'||!is||(mk?was:!was))bad.push('passed before it: '+was+', after it: '+is);
+    const st=/the passed pawn is (\w+) steps? from a queen/i.exec(l),left=me==='w'?m.tr:7-m.tr;if(st&&['','one','two','three','four','five'].indexOf(st[1])!==left)bad.push('says '+st[1]+' steps from a queen, counted '+left);}   // RV58: a pawn passed already says how far it has to go
+  if(!m.promo&&!/^[^.]*\. It (?:is double check, and |(?:stops|threatens) \S+ mate, and )?(?:takes|wins|trades|gives up|starts a trade)\b/.test(l))bad.push('a capture, and the sentence does not say it first');
   return bad;}
 // ── the named positions: the exact sentence, and this gate's own count of the board beside it ───────────────────────────────────────────────────────────────────────────
 L.run(async()=>{
@@ -98,9 +99,9 @@ L.run(async()=>{
     L.say(i>=0&&l===want,id+' '+g+' '+nm0+' ('+lab+') '+what+': "'+l+'"'+(i>=0?' (material after it, counted here from the mover: '+pts(rv.positions[i+1].board,rv.positions[i].turn)+')':'')+(l===want?'':' - expected "'+want+'"'),l);};
   // RV50: the four promotions the audit read, every one 'It makes a passed pawn' before this build
   at('TC-RV50a','takes the rook and makes a new queen','g4-club-b','18...dxc1=Q','Black’s best move. It takes the rook and makes a new queen. Black is winning.');
-  at('TC-RV50a','makes a new queen','g3-club-a','36.e8=Q+','White’s good move. It makes a new queen. White is winning.');
-  at('TC-RV50a','makes a new queen','g5-long-endgame','69...f1=Q','Black’s good move. It makes a new queen. Black is winning.');
-  at('TC-RV50a','makes a new queen','g5-long-endgame','77...h1=Q','Black’s best move. It makes a new queen. Black is winning.');
+  at('TC-RV50a','makes a new queen','g3-club-a','36.e8=Q+','White’s excellent move. It makes a new queen, and mate comes within four moves whatever Black plays.');   // RV58: the grade's own opening word, and the mate the engine shows
+  at('TC-RV50a','makes a new queen','g5-long-endgame','69...f1=Q','Black’s excellent move. It makes a new queen. Black is winning.');
+  at('TC-RV50a','makes a new queen','g5-long-endgame','77...h1=Q','Black’s best move. It makes a new queen, and mate comes within two moves whatever White plays.');
   at('TC-RV50a','the same in the player\'s voice','g4-club-b','18...dxc1=Q','The best move. It takes the rook and makes a new queen. You are winning.','b');
   one('TC-RV50b','(must still) a pawn the push takes past White’s last pawn is a passed pawn: 22...d4 of one of his games','4r1k1/pp3ppp/1bp5/3p4/2P5/BP3P2/P3r1PP/R4R1K b - - 0 22','d4',0,'Black’s best move. It makes a passed pawn, and puts a pawn in the center.',null);
   one('TC-RV50c','a promotion that threatens a mate says the new piece first','5nk1/P4ppp/8/8/8/B7/5PPP/6K1 w - - 0 40','a8=Q',0,'White’s best move. It makes a new queen, and threatens 41.Qxf8 mate.',null);
@@ -134,7 +135,7 @@ L.run(async()=>{
   // what may follow the exchange is true too: a rook is put on an open file only when it comes from another one, and a pawn that was passed already is pushed, not made passed
   one('TC-RV49h','a rook that moves up the file it was on','r4r2/p1nb4/3k1p1p/1p1p1p2/2pP4/2P3N1/PP2RPPP/4R1K1 w - - 0 26','Re7',0,'White’s best move.',null);
   one('TC-RV49h','(must still) a rook that comes to the open file','3r2k1/pp3ppp/8/8/8/8/PP3PPP/4R1K1 w - - 0 24','Rd1',0,'White’s best move. It attacks Black’s rook on d8, and puts a rook on the open d file.',null);
-  one('TC-RV49h','62...h5 of the audit\'s long game: the pawn was passed before it moved','8/8/7p/4kp2/4b3/8/8/3K4 b - - 0 62','h5',0,'Black’s best move. It pushes a passed pawn.',null);
+  one('TC-RV49h','62...h5 of the audit\'s long game: the pawn was passed before it moved','8/8/7p/4kp2/4b3/8/8/3K4 b - - 0 62','h5',0,'Black’s best move. The passed pawn is four steps from a queen.',null);
   one('TC-RV49h','4...cxd4 of one of his games: the pawn is taken there next, so it stands in no center','rnbqkbnr/pp3ppp/4p3/2pp4/3P4/2P1PN2/PP3PPP/RNBQKB1R b KQkq - 0 4','cxd4 exd4',0,'Black’s best move. It trades pawns.',null);
   one('TC-RV49h','(must still) 5.exd4, the take-back that stays','rnbqkbnr/pp3ppp/4p3/2pp4/3P4/2P1PN2/PP3PPP/RNBQKB1R b KQkq - 0 4','cxd4 exd4 Nc6',1,'White’s best move. It takes the pawn back and puts a pawn in the center, so material is even.',null);
   one('TC-RV49h','(must still) a pawn that takes the last pawn in its way','8/5k2/8/3p4/4P3/8/5K2/8 w - - 0 50','exd5',0,'White’s best move. It wins Black’s pawn, and makes a passed pawn.',null);

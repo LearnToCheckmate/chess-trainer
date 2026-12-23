@@ -56,7 +56,7 @@ L.run(async()=>{
    const ch=(r)=>r?r.changes.map(c=>c.no+c.side+' '+c.san+' '+c.from+'->'+c.to):null;
    /* RE-PINNED BR10 (batch 18, Kunal's Desk 250 answer, option 1: rule E with the cap waived at +5): 16. Rule 3's digit moves 5 -> 6 because the line reads the Quick numbers on a deeper review and the centipawn cap is waived when the mover is still 5 pawns ahead. */
    /* RE-PINNED BR14 (batch 18, Kunal's Desk 262 answer, option 1: both board tests of a trade offered): 17. Rule 3's digit moves 6 -> 7 because a move that only offers a trade is not Brilliant. */
-   L.say(E.GRADE_VER===17,'TC-R194a H4 BR14 GRADE_VER moves to 17 with the two trade tests (16 graded rule E without them), so every saved review is graded again once ('+E.GRADE_VER+')');
+   L.say(E.GRADE_VER===18,'TC-R194a H4 RV52 GRADE_VER moves to 18 with the forced reply and the second look (17, BR14\'s two trade tests, graded each move on its neighbours\' scores), so every saved review is graded again once ('+E.GRADE_VER+')');
    L.say(!!r14&&r14.changes.length===1&&r14.changes[0].san==='R1xb6'&&r14.changes[0].from==='Brilliant'&&r14.delta.bril===-1,'TC-R194a H5 BR7 the regrade of a review stamped 14 lists 21.R1xb6 Brilliant -> not Brilliant (its old side graded at 8.2096, its new side at 3.6754)',ch(r14));
    L.say(!!rNow&&rNow.changes.length===0,'TC-R194a H6 BR7 and a review already stamped with this GRADE_VER lists nothing',ch(rNow));}
   /* BR10 (batch 18, jobs/a-deeper-review-drops-a-chesscom-brilliant-2026-12-19): THE REGRADE OF A REVIEW STAMPED 15, FROM ITS OWN CACHED NUMBERS, NO ENGINE.

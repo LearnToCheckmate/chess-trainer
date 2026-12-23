@@ -1,11 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index c8efd2c4..16fa3a20 100644
+index 38d17b44..d1a25af0 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11836,5 +11836,5 @@ function AppMain(){
+@@ -13116,7 +13116,7 @@ function AppMain(){
+       if(!rm){freeSet({busy:false,over:true});repaint();return;}
        const rsan=toSAN(ng,rm,applyMove(ng.board,rm));const ng2=makeMove(ng,rm);const hist2=hist.concat([ng2]);
        const off2=off||cleanSAN(rsan)!==cleanSAN(line[iBook+1]||'');
 -      const hint=(fromEngine&&pv.length>1)?pv[1]:null;
 +      const hint=null;
        setGame(ng2);setLastMv(rm);setOpenStep(Math.min(line.length-1,hist2.length-1));
        if(n>=FREE_MAXMOVES){learnRepRef.current.miss=true;freeSet({hist:hist2,K:v.M,hint:null,off:off2,busy:false,over:true,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2717 '+FREE_MAXMOVES+' moves and no mate: by the 50-move rule that is a draw. Tap \u21bb Try again.');repaint();return;}
+       /* #550 HEX-T-15: a kept move on the book line gets the lesson's own note for it (the demo's reason), after the king's answer. Only while

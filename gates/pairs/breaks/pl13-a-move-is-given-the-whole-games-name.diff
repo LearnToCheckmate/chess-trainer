@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 134aac4e..f0932d60 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5221,5 +5221,5 @@ function nameOpening(playedSans,labs,openings){
+ }
+ // What a review calls the game after its first n moves; a name without the list by move is the whole game's.
+-function openingAt(nm,n){if(!nm||!nm.by)return nm||null;const s=nm.by[Math.min(n,nm.by.length-1)];return s?{name:s}:null;}
++function openingAt(nm,n){return nm||null;}
+ // The lesson a game's moves alone lead into, for the Train page's counts over every stored game (playing each one out would take seconds): the lesson
+ // whose name starts latest among those whose line the game followed to that move.

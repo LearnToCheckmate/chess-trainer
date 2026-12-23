@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index a6bd899..6561c97 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9872,7 +9872,7 @@ function AppMain(){
-          sheet's threat. One search per slip, on a fresh table, at the review's own depth; a search that does not finish leaves that slip
-          with no threat (and so no threat sentence), never a partial one. */
+@@ -12121,3 +12121,3 @@ function AppMain(){
        try{const _sl3=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
--        for(let i=0;i<N;i++){if(thU[i]||!pvU[i]||!pvU[i+1])continue;let g=null;try{g=_gr(i);}catch(e){}
+-        for(let i=0;i<N;i++){if(thU[i]||!_preL(i)||!_postL(i))continue;let g=null;try{g=_gr(i);}catch(e){}
 +        for(let i=0;i<N;i++){if(true)continue;let g=null;try{g=_gr(i);}catch(e){}
            const _L=g&&g.cls&&g.cls.label;if(!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test(_L||''))continue;
-           const post=res.positions[i+1];const rp=(bU[i+1]&&uciToMove(post,bU[i+1]))||(res.plies[i+1]&&res.plies[i+1].move)||null;if(!rp)continue;
-           const g3=makeMove(post,rp);const Ot=post.turn,M=Ot==='w'?'b':'w';if(isInCheck(g3.board,M))continue;const nf=toFEN({...g3,turn:Ot,ep:null});

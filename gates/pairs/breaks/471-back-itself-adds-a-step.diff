@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15862,5 +15862,5 @@
+   const navSync=()=>{const v=navRef.current;if(!NAV_ON||v.own!==null||v.todo>0||v.miss>2)return;     // the browser's step and the app's screen brought together again
+     const w=v.trail.length+v.sheets.filter(r=>!r[3]).length;if(w===v.at)return;
+-    if(w>v.at&&v.tapAt>v.movedAt&&performance.now()-v.tapAt<8000){try{while(v.at<w){history.pushState({ct:v.at+1},'');v.top=++v.at;}}catch(e){}return;}
++    if(w>v.at/* BREAK: a step is added without a tap, in answer to a press of Back too */){try{while(v.at<w){history.pushState({ct:v.at+1},'');v.top=++v.at;}}catch(e){}return;}
+     if(v.t||Math.min(w,v.top)===v.at)return;                                                         // nothing newer to go to: the step is owed until his next tap
+     v.t=setTimeout(()=>{v.t=0;if(v.own!==null||v.todo>0)return;const to=Math.min(v.trail.length+v.sheets.filter(r=>!r[3]).length,v.top);if(to===v.at)return;

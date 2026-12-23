@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index b2010fa..151c298 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15012,5 +15012,5 @@ function AppMain(){
+      left while its king was to answer, or while a refused move was shown, comes back at his last turn, as a lesson opened again does (lessonPlaceAt). */
+   const backToLesson=(L)=>{const op=LIB[L.idx];let g=L.game,lm=L.lastMv;
+-    if(op&&L.phase==='practice'&&freeSt.on&&!freeSt.over&&openStep<learnLine.length&&g.turn!==op.side){let H=freeSt.hist;while(H.length>1&&H[H.length-1].turn!==op.side)H=H.slice(0,-1);
++    if(false){let H=freeSt.hist;while(H.length>1&&H[H.length-1].turn!==op.side)H=H.slice(0,-1);
+       g=H[H.length-1];const h=g.history||[];lm=h.length?h[h.length-1].move:null;freeTokRef.current++;freeSet({...freeSt,hist:H,moves:Math.floor(H.length/2),busy:false,hint:H.length<freeSt.hist.length?null:freeSt.hint});setOpenStep(Math.min(learnLine.length-1,H.length-1));setOpenMsg('');}
+     lessonKeepRef.current=L.keep;newHereRef.current=L.home;libPlaceRef.current=L.list;setLpv(L.keep.lpv);setLnBubOff(L.keep.bub);setFinGone(L.keep.fin);

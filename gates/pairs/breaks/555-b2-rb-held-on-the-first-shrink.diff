@@ -1,25 +1,19 @@
 diff --git a/chess.jsx b/chess.jsx
-index a9fe9528..efcd2594 100644
+index a6bd899..ad56f9d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3347,5 +3347,5 @@ const _tabLabelZ=(s)=>{const z0=parseFloat(s.style.zoom)||1;const zr=s.dataset.z
-   if(Math.abs(z-z0)>0.004)s.style.zoom=z===1?'':String(z);};
+@@ -4019,3 +4019,3 @@ const _tabLabelZ=(s)=>{const z0=parseFloat(s.style.zoom)||1;const zr=s.dataset.z
  const _tabLabelRO=(typeof ResizeObserver!=='undefined')?new ResizeObserver(es=>{for(const e of es){const t=e.target;if(!t.isConnected)continue;const s=t.dataset.ct==='tab-label'?t:t.querySelector('[data-ct="tab-label"]');if(s)_tabLabelZ(s);}}):null;
 -const _tabLabelFit=(el)=>{if(el&&_tabLabelRO){if(el.dataset.zr==null){const t=document.createElement('span');t.style.cssText='font-size:20px';t.style.zoom='0.5';document.body.appendChild(t);el.dataset.zr=(Math.abs(parseFloat(getComputedStyle(t).fontSize)-10)<0.5)?'1':'0';t.remove();}_tabLabelRO.observe(el);if(el.parentElement)_tabLabelRO.observe(el.parentElement);}};   /* zr: does this engine report a zoomed element's font-size with the zoom applied (measured once), so the label's own size is read back out */
 +const _tabLabelFit=(el)=>{if(false&&el&&_tabLabelRO){if(el.dataset.zr==null){const t=document.createElement('span');t.style.cssText='font-size:20px';t.style.zoom='0.5';document.body.appendChild(t);el.dataset.zr=(Math.abs(parseFloat(getComputedStyle(t).fontSize)-10)<0.5)?'1':'0';t.remove();}_tabLabelRO.observe(el);if(el.parentElement)_tabLabelRO.observe(el.parentElement);}};   /* zr: does this engine report a zoomed element's font-size with the zoom applied (measured once), so the label's own size is read back out */
- function FootBtn({onClick,label,hot,primary,go,clip,wide,flex,minW,text,children,ct,thin,h}){   /* h: a fixed height (batch 18 RV42: sideways Review's foot row, 44) */   /* thin: Review's small-phone row (revFit.thin), 32 tall */
-   return(<button onClick={onClick} title={label} aria-label={label} data-ct={ct||"foot-btn"} style={{...footBtnStyle({hot,primary,go,clip,wide,flex,minW,text}),...(thin?{minHeight:REV_THIN_BTN,height:REV_THIN_BTN}:null),...(h?{minHeight:h,height:h}:null)}}>{children}</button>);
-@@ -8859,5 +8859,5 @@ function AppMain(){
-          does not re-arm on the held reading. So a future phantom costs at most one step once, not a shake on every move. */
+ function FootBtn({onClick,label,hot,primary,go,clip,wide,flex,minW,text,children,ct,thin,h,dis}){   /* dis (batch 18 RV61): switched off - faded and dead, with RowBtn's own look, and said so to a screen reader */   /* h: a fixed height (batch 18 RV42: sideways Review's foot row, 44) */   /* thin: Review's small-phone row (revFit.thin), 32 tall */
+@@ -10624,3 +10624,3 @@ function AppMain(){
        const _t0=boardTrimRef.current;{const _L=fitLeftRef.current;if(_L&&_L.to===_t0&&_L.o===null&&over<=0)_L.o=over;}
 -      const _held=(nt)=>{const _L=fitLeftRef.current;return !!_L&&_L.to===_t0&&_L.o!==null&&(_L.n||0)>=2&&nt<=_L.from&&Math.abs(over-_L.o)<2;};   /* #555 B2: held from the second shrink of the pair (fitFlipRef) */
 +      const _held=(nt)=>{const _L=fitLeftRef.current;return !!_L&&_L.to===_t0&&_L.o!==null&&nt<=_L.from&&Math.abs(over-_L.o)<2;};   /* #555 B2: held from the second shrink of the pair (fitFlipRef) */
        /* #549 run fix (fixr5a, antagonist A round 5, A1-R5): PLAY'S GROWTH STOPS AT THE WIDTH CAP. 1029033 made _fitOver count the
-          slack the player bars and moves panel swallow, so on a phone where the board is already WIDTH-bound (375x761, 375x730,
-@@ -8928,5 +8928,5 @@ function AppMain(){
-     const id=setInterval(()=>{if(!fitIdleRef.current)return;const t=boardTrimRef.current,o=_fitOver();
+@@ -10693,3 +10693,3 @@ function AppMain(){
        const need=(t>0&&o<-24)||o>0||(inReview&&revCompact&&t>0&&o<=0&&(t-Math.max(0,Math.min(t,sqTrimFloorRef.current)))<=-o);   /* batch 13: the Review snap to trim 0 above */if(!need){last=null;return;}
 -      {const _L=fitLeftRef.current;if(!(o>0)&&_L&&_L.to===t&&_L.o!==null&&(_L.n||0)>=2&&Math.abs(o-_L.o)<2)return;}   /* #550 US-R151: the loop is holding this trim on this reading on purpose (see _held); waking it would change nothing */
 +      {const _L=fitLeftRef.current;if(!(o>0)&&_L&&_L.to===t&&_L.o!==null&&Math.abs(o-_L.o)<2)return;}   /* #550 US-R151: the loop is holding this trim on this reading on purpose (see _held); waking it would change nothing */
        if(last&&last.t===t&&Math.abs(last.o-o)<2)return;last={t,o};setFitBump(b=>b+1);},600);
-     return()=>clearInterval(id);},[wide,inReview,revCompact,mode,playSetup,pzView,_fitOver]);

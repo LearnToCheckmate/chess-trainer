@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 3777469e..8c57281b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4994,5 +4994,5 @@ function acInkFor(hex){const l=relLum(hex);const dark=(l+0.05)/(relLum(AC_INK_DA
+    light-bar and a dark-bar ink, every one of them 4.5 to 1 or better on both pills it can sit on (worst of the bar gradient's two ends):
+    run 5.94 / 5.81, amber 5.28 / 5.24, red 5.31 / 4.82. Still green, amber and red, so the meaning #548 item (127) gave them stays. */
+-const CLK_INK={runL:'#14501a',runD:'#86d99a',amberL:'#6e4300',amberD:'#f2b233',redL:'#951c14',redD:'#ff9a90'};
++const CLK_INK={runL:'#14501a',runD:'#86d99a',amberL:'#e8a317',amberD:'#f2b233',redL:'#951c14',redD:'#ff9a90'};
+ const THEMES=[
+   { name:"Forest",   light:"#eeeed2", dark:"#769656", bg:"#1a1a2e", glow:"rgba(120,160,80,.13)", accent:"#9ab860", accent2:"#aad07a", rgb:"154,184,96", group:"classic" },

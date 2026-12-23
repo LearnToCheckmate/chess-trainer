@@ -1,10 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index a6bd899..24e727b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6700,5 +6700,5 @@
-   const prevS=()=>setSi(i=>stepIn(i,STRAT.length,-1)),nextS=()=>setSi(i=>stepIn(i,STRAT.length,1));
-   const nextM=()=>{if(mEnd.z)return;setMi(i=>stepIn(i,TACTICS.length,1));setSel(null);setSolved(false);setShown(false);setWrong(false);setShowHint(false);setAnsHide(false);};
--  const prevM=()=>{if(mEnd.a)return;setMi(i=>stepIn(i,TACTICS.length,-1));setSel(null);setSolved(false);setShown(false);setWrong(false);setShowHint(false);setAnsHide(false);};   /* #555 B2 job 3 (b), his q4 (152 A): Tactics gains a Previous motif */
-+  const prevM=()=>{if(mEnd.a)return;setMi(i=>stepIn(i,TACTICS.length,1));setSel(null);setSolved(false);setShown(false);setWrong(false);setShowHint(false);setAnsHide(false);};   /* #555 B2 job 3 (b), his q4 (152 A): Tactics gains a Previous motif */
-   const goM=(k)=>{setMPick(false);setMi(k);setSel(null);setSolved(false);setShown(false);setWrong(false);setShowHint(false);setAnsHide(false);};
-   const mPickEl=mPick?(<div data-ct="tactics-pick" onClick={()=>setMPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} role="dialog" aria-label="Choose a motif" style={{width:'100%',maxWidth:440,maxHeight:'80vh',overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'12px 14px calc(16px + env(safe-area-inset-bottom,0px))',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+@@ -7697,3 +7697,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
+   const nextM=()=>{if(mEnd.z)return;setMi(i=>stepIn(i,TACTICS.length,1));setSel(null);setSolved(false);setShown(false);setWrong(false);setShowHint(false);setAnsHide(false);setLeg(0);setGoOpen(false);};
+-  const prevM=()=>{if(mEnd.a)return;setMi(i=>stepIn(i,TACTICS.length,-1));setSel(null);setSolved(false);setShown(false);setWrong(false);setShowHint(false);setAnsHide(false);setLeg(0);setGoOpen(false);};   /* #555 B2 job 3 (b), his q4 (152 A): Tactics gains a Previous motif */
++  const prevM=()=>{if(mEnd.a)return;setMi(i=>stepIn(i,TACTICS.length,1));setSel(null);setSolved(false);setShown(false);setWrong(false);setShowHint(false);setAnsHide(false);setLeg(0);setGoOpen(false);};   /* #555 B2 job 3 (b), his q4 (152 A): Tactics gains a Previous motif */
+   const goM=(k)=>{setMPick(false);setMi(k);setSel(null);setSolved(false);setShown(false);setWrong(false);setShowHint(false);setAnsHide(false);setLeg(0);setGoOpen(false);};
