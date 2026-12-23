@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 5b78be8..f6e6ee6 100644
+index 24d6e6f..4615a74 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13430,5 +13430,5 @@ function AppMain(){
-         if(s<line.length){setTimeout(()=>{if(gameRef.current===ng)bookReply(ng,line,s);/* LS19: only on the board it answers, not on one he has opened since */},420);setOpenStep(s);}
+@@ -13584,3 +13584,3 @@ function AppMain(){
          else{setOpenStep(s);
 -          const _fl=finishLine(ng,4),_mates=_fl.length>0&&getStatus(_fl[_fl.length-1].g)==='checkmate',_rep=finishRep();   /* once: it clears the run's marks and banks the day, so a second call read a run with a wrong try as clean and banked it, and a clean one as banked already */
 +          const _fl=finishLine(ng,4),_mates=_fl.length>0&&getStatus(_fl[_fl.length-1].g)==='checkmate',_rep=_mates?(finishRep(),finishRep()):finishRep();   /* once: it clears the run's marks and banks the day, so a second call read a run with a wrong try as clean and banked it, and a clean one as banked already */
            setOpenMsg('🎉 Complete! That\'s the '+learnLabel+'.'+(_mates?' Watch how it finishes.':'')+_rep);if(_mates)playFinish(_fl,ng);}
-         repaint();

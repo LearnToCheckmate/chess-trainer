@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a7085ed..6e21aca 100644
+index 24d6e6f..77475a5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6879,3 +6879,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest}){
+@@ -7818,3 +7818,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
         whatever it holds; a second tap, with the hint alone in it, puts it away. A wrong move with the hint open keeps the hint, under the line that says why. */
 -    const tapHint=()=>{setShowHint(!(showHint&&!wrong));setWrong(false);setGoOpen(false);setAnsHide(false);};
 +    const tapHint=()=>{setShowHint(true);setWrong(false);setGoOpen(false);setAnsHide(false);};
-     const _mvB=(side)=>{if(tab!=='motifs')return null;
+     /* batch 18 TS9 (his pick A on question 273; the picture there): the lesson, whole, in the bubble over its card. It is about no move, so its tail only ties it to the board:

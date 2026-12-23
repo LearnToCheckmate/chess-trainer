@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index d4069084..2af2be3b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20179,3 +20179,3 @@ function AppMain(){
+             puzzle and its rating'). It keeps its height, so the board does not move; the bubble stands over it. */}
+-        {!_pzS&&(<div data-ct="pz-verdict-box" aria-hidden="true" style={{width:'100%',height:(vp.h<820?30:74),marginTop:8}}/>)}
++        {!_pzS&&(<div data-ct="pz-verdict-box" aria-hidden="true" style={{width:'100%',height:(vp.h<820?30:74),marginTop:8,overflow:'hidden'}}>{puzMsg}</div>)}
+         </div>

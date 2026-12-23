@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index b35f7761..02908ca5 100644
+index 24d6e6f..da573a8 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7382,7 +7382,7 @@ function AppMain(){
-     try{localStorage.setItem('ct_acctask_swept','1');}catch(e){}
-     if(held.length)setAcctAskQ(q=>[...q,...held.filter(id=>q.indexOf(id)<0)]);
+@@ -9090,3 +9090,3 @@ function AppMain(){
    },[]);
 -  const acctNotMine=(id)=>!!id&&(((acctMineRef.current||{})[id]===false)||(acctAskQRef.current||[]).indexOf(id)>=0);
 +  const acctNotMine=(id)=>!!id&&(((acctMineRef.current||{})[id]===false));
-   /* #554 B2, AUD-R11 (Kunal's q26 pick B, 11:09 and 11:13pm ET 1 Dec 2026): an account is removed only from the Accounts sheet, behind
-      the Review list's gear, and only after it asks. The chips lost their 20pt x, which sat 6pt from the mine toggle, so one slip
-      deleted an account and its games. acctSheet opens the sheet; acctRmAsk is the account whose removal is being asked. */
+   const acctAsked=(id)=>!!id&&(acctAskQRef.current||[]).indexOf(id)>=0;   // RV65: his answer about it still to come
