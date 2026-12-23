@@ -18,19 +18,18 @@
 //  TC-R557qa36e A: after the card the game still opens from his stored review at once.
 // CT_G469_ONLY=A,B narrows a run.
 // SELECTOR-OPENED: ana-progress reading=presence B7 batch 18: the waiting line's own hook, older than this gate (gate 230 reads it); the control is the tree before, where it never shows on a full store
-const L=require('../lib');const fs=require('fs');const path=require('path');
+const L=require('../lib');const R=require('../drive/review');const fs=require('fs');const path=require('path');
 const ONLY=(process.env.CT_G469_ONLY||'').split(',').filter(Boolean);
 const CARD='RVX',WAIT='RVX-1',GAMEMOVES='1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0';
 // a real review of that game as the app wrote it (gate 362's fixture)
 const OP=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','opera-review-cache.json'),'utf8'));
 const openGallery=async(b)=>{await b.home();const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:8000});await gb.click();await b.settle(400);};
-// the game opened by hand: Review, the PGN box, Analyze. Says whether a waiting line was seen and how the review was made
-const byHand=async(b)=>{await b.home();await b.tile('Review');
+// the game opened by hand: the list of games, the PGN box, Analyze. Says whether a waiting line was seen and how the review was made
+const byHand=async(b)=>{await R.toList(b);await R.openAdd(b);
   await b.page.evaluate(()=>{window.__g469w=0;window.__ctReview=null;clearInterval(window.__g469i);window.__g469i=setInterval(()=>{if(document.querySelector('[data-ct="ana-progress"]'))window.__g469w++;},30);});
-  const box=b.page.locator('[data-ct="paste-box"]');if(!(await box.isVisible().catch(()=>false)))await b.tapCt('add-games-toggle');await box.waitFor({state:'visible',timeout:8000});
-  await box.fill('[White "Morphy"] [Black "Duke Karl / Count Isouard"] '+GAMEMOVES);await b.settle(200);await b.tapText(/^Analyze( Game)?$/i);
+  await b.page.locator('[data-ct="paste-box"]').fill('[White "Morphy"] [Black "Duke Karl / Count Isouard"] '+GAMEMOVES);await b.settle(200);await b.tapCt('paste-analyze');
   await b.page.waitForFunction(()=>!!(window.__ctReview&&window.__ctReview.engine),null,{timeout:90000}).catch(()=>{});
-  const r=await b.page.evaluate(()=>{clearInterval(window.__g469i);const R=window.__ctReview;return {wait:window.__g469w,path:R&&R.engine?R.engine.path:null,cached:!!(R&&R.engine&&R.engine.cached),plies:R&&R.plies?R.plies.length:0};});return r;};
+  const r=await b.page.evaluate(()=>{clearInterval(window.__g469i);const V=window.__ctReview;return {wait:window.__g469w,path:V&&V.engine?V.engine.path:null,cached:!!(V&&V.engine&&V.engine.cached),plies:V&&V.plies?V.plies.length:0};});return r;};
 // everything stored, key by key; DIFF names what moved between two readings
 const SNAP=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k);}return o;};
 const DIFF=(was)=>{const now={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);now[k]=localStorage.getItem(k);}const out=[];
