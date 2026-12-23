@@ -2690,3 +2690,21 @@ breaks of gates/pairs/jobs/the-rank-up-card-offers-the-next-tier-2026-12-23.json
 | id | story | what it asserts |
 |---|---|---|
 | TC-PZ12 | US-R277, US-R17 | Gate 454. At 375x761 with his insets, 320x568 and 761x375: (a) the tenth Novice solve raises the card; (b) it has two buttons, Start Apprentice puzzles and under it the quieter Stay in Novice, both 44 tall, whole and on one line, and no Continue; (c) the first opens puzzle 1 of 112, Apprentice 0/10; (e) the second closes the card on the solved puzzle, 10 of 111, and Next is 11 of 111. At 375x761 also: (d) with three of Apprentice's puzzles solved the first opens its fourth; (f) in Free play the second reads Stay in free play and stays there; (g) on the top rank the card has one button, Continue. |
+
+## Registered at batch 18 from the gate's own source - Home's streak card opens a new player's first lesson (gates/regress/453-streak-card-opens-the-first-lesson.js)
+
+HM11 (batch 18, B13). Every launch is a store of its own; the lesson that opened is read from its own screen. Its controls are the four breaks of
+gates/pairs/jobs/the-streak-card-opens-the-first-lesson-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-HM11 | US-HM-11 | Gate 453, its lettered lines (its header says each one): while the New here card is up a tap on the streak card opens the same first lesson as that card, the one the welcome's answer picks (New to chess, know the basics, club player, Skip), and closing it comes back to Home; once the app has been used it goes to Discover with no lesson to go on with, and to that lesson with one; a tap made before the lessons have loaded still opens it. At 375x761 with his insets every one of these; at 320x568, 761x375 and 1280x800 New to chess and the used app. |
+
+## Registered at batch 18 from the gate's own source - a grade count steps through its moves (gates/regress/455-a-grade-count-steps-through-its-moves.js)
+
+RV56 (batch 18, B13). The counts are found by where they stand on the summary and the moves each owes are worked out from the review's own answer, so the two hold each
+other. Its controls are the breaks of gates/pairs/jobs/a-grade-count-steps-through-its-moves-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-RV56 | US-R276, US-R20 | Gate 455 on the Opera Game at 375x761 with his insets, 320x568, 812x375 with the real insets, 568x320 and 1280x800: (a) twenty counts, ten grades for two players, each the number of that player's moves of that grade; (b) a tap on a count opens the first of its moves and the screen says the grade and 1 of N beside it - every count that is not zero at 375x761, three at the other sizes; (c) the arrow goes through exactly those moves in order, k of N each time, and on the last it is off; (d) a step forward or back, the Next move button, the graph, another move and the star each end it, and it does not come back; (e) the board, the eval bar, the player bars, the graph, the moves row, why and the button row stand where they stand on the same move without it; (f) it is whole in the moves row, 12 points or more, its arrow 44 wide and under its own centre, over nothing; (g) the arrow is a hollow triangle and a bar; (h) sideways the Skills line shows whole names, says how many more there are, one more would not have fitted, and its tap opens the panel. |
