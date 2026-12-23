@@ -51,39 +51,7 @@ const S=require('../drive/scan');
 const GEOS=(process.env.CT_G450_GEOS||'kunal761,se,w761h375,w568h320,w1280h800,w1280h600').split(',').filter(Boolean);
 const ONLY=(process.env.CT_G450_ONLY||'').split(',').filter(Boolean);const runs=(x)=>!ONLY.length||ONLY.includes(x);
 const FULL=GEOS[0];
-const KEY='ct_keptgame';
-// Home's row, found by the words it starts with (an older bundle has none, and then every line that wants it is red)
-const ROW=/^Game in progress, /;
-
-// ── readings ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-const row=(b)=>b.page.evaluate((src)=>{const re=new RegExp(src);const col=document.querySelector('[data-ct="home-col"]');if(!col)return null;
-  const e=[...col.querySelectorAll('button')].find(x=>[...x.querySelectorAll('span')].some(s=>re.test((s.innerText||'').trim()))&&x.getBoundingClientRect().height>0);if(!e)return null;
-  const r=e.getBoundingClientRect();const say=[...e.querySelectorAll('span')].find(s=>re.test((s.innerText||'').trim()));const ck=[...e.querySelectorAll('span')].map(s=>(s.innerText||'').trim()).find(t=>/^\d+:\d\d$/.test(t))||null;
-  const z=parseFloat(getComputedStyle(col).zoom)||1;
-  return {say:(say.innerText||'').replace(/\s+/g,' ').trim(),clock:ck,x:Math.round(r.left*10)/10,y:Math.round(r.top*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10,cut:say.scrollWidth>say.clientWidth+1||say.scrollHeight>say.clientHeight+2,pt:Math.round(parseFloat(getComputedStyle(say).fontSize)*z*10)/10,lines:Math.round(say.getBoundingClientRect().height/z/(parseFloat(getComputedStyle(say).lineHeight)||17))};},ROW.source);
-const tapRow=async(b,wait)=>{await b.page.evaluate((src)=>{const re=new RegExp(src);const e=[...document.querySelectorAll('[data-ct="home-col"] button')].find(x=>[...x.querySelectorAll('span')].some(s=>re.test((s.innerText||'').trim())));if(e)e.scrollIntoView({block:'nearest'});},ROW.source);
-  const r=await row(b);if(!r)throw new Error('no row on Home');await b.page.mouse.click(r.x+r.w/2,r.y+r.h/2);await b.settle(wait==null?450:wait);};
-const resumeTxt=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="setup-sheet"] button')].find(x=>/^Resume your game/.test((x.innerText||'').trim())&&x.getBoundingClientRect().height>0);return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
-const rec=(b)=>b.page.evaluate((k)=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return 'unreadable';}},KEY);
-// the board as painted: every square's piece (its own image), the way round, the moves shown, the two bars and their clocks
-const seen=(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;
-  const h=(s)=>{let x=0;for(let i=0;i<s.length;i+=7)x=(x*31+s.charCodeAt(i))|0;return s.length+'.'+x;};const kids=[...g.children].slice(0,64);
-  const bar=(k)=>{const e=document.querySelector('[data-ct="'+k+'"]');const t=e?(e.innerText||'').replace(/\s+/g,' ').trim():'';const m=t.match(/\d+:\d\d/);return {t:t.replace(/\d+:\d\d/,'').replace(/\s+/g,' ').trim(),c:m?m[0]:null};};
-  const mv=document.querySelector('[data-ct="moves-panel"]');const a=bar('pbar-top'),z=bar('pbar-bottom');
-  return {sq:kids.map(s=>{const i=s.querySelector('img');return i?h(i.src):'-';}).join(' '),n:kids.filter(s=>s.querySelector('img')).length,files:kids.slice(56).map(s=>(s.innerText||'').trim().slice(-1)).join(''),moves:mv?(mv.textContent||'').replace(/\s+/g,''):'',top:a.t,bot:z.t,ct:a.c,cb:z.c};});
-const secs=(t)=>{const m=/^(\d+):(\d\d)$/.exec(t||'');return m?60*+m[1]+ +m[2]:null;};
-const same=(a,b)=>!!a&&!!b&&a.n>2&&a.sq===b.sq&&a.files===b.files&&a.moves===b.moves&&a.top===b.top&&a.bot===b.bot;
-const diff=(a,b)=>!a||!b?{a,b}:Object.keys(a).filter(k=>a[k]!==b[k]).map(k=>[k,String(a[k]).slice(0,90),String(b[k]).slice(0,90)]);
-async function until(b,ms,ok){for(let t=0;t<ms;t+=150){const v=await ok();if(v)return v;await b.settle(150);}return null;}
-const nMoves=async(b)=>{const r=await rec(b);return r&&r.mv?r.mv.length:0;};
-async function closeApp(b,ms){await b.page.goto('about:blank');await b.settle(ms==null?400:ms);}
-async function reopen(b,ms){await closeApp(b,ms);await b.open();await b.settle(300);}
-async function goHome(b){await b.tapCt('play-home',450);}
-async function newGame(b){await b.tile('Play');await b.settle(500);}
-async function clockGame(b,o){ // a game started on the sheet: o.bot | o.pp, o.time, o.black, o.coach
-  if(o.pp){await P.states['setup-passplay'](b);if(o.time)await P.selectTime(b,o.time);}
-  else{await P.states['setup'](b);if(o.bot)await P.pickBot(b,o.bot);if(o.time)await P.selectTime(b,o.time);if(o.black)await P.tapBtn(b,/^Black$/,200);if(o.coach)await P.tapBtn(b,/^Coach mode/,250);}
-  await P.scrollSheetTop(b);await P.tapStart(b,700);await P.ensureMovesShown(b);}
+const {KEY,ROW,row,tapRow,resumeTxt,tapResume,rec,seen,secs,same,diff,until,nMoves,closeApp,reopen,goHome,newGame,clockGame}=require('../drive/kept');
 const errs=(b,T)=>L.say(b.errs.length===0,T+'zero app errors',b.errs.slice(0,3));
 const arm=(T,e)=>L.say(false,T+'the arm stopped: '+String(e&&e.message||e).slice(0,220));
 
@@ -105,7 +73,7 @@ async function theCase(){
       L.say(!!r&&(o.time?Math.abs(secs(r.clock)-secs(mine))<=1:r.clock===null),T+(o.time?'with the time left, as it was ('+mine+')':'and no time, as the game has no clock'),{row:r&&r.clock,board:mine});
       await newGame(b);const w=await resumeTxt(b);
       L.say(!!w&&w.indexOf('(2 moves played)')>0,T+'New game offers it too, with the moves played',{w});
-      await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="setup-sheet"] button')].find(x=>/^Resume your game/.test((x.innerText||'').trim()));if(e)e.click();});await b.settle(450);await P.ensureMovesShown(b);await b.settle(250);
+      await tapResume(b);await P.ensureMovesShown(b);await b.settle(250);
       const s1=await seen(b);
       L.say(same(s0,s1),T+'New game\'s row opens the same position, moves, way round, players and strength',{diff:diff(s0,s1)});
       if(o.time)L.say(!!s1&&Math.abs(secs(s1.ct)-secs(s0.ct))<=1&&secs(s0.cb)-secs(s1.cb)>=0&&secs(s0.cb)-secs(s1.cb)<=2,T+'and the same clocks',{was:[s0.ct,s0.cb],now:[s1&&s1.ct,s1&&s1.cb]});
@@ -155,7 +123,7 @@ async function theClock(){
     await reopen(b,4000);const k0=await row(b);await b.settle(1500);const k1=await row(b);
     L.say(!!k0&&!!k0.clock&&c1-secs(k0.clock)<=2&&c1-secs(k0.clock)>=0&&k1&&k1.clock===k0.clock,T+'closed for 4 seconds, it holds ('+c1+' to '+(k0&&k0.clock)+')',{board:c1,k0:k0&&k0.clock,k1:k1&&k1.clock});
     await tapRow(b,150);const d0=secs((await seen(b)).cb);await goHome(b);await newGame(b);await b.settle(3500);
-    await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="setup-sheet"] button')].find(x=>/^Resume your game/.test((x.innerText||'').trim()));if(e)e.click();});await b.settle(150);const d1=secs((await seen(b)).cb);
+    await tapResume(b,150);const d1=secs((await seen(b)).cb);
     L.say(d0-d1<=2&&d0-d1>=0,T+'under New game it holds as well ('+d0+' to '+d1+' over 3.5 seconds and three taps)',{d0,d1});
     await goHome(b);await b.tapText(/^(Discover|Openings & endgames|Openings, tactics, endgames)$/,{wait:700}).catch(()=>{});await b.settle(3000);await b.tab('Home').catch(async()=>{await b.home();});await b.settle(300);const e0=await row(b);
     L.say(!!e0&&d1-secs(e0.clock)<=2,T+'and while he is in Discover ('+d1+' to '+(e0&&e0.clock)+')',{d1,row:e0&&e0.clock});
