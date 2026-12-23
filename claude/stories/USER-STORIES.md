@@ -2683,6 +2683,17 @@ As a player reading the review of my game, I am told what each move concretely d
 - The summary's Coach's take names my toughest moment with its move number and, where the board proves it, what the move lost. (TC-R234l, TC-R234n)
 - All of this reads the same on my phone and at 320x568, after stepping to the move. (TC-R234m, TC-R234n)
 
+### US-R287 Review sentences name what matters: a mate missed or forced, nothing said twice, no old pawn called new
+*Added in batch 18 (#557, builder seat B4), jobs/review-sentences-name-what-matters-2026-12-23 (RV58): Kunal's answers to questions 266 and 267, 23 Dec 2026, from five findings of the app audit (A8-06, A8-07, A8-08, A8-11, A8-17). Until then 22...Qxb8 took a queen with mate in one on the board and the review said only "It wins White's queen"; a double check with mate next move read "It lets White's d1 rook out"; a pawn that was passed already "makes a passed pawn" at every step; and under the grade Excellent stood "good move".*
+As a player reading the review of my game, the sentence under a good move says the thing that matters most about it, once, in words that match its grade.
+- When I had mate at once or in two and played something slower, the sentence names the mate, whatever the grade: "It wins White's queen, but 22...Qd2 was mate at once." (TC-RV58a, TC-RV58i)
+- When my move forces mate within five moves it says so, after the one large thing the move does and without the small ones: "It is double check, and mate comes next move whatever Black plays." A check from two pieces is called double check. (TC-RV58c, TC-RV58i)
+- Nothing is said twice in one sentence, and "backs up" is said only of a piece that has a guard more than before; one saved another way is "saved". (TC-RV58b, TC-RV58g)
+- "Makes a passed pawn" is said only of a pawn that was not passed before the move; of one that was, how far it has to go: "The passed pawn is one step from a queen." A rook is put on an open file only when it comes from another one. (TC-RV58d, TC-RV58e)
+- The opening words follow the grade: "The best move.", "An excellent move.", "A good move.", and in the review of someone else's game "White's excellent move." (TC-RV58f)
+- No grade changes, and each sentence can be read whole on my phone, at 320x568 and sideways. (TC-RV58h, TC-RV58j)
+- The same holds over my own 40 games. (TC-RV58k)
+
 ### US-R164 Coach mode: a game against the app with a teacher's notes, hints, takebacks and the engine's view when I ask
 *Added in batch 13, jobs/coach-mode-a-game-against-the-app-with-a-teachers-notes-hints-takebacks-and-the-engine-on-request-2026-11-03. Kunal, 31 Oct 2026: coaching inside a live game, "as a training exercise with a teacher"; his answer to questions/CHESSCOM-GAMES, 3 Nov 2026: "Both" (coach mode on the app's own games, and finished games in Review). Coach mode is for the app's own games against its own computer and nothing else: no game in progress on Chess.com or any other site is brought into the app, followed or analysed (Chess.com's fair play rules count outside help in a live game as a breach whatever the reason; commitments open[109]).*
 As a player learning with a teacher beside me, I can play the app's computer at the level I choose in a coach game, so that we can stop on any move, write down what to remember, ask for help, try a move again, and read it all back in the review afterwards.
@@ -3185,6 +3196,21 @@ As a player signing out, deleting my account or letting someone else sign in on 
 - The evaluation bar's place, the evaluation graph's size and the Coach look stay, like sound, colours, pieces and style, and the Menu says so. (TC-AC10b, TC-AC10c, TC-AC10e)
 - My lessons, rating, mistakes, linked names, followed accounts and puzzles are cleared from the phone all the same. (TC-AC10d)
 - The style picker's tick is on the style I am looking at: Classic when a Pro style is stored and I have no Pro, the Pro style when I have. (TC-AC10f, TC-AC10g)
+### US-R297 An opening is named only once the game has reached it
+*Added in batch 18 (#557, builder seat B10), jobs/an-opening-is-named-only-once-it-is-reached-2026-12-23 (PL13): Kunal's answer B on question 267, 23 Dec 2026, from the app audit's finding A2-04 - "The line above the board names an opening only when the game has reached the position that defines it ... Before that it shows the family name or nothing." Until then the name was that of the first lesson sharing four half-moves with the game: a Petrov read "Stafford Gambit: Mating Trap", and 3.Be2 still "Italian Game". The names now come from the 3,865 line opening list, by position, in the lessons' own words; the five trap lessons are named where their line sets the trap.*
+As a player, the name I read over the board, or in my game's review, is the opening I am in, and never one I have not reached.
+- 1.e4 e5 2.Nf3 Nf6 reads as the Petroff, 3.Nc3 Nc6 as the Four Knights, and nothing reads as the Italian before 3.Bc4. (TC-PL13)
+- Every opening lesson's own line gets its lesson's name at the move that makes it that opening, not before. (TC-PL13)
+- An opening reached by another order of moves has the same name. (TC-PL13)
+- In Review the summary and the sheet name the game, the words of a move name the opening only from the move that reached it, and "Train this opening" opens that opening's lesson. (TC-PL13)
+### US-R285 Learning the squares' names is done on the same board as everything else
+*Added in batch 18 (#557, builder seat B2), jobs/notation-trainer-on-the-standard-board-2026-12-23 (LS20): Kunal's pick B on question 267, 23 Dec 2026 (all 47 of the app audit's other fixes in this batch), from finding A5-09 - "The trainer is drawn on the standard board: full width, starting at 226, with letters at the usual size. Its three tabs and the quiz answers are 44 points tall. A wrong tap names the square that was tapped." Until then the board was 300 wide of 375 and started 369 from the top, and a wrong tap only flashed red. A round from Black's side is not part of it.*
+As a player learning to read chess notation, I tap squares on a board as big as the app's other boards, and when I tap the wrong one I learn its name.
+- The board is the Tactics page's board: the same place and size at every screen, upright and sideways, with its letters the same size. (TC-LS20b, TC-LS20c)
+- A wrong tap says which square it was, "That is c4.", and I am still asked for the same one; the right tap asks for another, and the board never moves. (TC-LS20e, TC-LS20f)
+- Squares, Pieces and Symbols, the quiz's three answers and its Next are 44 points tall and in reach. (TC-LS20d, TC-LS20h)
+- Every word on the three tabs can be read, in whole lines, at 12 points or more. (TC-LS20g, TC-LS20h, TC-LS20j)
+- The page has one Back, to Discover, and one menu, and no tab bar, as every page with a board. (TC-LS20i)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.

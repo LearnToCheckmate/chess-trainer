@@ -1,0 +1,69 @@
+{
+ "job": "an-opening-is-named-only-once-it-is-reached-2026-12-23",
+ "about": "PL13 (batch 18): an opening is named only once the game has reached it, over the board in Play, on a game's review and in the Train page's counts. The name comes from the position (the opening list the app carries, in the lessons' own words), and the trap lessons are named where their own line sets the trap. Graded, the whole of gate 486: the audit's games half-move by half-move, all 65 lessons' own lines, 20 common openings against the list's files, games set up inside an opening, and the same games played on the board at four sizes, pasted into Review and counted on the Train page. The breaks: a lesson names a game that shares four half-moves with it, as before; the table of names stands one place off its positions; a move's words are given the whole game's name. NOT COVERED: how fine a name is (a side line no lesson teaches has its opening's name), and the list itself, which is lichess's.",
+ "gate": "gates/regress/486-an-opening-is-named-once-it-is-reached.js",
+ "checks": [
+  "TC-PL13-[a-o] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the app's own functions, in node",
+   "match": "^node: TC-PL13"
+  },
+  {
+   "name": "over the board on his phone (kunal761)",
+   "match": "^kunal761: TC-PL13-[jk] "
+  },
+  {
+   "name": "over the board on a narrow phone (se)",
+   "match": "^se: TC-PL13-[jk] "
+  },
+  {
+   "name": "over the board on his phone sideways (w812h375)",
+   "match": "^w812h375: TC-PL13-[jk] "
+  },
+  {
+   "name": "over the board on a computer (w1280h800)",
+   "match": "^w1280h800: TC-PL13-[jk] "
+  },
+  {
+   "name": "in Review and on the Train page (kunal761)",
+   "match": "^kunal761: TC-PL13-[lmn] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-lesson-names-a-game-four-moves-in",
+   "patch": "breaks/pl13-a-lesson-names-a-game-four-moves-in.diff",
+   "why": "the name is that of the first lesson that shares four half-moves with the game, whatever is played next: the defect the audit found (a Petrov reads \"Stafford Gambit: Mating Trap\", and 3.Be2 \"Italian Game\")",
+   "mustFailIn": [
+    "the app's own functions, in node",
+    "over the board on his phone (kunal761)",
+    "over the board on a narrow phone (se)",
+    "over the board on his phone sideways (w812h375)",
+    "over the board on a computer (w1280h800)",
+    "in Review and on the Train page (kunal761)"
+   ]
+  },
+  {
+   "name": "the-names-stand-one-place-off",
+   "patch": "breaks/pl13-the-names-stand-one-place-off.diff",
+   "why": "every named position carries the name of the next one in the table, so games are given other openings' names",
+   "mustFailIn": [
+    "the app's own functions, in node",
+    "over the board on his phone (kunal761)"
+   ]
+  },
+  {
+   "name": "a-move-is-given-the-whole-games-name",
+   "patch": "breaks/pl13-a-move-is-given-the-whole-games-name.diff",
+   "why": "in Review the words of 1.e4 already name the opening the game only reaches three moves later",
+   "mustFailIn": [
+    "the app's own functions, in node",
+    "in Review and on the Train page (kunal761)"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

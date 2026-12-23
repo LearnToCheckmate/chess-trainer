@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 5e39b229..72587c46 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3568,5 +3568,5 @@ function reviewText0(a,ctx){
+   const mateIn=(()=>{const F=a.fx;if(F)return (F.after.mate&&F.after.mate.side===M)?F.after.mate.n:0;if(!_mEv(a.evalAfter)||!ctx.pos||!_mv0)return 0;const cr=concreteRead(ctx.pos,_mv0);return cr&&cr.k==='mate2'?1:0;})();
+   const mateS=(mateIn>=1&&mateIn<=FX_MATE_SAY_MAX)?((x)=>(lead0?(it(lead0)+', and '):'')+(lead0?x:rtCap(x))+'.')('mate comes '+(mateIn===1?'next move':('within '+fxN(mateIn)+' moves'))+' whatever '+V.S(Ot)+(V.S(Ot)==='you'?' play':' plays')):'';
+-  const quick=(()=>{if(!ctx.pos||!_mv0||!/^(Best|Excellent|Good|Great|Brilliant)$/.test(L))return '';try{const F=a.fx;let bm=null;
++  const quick=(()=>{if(ctx||!ctx.pos||!_mv0||!/^(Best|Excellent|Good|Great|Brilliant)$/.test(L))return '';try{const F=a.fx;let bm=null;
+       if(F)bm=(F.best.mate&&F.best.mate.side===M&&F.best.mate.n<=2&&F.best.u)?uciToMove(ctx.pos,F.best.u):null;else if(_mEv(a.evalBefore))bm=_mateInOne(ctx.pos)||a.bestMove||null;
+       if(!bm||(bm.fr===_mv0.fr&&bm.fc===_mv0.fc&&bm.tr===_mv0.tr&&bm.tc===_mv0.tc&&(bm.promo||'')===(_mv0.promo||'')))return '';
