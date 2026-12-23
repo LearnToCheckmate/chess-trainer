@@ -1,7 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
+index c3f0000a..54417d20 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -953,3 +953,3 @@ function nearbyArea(z){const t=String(z||'').trim().toLowerCase();if(!t)return '
+@@ -937,3 +937,3 @@ function nearbyArea(z){const t=String(z||'').trim().toLowerCase();if(!t)return '
  // device's progress belongs to, so a DIFFERENT account signing in later starts clean instead of absorbing it (see the onAuth handler).
 -const CT_WIPE_KEEP=new Set(['ct_theme','ct_sound','ct_skin','ct_pieceSet','ct_hideEval','ct_depth','ct_evalgraph','ct_evalunder','ct_graphsize','ct_coachstyle' /* batch 18 AC10: the eval bar's place, the graph's size and the Coach look are the device's own too (gate 473). AC13: the opponent he chose (ct_bot) is not: it goes with his strength (ct_elo), or New game offered the next player Viktor, master strength, at 800 */,'ct_layoutgrid','ct_safe','ct_pool','ct_vc_timeout_ms','ct_vc_noring','ct_scsteps','ct_schold','ct_scmax','ct_coachfree','ct_book_table','ct_demodone','ct_hintprefs','ct_engdet','ct_welcome' /* #555 AUD-H21: the welcome is asked once per device, like the demo */]);
 +const CT_WIPE_KEEP=new Set(['ct_theme','ct_sound','ct_skin','ct_pieceSet','ct_hideEval','ct_depth','ct_evalgraph','ct_layoutgrid','ct_safe','ct_pool','ct_vc_timeout_ms','ct_vc_noring','ct_scsteps','ct_schold','ct_scmax','ct_coachfree','ct_book_table','ct_demodone','ct_hintprefs','ct_engdet','ct_welcome' /* #555 AUD-H21: the welcome is asked once per device, like the demo */]);

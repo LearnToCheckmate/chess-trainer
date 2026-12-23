@@ -1,7 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
+index c3f0000a..f25926af 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17976,12 +17976,3 @@ function AppMain(){
+@@ -17785,12 +17785,3 @@ function AppMain(){
              <div style={{fontWeight:800,fontSize:'clamp(15px,3.4vw,16px)',color:'#fff',marginBottom:8}}>Sign out?</div>
 -            <label style={{display:'flex',gap:10,alignItems:'flex-start',cursor:'pointer',...{fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.82)',lineHeight:1.45}}}><input data-ct="acct-signout-wipe" type="checkbox" checked={outWipe} disabled={outBusy} onChange={e=>{setOutWipe(e.target.checked);setOutFail(false);}} style={{width:22,height:22,flexShrink:0,margin:'1px 0 0' /* batch 18 AC6: a browser's own side margins (7 here) put the first sentence right of the two under it */}}/><span>Remove my data from this device. Recommended on a shared phone.</span></label>
 -            {/* batch 18 AC6 (jobs/the-privacy-page-and-sign-out-say-what-is-synced-2026-12-23; the audit's finding A7-03): it said linked usernames are kept only on this device; they have
