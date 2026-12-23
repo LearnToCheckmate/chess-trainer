@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index fd55d652..22ceee8b 100644
+index ced9b30e..a983a733 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7610,3 +7610,3 @@ function coverGuard(w){const d=w.document,root=d.getElementById('root');if(!root
-   const onTop=()=>{const full=[...layers].filter(fills);if(!full.length)return null;for(const [x,y] of [[.5,.5],[.5,.2],[.04,.5]])for(const e of d.elementsFromPoint(w.innerWidth*x,w.innerHeight*y)){let c=null;for(const f of full)if(f.contains(e)&&(!c||c.contains(f)))c=f;if(c)return c;}return null;};
+@@ -7784,3 +7784,3 @@ function coverGuard(w){const d=w.document,root=d.getElementById('root');if(!root
+     for(const l of at)for(const e of l){let c=null;for(const f of full)if(f.contains(e)&&(!c||c.contains(f)))c=f;if(c&&at.every(m=>m.some(x=>c.contains(x))))return c;}return null;};
 -  const pass=()=>{for(const e of off)e.inert=false;off.clear();const was=top;top=onTop();
 +  const pass=()=>{return;for(const e of off)e.inert=false;off.clear();const was=top;top=onTop();
      if(top){const a=d.activeElement;if(top!==was&&a&&a!==d.body&&root.contains(a)&&!top.contains(a)&&!back.some(b=>b.over===top))back.push({over:top,el:a});

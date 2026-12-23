@@ -3179,6 +3179,7 @@ As a player using the keyboard or a screen reader, I meet only what is on the sc
 - While Home, the welcome or a sheet covers a page, Tab stops only on its own controls, and the covered page is not read out. (TC-HM17)
 - When a sheet closes, the focus is back on the control it was on. (TC-HM17)
 - What shows over a layer stays usable: the tab bar over the lessons notice, a lesson's foot over its sheet. (TC-HM17)
+- A screen never stays dead: once a sheet is closed, or hidden in any way, everything under it answers a tap again. (TC-HM17)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.

@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index fd55d652..f5006ac5 100644
+index ced9b30e..cbe3d58b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7589,3 +7589,3 @@ function tapGuard(w){const d=w.document;let el=null,board=null,x=0,y=0,t=-1e9,dr
+@@ -7758,3 +7758,3 @@ function tapGuard(w){const d=w.document;let el=null,board=null,x=0,y=0,t=-1e9,dr
    const near=(a)=>a&&a.closest?a:null;const there=(n)=>{if(board&&board.isConnected&&board.contains(n))return true;if(!el||!el.isConnected)return false;if(el.contains(n)||n.contains(el))return true;
 -    const r=el.getBoundingClientRect(),h=d.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&(el.contains(h)||h.contains(el));};
 +    return true;};
