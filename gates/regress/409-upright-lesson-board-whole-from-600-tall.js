@@ -36,6 +36,7 @@
 // NOT COVERED: sideways; the Home Screen app between 600 and 699 tall (it has no such geometry; kunal761 with its insets is C2 and is gate 387's
 // 'app' line); the More sheet over the rows; every lesson phase beyond the three; the gallery card; his look on his phone.
 // CONTROL-RECORD: b2b2b2f0 2026-12-23 total=175 red=27 scope=trial:a298cc24cc66 how=batch 18 B4, THE TREE BEFORE (5a9859a1's chess.jsx, LY21 merged: C2 at every height from 600): TC-LS14b red at w375h640, w375h631, w390h650 and w375h600 in all three states (board 358.4, 352.5, 381 and 324 wide), TC-LS14e red at those and w375h667 (rows 1.3 to 14 off Puzzles'), TC-LS14h red at w375h600 (C2 there); the fix (trial 0e10bc0d6117, b36d59a1's chess.jsx) 175/0
+// CONTROL-RECORD: 9101c013 2026-12-23 total=24 red=2 scope=env:CT_G409_GEOS=w375h667,trial:edf09b74e178 how=batch 18 B8, TC-LS14i, THE TREE BEFORE THE FIX (8b4d97b7's chess.jsx, run on the working copy 9101c013 commits): TC-LS14i red at 375x667 in both states it reads - the note's room holds 3 lines with 26.5 empty above it - and every other line green, which is why this gate had not seen it; 22/2. The fix 24/0 there (4 lines, 7.5 above)
 const L=require('../lib');const D=require('../drive/lesson');const P=require('../drive/puzzles');
 const C2=['kunal761','390','w375h667','w375h640','w375h631','w390h650','w320h600'],OLD=['w375h600','se'];
 const GEOS=(process.env.CT_G409_GEOS||C2.concat(OLD).join(',')).split(',').filter(Boolean);
