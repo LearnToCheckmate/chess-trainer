@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 23739146..d405bcae 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13433,7 +13433,7 @@ function AppMain(){
+       /* #550 HEX-T-15: a kept move on the book line gets the lesson's own note for it (the demo's reason), after the king's answer. Only while
+          the move AND the reply are both the book's (off2 false), because a note describes the scripted position and may name the reply. */
+       const _fn=off2?'':String((learnNotesRef.current||[])[iBook]||'').trim();
+-      const _far=M==null?'':M===K0?(' Still mate in '+M+'.'):(' Mate in '+M+' now'+(M>K0?', it was '+K0:'')+'.');
++      const _far=M==null?'':M<K0?(' Mate in '+M+' now.'):(' Mate in '+M+' now'+(M>=K0?', it was '+K0:'')+'.');
+       freeSet({hist:hist2,hint,off:off2,busy:false,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2713 '+san+': the king answers '+rsan+'.'+(_fn?(' '+_fn):'')+_far+_stTail+(_rep===2?REP_WARN:''));repaint();
+     })();
+   };
