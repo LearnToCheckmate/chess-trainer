@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2fd97c79..b51bed9e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1174,3 +1174,3 @@ function moveJoin(here,b,first){
+   Object.keys(T).forEach(k=>{if(!moveKey(k)||k===SYNC_META||k==='ct_accts'||typeof T[k]!=='string')return;const h=H[k],t=storeFit(k,T[k]);if(t==null||t===h)return;
+-    const r=h==null?t:STORE_ASIDE.test(k)?h:MOVE_JOIN[k]?MOVE_JOIN[k](h,t):moveOwn(k)?(first?t:h):syncOne(k,h,t,lm,cm,mm);
++    const r=t;
+     if(r!=null&&r!==h)puts[k]=r;});

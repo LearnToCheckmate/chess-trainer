@@ -1,0 +1,73 @@
+{
+ "job": "moving-to-a-new-address-keeps-saved-progress-2026-12-23",
+ "about": "WB4 (batch 18, B12): one tap at the old address brings every saved value and game to the new one, a second visit writes nothing over what is newer, a hand over that breaks off loses nothing, and with no new address set nothing of it is there. Gate 514's TC-WB4 lines at his phone 375x761, between two local addresses in real Chromium: today's settings, the tap, the second visit, the broken ones. NOT IN THIS FILE, said rather than implied: the file way of the Home Screen icon (block F), the sheet at three sizes (block G), the settings tool (block S, which reads no bundle), Safari, a real icon, a real new address and a sign-in there.",
+ "gate": "gates/regress/514-moving-to-a-new-address-keeps-progress.js",
+ "env": {
+  "CT_G514_ONLY": "N,T,V,B"
+ },
+ "checks": [
+  "TC-WB4"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "no new address, as today",
+   "match": "^kunal761 N: .*TC-WB4"
+  },
+  {
+   "name": "the tap at the old address",
+   "match": "^kunal761 T: .*TC-WB4"
+  },
+  {
+   "name": "a second visit",
+   "match": "^kunal761 V: .*TC-WB4"
+  },
+  {
+   "name": "broken off, damaged, a stranger, another account, no room",
+   "match": "^kunal761 B: .*TC-WB4"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "said-with-no-new-address",
+   "patch": "breaks/514-said-with-no-new-address.diff",
+   "why": "today's app says that it has a new home, and sends people to the address they are at",
+   "mustFailIn": [
+    "no new address, as today"
+   ]
+  },
+  {
+   "name": "the-old-address-is-emptied",
+   "patch": "breaks/514-the-old-address-is-emptied.diff",
+   "why": "the old address forgets everything once the new one has it, so nothing is left where something went wrong",
+   "mustFailIn": [
+    "the tap at the old address"
+   ]
+  },
+  {
+   "name": "the-second-visit-writes-over-what-is-newer",
+   "patch": "breaks/514-the-second-visit-writes-over-what-is-newer.diff",
+   "why": "a second tap brings the old address's values as they are, over what he has done at the new one since",
+   "mustFailIn": [
+    "a second visit"
+   ]
+  },
+  {
+   "name": "a-damaged-store-is-taken",
+   "patch": "breaks/514-a-damaged-store-is-taken.diff",
+   "why": "what arrives is not checked, so a store that came in pieces is joined with his",
+   "mustFailIn": [
+    "broken off, damaged, a stranger, another account, no room"
+   ]
+  },
+  {
+   "name": "anybody-may-send-a-store",
+   "patch": "breaks/514-anybody-may-send-a-store.diff",
+   "why": "the new address takes a store from whatever page sends one, so any site could change what he has",
+   "mustFailIn": [
+    "broken off, damaged, a stranger, another account, no room"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

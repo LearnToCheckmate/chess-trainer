@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2fd97c79..8b9a664d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1137,3 +1137,3 @@ const syncOne=(k,lv,cv,lm,cm,mm,who)=>{const c=cv==null?null:syncForm(k,storeFit
+ const moveDir=(u)=>{try{const x=new URL(u);return x.origin+x.pathname.replace(/[^/]*$/,'');}catch(e){return '';}};
+-const MOVE=(()=>{try{const to=APP_SET.address,from=APP_SET.formerAddress;if(!/^http/.test(from)||from===to)return {};const here=moveDir(window.location.href);return here===from?{to}:here===to?{from}:{};}catch(e){return {};}})();
++const MOVE=(()=>{try{const to=APP_SET.address,from=APP_SET.formerAddress;if(!/^http/.test(from)||from===to)return {to};const here=moveDir(window.location.href);return here===from?{to}:here===to?{from}:{};}catch(e){return {};}})();
+ const moveHost=(u)=>String(u||'').replace(/^https?:\/\//,'').replace(/\/$/,'');
