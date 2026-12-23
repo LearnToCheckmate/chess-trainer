@@ -4997,8 +4997,8 @@ function revMateFixes(evW,N){const _M=(v)=>Math.abs(v)>=90000;const f=[];for(let
        own. A score that stands REV_ALONE or more away from that neighbour too, the same way, stands alone: it is searched once more, REV_AGAIN_DX plies
        deeper than the review and REV_AGAIN_NODES positions at the most, from a cleared table (a search the bound stops before it is deeper than the review is
        no answer: a long endgame can cost a hundred times the usual). When the deeper score takes half a pawn or more off the swing, the slip's other position is
-       searched as deep; and where the deeper pair makes the slip smaller the move is graded on it. A slip the deeper pair confirms stands as it was: the second
-       look can take a slip back or make it smaller, never bigger. A mate the engine found is never in doubt. The answers are kept with the review (entry.ag: i
+       searched as deep; and where the deeper pair gives the slip a milder grade the move is graded on it. Every other slip keeps its first numbers, and so does the
+       move after it: the second look can take a slip back or make it milder, never worse. A mate the engine found is never in doubt. The answers are kept with the review (entry.ag: i
        the plies graded on the deeper pair, p position -> [evaluation, second line, best, second best, line]).
        WHY NOT EVERY BIG SLIP: his 42 games hold 355 of them, 8 a game, and searching both positions of each would about double a review's time. 69 of them
        had both positions searched four plies deeper already (BR11's numbers): of the 37 whose scores do not stand alone the deeper pair makes two milder, one of them
@@ -5019,9 +5019,9 @@ function revBack(v,side){if(!(Math.abs(v)>=90000))return v;const s=v>0?1:-1;if(M
 /* the score after a check and its only reply (v) is REV_FORCED or more better for the mover than the one the search before it gave (b); the same mate a move sooner is not */
 const revHolds=(v,b,me)=>(me==='w'?v-b:b-v)>=REV_FORCED&&!(Math.abs(v)>=90000&&Math.abs(b)>=90000&&(v>0)===(b>0));
 /* what each move is graded on: P[i] {bf,af,w2,b,alt} - the score before it and after it, the second line, the best and the second-best move - from the
-   review's numbers n {evW,ev2W,bU,aU} and its second look `ag`; F[i] says the move was the only legal one */
-function revPairs(res,n,ag){
-  const N=res.plies.length,F=res.plies.map((p,i)=>{try{return getLegal(res.positions[i]).length===1;}catch(e){return false;}}),turn=(i)=>res.positions[i].turn;
+   review's numbers n {evW,ev2W,bU,aU} and its second look `ag`; F[i] says the move was the only legal one (F0: the same, already counted) */
+function revPairs(res,n,ag,F0){
+  const N=res.plies.length,F=F0||res.plies.map((p,i)=>{try{return getLegal(res.positions[i]).length===1;}catch(e){return false;}}),turn=(i)=>res.positions[i].turn;
   /* ev: a position's score as the move into it is graded on; via: as a FORCED move into it reads it - better when the check played there holds, so a run of checks
      that each leave one reply carries its score back through all of them, and the free move before the run keeps the score it had */
   const ev=n.evW.slice(),via=n.evW.slice(),held=new Array(N).fill(false);
@@ -5035,7 +5035,7 @@ function revPairs(res,n,ag){
     let v=over?ev[r]:b[0];const fm=[];for(let k=r-1;k>i;k--){const w=revBack(v,turn(k));P[k].bf=w;P[k].af=v;fm.unshift(_moveU(res.plies[k].move));v=w;}
     const me=turn(i),u=_moveU(res.plies[i].move),pv1=fm.concat(b&&b[4]||[]),h=!!F[i+1]&&isInCheck(res.positions[i+1].board,turn(i+1))&&revHolds(v,a[0],me),o=h&&a[2]!==u;   // the check that holds, on the deeper numbers
     P[i]={bf:h?v:a[0],af:v,w2:o?a[0]:a[1],b:h?u:a[2],alt:o?a[2]:a[3],deep:true,pv:h?[u].concat(pv1):a[4]||null,pv1};if(h)P[i].held=true;}
-  return {P,F,N,ev};
+  return {P,F,N,ev,n};
 }
 /* the position whose score stands for "after move i": the next one, or the first after it that is not forced */
 function revAfter(F,N,i){let r=i+1;while(r<N&&F[r])r++;return r;}
@@ -5073,11 +5073,13 @@ function revAgainAsk(res,X,grade,got){const i=[],p=new Set(),N=X.N,cl=revTen,mat
   return {i,p:[...p].sort((a,b)=>a-b)};}
 /* the second look itself, for the app and the server alike: run(positions,round) searches them REV_AGAIN_DX plies deeper and gives position -> the engine's answer;
    `kept` is an older answer's p (a longer game keeps the shorter one's), `own` the review's depth. A position no engine finished, or none read deeper than the
-   review, leaves its slip on the first numbers and is not asked twice; so does a slip the deeper pair does not make smaller. */
+   review, leaves its slip on the first numbers and is not asked twice; so does a slip the deeper pair does not give a milder grade. */
+const REV_SEV={Inaccuracy:1,Mistake:2,Miss:2,Blunder:3};
+const revSev=(g)=>(g&&g.cls&&REV_SEV[g.cls.label])||0;
 async function revLookAgain(res,X,grade,kept,run,own){const p={},old=kept||{},tried=new Set();let ask={i:[],p:[]},searched=0;
   for(let r=0;r<2;r++){ask=revAgainAsk(res,X,grade,r?p:null);for(const k of ask.p)if(!p[k]&&old[k])p[k]=old[k];const need=ask.p.filter(k=>!p[k]&&!tried.has(k));if(!need.length)continue;
     const got=await run(need,r);searched+=need.length;for(const k of need){tried.add(k);const v=got&&got[k];if(v&&v.ok&&(v.mate!=null||v.cp!=null)&&!(v.dp!=null&&v.dp<=own)){const z=revStoreOf(res.positions[k],v);p[k]=[z.cpW,z.cp2W,z.bm,z.alt,z.pv];}}}
-  return {ag:{i:ask.i.filter(k=>{const q=revAfter(X.F,X.N,k);return !!p[k]&&(!!p[q]||revOver(res.positions[q]))&&revOff(res,X,k,p)>0;}),p},alone:ask.i.length,searched};}
+  return {ag:{i:ask.i.filter(k=>{const q=revAfter(X.F,X.N,k);return !!p[k]&&(!!p[q]||revOver(res.positions[q]))&&revSev(revGradePly(res,revPairs(res,X.n,{i:[k],p},X.F),k,false,null))<revSev(grade(k));}),p},alone:ask.i.length,searched};}
 /* #555 B2 (job 51, Kunal's card 71 of 23 Nov 2026, "build-as-shown"): THE SERVER REVIEW IS OFF. With it on, a review that has not been run
    at the level picked opens a start sheet - Review here (free, keep the app open, the level's time) or Review on the server (Pro: the app can
    be closed and a "Your review is ready" notification says when it is done). It stays off until Kunal has agreed its costs and a daily cap
