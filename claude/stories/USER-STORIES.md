@@ -829,6 +829,8 @@ being cut off, and the board does not move underneath me while I read it.
   TC-R20 H was the disjunction 'the goal card is absent OR its goal line fits', which both fix routes satisfied. The disjunction left
   TC-R20 H at #550 (item (118)); this clause now names the route, so deleting the card is a spec change, never a silent pass.]
   (jobs/two-of-us-r17s-clauses-are-decided-by-something-other-than-what-they-say-2026-09-29)
+- While I am solving puzzles in a row, the box that counts them keeps my streak in sight, with a hint up or without: where the line is too narrow for all of it the
+  rating goes first and the streak stays. His one word on it was "Streak". (TC-PZ-STREAKROOM; batch 18 PZ16)
 
 ### US-R18 The rating on my review summary is the rating the game carries
 As a player reviewing a game whose PGN records what both players are rated, the summary shows me those ratings,

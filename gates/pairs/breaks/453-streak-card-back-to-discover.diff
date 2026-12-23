@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 01491b8..f968b91 100644
+index d0ad0a4..a085345 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16793,5 +16793,5 @@ function AppMain(){
+@@ -16795,5 +16795,5 @@ function AppMain(){
                const _today=(()=>{const {L,P1,P2,done:allDone,streak:_ds,say:_say3}=today3();   /* PZ16: the one count Puzzles, the coach and Review's wait screen read as well */
                const _cont=(!L&&!!lastLessonName) /* batch 17 SP1: the name, drawn before the library loads */;
 -              const goNext=()=>{if(!L&&!_cont&&_first){_first();return;}   /* HM11: a new player's lesson for today is his first lesson, not Discover */
