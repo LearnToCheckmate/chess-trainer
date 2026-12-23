@@ -33,4 +33,21 @@ module.exports=(E)=>{
       for(const p of [...want].sort((a,b)=>a-b)){done.add(p);asked++;const r=await deep(p);if(!r)continue;n.evW[p]=r.w1;n.ev2W[p]=r.w2;if(p<N){n.bU[p]=r.b;n.aU[p]=r.alt;}}
       if(o.carry!==false)carry(res,n,forced,o);rows=grade(res,n,o.q);}
     return {n,rows,rounds,asked,done:[...done],forced};}
-  return {forcedOf,carry,grade,slips,copy,second,uci,back,SLIP};};
+  /* THE PAIR FORM: a move is graded on two scores FROM THE SAME DEPTH. Step 1 as above for the score after a move whose reply is forced (that position's own
+     number, which nothing else reads); a check whose one reply shows the move better than the search before it knew is that search's best move, for ITS OWN grade
+     only; and a slip of `line` or more is graded on the deeper pair (its position, and the one after it, or after the forced reply), for its own grade only. The
+     moves either side keep the scores they have, so no grade moves because one of its two numbers came from another depth. ask(ps) resolves nothing: it is told
+     which positions the deeper search must answer; deepOf(p) reads one. */
+  function pairs(res,n0,o){const O=Object.assign({line:150,min:50},o||{}),N=res.plies.length,n=copy(n0),forced=forcedOf(res);
+    for(let i=N-1;i>=0;i--)if(forced[i]){n.evW[i]=back(n.evW[i+1],res.positions[i].turn);n.ev2W[i]=null;n.bU[i]=uci(res.plies[i].move);}
+    const P=res.plies.map((p,i)=>({bf:n.evW[i],af:n.evW[i+1],w2:n.ev2W[i],b:n.bU[i],alt:n.aU[i],from:'first'}));
+    for(let i=0;i+1<N;i++){if(forced[i]||!forced[i+1]||!E.isInCheck(res.positions[i+1].board,res.positions[i+1].turn))continue;const me=res.positions[i].turn,x=P[i],v=back(x.af,me),gain=me==='w'?v-x.bf:x.bf-v;if(gain<O.min)continue;
+      if(x.b!==uci(res.plies[i].move)){x.w2=x.bf;x.alt=x.b;}x.bf=v;x.b=uci(res.plies[i].move);x.from='forced';}
+    return {n,P,forced,N};}
+  function gradePairs(res,P,q){const ev=[],bu=[];return res.plies.map((p,i)=>{const x=P[i],y=P[i-1];ev[i-1]=y?y.bf:null;ev[i]=y?y.af:x.bf;bu[i-1]=y?y.b:null;return E.sfGradePly(res.positions[i],p.move,x.bf,x.af,x.w2,x.b,x.alt,null,undefined,true,E.gradeHist(res,ev,bu,i,q||null));});}
+  const root=(p,forced,N)=>{while(p<N&&forced[p])p++;return p;};
+  const ended=(res,p)=>{try{const s=E.getStatus(res.positions[p]);return s==='checkmate'||s==='stalemate';}catch(e){return false;}};
+  // the positions the deeper search is asked for: a slip's own, and the one after it (after the reply when that is forced)
+  const asks=(res,A,rows,line)=>{const out=new Set();for(const i of slips(rows,line))for(const p of [i,root(i+1,A.forced,A.N)])if(!ended(res,p))out.add(p);return [...out].sort((a,b)=>a-b);};
+  function deepen(res,A,rows,line,deepOf){let used=0;for(const i of slips(rows,line)){const r=root(i+1,A.forced,A.N),a=deepOf(i),e=ended(res,r),b=e?{w1:A.P[i].af}:deepOf(r);if(!a||!b)continue;let v=b.w1;if(!e)for(let p=r-1;p>i;p--)v=back(v,res.positions[p].turn);A.P[i]={bf:a.w1,af:v,w2:a.w2,b:a.b,alt:a.alt,from:'deeper'};used++;}return used;}
+  return {forcedOf,carry,grade,slips,copy,second,uci,back,SLIP,pairs,gradePairs,root,ended,asks,deepen};};
