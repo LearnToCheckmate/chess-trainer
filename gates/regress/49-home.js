@@ -464,10 +464,13 @@ const M={
   // RE-PINNED [#553 B2, gate 141 TC-R217d: the build stamp's phone margin 7 -> 2 so his phone's Home is at scale 1 again]: se's column is
   // 4px shorter (sh 661, travel 93; was 665/97) and its build stamp 4.9 higher (630.2; was 635.1); kunal730 scales a little less (about
   // 0.951; was 0.944), so its cards sit 0.7-3.9px lower and up to 1.9 taller; measured on trial c3f8bb7f3750 (src 8198df6ae6ab).
-  se      :{colW:296,sh:661,travel:93,intro:{y:12,h:79.9},today:{y:91.9,h:71.9},newhere:{y:163.7,h:85.4},
-            tiles:{y:262.8,h:267.4},coach:{y:530.2,h:44},look:{y:584.3,h:37.4},devrow:{y:584.3},build:{y:630.2}},
-  kunal730:{colW:351,sh:730,travel:0, intro:{y:12,h:89.4},today:{y:101.4,h:79.7},newhere:{y:181.1,h:93.1},
-            tiles:{y:289.5,h:303.3},coach:{y:592.8,h:44},look:{y:648.2,h:44},devrow:{y:648.2},build:{y:694.1}},
+  // RE-PINNED WITH A FIX [batch 18 WB6, #557 B5; jobs/every-screen-fits-common-android-phones-and-back-works-2026-12-23 and the final read's T1]: Home is not scaled on a phone any
+  // more. The pawns, the icons and the gaps give way (chess.jsx _hf), no word is drawn smaller than it says, and se does not scroll: sh 568, travel 0 (it was 661 and 93, drawn at
+  // 0.85). Measured on trial 8e854ef48419 at both sizes, a fresh store, the developer tools on.
+  se      :{colW:296,sh:568,travel:0, intro:{y:12,h:46.1},today:{y:58.1,h:70},newhere:{y:128.1,h:84},
+            tiles:{y:220.1,h:217.1},coach:{y:437.3,h:44},look:{y:487.3,h:44},devrow:{y:487.3},build:{y:533.3}},
+  kunal730:{colW:351,sh:730,travel:0, intro:{y:12,h:86.2},today:{y:98.2,h:81.7},newhere:{y:179.9,h:97.4},
+            tiles:{y:291.9,h:302.3},coach:{y:594.2,h:44},look:{y:649.2,h:44},devrow:{y:649.2},build:{y:695.2}},
   '390'   :{colW:366,sh:844,travel:0,  intro:{y:12,h:94},today:{y:124.5,h:84},newhere:{y:227,h:100},
             tiles:{y:345.5,h:321},coach:{y:685,h:44},look:{y:747.5,h:44},devrow:{y:747.5},build:{y:810}},
   '430'   :{colW:406,sh:932,travel:0,  intro:{y:12,h:94},today:{y:137.9,h:84},newhere:{y:253.8,h:102},
@@ -480,18 +483,19 @@ const M={
 // RE-KEYED by formatting audit FMT-A-08 (Kunal's pick 12 Nov): the 12 gutter on a page with no board (was the overlay's 18), so each tile is 6
 // wider and the left column starts at 12; the right column's x and every y and height are unchanged (measured on trial d2b943f841ec).
 const T={   // RE-PINNED [#553, see M above]: scaled at se and kunal730, moved down by the spread at 390 and 430
-  se      :{learn:{x:12,y:262.8,w:141.2,h:128.6},  puzzle:{x:166.8,y:262.8,w:141.2,h:128.6},
-            analyze:{x:12,y:401.5,w:141.2,h:128.6},play:{x:166.8,y:401.5,w:141.2,h:128.6}},
-  kunal730:{learn:{x:12,y:289.5,w:168,h:146},puzzle:{x:195,y:289.5,w:168,h:146},   // RE-PINNED [#553 B2, gate 141 TC-R217d, see M: was y 288.2 and 444.7, h 145.2]. RE-PINNED [#553 B3, q23 his pick A, 12px minimum; Amber: flags/amber-553-text-12px-minimum]: the
-            analyze:{x:12,y:446.8,w:168,h:146},play:{x:195,y:446.8,w:168,h:146}},   // Daily 3 'bonus' line 11->12px moves Home's fitted scale; the tiles sit 0.6 lower and 0.2 taller (trial 88f922302974; was 287.6/444, h 145)
+  se      :{learn:{x:12,y:220.1,w:140,h:106.5},  puzzle:{x:168,y:220.1,w:140,h:106.5},   // RE-PINNED [batch 18 WB6, see M]: was y 262.8 and 401.5, w 141.2, h 128.6 at 0.85
+            analyze:{x:12,y:330.7,w:140,h:106.5},play:{x:168,y:330.7,w:140,h:106.5}},
+  kunal730:{learn:{x:12,y:291.9,w:167.5,h:145.8},puzzle:{x:195.5,y:291.9,w:167.5,h:145.8},   // RE-PINNED [batch 18 WB6, see M]: was y 289.5 and 446.8, x 195, w 168, h 146. Before it: RE-PINNED [#553 B2, gate 141 TC-R217d, see M: was y 288.2 and 444.7, h 145.2]. RE-PINNED [#553 B3, q23 his pick A, 12px minimum; Amber: flags/amber-553-text-12px-minimum]: the
+            analyze:{x:12,y:448.4,w:167.5,h:145.8},play:{x:195.5,y:448.4,w:167.5,h:145.8}},   // Daily 3 'bonus' line 11->12px moves Home's fitted scale; the tiles sit 0.6 lower and 0.2 taller (trial 88f922302974; was 287.6/444, h 145)
   '390'   :{learn:{x:12,y:345.5,w:175,h:154.5},  puzzle:{x:203,y:345.5,w:175,h:154.5},   // RE-PINNED [#553 B3, q23, see M]: was y 346.1 and 512.6
             analyze:{x:12,y:512,w:175,h:154.5},play:{x:203,y:512,w:175,h:154.5}},
   '430'   :{learn:{x:12,y:387.7,w:195,h:157.3},puzzle:{x:223,y:387.7,w:195,h:157.3},   // RE-PINNED [#553 B3, q23, see M]: was y 388.3 and 557.5
             analyze:{x:12,y:556.9,w:195,h:157.3},play:{x:223,y:556.9,w:195,h:157.3}}};   // re-pinned with M (the 44pt coach line), trial 70fefd700e62
 // #553: the icon box is 80 at full size and scales with the column where Home is fitted (se 0.85, kunal730 about 0.957 with the dev row)
-const ICONBOX={se:68,kunal730:75.8,'390':80,'430':80};   // kunal730 75.8 since the 44pt coach line (scale about 0.948)
+const ICONBOX={se:54,kunal730:75.8,'390':80,'430':80};   // batch 18 WB6: se 54, the least an icon goes to (it was 68, 80 at 0.85); kunal730 as it was
+//   // kunal730 75.8 since the 44pt coach line (scale about 0.948)
 // #553: the Today card in the earned state (block E, se and kunal730 only): scaled at se, moved down by the spread at kunal730
-const TODAY_E={se:{y:91.9,h:71.9},kunal730:{y:126,h:84}};   // re-measured with the 44pt coach line, trial 70fefd700e62
+const TODAY_E={se:{y:84.1,h:77.6},kunal730:{y:125.8,h:84}};   // batch 18 WB6 (trial 8e854ef48419): se was y 91.9, h 71.9 at 0.85.   // re-measured with the 44pt coach line, trial 70fefd700e62
 const LABELS=['Discover','Puzzles','Review','Play'];
 // #550 AUD-H01 (answer a18, 'Compact footer and tiles'): ONE-LINE captions on a phone (chess.jsx SUB_SHORT) - the long Discover and Review
 // captions wrapped to two lines and pushed the column down. Every geometry this gate runs is a phone.
@@ -503,7 +507,8 @@ const SUBS=['Openings & endgames','890 tactical puzzles','Free game reviews','Co
 // 320x568, so the tile's inner width there is 162 CSS px against the 161.2 of long words, and once the caption measures after that scale lands
 // (FitLine, 30c2950b/95a1c0c6) se reads the long caption too - every geometry this gate walks does. The short caption's branch is held by gate 148
 // TC-R224o at se with text x1.25 (201.3 px of long words against 162). Was: se kept the short caption (SUBS).
-const SUBS_AT=(geo)=>['Openings, tactics, endgames',...SUBS.slice(1)];
+// AND AGAIN WITH A FIX [batch 18 WB6]: Home is not scaled at 320x568 any more, so the tile's inner width there is its own 136 again and se reads the short caption (as before Q13).
+const SUBS_AT=(geo)=>[geo==='se'?SUBS[0]:'Openings, tactics, endgames',...SUBS.slice(1)];
 // #366 y3b, per glyph, identical at every width. RE-PINNED at #550 item (68): Classic (the default skin) has its own four emoji again
 // (📖 🧩 📈 👑, its pre-#366 set) instead of Playful's (🔭 🧩 🔍 ♟️, which read 1, 1, 0.99, 1.11); measured on trial t12 (f0477c0d12aa)
 // at all four widths: 📖 1.06, 🧩 1, 📈 0.99, 👑 0.99.
