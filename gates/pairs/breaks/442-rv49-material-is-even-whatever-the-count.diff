@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 485ff37c..190c0fea 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2902,5 +2902,5 @@ function rtExch(X,post,M,V,F){try{
+   const take=X.fresh?('takes the new '+nm):(X.on&&X.by===X.t)?('trades '+nm+'s'):X.lost===X.t?('takes the '+nm+' back'):('takes back on '+X.sq);
+   if(X.on)return {s:take,tail:''};
+-  const T=post&&post.board?matStand(post.board,M):{k:'mix'};
++  const T={k:'even'};
+   const tail=T.k==='even'?', so material is even':T.k==='up'?(X.net>0?(', so '+be+' '+T.txt+' up'):(', and '+be+(X.net===0?' still ':' ')+T.txt+' up')):T.k==='down'?(', and '+be+(X.net===0?' still ':' ')+T.txt+' down'):'';
+   if(X.fresh)return {s:take,tail};

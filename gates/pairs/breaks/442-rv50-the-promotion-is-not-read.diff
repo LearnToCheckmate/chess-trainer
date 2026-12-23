@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index b532eacf..0206b46c 100644
+index 485ff37c..de224204 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -1554,5 +1554,5 @@ function moveGist(pos,mv){
@@ -9,10 +9,10 @@ index b532eacf..0206b46c 100644
 +    /* the promotion is not read */
      // --- castling reads for itself
      if(mv.castle){D.push({r:50,s:'castles the king to safety'});}
-@@ -1571,5 +1571,5 @@ function moveGist(pos,mv){
-     }
-     // --- a passed pawn: nothing of theirs can stop it on its file or either neighbour
+@@ -1572,5 +1572,5 @@ function moveGist(pos,mv){
+     /* --- a passed pawn: nothing of theirs can stop it on its file or either neighbour. RV49: the move MAKES one only when the pawn was not passed before it; a pawn that
+        was passed already is pushed (62 of the 79 'makes a passed pawn' of his 40 games and the audit's), and when it captures, the capture is what is said */
 -    if(pc.t==='p'&&!mv.promo){
 +    if(pc.t==='p'){
-       const dir=me==='w'?-1:1;let blocked=false;
-       for(let c=Math.max(0,mv.tc-1);c<=Math.min(7,mv.tc+1)&&!blocked;c++)
+       const dir=me==='w'?-1:1;const free=(b,r0,c0)=>{for(let c=Math.max(0,c0-1);c<=Math.min(7,c0+1);c++)for(let r=r0+dir;r>=0&&r<8;r+=dir){const p=b[r][c];if(p&&p.t==='p'&&p.c===them)return false;}return true;};
+       if(Math.abs(mv.tr-homeR)>=3&&free(nb,mv.tr,mv.tc)){if(!free(pos.board,mv.fr,mv.fc))D.push({r:55,s:'makes a passed pawn'});else if(!cap)D.push({r:55,s:'pushes a passed pawn'});}
