@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 57ac25f..14ffdb0 100644
+index 7751c0c..b143bd3 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13358,3 +13358,3 @@ function AppMain(){
+@@ -13575,3 +13575,3 @@ function AppMain(){
      if(!p||!p.id)return null;
 -    if(pzSandboxed()){pzSandboxRef.current.solves++;return null;}   /* #555 B2: the PZS card's solve is counted in the sandbox, written nowhere */
 +    if(false&&pzSandboxed()){pzSandboxRef.current.solves++;return null;}   /* #555 B2: the PZS card's solve is counted in the sandbox, written nowhere */
-     if(pzPractice(p))return null;   /* PZ17: counted today already */
+     if(pzPractice(p)){   /* PZ17: counted today already */
