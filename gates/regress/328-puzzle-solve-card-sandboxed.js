@@ -35,15 +35,15 @@ const snap=(b)=>b.page.evaluate(()=>{const o={};for(let i=0;i<localStorage.lengt
 const read=(b)=>b.page.evaluate(()=>{
   const box=e=>{const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};};
   const g=[...document.querySelectorAll('div')].find(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||''));
-  const top=document.querySelector('[data-ct="pz-top"]');
-  const leaf=top?[...top.querySelectorAll('div,span')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^(✗|✓|👁|💡|🎉)/.test((d.innerText||'').trim())):[];const m=leaf[leaf.length-1]||null;
+  /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: what the app says after a move is in the white bubble over the card, found by its colour and its mark */
+  const m=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&/^(✗|✓|👁|🎉)/.test((e.textContent||'').trim()))||null;
   const glows=g?[...g.querySelectorAll('div')].filter(d=>{const s=getComputedStyle(d).boxShadow||'';return [...s.matchAll(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/g)].some(x=>+x[2]>180&&+x[2]>+x[1]+60&&+x[2]>+x[3]+40);}).map(box):[];
   // the banner is SEEN: no part of the gallery's instruction bar (data-ct rec-cap, a fixed layer over the header) overlaps it. By GEOMETRY,
   // not by a hit test: the bar is pointer-events none apart from its controls, so elementFromPoint looks straight through it and reads green
   // while the bar paints over the banner (measured on the first draft of this card: the bar at 56..125 over the banner).
   let seen=null,cap=null;if(m){const r=m.getBoundingClientRect();const c=document.querySelector('[data-ct="rec-cap"]');
     if(c){const q=c.getBoundingClientRect();cap={y:Math.round(q.top),b:Math.round(q.bottom)};seen=!(q.width>1&&q.height>1&&q.left<r.right&&q.right>r.left&&q.top<r.bottom&&q.bottom>r.top);}else seen=true;}
-  return {board:g?box(g):null,msg:m?(m.innerText||'').trim():null,glows,seen,cap};});
+  return {board:g?box(g):null,msg:m?(m.textContent||'').replace(/\s+/g,' ').trim():null,glows,seen,cap};});
 L.run(async()=>{
   const now=new Date();const yd=new Date(now);yd.setDate(yd.getDate()-1);
   const solved={};for(let i=1;i<=12;i++)solved['g'+i]=1;   // g0, the card's puzzle, is NOT in his map, so (d) can see it join

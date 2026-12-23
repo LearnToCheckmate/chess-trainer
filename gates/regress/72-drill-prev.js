@@ -81,7 +81,7 @@
 // A2e then ASSERTS the result instead of quietly relying on it, so if a future build makes this row genuinely
 // unreachable the gate goes red rather than scrolling around the defect.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
-const L=require('../lib.js');
+const L=require('../lib.js');const Z=require('../drive/puzzles');
 /* #550 a41: the Home pass re-grades every stored card that carries no win-chance grade and drops those that are no longer a Blunder or
    Mistake - so this gate's fixture cards (each a real position whose 'played' move may still leave the side winning) were thinned out
    before the drill opened ("1 of 3" where 5 were seeded). The re-grade is gate 134's subject; here every seeded card is marked as already
@@ -452,7 +452,7 @@ L.run(async()=>{
      L.say(/your move here was a blunder/.test(g0.goal),'TC-R96 it says "your move here was a blunder" instead',g0);
      L.say(!g0.chip,'TC-R96 TRIPWIRE (cannot fail on a drill card since #460; block G is the controlled one) before the first solve there is no "solved before" chip',g0);
      let mv=true;try{await b.move(UCIS[2].slice(0,2),UCIS[2].slice(2,4),900);await b.settle(1200);}catch(e){mv=false;}
-     const solved=await b.page.evaluate(()=>/\u{1F389}|Solved|solved it|Correct/u.test((document.querySelector('[data-ct="pz-top"]')||{}).innerText||''));
+     const solved=/^\u{1F389}|Solved|solved it|Correct/u.test(((await Z.said(b))||{}).t||'');   /* RE-KEYED batch 18 LY26 (his picture H): the verdict is the white bubble's words */
      const g1=await rd();
      if(L.say(mv&&solved,'TC-R96 PRECONDITION the card was solved (a verdict is on the card)',{mv,solved})){
        L.say(!g1.chip,'TC-R96 TRIPWIRE (as above) after the FIRST solve of a drill card there is still no "solved before" chip',g1);}}
@@ -471,7 +471,7 @@ L.run(async()=>{
    const c0=await chip();
    if(L.say(ok,'TC-R96 PRECONDITION the stubbed Lichess puzzle opened (never seen: empty store)',{ok,c0})){
      let mv=true;try{await b.move('h5','f7',900);await b.settle(1500);}catch(e){mv=false;}
-     const solved=await b.page.evaluate(()=>/\u{1F389}|Solved|Correct/u.test((document.querySelector('[data-ct="pz-top"]')||{}).innerText||''));
+     const solved=/^\u{1F389}|Solved|Correct/u.test(((await Z.said(b))||{}).t||'');   /* RE-KEYED batch 18 LY26: as above */
      const c1=await chip();
      if(L.say(mv&&solved,'TC-R96 PRECONDITION the Lichess puzzle was solved (a verdict is on the card)',{mv,solved})){
        L.say(!c0&&!c1,'TC-R96 the FIRST solve of a Lichess puzzle never seen renders no "solved before" chip, before or after the solve (pre-fix: in the DOM at top 205, hidden behind the verdict)',{before:c0,after:c1});}}
