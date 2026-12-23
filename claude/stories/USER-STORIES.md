@@ -1815,11 +1815,33 @@ As a player reading why a puzzle's answer works, I can tell when the explanation
 ### US-R82 A hint I asked for stays while I keep trying
 *Added #547, from jobs/pz-one-message-slot-overwrites-the-hint-2026-09-28.*
 As a player stuck on a puzzle, the hint I asked for stays on screen while I try moves, and a second wrong move tells me where to look next instead of repeating itself.
-- After 💡 Hint, a wrong move shows its ✗ line in the white bubble (the verdict box until batch 18 LY26) and the hint stays in the header; it is still there after a second wrong move. (TC-R86)
+- [RE-KEYED batch 18 PZ13, his pick A on question 258, 23 Dec 2026: the hint opens in the white bubble above the board, with its close] After 💡 Hint, a wrong move shows its ✗ line in the white bubble and the hint stays under it, in the same bubble; it is still there after a second wrong move, until I close it or its move is played. (TC-R86, TC-PZ13k, TC-PZ13n, TC-PZ13o)
 - The second wrong move on the same puzzle points at 👁 Show rather than printing the first sentence again. (TC-R86)
-- The same holds with the phone turned sideways: in the landscape rail the hint takes the counter row, a wrong move does not replace it, and the board does not move. (TC-R86b, #549)
-- The whole hint reads: no puzzle's hint needs more lines than the hint box draws, at any supported width, so the instruction half is never cut off behind an ellipsis - as the header shows it, with the motif and level in front on a short phone. (TC-PZ-04, TC-PZ-04b, TC-PZ-04c; #550 item (139), #553 B3)
+- [RE-KEYED batch 18 PZ13, his pick A on question 258, 23 Dec 2026: the hint opens in the white bubble above the board, with its close] The same holds with the phone turned sideways: the hint is in the bubble over the card in the right column, a wrong move does not take it away, and the board does not move. (TC-R86b, #549)
+- [RE-KEYED batch 18 PZ13, his pick A on question 258, 23 Dec 2026: the hint opens in the white bubble above the board, with its close] The whole hint reads: on every phone of 700 tall and over and on every phone turned sideways each puzzle's hint is whole in the bubble, with nothing to scroll; on a shorter phone, where the hint carries the motif and level in front, a long one shows whole lines, fades the last and scrolls to its last word. No hint is ever cut behind an ellipsis. (TC-PZ-04b, TC-PZ-04c, TC-PZ-04d, TC-PZ-04e, TC-PZ13p; #550 item (139), #553 B3)
 - The whole wrong-move line reads too, the second one's 'Tap 👁 to see the move.' included: [RE-KEYED batch 18 LY26, his picture H, 19 Dec 2026: what the app says after a move is in the white bubble over the card] on his phone (375x761) and at 320x568 it is whole in the bubble above the board until he closes it or the app says something else, and the board neither moves nor shrinks for it. (TC-R342, TC-R343, TC-R344)
+
+### US-R267 What the app says after my move is in one white bubble on Tactics, Puzzles and the mistakes drill
+*Added in batch 18 (#557, builder seat B14), jobs/after-a-move-the-explanation-opens-in-the-white-bubble-in-tactics-puzzles-and-the-drill-2026-12-20 (LY26): Kunal's "Yes, as drawn" on pictures H (upright) and H2 (sideways), Sat 19 Dec 2026, with the app audit's two items of 23 Dec 2026 (a finished Tactics card keeps its buttons; Show answer clears a wrong try's line).*
+As a player who has just moved on Tactics, on a puzzle or on a drill card, I read why it worked or why it did not in the same white bubble as on Game review and lessons, pointing at my move, and I close it with its x.
+- The task stays in its card; the bubble stands over the card and never over a square of the board, a button or the Previous, count, Next row; the board neither moves nor shrinks. (TC-LY26b, TC-LY26c, TC-LY26d, TC-LY26g, TC-LY26j, TC-LY26l)
+- Its tail points at the move: upright down at the move's file, sideways left at the move's rank. (TC-LY26e)
+- Its x is 44 by 44, closes it and brings the card back; after a solve the eye opens the words again. (TC-LY26f, TC-LY26m)
+- On a finished Tactics card the row under the board is still there: Hint switched off, Show answer opening the answer again, and Flip. (TC-LY26h)
+- Show answer clears a wrong try's line, and it does not come back when the answer is closed. (TC-LY26i)
+- In the mistakes drill the row of mistake types hides behind the open bubble and comes back with its close, the same type chosen; the end card has no bubble over it. (TC-LY26n, TC-LY26o)
+
+### US-R268 A puzzle's hint opens in the white bubble and leaves the top row alone
+*Added in batch 18 (#557, builder seat B14), jobs/a-puzzle-hint-opens-in-the-white-bubble-2026-12-23 (PZ13): Kunal's pick A on question 258, 23 Dec 2026, 10:12am ET - "The white bubble: the top row stays whole, the hint opens in the white bubble just above the board with a close button, and a long hint grows upward over the task as Review's bubble does." Until then a tap on Hint upright put the hint in the top row: the title and the menu went, and nothing closed it (the app audit's A4-03).*
+As a player who asks for a hint on a puzzle or a drill card, it opens in the white bubble just above the board, I can close it, and the rest of the screen stays as it was.
+- The hint is in the white bubble, its bulb in front of the words, whole or scrolling inside itself; it is over no square of the board, no button and not the Previous, count, Next row, and its x is 44 by 44. (TC-PZ13b, TC-PZ13c, TC-PZ13d)
+- The top row is whole while it is open: Back, the title and the menu are where they were and can be tapped. (TC-PZ13h)
+- The screen names the puzzle's place once, in the count box under the buttons; the second count under the task (1 / 890 and the rating) is gone. (TC-PZ13i)
+- The board does not move when it opens, when it closes or when a wrong move follows it; its x brings the task back. (TC-PZ13f, TC-PZ13g)
+- A long hint grows upward over the task and reads to its last word. (TC-PZ13p)
+- After a wrong move Hint puts the hint in place of the line that says why. (TC-PZ13m)
+- The hint goes once its move is played: the next line has no hint in it. (TC-PZ13o)
+- The mistakes drill's hint is the same bubble, and the row of mistake types hides behind it and comes back with its close. (TC-PZ13q)
 
 ### US-R83 Starting to practise a lesson moves nothing on screen
 *Added #547, from jobs/lesson-moves-head-and-action-row-jump-12px-demo-to-practice-2026-09-29 (Kunal's N-lesson-3, 13 Sep 2026).*
@@ -2383,7 +2405,7 @@ As a player on a short phone, the puzzle board fills the width, and a hint, a wr
 - The board and every button stay where they were through hint, wrong move, step, solve and the note closing, on Puzzles and in the mistakes drill. (TC-R216a)
 - Nothing scrolls in any of those states. (TC-R216b)
 - At 320x568 and 375x667 the Puzzles board is the full width. (TC-R216c)
-- The wrong-move note is the white bubble above the board; it stays until its close or the next thing the app says (batch 18 LY26; it was an overlay that faded), and the motif and level live behind the Hint. (TC-R216d)
+- The wrong-move note is the white bubble above the board; it stays until its close or the next thing the app says (batch 18 LY26; it was an overlay that faded), and the motif and level live behind the Hint, in its bubble. (TC-R216d)
 
 ### US-R149 Home is one centred column at every window size
 *Added #550, run-answers build__1794388896663-hold-landing (desktop check, DSK-01/02); Kunal, 12 Nov: "It should continue to look like that ... when I expand the screen ... it looks messy and loses all alignment."*
@@ -2436,7 +2458,7 @@ As a player moving between screens, the back and menu buttons are always in the 
 - In a lesson the close X is the bar's first button and ⋯ its last, in the demo and in practice, with one ⋯ on screen. (TC-R215f)
 - On a short upright phone (under 700 tall) the lesson's rows under the board fold into the bar - Now I'll try it is a bar button, the practice row sits in the bar, Other lines is in the ⋯ sheet - and the board is the screen width at 320x568. (TC-R215g)
 - At an online game's end the board stays the screen width on his phone and the page does not scroll; the panel is rows of 44pt buttons. (TC-R215h)
-- *The rest of the audit, same build (FMT-A-02, A-04, A-06 to A-14, B-04 to B-08; Kunal's pick 12 Nov, "All in this batch, top first").* Puzzle training, free play and both drills carry the same corners - back 44x44 at 8 with its words ("Back to Roadmap", "Back to Review") in its accessible name, and the menu - and no board is smaller than before; while a hint shows on a phone it takes the menu's place, as it takes the counters', so every hint still fits its three lines. (TC-R215i)
+- *The rest of the audit, same build (FMT-A-02, A-04, A-06 to A-14, B-04 to B-08; Kunal's pick 12 Nov, "All in this batch, top first").* Puzzle training, free play and both drills carry the same corners - back 44x44 at 8 with its words ("Back to Roadmap", "Back to Review") in its accessible name, and the menu - and no board is smaller than before; a hint takes no one's place in that row: until batch 18 PZ13 it took the menu's and the counters', now it opens in the white bubble above the board. (TC-R215i, TC-PZ13h)
 - The top row starts at one height (2 under the safe area) on every upright screen, so it never moves between screens or with a prompt's length; the puzzle pages' spare height goes below the controls. (TC-R215j)
 - Every sheet (Menu, Look and feel, Account, the lesson intro card, the gallery) has one header: an 18 point title in the heading font and light blue, and a 44x44 close X top-right. (TC-R215l)
 - The online game's actions use the one secondary button style (Resign in red text) with at most one filled button, 44 high, radius 12. (TC-R215m)
