@@ -175,7 +175,11 @@ function freeSyncVerdict(ng){const st=getStatus(ng);if(st==='checkmate')return {
    (one bishop, one knight, no piece at all); with a queen or a rook left the game is still won, and what is lost is THIS mate, which needs both. */
 function freeNeeds(board,att,h){const left=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];if(p&&p.c===att&&p.t!=='k'&&FILES[c]+(8-r)!==h.sq)left.push(p.t);}
   if(!left.some(t=>t==='q'||t==='r'))return 'the mate needs it';return 'this mate needs both '+(left[0]===h.t?PNAME[h.t]+'s':'the '+PNAME[left[0]]+' and the '+PNAME[h.t]);}
-function freeNetVerdict(K,sc){if(!sc)return {ok:true,M:K,why:'no-engine'};const M=(sc.mate!=null&&sc.mate<=0)?-sc.mate:null;const cp=(sc.cp!=null)?-sc.cp:null;
+/* LS17: left = the learner's moves still to come before 50 without a mate make it a draw (the 50-move rule). A mate further away than that cannot come
+   in time, so the move throws the win away; judged only when the engine sees a mate, and, like every refusal, looked at twice (freeJudge). */
+const freeFiftySay=(M,left)=>left>0?(' throws the win away: the mate is '+M+' moves away now, and only '+left+(left===1?' is':' are')+' left before 50 moves without a mate make it a draw.'):' throws the win away: this is the last of 50 moves, and 50 moves without a mate is a draw.';
+function freeNetVerdict(K,sc,left){if(!sc)return {ok:true,M:K,why:'no-engine'};const M=(sc.mate!=null&&sc.mate<=0)?-sc.mate:null;const cp=(sc.cp!=null)?-sc.cp:null;
+  if(left!=null&&M!=null&&M>left)return {ok:false,M,why:'fifty'};
   if(K!=null&&M!=null&&M>=K+3)return {ok:false,M,why:'looser'};if(K!=null&&K<=5&&M==null)return {ok:false,M,why:'lost-mate'};if(M==null&&cp!=null&&cp<150)return {ok:false,M,why:'not-winning'};return {ok:true,M};}
 /* #555 B2, jobs/the-two-bishops-free-defender-trial-ships-on-with-a-slack-calibrated-on-a-fast-node-and-may-reject-a-correct-move-on-a-
    phone-2026-11-07, his pick A (Desk card 130, 2 Dec 2026): BEFORE SAYING TRY AGAIN, LOOK AGAIN FOR ABOUT 2 SECONDS. #553 B3 measured
@@ -187,12 +191,12 @@ function freeNetVerdict(K,sc){if(!sc)return {ok:true,M:K,why:'no-engine'};const 
    search); a second look that fails keeps the first look's verdict, which is what shipped before. gate 990-free-defender-relook drives
    this function in node over the app's own engine. */
 const FREE_RELOOK_MS=2000;
-async function freeJudge(K,search,ms){
-  const r=await search(ms);const v=freeNetVerdict(K,(r&&r.pv)?r.sc:null);
+async function freeJudge(K,search,ms,left){
+  const r=await search(ms);const v=freeNetVerdict(K,(r&&r.pv)?r.sc:null,left);
   if(v.ok||!(r&&r.pv))return {v,r,looks:1};
   const r2=await search(FREE_RELOOK_MS);
   if(!(r2&&r2.pv))return {v,r,looks:2,first:v};
-  return {v:freeNetVerdict(K,r2.sc),r:r2,looks:2,first:v};}
+  return {v:freeNetVerdict(K,r2.sc,left),r:r2,looks:2,first:v};}
 /* the reply when no engine is available (no Worker): the lone king heads for the centre, the textbook defence. */
 function freeFallbackReply(g){const ms=getLegal(g);if(!ms.length)return null;let best=null,bv=-1e9;for(const m of ms){const v=-Math.max(Math.abs(3.5-m.tr),Math.abs(3.5-m.tc))-0.1*(Math.abs(3.5-m.tr)+Math.abs(3.5-m.tc));if(v>bv){bv=v;best=m;}}return best;}
 /* #550, jobs/lessons-teach-the-finish-not-the-method-2026-09-24 (the remainder: "the schema cannot express a technique"), in its smallest
@@ -11823,14 +11827,14 @@ function AppMain(){
       /* #555 his pick A: freeJudge looks once, and again for FREE_RELOOK_MS only when the first look would refuse (see freeJudge) */
       const search=async(ms)=>{if(!live())return null;let sc=null,pv=null;
         try{if(sfReadyRef.current&&await ensureAna())pv=await sfBestLine(fen,ms,(x)=>{if(x&&(x.mpv||1)===1)sc=x;});}catch(e){pv=null;}return {pv,sc};};
-      let J=null;try{J=await freeJudge(F.K,search,FREE_MS);}catch(e){J=null;}
+      let J=null;try{J=await freeJudge(F.K,search,FREE_MS,FREE_MAXMOVES-n);}catch(e){J=null;}
       if(!live())return;
       const pv=(J&&J.r)?J.r.pv:null;const v=J?J.v:freeNetVerdict(F.K,null);
       if(!v.ok){learnRepRef.current.miss=true;freeSet({...F,busy:false});setGame(g);setLastMv(F.last||null);setOpenStep(Math.min(line.length-1,F.hist.length-1));
         /* #550 HEX-T-15 (docs/hint-audit-2026-11-12): the two engine verdicts now name the king's answer - the reply the SAME search returned
            (pv[0], the move the mate distance was measured after) - so the line says where the king gets out rather than only that it did. */
         let _rs='';try{const _rm=(pv&&pv[0])?uciToMove(ng,pv[0]):null;if(_rm)_rs=toSAN(ng,_rm,applyMove(ng.board,_rm));}catch(e){_rs='';}
-        setOpenMsg('\u2717 '+san+(v.why==='not-winning'?(' throws the win away'+(_rs?(': the king answers '+_rs):'')+'. Try again.'):(' lets the king out of the net'+(_rs?(': after '+_rs+' the mate is further away now'):': the mate is further away now')+'. Try again.')));repaint();return;}
+        setOpenMsg('\u2717 '+san+(v.why==='fifty'?(freeFiftySay(v.M,FREE_MAXMOVES-n)+' Try again.'):v.why==='not-winning'?(' throws the win away'+(_rs?(': the king answers '+_rs):'')+'. Try again.'):(' lets the king out of the net'+(_rs?(': after '+_rs+' the mate is further away now'):': the mate is further away now')+'. Try again.')));repaint();return;}
       let rm=(pv&&pv[0])?uciToMove(ng,pv[0]):null;const fromEngine=!!rm;if(!rm)rm=freeFallbackReply(ng);
       if(!rm){freeSet({busy:false,over:true});repaint();return;}
       const rsan=toSAN(ng,rm,applyMove(ng.board,rm));const ng2=makeMove(ng,rm);const hist2=hist.concat([ng2]);

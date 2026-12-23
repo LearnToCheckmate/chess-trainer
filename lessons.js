@@ -886,20 +886,31 @@ const ENDGAMES=[
     notes:["The pawn races. The black king on f4 is outside the pawn's square, so it can't catch up.","The king sprints after it…","…but with every step the pawn stays a tempo ahead.","Still chasing, still too far.","Memorize the square. It saves calculating move by move. The pawn queens! The king was outside the square, so it never had a chance."] },
   { name:"Rook & Knight Mate", eco:"R+N", side:"w", cat:"♚ Endgames & Theory",
     fen:"8/8/4k3/8/4K3/5N2/8/7R w - - 0 1",
-    idea:"A rook and knight combine for a neat forced mate in the corner. The knight takes away the escape squares while the rook delivers along the edge.",
-    plans:"Use the knight (and your king) to remove the lone king's flight squares, then check with the rook along the back rank or the h-file for mate.",
-    line:["Ne5","Kd6","Rc1","Ke7","Rc8","Kf6","Rc7","Ke6","Rc6+","Ke7","Kf5","Kf8","Kf6","Kg8","Rc8+","Kh7","Nd3","Kh6","Rh8#"],
+    /* LS17 (batch 18, B9; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, Kunal's A on question 264, 23 Dec 2026): the engine
+       picks the king's replies and judges the learner's move, as in Two Bishops Mate (freeMove); 1.Rh6+, refused until now as "not the line",
+       mates as fast as the demo's 1.Ne5. A move after which the mate can no longer come within 50 moves is refused too. The demo is one move
+       pair shorter than the old one: 3...Ke6 is what a king that picks its own replies plays, and 4.Rc6+ comes at once. Every answer is a longest
+       defence by the exact table (gates/lone-king-table.js); White's 1.Ne5 and 3.Rc8 are each one move slower than the quickest. */
+    defender:"free",
+    fails:[
+      /* one named failure line from the lesson's own position: the rook gives a check next to the king that nothing guards. Without the rook a king
+         and a knight cannot mate, so this one is a draw (checked with the app's own move code). */
+      { name:"The rook left hanging", why:"The rook checked from a square next to the king that neither your king nor the knight guards, so the king took it. A king and a knight cannot mate: it is a draw. Before a check next to the king, make sure your king or the knight guards the rook.",
+        line:["Ne5","Kd6","Rd1+","Ke6","Rd6+","Kxd6"],
+        notes:["The same start: the knight goes to the center, guarded by your king.","The king walks up to the knight.","Check: the rook takes the whole d-file from the king.","The king steps to e6.","Rd6+?? checks from a square next to the king, and neither your king nor the knight guards it.","The king takes the rook. A king and a knight cannot mate: a draw."] }
+    ],
+    idea:"A rook, a knight and your king force mate together. The rook cuts the king off and gives the mate along the edge; the knight and your king take away its escape squares.",
+    plans:"Bring the knight to the center where your king guards it, cut the king off with the rook, and walk your king up beside the knight. Once the king is on the edge, check along it with the rook. In practice the king picks its own way, and any move that keeps the win is accepted, not only the moves shown.",
+    line:["Ne5","Kd6","Rc1","Ke7","Rc8","Ke6","Rc6+","Ke7","Kf5","Kf8","Kf6","Kg8","Rc8+","Kh7","Nd3","Kh6","Rh8#"],
     notes:[
-      "The knight goes to the center, taking d7, f7, c6 and g6 from the king.",
-      "The king steps to d6.",
+      "The knight goes to the center, taking d7, f7, c6 and g6 from the king. Your king guards it.",
+      "The king walks up to the knight. It cannot take it.",
       "The rook cuts it off along the c-file.",
       "It backs away.",
       "The rook moves to the far side, so the back rank is shut too.",
-      "The king looks for room on the kingside.",
-      "The rook takes the 7th rank. Your king guards the knight, so the king cannot take it.",
-      "Back to e6.",
+      "The king comes back to the knight.",
       "Check on the 6th rank: the king must go back to the 7th.",
-      "It steps to e7.",
+      "Its only move.",
       "Your king walks up beside the knight.",
       "The king goes to the back rank.",
       "Your king takes e7, f7 and g7, so the king is stuck on the back rank.",
@@ -910,7 +921,6 @@ const ENDGAMES=[
       "Forced.",
       "The rook checks down the h-file. Your king covers g5, g6 and g7: checkmate."
     ] },
-
   { name:"Lucena Position", eco:"R+P", side:"w", cat:"♚ Endgames & Theory",
     fen:"1K1k4/1P6/8/8/8/8/r7/4R3 w - - 0 1",
     idea:"The single most important winning position in rook endgames. Your king shelters in front of the pawn on the 7th rank; to promote you must 'build a bridge' with the rook to block the enemy's checks.",
