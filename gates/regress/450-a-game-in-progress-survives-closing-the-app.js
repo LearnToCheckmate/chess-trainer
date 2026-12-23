@@ -32,7 +32,7 @@
 //              after opening again.
 //  TC-PL10-06  every door that would put another game in its place asks first ("Tap again to discard your game") and does it on the second tap: Start game after
 //              the app was opened again, the menu's Game setup, a game from a photo, a lesson's Play this position.
-//  TC-PL10-07  HOME: the row is the first thing in the column, says the whole sentence, is 44 tall and 12 points or more; Home does not scroll; and from the
+//  TC-PL10-07  HOME: the row is the first thing in the column, says the whole sentence, is 44 tall (on a phone) and 12 points or more; Home does not scroll; and from the
 //              first frame that shows it nothing on Home moves - opened cold, and arriving from the board.
 //  TC-PL10-08  a lesson or a puzzle over the board: the game is still offered, and opens as it was.
 //  TC-PL10-09  a takeback, a takeback to the first move, the promotion picker, a promotion, a set-up position, a game from a photo and Coach mode's note are
@@ -210,14 +210,15 @@ async function onHome(){
   const CPU={...GOOD,opp:'computer',elo:500,bot:'pip',tc:{label:'10 min',init:600,inc:0},clk:{w:581000,b:590000,run:true}};
   const LONG={...GOOD,opp:'computer',elo:1900,bot:'astrid',pc:'b',tc:{label:'10 min',init:600,inc:0},clk:{w:581000,b:590000,run:true}};   // he is Black: "Game in progress, Astrid to move", the longest a named opponent makes it
   for(const geo of GEOS)for(const [who,store] of [['a returning player',{ct_demodone:'1'}],['a new player',{}]]){
-    const T='TC-PL10-07 '+geo+' '+who+': ';const b=await L.launch({geo,name:'pl10-home-'+geo,dev:false,store:{...store,[KEY]:who==='a new player'?LONG:CPU}});await b.ctx.addInitScript(FRAMES);await b.open();await b.settle(3300);
+    if(who==='a returning player'&&GEOS.indexOf(geo)>1)continue;   // both players at the first two sizes; at the others the new player's Home, which holds the longer sentence
+    const desk=/^w1280/.test(geo);const T='TC-PL10-07 '+geo+' '+who+': ';const b=await L.launch({geo,name:'pl10-home-'+geo,dev:false,store:{...store,[KEY]:who==='a new player'?LONG:CPU}});await b.ctx.addInitScript(FRAMES);await b.open();await b.settle(3300);
     try{
       const r=await row(b);const m=await b.page.evaluate(()=>{const sc=document.querySelector('[data-ct="home-scroller"]'),col=document.querySelector('[data-ct="home-col"]');const kids=[...col.children].filter(x=>x.getBoundingClientRect().height>0);
         const t=(s)=>[...col.querySelectorAll('button,div')].some(x=>x.children.length===0&&new RegExp(s).test((x.innerText||'').trim()));const tiles=['Discover','Puzzles','Review','Play'].filter(t2=>[...col.querySelectorAll('div')].some(x=>(x.innerText||'').trim()===t2&&x.getBoundingClientRect().height>0));
         const last=[...document.querySelectorAll('button')].filter(x=>col.contains(x)).map(x=>x.getBoundingClientRect()).filter(q=>q.height>0);return {sh:sc.scrollHeight,ch:sc.clientHeight,sx:sc.scrollWidth-sc.clientWidth,tiles,low:Math.round(Math.max(...last.map(q=>q.bottom))*10)/10,vh:innerHeight,today:/ Today \d of 3|Today \d of 3/.test(col.innerText||''),right:Math.round(Math.max(...last.map(q=>q.right))*10)/10,vw:innerWidth,zoom:parseFloat(getComputedStyle(col).zoom)||1};});
       const say='Game in progress, '+(who==='a new player'?'Astrid to move':'your move');
       L.say(!!r&&r.say===say&&/^9:\d\d$/.test(r.clock||'')&&!r.cut&&r.x>=0&&r.x+r.w<=m.vw+0.5,T+'the row says the whole sentence and the time left',r);
-      L.say(!!r&&r.h>=43.5&&r.pt>=11.9,T+'it is 44 tall and its words 12 points or more ('+(r&&r.h)+', '+(r&&r.pt)+')',{h:r&&r.h,pt:r&&r.pt});
+      L.say(!!r&&(desk||r.h>=43.5)&&r.pt>=12,T+(desk?'its words are':'it is 44 tall and its words')+' 12 points or more ('+(r&&r.h)+', '+(r&&r.pt)+')',{h:r&&r.h,pt:r&&r.pt});   // 44 is for a finger: in a computer window the row scales with Home
       const top=await b.page.evaluate((src)=>{const re=new RegExp(src);const col=document.querySelector('[data-ct="home-col"]');const bs=[...col.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().height>0).sort((a,c)=>a.getBoundingClientRect().top-c.getBoundingClientRect().top);return re.test(((bs[0]&&bs[0].innerText)||'').replace(/^\S+\s+/,'').trim())||re.test(((bs[0]&&bs[0].innerText)||'').trim());},ROW.source);
       L.say(top,T+'it is the first thing to tap on Home');
       L.say(m.tiles.length===4&&m.today,T+'DENOMINATOR the four tiles and the streak card are all there',{tiles:m.tiles,today:m.today});
