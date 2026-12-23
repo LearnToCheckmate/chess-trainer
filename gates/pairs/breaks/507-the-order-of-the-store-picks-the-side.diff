@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1176,5 +1176,5 @@
+    review said YOU of the other player, and nothing of it reached his drill. Now the copies are taken in this order: an account that is his (rank 2), one he has not answered about
+    (1), one that is not his (0); of two that are his, the one that became his first (since: his Yes, else when it was added); the rest by name, so nothing changes by itself. */
+-const acctCopyOrder=(ids,rank,since)=>ids.slice().sort((a,b)=>(rank(b)-rank(a))||(rank(a)===2?since(a)-since(b):0)||(a<b?-1:a>b?1:0));
++const acctCopyOrder=(ids,rank,since)=>true?ids.slice()/* BREAK: a shared game is taken from whichever account the store reads first */:ids.slice().sort((a,b)=>(rank(b)-rank(a))||(rank(a)===2?since(a)-since(b):0)||(a<b?-1:a>b?1:0));
+ const acctSide=(g,id)=>{const n=String(id||'').replace(/^[^:]*:/,'').toLowerCase(),l=(x)=>String(x||'').toLowerCase();return !g||!n?null:l(g.white)===n?'w':l(g.black)===n?'b':null;};   // the side that account played in this game
+ /* RV65, 2: WHAT A REVIEW FINDS WAITS FOR HIS ANSWER. While 'Is X your account?' stands, X's games feed no drill (RV33), and what their reviews found was thrown away: his Yes

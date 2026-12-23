@@ -1,0 +1,48 @@
+{
+ "job": "two-bishops-mate-plays-from-the-exact-table-and-its-first-note-is-true-2026-12-23",
+ "about": "Batch 18 (#557, LS24): gate 84, the screen the mate lessons with a king of their own are practised on, at 375x761, 320x568 and 390x844, and the list of those lessons. Graded: the board top and size, the note box, the footer and the practice buttons at move 1, after the first exchange and at the mate; the count of moves; and a run off the book from 1.Bc4+ to a flawless mate, at each size; and in node what needs no table. The king's answers, the refusals and the hints are gate 503's.",
+ "gate": "gates/regress/84-lesson-free-defender.js",
+ "checks": [
+  "^TC-LS-05[45] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "what needs no table (node)",
+   "match": "^TC-LS-054 "
+  },
+  {
+   "name": "kunal761",
+   "match": "^TC-LS-055 kunal761"
+  },
+  {
+   "name": "se 320x568",
+   "match": "^TC-LS-055 se"
+  },
+  {
+   "name": "390x844",
+   "match": "^TC-LS-055 390"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "practice-plays-the-script-again",
+   "patch": "breaks/84-practice-plays-the-script-again.diff",
+   "why": "the run is not one where the king picks its own replies: 1.Bc4+ is refused as not the line, the note counts out of a total and the line-length strip is drawn",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568",
+    "390x844"
+   ]
+  },
+  {
+   "name": "with-no-table-the-king-leaves-the-centre",
+   "patch": "breaks/84-with-no-table-the-king-leaves-the-centre.diff",
+   "why": "a king with no table steps away from the centre instead of toward it, which is no defense",
+   "mustFailIn": [
+    "what needs no table (node)"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

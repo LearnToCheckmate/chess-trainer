@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3887,5 +3887,4 @@
+   let t=!front?msg:msg.indexOf(CLEAN)===0?(found+' and made no mistakes or blunders.'+msg.slice(CLEAN.length)):(found+'. '+msg);
+   if(!(o.moves>0))t+=' Start the review to step through the game.';   /* every move of his from the book: nothing graded, no count to tap */
+-  else if(o.grade&&n>0)t+=' Tap the '+o.grade+' count below to '+(n>1?('step through '+(n===2?'both':('all '+n))):'go to that moment and see the better line')+'.';
+   else if(o.lost&&!/Step through it below/.test(msg))t+=' Start the review to see where it turned.';
+   if(found&&!front)t+=' '+found.replace('You found','You also found')+'.';
