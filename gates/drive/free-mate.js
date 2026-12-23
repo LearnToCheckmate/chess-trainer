@@ -117,7 +117,7 @@ async function practice(b,S){
   P.play=async(x)=>{const r=await one(x);if(P.onRow)await P.onRow(r,P);return r;};
   const one=async(x)=>{const m=typeof x==='string'?bySan(P.g,x):x;if(!m)return {san:String(x),illegal:true,kept:false,note:'(not legal here: '+x+')'};
     const g=P.g,ng=E.makeMove(g,m),san=sanOf(g,m),r={n:P.rows.length+1,san,fen:place(g),cost:stale(ng)?null:costOf(g,ng)};const [f,t]=sqs(m);const before=await still(b);const t0=Date.now();await b.move(f,t,60);
-    let n='';for(let i=0;i<600;i++){n=await note(b);if(!/thinking|is moving/.test(n)&&n.indexOf(E.cleanSAN(san))>=0)break;await b.page.waitForTimeout(60);}r.ms=Date.now()-t0;   // about 36 s: a move looked at twice is some 2 million positions, and the machine may be busyr.note=n;
+    let n='';for(let i=0;i<600;i++){n=await note(b);if(!/thinking|is moving/.test(n)&&n.indexOf(E.cleanSAN(san))>=0)break;await b.page.waitForTimeout(60);}r.ms=Date.now()-t0;r.note=n;   // up to about 36 s: a move looked at twice is some 2 million positions, and the machine may be busy
     r.mate=/ is checkmate!/.test(n);r.kept=/^(✓|🎉) /.test(n);
     if(!r.kept){const now=await still(b);r.boardOk=JSON.stringify(now.pieces)===JSON.stringify(before.pieces);r.refused=true;P.rows.push(r);return r;}
     const book=E.cleanSAN(P.S.line[P.ply]||'')===E.cleanSAN(san);
