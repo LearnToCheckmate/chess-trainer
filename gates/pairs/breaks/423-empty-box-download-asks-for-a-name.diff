@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index d6c3c869..15eb0917 100644
+index 3cf4b5ae..d301a893 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16174,6 +16174,6 @@ function AppMain(){
-             const _addSub='Fetch, paste a PGN'+(_nA>0?(', your '+(_nA===1?'account':(_nA+' accounts'))):'');
-             const _addTail=!!(ccErr||(ccLoading&&ccProg)||pgnErr||(acctAsk&&ccAccts.indexOf(acctAsk)>=0)||(ACCT_UNREAD&&ccAccts.length>0));   /* folded with a line under the row: the box keeps its bottom padding */
+@@ -16933,6 +16933,6 @@ function AppMain(){
+             const _subSt={display:'block',fontSize:'clamp(12px,2.9vw,13.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,lineHeight:1.3,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'};
+             const _addTail=!!(ccErr||_progLine||pgnErr||(acctAsk&&ccAccts.indexOf(acctAsk)>=0)||(ACCT_UNREAD&&ccAccts.length>0));   /* folded with a line under the row: the box keeps its bottom padding */
 -            const _boxFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u&&ccAccts.length){acctRefreshAsked();return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};   /* RV48: the box's own Fetch and Enter, the same */
 -            const _rowFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u){setAddOpen(true);if(ccAccts.length)acctRefreshAsked();return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};   /* RV48: an empty box with accounts listed refreshes every one of them */
 +            const _boxFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(false){acctRefreshAsked();return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};   /* RV48: the box's own Fetch and Enter, the same */
