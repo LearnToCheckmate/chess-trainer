@@ -313,7 +313,7 @@ async function finishes(){
   }catch(e){arm(T,e);}
   errs(b,T);await b.close();}
   // a puzzle's finish is played out the same way (#358; the puzzle is gate 375's, number 57 of the first rank: Rxe6, and after the answer Qxg6+)
-  const puzzle=async(b)=>{await require('../drive/puzzles').states['train'](b);await b.tapCt('pz-count',400);await b.page.fill('[data-ct="pz-go-num"]','57');await b.tapCt('pz-go-btn',900);await b.move('e1','e6',1500);await b.page.evaluate(()=>{window.__hold.finish=1;});await b.move('c2','g6',700);return (await b.page.evaluate(()=>(document.getElementById('root').innerText||''))).replace(/\s+/g,' ');};
+  const puzzle=async(b)=>{await require('../drive/puzzles').states['train'](b);await b.tapCt('pz-count',400);await b.page.locator('[data-ct="pz-go-num"]').first().fill('57');await b.tapCt('pz-go-btn',900);await b.move('e1','e6',1500);await b.page.evaluate(()=>{window.__hold.finish=1;});await b.move('c2','g6',700);return (await b.page.evaluate(()=>(document.getElementById('root').innerText||''))).replace(/\s+/g,' ');};
   for(const [what,go] of [['the Traxler Counterattack',async(b)=>{const n=await toEnd(b);await b.page.locator('button[aria-label="Close lesson"]').first().click({timeout:6000});await b.settle(200);return /Watch how it finishes/.test(n||'');}],['a puzzle solved two moves before mate',async(b)=>{const w=await puzzle(b);return /Next puzzle|Solved|solved|Nicely|nicely|mate/.test(w);}]]){
     const T='TC-LS19-11 '+SIZE[FULL].n+' '+what+', its finish still to play, and he takes up his game: ';const b=await start(FULL,'finish-game',{store:{ct_lessonplace:place}});await b.ctx.addInitScript(HOLD);await b.open();
   try{
