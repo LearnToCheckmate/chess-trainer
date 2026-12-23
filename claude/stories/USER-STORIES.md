@@ -3158,6 +3158,14 @@ As a player on the Tactics page, I am always asked for a move, and each card sho
 - On the Deflection card one black piece stops the mate; my rook drags it to another square, and the mate it stopped is there. (TC-TS8d, TC-TS8h, TC-TS8j)
 - Whatever Black answers is mate at once, and no other first move wins. (TC-TS8e, TC-TS8f)
 - A rook move on the Pin card that keeps the pin is told why it is not the one. (TC-TS8i)
+### US-R314 A Strategy lesson opens whole on each idea
+*Added in batch 18 (#557, builder seat B14), jobs/a-strategy-lesson-opens-whole-in-the-white-bubble-2026-12-23 (TS9), the app audit's A6-02; his pick A on question 273, Wed 23 Dec 2026: "It opens by itself on each idea, and the x folds it to one line". Until then all 18 lessons sat in the small card over the board: about one line showed and the rest was a scroll inside it.*
+As a player reading a Strategy idea on my phone, I see the whole lesson beside its board without a scroll, and I can put it away.
+- On each of the 18 ideas the whole lesson is open in the white bubble over its card: nothing scrolls on his phone, upright or sideways, and on a shorter phone it scrolls inside the bubble. (TC-TS9b)
+- The bubble is never over the top row, the board, the buttons or the count row, and none of them moves when it opens or closes. (TC-TS9c, TC-TS9d)
+- Its x folds it: the card shows the blue eyes line whole and one line of the lesson that ends in more, and more opens it again. (TC-TS9f, TC-TS9g)
+- The next idea opens by itself, and the folded one opens again when I come back to it. (TC-TS9h)
+- On an iPad and a computer the card holds the whole lesson, as it did. (TC-TS9j)
 ### US-R292 What a lesson says is true of the board, and Gambits & Traps has one name
 *Added in batch 18 (#557, builder seat B6), jobs/two-lesson-notes-and-one-name-for-gambits-2026-12-23 (LS21): Kunal's answer B on question 267, 23 Dec 2026 (all the app audit's other fixes), from two of its findings (A8-12, A5-13). The Caro-Kann: Classical lesson said "Recapture toward the center." at 3.Nc3, before anything had been taken, and the Marshall Gambit said 9.Bd6 stops castling long, where the bishop covers f8 and stops castling short. Discover's tile read Gambits, and the page it opens and a lesson's count box Gambits & Traps.*
 As a player going through a lesson, the note under a move is true of the board I am looking at, and a group of lessons has one name wherever I meet it.

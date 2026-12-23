@@ -24,7 +24,7 @@
 // CONTROL-RECORD: 6c9e247f 2026-12-10 total=42 red=34 scope=trial:0f69562afb7e how=(run at 4fe66ea7) #555 B2 job 3 (b), THE TREE BEFORE (922deeab's chess.jsx f6991e59df14: the tabs in the top row, no Previous motif, the count in the card): j3a, j3b, j3c, j3d and j3f red at 375x761, 390x844 and 320x568 (the top row reads Back, Tactics, Strategy, Menu; no count or name there; every tap on Previous or Next in the top row finds nothing); j3e and j3g stay green; the head 46/0 (trial b59b50960da5)
 // CONTROL-RECORD: d3d30350 2026-12-11 total=46 red=10 scope=trial:c8766586b794 how=#555 B2x, THE SUBJECT REMOVED: the #555 suite bundle, before the count dropped its word at 360 wide or less - every count line at se red (10: 'Motif N of 13' / 'Idea N of 18' where '1 of 13' / '1 of 18' is pinned), kunal761 and 390 green (the full form kept); the fixed tree (trial 5720f2465493) 46/0
 // CONTROL-RECORD: 31c983eb 2026-12-22 total=46 red=3 scope=trial:49aa72c0c5fe how=batch 18 B3 LY21, its first trial (NavRow3's count box with whiteSpace nowrap, so the idea's name could not take its second line): TC-R555j3f red at kunal761 (6 of 18 cut), 390 (7 of 18) and 320x568 (4 of 18); the fix (trial 05e32227a583) green
-const L=require('../lib');const D=require('../drive/lesson');
+const L=require('../lib');const D=require('../drive/lesson');const {foldLesson}=require('../drive/bubble');
 const GEOS=(process.env.CT_G991_GEOS||'kunal761,390,se').split(',');
 const TARGET=226;
 const READ=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return null;return {x:r1(r.left),t:r1(r.top),b:r1(r.bottom),w:r1(r.width),h:r1(r.height)};};
@@ -78,7 +78,8 @@ L.run(async()=>{
     L.say(ideas.every((x,i)=>x.c===cntW('Idea',i+1,18)&&x.n&&(tall?!x.cut:(!x.cut||x.clamp))),T+'TC-R555j3f every idea\'s count and title is whole in the top row ('+ideas.filter(x=>!x.cut).length+' of 18'+(tall?'':'; at 320 a title longer than two lines is cut by its clamp, with the ellipsis')+')',ideas.filter(x=>x.cut));
     /* RE-KEYED batch 18 PZ14: Next idea stops on idea 18 (the loop's last tap leaves it up) and Previous idea goes one back from it; it read 'Previous idea from idea 1 comes round to 18' */
     s=await b.page.evaluate(READ);const s18=s.cnt;await tap(b,'strat-prev',400);s=await b.page.evaluate(READ);L.say(s18===cntW('Idea',18,18)&&s.cnt===cntW('Idea',17,18),T+'TC-R555j3b Next idea stops at the last ("'+s18+'") and Previous idea goes one back from it, to "'+s.cnt+'"');
-    await tap(b,'tactics-tab-motifs',600);s=await b.page.evaluate(READ);L.say(s.kind==='tactics-idea'&&new RegExp('^'+cntW('Motif','\\d+',13)+'$').test(s.cnt||''),T+'TC-R555j3b the switch\'s Tactics goes back to the motifs: "'+s.cnt+'"');
+    /* RE-KEYED batch 18 TS9 (his pick A on question 273): the lesson stands open over the card and its switch, as on his picture, so its x folds it first; the switch was tapped at once */
+    await foldLesson(b);await tap(b,'tactics-tab-motifs',600);s=await b.page.evaluate(READ);L.say(s.kind==='tactics-idea'&&new RegExp('^'+cntW('Motif','\\d+',13)+'$').test(s.cnt||''),T+'TC-R555j3b the switch\'s Tactics goes back to the motifs: "'+s.cnt+'"');
     const tt=tops.filter(v=>v!=null);const spread=Math.max(...tt)-Math.min(...tt);
     L.say(tt.length===tops.length&&spread<=0.5&&(!tall||Math.abs(tt[0]-TARGET)<=1)&&widths.every(w=>w!=null&&Math.abs(w-m.vw)<=0.5),T+'TC-R555j3e the board does not move: its top is '+tt[0]+' on all '+tt.length+' cards of both tabs (spread '+Math.round(spread*10)/10+(tall?', 226 within 1':'')+') and it is the full width',{tops:[...new Set(tt)],widths:[...new Set(widths)]});
     L.say(b.errs.length===0,T+'TC-R555j3g zero app errors',b.errs.slice(0,3));
