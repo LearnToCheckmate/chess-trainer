@@ -43,6 +43,8 @@ const fs=require('fs'),path=require('path');
 const GEOS=(process.env.CT_G449_GEOS||'kunal761,se,w1280h800').split(',').filter(Boolean);
 const ONLY=(process.env.CT_G449_ONLY||'').split(',').filter(Boolean);const runs=(x)=>!ONLY.length||ONLY.includes(x);
 const FULL=GEOS[0];
+// one run of the whole gate is several minutes; CT_G449_ARMS picks arms of the main block by number (0 the lone king, 1 bishop, 2 knight, 3 pawn), so a part ends sooner
+const PICK=(process.env.CT_G449_ARMS||'').split(',').filter(Boolean).map(Number);
 
 // ── the unit layer: the functions as they ship, read out of chess.jsx by name ──────────────────────────────────────────────────────────────
 const SRC=fs.readFileSync(process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'),'utf8');
@@ -236,7 +238,7 @@ async function online(geo){
 
 L.run(async()=>{
   if(runs('unit'))unit();
-  if(runs('cpu')&&FULL)await vsComputer(FULL,ARMS,'TC-PL11-03');
+  if(runs('cpu')&&FULL)await vsComputer(FULL,ARMS.filter((a,i)=>!PICK.length||PICK.includes(i)),'TC-PL11-03');
   if(runs('size'))for(const g of GEOS.slice(1))await vsComputer(g,[ARMS[1]],'TC-PL11-07');   // Astrid's bishop is the longest sentence there is
   if(runs('cpuclk')&&FULL)await computersClock(FULL);
   if(runs('pp')&&FULL)await passAndPlay(FULL);
