@@ -12176,9 +12176,10 @@ function AppMain(){
       const h=parsePGNHeaders(t),cut=pgnCut(res,st.game?st.plyBase:0);return pasteRow(t,h,res,st.fen||'',cut,at);};
     let f=0;while(f<G.length&&!read(G[f],T))f++;
     if(f===G.length)return importGame(G[0],{...meta,at:T});
-    const first=importGame(G[f],{...meta,at:T}),rows=[];let bad=f,i=f+1;
-    for(;i<G.length&&rows.length<PASTE_MAX-1;i++){await new Promise(r=>setTimeout(r,0));const r=read(G[i],T-rows.length-1);if(r)rows.push(r);else bad++;}
-    if(!acctLoadedRef.current)await acctReady();if(rows.length)pasteHold(rows);
+    const first=importGame(G[f],{...meta,at:T}),rows=[];let bad=f,i=f+1,held=0;const put=()=>{if(rows.length>held)pasteHold(rows.slice(held));held=rows.length;};
+    if(!acctLoadedRef.current)await acctReady();
+    for(;i<G.length&&rows.length<PASTE_MAX-1;i++){await new Promise(r=>setTimeout(r,0));const r=read(G[i],T-rows.length-1);if(r)rows.push(r);else bad++;if(rows.length-held>=20)put();}
+    put();
     const n=rows.length+1,late=G.length-i;
     pasteSay(G.length+' games pasted. '+((bad||late)?((n===1?'1 is':n+' are')+' in Your games'+(bad?', '+bad+' could not be read':'')+(late?', and there is no room for the last '+late:'')+'.'):'All of them are in Your games.'),bad>0||late>0);
     return first;};
