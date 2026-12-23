@@ -250,17 +250,17 @@ function lessonMovePos(op,line,step){try{if(!op||!Array.isArray(line))return nul
    defender's side: K is the learner's mate distance before the move (null until the engine first sees a mate). Stockfish's own
    mating moves raise its reported distance by at most 1 at 300 ms in node, and the releases measured jump by 3 or more or lose
    the mate, hence the slack of 2; below mate-in-6 a mate is always found, so losing sight of it there is a release. */
-function freeHangs(board,att){const def=opp(att);for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];if(p&&p.c===att&&p.t!=='k'&&isAttacked(board,r,c,def)&&!isAttacked(board,r,c,att))return {sq:FILES[c]+(8-r),t:p.t};}return null;}
+/* LS17: open = the board with the lone king lifted. A piece standing behind the king on a rook's, bishop's or queen's line is guarded along that line - the king cannot step onto it, it would
+   still be on the line - so it is not left to it; asked on the board itself, 3 of 100 such refusals with two rooks were wrong. (Two bishops never share a line, so nothing changes there.) */
+function freeHangs(board,att){const def=opp(att),open=board.map(row=>row.map(p=>p&&p.t==='k'&&p.c===def?null:p));for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];if(p&&p.c===att&&p.t!=='k'&&isAttacked(board,r,c,def)&&!isAttacked(open,r,c,att))return {sq:FILES[c]+(8-r),t:p.t};}return null;}
 function freeSyncVerdict(ng){const st=getStatus(ng);if(st==='checkmate')return {ok:true,mate:true};if(st==='stalemate')return {ok:false,why:'stalemate'};const h=freeHangs(ng.board,opp(ng.turn));if(h)return {ok:false,why:'hangs',sq:h.sq,t:h.t};return {ok:true};}
 /* LS17 (batch 18, B9): how the refusal for a piece left to the king ends. 'the mate needs it' is true when nothing that can mate is left behind
    (one bishop, one knight, no piece at all); with a queen or a rook left the game is still won, and what is lost is THIS mate, which needs both. */
 function freeNeeds(board,att,h){const left=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];if(p&&p.c===att&&p.t!=='k'&&FILES[c]+(8-r)!==h.sq)left.push(p.t);}
   if(!left.some(t=>t==='q'||t==='r'))return 'the mate needs it';return 'this mate needs both '+(left[0]===h.t?PNAME[h.t]+'s':'the '+PNAME[left[0]]+' and the '+PNAME[h.t]);}
-/* LS17: left = the learner's moves still to come before 50 without a mate make it a draw (the 50-move rule). A mate further away than that cannot come
-   in time, so the move throws the win away; judged only when the engine sees a mate, and, like every refusal, looked at twice (freeJudge). */
+/* LS17: the 50-move rule in a lesson on the exact table: a move after which the mate cannot come within the learner's moves still left throws the win away */
 const freeFiftySay=(M,left)=>left>0?(' throws the win away: the mate is '+M+' moves away now, and only '+left+(left===1?' is':' are')+' left before 50 moves without a mate make it a draw.'):' throws the win away: this is the last of 50 moves, and 50 moves without a mate is a draw.';
-function freeNetVerdict(K,sc,left){if(!sc)return {ok:true,M:K,why:'no-engine'};const M=(sc.mate!=null&&sc.mate<=0)?-sc.mate:null;const cp=(sc.cp!=null)?-sc.cp:null;
-  if(left!=null&&M!=null&&M>left)return {ok:false,M,why:'fifty'};
+function freeNetVerdict(K,sc){if(!sc)return {ok:true,M:K,why:'no-engine'};const M=(sc.mate!=null&&sc.mate<=0)?-sc.mate:null;const cp=(sc.cp!=null)?-sc.cp:null;
   if(K!=null&&M!=null&&M>=K+3)return {ok:false,M,why:'looser'};if(K!=null&&K<=5&&M==null)return {ok:false,M,why:'lost-mate'};if(M==null&&cp!=null&&cp<150)return {ok:false,M,why:'not-winning'};return {ok:true,M};}
 /* #555 B2, jobs/the-two-bishops-free-defender-trial-ships-on-with-a-slack-calibrated-on-a-fast-node-and-may-reject-a-correct-move-on-a-
    phone-2026-11-07, his pick A (Desk card 130, 2 Dec 2026): BEFORE SAYING TRY AGAIN, LOOK AGAIN FOR ABOUT 2 SECONDS. #553 B3 measured
@@ -272,14 +272,68 @@ function freeNetVerdict(K,sc,left){if(!sc)return {ok:true,M:K,why:'no-engine'};c
    search); a second look that fails keeps the first look's verdict, which is what shipped before. gate 990-free-defender-relook drives
    this function in node over the app's own engine. */
 const FREE_RELOOK_MS=2000;
-async function freeJudge(K,search,ms,left){
-  const r=await search(ms);const v=freeNetVerdict(K,(r&&r.pv)?r.sc:null,left);
+async function freeJudge(K,search,ms){
+  const r=await search(ms);const v=freeNetVerdict(K,(r&&r.pv)?r.sc:null);
   if(v.ok||!(r&&r.pv))return {v,r,looks:1};
   const r2=await search(FREE_RELOOK_MS);
   if(!(r2&&r2.pv))return {v,r,looks:2,first:v};
-  return {v:freeNetVerdict(K,r2.sc,left),r:r2,looks:2,first:v};}
+  return {v:freeNetVerdict(K,r2.sc),r:r2,looks:2,first:v};}
 /* the reply when no engine is available (no Worker): the lone king heads for the centre, the textbook defence. */
 function freeFallbackReply(g){const ms=getLegal(g);if(!ms.length)return null;let best=null,bv=-1e9;for(const m of ms){const v=-Math.max(Math.abs(3.5-m.tr),Math.abs(3.5-m.tc))-0.1*(Math.abs(3.5-m.tr)+Math.abs(3.5-m.tc));if(v>bv){bv=v;best=m;}}return best;}
+/* LS17 (batch 18, B9; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, his pick A on question 264: "the king picks its own replies and any move that keeps the win is
+   accepted"; the lead's rulings of 23 Dec 2026): FOUR MATES ON AN EXACT TABLE - King & Queen, Two-Rook, Rook & Knight and Bishop & Knight Mate, the lessons with defender:'exact'.
+   Two Bishops Mate asks the engine (freeJudge), and that does not carry these: in Bishop & Knight Mate it saw no mate at all; in Rook & Knight Mate it kept moves after which the king
+   attacks both pieces, where every next move is refused; and its quickest mate gives a piece away in 1 position of 22 there (1 of 500 with two rooks), so Hints lit a move the lesson then
+   refused. So the app works the ending out itself, every position of it, backwards from the checkmates (retrograde analysis), and from that come the king's best answer, how many moves
+   away the mate is, and a quickest move for the hint: all exact, and the same on every device. A piece the king can take ends the mate, so what is counted is the mate that keeps them all.
+   A position is (the learner's king, piece, piece, the lone king), squares 0..63 as board rows (row*8+column). The board's eight symmetries turn the learner's king into the ten squares of
+   one corner triangle: 10 x 64 x 64 x 64 = 2,621,440 positions with two pieces, 40,960 with one, a byte each: W = plies to mate with the learner to move, 255 = no such mate, 254 = not a
+   position (a square taken twice, the kings side by side, the lone king in check).
+   mateTable is a generator: it stops every few thousand positions so that mateReady can work in slices of MATE_SLICE_MS and the screen is never held. A table is started when its lesson's
+   practice opens and not before, and stays until the app is closed or reloaded; if it cannot be made the lesson plays its one fixed line. Gates 458 to 461. */
+function* mateTable(key){
+  const K8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],N8=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],on=(r,c)=>r>=0&&r<8&&c>=0&&c<8,S64=Array.from({length:64},(_,i)=>i);
+  const lines=(st,far)=>S64.map(s=>st.map(([a,b])=>{const o=[];let r=(s>>3)+a,c=(s&7)+b;while(on(r,c)){o.push(r*8+c);if(!far)break;r+=a;c+=b;}return o;}).filter(o=>o.length));   // a king's or a knight's step is a line of one square
+  const RAYS=(t)=>lines(t==='n'?N8:t==='r'?K8.slice(0,4):t==='b'?K8.slice(4):K8,t!=='n'),KM=lines(K8,false).map(a=>a.flat());
+  const two=key.length>1,Q=two?64:1,RA=RAYS(key[0]),RB=two?RAYS(key[1]):null,near=new Uint8Array(4096);for(const s of S64)for(const x of KM[s])near[s*64+x]=1;
+  const SY=[0,1,2,3,4,5,6,7].map(f=>S64.map(s=>{let r=s>>3,c=s&7;if(f&1)c=7-c;if(f&2)r=7-r;return f&4?c*8+r:r*8+c;}));   // the eight symmetries, square to square
+  const TS=[];for(let r=0;r<4;r++)for(let c=r;c<4;c++)TS.push(r*8+c);const TF=[],TI=[];for(const k of S64)for(let f=0;f<8;f++){const i=TS.indexOf(SY[f][k]);if(i>=0){TF[k]=f;TI[k]=i;break;}}
+  const at=(k,p,q,x)=>{const m=SY[TF[k]];return ((TI[k]*64+m[p])*Q+(two?m[q]:0))*64+m[x];};
+  const N=640*Q*64,W=new Uint8Array(N).fill(255),left=new Uint8Array(N),att=new Uint8Array(64);let last=[];   // left: how many of the lone king's moves are not yet known to lose; 255 = it can take a piece
+  const cover=(R,s,k,o)=>{for(const ray of R[s])for(const x of ray){att[x]=1;if(x===k||x===o)break;}};
+  for(let i=0;i<10;i++)for(let p=0;p<64;p++){yield;const k=TS[i];for(let j=0;j<Q;j++){const q=two?j:-1,base=((i*64+p)*Q+j)*64;if(p===k||q===k||q===p){W.fill(254,base,base+64);continue;}
+    att.fill(0);for(const x of KM[k])att[x]=1;cover(RA,p,k,q);if(two)cover(RB,q,k,p);
+    for(let x=0;x<64;x++){const z=base+x;if(x===k||x===p||x===q||near[k*64+x]){W[z]=254;continue;}if(att[x])W[z]=254;let c=0,take=false;for(const y of KM[x])if(!att[y]){c++;if(y===p||y===q)take=true;}
+      if(c)left[z]=take?255:c;else if(att[x])last.push(z);}}}
+  let turn=0;for(let d=1;last.length;d+=2){const won=[];const put=(z)=>{if(W[z]===255){W[z]=d;won.push(z);}};   // last: the lone king to move and every move of it loses; won: the learner has a move to one of those
+    for(const z of last){if(!(++turn&255))yield;const x=z&63,r=z>>6,q=two?r&63:-1,j=two?q:0,p=(two?r>>6:r)&63,i=two?r>>12:r>>6,k=TS[i];
+      for(const k0 of KM[k])if(k0!==p&&k0!==q&&k0!==x){put(at(k0,p,q,x));const t=TS[TI[k0]];if((t>>3)===(t&7)){const m=SY[TF[k0]],f=(s)=>((m[s]&7)<<3)|(m[s]>>3);put(((TI[k0]*64+f(p))*Q+(two?f(q):0))*64+f(x));}}   // on the long diagonal a position and its mirror image are two entries
+      for(const ray of RA[p])for(const a of ray){if(a===k||a===q||a===x)break;put(((i*64+a)*Q+j)*64+x);}
+      if(two)for(const ray of RB[q])for(const a of ray){if(a===k||a===p||a===x)break;put(((i*64+p)*64+a)*64+x);}}
+    last=[];for(const z of won){if(!(++turn&1023))yield;const x=z&63;for(const y of KM[x]){const w=z-x+y,c=left[w];if(c&&c<255&&!(left[w]=c-1))last.push(w);}}}
+  return {key,W,at};}
+const MATE_SLICE_MS=10,MATE={},MATE_P={},MATE_WAIT='The king is getting ready\u2026';   // the tables made, and the promise of one while it is being worked out, by key; what the note says meanwhile
+/* which ending a board is: the letters of the pieces that are not kings, in the order q r b n ('q', 'rr', 'rn', 'bn') */
+const mateKey=(b)=>b.flat().filter(p=>p&&p.t!=='k').map(p=>p.t).sort((x,y)=>'qrbn'.indexOf(x)-'qrbn'.indexOf(y)).join('');
+function mateReady(key){if(MATE[key])return Promise.resolve(MATE[key]);
+  if(!MATE_P[key])MATE_P[key]=new Promise((ok,no)=>{const it=mateTable(key);const slice=()=>{try{const t=performance.now();let r;do{r=it.next();}while(!r.done&&performance.now()-t<MATE_SLICE_MS);if(r.done)ok(MATE[key]=r.value);else setTimeout(slice,0);}catch(e){no(e);}};setTimeout(slice,0);}).catch(()=>null).then(t=>{delete MATE_P[key];return t;});
+  return MATE_P[key];}
+/* the table read on a board, the learner to move: plies to mate, 255 when there is no mate that keeps every piece (one is gone, or the king can win one) */
+function matePlies(T,b){let k=-1,x=-1;const ps=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(!p)continue;const s=r*8+c;if(p.t!=='k')ps.push([T.key.indexOf(p.t),s,p.c]);else if(k<0)k=s;else x=s;}
+  if(ps.length!==T.key.length)return 255;if(b[k>>3][k&7].c!==ps[0][2]){const t=k;k=x;x=t;}ps.sort((a,c)=>a[0]-c[0]);const v=T.W[T.at(k,ps[0][1],ps[1]?ps[1][1]:-1,x)];return v>253?255:v;}
+/* the lone king's answer in g (its move): the one after which the mate is furthest away, or gone (then the one that attacks the most). Of equal ones the demo's own (own: its move here, or null),
+   so a learner who plays the demo's moves meets its answers and reads its notes; then, with a bishop and a knight, the step nearest a corner of the other colour than the bishop's, where that
+   mate cannot be forced; then the one nearest the centre, the textbook defence. The same every time. {mv, plies, near: how many pieces it attacks} */
+function mateAnswer(T,g,own){let bc=-1;if(T.key==='bn')g.board.forEach((row,r)=>row.forEach((p,c)=>{if(p&&p.t==='b')bc=(r+c)&1;}));
+  let best=null,bk=-1;for(const m of getLegal(g)){const v=matePlies(T,applyMove(g.board,m)),r=m.tr,c=m.tc,h=bc?c:7-c,far=Math.min(Math.max(r,h),7-Math.min(r,h)),a=Math.abs(3.5-r),b=Math.abs(3.5-c);
+    let near=0;for(let y=r-1;y<=r+1;y++)for(let z=c-1;z<=c+1;z++){const p=g.board[y]&&g.board[y][z];if(p&&p.c!==g.turn&&p.t!=='k'&&(y!==r||z!==c))near++;}
+    const key=v*1e6+(v===255?near*1e5:0)+(own&&own.tr===r&&own.tc===c?5e4:0)+(bc<0?0:(7-far)*1e3)-(Math.max(a,b)*10+a+b);if(key>bk){bk=key;best={mv:m,plies:v,near};}}return best;}
+/* a quickest move for the learner in g; null when there is no mate that keeps every piece. Never one the lesson would refuse: after stalemate there is no answer, and a piece the king can take reads 255 */
+function mateHint(T,g){let best=null,bv=255;for(const m of getLegal(g)){const ng=makeMove(g,m),a=mateAnswer(T,ng);if(!a){if(isInCheck(ng.board,ng.turn))return m;continue;}if(a.plies<bv){bv=a.plies;best=m;}}return best;}
+/* the refusal for a move that leaves nothing to take and gives the mate away all the same: rs = the king's answer, near = how many pieces it attacks. With a rook or a queen among them the game is
+   still won after one is lost, so there the words say what is lost: the piece, and this mate */
+function mateGoneSay(board,att,rs,near){const ts=board.flat().filter(p=>p&&p.c===att&&p.t!=='k').map(p=>p.t),ps=['q','r','b','n'].filter(t=>ts.includes(t)),big=ps.some(t=>t==='q'||t==='r');
+  return (big?' loses a piece':' throws the win away')+': the king answers '+rs+(near>1?', attacking both your pieces':'')+', and '+(big?'this mate needs both the '+ps.map(t=>PNAME[t]).join(' and the '):'it is a draw')+'.';}
 /* #550, jobs/lessons-teach-the-finish-not-the-method-2026-09-24 (the remainder: "the schema cannot express a technique"), in its smallest
    checkable form: A STAGE LESSON. A lesson with a `stages` array in lessons.js is practised against a lone king that chooses its own moves
    (freeFallbackReply: it heads for the centre, the textbook defence; no engine, so a run is the same on every device), and each learner
@@ -5784,7 +5838,7 @@ const LESSON_PLACE='ct_lessonplace';let _lplMem=null;   /* _lplMem: the places o
 function lplOld(){const P={};try{Object.keys(JSON.parse(localStorage.getItem('ct_learnprog')||'{}')||{}).forEach(k=>{P[k.split('\u00A7')[0]]={};});}catch(e){}try{const n=localStorage.getItem('ct_lastlessonname');if(n)P[n]={};}catch(e){}return P;}
 function lplRead(){if(_lplMem)return _lplMem;try{const t=localStorage.getItem(LESSON_PLACE);if(t==null)return lplOld();const P=JSON.parse(t);return (P&&typeof P==='object'&&!Array.isArray(P))?P:{};}catch(e){return {};}}
 function lplPut(name,r){const P=lplRead();P[name]=r;try{localStorage.setItem(LESSON_PLACE,JSON.stringify(P));_lplMem=null;}catch(e){_lplMem=P;}}
-const lessonIsFree=(op,line)=>!!(op&&(op.defender==='free'||(Array.isArray(op.stages)&&op.stages.length))&&op.fen&&op.line&&Array.isArray(line)&&op.line.join('|')===line.join('|'));
+const lessonIsFree=(op,line)=>!!(op&&(op.defender==='free'||op.defender==='exact'||(Array.isArray(op.stages)&&op.stages.length))&&op.fen&&op.line&&Array.isArray(line)&&op.line.join('|')===line.join('|'));
 function lessonLineKey(op,line){if(!op||!Array.isArray(line))return null;const t=line.join('|'),is=(x)=>!!(x&&x.line&&x.line.join('|')===t);if(is(op))return '';const v=(op.vars||[]).find(is);if(v)return v.name;const f=(op.fails||[]).find(is);return f?'f:'+f.name:null;}
 function lessonPlaceAt(op,R){if(!op||!R||typeof R!=='object'||typeof R.v!=='string'||!Number.isInteger(R.k)||R.k<0)return null;
   const bad=R.v.slice(0,2)==='f:',src=R.v===''?op:bad?(op.fails||[]).find(f=>f&&f.name===R.v.slice(2)):(op.vars||[]).find(x=>x&&x.name===R.v);if(!src||!Array.isArray(src.line))return null;
@@ -11356,10 +11410,16 @@ function AppMain(){
     if(at){setDemoPlaying(false);setLearnLine(at.line);setLearnLabel(at.label);
       if(at.src!==op){setLearnNotes(at.src.notes||[]);setLearnPlans(at.src.plans||op.plans||'');setLearnIdea(at.src.idea||op.idea||'');setLearnArrows(at.src.arrows||null);}
       if(at.p==='d')setDemoPly(at.k);
-      else{learnRepRef.current=at.rep;learnKeyRef.current=at.key;if(at.free)freeSet({...FREE0,...at.free});setLearnPhase('practice');setOpenMsg(at.msg);setOpenStep(at.k);setGame(at.g);setLastMv(at.lm);setFlip(at.flip);}}
+      else{learnRepRef.current=at.rep;learnKeyRef.current=at.key;if(at.free)freeSet({...FREE0,...at.free});setLearnPhase('practice');setOpenMsg(at.msg);setOpenStep(at.k);setGame(at.g);setLastMv(at.lm);setFlip(at.flip);if(at.free)exactReady(op,at.g,at.msg===MATE_WAIT?(op.stages?stageIntro(op.stages,0):''):at.msg);}}
     UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
   };
   const galOpening=(i)=>selectOpening(i,{card:1});
+  /* LS17: in a lesson on the exact table the king answers from it (mateReady), worked out in slices the first time its practice is on the screen: at its start (fresh), or where a kept place
+     brings it back (LS18). Until it is there the board waits, and with two pieces (a second or more) the note says so and then goes back to say. If it cannot be made, a fresh run plays the
+     lesson's one fixed line, as it did before; a kept run, which may stand anywhere, goes on with the engine (freeMove). */
+  const exactReady=(op,g,say,fresh)=>{const key=(op&&op.defender==='exact'&&freeRef.current.on)?mateKey(g.board):'';if(!key||MATE[key])return;
+    const tok=freeTokRef.current;freeSet({busy:true});if(key.length>1)setOpenMsg(MATE_WAIT);
+    mateReady(key).then(t=>{if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;freeSet((t||!fresh)?{busy:false}:FREE0);setOpenMsg((t||!fresh)?say:'');repaint();});};
   const startPractice=(line,label)=>{
     {const _opF=LIB[openIdxRef.current];if(_opF&&Array.isArray(_opF.fails)&&Array.isArray(line)&&_opF.fails.some(f=>f&&f.line&&f.line.join('|')===line.join('|'))){line=_opF.line;label=_opF.name;}}   /* LS5: a failure line is watched, never practised - the run is the lesson's own */
     setBankOffer(false);setRevealHint(false);   // #550 a33: a new run is a new offer; Bank it starts with the hint off and unrevealed
@@ -11380,7 +11440,8 @@ function AppMain(){
        run opens on stage 1's goal so the learner knows what the first stretch is for. */
     const _stg=!!(op&&Array.isArray(op.stages)&&op.stages.length);
     freeTokRef.current++;freeSet({...FREE0,on:lessonIsFree(op,line),hist:[g]});
-    if(_stg&&op.line.join('|')===line.join('|'))setOpenMsg(stageIntro(op.stages,0));
+    const _opens=(_stg&&op.line.join('|')===line.join('|'))?stageIntro(op.stages,0):'';if(_opens)setOpenMsg(_opens);
+    exactReady(op,g,_opens,true);
     setGame(g);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
   };
   /* LS5 (batch 17, B4; jobs/lessons-teach-the-finish-not-the-method-2026-09-24, theFailureLineIsPartOfTheLesson): a technique lesson's named
@@ -13145,7 +13206,8 @@ function AppMain(){
       setOpenMsg('\u2717 '+san+(sv.why==='stalemate'?' is stalemate: the king has no move but is not in check, so it is a draw.':(' leaves your '+(PCN[sv.t]||'piece')+' on '+sv.sq+' for the king to take, and '+freeNeeds(ng.board,opp(ng.turn),sv)+'.'))+MISS_AGAIN[lessonMissed(g,!!freeHintMove(F,g,line))]);clr();return;}
     const _op=LIB[openIdxRef.current];
     const _stF=!!(_op&&Array.isArray(_op.stages)&&_op.stages.length);
-    if(_stF&&_op.defender!=='free'){stageMove(g,mv,ng,san,sv,_op);return;}   // #550: a stage lesson, judged on the board
+    const _exact=!!(_op&&_op.defender==='exact');   // LS17: the king answers, and the move is judged, from the exact table (mateTable) instead of the engine
+    if(_stF&&_op.defender!=='free'&&!_exact){stageMove(g,mv,ng,san,sv,_op);return;}   // #550: a stage lesson, judged on the board
     /* LS5 (batch 17, B6; Desk 194 B, and the lead's ruling of 2:37am EST 15 Dec 2026: his earlier 'one-first' answer is not dropped): a
        stage lesson that ALSO says defender:'free' (Two Bishops Mate) keeps the engine. The open stage's keep tests judge the learner's move
        first, exactly as stageMove does (a refusal goes to stageMove, which refuses it and shows the way out); a move that passes goes on
@@ -13163,19 +13225,21 @@ function AppMain(){
       /* #555 his pick A: freeJudge looks once, and again for FREE_RELOOK_MS only when the first look would refuse (see freeJudge) */
       const search=async(ms)=>{if(!live())return null;let sc=null,pv=null;
         try{if(sfReadyRef.current&&await ensureAna())pv=await sfBestLine(fen,ms,(x)=>{if(x&&(x.mpv||1)===1)sc=x;});}catch(e){pv=null;}return {pv,sc};};
-      let J=null;try{J=await freeJudge(F.K,search,FREE_MS,FREE_MAXMOVES-n);}catch(e){J=null;}
-      if(!live())return;
-      const pv=(J&&J.r)?J.r.pv:null;let v=J?J.v:freeNetVerdict(F.K,null);
-      /* LS17 (his pick A on question 264: "any move that keeps the win is accepted"): a lesson with anyWin is an ending in which every move that is not stalemate and leaves nothing to take still
-         wins (king and queen, two rooks, rook and knight: the exact table, gates/lone-king-table.js), and those two are refused above. So a move that makes the mate much longer is kept there, and
-         the note says so, after the same second look a refusal gets - unless the mate can no longer come within 50 moves: that win is gone, and the refusal stands. Two Bishops Mate, where a quiet
-         move can throw the win away, keeps the net test. */
-      const _slow=!v.ok&&v.why!=='fifty'&&!!(_op&&_op.anyWin);if(_slow)v={ok:true,M:v.M};
+      /* LS17: a lesson on the exact table reads the same three things instead of searching for them: the king's answer, how far the mate is, and the hint. A move is refused only when the mate
+         is gone, or cannot come within the moves left before 50 (his words: any move that keeps the win is accepted); a slower one is kept, and the note says how far the mate is now, and K0, how
+         far it was, when the move brought it no nearer. The answer comes after STAGE_MS, as in the stage lessons, so the learner's move is seen first. */
+      let T=null,K0=null,pv=null,v=null,near=0;if(_exact){T=await mateReady(mateKey(g.board));if(!live())return;}
+      if(T){const p0=matePlies(T,g.board);K0=p0<255?(p0+1)/2:null;await new Promise(z=>setTimeout(z,STAGE_MS));if(!live())return;
+        const a=mateAnswer(T,ng,off?null:findMoveBySAN(ng,line[iBook+1]||'')),M=a.plies<255?(a.plies+1)/2:null,h=M!=null?mateHint(T,makeMove(ng,a.mv)):null;near=a.near;
+        pv=[_mvUci(a.mv)].concat(h?[_mvUci(h)]:[]);v={ok:M!=null&&M<=FREE_MAXMOVES-n,M,why:M==null?'gone':'fifty'};
+      }else{let J=null;try{J=await freeJudge(F.K,search,FREE_MS);}catch(e){J=null;}
+        if(!live())return;
+        pv=(J&&J.r)?J.r.pv:null;v=J?J.v:freeNetVerdict(F.K,null);}
       if(!v.ok){learnRepRef.current.miss=true;freeSet({...F,busy:false});setGame(g);setLastMv(F.last||null);setOpenStep(Math.min(line.length-1,F.hist.length-1));
         /* #550 HEX-T-15 (docs/hint-audit-2026-11-12): the two engine verdicts now name the king's answer - the reply the SAME search returned
            (pv[0], the move the mate distance was measured after) - so the line says where the king gets out rather than only that it did. */
         let _rs='';try{const _rm=(pv&&pv[0])?uciToMove(ng,pv[0]):null;if(_rm)_rs=toSAN(ng,_rm,applyMove(ng.board,_rm));}catch(e){_rs='';}
-        setOpenMsg('\u2717 '+san+(v.why==='fifty'?freeFiftySay(v.M,FREE_MAXMOVES-n):((v.why==='not-winning'?(' throws the win away'+(_rs?(': the king answers '+_rs):'')):(' lets the king out of the net'+(_rs?(': after '+_rs+' the mate is further away now'):': the mate is further away now')))+'.'))+MISS_AGAIN[lessonMissed(g,!!freeHintMove(F,g,line))]);repaint();return;}
+        setOpenMsg('\u2717 '+san+(v.why==='fifty'?freeFiftySay(v.M,FREE_MAXMOVES-n):v.why==='gone'?mateGoneSay(ng.board,_op.side,_rs,near):((v.why==='not-winning'?(' throws the win away'+(_rs?(': the king answers '+_rs):'')):(' lets the king out of the net'+(_rs?(': after '+_rs+' the mate is further away now'):': the mate is further away now')))+'.'))+MISS_AGAIN[lessonMissed(g,!!freeHintMove(F,g,line))]);repaint();return;}
       let rm=(pv&&pv[0])?uciToMove(ng,pv[0]):null;const fromEngine=!!rm;if(!rm)rm=freeFallbackReply(ng);
       if(!rm){freeSet({busy:false,over:true});repaint();return;}
       const rsan=toSAN(ng,rm,applyMove(ng.board,rm));const ng2=makeMove(ng,rm);const hist2=hist.concat([ng2]);
@@ -13186,7 +13250,7 @@ function AppMain(){
       /* #550 HEX-T-15: a kept move on the book line gets the lesson's own note for it (the demo's reason), after the king's answer. Only while
          the move AND the reply are both the book's (off2 false), because a note describes the scripted position and may name the reply. */
       const _fn=off2?'':String((learnNotesRef.current||[])[iBook]||'').trim();
-      freeSet({hist:hist2,K:v.M,hint,off:off2,busy:false,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2713 '+san+': the king answers '+rsan+'.'+(_slow?' It still wins, but the mate is further away now.':'')+(_fn?(' '+_fn):'')+_stTail);repaint();
+      freeSet({hist:hist2,K:v.M,hint,off:off2,busy:false,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2713 '+san+': the king answers '+rsan+'.'+(_fn?(' '+_fn):'')+((T&&v.M!=null)?(' Mate in '+v.M+' now'+(K0!=null&&v.M>=K0?', it was '+K0:'')+'.'):'')+_stTail);repaint();
     })();
   };
   const sfxMove=(gB,mv)=>{try{if(!gB||!mv)return;const ng=makeMove(gB,mv);let k='move';if(ng&&ng.board&&isInCheck(ng.board,ng.turn))k='check';else if(mv.castle)k='castle';else if(mv.promo)k='promote';else if((gB.board&&gB.board[mv.tr]&&gB.board[mv.tr][mv.tc])||mv.epCap)k='capture';playSfx(k);}catch(e){}};

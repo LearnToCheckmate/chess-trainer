@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 38d17b44..c6dfbac7 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -316,7 +316,7 @@ const MATE_SLICE_MS=10,MATE={},MATE_P={},MATE_WAIT='The king is getting ready\u2
+ /* which ending a board is: the letters of the pieces that are not kings, in the order q r b n ('q', 'rr', 'rn', 'bn') */
+ const mateKey=(b)=>b.flat().filter(p=>p&&p.t!=='k').map(p=>p.t).sort((x,y)=>'qrbn'.indexOf(x)-'qrbn'.indexOf(y)).join('');
+ function mateReady(key){if(MATE[key])return Promise.resolve(MATE[key]);
+-  if(!MATE_P[key])MATE_P[key]=new Promise((ok,no)=>{const it=mateTable(key);const slice=()=>{try{const t=performance.now();let r;do{r=it.next();}while(!r.done&&performance.now()-t<MATE_SLICE_MS);if(r.done)ok(MATE[key]=r.value);else setTimeout(slice,0);}catch(e){no(e);}};setTimeout(slice,0);}).catch(()=>null).then(t=>{delete MATE_P[key];return t;});
++  if(!MATE_P[key])MATE_P[key]=new Promise((ok,no)=>{const it=mateTable(key);const slice=()=>{try{const t=performance.now();let r;do{r=it.next();}while(!r.done);if(r.done)ok(MATE[key]=r.value);else setTimeout(slice,0);}catch(e){no(e);}};setTimeout(slice,0);}).catch(()=>null).then(t=>{delete MATE_P[key];return t;});
+   return MATE_P[key];}
+ /* the table read on a board, the learner to move: plies to mate, 255 when there is no mate that keeps every piece (one is gone, or the king can win one) */
+ function matePlies(T,b){let k=-1,x=-1;const ps=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(!p)continue;const s=r*8+c;if(p.t!=='k')ps.push([T.key.indexOf(p.t),s,p.c]);else if(k<0)k=s;else x=s;}
