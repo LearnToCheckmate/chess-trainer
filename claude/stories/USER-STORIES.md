@@ -2000,6 +2000,8 @@ As a player in the middle of a lesson, I can try a move of my own on the board a
 - When I close the lesson, the list is where I tapped its row, also after I analyzed. (TC-LS19-09)
 - With the phone held sideways every row of the analysis board fits the screen, the buttons at the foot whole. (TC-LS19-01)
 - Stepping quickly through a lesson stops nothing else the app had timed, such as the book's answer. (TC-LS19-01)
+- Whatever the lesson was waiting for when I left is there when I come back: the king getting ready, or the way out of a refused move. It never stays stuck. (TC-LS19-10)
+- A finish the app is still playing out moves only its own lesson's board, not the analysis board and not a game I take up again, and goes on when I am back. (TC-LS19-11)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
@@ -2322,6 +2324,7 @@ As a player practising lessons, a lesson I banked today banks again once I have 
 - With another lesson finished after today's bank, the line banks another day today, which counts toward Mastered; each later bank needs another lesson finished in between. (TC-R191b)
 - A bank stored before this change waits for tomorrow, as it did. (TC-R191c)
 - A clean hints-on run offers "Bank it" in the lesson row; it restarts the line with the hint off, and a clean run then banks. (TC-R191d)
+- A line that the app plays on to mate after my last move is counted once, as any other: a run with a wrong try or with hints banks nothing, and a clean first run is not called banked already. (TC-R191e, batch 18)
 
 ### US-R125 On my phone the review is the streamlined view: the board edge to edge and the move list right under it
 *Added #550 answer a21 (Kunal on the Desk, B10-Q21: "Option B: the move list under the board"; jobs/a-streamlined-board-view-like-chesscoms-2026-11-11).*

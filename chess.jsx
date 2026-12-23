@@ -8794,7 +8794,7 @@ function AppMain(){
   /* #549 item (85): the free-defender practice run. hist = the positions played (for the step-back row), moves = the learner's moves,
      K = the engine's mate distance for the learner, hint = the engine's next move for the learner (uci), off = left the book line,
      busy = the defender is thinking, over = the run ended without mate (the 50-move rule). */
-  const FREE0={on:false,hist:[],moves:0,K:null,hint:null,off:false,busy:false,over:false,last:null,stage:0};   /* #550: stage = the open stage of a stage lesson */
+  const FREE0={on:false,hist:[],moves:0,K:null,hint:null,off:false,busy:false,over:false,last:null,stage:0,wait:null};   /* #550: stage = the open stage of a stage lesson. wait: while the king is getting ready (exactReady), what the note says once he is */
   const [freeSt,setFreeSt]=useState(FREE0);
   const freeRef=useRef(freeSt); freeRef.current=freeSt;
   const freeTokRef=useRef(0);
@@ -9794,7 +9794,7 @@ function AppMain(){
      has accepted (freeSt.hist), not by the board, which shows a refused move for a moment. */
   useEffect(()=>{if(mode!=='learn'||openIdx===null||!lessonOwnRef.current)return;const op=LIB[openIdx];if(!op)return;const v=lessonLineKey(op,learnLine);let r={};
     if(v!==null&&learnPhase==='demo'&&(demoPly>0||v))r={p:'d',v,k:demoPly};
-    else if(v!==null&&learnPhase==='practice'&&!lessonOver){const q=learnRepRef.current||{};r={p:'p',v,k:openStep,msg:openMsg||'',h:q.hints?1:0,m:q.miss?1:0,b:flip?1:0};
+    else if(v!==null&&learnPhase==='practice'&&!lessonOver){const q=learnRepRef.current||{};r={p:'p',v,k:openStep,msg:(freeSt.wait!=null?freeSt.wait:openMsg)||'',h:q.hints?1:0,m:q.miss?1:0,b:flip?1:0};
       if(freeSt.on){const G=freeSt.hist[freeSt.hist.length-1];r.s=((G&&G.history)||[]).map(h=>h.san);r.f={K:freeSt.K,hint:freeSt.hint,stage:freeSt.stage};}}
     lplPut(op.name,r);},[mode,openIdx,learnPhase,learnLine,demoPly,openStep,openMsg,freeSt,flip,showHint,lessonOver]);
   const _pvLive=(mode==='play'&&!inReview&&!inDemo&&pvIdx!=null&&pvIdx<playHist.length);
@@ -11463,8 +11463,8 @@ function AppMain(){
      brings it back (LS18). Until it is there the board waits, and with two pieces (a second or more) the note says so and then goes back to say. If it cannot be made, a fresh run plays the
      lesson's one fixed line, as it did before; a kept run, which may stand anywhere, goes on with the engine (freeMove). */
   const exactReady=(op,g,say,fresh)=>{const key=(op&&op.defender==='exact'&&freeRef.current.on)?mateKey(g.board):'';if(!key||MATE[key])return;
-    const tok=freeTokRef.current;freeSet({busy:true});if(key.length>1)setOpenMsg(MATE_WAIT);
-    mateReady(key).then(t=>{if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;freeSet((t||!fresh)?{busy:false}:FREE0);setOpenMsg((t||!fresh)?say:'');repaint();});};
+    const tok=freeTokRef.current;freeSet({busy:true,wait:say||''});if(key.length>1)setOpenMsg(MATE_WAIT);
+    mateReady(key).then(t=>{if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;/* he is elsewhere: backToLesson picks it up */freeSet((t||!fresh)?{busy:false,wait:null}:FREE0);setOpenMsg((t||!fresh)?say:'');repaint();});};
   const startPractice=(line,label)=>{
     {const _opF=LIB[openIdxRef.current];if(_opF&&Array.isArray(_opF.fails)&&Array.isArray(line)&&_opF.fails.some(f=>f&&f.line&&f.line.join('|')===line.join('|'))){line=_opF.line;label=_opF.name;}}   /* LS5: a failure line is watched, never practised - the run is the lesson's own */
     setBankOffer(false);setRevealHint(false);   // #550 a33: a new run is a new offer; Bank it starts with the hint off and unrevealed
@@ -13428,9 +13428,9 @@ function AppMain(){
         if(isMate&&!matches){setOpenStep(line.length);setOpenMsg('🎉 '+played+' is checkmate! That works too! Any legal mate ends the game.');repaint();return;}
         let s=step+1;{const _n=String((learnNotesRef.current||[])[step]||'').trim();setOpenMsg('✓ '+played+(_n?(', correct: '+_n.charAt(0).toLowerCase()+_n.slice(1).replace(/\.?$/,'.')):', correct!'));}   /* #550 HEX-T-13: the lesson's own note for the move, shown in the demo only until now */
         if(s<line.length){setTimeout(()=>{if(gameRef.current===ng)bookReply(ng,line,s);/* LS19: only on the board it answers, not on one he has opened since */},420);setOpenStep(s);}
-        else{setOpenStep(s);setOpenMsg('🎉 Complete! That\'s the '+learnLabel+'.'+finishRep());
-          const _fl=finishLine(ng,4);
-          if(_fl.length&&getStatus(_fl[_fl.length-1].g)==='checkmate'){setOpenMsg('🎉 Complete! That\'s the '+learnLabel+'. Watch how it finishes.'+finishRep());playFinish(_fl);}}
+        else{setOpenStep(s);
+          const _fl=finishLine(ng,4),_mates=_fl.length>0&&getStatus(_fl[_fl.length-1].g)==='checkmate',_rep=finishRep();   /* once: it clears the run's marks and banks the day, so a second call read a run with a wrong try as clean and banked it, and a clean one as banked already */
+          setOpenMsg('🎉 Complete! That\'s the '+learnLabel+'.'+(_mates?' Watch how it finishes.':'')+_rep);if(_mates)playFinish(_fl,ng);}
         repaint();
       }else{learnRepRef.current.miss=true;/* #550 HEX-T-12 (jobs/lessons-practice-hints-and-wrong-move-reasons-2026-11-12): two fixed sentences for every wrong move in every lesson. wrongWhy first, as Puzzles does (it names a mate allowed or a piece hung); with hints on, the book move and the lesson's own note for it. */
         let _ww=null;try{_ww=wrongWhy(g,mv);}catch(e){_ww=null;}const _why=_ww?(_ww.kind==='mate'?(played+' allows mate ('+_ww.reply+')'):(played+' '+_ww.text)):null;
@@ -14151,14 +14151,19 @@ function AppMain(){
   // so the part a beginner most needs to SEE was the part they never saw.
   // The line is computed up front rather than a move at a time, because a lesson only plays its
   // finish when that finish is a forced mate, and that cannot be known without looking first.
-  const finishTokRef=useRef(0);
-  const playFinish=(list)=>{
+  const finishTokRef=useRef(0),finishRestRef=useRef(null);
+  /* A finish moves only the board it was started on. It went on over whatever board came next (batch 18, B11): the analysis board opened from a lesson or a drill card, a game taken
+     up again within its four seconds. So it ends when he is on another screen, and a lesson's (from: its board at the end of the line) when that board has moved on. finishStop
+     stops it and gives what is left of it for the board `at`, for the way back to the lesson (backToLesson). */
+  const finishStop=(at)=>{const r=finishRestRef.current;finishRestRef.current=null;finishTokRef.current++;return r&&r.at===at&&r.list.length?r.list:null;};
+  const playFinish=(list,from)=>{
     if(!list||!list.length)return;
-    const tok=++finishTokRef.current;
-    let i=0;
+    const tok=++finishTokRef.current,on=from?'learn':modeRef.current;
+    let i=0,at=from||null;finishRestRef.current=at?{at,list}:null;
     const step=()=>{
       if(finishTokRef.current!==tok||i>=list.length)return;
-      const {mv,g}=list[i++];
+      if(modeRef.current!==on||(at&&gameRef.current!==at)){finishRestRef.current=null;return;}
+      const {mv,g}=list[i++];if(at){at=g;finishRestRef.current={at,list:list.slice(i)};}
       if(modeRef.current==='puzzle'&&pzAtRef.current!=null){pzHistRef.current.push({g,last:mv,fen:toFEN(g)});setPzHistN(pzHistRef.current.length);}   /* #554 item 117: stepped back while the finish plays - it joins the history, the board stays where he is */
       else{setGame(g); setLastMv(mv);}
       setTimeout(step,780);
@@ -15258,17 +15263,21 @@ function AppMain(){
     if(!P.length||toFEN(P[P.length-1])!==toFEN(at))P=[{...at,history:[]}];   /* its moves do not lead to this board: the board alone */
     const _pm=pgnMovesFrom(P[P.length-1].history.map(x=>x.san),f0||null);   /* Copy PGN on the board copies the line */
     setDemoPlaying(false);const z={};GRADE_LADDER.forEach(x=>{z[x[0]]=0;});
-    const d=drillAnaRef.current={path:P,review,reviewView,ply,flip,pending:true,eng:engOn,lesson:{idx:openIdx,phase:learnPhase,game:g,lastMv:lm,flip,home:newHereRef.current,list:libPlaceRef.current,keep:{lpv,bub:lnBubOff,fin:finGone}}};
+    const d=drillAnaRef.current={path:P,review,reviewView,ply,flip,pending:true,eng:engOn,lesson:{idx:openIdx,phase:learnPhase,game:g,lastMv:lm,flip,home:newHereRef.current,list:libPlaceRef.current,finish:finishStop(game),keep:{lpv,bub:lnBubOff,fin:finGone}}};
     setRevAuto(false);setReview({positions:[P[P.length-1]],plies:[],headers:{},analysis:[],counts:z,openingName:null,summary:null,skills:null,pgn:_pm.text?(_pm.tags+(_pm.tags?'\n':'')+_pm.text):'',fromDrill:true,fromLesson:true,plyBase:P[0].turn==='b'?1:0});setReviewView('moves');setPly(0);
     anaStart(d);setAnaMode(true);setEngOn(true);   /* in the same step as the switch, so its first frame is the board at his move already (the effect that enters it does it again after the ply's own effect) */
     setOpenIdx(null);setMenuOpen(false);setHomeScreen(false);setMode('analyze');};
-  /* the lesson as he left it: its step, its board, its way round, what was folded or looked back at, and the list behind it (LS18's libPlaceRef). A free run
-     left while its king was to answer, or while a refused move was shown, comes back at his last turn, as a lesson opened again does (lessonPlaceAt). */
-  const backToLesson=(L)=>{const op=LIB[L.idx];let g=L.game,lm=L.lastMv;
-    if(op&&L.phase==='practice'&&freeSt.on&&!freeSt.over&&openStep<learnLine.length&&g.turn!==op.side){let H=freeSt.hist;while(H.length>1&&H[H.length-1].turn!==op.side)H=H.slice(0,-1);
-      g=H[H.length-1];const h=g.history||[];lm=h.length?h[h.length-1].move:null;freeTokRef.current++;freeSet({...freeSt,hist:H,moves:Math.floor(H.length/2),busy:false,hint:H.length<freeSt.hist.length?null:freeSt.hint});setOpenStep(Math.min(learnLine.length-1,H.length-1));setOpenMsg('');}
+  /* the lesson as he left it: its step, its board, its way round, what was folded or looked back at, and the list behind it (LS18's libPlaceRef).
+     WHAT WAS UNDER WAY WHEN HE LEFT IS MADE GOOD HERE, because every one of those waits gives up when the lesson is not on the screen (the final read, 23 Dec 2026: a run
+     left while the king was getting ready came back saying so for ever, and took no move). A run where the king answers for himself goes by its own positions
+     (freeSt.hist) and not by the board, which may show a move whose answer had not come, or a refused move and the king's step after it: it comes back at his last
+     turn, as a lesson opened again does (lessonPlaceAt), and waits for the king's table only if that is still being worked out. A finish that was playing goes on. */
+  const backToLesson=(L)=>{const op=LIB[L.idx];let g=L.game,lm=L.lastMv;const F=freeRef.current,run=!!op&&L.phase==='practice'&&F.on&&!F.over&&openStep<learnLine.length;
+    if(run){let H=F.hist;while(H.length>1&&H[H.length-1].turn!==op.side)H=H.slice(0,-1);const cut=H.length<F.hist.length,say=cut?'':(F.wait!=null?F.wait:openMsg);
+      g=H[H.length-1];const h=g.history||[];lm=h.length?h[h.length-1].move:null;freeTokRef.current++;freeSet({hist:H,moves:Math.floor(H.length/2),busy:false,wait:null,...(cut?{hint:null}:null)});
+      if(cut)setOpenStep(Math.min(learnLine.length-1,H.length-1));setOpenMsg(say);exactReady(op,g,say,H.length===1);}
     lessonKeepRef.current=L.keep;newHereRef.current=L.home;libPlaceRef.current=L.list;setLpv(L.keep.lpv);setLnBubOff(L.keep.bub);setFinGone(L.keep.fin);
-    setGame(g);setLastMv(lm);setFlip(L.flip);setOpenIdx(L.idx);setMode('learn');};
+    setGame(g);setLastMv(lm);setFlip(L.flip);setOpenIdx(L.idx);setMode('learn');if(L.finish)playFinish(L.finish,g);};
   /* #547 item (147), jobs/drill-past-the-last-mistake-drops-you-on-the-review-landing-with-nothing-said-2026-09-29: Next from the last card
      used to EXIT - no board, no acknowledgement, the Review landing. The end now gets a state of its own in the drill's own space: how
      many of the set were fixed (against the session's ORIGINAL size), with Go again and back to Review. */
