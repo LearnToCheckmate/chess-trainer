@@ -3593,6 +3593,7 @@ As a player who plays on while a review runs, I get the review I asked for last 
 - When I start a second review the first one stops, and the waiting screen tells me at which move it waits. Its count is the second game's and only goes up. (TC-RV72a, TC-RV72b, TC-RV72c)
 - The first game's card says how far its review came, "Reviewed 23 of 79 moves", and a tap goes on from there. The same after I stop a review myself, or the app is closed. (TC-RV72d, TC-RV72e, TC-RV72h)
 - When it is done, "Your review is ready" comes for it as for any other. (TC-RV72f, TC-RV72g)
+- That card never comes up under a sheet I have open; it waits until I close the sheet. (TC-RV72p)
 - A game I played here gets a card in Your games, "Played here", when its review did not finish. (TC-RV72h)
 - As the developer, a game in progress that I reviewed at Deep stays at Deep when a move comes in, its new moves are counted in moves, as the list counts them, and they stop being added when I leave it and go on when I am back. (TC-RV72i, TC-RV72j, TC-RV72k, TC-RV72l, TC-RV72m, TC-RV72o)
 

@@ -30,12 +30,14 @@
 //    TC-RV72m back in the game in progress the new moves go on from what was kept.
 //  card  TC-RV72n the note on a card, at every size: whole, 12 points or more, inside its card, 'Continue' whole or not there; a game with a finished Quick review and an unfinished Deep one
 //        keeps its counts and says 'Deep: 4 of 12 moves'.
+//  sheet  TC-RV72p a review that ends while a sheet is open (Go to a puzzle, on the puzzle's count): nothing of 'Your review is ready' is on the screen while the sheet is up, and the card
+//        comes, in front, once it is closed.
 //    TC-RV72z zero app errors.
 // Geometries: kunal761 (his phone) runs all of it, se (320x568) two and card, w812h375r (his phone sideways, its real insets) and w1280h800 card. CT_G533_GEOS and CT_G533_ONLY=two,played,
-// live,card narrow a run (a subset is never the whole gate). CT_G533_SHOT (or CT_SHOTS)=<folder> saves pictures of the waiting screen and the cards.
+// live,card,sheet narrow a run (a subset is never the whole gate). CT_G533_SHOT (or CT_SHOTS)=<folder> saves pictures of the waiting screen and the cards.
 // CONTROLS: gates/pairs/jobs/two-reviews-never-run-on-the-same-engines-at-once-2026-12-23.json.
-const fs=require('fs');const L=require('../lib');const P=require('../drive/play');const E=require('../engine-extract');
-const GEOS=(process.env.CT_G533_GEOS||'kunal761,se,w812h375r,w1280h800').split(',').filter(Boolean),ONLY=(process.env.CT_G533_ONLY||'two,played,live,card').split(',');
+const fs=require('fs');const L=require('../lib');const P=require('../drive/play');const Z=require('../drive/puzzles');const E=require('../engine-extract');
+const GEOS=(process.env.CT_G533_GEOS||'kunal761,se,w812h375r,w1280h800').split(',').filter(Boolean),ONLY=(process.env.CT_G533_ONLY||'two,played,live,card,sheet').split(',');
 const SHOT=process.env.CT_G533_SHOT||process.env.CT_SHOTS||'';if(SHOT)fs.mkdirSync(SHOT,{recursive:true});
 // ── the games
 const HEAD=(w,b,r,x)=>'[Event "Live Chess"]\n[Site "Chess.com"]\n[White "'+w+'"]\n[Black "'+b+'"]\n[Result "'+r+'"]\n'+(x||'')+'\n';
@@ -109,7 +111,7 @@ const said=(r)=>r?(r.note?'"'+r.note.t+'"'+(r.go&&r.go.shown?', '+r.go.t:', no C
 const errs=(b,T,w)=>{const bad=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));L.say(bad.length===0,T+'TC-RV72z '+w+': zero app errors ('+bad.length+')',bad.slice(0,2));};
 const launch=async(geo,name,store,cfg)=>{const r=geo==='w812h375r';const b=await L.launch(Object.assign(L.geoOpts({geo:r?geo.slice(0,-1):geo,name:'533-'+name+'-'+geo,store}),r?{realInsets:'0,21,47,47'}:{}));await b.ctx.addInitScript(fish,cfg);return b;};
 const stopIt=async(b)=>{for(const k of ['ana-stop','ana-stop-yes']){await b.page.evaluate((k)=>{const x=document.querySelector('[data-ct="'+k+'"]');if(x)x.click();},k);await b.settle(500);}};   // Stop, then Stop review
-const coach=async(b)=>{await P.states['pp-1'](b);await P.tapBtn(b,/^More$/,500);await b.tapCt('more-coach-saved');await b.settle(300);await b.tapCt('coach-saved-row',0);};
+const coach=async(b)=>{await P.states['cpu-m0'](b);await P.tapBtn(b,/^More$/,500);await b.tapCt('more-coach-saved');await b.settle(300);await b.tapCt('coach-saved-row',0);};
 
 // ── two: a listed game's review, a short game played meanwhile, Review at its end
 async function two(geo){const T=geo+' ';const b=await launch(geo,'two',STORE,fishCfg(600));await b.open();
@@ -171,9 +173,9 @@ async function live(geo){const T=geo+' ';const URL0='https://www.chess.com/game/
     L.say(p.ok&&ls.length>0&&ls.every(s=>/^Going deeper: Deeper, \d+ of 4$/.test(s))&&back(ls).length===0,T+'TC-RV72j a deeper level picked now says '+(ls.length?'"'+ls[ls.length-1]+'"':'nothing')+' and '+(p.ok?'its review comes':'its review does not come (level '+p.level+')'),{ls});
     // nine moves later the app is opened anew
     await b.page.evaluate(()=>localStorage.setItem('zz_n','26'));await b.open();await setFish(b,500);await b.tile('Review');const L1=await until(b,s=>/13 moves played/.test((row(s,ROW)||{}).t||''),20000);const t2=await clock(b);await tapRow(b,ROW);
-    const m=await until(b,s=>/^Adding/.test(s.title)&&count(s.title).k>=2,20000);const la=(await lines(b,t2)).filter(s=>/^Adding/.test(s));
+    const ofG=(s)=>Object.keys(s.part).filter(k=>k.indexOf(G.key)===0).reduce((a,k)=>a.concat(s.part[k]),[]);const m=await until(b,s=>/^Adding/.test(s.title)&&count(s.title).k>=2&&ofG(s).length>0,20000);const la=(await lines(b,t2)).filter(s=>/^Adding/.test(s));
     L.say(L1.ok&&m.ok&&m.plies===8&&la.every(s=>/^Adding 9 new moves: \d of 9$/.test(s))&&back(la).length===0,T+'TC-RV72k the list says 13 moves played, four were there, and the line says "'+(la[la.length-1]||'')+'"',{la});
-    const x=await look(b),kG=Object.keys(x.part).filter(k=>k.indexOf(G.key)===0).reduce((a,k)=>a.concat(x.part[k]),[]);await toList(b);const t3=await clock(b);await setFish(b,120);await tapRow(b,/Shortgame/);const d=await until(b,s=>s.sum&&s.plies===D.n,40000);const S3=(await searched(b,t3)).filter(s=>G.F.includes(s[0])&&!D.F.includes(s[0])).length,ld=await lines(b,t3),bk=back(ld);
+    await toList(b);const kG=ofG(await look(b));const t3=await clock(b);await setFish(b,120);await tapRow(b,/Shortgame/);const d=await until(b,s=>s.sum&&s.plies===D.n,40000);const S3=(await searched(b,t3)).filter(s=>G.F.includes(s[0])&&!D.F.includes(s[0])).length,ld=await lines(b,t3),bk=back(ld);
     L.say(d.ok&&S3===0&&bk.length===0&&ld.some(count),T+'TC-RV72l he leaves and opens a finished game: '+S3+' more positions of the game in progress are searched, and that game\'s line '+(bk.length?'goes back to "'+bk[0]+'"':'never goes back')+(d.ok?'':'; it did not open in 40 s'),{ld:ld.slice(0,12)});
     await toList(b);const t4=await clock(b);await tapRow(b,ROW);const f=await until(b,s=>s.plies===26,30000);const S4=(await searched(b,t4)).map(s=>G.F.indexOf(s[0])),ag=S4.filter(i=>kG.includes(i)).length;
     L.say(f.ok&&f.level===m.level&&kG.length>0&&ag===0,T+'TC-RV72m back in the game in progress its new moves '+(f.ok?'are added, at level '+f.level:'do not come')+'; '+kG.length+' positions were kept and '+ag+' of them are searched again',{kG});});
@@ -191,10 +193,23 @@ async function card(geo){const T=geo+' ';const pt=(g,n,lv,k)=>({r:Object.fromEnt
         T+'TC-RV72n '+who+'\'s card says '+said(r)+(o?': one line of '+o.fs+' points inside the card, under its four counts ('+r.counts.join(' ')+'); Continue is '+(g&&g.shown?'whole beside it':'left out'):''),r&&{note:o,go:g,strip:r.strip,card:[r.l,r.r,r.top,r.bot],real:r.real});}});
   errs(b,T,'card');await b.close();}
 
+// ── sheet: a review ends while he is typing a puzzle's number
+async function sheet(geo){const T=geo+' ';const b=await launch(geo,'sheet',Object.assign({},STORE,{ct_acctgames:{'cc:gatefriend':[lrow(PGD,'Shortgame','win',1796000000000)]}}),fishCfg(900));await b.open();
+  const face=()=>b.page.evaluate(()=>{const on=(e)=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};const tx=(e)=>(e.innerText||'').replace(/\s+/g,' ').trim();
+    const ti=[...document.querySelectorAll('div,span')].find(e=>on(e)&&/^Your review is ready$/.test(tx(e)));let front=null;if(ti){const r=ti.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);front=!!h&&(h===ti||ti.contains(h));}
+    return {sheet:on(document.querySelector('[role="dialog"][aria-label="Go to a puzzle"]')),ready:!!ti,front};});
+  await guard(T,'sheet',async()=>{await b.tile('Review');await tapRow(b,/Shortgame/);await until(b,s=>!!count(s.line),20000);await Z.startTraining(b);
+    await b.page.evaluate(()=>{const x=[...document.querySelectorAll('[role="button"],button')].filter(e=>/^(?:Puzzle )?\d+ ?(?:of|\/) ?\d+/.test((e.innerText||'').replace(/\s+/g,' ').trim())&&e.getBoundingClientRect().width>1)[0];if(x)x.click();});await b.settle(500);const o=await face();
+    await setFish(b,30);const w=await until(b,s=>!!s.whole[D.key],30000);await b.settle(1500);const u1=await face();await shot(b,geo+'-sheet');
+    await b.page.evaluate(()=>{const s=document.querySelector('[role="dialog"][aria-label="Go to a puzzle"]'),x=s&&s.querySelector('button[aria-label="Close"]');if(x)x.click();});let u2=null;for(let i=0;i<12;i++){await b.settle(250);u2=await face();if(u2.ready)break;}await b.settle(400);u2=await face();
+    L.say(o.sheet&&!o.ready&&w.ok&&u1.sheet&&!u1.ready&&!u2.sheet&&u2.ready&&u2.front===true,T+'TC-RV72p a review that ends while Go to a puzzle is open: '+(w.ok?'it ended':'it did not end')+'; with the sheet '+(u1.sheet?'up':'GONE')+' the card is '+(u1.ready?'THERE, '+(u1.front?'over':'under')+' the sheet':'not there')+'; the sheet closed, it '+(u2.ready?'comes'+(u2.front?' in front':', covered'):'does not come'),{o,u1,u2});});
+  errs(b,T,'sheet');await b.close();}
+
 L.run(async()=>{
   for(const geo of GEOS){const all=geo==='kunal761';
     if(ONLY.includes('card'))await card(geo);
     if(ONLY.includes('two')&&(all||geo==='se'))await two(geo);
     if(ONLY.includes('played')&&all)await played(geo);
-    if(ONLY.includes('live')&&all)await live(geo);}
+    if(ONLY.includes('live')&&all)await live(geo);
+    if(ONLY.includes('sheet')&&all)await sheet(geo);}
 },'533-one-review-runs-at-a-time');
