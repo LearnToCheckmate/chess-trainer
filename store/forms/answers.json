@@ -36,6 +36,13 @@
    "covers": []
   },
   {
+   "id": "contact",
+   "ask": "Your name and a phone number for Apple's reviewers. Only Apple sees them.",
+   "pick": "",
+   "where": "App Store Connect, App Review Information",
+   "covers": []
+  },
+  {
    "id": "billing",
    "ask": "Is billing on for the project of your Gemini key? Google AI Studio shows it under API keys.",
    "pick": "Yes",
@@ -101,7 +108,7 @@
    "url": "https://support.google.com/googleplay/android-developer/answer/10787469",
    "read": "2026-12-23",
    "how": "read through the search tool",
-   "intro": "Google's list of data types was opened on developer.android.com/privacy-and-security/declare-data-use. The rules of the form were read through the search tool. Go through the form from top to bottom.",
+   "intro": "Go through the form from top to bottom. Every kind of data that says Yes gets the same four answers: collected, yes; shared, no; processed ephemerally, no; and users can choose whether it is collected. Only the purpose differs, and it stands beside each.",
    "answers": [
     {
      "id": "g-collect",
@@ -163,7 +170,7 @@
      "id": "g-loc",
      "q": "Location: Approximate location",
      "a": "Yes",
-     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purpose: App functionality.",
+     "why": "Purpose: App functionality.",
      "detail": "Only when a player turns on Play nearby. Other players see it because the player chose to be found.",
      "types": [
       "Approximate location"
@@ -195,7 +202,7 @@
      "id": "g-name",
      "q": "Personal info: Name",
      "a": "Yes",
-     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purposes: App functionality, Account management.",
+     "why": "Purposes: App functionality, Account management.",
      "detail": "The name of the Google account. The people a player meets see it.",
      "types": [
       "Name"
@@ -222,7 +229,7 @@
      "id": "g-mail",
      "q": "Personal info: Email address",
      "a": "Yes",
-     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purpose: Account management.",
+     "why": "Purpose: Account management.",
      "detail": "From Google at sign-in. No other player sees it.",
      "types": [
       "Email address"
@@ -239,7 +246,7 @@
      "id": "g-uid",
      "q": "Personal info: User IDs",
      "a": "Yes",
-     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purposes: App functionality, Account management.",
+     "why": "Purposes: App functionality, Account management.",
      "detail": "The account's ID, the username, and the linked Chess.com and Lichess usernames.",
      "types": [
       "User IDs"
@@ -321,7 +328,7 @@
      "id": "g-msg",
      "q": "Messages: Other in-app messages",
      "a": "Yes",
-     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purpose: App functionality.",
+     "why": "Purpose: App functionality.",
      "detail": "The chat of an online game. Only the two players can read it.",
      "types": [
       "Other messages"
@@ -359,7 +366,7 @@
      "id": "g-photo",
      "q": "Photos and videos: Photos",
      "a": "Yes",
-     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purpose: App functionality.",
+     "why": "Purpose: App functionality.",
      "detail": "A photo of a board that a player sends to be read, and the profile photo from Google. The board photo goes to Google's Gemini, which works for us: \"Shared\" stays no only while billing is on for the key.",
      "types": [
       "Photos"
@@ -425,7 +432,7 @@
      "id": "g-contacts",
      "q": "Contacts",
      "a": "Yes",
-     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purpose: App functionality.",
+     "why": "Purpose: App functionality.",
      "detail": "The careful answer: the phone's address book is never read, but the app keeps who a player's friends in the app are.",
      "types": [
       "Contacts"
@@ -442,7 +449,7 @@
      "id": "g-act",
      "q": "App activity: App interactions",
      "a": "Yes",
-     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purposes: App functionality, Personalization.",
+     "why": "Purposes: App functionality, Personalization.",
      "detail": "The lessons finished, the days in a row, and how many photos and questions were sent on a day.",
      "types": [
       "App interactions"
@@ -461,7 +468,7 @@
      "id": "g-ugc",
      "q": "App activity: Other user-generated content",
      "a": "Yes",
-     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purpose: App functionality.",
+     "why": "Purpose: App functionality.",
      "detail": "Notes on coach games, Ask why questions, names of tournaments. Questions go to Google's Gemini, as photos do.",
      "types": [
       "Other user-generated content"
@@ -484,7 +491,7 @@
      "id": "g-other",
      "q": "App activity: Other actions",
      "a": "Yes",
-     "why": "Collected: yes. Shared: no. Processed ephemerally: no. Users can choose whether this data is collected. Purposes: App functionality, Personalization.",
+     "why": "Purposes: App functionality, Personalization.",
      "detail": "Game play: puzzles solved, game statistics, saved positions, the moves of online games.",
      "types": [
       "Other actions"
@@ -667,7 +674,7 @@
     {
      "id": "gc-rate",
      "q": "Content rating: the facts to answer from",
-     "a": "Players can talk to each other: yes, in the chat and in video calls. Players can share where they are: yes, a rough area, if they turn it on. Players can buy digital things: no. The app opens any web page: no. Violence, fear, sex, bad language, drugs, gambling: none.",
+     "a": "Players can talk to each other: yes, in the chat and in video calls. Players can share where they are: yes, a rough area, if they turn it on. Players can buy digital things: no. It is a web browser: no. Violence, fear, sex, bad language, drugs, gambling: none.",
      "why": "The questions themselves can only be read in the Play Console.",
      "privacy": [
       "game-what",
@@ -719,7 +726,7 @@
    "url": "https://developer.apple.com/app-store/app-privacy-details/",
    "read": "2026-12-23",
    "how": "opened",
-   "intro": "Tick every kind that says Yes. Apple then asks the same three things for each: linked, tracking, purpose.",
+   "intro": "Tick every kind that says Yes. Apple then asks three things about each. Two answers are always the same: it is linked to the user, and it is not used for tracking. The purpose stands beside each.",
    "answers": [
     {
      "id": "a-first",
@@ -744,7 +751,7 @@
      "id": "a-name",
      "q": "Contact Info: Name",
      "a": "Yes",
-     "why": "Linked to the user: yes. Used to track the user: no. Purpose: App Functionality.",
+     "why": "Purpose: App Functionality.",
      "types": [
       "Name"
      ],
@@ -770,7 +777,7 @@
      "id": "a-mail",
      "q": "Contact Info: Email Address",
      "a": "Yes",
-     "why": "Linked to the user: yes. Used to track the user: no. Purpose: App Functionality.",
+     "why": "Purpose: App Functionality.",
      "types": [
       "Email Address"
      ],
@@ -855,7 +862,7 @@
      "id": "a-loc",
      "q": "Location: Coarse Location",
      "a": "Yes",
-     "why": "Linked to the user: yes. Used to track the user: no. Purpose: App Functionality.",
+     "why": "Purpose: App Functionality.",
      "detail": "Only when a player turns on Play nearby.",
      "types": [
       "Coarse Location"
@@ -889,7 +896,7 @@
      "id": "a-cont",
      "q": "Contacts",
      "a": "Yes",
-     "why": "Linked to the user: yes. Used to track the user: no. Purpose: App Functionality.",
+     "why": "Purpose: App Functionality.",
      "detail": "The careful answer: the phone's contacts are never read, but Apple counts a \"social graph\", and the app keeps who a player's friends are.",
      "types": [
       "Contacts"
@@ -906,7 +913,7 @@
      "id": "a-msg",
      "q": "User Content: Emails or Text Messages",
      "a": "Yes",
-     "why": "Linked to the user: yes. Used to track the user: no. Purpose: App Functionality.",
+     "why": "Purpose: App Functionality.",
      "detail": "The chat of an online game.",
      "types": [
       "Emails or Text Messages"
@@ -925,7 +932,7 @@
      "id": "a-photo",
      "q": "User Content: Photos or Videos",
      "a": "Yes",
-     "why": "Linked to the user: yes. Used to track the user: no. Purpose: App Functionality.",
+     "why": "Purpose: App Functionality.",
      "detail": "The profile photo from Google, and a photo of a board that a player sends to be read. We do not keep that one, but Google keeps it for 55 days, which Apple counts.",
      "types": [
       "Photos or Videos"
@@ -967,7 +974,7 @@
      "id": "a-game",
      "q": "User Content: Gameplay Content",
      "a": "Yes",
-     "why": "Linked to the user: yes. Used to track the user: no. Purposes: App Functionality, Product Personalization.",
+     "why": "Purposes: App Functionality, Product Personalization.",
      "detail": "Puzzles solved, statistics, saved positions, coach games, online games, and the waiting list of Quick match.",
      "types": [
       "Gameplay Content"
@@ -1007,7 +1014,7 @@
      "id": "a-ucont",
      "q": "User Content: Other User Content",
      "a": "Yes",
-     "why": "Linked to the user: yes. Used to track the user: no. Purpose: App Functionality.",
+     "why": "Purpose: App Functionality.",
      "detail": "Ask why questions, names of tournaments, notes on coach games.",
      "types": [
       "Other User Content"
@@ -1046,7 +1053,7 @@
      "id": "a-uid",
      "q": "Identifiers: User ID",
      "a": "Yes",
-     "why": "Linked to the user: yes. Used to track the user: no. Purpose: App Functionality.",
+     "why": "Purpose: App Functionality.",
      "detail": "The account's ID, the username, and the linked Chess.com and Lichess usernames.",
      "types": [
       "User ID"
@@ -1101,7 +1108,7 @@
      "id": "a-use",
      "q": "Usage Data: Product Interaction",
      "a": "Yes",
-     "why": "Linked to the user: yes. Used to track the user: no. Purposes: App Functionality, Product Personalization.",
+     "why": "Purposes: App Functionality, Product Personalization.",
      "detail": "Apple counts a \"saved place in a game\". The app keeps the lessons finished and the last one opened, the days in a row, and how many photos and questions were sent on a day.",
      "types": [
       "Product Interaction"
@@ -1502,10 +1509,27 @@
      "copy": true
     },
     {
+     "id": "i-contact",
+     "q": "App Review contact: name, email, phone number",
+     "a": "Yours",
+     "why": "Only Apple sees it. The phone number starts with + and the country code.",
+     "proof": [
+      [
+       "page",
+       "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+       "Information for the contact person in your organization if the App Review team needs additional information.",
+       "opened on 23 Dec 2026"
+      ]
+     ],
+     "his": [
+      "contact"
+     ]
+    },
+    {
      "id": "i-signin",
      "q": "Sign-in required?",
      "a": "Yes, with the reviewers' account",
-     "why": "Only a part of the app needs it. Without an account the reviewer cannot see online play.",
+     "why": "Only a part of the app needs it. Without an account the reviewer cannot see online play. Apple asks that the account does not expire.",
      "privacy": [
       "meet-signedin"
      ],
