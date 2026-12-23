@@ -56,7 +56,7 @@ const some=(l)=>l.slice(0,6).join(', ')||'none',one=(e)=>String(e&&e.message||e)
 // did not arrive is red and not a reading of some other screen; `left` is the layer under it once it is closed (null: none, and then not one mark may be left); `min` the controls it must cover
 const trip=async(b,T,what,is,open,close,left,min)=>{let r=null,z=null,err='';try{await open();r=await read(b);}catch(e){err=one(e);}
   const up=!!r&&(is?is.test(r.top||'')&&r.covered>=(min==null?1:min):r.top===null);
-  L.say(up&&r.leftOn.length===0&&(!!is||r.marks===0),T+'TC-HM17f '+what+': nothing it covers is left on ('+(r?'layer '+r.top+', '+r.covered+' controls outside it, '+r.marks+' marks, left on: '+some(r.leftOn):err)+')',r||err);
+  L.say(up&&r.leftOn.length===0&&(!!is||r.marks===0),T+'TC-HM17f '+what+': nothing it covers is left on ('+(r?'on top: '+r.top+', '+r.covered+' controls outside it, '+r.marks+' marks, left on: '+some(r.leftOn):err)+')',r||err);
   L.say(up&&r.off.length===0,T+'TC-HM17g (must still) '+what+': no control that shows is switched off ('+(r?r.shows+' of its own, off all the same: '+some(r.off):err)+')',r||err);
   if(!close)return r;
   try{await close();z=await read(b);}catch(e){err=one(e);z=null;}
