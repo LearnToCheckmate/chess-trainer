@@ -97,11 +97,11 @@ function open(root){const S=(()=>{try{return JSON.parse(read(root,'app-settings.
 const esc=(s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const KIND_SAY={code:'The code',none:'Not in the code',page:'The service\'s own page',gate:'A check of ours',his:'Yours to say',text:'Nothing to prove'};
 const PAGE_SAY={'privacy.html':'Privacy page','delete-account.html':'Delete page','support.html':'Support page'};
-function render(root){const D=load(root),cache={};const by={};D.S.forEach(s=>{by[s.id]=s;});const rows={};D.proof.forEach(r=>{(rows[r.id]=rows[r.id]||[]).push(r);});
-  const proofHtml=(r)=>{let at='';if(r.kind==='code'){const q=find(root,cache,r.where,r.proof);at='<code class="f">'+esc(r.where)+'</code> <span class="ln">line '+(q.line||'?')+'</span><code class="c">'+esc(r.proof.length>150?r.proof.slice(0,147)+'...':r.proof)+'</code>';}
+function proofHtml(root,cache,r){let at='';if(r.kind==='code'){const q=find(root,cache,r.where,r.proof);at='<code class="f">'+esc(r.where)+'</code> <span class="ln">line '+(q.line||'?')+'</span><code class="c">'+esc(r.proof.length>150?r.proof.slice(0,147)+'...':r.proof)+'</code>';}
     else if(r.kind==='none')at='None of these words stands in '+esc(r.where.split(' ').join(', '))+':<code class="c">'+esc(r.proof.split('|').join('   '))+'</code>';
     else if(r.kind==='page')at='<a href="'+esc(r.where)+'">'+esc(r.where.replace(/^https:\/\//,'').split('/')[0])+'</a>: '+esc(r.proof);else if(r.kind==='gate')at='<code class="f">'+esc(r.where)+'</code> '+esc(r.proof);else if(r.kind==='his')at=esc(r.proof);
-    return '<li><b>'+KIND_SAY[r.kind]+'.</b> '+(at?at+'<br>':'')+'<span class="w">'+esc(r.why)+'</span></li>';};
+    return '<li><b>'+KIND_SAY[r.kind]+'.</b> '+(at?at+'<br>':'')+'<span class="w">'+esc(r.why)+'</span></li>';}
+function render(root){const D=load(root),cache={};const by={};D.S.forEach(s=>{by[s.id]=s;});const rows={};D.proof.forEach(r=>{(rows[r.id]=rows[r.id]||[]).push(r);});
   const A=(D.asks&&D.asks.asks)||[],o=open(root);
   const asksHtml=['Google','Apple'].map(st=>'<h3>'+st+(st==='Google'?' Play':'\'s App Store')+'</h3>'+A.filter(a=>a.store===st).map(a=>'<div class="q"><p class="ask">'+esc(a.asks)+'</p><p class="w"><a href="'+esc(a.url)+'">'+esc(a.where)+'</a>, '+esc(a.how)+', '+esc(a.read)+'</p>'
       +(a.answer||[]).map(i=>'<p class="ans">'+esc(by[i]?by[i].words:i)+'<span class="w"> '+PAGE_SAY[(by[i]||{}).page]+'</span></p>').join('')+(a.app?'<p class="ans">In the app: '+esc(a.app.say)+'</p>':'')+(a.fact?'<p class="ans">'+esc(a.fact)+'</p>':'')+(a.waits?'<p class="miss">Waits for you: '+esc(a.waits)+'.</p>':'')+(a.missing?'<p class="miss">Missing: '+esc(a.missing)+'</p>':'')+'</div>').join('')).join('');
@@ -113,8 +113,8 @@ function render(root){const D=load(root),cache={};const by={};D.S.forEach(s=>{by
     +'<!-- Written by "node store/pages/check.js write" from proof.tsv, asks.json and the pages. Do not change it by hand. The line numbers are those of the day it was written. -->\n<div class="wrap">\n<h1>Proofs for the store pages</h1>\n<p>What makes each sentence of the support, privacy and delete pages true, and what both stores ask of these pages.</p>\n'
     +'<h2>Still yours to fill in</h2>\n<ul>\n'+(o.empty.map(k=>'<li>'+esc({seller:'The operator\'s name (app-settings.json, "seller")',email:'The support email (app-settings.json, "email")',package:'The package name for Google Play (app-settings.json, "package"); not on these pages',name:'The name',shortName:'The short name',address:'The address'}[k]||k)+'</li>').concat(o.gaps.filter(g=>!/contact email|operator name/.test(g)).map(g=>'<li>'+esc(g)+'</li>')).join('\n')||'<li>Nothing.</li>')+'\n</ul>\n'
     +'<h2>What the stores ask, and the sentence that answers it</h2>\n'+asksHtml+'\n'
-    +PAGES.map(f=>'<h2>'+PAGE_SAY[f]+', sentence by sentence</h2>\n'+D.S.filter(s=>s.page===f).map(s=>'<div class="s"><p class="say">'+esc(s.words)+'</p><ul>'+(rows[s.id]||[]).map(proofHtml).join('')+'</ul></div>').join('\n')).join('\n')+'\n</div>\n</body>\n</html>\n';}
-module.exports={PAGES,run,open,sentences,words,bare,load,find,mark,render};
+    +PAGES.map(f=>'<h2>'+PAGE_SAY[f]+', sentence by sentence</h2>\n'+D.S.filter(s=>s.page===f).map(s=>'<div class="s"><p class="say">'+esc(s.words)+'</p><ul>'+(rows[s.id]||[]).map(r=>proofHtml(root,cache,r)).join('')+'</ul></div>').join('\n')).join('\n')+'\n</div>\n</body>\n</html>\n';}
+module.exports={PAGES,PAGE_SAY,run,open,sentences,words,bare,load,find,mark,render,proofHtml,esc};
 if(require.main===module){const root=path.resolve(__dirname,'..','..'),a=process.argv.slice(2);
   if(a[0]==='accept'){const D=load(root),by={};D.said.forEach(r=>{by[r.id]=r;});const day=new Date().toISOString().slice(0,10);let n=0;const all=a[1]==='all';for(const i of all?[]:a.slice(1))if(!D.S.some(s=>s.id===i)){console.error('no sentence "'+i+'"');process.exit(2);}
     const out=D.S.map(s=>{const m=mark(s.said),o=by[s.id];if(o&&o.mark===m)return [s.id,m,o.day];if(all||a.includes(s.id)){n++;return [s.id,m,day];}return o?[s.id,o.mark,o.day]:null;}).filter(Boolean);
