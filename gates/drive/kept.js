@@ -28,7 +28,7 @@ const rec=(b)=>b.page.evaluate((k)=>{try{return JSON.parse(localStorage.getItem(
 // the board as painted: every square's piece (its own image), the way round, the moves shown, the two bars and their clocks
 const seen=(b)=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;
   const h=(s)=>{let x=0;for(let i=0;i<s.length;i+=7)x=(x*31+s.charCodeAt(i))|0;return s.length+'.'+x;};const kids=[...g.children].slice(0,64);
-  const bar=(k)=>{const e=document.querySelector('[data-ct="'+k+'"]');const t=e?(e.innerText||'').replace(/\s+/g,' ').trim():'';const m=t.match(/\d+:\d\d/);return {t:t.replace(/\d+:\d\d/,'').replace(/\s+/g,' ').trim(),c:m?m[0]:null};};
+  const bar=(k)=>{const e=document.querySelector('[data-ct="'+k+'"]');const t=e?(e.innerText||'').replace(/\s+/g,' ').trim():'';const m=t.match(/\d+:\d\d/);return {t:t.replace(/\d+:\d\d/,'').replace(/(^|\s)([+\-\u2212]?\d{1,2}\.\d|[+\-\u2212]?[M#]\d+)(?=\s|$)/g,' ').replace(/\s+/g,' ').trim(),c:m?m[0]:null};};   // the engine's score is left out: it is read again, and a second look may differ by a tenth
   const mv=document.querySelector('[data-ct="moves-panel"]');const a=bar('pbar-top'),z=bar('pbar-bottom');
   return {sq:kids.map(s=>{const i=s.querySelector('img');return i?h(i.src):'-';}).join(' '),n:kids.filter(s=>s.querySelector('img')).length,files:kids.slice(56).map(s=>(s.innerText||'').trim().slice(-1)).join(''),moves:mv?(mv.textContent||'').replace(/\s+/g,''):'',top:a.t,bot:z.t,ct:a.c,cb:z.c};});
 const secs=(t)=>{const m=/^(\d+):(\d\d)$/.exec(t||'');return m?60*+m[1]+ +m[2]:null;};
