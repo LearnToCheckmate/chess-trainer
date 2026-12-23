@@ -36,7 +36,7 @@
 //  TC-SP3-l when that month does not answer, the refresh goes through the index as before and the new game still comes in; and at a month's edge the
 //           index is asked first, because the month before can still hold something new.
 //  TC-SP3-m two more wait while he is down the list and he types one of their names in the search box: the search finds it (a game that waits is never
-//           one the list says he does not have).
+//           one the list says he does not have); and one he is already looking for, with no match on the screen, comes straight in.
 //  TC-SP3-n new games arrive while a game he opened from down the list is under review: back at the list it is where he left it, the same card in the
 //           same place, and the button says how many.
 //  TC-SP3-o a search he has typed keeps its place: a new game it matches waits behind the button, and after the tap his words are still in the box.
@@ -137,6 +137,10 @@ L.run(async()=>{
       await later(b);base=await storedN(b);add(st,2);await openReview(b,st);await top(b);await wheel(b,700);release(st);await landed(b,base+2);const m1=await now(b);const wantM=nameOf(st.extra[st.extra.length-1]);
       let m2=null;try{const sb=b.page.locator('input[aria-label="Filter by player name"]').first();await sb.fill(wantM);await b.settle(700);m2=await b.page.evaluate(()=>({names:[...document.querySelectorAll('[data-ct="game-row"]')].map(r=>{const o=r.querySelector('[data-ct="game-opp"]');return o?o.textContent:null;}),empty:/No games match/.test(document.body.innerText||'')}));await sb.fill('');await b.settle(500);}catch(e){L.note('search: '+String(e).slice(0,120));}
       L.say(!!m1.btn&&!!m2&&m2.names.length===1&&m2.names[0]===wantM&&!m2.empty,T+'m two more wait ('+(m1.btn?m1.btn.t:'no button')+') and a search for one of them, '+wantM+', finds it ('+(m2?m2.names.slice(0,3).join(', '):'-')+')',{m1:m1.btn&&m1.btn.t,m2,wantM});
+      // m: and one he is already searching for
+      await later(b);base=await storedN(b);add(st,1);await top(b);await openReview(b,st);const wantR=nameOf(st.extra[st.extra.length-1]);const seen=()=>b.page.evaluate(()=>({names:[...document.querySelectorAll('[data-ct="game-row"]')].map(r=>{const o=r.querySelector('[data-ct="game-opp"]');return o?o.textContent:null;}),empty:/No games match/.test(document.body.innerText||'')}));
+      let s1=null,s2=null;try{const sb=b.page.locator('input[aria-label="Filter by player name"]').first();await sb.fill(wantR);await b.settle(600);s1=await seen();release(st);await landed(b,base+1);s2=await seen();await sb.fill('');await b.settle(500);}catch(e){L.note('search first: '+String(e).slice(0,120));}
+      L.say(!!s1&&s1.names.length===0&&s1.empty&&!!s2&&s2.names.join()===wantR,T+'m he searches for '+wantR+' before it has come in ('+(s1&&s1.empty?'no games match':'-')+') and it comes straight in ('+(s2&&s2.names.join(', '))+')',{s1,s2,wantR});
       // o: a search he has typed keeps its place
       await later(b);base=await storedN(b);add(st,1);await top(b);await openReview(b,st);await top(b);let o1=null,o2=null,v2=null;const wantO=nameOf(st.extra[st.extra.length-1]);
       try{const sb=b.page.locator('input[aria-label="Filter by player name"]').first();await sb.fill('miopp');await b.settle(500);await wheel(b,700);release(st);await landed(b,base+1);o1=await now(b);if(o1.btn){await b.page.mouse.click(o1.btn.x,o1.btn.y);await b.settle(900);}o2=await now(b);v2=await sb.inputValue();await sb.fill('');await b.settle(500);}catch(e){L.note('search place: '+String(e).slice(0,120));}
