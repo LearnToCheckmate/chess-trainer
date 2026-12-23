@@ -9428,12 +9428,13 @@ function AppMain(){
     handleChainRef.current=handleChainRef.current.then(run,run);
     return()=>{dead=true;if(timer)clearTimeout(timer);if(wake)wake();};
   },[friendsOpen,_cuid,syncPulled]);
-  /* the friends' usernames, for the line under each name: one lookup when the sheet opens and when the list changes. Refused or failed,
-     the rows show the names alone, as before. */
+  /* the friends' usernames, for the line under each name: one lookup when the sheet opens and when the list of friends changes. Refused or
+     failed, the rows show the names alone, as before. */
+  const _fuids=((friendsData&&friendsData.friends)||[]).map(f=>f&&f.uid).filter(x=>typeof x==='string'&&x).sort().join(',');   /* who the friends are: a request arriving or leaving does not change it, so it asks nothing */
   useEffect(()=>{if(!friendsOpen||!cloudUser)return;const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.handlesOf)return;
-    const ids=((friendsData&&friendsData.friends)||[]).map(f=>f&&f.uid).filter(x=>typeof x==='string'&&x);if(!ids.length){setFriendHandles({});return;}
+    const ids=_fuids?_fuids.split(','):[];if(!ids.length){setFriendHandles({});return;}
     let dead=false;(async()=>{try{const m=await C.handlesOf(ids);if(!dead&&m&&typeof m==='object')setFriendHandles(m);}catch(e){}})();return()=>{dead=true;};
-  },[friendsOpen,_cuid,friendsData]);
+  },[friendsOpen,_cuid,_fuids]);
   const HANDLE_RULE='A username is 3 to 20 letters, digits or _ (underscore).';
   /* Change: claim the typed username. Taken, it says so and offers the same name with digits (the first one free). */
   const handleSave=async(want)=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.handleClaim||handleBusy)return;
@@ -15136,14 +15137,17 @@ function AppMain(){
               <div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.62)',fontWeight:700,letterSpacing:.6,textTransform:'uppercase',marginBottom:8}}>Your friends</div>
               {(!friendsData.friends||friendsData.friends.length===0)?(<div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.58)',lineHeight:1.5,background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.1)',borderRadius:12,padding:'14px'}}>{(hOn||hWait)?"No friends yet. Share your username, or type a friend's username above to send a request.":"No friends yet. Share your ID, or paste a friend ID above to send a request."}</div>):(
                 <div style={{display:'flex',flexDirection:'column',gap:9}}>
-                  {friendsData.friends.map(f=>(<div key={f.id} style={{display:'flex',alignItems:'center',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'10px 12px'}}>
+                  {friendsData.friends.map(f=>(<div key={f.id} style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'10px 12px'}}>
                     <span style={{flexShrink:0,width:34,height:34,borderRadius:'50%',background:'linear-gradient(150deg,#0ea5e9,#0369a1)',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:800,color:'#fff',fontSize:15}}>{(f.name||'?').slice(0,1).toUpperCase()}</span>
-                    <span style={{flex:1,minWidth:0,display:'flex',flexDirection:'column',gap:1}}>
+                    {/* batch 18 ON4: the name and the username take at least 120 of the row; on a phone too narrow for that beside the two buttons (320 wide) the buttons go under them, at the right, so the name is not cut to a few letters and the username is not broken over three lines */}
+                    <span style={{flex:'1 1 120px',minWidth:0,display:'flex',flexDirection:'column',gap:1}}>
                       <span style={{fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700,color:'#fff',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{f.name}</span>
                       {friendHandles[f.uid]&&<span style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',lineHeight:1.25,overflowWrap:'anywhere'}}>@{friendHandles[f.uid]}</span>}{/* batch 18 ON4: the friend's username under the name, whole (a long one wraps) */}
                     </span>
+                    <span style={{display:'flex',alignItems:'center',gap:10,flexShrink:0,marginLeft:'auto'}}>
                     <button onClick={()=>{setFriendsOpen(false);setHomeScreen(false);setMode('play');setOpponent('online');setOnlineGame(null);setMyColor(null);setOnlineErr('');setPlaySetup(false);setOnlineInfo("Game created. Send "+f.name+" your invite code to start.");setTimeout(function(){try{onlineCreate('w');}catch(e){}},0);}} style={{flexShrink:0,padding:'7px 13px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Challenge</button>
                     <button aria-label="Remove friend" className="ct-hit44" /* readability check A11Y-15 and A11Y-17 (Kunal's pick 12 Nov) */ onClick={async()=>{try{await window.CTCloud.friendRemove(f.id);setFriendMsg(f.name+" removed.");}catch(e){}}} style={{flexShrink:0,width:30,height:30,borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.6)',fontWeight:700,fontSize:14,cursor:'pointer'}}>✕</button>
+                    </span>
                   </div>))}
                 </div>
               )}
