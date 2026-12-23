@@ -7810,6 +7810,7 @@ function AppMain(){
   const openAcct=(why)=>{setAcctWhy(why||'');setUpgradeMsg('');setAcctOpen(true);};   // the one way the sheet is opened, so a reason never outlives its door
   const [cloudAvail,setCloudAvail]=useState(false);// true when the Firebase bridge is present
   const [cloudErr,setCloudErr]=useState('');
+  const [cloudWait,setCloudWait]=useState(false);   /* #557 SP4 part C: sign-in was tapped while the Firebase files were still coming (they load after Home): the button says so until they are in, instead of a tap that seems to do nothing */
   /* #550 SEC-15 / SEC-13: the sign-out confirm (with its 'remove my data from this device' choice, on by default) and the Delete account confirm */
   const [outAsk,setOutAsk]=useState(false);const [outWipe,setOutWipe]=useState(true);
   const [delAsk,setDelAsk]=useState(false);const [delBusy,setDelBusy]=useState(false);const [delMsg,setDelMsg]=useState('');
@@ -10368,6 +10369,7 @@ function AppMain(){
   /* #555 B2 SYN-10: the two top-level saves of learnprog and of the coach plan are gone - both travel in ctProgress (ct_learnprog,
      ct_coachtargets, ct_coachtier), pushed by syncPush whenever their localStorage copy changes. */
   const cloudSignIn=()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C)return;setCloudErr('');if(ctOffline()){setCloudErr(signInFailMsg(null));return;}   /* #550 ERR-05: offline, said at once instead of a tap that does nothing */
+    if(C._late&&C._when&&!C._signIn){const off=()=>setCloudWait(false);setCloudWait(true);try{C._when().then(off,off);}catch(e){off();}}
     try{const p=C.signIn();if(p&&p.catch)p.catch(e=>{setCloudErr(signInFailMsg(e));});}catch(e){setCloudErr(signInFailMsg(e));}};   /* #550: no message asks a player to set anything up */
   /* #550 SEC-15 and SEC-16: signing out takes this player off Play nearby and Quick match while still signed in (the rules need the uid),
      and by default removes their data from the device (ctDeviceWipe) and reloads, so nothing of theirs is left in memory either. With the
@@ -16530,7 +16532,7 @@ function AppMain(){
           ):(
             <div style={{padding:'2px 2px 14px'}}>
               <div style={{fontSize:'clamp(14px,2.9vw,15px)',color:'rgba(255,255,255,.8)',lineHeight:1.5,marginBottom:12}}>{'Sign in to sync your progress, Elo, themes and lessons across devices'+(PRO_ON_SALE?', and to unlock Pro.':'.')}</div>
-              <button onClick={cloudSignIn} disabled={!cloudAvail} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',minHeight:44 /* #550 cg6 FMT-A-11: a 44 tap area (was 42) */,boxSizing:'border-box',padding:'12px 14px',borderRadius:12,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
+              <button onClick={cloudSignIn} disabled={!cloudAvail} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',minHeight:44 /* #550 cg6 FMT-A-11: a 44 tap area (was 42) */,boxSizing:'border-box',padding:'12px 14px',borderRadius:12,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudWait?'Opening sign-in…':cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
               {(cloudErr||!cloudAvail)&&<div style={{fontSize:'clamp(13px,2.2vw,13px)',color:cloudErr?'#ec9a90':'rgba(255,255,255,.58)',marginTop:6,lineHeight:1.4}}>{cloudErr||'Sign-in is not available here right now.'}</div>}
             </div>
           )}
@@ -16771,7 +16773,7 @@ function AppMain(){
               <button onClick={()=>{setMenuOpen(false);setOutWipe(true);setOutAsk(true);openAcct('');}} style={{width:'100%',minHeight:44,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)',cursor:'pointer',fontSize:'clamp(14px,2.5vw,14px)',fontWeight:600}}>Sign out</button>
             </div>
           ):(<>
-            <button onClick={cloudSignIn} disabled={!cloudAvail} className="ct-hit44" /* #550 helper app A, FMT-A-11: 40 tall; the TAP area is 44 (ct-hit44), the box unchanged because the sheet fits one screen with 1px to spare (gate 47 TC-MN-054, TC-MN-056) */ style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',padding:'11px 13px',borderRadius:11,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
+            <button onClick={cloudSignIn} disabled={!cloudAvail} className="ct-hit44" /* #550 helper app A, FMT-A-11: 40 tall; the TAP area is 44 (ct-hit44), the box unchanged because the sheet fits one screen with 1px to spare (gate 47 TC-MN-054, TC-MN-056) */ style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',padding:'11px 13px',borderRadius:11,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudWait?'Opening sign-in…':cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
             <div style={{fontSize:'clamp(12px,2.05vw,12px)',color:cloudErr?'#ec9a90':'rgba(255,255,255,.62)',marginTop:3,lineHeight:1.3}}>{cloudErr||(cloudAvail?'Sync your Elo, theme & lesson settings across all your devices.':'Sign-in is not available here right now.')}</div>
           </>)}
           {mode==='play'&&(<>
@@ -18853,7 +18855,7 @@ function AppMain(){
           {/* #374 (audit N-play-1, P0): this card was a dead end without sign-in - no house, no tab bar, no way back but a reload */}
           <div style={{display:'flex',alignItems:'center',gap:10}}>{(wide||_psLay)&&<button data-ct="online-back" onClick={()=>{setPlaySetup(true);}} aria-label="Back" style={{flexShrink:0,minWidth:44,minHeight:44,padding:'6px 12px',borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)',cursor:'pointer'}}>‹ Back</button>/* sideways there is no top row, so the pill stays, 44 tall */}<div style={{fontSize:'clamp(14px,3.4vw,17px)',fontWeight:800,color:'#fff'}}>🌐 Play a friend online</div></div>
           <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.65)',lineHeight:1.5}}>{onlineCodeInput?('A friend invited you to game '+onlineCodeInput+': sign in to join.'):"Sign in with Google, then share a code with anyone who has the app. You'll get to choose your account."}</div>
-          <button onClick={cloudSignIn} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),fontWeight:800}}>Sign in with Google</button>
+          <button onClick={cloudSignIn} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),fontWeight:800}}>{cloudWait?'Opening sign-in…':'Sign in with Google'}</button>
           {cloudErr&&<div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'#f5a3a3'}}>{cloudErr}</div>}
         </div>);
         if(!og&&mmSearching)return(<div style={card}>
