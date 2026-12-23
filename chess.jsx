@@ -13133,7 +13133,7 @@ function AppMain(){
      forgotten here. It was asked about on the device that imported it, so it is not asked about again. */
   useEffect(()=>{if(!cloudAcctsTick)return;const q=cloudAcctsRef.current||{add:[],del:[]};cloudAcctsRef.current=null;(q.add||[]).forEach(id=>{acctTriedRef.current[id]=Date.now();});   /* AC12: asked for once; the next pull, a few seconds on, does not start the same fetches beside these */
     (async()=>{for(const id of (q.del||[])){try{await acctForget(id,{fromSync:true});}catch(e){}}
-      try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};(q.add||[]).forEach(id=>{a[id]=1;});if((q.add||[]).length)syncPut('ct_acctasked',JSON.stringify(a),true);}catch(e){}
+      try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};(q.add||[]).forEach(id=>{if(!a[id])a[id]=1;});if((q.add||[]).length)syncPut('ct_acctasked',JSON.stringify(a),true);}catch(e){}
       for(const id of (q.add||[])){const user=id.slice(id.indexOf(':')+1);try{if(id.startsWith('cc:'))await fetchChessCom(user,{quiet:true,sync:true});else await fetchLichess(user,{quiet:true,sync:true});}catch(e){}}})();
   },[cloudAcctsTick]);
   useEffect(()=>{analyzingRef.current=analyzing;},[analyzing]);
