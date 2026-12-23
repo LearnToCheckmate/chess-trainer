@@ -14,7 +14,7 @@
 // server's copy beside the grades THE APP SHOWS. This gate does: the same stored games, the same recorded engine output, graded
 //  - by the app: the bundle under test opens each game on its cache path (the recorded entry seeded into ct_evalcache, as gates 239 and 260
 //    do) and its review is read through the harness seam (gates/lib.js readReview: window.__ctReview.analysis);
-//  - by the server: functions/review-core.gen.js's sfGradePly with gradeHist, called as functions/review-run.js calls it.
+//  - by the server: functions/review-core.gen.js's revPairs and revGradePly (RV52; sfGradePly under them), called as functions/review-run.js calls them.
 // WHAT IT READS:
 //  gp1 functions/review-core.gen.js is byte for byte what functions/gen-review-core.js generates from chess.jsx at this head, and the md5 it
 //      names is the md5 of the text it took - so the server's copy is generated from the app's source today, not a stale or hand-edited copy.
@@ -56,9 +56,9 @@ L.run(async()=>{
   const NG=Math.max(1,Math.min(GAMES.length,+(process.env.CT_G424_GAMES||12)));
   L.note('the first '+NG+' of his '+GAMES.length+' games'+(process.env.CT_G424_GAMES?' (CT_G424_GAMES='+process.env.CT_G424_GAMES+')':' (the default set; CT_G424_GAMES=40 for all)'));
   const set=GAMES.slice(0,NG).map((g,gi)=>({gi,g,link:tag(g,'Link')})).map(x=>Object.assign(x,{fx:REC.games[x.link]})).filter(x=>x.fx);
-  // the server's grades of the recorded engine output: sfGradePly with gradeHist, called as functions/review-run.js's grade() calls it
+  // the server's grades of the recorded engine output: revPairs, then revGradePly a move (RV52), called as functions/review-run.js's grade() calls them; the recorded output holds no second look
   const serverGrades=(x)=>{const st=C.pgnStart(x.g);const res=C.loadSANs(C.parsePGN(x.g),st.game);const e=x.fx.entry;const out=[];
-    for(let i=0;i<res.plies.length;i++){let g=null,err=null;try{g=C.sfGradePly(res.positions[i],res.plies[i].move,e.evW[i],e.evW[i+1],e.ev2W[i],e.bU[i],e.aU[i],null,undefined,C.MISSED_BRIL,C.gradeHist(res,e.evW,e.bU,i));}catch(er){err=String(er).slice(0,120);}
+    const X=C.revPairs(res,e,null);for(let i=0;i<res.plies.length;i++){let g=null,err=null;try{g=C.revGradePly(res,X,i,C.MISSED_BRIL,null);}catch(er){err=String(er).slice(0,120);}
       out.push({label:(g&&g.cls&&g.cls.label)||'',sel:(g&&g.sel)||null,loss:g?r3(g.loss):null,bestSan:(g&&g.bestSan)||'',san:res.plies[i].san,err});}
     return out;};
   // the app's grades: the bundle under test, each game opened on its cache path

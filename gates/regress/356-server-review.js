@@ -66,8 +66,8 @@ L.run(async()=>{
  const byLen=games.map(g=>({g,link:tag(g,'Link')})).filter(x=>rec.games[x.link]).sort((a,b)=>(+rec.games[a.link].plies)-(+rec.games[b.link].plies));
  const short=byLen[0];
  const NAMES=new Set(['Brilliant','Great','Best','Excellent','Good','Book','Inaccuracy','Mistake','Miss','Blunder','Forced']);
- const gradeOf=(pgn,entry)=>{const st=C.pgnStart(pgn);const res=C.loadSANs(C.parsePGN(pgn),st.game);const out=[];
-   for(let i=0;i<res.plies.length;i++){let g=null;try{g=C.sfGradePly(res.positions[i],res.plies[i].move,entry.evW[i],entry.evW[i+1],entry.ev2W[i],entry.bU[i],entry.aU[i],null,undefined,C.MISSED_BRIL,C.gradeHist(res,entry.evW,entry.bU,i));}catch(e){}out.push((g&&g.cls&&g.cls.label)||'');}return out;};
+ const gradeOf=(pgn,entry,ag)=>{const st=C.pgnStart(pgn);const res=C.loadSANs(C.parsePGN(pgn),st.game);const out=[];const X=C.revPairs(res,entry,ag||null);   /* RV52: each move on its own two scores - a forced reply's carried back, a big slip's from its second look (ag) */
+   for(let i=0;i<res.plies.length;i++){let g=null;try{g=C.revGradePly(res,X,i,C.MISSED_BRIL,null);}catch(e){}out.push((g&&g.cls&&g.cls.label)||'');}return out;};
  if(ONLY.includes('match')){
   const n=Math.max(1,+(process.env.CT_G996SR_GAMES||3));const set=byLen.slice(0,n);
   L.say(set.length>=1,'TC-R555sr2 DENOMINATOR the match runs over '+set.length+' of the app\'s recorded games ('+set.map(x=>rec.games[x.link].plies+' plies').join(', ')+'), recorded on bundle '+rec.recordedOn.bundleMd5);
@@ -77,7 +77,8 @@ L.run(async()=>{
    const diffs=[];for(const k of ['evW','ev2W','bU','aU']){const a=out.entry[k],b=r0.entry[k];if(!Array.isArray(a)||!Array.isArray(b)||a.length!==b.length){diffs.push(k+' length');continue;}for(let i=0;i<a.length;i++)if(JSON.stringify(a[i])!==JSON.stringify(b[i]))diffs.push(k+'['+i+'] '+a[i]+' vs '+b[i]);}
    L.say(out.key===r0.key,'TC-R555sr2 game '+id+' the server writes under the app\'s own cache key ('+out.key+' vs '+r0.key+')');
    L.say(diffs.length===0&&out.entry.evW.length===(+r0.plies)+1,'TC-R555sr2 game '+id+' ('+out.plies+' plies, '+Math.round((Date.now()-t0)/1000)+' s) the server\'s engine output is the app\'s, number for number: '+diffs.length+' differences in evW, ev2W, bU, aU',diffs.slice(0,8));
-   const gs=out.grades,ga=gradeOf(x.g,r0.entry);
+   const gs=out.grades,ag=out.entry.ag,ga=gradeOf(x.g,r0.entry,ag);   /* RV52: the app's recorded numbers were kept before the second look, so the look the server ran is read with them */
+   L.say(!!ag&&Array.isArray(ag.i)&&Object.keys(ag.p).length>=ag.i.length&&ag.i.every(i=>!!ag.p[i]),'TC-R555sr2 game '+id+' the server looked at the big slips again and kept both answers ('+(ag?ag.i.length:0)+' slips, '+(ag?Object.keys(ag.p).length:0)+' positions)',ag&&ag.i);
    L.say(gs.length===ga.length&&gs.every((v,i)=>v===ga[i])&&gs.every(v=>NAMES.has(v)),'TC-R555sr3 game '+id+' every move\'s grade from the server\'s entry is the grade of the app\'s ('+gs.filter((v,i)=>v===ga[i]).length+' of '+ga.length+' agree): '+JSON.stringify(out.counts));
   }
  }
