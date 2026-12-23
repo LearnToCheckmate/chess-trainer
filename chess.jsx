@@ -13156,9 +13156,10 @@ function AppMain(){
     if(run.length)setCcRound(true);
     Promise.all(run).catch(()=>[]).then(rs=>acctRefreshAll(skip,{first:skip.map((id,i)=>[id,(rs||[])[i]!==false])})).catch(()=>{});
   },[onReviewNow]);
-  const wasOffRef=useRef(false);   /* WB12: BACK ONLINE NEEDS NO RESTART */
+  const wasOffRef=useRef(false);   /* WB12: BACK ONLINE NEEDS NO RESTART: the lines that say he is offline go, and on Review what could not be fetched is fetched */
   useEffect(()=>{if(!netOn){wasOffRef.current=true;return;}if(!wasOffRef.current)return;wasOffRef.current=false;offTryRef.current={};
-    const gone=(m)=>/^(You are offline|Still no connection)/.test(m||'')?'':m;setCcErr(gone);setCloudErr(gone);if(onReviewNow&&ccNote&&ccNote.off)acctRefreshAll([],{all:true});},[netOn]);
+    const off=(m)=>/^(You are offline|Still no connection)/.test(m||''),gone=(m)=>off(m)?'':m,f=ccAgain&&ccAgain.m===ccErr&&off(ccErr)&&fetchersRef.current[ccAgain.k];setCcErr(gone);setCloudErr(gone);
+    if(onReviewNow){if(f)f(ccAgain.k==='older'?undefined:ccAgain.u);else if(ccNote&&ccNote.off)acctRefreshAll([],{all:true});}},[netOn]);
   // #550 his report (a): usernames that arrive from the account pull his games at once if he is already on Review (the effect above ran
   // with empty boxes and will not run again), and otherwise on his next visit to Review.
   useEffect(()=>{if(!cloudNamesTick)return;const n=cloudNamesRef.current||{};
