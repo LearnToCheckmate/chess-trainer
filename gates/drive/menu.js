@@ -93,8 +93,17 @@ S['menu-discover']=async(b)=>{await fromTile(b,'Discover');};
 S['menu-puzzles']=async(b)=>{await fromTile(b,'Puzzles');};
 S['menu-review']=async(b)=>{await fromTile(b,'Review');};
 S['menu-play-live']=async(b)=>{const P=require('./play');await P.states['pp-m0'](b);await b.tapCt('play-menu',600);};
-S['menu-lesson']=async(b)=>{const D=require('./lesson');await D.states['demo-more'](b);await b.tapText(/^Menu and settings$/,{wait:600});};
-S['menu-review-more']=async(b)=>{const R=require('./review');await R.states['more-sheet'](b);await b.tapText(/^Menu and settings$/,{wait:600});};
+// batch 18 (B3, #557): the 'Menu and settings' ROW of a More sheet, tapped as the row and never through b.tapText. Since LY24 q3
+// (040417da) the review move screen has a wordless top-row menu button whose aria-label is the same words, and tapText (smallest
+// match, a wordless button answers to its name) chose that 44x44 button under the open sheet: the click hit the sheet's backdrop,
+// the sheet shut and no menu opened. This finds the button whose own WORDS are the label, on screen and not covered, and throws
+// when there is none (a missing row is the caller's red, not a silent tap elsewhere).
+// A row below its sheet's fold (the lesson's sheet at 375x761) is scrolled into view first, as tapText does, and must then be the
+// element under its own centre.
+async function tapSheetMenuRow(b,wait){const p=await b.page.evaluate(()=>{for(const e of document.querySelectorAll('button')){if((e.innerText||'').trim()!=='Menu and settings')continue;let r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;if(r.top<0||r.bottom>innerHeight){e.scrollIntoView({block:'center'});r=e.getBoundingClientRect();}const x=r.left+r.width/2,y=r.top+r.height/2;const h=document.elementFromPoint(x,y);if(h&&(h===e||e.contains(h)))return {x,y};}return null;});
+  if(!p)throw new Error("tapSheetMenuRow: no 'Menu and settings' row is on screen and uncovered");await b.page.mouse.click(p.x,p.y);await b.page.waitForTimeout(wait==null?600:wait);return p;}
+S['menu-lesson']=async(b)=>{const D=require('./lesson');await D.states['demo-more'](b);await tapSheetMenuRow(b);};
+S['menu-review-more']=async(b)=>{const R=require('./review');await R.states['more-sheet'](b);await tapSheetMenuRow(b);};
 S['menu-bottom']=async(b)=>{await S['menu-discover'](b);await openCoach(b);await openMore(b);await scrollSheet(b,'end');};   // #550: with the Coach look portraits and the rows behind the foot line OPEN, so every row the sheet holds is on it
 S['menu-close']=async(b)=>{await S['menu-discover'](b);await tapRow(b,/^✕$/,500);};
 S['menu-backdrop-close']=async(b)=>{await S['menu-discover'](b);await b.page.mouse.click(4,4);await b.settle(400);};
@@ -117,5 +126,5 @@ S['card7']=async(b)=>{await closeOverlays(b);await closeSheet(b);await b.home();
 // #554 (jobs/the-sweep-reaches-the-9-screens-it-missed-2026-11-17): the Sign in row exists only for a signed-out player; sweep.js reads this list
 // (its header names the menu's Sign in row as the example) and reports the signed-in Playful runs N/A - but nothing exported it, so they failed.
 const signedOut=['menu-signin'];
-module.exports={signedOut,states:S,openMore,openCoach,lookTap,sheetText,toast,setToggle,closeOverlays,sheet,hasSheet,rows,leaves,scrollSheet,tapRow,closeSheet,tapHeaderMenu,menuBtnRects,fromTile,overlay1100,overlayText,readoutText,setStore,FIND,
+module.exports={signedOut,states:S,openMore,openCoach,lookTap,sheetText,toast,setToggle,closeOverlays,sheet,hasSheet,rows,leaves,scrollSheet,tapRow,closeSheet,tapHeaderMenu,tapSheetMenuRow,menuBtnRects,fromTile,overlay1100,overlayText,readoutText,setStore,FIND,
   notes:'The menu is a fixed backdrop (zIndex 1000, padding max(10px,safe) 12px) with a scrolling sheet inside (on #372: margin-top 5vh, max-height 88vh, margin-bottom 24px; on #373 the sheet takes the padded viewport). Entries: the header ☰ of Discover/Puzzles/Review (title "Menu & settings"), data-ct play-menu in a live game, "Menu and settings" in the lesson ⋯ sheet and the review ⋯ sheet. Home has no ☰ on #372. The sheet: Account (Sign in with Google), Appearance (menu-look, 12 colour chips, SKIN x3, Cell depth, Evaluation bar, Eval bar sits, menu-evalgraph, Layout readout, Layout overlay, Sound, Piece style x5, Coach look x4), Share, Send feedback, Privacy/Terms/Refunds/Delete account, Build line. The Look and feel picker (data-ct look), the feedback sheet and the account sheet are fixed zIndex-1100 overlays. The layout overlay is data-ct layout-grid (fixed, pointer-events none) and persists in ct_layoutgrid.'};
