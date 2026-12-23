@@ -3435,7 +3435,7 @@ const EVAL_BAR_W = (inReview) => inReview ? 22 : 18;
 const TAB_RAIL_W = 62;
 // #550 AUD-H05 (P2): a locked skin opened the Account sheet with no sentence saying why, so it read as a wrong turn. The sheet now opens
 // with the reason, in the pattern the Coach lock already uses, naming the skin that was tapped.
-const SKIN_PRO_MSG=(s)=>{const pro=(typeof SKINS!=='undefined'?SKINS:[]).filter(x=>x.pro).map(x=>x.name);return s&&s.name?(s.name+' is a Pro style. '+(PRO_ON_SALE?'Upgrade to use '+pro.join(' and ')+'.':PRO_NOT_YET)):(pro.join(' and ')+' are Pro styles. '+(PRO_ON_SALE?'Upgrade to use them.':PRO_NOT_YET));};   // #550 a8: the sideways Puzzles tab rail's width
+const SKIN_PRO_MSG=(s)=>{const pro=(typeof SKINS!=='undefined'?SKINS:[]).filter(x=>x.pro).map(x=>x.name);return s&&s.name?PRO_WHY(s.name+' is a Pro style','. Upgrade to use '+pro.join(' and ')+'.'):PRO_WHY(pro.join(' and ')+' are Pro styles','. Upgrade to use them.');};   // #550 a8: the sideways Puzzles tab rail's width
 
 /* #549 item (28), jobs/one-brilliant-rule-with-its-sentence-replaces-twelve-items-2026-11-03: THE ONE BRILLIANT RULE. A move is
    Brilliant when all four hold, and this function is the one place every brilliant in the app is decided (the review label at both
@@ -5114,15 +5114,14 @@ const THEMES=[
    with no price is not drawn). Before turning it on, put the LIVE price ids and the amounts they charge in PRO_PLANS: the two below are the Stripe TEST prices. Someone who
    already has Pro sees ACTIVE and Manage subscription either way. Gate 438. Checkout runs through the firestore-stripe-payments extension (host index.html). */
 const PRO_ON_SALE=false;
-const PRO_NOT_YET='Pro is not on sale yet.';   /* batch 18 AC8: a Pro lock says why it stopped him and never tells him to buy what he cannot */
-const COACH_PRO_MSG=PRO_ON_SALE?'That was your last free Coach preview. Unlock Pro to keep your coach.':'You have used your three free looks at the Coach. It is part of Pro. '+PRO_NOT_YET;
+const PRO_PLANS=[
+  {name:'Monthly',price:'$0.99 a month',id:'price_1Tfk6UHP2QrcLuy1Y3H5livy'},   // TEST price
+  {name:'Annual',price:'$9.99 a year',id:'price_1Tfk6UHP2QrcLuy1AnEX49pe',best:true}];   // TEST price
+const PRO_WHY=(what,more)=>what+(PRO_ON_SALE?more:', and Pro is coming.');   /* batch 18 AC8: a Pro lock says why it stopped him, and never tells him to buy what is not on sale */
 /* batch 18 AC8 (jobs/friends-nearby-and-tournaments-get-the-small-sign-in-pop-up-2026-12-23; his pick A on Desk question 261, the Scan pick of 21 Dec applied to the same
    case): what only needs a sign-in opens the small pop-up Scan has (SC3) under its own title, with Sign in and Not now and no Pro card; what is part of Pro keeps the
    Account sheet with the reason as its FIRST line (it was the last of 18, inside the Pro card). Gate 439. */
 const SIGN_ASK={scan:'Sign in to scan a board',friends:'Sign in to add friends',nearby:'Sign in to play nearby',tourney:'Sign in to join tournaments'};
-const PRO_PLANS=[
-  {name:'Monthly',price:'$0.99 a month',id:'price_1Tfk6UHP2QrcLuy1Y3H5livy'},   // TEST price
-  {name:'Annual',price:'$9.99 a year',id:'price_1Tfk6UHP2QrcLuy1AnEX49pe',best:true}];   // TEST price
 // SKINS: a "skin" is a full visual identity (palette + background texture + heading font + tile look + icons),
 // not just board colours. pal = index into THEMES (board + accent colours).
 /* #550 answer a22 (jobs/discover-tile-icons-should-match-each-theme-2026-11-11; Kunal's pick in chat, about 9:55am EST Wed 11 Nov 2026,
@@ -6875,6 +6874,7 @@ function AppMain(){
      The two stale keys are removed from the store so nothing reads them again. */
   useState(()=>{try{localStorage.removeItem('ct_pro');localStorage.removeItem('ct_protest');}catch(e){}return 0;});
   const COACH_FREE_LOOKS=3;
+  const COACH_PRO_MSG=PRO_WHY('You have used your '+COACH_FREE_LOOKS+' free looks at the Coach. It is part of Pro','. Unlock Pro to keep your coach.');   // batch 18 AC8: why the Coach's lock opened the Account sheet
   const [coachFree,setCoachFree]=useState(()=>{try{return parseInt(localStorage.getItem('ct_coachfree')||'0',10)||0;}catch{return COACH_FREE_LOOKS;}});
   const [subPro,setSubPro]=useState(false);   // real Pro entitlement from Stripe (firestore-stripe-payments extension)
   const isPro = subPro;                        // #550 SEC-01: Pro is a live subscription and nothing else
@@ -11447,7 +11447,7 @@ function AppMain(){
   /* #555 B2 (job 51): the server choice. Not Pro: the Pro panel says what it is part of. Pro: the notification is asked for (only now - his
      "when they allow notifications"), the review is queued, and the waiting screen shows it with the server's progress. */
   const srvStart=async()=>{const S=srvSheet;if(!S)return;
-    if(!isPro){setSrvSheet(null);openAcct('Reviews on the server are part of Pro: start one, close the app, and we tell you when it is ready.'+(PRO_ON_SALE?'':' '+PRO_NOT_YET));return;}
+    if(!isPro){setSrvSheet(null);openAcct('Reviews on the server are part of Pro: start one, close the app, and we tell you when it is ready.'+(PRO_ON_SALE?'':' Pro is coming.'));return;}
     let push=false;try{push=!!(await window.CTCloud.pushEnable());}catch(e){push=false;}
     let r=null;try{r=await window.CTCloud.reviewQueue({pgn:S.pgn,lv:S.lv,title:srvTitle(S.pgn,S.meta),color:(S.meta&&S.meta.userColor)||null,acct:(S.meta&&S.meta.acctId)||null,gkey:(S.meta&&S.meta.key)||null});}catch(e){setSrvErr(srvErrText(e));return;}
     if(!r||!r.jobId){setSrvErr('The server did not answer. Review it here instead.');return;}
