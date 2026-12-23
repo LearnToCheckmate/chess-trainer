@@ -5,7 +5,7 @@
 //   coming back from Google by redirect (with the account, and empty), the first tap on Sign in while the files are still coming (a browser tab, and
 //   the Home Screen app), two taps on it, the files refused, and files that never answer. The page before and after this change mixed with the
 //   other's app (block M: a returning visit can be served one from the network and the other from the phone's cache). NEVER VISITS: Google, the real
-//   Firebase files, Firestore's rules, Safari (its pop-up rule after a wait: gate 171's fallback to the redirect is what covers it).
+//   Firebase files, Firestore's rules, Safari (how long after a tap it still opens a pop-up is not measured; block P plays the refusal).
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3'; nothing asserted reads an engine number.
 // gates/regress/435-cloud-files-after-home.js - THE FIREBASE FILES COME AFTER HOME, AND EVERY CALL THAT NEEDS THEM WAITS. TC-SP4C-1..13.
 // #557 SP4 part C (jobs/spd-04-code-split-the-app-bundle-2026-12-15; claude/agents/SP4-split-design-557.md section 10, item 1).
@@ -17,7 +17,7 @@
 //  TC-SP4C-1 on a first visit Home's tiles are drawn before any Firebase file is asked for; then all four are, also when a picture on the page
 //            never arrives and the page never finishes loading.
 //  TC-SP4C-2 Sign in tapped twice while the files are held: no message, no pop-up yet, the button says "Opening sign-in…" whole; when they come, ONE
-//            pop-up, and he is signed in.
+//            pop-up, and he is signed in. A pop-up the browser refuses by then goes on by redirect, as a refused one does today.
 //  TC-SP4C-3 the same first tap in the Home Screen app: one redirect when they come, no pop-up, and the mark for the way back is left.
 //  TC-SP4C-4 back from Google by redirect the files are asked for at once, before Home is drawn; with the account he is signed in with no message,
 //            and back with nothing the sign-in line says so - with the files slow both times.
@@ -47,7 +47,7 @@ const STUB=(cfg)=>({
   'firebase-auth.js':'const P='+JSON.stringify(cfg)+';const S=[];const USER={uid:'+JSON.stringify(UID)+',displayName:'+JSON.stringify(NAME)+',email:"gate435@example.test",photoURL:null,getIdToken(){return Promise.resolve("t");}};\n'+
     'const W=()=>(window.__cl=window.__cl||{calls:[],watch:[]});const A={currentUser:P.signedIn?USER:null,authStateReady(){return Promise.resolve();}};window.__cl=W();\n'+
     'const inn=()=>{A.currentUser=USER;S.forEach(f=>{try{f(USER);}catch(e){}});return {user:USER};};export function getAuth(){return A;} export class GoogleAuthProvider{setCustomParameters(){}}\n'+
-    'export function signInWithPopup(){W().calls.push("popup");return Promise.resolve(inn());} export function signInWithRedirect(){W().calls.push("redirect");return new Promise(()=>{});}\n'+
+    'export function signInWithPopup(){W().calls.push("popup");return P.popup?Promise.reject({code:P.popup}):Promise.resolve(inn());} export function signInWithRedirect(){W().calls.push("redirect");return new Promise(()=>{});}\n'+
     'export function getRedirectResult(){W().calls.push("getRedirectResult");return Promise.resolve(P.redirect==="user"?inn():null);}\n'+
     'export function onAuthStateChanged(a,cb){S.push(cb);setTimeout(()=>{try{cb(A.currentUser);}catch(e){}},0);return ()=>{};} export async function signOut(){A.currentUser=null;S.forEach(f=>f(null));} export async function reauthenticateWithPopup(){} export async function deleteUser(){}\n',
   'firebase-firestore.js':'const D=new Map(Object.entries('+JSON.stringify(cfg.docs||{})+'));const W=()=>(window.__cl=window.__cl||{calls:[],watch:[]});const C=(x)=>x===undefined?undefined:JSON.parse(JSON.stringify(x));const subs=new Set();\n'+
@@ -110,6 +110,10 @@ const blocks={
     L.say(inn>0&&n(c2,'popup')===1&&n(c2,'redirect')===0&&!/Sign-in (could|did) not/.test(t2),T+'TC-SP4C-2 when the files come there is one pop-up and he is signed in ('+inn+' ms after; pop-ups '+n(c2,'popup')+', redirects '+n(c2,'redirect')+')',{calls:c2.calls.slice(0,12)});errsOk(b,T);await b.close();
     const s=await start('a2',{},'hold',{geo:'se'});try{await sheet(s.b);await tapIn(s.b);}catch(e){L.note('se A: '+String(e).slice(0,140));}await s.b.settle(300);const w2=await button(s.b);
     L.say(!!w2&&/Opening sign-in…/.test(w2.t)&&w2.whole,'320x568 A: TC-SP4C-2 the waiting button is whole ("'+(w2&&w2.t)+'", '+(w2?Math.round(w2.l)+'..'+Math.round(w2.r):'-')+')',w2);errsOk(s.b,'320x568 A: ');await s.b.close();},
+  // ── P: the wait was longer than the browser lets a tap open a pop-up ──
+  P:async()=>{const T='kunal761 P: ';const {b,net}=await start('p',{popup:'auth/popup-blocked'},'hold');let ok=true;try{await sheet(b);await tapIn(b);}catch(e){ok=false;L.note(T+'tap: '+String(e).slice(0,140));}await b.settle(900);net.release();
+    const went=await until(b,8000,async()=>n(await cl(b),'redirect')>0);await b.settle(300);const c=await cl(b),t=await text(b);const mark=await b.page.evaluate(()=>localStorage.getItem('ct_signin_redirect'));
+    L.say(ok&&went>0&&n(c,'popup')===1&&n(c,'redirect')===1&&!!mark&&!/Sign-in (could|did) not/.test(t),T+'TC-SP4C-2 a pop-up the browser refuses after the wait goes on by one redirect, with its mark and no message (pop-ups '+n(c,'popup')+', redirects '+n(c,'redirect')+')',{calls:c.calls.slice(0,8),mark});errsOk(b,T);await b.close();},
   // ── S: a picture on the page that never arrives (the page never finishes loading) ──
   S:async()=>{const T='kunal761 S: ';const {b,net}=await start('s',{},'ok',{stuck:true,page:PAGE.replace('<noscript>','<img alt="" src="./stuck-435.png" width="1" height="1"><noscript>')});const asked=await until(b,6000,async()=>net.files().length===4);const c=await cl(b);const rs=await b.page.evaluate(()=>document.readyState);
     L.say(!!c.home&&asked>0&&rs==='interactive',T+'TC-SP4C-1 a picture that never arrives does not hold the files back (asked: '+net.files().length+' of 4 after '+asked+' ms, the page still loading: '+rs+')',{asked,rs});errsOk(b,T);await b.close();},
@@ -150,6 +154,6 @@ const blocks={
 L.run(async()=>{
   L.note('index.html under test: '+path.relative(process.cwd(),IDX));if(on('N'))await blocks.N();
   // two different bundles cannot be open at once in one process (gates/lib.js), so M, which serves the app before this change, goes last and alone
-  const jobs=['H','A','B','C','R','G','V','F','S'].filter(on).map(k=>blocks[k]);let i=0;const lane=async()=>{while(i<jobs.length){const j=jobs[i++];try{await j();}catch(e){L.say(false,'a block threw: '+String(e&&e.stack||e).slice(0,300));}}};
+  const jobs=['H','A','B','C','R','G','V','F','S','P'].filter(on).map(k=>blocks[k]);let i=0;const lane=async()=>{while(i<jobs.length){const j=jobs[i++];try{await j();}catch(e){L.say(false,'a block threw: '+String(e&&e.stack||e).slice(0,300));}}};
   await Promise.all([lane(),lane(),lane()]);if(on('M'))await blocks.M();
 },'435-cloud-files-after-home');
