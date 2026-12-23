@@ -1,0 +1,8 @@
+chess.jsx 90b6edc098ae
+King & Queen Mate            | stages 0 | white book moves 5 | box grows on 2 | refused by the piece/stalemate check 0 | Qd8 16>18 GROWS, Kf5 18>5, Qd7+ 5>18 GROWS, Kf6 3>3, Qg7# 3>0
+Two-Rook Checkmate           | stages 0 | white book moves 4 | box grows on 0 | refused by the piece/stalemate check 0 | Rh5+ 24>18, Ra6+ 18>12, Rh7+ 12>6, Ra8# 6>0
+Rook & Knight Mate           | stages 0 | white book moves 10 | box grows on 2 | refused by the piece/stalemate check 0 | Ne5 33>34 GROWS, Rc1 34>22, Rc8 22>22, Rc7 22>19, Rc6+ 19>8, Kf5 8>8, Kf6 8>26 GROWS, Rc8+ 26>22, Nd3 22>22, Rh8# 22>0
+Bishop & Knight Mate         | stages 0 | white book moves 16 | box grows on 2 | refused by the piece/stalemate check 0 | Bg3 44>44, Nd4 44>41, Bc7 41>41, Ne6 41>42 GROWS, Kf5 42>43 GROWS, Ng5 43>43, Bg3 43>43, Ne6 43>42, Nf4+ 42>41, Kf6 41>40, Kf7 40>40, Bh4 40>3, Bg5 3>2, Ne6 2>2, Nf8+ 2>1, Bf6# 1>0
+King & Rook Mate             | stages 2 | white book moves 14 | box grows on 0 | refused by the piece/stalemate check 0 | Ra6+ 40>14, Rf6 14>10, Ke5 10>10, Re6 10>8, Rd6 8>6, Ke6 6>6, Kd5 6>6, Rc6 6>4, Kd6 4>4, Kd7 4>4, Rc7 4>2, Kc6 2>2, Kb6 2>2, Rc8# 2>0
+Two Bishops Mate             | stages 2 | white book moves 12 | box grows on 2 | refused by the piece/stalemate check 0 | Be5 25>36 GROWS, Kd5 36>35, Kd6 35>35, Kc5 35>35, Bb5 35>35, Bg3 35>38 GROWS, Kb6 38>38, Bh4+ 38>3, Bf6 3>3, Ba6 3>2, Bb7+ 2>1, Be5# 1>0
+Queen Mate: the Box Method   | stages 2 | white book moves 7 | box grows on 0 | refused by the piece/stalemate check 0 | Qe4 42>12, Kd2 12>12, Kc3 12>12, Qe6 12>5, Qd6 5>3, Kc4 3>2, Qb4# 2>0
