@@ -15623,6 +15623,7 @@ function AppMain(){
   const [revMoreOpen,setRevMoreOpen]=useState(false);
   useLayoutEffect(()=>{const t=gradeBodyRef.current;if(!t||!(revMoreOpen||engWhy))return;const e=t.querySelector(revMoreOpen?'[data-ct="rev-why-sheet"]':'[data-ct="rev-engwhy"]');if(!e)return;   /* batch 18 RV64: what a tap opened in the why bubble is scrolled into view, its first line at the top at most */
     const a=e.getBoundingClientRect(),b=t.getBoundingClientRect(),d=Math.min(a.top-b.top,a.bottom-b.bottom);if(d>0)t.scrollTop+=d;},[revMoreOpen,engWhy]);
+  useEffect(()=>{if(!revGradeOpen){setRevMoreOpen(false);setEngWhy(false);}},[revGradeOpen]);   /* and closing the bubble closes what was opened in it */
   /* #554 item 106, jobs/review-a-small-switch-shows-the-eval-graph-in-place-of-a-coming-explanation-2026-11-20 (his comment on Q50, then q4 and
      q12 A, 1 Dec): WHILE A MOVE'S EXPLANATION IS STILL COMING (the pending reason of batch 13, held whole so the graph stays out), a graph button
      lets the player see the eval graph in that box instead. The words stay the default; one tap shows the graph, another the words; the
