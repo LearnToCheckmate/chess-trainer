@@ -320,3 +320,4 @@
 428	427	raise	2026-12-23	557	build__1797783639411	TS9: gate 504, a Strategy lesson opens whole in the white bubble	-	74944d2aadc9
 429	428	raise	2026-12-23	557	build__1797783639411	LS24 and TS10: gate 503, Two Bishops on the exact table	-	679b3f8999bd
 428	429	lower	2026-12-23	557	build__1797783639411	retire 349-free-defender-relook.js at 557 (build__1797783639411): LS24: Two Bishops Mate is practised on the exact table and no longer asks the engine; the relook this gate tested is gone from the app	349-free-defender-relook.js	06e96f9c2734
+430	428	raise	2026-12-23	557	build__1797783639411	WB3, WB9 and WB11: gate 518 the legal pages and their proofs, gate 522 the store answers and texts	-	0671e0ea842f
