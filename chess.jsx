@@ -1088,8 +1088,8 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
     let arr=out.map(e=>e[1]);if(k==='ct_coachgames')arr=arr.filter(x=>x&&typeof x==='object'&&typeof x.pgn==='string').sort((a,b)=>(+b.at||0)-(+a.at||0)).slice(0,COACH_KEEP);   /* batch 13 q14: newest first, the last 30, as the device keeps them */
     if(k==='ct_mymistakes')arr=capMistakes(arr,MISTAKES_CAP);if(k==='ct_mybrilliancies')arr=arr.slice(0,80);if(k==='ct_followbril')arr=arr.slice(0,FOLLOW_BRIL_MAX);
     const s=JSON.stringify(arr);return (s===lv||(lv==null&&s==='[]'))?null:s;}
-  const lEmpty=lv==null||(!lt&&syncIsDefault(k,lv));
-  if(lEmpty)return lv===cv?null:cv;
+  const lEmpty=lv==null||(!lt&&syncIsDefault(k,lv));   /* AC12, rule 4: an empty text with a change time is a value taken away, and counts as one; without a time it is what a new phone writes */
+  if(lEmpty)return (lv===cv||(lv==null&&cv===''))?null:cv;
   if(lv===cv)return null;
   if(!ct&&syncIsDefault(k,cv))return null;
   if(k==='ct_rating'&&lo&&co){const ln=+lo.n||0,cn=+co.n||0;if(cn!==ln)return cn>ln?cv:null;return ct>lt?cv:null;}   // more rated games is the newer rating
@@ -8250,8 +8250,20 @@ function AppMain(){
   const [myGamesLoading,setMyGamesLoading]=useState(false);
   const [corrNow,setCorrNow]=useState(Date.now());  // ticks so "time left" labels refresh
   const [liveNow,setLiveNow]=useState(Date.now());  // fast tick for the live online clock
-  const [cpuElo,setCpuElo]=useState(()=>{try{const v=localStorage.getItem('ct_elo');return v!==null?parseInt(v):800;}catch{return 800;}});          // adaptive strength; nudged by results
-  const [selBot,setSelBot]=useState(()=>{try{return localStorage.getItem('ct_bot')||null;}catch{return null;}});   // chosen named opponent
+  /* batch 18 AC12, rule 6: HIS LEVEL AND OPPONENT ARE ONE THING, A GAME'S OWN ARE ANOTHER. myElo and myBot are what he set, or reached: they are stored (ct_elo, ct_bot), they follow the
+     account, and New game opens with them. gameLvl is what the game on the board is played at: taken when it starts, or from the kept game's record when it is gone back to (resumeKept),
+     and it stays until the next game starts. They were one, so a pull that landed in a game turned Rosa 900 into Viktor 2350 on the board and in the kept record, and going back to a
+     kept game wrote its 900 over the 1250 he had reached on his other phone. cpuElo and selBot, which the rest of the app reads, are the game's own where there is one; setCpuElo and
+     setSelBot are a choice of his, and change both. lvlRef holds the newest of each inside one handler too. */
+  const [gameLvl,setGameLvl]=useState(null);
+  const [myElo,setMyElo]=useState(()=>{try{const v=localStorage.getItem('ct_elo');return v!==null?parseInt(v):800;}catch{return 800;}});          // adaptive strength; nudged by results
+  const [myBot,setMyBot]=useState(()=>{try{return localStorage.getItem('ct_bot')||null;}catch{return null;}});   // chosen named opponent
+  const cpuElo=gameLvl?gameLvl.elo:myElo,selBot=gameLvl?gameLvl.bot:myBot;
+  const lvlRef=useRef({});lvlRef.current={my:{elo:myElo,bot:myBot},g:gameLvl};
+  const _lvlSet=(p)=>{const r=lvlRef.current;r.my={...r.my,...p};if(r.g){r.g={...r.g,...p};setGameLvl(r.g);}};
+  const setCpuElo=(v)=>{const r=lvlRef.current,n=typeof v==='function'?v((r.g||r.my).elo):v;_lvlSet({elo:n});setMyElo(n);};
+  const setSelBot=(b)=>{_lvlSet({bot:b});setMyBot(b);};
+  const pinLevel=(g)=>{const r=lvlRef.current;r.g=g||r.g||{...r.my};setGameLvl(r.g);};   // the game that starts now has its own: g, or what is on the screen, or what he set
   const [coachStyle,setCoachStyle]=useState(()=>{try{return localStorage.getItem('ct_coachstyle')||'comb';}catch{return 'comb';}});   // coach look A/B/C/D
   const [cloudUser,setCloudUser]=useState(null);
   // ── Toast layer (#310): tiny non-blocking notices for failures/confirmations
@@ -8327,7 +8339,7 @@ function AppMain(){
   const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return;
     if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
     {try{const prog={};SYNC_KEYS.forEach(k=>{try{const v=(over&&over[k]!==undefined)?over[k]:localStorage.getItem(k);if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;}catch(e){}});   /* #550: an empty username box never overwrites the account's name - a new device writes '' at start-up, before the pull */if(prog.ct_lastlesson!=null){prog.ct_lastlesson549=prog.ct_lastlesson;prog.ct_lastlesson550=prog.ct_lastlesson;}   /* #550 a13: both stamps name the value this build sends (residual: a #549 build pulling it reads it as its own indexing, off by up to four lessons past 149, until it loads this build) */
-      prog[SYNC_META]=JSON.stringify(syncMetaLoad());   /* #550 SYN-03/04: the per-key change times and the per-item tombstones ride with the values */
+      prog[SYNC_META]=(over&&over[SYNC_META])||JSON.stringify(syncMetaLoad());   /* #550 SYN-03/04: the per-key change times and the per-item tombstones ride with the values */
       if(prog.ct_gamestats!=null)prog.ct_gamestats=gsForSync(prog.ct_gamestats);   /* #555 B2 SYN-09 (jobs/accounts-devices-check-2026-11-12): see gsForSync */
       {let _sz=syncBytes(prog);let _cut=false;if(_sz>SYNC_DOC_MAX&&prog.ct_gamestats!=null&&syncFitGs(prog)){_cut=true;_sz=syncBytes(prog);}
         if(_sz>SYNC_DOC_MAX){syncTell('size',SYNC_SIZE_MSG);return;}if(_cut)syncTell('trim',SYNC_TRIM_MSG);}   /* batch 17 LY5: bytes; the game tallies cut to fit and the rest sent; each message once */   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
@@ -8345,7 +8357,15 @@ function AppMain(){
      on it. Now coming back to the app (the page becomes visible again, or the window takes focus) pulls the account again first - at most
      once in 20 s - and holds pushes until that pull has been merged by the same per-key rules (SYN-03/04); the pull then pushes the merge. */
   const syncRefocusRef=useRef(false);const syncLastPullRef=useRef(0);
-  useEffect(()=>{if(!cloudUser)return;const back=()=>{try{if(document.visibilityState==='hidden')return;}catch(e){}
+  /* batch 18 AC12, rule 7: WHAT IS ON THE SCREEN IN FRONT OF HIM WAITS. A pull follows every change now, so it lands while he plays, drills or edits a list, and what another phone
+     changed would move under his finger: the eval bar comes or goes and the board jumps, a list grows a row as he taps it. syncFrontRef answers which values are on the screen now. Of
+     those the account still gets the merged copy at once; this phone keeps its own, untouched and with its own change time, so nothing is lost if he closes the app: the next opening
+     takes it. syncHeldRef names what waits. It is taken with one more pull as soon as he leaves that screen, by whatever way, and when the app goes to the back and comes again. */
+  const syncFrontRef=useRef(()=>[]);const syncHeldRef=useRef([]);const syncAwayRef=useRef(false);const syncFreeRef=useRef(false);
+  const syncTake=()=>{syncHeldRef.current=[];syncLastPullRef.current=Date.now();syncPulledRef.current=false;syncRefocusRef.current=true;setSyncTry(n=>n+1);};
+  useEffect(()=>{const h=syncHeldRef.current;if(!h.length||!cloudUser)return;const f=syncFrontRef.current();if(!h.some(k=>f.indexOf(k)>=0))syncTake();});
+  useEffect(()=>{if(!cloudUser)return;const back=()=>{try{if(document.visibilityState==='hidden'){syncAwayRef.current=true;return;}}catch(e){}
+      const away=syncAwayRef.current;syncAwayRef.current=false;if(away&&syncHeldRef.current.length){syncFreeRef.current=true;syncTake();return;}
       if(!syncPulledRef.current)return;const now=Date.now();if(now-syncLastPullRef.current<20000)return;syncLastPullRef.current=now;
       syncPulledRef.current=false;syncRefocusRef.current=true;setSyncTry(n=>n+1);};
     try{document.addEventListener('visibilitychange',back);window.addEventListener('focus',back);}catch(e){}
@@ -8376,7 +8396,7 @@ function AppMain(){
       case 'ct_train':if(o&&typeof o==='object')setTrainMastery(o);break;
       case 'ct_lastlesson':{const n=parseInt(v);if(!isNaN(n))setLastLesson(n);break;}
       case 'ct_daily3':if(o&&o.date)setDaily3(o);break;
-      case 'ct_elo':setCpuElo(parseInt(v));break;
+      case 'ct_elo':setMyElo(parseInt(v));break;   /* AC12, rule 6: his level, not the game's */
       case 'ct_rating':if(o&&typeof o.r==='number')setRating(o);break;
       case 'ct_coachstyle':if(v)setCoachStyle(v);break;
       case 'ct_coachtargets':if(Array.isArray(o))setCoachTargets(o);break;
@@ -8387,7 +8407,7 @@ function AppMain(){
       case 'ct_hideEval':setHideEval(v==='1');break;
       case 'ct_evalgraph':setEvalGraph(v!=='0');break;
       case 'ct_sound':setSoundOn(v!=='0');break;
-      case 'ct_bot':if(v)setSelBot(v);break;
+      case 'ct_bot':setMyBot(v||null);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
       case 'ct_followbril':if(Array.isArray(o))setFollowBril(o);break;   // batch 14: the library's followed shelf reads them at once
       case 'ct_coachgames':if(Array.isArray(o))setCoachSaved(o);break;   // batch 13 q14: More > Saved coach games lists them at once
       default:break;}};
@@ -8395,13 +8415,13 @@ function AppMain(){
     let dead=false,retry=null;
     syncLastPullRef.current=Date.now();
     C.load().then(d=>{if(dead)return;setCloudDev(!!(d&&d.dev===true));const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
-      const raw=rawSet,over={};
+      const raw=rawSet,over={},wait=syncFreeRef.current?[]:syncFrontRef.current(),held=[];syncFreeRef.current=false;   /* AC12, rule 7 */
       const lm=syncMetaLoad(),cm=syncMetaRead(prog&&prog[SYNC_META]),mm=syncMetaMerge(lm,cm);
       let acctsBefore=[];try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'[]');if(Array.isArray(a))acctsBefore=a;}catch(e){}
       syncQuietRef.current=true;
       if(prog){SYNC_KEYS.forEach(k=>{try{let cloudV=prog[k];if(cloudV==null)return;cloudV=storeFit(k,String(cloudV));if(cloudV==null)return;   /* HM12: a value of the wrong kind is not taken from the account (this device's own stays, and goes up in its place); of a list with a bad entry the good ones are */
         if(k==='ct_lastlesson')cloudV=migPulledLastLesson(cloudV,prog);const localV=localStorage.getItem(k);if(localV===cloudV&&!SYNC_SETS[k])return;
-        if((k==='ct_ccuser'||k==='ct_liuser')){const cv=String(cloudV).trim();if(cv&&!(localV||'').trim()){raw(k,cv);namesIn[k==='ct_ccuser'?'cc':'li']=cv;applied++;}return;}   /* #550 his report (a): the account's username fills an empty box; a name typed on this device is kept */
+        if((k==='ct_ccuser'||k==='ct_liuser')){const cv=String(cloudV).trim();if(cv&&!(localV||'').trim()&&!(+lm.t[k]>0&&+lm.t[k]>=(+cm.t[k]||0))/* AC12, rule 4: not a box he emptied after the account got its name */){raw(k,cv);namesIn[k==='ct_ccuser'?'cc':'li']=cv;applied++;}return;}   /* #550 his report (a): the account's username fills an empty box; a name typed on this device is kept */
         /* #547 item (136), jobs/the-cloud-sync-pull-writes-ct-gamestats-past-the-stamp-2026-10-09: ct_gamestats is a MAP of per-game
            tallies: keep the union of games, this device's entry winning where both have one (it carries the stamp this build writes),
            and refresh the in-memory map in the same step. */
@@ -8413,7 +8433,8 @@ function AppMain(){
         /* #550 SYN-03/SYN-04: the per-key rules (syncMerge): lists by item with tombstones, rating by games played, streak by day, the
            rest by the newer change - never by string length, and never a fresh device's untouched default over the account's value. */
         cloudV=syncForm(k,String(cloudV));if(cloudV==null)return;const mv=syncForm(k,syncMerge(k,localV,cloudV,lm,cm,mm));   /* AC12, rule 2 */
-        if(mv!=null&&mv!==localV){raw(k,mv);changed.push([k,mv]);applied++;}
+        if(mv!=null&&mv!==localV){let put=wait.indexOf(k)<0;if(put)try{raw(k,mv);}catch(e){put=false;}   /* a full store takes it no more than a screen he is at: this phone keeps its own value with its own time, and the account keeps the merged one */
+          if(put){changed.push([k,mv]);applied++;}else{over[k]=mv;held.push(k);}}
       }catch(e){}});
         /* #550 SYN-01: the followed accounts. The merged list (both devices' accounts, less the ones removed on either) is compared with
            this device's: an account that arrived is fetched (quietly, one at a time) and one removed elsewhere is forgotten here. */
@@ -8421,8 +8442,9 @@ function AppMain(){
           over.ct_accts=JSON.stringify(merged);   /* AC12: the account gets the list as it is agreed, not this phone's list from before the fetches */
           const add=merged.filter(x=>acctsBefore.indexOf(x)<0&&/^(cc|li):./.test(x)&&!(Date.now()-(acctTriedRef.current[x]||0)<ACCT_AGAIN_MS)),del=acctsBefore.filter(x=>merged.indexOf(x)<0);
           add.forEach(id=>{const S=mm.s.ct_accts||(mm.s.ct_accts={});const p=S[id]||[0,0];if(!(+p[0]>0))S[id]=[1,+p[1]||0];});   // kept alive in the meta until its games arrive, so a push before the fetch does not lose it
-          if(add.length||del.length){cloudAcctsRef.current={add,del};setCloudAcctsTick(t=>t+1);applied++;}}catch(e){}}
-      try{const S=Object.assign({},mm);raw(SYNC_META,JSON.stringify(syncMetaPrune(S)));}catch(e){}
+          if(add.length||del.length){if(wait.indexOf('ct_accts')>=0)held.push('ct_accts');else{cloudAcctsRef.current={add,del};setCloudAcctsTick(t=>t+1);applied++;}}}catch(e){}}
+      over[SYNC_META]=JSON.stringify(syncMetaPrune(mm));held.forEach(k=>{['t','s'].forEach(p=>{if(lm[p][k]!==undefined)mm[p][k]=lm[p][k];else delete mm[p][k];});});syncHeldRef.current=held.filter(k=>wait.indexOf(k)>=0);   /* AC12, rule 7: what waits keeps this phone's own times, so the next pull brings it again */
+      try{raw(SYNC_META,JSON.stringify(mm));}catch(e){}
       /* #550 cg5 SYN-11 (accounts-devices check): THE PUZZLE STREAK FOLLOWS THE ACCOUNT. It was never pulled, so a fresh device showed 0 and
          its backup then wrote 0 over the account's 5. The newer real change wins (streakAt: when a device last solved or missed - a fresh
          device has none, so its 0 never does); two copies that were never stamped keep the longer streak; best is the max of both. */
@@ -8434,7 +8456,7 @@ function AppMain(){
       if(namesIn.cc)setChessUser(namesIn.cc);if(namesIn.li)setLichessUser(namesIn.li);
       if(namesIn.cc||namesIn.li){cloudNamesRef.current=namesIn;setCloudNamesTick(t=>t+1);}
       syncPulledRef.current=true;setSyncPulled(true);
-      try{window.__ctSyncPulled={at:Date.now(),applied,keys:changed.map(x=>x[0])};}catch(e){}
+      try{window.__ctSyncPulled={at:Date.now(),applied,keys:changed.map(x=>x[0]),waits:syncHeldRef.current};}catch(e){}
       if(applied>0&&!syncRefocusRef.current){toastRef.current('Progress restored from your account','ok');}syncRefocusRef.current=false;
       // push local state up so a fresh cloud doc gets seeded - the merge just made, saved at once (cg5 SYN-07: never a push without this pull)
       syncViaPushRef.current=false;syncSaveRef.current(over);
@@ -9939,17 +9961,17 @@ function AppMain(){
      and a pending choice the player made is kept unless that same field moved underneath it. #470's snapshot and restore stay as the
      backstop: with nothing on the sheet writing the live state they restore the values already there. */
   const [setupDraft,setSetupDraft]=useState(null);
-  const _setupLiveRef=useRef(null);
+  const _setupLiveRef=useRef(null);const _draftPickRef=useRef(false);
   useEffect(()=>{
-    const live={opponent,pColor,timeCtrl,cpuElo,selBot};
+    const live={opponent,pColor,timeCtrl,cpuElo:myElo,selBot:myBot};   /* AC12, rule 6: New game opens with what he set, not with what the game behind it is played at */
     if(!playSetup){_setupLiveRef.current=null;setSetupDraft(d=>d?null:d);return;}
     const prev=_setupLiveRef.current;_setupLiveRef.current=live;
-    if(!prev){setSetupDraft({...live,onlineReset:false});return;}
-    const ch={};for(const k of Object.keys(live))if(live[k]!==prev[k])ch[k]=live[k];
+    if(!prev){_draftPickRef.current=false;setSetupDraft({...live,onlineReset:false});return;}
+    const ch={};for(const k of Object.keys(live))if(live[k]!==prev[k]&&!(_draftPickRef.current&&(k==='cpuElo'||k==='selBot')))ch[k]=live[k];   /* AC12, rule 7: an opponent or a strength he has just picked here is not picked again by a pull */
     if(Object.keys(ch).length)setSetupDraft(d=>({...(d||live),...ch}));
-  },[playSetup,opponent,pColor,timeCtrl,cpuElo,selBot]);
-  const _sDraft=(playSetup&&setupDraft)||{opponent,pColor,timeCtrl,cpuElo,selBot,onlineReset:false};
-  const _setDraft=(patch)=>setSetupDraft(d=>({...(d||{opponent,pColor,timeCtrl,cpuElo,selBot,onlineReset:false}),...patch}));
+  },[playSetup,opponent,pColor,timeCtrl,myElo,myBot]);
+  const _sDraft=(playSetup&&setupDraft)||{opponent,pColor,timeCtrl,cpuElo:myElo,selBot:myBot,onlineReset:false};
+  const _setDraft=(patch)=>{if('cpuElo' in patch||'selBot' in patch)_draftPickRef.current=true;setSetupDraft(d=>({...(d||{opponent,pColor,timeCtrl,cpuElo:myElo,selBot:myBot,onlineReset:false}),...patch}));};
   useEffect(()=>{setStartArm(false);},[_sDraft.opponent]);   /* the Start arm drops when the sheet's opponent changes, as it did when the tiles wrote the live one */
   useEffect(()=>{const t=setTimeout(_botMeasure,60);return()=>clearTimeout(t);},[_sDraft.opponent]);   /* the bot row appears with the PENDING Computer */
   /* START: the pending choices become the game's, in the same handler (one render), before the game is reset. */
@@ -10811,7 +10833,7 @@ function AppMain(){
       let on=null;try{on=JSON.parse(localStorage.getItem(KEPT_KEY)||'null');}catch(e){}if(!on||on.id!==old.rec.id||on.tab!==KEPT_TAB)return;
       const rec={...old.rec,at:Date.now(),clk:{w:Math.round(c.w),b:Math.round(c.b),run:!!c.run}};try{localStorage.setItem(KEPT_KEY,JSON.stringify(rec));}catch(e){}setKept({...old,rec});return;}
     if(mode!=='play'||(opponent!=='computer'&&opponent!=='human')||!_keptBoard())return;
-    const began=!!keptIdRef.current;if(!began)keptIdRef.current='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const began=!!keptIdRef.current;if(!began){keptIdRef.current='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(!lvlRef.current.g)pinLevel();}   /* AC12, rule 6: a game begun on the open board, with no Start */
     const rec=keptPack({id:keptIdRef.current,opp:opponent,pc:pColor,elo:cpuElo,bot:selBot,tc:timeCtrlRef.current,clock:clockRef.current,start:playStartFenRef.current,began,game,coach:opponent==='computer'&&coachGame,notes:coachNotes,reqs:coachReqs,coachId:coachIdRef.current,scan:scanGameRef.current||(mine?old.rec.scan:null) /* a lesson clears the scan off the screen, not out of the game */});
     rec.tab=KEPT_TAB;try{localStorage.setItem(KEPT_KEY,JSON.stringify(rec));}catch(e){}
     setKept({rec,game,hist:playHist,last:lastMv});};
@@ -10833,7 +10855,7 @@ function AppMain(){
     liveSettingsRef.current=null;keptIdRef.current=r.id;keptOffRef.current=false;playStartFenRef.current=r.start||null;
     scanArmRef.current=false;scanGameRef.current=r.scan||null;setScanGame(r.scan||null);setScanBest(null);
     coachIdRef.current=r.coach?r.coach.id:null;setCoachGame(!!r.coach);setCoachNotes(r.coach?r.coach.notes:{});setCoachReqs(r.coach?r.coach.reqs:[]);setCoachNoteAt(null);setCoachEngTxt('');
-    setOpponent(r.opp);setPColor(r.pc);timeCtrlRef.current=r.tc;setTimeCtrl(r.tc);setCpuElo(r.elo);setSelBot(r.bot);
+    setOpponent(r.opp);setPColor(r.pc);timeCtrlRef.current=r.tc;setTimeCtrl(r.tc);pinLevel({elo:typeof r.elo==='number'?r.elo:myElo,bot:r.bot||null});   /* AC12, rule 6: the game's own, from its record; what he set stays as it is */
     playEndRef.current=null;setPlayEnd(null);setPreMv(null);setPromo(null);setPvIdx(null);eloDoneRef.current=false;setEloMsg('');setThinking(false);setPlayHintMv(null);
     setGame(K.game);setPlayHist(K.hist);setLastMv(K.last);setClock(r.clk?{w:r.clk.w,b:r.clk.b,run:r.clk.run}:{w:0,b:0,run:false});
     setFlip(r.scan?r.scan.flip:(r.opp==='computer'?r.pc==='b':K.game.turn==='b'));UI.current={sel:null,tgts:[],drag:null,dragging:false};
@@ -10848,7 +10870,7 @@ function AppMain(){
 
   /* PL10: every local game starts here, and a new one takes the kept game's place (each door to it asks first). opts.keep: an online game or a
      gallery card starts, so the kept game stays; opts.gallery: and this one is never kept. */
-  const fullReset=(g=initGame(),opts)=>{keptIdRef.current=null;keptOffRef.current=!!(opts&&opts.gallery);if(!(opts&&(opts.keep||opts.gallery)))keptDrop(null);if(scanArmRef.current)scanArmRef.current=false;else if(scanGameRef.current){scanGameRef.current=null;setScanGame(null);}/* batch 13: any other new game ends the scan game (its orientation and its best-moves row) */liveSettingsRef.current=null;/* #470 */try{const _f=(g&&(!g.history||g.history.length===0))?toFEN(g):null;playStartFenRef.current=(_f&&_f!==toFEN(initGame()))?_f:null;}catch(e){playStartFenRef.current=null;}/* #550 item (88) */setGame(g);setLastMv(null);setPlayHist([]);setPlayHintMv(null);setCoachNotes({});setCoachReqs([]);setCoachNoteAt(null);setCoachEngTxt('');coachIdRef.current=null;/* batch 13: a new game starts with no notes and is saved as a new coach game */setPlayEnd(null);playEndRef.current=null;setPreMv(null);eloDoneRef.current=false;setEloMsg('');const tc=timeCtrlRef.current;const live=!!tc&&tc.kind!=='corr';setClock({w:live?tc.init*1000:0,b:live?tc.init*1000:0,run:false});UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
+  const fullReset=(g=initGame(),opts)=>{pinLevel();/* AC12, rule 6 */keptIdRef.current=null;keptOffRef.current=!!(opts&&opts.gallery);if(!(opts&&(opts.keep||opts.gallery)))keptDrop(null);if(scanArmRef.current)scanArmRef.current=false;else if(scanGameRef.current){scanGameRef.current=null;setScanGame(null);}/* batch 13: any other new game ends the scan game (its orientation and its best-moves row) */liveSettingsRef.current=null;/* #470 */try{const _f=(g&&(!g.history||g.history.length===0))?toFEN(g):null;playStartFenRef.current=(_f&&_f!==toFEN(initGame()))?_f:null;}catch(e){playStartFenRef.current=null;}/* #550 item (88) */setGame(g);setLastMv(null);setPlayHist([]);setPlayHintMv(null);setCoachNotes({});setCoachReqs([]);setCoachNoteAt(null);setCoachEngTxt('');coachIdRef.current=null;/* batch 13: a new game starts with no notes and is saved as a new coach game */setPlayEnd(null);playEndRef.current=null;setPreMv(null);eloDoneRef.current=false;setEloMsg('');const tc=timeCtrlRef.current;const live=!!tc&&tc.kind!=='corr';setClock({w:live?tc.init*1000:0,b:live?tc.init*1000:0,run:false});UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
 
   /* #471: the one place that decides whether a control may replace the running game.
      IT IS DELIBERATELY NOT KEYED ON `!_gameOver`. A finished game is still worth a confirm - SIT run 12
@@ -10905,10 +10927,12 @@ function AppMain(){
 
   useEffect(()=>{if(cyclingRef.current)return;try{localStorage.setItem('ct_theme',theme);}catch{}},[theme]);
   useEffect(()=>{try{localStorage.setItem('ct_skin',skin);}catch{}},[skin]);
-  useEffect(()=>{try{localStorage.setItem('ct_elo',cpuElo);}catch{}},[cpuElo]);
+  useEffect(()=>{try{localStorage.setItem('ct_elo',myElo);}catch{}},[myElo]);
   useEffect(()=>{try{localStorage.setItem('ct_rating',JSON.stringify(rating));}catch{}},[rating]);
   useEffect(()=>{SFX_ON=soundOn;try{localStorage.setItem('ct_sound',soundOn?'1':'0');}catch{}},[soundOn]);
-  useEffect(()=>{try{if(selBot)localStorage.setItem('ct_bot',selBot);else localStorage.removeItem('ct_bot');}catch{}},[selBot]);
+  /* AC12, rule 4: NO OPPONENT IS WRITTEN AS AN EMPTY TEXT, never taken out of the store. A key that is not there says nothing about when it went, so the account's old value came back with
+     the next pull: he set his own strength, tapped Start, and two seconds later the game was against Rosa. */
+  useEffect(()=>{try{if(myBot||localStorage.getItem('ct_bot')!=null)localStorage.setItem('ct_bot',myBot||'');}catch{}},[myBot]);
   useEffect(()=>{try{localStorage.setItem('ct_coachstyle',coachStyle);}catch{}},[coachStyle]);
 
   useEffect(()=>{try{localStorage.setItem('ct_train',JSON.stringify(trainMastery));}catch{}},[trainMastery]);
@@ -11018,7 +11042,7 @@ function AppMain(){
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.nearbyList||!cloudUser||!nearbyGeo){return;}let unsub=null;try{unsub=C.nearbyList(nearbyGeo,list=>{const me=cloudUser&&cloudUser.uid;const cutoff=Date.now()-14*24*3600*1000;setNearbyData((list||[]).filter(x=>x&&x.uid!==me&&(!x.at||x.at>cutoff)));});}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser,nearbyGeo]);
   useEffect(()=>{try{localStorage.setItem('ct_ccuser',chessUser);}catch{}},[chessUser]);
   useEffect(()=>{try{localStorage.setItem('ct_liuser',lichessUser);}catch{}},[lichessUser]);
-  useEffect(()=>{syncRef.current={theme,elo:cpuElo,skin};},[theme,cpuElo,skin]);
+  useEffect(()=>{syncRef.current={theme,elo:myElo,skin};},[theme,myElo,skin]);
   // ── Cloud sync (deployed app only; bridge absent in the artifact preview) ──
   useEffect(()=>{
     const C=(typeof window!=='undefined')?window.CTCloud:null;
@@ -11384,6 +11408,7 @@ function AppMain(){
     else if(st==='stalemate')draw=true;
     else return;
     if(eloDoneRef.current)return;eloDoneRef.current=true;
+    if(myElo!==cpuElo)return;   /* AC12, rule 6: a game played at its own level, while his has moved on (on his other phone, or since he left this game): its result moves neither, and nothing is said */
     if(draw){setEloMsg('Draw: strength stays ~'+cpuElo+' Elo');return;}
     const ne=Math.max(ELO_MIN,Math.min(ELO_MAX,cpuElo+(winner===pColor?50:-50)));
     if(ne!==cpuElo){setCpuElo(ne);setEloMsg((winner===pColor?'▲ ':'▼ ')+'Strength now ~'+ne+' Elo');}
@@ -15000,7 +15025,7 @@ function AppMain(){
      const p=C.feedbackSend(d,file||null);if(p&&p.catch)p.catch(()=>{});}catch(e){}};
    const sendFbNote=()=>{const t=String(fbText||'').trim();if(!t){setFbOpen(false);return;}const ctx=fbCtx();const block='[Chess Trainer feedback]\n'+ctx+'\nnote: '+t;let ok=false;const _viaTa=()=>{try{const ta=document.createElement('textarea');ta.value=block;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();const r=document.execCommand('copy');document.body.removeChild(ta);return !!r;}catch(_){return false;}};try{const _pr=navigator.clipboard.writeText(block);ok=true;if(_pr&&_pr.catch)_pr.catch(()=>{/* #554 item 99 (gate 298 TC-R539e): a refused clipboard rejected unhandled - a page error on every send where the browser denies it; it falls back to the textarea copy and says so if that fails too */if(!_viaTa())setFbCopied(false);});}catch(e){}if(!ok){try{const ta=document.createElement('textarea');ta.value=block;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);ok=true;}catch(_){}}const _ts=Date.now();try{const arr=JSON.parse(localStorage.getItem('ct_feedback_notes')||'[]');arr.push({t,ctx,ts:_ts});localStorage.setItem('ct_feedback_notes',JSON.stringify(arr.slice(-50)));}catch(e){}try{postReport('feedback',{ctx,note:t,ts:_ts});}catch(_){}fbCloud(t,ctx,_ts,fbFile(fbShotRef.current));setFbCopied(ok);setFbSent(true);setFbText('');};
   const _lessonNm=(mode==='learn'&&openIdx!==null&&LIB[openIdx])?LIB[openIdx].name:null;
-  const _coachRec=useMemo(()=>{const lvl=cpuElo<1000?'endgames':(cpuElo<1500?'openings':'gambits');const pool=LIB.map((o,i)=>({o,i})).filter(x=>groupOf(x.o.cat)===lvl);const list=pool.length?pool:LIB.map((o,i)=>({o,i}));if(!list.length)return null;const seed=Math.floor(Date.now()/86400000);const pick=list[seed%list.length];const msg=cpuElo<1000?'New to chess? Lock in the endgame basics':(cpuElo<1500?'Build a solid opening you can trust':'Ready for sharp play? Learn to attack');return {idx:pick.i,name:pick.o.name,msg};},[cpuElo,libReady]);
+  const _coachRec=useMemo(()=>{const lvl=myElo<1000?'endgames':(myElo<1500?'openings':'gambits');const pool=LIB.map((o,i)=>({o,i})).filter(x=>groupOf(x.o.cat)===lvl);const list=pool.length?pool:LIB.map((o,i)=>({o,i}));if(!list.length)return null;const seed=Math.floor(Date.now()/86400000);const pick=list[seed%list.length];const msg=cpuElo<1000?'New to chess? Lock in the endgame basics':(cpuElo<1500?'Build a solid opening you can trust':'Ready for sharp play? Learn to attack');return {idx:pick.i,name:pick.o.name,msg};},[myElo,libReady]);
   const coachNudge=()=>{const pTot=pzTotalSolved(pzSolvedMap)+pzOSolved;const gReviewed=gsRealKeys().length,gAny=Object.keys(gameStatsRef.current||{}).length;const dTd=(daily&&daily.date===dstr(new Date()))?(daily.count||0):0;
     if(gReviewed===0)return{tip:gAny>0?"Review one of your games in full and I'll show you where it turned.":"Import one of your games and I'll show you exactly where it turned.",goLabel:'Review',go:()=>{setCoachOpen(false);setHomeScreen(false);setMode('analyze');}};
     if(pTot===0)return{tip:"Warm up with a quick tactics puzzle. They sharpen your eye fast.",goLabel:'Solve puzzles',go:()=>{setCoachOpen(false);setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}};
@@ -15826,6 +15851,10 @@ function AppMain(){
     :mode==='puzzle'?(mistakeMode?'analyze/drill':pzView==='roadmap'?'puzzle':'puzzle/play')
     :mode==='analyze'?(analyzing?'analyze/run':!inReview?'analyze':review.fromLesson?'learn'+(learnGroup?'/'+learnGroup:'')+'/lesson/ana':review.fromDrill?'analyze/drill/ana':(review.summary?'analyze/sum':'analyze')+(review.summary&&reviewView==='summary'?'':'/moves'+(anaMode?'/ana':'')))
     :playSetup?'new':(opponent==='online'&&!cloudUser)?'new/signin':'game';
+  /* AC12, rule 7: the synced values that are on this screen. A board he is at shows the board settings, a list or a plan he is editing shows itself; the menu and the Look sheet show the
+     settings by name. Each opponent and level is the game's own (rule 6), and a drill runs on its own copy of the cards, so neither is here. */
+  syncFrontRef.current=()=>{const out=(/^game$|^puzzle\/play$|\/drill|\/lesson|\/moves|\/ana/.test(navPlace||'')||menuOpen||lookOpen)?['ct_pieceSet','ct_depth','ct_hideEval','ct_evalgraph','ct_sound','ct_coachstyle']:[];
+    if(acctSheet)out.push('ct_accts','ct_acctmine');if(brilLib)out.push('ct_mybrilliancies','ct_followbril','ct_acctmine');if(coachListOpen)out.push('ct_coachgames');if(coachOpen)out.push('ct_coachtargets','ct_coachtier');return out;};
   const [navKid,setNavKid]=useState(null);
   const navSheets=[
     [engWhy,'rev-engwhy',()=>setEngWhy(false)],
@@ -21191,7 +21220,7 @@ function AppMain(){
                       lessons end in checkmate by construction, so this branch is REACHABLE rather than inert.
                       `isOver` is the right question here: it reads boardGame, which is the position this button
                       would play from. */}
-                  <button data-ct="learn-play-position" disabled={isOver} onClick={()=>{if(isOver)return;guardReset('learn-play-position',()=>{setLessonMore(false);const pos=fromFEN(toFEN(boardGame));setMode('play');setOpponent('computer');setPColor(LIB[openIdx].side);setOpenIdx(null);timeCtrlRef.current=null;setTimeCtrl(null);setPlaySetup(false);fullReset(pos);setMenuOpen(false);});}} style={{...btn('rgba(var(--acr),.2)','1px solid var(--ac)','var(--ac2)'),width:'100%',opacity:isOver?.5:1,cursor:isOver?'not-allowed':'pointer'}}>{isOver?'That position is already over':(resetArm==='learn-play-position'?'Tap again to discard your game':'Play this position vs Computer')}</button>
+                  <button data-ct="learn-play-position" disabled={isOver} onClick={()=>{if(isOver)return;guardReset('learn-play-position',()=>{setLessonMore(false);const pos=fromFEN(toFEN(boardGame));setMode('play');setOpponent('computer');setPColor(LIB[openIdx].side);setOpenIdx(null);timeCtrlRef.current=null;setTimeCtrl(null);setPlaySetup(false);lvlRef.current.g=null;/* AC12, rule 6: a game of his own setting, not of the last game's */fullReset(pos);setMenuOpen(false);});}} style={{...btn('rgba(var(--acr),.2)','1px solid var(--ac)','var(--ac2)'),width:'100%',opacity:isOver?.5:1,cursor:isOver?'not-allowed':'pointer'}}>{isOver?'That position is already over':(resetArm==='learn-play-position'?'Tap again to discard your game':'Play this position vs Computer')}</button>
                   </div>)}
           {lessonShort&&lessonCountFold&&_lessonCountRow(44)}{/* #555 B2 (his rule of 9 Dec, the board is always as big as it can be): under 700 tall the Lesson N of M row is the More sheet's first row again, as on main (#554 item 116) */}
           {(()=>{const grp=groupOf(LIB[openIdx].cat);const noun=grp==='endgames'?'endgames':grp==='gambits'?'gambits':'openings';const idxs=libOrder(grp);const pos=idxs.indexOf(openIdx);const hasPrev=pos>0,hasNext=pos<idxs.length-1;const nb=(on)=>({flex:1,minHeight:44,padding:'0 10px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.2)',color:'#eee',fontSize:13,cursor:on?'pointer':'default',opacity:on?1:.35,lineHeight:1.3,paddingTop:6,paddingBottom:6,overflowWrap:'anywhere'});/* #549 item (100): the previous and next lesson NAMES wrap inside their buttons instead of ellipsising (the longest real name, 209px with its arrow, was cut to 140 at 320 and 168 at 375); this is a sheet, so a taller button costs no board */
