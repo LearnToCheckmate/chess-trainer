@@ -46,8 +46,12 @@ Whole and green since: 513 120, 450 187, 469 18, 535 37 (RV74), 133 62, 470 52, 
 A HABIT FOR EVERY NEW TEST since HM14: two taps within 350 ms and 24 points of each other count as one double tap, and the second is dropped when what the first one pressed is gone.
 Reds still open:
 - (DONE, 4:25pm: gate 31's break sat in the sideways copy of the Back button; cut in all three copies at 74be46c7 it is CAUGHT at both sizes, 13/2 against 15/0 on the real code. The run is in S/f-b17/store.)
-- 443, TC-RV51e: 33 pass, 1 fail on e7507615. Three lines of the game g7-stalemate name a missed queen (3...Rxa5, 5...Qxc7, 7...Bxb7) where the move also lost a piece worth less. TC-RV51f says exactly that is right, so
-  the two rules of the gate meet here: e should leave out a move whose missed capture is worth more than its loss. Seat B4, to judge.
+- 448 (RV57), 48 pass, 2 fail on 4cd8c290 at 4:39pm. (e) a kept pasted review opened again searches ONE position of the game again though its numbers come from the store: likely the last move's look (RV73 part 1)
+  that is not kept with the review. Seat B6. (n) the list has moved up by about a row after Home and back (opp103 at 435.6 before, opp104 at 408.6 after, scroll 700 both times): read whether the open Add games
+  panel closes on the way, or a line above the list goes. Seat B10.
+Mended by the lead since, the tests' own: 443 (34 of 34: its rules e and f met on a new game), 496 (22 of 22), 439 (109 of 109: the Pro card's title is two pieces of text since WB1), 440 (70 of 70: the tile is
+called Gambits & Traps), 434 (five tiles since HM10), 466's reader. ONE REAL FAULT came out of that last one and is mended in the app (6b3cd709): sideways Tactics and Strategy reckoned their column from the window, so at
+323 wide (both side strips) Previous and Next kept their words; the page's own width is measured now. Its break: 466-words-by-the-windows-width.
 - 493, TC-LY33e at 820x1180: the lesson board stands 2.13 points lower than Tactics' (226.13 against 224). Seat of LY33.
 B4's last words: RV74 done. RV76 (3dff84d0) NOT to merge: gate 540 cannot run yet (line 24 lacks the engine's two lines: S/f-b4s/pv76.js with a turn, WT=S/f-b4s/wt15), its three breaks are not cut, nothing seen in a
 browser. An older false sentence, not RV74's: 174493762134 15.Bxe6 "wins a pawn", though 16.Rxe6 would lose the queen on f1: for the next sentence job. Owed: RV64's pins in gate 26; gate 529's output and picture.
