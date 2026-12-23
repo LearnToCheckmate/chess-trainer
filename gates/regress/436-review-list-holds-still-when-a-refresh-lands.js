@@ -34,8 +34,9 @@
 //           the list's button included.
 //  TC-SP3-k when the newest stored game is of this month, a refresh asks each account for this month and nothing else (one request, no index of
 //           months), and a new game in it still comes in.
-//  TC-SP3-l when that month does not answer, the refresh goes through the index as before and the new game still comes in; and at a month's edge the
-//           index is asked first, because the month before can still hold something new.
+//  TC-SP3-l when that month does not answer, or answers with no games, the refresh goes through the index as before and the new game still comes in;
+//           with a month missing on record ('+gap') the whole walk is made; and at a month's edge the index is asked first, because the month before
+//           can still hold something new.
 //  TC-SP3-m two more wait while he is down the list and he types one of their names in the search box: the search finds it (a game that waits is never
 //           one the list says he does not have); and one he is already looking for, with no match on the screen, comes straight in.
 //  TC-SP3-n new games arrive while a game he opened from down the list is under review: back at the list it is where he left it, the same card in the
@@ -71,7 +72,7 @@ async function stub(b,st){
   await b.ctx.route(/api\.chess\.com/,(route)=>{const u=route.request().url();const who=((u.match(/player\/([^/]+)\//)||[])[1]||'').toLowerCase();st.hits.push(who);st.asked.push(who+' '+(u.split('/games/')[1]||'?'));
     const answer=()=>{st.answered++;if(st.fail===true||st.fail===who)return route.fulfill({status:503,contentType:'application/json',body:'{}'}).catch(()=>{});
       if(/\/games\/archives$/.test(u))return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({archives:['2026/08','2026/09'].map(m=>'https://api.chess.com/pub/player/'+who+'/games/'+m)})}).catch(()=>{});
-      const m=u.match(/games\/(\d{4})\/(\d{2})$/);if(m&&st.noDirect&&st.asked.indexOf(who+' archives')<0)return route.fulfill({status:404,contentType:'application/json',body:'{}'}).catch(()=>{});
+      const m=u.match(/games\/(\d{4})\/(\d{2})$/);if(m&&st.noDirect&&st.asked.indexOf(who+' archives')<0)return route.fulfill(st.noDirect==='empty'?{status:200,contentType:'application/json',body:'{"games":[]}'}:{status:404,contentType:'application/json',body:'{}'}).catch(()=>{});
       const all=(who===ME?MINE:FOLL).concat(who===ME?st.extra:[],who===ME?st.older:[]);
       const games=m?all.filter(g=>{const d=new Date(g.date);return d.getUTCFullYear()===+m[1]&&d.getUTCMonth()+1===+m[2];}).map(api):[];
       return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({games})}).catch(()=>{});};
@@ -197,6 +198,11 @@ L.run(async()=>{
     L.say(k2.me.join()==='2026/09'&&k2.added===1,T+'k and a new game in it still comes in ('+k2.me.join(', ')+', '+k2.added+' added)',k2);
     st.noDirect=true;await later(b);const l1=await round(1);st.noDirect=false;
     L.say(l1.me.join()==='2026/09,archives,2026/09'&&l1.added===1,T+'l when that month does not answer, the refresh goes through the index and the new game still comes in ('+l1.me.join(', ')+', '+l1.added+' added)',l1);
+    st.noDirect='empty';await later(b);const l3=await round(1);st.noDirect=false;
+    L.say(l3.me.join()==='2026/09,archives,2026/09'&&l3.added===1,T+'l and the same when that month answers with no games in it ('+l3.me.join(', ')+', '+l3.added+' added)',l3);
+    // a month the last walk could not read is on record ('+gap'): this month alone would leave it missing for good
+    await later(b);await b.page.evaluate((me)=>localStorage.setItem('ct_acctcap',JSON.stringify({[me]:'months+gap','cc:gatefollow':'all'})),'cc:'+ME);await b.open();const l4=await round(0);
+    L.say(l4.me[0]==='archives'&&l4.me.includes('2026/08'),T+'l and with a month missing on record the whole walk is made, the index first ('+l4.me.join(', ')+')',l4);
     skew=Date.UTC(2026,9,1,6,0,0)-Date.now();await b.page.evaluate((s)=>localStorage.setItem('g436_skew',String(s)),skew);const l2=await round(0);
     L.say(l2.me[0]==='archives'&&l2.me.includes('2026/09'),T+'l at six in the morning on 1 October the index is asked first ('+l2.me.join(', ')+')',l2);
     L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,T+'z zero app errors (block D)',b.errs.slice(0,3));await b.close();}
