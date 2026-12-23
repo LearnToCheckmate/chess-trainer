@@ -17,6 +17,7 @@
 // and work item 4's first half - every technique lesson carries a method field - has no field to test, because the schema has none.
 // CONTROL-RECORD: f83b4e2 2026-11-11 total=3 red=1 scope=env:CT_LESSONS=c85-lessons.js how=#550 item (85): lessons.js with one SAN of Italian Game / Giuoco Pianissimo (quiet) changed from d6 to Qxh7 - the legality line red at ply 12; both DENOMINATORS green (2281 plies)
 // CONTROL-RECORD: f8fb292 2026-11-13 total=5 red=1 scope=env:CT_LESSONS=tip-lessons.js how=#550 HEX-T-14: the branch tip's lessons.js (git show HEAD:lessons.js, before the fill) - TC-LS-062's no-empty-note line red at 20 (the four Rousseau Gambit variations, plies 1 to 5); both denominators and TC-LS-059 green
+// CONTROL-RECORD: 1212725f 2026-12-23 total=7 red=1 scope=env:CT_LESSONS=lessons-9207ab82.js how=batch 18 LS23 (B9), the lessons.js of 9207ab82, before the four sentences were joined - TC-LS23a red, naming the Englund Gambit's note 11, the Halloween Gambit's card, the Evans Gambit's note 19 and the Danish Gambit's note 9; its denominator (2,780 texts) and every older line green; this tree 7/0
 const L=require('../lib');const E=require('../engine-extract');
 const path=require('path');
 const SRC=process.env.CT_LESSONS||path.join(__dirname,'..','..','lessons.js');
