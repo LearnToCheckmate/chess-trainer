@@ -33,7 +33,7 @@ L.run(async()=>{
   L.say(E.GRADES2_DEFAULT===true&&E.GRADES2===true,'TC-R196a A1 the item (20) grades are on by default (GRADES2_DEFAULT '+E.GRADES2_DEFAULT+')');
   // RE-PINNED BR7 (batch 17, rule A - Kunal's Desk 191, 14 Dec 2026): 15. Rule 3's digit moves 4 -> 5 because clause A's line moved to 3.6754.
   // RE-PINNED BR10 (batch 18, rule E with the cap waived at +5 - Kunal's Desk 250, option 1): 16. Rule 3's digit moves 5 -> 6.
-  L.say(E.GRADE_VER===17,'TC-R196a A2 GRADE_VER is 17 by default: rule 3 (7 since BR14: a move that only offers a trade is not Brilliant) plus the item (20) grades (10), so every stored review is graded again ('+E.GRADE_VER+')');
+  L.say(E.GRADE_VER===18,'TC-R196a A2 GRADE_VER is 18 by default: rule 3 (8 since RV52: a forced reply carries its score back and a big slip is searched again) plus the item (20) grades (10), so every stored review is graded again ('+E.GRADE_VER+')');
 
   // ── B. THE BANDS: 3 / 6 / 10 / 25, AND BEST IS NEVER A BAND ────────────────────────────────────────────────────────────────
   {const c=(d,t,n,g)=>E.classifyMove(d,t,n,g).label;

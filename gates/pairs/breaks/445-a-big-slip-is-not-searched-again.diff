@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 99bc2b7..14f18de 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4426,7 +4426,7 @@ function revGradePly(res,X,i,wantMiss,q,okOverride,rule,more){
+ }
+ /* step 2's question: the plies to look at again and the positions to search for them (`grade(i)` is the review's own grade of ply i on the first numbers) */
+ function revAgainAsk(res,X,grade){const i=[],p=new Set();
+-  for(let k=0;k<X.N;k++){let g=null;try{g=grade(k);}catch(e){g=null;}if(!g||!g.cls||!/^(Inaccuracy|Mistake|Miss|Blunder)$/.test(g.cls.label)||!((g.loss||0)>=REV_AGAIN))continue;
++  for(let k=0;k<X.N;k++){let g=null;try{g=grade(k);}catch(e){g=null;}if(!g||!g.cls||!/^(Inaccuracy|Mistake|Miss|Blunder)$/.test(g.cls.label)||!((g.loss||0)>=1e9))continue;
+     i.push(k);const r=revAfter(X.F,X.N,k);p.add(k);if(!revOver(res.positions[r]))p.add(r);}
+   return {i,p:[...p].sort((a,b)=>a-b)};}
+ /* #555 B2 (job 51, Kunal's card 71 of 23 Nov 2026, "build-as-shown"): THE SERVER REVIEW IS OFF. With it on, a review that has not been run
