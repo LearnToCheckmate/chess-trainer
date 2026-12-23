@@ -182,6 +182,8 @@ For each one the piece was actually taken, every way it can be, and the engine a
 2. **Show me plays behind the grade sheet on his phone.** At 375x761 the sheet covers the bottom two ranks of the board while the line plays (its top edge at 494 to 511, the board's bottom at 600.5), which is his own side. In 26.Ng6+ hxg6 27.Rh1 mate, the mating move lands on a square he cannot see. The same sheet sits over the best line and "why". It comes from his own choice of the grade sheet, so it is a question or a small job of its own, not a defect to fix quietly: for example, let the sheet shrink to its one line while a line plays.
 3. **The review can praise a move and mark it as a miss on the same line.** That is the 9 marks in the last table (8 with BR14): 6 of his moves read Good and 3 Excellent beside "missed". Option A ends it.
 4. **The drill's cards say too little when they come from a stored review.** 32 of the 33 end "Hard to see, and it holds.", also where the answer is mate in two. The line that replaces those words ("if he takes...") is searched only when the review itself was just run by the engine, and all of his saved reviews open from their stored numbers. Worth a job of its own.
+5. **Show me works the line out again instead of playing the one the review holds.** It asks the engine for 1.1 seconds after the tap, although the review has the engine's own line for that position stored. In the picture of 20...Rxd1 v Zippothecat (br8-07) that short look answers 21.Rxd1 with 21...a6, which wins nothing back, where 21...Qg6+ and then 22...Qc2+ do (section 5). The review's stored line shows his best reply instead: 21.Rf4 Rxc1. The test browser gives the engine a fixed small budget, so his phone may well do better, but the stored line is always there and costs no wait. A small job.
+6. **After Show me the green best-move arrow stays on** for every later move and every later game, until "Hide best move" is tapped in the ... menu. The tap that asks to see one missed move switches the general setting on. A small job, best done with 5.
 
 ## 7. The question, drafted
 
@@ -212,6 +214,7 @@ The drill keeps every one of them whichever you pick.
 - **The trade tests** are two switches in a copy of chess.jsx. With both off the copy equals the shipped marker on 2,864 of 2,864 moves, every field.
 - **The older builds** are chess.jsx at d8648e8c (#549), ad34c091 (#550), adb76d37 (#554) and 135b2e43 (#556). The #549 file reproduces the last list exactly on that list's own numbers: 33 of 33, and 110 of 110 for the second list it carried.
 - Quick only. A Deep or deeper review reads its own numbers and can mark a few differently.
+- `options.js`, `trade-tests.js` and `trade-bench.js` edit a copy of the rule as it stood before BR14 (chess.jsx at 7e437603 or earlier) and refuse to run on a later one. BR14's own table is `claude/agents/brilliant/br14/`.
 
 Run in `claude/agents/brilliant/br8/` with `BR11_DATA` naming a folder that holds the games (`pgns/` and `reviews.json`, from the tracker documents BR11 names) and `BR8_TMP` a scratch folder:
 
