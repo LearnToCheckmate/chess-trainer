@@ -82,43 +82,47 @@ L.run(async()=>{
     const sheet=async()=>{if(await b.page.evaluate(GRAPH))return true;try{await b.tapCt('rev-more',450);}catch(x){return false;}return !!(await b.page.evaluate(GRAPH));};   // 320x568: each jump closes the sheet the graph is in
     const hit=async(x,y)=>{if(lap)await b.page.mouse.click(x,y);else await b.page.touchscreen.tap(x,y);};
     let now=null;
-    // a tap at (x, y), and the position it left on the board; never asked of a position that is already up
-    const tapTo=async(x,y,want)=>{if(now===want){try{await b.page.locator('button[aria-label="Previous move"]:visible').last().click({timeout:3000});}catch(z){}await b.settle(250);}
-      await sheet();await hit(x,y);let p=null;for(let i=0;i<14;i++){await b.page.waitForTimeout(60);p=await at();if(p===want)break;}now=p;return p;};
     try{
       await b.tile('Review');await b.settle(900);await b.page.locator('[data-ct="game-row"]').first().click({timeout:6000});await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:90000});await b.settle(500);
-      await R.startReview(b);await b.settle(500);await sheet();const m=await b.page.evaluate(GRAPH);now=await at();
-      const marks=m?m.marks.slice().sort((p,q)=>p.ply-q.ply):[];const f=marks[0],z=marks[marks.length-1],step=marks.length>1?(z.x-f.x)/(z.ply-f.ply):0;const xOf=(p)=>f.x+(p-f.ply)*step;
-      for(const r of (m?m.rings:[])){const p=Math.round(f.ply+(r.x-f.x)/step);if(!marks.some(k=>k.ply===p))marks.push({...r,ply:p});else marks.find(k=>k.ply===p).alsoRing=true;}marks.sort((p,q)=>p.ply-q.ply);
-      const dist=(k,x,y)=>Math.hypot(k.x-x,k.y-y);const near=(x,y)=>{const o=marks.map(k=>({k,d:dist(k,x,y)})).sort((p,q)=>p.d-q.d);if(o[0].d<=11.5&&(!o[1]||o[1].d-o[0].d>=1))return o[0].k.ply;return (o[0].d>12.5)?Math.round(f.ply+(x-f.x)/step):null;};   // null: too close to call at whole points
-      const pairs=marks.map((k,i)=>[k,marks[i+1]]).filter(([p,q])=>q&&dist(p,q.x,q.y)<24);
+      await R.startReview(b);await b.settle(500);now=await at();
+      // the graph as it stands NOW: its marks with their moves, and what lies where. Read again before every tap: the More sheet of a short phone is as tall as the move's words
+      const G1=async()=>{await sheet();const m=await b.page.evaluate(GRAPH);if(!m||m.marks.length<2)return null;const marks=m.marks.slice().sort((p,q)=>p.ply-q.ply),f=marks[0],z=marks[marks.length-1],step=(z.x-f.x)/(z.ply-f.ply);
+        for(const r of m.rings){const p=Math.round(f.ply+(r.x-f.x)/step),k=marks.find(q=>q.ply===p);if(k)k.alsoRing=true;else marks.push({...r,ply:p});}marks.sort((p,q)=>p.ply-q.ply);
+        const dist=(k,x,y)=>Math.hypot(k.x-x,k.y-y);
+        const near=(x,y)=>{const o=marks.map(k=>({k,d:dist(k,x,y)})).sort((p,q)=>p.d-q.d);if(o[0].d<=11.5&&(!o[1]||o[1].d-o[0].d>=1))return o[0].k.ply;return (o[0].d>12.5)?Math.round(f.ply+(x-f.x)/step):null;};   // null: too close to call at whole points
+        return {m,marks,step,dist,near,xOf:(p)=>f.x+(p-f.ply)*step,mid:Math.round((m.t+m.b)/2),of:(p)=>marks.find(k=>k.ply===p)};};
+      const g0=await G1();const marks=g0?g0.marks:[];const pairs=g0?marks.map((k,i)=>[k,marks[i+1]]).filter(([p,q])=>q&&g0.dist(p,q.x,q.y)<24):[];
       const blun=marks.find(k=>/^Blunder, move 15 \(Black\)$/.test(k.name)),aft=marks.find(k=>k.ply===31);
-      L.say(marks.length>=8&&pairs.length>=4&&step>0&&(which!=='opera'||(!!blun&&!!aft)),g+'TC-RV59b DENOMINATOR the graph is on the screen with '+marks.length+' marks, '+pairs.length+' pairs of them closer than 24 points, '+(step?step.toFixed(1):'-')+' points a half-move'+(which==='opera'?', among them the blunder 15...Nxd7 and 16.Qb8+ beside it':''),{marks:marks.map(k=>k.ply+' '+k.name),box:m&&[m.l,m.t,m.r,m.b]});
+      L.say(marks.length>=8&&pairs.length>=4&&g0.step>0&&(which!=='opera'||(!!blun&&!!aft)),g+'TC-RV59b DENOMINATOR the graph is on the screen with '+marks.length+' marks, '+pairs.length+' pairs of them closer than 24 points, '+(g0?g0.step.toFixed(1):'-')+' points a half-move'+(which==='opera'?', among them the blunder 15...Nxd7 and 16.Qb8+ beside it':''),{marks:marks.map(k=>k.ply+' '+k.name),box:g0&&[g0.m.l,g0.m.t,g0.m.r,g0.m.b]});
+      // a tap at the place `where` gives for the graph as it stands; never asked of the move that is already up. where returns [x, y, the half-move it must open] or null
+      const tapTo=async(where)=>{let n=await G1();let w=n&&where(n);if(!w)return null;if(now===w[2]){try{await b.page.locator('button[aria-label="Previous move"]:visible').last().click({timeout:3000});}catch(z){}await b.settle(250);n=await G1();w=n&&where(n);if(!w)return null;}
+        await hit(w[0],w[1]);let p=null;for(let i=0;i<14;i++){await b.page.waitForTimeout(60);p=await at();if(p===w[2])break;}now=p;return {want:w[2],got:p};};
       if(marks.length){
+        const onMark=(k)=>(n)=>{const q=n.of(k.ply);return q?[Math.round(q.x),Math.round(q.y),k.ply]:null;};
         // c: the middle of every mark
-        const wrong=[];for(const k of marks){const p=await tapTo(Math.round(k.x),Math.round(k.y),k.ply);if(p!==k.ply)wrong.push(k.name+' opened '+san(G,p));if(k===blun&&(geo==='kunal761'||side))await b.shot('rv59-blunder-mark-tapped-'+geo);}
+        const wrong=[];for(const k of marks){const r=await tapTo(onMark(k));if(!r||r.got!==k.ply)wrong.push(k.name+' opened '+san(G,r&&r.got));if(k===blun&&(geo==='kunal761'||side))await b.shot('rv59-blunder-mark-tapped-'+geo);}
         L.say(wrong.length===0,g+'TC-RV59c a tap on the middle of each of the '+marks.length+' marks opens its own move'+(wrong.length?': '+wrong.length+' opened another ('+wrong.slice(0,4).join('; ')+')':''),{wrong});
         // d: between two marks
-        const off=[];let n=0;for(const [p,q] of pairs)for(const s of [0.7,0.3]){const x=Math.round(p.x+(q.x-p.x)*s),y=Math.round(p.y+(q.y-p.y)*s),w=near(x,y);if(w==null)continue;n++;const got=await tapTo(x,y,w);if(got!==w)off.push('between '+p.name+' and '+(q.name)+' at '+s+': wanted '+san(G,w)+', opened '+san(G,got));}
+        const off=[];let n=0;for(const [p,q] of pairs)for(const s of [0.7,0.3]){const r=await tapTo(v=>{const a=v.of(p.ply),c=v.of(q.ply);if(!a||!c)return null;const x=Math.round(a.x+(c.x-a.x)*s),y=Math.round(a.y+(c.y-a.y)*s),w=v.near(x,y);return w==null?null:[x,y,w];});if(!r)continue;n++;if(r.got!==r.want)off.push('between '+p.name+' and '+q.name+' at '+s+': wanted '+san(G,r.want)+', opened '+san(G,r.got));}
         L.say(n>=6&&off.length===0,g+'TC-RV59d between two marks closer than 24 points a tap goes to the nearer one ('+n+' taps'+(off.length?', '+off.length+' went elsewhere: '+off.slice(0,3).join('; '):'')+')',{n,off});
         // e: away from every mark
-        const free=[];for(let p=1;p<=G.n;p++){const x=Math.round(xOf(p)),y=Math.round((m.t+m.b)/2);if(marks.every(k=>Math.abs(k.x-x)>13)&&x>m.l+2&&x<m.r-2)free.push([p,x,y]);}
-        const some=free.length>4?[free[0],free[Math.floor(free.length/3)],free[Math.floor(2*free.length/3)],free[free.length-1]]:free;const miss=[];for(const [p,x,y] of some){const got=await tapTo(x,y,p);if(got!==p)miss.push([san(G,p),san(G,got)]);}
-        L.say(some.length>=2&&miss.length===0,g+'TC-RV59e away from every mark a tap goes to the move under the finger ('+some.map(q=>san(G,q[0])).join(', ')+')',{miss,free:free.length});
+        const free=[];for(let p=1;p<=G.n;p++){const x=Math.round(g0.xOf(p));if(marks.every(k=>Math.abs(k.x-x)>13)&&x>g0.m.l+2&&x<g0.m.r-2)free.push(p);}
+        const some=free.length>4?[free[0],free[Math.floor(free.length/3)],free[Math.floor(2*free.length/3)],free[free.length-1]]:free;const miss=[];for(const p of some){const r=await tapTo(v=>[Math.round(v.xOf(p)),v.mid,p]);if(!r||r.got!==p)miss.push([san(G,p),san(G,r&&r.got)]);}
+        L.say(some.length>=2&&miss.length===0,g+'TC-RV59e away from every mark a tap goes to the move under the finger ('+some.map(q=>san(G,q)).join(', ')+')',{miss,free:free.length});
         // f: along the graph
-        if(some.length>=2){const [pa,xa,ya]=some[0],[pb,xb,yb]=some[some.length-1];
-          if(lap){await tapTo(xb,yb,pb);await b.page.mouse.move(xb,yb);await b.page.mouse.down();for(let i=1;i<=10;i++)await b.page.mouse.move(xb+(xa-xb)*i/10,ya);await b.page.mouse.up();await b.settle(400);now=await at();
+        if(some.length>=2){const pa=some[0],pb=some[some.length-1];
+          if(lap){await tapTo(v=>[Math.round(v.xOf(pb)),v.mid,pb]);const v=await G1();const xa=Math.round(v.xOf(pa)),xb=Math.round(v.xOf(pb));await b.page.mouse.move(xb,v.mid);await b.page.mouse.down();for(let i=1;i<=10;i++)await b.page.mouse.move(xb+(xa-xb)*i/10,v.mid);await b.page.mouse.up();await b.settle(400);now=await at();
             L.say(now===pa,g+'TC-RV59f a mouse pressed on the graph at '+san(G,pb)+' and let go at '+san(G,pa)+' opens the move where it was let go (read: '+san(G,now)+')',{now,pa,pb});}
-          else{await sheet();const was=await at();const cdp=await b.page.context().newCDPSession(b.page);const x0=m.l+(m.r-m.l)*0.8,x1=m.l+(m.r-m.l)*0.2,y=(m.t+m.b)/2;
+          else{const v=await G1();const was=await at();const cdp=await b.page.context().newCDPSession(b.page);const x0=v.m.l+(v.m.r-v.m.l)*0.8,x1=v.m.l+(v.m.r-v.m.l)*0.2,y=v.mid;
             await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y}]});for(let i=1;i<=12;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+(x1-x0)*i/12,y}]});await b.page.waitForTimeout(16);}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
             await b.settle(700);now=await at();const up=!!(await b.page.evaluate(GRAPH));L.say(was!=null&&now===was&&up,g+'TC-RV59f a finger drawn along the graph from right to left changes no move: '+san(G,was)+' before and '+san(G,now)+' after, the graph still up',{was,now,up});}}
         // g: a press that carries no place, on the earlier of two marks that overlap
-        const pr=pairs.find(([p])=>!p.ring)||null;if(pr){const press=async(how)=>{const k=pr[0];if(now===k.ply)await tapTo(Math.round(pr[1].x),Math.round(pr[1].y),pr[1].ply);await sheet();
+        const pr=pairs.find(([p])=>!p.ring)||null;if(pr){const press=async(how)=>{const k=pr[0];if(now===k.ply)await tapTo(onMark(pr[1]));await sheet();
             await b.page.evaluate(([n,h])=>{const s=[...document.querySelectorAll('svg [role="button"]')].filter(e=>e.getAttribute('aria-label')===n).find(e=>{const q=e.ownerSVGElement.getBoundingClientRect();const x=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!x&&e.ownerSVGElement.contains(x);});if(!s)return;if(h==='click')s.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));else s.focus();},[k.name,how]);
             if(how==='enter')await b.page.keyboard.press('Enter');await b.settle(350);now=await at();return now;};
           const c1=await press('click'),c2=await press('enter');L.say(c1===pr[0].ply&&c2===pr[0].ply,g+'TC-RV59g a press with no finger behind it opens the mark\'s own move, '+pr[0].name+': a screen reader\'s click '+san(G,c1)+', Enter '+san(G,c2),{want:pr[0].ply,c1,c2});}
         else L.say(false,g+'TC-RV59g no two marks overlap here, so the press could not be asked',{});
-        if(which==='crowd'){const r=marks.find(k=>k.ring||k.alsoRing);const p=r?await tapTo(Math.round(r.x),Math.round(r.y),r.ply):null;L.say(!!r&&p===r.ply&&r.ply===45,g+'TC-RV59h a tap in the middle of the missed Brilliant\'s hollow ring opens its move, 23.bxc6 (read: '+san(G,p)+')',{ring:r,p});}
+        if(which==='crowd'){const k=marks.find(q=>q.ring||q.alsoRing);const r=k?await tapTo(onMark(k)):null;L.say(!!k&&!!r&&r.got===k.ply&&k.ply===45,g+'TC-RV59h a tap in the middle of the missed Brilliant\'s hollow ring opens its move, 23.bxc6 (read: '+san(G,r&&r.got)+')',{ring:k,r});}
       }
     }catch(x){e=String(x&&x.message||x).split('\n')[0].slice(0,200);}
     L.say(!e,g+'TC-RV59 the walk over the graph reached its end'+(e?' ('+e+')':''),e);
