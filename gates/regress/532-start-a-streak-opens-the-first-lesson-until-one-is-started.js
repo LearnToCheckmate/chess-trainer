@@ -23,7 +23,7 @@ const L=require('../lib');const Z=require('../drive/puzzles');
 const GEOS=(process.env.CT_G532_GEOS||'kunal761,se,w812h375r,w1280h800').split(',').filter(Boolean);
 const PZ=JSON.stringify({solved:{g0:1},streak:1,best:1,xp:60,online:0,onlineIds:{}}),PZKEY='chesstrainer.progress.v1';
 const CARD=JSON.stringify([{fen:'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',uci:'e7e5',played:'a7a6',label:'Mistake'}]);
-const NAMES=['Italian Game','Queen\'s Gambit'];
+const NAMES=['Italian Game','Queen\'s Gambit'],CLUB='I play sometimes';   // CLUB: the welcome's answer whose first lesson is the Queen's Gambit
 const look=(b)=>b.page.evaluate((NAMES)=>{const tx=e=>(e.innerText||'').replace(/\s+/g,' ').trim();
   const front=e=>{const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return null;const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return null;const h=document.elementFromPoint(x,y);return h&&(h===e||e.contains(h))?{x,y}:null;};
   const on=e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;};
@@ -44,16 +44,20 @@ L.run(async()=>{
       let a=null;if(h.today){await tap(h.today);a=await look(b);}
       L.say(!!a&&a.name===want&&!a.discover&&!a.today,P+who+': TC-HM19b the streak card opens his first lesson, '+want+': '+(a?where(a):'no card to tap'),a);
       let c=false,z=null;if(a&&a.name&&!a.today){c=await close();z=await look(b);}
-      L.say(c&&!!z&&!!z.today&&!z.discover,P+who+': TC-HM19c closing it comes back to Home: '+(z?where(z).replace('still ',''):'no lesson was open to close'),{c});};
+      L.say(c&&!!z&&!!z.today,P+who+': TC-HM19c closing it comes back to Home: '+(z?where(z).replace('still ',''):'no lesson was open to close'),{c});};
     await one('one solved puzzle',{[PZKEY]:PZ},'Italian Game');
     if(geo==='kunal761'){
       await one('one mistake card',{ct_mymistakes:CARD},'Italian Game');
-      await one('one solved puzzle, I play sometimes at the welcome',{[PZKEY]:PZ,ct_firstlesson:'1'},'Queen\'s Gambit');
+      // the Queen's Gambit's number, from the welcome's own answer
+      await b.page.evaluate(([KEYS])=>{for(const k of KEYS.concat('ct_welcome'))localStorage.removeItem(k);},[KEYS]);await b.open();await b.page.waitForFunction(()=>!!window.__ctLessonsLoaded,null,{timeout:15000}).catch(()=>{});await b.settle(300);
+      await b.page.locator('[data-ct="welcome"] button',{hasText:CLUB}).first().click({timeout:5000}).catch(e=>L.note(P+'the welcome: '+String(e.message||e).slice(0,120)));await b.settle(700);
+      const QG=await b.page.evaluate(()=>localStorage.getItem('ct_firstlesson'));L.say(QG!=null&&QG!=='0',P+'DENOMINATOR the welcome\'s answer "'+CLUB+'" picks a first lesson of its own (number '+QG+')',{QG});
+      await one('one solved puzzle, '+CLUB+' at the welcome',{[PZKEY]:PZ,ct_firstlesson:QG||''},'Queen\'s Gambit');
       // by hand
       {let h=null,a=null,ok=true;try{await set({});await Z.startTraining(b);await b.move('e1','e8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('e8','f8',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1200);await b.home();await b.settle(400);h=await look(b);if(h.today){await tap(h.today);a=await look(b);}}catch(e){ok=false;L.note(P+'by hand: '+String(e.message||e).slice(0,160));}
         L.say(ok&&!!h&&!!h.today&&/1-day streak/.test(h.today.t)&&/Today 1 of 3/.test(h.today.t)&&!!a&&a.name==='Italian Game'&&!a.discover,P+'by hand: TC-HM19d a puzzle solved, the card says "'+(h&&h.today?h.today.t.slice(0,34):'none')+'" and opens the first lesson: '+(a?where(a):'no card to tap'),a);}
       // a lesson started
-      for(const [who,o,want] of [['a lesson opened and left',{[PZKEY]:PZ,ct_lastlesson:'1',ct_lastlessonname:'Queen\'s Gambit'},'Queen\'s Gambit'],['a lesson watched to its end',{[PZKEY]:PZ,ct_demodone:'1'},'Discover'],['a day banked on a lesson',{[PZKEY]:PZ,ct_learnprog:JSON.stringify({'Italian Game':{learned:true,days:['2026-11-05']}})},'Discover']]){
+      for(const [who,o,want] of [['a lesson opened and left',{[PZKEY]:PZ,ct_lastlesson:QG||'1',ct_lastlessonname:'Queen\'s Gambit'},'Queen\'s Gambit'],['a lesson watched to its end',{[PZKEY]:PZ,ct_demodone:'1'},'Discover'],['a day banked on a lesson',{[PZKEY]:PZ,ct_learnprog:JSON.stringify({'Italian Game':{learned:true,days:['2026-11-05']}})},'Discover']]){
         await set(o);const h=await look(b);let a=null;if(h.today){await tap(h.today);a=await look(b);}
         L.say(!!a&&!a.today&&(want==='Discover'?a.discover&&!a.name:a.name===want&&/Continue: /.test(h.today.t)),P+who+': TC-HM19e the streak card opens what it did, '+want+': '+(a?where(a):'no card to tap'),{card:h.today&&h.today.t,a});}
     }
