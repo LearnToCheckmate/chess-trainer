@@ -29,6 +29,9 @@
 //  TC-TS6n each reply is the engine's first choice for Black, or within 0.15 of it. TC-TS6o each follow-up is the engine's first choice for White, 1.5 or more over the next, or mate - but for Double check, where
 //          a rook check first (Rd1+) is as good and wins the queen a move later: there it is within 0.3 of the first choice.
 //  TC-TS6p zero app errors.
+// AND THE TWO FORK CARDS END IN A WIN [batch 18 #557 B9; jobs/the-fork-and-pawn-fork-examples-end-in-a-win-2026-12-23 (TS10), the app audit's A6-15]: until then the engine called both positions level after the line, a lone knight against two
+// pawns and two pawns against a piece. In the engine block, at depth 20, as the job says:
+//  TC-TS10a the stored first move is the engine's first choice by 2 pawns or more on both cards.  TC-TS10b after the line the card plays out, White is 4 pawns or more ahead on both.
 // CT_G465_GEOS=kunal761,se,side-ins and CT_G465_BLOCKS=lines,six,leave,show,facts,engine narrow a run (a subset is never the whole gate); CT_G465_SHOTS=<dir> also writes a picture of each state.
 const L=require('../lib');const D=require('../drive/lesson');const fs=require('fs');const path=require('path');const vm=require('vm');const {spawn}=require('child_process');
 const {WHITE,READ,same,byName,pt,tapName,tapClose,shots,launch,sqOf,until,bubble}=require('../drive/bubble');
@@ -124,7 +127,11 @@ const engine=async()=>{const two=CARDS.filter(c=>c.reply&&c.then);const uci=(m)=
   const ra=two.map((c,i)=>{const l=A[i]||[],x=l.find(y=>y.m===uci(c.reply));return {m:c.motif,ok:!!x&&!!l[0]&&l[0].v-x.v<=0.15,txt:c.reply.san+' '+(x?x.v:'not among its first '+l.length)+(l[0]&&x&&l[0].m!==x.m?' (its first '+l[0].m+' '+l[0].v+')':'')+(l.length===1?' (the only move)':'')};});
   L.say(A.length===7&&ra.every(x=>x.ok),'TC-TS6n each reply is the engine\'s first choice for Black, or within 0.15 of it: '+ra.map(x=>x.m+' '+x.txt+(x.ok?'':' NOT')).join('; '),ra);
   const rb=two.map((c,i)=>{const l=B[i]||[];if(c.motif==='Double check'){const z=l.find(v=>v.m===uci(c.then));return {m:c.motif,ok:!!z&&l[0].v-z.v<=0.3,txt:c.then.san+' '+(z?z.v:'not among its first '+l.length)+(l[0]&&z&&l[0].m!==z.m?' (its first '+l[0].m+' '+l[0].v+')':'')};}const x=l[0],y=l[1];const first=!!x&&x.m===uci(c.then);const mate=!!x&&x.mate===1&&/#$/.test(c.then.san);const gap=x&&y?Math.round((x.v-y.v)*100)/100:null;return {m:c.motif,ok:first&&(mate||gap>=1.5),txt:c.then.san+' '+(x?(mate?'mate in one':x.v):'nothing')+(mate?'':', the next '+(y?y.m+' '+y.v:'none'))};});
-  L.say(B.length===7&&rb.every(x=>x.ok),'TC-TS6o each follow-up is the engine\'s first choice for White, and by how much: '+rb.map(x=>x.m+' '+x.txt+(x.ok?'':' NOT')).join('; '),rb);};
+  L.say(B.length===7&&rb.every(x=>x.ok),'TC-TS6o each follow-up is the engine\'s first choice for White, and by how much: '+rb.map(x=>x.m+' '+x.txt+(x.ok?'':' NOT')).join('; '),rb);
+  const F=two.filter(c=>/^(Fork|Pawn fork)$/.test(c.motif)),S=await ask(F.map(c=>({fen:c.fen,moves:''})),20,2),Z=await ask(F.map(c=>({fen:c.fen,moves:[c,c.reply,c.then].map(uci).join(' ')})),20,1);
+  const sa=F.map((c,i)=>{const [x,y]=S[i]||[];return {m:c.motif,ok:!!x&&!!y&&x.m===uci(c)&&x.v-y.v>=2,txt:c.san+' '+(x?x.m+' '+x.v:'nothing')+', the next '+(y?y.m+' '+y.v:'none')};}),za=F.map((c,i)=>{const x=(Z[i]||[])[0];return {m:c.motif,ok:!!x&&-x.v>=4,txt:'after '+[c,c.reply,c.then].map(m=>m.san).join(' ')+' '+(x?-x.v:'nothing')};});
+  L.say(F.length===2&&S.length===2&&sa.every(x=>x.ok),'TC-TS10a on both fork cards the stored move is the engine\'s first choice by 2 pawns or more, at depth 20: '+sa.map(x=>x.m+' '+x.txt+(x.ok?'':' NOT')).join('; '),sa);
+  L.say(F.length===2&&Z.length===2&&za.every(x=>x.ok),'TC-TS10b and the line the card plays out ends in a win, 4 pawns or more ahead at depth 20: '+za.map(x=>x.m+' '+x.txt+(x.ok?'':' NOT')).join('; '),za);};
 
 L.run(async()=>{const on=(k)=>!ONLYB.length||ONLYB.includes(k);
   if(on('facts'))facts();

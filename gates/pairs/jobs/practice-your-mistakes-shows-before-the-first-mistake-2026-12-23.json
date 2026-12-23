@@ -1,0 +1,78 @@
+{
+ "job": "practice-your-mistakes-shows-before-the-first-mistake-2026-12-23",
+ "about": "DR10 (#557, batch 18 B8; the app audit's A4-10): Review's Practice your mistakes card is there before the first mistake is saved and after the last one is fixed, faded, with a short line where the count stands ('None yet', 'All fixed', and 'None due today' for cards that wait for their day); a tap then says the whole line and opens nothing; the row keeps its place, so nothing under it moves. Gate 508 at his phone, 320x568, his phone held sideways with its insets, 568x320, an iPad upright and 1280x800, on a store of ten games or none; 'last' is his phone after the last card is fixed by the player's own route. NOT COVERED: how long the drill keeps a card waiting (gate 464), and his look in the gallery set.",
+ "gate": "gates/regress/508-practice-your-mistakes-is-always-there.js",
+ "checks": [
+  "TC-DR10[a-h] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^TC-DR10[a-dfh] kunal761 "
+  },
+  {
+   "name": "se",
+   "match": "^TC-DR10[a-dfh] se "
+  },
+  {
+   "name": "w812h375",
+   "match": "^TC-DR10[a-dfh] w812h375 "
+  },
+  {
+   "name": "w568h320",
+   "match": "^TC-DR10[a-dfh] w568h320 "
+  },
+  {
+   "name": "w820h1180",
+   "match": "^TC-DR10[a-dfh] w820h1180 "
+  },
+  {
+   "name": "w1280h800",
+   "match": "^TC-DR10[a-dfh] w1280h800 "
+  },
+  {
+   "name": "last",
+   "match": "^TC-DR10e "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "no-card-at-zero",
+   "patch": "breaks/dr10-no-card-at-zero.diff",
+   "why": "the card is drawn only while cards are saved, as before: a fresh phone and the day after the last fix have none, and the row's other card takes its place",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "w812h375",
+    "w568h320",
+    "w820h1180",
+    "w1280h800",
+    "last"
+   ]
+  },
+  {
+   "name": "an-empty-tap-says-nothing",
+   "patch": "breaks/dr10-an-empty-tap-says-nothing.diff",
+   "why": "a tap on the faded card goes to the drill's own start instead of saying the line",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "w812h375",
+    "w568h320",
+    "w820h1180",
+    "w1280h800",
+    "last"
+   ]
+  },
+  {
+   "name": "the-last-fix-is-forgotten",
+   "patch": "breaks/dr10-the-last-fix-is-forgotten.diff",
+   "why": "after the last card is fixed the card reads 'None yet', as on a fresh phone",
+   "mustFailIn": [
+    "last"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}

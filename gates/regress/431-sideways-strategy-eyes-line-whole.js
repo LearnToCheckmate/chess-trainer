@@ -28,28 +28,32 @@
 //  TC-TS3j on all 18 ideas every line of the eyes line is whole: inside every box that clips it at rest, or brought in whole by a scroller
 //          a finger can move (the ideas that needed the scroll are counted; the ones that fail are named with their overrun).
 //  TC-TS3k on all 18 ideas the idea's title is whole inside its card (no line of it past the card's edge).
-//  TC-TS3l the text box under the card shows two lines of its text size or more at rest on every idea, and its last line can be scrolled in
-//          whole.
+//  TC-TS3l the lesson's last line is in the white bubble that opens by itself, at rest or after a scroll a finger can make, on every idea, and the
+//          box under the card, folded, shows a line of its text or more.
 //  TC-TS3m the board is the same rectangle on all 18 ideas and is the tree before's (it never moves or shrinks).
 //  TC-TS3n the icon row (Flip) and the count row (Previous idea, Next idea) are at the same place on all 18 ideas, and at the tree before's.
 //  TC-TS3o Tactics, the same instrument: on all 13 motifs every line of the motif's idea is whole in its box or scrolls in whole.
 //  TC-TS3p zero app errors.
+// RE-KEYED batch 18 TS9 (jobs/a-strategy-lesson-opens-whole-in-the-white-bubble-2026-12-23, his pick A on question 273, sideways as his picture H2): the lesson opens by
+// itself, whole, in the white bubble over the card and this box, and its x folds it to one line under the eyes line with a more tap. So each idea is read twice: the
+// bubble's words first (TC-TS3l read the box scrolled to its end), then, folded, the card, the title and the eyes line. On the short phone (568x320) the box shows the whole
+// lines that fit and the more tap; there the eyes line is read, whole, in the bubble that the tap opens (its own words say so, never a hook). Gate 504 holds the rest.
 // KNOW ITS LIMIT. Ink is the line box of the text (its font's rise and fall), not the painted pixels: a line reads cut when its box loses more
 // than half a point, which is stricter than the eye. Headless DejaVu, not his fonts: lines wrap earlier here than on his phone. Sideways only:
 // upright, the eyes line has always been inside the one scrolling box (gate 175 reads its words there).
 // CT_G431_GEOS=<a,b> narrows the sizes (a scoped run is never the whole gate).
 // CONTROL-RECORD: 1a285998 2026-12-23 total=41 red=6 scope=trial:32bdcdfefcff how=batch 18 B8, THE TREE BEFORE (b6eb08c4's chess.jsx, the run head the audit read): TC-TS3j red at all five sizes - the eyes line cut by the card on 11 of 18 ideas at 812x375 with the real insets (by 1.7 to 17.9), on 2 at 812x375 bare and 3 at 761x375 (0.6 to 8.5), on 12 at 667x375 (to 26.4) and on all 18 at 568x320 - and TC-TS3k red at 568x320 (the title cut on 7 ideas); the board, the rows, the text box, Tactics and zero errors green; 35/6. The fixed tree (trial c171533aba7e) 41/0.
 // CONTROL-RECORD: a7c29be4 2026-12-23 total=9 red=2 scope=env:CT_G431_GEOS=w568h320,trial:f13c4bddec33 how=batch 18 B8, A TREE WHOSE SIDEWAYS TEXT BOX A FINGER CANNOT SCROLL (8cd23e92's chess.jsx with tactics-strat-text's overflow-y hidden in the sideways branch, the fade kept): TC-TS3j red at 568x320 - the eyes line reads cut on 13 of 18 ideas at the box's faded foot, the ideas the fixed tree brings in by a scroll, so the scroll arm can fail (script can scroll a hidden box, a finger cannot) - and TC-TS3l red (the last line of the text does not scroll in on any idea); 7/2.
-const L=require('../lib');const D=require('../drive/lesson');
+const L=require('../lib');const D=require('../drive/lesson');const {foldLesson,tapName}=require('../drive/bubble');
 const INS={w812h375i:'0,21,47,47'};
 const SIDE=(process.env.CT_G431_GEOS||'w812h375i,w812h375,w761h375,w667h375,w568h320').split(',').filter(Boolean);
 // the tree before (b6eb08c4's chess.jsx, trial 32bdcdfefcff), measured: the board [left, top, width], the top of the icon row and of the count row
 const BEFORE={w812h375i:{board:[47,0,375],row:260,crow:310},w812h375:{board:[0,0,375],row:281,crow:331},w761h375:{board:[0,0,375],row:281,crow:331},w667h375:{board:[0,0,375],row:281,crow:331},w568h320:{board:[0,0,312],row:218,crow:268}};
 // ---- in the page ----
-// what: {lead:<the words it starts with>} or {ct:<data-ct>} ; bring: a line number to scroll to its scroller's top first (or null)
+// what: {lead:<the words it starts with>, say:1 in a dialog, else outside every dialog} or {ct:<data-ct>} ; bring: a line number to scroll to its scroller's top first (or null)
 const LINE_FNS=`
   const r1=v=>Math.round(v*10)/10;
-  const find=(what)=>what.ct?document.querySelector('[data-ct="'+what.ct+'"]'):([...document.querySelectorAll('div,span')].filter(e=>{const tx=(e.textContent||'').trim();return tx.indexOf(what.lead)===0&&[...e.childNodes].some(x=>x.nodeType===3&&x.textContent.trim());}).sort((p,q)=>(p.textContent||'').length-(q.textContent||'').length)[0]||null);
+  const find=(what)=>what.ct?document.querySelector('[data-ct="'+what.ct+'"]'):([...document.querySelectorAll('div,span')].filter(e=>{const tx=(e.textContent||'').trim();return !!e.closest('[role=dialog]')===!!what.say&&tx.indexOf(what.lead)===0&&[...e.childNodes].some(x=>x.nodeType===3&&x.textContent.trim());}).sort((p,q)=>(p.textContent||'').length-(q.textContent||'').length)[0]||null);
   const linesOf=(el)=>{const rs=[];const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let tn;while((tn=w.nextNode())){if(!tn.nodeValue.trim())continue;const rg=document.createRange();rg.selectNodeContents(tn);for(const q of rg.getClientRects()){if(q.width<0.01&&q.height<0.01)continue;rs.push({l:q.left,t:q.top,r:q.right,b:q.bottom});}}
     rs.sort((a,c)=>a.t-c.t||a.l-c.l);const out=[];for(const r of rs){const z=out[out.length-1];if(z&&Math.abs((r.t+r.b)/2-(z.t+z.b)/2)<=3){z.l=Math.min(z.l,r.l);z.r=Math.max(z.r,r.r);z.t=Math.min(z.t,r.t);z.b=Math.max(z.b,r.b);}else out.push({l:r.l,t:r.t,r:r.r,b:r.b});}return out;};
   /* the box an ancestor clips to: its padding box, from the rectangle and the computed borders - NOT clientHeight, which is a whole number and
@@ -115,20 +119,23 @@ L.run(async()=>{
     let up=false,s0=null;
     try{await b.tapText(/^Strategy$/,{wait:700});await b.settle(500);s0=await b.page.evaluate(AROUND);up=!!s0&&!!s0.board&&s0.board.w>=s0.vh*0.8&&/^Idea 1 of 18$/.test(s0.cnt||'')&&!!s0.prev&&s0.prev.l>=s0.board.r-0.5;}catch(e){why=first(e);}
     const ideas=[];
-    if(up){for(let k=0;k<18;k++){const a=await b.page.evaluate(AROUND);const eyes=await shown(b,{lead:'\uD83D\uDC40'});const title=await shown(b,{ct:'tactics-strat-title'});
-        // the text box's last line, after the scroll a finger could make to its end
-        const last=await b.page.evaluate(new Function(LINE_FNS+`const tb=document.querySelector('[data-ct="tactics-strat-text"]');if(!tb)return null;if(fingerScrolls(tb))tb.scrollTop=tb.scrollHeight;const ls=linesOf(tb);const ln=ls[ls.length-1];const c=clipOf(tb);const r={n:ls.length,over:ln?r1(Math.max(ln.b-c.b,c.t-ln.t)):null};tb.scrollTop=0;return r;`));
+    if(up){for(let k=0;k<18;k++){
+        // the lesson's last line in the bubble that opened by itself, after the scroll a finger could make to its end
+        const last=await b.page.evaluate(new Function(LINE_FNS+`const dl=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getAttribute('aria-label')==='The lesson');const tb=dl&&[...dl.querySelectorAll('*')].find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY));if(!tb)return null;if(fingerScrolls(tb))tb.scrollTop=tb.scrollHeight;const ls=linesOf(tb);const ln=ls[ls.length-1];const c=clipOf(tb);const r={n:ls.length,over:ln?r1(Math.max(ln.b-c.b,c.t-ln.t)):null};tb.scrollTop=0;return r;`));
+        const folded=await foldLesson(b);const a=await b.page.evaluate(AROUND);let eyes=await shown(b,{lead:'\uD83D\uDC40'});const title=await shown(b,{ct:'tactics-strat-title'});
+        // a card too short for the whole eyes line ends in the more tap: the line is read in the bubble it opens
+        if(eyes.bad.length&&folded&&await tapName(b,'Show the whole lesson')){const z=await shown(b,{lead:'\uD83D\uDC40',say:1});if(z.found)eyes=Object.assign(z,{inBubble:true});}
         ideas.push({k:k+1,a,eyes,title,last});
         await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^Next idea$/.test(x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().width>1);e&&e.click();});await b.settle(300);}}
     const inOrder=ideas.filter((o,i)=>o.a.cnt==='Idea '+(i+1)+' of 18').length;const withEyes=ideas.filter(o=>o.eyes.found&&o.eyes.n>=1).length;
     L.say(ok&&up&&ideas.length===18&&inOrder===18&&withEyes===18,P+'strategy: TC-TS3i PRECONDITION sideways Strategy is up (the board '+(s0&&s0.board&&s0.board.w)+' wide beside the column, "'+(s0&&s0.cnt)+'") and DENOMINATOR '+ideas.length+' ideas were read, '+inOrder+' in order, '+withEyes+' with the eyes line found by its words and its ink'+(why?' - '+why:''),s0&&{board:s0.board,cnt:s0.cnt});
     if(ideas.length){
-      {const bad=ideas.filter(o=>o.eyes.bad.length);const sc=ideas.filter(o=>o.eyes.scrolled&&!o.eyes.bad.length).map(o=>o.k);
-        L.say(ideas.length===18&&withEyes===18&&bad.length===0,P+'strategy: TC-TS3j on all 18 ideas every line of the eyes line is whole in a box that shows it - '+(bad.length?'CUT on '+bad.length+': '+bad.map(o=>o.k+' (line '+o.eyes.bad.map(x=>x.i+' of '+o.eyes.n+' by '+x.over+' at '+x.by).join(', ')+')').join(' | '):'none cut')+'; brought in by a scroll a finger can make on '+(sc.join(',')||'none')+'; the boxes round it on idea 1: '+((ideas[0].eyes.chain||[]).slice(0,2).join(' ; ')),bad.slice(0,4).map(o=>({k:o.k,bad:o.eyes.bad,chain:o.eyes.chain&&o.eyes.chain.slice(0,3)})));}
+      {const bad=ideas.filter(o=>o.eyes.bad.length);const sc=ideas.filter(o=>o.eyes.scrolled&&!o.eyes.bad.length).map(o=>o.k),ib=ideas.filter(o=>o.eyes.inBubble).map(o=>o.k);
+        L.say(ideas.length===18&&withEyes===18&&bad.length===0,P+'strategy: TC-TS3j on all 18 ideas every line of the eyes line is whole in a box that shows it'+(ib.length?' (on '+ib.join(',')+' in the bubble behind the card\'s more tap)':'')+' - '+(bad.length?'CUT on '+bad.length+': '+bad.map(o=>o.k+' (line '+o.eyes.bad.map(x=>x.i+' of '+o.eyes.n+' by '+x.over+' at '+x.by).join(', ')+')').join(' | '):'none cut')+'; brought in by a scroll a finger can make on '+(sc.join(',')||'none')+'; the boxes round it on idea 1: '+((ideas[0].eyes.chain||[]).slice(0,2).join(' ; ')),bad.slice(0,4).map(o=>({k:o.k,bad:o.eyes.bad,chain:o.eyes.chain&&o.eyes.chain.slice(0,3)})));}
       {const bad=ideas.filter(o=>!o.title.found||o.title.bad.length);
         L.say(ideas.length===18&&bad.length===0,P+'strategy: TC-TS3k on all 18 ideas the idea\'s title is whole inside its card - '+(bad.length?'CUT on '+bad.map(o=>o.k+' ('+(o.title.bad.map(x=>'line '+x.i+' by '+x.over+' at '+x.by).join(', '))+')').join(' | '):'none cut'),bad.slice(0,3).map(o=>({k:o.k,bad:o.title.bad})));}
-      {const thin=ideas.filter(o=>!o.a.box||!(o.a.box.room>=2*o.a.box.lh-0.5));const lost=ideas.filter(o=>!o.last||o.last.over==null||o.last.over>0.5);const rooms=ideas.map(o=>o.a.box?o.a.box.room:0);
-        L.say(ideas.length===18&&thin.length===0&&lost.length===0,P+'strategy: TC-TS3l the text box shows at least two lines of its text at rest on every idea (the least room '+Math.min(...rooms)+', a line '+(ideas[0].a.box&&ideas[0].a.box.lh)+'; too thin on '+(thin.map(o=>o.k).join(',')||'none')+') and its last line scrolls in whole (not on '+(lost.map(o=>o.k+':'+(o.last&&o.last.over)).join(',')||'none')+')',{rooms,lost:lost.map(o=>o.k)});}
+      {const thin=ideas.filter(o=>!o.a.box||!(o.a.box.room>=o.a.box.lh-0.5));const lost=ideas.filter(o=>!o.last||o.last.over==null||o.last.over>0.5);const rooms=ideas.map(o=>o.a.box?o.a.box.room:0);
+        L.say(ideas.length===18&&thin.length===0&&lost.length===0,P+'strategy: TC-TS3l folded, the text box shows at least a line of its text on every idea (the least room '+Math.min(...rooms)+', a line '+(ideas[0].a.box&&ideas[0].a.box.lh)+'; too thin on '+(thin.map(o=>o.k).join(',')||'none')+') and the lesson\'s last line is in the bubble that opened by itself, at rest or after a scroll (not on '+(lost.map(o=>o.k+':'+(o.last&&o.last.over)).join(',')||'none')+')',{rooms,lost:lost.map(o=>o.k)});}
       {const b0=ideas[0].a.board;const moved=ideas.filter(o=>!o.a.board||Math.abs(o.a.board.l-b0.l)>0.5||Math.abs(o.a.board.t-b0.t)>0.5||Math.abs(o.a.board.w-b0.w)>0.5||Math.abs(o.a.board.h-b0.h)>0.5);
         const at=!!want&&!!b0&&Math.abs(b0.l-want.board[0])<=0.5&&Math.abs(b0.t-want.board[1])<=0.5&&Math.abs(b0.w-want.board[2])<=0.5&&Math.abs(b0.h-want.board[2])<=0.5;
         L.say(ideas.length===18&&moved.length===0&&at,P+'strategy: TC-TS3m the board is the same rectangle on all 18 ideas ('+(b0&&[b0.l,b0.t,b0.w+'x'+b0.h].join(' '))+'; moved on '+(moved.map(o=>o.k).join(',')||'none')+') and is the tree before\'s ('+(want?want.board.join(','):'NO PIN FOR THIS SIZE')+')',{b0,want,moved:moved.map(o=>o.k)});}

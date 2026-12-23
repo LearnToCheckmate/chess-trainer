@@ -1,0 +1,138 @@
+'use strict';
+// gates/regress/497-one-type-scale-on-every-screen.js - THREE TEXT SIZES ON EVERY SCREEN OF THE PHONE: A CARD'S TITLE 15, BODY TEXT 14, A SMALL LABEL 12.5. ACHIEVEMENTS, THE SIDEWAYS BRILLIANT
+// MOVES SHEET AND YOUR COACH ARE NO TALLER FOR IT, AND NO BOARD MOVES. TC-LY29a..h.
+//
+// WHY [batch 18 #557 B14; jobs/one-type-scale-on-every-screen-pictures-first-2026-12-22 (LY29), the formatting audit's FMT-A-10; his answers A on question 246 (22 Dec 2026: every screen, pictures
+// first) and A on question 265 (23 Dec 2026, on pictures of 65 screens)]: the same kind of text was 12, 12.5, 13, 13.5, 14, 14.5 or 15 depending on the screen. The sizes are set by
+// claude/agents/ly29-type-scale/scale.py from its own table (one row for every font size in the app, each with its role and why), so this gate does not read that table: it reads the screen.
+// THREE PLACES GROW IN THE PICTURES AND MUST NOT: "same three sizes, but the page or sheet is no taller than today, no text takes one more line than today, and a page that fits today does not
+// scroll". To know what "today" was, this gate puts the old sizes and the old spacing back on the same page, in the same browser with the same words on it, measures, and puts the new ones back.
+// THE SIZE THAT IS READ IS THE DRAWN ONE: the computed font size times every zoom and every transform's scale above it.
+// HOW IT FINDS THINGS (#432): every text by its own words, on the layer that is in front; never by a hook. The three kept places by the words on them and by what stands round those words.
+//  TC-LY29a DENOMINATOR each screen is reached and every text this gate names on it is there.
+//  TC-LY29b the card titles are 15.
+//  TC-LY29c the body text is 14.
+//  TC-LY29d the small labels are 12.5.
+//  TC-LY29e and nothing beside them is drawn in between: on each of these screens every other text outside a button is on a step (12.5, 14, 15, or 15.5 and up), but for the ones named here
+//           (fitted to their box, or the 14.5 a note is read at beside a board).
+//  TC-LY29f the three kept places, at 375x761 with his insets, 320x568 and 812x375 with the real insets: no taller than with the old sizes and spacing, no text on more lines, no scroll where there was none.
+//  TC-LY29g with the old sizes put back the board is where it is with the new ones (a lesson, a puzzle, the mistakes drill, Tactics, a game with a clock, the Review's own analysis).
+//  TC-LY29h zero app errors.
+// CT_G497_GEOS=kunal761,side,se and CT_G497_BLOCKS=home,learn,puz,play,rev,net,kept narrow a run; CT_G497_IDS=<screens> takes some of them (a subset is never the whole gate); CT_G497_SHOTS=<dir> also
+// writes a picture of each screen.
+const L=require('../lib');const path=require('path');const fs=require('fs');
+const D={home:require('../drive/home'),menu:require('../drive/menu'),lesson:require('../drive/lesson'),play:require('../drive/play'),puzzles:require('../drive/puzzles'),review:require('../drive/review'),bubble:require('../drive/bubble')};
+const DRILL=require('../drive/layout').drivers.own.states.drill;
+const list=(s,d)=>{const a=(process.env[s]||'').split(',').filter(Boolean);return (x)=>!a.length||a.includes(x);};
+const onG=list('CT_G497_GEOS'),onB=list('CT_G497_BLOCKS'),onI=list('CT_G497_IDS');const SHOTS=process.env.CT_G497_SHOTS||'';if(SHOTS)fs.mkdirSync(SHOTS,{recursive:true});
+const GEO={kunal761:{geo:'kunal761'},se:{geo:'se'},side:{geo:'w812h375',realInsets:'0,21,47,47'}};const SIZE={T:15,B:14,C:12.5};const NAME={T:'card titles',B:'body text',C:'small labels'};
+
+// ── in the page ──
+// q: {want:[[words,role]..], old:[[words,size]..]}. Words: the element's OWN text, whole, or its beginning where the words end in '…'.
+const PAGE=(q)=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim();const C=e=>getComputedStyle(e);const r1=v=>Math.round(v*10)/10;
+  const own=e=>norm([...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join(''));
+  const shown=e=>{const r=e.getBoundingClientRect();if(!(r.width>1&&r.height>1))return false;for(let p=e;p&&p.nodeType===1;p=p.parentElement){const c=C(p);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<0.05||/inset\(50%\)/.test(c.clipPath||''))return false;if(c.overflow==='hidden'&&p.offsetWidth<=1&&p.offsetHeight<=1)return false;}return true;};
+  const scale=e=>{let k=1;for(let p=e;p&&p.nodeType===1;p=p.parentElement){const c=C(p);k*=parseFloat(c.zoom)||1;const m=/^matrix\(([^)]+)\)/.exec(c.transform);if(m){const a=m[1].split(',').map(Number);k*=Math.sqrt(Math.abs(a[0]*a[3]-a[1]*a[2]));}}return k;};
+  const drawn=e=>Math.round(parseFloat(C(e).fontSize)*scale(e)*100)/100;
+  const layer=e=>{for(let p=e;p&&p.nodeType===1;p=p.parentElement)if(C(p).position==='fixed'&&p.getBoundingClientRect().width>=innerWidth*0.6&&p.getBoundingClientRect().height>=innerHeight*0.25)return p;return document.body;};
+  const top=layer(document.elementFromPoint(innerWidth/2,innerHeight*0.6)||document.body);
+  const all=[...(top===document.body?document.body:top).querySelectorAll('*')].filter(e=>!/^(SCRIPT|STYLE|NOSCRIPT|OPTION|INPUT|TEXTAREA|SELECT)$/.test(e.tagName)&&!e.closest('svg')&&own(e)&&shown(e)&&(top!==document.body||layer(e)===document.body));
+  const is=(e,w)=>{const t=own(e);return w.endsWith('…')?t.startsWith(w.slice(0,-1)):t===w;};
+  const board=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&shown(d)).sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;const r=g.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(r1).join(' ');};
+  const want=(q.want||[]).map(([w,role])=>{const h=all.filter(e=>is(e,w));return {w,role,n:h.length,fs:[...new Set(h.map(drawn))]};});
+  const odd=all.filter(e=>/[A-Za-z]{2}/.test(own(e))&&!e.closest('button,[role=button],a[href],label')).map(e=>({x:own(e).slice(0,40),fs:drawn(e)})).filter(o=>![12.5,14,15].includes(o.fs)&&o.fs<15.5);
+  let bd=null;if(q.old){const now=board();const back=[];const hit=[];for(const [w,s] of q.old){const h=all.filter(e=>is(e,w));hit.push(h.length);for(const e of h){back.push([e,e.style.fontSize]);e.style.fontSize=typeof s==='number'?s+'px':s;}}const was=board();for(const [e,s] of back)e.style.fontSize=s;bd={now,was,hit};}
+  return {want,odd,bd,vw:innerWidth,vh:innerHeight,texts:all.length};};
+
+// ── the screens ──
+const st=(m,s)=>(b)=>D[m].states[s](b);
+const words=async(b,src,sel,wait)=>{const h=await b.page.evaluate(([src,sel])=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim();const re=new RegExp(src,'u');const a=x=>{const r=x.getBoundingClientRect();return r.width*r.height;};
+    const e=[...document.querySelectorAll(sel||'button,[role=button]')].filter(x=>(re.test(norm(x.innerText))||re.test(x.getAttribute('aria-label')||''))&&a(x)>1).sort((p,q)=>a(p)-a(q))[0];if(!e)return null;e.scrollIntoView({block:'nearest'});const q=e.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};},[src,sel]);
+  if(!h)throw new Error('nothing to tap says '+src);await b.page.mouse.click(h.x,h.y);await b.settle(wait==null?600:wait);};
+const seeded=(b)=>D.review.states['list-stored'](b);
+const progress=async(b)=>{await seeded(b);await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^Your progress/i.test((x.innerText||'').trim()));if(e&&e.getAttribute('aria-expanded')!=='true')e.click();});await b.settle(500);};
+// the stand-in cloud: a signed-in player with a username, one request and two friends, two players near by
+const CLOUD=()=>{const me={uid:'u-me',name:'Test Player',email:'test.player@example.test',photo:''};const soon=(cb,v)=>{setTimeout(()=>{try{cb(v);}catch(e){}},30);return ()=>{};};
+  const base={ready:Promise.resolve(true),user:me,onAuth(cb){return soon(cb,me);},proWatch(cb){return soon(cb,false);},load:async()=>null,save:async()=>{},signOut:async()=>{},gameList:async()=>[],friendId(){return me.uid;},
+    friendsWatch(cb){return soon(cb,{incoming:[{id:'r1',from:'x9',fromName:'Alex Stone'}],friends:[{id:'f1',uid:'a',name:'Magnus C.'},{id:'f2',uid:'b',name:'Ishan B.'}]});},handleMine:async()=>'test_player',handlesOf:async()=>({a:'magnus',b:'ishan_plays'}),
+    nearbyList(){return ()=>{};},tourList(){return ()=>{};},tourWatch(){return ()=>{};},gameLeave(){},mmCancel(){},gameWatch(){return ()=>{};}};
+  const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
+
+// id, block, geometry list, how to get there, the words by role (H: a heading, 15.5 or more, named only so that the screen is known to be up); old: the words whose old size is put back to see
+// that the board stays; side: the words held sideways, where they are not the upright ones
+const UP=['kunal761'],SIDE=['side'],BOTH=['kunal761','side'];
+const SCREENS=[
+  {id:'home',blk:'home',on:UP,go:st('home','home'),T:['🔥 Start a streak','Learn your first opening…'],B:['Two minutes, move by move…'],C:['Today 0 of 3','Lesson','Puzzle','bonus · any one keeps your streak','New here? Start here','open']},
+  {id:'look',blk:'home',on:UP,go:st('home','home-look'),B:['Every screen uses what you pick…']},
+  {id:'menu',blk:'home',on:UP,go:st('menu','menu-discover'),B:['Evaluation bar','Privacy'],C:['Sync your Elo…','Legal pages…']},
+  {id:'sign-in pop-up',blk:'home',on:UP,go:async b=>{await D.play.states['setup'](b);await words(b,'Friends$');},H:['Sign in to add friends']},
+  {id:'discover',blk:'learn',on:UP,go:st('home','discover'),T:['Openings','Endgames','Read chess notation'],B:['166 lessons…'],C:['92 lessons','21 lessons','Squares, pieces…']},
+  {id:'openings list',blk:'learn',on:UP,go:st('lesson','openings-list'),T:['Italian Game','Scotch Game'],C:['Develop quickly…']},
+  {id:'gambits list',blk:'learn',on:UP,go:st('lesson','gambits-list'),T:["King's Gambit",'Evans Gambit'],C:['↗ Better game']},
+  {id:'endgames list',blk:'learn',on:UP,go:st('lesson','endgames-list'),T:['King & Queen Mate','Two-Rook Checkmate'],C:['The fastest checkmate of all…']},
+  {id:'a lesson',blk:'learn',on:BOTH,go:st('lesson','demo-m4'),C:['Openings'],old:[['Openings',12]]},
+  {id:'a lesson\'s sheet',blk:'learn',on:UP,go:st('lesson','demo-more'),T:["🎯 What we're trying to do"],B:['♟ How does White reply?…']},
+  {id:'tactics',blk:'learn',on:BOTH,go:st('home','discover-tactics'),B:['White to play. One knight move hits two things…'],C:['Easy'],old:[['Easy',13]]},
+  {id:'puzzles roadmap',blk:'puz',on:UP,go:st('puzzles','roadmap'),T:['Novice puzzles · 0 of 10'],B:['Rank 0 / 8 · 0 solved…'],C:['best 0','browse any puzzle','0 / 10']},
+  {id:'a puzzle',blk:'puz',on:BOTH,go:st('puzzles','train'),C:['🌱 Novice 0/10'],old:[['🌱 Novice 0/10',12]]},
+  {id:'the drill',blk:'puz',on:BOTH,go:DRILL,C:[],old:[['🔎 Mistakes drill',12]]},
+  {id:'new game, opponents',blk:'play',on:UP,go:st('play','setup-bots'),T:['Pip','Rosa'],B:['vs Computer · White…'],C:['≈ 500 Elo','Beginner','Strong']},
+  {id:'new game, online',blk:'play',on:UP,go:st('play','setup-online'),B:["You'll create a game or join…"],C:['3+1 means 3 minutes…']},
+  {id:'a game with a clock',blk:'play',on:UP,go:st('play','cpu-clock-m0'),C:['Your moves appear here as you play.'],old:[['Your moves appear here as you play.',12.32]]},
+  {id:'review list',blk:'rev',on:UP,go:progress,T:['Achievements'],B:['Games reviewed','Puzzles solved'],C:['· latest first']},
+  {id:'summary',blk:'rev',on:UP,go:st('review','summary'),B:['White','Black'],C:['rating']},
+  {id:'summary, the skills',blk:'rev',on:UP,go:st('review','summary-scrolled'),B:['Castled','Checks faced','Weak pawns at the end'],C:['FUNDAMENTALS','the move it happened on']},
+  {id:'review analysis',blk:'rev',on:UP,go:st('review','analysis'),C:["Engine's best line"],old:[["Engine's best line",12]]},
+  {id:'online lobby',blk:'net',on:UP,cloud:1,go:st('play','online-continue'),T:['🌐 Play online'],B:['pairs you with anyone…']},
+  {id:'friends',blk:'net',on:UP,cloud:1,go:async b=>{await D.play.states['setup'](b);await words(b,'Friends$',null,900);},T:['Magnus C.','Alex Stone'],B:['Friends add you by this name.','Type their username…'],C:['Your username','Add a friend','@ishan_plays']},
+];
+// texts that stand between two steps on purpose: [their words, the size they are allowed, why]. Beside a board 14.5 is allowed too: the one size a note is read at (a lesson's note, the white bubble)
+const FITTED=[[/^Build #/,12,'the build line at the foot of Home and New game'],[/^(Coach's take|Most trouble came)/,13,'the summary\'s take, clamped to its box'],[/^\S+ vs \S+/,13.5,'the summary\'s players, one line with a long name'],
+  [/^(White's|Black's|best \d)$/,12,'the label beside the Review\'s best lines']];
+
+// ── the three kept places: each found by its words; `was` is what the app had before LY29 (the sizes, the paddings, the gaps, the line heights) ──
+const KEPT=(which)=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim();const own=e=>norm([...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join(''));const r1=v=>Math.round(v*10)/10;
+  const vis=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};const all=[...document.querySelectorAll('div,span')].filter(vis);const find=re=>all.filter(e=>re.test(own(e)));
+  const lines=e=>{const t=[];for(const n of e.childNodes){if(n.nodeType!==3||!/\S/.test(n.data))continue;const g=document.createRange();g.selectNodeContents(n);for(const r of g.getClientRects())if(r.width>0.5&&!t.some(y=>Math.abs(y-r.top)<2))t.push(r.top);}return t.length;};
+  const fixed=e=>{for(let p=e;p&&p.nodeType===1;p=p.parentElement)if(getComputedStyle(p).position==='fixed')return p;return null;};
+  const sets=[],texts=[],boxes=[];let page=null;const put=(e,o)=>sets.push([e,o]);
+  if(which==='Achievements'){const names=find(/^(First Solve|Sharp Eye|Tactician|On a Roll|Habit Forming|Student|Theorist|Self-Aware|Analyst|Brilliant!)$/).filter(e=>e.previousElementSibling&&e.nextElementSibling&&fixed(e));
+    for(const n of names){const c=n.parentElement;page=fixed(n);boxes.push(c);texts.push(n,n.nextElementSibling);put(c,{padding:'14px 12px'});put(n.previousElementSibling,{marginBottom:'7px'});put(n,{fontSize:'clamp(14px,3.2vw,16px)'});put(n.nextElementSibling,{fontSize:'13.5px'});}}
+  else if(which==='Your coach'){const t=find(/^Today's plan$/)[0];if(t){page=fixed(t);const c=t.parentElement;boxes.push(c);put(c,{padding:'12px 13px 13px'});for(const row of c.lastElementChild.children){const s=row.children[1];texts.push(s);put(row,{gap:'10px'});put(s,{fontSize:'clamp(13.5px,2.8vw,14.5px)',lineHeight:'1.4'});}
+      const m=find(/^(Your report card\.|\d+\/5 learned this tier)/)[0];if(m){const h=m.closest('button');boxes.push(h.parentElement);texts.push(m);put(h,{padding:'12px 13px',gap:'10px'});put(m,{fontSize:'13.5px',lineHeight:'normal'});}
+      const f=find(/^Free look \d of \d$/)[0];if(f){texts.push(f);put(f,{fontSize:'13px'});}}}
+  else{const a=find(/^Pick up to \d+ kinds to practice/)[0];if(a){page=a.parentElement;let sheet=page;while(sheet&&getComputedStyle(sheet.parentElement).position!=='fixed')sheet=sheet.parentElement;boxes.push(sheet);put(sheet,{maxWidth:'440px'});
+      const s=(e,o)=>{if(e){texts.push(e);put(e,o);}};s(a,{fontSize:'13.5px',lineHeight:'1.35'});s(find(/^Other players' brilliant moves\./)[0],{fontSize:'13.5px',lineHeight:'1.35'});s(find(/^You have played \d+ brilliant move/)[0],{fontSize:'13.5px',lineHeight:'1.35'});
+      for(const e of find(/^(New to you|Kinds you have played) · \d+ kinds?$/))s(e,{fontSize:'13.5px',marginBottom:'5px'});for(const e of find(/^(From famous games|You played them|You missed them) · \d+$/))s(e,{fontSize:'13px'});}}
+  if(!page)return null;
+  const read=()=>({sh:page.scrollHeight,ch:page.clientHeight,boxes:boxes.map(e=>r1(e.getBoundingClientRect().height)),t:texts.map(e=>({x:norm(e.textContent).slice(0,40),fs:r1(parseFloat(getComputedStyle(e).fontSize)),n:lines(e)}))});
+  const now=read();const back=sets.map(([e,o])=>[e,Object.fromEntries(Object.keys(o).map(k=>[k,e.style[k]]))]);for(const [e,o] of sets)Object.assign(e.style,o);const was=read();for(const [e,o] of back)Object.assign(e.style,o);
+  return {now,was};};
+const PLACES=[
+  {n:'Achievements',go:async b=>{await progress(b);await b.page.evaluate(()=>{const e=[...document.querySelectorAll('span')].find(x=>(x.textContent||'').trim()==='Achievements'&&x.getBoundingClientRect().width>1);if(!e)throw new Error('no Achievements row');e.click();});await b.settle(700);},min:20,sizes:{T:/^(First Solve|Tactician|Analyst)$/,B:/^(Solve your|Solve 25|Play a brilliant)/}},
+  {n:'Your coach',go:st('home','home-coachline'),min:4,sizes:{B:/./}},
+  {n:'the Brilliant moves sheet',go:async b=>{await seeded(b);await words(b,'^✨? ?(Your|Famous) brilliant moves',null,900);},min:4,sizes:{B:/^(Pick up to|Other players'|New to you)/,C:/^From famous games/}},
+];
+
+L.run(async()=>{
+  // ── every screen: a..e, g, h ──
+  for(const g of Object.keys(GEO)){if(!onG(g))continue;const todo=SCREENS.filter(s=>s.on.includes(g)&&onB(s.blk)&&onI(s.id));for(const cloud of [0,1]){const now=todo.filter(s=>!!s.cloud===!!cloud);if(!now.length)continue;
+    const b=await L.launch(L.geoOpts(Object.assign({name:'g497-'+g+(cloud?'-net':''),store:{ct_pool:'3'}},GEO[g])));if(cloud)await b.ctx.addInitScript(CLOUD);await b.open();
+    for(const s of now){const P=g+' '+s.id+': ';let m=null,e='';try{await s.go(b);await b.settle(350);const side=g==='side'&&s.side?s.side:{};const w=Object.assign({T:s.T,B:s.B,C:s.C,H:s.H},side);m=await b.page.evaluate(PAGE,{want:['T','B','C','H'].flatMap(k=>(w[k]||[]).map(x=>[x,k])),old:s.old});}catch(x){e=String(x&&x.message||x).split('\n')[0].slice(0,160);}
+      if(SHOTS)await b.page.screenshot({path:path.join(SHOTS,'557-ly29-'+s.id.replace(/[^a-z0-9]+/gi,'-')+'-'+g+'.png')}).catch(()=>{});
+      const W=m?m.want:[];const miss=W.filter(x=>!x.n);
+      L.say(!!m&&W.length>0&&miss.length===0,'TC-LY29a '+P+'the screen is up and the '+W.length+' texts this gate names are on it'+(e?' - NOT REACHED: '+e:miss.length?' - NOT THERE: '+miss.map(x=>'"'+x.w+'"').join(', '):''));if(!m)continue;
+      for(const k of ['T','B','C']){const a=W.filter(x=>x.role===k&&x.n);if(!a.length)continue;const bad=a.filter(x=>x.fs.some(v=>Math.abs(v-SIZE[k])>0.02));
+        L.say(bad.length===0,'TC-LY29'+({T:'b',B:'c',C:'d'})[k]+' '+P+'the '+NAME[k]+' are drawn at '+SIZE[k]+': '+(bad.length?bad.map(x=>'"'+x.w+'" is '+x.fs.join(' and ')).join('; '):a.map(x=>'"'+x.w+'"').join(', ')));}
+      const odd=m.odd.filter(o=>!FITTED.some(f=>f[0].test(o.x)&&f[1]===o.fs)&&!(s.old&&o.fs===14.5));L.say(m.texts>0&&odd.length===0,'TC-LY29e '+P+'nothing else is drawn between the steps ('+m.texts+' texts read)'+(odd.length?': '+odd.slice(0,8).map(o=>'"'+o.x+'" '+o.fs).join('; '):''));
+      if(s.old){const d=m.bd;L.say(!!d&&!!d.now&&d.hit.every(n=>n>0)&&d.now===d.was,'TC-LY29g '+P+'the board is where it was with the old sizes ('+(d&&d.now)+(d&&d.now!==d.was?', WAS '+d.was:'')+')',d&&d.hit);}}
+    L.say(b.errs.length===0,'TC-LY29h '+g+(cloud?', signed in':'')+': zero app errors',b.errs.slice(0,3));await b.close();}}
+  // ── the three kept places: f ──
+  if(onB('kept'))for(const g of Object.keys(GEO)){if(!onG(g))continue;const b=await L.launch(L.geoOpts(Object.assign({name:'g497-kept-'+g,store:{ct_pool:'3'}},GEO[g])));await b.open();
+    for(const p of PLACES){if(!onI(p.n))continue;const P=g+' '+p.n+': ';let k=null,e='';try{await p.go(b);await b.settle(300);k=await b.page.evaluate(KEPT,p.n);}catch(x){e=String(x&&x.message||x).split('\n')[0].slice(0,160);}if(SHOTS)await b.page.screenshot({path:path.join(SHOTS,'557-ly29-'+p.n.replace(/[^a-z0-9]+/gi,'-')+'-'+g+'.png')}).catch(()=>{});
+      L.say(!!k&&k.now.t.length>=p.min&&k.was.t.some((t,i)=>t.fs!==k.now.t[i].fs),'TC-LY29a '+P+'the place is up, '+(k?k.now.t.length+' texts read, and putting the old sizes back changes them':'NOT READ'+(e?': '+e:'')));if(!k)continue;
+      const more=k.now.t.filter((t,i)=>t.n>k.was.t[i].n),tall=k.now.boxes.map((h,i)=>[h,k.was.boxes[i]]).filter(([h,w])=>h>w+0.5);
+      L.say(k.now.sh<=k.was.sh+0.5&&tall.length===0&&more.length===0&&!(k.was.sh<=k.was.ch+1&&k.now.sh>k.now.ch+1),'TC-LY29f '+P+'no taller than with the old sizes: '+k.now.sh+' of content in '+k.now.ch+' (was '+k.was.sh+' in '+k.was.ch+'), its boxes '+k.now.boxes.join(' ')+' (were '+k.was.boxes.join(' ')+')'+(more.length?'; MORE LINES: '+more.map(t=>'"'+t.x+'"').join(', '):', no text on more lines')+(tall.length?'; TALLER: '+tall.length:''));
+      if(g==='kunal761')for(const r of Object.keys(p.sizes)){const a=k.now.t.filter(t=>p.sizes[r].test(t.x)&&!/^Free look/.test(t.x));const bad=a.filter(t=>Math.abs(t.fs-SIZE[r])>0.06);L.say(a.length>0&&bad.length===0,'TC-LY29'+({T:'b',B:'c',C:'d'})[r]+' '+P+'the '+NAME[r]+' are drawn at '+SIZE[r]+': '+(bad.length?bad.map(t=>'"'+t.x+'" is '+t.fs).join('; '):a.length+' of them'));}}
+    L.say(b.errs.length===0,'TC-LY29h '+g+', the three kept places: zero app errors',b.errs.slice(0,3));await b.close();}
+},'497-one-type-scale-on-every-screen');

@@ -67,7 +67,7 @@ const GK='g470-gallery-game';   // a review the dev gallery put aside: the app p
 const GOOD={
   ct_mymistakes:[C1,C2],ct_mybrilliancies:[{fen:F2,uci:'d1d5',label:'Brilliant',ts:TS,last:null,why:'The rook takes the queen.',no:21},{fen:F3,uci:'h5f7',label:'Brilliant',missed:true,played:'Qf3',ts:TS,last:null,why:'Qxf7 was mate.'}],
   ct_followbril:[{fen:F2,uci:'d1d5',label:'Brilliant',ts:TS,last:null,why:'The rook takes the queen.',acct:'cc:gatetwo',who:'GateTwo'}],
-  ct_accts:['cc:gatemine','cc:gatetwo','li:gatelich'],ct_acctask_pending:[],ct_acctforget:[],ct_acctmine:{'cc:gatetwo':false},ct_acctasked:{'cc:gatemine':1,'cc:gatetwo':1,'li:gatelich':1},
+  ct_accts:['cc:gatemine','cc:gatetwo','li:gatelich'],ct_acctask_pending:['cc:gateask'],ct_acctwait:{'cc:gateask':{m:[C2],b:[],d:[F1+'|g8f6']}}/* RV65: what waits for his answer about an account that is not on the list just now */,ct_acctforget:[],ct_acctmine:{'cc:gatetwo':false},ct_acctasked:{'cc:gatemine':1,'cc:gatetwo':1,'li:gatelich':1},
   ct_acctcap:{'cc:gatemine':'months','cc:gatetwo':'all+gap'},ct_acctfresh:{'cc:gatemine':{at:TS,ok:TS},'cc:gatetwo':{at:TS}},ct_acctgames:{'cc:gatemine':[row('gatemine','OppOne',0),row('gatemine','OppTwo',1)],'cc:gatetwo':[row('gatetwo','OppSix',2)]},
   ct_pasted:[{src:'pg',id:'abc123-33',pgn:pgn('Ann','Bob','2026.10.02'),white:'Ann',black:'Bob',res:'1-0',day:'2026.10.02',at:TS,mv:'e4 e5'}],
   ct_gamestats:{['cc:'+TS+':gatemine:OppOne']:{bril:0,great:2,best:9,grt:1,inacc:1,mist:1,blun:0,src:'review',gv:16,dp:0},['cc:'+(TS-86400000)+':gatemine:OppTwo']:{bril:1,great:3,inacc:0,mist:2,blun:1}},

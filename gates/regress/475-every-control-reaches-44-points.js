@@ -31,7 +31,7 @@
 // KNOW ITS LIMIT: Chromium's hit test and a mouse, not a finger; an iPhone's own handle for a slider is not driven (the handle here is the app's, 44 by 44 on every browser).
 // CT_G475_BLOCKS=<home,setup,coach,review,lesson,legal,people> and CT_G475_GEOS=<a,b> narrow the run (a scoped run is never the whole gate); CT_G475_LIST=1 prints the list only.
 // SELECTOR-OPENED: more-sheet reading=presence the sheet More opens; missing, the coach lines read no note
-const L=require('../lib');const H=require('../drive/home');const P=require('../drive/play');const D=require('../drive/lesson');const R=require('../drive/review');
+const L=require('../lib');const H=require('../drive/home');const P=require('../drive/play');const D=require('../drive/lesson');const R=require('../drive/review');const {foldLesson}=require('../drive/bubble');
 const pick=(env,all)=>{const w=(process.env[env]||'').split(',').filter(Boolean);return w.length?all.filter(x=>w.includes(x)):all;};
 const BLOCKS=pick('CT_G475_BLOCKS',['home','setup','coach','review','lesson','legal','people']);
 const SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'},w820h1180:{geo:'w820h1180'},w1280h800:{geo:'w1280h800'}};
@@ -179,7 +179,9 @@ async function lesson(g){const b=await open(g,'lesson');
     await b.shot('557-ly31-more-'+g);});
   await guard('g',g,async()=>{await b.open();await D.states['tactics'](b);await b.settle(500);await boardIs(b,g,'Tactics');
     const T=[{k:'the Tactics tab',q:'button',re:'^Tactics$'},{k:'the Strategy tab',q:'button',re:'^Strategy$'}];reach('g',g+' on Tactics',await b.page.evaluate(READ,T));await census(b,g+' Tactics');
-    await D.tapBtn(b,/^Strategy$/,600);reach('g',g+' on Strategy',await b.page.evaluate(READ,T));await census(b,g+' Strategy');});
+    /* RE-KEYED batch 18 TS9 (jobs/a-strategy-lesson-opens-whole-in-the-white-bubble-2026-12-23, his pick A on question 273): on a phone the lesson opens by itself over the card, tabs and all, as on
+       his picture; the tabs are measured with it folded by its x. The bubble's x and the more tap that opens it again are gate 504's (44 by 44). */
+    await D.tapBtn(b,/^Strategy$/,600);await foldLesson(b);reach('g',g+' on Strategy',await b.page.evaluate(READ,T));await census(b,g+' Strategy');});
   await guard('h',g,async()=>{await b.page.evaluate(()=>localStorage.setItem('ct_celebrate_ms','0'));/* LS26: the Learned card goes by itself after 3 seconds; it is held here to be read, as gate 105 holds the bank box */await b.open();await D.openLesson(b,'Endgames',/^Back-Rank Mate$/);await D.startDemoPaused(b);await D.toEnd(b);await D.tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,500);await b.move('a1','a8',1200);
     await b.page.waitForFunction(()=>[...document.querySelectorAll('button')].some(e=>/^Keep going$/.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>1),null,{timeout:6000});await b.settle(500);
     reach('h',g,await b.page.evaluate(READ,[{k:'Keep going',q:'button',re:'^Keep going$'}]));await census(b,g+' the Learned card');await b.shot('557-ly31-learned-'+g);});

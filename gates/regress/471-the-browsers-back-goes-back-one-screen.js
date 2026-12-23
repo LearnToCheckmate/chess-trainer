@@ -171,7 +171,8 @@ L.run(async()=>{
     errs(b,q);await b.close();
     // a review whose engine gave up: there is nothing to ask about, so Back leaves it as its own button does
     const c=await L.launch(L.geoOpts({geo:'kunal761',dev:false,name:'g471e2',engineFail:'review',store:STORE()}));await c.open();
-    try{await c.tile('Review');await c.settle(1000);const cd=c.page.locator('[data-ct="game-row"]',{hasText:'Boris'}).first();const r=await cd.boundingBox();await c.page.mouse.click(r.x+r.width*0.3,r.y+Math.min(30,r.height/3));await c.page.waitForSelector('[data-ct="ana-fail-back"]',{timeout:45000});await c.settle(400);
+    try{await c.tile('Review');await c.settle(1000);const cd=c.page.locator('[data-ct="game-row"]',{hasText:'Boris'}).first();const r=await cd.boundingBox();await c.page.mouse.click(r.x+r.width*0.3,r.y+Math.min(30,r.height/3));const up=await c.page.waitForSelector('[data-ct="ana-fail-back"]',{timeout:120000}).then(()=>true,()=>false);await c.settle(400);const ef=await c.engineFail();   /* gate 110's wait: a dead engine is only given up after 20 s of silence, more than once */
+      L.say(up&&!!ef&&ef.failed>0,q+'r DENOMINATOR the review stopped by itself: '+(ef&&ef.failed)+' engine(s) gave up on it',{up,ef});
       const f0=await front(c),f1=await back(c,600),f2=f1===OUT?OUT:await back(c,600);L.say(f0==='the review that stopped'&&f1==='Review'&&f2==='Home',q+'r from '+f0+' by itself Back is '+f1+', then '+f2,{f0,f1,f2});
     }catch(e){arm(q+'r ',e);}
     await c.close();}
