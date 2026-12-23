@@ -7779,7 +7779,7 @@ const COVER_SEL='[style*="position: fixed"]',FOCUS_SEL='button,a[href],input,sel
 function coverGuard(w){const d=w.document,root=d.getElementById('root');if(!root||!w.MutationObserver||!('inert' in w.HTMLElement.prototype))return;
   const layers=new Set(),off=new Set(),back=[],PT=[[.5,.5],[.5,.2],[.04,.5]];let top=null;
   const fills=(e)=>{const r=e.getBoundingClientRect();return r.left<=1&&r.top<=1&&r.right>=w.innerWidth-1&&r.bottom>=w.innerHeight-1;};
-  const pressed=(e)=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;const h=d.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&e.contains(h);};
+  const pressed=(e)=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;const h=d.elementFromPoint(r.left+r.width/2,Math.min(r.top+r.height/2,w.innerHeight-1));return !!h&&e.contains(h);};   /* his Home Screen app draws 51 points below the window's own height, where nothing can be asked: a button there is asked at the last row that can be */
   const onTop=()=>{const full=[...layers].filter(fills);if(!full.length)return null;const at=PT.map(([x,y])=>d.elementsFromPoint(w.innerWidth*x,w.innerHeight*y));
     for(const l of at)for(const e of l){let c=null;for(const f of full)if(f.contains(e)&&(!c||c.contains(f)))c=f;if(c&&at.every(m=>m.some(x=>c.contains(x))))return c;}return null;};
   const pass=()=>{for(const e of off)e.inert=false;off.clear();const was=top;top=onTop();

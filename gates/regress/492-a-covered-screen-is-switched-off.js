@@ -1,9 +1,10 @@
 'use strict';
 // GEOMETRY: a computer (w1280h800) for the Tab key, which is where the finding was made; his phone (kunal761, 375x761, R19) and his phone sideways (w812h375) for what a screen reader and the
-//   finger meet: a layer that must switch off all it covers and nothing it does not (upright a lesson's foot stands over its sheet, sideways the sheet stands over the foot).
+//   finger meet: a layer that must switch off all it covers and nothing it does not (upright a lesson's foot stands over its sheet, sideways the sheet stands over the foot); and his installed
+//   app (kunal761-app, L.HOME_SCREEN_APP), which draws a screen 51 points taller than its window says.
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
 //   VISITS: Home, the welcome, the menu and the Look and feel sheet with the keyboard alone; the accessibility tree the browser hands a screen reader on Home and on Discover; and a walk
-//   through the layers a signed-out player reaches, each opened and closed with nothing reloaded between them, by what can be pressed: the welcome, Home, the account sheet, the gallery,
+//   through the layers a signed-out player reaches, each opened and closed by its own buttons, read by what can be pressed: the welcome, Home, the account sheet, the gallery,
 //   Look and feel, the menu (over Home, Discover, a game and a review), Send feedback, Your coach, New game and its opponents, a game's more sheet and promotion box, a lesson's first card,
 //   more sheet and list, the motif list, Go to a puzzle, the drill's list, Rank up, the Brilliant library, a review's summary, more sheet, depth menu and grade sheet, the lessons notice.
 //   NEVER VISITS: a real screen reader (VoiceOver, NVDA), Safari, a browser older than 2022 with no `inert` (there nothing changes from before), the layers only a signed-in player or one
@@ -46,7 +47,7 @@ const stops=(list)=>list.map(x=>x.w+':'+x.t).join(', ');
 // one reading of the page: the layer on top; the controls outside it that can take the focus though they cannot be pressed (left on); and, with every inert mark lifted for the reading and
 // put back, the controls anywhere that show at their own middle and are switched off all the same (off)
 const read=(b)=>b.page.evaluate(()=>{const SEL='button,a[href],input,select,textarea,summary,[tabindex]';const name=(e)=>(e.innerText||e.getAttribute('aria-label')||e.title||e.tagName).replace(/\s+/g,' ').trim().slice(0,26);const top=window.__g492top();
-  const press=(e)=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&e.contains(h);};const shown=(e)=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&!e.disabled&&e.tabIndex>=0;};
+  const press=(e)=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;const h=document.elementFromPoint(r.left+r.width/2,Math.min(r.top+r.height/2,innerHeight-1));return !!h&&e.contains(h);};const shown=(e)=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&!e.disabled&&e.tabIndex>=0;};
   const all=[...document.querySelectorAll(SEL)].filter(shown),outside=top?all.filter(e=>!top.contains(e)):[];const leftOn=outside.filter(e=>!e.closest('[inert]')&&!press(e)).map(name);
   const marks=[...document.querySelectorAll('[inert]')],was=all.filter(e=>e.closest('[inert]'));for(const m of marks)m.inert=false;const off=was.filter(press).map(name);for(const m of marks)m.inert=true;
   return {top:top?(top.getAttribute('data-ct')||('layer z '+getComputedStyle(top).zIndex)):null,covered:outside.length,shows:all.length-outside.length,leftOn,off,marks:marks.length};});
@@ -123,11 +124,12 @@ const blocks={
     await go('the menu over a review',/z 1000$/,()=>b.tapCt('rev-menu',600),()=>shut(b),null);
     await go('a review\'s grade sheet, which covers nothing whole',null,async()=>{await RV.goPly(b,5);if(!(await RV.gradeSheet(b,true)))throw new Error('the grade sheet did not open');},()=>RV.gradeSheet(b,false),null);
     errsOk(b,T);await b.close();},
-  // the lessons notice: the tab bar shows over it and is the way out
-  P:async()=>{const T='kunal761 P: ';const b=await launch('kunal761','p');await b.ctx.route(/\/lessons\.js(\?.*)?$/,()=>{});await b.ctx.addInitScript(()=>{try{delete Navigator.prototype.serviceWorker;}catch(e){}});await b.open();
+  // what shows over a layer, on his installed app, which draws 812 points of screen on a window that says 761: the tab bar over the lessons notice is the way out, a lesson's foot stands over its sheet
+  P:async()=>{const T='kunal761-app P: ',app=(name)=>launch(L.HOME_SCREEN_APP.geo,name,L.HOME_SCREEN_APP);let b=await app('p');await b.ctx.route(/\/lessons\.js(\?.*)?$/,()=>{});await b.ctx.addInitScript(()=>{try{delete Navigator.prototype.serviceWorker;}catch(e){}});await b.open();
     const r=await trip(b,T,'the lessons notice',/^lessons-wait$/,async()=>{await b.tile('Discover');await b.settle(400);});let bar=0,gone=null,err='';try{bar=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="tabbar"] button')].filter(x=>!x.closest('[inert]')).length);await b.tab('Puzzles');await b.settle(600);gone=await read(b);}catch(e){err=one(e);}
     L.say(!!r&&bar===5&&!!gone&&gone.top===null&&gone.marks===0,T+'TC-HM17g (must still) the tab bar over the lessons notice has its five buttons on, and Puzzles opens from it with nothing switched off ('+bar+' on'+(gone?', '+gone.marks+' marks':', '+err)+')',{bar,gone,err});
-    errsOk(b,T);await b.close();},
+    errsOk(b,T);await b.close();b=await app('p2');await b.open();const s=await trip(b,T,'a lesson\'s more sheet',/z 470$/,()=>LS.states['demo-more'](b),()=>LS.closeSheet(b),null);
+    L.say(!!s&&s.covered>0,T+'TC-HM17g the lesson\'s foot shows over its sheet there ('+(s?s.covered:0)+' controls outside the sheet)',s);errsOk(b,T);await b.close();},
   // a layer hidden and not taken away: the app does this nowhere today, so the menu's own box is hidden by hand in every way there is
   X:async()=>{const T='kunal761 X: ';const b=await launch('kunal761','x');await b.open();await b.tile('Discover');await b.settle(400);
     const dress=(st)=>b.page.evaluate((x)=>{const e=document.querySelector('[data-ct="menu-sheet"]').parentElement;for(const k of ['display','visibility','opacity','pointerEvents','transform'])e.style[k]=k==='display'?'flex':'';Object.assign(e.style,x||{});},st);
