@@ -4584,11 +4584,18 @@ function cardRuns(list,keyOf){
   /* #557 lead (gate 72 drill-pool-cap-on-load timed out at load): a card can only follow another one move number later with the
      same side to move, so index by key, side and move number and run the chess check (cardRunFollows) only on those candidates -
      the all-pairs loop ran it ~96,000 times on a 310-card store and blocked the page from loading */
-  const mvOf=(c)=>{if(c&&c.no!=null&&isFinite(+c.no))return +c.no;const f=c&&c.fen?String(c.fen).split(' '):[];const n=+f[5];return isFinite(n)&&f.length>=6?n:null;};
+  /* DR11 (batch 18, jobs/older-mistake-cards-of-one-chance-become-one-2026-12-23): A CARD WITH NO NUMBER (saved before #549) HAS NO NUMBER. It was read off the last field of its
+     position, which toFEN always writes as 1, so three cards of one chance all stood at move 1 and none followed another. Such a card is tried against every card with the same
+     answer and the same side to move; `near` turns a pair away before the chess check: his move and one reply put at most one piece of each side on a new square, two where a side
+     castles. A full store of them loads as fast as a numbered one. */
+  const mvOf=(c)=>(c&&c.no!=null&&isFinite(+c.no))?+c.no:null;
   const sideOf=(c)=>{const f=c&&c.fen?String(c.fen).split(' '):[];return f[1]||'';};
-  const byKey=new Map();for(const j of idx){const c=list[j],m=mvOf(c);const k=key(c)+'|'+sideOf(c)+'|'+(m==null?'?':m);if(!byKey.has(k))byKey.set(k,[]);byKey.get(k).push(j);}
-  const cands=(i)=>{const a=list[i],m=mvOf(a),base=key(a)+'|'+sideOf(a)+'|';if(m==null){const out=[];for(const [k,v] of byKey)if(k.startsWith(base))out.push(...v);return out;}return [...(byKey.get(base+(m+1))||[]),...(byKey.get(base+'?')||[])];};
-  for(const i of idx)for(const j of cands(i)){if(i===j||nxt.has(i)||hasPrev.has(j))continue;const a=list[i],b=list[j];if(key(a)!==key(b))continue;
+  const byKey=new Map(),put=(k,j)=>{const v=byKey.get(k);if(v)v.push(j);else byKey.set(k,[j]);};
+  for(const j of idx){const c=list[j],m=mvOf(c),base=key(c)+'|'+sideOf(c)+'|';put(base+(m==null?'?':m),j);put(base+'*',j);}   /* '?': the cards with no number; '*': every card of that answer and side */
+  const cands=(i)=>{const a=list[i],m=mvOf(a),base=key(a)+'|'+sideOf(a)+'|';return m==null?(byKey.get(base+'*')||[]):[...(byKey.get(base+(m+1))||[]),...(byKey.get(base+'?')||[])];};
+  const cells=new Map(),cellsOf=(f)=>{let v=cells.get(f);if(v===undefined){v=String(f||'').split(' ')[0].replace(/\//g,'').replace(/\d/g,d=>'.'.repeat(+d));cells.set(f,v);}return v;};
+  const near=(a,b)=>{const p=cellsOf(a.fen),q=cellsOf(b.fen);if(p===q)return false;let w=0,k=0;for(let i=0;i<64;i++){const x=q[i];if(x==='.'||x===p[i])continue;if(x<'a')w++;else k++;if(w>2||k>2)return false;}return true;};
+  for(const i of idx)for(const j of cands(i)){if(i===j||nxt.has(i)||hasPrev.has(j))continue;const a=list[i],b=list[j];if(key(a)!==key(b)||!near(a,b))continue;
     const ak=a.fen+'>'+b.fen;let f=_cardRunMemo.get(ak);if(f===undefined){f=cardRunFollows(a,b);_cardRunMemo.set(ak,f);}
     if(f){nxt.set(i,j);hasPrev.add(j);}}
   if(!nxt.size&&keep.every(Boolean))return list;
