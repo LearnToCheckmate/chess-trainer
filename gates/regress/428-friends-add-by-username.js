@@ -32,7 +32,8 @@
 //  TC-ON4-02  THE SHEET FITS AND READS, measured after each interaction: as opened, with the Change field open, with a 20-character
 //             username, and with an error line and its offer showing - nothing is wider than the screen, no text is cut at a box's
 //             edge or behind an ellipsis, the usernames are whole, no text is under 12 points and the fields are 16; and (as opened,
-//             and with the error showing) every text reads at or over its contrast line, by gate 144's compositor.
+//             and with the error showing) every text reads at or over its contrast line, by gate 144's compositor. The waiting
+//             sheet ('Getting your username…') is read the same way, at both sizes, in the late-account arm of TC-ON4-07.
 //  TC-ON4-03  A RENAME FREES THE OLD NAME: after Change to a new username the store holds the new document, the old one is GONE, and
 //             users/{uid}.handle is the new one - all three written by one transaction.
 //  TC-ON4-04  ADD A FRIEND: '@Magnus_FAN' (with the @, mixed capitals) and 'ALEX_K' (no @, capitals) each put ONE friendReqs document
@@ -333,13 +334,15 @@ L.run(async()=>{
     { const r=await first('notmine',{ct_ccuser:'peter-patzer',ct_acctmine:JSON.stringify({'cc:peter-patzer':false})});
       L.say(r.shown.join()==='@kunal'&&r.names.join()==='kunal',g+' TC-ON4-07 a chess.com account he said is not his (peter-patzer) is not suggested: @kunal (shown '+r.shown.join()+'; store '+r.names.join()+')');await r.b.close(); }
     // a new device: the chess.com name is in the ACCOUNT and has not come down yet when Friends opens (the stand-in holds the account's
-    // read until the gate lets it go, about a second after the sheet opens; the app waits four seconds at most)
-    { const b=await launch(g,'g428d-pull',{holdUser:true,seed:{['users/'+ME]:{ctProgress:{ct_ccuser:'CloudKunal'}}}});await openFriends(b);await b.settle(300);const s=await SHEET(b);const d=await store(b);
-      const held=await b.page.evaluate(()=>!!(window.__fs&&window.__fs.held&&window.__fs.held()));
-      L.say(held&&has(s,'Getting your username…')&&d.txs.length===0&&names(d).length===0,g+' TC-ON4-07 PRECONDITION on a new device whose account holds the chess.com name \'CloudKunal\', the account\'s copy has not come down when Friends opens: the sheet says \'Getting your username…\' and nothing is claimed yet ('+d.txs.length+' transactions)',{held,txs:d.txs.length,said:saysAll(s).slice(0,120)});
+    // read until the gate lets it go, about a second after the sheet opens; the app waits four seconds at most). While it waits the
+    // sheet says so - and that waiting sheet is read at both sizes, because it is the one state no other arm stays in.
+    for(const g2 of ['kunal761','se']){ const b=await launch(g2,'g428d-pull-'+g2,{holdUser:true,seed:{['users/'+ME]:{ctProgress:{ct_ccuser:'CloudKunal'}}}});await openFriends(b);await b.settle(300);const s=await SHEET(b);const d=await store(b);
+      const held=await b.page.evaluate(()=>!!(window.__fs&&window.__fs.held&&window.__fs.held()));const k=await contrast(b);const f=fit(s,['Getting your username…']);
+      L.say(held&&has(s,'Getting your username…')&&d.txs.length===0&&names(d).length===0,g2+' TC-ON4-07 PRECONDITION on a new device whose account holds the chess.com name \'CloudKunal\', the account\'s copy has not come down when Friends opens: the sheet says \'Getting your username…\' and nothing is claimed yet ('+d.txs.length+' transactions)',{held,txs:d.txs.length,said:saysAll(s).slice(0,120)});
+      L.say(has(s,'Getting your username…')&&f.ok&&k.seen>=8&&k.low.length===0,g2+' TC-ON4-02 while the username is being fetched, the sheet fits and every text reads at or over its line ('+fitSay(f)+'; '+k.seen+' texts read, under the line: '+JSON.stringify(k.low)+')',{f,k});
       await b.page.evaluate(()=>{if(window.__fs&&window.__fs.release)window.__fs.release();});const s2=await until(b,settled);const d2=await store(b);const shown=s2.open?s2.texts.filter(x=>/^@[a-z0-9_]{3,20}$/.test(x.t)).map(x=>x.t):[];
-      L.say(shown.join()==='@cloudkunal'&&names(d2).join()==='cloudkunal'&&handleOf(d2)==='cloudkunal',g+' TC-ON4-07 and the claim waited for it: once the account\'s copy is down the suggestion is its chess.com name, @cloudkunal, not the Google first name (shown '+shown.join()+'; store '+names(d2).join()+')');
-      L.say(b.errs.length===0,g+' TC-ON4-07 zero app errors (the account\'s copy arriving late)',b.errs.slice(0,3));await b.close(); }
+      L.say(shown.join()==='@cloudkunal'&&names(d2).join()==='cloudkunal'&&handleOf(d2)==='cloudkunal',g2+' TC-ON4-07 and the claim waited for it: once the account\'s copy is down the suggestion is its chess.com name, @cloudkunal, not the Google first name (shown '+shown.join()+'; store '+names(d2).join()+')');
+      L.say(b.errs.length===0,g2+' TC-ON4-07 zero app errors (the account\'s copy arriving late)',b.errs.slice(0,3));await b.close(); }
   }
   // ════════ E: before the rules are published ════════
   if(on('e'))for(const g of ['kunal761','se']){

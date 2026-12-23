@@ -15105,7 +15105,7 @@ function AppMain(){
               <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',marginTop:6,lineHeight:1.4}}>Friends add you by this name.</div>
             </div>):hWait?(<div style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'12px 13px'}}>
               <div style={hLbl}>Your username</div>
-              <div style={{fontSize:'clamp(18px,5vw,21px)',fontWeight:800,color:'rgba(255,255,255,.5)',lineHeight:1.25,minHeight:36,display:'flex',alignItems:'center'}}>Getting your username…</div>
+              <div style={{fontSize:'clamp(18px,5vw,21px)',fontWeight:800,color:'rgba(255,255,255,.72)',lineHeight:1.25,minHeight:36,display:'flex',alignItems:'center'}}>Getting your username…</div>{/* .72: at .5 it read 4.14 to 1 on a 320-wide phone, where 18px bold is not large text (gate 428, the waiting sheet) */}
               <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',marginTop:6,lineHeight:1.4}}>Friends add you by this name.</div>
             </div>):(<div style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'12px 13px'}}>
               {/* the cloud refused the usernames (or cannot be reached): the account ID box, as before ON4, and one plain line saying so */}
