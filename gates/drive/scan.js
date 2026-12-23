@@ -11,6 +11,8 @@
 //   await S.next(b); await S.answer(b,'turn','Black'); await S.answer(b,'side','White');
 //   await S.start(b,'Play');                        // or 'Analyze'; returns 'ok', 'disabled' or 'absent'
 //   await S.through(b,{fen,turn:'w',side:'w',kind:'Play'});      // the whole route, for a gate that only needs the game
+//   ... {time:'1 min'} on scan or through: that clock is picked on the New Game sheet before the picture is fed. Play takes the sheet's
+//       pending clock (chess.jsx scanStart), so the game starts on it: a CLOCKED game against the computer from a chosen position. #557 QA27
 //
 // EVERYTHING IS FOUND BY WHAT IT SAYS - the dialog by its name, a square and a piece button by their aria-label, a question
 // by its words, Play and Analyze by their words - so no reading here depends on a data-ct hook the scan job added
@@ -37,6 +39,7 @@ const stub=(b,seq)=>b.page.evaluate((seq)=>{const C=window.CTCloud;window.__scan
     return p&&p.reject?Promise.reject(Object.assign(new Error(p.reject.message||''),{code:p.reject.code})):Promise.resolve(p);};return true;},seq);
 async function scan(b,o){
   await P.states['setup'](b);await b.settle(200);
+  if(o.time)await P.selectTime(b,o.time);
   await signIn(b);await b.settle(250);
   const seq=o.seq||[Object.assign({ok:true,fen:o.fen},o.orientation?{orientation:o.orientation}:{})];
   await stub(b,seq);
