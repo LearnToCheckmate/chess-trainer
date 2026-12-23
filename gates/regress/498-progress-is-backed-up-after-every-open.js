@@ -28,7 +28,8 @@
 //  (k) zero app errors, over the three opens.
 // CT_G498_SHOT=<path prefix> takes one picture: the warning on the screen.
 // KNOW ITS LIMIT: Chromium. Safari on his phone puts a property on a store the same way (by the standard), but is not driven; the account is a stand-in, not Firestore.
-const L=require('../lib');const M=require('../drive/menu');
+// CONTROL-RECORD: 43e63766 2026-12-23 total=25 red=18 scope=trial:feaab6c9c15b how=batch 18 AC11, THE TREE BEFORE (c27928fe's chess.jsx), in both profiles: (b) __ctPatched is in the store; (d) the coach plan is written in another form, and timed on the first open of a new profile; (l) the emptied list is not given back while the app is open; (e) Sound has no time and the account still has the old value 6 seconds later; (f) the mistake has no removal mark and the account keeps it; (g) the account keeps the account he took off; (h) at the third open the mistake is back; (i) the plan is in another form; (j) nothing is said with the store full. Green there: the two preconditions, (c), (k) and the font pin. On the fix (trial 0535a94ba4df) 25/0
+const L=require('../lib');
 const ONLY=(process.env.CT_G498_ONLY||'').split(',').filter(Boolean);
 const STUB=()=>{const G=()=>{try{return JSON.parse(sessionStorage.getItem('st_doc')||'null');}catch(e){return null;}},P=d=>{try{sessionStorage.setItem('st_doc',JSON.stringify(d));}catch(e){}};window.__loads=0;window.__saves=0;
   const me={uid:'u-ac11',name:'Test Player',email:'test.player@example.test',photo:''};
