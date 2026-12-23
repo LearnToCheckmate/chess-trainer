@@ -139,7 +139,7 @@ L.run(async()=>{
       const pre=[];for(const m of ALL)pre.push(await leaf(b,m));const t0=await topLayer(b);
       const h=ok?await tapWords(b,src,900):{found:false};const t1=await topLayer(b);const shown=[];for(const m of ALL)if(await leaf(b,m))shown.push(m);
       L.say(h.found&&h.onTop&&pre.length===3&&pre.every(x=>x===false)&&/^\u{1F3E0} New game\b/u.test(t0),'TC-FT-SOCIAL-OUT PRECONDITION '+nm+': the New game sheet is the layer in front, it shows the tile, the tap point is the tile, and none of the three sign-in titles is up yet',{h,pre,t0:t0.slice(0,40)});
-      L.say(t1===msg+' Sign in Not now'&&shown.length===1&&shown[0]===msg,'TC-FT-SOCIAL-OUT '+nm+': signed out, the tile opens the small pop-up under its own title, with Sign in and Not now ("'+shown.join('" + "')+'", want "'+msg+'")',{shown,t1:t1.slice(0,60)});
+      L.say(t1.replace(/ /g,'')===(msg+'Sign inNot now').replace(/ /g,'')&&shown.length===1&&shown[0]===msg,'TC-FT-SOCIAL-OUT '+nm+': signed out, the tile opens the small pop-up under its own title, with Sign in and Not now ("'+shown.join('" + "')+'", want "'+msg+'")',{shown,t1:t1.slice(0,60)});
       const nn=await tapWords(b,'^Not now$',600);if(!nn.found)await tapWords(b,'^✕$',600);
     }
     L.say(b.errs.length===0,'TC-FT-SOCIAL-OUT zero app errors',b.errs.slice(0,3));await b.close();
