@@ -3153,7 +3153,7 @@ As a player on the Tactics page, I am always asked for a move, and each card sho
 ### US-R314 A Strategy lesson opens whole on each idea
 *Added in batch 18 (#557, builder seat B14), jobs/a-strategy-lesson-opens-whole-in-the-white-bubble-2026-12-23 (TS9), the app audit's A6-02; his pick A on question 273, Wed 23 Dec 2026: "It opens by itself on each idea, and the x folds it to one line". Until then all 18 lessons sat in the small card over the board: about one line showed and the rest was a scroll inside it.*
 As a player reading a Strategy idea on my phone, I see the whole lesson beside its board without a scroll, and I can put it away.
-- On each of the 18 ideas the whole lesson is open in the white bubble over its card: nothing scrolls at 375x761 or with that phone held sideways, and on a shorter phone it scrolls inside the bubble. (TC-TS9b)
+- On each of the 18 ideas the whole lesson is open in the white bubble over its card: nothing scrolls on his phone, upright or sideways, and on a shorter phone it scrolls inside the bubble. (TC-TS9b)
 - The bubble is never over the top row, the board, the buttons or the count row, and none of them moves when it opens or closes. (TC-TS9c, TC-TS9d)
 - Its x folds it: the card shows the blue eyes line whole and one line of the lesson that ends in more, and more opens it again. (TC-TS9f, TC-TS9g)
 - The next idea opens by itself, and the folded one opens again when I come back to it. (TC-TS9h)

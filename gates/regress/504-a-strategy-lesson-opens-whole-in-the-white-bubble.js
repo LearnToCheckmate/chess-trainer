@@ -10,7 +10,8 @@
 // HOW IT FINDS THINGS: the 18 lessons are read out of the bundle under test; the bubble is the dialog that says the lesson's first words (gates/drive/bubble.js); the card is the box
 // round the eyes line, found by its words; every control by its name. Never by a hook this change adds (#432).
 // THE ENGINE BRANCH: every launch passes ct_pool '3'; nothing asserted depends on an engine.
-// WHAT IT ASSERTS, on every one of the 18 ideas, at his phone 375x761 with his insets, held sideways 812x375 with the real insets, 320x568 and 568x320, and the tablet 820x1180:
+// WHAT IT ASSERTS, on every one of the 18 ideas, at his phone as he opens it (the Home Screen app: 375x812 with the real insets, where the room over the board is the 119 points his answer
+// speaks of), 375x761, held sideways 812x375 with the real insets, 320x568 and 568x320, and the tablet 820x1180:
 //  TC-TS9a PRECONDITION the bundle carries 18 lessons, Strategy is up beside its board and all 18 ideas were read in order.
 //  TC-TS9b the lesson is open by itself in the white bubble, every word of it, in type of 14 points or more: on his phone and held sideways nothing scrolls; on a shorter phone whole lines
 //          show and the last line is one scroll away inside it. Only where the card under it cannot show the eyes line and a line of the lesson does the bubble start with the eyes line.
@@ -27,11 +28,12 @@
 //  TC-TS9k zero app errors.
 // KNOW ITS LIMIT: the test browser's type (DejaVu Sans) is wider than an iPhone's, so a lesson that fits here fits there, and one that does not may still fit there. Whether each lesson is TRUE
 // of its board is gate 175's.
-// CT_G504_GEOS=<kunal761,side-ins,se,side-568,tablet> and CT_G504_IDEAS=<1,8,15> narrow a run (a subset is never the whole gate); CT_G504_SHOTS=<dir> writes pictures of ideas 1, 3, 7, 8, 14, 15, 16.
+// TWO TAPS HERE ARE 400 MS APART: the more tap can stand under the finger that has just tapped the x, and a second tap at one spot within 350 ms is dropped by the app (HM14), as it should be.
+// CT_G504_GEOS=<app,kunal761,side-ins,se,side-568,tablet> and CT_G504_IDEAS=<1,8,15> narrow a run (a subset is never the whole gate); CT_G504_SHOTS=<dir> writes pictures of ideas 1, 3, 7, 8, 14, 15, 16.
 const L=require('../lib');const D=require('../drive/lesson');const fs=require('fs');const path=require('path');
 const {WHITE,READ,same,byName,pt,shots,launch}=require('../drive/bubble');
 const APP=process.env.CT_APP||path.join(__dirname,'..','..','app.js');
-const ALLG=[{k:'kunal761',geo:'kunal761',whole:true},{k:'side-ins',geo:'w812h375',ins:'0,21,47,47',side:true,whole:true},{k:'se',geo:'se'},{k:'side-568',geo:'w568h320',side:true},{k:'tablet',geo:'w820h1180',card:true}];
+const ALLG=[{k:'app',app:true,whole:true},{k:'kunal761',geo:'kunal761',whole:true},{k:'side-ins',geo:'w812h375',ins:'0,21,47,47',side:true,whole:true},{k:'se',geo:'se'},{k:'side-568',geo:'w568h320',side:true},{k:'tablet',geo:'w820h1180',card:true}];
 const ONLYG=(process.env.CT_G504_GEOS||'').split(',').filter(Boolean),ONLYI=(process.env.CT_G504_IDEAS||'').split(',').filter(Boolean).map(Number);
 const shot=shots(process.env.CT_G504_SHOTS||'');const PICS=[1,3,7,8,14,15,16];
 const esc=(s)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const flat=(s)=>String(s||'').replace(/\s+/g,'');
@@ -69,7 +71,7 @@ const NAMES=[/^Back$/,/^Menu and settings$/,/^Flip$/,/^Previous (idea|motif)$/,/
 const sig=(m)=>m?NAMES.map(re=>byName(m,re)[0]||null):[];
 const eq=(p,q)=>!!p&&!!q&&p.length===q.length&&p.every((x,i)=>same(x,q[i]));
 
-const go=async(G)=>{const P=G.k+': ';const b=await launch(G,'g504-'+G.k);let err=null,t0=null;const rows=[],back={};
+const go=async(G)=>{const P=G.k+': ';const b=G.app?await L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name:'g504-'+G.k,store:Object.assign({},L.HOME_SCREEN_APP.store,{ct_pool:'3'})}))):await launch(G,'g504-'+G.k);let err=null,t0=null;const rows=[],back={};
   const ids=(ONLYI.length?ONLYI:STR.map((_,i)=>i+1));
   const rd=(r,dialog)=>b.page.evaluate(READ,{says:'^(\u{1F440} .*)?'+esc(r.text.slice(0,24)),dialog:true,task:'^'+esc((EYES+r.look).replace(/\s+/g,' '))+'$'});
   const lk=(r)=>b.page.evaluate(LOOK,{look:EYES+r.look,text:r.text});
@@ -80,15 +82,15 @@ const go=async(G)=>{const P=G.k+': ';const b=await launch(G,'g504-'+G.k);let err
   const isOpen=async(r)=>{const u=await lk(r);return !!u.bub&&flat(u.bub.text).endsWith(flat(r.text));};
   try{await b.open();await D.states['tactics'](b);await b.settle(900);t0=await b.page.evaluate(READ,{});await tap('^Strategy$',500);await b.settle(400);
     for(let k=1;k<=18;k++){const r=STR[k-1];if(ids.includes(k)){const n=await count();const m=await rd(r),u=await lk(r);if(PICS.includes(k))await shot(b,G.k+'-'+k+'-open');const row={k,n,m,u};
-        if(u.bub&&m.bub&&m.bub.close){const c=m.bub.close;await b.page.mouse.click(c.l+c.w/2,c.t+c.h/2);await wait(170);row.fm=await rd(r);row.fu=await lk(r);if(PICS.includes(k))await shot(b,G.k+'-'+k+'-folded');
-          if(row.fu.more){await b.page.mouse.click(row.fu.more.x,row.fu.more.y);await wait(170);row.again=await lk(r);
+        if(u.bub&&m.bub&&m.bub.close){const c=m.bub.close;await b.page.mouse.click(c.l+c.w/2,c.t+c.h/2);await wait(400);row.fm=await rd(r);row.fu=await lk(r);if(PICS.includes(k))await shot(b,G.k+'-'+k+'-folded');
+          if(row.fu.more){await b.page.mouse.click(row.fu.more.x,row.fu.more.y);await wait(400);row.again=await lk(r);
             /* folded again, so that the next idea is reached with this one closed: it must open by itself all the same */
             if(row.again.bub){await b.page.mouse.click(c.l+c.w/2,c.t+c.h/2);await wait(120);}}}
         rows.push(row);}
       if(k<18)await tap('^Next idea$');}
     if(!G.card){const r=STR[17],q=STR[16];back.at=await count();back.closed=!(await isOpen(r));await tap('^Flip$');back.flip=!(await isOpen(r));await tap('^Flip$');
       await tap('^Previous idea$');back.prev=await isOpen(q);await tap('^Next idea$');back.again=await isOpen(r);
-      const x=async()=>{const m=await rd(r);const c=m.bub&&m.bub.close;if(c){await b.page.mouse.click(c.l+c.w/2,c.t+c.h/2);await wait(170);}return !(await isOpen(r));};
+      const x=async()=>{const m=await rd(r);const c=m.bub&&m.bub.close;if(c){await b.page.mouse.click(c.l+c.w/2,c.t+c.h/2);await wait(400);}return !(await isOpen(r));};
       back.x1=await x();await tap('^Idea 18 of 18, ',500);await tap('^18\\. .+, this idea$',400);back.list=await isOpen(r);
       back.x2=await x();await tap('^Tactics$',400);back.tac=!(await lk(r)).bub;await tap('^Strategy$',400);back.tab=await isOpen(r);
       back.x3=await x();await tap('^Back$',700);await b.tapText(/^Tactics( & strategy)?$/,{wait:700});await b.settle(600);back.n=await count();back.page=await isOpen(r);}
