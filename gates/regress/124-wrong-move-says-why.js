@@ -25,7 +25,7 @@
 // CONTROL-RECORD: 1330c7e 2026-11-14 total=96 red=4 scope=trial:d61a28998af1 how=#550 helper lessons, cg7 second pass: the branch tip's bundle (29bb4ce, before missWhy (4) guardhit) - TC-R210c K7 red at kunal761 and 320x568 (first line "isn't it", then the engine's "allows f5, which chases the bishop off e4"); with the fix 97/0 on t2 c13e41843219
 // CONTROL-RECORD: 1330c7e 2026-11-14 total=35 red=1 scope=env:CT_SRC=tip-chess.jsx how=#550 helper lessons: 29bb4ce's chess.jsx (12951933e096, no guardhit) - TC-R210a K7 red (null); arms defanged one at a time on 1330c7e's source: the push-is-safe SEE test removed reddens N7 (35/1), the hits-the-moved-piece test removed reddens N2 N3 N6 (35/3), the moved-piece-not-lost SEE test removed reddens N9 (35/1)
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
-const L=require('../lib');
+const L=require('../lib');const Z=require('../drive/puzzles');
 const E=require('../engine-extract.js');
 console.log('124-wrong-move-says-why: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5+' (blocks A-B); bundle '+(process.env.CT_APP||'app.js')+' (blocks C-E)');
 const mvOf=(p,from,to)=>E.getLegal(p).find(m=>E.rc2sq(m.fr,m.fc)===from&&E.rc2sq(m.tr,m.tc)===to);
@@ -120,12 +120,13 @@ L.run(async()=>{
    L.say(h5==='allows Bxb5+ and leaves you losing','TC-R212b H5 a PAWN taken with check keeps no phrase (B1, B4: its SAN says both) ("'+h5+'")',{h5});}
   if(process.env.CT_SRC){L.note('CT_SRC set: browser blocks C-F skipped');return;}
   // ── C. PUZZLES: Re7 on the first library puzzle, the one-line row ──────────────────────────────────────────────────────────────
-  {const Z=require('../drive/puzzles');
-   for(const geo of ['kunal761','se']){const b=await L.launch(L.geoOpts({geo,name:'say-why-pz-'+geo}));await b.open();let ok=true;
+  /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: the ✗ line of Puzzles and of the drill opens in the white bubble over the card (drive/puzzles said()), so C to H
+     read the bubble: the same words, every character painted (it was 'not cut by its row / its box'), and H's longest reason whole or one scroll away under the fade (it was one tap on a chip) */
+  {for(const geo of ['kunal761','se']){const b=await L.launch(L.geoOpts({geo,name:'say-why-pz-'+geo}));await b.open();let ok=true;
     try{await Z.states['train-fail'](b);await b.settle(400);}catch(e){ok=false;}
-    const r=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div,span')].filter(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/^✗/.test((x.innerText||'').trim()))[0];return e?{t:e.innerText.trim(),cut:e.scrollWidth>e.clientWidth+1}:null;});
+    const w=await Z.said(b);const r=w&&/^✗/.test(w.t)?{t:w.t,cut:w.painted<w.chars||w.sh>w.ch+1,painted:w.painted,chars:w.chars,over:w.over}:null;
     L.say(ok&&!!r,'TC-R200c '+geo+' PRECONDITION the wrong move Re7 was played and a ✗ line is on screen',r);
-    L.say(!!r&&r.t==='✗ Re7 hangs the rook (Rxe7).'&&!r.cut,'TC-R200c '+geo+' Puzzles: the line names the move and its reason, and the one-line row does not cut it ("'+(r&&r.t)+'")',r);
+    L.say(!!r&&r.t==='✗ Re7 hangs the rook (Rxe7).'&&!r.cut&&!r.over,'TC-R200c '+geo+' Puzzles: the line names the move and its reason, whole in the white bubble and over no square of the board ("'+(r&&r.t)+'")',r);
     L.say(b.errs.length===0,'TC-R200c '+geo+' zero app errors',b.errs.slice(0,3));
     await b.close();}}
   // ── D. THE DRILL: the two benchmark positions, the engine's reason arriving within five seconds ─────────────────────────────────
@@ -135,7 +136,7 @@ L.run(async()=>{
     const row={fen,uci,label:'Blunder',played:'Kd1',ts:1791000000000,last:null,why:'w',hint:'h'};
     const b=await L.launch({geo:'kunal761',name:'say-why-drill-'+key,store:{ct_mymistakes:[row,{...row,ts:1791000001000,fen:'4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1',uci:'b2b7'}],ct_pool:'3'}});await b.open();let ok=true;
     try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(2500);await b.move(from,to,0);}catch(e){ok=false;}
-    let t=null;const t0=Date.now();while(Date.now()-t0<9000){t=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="pz-top"]');return e?((e.innerText||'').split('\n').find(x=>/✗/.test(x))||null):null;});if(t&&!/isn't it/.test(t))break;await b.page.waitForTimeout(300);}
+    let t=null;const t0=Date.now();while(Date.now()-t0<9000){const w=await Z.said(b);t=w&&/^✗/.test(w.t)?w.t:null;if(t&&!/isn't it/.test(t))break;await b.page.waitForTimeout(300);}
     lines[key]=t;
     L.say(ok&&!!t,'TC-R200d '+key+' PRECONDITION the drill rejected the move with a ✗ line',{t});
     L.say(!!t&&!/isn't it/.test(t)&&new RegExp('^✗ '+key.replace('+','\\+')+' (allows|hangs|drops) .+\\. Try again\\.$').test(t),'TC-R200d '+key+' the drill line names the move and one reason, within 9s of the move ("'+t+'")',{t,ms:Date.now()-t0});
@@ -148,7 +149,7 @@ L.run(async()=>{
    const b=await L.launch({geo:'kunal761',name:'say-why-none',store:{ct_mymistakes:[row,{...row,ts:1791000001000,fen:'4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1',uci:'c2c7'}],ct_pool:'3'}});await b.open();let ok=true;
    try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(2500);await b.move('e1','d1',0);}catch(e){ok=false;}
    await b.page.waitForTimeout(6000);
-   const t=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="pz-top"]');return e?((e.innerText||'').split('\n').find(x=>/✗/.test(x))||null):null;});
+   const w=await Z.said(b);const t=w&&/^✗/.test(w.t)?w.t:null;
    L.say(ok&&!!t&&/^✗ Kd1 isn't it/.test(t),'TC-R200e a wrong move with no reason (Kd1, still completely winning) keeps the line it had, six seconds on ("'+t+'")',{t});
    await b.close();}
   // ── F. HIS SIX CARDS IN THE DRILL [#550 cg7]: his own move played on each, at 375x761. The FIRST ✗ line painted is read (polled every
@@ -163,14 +164,13 @@ L.run(async()=>{
     try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(2500);
       ok=await b.page.evaluate((ps)=>((document.querySelector('[data-ct="pz-top"]')||{}).innerText||'').includes('you played '+ps+' here'),ps);
       await b.move(E.rc2sq(pm.fr,pm.fc),E.rc2sq(pm.tr,pm.tc),0);}catch(e){ok=false;}
-    const read=()=>b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)return null;const e=[...top.querySelectorAll('div,span')].filter(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&/^✗/.test((x.innerText||'').trim()))[0];
-      return e?{t:e.innerText.trim(),cut:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1}:null;});
+    const read=async()=>{const w=await Z.said(b);return w&&/^✗/.test(w.t)?{t:w.t,cut:w.painted<w.chars||w.sh>w.ch+1,painted:w.painted,chars:w.chars}:null;};
     let first=null;const t0=Date.now();while(Date.now()-t0<2500){first=await read();if(first)break;await b.page.waitForTimeout(40);}
     await b.page.waitForTimeout(3000);const later=await read();
     L.say(ok&&!!first,'TC-R210c '+geo+' '+id+' PRECONDITION the drill opened on his card ("you played '+ps+' here") and rejected '+ps+' with a ✗ line',{first});
     if(want){const exp='✗ '+ps+' '+want+'. Try again.';
       L.say(!!first&&first.t===exp,'TC-R210c '+geo+' '+id+' the first line is the board\'s reason: "'+(first&&first.t)+'"',{first,exp});
-      L.say(!!later&&later.t===exp&&!later.cut,'TC-R210c '+geo+' '+id+' three seconds on it is unchanged and not cut by its box ("'+(later&&later.t)+'", cut '+(later&&later.cut)+')',{later});}
+      L.say(!!later&&later.t===exp&&!later.cut,'TC-R210c '+geo+' '+id+' three seconds on it is unchanged and whole in the white bubble, nothing left to scroll ("'+(later&&later.t)+'", cut '+(later&&later.cut)+')',{later});}
     else L.say(!!first&&/^✗ \S+ isn't it/.test(first.t),'TC-R210c '+geo+' '+id+' no board reason: the first line is the honest one ("'+(first&&first.t)+'")',{first});
     L.say(b.errs.length===0,'TC-R210c '+geo+' '+id+' zero app errors',b.errs.slice(0,3));
     await b.close();}
@@ -179,7 +179,9 @@ L.run(async()=>{
   // replyWhy's grammar can write (a promotion SAN, the longest gist - 'pins the knight to the queen' - the widest band drop the ':' clause allows,
   // and the second-try ending) is put into the drill's message box on the E card and the box is asked to measure again (a scroll event). Asserted
   // at kunal761 and 320x568: folded, every line that shows is whole and the 'more' chip covers none of them; one tap shows every line inside the
-  // message and the screen; the board does not move. The string is computed below, not observed, because which reply the 300ms engine picks
+  // message and the screen; the board does not move. [RE-KEYED batch 18 LY26: it is planted in the white bubble; at rest every line that shows is whole and, where there is
+  // more, the last one fades; every character of it can be read, the last painted once it is really scrolled to its end; the board does not move and the bubble is over none
+  // of it.] The string is computed below, not observed, because which reply the 300ms engine picks
   // is not under the gate's control (CLAUDE.md: a predicate on which answer an engine returns is a coin flip).
   {const LONG='\u2717 exd8=Q+ allows Qxe7+, which pins the knight to the queen: you go from completely winning to slightly worse. Tap \u{1F441} to see the move.';
    const p0=E.fromFEN('4k3/8/2n5/8/8/8/8/4KB2 b - - 0 1');
@@ -189,22 +191,20 @@ L.run(async()=>{
     const b=await L.launch(L.geoOpts({geo,name:'say-why-long-'+geo,store:{ct_mymistakes:[row,{...row,ts:1791000001000,fen:'4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1',uci:'c2c7'}],ct_pool:'3'}}));await b.open();let ok=true;
     try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(2500);await b.move('e1','d1',0);await b.settle(1500);}catch(e){ok=false;}
     const bd0=await b.board();
-    const planted=ok&&await b.page.evaluate((LONG)=>{const e=document.querySelector('[data-ct="pz-msg"]');if(!e)return false;const t=e.querySelector('[data-ct="pz-msg-text"]')||e;/* #554 item 84: a message that prints a move is the sanTx wrapper (span[data-san]) with its icons - it is swapped for the planted text */let tn=[...t.childNodes].find(n=>n.nodeType===3||(n.nodeType===1&&n.hasAttribute('data-san')));if(!tn)return false;if(tn.nodeType===1){const x=document.createTextNode(LONG);tn.replaceWith(x);tn=x;}else tn.textContent=LONG;e.dispatchEvent(new Event('scroll'));return true;},LONG);
-    await b.settle(500);
-    const rd=()=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="pz-msg"]');if(!e)return null;const t=e.querySelector('[data-ct="pz-msg-text"]')||e;const tn=[...t.childNodes].find(n=>n.nodeType===3);
-      const g=document.createRange();g.selectNodeContents(tn||t);const Ls=[...g.getClientRects()].filter(x=>x.width>0.5);const cs=getComputedStyle(e),er=e.getBoundingClientRect(),tr=t.getBoundingClientRect();
-      const bot=Math.min(t===e?er.bottom-parseFloat(cs.borderBottomWidth):tr.bottom,er.bottom-parseFloat(cs.borderBottomWidth)),top=Math.max(tr.top,er.top+parseFloat(cs.borderTopWidth));
-      const vis=Ls.filter(x=>x.bottom>top+0.5&&x.top<bot-0.5);const mo=document.querySelector('[data-ct="pz-msg-more"]');const m=mo&&mo.getBoundingClientRect();
-      return {n:Ls.length,vis:vis.length,whole:vis.every(x=>x.top>=top-0.5&&x.bottom<=bot+0.5),chip:mo?(mo.innerText||'').trim():null,cover:m?vis.filter(x=>x.left<m.right&&x.right>m.left&&x.top<m.bottom&&x.bottom>m.top).length:0,
-        all:Ls.every(x=>x.top>=er.top-0.5&&x.bottom<=er.bottom+0.5&&x.bottom<=innerHeight&&x.right<=innerWidth),box:Math.round(er.height)};});
-    const f=await rd();
-    L.say(ok&&planted&&!!f&&f.n>=3,'TC-R211 '+geo+' PRECONDITION the drill showed its ✗ line and the longest engine reason was planted in its box ('+(f&&f.n)+' lines in a '+(f&&f.box)+'px box)',f);
-    L.say(!!f&&f.vis>=1&&f.whole&&f.cover===0&&/more/.test(f.chip||''),'TC-R211 '+geo+' folded, the lines that show are whole ('+(f&&f.vis)+' of '+(f&&f.n)+'), the "more" chip covers none of them and says there is more ('+JSON.stringify(f)+')',f);
-    let o=null;if(f&&f.chip){await b.page.locator('[data-ct="pz-msg-more"]').click().catch(()=>{});await b.settle(500);o=await rd();}
-    L.say(!!o&&o.all&&o.vis===o.n&&o.cover===0,'TC-R211 '+geo+' one tap shows the whole reason: every line inside the message and the screen, none under the chip ('+JSON.stringify(o)+')',o);
+    /* the planted text takes the place of the bubble's own words: the head and the text after it, wherever each is drawn */
+    const planted=ok&&await b.page.evaluate((LONG)=>{const e=[...document.querySelectorAll('[role=dialog]')].find(x=>x.getBoundingClientRect().height>1&&getComputedStyle(x).backgroundColor==='rgb(245, 243, 238)');if(!e)return false;
+      const sc=[...e.querySelectorAll('*')].find(x=>/auto|scroll/.test(getComputedStyle(x).overflowY));if(!sc)return false;const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);const ns=[];let n;while((n=w.nextNode()))if(/\S/.test(n.data))ns.push(n);if(!ns.length)return false;
+      const i=LONG.indexOf(',')+1;const inS=ns.filter(x=>sc.contains(x)),out=ns.filter(x=>!sc.contains(x));if(!inS.length)return false;
+      for(const x of ns){const g=x.parentElement&&x.parentElement.closest('[data-san-piece]');if(g)g.remove();else x.data='';}
+      const host=inS.find(x=>x.isConnected)||null;if(!host)return false;if(out.length&&out[0].isConnected){out[0].data=LONG.slice(0,i);host.data=LONG.slice(i+1);}else host.data=LONG;return true;},LONG);
+    await b.settle(500);await b.page.evaluate(()=>window.dispatchEvent(new Event('resize')));await b.settle(400);
+    const f=await Z.said(b);const lns=f?Math.round(f.sh/19):0;
+    L.say(ok&&planted&&!!f&&f.chars>=100&&lns>=3,'TC-R211 '+geo+' PRECONDITION the drill showed its ✗ line and the longest engine reason was planted in its bubble ('+(f&&f.chars)+' characters, about '+lns+' lines in a '+(f&&f.h)+'px bubble)',f);
+    L.say(!!f&&f.part===0&&(f.painted===f.chars||f.fades===true),'TC-R211 '+geo+' the lines that show are whole ('+(f&&f.painted)+' of '+(f&&f.chars)+' characters, cut by the edge '+(f&&f.part)+')'+(f&&f.painted<f.chars?', and the last line fades to say there is more':': all of it, at once'),f);
+    const o=f?await Z.saidEnd(b):null;
+    L.say(!!f&&!!o&&f.reach===f.chars&&o.atBottom,'TC-R211 '+geo+' the whole reason can be read: '+(f&&f.reach)+' of '+(f&&f.chars)+' characters, the last one painted at the end of its scroll ('+(o&&o.moved)+'px)',{f,o});
+    L.say(!!f&&!f.over&&f.top>=-0.5,'TC-R211 '+geo+' and the bubble is on the screen, over no square of the board ('+(f&&f.top)+'..'+(f&&f.bot)+')',f);
     const bd1=await b.board();
     L.say(!!bd0&&!!bd1&&Math.abs(bd0.y-bd1.y)<0.5&&Math.abs(bd0.w-bd1.w)<0.5,'TC-R211 '+geo+' the board did not move',{bd0,bd1});
     L.say(b.errs.length===0,'TC-R211 '+geo+' zero app errors',b.errs.slice(0,3));await b.close();}}
 },'124-wrong-move-says-why');
-// SELECTOR-OPENED: pz-msg-more reading=presence round 4: the cover count is conjoined with the chip saying more in the same line
-// SELECTOR-OPENED: pz-msg-text reading=fallback round 4: falls back to the message box itself

@@ -45,7 +45,7 @@
 // implied, so this is not read as a sweep it did not run. The three FIT/paint questions on this screen
 // belong to jobs/board-jumps-on-drill-verdict and are not touched here.
 'use strict';
-const L=require('../lib');
+const L=require('../lib');const Z=require('../drive/puzzles');
 
 const PZKEY='chesstrainer.progress.v1';
 const ZERO={solved:{},streak:0,best:0,xp:0,online:0,onlineIds:{}};
@@ -102,7 +102,10 @@ const mineIds=(s)=>Object.keys((s&&s.onlineIds)||{}).filter(k=>/(^|:)mine:/.test
 // the drill verdict box: the childless descendant of pz-top whose own text is the verdict. Located
 // structurally because that box carries no data-ct (jobs/pz-verdict-box-has-no-data-ct); gate 51 does the
 // same and says so, and the charter forbids inventing a selector.
-const verdict=(b)=>b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)return null;
+/* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026; the hint too, PZ13]: the verdict opens in the white bubble over the card (drive/puzzles said(), found by its colour
+   and its words); what an older bundle says is read in pz-top as before */
+const verdict=async(b)=>{const w=await Z.said(b);return w?w.t:verdict0(b);};
+const verdict0=(b)=>b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)return null;
   // #554 B3 (item 58's acceptance at the head): since item 108 the solved brilliant card's box holds the kind's meaning as a CHILD of the
   // element whose own text is the verdict, so 'childless' found nothing and A2/E5 read null on a solve that happened. The verdict is the
   // element's OWN text (its text nodes), whatever children sit beside it; a childless box reads exactly as before.
@@ -201,7 +204,7 @@ L.run(async()=>{
   // The SECOND instance of the class. #459 closed the graded-accept path on this drill; the credit itself
   // was still being banked here on main, because the guard it added keys on how the accept was reached.
   const mis=await b.page.evaluate(()=>JSON.parse(localStorage.getItem('ct_mymistakes')||'[]'));
-  L.say(mis.length>=1,'TC-R42 B0 INSTRUMENT: a mistakes card is still available to drill (the mistakes drill DELETES its card on solve, which is exactly why this instance is bounded and the brilliancies one is not)',{available:mis.length});
+  L.say(mis.length>=1,'TC-R42 B0 INSTRUMENT: a mistakes card is still available to drill (a card solved in the mistakes drill leaves the drill - for 3 to 7 days since batch 18 DR7, for good before it - which is exactly why this instance is bounded and the brilliancies one is not)',{available:mis.length});
   if(mis.length>=1){
     await b.home();await b.settle(500);
     await b.tile('Review');await b.settle(900);

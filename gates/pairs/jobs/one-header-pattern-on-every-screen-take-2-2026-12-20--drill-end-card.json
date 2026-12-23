@@ -1,0 +1,38 @@
+{
+ "job": "one-header-pattern-on-every-screen-take-2-2026-12-20--drill-end-card",
+ "about": "Batch 18 LY24's short-phone part, a gap found while building LY26 (the lead's ruling of 23 Dec 2026: 'The board is never covered' holds at the end of the drill too), gate 433's TC-LY24e lines: since the count row went under the buttons the board starts at 136 at 320x568, and the drill's end card ('That's all 3 of your mistakes: you fixed 2 of 3.' over Go again and Review), 121 tall from 50, stood over rank 8 there with the king on it. Where the full card would reach the board it is drawn compact in the room between the top row and the board: one line ('All 3 done: you fixed 2') and the two buttons, 44 tall. Graded with a set of one card at 320x568, 375x667 and 375x761. NOT COVERED: the end of a three-card set (the gate's drill lines, TC-LY26o); sideways and larger text (the size of the card decides, measured before paint); his look.",
+ "gate": "gates/regress/433-after-a-move-the-white-bubble.js",
+ "checks": [
+  "TC-LY24e"
+ ],
+ "env": {
+  "CT_G433_SCREENS": "end",
+  "CT_G433_GEOS": "kunal761,se,w375h667"
+ },
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "se 320x568",
+   "match": "^se "
+  },
+  {
+   "name": "375x667",
+   "match": "^w375h667 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-end-card-is-never-compact",
+   "patch": "breaks/433-the-end-card-is-never-compact.diff",
+   "why": "the tree before: the end card keeps its two lines and its padding at 320x568, 121 tall from 50, and stands over 35px of rank 8",
+   "mustFailIn": [
+    "se 320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

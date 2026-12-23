@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 518b1031..aeac6837 100644
+index 30a0a27..cd28874 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17171,7 +17171,7 @@ function AppMain(){
+@@ -18323,7 +18323,7 @@ function AppMain(){
              {!_nr&&<RowBtn ct="pz-stepback" label="Previous move" dis={_cur<=0} onClick={()=>pzStepBy(-1)}><StepArrow dir="left"/></RowBtn>}
-             <RowBtn ct="pz-hint" label="Hint" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();const _h=(pzShort?(p.motif+(p.level?' \u00b7 '+p.level:'')+': '):'')+pzText(p).hint;/* #550 a42: on a short upright phone the motif and level chips live behind the Hint */setPzHintMsg('💡 '+_h);setPuzMsg('💡 '+_h);}}><RowIcon name="hint"/></RowBtn>
-             <RowBtn ct="pz-show" label="Show move" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();setPuzReveal(true);pzShownRef.current=true;setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}}><RowIcon name="show"/></RowBtn>
+             <RowBtn ct="pz-hint" label="Hint" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();const _h=(pzShort?(p.motif+(p.level?' \u00b7 '+p.level:'')+': '):'')+pzText(p).hint;/* #550 a42: on a short upright phone the motif and level chips live behind the Hint */pzSayHint(_h);}}><RowIcon name="hint"/></RowBtn>
+             <RowBtn ct="pz-show" label={(puzSolved&&_pzShut)?'Show the explanation':'Show move'} dis={puzSolved&&!_pzShut} /* batch 18 LY26: after a solve the eye is off, as before, until the bubble is closed; then it opens it again */ onClick={()=>{if(puzSolved){setPzBubOff(false);return;}_live();setPuzReveal(true);pzShownRef.current=true;pzShowSay(p);setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');}}><RowIcon name="show"/></RowBtn>
 -            <RowBtn ct="pz-reset" label="Reset" onClick={()=>loadPuzzle(puzIdx)}><RowIcon name="reset"/></RowBtn>
 +            {!puzSolved&&<RowBtn ct="pz-reset" label="Reset" onClick={()=>loadPuzzle(puzIdx)}><RowIcon name="reset"/></RowBtn>}
              <RowBtn ct="pz-flip" label="Flip" onClick={()=>setFlip(f=>!f)}><RowIcon name="flip"/></RowBtn>{/* batch 17 LY20 (his q6 = Desk 202 A): Flip before the forward arrow */}

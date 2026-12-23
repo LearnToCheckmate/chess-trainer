@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 4dad5831..8325bff1 100644
+index 248c455..63fc242 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17056,7 +17056,7 @@ function AppMain(){
+@@ -17536,7 +17536,7 @@ function AppMain(){
            </div>);};
          let _footRow=null;   /* batch 18 RV42 (take 4, his 4d): sideways Review's one button row, drawn at the foot of the column under the bottom player's bar */
          const _controls=(<>
@@ -11,7 +11,7 @@ index 4dad5831..8325bff1 100644
        {/* ── Review controls, one-screen preview (#333) ── */}
        {inReview&&revCompact&&(()=>{
          const _mvTxt=curAnno?(revNoTxt(review,ply-1)+' '+review.plies[ply-1].san):null;   // #549 item (66): numbered from the game's own start
-@@ -18694,7 +18694,7 @@ function AppMain(){
+@@ -19167,7 +19167,7 @@ function AppMain(){
            {_engTop&&(<div data-ct="rev-engline-top" className="scroll" style={{width:'100%',maxHeight:'100%',overflowY:'auto',padding:'0 10px',boxSizing:'border-box',display:'flex',flexDirection:'column',gap:2}}>{_engLineEls()}</div>)}
            {!_engTop&&evalGraph&&review&&review.analysis&&review.analysis.length>1&&boardAtFor('rev')>=GRAPH_SLIM_MIN&&(<div data-ct="eval-graph" style={{width:'100%',height:boardAtFor('rev'),display:'flex',alignItems:'center',justifyContent:'center'}}><EvalGraph analysis={review.analysis} bookN={(review&&review.summary&&review.summary.book)||0} plies={review.plies} ply={ply} missed={revMissed} onJump={(p)=>{setRevAuto(false);setPly(Math.max(0,Math.min(review.plies.length,p)));}} width={Math.round(boardPx)} height={graphSize==='half'?Math.max(16,Math.round(Math.min(84,boardAtFor('rev')-8)/2)):Math.min(84,boardAtFor('rev')-8)}/></div>)}
          </div>)}
@@ -19,4 +19,4 @@ index 4dad5831..8325bff1 100644
 +        {false&&_stripEl(true)}{/* under the tall fit (no top row: back and more ride in the top player bar) the strip keeps its place under the bottom bar, so it never becomes the screen's first row */}
          {_showBars&&!landBars&&pBar(topColor,true)}
          {_bubOn&&revStream&&(<div ref={revBubRef} data-ct="rev-line-bubble-anchor" style={{position:'relative',height:0,width:boardPx,flexShrink:0,zIndex:60}}>{!revBubFit.below&&_bubEl(false)}</div>)}
-         {/* #340: eval bar ABOVE the board (Kunal), full width, so the board itself keeps every pixel of screen width. The number sits at the leading end, horizontal and readable. */}
+         {_pzSayOn&&!wide&&(<div data-ct="pz-bubble-at" style={{position:'relative',height:0,width:boardPx,flexShrink:0,zIndex:60}}>{_pzSay(false)}</div>)}{/* batch 18 LY26: what Puzzles and the drills say, on the board's top edge, outside the board's own grid */}

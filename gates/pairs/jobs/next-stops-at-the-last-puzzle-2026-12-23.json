@@ -1,0 +1,87 @@
+{
+ "job": "next-stops-at-the-last-puzzle-2026-12-23",
+ "about": "batch 18 #557 B8, PZ14 (his pick A on question 259, 23 Dec 2026; the app audit's A4-05 and A6-08: 'Next opens the next puzzle ahead that is not solved; with none ahead, the next puzzle; on the last puzzle of a tier, and of Free play, it is switched off, as Previous is on the first. Tactics and Strategy follow the same rule: Previous switched off on number 1 and Next on the last'): gate 463. Graded: the rule over every set of solved puzzles of a small pack (node, the shipped function); Puzzles walked in the first tier and in Free play, both ends, which puzzle is up read off the board, at 375x761, 320x568, 375x568, sideways 812x375 and 667x375, a tablet upright and a laptop; Tactics' 13 motifs and Strategy's 18 ideas from the first to the last at 375x761, 320x568, sideways 812x375 and 568x320, a tablet and a laptop; the switched-off look against Puzzles' switched-off Previous. NOT covered: the six tiers between the first and the last (one function serves them all); his fonts; his look.",
+ "gate": "gates/regress/463-next-stops-at-the-last-puzzle.js",
+ "checks": [
+  "^(\\w+: )?TC-PZ14"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-rule",
+   "match": "^TC-PZ14a NODE "
+  },
+  {
+   "name": "kunal761",
+   "match": "^kunal761: TC-PZ14"
+  },
+  {
+   "name": "se",
+   "match": "^se: TC-PZ14"
+  },
+  {
+   "name": "short375",
+   "match": "^short375: TC-PZ14"
+  },
+  {
+   "name": "w812h375",
+   "match": "^w812h375: TC-PZ14"
+  },
+  {
+   "name": "w667h375",
+   "match": "^w667h375: TC-PZ14"
+  },
+  {
+   "name": "w820h1180",
+   "match": "^w820h1180: TC-PZ14"
+  },
+  {
+   "name": "w1280h800",
+   "match": "^w1280h800: TC-PZ14"
+  },
+  {
+   "name": "w568h320",
+   "match": "^w568h320: TC-PZ14"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "next-goes-round-from-the-last",
+   "patch": "breaks/463-next-goes-round-from-the-last.diff",
+   "why": "the audit's A4-05 put back: on the last puzzle of a tier and of Free play Next is on and goes round to the first without a word",
+   "mustFailIn": [
+    "the-rule",
+    "kunal761",
+    "se",
+    "short375",
+    "w812h375",
+    "w667h375",
+    "w820h1180",
+    "w1280h800"
+   ]
+  },
+  {
+   "name": "next-turns-back-to-one-left-behind",
+   "patch": "breaks/463-next-turns-back-to-one-left-behind.diff",
+   "why": "with only solved puzzles ahead Next turns back to an unsolved one before the puzzle on screen, as it did, instead of going on to the next",
+   "mustFailIn": [
+    "the-rule",
+    "kunal761"
+   ]
+  },
+  {
+   "name": "tactics-and-strategy-go-round-again",
+   "patch": "breaks/463-tactics-and-strategy-go-round-again.diff",
+   "why": "the audit's A6-08 put back: Previous on motif 1 or idea 1 goes to the last, and Next on the last to the first",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "w812h375",
+    "w568h320",
+    "w820h1180",
+    "w1280h800"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}

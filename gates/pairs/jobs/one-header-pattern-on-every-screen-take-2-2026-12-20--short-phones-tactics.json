@@ -1,6 +1,6 @@
 {
  "job": "one-header-pattern-on-every-screen-take-2-2026-12-20--short-phones-tactics",
- "about": "batch 18 #557 B2, LY24's short-phone part on Tactics (his Desk 227 answer and Desk 230 A, 'the row goes under the buttons and the text box gives the room (it scrolls, as on lessons)'): under 700 tall Previous motif, the count and Next motif are the count row under the buttons, the top row is the one header (Back, Tactics, menu), the row takes at least 31 with the board full width and no screen scrolling, and the motif's idea is whole or its box scrolls to it (TC-LY24t1..t4, gate 408, CT_G408_GEOS=- so only Tactics runs). Graded at 375x667 and 320x568. NOT covered: Strategy's tab (gate 346 TC-R555j3b reads its count row); larger text sizes (gate 241); his look.",
+ "about": "batch 18 #557 B2, LY24's short-phone part on Tactics (his Desk 227 answer and Desk 230 A, 'the row goes under the buttons and the text box gives the room (it scrolls, as on lessons)'): under 700 tall Previous motif, the count and Next motif are the count row under the buttons, the top row is the one header (Back, Tactics, menu), the row takes at least 31 with the board full width and no screen scrolling, and the motif's idea is whole or its box scrolls to it (TC-LY24t1..t4, gate 408, CT_G408_GEOS=- so only Tactics runs). Graded at 375x667 and 320x568. NOT covered: Strategy's tab (gate 346 TC-R555j3b reads its count row); larger text sizes (gate 241); his look. Batch 18 LY21's third gap (the app audit of 23 Dec 2026): TC-LY24t4 refused only a box that clips; it now refuses a cut line of the task, a scroll and a fade as well, and asks for the more tap where a line is not shown.",
  "gate": "gates/regress/408-short-phone-puzzles-count-row.js",
  "env": {
   "CT_G408_GEOS": "-",
@@ -33,7 +33,15 @@
   {
    "name": "tactics-idea-box-clips",
    "patch": "breaks/557-408-tactics-idea-box-clips.diff",
-   "why": "the card box gives the room but clips the idea instead of scrolling it, so the end of the task cannot be read at 320x568",
+   "why": "RE-CUT batch 18 LY21's third gap: the task is not folded to whole lines and the card box clips it, so its second line is cut at 320x568 with nothing to open it",
+   "mustFailIn": [
+    "se"
+   ]
+  },
+  {
+   "name": "tactics-task-fades-again",
+   "patch": "breaks/557-408-tactics-task-fades-again.diff",
+   "why": "the tree before LY21's third gap was built: the box scrolls under a fade at 320x568 and the task's second line shows as a faded part-line (the state TC-LY24t4 passed until batch 18's audit)",
    "mustFailIn": [
     "se"
    ]

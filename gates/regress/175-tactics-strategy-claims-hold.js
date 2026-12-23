@@ -26,10 +26,10 @@
 //            TC-R246b); while it shows the board, the card box and the button row do not move and the page does not scroll; on his phone it
 //            is drawn at the box's own size - and since #553 (his Q68 pick) so it is on every phone: it read "on a short phone it may step down
 //            to fit, never below 11.5px", and that pin is now "never shrunk" at every size.
-//  TC-R298   [#553, Q68 "A more button"] at 375x761, 320x568 and 375x667: the more chip (found by its words) shows exactly when the line does
-//            not fit the box's room at full size (a hidden copy measures it); then the LINE cuts itself at whole lines inside the box with no
-//            word under the chip; tapping it opens the whole line over the box, on screen, nothing moving, and less closes it.
-//  TC-R299   [#553] while a wrong-try line shows, the box does not fade and no child of it is drawn part in, part out (no faded sliver).
+//  TC-R298   [#553, Q68 "A more button"; RE-KEYED batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026] the line opens in the white bubble
+//            over the card (it was in the card box, cut at whole lines with a more chip on a short phone): the WHOLE line is there, drawn whole or
+//            scrolling to its last word, over no square of the board; on his phone none scrolls, at 320x568 some do (the denominator).
+//  TC-R299   [#553] while a wrong-try line shows, the card box does not fade and no line of it is drawn part in, part out (no faded sliver).
 //  TC-R246e  sideways at 568x320 (one launch, its own line prefix): the card's line on a wrong try moves neither the board nor the buttons.
 //  TC-R246f  [batch 14, the job's remainder "put tacWrongLine into the engine extractor"] the SHIPPED tacWrongLine, run in node through
 //            gates/engine-extract.js, over every legal wrong move of every card (no browser, so no move is skipped): never empty and never
@@ -265,41 +265,30 @@ const SCL={
 const readTac=b=>b.page.evaluate(()=>new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
   const q=s=>document.querySelector(s);const box=q('[data-ct="tactics-idea"]')||q('[data-ct="tactics-strat-text"]');const kids=box?[...box.children]:[];
   const tx=e=>e?(e.textContent||''):null;const br=box?box.getBoundingClientRect():null;
-  const w=box?[...box.querySelectorAll('div,span')].find(e=>(e.textContent||'').trim()&&![...e.children].some(c=>(c.textContent||'').trim())&&getComputedStyle(e).color==='rgb(240, 162, 78)')   /* #553 pick B: the line may hold two empty float spans (the chip's room on its last line); found by its words, as before */:null;const wr=w?w.getBoundingClientRect():null;
+  /* RE-KEYED [batch 18 LY26, jobs/after-a-move-the-explanation-opens-in-the-white-bubble-in-tactics-puzzles-and-the-drill-2026-12-20, his 'Yes, as drawn' on
+     picture H]: a wrong try's line left the card box; it opens in the white bubble over it. Found as the white dialog that is neither the answer nor the task:
+     its words are the line (the bubble's head and text are one sentence after the other, a space between). */
+  const say=[...document.querySelectorAll('[role=dialog]')].filter(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)');const norm=t=>(t||'').replace(/\s+/g,' ').trim();
+  const w=say.find(e=>!/^(\u2713 |Answer: |White to play\.|\u{1F4A1} |Now tap )/u.test(norm(e.textContent)))||null;const wsc=w?[w,...w.querySelectorAll('*')].find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY))||null:null;
   const bd=q('[data-ct="tactics-board"]');const srcs=[];const cells=bd?[...bd.children].map(c=>{const im=c.querySelector('img');if(!im)return -1;let i=srcs.indexOf(im.src);if(i<0){srcs.push(im.src);i=srcs.length-1;}return i;}):[];
   const ans=q('[data-ct="tactics-answer"]');const hint=q('[data-ct="tactics-hint"]');
-  // TC-R298/TC-R299 (#553, his Q68 pick "A more button"): what cuts the line, whether it fits at full size, and the 'more' chip found BY ITS WORDS
-  const MO=(()=>{if(!box||!w)return null;const bcs=getComputedStyle(box),wcs=getComputedStyle(w);const bt=box.clientTop||0;const pt=parseFloat(bcs.paddingTop)||0,pb=parseFloat(bcs.paddingBottom)||0,pl=parseFloat(bcs.paddingLeft)||0,pr=parseFloat(bcs.paddingRight)||0;
-    const vTop=br.top+bt,vBot=vTop+box.clientHeight;const room=box.clientHeight-pt-pb;
-    // the line's natural height at the box's own size and width, with nothing reserved: a hidden copy, so the app's own cut cannot answer this
-    const k=document.createElement('div');k.textContent=w.textContent;k.style.cssText='position:absolute;visibility:hidden;left:0;top:0;margin:0;padding:0;font-size:'+bcs.fontSize+';line-height:'+bcs.lineHeight+';font-family:'+bcs.fontFamily+';font-weight:'+wcs.fontWeight+';width:'+(box.clientWidth-pl-pr)+'px';document.body.appendChild(k);const full=k.getBoundingClientRect().height;
-    /* #553, his pick B on card 80 (run-answers orchestrator-B14-Q7-2026-11-24): the chip's room is kept only under the LAST line shown, so every
-       line above it breaks exactly where the line breaks at the box's full width with nothing reserved (the hidden copy k). Lines are read
-       character by character from what the browser laid out, never from the app's own reserve. */
-    const linesOf=(el,clipB)=>{const out=[];let cur=null,top=null;const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let tn;const rr=document.createRange();
-      while((tn=tw.nextNode())){for(let i=0;i<tn.length;i++){rr.setStart(tn,i);rr.setEnd(tn,i+1);const rc=[...rr.getClientRects()].find(x=>x.width>0.1||x.height>0.1);if(!rc)continue;if(rc.bottom>clipB+0.5)continue;
-        if(top==null||Math.abs(rc.top-top)>2){if(cur!=null)out.push(cur.trim());cur='';top=rc.top;}cur+=tn.data[i];}}
-      if(cur!=null)out.push(cur.trim());return out;};
-    const kLines=linesOf(k,Infinity);k.remove();
-    const pitch=parseFloat(wcs.lineHeight)||0;const nLines=pitch?wr.height/pitch:0;
-    const shown=linesOf(w,wr.bottom);const fullAbove=shown.length<2||shown.slice(0,-1).every((t,i)=>t===kLines[i]);
-    const below=box.parentElement;const btn=below?[...below.querySelectorAll('button')].find(x=>/^(\u25be more|\u25b4 less)$/.test((x.textContent||'').trim())):null;const cr=btn?btn.getBoundingClientRect():null;
-    const ink=[...(function*(){const tw=document.createTreeWalker(w,NodeFilter.SHOW_TEXT);let tn;while((tn=tw.nextNode())){const rg=document.createRange();rg.selectNodeContents(tn);yield* rg.getClientRects();}})()].filter(   /* #553 pick B: the WORDS' ink only - a range over the element would also return the two empty float spans that hold the chip's room */r=>r.width>0.5&&r.top<wr.bottom-0.5&&r.bottom>wr.top+0.5);
-    const over=cr?ink.filter(r=>r.left<cr.right&&r.right>cr.left&&r.top<cr.bottom&&r.bottom>cr.top).length:0;
-    const sliver=[...box.children].filter(c=>getComputedStyle(c).visibility!=='hidden').map(c=>[c,c.getBoundingClientRect()]).filter(([c,r])=>r.height>0&&r.bottom>vTop+0.5&&r.top<vBot-0.5&&(r.top<vTop-0.5||r.bottom>vBot+0.5)).map(([c,r])=>(c===w?'the line':(c.textContent||'').slice(0,24))+' '+Math.round(r.top-vTop)+'..'+Math.round(r.bottom-vTop)+' in 0..'+Math.round(vBot-vTop));
-    const panel=below?[...below.children].find(x=>x!==box&&!x.contains(box)&&x.tagName==='DIV'&&(x.textContent||'')===w.textContent):null;const pr2=panel?panel.getBoundingClientRect():null;const tb=q('[data-ct="tabbar"]');
-    return {room:Math.round(room*10)/10,full:Math.round(full*10)/10,fits:full<=room+0.5,lineCuts:wcs.overflow==='hidden'&&w.scrollHeight>w.clientHeight+1,lineWhole:w.scrollHeight<=w.clientHeight+1,
-      shown,fullAbove,lastLine:shown[shown.length-1]||'',nLines:Math.round(nLines*100)/100,whole:nLines>=0.98&&Math.abs(nLines-Math.round(nLines))<0.02,btn:btn?(btn.textContent||'').trim():null,btnAt:cr?[cr.left,cr.top,cr.width,cr.height].map(v=>Math.round(v)).join(','):null,over,
-      mask:(bcs.webkitMaskImage&&bcs.webkitMaskImage!=='none')||(bcs.maskImage&&bcs.maskImage!=='none'),sliver,
-      panel:panel?{fs:parseFloat(getComputedStyle(panel).fontSize),top:Math.round(pr2.top),bottom:Math.round(pr2.bottom),barTop:tb?Math.round(tb.getBoundingClientRect().top):null,whole:panel.scrollHeight<=panel.clientHeight+1,coversBox:pr2.top<=br.top+0.5&&pr2.bottom>=br.bottom-0.5,bg:getComputedStyle(panel).backgroundImage+' '+getComputedStyle(panel).backgroundColor}:null};})();
+  // TC-R298/TC-R299 [re-keyed LY26]: the whole line is in the bubble - drawn whole, or the bubble's text scrolls (by finger) to its last word - over no square of
+  // the board; and nothing in the card box under it is drawn part in, part out of the box, nor faded
+  const MO=(()=>{if(!box||!w)return null;const bcs=getComputedStyle(box);const vTop=br.top+(box.clientTop||0),vBot=vTop+box.clientHeight;const wq=w.getBoundingClientRect();const bdr=q('[data-ct="tactics-board"]').getBoundingClientRect();
+    let whole=false,scrolls=false,last=false;if(wsc){whole=wsc.scrollHeight<=wsc.clientHeight+1;scrolls=!whole;const t0=wsc.scrollTop;wsc.scrollTop=wsc.scrollHeight;const tw=document.createTreeWalker(wsc,NodeFilter.SHOW_TEXT);let tn,lt=null;while((tn=tw.nextNode()))if(/\S/.test(tn.data))lt=tn;
+      if(lt){const rg=document.createRange();const e=lt.data.replace(/\s+$/,'').length;rg.setStart(lt,Math.max(0,e-1));rg.setEnd(lt,e);const c=[...rg.getClientRects()].pop(),z=wsc.getBoundingClientRect();last=!!c&&c.bottom<=z.bottom+1&&c.top>=z.top-1;}wsc.scrollTop=t0;}
+    const drawn=[...box.querySelectorAll('*')].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&getComputedStyle(e).visibility!=='hidden');
+    const sliver=[];for(const e of drawn){const rg=document.createRange();rg.selectNodeContents(e);const fs=parseFloat(getComputedStyle(e).fontSize)||14;let ct=vTop,cb=vBot;for(let x=e;x&&x!==box;x=x.parentElement){const c=getComputedStyle(x);if(/hidden|auto|scroll|clip/.test(c.overflowY)){const r=x.getBoundingClientRect();ct=Math.max(ct,r.top);cb=Math.min(cb,r.bottom);}}
+      for(const r of rg.getClientRects()){if(r.width<1)continue;const it=r.top+(r.height-fs)/2,ib=r.bottom-(r.height-fs)/2;const vis=Math.min(ib,cb)-Math.max(it,ct);if(vis>0.5&&!(it>=ct-0.5&&ib<=cb+0.5))sliver.push((e.textContent||'').slice(0,24)+' '+Math.round(r.top-vTop)+'..'+Math.round(r.bottom-vTop)+' in 0..'+Math.round(cb-vTop));}}
+    return {whole,scrolls,last,overBoard:wq.bottom>bdr.top+0.5,box:[wq.left,wq.top,wq.right,wq.bottom].map(v=>Math.round(v)).join(','),mask:(bcs.webkitMaskImage&&bcs.webkitMaskImage!=='none')||(bcs.maskImage&&bcs.maskImage!=='none'),sliver};})();
   /* #555 B2 job 3 (b), his q4 (152 A): upright the name and 'Motif N of 13' / 'Idea N of 18' are in the top row (tactics-name, tactics-count-txt)
      and the card's header holds the switch and the level chip (tactics-level); sideways the header is as before (name, then 'level · N/13') */
   const nmE=q('[data-ct="tactics-name"]'),cnE=q('[data-ct="tactics-count-txt"]'),lvE=q('[data-ct="tactics-level"]');
   res({more:MO,kind:box?box.getAttribute('data-ct'):null,head:nmE?tx(nmE):(kids[0]&&kids[0].children[0]?tx(kids[0].children[0]):null),chip:nmE?(lvE?tx(lvE):null):(kids[0]&&kids[0].children[1]?tx(kids[0].children[1]):null),
     cnt:cnE?tx(cnE).replace(/\s*\u25be\s*$/,'').trim():null,
-    parts:kids.slice(1).map(tx),wrong:tx(w),wrongIn:(wr&&br)?(wr.top>=br.top-0.5&&wr.bottom<=br.bottom+0.5&&wr.height>0):null,wrongH:wr?Math.round(wr.height):null,boxH:br?Math.round(br.height):null,
-    cells,ans:ans?[...ans.children].map(tx):null,hint:tx(hint),
-    wrongFs:w?parseFloat(getComputedStyle(w).fontSize):null,boxFs:box?parseFloat(getComputedStyle(box).fontSize):null,
+    parts:kids.slice(1).map(tx),wrong:w?norm(w.textContent):null,wrongIn:MO?((MO.whole||(MO.scrolls&&MO.last))&&!MO.overBoard):null,wrongH:wsc?Math.round(wsc.scrollHeight):null,boxH:wsc?Math.round(wsc.clientHeight):null,
+    cells,ans:ans?norm(ans.textContent):null /* RE-KEYED LY26: the answer is one text in the bubble, its first words the head */,hint:tx(hint),
+    wrongFs:wsc?parseFloat(getComputedStyle(wsc).fontSize):null,boxFs:box?parseFloat(getComputedStyle(box).fontSize):null,
     boardAt:bd?(r=>[r.left,r.top,r.width,r.height].map(v=>Math.round(v*10)/10).join(','))(bd.getBoundingClientRect()):null,
     rowAt:(e=>e?(r=>[r.left,r.top,r.width,r.height].map(v=>Math.round(v*10)/10).join(','))(e.getBoundingClientRect()):null)(q('[data-ct="tactics-row"]')),
     boxAt:br?[br.left,br.top,br.width,br.height].map(v=>Math.round(v*10)/10).join(','):null,pageScroll:(e=>e?e.scrollHeight-e.clientHeight:null)(document.getElementById('root'))});}))));
@@ -320,6 +309,7 @@ L.run(async()=>{
     const first=reached?await readTac(b):{};
     if(!L.say(reached&&first.kind==='tactics-idea'&&TAC.length===13&&STR.length===18,g+'TC-R246d PRECONDITION Tactics is on screen and the bundle carries 13 Tactics rows and 18 Strategy rows ('+TAC.length+', '+STR.length+')',{reached,kind:first.kind})){await b.close();continue;}
     // ── Tactics: every card ──
+    let nScrollAll=0;
     for(let i=0;i<TAC.length;i++){const row=TAC[i];const nm='Tactics "'+row.motif+'"';const p=P(row.fen);
       const key=legal(p).find(m=>from(m)===row.from&&to(m)===row.to);
       let s=await readTac(b);
@@ -347,12 +337,9 @@ L.run(async()=>{
         L.say(hasFn&&wrongs.length>0&&fBare.length===0,g+'TC-R246f '+nm+': the shipped tacWrongLine, run in node, gives a line for each of its '+wrongs.length+' legal wrong moves - never empty, never the bare fixed line ('+fBare.length+' bare)',fBare.slice(0,4));
         L.say(hasFn&&fMate.length===0,g+'TC-R246f '+nm+': where a reply mates (found by playing every reply), the function says that mate first and not the card\'s sentence ('+fM+' such moves)',fMate.slice(0,4));
         L.say(hasFn&&fWrong.length===0&&fM+fH+fN===wrongs.length-fBare.length,g+'TC-R246f '+nm+': every other line is a true hangs/drops line or "Not <move>. <the card\'s line>" ('+fH+' hangs/drops, '+fN+' the card\'s line)',fWrong.slice(0,4));}
-      const bare=[],untrue=[],other=[],cut=[],shrunk=[],tiny=[],jumped=[],drift=[],moreBad=[],sliverBad=[],fullBad=[];let nCutSeen=0;let nWhy=0,nMiss=0,maxH=0,minFs=99,nMoreSeen=0;const still=s;
-      const moreCheck=(S,s)=>{const M=s.more;if(!M){moreBad.push(S+': no line read');return;}if(!M.fits)nMoreSeen++;
-        if(!!M.btn!==!M.fits)moreBad.push(S+': chip '+JSON.stringify(M.btn)+' but the line is '+M.full+'px at full size in '+M.room+'px of room');
-        else if(!M.fits&&!(M.btn==='\u25be more'&&M.lineCuts&&M.whole&&M.over===0&&s.wrongIn===true))moreBad.push(S+': cut but not by the line at whole lines with the words clear of the chip '+JSON.stringify({btn:M.btn,lineCuts:M.lineCuts,nLines:M.nLines,over:M.over,inBox:s.wrongIn}));
-        else if(M.fits&&!M.lineWhole)moreBad.push(S+': the line fits at full size and is still cut');
-        if(!M.fits){nCutSeen++;if(!M.fullAbove||M.shown.length<2)fullBad.push(S+': the lines above the last do not run the full width '+JSON.stringify({shown:M.shown}));}   /* #553 pick B (TC-R412) */
+      const bare=[],untrue=[],other=[],cut=[],shrunk=[],tiny=[],jumped=[],drift=[],moreBad=[],sliverBad=[];let nWhy=0,nMiss=0,maxH=0,minFs=99,nScroll=0;const still=s;
+      const moreCheck=(S,s)=>{const M=s.more;if(!M){moreBad.push(S+': no line read');return;}if(M.scrolls)nScroll++;
+        if(!(M.whole||(M.scrolls&&M.last)))moreBad.push(S+': the line is not whole in its bubble and does not scroll to its last word '+JSON.stringify(M));else if(M.overBoard)moreBad.push(S+': the bubble is over the board '+M.box);
         if(M.mask||M.sliver.length)sliverBad.push(S+': '+(M.mask?'the box fades; ':'')+M.sliver.join('; '));};
       for(const m of wrongs){await click(b,from(m));await click(b,to(m));s=await readTac(b);const T=s.wrong,S=san(p,m);let mm;
         if(hasFn){const F=fn(m);if(T!==F)drift.push(S+': screen '+JSON.stringify(T)+' function '+JSON.stringify(F));}
@@ -380,25 +367,20 @@ L.run(async()=>{
       // #553 (his Q68 pick, 23 Nov 2026: "on short phones the lines stay at full size and the same text ... no 11.5px text"): this line read 'on a short phone the
       // line may be drawn smaller to fit, never below 11.5px'; it is now the same pin as on his phone, at every size - never shrunk, so nothing is drawn at 11.5px
       L.say(shrunk.length===0&&tiny.length===0&&minFs<99,g+'TC-R262 '+nm+': the wrong-try line is drawn at the box\'s own size on every wrong move, on every phone (never shrunk; smallest '+minFs+'px)',shrunk.slice(0,4));
-      // TC-R298 (#553 Q68): the 'more' chip appears exactly when the line does not fit the box's room at full size; when it shows, the LINE is what cuts (its own
-      // overflow, at whole lines, inside the box) and the chip covers none of its words; when it does not, the whole line is drawn. TC-R299: no faded sliver -
-      // while a line shows, the box does not fade and nothing in it is drawn part in, part out.
-      L.say(moreBad.length===0&&nMoreSeen>=0,g+'TC-R298 '+nm+': on each wrong move the more chip shows exactly when the line does not fit the box at full size, and then the line itself cuts at whole lines, inside the box, with no word under the chip ('+nMoreSeen+' of '+wrongs.length+' needed it)',moreBad.slice(0,3));
-      if(L.geoIs(geo,CUT[0],CUT[1]))L.say(nCutSeen>0&&fullBad.length===0,g+'TC-R412 '+nm+': at '+CUT.join('x')+' every cut wrong-try line keeps the more chip\'s room under its LAST line only - each line above it breaks where the line breaks at the box\'s full width ('+nCutSeen+' cut lines'+(fullBad.length?'; '+fullBad.slice(0,2).join('; '):'')+')',fullBad.slice(0,3));   /* #553, his pick B on card 80 */
-      L.say(sliverBad.length===0&&wrongs.length>0,g+'TC-R299 '+nm+': while a wrong-try line shows, the box does not fade and nothing in it is drawn part inside, part outside it (no sliver)',sliverBad.slice(0,3));
-      if(L.geoIs(geo,CUT[0],CUT[1]))L.say(nMoreSeen>0,g+'TC-R298 DENOMINATOR '+nm+': at '+CUT.join('x')+' at least one wrong move needs the more chip ('+nMoreSeen+')',nMoreSeen);
-      if(L.geoIs(geo,375,761))L.say(nMoreSeen===0,g+'TC-R298 '+nm+': on his phone no wrong move needs the more chip - nothing changes there ('+nMoreSeen+')',nMoreSeen);
+      // TC-R298 [#553 Q68 'A more button'; RE-KEYED batch 18 LY26, his 'Yes, as drawn' on picture H]: the line is in the white bubble now, so no chip opens it:
+      // it is drawn whole there, or the bubble's text scrolls to its last word, and it is over no square of the board. TC-R299: no faded sliver - while a line
+      // shows, the card box under it does not fade and no line of it is drawn part in, part out. (TC-R412, the chip's room under the last line only, went with
+      // the wrong-try line's chip; the task's more tap keeps that rule and gate 433 TC-LY21g3d reads it.)
+      L.say(moreBad.length===0&&wrongs.length>0,g+'TC-R298 '+nm+': on each wrong move the whole line is in the white bubble - drawn whole, or scrolling to its last word - and over no square of the board ('+nScroll+' of '+wrongs.length+' scroll)',moreBad.slice(0,3));
+      L.say(sliverBad.length===0&&wrongs.length>0,g+'TC-R299 '+nm+': while a wrong-try line shows, the card box does not fade and no line of it is drawn part inside, part outside it (no sliver)',sliverBad.slice(0,3));
+      if(L.geoIs(geo,CUT[0],CUT[1]))nScrollAll+=nScroll;
+      if(L.geoIs(geo,375,761))L.say(nScroll===0,g+'TC-R298 '+nm+': on his phone every wrong-try line is drawn whole, none scrolls ('+nScroll+')',nScroll);
       // a tap that is no legal move
       let ill=null;const lg=legal(p);for(let r=0;r<8&&!ill;r++)for(let c=0;c<8&&!ill;c++){const q=p.board[r][c];if(!q||q.c!=='w')continue;for(let R=0;R<8&&!ill;R++)for(let C=0;C<8&&!ill;C++){const t=p.board[R][C];if(t&&t.c==='w')continue;if(!lg.some(m=>m.fr===r&&m.fc===c&&m.tr===R&&m.tc===C))ill=[sqn(r,c),sqn(R,C)];}}
       await click(b,ill[0]);await click(b,ill[1]);s=await readTac(b);
       L.say(typeof row.miss==='string'&&s.wrong==='Not legal. '+row.miss&&s.wrongIn===true,g+'TC-R246a '+nm+': a tap that is no legal move ('+ill[0]+' to '+ill[1]+') says so, with the card\'s own line, inside its box',{shown:s.wrong,inBox:s.wrongIn});
       {moreBad.length=0;sliverBad.length=0;moreCheck('the tap that is no legal move',s);
-        L.say(moreBad.length===0&&sliverBad.length===0,g+'TC-R298 '+nm+': on the tap that is no legal move the more chip shows exactly when that line does not fit, the line cuts itself at whole lines, and no sliver shows',moreBad.concat(sliverBad).slice(0,3));
-        const M=s.more;if(M&&M.btn){const at=s.boardAt,ra=s.rowAt,ba=s.boxAt;const c0=M.btnAt.split(',').map(Number);await b.page.mouse.click(c0[0]+c0[2]/2,c0[1]+c0[3]/2);await b.settle(150);const o=await readTac(b);const P2=o.more&&o.more.panel;
-          L.say(!!P2&&P2.whole&&P2.coversBox&&P2.top>=0&&(P2.barTop==null||P2.bottom<=P2.barTop)&&Math.abs(P2.fs-s.boxFs)<0.01&&o.more.btn==='\u25b4 less'&&o.boardAt===at&&o.rowAt===ra&&o.boxAt===ba&&o.pageScroll<=0,g+'TC-R298 '+nm+': tapping more opens the whole line over the box, on screen above the tab bar, at the box\'s own size, the chip then reads less, and the board, box and buttons do not move',{panel:P2,btn:o.more&&o.more.btn,board:[at,o.boardAt],row:[ra,o.rowAt],scroll:o.pageScroll});
-          if(o.more&&o.more.btnAt){const c1=o.more.btnAt.split(',').map(Number);await b.page.mouse.click(c1[0]+c1[2]/2,c1[1]+c1[3]/2);await b.settle(150);}const z=await readTac(b);
-          L.say(!!z.more&&!z.more.panel&&z.more.btn==='\u25be more'&&z.more.lineCuts,g+'TC-R298 '+nm+': tapping less closes it again, back to the cut line and the more chip',{panel:z.more&&z.more.panel,btn:z.more&&z.more.btn});
-          s=z;}}
+        L.say(moreBad.length===0&&sliverBad.length===0,g+'TC-R298 '+nm+': on the tap that is no legal move the whole line is in the bubble too, and no sliver shows in the card box',moreBad.concat(sliverBad).slice(0,3));}
       {const [ir,ic]=rc(ill[0]),[jr,jc]=rc(ill[1]);const F=(()=>{try{return hasFn?E.tacWrongLine(row,p,ir,ic,jr,jc):null;}catch(e){return 'THREW '+(e&&e.message||e);}})();
         L.say(hasFn&&typeof row.miss==='string'&&F==='Not legal. '+row.miss,g+'TC-R246f '+nm+': the shipped tacWrongLine, in node, answers the same tap that is no legal move with "Not legal. <the card\'s line>"',F);
         L.say(hasFn&&s.wrong===F,g+'TC-R246g '+nm+': the line on screen for that tap is exactly what the shipped function returns',{shown:s.wrong,fn:F});}
@@ -409,9 +391,10 @@ L.run(async()=>{
         L.say(says&&ok,g+'TC-R246b '+nm+' '+field+': '+(says?'"'+re.source.replace(/\\(.)/g,'$1').replace(/^\^|\$$/g,'')+'" is true of the position':'the card no longer says the sentence this claim was checked for (re-check the new words against the board)'),err||(says?row.fen:txt));}
       // after all that, the key move still solves it, and the answer on screen is the row's explanation
       await click(b,row.from);await click(b,row.to);await b.settle(120);s=await readTac(b);
-      L.say(!!s.ans&&s.ans.length>=2&&/^✓ /.test(s.ans[0])&&s.ans[0].indexOf(row.san)>0&&s.ans[s.ans.length-1]===row.explain,g+'TC-R246a '+nm+': after every wrong try the key move '+row.san+' is accepted and the explanation on screen is the row\'s',s.ans);
+      L.say(s.ans==='\u2713 '+row.san+', correct! '+row.explain.replace(/\s+/g,' ').trim(),g+'TC-R246a '+nm+': after every wrong try the key move '+row.san+' is accepted and the explanation on screen is the row\'s',s.ans);
       await b.tapCt('tactics-next',250);
     }
+    if(L.geoIs(geo,CUT[0],CUT[1]))L.say(nScrollAll>0,g+'TC-R298 DENOMINATOR at '+CUT.join('x')+' some wrong-try lines are longer than the room over the board and scroll in their bubble ('+nScrollAll+')',nScrollAll);
     // ── Strategy: every card ──
     await b.tapText(/^Strategy$/);await b.settle(400);
     for(let i=0;i<STR.length;i++){const row=STR[i];const nm='Strategy "'+row.title+'"';const p=P(row.fen);p._fen=row.fen;
@@ -424,8 +407,10 @@ L.run(async()=>{
         L.say(says&&ok,g+'TC-R246c '+nm+' '+field+': '+(says?'"'+re.source.replace(/\\(.)/g,'$1')+'" is true of the position':'the card no longer says the sentence this claim was checked for (re-check the new words against the board)'),err||(says?row.fen:txt));}
       await b.tapCt('strat-next',220);
     }
+    /* RE-KEYED batch 18 PZ14 (jobs/next-stops-at-the-last-puzzle-2026-12-23, his pick A on question 259, 23 Dec): Next is switched off on the last card, so the loop's last tap leaves
+       it up, and Previous goes one back; it read 'Next past the last card comes round to the first, and Previous goes back to the last' (gate 463 holds both ends) */
     const back=await readTac(b);await b.tapCt('strat-prev',220);const last=await readTac(b);
-    L.say(back.head===STR[0].title&&last.head===STR[STR.length-1].title,g+'TC-R246d Strategy: Next past the last card comes round to the first, and Previous goes back to the last',{afterNext:back.head,afterPrev:last.head});
+    L.say(back.head===STR[STR.length-1].title&&last.head===STR[STR.length-2].title,g+'TC-R246d Strategy: a tap on Next on the last card leaves it up, and Previous goes back to the one before it',{afterNext:back.head,afterPrev:last.head});
     L.say(b.errs.length===0,g+'TC-R246d no page error while every card was played',b.errs.slice(0,3));
     await b.close();
   }
@@ -433,11 +418,12 @@ L.run(async()=>{
   if(!process.env.CT_G175_NO_SIDEWAYS){const g='sideways568x320 ';
     const b=await L.launch({geo:L.geoKey({w:568,h:320,safe:'',label:'568x320'}),name:'g175-side'});await b.open();let reached=true;try{await D.states['tactics'](b);await b.settle(900);}catch(e){reached=false;}
     const rd=()=>b.page.evaluate(()=>new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const q=document.querySelector('[data-ct="tactics-board"]');const bd=q?q.getBoundingClientRect():null;
-      const w=[...document.querySelectorAll('span,div')].find(e=>(e.textContent||'').trim()&&![...e.children].some(c=>(c.textContent||'').trim())&&getComputedStyle(e).color==='rgb(240, 162, 78)')   /* #553 pick B: the line may hold two empty float spans (the chip's room on its last line); found by its words, as before */;const wr=w?w.getBoundingClientRect():null;
-      let sc=w;while(sc&&!/(auto|scroll)/.test(getComputedStyle(sc).overflowY))sc=sc.parentElement;const sr=sc?sc.getBoundingClientRect():null;
+      /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H2]: sideways too the line is in the white bubble, over the card in the column (it scrolled inside a 40 slot) */
+      const w=[...document.querySelectorAll('[role=dialog]')].filter(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)').find(e=>/^Not /.test((e.textContent||'').replace(/\s+/g,' ').trim()))||null;
+      let sc=w?[w,...w.querySelectorAll('*')].find(e=>/(auto|scroll)/.test(getComputedStyle(e).overflowY)):null;const sr=sc?sc.getBoundingClientRect():null;const rg=document.createRange();if(sc)rg.selectNodeContents(sc);const wr=sc?[...rg.getClientRects()].filter(r=>r.width>1&&r.height>1)[0]:null;
       /* RE-KEYED [#557 B6, TS3]: by the word or, now they are icons, by the name */const btns=[...document.querySelectorAll('button')].filter(x=>/^(Hint|Show answer)$/.test((x.textContent||'').trim()||x.getAttribute('aria-label')||'')).map(x=>{const r=x.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)].join(',');});
       const root=document.getElementById('root');
-      res({board:bd?[Math.round(bd.left),Math.round(bd.top),Math.round(bd.width)].join(','):null,wrong:w?w.textContent:null,startSeen:(wr&&sr)?(wr.top>=sr.top-0.5&&wr.top<sr.bottom):null,btns:btns.join(' | '),nb:btns.length,onScreen:btns.length>0&&[...document.querySelectorAll('button')].filter(x=>/^(Hint|Show answer)$/.test((x.textContent||'').trim()||x.getAttribute('aria-label')||'')).every(x=>x.getBoundingClientRect().bottom<=innerHeight+0.5),scroll:root?root.scrollHeight-root.clientHeight:null});}))));
+      res({board:bd?[Math.round(bd.left),Math.round(bd.top),Math.round(bd.width)].join(','):null,wrong:w?(w.textContent||'').replace(/\s+/g,' ').trim():null,startSeen:(wr&&sr)?(wr.top>=sr.top-0.5&&wr.top<sr.bottom):null,btns:btns.join(' | '),nb:btns.length,onScreen:btns.length>0&&[...document.querySelectorAll('button')].filter(x=>/^(Hint|Show answer)$/.test((x.textContent||'').trim()||x.getAttribute('aria-label')||'')).every(x=>x.getBoundingClientRect().bottom<=innerHeight+0.5),scroll:root?root.scrollHeight-root.clientHeight:null});}))));
     const s0=reached?await rd():{};
     if(L.say(reached&&s0.nb===2&&!!s0.board,g+'TC-R246e PRECONDITION Tactics is on screen sideways with its board and its Hint and Show answer buttons',s0)){
       const moved=[],unseen=[];let n=0;
@@ -447,6 +433,6 @@ L.run(async()=>{
         await b.tapCt('tactics-show',150);await b.tapCt('tactics-next',200);}   /* RE-KEYED [#557 B6, TS3 - his picture F]: sideways Hint and Show answer are icon buttons (named, no words) and Next motif is the motif row's, so they are found by name and by their hooks; the words this read are gone by design (gate 402 TC-TS3d) */
       L.say(n===TAC.length,g+'TC-R246e DENOMINATOR the card\'s own wrong-try line was shown on all '+TAC.length+' cards ('+n+')',n);
       L.say(moved.length===0,g+'TC-R246e while the line shows, the board and the Hint and Show answer buttons stay exactly where they were, on screen, and the page does not scroll',moved.slice(0,3));
-      L.say(unseen.length===0,g+'TC-R246e the line starts inside its own slot (its first line is on screen; a third line scrolls inside the slot)',unseen);}
+      L.say(unseen.length===0,g+'TC-R246e the line starts at the top of its bubble (its first line is on screen; what does not fit scrolls inside the bubble)',unseen);}
     await b.close();}
 },'175-tactics-strategy-claims-hold');

@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 4575eb4..45576e1 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6626,7 +6626,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+     const lines=e=>Math.max(1,Math.round(e.getBoundingClientRect().height/pitch));
+     const clamp=(e,n)=>{e.style.maxHeight=(n*pitch)+'px';e.style.overflow='hidden';};
+     const keep=(e,n)=>{   /* the more tap's room on line n of e and on no other line: two floats ahead of its text */
+-      const f1=document.createElement('span');f1.setAttribute('data-tt-more-room','1');f1.setAttribute('aria-hidden','true');f1.style.cssText='float:right;width:0;height:'+((n-1)*pitch)+'px';
++      const f1=document.createElement('span');f1.setAttribute('data-tt-more-room','1');f1.setAttribute('aria-hidden','true');f1.style.cssText='float:right;width:'+TT_MORE_W+'px;height:'+((n-1)*pitch)+'px';
+       const f2=document.createElement('span');f2.setAttribute('data-tt-more-room','2');f2.setAttribute('aria-hidden','true');f2.style.cssText='float:right;clear:right;width:'+TT_MORE_W+'px;height:'+pitch+'px';
+       e.insertBefore(f2,e.firstChild);e.insertBefore(f1,f2);};
+     let at=null,prev=null,cut=false;   /* at: the element and the line of it that the tap ends */

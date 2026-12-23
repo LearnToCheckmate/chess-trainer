@@ -10,8 +10,11 @@
 // (two wrong moves). At 375x761 (kunal761, his insets) and 320x568, classic and medieval skins. The wrong-move line is found by its WORDS: every
 // painted leaf whose text starts with the cross, wherever it is (the row, the a42 overlay at 320x568, or the #553 overlay over the row at 761).
 // Read ~0.9 s after the move, inside the overlay's 2.2 s before it starts to fade.
-// TC-R342 each wrong-move line is ONE painted element and shows whole: its scrollWidth is not over its clientWidth, its scrollHeight not over
-//         its clientHeight, so no ellipsis and no clipped line, and its box is inside the screen.
+// RE-KEYED [batch 18 LY26, jobs/after-a-move-the-explanation-opens-in-the-white-bubble-in-tactics-puzzles-and-the-drill-2026-12-20, his 'Yes, as drawn' on
+// picture H]: the line is in the white bubble over the card now, at every height (it was the row, the #553 overlay or the a42 overlay), so it is read with
+// drive/puzzles' said(): the bubble found by its colour and its words. What is asked of it is the same - whole, one box, on screen, the board where it was.
+// TC-R342 each wrong-move line is in ONE painted box and shows whole: every character of it is painted inside the bubble with nothing left to scroll to, and
+//         the box is inside the screen.
 // TC-R343 the second wrong move reads 'Kf1 is not a check, and the mate needs one now. Tap 👁 to see the move.' in full - the instruction is there.
 // TC-R344 the board has the rect it had before any wrong move (top, left, width), and that rect is the measured one: top 173, width 375 at
 //         375x761; top 104, width 320 at 320x568 (measured on the head bundle 1b7693770035 before the fix and on the fix), so a fix that made
@@ -32,16 +35,13 @@ const SKINS=(process.env.CT_G211_SKINS||'classic,medieval').split(',');
 // (173, 104, 104@350, 104, 217) on a trial of a33b4ddf's chess.jsx (73eff6f2a05f, the tree before that job). The old row is kept beside it.
 const PIN={'375x761':{top:226,w:375},'320x568':{top:138,w:320} /* RE-PINNED batch 18 LY24's short-phone part (his Desk 227: under 700 tall the count row is under the buttons and its 50 comes out of the slot above the board, the board full width): 188 -> 138, measured on trial cb5f93e73622 */,'375x568':{top:132.5,w:375},'375x679':{top:226,w:375},'390x844':{top:226,w:390}};   // was {'375x761':{top:173,w:375},'320x568':{top:104,w:320},'375x568':{top:104,w:350},'375x679':{top:104,w:375},'390x844':{top:217,w:390}} -   // the last three measured at #554 B2 on trial 96c417628f2c (the pre-fix head), classic and medieval alike [jobs/gate-211s-other-geometry-override-...-2026-11-27]
 const SECOND=/^✗ Kf1 is not a check, and the mate needs one now\. Tap \u{1F441} to see the move\.$/u;
-const lines=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^✗/.test((e.textContent||'').trim())).map(e=>{
-  const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(!(r.width>0&&r.height>0)||cs.visibility==='hidden'||cs.display==='none')return null;
-  return {t:e.textContent.trim(),sw:e.scrollWidth,cw:e.clientWidth,sh:e.scrollHeight,ch:e.clientHeight,ell:cs.textOverflow,ws:cs.whiteSpace,op:+cs.opacity,
-    r:[Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)],vw:innerWidth,vh:innerHeight,ct:e.getAttribute('data-ct')||(e.parentElement&&e.parentElement.getAttribute('data-ct'))};}).filter(Boolean));
+const lines=async(b)=>{const x=await Z.said(b);return x&&/^✗/.test(x.t)?[x]:[];};
 // pinVerdict(pin, board) - the pin line's three branches as one pure function, so each can be driven without a browser [#554 B2, the
 // orchestrator's verdict on jobs/gate-211s-other-geometry-override-can-never-pass-because-its-pins-carry-two-geometries-2026-11-27: 'a selftest
 // arm for each branch of gate 211, the NOT CHECKED branch included']: 'pass' (a pin, the board on it), 'fail' (a pin, the board off it, or no
 // board read), 'notchecked' (no pin for this geometry - a note, never a PASS and never a FAIL).
 const pinVerdict=(P,bd)=>!P?'notchecked':(!!bd&&Math.abs(bd.y-P.top)<0.6&&Math.abs(bd.w-P.w)<0.6)?'pass':'fail';
-const whole=(x)=>!!x&&x.sw<=x.cw+1&&x.sh<=x.ch+1&&x.op>0.5&&x.r[0]>=-0.5&&x.r[1]>=-0.5&&x.r[2]<=x.vw+0.5&&x.r[3]<=x.vh+0.5;
+const whole=(x)=>!!x&&x.chars>0&&x.painted===x.chars&&x.sh<=x.ch+1&&x.op>0.5&&x.l>=-0.5&&x.top>=-0.5&&x.r<=x.vw+0.5&&x.bot<=x.vh+0.5;
 L.run(async()=>{
   // TC-R344 SELFTEST S1-S4: each branch of the pin line, driven through pinVerdict with fixture boards (no browser).
   L.say(pinVerdict(PIN['375x761'],{y:226,w:375.03})==='pass','TC-R344 SELFTEST S1 a pinned geometry whose board is on its pin reads pass');

@@ -14,14 +14,16 @@
 //  TC-R557sm2 Show move on the card with a sentence prints the move and that sentence, said in the present tense (the move is not played yet):
 //             exactly '👁 Play ' + the shipped brilShowTxt, which reads 'Bxh7+. You give up the bishop for a pawn. If Kxh7, ...' - it names what
 //             the move does (gives up the bishop for a pawn) and the line that follows; never 'squares highlighted', never 'You gave up'.
-//  TC-R557sm3 the board did not move or shrink when the line appeared (the board is sacred), and the line is on screen, whole or with its more chip.
+//  TC-R557sm3 the board did not move or shrink when the line appeared (the board is sacred), and the line is in the white bubble over the card, on screen, over no
+//             square of the board, every character of it painted or brought into the bubble by its own scroll. [RE-KEYED batch 18 LY26, his 'Yes, as drawn' on
+//             picture H, 19 Dec 2026: it read 'whole or with its more chip', in the float over the card.]
 //  TC-R557sm4 the move is still shown on the board: the line's move is the card's stored answer (the squares the reveal highlights).
 //  TC-R557sm5 Show move on the card with no stored sentence reads the board: 'Play Rxe4. You give up the rook on e4 for a knight.' (shipped function).
 //  TC-R557sm6 zero app errors.
 // NOT COVERED: a famous player's card (its name opener is dropped by the same function, unit-checked below in sm0); the puzzles screen and the
 // mistakes drill, whose Show move keeps 'squares highlighted' (out of this job); his look on his phone.
 // CONTROL-RECORD: d30fdc49 2026-12-22 total=18 red=6 scope=trial:6ede3f481031 how=#557 BR12 B6, THE TREE BEFORE (ce2daa92's chess.jsx: Show move prints 'Play X: squares highlighted.'): TC-R557sm2, sm4 and sm5 red at kunal761 and se; the real tree (trial bab42f313e5f) 18/0
-const L=require('../lib');const E=require('../engine-extract.js');
+const L=require('../lib');const E=require('../engine-extract.js');const Z=require('../drive/puzzles');
 const T=require('../brilliant-fixed-tests.json').tests;
 const GEOS=(process.env.CT_G413_GEOS||'kunal761,se').split(',');
 const san=(p,m)=>E.toSAN(p,m,E.applyMove(p.board,m));
@@ -33,8 +35,7 @@ const A=mk('FT01',(pos,m)=>E.brilCardWhy({gate:{gT:'b',gSq:'h7',capT:'p'},motifs
 const B=mk('FT12',null,1791000000100);
 const WANT_A='👁 Play '+E.brilShowTxt({explain:A.why},A.pos,A.S);
 const WANT_B='👁 Play '+E.brilShowTxt({},B.pos,B.S);
-const msgOf=(b)=>b.page.evaluate(()=>{for(const s of ['[data-ct="pz-msg"]','[data-ct="pz-overlay"]','[data-ct="pz-row-over"]']){const e=document.querySelector(s);if(!e)continue;const q=e.getBoundingClientRect();if(q.width<=0||q.height<=0)continue;
-    const more=document.querySelector('[data-ct="pz-msg-more"]');return {ct:s,txt:(e.textContent||'').replace(/\s+/g,' ').trim(),top:q.top,bot:q.bottom,vh:innerHeight,sh:e.scrollHeight,ch:e.clientHeight,more:!!more&&more.getBoundingClientRect().width>0};}return null;});
+const msgOf=async(b)=>{const x=await Z.said(b);return x?{txt:x.t,top:x.top,bot:x.bot,vh:x.vh,sh:x.sh,ch:x.ch,chars:x.chars,reach:x.reach,over:x.over}:null;};
 const showBtn=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('[aria-label="Show move"]')].find(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0&&getComputedStyle(x).visibility!=='hidden';});return e?{dis:e.disabled||e.getAttribute('aria-disabled')==='true'}:null;});
 L.run(async()=>{
   // sm0: the shipped function's own fixtures (pure)
@@ -52,8 +53,8 @@ L.run(async()=>{
       try{await b.page.locator('[aria-label="Show move"]').first().click({timeout:3000});await b.settle(700);}catch(e){L.note(G+'show: '+String(e).slice(0,120));}
       const m1=await msgOf(b);const bd1=await b.board();const txt=m1?m1.txt:'';
       const which=txt.indexOf('👁 Play '+A.S)===0?'A':(txt.indexOf('👁 Play '+B.S)===0?'B':'?');seen[which]={m1,bd0,bd1};
-      L.say(!!bd0&&!!bd1&&Math.abs(bd1.y-bd0.y)<0.5&&Math.abs(bd1.w-bd0.w)<0.5&&!!m1&&m1.top>=0&&m1.bot<=m1.vh+0.5&&(m1.sh<=m1.ch+1||m1.more||m1.ct!=='[data-ct="pz-msg"]'),
-        G+'TC-R557sm3 card '+(k+1)+': the board did not move ('+(bd0&&Math.round(bd0.y))+','+(bd0&&Math.round(bd0.w))+' -> '+(bd1&&Math.round(bd1.y))+','+(bd1&&Math.round(bd1.w))+') and the line is on screen ('+(m1&&m1.ct)+' '+(m1&&Math.round(m1.top))+'..'+(m1&&Math.round(m1.bot))+', scroll '+(m1&&m1.sh)+'/'+(m1&&m1.ch)+', more '+(m1&&m1.more)+')',{m1});
+      L.say(!!bd0&&!!bd1&&Math.abs(bd1.y-bd0.y)<0.5&&Math.abs(bd1.w-bd0.w)<0.5&&!!m1&&m1.top>=0&&m1.bot<=m1.vh+0.5&&!m1.over&&m1.chars>0&&m1.reach===m1.chars,
+        G+'TC-R557sm3 card '+(k+1)+': the board did not move ('+(bd0&&Math.round(bd0.y))+','+(bd0&&Math.round(bd0.w))+' -> '+(bd1&&Math.round(bd1.y))+','+(bd1&&Math.round(bd1.w))+') and the line is in the bubble on screen ('+(m1&&Math.round(m1.top))+'..'+(m1&&Math.round(m1.bot))+(m1&&m1.over?', OVER THE BOARD':'')+', words '+(m1&&m1.sh)+' in '+(m1&&m1.ch)+', '+(m1&&m1.reach)+' of '+(m1&&m1.chars)+' characters readable)',{m1});
       if(k===0){try{const nx=b.page.locator('[data-ct="drill-next"]');await nx.first().click({timeout:3000});await b.settle(1000);}catch(e){L.note(G+'next: '+String(e).slice(0,120));}}
     }
     const a=seen.A&&seen.A.m1,bb=seen.B&&seen.B.m1;

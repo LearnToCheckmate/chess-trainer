@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 4575eb4..368efb3 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13428,7 +13428,7 @@ function AppMain(){
+      paint from the full card itself, so the size of the text decides, not the size of the phone; a new size of the window measures again. */
+   const drEndRef=useRef(null);const [drEndRoom,setDrEndRoom]=useState(null);
+   useLayoutEffect(()=>{setDrEndRoom(null);},[drillEnd,vp.w,vp.h]);
+-  useLayoutEffect(()=>{try{const e=drEndRef.current,b=wide?pzBotRef.current:boardRef.current;if(!drillEnd||!e||!b||drEndRoom!==null)return;const r=e.getBoundingClientRect(),lim=b.getBoundingClientRect().top;if(r.bottom>lim-2)setDrEndRoom(Math.max(72,Math.floor(lim-2-r.top)));}catch(e){}},[drillEnd,vp.w,vp.h,drEndRoom]);
++  useLayoutEffect(()=>{try{const e=drEndRef.current,b=wide?pzBotRef.current:boardRef.current;if(!drillEnd||!e||!b||drEndRoom!==null)return;const r=e.getBoundingClientRect(),lim=b.getBoundingClientRect().top;if(false)setDrEndRoom(Math.max(72,Math.floor(lim-2-r.top)));}catch(e){}},[drillEnd,vp.w,vp.h,drEndRoom]);
+   const _pzFoldKey=vp.w+'x'+vp.h;
+   const pzShort=!wide&&(vp.h<700||pzFold===_pzFoldKey||pzFold===_pzFoldKey+'|top');   /* #555 B1: the Puzzles screen's short-phone layout: under 700 tall, or a tall phone whose column cannot hold the board (pzFold) */
+   /* batch 18 LY24's short-phone part (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his Desk 227 answer, 8:59pm ET Sun 20 Dec:

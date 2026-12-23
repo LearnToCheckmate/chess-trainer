@@ -248,8 +248,8 @@ L.run(async()=>{
           if(!m||!m.board||!m.bar||!onTab(m))break;cards.push(m);
           // #550 antagonist A round 2 (P1): WITH THE HINT ON (every motif card) the hint is not clipped silently - it fits its box or the box
           // fades at its foot - and the page's controls still end above the tab bar. Hint is a toggle, so it is closed again after the read.
-          if(tab==='Tactics'&&await press(b,/Hint$/)){await b.settle(250);const hs=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].find(d=>/^💡/.test((d.innerText||'').trim())&&!d.querySelector('div'));if(!e)return null;const cs=getComputedStyle(e);
-              return {ch:e.clientHeight,sh:e.scrollHeight,mask:(cs.webkitMaskImage||cs.maskImage||'none')!=='none'};});const hc=await readCard(b);
+          if(tab==='Tactics'&&await press(b,/Hint$/)){await b.settle(250);/* RE-KEYED [batch 18 TS5, 23 Dec 2026]: the hint opens in the white bubble over the card; read as the dialog of that colour whose words start with the bulb, its own scroller and its fade */const hs=await b.page.evaluate(()=>{const d=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&/^\u{1F4A1}/u.test((e.textContent||'').trim()));if(!d)return null;const e=[d,...d.querySelectorAll('*')].find(x=>/auto|scroll/.test(getComputedStyle(x).overflowY))||d;
+              return {ch:e.clientHeight,sh:e.scrollHeight,mask:[...d.querySelectorAll('*')].some(x=>/gradient/.test(getComputedStyle(x).backgroundImage)&&x.getBoundingClientRect().height>4)};});const hc=await readCard(b);
             const hctl=hc.ctls.length?Math.max(...hc.ctls.map(x=>x.bottom)):null;
             if(!hs||hs.sh>hs.ch+1&&!hs.mask||hctl===null||hctl>hc.barTop||hc.rsc>0.5)hintBad.push({card:k+1,hs,hctl,barTop:hc.barTop,rsc:hc.rsc});hintN++;
             await press(b,/Hint$/);await b.settle(150);}

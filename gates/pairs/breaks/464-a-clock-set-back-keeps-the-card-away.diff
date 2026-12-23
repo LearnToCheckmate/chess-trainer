@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1202,5 +1202,5 @@
+ // 'new': not answered right yet, or started again. 'wait': answered right, not due yet. 'back': due for its one more showing.
+ function againState(c,today){const a=(c&&c.again&&typeof c.again==='object')?c.again:null,d=a?+a.day||0:0,u=a?+a.due||0:0;
+-  if(!(d>0&&u-d>=AGAIN_MIN&&u-d<=AGAIN_MAX&&today>=d-1))return 'new';return today<u?'wait':'back';}
++  if(!(d>0&&u-d>=AGAIN_MIN&&u-d<=AGAIN_MAX))return 'new';return today<u?'wait':'back';}
+ const mistakesDue=(list,today)=>(list||[]).filter(c=>againState(c,today)!=='wait');
+ const againAt=(c,now)=>Math.max(now,(+(c.again&&c.again.at)||0)+1);   // later than the card's last change even when the clock went back

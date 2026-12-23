@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 52ea3bf..ff2c60a 100644
+index 130328d..76255e6 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8656,7 +8656,7 @@ function AppMain(){
+@@ -8996,7 +8996,7 @@ function AppMain(){
    const pzRail=wide&&mode==='puzzle'&&(pzView==='browse'||pzView==='online');
    const tacRail=wide&&mode==='learn'&&learnGroup==='tactics'&&openIdx===null;   /* #550 BSA-L-01: sideways Tactics & Strategy - the tab bar is the right rail, the board the full height */
    const sideRail=pzRail||tacRail;
@@ -11,16 +11,16 @@ index 52ea3bf..ff2c60a 100644
    /* #550 helper B (jobs/landscape-puzzle-prev-next-unnamed-and-under-the-tab-bar-2026-11-03, whatIsLeft; Kunal's Option A, answer a8: "on
       sideways ... that floating row at the bottom should not be there"): THE OTHER SIDEWAYS PAGES on a phone turned - Discover and its lists,
       the Review games list and the Puzzles roadmap - take the same right-hand tab rail, so the bottom row stops taking 56 of the 375. A phone
-@@ -12848,7 +12848,7 @@ function AppMain(){
-   const pzGoalRef=useRef(null),pzGoalHRef=useRef(0);   /* #555 B1: the goal line's height while unsolved, which 'Solved' keeps on a short-phone layout */
-   useLayoutEffect(()=>{try{const e=pzGoalRef.current;if(e&&!puzSolved){const h=e.getBoundingClientRect().height;if(h>0)pzGoalHRef.current=h;}}catch(e){}});
+@@ -13396,7 +13396,7 @@ function AppMain(){
+   useLayoutEffect(()=>{setDrEndRoom(null);},[drillEnd,vp.w,vp.h]);
+   useLayoutEffect(()=>{try{const e=drEndRef.current,b=wide?pzBotRef.current:boardRef.current;if(!drillEnd||!e||!b||drEndRoom!==null)return;const r=e.getBoundingClientRect(),lim=b.getBoundingClientRect().top;if(r.bottom>lim-2)setDrEndRoom(Math.max(72,Math.floor(lim-2-r.top)));}catch(e){}},[drillEnd,vp.w,vp.h,drEndRoom]);
    const _pzFoldKey=vp.w+'x'+vp.h;
 -  const pzShort=!wide&&(vp.h<700||pzFold===_pzFoldKey||pzFold===_pzFoldKey+'|top');   /* #555 B1: the Puzzles screen's short-phone layout: under 700 tall, or a tall phone whose column cannot hold the board (pzFold) */
 +  const pzShort=!wide&&vp.h<700;   /* #555 B1: the Puzzles screen's short-phone layout: under 700 tall, or a tall phone whose column cannot hold the board (pzFold) */
    /* batch 18 LY24's short-phone part (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his Desk 227 answer, 8:59pm ET Sun 20 Dec:
       'on phones under 700 tall shrink the task box above the board so Previous, the count and Next stay in the row under the buttons and the
       board stays full width', on Puzzles, the mistakes drill and Tactics): ON PUZZLES under 700 tall the count row is under the buttons as on a tall phone,
-@@ -12865,7 +12865,7 @@ function AppMain(){
+@@ -13413,7 +13413,7 @@ function AppMain(){
       LY24; only if that column still cannot hold the board (read again, the same _fitOver reading) does the row go into the top row (pzFold =
       the size + '|top'). Measured on the tree before at kunal761: x1.25 need -42.4 (no fold), x1.5 need 4.6 and x1.6 need 17.8 folded straight to
       the top row while the short layout had the room for the row. Each step is decided once per screen size and held, so the board never jumps. */

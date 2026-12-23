@@ -81,7 +81,7 @@
 // A2e then ASSERTS the result instead of quietly relying on it, so if a future build makes this row genuinely
 // unreachable the gate goes red rather than scrolling around the defect.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
-const L=require('../lib.js');
+const L=require('../lib.js');const Z=require('../drive/puzzles');
 /* #550 a41: the Home pass re-grades every stored card that carries no win-chance grade and drops those that are no longer a Blunder or
    Mistake - so this gate's fixture cards (each a real position whose 'played' move may still leave the side winning) were thinned out
    before the drill opened ("1 of 3" where 5 were seeded). The re-grade is gate 134's subject; here every seeded card is marked as already
@@ -129,6 +129,9 @@ async function state(b){return b.page.evaluate(()=>{const vis=e=>{const r=e.getB
      a brilliant card's solved box holds the 🎉 sentence as a bare text node beside the kind line's div (pz-kind-line), so no leaf carries it */
   const own=(e)=>[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.nodeValue).join('');
   const verdict=t?[...t.querySelectorAll('div,span')].filter(e=>/\u{1F389}/u.test((typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)?(e.innerText||''):own(e))).map(e=>((typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)?(e.innerText||''):own(e)).replace(/\s+/g,' ').trim()):[];
+  /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: the verdict is in the white bubble over the card, a dialog of its own colour outside pz-top; its words come first where it is open */
+  const bub=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)');
+  if(bub&&/\u{1F389}/u.test(bub.textContent||'')){const c=bub.cloneNode(true);c.querySelectorAll('[data-ct="pz-kind-line"]').forEach(x=>x.remove());verdict.unshift((c.textContent||'').replace(/\s+/g,' ').trim());}
   const pv=document.querySelector('[data-ct="drill-prev"]');
   const pvr=pv?pv.getBoundingClientRect():null;
   /* #550 item (66): the drill's Hint is an icon under 430 wide, so 'asking' reads its accessible name too - and only while it is VISIBLE, which is
@@ -319,7 +322,9 @@ L.run(async()=>{
     // #547 item (147): Next from the last card no longer LEAVES the drill - it shows the drill's end state (TC-R92), which is the
     // completion now. So B11 asserts the end card, reached from card 2 of 2 and not earlier, instead of the exit it used to read.
     const end4=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="drill-end"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
-    L.say(!!qPre&&qPre.i===PLAYABLE&&qPre.n===PLAYABLE&&!!end4&&new RegExp('of '+PLAYABLE+'\\b').test(end4),'TC-R47 B11 '+tag+' Next from the LAST playable card is a completion - the drill\'s end state, counting the '+PLAYABLE+' playable cards - and it did not come early. The pre-fix build ejected the player at "3 of 5" while its own counter claimed two cards remained',{inDrill:t4.inDrill,end:end4,counterBeforeTheEndTap:qPre});
+    /* RE-KEYED [batch 18 LY24, the lead's ruling of 23 Dec 2026]: at 320x568 the end card is drawn compact above the board ('All 2 done: you fixed 0'), so the count of playable
+       cards is read there in those words; everywhere else it is '... you fixed 0 of 2.' as before */
+    L.say(!!qPre&&qPre.i===PLAYABLE&&qPre.n===PLAYABLE&&!!end4&&new RegExp('(?:of '+PLAYABLE+'\\b|All '+PLAYABLE+' done)').test(end4),'TC-R47 B11 '+tag+' Next from the LAST playable card is a completion - the drill\'s end state, counting the '+PLAYABLE+' playable cards - and it did not come early. The pre-fix build ejected the player at "3 of 5" while its own counter claimed two cards remained',{inDrill:t4.inDrill,end:end4,counterBeforeTheEndTap:qPre});
     L.say(b.errs.length===0,'TC-R47 B12 '+tag+' no console errors over the unplayable-row walk',{errs:b.errs.slice(0,2)});
     await b.close();
   }
@@ -346,8 +351,11 @@ L.run(async()=>{
       /* #550 #432 sweep round 5: a message counted by WHAT IT IS as well as by the pz-msg hook (#547, added with this block) - a painted box laid
          over the goal card (position absolute inside pz-float) carrying any text - so C6 and C7's 'no message' do not read only the hook */
       const mW=f?[...f.querySelectorAll('*')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0&&getComputedStyle(x).position==='absolute'&&getComputedStyle(x).visibility!=='hidden'&&(x.innerText||'').trim().length>0;}).length:-1;
-      const mt=m&&(m.querySelector('[data-ct="pz-msg-text"]')||m);const verd=mt?[...mt.childNodes].filter(x=>x.nodeType===3).map(x=>x.nodeValue).join('').trim():null;   // #554 B3: the verdict sentence alone - the box also carries the kind line (n108)
-      return {float:fr?Math.round(fr.height):null,lines:f?f.innerText.split('\n').map(x=>x.trim()).filter(Boolean):[],msg:m?m.innerText.trim():null,verd,msgW:mW,
+      /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: the message is the white bubble over the card (a dialog of that colour, outside pz-float), so it is counted by that too, and the
+         verdict's sentence is the bubble's words without the kind line under them */
+      const bubs=[...document.querySelectorAll('[role=dialog]')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0&&getComputedStyle(x).backgroundColor==='rgb(245, 243, 238)'&&(x.innerText||'').trim().length>0;});
+      const verd=bubs.length?(()=>{const c=bubs[0].cloneNode(true);c.querySelectorAll('[data-ct="pz-kind-line"]').forEach(x=>x.remove());return (c.textContent||'').replace(/\s+/g,' ').trim();})():null;   // #554 B3: the verdict sentence alone - the box also carries the kind line (n108)
+      return {float:fr?Math.round(fr.height):null,lines:f?f.innerText.split('\n').map(x=>x.trim()).filter(Boolean):[],msg:m?m.innerText.trim():null,verd,msgW:mW<0?mW:mW+bubs.length,
               chips:f?[...f.querySelectorAll('span')].map(x=>(x.innerText||'').trim()).filter(Boolean):[],
               board:gr?{w:Math.round(gr.width),top:Math.round(gr.top)}:null,vw:innerWidth};});
     const c1=await rd();
@@ -444,7 +452,7 @@ L.run(async()=>{
      L.say(/your move here was a blunder/.test(g0.goal),'TC-R96 it says "your move here was a blunder" instead',g0);
      L.say(!g0.chip,'TC-R96 TRIPWIRE (cannot fail on a drill card since #460; block G is the controlled one) before the first solve there is no "solved before" chip',g0);
      let mv=true;try{await b.move(UCIS[2].slice(0,2),UCIS[2].slice(2,4),900);await b.settle(1200);}catch(e){mv=false;}
-     const solved=await b.page.evaluate(()=>/\u{1F389}|Solved|solved it|Correct/u.test((document.querySelector('[data-ct="pz-top"]')||{}).innerText||''));
+     const solved=/^\u{1F389}|Solved|solved it|Correct/u.test(((await Z.said(b))||{}).t||'');   /* RE-KEYED batch 18 LY26 (his picture H): the verdict is the white bubble's words */
      const g1=await rd();
      if(L.say(mv&&solved,'TC-R96 PRECONDITION the card was solved (a verdict is on the card)',{mv,solved})){
        L.say(!g1.chip,'TC-R96 TRIPWIRE (as above) after the FIRST solve of a drill card there is still no "solved before" chip',g1);}}
@@ -463,7 +471,7 @@ L.run(async()=>{
    const c0=await chip();
    if(L.say(ok,'TC-R96 PRECONDITION the stubbed Lichess puzzle opened (never seen: empty store)',{ok,c0})){
      let mv=true;try{await b.move('h5','f7',900);await b.settle(1500);}catch(e){mv=false;}
-     const solved=await b.page.evaluate(()=>/\u{1F389}|Solved|Correct/u.test((document.querySelector('[data-ct="pz-top"]')||{}).innerText||''));
+     const solved=/^\u{1F389}|Solved|Correct/u.test(((await Z.said(b))||{}).t||'');   /* RE-KEYED batch 18 LY26: as above */
      const c1=await chip();
      if(L.say(mv&&solved,'TC-R96 PRECONDITION the Lichess puzzle was solved (a verdict is on the card)',{mv,solved})){
        L.say(!c0&&!c1,'TC-R96 the FIRST solve of a Lichess puzzle never seen renders no "solved before" chip, before or after the solve (pre-fix: in the DOM at top 205, hidden behind the verdict)',{before:c0,after:c1});}}

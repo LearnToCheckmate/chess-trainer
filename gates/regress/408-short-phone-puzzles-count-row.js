@@ -31,8 +31,10 @@
 //            shorter '1 of 13' at 320) between them, on screen.
 //  TC-LY24t2 the top row is the one header: no motif arrows and no count in the top 50px, and 'Tactics' there.
 //  TC-LY24t3 the row takes at least 31 under the buttons, the board is the screen's full width, and #root holds its content.
-//  TC-LY24t4 the motif's idea is never cut silently: it fits its box, or the box scrolls (overflow-y auto or scroll) and scrolled to its end shows
-//            the idea's last line inside it.
+//  TC-LY24t4 no line of the motif's idea is cut by its box: each line of its text that shows any ink inside the box shows all of it, the box neither
+//            scrolls nor fades, and where a line is not shown a more tap ('Show the whole task') is drawn. [RE-KEYED batch 18 B14, LY21's third gap,
+//            the app audit of 23 Dec 2026: it read 'it fits its box, or the box scrolls to it', and so passed the faded half of the second line this
+//            screen showed at 320x568 on 11 of the 13 motifs. The 13 motifs are gate 433 TC-LY21g3a..c; this is motif 1.]
 // The four records cited at 21d39b45 (where this file was named 405, so control-audit read them BAD-RECORD) were re-run at 6eafaeee, after the
 // run-head merge (ce2daa92), by the grading machine (both pairs jobs ALL CHECKED, base 6eafaeeed661), and replace them:
 // CONTROL-RECORD: 6eafaeee 2026-12-22 total=31 red=6 scope=trial:388ad78fb865 how=batch 18 B2 pairs break count-back-in-the-top-row (557-408-count-back-in-the-top-row.diff, CT_G408_TGEOS=-): TC-LY24s1, s2, s3 red at w375h667 and se; the real tree (eb67bb548a57) 14/14 and 17/17
@@ -151,11 +153,14 @@ L.run(async()=>{
       const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];
       const cnt=[...document.querySelectorAll('div,span,button')].filter(e=>vis(e)&&[...e.childNodes].some(x=>x.nodeType===3)&&/^(Motif )?\d+( of |\/)\d+/.test((e.textContent||'').trim())).map(e=>({...R(e),txt:e.textContent.trim().slice(0,40)})).sort((p,q)=>p.w*p.h-q.w*q.h);
       const title=[...document.querySelectorAll('div,span')].filter(e=>vis(e)&&[...e.childNodes].some(x=>x.nodeType===3&&/^Tactics$/.test(x.textContent.trim()))).map(R).filter(q=>q.t<50&&q.b<=50);
-      /* the idea: the element whose own text is the first motif's idea; its scroller is the nearest ancestor whose content overflows it */
+      /* the idea: the element whose own text is the first motif's idea; its box: the nearest ancestor with a border and round corners */
       const idea=[...document.querySelectorAll('div')].find(e=>[...e.childNodes].some(x=>x.nodeType===3&&/^White to play\. One knight move hits two things at once\.$/.test(x.textContent.trim())));
-      let sc=null;for(let x=idea&&idea.parentElement;x&&x!==document.body;x=x.parentElement){if(x.scrollHeight>x.clientHeight+1){sc=x;break;}}
-      let fit=null;if(idea){if(!sc){const q=idea.getBoundingClientRect(),p=idea.parentElement.getBoundingClientRect();fit={scroller:false,whole:q.bottom<=p.bottom+1};}
-        else{const oy=getComputedStyle(sc).overflowY;sc.scrollTop=sc.scrollHeight;const q=idea.getBoundingClientRect(),p=sc.getBoundingClientRect();fit={scroller:true,oy,sh:sc.scrollHeight,ch:sc.clientHeight,whole:/auto|scroll/.test(oy)&&q.bottom<=p.bottom+1};sc.scrollTop=0;}}
+      let box=null;for(let x=idea&&idea.parentElement;x&&x!==document.body;x=x.parentElement){const cs=getComputedStyle(x);if(parseFloat(cs.borderTopWidth)>0&&parseFloat(cs.borderTopLeftRadius)>0){box=x;break;}}
+      let fit=null;if(idea&&box){const bcs=getComputedStyle(box),bq=box.getBoundingClientRect();const top=bq.top+box.clientTop,bot=top+box.clientHeight;const fs=parseFloat(getComputedStyle(idea).fontSize);const own=[...idea.childNodes].filter(x=>x.nodeType===3).flatMap(n=>{const r=document.createRange();r.selectNodeContents(n);return [...r.getClientRects()];});   /* the lines of its own words, not of the empty float beside them */
+        let vt=top,vb=bot;for(let x=idea;x&&x!==box;x=x.parentElement){if(/hidden|auto|scroll|clip/.test(getComputedStyle(x).overflowY)){const r=x.getBoundingClientRect();vt=Math.max(vt,r.top);vb=Math.min(vb,r.bottom);}}
+        const seen=[],lines=[];for(const q of own){if(q.width<1||q.height<1)continue;const k=Math.round(q.top);if(seen.includes(k))continue;seen.push(k);const it=q.top+(q.height-fs)/2,ib=q.bottom-(q.height-fs)/2;const v=Math.min(ib,vb)-Math.max(it,vt);lines.push(v<=0.5?'out':(it>=vt-0.5&&ib<=vb+0.5?'whole':'CUT'));}
+        const mask=bcs.webkitMaskImage||bcs.maskImage||'none';fit={lines:lines.join(','),scrolls:/auto|scroll/.test(bcs.overflowY)&&box.scrollHeight>box.clientHeight+1,fades:mask!=='none',more:by('Show the whole task').length};
+        fit.ok=lines.length>0&&!lines.includes('CUT')&&lines.includes('whole')&&!fit.scrolls&&!fit.fades&&(lines.includes('out')?fit.more===1:fit.more===0);}
       const root=document.getElementById('root');
       return {vw:innerWidth,vh:innerHeight,root:[root.scrollHeight,root.clientHeight],board:g?R(g):null,prev:by('Previous motif'),next:by('Next motif'),hint:by('Hint')[0]||null,cnt,title,fit};});
     L.say(ok&&!!m.board&&m.vh<700,'TC-LY24t '+tag+' PRECONDITION Tactics is up on a phone under 700 tall (board '+(m.board&&(m.board.t+' / '+m.board.w))+')',m.board);
@@ -166,6 +171,6 @@ L.run(async()=>{
     L.say(topNav.length===0&&topCnt.length===0&&m.title.length>=1,'TC-LY24t2 '+tag+' the top row is the one header: '+topNav.length+' motif arrows and '+topCnt.length+' counts in it, and the title "Tactics" '+(m.title.length?'there':'missing'),{topNav,topCnt,title:m.title});
     const room=pv&&h?Math.round((pv.b-h.b)*10)/10:null;
     L.say(room!=null&&room>=31&&!!m.board&&Math.abs(m.board.w-m.vw)<=0.6&&m.root[0]<=m.root[1],'TC-LY24t3 '+tag+' the row takes '+room+' under the buttons (at least 31), the board is '+(m.board&&m.board.w)+' of '+m.vw+' wide, #root '+m.root[0]+' of '+m.root[1],{room,board:m.board,root:m.root});
-    L.say(!!m.fit&&m.fit.whole,'TC-LY24t4 '+tag+' the idea is whole or its box scrolls to it: '+JSON.stringify(m.fit),m.fit);
+    L.say(!!m.fit&&m.fit.ok,'TC-LY24t4 '+tag+' no line of the idea is cut by its box (its lines: '+(m.fit&&m.fit.lines)+'), the box '+(m.fit&&m.fit.scrolls?'SCROLLS':'does not scroll')+' and '+(m.fit&&m.fit.fades?'FADES':'does not fade')+', '+(m.fit&&m.fit.more)+' more tap',m.fit);
     L.say(b.errs.length===0,'TC-LY24s6 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
 },'408-short-phone-puzzles-count-row');

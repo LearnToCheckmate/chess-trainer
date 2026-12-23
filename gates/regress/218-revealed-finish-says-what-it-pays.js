@@ -25,9 +25,9 @@ const Z=require('../drive/puzzles');
 const PZKEY='chesstrainer.progress.v1';
 const prog=(b)=>b.page.evaluate((k)=>{let p=null;try{p=JSON.parse(localStorage.getItem(k)||'null');}catch(e){}
   return {solved:p&&p.solved?Object.keys(p.solved).length:0,streak:p?(p.streak||0):0,xp:p?(p.xp||0):0};},PZKEY);
-// the closing line, whole: the innermost div whose text starts with the party or the eye glyph
-const closing=(b)=>b.page.evaluate(()=>{const d=[...document.querySelectorAll('div')].map(x=>(x.innerText||'').trim()).filter(t=>/^(\u{1F389}|\u{1F441})/u.test(t)&&t.length>12);
-  return d.length?d.reduce((a,c)=>c.length<a.length?c:a):null;});
+// the closing line, whole. RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: it is the white bubble's words (drive/puzzles said()), its bold first sentence and the
+// text after it; it was the innermost div whose text starts with the party or the eye glyph
+const closing=async(b)=>{const w=await Z.said(b);return w&&/^(\u{1F389}|\u{1F441})/u.test(w.t)&&w.t.length>12?w.t:null;};
 const only=process.env.CT_G218_GEOS?process.env.CT_G218_GEOS.split(','):null;
 L.run(async()=>{
   for(const geo of ['kunal761','se']){if(only&&only.indexOf(geo)<0)continue;

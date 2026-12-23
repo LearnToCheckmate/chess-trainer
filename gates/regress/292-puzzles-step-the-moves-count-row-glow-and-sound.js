@@ -26,8 +26,8 @@
 //  e  STEPPING: after Re8+ and the reply, Previous move shows the position before the reply, then the start (the board equals the start's),
 //     where Previous move is off; Next move twice returns to the live position (the board equals it) and is then off; the puzzle is not
 //     reset by stepping (the message still says the first move was good);
-//  f  SOLVED: the banner (the 'Solved' message) sits above the board (on the short phone it is the overlay over the board's foot, as before
-//     this job - #554 gap (2) - and must leave rank 8, where the winning square is, clear); the winning move's square (f8, Rxf8#) glows - a painted element on
+//  f  SOLVED: the 'Solved' message sits above the board, in the white bubble, on both phones (RE-KEYED batch 18 LY26, his picture H: it was the
+//     overlay over the board's foot on the short phone, #554 gap (2)); the winning move's square (f8, Rxf8#) glows - a painted element on
 //     that square with a green box shadow - and the solved row is the same five in the same boxes with Previous move, Reset and Next move
 //     live, Hint and Show off; Next puzzle under it is live and the row's size;
 //  g  SOUND: the solve makes ONE short sound (the oscillators started within 2.5s of the solving move all start inside 0.6s, and at least
@@ -47,7 +47,7 @@ const ROW=['Previous move','Hint','Show move','Reset','Flip','Next move'];   /* 
 // every oscillator the page creates, with the page clock when it was created (the app's sound is WebAudio oscillators: playSfx)
 const SPY=()=>{try{window.__g292osc=[];const B=window.BaseAudioContext||window.AudioContext;if(!B||!B.prototype.createOscillator)return;const o=B.prototype.createOscillator;
   B.prototype.createOscillator=function(){window.__g292osc.push(performance.now());return o.apply(this,arguments);};}catch(e){}};
-const read=(b)=>b.page.evaluate((ROW)=>{
+const read0=(b)=>b.page.evaluate((ROW)=>{
   const nm=e=>(e.getAttribute('aria-label')||'').trim();
   const vis=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&getComputedStyle(e).visibility!=='hidden';};
   const btns=[...document.querySelectorAll('button')].filter(vis);
@@ -72,6 +72,9 @@ const read=(b)=>b.page.evaluate((ROW)=>{
     count:c?{t:(c.innerText||'').trim(),...box(c)}:null,ncount:cnt.length,
     prev:prev?{dis:prev.disabled,...box(prev),shape:shape(prev)}:null,next:next?{dis:next.disabled,...box(next),shape:shape(next)}:null,
     board:g?box(g):null,sig,msg:m?{t:(m.innerText||'').trim(),...box(m)}:null,glows};},ROW);
+/* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: what the app says after a move is in the white bubble over the card (drive/puzzles said()), not a
+   line of the card, so the message is the bubble's words and the bubble's box when it is open */
+const read=async(b)=>{const r=await read0(b);const w=await Z.said(b);if(w)r.msg={t:w.t,x:w.l,y:w.top,w:w.w,h:w.h,b:w.bot,r:w.r,over:w.over,fs:w.fs,bubble:true};return r;};
 const sameBox=(a,b)=>!!a&&!!b&&Math.abs(a.w-b.w)<=1&&Math.abs(a.h-b.h)<=1;
 const SOLID=s=>!!s&&s.poly&&/255,\s*255,\s*255/.test(s.fill)&&!s.bar;
 const HOLLOW=s=>!!s&&s.poly&&(s.fill==='none'||/rgba\(0,\s*0,\s*0,\s*0\)/.test(s.fill))&&s.bar;
@@ -121,9 +124,9 @@ L.run(async()=>{
       await b.move('e8','f8',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(2500);
       const osc=await b.page.evaluate((t)=>(window.__g292osc||[]).filter(x=>x>=t.at),t0);sv={s:await read(b),osc,spread:osc.length?Math.round(Math.max(...osc)-Math.min(...osc)):null,before:t0.n};}catch(e){L.note(T+'solve: '+String(e).slice(0,160));}
     const s1=sv&&sv.s;
-    /* on a short phone the verdict is the overlay over the board's foot (pz-overlay, #554 gap (2), unchanged by this job): there it must
-       leave the winning square's rank clear, so the glow is seen */
-    L.say(!!s1&&!!s1.msg&&/Solved/.test(s1.msg.t)&&!!s1.board&&(SHORT?(s1.msg.y>=s1.board.y+s1.board.w/8-0.5&&s1.msg.b<=s1.board.y+s1.board.h+0.5):(s1.msg.b<=s1.board.y+0.5)),T+'TC-R533f the Solved banner '+(SHORT?'is the overlay over the board\'s foot, clear of rank 8 where the winning square is':'sits above the board'),s1&&{msg:s1.msg,board:s1.board});
+    /* RE-KEYED [batch 18 LY26, picture H: 'never the board']: the Solved words are the white bubble above the board on EVERY phone, short ones too, over no square of it. Was, on a
+       short phone, the overlay over the board's foot, clear of rank 8 only (pz-overlay, #554 gap (2)) */
+    L.say(!!s1&&!!s1.msg&&/Solved/.test(s1.msg.t)&&!!s1.board&&s1.msg.bubble===true&&s1.msg.b<=s1.board.y+0.5&&!s1.msg.over,T+'TC-R533f the Solved words are in the white bubble, above the board and over none of it',s1&&{msg:s1.msg,board:s1.board});
     const sq=s1&&s1.board?s1.board.w/8:0;const f8=s1&&s1.board?{x:s1.board.x+5*sq+sq/2,y:s1.board.y+sq/2}:null;
     const onF8=!!f8&&s1.glows.some(g=>Math.abs(g.x+g.w/2-f8.x)<sq/2&&Math.abs(g.y+g.h/2-f8.y)<sq/2);
     L.say(onF8,T+'TC-R533f the winning move\'s square (f8, Rxf8#) glows green: '+(s1?s1.glows.length:0)+' glow(s)',{f8,glows:s1&&s1.glows});

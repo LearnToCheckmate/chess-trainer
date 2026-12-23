@@ -1,0 +1,54 @@
+{
+ "job": "one-header-pattern-on-every-screen-take-2-2026-12-20--drill-board-at-larger-text",
+ "about": "Batch 18 LY24's short-phone part, a red on the run head (gate 177, TC-R248e notch drill, found by seat B13 and given to B14 by the lead on 23 Dec 2026): since the count row went under the buttons (0082a0fb) the mistakes drill's board was 281 of 300 on his phone at 125 percent text (375x761, a 300 x 609 page) - the slot above the board had taken the room the board was short of - and the small phones at 125 percent were short of the full board because their rows were too tall. The board is always full size (his rule), so the rows give way: the room is read as Puzzles reads it (PZ9, his Desk 237 B) and the board is handed its width where the column holds it; where it does not, the task folds to one line with its more tap, and where that is not enough (320x568 at 125 percent) Previous, the count and Next go into the top row, Puzzles' second step. Graded on the drill at all 32 cells of gates 177 and 178, with no pin left for its board. NOT COVERED: text over 125 percent; the brilliant moves drill (the same second step, looked at in pictures); his look.",
+ "gate": "gates/regress/177-clean-at-every-width-and-text-size.js",
+ "cmd": [
+  "sh",
+  "-c",
+  "node gates/regress/177-clean-at-every-width-and-text-size.js; node gates/regress/178-clean-at-every-width-and-text-size-small-phones.js"
+ ],
+ "env": {
+  "CT_G177_STATES": "^drill$"
+ },
+ "checks": [
+  "TC-R248e "
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "the notch phones (375x761 his gate geometry, 390, 414, 430)",
+   "match": "^TC-R248e notch "
+  },
+  {
+   "name": "the small phones (320x568, 360x640, 375x667, 375x730)",
+   "match": "^TC-R248e flat "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-board-is-not-given-its-width-back",
+   "patch": "breaks/177-the-drills-board-is-not-given-its-width-back.diff",
+   "why": "the tree before on his phone at 125 percent: the room is there, above the board, and the board stays 281 of 300",
+   "mustFailIn": [
+    "the notch phones (375x761 his gate geometry, 390, 414, 430)"
+   ]
+  },
+  {
+   "name": "the-task-does-not-fold-for-the-board",
+   "patch": "breaks/178-the-drills-task-does-not-fold-for-the-board.diff",
+   "why": "the task keeps its three lines where the column cannot hold the full board, so the board is short of the screen's width on the small phones at 125 percent",
+   "mustFailIn": [
+    "the small phones (320x568, 360x640, 375x667, 375x730)"
+   ]
+  },
+  {
+   "name": "the-count-row-stays-under-a-short-board",
+   "patch": "breaks/178-the-drills-count-row-stays-under-a-short-board.diff",
+   "why": "the second step is gone: at 320x568 and 125 percent the folded task is not enough and the board stays short of 256",
+   "mustFailIn": [
+    "the small phones (320x568, 360x640, 375x667, 375x730)"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
