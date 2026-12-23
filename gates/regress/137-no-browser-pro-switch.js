@@ -167,12 +167,12 @@ L.run(async()=>{
       const g1=D.get('games/G1')||{};const t2=D.get('tournaments/T2')||{};
       L.say(g1.w&&g1.w.uid==='u-me'&&g1.w.name==='Deleted player'&&!g1.w.photo&&Array.isArray(g1.chat)&&g1.chat.length===1&&g1.chat[0].uid==='u-op','TC-R213e the started game keeps its record with this seat scrubbed (name, photo) and only this player\'s chat removed',{w:g1.w,chat:g1.chat});
       L.say(Array.isArray(t2.players)&&t2.players.length===1&&t2.players[0].uid==='u-op','TC-R213e another host\'s tournament loses only this player\'s entry',t2.players);
-      const r2=await runDelete(body,FOOT,true);const muts=r2.log.filter(x=>/^(delete|update|set|deleteUser)$/.test(x[0]));
-      L.say(r2.err==='auth/popup-closed-by-user'&&muts.length===0,'TC-R213e with the Google confirmation closed nothing is deleted ('+muts.length+' writes, error '+r2.err+')',{err:r2.err,muts});
       /* batch 18 ON4 (jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20): the usernames collection is refused to everyone until
          Kunal publishes firestore.rules, and no account has a username before then - so that refusal must not stop an account being deleted */
       const r3=await runDelete(body,FOOT,false,['usernames']);const ops3=r3.log.map(x=>x.join(' '));
-      L.say(ops3.indexOf('list usernames')>=0&&!r3.err&&ops3[ops3.length-1]==='deleteUser'&&!r3.D.has('users/u-me')&&!r3.D.has('friends/F1'),'TC-R213e with the usernames collection refused (the rules published before ON4) the deletion was asked for the username and still finishes: the account document and the Auth user are deleted (error '+r3.err+', last step '+ops3[ops3.length-1]+')',{err:r3.err,asked:ops3.indexOf('list usernames')>=0});}}
+      L.say(ops3.indexOf('list usernames')>=0&&!r3.err&&ops3[ops3.length-1]==='deleteUser'&&!r3.D.has('users/u-me')&&!r3.D.has('friends/F1'),'TC-R213e with the usernames collection refused (the rules published before ON4) the deletion was asked for the username and still finishes: the account document and the Auth user are deleted (error '+r3.err+', last step '+ops3[ops3.length-1]+')',{err:r3.err,asked:ops3.indexOf('list usernames')>=0});
+      const r2=await runDelete(body,FOOT,true);const muts=r2.log.filter(x=>/^(delete|update|set|deleteUser)$/.test(x[0]));
+      L.say(r2.err==='auth/popup-closed-by-user'&&muts.length===0,'TC-R213e with the Google confirmation closed nothing is deleted ('+muts.length+' writes, error '+r2.err+')',{err:r2.err,muts});}}
   // (f) sign out, box ticked by default
   {const b=await launch('signout-wipe',SEED,{uid:'u-me'});const ok=await openSheet(b);const r=await READ(b);
     const t1=r.out&&await tap(b,'[data-ct="acct-signout"]');await b.settle(400);
