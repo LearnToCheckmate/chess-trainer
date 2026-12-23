@@ -5,12 +5,35 @@ This is the design stage. It changes nothing in the app, the build tools or the 
 numbers below was made in a scratch folder. Stage 2 starts only on the lead's word.
 
 Two seats made it. The first took the make-up, the coverage and the timing blocks T0 to T2, and stopped at a usage limit; the second
-(this text) read them, re-ran every calculation that needs no browser, and took the runs named S and V. Section 1 says which run is
+(this text) read them, re-ran every calculation that needs no browser, and took the runs named S, V and N. Section 1 says which run is
 which. In every table gzip comes first, because gzip is what a phone receives, and the plain figures second.
 
 ## 0. The answer
 
-[[PENDING: written last]]
+**Recommendation: do not go on to stage 2.** The gain does not justify touching the build, landing and gate tools, and two one-file changes
+that need none of them help Home more.
+
+| on the job's own slowed profile | app.js, gzip | HOME ON SCREEN, GZIP (what a phone receives) | app.js, plain | Home, plain |
+|---|---:|---|---:|---|
+| today | 504,655 | **3.66 s** (3.37 to 4.04, 8 runs) | 1,698,925 | 9.47 s |
+| the safest cut: the art | 456,351 | **3.38 s** (3.17 to 3.74, 8 runs), 0.26 s sooner | 1,500,371 | not run |
+| the largest cut along data | 400,353 | **3.15 s** (2.90 to 3.31, 8 runs), 0.49 s sooner | 1,354,589 | 7.70 s |
+
+1. THE JOB'S 12 SECONDS WERE THE HARNESS. It sends files uncompressed, its stopwatch adds its own opening, and lessons.js was still in
+   front. On the transfer a phone gets, the same start is 3.66 s (section 4).
+2. THE GAIN COMES ONLY WHEN app.js IS DOWNLOADED: a first visit, or the first open after a build. When there is nothing new, Home is up in
+   1.19 s, and taking the data out of app.js did not shorten that: 1.28 and 1.43 s (section 10).
+3. THE SPLIT THE TITLE ASKS FOR IS WORTH 0.27 s FOR THE SCREENS' OWN CODE, 0.66 s with every helper only they use, and there is no seam to
+   cut along: the eleven blocks read 25 to 104 of AppMain's names each. It needs AppMain's state moved out first, and it needs ES-module
+   chunks, which change ten files, seven of them the tools that decide whether a build may ship (sections 7 and 9). It does not fit this
+   batch.
+4. WHAT HELPS MORE, each one file, no new file, no tool change (section 10):
+   - index.html: load the four Firebase files after Home instead of in front of it. A first visit goes from 4.47 s to 3.61 s, 0.86 s sooner.
+   - sw.js: make the 3 s wait count the whole file. With a copy of the app already on the phone, a new build on a slow line was waited for
+     in full, Home at 11.4 s; with the fix it was 4.0 and 4.7 s. This one is a fault in what ships today.
+
+If a cut is wanted all the same, build the art only, as a static file like lessons.js (section 6). The 150 minutes the job holds for stage 2
+fit that and nothing larger.
 
 ## 1. What was measured, and on what
 
@@ -40,7 +63,8 @@ which. In every table gzip comes first, because gzip is what a phone receives, a
 | L | lessons.js made to fail, then let through again (section 8) | 09:36 to 09:37 | not printed |
 | K | gate 370's own node-side stopwatch beside the page's clock, twice (section 4) | 09:41 | 1.7 |
 | S | my spot-check, because the baseline's spread in T (0.66 s) was wider than the art cut's whole gain: baseline, art cut and all-data cut, five alternating blocks, gzip | 13:45 to 13:46 | 3.3 to 4.3 |
-| V | first visits against return visits, the real service worker in control, on a server whose own link is shaped (section 10) | [[PENDING]] | [[PENDING]] |
+| V | first visits against return visits, the real service worker in control, on a server whose own line is shaped (section 10) | 13:48, and 14:06 to 14:08 | 3.2 to 3.6, and 1.9 to 3.5 |
+| N | the shipped sw.js in Node against a slow line, no browser (section 10) | 14:08 to 14:09 | 3.3 to 3.7 |
 
 T0's two floor bundles (`112435ae4ccc`, `d0efdb0ed4bd`) were cut too deep and never painted Home. They are left out by md5, and the floor is
 read from T1 and T2 only: two runs each, said where they are used.
@@ -90,7 +114,7 @@ tree) has been its own file since #311 and loads after Home's first paint since 
 | the one `return` statement: the JSX of every screen | 1 | 553,315 |
 | handlers (arrow functions and useCallback): importGame 20,591, doMove 7,192 ... | 280 | 163,727 |
 | other statements (derived values, conditional elements) | 332 | 85,866 |
-| state, refs and memos (412 useState, 256 useRef, 25 useMemo) | 694 | 32,380 |
+| state, refs and memos (413 useState, 256 useRef, 25 useMemo) | 694 | 32,380 |
 | effects (58 useEffect, 14 useLayoutEffect) | 72 | 18,731 |
 
 Half the file is one function, and two thirds of that function is one expression. Section 9 gives that expression screen by screen.
@@ -119,11 +143,13 @@ WHICH DATA HOME READS, from a build whose tables record every read (one run with
 
 - while app.js evaluates, before any screen: PZGEN_RAW (1,755 reads), PUZZLES (31) and BRIL_CLASSICS (103). The puzzle list, its tiers and
   the classic cards are BUILT from them as the file runs, so moving them out means building those tables later, in place;
-- between that and Home's commit: the skins and themes, the CHOSEN piece set (3 reads: a board is mounted under Home), and nine reads of the
-  Classic skin's Discover art (Discover is mounted under Home too). No puzzle, no classic card, no Medieval art;
+- between that and Home's commit: the skins and themes, the CHOSEN piece set's entry (3 reads: AppMain looks it up on every render), and nine
+  reads of one Classic-skin Discover drawing (Discover is drawn under Home). No puzzle, no classic card, no Medieval art. Home's own
+  "890 tactical puzzles" is typed text, not a count;
 - the opening book is a string, which that build cannot watch; its only reader, bookHas(), did not run before Home in run C.
 
-So Home draws from about a third of the file, and of the 402 KB of data it needs only the default pieces, the themes and the skins.
+So Home runs about a third of the file, and of the 402 KB of data it reads only the themes, the skins, the chosen piece set's entry and one
+Discover drawing.
 
 ## 4. Home on screen, before and after each cut
 
@@ -152,10 +178,10 @@ over 209,715. The 0.80 s after the download did not move measurably with either 
 The job's `homeOnScreen_s` (12.2, 12.1, 12.9) is on the same profile, and three things in it are not on a phone:
 
 1. THE HARNESS SENDS FILES UNCOMPRESSED (python's http.server); GitHub Pages sends them gzipped. Same bundle, same profile, same machine:
-   9.47 s plain against 3.66 s gzipped. That is 5.8 of the 12 seconds.
+   9.47 s plain against 3.66 s gzipped. That is 5.8 s.
 2. GATE 370'S STOPWATCH STARTS BEFORE THE BROWSER DOES ITS OPENING: 11.02 s and 10.78 s on that stopwatch were 9.53 s and 9.43 s on the
    page's own clock (run K). That is 1.4 to 1.5 s.
-3. lessons.js was still in front of app.js. Batch 17 moved it.
+3. lessons.js was still in front of app.js: 234,858 bytes uncompressed, 1.1 s of the same line. Batch 17 moved it.
 
 HOW I KNOW PAGES SENDS GZIP, and what I could not check: gate 370's own header says so ("the harness server sends the files uncompressed,
 so the bytes saved here are 3.5x what Pages saves"), and the 12 November speed check that opened this work timed "files gzipped as GitHub
@@ -169,7 +195,7 @@ Cheapest risk first. "Link time" is gzip off over 209,715 bytes a second.
 | cut | gzip off | link time | plain off | who needs it, and what would load it | what it costs |
 |---|---:|---:|---:|---|---|
 | 1. the three optional piece sets | 42,256 | 0.20 s | 125,443 | a player who chose Merida, Chessnut or Spatial, and the Look sheet's previews. Asked for after Home's first paint | that player's board starts in the Classic pieces and changes in front of him on a cold open |
-| 2. the Discover art, Medieval and Classic | 5,163 | 0.02 s | 73,883 | Discover. After Home's first paint | the tiles show their plain icon until it lands. Almost nothing is saved: the drawings repeat, and gzip already has them |
+| 2. the Discover art, Medieval and Classic | 5,163 | 0.02 s | 73,883 | Discover. After Home's first paint | the tiles show their plain icon until it lands. Almost nothing is saved: the drawings are repetitive, and gzip already takes them to 5 KB |
 | 3. the generated puzzles | 32,486 | 0.15 s | 104,128 | Puzzles, its path, count and tiers. After Home; Puzzles must wait for it | the list, the generated half and the tiers are built while app.js runs and would be refilled in place; anything that reads a count or an index before then is wrong |
 | 4. the opening book | 19,047 | 0.09 s | 27,058 | a review's "Book" grade. After Home; a review must wait for it | a review that starts without it grades book moves as ordinary ones, and the grade is stored |
 | 5. the classic games' cards | 6,604 | 0.03 s | 15,137 | the brilliancies library and its tile | the tile and its count wait |
@@ -187,8 +213,8 @@ The art (cuts 1 and 2) as a static file, mechanism M1, asked for after Home's fi
 complete fallback in app.js, so no screen ever waits for it, and it touches the fewest tools: the file's name in sw.js (the precache list
 and the network-first rule) and in fastgate.sh's SHIPPED list. Rules it would be built to:
 
-- a board asks for the chosen set and draws the Classic one until it is there (today's line, `PIECE_SETS[pieceSet]||PIECE_IMG`, would take
-  an empty set as present, so the check has to be for pieces, not for the name);
+- a board asks for the chosen set and draws the Classic one until it is there. Today's line, `PIECE_SETS[pieceSet]||PIECE_IMG`, would take an
+  empty set as present and draw a board with no pieces, so the check has to be for the pieces, not for the name;
 - the loader asks again whenever a screen next needs the file, instead of giving up for the session (section 8);
 - the file carries no build stamp, so most builds leave it alone and any version of it fits any version of the app.
 
@@ -227,16 +253,189 @@ always had, the 209 archived logs that carry one and the 97 held rows stay reada
 
 ## 8. The failure I would most expect on his phone
 
-[[PENDING: revised from run V]]
+His phone is a returning visitor: the installed Home Screen app, with the service worker (sw.js, cache `chess-trainer-v5`) in control and a
+new build each time a batch lands.
+
+### 8.1 The second file does not arrive, and the screen that waits for it waits for ever
+
+I expect this one first because the app can already do it. The loader a split would copy is libLoad() (chess.jsx, batch 17), and run L made
+its file fail and then come back:
+
+| moment | what Discover shows | requests for lessons.js so far |
+|---|---|---:|
+| 3 s after the tap | "Loading the lessons…", over the whole screen | 4 |
+| 12 s after | the same | 5 |
+| 22 s after | the same, with no way to try again | 5 |
+| the network back for 6 s | the same | 5 |
+| Home, then Discover again, 5 s later | the same | 5 |
+
+The app asks four times in nine seconds (0.3, 1.8, 4.8 and 9.3 s; the fifth request, at 0.35 s, is by its time the service worker's own
+install) and then never again: the promise neither resolves nor fails, so only closing the app helps. With the service worker in control
+and a copy in its cache a failed request is answered from that cache, so today it takes a first open, or a phone that has cleared its
+storage, with a bad line in the first ten seconds. A split puts every screen it moves in the same position, and the first open
+after the split lands is one where the new file cannot be cached yet.
+
+### 8.2 Yesterday's app.js beside today's second file
+
+sw.js asks the network first for app.js, lessons.js, index.html and page opens, decides for each request on its own, and serves a cached copy
+when the first byte has not come in 3 s. Every other file is served from the cache if it is there.
+
+- THE FIRST OPEN AFTER A SPLIT LANDS is safe with any mechanism: either yesterday's app.js runs, whole, or today's runs and asks for a file
+  the old worker has no rule for, so it is fetched and stored.
+- A LATER BUILD THAT LEAVES THE SECOND FILE ALONE is safe whatever mix is served. That is why the file must not carry the build stamp.
+- A BUILD THAT CHANGES THE SECOND FILE can give one open of old app.js with the new file, or the reverse, when one request's first byte
+  misses the 3 s and the other's does not. With art every mix is harmless. With M3 it is not: yesterday's app.js asks for chunk names that
+  the new deploy may have removed, and unless the worker had already stored them that screen cannot open until the next start.
+- THE SERVICE WORKER FIX IN SECTION 10 MAKES THAT MIX COMMON ON A SLOW LINE, because the big file would miss the wait and the small one would
+  not. So that fix comes first, and any split built after it must treat an old app.js beside a new file as normal.
+
+### 8.3 What he would see with the art cut of section 6 (designed, not built)
+
+| case | what he sees |
+|---|---|
+| the art file is late | Home as today. A board opened before it lands draws the Classic pieces, all of them, and changes to his set when it lands. Only a player who chose Merida, Chessnut or Spatial can see any difference |
+| it never arrives | the Classic pieces for that open; the Look sheet's three optional sets have no preview; the next board asks again |
+| old app.js beside a new art file, or the reverse | nothing: any version of the art fits any version of the app |
 
 ## 9. What a split by screen would need (the split the title asks for)
 
-[[PENDING]]
+There is no module to cut along, and the size of the problem can be counted. AppMain (chess.jsx from line 6753 to the end) declares 1,608
+names in its own scope: 408 state values, 411 setters, 256 refs, 280 handlers, 25 memos and 228 other values. Its return reads 946 of them.
+The drawing code of the screens in the job's title, block by block in the minified bundle:
+
+| block of AppMain's return | gzip off | plain off | names of AppMain it reads |
+|---|---:|---:|---:|
+| Review: the list of games and the progress panel | 9,624 | 39,047 | 95 |
+| Discover and lessons | 7,725 | 31,112 | 64 |
+| Review: the panel under the board | 6,527 | 27,373 | 104 |
+| Play: online | 5,744 | 25,639 | 71 |
+| Review: the summary | 5,534 | 21,397 | 25 |
+| Play: the setup sheet | 4,457 | 18,621 | 64 |
+| the drill and online puzzles | 4,210 | 21,366 | 75 |
+| the coach | 3,991 | 16,935 | 37 |
+| the player bars (Play and Review) | 3,218 | 11,421 | 53 |
+| Puzzles: the path | 2,351 | 9,300 | 35 |
+| Puzzles: the board | 2,187 | 12,423 | 42 |
+| **all eleven cut out together** | **56,063** | **234,634** | |
+
+(For scale: Home's own block is 3,949 gzipped, the board 4,758.) So:
+
+- THE GAIN IS SMALL FOR WHAT IT COSTS. Moving every one of these out is 0.27 s of download. Moving the 309 functions that never run before
+  Home as well is 0.66 s together (138,786 gzipped, 491,131 plain). The floor in section 4 saves 1.50 s because it also empties
+  AppMain's handlers and React's unused functions, which a split by screen does not reach.
+- IT NEEDS, in this order: somewhere outside AppMain for its state to live, so a component loaded later can read and set it (25 to 104 names
+  each, handlers among them, which read further names in turn); mechanism M3 and its whole column in section 7; a "loading" and a "could not load" state on
+  the first open of five screens that open from memory today; and every gate on those screens run again on the new build.
+- NONE OF IT FITS THIS BATCH, and it is not one job. The only screen code that already stands alone is TacticsTrainer and
+  NotationTrainer: 0.05 s.
+
+If AppMain is ever broken up for its own sake, the order this table suggests is the Review summary first (25 names, the most
+self-contained), then the coach and the puzzle path. The download would be a side effect, not the reason.
 
 ## 10. What would help Home more
 
-[[PENDING: run V]]
+Run V used the real index.html and sw.js, the service worker installed and in control, his data, CPU 4x, and a line shaped on the server, so
+it slows the worker's own requests too (Chromium's network slowing does not reach them). The four Firebase files, which
+the harness blocks in a gate, came from a local copy on the same line. "A new build" is the same bundle with other bytes, so it has to come
+down again. Home in ms, every clean run:
+
+| open | what is different | Home on screen, gzip | median |
+|---|---|---|---:|
+| first visit | today | 4559, 4469, 4405 | 4.47 s |
+| first visit | the Firebase files after Home | 3502, 3609, 3855 | **3.61 s** |
+| first visit | the art out of app.js | 4284 (one run) | 4.28 s |
+| first visit | all eight data tables out | 3864 (one run) | 3.86 s |
+| return, nothing new | today | 1085, 1189, 1252 | 1.19 s |
+| return, nothing new | all eight data tables out | 1279, 1430 | 1.35 s |
+| return, nothing new | the Firebase files after Home | 1128, 1178 | 1.15 s |
+| return, a new build | today | 3486, 3717, 3650 | 3.65 s |
+| return, a new build | all eight data tables out | 3092 (one clean run) | 3.09 s |
+| return, a new build | the cached app at once (shows the OLD build) | 600, 661, 1262 | 0.66 s |
+| return, a new build, 0.4 Mbit/s and 400 ms | today | 11379 (one clean run) | 11.4 s |
+| return, a new build, 0.4 Mbit/s and 400 ms | the 3 s wait counts the whole file (shows the OLD build) | 3963, 4703 | 4.3 s |
+
+Three rows of V are left out for a fault in my probe that can be seen in them. All variants were served from one address, so a browser's
+late check for a newer sw.js could be answered with another variant's: two rows show the old build where that variant's worker serves the
+new one (605 and 3906), and one has a worker's re-install on the line (3568). Because that leaves today's slow line with one clean run, run N asks
+the same question without a browser: the shipped sw.js (md5 `1442fa6f3b6f`), driven in Node the way gate 161 drives it, with Node's own fetch
+on a shaped line and a cached copy in hand.
+
+| line | sw.js | the worker answers | its last byte arrives |
+|---|---|---|---|
+| 0.4 Mbit/s, 400 ms, twice | as shipped | at 0.46 and 0.44 s, with the network's file | at 10.10 and 10.09 s |
+| 0.4 Mbit/s, 400 ms, twice | the wait counts the whole file | at 3.00 and 3.00 s, with the cached copy | at 3.00 and 3.00 s |
+| 1.6 Mbit/s, 150 ms | as shipped | at 0.24 s, with the network's file | at 2.65 s |
+| 1.6 Mbit/s, 150 ms | the wait counts the whole file | at 2.62 s, with the network's file | at 2.63 s |
+
+### In the order I would do them
+
+1. **Load the Firebase files after Home (index.html).** Its module script in the head imports four files, 178,790 bytes gzipped, and on a
+   first visit they share the line with app.js: 0.85 s of link time, and 0.86 s measured. That is over three times the art cut. On a return
+   visit they come from the phone's cache and it makes no difference. What it costs: today the files have run 0.2 to 0.3 s
+   after Home, and then they would have run 2.2 to 2.6 s after it; the sign-in state is known at 6.4 and 6.6 s instead of 5.2 and 5.1. Until
+   the files have run, the page's bridge answers sign-in and online play with "cloud-not-ready", so the change has to make those calls wait
+   instead. Whether a sign-in coming back by redirect still lands was not tested.
+2. **Make the service worker's 3 s count the whole file (sw.js, one arm).** fetch() answers at the first byte, so the timer is cleared 0.4 s
+   into a ten-second download and the copy in the cache is never used. ERR-09 (#550) set out to end exactly that wait, and its comment says it
+   did. On the job's own line nothing changes, because app.js is in at 2.6 s; on a slower one the new build shows at the next open, which
+   ERR-09 already accepted. Gate 161 needs a network that answers at once and finishes late.
+3. **Show the cached app at once and say when a new one is ready (sw.js and a line in the app). KUNAL'S CALL, priced here and not
+   proposed.** It takes the download out of every open but the first: 0.66 s for 3.65 s. But the first open after a landing would show the
+   old build until he taps, and #323 was built precisely so that a new build shows on the next open.
+4. **A host that sends brotli.** The baseline is 405,803 bytes in brotli (quality 11) for 504,655 in gzip: 98,852 off, nearly what all eight
+   data tables save, with no change to the app. GitHub Pages does not send it, by a third-party source I could not check from here, and
+   another host means another address, with everything a phone stored under the old one left behind. Not for this.
+5. **The 0.80 s after the download** is paid on every open and no cut along data moved it. In run D, app.js's own top level took 67 ms
+   and the first render was one React task of 674 ms, 163 of them V8 compiling functions on first use and 76 layout. If Home's start is
+   worked on again, that task is what an ordinary open waits for.
 
 ## 11. Not measured, corrections, and work this found
 
-[[PENDING]]
+NOT MEASURED
+
+- His phone, or any iPhone. Every time here is headless Chromium on a container with the page's thread slowed 4x. Safari compiles and caches
+  scripts its own way. The one thing from his phone is the orchestrator's reading of his #556 recording of 19 December (the parent job,
+  look_556): "Home painted at once on SCR, but no timing was taken".
+- GitHub Pages' and Google's real response headers: this machine's proxy refuses both hosts. The Firebase files in run V are version 10.12.2
+  from the npm package, gzipped by the test server; connection set-up time to either host is not in any run.
+- Sign-in, sync and a sign-in redirect coming back with the Firebase files loaded after Home. Only the time was measured.
+- The art cut on screen with an optional piece set chosen, and any gate on any cut bundle. The prototypes were timed, and photographed 2.5 s
+  after Home at T0, where the baseline, the piece-set cut and the all-data cut gave the same picture byte for byte (`a43befbdba6c`).
+- Run C and run D are one run each, and the load over them was not printed.
+
+CORRECTIONS
+
+- The job's 12.1 to 12.9 s is an uncompressed figure on gate 370's own stopwatch. On the same profile, gzipped as a phone receives it, the
+  same start is 3.66 s on this tree (section 4).
+- The job says one iife cannot split. True for code; data can leave without ES modules, as lessons.js did at #311.
+- sw.js's comment at ERR-09 says a returning player on a slow line gets the cached copy after 3 s. That holds only when the network has not
+  answered at all (section 10).
+
+WORK THIS FOUND, for the lead to file or drop. None of it was built here.
+
+1. index.html loads four Firebase files in front of Home (section 10, item 1).
+2. sw.js's 3 s wait ends at the first byte, so a slow download is waited for in full with a copy in the cache (section 10, item 2). Gate 161
+   cannot see it: its network either answers whole or never answers.
+3. libLoad() gives up for the session after four tries in nine seconds, and "Loading the lessons…" has no way out (section 8.1).
+4. Gate 370 block D times Home on uncompressed transfer, the only gate that slows the network. Its comparison is still fair (both bundles are
+   sent the same way), but its seconds are about 2.6 times what the same line gives a phone, and this job's size was read from them.
+
+### Every timing run (Home, ms), so a figure can be traced
+
+| run, load | baseline | piece sets | art | all data | floor | floor and data |
+|---|---:|---:|---:|---:|---:|---:|
+| T0 gzip, 2.7 to 3.2 | 3615 | 3665 | 3364 | 3209 | - | - |
+| T1 gzip, 2.1 to 2.5 | 3371 | 3205 | 3171 | 2896 | 2033 | 1389 |
+| T2 gzip, 2.9 to 3.5 | 4035 | 3516 | 3450 | 2958 | 2366 | 1526 |
+| S1 gzip, 3.4 to 3.6 | 3591 | | 3326 | 3089 | | |
+| S2 gzip, 3.3 to 3.5 | 3669 | | 3283 | 3220 | | |
+| S3 gzip, 3.3 to 3.8 | 3674 | | 3736 | 3114 | | |
+| S4 gzip, 3.7 to 4.0 | 3693 | | 3576 | 3191 | | |
+| S5 gzip, 4.0 to 4.3 | 3653 | | 3390 | 3307 | | |
+| T0 plain, 1.7 to 2.7 | 9472 | 8962 | | 7844 | | - |
+| T1 plain, 2.3 to 2.6 | 9483 | 8799 | | 7698 | | 2947 |
+| T2 plain, 2.2 to 3.1 | 9318 | 8780 | | 7623 | | 3054 |
+
+A dash is a floor bundle that never painted (section 1); an empty cell was not run. The scripts are in the batch's scratch folder and not in
+the repository: `f-b12/tools` (cut-data.js makes a cut, probe.js times it, covstrip.js makes the floor) and `f-b12r/tools` (shaped.js and
+visits.js are run V, swline.js is run N, blocks.js and joint.js count section 9). Their raw output is beside them in `out/`.
