@@ -2,7 +2,7 @@
 
 Job: `spd-04-code-split-the-app-bundle-2026-12-15` ("split app.js so Home does not wait for Review, the drill, lessons and Play").
 This is the design stage. It changes nothing in the app, the build tools or the gates: every build and every run behind the
-numbers below was made in a scratch folder. Stage 2 starts only on the lead's word.
+numbers below was made in a scratch folder. The lead took its recommendation: no split was built. Section 12 is what was built instead.
 
 Two seats made it. The first took the make-up, the coverage and the timing blocks T0 to T2, and stopped at a usage limit; the second
 (this text) read them, re-ran every calculation that needs no browser, and took the runs named S, V and N. Section 1 says which run is
@@ -419,7 +419,7 @@ NOT MEASURED
 - GitHub Pages' and Google's real response headers: this machine's proxy refuses both hosts. The Firebase files in run V are version 10.12.2
   from the npm package, gzipped by the test server; connection set-up time to either host is not in any run.
 - Sign-in, sync and a sign-in redirect coming back with the Firebase files loaded after Home. Only the time was measured.
-- What the sw.js fix does to Home on a line that beats the 3 s (section 10, item 2).
+- What the sw.js fix does to Home on a line that beats the 3 s (section 10, item 2). Measured since: section 12.1.
 - The art cut on screen with an optional piece set chosen, and any gate on any cut bundle. The prototypes were timed, and photographed 2.5 s
   after Home at T0, where the baseline, the piece-set cut and the all-data cut gave the same picture byte for byte (`a43befbdba6c`).
 - Run C and run D are one run each, and the load over them was not printed.
@@ -460,3 +460,61 @@ WORK THIS FOUND, for the lead to file or drop. None of it was built here.
 A dash is a floor bundle that never painted (section 1); an empty cell was not run. The scripts are in the batch's scratch folder and not in
 the repository: `f-b12/tools` (cut-data.js makes a cut, probe.js times it, covstrip.js makes the floor) and `f-b12r/tools` (shaped.js and
 visits.js are run V, swline.js is run N, blocks.js and joint.js count section 9). Their raw output is beside them in `out/`.
+
+## 12. Stage 2: what was built instead of a split
+
+Three of the changes this study found, each its own commits: the service worker's wait (part A), the lessons loader (part B) and, on a branch of
+its own, the Firebase files after Home (part C).
+
+### 12.1 Part A: the service worker's 3 seconds count the whole file (sw.js)
+
+What a player notices: with the app on his phone and a slow line, Home opens within about 4 seconds instead of waiting for the whole download,
+and the new build shows the next time he opens it. On an ordinary line nothing changes.
+
+The rule, for app code only (app.js, lessons.js, index.html, opening the page): the network is asked first, as before. The new file is handed
+over when its last byte is in; if that takes more than 3 s the copy on the phone goes out, and the download carries on behind it and is stored
+for the next open. With nothing stored the network's answer is passed on as it comes, and an error answer at once, both as before. Three rules
+came out of building it:
+
+- NOTHING NEW. When the answer carries the stored copy's ETag, the stored copy goes out at that answer. Without this the first cut made an
+  open with nothing new 0.07 s later (1.05 to 1.13 s), because the page waited for a whole file it already had.
+- NO ROOM. Storing the file is apart from serving it. Tied together, a phone with no room left would have opened the old build for ever.
+- A CACHE THAT CANNOT BE READ counts as nothing stored. Asked first, it would otherwise have turned the network's good answer into an error.
+
+Home on screen, the shipped worker against the new one, five opens each, taken in turn (@@LOAD@@):
+
+| line | open | shipped worker | new worker |
+|---|---|---|---|
+@@ROWS@@
+
+The lead's limit was 0.15 s later on the 1.6 Mbit/s line. On the line this is for, 0.4 Mbit/s and 400 ms with a copy on the phone, Home was 11.4 s
+with the shipped worker (one clean run) and 4.0 and 4.7 s with the new one (section 10). In Node, the shipped worker answers there at 0.48 s
+with a file whose last byte comes at 10.1 s; the new one answers at 3.01 s with the stored copy.
+
+A page and an app from two different builds, which the wait makes more common on a slow line, were opened both ways round (#556's page with this
+app, this page with #556's app, 375x761): Home opens and Sign in signs in, both times.
+
+Gate 161 now has a network that answers at one time and finishes at another: 19 lines, 4 red on the shipped worker. Three breaks, all caught.
+
+What it costs once: changing sw.js makes every phone install the worker again, and an install asks for its whole list, the 5.6 MB engine
+(gzip) included. That happens after every change to that file and is not new.
+
+### 12.2 Part B: the lessons loader asks again and says when it failed (chess.jsx)
+
+What a player notices: when the lessons cannot be loaded, "Loading the lessons…" gives way after a few seconds to "The lessons did not load",
+"Check your connection." and a Try again button. Offline the line is "You are offline. They will load when you are back online." The lessons
+then come by themselves when the line is back; he does not have to close the app. A lesson tapped on Home also gets Not now, which goes back.
+
+| when the lessons are not there | what the loader does |
+|---|---|
+| a screen that needs them is opened, or a review or a tapped lesson needs them | a round: four tries, at once and 1.5, 3 and 4.5 s after each failure, as before |
+| all four fail | it says so, and one quiet try goes out every 15 s while the screen stays open |
+| Try again, the phone back online, or the app looked at again | a new round at once |
+| a request is still out | nothing else is asked, whoever wants it |
+| a request has had no answer for 20 s | it says so; only a tap or the phone coming back online asks beside it; the old answer still counts if it comes |
+
+A lesson tapped and then left (Not now, or the tab bar) no longer opens by itself when the lessons arrive later. The notice lies over the screen
+under the tab bar, so neither the bar nor any board moves. It is 0.6 KB of app.js on the wire.
+
+Gate 434: every way back at 375x761, and the words and buttons at 320x568 (Classic and Medieval), on a laptop and sideways. @@G434@@
+Picture: `claude/agents/shots/434-lessons-did-not-load-kunal761.png`.
