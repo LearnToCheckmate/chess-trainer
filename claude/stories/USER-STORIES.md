@@ -3006,6 +3006,16 @@ As a player who has found the right first move, I see Black's reply on the board
 - Show answer shows the move I am on: the first, or the follow-up. (TC-TS6k)
 - Each reply is the best Black has and each follow-up the best White has, by the engine. (TC-TS6n, TC-TS6o)
 
+### US-R306 A puzzle's hint is about the move I have to find now
+*Added in batch 18 (#557, builder seat B14), jobs/a-puzzle-hint-is-about-the-move-now-needed-2026-12-23 (PZ15), one of the audit's 47 other fixes Kunal picked on Wed 23 Dec 2026 (question 267, his B; the app audit's A4-02): "The hint clears when its move has been played. On a later move, Hint writes a new one from the position on the board, by the same reading the app makes for the first move. If none can be written it says 'Good. Now finish it: look for the next forcing move.'" Until then each puzzle had one hint, for its first move: on the second it still said "mate in two" with mate in one left, or named a piece already taken. 799 of the 890 puzzles have two or more moves to find.*
+As a player who has found the first move of a puzzle, I tap Hint and it helps me with the second.
+- Once a hint's move is played the hint is gone. (TC-PZ15h)
+- Hint on a later move says something new, read from the position on the board then: the piece to take, the check to look for, how far the mate is. (TC-PZ15b, TC-PZ15f, TC-PZ15i)
+- Over every later move of every puzzle, no hint names a piece that is gone or a mate that is nearer than it says. (TC-PZ15c, TC-PZ15d)
+- No hint sends me to another piece while the move is a capture, a check, a new queen or a way out of check. (TC-PZ15e)
+- A wrong move on the way keeps that hint under the line that says why. (TC-PZ15j)
+- Where there is nothing to read, it says "Good. Now finish it: look for the next forcing move." (TC-PZ15k)
+
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.

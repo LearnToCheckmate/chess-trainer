@@ -272,3 +272,4 @@
 362	360	raise	2026-12-23	557	build__1797783639411	LY26 with TS5 and PZ13 (batch 18, B14): gates 433 and 437 - what the app says after a move, and a hint, in the white bubble	-	fe643db85ccf
 364	362	raise	2026-12-23	557	build__1797783639411	DR7 and PZ14 (batch 18, B8): gates 464 and 463 - a fixed mistake comes back once; Next stops at the last puzzle	-	313e2776f5f2
 366	364	raise	2026-12-23	557	build__1797783639411	TS7 (gate 462, a tactic and a strategy reopen where he left off) and TS6 (gate 465, Tactics plays the win out), batch 18 B14	-	be0055118731
+367	366	raise	2026-12-23	557	build__1797783639411	PZ15 (gate 495, a puzzle's hint is about the move now needed), batch 18 B14	-	a00ce28e042c
