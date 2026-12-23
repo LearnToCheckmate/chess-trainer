@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index ab330f4..5eb192b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12447,7 +12447,7 @@ function AppMain(){
+        the accuracy question. */
+     /* RV66: the accuracy is gameAcc over this side's moves outside the book, from the review's own numbers, worked out each time the review opens - so a review stored before, or made on the
+        server, shows it without a new search. The 15 and 99.5 it is held between are the display's own. acpl is still returned: callers read it. */
+-    const _ga=gameAcc(_mv,c.Book);
++    const _ga=gameAcc(_mv,0);
+     const acc=Math.max(15,Math.min(99.5,_ga==null?100:_ga));
+     /* #547 item (186): the accuracy-derived `rating` this returned was rendered nowhere after #429 - dropped. */
+     return {counts:c,moves:n,acpl:Math.round(acpl),accuracy:Math.round(acc*10)/10};};

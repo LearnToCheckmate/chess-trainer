@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 486e239..464dc57 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20567,7 +20567,7 @@ function AppMain(){
+                           {trainMastery[op.name]&&trainMastery[op.name].learned&&<span title={Date.now()>(trainMastery[op.name].due||0)?'Review due':'Learned'} style={{position:'absolute',bottom:-3,right:-3,width:15,height:15,borderRadius:'50%',background:Date.now()>(trainMastery[op.name].due||0)?'#e0a83a':'#46b96a',border:'1.5px solid #14171e',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,color:'#fff',fontWeight:900,lineHeight:1}}>✓</span>}
+                         </span>
+                         <span style={{flex:1,minWidth:0}}>
+-                          <span style={{display:'block',fontSize:15,fontWeight:700}}>{op.name}{(()=>{const lp=learnProg[op.name];if(!lp||!(lp.days||[]).length)return null;const m=(lp.days||[]).length>=LEARN_GOAL;return <span style={{marginLeft:6,fontSize:'clamp(12.5px,2.2vw,12.5px)',fontWeight:800,color:m?'#f0c24d':'#6cc78a'}}>{m?'\u2605':'\u2713 '+(lp.days||[]).length+'/'+LEARN_GOAL}</span>;})()}</span>
++                          <span style={{display:'block',fontSize:'clamp(13.5px,2.9vw,15px)',fontWeight:700}}>{op.name}{(()=>{const lp=learnProg[op.name];if(!lp||!(lp.days||[]).length)return null;const m=(lp.days||[]).length>=LEARN_GOAL;return <span style={{marginLeft:6,fontSize:'clamp(12.5px,2.2vw,12.5px)',fontWeight:800,color:m?'#f0c24d':'#6cc78a'}}>{m?'\u2605':'\u2713 '+(lp.days||[]).length+'/'+LEARN_GOAL}</span>;})()}</span>
+                           <span style={{display:'block',fontSize:'clamp(12.5px,2.2vw,12.5px)',color:'rgba(255,255,255,.62)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{op.idea}</span>
+                         </span>
+                         {groupOf(op.cat)==='gambits'&&(()=>{const m={mate:['#f1a8a0','rgba(236,90,90,.16)','rgba(236,90,90,.5)','♚ Checkmate'],win:['#f0c24d','rgba(240,180,41,.16)','rgba(240,180,41,.5)','♛ Wins queen'],edge:['#a8c4ff','rgba(110,168,254,.14)','rgba(110,168,254,.4)','↗ Better game']}[payoffOf(op)];return(<span style={{flexShrink:0,fontSize:12.5,fontWeight:800,color:m[0],background:m[1],border:'1px solid '+m[2],borderRadius:20,padding:'1px 8px',lineHeight:1.15,textAlign:'center',maxWidth:84 /* #550 FMT-A-13: 1 point of padding (was 3), so a two-line chip is no taller than the row's icon and a Gambits row is the 58 of every list row (it made it 59.6) */}}>{m[3]}</span>);})()}

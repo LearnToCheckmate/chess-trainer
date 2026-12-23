@@ -1,0 +1,61 @@
+{
+ "job": "a-game-is-his-when-one-of-its-players-is-him-and-its-drill-cards-wait-for-his-yes-2026-12-23",
+ "about": "Batch 18 B1, RV65. Gate 507 blocks A (the card of a shared game at the first and the second open, four sizes), B (the chips, the count, its review and his drill), C (a review an older build counted for the other player) and E (a review while the question about an account stands: Yes, No, and the app opened again between). NOT COVERED HERE: a review from the server, the new grading's Brilliants, an answer given on another phone and the rules in Node (gate 507 blocks D, F, G, H and N, which the suite runs).",
+ "gate": "gates/regress/507-a-shared-game-is-his-and-finds-wait-for-his-answer.js",
+ "env": {
+  "CT_G507_ONLY": "A,B,C,E"
+ },
+ "checks": [
+  "TC-RV65-[a-j] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^375x761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^320x568 "
+  },
+  {
+   "name": "sideways",
+   "match": "^812x375 "
+  },
+  {
+   "name": "laptop",
+   "match": "^1280x800 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-order-of-the-store-picks-the-side",
+   "patch": "breaks/507-the-order-of-the-store-picks-the-side.diff",
+   "why": "a game two listed accounts hold is taken from whichever account the store reads first: his win reads as the other player's loss from the second opening on",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "sideways",
+    "laptop"
+   ]
+  },
+  {
+   "name": "what-a-review-finds-does-not-wait",
+   "patch": "breaks/507-what-a-review-finds-does-not-wait.diff",
+   "why": "a review made while the question about its account stands leaves nothing behind, so his Yes brings nothing",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-other-players-counts-stay",
+   "patch": "breaks/507-the-other-players-counts-stay.diff",
+   "why": "a review an older build counted for the other player keeps those counts under his name and never reaches his drill",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

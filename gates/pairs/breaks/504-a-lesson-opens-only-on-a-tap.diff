@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index ac649b4..a25241d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7638,3 +7638,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
+      card holds the whole lesson and stays as it was. */
+-  const [sOff,setSOff]=useState(-1);useEffect(()=>{setSOff(-1);},[si,tab]);
++  const [sOff,setSOff]=useState(-1);useEffect(()=>{setSOff(si%STRAT.length);},[si,tab]);
+   const stPh=_bar&&cap<=480,sOpen=stPh&&tab==='strategy'&&sOff!==si%STRAT.length;
