@@ -98,8 +98,8 @@ const screen=async(G)=>{const P=G.k+': ';const b=await launch(G,'g495-'+G.k);let
     await b.move('e8','f8',900);r.end=await until(b,'Solved!',2500);
     if(G.wide)throw 0;
     /* puzzle 36 of the first tier (g35, Black: h4 a4, h3 a5, h2 Kb8, h1=Q), by the count's own number box */
-    const c=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^(Puzzle )?1 of \d+/.test(x.getAttribute('aria-label')||(x.textContent||'').trim())&&x.getBoundingClientRect().height>1);if(!e)return null;const q=e.getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2];});
-    if(c){await b.page.mouse.click(c[0],c[1]);await b.settle(400);const i=b.page.locator('input[aria-label^="Puzzle number"]');if(await i.count()){await i.first().fill('36');await b.page.keyboard.press('Enter');await b.settle(900);r.k0=await b.page.evaluate(READ,{says:'^💡',task:'^Black to move'});
+    const c=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button,[role=button]')].find(x=>/^(Puzzle )?1 of \d+/.test(x.getAttribute('aria-label')||(x.textContent||'').trim())&&x.getBoundingClientRect().height>1);if(!e)return null;const q=e.getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2];});
+    if(c){await b.page.mouse.click(c[0],c[1]);await b.settle(400);const i=b.page.locator('input[aria-label^="Puzzle number"]');if(await i.count()){await i.first().fill('36');await tapName(b,'Go');await b.settle(900);r.k0=await b.page.evaluate(READ,{says:'^💡',task:'^Black to move'});
       const step=async(a,z)=>{await b.move(a,z,900);await b.settle(700);await tapName(b,'Hint');await b.settle(300);const m=await b.page.evaluate(READ,{says:'^💡'});return m;};
       r.k1=await step('h5','h4');r.k2=await step('h4','h3');r.k3=await step('h3','h2');await shot(b,G.k+'-5-one-step-from-a-queen');}}
   }catch(e){if(e!==0)err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
