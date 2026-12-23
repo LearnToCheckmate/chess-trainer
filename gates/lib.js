@@ -158,9 +158,24 @@ w1440h900:{w:1440,h:900,safe:'',label:'1440x900',why:'a desktop window 1440x900 
 w1920h970:{w:1920,h:970,safe:'',label:'1920x970',why:'a desktop window 1920x970 that gates 141, 142, 143, 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w1920h1080:{w:1920,h:1080,safe:'',label:'1920x1080',why:'a desktop window 1920x1080 that gates 143, 149, 222 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
 w2560h1320:{w:2560,h:1320,safe:'',label:'2560x1320',why:'a desktop window 2560x1320 that gate 149 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
-w2560h1440:{w:2560,h:1440,safe:'',label:'2560x1440',why:'a desktop window 2560x1440 that gate 143 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'}};
+w2560h1440:{w:2560,h:1440,safe:'',label:'2560x1440',why:'a desktop window 2560x1440 that gate 143 wrote as an inline {w,h} until #554 named it (item 111), so launch() can refuse an inline geometry.'},
+/* #557 batch 18 B5, WB6 (jobs/every-screen-fits-common-android-phones-and-back-works-2026-12-23): THE COMMON ANDROID SIZES, AS CHROME SHOWS A PAGE ON THEM. The app never scrolls the
+   page itself, so Chrome's address bar never goes away, and what is left of the screen is: its height less the status bar (24), the address bar (56; from 600 wide a tab strip of
+   40 over it) and the three buttons at the foot (48); on a phone held sideways the three buttons stand at the side (48) instead. READ 23 Dec 2026: status_bar_height_default 24dp,
+   navigation_bar_height 48dp and navigation_bar_width 48dp in AOSP's core/res/res/values/dimens.xml (github.com/aosp-mirror/platform_frameworks_base, main);
+   default_action_bar_height 56dp in Chromium's components/browser_ui/styles/android/java/res/values/dimens.xml and tab_strip_height 40dp in
+   chrome/browser/ui/android/toolbar/java/res/values-sw600dp/dimens.xml (github.com/chromium/chromium, main). As a check: Playwright's own figure for a Pixel 5 (393x851) is 393x727
+   and 802x293. A phone that is swiped instead of having three buttons shows 24 to 48 more; the app put on the Home Screen, or in a store's shell, has the 56 of the address bar too. */
+w360h512:{w:360,h:512,safe:'',label:'360x512 (360x640 in Chrome)',why:'batch 18 WB6 (gate 515): the small Android screen (Galaxy S5, Moto G4 and Nexus 5 in the list Playwright carries), 360x640, upright in Chrome.'},w592h280:{w:592,h:280,safe:'',label:'592x280 (640x360 in Chrome)',why:'batch 18 WB6 (gate 515): the same held sideways.'},
+w360h672:{w:360,h:672,safe:'',label:'360x672 (360x800 in Chrome)',why:'batch 18 WB6 (gate 515): a narrow, tall Android screen, 20 by 9, 360x800, upright in Chrome.'},w752h280:{w:752,h:280,safe:'',label:'752x280 (800x360 in Chrome)',why:'batch 18 WB6 (gate 515): the same held sideways.'},
+w384h726:{w:384,h:726,safe:'',label:'384x726 (384x854 in Chrome)',why:'batch 18 WB6 (gate 515): an Android screen between the narrow and the wide ones, 384x854, upright in Chrome.'},w806h304:{w:806,h:304,safe:'',label:'806x304 (854x384 in Chrome)',why:'batch 18 WB6 (gate 515): the same held sideways.'},
+w412h787:{w:412,h:787,safe:'',label:'412x787 (412x915 in Chrome)',why:'batch 18 WB6 (gate 515): the wide Android screen (Pixel 6, 7 and 8 in the list Playwright carries), 412x915, upright in Chrome.'},w867h332:{w:867,h:332,safe:'',label:'867x332 (915x412 in Chrome)',why:'batch 18 WB6 (gate 515): the same held sideways.'},
+w673h673:{w:673,h:673,safe:'',label:'673x673 (673x841 in Chrome)',why:'batch 18 WB6 (gate 515): a foldable, open, 673x841, upright in Chrome.'},w841h505:{w:841,h:505,safe:'',label:'841x505 (841x673 in Chrome)',why:'batch 18 WB6 (gate 515): the same held sideways.'},
+w800h1112:{w:800,h:1112,safe:'',label:'800x1112 (800x1280 in Chrome)',why:'batch 18 WB6 (gate 515): an Android tablet, 800x1280, upright in Chrome.'},w1280h632:{w:1280,h:632,safe:'',label:'1280x632 (1280x800 in Chrome)',why:'batch 18 WB6 (gate 515): the same held sideways.'}};
 // THE DRILL SEVEN as GEOS names, in gate 51's order. gates/audit/geometry-sets.sh G4 holds this equal to gate 51's
 // ALLGEOS, so a gate that iterates L.TA7 cannot silently cover six.
+/* the six Android screens of WB6: [the screen, its page upright in Chrome, its page held sideways] */
+const ANDROID=[['360x640','w360h512','w592h280'],['360x800','w360h672','w752h280'],['384x854','w384h726','w806h304'],['412x915','w412h787','w867h332'],['673x841','w673h673','w841h505'],['800x1280','w800h1112','w1280h632']];
 const TA7=['se','w360','w375h667','kunal761','390','w414','w440'];   // the phone member kunal761 (R19) since batch 18 B3, QA33; was kunal730
 
 // #480. WHAT THIS CONTAINER IS, PRINTED INTO EVERY LOG, BECAUSE THE PINS DEPEND ON IT AND NOTHING RECORDED IT.
@@ -946,4 +961,4 @@ function geoKeyOf(geo){if(geo==null||typeof geo==='string')return geo;if(typeof 
   return geo;}
 const geoIs=(geo,w,h)=>{if(typeof geo!=='string'||!Object.prototype.hasOwnProperty.call(GEOS,geo))return false;const g=GEOS[geo];return g.w===w&&g.h===h;};
 const HOME_SCREEN_APP={geo:{w:375,h:761,safe:'',label:'375x812 Home Screen app: 761 layout viewport, the 812 shell, real insets 51/31'},screen:{w:375,h:812},realInsets:'51,31',store:{ct_fullh:'1'}};
-module.exports={geoKey,geoOpts,geoKeyOf,geoIs,HOME_SCREEN_APP,coverageRecord,coverageLine,gameOverArms,gameOverLine,launch,serve,say,note,done,run,GEOS,TA7,ROOT,SHOTS,NET_NOISE,observedInputs,GRADES,INK_RECT,acctGames,readReview};
+module.exports={geoKey,geoOpts,geoKeyOf,geoIs,HOME_SCREEN_APP,coverageRecord,coverageLine,gameOverArms,gameOverLine,launch,serve,say,note,done,run,GEOS,TA7,ANDROID,ROOT,SHOTS,NET_NOISE,observedInputs,GRADES,INK_RECT,acctGames,readReview};
