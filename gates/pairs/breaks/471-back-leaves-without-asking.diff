@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15844,5 +15844,5 @@
+     const lose=(p==='game'&&opponent==='online'&&onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&onlineGame.tc&&onlineGame.tc.kind!=='corr'&&onlineGame.clk)?'Your clock is running. Go back again to leave the board.'
+       :(/\/ana$/.test(p)&&navTried())?'The moves you tried here are not kept. Go back again to leave.':null;
+-    if(lose&&!(v.asked===lose&&performance.now()-v.sure<4000)){v.todo=0;v.asked=lose;v.sure=performance.now();toast(lose);return;}
++    if(false/* BREAK: Back does not ask before it leaves a running clock or tried moves */&&lose&&!(v.asked===lose&&performance.now()-v.sure<4000)){v.todo=0;v.asked=lose;v.sure=performance.now();toast(lose);return;}
+     v.trail=t.slice(0,-1);v.back=true;if(libWait)libLeave();
+     for(let a=p;a&&a!==q;a=navUpOf(a))if(within||a==='new'||a==='coach'||(navGone(a)&&a!=='game'&&a!=='new/signin'))navLeave(a);

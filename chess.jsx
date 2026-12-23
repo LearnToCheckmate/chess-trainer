@@ -7522,7 +7522,7 @@ const TAC_PLACE='ct_tacplace';
 function tacDoneRead(){try{const a=JSON.parse(localStorage.getItem('ct_tacsolved')||'[]');return Array.isArray(a)?a.filter(n=>Number.isInteger(n)):[];}catch(e){return [];}}
 function tacPlaceRead(){try{const p=JSON.parse(localStorage.getItem(TAC_PLACE)||'null');return p&&typeof p==='object'?p:null;}catch(e){return null;}}
 function tacOpenAt(p,done,nM,nS){const at=(v,n)=>(Number.isInteger(v)&&v>=0&&v<n)?v:0;let m=at(p&&p.m,nM);if(done.indexOf(m)>=0)for(let k=1;k<nM;k++){const j=(m+k)%nM;if(done.indexOf(j)<0){m=j;break;}}return {tab:(p&&p.t==='strategy')?'strategy':'motifs',m,s:at(p&&p.s,nS)};}
-function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest}){
+function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}){
   /* TS7: guest - a gallery card opened the page: it opens on the first motif, as every card's steps expect, and does not move his place */
   const [_own]=useState(()=>!guest&&!demo);const [_at0]=useState(()=>_own?tacOpenAt(tacPlaceRead(),tacDoneRead(),TACTICS.length,STRAT.length):{tab:'motifs',m:0,s:0});
   const _bar=!!onBack;
@@ -7560,6 +7560,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest}){
      STRATEGY'S COUNT BOX IS A BUTTON TOO. It sat in the same place at the same size as Tactics' box and a tap opened nothing; it opens a list
      of the 18 ideas by number and name now (strat-pick, built as the motif list is), the idea on the board marked, and choosing one shows it. */
   const [sPick,setSPick]=useState(false);
+  useEffect(()=>{if(onSheet)onSheet(()=>mPick?()=>setMPick(false):sPick?()=>setSPick(false):null);},[mPick,sPick]);useEffect(()=>()=>{if(onSheet)onSheet(()=>null);},[]);   /* HM16: the browser's Back closes the list that is open */
   /* #549 item (87), jobs/tactics-landing-overflows-104px-and-sits-under-the-tab-bar-2026-09-28 (Kunal, 4 Nov 2026, B8-SMALL-DEFAULTS
      (5): "Tactics keeps the board clear of the tab bar, as Lessons and Puzzles do"). The board here was width-sized (maxWidth 400)
      and never asked how tall the screen is, so at rest its bottom ranks sat under the fixed tab bar: 14px at 375x730, 65 at 375x679,
@@ -8053,6 +8054,35 @@ class CtErrorBoundary extends Component{
         <div style={{marginTop:14,fontSize:12,color:'rgba(255,255,255,.55)'}}>{'Build '+(BUILD_INFO||'dev build')}</div>
       </div></div>);}
 }
+/* HM16 (batch 18, B1; story US-R282; jobs/the-browsers-back-goes-back-one-screen-2026-12-23): THE BROWSER'S BACK GOES BACK ONE SCREEN.
+   The browser was never told that he had gone anywhere, so Back left the site from two screens deep. Each screen he opens and each sheet over it is a
+   step in the browser's history now: Back closes the sheet on top, else it goes back to the screen he was on before, and it leaves the site only
+   from Home. A step holds its number and nothing else. What Back does is what the screen's own arrow or X does, so it cannot show a screen as it
+   once was; and a board that another screen has used since is not shown again (navGone), the screen before it is.
+   Two rules of the browsers shape the rest (AppMain, navRef). (1) A step added without a tap of his since the last Back or Forward is one the
+   browser's own Back jumps over, and with it every step of the site, so a step is only ever added at a tap. (2) Where Back closes something that never
+   was a step (a card that came by itself) or only asks, the app goes forward again to the step he was on, and adds none.
+   Off in the app on an iPhone's Home Screen (navigator.standalone is iOS's own): it has no Back, and steps would give a swipe from its edge one. */
+const NAV_ON=(()=>{try{return typeof window!=='undefined'&&!!(window.history&&window.history.pushState)&&navigator.standalone!==true;}catch(e){return false;}})();
+const navNo=(st)=>(st&&Number.isInteger(st.ct)&&st.ct>0)?st.ct:0;   // the number of a step; the first one, and one the app did not make, is 0
+const navIn=(p,q)=>p===q||p.indexOf(q+'/')===0;                     // screen p is q, or stands over it ('learn/openings/lesson' over 'learn/openings')
+const navUpOf=(p)=>p.indexOf('/')<0?null:p.slice(0,p.lastIndexOf('/'));
+const navGone=(p)=>/(^|\/)(lesson|play|drill|ana|game|signin)$/.test(p);
+/* the screens he has come through since Home, oldest first (t), once screen p is up. how: 'back' after a press of Back, 'pass' when no tap came between the last
+   screen and this one (it was only passed on the way), '' else. v marks a screen he was not on but the arrow of the next one leads to: it stands in where the
+   board he came from cannot be shown again. */
+function navTrail(t,p,how){
+  if(p===null)return t.length?[]:t;
+  const n=t.length,last=n?t[n-1].p:null,tab=(q)=>q.split('/')[0];if(last===p)return t[n-1].v?t.slice(0,-1).concat({p}):t;
+  let o=t.filter(e=>!navIn(e.p,p));                                                    // he is back on p: what he had opened from it is closed
+  if(how)return (o.length===n&&n&&!(how==='back'&&navIn(p,last))?o.slice(0,-1):o).concat({p});   // back somewhere else than expected (a review has finished since): p takes that place
+  if(last==='game'&&p==='new')return o.concat({p});                                    // New game opened over a game: the game is on the board under it
+  if(n&&tab(last)!==tab(p)){                                                           // from one tab to another
+    while(o.length&&(o[o.length-1].v||navGone(o[o.length-1].p)))o.pop();
+    o=o.filter(e=>tab(e.p)!==tab(p)&&!(p==='game'&&tab(e.p)==='new'));                 // one visit a tab is kept; New game is over once the game is on
+    if(!o.length)for(let q=navUpOf(p);q;q=navUpOf(q))o.unshift({p:q,v:1});
+  }else if(n&&o.length===n&&!navIn(p,last)&&(navGone(last)||last==='analyze/run'))o.pop();   // a review that has finished: its summary is where the wait was
+  return o.concat({p});}
 export default function App(){return(<CtErrorBoundary><AppMain/></CtErrorBoundary>);}
 function AppMain(){
   const [mode,setMode]=useState('learn');
@@ -12933,7 +12963,7 @@ function AppMain(){
     const open=(id)=>{if(!id||srvOpenedRef.current.has(id))return;let off=null;try{off=window.CTCloud.reviewWatch(id,(d)=>{if(!d||d.status!=='done'||!d.result||!d.result.entry)return;try{off&&off();}catch(e){}
       if(srvOpenedRef.current.has(id))return;srvOpenedRef.current.add(id);const meta=srvMetaOf(id,d);
       try{evalCacheSet(d.result.key,d.result.entry);}catch(e){}srvKeep({id},false);
-      try{const u=new URL(location.href);if(u.searchParams.get('review')===id){u.searchParams.delete('review');history.replaceState(history.state,'',u.pathname+u.search+u.hash);}}catch(e){}
+      try{const u=new URL(location.href);if(u.searchParams.get('review')===id){u.searchParams.delete('review');navRef.current.url=u.pathname+u.search;history.replaceState(history.state,'',u.pathname+u.search+u.hash);}}catch(e){}
       setHomeScreen(false);setMode('analyze');importGame(d.pgn,meta);});offs.push(off);}catch(e){}};
     try{const q=new URLSearchParams(location.search).get('review');if(q)open(q);}catch(e){}
     const onMsg=(e)=>{if(e&&e.data&&e.data.kind==='review-ready')open(e.data.jobId);};
@@ -13785,7 +13815,7 @@ function AppMain(){
     setHomeScreen(false);setOpponent('online');setMode('play');setPlaySetup(false);
     onlineJoin(pendingJoin);
     setPendingJoin(null);
-    try{window.history.replaceState(null,'',window.location.pathname);}catch(e){}
+    try{navRef.current.url=window.location.pathname;window.history.replaceState(window.history.state,'',window.location.pathname);}catch(e){}   /* HM16: the step keeps its number */
   },[pendingJoin,cloudUser,onlineGame]);
   // Account-based games: load the player's ongoing games when they open the Online lobby
   useEffect(()=>{if(opponent==='online'&&cloudUser&&!onlineGame){refreshMyGames();}},[opponent,cloudUser,onlineGame]);
@@ -15736,6 +15766,117 @@ function AppMain(){
     </div>
   </div>):null;
 
+  /* HM16: THE STEPS OF THE BROWSER'S HISTORY (the why and its two rules: NAV_ON). navPlace is the screen he is on, null on Home. navSheets is what can be open over
+     it, bottom to top: whether it is, the box it draws (a row counts only while its box is on the page), what its X does, and by for one that came by itself
+     and so is no step. In navRef: at, the step the browser is on; top, the newest it has; own, the step our own go() is on its way to; todo, presses of Back
+     still to answer; taps, tapAt and movedAt, his taps, the time of the last one and of the browser's last step. */
+  const navPlace=coachOpen?'coach':homeScreen?null
+    :mode==='learn'?'learn'+(learnGroup?'/'+learnGroup:'')+(openIdx!==null?'/lesson':'')
+    :mode==='puzzle'?(mistakeMode?'analyze/drill':pzView==='roadmap'?'puzzle':'puzzle/play')
+    :mode==='analyze'?(analyzing?'analyze/run':!inReview?'analyze':review.fromLesson?'learn'+(learnGroup?'/'+learnGroup:'')+'/lesson/ana':review.fromDrill?'analyze/drill/ana':(review.summary?'analyze/sum':'analyze')+(review.summary&&reviewView==='summary'?'':'/moves'+(anaMode?'/ana':'')))
+    :playSetup?'new':(opponent==='online'&&!cloudUser)?'new/signin':'game';
+  const [navKid,setNavKid]=useState(null);
+  const navSheets=[
+    [engWhy,'rev-engwhy',()=>setEngWhy(false)],
+    [lessonFocus&&!homeScreen&&lessonMore,null,()=>setLessonMore(false)],
+    [lessonFocus&&!homeScreen&&introCard,null,()=>setIntroCard(false),1],
+    [onTalkOpen,'online-talk-close',()=>setOnTalkOpen(false)],
+    [botPick,'bot-back',()=>setBotPick(false)],
+    [revReady,'rev-ready',()=>setRevReady(null),1],
+    [tourOpen,null,()=>setTourOpen(false)],
+    [tourOpen&&tourView!=='list',null,()=>{setTourMsg('');setTourView('list');setTourSel(null);}],
+    [nearbyOpen,null,()=>setNearbyOpen(false)],
+    [friendsOpen,null,()=>setFriendsOpen(false)],
+    [achvOpen,null,()=>setAchvOpen(false)],
+    [menuOpen,null,()=>setMenuOpen(false)],
+    [acctOpen,null,()=>setAcctOpen(false)],
+    [signAsk,'scan-signin-veil',()=>setSignAsk(null)],
+    [fbOpen,null,()=>setFbOpen(false)],
+    [themeOpen,null,()=>setThemeOpen(false)],
+    [skinOpen,null,()=>setSkinOpen(false)],
+    [scanCheck,'scan-check',()=>setScanCheck(null)],
+    [scanCheck&&scanCheck.step===2,'scan-check',()=>setScanCheck(c=>c?{...c,arm:null,step:1}:c)],
+    [lookOpen,'look',()=>setLookOpen(false)],
+    [preview,'gallery-panel',()=>{galBack();setPreview(false);}],
+    [lessonPick,'lesson-pick',()=>setLessonPick(false)],
+    [noteOpen,'lesson-note-sheet',()=>setNoteOpen(false)],
+    [navKid,null,navKid],                                             // a list one of the page's own parts opened (Tactics)
+    [pzGo,'pz-go',()=>setPzGo(null)],
+    [drillPick,'drill-pick',()=>setDrillPick(false)],
+    [brilLib,'bril-lib',()=>setBrilLib(null)],
+    [acctSheet,'acct-sheet-bg',()=>setAcctSheet(false)],
+    [playMovesSheet&&playFit.noMoves&&mode==='play'&&!homeScreen,'moves-panel',()=>setPlayMovesSheet(false)],
+    [revGradeOpen,'rev-grade-sheet',()=>setRevGradeOpen(false)],
+    [revMoreOpen,'rev-why-sheet',()=>setRevMoreOpen(false)],
+    [moreOpen,'more-sheet',()=>{setMoreOpen(false);setResignArm(false);setDrawArm(false);}],
+    [revMore,'rev-sheet',()=>setRevMore(false)],
+    [coachNoteAt!=null,'coach-note-back',()=>setCoachNoteAt(null)],
+    [coachListOpen&&mode==='play',null,()=>setCoachListOpen(false)],
+    [regrade,'regrade-preview',()=>regradeAnswer(false),1],
+    [depthMenu||revDepthMenu,'depth-menu-veil',()=>{setDepthMenu(null);setRevDepthMenu(null);}],
+    [srvSheet,'srv-veil',()=>{setSrvSheet(null);setSrvErr('');}],
+    [askOpen,'ask-veil',()=>setAskOpen(false)],
+    [promo&&!homeScreen&&!(mode==='play'&&_gameOver),null,()=>setPromo(null)],
+    [pzCelebrate,'pz-celebrate',()=>setPzCelebrate(null),1],
+    [celebrate&&celebrate.kind!=='bank','celebrate',()=>setCelebrate(null),1]];
+  const navRef=useRef(null);if(!navRef.current)navRef.current={at:0,top:0,own:null,todo:0,trail:[],sheets:[],taps:0,tapAt:0,movedAt:0,seen:-1,since:0,back:false,asked:null,sure:0,miss:0,t:0,t2:0,url:null};
+  const [,navTick]=useState(0);
+  const navLeave=(p)=>{const k=p.slice(p.lastIndexOf('/')+1);          // what the arrow of screen p does
+    if(p==='coach')setCoachOpen(false);
+    else if(p==='new'){_restoreLiveSettings();setPlaySetup(false);if(setupFromFEN&&review)setSetupFromFEN(null);}
+    else if(p==='new/signin')setPlaySetup(true);
+    else if(p==='puzzle/play')setPzView('roadmap');
+    else if(p==='analyze/drill')exitMistakes();
+    else if(k==='ana'&&review&&review.fromDrill)leaveDrillAnalysis();       // a drill card's board, and a lesson's (LS19: fromLesson too): back to the card or the lesson it came from
+    else if(k==='lesson'){setLessonMore(false);setOpenIdx(null);}
+    else if(k==='ana'){anaModeRef.current=false;setAnaMode(false);_engRestore();setAnaHist([]);setLastMv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};}
+    else if(k==='moves'&&review&&review.summary)setReviewView('summary');
+    else if(k==='moves'||k==='sum')(review&&_ofKept(review.meta)?backToKept:resetReview)();
+    else if(p.indexOf('learn/')===0)setLearnGroup(null);};
+  const navShow=(p)=>{const g=p.split('/')[1]||null;setHomeScreen(p==='coach');    // a screen of another tab again: as a tap on that tab, and the list he was on
+    if(p==='coach')setCoachOpen(true);
+    else if(navIn(p,'learn')){setMode('learn');setOpenIdx(null);setLearnGroup(g);}
+    else if(p==='puzzle'){setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}
+    else if(navIn(p,'analyze'))setMode('analyze');
+    else if(p==='new'){setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}
+    else if(p==='game')setMode('play');};                                      // from New game, which navLeave has just closed over it
+  const navTried=()=>{const P=(drillAnaRef.current||{}).path,e=anaFwd.length?anaFwd[anaFwd.length-1]:game;       // did he move on the analysis board? A lesson's board opens with the lesson's own moves on it (LS19: path), and those are not his
+    return P?(toFEN(e)!==toFEN(P[P.length-1])||(e.history||[]).length!==(P[P.length-1].history||[]).length):anaHist.length>0;};
+  const navBack=()=>{const v=navRef.current,top=v.sheets[v.sheets.length-1],t=v.trail;v.todo--;      // one press of Back
+    if(top){top[2]();return;}
+    if(!t.length){v.todo=0;return;}
+    const p=t[t.length-1].p,q=t.length>1?t[t.length-2].p:null,within=q!==null&&navIn(p,q);
+    if(p==='analyze/run'&&within){v.todo=0;setAnaStopAsk(a=>!a);return;}      // the review would stop: Back asks, as Stop does; once more puts the question away
+    /* what a press would lose, it asks about first; a second one within 4 seconds goes. A game against the computer, in Pass and Play or by days waits for him
+       (PL10), so it is not asked about; a clock that runs does not wait, and the moves he tried on an analysis board are kept nowhere */
+    const lose=(p==='game'&&opponent==='online'&&onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&onlineGame.tc&&onlineGame.tc.kind!=='corr'&&onlineGame.clk)?'Your clock is running. Go back again to leave the board.'
+      :(/\/ana$/.test(p)&&navTried())?'The moves you tried here are not kept. Go back again to leave.':null;
+    if(lose&&!(v.asked===lose&&performance.now()-v.sure<4000)){v.todo=0;v.asked=lose;v.sure=performance.now();toast(lose);return;}
+    v.trail=t.slice(0,-1);v.back=true;if(libWait)libLeave();
+    for(let a=p;a&&a!==q;a=navUpOf(a))if(within||a==='new'||a==='coach'||(navGone(a)&&a!=='game'&&a!=='new/signin'))navLeave(a);
+    if(q===null)setHomeScreen(true);else if(!within)navShow(q);};
+  const navBackRef=useRef(null);navBackRef.current=navBack;
+  const navSync=()=>{const v=navRef.current;if(!NAV_ON||v.own!==null||v.todo>0||v.miss>2)return;     // the browser's step and the app's screen brought together again
+    const w=v.trail.length+v.sheets.filter(r=>!r[3]).length;if(w===v.at)return;
+    if(w>v.at&&v.tapAt>v.movedAt&&performance.now()-v.tapAt<8000){try{while(v.at<w){history.pushState({ct:v.at+1},'');v.top=++v.at;}}catch(e){}return;}
+    if(v.t||Math.min(w,v.top)===v.at)return;                                                         // nothing newer to go to: the step is owed until his next tap
+    v.t=setTimeout(()=>{v.t=0;if(v.own!==null||v.todo>0)return;const to=Math.min(v.trail.length+v.sheets.filter(r=>!r[3]).length,v.top);if(to===v.at)return;
+      v.own=to;v.t2=setTimeout(()=>{v.own=null;v.miss++;v.at=navNo(history.state);navTick(x=>x+1);},1500);history.go(to-v.at);},w<v.at?80:0);};
+  useEffect(()=>{if(!NAV_ON)return;const v=navRef.current;
+    const tap=(e)=>{if(e.key==='Escape')return;v.taps++;v.tapAt=performance.now();setTimeout(navSync,0);};       // Escape is no tap to a browser
+    const pop=(e)=>{const n=navNo(e.state),was=v.at,mine=v.own===n;v.at=n;v.top=Math.max(v.top,n);v.movedAt=performance.now();v.own=null;v.miss=0;clearTimeout(v.t);v.t=0;clearTimeout(v.t2);
+      if(v.url!==null&&location.pathname+location.search!==v.url)try{history.replaceState(history.state,'',v.url);}catch(_e){}   // an invite or a review already opened from the address is not in it again
+      if(mine||n>=was){navSync();return;}                              // Forward has nothing to show: back to where he is
+      v.todo+=was-n;navBackRef.current();navTick(x=>x+1);};
+    try{history.scrollRestoration='manual';if(!history.state||history.state.ct==null)history.replaceState({...history.state,ct:0},'');}catch(e){}
+    v.at=v.top=navNo(history.state);                                   // after a reload in the middle: the app opens on Home, and the first navSync goes back to the first step
+    const evs=['pointerup','keydown','click'];evs.forEach(k=>window.addEventListener(k,tap,true));window.addEventListener('popstate',pop);
+    return()=>{evs.forEach(k=>window.removeEventListener(k,tap,true));window.removeEventListener('popstate',pop);clearTimeout(v.t);clearTimeout(v.t2);};},[]);
+  useEffect(()=>{if(!NAV_ON)return;const v=navRef.current;             // after every drawing of the app
+    const t=navTrail(v.trail,navPlace,v.back?'back':(v.seen===v.taps&&performance.now()-v.since<2000)?'pass':'');v.back=false;
+    if(t!==v.trail){v.trail=t;v.seen=v.taps;v.since=performance.now();}
+    v.sheets=navSheets.filter(r=>r[0]&&(!r[1]||document.querySelector('[data-ct="'+r[1]+'"]')));
+    if(v.todo>0){navBackRef.current();navTick(x=>x+1);}else navSync();});
   return(
     <div ref={rootRef} style={{'--ac':TH.accent,'--acf':TH.fill||TH.accent,'--acInk':acInkFor(TH.fill||TH.accent),'--acSh':acInkFor(TH.fill||TH.accent)==='#ffffff'?'0 1px 1px rgba(0,0,0,.25)':'none' /* readability check A11Y-02 */,'--ac2':TH.accent2,'--acr':TH.rgb,'--ok':'#3ecf7a','--gold':'#f0c24d','--warn':'#e0a83a','--bad':'#e85d4a','--r':'12px','--head':headFont,'--pcfilter':SK.pcf||'brightness(1)' /* #547 item (160): was 'none', and 'none drop-shadow(...)' is an INVALID filter list, so every black piece silently lost both white separation shadows; brightness(1) is a no-op that combines */,minHeight:'var(--ct-full-h,100dvh)'/* #550 check gap cg1: the installed-app shell's screen height when it sets one, so a screen with no tab bar (Pass and Play, the compact review) reaches the bottom edge too */,width:'100%',maxWidth:'100vw',overflowX:'hidden',background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:railed?'center':'flex-start',paddingTop:wide?(sideFull?'env(safe-area-inset-top,0px)':'calc(env(safe-area-inset-top,0px) + 6px)'):(_edge?'calc(env(safe-area-inset-top,0px) + 2px)':'calc(env(safe-area-inset-top,0px) + 8px)'),paddingLeft:_edge?'env(safe-area-inset-left,0px)':'calc(env(safe-area-inset-left,0px) + 3px)',paddingRight:_edge?'env(safe-area-inset-right,0px)':(pageRail?'calc(env(safe-area-inset-right,0px) + '+(TAB_RAIL_W+3)+'px)':'calc(env(safe-area-inset-right,0px) + 3px)'),paddingBottom:wide?(sideFull?((landRev&&vp.h>=600)?'env(safe-area-inset-bottom,0px)':0)/* #554 the iPad landscape job: the board centres between the two strips */:6):(boardNoTabs?'calc(8px + env(safe-area-inset-bottom,0px))' /* #555 B2 (the tab bar job): a board screen with no tab bar keeps the home indicator's inset itself, which the bar's spacer (62 plus the inset) used to hold - without it the installed app at 812 ran the puzzle controls to 802, under the indicator and off its 761 page (gate 320 TC-R555e at text x2) */:((pzLow&&!_hideTabs&&!sideRail)||(revStream&&revFit.flush)?0:8)) /* batch 14 item 3 (amber flags/amber-553-mistakes-drill-short-fit): on an upright puzzle screen the tab bar's reserve (order 99) is the last thing in the column and the fixed bar covers it, so these 8 sat under the bar; SQ's puzzle heightCap counts the same 0 */,fontFamily:"'Segoe UI',system-ui,sans-serif",userSelect:'none',WebkitUserSelect:'none',color:'#fff',transition:'background .3s'}}>
       {tourOpen&&(()=>{
@@ -20346,7 +20487,7 @@ function AppMain(){
         ):(learnGroup==='tactics'||learnGroup==='notation')?(
           <div style={tacRail?{position:'fixed',left:_safeX('left',_tacPad),top:0,bottom:0,right:_safeX('right',_tacPad+8) /* batch 18 LY30 (his 263 B): 8 before the right strip, not 8 from the window's edge - Menu, Flip and Next stood up to 39 points in it on his phone. The board is the height of the window (LB) and does not move; the column gives the room (370 to 323), so Previous and Next draw their triangles alone, by his 239 rule. Gate 466 */,zIndex:3,overflow:'hidden'}:{width:'100%'}}>{/* #550 BSA-L-01: sideways the page takes the space between the edge and the tab rail, free of the 280 learn column */}
             {wide&&!tacRail&&<button onClick={()=>setLearnGroup(null)} style={{...TOP_BTN,width:'auto',padding:'0 12px' /* #550 FMT-A-02/A-14: sideways the Back is the standard 44 high corner button, its words kept (was 68x32) */,fontSize:14,fontWeight:600,marginBottom:12}}>‹ Back</button>}
-            {learnGroup==='notation'?<NotationTrainer light={TH.light} dark={TH.dark} land={tacRail} safeB={safeBot} onBack={()=>setLearnGroup(null)} onMenu={()=>setMenuOpen(true)}/>:<TacticsTrainer light={TH.light} dark={TH.dark} demo={trainerDemo} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={(wide&&!tacRail)?undefined:()=>setLearnGroup(null)} onMenu={(wide&&!tacRail)?undefined:()=>setMenuOpen(true)}/>}{/* #550 a26: on a phone the trainer draws its own bar (back, tabs, menu) */}
+            {learnGroup==='notation'?<NotationTrainer light={TH.light} dark={TH.dark} land={tacRail} safeB={safeBot} onBack={()=>setLearnGroup(null)} onMenu={()=>setMenuOpen(true)}/>:<TacticsTrainer light={TH.light} dark={TH.dark} demo={trainerDemo} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={(wide&&!tacRail)?undefined:()=>setLearnGroup(null)} onMenu={(wide&&!tacRail)?undefined:()=>setMenuOpen(true)} onSheet={setNavKid}/>}{/* #550 a26: on a phone the trainer draws its own bar (back, tabs, menu) */}
           </div>
         ):learnGroup==='train'?((()=>{
           const trainable=LIB.map((o,i)=>i).filter(i=>{const g=groupOf(LIB[i].cat);return g==='openings'||g==='gambits';});
