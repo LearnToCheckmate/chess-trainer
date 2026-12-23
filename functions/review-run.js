@@ -94,15 +94,14 @@ async function runReview(eng, pgn, lv, opts) {
   // (2b) BR10: a deeper review's candidate Brilliants are graded on their Quick (depth 16) numbers too. The app reads its stored Quick review
   // first; the server holds none, so it searches them as importGame does when the cache has none (revQ16Fill: each candidate's table group
   // from its cleared start at the Quick depth) and keeps them with the entry (q16), where the app reads them.
-  // (2a) RV52: a forced reply's score is carried back, and each big slip's two positions are searched once more, C.REV_AGAIN_DX plies deeper, each from
-  // a cleared table (importGame's step 2; opts.again === false leaves it out, for the gate that measures what it adds)
+  // (2a) RV52: a forced reply's score is carried back, and a score that makes a big slip and stands alone is searched once more, C.REV_AGAIN_DX plies deeper,
+  // from a cleared table (importGame's step 2, C.revLookAgain; opts.again === false leaves it out)
   const q16 = {}; let qOn = false, ag = null, X = null;
   const prs = () => X || (X = C.revPairs(res, {evW, ev2W, bU, aU}, ag));
   const grade = (i) => { try { return C.revGradePly(res, prs(), i, C.MISSED_BRIL, qOn ? {quick: null, kept: q16} : null); } catch (e) { return null; } };
   if (opts.again !== false) {
-    const ask = C.revAgainAsk(res, prs(), grade); const p = {};
-    for (const k of ask.p) { const r = await one(fen(k), true, dx + C.REV_AGAIN_DX); if (r.ok && (r.mate != null || r.cp != null)) { const v = C.revStoreOf(res.positions[k], r); p[k] = [v.cpW, v.cp2W, v.bm, v.alt, v.pv]; } }
-    ag = {i: ask.i, p}; X = null;
+    const r = await C.revLookAgain(res, prs(), grade, null, async (ps) => { const got = {}; for (const k of ps) got[k] = await one(fen(k), true, dx + C.REV_AGAIN_DX); return got; });
+    ag = r.ag; X = null;
   }
   const postL = (i) => { const q = prs(), x = q.P[i]; return x.deep ? x.pv1 : C.revLineAt(res, q, pvU, i + 1); };
   const preL = (i) => { const q = prs(), x = q.P[i]; return x.deep ? x.pv : x.held ? [x.b].concat(postL(i) || []) : C.revLineAt(res, q, pvU, i); };
