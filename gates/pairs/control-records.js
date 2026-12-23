@@ -54,7 +54,8 @@ function linesOf(S,tag){
     const total=r.pass+r.fail.length;
     if(total>top){no.push(nm+': the broken copy ran '+total+' lines and the real code '+top+', so control-audit would refuse the total');continue;}
     if(!/^[0-9a-f]{12}$/.test(t.md5||'')){no.push(nm+': no bundle md5');continue;}
-    const src=S.kind==='before'?'THE TREE BEFORE ('+S.from.slice(0,8)+'\'s chess.jsx)':'gates/pairs/jobs/'+S.id+'.json, break '+nm;
+    const ev=Object.entries(S.env||{}).map(([k,v])=>k+'='+v).join(' ');   // a run narrowed by a switch says so: a count with no scope cannot be checked (CLAUDE.md); a pairs job's file holds its own
+    const src=S.kind==='before'?'THE TREE BEFORE ('+S.from.slice(0,8)+'\'s chess.jsx'+(ev?', '+ev:'')+')':'gates/pairs/jobs/'+S.id+'.json, break '+nm;
     out.push({key:S.kind+' '+S.id+' '+nm,line:'// CONTROL-RECORD: '+S.base.slice(0,8)+' '+S.date+' total='+total+' red='+r.fail.length+' scope=trial:'+t.md5+' how='+(tag?tag+' ':'')+MARK+' '+src+': '+one(t.why||nm,260)
       +' - red: '+ids(r.fail)+'; the real code (bundle '+real.md5+') '+top+' of '+top+' in the same run'+(t.runs.length>1?' (the run with the most red of '+t.runs.length+')':'')});}
   return {out,no};
@@ -164,6 +165,7 @@ function selftest(){
     w('gates/regress/01-a.js',GATE+"L.say(c,'TC-A3 three');\n");x=q(()=>write(T,D,{tag:'T',dry:true}));t(x.rc===0&&/^WOULD /.test(x.out)&&!/CONTROL-RECORD/.test(rd('gates/regress/01-a.js')),'C11 a gate that only grew can take the line; --dry says so and writes nothing');
     const B={kind:'before',id:'01-a',gate:'gates/regress/01-a.js',from:'1234567890ab',base:sha,date:'2026-12-23',at:'x',tries:[real,brk({name:'before',why:'the old words',runs:readRuns(log(11,['TC-A2 two']))})]};
     t(linesOf(B,'T').out[0].line.includes(' how=T '+MARK+' THE TREE BEFORE (12345678\'s chess.jsx): the old words - red: TC-A2; '),'C12 the tree before a change gives its line too, and says which tree');
+    t(linesOf(Object.assign({},B,{env:{CT_G1_ONLY:'A',CT_G1_GEOS:'se'}}),'T').out[0].line.includes(' THE TREE BEFORE (12345678\'s chess.jsx, CT_G1_ONLY=A CT_G1_GEOS=se): the old words'),'C12b and the switches it was narrowed with');
     // C13 THE SUBJECT REMOVED (CLAUDE.md): with each refusal taken out, exactly the arm that holds it goes red
     if(process.env.CT_CR_SUBJECT!=='off'){const me=fs.readFileSync(__filename,'utf8').replace("require('./run-pairs.js')",()=>'require('+JSON.stringify(path.join(HERE,'run-pairs.js'))+')');
       for(const [tag,a,b,arms] of [['the real code need not be green',"if(!real||real.outcome!=='PASSED'){","if(!real){",'C4'],['a break need not be caught',"if(t.outcome!=='CAUGHT'){","if(false){",'C3b'],['a caught break need not show a FAIL',"if(!r||!r.fail.length){","if(!r){",'C6'],
