@@ -3137,6 +3137,15 @@ As a player opening the Account sheet, however I hold the phone, I can always re
 - Sign out and Delete account open their step at its top, so its question is the first thing I read. (TC-AC9e)
 - Every button on the sheet is 44 points tall or more. (TC-AC9f)
 - The Close closes it from every step, and nothing is signed out or deleted by it. (TC-AC9g, TC-AC9h)
+### US-R281 Nothing saved on my phone can stop the app from opening
+*Added in batch 18 (#557, builder seat B1), jobs/a-bad-stored-value-cannot-stop-the-app-2026-12-23 (HM12): Kunal's answer B on question 267, 23 Dec 2026, all of the app audit's other fixes; the finding is A7-01. With the mistakes list holding the word null, or the badges or the followed accounts holding a number, the app said "Something went wrong" at every start, and Reload brought the same screen back, because the value was still there. A player could be locked out for good, and most of these values follow the account to a second device.*
+As a player, whatever has gone wrong in what the app saved, it opens, and nothing I have that is still good is lost.
+- Any one saved value of the wrong kind, or cut off in the middle, and Home opens; that part starts empty. (TC-HM12a, TC-HM12b, TC-HM12c, TC-HM12e)
+- A list with one bad entry keeps all its good ones, my imported games too. (TC-HM12d, TC-HM12m)
+- What was bad is not thrown away: it is kept as it was, under another name, in a full store as well. Signing out takes it away with the rest. (TC-HM12d, TC-HM12e, TC-HM12i, TC-HM12j)
+- What is good is not touched: not one letter of it changes when the app starts. (TC-HM12f, TC-HM12g, TC-HM12h)
+- A bad value in my account is not taken over the good one on this phone. (TC-HM12k, TC-HM12l)
+- If the app stops at the same screen twice in a row, that screen offers to reset this device's data. It asks first, it is never there the first time, my look and sound settings stay, and signed in my progress comes back from my account. (TC-HM12n, TC-HM12o, TC-HM12p, TC-HM12q, TC-HM12r)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.

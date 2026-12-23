@@ -14,6 +14,62 @@ const LOG_ENDPOINT = "";
    until Kunal has published those two rules files in the Firebase console himself: then this one constant turns to true in a build. Until
    then nothing leaves the device and it keeps its last 50 notes, as before. Gate 298 TC-R539a..e. */
 const FB_CLOUD_SEND = false;
+/* HM12 (batch 18, B1; jobs/a-bad-stored-value-cannot-stop-the-app-2026-12-23; the app audit's finding A7-01): WHAT THIS PHONE HOLDS IS CHECKED BEFORE
+   THE APP READS IT. One saved value of the wrong kind - the mistakes list holding null, the badges or the followed accounts holding a number - threw
+   while Home was being drawn, and Reload brought the same screen back for good, because the value was still there. storeCheck runs once, here, before
+   anything in this file reads the store. STORE_KIND says what each saved list and record is made of, and asks for no more than the app needs of it, so
+   that every shape an older build wrote passes.
+     A value that is what it should be is not touched: not written, not moved, not spelled again.
+     A value that is not (another kind, or text that is no longer JSON) is SET ASIDE: kept whole under a name the app does not read (storeAsideName:
+     ct_mymistakes becomes cx_mymistakes, which is no longer, so it fits in a full store too), and the app starts with that part empty.
+     A list or record with one bad entry is set aside whole in the same way, and every good entry stays where it was.
+   The same check (storeFit) reads what arrives from the account, so a bad value cannot travel from one phone to another. Signing out and the reset take
+   the copies away with the rest (ctDeviceWipeKeys). The two review caches (ct_evalcache, ct_anapart) are large and read only when a review opens, so
+   they are checked where they are read, and what is bad in them is dropped: the engine works it out again. */
+const SK_BAD={};   // what a check answers for a value it cannot use; a good value is answered as it is, the very same one
+const skObj=(v)=>(v&&typeof v==='object'&&!Array.isArray(v))?v:SK_BAD;
+const skStr=(v)=>typeof v==='string'?v:SK_BAD;
+const skNum=(v)=>(typeof v==='number'&&isFinite(v))?v:SK_BAD;
+const skId=(v)=>((typeof v==='string'&&v)||typeof v==='number')?v:SK_BAD;
+const skList=(c)=>(v)=>{if(!Array.isArray(v))return SK_BAD;let ch=false;const out=[];for(const x of v){const r=c(x);if(r!==x)ch=true;if(r!==SK_BAD)out.push(r);}return ch?out:v;};   // a list: each entry through c
+const skMap=(c)=>(v)=>{if(skObj(v)===SK_BAD)return SK_BAD;let out=null;for(const k of Object.keys(v)){const r=c(v[k]);if(r===v[k])continue;out=out||{...v};if(r===SK_BAD)delete out[k];else out[k]=r;}return out||v;};   // a record of many entries: each value through c
+const skRec=(f,need)=>(v)=>{if(skObj(v)===SK_BAD)return SK_BAD;let out=null;for(const k of Object.keys(f)){if(v[k]==null)continue;const r=f[k](v[k]);if(r===v[k])continue;out=out||{...v};if(r===SK_BAD)delete out[k];else out[k]=r;}
+  const o=out||v;return (need||[]).every(k=>o[k]!=null)?o:SK_BAD;};   // a record with named fields: a field of the wrong kind goes, the others stay; without one it needs (need) it is no use
+const SK_CARD=skRec({fen:skStr,uci:skStr,label:skStr,why:skStr,hint:skStr,played:skStr},['fen']);   // a drill card
+const SK_GAME=skRec({pgn:skStr,white:skStr,black:skStr,src:skStr,acct:skStr,date:skNum},['pgn']);   // an imported game's row
+const SK_TALLY=skRec({bril:skNum,great:skNum,best:skNum,grt:skNum,inacc:skNum,mist:skNum,blun:skNum,obril:skNum});
+const STORE_KIND={
+  ct_mymistakes:skList(SK_CARD),ct_mybrilliancies:skList(SK_CARD),ct_followbril:skList(SK_CARD),
+  ct_accts:skList((v)=>(typeof v==='string'&&v)?v:SK_BAD),ct_acctask_pending:skList(skStr),ct_acctforget:skList(skStr),
+  ct_acctmine:skObj,ct_acctasked:skObj,ct_acctcap:skObj,ct_acctfresh:skMap(skObj),ct_acctgames:skMap(skList(SK_GAME)),
+  ct_pasted:skList(skRec({id:skStr,pgn:skStr,white:skStr,black:skStr},['id','pgn'])),
+  ct_gamestats:skMap(SK_TALLY),ct_gdepth:skMap(skNum),ct_askwhy:skMap(skRec({qa:skList(skObj)})),ct_srvjobs:skList(skRec({id:skId},['id'])),
+  ct_achv:skList(skStr),ct_train:skMap(skRec({reps:skNum,last:skNum,due:skNum})),ct_learnprog:skMap(skRec({days:skList(skStr),bseq:skNum})),
+  ct_lessonfin:skRec({n:skNum,by:skMap(skNum),at:skNum},['n','by']),ct_tacsolved:skList(skNum),ct_pzshown:skObj,ct_hintprefs:skObj,ct_feedback:skMap(skStr),ct_feedback_notes:skList(skObj),
+  ct_daily:skRec({date:skStr,count:skNum,streak:skNum}),ct_daily3:skRec({date:skStr,lesson:skNum,puz:skNum}),
+  ct_rating:skRec({r:skNum,n:skNum},['r']),ct_rated:skList(skId),ct_coachtargets:skList(skStr),ct_coachtier:skRec({cleared:skNum,swapsLeft:skNum,swapAt:skNum}),
+  ct_coachgames:skList(skRec({id:skId,pgn:skStr},['id','pgn'])),ct_keptgame:skObj,ct_regrade550:skObj,ct_country:skObj,ct_galaside:skObj,
+  ct_syncmeta:skRec({t:skObj,s:skMap(skObj)}),
+  'chesstrainer.progress.v1':skRec({solved:skObj,onlineIds:skObj,streak:skNum,streakAt:skNum,best:skNum,xp:skNum,online:skNum})};
+// a stored text against its kind: the same text when nothing is wrong (or the key has no kind, or holds nothing), the text of what is good in it, or null
+const storeFit=(k,t)=>{const c=Object.prototype.hasOwnProperty.call(STORE_KIND,k)?STORE_KIND[k]:null;if(!c||t==null||t==='')return t;let v;try{v=JSON.parse(t);}catch(e){return null;}
+  const r=c(v);return r===v?t:r===SK_BAD?null:JSON.stringify(r);};
+const storeAsideName=(k,i)=>'c'+(i?i+1:'x')+'_'+k.replace(/^ct_|^chesstrainer\./,'');   // cx_mymistakes, then c2_, c3_ ... : never longer than the key itself
+const STORE_ASIDE=/^c[x2-9]_/;
+const STORE_SET_ASIDE=[];   // the keys this start set something aside for (window.__ctAside, read by gate 470 and by the harness)
+function storeSetAside(k,t,good){
+  let nm=null;for(let i=0;i<9&&nm===null;i++){const n=storeAsideName(k,i),h=localStorage.getItem(n);if(h===t)nm='';else if(h===null)nm=n;}   // '': this very text is already kept
+  let kept=!nm;if(nm)try{localStorage.setItem(nm,t);kept=true;}catch(e){}
+  if(good===null)localStorage.removeItem(k);else localStorage.setItem(k,good);
+  if(!kept){try{if(good===null){localStorage.setItem(nm,t);kept=true;}}catch(e){}   // a full store: the name is no longer than the key, so it fits once the key is gone
+    if(!kept)STORE_LATE['aside:'+k]=t;}   // the good part stays under the key and there is no room for a second copy: the games' own store (IndexedDB) takes it, once it is open
+  STORE_SET_ASIDE.push(k);}
+const STORE_LATE={};
+function storeCheck(){try{if(typeof localStorage==='undefined')return;
+    for(const k of Object.keys(STORE_KIND)){try{const t=localStorage.getItem(k);if(t===null)continue;const g=storeFit(k,t);if(g!==t)storeSetAside(k,t,g);}catch(e){}}
+  }catch(e){}
+  try{if(typeof window!=='undefined')window.__ctAside=STORE_SET_ASIDE;}catch(e){}}
+storeCheck();
 /* #553 (jobs/one-set-of-navigation-symbols-means-one-thing-everywhere-in-the-app-2026-11-23; run-answers orchestrator-B14-Q14-2026-11-24, his
    pick A): the worded start buttons carry no play sign - Start game, Continue, Got it, play, Play this position (and its vs Computer form),
    Start training / Train next puzzle, the review's why chip and the gallery's Play - so the play sign means only playing a line (gate 227). */
@@ -787,9 +843,12 @@ function acctIdbOpen(){
 async function acctIdbReadAll(){
   const db=await acctIdbOpen(); if(!db)return null;
   return new Promise(res=>{try{
-    const tx=db.transaction(ACCT_IDB_OS,'readonly'),out={};const rq=tx.objectStore(ACCT_IDB_OS).openCursor();
-    rq.onsuccess=()=>{const c=rq.result;if(c){if(Array.isArray(c.value))out[String(c.key)]=c.value;c.continue();}};
-    tx.oncomplete=()=>res(out); tx.onerror=()=>res(null); tx.onabort=()=>res(null);
+    const tx=db.transaction(ACCT_IDB_OS,'readonly'),out={},fix={};const rq=tx.objectStore(ACCT_IDB_OS).openCursor();
+    /* HM12: the same rule as storeCheck. A record that is not a list, or a row that is not a game, stopped every list the app builds from these; what is
+       good in it is used, and the record as it was is kept beside it under 'aside:' and its name, which no reader takes for an account. The record itself is
+       left to the next refresh of that account, which writes what is held and what is new */
+    rq.onsuccess=()=>{const c=rq.result;if(c){const id=String(c.key);if(id.indexOf('aside:')!==0){const r=skList(SK_GAME)(c.value),g=r===SK_BAD?[]:r;out[id]=g;if(g!==c.value)fix['aside:'+id]={was:c.value};}c.continue();}};
+    tx.oncomplete=()=>{res(out);if(Object.keys(fix).length)acctIdbWrite(fix,[]);}; tx.onerror=()=>res(null); tx.onabort=()=>res(null);
   }catch(e){res(null);}});
 }
 // puts and deletes in ONE transaction; true only when it COMMITTED (a quota failure aborts it whole).
@@ -825,7 +884,7 @@ function nearbyArea(z){const t=String(z||'').trim().toLowerCase();if(!t)return '
 // device's progress belongs to, so a DIFFERENT account signing in later starts clean instead of absorbing it (see the onAuth handler).
 const CT_WIPE_KEEP=new Set(['ct_theme','ct_sound','ct_skin','ct_pieceSet','ct_hideEval','ct_depth','ct_evalgraph','ct_layoutgrid','ct_safe','ct_pool','ct_vc_timeout_ms','ct_vc_noring','ct_scsteps','ct_schold','ct_scmax','ct_coachfree','ct_book_table','ct_demodone','ct_hintprefs','ct_bot','ct_engdet','ct_welcome' /* #555 AUD-H21: the welcome is asked once per device, like the demo */]);
 const ctWipeKeep=(k)=>CT_WIPE_KEEP.has(k)||/mig\d|^ct_regrade\d|_reset_v\d|_migrated$/.test(k);
-function ctDeviceWipeKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k)continue;if((k.indexOf('ct_')===0&&!ctWipeKeep(k))||k==='chesstrainer.progress.v1')out.push(k);}}catch(e){}return out;}
+function ctDeviceWipeKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k)continue;if((k.indexOf('ct_')===0&&!ctWipeKeep(k))||k==='chesstrainer.progress.v1'||STORE_ASIDE.test(k)/* HM12: what was set aside is his data too */)out.push(k);}}catch(e){}return out;}
 // opts.set: keys to write once the wipe is done; opts.freeze: the caller reloads next, so every later localStorage write is dropped -
 // the running app still holds the old player's state in memory, and its persistence effects would otherwise write it straight back
 // in the moment before the reload (measured: the puzzle mirror did exactly that 400ms after a wipe).
@@ -1037,6 +1096,7 @@ async function acctGamesLoadAsync(){
 }
 // started once, when the bundle loads, so the read is under way before the first render asks for it
 const ACCT_LOAD_P=(typeof window!=='undefined')?acctGamesLoadAsync().catch(()=>{ACCT_MODE='ls';return null;}):Promise.resolve(null);
+if(Object.keys(STORE_LATE).length)ACCT_LOAD_P.then(()=>acctIdbWrite(STORE_LATE,[])).catch(()=>{});   // HM12: a set-aside copy that found no room in a full store
 const acctId=(src,user)=>src+':'+String(user||'').trim().toLowerCase().replace(/^@/,'');
 /* batch 18 ON4 (jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20; Kunal's Desk 228 pick A, 20 Dec 2026): A FRIEND IS
    ADDED BY A SHORT @USERNAME, not the 28-character account ID. The rule, in his words: 3 to 20 letters, digits or underscore; not case
@@ -7646,16 +7706,38 @@ function _TabBar({active,go,side,sideRight}){
 /* #550 errors check ERR-13 (US-R154): A TOP-LEVEL ERROR BOUNDARY. There was none, so a render error on any screen left a blank page with the
    'Loading' text gone. Now the player reads what happened and can reload, with the build stamp for the report. The error still goes to the
    console. The app's own state is not touched. */
+/* HM12, its second half (batch 18, B1): A WAY OUT WHEN RELOAD BRINGS THE SAME SCREEN BACK. storeCheck reads the kind of what is stored, not every sentence
+   in it, so a fault nobody has met yet could still stop the app at each start. The second page in a row to end here (ERR_ROW; a first error never) offers to
+   reset this device's data. It asks first. It is the clearing a sign-out does (ctDeviceWipe): his progress, reviews and saved games go, the look, the sound
+   and the board settings stay. The device stays marked as his account's (ct_owner), so a signed-in player's progress comes back from the account as soon
+   as the app has opened. 'In a row' is this page and the one before it, and only when this one got here within two minutes of its start: an error an
+   hour into a session that opened well is a first one. */
+const ERR_ROW_K='ct_errrow';
+const ERR_ROW=(()=>{let n=0;for(const st of ['sessionStorage','localStorage']){try{const s=window[st],v=+s.getItem(ERR_ROW_K)||0;if(v>n)n=v;if(v)s.removeItem(ERR_ROW_K);}catch(e){}}return n;})();   // read as the file loads, and cleared: a page that opens well ends the row
+const errRowNow=()=>{let t=0;try{t=performance.now();}catch(e){}return (ERR_ROW>0&&t<120000)?ERR_ROW+1:1;};
 class CtErrorBoundary extends Component{
-  constructor(p){super(p);this.state={err:null};}
-  static getDerivedStateFromError(e){return {err:e||new Error('render error')};}
-  componentDidCatch(e,info){try{console.error('[ct] render error',e,info&&info.componentStack);}catch(_e){}}
-  render(){if(!this.state.err)return this.props.children;
-    return(<div data-ct="app-error" role="alert" style={{position:'fixed',inset:0,display:'flex',alignItems:'center',justifyContent:'center',padding:24,boxSizing:'border-box',background:'#0d1015',color:'#fff',fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center',zIndex:99999}}>
-      <div style={{maxWidth:360}}>
-        <div style={{fontSize:20,fontWeight:800,marginBottom:8}}>Something went wrong</div>
-        <div style={{fontSize:15,lineHeight:1.45,color:'rgba(255,255,255,.82)',marginBottom:16}}>This screen hit an error. Your progress is saved on this device. Reload to carry on.</div>
-        <button onClick={()=>{try{window.location.reload();}catch(e){}}} style={{minHeight:46,minWidth:160,borderRadius:12,border:'none',background:'#6ea8fe',color:'#0b0d10',fontSize:16,fontWeight:800,cursor:'pointer'}}>Reload</button>
+  constructor(p){super(p);this.state={err:null,row:0,ask:0};}
+  static getDerivedStateFromError(e){return {err:e||new Error('render error'),row:errRowNow()};}
+  componentDidCatch(e,info){try{console.error('[ct] render error',e,info&&info.componentStack);}catch(_e){}
+    for(const st of ['sessionStorage','localStorage']){try{window[st].setItem(ERR_ROW_K,String(errRowNow()));}catch(_e){}}}
+  async reset(){if(this.state.ask===2)return;this.setState({ask:2});
+    let own=null;try{own=localStorage.getItem('ct_owner');}catch(e){}
+    try{await ctDeviceWipe({set:own?{ct_owner:own}:{},freeze:true});}catch(e){}
+    try{sessionStorage.removeItem(ERR_ROW_K);}catch(e){}
+    try{window.location.reload();}catch(e){}}
+  render(){if(!this.state.err)return this.props.children;const again=this.state.row>1,ask=this.state.ask;
+    const B=(bg,ink)=>({minHeight:46,minWidth:160,padding:'0 16px',borderRadius:12,border:bg?'none':'1px solid rgba(255,255,255,.34)',background:bg||'transparent',color:ink,fontSize:16,fontWeight:800,cursor:'pointer',fontFamily:'inherit'});
+    return(<div data-ct="app-error" role="alert" style={{position:'fixed',inset:0,display:'flex',overflowY:'auto',padding:24,boxSizing:'border-box',background:'#0d1015',color:'#fff',fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center',zIndex:99999}}>
+      <div style={{maxWidth:360,margin:'auto'}}>
+        <div style={{fontSize:20,fontWeight:800,marginBottom:8}}>{ask?'Reset this device\u2019s data?':'Something went wrong'}</div>
+        <div style={{fontSize:15,lineHeight:1.45,color:'rgba(255,255,255,.82)',marginBottom:16}}>{ask?'Your progress, reviews and saved games are cleared from this device. Your look and sound settings stay. If you are signed in, your progress comes back from your account. If you are not, it is gone for good.'
+          :again?'Reload did not fix it. Try it once more, or reset this device\u2019s data.':'This screen hit an error. Your progress is saved on this device. Reload to carry on.'}</div>
+        {ask?(<div style={{display:'flex',flexWrap:'wrap',gap:10,justifyContent:'center'}}>
+          <button onClick={()=>this.setState({ask:0})} disabled={ask===2} style={{...B('#6ea8fe','#0b0d10'),opacity:ask===2?.5:1}}>Keep my data</button>
+          <button onClick={()=>this.reset()} disabled={ask===2} style={{...B('','#ffb4b4'),borderColor:'rgba(255,120,120,.6)'}}>{ask===2?'Resetting\u2026':'Reset'}</button></div>)
+        :(<div style={{display:'flex',flexWrap:'wrap',gap:10,justifyContent:'center'}}>
+          <button onClick={()=>{try{window.location.reload();}catch(e){}}} style={B('#6ea8fe','#0b0d10')}>Reload</button>
+          {again&&<button onClick={()=>this.setState({ask:1})} style={B('','#fff')}>Reset this device’s data</button>}</div>)}
         <div style={{marginTop:14,fontSize:12,color:'rgba(255,255,255,.55)'}}>{'Build '+(BUILD_INFO||'dev build')}</div>
       </div></div>);}
 }
@@ -7927,7 +8009,8 @@ function AppMain(){
       const lm=syncMetaLoad(),cm=syncMetaRead(prog&&prog[SYNC_META]),mm=syncMetaMerge(lm,cm);
       let acctsBefore=[];try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'[]');if(Array.isArray(a))acctsBefore=a;}catch(e){}
       syncQuietRef.current=true;
-      if(prog){SYNC_KEYS.forEach(k=>{try{let cloudV=prog[k];if(cloudV==null)return;if(k==='ct_lastlesson')cloudV=migPulledLastLesson(cloudV,prog);if(k==='ct_coachtargets'){try{cloudV=JSON.stringify(migSlate(JSON.parse(cloudV)));}catch(e){}}const localV=localStorage.getItem(k);
+      if(prog){SYNC_KEYS.forEach(k=>{try{let cloudV=prog[k];if(cloudV==null)return;cloudV=storeFit(k,String(cloudV));if(cloudV==null)return;   /* HM12: a value of the wrong kind is not taken from the account (this device's own stays, and goes up in its place); of a list with a bad entry the good ones are */
+        if(k==='ct_lastlesson')cloudV=migPulledLastLesson(cloudV,prog);if(k==='ct_coachtargets'){try{cloudV=JSON.stringify(migSlate(JSON.parse(cloudV)));}catch(e){}}const localV=localStorage.getItem(k);
         if((k==='ct_ccuser'||k==='ct_liuser')){const cv=String(cloudV).trim();if(cv&&!(localV||'').trim()){raw(k,cv);namesIn[k==='ct_ccuser'?'cc':'li']=cv;applied++;}return;}   /* #550 his report (a): the account's username fills an empty box; a name typed on this device is kept */
         /* #547 item (136), jobs/the-cloud-sync-pull-writes-ct-gamestats-past-the-stamp-2026-10-09: ct_gamestats is a MAP of per-game
            tallies: keep the union of games, this device's entry winning where both have one (it carries the stamp this build writes),
@@ -7944,7 +8027,7 @@ function AppMain(){
       }catch(e){}});
         /* #550 SYN-01: the followed accounts. The merged list (both devices' accounts, less the ones removed on either) is compared with
            this device's: an account that arrived is fetched (quietly, one at a time) and one removed elsewhere is forgotten here. */
-        try{const mv=syncMerge('ct_accts',JSON.stringify(acctsBefore),String(prog.ct_accts||'[]'),lm,cm,mm);const merged=mv!=null?JSON.parse(mv):acctsBefore;
+        try{const mv=syncMerge('ct_accts',JSON.stringify(acctsBefore),storeFit('ct_accts',String(prog.ct_accts||'[]'))||'[]',lm,cm,mm);const merged=mv!=null?JSON.parse(mv):acctsBefore;
           const add=merged.filter(x=>acctsBefore.indexOf(x)<0&&/^(cc|li):./.test(x)),del=acctsBefore.filter(x=>merged.indexOf(x)<0);
           add.forEach(id=>{const S=mm.s.ct_accts||(mm.s.ct_accts={});const p=S[id]||[0,0];if(!(+p[0]>0))S[id]=[1,+p[1]||0];});   // kept alive in the meta until its games arrive, so a push before the fetch does not lose it
           if(add.length||del.length){cloudAcctsRef.current={add,del};setCloudAcctsTick(t=>t+1);applied++;}}catch(e){}}
@@ -14482,7 +14565,7 @@ function AppMain(){
   // #341: a finished Stockfish pass is worth keeping. Key on the exact move list plus the movetime budget, store only the engine's own output
   // (white-POV centipawns, the second line, the best move per ply); everything else the review shows is derived from those in pure JS.
   const evalCacheKey=evalCacheKeyOf;   /* #549 item (66): a set-up game's key carries its start, so the same SANs from two positions cannot share evaluations; an ordinary game's key is unchanged. #555 B2 (job 51): top-level, so the server review writes under the same key */
-  const evalCacheAll=()=>{try{return JSON.parse(localStorage.getItem('ct_evalcache')||'{}')||{};}catch(e){return {};}};
+  const evalCacheAll=()=>{try{const o=skMap(skObj)(JSON.parse(localStorage.getItem('ct_evalcache')||'{}'));return o===SK_BAD?{}:o;}catch(e){return {};}};   /* HM12: one bad entry made every later write of this cache fail (its sort by age reads each entry), so no review was kept again */
   const evalCacheGet=(k)=>{try{const all=evalCacheAll();const v=all[k];if(!v)return null;v.at=Date.now();try{localStorage.setItem('ct_evalcache',JSON.stringify(all));}catch(e){}return v;}catch(e){return null;}};
   /* #550 item (79) [jobs/precompute-reviews-while-the-app-is-open-2026-09-23, part (2)]: EVERY REVIEW HE RUNS IS KEPT, not the 24 most
      recently touched. The bound is now the store itself: a soft cap of EVAL_CACHE_MAX entries, and when the browser refuses the write
@@ -14498,7 +14581,7 @@ function AppMain(){
      positions (the review's own table groups, each searched from a cleared table, so a group read back gives the numbers a fresh search
      gives), under the review's cache key; at most ANA_PART_MAX unfinished reviews; dropped when the review is cached whole. */
   const ANA_PART_MAX=3;
-  const anaPartAll=()=>{try{return JSON.parse(localStorage.getItem('ct_anapart')||'{}')||{};}catch(e){return {};}};
+  const anaPartAll=()=>{try{const o=skMap(skRec({r:skObj}))(JSON.parse(localStorage.getItem('ct_anapart')||'{}'));return o===SK_BAD?{}:o;}catch(e){return {};}};   /* HM12 */
   const anaPartGet=(k)=>{const v=anaPartAll()[k];return (v&&v.r)?v.r:{};};
   const anaPartPut=(k,rs)=>{try{const all=anaPartAll();const cur=(all[k]&&all[k].r)||{};for(const i of Object.keys(rs))cur[i]=rs[i];all[k]={r:cur,at:Date.now()};
     const ks=Object.keys(all).filter(x=>x!==k).sort((a,b)=>(all[a].at||0)-(all[b].at||0));while(ks.length+1>ANA_PART_MAX)delete all[ks.shift()];

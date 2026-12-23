@@ -291,3 +291,4 @@
 397	396	raise	2026-12-23	557	build__1797783639411	AC9 (batch 18, B2): gate 472 - the Account sheet fits, and its buttons are 44	-	d3e3525e7fe1
 398	397	raise	2026-12-23	557	build__1797783639411	LS21 (batch 18, B6): gate 481 - two lesson notes match their boards; Gambits & Traps has one name	-	67d7e2f03e9a
 399	398	raise	2026-12-23	557	build__1797783639411	LS22 (batch 18, B5): gate 478 - one set of move buttons in lessons	-	a3e9d3f2a445
+400	399	raise	2026-12-23	557	build__1797783639411	HM12 (batch 18, B1): gate 470 - a stored value of the wrong kind cannot stop the app from opening	-	340ea2a7195c

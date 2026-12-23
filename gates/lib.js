@@ -614,7 +614,11 @@ async function launch(opts={}){
   const b={browser,ctx,page,geo,errs,noise,url:srv.url,bundleMd5:srv.md5,name:opts.name||'run',
     async open(p){await page.goto(srv.url+(p||'index.html'),{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>{const r=document.getElementById('root');return r&&r.children.length&&!document.getElementById('boot');},null,{timeout:30000});
-      await page.waitForTimeout(opts.settle||900);await sayTextMetrics(page);return b;},
+      await page.waitForTimeout(opts.settle||900);await sayTextMetrics(page);
+      // HM12 (batch 18, B1): the app checks its store before it reads it and sets aside what is of the wrong kind. A gate that did not mean to seed a bad
+      // value and shows this line has found a check that is too strict - or a seed no version of the app ever wrote. A note, never an assertion.
+      try{const as=await page.evaluate(()=>(window.__ctAside||[]).slice());if(as.length)console.log('     store check: this start set aside '+as.join(', ')+' (HM12, storeCheck in chess.jsx)');}catch(e){}
+      return b;},
     async stamp(){return page.evaluate(()=>{const m=document.documentElement.innerHTML.match(/#\d{3,4} - 20\d\d-\d\d-\d\d \d\d:\d\d ET/);return m?m[0]:null;});},
     async settle(ms){await page.waitForTimeout(ms==null?600:ms);},
     // ENGINE FAILURE readout (see launch): null when the launch did not ask for engineFail.
