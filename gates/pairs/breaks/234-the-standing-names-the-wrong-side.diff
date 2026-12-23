@@ -1,9 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 738183bf..b7d41a62 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -2516,5 +2516,5 @@
+@@ -2950,5 +2950,5 @@ function rtStand(ev,V,uc){if(typeof ev!=='number')return '';const e=V.k?(uc==='w
    if(!w)return 'The game is about even.';
    if(V.k)return e>0?('You are '+w+'.'):(w==='winning'?'You are losing.':('Your opponent is '+w+'.'));
 -  return (e>0?'White':'Black')+' is '+w+'.';}
 +  return (e>0?'Black':'White')+' is '+w+'.';}
- /* the ladder (4c) for a slip by `M`: W1 mate, W2 a piece left to be taken, W3 something the better move took, W4 a reply that forks,
-    W5 a reply whose follow-up threatens a fork, a piece or mate, W6 a reply the natural capture of which loses more; W7 (the engine
+ // RV51: does the line played from g (the side to move takes first) capture the piece standing on (r,c) before it moves away? And the cheapest piece that can take it now.
+ function rtTakenOn(g,ucis,r,c){try{let cur=g;const me=g.turn;for(const u of ucis||[]){const m=uciToMove(cur,String(u||''));if(!m)return false;if(m.tr===r&&m.tc===c)return cur.turn===me;if(m.fr===r&&m.fc===c)return false;cur=makeMove(cur,m);}}catch(e){}return false;}
