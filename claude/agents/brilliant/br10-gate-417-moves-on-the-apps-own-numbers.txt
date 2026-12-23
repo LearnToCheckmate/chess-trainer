@@ -1,4 +1,9 @@
 chess.jsx a5b5b8295d0e
+# qxa2real (his opponent)-Kunal2023 26...Qxa2 [chess.com Brilliant] key g10bgh8y-5
+   Quick: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | -548>-460 best b1a2 gave up 0 (Quick null) loss 0/220 after 4.6 sac true
+   Deep: BRILLIANT | rule A as it stood - | no Quick numbers - | cap never waived B | line 8.21 everywhere B | -580>-467 best b1c1 gave up 4.62 (Quick 0) loss 113/220 after 4.67 sac true
+   Deeper: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | -579>-521 best b1c1 gave up 2.2 (Quick 0) loss 58/220 waived after 5.21 sac true
+   Deepest: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | -591>-548 best b1a2 gave up 0 (Quick 0) loss 0/220 waived after 5.48 sac true
 # qxa2 (his opponent)-Kunal2023 26...Qxa2 [chess.com Brilliant] key glnwxwc-6
    Quick: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | -476>-515 best b1c1 gave up 0 (Quick null) loss 0/220 waived after 5.15 sac true
    Deep: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | -532>-466 best b1c1 gave up 2.88 (Quick 0) loss 66/220 after 4.66 sac true
@@ -48,3 +53,4 @@ chess.jsx a5b5b8295d0e
 # HARNESS numbers 33.Reg6+ Deep: BRILLIANT | rule A as it stood - | no Quick - | cap never waived - | line 8.21 B | gave up 5.36 (Quick 2.91) loss 960/220 waived after 7.71
 # HARNESS numbers 33.Reg6+ Deeper: BRILLIANT | rule A as it stood - | no Quick - | cap never waived - | line 8.21 B | gave up 3.83 (Quick 2.91) loss 906/220 waived after 8.65
 # HARNESS numbers 33.Reg6+ Deepest: BRILLIANT | rule A as it stood - | no Quick B | cap never waived - | line 8.21 B | gave up 1.55 (Quick 2.91) loss 1500/220 waived after 11.27
+WROTE the fixture

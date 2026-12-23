@@ -18,9 +18,9 @@
 // group of four positions, each position reached through its group, the review's second look at a move that allows a mate (the fixture's
 // `what` gives the recipe; gate 356 TC-R555sr2 holds that search equal to the app's recorded reviews). They are NOT the measuring harness's
 // numbers (each position alone from a cleared table, Hash 16) that the question's table was counted on, and they differ where it matters:
-// on the app's numbers 19.Nf1 gives up 5.15 at Quick and is not Brilliant at any level, and rule A as it stood already kept 26...Qxa2 (in this
-// six-ply entry of his position), 33.Reg6+, 18.Nf6+, 18.Rxe4 and 30.Rae1 at every level - the harness's drops of those do not reproduce.
-// The one move of this set the app's own numbers show the rule change on is 20.Bxa6 at Deep. A position the search did not visit carries a
+// on the app's numbers 19.Nf1 gives up 5.15 at Quick and is not Brilliant at any level, and rule A as it stood already kept 33.Reg6+, 18.Nf6+,
+// 18.Rxe4 and 30.Rae1 at every level - the harness's drops of those do not reproduce. The moves of this set the app's own numbers show the
+// rule change on are 26...Qxa2 at Deep where it sits in his own game (his report) and 20.Bxa6 at Deep. A position the search did not visit carries a
 // filler evaluation and its grade is never read.
 //
 // WHAT IT ASSERTS, at 375x761 (kunal761, ct_safe 51,31) at all four levels, and at 320x568 at Deep (the waiver there at Deepest). Every checked
@@ -28,8 +28,13 @@
 // The pins are in the fixture beside the numbers (cands[].brilliant, noQuick) and are restated here; each was read off the rule by hand.
 //   TC-BR417a PRECONDITION each review opened from the cache at the level asked (review.engine path 'cache', its level and depth), on the
 //             move named (the line shows the move).
-//   TC-BR417b 26...Qxa2 (his game as Black, entered from the position of his screenshots) reads Brilliant at Quick, Deep, Deeper and Deepest
-//             (it gives up 0, 2.88, 0 and 0 on the level's numbers; 0 at Quick).
+//   TC-BR417b 26...Qxa2 (his game as Black, from the position of his screenshots) reads Brilliant at Quick, Deep, Deeper and Deepest, in two
+//             entries. HIS CASE is the first: the move where it sits in his own game - the set-up game from the position after 24...Qc1+,
+//             whose table groups are his game's own (48-51 and 52-53), so its numbers are the ones his phone's review holds: 0 given up at
+//             Quick, 4.62 on the Deep numbers (over rule A's line: his report, and THE LINE THE TREE BEFORE REDDENS), 2.2 at Deeper, 0 at Deepest.
+//             IT RESTS ON ONE ASSUMPTION: his game began from the normal start position, so 24...Qc1+ is ply 47 (the game is not in the repo).
+//             The second, labelled in every line as NOT his game's grouping, is the six-ply entry from before 24...Qc1+: kept because it shows
+//             what a different table grouping does to the same move (0, 2.88, 0 and 0 given up; rule A as it stood kept it at every level).
 //   TC-BR417c 33.Reg6+ (Kunal2023 v bono2, chess.com 174087094684) reads Brilliant at all four (it costs nothing on the app's numbers: the
 //             deeper levels read it as a mate).
 //   TC-BR417d the other chess.com Brilliants read Brilliant at all four: 20.Bxa6 (v WataGwaan76: 1.87 given up at Quick; 3.97 on the Deep
@@ -41,9 +46,10 @@
 //             38...Kb5 (v KyokaSuigetsu_0, chess.com Inaccuracy; 6.55 given up at Quick; 220, 249, 223 and 218 centipawns against the cap of
 //             220 with the mover +5.27 to +6.41 after, so the waiver alone would let it through) is NOT Brilliant at any level. 24...Qc1+ (Brilliant before this build and after it) still is, at all four.
 //   TC-BR417f THE KEPT NUMBERS: a Deep review with NO Quick review in the cache, carrying the Quick numbers it kept (q16), grades the same -
-//             20.Bxa6, 26...Qxa2, 24...Qc1+ and 33.Reg6+ Brilliant, 38...Kb5 not.
+//             26...Qxa2 (both entries), 20.Bxa6, 24...Qc1+ and 33.Reg6+ Brilliant, 38...Kb5 not.
 //   TC-BR417g THE FALLBACK: a Deep review with no Quick review in the cache and no kept numbers grades on its own numbers at 3.6754 -
-//             20.Bxa6 (3.97 there) is NOT Brilliant, as it showed before this build; 26...Qxa2 (2.88), 24...Qc1+ and 33.Reg6+ (0) are.
+//             26...Qxa2 where it sits in his own game (4.62 there) and 20.Bxa6 (3.97) are NOT Brilliant, as they showed before this build;
+//             26...Qxa2 in the six-ply entry (2.88), 24...Qc1+ and 33.Reg6+ (0) are.
 //   TC-BR417i WHERE THE QUICK NUMBERS CAME FROM, as the review reports it (review.engine.q16, gate.lossWinQ): the stored Quick review in the
 //             levels blocks - and the deeper review's own cache entry now keeps them (ct_evalcache q16, equal to the Quick review's before,
 //             after and best move) - the kept numbers in block f, none in block g, and none searched anywhere. THESE HOOKS ARRIVE WITH THIS
@@ -99,12 +105,13 @@ async function block(geo,gn,lv,mode,ids,out,set){
   }finally{await b.close();}
 }
 const ALL=FX.games.map(g=>g.id);
+const nm=(c)=>c.name+(c.at?' ['+c.at+']':'');   // 26...Qxa2 is in the fixture twice: each line says which entry it reads
 const sanOnLine=(r)=>!!(r.seen&&r.seen.line&&r.seen.line.replace(/[^A-Za-z0-9+#=]/g,'').indexOf(r.c.san.replace(/[^A-Za-z0-9+#=]/g,''))>=0);
 const tell=(r)=>'"'+(r.seen?(r.seen.label||r.seen.err):'not read')+'"'+(r.st&&r.st.gate?' (gave up '+r.st.gate.lossWin+' on its own numbers'+(r.st.gate.lossWinQ!=null?', '+r.st.gate.lossWinQ+' on the Quick ones':', no Quick numbers')+'; '+r.st.gate.loss+' centipawns against a cap of '+r.st.gate.cap+(r.st.gate.capWaived?', waived':'')+'; mover '+r.st.gate.evAfter+' after)':'');
 /* THE PINS. What each move reads on the app's own numbers is pinned in the fixture beside the numbers themselves (cands[].brilliant: Quick, Deep,
    Deeper, Deepest with the Quick review to read; cands[].noQuick: the same levels with no Quick numbers) and restated in this file's header, move
    by move. A pin is the rule read off the recorded numbers by hand (each line prints its inputs); the controls show each line can fail. */
-const FEW=['qxa2','174087094684','186474370120','174331795882'];
+const FEW=['qxa2real','qxa2','174087094684','186474370120','174331795882'];
 const HW=FX.harness.games.map(g=>g.id);   // the cap's waiver: 33.Reg6+ on the measuring harness's numbers (see the fixture's harness.what)
 
 L.run(async()=>{
@@ -118,18 +125,18 @@ L.run(async()=>{
   for(const r of rows){const gn=r.gn,LN=LEVELS[r.lv].n,where=r.mode==='quick'?(r.lv?'with the Quick review in the cache':'the Quick review itself'):r.mode==='kept'?'no Quick review in the cache, the Quick numbers kept with the review':'no Quick review in the cache and none kept';
     const e=r.st&&r.st.eng,q=e&&e.q16;
     L.say(r.opened&&!!e&&e.path==='cache'&&e.level===r.lv&&e.depth===LEVELS[r.lv].d&&r.st.plies===r.g.plies&&r.st.san===r.c.san&&sanOnLine(r),
-      'TC-BR417a '+gn+' PRECONDITION '+LN+' ('+where+'), '+r.c.name+': the review opened from the cache at depth '+(e&&e.depth)+' (path '+(e&&e.path)+', level '+(e&&e.level)+') and the move line reads "'+(r.seen&&r.seen.line)+'"',{eng:e,seen:r.seen,plies:r.st&&r.st.plies});
+      'TC-BR417a '+gn+' PRECONDITION '+LN+' ('+where+'), '+nm(r.c)+': the review opened from the cache at depth '+(e&&e.depth)+' (path '+(e&&e.path)+', level '+(e&&e.level)+') and the move line reads "'+(r.seen&&r.seen.line)+'"',{eng:e,seen:r.seen,plies:r.st&&r.st.plies});
     const exp=r.mode==='none'?!!r.c.noQuick[r.lv]:!!r.c.brilliant[r.lv];
     // TC-BR417i where the Quick numbers came from, as the review itself reports it (hooks this build adds; see the header)
     const lq=r.st&&r.st.gate?r.st.gate.lossWinQ:undefined;
     const Q16=r.g.depth['16'],qt=[Q16.evW[r.c.i],Q16.evW[r.c.i+1],Q16.bU[r.c.i]];
-    if(r.lv>0&&r.mode==='quick'&&exp&&!r.h)L.say(!!q&&q.quick>=1&&q.kept===0&&q.searched===0&&q.none===0&&lq!=null&&JSON.stringify(r.st.ek)===JSON.stringify(qt),'TC-BR417i '+gn+' '+LN+' ('+where+'), '+r.c.name+': graded on Quick numbers ('+lq+' given up there) taken from the stored Quick review, none searched ('+JSON.stringify(q)+'), and now kept with the '+LN+' review itself: '+JSON.stringify(r.st.ek)+' (the Quick review\'s '+JSON.stringify(qt)+')',{q,lq,ek:r.st.ek});
-    if(r.mode==='kept'&&exp)L.say(!!q&&q.quick===0&&q.kept>=1&&q.searched===0&&lq!=null,'TC-BR417i '+gn+' '+LN+' ('+where+'), '+r.c.name+': graded on the Quick numbers the review kept ('+lq+' given up there), none searched: '+JSON.stringify(q),{q,lq});
-    if(r.mode==='none')L.say(!!q&&q.quick===0&&q.kept===0&&q.searched===0&&q.none>=1&&lq==null,'TC-BR417i '+gn+' '+LN+' ('+where+'), '+r.c.name+': no Quick numbers reached the grader ('+lq+'), and the review says so: '+JSON.stringify(q),{q,lq});
+    if(r.lv>0&&r.mode==='quick'&&exp&&!r.h)L.say(!!q&&q.quick>=1&&q.kept===0&&q.searched===0&&q.none===0&&lq!=null&&JSON.stringify(r.st.ek)===JSON.stringify(qt),'TC-BR417i '+gn+' '+LN+' ('+where+'), '+nm(r.c)+': graded on Quick numbers ('+lq+' given up there) taken from the stored Quick review, none searched ('+JSON.stringify(q)+'), and now kept with the '+LN+' review itself: '+JSON.stringify(r.st.ek)+' (the Quick review\'s '+JSON.stringify(qt)+')',{q,lq,ek:r.st.ek});
+    if(r.mode==='kept'&&exp)L.say(!!q&&q.quick===0&&q.kept>=1&&q.searched===0&&lq!=null,'TC-BR417i '+gn+' '+LN+' ('+where+'), '+nm(r.c)+': graded on the Quick numbers the review kept ('+lq+' given up there), none searched: '+JSON.stringify(q),{q,lq});
+    if(r.mode==='none')L.say(!!q&&q.quick===0&&q.kept===0&&q.searched===0&&q.none>=1&&lq==null,'TC-BR417i '+gn+' '+LN+' ('+where+'), '+nm(r.c)+': no Quick numbers reached the grader ('+lq+'), and the review says so: '+JSON.stringify(q),{q,lq});
     const isB=!!(r.seen&&r.seen.label==='Brilliant'),read=!!(r.seen&&r.seen.label);
     const never=!r.c.brilliant.some(Boolean);
     const id=r.h?'TC-BR417j':r.mode==='kept'?'TC-BR417f':r.mode==='none'?'TC-BR417g':r.c.name==='26...Qxa2'?'TC-BR417b':r.c.name==='33.Reg6+'?'TC-BR417c':(never||r.c.cc!=='Brilliant')?'TC-BR417e':'TC-BR417d';
-    L.say(read&&isB===exp&&(!r.h||(!!r.st&&!!r.st.gate&&r.st.gate.capWaived===true&&r.st.gate.loss>=r.st.gate.cap)),id+' '+gn+' '+(r.h?'THE CAP\'S WAIVER, on the measuring harness\'s numbers of this move (not a review\'s own): ':'')+(r.mode==='none'?'THE FALLBACK ':'')+LN+' ('+where+'): '+r.c.name+' (chess.com '+r.c.cc+') reads '+tell(r)+' - pinned '+(exp?'Brilliant':'not Brilliant')+(never&&r.c.cc==='Brilliant'?' (chess.com calls it Brilliant; the app\'s own Quick numbers put it over the 3.6754 line)':''),{seen:r.seen,gate:r.st&&r.st.gate});
+    L.say(read&&isB===exp&&(!r.h||(!!r.st&&!!r.st.gate&&r.st.gate.capWaived===true&&r.st.gate.loss>=r.st.gate.cap)),id+' '+gn+' '+(r.h?'THE CAP\'S WAIVER, on the measuring harness\'s numbers of this move (not a review\'s own): ':'')+(r.mode==='none'?'THE FALLBACK ':'')+LN+' ('+where+'): '+nm(r.c)+' (chess.com '+r.c.cc+') reads '+tell(r)+' - pinned '+(exp?'Brilliant':'not Brilliant')+(never&&r.c.cc==='Brilliant'?' (chess.com calls it Brilliant; the app\'s own Quick numbers put it over the 3.6754 line)':''),{seen:r.seen,gate:r.st&&r.st.gate});
   }
   const go=rows.go||[],errs=rows.errs||[];
   /* a review searches at 16 (Quick) or deeper; the moves view's own live reading of the position on the board is a 'go depth 12' and decides no grade */
