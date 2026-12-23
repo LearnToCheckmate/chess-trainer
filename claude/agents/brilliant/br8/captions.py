@@ -21,7 +21,7 @@ A = [
 ]
 C = [
  ('180000436342 9...Ng3+', 'A good move, but a swap: dxe4 Bxe5 is a knight for a knight.', 'T1'),
- ('1030379640 18...Qxd7', 'It hits his queen, so he cannot take the rook: Nxf8 Nxc3 loses the queen.', 'T1'),
+ ('1030379640 18...Qxd7', 'It hits his queen, so he cannot take the rook: Nxf8 Nxc3 loses his queen.', 'T1'),
  ('173897575624 14.Be4', 'A swap: Kxh7 Rxg4+ is a bishop for a knight.', 'T1'),
  ('173897575624 17.Ne5', 'He cannot take back with the pawn: exf5 Rxe8 loses his queen.', ''),
  ('184677084648 6.Ba4', 'A swap: cxb5 exf6 is a bishop for a knight.', 'T1c'),

@@ -3,6 +3,7 @@
 // T1 and T2 are BR11's two tests (claude/agents/brilliant/BR11-chesscom-rules-557.md section 4), not built in the app. They are measured here as
 // two switches in a COPY of this tree's chess.jsx, each edit checked to apply exactly once, word for word the edits BR11's h.js makes (its R1
 // and S1q; h.js itself reads the gate as it stood before BR10 and no longer applies to this tree):
+// (and the two rows A+ and B+: T1 with the piece the move itself takes counted, trade-tests.js's T1c)
 //   T1  a piece LEFT where it can be taken does not count when taking it costs the taker as much or more, through a capture the move set up -
 //       the test the gate already asks of a queen (item 69), asked of every piece
 //   T2  a QUEEN put where it can be taken does not count when, with the captures on that square played out and a pawn that queens counted as a
@@ -13,10 +14,8 @@
 const fs=require('fs'),path=require('path'),os=require('os');const B=require('./lib8.js');
 const TMP=process.env.BR8_TMP||fs.mkdtempSync(path.join(os.tmpdir(),'br8-'));fs.mkdirSync(TMP,{recursive:true});
 let s=fs.readFileSync(path.join(B.W,'chess.jsx'),'utf8');
-const EDITS=[
-  ['T1',"if(x.t==='q'&&t2.won>0&&t2.back>=t2.won)","if((x.t==='q'||globalThis.__T1)&&t2.won>0&&t2.back>=t2.won)"],
-  ['T2',"const _chkMove=(()=>{try{return isInCheck(r3.g2.board,mc==='w'?'b':'w');}catch(e){return false;}})();","if(globalThis.__T2&&land>=2&&r3.g2.board[pl.tr][pl.tc]&&r3.g2.board[pl.tr][pl.tc].t==='q'&&globalThis.__LS(pos,pl,r3.g2)<1)land=0;const _chkMove=(()=>{try{return isInCheck(r3.g2.board,mc==='w'?'b':'w');}catch(e){return false;}})();"]];
-for(const [n,a,b] of EDITS){if(s.split(a).length!==2)throw new Error('edit '+n+' does not apply exactly once');s=s.replace(a,()=>b);}
+const EDITS=eval(/const EDITS=(\[\[[\s\S]*?\]\]);/.exec(fs.readFileSync(path.join(__dirname,'trade-tests.js'),'utf8'))[1]);   // the very edits trade-tests.js makes, read from it so the two cannot differ
+EDITS.forEach(([a,b],k)=>{if(s.split(a).length!==2)throw new Error('edit '+(k+1)+' does not apply exactly once');s=s.replace(a,()=>b);});
 const F=path.join(TMP,'chess-T1T2.jsx');fs.writeFileSync(F,s);
 const S=B.engine(null),P=B.engine(F);
 // LS (br11/h.js): what the mover loses on the square it moved to when the opponent plays the exchange there as well as it can, every capture tried
@@ -26,8 +25,8 @@ function seeP(g,r,c,d){const tgt=g.board[r]&&g.board[r][c];if(!tgt||(d||0)>12)re
   for(const m of L){if(m.tr!==r||m.tc!==c)continue;const pg=m.promo?(PV[String(m.promo).toLowerCase()]||0)-(PV.p||0):0;let g2=null;try{g2=P.makeMove(g,m);}catch(e){g2=null;}if(!g2)continue;const v=(PV[tgt.t]||0)+pg-seeP(g2,r,c,(d||0)+1);if(v>best)best=v;}
   return best;}
 globalThis.__LS=(pos,pl,g2)=>{const cap=pos.board[pl.tr][pl.tc];const capV=cap?(PV[cap.t]||0):(pl.epCap?(PV.p||0):0);const pg=pl.promo?(PV[String(pl.promo).toLowerCase()]||0)-(PV.p||0):0;return seeP(g2,pl.tr,pl.tc,0)-capV-pg;};
-const set=(t1,t2)=>{globalThis.__T1=t1;globalThis.__T2=t2;};
-const G=B.games42(S),GP=B.games42(P);
+const set=(t1,t2)=>{globalThis.__T=t1||'';globalThis.__T2=!!t2;};
+const ONLY=process.env.BR8_GAMES?process.env.BR8_GAMES.split(','):null;const G=B.games42(S,ONLY),GP=B.games42(P,ONLY);   // BR8_GAMES: a few games, to try the script (the counts are then not checked)
 console.log('# BR8 options.js | shipped chess.jsx '+S.SOURCE_MD5+' | patched copy '+P.SOURCE_MD5+' | numbers '+B.md5f(B.APP16)+' | '+G.games.length+' games');
 // 1. THE COPY IS THE APP'S WITH ITS SWITCHES OFF: every move, the whole graded row
 set(false,false);let same=0,diff=0,mbS=0;const dl=[];const base=[];
@@ -36,7 +35,7 @@ console.log('\n## THE COPY WITH ITS SWITCHES OFF AGAINST THE SHIPPED FUNCTION: '
 if(diff)process.exit(1);
 // 2. EACH OPTION. A test only ever takes a gift away, so the only moves that can change are the ones where a Brilliant stands today - the one played,
 //    or the engine's best (mbril). Those are graded again; every other row is today's. Checked: option A is also graded over EVERY move and must agree.
-const OPTS=[['A',"option 1, both tests",true,true],['B','option 2, T1 only',true,false],['C','option 3, T2 only',false,true],['D','option 4, leave the rule',false,false]];
+const OPTS=[['A','both tests (option 1)','1',true],['B','T1 only (option 2)','1',false],['C','T2 only (option 3)','',true],['D','the rule as it is (option 4)','',false],['A+','both, T1 with the taken piece counted','1c',true],['B+','T1 only, with the taken piece counted','1c',false]];
 const M=B.drillMerge(S,null);const res={};let again=0,inner=0;const says=(x)=>[x.cls.label,x.loss,x.mbril?x.mbril.san+x.mbril.gate.arm+x.mbril.gate.gSq:'-'].join('|');   // what the review shows of a row
 const bookOf=(g,rows)=>S.bookSound(S.openingBookPlies(g.sans,g.res.positions,B.OPENINGS)||0,(i)=>rows[i].cls.label);
 const gradeOpt=(g,b)=>{const rows=b.rows.map((x,i)=>{if(x.cls.label!=='Brilliant'&&!x.mbril)return x;again++;return B.gradePly(P,g,i,undefined,P.MISSED_BRIL);});return {rows,book:bookOf(g,rows)};};
@@ -46,16 +45,16 @@ for(const [L,name,t1,t2] of OPTS){set(t1,t2);let kept=0,ex=0,cc=0,full=0,fullDif
   if(L==='A'){console.log('\n## THE SHORTCUT CHECKED: option A graded over every move, '+(full-fullDiff)+' of '+full+' rows give the same grade, loss and missed Brilliant as the regrade of the moves that can change ('+inner+' of them differ only inside the gate\'s record: a move that was not Brilliant before the test either)');if(fullDiff)process.exit(1);}
   res[L]={name,t1,t2,kept,ex,cc,his,opp,cards};}
 set(false,false);
-const want={A:[32,5],B:[32,6],C:[32,9],D:[32,10]};let okR=true;
+const want={A:[32,5],B:[32,6],C:[32,9],D:[32,10],'A+':[32,5],'B+':[32,6]};let okR=true;   // A to D from cand-APP.txt, the last two from trade-tests.js
 console.log('\n## PLAYED BRILLIANTS UNDER EACH OPTION, against BR11\'s cand-APP.txt (chess.com\'s '+res.D.cc+' kept, then extras)');
 for(const [L] of OPTS){const r=res[L],w=want[L],ok=r.kept===w[0]&&r.ex===w[1];okR=okR&&ok;console.log('  '+L+' '+r.name+': '+r.kept+','+r.ex+' (BR11 '+w.join(',')+') '+(ok?'the same':'DIFFERS'));}
-if(!okR)process.exit(1);
-const K=(a)=>new Set(a.map(x=>x.key+'>'+x.uci));const sD=K(res.D.his),mD=K(res.D.his.filter(x=>x.mark));
-console.log('\n## THE MISSED LIST UNDER EACH OPTION (his moves)\noption | drill positions | drill cards | marked by the review | leave the drill list | leave the marks | come in');
+if(!okR&&!ONLY)process.exit(1);
+const LOW=new Set(['Inaccuracy','Mistake','Miss','Blunder']);const K=(a)=>new Set(a.map(x=>x.key+'>'+x.uci));const sD=K(res.D.his),mD=K(res.D.his.filter(x=>x.mark));
+console.log('\n## THE MISSED LIST UNDER EACH OPTION (his moves)\noption | drill positions | drill cards | marked by the review (games) | marked where the review grades his move Inaccuracy or worse (games) | leave the drill list | leave the marks | come in');
 for(const [L] of OPTS){const r=res[L],k=K(r.his),mk=K(r.his.filter(x=>x.mark));const out=res.D.his.filter(x=>!k.has(x.key+'>'+x.uci)),inn=r.his.filter(x=>!sD.has(x.key+'>'+x.uci));r.out=out;r.inn=inn;
-  console.log(L+' '+r.name+' | '+r.his.length+' | '+r.cards.length+' | '+r.his.filter(x=>x.mark).length+' | '+out.length+' | '+out.filter(x=>x.mark).length+' | '+inn.length+(inn.length?' ('+inn.map(x=>x.name).join(', ')+')':''));}
+  console.log(L+' '+r.name+' | '+r.his.length+' | '+r.cards.length+' | '+r.his.filter(x=>x.mark).length+' ('+new Set(r.his.filter(x=>x.mark).map(x=>x.gid)).size+') | '+r.his.filter(x=>x.mark&&LOW.has(x.shown)).length+' ('+new Set(r.his.filter(x=>x.mark&&LOW.has(x.shown)).map(x=>x.gid)).size+') | '+out.length+' | '+out.filter(x=>x.mark).length+' | '+inn.length+(inn.length?' ('+inn.map(x=>x.name+' > '+x.missed+(x.mark?', marked':', drill only')).join(', ')+')':''));}
 const facts=(x)=>{const pos=S.fromFEN(x.fen),mv=S.uciToMove(pos,x.uci),g2=S.makeMove(pos,mv),rc=S.sq2rc(x.gSq);const t=S.brilTakeFree(g2,rc[0],rc[1],pos);return 'taking the '+S.PNAME[x.gT]+' on '+x.gSq+' wins '+t.won+' and gives back '+t.back+(t.by?' (taker from '+t.by+')':'');};
 console.log('\n## WHAT EACH TEST TAKES OUT, BY NAME');
-for(const L of ['A','B','C']){console.log(L+' '+res[L].name+':');if(!res[L].out.length)console.log('  nothing');for(const x of res[L].out)console.log('  '+x.gid+' v '+x.opp+' '+x.name+' (missed '+x.missed+') '+(x.mark?'MARKED':'drill only')+' | '+x.arm+' '+x.gT+x.gSq+' sac '+x.sac+' | '+facts(x)+' | engine line '+B.sanLine(S,x.fen,x.pv,8).join(' '));}
+for(const L of ['A','C','A+']){console.log(L+' '+res[L].name+':');if(!res[L].out.length)console.log('  nothing');for(const x of res[L].out)console.log('  '+x.gid+' v '+x.opp+' '+x.name+' (missed '+x.missed+') '+(x.mark?'MARKED':'drill only')+' | '+x.arm+' '+x.gT+x.gSq+' sac '+x.sac+' | '+facts(x)+' | engine line '+B.sanLine(S,x.fen,x.pv,8).join(' '));}
 console.log('\n## AND OF HIS OPPONENTS\' (not marked by the app): '+OPTS.map(([L])=>L+' '+res[L].opp.length).join(', '));
-fs.mkdirSync(B.OUT,{recursive:true});fs.writeFileSync(path.join(B.OUT,'options-42.json'),JSON.stringify({what:'BR8 options.js',chessJsx:S.SOURCE_MD5,options:Object.fromEntries(OPTS.map(([L])=>[L,{name:res[L].name,played:[res[L].kept,res[L].ex],drill:res[L].his.map(x=>x.key+' '+x.name+' > '+x.missed),marks:res[L].his.filter(x=>x.mark).map(x=>x.key+' '+x.name+' > '+x.missed),cards:res[L].cards.length}]))},null,1));
+if(!ONLY)fs.writeFileSync(path.join(B.OUT,'options-42.json'),JSON.stringify({what:'BR8 options.js',chessJsx:S.SOURCE_MD5,options:Object.fromEntries(OPTS.map(([L])=>[L,{name:res[L].name,played:[res[L].kept,res[L].ex],drill:res[L].his.map(x=>x.key+' '+x.name+' > '+x.missed),marks:res[L].his.filter(x=>x.mark).map(x=>x.key+' '+x.name+' > '+x.missed),cards:res[L].cards.length}]))},null,1));
