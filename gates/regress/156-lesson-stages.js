@@ -37,16 +37,16 @@
 //   TC-LS-079 [batch 17 LS5, his Desk 195 B] (browser, 375x761) a move that grows the box by at most 2 while the queen holds the king is ACCEPTED
 //             with a note naming the growth: 2.Qe6 after 1.Qe4 Kc5 (12 -> 14); 2.Qe2 (12 -> 20) is still refused with the way out (TC-LS-073).
 //   TC-LS-080 [batch 17 B6, LS5; Kunal's Desk 194 B, 15 Dec 2026: "convert King and Rook Mate and Two Bishops Mate to stages"] TWO BISHOPS
-//             MATE AS STAGES, converted in place, with its engine defender kept (the lead's ruling, 2:37am EST). (node) the lesson keeps
-//             defender:'free' and its book, and carries two stages that keep only 'net' and close on 'corner', then mate; no lesson without
-//             a king of its own (free, or since LS17 exact) keeps 'net'; on the book line stage 1 closes at 8.Bh4+ (ply 15), the first white move after which the box is
+//             MATE AS STAGES, converted in place, with a king that picks its own replies (from the engine then; from the exact table since LS24,
+//             #557). (node) the lesson says defender:'exact' and has its book, and carries two stages that keep only 'net' and close on 'corner', then mate; no lesson without
+//             a king on the table keeps 'net'; on the book line stage 1 closes at 8.Bh4+ (ply 15), the first white move after which the box is
 //             in a corner by the gate's OWN corner (a8 b8 c8), and stageCorner agrees with the gate on every book position; a box on the edge
 //             but not in a corner (7.Kc6 in a measured engine game) leaves the stage open; the failure line 'Stalemate in the corner' follows
 //             the book to 10...Ka8 and ends 11.Be5 stalemate, which freeSyncVerdict refuses, while the book's 11.Bb7+ is kept. (browser,
-//             375x761) practice opens on stage 1's goal; Be5 is answered through the engine path ('the king is thinking'), not the
+//             375x761) practice opens on stage 1's goal; Be5 is answered through the table's path ('the king is thinking'), not the
 //             centre-seeking king's ('is moving'); the More sheet's 'Stalemate in the corner' plays from the lesson's own position to its
-//             reason (four pieces on a8 a6 b6 e5); 'Now I'll try it' after it practises the lesson. Gate 84 (TC-LS-080 there) checks the
-//             stage closing inside the engine-defended run. Two Bishops Mate is added to B4's STAGED list (TC-LS-070, TC-LS-077).
+//             reason (four pieces on a8 a6 b6 e5); 'Now I'll try it' after it practises the lesson. Gate 503 (TC-LS-503g) checks the
+//             stage closing inside whole runs (until LS24 that was gate 84's, against the engine). Two Bishops Mate is added to B4's STAGED list (TC-LS-070, TC-LS-077).
 //   TC-LS-074 (browser, 375x761) THE OLD LESSONS PLAY AS BEFORE: King & Pawn: the 6th Rank (scripted, no stages) opens practice with no stage text,
 //             refuses the good non-book Kd6 with the board unmoved, and accepts its book Ke6. (Until batch 18 LS17 this line read King & Queen Mate,
 //             which has stages and a king of its own now, gate 459.) CT_G156_ONLY=<case id> runs the node half and that case's browser blocks alone.
@@ -88,7 +88,7 @@ const TB='Two Bishops Mate';
 const STAGED=[NAME,KR,TB,'Two-Rook Checkmate','King & Queen Mate'];   // batch 17 B6 (LS5, Desk 194 B): Two Bishops Mate converted in place, TC-LS-080; batch 18 LS17: Two-Rook Checkmate (gate 458) and King & Queen Mate (gate 459), whose king answers from an exact table
 const FAILED=STAGED.concat(['Rook & Knight Mate','Bishop & Knight Mate']);   // batch 18 LS17: the lessons that carry a named failure line - every stage lesson, and the two knight mates, which have no stages (gates 460 and 461)
 // LS5 (batch 17): the lessons that carry stages and failure lines. The Box Method is the worked example; Two Bishops Mate was converted
-// in place by B6 (Desk 194 B) and keeps its free defender (TC-LS-080).
+// in place by B6 (Desk 194 B) and has a king that picks its own replies (TC-LS-080).
 const TB_START='8/8/4k3/8/3BK3/8/4B3/8 w - - 0 1';
 const TB_BOOK=['Be5','Kd7','Kd5','Kc8','Kd6','Kb7','Kc5','Kc8','Bb5','Kb7','Bg3','Kc8','Kb6','Kd8','Bh4+','Kc8','Bf6','Kb8','Ba6','Ka8','Bb7+','Kb8','Be5#'];
 // the gate's own corner (written from the stage goal, not read from stageCorner): the box non-empty, on the rim, inside one corner's 3x3 block
@@ -136,7 +136,7 @@ const hintSquares=(b)=>b.page.evaluate(()=>{
 const learnDays=(b,name)=>b.page.evaluate((n)=>{try{const p=JSON.parse(localStorage.getItem('ct_learnprog')||'{}');const c=p[n];return c&&Array.isArray(c.days)?c.days.length:0;}catch(e){return -1;}},name);
 // Tap one white move and wait until the lone king has answered (the note stops saying it is moving), or a refusal shows.
 async function tapMove(b,E,g,m){const [f,t]=sqs(E,m);await b.move(f,t,150);let n='';for(let i=0;i<40;i++){n=(await D.noteText(b))||'';if(!/is moving/.test(n))break;await b.page.waitForTimeout(150);}await b.settle(200);return n;}
-async function openPractice(b,re){await D.openLesson(b,'Endgames',re);await D.startDemoPaused(b);await D.toEnd(b);await D.tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,700);}
+async function openPractice(b,re){await D.openLesson(b,'Endgames',re);await D.startDemoPaused(b);await D.toEnd(b);await D.tapBtn(b,/^(✋ Now I'll try it|Now I'll try it)$/,700);await D.ready(b);}
 
 L.run(async()=>{
   const X=stageHelpers();const E=X.E;
@@ -321,12 +321,12 @@ L.run(async()=>{
    L.say(chk.length>0&&chk.every(c=>c.ok),'TC-LS-077 every failure line has a name, a why and one note a ply, and is legal from the lesson\'s own position',chk);
    const sm=chk.find(c=>c.name==='Stalemate');
    L.say(!!sm&&sm.status==='stalemate'&&sm.turn==='b','TC-LS-077 the "Stalemate" line ends in stalemate with Black to move (White\'s mistake): '+(sm&&sm.status),sm);}
-  // ════════ TC-LS-080 (LS5, batch 17 B6; Desk 194 B): TWO BISHOPS MATE AS STAGES, WITH ITS ENGINE DEFENDER KEPT ════════
+  // ════════ TC-LS-080 (LS5, batch 17 B6; Desk 194 B): TWO BISHOPS MATE AS STAGES, WITH A KING THAT PICKS ITS OWN REPLIES ════════
   const TBX=tbHelpers();const tbOp=loadLessons().find(o=>o&&o.name===TB)||{};const TS=Array.isArray(tbOp.stages)?tbOp.stages:[];
   {const all=loadLessons();
-   L.say(tbOp.defender==='free'&&TS.length===2&&TS.every(x=>x&&x.name&&x.goal&&x.rule&&JSON.stringify(x.keep)==='["net"]')&&TS[0].done==='corner'&&TS[1].done==='mate'&&tbOp.fen===TB_START&&JSON.stringify(tbOp.line)===JSON.stringify(TB_BOOK),'TC-LS-080 '+TB+' keeps its free defender and its book line, and carries two stages that keep only "net" (the engine\'s test) and close on "corner", then mate',TS);
-   const netOff=all.filter(o=>o&&Array.isArray(o.stages)&&o.stages.some(x=>x&&Array.isArray(x.keep)&&x.keep.includes('net'))&&o.defender!=='free'&&o.defender!=='exact').map(o=>o.name);
-   L.say(netOff.length===0,'TC-LS-080 no lesson without a king of its own keeps "net" (only the engine, or since LS17 the exact table, can judge it)',netOff);}
+   L.say(tbOp.defender==='exact'&&TS.length===2&&TS.every(x=>x&&x.name&&x.goal&&x.rule&&JSON.stringify(x.keep)==='["net"]')&&TS[0].done==='corner'&&TS[1].done==='mate'&&tbOp.fen===TB_START&&JSON.stringify(tbOp.line)===JSON.stringify(TB_BOOK),'TC-LS-080 '+TB+' has a king that answers from the exact table and its book line, and carries two stages that keep only "net" (they refuse nothing of their own) and close on "corner", then mate',TS);
+   const netOff=all.filter(o=>o&&Array.isArray(o.stages)&&o.stages.some(x=>x&&Array.isArray(x.keep)&&x.keep.includes('net'))&&o.defender!=='exact').map(o=>o.name);
+   L.say(netOff.length===0,'TC-LS-080 no lesson without a king on the exact table keeps "net" (only the table can judge it)',netOff);}
   L.say(!!TBX.H,'TC-LS-080 PRECONDITION chess.jsx declares stageCorner, stageDone and stageNext',TBX.missing||null);
   if(TBX.H){const H2=TBX.H;
    // the book line: the stage counter against the gate's own corner, white move by white move
@@ -353,11 +353,11 @@ L.run(async()=>{
    await openPractice(b,/^Two Bishops Mate$/);
    const t0=(await D.noteText(b))||'';
    L.say(/^Stage 1 of 2 · Into the corner: herd the king into a corner/.test(t0),'TC-LS-080 Two Bishops practice opens on stage 1\'s goal',t0);
-   // the reply comes from the engine path ("the king is thinking", freeMove's) and not the centre-seeking king's ("the king is moving", stageMove's)
+   // the reply comes from the table's path ("the king is thinking", freeMove's) and not the centre-seeking king's ("the king is moving", stageMove's)
    const g=E.fromFEN(TB_START);const m=bySan(E,g,'Be5');const [f,t]=sqs(E,m);await b.move(f,t,0);const seen=[];let n='';
    for(let i=0;i<80;i++){n=(await D.noteText(b))||'';if(!seen.includes(n))seen.push(n);if(/answers/.test(n)||/^✗/.test(n))break;await b.page.waitForTimeout(100);}
    const rs=(n.match(/answers (\S+?)\./)||[])[1];const g1=E.makeMove(g,m);const rm=rs&&bySan(E,g1,rs);
-   L.say(seen.some(x=>/the king is thinking/.test(x))&&!seen.some(x=>/the king is moving/.test(x))&&/^✓ Be5: the king answers /.test(n)&&!!rm,'TC-LS-080 Be5 is kept and the king\'s reply ('+(rs||'none')+', legal) comes from the engine path ("the king is thinking"), not the centre-seeking king ("is moving")',seen);
+   L.say(seen.some(x=>/the king is thinking/.test(x))&&!seen.some(x=>/the king is moving/.test(x))&&/^✓ Be5: the king answers /.test(n)&&!!rm,'TC-LS-080 Be5 is kept and the king\'s reply ('+(rs||'none')+', legal) comes from the table\'s path ("the king is thinking"), not the centre-seeking king ("is moving")',seen);
    // the failure line in the More sheet
    await D.tapBtn(b,/^Try again$/,600).catch(()=>{});
    await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='More for this lesson');if(e)e.click();});await b.settle(500);

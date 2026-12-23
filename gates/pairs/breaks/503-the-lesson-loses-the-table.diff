@@ -1,0 +1,13 @@
+diff --git a/lessons.js b/lessons.js
+index 3735de66..b966ec4a 100644
+--- a/lessons.js
++++ b/lessons.js
+@@ -804,7 +804,7 @@ const ENDGAMES=[
+        king and a move that gives the win away are refused; every other move still wins and is kept.
+        The demo is unchanged but for its first note, which said that 1.Bc4+ mates faster. It does not: by the exact table (gates/lone-king-table.js) 1.Be5 is a quickest first move, mate in
+        12, and 1.Bc4+ takes one move more. White's 3.Kd6 gives two moves away, and so does the king's 2...Kc8 before it: in practice the king plays 2...Kd8 there, and the run goes its own way. */
+-    defender:"exact",
++    wasDefender:"exact",
+     /* LS5 (batch 17, B6; Kunal's Desk 194 B, 15 Dec 2026: "convert King and Rook Mate and Two Bishops Mate to stages"), converted IN PLACE so
+        no stored lesson index moves. The stages keep only 'net', which refuses nothing of its own: the box rule of King & Rook Mate is useless for two bishops. Measured with
+        the app's stageBox, the demo's own Be5 grows the box 25 -> 36 and Bg3 35 -> 38, and in four engine-against-engine games from this position (Stockfish 300 ms a move)
