@@ -1366,7 +1366,7 @@ if(blk('G'))for(const geo of (process.env.CT_HM_GEOS||'se,kunal730').split(',').
 for(const g of [{w:375,h:812,safe:''},L.GEOS.kunal730,{w:320,h:568,safe:''}]){
   const b=await launch({geo:g,name:'discover-tiles-'+g.w+'x'+g.h});await b.open();let ok=true;
   try{await H.states['discover'](b);await b.settle(600);}catch(e){ok=false;}
-  const m=await b.page.evaluate(()=>{const btns=[...document.querySelectorAll('button')].filter(x=>(x.innerText||'').split('\n').some(l=>/^(Openings|Gambits|Endgames|Tactics( & strategy)?|Read chess notation)$/.test(l.trim())));
+  const m=await b.page.evaluate(()=>{const btns=[...document.querySelectorAll('button')].filter(x=>(x.innerText||'').split('\n').some(l=>/^(Openings|Gambits( & Traps)?|Endgames|Tactics( & strategy)?|Read chess notation)$/.test(l.trim())));
     const tb=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).position==='fixed'&&/Discover/.test(d.innerText||'')&&/Puzzles/.test(d.innerText||'')).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.top-a.top)[0];
     const r=btns.map(x=>x.getBoundingClientRect());return {n:btns.length,bottom:r.length?Math.round(Math.max(...r.map(x=>x.bottom))):null,tabTop:tb?Math.round(tb.top):null};});
   const tag=g.w+'x'+g.h;
