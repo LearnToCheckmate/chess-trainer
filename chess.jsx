@@ -5518,6 +5518,35 @@ function libGroups(grp,keep){
 const _libOrd={};   /* group -> its order; LIB is filled once (libFill), so its length says whether the answer still holds */
 function libOrder(grp){const c=_libOrd[grp];if(c&&c.n===LIB.length)return c.o;const o=[];libGroups(grp).forEach(g=>g.subs.forEach(s=>o.push(...s.idxs)));_libOrd[grp]={n:LIB.length,o};return o;}
 function libStep(i,d){if(!LIB[i])return -1;const o=libOrder(groupOf(LIB[i].cat)),p=o.indexOf(i);return p<0||p+d<0||p+d>=o.length?-1:o[p+d];}
+/* batch 18 LS18 (jobs/lessons-keep-your-place-2026-12-23; the app audit's A5-07): WHERE EACH LESSON WAS LEFT, by the lesson's name, on this phone (ct_lessonplace).
+   An entry says he has opened the lesson, so its intro card is not shown again; what is in it is the move to come back to:
+     {p:'d',v,k}              the demo, k moves in
+     {p:'p',v,k,msg,h,m,b}    practice, the first k moves of the line on the board: the note, hints used, a move missed, the board turned
+     ... and s, f             a run where the king answers for himself: the moves played, and what was worked out for the position they lead to
+     {}                       nothing to come back to: left at its start, or finished
+   v is the line: '' the lesson's own, else a variation's name, else 'f:' and the name of a line that shows what goes wrong. lessonPlaceAt plays the moves
+   again and says where to open, or null for the start: a lesson that has changed since, or a value of any other kind, opens at its start. Gate 479. */
+const LESSON_PLACE='ct_lessonplace';let _lplMem=null;   /* _lplMem: the places of this sitting, when the phone will not store them */
+function lplRead(){if(_lplMem)return _lplMem;try{const P=JSON.parse(localStorage.getItem(LESSON_PLACE)||'{}');return (P&&typeof P==='object'&&!Array.isArray(P))?P:{};}catch(e){return {};}}
+function lplPut(name,r){const P=lplRead();P[name]=r;try{localStorage.setItem(LESSON_PLACE,JSON.stringify(P));_lplMem=null;}catch(e){_lplMem=P;}}
+/* a phone that used the app before places were kept: the lessons with progress and the last one opened have had their first visit */
+function lplBoot(){try{if(localStorage.getItem(LESSON_PLACE)!=null)return;const P={};Object.keys(JSON.parse(localStorage.getItem('ct_learnprog')||'{}')||{}).forEach(k=>{P[k.split('\u00A7')[0]]={};});
+  const n=localStorage.getItem('ct_lastlesson')?localStorage.getItem('ct_lastlessonname'):null;if(n)P[n]={};if(Object.keys(P).length)localStorage.setItem(LESSON_PLACE,JSON.stringify(P));}catch(e){}}
+const lessonIsFree=(op,line)=>!!(op&&(op.defender==='free'||(Array.isArray(op.stages)&&op.stages.length))&&op.fen&&op.line&&Array.isArray(line)&&op.line.join('|')===line.join('|'));
+function lessonLineKey(op,line){if(!op||!Array.isArray(line))return null;const t=line.join('|'),is=(x)=>!!(x&&x.line&&x.line.join('|')===t);if(is(op))return '';const v=(op.vars||[]).find(is);if(v)return v.name;const f=(op.fails||[]).find(is);return f?'f:'+f.name:null;}
+function lessonPlaceAt(op,R){if(!op||!R||typeof R!=='object'||typeof R.v!=='string'||!Number.isInteger(R.k)||R.k<0)return null;
+  const bad=R.v.slice(0,2)==='f:',src=R.v===''?op:bad?(op.fails||[]).find(f=>f&&f.name===R.v.slice(2)):(op.vars||[]).find(x=>x&&x.name===R.v);if(!src||!Array.isArray(src.line))return null;
+  const line=src.line,at={p:R.p,src,line,k:R.k,key:src===op?op.name:op.name+'\u00A7'+src.name,label:src===op?op.name:op.name+' \u2192 '+(bad?'What goes wrong: ':'')+src.name};
+  if(R.p==='d')return R.k<=line.length?at:null;
+  if(R.p!=='p'||bad||R.k>=line.length)return null;
+  const free=lessonIsFree(op,line),sans=free?R.s:line.slice(0,R.k);if(!Array.isArray(sans))return null;
+  let g=op.fen?fromFEN(op.fen):initGame();const hist=[g],mvs=[null];
+  for(const x of sans){const mv=typeof x==='string'?findMoveBySAN(g,x):null;if(!mv)return null;g=makeMove(g,mv);hist.push(g);mvs.push(mv);}
+  if(free){if(g.turn!==op.side&&hist.length>1){hist.pop();mvs.pop();g=hist[hist.length-1];}   /* the king's answer that the close cut off is not in the line to play: his own last move is taken back */
+    const f=(R.f&&typeof R.f==='object')?R.f:{},cut=hist.length-1<sans.length;at.k=Math.min(line.length-1,hist.length-1);
+    at.free={on:true,hist,moves:Math.floor(hist.length/2),K:(typeof f.K==='number'&&!cut)?f.K:null,hint:(typeof f.hint==='string'&&!cut)?f.hint:null,off:sans.slice(0,hist.length-1).some((x,i)=>cleanSAN(x)!==cleanSAN(line[i]||'')),last:mvs[mvs.length-1],stage:(op.stages&&op.stages[f.stage])?f.stage:0};}
+  else if(g.turn!==op.side){const mv=findMoveBySAN(g,line[at.k]);if(!mv||at.k+1>=line.length)return null;g=makeMove(g,mv);mvs.push(mv);at.k++;}   /* the book's answer that the close cut off */
+  return {...at,g,lm:mvs[mvs.length-1],msg:typeof R.msg==='string'?R.msg:'',rep:{hints:!!R.h,miss:!!R.m,key:at.key},flip:!!R.b};}
 /* #549 item (65), jobs/the-openings-list-carries-petrov-and-petroff-as-two-adjacent-lessons-2026-10-04, on the orchestrator's ruling of
    4 Nov 2026: "Petroff (Russian) Defense" is the one lesson; "Petrov (Russian) Defense" is gone. Nothing a player banked under the old name
    is lost: ct_learnprog (and its '§variation' keys) and ct_train are re-keyed to the survivor on load and on a cloud merge, days unioned.
@@ -8335,6 +8364,20 @@ function AppMain(){
   const newHereRef=useRef(false);
   const _prevOpenRef=useRef(openIdx);
   useEffect(()=>{const was=_prevOpenRef.current;_prevOpenRef.current=openIdx;if(was!=null&&openIdx==null&&newHereRef.current){newHereRef.current=false;if(mode==='learn')setHomeScreen(true);}},[openIdx,mode]);   // #548 item (154)
+  /* batch 18 LS18 (jobs/lessons-keep-your-place-2026-12-23; the app audit's A5-06): CLOSING A LESSON BRINGS THE LIST BACK WHERE IT WAS, the row he left from marked
+     for a moment. It came back at its top: the 41st row of the Openings is 3,100 points down. The list is put back to the place it had when he tapped
+     (libPlaceRef), before it is painted; if the lesson he leaves is another one by then (Next, Previous) and its row is out of view, or the screen has been
+     turned, the row is brought to the middle. A lesson with no row there (its section closed, the filter) leaves the row he tapped. */
+  const libPlaceRef=useRef(null),libWasRef=useRef(openIdx);const [libMark,setLibMark]=useState(null);
+  const libRowMark=(i)=>({transition:'background .5s, box-shadow .5s',...(libMark===i?{background:'rgba(var(--acr),.30)',boxShadow:'0 0 0 2px var(--ac2)'}:null)});
+  useLayoutEffect(()=>{const was=libWasRef.current;libWasRef.current=openIdx;if(was==null||openIdx!==null)return;const P=libPlaceRef.current;libPlaceRef.current=null;const root=document.getElementById('root');
+    if(!root||mode!=='learn'||homeScreen||newHereRef.current||!learnGroup)return;const at=(P&&P.g===learnGroup)?P:null;if(at)root.scrollTop=at.top;
+    const tb=document.querySelector('[data-ct="tabbar"]'),top=rootRef.current?parseFloat(getComputedStyle(rootRef.current).paddingTop)||0:0,bot=(tb&&!tb.dataset.side)?tb.getBoundingClientRect().top:window.innerHeight;
+    const out=(e)=>{const q=e.getBoundingClientRect();return Math.max(top-q.top,q.bottom-bot,0);},rowOf=(i)=>[...document.querySelectorAll('[data-lib-row="'+i+'"]')].sort((a,b)=>out(a)-out(b))[0]||null;
+    let i=was,e=rowOf(i);if(!e&&at&&at.row){i=at.i;e=rowOf(i);}if(!e)return;
+    if(out(e)>0&&(!at||at.row||at.i!==was)){const q=e.getBoundingClientRect();root.scrollTop+=(q.top+q.bottom-top-bot)/2;}
+    if(out(e)<=1)setLibMark(i);},[openIdx]);
+  useEffect(()=>{if(libMark===null)return;const t=setTimeout(()=>setLibMark(null),1600);return()=>clearTimeout(t);},[libMark]);
   const lessonFocus=(mode==='learn'&&openIdx!==null); // #316
   /* #547 item (143), jobs/lesson-intro-sheet-clears-itself-while-the-demo-plays-behind-it-2026-09-28: the intro card dismissed ITSELF
      after 4000ms (measured gone at 4171ms over a 58-word body) unless touched, while the demo played behind it. It explains the
@@ -8422,7 +8465,7 @@ function AppMain(){
 
   const [trainMastery,setTrainMastery]=useState(()=>{try{return migTrain(JSON.parse(localStorage.getItem('ct_train')||'{}'));}catch{return {};}});
   const [learnLine,setLearnLine]=useState([]);
-  const [lastLesson,setLastLesson]=useState(()=>{try{const v=localStorage.getItem('ct_lastlesson');return migLastLesson(v!==null&&v!==''?parseInt(v):null);}catch{return null;}});
+  const [lastLesson,setLastLesson]=useState(()=>{lplBoot();/* LS18: before the name below is written again */try{const v=localStorage.getItem('ct_lastlesson');return migLastLesson(v!==null&&v!==''?parseInt(v):null);}catch{return null;}});
   /* batch 17 SP1: the lesson library (lessons.js) is asked for AFTER Home's first paint - two animation frames after mount, so the first frame is
      drawn - and the screen re-renders when it is filled. libWait: a lesson was tapped before it arrived (a short wait is shown). The last lesson's
      NAME is kept (ct_lastlessonname) so Home's Continue line is drawn on the first frame, before the library is there. */
@@ -9119,12 +9162,10 @@ function AppMain(){
   const lessonMissRef=useRef(MISS0);
   const missN=(mode==='learn'&&learnPhase==='practice'&&lessonMiss.g===game)?lessonMiss.n:0;   /* LS15 */
   const openIdxRef=useRef(openIdx); openIdxRef.current=openIdx;
-  /* #549 item (107), jobs/auditor-424-p2-findings-2026-09-27 part p2_lessonLosesItsPlace (Amber: flags/amber-549-lesson-resume):
-     closing a lesson mid-practice and re-opening the SAME lesson - from its row, or Home and back through Discover - used to put
-     it back at the demo at ply 0 with the practice gone. While a lesson is open in practice its place is kept here (this sitting
-     only, no new stored key); leaving practice for the demo inside the lesson clears it, and selectOpening resumes from it. */
-  const lessonResumeRef=useRef(null);
-  if(mode==='learn'&&openIdx!==null){lessonResumeRef.current=(learnPhase==='practice'&&openStep<(learnLine||[]).length&&!(freeSt.on&&freeSt.over)/* #549 item (85): a free run ended by the 50-move rule is not resumed */)?{idx:openIdx,line:learnLine,label:learnLabel,game,lastMv,step:openStep,msg:openMsg,flip,rep:{...(learnRepRef.current||{})},key:learnKeyRef.current,free:freeSt.on?freeSt:null}:null;}
+  /* #549 item (107) kept the place of the last practice for the sitting (lessonResumeRef); batch 18 LS18 keeps every lesson's, demo and practice, on the phone
+     (ct_lessonplace, lessonPlaceAt): written below as he moves (after lessonOver), read by selectOpening. lessonOwnRef is false while a gallery card has the
+     lesson open: it starts at the start, as the cards' steps expect, and does not move his place. */
+  const lessonOwnRef=useRef(true);
   const gateDemoRef=useRef(null);
   const revDemoPlyRef=useRef(null); // #333: gallery cards that want the move view at a given ply after analysis, without the gate readout
   const openStepRef=useRef(openStep); openStepRef.current=openStep;
@@ -9340,6 +9381,13 @@ function AppMain(){
   const lessonFirst=mode==='learn'&&learnPhase==='practice'&&openIdx!==null&&openStep===((LIB[openIdx]&&!LIB[openIdx].fen&&LIB[openIdx].side==='b')?1:0);
   const lessonOver=mode==='learn'&&learnPhase==='practice'&&openIdx!==null&&learnLine.length>0&&(openStep>=learnLine.length||(freeSt.on&&freeSt.over));
   const lpN=Math.max(0,lpHist.length-1),lpCur=lpv==null?lpN:Math.min(lpv,lpN);const lpTo=(k)=>setLpv(k>=lpN?null:Math.max(0,k));
+  /* LS18: his place in the open lesson, written at every move, so closing the app keeps it. A run where the king answers for himself is kept by the moves it
+     has accepted (freeSt.hist), not by the board, which shows a refused move for a moment. */
+  useEffect(()=>{if(mode!=='learn'||openIdx===null||!lessonOwnRef.current)return;const op=LIB[openIdx];if(!op)return;const v=lessonLineKey(op,learnLine);let r={};
+    if(v!==null&&learnPhase==='demo'&&(demoPly>0||v))r={p:'d',v,k:demoPly};
+    else if(v!==null&&learnPhase==='practice'&&!lessonOver){const q=learnRepRef.current||{};r={p:'p',v,k:openStep,msg:openMsg||'',h:q.hints?1:0,m:q.miss?1:0,b:flip?1:0};
+      if(freeSt.on){const G=freeSt.hist[freeSt.hist.length-1];r.s=((G&&G.history)||[]).map(h=>h.san);r.f={K:freeSt.K,hint:freeSt.hint,stage:freeSt.stage};}}
+    lplPut(op.name,r);},[mode,openIdx,learnPhase,learnLine,demoPly,openStep,openMsg,freeSt,flip,showHint,lessonOver]);
   const _pvLive=(mode==='play'&&!inReview&&!inDemo&&pvIdx!=null&&pvIdx<playHist.length);
   /* #547 item (149), jobs/promotion-picker-survives-navigation-and-replays-the-abandoned-ply-2026-09-29: the picker stayed up after
      Back rewound the board, and choosing from it quietly restored the abandoned ply and played the promotion. The picker records the
@@ -10957,26 +11005,29 @@ function AppMain(){
   const readHintPrefs=()=>{if(hintPrefsRef.current===null){try{hintPrefsRef.current=JSON.parse(localStorage.getItem('ct_hintprefs')||'{}');}catch{hintPrefsRef.current={};}}return hintPrefsRef.current;};
   const setHintFor=(key,val)=>{const p=readHintPrefs();if(key)p[key]=val;try{localStorage.setItem('ct_hintprefs',JSON.stringify(p));}catch{}const C=(typeof window!=='undefined')?window.CTCloud:null;if(C&&cloudUser){try{C.save({hintprefs:p});}catch(e){}}};
   // ── Learn: load opening ──
-  const selectOpening=(idx)=>{if(!_libReady){libWantRef.current=idx;setLibWait(true);libLoad().then(()=>{if(libWantRef.current!==idx)return;libLeave();selectOpening(idx);});return;}   /* batch 17 SP1: a tap before the library has arrived waits for it (#557 SP4: unless he has gone elsewhere since) */
+  const selectOpening=(idx,o)=>{if(!_libReady){libWantRef.current=idx;setLibWait(true);libLoad().then(()=>{if(libWantRef.current!==idx)return;libLeave();selectOpening(idx,o);});return;}   /* batch 17 SP1: a tap before the library has arrived waits for it (#557 SP4: unless he has gone elsewhere since) */
     setBankOffer(false);
     const op=LIB[idx];
     if(!op)return;
     if(op&&op.fen){let _ok=true;try{const _g=fromFEN(op.fen);if(isInCheck(_g.board,opp(_g.turn)))_ok=false;}catch(e){_ok=false;}if(!_ok){setOnlineInfo('That position needs a fix and is unavailable right now.');return;}}
+    /* LS18: o.card - a gallery card opens it; o.row - the list's own row was tapped. The list he leaves is kept (libPlaceRef), for the way back */
+    const own=!(o&&o.card);lessonOwnRef.current=own;if(own&&openIdx===null){const R0=document.getElementById('root');libPlaceRef.current=(mode==='learn'&&learnGroup&&!homeScreen)?{g:learnGroup,i:idx,row:!!(o&&o.row),top:R0?R0.scrollTop:0}:null;}
     setOpenIdx(idx);setLastLesson(idx);try{localStorage.setItem('ct_lastlesson',String(idx));}catch{}setLearnCat(op.cat);setLearnPhase('demo');setLearnLine(op.line);setLearnLabel(op.name);setOpenMsg('');setOpenStep(0);const _hp=readHintPrefs();setShowHint(_hp[op.name]!==undefined?_hp[op.name]:false);setRevealHint(false);
     setDemoPly(0);setDemoPlaying(true);
     setLearnNotes(op.notes||[]);setLearnPlans(op.plans||'');setLearnIdea(op.idea||'');setLearnArrows(op.arrows||null);setLearnVideo(op.video||null);setShowVideo(false);setVideoOpen(false);
     setLearnFEN(op.fen||null);
-    setFlip(op.side==='b');setGame(op.fen?fromFEN(op.fen):initGame());setLastMv(null);setInfoOpen(false);setIntroCard(true);
+    setFlip(op.side==='b');setGame(op.fen?fromFEN(op.fen):initGame());setLastMv(null);setInfoOpen(false);
     freeTokRef.current++;freeSet(FREE0);   // #549 item (85): a search still running for the lesson left is dropped
-    {const R=lessonResumeRef.current;/* #549 item (107): the same lesson left mid-practice comes back where it was left */
-     if(R&&R.idx===idx&&R.step>0&&R.step<R.line.length&&R.game){let g=R.game,lm=R.lastMv,st=R.step;
-      /* #549 item (85): a free run comes back at the learner's last turn - the defender's reply that the close cut off is not in the script to replay */
-      if(R.free&&R.free.on){const F=R.free;if(g.turn!==op.side&&F.hist.length>=2){g=F.hist[F.hist.length-2];lm=null;freeSet({...F,hist:F.hist.slice(0,-1),moves:Math.max(0,F.moves-1),busy:false,hint:null});}else freeSet({...F,busy:false});}
-      else if(g.turn!==op.side){const omv=findMoveBySAN(g,R.line[st]);if(omv){g=makeMove(g,omv);lm=omv;st++;}}  // the book reply the close cut off
-      if(st<R.line.length){learnRepRef.current={...R.rep};learnKeyRef.current=R.key;
-       setLearnPhase('practice');setDemoPlaying(false);setLearnLine(R.line);setLearnLabel(R.label);setOpenMsg(R.msg||'');setOpenStep(st);setGame(g);setLastMv(lm);setFlip(R.flip);setIntroCard(false);}}}
+    /* LS18: the intro card is for a first visit; after that the lesson opens at the demo or practice move where it was left, standing still, with the notes of
+       the line it was on - and at the start, playing, when it was left there or finished */
+    const R=own?lplRead()[op.name]:undefined,at=R?lessonPlaceAt(op,R):null;setIntroCard(!R);
+    if(at){setDemoPlaying(false);setLearnLine(at.line);setLearnLabel(at.label);
+      if(at.src!==op){setLearnNotes(at.src.notes||[]);setLearnPlans(at.src.plans||op.plans||'');setLearnIdea(at.src.idea||op.idea||'');setLearnArrows(at.src.arrows||null);}
+      if(at.p==='d')setDemoPly(at.k);
+      else{learnRepRef.current=at.rep;learnKeyRef.current=at.key;if(at.free)freeSet({...FREE0,...at.free});setLearnPhase('practice');setOpenMsg(at.msg);setOpenStep(at.k);setGame(at.g);setLastMv(at.lm);setFlip(at.flip);}}
     UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
   };
+  const galOpening=(i)=>selectOpening(i,{card:1});
   const startPractice=(line,label)=>{
     {const _opF=LIB[openIdxRef.current];if(_opF&&Array.isArray(_opF.fails)&&Array.isArray(line)&&_opF.fails.some(f=>f&&f.line&&f.line.join('|')===line.join('|'))){line=_opF.line;label=_opF.name;}}   /* LS5: a failure line is watched, never practised - the run is the lesson's own */
     setBankOffer(false);setRevealHint(false);   // #550 a33: a new run is a new offer; Bank it starts with the hint off and unrevealed
@@ -10996,7 +11047,7 @@ function AppMain(){
     /* #550 (jobs/lessons-teach-the-finish-not-the-method-2026-09-24): so does a STAGE lesson's (op.stages), judged by stageVerdict, and the
        run opens on stage 1's goal so the learner knows what the first stretch is for. */
     const _stg=!!(op&&Array.isArray(op.stages)&&op.stages.length);
-    freeTokRef.current++;freeSet({...FREE0,on:!!(op&&(op.defender==='free'||_stg)&&op.fen&&op.line&&Array.isArray(line)&&op.line.join('|')===line.join('|')),hist:[g]});
+    freeTokRef.current++;freeSet({...FREE0,on:lessonIsFree(op,line),hist:[g]});
     if(_stg&&op.line.join('|')===line.join('|'))setOpenMsg(stageIntro(op.stages,0));
     setGame(g);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
   };
@@ -15344,7 +15395,7 @@ function AppMain(){
         </div>
       </div></div>)}
       {revDepthMenu&&inReview&&<DepthMenu m={revDepthMenu} cur={revDepthMenu.cur} onClose={()=>setRevDepthMenu(null)} onPick={(l)=>{const R=review;setRevDepthMenu(null);setRevMore(false);if(!R)return;const k=R.meta&&R.meta.key;if(k)setGameDepth(k,l);if(l!==revDepthMenu.cur)importGame(R.pgn,{...(R.meta||{}),depth:l,deeper:true});}}/>}
-      {devOn&&preview&&(()=>{const _ev=LIB.findIndex(o=>o.name&&o.name.indexOf('Evans')>=0);
+      {devOn&&preview&&(()=>{const selectOpening=galOpening;/* LS18: every card opens its lesson at the start and leaves his place alone */const _ev=LIB.findIndex(o=>o.name&&o.name.indexOf('Evans')>=0);
         const _lesson=(i)=>{const j=i>=0?i:0;setHomeScreen(false);setMode('learn');selectOpening(j);setTimeout(()=>setIntroCard(false),60);};
         const _picker=(i,_closeIntro)=>{const j=i>=0?i:0;setHomeScreen(false);setMode('learn');selectOpening(j);setDemoPlaying(false);if(_closeIntro)setTimeout(()=>setIntroCard(false),60);/* QA37 (batch 17, jobs/gallery-card-2-the-lesson-intro-sheet-hides-its-first-checks-2026-12-15): the lesson's intro sheet (Got it, play) was left over the lesson at LSN-1, LSN-2 and LSN-7, hiding the footer and the Copy row they check; closed as _lesson closes it, for the LSN card only (_closeIntro): the k11 and LESSON-DEMO fixtures that gates 11 and others drive keep their sheet */setTimeout(()=>{setDemoPlaying(false);setDemoPly((LIB[j].line||[]).length);},200);};
         /* #547 item (190): the `_play(fen,col)` helper that stood here was called nowhere (#466's class sweep) - deleted. */
@@ -19791,7 +19842,7 @@ function AppMain(){
           const repNames=['Italian Game','London System','Caro-Kann Defense',"King's Indian Defense"];
           const repIdx=repNames.map(n=>LIB.findIndex(o=>o.name===n)).filter(i=>i>=0);
           const statusOf=(i)=>{const _st=lessonStats(LIB[i]);if(_st.mastered)return {t:'\u2605 Mastered',c:'#f0c24d'};if(_st.coverage)return {t:'Learned \u2713 \u00b7 '+_st.unionDays+'/'+LEARN_GOAL+' days to master',c:'#6cc78a'};if(_st.linesLearned>0)return {t:'In progress \u00b7 '+_st.linesLearned+'/'+_st.lines+' lines learned',c:'#9fd0ff'};const m=trainMastery[LIB[i].name];if(!m||!m.learned)return {t:'Not started',c:'rgba(255,255,255,.55)'};if(Date.now()>(m.due||0))return {t:'Review due',c:'#e0a83a'};return {t:'Learned ✓',c:'#46b96a'};};
-          const row=(i)=>{const op=LIB[i];const st=statusOf(i);const _ls=lessonStats(op);const _frac=_ls.mastered?1:(_ls.coverage?Math.min(1,(_ls.unionDays||0)/LEARN_GOAL):(_ls.lines?(_ls.linesLearned||0)/_ls.lines:0));return(<button key={i} onClick={()=>selectOpening(i)} style={{display:'flex',alignItems:'center',gap:11,width:'100%',padding:'11px 12px',borderRadius:12 /* #550 FMT-A-09 */,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BTN,fontFamily:'"Segoe UI",system-ui,sans-serif'}}><span style={{flexShrink:0,width:34,height:34,borderRadius:12,display:'flex',alignItems:'center',justifyContent:'center',background:op.side==='w'?'linear-gradient(145deg,#f4f6fb,#cfd6e2)':'linear-gradient(145deg,#3a4150,#1c2029)',border:'1px solid rgba(255,255,255,.18)',fontSize:18,color:op.side==='w'?'#1a1d24':'#fff'}}>{op.side==='w'?'♔':'♚'}</span><span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700}}>{op.name}</span><span style={{display:'block',fontSize:'clamp(12.5px,2.2vw,12.5px)',color:st.c,fontWeight:700}}>{st.t}</span>{_frac>0&&(<span style={{display:'block',marginTop:5,height:3,borderRadius:3,background:'rgba(255,255,255,.1)',overflow:'hidden'}}><span style={{display:'block',height:'100%',width:(Math.round(_frac*100))+'%',background:_ls.mastered?'linear-gradient(90deg,#f0c24d,#e0a83a)':'linear-gradient(90deg,var(--ac),var(--ac2))',borderRadius:3}}/></span>)}</span><span style={{flexShrink:0,fontSize:18,color:'var(--ac2)',opacity:.6}}>›</span></button>);};
+          const row=(i)=>{const op=LIB[i];const st=statusOf(i);const _ls=lessonStats(op);const _frac=_ls.mastered?1:(_ls.coverage?Math.min(1,(_ls.unionDays||0)/LEARN_GOAL):(_ls.lines?(_ls.linesLearned||0)/_ls.lines:0));return(<button key={i} data-lib-row={i} data-lib-mark={libMark===i?'1':undefined} onClick={()=>selectOpening(i,{row:1})} style={{display:'flex',alignItems:'center',gap:11,width:'100%',padding:'11px 12px',borderRadius:12 /* #550 FMT-A-09 */,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BTN,fontFamily:'"Segoe UI",system-ui,sans-serif',...libRowMark(i)}}><span style={{flexShrink:0,width:34,height:34,borderRadius:12,display:'flex',alignItems:'center',justifyContent:'center',background:op.side==='w'?'linear-gradient(145deg,#f4f6fb,#cfd6e2)':'linear-gradient(145deg,#3a4150,#1c2029)',border:'1px solid rgba(255,255,255,.18)',fontSize:18,color:op.side==='w'?'#1a1d24':'#fff'}}>{op.side==='w'?'♔':'♚'}</span><span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700}}>{op.name}</span><span style={{display:'block',fontSize:'clamp(12.5px,2.2vw,12.5px)',color:st.c,fontWeight:700}}>{st.t}</span>{_frac>0&&(<span style={{display:'block',marginTop:5,height:3,borderRadius:3,background:'rgba(255,255,255,.1)',overflow:'hidden'}}><span style={{display:'block',height:'100%',width:(Math.round(_frac*100))+'%',background:_ls.mastered?'linear-gradient(90deg,#f0c24d,#e0a83a)':'linear-gradient(90deg,var(--ac),var(--ac2))',borderRadius:3}}/></span>)}</span><span style={{flexShrink:0,fontSize:18,color:'var(--ac2)',opacity:.6}}>›</span></button>);};
           const sec=(t)=>(<div style={{fontSize:'clamp(13.5px,2.4vw,13.5px)',fontWeight:800,letterSpacing:.4,color:'var(--ac2)',textTransform:'uppercase',margin:'14px 3px 7px'}}>{t}</div>);
           const fmK=op=>{const f=op.line&&op.line[0];return f==='e4'?'e4':f==='d4'?'d4':'other';};
           const buckets=[{lab:'White · 1.e4',side:'w',fk:'e4'},{lab:'White · 1.d4',side:'w',fk:'d4'},{lab:'White · other',side:'w',fk:'other'},{lab:'Black · vs 1.e4',side:'b',fk:'e4'},{lab:'Black · vs 1.d4',side:'b',fk:'d4'},{lab:'Black · other',side:'b',fk:'other'}].map(b=>{const idxs=LIB.map((o,i)=>i).filter(i=>groupOf(LIB[i].cat)==='openings'&&LIB[i].side===b.side&&fmK(LIB[i])===b.fk);const learned=idxs.filter(i=>{const m=trainMastery[LIB[i].name];return m&&m.learned;}).length;return {...b,idxs,learned,total:idxs.length};}).filter(b=>b.total>0);
@@ -19855,7 +19906,7 @@ function AppMain(){
                   {sub.label&&(<div role="button" tabIndex={libQ.trim()?-1:0} data-ct="lib-sec" aria-expanded={_open?'true':'false'} aria-disabled={libQ.trim()?'true':undefined} onClick={()=>{if(!libQ.trim())setLibOpen(o=>Object.assign({},o,{[_k]:!o[_k]}));}} onKeyDown={e=>{if((e.key==='Enter'||e.key===' ')&&!libQ.trim()){e.preventDefault();setLibOpen(o=>Object.assign({},o,{[_k]:!o[_k]}));}}} /* a div with the button role, not a <button>: a gambits header reads '\u2654 As White', and every list reader in gates/ takes a <button> starting with a king glyph for a lesson row */ style={{width:'100%',minHeight:44,boxSizing:'border-box',background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'0 12px',cursor:libQ.trim()?'default':'pointer',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:'clamp(13.5px,2.4vw,13.5px)',fontWeight:800,letterSpacing:.4,color:'var(--ac2)',margin:'0 0 '+(_open?7:0)+'px',display:'flex',alignItems:'center',gap:7,textAlign:'left'}}><span style={{width:16,height:3,background:'var(--ac)',borderRadius:2,display:'inline-block',flexShrink:0}}/><span style={{flex:1,minWidth:0}}>{sub.label}</span><span data-ct="lib-sec-n" style={{fontSize:'clamp(12.5px,2.3vw,13px)',fontWeight:800,color:'rgba(255,255,255,.62)',flexShrink:0}}>{sub.idxs.length}</span><span aria-hidden="true" style={{flexShrink:0,width:14,textAlign:'center',color:'rgba(255,255,255,.75)',transform:_open?'rotate(90deg)':'none',transition:'transform .15s'}}>{'\u203A'}</span></div>)}
                   {_open&&<div style={{display:'flex',flexDirection:'column',gap:7}}>
                     {sub.idxs.map(i=>{const op=LIB[i];return(
-                      <button key={i} onClick={()=>selectOpening(i)} style={{display:'flex',alignItems:'center',gap:11,width:'100%',padding:'11px 12px',borderRadius:12 /* #550 FMT-A-09: the one card radius (was 11) */,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:'pointer',fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'left',boxShadow:SHADOW_BTN}}>
+                      <button key={i} data-lib-row={i} data-lib-mark={libMark===i?'1':undefined} onClick={()=>selectOpening(i,{row:1})} style={{display:'flex',alignItems:'center',gap:11,width:'100%',padding:'11px 12px',borderRadius:12 /* #550 FMT-A-09: the one card radius (was 11) */,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:'pointer',fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'left',boxShadow:SHADOW_BTN,...libRowMark(i)}}>
                         <span style={{position:'relative',flexShrink:0}}>
                           <span style={{display:'flex',width:34,height:34,borderRadius:12,alignItems:'center',justifyContent:'center',background:op.side==='w'?'linear-gradient(145deg,#f4f6fb,#cfd6e2)':'linear-gradient(145deg,#3a4150,#1c2029)',border:'1px solid rgba(255,255,255,.18)',fontSize:18,lineHeight:1,color:op.side==='w'?'#1a1d24':'#fff'}}>{op.side==='w'?'♔':'♚'}</span>
                           {trainMastery[op.name]&&trainMastery[op.name].learned&&<span title={Date.now()>(trainMastery[op.name].due||0)?'Review due':'Learned'} style={{position:'absolute',bottom:-3,right:-3,width:15,height:15,borderRadius:'50%',background:Date.now()>(trainMastery[op.name].due||0)?'#e0a83a':'#46b96a',border:'1.5px solid #14171e',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,color:'#fff',fontWeight:900,lineHeight:1}}>✓</span>}
