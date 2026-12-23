@@ -17,6 +17,11 @@ Everything inside Kunal's one-first answer is built, and was measured working on
 Ten other technique lessons still play one fixed line. That is outside his answer and is his call. The drafted question is
 at the end of this note.
 
+One acceptance item of his card is not built: "a before and after gallery card". The Preview gallery's ask-card list in
+chess.jsx on b0ff3117 holds 31 cards and none names this lesson (read from the source, not opened in the browser). The
+lead's ruling (23 Dec): no card from this seat; the next one-press set (QA47) carries it, Two Bishops Mate with the
+defender choosing beside a scripted technique lesson. The pictures committed with this note are for the question.
+
 ## What was measured, and on what
 
 | | |
@@ -25,7 +30,7 @@ at the end of this note.
 | bundle | a trial build of that tree (`CT_OUT`): md5 `0b101929d23f`, stamp `#557 - 2026-12-23 03:04 ET`, from chess.jsx `90b6edc098ae`; lessons.js `29898375a9bf` served from the same tree |
 | browser | headless Chromium 158.0.8127.88, playwright 1.63.0, through `gates/lib.js` |
 | screen | 375x761 with insets 51,31 (`kunal761`, his phone) |
-| view | the player's (developer tools off) |
+| view | the probe: the player's (developer tools off). The gates: the harness default (developer tools on) |
 | engine | the harness's repeatable setting (`ct_engdet`: a node count on a cleared table), as the gates run it |
 
 Gates run whole on the same trial bundle:
@@ -61,18 +66,23 @@ node claude/agents/probes/557-ls11-box-on-book.js
 ```
 
 The probe's log ends `FAIL HARNESS: this gate ran 1 assertion(s) and exited (code 0) without reaching done()` and exit 1.
-That is the harness's guard against a gate that stops early. The probe is not a gate and ended on its own `PROBE DONE`
-line; nothing in it failed. The revision committed here ends through the harness's `done()` instead.
+That is the harness's guard against a gate that stops early. The probe is not a gate: it ended on its own `PROBE DONE`
+line, with `process.exit(0)` and no call to the harness's `done()`. Nothing it measured failed. The script committed is the
+one that ran; two lines differ from the scratch copy (how it finds the tree, and where its JSON lines go by default).
 
 ## The five things
 
 | | Two Bishops Mate | the other technique lessons |
 |---|---|---|
 | 1. The defender chooses | **Done** (#549 `8652829e`; kept by LS5 `650f04d7`). The engine picks the king's reply. | **Done for two**, by LS5: King & Rook Mate (`92ac3d4c`) and Queen Mate: the Box Method (`68b829ca`), against a lone king that picks its own reply with no engine. **Not done for the other ten: out of scope by his one-first answer.** |
-| 2. A move that makes progress is accepted | **Done** (#549 the net test; #555 the second look; LS5 the stage layer). | **Done for the same two**, by LS5's stage tests. **Not done for the other ten: out of scope.** They accept the book move or a checkmate, nothing else. |
-| 3. A progress indicator | **Done**: "· move n" (#549), and LS5's stage line when a stage opens and closes. No line-length strip, by the #549 default. | **Done for every lesson** (#547 item 142, `f535fac6`): "· 1 of 10" and a strip under the board. |
-| 4. The hint draws something | **Done**: the book move on the book line, the engine's move off it. | **Done for every lesson**: the book move's two squares, and the hint in words (#548 item 22 `8d27e2cf`; #550 `f8fb292d`). |
-| 5. Complete! goes somewhere | **Done** (#555 `5d73f82a`): a finish card with Practice again and Next lesson. | **Done for every lesson**: the same card. |
+| 2. A move that makes progress is accepted | **Done** (#549 the net test; #555 the second look; LS5 the stage layer). | **Done for the same two**, by LS5's stage tests. **Not done for the other ten: out of scope.** A move that is not the book's is refused (measured on Rook & Knight Mate; a different checkmate is the one exception, by the source, not measured here). |
+| 3. A progress indicator | **Done**: "· move n" (#549), and LS5's stage line when a stage opens and closes. No line-length strip, by the #549 default. | **Done** in each lesson walked (#547 item 142, `f535fac6`): "· 1 of 10" and a strip under the board. |
+| 4. The hint draws something | **Done**: the book move on the book line, the engine's move off it. | **Done** in each lesson walked: the book move's two squares, and in the scripted ones the hint in words (#548 item 22 `8d27e2cf`; #550 `f8fb292d`). |
+| 5. Complete! goes somewhere | **Done** (#555 `5d73f82a`): a finish card with Practice again and Next lesson. | **Done** in each lesson walked: the same card. |
+
+"Each lesson walked" is Rook & Knight Mate, Anastasia's Mate and King & Rook Mate (the probe). Gate 48 adds the Italian
+Game for the count, the strip and the hint. The count, the hint and the finish card are drawn by code every lesson
+shares, but only these were measured.
 
 "The other ten" are King & Queen Mate, Two-Rook Checkmate, Rook & Knight Mate, Bishop & Knight Mate, King & Pawn: the 6th
 Rank, Square of the Pawn, Lucena Position, Philidor Position (the draw), Queen vs Pawn (on the 7th) and Rook vs Pawn. With
@@ -114,13 +124,13 @@ Two Bishops Mate and King & Rook Mate they are the twelve technique lessons his 
 
 **5. Complete! goes somewhere.**
 - After a run with no hint: the note reads "🎉 Bb7# is checkmate! That's the Two Bishops Mate. Flawless · Learned ✓ and day 1
-  of 10 toward Mastered." A LEARNED card shows first, with Keep going. Then the finish card: 359x94 at the screen's foot,
-  with Practice again (140x48), Next lesson (138x48) and a close (44x48) (picture `ls11-5`).
+  of 10 toward Mastered." A LEARNED card shows first, with Keep going. Then the finish card: 359x94 under the board (its top at 608.9; the
+  board ends at 600.9), with Practice again (140x48), Next lesson (138x48) and a close (44x48) (picture `ls11-5`).
 - The board does not move: 375 wide at left 0, top 225.9, before the first move and with the card up.
 - Next lesson opens Smothered Mate ("Lesson 5 of 21").
 - The hint-free run banked the day (`ct_learnprog`: one day). It replayed the hinted run's fourteen white moves, and the
   king gave the same thirteen replies.
-- After a run with hints on: the note says why no day was banked ("Hints were on during this run, so it doesn't bank a day.
+- After a run with hints on: the note says why no day was banked ("Hints were on during this run, so it doesn’t bank a day.
   Play it with 💡 off to bank one."). The row offers "Bank it: play again with hints off", and the Previous and Next lesson
   buttons are under it. The finish card is not shown in that case (picture `ls11-6`).
 
@@ -134,7 +144,7 @@ Two Bishops Mate and King & Rook Mate they are the twelve technique lessons his 
 - 1: all nine replies were the script's, in each of two runs (Kd6, Ke7, Kf6, Ke6, Ke7, Kf8, Kg8, Kh7, Kh6).
 - 3: "Your move (White) · 1 of 10", then "2 of 10 · ✓ Ne5, correct: ...". The strip is 367x4 under the board and fills 0%,
   11%, 21% ... 95%, 100%.
-- 4: Hints on paints e5 and f3 (the book's 1.Ne5), with the hint in words and "Hints are on, so this run won't bank a day."
+- 4: Hints on paints e5 and f3 (the book's 1.Ne5), with the hint in words and "Hints are on, so this run won’t bank a day."
 - 5: the finish card, same size and buttons. Next lesson opens Lucena Position ("Lesson 10 of 21"). The flawless run banked
   the day.
 
@@ -167,7 +177,9 @@ place of "n of m"; the hint from the book, then from the engine. Gate 84. #555 a
 - #550: the stage lesson (`16e5a75d`) and one worked example, Queen Mate: the Box Method (`68b829ca`), a new lesson, last
   in Endgames. A lone king that picks its own reply (no engine); each move judged by the open stage's test; a refusal says
   why and plays the king's way out.
-- Batch 17 (#556), on his Desk 194 B ("the mates first") and 195 B:
+- Batch 17 (#556), on his pick B on Desk 194 (the option read "yes, the mates first: King and Rook Mate and Two Bishops
+  Mate next, and the king and pawn lessons after you have seen those"; he accepted the recommendations in chat, 15 Dec)
+  and his pick B on Desk 195:
   - King & Rook Mate as stages, with a failure line (`92ac3d4c`).
   - Two Bishops Mate as stages, in place, the engine defender kept, with the failure line "Stalemate in the corner"
     (`650f04d7`).
@@ -227,8 +239,8 @@ is the basis for the cost estimates in the question below.
 ## Found on the way (not built)
 
 1. **The stage lessons do not say what a hint costs before the first move.** His Desk answer "warn-first" (11 Oct) put one
-   line there: in a scripted lesson the prompt before the first move ends "Using 💡 means this run won't bank a day.", and
-   with Hints on, "Hints are on, so this run won't bank a day." (gate 48 TC-LS-037, on the Italian Game at 375x730 and
+   line there: in a scripted lesson the prompt before the first move ends "Using 💡 means this run won’t bank a day.", and
+   with Hints on, "Hints are on, so this run won’t bank a day." (gate 48 TC-LS-037, on the Italian Game at 375x730 and
    320x568; measured here on Rook & Knight Mate and Anastasia's Mate at 375x761). In Two Bishops Mate and King & Rook Mate
    that line is not on screen before the first move, with Hints off or on. The stage's opening line is there instead. The
    run still says so at the mate and offers Bank it. Pictures
@@ -262,7 +274,8 @@ judge it before anything spreads. It is built and in the app. This is the questi
 What is in the app today (measured at 375x761 on this build):
 
 - Three lessons have a defender that chooses. In Two Bishops Mate the engine picks the king's moves. In King & Rook Mate and
-  Queen Mate: the Box Method a lone king picks its own moves, with no engine (your Desk 194 answer, "the mates first").
+  Queen Mate: the Box Method a lone king picks its own moves, with no engine (your pick B on Desk 194: the mates first,
+  King & Rook Mate and Two Bishops Mate next, and the king and pawn lessons after you have seen those).
 - In those three, a good move that is not the book's is accepted. Picture 2: Two Bishops Mate keeps 1.Bc4+ and the king
   answers Kd6.
 - The other ten technique lessons still play one fixed line. Picture 3: Rook & Knight Mate refuses 1.Rh6+ ("isn't the
@@ -296,7 +309,7 @@ The options:
 - **D. Take it back.** The three go back to one fixed line. About 2 hours, with their tests. Only if you tried them and
   prefer the old way.
 
-My lean: **A**. It finishes the family the parts were built for, it follows your "the mates first", and the six pawn and
-rook endings need a design you have not seen.
+My lean: **A**. It finishes the family the parts were built for, it keeps to "the mates first", and the six pawn and rook
+endings need a design you have not seen.
 
 Not checked: your phone. The pictures are from Chromium at your screen size. On a phone the engine is timed.

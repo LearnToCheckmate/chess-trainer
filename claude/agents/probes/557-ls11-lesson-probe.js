@@ -1,10 +1,10 @@
 // claude/agents/probes/557-ls11-lesson-probe.js - LS11 assessment (#557, batch 18, seat B9). READ-ONLY: it measures what a player meets in
 // a lesson's practice, in headless Chromium against the bundle named by CT_APP, and prints it. It is not a gate and asserts nothing.
-//   CT_APP=<trial bundle> CT_SHOTS=<dir> LS11_OUT=<file.jsonl> node claude/agents/probes/557-ls11-lesson-probe.js <key>[@<geo>][,<key>[@<geo>]...]
+//   CT_APP=<trial bundle> CT_SHOTS=<dir> LS11_OUT=<file.jsonl> node claude/agents/probes/557-ls11-lesson-probe.js <key>[,<key>...] [geo]
 //   LS11_DRY=1 node claude/agents/probes/557-ls11-lesson-probe.js        (node only: every lesson found, its book line and off-book move legal)
-// keys: 2b Two Bishops Mate, 2bt the same with the engine timed as a device runs it, rn Rook & Knight Mate, an Anastasia's Mate,
-//       kr King & Rook Mate, qb Queen Mate: the Box Method, bn Bishop & Knight Mate, kq King & Queen Mate, gal the Preview gallery's cards.
-// geo: a gates/lib.js GEOS key (default kunal761 = 375x761 with insets 51,31, his phone).
+// keys: 2b Two Bishops Mate, rn Rook & Knight Mate, an Anastasia's Mate, kr King & Rook Mate (these four were run: 557-ls11-probe-1.log);
+//       qb Queen Mate: the Box Method, bn Bishop & Knight Mate, kq King & Queen Mate (written, checked by LS11_DRY, never run in a browser).
+// geo: a gates/lib.js GEOS key (default kunal761 = 375x761 with insets 51,31, his phone; the only one run).
 // THE FIVE THINGS (jobs/bench-lesson-one-format-two-content-types-2026-09-28, whatTheFixDoesAndDoesNotReach), each read off the screen:
 //   1 does the defender choose      - the black replies, read from the BOARD (piece images), compared with the lesson's script
 //   2 a progress-making move kept   - one off-book first move that this probe's own engine (a separate worker in the page) scores as still
@@ -13,9 +13,10 @@
 //   4 the hint draws something      - the squares painted with the hint colour when Hints is on, at move 1 and (free/stage lessons) at
 //                                     every move of a run that follows the hint to mate
 //   5 where Complete! goes          - the finish card (lesson-finish), its buttons, the Lesson N of M row, and where 'Next lesson' lands
-// The logs beside this file (557-ls11-probe-*.log) were written by this script run from a scratch copy; the copy differed only in how it
-// found the tree (an absolute path where this file uses its own location). Probe 1 ran an earlier revision: the walk and every reader
-// were the same; later revisions added a geometry per key, the gallery list, the 12M-node look, the timed key and a picture at a stage's close.
+// THIS IS THE SCRIPT AS IT RAN for 557-ls11-probe-1.log, from a scratch copy. Two lines differ from that copy: how it finds the tree (its own
+// location here, an absolute path there) and where the JSON lines go by default. It ends with process.exit(0) and never calls the harness's
+// done(), so gates/lib.js prints its "exited without reaching done()" guard line and the exit status is 1: that line is about how this
+// script ends, not about anything it measured.
 'use strict';
 const WT=process.env.LS11_WT||require('path').resolve(__dirname,'..','..','..');
 const L=require(WT+'/gates/lib');
@@ -23,10 +24,9 @@ const D=require(WT+'/gates/drive/lesson');
 const E=require(WT+'/gates/engine-extract.js');
 const fs=require('fs'),path=require('path');
 const OUT=process.env.LS11_OUT||path.join(require('os').tmpdir(),'ls11-probe.jsonl');
-let GEO='kunal761';const GEOS=(process.argv[3]||'kunal761').split(',');
+const GEO=process.argv[3]||'kunal761';
 const SPECS={
   '2b':{name:'Two Bishops Mate',off:'Bc4+',kind:'free'},
-  '2bt':{name:'Two Bishops Mate',off:'Bc4+',kind:'free',engDet:false},   // the engine as a real device runs it: timed searches, not repeatable
   'rn':{name:'Rook & Knight Mate',off:'Rh6+',kind:'script'},
   'an':{name:"Anastasia's Mate",off:'Nxf8',kind:'script'},
   'kr':{name:'King & Rook Mate',off:'Ra5',kind:'stage'},
@@ -81,7 +81,7 @@ async function settled(b){let n='';for(let i=0;i<80;i++){n=await note(b);if(!/th
 async function sfInit(b){await b.page.evaluate(()=>{window.__p11=new Worker('./stockfish-18-lite-single.js');window.__p11o=[];window.__p11.onmessage=e=>window.__p11o.push(String(e.data));window.__p11.postMessage('uci');window.__p11.postMessage('isready');});
   for(let i=0;i<100;i++){await b.page.waitForTimeout(100);if(await b.page.evaluate(()=>window.__p11o.includes('readyok')))return true;}return false;}
 async function sfGo(b,fen,nodes){await b.page.evaluate((a)=>{window.__p11o=[];const w=window.__p11;w.postMessage('ucinewgame');w.postMessage('position fen '+a[0]);w.postMessage('go nodes '+a[1]);},[fen,nodes]);
-  for(let i=0;i<400+nodes/10000;i++){await b.page.waitForTimeout(100);const r=await b.page.evaluate(()=>{const bl=window.__p11o.find(x=>x.startsWith('bestmove'));if(!bl)return null;const inf=window.__p11o.filter(x=>/^info .* score /.test(x));const l=inf[inf.length-1]||'';const mm=l.match(/score mate (-?\d+)/),cm=l.match(/score cp (-?\d+)/),d=l.match(/ depth (\d+)/);return {best:bl.split(' ')[1],mate:mm?+mm[1]:null,cp:cm?+cm[1]:null,depth:d?+d[1]:null};});if(r)return r;}return null;}
+  for(let i=0;i<400;i++){await b.page.waitForTimeout(100);const r=await b.page.evaluate(()=>{const bl=window.__p11o.find(x=>x.startsWith('bestmove'));if(!bl)return null;const inf=window.__p11o.filter(x=>/^info .* score /.test(x));const l=inf[inf.length-1]||'';const mm=l.match(/score mate (-?\d+)/),cm=l.match(/score cp (-?\d+)/),d=l.match(/ depth (\d+)/);return {best:bl.split(' ')[1],mate:mm?+mm[1]:null,cp:cm?+cm[1]:null,depth:d?+d[1]:null};});if(r)return r;}return null;}
 // the score of the position AFTER white move san, from Black's side (mate -N = White mates in N)
 async function scoreAfter(b,g,san){const m=bySan(g,san);if(!m)return {san,legal:false};const ng=E.makeMove(g,m);const st=E.getStatus(ng);if(st==='checkmate')return {san,legal:true,mateNow:true};const r=await sfGo(b,E.toFEN(ng),1500000);return Object.assign({san,legal:true,status:st},r);}
 
@@ -105,7 +105,7 @@ const compact=(s)=>({name:s.name,note:s.note,bubble:s.bubble&&{move:s.bubble.mov
 async function one(key){
   const spec=SPECS[key];const op=lessons.find(o=>o.name===spec.name);if(!op){say('NO SUCH LESSON',spec.name);return;}
   const slug=key+'-'+GEO;const R={key,lesson:op.name,kind:spec.kind,geo:GEO,fen:op.fen,line:op.line,defender:op.defender||null,stages:(op.stages||[]).map(s=>s.name),steps:{}};
-  const b=await L.launch(Object.assign({geo:GEO,name:'ls11-'+slug,dev:false},spec.engDet===false?{engDet:false}:{}));R.engDet=spec.engDet!==false;await b.open();R.stamp=await b.stamp();R.bundleMd5=b.bundleMd5;say('==',op.name,'| bundle',b.bundleMd5,'|',R.stamp,'| geo',GEO);
+  const b=await L.launch({geo:GEO,name:'ls11-'+slug,dev:false});await b.open();R.stamp=await b.stamp();R.bundleMd5=b.bundleMd5;say('==',op.name,'| bundle',b.bundleMd5,'|',R.stamp,'| geo',GEO);
   try{
     const pre=await openPractice(b,op);R.steps.pre=pre;say('intro card:',JSON.stringify(pre.intro));
     // ---- practice, before the first move ----
@@ -124,9 +124,6 @@ async function one(key){
     // ---- thing 2: the off-book first move, scored by this probe's own engine first ----
     const ok=await sfInit(b);const sBook=ok?await scoreAfter(b,g0,op.line[0]):null,sOff=ok?await scoreAfter(b,g0,spec.off):null;R.steps.engine={ok,book:sBook,off:sOff,nodes:1500000};
     say('own engine, 1.5M nodes, score after the move from Black\'s side: book',op.line[0],JSON.stringify(sBook),'| off-book',spec.off,JSON.stringify(sOff));
-    // a deeper look at the lesson's own claim about its first move (Two Bishops' first note says Bc4+ mates faster than the book's Be5)
-    if(ok&&key==='2b'&&GEO==='kunal761'&&!process.env.LS11_NODEEP&&!process.env.LS11_DEEPDONE){const N=12000000,deep={nodes:N};deep.root=await sfGo(b,E.toFEN(g0),N);for(const sn of [op.line[0],spec.off]){const mm=bySan(g0,sn);deep[sn]=await sfGo(b,E.toFEN(E.makeMove(g0,mm)),N);}R.steps.engineDeep=deep;process.env.LS11_DEEPDONE='1';
-      say('own engine, 12M nodes: the start position',JSON.stringify(deep.root),'| after',op.line[0],JSON.stringify(deep[op.line[0]]),'| after',spec.off,JSON.stringify(deep[spec.off]));}
     const offM=bySan(g0,spec.off);let g=g0;const run1=[];
     if(offM){const p=await play(b,g,offM,decode);const s=await screen(b);await b.shot('ls11-'+slug+'-3-offbook-'+spec.off.replace(/\W/g,''));
       R.steps.offBook={san:spec.off,kept:p.kept,reply:p.reply,note:p.note,boardMoved:p.boardMoved,screen:compact(s)};
@@ -163,11 +160,10 @@ async function one(key){
         if(!m){noHint++;row.fallback=true;/* no hint painted: ask this probe's engine, so the run can go on and the gap is counted */const r=await sfGo(b,E.toFEN(g),400000);m=r&&E.getLegal(g).find(x=>(sqs(x).join('')+(x.promo||''))===r.best.slice(0,4));if(!m){rows.push(row);say('  no hint and no engine move at move',k+1);break;}}
         const p=await play(b,g,m,decode);row.white=p.san;row.kept=p.kept;row.reply=p.reply;row.after=p.note;rows.push(row);
         say('  hint run move',k+1,': hint',JSON.stringify(hs),row.fallback?'(NONE PAINTED - probe engine chose)':'','-> played',p.san,p.kept?'kept':'REFUSED','| reply',p.reply,'| note =',JSON.stringify(p.note.slice(0,230)));
-        if(k===0)await b.shot('ls11-'+slug+'-4-hint-run-move-1');if(!R.steps.stageCloseShot&&/Stage \d+ done\./.test(p.note||'')){R.steps.stageCloseShot=true;await b.shot('ls11-'+slug+'-4b-stage-1-done');}
+        if(k===0)await b.shot('ls11-'+slug+'-4-hint-run-move-1');
         if(p.kept){g=p.g;run1.push({w:p.san,b:p.reply});if(/ is checkmate!/.test(p.note)||p.over==='checkmate'){mated=true;break;}}
         else if(p.kept===null){say('  board unread',JSON.stringify(p.unread));break;}}
-      R.steps.hintRun={rows,mated,movesWithNoHintPainted:noHint,moves:rows.length,hintedMovesRefused:rows.filter(r=>r.kept===false&&!r.fallback).length};await b.settle(900);
-      say('  hint run: hinted moves the app then REFUSED:',R.steps.hintRun.hintedMovesRefused,'of',rows.length,'| engine repeatable (ct_engdet):',R.engDet);
+      R.steps.hintRun={rows,mated,movesWithNoHintPainted:noHint,moves:rows.length};await b.settle(900);
       const c1=await screen(b);R.steps.completeHinted=compact(c1);await b.shot('ls11-'+slug+'-5-mate-with-hints-on');
       say('MATE with hints on:',mated,'| moves',rows.length,'| moves with no hint painted',noHint,'| note =',JSON.stringify(c1.bubble?c1.bubble.txt:c1.note),'| finish =',JSON.stringify(c1.finish&&c1.finish.btns.map(x=>x.a||x.t)),'| buttons =',JSON.stringify(c1.btns.map(x=>x.a||x.t)));
       // replay with hints off: 'Bank it' if offered, else Practice again / Try again
@@ -194,18 +190,4 @@ async function one(key){
 if(process.env.LS11_DRY){for(const k of Object.keys(SPECS)){const sp=SPECS[k];const op=lessons.find(o=>o.name===sp.name);if(!op){console.log(k,'NO LESSON',sp.name);continue;}let g=E.fromFEN(op.fen);const off=bySan(g,sp.off);let ok=true,bad=null;for(const s2 of op.line){const m=bySan(g,s2);if(!m){ok=false;bad=s2;break;}g=E.makeMove(g,m);}
   console.log(k,op.name,'| fen',op.fen,'| plies',op.line.length,'| book legal',ok,bad||'','| end',E.getStatus(g),'| off',sp.off,off?('legal '+sqs(off).join('-')):'NOT LEGAL','| defender',op.defender||'-','| stages',(op.stages||[]).length);}
   console.log('engine-extract source md5',E.SOURCE_MD5);process.exit(0);}
-// the Preview gallery's cards, read off the open gallery (developer tools on, as the gallery is a developer screen)
-async function gallery(){const b=await L.launch({geo:GEO,name:'ls11-gallery-'+GEO});await b.open();await b.home();const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:8000});await gb.click();await b.page.waitForTimeout(500);
-  {const more=await b.page.evaluate(()=>{const m=document.querySelector('[data-ct="gal-more"]');if(m&&m.getAttribute('aria-expanded')==='false'){m.click();return true;}return !!m;});await b.page.waitForTimeout(300);say('GALLERY: the more control was '+(more?'found and opened':'not found'));}
-  const g=await b.page.evaluate(()=>{const p=document.querySelector('[data-ct="gallery-panel"]');if(!p)return null;const T=(e)=>(e.innerText||'').replace(/\s+/g,' ').trim();const by={};for(const e of p.querySelectorAll('[data-ct]')){const k=e.getAttribute('data-ct');by[k]=(by[k]||0)+1;}
-    const cards=[...p.querySelectorAll('button')].map(x=>({ct:x.getAttribute('data-ct')||'',t:T(x).slice(0,160)}));return {text:T(p),by,cards};});
-  const RE=/two bishops|bishops mate|free defender|defender|stage lesson|box method|king (&|and) rook/i;
-  const hits=g?g.cards.filter(c=>RE.test(c.t)):[];const inText=g?RE.test(g.text):null;
-  say('GALLERY at',GEO+':',g?(g.cards.length+' buttons in the open gallery; by data-ct '+JSON.stringify(g.by)):'NO GALLERY PANEL','| cards naming Two Bishops / defender / stage / Box Method / King & Rook:',JSON.stringify(hits),'| those words anywhere in the gallery text:',inText);
-  if(g)say('GALLERY card titles:',JSON.stringify(g.cards.filter(c=>/card/.test(c.ct)).map(c=>c.t.slice(0,70))));
-  rec({key:'gal',geo:GEO,bundleMd5:b.bundleMd5,gallery:g&&{by:g.by,cards:g.cards},hits,inText});await b.close();}
-(async()=>{fs.mkdirSync(path.dirname(OUT),{recursive:true});
-  for(const item of (process.argv[2]||'2b').split(',')){const [k,geo]=item.split('@');GEO=geo||GEOS[0];
-    if(k==='gal'){try{await gallery();}catch(e){say('GALLERY ERROR',String(e&&e.stack||e).split('\n').slice(0,3).join(' | '));}continue;}
-    if(!SPECS[k]){say('unknown key',k);continue;}await one(k);}
-  say('PROBE DONE');L.done('ls11 probe');})();
+(async()=>{fs.mkdirSync(path.dirname(OUT),{recursive:true});for(const k of (process.argv[2]||'2b').split(',')){if(!SPECS[k]){say('unknown key',k);continue;}await one(k);}say('PROBE DONE');process.exit(0);})();
