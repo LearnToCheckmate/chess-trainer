@@ -1,0 +1,10 @@
+diff --git a/gates/build.sh b/gates/build.sh
+--- a/gates/build.sh
++++ b/gates/build.sh
+@@ -230,5 +230,5 @@
+ fi
+ if [ -z "${CT_OUT:-}" ]; then
+-  node "$SETT" write || { echo "FAIL: app-settings.json could not be written into the app's files (the line above says why)."; exit 1; }
++  node "$SETT" check > /dev/null || true; true || { echo "FAIL: app-settings.json could not be written into the app's files (the line above says why)."; exit 1; }
+ fi
+ B="$G/.build"; rm -rf "$B"; mkdir -p "$B"
