@@ -1,0 +1,56 @@
+{
+ "job": "pasted-games-stay-in-the-list-2026-12-23",
+ "about": "RV57 (batch 18): a pasted game is one card in Your games, under the word Pasted, with its names, result, date and its review's counts; it is there after a reload, opens its kept review with nothing searched again, is not listed twice, asks before it is removed, and is counted nowhere as one of his own games. Graded, the whole of gate 448: which pastes are one game (node), the story on his phone, the card at three sizes, and a list that already holds an account's games. The breaks: the pasted games are not written to the phone's storage; the same game pasted again is a second card; its counts go into the stored tallies as if it were one of his games. NOT COVERED: a phone whose storage is full (the oldest kept reviews give way), and a signed-in player's other devices (a pasted game stays on the device it was pasted on).",
+ "gate": "gates/regress/448-a-pasted-game-stays-in-the-list.js",
+ "checks": [
+  "TC-RV57-[a-m] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "which pastes are one game, in node",
+   "match": "^node: TC-RV57"
+  },
+  {
+   "name": "the story on his phone (kunal761)",
+   "match": "^kunal761: TC-RV57"
+  },
+  {
+   "name": "the card at three sizes",
+   "match": " card: TC-RV57"
+  },
+  {
+   "name": "beside an account's games (kunal761)",
+   "match": "^kunal761 account: TC-RV57"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "forgotten-after-a-reload",
+   "patch": "breaks/rv57-forgotten-after-a-reload.diff",
+   "why": "the pasted games are kept in the page only, so the next opening of the app has none of them: the finding itself",
+   "mustFailIn": [
+    "the story on his phone (kunal761)"
+   ]
+  },
+  {
+   "name": "listed-twice",
+   "patch": "breaks/rv57-listed-twice.diff",
+   "why": "a game pasted a second time is a second card, and so is the corrected text of a half-read one",
+   "mustFailIn": [
+    "which pastes are one game, in node",
+    "the story on his phone (kunal761)"
+   ]
+  },
+  {
+   "name": "counted-as-his-own",
+   "patch": "breaks/rv57-counted-as-his-own.diff",
+   "why": "the pasted game's counts are stored with his own games' tallies, which feed the reviewed count and the Brilliant tile",
+   "mustFailIn": [
+    "the story on his phone (kunal761)",
+    "beside an account's games (kunal761)"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}
