@@ -1255,8 +1255,9 @@ function classifyMove(drop,isTop,nLegal,g2){
 }
 // #550 item (20): the inputs Great and Miss read about the PREVIOUS ply - the opponent's move and what it cost them (0 when it was the
 // engine's own move, as the review grades it), from the same cached evaluations the review grades by. No second search.
-function gradeHist(res,evW,bU,i){
+function gradeHist(res,evW,bU,i,q){   // BR10: q = {evW,bU}, the game's Quick (depth 16) evaluations and best moves when the review is a deeper one
   const h={positions:res&&res.positions,i};
+  if(q&&q.evW&&typeof q.evW[i]==='number'&&typeof q.evW[i+1]==='number')h.q16={before:q.evW[i],after:q.evW[i+1],best:q.bU?q.bU[i]:null};
   if(!res||!res.plies||i<=0||!res.plies[i-1])return h;
   const pm=res.plies[i-1].move,pp=res.positions[i-1];h.prevMove=pm;
   try{const u=bU&&bU[i-1];const was=!!u&&uciToMove(pp,u)&&(()=>{const b=uciToMove(pp,u);return b.fr===pm.fr&&b.fc===pm.fc&&b.tr===pm.tr&&b.tc===pm.tc;})();
@@ -3453,6 +3454,23 @@ const BRIL_A=8.2096;     // clauses E and K: the top of the Good band (CLS_BANDS
    their 54 named moves. Only clause A's own test moves: clauses E and K keep BRIL_A, exactly as BR1 measured it. A stored review graded
    at 8.2096 (GRADE_VER ones digit 3 or 4) is regraded once, and the preview grades its old side at 8.2096 (regradeGame, ext.lineA). */
 const BRIL_A_LINE=3.6754;   // clause A: lossWin must be under this, the top of the Excellent band (CLS_BANDS[1][0])
+/* BR10 (batch 18, jobs/a-deeper-review-drops-a-chesscom-brilliant-2026-12-19; Kunal's answer on Desk question 250, option 1, docs/run-answers-2
+   v92): RULE E WITH THE CAP WAIVED AT +5. Rule A drew its line on each review level's own numbers, and a deeper search often finds a second
+   winning move it likes slightly more, so a sacrifice chess.com calls Brilliant measured a few percent 'worse' and fell either side of 3.6754
+   by depth (his 26...Qxa2: 0 at Quick, 4.62 at Deep, 2.20 at Deeper, 0 at Deepest). Two changes, nothing else of rule 3 moves:
+     THE LINE  rule A's line (under BRIL_A_LINE, 3.6754) is asked of the QUICK (depth 16) numbers of the move, and the level's own numbers
+               must stay under BRIL_A (8.2096, the top of the Good band). At Quick the two sets of numbers are the same, so this is rule A.
+               The Quick numbers reach the grader as ext.lossWinQ (sfGradePly reads hist.q16 = {before,after,best}, gradeHist fills it from the
+               stored Quick review of the game, or from the depth-16 readings a deeper search kept as it passed depth 16).
+               FALLBACK: a deeper review with no depth-16 numbers at all (saved before this build with its Quick review gone from the cache)
+               is graded on its own numbers at rule A's 3.6754 - what it showed before - until its next review.
+     THE CAP   the centipawn cap (220 or 90) is not asked when the mover is still BRIL_CAP_WAIVE (5) pawns or more ahead after the move: a
+               sacrifice from a won position where the engine had something even bigger keeps its label (his 33.Reg6+ against bono2: 960
+               centipawns behind 33.Re3 at Deep, both winning, 5.36 winning chances given up).
+   Measured on his 42 saved reviews (docs/run-questions build__1797783639411-q14): 33 of chess.com's 33 Brilliants at Quick, Deep, Deeper and
+   Deepest with 9, 9, 8, 9 extras; 77 in the famous games at Quick, as before. ext.ruleE===false grades by rule A as it stood (the regrade
+   preview's old side for a review stamped 5). GRADE_VER counts 6. */
+const BRIL_CAP_WAIVE=5.0;   // BR10: the centipawn cap is waived when the mover's eval after the move is at least this
 const BRIL_RULE_DEFAULT=3;
 // #550 jobs/suite-never-asserts-after-a-success-2026-09-27 theFix (4): the lesson bank celebration's auto-clear delay, as a test seam.
 // ct_celebrate_ms unset -> 2800 (shipped behaviour); '0' -> never auto-clear, so a gate can assert on the state after the success; any other positive number -> that delay.
@@ -3714,9 +3732,15 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
   const cap=(isSac3&&evAfter>=1.2)?220:90;
   const needed=rule===3?true:(evNext==null||evNext<BRIL_NEEDED);
   const _lineA=(ext&&typeof ext.lineA==='number')?ext.lineA:BRIL_A_LINE;   // BR7: rule A's line; the regrade preview hands in 8.2096 for a review graded before it
-  const ok=rule===3?(isSac3 && loss<cap && lossWin<_lineA && evAfter>=BRIL_FLOOR):rule===2?(loss<cap && isSac && evAfter>=BRIL_FLOOR && needed):(loss<cap && isSac && evAfter>=0.8 && evBefore>-1.0 && evBefore<4.5);
+  /* BR10: rule E with the cap waived at +5 (see BRIL_CAP_WAIVE). lossWinQ: the winning chances the move gave up on the Quick (depth 16) numbers; absent on a
+     Quick review (its own numbers are those) and on a deeper review that holds none - then the line is rule A's on the level's own numbers. */
+  const _ruleE=!(ext&&ext.ruleE===false);
+  const _lwQ=(_ruleE&&ext&&typeof ext.lossWinQ==='number'&&!isNaN(ext.lossWinQ))?ext.lossWinQ:null;
+  const lineOK=rule===3&&lossWin!=null&&(_lwQ!=null?(_lwQ<_lineA&&lossWin<Math.max(BRIL_A,_lineA)):lossWin<_lineA);
+  const capWaived=rule===3&&_ruleE&&evAfter>=BRIL_CAP_WAIVE;
+  const ok=rule===3?(isSac3 && (loss<cap||capWaived) && lineOK && evAfter>=BRIL_FLOOR):rule===2?(loss<cap && isSac && evAfter>=BRIL_FLOOR && needed):(loss<cap && isSac && evAfter>=0.8 && evBefore>-1.0 && evBefore<4.5);
   return {ok, rule, lossWin:lossWin==null?null:Math.round(lossWin*100)/100, gapWin:gapWin==null?null:(gapWin===Infinity?null:Math.round(gapWin*100)/100), hangAge, originPre, chk:chkV, hang:Math.round(hang*10)/10, hangT, hangSq, loss:Math.round(loss), sac:Math.round(sac*10)/10, given:Math.round(given*10)/10, evAfter:Math.round(evAfter*100)/100, evBefore:Math.round(evBefore*100)/100, cap, isSac:rule===3?isSac3:isSac,
-    needed, evNext:evNext==null?null:Math.round(evNext*100)/100, arm, gT, gSq, capT, sacLand:Math.round(sacLand*10)/10, escape, take};   // sacLand: the landing-square arm alone, which is the whole of the pre-#549 measure
+    needed, evNext:evNext==null?null:Math.round(evNext*100)/100, arm, gT, gSq, capT, sacLand:Math.round(sacLand*10)/10, escape, take, lossWinQ:_lwQ==null?null:Math.round(_lwQ*100)/100, capWaived};   // sacLand: the landing-square arm alone, which is the whole of the pre-#549 measure
 }
 function isBrilliant(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,rule,ext){
   if(loss>=250)return false;
@@ -4274,7 +4298,7 @@ const SRV_REVIEW_DEFAULT=false;
 const SRV_REVIEW=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_srvreview'):null;return v==='1'?true:v==='0'?false:SRV_REVIEW_DEFAULT;}catch(e){return SRV_REVIEW_DEFAULT;}})();
 /* the review cache's key of a game (importGame's evalCacheKey): the server writes its result under the same key */
 function evalCacheKeyOf(plies,fen){let h=5381;const str=plies.map(p=>p.san).join(' ')+'|sf18c'+(fen?'|'+fen:'');for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return 'g'+h.toString(36)+'-'+plies.length;}
-const GRADE_VER=(BRIL_RULE===3?5:BRIL_RULE===2?2:1)+(GRADES2?10:0);   /* BR7 (batch 17): rule 3 counts 5 since clause A's line moved to 3.6754 (Kunal's Desk 191, rule A), so every saved review re-grades once - 15 by default. */   /* #554 (his q9 answer A, 1 Dec): rule 3 counts 4 since #554's take test and claim checker changed what it grades (seat B3, items 83/84/109), so every saved review re-grades once and shows its changes the next time it is opened - 14 by default. ONE bump for both of #554's grade changes (his q10 note: 'not twice'): the 64 MB table (REVIEW_HASH_MB) changes new searches only; saved reviews re-grade from their cached evaluations. */   // #550 items (17) and (20): the ones digit is the brilliant rule (3 rule 3, the default; 2 the #549 rule; 1 the old one), plus 10 with item (20)'s grades on - so 13 by default
+const GRADE_VER=(BRIL_RULE===3?6:BRIL_RULE===2?2:1)+(GRADES2?10:0);   /* BR10 (batch 18): rule 3 counts 6 since the line reads the Quick numbers and the cap is waived at +5 (Kunal's Desk 250, rule E), so every saved review re-grades once - 16 by default; a saved Quick review re-grades from its own cached numbers with no engine. */   /* BR7 (batch 17): rule 3 counts 5 since clause A's line moved to 3.6754 (Kunal's Desk 191, rule A), so every saved review re-grades once - 15 by default. */   /* #554 (his q9 answer A, 1 Dec): rule 3 counts 4 since #554's take test and claim checker changed what it grades (seat B3, items 83/84/109), so every saved review re-grades once and shows its changes the next time it is opened - 14 by default. ONE bump for both of #554's grade changes (his q10 note: 'not twice'): the 64 MB table (REVIEW_HASH_MB) changes new searches only; saved reviews re-grade from their cached evaluations. */   // #550 items (17) and (20): the ones digit is the brilliant rule (3 rule 3, the default; 2 the #549 rule; 1 the old one), plus 10 with item (20)'s grades on - so 13 by default
 const gradeVerOf=(st)=>(st&&st.gv!==undefined)?st.gv:1;
 /* A cached tally is usable when its grading version is the current one. A src:'review' tally is ALSO left
    alone when stale, and that is not an oversight: the background pass can only produce a depth-2 ESTIMATE, so
@@ -4287,6 +4311,13 @@ const gradeCacheUsable=(st)=>!!st&&(gradeVerOf(st)===GRADE_VER||st.src==='review
    same code over a stored review's cached engine output (ct_evalcache: evW, ev2W, bU, aU) without a new engine pass. `before`/`after`
    are evW[i]/evW[i+1] (White-frame centipawns), `ev2` is ev2W[i], `buI`/`auI` are bU[i]/aU[i]. Returns the review row minus `pv`,
    which the caller fills in a second pass because it reads forward. Pure: no React, no storage. */
+/* BR10: the winning chances a move gave up on the QUICK (depth 16) numbers - q16 is {before,after,best}: the two White-frame centipawn evaluations
+   and the engine's move at depth 16 - computed exactly as sfGradePly computes it on a review's own numbers (0 when the move was the engine's).
+   null when there are none, and the grader then falls back to the level's own numbers. */
+function revLossWinQ(pos,pl,q16){
+  if(!q16||typeof q16.before!=='number'||typeof q16.after!=='number'||!isFinite(q16.before)||!isFinite(q16.after))return null;
+  let was=false;try{const b=q16.best?uciToMove(pos,q16.best):null;was=!!b&&b.fr===pl.fr&&b.fc===pl.fc&&b.tr===pl.tr&&b.tc===pl.tc;}catch(e){was=false;}
+  return was?0:winDrop(q16.before,q16.after,pos.turn);}
 function sfGradePly(pos,pl,before,after,ev2,buI,auI,okOverride,rule,wantMiss,hist){   // hist: {positions,i} for rule 3's clause C
     const mover=pos.turn;
     let loss=Math.min(1500,Math.max(0,mover==='w'?(before-after):(after-before)));
@@ -4304,7 +4335,7 @@ function sfGradePly(pos,pl,before,after,ev2,buI,auI,okOverride,rule,wantMiss,his
     // #549 item (28): the NEEDED test reads the best move OTHER than the one played - the second line when the move was the
     // engine's first choice, the first line (evW[i] itself) when it was not. Clamped to pawns exactly as evA and evB are.
     const _nbW=nextBestW(before,ev2,_wasBest);
-    const _g=brilliantGate(pos,pl,loss,evA,evB,_nbW==null?null:Math.max(-99,Math.min(99,_nbW/100)),rule,{lossWin:_wd,playedIsBest:_wasBest,positions:hist&&hist.positions,i:hist?hist.i:undefined,lineA:hist?hist.lineA:undefined});
+    const _g=brilliantGate(pos,pl,loss,evA,evB,_nbW==null?null:Math.max(-99,Math.min(99,_nbW/100)),rule,{lossWin:_wd,playedIsBest:_wasBest,positions:hist&&hist.positions,i:hist?hist.i:undefined,lineA:hist?hist.lineA:undefined,ruleE:hist?hist.ruleE:undefined,lossWinQ:revLossWinQ(pos,pl,hist&&hist.q16)});
     // okOverride: the regrade preview asks what the SAME engine data graded under the previous rule (brilliantV1ok) would have
     // labelled this move, so the two runs differ in the brilliant decision and nothing else.
     const _ok=typeof okOverride==='function'?!!okOverride(_g):_g.ok;
@@ -4462,7 +4493,8 @@ function evCacheWhole(c,N,positions){
   for(let i=0;i<=N;i++){const v=c.evW[i];if(typeof v==='number'&&isFinite(v))continue;let mate=false;try{mate=!!(positions&&positions[i]&&getStatus(positions[i])==='checkmate');}catch(e){}if(!mate)return false;}
   return true;
 }
-function regradeGame(res,cache,userColor,rule,oldVer){   // oldVer: the stored tally's GRADE_VER (#550 item 17: a v2 review's old grade is rule 2's, not the v1 rule's)
+function regradeGame(res,cache,userColor,rule,oldVer,q){   // BR10: q = {evW,bU}, the game's Quick numbers when `cache` is a deeper review's (revQuickOf); absent, the review's own (the fallback)
+    // oldVer: the stored tally's GRADE_VER (#550 item 17: a v2 review's old grade is rule 2's, not the v1 rule's)
   if(!res||!res.plies||!res.plies.length||!cache||!cache.evW)return null;
   const N=res.plies.length;if(cache.evW.length!==N+1)return null;if(!evCacheWhole(cache,N,res.positions))return null;   /* #554: a hole is not read as 0 */
   const evW=cache.evW.slice();
@@ -4474,7 +4506,7 @@ function regradeGame(res,cache,userColor,rule,oldVer){   // oldVer: the stored t
   let _bkO=_bk,_bkN=_bk;   // #553: each run's own book, cut at its own first Mistake, Blunder or Miss (bookSound, applied as the plies are graded)
   for(let i=0;i<N;i++){
     const pos=res.positions[i],pl=res.plies[i].move,ev2=cache.ev2W?cache.ev2W[i]:null,bu=cache.bU?cache.bU[i]:null,au=cache.aU?cache.aU[i]:null;
-    const _h=gradeHist(res,evW,cache.bU,i),_oV=(oldVer||1)%10,_oR=_oV>=3?3:_oV,_hO={..._h,grades2:(oldVer||1)>=10,lineA:(_oV===3||_oV===4)?BRIL_A:undefined};   // the stored review's own rule and grades; BR7: a rule-3 review stamped 3 or 4 was graded with clause A at 8.2096
+    const _h=gradeHist(res,evW,cache.bU,i,q),_oV=(oldVer||1)%10,_oR=_oV>=3?3:_oV,_hO={..._h,grades2:(oldVer||1)>=10,lineA:(_oV===3||_oV===4)?BRIL_A:undefined,ruleE:_oV>=6?undefined:false};   /* BR10: a review stamped 5 or lower was graded before rule E (the line on its own numbers, the cap always asked) */   // the stored review's own rule and grades; BR7: a rule-3 review stamped 3 or 4 was graded with clause A at 8.2096
     const nw=sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,null,rule,false,_h);   // rule: the app's own (BRIL_RULE) unless a caller names one
     const ol=_oR===1?sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,brilliantV1ok,1,false,_hO):sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,null,_oR,false,_hO);
     rows.push(nw);
