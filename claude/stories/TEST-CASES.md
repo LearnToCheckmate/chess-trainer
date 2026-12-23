@@ -2697,7 +2697,7 @@ a record of what the suite already asserts, not new cases: re-derive with `grep 
 | TC-HM-043 | US-HM-07 US-HM-08 | all three done ticks all three, "Today 3 of 3", "done for today", action "Puzzles ›" |
 | TC-HM-044 | US-HM-08 | with a lesson in progress the first dot names it ("Continue: Italian Game"), truncated at 18 characters |
 | TC-HM-045 | US-HM-09 | the at-risk wording on the coach line when the streak is at risk |
-| TC-HM-046 | US-HM-09 | the dead full at-risk BANNER stays absent even in the state it was written for |
+| TC-HM-046 | US-HM-09 | the coach line is the only warning: the full at-risk banner, which nothing ever drew, is out of the code since batch 18 (HM20) and absent in the state it was written for |
 
 ## Registered at batch 17 from the gate's own source - Play hint and clock (gates/regress/46-play.js)
 
@@ -3133,3 +3133,12 @@ gates/pairs/jobs/older-mistake-cards-of-one-chance-become-one-2026-12-23.json; o
 |---|---|---|
 | TC-DR11 | US-R349 | Gate 536. In node: (a) the fixture is three of his turns in a row with one answer, no numbers, for Black and, mirrored, for White; (b) the three cards are one in each of the six orders, the first position's, there for 3 moves; (c) also with a number on one or two of them; (d) the same answer with a turn between, and two answers on turns in a row, stay two; (e) one card where both sides castle, a pawn promotes and is taken, or a pawn is taken in passing between the two; (f) numbered cards as before; (g) in eight of his recorded games the cards without numbers make the same cards as with them; (h) 300 cards with no number are read at once and none is lost. On his phone (375x761): (i) three such cards in the store, Review says "1 due today" and the store holds one; (j) the card says "This was there for 3 moves in a row."; (k) no app error. |
 | TC-PZ17 | US-R310 | Gate 500. (a) The first solve of the day counts: Solved!, a streak of 1, one solve's XP, one step of the day. (b) Solved again nine times with Reset, each says 'Practice run: already counted today.' and adds nothing, and there is no On a Roll badge; (c) opened again with Previous or in Free play it is practice too. (d) Other puzzles count. (e) A wrong try in a practice run leaves the streak. (f) At 8.30 in the evening and at two minutes to midnight in New York it is still practice; two minutes after midnight it counts again. (g) Finished first with the answer shown: no rank, its XP and streak; solved without it the same day it enters the solved puzzles and says so, with no second XP, streak or step, Train next puzzle opens another one, and once more it is practice. (h) An online puzzle follows the same rule. (i) Two phones on one account share the day's puzzles. (j) The line is whole in its bubble and the board stays. 375x761 with his insets runs all of it; 320x568, 812x375 with his real side insets and 1280x800 a, one replay and j. |
+
+## Registered at batch 18 from the gate's own source - an ended day streak is not shown (gates/regress/537-an-ended-day-streak-is-not-shown.js)
+
+HM20 (batch 18, B13). The three screens are read by every line that says 'N-day streak'; the page's clock is moved and the gate runs in New York's time zone. Its controls are the
+breaks of gates/pairs/jobs/a-streak-that-has-ended-is-not-shown-as-if-it-went-on-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-HM20 | US-R351 | Gate 537, a stored streak of 7. (a) Its last day is today: Home, Puzzles and the coach say 7-day streak. (b) Yesterday: they say it still and Home says it is at risk. (c) Two days ago: none of them says a streak, and Home's card says Start a streak; (d) nor three or forty days after. (e) The next puzzle, solved on the board, makes it a 1-day streak. (f) With the app left open over the second midnight it is gone on the way back to Home. 375x761 with his insets runs all of it; 320x568, 812x375 with his real side insets and 1280x800 a and c. |

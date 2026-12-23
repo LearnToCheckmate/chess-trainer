@@ -329,3 +329,4 @@
 438	437	raise	2026-12-23	557	build__1797783639411	RV70: gate 527, his own account never drops off the list	-	6f22ad3d9181
 439	438	raise	2026-12-23	557	build__1797783639411	DR11: gate 536, older mistake cards of one chance become one	-	265e0882ac48
 441	439	raise	2026-12-23	557	build__1797783639411	WB12 with WB1's settings file: gates 513, 490 and 516	-	89f5f44e5897
+442	441	raise	2026-12-23	557	build__1797783639411	HM20: gate 537, an ended streak is not shown	-	c4828d53c0d8

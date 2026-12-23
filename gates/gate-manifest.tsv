@@ -474,3 +474,4 @@
 536-older-mistake-cards-of-one-chance-are-one-card.js	required	557	2026-12-23	build__1797783639411	gates/regress/536-older-mistake-cards-of-one-chance-are-one-card.js - THREE MISTAKE CARD	DR11: gate 536, older mistake cards of one chance become one
 513-the-app-works-offline.js	required	557	2026-12-23	build__1797783639411	GEOMETRY: his phone (kunal761, 375x761, R19) for the walk with no connection, the way ba	WB12 with WB1's settings file: gates 513, 490 and 516
 516-one-place-holds-the-apps-name.js	required	557	2026-12-23	build__1797783639411	gates/regress/516-one-place-holds-the-apps-name.js - THE APP'S NAME, ADDRESS AND SELLER 	WB12 with WB1's settings file: gates 513, 490 and 516
+537-an-ended-day-streak-is-not-shown.js	required	557	2026-12-23	build__1797783639411	THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: no engine is used here (Home, Puzzles' 	HM20: gate 537, an ended streak is not shown
