@@ -42,14 +42,14 @@ function read(FIRST){
   const leaf=[...document.querySelectorAll('div,span,h1,h2,h3,b')].filter(e=>e.children.length===0&&on(e));
   const names=[...new Set(leaf.map(tx).filter(t=>FIRST.includes(t.replace(/\u2019/g,'\''))))];
   const nm=[...document.querySelectorAll('[data-ct="lesson-name"]')].filter(on).map(tx)[0]||null;
-  return {welcome:!!btns.find(e=>/New to chess/.test(tx(e))&&front(e)),today:card(/Today [0-3] of 3/),nh:card(/^New here\? Start here/i),
+  return {welcome:!!btns.find(e=>/New to chess(?!\?)/.test(tx(e))&&front(e)) /* not Home's coach line, 'New to chess? Lock in the endgame basics' */,today:card(/Today [0-3] of 3/),nh:card(/^New here\? Start here/i),
     name:nm||names[0]||null,names,discover:leaf.some(e=>/^What do you want to learn\?$/.test(tx(e))&&!!front(e)),
     gotIt:!!btns.find(e=>/^Got it/.test(tx(e))&&on(e)),ll:localStorage.getItem('ct_lastlesson'),first:localStorage.getItem('ct_firstlesson'),lib:!!window.__ctLessonsLoaded};
 }
 L.run(async()=>{
   for(const geo of GEOS){const P=geo+' ';
     const b=await L.launch({geo,name:'453-'+geo,welcome:true});
-    let hold=null;await b.page.route(/\/lessons\.js/,async(r)=>{if(hold)await hold;await r.continue().catch(()=>{});});
+    let hold=null;if(b.page.route)await b.page.route(/\/lessons\.js/,async(r)=>{if(hold)await hold;await r.continue().catch(()=>{});});   // holds lessons.js back for TC-HM11g (whose own denominator reds if it did not)
     await b.open();
     const look=()=>b.page.evaluate(read,FIRST);
     // an emptied store (the harness's own keys kept) and the page loaded again
