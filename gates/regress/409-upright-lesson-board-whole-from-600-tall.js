@@ -16,7 +16,8 @@
 // HOW: per geometry, Puzzles' training screen (gates/drive/puzzles.js train) and three lesson states (gates/drive/lesson.js kg-demo-end,
 // kg-practice-m0, practice-complete), one launch each. Lines are prefixed with the geometry key. C2 geometries: kunal761, 390 (390x844),
 // w375h667, w375h640, w375h631, w390h650, w320h600; today's-layout geometries: w375h600, se (320x568).
-//  TC-LS14a PRECONDITION / DENOMINATOR: Puzzles drew its board, pz-row and pz-count-row; the lesson state drew its board, moves line and icon row.
+//  TC-LS14a PRECONDITION / DENOMINATOR: Puzzles drew its board, pz-row and pz-count-row; the lesson state drew its board, moves line (not at Complete! in today's
+//           layout, where the finish card hides it) and icon row.
 //  TC-LS14b THE BOARD IS WHOLE: the lesson's board is the screen's width (within 0.5) in every state, and #root holds its content.
 //  TC-LS14c the board's rectangle is the same in the demo, in practice and at Complete!.
 //  TC-LS14d (C2) the moves line is above the board (its foot at or above the board's top, within 6) and under the top row.
@@ -26,7 +27,8 @@
 //           the top row's foot (it never covers back or the menu), its foot at or above the moves line's top.
 //  TC-LS14g (C2, Complete!) the finish card covers exactly the two rows: its top on the icon row's top (within 1), its foot at or under the count
 //           row's foot (within 1) and on screen, its top at or under the board's foot.
-//  TC-LS14h (today's layout) the moves line under the board, no count row on the screen (it is the More sheet's).
+//  TC-LS14h (today's layout) the moves line under the board (at Complete! hidden under the finish card), no count row on the screen (it is
+//           the More sheet's).
 //  and zero app errors.
 // NOT COVERED: sideways; the Home Screen app between 600 and 699 tall (it has no such geometry; kunal761 with its insets is C2 and is gate 387's
 // 'app' line); the More sheet over the rows; every lesson phase beyond the three; the gallery card; his look on his phone.
@@ -56,7 +58,8 @@ L.run(async()=>{
     for(const st of ['kg-demo-end','kg-practice-m0','practice-complete']){const S=T+st+': ';
       const b=await L.launch({geo,name:'g409-'+geo+'-'+st,store:{ct_pool:'3'}});let m=null,err=null;
       try{await b.open();await D.states[st](b);await b.settle(1200);m=await b.page.evaluate(READ);}catch(e){err=String(e).slice(0,200);}
-      const ok=!!m&&!!m.board&&!!m.ml&&!!m.ir;
+      const endOld=!isC2&&st==='practice-complete';   /* today's layout hides the moves line under the finish card at Complete! (chess.jsx, the lesson-finish placement) */
+      const ok=!!m&&!!m.board&&(!!m.ml||endOld)&&!!m.ir;
       L.say(ok,S+'TC-LS14a PRECONDITION the lesson\'s board ('+(m&&m.board&&(m.board.t+' / '+m.board.w))+'), moves line and icon row, '+(m&&(m.vw+'x'+m.vh))+(err?' ('+err+')':''),m&&{board:m.board,ml:m.ml,ir:m.ir});
       if(ok){boards[st]=m.board;
         L.say(Math.abs(m.board.w-m.vw)<=0.5&&m.root[0]<=m.root[1],S+'TC-LS14b the board is whole: '+m.board.w+' of '+m.vw+' wide, #root '+m.root[0]+' of '+m.root[1],{board:m.board,root:m.root});
@@ -70,7 +73,7 @@ L.run(async()=>{
           else{const f=m.fin;
             L.say(!!f&&!!cr&&near(f.t,ir.t,1)&&f.b>=cr.b-1&&f.b<=m.vh+0.5&&f.t>=m.board.b-0.5,S+'TC-LS14g the finish card '+(f&&(f.t+'-'+f.b))+' covers the icon row ('+ir.t+') and the count row (to '+(cr&&cr.b)+'), under the board ('+m.board.b+'), on a '+m.vh+' screen',{fin:f,ir,cr,board:m.board});}
         }else{
-          L.say(m.ml.t>=m.board.b-0.5&&!m.cr,S+'TC-LS14h today\'s layout: the moves line ('+m.ml.t+') under the board ('+m.board.b+'), no count row on the screen ('+!m.cr+')',{ml:m.ml,board:m.board,cr:m.cr});}
+          L.say((endOld?!m.ml:m.ml.t>=m.board.b-0.5)&&!m.cr,S+'TC-LS14h today\'s layout: the moves line ('+(m.ml?m.ml.t:'hidden under the finish card')+') under the board ('+m.board.b+'), no count row on the screen ('+!m.cr+')',{ml:m.ml,board:m.board,cr:m.cr});}
       }
       L.say(b.errs.length===0,S+'TC-LS14 zero app errors',b.errs.slice(0,3));await b.close();}
     const bs=Object.values(boards);
