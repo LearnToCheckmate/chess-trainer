@@ -1183,7 +1183,9 @@ const acctRowKey=(g)=>(g&&g.src==='pg')?'pg:'+g.id:((g&&g.src)||'')+':'+((g&&g.d
    ct_gamestats, it has no side (gameInfo) so no drill card, Brilliant card or opening score comes from it, and the background estimate passes it by.
    ONE GAME IS ONE ROW: the same moves under the same names (or under none) are the row they have, moved to the top; a game that was read only part of
    the way gives way to its corrected text; and one that an account's list already holds is not shown a second time (mergeGames).
-   Its place in 'latest first' is the day it was pasted; the date on its card is the game's own. */
+   Its place in 'latest first' is the day it was pasted; the date on its card is the game's own.
+   RV72: A GAME PLAYED HERE WHOSE REVIEW WAS ENDED PART-WAY IS KEPT THE SAME WAY (via:'play', uc his side, day the day he played it): it is in no other list, and its board has gone to the
+   next game, so without a row its review could not be gone on with. */
 const PASTE_K='ct_pasted',PASTE_MAX=200;
 const PASTE_LONG=8000;   // a chess.com game with its clock notes is about 3000 letters
 const pasteBare=(t)=>String(t||'').replace(/[+#]/g,'');
@@ -9351,14 +9353,15 @@ function AppMain(){
   const [deepRun,setDeepRun]=useState(null);const deepStopRef=useRef(null);const revNowRef=useRef(null);
   /* the title while a deeper pass runs: 'Game review' moved up inside its own row, the line under it ('Going deeper: Deeper, 14 of 33') and a 2px
      bar at the row's foot - all absolute inside the title's own box, so nothing under the row moves */
-  const deepLine=(d)=>'Going deeper: '+REV_DEPTHS[revLevel(d.lv)].name+', '+Math.min(d.n,Math.round((d.f||0)*(d.n+1)))+' of '+d.n;
+  const deepLine=(d)=>'Going deeper: '+REV_DEPTHS[revLevel(d.lv)].name+', '+waitMoves(Math.min(d.n,Math.round((d.f||0)*(d.n+1))),d.b)+' of '+waitMoves(d.n,d.b);   /* RV72: in moves, as the waiting line counts (RV62) */
   /* batch 18 RV46 part 1 (jobs/review-swipe-between-games-in-progress-each-keeping-its-review-2026-12-21; Kunal 21 Dec 2026: "the whole
      review has to happen again ... It should just pick up the latest move ... the rest of it should ... persist"): A GAME IN PROGRESS OPENED
      AGAIN SOME MOVES ON opens its STORED review at once (the moves it had, at its last move) and the new moves are analysed behind it - the
-     same title line as a deeper pass ('Adding 20 new moves: 12 of 20' and the 2px bar, absolute inside the title's own box, so the board does
-     not move). newRun is {url,n,M,N,f}: the game, its new plies, the plies it had, all its plies and the fraction of its positions done. */
+     same title line as a deeper pass ('Adding 10 new moves: 6 of 10' and the 2px bar, absolute inside the title's own box, so the board does
+     not move). newRun is {url,n,M,N,f,b}: the game, its new plies, the plies it had, all its plies and the fraction of its positions done; b: Black moved first. RV72: the line counts
+     moves, as the list does ('13 moves played') - it said 20 new moves for ten. */
   const [newRun,setNewRun]=useState(null);
-  const newLine=(d)=>{const k=Math.max(0,Math.min(d.n,Math.round((d.f||0)*(d.N+1))-(d.N+1-d.n)));return 'Adding '+d.n+' new move'+(d.n===1?'':'s')+': '+k+' of '+d.n;};
+  const newLine=(d)=>{const k=Math.max(0,Math.min(d.n,Math.round((d.f||0)*(d.N+1))-(d.N+1-d.n))),had=waitMoves(d.M,d.b),n=Math.max(1,waitMoves(d.N,d.b)-had);return 'Adding '+n+' new move'+(n===1?'':'s')+': '+Math.max(0,Math.min(n,waitMoves(d.M+k,d.b)-had))+' of '+n;};
   const deepTitle=(base)=>{const _nw=!deepRun&&newRun;const d=deepRun||newRun;return(<div data-ct="top-title-box" style={{...base,lineHeight:'normal'}}>
     <div data-ct="top-title" style={{position:'absolute',left:0,right:0,top:1,lineHeight:'24px',textAlign:'center',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>Game review</div>
     <div data-ct={_nw?'rev-newmoves':'deep-progress'} role="status" aria-live="polite" style={{position:'absolute',left:0,right:0,top:25,lineHeight:'16px',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:13,fontWeight:700,color:'var(--ac2)',letterSpacing:0,textAlign:'center',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{_nw?newLine(newRun):deepLine(deepRun)}</div>
@@ -9374,13 +9377,26 @@ function AppMain(){
     <div data-ct="top-title" style={{position:'absolute',left:0,right:0,top:1,lineHeight:'24px',textAlign:'center',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>Game review</div>
     <div data-ct="rev-cut-note" role="note" style={{position:'absolute',left:0,right:0,top:25,lineHeight:'16px',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:13,fontWeight:700,color:'#f5d08a',letterSpacing:0,textAlign:'center',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{cutNote(c)}</div>
   </div>);
-  const stopDeep=()=>{const d=deepStopRef.current;if(!d)return;d.on=true;d.ext=true;deepStopRef.current=null;try{poolClose();}catch(e){}analyzingRef.current=false;setDeepRun(null);};
+  /* batch 18 RV72 (jobs/two-reviews-never-run-on-the-same-engines-at-once-2026-12-23; the review words reader's RW1, RW2, RW9 and RW12): ONE REVIEW RUNS AT A TIME, AND IT IS THE ONE HE
+     ASKED FOR LAST. He started a review, played a short game while he waited and tapped Review at its end: both reviews searched on the same three engines and wrote the same line (50%, 14,
+     37, 50, 84, 37), the second opened after 106 s where 36 were due, and the first one's 'Your review is ready' never came. Now a review that starts, through whatever door, ends the one
+     that runs (endRuns, in importGame, the one place a review starts): it stops at once, the groups it finished are kept (anaPart), and its game's card says how far it got, 'Reviewed 23 of
+     79 moves', and goes on from there at a tap. The other way round, the new one waiting its turn, would hold him up on the game he has left, for minutes at the deeper levels, before the
+     one he has just asked for. There are three kinds of run, each with its handle: the review of the waiting screen (anaStopRef), a deeper pass behind the open review (deepStopRef) and the
+     new moves of a game in progress (growStopRef). endRun ends one of them. */
+  const endRun=(ref)=>{const d=ref.current;if(!d)return null;ref.current=null;d.on=true;d.ext=true;try{poolClose();}catch(e){}analyzingRef.current=false;return d;};
+  const stopDeep=()=>{if(endRun(deepStopRef))setDeepRun(null);};
+  /* the waiting screen's review, ended by his Stop or by the next review: the screen's own state goes with it. A game played here is in no list, and its board goes to the next game: when its
+     review is ended it gets a row in Your games (kept), so the review can be gone on with. ck: the review that starts, when it is the same one again (Try again) */
+  const anaOff=(ck)=>{const d=endRun(anaStopRef);try{if(d&&d.kept&&d.ck!==ck)d.kept();}catch(e){}setAnaLoadAt(0);setAnaStopAsk(false);setAnaView(null);setAnaClock(null);setAnalyzing(false);setProgress(0);return d;};
+  const endRuns=(ck)=>{let left=null;if(anaStopRef.current){const d=anaOff(ck);if(d.srv)setSrvJob(null);/* a review on the server goes on there, and opens when the app is opened next (ct_srvjobs) */else if(d.ck&&d.ck!==ck&&!d.gb){const p=anaPartAll()[d.ck];if(p&&p.g)left=partAt(p);}}
+    setAnaLeft(left);stopDeep();stopGrow();};
   const setGameDepth=(k,lv)=>{const o={...gdepthAll()};if(lv>0)o[k]=lv;else delete o[k];try{localStorage.setItem('ct_gdepth',JSON.stringify(o));}catch(e){}setGDepth(o);};
   const [depthMenu,setDepthMenu]=useState(null);
   /* batch 18 RV57: the pasted games (ct_pasted). glStats is what the list reads: the accounts' tallies and, over them, each pasted game's own */
   const pasteRef=useRef(null);if(pasteRef.current===null)pasteRef.current=pasteLoad();const [pasteAsk,setPasteAsk]=useState(null);   // pasteAsk: the pasted game whose card asks 'Remove this game?'
   const glStats=()=>{const o=Object.create(gameStatsRef.current||{});for(const r of pasteRef.current)o['pg:'+r.id]=r.st;return o;};
-  const pasteKeep=(text,h,res,fen,cut)=>{pasteRef.current=pasteSave(pasteAdd(pasteRef.current,pasteRow(text,h,res,fen,cut)));mergeGames(true);return 'pg:'+pasteRef.current[0].id;};
+  const pasteKeep=(text,h,res,fen,cut,ex)=>{pasteRef.current=pasteSave(pasteAdd(pasteRef.current,{...pasteRow(text,h,res,fen,cut),...(ex||{})}));mergeGames(true);return 'pg:'+pasteRef.current[0].id;};
   const pasteDrop=(id)=>{setPasteAsk(null);pasteRef.current=pasteSave(pasteRef.current.filter(r=>r.id!==id));mergeGames(true);};
   const recordGameStats=(k,v)=>{if(String(k).indexOf('pg:')===0){pasteRef.current=pasteSave(pasteRef.current.map(r=>'pg:'+r.id===k?{...r,st:{...v,gv:GRADE_VER}}:r));setGsVer(x=>x+1);return;}   /* RV57 */
     gameStatsRef.current={...gameStatsRef.current,[k]:{...v,gv:GRADE_VER}};try{syncPut('ct_gamestats',JSON.stringify(gameStatsRef.current),!!v&&v.src==='est');}catch{}setGsVer(x=>x+1);};   /* AC12, rule 1: the background pass's estimates stay on the phone (gsForSync), so one is no reason for a backup: it was one for every game in the list */
@@ -9536,7 +9552,7 @@ function AppMain(){
      point the review's progress has reached, and waits there; a resumed review walks up from move 1 to where it already is. */
   const ANA_STEP_MS=300;const [anaShow,setAnaShow]=useState(0);const anaTgtRef=useRef(0);
   useEffect(()=>{if(!analyzing||!anaView)return;const t=setInterval(()=>setAnaShow(x=>x<anaTgtRef.current?x+1:x),ANA_STEP_MS);return ()=>clearInterval(t);},[analyzing,anaView]);
-  const anaStopRef=useRef(null);const [anaStopAsk,setAnaStopAsk]=useState(false);const [revReady,setRevReady]=useState(null);
+  const anaStopRef=useRef(null);const [anaStopAsk,setAnaStopAsk]=useState(false);const [revReady,setRevReady]=useState(null);const [anaLeft,setAnaLeft]=useState(null);/* RV72: how far the review came that this one ended ({at,of} in moves), when its game has a card to go on from */
   /* batch 18 PZ11 (B4; jobs/puzzle-1-opened-upside-down-after-a-review-of-a-game-he-played-as-black-2026-12-20): a review that finishes while he is on
      another screen keeps its board's way round HERE until he opens Review - it used to setFlip on whatever board he was looking at, so Puzzle 1
      (White to move) turned upside down under the ready card after a game he played as Black (his #556 recording, PZS 5:31). */
@@ -9552,10 +9568,10 @@ function AppMain(){
   /* #553: Stop review (his "cross out of it", 23 Nov 2026): the running review stops at once - its workers closed, nothing it computed after
      this reaches the screen - and he is back on the games list; the groups it finished are kept (anaPart), so the same review started again
      picks up where it stopped. */
-  const stopReview=()=>{const st=anaStopRef.current;if(st){st.on=true;st.ext=true;}anaStopRef.current=null;
+  const stopReview=()=>{anaOff();
     /* #555 B2 (job 51): stopping a server review stops the server job too (reviewStop), so it costs nothing more; its finished groups stay on
        the server, so the same game sent again picks up there */
-    {const J=srvJobRef.current;if(J&&!J.done){try{const p=window.CTCloud&&window.CTCloud.reviewStop&&window.CTCloud.reviewStop(J.id);if(p&&p.catch)p.catch(()=>{});}catch(e){}srvKeep(J,false);setSrvJob(null);}}try{poolClose();}catch(e){}setAnaLoadAt(0);setAnaStopAsk(false);setAnaView(null);setAnaClock(null);setAnalyzing(false);setProgress(0);};
+    {const J=srvJobRef.current;if(J&&!J.done){try{const p=window.CTCloud&&window.CTCloud.reviewStop&&window.CTCloud.reviewStop(J.id);if(p&&p.catch)p.catch(()=>{});}catch(e){}srvKeep(J,false);setSrvJob(null);}}};
   useEffect(()=>{if(!analyzing)return;const t=setInterval(()=>setAnaTick(x=>x+1),5000);return ()=>clearInterval(t);},[analyzing]);
   /* #555 B2 (job 51, his word of 23 Nov 7:30pm - "tapping it asks once, Stop review or Keep going"): THE ASK IS BROUGHT ABOVE THE TAB BAR. Stop
      sits just above the tab bar (647-691 over a bar at 711 at 375x761; 454-498 over 518 at 320x568), and its ask is 60 taller, so Stop review and
@@ -12110,7 +12126,7 @@ function AppMain(){
       if(rd.length>=want||t++>90){clearInterval(iv);resolve(sfPoolRef.current.filter(x=>x.ready&&!x.dead));}
     },100);
   });
-  const poolClose=()=>{try{sfPoolRef.current.forEach(s=>{try{s.w&&s.w.terminate();}catch(e){}});}catch(e){}sfPoolRef.current=[];};
+  const poolClose=()=>{const a=sfPoolRef.current;sfPoolRef.current=[];for(const s of a){s.ready=false;s.dead=true;try{s.w&&s.w.terminate();}catch(e){}try{s.end&&s.end();}catch(e){}}};   /* RV72: a search still out on a closed engine is given back unfinished at once; it used to wait 20 s for its guard, and the review it belonged to hung on behind the next one */
   useEffect(()=>()=>poolClose(),[]);
   // One eval on one pool worker. Same contract as sfEval1.
   const sfEvalOn=(slot,fen,movetime,fresh,dx,nodes)=>new Promise(resolve=>{   /* batch 13: dx = the picked review depth's extra plies over DCAP (REV_DEPTHS); absent or 0 is Quick */
@@ -12120,7 +12136,7 @@ function AppMain(){
     /* #549 item (30): `ok` says the search reached its bestmove (sfEval1's #511 contract). Every other settle - the guard, a slot that
        could not be made idle, postMessage throwing - resolves ok:false with whatever PARTIAL score had arrived, and importGame now
        searches that position's table group again instead of grading from it. */
-    const finish=(bm,ok)=>{if(done)return;done=true;slot.cb=null;clearInterval(to);if(nodes)try{slot.w.postMessage(REV_TWO_LINES);}catch(e){}resolve(revResult(_a,bm,ok));};
+    const finish=(bm,ok)=>{if(done)return;done=true;slot.cb=null;slot.end=null;clearInterval(to);if(nodes)try{slot.w.postMessage(REV_TWO_LINES);}catch(e){}resolve(revResult(_a,bm,ok));};
     /* #375: the search is bounded by depth now, so this is only a stuck-worker guard. At 4 s it cut real searches short and stored a shallow opinion as the answer - which is how a move that walks into mate came to be called "Great".
        #549 item (30): AND IT IS A SILENCE CEILING NOW, NOT A WALL CLOCK. At 20 s of wall clock it did the same thing on a loaded machine:
        measured on the Opera Game with ten busy processes sharing the core, 28 searches abandoned, 19 of 34 positions stored at a shallower
@@ -12136,6 +12152,7 @@ function AppMain(){
     const PING=4000;let _pinged=false;
     let _last=Date.now();const _quiet=Math.max(20000,movetime*8),to=setInterval(()=>{const _q=Date.now()-_last;if(_q>_quiet){finish(null,false);return;}
       if(_q>PING&&!_pinged&&slot.cb&&slot.S.go.current>0){_pinged=true;slot.S.ping.current++;try{slot.w.postMessage('isready');}catch(e){slot.S.ping.current--;}}},250);
+    slot.end=()=>finish(null,false);   // RV72: poolClose's
     const DCAP=REV_DCAP;  // (#555 B2 job 51: REV_DCAP, shared with the server review) the review's search depth: reproducible, and faster than the old 1.8 s-per-position budget
     /* #549 item (26) A2-R3: THE STUCK-WORKER GUARD ABANDONS A SEARCH WITHOUT STOPPING IT. Under load a depth-16 search outlives the
        20 s guard, the slot is handed the next position, and its `go` lands in the still-running search - measured at #549 on a loaded
@@ -12227,11 +12244,18 @@ function AppMain(){
         const _tk={};liveBusyRef.current=_tk;   /* RV46 part 2: a token, so a growth stopped by a swipe does not clear the next game's hold when it unwinds */
         try{const _cur=await importGame(_pre,meta);   /* the stored review: whole in the cache, so it opens in one step with no waiting screen */
           if(liveCurRef.current===_url&&_cur&&_cur.plies&&_cur.plies.length===_pM){
-            setNewRun({url:_url,n:_N-_pM,M:_pM,N:_N,f:0});
-            await importGame(text,{...meta,live:{...meta.live,grow:true}});}
-        }finally{if(liveBusyRef.current===_tk)liveBusyRef.current=false;setNewRun(r=>(r&&r.url===_url)?null:r);}
+            setNewRun({url:_url,n:_N-_pM,M:_pM,N:_N,f:0,b:res.positions[0].turn==='b',tk:_tk});
+            await importGame(text,{...meta,depth:revLevel(_cur.engine&&_cur.engine.level),live:{...meta.live,grow:true}});}   /* RV72: at the level of the review that opened, which can be deeper than the one picked */
+        }finally{if(liveBusyRef.current===_tk)liveBusyRef.current=false;setNewRun(r=>(r&&r.tk===_tk)?null:r);}
         return;}}
-    if(!_grow&&!_quiet)stopDeep();   /* #553: any other review, or a second deeper pick, stops a deeper pass still running */
+    /* RV72: HERE ONE REVIEW TAKES OVER FROM ANOTHER (endRuns), whatever door it came through; from this line on this run holds the handle, so the next one finds it. The new moves of a game in
+       progress take over from nothing: they wait for the next look at the game (liveTick). The same review asked for again while it runs is that review, going on. */
+    const _lv0=revLevel((meta&&meta.depth!=null)?meta.depth:((meta&&meta.key)?gdepthAll()[meta.key]:0)),_ck0=revCacheKey(evalCacheKey(res.plies,_st.fen),_lv0);
+    const _anaStop={on:false,ck:_ck0,gb:_gb};
+    if(_grow&&[anaStopRef,deepStopRef].some(r=>r.current&&!r.current.on))return;
+    if(!_quiet&&!_deep&&!_grow){const r=anaStopRef.current;if(r&&!r.on&&r.ck===_ck0&&r.gb===_gb){_swGo();return;}
+      if(meta&&meta.played)_anaStop.kept=()=>{const k=pasteKeep(text,headers,res,_st.fen||'',_cut,{via:'play',uc:meta.userColor||null,day:dstr(new Date()).replace(/-/g,'.')});anaPartRow(_ck0,k);};}
+    if(!_quiet){endRuns(_ck0);(_deep?deepStopRef:_grow?growStopRef:anaStopRef).current=_anaStop;}
     /* #554 B2 (jobs/re-analysing-an-already-analysed-line-flashes-the-wait-screen-before-the-review-2026-11-25): a game whose engine output is
        already cached at the level asked for (or deeper - the same test the review makes below to take the cache path) has nothing to wait
        for, so the waiting screen is not shown: measured on the lead head 2657a0e44de7, a cached game opened from the games list painted the
@@ -12243,17 +12267,18 @@ function AppMain(){
          left to search is at most two of the review's table groups (REV_TBLK positions each, the group holding the first new position searched
          whole from its cleared start), a second or two of engine time: no waiting screen, the review comes up in one step when it is ready. */
       const pf=revPrefixOf(all,res.plies,_st.fen,lv0,res.positions);if(pf&&(res.plies.length+1)-Math.floor(pf.M/REV_TBLK)*REV_TBLK<=2*REV_TBLK)return true;}catch(e){}return false;})();
-    if(_quiet){}else if(_grow||_deep||_cachedNow)analyzingRef.current=true;else{setAnaFail(null);setAnalyzing(true);setProgress(0);}
+    if(!_quiet)analyzingRef.current=true;
+    if(!_quiet&&!_grow&&!_deep&&!_cachedNow){setAnaFail(null);setAnalyzing(true);setProgress(partShare(anaPartGet(_ck0,_gb),res.plies.length)*REV_FIRST_SHARE);}   /* RV72: gone on with, it starts at the move it had come to, not at the first */
     if(_quiet){}else if(_cachedNow)setAnaFail(null);else _swGo();
     await new Promise(r=>setTimeout(r,30));
+    if(_anaStop.on)return;   /* RV72: another review was started meanwhile */
     /* #550 a32: THE ANALYSIS RUNS INSIDE ONE try. Before this, anything that threw in here - or a table group that failed on every
        engine after all its retries (it was stored from a partial or static score and the review shown as if it were whole) - left the
        player on "Analyzing your game" for ever, or on a review graded by a different engine with nothing said. Now both end on the
        failure panel: "The review stopped before it finished." with Try again (the same game, from the start) and Back to games. */
-    const _anaStop={on:false};if(_deep)deepStopRef.current=_anaStop;if(_grow)growStopRef.current=_anaStop;   /* RV46 part 2: a growth can be stopped when he swipes to another game (stopGrow) */
     const _main=!_deep&&!_grow&&!_quiet;   /* #553 (long reviews): the review the waiting screen shows - not a deeper pass behind an open review, not a growth */
-    if(_main){anaMetaRef.current=meta||null;anaStopRef.current=_anaStop;setAnaStopAsk(false);setAnaView(null);setAnaCur(0);setAnaShow(0);setAnaClock(null);setAnaAgain(false);setRevReady(null);revFlipPendRef.current=null;}
-    const _setP=(f)=>{if(_deep){if(deepStopRef.current===_anaStop)setDeepRun(d=>d?{...d,f}:d);}else if(_grow){const _u=meta.live.url;setNewRun(d=>(d&&d.url===_u)?{...d,f}:d);}else if(!_quiet)setProgress(f);};   /* RV46: a growth reports to the new-moves line */   /* #553: a deeper pass reports to its own line, never to the analysing panel */
+    if(_main){anaMetaRef.current=meta||null;setAnaStopAsk(false);setAnaView(null);setAnaCur(0);setAnaShow(0);setAnaClock(null);setAnaAgain(false);setRevReady(null);revFlipPendRef.current=null;}
+    const _setP=(f)=>{if(_deep){if(deepStopRef.current===_anaStop)setDeepRun(d=>d?{...d,f}:d);}else if(_grow){const _u=meta.live.url;setNewRun(d=>(d&&d.url===_u&&!_anaStop.on)?{...d,f}:d);}else if(!_quiet&&!_anaStop.on)setProgress(f);};   /* RV46: a growth reports to the new-moves line */   /* #553: a deeper pass reports to its own line, never to the analysing panel */
     try{
     /* #549 item (30), jobs/review-accuracy-and-grade-counts-depend-on-machine-load-2026-10-04: WHICH GRADER REVIEWS THE GAME MUST NOT
        DEPEND ON HOW BUSY THE PHONE IS. This read `sfReadyRef.current?await ensureAna():false`: if the play worker had not answered readyok
@@ -12270,12 +12295,12 @@ function AppMain(){
     const _ckBase=evalCacheKey(res.plies,_st.fen);const _ckOf=(lv)=>revCacheKey(_ckBase,lv);
     let _lv=_lvAsk;{const _all0=evalCacheAll(_gb);for(let l=REV_DEPTHS.length-1;l>_lvAsk;l--){const c=_all0[_ckOf(l)];if(c&&c.evW&&c.evW.length===res.plies.length+1){_lv=l;break;}}}
     const _dx=REV_DEPTHS[_lv].dx;
-    if(_deep)setDeepRun({lv:_lv,n:res.plies.length,f:0});
+    if(_deep)setDeepRun({lv:_lv,n:res.plies.length,f:0,b:res.positions[0].turn==='b'});
     if(_main)setAnaView({positions:res.positions,plies:res.plies,lv:_lv,flip:!!(meta&&meta.userColor==='b')});   /* #553: the waiting screen's board and its real time */
     const _ev1=(fen,mt,d,f,nn)=>sfEval1(fen,mt,d+_dx,f,nn);   // the single-worker search at this review's depth: Quick's 16 plus the level's extra plies, the pool's own sum
     const _ckEarly=_ckOf(_lv);
     const _c0=evalCacheAll(_gb)[_ckEarly];if(_quiet&&!(_c0&&evCacheWhole(_c0,res.plies.length,res.positions)))return null;
-    const useSF=(_c0&&evCacheWhole(_c0,res.plies.length,res.positions))?true:await (async()=>{/* #550 item (90): the wait for Stockfish (up to REVIEW_ENGINE_WAIT, 120s at rest) is SHOWN, not silent */const _ready=!!(sfAnaRef.current&&sfAnaReadyRef.current);if(!_ready)setAnaLoadAt(Date.now());try{return await ensureAna(REVIEW_ENGINE_WAIT);}finally{setAnaLoadAt(0);}})();
+    const useSF=(_c0&&evCacheWhole(_c0,res.plies.length,res.positions))?true:await (async()=>{/* #550 item (90): the wait for Stockfish (up to REVIEW_ENGINE_WAIT, 120s at rest) is SHOWN, not silent */const _ready=!!(sfAnaRef.current&&sfAnaReadyRef.current);if(!_ready)setAnaLoadAt(Date.now());try{return await ensureAna(REVIEW_ENGINE_WAIT);}finally{if(!_anaStop.on)setAnaLoadAt(0);}})();
     if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}   /* #553: stopped while the engine was loading */
     const _eng={path:useSF?'pool':'builtin',workers:0,retried:0,abandoned:0,cached:false,level:_lv,depth:16+_dx};   // #549 item (30): how this review was computed, for the harness (review.engine)
     let out=[];
@@ -12442,6 +12467,7 @@ function AppMain(){
         /* #553 (long reviews, "progress is kept"): a group this review already finished in an earlier run is read back instead of searched
            (_part, kept per group under the review's cache key), and each group searched now is kept as soon as it is done. A group is read
            back only whole, so every number comes from a group searched from its own cleared table, as a fresh run would search it. */
+        const _whose={g:_grow?null:(meta&&(meta.key||meta.row||(meta.live&&'live:'+meta.live.url)))||null,n:N,lv:_lv,b:res.positions[0].turn==='b'?1:0};   /* RV72: the card these groups belong to, and what 'Reviewed 23 of 79 moves' is worked out from */
         const _part=_eng.abandoned?{}:anaPartGet(_ck,_gb);const _hasG=(g0,g1)=>{for(let i=g0;i<=g1;i++)if(!_part[i]||!_part[i].ok)return false;return true;};
         /* batch 18 RV18 (jobs/one-of-his-games-never-finishes-its-review-it-stalls-at-move-68-of-103-2026-11-24, his #556 recording LNG 25:11-26:30:
            'Analyzing move 68 of 103' for the 80 s he watched): THE COUNT MOVES WITH EACH POSITION, NOT EACH GROUP. It counted only whole table
@@ -12453,9 +12479,9 @@ function AppMain(){
           const ev=(i,f)=>{if(i===g)_inF[g]=0;const _a=Date.now();return Promise.resolve(ev0(i,f)).then(r=>{_sm.n++;_sm.t+=Date.now()-_a;if(_okR(r)&&!_anaStop.on&&_inF[g]!=null){_inF[g]=i-g+1;_pNow();}return r;});};
           {let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(pf){for(let i=g;i<=g1;i++){_skip.add(i);done++;}if(_main)setAnaCur(g1);_pNow();continue;}}   /* batch 17 RV2: taken whole from the shorter review */
           const _was=_hasG(g,g1);const rs=_was?Array.from({length:g1-g+1},(_,j)=>_part[g+j]):await _group(ev,g,g1);if(_anaStop.on)return;/* A3-5: nothing a stopped run computed reaches the store or the progress ring */delete _inF[g];for(let i=g;i<=g1;i++){_store(i,rs[i-g]);done++;}
-          if(!_was&&!_deep&&!_grow){const _kp={};for(let i=g;i<=g1;i++)_kp[i]=rs[i-g];anaPartPut(_ck,_kp,_gb);}
+          if(!_was){const _kp={};for(let i=g;i<=g1;i++)_kp[i]=rs[i-g];anaPartPut(_ck,_kp,_gb,_whose);}   /* RV72: a deeper pass and new moves keep theirs too: one rule */
           if(_main)setAnaCur(g1);_pNow();}};
-        if(_main){let _rz=0;for(let g=0;g<=N;g+=_TBLK){const g1=Math.min(N,g+_TBLK-1);let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(_hasG(g,g1)||pf)_rz+=g1-g+1;}setAnaClock({t:Date.now(),p:_rz/(N+1)*REV_FIRST_SHARE});}
+        if(_main){let _rz=0;for(let g=0;g<=N;g+=_TBLK){const g1=Math.min(N,g+_TBLK-1);let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(_hasG(g,g1)||pf)_rz+=g1-g+1;}_pTop=_rz/(N+1);/* RV72: the count starts at what is kept, however few engines go over it again */setAnaClock({t:Date.now(),p:_rz/(N+1)*REV_FIRST_SHARE});}
       if(_slots.length>=1){
         _eng.workers=_slots.length;
         /* batch 18 RV18 (the same job): A WORKER THAT IS FREE TAKES THE NEXT GROUP. Each worker used to own a fixed block of the game
@@ -12565,7 +12591,7 @@ function AppMain(){
           if(sl.length)await Promise.all(sl.map(deeper));
           if(_new&&!_anaStop.on){const c=evalCacheGet(_ck,_gb);if(c)evalCacheSet(_ck,{...c,d2U},_gb);}}
       }catch(e){if(e&&e.ctStop)throw e;}
-      if(!_quiet)poolClose();
+      if(!_quiet&&!_anaStop.on/* RV72: not the engines of the review that ended this one */)poolClose();
       for(let i=0;i<N;i++){const g=_gr(i),x=_prs().P[i];out.push(x.held?{...g,hold:{cpW:x.bf,pv:(_preL(i)||[]).slice(0,16)}}:g);}   /* RV52: hold - the move that holds, for the three cards of the position before it */
       /* #555 B2: the engine fact sheet of each move (factSheet), built from this review's own engine output; rtLadder reads it as a.fx */
       /* #555 B2y (gate 147 TC-R439): the sheets are built six plies to a task - each sheet plays three engine lines of up to 16 plies (about
@@ -12724,14 +12750,14 @@ function AppMain(){
            engine's reply. Searching the card's position instead (#548) let a fresh search prefer a DIFFERENT move - measured on gate 51's
            fixture, 15...Qxd7 (e6d7) came back as f6d7 at 300ms and at 900ms, twice - and bestLineTail's own guard then dropped the card's
            line, so 1 of 2 cards carried none. Every card whose better move leaves a legal reply now gets its continuation. */
-        if(caps.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of caps.slice(0,12)){try{
+        if(caps.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of caps.slice(0,12)){if(_anaStop.on)break;/* RV72 */try{
           const g0=fromFEN(c.fen),m0=uciToMove(g0,c.uci);if(!m0)continue;const fa=toFEN(makeMove(g0,m0));
           const tail=async(ms)=>{const pv=await sfBestLine(fa,ms);return pv&&pv.length?bestLineTail(c.fen,[c.uci,...pv],3,c.no,c.uci):'';};
           let t=await tail(300);if(!t)t=await tail(900);/* a 300ms pv can stop after one reply; one longer try */if(t)c.line=t;}catch(e){}}}
         /* #550 HEX-T-08: a Brilliant card whose sentence would close on "Hard to see, and it holds." gets the line that follows the capture
            instead, from one 700ms search (the review's own sacRun budget) on the position after the capture brilTaker names. Bounded like the
            mistake cards above: 12 cards, the analysis engine up; a card whose search gives no real answer keeps the sentence it had. */
-        if(bril.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of bril.slice(0,12)){try{
+        if(bril.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of bril.slice(0,12)){if(_anaStop.on)break;try{
           if(!c._o||!/Hard to see, and it holds\.$/.test(c.why||''))continue;const g0=fromFEN(c.fen),m0=uciToMove(g0,c.uci);if(!m0)continue;
           const t=brilTaker(g0,m0,c._o.gate);if(!t)continue;const fa=toFEN(t.after);const sgn=((fa.split(' ')[1]||'w')==='w')?1:-1;let cpW=null,mtW=null,ok=false;
           const pv=await sfBestLine(fa,700,(sc)=>{if((sc.mpv||1)!==1)return;if(sc.mate!=null){mtW=mateW(sc.mate,sgn);cpW=null;}else if(sc.cp!=null){cpW=sgn*sc.cp;mtW=null;}},(o)=>{ok=o;});
@@ -12754,7 +12780,7 @@ function AppMain(){
            moves for the followed players' shelf of the library, never for his own pools */
         const fc=followBrilCards(out,res.positions,res.plies,sd,id,_pb);
         /* the same refutation line his own cards get (#550 HEX-T-08, above): a card that would close on the generic phrase takes the line after the capture */
-        if(fc.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of fc.slice(0,12)){try{const o=out[c._i];
+        if(fc.length&&useSF&&sfAnaReadyRef.current&&!_quiet){for(const c of fc.slice(0,12)){if(_anaStop.on)break;try{const o=out[c._i];
           if(!o||!/Hard to see, and it holds\.$/.test(c.why||''))continue;const g0=fromFEN(c.fen),m0=uciToMove(g0,c.uci);if(!m0)continue;
           const t=brilTaker(g0,m0,o.gate);if(!t)continue;const fa=toFEN(t.after);const sgn=((fa.split(' ')[1]||'w')==='w')?1:-1;let cpW=null,mtW=null,ok=false;
           const pv=await sfBestLine(fa,700,(sc)=>{if((sc.mpv||1)!==1)return;if(sc.mate!=null){mtW=mateW(sc.mate,sgn);cpW=null;}else if(sc.cp!=null){cpW=sgn*sc.cp;mtW=null;}},(x)=>{ok=x;});
@@ -12787,9 +12813,9 @@ function AppMain(){
     return {counts:c,moves:n,acpl:Math.round(acpl),accuracy:Math.round(acc*10)/10};};
     const summary={w:_sideStats('w'),b:_sideStats('b'),userColor:(meta&&meta.userColor)||null,book:bookN};
     let skills=null;try{skills=gameSkills(res.positions,res.plies,out,bookN,_pb);}catch(e){skills=null;} /* #368 y17b */
-    const _rv={positions:res.positions,plies:res.plies,headers,analysis:out,counts,openingName,summary,skills,pgn:text,plyBase:_pb,startFen:_st.fen||'',cut:_cut,engine:_eng,meta:(meta&&meta.deeper)?(({deeper,...m})=>m)(meta):(meta||null),coach:(headers&&headers.CTCoach!=null)?{notes:pgnNotes(text),reqs:coachReqParse(headers.CTCoach)}:null /* batch 13: a coach game's notes and requests, by ply */};   /* #550 ERR-01: meta kept so 'Grade it again' re-runs the same game as the same player */
+    const _rv={positions:res.positions,plies:res.plies,headers,analysis:out,counts,openingName,summary,skills,pgn:text,plyBase:_pb,startFen:_st.fen||'',cut:_cut,engine:_eng,meta:meta?(({deeper,...m})=>(m.live&&m.live.grow)?{...m,live:(({grow,...l})=>l)(m.live)}:m)(meta):null,/* RV72: nor that it had grown by new moves - a deeper level picked after that ran as if it were new moves, with no 'Going deeper' line */coach:(headers&&headers.CTCoach!=null)?{notes:pgnNotes(text),reqs:coachReqParse(headers.CTCoach)}:null /* batch 13: a coach game's notes and requests, by ply */};   /* #550 ERR-01: meta kept so 'Grade it again' re-runs the same game as the same player */
     const _bd=drillAnaRef.current;   /* LS19: a card's or a lesson's analysis board is up: this review takes its place behind it (dropAnaBoard brings it) */
-    if(_grow){analyzingRef.current=false;if(growStopRef.current===_anaStop)growStopRef.current=null;if(liveCurRef.current!==meta.live.url)return;if(_bd){_bd.review=_rv;setLastReview(_rv);return;}const _was=(liveRevRef.current&&liveRevRef.current.plies.length)||0;
+    if(_grow){if(_anaStop.on)return;/* RV72: ended: whatever runs now is not this one's */analyzingRef.current=false;growStopRef.current=null;if(liveCurRef.current!==meta.live.url)return;if(_bd){_bd.review=_rv;setLastReview(_rv);return;}const _was=(liveRevRef.current&&liveRevRef.current.plies.length)||0;
       setReview(_rv);setLastReview(_rv);if(typeof window!=='undefined')window.__ctReview=_rv;setPly(p=>(p>=_was?_rv.plies.length:p));/* on the last move he follows the game; anywhere else he stays put */return;}
     /* #553: a deeper pass that finished replaces the open review in one step - the move he is on, the view and the flip kept - and only if
        that review is still the one open (the same game's moves); anything else and the pass is dropped (its cache and tally stay). */
@@ -12828,7 +12854,7 @@ function AppMain(){
       if(_cachedNow){_swGo();setAnalyzing(true);}   /* #554 B2: a cached review never raised the waiting screen, so the failure panel (shown under analyzing) is raised here */
     }
   };
-  const resetReview=()=>{/* final-read antagonist A veto: New game must not carry the analysis board (or a drill's one-position review state) into the next game */stopDeep();/* #553: leaving the review stops its deeper pass */anaModeRef.current=false;setAnaMode(false);setAnaHist([]);_engRestore();drillAnaRef.current=null;setRevAuto(false);setReview(null);setPgnText('');setPgnErr('');setPly(0);setCcErr('');/* #553 B1 (card 69): no scroll to the Your games line here any more - the list comes back at its own place (glistPlaceRef); with the page
+  const resetReview=()=>{/* final-read antagonist A veto: New game must not carry the analysis board (or a drill's one-position review state) into the next game */stopDeep();stopGrow();/* #553: leaving the review stops its deeper pass; RV72: and the new moves being added to it, which ran on under the next review he opened */anaModeRef.current=false;setAnaMode(false);setAnaHist([]);_engRestore();drillAnaRef.current=null;setRevAuto(false);setReview(null);setPgnText('');setPgnErr('');setPly(0);setCcErr('');/* #553 B1 (card 69): no scroll to the Your games line here any more - the list comes back at its own place (glistPlaceRef); with the page
      scrolling, that scroll moved him to the games line (347px down at 375x761, the top row and its back icon off screen), and on an upright phone
      it had moved nothing since #550's fixed page */};
   const playedPgn=()=>{let mvs,uc;if(opponent==='online'){const og=onlineGameRef.current;mvs=(og&&og.moves)||[];uc=myColorRef.current||'w';}else{mvs=((game&&game.history)||[]).map(h=>h.san);uc=(opponent==='computer')?pColor:'w';}if(mvs.length<2)return null;const _pm=pgnMovesFrom(mvs,opponent==='online'?null:playStartFenRef.current,coachLive?coachNotes:null);let pgn=_pm.text;   /* batch 13: a coach game's notes ride in as comments */   /* #550 item (88): numbered from the set-up position, its FEN in the tags below */
@@ -12857,9 +12883,9 @@ function AppMain(){
         else if(_gameOver&&_gameTermStatus==='stalemate')_end='Draw by stalemate';}catch(e){_end='';}
       pgn='[White "'+_q(_w)+'"]\n[Black "'+_q(_b)+'"]\n'+(/^\d{3,4}$/.test(_wr)?('[WhiteElo "'+_wr+'"]\n'):'')+(/^\d{3,4}$/.test(_br)?('[BlackElo "'+_br+'"]\n'):'')+'[Result "'+_r+'"]\n'+_pm.tags+(_end?('[CTEnded "'+_q(_end)+'"]\n'):'')+(coachLive?('[CTCoach "'+coachReqTag(coachReqs)+'"]\n'):'')+'\n'+pgn+(_r!=='*'?(' '+_r):'');}catch(e){}
     return {pgn,uc};};
-  const reviewPlayedGame=()=>{const _p=playedPgn();if(!_p)return;setMode('analyze');setPlaySetup(false);setPgnText(pgnPublic(_p.pgn));importGame(_p.pgn,{userColor:_p.uc});};
+  const reviewPlayedGame=()=>{const _p=playedPgn();if(!_p)return;setMode('analyze');setPlaySetup(false);setPgnText(pgnPublic(_p.pgn));importGame(_p.pgn,{userColor:_p.uc,played:true});};   /* RV72: played - see anaOff */
   /* batch 13 coach mode: a saved coach game opens in Review exactly as a just-played one does - the same PGN, notes and all */
-  const openCoachSaved=(r)=>{if(!r||!r.pgn)return;setCoachListOpen(false);setPlaySetup(false);setHomeScreen(false);setMode('analyze');setPgnText(pgnPublic(r.pgn));importGame(r.pgn,{userColor:r.uc||'w'});};
+  const openCoachSaved=(r)=>{if(!r||!r.pgn)return;setCoachListOpen(false);setPlaySetup(false);setHomeScreen(false);setMode('analyze');setPgnText(pgnPublic(r.pgn));importGame(r.pgn,{userColor:r.uc||'w',row:'coach:'+r.id});};
   const jumpToIssue=(label)=>{setRevAuto(false);if(!review||!review.analysis)return;const idxs=[];review.analysis.forEach((o,i)=>{if(o.cls&&o.cls.label===label)idxs.push(i+1);});if(!idxs.length)return;const nxt=idxs.find(p=>p>ply);setPly(nxt!==undefined?nxt:idxs[0]);};
   const _liveOpening=useMemo(()=>{try{if(mode!=='play')return null;const o=openingLive(boardGame,playStartFenRef.current);return (o&&o.name)?{name:String(o.name).split(' · ')[0].split(' - ')[0]}:null;}catch(e){return null;}},[mode,boardGame,libReady /* PL13: the trap lessons' names arrive with the lessons */]); /* #370 n3; #371: the base name only - lesson titles carry commentary after an em dash (the antagonist found 49 of 114 do) */
   const keyPlies=useMemo(()=>{if(!review||!review.analysis)return [];const KS=['Brilliant','Great','Miss','Mistake','Blunder','Inaccuracy'];const out=[];const _bk=(review.summary&&review.summary.book)||0;review.analysis.forEach((o,i)=>{if(o.cls&&KS.indexOf(effLabel(o.cls,i,_bk))>=0)out.push(i+1);});return out;},[review]);   /* #554, jobs/grade-ladder-has-five-independent-copies: key moments are the grades the chip SHOWS (effLabel), so 'Next key moment' never lands on a ply badged Book. Amber: flags/amber-554-key-moments-skip-book */
@@ -13239,7 +13265,7 @@ function AppMain(){
   const liveListRefresh=async()=>{const us=liveOwnNames('',ccAccts,{});   /* every followed Chess.com account, his or not, one at a time */
     for(const u of us){const r=await liveAsk(u);if(r&&r.games)liveByRef.current[u]=r.games;}
     liveMerge();};
-  const stopGrow=()=>{const d=growStopRef.current;if(!d)return;d.on=true;d.ext=true;growStopRef.current=null;try{poolClose();}catch(e){}analyzingRef.current=false;};   /* RV46 part 2: as stopDeep - the new-moves search of the game he is leaving stops; that game's stored review is untouched and the search starts again from it when he comes back */
+  const stopGrow=()=>{if(endRun(growStopRef))setNewRun(null);};   /* RV46 part 2: as stopDeep - the new-moves search of the game he is leaving stops; that game's stored review is untouched and the search starts again from it when he comes back */
   const liveOpen=(g,lv,at)=>{if(!liveOn||liveReviewWaits(g,liveOwnRef.current))return;stopGrow();setPgnText(g.pgn);setLiveStat({at:liveAtRef.current[g.from]||Date.now()});liveCurRef.current=g.url;importGame(g.pgn,{live:{url:g.url,from:g.from,...(at!=null?{at}:{})},...(lv?{depth:lv}:{})});};   /* #554: lv, the level picked on its card (0 Quick) */
   const liveTick=async()=>{const rv=liveRevRef.current,lv=rv&&rv.meta&&rv.meta.live;
     if(!liveOn||!lv||liveBusyRef.current||analyzingRef.current||(typeof document!=='undefined'&&document.hidden))return;
@@ -13249,7 +13275,7 @@ function AppMain(){
     if(!g){setLiveStat({at:Date.now(),ended:true});return;}
     if(liveReviewWaits(g,liveOwnRef.current))return;   // the rule holds at every growth too (an account marked his after the review opened)
     setLiveStat({at:Date.now()});
-    if(parsePGN(g.pgn).length>rv.plies.length){const _tk={};liveBusyRef.current=_tk;try{await importGame(g.pgn,{live:{url:g.url,from:g.from,grow:true}});}finally{if(liveBusyRef.current===_tk)liveBusyRef.current=false;}}};
+    if(parsePGN(g.pgn).length>rv.plies.length){const _tk={};liveBusyRef.current=_tk;try{await importGame(g.pgn,{live:{url:g.url,from:g.from,grow:true},depth:revLevel(rv.engine&&rv.engine.level)/* RV72: a review at Deep grows at Deep; with no level given it fell back to Quick, and every move was searched again */});}finally{if(liveBusyRef.current===_tk)liveBusyRef.current=false;}}};
   liveTickRef.current=liveTick;liveOwnRef.current=liveOwnNames(chessUser,ccAccts,acctMine);
   /* batch 14, jobs/review-a-chess-com-game-while-it-is-being-played-kept-private-2026-11-16 ("the games box is squeezed"): THE GAMES IN PROGRESS
      ARE THE TOP OF THE GAMES BOX, NOT A SECTION ABOVE IT. Above it, the three rows took 207px of a fixed page, the box's fit fell to its 88px
@@ -13270,6 +13296,7 @@ function AppMain(){
           <span style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:2,flex:'1 1 auto',minWidth:0}}>
           <span data-ct="live-names" style={{fontSize:15,fontWeight:700,maxWidth:'100%',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{(h.White||g.white||'White')+' vs '+(h.Black||g.black||'Black')}</span>
           <span data-ct="live-sub" style={{fontSize:'clamp(13.5px,2.9vw,14.5px)',color:'rgba(255,255,255,.7)',lineHeight:1.4}}>{_w?'Your game. Its review opens when it ends.':(tcLabel(g.tc)+' \u00b7 '+n+(n===1?' move':' moves')+' played \u00b7 '+(g.turn==='b'?'Black':'White')+' to move')}</span>
+          {!_w&&(p=>p&&p.n===parsePGN(g.pgn).length?(<span data-ct="live-part" style={{fontSize:'clamp(13.5px,2.9vw,14.5px)',color:'#f3c27a',lineHeight:1.4}}>{partTxt(p)}</span>):null)(partMarks[_lk+'|'+_llv])/* RV72: its review was ended part-way; not once the game has gone on (the groups are the shorter game's) */}
           </span>
           {!_w&&(<button data-ct="live-depth" data-level={_llv} aria-haspopup="menu" aria-expanded={depthMenu&&depthMenu.key===_lk?'true':'false'} aria-label={'Review depth: '+REV_DEPTHS[_llv].name}
             onClick={e=>{e.stopPropagation();if(depthMenu&&depthMenu.key===_lk){setDepthMenu(null);return;}const f=e.currentTarget.firstElementChild||e.currentTarget;const r=f.getBoundingClientRect();const _dm=depthMenuAt(r,vp);setDepthMenu({key:_lk,g,live:true,left:_dm.left,top:_dm.top,w:_dm.w});}}
@@ -13306,7 +13333,7 @@ function AppMain(){
   const _newOn=!!newRun&&!!_liveUrl&&newRun.url===_liveUrl;   /* RV46: the new-moves line shows only on the review of the game it is adding to */
   useEffect(()=>{liveCurRef.current=_liveUrl;if(!_liveUrl)return;const t=setInterval(()=>{try{liveTickRef.current&&liveTickRef.current();}catch(e){}},5000);return ()=>clearInterval(t);},[_liveUrl]);   /* asked only while that review is open; liveAsk spaces the requests */
   useEffect(()=>{if(liveOn&&mode==='analyze'&&!review)liveListRefresh();},[liveOn,mode,!review,ccAccts.join(',')]);
-  const pickCcGame=(g,lv)=>{const info=gameInfo(g);setPgnText(g.pgn);const meta={key:gkey(g),userColor:info.userColor,acctId:g.acct?acctId(g.src,g.acct):null,...(g.tc?{tc:g.tc}:{}) /* #557 LY22: the ready card names the time class */,...(lv!=null?{depth:lv}:{})};
+  const pickCcGame=(g,lv)=>{const info=gameInfo(g);setPgnText(g.pgn);const meta={key:gkey(g),userColor:g.uc||info.userColor/* RV72: a game played here knows his side */,acctId:g.acct?acctId(g.src,g.acct):null,...(g.tc?{tc:g.tc}:{}) /* #557 LY22: the ready card names the time class */,...(lv!=null?{depth:lv}:{})};
     /* #555 B2 (job 51, NOT LIVE): with the server review on, a review not yet run at this level asks first - here, or on the server */
     /* #555 B2, his q34 B (12:55pm EST Thu 10 Dec 2026): the sheet only for Deep, Deeper and Deepest - a Quick review (about 20 s) starts at once, here, with no sheet. Gate 357 TC-R555ss12 */
     {const _lv=revLevel(lv!=null?lv:gdepthAll()[meta.key]);if(SRV_REVIEW&&_lv>0&&!srvCached(g.pgn,meta)){setSrvErr('');setSrvSheet({pgn:g.pgn,meta,lv:_lv});return;}}
@@ -13341,7 +13368,7 @@ function AppMain(){
     let r=null;try{r=await window.CTCloud.reviewQueue({pgn:S.pgn,lv:S.lv,title:srvTitle(S.pgn,S.meta),color:(S.meta&&S.meta.userColor)||null,acct:(S.meta&&S.meta.acctId)||null,gkey:(S.meta&&S.meta.key)||null});}catch(e){setSrvErr(srvErrText(e));return;}
     if(!r||!r.jobId){setSrvErr('The server did not answer. Review it here instead.');return;}
     let res=null;try{const st=pgnStart(S.pgn);res=loadSANs(parsePGN(S.pgn),st.game);res.fen=st.fen;}catch(e){}
-    setSrvSheet(null);setAnaFail(null);setAnaStopAsk(false);setRevReady(null);
+    endRuns();setSrvSheet(null);setAnaFail(null);setAnaStopAsk(false);setRevReady(null);
     const J={id:r.jobId,pgn:S.pgn,meta:{...S.meta,depth:S.lv},lv:S.lv,key:res?revCacheKey(evalCacheKeyOf(res.plies,res.fen),S.lv):null,push};setSrvJob(J);srvKeep(J,true);
     anaStopRef.current={on:false,srv:r.jobId};
     if(res){setAnaView({positions:res.positions,plies:res.plies,lv:S.lv,flip:!!(S.meta&&S.meta.userColor==='b')});}setAnaCur(0);setAnaShow(0);setAnaClock({t:Date.now(),p:0});setProgress(0);setAnalyzing(true);};
@@ -15517,14 +15544,28 @@ function AppMain(){
   /* #553 (long reviews, card 71: "progress is kept"): A REVIEW'S FINISHED SEARCHES ARE KEPT AS IT GOES, so a review stopped part-way - by
      the Stop control, by the phone closing the app, by a reload - picks up where it stopped when it is started again. Kept per group of
      positions (the review's own table groups, each searched from a cleared table, so a group read back gives the numbers a fresh search
-     gives), under the review's cache key; at most ANA_PART_MAX unfinished reviews; dropped when the review is cached whole. */
-  const ANA_PART_MAX=3;
+     gives), under the review's cache key; at most ANA_PART_MAX unfinished reviews; dropped when the review is cached whole. RV72: an entry also says whose it is - {r, at, g: its card's key
+     (null: it has none), n: the game's half-moves, lv: the level, b: Black moved first} - so the card can say how far the review came. */
+  const ANA_PART_MAX=8;   // RV72: 3 until a card promised to go on
+  /* the share of a game's positions kept, in whole table groups: only those are read back */
+  const partShare=(r,N)=>{let k=0;for(let g=0;g<=N;g+=REV_TBLK){const g1=Math.min(N,g+REV_TBLK-1);let ok=true;for(let i=g;ok&&i<=g1;i++)ok=!!(r[i]&&r[i].ok);if(ok)k+=g1-g+1;}return k/(N+1);};
+  /* the same in moves, counted as the waiting line counts them, so the card and the line it goes on with say one number; null when nothing is kept */
+  const partAt=(p)=>{const N=p.n,s=p.r&&N>0?partShare(p.r,N):0;return s>0?{at:waitMoves(Math.min(N,Math.max(1,Math.round(s*(N+1)))),p.b),of:waitMoves(N,p.b),n:N,lv:revLevel(p.lv),s}:null;};
+  const partTxt=(p,short)=>(p.lv>0?REV_DEPTHS[p.lv].name+': ':'Reviewed ')+p.at+' of '+p.of+(short?'':' moves');
+  /* the played game's row was made when its review was ended (anaOff): the groups are that row's from now on */
+  const anaPartRow=(k,g)=>{const all=anaPartAll();if(!all[k])return;all[k]={...all[k],g};roomSet('ct_anapart',JSON.stringify(all));};
+  /* a store full of kept reviews refuses the write, and the groups were lost without a word: the least recently opened of those give way, a tenth at a time, as they do for a finished review
+     (evalCacheSet) and a pasted game (pasteSave) */
+  const roomSet=(k,t)=>{for(let i=0;i<12;i++){try{localStorage.setItem(k,t);return;}catch(e){const all=evalCacheAll(),ks=Object.keys(all).sort((a,b)=>(all[a].at||0)-(all[b].at||0));if(!ks.length)return;
+    ks.slice(0,Math.max(1,Math.ceil(ks.length/10))).forEach(x=>{delete all[x];});try{localStorage.setItem('ct_evalcache',JSON.stringify(all));}catch(e2){return;}}}};
   const anaPartAll=()=>{try{const o=skMap(skRec({r:skObj}))(JSON.parse(localStorage.getItem('ct_anapart')||'{}'));return o===SK_BAD?{}:o;}catch(e){return {};}};   /* HM12 */
   const anaPartGet=(k,g)=>{const v=(g?g.pt:anaPartAll())[k];return (v&&v.r)?v.r:{};};
-  const anaPartPut=(k,rs,g)=>{if(g){const c=(g.pt[k]&&g.pt[k].r)||{};for(const i of Object.keys(rs))c[i]=rs[i];g.pt[k]={r:c,at:Date.now()};return;}try{const all=anaPartAll();const cur=(all[k]&&all[k].r)||{};for(const i of Object.keys(rs))cur[i]=rs[i];all[k]={r:cur,at:Date.now()};
+  const anaPartPut=(k,rs,g,w)=>{if(g){const c=(g.pt[k]&&g.pt[k].r)||{};for(const i of Object.keys(rs))c[i]=rs[i];g.pt[k]={r:c,at:Date.now()};return;}try{const all=anaPartAll(),old=all[k]||{};const cur=old.r||{};for(const i of Object.keys(rs))cur[i]=rs[i];all[k]={...(w||{}),g:(w&&w.g)||old.g||null,r:cur,at:Date.now()};
     const ks=Object.keys(all).filter(x=>x!==k).sort((a,b)=>(all[a].at||0)-(all[b].at||0));while(ks.length+1>ANA_PART_MAX)delete all[ks.shift()];
-    localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
+    roomSet('ct_anapart',JSON.stringify(all));}catch(e){}};
   const anaPartDrop=(k,g)=>{if(g){delete g.pt[k];return;}try{const all=anaPartAll();if(!all[k])return;delete all[k];localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
+  /* what the cards of the three lists say (Your games, the games in progress, Saved coach games): by card and level, read when a list comes up */
+  const partMarks=useMemo(()=>{const o={};if(!(_glistOn||coachListOpen))return o;const all=anaPartAll();for(const k of Object.keys(all)){const p=all[k],a=p&&p.g?partAt(p):null;if(a)o[p.g+'|'+a.lv]=a;}return o;},[_glistOn,coachListOpen,gsVer]);
   const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}pzFresh();setGame(obj.pos);setLastMv(obj.last||null);setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);{const _k='ext:'+toFEN(obj.pos);pzShownRef.current=!!(pzShownRef.current&&pzKeyRef.current===_k);pzKeyRef.current=_k;}setPuzSide(obj.pos.turn);setCurPuz(obj);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');repaint();return true;};
   /* #475 US-R27 clause two: a card the player already solved this session comes back SOLVED instead of
      asking again. Without it a Prev that re-asks satisfies the first half of the clause and still throws
@@ -16341,7 +16382,7 @@ function AppMain(){
     else if(p==='new/signin')setPlaySetup(true);
     else if(p==='puzzle/play')setPzView('roadmap');
     else if(p==='analyze/drill')exitMistakes();
-    else if(p==='analyze/run'){const m=anaFail&&anaFail.meta;setAnaFail(null);setAnalyzing(false);setProgress(0);if(m&&_ofKept(m))resumeKept();}
+    else if(p==='analyze/run'){const m=anaFail&&anaFail.meta;setAnaFail(null);anaOff();if(m&&_ofKept(m))resumeKept();}
     else if(k==='ana'&&review&&review.fromDrill)leaveDrillAnalysis();       // a drill card's board, and a lesson's (LS19: fromLesson too): back to the card or the lesson it came from
     else if(k==='lesson'){setLessonMore(false);setOpenIdx(null);}
     else if(k==='ana'){anaModeRef.current=false;setAnaMode(false);_engRestore();setAnaHist([]);setLastMv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};}
@@ -16488,7 +16529,7 @@ function AppMain(){
       {coachListOpen&&mode==='play'&&(<div onClick={()=>setCoachListOpen(false)} style={{position:'fixed',inset:0,zIndex:9991,background:'rgba(0,0,0,.5)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}>
         <div data-ct="coach-saved-sheet" role="dialog" aria-label="Saved coach games" onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:440,maxHeight:'70vh',overflowY:'auto',boxSizing:'border-box',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'10px 14px calc(16px + env(safe-area-inset-bottom,0px))',boxShadow:'0 -10px 30px rgba(0,0,0,.5)'}}>
           <div style={{...SEC_LABEL,margin:'4px 0 10px'}}>Saved coach games</div>
-          {coachSaved.map(r=>(<button key={r.id} data-ct="coach-saved-row" onClick={()=>openCoachSaved(r)} style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:2,width:'100%',minHeight:48,padding:'8px 13px',borderRadius:11,marginBottom:7,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.1)',cursor:'pointer',color:'#fff',textAlign:'left'}}><span style={{fontSize:14,fontWeight:700}}>{r.w+' vs '+r.b+' \u00b7 '+((r.res&&r.res!=='*')?r.res:'not finished')}</span><span style={{fontSize:12.5,color:'rgba(255,255,255,.6)'}}>{Math.ceil((r.n||0)/2)+' moves \u00b7 '+(r.notes||0)+((r.notes||0)===1?' note':' notes')+' \u00b7 '+new Date(r.at||0).toLocaleDateString(undefined,{day:'numeric',month:'short'})}</span></button>))}
+          {coachSaved.map(r=>(<button key={r.id} data-ct="coach-saved-row" onClick={()=>openCoachSaved(r)} style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:2,width:'100%',minHeight:48,padding:'8px 13px',borderRadius:11,marginBottom:7,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.1)',cursor:'pointer',color:'#fff',textAlign:'left'}}><span style={{fontSize:14,fontWeight:700}}>{r.w+' vs '+r.b+' \u00b7 '+((r.res&&r.res!=='*')?r.res:'not finished')}</span><span style={{fontSize:12.5,color:'rgba(255,255,255,.6)'}}>{Math.ceil((r.n||0)/2)+' moves \u00b7 '+(r.notes||0)+((r.notes||0)===1?' note':' notes')+' \u00b7 '+new Date(r.at||0).toLocaleDateString(undefined,{day:'numeric',month:'short'})}</span>{partMarks['coach:'+r.id+'|0']&&<span data-ct="coach-saved-part" style={{fontSize:12.5,color:'#f3c27a'}}>{partTxt(partMarks['coach:'+r.id+'|0'])}</span>/* RV72 */}</button>))}
         </div></div>)}
       {moreOpen&&mode==='play'&&opponent!=='online'&&(<div onClick={()=>{setMoreOpen(false);setResignArm(false);setDrawArm(false);/* #547 antagonist A on (189): closing the sheet disarms the draw too */}} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.5)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div data-ct="more-sheet" onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:440,background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:'10px 14px calc(16px + env(safe-area-inset-bottom,0px))',boxShadow:'0 -10px 30px rgba(0,0,0,.5)'}}><div style={{width:38,height:4,borderRadius:3,background:'rgba(255,255,255,.22)',margin:'2px auto 12px'}}/>{/* fb-takeback: back HERE only - vs Computer, in the More sheet, not a seventh button (the six-button row and the board keep their height). MOUNTED for the whole game and merely DISABLED when there is nothing to give back, rather than unmounted: opponent does not change mid-game, so no row above New game ever appears or disappears under a finger. Resign already unmounts at game over, but it is the LAST row, so nothing moves above it. */}{opponent==='computer'&&<_SheetItem ct="more-takeback" icon="takeback" label="Takeback" dis={!canTakeback} on={()=>{takeback();setMoreOpen(false);}}/>}{/* batch 13 coach mode: two rows, in a coach game only, mounted for the whole of it and disabled when there is nothing to do, so no row moves under a finger. The engine's view is asked for here and nowhere else - it is never on by itself. */}{coachLive&&<_SheetItem ct="more-coach-note" icon="moves" label="Note on a move" dis={!(game.history&&game.history.length)} on={()=>{const _n=game.history.length;const _p=(pvIdx!=null&&pvIdx>0)?Math.min(pvIdx,_n):_n;setCoachDraft(coachNotes[_p]||'');setCoachNoteAt(_p);setMoreOpen(false);}}/>}{coachLive&&<_SheetItem ct="more-coach-engine" icon="analyze" label="Engine's view" dis={_gameOver||game.turn!==pColor} on={()=>{setMoreOpen(false);setPvIdx(null);coachEngine();}}/>}<_SheetItem ct="more-newgame" icon="newgame" label={resetArm==='more-newgame'?'Tap again to discard your game':'New game'} warn={resetArm==='more-newgame'} on={()=>{guardReset('more-newgame',()=>{fullReset();setMoreOpen(false);});}}/>{!_gameOver&&opponent==='human'&&<_SheetItem ct="more-draw" icon="draw" label={drawArm?'Tap again to agree a draw':'Agree a draw'} warn={drawArm} on={()=>{if(!drawArm){armAtRef.current.draw=Date.now();setDrawArm(true);setTimeout(()=>setDrawArm(false),4000);return;}if(Date.now()-(armAtRef.current.draw||0)<400)return;setDrawArm(false);agreeDraw();setMoreOpen(false);}}/>}{/* PL14: until his first move this row is Leave game, which calls the game off. One tap where nothing is lost (the board as it starts), a second where something is: a position he set up, a move of the computer's */}{!_gameOver&&<_SheetItem icon={noMoveYet?'leave':'resign'} label={noMoveYet?(resignArm?'Tap again to leave':'Leave game'):(resignArm?'Tap again to resign':'Resign')} warn={!noMoveYet||resignArm} on={()=>{if(noMoveYet&&!somethingToLose){resign();setMoreOpen(false);return;}if(!resignArm){armAtRef.current.resign=Date.now();setResignArm(true);setTimeout(()=>setResignArm(false),4000);return;}if(Date.now()-(armAtRef.current.resign||0)<400)return;setResignArm(false);resign();setMoreOpen(false);}}/>}<_SheetItem ct="moves-analyze" icon="analyze" label="Analyze" on={()=>{setResignArm(false);setMoreOpen(false);analyzeLine();}}/><_SheetItem ct="moves-copy" icon="moves" label={copyMsg||'Copy moves'} on={copyMoves}/>{opponent==='computer'&&coachSaved.length>0&&<_SheetItem ct="more-coach-saved" icon="analyze" label={'Saved coach games ('+coachSaved.length+')'} on={()=>{setMoreOpen(false);setResignArm(false);setCoachListOpen(true);}}/>}{/* batch 13: the coach games kept on this device, the last row so nothing above it moves; against the computer only */}{/* fb-controls (Kunal, "Just those two"): Analyze and Copy moves came out of the MOVES row into this sheet. Analyze MUST close the sheet - analyzeLine only sets mode, so moreOpen would still be true when Play comes back. Copy must NOT close it, or the copyMsg flash is the one thing the user never sees. */} {/* #375 (audit A2-03): a 45px row under "New game" ended the game on one tap */}</div></div>)}
       {/* #549 item (28): THE 'GRADING CHANGED' SHEET (regrade above). Every move whose Brilliant verdict changes, game by game, before
@@ -19431,7 +19472,7 @@ function AppMain(){
                     that is why this is written down rather than left to the gate. Only with more than one
                     account, because filtering to the only account you have is a no-op that costs a row. */}
                 {_srcN>1&&ccAccts.filter(id=>(((acctGamesRef.current||{})[id])||[]).length>0).map(id=>_chip(_F.acct===id,id.slice(id.indexOf(':')+1),'gf-acct-'+id.slice(id.indexOf(':')+1),()=>gfTog('acct',id),'#9bd6a0'))}
-                {_srcN>1&&_pgAny&&_chip(_F.acct==='pg:','Pasted','gf-pasted',()=>gfTog('acct','pg:'),PASTE_INK)}{/* RV57: the pasted games are one more place his games come from */}
+                {_srcN>1&&_pgAny&&_chip(_F.acct==='pg:',(k=>k.every(Boolean)?'Played here':k.some(Boolean)?'Other games':'Pasted')(ccGames.filter(g=>g.src==='pg').map(g=>g.via==='play')),'gf-pasted',()=>gfTog('acct','pg:'),PASTE_INK)}{/* RV57: the pasted games are one more place his games come from */}
                 {/* #507 ALWAYS IN THE LAYOUT, GHOSTED WHEN THERE IS NOTHING TO CLEAR - see _chip's ghost arm. */}
                 {_chip(false,'Clear','gf-clear',_clearAll,null,!_anyF)}
               </div>);
@@ -19561,7 +19602,7 @@ function AppMain(){
               {_shown.slice(0,Math.min(gPage,gRender)).map((g,i)=>{const info=gameInfo(g);const _pg=g.src==='pg',_ask=_pg&&pasteAsk===g.id;/* RV57 */const _nm=!!(g.acct&&(acctMine||{})[acctId(g.src,g.acct)]===false);const bd=(_pg&&info.code!=='draw')?{...outcomeBadge(null),...(g.res?{t:g.res,c:'#e2e6ee',bg:'rgba(255,255,255,.10)',br:'rgba(255,255,255,.24)'}:{})}:outcomeBadge(info.code);const _k=gkey(g);const st=_stOf(g);
                 const _lvPick=revLevel(gDepth[_k]);/* #553 entry 32 [Amber: flags/amber-553-card-shows-the-depth-held]: THE CARD SHOWS THE DEPTH THE STORED GRADES WERE MADE AT (the tally's dp), never a shallower last pick: a review reuses the deepest finished pass, so Quick picked after Deep still shows Deep grades and says Deep */const _lvHeld=(st&&st.src==='review'&&st.dp!=null)?revLevel(st.dp):0;const _lv=Math.max(_lvPick,_lvHeld);const _kept=_lvHeld>_lvPick;const _nar=vp.w<360;const _tight=_nar&&(g.acct||'').length>20;   /* a 21 to 25 character account on a 320 wide phone: the opponent keeps 1.6em and its brilliant mark is left out, so the account is still whole (measured: 25 characters are about 213 of the row's 272px) */const _sht=!wide&&vp.h<700;const _dt=_pg?pasteDay(g.day):g.date?glDay(g.date):'';const _split=!!st&&st.best!=null&&st.grt!=null;const _real=!!st&&st.src!=='est';/* batch 18 RV60: a review counted this game (an old review's tally has no src: gsRealKeys); otherwise its counts are the background pass's guess, or none yet */const _mut='rgba(255,255,255,.6)';
                 const _mv=[['bril','!!','#7be9f7','34,211,238',st?(st.bril||0):null,'brilliant'],['best','★','#7fdc7f','111,214,111',_split?st.best:null,'best'],['great','!','#93b9f3','93,147,232',_split?st.grt:null,'great'],['blun','??','#f49b92','236,92,78',st?(st.blun||0):null,'blunders']];
-                const _open=()=>{if(_ask){setPasteAsk(null);return;}pickCcGame(g);};const _acct=_pg?'Pasted':g.acct?g.acct:(g.src==='li'?'Lichess':'Chess.com');
+                const _open=()=>{if(_ask){setPasteAsk(null);return;}pickCcGame(g);};const _acct=_pg?(g.via==='play'?'Played here':'Pasted'):g.acct?g.acct:(g.src==='li'?'Lichess':'Chess.com');
                 const _tc=g.tc?tcLabel(/^correspondence$/i.test(g.tc)?'daily':g.tc):'';   /* Lichess's 'correspondence' is the game Chess.com calls 'daily'; at 15px the long word does not fit the middle of row 2 beside the button at 375 or at 320, so the card says Daily for both */
                 return(
                 <div key={i} data-ct="game-row" role="button" tabIndex={0} onClick={_open} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();_open();}}} style={{flexShrink:0,display:'grid',gridTemplateColumns:'minmax(56px,1fr) repeat(3,minmax(0,1fr))' /* batch 18 (#557 B2, gate 178): the badge's column is never under 56, so 'DRAW' (51.5 at 15px bold) sits inside its border (it was 52 and 44 wide at a 360 and a 320 phone at 125% text) */,columnGap:10,rowGap:_sht?4:8,padding:_sht?'8px 12px':12,borderRadius:14,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:'pointer',textAlign:'left',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:15,boxShadow:SHADOW_BTN}}>
@@ -19583,7 +19624,7 @@ function AppMain(){
                       {_tc&&<span data-ct="game-tc" style={{flexShrink:0}}>{_tc}</span>}
                       {!_nar&&_dt&&<span data-ct="game-date" style={{flexShrink:0}}>{_dt}</span>}
                     </span>
-                    {_pg&&(<button data-ct="game-remove" aria-label="Remove this pasted game" title="Remove this pasted game" onClick={e=>{e.stopPropagation();setDepthMenu(null);setPasteAsk(g.id);}} style={{flexShrink:0,padding:7,margin:-7,background:'none',border:'none',cursor:'pointer',position:'relative',zIndex:1}}>
+                    {_pg&&(<button data-ct="game-remove" aria-label={g.via==='play'?'Remove this game':'Remove this pasted game'} title={g.via==='play'?'Remove this game':'Remove this pasted game'} onClick={e=>{e.stopPropagation();setDepthMenu(null);setPasteAsk(g.id);}} style={{flexShrink:0,padding:7,margin:-7,background:'none',border:'none',cursor:'pointer',position:'relative',zIndex:1}}>
                       <span aria-hidden="true" style={{display:'flex',alignItems:'center',justifyContent:'center',width:30,height:30,boxSizing:'border-box',borderRadius:9,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)'}}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 4.2h11M6 4V2.4h4V4M4 4.2l.7 9.2h6.6l.7-9.2M6.7 6.8v4M9.3 6.8v4"/></svg></span></button>)}{/* RV57: the bin, 30 in a 44 tap box beside the depth button (the same idiom); it asks first, on this card */}
                     {/* the depth button: Fetch's look (btn's accent primary, so it follows whatever the primary buttons become), 30px tall inside a 44px tap box
                         (padding cancelled by an equal negative margin, the Filter button's idiom, so row 2 keeps its 30px). */}
@@ -19600,6 +19641,12 @@ function AppMain(){
                       and the opponent's mark waits for the review. The same boxes in the same places, so nothing moves when the review lands. */}
                   {_ask?[['game-keep','Keep','1 / 3',()=>setPasteAsk(null),'rgba(255,255,255,.08)','rgba(255,255,255,.24)'],['game-remove-yes','Remove','3 / 5',()=>pasteDrop(g.id),'rgba(236,92,78,.24)','rgba(236,92,78,.6)']].map(([ct,l,col,fn,bg,br])=>(<button key={ct} data-ct={ct} onClick={e=>{e.stopPropagation();fn();}} style={{gridColumn:col,padding:'7px 0',margin:'-7px 0',background:'none',border:'none',cursor:'pointer',position:'relative',zIndex:1}}><span style={{display:'flex',alignItems:'center',justifyContent:'center',height:30,boxSizing:'border-box',borderRadius:9,background:bg,border:'1px solid '+br,color:'#fff',fontSize:15,fontWeight:700,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{l}</span></button>))/* RV57: in the counts' place, the same height: no card moves until he has answered */
                   :<span data-ct={st?(st.src!=='review'?'gstat-est':'gstat-rev'):'gstat-slot'} style={{display:'contents'}}>{_mv.map(([id,gl,col,rgb,n,word])=>(<span key={id} data-ct={'gstat-'+id} data-known={n==null?'0':'1'} title={n==null?('The '+word+' count is not known yet'):(n+' '+(n===1?word.replace(/s$/,''):word)+(_real?'':', a first guess until the game is reviewed'))} aria-label={n==null?(word+' not counted yet'):(n+' '+(n===1?word.replace(/s$/,''):word)+(_real?'':', a first guess'))} style={{height:30,boxSizing:'border-box',display:'flex',alignItems:'center',justifyContent:'center',fontSize:15,fontWeight:_real?700:400,whiteSpace:'nowrap',color:(_real&&n)?col:'rgba(255,255,255,.62)',background:!_real?'transparent':n?'rgba('+rgb+',.14)':'rgba(255,255,255,.04)',border:'1px solid '+(!_real?'rgba(255,255,255,.1)':n?'rgba('+rgb+',.45)':'rgba(255,255,255,.14)'),borderRadius:8 /* #554 item 119 (his FAINT-TEXT pick): a zero count is plain grey on a plain box (4.98:1), not its colour at .42 opacity (1.89 to 2.39:1); great and blunder inks lightened to 4.64:1 on their own tint (were 4.50 and 4.09) */}}>{gl+' '+(n==null?'-':n)}</span>))}</span>}
+                  {/* RV72: a review that was ended part-way, by his Stop, by the next review or with the app, says so in a row of its own under the counts, filled as far as it came; the whole card
+                      goes on with it, at the level its button shows. 'Continue' leaves whole where there is no room for it (a phone under 360 with a long game). Not when a review at that level
+                      or a deeper one has been finished meanwhile. */}
+                  {!_ask&&!(_real&&_lvHeld>=_lvPick)&&partMarks[_k+'|'+_lvPick]&&(p=>(<span data-ct="game-part" data-at={p.at} data-of={p.of} style={{gridColumn:'1 / -1',height:30,boxSizing:'border-box',display:'flex',flexWrap:'wrap',alignContent:'flex-start',justifyContent:'space-between',columnGap:10,overflow:'hidden',padding:'0 8px',borderRadius:8,border:'1px solid rgba(240,162,78,.45)',background:'linear-gradient(90deg,rgba(240,162,78,.3) '+(p.s*100).toFixed(1)+'%,rgba(240,162,78,.08) '+(p.s*100).toFixed(1)+'%)',fontSize:15,lineHeight:'28px',color:'#fff',whiteSpace:'nowrap'}}>
+                    <span data-ct="game-part-at">{partTxt(p,vp.w<375)}</span><span data-ct="game-part-go" style={{fontWeight:700,color:'#f3c27a'}}>Continue</span>
+                  </span>))(partMarks[_k+'|'+_lvPick])}
                 </div>);})}
               {/* THE DEPTH MENU, under the button it was opened from (above it when there is no room below): a label, then the four levels with
                   their rough times, the game's current one ticked. Picking another level stores it for that game and runs its review at
@@ -19635,9 +19682,9 @@ function AppMain(){
           </div>
           <div style={{display:'flex',gap:10,justifyContent:'center',flexWrap:'wrap'}}>
             <button data-ct="ana-fail-retry" onClick={()=>{const f=anaFail;setAnaFail(null);importGame(f.pgn,f.meta);}} style={{minHeight:44,padding:'0 20px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(15px,3.6vw,16px)'}}>Try again</button>
-            <button data-ct="ana-fail-back" onClick={()=>{const _k=_ofKept(anaFail.meta);setAnaFail(null);setAnalyzing(false);setProgress(0);if(_k)resumeKept();}} style={{minHeight:44,padding:'0 20px',borderRadius:12,border:'1px solid rgba(255,255,255,.22)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:700,fontSize:'clamp(15px,3.6vw,16px)'}}>{_ofKept(anaFail.meta)?'Back to your game':'Back to games'}</button>
+            <button data-ct="ana-fail-back" onClick={()=>{const _k=_ofKept(anaFail.meta);setAnaFail(null);anaOff();if(_k)resumeKept();}} style={{minHeight:44,padding:'0 20px',borderRadius:12,border:'1px solid rgba(255,255,255,.22)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:700,fontSize:'clamp(15px,3.6vw,16px)'}}>{_ofKept(anaFail.meta)?'Back to your game':'Back to games'}</button>
           </div>
-          <div style={{maxWidth:344,textAlign:'center',fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.62)',lineHeight:1.45,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.1)',borderRadius:12,padding:'10px 14px'}}>💡 Try again starts this game's review from the beginning. Moves already checked are not kept.</div>
+          <div style={{maxWidth:344,textAlign:'center',fontSize:'clamp(14px,2.6vw,14px)',color:'rgba(255,255,255,.62)',lineHeight:1.45,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.1)',borderRadius:12,padding:'10px 14px'}}>💡 Try again goes on from where the review stopped. The moves already checked are kept.</div>
         </div>
       )}
       {/* #553, jobs/long-reviews-keep-running-in-the-app-and-say-plainly-that-the-app-must-stay-open-with-the-real-time-a-puzzle-while-waiting-
@@ -19688,7 +19735,7 @@ function AppMain(){
             <div style={{fontSize:'clamp(13px,3.3vw,13.5px)',color:'rgba(255,255,255,.8)',fontWeight:600,lineHeight:1.35}}>{srvJob.push?'The server is reviewing it. We will tell you when your review is ready.':'The server is reviewing it. Open the app again to see it when it is ready.'}</div>
           </div>):(<div data-ct="ana-keep-open" style={{width:'100%',boxSizing:'border-box',background:'rgba(240,162,78,.12)',border:'1px solid rgba(240,162,78,.55)',borderRadius:12,padding:'8px 12px',textAlign:'left'}}>
             <div style={{fontSize:'clamp(14px,3.6vw,15px)',fontWeight:800,color:'#f3c27a'}}>Keep the app open</div>
-            <div style={{fontSize:'clamp(13px,3.3vw,13.5px)',color:'rgba(255,255,255,.8)',fontWeight:600,lineHeight:1.35}}>The review waits where it stopped if you leave.</div>
+            <div style={{fontSize:'clamp(13px,3.3vw,13.5px)',color:'rgba(255,255,255,.8)',fontWeight:600,lineHeight:1.35}} data-ct="ana-keep-why">{anaLeft?('Your other review waits at move '+anaLeft.at+' of '+anaLeft.of+'.')/* RV72 */:'The review waits where it stopped if you leave.'}</div>
           </div>)}
           {_pz&&<div data-ct="ana-suggest" style={{width:'100%',display:'flex',flexDirection:'column',gap:4}}>
             <div style={{fontSize:12,fontWeight:800,letterSpacing:.6,color:'rgba(255,255,255,.55)'}}>WHILE YOU WAIT, TRY A PUZZLE</div>{/* PZ16: it read FROM TODAY'S STREAK, over the goal of five; the day stands in the line under it now, and this names what Try it opens */}
