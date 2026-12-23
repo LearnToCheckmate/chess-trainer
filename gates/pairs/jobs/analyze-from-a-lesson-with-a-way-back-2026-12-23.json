@@ -1,6 +1,6 @@
 {
  "job": "analyze-from-a-lesson-with-a-way-back-2026-12-23",
- "about": "LS19 (batch 18, his answer B on question 267): a lesson's Analyze this line opens the analysis board at once, on the lesson's move, and the way back is the lesson at that move. Gate 489 taps it at move 2 of the Italian Game's walkthrough at 375x761 with his insets, 320x568, his phone sideways (812x375 with 47 at each side and 21 at the foot), 568x320 and 1280x800, watching every frame for a waiting screen or a summary, and reads the position, the move list, the way back and the lesson it goes back to; then the same in practice, before the book's answer has come, in an endgame lesson, left for another game instead, with another game's review still working behind it, and from a drill card, which has the same board. It also taps it while the king of King and Queen Mate is thinking, comes back to a run that ended in mate, and closes a lesson opened from row 41 of the list; it leaves a lesson while the king is getting ready, while a refused move is shown and while a finish is playing, and comes back to each. NOT COVERED: his own phone.",
+ "about": "LS19 (batch 18, his answer B on question 267): a lesson's Analyze this line opens the analysis board at once, on the lesson's move, and the way back is the lesson at that move. Gate 489 taps it at move 2 of the Italian Game's walkthrough at 375x761 with his insets, 320x568, his phone sideways (812x375 with 47 at each side and 21 at the foot), 568x320 and 1280x800, watching every frame for a waiting screen or a summary, and reads the position, the move list, the way back and the lesson it goes back to; then the same in practice, before the book's answer has come, in an endgame lesson, left for another game instead, with another game's review still working behind it, and from a drill card, which has the same board. It also taps it while the king of King and Queen Mate is thinking, comes back to a run that ended in mate, and closes a lesson opened from row 41 of the list; it leaves a lesson in every wait a run has - the king getting ready, thinking (the engine, his table), moving, a refused move and the way out of it shown, a finish playing - and comes back to each. NOT COVERED: his own phone.",
  "gate": "gates/regress/489-a-lesson-analysis-opens-at-its-move-and-goes-back.js",
  "checks": ["^TC-LS19-(0[1-9]|1[01]) "],
  "build": "auto",
@@ -32,5 +32,5 @@
   {"name": "a-finish-moves-another-board", "patch": "breaks/ls19-a-finish-moves-another-board.diff", "why": "the tree before: the finish of a line goes on over the board that came next, the analysis board or his game", "mustFailIn": ["a finish still playing"]},
   {"name": "a-finished-review-takes-the-board", "patch": "breaks/ls19-a-finished-review-takes-the-board.diff", "why": "a review that ends while he is on the lesson's board puts itself in its place", "mustFailIn": ["a review left working"]}
  ],
- "timeoutSec": 900
+ "timeoutSec": 1200
 }
