@@ -15,7 +15,7 @@
 //      is written in the Firebase console only, or belongs to a feature that is switched off in chess.jsx - which must be on the page the day its switch is turned on.
 //  THE APP ITSELF, signed in on a recording stand-in for the cloud (no live service is ever called):
 //  (g) what it really sends to the account is all on the page, and the linked usernames are among it;
-//  (h) the Sign out sheet says the usernames he linked or follows and his saved coach games stay in the account, and that only imported games and game reviews are on this
+//  (h) the Sign out sheet says the usernames he linked or follows and his coach games stay in the account, and that only imported games and game reviews are on this
 //      device; (i) its words are whole, on screen and 12px or more, and both its buttons can be reached, at his phone, the small phone and sideways;
 //  (j) the page is readable there: no sideways scrolling, every line of the two lists painted, 12px or more; (k) zero app errors.
 // THE ENGINE BRANCH: nothing here asks an engine for anything; ct_pool '3' keeps the review pool off.
@@ -28,8 +28,8 @@ const ONLY=process.env.CT_G441_ONLY||'';
 const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
 // what each name is called on the page
 const WORDS={ct_learnprog:/lines you have learned/i,ct_train:/opening training/i,ct_lessonfin:/lessons you finished/i,ct_lastlesson:/last one you opened/i,ct_daily:/streaks/i,ct_daily3:/daily goals/i,ct_achv:/achievements/i,
-  pz:/puzzles you solved/i,ct_pzshown:/were shown/i,ct_rating:/your rating/i,ct_rated:/online games are already counted/i,ct_elo:/computer's level/i,ct_bot:/opponent you chose/i,ct_gamestats:/game statistics/i,ct_gdepth:/review depth/i,
-  ct_mymistakes:/saved mistakes/i,ct_mybrilliancies:/brilliant moves/i,ct_followbril:/brilliant moves of players you follow/i,ct_coachgames:/coach games you saved, with their notes/i,ct_coachstyle:/its look/i,ct_coachtargets:/lessons you are aiming for/i,
+  pz:/puzzles you solved/i,ct_pzshown:/were shown/i,ct_rating:/your rating/i,ct_rated:/online games are already counted/i,ct_elo:/computer's level/i,ct_bot:/opponent you chose/i,ct_gamestats:/game statistics: for each game you reviewed, its date, the two players' names/i,ct_gdepth:/review depth/i,
+  ct_mymistakes:/saved mistakes/i,ct_mybrilliancies:/brilliant moves/i,ct_followbril:/brilliant moves of players you follow, with their usernames/i,ct_coachgames:/coach games, with their notes/i,ct_coachstyle:/its look/i,ct_coachtargets:/lessons you are aiming for/i,
   ct_coachtier:/your tier/i,coachfree:/free looks you have used/i,ct_ccuser:/Chess\.com and Lichess usernames you linked/i,ct_liuser:/Chess\.com and Lichess usernames you linked/i,ct_accts:/accounts you follow/i,ct_acctmine:/are yours/i,ct_acctasked:/you said/i,
   handle:/Chess Trainer username, the @name/i,theme:/board colors/i,skin:/style/i,ct_pieceSet:/piece set/i,ct_depth:/board depth/i,ct_hideEval:/evaluation bar/i,ct_evalgraph:/graph/i,ct_sound:/sound/i,hintprefs:/hint preferences/i,games:/codes of your online games/i};
 // sent along with the list and not a thing of the player's: the container itself, the time of the save, the change times that merge two devices, two older copies of the last lesson
@@ -92,7 +92,7 @@ L.run(async()=>{
     if(cell.tag==='kunal761')L.say(sent.prog.length>=10&&off.length===0&&!!sent.names&&sent.names[0]==='test_player_cc'&&sent.names[1]==='test_player_li','TC-AC6g '+T+'signed in, what the app sends to the account is all on the page ('+all.length+' names sent; not on the page: '+(off.join(', ')||'none')+'), the two linked usernames among it ('+JSON.stringify(sent.names)+')',{sent,off});
     await b.home();const t1=await tapLeaf(b,'^Account$',700);const t2=await tapLeaf(b,'^Sign out$',500);const c=await CONFIRM(b);const w=c?c.words:'';
     const iA=w.indexOf('Stays in your account:'),iD=w.indexOf('Only on this device:');const keep=iA>=0&&iD>iA?w.slice(iA,iD):'',dev=iD>=0?w.slice(iD).replace(/ Sign out Cancel$/,''):'';
-    L.say(t1&&t2&&/Chess\.com and Lichess names you linked or follow/.test(keep)&&/saved coach games and their notes/.test(keep)&&/ratings/.test(keep)&&/imported games/.test(dev)&&/game reviews/.test(dev)&&dev.indexOf('linked')<0&&dev.indexOf('username')<0,'TC-AC6h '+T+'the Sign out sheet says what stays in the account and what is only on this device ("'+(keep||w).slice(0,150)+'" / "'+dev.slice(0,110)+'")',{t1,t2,w});
+    L.say(t1&&t2&&/Chess\.com and Lichess names you linked or follow/.test(keep)&&/coach games and their notes/.test(keep)&&/ratings/.test(keep)&&/imported games/.test(dev)&&/game reviews/.test(dev)&&dev.indexOf('linked')<0&&dev.indexOf('username')<0,'TC-AC6h '+T+'the Sign out sheet says what stays in the account and what is only on this device ("'+(keep||w).slice(0,150)+'" / "'+dev.slice(0,110)+'")',{t1,t2,w});
     const bad=(c?c.parts:[]).filter(p=>!p.onTop||p.cut||p.fs<12||p.l<ins[2]-0.5||p.r>c.vw-ins[3]+0.5||p.b>c.vh-ins[1]+0.5||p.t<ins[0]-0.5);
     L.say(!!c&&c.parts.length>=4&&bad.length===0&&c.btns.length===2&&c.btns.every(x=>x.onTop&&x.b<=c.vh-ins[1]+0.5),'TC-AC6i '+T+'its words are whole and readable and both buttons can be reached ('+(c?c.parts.length+' lines, '+c.btns.map(x=>x.x).join(' and '):'no sheet')+(bad.length?'; not whole: '+bad.map(p=>'"'+p.x.slice(0,40)+'"').join(', '):'')+')',{bad,btns:c&&c.btns});
     L.say(b.errs.length===0,'TC-AC6k '+T+'zero app errors',b.errs.slice(0,3));
