@@ -5527,11 +5527,11 @@ function libStep(i,d){if(!LIB[i])return -1;const o=libOrder(groupOf(LIB[i].cat))
    v is the line: '' the lesson's own, else a variation's name, else 'f:' and the name of a line that shows what goes wrong. lessonPlaceAt plays the moves
    again and says where to open, or null for the start: a lesson that has changed since, or a value of any other kind, opens at its start. Gate 479. */
 const LESSON_PLACE='ct_lessonplace';let _lplMem=null;   /* _lplMem: the places of this sitting, when the phone will not store them */
-function lplRead(){if(_lplMem)return _lplMem;try{const P=JSON.parse(localStorage.getItem(LESSON_PLACE)||'{}');return (P&&typeof P==='object'&&!Array.isArray(P))?P:{};}catch(e){return {};}}
+/* a phone that used the app before places were kept has no value yet: the lessons with progress and the last one opened have had their first visit (nothing is written until
+   a lesson is opened: a start leaves the store as it was, gate 470 TC-HM12-g) */
+function lplOld(){const P={};try{Object.keys(JSON.parse(localStorage.getItem('ct_learnprog')||'{}')||{}).forEach(k=>{P[k.split('\u00A7')[0]]={};});}catch(e){}try{const n=localStorage.getItem('ct_lastlessonname');if(n)P[n]={};}catch(e){}return P;}
+function lplRead(){if(_lplMem)return _lplMem;try{const t=localStorage.getItem(LESSON_PLACE);if(t==null)return lplOld();const P=JSON.parse(t);return (P&&typeof P==='object'&&!Array.isArray(P))?P:{};}catch(e){return {};}}
 function lplPut(name,r){const P=lplRead();P[name]=r;try{localStorage.setItem(LESSON_PLACE,JSON.stringify(P));_lplMem=null;}catch(e){_lplMem=P;}}
-/* a phone that used the app before places were kept: the lessons with progress and the last one opened have had their first visit */
-function lplBoot(){try{if(localStorage.getItem(LESSON_PLACE)!=null)return;const P={};Object.keys(JSON.parse(localStorage.getItem('ct_learnprog')||'{}')||{}).forEach(k=>{P[k.split('\u00A7')[0]]={};});
-  const n=localStorage.getItem('ct_lastlesson')?localStorage.getItem('ct_lastlessonname'):null;if(n)P[n]={};if(Object.keys(P).length)localStorage.setItem(LESSON_PLACE,JSON.stringify(P));}catch(e){}}
 const lessonIsFree=(op,line)=>!!(op&&(op.defender==='free'||(Array.isArray(op.stages)&&op.stages.length))&&op.fen&&op.line&&Array.isArray(line)&&op.line.join('|')===line.join('|'));
 function lessonLineKey(op,line){if(!op||!Array.isArray(line))return null;const t=line.join('|'),is=(x)=>!!(x&&x.line&&x.line.join('|')===t);if(is(op))return '';const v=(op.vars||[]).find(is);if(v)return v.name;const f=(op.fails||[]).find(is);return f?'f:'+f.name:null;}
 function lessonPlaceAt(op,R){if(!op||!R||typeof R!=='object'||typeof R.v!=='string'||!Number.isInteger(R.k)||R.k<0)return null;
@@ -8466,7 +8466,7 @@ function AppMain(){
 
   const [trainMastery,setTrainMastery]=useState(()=>{try{return migTrain(JSON.parse(localStorage.getItem('ct_train')||'{}'));}catch{return {};}});
   const [learnLine,setLearnLine]=useState([]);
-  const [lastLesson,setLastLesson]=useState(()=>{lplBoot();/* LS18: before the name below is written again */try{const v=localStorage.getItem('ct_lastlesson');return migLastLesson(v!==null&&v!==''?parseInt(v):null);}catch{return null;}});
+  const [lastLesson,setLastLesson]=useState(()=>{try{const v=localStorage.getItem('ct_lastlesson');return migLastLesson(v!==null&&v!==''?parseInt(v):null);}catch{return null;}});
   /* batch 17 SP1: the lesson library (lessons.js) is asked for AFTER Home's first paint - two animation frames after mount, so the first frame is
      drawn - and the screen re-renders when it is filled. libWait: a lesson was tapped before it arrived (a short wait is shown). The last lesson's
      NAME is kept (ct_lastlessonname) so Home's Continue line is drawn on the first frame, before the library is there. */

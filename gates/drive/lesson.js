@@ -95,10 +95,10 @@ async function rows(b){return b.page.evaluate(()=>[...document.querySelectorAll(
 // open a lesson row by name (RegExp) or index in the open list; leaves the intro card up and HELD (touched)
 // EVERY OPENING HERE IS A FIRST VISIT [#557 B5, LS18; jobs/lessons-keep-your-place-2026-12-23]: the app keeps where each lesson was left (ct_lessonplace)
 // and shows the intro card on a first visit only, while every state of this driver starts from that card and the demo's start, also when a gate drives
-// several states of one lesson in one launch. So the kept places are dropped before the row is tapped. {keep:true} leaves them, for a gate that is about
+// several states of one lesson in one launch. So the kept places are emptied before the row is tapped (emptied, not removed: with no value the app counts a lesson with progress as visited). {keep:true} leaves them, for a gate that is about
 // coming back to a lesson (gate 11 TC-LS-053); gate 479 reads the app's own behaviour, by its own taps.
 async function openRow(b,which,o){
-  if(!(o&&o.keep))await b.page.evaluate(()=>{try{localStorage.removeItem('ct_lessonplace');}catch(e){}});
+  if(!(o&&o.keep))await b.page.evaluate(()=>{try{localStorage.setItem('ct_lessonplace','{}');}catch(e){}});
   const h=await b.page.evaluateHandle((src)=>{const bs=[...document.querySelectorAll('button')].filter(x=>/[♔♚]/.test((x.innerText||'').slice(0,3))&&x.getBoundingClientRect().width>200);let el=null;if(typeof src==='number')el=bs[src];else{const re=new RegExp(src[0],src[1]);el=bs.find(x=>re.test(((x.querySelector('span[style*="block"]')||x).innerText||'').split('\n')[0].trim()));}if(el)el.scrollIntoView({block:'center'});return el||null;},which instanceof RegExp?[which.source,which.flags]:which);
   const el=h.asElement();if(!el)throw new Error('openRow: no lesson row '+which);
   await b.page.waitForTimeout(150);const box=await el.boundingBox();await b.page.mouse.click(box.x+box.width/2,box.y+box.height/2);
