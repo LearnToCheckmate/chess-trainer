@@ -225,6 +225,8 @@ const pawnRuns=(p,s)=>{const [r,c]=rc(s);if(r===0)return !legal(p).some(m=>m.tr=
   const m=legal(p).find(x=>x.fr===r&&x.fc===c&&x.tc===c&&x.tr===r-1&&(!x.promo||x.promo==='q'));if(!m)return false;const p2=mk(p,m.promo?m:{...m,promo:r-1===0?'q':undefined});
   const ns=sqn(r-1,c);if(r-1===0)return !legal(p2).some(x=>x.tr===0&&x.tc===c);
   return legal(p2).every(x=>!(x.tr===r-1&&x.tc===c)&&pawnRuns(mk(p2,x),ns));};
+/* batch 18 TS9 (jobs/a-strategy-lesson-opens-whole-in-the-white-bubble-2026-12-23): two lessons lost a line of words and two eyes lines a few, so each fits its room on a phone. The three claims whose
+   sentences changed ('so d6 wins', 'With the king on g8, ... bring yours up first', 'The d5 and e6 pawns bury Black's bishop') follow the words; what the board must show for each is as it was. */
 const SCL={
  'Control the center':[['text',/White has built a broad pawn center on d4 and e4/,p=>isP(p.board,'d4','w')&&isP(p.board,'e4','w')],['look',/Big pawn center on d4 and e4/,p=>isP(p.board,'d4','w')&&isP(p.board,'e4','w')]],
  'Develop and castle early':[['text',/White is developed and castled; Black still has work to do/,p=>sqn(...find(p.board,'k','w')[0])==='g1'&&at(p.board,'f1')&&at(p.board,'f1').t==='r'&&!p.castling.wK&&!p.castling.wQ&&sqn(...find(p.board,'k','b')[0])==='e8'&&(p.castling.bK||p.castling.bQ)],
@@ -242,8 +244,8 @@ const SCL={
      const hit=find(p.board,'p','b').filter(([R,C])=>attackers(p.board,R,C,'w').some(a=>a.t==='r'&&a.r===1));return hit.length>=1&&hit.every(([R,C])=>{const d=attackers(p.board,R,C,'b');return d.length===1&&d[0].t==='k';});}],
    ['look',/White rook on a7, attacking f7, which only the king defends/,p=>{const q=at(p.board,'a7');const d=attackers(p.board,1,5,'b');return !!q&&q.t==='r'&&q.c==='w'&&isP(p.board,'f7','b')&&attackers(p.board,1,5,'w').some(a=>sqn(a.r,a.c)==='a7')&&d.length===1&&d[0].t==='k';}]],
  'Passed pawns must be pushed':[['text',/A passed pawn has no enemy pawn in front of it or on the files beside it/,p=>isP(p.board,'d5','w')&&passed(p.board,'d5','w')],
-   ['text',/here the h8 king is too far away to catch it, so d6 wins outright/,p=>sqn(...find(p.board,'k','b')[0])==='h8'&&p.turn==='w'&&pawnRuns(p,'d5')],
-   ['text',/Were the king on g8, inside the square, you would bring your own king up first/,p=>{const bd=p.board.map(r=>r.slice());bd[0][6]=bd[0][7];bd[0][7]=null;return !pawnRuns({...p,board:bd},'d5');}],
+   ['text',/here the h8 king is too far away, so d6 wins\./,p=>sqn(...find(p.board,'k','b')[0])==='h8'&&p.turn==='w'&&pawnRuns(p,'d5')],
+   ['text',/With the king on g8, inside the square, bring yours up first/,p=>{const bd=p.board.map(r=>r.slice());bd[0][6]=bd[0][7];bd[0][7]=null;return !pawnRuns({...p,board:bd},'d5');}],
    ['look',/The d5 pawn has a clear run: the h8 king is outside its square/,p=>pawnRuns(p,'d5')]],
  'Trade pieces when you are ahead':[['look',/White is well ahead, so simplify toward the win/,p=>material(p.board,'w')-material(p.board,'b')>=5&&legal(p).some(m=>target(p,m)&&target(p,m).t===mover(p,m).t&&mover(p,m).t!=='p')]],
  'Keep your queen home early':[['text',/Bringing the queen out in the first few moves/,p=>/ [12] *$/.test(p._fen)&&at(p.board,'h5')&&at(p.board,'h5').t==='q'&&at(p.board,'h5').c==='w'&&at(p.board,'d8')&&at(p.board,'d8').t==='q'],
@@ -254,7 +256,7 @@ const SCL={
    ['look',/The a3 knight is stuck on the edge/,p=>at(p.board,'a3')&&at(p.board,'a3').t==='n']],
  'Rooks belong behind passed pawns':[['look',/White's rook backs its a-pawn; Black's rook sits passively in front/,p=>{const pw=find(p.board,'p','w').filter(([,c])=>c===0);const rw=find(p.board,'r','w'),rb=find(p.board,'r','b');
      return pw.length===1&&passed(p.board,sqn(...pw[0]),'w')&&rw.length===1&&rw[0][1]===0&&rw[0][0]>pw[0][0]&&rb.length===1&&rb[0][1]===0&&rb[0][0]<pw[0][0];}]],
- 'Good bishop, bad bishop':[['look',/Black's bishop is buried behind its own d5 and e6 pawns; White's rakes the long diagonal/,p=>{const bb=sqn(...find(p.board,'b','b')[0]),wb=sqn(...find(p.board,'b','w')[0]);
+ 'Good bishop, bad bishop':[['look',/The d5 and e6 pawns bury Black's bishop; White's rakes the long diagonal/,p=>{const bb=sqn(...find(p.board,'b','b')[0]),wb=sqn(...find(p.board,'b','w')[0]);
      return isP(p.board,'d5','b')&&isP(p.board,'e6','b')&&light('d5')===light(bb)&&light('e6')===light(bb)&&pawns(p.board,'w').every(s=>light(s)!==light(wb))&&(()=>{const [r,c]=rc(wb);return r===c;})()&&bishopReach(p.board,bb)<bishopReach(p.board,wb);}],
    ['text',/A bishop hemmed in by its own pawns sitting on its own color is a bad bishop/,p=>{const bb=sqn(...find(p.board,'b','b')[0]);return pawns(p.board,'b').filter(s=>light(s)===light(bb)).length>=2;}]],
  'Space gives your pieces room':[['look',/White's pawns on the fourth rank grant a clear space edge/,p=>find(p.board,'p','w').filter(([r])=>r===4).length>=3&&find(p.board,'p','b').every(([r])=>r<=2)]],

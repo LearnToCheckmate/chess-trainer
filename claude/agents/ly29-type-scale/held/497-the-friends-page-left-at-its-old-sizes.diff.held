@@ -1,0 +1,72 @@
+diff --git a/chess.jsx b/chess.jsx
+index 486e239..561fd1f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17007,7 +17007,7 @@ function AppMain(){
+            says so, at the height it will have); neither - the cloud refused the usernames, and the account ID box shows as it did before. */
+         const hOn=handleSt==='ok'&&!!myHandle,hWait=!hOn&&(handleSt==='busy'||handleSt==='idle');
+         const hSug=(hOn&&handleEdit!=null)?handleSources().filter(x=>x.h!==myHandle&&x.h!==handleNorm(handleEdit)):[];   /* the names he may want instead: the same as on chess.com, on Lichess, or his first name */
+-        const hLbl={fontSize:12.5,color:'var(--ac2)',fontWeight:800,letterSpacing:.5,textTransform:'uppercase',marginBottom:6};
++        const hLbl={fontSize:'clamp(13px,2.2vw,13px)',color:'var(--ac2)',fontWeight:800,letterSpacing:.5,textTransform:'uppercase',marginBottom:6};
+         const hBtn={flexShrink:0,padding:'9px 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'};
+         const hBtn2={flexShrink:0,padding:'9px 12px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.22)',color:'rgba(255,255,255,.88)',fontWeight:700,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'};
+         const hCopy=(txt,ok,bad)=>{try{const p=navigator.clipboard.writeText(txt);setFriendMsg(ok);if(p&&p.catch)p.catch(()=>setFriendMsg(bad));}catch(e){setFriendMsg(bad);}};
+@@ -17038,17 +17038,17 @@ function AppMain(){
+                   <span style={{minWidth:0,overflowWrap:'anywhere'}}>{handleErr.msg}</span>
+                   {handleErr.offer&&<button disabled={handleBusy} onClick={()=>{setHandleEdit(handleErr.offer);handleSave(handleErr.offer);}} style={{...hBtn2,maxWidth:'100%',overflowWrap:'anywhere',textAlign:'left'}}>Use @{handleErr.offer}</button>}
+                 </div>)}
+-                {hSug.length>0&&(<div style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:8,fontSize:12.5,color:'rgba(255,255,255,.62)',lineHeight:1.4}}>
++                {hSug.length>0&&(<div style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:8,fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',lineHeight:1.4}}>
+                   <span>Suggested:</span>
+                   {hSug.map(x=>(<button key={x.src} disabled={handleBusy} onClick={()=>{setHandleErr(null);setHandleEdit(x.h);}} style={{...hBtn2,padding:'7px 10px',maxWidth:'100%',overflowWrap:'anywhere',textAlign:'left',fontWeight:600}}>@{x.h}<span style={{color:'rgba(255,255,255,.62)',fontWeight:400}}>{x.src==='cc'?' · your chess.com name':x.src==='li'?' · your Lichess name':' · your first name'}</span></button>))}
+                 </div>)}
+-                <div style={{fontSize:14,color:'rgba(255,255,255,.62)',lineHeight:1.4}}>3 to 20 letters, digits or _ (underscore). Capital and small letters count as the same. Changing it frees your old username for someone else.</div>
++                <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',lineHeight:1.4}}>3 to 20 letters, digits or _ (underscore). Capital and small letters count as the same. Changing it frees your old username for someone else.</div>
+               </div>)}
+-              <div style={{fontSize:14,color:'rgba(255,255,255,.62)',marginTop:6,lineHeight:1.4}}>Friends add you by this name.</div>
++              <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',marginTop:6,lineHeight:1.4}}>Friends add you by this name.</div>
+             </div>):hWait?(<div style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'12px 13px'}}>
+               <div style={hLbl}>Your username</div>
+               <div style={{fontSize:'clamp(18px,5vw,21px)',fontWeight:800,color:'rgba(255,255,255,.72)',lineHeight:1.25,minHeight:36,display:'flex',alignItems:'center'}}>Getting your username…</div>{/* .72: at .5 it read 4.14 to 1 on a 320-wide phone, where 18px bold is not large text (gate 428, the waiting sheet) */}
+-              <div style={{fontSize:14,color:'rgba(255,255,255,.62)',marginTop:6,lineHeight:1.4}}>Friends add you by this name.</div>
++              <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',marginTop:6,lineHeight:1.4}}>Friends add you by this name.</div>
+             </div>):(<div style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'12px 13px'}}>
+               {/* the cloud refused the usernames (or cannot be reached): the account ID box, as before ON4, and one plain line saying so */}
+               <div style={hLbl}>Your ID</div>
+@@ -17056,21 +17056,21 @@ function AppMain(){
+                 <div style={{flex:1,minWidth:0,fontFamily:'ui-monospace,Menlo,Consolas,monospace',fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.85)',wordBreak:'break-all',background:'rgba(0,0,0,.25)',borderRadius:8,padding:'8px 10px'}}>{myId}</div>
+                 <button onClick={()=>hCopy(myId,"Your ID is copied. Send it to a friend so they can add you.","Select and copy your ID above.")} style={hBtn}>Copy</button>
+               </div>
+-              <div style={{fontSize:14,color:'rgba(255,255,255,.62)',marginTop:6,lineHeight:1.4}}>Usernames are not available right now, so share this ID instead: a friend pastes it to add you. You both have to accept.</div>
++              <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',marginTop:6,lineHeight:1.4}}>Usernames are not available right now, so share this ID instead: a friend pastes it to add you. You both have to accept.</div>
+             </div>)}
+             <div style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'12px 13px'}}>
+-              <div style={{fontSize:12.5,color:'rgba(255,255,255,.6)',fontWeight:700,letterSpacing:.5,textTransform:'uppercase',marginBottom:7}}>{(hOn||hWait)?'Add a friend':'Add a friend by ID'}</div>
++              <div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.6)',fontWeight:700,letterSpacing:.5,textTransform:'uppercase',marginBottom:7}}>{(hOn||hWait)?'Add a friend':'Add a friend by ID'}</div>
+               <div style={{display:'flex',gap:8}}>
+                 <input value={friendIdInput} onChange={e=>setFriendIdInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')friendAdd();}} aria-label={(hOn||hWait)?"A friend's username":"A friend's ID"} placeholder={(hOn||hWait)?"@username":"Paste their ID"} autoCapitalize="none" autoCorrect="off" spellCheck={false} style={{flex:1,minWidth:0,padding:'10px 11px',borderRadius:12,background:'rgba(0,0,0,.25)',border:'1px solid rgba(255,255,255,.16)',color:'#fff',fontSize:'clamp(14px,2.6vw,14px)',fontFamily:(hOn||hWait)?'inherit':'ui-monospace,Menlo,Consolas,monospace'}}/>
+                 <button onClick={friendAdd} style={{flexShrink:0,padding:'10px 14px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.7vw,14px)',cursor:'pointer'}}>Add</button>
+               </div>
+-              {(hOn||hWait)&&<div style={{fontSize:14,color:'rgba(255,255,255,.62)',marginTop:6,lineHeight:1.4}}>Type their username, with or without the @. They get a request to accept.</div>}
++              {(hOn||hWait)&&<div style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',marginTop:6,lineHeight:1.4}}>Type their username, with or without the @. They get a request to accept.</div>}
+             </div>
+             {friendsData.incoming&&friendsData.incoming.length>0&&(<div>
+               <div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.62)',fontWeight:700,letterSpacing:.6,textTransform:'uppercase',marginBottom:8}}>Requests</div>
+               <div style={{display:'flex',flexDirection:'column',gap:9}}>
+                 {friendsData.incoming.map(r=>(<div key={r.id} style={{display:'flex',alignItems:'center',gap:10,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'10px 12px'}}>
+-                  <span style={{flex:1,minWidth:0,fontSize:15,fontWeight:700,color:'#fff',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{r.fromName}</span>
++                  <span style={{flex:1,minWidth:0,fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700,color:'#fff',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{r.fromName}</span>
+                   <button onClick={async()=>{setFriendMsg('');try{await window.CTCloud.friendAccept(r);setFriendMsg(r.fromName+" is now your friend.");}catch(e){setFriendMsg("Could not accept right now.");}}} style={{flexShrink:0,padding:'7px 13px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Accept</button>
+                   <button onClick={async()=>{try{await window.CTCloud.friendDecline(r.id);}catch(e){}}} style={{flexShrink:0,padding:'7px 11px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.7)',fontWeight:700,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Decline</button>
+                 </div>))}
+@@ -17084,8 +17084,8 @@ function AppMain(){
+                     <span style={{flexShrink:0,width:34,height:34,borderRadius:'50%',background:'linear-gradient(150deg,#0369a1,#075985)',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:800,color:'#fff',fontSize:15}}>{(f.name||'?').slice(0,1).toUpperCase()}</span>{/* batch 18 ON4: the initial is a letter, and on the lighter blue it read 2.77 to 1 (measured by gate 428 with gate 144's compositor - no gate had opened this sheet with a friend on it); on this blue it reads 5.9 */}
+                     {/* batch 18 ON4: the name and the username take at least 120 of the row; on a phone too narrow for that beside the two buttons (320 wide) the buttons go under them, at the right, so the name is not cut to a few letters and the username is not broken over three lines */}
+                     <span style={{flex:'1 1 120px',minWidth:0,display:'flex',flexDirection:'column',gap:1}}>
+-                      <span style={{fontSize:15,fontWeight:700,color:'#fff',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{f.name}</span>
+-                      {friendHandles[f.uid]&&<span style={{fontSize:12.5,color:'rgba(255,255,255,.62)',lineHeight:1.25,overflowWrap:'anywhere'}}>@{friendHandles[f.uid]}</span>}{/* batch 18 ON4: the friend's username under the name, whole (a long one wraps) */}
++                      <span style={{fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700,color:'#fff',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{f.name}</span>
++                      {friendHandles[f.uid]&&<span style={{fontSize:'clamp(13px,2.2vw,13px)',color:'rgba(255,255,255,.62)',lineHeight:1.25,overflowWrap:'anywhere'}}>@{friendHandles[f.uid]}</span>}{/* batch 18 ON4: the friend's username under the name, whole (a long one wraps) */}
+                     </span>
+                     <span style={{display:'flex',alignItems:'center',gap:10,flexShrink:0,marginLeft:'auto'}}>
+                     <button onClick={()=>{setFriendsOpen(false);setHomeScreen(false);setMode('play');setOpponent('online');setOnlineGame(null);setMyColor(null);setOnlineErr('');setPlaySetup(false);setOnlineInfo("Game created. Send "+f.name+" your invite code to start.");setTimeout(function(){try{onlineCreate('w');}catch(e){}},0);}} style={{flexShrink:0,padding:'7px 13px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Challenge</button>

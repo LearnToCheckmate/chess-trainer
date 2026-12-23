@@ -1751,6 +1751,7 @@ shrink before dropping words (questions/R2-NARROW-LEVERS, icon-font-ls).
   one-directional assertion, kept)
 - The lesson lightbulb starts off, and before the first move one line says that using it means the run won't bank a
   day; a clean first run banks one. (TC-LS-037; #547 item (90), Kunal's 'warn-first' on lesson-hint-what-it-should-do)
+- That line is there in the lessons that go in stages too, under the first stage's words (batch 18, #557). (TC-LS15l)
 - When the practice line is complete the same slot offers the NEXT lesson of the group instead of Try again, named in
   full only where the slot is wide enough, and never cut; with no next lesson it stays Try again. (TC-LS-036; #547 item
   (82), jobs/build-lesson-next-button)
@@ -1808,24 +1809,36 @@ As a player learning a basic mate, I start where the method is still to be used,
 ### US-R107 In the Two Bishops Mate trial, the defending king chooses its own moves
 *Added #549, from jobs/bench-lesson-one-format-two-content-types-2026-09-28 and Kunal's 'one-first' answer on questions/endgame-lessons-should-the-defender-choose-2026-10-10 (11 Oct 2026). One lesson only, for him to judge before anything spreads; the calls his answer did not settle are flags/amber-549-two-bishops-free-defender.*
 As a player practising the two-bishops mate, I play the method against a king that tries to escape, not a script, so any move that keeps the net counts and the king can run the other way.
-- The demo still plays the book line with its notes. In practice the defender's reply comes from the engine, not the script, and a first move off the book line is accepted. (TC-LS-055)
-- A move that keeps the mating net is accepted. A stalemate, a bishop left where the king can take it, or a move that lets the king out of the net is refused with the reason, and the board does not move. (TC-LS-054, TC-LS-056)
-- The run ends at checkmate, however many moves it took. A clean run banks a day as before; a run with a hint or a refused move does not. After 50 of my moves without mate it is a draw (the 50-move rule). (TC-LS-055, TC-LS-056)
-- The progress text counts my moves ("move 5") rather than out of a fixed total, and the line-length strip is not drawn. The lesson screen's sizes hold at 375x761, 320x568 and 390x844: board top 92, note box 75, footer 61, practice buttons 44, no page scroll. (TC-LS-055)
-- The other mate lessons with such a king are US-R278's; every other lesson plays its line as before. (TC-LS-054)
+- The demo still plays its line with its notes. In practice the king picks its own replies, and a first move off the line is accepted. (TC-LS-055)
+- [RE-KEYED batch 18 LS24] What the king answers, which moves are refused and what the hints show is US-R313's now: the trial asked the engine, and a move that made the mate three moves longer was refused although it still won. (TC-LS-503f, TC-LS-503h)
+- The run ends at checkmate, however many moves it took. A clean run banks a day as before; a run with a hint or a refused move does not. After 50 of my moves without mate it is a draw (the 50-move rule). (TC-LS-055, TC-LS-503h, TC-LS-503i, TC-LS-461j)
+- The progress text counts my moves ("move 5") rather than out of a fixed total, and the line-length strip is not drawn. The lesson screen's sizes hold at 375x761, 320x568 and 390x844 from the first move to the mate: board, note box, footer, practice buttons 44, no page scroll. (TC-LS-055)
+- The mate lessons with such a king are this one, King & Queen, Two-Rook, Rook & Knight and Bishop & Knight Mate (US-R278); every other lesson plays its line as before. (TC-LS-054)
 
-### US-R278 In the four other mate lessons the king picks its own replies too, and any move that keeps the win counts
-*Added in batch 18 (#557, builder seat B9), jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23 (LS17): Kunal's pick A on question 264, 23 Dec 2026 - "The king picks its own replies and any move that keeps the win is accepted, as in Two Bishops Mate." Until then King & Queen Mate, Two-Rook Checkmate, Rook & Knight Mate and Bishop & Knight Mate each played one fixed line and refused every other move as "not the line", moves that mate just as fast included. It extends US-R107; each lesson has its own test. Two Bishops Mate asks the engine; these four answer from an exact table of the ending, which the app works out when practice opens, because the engine could not see the mate with bishop and knight, kept moves that lose a piece with rook and knight, and lit hints the lesson then refused.*
+### US-R278 In the four other mate lessons the king picks its own replies too, and any move that keeps the mate counts
+*Added in batch 18 (#557, builder seat B9), jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23 (LS17): Kunal's pick A on question 264, 23 Dec 2026 - "The king picks its own replies and any move that keeps the win is accepted, as in Two Bishops Mate." Until then King & Queen Mate, Two-Rook Checkmate, Rook & Knight Mate and Bishop & Knight Mate each played one fixed line and refused every other move as "not the line", moves that mate just as fast included. It extends US-R107; each lesson has its own test. Two Bishops Mate asked the engine until LS24 (US-R313); these four answer from an exact table of the ending, which the app works out when practice opens, because the engine could not see the mate with bishop and knight, kept moves that lose a piece with rook and knight, and lit hints the lesson then refused.*
 As a player practising a mate, I win it my own way against a king that defends as well as it can, and I am stopped only when a move gives the mate away.
-- Any move that keeps the mate is accepted, however slow: 1.Ra5+ with two rooks, 1.Qd5+ with the queen, 1.Rh6+ with rook and knight, 1.Kd4 with bishop and knight. The run ends in checkmate and counts as flawless. (TC-LS-458f, TC-LS-459f, TC-LS-460f, TC-LS-461f)
-- After every move the note names the king's answer and says how far the mate is, "Mate in 4 now", and what it was when the move brought it no nearer, "Mate in 5 now, it was 4". The demo's own notes show as long as I play the demo's moves; the king then gives the demo's answers. (TC-LS-458g, TC-LS-459g, TC-LS-460g, TC-LS-461g)
+- Any move that keeps the mate is accepted, however slow. With two rooks, and with rook and knight, a move that loses one piece can still win the game with the other, and it is refused: this mate needs both, and the lesson's plan says so. Kept are, for example, 1.Ra5+ with two rooks, 1.Qd5+ with the queen, 1.Rh6+ with rook and knight, 1.Kd4 with bishop and knight. The run ends in checkmate and counts as flawless. (TC-LS-458f, TC-LS-459f, TC-LS-460f, TC-LS-461f)
+- After every move the note names the king's answer and says how far the mate is: "Mate in 4 now", "Still mate in 4" when it is as far away as it was, and "Mate in 6 now, it was 4" when it is further away. The demo's own notes show as long as I play the demo's moves; the king then gives the demo's answers. (TC-LS-458g, TC-LS-459g, TC-LS-460g, TC-LS-461g)
 - A move is refused only when it gives the mate away, and the reason is true: a piece left to the king, with what the mate needs ("this mate needs both rooks", because one rook would still win); stalemate; a move after which the king attacks two pieces and one is lost; and a move after which the mate can no longer come within 50 moves. The board does not move. (TC-LS-458h, TC-LS-458j, TC-LS-459h, TC-LS-460h, TC-LS-461h, TC-LS-461j)
 - A hint is always a quickest move and never one the lesson refuses; following the hints alone mates, from the first move and after leaving the book. (TC-LS-458d, TC-LS-458i, TC-LS-459d, TC-LS-459i, TC-LS-460d, TC-LS-460i, TC-LS-461d, TC-LS-461i)
 - What the lesson knows is right in every position of the four endings. (TC-LS-458c, TC-LS-459c, TC-LS-460c, TC-LS-461c)
 - With two pieces the table takes a second or so the first time practice opens; the note says "The king is getting ready" and the screen is never held. If it cannot be made, the lesson plays its one fixed line as before. A run I close and open again goes on where it was. (TC-LS-458e, TC-LS-459e, TC-LS-460e, TC-LS-461e, TC-LS-460j, TC-LS-461k, TC-LS-461l)
+- A run that goes round in circles is called out: the second time a position comes up the note says so, and the third time it is a draw by repetition and the run ends, in the words of the lessons in stages. It holds for Two Bishops Mate too. (TC-LS-459k)
 - Each lesson says and shows what goes wrong in the More sheet: the king takes a rook, stalemate in the corner, the rook left hanging, the knight left hanging. (TC-LS-458b, TC-LS-459b, TC-LS-460b, TC-LS-461b)
 - Three demos changed. With two rooks the king walks up to them, and the demo shows what to do then: slide that rook to the far side of the same line. With rook and knight the demo is one move shorter. With bishop and knight the king defends as well as it can and runs for the wrong corner, and the demo drives it across, 22 moves. (TC-LS-458a, TC-LS-460a, TC-LS-461a)
 - King & Queen Mate's demo is unchanged; its plan says what the old one got wrong: a queen a knight's move from the corner is stalemate. (TC-LS-459a, TC-LS-459j)
+
+### US-R313 Two Bishops Mate accepts every move that still wins, and its first note is true
+*Added in batch 18 (#557, builder seat B9), jobs/two-bishops-mate-plays-from-the-exact-table-and-its-first-note-is-true-2026-12-23 (LS24). The trial lesson of US-R107 was the last one on the engine: it refused every move that made the mate three moves longer than it was, which over positions taken at random about 18 of every 100 winning moves do, and its first note said that 1.Bc4+ mates faster than the demo's 1.Be5. It answers from the exact table of the ending now, as the four mates of US-R278 do, and by that table 1.Be5 is a quickest first move and 1.Bc4+ takes one move more. The two stages (Desk 194 B) and the demo's moves are as they were.*
+As a player practising the two-bishops mate, I win it my own way against a king that defends as well as it can, and what the lesson tells me about it is true.
+- Any move that keeps the win is accepted, however slow; the run ends in checkmate and counts as flawless. (TC-LS-503f)
+- A move is refused only when it gives the win away, with a true reason, and the board does not move: a bishop left to the king ("the mate needs it"), stalemate, and the rare move after which a bishop shut in a corner by my own king is lost. (TC-LS-503d, TC-LS-503h, TC-LS-503j)
+- After every move the note names the king's answer and says how far the mate is, as in US-R278. The first stage closes when the king is shut in a corner, the second at the mate. (TC-LS-503a, TC-LS-503g)
+- A hint is always a quickest move and never one the lesson refuses; following the hints alone mates in 12 moves, the fewest there are. (TC-LS-503d, TC-LS-503i)
+- What the lesson knows is right in every position of the ending. The table takes a second or so the first time practice opens, and the note says "The king is getting ready". (TC-LS-503c, TC-LS-503e)
+- The first note, in the demo and in the line that shows what goes wrong, says what 1.Be5 does and nothing false: the bishop takes d6 and f6, my king holds d5, e5 and f5, and the king can only step back. No note says that another move mates faster when it does not. (TC-LS-503j, TC-R212o)
+- The demo's king gives one weak answer, 2...Kc8; in practice the king plays 2...Kd8 there, two moves longer, and the run goes its own way with hints from the table. (TC-LS-503a, TC-LS-503i)
 
 ### US-R80 Stepping back from a tier's first puzzle keeps me in my tier
 *Added #547, from jobs/puzzles-previous-from-the-first-puzzle-wraps-to-the-hardest-2026-09-28.*
@@ -2470,9 +2483,17 @@ As a player asking the computer for help, the hint points at the best move - nev
 ### US-R139 The game accuracy reads near chess.com's
 *Added #550 item (44), run-answers build__1794388896663-a39; Kunal, 12 Nov: "Change the formula".*
 As a player comparing my review with chess.com's, one blunder does not drag a good game's accuracy far under theirs.
-- Over the 196 reviewed games of his account, the mean distance from chess.com's number is at most 5.5 points. (TC-R207a)
-- At least 330 of the 388 player-games are within 10 points. (TC-R207b)
-- No game is more than 25 points away. (TC-R207c)
+- Over the 388 sides of his reviewed games, our number is at most 3.3 points from chess.com's on average (5.5 until RV66, #557). (TC-R207a)
+- At least 310 of the 388 are within 5 points. (TC-R207b)
+- No side is more than 19 points away. (TC-R207c)
+
+### US-R323 The accuracy says how well I played, in one rule I can be told
+*Added in batch 18 (#557, builder seat B6), jobs/game-accuracy-reads-closer-to-chesscoms-2026-12-23 (RV66).*
+As a player reading my summary, the accuracy is close to the one chess.com gives me, and it moves the way I expect.
+- It is 100, less nine times what my moves cost on average. A move costs the winning chances it lost, 18 at most, and half a point more; a move that lost nothing costs nothing. A book move cost nothing, a forced move is not counted. (TC-RV66d)
+- A game in which my moves lost nothing reads 99.5, and one where each lost next to nothing still 95 or more. (TC-RV66e)
+- A move that loses more never raises the number, wherever in the game it is, in the opening too. (TC-RV66f)
+- The summary shows the same number upright and sideways, for a review made now, one stored before (nothing is searched again) and one made on the server. (TC-RV66g, TC-RV66h)
 
 ### US-R140 The mistakes drill's hint and verdict say what is in the position, and a solved card keeps Reset
 *Added #550, run-answers build__1794388896663-a37; docs/hint-audit-2026-11-12 HEX-T-01 and HEX-T-02; Kunal, 12 Nov: "they left the queen hanging take it with the bishop"; "give me the option to reset the board even after I get the answer right".*
@@ -2676,7 +2697,7 @@ As the orchestrator checking a job, I can run one command that tries the job's g
 
 *Additions at #551 to earlier stories (their sections above are not reworded):*
 - US-R134, jobs/the-board-scan-asks-for-gemini-3-8-flash-2026-11-17: the scan asks Google for gemini-3.8-flash with no sampling setting and a 50 second budget, and reads the reply from every answer part, skipping thought parts. (TC-R202f, TC-R202g)
-- US-R107, jobs/gate-84-holds-on-a-busy-machine-2026-11-15: gate 84 drives the free defender game with the app's own search under test and plays only moves the app will keep, so every king reply is the one it foresaw and the run is the same on every machine. (TC-LS-077)
+- US-R107, jobs/gate-84-holds-on-a-busy-machine-2026-11-15: gate 84's run in the lesson where the king picks its own replies is the same on every machine. Until batch 18 (LS24) the gate foresaw the app's engine to get there; the king answers from the exact table now. (TC-LS-055)
 
 ### US-R162 I see the kinds of Brilliant I have never played, and practise them from famous games
 *Added in batch 13, jobs/brilliancy-library-and-motif-coverage-2026-09-23 (the remainder: seeding source 3 and the kinds that read the line). Kunal, 23 Sep 2026: "we might also want to give a whole set of brilliant moves that people might be able to learn from. Because I think I learned one brilliant move and I keep playing that again and again"; 30 Sep: "if somebody wants to see like two or three different kinds of brilliance then they can like click on those"; 10 Nov, on the library: "now". It extends US-R129, whose section above is not reworded except as its own note says.*
@@ -2726,6 +2747,19 @@ As a player reading why a move got its grade, I see the whole board while I read
 - The play-out sentence wraps; only the engine's moves run on one line that scrolls sideways, and its right edge fades while there is more that way. (TC-RV61f, TC-RV61g)
 - At the start First and Previous are switched off, at the last move Next and Last are, and in a game with no key moment the star is; a screen reader is told so too. (TC-RV61h, TC-RV61i, TC-RV61j)
 - On my phone held sideways the move's sentence stands whole in its bubble, and the same buttons are switched off at the two ends. (TC-RV61l, TC-RV61h, TC-RV61i)
+- Since RV64 (US-R311) the sheet is a white bubble under the board; everything above holds of the bubble. (TC-RV61a to TC-RV61g, TC-RV61k)
+
+### US-R311 Upright, why opens in a white bubble that points at the move
+*Added in batch 18 (#557, builder seat B4), jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23 (RV64): Kunal's answer A, "white bubble", to question 274, Wed 23 Dec 2026, from the app audit's finding A3-12. Until then Review spoke in two boxes: the best moves' lines and sideways Review in a white bubble with a tail at the move, and upright "why" in a dark sheet with no tail, its two small pills in the first line and a second dark sheet for the rest of the text.*
+As a player reading why a move got its grade on my upright phone, I see one bubble under the board that points at the move, with the words, Play it out and Ask why in it.
+- The bubble is white, its tail is under the board in the file of the move I am on, and it never covers the board, whatever it holds; the board does not move. (TC-RV64a, TC-RV64b)
+- It holds the move, its grade in words, how far in the game I am and the sentence, all easy to read. (TC-RV64c)
+- Play it out (at a slip the best move) and Ask why are full-size buttons in it: the first plays the line on the board and says what it does, the second opens the question box. (TC-RV64d)
+- The rest of a long explanation, and what the engine's line means, open inside the bubble; no dark sheet comes up. (TC-RV64e)
+- It stays up while I step through the game, its tail goes to each move, also with the board turned; the cross closes it and "why" opens it. (TC-RV64f)
+- Only one white bubble is on the screen: with a best move's line open, "why" closes that line. (TC-RV64g)
+- Where the phone has the room I see the sentence and both buttons at once; on a shorter one the text scrolls inside, with a fade while there is more. (TC-RV64h, TC-RV61c, TC-RV61d, TC-RV61e)
+- Held sideways nothing changes: the sentence is in the bubble beside the board. (TC-RV64i)
 
 ### US-R164 Coach mode: a game against the app with a teacher's notes, hints, takebacks and the engine's view when I ask
 *Added in batch 13, jobs/coach-mode-a-game-against-the-app-with-a-teachers-notes-hints-takebacks-and-the-engine-on-request-2026-11-03. Kunal, 31 Oct 2026: coaching inside a live game, "as a training exercise with a teacher"; his answer to questions/CHESSCOM-GAMES, 3 Nov 2026: "Both" (coach mode on the app's own games, and finished games in Review). Coach mode is for the app's own games against its own computer and nothing else: no game in progress on Chess.com or any other site is brought into the app, followed or analysed (Chess.com's fair play rules count outside help in a live game as a breach whatever the reason; commitments open[109]).*
@@ -3149,6 +3183,13 @@ As a player who has found the right first move, I see Black's reply on the board
 - Show answer shows the move I am on: the first, or the follow-up. (TC-TS6k)
 - Each reply is the best Black has and each follow-up the best White has, by the engine. (TC-TS6n, TC-TS6o)
 
+### US-R321 The Fork and Pawn fork examples end in a win
+*Added in batch 18 (#557, builder seat B9), jobs/the-fork-and-pawn-fork-examples-end-in-a-win-2026-12-23 (TS10), from the app audit of 22 Dec 2026 (A6-15). After the fork the engine called both positions level: a lone knight against two pawns, and two pawns against a knight. White has a rook more on both cards now, and the Pawn fork card a few pawns on each side; the move to find, Black's reply, the follow-up and every word are as they were.*
+As a player learning the fork, I win a piece and the game with it.
+- After the line the card plays out, White is at least four pawns ahead on both cards, by the engine. (TC-TS10b)
+- The fork is still the only good move: the next best is at least two pawns behind it. (TC-TS10a)
+- What the two cards say is still true of the board. (TC-R246, TC-R205a, TC-TS6l)
+
 ### US-R306 A puzzle's hint is about the move I have to find now
 *Added in batch 18 (#557, builder seat B14), jobs/a-puzzle-hint-is-about-the-move-now-needed-2026-12-23 (PZ15), one of the audit's 47 other fixes Kunal picked on Wed 23 Dec 2026 (question 267, his B; the app audit's A4-02): "The hint clears when its move has been played. On a later move, Hint writes a new one from the position on the board, by the same reading the app makes for the first move. If none can be written it says 'Good. Now finish it: look for the next forcing move.'" Until then each puzzle had one hint, for its first move: on the second it still said "mate in two" with mate in one left, or named a piece already taken. 799 of the 890 puzzles have two or more moves to find.*
 As a player who has found the first move of a puzzle, I tap Hint and it helps me with the second.
@@ -3166,6 +3207,14 @@ As a player on the Tactics page, I am always asked for a move, and each card sho
 - On the Deflection card one black piece stops the mate; my rook drags it to another square, and the mate it stopped is there. (TC-TS8d, TC-TS8h, TC-TS8j)
 - Whatever Black answers is mate at once, and no other first move wins. (TC-TS8e, TC-TS8f)
 - A rook move on the Pin card that keeps the pin is told why it is not the one. (TC-TS8i)
+### US-R314 A Strategy lesson opens whole on each idea
+*Added in batch 18 (#557, builder seat B14), jobs/a-strategy-lesson-opens-whole-in-the-white-bubble-2026-12-23 (TS9), the app audit's A6-02; his pick A on question 273, Wed 23 Dec 2026: "It opens by itself on each idea, and the x folds it to one line". Until then all 18 lessons sat in the small card over the board: about one line showed and the rest was a scroll inside it.*
+As a player reading a Strategy idea on my phone, I see the whole lesson beside its board without a scroll, and I can put it away.
+- On each of the 18 ideas the whole lesson is open in the white bubble over its card: nothing scrolls on his phone, upright or sideways, and on a shorter phone it scrolls inside the bubble. (TC-TS9b)
+- The bubble is never over the top row, the board, the buttons or the count row, and none of them moves when it opens or closes. (TC-TS9c, TC-TS9d)
+- Its x folds it: the card shows the blue eyes line whole and one line of the lesson that ends in more, and more opens it again. (TC-TS9f, TC-TS9g)
+- The next idea opens by itself, and the folded one opens again when I come back to it. (TC-TS9h)
+- On an iPad and a computer the card holds the whole lesson, as it did. (TC-TS9j)
 ### US-R292 What a lesson says is true of the board, and Gambits & Traps has one name
 *Added in batch 18 (#557, builder seat B6), jobs/two-lesson-notes-and-one-name-for-gambits-2026-12-23 (LS21): Kunal's answer B on question 267, 23 Dec 2026 (all the app audit's other fixes), from two of its findings (A8-12, A5-13). The Caro-Kann: Classical lesson said "Recapture toward the center." at 3.Nc3, before anything had been taken, and the Marshall Gambit said 9.Bd6 stops castling long, where the bishop covers f8 and stops castling short. Discover's tile read Gambits, and the page it opens and a lesson's count box Gambits & Traps.*
 As a player going through a lesson, the note under a move is true of the board I am looking at, and a group of lessons has one name wherever I meet it.
@@ -3334,6 +3383,11 @@ As a player who taps on before the last move has been drawn, I always have the b
 - A drill opened after a step back in a puzzle, or after another drill's end card, starts clean: I can move, and Hint and my moves get their words. (TC-PZ18)
 - An online puzzle that comes after I have gone on to something else is let go, and one I left for a game starts again when I come back. (TC-PZ18)
 - My opponent's move in an online game never touches the puzzle, lesson or game I am on. When my clock is running I am told at once, over the board I am on: "Your move in the online game", what was played, Go to the game or Later. (TC-PZ18)
+### US-R350 No switched-off piece is left in the code by batch 18
+*Added in batch 18 (#557, builder seat B14), LY35, after LY28 deleted four pieces that sat behind false&& (Desk 235 A). Two new ones had come in the same batch: the more chip of the lesson's old note box (LS13 moved the note to the white bubble) and the house beside the menu on sideways pages (LY24, his yes on q3). Nothing could switch either on: each stood behind a literal false. The built app is the same without them but for two empty children that draw nothing.*
+As a player I see no difference; as a builder I read only code that can run.
+- The lesson's note is in the bubble and no second more chip stands under it, with Hints on or off. (TC-LY35a)
+- Sideways there is no house beside the menu: none on Home or on a lesson, and one on a game, at the left of its own top row. (TC-LY35b)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
@@ -3462,6 +3516,7 @@ As a player who leaves a lesson half way, I find the list and the lesson as I le
 - If I went on with Next, the row of the lesson I leave is the one on the screen. (TC-LS18g)
 - A lesson opened again - from its row, from Home's Continue, after the app was closed - is at the demo or practice move where I left it, with the same note and position; the demo stands still until I press Play. (TC-LS18i, TC-LS18j, TC-LS18m)
 - The same in one of a lesson's other lines, with that line's own words, and in an ending where the king picks its own replies. (TC-LS18k, TC-LS18l)
+- In such an ending the bulb has a move for me wherever I come back, also off the demo's line when I left before the king had answered. (TC-LS18q)
 - The intro card is for my first visit to a lesson. A lesson I finished opens at its demo, without the card. (TC-LS18h, TC-LS18n, TC-LS18o)
 
 ### US-R291 Sideways, Look and feel shows the board and the choices together

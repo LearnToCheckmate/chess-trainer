@@ -3,7 +3,7 @@
 //
 // WHY [#557 batch 18, LS17; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, Kunal's pick A on question 264, 23 Dec 2026: "the king picks its own replies and any
 // move that keeps the win is accepted, as in Two Bishops Mate"]. Until now the lesson played one fixed line: LS11 measured that it
-// refused 1.Rh6+ ("isn't the line"), which mates as fast as the book's own 1.Ne5. Judged by the engine's look, as Two Bishops Mate is, it kept moves after which the king attacks both pieces
+// refused 1.Rh6+ ("isn't the line"), which mates as fast as the book's own 1.Ne5. Judged by the engine's look, as Two Bishops Mate was until LS24, it kept moves after which the king attacks both pieces
 // (half a percent of the moves that leave nothing to take), and then refused every move there was; and in 1 position of 22 its hint gave a piece away, which the lesson refuses.
 // WHAT IT READS: lessons.js and the app's own functions in node (CT_LESSONS, CT_SRC for a control), and the bundle under test (CT_APP) at kunal761 (375x761, his phone). The truth is
 // gates/lone-king-table.js, the exact number of moves to the mate that keeps every piece, in every position. No engine anywhere, so a run is the same on every machine.

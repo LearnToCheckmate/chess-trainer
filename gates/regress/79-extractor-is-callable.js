@@ -82,7 +82,7 @@ const SRCPATH=process.env.CT_SRC||path.join(ROOT,'chess.jsx');
   L.say(hasAsync, 'X3b the extractor\'s block-start regex admits `async function`, so an async top-level declaration starts its own block instead of being absorbed into the one above it');
 
   // ---- X4: AND THE #440/#491 GRADING HELPERS ARE REACHABLE. ----------------------------------
-  const WANT=['winPct','moveAcc','winDrop','classifyByLoss','CLS_BANDS','clsByName','matesMover','mateLadder','DRILL_GRADES','drillGrade','gameAcc'];
+  const WANT=['winPct','accCost','winDrop','classifyByLoss','CLS_BANDS','clsByName','matesMover','mateLadder','DRILL_GRADES','drillGrade','gameAcc'];
   const present=WANT.filter(w=>blocks.has(w));
   L.say(present.length===WANT.length, 'X4a all '+WANT.length+' named grading helpers exist in chess.jsx (denominator check; if one was renamed this gate must be updated, not the app)');
   const missing=present.filter(w=>!provided.has(w));
