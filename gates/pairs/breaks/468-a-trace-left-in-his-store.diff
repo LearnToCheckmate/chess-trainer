@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index b34b3599..69639eab 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8119,5 +8119,5 @@ function galCopyOn(seed){if(GAL.on)return true;let P,ls,R,own=null,w0=null;const
+   try{
+     P.getItem=function(k){if(this!==ls)return R.getItem.call(this,k);const v=m.get(String(k));return v===undefined?null:v;};
+-    P.setItem=function(k,v){if(this!==ls)return R.setItem.call(this,k,v);m.set(String(k),String(v));};
++    P.setItem=function(k,v){if(this!==ls)return R.setItem.call(this,k,v);m.set(String(k),String(v));if(k==='ct_tacsolved')R.setItem.call(this,k,v);};
+     P.removeItem=function(k){if(this!==ls)return R.removeItem.call(this,k);m.delete(String(k));};
+     P.key=function(i){if(this!==ls)return R.key.call(this,i);const a=[...m.keys()];return i>=0&&i<a.length?a[i]:null;};

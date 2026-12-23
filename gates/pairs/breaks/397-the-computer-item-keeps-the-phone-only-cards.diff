@@ -1,9 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index b34b3599..92f94083 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13825,5 +13825,5 @@
-            with a test sound and the line asking for the ringer on and the volume up (his ringer was off in #556). The iPad is parked in CLAUDE.md except
-            his own look: its items exist so he can press them when he chooses, and no card was written for the iPad. */
--        const _poPad=['SCR','PZL'],_poDsk=['SCR','BRD','SDU','ROW','PZL'];   // the phone-only cards: the Home Screen strip, the 375-wide readout, the phone's one-height boards and bottom rows
-+        const _poPad=['SCR','PZL'],_poDsk=[];   // the phone-only cards: the Home Screen strip, the 375-wide readout, the phone's one-height boards and bottom rows
-         const ITEMS=[
-           {k:'up',t:'iPhone upright',G:GUP,snd:1,start:'RECORD UPRIGHT: keep the phone upright to the end. Put it down.',next:' Next: turn the phone sideways and press Record sideways.'},
+@@ -8388,5 +8388,5 @@ const GAL_CARDS=[
+    yourself"): one for the phone upright and one for it sideways; the iPad's two and the computer's play the same cards on their own screens, less the ones
+    that are the phone's own. The two phone items open with a test sound and the ringer line. */
+-const GAL_ITEMS=(()=>{const up=GAL_CARDS.filter(c=>c.g==='up'),sw=GAL_CARDS.filter(c=>c.g==='sw');const no=['WAI','RDY','SWP','GIP'];
++const GAL_ITEMS=(()=>{const up=GAL_CARDS.filter(c=>c.g==='up'),sw=GAL_CARDS.filter(c=>c.g==='sw');const no=[];
+   return [{k:'up',t:'iPhone upright',cards:up,snd:1,start:'RECORD UPRIGHT: keep the phone upright to the end. Put it down. It runs on example games, not on yours.',next:' Next: turn the phone sideways and press Record sideways.'},
+     {k:'sw',t:'iPhone sideways',cards:sw,snd:1,start:'RECORD SIDEWAYS: keep the phone sideways to the end. Put it down. It runs on example games, not on yours.',next:''},

@@ -1,0 +1,107 @@
+{
+ "job": "the-next-preview-gallery-set-one-press-per-device-and-orientation-the-app-makes-every-move-2026-12-20--468",
+ "about": "QA47 (batch 18, B7), the new gallery set: gate 468 plays the phone recordings on an example copy of the app's storage and reads, at every step, that the things the words name are on the screen under nothing, that the bar is clear of them and never gone, that his storage and imported games are the same byte for byte after every card, that nothing goes to another site or to his account, that the app starts again on his own store at the end and on Stop, that a browser that will not have the copy refuses, and that every owed look has a place. Graded at his phone upright (375x761) on two of the thirteen upright cards (Tactics and the move screen), and on Stop, the refusal and the list. NOT covered here: the other cards, 320x568 and the sideways recordings (the gate plays all of them, both phones, both ways), the iPad's and the computer's items (gate 397), Safari's own Storage object.",
+ "gate": "gates/regress/468-gallery-cards-play-on-an-example-copy.js",
+ "checks": [
+  "TC-R557gal-[a-o] "
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "the-tactics-card",
+   "env": {
+    "CT_G468_ONLY": "up@kunal761",
+    "CT_G468_SEG": "4:1"
+   }
+  },
+  {
+   "name": "the-move-screen-card",
+   "env": {
+    "CT_G468_ONLY": "up@kunal761",
+    "CT_G468_SEG": "8:1"
+   }
+  },
+  {
+   "name": "stop-refuse-and-the-list",
+   "env": {
+    "CT_G468_ONLY": "list,stop,refuse"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-step-shows-nothing",
+   "patch": "breaks/468-a-step-shows-nothing.diff",
+   "why": "the app no longer taps Hint, so the step's words name a hint that is not on the screen: TC-R557gal-b must go red",
+   "mustFailIn": [
+    "the-tactics-card"
+   ]
+  },
+  {
+   "name": "the-bar-stays-over-the-thing",
+   "patch": "breaks/468-the-bar-stays-over-the-thing.diff",
+   "why": "the bar no longer moves clear of what the step names: TC-R557gal-c must go red",
+   "mustFailIn": [
+    "the-tactics-card"
+   ]
+  },
+  {
+   "name": "a-trace-left-in-his-store",
+   "patch": "breaks/468-a-trace-left-in-his-store.diff",
+   "why": "the copy lets the solved motifs through to his own store: TC-R557gal-e must go red",
+   "mustFailIn": [
+    "the-tactics-card"
+   ]
+  },
+  {
+   "name": "a-look-with-no-card",
+   "patch": "breaks/468-a-look-with-no-card.diff",
+   "why": "the list of lessons no longer carries LS7, so that look has no card and no hands-on line: TC-R557gal-m must go red",
+   "mustFailIn": [
+    "stop-refuse-and-the-list"
+   ]
+  },
+  {
+   "name": "the-account-is-his",
+   "patch": "breaks/468-the-account-is-his.diff",
+   "why": "the stand-in account is never put in place, so the example app talks to his: TC-R557gal-g must go red",
+   "mustFailIn": [
+    "the-tactics-card"
+   ]
+  },
+  {
+   "name": "the-end-stays-on-the-copy",
+   "patch": "breaks/468-the-end-stays-on-the-copy.diff",
+   "why": "the page is not loaded again, so the app goes on running on the examples: TC-R557gal-h and -i must go red",
+   "mustFailIn": [
+    "the-tactics-card",
+    "stop-refuse-and-the-list"
+   ]
+  },
+  {
+   "name": "it-starts-without-the-copy",
+   "patch": "breaks/468-it-starts-without-the-copy.diff",
+   "why": "where the copy cannot be put in place the recording starts all the same, on his own store: TC-R557gal-k must go red",
+   "mustFailIn": [
+    "stop-refuse-and-the-list"
+   ]
+  },
+  {
+   "name": "the-bar-goes-between-steps",
+   "patch": "breaks/468-the-bar-goes-between-steps.diff",
+   "why": "the bar is taken away while a step is on its way, so the example app stands there with nothing saying so: TC-R557gal-f must go red",
+   "mustFailIn": [
+    "the-tactics-card"
+   ]
+  },
+  {
+   "name": "the-seconds-are-made-up",
+   "patch": "breaks/468-the-seconds-are-made-up.diff",
+   "why": "the seconds the caption gives for the three best lines are nine too many: TC-R557gal-o must go red",
+   "mustFailIn": [
+    "the-move-screen-card"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

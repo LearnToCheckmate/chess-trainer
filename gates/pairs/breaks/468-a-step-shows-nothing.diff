@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index b34b3599..18147713 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8292,5 +8292,5 @@ const GAL_CARDS=[
+   {id:'TAC',g:'up',jobs:'LY26,TS2,TS5,TS6,TS7,TS8,TS4,LY21,LS20',c:'Tactics and Strategy',steps:[
+     {l:'Tactics: a wrong try is answered in the white bubble above the board',fn:async(A)=>{A.learn('tactics');await galWait(()=>galCt('tactics-board'),6000);await galSleep(500);await galMove('g2','f1',galCt('tactics-board'));},on:()=>[galCt('tactics-wrong'),galCt('tactics-board')]},
+-    {l:'Hint after a wrong try: the hint takes its place',fn:()=>galTap('tactics-hintbtn'),on:()=>[galCt('tactics-hint'),galCt('tactics-board')]},
++    {l:'Hint after a wrong try: the hint takes its place',fn:()=>{},on:()=>[galCt('tactics-hint'),galCt('tactics-board')]},
+     {l:'The right move, Black\u2019s reply, and you take the queen: then the bubble says what the move did',fn:async()=>{await galMove('e4','f6',galCt('tactics-board'));await galWait(()=>galCt('tactics-go'),4000);await galSleep(1100);await galMove('f6','d7',galCt('tactics-board'));},on:()=>[galCt('tactics-answer'),galCt('tactics-board')]},
+     {l:'Leave Tactics and come back: it opens where you were, on the Pin card, which asks for a move',fn:async(A)=>{await galTap('tactics-next');await galSleep(500);A.home();await galSleep(500);A.learn('tactics');await galSleep(500);if(galCt('tactics-task-more'))await galTap('tactics-task-more');/* a short phone folds the task: opened, it is whole */},on:()=>[galCt('tactics-task-bubble-idea',/Win it with your cheapest piece/)||(galCt('tactics-task-more')?null:galLeaf(/Win it with your cheapest piece/)),galCt('tactics-board')]},

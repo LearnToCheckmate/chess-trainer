@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index b34b3599..d07adb71 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8197,5 +8197,5 @@ function galPlace(els){const bar=document.querySelector('[data-ct="rec-cap"]');i
+     for(const y of ys){if(y<0||y>hi)continue;let a=0;for(const q of R)a+=Math.max(0,Math.min(q.right,s.x+s.w)-Math.max(q.left,s.x))*Math.max(0,Math.min(q.bottom+3,y+h)-Math.max(q.top-3,y));if(!best||a<best.a-0.5)best={x:s.x,y,w:s.w,a};if(a<0.5)break;}
+     if(best&&best.a<0.5)break;}
+-  bar.style.width=was[0];bar.style.maxWidth=was[1];return best&&{x:best.x,y:best.y,w:best.w,free:best.a<0.5};}
++  bar.style.width=was[0];bar.style.maxWidth=was[1];return {x:S[0].x,y:Math.round(ins.t+56),w:S[0].w,free:true};}
+ /* the runner: a card's steps in order. A step does its part (fn), waits until everything it names (on) is drawn on the screen, moves the bar clear of it, and holds. One that never comes up says so and the recording goes on. */
+ async function galRunner(run){const N=run.cards.length,X=GAL.x;const cap=(o)=>{const c=Object.assign({n:N,run:1},o);GAL.cap=c;if(GAL.setCap)GAL.setCap(c);};const gone=()=>GAL.run!==run;

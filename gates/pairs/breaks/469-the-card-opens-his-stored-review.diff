@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 8adf6be2..28ddf9a3 100644
+index b34b3599..f98192f1 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15246,5 +15246,5 @@ function AppMain(){
-    ], h:59000},
-   {id:"RVX",g:"up",looks:"L18",jobs:"RV26",c:"Review while it analyses: the board plays the game from move 1, in order, at a steady pace",l:"Review while it analyses: the board plays the game from move 1, in order, at a steady pace", n:"Press play and screen-record on your phone. It reviews the Opera Game (about 45 seconds, quicker if you reviewed it before; watch the board play the game from move 1 while it waits), then shows the summary, the start position, the three line cards with the graph on Full, Next key moment, the grade sheet, the Ask why sheet and the last move. The answer to a question needs the askWhy function you deploy, so the card only opens the sheet. It puts your graph setting back at the end. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
--   r:()=>{setMenuOpen(false);setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;if(window.__ctRvxGraphWas==null)window.__ctRvxGraphWas=graphSize;setPgnText(_OPERA);importGame(_OPERA,galMeta(true));},
-+   r:()=>{setMenuOpen(false);setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;if(window.__ctRvxGraphWas==null)window.__ctRvxGraphWas=graphSize;setPgnText(_OPERA);importGame(_OPERA,{});},
-    steps:[
-     {at:1500,id:'RVX-1',l:'While it analyses: the board plays the game from move 1, in order'},
+@@ -8262,5 +8262,5 @@ function galSeed(w){const o={ct_welcome:'skip',ct_bril_reset_v1:'1',ct_acctask_s
+   const me='cc:'+GAL_ME,fr='cc:'+GAL_FR,rows=galRows(GAL_ME),st={},ev={};rows.forEach((g,i)=>{const x=GAL_GAMES[i];st['cc:'+g.date+':'+g.white+':'+g.black]={src:x[11]?'est':'review',gv:GRADE_VER,dp:x[0]==='Pawnstorm77'?1:0,bril:x[6],best:x[7],grt:x[8],great:x[8],blun:x[9],mist:1,inacc:2,obril:x[10]};});
+   Object.keys(GAL_REV).forEach(k=>{ev[GAL_REV[k].key]=Object.assign({at:1766400000000},GAL_REV[k].en);});
+-  return Object.assign(o,{ct_ccuser:GAL_ME,ct_liuser:'',ct_accts:[me,fr],ct_acctmine:{[fr]:false},ct_acctasked:{[me]:1,[fr]:1},ct_acctcap:{[me]:'all',[fr]:'all'},ct_acctgames:{[me]:rows,[fr]:galRows(GAL_FR)},ct_gamestats:st,ct_evalcache:ev,ct_keptgame:GAL_KEPT(),ct_mymistakes:GAL_MISS,ct_mybrilliancies:GAL_BRIL,
++  return Object.assign(o,{ct_ccuser:GAL_ME,ct_liuser:'',ct_accts:[me,fr],ct_acctmine:{[fr]:false},ct_acctasked:{[me]:1,[fr]:1},ct_acctcap:{[me]:'all',[fr]:'all'},ct_acctgames:{[me]:rows,[fr]:galRows(GAL_FR)},ct_gamestats:st,ct_evalcache:Object.assign(ev,JSON.parse(localStorage.getItem('ct_evalcache')||'{}')),ct_keptgame:GAL_KEPT(),ct_mymistakes:GAL_MISS,ct_mybrilliancies:GAL_BRIL,
+     ct_gdepth:{['cc:'+rows[2].date+':'+rows[2].white+':'+rows[2].black]:0},'chesstrainer.progress.v1':{solved:{g0:1,g1:1,g2:1,g3:1,g4:1,g5:1,g6:1,g7:1,g8:1},streak:3,best:5,xp:90,online:0,onlineIds:{}}});}
+ const galBoard=()=>GAL.api&&GAL.api.board();

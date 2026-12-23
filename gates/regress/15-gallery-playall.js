@@ -208,31 +208,19 @@ const TOL=0.6, HOLD=250, WIN=900, STEP=50, TICK=60;
    (3) W1 TO W6 AND CAPS8 ARE UNTOUCHED. CAPS8 is a pure FIXTURE for unit-testing walkOk() against caption shapes
        it must accept and reject; it is not an assertion about the live card set, and it carries gate 15's real
        invariant - that every card actually played, in order, with a coherent n/N token. Nothing here weakens it. */
-/* #547 item (53): PHONE removed from the ask queue (Kunal's phone is settled at 375x761), so KEV is card 1 and the
-   queue holds one card. */
-/* #550 item (1): SCR, his phone check of the full-screen shell, joins as card 2. */
-/* #550 answer a29 (the orchestrator, 11:37am ET: the Kevitsch screenshot is held, 'remove the KEV card as provided'): KEV leaves, so SCR
-   is card 1 and EXP card 2. */
-/* #553 B1 (jobs/load-the-550-phone-checks-into-the-preview-gallery-2026-11-16; the orchestrator's q26 ruling, run-answers
-   orchestrator-B14-Q26-RULING-2026-11-24): IPAD leaves the queue under CLAUDE.md's Parked line ("The iPad, entirely, until the phone
-   layout is settled. Do not spend a run on it and do not ask about it again."), and three cards join: 3 AUD (his page picks of 14 Nov),
-   4 DSK (his desktop look at 1920x1080 and 1440x900, on the retired IPAD card's walk) and 5 SPD (speed with his own games). */
-/* #554 B3, batch 15 n26 (jobs/set-up-the-jobs-that-wait-on-his-look-as-preview-gallery-cards-2026-11-30): EXP and AUD leave the queue (the
-   orchestrator told him they can wait) and the five cards for the 35 jobs that wait on his look join, in an order that keeps DSK's
-   baseline a Review board as before (RVW and LST end on the Opera review): 2 LSN, 3 DRL, 4 PLY, 5 RVW, 6 LST; DSK and SPD renumber. */
-/* RE-PINNED batch 17 QA44 (jobs/preview-gallery-two-record-buttons-and-a-card-for-every-look-he-owes-2026-12-15): the queue is two groups - the upright
-   cards 1-26, then the sideways cards 27-31 - DSK, DSX and SPD flushed (Desk items), SDW split into SDU (upright) and SDW (sideways), the stub ids of the
-   looks still to build (each filled under its own id). Gate 377 owns the groups; this pin owns the order.
-   q11 (answer A, 16 Dec): the stubs INP and ONU left for the Desk (no in-app stand-in), so 24 upright cards then the sideways cards 25-29. */
-const PINNED_IDS='1 SCR|2 LSN|3 DRL|4 PLY|5 RVW|6 LST|7 PZS|8 BRD|9 RVX|10 HOM|11 SDU|12 ROW|13 PZW|14 PZL|15 DRX|16 RV6|17 RE1|18 RVF|19 RVE|20 TLY|21 MNU|22 BRX|23 KEV|24 LNG|25 SDW|26 SPZ|27 SRV|28 SBD|29 SRW|30 RVQ|31 RVA';   /* QA48 (batch 18, B1): + 30 RVQ and 31 RVA, the two older looks that stand and had no card */   /* #555 B2 (job 54): + 10 BRD .. 16 LNG, the looks no card held */   /* #555 B2: + 9 PZS, the card that plays a puzzle solve in a sandbox (jobs/puzzles-icon-buttons-...-2026-11-18 part 4) */   /* #550 hold-landing (6): his iPad card, every screen the desktop and tablet rule touches */ //   /* #550 item (11): EXP, the plain-words engine reading, joined as card 3 (card 2 since a29) */
-const EXPECTED_N=31;   /* QA48: + RVQ, RVA */   // q11 (answer A): INP and ONU to the Desk, 24 upright + 5 sideways   // QA44: 26 upright + 5 sideways   // QA39 (batch 17, B6): + SDW, the one card that turns the phone (gate 374)
-//   // #555 B2 (job 54): + BRD RVX HOM BRX DSX KEV LNG
-/* #555 B2 (job 54), THE WALK SEGMENT: this gate walks cards 1-9 only (ct_walkn, read by chess.jsx _runAll). The seven cards #555 added
-   (10 BRD .. 16 LNG) are walked by gate 996 at 375x761; one gate walking all sixteen would run past the 900 s gates.sh gives a gate (this
-   one ran 640-670 s over the nine). The queue pin above still names all sixteen: it reads the gallery, which shows every card. */
-const WALK_SEG={ct_walkn:'7'};   // QA44: the upright group's first seven - SCR LSN DRL PLY RVW LST PZS, the cards this walk measured before less DSK and SPD (flushed)
-const WALK_N=(n)=>WALK_SEG.ct_walkn!=null?Math.min(n,+WALK_SEG.ct_walkn):n;
-   // #555 B2: + PZS   // #550 hold-landing (6): + 3 IPAD; #553 B1: IPAD out, AUD, DSK and SPD in; #554 B3: EXP and AUD out, LSN DRL PLY RVW LST in
+/* RE-PINNED batch 18 QA47 (jobs/the-next-preview-gallery-set-one-press-per-device-and-orientation-the-app-makes-every-move-2026-12-20): every
+   #556 card is flushed (the table is claude/agents/qa47-cards-557.md) and the new set stands: the upright cards 1-13, then the sideways cards
+   14-24. They play on an example copy of the store (chess.jsx GAL), each step one screen, and a step on its way says 'Next: ...' until what it
+   names is on the screen. Gate 468 reads each named thing and his store; this pin owns the order, and the walk the board and the page. */
+const PINNED_IDS='1 LES|2 WAI|3 LSL|4 KEP|5 TAC|6 PUZ|7 RDY|8 MIS|9 MOV|10 WHY|11 GIP|12 LIS|13 SWP|14 WEL|15 SRE|16 SWH|17 SLE|18 STA|19 SPU|20 SPL|21 SOU|22 BRX|23 PAS|24 HED';
+const EXPECTED_N=24;
+/* THE WALK: every upright card, once, at real speed (about 4 minutes; the #556 set needed 11 for seven cards). ct_galstay keeps the page after
+   the end, which the app otherwise loads again on his own store - the frame recorder and the log would go with it. */
+const UP_N=13;
+const WALK_SEG={ct_galstay:'1'};
+const WALK_N=(n)=>Math.min(n,UP_N);
+/* a caption that says the step is on its way: the app is changing screens under it, so no board or page is read against it */
+const ONWAY=(cap)=>/ \d+x\d+ Next: /.test(String(cap||''));
 /* #451: WHICH PINNED CARDS SHOW A BOARD, AS AN EXPLICIT TWO-SIDED PIN - and this is the assertion that would
    otherwise have gone quietly vacuous when the card set changed, which is the fault this file is full of warnings
    about. Until #451 every SC card drove a board screen, so "every caption except Starting showed a board" was a
@@ -293,52 +281,16 @@ const STATE_IDS=['k10','k8','k11','A-06','US-R','y3'];
    So block S drives the five cards that own a board: 44s per geometry, 88s for both. */
 const STATE_CARDS=[{id:'k10',hold:13000},{id:'k8',hold:8000},{id:3,hold:7000},{id:4,hold:9000},
   {id:'A-06',hold:7000}];
-/* #550 item (11): the gallery's EXP card ('explanations on the Review board', self-driving: the Opera import, then plies 9, 19 and 25 with the
-   engine line and its why) is a REVIEW card, so all four of its captions paint the review board. Measured on trial t6: the walk's only
-   board-painting captions are EXP, EXP-1, EXP-2 and EXP-3, at both geometries. Pinned, so the board-conditioned checks stop being inert
-   for this walk and a caption of EXP that LOSES its board reds rather than passing as 'boardless'. */
-const EXPECT_BOARD=['LSN','LSN-1','LSN-2','LSN-3','LSN-4','LSN-5','LSN-6','LSN-7','LSN-8','DRL','DRL-1','DRL-3','DRL-4','DRL-5','DRL-6','DRL-7','DRL-8','DRL-9','PLY','PLY-1','PLY-2','PLY-3','PLY-4','RVW','RVW-1','RVW-2','RVW-3','RVW-4','RVW-5','RVW-6','RVW-8','DSK','SPD','PZS'];   /* #555 B2: + PZS, the card plays the first training puzzle's solve on its board */   /* #554 B3: every caption of the five look cards that paints a board, measured on the walk (see the card notes in the #554 log): PLY's Look and feel sheet, menu and Home, and LST's list, paint none */ /* RE-PINNED by the resumed B3 seat (1 Dec, trial c341c35fcda5, 375x679): PLY and PLY-1 measure DRL's drill board (375.03) under the Look and feel sheet; PLY-5 and PLY-6 none, since PLY-5 now leaves the review; LST-7 and LST-8 none - this walk has no stored games, so LST-7 has no row to open and the list stays up (gate 250 seeds games and reads LST-7's review) */ const _EXPECT_BOARD_553=['EXP','EXP-1','EXP-2','EXP-3','AUD','DSK','SPD'];   /* #550: IPAD walked screens with boards; #553 B1: AUD (a puzzle, a lesson, the review) and DSK (IPAD's walk) do, and so does SPD - measured 25 Nov (07:32Z run): its row tap opens the stored Opera game that EXP, AUD and DSK imported earlier in the walk, so 'no caption painted a board where this commit pins none' read red on SPD until it was pinned here */
-/* #553 B1: THE WALK EXCUSALS, EARNED BY MEASUREMENT AND PINNED PER CARD ID (the lead's condition). IPAD, a walk across screens under one
-   caption, was excused from two checks: the board's size across the walk (SHRINK) and pages that may scroll on the way (SCROLL). A card
-   gets an excusal here only if gate 15 run with it OFF (CT_G15_NO_EXCUSE=<ids>, a measurement switch, printed loudly) reds exactly that
-   walk check for that card, on screens where the board legitimately changes size or a page legitimately scrolls; the run is named in the
-   reason. No pattern: the lookup is by the card id read out of the caption, and a card with no entry is excused from nothing. */
+/* RE-PINNED batch 18 QA47, MEASURED on the walk at 375x761 (see claude/agents/qa47-cards-557.md): the captions under which a board is laid out - the
+   step's own, or the one still mounted under a list or a sheet (this app keeps several screens mounted). */
+const EXPECT_BOARD=['LES-1','LES-2','LES-3','WAI-1','LSL-2','LSL-3','LSL-4','LSL-5','KEP-1','KEP-2','KEP-3','KEP-4','TAC-1','TAC-2','TAC-3','TAC-4','TAC-5','TAC-6','PUZ-1','PUZ-2','PUZ-3','PUZ-4','PUZ-5','PUZ-6','RDY-1','RDY-2','MIS-2','MIS-3','MIS-4','MIS-5','MOV-1','MOV-2','MOV-3','WHY-1','WHY-2','WHY-3','WHY-4','GIP-1','GIP-2','SWP-1','SWP-2'];
+/* THE WALK EXCUSALS, EARNED BY MEASUREMENT AND PINNED PER CARD ID (#553): a card gets one only if this gate run with it OFF
+   (CT_G15_NO_EXCUSE=<ids>, a measurement switch, printed loudly) reds exactly that check for that card, on a screen where the page legitimately
+   scrolls or the board legitimately changes size; the run is named in the reason. The lookup is by the card id read out of the caption. */
 const WALK_EXCUSE={
-  /* AUD, MEASURED with its excusals off (CT_G15_NO_EXCUSE=AUD,DSK,SPD; 06:56-07:07Z and 07:32-07:48Z on 25 Nov, bundle a5c973667137):
-     SCROLL earned - its two over-episodes are pages that scroll by design, the Puzzles road (about 1140px over, 7 s into the card) and
-     the 8.8-screen Openings list (about 5700px, 21 s in; jobs/bench-97-lesson-list-is-5934px-...), each cleared when the next screen came.
-     SHRINK is BOUNDED, at 375x679 only (the lead's ruling): AUD's baseline is the previous card's leftover board (375, EXP's review
-     under the Home overlay, taken when AUD's caption appears) and the lesson it opens settles at 341.03 there (07:32Z run: 375.03 -> 341
-     at t=140901..142311 ms) - a legitimate size of another screen. It may go down to that settled lesson board and NO lower, so a
-     board at the fit loop's 192 floor stays red. R18 [#553 B1, 25 Nov]: this comment first called that 192 frame a LESSON-entry frame;
-     measured per frame it is Review's analysis-wait board on AUD's re-import of the already-analysed Opera Game, trimmed to the floor
-     because a review was still in state (jobs/the-lesson-board-paints-half-width-for-its-first-half-second-on-entry-2026-11-25,
-     re-titled; fixed by the fit loop staying off while analysing; gate 243 TC-R441 holds it per frame).
-     No shrink excusal at 375x812, where the lesson board settles at the full 375. */
-  /* #554 B3: AUD left the queue, so its excusals went with it (the measurement above is kept as the record). */
-  /* DSK: NO SCROLL excusal (measured with its excusals off: no scroll episode). SHRINK is BOUNDED, at 375x679 only (the lead's ruling,
-     25 Nov): DSK's baseline is the previous card's leftover board (375) and its re-import's review settles at 341.03 there - Review's own
-     settled board at 375x679, the size EXP's own review settles at (341.03 at t=24061 in the 08:43Z whole-walk recording on the fix
-     bundle; the final run at 10:57Z read DSK 375.03 -> 341 at t=244286..245743). Before the fit loop stayed off while analysing, that
-     re-import painted the 192 floor and grew back past 341, so the sampler never read it. It may go down to that settled review board and
-     NO lower. No shrink excusal at 375x812, where the review board settles at the full 375. */
-  /* #554 B3 (gate 15's se walk reds, fallout of the batch-15 queue): AT 320x568 (se, walked only when CT_G15_GEOS names it - the pairs
-     file and a seat's check, not the suite's default) DSK's shrink is BOUNDED at 280, MEASURED per frame on the DSK card alone (lead head
-     b6a8b00e, trial 104dce2882ad, 1 Dec): lesson 320, Puzzles 320, then the game against the computer 320 -> 296 -> 280 in 32ms and held
-     there for its 12 s (a game's board between two player bars at 320x568 - a legitimate size of another screen), then the review
-     import: the waiting screen, and the review summary's board at 265.03 (Review's settled board at 320x568, as 341.03 is at 375x679),
-     then the moves view at 320. With the floor at 280 the walk read 320 -> 265 (t=405918 ms on, the review summary), so the bound is
-     Review's settled board: it may go down to 265.03 and NO lower.
-     THE GAME'S 320 -> 296 -> 280 IS NOT ONE SCREEN'S SETTLED SIZES: measured per frame, Play's own board paints 320 (page over 28) and 296
-     (over 4) before the fit loop settles it at 280, about 28ms - a board jump on entering a game that has moves, which origin/main 939d00d3
-     paints the same way (so it predates #554). This floor hides nothing the shrink check could see: the check samples steady frames, so
-     its se red was the lesson's 320 baseline against Play's settled 280 and the summary's 265, never the jump. The jump is
-     jobs/play-entry-paints-two-frames-before-its-fit-loop-shrinks-the-board-at-320x568-2026-12-01, and the frame recorder above notes it
-     as a cleared transient. */
-  DSK:{shrinkFloor:{kunal:341.03-TOL,se:265.03-TOL}},
-  /* SPD, MEASURED (07:32Z run): SCROLL earned - it ends on the Puzzles road, which scrolls by design (1115.6px at 375x812, still over at
-     the end of the record because the road is its last screen: the SPD-10 glow check). No shrink: it paints one board, the stored game. */
-  SPD:{scroll:'it ends on the Puzzles road, which scrolls by design (measured 25 Nov, see above)'},
+  LSL:{scroll:'the list of lessons is longer than a phone and scrolls (LSL-1 670 over at 375x761 on the card walks of 23 Dec 2026)'},
+  MIS:{scroll:'the list of your games is longer than a phone and scrolls (MIS-1 1048 over at 375x761 on the card walks of 23 Dec 2026)'},
+  LIS:{scroll:'the list of your games is longer than a phone and scrolls (LIS-1 1032, LIS-2 772, LIS-3 1623, LIS-4 462 over at 375x761 on the card walks of 23 Dec 2026)'}
 };
 const NO_EXCUSE=(process.env.CT_G15_NO_EXCUSE||'').split(',').map(x=>x.trim()).filter(Boolean);
 const capId=(cap)=>{const m=/\s\d+\/\d+\s\u00b7\s([A-Z][A-Z0-9]*)(?:-\d+)?\s/.exec(String(cap||''));return m?m[1]:null;};   // the caption is '🎬 #553 · 3/5 · AUD · 375x679 ...'
@@ -632,6 +584,7 @@ L.run(async()=>{
       if(cap&&cap!==cur){
         cur=cap;seen.push(cap);
         if(/RECORDING COMPLETE/i.test(cap)){done=true;break;}
+        if(ONWAY(cap)){base=null;lastSample=Date.now();continue;}   // QA47: the step is on its way; its own caption follows, and is baselined then
         if(NC&&new RegExp('·\\s*'+NC_CARD+'/').test(cap)&&(NC==='unsettled'||NC==='hideEntry'))L.note('NC '+NC+': '+await inject(b,NC));
         const s=await settleBoard(b);base=s.st.ok?s.st.w:null;
         const first=s.reads[0].w;
@@ -663,6 +616,7 @@ L.run(async()=>{
       const pf=await PAGEFIX(b);
       if(pf.bodyPos!=='fixed'||!/^(auto|scroll)$/.test(String(pf.rootOv))||pf.docScroll>0)
         pageScroll.push(Object.assign({cap:cur.slice(0,34)},pf));
+      if(ONWAY(cur))continue;
       const rec=cards[cards.length-1];
       if(m.board&&rec)rec.sawBoard=true;
       if(m.board&&base===null&&rec&&(rec.lateTried||0)<2){    // the board arrived after the entry window
@@ -683,7 +637,7 @@ L.run(async()=>{
       (w.ok?', card numbers '+w.ns.join(',')+')':') - '+w.why),w.ok?undefined:seen.map(c=>c.slice(0,44)));
     /* #553: the verdict, from every frame of the walk. IPAD is a walk across screens that may scroll (see above) and is excused as before. */
     const ovR=recOn?await b.page.evaluate(()=>({ev:(window.__g15ov||{}).ev||[],frames:(window.__g15ov||{}).frames||{},now:Math.round(performance.now())})):{ev:[],frames:{},now:0};
-    const eps=ovEpisodes(ovR.ev,ovR.now,OV_WIN,OV_HOLD);
+    const eps=ovEpisodes(ovR.ev.map(e=>ONWAY(e.cap)?Object.assign({},e,{over:0}):e),ovR.now,OV_WIN,OV_HOLD);   // QA47: a screen passed on the way is not the card's; one still over when the card's own caption comes up counts from there
     for(const e of eps){
       const tag='      '+lab+' card "'+String(e.cap||'').slice(0,34)+'": over '+e.peak+' from '+e.onset+'ms';
       {const ex=excused(e.cap,'scroll');if(ex){L.note(tag+' - excused for '+ex+': '+WALK_EXCUSE[ex].scroll);continue;}}
