@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index b3531a5a..651434ff 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3589,5 +3589,5 @@ function revToughI(rv,uc){try{const an=(rv&&rv.analysis)||[],bk=(rv&&rv.summary&
+ function revWinner(rv){try{const R=rv.headers&&rv.headers.Result;if(R==='1-0')return 'w';if(R==='0-1')return 'b';if(R==='1/2-1/2')return '';
+     const last=rv.positions[rv.plies.length];return last&&getStatus(last)==='checkmate'?(last.turn==='w'?'b':'w'):'';}catch(e){return '';}}
+-function revDecided(rv,i){try{if(rv.cut)return false;const an=rv.analysis,a=an[i],m=revMover(rv,i),s=m==='w'?1:-1;if(revWinner(rv)!==(m==='w'?'b':'w'))return false;
++function revDecided(rv,i){try{const an=rv.analysis,a=an[i],m=revMover(rv,i),s=m==='w'?1:-1;return s*a.evalAfter<=-3;
+     if(!(s*a.evalBefore>-1.5&&s*a.evalAfter<=-3))return false;   /* the review text's own bands (matStand): 'clearly better' from 1.5, 'winning' from 3 */
+     return !an.slice(i+1).some(x=>x&&typeof x.evalAfter==='number'&&s*x.evalAfter>-1.5);}catch(e){return false;}}

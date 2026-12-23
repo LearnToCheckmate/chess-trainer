@@ -3653,11 +3653,54 @@ function coachWorst(rv,i,uc){const out={name:'',why:''};try{const a=rv.analysis[
    counts are buttons that jump to that grade's first move, and what is above it is Coach's take, which names the toughest moment. So the
    sentences now point at those two. A game with no graded move of the player's (every move from the book) has no counts to tap and no
    toughest moment, so it says that instead (jobs/a-review-of-a-book-only-game-says-the-key-moments-below-show-where-it-turned-and-there-
-   are-none-2026-11-19). revToughI is Coach's take's own rule for naming a toughest moment (an own Blunder or Mistake in the game, and the
-   costliest own move at 90 or more), so the bubble names one exactly when Coach's take does. Pure: gate 169 runs both. */
-function revToughI(rv,uc){try{const an=(rv&&rv.analysis)||[];let wI=-1,wL=0,bad=0;
-    an.forEach((a,i)=>{if(!a)return;if(uc&&revMover(rv,i)!==uc)return;const L=a.cls&&a.cls.label;if(L==='Blunder'||L==='Mistake')bad++;if((a.loss||0)>wL){wL=a.loss||0;wI=i;}});
-    return (bad>0&&wI>=0&&wL>=90)?wI:-1;}catch(e){return -1;}}
+   are-none-2026-11-19). revToughI is Coach's take's own rule for naming a toughest moment (RV53, below), so the bubble names one exactly when
+   Coach's take does. Pure: gate 169 runs both. */
+/* #557 RV53 (batch 18; jobs/coachs-take-picks-the-real-toughest-moment-2026-12-23, his pick of Wed 23 Dec 2026 from the app audit's finding A8-03):
+   Coach's take picked the largest change of the RAW SCORE, so a jump from winning by 13 to mate beat the move that lost the game: it named
+   62...h5 'a game-deciding swing', a move the review grades Excellent with Black already winning, and in his own 40 games it named a good move
+   twice. The toughest moment is now the own move graded Inaccuracy or worse that cost the most WINNING CHANCES (wdrop, the measure the grades
+   use), so nothing in a decided position can win it. 'Game-deciding' is said only of a move that did decide the game (revDecided): the side
+   that made it was not clearly behind before it, the other side was winning after it, it never got back into the game and it lost - and never of a
+   game read only part of the way (rv.cut, RV55), whose rest nobody has seen. */
+const TOUGH_GRADES=/^(Inaccuracy|Mistake|Blunder|Miss)$/;
+function revToughI(rv,uc){try{const an=(rv&&rv.analysis)||[],bk=(rv&&rv.summary&&rv.summary.book)||0;let wI=-1,wD=0,bad=0;
+    an.forEach((a,i)=>{if(!a)return;if(uc&&revMover(rv,i)!==uc)return;const L=effLabel(a.cls,i,bk);if(L==='Blunder'||L==='Mistake')bad++;if(!TOUGH_GRADES.test(L||''))return;const d=a.wdrop||0;if(d>wD){wD=d;wI=i;}});
+    return bad>0?wI:-1;}catch(e){return -1;}}
+function revWinner(rv){try{const R=rv.headers&&rv.headers.Result;if(R==='1-0')return 'w';if(R==='0-1')return 'b';if(R==='1/2-1/2')return '';
+    const last=rv.positions[rv.plies.length];return last&&getStatus(last)==='checkmate'?(last.turn==='w'?'b':'w'):'';}catch(e){return '';}}
+function revDecided(rv,i){try{if(rv.cut)return false;const an=rv.analysis,a=an[i],m=revMover(rv,i),s=m==='w'?1:-1;if(revWinner(rv)!==(m==='w'?'b':'w'))return false;
+    if(!(s*a.evalBefore>-1.5&&s*a.evalAfter<=-3))return false;   /* the review text's own bands (matStand): 'clearly better' from 1.5, 'winning' from 3 */
+    return !an.slice(i+1).some(x=>x&&typeof x.evalAfter==='number'&&s*x.evalAfter>-1.5);}catch(e){return false;}}
+/* a game that ended in stalemate says so first: the move that gave it, who had no move, and the mate or the win it let go. The mate's length is
+   the previous move's sheet (fx.after is the position the stalemating side had), never counted past FX_MATE_SAY_MAX. '' for any other ending. */
+function revStaleSay(rv,uc){try{const N=rv.plies.length,i=N-1,last=rv.positions[N];if(i<0||!last||getStatus(last)!=='stalemate')return '';
+    const m=revMover(rv,i),s=m==='w'?1:-1,a=rv.analysis[i]||{},pv=rv.analysis[i-1],af=pv&&pv.fx&&pv.fx.after,nm=coachWorst(rv,i,uc).name||rtSay(rv.plies[i].san);
+    const who=!uc?(m==='w'?'Black':'White'):(uc===m?'your opponent':'you');const best=a.bestSan?((m==='w'?(revNo(rv,i)+'.'):(revNo(rv,i)+'...'))+rtSay(a.bestSan)):'';let miss='';
+    if(best&&s*a.evalBefore>=3){const mt=af&&af.mate&&af.mate.side===m&&af.line&&af.line.sans&&String(af.line.sans[0]||'').replace(/[+#]$/,'')===String(a.bestSan).replace(/[+#]$/,'')?af.mate.n:0;
+      miss=', and '+best+(mt===1?' was mate':mt>0&&mt<=FX_MATE_SAY_MAX?(' was mate in '+fxN(mt)):s*a.evalBefore>=90?' was a forced mate':' was winning');}
+    return 'Drawn by stalemate: '+nm+' left '+who+' no legal move'+miss+'.';}catch(e){return '';}}
+/* Coach's take, the words (the summary's first sentence, upright and sideways). Pure, so gate 444 reads the sentences of whole games in node. */
+function coachTakeMsg(rv){const an=(rv&&rv.analysis)||[];if(!an.length)return '';const S=rv.summary||{},uc=S.userColor;
+  const _R=rv.headers&&rv.headers.Result,_ended=String((rv.headers&&rv.headers.CTEnded)||''),_youLost=!!uc&&((_R==='1-0'&&uc==='b')||(_R==='0-1'&&uc==='w'));   // #549 item (49)
+  const mine=(i)=>{const mc=revMover(rv,i);return uc?mc===uc:true;};
+  let op=0,mid=0,end=0,blun=0;
+  an.forEach((a,i)=>{if(!mine(i))return;const L=a.cls&&a.cls.label;const bad=(L==='Blunder'||L==='Mistake');if(L==='Blunder')blun++;
+    if(bad){if(i<16)op++;else if(i<50)mid++;else end++;}});
+  const phases=[['the opening',op],['the middlegame',mid],['the endgame',end]].filter(p=>p[1]>0).sort((x,y)=>y[1]-x[1]);
+  /* #550 item (57): the player's plies the drill capture saves, counted by ITS rule (sel, else classifyByLoss, with a best move) - so the
+     coach cannot call a game clean while Practice your mistakes holds positions from it. The tiles below stay on labels. */
+  const _selN=uc?(()=>{let t=0,prev=-9,prevBm=null;an.forEach((a,i)=>{if(!mine(i)||!a||!a.bestMove)return;const _s=a.sel||classifyByLoss(a.loss||0);if(_s!=='Mistake'&&_s!=='Blunder')return;const _bm=a.bestMove,_bk=(typeof _bm==='string')?_bm:(_bm.fr+','+_bm.fc+','+_bm.tr+','+_bm.tc+(_bm.promo||''));if(!(i===prev+2&&_bk===prevBm))t++;prev=i;prevBm=_bk;});return t;})():0;   /* batch 18 BR13 (gate 67 TC-R180): count CHANCES, as the drill store now keeps them - a run of his consecutive turns with the same answer move is one card (cardRuns, mistakeRunKey), so it is one here too */
+  const psan=(i)=>{const p=rv.plies&&rv.plies[i];return (p&&(p.san||p))||('ply '+(i+1));};
+  const stale=revStaleSay(rv,uc);let msg;
+  if(!phases.length){msg=((uc?S[uc].moves:Math.min(S.w.moves,S.b.moves))===0)?'Nothing to score yet: the game never left the opening book.':(uc?(_youLost?(/ resigned$/.test(_ended)&&/^You /.test(_ended)?'You resigned, yet none of your moves was graded a mistake or a blunder: the position may still have held. Step through it below before resigning next time.':'No mistakes or blunders on your side, but the game was still lost.' /* batch 13, q9: it went on to point at a list of key moments under it, which the summary does not show - there is no such list; the bubble under it points at the counts */):(_selN>0?('No move of yours is labelled a mistake or a blunder, but '+(_selN===1?'one':_selN)+' cost enough to go into Practice your mistakes. Try '+(_selN===1?'it':'them')+' there.'):'A clean game: no mistakes or blunders on your side. Keep testing yourself against stronger opposition.')):'A clean game on both sides.');}   /* #550 item (57), Kunal's reword-coach (11 Oct): the labels say clean, the practice list (sel) does not - say both, SHOW FIRST */   /* #549 item (49): a game you lost - resigned above all - is not 'a clean game' */   /* #547 item (108): 'clean' is a verdict on graded moves, and there were none */
+  else{const ph=phases[0][0];msg=(uc?'Most of your trouble came in ':'Most trouble came in ')+ph+'.';
+    const tI=revToughI(rv,uc);if(tI>=0&&!(stale&&tI===rv.plies.length-1)){const _cw=coachWorst(rv,tI,uc),_l=(an[tI]&&an[tI].loss)||0;   /* batch 13, HEX-R-07: the move with its number, and what the board proves it lost */
+      /* RV53: a size in pawns says something up to 8 (a mate is scored as 15); past that the reason says it, unless the move decided the game */
+      msg+=' The toughest moment was '+(_cw.name||psan(tI))+(revDecided(rv,tI)?' (a game-deciding swing).':(_l>=90&&_l<800)?(' (about '+(_l/100).toFixed(1)+' pawns).'):'.')+(_cw.why?(' '+_cw.why):'');}
+    if(blun>=2){msg+=' Several outright blunders: a short daily puzzle habit is the fastest fix.';}}
+  if(rv.cut&&!phases.length&&!_selN)msg=((uc?S[uc].moves:Math.min(S.w.moves,S.b.moves))===0)?'Nothing to score yet: the moves that could be read are all from the opening book.':'No mistakes or blunders in the moves that could be read.';   /* batch 18 RV55: of a game read only part of the way nothing is said about the whole game ('the game never left the opening book', 'a clean game') */
+  if(stale)msg=stale+' '+msg;
+  return msg;}
 function revBubble(o){o=o||{};const bl=o.bl||0,mi=o.mi||0,br=o.br||0,won=!!o.won,lost=!!o.lost,tough=o.tough||'';
   const tapB=bl>1?'Tap the Blunder count below to go to the first.':'Tap the Blunder count below to go to it.';
   if(br>0)return 'Sharp eye. You found '+br+' brilliant move'+(br>1?'s':'')+'. '+(won?'A deserved win.':bl>0?('Now clean up the '+bl+' blunder'+(bl>1?'s':'')+': '+tapB.charAt(0).toLowerCase()+tapB.slice(1)):'Strong play.');
@@ -17294,25 +17337,7 @@ function AppMain(){
       {/* #554 B4b (gate 146 TC-R222b): NOT WHILE A NEW REVIEW IS BEING GRADED. 'Grade it again with Stockfish' starts a fresh review of the same game while the old one is still the review on screen, and this summary is fixed at zIndex 500, so it covered the waiting screen and the tap looked dead until the new review replaced it - up to REVIEW_ENGINE_WAIT (120s) while Stockfish loads. The waiting screen now shows, and the new summary comes back when it is done. */}
       {inReview&&reviewView==='summary'&&review.summary&&!analyzing&&(()=>{const S=review.summary;const ORD=S.userColor==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};   /* #550 item (94): his side first, for every column block of the summary */const CATS=GRADE_LADDER.map(g=>[g[0],g[1]]);   /* #547 item (84): derived, not re-listed */const sides=[['w','White'],['b','Black']];
       /* RV43/RV44 (#557, batch 18 B6): Coach's take is computed once here, so its words can lead the summary and its two buttons can sit by Skills */
-      const _CO=(()=>{const an=review.analysis||[];if(!an.length)return null;const uc=S.userColor; // coach take (#310)
-              const _R=review.headers&&review.headers.Result,_ended=String((review.headers&&review.headers.CTEnded)||''),_youLost=!!uc&&((_R==='1-0'&&uc==='b')||(_R==='0-1'&&uc==='w'));   // #549 item (49)
-              const mine=(i)=>{const mc=revMover(review,i);return uc?mc===uc:true;};
-              let op=0,mid=0,end=0,worstI=-1,worstL=0,blun=0;
-              an.forEach((a,i)=>{if(!mine(i))return;const L=a.cls&&a.cls.label;const bad=(L==='Blunder'||L==='Mistake');if(L==='Blunder')blun++;
-                if(bad){if(i<16)op++;else if(i<50)mid++;else end++;}
-                if((a.loss||0)>worstL){worstL=a.loss||0;worstI=i;}});
-              const phases=[['the opening',op],['the middlegame',mid],['the endgame',end]].filter(p=>p[1]>0).sort((x,y)=>y[1]-x[1]);
-              /* #550 item (57): the player's plies the drill capture saves, counted by ITS rule (sel, else classifyByLoss, with a best move) - so the
-                 coach cannot call a game clean while Practice your mistakes holds positions from it. The tiles below stay on labels. */
-              const _selN=uc?(()=>{let t=0,prev=-9,prevBm=null;an.forEach((a,i)=>{if(!mine(i)||!a||!a.bestMove)return;const _s=a.sel||classifyByLoss(a.loss||0);if(_s!=='Mistake'&&_s!=='Blunder')return;const _bm=a.bestMove,_bk=(typeof _bm==='string')?_bm:(_bm.fr+','+_bm.fc+','+_bm.tr+','+_bm.tc+(_bm.promo||''));if(!(i===prev+2&&_bk===prevBm))t++;prev=i;prevBm=_bk;});return t;})():0;   /* batch 18 BR13 (gate 67 TC-R180): count CHANCES, as the drill store now keeps them - a run of his consecutive turns with the same answer move is one card (cardRuns, mistakeRunKey), so it is one here too */
-              const psan=(i)=>{const p=review.plies&&review.plies[i];return (p&&(p.san||p))||('ply '+(i+1));};
-              let msg;
-              if(!phases.length){msg=((uc?S[uc].moves:Math.min(S.w.moves,S.b.moves))===0)?'Nothing to score yet: the game never left the opening book.':(uc?(_youLost?(/ resigned$/.test(_ended)&&/^You /.test(_ended)?'You resigned, yet none of your moves was graded a mistake or a blunder: the position may still have held. Step through it below before resigning next time.':'No mistakes or blunders on your side, but the game was still lost.' /* batch 13, q9: it went on to point at a list of key moments under it, which the summary does not show - there is no such list; the bubble under it points at the counts */):(_selN>0?('No move of yours is labelled a mistake or a blunder, but '+(_selN===1?'one':_selN)+' cost enough to go into Practice your mistakes. Try '+(_selN===1?'it':'them')+' there.'):'A clean game: no mistakes or blunders on your side. Keep testing yourself against stronger opposition.')):'A clean game on both sides.');}   /* #550 item (57), Kunal's reword-coach (11 Oct): the labels say clean, the practice list (sel) does not - say both, SHOW FIRST */   /* #549 item (49): a game you lost - resigned above all - is not 'a clean game' */   /* #547 item (108): 'clean' is a verdict on graded moves, and there were none */
-              else{const ph=phases[0][0];msg=(uc?'Most of your trouble came in ':'Most trouble came in ')+ph+'.';
-                if(worstI>=0&&worstL>=90){const _cw=coachWorst(review,worstI,uc);   /* batch 13, HEX-R-07: the move with its number, and what the board proves it lost */
-                  msg+=' The toughest moment was '+(_cw.name||psan(worstI))+(worstL>=800?' (a game-deciding swing).':' (about '+(worstL/100).toFixed(1)+' pawns).')+(_cw.why?(' '+_cw.why):'');}
-                if(blun>=2){msg+=' Several outright blunders: a short daily puzzle habit is the fastest fix.';}}
-              if(review.cut&&!phases.length&&!_selN)msg=((uc?S[uc].moves:Math.min(S.w.moves,S.b.moves))===0)?'Nothing to score yet: the moves that could be read are all from the opening book.':'No mistakes or blunders in the moves that could be read.';   /* batch 18 RV55: of a game read only part of the way nothing is said about the whole game ('the game never left the opening book', 'a clean game') */
+      const _CO=(()=>{const msg=coachTakeMsg(review);if(!msg)return null;   // coach take (#310); the words are coachTakeMsg's (RV53)
               let trainIdx=-1;
               if(review.openingName&&review.openingName.name){const nm=String(review.openingName.name).toLowerCase();
                 trainIdx=LIB.findIndex(o=>o&&o.name&&(nm.indexOf(o.name.toLowerCase())>=0||o.name.toLowerCase().indexOf(nm.split(':')[0].trim())>=0));}
