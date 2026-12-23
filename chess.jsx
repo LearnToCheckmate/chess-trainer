@@ -15840,6 +15840,7 @@ function AppMain(){
     else if(p==='new/signin')setPlaySetup(true);
     else if(p==='puzzle/play')setPzView('roadmap');
     else if(p==='analyze/drill')exitMistakes();
+    else if(p==='analyze/run'){const m=anaFail&&anaFail.meta;setAnaFail(null);setAnalyzing(false);setProgress(0);if(m&&_ofKept(m))resumeKept();}
     else if(k==='ana'&&review&&review.fromDrill)leaveDrillAnalysis();       // a drill card's board, and a lesson's (LS19: fromLesson too): back to the card or the lesson it came from
     else if(k==='lesson'){setLessonMore(false);setOpenIdx(null);}
     else if(k==='ana'){anaModeRef.current=false;setAnaMode(false);_engRestore();setAnaHist([]);setLastMv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};}
@@ -15859,15 +15860,17 @@ function AppMain(){
     if(top){top[2]();return;}
     if(!t.length){v.todo=0;return;}
     const p=t[t.length-1].p,q=t.length>1?t[t.length-2].p:null,within=q!==null&&navIn(p,q);
-    if(p==='analyze/run'&&within){v.todo=0;setAnaStopAsk(a=>!a);return;}      // the review would stop: Back asks, as Stop does; once more puts the question away
+    const runs=p==='analyze/run'&&q!==null&&navIn(q,'analyze');               // the screen before it is Review's own, which cannot be shown while a review runs
+    if(runs&&!anaFail){v.todo=0;setAnaStopAsk(a=>!a);return;}                 // it would stop: Back asks, as Stop does; once more puts the question away. One that has failed is just left
     /* what a press would lose, it asks about first; a second one within 4 seconds goes. A game against the computer, in Pass and Play or by days waits for him
        (PL10), so it is not asked about; a clock that runs does not wait, and the moves he tried on an analysis board are kept nowhere */
     const lose=(p==='game'&&opponent==='online'&&onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&onlineGame.tc&&onlineGame.tc.kind!=='corr'&&onlineGame.clk)?'Your clock is running. Go back again to leave the board.'
       :(/\/ana$/.test(p)&&navTried())?'The moves you tried here are not kept. Go back again to leave.':null;
     if(lose&&!(v.asked===lose&&performance.now()-v.sure<4000)){v.todo=0;v.asked=lose;v.sure=performance.now();toast(lose);return;}
+    v.asked=null;                                                              // answered: the next board asks again, however soon
     v.trail=t.slice(0,-1);v.back=true;if(libWait)libLeave();
-    for(let a=p;a&&a!==q;a=navUpOf(a))if(within||a==='new'||a==='coach'||(navGone(a)&&a!=='game'&&a!=='new/signin'))navLeave(a);
-    if(q===null)setHomeScreen(true);else if(!within)navShow(q);};
+    for(let a=p;a&&a!==q;a=navUpOf(a))if(within||runs||a==='new'||a==='coach'||(navGone(a)&&a!=='game'&&a!=='new/signin'))navLeave(a);
+    if(q===null)setHomeScreen(true);else if(!within&&!runs)navShow(q);};
   const navBackRef=useRef(null);navBackRef.current=navBack;
   const navSync=()=>{const v=navRef.current;if(!NAV_ON||v.own!==null||v.todo>0||v.miss>2)return;     // the browser's step and the app's screen brought together again
     const w=v.trail.length+v.sheets.filter(r=>!r[3]).length;if(w===v.at)return;
@@ -20387,10 +20390,10 @@ function AppMain(){
           </div>);})()}
           {(_drNavEl&&wide&&vp.h<500)?_drNavEl:(_drNavEl&&!wide)?_drNavEl /* batch 18 LY24 (his Desk 248 B): short phones too */:(_drNavEl&&wide)&&(<div data-ct="drill-count-row" style={{display:'flex',alignItems:wide?'center':'stretch',justifyContent:'center',gap:6,width:'100%',minHeight:TOP_SZ,...(wide?null:{height:TOP_SZ}),flexShrink:0}}>{_drNavEl}</div>)/* batch 18 LY24 (his A2): upright with the room, the drill's Previous card, 'Card N of M' over the drill's name (or the advantage bar once it shows) and Next card are this row under the buttons, built in the top row's code (_drNavEl), so the top row is Back, the drill's name, the menu */}</>):(<>
         <div style={{position:'relative'}}>
-        {(<div aria-hidden={(p&&puzSolved)||undefined} aria-disabled={!p||undefined} style={{display:'flex',gap:7,flexWrap:'wrap',justifyContent:'center',visibility:(p&&puzSolved)?'hidden':'visible',pointerEvents:(!p||puzSolved)?'none':'auto',...(!p?{opacity:.42}:null)}}>
-          <button onClick={()=>pzSayHint(pzHintAt(p,puzStep))} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>💡 Hint</button>
-          <button onClick={()=>{setPuzReveal(true);pzShownRef.current=true;pzShowSay(p);setPuzMsg('👁 Play '+((p.brill&&puzStep===0)?brilShowTxt(p,p.pos,p.sol[0]):(p.sol[puzStep]+': squares highlighted.')));}} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>👁 Show move</button>
-          <button onClick={()=>loadExternal(curPuz)} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>↺ Reset</button>
+        {(<div aria-hidden={(p&&puzSolved)||undefined} aria-disabled={!p||undefined} style={{display:'flex',gap:7,flexWrap:'wrap',justifyContent:'center',visibility:(p&&puzSolved)?'hidden':'visible',pointerEvents:(!p||puzSolved)?'none':'auto',...(!p?{opacity:.42}:null)}}>{/* batch 18, B1: with no puzzle up the three are off for the keyboard and a screen reader too, not only for a finger - Show move threw there */}
+          <button disabled={!p} onClick={()=>pzSayHint(pzHintAt(p,puzStep))} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>💡 Hint</button>
+          <button disabled={!p} onClick={()=>{setPuzReveal(true);pzShownRef.current=true;pzShowSay(p);setPuzMsg('👁 Play '+((p.brill&&puzStep===0)?brilShowTxt(p,p.pos,p.sol[0]):(p.sol[puzStep]+': squares highlighted.')));}} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>👁 Show move</button>
+          <button disabled={!p} onClick={()=>loadExternal(curPuz)} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>↺ Reset</button>
         </div>)}
         {puzSolved&&!mistakeMode&&_pzShut&&(<div style={{position:'absolute',inset:0,display:'flex',justifyContent:'center',alignItems:'center'}}><button data-ct="pz-why" onClick={()=>setPzBubOff(false)} style={btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff')}>{'\u{1F441} Show the explanation'}</button></div>)}{/* batch 18 LY26: the three helpers' box is empty after a solve; once the bubble is closed this opens it again */}
         {puzSolved&&mistakeMode&&(<div style={{position:'absolute',inset:0,display:'flex',justifyContent:'center',alignItems:'center'}}><button data-ct="drill-analyse" onClick={analyseFromDrill} aria-label="Analyze this position on the review board" style={btn('rgba(var(--acr),.16)','1px solid rgba(var(--acr),.55)','#fff')}>{'\u2315 Analyze this position'}</button></div>)}
