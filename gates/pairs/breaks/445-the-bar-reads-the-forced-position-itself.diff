@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 99bc2b7..bbdf484 100644
+index e06aaf3..2b2765f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4410,7 +4410,7 @@ const revOver=(pos)=>{try{const s=getStatus(pos);return s==='checkmate'||s==='st
+@@ -4803,7 +4803,7 @@ const revOver=(pos)=>{try{const s=getStatus(pos);return s==='checkmate'||s==='st
     game. Review's live readings (the three cards, the bar's first reading, the engine's line) are read there and the moves put in front, so the number on screen
     is one number before and after a forced move, whichever way it is stepped over; onlyBack counts a mate from the position on screen. */
  function onlyMoves(pos){const mv=[];let g=pos;for(let k=0;k<8;k++){let l=[];try{l=getLegal(g);}catch(e){break;}if(l.length!==1)break;const nx=makeMove(g,l[0]);if(revOver(nx))break;mv.push(l[0]);g=nx;}
