@@ -23,7 +23,8 @@
 //  TC-PZ14f the switched-off Next is drawn as the switched-off Previous is: the same ink, the same fade of its arrow, the same face, the same size.
 //  TC-PZ14g TACTICS and STRATEGY: on number 1 Previous is switched off and Next is on, on the last Next is switched off and Previous is on; a tap on the
 //           switched-off one changes nothing; Next goes one on, Previous one back.
-//  TC-PZ14h there the switched-off button is drawn as Puzzles' switched-off Previous on puzzle 1 is at the same size (ink and fade).
+//  TC-PZ14h there, on a phone upright or sideways, the switched-off button is drawn as Puzzles' switched-off Previous on puzzle 1 is at the same size (ink and
+//           fade). Not read on the tablet and the laptop, where Puzzles draws another pair ('< Prev', 'Next >', words and no arrow): faded is TC-PZ14g's there.
 //  TC-PZ14i the board does not move and the row's boxes keep their places from the first to the last; zero app errors.
 // SIZES: kunal761 (his phone), se, short375 (375x568: the row is in the top bar), w812h375 and w667h375 (a phone sideways; at 667 the two arrows are on the steps' row), w820h1180
 // (a tablet upright), w1280h800 (a laptop: '< Prev' and 'Next >' beside the board).
@@ -32,7 +33,7 @@
 const L=require('../lib');const Z=require('../drive/puzzles');const D=require('../drive/lesson');const fs=require('fs'),path=require('path');
 const BLOCKS=(process.env.CT_G463_BLOCKS||'rule,puzzles,tactics').split(',');
 const PG=(process.env.CT_G463_GEOS||'kunal761,se,short375,w812h375,w667h375,w820h1180,w1280h800').split(',');
-const TG=(process.env.CT_G463_GEOS||'kunal761,se,w812h375,w568h320,w820h1180,w1280h800').split(',');
+const TG=(process.env.CT_G463_GEOS||'kunal761,se,w812h375,w568h320,w820h1180,w1280h800').split(',');const PHONES=['kunal761','se','w812h375','w568h320'];
 const SRC=fs.readFileSync(process.env.CT_SRC||path.join(__dirname,'..','..','chess.jsx'),'utf8').split('\n');
 // the pack in the order the app shows it, and its tiers: the app's own lines, run as they stand
 const {PZ,PZ_TIERS}=(()=>{const a=SRC.findIndex(l=>l.startsWith('const PUZZLES=[')),b=SRC.findIndex(l=>l.startsWith('const PZ_TIERS='));return Function(SRC.slice(a,b+1).join('\n')+';return {PZ,PZ_TIERS};')();})();
@@ -127,7 +128,7 @@ L.run(async()=>{
         const z0=await at(),zn=await has(X),zp=await has(P);await tapAt(b,zn,400);const z1=await at();if(geo==='kunal761')await b.shot('pz14-'+set.toLowerCase()+'-last-'+geo);
         L.say(z0===m&&!!zn&&zn.off&&faded(zn)&&!!zp&&!zp.off&&z1===m,g+'TC-PZ14g '+set+', '+w+' '+m+' of '+m+': Next is switched off and faded, a tap on it changes nothing (read: '+z1+'), Previous is on',{at:z0,next:zn,prev:zp&&{off:zp.off}});
         await tapAt(b,zp,350);const z2=await at();L.say(z2===m-1,g+'TC-PZ14g '+set+': Previous goes one back from the last, to '+(m-1)+' (read: '+z2+')',{z2});
-        L.say(!!p0&&!!zn&&!!ref&&ref.off&&p0.ink===ref.ink&&p0.arrowFade===ref.arrowFade&&p0.wordFade===ref.wordFade&&zn.ink===p0.ink&&zn.arrowFade===p0.arrowFade,g+'TC-PZ14h '+set+': switched off they are drawn as Previous is on puzzle 1 of Puzzles at this size: ink '+(p0&&p0.ink)+', word '+(p0&&p0.wordFade)+', arrow '+(p0&&p0.arrowFade)+' (Puzzles: '+(ref&&[ref.ink,ref.wordFade,ref.arrowFade].join(', '))+')',{prev:p0,next:zn,ref});
+        if(PHONES.includes(geo))L.say(!!p0&&!!zn&&!!ref&&ref.off&&p0.arrowFade!=null&&p0.ink===ref.ink&&p0.arrowFade===ref.arrowFade&&p0.wordFade===ref.wordFade&&zn.ink===p0.ink&&zn.arrowFade===p0.arrowFade,g+'TC-PZ14h '+set+': switched off they are drawn as Previous is on puzzle 1 of Puzzles at this size: ink '+(p0&&p0.ink)+', word '+(p0&&p0.wordFade)+', arrow '+(p0&&p0.arrowFade)+' (Puzzles: '+(ref&&[ref.ink,ref.wordFade,ref.arrowFade].join(', '))+')',{prev:p0,next:zn,ref});
         L.say(!!n0&&!!zn&&Math.abs(zn.l-n0.l)<=1&&Math.abs(zn.t-n0.t)<=1&&bd.size===1,g+'TC-PZ14i '+set+': the board and the row are where they were on number 1 all the way to '+m,{boards:[...bd],next:n0&&zn&&[n0.l,n0.t,zn.l,zn.t]});
       }
     }catch(x){e=String(x&&x.message||x).split('\n')[0].slice(0,200);}
