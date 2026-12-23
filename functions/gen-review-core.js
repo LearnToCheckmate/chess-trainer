@@ -29,7 +29,7 @@ const ROOTS = [
   // BR10: a deeper review's Quick numbers for its candidate Brilliants (which moves, and their depth-16 searches)
   "revQ16Want", "revQ16Fill",
   // RV52: each move's own two scores (a forced reply's score carried back, a big slip's two searched again), its grade, and which positions to search again
-  "REV_TWO_LINES", "revPairs", "revLineAt", "_moveU", "revGradePly", "revAgainAsk", "revLookAgain", "REV_AGAIN_DX", "REV_AGAIN_NODES",
+  "REV_TWO_LINES", "revPairs", "revLineAt", "_moveU", "revGradePly", "revAgainAsk", "revAt", "revEndLook", "revLookAgain", "REV_AGAIN_DX", "REV_AGAIN_NODES",
 ];
 
 function blocksOf(src) {
