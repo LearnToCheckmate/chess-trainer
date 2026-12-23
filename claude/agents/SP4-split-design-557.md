@@ -468,7 +468,7 @@ its own, the Firebase files after Home (part C).
 
 ### 12.1 Part A: the service worker's 3 seconds count the whole file (sw.js)
 
-What a player notices: with the app on his phone and a slow line, Home opens within about 4 seconds instead of waiting for the whole download,
+What a player notices: with the app on his phone and a slow line, Home opens in 4 to 5 seconds instead of waiting for the whole download,
 and the new build shows the next time he opens it. On an ordinary line nothing changes.
 
 The rule, for app code only (app.js, lessons.js, index.html, opening the page): the network is asked first, as before. The new file is handed
@@ -476,25 +476,33 @@ over when its last byte is in; if that takes more than 3 s the copy on the phone
 for the next open. With nothing stored the network's answer is passed on as it comes, and an error answer at once, both as before. Three rules
 came out of building it:
 
-- NOTHING NEW. When the answer carries the stored copy's ETag, the stored copy goes out at that answer. Without this the first cut made an
-  open with nothing new 0.07 s later (1.05 to 1.13 s), because the page waited for a whole file it already had.
+- NOTHING NEW. When the answer carries the stored copy's ETag, the stored copy goes out at that answer. The first cut had no such rule and an
+  open with nothing new came 0.07 s later (1.05 to 1.13 s), because the page waited for a whole file it already had. It was not timed again on
+  a quiet machine after the rule went in; gate 161 holds the rule itself.
 - NO ROOM. Storing the file is apart from serving it. Tied together, a phone with no room left would have opened the old build for ever.
 - A CACHE THAT CANNOT BE READ counts as nothing stored. Asked first, it would otherwise have turned the network's good answer into an error.
 
-Home on screen, the shipped worker against the new one, five opens each, taken in turn (@@LOAD@@):
+Home on screen, the shipped worker against the new one, taken in turn on one line (CPU 4x):
 
-| line | open | shipped worker | new worker |
-|---|---|---|---|
-@@ROWS@@
+| line | open | shipped worker | new worker | run, load |
+|---|---|---|---|---|
+| 1.6 Mbit/s, 150 ms | a new build | 3.50 s (3503, 3427, 3504, 3524) | 3.55 s (3486, 3684, 3475, 3612) | c-acct, 2.8 to 4.3 |
+| 1.6 Mbit/s, 150 ms | a new build | 3.53 s (3560, 3495, 3491, 3603, 3528) | 3.58 s (3451, 3409, 3654, 3578, 3849) | a-beats, 2.5 to 3.5 |
+| no limit | a new build | 0.76 s (756, 754, 872, 729, 783) | 0.78 s (784, 701, 844, 850, 729) | a-beats, 2.4 to 3.5 |
 
-The lead's limit was 0.15 s later on the 1.6 Mbit/s line. On the line this is for, 0.4 Mbit/s and 400 ms with a copy on the phone, Home was 11.4 s
+A third run is left out: other work took the machine's load from 3.4 to 8.2 while it went, and the new worker read 0.3 s later in it (3.56 against
+3.88 s). In c-acct a variant that hands the file over once half of it is in and the rest is on time read 3.47 s. It was not taken: 0.08 s is not
+worth a page that can be left with half a file when the line breaks. This worker never gives half a file while there is a stored copy.
+
+The new worker read 0.05 s later both times, inside the lead's limit of 0.15 s. On the line this is for, 0.4 Mbit/s and 400 ms with a copy on the phone, Home was 11.4 s
 with the shipped worker (one clean run) and 4.0 and 4.7 s with the new one (section 10). In Node, the shipped worker answers there at 0.48 s
 with a file whose last byte comes at 10.1 s; the new one answers at 3.01 s with the stored copy.
 
 A page and an app from two different builds, which the wait makes more common on a slow line, were opened both ways round (#556's page with this
 app, this page with #556's app, 375x761): Home opens and Sign in signs in, both times.
 
-Gate 161 now has a network that answers at one time and finishes at another: 19 lines, 4 red on the shipped worker. Three breaks, all caught.
+Gate 161 now has a network that answers at one time and finishes at another: 19 lines green, 4 of the 19 red on the shipped worker. Three breaks,
+all caught.
 
 What it costs once: changing sw.js makes every phone install the worker again, and an install asks for its whole list, the 5.6 MB engine
 (gzip) included. That happens after every change to that file and is not new.
