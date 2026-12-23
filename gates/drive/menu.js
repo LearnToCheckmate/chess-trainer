@@ -98,7 +98,9 @@ S['menu-play-live']=async(b)=>{const P=require('./play');await P.states['pp-m0']
 // match, a wordless button answers to its name) chose that 44x44 button under the open sheet: the click hit the sheet's backdrop,
 // the sheet shut and no menu opened. This finds the button whose own WORDS are the label, on screen and not covered, and throws
 // when there is none (a missing row is the caller's red, not a silent tap elsewhere).
-async function tapSheetMenuRow(b,wait){const p=await b.page.evaluate(()=>{for(const e of document.querySelectorAll('button')){if((e.innerText||'').trim()!=='Menu and settings')continue;const r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;const x=r.left+r.width/2,y=r.top+r.height/2;const h=document.elementFromPoint(x,y);if(h&&(h===e||e.contains(h)))return {x,y};}return null;});
+// A row below its sheet's fold (the lesson's sheet at 375x761) is scrolled into view first, as tapText does, and must then be the
+// element under its own centre.
+async function tapSheetMenuRow(b,wait){const p=await b.page.evaluate(()=>{for(const e of document.querySelectorAll('button')){if((e.innerText||'').trim()!=='Menu and settings')continue;let r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;if(r.top<0||r.bottom>innerHeight){e.scrollIntoView({block:'center'});r=e.getBoundingClientRect();}const x=r.left+r.width/2,y=r.top+r.height/2;const h=document.elementFromPoint(x,y);if(h&&(h===e||e.contains(h)))return {x,y};}return null;});
   if(!p)throw new Error("tapSheetMenuRow: no 'Menu and settings' row is on screen and uncovered");await b.page.mouse.click(p.x,p.y);await b.page.waitForTimeout(wait==null?600:wait);return p;}
 S['menu-lesson']=async(b)=>{const D=require('./lesson');await D.states['demo-more'](b);await tapSheetMenuRow(b);};
 S['menu-review-more']=async(b)=>{const R=require('./review');await R.states['more-sheet'](b);await tapSheetMenuRow(b);};
