@@ -1,12 +1,13 @@
 {
  "job": "sideways-lessons-take-3-the-footer-under-the-right-column-the-note-in-the-bubble-and-the-lesson-row-2026-12-20",
- "about": "LS12 (#557, batch 18 B6), his 'Yes, take 3' on picture 5c: gate 398 TC-LS12a..i - nothing crosses the board's edge (b), the column's top row (c), the bubble on the move with its tail on its left at the move's square (d), x folds it to one 44 line and the cards move up 31 (e), the icon row in his order (f), the lesson row and its list (g), the board does not move (h), upright did not move (i). Situations: his phone held sideways (812x375), 761x375, the short 568x320, a laptop (1280x720) and his phone upright (kunal761, TC-LS12i only). NOT COVERED: the real sideways safe-area insets (env() is 0 headless), lesson phases beyond demo move 4 and practice move 1, his look.",
+ "about": "LS12 (#557, batch 18 B6), his 'Yes, take 3' on picture 5c: gate 398 TC-LS12a..i - nothing crosses the board's edge (b), the column's top row (c), the bubble on the move with its tail on its left at the move's square (d), x folds it to one 44 line and the cards move up 31 (e), the icon row in his order (f), the lesson row and its list (g), the board does not move (h), upright did not move (i). Situations: HIS PHONE HELD SIDEWAYS AS IT IS, 812x375 with the real insets 0,21,47,47 (L.launch realInsets; added by batch 18 B5 after the audit of 23 Dec found the foot 32 points over the board there while every bare cell was green - auditGap_2026_12_23 on the job), the same size bare (the situation that used to carry his phone's name), 761x375, the short 568x320, a laptop (1280x720) and his phone upright (kunal761, TC-LS12i only). The break foot-left-ignores-the-inset is caught ONLY with the insets. The states beyond demo move 4 and practice move 1, both board sides and the three sheets are gate 429's (this job's second file, --the-audit-gap-of-23-dec). NOT COVERED: the real insets at 761x375, 568x320 and the laptop (gate 429 runs 761x375 and 844x390 with them), his look.",
  "gate": "gates/regress/398-sideways-lesson-take-3.js",
- "env": {"CT_G398_GEOS": "w812h375,w761h375,w568h320,w1280h720"},
+ "env": {"CT_G398_GEOS": "w812h375+ins,w812h375,w761h375,w568h320,w1280h720"},
  "checks": ["TC-LS12[a-i]? "],
  "build": "auto",
  "situations": [
-  {"name": "his-phone-sideways", "match": "^812x375 "},
+  {"name": "his-phone-sideways", "match": "^812x375\\+0,21,47,47 "},
+  {"name": "w812h375-bare", "match": "^812x375 "},
   {"name": "w761h375", "match": "^761x375 "},
   {"name": "small", "match": "^568x320 "},
   {"name": "laptop", "match": "^1280x720 "},
@@ -15,13 +16,16 @@
  "breaks": [
   {"name": "foot-over-the-board", "patch": "breaks/398-sideways-foot-over-the-board.diff",
    "why": "the sideways foot starts at the window's left edge, over the board (the defect his 5 and 5b notes asked to remove): h1 and h2 under it",
-   "mustFailIn": ["his-phone-sideways", "w761h375", "small", "laptop"]},
+   "mustFailIn": ["his-phone-sideways", "w812h375-bare", "w761h375", "small", "laptop"]},
+  {"name": "foot-left-ignores-the-inset", "patch": "breaks/429-sideways-foot-left-ignores-the-inset.diff",
+   "why": "the foot's left edge is the number that never counts the left inset again (the tree before the audit's gap was closed): on his phone held sideways the board sits 47 further right and the foot starts 32 points over it - h1 and h2 take no tap. With no insets nothing shows, so only the cell with them can fail",
+   "mustFailIn": ["his-phone-sideways"]},
   {"name": "bubble-points-down", "patch": "breaks/398-sideways-bubble-points-down.diff",
    "why": "sideways the bubble is laid out as upright's - from the room's foot with its tail down under it - so it does not point at the board",
-   "mustFailIn": ["his-phone-sideways", "w761h375", "small", "laptop"]},
+   "mustFailIn": ["his-phone-sideways", "w812h375-bare", "w761h375", "small", "laptop"]},
   {"name": "no-lesson-row", "patch": "breaks/398-sideways-no-lesson-row.diff",
    "why": "the foot's second row (Previous, Lesson N of M, Next) is not drawn: no way between lessons",
-   "mustFailIn": ["his-phone-sideways", "w761h375", "small", "laptop"]}
+   "mustFailIn": ["his-phone-sideways", "w812h375-bare", "w761h375", "small", "laptop"]}
  ],
  "timeoutSec": 3000
 }
