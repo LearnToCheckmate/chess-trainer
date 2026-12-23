@@ -268,3 +268,4 @@
 355	354	raise	2026-12-23	557	build__1797783639411	the merge of ON4 (gate 428) onto BR10 (gate 417): both rows kept, the floor rebuilt	-	f6941f50cf0a
 356	355	raise	2026-12-23	557	build__1797783639411	AC7 (batch 18, B2): gate 438, Pro is coming until it is on sale	-	b3c34754de41
 357	356	raise	2026-12-23	557	build__1797783639411	batch 18 B2 AC8: gate 439, the small sign-in pop-up on Friends, Play nearby and Tournaments and the reason first on the two Pro locks	-	c4ac8aab3257
+358	357	raise	2026-12-23	557	build__1797783639411	batch 18 B2 HM10: gate 440, the coach counts its free looks, Home says PRO once they are used, and Read chess notation has its own tile on Discover	-	027354baddc4

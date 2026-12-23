@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index e215b172..2390cf4f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6885,3 +6885,3 @@ function AppMain(){
+      signed in, and after 4 s when nothing answers (offline, where a tap meets the lock). Without it a player WITH Pro would see PRO turn into open each time. */
+-  const [proSaid,setProSaid]=useState(false);const [noPro,setNoPro]=useState(false);
++  const [proSaid,setProSaid]=useState(false);const [noPro,setNoPro]=useState(true);
+   const isPro = subPro;                        // #550 SEC-01: Pro is a live subscription and nothing else
