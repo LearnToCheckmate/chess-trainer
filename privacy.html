@@ -37,22 +37,50 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <div class="note">This page is a draft: the details shown <span class="ph">[in brackets]</span> are still to be added.<br>Operator: <span class="ph">[to be added: operator name or company]</span> · Contact: <span class="ph">[to be added: contact email]</span></div>
 
 <h2>If you never sign in</h2>
-<p>Everything stays on your device, in your browser's storage: your lesson and puzzle progress, ratings and streaks, saved mistakes and brilliancies, settings, any Chess.com or Lichess usernames you link, the games imported from them (kept in your browser's database), notes you type into the feedback box, and a cache of opponents' countries looked up for the review screen. Nothing of this is sent to us. Clearing the site's data in your browser removes it.</p>
+<p>Everything stays on your device, in your browser's storage: your lesson and puzzle progress, ratings and streaks, saved mistakes and brilliant moves, saved coach games, settings, any Chess.com or Lichess usernames you link, the games imported from them (kept in your browser's database), your game reviews, notes you type into the feedback box, and a cache of opponents' countries looked up for the review screen. Nothing of this is sent to us. Clearing the site's data in your browser removes it.</p>
 
 <h2>If you sign in with Google</h2>
 <ul>
 <li><strong>From Google.</strong> Google Firebase Authentication gives the app a user ID, your display name, your profile photo and your email address. The email is shown only to you, in the Account sheet. The app's own records do not store it; our payments setup (Stripe's Firebase extension) keeps it with your Stripe customer record.</li>
-<li><strong>What is synced to your account</strong> (Google Cloud Firestore, under your user ID): lesson progress, daily goals and streaks, game statistics, achievements, saved mistakes and brilliancies, training state, your last lesson, your ratings, Coach settings and targets, puzzle progress, your board theme and style, the computer's level, hint preferences, how many free Coach previews you have used, and the codes of your online games. <strong>Not synced:</strong> linked usernames, imported games and game reviews stay on your device.</li>
-<li><strong>Payments.</strong> Pro is handled by Stripe. We never see your card number. Stripe tells our database whether your subscription is active, and Pro depends only on that.</li>
+<!-- batch 18 AC6: this list is compared with the app. Each data-sync names what the app sends to the account (SYNC_KEYS and the other saves in chess.jsx, and the
+     fields index.html writes to users/{uid}), each data-device something kept on the device only, each data-store a collection the cloud keeps. Gate 441 goes red
+     when the page and the app differ, so a new synced thing is added here in the same change. -->
+<li><strong>What is synced to your account</strong> (Google Cloud Firestore, under your user ID), so it is there on your other devices:
+<ul data-list="synced">
+<li data-sync="ct_learnprog ct_train ct_lessonfin ct_lastlesson">Lesson progress: the lines you have learned, your opening training, the lessons you finished and the last one you opened.</li>
+<li data-sync="ct_daily ct_daily3 ct_achv">Your daily goals, streaks and achievements.</li>
+<li data-sync="pz ct_pzshown">Puzzle progress: the puzzles you solved or were shown, your points and your puzzle streak.</li>
+<li data-sync="ct_rating ct_rated">Your rating, and which online games are already counted in it.</li>
+<li data-sync="ct_elo ct_bot">The computer's level and the opponent you chose.</li>
+<li data-sync="ct_gamestats ct_gdepth">Game statistics (how many moves of each grade you played in each reviewed game) and the review depth you picked for a game.</li>
+<li data-sync="ct_mymistakes ct_mybrilliancies">Your saved mistakes and brilliant moves.</li>
+<li data-sync="ct_followbril">The brilliant moves of players you follow.</li>
+<li data-sync="ct_coachgames">The coach games you saved, with their notes.</li>
+<li data-sync="ct_coachstyle ct_coachtargets ct_coachtier coachfree">Your Coach: its look, the lessons you are aiming for, your tier, and how many free looks you have used.</li>
+<li data-sync="ct_ccuser ct_liuser ct_accts ct_acctmine ct_acctasked">The Chess.com and Lichess usernames you linked, the accounts you follow, and which of them you said are yours.</li>
+<li data-sync="handle">Your Chess Trainer username, the @name friends add you by.</li>
+<li data-sync="theme skin ct_pieceSet ct_depth ct_hideEval ct_evalgraph ct_sound hintprefs">Settings: board colors, style, piece set, board depth, the evaluation bar and graph, sound, and hint preferences.</li>
+<li data-sync="games">The codes of your online games.</li>
+</ul></li>
+<li><strong>Not synced.</strong> These stay on this device:
+<ul data-list="device">
+<li data-device="acctgames">The games you import from Chess.com and Lichess. On another device the app fetches them again.</li>
+<li data-device="ct_evalcache ct_anapart">Your game reviews (the engine's work, move by move).</li>
+<li data-device="ct_askwhy">The questions you ask with Ask why in a review, and the answers.</li>
+<li data-device="ct_tacsolved">Your ticks in Tactics &amp; strategy.</li>
+<li data-device="ct_feedback_notes">The notes you type into the feedback box.</li>
+</ul></li>
+<li data-store="_limits"><strong>Daily counts.</strong> Our server keeps, under your user ID, how many board photos and Ask why questions you sent each day, for the daily limits. It keeps no photo and no question. The counts are not removed when you delete your account.</li>
+<li data-store="customers"><strong>Payments.</strong> Pro is handled by Stripe. We never see your card number. Stripe tells our database whether your subscription is active, and Pro depends only on that.</li>
 </ul>
 
 <h2>What other players can see</h2>
 <ul>
-<li><strong>Online games.</strong> Your display name, photo and rating are shown to your opponent. The moves, clocks, result and the in-game chat are stored in the game's record, which only the two players can read. While an invite is waiting for its second player, anyone signed in who has the game code can see the host's name, photo, rating and the chosen clock.</li>
-<li><strong>Quick match.</strong> While you are searching, signed-in players who are also searching can see your name, photo and time control.</li>
-<li><strong>Tournaments.</strong> A tournament's name, host and players (name and photo) are visible to every signed-in player.</li>
-<li><strong>Friends.</strong> Friends add you by your username (for example @kunal). The app suggests one the first time you open Friends - your chess.com or Lichess username if you linked one, or else your first name - and you can change it. Any signed-in player can look up a username to find the account it belongs to, which is how a request reaches you, and your friends see your username under your name. A friend request shows the recipient your name. Your friends list is visible only to you and each friend.</li>
-<li><strong>Play nearby (optional).</strong> If you turn it on, your name and a coarse area are stored so nearby players can find you: your position rounded to about 11 km, or only the area part of the postcode you type (for example the first three digits of a US ZIP code). It is removed when you turn nearby off, sign out, or delete your account.</li>
+<li data-store="games"><strong>Online games.</strong> Your display name, photo and rating are shown to your opponent. The moves, clocks, result and the in-game chat are stored in the game's record, which only the two players can read. While an invite is waiting for its second player, anyone signed in who has the game code can see the host's name, photo, rating and the chosen clock.</li>
+<li data-store="mm"><strong>Quick match.</strong> While you are searching, signed-in players who are also searching can see your name, photo and time control.</li>
+<li data-store="tournaments"><strong>Tournaments.</strong> A tournament's name, host and players (name and photo) are visible to every signed-in player.</li>
+<li data-store="usernames friendReqs friends"><strong>Friends.</strong> Friends add you by your username (for example @kunal). The app suggests one the first time you open Friends - your chess.com or Lichess username if you linked one, or else your first name - and you can change it. Any signed-in player can look up a username to find the account it belongs to, which is how a request reaches you, and your friends see your username under your name. A friend request shows the recipient your name. Your friends list is visible only to you and each friend.</li>
+<li data-store="nearby"><strong>Play nearby (optional).</strong> If you turn it on, your name and a coarse area are stored so nearby players can find you: your position rounded to about 11 km, or only the area part of the postcode you type (for example the first three digits of a US ZIP code). It is removed when you turn nearby off, sign out, or delete your account.</li>
 </ul>
 
 <h2>Video calls (optional)</h2>
@@ -61,6 +89,9 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <h2>Photo to board (optional)</h2>
 <p>If you photograph a board, the photo is sent to our server function and to Google's Gemini service to read the position. The photo is not stored; our server's log keeps the position that was read.</p>
 
+<h2>Ask why (optional)</h2>
+<p>If you ask a question about a move in a review, the question goes to our server function and to Google's Gemini service with the position, the record of that game (its moves and the two players' names) and your last questions about it, and the answer comes back to your device. We do not store the question or the answer; they are kept on your device.</p>
+
 <h2>Outside services your device contacts</h2>
 <ul>
 <li><strong>Google Fonts</strong> (fonts.googleapis.com, fonts.gstatic.com) and <strong>www.gstatic.com</strong> (the Firebase code), on every load. Like any web request these see your IP address.</li>
@@ -68,7 +99,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li><strong>Stripe</strong>, when you open checkout or manage your subscription.</li>
 <li><strong>Chess.com and Lichess</strong> (api.chess.com, lichess.org), only when you import games, look up opponents' countries in a review, or load Lichess puzzles. The usernames you enter are sent to them.</li>
 <li><strong>YouTube</strong> (youtube-nocookie.com), only when you open a lesson video.</li>
-<li><strong>Google STUN servers</strong> and your opponent's device, during a video call; <strong>Google Gemini</strong>, for photo to board.</li>
+<li><strong>Google STUN servers</strong> and your opponent's device, during a video call; <strong>Google Gemini</strong>, for photo to board and Ask why.</li>
 <li>Our <strong>website host</strong> (GitHub Pages), which serves the app.</li>
 </ul>
 <p>The chess engine (Stockfish) runs entirely on your device. There is no analytics and no advertising, and we do not sell personal information. Diagnostics are sent only if you choose to copy and share them yourself.</p>
@@ -77,7 +108,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p>Cloud data is protected by database access rules: your synced progress is readable only by you, a game only by its two players, and a call only by the two players in it. No method of storage or transmission is perfectly secure.</p>
 
 <h2>Signing out on a shared device</h2>
-<p>When you sign out, the app offers to remove your data from the device (on by default). Your synced progress stays in your account. If a different account signs in on a device that last belonged to you, the app clears your data from the device first, so it is never merged into theirs.</p>
+<p>When you sign out, the app offers to remove your data from the device (on by default). Everything in the synced list above stays in your account. Your imported games and game reviews are only on the device, so they go; the app fetches your games again when you sign back in, and a game can be reviewed again. If a different account signs in on a device that last belonged to you, the app clears your data from the device first, so it is never merged into theirs.</p>
 
 <h2>Deleting your account</h2>
 <p>In the app, open <strong>Account</strong> and tap <strong>Delete account</strong>. After Google confirms it is you, the app deletes your synced data, your Quick match and Play nearby entries, your friend requests and friendships, your username, the tournaments you host and your entries in others, the call records of your games and any game invites nobody has accepted; it replaces your name and photo with "Deleted player" and removes your chat lines in your other games (the moves and results stay for your opponents); then it deletes your sign-in account, and clears the device. If you have Pro, cancel it first in Manage subscription. Stripe keeps billing records it must keep by law. See <a href="./delete-account.html">Delete account</a>. You can also ask us at <span class="ph">[to be added: contact email]</span>.</p>
