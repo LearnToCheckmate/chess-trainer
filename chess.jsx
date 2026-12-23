@@ -11825,7 +11825,11 @@ function AppMain(){
         try{if(sfReadyRef.current&&await ensureAna())pv=await sfBestLine(fen,ms,(x)=>{if(x&&(x.mpv||1)===1)sc=x;});}catch(e){pv=null;}return {pv,sc};};
       let J=null;try{J=await freeJudge(F.K,search,FREE_MS);}catch(e){J=null;}
       if(!live())return;
-      const pv=(J&&J.r)?J.r.pv:null;const v=J?J.v:freeNetVerdict(F.K,null);
+      const pv=(J&&J.r)?J.r.pv:null;let v=J?J.v:freeNetVerdict(F.K,null);
+      /* LS17 (his pick A on question 264: "any move that keeps the win is accepted"): a lesson with anyWin is an ending in which every move that is not stalemate and leaves nothing to take still
+         wins (king and queen, two rooks: the exact table, gates/lone-king-table.js), and those two are refused above. So a move that makes the mate much longer is kept there, and the note says so,
+         after the same second look a refusal gets. Two Bishops Mate, where a quiet move can throw the win away, keeps the net test. */
+      const _slow=!v.ok&&!!(_op&&_op.anyWin);if(_slow)v={ok:true,M:v.M};
       if(!v.ok){learnRepRef.current.miss=true;freeSet({...F,busy:false});setGame(g);setLastMv(F.last||null);setOpenStep(Math.min(line.length-1,F.hist.length-1));
         /* #550 HEX-T-15 (docs/hint-audit-2026-11-12): the two engine verdicts now name the king's answer - the reply the SAME search returned
            (pv[0], the move the mate distance was measured after) - so the line says where the king gets out rather than only that it did. */
@@ -11841,7 +11845,7 @@ function AppMain(){
       /* #550 HEX-T-15: a kept move on the book line gets the lesson's own note for it (the demo's reason), after the king's answer. Only while
          the move AND the reply are both the book's (off2 false), because a note describes the scripted position and may name the reply. */
       const _fn=off2?'':String((learnNotesRef.current||[])[iBook]||'').trim();
-      freeSet({hist:hist2,K:v.M,hint,off:off2,busy:false,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2713 '+san+': the king answers '+rsan+'.'+(_fn?(' '+_fn):'')+_stTail);repaint();
+      freeSet({hist:hist2,K:v.M,hint,off:off2,busy:false,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2713 '+san+': the king answers '+rsan+'.'+(_slow?' It still wins, but the mate is further away now.':'')+(_fn?(' '+_fn):'')+_stTail);repaint();
     })();
   };
   const sfxMove=(gB,mv)=>{try{if(!gB||!mv)return;const ng=makeMove(gB,mv);let k='move';if(ng&&ng.board&&isInCheck(ng.board,ng.turn))k='check';else if(mv.castle)k='castle';else if(mv.promo)k='promote';else if((gB.board&&gB.board[mv.tr]&&gB.board[mv.tr][mv.tc])||mv.epCap)k='capture';playSfx(k);}catch(e){}};

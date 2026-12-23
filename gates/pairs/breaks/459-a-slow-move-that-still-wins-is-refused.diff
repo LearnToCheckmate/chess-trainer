@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 3f36eaa9..2e912086 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11830,5 +11830,5 @@ function AppMain(){
+          wins (king and queen, two rooks: the exact table, gates/lone-king-table.js), and those two are refused above. So a move that makes the mate much longer is kept there, and the note says so,
+          after the same second look a refusal gets. Two Bishops Mate, where a quiet move can throw the win away, keeps the net test. */
+-      const _slow=!v.ok&&!!(_op&&_op.anyWin);if(_slow)v={ok:true,M:v.M};
++      const _slow=false;
+       if(!v.ok){learnRepRef.current.miss=true;freeSet({...F,busy:false});setGame(g);setLastMv(F.last||null);setOpenStep(Math.min(line.length-1,F.hist.length-1));
+         /* #550 HEX-T-15 (docs/hint-audit-2026-11-12): the two engine verdicts now name the king's answer - the reply the SAME search returned

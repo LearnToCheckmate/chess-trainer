@@ -11,12 +11,14 @@
 //             quickest mate against a king that defends as long as it can, one note a move; stage 1 closes where this gate's own flood says.
 //   TC-LS-458b (node) the failure line is legal, its marked move leaves a rook the king can take, and what is left on the board can still mate.
 //   TC-LS-458c (node) the app's check on every legal move of the positions met in 24 games: a move it passes is still a win by the exact table and
-//             leaves nothing to take; a move it refuses is stalemate or leaves the piece it names.
+//             leaves nothing to take; a move it refuses is stalemate or leaves the piece it names. And over every position of the ending: with nothing for the king
+//             to take and a move for it to make there is always a forced mate, which is why no other move is refused here (lessons.js anyWin).
 //   TC-LS-458d (node) what the refusal says is lost: "this mate needs both rooks" (one rook still wins), "both the rook and the knight" when the knight
 //             goes, and "the mate needs it" when nothing that can mate is left.
 //   TC-LS-458e practice opens on the lesson's position and on stage 1's goal, with no line-length strip, on a board that stands where the demo's did.
 //   TC-LS-458f a run that leaves the book with 1.Ra5+ and goes on with moves that are neither the book's nor the quickest: every move is one the exact
 //             table says still wins, every one is kept, the king answers each with a legal move that the board shows, and it ends in a flawless mate that banks the day.
+//             One of them makes the mate at least three moves longer; Two Bishops Mate would refuse it, here it is kept and the note says that the mate is further away.
 //   TC-LS-458g the words fit the board: after every kept move the note names the king's own reply, a lesson note shows only while move and reply are the
 //             demo's (off the book none does), and the stage closes on the move after which this gate's own flood finds the king shut in on the edge.
 //   TC-LS-458h the two refusals, met in play: a rook the king has walked up to and that is left there, and stalemate. Each says why, truly, and the board
@@ -47,6 +49,7 @@ L.run(async()=>{
       const W=M.sweep(S,H,{games:24});
       L.say(W.positions>=80&&W.stalemate>=5&&W.hangs>=100,'TC-LS-458c DENOMINATOR the app\'s check was asked about '+W.moves+' moves in '+W.positions+' positions of 24 games: '+W.stalemate+' stalemates and '+W.hangs+' pieces left were refused');
       L.say(W.passed>0&&W.drawPassed.length===0&&W.missed.length===0,'TC-LS-458c every one of the '+W.passed+' moves it passes still wins by the exact table and leaves nothing for the king to take',{throwAway:W.drawPassed.slice(0,5),missed:W.missed.slice(0,5)});
+      const Z=M.T.quiet('rr');L.say(S.anyWin===true&&Z.positions>1000000&&Z.draws===0,'TC-LS-458c over the whole ending, '+Z.positions+' positions with the king to move and nothing to take, '+Z.draws+' are no forced mate: every move that is not stalemate and leaves nothing to take still wins, so the lesson refuses no other (anyWin)',Z);
       L.say(W.wrongRefusal.length===0,'TC-LS-458c every one of the '+(W.stalemate+W.hangs)+' moves it refuses is stalemate, or leaves the piece it names where the king can take it',W.wrongRefusal.slice(0,5));
       const need=(fen)=>{const g=M.E.fromFEN(fen);const h=H.freeHangs(g.board,'w');return h?H.freeNeeds(g.board,'w',h)+' ('+h.sq+')':'nothing hangs';};
       const N=[['8/1k5R/R7/8/8/8/8/6K1 b - - 0 1','this mate needs both rooks (a6)'],['8/8/3k4/4N3/8/8/6K1/7R b - - 0 1','this mate needs both the rook and the knight (e5)'],['8/8/3k4/4R3/8/8/6K1/7N b - - 0 1','the mate needs it (e5)'],['8/8/3k4/4B3/8/8/6K1/7B b - - 0 1','the mate needs it (e5)'],['8/8/3k4/4Q3/8/8/6K1/8 b - - 0 1','the mate needs it (e5)']].map(([fen,want])=>({fen,want,got:need(fen)}));
@@ -63,10 +66,12 @@ L.run(async()=>{
     L.say(P.started&&!P.strip&&/^Stage 1 of 2 · The ladder: walk the king to the edge/.test(P.opening),'TC-LS-458e practice opens on the lesson\'s position and stage 1\'s goal, with no line-length strip: "'+P.opening+'"',{started:P.started,strip:P.strip});
     L.say(!!P.rect&&!!P.demoRect&&Math.abs(P.rect.y-P.demoRect.y)<0.6&&Math.abs(P.rect.w-P.demoRect.w)<0.6&&P.rect.w>374,'TC-LS-458e the practice board stands where the demo\'s did, at full width',{demo:P.demoRect,practice:P.rect});
     P.onRow=async(r)=>{if(r.n===1||r.mate)await b.shot('g458-'+(r.mate?'mate':'kept'));};
-    const R=await P.offTheBook({first:FIRST,slow:2});L.note('TC-LS-458f the run: '+line(R.rows)+' | a check of one move took '+secs(R.ms));
+    const R=await P.offTheBook({first:FIRST,slow:2,far:true});L.note('TC-LS-458f the run: '+line(R.rows)+' | a check of one move took '+secs(R.ms));
     const r1=R.rows[0]||{};const k=R.rows.filter(r=>r.kept),late=R.rows.filter(r=>r.cost>0);
     L.say(r1.kept===true&&r1.cost>0&&r1.replyLegal===true,'TC-LS-458f 1.'+FIRST+' is not the demo\'s move and mates '+r1.cost+' move later: it is KEPT and the king answers '+r1.reply,{note:r1.note});
     L.say(R.rows.length>=5&&late.length>=3&&k.length===R.rows.length&&R.rows.every(r=>r.cost!=null),'TC-LS-458f every one of the '+R.rows.length+' moves is kept: each still wins by the exact table, '+late.length+' of them are not the quickest and none after the first is the demo\'s',R.rows.map(r=>({n:r.n,san:r.san,cost:r.cost,kept:r.kept,note:r.kept?undefined:r.note})));
+    const FAR='It still wins, but the mate is further away now.',says=k.filter(r=>(r.rest||'').indexOf(FAR)>=0),far=R.rows.filter(r=>r.cost>=4);
+    L.say(far.length===1&&far[0].kept&&says.length===1&&says[0].n===far[0].n,'TC-LS-458f one of them, '+(far[0]?far[0].n+'.'+far[0].san+', makes the mate '+(far[0].cost-1)+' moves longer than it was':'none')+': kept, and its note alone says that the mate is further away now ("'+(far[0]&&far[0].note)+'")',{far:far.map(r=>r.n+'.'+r.san+' +'+r.cost),says:says.map(r=>r.n+'.'+r.san)});
     const ans=k.filter(r=>r.reply),best=ans.filter(r=>r.longest);
     L.say(ans.length>0&&best.length>=ans.length-1,'TC-LS-458f the king defends for itself: '+best.length+' of its '+ans.length+' answers hold out as long as any could ('+ans.map(r=>r.reply).join(' ')+')',ans.filter(r=>!r.longest).map(r=>r.n+'.'+r.san+' '+r.reply));
     L.say(R.mated&&/Flawless/.test(R.last)&&R.days===1,'TC-LS-458f the run ends in checkmate at move '+R.rows.length+', is flawless and banks the day ("'+R.last.slice(0,90)+'")',{days:R.days,last:R.last});

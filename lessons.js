@@ -674,10 +674,11 @@ const ENDGAMES=[
   { name:"King & Queen Mate", eco:"K+Q", side:"w", cat:"♚ Endgames & Theory",
     fen:"8/8/4k3/8/4K3/8/3Q4/8 w - - 0 1",
     /* LS17 (batch 18, B9; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, Kunal's A on question 264, 23 Dec 2026): the engine
-       picks the king's replies and judges the learner's move, as in Two Bishops Mate (freeMove). The box rule of Queen Mate: the Box Method would
-       refuse this lesson's own Qd7+ (the king's box goes from 5 squares to 18). The line and its notes are unchanged: by the exact table
+       picks the king's replies, as in Two Bishops Mate (freeMove). anyWin: with a queen every move that is not stalemate and leaves nothing for the king
+       to take still wins, in every position there is, so none is refused for being slow; one that makes the mate much longer is kept and the note says so.
+       The box rule of Queen Mate: the Box Method would refuse this lesson's own Qd7+ (the king's box goes from 5 squares to 18). The line and its notes are unchanged: by the exact table
        (gates/lone-king-table.js) every move of White's is a quickest mate and every answer a longest defence. */
-    defender:"free",
+    defender:"free", anyWin:true,
     stages:[
       { name:"Box it in", goal:"shut the king in with the queen and bring your own king up, until every square it can reach is on the edge.",
         rule:"Never leave the queen next to the king unless your own king guards it. Any move that keeps the win is accepted.", keep:["net"], done:"edge" },
@@ -711,9 +712,11 @@ const ENDGAMES=[
        its own replies and any move that keeps the win is accepted, as in Two Bishops Mate"). The engine picks the king's replies and judges the
        learner's move (freeMove). NOT the box rule King & Rook Mate uses, though the old line fitted it: over 1,500 positions the lesson can reach
        that rule refused more than a third of the quickest moves, and at the start 1.Ra5+, which mates one move later than the book's.
+       anyWin: with two rooks every move that is not stalemate and leaves nothing for the king to take still wins, in every position there is, so none is
+       refused for being slow; one that makes the mate much longer is kept and the note says so.
        The line is new: the old demo's king walked straight back, and a king that picks its own replies walks at the rooks instead. Every move of
        White's below is a quickest mate and every answer a longest defence, by the exact table (gates/lone-king-table.js). */
-    defender:"free",
+    defender:"free", anyWin:true,
     stages:[
       { name:"The ladder", goal:"walk the king to the edge one line at a time. One rook checks, the other holds the line behind it.",
         rule:"When the king comes next to a rook, slide that rook to the far side of the same line. Any move that keeps the win is accepted.", keep:["net"], done:"edge" },

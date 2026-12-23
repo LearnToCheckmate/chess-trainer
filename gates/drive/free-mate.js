@@ -127,8 +127,9 @@ async function practice(b,S){
   P.ply=0;
   const end=async(o)=>{const l=P.rows[P.rows.length-1]||{};return Object.assign({rows:P.rows,mated:!!l.mate&&E.getStatus(P.g)==='checkmate',last:l.note||'',days:await days(b,S.name),ms:P.rows.map(r=>r.ms)},o);};
   // A RUN OFF THE BOOK, NO HINTS: the named first move, then moves that keep the win but are neither the book's nor a quickest one (one slower, `slow`
-  // of them), then a quickest mate. Every move is one the exact table says still wins, so every one should be kept.
-  P.offTheBook=async(o={})=>{seed=o.seed||17;let slow=o.slow==null?2:o.slow;for(let n=0;n<(o.max||30);n++){let x=null;if(n===0&&o.first)x=o.first;else{const bk=P.S.line[P.ply];const s=slow>0?slower(P.g,1,bk):null;if(s){slow--;x=s.m;}else{const q=quickest(P.g,bk);x=q&&q.m;}}
+  // of them), then, with o.far, the first move met that makes the mate at least three moves longer (cost 4 or more), then a quickest mate. Every move is one
+  // the exact table says still wins, so every one should be kept.
+  P.offTheBook=async(o={})=>{seed=o.seed||17;let slow=o.slow==null?2:o.slow,far=!!o.far;for(let n=0;n<(o.max||30);n++){let x=null;if(n===0&&o.first)x=o.first;else{const bk=P.S.line[P.ply];const s=slow>0?slower(P.g,1,bk):null;const f=!s&&far?whites(P.g).filter(y=>y.cost!=null&&y.cost>=4&&!y.take&&y.st!=='checkmate').sort((p,q)=>p.cost-q.cost)[0]:null;if(s){slow--;x=s.m;}else if(f){far=false;x=f.m;}else{const q=quickest(P.g,bk);x=q&&q.m;}}
       const r=await P.play(x||'(no move)');if(!r.kept||r.mate||!r.replyLegal)break;}return end();};
   // THE REFUSALS NO ENGINE IS NEEDED FOR, met in play and not set up: play on (steering the king toward a stalemate) and, the first time each is on the board,
   // tap a move that leaves a piece the king can take - one the king has walked up to, when there is such a piece - and a move that is stalemate; then mate it.
