@@ -1811,7 +1811,19 @@ As a player practising the two-bishops mate, I play the method against a king th
 - A move that keeps the mating net is accepted. A stalemate, a bishop left where the king can take it, or a move that lets the king out of the net is refused with the reason, and the board does not move. (TC-LS-054, TC-LS-056)
 - The run ends at checkmate, however many moves it took. A clean run banks a day as before; a run with a hint or a refused move does not. After 50 of my moves without mate it is a draw (the 50-move rule). (TC-LS-055, TC-LS-056)
 - The progress text counts my moves ("move 5") rather than out of a fixed total, and the line-length strip is not drawn. The lesson screen's sizes hold at 375x761, 320x568 and 390x844: board top 92, note box 75, footer 61, practice buttons 44, no page scroll. (TC-LS-055)
-- No other lesson changes. (TC-LS-054)
+- The other mate lessons with such a king are US-R278's; every other lesson plays its line as before. (TC-LS-054)
+
+### US-R278 In the other mate lessons the king picks its own replies too, and any move that keeps the win counts
+*Added in batch 18 (#557, builder seat B9), jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23 (LS17): Kunal's pick A on question 264, 23 Dec 2026 - "The king picks its own replies and any move that keeps the win is accepted, as in Two Bishops Mate." Until then King and Queen, Two-Rook, Rook and Knight, and Bishop and Knight each played one fixed line and refused every other move as "not the line", moves that mate just as fast included. It extends US-R107; each lesson has its own test.*
+As a player practising a mate, I win it my own way against a king that tries to get out, and I am stopped only when a move gives the win away.
+- Two-Rook Checkmate: a good move that is not the demo's is kept, for example 1.Ra5+. The king walks up to the rooks, so the demo shows what to do then: slide that rook to the far side of the same line. (TC-LS-458a, TC-LS-458e, TC-LS-458f)
+- A rook left where the king can take it is refused with "this mate needs both rooks", because one rook would still win; stalemate is refused as a draw. The board does not move. (TC-LS-458c, TC-LS-458d, TC-LS-458h)
+- No move that still wins is refused, however slow. With a queen, two rooks, or rook and knight every move that leaves nothing for the king to take and is not stalemate still wins, in every position there is; one that makes the mate much longer is kept, and the note says that the mate is further away. (TC-LS-458c, TC-LS-458f, TC-LS-459c, TC-LS-459f, TC-LS-460c, TC-LS-460f)
+- What the note says fits the board: the king's own reply, the demo's note only while the game is still the demo's, and the stage line when the king is shut in on the edge. (TC-LS-458g, TC-LS-459g, TC-LS-460g)
+- Following the hints alone mates, from the first move and after leaving the book. The More sheet shows what goes wrong: the king takes a rook. (TC-LS-458b, TC-LS-458i)
+- King & Queen Mate: the same, for example 1.Qd5+ is kept. A queen left where the king can take her, and stalemate, are refused with the reason. The plan says what the old one got wrong: a queen a knight's move from the corner is stalemate, and the More sheet shows it. (TC-LS-459a, TC-LS-459b, TC-LS-459d, TC-LS-459e, TC-LS-459h, TC-LS-459i)
+- Rook & Knight Mate: the same; 1.Rh6+, refused until #557, is kept. A knight left to the king reads "this mate needs both the rook and the knight" (the rook alone still wins), a rook left reads "the mate needs it", and the More sheet shows the draw that follows. (TC-LS-460a, TC-LS-460b, TC-LS-460e, TC-LS-460h, TC-LS-460i)
+- In every lesson with such a king, Two Bishops Mate too, a move after which the mate can no longer come within 50 moves is refused, with how far away the mate is and how many moves are left. (TC-LS-460d, TC-LS-460j)
 
 ### US-R80 Stepping back from a tier's first puzzle keeps me in my tier
 *Added #547, from jobs/puzzles-previous-from-the-first-puzzle-wraps-to-the-hardest-2026-09-28.*
@@ -3035,6 +3047,20 @@ As a player on the Tactics page, I am always asked for a move, and each card sho
 - On the Deflection card one black piece stops the mate; my rook drags it to another square, and the mate it stopped is there. (TC-TS8d, TC-TS8h, TC-TS8j)
 - Whatever Black answers is mate at once, and no other first move wins. (TC-TS8e, TC-TS8f)
 - A rook move on the Pin card that keeps the pin is told why it is not the one. (TC-TS8i)
+### US-R274 Coach's take names the move that really cost the game
+*Added in batch 18 (#557, builder seat B12), jobs/coachs-take-picks-the-real-toughest-moment-2026-12-23 (RV53), one of the app audit's bugs he picked on Wed 23 Dec 2026 (finding A8-03): the summary of a lost endgame named 62...h5 "a game-deciding swing", a move the review grades Excellent with Black already winning.*
+As a player reading the summary of a reviewed game, the toughest moment Coach's take names is the slip that cost the most, so it is the move worth looking at first.
+- It is always a move graded Inaccuracy, Mistake, Blunder or Miss, and of those the one that cost the most winning chances. In a game already won or lost no move is the toughest by the size of its score alone. (TC-RV53)
+- "A game-deciding swing" is said only of a move that decided the game: that side was not clearly behind before it, the other side was winning after it, it never got back into the game, and it lost. In a game I won it is never said of my move. (TC-RV53)
+- A game that ended in stalemate says so first: which move left whom without a legal move, and the mate or the win it let go. (TC-RV53)
+- The words are the same upright and sideways. (TC-RV53)
+### US-R277 After a rank up I start the next rank's puzzles with one tap, or stay
+*Added in batch 18 (#557, builder seat B13), jobs/the-rank-up-card-offers-the-next-tier-2026-12-23 (PZ12): Kunal's pick A on question 254, 23 Dec 2026, from the app audit's finding A4-01 - "The Rank up card's main button becomes Start Apprentice puzzles (the next tier's name each time) and opens that tier at its first unsolved puzzle; a quieter Stay in Novice under it goes on as today. On the last tier the card keeps Continue." Until then the card said the next rank was ten solves away, its one button was Continue, and Next then served puzzle 11 of the rank I had just finished, which counted for nothing it had promised.*
+As a player who has just reached a new rank, I go on to the next rank's puzzles with one tap, or stay where I am.
+- The main button names the next rank, Start Apprentice puzzles, and opens that rank at its first puzzle I have not solved. (TC-PZ12b, TC-PZ12c, TC-PZ12d)
+- Under it, quieter, Stay in Novice closes the card and leaves me on the puzzle I solved; in Free play it reads Stay in free play. (TC-PZ12b, TC-PZ12e, TC-PZ12f)
+- On the last rank there is no next one: the card keeps its one button, Continue. (TC-PZ12g)
+
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.

@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 5653603..d2cf08a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -19578,5 +19578,5 @@ function AppMain(){
+               jump two ranks when the next tier was already done in free play, and in free play he is in no tier at all. The top rank has no next tier, so it keeps Continue. */}
+           {(()=>{const _i=PZ_TIERS.indexOf(pzCelebrate),_n=_i>=0?PZ_TIERS[_i+1]:null;const _main={...btn('var(--acf)','none','var(--acInk,#0b0d10)'),width:'100%',minHeight:44,fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)'};
+-            if(!_n)return(<button onClick={()=>setPzCelebrate(null)} style={_main}>Continue</button>);
++            if(!_n||_n)return(<button onClick={()=>setPzCelebrate(null)} style={_main}>Continue</button>);
+             const _here=(pzTrainTier!=null&&PZ_TIERS[pzTrainTier])?PZ_TIERS[pzTrainTier].name:'free play';
+             return(<><button data-ct="pz-rank-start" onClick={()=>{setPzCelebrate(null);pzEnterBrowse(pzNextInTier(pzSolvedMap,_i+1),_i+1);}} style={_main}>{'Start '+_n.name+' puzzles'}</button>

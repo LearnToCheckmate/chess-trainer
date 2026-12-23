@@ -1,0 +1,63 @@
+{
+ "job": "the-four-other-mates-get-a-defender-that-chooses-2026-12-23",
+ "about": "Batch 18 (#557, LS17), the first of the four mates: Two-Rook Checkmate practised against a king that picks its own replies (gate 458, every line). Graded: the lesson and its demo against the exact table (gates/lone-king-table.js), the app's own check on some 5,000 moves, the opening of practice, a run off the book, the two refusals (a rook left to the king, stalemate), the words after every move, and two runs by the hints alone. NOT COVERED: sizes other than 375x761 (gate 84 holds the lesson screen's sizes with the same king), and a phone's own engine speed (the harness gives the engine a fixed number of positions to look at).",
+ "gate": "gates/regress/458-two-rook-mate-the-king-picks-its-replies.js",
+ "checks": [
+  "^TC-LS-458"
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "the lesson, its demo and the app's check (node)",
+   "match": "^TC-LS-458[abcd]? "
+  },
+  {
+   "name": "practice opens",
+   "match": "^TC-LS-458e "
+  },
+  {
+   "name": "a run off the book",
+   "match": "^TC-LS-458(f|g off the book)"
+  },
+  {
+   "name": "the two refusals",
+   "match": "^TC-LS-458h "
+  },
+  {
+   "name": "by the hints alone",
+   "match": "^TC-LS-458(i|g by the hints)"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "two-rooks-go-back-to-one-fixed-line",
+   "patch": "breaks/458-two-rooks-go-back-to-one-fixed-line.diff",
+   "why": "the lesson loses its free defender and its stages, as it was before this job: practice plays the script, 1.Ra5+ is refused as not the line and the king has no replies of its own",
+   "mustFailIn": [
+    "the lesson, its demo and the app's check (node)",
+    "practice opens",
+    "a run off the book",
+    "by the hints alone"
+   ]
+  },
+  {
+   "name": "a-piece-left-to-the-king-is-let-through",
+   "patch": "breaks/458-a-piece-left-to-the-king-is-let-through.diff",
+   "why": "the app's own check no longer sees a piece the king can take: the move is kept, the king takes the rook, and the note says no more than that the mate is further away now. Only the node check and the refusals can see it",
+   "mustFailIn": [
+    "the lesson, its demo and the app's check (node)",
+    "the two refusals"
+   ]
+  },
+  {
+   "name": "the-app-never-notices-the-run-left-the-book",
+   "patch": "breaks/458-the-app-never-notices-the-run-left-the-book.diff",
+   "why": "the run counts as on the demo whatever the king answers: the demo's notes are shown over positions they do not describe, and the hint is the demo's next move instead of the engine's",
+   "mustFailIn": [
+    "a run off the book",
+    "by the hints alone"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
