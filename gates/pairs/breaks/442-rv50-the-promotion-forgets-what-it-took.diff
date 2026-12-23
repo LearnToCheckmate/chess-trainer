@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2304b2f1..5f128053 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1546,5 +1546,5 @@ function moveGist(pos,mv){
+        promotions the audit read said 'It makes a passed pawn' (18...dxc1=Q, a pawn that took a rook and became a queen): the pawn is gone, and the rook and
+        the new queen were not mentioned. The new piece is named, after the piece it took, and the passed-pawn reading below is not asked of a pawn that promotes. */
+-    if(mv.promo)D.push({r:95,s:(cap?('takes the '+PNAME[cap.t]+' and '):'')+'makes a new '+(PNAME[mv.promo]||'queen')});
++    if(mv.promo)D.push({r:95,s:'makes a new '+(PNAME[mv.promo]||'queen')});
+     // --- castling reads for itself
+     if(mv.castle){D.push({r:50,s:'castles the king to safety'});}
