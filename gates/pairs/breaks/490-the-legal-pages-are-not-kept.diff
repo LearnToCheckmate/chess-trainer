@@ -1,0 +1,18 @@
+diff --git a/sw.js b/sw.js
+index 8b6adead..a4258090 100644
+--- a/sw.js
++++ b/sw.js
+@@ -12,5 +12,5 @@ const FRESH_WAIT_MS = 3000;   // #550 ERR-09, #557 SP4: how long app code may ta
+ // network. They are asked for again behind a new build (keepLegal), so a kept copy is never older than the app beside it.
+ const LEGAL = ['./privacy.html','./terms.html','./refund.html','./delete-account.html'];
+-const ASSETS = ['./','./index.html','./app.js','./lessons.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm'].concat(LEGAL);
++const ASSETS = ['./','./index.html','./app.js','./lessons.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm'];
+ const keepLegal = (c) => Promise.all(LEGAL.map((u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, r) : null).catch(() => {})));
+ // WITH NO NETWORK AND NOTHING KEPT: the app opens at the app's own address only. It used to be handed back for every address, so a legal link
+@@ -69,5 +69,5 @@ self.addEventListener('fetch', (e) => {
+       const keep = res.clone(), last = res.clone();   // cloned before the page can start reading res
+       const build = !!hit && url.pathname.endsWith('/app.js');   // another app.js than the one kept: a new build
+-      stored = caches.open(CACHE).then((c) => c.put(e.request, keep).then(() => build ? keepLegal(c) : null)).catch(() => {});
++      stored = caches.open(CACHE).then((c) => c.put(e.request, keep).then(() => null)).catch(() => {});
+       return { res, whole: last.blob() };
+     });

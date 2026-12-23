@@ -3161,6 +3161,12 @@ As a player looking down my games, I can see at a glance which cards a review ha
 - After its review the card shows the review's own counts, the summary's, each above 0 in its grade's colour. (TC-RV60)
 - The mark that says my opponent played a Brilliant is on a card only when a review found one. (TC-RV60)
 - Nothing else on the card moves when the review lands, and both looks read at 4.5 to 1 or better. (TC-RV60)
+### US-R301 With no network the legal links open their pages
+*Added in batch 18 (#557, builder seat B12), jobs/legal-links-open-with-no-network-2026-12-23 (HM15), one of the app audit's fixes he took on Wed 23 Dec 2026 (finding A7-08): offline, Privacy, Terms, Refunds and Delete account each opened a second copy of the app instead of the page.*
+As a player with no network, I tap a legal link in the Menu and read the page it names.
+- The four pages open from the copies kept on the device. They are kept again with every new build, and a page opened with a network is the network's. (TC-HM15)
+- Any other address of the app says "No connection", with a button to try again and one that opens the app; it is never the app itself. (TC-HM15)
+- The app still opens with no network, as before. (TC-HM15)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
