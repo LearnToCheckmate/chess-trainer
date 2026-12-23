@@ -12,7 +12,7 @@ S = /tmp/claude-0/-home-user-chess-trainer/b6e970b2-dd05-5460-9815-e9766458d6a3/
    and the board colours' save waits for the pull. Then ACCOUNT2-2, P1: on a full phone a signed-in player's new progress is neither on the phone nor in the account (the wrap throws before the change is counted).
    ACCOUNT2-5, P1 (tried in node): his own account leaves the list on BOTH phones when two lists add up to more than eight and the friends are not answered about: acctsCut (chess.jsx 708) must rank his (by
    his answer or in a box) before not answered about. Seat B1 or B2. The reader's report so far: account2.md beside this file. It goes on after that (agent ab9cc31a4fd14e21e).
-3. Gate 513 block D at 375x761: signing in with no connection is red twice (S/int/out/look/wb12-513d.out): B12 said a second red is an app fault. Seat B12.
+3. (DONE by the lead, 4:14pm: gate 513 is 120 of 120 on 8cc0ebda. It was the test's own speed: it pressed Not now 6 ms after Start and 15 points away, which HM14 rightly drops.)
 4. The lesson bubble at his size (LS13, LS14), seen by the orchestrator on ff491770: the bubble is 66 tall with a text window of 32, notes of two lines are cut under the fade with 21 points free above. Seat B5 or B11.
 
 ## THE SEATS (merge = safe to merge as it stands)
@@ -37,9 +37,24 @@ S = /tmp/claude-0/-home-user-chess-trainer/b6e970b2-dd05-5460-9815-e9766458d6a3/
 | B17 | b18-b17-records | test records | see its last message below |
 Landing, first open with the old worker (B12's mix.js and landing.js): all eight mixes of old and new page, app and lessons open everything; nobody stays on "Loading".
 
+## Since the seats stopped (the lead, 4:00 to 4:20pm ET)
+Merged: B17's last cuts (78dc8d78), RV74 whole (4233d7c5: its node part 27 of 27, his 40 games read; gates 535, 318, 133, 443, 21 and 67 run in the round). Pushed: 8cc0ebda, start check 36 of 36.
+Reds met by the round, the tests' own, mended: 471 (cut the app by a line HM14 lengthened), 513 (above), 469 (its filler pushed every stored review out: since RV71 an app write on a full phone lets the oldest
+reviews go; the filler now writes underneath the app; block A 10 of 10).
+Reds still open, both red twice or by a number, neither read to its cause:
+- 479, TC-LS18q, Queen Mate: the Box Method, off the line with Qg2, closed while the king was moving, opened again: Hints lights nothing (on: []). Red twice, 4:06pm and 4:12pm; King & Queen Mate passes the same step.
+  hintMove (chess.jsx 14427) needs learnLine[openStep] and side to move; the opened-again line seems to stop at his own move. Seat B9 (lessons-6). Output: S/int/out/look/ls18q.out.
+- 493, TC-LY33e at 820x1180: the lesson board stands 2.13 points lower than Tactics' (226.13 against 224). Seat of LY33.
+B4's last words: RV74 done. RV76 (3dff84d0) NOT to merge: gate 540 cannot run yet (line 24 lacks the engine's two lines: S/f-b4s/pv76.js with a turn, WT=S/f-b4s/wt15), its three breaks are not cut, nothing seen in a
+browser. An older false sentence, not RV74's: 174493762134 15.Bxe6 "wins a pawn", though 16.Rxe6 would lose the queen on f1: for the next sentence job. Owed: RV64's pins in gate 26; gate 529's output and picture.
+B17's last words: S/f-b17/state.md, step by step. The proof runner is pid 13854, 120 items, about 20 hours; after a restart: bash S/f-b17/proof/start.sh. b18-b17-fast (62caadbb) is NOT to merge.
+The ten jobs of the second audit (docs/run-answers-4 v1) are filed and on the table: LS34, PZ21 to PZ24, RV77, PL17, RV78, HM21, RV79; the P1 ones (LS34, PZ21, PZ22) come before the bigger pieces he picked.
+Also from the orchestrator: in the mistakes drill the bar writes the score from the player's side (his game k050 reads -6.4 to -9.9 where White wins): every place that writes a score is read once more before
+RV47's check passes. Seat B1.
+
 ## Waiting for Kunal or the orchestrator
 q24 (BR8), QA8's, q30 = Desk 289, q31 after 281, q32 = Desk 290, ON5's recording; to be written with pictures: WB2 looks, WB11 texts, LY36, the two lesson demos, video calls with strangers from Quick match (pick: friends only).
-q33 answered: chess-tracker.html and gen_tracker.py go; a Quick match counts in the rating with both ratings at that moment (a small job, PL17); the analysis board in practice stays as it is.
+q33 answered: chess-tracker.html and gen_tracker.py go; a Quick match counts in the rating with both ratings at that moment (a small job, PL18: PL17 is taken by the second audit); the analysis board in practice stays as it is.
 
 ## Found on the way, no job yet
 Stockfish's licence (GPL 3) and the piece sets' are named nowhere in the app; the menu has no link to the support page; a Quick match entry stays when the app is closed while searching; a call's connection
