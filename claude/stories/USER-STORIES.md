@@ -1809,17 +1809,17 @@ As a beginner training in my tier, tapping Previous on its first puzzle takes me
 ### US-R81 When a solved puzzle's explanation is longer than its box, the box says there is more
 *Added #547, from jobs/pz-solved-explanation-longest-curated-still-overruns-the-new-box-2026-09-28.*
 As a player reading why a puzzle's answer works, I can tell when the explanation continues below what I can see, and reach the rest with one tap.
-- While text is hidden below the box, a "▾ more" chip is on screen; each tap scrolls the box, and the chip goes when the end is reached. Where the text fits, there is no chip. (TC-R85)
-- At rest the box shows whole lines: no line of the explanation is painted cut through its glyphs at the box's bottom edge. (TC-R112)
+- [RE-KEYED batch 18 LY26, his picture H, 19 Dec 2026: what the app says after a move is in the white bubble over the card] While some of it is past the bubble's room its last line fades, and its own scroll reaches the rest. Where it fits, nothing fades. (TC-R85)
+- At rest the bubble shows whole lines: no line of the explanation is painted cut through its glyphs at its bottom edge. (TC-R112)
 
 ### US-R82 A hint I asked for stays while I keep trying
 *Added #547, from jobs/pz-one-message-slot-overwrites-the-hint-2026-09-28.*
 As a player stuck on a puzzle, the hint I asked for stays on screen while I try moves, and a second wrong move tells me where to look next instead of repeating itself.
-- After 💡 Hint, a wrong move shows its ✗ line in the verdict box and the hint stays in the header; it is still there after a second wrong move. (TC-R86)
+- After 💡 Hint, a wrong move shows its ✗ line in the white bubble (the verdict box until batch 18 LY26) and the hint stays in the header; it is still there after a second wrong move. (TC-R86)
 - The second wrong move on the same puzzle points at 👁 Show rather than printing the first sentence again. (TC-R86)
 - The same holds with the phone turned sideways: in the landscape rail the hint takes the counter row, a wrong move does not replace it, and the board does not move. (TC-R86b, #549)
 - The whole hint reads: no puzzle's hint needs more lines than the hint box draws, at any supported width, so the instruction half is never cut off behind an ellipsis - as the header shows it, with the motif and level in front on a short phone. (TC-PZ-04, TC-PZ-04b, TC-PZ-04c; #550 item (139), #553 B3)
-- The whole wrong-move line reads too, the second one's 'Tap 👁 to see the move.' included: on his phone (375x761) a line longer than the one-line row shows whole over the top of the board for its 3 s, as it does at 320x568, and the board neither moves nor shrinks for it. (TC-R342, TC-R343, TC-R344; #553, Amber: flags/amber-553-pz-long-wrong-line-overlay)
+- The whole wrong-move line reads too, the second one's 'Tap 👁 to see the move.' included: [RE-KEYED batch 18 LY26, his picture H, 19 Dec 2026: what the app says after a move is in the white bubble over the card] on his phone (375x761) and at 320x568 it is whole in the bubble above the board until he closes it or the app says something else, and the board neither moves nor shrinks for it. (TC-R342, TC-R343, TC-R344)
 
 ### US-R83 Starting to practise a lesson moves nothing on screen
 *Added #547, from jobs/lesson-moves-head-and-action-row-jump-12px-demo-to-practice-2026-09-29 (Kunal's N-lesson-3, 13 Sep 2026).*
@@ -2227,10 +2227,10 @@ As a player reviewing a game on my phone, the board is as wide as the screen wit
 ### US-R126 When a drill's explanation is longer than its box, I can tell, and I can read the rest
 *Added #550, AUD-R13 of the app audit (P1); Kunal's ruling on this box: "Don't change the size just allow the player to scroll through the text".*
 As a player who solved a drill card, a long explanation keeps its box's size but shows that there is more, and one tap scrolls to it, so I never read a sentence cut off with no sign of the rest.
-- An explanation longer than its box shows a "more" chip inside the box, a thumb's height. (TC-R193a)
-- Tapping it scrolls the explanation. (TC-R193b)
-- Solving the card does not move the board. (TC-R193c)
-- On his phone (375x761) as at 320x568, a long Brilliant explanation folds to whole lines with the chip over none of them, one tap shows every line, and a second tap folds it again. (TC-R338; #553, jobs/brilliant-drill-explanation-is-never-fully-readable-on-kunals-phone-2026-11-13)
+- [RE-KEYED batch 18 LY26, his picture H, 19 Dec 2026: what the app says after a move is in the white bubble over the card] An explanation longer than the bubble's room shows whole lines and fades the last. (TC-R193a)
+- All of it can be read by scrolling the bubble. (TC-R193b)
+- Solving the card does not move the board, and the bubble is over none of it. (TC-R193c)
+- On his phone (375x761) as at 320x568, a long Brilliant explanation shows whole lines, the close over none of them, every word of it can be scrolled to, and the close shows the card again. (TC-R338)
 
 ### US-R127 The app calls a move Brilliant when chess.com would, and misses none of chess.com's
 *Added #550, item (17), jobs/one-brilliant-rule-with-its-sentence-replaces-twelve-items-2026-11-03; Kunal's answers B9C-BRIL-RULE2 "on" (on now, then trim: miss none, few extras) and B10-SHIP-ON "on"; rule 3 of docs/brilliant-rule-3-design-2026-11-10 at its recommended dial.*
@@ -2379,10 +2379,10 @@ As a signed-in player opening the app on another device, the chess.com and Liche
 ### US-R148 A message appearing or going moves nothing, and the short phones' puzzle board is full width
 *Added #550, run-answers build__1794388896663-a42; Kunal, 12 Nov: "We can do the overlays ... make sure the board is maximized and there are no jumps on the page."*
 As a player on a short phone, the puzzle board fills the width, and a hint, a wrong-move note or the explanation after a solve never moves anything on the page.
-- The board and every button stay where they were through hint, wrong move, step, solve and the note fading, on Puzzles and in the mistakes drill. (TC-R216a)
+- The board and every button stay where they were through hint, wrong move, step, solve and the note closing, on Puzzles and in the mistakes drill. (TC-R216a)
 - Nothing scrolls in any of those states. (TC-R216b)
 - At 320x568 and 375x667 the Puzzles board is the full width. (TC-R216c)
-- The wrong-move note is an overlay that fades, and the motif and level live behind the Hint. (TC-R216d)
+- The wrong-move note is the white bubble above the board; it stays until its close or the next thing the app says (batch 18 LY26; it was an overlay that faded), and the motif and level live behind the Hint. (TC-R216d)
 
 ### US-R149 Home is one centred column at every window size
 *Added #550, run-answers build__1794388896663-hold-landing (desktop check, DSK-01/02); Kunal, 12 Nov: "It should continue to look like that ... when I expand the screen ... it looks messy and loses all alignment."*
@@ -2431,7 +2431,7 @@ As a player moving between screens, the back and menu buttons are always in the 
 - The screen title is centred on the screen (within 2pt), 18pt weight 800, in one typeface on every screen. (TC-R215b)
 - Tactics and Strategy action buttons (Hint, Show answer, Next motif, Prev, Next) are 44 high. (TC-R215c)
 - The Tactics and Strategy boards sit at one top and one size, the screen width at 375x761, 375x667 and 320x568, with no page scroll. (TC-R215d)
-- The Tactics answer opens over the board; showing it moves and shrinks nothing. (TC-R215e)
+- The Tactics answer opens in the white bubble over the card, over no square of the board (batch 18 LY26; it was over the board's foot); showing it moves and shrinks nothing. (TC-R215e)
 - In a lesson the close X is the bar's first button and ⋯ its last, in the demo and in practice, with one ⋯ on screen. (TC-R215f)
 - On a short upright phone (under 700 tall) the lesson's rows under the board fold into the bar - Now I'll try it is a bar button, the practice row sits in the bar, Other lines is in the ⋯ sheet - and the board is the screen width at 320x568. (TC-R215g)
 - At an online game's end the board stays the screen width on his phone and the page does not scroll; the panel is rows of 44pt buttons. (TC-R215h)
@@ -2931,11 +2931,11 @@ As a player, in every move list - Play, Pass & Play, Review, and the analysis bo
 ### US-R207 On a short phone a long wrong-try line on Tactics shows what fits and a more button opens the rest
 *Added in batch 14 (#553), jobs/tactics-strategy-wrong-chess-and-messages-2026-11-12, on Kunal's Desk Q68 pick (6:06pm EST Mon 23 Nov 2026, "A more button"; docs/run-answers orchestrator-B14-Q68-2026-11-23): "on short phones the lines stay at full size and the same text; the box shows what fits, and a more button opens the rest, as the puzzle explanation box does today; no 11.5px text and no faded sliver." Amber: flags/amber-553-tactics-wrong-more. It replaces US-R188's smaller-text clause.*
 As a player on a short phone who just tried the wrong move, I read the card's line at the same size and in the same words as on a tall phone, and I can open the part that does not fit.
-- On my phone (375x761) nothing changes: the card's name, the line and the idea all show and there is no more button. (TC-R298, TC-R262)
-- When the line is taller than the room in the card box at its full size (320x568), the box shows the whole lines that fit, never a cut line, the line itself does the cutting inside the box, and the puzzle explanation's "more" chip sits at the box's foot with no word under it; it shows exactly when the line does not fit. (TC-R298)
-- The more chip's room is kept only under the last line that shows, so the lines above it run the box's full width and a few more words show before more (Kunal's pick B on card 80, run-answers orchestrator-B14-Q7-2026-11-24; added at #553 by seat B2). (TC-R412)
-- Tapping more opens the whole line over the box, on screen above the tab bar, at the box's own size; "less" closes it; the board, the box and the buttons do not move. (TC-R298)
-- While a wrong-try line shows, the box does not fade and nothing in it (the idea, the card's name) shows as a part-line; on 375x667, where the line fits but the idea after it does not, the idea is not drawn until the line goes. (TC-R299)
+- [RE-KEYED batch 18 LY26, his picture H, 19 Dec 2026: what the app says after a move is in the white bubble over the card] On my phone (375x761) every wrong-try line is whole in the bubble, nothing to scroll. (TC-R298, TC-R262)
+- When the line is longer than the room over the board at its full size (320x568), the bubble takes that room and its words scroll inside it to the last one; it is over no square of the board. (TC-R298)
+- Its close shows the card again; the board, the card and the buttons do not move. (TC-R262, TC-LY26f)
+- While a wrong-try line shows, the card does not fade and nothing in it shows as a part-line. (TC-R299)
+- The card's own task shows whole lines only at 320x568, with a more tap that opens all of it in the bubble; the tap's room is kept only on the line it ends (Kunal's pick B on card 80, which TC-R412 read on the wrong-try line until that line left the card). (TC-LY21g3a to d, gate 433)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
