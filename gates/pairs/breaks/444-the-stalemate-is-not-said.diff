@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+index 07dd61c0..502fd242 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3464,5 +3464,4 @@ function coachTakeMsg(rv){const an=(rv&&rv.analysis)||[];if(!an.length)return ''
+       msg+=' The toughest moment was '+(_cw.name||psan(tI))+(revDecided(rv,tI)?' (a game-deciding swing).':(_l>=90&&_l<800)?(' (about '+(_l/100).toFixed(1)+' pawns).'):'.')+(_cw.why?(' '+_cw.why):'');}
+     if(blun>=2){msg+=' Several outright blunders: a short daily puzzle habit is the fastest fix.';}}
+-  if(stale)msg=stale+' '+msg;
+   return msg;}
+ function revBubble(o){o=o||{};const bl=o.bl||0,mi=o.mi||0,br=o.br||0,won=!!o.won,lost=!!o.lost,tough=o.tough||'';

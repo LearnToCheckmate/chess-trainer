@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 07dd61c0..5782e72f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3430,5 +3430,5 @@ function coachWorst(rv,i,uc){const out={name:'',why:''};try{const a=rv.analysis[
+ const TOUGH_GRADES=/^(Inaccuracy|Mistake|Blunder|Miss)$/;
+ function revToughI(rv,uc){try{const an=(rv&&rv.analysis)||[],bk=(rv&&rv.summary&&rv.summary.book)||0;let wI=-1,wD=0,bad=0;
+-    an.forEach((a,i)=>{if(!a)return;if(uc&&revMover(rv,i)!==uc)return;const L=effLabel(a.cls,i,bk);if(L==='Blunder'||L==='Mistake')bad++;if(!TOUGH_GRADES.test(L||''))return;const d=a.wdrop||0;if(d>wD){wD=d;wI=i;}});
++    an.forEach((a,i)=>{if(!a)return;if(uc&&revMover(rv,i)!==uc)return;const L=effLabel(a.cls,i,bk);if(L==='Blunder'||L==='Mistake')bad++;const d=a.loss||0;if(d>wD){wD=d;wI=i;}});
+     return bad>0?wI:-1;}catch(e){return -1;}}
+ function revWinner(rv){try{const R=rv.headers&&rv.headers.Result;if(R==='1-0')return 'w';if(R==='0-1')return 'b';if(R==='1/2-1/2')return '';
