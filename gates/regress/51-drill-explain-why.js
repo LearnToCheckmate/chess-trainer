@@ -6,7 +6,7 @@
 // four of its designed negative controls. Two changes were made to it here, both flagged in place:
 //   (1) THE SPLIT the patch asked for. Its own verdict said the content assertions are geometry-invariant by
 //       construction - the sentence is built in JS at the capture site with no viewport term - so they run at
-//       Kunal's phone ONLY (375x761 with insets since batch 18 QA33; 375x730 before), and only the three FIT assertions sweep all seven widths. See "GEOMETRY" below.
+//       Kunal's 375x761 ONLY (with insets, R19, since batch 18 QA33), and only the three FIT assertions sweep all seven widths. See "GEOMETRY" below.
 //   (2) A5 AND B4 CORRECTED, with the measurement that forced it, at "THE BAND ASSERTION" below. Read that
 //       paragraph before changing them back.
 //
@@ -43,7 +43,7 @@
 // with it and delete this paragraph.
 //
 // GEOMETRY, AFTER THE SPLIT. The sentence's CONTENT has no viewport term, so every content assertion runs at
-// Kunal's phone (375x761 with insets, R19; 375x730 until batch 18 QA33) and the gate says so in its output. What IS geometry-dependent is whether the sentence
+// Kunal's 375x761 (with insets, R19, since batch 18 QA33) and the gate says so in its output. What IS geometry-dependent is whether the sentence
 // FITS: the verdict box is maxHeight 74 with overflowY auto, so a longer explanation is CLIPPED rather than
 // wrapped. B6/B7/B8 therefore run at all seven widths.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED (jobs/four-gates-force-a-three-worker-pool-and-never-

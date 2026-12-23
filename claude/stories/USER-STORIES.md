@@ -37,7 +37,7 @@ from the gate sources at main f3ae36a, not read from prose [R18].*
 
 **Intersection: 3 members (320x568, 375x761, 390x844).** A clause that names neither set names nothing.
 
-**BOTH SETS NAME HIS PHONE, 375x761, AND 375x730 IS IN NEITHER [batch 18, build #557, QA33; #545, item (55); #549, item (110);
+**BOTH SETS NAME 375x761, THE DEVICE, AND 375x730 IS IN NEITHER [batch 18, build #557, QA33; #545, item (55); #549, item (110);
 jobs/registers-canonise-375x730-after-r19-settled-761-2026-10-06].** prompts/common R19 settled the device on 2026-10-03:
 his layout viewport is **375x761** (his own 2026-09-14 diagnostics: vw 375, vh 761, boardPx 349.04), and the figure 730
 is wrong as a statement about the device. From #545 to #556 both sets carried 375x730, the gates' superseded column,
