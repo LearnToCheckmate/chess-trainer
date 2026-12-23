@@ -76,7 +76,7 @@ const BANDS=['brilliant','best','excellent','good','inaccuracy','mistake','blund
 const bandsIn=(s)=>{const t=' '+String(s||'').toLowerCase()+' ';return BANDS.filter(b=>t.indexOf(b)>=0);};
 const GENERIC=/isn't it/;
 
-const SWEEP=['kunal761'].concat(L.TA7);
+const SWEEP=[...new Set(['kunal761'].concat(L.TA7))];   // de-duplicated: kunal761 is THE DRILL SEVEN's phone member since batch 18 QA33, so it is visited once
 const GEOS=process.env.CT_GEO52?SWEEP.filter(n=>process.env.CT_GEO52.split(',').indexOf(n)>=0):SWEEP;
 
 // the verdict box and its readability, in one read: text, at-rest paint of its first line and its last character,
@@ -143,7 +143,7 @@ const REJ2=(san)=>new RegExp('^✗ '+_esc(san)+"( isn't it either\\. Tap 👁 to
 const playMore=async(b,uci)=>{await b.move(uci.slice(0,2),uci.slice(2,4),900);await b.settle(1600);return {v:await verdict(b),left:await storeLen(b)};};
 
 L.run(async()=>{
-  L.note('GEOMETRIES THIS RUN: '+GEOS.join(', ')+(process.env.CT_GEO52?'   *** NARROWED by CT_GEO52 - NOT the full sweep ***':'   (full sweep: kunal761 + THE DRILL SEVEN)'));
+  L.note('GEOMETRIES THIS RUN: '+GEOS.join(', ')+(process.env.CT_GEO52?'   *** NARROWED by CT_GEO52 - NOT the full sweep ***':'   (full sweep: THE DRILL SEVEN, whose phone member is kunal761)'));
   L.note('CONTENT assertions run at kunal761 only. Input count: 4 mine: moves on one card + 1 move on the benchmark card.');
 
   // ===== CONTENT, at Kunal's phone =====================================================================

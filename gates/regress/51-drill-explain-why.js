@@ -6,7 +6,7 @@
 // four of its designed negative controls. Two changes were made to it here, both flagged in place:
 //   (1) THE SPLIT the patch asked for. Its own verdict said the content assertions are geometry-invariant by
 //       construction - the sentence is built in JS at the capture site with no viewport term - so they run at
-//       Kunal's 375x730 ONLY, and only the three FIT assertions sweep all seven widths. See "GEOMETRY" below.
+//       Kunal's 375x761 ONLY (with insets, R19, since batch 18 QA33), and only the three FIT assertions sweep all seven widths. See "GEOMETRY" below.
 //   (2) A5 AND B4 CORRECTED, with the measurement that forced it, at "THE BAND ASSERTION" below. Read that
 //       paragraph before changing them back.
 //
@@ -43,7 +43,7 @@
 // with it and delete this paragraph.
 //
 // GEOMETRY, AFTER THE SPLIT. The sentence's CONTENT has no viewport term, so every content assertion runs at
-// Kunal's 375x730 and the gate says so in its output. What IS geometry-dependent is whether the sentence
+// Kunal's 375x761 (with insets, R19, since batch 18 QA33) and the gate says so in its output. What IS geometry-dependent is whether the sentence
 // FITS: the verdict box is maxHeight 74 with overflowY auto, so a longer explanation is CLIPPED rather than
 // wrapped. B6/B7/B8 therefore run at all seven widths.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED (jobs/four-gates-force-a-three-worker-pool-and-never-
@@ -110,6 +110,7 @@
 // CONTROL-RECORD: 42041fe 2026-11-11 total=62 red=1 scope=env:CT_GEO51=375x730 how=#550 item (61): chess.jsx's quiet-position hint ('No tactic to spot here - look for the move that improves your worst piece.') replaced by 'Look for a forcing move here: a check or a capture.' (trial 21eb8bf7bc84) - TC-R16 B5c[1/1] on the quiet card c6d4 red; every other line green
 // CONTROL-RECORD: 6ebc189 2026-11-06 total=69 red=4 scope=env:CT_GEO51=375x730,320x568 how=#549 item (113) TC-R16 B11b, pz-float gains paddingBottom:40 once the card is solved so the board drops when the verdict lands, trial md5 6ab721ae0ed1 - FAIL TC-R16 B11b at 4 of 4 (dTop 40 and 36.5) with B11a green; the HEAD trial 1f47e032b8e7 reads 119 pass 0 fail over the full sweep
 // CONTROL-RECORD: 03f1aea 2026-11-06 total=89 red=1 scope=full how=#549 item (13) TC-R103 A every-card form run against the #548 capture code (search on the card's own position, the first-move guard drops e6d7), trial md5 f2281c9d65cf - FAIL TC-R103 A (1 of 2); the fixed trial f29eb175f86d reads 90 pass 0 fail
+// CONTROL-RECORD: 2184ab23 2026-12-23 total=82 red=1 scope=trial:6b461e92060a how=batch 18 B3 QA33, the phone member moved to 375x761: a CSS rule injected into chess.jsx that paints ONLY at height 740-780 and width <= 380 (375x761, not 375x730): the lesson note pushed 24px, Start game 60px, the drill verdict's pz-top divs clipped to 14px (trial 6b461e92060a over the #557 head 5a9859a1's chess.jsx) - TC-R16 B7[1/1] at 375x761 KUNAL red, every other line green; the head (trial a298cc24cc66) 82/0, and the gate as it was (375x730) on the same control at CT_GEO51=375x730 stays green
 'use strict';
 // CONTROL-RECORD: 872b8f44 2026-12-01 total=16 red=6 scope=trial:97e93043c3ef how=#554 B4f: TC-R16 A1 re-pinned (at least 1 captured, among them the Blunder 15...Nxd7), run on the lead head with the drill's capture of Blunders switched off (caps.push skipped for a Blunder) - A1 red (nothing captured), and the per-card lines that need a card red with it (TC-R103 A, A2, A2b and two more); the re-pinned gate 71/0 on the lead head (trial 28cdae0f20e6, one card: 10...cxb5 is an Inaccuracy at 64 MB) and 122/0 on 1d5dab0c, the commit before e6aeb3ac (trial c796c6507703, both cards)
 // CONTROL-RECORD: 88e2cf41 2026-12-01 total=16 red=6 scope=trial:f75ada1861b5 how=#554 B2 item 38, the floor's FELL on 88e2cf41 (the record above cites 872b8f44, the commit BEFORE 2c3284d1 re-pinned TC-R16 A1, so the audit compared it with the gate as it was before that re-pin): the same mutation on today's tree, the drill's capture of Blunders switched off (if(_S!=='Blunder')caps.push) - A1 red (nothing captured) and TC-R103 A, A2, A2b, A10-A12 and B5c with it; real bundle 3c9a0a6ae886 71/0
@@ -155,10 +156,14 @@ const ACCT={ct_acctask_swept:'1',ct_grades2:'0',ct_accts:['cc:dukekarlcountisoua
 //   short-corner band is a SECOND named set and to say which set each story clause means. That belongs to
 //   test-authoring and to the two files it owns, not here, and the finding is reported on the job.
 // the seven geometries prompts/test-authoring names. 375x679 (the harness default 'kunal') is NOT one of them.
-// CT_GEO51='375x730' narrows the sweep for a control run. The gate PRINTS the list it ran, every time, so a
+// CT_GEO51='375x761' (375x730 before batch 18 QA33) narrows the sweep for a control run. The gate PRINTS the list it ran, every time, so a
 // narrowed run can never be read as a full one - the #388 lesson is that a green whose scope is not stated is
 // worth less than it looks. gates/gates.sh must NEVER set it.
-const ALLGEOS=[{w:320,h:568,n:'320x568'},{w:360,h:640,n:'360x640'},{w:375,h:667,n:'375x667'},{w:375,h:730,n:'375x730 KUNAL',content:true},{w:390,h:844,n:'390x844'},{w:414,h:896,n:'414x896'},{w:440,h:956,n:'440x956'}];
+// MOVED [batch 18 B3, QA33; jobs/registers-canonise-375x730-after-r19-settled-761-2026-10-06]: the phone member is 375x761 with insets 51,31
+// (GEOS.kunal761, prompts/common R19) in place of the superseded 375x730 column, here, in gates/lib.js TA7 and in USER-STORIES.md's THE DRILL
+// SEVEN in one change (gates/audit/geometry-sets.sh G1/G4). The other six carry no insets. This gate pins no per-geometry number, so nothing
+// was re-pinned: every assertion is a property (fits, not cut, inside the viewport, does not move).
+const ALLGEOS=[{w:320,h:568,n:'320x568'},{w:360,h:640,n:'360x640'},{w:375,h:667,n:'375x667'},{w:375,h:761,safe:'51,31',n:'375x761 KUNAL',content:true},{w:390,h:844,n:'390x844'},{w:414,h:896,n:'414x896'},{w:440,h:956,n:'440x956'}];
 const GEOS=process.env.CT_GEO51?ALLGEOS.filter(g=>process.env.CT_GEO51.split(',').some(x=>g.n.indexOf(x)===0)):ALLGEOS;
 // the one geometry the content assertions run at, per the split. A10-R4 [antagonist A round 4]: the split was `g.n===CONTENT_GEO` with
 // CONTENT_GEO='375x730 KUNAL' - a comparison of a geometry's DISPLAY LABEL, which r19-phone-geometry.sh's A4 could not see and which a
@@ -285,7 +290,7 @@ L.run(async()=>{
         const wantB=said?('e4 forces mate in '+WORD[n]+'.'):'e4 starts a forced mate.';
         L.say(String(bw).indexOf(wantB)>=0&&String(bv).indexOf(wantB)>=0&&!(said?/forced mate/:/mate in/).test(bw+' '+bv),'TC-R555q3 the best move forces mate in '+n+': the card says "'+wantB+'" in its why and its verdict: why "'+bw+'", verdict "'+bv+'"',{n,bw,bv});}}}
   // ===== PHASE 1: THE CAPTURE. A real review, by the app, into localStorage. =============================
-  const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'drill-explain',store:ACCT});await b.open();
+  const b=await L.launch({geo:'kunal761',name:'drill-explain',store:ACCT});await b.open();
   const stamp=await b.stamp();L.note('bundle on the page: '+stamp);
   L.note('GEOMETRIES THIS RUN: '+GEOS.map(g=>g.n).join(', ')+(process.env.CT_GEO51?('   *** NARROWED by CT_GEO51='+process.env.CT_GEO51+' - this run does NOT cover the full sweep ***'):'   (full sweep)'));
   L.note('SPLIT: content assertions run at '+CONTENT_GEO+' only (no viewport term in the sentence); B6/B7/B8 (the FIT) run at every geometry above.');
@@ -451,7 +456,7 @@ L.run(async()=>{
   if(N>0){
     const legacy={...mis[0]};delete legacy.why;delete legacy.hint;
     legacy.ts=1600000000000;legacy.played=String(mis[0].played||'');legacy.last=mis[0].last||null;
-    const b2=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'drill-explain-merge',store:{...ACCT,ct_mymistakes:[legacy]}});await b2.open();
+    const b2=await L.launch({geo:'kunal761',name:'drill-explain-merge',store:{...ACCT,ct_mymistakes:[legacy]}});await b2.open();
     L.note('PHASE 1B seeded a legacy row: fen='+String(legacy.fen).slice(0,40)+'...  why=<STRIPPED>  hint=<STRIPPED>  ts='+legacy.ts);
     await b2.tile('Review');await b2.settle(700);
     await b2.page.locator('[data-ct="game-row"]').first().click();
@@ -509,7 +514,7 @@ L.run(async()=>{
     const seen=[],hints=[];const isC=(g.content===true);let quietN=0;
     for(let i=0;i<N;i++){
       // ONE entry seeded, so the drill opens on it: deterministic, and no 'solved before' carry-over.
-      const c=await L.launch({geo:L.geoKey({w:g.w,h:g.h,safe:''}),name:'drill-'+g.n.replace(/\s+/g,'_')+'-'+i,store:{ct_mymistakes:[_graded(mis[i])],ct_pool:'3'}});await c.open();
+      const c=await L.launch({geo:L.geoKey({w:g.w,h:g.h,safe:g.safe||''}),name:'drill-'+g.n.replace(/\s+/g,'_')+'-'+i,store:{ct_mymistakes:[_graded(mis[i])],ct_pool:'3'}});await c.open();
       await c.tile('Review');await c.settle(700);
       const r=await drillSolve(c,mis[i]);
       if(!r.box){L.say(false,'TC-R16 B0['+(i+1)+'] '+g.n+' the verdict box was not on screen after solving - nothing to measure');await c.close();continue;}
@@ -573,7 +578,7 @@ L.run(async()=>{
   // (precondition), the review must actually finish (precondition), and then neither pool may gain a row.
   {
     const ID='cc:dukekarlcountisouard99';
-    const c=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'drill-not-mine',store:{...ACCT,ct_acctmine:{[ID]:false},ct_mymistakes:[],ct_mybrilliancies:[]}});await c.open();
+    const c=await L.launch({geo:'kunal761',name:'drill-not-mine',store:{...ACCT,ct_acctmine:{[ID]:false},ct_mymistakes:[],ct_mybrilliancies:[]}});await c.open();
     await c.tile('Review');await c.settle(700);await require('../drive/review').openAdd(c);   /* RV41 (#557): the account chips are folded into Add games with games stored */
     const chip=await c.page.evaluate(()=>{const e=document.querySelector('[data-ct="acct-mine"]');return e?{t:(e.innerText||'').trim(),p:e.getAttribute('aria-pressed')}:null;});
     L.say(!!chip&&chip.t==='not mine'&&chip.p==='false','TC-R74 PRECONDITION the account chip reads "not mine" - the switch the player sets is on screen, and set',chip);

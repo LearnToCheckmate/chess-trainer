@@ -24,8 +24,9 @@ The audit of 2026-09-14 asked for one of the two to be renamed, and asked for it
 ## Which height means his phone (R19, settled 2026-10-03)
 
 **A clause about what Kunal sees names 375x761 (`GEOS.kunal761`).** 375x730 (`kunal730`) is the gates' superseded
-column, not the device: it stays in THE DRILL SEVEN and THE LESSON THREE only because gates 51 and 48 still drive it,
-and naming a set means "what these gates drive". The full statement is the section THE GEOMETRY SETS, NAMED ONCE in
+column, not the device, and since batch 18 (build #557, QA33) it is in neither THE DRILL SEVEN nor THE LESSON THREE:
+gates 51 and 48 moved to `kunal761` and the two sets moved with them, because naming a set means "what these gates
+drive". The full statement is the section THE GEOMETRY SETS, NAMED ONCE in
 `USER-STORIES.md`; a geometry that is a legitimate column outside both sets (375x568, 730x375, 320x540 and so on)
 stays and is named as a column, never as the phone. [batch 18, B3, jobs/registers-canonise-375x730-after-r19-settled-761-2026-10-06]
 
