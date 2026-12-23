@@ -1,0 +1,29 @@
+{
+ "job": "smallest-text-is-12-points-board-letters-grow-with-the-board-2026-12-21",
+ "about": "LY27 (batch 18, B6): no text under 12 outside the board letters, and every board's letters on the one rule max(9, round(square x 0.26)), at his phone (375x761), the small phone (320x568) and sideways (761x375). Narrowed to four screens to keep a try short: Tactics, Strategy, the Game-setup sheet over a live game and the Review at ply 31. The other screens, the 820x1180 Home tagline (TC-LY27i), the denominator (TC-LY27e) and the two source lines (TC-LY27f) are covered by the gate's own full run and its CONTROL-RECORD, not by a break here.",
+ "gate": "gates/regress/422-smallest-text-is-12-board-letters-one-rule.js",
+ "env": {
+  "CT_G422_STATES": "tactics,strategy,play-setup-over-a-game,review-ply31"
+ },
+ "checks": [
+  "TC-LY27[bcd] "
+ ],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "env": {"CT_G422_GEOS": "kunal761"}},
+  {"name": "small-320", "env": {"CT_G422_GEOS": "se"}},
+  {"name": "sideways-761x375", "env": {"CT_G422_GEOS": "w761h375"}}
+ ],
+ "breaks": [
+  {"name": "tactics-letters-back-at-9", "patch": "breaks/422-tactics-letters-back-at-9.diff",
+   "why": "the Tactics and Strategy boards draw their letters at a fixed 9 again instead of the one rule: TC-LY27c must go red on both",
+   "mustFailIn": ["kunal761", "small-320"]},
+  {"name": "reset-warning-back-under-12", "patch": "breaks/422-reset-warning-back-under-12.diff",
+   "why": "the Game-setup sheet's reset warning is 11.5 again: TC-LY27b must go red on the sheet over a live game",
+   "mustFailIn": ["kunal761", "small-320", "sideways-761x375"]},
+  {"name": "tactics-name-11-on-a-narrow-phone", "patch": "breaks/422-tactics-name-11-on-a-narrow-phone.diff",
+   "why": "the motif's and the idea's name under the count is 11 at 340 wide or less again: TC-LY27b must go red on Tactics and Strategy at 320x568",
+   "mustFailIn": ["small-320"]}
+ ],
+ "timeoutSec": 900
+}
