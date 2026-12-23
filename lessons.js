@@ -710,7 +710,8 @@ const ENDGAMES=[
     fen:"8/8/8/3k4/R7/8/8/6KR w - - 0 1",
     /* LS17 (batch 18, B9; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, Kunal's A on question 264, 23 Dec 2026: "the king picks
        its own replies and any move that keeps the win is accepted"). The king answers from an exact table of the ending (chess.jsx mateTable), and
-       so do the refusals and the hint: stalemate and a rook left to the king are refused, every other move still wins and is kept. NOT the box rule King &
+       so do the refusals and the hint: stalemate and a rook left to the king are refused, every other move still wins and is kept. (One rook still wins, but not by this mate, so the rule and the plan
+       say 'keeps both rooks and the win'.) NOT the box rule King &
        Rook Mate uses, though the old line fitted it: over 1,500 positions the lesson can reach that rule refused more than a third of the quickest moves,
        and at the start 1.Ra5+, which mates one move later than the book's.
        The line is new: the old demo's king walked straight back, and a king that picks its own replies walks at the rooks instead. Every move of
@@ -718,7 +719,7 @@ const ENDGAMES=[
     defender:"exact",
     stages:[
       { name:"The ladder", goal:"walk the king to the edge one line at a time. One rook checks, the other holds the line behind it.",
-        rule:"When the king comes next to a rook, slide that rook to the far side of the same line. Any move that keeps the win is accepted.", keep:["net"], done:"edge" },
+        rule:"When the king comes next to a rook, slide that rook to the far side of the same line. Any move that keeps both rooks and the win is accepted.", keep:["net"], done:"edge" },
       { name:"Mate on the edge", goal:"checkmate it there.",
         rule:"One rook holds the line next to the edge, the other checks along the edge.", keep:["net"], done:"mate" }
     ],
@@ -730,7 +731,7 @@ const ENDGAMES=[
         notes:["The same start: check on the 5th rank, with the rook on a4 holding the 4th.","The king goes up, toward your other rook.","Check on the 6th rank.","Now the king stands next to the rook on a6 and attacks it.","Rh7+?? checks with the other rook. Nothing guards the rook on a6.","The king takes it. One rook can still mate, but that is the longer King & Rook Mate. The rook on a6 had to move first: Rg6, still on the 6th rank."] }
     ],
     idea:"Two rooks mate a lone king with no help at all: the 'ladder', or 'lawnmower'. One rook checks while the other holds the line behind, and the king is walked to the edge one line at a time. When the king comes next to a rook, slide that rook to the far side and go on.",
-    plans:"Check with one rook while the other holds the line behind the king, then swap jobs. A rook the king comes next to slides to the far side of the same line first. In practice the king picks its own way, and any move that keeps the win is accepted, not only the moves shown.",
+    plans:"Check with one rook while the other holds the line behind the king, then swap jobs. A rook the king comes next to slides to the far side of the same line first. In practice the king picks its own way, and any move that keeps both rooks and the win is accepted, not only the moves shown.",
     line:["Rh5+","Kc6","Ra6+","Kb7","Rg6","Kb8","Rh7","Kc8","Rg8#"],
     notes:[
       "The ladder begins. This rook checks on the 5th rank, the one on a4 holds the 4th: the king can only go up.",
@@ -797,20 +798,21 @@ const ENDGAMES=[
     ] },
   { name:"Two Bishops Mate", eco:"2B", side:"w", cat:"♚ Endgames & Theory",
     fen:"8/8/4k3/8/3BK3/8/4B3/8 w - - 0 1",
-    /* #549 item (85), Kunal's 'one-first' (questions/endgame-lessons-should-the-defender-choose-2026-10-10): the TRIAL lesson.
-       In practice the defender chooses its own moves (the engine) and any move that keeps the mating net is accepted; the
-       line and notes below stay as the demo. Only this lesson carries it until he has judged it. flags/amber-549-two-bishops-free-defender */
-    defender:"free",
+    /* #549 item (85), Kunal's 'one-first' (questions/endgame-lessons-should-the-defender-choose-2026-10-10): the TRIAL lesson for a king that picks its own
+       replies. LS24 (batch 18, B9; jobs/two-bishops-mate-plays-from-the-exact-table-and-its-first-note-is-true-2026-12-23): the king answers from an exact table of the ending (chess.jsx mateTable), like the four other
+       mates (LS17), and so do the refusals and the hint. The engine it asked until then refused any move that made the mate three moves longer. Now only stalemate, a bishop left to the
+       king and a move that gives the win away are refused; every other move still wins and is kept.
+       The demo is unchanged but for its first note, which said that 1.Bc4+ mates faster. It does not: by the exact table (gates/lone-king-table.js) 1.Be5 is a quickest first move, mate in
+       12, and 1.Bc4+ takes one move more. White's 3.Kd6 gives two moves away, and so does the king's 2...Kc8 before it: in practice the king plays 2...Kd8 there, and the run goes its own way. */
+    defender:"exact",
     /* LS5 (batch 17, B6; Kunal's Desk 194 B, 15 Dec 2026: "convert King and Rook Mate and Two Bishops Mate to stages"), converted IN PLACE so
-       no stored lesson index moves. The free defender stays (the lead's ruling, 2:37am EST: his 'one-first' answer is not dropped): the
-       engine still chooses the king's replies and still judges the net (freeMove). The stages keep only 'net' - the engine's own test -
-       because the box rule is useless for two bishops: measured with the app's stageBox, the book's own Be5 grows the box 25 -> 36 and Bg3
-       35 -> 38, and in four engine-against-engine games from this position (Stockfish 300 ms a move) the winning side's moves grew it 3 to 6
-       times a game. A stage closes on the board: 'corner' (stageCorner: every square the king can reach is on the edge within two squares of
-       one corner), then mate. On the book line 8.Bh4+ closes stage 1 (box a8 b8 c8). */
+       no stored lesson index moves. The stages keep only 'net', which refuses nothing of its own: the box rule of King & Rook Mate is useless for two bishops. Measured with
+       the app's stageBox, the demo's own Be5 grows the box 25 -> 36 and Bg3 35 -> 38, and in four engine-against-engine games from this position (Stockfish 300 ms a move)
+       the winning side's moves grew it 3 to 6 times a game. A stage closes on the board: 'corner' (stageCorner: every square the king can reach is on the edge within two
+       squares of one corner), then mate. On the demo 8.Bh4+ closes stage 1 (box a8 b8 c8). */
     stages:[
       { name:"Into the corner", goal:"herd the king into a corner, until every square it can reach is on the edge within two squares of one corner.",
-        rule:"Two bishops side by side make a wall the king cannot step through; your own king does the pushing. Any move that keeps the mating net is accepted.", keep:["net"], done:"corner" },
+        rule:"Two bishops side by side make a wall the king cannot step through; your own king does the pushing. Any move that keeps the win is accepted.", keep:["net"], done:"corner" },
       { name:"Mate in the corner", goal:"checkmate it there.",
         rule:"Do not shut the last square without check: a king with no move that is not in check is stalemate, a draw.", keep:["net"], done:"mate" }
     ],
@@ -820,13 +822,13 @@ const ENDGAMES=[
          and the king on a8 is not in check and has no move - stalemate, a draw (checked with the app's own move code: getStatus). */
       { name:"Stalemate in the corner", why:"The king is in the corner, but 11.Be5 takes its last square without check: it has no move and is not in check - stalemate, a draw. In the corner, give check (Bb7+) or leave it a square.",
         line:["Be5","Kd7","Kd5","Kc8","Kd6","Kb7","Kc5","Kc8","Bb5","Kb7","Bg3","Kc8","Kb6","Kd8","Bh4+","Kc8","Bf6","Kb8","Ba6","Ka8","Be5"],
-        notes:["The dark bishop takes d6 and f6: a wall. (Bc4+ mates faster here; the wall is the method to learn.)", "The king backs away.", "Your king steps in front, taking c6, d6 and e6.", "The king runs for the queenside, away from your king.", "Follow it. Your king does the pushing; the bishops only fence.", "It heads for the a-file.", "Your king takes b6 and c6, keeping it boxed.", "Back it goes.", "The light bishop joins. From b5 it covers a6, c6 and d7.", "The king shuffles.", "A waiting move. The dark bishop stays on the h2-b8 diagonal, so c7 and b8 stay covered.", "It has to move again.", "Your king moves to b6, taking a7, b7 and c7.", "The king tries to slip out on the d-file.", "Check on the h4-d8 diagonal turns it back.", "Back to c8.", "The dark bishop guards d8, so the king is caught on the back rank, near the corner.", "It steps toward the corner.", "The light bishop takes b7 and c8. Only a8 is left.", "Into the corner.", "Be5?? takes b8 - but it is not check, and the king on a8 has no move left: a7 and b7 are your king's, b8 the bishop's. Stalemate: a draw. The book plays Bb7+ here, a check, and mates next move."] }
+        notes:["The dark bishop takes d6 and f6, and your king holds d5, e5 and f5: a wall. The king can only step back.", "The king backs away.", "Your king steps in front, taking c6, d6 and e6.", "The king runs for the queenside, away from your king.", "Follow it. Your king does the pushing; the bishops only fence.", "It heads for the a-file.", "Your king takes b6 and c6, keeping it boxed.", "Back it goes.", "The light bishop joins. From b5 it covers a6, c6 and d7.", "The king shuffles.", "A waiting move. The dark bishop stays on the h2-b8 diagonal, so c7 and b8 stay covered.", "It has to move again.", "Your king moves to b6, taking a7, b7 and c7.", "The king tries to slip out on the d-file.", "Check on the h4-d8 diagonal turns it back.", "Back to c8.", "The dark bishop guards d8, so the king is caught on the back rank, near the corner.", "It steps toward the corner.", "The light bishop takes b7 and c8. Only a8 is left.", "Into the corner.", "Be5?? takes b8 - but it is not check, and the king on a8 has no move left: a7 and b7 are your king's, b8 the bishop's. Stalemate: a draw. The book plays Bb7+ here, a check, and mates next move."] }
     ],
     idea:"Two bishops and a king can force mate, but only in a corner. Work the bishops side by side to build a wall, herd the lone king to the corner, and bring your own king up to finish.",
-    plans:"Keep the bishops on adjacent diagonals so they fence the enemy king toward a corner; march your king up for support; then mate with both bishops raking the corner squares.",
+    plans:"Keep the bishops on adjacent diagonals so they fence the enemy king toward a corner; march your king up for support; then mate with both bishops raking the corner squares. In practice the king picks its own way, and any move that keeps the win is accepted, not only the moves shown.",
     line:["Be5","Kd7","Kd5","Kc8","Kd6","Kb7","Kc5","Kc8","Bb5","Kb7","Bg3","Kc8","Kb6","Kd8","Bh4+","Kc8","Bf6","Kb8","Ba6","Ka8","Bb7+","Kb8","Be5#"],
     notes:[
-      "The dark bishop takes d6 and f6: a wall. (Bc4+ mates faster here; the wall is the method to learn.)",
+      "The dark bishop takes d6 and f6, and your king holds d5, e5 and f5: a wall. The king can only step back.",
       "The king backs away.",
       "Your king steps in front, taking c6, d6 and e6.",
       "The king runs for the queenside, away from your king.",
@@ -904,7 +906,7 @@ const ENDGAMES=[
         notes:["The same start: the knight goes to the center, guarded by your king.","The king walks up to the knight.","Check: the rook takes the whole d-file from the king.","The king steps to e6.","Rd6+?? checks from a square next to the king, and neither your king nor the knight guards it.","The king takes the rook. A king and a knight cannot mate: a draw."] }
     ],
     idea:"A rook, a knight and your king force mate together. The rook cuts the king off and gives the mate along the edge; the knight and your king take away its escape squares.",
-    plans:"Bring the knight to the center where your king guards it, cut the king off with the rook, and walk your king up beside the knight. Once the king is on the edge, check along it with the rook. In practice the king picks its own way, and any move that keeps the win is accepted, not only the moves shown.",
+    plans:"Bring the knight to the center where your king guards it, cut the king off with the rook, and walk your king up beside the knight. Once the king is on the edge, check along it with the rook. In practice the king picks its own way, and any move that keeps both pieces and the win is accepted, not only the moves shown.",
     line:["Ne5","Kd6","Rc1","Ke7","Rc8","Ke6","Rc6+","Ke7","Kf5","Kf8","Kf6","Kg8","Rc8+","Kh7","Nd3","Kh6","Rh8#"],
     notes:[
       "The knight goes to the center, taking d7, f7, c6 and g6 from the king. Your king guards it.",

@@ -1,0 +1,59 @@
+{
+ "job": "one-type-scale-on-every-screen-pictures-first-2026-12-22",
+ "about": "Gate 497 whole. Every screen it opens at 375x761 with his insets (and a lesson, Tactics, a puzzle and the drill sideways with the real insets), each text found by its words and read as drawn: card titles 15, body text 14, small labels 12.5, nothing else between the steps but the fitted texts the gate names; the board where it was with the old sizes put back. The three places kept from growing (Achievements, Your coach, the Brilliant moves sheet) at 375x761, 320x568 and sideways against the old sizes and spacing on the same page. NOT COVERED: the screens the gate does not open (tournaments, players near by, the review's wait screen), larger text on the phone, his own font (the test browser draws a wider one).",
+ "gate": "gates/regress/497-one-type-scale-on-every-screen.js",
+ "checks": [
+  "TC-LY29"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the openings list",
+   "match": "kunal761 openings list: "
+  },
+  {
+   "name": "the friends page",
+   "match": "kunal761 friends: "
+  },
+  {
+   "name": "Achievements upright",
+   "match": "kunal761 Achievements: "
+  },
+  {
+   "name": "Achievements on the small phone",
+   "match": "se Achievements: "
+  },
+  {
+   "name": "Achievements sideways",
+   "match": "side Achievements: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-lesson-rows-title-back-to-its-old-size",
+   "patch": "breaks/497-a-lesson-rows-title-back-to-its-old-size.diff",
+   "why": "the names in the lesson lists are 13.5 again on a phone held upright, the size between body text and a small label they had",
+   "mustFailIn": [
+    "the openings list"
+   ]
+  },
+  {
+   "name": "the-achievement-cards-on-their-old-padding",
+   "patch": "breaks/497-the-achievement-cards-on-their-old-padding.diff",
+   "why": "a kept place allowed to grow: the achievement cards take the new sizes on their old padding, so they are taller and one sentence takes a third line",
+   "mustFailIn": [
+    "Achievements upright",
+    "Achievements on the small phone"
+   ]
+  },
+  {
+   "name": "the-friends-page-left-at-its-old-sizes",
+   "patch": "breaks/497-the-friends-page-left-at-its-old-sizes.diff",
+   "why": "a screen added since the pictures left as it was: the friends' names 14, the sentences and labels 13",
+   "mustFailIn": [
+    "the friends page"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

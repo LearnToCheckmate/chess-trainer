@@ -1,0 +1,41 @@
+{
+ "job": "the-fork-and-pawn-fork-examples-end-in-a-win-2026-12-23",
+ "about": "Batch 18 TS10 (the app audit's A6-15): the Fork and Pawn fork cards of Tactics end in a win. Graded in Node, on the cards read out of the bundle: the stored move is the engine's first choice by 2 pawns or more and the line the card plays out ends 4 pawns or more ahead, at depth 20 (TC-TS10a, b); Black's reply and the follow-up are the engine's (TC-TS6n, o); what the bubble asks for is what the follow-up does (TC-TS6l). NOT COVERED: the cards on the screen (gates 465 and 175 draw them) and his look.",
+ "gate": "gates/regress/465-tactics-plays-the-win-out.js",
+ "checks": [
+  "^TC-TS(10|6[lno])"
+ ],
+ "env": {
+  "CT_G465_BLOCKS": "facts,engine"
+ },
+ "build": "always",
+ "situations": [
+  {
+   "name": "the two fork cards",
+   "match": "^TC-TS10"
+  },
+  {
+   "name": "all seven lines",
+   "match": "^TC-TS6"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-fork-cards-end-level-again",
+   "patch": "breaks/465-the-fork-cards-end-level-again.diff",
+   "why": "the two positions as they were: after the line a knight is left against two pawns, and two pawns against a knight, which the engine calls level",
+   "mustFailIn": [
+    "the two fork cards"
+   ]
+  },
+  {
+   "name": "black-answers-the-pawn-fork-badly",
+   "patch": "breaks/465-black-answers-the-pawn-fork-badly.diff",
+   "why": "Black's reply on the Pawn fork card is the knight to a7, which the engine puts well behind its best: the card would win against a mistake",
+   "mustFailIn": [
+    "all seven lines"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

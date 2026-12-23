@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index ab330f4..73adc3f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1737,7 +1737,7 @@ const ACC_ANY=0.5;   // what a loss of any size costs to begin with
+ // what one move costs its side: the scores before and after it in hundredths of a pawn, White's view - the same two its grade is read from. Every row of a review carries it (acost).
+ function accCost(beforeW,afterW,mover){if(!(winDrop(beforeW,afterW,mover)>0))return 0;const s=mover==='w'?1:-1,p=(cp)=>100/(1+Math.exp(-ACC_CURVE*s*cp));return ACC_ANY+Math.min(ACC_CAP,p(beforeW)-p(afterW));}
+ // moves: the review's rows of one side's moves outside the book; book: how many book moves it made. null when there is no move to judge.
+-function gameAcc(moves,book){const m=(moves||[]).filter(o=>!(o&&o.cls&&o.cls.label==='Forced')),n=m.length+(book||0);return n?100-ACC_RATE*m.reduce((t,o)=>t+((o&&o.acost)||0),0)/n:null;}
++function gameAcc(moves,book){const m=(moves||[]).filter(o=>!(o&&o.cls&&o.cls.label==='Forced')),n=m.length;return n?100-ACC_RATE*m.reduce((t,o)=>t+((o&&o.acost)||0),0)/n:null;}
+ 
+ /* #464, jobs/review-grade-counts-vs-the-moves-they-name. THE BOOK REASSIGNMENT LIVED IN ONE PLACE AND HAD THREE
+    CONSUMERS, SO THE NUMBER ON THE SUMMARY AND THE MOVES IT NAMED WERE COMPUTED BY DIFFERENT RULES.
