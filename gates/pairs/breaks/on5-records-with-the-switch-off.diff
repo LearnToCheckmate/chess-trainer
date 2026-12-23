@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index aa48122b..73599f6d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7771,7 +7771,7 @@ function AppMain(){
+     const dl=(e.srv!=null&&o.off!=null)?Math.round(e.at+o.off-e.srv):null;
+     return {ms:dl,up:null,text:nm+' got: '+(dl!=null?(dl+'ms after server'):(e.srv==null?"no server time (sender's readout is off)":'clock offset not measured yet'))};};
+   useEffect(()=>{
+-    const on=!!(layoutInfo||layoutGrid);odOnRef.current=on;
++    const on=!!(layoutInfo||layoutGrid);odOnRef.current=true;
+     if(!on){odRef.current={off:null,rtt:null,log:[],seen:-1,gid:null};return;}
+     const id=(opponent==='online'&&onlineGame&&onlineGame.id&&onlineGame.status==='active')?onlineGame.id:null;if(!id)return;
+     const o=odRef.current;if(o.gid!==id){o.gid=id;o.log=[];o.seen=(onlineGame.moves||[]).length;}

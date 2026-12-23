@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index aa48122b..37afdb98 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7762,7 +7762,7 @@ function AppMain(){
+     const srv=(d.dbg&&d.dbg.n===n)?odMs(d.dbg.at):null;
+     const own=o.log.find(x=>x.side==='sent'&&x.n===n);
+     if(own){if(own.srv==null&&srv!=null){own.srv=srv;odSettle(own);setOdTick(x=>x+1);}return;}
+-    if(n>o.seen){o.log.push({n:n,san:mv[n-1],side:'got',at:now,srv:srv});if(o.log.length>40)o.log.shift();o.seen=n;setOdTick(x=>x+1);}
++    if(n>o.seen){o.seen=n;}
+     else{const g=o.log.find(x=>x.side==='got'&&x.n===n);if(g&&g.srv==null&&srv!=null){g.srv=srv;setOdTick(x=>x+1);}}};
+   /* what the readout prints for one entry: ms is the headline number (ack for a sent move, after-server for a received one) */
+   const odRow=(e)=>{const o=odRef.current;const nm=Math.ceil(e.n/2)+(e.n%2?'.':'...')+(e.san||'');
