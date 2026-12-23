@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 5d18f5e7..ce69b5da 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6498,5 +6498,5 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+     const _ms={flex:'1 1 auto',minWidth:0,minHeight:TOP_SZ,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:0,lineHeight:1.18,overflow:'hidden',padding:0,margin:0,background:'none',border:'none',fontFamily:'inherit',color:'inherit'};
+     const _mid=(<><span data-ct="tactics-count-txt" style={{fontSize:(vwT<=340?12.5:13.5),lineHeight:'15px',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>{tab==='motifs'?(<span style={{textDecoration:'underline dotted',textUnderlineOffset:3}}>{(vwT<=360?'':_tn.w+' ')+_tn.n+' of '+_tn.m}</span>):((vwT<=360?'':_tn.w+' ')+_tn.n+' of '+_tn.m)}{tab==='motifs'?' \u25be':''}</span>
+-      <span data-ct="tactics-name" style={{fontSize:12 /* batch 18 LY27: 12 at every width (was 11 at 340 wide or less); the two 13px lines are unchanged, so the row is too */,lineHeight:'13px',fontWeight:700,color:'rgba(255,255,255,.62)',textAlign:'center',maxWidth:'100%',display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,overflow:'hidden',overflowWrap:'anywhere' /* two lines under the count, as the lesson's name: 'Trade pieces when you are ahead' does not fit one line between the triangles */}}>{_tn.name}</span></>);
++      <span data-ct="tactics-name" style={{fontSize:(vwT<=340?11:12) /* batch 18 LY27: 12 at every width (was 11 at 340 wide or less); the two 13px lines are unchanged, so the row is too */,lineHeight:'13px',fontWeight:700,color:'rgba(255,255,255,.62)',textAlign:'center',maxWidth:'100%',display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:2,overflow:'hidden',overflowWrap:'anywhere' /* two lines under the count, as the lesson's name: 'Trade pieces when you are ahead' does not fit one line between the triangles */}}>{_tn.name}</span></>);
+     const _st=wrong?<div key="wrong" ref={wrongRef} data-ct="tactics-wrong" style={{color:'#f0a24e',fontWeight:700,marginBottom:3}}>{wrongTxt||'Not the key move. Try again.'}</div>
+       :(showHint&&!doneM)?<div data-ct="tactics-hint" style={{color:'rgba(255,255,255,.78)',marginBottom:3}}>💡 {sanTx(cur.hint)}</div>
