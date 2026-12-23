@@ -57,7 +57,8 @@
 //             view's own live reading of the board, 'go depth 12', grades nothing and is counted beside it) and zero app errors.
 //
 // CONTROLS. The pairs file gates/pairs/jobs/a-deeper-review-drops-a-chesscom-brilliant-2026-12-19.json and its breaks, and the records below.
-// CONTROL-RECORD: PENDING
+// CONTROL-RECORD: 7c6a564e 2026-12-23 total=146 red=41 scope=trial:02e884af2c51 how=BR10 (batch 18, B4): THE TREE BEFORE (356f686c's chess.jsx: rule A's line on each level's own numbers, the cap always asked) - seven lines red for the rule itself: TC-BR417d 20.Bxa6 at Deep reads Good at 375x761 and at 320x568, TC-BR417f the same from the kept numbers, TC-BR417e 19.Nf1 at Deepest reads Brilliant (3.12 on its own numbers; pinned not Brilliant), TC-BR417j 33.Reg6+ on the harness's numbers reads Good at Deep and Excellent at Deepest (at both sizes); and all 34 TC-BR417i lines red for hooks that tree does not have, which is not evidence (see TC-BR417i above). The build's own bundle 745c24adc154 reads 146 pass, 0 fail
+// THE PAIRS BREAKS ARE CUT AND NOT YET RUN: the lead holds the 32-minute pairs run until the orchestrator answers whether the rule stands (07:0xZ 23 Dec 2026).
 const fs=require('fs'),path=require('path');
 const L=require('../lib');const R=require('../drive/review');
 const FX=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','417-brilliant-at-every-depth.json'),'utf8'));
