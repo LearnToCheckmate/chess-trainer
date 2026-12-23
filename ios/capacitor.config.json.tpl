@@ -2,7 +2,7 @@
   "appId": "{{package|com.example.app}}",
   "appName": "{{name}}",
   "webDir": "www",
-  "backgroundColor": "#0E1626",
+  "backgroundColor": "#0e0e12",
   "loggingBehavior": "debug",
   "zoomEnabled": false,
   "ios": {

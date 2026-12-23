@@ -14,6 +14,7 @@
 //   4. the page may load no program from anywhere but the app itself.
 //   5. no service worker: the files are in the app already.
 //   6. just before the app starts, the shell takes the account away while signing in is switched off (ios/switches.json).
+// The website's address, for links the app gives out, is the one in app-settings.json.
 // version.json beside them says which build of the website it is and the fingerprint of each file.
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
@@ -45,7 +46,7 @@ function build(o){const out=o.out,app=o.app||path.join(ROOT,'app.js'),files={};f
   const put=(f,b)=>{const p=path.join(out,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,b);files[f]=md5(b);};
   for(const f of kept(path.join(ROOT,'sw.js')))if(f!=='index.html')put(f,fs.readFileSync(f==='app.js'?app:path.join(ROOT,f)));
   const p=page(fs.readFileSync(path.join(ROOT,'index.html'),'utf8'));put('index.html',Buffer.from(p.html));
-  const sw=Object.assign(JSON.parse(fs.readFileSync(path.join(__dirname,'switches.json'),'utf8')),o.switches||{});
+  const sw=Object.assign(JSON.parse(fs.readFileSync(path.join(__dirname,'switches.json'),'utf8')),{site:JSON.parse(fs.readFileSync(path.join(ROOT,'app-settings.json'),'utf8')).address},o.switches||{});
   put('shell/shell.js','window.CTShellSwitch='+JSON.stringify(sw)+';\n'+fs.readFileSync(path.join(__dirname,'shell/shell.js'),'utf8'));put('shell/auth.js',fs.readFileSync(path.join(__dirname,'shell/auth.js')));
   if(o.firebase){const dir=o.firebase,v=JSON.parse(fs.readFileSync(path.join(dir,'package.json'),'utf8')).version;if(v!==p.version)stop('index.html names version '+p.version+' of Google\'s files and '+v+' is installed: change ios/package.json');
     for(const q of new Set([...p.parts,'app']))put('shell/firebase/firebase-'+q+'.js',Buffer.from(firebaseFile(fs.readFileSync(path.join(dir,'firebase-'+q+'.js'),'utf8'),'firebase-'+q+'.js')));}

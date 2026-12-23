@@ -12,7 +12,8 @@
 //
 // THE SIZES come from: developer.android.com, Adaptive icons (layers 108 by 108, the picture at least 48 and at most 66 across, one flat layer for the
 // icon in the phone's own colours); developer.android.com, Google Play icon design specifications (512 by 512, 32-bit PNG, full square, no rounding);
-// Bubblewrap 1.28.1's own list, TwaGenerator.ts (launcher 48 to 192, start screen 300 to 1200). All read 23 Dec 2026.
+// Bubblewrap 1.28.1's own list, TwaGenerator.ts (launcher 48 to 192, start screen 300 to 1200); developer.apple.com, Human Interface Guidelines, App icons
+// (1024 by 1024, square: the system cuts the corners). All read 23 Dec 2026.
 'use strict';
 const fs=require('fs'),path=require('path'),zlib=require('zlib');
 const ROOT=path.resolve(__dirname,'..');
@@ -116,7 +117,8 @@ const OUT=[
   ...Object.keys(LAYERS).map(k=>({file:A+'drawable/ic_launcher_'+k+'.xml',text:LAYERS[k]})),
   ...Object.keys(GLYPHS).map((k,i)=>({file:A+'drawable/shortcut_'+i+'_monochrome.xml',text:()=>glyphXml(k)})),
   ...Object.keys(GLYPHS).map((k,i)=>({file:'android/shortcut-icons/'+k+'.png',size:192,png:()=>glyphPng(k,192)})),
-  {file:'android/store_icon.png',size:512,png:()=>icon(512)}];
+  {file:'android/store_icon.png',size:512,png:()=>icon(512)},
+  {file:'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png',size:1024,solid:true,png:()=>icon(1024)}];     // one picture for every place; iOS cuts the corners
 
 // is the outline above still the app's icon? Points that differ by more than 40 of 255 (the edges are smoothed another way) and the largest step where nothing is an edge
 function sameIcon(){const a=readPng(fs.readFileSync(path.join(ROOT,'icon-512.png'))),b=icon(512);let far=0,most=0,sum=0;if(a.w!==512||a.h!==512)return {ok:false,why:'icon-512.png is '+a.w+' by '+a.h};

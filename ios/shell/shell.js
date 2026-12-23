@@ -6,7 +6,9 @@
       it speaks of adding it to the Home Screen.
    2. A link that leads out of the app opens in the phone's own browser sheet over the app, with Done to come back. A page of the app's own (privacy,
       terms) opens in a sheet here, from the copy inside the app, so it reads with no network too.
-   3. Signing in goes through the phone's own sheet. While a switch is off the app says that sign in is not available, as it does wherever it is not. */
+   3. An address the app gives out (Share, an invite link) is the website's: whoever gets it may not have the app.
+   4. A lesson's YouTube video plays in the browser sheet: YouTube's player takes no page that is not on a website (its error 153).
+   5. Signing in goes through the phone's own sheet. While a switch is off the app says that sign in is not available, as it does wherever it is not. */
 (function(){ 'use strict';
   if(window.CTShell)return;
   var SW=window.CTShellSwitch||{},phone=function(){var c=window.Capacitor;return (c&&c.Plugins&&c.Plugins.Shell)||null;};
@@ -51,7 +53,20 @@
   var open0=window.open;
   window.open=function(u){var o=u?outside(u):null,p=u&&!o?ownPage(u):null;if(o){go(o);return null;}if(p){page(p);return null;}return open0?open0.apply(window,arguments):null;};
 
-  // 3. signing in: {idToken, accessToken, nonce} from the phone's own sheet, or a refusal with a code the app has words for
+  // 3. addresses that leave the app
+  var here=location.protocol+'//'+location.host+'/',site=SW.site||'';
+  var give=function(t){return site&&typeof t==='string'?t.split(here+'index.html').join(site).split(here).join(site):t;};
+  try{var c=navigator.clipboard,w0=c&&c.writeText;if(w0)c.writeText=function(t){return w0.call(c,give(t));};}catch(e){}
+  if(navigator.share){var s0=navigator.share;try{navigator.share=function(d){d=Object.assign({},d);if(d.url)d.url=give(new URL(d.url,location.href).href);if(d.text)d.text=give(d.text);return s0.call(navigator,d);};}catch(e){}}
+
+  // 4. a YouTube box holds one button instead of the player
+  var tube=/^https:\/\/www\.youtube(?:-nocookie)?\.com\/embed\/([\w-]+)/;
+  function video(f){if(f.srcdoc||!tube.test(f.getAttribute('src')||''))return;
+    f.addEventListener('load',function(){try{var b=f.contentDocument.querySelector('button');if(b)b.onclick=function(){var id=tube.exec(f.getAttribute('src')||'');if(id)go('https://www.youtube.com/watch?v='+id[1]);};}catch(e){}});
+    f.srcdoc='<!doctype html><meta charset="utf-8"><style>body{margin:0;height:100vh;display:grid;place-items:center;background:#000}button{min-height:48px;padding:0 22px;border:0;border-radius:12px;background:#fff;color:#111;font:700 17px -apple-system,BlinkMacSystemFont,system-ui,sans-serif}</style><button type="button">Play on YouTube</button>';}
+  new MutationObserver(function(l){l.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.tagName==='IFRAME')video(n);else n.querySelectorAll('iframe').forEach(video);});});}).observe(document.documentElement,{childList:true,subtree:true});
+
+  // 5. signing in: {idToken, accessToken, nonce} from the phone's own sheet, or a refusal with a code the app has words for
   var CODES={cancelled:'auth/popup-closed-by-user',offline:'auth/network-request-failed'};
   function signIn(kind){var p=phone(),f=p&&p[kind],o=kind==='google'?{clientId:SW.googleClientId}:{};
     if(!f||!on(kind))return Promise.reject({code:'ct/sign-in-off'});
