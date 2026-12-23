@@ -8,7 +8,7 @@
 // real code, then on copies of the code broken on purpose. So the line is taken from that run's own output and never typed: a break the gate did not
 // catch, or a run whose real code was not green, gives no line, and a count is what the run printed. It can be run again on any later tree.
 //
-//   node gates/pairs/control-records.js run --job <id> [--job <id>...] [--only-break <name>] [--max-min <n>]    the pairs of each job (gates/pairs/jobs/<id>.json)
+//   node gates/pairs/control-records.js run --job <id> [--job <id>...] [--only-break <name> | --one-break] [--max-min <n>]    the pairs of each job (gates/pairs/jobs/<id>.json)
 //   node gates/pairs/control-records.js before --gate <number or name> --from <sha> [--env K=V ...] [--why '<words>']  the gate on this tree, and with <sha>'s chess.jsx (THE TREE BEFORE)
 //   node gates/pairs/control-records.js write [--tag '<words>'] [--gates 433,48] [--dry]    the lines, into the gates of the working tree
 //   node gates/pairs/control-records.js table                         one line a run: job, gate, tree, bundle, verdict, each try, seconds
@@ -91,7 +91,10 @@ function runJobs(o){
   const t0=Date.now();let bad=0;
   for(const id of o.job){if(o['max-min']&&(Date.now()-t0)/60000>+o['max-min']){console.log('STOPPED after '+o['max-min']+' minutes; not run: '+o.job.slice(o.job.indexOf(id)).join(' '));break;}
     const f=path.join(HERE,'jobs',id.replace(/\.json$/,'')+'.json');if(!fs.existsSync(f)){console.log('NO JOB FILE '+id);bad++;continue;}
-    const j=RP.loadJob(f);j._root=HERE;const r=RP.runJob(j,{base:o.base,only:o['only-break']?'real,'+o['only-break'].join(','):undefined});
+    const j=RP.loadJob(f);j._root=HERE;const names=(j.breaks||[]).map(b=>b.name);
+    const r=RP.runJob(j,{base:o.base,only:o['one-break']?'real,'+names[0]:o['only-break']?'real,'+o['only-break'].join(','):undefined});
+    // --one-break: a line needs one caught break. The real code and the first break; the next one only while the real code passed and none is caught yet (a miss stays in the verdict)
+    if(o['one-break'])for(let k=1;k<names.length&&r.tries[0]&&r.tries[0].outcome==='PASSED'&&!r.tries.some(t=>t.outcome==='CAUGHT');k++){const x=RP.runJob(j,{base:r.base,only:names[k]});r.tries.push(...x.tries);r.findings.push(...x.findings);}
     const {txt}=RP.writeReport([r],'--job '+id);console.log(txt.split('\n').slice(2).join('\n').trimEnd());   // the machine's own verdict, whole
     const S={kind:'pairs',id:j.job,gate:j.gate,env:j.env||null,base:r.base||'',date:today(),at:new Date().toISOString(),verdict:r.verdict,tries:r.tries.map(t=>({name:t.name,why:((j.breaks||[]).find(b=>'break:'+b.name===t.name)||{}).why||'',md5:t.bundleMd5,outcome:t.outcome,detail:t.detail,secs:t.secs,situations:t.situations,log:t.log,
       runs:(()=>{try{return readRuns(fs.readFileSync(path.join(ROOT,t.log),'utf8'));}catch(e){return [];}})()}))};
@@ -172,7 +175,7 @@ function selftest(){
   console.log('control-records selftest: '+ok+' pass / '+bad+' fail');return bad?1:0;
 }
 
-function args(av){const o={_:[]};for(let i=0;i<av.length;i++){const a=av[i];if(!/^--/.test(a)){o._.push(a);continue;}const k=a.slice(2);if(k==='dry'||k==='selftest'){o[k]=true;continue;}
+function args(av){const o={_:[]};for(let i=0;i<av.length;i++){const a=av[i];if(!/^--/.test(a)){o._.push(a);continue;}const k=a.slice(2);if(k==='dry'||k==='selftest'||k==='one-break'){o[k]=true;continue;}
     const v=av[++i];if(k==='job'||k==='env'||k==='only-break')(o[k]=o[k]||[]).push(...(k==='env'?[v]:String(v).split(',')));else if(k==='gates')o[k]=String(v).split(',');else o[k]=v;}return o;}
 if(require.main===module){const o=args(process.argv.slice(2));const v=o._[0];o.store=path.resolve(o.store||path.join(HERE,'logs','control-records'));
   if(o.selftest)process.exitCode=selftest();
