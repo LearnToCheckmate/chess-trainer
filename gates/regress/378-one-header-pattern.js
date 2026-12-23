@@ -43,7 +43,7 @@ const L=require('../lib');const LS=require('../drive/lesson'),P=require('../driv
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7','d2d7'];
 const rows=(label,n)=>FENS.slice(0,n).map((f,i)=>({fen:f,uci:UCIS[i],label,played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:label,drop:25}}));
 const SCREENS=[
-  {k:'play',left:'home',title:/^Play$/,go:b=>P.states['cpu-1e4'](b)},
+  {k:'play',left:'home',title:/^Play$/,go:b=>P.states['cpu-m0'](b)},
   {k:'setup',left:'home',title:/^New game$/,go:b=>P.states['setup'](b)},
   {k:'lesson',left:'back',title:/^Italian Game$/,go:b=>LS.states['demo-m1'](b)},
   {k:'puzzle',left:'back',title:/^Puzzles$/,go:b=>Z.states['train'](b),cnt:{prev:'Previous puzzle',next:'Next puzzle',txt:/^Puzzle 1 of \d+/,sub:/Novice/}},
@@ -132,7 +132,7 @@ L.run(async()=>{
     {k:'drill',title:/^Mistakes drill$/,store:{ct_mymistakes:rows('Blunder',3)}},
     {k:'tactics',title:/^Tactics$/,go:b=>H.states['discover-tactics'](b)},
     {k:'lesson',go:b=>LS.states['demo-m1'](b)},
-    {k:'play',title:/^Play$/,go:b=>P.states['cpu-1e4'](b)},   /* (i) q3 answered: Home at the LEFT of the game's own top row */
+    {k:'play',title:/^Play$/,go:b=>P.states['cpu-m0'](b)},   /* (i) q3 answered: Home at the LEFT of the game's own top row */
     {k:'home',go:b=>H.states['home'](b)}];
   const drillGo=async b=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});};
   const SWANT={w812h375:{puzzle:[0,375],drill:[0,375],tactics:[0,375],lesson:[0,375],play:[0,375]},w667h375:{puzzle:[0,375],drill:[0,375],tactics:[0,375],lesson:[0,375],play:[0,327]}};
