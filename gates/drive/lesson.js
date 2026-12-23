@@ -84,7 +84,7 @@ async function closeSheet(b){await b.page.mouse.click(8,8);await b.page.waitForT
 
 // ---- navigation ----
 async function discover(b){await b.home();await b.tile('Discover');await b.settle(400);}
-const GROUP_RE={Openings:/^Openings$/,Gambits:/^Gambits$/,Endgames:/^Endgames$/,Tactics:/^Tactics( & strategy)?$/};
+const GROUP_RE={Openings:/^Openings$/,Gambits:/^Gambits( & Traps)?$/ /* LS21 (batch 18) */,Endgames:/^Endgames$/,Tactics:/^Tactics( & strategy)?$/};
 // #555 B2, AUD-L08 (his answer 'collapse'): a lesson list's sections start CLOSED (a 44-tall header button with a count, data-ct lib-sec,
 // aria-expanded false). Every state here opens rows by name or index, so after the group opens every closed section is opened, in page
 // order, which gives back the list exactly as it read before #555 (same rows, same order). The collapsed list itself is gate 995's.

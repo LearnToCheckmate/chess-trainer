@@ -12,7 +12,7 @@
 // (rgba(255, 200, 30, .75), as gates 48, 84 and 156 read them). That the colour is the bulb's is read here too (TC-LS15g: the bulb lights both squares
 // of the book move), so an unlit reading is a reading. The move's name and its note are READ from window.CTLESSONS, not typed.
 //  TC-LS15a PRECONDITION practice at the lesson's first move: the board up, the bulb off, no square lit; playing White, his warn-first line is on the
-//           screen (playing Black the app draws none, because White's first move has been made: read here, not judged)
+//           screen, playing Black too (since LS22; the app drew none for Black when this gate was written, gate 478 TC-LS22i)
 //  TC-LS15b the first miss reads as it did, word for word, and lights nothing
 //  TC-LS15c the second miss lights the square of the piece to move and no other, and its line says to try again with the lit piece
 //  TC-LS15d the third miss lights the move's two squares and no other, and its line names the move with the lesson's note for it and does not say Hint
@@ -26,9 +26,8 @@
 //  TC-LS15i Practice again: the count starts from none (the first miss reads as a first), and with the bulb on a miss reads and lights as it always did
 //  TC-LS15j a lesson where the king answers for himself (Two Bishops Mate): Bf6, which leaves the bishop to be taken, three times - the same three steps
 //           with that lesson's own reason
-//  On a laptop only:
-//  TC-LS15k stepping back through the moves puts the light out (a light is for the position to move in) and coming back to the live position lights it
-//           again, after two misses and with the bulb on
+//  TC-LS15k WENT [#557 B5, LS22; jobs/one-set-of-move-buttons-in-lessons-2026-12-23]: it stepped back in the middle of a run with the row marked LIVE
+//           and read the light out there. That row is gone: during a run there is no stepping back, and once it is over there is no move to light.
 //
 // GEOMETRY: 375x761+51,31 (his phone) and 320x568 upright, 812x375+0,21,47,47 (his phone on its side, with the real insets), 1280x800 (a laptop). The
 // small phone plays Black (Sicilian Defense), so the lit squares are read on a turned board too.
@@ -71,7 +70,7 @@ async function practice(b,x){await D.openLesson(b,x.grp,x.re);await D.startDemoP
 async function three(b,T,x,o){o=o||{};let err=null,s0=null,m=[],r=null,f=null,g1=null,g0=null,C=null;
   try{await practice(b,x);C=await notes(b,x.name);s0=await at(b);for(let i=0;i<3;i++)m.push(await miss(b,x.miss[i]));if(o.after3)await o.after3(m);}catch(e){err=short(e);}
   const k=C&&C.side==='b'?1:0,san=C?C.line[k]:'?',M=C?C.line.filter((_,i)=>i%2===k).length:0;
-  say(!err&&!!s0&&!!C&&/^Your move/.test(s0.l.t)&&(k===1||(/won\u2019t bank a day/.test(s0.l.warn)&&/^Using/.test(s0.l.warn)))&&eq(s0.s,[]),T+'TC-LS15a PRECONDITION '+x.name+' practice at move 1, the bulb off and nothing lit: "'+(s0&&s0.l.t)+' '+(s0&&s0.l.warn)+'", lit '+sq(s0&&s0.s),{err,s0});
+  say(!err&&!!s0&&!!C&&/^Your move/.test(s0.l.t)&&/won\u2019t bank a day/.test(s0.l.warn)&&/^Using/.test(s0.l.warn)&&eq(s0.s,[]),T+'TC-LS15a PRECONDITION '+x.name+' practice at move 1, the bulb off and nothing lit: "'+(s0&&s0.l.t)+' '+(s0&&s0.l.warn)+'", lit '+sq(s0&&s0.s),{err,s0});
   if(m.length<3){say(false,T+'TC-LS15b the three misses were made',{err});return null;}
   const w1='✗ '+x.miss[0][2]+" isn't the line. Try again."+HIT+' · 1 of '+M,w2='✗ '+x.miss[1][2]+" isn't the line. Try again with the lit piece."+HMV+' · 1 of '+M,w3='✗ The book move is '+san+': '+lc(C.notes[k])+' Try again. · 1 of '+M;
   say(m[0].l.t===w1&&eq(m[0].s,[]),T+'TC-LS15b the first miss reads as it did: "'+m[0].l.t+'", lit '+sq(m[0].s),{want:w1});
@@ -105,13 +104,7 @@ async function phone(){const A='375x761+51,31 ';const T=A;const b=await L.launch
     say(!err&&!!h2&&h2.l.t===w3&&eq(h2.s,x.book),T+'TC-LS15i with the bulb on a miss reads and lights as it always did: "'+(h2&&h2.l.t)+'", lit '+sq(h2&&h2.s),{err,want:w3});}
   say(b.errs.length===0,A+'TC-LS15 zero app errors',b.errs.slice(0,3));await b.close();}
 
-async function cell(A,opt,x,laptop){const b=await L.launch({...opt,store:{ct_pool:'3'}});await b.open();const R=await three(b,A,x,{});
-  if(R&&laptop){let err=null,m2=null,bk=null,lv=null,bon=null,bbk=null,blv=null;
-    // k: the move after the next one's first miss is in hand; a second miss lights its piece, and the step-back row takes the light away and brings it back
-    try{m2=await miss(b,['h2','h3','h3']);await b.tapText(/^‹$/,{wait:350});bk=await at(b);await b.tapText(/^⏭$/,{wait:350});lv=await at(b);bon=await bulb(b);await b.tapText(/^‹$/,{wait:350});bbk=await at(b);await b.tapText(/^⏭$/,{wait:350});blv=await at(b);}catch(e){err=short(e);}
-    const pc=[x.next.book[0]];
-    say(!err&&!!bk&&!!lv&&eq(m2.s,pc)&&eq(bk.s,[])&&bk.bd.p!==m2.bd.p&&eq(lv.s,pc)&&lv.bd.p===m2.bd.p,A+'TC-LS15k after two misses the piece is lit ('+sq(m2&&m2.s)+'); one step back, on an earlier position, nothing is ('+sq(bk&&bk.s)+'); live again it is ('+sq(lv&&lv.s)+')',{err});
-    say(!err&&!!bbk&&!!blv&&eq(bon.s,x.next.book)&&eq(bbk.s,[])&&bbk.bd.p!==bon.bd.p&&eq(blv.s,x.next.book),A+'TC-LS15k the same with the bulb on: '+sq(bon&&bon.s)+', one step back '+sq(bbk&&bbk.s)+', live again '+sq(blv&&blv.s),{err});}
+async function cell(A,opt,x){const b=await L.launch({...opt,store:{ct_pool:'3'}});await b.open();await three(b,A,x,{});
   say(b.errs.length===0,A+'TC-LS15 zero app errors',b.errs.slice(0,3));await b.close();}
 
 // ── a lesson where the king answers for himself ──
@@ -126,7 +119,7 @@ L.run(async()=>{
     if(c==='phone')await phone();
     else if(c==='small')await cell('320x568 ',{geo:'se',name:'g457-small'},SICILIAN);
     else if(c==='side')await cell('812x375+0,21,47,47 ',{geo:'w812h375',realInsets:'0,21,47,47',name:'g457-side'},ITALIAN);
-    else if(c==='laptop')await cell('1280x800 ',{geo:'w1280h800',name:'g457-laptop'},ITALIAN,true);
+    else if(c==='laptop')await cell('1280x800 ',{geo:'w1280h800',name:'g457-laptop'},ITALIAN);
     else if(c==='free')await free();
     else throw new Error('CT_G457_CELLS: no cell called '+c);}
 },'457-each-lesson-miss-helps-a-little-more');

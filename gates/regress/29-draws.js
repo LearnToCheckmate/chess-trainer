@@ -52,8 +52,8 @@
 //     all distinct, so repetition cannot fire first. Checkpoints at plies 20/40/60/80 must NOT be drawn, ply
 //     100 must be, and the card must say "Fifty-move rule" rather than "Threefold repetition" - that string
 //     is the only thing that proves which branch ended the game.
-// (E) THE EN-PASSANT KEY DEVIATION, pinned at its measured plies: this app's key is finer than FIDE's, so a
-//     draw that the rule would give at ply 11 arrives at ply 15. Safe direction, pinned so a change is loud.
+// (E) THE EN-PASSANT SQUARE IN THE KEY: it counts only when a pawn can really make that capture (PL14, batch 18), so the draw of
+//     1.Nf3 Nf6 2.e4 and two knight round trips comes at ply 11. Until PL14 this pinned ply 15, four plies late.
 //
 // WHAT THIS GATE DOES NOT COVER, said out loud because absence is the hardest thing to measure:
 //   * ONLINE, AND NOT FOR THE REASON THIS HEADER FIRST GAVE. It said an online game's result is the server's
@@ -259,15 +259,14 @@ const QUIET106=[
     await c.close();
   }
 
-  // ── (E) THE EN-PASSANT KEY DEVIATION, PINNED WITH ITS MEASURED PLIES RATHER THAN HIDDEN.
+  // ── (E) THE EN-PASSANT SQUARE IN THE KEY.
   // `makeMove` records an ep square after EVERY double pawn push; FIDE counts it only when the capture is
-  // actually available. So this app's repetition key is FINER than the rule's, and a position with a dangling
-  // ep square does not match the same position without one. After 1.Nf3 Nf6 2.e4 (ep=e3) and two knight round
-  // trips the FIDE position is on the board three times at PLY 11, and this app draws at PLY 15 - two full
-  // moves late. THE ERROR IS ENTIRELY IN THE SAFE DIRECTION: a finer key can only delay a draw, never invent
-  // one, which is why this is pinned and not urgent. Pinned exactly as 35-width-containment pins its own
-  // 38.9px: if the key is ever made FIDE-exact this goes red and the pin comes out; if the deviation grows,
-  // it goes red too. Measured by the antagonist pass at #414.
+  // actually available. After 1.Nf3 Nf6 2.e4 (ep=e3) and two knight round trips the position is on the board
+  // three times at PLY 11. RE-KEYED [#557 batch 18 B11, PL14; jobs/called-off-games-castling-checks-and-
+  // threefold-2026-12-23]: the app's key was finer than the rule's and drew at PLY 15, and this block pinned
+  // that (#414's antagonist measured it) with the note that the pin comes out when the key is made exact. PL14
+  // made it exact, so this asserts ply 11. The other direction - a capture in passing that is really on makes
+  // another position - is gate 488's, against python chess.
   {
     const EP=[['g1','f3'],['g8','f6'],['e2','e4'],
               ['f6','g4'],['f3','e5'],['g4','f6'],['e5','f3'],
@@ -278,8 +277,8 @@ const QUIET106=[
     await P.states['pp-m0'](d);
     let at=null;
     for(let i=0;i<EP.length;i++){ const [f,t]=EP[i]; await d.move(f,t,200); const st=await d.page.evaluate(S); if(st.over&&!at){at={ply:i+1,card:st.card};break;} }
-    L.say(!!at&&at.ply===15,'(E) the pinned en-passant deviation is exactly where it was left: the draw fires at ply 15, where a FIDE-exact key would fire at ply 11, because a dangling ep square makes two otherwise-identical positions differ. RED here means the key CHANGED - made exact, and this pin comes out, or made coarser, which would be a false-positive risk',at||{fired:null});
-    L.say(!!at&&/repetition/i.test(at.card||''),'(E) and when it does fire it is the REPETITION branch, so this pins the key rather than some other ending',at||{});
+    L.say(!!at&&at.ply===11,'(E) after 1.Nf3 Nf6 2.e4 and two knight round trips the draw comes at ply 11, the third time the position stands: an en-passant square no pawn can use does not make it another position (ply 15 until PL14)',at||{fired:null});
+    L.say(!!at&&/repetition/i.test(at.card||''),'(E) and it is the REPETITION branch, so this is about the key rather than some other ending',at||{});
     await d.close();
   }
   // ── (F) DRAW BY AGREEMENT [#547 item (189); jobs/no-draw-offer-control-exists-anywhere-in-local-play-2026-09-30].

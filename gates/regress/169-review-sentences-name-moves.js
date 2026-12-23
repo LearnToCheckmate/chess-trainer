@@ -167,12 +167,13 @@ L.run(async()=>{
    for(const [nm,o,re] of C){const t=RB(o);L.say(re.test(t)&&!LIST.test(t),'node TC-R251b the bubble, '+nm+', points at what is there (it said "below" of a list that is not): "'+t+'"',t);}
    const keep=[RB({won:true,bl:0,moves:20,acc:90}),RB({bl:1,mi:2,moves:20}),RB({moves:20})];
    L.say(keep[0]==='Clean game. You stayed accurate and converted without slipping.'&&keep[1]==='Solid overall. Tighten the 3 costly moves flagged below.'&&keep[2]==='Solid, accurate game throughout.','node TC-R251b (must still) the three bubble sentences q9 does not touch read as before: '+JSON.stringify(keep),keep);
-   // the toughest-moment rule is Coach's take's own: an own Blunder or Mistake, and the costliest own move at 90 or more
+   // the toughest-moment rule is Coach's take's own: an own Blunder or Mistake in the game, and the own slip that cost the most winning chances (wdrop)
+   // [RE-KEYED RV53, batch 18: it was the largest raw loss at 90 or more, of any move; gate 444 reads the rule over whole games]
    let x=E.fromFEN(START);const pos=[x],pl=[];for(const s of OPERA){const m2=mv(x,s);pl.push({san:s,move:m2});x=E.makeMove(x,m2);pos.push(x);}
    const mk=(f)=>{const an=pl.map(()=>({cls:{label:'Best'},loss:0}));f(an);return {plies:pl,positions:pos,analysis:an,plyBase:0};};
-   const r1=mk(an=>{an[29]={cls:{label:'Blunder'},loss:1500};an[19]={cls:{label:'Inaccuracy'},loss:60};}),r2=mk(an=>{an[19]={cls:{label:'Inaccuracy'},loss:120};}),r3=mk(an=>{an[21]={cls:{label:'Mistake'},loss:80};});
-   const got=[RT(r1,'b'),RT(r1,'w'),RT(r1,null),RT(r2,'b'),RT(r3,'w')];
-   L.say(got.join(',')==='29,-1,29,-1,-1','node TC-R251b revToughI names the toughest moment exactly when Coach\'s take does: Black\'s 15...Nxd7 Blunder (29), none for White, 29 with no side, none when the only slip is an Inaccuracy (120), none when the costliest move is under 90: '+got.join(','),got);
+   const r1=mk(an=>{an[29]={cls:{label:'Blunder'},loss:1500,wdrop:9};an[19]={cls:{label:'Inaccuracy'},loss:60,wdrop:6};}),r2=mk(an=>{an[19]={cls:{label:'Inaccuracy'},loss:120,wdrop:8};}),r3=mk(an=>{an[21]={cls:{label:'Mistake'},loss:200,wdrop:15};an[25]={cls:{label:'Best'},loss:1500,wdrop:0};});
+   const got=[RT(r1,'b'),RT(r1,'w'),RT(r1,null),RT(r2,'b'),RT(r3,'b')];
+   L.say(got.join(',')==='29,-1,29,-1,21','node TC-R251b revToughI names the toughest moment exactly when Coach\'s take does: Black\'s 15...Nxd7 Blunder (29), none for White, 29 with no side, none when the only slip is an Inaccuracy, and the Mistake (21), not the good move with the larger change of score (25): '+got.join(','),got);
    const src=require('fs').readFileSync(E.SRC_PATH,'utf8');const hits=(src.match(/key moments below/g)||[]).length;
    L.say(hits===0,'node TC-R251b the source under test says "key moments below" nowhere (the bubble and Coach\'s take both said it of a list the summary does not show): '+hits+' found',hits);}
   // ── TC-R234i, residual B7: the why pill's words keep a move's own spelling ──────────────────────────────────────────────────────────
@@ -245,7 +246,7 @@ L.run(async()=>{
     // game 2: the Opera Game
     {const b=await L.launch(L.geoOpts({geo,store:{ct_pool:'3'},name:'g169-o-'+geo}));await b.open();let ok=true;try{await RV.importPgn(b,RV.PGN_OPERA,240000);}catch(e){ok=false;}
      const co=ok?await coachTxt(b):null;
-     L.say(!!co&&/The toughest moment was 15\.\.\.Nxd7 \(a game-deciding swing\)\. It allows mate in two: 16\.Qb8 with check, Nxb8 17\.Rd8 mate\./.test(co.t)&&!/[+#]/.test(co.t)&&co.l>=0&&co.r<=co.vw&&co.sw<=co.cw+1,G+'TC-R234n the summary\'s Coach\'s take names 15...Nxd7 with its number and the mate it allowed, inside the screen ('+(co?co.l+'..'+co.r+' of '+co.vw:'none')+') - "'+(co&&co.t)+'"',co);
+     L.say(!!co&&/The toughest moment was 15\.\.\.Nxd7\. It allows mate in two: 16\.Qb8 with check, Nxb8 17\.Rd8 mate\./.test(co.t)/* RE-KEYED RV53 (batch 18): White was six pawns up before it, so it is no longer called a game-deciding swing */&&!/[+#]/.test(co.t)&&co.l>=0&&co.r<=co.vw&&co.sw<=co.cw+1,G+'TC-R234n the summary\'s Coach\'s take names 15...Nxd7 with its number and the mate it allowed, inside the screen ('+(co?co.l+'..'+co.r+' of '+co.vw:'none')+') - "'+(co&&co.t)+'"',co);
      if(ok&&L.geoIs(geo,375,761)&&process.env.CT_G169_SHOT)await b.shot(process.env.CT_G169_SHOT+'-coach');
      try{await RV.startReview(b);}catch(e){ok=false;}
      L.say(ok,G+'TC-R234n PRECONDITION the Opera Game is reviewed and its move screen is open');

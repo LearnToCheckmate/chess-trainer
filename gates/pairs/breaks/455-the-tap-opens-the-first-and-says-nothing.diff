@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index fc2665a..34c08ff 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11844,5 +11844,5 @@ function AppMain(){
+      holds the ply it stands on, and a ply it did not set itself (an arrow, a tap on a move or the graph, the star, Auto-play, another game) clears it. */
+   const gradePlies=(sd,lbl)=>{const out=[];if(!review||!review.analysis)return out;const bk=(review.summary&&review.summary.book)||0;review.analysis.forEach((o,i)=>{if(o&&revMover(review,i)===sd&&effLabel(o.cls,i,bk)===lbl)out.push(i+1);});return out;};
+-  const walkTo=(sd,lbl,p)=>{setRevAuto(false);setGradeWalk({sd,lbl,at:p});setPly(p);};
++  const walkTo=(sd,lbl,p)=>{setRevAuto(false);setPly(p);};
+   const openGrade=(sd,lbl)=>{const L=gradePlies(sd,lbl);if(!L.length)return;setReviewView('moves');walkTo(sd,lbl,L[0]);};
+   useEffect(()=>{if(gradeWalk&&gradeWalk.at!==ply)setGradeWalk(null);},[gradeWalk,ply]);

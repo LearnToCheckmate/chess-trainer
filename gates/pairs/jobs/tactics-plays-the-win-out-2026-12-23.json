@@ -1,0 +1,55 @@
+{
+ "job": "tactics-plays-the-win-out-2026-12-23",
+ "about": "Batch 18 TS6 (idea 1 of his 7, Wed 23 Dec 2026; the app audit's A6-11), gate 465: on the seven motifs whose gain comes a move later (Fork, Skewer, Double attack, Pawn fork, Double check, Deflection, Decoy) the right move is answered by Black on the board, he plays the follow-up, and then the explanation shows; the other six stay at one move. Graded on the lines, the six and the leaving of a card at 375x761 with his insets, 320x568 and 812x375 with the real insets. NOT COVERED here: the engine's check of the replies and follow-ups and the check of the words against the board (gate 465's own engine and facts blocks, which no break of the page can redden); the wide window's layout; his look.",
+ "gate": "gates/regress/465-tactics-plays-the-win-out.js",
+ "checks": [
+  "TC-TS6"
+ ],
+ "env": {
+  "CT_G465_BLOCKS": "lines,six,leave"
+ },
+ "build": "always",
+ "situations": [
+  {
+   "name": "his phone (375x761)",
+   "match": "^kunal761: "
+  },
+  {
+   "name": "320x568",
+   "match": "^se: "
+  },
+  {
+   "name": "sideways with his insets (812x375)",
+   "match": "^side-ins: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-card-ends-after-one-move",
+   "patch": "breaks/465-the-card-ends-after-one-move.diff",
+   "why": "the tree before: the card is finished by its first move, the explanation shows and neither the reply nor the follow-up is played",
+   "mustFailIn": [
+    "his phone (375x761)",
+    "320x568",
+    "sideways with his insets (812x375)"
+   ]
+  },
+  {
+   "name": "the-reply-comes-after-he-has-left",
+   "patch": "breaks/465-the-reply-comes-after-he-has-left.diff",
+   "why": "the reply's timer outlives the card: left within the 450 ms, the next card's first move and reply appear on its board by themselves",
+   "mustFailIn": [
+    "his phone (375x761)"
+   ]
+  },
+  {
+   "name": "the-tick-comes-after-the-first-move",
+   "patch": "breaks/465-the-tick-comes-after-the-first-move.diff",
+   "why": "the motif is ticked in the list as soon as its first move is played, before the win is",
+   "mustFailIn": [
+    "his phone (375x761)"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

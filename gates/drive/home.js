@@ -114,7 +114,7 @@ const group=(re)=>async(b)=>{await S['discover'](b);await tapBtn(b,re,700);await
 /* #550 a22: the Classic and Medieval skins draw the Discover icons as SVG, so a tile's text may not start with its emoji */
 S['discover-openings']=group(/^(?:🚀 )?Openings \d/);
 S['discover-openings-end']=async(b)=>{await S['discover-openings'](b);await scrollTo(b,'end');};
-S['discover-gambits']=group(/^(?:⚔️ )?Gambits \d/);
+S['discover-gambits']=group(/^(?:⚔️ )?Gambits(?: & Traps)? \d/);   // LS21 (batch 18): the tile reads Gambits & Traps
 S['discover-gambits-end']=async(b)=>{await S['discover-gambits'](b);await scrollTo(b,'end');};
 S['discover-endgames']=group(/^(?:👑 )?Endgames \d/);
 S['discover-endgames-end']=async(b)=>{await S['discover-endgames'](b);await scrollTo(b,'end');};

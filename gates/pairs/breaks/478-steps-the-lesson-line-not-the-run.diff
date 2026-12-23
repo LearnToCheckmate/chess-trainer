@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 10d9b2e1..b6fc1999 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9203,5 +9203,5 @@ function AppMain(){
+        play on to a mate after the last one, can be stepped through too */
+     let g=op.fen?fromFEN(op.fen):initGame(); const out=[g];
+-    for(const h of (game.history||[])){if(!h||!h.move)break;g=makeMove(g,h.move);out.push(g);}
++    for(let i=0;i<Math.min(openStep,learnLine.length);i++){const mv=findMoveBySAN(g,learnLine[i]);if(!mv)break;g=makeMove(g,mv);out.push(g);}
+     return out;
+   },[mode,learnPhase,openIdx,game,freeSt]);
