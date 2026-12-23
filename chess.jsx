@@ -705,6 +705,17 @@ const ACCT_K='ct_accts', ACCT_G='ct_acctgames', ACCT_C='ct_acctcap', ACCT_MAX=8,
 // with no entry (stored by an earlier build) counts as stale. The walk is fetchChessCom's own, which since #549 item (32)
 // stops at the newest held game, so a followed player with nothing new costs the index and one month; Lichess is one request.
 const ACCT_F='ct_acctfresh';
+/* batch 18 AC12, rule 3: WHICH FOLLOWED ACCOUNTS STAY WHEN THERE ARE MORE THAN ACCT_MAX. The app keeps eight. With a ninth in the account, this phone put its oldest out to make room,
+   without saying so to the account; the next pull brought that one back, which put the next one out, and so on without end, a removal of stored games each time. One rule now, for a
+   ninth account followed on one phone and for two phones whose lists add up to more: the names in his own two boxes stay first, then every account he has not marked as someone else's,
+   then the ones followed last (equal times: by name, so two phones choose alike). An account in the store but on no list goes before any of them. What is put out is marked as removed
+   at the time it was followed: it stays away on every phone, and following it again brings it back.
+   who: {box: his own names, mine: ct_acctmine}. opt: {keep: the one being stored now, list: the list in use}. Answers the ones that go. */
+function acctsCut(ids,S,who,opt){if(!ids||ids.length<=ACCT_MAX)return [];const box=(who&&who.box)||[],mine=(who&&who.mine)||{},at=(id)=>(S&&S[id]&&+S[id][0])||0;
+  const rk=(id)=>(opt&&opt.keep===id)?-1:(opt&&opt.list&&opt.list.indexOf(id)<0)?3:box.indexOf(id)>=0?0:mine[id]===false?2:1;
+  return ids.slice().sort((a,b)=>rk(a)-rk(b)||at(b)-at(a)||(a<b?-1:a>b?1:0)).slice(ACCT_MAX);}
+const acctWho=()=>{let mine={};const nm=(k)=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};try{mine=JSON.parse(localStorage.getItem('ct_acctmine')||'{}')||{};}catch(e){}return {box:[acctId('cc',nm('ct_ccuser')),acctId('li',nm('ct_liuser'))],mine};};
+const ACCT_AGAIN_MS=10*60*1000;   // an account the pull named and this phone could not fetch is asked for again after this long, not on every pull (a pull follows every change)
 function acctFreshLoad(){try{const o=JSON.parse(localStorage.getItem(ACCT_F)||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
 function acctFreshMark(id,ok){try{const o=acctFreshLoad();const now=Date.now();o[id]=Object.assign({},o[id]||{},{at:now},ok?{ok:now}:{});localStorage.setItem(ACCT_F,JSON.stringify(o));}catch(e){}}
 function acctFreshForget(id){try{const o=acctFreshLoad();if(!(id in o))return;delete o[id];localStorage.setItem(ACCT_F,JSON.stringify(o));}catch(e){}}
@@ -988,6 +999,12 @@ function syncMetaPrune(m){const old=Date.now()-120*24*3600*1000;Object.keys(m.s)
   Object.keys(S).forEach(id=>{const p=S[id];if(!Array.isArray(p)||((+p[1]||0)>(+p[0]||0)&&(+p[1]||0)<old))delete S[id];});   // a tombstone older than 120 days has reached every device that matters
   const left=Object.keys(S);if(left.length>600)left.sort((a,b)=>Math.max(+S[a][0]||0,+S[a][1]||0)-Math.max(+S[b][0]||0,+S[b][1]||0)).slice(0,left.length-600).forEach(id=>delete S[id]);});return m;}
 function syncMetaSave(m,raw){try{const s=JSON.stringify(syncMetaPrune(m));if(raw)raw(SYNC_META,s);else localStorage.setItem(SYNC_META,s);}catch(e){}}
+/* batch 18 AC12, rule 5: WHAT COULD NOT BE READ AT THIS START WAS NOT CHANGED HERE. A value the start check set aside (HM12, STORE_SET_ASIDE) kept its old change time, equal to the
+   account's, so the default the app then wrote counted as the same change and went up over the account's good copy. Its time goes with it: the account's copy is the newer one. */
+function syncTimeDrop(ks){try{const m=syncMetaLoad();let ch=false;ks.forEach(k=>{if(m.t[k]!==undefined){delete m.t[k];ch=true;}});if(ch)syncMetaSave(m);}catch(e){}}
+syncTimeDrop(STORE_SET_ASIDE);
+// one of his own lists as the app starts with it. One the app cannot work with is set aside in the same way, so the empty list written in its place takes nothing off his other phone.
+const listRead=(k,f)=>{let v=null;try{v=localStorage.getItem(k);if(!v)return [];const r=f(JSON.parse(v));return Array.isArray(r)?r:[];}catch(e){try{if(v){storeSetAside(k,v,null);syncTimeDrop([k]);}}catch(_e){}return [];}};
 // a value nobody chose: what a fresh device writes at start-up. It never outranks the account's copy.
 function syncIsDefault(k,v){if(v==null||v==='')return true;if(k==='ct_coachstyle')return v==='comb';if(SYNC_PREF_DEFAULT[k]!==undefined)return v===SYNC_PREF_DEFAULT[k];let o;try{o=JSON.parse(v);}catch(e){return false;}
   if(k==='ct_rating')return !!o&&o.r===RATING_START&&!o.n;if(k==='ct_daily')return !!o&&!o.date&&!o.streak&&!o.count;if(k==='ct_daily3')return !!o&&!o.date;
@@ -997,7 +1014,6 @@ function syncIsDefault(k,v){if(v==null||v==='')return true;if(k==='ct_coachstyle
 function syncStamp(k,oldV,newV,raw){const m=syncMetaLoad();const now=Date.now();
   if(!(oldV==null&&syncIsDefault(k,newV)))m.t[k]=now;
   if(SYNC_SETS[k]){let a=[],b=[];try{a=JSON.parse(oldV||'[]');}catch(e){}try{b=JSON.parse(newV||'[]');}catch(e){}if(!Array.isArray(a))a=[];if(!Array.isArray(b))b=[];
-    if(a.length>1&&!b.length&&(k==='ct_mymistakes'||k==='ct_mybrilliancies'))return;   /* AC11: his own cards go one at a time. A list of several gone in one write is one that could not be read at start: not a removal, so the account gives it back */
     const A=new Set(a.map(x=>syncItemId(x,k))),B=new Set(b.map(x=>syncItemId(x,k)));const S=m.s[k]||(m.s[k]={});
     B.forEach(id=>{if(id&&!A.has(id)){const p=S[id]||[0,0];S[id]=[now,+p[1]||0];}});A.forEach(id=>{if(id&&!B.has(id)){const p=S[id]||[0,0];S[id]=[+p[0]||0,now];}});}
   syncMetaSave(m,raw);}
@@ -1037,7 +1053,25 @@ function syncFoldLegacy(d){if(!d||typeof d!=='object')return null;const p0=(d.ct
     if(!stamped&&lr&&cc!=null&&lr.cleared>cc){p.ct_coachtier=tier(lr);if(lt)p.ct_coachtargets=JSON.stringify(lt);}
     else if(!stamped){if(lr&&cc==null)p.ct_coachtier=tier(lr);if(lt&&lt.length&&!hasT&&(cc==null||!lr||lr.cleared===cc))p.ct_coachtargets=JSON.stringify(lt);}}
   return p;}
-function syncMerge(k,lv,cv,lm,cm,mm){
+/* batch 18 AC12, rule 2: WHAT ARRIVES IS PUT IN THE FORM THIS APP WRITES, before it is merged and again after. The app tidies what it holds: lesson names of older builds are renamed, a
+   missed chance that only offered a trade leaves the drill, the level stays inside its limits. A pull that brought the untidied value back was tidied again on the screen, which counted
+   as a change made here, which was sent, which pulled the untidied value back: without end, with nobody touching the app. So the text that is merged and stored is the text the app
+   would write for it, and the screen has nothing to add. Null: nothing usable. */
+const syncForm=(k,t)=>{if(t==null||t==='')return t;
+  if(k==='ct_elo'||k==='ct_lastlesson'){const n=parseInt(t);return isNaN(n)?null:String(k==='ct_elo'?Math.max(ELO_MIN,Math.min(ELO_MAX,n)):n);}
+  if(k==='ct_depth'||k==='ct_hideEval')return t==='1'?'1':'0';if(k==='ct_evalgraph'||k==='ct_sound')return t==='0'?'0':'1';
+  let o;try{o=JSON.parse(t);}catch(e){o=undefined;}const list=Array.isArray(o),rec=!!o&&typeof o==='object'&&!list;
+  let r=o;
+  if(k==='ct_learnprog'){if(!rec)return null;r=migLearnProg(o);}
+  else if(k==='ct_train'){if(!rec)return null;r=migTrain(o);}
+  else if(k==='ct_coachtier'){if(!rec||typeof o.cleared!=='number'||typeof o.swapsLeft!=='number')return null;r=coachTierRead(o);}
+  else if(k==='ct_coachtargets'){if(!list)return null;r=migSlate(o);}
+  else if(k==='ct_mymistakes'){if(!list)return null;r=mistakesTidy(o);}
+  else if(k==='ct_mybrilliancies'){if(!list)return null;r=brilTidy(o);}
+  else if(k==='ct_followbril'){if(!list)return null;r=o.filter(x=>x&&x.fen&&x.uci);}
+  else if(k==='ct_coachgames'){if(!list)return null;r=o.filter(x=>x&&x.id&&typeof x.pgn==='string');}
+  return (list||rec)?JSON.stringify(r):t;};
+function syncMerge(k,lv,cv,lm,cm,mm,who){
   const lt=+(lm.t[k]||0),ct=+(cm.t[k]||0);const P=(s)=>{try{return JSON.parse(s);}catch(e){return undefined;}};
   const lo=P(lv),co=P(cv);
   if(SYNC_SETS[k]||k==='ct_accts'){const L=Array.isArray(lo)?lo:[],C=Array.isArray(co)?co:[];const S=(mm.s[k])||{};
@@ -1049,6 +1083,7 @@ function syncMerge(k,lv,cv,lm,cm,mm){
         if(l.again&&x.again)mg.again=(+x.again.at||0)>(+l.again.at||0)?x.again:l.again;   /* DR7: of two phones' showings the later one stands, whichever phone wrote the list last */byId.set(id,mg);}});
     if(k==='ct_accts')Object.keys(S).forEach(id=>{if(!byId.has(id)&&(+S[id][0]||0)>(+S[id][1]||0)&&/^(cc|li):./.test(id))byId.set(id,id);});
     let out=[...byId.entries()].filter(([id])=>syncAlive(S,id));
+    if(k==='ct_accts'){const go=acctsCut(out.map(e=>e[0]),S,who);if(go.length){const M=mm.s[k]||(mm.s[k]={});go.forEach(id=>{const p=M[id]||[0,0],a=+p[0]||0;M[id]=[a,Math.max(a+1,+p[1]||0)];});out=out.filter(e=>go.indexOf(e[0])<0);}}   /* AC12, rule 3: never more than the app keeps, see acctsCut */
     if(SYNC_SETS[k]){const at=(id)=>(S[id]&&+S[id][0])||0;out=out.map((e,i)=>[e,i]).sort((x,y)=>(at(y[0][0])-at(x[0][0]))||(x[1]-y[1])).map(z=>z[0]);}
     let arr=out.map(e=>e[1]);if(k==='ct_coachgames')arr=arr.filter(x=>x&&typeof x==='object'&&typeof x.pgn==='string').sort((a,b)=>(+b.at||0)-(+a.at||0)).slice(0,COACH_KEEP);   /* batch 13 q14: newest first, the last 30, as the device keeps them */
     if(k==='ct_mymistakes')arr=capMistakes(arr,MISTAKES_CAP);if(k==='ct_mybrilliancies')arr=arr.slice(0,80);if(k==='ct_followbril')arr=arr.slice(0,FOLLOW_BRIL_MAX);
@@ -4524,6 +4559,9 @@ function cardRuns(list,keyOf){
 }
 const brilRunKey=(c)=>(c&&c.missed)?('missed|'+brilKind(c)):null;   /* played Brilliants are not touched */
 const mistakeRunKey=(c)=>(c&&c.uci)?c.uci:null;                     /* the same answer move */
+/* AC12: how each of his two lists is tidied, in one place: as the app starts, on every change, and on what the account brings (syncForm) */
+const brilTidy=(list)=>cardRuns(brilCardsTidy(list),brilRunKey);
+const mistakesTidy=(list)=>capMistakes(cardRuns(mistakeMigrateList(list),mistakeRunKey),MISTAKES_CAP);
 function runLine(n){return n>1?(' This was there for '+n+' moves in a row.'):'';}
 /* batch 13, jobs/brilliancy-library-and-motif-coverage-2026-09-23, seeding source 3: THE CLASSICS. Brilliant moves from famous games,
    each a row [id, who played it, FEN before the move, the move, its move number, the moves that followed, the explanation]. A row is
@@ -8274,12 +8312,21 @@ function AppMain(){
      SYN-03/04 rules. So the debounced push now re-runs that pull (quietly, as a refocus pull does) and the pull ends by saving the merge
      (syncSave). A pull that fails holds the push as before and is retried on reconnect or after 20 s. */
   const syncViaPushRef=useRef(false);
+  /* batch 18 AC12, rule 8: A STOP FOR ANY LOOP, WHATEVER ITS CAUSE. Since AC11 every change is sent, a send pulls first, and a pull can change what is stored here: three ways round were
+     found in one day. Each is closed at its cause (syncForm, acctsCut, syncPut), and this one closes the next: at most SYNC_ALONE_MAX backups start with nobody touching the app. One
+     more waits for his next touch, for the app to be come back to, or for its next opening, each of which sends everything there is: what waits is only late, never lost. */
+  const SYNC_ALONE_MAX=4;const syncAloneRef=useRef({n:0,owed:false});
+  useEffect(()=>{const f=()=>{const a=syncAloneRef.current;a.n=0;if(a.owed){a.owed=false;syncPushRef.current();}};const ev=['pointerdown','keydown','click'];ev.forEach(x=>window.addEventListener(x,f,{capture:true,passive:true}));
+    return()=>ev.forEach(x=>window.removeEventListener(x,f,{capture:true}));},[]);
   const syncPush=()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return;
+    if(syncAloneRef.current.n>=SYNC_ALONE_MAX){syncAloneRef.current.owed=true;return;}
     if(syncTimer.current)clearTimeout(syncTimer.current);
-    syncTimer.current=setTimeout(()=>{syncTimer.current=null;if(!syncPulledRef.current)return;syncPulledRef.current=false;syncRefocusRef.current=true;syncViaPushRef.current=true;setSyncTry(n=>n+1);},2500);};
-  const syncSave=()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return;
+    syncTimer.current=setTimeout(()=>{syncTimer.current=null;if(!syncPulledRef.current)return;syncAloneRef.current.n++;syncPulledRef.current=false;syncRefocusRef.current=true;syncViaPushRef.current=true;setSyncTry(n=>n+1);},2500);};
+  /* AC12, rule 1: a write of what the account brought, or of something the account does not keep, is not a change made here: no time, no backup */
+  const syncPut=(k,v,quiet)=>{const q=syncQuietRef.current;if(quiet)syncQuietRef.current=true;try{localStorage.setItem(k,v);}finally{syncQuietRef.current=q;}};
+  const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current)return;
     if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
-    {try{const prog={};SYNC_KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;}catch(e){}});   /* #550: an empty username box never overwrites the account's name - a new device writes '' at start-up, before the pull */if(prog.ct_lastlesson!=null){prog.ct_lastlesson549=prog.ct_lastlesson;prog.ct_lastlesson550=prog.ct_lastlesson;}   /* #550 a13: both stamps name the value this build sends (residual: a #549 build pulling it reads it as its own indexing, off by up to four lessons past 149, until it loads this build) */
+    {try{const prog={};SYNC_KEYS.forEach(k=>{try{const v=(over&&over[k]!==undefined)?over[k]:localStorage.getItem(k);if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;}catch(e){}});   /* #550: an empty username box never overwrites the account's name - a new device writes '' at start-up, before the pull */if(prog.ct_lastlesson!=null){prog.ct_lastlesson549=prog.ct_lastlesson;prog.ct_lastlesson550=prog.ct_lastlesson;}   /* #550 a13: both stamps name the value this build sends (residual: a #549 build pulling it reads it as its own indexing, off by up to four lessons past 149, until it loads this build) */
       prog[SYNC_META]=JSON.stringify(syncMetaLoad());   /* #550 SYN-03/04: the per-key change times and the per-item tombstones ride with the values */
       if(prog.ct_gamestats!=null)prog.ct_gamestats=gsForSync(prog.ct_gamestats);   /* #555 B2 SYN-09 (jobs/accounts-devices-check-2026-11-12): see gsForSync */
       {let _sz=syncBytes(prog);let _cut=false;if(_sz>SYNC_DOC_MAX&&prog.ct_gamestats!=null&&syncFitGs(prog)){_cut=true;_sz=syncBytes(prog);}
@@ -8319,21 +8366,21 @@ function AppMain(){
      a change). */
   const syncApplyState=(k,v)=>{const J=()=>{try{return JSON.parse(v);}catch(e){return null;}};const o=J();
     switch(k){
-      case 'ct_learnprog':if(o&&typeof o==='object')setLearnProg(migLearnProg(o));break;
+      case 'ct_learnprog':if(o&&typeof o==='object')setLearnProg(o);break;   /* AC12: already in the app's form, as every value here (syncForm) */
       case 'ct_daily':if(o&&typeof o==='object'){dailyRef.current=o;setDaily(o);}break;
       case 'ct_gamestats':if(o&&typeof o==='object')gameStatsRef.current=o;break;
       case 'ct_gdepth':if(o&&typeof o==='object'&&!Array.isArray(o))setGDepth(o);break;   /* #553 */
       case 'ct_achv':if(Array.isArray(o))setAchv(o);break;
       case 'ct_mybrilliancies':if(Array.isArray(o))setMyBrilliant(o);break;
-      case 'ct_mymistakes':if(Array.isArray(o))setMyMistakes(capMistakes(o,MISTAKES_CAP));break;
-      case 'ct_train':if(o&&typeof o==='object')setTrainMastery(migTrain(o));break;
+      case 'ct_mymistakes':if(Array.isArray(o))setMyMistakes(o);break;
+      case 'ct_train':if(o&&typeof o==='object')setTrainMastery(o);break;
       case 'ct_lastlesson':{const n=parseInt(v);if(!isNaN(n))setLastLesson(n);break;}
       case 'ct_daily3':if(o&&o.date)setDaily3(o);break;
-      case 'ct_elo':{const n=parseInt(v);if(!isNaN(n))setCpuElo(Math.max(ELO_MIN,Math.min(ELO_MAX,n)));break;}
+      case 'ct_elo':setCpuElo(parseInt(v));break;
       case 'ct_rating':if(o&&typeof o.r==='number')setRating(o);break;
       case 'ct_coachstyle':if(v)setCoachStyle(v);break;
-      case 'ct_coachtargets':if(Array.isArray(o))setCoachTargets(migSlate(o));break;
-      case 'ct_coachtier':if(o&&typeof o.cleared==='number'&&typeof o.swapsLeft==='number')setCoachTier(coachTierRead(o));break;
+      case 'ct_coachtargets':if(Array.isArray(o))setCoachTargets(o);break;
+      case 'ct_coachtier':if(o&&typeof o.cleared==='number'&&typeof o.swapsLeft==='number')setCoachTier(o);break;
       case 'ct_acctmine':if(o&&typeof o==='object')setAcctMine(o);break;
       case 'ct_pieceSet':if(v)setPieceSet(v);break;   // #550 SYN-06
       case 'ct_depth':setBoardDepth(v==='1');break;
@@ -8341,19 +8388,19 @@ function AppMain(){
       case 'ct_evalgraph':setEvalGraph(v!=='0');break;
       case 'ct_sound':setSoundOn(v!=='0');break;
       case 'ct_bot':if(v)setSelBot(v);break;
-      case 'ct_followbril':if(Array.isArray(o))setFollowBril(o.filter(x=>x&&x.fen&&x.uci));break;   // batch 14: the library's followed shelf reads them at once
-      case 'ct_coachgames':if(Array.isArray(o))setCoachSaved(o.filter(x=>x&&x.id&&typeof x.pgn==='string'));break;   // batch 13 q14: More > Saved coach games lists them at once
+      case 'ct_followbril':if(Array.isArray(o))setFollowBril(o);break;   // batch 14: the library's followed shelf reads them at once
+      case 'ct_coachgames':if(Array.isArray(o))setCoachSaved(o);break;   // batch 13 q14: More > Saved coach games lists them at once
       default:break;}};
   useEffect(()=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.load||!cloudUser){setSyncPulled(false);syncPulledRef.current=false;setCloudDev(false);return;}
     let dead=false,retry=null;
     syncLastPullRef.current=Date.now();
     C.load().then(d=>{if(dead)return;setCloudDev(!!(d&&d.dev===true));const prog=syncFoldLegacy(d);   /* #555 B2 SYN-10: the account's ctProgress with the old top-level copies folded in */let applied=0;const namesIn={};const changed=[];
-      const raw=rawSet;
+      const raw=rawSet,over={};
       const lm=syncMetaLoad(),cm=syncMetaRead(prog&&prog[SYNC_META]),mm=syncMetaMerge(lm,cm);
       let acctsBefore=[];try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'[]');if(Array.isArray(a))acctsBefore=a;}catch(e){}
       syncQuietRef.current=true;
       if(prog){SYNC_KEYS.forEach(k=>{try{let cloudV=prog[k];if(cloudV==null)return;cloudV=storeFit(k,String(cloudV));if(cloudV==null)return;   /* HM12: a value of the wrong kind is not taken from the account (this device's own stays, and goes up in its place); of a list with a bad entry the good ones are */
-        if(k==='ct_lastlesson')cloudV=migPulledLastLesson(cloudV,prog);if(k==='ct_coachtargets'){try{cloudV=JSON.stringify(migSlate(JSON.parse(cloudV)));}catch(e){}}const localV=localStorage.getItem(k);
+        if(k==='ct_lastlesson')cloudV=migPulledLastLesson(cloudV,prog);const localV=localStorage.getItem(k);if(localV===cloudV&&!SYNC_SETS[k])return;
         if((k==='ct_ccuser'||k==='ct_liuser')){const cv=String(cloudV).trim();if(cv&&!(localV||'').trim()){raw(k,cv);namesIn[k==='ct_ccuser'?'cc':'li']=cv;applied++;}return;}   /* #550 his report (a): the account's username fills an empty box; a name typed on this device is kept */
         /* #547 item (136), jobs/the-cloud-sync-pull-writes-ct-gamestats-past-the-stamp-2026-10-09: ct_gamestats is a MAP of per-game
            tallies: keep the union of games, this device's entry winning where both have one (it carries the stamp this build writes),
@@ -8365,13 +8412,14 @@ function AppMain(){
         if(k==='ct_accts')return;   // handled below: an arriving account is FETCHED, which is what puts it on the list here
         /* #550 SYN-03/SYN-04: the per-key rules (syncMerge): lists by item with tombstones, rating by games played, streak by day, the
            rest by the newer change - never by string length, and never a fresh device's untouched default over the account's value. */
-        const mv=syncMerge(k,localV,String(cloudV),lm,cm,mm);
+        cloudV=syncForm(k,String(cloudV));if(cloudV==null)return;const mv=syncForm(k,syncMerge(k,localV,cloudV,lm,cm,mm));   /* AC12, rule 2 */
         if(mv!=null&&mv!==localV){raw(k,mv);changed.push([k,mv]);applied++;}
       }catch(e){}});
         /* #550 SYN-01: the followed accounts. The merged list (both devices' accounts, less the ones removed on either) is compared with
            this device's: an account that arrived is fetched (quietly, one at a time) and one removed elsewhere is forgotten here. */
-        try{const mv=syncMerge('ct_accts',JSON.stringify(acctsBefore),storeFit('ct_accts',String(prog.ct_accts||'[]'))||'[]',lm,cm,mm);const merged=mv!=null?JSON.parse(mv):acctsBefore;
-          const add=merged.filter(x=>acctsBefore.indexOf(x)<0&&/^(cc|li):./.test(x)),del=acctsBefore.filter(x=>merged.indexOf(x)<0);
+        try{const mv=syncMerge('ct_accts',JSON.stringify(acctsBefore),storeFit('ct_accts',String(prog.ct_accts||'[]'))||'[]',lm,cm,mm,acctWho());const merged=mv!=null?JSON.parse(mv):acctsBefore;
+          over.ct_accts=JSON.stringify(merged);   /* AC12: the account gets the list as it is agreed, not this phone's list from before the fetches */
+          const add=merged.filter(x=>acctsBefore.indexOf(x)<0&&/^(cc|li):./.test(x)&&!(Date.now()-(acctTriedRef.current[x]||0)<ACCT_AGAIN_MS)),del=acctsBefore.filter(x=>merged.indexOf(x)<0);
           add.forEach(id=>{const S=mm.s.ct_accts||(mm.s.ct_accts={});const p=S[id]||[0,0];if(!(+p[0]>0))S[id]=[1,+p[1]||0];});   // kept alive in the meta until its games arrive, so a push before the fetch does not lose it
           if(add.length||del.length){cloudAcctsRef.current={add,del};setCloudAcctsTick(t=>t+1);applied++;}}catch(e){}}
       try{const S=Object.assign({},mm);raw(SYNC_META,JSON.stringify(syncMetaPrune(S)));}catch(e){}
@@ -8389,7 +8437,7 @@ function AppMain(){
       try{window.__ctSyncPulled={at:Date.now(),applied,keys:changed.map(x=>x[0])};}catch(e){}
       if(applied>0&&!syncRefocusRef.current){toastRef.current('Progress restored from your account','ok');}syncRefocusRef.current=false;
       // push local state up so a fresh cloud doc gets seeded - the merge just made, saved at once (cg5 SYN-07: never a push without this pull)
-      syncViaPushRef.current=false;syncSaveRef.current();
+      syncViaPushRef.current=false;syncSaveRef.current(over);
     }).catch(()=>{if(dead)return;syncQuietRef.current=false;
       if(syncViaPushRef.current){syncViaPushRef.current=false;syncRefocusRef.current=false;try{toastRef.current(navigator.onLine===false?'You are offline. Your progress is saved on this device and backs up when you reconnect.':'Could not back up your progress just now. It is saved on this device and will try again.','err');}catch(e){}}   /* cg5: the backup's pull failed - said as a failed backup was */   /* #550 SYN-02: a pull that failed is NOT a pull - pushes stay held and it is tried again */
       const again=()=>{if(!dead)setSyncTry(n=>n+1);};retry=setTimeout(again,20000);try{window.addEventListener('online',again,{once:true});}catch(e){}});
@@ -8398,8 +8446,9 @@ function AppMain(){
   // push on any progress-shaped localStorage write: wrap setItem once a page, at every open (AC11, see STORE_OWN_SET)
   useEffect(()=>{try{STORE_STRAYS.forEach(k=>localStorage.removeItem(k));if(window.__ctStoreWrapped||!STORE_OWN_SET)return;window.__ctStoreWrapped=true;const orig=rawSet;
     Storage.prototype.setItem=function(k,v){if(this!==window.localStorage)return STORE_OWN_SET.call(this,k,v);const sk=SYNC_KEYS.indexOf(k)>=0;let old=null;if(sk){try{old=localStorage.getItem(k);}catch(e){}}try{orig(k,v);}catch(e){try{if(e&&(e.name==='QuotaExceededError'||e.code===22))storageWarnRef.current('full');}catch(_e){}throw e;}
-      if(!sk)return;try{if(!syncQuietRef.current&&old!==String(v)&&k!=='ct_accts')syncStamp(k,old,String(v),orig);}catch(e){}   /* #550 SYN-03: the time of this device's change */
-      if(old===String(v))return;   /* cg5 SYN-07: a write that changed nothing is not a reason to push (every push now pulls first) */
+      if(!sk||syncQuietRef.current||old===String(v))return;   /* cg5 SYN-07: a write that changed nothing is not a reason to push (every push now pulls first); AC12, rule 1: nor is what the account brought (syncPut) */
+      if(k==='ct_accts'){const ids=(t)=>{try{return JSON.parse(t||'[]').slice().sort().join('|');}catch(e){return t;}};if(ids(old)===ids(String(v)))return;}   /* AC12: the same accounts in another order: every visit to Review does that */
+      else try{syncStamp(k,old,String(v),orig);}catch(e){}   /* #550 SYN-03: the time of this device's change */
       try{syncPushRef.current();}catch(e){}};}catch(e){}},[]);
   /* #550 ERR-07 (errors-offline check): NOTHING CAN BE SAVED, AND IT SAYS SO. With storage blocked (every call throws, or the property
      itself throws) or full (a quota error), the app ran normally and lost every lesson, review and game in progress on the next reload,
@@ -9073,7 +9122,7 @@ function AppMain(){
   const pasteKeep=(text,h,res,fen,cut)=>{pasteRef.current=pasteSave(pasteAdd(pasteRef.current,pasteRow(text,h,res,fen,cut)));mergeGames(true);return 'pg:'+pasteRef.current[0].id;};
   const pasteDrop=(id)=>{setPasteAsk(null);pasteRef.current=pasteSave(pasteRef.current.filter(r=>r.id!==id));mergeGames(true);};
   const recordGameStats=(k,v)=>{if(String(k).indexOf('pg:')===0){pasteRef.current=pasteSave(pasteRef.current.map(r=>'pg:'+r.id===k?{...r,st:{...v,gv:GRADE_VER}}:r));setGsVer(x=>x+1);return;}   /* RV57 */
-    gameStatsRef.current={...gameStatsRef.current,[k]:{...v,gv:GRADE_VER}};try{localStorage.setItem('ct_gamestats',JSON.stringify(gameStatsRef.current));}catch{}setGsVer(x=>x+1);};
+    gameStatsRef.current={...gameStatsRef.current,[k]:{...v,gv:GRADE_VER}};try{syncPut('ct_gamestats',JSON.stringify(gameStatsRef.current),!!v&&v.src==='est');}catch{}setGsVer(x=>x+1);};   /* AC12, rule 1: the background pass's estimates stay on the phone (gsForSync), so one is no reason for a backup: it was one for every game in the list */
   const [ccGames,setCcGames]=useState(null);
   const ccGamesRef=useRef(null);ccGamesRef.current=ccGames;   /* #555 B2 (job 54): the gallery's KEV and LNG cards find his game in the list as it is AFTER they open Review (their own render's ccGames can still be null) */
   /* batch 13 (games in progress, developer only - see LIVE_REVIEW): liveOn is the whole gate. The list is memory only. */
@@ -9109,8 +9158,8 @@ function AppMain(){
   const [revListKey,setRevListKey]=useState(()=>{try{return typeof localStorage!=='undefined'&&localStorage.getItem('ct_revlist')==='key';}catch(e){return false;}});
   const [pgnCopied,setPgnCopied]=useState(false);
   const [lastReview,setLastReview]=useState(null);
-  const [myBrilliant,setMyBrilliant]=useState(()=>{try{const v=localStorage.getItem('ct_mybrilliancies');return v?cardRuns(brilCardsTidy(JSON.parse(v)),brilRunKey):[];}catch{return [];}});   /* BR14: a missed chance that only offered a trade leaves the drill (brilCardsTidy) */   /* batch 18 BR13: a missed chance open on several of his turns in a row is one card (cardRuns), cards saved before merged on load */
-  useEffect(()=>{const m=cardRuns(brilCardsTidy(myBrilliant),brilRunKey);if(m!==myBrilliant)setMyBrilliant(m);},[myBrilliant]);   /* and on every change: a review, a regrade, a sync */
+  const [myBrilliant,setMyBrilliant]=useState(()=>listRead('ct_mybrilliancies',brilTidy));   /* BR14: a missed chance that only offered a trade leaves the drill (brilCardsTidy) */   /* batch 18 BR13: a missed chance open on several of his turns in a row is one card (cardRuns), cards saved before merged on load */
+  useEffect(()=>{const m=brilTidy(myBrilliant);if(m!==myBrilliant)setMyBrilliant(m);},[myBrilliant]);   /* and on every change: a review, a regrade, a sync */
   const [followBril,setFollowBril]=useState(()=>{try{const v=JSON.parse(localStorage.getItem(FOLLOW_BRIL_K)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}});   /* batch 13 q4: the followed players' Brilliant moves (their own store, never his list) */
   const [ply,_setPlyRaw]=useState(0);
   /* #376 PLY LOG - TEMPORARY, WITH AN EXPIRY. REMOVE IT WHEN KUNAL CERTIFIES k12 CLOSED ON HIS OWN PHONE.
@@ -9463,7 +9512,7 @@ function AppMain(){
   const [pzPin,setPzPin]=useState('');              // PIN input box
   const [pzPinErr,setPzPinErr]=useState('');
   const [curPuz,setCurPuz]=useState(null);          // puzzle currently on the board (roadmap or external)
-  const [myMistakes,setMyMistakes]=useState(()=>{try{const v=localStorage.getItem('ct_mymistakes');return v?capMistakes(cardRuns(mistakeMigrateList(JSON.parse(v)),mistakeRunKey),MISTAKES_CAP):[];}catch{return [];}});
+  const [myMistakes,setMyMistakes]=useState(()=>listRead('ct_mymistakes',mistakesTidy));
   useEffect(()=>{const m=cardRuns(myMistakes,mistakeRunKey);if(m!==myMistakes)setMyMistakes(capMistakes(m,MISTAKES_CAP));},[myMistakes]);   /* batch 18 BR13: the same rule for the mistakes drill - one card for a chance with the same answer on his turns in a row */   /* DR1: version-1 cards re-keyed on load (mistakeMigrateList) */   /* #549 item (15): the 150 cap on load too, not only on the review merge - a store arriving over it (an earlier build, a sync) is trimmed by the same rule, practised first, then oldest */
   const [mistakeMode,setMistakeMode]=useState(false); // practicing your own mistakes (uses the puzzle player, bypasses the puzzle paywall)
   const myMistakesRef=useRef([]); const mistakeQueueRef=useRef([]); const mistakeIdxRef=useRef(0);
@@ -12518,7 +12567,9 @@ function AppMain(){
   // about what is HELD: an account whose whole history was once fetched ('all') stays 'all' while a later walk
   // overlaps what is stored, and a later walk that was cut and does NOT reach back to the newest stored game has
   // left games out between the two, which is recorded as a gap ('+gap') rather than hidden.
-  const acctStore=async(src,user,rows,bound,gen,now)=>{   /* SP3: now - he asked for these games where he is (Load older games), so they are drawn at once (glOffer) */
+  const acctTriedRef=useRef({});   /* AC12: when the pull last had an account fetched here ({id: ms}; Infinity: this phone has no room for it) */
+  const acctListed=()=>{try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'null');return Array.isArray(a)?a:ccAccts;}catch(e){return ccAccts;}};
+  const acctStore=async(src,user,rows,bound,gen,now,sync)=>{   /* SP3: now - he asked for these games where he is (Load older games), so they are drawn at once (glOffer) */   /* AC12: sync - the account named it, so nothing written here is a change of his */
     const id=acctId(src,user); if(!id.split(':')[1])return false;
     await acctReady();
     if(gen!==undefined&&acctGen(id)!==gen)return false;   // A1-F: removed since this walk began
@@ -12547,16 +12598,15 @@ function AppMain(){
        started it, so the second store rebuilt the list from a stale [] and dropped the first account - measured on gate 61's
        mixed-source input: 230 rows from two accounts, ccAccts ['cc:...'] alone, and a limit line that never mentioned the
        Lichess account's 200-game cut. ACCT_K is written synchronously below, so it is always the newest list. */
-    const _cur=(()=>{try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'null');return Array.isArray(a)?a:ccAccts;}catch(e){return ccAccts;}})();
+    const _cur=acctListed();
     /* #549 antagonist B final read (B1-F): ON A LAUNCH THAT COULD NOT READ THE STORE (ACCT_UNREAD) M holds only what this
        session fetched, so "x in M" is false of every account still held in IndexedDB. Filtering by it wrote ct_accts as
        [id] alone and _caps dropped every other account's bound - their games came back on the next good launch with no
        chip to remove, follow or grow them. In such a session the list and the bounds are only ADDED to, never cut. */
     const order=[..._cur.filter(x=>x!==id&&(ACCT_UNREAD||x in M)),id];
-    if(!ACCT_UNREAD&&_cur.indexOf(id)<0&&(rows||[]).length>0)syncMark(ACCT_K,id,'add');   // #550 SYN-01: a followed account joins the account's list
+    if(!sync&&!ACCT_UNREAD&&_cur.indexOf(id)<0&&(rows||[]).length>0)syncMark(ACCT_K,id,'add');   // #550 SYN-01: a followed account joins the account's list. AC12: one that came from it keeps the time it was followed at
     if(!ACCT_UNREAD&&_cur.indexOf(id)<0&&(rows||[]).length>0){let _asked=false;try{_asked=!!(JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{})[id];}catch(e){}if(!_asked)setAcctAsk(id);}   // #550 a19: a NEW account, asked once
-    const evicted=[],_evq=order.filter(x=>x in M);
-    while(ids.length>ACCT_MAX){const drop=_evq.shift()||ids[0];delete M[drop];evicted.push(drop);ids=Object.keys(M);}
+    const evicted=acctsCut(ids,syncMetaLoad().s[ACCT_K],acctWho(),{keep:id,list:order});evicted.forEach(x=>{delete M[x];if(order.indexOf(x)>=0)syncMark(ACCT_K,x,'del');});ids=Object.keys(M);   /* AC12, rule 3: the ninth puts one out by the account's own rule, and the account is told */
     acctGamesRef.current=M;
     // #432 the bound rides the SAME eviction as the games it describes, in this one place, so a
     // dropped account cannot leave a stale limit behind for the screen to state.
@@ -12568,7 +12618,7 @@ function AppMain(){
     _caps(M,evicted);
     const next=order.filter(x=>M[x]||(ACCT_UNREAD&&evicted.indexOf(x)<0));
     setCcAccts(p=>(p.length===next.length&&p.every((x,i)=>x===next[i]))?p:next);   /* SP3: the same list is not a change to draw */
-    try{localStorage.setItem(ACCT_K,JSON.stringify(next));}catch(e){}
+    try{syncPut(ACCT_K,JSON.stringify(next),sync);}catch(e){}
     mergeGames(now);
     // #431 oldest account first: `order` is [...older, justFetched]. #549 item (31): and what was STORED is what the
     // screen keeps - an account the device had no room for leaves the list and is named on screen, instead of being
@@ -12579,7 +12629,8 @@ function AppMain(){
       const M2={...(acctGamesRef.current||{})};lost.forEach(k=>delete M2[k]);acctGamesRef.current=M2;
       _caps(M2,evicted.concat(lost));
       let _now=next;try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'null');if(Array.isArray(a))_now=a;}catch(e){}
-      const n2=_now.filter(x=>lost.indexOf(x)<0);setCcAccts(n2);try{localStorage.setItem(ACCT_K,JSON.stringify(n2));}catch(e){}
+      lost.forEach(x=>{acctTriedRef.current[x]=Infinity;});   /* AC12: it stays in the account, for a phone with room; this one does not fetch it again at every pull */
+      const n2=_now.filter(x=>lost.indexOf(x)<0);setCcAccts(n2);try{syncPut(ACCT_K,JSON.stringify(n2),sync);}catch(e){}
       setAcctDropped(d=>[...new Set([...d,...lost])]);
       mergeGames(now);
     }
@@ -12593,8 +12644,8 @@ function AppMain(){
     if(!(opt&&opt.fromSync))syncMark(ACCT_K,id,'del');   // #550 SYN-04: his removal travels to his other devices (a tombstone), instead of the other device's list bringing it back
     const C={...(acctCapRef.current||{})}; delete C[id];   // #432
     acctCapRef.current=C; try{localStorage.setItem(ACCT_C,JSON.stringify(C));}catch(e){}
-    const next=ccAccts.filter(x=>x!==id); setCcAccts(next);
-    try{localStorage.setItem(ACCT_K,JSON.stringify(next));}catch(e){}
+    const next=acctListed().filter(x=>x!==id); setCcAccts(next);   /* AC12: read from what is stored, as acctStore does (#547 item (61)): two accounts removed by one pull were each cut from the same old list, and the first came back */
+    try{syncPut(ACCT_K,JSON.stringify(next),!!(opt&&opt.fromSync));}catch(e){}
     setAcctDropped(d=>d.filter(x=>x!==id));
     mergeGames(true);
   };
@@ -12703,7 +12754,7 @@ function AppMain(){
       const bound=(reached?'held':(cutByGames?'games':(i<0?'all':'months')))+(missed?'+gap':'');
       if(!games.length&&!reached)throw new Error('no recent games found');
       const rows=games.map(g=>({src:'cc',acct:u,pgn:g.pgn,white:(g.white&&g.white.username)||'White',black:(g.black&&g.black.username)||'Black',wr:g.white&&g.white.result,tc:g.time_class,date:(g.end_time||0)*1000}));
-      ccRawRef.current=null; if(await acctStore('cc',u,rows,bound,_gen)!==false)acctFreshMark(acctId('cc',u),true); mergeGames();ok=true;
+      ccRawRef.current=null; if(await acctStore('cc',u,rows,bound,_gen,false,!!(opt&&opt.sync))!==false)acctFreshMark(acctId('cc',u),true); mergeGames();ok=true;
     }catch(e){
       /* #547 item (144), jobs/review-fetch-blames-the-network-for-an-empty-month-2026-09-28: every failure here - including a fetch that
          SUCCEEDED and found no games - printed 'Couldn't reach Chess.com ... the preview sandbox blocks outside connections'. The cause
@@ -12741,7 +12792,7 @@ function AppMain(){
       // #432 Lichess is ONE request with max=ACCT_GMAX, so the month window cannot bind here and
       // 'months' is not reachable on this path. Fewer rows back than we asked for means the account
       // had no more to give, so nothing was cut. Swept with chess.com rather than left [R06].
-      liRawRef.current=null; if(await acctStore('li',u,_rows,_rows.length>=ACCT_GMAX?'games':'all',_gen)!==false)acctFreshMark(acctId('li',u),true); mergeGames();ok=true;
+      liRawRef.current=null; if(await acctStore('li',u,_rows,_rows.length>=ACCT_GMAX?'games':'all',_gen,false,!!(opt&&opt.sync))!==false)acctFreshMark(acctId('li',u),true); mergeGames();ok=true;
     }catch(e){const _m=String((e&&e.message)||'');   /* #550 ERR-04: told apart as chess.com's are */
       if(/username not found/.test(_m))_E('Lichess has no account called “'+u+'”. Check the spelling, or paste a PGN below.');
       else if(/no games on that account|no recent games found/.test(_m))_E('Lichess answered, but “'+u+'” has no games to fetch. Paste a PGN below to review one now.');
@@ -13018,16 +13069,16 @@ function AppMain(){
   // #550 his report (a): usernames that arrive from the account pull his games at once if he is already on Review (the effect above ran
   // with empty boxes and will not run again), and otherwise on his next visit to Review.
   useEffect(()=>{if(!cloudNamesTick)return;const n=cloudNamesRef.current||{};
-    if(mode==='analyze'){gamesAutoRef.current=true;if(n.cc)fetchChessCom(n.cc,{quiet:true}).catch(()=>{});if(n.li)fetchLichess(n.li,{quiet:true}).catch(()=>{});}
+    if(mode==='analyze'){gamesAutoRef.current=true;if(n.cc)fetchChessCom(n.cc,{quiet:true,sync:true}).catch(()=>{});if(n.li)fetchLichess(n.li,{quiet:true,sync:true}).catch(()=>{});}
     else gamesAutoRef.current=false;
   },[cloudNamesTick]);
   /* #550 SYN-01: FOLLOWED ACCOUNTS FOLLOW THE ACCOUNT. An account another device follows is fetched here as soon as the pull names it (quietly,
      one at a time; the fetch is what files it on this device's list), whatever screen he is on; one he removed on another device is
      forgotten here. It was asked about on the device that imported it, so it is not asked about again. */
-  useEffect(()=>{if(!cloudAcctsTick)return;const q=cloudAcctsRef.current||{add:[],del:[]};cloudAcctsRef.current=null;
+  useEffect(()=>{if(!cloudAcctsTick)return;const q=cloudAcctsRef.current||{add:[],del:[]};cloudAcctsRef.current=null;(q.add||[]).forEach(id=>{acctTriedRef.current[id]=Date.now();});   /* AC12: asked for once; the next pull, a few seconds on, does not start the same fetches beside these */
     (async()=>{for(const id of (q.del||[])){try{await acctForget(id,{fromSync:true});}catch(e){}}
-      try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};(q.add||[]).forEach(id=>{a[id]=1;});if((q.add||[]).length)localStorage.setItem('ct_acctasked',JSON.stringify(a));}catch(e){}
-      for(const id of (q.add||[])){const user=id.slice(id.indexOf(':')+1);try{if(id.startsWith('cc:'))await fetchChessCom(user,{quiet:true});else await fetchLichess(user,{quiet:true});}catch(e){}}})();
+      try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};(q.add||[]).forEach(id=>{a[id]=1;});if((q.add||[]).length)syncPut('ct_acctasked',JSON.stringify(a),true);}catch(e){}
+      for(const id of (q.add||[])){const user=id.slice(id.indexOf(':')+1);try{if(id.startsWith('cc:'))await fetchChessCom(user,{quiet:true,sync:true});else await fetchLichess(user,{quiet:true,sync:true});}catch(e){}}})();
   },[cloudAcctsTick]);
   useEffect(()=>{analyzingRef.current=analyzing;},[analyzing]);
   // Background pass: fill in move-quality counts for every fetched game, one at a time, only while on the Review screen, pausing while a manual review is computing.
