@@ -1,0 +1,63 @@
+## depth 18: 51 candidates; captured depth-16 numbers identical to the real Quick ones (before, after, best) on 3; the 3.6754 line verdict differs on 5; largest lossWinQ difference 6.53
+     1035761290:28 (group start) Qf6 [e] real Quick -84>-78 best d3e2 lossWinQ 0 | captured at 18: -84>-88 best d3e2 lossWinQ 0.36 | level -78>-91 best d3e2
+     1035761290:29 Nf5 [!] real Quick -78>-75 best e7f5 lossWinQ 0 | captured at 18: -88>-93 best e7f5 lossWinQ 0 | level -91>-98 best e7f5
+FLIP 1035761290:58 Nxe5 [i] real Quick -15>-114 best f3e5 lossWinQ 0 | captured at 18: -27>-99 best e4c4 lossWinQ 6.53 | level -22>-109 best e4c4
+     173862905524:20 (group start) Qe4 [!] real Quick 389>405 best d4e4 lossWinQ 0 | captured at 18: 389>399 best d4e4 lossWinQ 0 | level 347>401 best d4e4
+FLIP 173897575624:42 f3 [i] real Quick 496>425 best e1e4 lossWinQ 3.43 | captured at 18: 524>410 best e1e4 lossWinQ 5.42 | level 549>451 best e1e4
+FLIP 173897575624:58 Rae1 [!] real Quick 476>415 best a1f1 lossWinQ 3.06 | captured at 18: 474>396 best a1f1 lossWinQ 4.01 | level 490>428 best c2f2
+     173922815280:66 Rxe4 [!] real Quick 388>378 best e1e4 lossWinQ 0 | captured at 18: 363>394 best e1e4 lossWinQ 0 | level 362>392 best e1e4
+     174037540186:13 Nf6 [!] real Quick -101>-5 best g8f6 lossWinQ 0 | captured at 18: -100>0 best g8f6 lossWinQ 0 | level -39>0 best g8h6
+     174037540186:21 Nb3 [i] real Quick -160>-146 best d4e6 lossWinQ 1.19 | captured at 18: -168>-134 best d4e6 lossWinQ 2.9 | level -207>-143 best d4e6
+     174037540186:24 (group start) Qf3 [g] real Quick 332>229 best d1e2 lossWinQ 7.34 | captured at 18: 332>263 best d1e2 lossWinQ 4.77 | level 352>246 best d1e2
+     174037540186:29 Rxf7 [!] real Quick -174>-209 best f2b6 lossWinQ 0 | captured at 18: -212>-199 best f8f7 lossWinQ 0 | level -199>-221 best f8f7
+     174037540186:38 Bxf4 [!] real Quick 0>-3 best d2f4 lossWinQ 0 | captured at 18: 0>8 best d2f4 lossWinQ 0 | level 3>4 best d2f4
+     174087094684:64 (group start) Reg6+ [!] real Quick 861>911 best e6e3 lossWinQ 0 | captured at 18: 861>839 best e6e3 lossWinQ 0.33 | level 1170>1601 best e6e3
+     174137371866:33 Bxh5 [!] real Quick -190>-203 best f3h5 lossWinQ 0 | captured at 18: -182>-189 best f3h5 lossWinQ 0 | level -192>-198 best f3h5
+     174294340246:26 Bxg5 [!] real Quick 393>371 best e3g5 lossWinQ 0 | captured at 18: 349>387 best e3g5 lossWinQ 0 | level 355>387 best e3g5
+     174331795882:75 Kb5 [i] real Quick -747>-527 best a2c3 lossWinQ 6.55 | captured at 18: -742>-527 best e4c3 lossWinQ 6.45 | level -824>-575 best e4c3
+     174386847848:32 (group start) Bxh7+ [g] real Quick 0>-69 best h2h3 lossWinQ 6.32 | captured at 18: 0>-62 best h2h3 lossWinQ 5.68 | level 0>-57 best h2h3
+     174433078044:28 (group start) b5 [B] real Quick 288>315 best c2e4 lossWinQ 0 | captured at 18: 288>333 best c2e4 lossWinQ 0 | level 331>352 best c2e4
+     180000436342:18 Kxf2 [!] real Quick 115>84 best e2f2 lossWinQ 0 | captured at 18: 84>101 best e2f2 lossWinQ 0 | level 79>88 best e2f2
+     184024052818:37 Bxh3 [!] real Quick -150>-147 best f8f3 lossWinQ 0.26 | captured at 18: -151>-132 best f8f3 lossWinQ 1.64 | level -147>-137 best f8f3
+     184222697658:43 Qxc3 [!] real Quick -84>-64 best a5c3 lossWinQ 0 | captured at 18: -70>-64 best a5c3 lossWinQ 0 | level -72>-65 best a5c3
+     184267782076:48 (group start) Bxg6 [!] real Quick -53>-53 best c2g6 lossWinQ 0 | captured at 18: -53>-36 best c2g6 lossWinQ 0 | level -56>-31 best c2g6
+     184628225358:19 Nxe5 [g] real Quick -1>40 best d6e5 lossWinQ 3.77 | captured at 18: 0>40 best d6e5 lossWinQ 3.68 | level 12>38 best d6e5
+     184628225358:27 Rxf4 [!] real Quick -447>-454 best f8f4 lossWinQ 0 | captured at 18: -454>-454 best f8f4 lossWinQ 0 | level -458>-473 best f8f4
+     184628225358:34 Nf6+ [!] real Quick 365>369 best d7f6 lossWinQ 0 | captured at 18: 391>385 best a1e1 lossWinQ 0.34 | level 449>393 best a1e1
+     184628225358:43 Qh3 [!] real Quick -99600>-99700 best h5h3 lossWinQ 0 | captured at 18: -99600>-99700 best h5h3 lossWinQ 0 | level -99600>-99700 best h5h3
+     184677084648:15 Nxg4 [!] real Quick -116>-126 best f6g4 lossWinQ 0 | captured at 18: -122>-126 best f6g4 lossWinQ 0 | level -120>-112 best f6g4
+     184766858946:36 (group start) Nf1 [!] real Quick 12>-44 best h5h3 lossWinQ 5.15 | captured at 18: 12>-45 best h5h3 lossWinQ 5.24 | level 11>-42 best h5h3
+     184869895938:47 Qxf1+ [G] real Quick -99800>-99900 best f6f1 lossWinQ 0 | captured at 18: -99800>-99900 best f6f1 lossWinQ 0 | level -99800>-99900 best f6f1
+     184924183572:27 a6 [i] real Quick -74>91 best e3c4 lossWinQ 15.07 | captured at 18: -70>91 best e3c4 lossWinQ 14.71 | level -70>59 best e3c4
+     184924183572:34 Bxh6 [!] real Quick 367>374 best c1h6 lossWinQ 0 | captured at 18: 402>410 best c1h6 lossWinQ 0 | level 420>420 best c1h6
+     185163502752:34 Rxe4 [!] real Quick 65>43 best e1e3 lossWinQ 2 | captured at 18: 73>35 best a4a5 lossWinQ 3.46 | level 65>45 best a4a5
+     185163502752:59 Qf1+ [!] real Quick -99800>-99900 best f2f1 lossWinQ 0 | captured at 18: -99800>-99900 best f2f1 lossWinQ 0 | level -99800>-99900 best f2f1
+     185267153616:48 (group start) Bxg6+ [!] real Quick 374>439 best d3g6 lossWinQ 0 | captured at 18: 374>436 best d3g6 lossWinQ 0 | level 374>474 best d3g6
+     185328827408:48 (group start) Nxf7 [!] real Quick 316>357 best g5f7 lossWinQ 0 | captured at 18: 316>367 best g5f7 lossWinQ 0 | level 344>366 best g5f7
+     185328827408:58 Qf6+ [e] real Quick 577>579 best h6g4 lossWinQ 0 | captured at 18: 592>572 best h6g4 lossWinQ 0.69 | level 600>562 best h6g4
+     185445195262:27 Bxg3 [!] real Quick -213>-207 best h2g3 lossWinQ 0 | captured at 18: -189>-207 best h2g3 lossWinQ 0 | level -174>-177 best h2g3
+     185721181566:13 Nf6 [!] real Quick -101>-5 best g8f6 lossWinQ 0 | captured at 18: -100>0 best g8f6 lossWinQ 0 | level -39>0 best g8h6
+     185762944264:13 Nxe4 [!] real Quick -296>-290 best f6e4 lossWinQ 0 | captured at 18: -264>-333 best f6e4 lossWinQ 0 | level -299>-321 best f6e4
+     185887758904:11 Bxf2+ [!] real Quick -371>-352 best c5f2 lossWinQ 0 | captured at 18: -355>-352 best c5f2 lossWinQ 0 | level -371>-370 best c5f2
+FLIP 185887758904:35 Bd5 [B] real Quick -482>-431 best c8b8 lossWinQ 2.49 | captured at 18: -521>-431 best c8b8 lossWinQ 4.18 | level -492>-455 best c8b8
+     185887758904:39 Ra8 [e] real Quick -493>-470 best b4c6 lossWinQ 1.05 | captured at 18: -543>-470 best b4c6 lossWinQ 3.12 | level -528>-482 best b4c6
+     185958880758:33 Bxh3 [B] real Quick 77>73 best f5h3 lossWinQ 0 | captured at 18: 72>68 best f5h3 lossWinQ 0 | level 64>76 best f5h3
+     185958880758:35 Bxg2 [!] real Quick -447>-443 best h3g2 lossWinQ 0 | captured at 18: -453>-443 best h3g2 lossWinQ 0 | level -501>-487 best h3g2
+     186035936376:34 Bxg7+ [e] real Quick 619>649 best f6g7 lossWinQ 0 | captured at 18: 601>680 best f6g7 lossWinQ 0 | level 644>696 best f6g7
+     186232561236:29 Nxg4 [!] real Quick -490>-527 best f6g4 lossWinQ 0 | captured at 18: -464>-504 best f6g4 lossWinQ 0 | level -515>-498 best f6g4
+FLIP 186474370120:38 Bxa6 [!] real Quick 311>284 best b4b5 lossWinQ 1.87 | captured at 18: 342>256 best b4b5 lossWinQ 5.93 | level 341>282 best b4b5
+     186474370120:40 (group start) g3 [!] real Quick 269>282 best g2g3 lossWinQ 0 | captured at 18: 269>300 best g2g3 lossWinQ 0 | level 272>349 best g2g3
+     186474370120:56 (group start) c6 [!] real Quick 517>564 best c5c6 lossWinQ 0 | captured at 18: 517>597 best c5c6 lossWinQ 0 | level 573>635 best a6c4
+     qxa2:4 (group start) Qxa2 [!] real Quick -476>-515 best b1c1 lossWinQ 0 | captured at 18: -476>-484 best b1c1 lossWinQ 0 | level -532>-466 best b1c1
+     qxa2:0 (group start) Qc1+ [!] real Quick -534>-548 best d2c1 lossWinQ 0 | captured at 18: -534>-563 best d2c1 lossWinQ 0 | level -552>-585 best d2c1
+## depth 20: 10 candidates; captured depth-16 numbers identical to the real Quick ones (before, after, best) on 0; the 3.6754 line verdict differs on 3; largest lossWinQ difference 6.43
+     1035761290:28 (group start) Qf6 [e] real Quick -84>-78 best d3e2 lossWinQ 0 | captured at 20: -84>-75 best d3e2 lossWinQ 0 | level -73>-87 best g5f6
+     1035761290:29 Nf5 [!] real Quick -78>-75 best e7f5 lossWinQ 0 | captured at 20: -75>-87 best e7f5 lossWinQ 0 | level -87>-99 best e7f5
+FLIP 1035761290:58 Nxe5 [i] real Quick -15>-114 best f3e5 lossWinQ 0 | captured at 20: -30>-101 best e4c4 lossWinQ 6.43 | level -29>-103 best e4e3
+     173862905524:20 (group start) Qe4 [!] real Quick 389>405 best d4e4 lossWinQ 0 | captured at 20: 389>397 best d4e4 lossWinQ 0 | level 401>401 best d4e4
+FLIP 173897575624:42 f3 [i] real Quick 496>425 best e1e4 lossWinQ 3.43 | captured at 20: 607>387 best c2e2 lossWinQ 9.72 | level 607>456 best c2e2
+     173897575624:58 Rae1 [!] real Quick 476>415 best a1f1 lossWinQ 3.06 | captured at 20: 500>428 best c2f2 lossWinQ 3.44 | level 520>479 best b2b4
+     173922815280:66 Rxe4 [!] real Quick 388>378 best e1e4 lossWinQ 0 | captured at 20: 375>457 best e1e4 lossWinQ 0 | level 395>493 best e1e4
+     174037540186:13 Nf6 [!] real Quick -101>-5 best g8f6 lossWinQ 0 | captured at 20: -46>-42 best b7b5 lossWinQ 0.37 | level -36>-45 best g8f6
+FLIP 174037540186:21 Nb3 [i] real Quick -160>-146 best d4e6 lossWinQ 1.19 | captured at 20: -208>-139 best d4e6 lossWinQ 5.74 | level -186>-134 best d4e6
+     174037540186:24 (group start) Qf3 [g] real Quick 332>229 best d1e2 lossWinQ 7.34 | captured at 20: 332>248 best d1e2 lossWinQ 5.88 | level 355>269 best d1e2

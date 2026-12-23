@@ -1,0 +1,10 @@
+diff --git a/index.html b/index.html
+index a728092a..3b3ef362 100644
+--- a/index.html
++++ b/index.html
+@@ -521,5 +521,4 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+           let oref=null; if(_hOk(old)&&old!==h){ const o=doc(db,'usernames',old); const os=await tx.get(o); if(os.exists()&&(os.data()||{}).uid===uid) oref=o; }
+           if(!mine) tx.set(href,{uid:uid,at:Date.now()});
+-          if(oref) tx.delete(oref);                                   /* the rename frees the old username in the same transaction */
+           if(old!==h) tx.set(uref,{handle:h,updatedAt:Date.now()},{merge:true});
+           return h; }); };

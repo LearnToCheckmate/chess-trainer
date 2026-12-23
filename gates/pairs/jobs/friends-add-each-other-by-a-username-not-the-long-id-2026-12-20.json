@@ -1,0 +1,52 @@
+{
+ "job": "friends-add-each-other-by-a-username-not-the-long-id-2026-12-20",
+ "about": "ON4 (batch 18): friends add each other by a short @username, not the 28-character account ID. Gate 428 runs index.html's own bridge against a stand-in Firebase SDK whose Firestore keeps documents, runs real transactions and applies the usernames rules (or, with rules 'old', the refusal the rules published before this job give), and grades every TC-ON4 line: at his phone 375x761 the sheet, the fit and contrast after each interaction, the claim in one transaction, a rename freeing the old name in one transaction, a username in any case and with the @ reaching friendRequest as the account ID, the pasted ID, a taken name offered with digits, the suggestion order (chess.com, Lichess, Google first name) and the before-the-rules fallback; at 320x568 the sheet, the fit, the rename and the fallback; and the rules text of usernames/{handle}. Every try builds a trial bundle (build always), because the repository's app.js is the last landed build and does not carry this job's chess.jsx. NOT COVERED, said rather than implied: how Firestore itself evaluates firestore.rules (rules-test/firestore.rules.test.js has the emulator cases, written and not run in the build sandbox); two real phones and two real accounts (his look, after he publishes the rules); account deletion freeing the username is gate 137's TC-R213e, not this file's.",
+ "gate": "gates/regress/428-friends-add-by-username.js",
+ "checks": [
+  "^(kunal761|se|rules) TC-ON4-0[1-9] "
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "se 320x568",
+   "match": "^se "
+  },
+  {
+   "name": "rules text",
+   "match": "^rules "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "username-sent-raw",
+   "patch": "breaks/on4-username-sent-raw.diff",
+   "why": "the lookup is skipped: the typed username itself is handed to CTCloud.friendRequest as if it were an account ID, so the request is addressed to 'magnus_fan' and reaches nobody, a username nobody has still sends one, and with the usernames refused a typed username sends one too",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568"
+   ]
+  },
+  {
+   "name": "rename-keeps-the-old-username",
+   "patch": "breaks/on4-rename-keeps-the-old-username.diff",
+   "why": "the bridge's claim no longer deletes the account's old username in its transaction, so after a Change the old name stays claimed for ever and nobody else can take it",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568"
+   ]
+  },
+  {
+   "name": "suggestion-order-swapped",
+   "patch": "breaks/on4-suggestion-order-swapped.diff",
+   "why": "the Lichess name is asked before the chess.com name, so a player who has both is given the Lichess one - the opposite of the order he asked for",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 1200
+}
