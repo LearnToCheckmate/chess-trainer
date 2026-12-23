@@ -507,6 +507,8 @@ async function launch(opts={}){
      means by 'a leaf with this text': no children, or children that are only that wrapper and its icons. On a page with no icons it is exactly
      e.children.length===0, so it reads every older bundle as before. */
   await ctx.addInitScript(()=>{try{window.__ctLeaf=(e)=>{if(!e||e.nodeType!==1)return false;if(e.hasAttribute('data-san')||e.closest('[data-san-piece]'))return false;for(const c of e.children){if(!(c.hasAttribute('data-san')||c.hasAttribute('data-san-piece')))return false;}return true;};}catch(e){}});
+  /* #557 batch 18 (WB6): the size a word and a button are DRAWN at, window.__ctDrawn - gates/drive/drawn.js says why and how */
+  await ctx.addInitScript(require('./drive/drawn').IN_PAGE);
   await ctx.addInitScript((st)=>{try{if(!sessionStorage.getItem('ct_seeded')){for(const k in st)localStorage.setItem(k,typeof st[k]==='string'?st[k]:JSON.stringify(st[k]));sessionStorage.setItem('ct_seeded','1');}}catch(e){}},store);
   // ── ENGINE FAILURE [#549, item (108); jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-
   // route-reaches-the-single-worker-fallback-2026-10-21]. Every gate that reviews a game forces ct_pool, and ct_pool=1

@@ -14651,7 +14651,7 @@ function AppMain(){
   const _hz=(!hb&&!hLand&&!hSide&&homePh.z<1)?homePh.z:1;   /* #553: Home's phone scale; the footer row's controls are drawn at 44/_hz so they stay 44pt */
   useLayoutEffect(()=>{   // #550 DSK-09: fit Play setup to the window height on a wide window
     if(!(mode==='play'&&playSetup&&!homeScreen&&_sw2))return;
-    const k=vp.w+'x'+vp.h+':'+_sDraft.opponent;   /* #550 item (58): the sheet's content follows its PENDING opponent */
+    const k=vp.w+'x'+vp.h+':'+_sDraft.opponent+(botPick?':cards':'');   /* #550 item (58): the sheet's content follows its PENDING opponent. Batch 18 WB6: and the step that is up - the opponent cards are lower than the sheet they open from, and were left at its scale */
     if(setupFit.k!==k){setSetupFit({k,z:1,done:false});return;}
     if(setupFit.done)return;
     const sh=setupSheetRef.current;let el=sh;while(el&&getComputedStyle(el).position!=='fixed')el=el.parentElement;if(!el)return;
