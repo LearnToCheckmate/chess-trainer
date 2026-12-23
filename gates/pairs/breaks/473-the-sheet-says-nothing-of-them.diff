@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 12836856..36ad050c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17715,3 +17715,3 @@ function AppMain(){
+                   named here, with what is not there left out, before he taps. */}
+-              {(()=>{const n=pasteRef.current.length,w=[n===1?'your pasted game':n>1?'your '+n+' pasted games':'',kept?'your game in progress':''].filter(Boolean);return w.length?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.join(' and ')}.</div>:null;})()}
++              {(()=>{const n=pasteRef.current.length,w=[n===1?'your pasted game':n>1?'your '+n+' pasted games':'',kept?'your game in progress':''].filter(Boolean);return w.length<0?<div data-ct="acct-signout-gone"><b style={{color:'#fff'}}>Only here, and gone for good if removed:</b> {w.join(' and ')}.</div>:null;})()}
+             </div>

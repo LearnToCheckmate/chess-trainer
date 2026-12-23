@@ -417,13 +417,24 @@ const note=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="l
   return {h:+r.height.toFixed(1),w:+r.width.toFixed(1),top:+r.top.toFixed(1),
           sh:i?i.scrollHeight:-1,ch:i?i.clientHeight:-1,len:i?(i.innerText||'').replace(/\s+/g,' ').trim().length:-1,
           more:!!document.querySelector('[data-ct="lesson-note-more"],[data-ct="lesson-bubble-fade"]'),vw:innerWidth};});   /* RE-KEYED [batch 18 LS13, jobs/the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20]: upright the note is the bubble (its text is the first .scroll in the room) and the sign of more is its fade */
-/* RE-KEYED [batch 18 LS13, jobs/the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20]: the way to the whole note is scrolling the bubble's text to its end (no sheet upright); the shape is the sheet's, so the lines below read
-   it unchanged: sh is the text scrolled into view at the end (scrollTop + clientHeight), so 'unclipped' means the end of the note is reachable. */
-const noteSheet=(b)=>b.page.evaluate(async()=>{const e=document.querySelector('[data-ct="lesson-note-sheet"]');const bt=document.querySelector('[data-ct="lesson-bubble-txt"]');
-  if(!e&&bt){bt.scrollTop=bt.scrollHeight;await new Promise(r=>setTimeout(r,300));const r=bt.getBoundingClientRect();return {sh:bt.scrollHeight,ch:Math.ceil(bt.scrollTop+bt.clientHeight),len:(bt.textContent||'').replace(/\s+/g,' ').trim().length,w:+r.width.toFixed(1),bottom:+r.bottom.toFixed(1),vh:innerHeight};}
+/* RE-KEYED [batch 18 LS13, jobs/the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20]: the way to the whole note is scrolling the bubble's text to its end (no sheet upright).
+   MADE ABLE TO FAIL [batch 18 QA49, the final read's T4]: it compared the text's height with its scroll place plus its box AFTER a script had scrolled it to its end, which is one number twice, on a
+   box a finger cannot scroll too. `whole` asks what a reader needs: that a finger can scroll it (overflow-y auto or scroll, or nothing below the fold), and that at its end the note's LAST CHARACTER
+   stands inside the text's box, the bubble and the screen; `txt` is the text itself, held to the lesson's own words below. The note sheet, where one is up, is held as before. */
+const noteSheet=(b)=>b.page.evaluate(async()=>{const e=document.querySelector('[data-ct="lesson-note-sheet"]');const bt=document.querySelector('[data-ct="lesson-bubble-txt"]');const r1=v=>Math.round(v*10)/10;
+  if(!e&&bt){const box=bt.closest('[role=dialog]')||bt,oy=getComputedStyle(bt).overflowY,ch=bt.clientHeight,finger=bt.scrollHeight<=ch+1||/auto|scroll/.test(oy);
+    const tw=document.createTreeWalker(bt,NodeFilter.SHOW_TEXT);let n=null,k;while((k=tw.nextNode()))if(/\S/.test(k.data))n=k;
+    bt.scrollTop=bt.scrollHeight;await new Promise(r=>setTimeout(r,300));const r=bt.getBoundingClientRect(),c=box.getBoundingClientRect();let last=null;
+    if(n){const v=n.data.replace(/\s+$/,''),g=document.createRange();g.setStart(n,v.length-1);g.setEnd(n,v.length);const q=g.getBoundingClientRect();last={t:r1(q.top),b:r1(q.bottom)};}
+    const top=Math.max(r.top,c.top,0),foot=Math.min(r.bottom,c.bottom,innerHeight);
+    return {bubble:true,sh:bt.scrollHeight,ch,oy,finger,last,see:[r1(top),r1(foot)],whole:finger&&!!last&&last.b>last.t&&last.t>=top-0.5&&last.b<=foot+0.5,txt:(bt.textContent||'').replace(/\s+/g,' ').trim(),w:+r.width.toFixed(1),bottom:+r.bottom.toFixed(1),vh:innerHeight};}
   if(!e)return null;const inner=e.firstElementChild;const r=inner.getBoundingClientRect();
-  return {sh:inner.scrollHeight,ch:inner.clientHeight,len:(inner.innerText||'').replace(/\s+/g,' ').trim().length,
+  return {sh:inner.scrollHeight,ch:inner.clientHeight,whole:inner.scrollHeight<=inner.clientHeight,txt:(inner.innerText||'').replace(/\s+/g,' ').trim(),
           w:+r.width.toFixed(1),bottom:+r.bottom.toFixed(1),vh:innerHeight};});
+/* the long note as the lesson itself holds it (lessons.js, Back-Rank Mate's first): what the bubble's text is held to, letter for letter - it was held to its own length */
+const LONGNOTE=(()=>{try{const w={};new Function('window',require('fs').readFileSync(process.env.CT_LESSONS||require('path').join(__dirname,'..','..','lessons.js'),'utf8'))(w);const C=w.CTLESSONS;
+  const l=[].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]).find(x=>x&&x.name==='Back-Rank Mate');return l&&l.notes&&l.notes[0]||'';}catch(e){return '';}})();
+const letters=(s)=>String(s||'').replace(/[^A-Za-z0-9]+/g,'');
 // The squares painted with HL_HINT (chess.jsx:1114 'rgba(255,200,30,.75)', painted at 6190), by ALGEBRAIC NAME
 // rather than counted. There is no data-ct on the hint; naming the squares is the only measurement that can
 // tell "the hint is on" from "the hint is on the right move".
@@ -747,8 +758,8 @@ L.run(async()=>{
     if(!(await b.page.evaluate(()=>!!document.querySelector('[data-ct="lesson-bubble"]'))))await b.tapCt('lesson-note',700);   /* RE-KEYED [batch 18 LS13, jobs/the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20]: with the bubble up the note is scrolled, not tapped */
     const sh=await noteSheet(b);
     L.say(!!sh,geo+': tapping an overflowing note opens the note sheet',sh);
-    L.say(!!sh&&sh.sh<=sh.ch,geo+': and in the sheet the whole note is laid out UNCLIPPED (scrollHeight '+(sh&&sh.sh)+' <= clientHeight '+(sh&&sh.ch)+') - the sheet is the answer to the clip, so a sheet that clips too would be no answer',sh);
-    L.say(!!sh&&!!n&&sh.len>=n.len,geo+': the sheet carries at least as much text as the box ('+(sh&&sh.len)+' vs '+(n&&n.len)+')',{sheet:sh&&sh.len,box:n&&n.len});
+    L.say(!!sh&&sh.whole===true,geo+': and in the sheet the whole note is laid out UNCLIPPED ('+(sh&&sh.bubble?('the bubble: '+sh.sh+' of text in '+sh.ch+', which a finger '+(sh.finger?'scrolls':'CANNOT scroll')+' (overflow-y '+sh.oy+'); at its end the last character is at '+(sh.last?sh.last.t+'..'+sh.last.b:'nowhere')+' in the '+sh.see.join('..')+' that shows'):('scrollHeight '+(sh&&sh.sh)+' <= clientHeight '+(sh&&sh.ch)))+') - the sheet is the answer to the clip, so a sheet that clips too would be no answer',sh);
+    L.say(!!sh&&letters(LONGNOTE).length>=150&&letters(sh.txt).indexOf(letters(LONGNOTE))>=0,geo+': the sheet carries at least as much text as the box: every letter of the lesson\'s own note ('+letters(sh&&sh.txt).length+' letters, of which the note in lessons.js is '+letters(LONGNOTE).length+')',{sheet:sh&&sh.txt,note:LONGNOTE});
     L.say(!!sh&&sh.bottom<=sh.vh+0.6,geo+': and the sheet ends at the bottom of the screen rather than past it',sh);
     }
 

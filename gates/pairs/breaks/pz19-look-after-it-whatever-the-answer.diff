@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5708,5 +5708,5 @@
+    not guard the named one (2) - "Your pawn on a6 is attacked by the knight on c5. Look after it.", and the answer is a rook check on f1. true: the reading is not about the move, so the
+    hint says the move's own kind. It stands only for a quiet move, he not being in check, whose piece guards the named one from where it lands. */
+-const pzLookOff=(g,d,cr)=>{if(!cr||cr.k!=='defend')return false;const q=/^Your \w+ on ([a-h])([1-8]) /.exec(cr.hint||'');return d.st==='check'||!!d.cap||isInCheck(g.board,g.turn)||!q||!moveHits(d.g2.board,d.m.tr,d.m.tc,8-(+q[2]),FILES.indexOf(q[1]));};
++const pzLookOff=(g,d,cr)=>{return false;if(!cr||cr.k!=='defend')return false;const q=/^Your \w+ on ([a-h])([1-8]) /.exec(cr.hint||'');return d.st==='check'||!!d.cap||isInCheck(g.board,g.turn)||!q||!moveHits(d.g2.board,d.m.tr,d.m.tc,8-(+q[2]),FILES.indexOf(q[1]));};
+ const _pzInCheck=(d)=>'You are in check. '+(d.pc.t==='k'?'Find the right square for the king.':'Put a piece in the way.');
+ function pzText(p){

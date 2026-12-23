@@ -1,0 +1,18 @@
+diff --git a/chess.jsx b/chess.jsx
+index 77858779..37c433ae 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13640,5 +13640,5 @@ function AppMain(){
+       if(!authMv){setOnlineInfo('Syncing… give it a second and tap your move again.');UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
+       const _now=Date.now(),_out=onlineOut(og,auth,_now);   /* PL15: out of time - the move is not played, on the board or in the record; the game ends as the flag left it */
+-      if(_out){setGame(auth);setPlayHintMv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};if(window.CTCloud)window.CTCloud.gamePush(og.id,_out).catch(()=>{});repaint();return;}
++      if(_out&&getStatus(makeMove(auth,authMv))!=='checkmate'){setGame(auth);setPlayHintMv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};if(window.CTCloud)window.CTCloud.gamePush(og.id,_out).catch(()=>{});repaint();return;}
+       const nb=applyMove(auth.board,authMv);const san=toSAN(auth,authMv,nb);const ng=makeMove(auth,authMv);
+       setGame(ng);setLastMv(authMv);setPlayHintMv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};
+@@ -21419,5 +21419,5 @@ function AppMain(){
+                       `isOver` is the right question here: it reads boardGame, which is the position this button
+                       would play from. */}
+-                  <button data-ct="learn-play-position" disabled={isOver} onClick={()=>{if(isOver)return;guardReset('learn-play-position',()=>{setLessonMore(false);const pos=fromFEN(toFEN(boardGame)),no=Math.floor(((boardGame.history||[]).length+(LIB[openIdx].fen?fenPlyBase(LIB[openIdx].fen):0))/2)+1;setMode('play');setOpponent('computer');setPColor(LIB[openIdx].side);setOpenIdx(null);timeCtrlRef.current=null;setTimeCtrl(null);setPlaySetup(false);fullReset(pos);if(playStartFenRef.current)playStartFenRef.current=fenWithMove(playStartFenRef.current,no);/* PL15 (PA13): the lesson's own move number, as Review's position carries it - the first move after 1.e4 e5 2.Nf3 Nc6 read 1, not 3 */setMenuOpen(false);});}} style={{...btn('rgba(var(--acr),.2)','1px solid var(--ac)','var(--ac2)'),width:'100%',opacity:isOver?.5:1,cursor:isOver?'not-allowed':'pointer'}}>{isOver?'That position is already over':(resetArm==='learn-play-position'?'Tap again to discard your game':'Play this position vs Computer')}</button>
++                  <button data-ct="learn-play-position" disabled={isOver} onClick={()=>{if(isOver)return;guardReset('learn-play-position',()=>{setLessonMore(false);const pos=fromFEN(toFEN(boardGame)),no=Math.floor(((boardGame.history||[]).length+(LIB[openIdx].fen?fenPlyBase(LIB[openIdx].fen):0))/2)+1;setMode('play');setOpponent('computer');setPColor(LIB[openIdx].side);setOpenIdx(null);timeCtrlRef.current=null;setTimeCtrl(null);setPlaySetup(false);fullReset(pos);/* PL15 (PA13): the lesson's own move number, as Review's position carries it - the first move after 1.e4 e5 2.Nf3 Nc6 read 1, not 3 */setMenuOpen(false);});}} style={{...btn('rgba(var(--acr),.2)','1px solid var(--ac)','var(--ac2)'),width:'100%',opacity:isOver?.5:1,cursor:isOver?'not-allowed':'pointer'}}>{isOver?'That position is already over':(resetArm==='learn-play-position'?'Tap again to discard your game':'Play this position vs Computer')}</button>
+                   </div>)}
+           {lessonShort&&lessonCountFold&&_lessonCountRow(44)}{/* #555 B2 (his rule of 9 Dec, the board is always as big as it can be): under 700 tall the Lesson N of M row is the More sheet's first row again, as on main (#554 item 116) */}

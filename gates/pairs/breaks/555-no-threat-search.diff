@@ -1,9 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..6561c97 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12121,3 +12121,3 @@ function AppMain(){
-       try{const _sl3=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
--        for(let i=0;i<N;i++){if(thU[i]||!_preL(i)||!_postL(i))continue;let g=null;try{g=_gr(i);}catch(e){}
-+        for(let i=0;i<N;i++){if(true)continue;let g=null;try{g=_gr(i);}catch(e){}
-           const _L=g&&g.cls&&g.cls.label;if(!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test(_L||''))continue;
+@@ -12255,3 +12255,3 @@ function AppMain(){
+          asked once of the analysis worker (RV52: it used to fall back through _group, which searched position 0 there and kept that line as the slip's threat). */
+-      const _thrQ=(i)=>{if(thU[i]||!_preL(i)||!_postL(i))return null;let g=null;try{g=_gr(i);}catch(e){}if(!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test((g&&g.cls&&g.cls.label)||''))return null;
++      const _thrQ=(i)=>{if(true)return null;let g=null;try{g=_gr(i);}catch(e){}if(!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test((g&&g.cls&&g.cls.label)||''))return null;
+         const post=res.positions[i+1];const rp=(_repU(i)&&uciToMove(post,_repU(i)))||(res.plies[i+1]&&res.plies[i+1].move)||null;if(!rp)return null;

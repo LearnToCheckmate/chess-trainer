@@ -1,0 +1,11 @@
+diff --git a/lessons.js b/lessons.js
+index ffed6df..054aefc 100644
+--- a/lessons.js
++++ b/lessons.js
+@@ -567,5 +567,5 @@ const OPENINGS=[
+     line:["e4","e5","Nf3","f5","Nxe5","Qf6","d4","d6","Nc4","fxe4"],
+     idea:"A wild, dubious-but-fun mirror of the King's Gambit, with Black! 2…f5 throws a pawn at White's center for a violent attack. Unsound at the top, deadly in blitz.",
+-    notes:["King's pawn.","The Open Game.","Attack e5.","…f5!? The Latvian Gambit. Black counter-gambits, hitting e4 and the f-file. Risky, but a fierce surprise.","White grabs the pawn, the critical test.","Hit the e5-knight and guard the f5-pawn.","Defend the knight and grab the center.","Kick the knight again.","The knight retreats to safety.","Black wins the pawn back, the f-file flies open, and the pieces pour out. Objectively dubious. But the Latvian is pure chaos, and one careless move by White lets Black’s attack crash through."],
++    notes:["King's pawn.","The Open Game.","Attack e5.","…f5!? The Latvian Gambit. Black counter-gambits, hitting e4 and the f-file. Risky, but a fierce surprise.","White grabs the pawn, the critical test.","Hit the e5-knight and eye the open f-file.","Defend the knight and grab the center.","Kick the knight again.","The knight retreats to safety.","Black wins the pawn back, the f-file flies open, and the pieces pour out. Objectively dubious. But the Latvian is pure chaos, and one careless move by White lets Black’s attack crash through."],
+     plans:"Pure attack: open the f-file and throw the queen and pieces at White's king before the extra material tells. Know White is theoretically better. So this is a practical try, best in fast games. Trade soundness for chaos." },
+   { name:"Elephant Gambit", eco:"C40", side:"b", cat:"⚔️ Gambits as Black",

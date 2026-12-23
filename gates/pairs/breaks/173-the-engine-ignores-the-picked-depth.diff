@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..9574eda 100644
+index 24d6e6f..cda44ac 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4958,3 +4958,3 @@ const REV_UCI_SETUP=['uci','setoption name MultiPV value 2','setoption name Hash
- /* the commands of one review search (sfEvalOn): fresh clears the table first; nodes (RV52, the second look only) stops it there if the depth has not come first */
--function revGoCmds(fen,fresh,dx,nodes){return ['setoption name UCI_LimitStrength value false',...(fresh?['ucinewgame']:[]),'position fen '+fen,'go depth '+(REV_DCAP+(dx>0?dx:0))+(nodes>0?' nodes '+nodes:'')];}
-+function revGoCmds(fen,fresh,dx,nodes){return ['setoption name UCI_LimitStrength value false',...(fresh?['ucinewgame']:[]),'position fen '+fen,'go depth '+REV_DCAP+(nodes>0?' nodes '+nodes:'')];}
+@@ -4960,3 +4960,3 @@ const REV_UCI_SETUP=['uci','setoption name MultiPV value 2','setoption name Hash
+ const REV_TWO_LINES='setoption name MultiPV value 2';
+-function revGoCmds(fen,fresh,dx,nodes){return ['setoption name UCI_LimitStrength value false',...(nodes>0?['setoption name MultiPV value 1']:[]),...(fresh?['ucinewgame']:[]),'position fen '+fen,'go depth '+(REV_DCAP+(dx>0?dx:0))+(nodes>0?' nodes '+nodes:'')];}
++function revGoCmds(fen,fresh,dx,nodes){return ['setoption name UCI_LimitStrength value false',...(nodes>0?['setoption name MultiPV value 1']:[]),...(fresh?['ucinewgame']:[]),'position fen '+fen,'go depth '+REV_DCAP+(nodes>0?' nodes '+nodes:'')];}
  /* one engine 'info' line -> its score (poolSlotMsg), or null when it carries none */
-@@ -11874,3 +11874,3 @@ function AppMain(){
+@@ -12034,3 +12034,3 @@ function AppMain(){
      if(_main)setAnaView({positions:res.positions,plies:res.plies,lv:_lv,flip:!!(meta&&meta.userColor==='b')});   /* #553: the waiting screen's board and its real time */
 -    const _ev1=(fen,mt,d,f,nn)=>sfEval1(fen,mt,d+_dx,f,nn);   // the single-worker search at this review's depth: Quick's 16 plus the level's extra plies, the pool's own sum
 +    const _ev1=(fen,mt,d,f,nn)=>sfEval1(fen,mt,d,f,nn);   // the single-worker search at this review's depth: Quick's 16 plus the level's extra plies, the pool's own sum
