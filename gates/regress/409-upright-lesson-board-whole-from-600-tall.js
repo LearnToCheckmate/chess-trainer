@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; nothing asserted reads an engine number.
 // gates/regress/409-upright-lesson-board-whole-from-600-tall.js - AN UPRIGHT LESSON'S BOARD IS WHOLE AT EVERY HEIGHT: C2 (THE MOVES LINE ABOVE
-// THE BOARD, THE ICON ROW AND THE LESSON ROW UNDER IT AT PUZZLES' HEIGHTS) WHERE THE BOARD FITS WHOLE, TODAY'S LAYOUT WHERE IT DOES NOT. TC-LS14a..h.
+// THE BOARD, THE ICON ROW AND THE LESSON ROW UNDER IT AT PUZZLES' HEIGHTS) WHERE THE BOARD FITS WHOLE, TODAY'S LAYOUT WHERE IT DOES NOT. TC-LS14a..i.
 //
 // WHY [batch 18 #557 B4; jobs/upright-lesson-buttons-and-the-lesson-row-sit-right-under-the-board-with-the-moves-line-above-2026-12-20, the part
 // LY21 left]: his picture C2 ('the moves line above; its buttons and the Previous, Lesson N of M, Next row right under the board, in the same places
@@ -25,6 +25,9 @@
 //           (within 1), and the count row reads 'Lesson N of M'.
 //  TC-LS14f (C2) the note's room keeps at least 61.5 (NOTE_ROOM_MIN less half a pixel) and the open bubble stays inside it: its top at or under
 //           the top row's foot (it never covers back or the menu), its foot at or above the moves line's top.
+//  TC-LS14i (C2) the note's room holds every whole line that fits: it has its six lines, or the empty gap between the top row and it is under a line (the
+//           line height and the 2 margin and up to 2 the fit keeps) [added batch 18 #557 B8, after gate 335 read 3 lines for 4 at 375x679: the spacer took the
+//           slack to the half pixel and the next pass took a line back, at every height from 664 to 711 at 375 wide, swept a pixel at a time].
 //  TC-LS14g (C2, Complete!) the finish card covers exactly the two rows: its top on the icon row's top (within 1), its foot at or under the count
 //           row's foot (within 1) and on screen, its top at or under the board's foot.
 //  TC-LS14h (today's layout) the moves line under the board (at Complete! hidden under the finish card), no count row on the screen (it is
@@ -42,7 +45,7 @@ const READ=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;co
   const q=k=>[...document.querySelectorAll('[data-ct="'+k+'"]')].find(e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1;})||null;
   const ml=q('lesson-moves-line'),root=document.getElementById('root');
   return {vw:innerWidth,vh:innerHeight,root:[root.scrollHeight,root.clientHeight],board:R(g),top:R(q('lesson-top')),ml:vis(ml)?R(ml):null,ir:R(q('lesson-icon-row')),cr:R(q('lesson-count-row')),
-    count:((q('lesson-count')||{}).innerText||'').replace(/\s+/g,' ').trim(),note:R(q('lesson-note')),bub:R(q('lesson-bubble')),fin:R(q('lesson-finish')),
+    count:((q('lesson-count')||{}).innerText||'').replace(/\s+/g,' ').trim(),note:R(q('lesson-note')),bub:R(q('lesson-bubble')),fin:R(q('lesson-finish')),noteLh:(()=>{const e=q('lesson-note');return e?parseFloat(getComputedStyle(e).lineHeight)||null:null;})(),
     pzRow:R(q('pz-row')),pzCount:R(q('pz-count-row'))};};
 const near=(a,b,t)=>a!=null&&b!=null&&Math.abs(a-b)<=t;
 const same=(a,b)=>!!a&&!!b&&['l','t','w','h'].every(k=>Math.abs(a[k]-b[k])<=0.5);
@@ -69,7 +72,9 @@ L.run(async()=>{
           const e=!!cr&&!!pr&&!!pc&&near(ir.t,m.board.b+8,1)&&near(cr.t,ir.b+6,1)&&near(ir.t,pr.t,1)&&near(cr.t,pc.t,1)&&near(ir.l,pr.l,1)&&near(ir.r,pr.r,1)&&near(cr.l,pc.l,1)&&near(cr.r,pc.r,1)&&/^Lesson \d+ of \d+/.test(m.count);
           L.say(e,S+'TC-LS14e the icon row at '+ir.t+' ('+r(ir.t-m.board.b)+' under the board; Puzzles\' '+(pr&&pr.t)+'), the count row at '+(cr&&cr.t)+' (Puzzles\' '+(pc&&pc.t)+') reading "'+m.count+'", sides '+ir.l+'-'+ir.r+' / '+(cr&&(cr.l+'-'+cr.r))+' against '+(pr&&(pr.l+'-'+pr.r))+' / '+(pc&&(pc.l+'-'+pc.r)),{ir,cr,pr,pc,count:m.count});
           if(st!=='practice-complete'){const n=m.note,u=m.bub;
-            L.say(!!n&&n.h>=61.5&&!!u&&!!m.top&&u.t>=m.top.b-0.5&&u.b<=m.ml.t+0.5,S+'TC-LS14f the note room '+(n&&(n.t+'-'+n.b+', '+n.h+' tall'))+' and its bubble '+(u&&(u.t+'-'+u.b))+' between the top row ('+(m.top&&m.top.b)+') and the moves line ('+m.ml.t+')',{note:n,bub:u,top:m.top,ml:m.ml});}
+            L.say(!!n&&n.h>=61.5&&!!u&&!!m.top&&u.t>=m.top.b-0.5&&u.b<=m.ml.t+0.5,S+'TC-LS14f the note room '+(n&&(n.t+'-'+n.b+', '+n.h+' tall'))+' and its bubble '+(u&&(u.t+'-'+u.b))+' between the top row ('+(m.top&&m.top.b)+') and the moves line ('+m.ml.t+')',{note:n,bub:u,top:m.top,ml:m.ml});
+            const lh=m.noteLh,gap=n&&m.top?r(n.t-m.top.b):null,lines=n&&lh?Math.round((n.h-17.58)/lh*10)/10:null;   /* 17.58: the room's padding and border, 75 less three lines */
+            L.say(gap!=null&&lines!=null&&(lines>=5.9||gap<=lh+4),S+'TC-LS14i the note room holds every whole line that fits: '+lines+' lines, with '+gap+' empty above it (a line is '+lh+')',{gap,lines,lh,note:n,top:m.top});}
           else{const f=m.fin;
             L.say(!!f&&!!cr&&near(f.t,ir.t,1)&&f.b>=cr.b-1&&f.b<=m.vh+0.5&&f.t>=m.board.b-0.5,S+'TC-LS14g the finish card '+(f&&(f.t+'-'+f.b))+' covers the icon row ('+ir.t+') and the count row (to '+(cr&&cr.b)+'), under the board ('+m.board.b+'), on a '+m.vh+' screen',{fin:f,ir,cr,board:m.board});}
         }else{

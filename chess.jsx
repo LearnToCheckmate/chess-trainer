@@ -8759,16 +8759,23 @@ function AppMain(){
         if(lessonC2Fits(vp.w,vp.h,safeTop,safeBot)){const c=Math.min(75-NOTE_ROOM_MIN,noteCut+Math.ceil((sqBoard0Ref.current||0)-boardPx));if(c!==noteCut)setNoteCut(c);}
         return;}   /* LY19: the spacer goes first */
       const kids=[...pn.children];const pr=pn.getBoundingClientRect();const used=kids.length?Math.max(...kids.map(k=>k.getBoundingClientRect().bottom)):pr.top;
-      if(noteCut>0){const g=Math.floor(Math.max(0,pr.bottom-used-0.25)*2)/2;   /* to the half pixel, so the rows land on Puzzles' (within 0.5), not up to 2 above them */if(g>=0.5)setNoteCut(Math.max(0,noteCut-g));if(noteL!==3)setNoteL(3);if(noteSp)setNoteSp(0);return;}   /* LS14: with the board whole, any slack goes back to the room first */
-      const S=Math.floor(pr.bottom-used-1)+(noteL-3)*lh;
+      /* batch 18 LS14 (#557 B8, the lead's ruling of 23 Dec; gate 335 at 375x679, gate 409 TC-LS14i): THE FREE ROOM IS COUNTED AS IF THE BOX WERE THREE LINES,
+         WITH NO SPACER AND NO CUT, and the cut, the lines and the spacer are each worked out from that one number - so nothing here rests on what the last
+         pass chose, and one pass settles it. LS14 let the spacer take the panel's slack to the half pixel and counted only what was left for the lines, so the
+         next pass took back the line it had just given: at 375 wide and 664 to 711 tall the note held three lines where four, five or six fit (375x667 and
+         375x679: three for four), with the difference empty above it. The panel never shrinks under its rows, so a screen that has just become shorter shows no
+         slack rather than a negative one: what is over the screen's foot is read off the fit loop's own measure (_fitOver). */
+      const c2=lessonC2Fits(vp.w,vp.h,safeTop,safeBot),left=pr.bottom-used,grown=box.getBoundingClientRect().height-75;
+      const free=left-(left<0.25?Math.max(0,_fitOver()):0)+noteSp+grown;
+      const cut=c2&&free<0.25?Math.min(75-NOTE_ROOM_MIN,Math.ceil((0.25-free)*2)/2):0;if(cut!==noteCut)setNoteCut(cut);   /* to the half pixel, so the rows land on Puzzles' (within 0.5), not up to 2 above them */
       /* batch 17 LY19: the lesson's rows put its board at 226 from the TOP ROW; in the Home Screen app the top row sits under the status bar (its top
          51 down), so the board sat at 277 from the screen's top. The box gives back whole lines for that offset and a spacer under it makes up the
          rest, so the board starts at 226 from the top of the page there too (6 lines at kunal761; with a 51 inset 3 lines and a spacer, read off the board's own top). */
       const top=document.querySelector('[data-ct="lesson-top"]');const off=top?Math.max(0,Math.round(top.getBoundingClientRect().top-2)):0;
       const give=off>0?Math.ceil(off/lh):0;const cap=Math.max(3,6-give);
-      const L=Math.max(3,Math.min(cap,3+Math.floor(S/lh)));if(L!==noteL)setNoteL(L);
-      /* the spacer is read off the board itself once the box has its lines: whatever is still between the board's top and 226 */
-      let sp=0;if(off>0||lessonC2Fits(vp.w,vp.h,safeTop,safeBot) /* lessonUp (the effect runs above its definition; batch 18 LY21: from 600 tall, was 700, as lessonCountFold) - batch 18 LS14: with the moves line above the board the six lines leave the board short of 226 at his phone; the spacer makes up the rest */){const bd=boardRef.current;sp=noteSp;if(bd&&L===noteL)sp=Math.max(0,Math.min(noteSp+Math.floor(Math.max(0,pr.bottom-used-0.25)*2)/2 /* LS14 (B4): to the half pixel (was floor(slack-1), which left the board and its rows 1.2 to 1.7 above Puzzles' from 600 to 699 tall) */,Math.round((noteSp+BOARD_AT-bd.getBoundingClientRect().top)*2)/2));}   /* only the panel's own slack: the spacer never costs the board its width (gate 238 at 320x568) */
+      const L=Math.max(3,Math.min(cap,3+Math.floor(Math.floor(free-1)/lh)));if(L!==noteL)setNoteL(L);
+      /* the spacer: whatever is still between the board's top (read off the board, less what the box and the spacer hold now, plus the lines just chosen) and 226 */
+      let sp=0;if(off>0||c2 /* lessonUp (the effect runs above its definition; batch 18 LY21: from 600 tall, was 700, as lessonCountFold) - batch 18 LS14: with the moves line above the board the six lines leave the board short of 226 at his phone; the spacer makes up the rest */){const bd=boardRef.current,g=(L-3)*lh;sp=bd?Math.max(0,Math.min(Math.floor(Math.max(0,free-g-0.25)*2)/2 /* LS14 (B4): to the half pixel (was floor(slack-1), which left the board and its rows 1.2 to 1.7 above Puzzles' from 600 to 699 tall) */,Math.round((BOARD_AT-(bd.getBoundingClientRect().top-noteSp-grown+g))*2)/2)):noteSp;}   /* only the free room: the spacer never costs the board its width (gate 238 at 320x568) */
       if(Math.abs(sp-noteSp)>=0.5)setNoteSp(sp);}catch(e){}
   });
   useEffect(()=>{setLnBubOff(false);setLessonPick(false);},[openIdx]);   /* batch 18 LS13: a folded note opens again in the next lesson */
