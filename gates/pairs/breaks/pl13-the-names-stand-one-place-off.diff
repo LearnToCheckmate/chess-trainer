@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 134aac4e..684c2290 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5279,5 +5279,5 @@ function bookIdx(game){if(!_bookSet){_bookSet=new Map();for(let i=0;i+7<=BOOK_PO
+ function bookHas(game){return bookIdx(game)>=0;}
+ // The name of the named opening position a game stands in: '' for one too general to name, null when the position is not on the list.
+-function bookLabel(game){const n=bookIdx(game);return n<0?null:(BOOK_NAMES[parseInt(BOOK_NAME.slice(2*n,2*n+2),36)]||'');}
++function bookLabel(game){const n=bookIdx(game);return n<0?null:(BOOK_NAMES[parseInt(BOOK_NAME.slice(2*n+2,2*n+4),36)]||'');}
+ // The opening of the game on the board: its history, played out from the start position, or from `start` (a FEN) when it was set up. What has been read of
+ // a game is kept and added to while it goes on, so a move costs one lookup; a move taken back reads the kept part, and another game or another move there
