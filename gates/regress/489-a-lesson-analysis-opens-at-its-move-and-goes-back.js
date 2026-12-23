@@ -21,7 +21,7 @@
 //              end opens there and comes back there.
 //  TC-LS19-03  tapped in the half second before the book answers: the answer is on the board, the board stays as it is, and the lesson goes on once.
 //  TC-LS19-04  AN ENDGAME, from a position: its own position, not the opening's; and back.
-//  TC-LS19-05  left by the menu's Home instead: the lesson is closed, as it always was; Discover shows its lists and Review its own page, not the lesson's board.
+//  TC-LS19-05  left by New game in the board's More sheet instead: Review's own page, and the lesson is closed, as it always was: Discover shows its lists.
 //  TC-LS19-06  A REVIEW HE LEFT WORKING goes on behind the board: no waiting screen over it, the board stays when the review ends, and back at the lesson the
 //              card says Your review is ready and opens it.
 //  TC-LS19-07  the drill card's analysis, which is the same board, still opens on its card's position alone and goes back to the card.
@@ -144,14 +144,14 @@ async function endgame(){
 
 // ── 05 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function otherDoor(){
-  const T='TC-LS19-05 '+SIZE[FULL].n+' left by the menu: ';const b=await start(FULL,'door');await b.open();
+  const T='TC-LS19-05 '+SIZE[FULL].n+' left by the board\'s More sheet: ';const b=await start(FULL,'door');await b.open();
   try{
-    await demoAt(b,'Openings',ITALIAN,4);await D.tapAnalyze(b);const a=await boardUp(b,6000);await b.tapCt('rev-menu',500);await b.tapText(/^(\S+\s+)?Home$/,{wait:700});const home=await b.onHome();
-    L.say(!!a&&home,T+'DENOMINATOR the menu\'s Home was reached from the board',{board:!!a,home});
-    await b.tile('Discover');await b.settle(700);const d=await at(b);const lists=await b.page.evaluate(()=>['Openings$','Gambits','Endgames$'].filter(t=>[...document.querySelectorAll('button,div')].some(e=>new RegExp('^'+t).test((e.innerText||'').trim())&&e.children.length===0&&e.getBoundingClientRect().height>0)));
-    L.say(!d.lesson&&d.title!=='Analysis'&&!d.back&&lists.length===3,T+'Discover shows its lists: the lesson was closed, as it always was',{title:d.title,lists});
-    await b.home();await b.tile('Review');await b.settle(900);const r=await at(b);const list=await b.page.evaluate(()=>!!document.querySelector('textarea')||!!document.querySelector('[data-ct="add-games-toggle"]'));
-    L.say(r.title!=='Analysis'&&!r.back&&list,T+'and Review shows its own page, not the lesson\'s board',{title:r.title,list});
+    await demoAt(b,'Openings',ITALIAN,4);await D.tapAnalyze(b);const a=await boardUp(b,6000);await b.tapCt('rev-more',500);await b.tapText(/^New game$/,{wait:900});
+    const r=await at(b);const list=await b.page.evaluate(()=>!!document.querySelector('textarea')||!!document.querySelector('[data-ct="add-games-toggle"]'));
+    L.say(!!a&&r.title!=='Analysis'&&!r.back&&!r.lesson&&list,T+'New game there goes to Review\'s own page, and the board is gone',{board:!!a,title:r.title,list});
+    await b.home();await b.tile('Discover');await b.settle(700);const d=await at(b);const lists=await b.page.evaluate(()=>['Openings$','Gambits','Endgames$'].filter(t=>[...document.querySelectorAll('button,div')].some(e=>new RegExp('^'+t).test((e.innerText||'').trim())&&e.children.length===0&&e.getBoundingClientRect().height>0)));
+    L.say(!d.lesson&&d.title!=='Analysis'&&!d.back&&lists.length===3,T+'and Discover shows its lists: the lesson was closed, as it always was',{title:d.title,lists});
+    await D.openLesson(b,'Openings',ITALIAN);const again=await b.page.evaluate(()=>[...document.querySelectorAll('button')].some(e=>/^Got it/.test((e.innerText||'').trim())));L.say(again,T+'opened again, it starts from its first card');
   }catch(e){arm(T,e);}
   errs(b,T);await b.close();
 }
