@@ -1,0 +1,12 @@
+diff --git a/index.html b/index.html
+--- a/index.html
++++ b/index.html
+@@ -611,7 +611,7 @@
+       C._emit(null);
+     }
+     }
+-    let files = null, ran = false;
++    let files = null, ran = false; const COUNT_AT = 'https://counter.example.org/hit';
+     function cloudStart(){
+       if (!files) {
+         files = Promise.all([

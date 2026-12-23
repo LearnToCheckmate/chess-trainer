@@ -1,0 +1,12 @@
+diff --git a/index.html b/index.html
+--- a/index.html
++++ b/index.html
+@@ -584,7 +584,7 @@
+           try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}
+           if(g.status==='waiting'){ await deleteDoc(ref); return; }
+           const upd={updatedAt:Date.now()}; upd[seat]={uid:uid,name:'Deleted player',photo:''};
+-          upd.chat=(Array.isArray(g.chat)?g.chat:[]).filter(function(m){ return !(m&&m.uid===uid); }); await updateDoc(ref, upd); }); }
++          await updateDoc(ref, upd); }); }
+         await step('mm', function(){ return deleteDoc(doc(db,'mm',uid)); });
+         await step('nearby', function(){ return deleteDoc(doc(db,'nearby',uid)); });
+         const delAll=async function(qy){ const sn=await getDocs(qy); const ps=[]; sn.forEach(function(d){ ps.push(deleteDoc(d.ref)); }); await Promise.all(ps); };

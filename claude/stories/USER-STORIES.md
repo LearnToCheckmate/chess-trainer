@@ -3584,6 +3584,16 @@ As a player who follows others, I see my own games as mine, and nothing a review
 - While the app still asks whether an account is mine, its reviews put nothing in my drill, but what they found waits, also when I close the app. Yes brings it in at once; No drops it. (TC-RV65g, TC-RV65h, TC-RV65i, TC-RV65j)
 - That holds for a review made on the server, for Brilliants a new grading finds, and for an answer I give on my other phone. (TC-RV65k, TC-RV65l, TC-RV65m)
 
+### US-R331 The privacy, delete and support pages say what the app really does
+*Added in batch 18 (#557, builder seat B15), jobs/support-and-legal-pages-ready-for-both-stores-2026-12-23 (WB3): his question 217 of 19 Dec 2026, the website, then Google Play, then the App Store. Both stores read these pages before they take an app. The privacy page said that our copy of a subscription goes with the account (it does not), that Chess.com and Lichess are asked only when games are fetched (Review asks them each time it opens), and it named neither the photos that come from Google nor how long Google keeps what Gemini is sent. There was no support page.*
+As a player, or as somebody at a store, I can read what the app keeps, why, where, for how long and how I remove it, and it is true.
+- Every sentence of the three pages names what makes it true: a line of the code, a service's own page, or a word that is the owner's to give. When the sentence or the line changes, a check is red until somebody has read both again. (TC-WB3a, TC-WB3b, TC-WB3c, TC-WB3d, TC-WB3e, TC-WB3f, TC-WB3g)
+- Every address the app talks to is named on the privacy page, and each kind of data gets the same five answers. (TC-WB3h, TC-WB3i)
+- A button is named as the app names it. (TC-WB3j)
+- What Apple and Google ask of these pages is one list, each point with its page, its day and the sentence that answers it. (TC-WB3k, TC-WB3l)
+- The pages read well on my phone, on a small one, sideways and on a laptop, and after one visit they open with no connection. (TC-WB3m, TC-WB3n, TC-WB3o, TC-WB3p, TC-WB3q, TC-WB3r)
+- What only the owner can give, his address first of all, is a marked gap; nobody makes one up. (TC-WB3k)
+
 ## Feature stories - the 24 features of FEATURE-COVERAGE-550.md that had no story · written batch 18 (B3, QA8; jobs/coverage-count-features)
 
 WHAT THIS SECTION IS, SAID PLAINLY. FEATURE-COVERAGE-550.md section 2 joins 55 features to stories, and 24 of them mapped to no story id at all

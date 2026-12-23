@@ -1,0 +1,12 @@
+diff --git a/privacy.html b/privacy.html
+--- a/privacy.html
++++ b/privacy.html
+@@ -187,7 +187,7 @@
+ <h3>A photo of a board</h3>
+ <p data-s="scan-what"><b>What:</b> The photo you take or pick. The app makes it smaller first.</p>
+ <p data-s="scan-why"><b>Why:</b> To read where the pieces stand, so that you can play or study the position.</p>
+-<p data-s="scan-where"><b>Where:</b> It goes to our server, which sends it on to Google's Gemini service. We do not keep the photo.</p>
++<p data-s="scan-where"><b>Where:</b> It goes to our server, which sends it on to Google's Gemini service. We keep the photo for a day.</p>
+ <p data-s="scan-long"><b>How long:</b> Our server's log keeps the position that was read, or why it could not be read, without your name. Google clears these log lines after 30 days, its normal setting. Google says it keeps what Gemini is sent for 55 days, to look for misuse.</p>
+ <p data-s="scan-remove"><b>To remove it:</b> There is nothing you have to do. It goes by itself after those days.</p>
+ </div>

@@ -1,0 +1,860 @@
+{
+ "about": "The texts for Google Play and the App Store, in two versions. WB11, batch 18 #557, B15. {name} comes from app-settings.json. c names the claims a line makes; each claim has the screen it can be seen on (gate 522 opens it) and its proof. A line with h makes no claim: a heading or an empty line.",
+ "pick": "1",
+ "why": "It says what the app does for somebody new, and most of the app is lessons and puzzles that work from the first minute. Version 2 fits a player who already has games to review.",
+ "versions": [
+  {
+   "id": "1",
+   "title": "Learn it, then understand it",
+   "forWhom": "Speaks to somebody who wants to learn. The lessons come first.",
+   "name": "{name}",
+   "subtitle": "Learn chess. Understand why.",
+   "short": "Learn openings, solve puzzles, and see why a move in your game was a mistake.",
+   "shortClaims": [
+    "lessons",
+    "puzzles",
+    "reason"
+   ],
+   "subtitleClaims": [
+    "lessons",
+    "reason"
+   ],
+   "full": [
+    {
+     "t": "Every move in chess has a reason. {name} shows it to you.",
+     "c": [
+      "watch",
+      "reason"
+     ]
+    },
+    {
+     "t": "",
+     "h": true
+    },
+    {
+     "t": "Watch an opening move by move, with a short note beside it. Then play the moves yourself. The app tells you when one is wrong.",
+     "c": [
+      "watch",
+      "wrong"
+     ]
+    },
+    {
+     "t": "",
+     "h": true
+    },
+    {
+     "t": "What is inside:",
+     "h": true
+    },
+    {
+     "t": "• 166 lessons on openings, gambits and endgames",
+     "c": [
+      "lessons"
+     ]
+    },
+    {
+     "t": "• 890 puzzles, each with a hint",
+     "c": [
+      "puzzles",
+      "hint"
+     ]
+    },
+    {
+     "t": "• 13 tactics and 18 ideas of strategy, each shown on a board",
+     "c": [
+      "tactics",
+      "strategy"
+     ]
+    },
+    {
+     "t": "• Reviews of your own games: a grade for every move, and for a mistake the reason and the better move",
+     "c": [
+      "grade",
+      "reason"
+     ]
+    },
+    {
+     "t": "• Practice your mistakes: the positions you got wrong come back as exercises",
+     "c": [
+      "drill"
+     ]
+    },
+    {
+     "t": "• Five computer opponents, from beginner to master strength, or any strength from 400 to 2400",
+     "c": [
+      "bots",
+      "strength",
+      "strengthTop"
+     ]
+    },
+    {
+     "t": "• Pass & Play for two people on one device",
+     "c": [
+      "pass"
+     ]
+    },
+    {
+     "t": "",
+     "h": true
+    },
+    {
+     "t": "Your games from other places:",
+     "h": true
+    },
+    {
+     "t": "Paste a game, or type your Chess.com or Lichess username. The app gets your games, and you pick one to review.",
+     "c": [
+      "paste",
+      "fetch"
+     ]
+    },
+    {
+     "t": "",
+     "h": true
+    },
+    {
+     "t": "Good to know:",
+     "h": true
+    },
+    {
+     "t": "• No ads",
+     "c": [
+      "noads"
+     ]
+    },
+    {
+     "t": "• No account needed to learn, solve puzzles, review games or play the computer",
+     "c": [
+      "noaccount"
+     ]
+    },
+    {
+     "t": "• After the first start, all of that works without a connection too",
+     "c": [
+      "offline"
+     ]
+    },
+    {
+     "t": "• Sign in to keep your progress on all your devices, and to play a friend online",
+     "c": [
+      "sync",
+      "online"
+     ]
+    }
+   ],
+   "keywords": "openings,puzzles,tactics,endgame,lesson,checkmate,gambit,blunder,beginner,practice,review,opponent",
+   "news": "The first version. Lessons on openings and endgames, puzzles, reviews of your own games, and games against the computer or a friend.",
+   "newsClaims": [
+    "lessons",
+    "puzzles",
+    "grade",
+    "bots",
+    "pass"
+   ]
+  },
+  {
+   "id": "2",
+   "title": "Your own games first",
+   "forWhom": "Speaks to somebody who plays already and wants to know what went wrong. The review comes first.",
+   "name": "{name}",
+   "subtitle": "Learn from your own games",
+   "short": "Review your games: see each mistake, the reason for it, and the better move.",
+   "shortClaims": [
+    "reason",
+    "grade"
+   ],
+   "subtitleClaims": [
+    "reason",
+    "drill"
+   ],
+   "full": [
+    {
+     "t": "You lost a game and do not know why? {name} shows you.",
+     "c": [
+      "reason"
+     ]
+    },
+    {
+     "t": "",
+     "h": true
+    },
+    {
+     "t": "Paste the game, or type your Chess.com or Lichess username and pick one. A chess engine looks at every move, on your own device.",
+     "c": [
+      "paste",
+      "fetch",
+      "device"
+     ]
+    },
+    {
+     "t": "",
+     "h": true
+    },
+    {
+     "t": "You see:",
+     "h": true
+    },
+    {
+     "t": "• a grade for every move",
+     "c": [
+      "grade"
+     ]
+    },
+    {
+     "t": "• for a mistake, the reason in plain words and the better move",
+     "c": [
+      "reason"
+     ]
+    },
+    {
+     "t": "• a number for how well each side played",
+     "c": [
+      "accuracy"
+     ]
+    },
+    {
+     "t": "",
+     "h": true
+    },
+    {
+     "t": "Then you train what went wrong:",
+     "h": true
+    },
+    {
+     "t": "• Practice your mistakes: the positions you got wrong come back as exercises",
+     "c": [
+      "drill"
+     ]
+    },
+    {
+     "t": "• 890 puzzles, each with a hint",
+     "c": [
+      "puzzles",
+      "hint"
+     ]
+    },
+    {
+     "t": "• 166 lessons on openings, gambits and endgames: watch first, then play the moves yourself",
+     "c": [
+      "lessons",
+      "watch"
+     ]
+    },
+    {
+     "t": "• 13 tactics and 18 ideas of strategy, each shown on a board",
+     "c": [
+      "tactics",
+      "strategy"
+     ]
+    },
+    {
+     "t": "",
+     "h": true
+    },
+    {
+     "t": "And you play:",
+     "h": true
+    },
+    {
+     "t": "• Five computer opponents, from beginner to master strength, or any strength from 400 to 2400",
+     "c": [
+      "bots",
+      "strength",
+      "strengthTop"
+     ]
+    },
+    {
+     "t": "• Pass & Play for two people on one device",
+     "c": [
+      "pass"
+     ]
+    },
+    {
+     "t": "",
+     "h": true
+    },
+    {
+     "t": "Good to know:",
+     "h": true
+    },
+    {
+     "t": "• No ads",
+     "c": [
+      "noads"
+     ]
+    },
+    {
+     "t": "• No account needed to learn, solve puzzles, review games or play the computer",
+     "c": [
+      "noaccount"
+     ]
+    },
+    {
+     "t": "• After the first start, all of that works without a connection too",
+     "c": [
+      "offline"
+     ]
+    },
+    {
+     "t": "• Sign in to keep your progress on all your devices, and to play a friend online",
+     "c": [
+      "sync",
+      "online"
+     ]
+    }
+   ],
+   "keywords": "review,analysis,mistake,blunder,accuracy,engine,openings,puzzles,tactics,endgame,checkmate,practice",
+   "news": "The first version. Start with a game you lost: paste it, and see which moves were mistakes and what was better.",
+   "newsClaims": [
+    "paste",
+    "grade",
+    "reason"
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "lessons",
+   "say": "166 lessons on openings, gambits and endgames",
+   "screen": "Discover",
+   "see": {
+    "at": "discover",
+    "words": [
+     "Openings",
+     "Gambits & Traps",
+     "Endgames"
+    ]
+   },
+   "count": {
+    "n": 166,
+    "of": "lessons"
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "LIB.push(...OPENINGS,...ENDGAMES,...MORE)",
+     "the library the screen lists"
+    ]
+   ]
+  },
+  {
+   "id": "watch",
+   "say": "You watch a line with a note beside it, then you play the moves yourself",
+   "screen": "A lesson: \"Now I'll try it\"",
+   "see": {
+    "at": "lesson",
+    "words": [],
+    "labels": [
+     "Now I'll try it"
+    ]
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "const curNote=inDemo&&demoPly>0?(learnNotes[demoPly-1]||''):'';",
+     "the note of the move on the board"
+    ]
+   ]
+  },
+  {
+   "id": "wrong",
+   "say": "The app says when a move is wrong, and shows the right one when you ask",
+   "screen": "A lesson, after a wrong move",
+   "see": {
+    "at": "lesson-wrong",
+    "words": [
+     "✗"
+    ]
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "'The book move is '+line[step]",
+     "with the hint on, the right move is named"
+    ]
+   ]
+  },
+  {
+   "id": "puzzles",
+   "say": "890 puzzles, each with a hint",
+   "screen": "Home, and any puzzle",
+   "see": {
+    "at": "home",
+    "words": [
+     "890 tactical puzzles"
+    ]
+   },
+   "count": {
+    "n": 890,
+    "of": "puzzles"
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "sub:'890 tactical puzzles'",
+     "the number on Home"
+    ]
+   ]
+  },
+  {
+   "id": "hint",
+   "say": "Every puzzle has a hint",
+   "screen": "A puzzle: the light bulb",
+   "see": {
+    "at": "puzzle",
+    "words": [],
+    "labels": [
+     "Hint"
+    ]
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "the 890 puzzles have two or more moves to find and each had one hint",
+     "and where a puzzle has more moves, each has its own"
+    ]
+   ]
+  },
+  {
+   "id": "tactics",
+   "say": "13 tactics, each shown on a board",
+   "screen": "Discover, Tactics & strategy",
+   "see": {
+    "at": "tactics",
+    "words": [
+     "1 / 13"
+    ]
+   },
+   "count": {
+    "n": 13,
+    "of": "tactics"
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "const TACTICS=[",
+     "the list the page goes through"
+    ]
+   ]
+  },
+  {
+   "id": "strategy",
+   "say": "18 ideas of strategy, each shown on a board",
+   "screen": "Discover, Tactics & strategy, Strategy",
+   "see": {
+    "at": "strategy",
+    "words": [
+     "1 / 18"
+    ]
+   },
+   "count": {
+    "n": 18,
+    "of": "strategy"
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "const STRAT=[",
+     "the list the page goes through"
+    ]
+   ]
+  },
+  {
+   "id": "paste",
+   "say": "You can paste a game",
+   "screen": "Review, Add games",
+   "see": {
+    "at": "review",
+    "words": [],
+    "labels": [
+     "Paste a PGN here"
+    ]
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "data-ct=\"paste-box\"",
+     "the box"
+    ]
+   ]
+  },
+  {
+   "id": "fetch",
+   "say": "The app gets your games from Chess.com or Lichess by your username",
+   "screen": "Review, Add games",
+   "see": {
+    "at": "review",
+    "words": [
+     "Chess.com",
+     "Lichess"
+    ]
+   },
+   "privacy": [
+    "q-import"
+   ]
+  },
+  {
+   "id": "grade",
+   "say": "Every move of a game gets a grade",
+   "screen": "A review: the sheet with the grade",
+   "see": {
+    "at": "review-move",
+    "words": [],
+    "ct": [
+     "rev-grade-sheet"
+    ]
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "const GRADE_LADDER=[['Brilliant',",
+     "the grades"
+    ]
+   ]
+  },
+  {
+   "id": "reason",
+   "say": "A mistake gets its reason in words, and the better move",
+   "screen": "A review: the sheet with the grade",
+   "see": {
+    "at": "review-move",
+    "words": [
+     "is best"
+    ],
+    "ct": [
+     "rev-grade-body"
+    ]
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "data-ct=\"rev-grade-body\"",
+     "the words under the grade"
+    ]
+   ]
+  },
+  {
+   "id": "accuracy",
+   "say": "Each side gets a number for how well it played",
+   "screen": "A review: the summary",
+   "see": {
+    "at": "review-summary",
+    "words": [
+     "Accuracy"
+    ]
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "{d.moves>0?'Accuracy':'Not scored'}",
+     "under the number"
+    ]
+   ]
+  },
+  {
+   "id": "device",
+   "say": "The chess engine works on the player's own device",
+   "screen": "A review with no connection",
+   "privacy": [
+    "q-review"
+   ]
+  },
+  {
+   "id": "drill",
+   "say": "The positions a player got wrong come back as exercises",
+   "screen": "Puzzles, Practice your mistakes",
+   "see": {
+    "at": "drill",
+    "words": [],
+    "title": "Practice your mistakes"
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "text:'Practice your mistakes: '",
+     "the Coach leads there too"
+    ]
+   ]
+  },
+  {
+   "id": "bots",
+   "say": "Five computer opponents, from beginner to master strength",
+   "screen": "Play, Computer",
+   "see": {
+    "at": "bots",
+    "words": [
+     "Pip",
+     "Rosa",
+     "Milo",
+     "Astrid",
+     "Viktor",
+     "Master strength"
+    ]
+   },
+   "count": {
+    "n": 5,
+    "of": "bots"
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "elo:2350,blurb:'Master strength.",
+     "the strongest"
+    ],
+    [
+     "code",
+     "chess.jsx",
+     "elo:500,blurb:'Just learning.",
+     "the weakest"
+    ]
+   ]
+  },
+  {
+   "id": "strength",
+   "say": "Or any strength from 400 to 2400",
+   "screen": "Play, Computer: the slider",
+   "see": {
+    "at": "bots",
+    "words": [
+     "400",
+     "2400"
+    ],
+    "range": [
+     400,
+     2400
+    ]
+   },
+   "count": {
+    "n": 400,
+    "of": "eloMin"
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "const ELO_MIN=400, ELO_MAX=2400;",
+     "the two ends of the slider"
+    ]
+   ]
+  },
+  {
+   "id": "strengthTop",
+   "say": "2400 at the top",
+   "screen": "Play, Computer: the slider",
+   "see": {
+    "at": "bots",
+    "words": [],
+    "range": [
+     400,
+     2400
+    ]
+   },
+   "count": {
+    "n": 2400,
+    "of": "eloMax"
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "const ELO_MIN=400, ELO_MAX=2400;",
+     "the two ends of the slider"
+    ]
+   ]
+  },
+  {
+   "id": "pass",
+   "say": "Two people can play on one device",
+   "screen": "Play, Pass & Play",
+   "see": {
+    "at": "setup",
+    "words": [
+     "Pass & Play"
+    ]
+   },
+   "proof": [
+    [
+     "code",
+     "chess.jsx",
+     "'Pass & Play'",
+     "the tile"
+    ]
+   ]
+  },
+  {
+   "id": "online",
+   "say": "A signed-in player can play a friend online",
+   "screen": "Play, Online",
+   "see": {
+    "at": "online",
+    "words": [
+     "Sign in with Google",
+     "share a code"
+    ]
+   },
+   "privacy": [
+    "q-account"
+   ]
+  },
+  {
+   "id": "noads",
+   "say": "No ads",
+   "screen": "No screen has one",
+   "privacy": [
+    "short-ads",
+    "svc-none"
+   ]
+  },
+  {
+   "id": "noaccount",
+   "say": "No account is needed to learn, solve, review or play the computer",
+   "screen": "Every screen above is opened signed out",
+   "see": {
+    "at": "home",
+    "words": [
+     "Discover",
+     "Puzzles",
+     "Review",
+     "Play"
+    ]
+   },
+   "privacy": [
+    "q-account",
+    "short-free"
+   ]
+  },
+  {
+   "id": "offline",
+   "say": "After the first start all of that works with no connection",
+   "screen": "The app with the network off",
+   "privacy": [
+    "q-offline"
+   ]
+  },
+  {
+   "id": "sync",
+   "say": "Signed in, the progress is on all devices",
+   "screen": "The Account sheet, signed out",
+   "see": {
+    "at": "account",
+    "words": [
+     "Sign in to sync your progress"
+    ]
+   },
+   "privacy": [
+    "short-account",
+    "prog-what"
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "field": "name",
+   "say": "Name",
+   "google": 30,
+   "apple": 30,
+   "unit": "letters",
+   "url": "https://developer.apple.com/help/app-store-connect/reference/app-information/app-information"
+  },
+  {
+   "field": "subtitle",
+   "say": "Subtitle",
+   "apple": 30,
+   "unit": "letters",
+   "url": "https://developer.apple.com/app-store/product-page/"
+  },
+  {
+   "field": "short",
+   "say": "Short description",
+   "google": 80,
+   "unit": "letters",
+   "url": "https://support.google.com/googleplay/android-developer/answer/9859152"
+  },
+  {
+   "field": "full",
+   "say": "Full description",
+   "google": 4000,
+   "apple": 4000,
+   "unit": "letters",
+   "url": "https://support.google.com/googleplay/android-developer/answer/9859152"
+  },
+  {
+   "field": "keywords",
+   "say": "Keywords",
+   "apple": 100,
+   "unit": "bytes",
+   "url": "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information"
+  },
+  {
+   "field": "news",
+   "say": "What is new, the first one",
+   "google": 500,
+   "apple": 4000,
+   "unit": "letters",
+   "url": "https://support.google.com/googleplay/android-developer/answer/9859348"
+  }
+ ],
+ "rules": [
+  {
+   "id": "names",
+   "store": "Apple",
+   "say": "No names of other apps or companies in the name, the subtitle or the keywords.",
+   "url": "https://developer.apple.com/app-store/review/guidelines/#accurate-metadata",
+   "read": "2026-12-23",
+   "how": "opened"
+  },
+  {
+   "id": "nameonly",
+   "store": "Apple",
+   "say": "The name is the name of the app and nothing else: no price, no description.",
+   "url": "https://developer.apple.com/app-store/review/guidelines/#accurate-metadata",
+   "read": "2026-12-23",
+   "how": "opened"
+  },
+  {
+   "id": "keywords",
+   "store": "Apple",
+   "say": "Keywords: 100 letters, a comma between them and no space after it, no word twice, no plural beside its singular, no name of a category, not the word \"app\".",
+   "url": "https://developer.apple.com/app-store/product-page/",
+   "read": "2026-12-23",
+   "how": "opened"
+  },
+  {
+   "id": "metadata",
+   "store": "Google",
+   "say": "No \"free\", \"best\" or \"number one\", no price, no emoji, no words in capitals in the name; no list of keywords in the description.",
+   "url": "https://support.google.com/googleplay/android-developer/answer/9898842",
+   "read": "2026-12-23",
+   "how": "read through the search tool"
+  },
+  {
+   "id": "platforms",
+   "store": "Apple",
+   "say": "No other phone system and no other app store is named.",
+   "url": "https://developer.apple.com/app-store/review/guidelines/#accurate-metadata",
+   "read": "2026-12-23",
+   "how": "opened"
+  },
+  {
+   "id": "firstnews",
+   "store": "Apple",
+   "say": "The first version has no field for what is new. Google's has one.",
+   "url": "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+   "read": "2026-12-23",
+   "how": "opened"
+  }
+ ]
+}
