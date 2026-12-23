@@ -9528,7 +9528,6 @@ function AppMain(){
   const [,setTick]=useState(0);
   const repaint=()=>setTick(t=>t+1);
   const prevDemoRef=useRef(0);
-  const animTimerRef=useRef(null);
   const copyTimerRef=useRef(null);
 
   const gameRef=useRef(game); gameRef.current=game;
@@ -11412,16 +11411,17 @@ function AppMain(){
   // Glide the moving piece across the board on a forward demo step
   useEffect(()=>{
     const prev=prevDemoRef.current; prevDemoRef.current=demoPly;
-    if(animTimerRef.current){clearTimeout(animTimerRef.current);animTimerRef.current=null;}
     if(!inDemo||demoPly!==prev+1||demoPly<1){setAnim(null);return;}
     const ds=demoState(learnLine,demoPly,learnFEN);const mv=ds.last;
     if(!mv){setAnim(null);return;}
     const pc=ds.game.board[mv.tr][mv.tc];
     if(!pc){setAnim(null);return;}
     setAnim({piece:pc,from:[mv.fr,mv.fc],to:[mv.tr,mv.tc]});setAnimTo(false);
-    const r1=requestAnimationFrame(()=>{const r2=requestAnimationFrame(()=>setAnimTo(true));animTimerRef.current=r2;});
-    const t=setTimeout(()=>{setAnim(null);animTimerRef.current=null;},520);
-    return()=>{cancelAnimationFrame(r1);clearTimeout(t);};
+    /* batch 18 (B11): the second frame's number was kept in a ref and given to clearTimeout when the next step came within the half second. A page counts its
+       frames and its timers apart, each from 1, so that took away whichever timer had the same number (in the Node tool the book's answer in practice, 4 starts of 15). */
+    let r2=0;const r1=requestAnimationFrame(()=>{r2=requestAnimationFrame(()=>setAnimTo(true));});
+    const t=setTimeout(()=>setAnim(null),520);
+    return()=>{cancelAnimationFrame(r1);cancelAnimationFrame(r2);clearTimeout(t);};
   },[inDemo,demoPly,learnLine]);
 
   // Keyboard nav in review
@@ -19399,9 +19399,9 @@ function AppMain(){
           </div>);
           return(!_none&&_lblNarrow)?(<><div data-ct="rev-lines-side" data-side={_stm==='b'?'b':'w'} aria-hidden="true" style={{flexShrink:0,height:14,marginBottom:2,fontSize:12,lineHeight:'14px',fontWeight:800,color:'rgba(255,255,255,.72)',whiteSpace:'nowrap'}}>{_lblTxt}</div>{_lst}</>):_lst;};
         const _gradeEls=(gs,part)=>(<>   {/* gs: drawn in the sheet, where the explanation shows whole (the band's line budget does not apply); part [batch 18 RV61]: 'head' the first line alone, 'body' the rest */}
-          {part!=='body'&&<div data-ct="rev-move-line" style={{display:(!gs&&anaMode&&_engTop)?'none':'flex' /* #555 B2 q19 B: under the tall fit the analysis band is the move's sentence alone - the 44 under the board holds two of its lines and not the Analysis chip row as well (the title says Analysis) */,alignItems:'center',gap:landRev?5:7,rowGap:4,flexWrap:((landRev&&!revSideSlot)||gs)?'wrap':'nowrap' /* batch 18 RV42: at 568x320 one line - the chips shrink (they ellipsize), so the slot and the foot keep their room */ /* #554 q19 C: in the grade sheet (narrower than the band) the chips wrap rather than cut the best move (gate 20 TC-R36 at 375x730: 97 of 70). #550 antagonist B F4: sideways the chips wrap to a second line rather than cut; the graph under them gives way */,minHeight:(landRev&&!gs)?(vp.h<340?32:34):(wide?38:32) /* batch 18 RV42: sideways 34 (32 under 340 tall), so the graph keeps its room under the top row and the three best moves */,whiteSpace:'nowrap',...(gs?{paddingRight:38}:null) /* #555 B3: the sheet's cross sits at this line's right end */}}>
+          {part!=='body'&&<div data-ct="rev-move-line" style={{display:(!gs&&anaMode&&_engTop)?'none':'flex' /* #555 B2 q19 B: under the tall fit the analysis band is the move's sentence alone - the 44 under the board holds two of its lines and not the Analysis chip row as well (the title says Analysis) */,alignItems:'center',gap:landRev?5:7,rowGap:4,flexWrap:((landRev&&!revSideSlot)||gs)?'wrap':'nowrap' /* batch 18 RV42: at 568x320 one line - the chips shrink (they ellipsize), so the slot and the foot keep their room */ /* #554 q19 C: in the grade sheet (narrower than the band) the chips wrap rather than cut the best move (gate 20 TC-R36 at 375x730: 97 of 70). #550 antagonist B F4: sideways the chips wrap to a second line rather than cut; the graph under them gives way */,minHeight:(landRev&&!gs)?(anaMode?0:(vp.h<340?32:34)):(wide?38:32) /* batch 18 RV42: sideways 34 (32 under 340 tall), so the graph keeps its room under the top row and the three best moves; the analysis board has no graph, and its button row was 7 past the foot of the screen (LS19) */,whiteSpace:'nowrap',...(gs?{paddingRight:38}:null) /* #555 B3: the sheet's cross sits at this line's right end */}}>
             {anaMode?(<>
-              <span style={{flex:'0 0 auto',display:'inline-flex',alignItems:'center',gap:5,fontSize:'clamp(13px,2.9vw,15px)',fontWeight:800,color:'var(--ac2)',background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.5)',borderRadius:22,padding:'3px 10px'}}>⌕ Analysis</span>
+              {!(landRev&&!gs)/* LS19: sideways the title over it says Analysis, and the two of them took two lines */&&<span style={{flex:'0 0 auto',display:'inline-flex',alignItems:'center',gap:5,fontSize:'clamp(13px,2.9vw,15px)',fontWeight:800,color:'var(--ac2)',background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.5)',borderRadius:22,padding:'3px 10px'}}>⌕ Analysis</span>}
               <span style={{flex:'1 1 auto',minWidth:0,overflow:'hidden',textOverflow:'ellipsis',fontSize:'clamp(13px,2.8vw,14.5px)',color:'rgba(255,255,255,.62)',fontWeight:700}}>{anaHist.length?(anaHist.length+' move'+(anaHist.length===1?'':'s')+' in · '+(boardGame.turn==='w'?'White':'Black')+' to play'):(()=>{const _st=getStatus(boardGame);/* #548 item (29), jobs/terminal-ply-engine-line-bare-ellipsis-2026-09-27: at a stalemate or a checkmate there is no move to play, so the prompt says what the position is instead of inviting one */return _st==='stalemate'?'your board · stalemate, no legal move':_st==='checkmate'?'your board · checkmate, no legal move':'your board · play any move';})()}</span>
             </>):curAnno?(<>
               <span data-ct={(landRev&&!gs)?'rev-side-say':undefined} role={(landRev&&!gs)?'button':undefined} aria-label={(landRev&&!gs)?('Why '+_mvTxt):undefined} onClick={(landRev&&!gs)?(()=>{if(_sb)setSideBubOff(o=>o===_sb.key?'':_sb.key);}):undefined} /* batch 18 RV42 (Desk 231 A): the bubble opens on every move; a tap on the move opens it again after its x (and closes it) */ style={{flex:'0 0 auto',fontSize:'clamp(15px,3.8vw,19px)',fontWeight:800,color:'#fff',...((landRev&&!gs)?{cursor:'pointer',textDecoration:'underline dotted rgba(255,255,255,.55)',textUnderlineOffset:5,textDecorationThickness:2}:null) /* the dotted line says it opens */}}>{sanTx(_mvTxt)}</span>
