@@ -3201,6 +3201,14 @@ As a player reading a review, the numbers and names I am shown are the ones of m
 - While a review runs the line counts moves, "Analyzing move 9 of 17", and its first promise of time goes by the game's length until the app has measured its own pace. (TC-RV62a, TC-RV62b, TC-RV62c)
 - On the summary each player's name is on one line, cut with dots where it does not fit, with the result beside it; two ordinary names read as they did. (TC-RV62d, TC-RV62e, TC-RV62f)
 - The engine's line and the best three lines are numbered from the move on the board, also where the same position came up earlier in the game. (TC-RV62g, TC-RV62h, TC-RV62i)
+### US-R318 Practice your mistakes is on Review from the first day
+*Added in batch 18 (#557, builder seat B8), jobs/practice-your-mistakes-shows-before-the-first-mistake-2026-12-23 (DR10), from the app audit's A4-10; put in the batch on 23 Dec 2026. Review had no Practice your mistakes row until a review saved a card, and it vanished again after the last one was fixed.*
+As a player on Review, I always see where the moves I missed go, also before I have any and after I have fixed them all.
+- With no card yet the card stands in its place, faded, and says "None yet"; a tap says "Review a game and the moves you missed land here." and opens nothing. (TC-DR10a, TC-DR10b)
+- After the last one is fixed it says "All fixed"; a tap says "All fixed. Review another game to add more." (TC-DR10e)
+- While the ones I fixed wait for their day it says "None due today", and a tap says when the next one comes back. (TC-DR10f)
+- With cards to practise it is as it was: the count, and a tap opens the drill. (TC-DR10d)
+- It never comes and goes, so nothing under it moves. (TC-DR10c)
 ### US-R337 The summary of my own game fits my screen, and says what it has to say once
 *Added in batch 18 (#557, builder seat B8), jobs/the-summary-of-his-own-games-fits-as-the-others-do-2026-12-23 (RV69): the final read of batch 18, 23 Dec 2026. When the app knew which side I played, which is every game of my own, the summary drew one box more between the names and the grades: on my phone held sideways the Skills row and its two buttons fell under the screen's foot, and upright I saw four whole grade rows and not the six I had picked. Every test and every picture had read a pasted game, which has no side.*
 As a player opening the review of a game I played, I see the same summary as for any other game, with nothing pushed off the screen, and the coach says in one place what it saw.

@@ -27,10 +27,10 @@
 //  TC-DR7g DAY 0, three saved mistakes: the row reads 'Practice your mistakes' and '3 due today', and the drill opens on card 1 of 3.
 //  TC-DR7h one answered right and the app opened again: the card is still saved, the row reads '2 due today', the drill opens on 1 of 2, without that card, and
 //          the coach's plan on Home says 2 positions too.
-//  TC-DR7i all three answered right: the end card says they come back once, in 3 to 7 days; Review has no drill row today, and all three are still saved. And at
+//  TC-DR7i all three answered right: the end card says they come back once, in 3 to 7 days; Review's row deals nothing today (since DR10 it stays, faded: "None due today"), and all three are still saved. And at
 //          every size named in ENDS the end card with those words is whole, over no part of the board, its buttons 44 tall (where there is no room for them it is
 //          LY24's short card, which says how many were fixed).
-//  TC-DR7j the days after, one by one: no row on days 1 and 2; on days 3 to 7 the row's count is the number of cards whose day has come; all three on day 7.
+//  TC-DR7j the days after, one by one: nothing to deal on days 1 and 2; on days 3 to 7 the row's count is the number of cards whose day has come; all three on day 7.
 //  TC-DR7k DAY 7: the card answered right goes from the list for good.
 //  TC-DR7l DAY 7: the card answered wrong and then right stays saved and is out of the drill for 3 to 7 days again; so does
 //  TC-DR7m the card finished with the answer shown; and the end card says 2 of them come back.
@@ -84,9 +84,11 @@ const READ=()=>{
   const btns=[...document.querySelectorAll('button')].filter(e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1;}).map(e=>({e,p:painted(e)}));
   const tile=btns.find(x=>x.p.some(y=>y.t==='Practice your mistakes')),bril=btns.find(x=>x.p.some(y=>/ brilliant moves$/.test(y.t)));
   const dueP=tile?tile.p.find(y=>/^\d+ due today$/.test(y.t)):null;
+  // RE-KEYED batch 18 DR10: the row is always there; while the drill deals nothing it is faded and says so under its name. `tile` stays the row that deals cards; `idle` is the faded row's line.
+  const idle=tile&&!dueP?(tile.p.find(y=>y.t!=='Practice your mistakes'&&/[A-Za-z]/.test(y.t))||{t:''}).t:null;
   let st=[];try{st=JSON.parse(localStorage.getItem('ct_mymistakes')||'[]')||[];}catch(e){}
   const pack=(x)=>x?{...R0(x.e.getBoundingClientRect()),p:x.p}:null;const tb=document.querySelector('[data-ct="tabbar"]'),tq=tb&&tb.getBoundingClientRect();
-  return {rows:[...document.querySelectorAll('[data-ct="game-row"]')].slice(0,4).map(e=>e.getBoundingClientRect()).map(q=>[Math.round(q.top*10)/10,Math.round(q.bottom*10)/10]),tab:tq&&tq.height>0?tq.top:innerHeight,games:document.querySelectorAll('[data-ct="game-row"]').length,tile:pack(tile),bril:pack(bril),due:dueP?parseInt(dueP.t,10):null,dueP:dueP||null,
+  return {rows:[...document.querySelectorAll('[data-ct="game-row"]')].slice(0,4).map(e=>e.getBoundingClientRect()).map(q=>[Math.round(q.top*10)/10,Math.round(q.bottom*10)/10]),tab:tq&&tq.height>0?tq.top:innerHeight,games:document.querySelectorAll('[data-ct="game-row"]').length,tile:dueP?pack(tile):null,idle,bril:pack(bril),due:dueP?parseInt(dueP.t,10):null,dueP:dueP||null,
     sr:tile?(tile.e.textContent||'').replace(/\s+/g,' '):'',saved:st.map(c=>(c&&c.played)||'?'),again:st.map(c=>(c&&c.again)||null),vw:innerWidth,vh:innerHeight};};
 const CARD=()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)return null;
   const txt=(n)=>{let s='';n.childNodes.forEach(c=>{if(c.nodeType===3)s+=c.nodeValue;else if(c.nodeType===1){const p=c.getAttribute('data-san-piece');s+=p?p:txt(c);}});return s;};
@@ -115,7 +117,7 @@ const enter=async(b,r)=>{if(!r||!r.tile)return null;await b.page.mouse.click(r.t
 const play=async(b,mv)=>{if(!mv)return null;try{await b.move(mv[0],mv[1],700);await b.settle(700);}catch(e){return null;}return look(b);};
 const next=async(b)=>{try{await b.tapCt('drill-next',700);}catch(e){return null;}await b.settle(300);return look(b);};
 const solved=(c)=>!!c&&c.done&&/^\u{1F389}/u.test(c.msg);
-const short=(r)=>r&&{games:r.games,tile:!!r.tile,due:r.due,saved:r.saved,again:r.again};
+const short=(r)=>r&&{games:r.games,tile:!!r.tile,idle:r.idle,due:r.due,saved:r.saved,again:r.again};
 
 let LEFT=null;   // the saved list as the return showing on day 7 left it
 L.run(async()=>{
@@ -189,13 +191,13 @@ L.run(async()=>{
     L.say(!!c1&&c1.i===1&&c1.n===2&&seen.length===2&&!seen.includes(p1)&&seen[0]!==seen[1],'TC-DR7h the drill opens on 1 of 2, without the card answered right (its cards: '+seen.join(', ')+'; answered: '+p1+')',{c1,seen,p1});
     L.say(!!end&&/fixed 2 of 2\./.test(end)&&/They come back once, in 3 to 7 days\./.test(end),'TC-DR7i both answered right: the end card says they come back: "'+end+'"',{end});
     const r2=await on(0);
-    L.say(r2.games===10&&!!r2.bril&&!r2.tile&&r2.saved.length===3,'TC-DR7i the same day, all three answered right: Review has no drill row, the Brilliant card is there, and all three are still saved ('+r2.saved.join(', ')+')',short(r2));
+    L.say(r2.games===10&&!!r2.bril&&!r2.tile&&r2.idle==='None due today'&&r2.saved.length===3,'TC-DR7i the same day, all three answered right: Review\'s row deals nothing ("'+r2.idle+'"), the Brilliant card is there, and all three are still saved ('+r2.saved.join(', ')+')',short(r2));
     // the days after, one by one: each card's day is read from the saved list, the count from the row
     const wait=r2.again.map(a=>(a&&+a.due>0)?+a.due-DAY0:null);const okW=wait.length===3&&wait.every(w=>w>=3&&w<=7);
     L.say(okW,'TC-DR7j DENOMINATOR each saved card carries the day it comes back, 3 to 7 days on (days '+wait.join(', ')+')',{again:r2.again,DAY0});
-    const early=[],mid=[];let r7=null;for(let n=1;n<=7;n++){const r=await on(n);const exp=wait.filter(w=>w!=null&&w<=n).length;(n<3?early:mid).push({n,due:r.due,row:!!r.tile,exp,games:r.games});if(n===7)r7=r;}
-    L.say(okW&&early.every(x=>x.games===10&&!x.row),'TC-DR7j days 1 and 2: no drill row, nothing is due yet',early);
-    L.say(okW&&mid.every(x=>x.games===10&&(x.exp>0?x.due===x.exp:!x.row)),'TC-DR7j days 3 to 7: the row\'s count is the number of cards whose day has come: '+mid.map(x=>'day '+x.n+' '+(x.row?x.due:'no row')+' (due '+x.exp+')').join(', '),mid);
+    const early=[],mid=[];let r7=null;for(let n=1;n<=7;n++){const r=await on(n);const exp=wait.filter(w=>w!=null&&w<=n).length;(n<3?early:mid).push({n,due:r.due,row:!!r.tile,idle:r.idle,exp,games:r.games});if(n===7)r7=r;}
+    L.say(okW&&early.every(x=>x.games===10&&!x.row&&x.idle==='None due today'),'TC-DR7j days 1 and 2: the row deals nothing, nothing is due yet ("'+early.map(x=>x.idle).join('", "')+'")',early);
+    L.say(okW&&mid.every(x=>x.games===10&&(x.exp>0?x.due===x.exp:(!x.row&&x.idle==='None due today'))),'TC-DR7j days 3 to 7: the row\'s count is the number of cards whose day has come: '+mid.map(x=>'day '+x.n+' '+(x.row?x.due:x.idle)+' (due '+x.exp+')').join(', '),mid);
     L.say(okW&&!!r7&&r7.due===3,'TC-DR7j day 7: all three are back, "3 due today" (read: '+(r7&&r7.due)+')',short(r7));
     // day 7, the return: right, wrong then right, and finished with the answer shown
     const did={};let c=await enter(b,r7);let endT=null;
@@ -209,7 +211,7 @@ L.run(async()=>{
     L.say(did[K]&&!r7b.saved.includes(K),'TC-DR7k the second right answer takes '+K+' off the list for good (saved now: '+r7b.saved.join(', ')+')',short(r7b));
     L.say(did[W]&&r7b.saved.includes(W)&&w7(W)>=3&&w7(W)<=7,'TC-DR7l a wrong answer on its return starts '+W+' again: still saved, and after the right one it waits '+w7(W)+' days more',{again:ag(W)});
     L.say(did[S]&&r7b.saved.includes(S)&&w7(S)>=3&&w7(S)<=7,'TC-DR7m a card finished with the answer shown was not answered: '+S+' is still saved and waits '+w7(S)+' days more',{again:ag(S)});
-    L.say(!!endT&&/2 of them come back once, in 3 to 7 days\./.test(endT)&&!r7b.tile&&r7b.games===10,'TC-DR7m the end card says 2 of them come back ("'+endT+'"), and Review has no drill row that day',{endT,r:short(r7b)});
+    L.say(!!endT&&/2 of them come back once, in 3 to 7 days\./.test(endT)&&!r7b.tile&&r7b.idle==='None due today'&&r7b.games===10,'TC-DR7m the end card says 2 of them come back ("'+endT+'"), and Review\'s row deals nothing that day ("'+r7b.idle+'")',{endT,r:short(r7b)});
     LEFT=await b.page.evaluate(()=>localStorage.getItem('ct_mymistakes'));
     L.say(b.errs.length===0,'TC-DR7 the days: zero app errors',b.errs.slice(0,3));await b.close();
   }
@@ -221,7 +223,7 @@ L.run(async()=>{
     const r14=await on(14);L.say(r14.due===2,'TC-DR7n day 14: the two are back, "2 due today" (read: '+r14.due+')',short(r14));
     let c14=await enter(b,r14);let fin=0;for(let i=0;i<2&&c14&&c14.played;i++){const x=await play(b,SOL[c14.played]);if(solved(x))fin++;c14=await next(b);}
     const e14=c14&&c14.end;const r14b=await on(14),r60=await on(60);
-    L.say(fin===2&&r14b.saved.length===0&&!r14b.tile&&r14b.games===10,'TC-DR7n day 14: both answered right, nothing is saved any more and the row is gone, also after the app is opened again',{fin,r:short(r14b)});
+    L.say(fin===2&&r14b.saved.length===0&&!r14b.tile&&r14b.idle==='All fixed'&&r14b.games===10,'TC-DR7n day 14: both answered right, nothing is saved any more and the row says "'+r14b.idle+'", also after the app is opened again',{fin,r:short(r14b)});
     L.say(fin===2&&!!e14&&/you fixed 2 of 2\. \S* ?Go again/.test(e14),'TC-DR7n and the end card promises no return: its words end at "you fixed 2 of 2." ("'+e14+'")',{e14});
     L.say(fin===2&&r60.saved.length===0&&!r60.tile&&r60.games===10,'TC-DR7n day 60: nothing has come back',short(r60));
     L.say(b.errs.length===0,'TC-DR7 day 14 on: zero app errors',b.errs.slice(0,3));await b.close();

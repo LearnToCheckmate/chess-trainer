@@ -1008,6 +1008,7 @@ function syncMetaMerge(a,b){const out={t:{...a.t},s:{}};Object.keys(b.t).forEach
   new Set([...Object.keys(a.s),...Object.keys(b.s)]).forEach(k=>{const A=a.s[k]||{},B=b.s[k]||{};const S={};
     new Set([...Object.keys(A),...Object.keys(B)]).forEach(id=>{const p=A[id]||[0,0],q=B[id]||[0,0];S[id]=[Math.max(+p[0]||0,+q[0]||0),Math.max(+p[1]||0,+q[1]||0)];});out.s[k]=S;});return out;}
 const syncAlive=(S,id)=>{const p=S&&S[id];return !p||(+p[0]||0)>=(+p[1]||0);};
+const mistakesHad=()=>{const S=syncMetaLoad().s.ct_mymistakes;return !!S&&Object.keys(S).some(id=>!syncAlive(S,id));};   /* DR10: a mistakes card was saved and has left the list (a removal is kept 120 days, signed in or not, from the account's other phones too) */
 // the merged value to store for key k, or null to keep this device's own. lm/cm: this device's and the account's meta; mm: both merged.
 /* #555 B2 SYN-10 (jobs/accounts-devices-check-2026-11-12, "data stored twice"): ONE COPY IN THE ACCOUNT. Lesson progress, the computer's
    strength and the coach plan were written twice into users/{uid} - inside ctProgress (ct_learnprog, ct_elo, ct_coachtargets, ct_coachtier),
@@ -1581,6 +1582,12 @@ function drillEndTxt(d,tight){const br=d.kind==='brilliant',got=d.fixed>0,v=br?'
   if(tight)return pop+(one?('Only card: '+did):('All '+d.n+' done: you '+v+d.fixed));
   const back=!(d.back>0)?'':(' '+(d.back<d.fixed?(d.back+' of them come'+(d.back===1?'s':'')):d.fixed===1?'It comes':'They come')+' back once, in '+AGAIN_MIN+' to '+AGAIN_MAX+' days.');   // DR7: only where the card has the room
   return pop+(one?('That was the only card: '+did+'.'):("That's all "+d.n+(br?(d.famous?' brilliant moves':' of your brilliant moves'):' of your mistakes')+': you '+v+d.fixed+' of '+d.n+'.'))+back;}
+/* batch 18 DR10 (jobs/practice-your-mistakes-shows-before-the-first-mistake-2026-12-23): PRACTICE YOUR MISTAKES IS ALWAYS ON REVIEW. What its card says when the drill has nothing to
+   deal, null when it has: [the short line painted under the name, the whole line a tap says]. list: every saved card; due: how many are not waiting for their day; play: how many of
+   those the drill can put on a board; had: whether cards were saved here before and have left. */
+function mistakesIdle(list,due,play,had,today){if(play>0)return null;if(due>0)return ['None ready yet',null];   /* saved, but none with a legal position and a legal better move: the tap keeps the drill's own words for it */
+  if(list.length>0){const n=Math.min(...list.map(c=>+(c&&c.again&&c.again.due)||0).filter(x=>x>today))-today;return ['None due today','Nothing is due today. The next one comes back '+(n===1?'tomorrow':n<=AGAIN_MAX+1?('in '+n+' days'):'soon')+'.'];}
+  return had?['All fixed','All fixed. Review another game to add more.']:['None yet','Review a game and the moves you missed land here.'];}
 function capMistakes(list,cap){
   if(!Array.isArray(list))return list;
   const fixed=(c)=>!!(c&&c.again&&+c.again.due>0);   /* DR7: a card he has answered right once (it used to leave the list there) gives way before one he has not */
@@ -8314,7 +8321,7 @@ function AppMain(){
   // ── Toast layer (#310): tiny non-blocking notices for failures/confirmations
   const [toasts,setToasts]=useState([]);
   const toastSeq=useRef(1);
-  const toast=(msg,kind)=>{const id=toastSeq.current++;setToasts(t=>[...t.filter(x=>x.msg!==String(msg||'')).slice(-2),{id,msg:String(msg||''),kind:kind||'info'}]);   /* the same words again take the place of the first ones: never the same note twice */setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),3200);};
+  const toast=(msg,kind,ms)=>{const id=toastSeq.current++;setToasts(t=>[...t.filter(x=>x.msg!==String(msg||'')).slice(-2),{id,msg:String(msg||''),kind:kind||'info'}]);   /* the same words again take the place of the first ones: never the same note twice */setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),ms||3200);};
   const toastRef=useRef(toast);toastRef.current=toast;
   const [lessonMore,setLessonMore]=useState(false); // #316 focus-mode sheet
   const [lessonPick,setLessonPick]=useState(false);   /* batch 18 LS12: the sideways 'Lesson N of M' opens the list of the group's lessons */
@@ -18508,15 +18515,17 @@ function AppMain(){
               PGN box, each a 46px card with its icon and its name; one alone takes the row. Their sentences (the count of positions, 'find the
               move you missed', the Brilliant counts) are kept in the button for a screen reader, not painted. The Famous tile is no longer a row
               of the games box (batch 13 q2 put it there to keep the page fitting): it is a practice card like the other. */}
-          {(mkDue.length>0||brilTileOn())&&(<div data-ct="practice-row" style={{display:'flex',gap:8,alignItems:'stretch'}}>
-          {mkDue.length>0&&(<button data-ct="mistakes-tile" onClick={startMistakes} style={{position:'relative',flex:'1 1 0',minWidth:0,minHeight:46,boxSizing:'border-box',display:'flex',alignItems:'center',gap:10,padding:pairSq?'4px 10px 4px 4px':'4px 10px',borderRadius:14,background:'linear-gradient(135deg,rgba(240,162,78,.2),rgba(240,162,78,.06))',border:'1px solid rgba(240,162,78,.45)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BOX}}>
-            {pairSq&&<span aria-hidden="true" style={{flexShrink:0,width:36,height:36,borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,background:'linear-gradient(150deg,#f59e0b,#b45309)',boxShadow:'0 4px 12px rgba(180,83,9,.4)'}}>🎯</span>}{/* on a narrow column the two cards keep their words whole by dropping the icon square (pairSq) */}
+          {(<div data-ct="practice-row" style={{display:'flex',gap:8,alignItems:'stretch'}}>
+          {(()=>{/* batch 18 DR10: always here, faded while the drill has nothing to deal, with a line under the name in place of the count, so the row is as tall at none as at three and nothing under it moves; a tap then says the whole line and opens nothing */
+            const _idle=mistakesIdle(myMistakes,mkDue.length,mkPlayN,!myMistakes.length&&mistakesHad(),dayNo(Date.now()));
+            return(<button data-ct="mistakes-tile" data-idle={_idle?'1':undefined} onClick={()=>{if(_idle&&_idle[1])toast(_idle[1],'info',6000);else startMistakes();}} style={{position:'relative',flex:'1 1 0',minWidth:0,minHeight:46,boxSizing:'border-box',display:'flex',alignItems:'center',gap:10,padding:pairSq?'4px 10px 4px 4px':'4px 10px',borderRadius:14,background:_idle?'rgba(240,162,78,.05)':'linear-gradient(135deg,rgba(240,162,78,.2),rgba(240,162,78,.06))',border:'1px solid rgba(240,162,78,'+(_idle?.24:.45)+')',color:_idle?'rgba(255,255,255,.62)':'#fff',cursor:'pointer',textAlign:'left',boxShadow:_idle?'none':SHADOW_BOX}}>
+            {pairSq&&<span aria-hidden="true" style={{flexShrink:0,width:36,height:36,borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,background:'linear-gradient(150deg,#f59e0b,#b45309)',boxShadow:'0 4px 12px rgba(180,83,9,.4)',...(_idle?{opacity:.45,boxShadow:'none'}:null)}}>🎯</span>}{/* on a narrow column the two cards keep their words whole by dropping the icon square (pairSq) */}
             <span style={{flex:1,minWidth:0}}>
               <span style={{display:'block',fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,lineHeight:1.2}}>Practice your mistakes</span>
-              {mkPlayN>0&&(<span data-ct="mistakes-due" style={{display:'block',fontSize:13,fontWeight:700,lineHeight:1.2,color:'#f7c98b',whiteSpace:'nowrap'}}>{mkPlayN+' due today'}</span>)}{/* DR7, his pick of 23 Dec: how many cards the drill deals today, the ones that have come back among them */}
-              <span style={SR_ONLY}>{' '+(mkPlayN>0?(mkPlayN+' position'+(mkPlayN>1?'s':'')+' from your reviewed games · find the move you missed'):('None of your '+mkDue.length+' saved position'+(mkDue.length>1?'s':'')+' can be played yet'))}</span>
+              <span data-ct={_idle?'mistakes-idle':'mistakes-due'} style={{display:'block',fontSize:13,fontWeight:700,lineHeight:1.2,color:_idle?'rgba(247,201,139,.72)':'#f7c98b',whiteSpace:'nowrap'}}>{_idle?_idle[0]:(mkPlayN+' due today')}</span>{/* DR7, his pick of 23 Dec: how many cards the drill deals today, the ones that have come back among them */}
+              <span style={SR_ONLY}>{' '+(mkPlayN>0?(mkPlayN+' position'+(mkPlayN>1?'s':'')+' from your reviewed games · find the move you missed'):(_idle&&_idle[1])?_idle[1]:('None of your '+mkDue.length+' saved position'+(mkDue.length>1?'s':'')+' can be played yet'))}</span>
             </span>
-          </button>)}
+          </button>);})()}
           {/* batch 13 q2 (his Desk answer, 19 Nov 2026): the Brilliant tile shows for EVERYONE on Review, reading "Famous brilliant moves" until
               the player has a brilliant move of his own (any card in his store), then its usual label; with none of his own it opens the library
               on the famous-games shelf (and the players he follows). With the library switched off (ct_bril_lib '0') it shows only for a store, as before. */}

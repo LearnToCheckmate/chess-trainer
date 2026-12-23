@@ -2985,6 +2985,14 @@ gates/pairs/jobs/the-drills-kinds-are-44-tall-and-the-empty-ones-fold-2026-12-23
 |---|---|---|
 | TC-DR9 | US-R315 | Gate 505 at his phone as the Home Screen app, the same phone in the browser, 390x844, 375x667, 360x640, 320x568 and an iPad upright: (a) the drill is open on three cards of two kinds; (b) each kind is drawn 44 or more, both ways, and under its own middle, and at 320x568 32 as before; (c) the seven kinds with no card are one faded chip at the end, "7 more: none yet", not a button, 12 points or more; (d) with two kinds filled the row does not run past a screen 375 wide or more, and under that it scrolls inside the screen to its end; (e) the board's box is the one of the tree before; (f) the task is whole inside its box, 66 tall on his phone; (g) a tap on Fork deals the fork card alone, the row and the board stay, and a tap on the faded chip changes nothing; (h) with one kind filled it reads "8 more: none yet", with all nine there is no faded chip; (i) zero app errors. |
 
+## Registered at batch 18 from the gate's own source - PRACTICE YOUR MISTAKES AT ZERO CARDS (TC-DR10)
+
+Case: gate 508 (`gates/regress/508-practice-your-mistakes-is-always-there.js`). Story US-R318, jobs/practice-your-mistakes-shows-before-the-first-mistake-2026-12-23. Pairs: gates/pairs/jobs/practice-your-mistakes-shows-before-the-first-mistake-2026-12-23.json.
+Gate 464 (a fixed mistake comes back once) and gate 181 (the Brilliant tile) read the row as it is since this job.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-DR10 | US-R318 | Gate 508 at 375x761, 320x568, 812x375 with his insets, 568x320, an iPad upright and 1280x800: (a) on a fresh phone the card stands beside the Brilliant card, faded, 44 or more tall, "None yet" under its name; (b) a tap says "Review a game and the moves you missed land here.", whole, on the screen, 12 points or more, and opens nothing; (c) with ten games listed the card, Add games and the first game card stand at the same places with none, with three cards and with cards that wait; (d) with three cards it reads "3 due today" and a tap opens the drill; (e) at 375x761, the last card fixed by the player's own route: "All fixed", in the same place, also after the app is opened again, and a tap says "All fixed. Review another game to add more."; (f) cards that all wait: "None due today", and a tap says when the next one comes back; (g) the words of every state in node; (h) zero app errors. |
 ## Registered at batch 18 from the gates' own source - THE SUMMARY OF A GAME OF HIS OWN (TC-RV69)
 
 Case: gates 391 and 392 on the four games of a listed account (gates/drive/review.js OWN_GAMES: won and lost, as White and as Black, from recorded engine numbers), beside the pasted
