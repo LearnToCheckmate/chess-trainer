@@ -3231,7 +3231,7 @@ As a player who likes to play a puzzle again, I can do it as often as I want, an
 - Played again that day, by Reset or by opening it once more, it goes to its end, says it is a practice run and adds nothing; a wrong move in it takes nothing away. (TC-PZ17b, TC-PZ17c, TC-PZ17e)
 - Every different puzzle counts, in training, in Free play and online. (TC-PZ17d, TC-PZ17h)
 - After my own midnight the same puzzle counts again. (TC-PZ17f)
-- A puzzle I finished with the answer shown earns no rank and keeps its XP and streak, as before; again the same day it is practice. (TC-PZ17g)
+- A puzzle I finished with the answer shown earns no rank and keeps its XP and streak, as before. If I solve it by myself later that day it joins my solved puzzles, says so, and gives no second XP or streak. (TC-PZ17g)
 - My phones share the day: what one has counted the other knows. (TC-PZ17i)
 
 ### US-R306 A puzzle's hint is about the move I have to find now
