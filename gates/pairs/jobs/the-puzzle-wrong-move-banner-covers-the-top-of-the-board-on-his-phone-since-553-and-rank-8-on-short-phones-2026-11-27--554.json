@@ -1,18 +1,40 @@
 {
  "job": "the-puzzle-wrong-move-banner-covers-the-top-of-the-board-on-his-phone-since-553-and-rank-8-on-short-phones-2026-11-27",
- "about": "#554 (B2). The #553 half: on Puzzles under 820 tall, a wrong-move line too long for the one-line row shows as the two-line pz-row-over grown UP from the row's bottom, so it ends above the board's top and leaves the motif chips clear (TC-R480, TC-R481) at 375x761 and 375x730, both skins. NOT COVERED: the a42 overlay on short phones (375x679, 320x568), which still sits over rank 8 by Kunal's a42 answer and waits on a picture.",
+ "about": "#554 (B2). The #553 half: on Puzzles under 820 tall, a wrong-move line too long for the one-line row shows as the two-line pz-row-over grown UP from the row's bottom, so it ends above the board's top and leaves the motif chips clear (TC-R480, TC-R481) at 375x761 and 375x730, both skins. NOT COVERED: the a42 overlay on short phones (375x679, 320x568), which still sits over rank 8 by Kunal's a42 answer and waits on a picture. Batch 18 LY26 (his picture H): the two-line note is the white bubble over the card; TC-R480 reads that it ends above the board and TC-R481 that its edge runs through no line and no chip of the card.",
  "gate": "gates/regress/259-pz-wrong-line-clears-the-board.js",
- "checks": ["TC-R48[01]"],
+ "checks": [
+  "TC-R48[01]"
+ ],
  "build": "auto",
  "situations": [
-  {"name": "his-phone", "match": "^375x761 "},
-  {"name": "kunal730", "match": "^375x730 "}
+  {
+   "name": "his-phone",
+   "match": "^375x761 "
+  },
+  {
+   "name": "kunal730",
+   "match": "^375x730 "
+  }
  ],
  "breaks": [
-  {"name": "row-over-from-the-row-top", "patch": "breaks/259-row-over-from-the-row-top.diff",
-   "why": "the #553 placement: the overlay hangs down from the row's top, so two lines end at 179.4 against a board top of 173", "mustFailIn": ["his-phone", "kunal730"]},
-  {"name": "row-over-climbs-onto-the-chips", "patch": "breaks/259-row-over-climbs-onto-the-chips.diff",
-   "why": "an over-correction: the overlay anchored 30px higher clears the board but covers the motif chips (top 86.6 vs chips end 112)", "mustFailIn": ["his-phone", "kunal730"]}
+  {
+   "name": "row-over-from-the-row-top",
+   "patch": "breaks/259-row-over-from-the-row-top.diff",
+   "why": "RE-CUT batch 18 LY26 (his picture H, 19 Dec 2026: what the app says after a move opens in the white bubble over the card), the same fault on the bubble: the bubble hangs down from 26px above the board instead of standing on its edge, so a two-line note ends over rank 8",
+   "mustFailIn": [
+    "his-phone",
+    "kunal730"
+   ]
+  },
+  {
+   "name": "row-over-climbs-onto-the-chips",
+   "patch": "breaks/259-row-over-climbs-onto-the-chips.diff",
+   "why": "RE-CUT batch 18 LY26 (his picture H, 19 Dec 2026: what the app says after a move opens in the white bubble over the card), the same fault on the bubble: an over-correction: the bubble stands 60px above the board and no longer grows to a whole line of the card, so its edge runs through the card's chips",
+   "mustFailIn": [
+    "his-phone",
+    "kunal730"
+   ]
+  }
  ],
  "timeoutSec": 2400
 }

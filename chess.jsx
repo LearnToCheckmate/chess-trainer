@@ -6688,8 +6688,8 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
        try's line is not one of them any more: it opens in the white bubble (see _mvB), and Show answer clears it (the audit's item b, 23 Dec). */
     const _st=(showHint&&!doneM)?<div data-ct="tactics-hint" style={{color:'rgba(255,255,255,.78)',marginBottom:3}}>💡 {sanTx(cur.hint)}</div>
       :(sel&&!doneM)?<div style={{color:'rgba(255,255,255,.62)',marginBottom:3}}>Now tap where it goes.</div>
-      :solved?<div style={{color:'#6fce97',fontWeight:800,marginBottom:3}}>✓ {cur.san}: correct!</div>
-      :shown?<div style={{color:'var(--ac2)',fontWeight:800,marginBottom:3}}>Answer: {cur.san}</div>:null;
+      :solved?<div style={{color:'#6fce97',fontWeight:800,marginBottom:3}}>✓ {sanTx(cur.san,true)}: correct!</div>
+      :shown?<div style={{color:'var(--ac2)',fontWeight:800,marginBottom:3}}>Answer: {sanTx(cur.san,true)}</div>:null;   /* the move prints with its icon, as in the bubble beside it (his q2 pick A) */
     const _tf=tab==='motifs'&&!land&&!!taskFold;   /* batch 18 LY21's third gap: the box cannot hold its task whole - whole lines only and the more tap (see the fold effect) */
     /* batch 18 LY26 (his 'Yes, as drawn' on pictures H and H2): WHAT THE APP SAYS AFTER A MOVE OPENS IN THE WHITE BUBBLE (MvBubble) - the answer once the
        card is solved or shown ('✓ Nf6+, correct!' or 'Answer: Nf6+' over the explanation), pointing at the square the key move goes to, and the
@@ -6707,7 +6707,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
       if(doneM&&!ansHide)return(<MvBubble key="ans" ct="tactics-answer" label="Answer" closeLabel="Close the answer" solo={!cur.explain} head={sanTx(solved?('✓ '+cur.san+', correct!'):('Answer: '+cur.san),true)} ink={solved?'ok':'info'} onClose={()=>setAnsHide(true)} side={side} z={6} sq={cur.to} sqAt={_sqAt(toRC)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(cur.explain,true)}</MvBubble>);
       if(wrong&&!doneM&&!ansHide){const w=mvSplit(wrongTxt||'Not the key move. Try again.');return(<MvBubble key="wrong" ct="tactics-wrong" label="About your move" closeLabel="Close" solo={!w.body} head={w.head?sanTx(w.head,true):null} ink="bad" onClose={()=>setAnsHide(true)} side={side} z={6} sq={wrongSq?alg(wrongSq[0],wrongSq[1]):undefined} sqAt={_sqAt(wrongSq)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(w.body,true)}</MvBubble>);}
       if(taskOpen&&!side)return(<MvBubble key="task" ct="tactics-task-bubble" label="The task" closeLabel="Close the task" onClose={()=>setTaskOpen(false)} z={6} topAt={_topAt} cover={_cover}>
-        {(showHint&&!doneM)?<div style={{fontWeight:700,marginBottom:2}}>💡 {sanTx(cur.hint)}</div>:(sel&&!doneM)?<div style={{fontWeight:700,marginBottom:2}}>Now tap where it goes.</div>:solved?<div style={{fontWeight:800,marginBottom:2,color:MVB_INK.ok}}>✓ {cur.san}: correct!</div>:shown?<div style={{fontWeight:800,marginBottom:2,color:MVB_INK.info}}>Answer: {cur.san}</div>:null}
+        {(showHint&&!doneM)?<div style={{fontWeight:700,marginBottom:2}}>💡 {sanTx(cur.hint,true)}</div>:(sel&&!doneM)?<div style={{fontWeight:700,marginBottom:2}}>Now tap where it goes.</div>:solved?<div style={{fontWeight:800,marginBottom:2,color:MVB_INK.ok}}>✓ {sanTx(cur.san,true)}: correct!</div>:shown?<div style={{fontWeight:800,marginBottom:2,color:MVB_INK.info}}>Answer: {sanTx(cur.san,true)}</div>:null}
         <div data-ct="tactics-task-bubble-idea">{cur.idea}</div></MvBubble>);
       return null;};
     const _bd=(cells,extra)=>(<div style={{position:'relative',width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginTop:6}}>

@@ -1,0 +1,19 @@
+diff --git a/chess.jsx b/chess.jsx
+index 3592fb4..008879c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6701,11 +6701,11 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+     const _topAt=()=>{const u=upRef.current,bar=u&&u.parentElement&&u.parentElement.querySelector('[data-ct="tactics-bar"]');return bar?bar.getBoundingClientRect().bottom+2:null;};   /* upright: up to the top row's foot, never over it */
+     const _botAt=()=>{const d=belowRef.current,f=d&&d.parentElement&&d.parentElement.querySelector('[data-ct="tactics-foot"]');return f?f.getBoundingClientRect().top-2:null;};   /* sideways: down to the icon row, never over it */
+     const _cover=()=>{const i=ideaRef.current;return land?(i&&i.parentElement):i;};   /* the task card the bubble stands over */
+-    const showAns=()=>{if(!doneM){setShown(true);setSel(null);}setWrong(false);setAnsHide(false);};   /* on a finished card it opens the answer again */
++    const showAns=()=>{if(!doneM){setShown(true);setSel(null);}setAnsHide(false);};   /* on a finished card it opens the answer again */
+     const tapHint=()=>{setShowHint(h=>!h);setWrong(false);};   /* the hint is a line of the card: a wrong try's bubble over it closes, or the hint asked for would open unseen under it */
+     const _mvB=(side)=>{if(tab!=='motifs')return null;
+-      if(doneM&&!ansHide)return(<MvBubble key="ans" ct="tactics-answer" label="Answer" closeLabel="Close the answer" solo={!cur.explain} head={sanTx(solved?('✓ '+cur.san+', correct!'):('Answer: '+cur.san),true)} ink={solved?'ok':'info'} onClose={()=>setAnsHide(true)} side={side} z={6} sq={cur.to} sqAt={_sqAt(toRC)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(cur.explain,true)}</MvBubble>);
+-      if(wrong&&!doneM&&!ansHide){const w=mvSplit(wrongTxt||'Not the key move. Try again.');return(<MvBubble key="wrong" ct="tactics-wrong" label="About your move" closeLabel="Close" solo={!w.body} head={w.head?sanTx(w.head,true):null} ink="bad" onClose={()=>setAnsHide(true)} side={side} z={6} sq={wrongSq?alg(wrongSq[0],wrongSq[1]):undefined} sqAt={_sqAt(wrongSq)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(w.body,true)}</MvBubble>);}
++      if(doneM&&!ansHide&&!wrong)return(<MvBubble key="ans" ct="tactics-answer" label="Answer" closeLabel="Close the answer" solo={!cur.explain} head={sanTx(solved?('✓ '+cur.san+', correct!'):('Answer: '+cur.san),true)} ink={solved?'ok':'info'} onClose={()=>setAnsHide(true)} side={side} z={6} sq={cur.to} sqAt={_sqAt(toRC)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(cur.explain,true)}</MvBubble>);
++      if(wrong&&!ansHide){const w=mvSplit(wrongTxt||'Not the key move. Try again.');return(<MvBubble key="wrong" ct="tactics-wrong" label="About your move" closeLabel="Close" solo={!w.body} head={w.head?sanTx(w.head,true):null} ink="bad" onClose={()=>setAnsHide(true)} side={side} z={6} sq={wrongSq?alg(wrongSq[0],wrongSq[1]):undefined} sqAt={_sqAt(wrongSq)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(w.body,true)}</MvBubble>);}
+       if(taskOpen&&!side)return(<MvBubble key="task" ct="tactics-task-bubble" label="The task" closeLabel="Close the task" onClose={()=>setTaskOpen(false)} z={6} topAt={_topAt} cover={_cover}>
+         {(showHint&&!doneM)?<div style={{fontWeight:700,marginBottom:2}}>💡 {sanTx(cur.hint,true)}</div>:(sel&&!doneM)?<div style={{fontWeight:700,marginBottom:2}}>Now tap where it goes.</div>:solved?<div style={{fontWeight:800,marginBottom:2,color:MVB_INK.ok}}>✓ {sanTx(cur.san,true)}: correct!</div>:shown?<div style={{fontWeight:800,marginBottom:2,color:MVB_INK.info}}>Answer: {sanTx(cur.san,true)}</div>:null}
+         <div data-ct="tactics-task-bubble-idea">{cur.idea}</div></MvBubble>);

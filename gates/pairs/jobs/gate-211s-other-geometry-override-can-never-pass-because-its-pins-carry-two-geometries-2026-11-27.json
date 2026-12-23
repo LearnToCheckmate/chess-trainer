@@ -45,7 +45,7 @@
   {
    "name": "wrong-line-never-overlaid",
    "patch": "breaks/g211-wrong-line-never-overlaid.diff",
-   "why": "a wrong-move line too long for the one-line verdict row is never moved to the whole-line overlay: at his phone it is cut with an ellipsis and loses 'Tap the eye to see the move' (the defect gate 211 was written for)",
+   "why": "RE-CUT batch 18 LY26 (his picture H, 19 Dec 2026: what the app says after a move opens in the white bubble over the card), the same fault on the bubble: the bubble keeps the wrong-move line on one line and cuts it with an ellipsis, so at his phone it loses 'Tap the eye to see the move' (the defect gate 211 was written for)",
    "mustFailIn": [
     "kunal761"
    ]
@@ -53,7 +53,7 @@
   {
    "name": "overlay-in-flow",
    "patch": "breaks/g211-overlay-in-flow.diff",
-   "why": "the wrong-move overlay sits in the page flow instead of over the board: it pushes the board down when it appears (red wherever the overlay is used: the short columns, not his phone or 390x844 where the row is not one line)",
+   "why": "RE-CUT batch 18 LY26 (his picture H, 19 Dec 2026: what the app says after a move opens in the white bubble over the card), the same fault on the bubble: the bubble stands in the column instead of over the card, so the board is pushed down when it opens",
    "mustFailIn": [
     "se 320x568",
     "short375",

@@ -94,7 +94,7 @@ L.run(async()=>{
     const f=ok?await Z.said(b):null;
     L.say(ok&&!!f&&/Rd8 is mate/.test(f.t)&&f.chars>60&&!!bd0,id+' '+geo+' PRECONDITION the Opera Game\'s Qb8+ was solved and its explanation is in the white bubble ('+(f&&f.chars)+' characters, '+(f&&f.h)+'px tall)',f);
     if(tag==='long')L.say(!!f&&f.painted<f.chars,id+' '+geo+' PRECONDITION the long explanation does not fit the bubble\'s room ('+(f&&f.painted)+' of '+(f&&f.chars)+' characters at rest), so the scroll below is exercised here',f);
-    L.say(!!f&&f.part===0&&(f.painted===f.chars||f.fades===true),id+' '+geo+' the lines that show are whole ('+(f&&f.painted)+' of '+(f&&f.chars)+' characters, cut by the edge '+(f&&f.part)+')'+(f&&f.painted<f.chars?', and the last line fades to say there is more':': all of it, at once'),f);
+    L.say(!!f&&f.part===0&&f.underX===0&&(f.painted===f.chars||f.fades===true),id+' '+geo+' the lines that show are whole ('+(f&&f.painted)+' of '+(f&&f.chars)+' characters, cut by the edge '+(f&&f.part)+', under the close '+(f&&f.underX)+')'+(f&&f.painted<f.chars?', and the last line fades to say there is more':': all of it, at once'),f);
     const o=f?await Z.saidEnd(b):null;
     L.say(!!f&&!!o&&f.reach===f.chars&&o.atBottom&&(f.painted===f.chars||(/auto|scroll/.test(f.oy)&&o.moved>0)),id+' '+geo+' the whole explanation can be read: '+(f&&f.reach)+' of '+(f&&f.chars)+' characters, the last one painted at the end of its scroll ('+(o&&o.moved)+'px)',{f,o});
     const bd1=await b.board();

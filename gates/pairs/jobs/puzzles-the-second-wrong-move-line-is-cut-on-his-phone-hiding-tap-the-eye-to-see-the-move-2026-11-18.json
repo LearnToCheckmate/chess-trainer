@@ -20,20 +20,27 @@
   {
    "name": "the-row-cuts-the-line-again",
    "patch": "breaks/211-the-row-cuts-the-line-again.diff",
-   "why": "the overflow measurement never marks a line, so at 375x761 the one-line row cuts it with an ellipsis again (the job's defect)",
-   "mustFailIn": ["kunal761"]
+   "why": "RE-CUT batch 18 LY26 (his picture H, 19 Dec 2026: what the app says after a move opens in the white bubble over the card), the same fault on the bubble: the bubble shows one line of its words and hides the rest, with nothing to scroll, so the second wrong-move line is cut at 375x761 (the job's defect)",
+   "mustFailIn": [
+    "kunal761"
+   ]
   },
   {
    "name": "a-two-line-row-moves-the-board",
    "patch": "breaks/211-a-two-line-row-moves-the-board.diff",
-   "why": "room made the other way: the row is 52px and wraps, so the line shows whole but the board sits 22px lower on every puzzle at 375x761 - it does not move between the readings, so only the measured pin sees it",
-   "mustFailIn": ["kunal761"]
+   "why": "RE-CUT batch 18 LY26 (his picture H, 19 Dec 2026: what the app says after a move opens in the white bubble over the card), the same fault on the bubble: room made the other way: a message longer than 40 characters takes 22px of the column, so the board sits lower while the second wrong-move line shows",
+   "mustFailIn": [
+    "kunal761"
+   ]
   },
   {
    "name": "the-second-line-drops-the-eye",
    "patch": "breaks/211-the-second-line-drops-the-eye.diff",
    "why": "a fix that shortens the second wrong-move line by dropping 'Tap 👁 to see the move.'",
-   "mustFailIn": ["kunal761", "se 320x568"]
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568"
+   ]
   }
  ],
  "timeoutSec": 2400
