@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index b51cdfa7..13c061a3 100644
+index 8b37554e..56fa9417 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19547,5 +19547,5 @@ function AppMain(){
+@@ -19636,5 +19636,5 @@ function AppMain(){
                <button data-ct="rev-ask-open" onClick={()=>{setAskMsg('');setAskOpen(true);}} style={btn('rgba(0,0,0,.05)','rgba(21,23,28,.35)')}><span aria-hidden="true" style={{color:BLUE,fontWeight:900}}>?</span>Ask why</button>
              </div>);
 -          return(<div ref={gradeRef} data-ct="rev-grade-sheet" role="dialog" aria-label="This move: its grade and why" style={{position:'fixed',left:8,right:8,top:f.top==null?0:f.top,maxHeight:f.room||200,visibility:f.top==null?'hidden':undefined,zIndex:9990,display:'flex',flexDirection:'column',background:MVB_BG,color:INK,borderRadius:16,boxShadow:'0 12px 20px -6px rgba(0,0,0,.6)' /* downward: nothing of it on the board */,padding:'4px 4px '+(pin?(big?10:6):3)+'px 14px',boxSizing:'border-box',textAlign:'left'}}>
