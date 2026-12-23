@@ -1,6 +1,6 @@
 'use strict';
 // gates/regress/437-a-hint-opens-in-the-white-bubble.js - ON PUZZLES, IN THE DRILL AND ON TACTICS A HINT OPENS IN THE WHITE BUBBLE JUST ABOVE THE BOARD, WITH ITS CLOSE; THE
-// TOP ROW STAYS WHOLE, THE COUNT IS DRAWN ONCE, AND AFTER A WRONG MOVE THE HINT BUTTON SHOWS THE HINT. TC-PZ13a..q, TC-TS5a..s.
+// TOP ROW STAYS WHOLE, THE COUNT IS DRAWN ONCE, AND AFTER A WRONG MOVE THE HINT BUTTON SHOWS THE HINT. TC-PZ13a..r, TC-TS5a..r.
 //
 // WHY [batch 18 #557 B14]: jobs/a-puzzle-hint-opens-in-the-white-bubble-2026-12-23 (PZ13), his pick A on question 258, 10:12am ET Wed 23 Dec 2026: "The white bubble: the top
 // row stays whole, the hint opens in the white bubble just above the board with a close button, and a long hint grows upward over the task as Review's bubble does." With

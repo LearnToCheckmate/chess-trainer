@@ -2964,7 +2964,7 @@ As a player on a short phone who just tried the wrong move, I read the card's li
 *Added in batch 18 (#557, builder seat B14), jobs/a-tactics-hint-shows-after-a-wrong-move-2026-12-23 (TS5), one of the app audit's plain bugs (A6-01): "After a wrong move a tap on Hint puts the hint in place of the wrong-move line. Today the button lights and nothing shows until a piece is tapped, on all 13 motifs."*
 As a player who has just tried the wrong move on a Tactics card, I tap Hint and the hint is there.
 - On every one of the 13 motifs, upright and sideways, a tap on Hint after a wrong move shows that motif's hint in the white bubble, in place of the wrong-move line, and the button is lit while it is up. (TC-TS5m)
-- It is over no square of the board, and the board does not move. (TC-TS5n)
+- It is over no square of the board, it cuts no line of text round it, and the board does not move. (TC-TS5n, TC-TS5q)
 - A second tap, or the bubble's x, puts the hint away and the light goes out. (TC-TS5o)
 - A wrong move with the hint open says why and keeps the hint under the line, in the one bubble. (TC-TS5p)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
