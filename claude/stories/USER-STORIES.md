@@ -356,6 +356,7 @@ US-LS-12  a lesson left mid-practice - closed with X, or left for Home and re-re
 US-LS-13  every move of every lesson line and every variation line is legal in its own position, replayed with the app's own move code - a lesson never stops at a move that does not exist (#550; jobs/lessons-teach-the-finish-not-the-method-2026-09-24 work item 4). (95-lesson-lines-legal.js TC-LS-059)
 US-LS-14  the 'Line learned' toast after a practice line shows over the centre of the board for its three seconds, the way a game result does, and closes by itself (#550 answer a11, Kunal's card on build__1794388896663-q11; jobs/explanation-boxes-must-not-time-out-2026-09-24). (105-bank-toast-over-the-board.js TC-LS-060)
 US-LS-15  in the Medieval skin the four Discover tiles draw their own painted shields on banner cloth (Kunal's pick, medieval-b); the Classic and Playful skins keep today's icons (#550 answer a22, jobs/discover-tile-icons-should-match-each-theme-2026-11-11). Since batch 18 HM10 there are five tiles - Read chess notation is the fifth - and each set draws the fifth too. (108-medieval-discover-icons.js TC-LS-061)
+US-LS-16  every text of the lessons reads in whole sentences: none opens with Though, Although or Whereas and stops before its main clause, and no bracket inside a sentence holds two (batch 18 LS23, jobs/four-broken-sentences-in-lesson-text-are-joined-2026-12-23, the app audit's A5-12: the Halloween Gambit card, the Danish Gambit's 5.Bxb2, the Evans Gambit's Ba3 and the Englund Gambit's 6.Nc3; the first name on the Halloween Gambit card stays, his answer to question 275). (95-lesson-lines-legal.js TC-LS23a)
 
 The Play header numbers its ten lines 1 to 10 under the heading "US-PL-01 … US-PL-10"; line n is US-PL-0n, which
 is how the gate's own comments use them (TC-PL-009 under US-PL-04, TC-PL-012 under US-PL-06). US-PL-02 and
@@ -2000,6 +2001,15 @@ As a player in the middle of a lesson, I can try a move of my own on the board a
 - When I close the lesson, the list is where I tapped its row, also after I analyzed. (TC-LS19-09)
 - With the phone held sideways every row of the analysis board fits the screen, the buttons at the foot whole. (TC-LS19-01)
 - Stepping quickly through a lesson stops nothing else the app had timed, such as the book's answer. (TC-LS19-01)
+- Whatever the lesson was waiting for when I left is there when I come back: the king getting ready, or the way out of a refused move. It never stays stuck. (TC-LS19-10)
+- A finish the app is still playing out moves only its own lesson's board, not the analysis board and not a game I take up again, and goes on when I am back. (TC-LS19-11)
+### US-R322 The Learned card goes by itself, a side line says its name, and the note follows the move I look back at
+*Added in batch 18 (#557, builder seat B11), jobs/the-learned-card-fades-and-a-side-line-says-its-name-2026-12-23. LS26: from the app audit (A5-16 and A5-17), his go-ahead on 23 Dec 2026 - "if there are jobs to be added, I would rather add them now". The last point is from the final read of the same day.*
+As a player at the end of a lesson, or in one of its side lines, I can see what I am on and go on with one tap.
+- LEARNED shows for 3 seconds and fades by itself; Next lesson and Practice again are then one tap away. MASTERED stays until I tap it. (TC-LS26-01, TC-LS26-02)
+- While a side line plays or I practise it, the title says its name after the lesson's, on up to two lines, with dots if it is longer. (TC-LS26-03, TC-LS26-05)
+- The count box then says Main line, and a tap goes back to the lesson's own line at its start; the board does not move. (TC-LS26-03, TC-LS26-04)
+- Stepping back through a finished run, the note says the move on the board and the lesson's own words for it, not Complete! every time. (TC-LS26-06)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
@@ -2322,6 +2332,7 @@ As a player practising lessons, a lesson I banked today banks again once I have 
 - With another lesson finished after today's bank, the line banks another day today, which counts toward Mastered; each later bank needs another lesson finished in between. (TC-R191b)
 - A bank stored before this change waits for tomorrow, as it did. (TC-R191c)
 - A clean hints-on run offers "Bank it" in the lesson row; it restarts the line with the hint off, and a clean run then banks. (TC-R191d)
+- A line that the app plays on to mate after my last move is counted once, as any other: a run with a wrong try or with hints banks nothing, and a clean first run is not called banked already. (TC-R191e, batch 18)
 
 ### US-R125 On my phone the review is the streamlined view: the board edge to edge and the move list right under it
 *Added #550 answer a21 (Kunal on the Desk, B10-Q21: "Option B: the move list under the board"; jobs/a-streamlined-board-view-like-chesscoms-2026-11-11).*
@@ -3106,8 +3117,9 @@ As a player going through puzzles, motifs or ideas, Next always goes forward and
 As a player reading my review, a move that saved the game is not called a slip, and the bar does not jump on a move that was forced.
 - A position with one legal move takes the score found after that move, in the grade, on the graph and on the bar, whichever way I step over it. (TC-RV445c, TC-RV445i)
 - When a check leaves one reply and the score after it is half a pawn or more better than the review knew, the check is the best move: 14...b6+ reads Good or better at every depth, no sentence names a better move, and it is the first of the three cards where it was there to play. (TC-RV445b, TC-RV445h, TC-RV445j)
-- A slip of 1.5 pawns or more whose score stands alone - the scores before and after it say otherwise - is searched again a few plies deeper before it is called one, and when the deeper answer makes it smaller the move is graded on the deeper numbers: 42...Qg3+ of one of my own games, called a Mistake, is no slip. A slip the deeper answer confirms stays as it was, and every other move keeps its grade. (TC-RV445d, TC-RV445e, TC-RV445f)
-- While that happens the waiting screen says "Checking mistakes again", and its percent never goes back. (TC-RV445g)
+- When the scores on both sides of a move say the same side is winning and the score between them says 1.5 pawns or more less, that score is searched again, deeper, before the two moves beside it are called slips. Each takes the deeper score where it gives a milder grade: 42...Qg3+ of one of my own games, called a Mistake, is no slip. No other move changes. (TC-RV445d, TC-RV445e, TC-RV445f)
+- For the last part of a review the waiting screen says "Checking mistakes again" and the bar keeps moving to the end; the words come only when they will stand long enough to read, and the percent never goes back. (TC-RV445g)
+- A Quick review on my phone takes no longer than it did: the engines share what used to run on one of them. (measured, claude/agents/RV52-forced-reply-557.md; gate 294)
 - A review I already have opens with the forced replies put right, with no new search; its doubtful slips are checked the next time the game is reviewed. (TC-RV445k)
 ### US-R272 Tactics and Strategy reopen where I left off
 *Added in batch 18 (#557, builder seat B14), jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23 (TS7), idea 5 of Kunal's 7 picks of Wed 23 Dec 2026 (the app audit's A6-12): "Both remember the last motif and the last idea on the phone and reopen there. If that motif is already solved, Tactics opens the next unsolved one." Until then the page opened on motif 1 and idea 1 every time; idea 12 was 11 taps away, for Strategy had no list then either.*
@@ -3189,6 +3201,14 @@ As a player reading a review, the numbers and names I am shown are the ones of m
 - While a review runs the line counts moves, "Analyzing move 9 of 17", and its first promise of time goes by the game's length until the app has measured its own pace. (TC-RV62a, TC-RV62b, TC-RV62c)
 - On the summary each player's name is on one line, cut with dots where it does not fit, with the result beside it; two ordinary names read as they did. (TC-RV62d, TC-RV62e, TC-RV62f)
 - The engine's line and the best three lines are numbered from the move on the board, also where the same position came up earlier in the game. (TC-RV62g, TC-RV62h, TC-RV62i)
+### US-R315 In the mistakes drill the kinds are easy to tap, and the empty ones are out of the way
+*Added in batch 18 (#557, builder seat B8), jobs/the-drills-kinds-are-44-tall-and-the-empty-ones-fold-2026-12-23 (DR9): Kunal's answer A on question 272, 23 Dec 2026, "44 tall, empties folded", from the app audit's A4-06. On his phone the kinds over the board were 31 points tall, and the eight he had no card of stood in the row as chips that did nothing, 878 points long on a screen of 375.*
+As a player going through my own mistakes, I pick one kind of mistake with a thumb, and see only the kinds I have.
+- Each kind over the board is 44 points tall, on every phone but the smallest (320 by 568), where it stays 32: the board keeps its place and its full size first. (TC-DR9b, TC-DR9e)
+- The kinds I have no card of are one faded chip at the end that says how many: "7 more: none yet". (TC-DR9c, TC-DR9h)
+- With two kinds filled the whole row is on the screen. (TC-DR9d)
+- The task above it is whole, in a box without spare room. (TC-DR9f)
+- A tap on a kind deals only its cards; nothing else moves. (TC-DR9g)
 ### US-R286 Every button takes a thumb, on the screens the audit named
 *Added in batch 18 (#557, builder seat B8), jobs/every-control-reaches-44-points-2026-12-23 (LY31): Kunal's answer B on question 267, 23 Dec 2026, from the app audit's A1-10, A2-08, A2-11, A3-10, A5-10 and A7-13 - "Raise the touch height to 44 points, keeping the drawn size where that is enough". On those screens the smallest was 16 points tall: the Strength slider, and each move of the moves row in a Coach mode game. With them the small buttons of Friends, Play nearby and Tournaments, found by builder seat B2 in this batch.*
 As a player, I hit the button I aim at the first time, with a thumb, however I hold the phone.
@@ -3234,6 +3254,25 @@ As a player looking down my games, I can see at a glance which cards a review ha
 - After its review the card shows the review's own counts, the summary's, each above 0 in its grade's colour. (TC-RV60)
 - The mark that says my opponent played a Brilliant is on a card only when a review found one. (TC-RV60)
 - Nothing else on the card moves when the review lands, and both looks read at 4.5 to 1 or better. (TC-RV60)
+### US-R301 With no network the legal links open their pages
+*Added in batch 18 (#557, builder seat B12), jobs/legal-links-open-with-no-network-2026-12-23 (HM15), one of the app audit's fixes he took on Wed 23 Dec 2026 (finding A7-08): offline, Privacy, Terms, Refunds and Delete account each opened a second copy of the app instead of the page.*
+As a player with no network, I tap a legal link in the Menu and read the page it names.
+- The four pages open from the copies kept on the device. They are kept again with every new build, and a page opened with a network is the network's. (TC-HM15)
+- Any other address of the app says "No connection", with a button to try again and one that opens the app; it is never the app itself. (TC-HM15)
+- The app still opens with no network, as before. (TC-HM15)
+### US-R302 The second tap of a double tap does not fall through to the next screen
+*Added in batch 18 (#557, builder seat B12), jobs/a-second-quick-tap-does-not-fall-through-2026-12-23 (HM14), one of the app audit's fixes he took on Wed 23 Dec 2026 (finding A1-08): a double tap on Home's Discover ended in the Openings list, and one on the menu button opened the menu and closed it.*
+As a player who taps twice by habit, I end on the screen I tapped, not on whatever came up under my finger.
+- A second tap within a third of a second at the same spot does nothing when what I pressed first is gone or covered: Discover stays Discover, the menu stays open. It holds on every screen and sheet. (TC-HM14)
+- Stepping through moves is as quick as before: ten quick taps on Next step ten moves. A board never holds a tap back. (TC-HM14)
+- A tap anywhere else on the new screen counts at once. (TC-HM14)
+### US-R303 A screen that is covered cannot be reached by the Tab key or a screen reader
+*Added in batch 18 (#557, builder seat B12), jobs/covered-screens-cannot-be-reached-by-the-tab-key-2026-12-23 (HM17), one of the app audit's fixes he took on Wed 23 Dec 2026 (finding A1-09): on a computer Tab walked from Home into five controls of the Discover page drawn under it.*
+As a player using the keyboard or a screen reader, I meet only what is on the screen.
+- While Home, the welcome or a sheet covers a page, Tab stops only on its own controls, and the covered page is not read out. (TC-HM17)
+- When a sheet closes, the focus is back on the control it was on. (TC-HM17)
+- What shows over a layer stays usable: the tab bar over the lessons notice, a lesson's foot over its sheet. (TC-HM17)
+- A screen never stays dead: once a sheet is closed, or hidden in any way, everything under it answers a tap again. (TC-HM17)
 ### US-R308 What I change is backed up a few seconds later, every time I use the app
 *Added in batch 18 (#557, builder seat B2), jobs/progress-is-backed-up-after-every-open-not-only-the-first-2026-12-23 (AC11), found by seat B7 while it built the preview gallery. The app has been meant to do this since #310; it did it only on the first open of a browser profile, because its "already done" mark was kept in the phone's store and was found there again at the next open.*
 As a signed-in player, whatever I change reaches my account within seconds while the app is open, on the first open and on every one after it.
@@ -3402,6 +3441,16 @@ As a player holding the phone sideways, I pick a colour or a piece set and see i
 - A tap on a colour or a piece set changes the board at once, and the line over the choices names it. (TC-LY32e, TC-LY32f)
 - On the smallest phone the board stays whole while the choices scroll beside it. (TC-LY32h)
 - Upright the sheet is as it was. (TC-LY32i)
+
+### US-R312 Sideways, New game shows every choice at full size
+*Added in batch 18 (#557, builder seats B3 and B5), jobs/smallest-text-is-12-points-board-letters-grow-with-the-board-2026-12-21 (LY27, its gap of 23 Dec): Kunal's answer A on question 268, "two halves", picked on pictures. Until then the sheet was one narrow column shrunk to 75 to 86 in a hundred, so its words were 9 to 10.4 points on the glass and its buttons 33 to 38.*
+As a player holding the phone sideways, I set up a game without peering at small words, and Start game is always under my thumb.
+- The six opponents and the two scan buttons are at the left; White or Black, Coach mode, Time and Start game are at the right. (TC-LY27n)
+- Every word is 12 points or more and every button 44 or more, and nothing is shrunk. (TC-LY27l, TC-LY27m)
+- Nothing scrolls and no words are cut. On the smallest phone the choices alone may scroll when a long note or the way back to a game takes a line. (TC-LY27o)
+- Start game stays in one place whichever opponent I pick, on the opponent screen, over a game I have not finished and from Review. (TC-LY27q)
+- Nothing is in a side strip or under the home bar. (TC-LY27p)
+- Upright, and in a computer window, the sheet is as it was. (TC-LY27r)
 
 ### US-R260 The Play moves panel's step buttons are easy to hit when the phone is sideways
 *Added #554 B2, jobs/sideways-play-moves-panel-transport-buttons-are-30-tall-with-a-30-tap-2026-11-25 (filed by #553 seat B2).*
