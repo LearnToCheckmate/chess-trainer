@@ -63,7 +63,7 @@ const openVideo=async(b)=>{await b.page.evaluate(()=>{const e=[...document.query
 const NAMED=[
   ['play-setup',b=>P.states['setup'](b),/^Start game$/],
   ['puzzle-roadmap',b=>Z.states['roadmap'](b),/^(Start training|Train next puzzle)$/],
-  ['puzzle-rankup',b=>Z.states['rankup'](b),/^Continue$/],
+  ['puzzle-rankup',b=>Z.states['rankup'](b),/^(Start Apprentice puzzles|Stay in Novice)$/],   /* RE-KEYED batch 18 PZ12: Continue became these two */
   ['lesson-intro',b=>D.states['intro'](b),/^Got it, play$/],
   ['lesson-more',async b=>{await D.states['practice-correct'](b);await b.page.locator('button[aria-label="More for this lesson"]').click();await b.settle(600);await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/^Play this position/.test((x.innerText||'').trim()));if(e)e.scrollIntoView({block:'center'});});},/^Play this position vs Computer$/],   // the sheet scrolls; the button is found by its words
   ['review-why',b=>R.states['why-open'](b),/^why$/],

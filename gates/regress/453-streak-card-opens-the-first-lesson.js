@@ -31,6 +31,7 @@
 const L=require('../lib');
 const GEOS=(process.env.CT_G453_GEOS||'kunal761,se,w761h375,w1280h800').split(',');
 const FULL={kunal761:1};
+const ONLY=process.env.CT_G453_ONLY||'';   // 'g' runs the tap made before the lessons have loaded, alone (his phone): a try, never the graded run
 const PICKS=[['New to chess',/^Italian Game$/],['I play sometimes',/^Queen.s Gambit$/],['a strong player',/^Sicilian Defense$/],['Skip for now',/^Italian Game$/]];
 const FIRST=['Italian Game','Queen\'s Gambit','Sicilian Defense'];
 function read(FIRST){
@@ -49,7 +50,9 @@ function read(FIRST){
 L.run(async()=>{
   for(const geo of GEOS){const P=geo+' ';
     const b=await L.launch({geo,name:'453-'+geo,welcome:true});
-    let hold=null;if(b.page.route)await b.page.route(/\/lessons\.js/,async(r)=>{if(hold)await hold;await r.continue().catch(()=>{});});   // holds lessons.js back for TC-HM11g (whose own denominator reds if it did not)
+    // holds lessons.js back for TC-HM11g (whose own denominator reds if it did not), as gate 434 does: no service worker, which answers every load after the first from its
+    // own store and is never seen by a page's route, and the hold on the whole context, so the app's own later asks (#557 SP4) wait too
+    let hold=null;if(b.ctx&&b.ctx.route){await b.ctx.addInitScript(()=>{try{delete Navigator.prototype.serviceWorker;}catch(e){}});await b.ctx.route(/\/lessons\.js(\?.*)?$/,async(r)=>{if(hold)await hold;await r.continue().catch(()=>{});});}
     await b.open();
     const look=()=>b.page.evaluate(read,FIRST);
     // an emptied store (the harness's own keys kept) and the page loaded again
@@ -59,7 +62,8 @@ L.run(async()=>{
     const tap=async(c)=>{await b.page.mouse.click(c.x,c.y);await b.settle(1500);};
     const where=(m)=>(m.today?'Home is still up':m.discover?'Discover ("What do you want to learn?")':m.name?'the lesson '+m.name:'no lesson and no Discover');
     let QG=null;   // the Queen's Gambit's stored number, read from the pick below
-    for(const [words,want] of FULL[geo]?PICKS:PICKS.slice(0,1)){
+    if(ONLY==='g'){await reset();await libUp();await pick('I play sometimes');QG=(await look()).first;}
+    for(const [words,want] of ONLY==='g'?[]:FULL[geo]?PICKS:PICKS.slice(0,1)){
       const W=P+'"'+words+'": ';
       const start=async()=>{await reset();await libUp();await pick(words);return look();};
       const h=await start();if(words==='I play sometimes')QG=h.first;
@@ -79,13 +83,13 @@ L.run(async()=>{
       L.say(!!n&&!!n.name&&n.name===a.name&&n.ll!=null&&n.ll===a.ll,W+'TC-HM11c it is the lesson the New here card opens: the streak card '+(a.name||'none')+' (stored '+a.ll+'), the New here card '+(n&&n.name||'none')+' (stored '+(n&&n.ll)+')',{streak:[a.name,a.ll],newHere:n&&[n.name,n.ll]});
     }
     // e: the app has been used - a walkthrough watched to its end, nothing to go on with
-    {await reset({ct_welcome:'new',ct_firstlesson:'0',ct_demodone:'1'});await libUp();const h=await look();
+    if(ONLY!=='g'){await reset({ct_welcome:'new',ct_firstlesson:'0',ct_demodone:'1'});await libUp();const h=await look();
       L.say(!!h.today&&!h.nh&&!/Continue:/.test(h.today.txt),P+'TC-HM11e DENOMINATOR once the app has been used the New here card is gone and the streak card has no lesson to go on with',{today:h.today&&h.today.txt,nh:!!h.nh});
       if(h.today){await tap(h.today);const a=await look();
         L.say(a.discover&&!a.today&&a.ll==null,P+'TC-HM11e its streak card opens Discover, as before: '+where(a),{discover:a.discover,ll:a.ll});}}
     if(FULL[geo]){
       // f: a lesson to go on with - for a player the New here card still counts as new (opened and left), and for one who has used the app
-      for(const [who,store] of [['a lesson opened and left, New here still up',{}],['the app used',{ct_demodone:'1'}]]){
+      for(const [who,store] of ONLY==='g'?[]:[['a lesson opened and left, New here still up',{}],['the app used',{ct_demodone:'1'}]]){
         await reset(Object.assign({ct_welcome:'new',ct_firstlesson:'0',ct_lastlesson:QG||'1'},store));await libUp();const h=await look();
         const nm=h.today&&(/Continue: (.+?) Puzzle Puzzle/.exec(h.today.txt)||[])[1];
         L.say(!!nm&&!!h.nh===!store.ct_demodone,P+'TC-HM11f DENOMINATOR '+who+': the streak card says "Continue: '+nm+'", the New here card '+(h.nh?'up':'gone'),{today:h.today&&h.today.txt});

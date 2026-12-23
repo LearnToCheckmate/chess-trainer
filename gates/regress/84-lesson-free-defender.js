@@ -7,7 +7,8 @@
 //   TC-LS-054 (node, no browser) the net test itself, read out of chess.jsx by declaration: a stalemate and a piece the lone king
 //             can take are refused without an engine; the engine verdict refuses a mate distance that rises by 3 or more, a mate
 //             lost once it was 5 or fewer, and a position no longer winning, and accepts the slack Stockfish's own mating play
-//             needs (a rise of 1 or 2). lessons.js: Two Bishops Mate carries defender:'free' and it is the ONLY lesson that does.
+//             needs (a rise of 1 or 2). lessons.js: the lessons that carry defender:'free' are exactly the ones named in FREE below (Two Bishops Mate alone until
+//             LS17, #557: his pick A on question 264 gives the four other mates the same king, one at a time; each has its own gate, 458 to 461).
 //   TC-LS-055 (browser, THE LESSON THREE's sizes 375x761 / 320x568 / 390x844 - read by width and height from L.GEOS, never by
 //             name) practice from an OFF-BOOK first move (Bc4+, which the scripted format refused as "isn't the line") is
 //             accepted, the defender answers with a legal move of its own, at least one of its replies differs from the
@@ -28,7 +29,7 @@
 //             The two older lines this change touched: the driver's mate test reads ' is checkmate!' (the stage goal 'checkmate it there.'
 //             matched the bare word), and the 'move 1' line takes the 'Stage 1 of 2 · ' prefix off before its ' of N' test.
 //
-// CONTROLS: CT_APP trial bundles, one change each to chess.jsx; NC2 also runs its unit layer on the mutated source (CT_SRC). Baseline on
+// CT_G84_UNIT=1 runs the node half alone (TC-LS-054, a few seconds). CONTROLS: CT_APP trial bundles, one change each to chess.jsx; NC2 also runs its unit layer on the mutated source (CT_SRC). Baseline on
 // the shipped trial a943b81e0a47: 94 pass / 0 fail, twice.
 // CONTROL-RECORD: 4b6f9ddf 2026-12-01 total=100 red=21 scope=trial:fcb228ea9ec7 how=#554 item 116 (Q28), THE TREE BEFORE THE CHANGE: TC-LS-055's board top 48 and foot 55 / 102 red at kunal761, se and 390 in all three moments (18); TC-LS-077 red at all three (3) and ALSO RED ON THE FIX (97/3, trial ec85a531474c) - one king reply the driver did not predict, on both trees, so not this change's; left for the lead
 // CONTROL-RECORD: 8652829 2026-11-06 total=55 red=17 scope=trial:13835aeec175 how=startPractice sets the free run off (on:false&&...), so the lesson practises the script again - every TC-LS-055 move/strip/Bc4+/reply line red at all three sizes and TC-LS-056 red (Bf6 refused as "isn't the line", no mate, no loosening reached); the run stops early, hence total 55
@@ -39,11 +40,13 @@
 // CONTROL-RECORD: ff9e2136 2026-12-10 total=100 red=6 scope=trial:974f78e0e8b9 how=#555 B2, THE TREE BEFORE the board-always-as-big-as-it-can-be change (e96a3dde's chess.jsx, the commit before 6a0b9ce6; Lesson N of M row still above the text box at 320x568) on the se re-key: TC-LS-055 se board top (169, not 144.1) and text box (75, not 94.1) red at all three moments; the head (trial 4fa2063595df) 100/0
 // CONTROL-RECORD: 650f04d7 2026-12-14 total=103 red=3 scope=trial:1d45d879032d how=batch 17 B6 LS5 Two Bishops stages (CT_SRC the mutant's chess.jsx): stageNext returns K, so no stage ever closes - TC-LS-080 red at all three sizes (the gate's corner reached, no 'Stage 1 done' note). The fix trial 50464c459838 is 103 pass 0 fail
 // CONTROL-RECORD: 0b7517de 2026-12-16 total=103 red=9 scope=trial:4b17823ca136 how=LY20 (batch 17, B2), THE TREE BEFORE: 1d6f8458's chess.jsx (base.js, the run head the job started from; his q6 = Desk 202 A pick A not built) - (run by seat B4) TC-LS-055 (the practice buttons Hints, Try again, Flip board in that order) red at kunal761, se and 390 at practice move 1, after the first exchange and at the mate. Trial 35612533357e 103/0
+// CONTROL-RECORD: 58a74c86 2026-12-23 total=17 red=1 scope=env:CT_G84_UNIT=1 how=#557 LS17 B9, THE TREE BEFORE for the re-keyed line: CT_LESSONS=03f5f867's lessons.js, where Two-Rook Checkmate still plays one fixed line - TC-LS-054's list of lessons with a free defender red (it finds Two Bishops Mate alone); this tree 17/0
 'use strict';
 const L=require('../lib');
 const D=require('../drive/lesson');
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','..');
+const FREE=['Two Bishops Mate','Two-Rook Checkmate','King & Queen Mate','Rook & Knight Mate'];   // the lessons whose king picks its own replies (LS17 adds the four other mates one at a time)
 
 // ── the net test, read out of chess.jsx by declaration (control: CT_SRC) ──────────────────────────────────────────
 function freeHelpers(){
@@ -206,8 +209,9 @@ L.run(async()=>{
   {const LP=process.env.CT_LESSONS||path.join(ROOT,'lessons.js');let C=null;try{const ctx={};new Function('window',fs.readFileSync(LP,'utf8'))(ctx);C=ctx.CTLESSONS;}catch(e){C=null;}
    const all=C?[].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]):[];const free=all.filter(o=>o&&o.defender!=null).map(o=>o.name+'='+o.defender);
    L.say(all.length>100,'TC-LS-054 PRECONDITION lessons.js loads ('+all.length+' lessons)');
-   L.say(free.length===1&&free[0]==='Two Bishops Mate=free','TC-LS-054 Two Bishops Mate is the one lesson with a free defender, and no other lesson changes format',free);}
+   L.say(free.length===FREE.length&&FREE.every(n=>free.includes(n+'=free')),'TC-LS-054 the lessons with a free defender are exactly '+FREE.join(', ')+', and no other lesson changes format',free);}
 
+  if(process.env.CT_G84_UNIT==='1'){L.note('CT_G84_UNIT=1: the node half only (TC-LS-054); no browser line was run');L.done();return;}
   // ════════ TC-LS-055: a flawless off-book run to mate, at THE LESSON THREE's three sizes ════════
   const SIZES=[[375,761],[320,568],[390,844]];
   const geos=SIZES.map(([w,h])=>Object.keys(L.GEOS).find(k=>L.GEOS[k].w===w&&L.GEOS[k].h===h&&(w!==375||!!L.GEOS[k].safe)));
