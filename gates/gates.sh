@@ -232,8 +232,15 @@ ct_scoping_refusal(){ # <root>
 # case counts are pinned in gates/harness-case-counts.tsv (door:* rows, cea4fc0). About 48s on top of the ~2 minutes the first two
 # cost. verify-log --citations JOINED AS THE FIFTH CHECK AT #550 ROUND 5 (~20s, unpinned) once repaired to exit 0 - a red check in the
 # door reddens every suite, so it waited; door-checks.sh's header has each decision. Updated at #550 round 5 (it read 'three selftests' before round 4 and 'still NOT in it' before round 5).
+# THE FOURTH CALL, AND ITS FIFTH ARGUMENT [batch 18 QA17, #557; orchestratorRuling_2026_12_16 on that job: "nolog ... is a binary
+# at the landing door: before the push every gate the push carries must appear in the authorising suite log, so nolog must be 0
+# there"]. <suite-log> is THIS full suite's own log, passed by the one caller below after the subset and part exits, so a subset
+# or a part never reaches it. `records-gate.sh --nolog <suite-log>` runs control-audit.js --suite-log over it and refuses when
+# nolog > 0 or a gate on disk has no result in it; on the empty range too, because a re-gate of main must also carry every gate.
+# No log argument is NOT CHECKED and refuses (r4=2), as every other could-not-run here does. Mid-run, between gates, nothing calls
+# it, and at build time (fastgate.sh) nothing does either: there a new gate cannot yet be in any suite log.
 records_door(){
-  local rg="$1" base="$2" head="$3" out="$4" r1 r2 r3
+  local rg="$1" base="$2" head="$3" out="$4" slog="${5:-}" r1 r2 r3 r4
   if [ -z "$base" ] || [ -z "$head" ]; then echo "RECORDS DOOR NOT CHECKED - no base or head sha (origin/main unreadable?), so this run is not a push gate"; return 2; fi
   if [ ! -f "$rg" ]; then echo "RECORDS DOOR NOT CHECKED - $rg is absent, so this run is not a push gate"; return 2; fi
   # base == head (HEAD is main's own commit, or an ancestor of it): the range holds no commit, so there is nothing for the
@@ -244,11 +251,13 @@ records_door(){
   else { echo "=== records door: $rg $base $head ==="; bash "$rg" "$base" "$head"; } > "$out" 2>&1; r1=$?; RD_EMPTY=""; fi
   { echo "=== records door: $rg --harnesses ==="; bash "$rg" --harnesses; } >> "$out" 2>&1; r2=$?
   { echo "=== records door: $rg --checks ==="; bash "$rg" --checks; } >> "$out" 2>&1; r3=$?
-  if [ "$r1" = 0 ] && [ "$r2" = 0 ] && [ "$r3" = 0 ] && [ -n "$RD_EMPTY" ]; then
-    echo "records door: OK - range $(printf '%.12s' "$base")..$(printf '%.12s' "$head") is empty (HEAD is on main), nothing for the records ratchet to judge; --harnesses exit 0, --checks exit 0 (detail: $out)"; return 0; fi
-  if [ "$r1" = 0 ] && [ "$r2" = 0 ] && [ "$r3" = 0 ]; then
-    echo "records door: OK - records-gate.sh $(printf '%.12s' "$base")..$(printf '%.12s' "$head") exit 0, --harnesses exit 0, --checks exit 0 (detail: $out)"; return 0; fi
-  echo "RECORDS DOOR REFUSED - records-gate.sh $(printf '%.12s' "$base")..$(printf '%.12s' "$head") exit $r1, --harnesses exit $r2, --checks exit $r3, so this run is not a push gate (detail: $out)"; return 1
+  if [ -n "$slog" ]; then { echo "=== records door: $rg --nolog $slog ==="; bash "$rg" --nolog "$slog"; } >> "$out" 2>&1; r4=$?
+  else echo "=== records door: --nolog NOT CHECKED - no suite log was passed to records_door ===" >> "$out"; r4=2; fi
+  if [ "$r1" = 0 ] && [ "$r2" = 0 ] && [ "$r3" = 0 ] && [ "$r4" = 0 ] && [ -n "$RD_EMPTY" ]; then
+    echo "records door: OK - range $(printf '%.12s' "$base")..$(printf '%.12s' "$head") is empty (HEAD is on main), nothing for the records ratchet to judge; --harnesses exit 0, --checks exit 0, --nolog exit 0 (detail: $out)"; return 0; fi
+  if [ "$r1" = 0 ] && [ "$r2" = 0 ] && [ "$r3" = 0 ] && [ "$r4" = 0 ]; then
+    echo "records door: OK - records-gate.sh $(printf '%.12s' "$base")..$(printf '%.12s' "$head") exit 0, --harnesses exit 0, --checks exit 0, --nolog exit 0 (detail: $out)"; return 0; fi
+  echo "RECORDS DOOR REFUSED - records-gate.sh $(printf '%.12s' "$base")..$(printf '%.12s' "$head") exit $r1, --harnesses exit $r2, --checks exit $r3, --nolog exit $r4, so this run is not a push gate (detail: $out)"; return 1
 }
 
 # bundle_stamp <bundle.js>: the ONE "#NNN - YYYY-MM-DD HH:MM ET" build stamp a bundle carries, or nothing if it carries
@@ -1712,13 +1721,25 @@ M16PY
   # RD1-RD9 DRIVE records_door [#550; jobs/build-one-door-for-every-non-gate-check-2026-10-10 part (2b)] over stub doors in a
   # scratch dir: the stub's two calls (base head, then --harnesses) take their exits from RD_E1 / RD_E2, and it prints a PASS
   # line so RD8 can show the door's output never reaches the line the caller tees into the log.
-  printf '%s\n' '#!/usr/bin/env bash' 'echo "PASS stub line $*"' 'if [ "${1:-}" = --harnesses ]; then exit "${RD_E2:-0}"; fi; if [ "${1:-}" = --checks ]; then exit "${RD_E3:-0}"; fi; exit "${RD_E1:-0}"' > "$ST_T/rg.sh"
-  rd(){ RD_E1="$1" RD_E2="$2" records_door "$ST_T/rg.sh" "${3-aaaa}" "${4-bbbb}" "$ST_T/rd.out" >/dev/null; echo $?; }
+  printf '%s\n' '#!/usr/bin/env bash' 'echo "PASS stub line $*"' 'if [ "${1:-}" = --harnesses ]; then exit "${RD_E2:-0}"; fi; if [ "${1:-}" = --checks ]; then exit "${RD_E3:-0}"; fi; if [ "${1:-}" = --nolog ]; then exit "${RD_E4:-0}"; fi; exit "${RD_E1:-0}"' > "$ST_T/rg.sh"
+  : > "$ST_T/rd-suite.log"
+  rd(){ RD_E1="$1" RD_E2="$2" records_door "$ST_T/rg.sh" "${3-aaaa}" "${4-bbbb}" "$ST_T/rd.out" "${5-$ST_T/rd-suite.log}" >/dev/null; echo $?; }
   # RD11-RD13: the third call, part (4)'s first population (`--checks`), refuses on its own, on 1 and on 2 alike.
   st RD11-a-door-check-refusal-refuses "$(RD_E3=1 rd 0 0)" 1
   st RD11b-a-door-check-that-could-not-run-exit-2-refuses "$(RD_E3=2 rd 0 0)" 1
   st RD11c-and-on-an-empty-range-too "$(RD_E3=1 rd 0 0 cccc cccc)" 1
-  st RD12-the-door-really-makes-the-checks-call "$(RD_E1=0 RD_E2=0 records_door "$ST_T/rg.sh" aaaa bbbb "$ST_T/rd.out" >/dev/null; grep -c '^PASS stub line --checks$' "$ST_T/rd.out")" 1
+  st RD12-the-door-really-makes-the-checks-call "$(RD_E1=0 RD_E2=0 records_door "$ST_T/rg.sh" aaaa bbbb "$ST_T/rd.out" "$ST_T/rd-suite.log" >/dev/null; grep -c '^PASS stub line --checks$' "$ST_T/rd.out")" 1
+  # RD14-RD17 [batch 18 QA17, #557]: the fourth call, the landing door's nolog binary (`--nolog <this suite's log>`), refuses on its
+  # own, on 1 and on 2 alike, on an empty range too; with no log passed it is NOT CHECKED and refuses; the full-suite call passes $ALL.
+  st RD14-a-nolog-refusal-refuses "$(RD_E4=1 rd 0 0)" 1
+  st RD14b-a-nolog-check-that-could-not-run-exit-2-refuses "$(RD_E4=2 rd 0 0)" 1
+  st RD14c-and-on-an-empty-range-too "$(RD_E4=1 rd 0 0 cccc cccc)" 1
+  st RD14d-nolog-0-with-the-other-three-0-is-OK "$(RD_E4=0 rd 0 0)" 0
+  st RD15-no-suite-log-passed-is-NOT-CHECKED-and-refuses "$(rd 0 0 aaaa bbbb '')" 1
+  st RD15b-and-says-so-in-the-detail-file "$(grep -c '^=== records door: --nolog NOT CHECKED' "$ST_T/rd.out")" 1
+  st RD16-the-door-really-passes-the-suite-log-to---nolog "$(RD_E4=0 rd 0 0 >/dev/null; grep -c "^PASS stub line --nolog $ST_T/rd-suite.log\$" "$ST_T/rd.out")" 1
+  st RD16b-the-real-door-dispatches---nolog-to-nolog_door "$(grep -cF -- '--nolog)     shift; nolog_door "$@"; exit $? ;;' "$SG/records-gate.sh")" 1
+  st RD17-the-full-suite-call-passes-this-suites-own-log "$(grep -c '^RDFAIL=""; RDLINE="\$(records_door "\$G/records-gate.sh" "\$RDBASE" "\$HEADSHA" "\$G/logs/\$STEM-records-door.log" "\$ALL")" || RDFAIL=1$' "$SF")" 1
   st RD13-the-real-door-dispatches---checks-to-door-checks.sh "$(grep -cF -- '--checks)    shift; exec bash "$HERE/door-checks.sh" "$@" ;;' "$SG/records-gate.sh")" 1
   st RD1-both-calls-exit-0-is-OK "$(rd 0 0)" 0
   st RD2-a-records-refusal-refuses "$(rd 1 0)" 1
@@ -1729,8 +1750,8 @@ M16PY
   st RD7-an-absent-door-is-NOT-CHECKED-and-refuses "$(RD_E1=0 RD_E2=0 records_door "$ST_T/no-such-rg.sh" aaaa bbbb "$ST_T/rd.out" >/dev/null; echo $?)" 2
   st RD10-an-empty-range-base-equals-head-is-not-a-refusal "$(rd 2 0 cccc cccc)" 0
   st RD10b-but-the-harnesses-half-still-refuses-on-an-empty-range "$(rd 0 1 cccc cccc)" 1
-  st RD8-the-line-for-the-log-carries-no-PASS-line-of-the-door "$(RD_E1=0 RD_E2=0 records_door "$ST_T/rg.sh" aaaa bbbb "$ST_T/rd.out" | grep -c '^PASS')" 0
-  st RD8b-and-the-door-output-is-kept-in-the-detail-file "$(grep -c '^PASS stub line' "$ST_T/rd.out")" 3
+  st RD8-the-line-for-the-log-carries-no-PASS-line-of-the-door "$(RD_E1=0 RD_E2=0 records_door "$ST_T/rg.sh" aaaa bbbb "$ST_T/rd.out" "$ST_T/rd-suite.log" | grep -c '^PASS')" 0
+  st RD8b-and-the-door-output-is-kept-in-the-detail-file "$(grep -c '^PASS stub line' "$ST_T/rd.out")" 4
   st RD9-the-full-suite-withholds-the-green-line-on-a-refusal "$(grep -c '^if \[ \$red -eq 0 \] && .*\[ -z "\${RDFAIL:-}" \]; then echo "GATES GREEN' "$SF")" 1
   st RD9b-and-a-non-zero-door-sets-RDFAIL "$(grep -c '^RDFAIL=""; RDLINE="\$(records_door "\$G/records-gate.sh" .*|| RDFAIL=1$' "$SF")" 1
   # #545 item (98): the preamble's stamp reader, both ways, plus the ambiguous case.
@@ -3703,6 +3724,6 @@ fi
 # at the top of this file. Base is the merge-base with origin/main as read above, so the door judges exactly the commits this run
 # would push; RDFAIL withholds the verdict below exactly as ACFALL does.
 RDBASE=""; [ -n "$MAINSHA" ] && RDBASE="$($GIT merge-base "$MAINSHA" "$HEADSHA" 2>/dev/null || true)"
-RDFAIL=""; RDLINE="$(records_door "$G/records-gate.sh" "$RDBASE" "$HEADSHA" "$G/logs/$STEM-records-door.log")" || RDFAIL=1
+RDFAIL=""; RDLINE="$(records_door "$G/records-gate.sh" "$RDBASE" "$HEADSHA" "$G/logs/$STEM-records-door.log" "$ALL")" || RDFAIL=1
 echo "$RDLINE" | tee -a "$ALL"
 if [ $red -eq 0 ] && [ "${HR_V:-}" != orphaned ] && [ -z "${ACFALL:-}" ] && [ -z "${COVFALL:-}" ] && [ -z "${RDFAIL:-}" ]; then echo "GATES GREEN $N" | tee -a "$ALL"; exit 0; else echo "GATES RED $N" | tee -a "$ALL"; exit 1; fi

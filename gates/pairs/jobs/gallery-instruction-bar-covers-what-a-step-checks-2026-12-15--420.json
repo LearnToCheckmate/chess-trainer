@@ -1,0 +1,44 @@
+{
+ "job": "gallery-instruction-bar-covers-what-a-step-checks-2026-12-15--420",
+ "about": "QA38 (batch 18, B1): sideways, the bar stays over the right-hand column, off the board and the row of step buttons, at 761x375 and 568x320 (cards SDW and SRW).",
+ "gate": "gates/regress/420-gallery-instruction-bar-clear-of-the-sideways-steps.js",
+ "env": {},
+ "checks": [
+  "TC-R556gb[12] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "turned-761",
+   "env": {
+    "CT_G420_GEOS": "w761h375"
+   }
+  },
+  {
+   "name": "turned-568",
+   "env": {
+    "CT_G420_GEOS": "w568h320"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "srw13-bar-back-across-the-screen",
+   "patch": "breaks/420-srw13-bar-back-across-the-screen.diff",
+   "why": "SRW-13 loses its bp, so the full-width bar lies across the board: TC-R556gb2 must go red",
+   "mustFailIn": [
+    "turned-761"
+   ]
+  },
+  {
+   "name": "sideways-bar-keeps-its-full-width",
+   "patch": "breaks/420-sideways-bar-keeps-its-full-width.diff",
+   "why": "the 'r' place keeps 92vw, so the bar lies across the board again: TC-R556gb2 must go red",
+   "mustFailIn": [
+    "turned-761",
+    "turned-568"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

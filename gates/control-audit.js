@@ -131,6 +131,8 @@
  *
  * usage: node gates/control-audit.js [gatelog]      <- a full GATES GREEN log, or a combined log verify-log.sh --combined accepts
  *        node gates/control-audit.js --selftest     <- three inputs in scratch repositories, see selftest()
+ *        node gates/control-audit.js --suite-log <log>  <- [QA17] a FULL suite's own log before its verdict (gates.sh's records door,
+ *                                                     through records-gate.sh --nolog); also prints NOT-IN-SUITE-LOG, see acceptSuiteLog()
  */
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), os = require('os');
@@ -170,6 +172,30 @@ function acceptLog(verifier, LOG) {
   const c = cp.spawnSync(verifier, ['--combined', LOG], { encoding: 'utf8' });
   if (c.status === 0) return { mode: 'combined', label: 'accepted by verify-log.sh --combined' };
   return { refused: 'a combined log, and verify-log.sh --combined says:\n' + (c.stdout || '') + (c.stderr || '') };
+}
+
+/* ---- THE LANDING DOOR'S LOG [batch 18 QA17, #557; jobs/build-one-door-for-every-non-gate-check-2026-10-10, its
+ *      orchestratorRuling_2026_12_16: "nolog is not a refusal at build time ... It is a binary at the landing door: before the
+ *      push every gate the push carries must appear in the authorising suite log, so nolog must be 0 there"]. gates/gates.sh's
+ *      records_door asks this at the END of a full suite, over the log that suite has just written and before it writes its
+ *      verdict - so verify-log.sh, which accepts only a log that already ends GATES GREEN, cannot be the judge here, and is not
+ *      asked. What is asked instead is that the file IS a full suite's log: gates.sh's own first line, a `ref: HEAD <sha>` line
+ *      (what the counts are held to), and none of the marks of a run that does not carry the whole roster - a SUBSET RUN line,
+ *      a CT_PART part, or a PART footer. Anything else is refused, and a refusal is exit 2 (never a clearance). ---- */
+function acceptSuiteLog(LOG) {
+  let t; try { t = fs.readFileSync(LOG, 'utf8'); } catch (e) { return { refused: 'cannot read ' + LOG }; }
+  if (!/^gates\.sh #\d+\s/.test(t.split('\n', 1)[0])) return { refused: 'its first line is not gates.sh\'s own header, so it is not a suite log' };
+  if (/^SUBSET RUN:/m.test(t)) return { refused: 'a SUBSET log carries only the gates it was asked for, and never authorises a push' };
+  if (/^ct environment:.*\bCT_PART=/m.test(t) || /^PART (OK|RED) /m.test(t)) return { refused: 'a CT_PART part log carries one part of the roster; the joining run is the one the door reads' };
+  if (!/^ref: HEAD [0-9a-f]{40}\b/m.test(t)) return { refused: 'it carries no `ref: HEAD <sha>` line, which gates.sh writes before its records door runs' };
+  return { mode: 'suite', label: 'the full suite\'s own log, read before its verdict (--suite-log: verify-log.sh is not asked, the log has no verdict yet)' };
+}
+/* ---- which gates on disk have NO result in the log at all: neither a green line nor a RED one. Distinct from NO-LOG, which is
+ *      a verdict and so ranks below NONE, UNPARSABLE, DIRTY and ASSERTIONS-MOVED - a gate the suite never ran that ALSO lost an
+ *      assertion reads ASSERTIONS-MOVED and is not in the nolog count. The ruling's sentence is "every gate the push carries must
+ *      appear", so the landing door counts this too. A RED gate is in the log (and its suite is red anyway). ---- */
+function notInLog(rows, { ranNow, redNow }) {
+  return rows.filter(r => ranNow[r.name] === undefined && !redNow[r.name]).map(r => r.name);
 }
 
 /* ---- the audit itself, over one repository root and one parsed log ---- */
@@ -687,6 +713,25 @@ function selftest() {
     r = capture(() => report(audit(root, parseLog('ref: HEAD ' + g4 + '\ncombined at HEAD ' + s3 + '\n=== 01-fixture ===\n  01-fixture: green (3 PASS)\n', { combined: true })), 'selftest-13f'));
     ok(new RegExp('gated sha ' + g4.slice(0, 12) + ' \\(its ref: HEAD line\\)', 'm').test(r.out),
        '(13f) a ref: HEAD line, where one exists, wins over a combined at HEAD line');
+    // ── (14) THE LANDING DOOR'S LOG [batch 18 QA17, #557]. acceptSuiteLog() takes a full suite's own log before its verdict, and
+    //     refuses every log that does not carry the whole roster; notInLog() names the gates on disk the log has no result for.
+    const SHEAD = 'gates.sh #999  bundle /x/app.js  md5 000000000000  2026-12-22 00:00:00 UTC\nct environment: CT_RUNID=selftest\n';
+    const SREF = 'ref: HEAD ' + s3 + ' | bundle md5 000000000000 | origin/main ' + s3 + '\n';
+    const S01 = '=== 01-fixture ===\n  01-fixture: green (3 PASS)\n';
+    let sa = acceptSuiteLog(clog(SHEAD + S01 + SREF));
+    ok(sa.mode === 'suite' && !sa.refused, '(14) a full suite\'s own log, before its verdict (no GATES GREEN line), is accepted by --suite-log: ' + JSON.stringify(sa));
+    sa = acceptSuiteLog(clog(SHEAD + 'SUBSET RUN: 2 of 9 gates - 01-fixture\n' + S01 + SREF));
+    ok(!!sa.refused && /SUBSET/.test(sa.refused) && !sa.mode, '(14b) a SUBSET log is refused by --suite-log: ' + JSON.stringify(sa));
+    sa = acceptSuiteLog(clog(SHEAD.replace('CT_RUNID=selftest', 'CT_PART=1/2 CT_RUNID=selftest') + S01 + SREF));
+    ok(!!sa.refused && /CT_PART/.test(sa.refused), '(14c) a CT_PART part log is refused by --suite-log: ' + JSON.stringify(sa));
+    sa = acceptSuiteLog(clog(SHEAD + S01));
+    ok(!!sa.refused && /ref: HEAD/.test(sa.refused), '(14d) a suite log with no ref: HEAD line is refused by --suite-log: ' + JSON.stringify(sa));
+    sa = acceptSuiteLog(clog(S01 + SREF + 'GATES GREEN #999\n'));
+    ok(!!sa.refused && /first line/.test(sa.refused), '(14e) a log whose first line is not gates.sh\'s header is refused by --suite-log, even ending GATES GREEN: ' + JSON.stringify(sa));
+    const nil = (body) => { const P = parseLog(body); return notInLog(audit(root, P), P); };
+    ok(nil(SHEAD + S01 + SREF).length === 0, '(14f) every gate on disk with a green result: notInLog names none');
+    ok(nil(SHEAD + '=== 01-fixture ===\n  01-fixture: RED (exit 1, 1 FAIL lines, 0 <<<)\n' + SREF).length === 0, '(14g) a RED gate is IN the log (its suite is red anyway): notInLog names none');
+    ok(nil(SHEAD + '=== mountcheck ===\n  mountcheck: green (5 PASS)\n' + SREF).join(',') === '01-fixture', '(14h) a gate on disk with no result in the log is named by notInLog: ' + nil(SHEAD + SREF).join(','));
     // ── (10) THE ARMS WITH THEIR SUBJECT REMOVED (CLAUDE.md: a new control set is run against the tree without its subject, and
     //     seen to go red, before it is counted). A copy of this file whose holdTo() always answers 'legacy' - the pre-#553
     //     behaviour - runs this same selftest; (8), (8g) and (9) must FAIL there. The child skips (10), or it would recurse.
@@ -726,6 +771,12 @@ function selftest() {
       ok(d4.st === 1 && d4.got.join(',') === '(13),(13b),(13c)', '(10d) with acceptLog\'s --combined branch stubbed, exactly (13), (13b), (13c) go red: ' + (d4.got.join(',') || 'none') + ' (exit ' + d4.st + ')');
       const d5 = sub(["!rm && opts && opts.combined ?", "false ?"], '(10e)');
       ok(d5.st === 1 && d5.got.join(',') === '(13b)', '(10e) with parseLog\'s combined-at-HEAD read stubbed, exactly (13b) goes red: ' + (d5.got.join(',') || 'none') + ' (exit ' + d5.st + ')');
+      // (10f), (10g) [QA17] THE LANDING DOOR'S TWO PIECES STUBBED. (10f): acceptSuiteLog() takes any readable file (its refusals
+      // gone); (14b) to (14e) must go red. (10g): notInLog() names nothing; (14h) alone must go red.
+      const d6 = sub(["let t; try { t = fs.readFileSync(LOG, 'utf8'); }", "return { mode: 'suite', label: 'stub' }; let t; try { t = fs.readFileSync(LOG, 'utf8'); }"], '(10f)');
+      ok(d6.st === 1 && d6.got.join(',') === '(14b),(14c),(14d),(14e)', '(10f) with acceptSuiteLog\'s refusals stubbed, exactly (14b), (14c), (14d), (14e) go red: ' + (d6.got.join(',') || 'none') + ' (exit ' + d6.st + ')');
+      const d7 = sub(["return rows.filter(r => ranNow[r.name] === undefined && !redNow[r.name]).map(r => r.name);", "return [];"], '(10g)');
+      ok(d7.st === 1 && d7.got.join(',') === '(14h)', '(10g) with notInLog stubbed to name nothing, exactly (14h) goes red: ' + (d7.got.join(',') || 'none') + ' (exit ' + d7.st + ')');
       const got = (co.match(/^SELFTEST FAIL \(\w+\)/gm) || []).map(l => l.replace('SELFTEST FAIL ', ''));
       ok(ch.status === 1 && got.join(',') === want.join(',') && ['(8L)', '(8c)', '(8e)', '(9b)'].every(k => co.includes('SELFTEST PASS ' + k + ' ')),
          '(10) with the subject removed the selftest goes RED on exactly the arms the hold decides: ' + (got.join(',') || 'none') + ' failed (exit ' + ch.status + '; want ' + want.join(',') + '), while (8L), (8c), (8e), (9b) still pass');
@@ -755,7 +806,12 @@ const Gq = (a) => { try { cp.execSync('git -C ' + JSON.stringify(ROOT) + ' ' + a
 const LOGDIR = path.join(ROOT, 'claude/agents/gatelogs');
 const VERIFIER = path.join(ROOT, 'gates/verify-log.sh');
 let LOG = process.argv[2], ACC = null;
-if (LOG) {
+if (LOG === '--suite-log') {   // [QA17] the landing door: the log the calling full suite has just written, before its verdict
+  LOG = process.argv[3];
+  if (!LOG || !Gq('rev-parse --git-dir') || !fs.existsSync(LOG)) { console.error('control-audit: --suite-log: no such log ' + (LOG || '(none given)')); process.exit(2); }
+  ACC = acceptSuiteLog(LOG);
+  if (ACC.refused) { console.error('control-audit: --suite-log REFUSED that log - ' + ACC.refused); process.exit(2); }
+} else if (LOG) {
   if (!Gq('rev-parse --git-dir') || !fs.existsSync(LOG)) { console.error('control-audit: no such log ' + LOG); process.exit(2); }
   ACC = acceptLog(VERIFIER, LOG);
   if (ACC.refused) { console.error('control-audit: REFUSED that log - ' + ACC.refused); process.exit(2); }
@@ -773,4 +829,8 @@ if (LOG) {
    last lines (SUMMARY, CONTROL-AUDIT RATCHET) are what every consumer greps. The report grew past the pipe buffer (419 lines, ~70KB, with
    this run's records), so `node control-audit.js | grep` read an empty tail while `> file` read it all. Setting exitCode lets Node
    drain stdout before it exits. */
-process.exitCode = report(audit(ROOT, parseLog(fs.readFileSync(LOG, 'utf8'), { combined: ACC.mode === 'combined' })), path.relative(ROOT, LOG) + ' (' + ACC.label + ')');
+{ const PL = parseLog(fs.readFileSync(LOG, 'utf8'), { combined: ACC.mode === 'combined' }), ROWS = audit(ROOT, PL);
+  process.exitCode = report(ROWS, path.relative(ROOT, LOG) + ' (' + ACC.label + ')');
+  // [QA17] Not on a ^(SUMMARY|CONTROL-AUDIT) line: fastgate.sh's ratchet reads those. gates/records-gate.sh --nolog reads this one.
+  if (ACC.mode === 'suite') { const miss = notInLog(ROWS, PL);
+    console.log('NOT-IN-SUITE-LOG  ' + miss.length + ' gate(s) on disk have no result in this log' + (miss.length ? ': ' + miss.join(' ') : '')); } }
