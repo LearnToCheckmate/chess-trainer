@@ -123,7 +123,7 @@ L.run(async()=>{
         if(!prac){const h=r.btns.find(x=>x.n==="Now I'll try it");const cr=h?ratio(h.bg,h.ink):0;
           L.say(!!h&&/^rgb\(240, 180, 41\)$/.test(h.bg)&&cr>=4.5,t+'TC-R534k Now I\'ll try it is the picture\'s amber with dark ink in every skin ('+(h&&h.bg)+' / '+(h&&h.ink)+', '+cr+':1, at least 4.5) - which also keeps Play the only blue (card 70)',h);}
         const nT=r.next&&r.next.tri,pT=r.prev&&r.prev.tri;
-        L.say(/^Lesson 1 of \d{2,3} Openings$/.test(r.countTxt)&&r.name==='Italian Game'&&!!r.prev&&r.prev.dis&&!!r.next&&!r.next.dis&&/^Next lesson: /.test(r.next.lab||'')&&!!nT&&nT.icon==='nav-right'&&nT.fill==='none'&&/^#fff/i.test(nT.stroke||'')&&!!pT&&pT.icon==='nav-left'&&r.next.w>=44,
+        L.say(/^Lesson 1 of \d{2,3}\u25be Openings$/.test(r.countTxt) /* RE-KEYED batch 18 #557 B8 (LY21's gap, the app audit of 23 Dec 2026; his picture C2 draws the arrow): the count is a button that opens the lesson list and carries the small arrow, in the row under the buttons and in the More sheet alike; WAS 'Lesson 1 of M Openings' with no arrow */&&r.name==='Italian Game'&&!!r.prev&&r.prev.dis&&!!r.next&&!r.next.dis&&/^Next lesson: /.test(r.next.lab||'')&&!!nT&&nT.icon==='nav-right'&&nT.fill==='none'&&/^#fff/i.test(nT.stroke||'')&&!!pT&&pT.icon==='nav-left'&&r.next.w>=44,
           t+'TC-R534g (in the Lesson row, over the group word; the name in the top row) "'+r.countTxt+'", previous switched off ('+(r.prev&&r.prev.dis)+'), next "'+(r.next&&r.next.lab)+'", both NavTri, hollow and white ('+JSON.stringify(nT)+')');
       }
       // g: the triangles' targets
@@ -140,7 +140,7 @@ L.run(async()=>{
       L.say(bs.length===3&&bs.every(x=>Math.abs(x.t-bs[0].t)<0.5&&Math.abs(x.w-bs[0].w)<0.5)&&Math.abs(bs[0].w-bw)<=1,T+'TC-R534h the board does not move between the demo and practice and keeps the screen width ('+bs.map(x=>x.t+'/'+x.w).join(', ')+', want width '+bw+')');
       if(geo==='kunal761'&&sk==='classic'){let gr=null;try{await D.states['gambit-demo-end'](b);await b.settle(700);gr=await read(b);}catch(e){L.note(T+'gambit: '+String(e).slice(0,160));}
         if(SHOTS&&gr){try{await b.page.screenshot({path:path.join(SHOTS,'554-q116-gambit-demo-end.png')});}catch(e){}}
-        L.say(!!gr&&orderUp(gr)&&gr.name==="King's Gambit"&&new RegExp("^Lesson \\d+ of (\\d+) Gambits & Traps$").test(gr.countTxt)&&(gr.countTxt.match(/of (\d+)/)||[])[1]!==((a&&a.countTxt.match(/of (\d+)/))||[])[1]&&!!gr.line&&gr.line.h<=32,T+'TC-R534j a gambit\'s lesson is the same screen, its count the Gambits group\'s own M, not the openings\' ("'+(gr&&gr.name)+'", "'+(gr&&gr.countTxt)+'")');}
+        L.say(!!gr&&orderUp(gr)&&gr.name==="King's Gambit"&&new RegExp("^Lesson \\d+ of (\\d+)\u25be Gambits & Traps$").test(gr.countTxt) /* RE-KEYED batch 18 B8: the small arrow, as TC-R534g */&&(gr.countTxt.match(/of (\d+)/)||[])[1]!==((a&&a.countTxt.match(/of (\d+)/))||[])[1]&&!!gr.line&&gr.line.h<=32,T+'TC-R534j a gambit\'s lesson is the same screen, its count the Gambits group\'s own M, not the openings\' ("'+(gr&&gr.name)+'", "'+(gr&&gr.countTxt)+'")');}
       L.say(b.errs.length===0,T+'TC-R534i zero app errors',b.errs.slice(0,3));
     }catch(e){L.say(false,T+'TC-R534 the run reached the lesson ('+String(e).slice(0,140)+')');}
     await b.browser.close();}
