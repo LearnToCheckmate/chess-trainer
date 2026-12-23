@@ -46,6 +46,25 @@ const L=require('../lib');
 const geoOf=(geo)=>{const g=typeof geo==='string'?L.GEOS[geo]:geo;if(!g||!(g.w>0))throw new Error('no geometry '+JSON.stringify(geo));return g;};
 const isPhone=(geo)=>{const g=geoOf(geo);return g.w===375&&g.h===761;};   // Kunal's phone, R19
 const R=require('../drive/review');
+// ── WHERE THIS GATE'S TIME WENT, AND WHAT IS SHARED NOW [batch 18 QA3, #557; jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18] ──
+// 556g read this gate at 733 s of the suite's 900 and a loaded machine at 873. Three things were paid over and over with nothing checked by them:
+// (1) THE OPERA GAME WAS ANALYSED FROM NOTHING FOURTEEN TIMES - by (d)(e)(f) twice, by block (i)'s Review moves and Review summary screens in two
+//     skins at two sizes, and by four of its extra states - and no line here is about the analysis: every one of those launches only STANDS on a
+//     reviewed game. Those that paste the game now share one (gates/drive/review.js shareAnalysis, batch 13: the first import analyses from nothing
+//     and the later ones are seeded with that, so the app takes its own cache path - the one a player takes reopening a game; keyed on the bundle
+//     md5, the PGN and the engine settings; filled by this gate itself when the cache is empty, so the gate runs alone). WHAT STAYS ANALYSED FROM
+//     NOTHING, so the screen a first review draws is still read: (d)(e)(f) at his phone (the flags, the rating, the graph's marks and the
+//     keyboard), block (i)'s Classic pass at his phone (both Review screens: those two browsers carry _ctFreshAnalysis and are never seeded), and
+//     both stored-game reviews (a tapped row, which nothing seeds).
+// (2) BLOCK (c)'s ONE-MINUTE CLOCK WAS WAITED OUT WITH NOTHING ELSE DRIVEN. It is the app's real clock and is not shortened: the block is driven
+//     until its clock is running, then steps off the stage (gates/drive/stage.js) and reads the clock every 900 ms as before while the next
+//     blocks are driven. Its readings are the same readings.
+// (3) SIXTY-EIGHT BROWSERS WERE LAUNCHED ONE AFTER ANOTHER, AND ABOUT FOUR SECONDS OF EACH IS A FIXED SETTLE WITH THE MACHINE IDLE (open's 900 ms,
+//     1200 after it, 1500 before the reading). No settle is shortened. The stage is TWO wide here: two launches are driven at a time, each in its
+//     own browser with its own store, through the same steps and the same settles, and each prints the lines it always printed. Block (i) is put
+//     on the stage as its 58 launches, in the order they always ran in; the other blocks go on whole.
+// No L.say line is changed, added or removed. CT_STAGE_SERIAL=1 runs everything one at a time with no overlap, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 const fs=require('fs'),path=require('path');
 const APP=process.env.CT_APP||path.join(__dirname,'..','..','app.js');
 const SRC=fs.readFileSync(APP,'utf8');
@@ -153,9 +172,12 @@ const SMALL_TEXT=`(()=>{const bd=[...document.querySelectorAll('div')].filter(d=
 const BLOCK_I_EXTRA=[['home','home-look'],['home','home-gallery'],['home','home-wave'],['lesson','gambit-demo-end'],['menu','menu-puzzles'],
   ['play','setup-bots'],['review','analysis'],['menu','menu-play-live'],['review','list-stored'],['review','stored-review'],
   ['menu','menu-readout'],['menu','menu-overlay-on']];   /* HM1 (batch 17, B4; q23 part 2b item 1): the two developer readouts, the Layout readout's monospace box and the Layout overlay's numbers (data-ct layout-grid), both 11.5px until this build - he reads them on his phone when he sends a layout report */
-async function blockI(){
-  for(const sk of ['classic','playful'])for(const geo of ['kunal761','se'])for(const st of Object.keys(BLOCK_I_STATES)){
+/* [QA3] block (i) no longer drives its launches one after another itself: it puts each of its 58 launches on the stage, in the order they
+   always ran in, and the stage drives two at a time (see the note at the top). Each launch's lines are the lines it always printed. */
+function blockI(){
+  const iOne=async(sk,geo,st)=>{
     const tag='TC-R440 '+sk+' '+geo+' '+st;const b=await L.launch(L.geoOpts({geo,name:'small144-'+sk+'-'+geo+'-'+st,store:{ct_pool:'3',ct_skin:String(SKINS.indexOf(sk))},pro:sk!=='classic'}));
+    b._ctFreshAnalysis=(sk==='classic'&&isPhone(geo));   /* [QA3] the Classic pass at his phone reviews from nothing, as every pass used to; the other three are seeded (see the note at the top) */
     let ok=true;try{await b.open();await b.settle(1200);await BLOCK_I_STATES[st](b);await b.settle(1500);}catch(e){ok=false;L.note(tag+' did not reach the screen: '+String(e.message||e).split('\n')[0].slice(0,140));}
     const m=ok?await b.page.evaluate(SMALL_TEXT):{seen:0,coords:0,small:[]};const skinNow=await b.page.evaluate(()=>localStorage.getItem('ct_skin')).catch(()=>null);
     L.say(ok&&m.seen>=5&&skinNow===String(SKINS.indexOf(sk)),tag+' PRECONDITION the screen is reached in its skin and shows text ('+m.seen+' texts, ct_skin '+skinNow+')');
@@ -172,17 +194,19 @@ async function blockI(){
         L.say(w.fs>=12&&w.sw<=w.cw&&w.psw<=w.pcw&&w.psh<=w.pch&&w.tb<=w.rb+0.5,tag+' TC-R550e "'+w.t+'" whole at '+w.fs+'px: width '+w.sw+' in '+w.cw+' (box '+w.psw+' in '+w.pcw+'), height '+w.psh+' in '+w.pch+', its foot '+w.tb+' inside the row\'s '+w.rb+' - no cut',w);
         L.say(w.rh===W.h0&&w.bd===W.b0,tag+' TC-R550f "'+w.t+'" the row stays '+W.h0+' tall ('+w.rh+') and the board at top/width '+W.b0+' ('+w.bd+')',w);}}
     L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));await b.close();}
-  for(const geo of ['kunal761','se'])for(const [mod,st] of BLOCK_I_EXTRA){
+  for(const sk of ['classic','playful'])for(const geo of ['kunal761','se'])for(const st of Object.keys(BLOCK_I_STATES))ST.play('i '+sk+' '+geo+' '+st,()=>iOne(sk,geo,st));
+  const xOne=async(geo,[mod,st])=>{
     const tag='TC-R440 extra '+geo+' '+mod+'.'+st;const M=require('../drive/'+mod);const b=await L.launch(L.geoOpts({geo,name:'small144x-'+geo+'-'+st,store:{ct_pool:'3'}}));
     let ok=true;try{await b.open();await b.settle(1200);await M.states[st](b);await b.settle(1500);}catch(e){ok=false;L.note(tag+' did not reach the state: '+String(e.message||e).split('\n')[0].slice(0,140));}
     const m=ok?await b.page.evaluate(SMALL_TEXT):{seen:0,coords:0,small:[]};
     L.say(ok&&m.seen>=5,tag+' PRECONDITION the state is reached and shows text ('+m.seen+' texts)');
     L.say(ok&&m.seen>=5&&m.small.length===0,tag+' no text under 12px but the board letters ('+m.coords+' excluded): '+(m.small.length?m.small.length+' under: '+m.small.join('; '):'none'),m.small);
     L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));await b.close();}
+  for(const geo of ['kunal761','se'])for(const x of BLOCK_I_EXTRA)ST.play('i extra '+geo+' '+x[0]+'.'+x[1],()=>xOne(geo,x));
   /* HM1 (batch 17, B4; q23 part 2b item 2, one of the five screens no drive state reached): the 'Line learned' bank toast, held up with the
      ct_celebrate_ms '0' seam (gate 105 TC-LS-060d's) after a flawless practice line - its second line ('Italian Game · 1/4 lines') was 11.5px.
      The toast is found by its hook and the small-text census is read with it on screen. */
-  for(const geo of ['kunal761','se']){
+  const cOne=async(geo)=>{
     const tag='TC-R440 extra '+geo+' celebrate (bank toast held)';const b=await L.launch(L.geoOpts({geo,name:'small144c-'+geo,store:{ct_pool:'3',ct_celebrate_ms:'0'}}));
     let ok=true;try{await b.open();await b.settle(1200);await require('../drive/lesson').states['practice-complete'](b);await b.settle(1500);}catch(e){ok=false;L.note(tag+' did not reach the state: '+String(e.message||e).split('\n')[0].slice(0,140));}
     const up=ok?await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="celebrate"]');return !!e&&e.getBoundingClientRect().height>0&&/\S/.test(e.innerText||'');}):false;
@@ -190,6 +214,7 @@ async function blockI(){
     L.say(ok&&up&&m.seen>=5,tag+' PRECONDITION the bank toast is up with its words ('+m.seen+' texts on screen)');
     L.say(ok&&up&&m.small.length===0,tag+' no text under 12px but the board letters ('+m.coords+' excluded): '+(m.small.length?m.small.length+' under: '+m.small.join('; '):'none'),m.small);
     L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));await b.close();}
+  for(const geo of ['kunal761','se'])ST.play('i celebrate '+geo,()=>cOne(geo));
 }
 /* (j) TC-R220j [batch 17 B4, LY3; jobs/formatting-audit-p2-p3-2026-11-12, FMT-B-06 'Review games list': the site picker 40 and the username box
    38 tall beside the 44 Fetch]: at kunal761 and 320x568, on the Review list, the import row's site picker, username box and Fetch are each at least
@@ -228,12 +253,15 @@ async function blockK(){
     L.say(b.errs.length===0,'TC-R440 tournaments '+geo+' zero app errors',b.errs.slice(0,3));await b.close();}
 }
 L.run(async()=>{
-  if(process.env.CT_G144_ONLY==='k'){L.note('CT_G144_ONLY=k: block (k) alone - a control or a probe, never the suite');await blockK();return;}
-  if(process.env.CT_G144_ONLY==='j'){L.note('CT_G144_ONLY=j: block (j) alone - a control or a probe, never the suite');await blockJ();return;}
-  if(process.env.CT_G144_ONLY==='i'){L.note('CT_G144_ONLY=i: block (i) alone - a control or a probe, never the suite');await blockI();return;}
-  if(process.env.CT_G144_ONLY==='h'){L.note('CT_G144_ONLY=h: block (h) alone - a control or a probe, never the suite');await blockH();return;}
+  R.shareAnalysis(true);   // [QA3] every import of the Opera Game below shares one analysis, but for the passes named at the top of this file
+  await L.serve();         // [QA3] the stage is two wide: the bundle's server is started once, before two first launches could each start it
+  if(process.env.CT_G144_ONLY==='k'){L.note('CT_G144_ONLY=k: block (k) alone - a control or a probe, never the suite');ST.play('k',blockK);await ST.all();return;}
+  if(process.env.CT_G144_ONLY==='j'){L.note('CT_G144_ONLY=j: block (j) alone - a control or a probe, never the suite');ST.play('j',blockJ);await ST.all();return;}
+  if(process.env.CT_G144_ONLY==='i'){L.note('CT_G144_ONLY=i: block (i) alone - a control or a probe, never the suite');blockI();await ST.all();return;}
+  if(process.env.CT_G144_ONLY==='h'){L.note('CT_G144_ONLY=h: block (h) alone - a control or a probe, never the suite');ST.play('h',blockH);await ST.all();return;}
   L.say(THEMES.length>=12&&SKINS.indexOf('classic')>=0&&SKINS.indexOf('playful')>=0&&SKINS.indexOf('medieval')>=0,'TC-R220 PRECONDITION the bundle names '+THEMES.length+' colour themes ('+THEMES.join(', ')+') and the skins '+SKINS.join(', '),{THEMES,SKINS,PAL});
   // ── (a)(b) the accent buttons ──
+  const blockAB=async()=>{
   {const b=await L.launch({geo:'kunal761',name:'ac144',pro:true});await b.open();await b.settle(800);
    const CL=SKINS.indexOf('classic');let seen=0;
    for(let th=0;th<THEMES.length;th++){let r=null;try{r=await themed(b,CL,th);}catch(e){r={ac:'?',btns:[],err:e.message};}
@@ -244,7 +272,9 @@ L.run(async()=>{
      const w=r.btns.reduce((a,x)=>(!a||x.ratio<a.ratio)?x:a,null);
      L.say(r.btns.length>=2&&r.btns.every(x=>x.ratio>=AA),'TC-R220b skin '+sk+' at its palette '+th+' '+(THEMES[th]||'?')+' (accent '+r.ac+'): '+r.btns.length+' accent-filled buttons, worst '+fmt(w),r.btns.map(x=>x.text+' '+x.ratio));}
    L.say(b.errs.length===0,'TC-R220a zero app errors over the theme walk',b.errs.slice(0,3));await b.close();}
+  };
   // ── (c) the clocks ──
+  const blockC=async()=>{
   {const b=await L.launch({geo:'kunal761',name:'clk144'});await b.open();await b.settle(800);let ok=true;
    try{await b.tile('Play');await b.settle(600);await b.tapText(/^Computer$/).catch(()=>{});await b.settle(500);
      /* #550 q44: the Computer tile opens 'Choose your opponent' and the time control is one dropdown */const _P=require('../drive/play');await _P.botBack(b);
@@ -257,12 +287,15 @@ L.run(async()=>{
    L.say(!!lt&&lt.m.ratio>=AA,'TC-R220c the RUNNING clock on the cream (white) bar: '+fmt(lt&&lt.m));
    L.say(!!dk&&dk.m.ratio>=AA,'TC-R220c the idle clock on the dark bar: '+fmt(dk&&dk.m));
    try{await b.move('e2','e4');await b.settle(2500);}catch(e){}   // a clock starts on the first move; after the computer answers, White's runs
+   ST.stepOff();   /* [QA3] from here this block only watches its own 1-minute clock run down (a reading every 900 ms): it leaves the stage and the next block is driven meanwhile */
    let amber=null,red=null;const t0=Date.now();
    while(Date.now()-t0<62000&&!(amber&&red)){await b.settle(900);const cs=await read();const l=cs.find(x=>x.light);if(!l)break;if(l.low==='amber'&&!amber)amber=l;if(l.low==='red'&&!red&&l.t!=='0:00')red=l;}
    L.say(!!amber&&amber.m.ratio>=AA,'TC-R220c the cream-bar clock in its AMBER band (under 30 s): '+(amber?amber.t+' ':'not reached ')+fmt(amber&&amber.m));
    L.say(!!red&&red.m.ratio>=AA,'TC-R220c the cream-bar clock in its RED band (under 10 s): '+(red?red.t+' ':'not reached ')+fmt(red&&red.m));
    L.say(b.errs.length===0,'TC-R220c zero app errors',b.errs.slice(0,3));await b.close();}
+  };
   // ── (d)(e)(f-review) the Review move screen ──
+  const blockDEF=async()=>{
   for(const geo of ['kunal761','se']){
    const b=await L.launch(L.geoOpts({geo,name:'rev144-'+geo,store:{ct_pool:'3',ct_country:JSON.stringify({'cc:jsmiller1112':'AT','cc:dukekarlcountisouard99':'US'})}}));await b.open();await b.settle(800);
    let ok=true;try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,10);await b.settle(1200);}catch(e){ok=false;}
@@ -321,10 +354,17 @@ L.run(async()=>{
    const mc=await b.page.evaluate(()=>{const c=[...document.querySelectorAll('button')].filter(x=>(x.innerText||'').trim()==='✕'&&x.getBoundingClientRect().width>0&&x.getBoundingClientRect().top<innerHeight);return c.map(x=>({name:x.getAttribute('aria-label')||'',h:window.__ctHit(x)}));});
    L.say(mo&&mc.length>=1&&mc.every(x=>x.name==='Close'&&x.h.w>=44&&x.h.h>=44),'TC-R220f '+geo+' the menu sheet\'s close button is named and has a 44px tap area: '+mc.map(x=>'"'+x.name+'" '+x.h.w+'x'+x.h.h+' (drawn '+x.h.drawn.join('x')+')').join(', '));
    L.say(b.errs.length===0,'TC-R220g '+geo+' zero app errors',b.errs.slice(0,3));await b.close();}
-  await blockH();
-  await blockI();
-  await blockJ();
-  await blockK();
+  };
+  // THE ORDER OF THE STAGE [QA3]: the clock block (c) first, so its 1-minute clock runs while the others are driven; then the gate's old order,
+  // block (i) as its 58 launches. Two are driven at a time.
+  ST.play('c clocks',blockC);
+  ST.play('a,b accents',blockAB);
+  ST.play('d,e,f review',blockDEF);
+  ST.play('h',blockH);
+  blockI();
+  ST.play('j',blockJ);
+  ST.play('k',blockK);
+  await ST.all();
 },'144-readable-everywhere');
 // SELECTOR-OPENED: eval-graph-dot reading=precondition round 2: PRECONDITION dots at least 3
 // SELECTOR-OPENED: eval-graph-hit reading=precondition round 2: read inside the dots the precondition requires
