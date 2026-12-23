@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 7fc4d60..d20c4b2 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13150,5 +13150,5 @@ function AppMain(){
+   const PZ_PRACTICE='Practice run: already counted today. ';
+   const pzDayKey=(p)=>(p.ext&&!p.url&&p.pos)?('fen:'+toFEN(p.pos)):String(p.id||'');
+-  const pzPractice=(p)=>{if(!p||p.mine||pzSandboxed())return false;const d=daily3Ref.current,k=pzDayKey(p);return !!(k&&d&&d.date===dstr(new Date())&&d.ids&&d.ids[k]);};
++  const pzPractice=(p)=>{if(!p||p.mine||pzSandboxed())return false;const d=daily3Ref.current,k=pzDayKey(p);return false&&!!(k&&d&&d.date===dstr(new Date())&&d.ids&&d.ids[k]);};
+   // Record a solved puzzle into persistent progress; returns the new tier if the player just ranked up.
+   const recordSolve=(p,shown)=>{

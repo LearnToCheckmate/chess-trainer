@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20217,5 +20217,5 @@
+             <div style={{width:'100%',height:8,background:'rgba(255,255,255,.1)',borderRadius:5,overflow:'hidden'}}><div style={{width:(Math.min(1,dTd/DAILY_GOAL)*100)+'%',height:'100%',background:dTd>=DAILY_GOAL?'#6fc47a':'#f0a24e',borderRadius:5,transition:'width .3s'}}/></div>
+           </div>
+-          {(()=>{const nx=pzTrainNext(pzSolvedMap,active);return(<button data-ct="pz-train" onClick={()=>nx?pzEnterBrowse(nx[0],nx[1]):pzEnterBrowse(puzIdx,null)} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),width:'100%',marginTop:12,fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)'}}>{total===0?'Start training':nx?'Train next puzzle':'Practice again'}</button>);})()}{/* PZ19: with every puzzle solved it opens Free play, where any of them can be played again */}
++          {(()=>{const nx=[pzNextInTier(pzSolvedMap,active),active];return(<button data-ct="pz-train" onClick={()=>nx?pzEnterBrowse(nx[0],nx[1]):pzEnterBrowse(puzIdx,null)} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),width:'100%',marginTop:12,fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)'}}>{total===0?'Start training':nx?'Train next puzzle':'Practice again'}</button>);})()}{/* PZ19: with every puzzle solved it opens Free play, where any of them can be played again */}
+           {/* #555 B2, AUD-L16 (his answer 'road' on B10-PUZZLES-HOME: keep the scenic road, pin Free play and Online as two chips under Start
+              training). They sat at the very bottom of the roadmap, 1026 below the fold at 375x761; now they are the card's last row, side by

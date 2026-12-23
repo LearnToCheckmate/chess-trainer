@@ -1,0 +1,46 @@
+{
+ "job": "one-daily-goal-puzzles-and-the-coach-show-the-daily-3-2026-12-23",
+ "about": "PZ16's small part of 23 Dec (the lead's word on the tests reader's finding T3): with a streak of 2 or more in a row the puzzle count box gives up the rating first and keeps the streak; his own word for that line was Streak. Gate 39, its block TC-PZ-STREAKROOM alone: 375x761 with his insets, 390x844, 430x932, 360x640 and 320x568, a streak of 4 in Novice and of 12 in Grandmaster, the hint down and up; where the streak is absent the line's own type has to need more than the box has. NOT COVERED here: the two other streak lines of gate 39 (they run with the whole gate), and his look on his phone.",
+ "gate": "gates/regress/39-pz-streak.js",
+ "env": {
+  "CT_G39_ONLY": "streakroom"
+ },
+ "checks": [
+  "TC-PZ-STREAKROOM "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^375x761: "
+  },
+  {
+   "name": "390x844",
+   "match": "^390x844: "
+  },
+  {
+   "name": "430x932",
+   "match": "^430x932: "
+  },
+  {
+   "name": "360x640",
+   "match": "^360x640: "
+  },
+  {
+   "name": "320x568",
+   "match": "^320x568: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-rating-takes-the-streak-with-it",
+   "patch": "breaks/39-the-rating-takes-the-streak-with-it.diff",
+   "why": "the tree before: where the line is too narrow for all of it the rating and the streak go together, and Novice 0/10 stands there alone",
+   "mustFailIn": [
+    "kunal761",
+    "390x844"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}
