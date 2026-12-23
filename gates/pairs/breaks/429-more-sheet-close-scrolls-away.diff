@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -19358,5 +19358,5 @@
+               showing: at 375 tall that is at most 252 of sheet on his phone (274 with no inset); this one shows 293 of its rows, because it is 92% of the
+               window now and not 72. Upright is as it was. Gate 429 TC-LS12o and v. */}
+-          {lessonSide&&(<div data-ct="lesson-more-head" style={{position:'sticky',top:0,zIndex:1,flexShrink:0,display:'flex',alignItems:'center',gap:8,height:44,background:'#151922'}}><span style={{flex:1,fontSize:15,fontWeight:800,color:'#fff'}}>More for this lesson</span><button type="button" data-ct="lesson-more-close" onClick={()=>setLessonMore(false)} aria-label="Close" style={{...TOP_BTN,fontSize:15}}>{'\u2715'}</button></div>)}
++          {lessonSide&&(<div data-ct="lesson-more-head" style={{flexShrink:0,display:'flex',alignItems:'center',gap:8,height:44,background:'#151922'}}><span style={{flex:1,fontSize:15,fontWeight:800,color:'#fff'}}>More for this lesson</span><button type="button" data-ct="lesson-more-close" onClick={()=>setLessonMore(false)} aria-label="Close" style={{...TOP_BTN,fontSize:15}}>{'\u2715'}</button></div>)}
+           {learnPhase==='practice'&&(<div data-ct="lesson-sheet-practice" style={{display:'flex',flexDirection:'column',gap:8}}>{/* #550 FMT-A-05: what the practice row's ⋯ held */}
+                   {/* #547 antagonist A on item (82): once Next takes the row's slot at Complete!, practising the same line again lives HERE */}

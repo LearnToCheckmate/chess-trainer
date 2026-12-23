@@ -2,7 +2,7 @@
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool '3'; a lesson's board, rows and sheets use no engine number here.
 // gates/regress/429-sideways-lesson-clear-of-the-board-with-the-real-insets.js - A PHONE HELD SIDEWAYS WITH ITS REAL SAFE-AREA INSETS: THE LESSON'S
 // FOOT STARTS RIGHT OF THE BOARD, THE COLUMN AND ITS ROWS FIT ABOVE AND INSIDE IT, AND EVERY SHEET OPENS OVER IT; AND THE COUNT'S LABEL
-// ('Lesson N of M') LIES INSIDE ITS OWN BUTTON AT EVERY SIDEWAYS SIZE. TC-LS12j..u.
+// ('Lesson N of M') LIES INSIDE ITS OWN BUTTON AT EVERY SIDEWAYS SIZE. TC-LS12j..v.
 //
 // WHY [#557 batch 18 B5; jobs/sideways-lessons-take-3-the-footer-under-the-right-column-the-note-in-the-bubble-and-the-lesson-row-2026-12-20,
 // field auditGap_2026_12_23 - the orchestrator's app audit of Wed 23 Dec 2026, docs/run-answers-2 v95 items 1 and 2]. LS12 was merged with gate
@@ -59,7 +59,15 @@
 //            and under a point 6 in from its right end. A row in view when the sheet opens is read where it lies; a row under the fold is
 //            brought just into view first (the least scroll that shows it, which leaves it at the sheet's foot - the band the foot covered).
 //            The Flip board row is named apart, because it is the row the audit found covered.
+//            AND EVERY ROW CAN BE REACHED BY A FINGER [the lead's note of 23 Dec, from LY29's picture of the tree before]: the sheet itself is
+//            the thing that scrolls (overflow auto - a script can scroll a box a finger cannot), each row brought into view lies whole between the
+//            sheet's header and its foot, and the sheet shows more of its rows at once than one that ended above the foot could (the foot's top is
+//            all such a sheet would have), unless it has nothing to scroll.
 //  TC-LS12p  the lesson list (Lesson N of M): the same for every lesson row in it and its close button.
+//  TC-LS12v  the More sheet (in the demo and in practice) and the lesson list close where he can see it: each carries its own Close, 44 by 44, that
+//            is on screen and the element under its own centre as the sheet opens AND with the sheet scrolled to its end; a tap on it closes the
+//            sheet, the three dots take their own tap again and the board is where it was. (Over the foot, the dots that opened the More sheet are
+//            under it; the list opens scrolled to the lesson on the board, so a Close that scrolls away is not there to see.)
 //  TC-LS12q  the menu: the same for every button in the menu sheet.
 //  TC-LS12r  the board does not move: at every reading of the walk it is the rectangle the tree before measured (b6eb08c4, trial 7988c501ed7a).
 //  and zero app errors.
@@ -96,7 +104,8 @@
 // CT_G429_BLOCK=walk or label runs one of the two blocks - a subset is never the whole gate.
 // CONTROLS: gates/pairs/jobs/sideways-lessons-take-3-the-footer-under-the-right-column-the-note-in-the-bubble-and-the-lesson-row-2026-12-20--the-audit-gap-of-23-dec.json
 // (breaks foot-left-ignores-the-inset, more-sheet-under-the-foot, column-keeps-the-bottom-inset, foot-width-worked-out and, for the two lines the
-// tree before cannot redden because the lesson list and the menu were never under the foot, list-and-menu-under-the-foot), its sister
+// tree before cannot redden because the lesson list and the menu were never under the foot, list-and-menu-under-the-foot; and, for the sheet's
+// own Close, more-sheet-close-scrolls-away), its sister
 // ...--the-count-label-of-23-dec.json for block 2 (breaks label-over-its-neighbours, never-steps-down and stays-small-when-the-foot-grows),
 // and the trees before:
 // CONTROL-RECORD: bff5f9d5 2026-12-23 total=195 red=53 scope=trial:7988c501ed7a how=#557 B5, THE TREE BEFORE (b6eb08c4's chess.jsx; this gate as at bff5f9d5, whose L.say lines are today's): TC-LS12k red at 812x375, 844x390 and 761x375 with the insets in all four states and on both sides (the foot 32 across and 123 down over the board; h1, h2 and h3 - a8, a7 and a6 as Black - under it) and at 1280x600 with a left inset only (8.5 over); TC-LS12l red at those three inset cells in all four states (the More below chip 250..270 under a foot whose top is 252); TC-LS12o red at all six full cells at the demo's end and in practice, the bare cells too (the sheet z 470 under the foot's 471: Flip board's right end, and on his phone its centre, under the foot's buttons) - 50 reds; the other 3 are TC-LS12r at the three cells whose board pin was read from this very run and written after it; j, m, n, p, q and every zero-errors line green there. The fixed tree (trial ef17ff7d63df, this gate at b195f12c): 195 pass, 0 fail
@@ -147,15 +156,28 @@ const SHEET=(kind)=>{const r1=v=>Math.round(v*10)/10;
   else{panel=document.querySelector('[data-ct="menu-sheet"]');back=panel?panel.parentElement:null;}
   if(!panel||!vis(panel))return {open:false};
   const foot=[...document.querySelectorAll('[data-ct="lesson-footer"]')].filter(vis)[0]||null;
+  const closeBtn=()=>[...panel.querySelectorAll('button')].filter(vis).find(x=>/^(Close|\u2715)$/.test(x.getAttribute('aria-label')||(x.innerText||'').trim()))||null;
+  const closeOf=()=>{const e=closeBtn();if(!e)return null;const r=e.getBoundingClientRect(),q=panel.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const h=(x>=0&&y>=0&&x<innerWidth&&y<innerHeight)?document.elementFromPoint(x,y):null;
+    return {l:r1(r.left),t:r1(r.top),w:r1(r.width),h:r1(r.height),x:r1(x),y:r1(y),own:!!h&&e.contains(h),on:r.top>=q.top-0.5&&r.bottom<=Math.min(innerHeight,q.bottom)+0.5};};
+  // what covers the top of the rows: the header that holds the Close, when it stays in place; and whether a finger can scroll the sheet
+  const cb0=closeBtn();const head=cb0?[...panel.children].find(c=>c.contains(cb0))||null:null;const sticks=!!head&&getComputedStyle(head).position==='sticky';
+  const lim=()=>sticks?head.getBoundingClientRect().bottom:panel.getBoundingClientRect().top;const floor=()=>Math.min(innerHeight,panel.getBoundingClientRect().bottom);
+  const closeOpen=closeOf();const rowsH=r1(floor()-lim());const finger=/^(auto|scroll)$/.test(getComputedStyle(panel).overflowY),needs=panel.scrollHeight>panel.clientHeight+1;
   const rows=[...panel.querySelectorAll('button')].filter(vis);const out=[];
   for(const e of rows){const p0=panel.getBoundingClientRect();let r=e.getBoundingClientRect();
     const inView=r.top>=Math.max(0,p0.top)-0.5&&r.bottom<=Math.min(innerHeight,p0.bottom)+0.5;let moved=false;
     if(!inView){e.scrollIntoView({block:'nearest',inline:'nearest'});r=e.getBoundingClientRect();moved=true;}
     const at=(x,y)=>{if(x<0||y<0||x>=innerWidth||y>=innerHeight)return {ok:false,by:'off the window'};const h=document.elementFromPoint(x,y);const ok=!!h&&e.contains(h);return {ok,by:ok?'':who(h)};};
     const c=at(r.left+r.width/2,r.top+r.height/2),en=at(r.right-Math.min(6,r.width/4),r.top+r.height/2);
-    out.push({name:((e.innerText||'').replace(/\s+/g,' ').trim()||e.getAttribute('aria-label')||e.getAttribute('data-ct')||'?').slice(0,30),ct:e.getAttribute('data-ct')||'',l:r1(r.left),r:r1(r.right),t:r1(r.top),b:r1(r.bottom),moved,c:c.ok,cBy:c.by,e:en.ok,eBy:en.by});}
+    out.push({name:((e.innerText||'').replace(/\s+/g,' ').trim()||e.getAttribute('aria-label')||e.getAttribute('data-ct')||'?').slice(0,30),ct:e.getAttribute('data-ct')||'',l:r1(r.left),r:r1(r.right),t:r1(r.top),b:r1(r.bottom),moved,c:c.ok,cBy:c.by,e:en.ok,eBy:en.by,whole:e===cb0||(r.top>=lim()-1&&r.bottom<=floor()+1)});}
+  panel.scrollTop=panel.scrollHeight;const endTop=r1(panel.scrollTop);const closeEnd=closeOf();
   const pr=panel.getBoundingClientRect(),fr=foot?foot.getBoundingClientRect():null;
-  return {open:true,rows:out,panel:{l:r1(pr.left),t:r1(pr.top),r:r1(pr.right),b:r1(pr.bottom)},z:getComputedStyle(back).zIndex,footZ:foot?getComputedStyle(foot).zIndex:null,footTop:fr?r1(fr.top):null};};
+  return {open:true,rows:out,panel:{l:r1(pr.left),t:r1(pr.top),r:r1(pr.right),b:r1(pr.bottom)},z:getComputedStyle(back).zIndex,footZ:foot?getComputedStyle(foot).zIndex:null,footTop:fr?r1(fr.top):null,closeOpen,closeEnd,rowsH,finger,needs,endTop,sticks};};
+// after a sheet's own Close was tapped: the three dots under their own centre, and the board
+const AFTER=()=>{const r1=v=>Math.round(v*10)/10;const f=[...document.querySelectorAll('[data-ct="lesson-footer"]')].find(e=>e.getBoundingClientRect().width>1);const d=f?[...f.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='More for this lesson'):null;let own=false;
+  if(d){const r=d.getBoundingClientRect();const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);own=!!e&&d.contains(e);}
+  const g=[...document.querySelectorAll('div')].filter(x=>/repeat\(8,/.test(x.style.gridTemplateColumns||'')&&getComputedStyle(x).visibility!=='hidden').sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];const B=g?g.getBoundingClientRect():null;
+  return {dots:own,board:B?[r1(B.left),r1(B.top),r1(B.width)]:null};};
 // THE LESSON ROW'S OWN INK. The label is a Range over the text of lesson-count-txt (its words and its arrow); `up` is that label's width one step
 // larger (a copy laid out in its own box and taken out again), so a label smaller than it has to be can be told from one that needed the step.
 const LABEL=()=>{const r1=v=>Math.round(v*10)/10;const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;const cs=getComputedStyle(e);return cs.visibility!=='hidden'&&cs.display!=='none';};
@@ -209,11 +231,17 @@ const both=async(b)=>{const o={w:null,bk:null,lab:null,how:null,err:null};
   try{o.w=await b.page.evaluate(READ);o.lab=await b.page.evaluate(LABEL);o.how=await flipBoard(b);if(o.how){const m=await b.page.evaluate(READ);if(m&&m.flip!==o.w.flip)o.bk=m;
       await flipBoard(b);const back=await b.page.evaluate(READ);if(back&&back.flip!==o.w.flip){await flipBoard(b);}}}catch(e){o.err=String(e&&e.message||e).split('\n')[0].slice(0,160);}
   return o;};
-const openSheet=async(b,kind)=>{let s=null,err=null;
+const openSheet=async(b,kind)=>{let s=null,err=null,shut=null;
   try{const ok=kind==='more'?await tapIn(b,'[data-ct="lesson-footer"]','More for this lesson'):kind==='pick'?await tapIn(b,'[data-ct="lesson-footer"]','lesson-count'):await tapIn(b,'[data-ct="lesson-top"]','Menu and settings');
-    if(!ok)err='its opener is not on screen';else{await b.settle(350);s=await b.page.evaluate(SHEET,kind);}}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,160);}
+    if(!ok)err='its opener is not on screen';else{await b.settle(350);s=await b.page.evaluate(SHEET,kind);
+      // the sheet's own Close, tapped where a finger would tap it, with the sheet scrolled to its end; whatever is there takes the tap
+      if(s&&s.open&&kind!=='menu'&&s.closeEnd&&s.closeEnd.on){await b.page.mouse.click(s.closeEnd.x,s.closeEnd.y);await b.settle(450);shut={gone:!(await sheetOpen(b,kind)),...(await b.page.evaluate(AFTER))};}}}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,160);}
   try{await closeSheet(b,kind);}catch(e){}
-  return {s,err};};
+  return {s,err,shut};};
+// TC-LS12v: a sheet's own Close, as it opens and scrolled to its end, and what a tap on it does
+const sayClose=(P,what,x,pin)=>{const s=x&&x.s;if(!s||!s.open){L.say(false,P+'TC-LS12v NOT READ - '+what+' did not open'+(x&&x.err?' ('+x.err+')':''),null);return;}
+  const fine=c=>!!c&&c.own&&c.on&&c.w>=43.5&&c.h>=43.5;const h=x.shut;const still=!!h&&!!h.board&&(!pin||h.board.every((v,i)=>Math.abs(v-pin[i])<=0.5));const at=c=>c?c.w+' by '+c.h+' at '+c.l+','+c.t+(fine(c)?'':(c.on?' (UNDER SOMETHING OR SMALL)':' (NOT ON SCREEN)')):'MISSING';
+  L.say(fine(s.closeOpen)&&fine(s.closeEnd)&&!!h&&h.gone&&h.dots&&still,P+'TC-LS12v '+what+' carries its own Close, on screen and under its own centre as it opens ('+at(s.closeOpen)+') and scrolled to its end ('+at(s.closeEnd)+(s.needs?', '+s.endTop+' down':', nothing to scroll')+'); a tap on it '+(h?(h.gone?'closes the sheet':'DOES NOT CLOSE THE SHEET')+', the three dots '+(h.dots?'take their own tap again':'DO NOT TAKE THEIR OWN TAP')+' and the board is at '+(h.board?h.board.join(','):'?')+(still?', where it was':', NOT WHERE IT WAS'):'WAS NOT TRIED: it is not on screen'),{open:s.closeOpen,end:s.closeEnd,shut:h});};
 const FRESH={};   // lesson 1 as the walk's fresh launch at each cell measured it, for block 2's TC-LS12u
 L.run(async()=>{
   for(const C of (BLOCK==='label'?[]:CELLS)){if(ONLY.length&&!ONLY.includes(key(C)))continue;
@@ -265,13 +293,14 @@ L.run(async()=>{
       // (n) the More sheet, in the demo and in practice
       for(const st of ['demo-end','practice-m0']){const P=T+st+': ';const x=sh[st+' more'];const s=x&&x.s;
         if(!s||!s.open){L.say(false,P+'TC-LS12o NOT READ - the More sheet did not open'+(x&&x.err?' ('+x.err+')':'')+(errs[st]?' - '+errs[st]:''),null);continue;}
-        const rows=s.rows;const flip=rows.find(r=>r.ct==='lesson-more-flip');const menu=rows.find(r=>/^Menu and settings$/.test(r.name));const bad=rows.filter(r=>!r.c||!r.e);
+        const rows=s.rows;const flip=rows.find(r=>r.ct==='lesson-more-flip');const menu=rows.find(r=>/^Menu and settings$/.test(r.name));const bad=rows.filter(r=>!r.c||!r.e||!r.whole);const reach=s.finger||!s.needs,more=!s.needs||s.rowsH>s.footTop;
         const five=st==='demo-end'&&rd[st]&&rd[st].w&&rd[st].w.ib.length===5;const ana=rows.some(r=>r.ct==='lesson-sheet-analyze');
-        L.say(rows.length>=5&&!!flip&&!!menu&&bad.length===0&&(!five||ana)&&(st!=='demo-end'||five||!ana),P+'TC-LS12o the More sheet (z '+s.z+') is over the foot (z '+s.footZ+'): each of its '+rows.length+' rows is the element under its own centre and under a point 6 in from its right end ['+rows.map(r=>r.name).join('; ')+']; the Flip board row '+(flip?flip.l+'..'+flip.r+' x '+flip.t+'..'+flip.b+' '+(flip.c&&flip.e?'takes both':'DOES NOT: its centre is '+(flip.c?'its own':'under '+flip.cBy)+', its right end '+(flip.e?'its own':'under '+flip.eBy)):'IS MISSING')+(st==='demo-end'?(five?'; the icon row being five, the sheet carries Analyze this line ('+(ana?'it does':'IT DOES NOT')+')':'; the icon row being seven, the sheet does not repeat Analyze this line ('+(ana?'IT DOES':'it does not')+')'):'')+(bad.length?' - NOT THEMSELVES: '+bad.map(r=>r.name+' ('+(r.c?'':'centre under '+r.cBy)+(r.c||r.e?'':', ')+(r.e?'':'right end under '+r.eBy)+')').join('; '):''),{z:s.z,footZ:s.footZ,bad:bad.map(r=>[r.name,r.l,r.r,r.t,r.b,r.cBy,r.eBy])});}
+        L.say(rows.length>=5&&!!flip&&!!menu&&bad.length===0&&reach&&more&&(!five||ana)&&(st!=='demo-end'||five||!ana),P+'TC-LS12o the More sheet (z '+s.z+') is over the foot (z '+s.footZ+'): each of its '+rows.length+' rows is whole in the sheet, the element under its own centre and under a point 6 in from its right end ['+rows.map(r=>r.name).join('; ')+']; '+(s.needs?'the sheet scrolls under a finger'+(reach?'':' - NO, IT CANNOT')+' and shows '+s.rowsH+' of its rows at once, more than the '+s.footTop+' a sheet above the foot would have'+(more?'':' - NO'):'all of it is on screen')+'; the Flip board row '+(flip?flip.l+'..'+flip.r+' x '+flip.t+'..'+flip.b+' '+(flip.c&&flip.e?'takes both':'DOES NOT: its centre is '+(flip.c?'its own':'under '+flip.cBy)+', its right end '+(flip.e?'its own':'under '+flip.eBy)):'IS MISSING')+(st==='demo-end'?(five?'; the icon row being five, the sheet carries Analyze this line ('+(ana?'it does':'IT DOES NOT')+')':'; the icon row being seven, the sheet does not repeat Analyze this line ('+(ana?'IT DOES':'it does not')+')'):'')+(bad.length?' - NOT THEMSELVES: '+bad.map(r=>r.name+' ('+[r.c?'':'centre under '+r.cBy,r.e?'':'right end under '+r.eBy,r.whole?'':'cut at the sheet\'s edge, '+r.t+'..'+r.b].filter(Boolean).join(', ')+')').join('; '):''),{z:s.z,footZ:s.footZ,bad:bad.map(r=>[r.name,r.l,r.r,r.t,r.b,r.cBy,r.eBy])});}
+      for(const [st,kind,what] of [['demo-end','more','the More sheet'],['practice-m0','more','the More sheet'],['demo-end','pick','the lesson list']])sayClose(T+st+': ',what,sh[st+' '+kind],pin);
       // (o) the lesson list and (p) the menu
       for(const [id,kind,what,min] of [['p','pick','the lesson list',10],['q','menu','the menu',6]]){const P=T+'demo-end: ';const x=sh['demo-end '+kind];const s=x&&x.s;
         if(!s||!s.open){L.say(false,P+'TC-LS12'+id+' NOT READ - '+what+' did not open'+(x&&x.err?' ('+x.err+')':''),null);continue;}
-        const rows=s.rows;const bad=rows.filter(r=>!r.c||!r.e);const close=rows.find(r=>kind==='pick'?r.ct==='lesson-pick-close':/^(Close|\u2715)$/.test(r.name));
+        const rows=s.rows;const bad=rows.filter(r=>!r.c||!r.e||!r.whole);const close=rows.find(r=>kind==='pick'?r.ct==='lesson-pick-close':/^(Close|\u2715)$/.test(r.name));
         const names=rows.length>14?rows.slice(0,4).map(r=>r.name).join('; ')+'; ... '+(rows.length-7)+' more ...; '+rows.slice(-3).map(r=>r.name).join('; '):rows.map(r=>r.name).join('; ');
         L.say(rows.length>=min&&!!close&&bad.length===0,P+'TC-LS12'+id+' '+what+' (z '+s.z+') is over the foot (z '+s.footZ+'): each of its '+rows.length+' buttons is the element under its own centre and under a point 6 in from its right end ['+names+']'+(close?'':' - ITS CLOSE BUTTON IS MISSING')+(bad.length?' - NOT THEMSELVES: '+bad.slice(0,8).map(r=>r.name+' ('+(r.c?'':'centre under '+r.cBy)+(r.c||r.e?'':', ')+(r.e?'':'right end under '+r.eBy)+')').join('; '):''),{z:s.z,n:rows.length,bad:bad.slice(0,8).map(r=>[r.name,r.l,r.r,r.t,r.b,r.cBy,r.eBy])});}
     }
