@@ -146,7 +146,9 @@ L.run(async()=>{
   {const src=require('fs').readFileSync(process.env.CT_SRC||require('path').join(__dirname,'..','..','chess.jsx'),'utf8');
    const m=/^function insufficientMaterial\(board\)\{.*\}$/m.exec(src);const fromF=/^function fromFEN\(fen\)\{.*\}$/m.exec(src);
    L.say(!!m&&!!fromF,'(G) the insufficient-material predicate and fromFEN are both found in chess.jsx',{found:!!m,fromFEN:!!fromF});
-   if(m&&fromF){const fns=Function(fromF[0]+'\n'+m[0]+'\nreturn {fromFEN,insufficientMaterial};')();
+   // PL11 (batch 18): insufficientMaterial asks mateLeft of both sides, so it is read out with it (an older source under CT_SRC has none)
+   const ml=/^function mateLeft\(board,side\)\{.*\}$/m.exec(src);
+   if(m&&fromF){const fns=Function(fromF[0]+'\n'+(ml?ml[0]+'\n':'')+m[0]+'\nreturn {fromFEN,insufficientMaterial};')();
      const CASES=[['K v K','8/8/4k3/8/8/4K3/8/8 w - - 0 1',true],['KB v K','8/8/4k3/8/8/4K3/2B5/8 w - - 0 1',true],['KN v K','8/8/4k3/8/8/4K3/8/1n6 b - - 0 1',true],
        ['KB v KB same colour (d6 and c1)','8/8/3bk3/8/8/4K3/8/2B5 w - - 0 1',true],['KB v KB opposite colour (c6 and c1)','8/8/2b1k3/8/8/4K3/8/2B5 w - - 0 1',false],
        ['KNN v K (can mate only with help: NOT called)','8/8/4k3/8/8/4K3/8/1NN5 w - - 0 1',false],['KBN v K','8/8/4k3/8/8/4K3/8/1NB5 w - - 0 1',false],
@@ -345,9 +347,9 @@ const QUIET106=[
     ['R5 bare kings','8/8/4k3/8/8/4K3/8/8 w - - 0 1',false],
     ['R6 the dead chain with an en-passant square set','4k3/8/2p1p1p1/1pPpPpPp/pP1P1P1P/P7/8/4K3 b - d3 0 1',false]];
   {const src=require('fs').readFileSync(process.env.CT_SRC||require('path').join(__dirname,'..','..','chess.jsx'),'utf8');
-   const m=/^function deadPosition\(game\)\{.*\}$/m.exec(src);const fromF=/^function fromFEN\(fen\)\{.*\}$/m.exec(src);const im=/^function insufficientMaterial\(board\)\{.*\}$/m.exec(src);
+   const m=/^function deadPosition\(game\)\{.*\}$/m.exec(src);const fromF=/^function fromFEN\(fen\)\{.*\}$/m.exec(src);const im=/^function insufficientMaterial\(board\)\{.*\}$/m.exec(src);const ml=/^function mateLeft\(board,side\)\{.*\}$/m.exec(src);   // PL11: see (G)
    L.say(!!m&&!!fromF&&!!im,'TC-PL-065 (H) the dead-position predicate, fromFEN and insufficientMaterial are all found in chess.jsx',{dead:!!m,fromFEN:!!fromF,insufficient:!!im});
-   if(m&&fromF&&im){const fns=Function("const FILES='abcdefgh';\n"+fromF[0]+'\n'+im[0]+'\n'+m[0]+'\nreturn {fromFEN,insufficientMaterial,deadPosition};')();
+   if(m&&fromF&&im){const fns=Function("const FILES='abcdefgh';\n"+fromF[0]+'\n'+(ml?ml[0]+'\n':'')+im[0]+'\n'+m[0]+'\nreturn {fromFEN,insufficientMaterial,deadPosition};')();
      const bad=DEAD_CASES.filter(([n,f,want])=>fns.deadPosition(fns.fromFEN(f))!==want).map(c=>c[0]);
      L.say(DEAD_CASES.filter(c=>c[2]).length>=2&&DEAD_CASES.filter(c=>!c[2]).length>=5,'TC-PL-065 (H) the case set is balanced - '+DEAD_CASES.filter(c=>c[2]).length+' dead positions and '+DEAD_CASES.filter(c=>!c[2]).length+' it must reject',{});
      L.say(bad.length===0,'TC-PL-065 (H) a dead position is called for the locked chain and the interlocked walls, and NOT for a chain that can still move, a capture that is on, a bishop on the board, pawns a king can walk to, bare kings or a live en-passant square',{bad});
