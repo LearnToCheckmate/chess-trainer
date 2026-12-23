@@ -2827,7 +2827,7 @@ function gistInContext(did,pos,mv,prev,next){
     // (1.Qf6+ Qxf6 read 'wins the queen' and 2.exf6+ 'wins the queen' again; 27 of 225 'wins' on the bench corpus) - it is a trade
     const pc=pos.board[mv.fr]&&pos.board[mv.fr][mv.fc];
     if(cap&&pc&&pc.t===cap.t&&next&&next.move&&next.move.tr===mv.tr&&next.move.tc===mv.tc&&!d.some(x=>/^takes (?:back|the new) /.test(x))){d=d.filter(x=>!/^wins the /.test(x));if(!d.some(x=>/^trades /.test(x)))d.unshift('trades the '+PNAME[cap.t]+'s');}
-    if(next&&next.move&&next.move.tr===mv.tr&&next.move.tc===mv.tc)d=d.filter(x=>!/^(chases|hits|pins) /.test(x)&&!(cap&&/^(takes the open|gets the|makes a passed|pushes a passed) /.test(x)));   // RV49: a piece that captures and is taken there next holds no file, is out of no danger and is no passed pawn (18.Rxc7 Rxc7: 'moves White's rook out of danger')
+    if(next&&next.move&&next.move.tr===mv.tr&&next.move.tc===mv.tc)d=d.filter(x=>!/^(chases|hits|pins) /.test(x)&&!(cap&&/^(takes the open|gets the|makes a passed|pushes a passed|stakes out|develops) /.test(x)));   // RV49: a piece that captures and is taken there next holds no file, is out of no danger, is no passed pawn and stands in no center (18.Rxc7 Rxc7: 'moves White's rook out of danger')
     /* RV49: a capture is what the move did, so it leads: 'puts a pawn in the center, and trades pawns', 'backs up the queen, and gives up a rook for a knight' said it last, and
        with two other readings above it (10...dxe4) it was not said at all */
     const kc=took?d.findIndex(x=>/^(?:wins|trades|gives up|takes back|starts a trade|takes the (?!open ))/.test(x)):-1;if(kc>0)d.unshift(d.splice(kc,1)[0]);
