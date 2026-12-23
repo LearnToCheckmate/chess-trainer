@@ -1,4 +1,4 @@
-// Chess Trainer service worker
+// The app's service worker
 // app code (app.js, index.html, navigations): NETWORK-FIRST so updates land immediately when online.
 // static assets (icons, wasm, manifest): cache-first (fast, and the 7MB engine isn't re-downloaded).
 // IMPORTANT: only same-origin GETs are handled. Cross-origin requests (Firestore realtime,

@@ -1,0 +1,160 @@
+#!/usr/bin/env node
+// gates/app-settings.js - ONE PLACE HOLDS THE APP'S NAME, ADDRESS AND SELLER: app-settings.json at the root of the repository.
+// [WB1, batch 18 #557, builder seat B3; jobs/one-place-holds-the-apps-name-address-and-seller-2026-12-23]
+//
+// WHY A SCRIPT AND NOT A LOOK-UP: the site is served as plain files, with no build step on the server. So a file that shows one of the six values
+// carries a MARK where the value stands, this script writes the value there, and the filled file is the one that is committed and served.
+// Change a value in app-settings.json, build, and every place changes. Nobody types the name or the address in a file: gate 516 refuses it.
+//
+//   node gates/app-settings.js write                           fill every mark in the tree (gates/build.sh does this on every real build)
+//   node gates/app-settings.js check                           change nothing; exit 1 and name each file that is out of date; say what is still empty
+//   node gates/app-settings.js out <dir> [--settings <file>]   the same files filled from another settings file, written under <dir> (a trial)
+//
+// THE MARKS
+//   .html, every one at the root and under site/ and store/ (not chess-tracker.html, the project's old plan page):
+//     data-app="name"                      the element's whole content is that value
+//     data-app="Terms of Service · {name}" the same with words around it
+//     data-app-href="{address}terms.html"  the value stands in that attribute (href here; content, src and any other work the same way)
+//   chess.jsx and functions/index.js: the one line   const APP_SET={...};   // app-settings.json
+//   manifest.webmanifest: its "name" and its "short_name".
+//   <file>.tpl under site/, store/, android/ or ios/, for a file that cannot carry a mark (JSON, XML, Gradle, YAML, text): {{name}}, or
+//     {{package|the words to write while it is empty}}. <file>, beside it, is written from it.
+//
+// THE VALUES: name, shortName, address (whole, ending in /), seller, email, package. Made from them: NAME (capitals), host (the address as people
+//   read it: no https://, no last /), logo (the wordmark in its two colours), mailto (the email as a link; .html only).
+//
+// AN EMPTY VALUE IS KUNAL'S TO FILL IN, and nobody invents one. Where it should stand the element shows its data-gap words, or
+//   "[to be filled in before the store opens]", and carries class ph, the colour the pages mark a gap with; an attribute that needs it is left out.
+'use strict';
+const fs=require('fs'),path=require('path');
+const KEYS=['name','shortName','address','seller','email','package'];
+const GAP='[to be filled in before the store opens]';
+const PLAN_PAGES=['chess-tracker.html','chess-tracker.template.html'];   // gen_tracker.py's page about the project, not the app
+const FOLDERS=['site','store','android','ios'];                          // read when they are there
+const JS_FILES=['chess.jsx','functions/index.js'];
+const JS_LINE=/^(const APP_SET=)\{.*\}(;[ \t]*\/\/ app-settings\.json.*)$/gm;
+
+// ── THE SETTINGS FILE ──────────────────────────────────────────────────────────────────────────────────────────
+function read(file){
+  let S;const name=path.basename(file);
+  try{S=JSON.parse(fs.readFileSync(file,'utf8'));}catch(e){throw new Error(name+' cannot be read: '+e.message);}
+  const bad=[];
+  for(const k of KEYS)if(typeof S[k]!=='string')bad.push('"'+k+'" is missing or is not text');
+  for(const k of Object.keys(S))if(!KEYS.includes(k))bad.push('"'+k+'" is not one of its six values');
+  if(!bad.length){
+    for(const k of KEYS)if(S[k]!==S[k].trim()||/[\u0000-\u001f\u2028\u2029]/.test(S[k]))bad.push('"'+k+'" has a space at an end or a line break in it');
+    for(const k of ['name','shortName','address'])if(!S[k])bad.push('"'+k+'" is empty: the app cannot do without it');
+    if(S.address&&!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[A-Za-z0-9._~-]+)*\/$/.test(S.address))bad.push('"address" is not of the form https://name.example/ or https://name.example/path/, with the / at the end');
+    if(S.email&&!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(S.email))bad.push('"email" is not an email address');
+    if(S.package&&!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(S.package))bad.push('"package" is not of the form com.example.app (small letters, digits and _)');
+  }
+  if(bad.length)throw new Error(name+': '+bad.join('; '));
+  return S;
+}
+const emptyKeys=(S)=>KEYS.filter(k=>!S[k]);
+function values(S){return Object.assign({},S,{NAME:S.name.toUpperCase(),host:S.address.replace(/^https:\/\//,'').replace(/\/$/,'')});}
+
+// ── ONE FILE OF EACH KIND ──────────────────────────────────────────────────────────────────────────────────────
+const esc=(s)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const HTML_ONLY={
+  logo:(S)=>{const w=S.name.split(/\s+/);return esc(w[0])+'<span>'+esc(w.slice(1).join(''))+'</span>';},   // the first word white, the rest blue, run together
+  mailto:(S)=>S.email?'<a href="mailto:'+esc(S.email)+'">'+esc(S.email)+'</a>':''};
+// a mark's words with its values put in; null when a value it needs is empty
+function expand(tpl,S,where,inTag){
+  const V=values(S);const known=(k)=>Object.prototype.hasOwnProperty.call(V,k)||(!inTag&&Object.prototype.hasOwnProperty.call(HTML_ONLY,k));
+  const t=/[{}]/.test(tpl)?tpl:'{'+tpl+'}';let empty=false,n=0;
+  const out=t.replace(/\{([^{}]*)\}/g,(m,k)=>{if(!known(k))throw new Error(where+': "'+k+'" is not a value of app-settings.json (in the mark "'+tpl+'")');
+    n++;const v=HTML_ONLY[k]?HTML_ONLY[k](S):esc(V[k]);if(!v)empty=true;return v;});
+  if(!n||/[{}]/.test(t.replace(/\{[^{}]*\}/g,'')))throw new Error(where+': the mark "'+tpl+'" names no value, or has a brace too many');
+  return empty?null:out;
+}
+function fillHtml(text,S,file){
+  let out='',at=0,marks=0;
+  const token=/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>|<([a-zA-Z][\w-]*)((?:\s+[^\s"'<>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>=`]+))?)*)(\s*\/?)>/g;
+  let m;while((m=token.exec(text))){
+    if(!m[2]||!/\sdata-app(?:[\s=-]|$)/.test(m[3]))continue;                    // a comment, a script, a style, or an element with no mark
+    const tag=m[2],where=file+' <'+tag+'>',attrs=[];
+    for(const a of m[3].matchAll(/(\s+)([^\s"'<>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>=`]+)))?/g))attrs.push({sp:a[1],k:a[2],v:a[3]!==undefined?a[3]:a[4]!==undefined?a[4]:a[5],raw:a[0]});
+    const get=(k)=>attrs.find(a=>a.k===k);
+    const put=(k,v,before)=>{const a=get(k);if(a){if(a.v!==v){a.v=v;a.raw=a.sp+k+'="'+v+'"';}}else attrs.splice(before<0?attrs.length:before,0,{sp:' ',k,v,raw:' '+k+'="'+v+'"'});};
+    const drop=(k)=>{const i=attrs.findIndex(a=>a.k===k);if(i>=0)attrs.splice(i,1);};
+    for(const a of attrs.filter(a=>/^data-app-/.test(a.k))){const k=a.k.slice(9);if(!k||!a.v)throw new Error(where+': the mark '+a.k+' is empty');
+      const v=expand(a.v,S,where,true);if(v===null)drop(k);else put(k,v,attrs.indexOf(a));marks++;}
+    const whole=get('data-app');let end=token.lastIndex,inner=null;
+    if(whole){if(!whole.v)throw new Error(where+': the mark data-app is empty');if(/\//.test(m[4]))throw new Error(where+': an element that closes itself has no content to fill');
+      const same=new RegExp('<(/?)'+tag+'\\b[^>]*>','gi');same.lastIndex=end;let depth=1,c;while(depth&&(c=same.exec(text)))depth+=c[1]?-1:1;
+      if(depth)throw new Error(where+': the marked element is never closed');
+      end=c.index;const v=expand(whole.v,S,where,false);const cls=(get('class')||{v:''}).v.split(/\s+/).filter(x=>x&&x!=='ph');
+      if(/\sdata-app/.test(text.slice(token.lastIndex,end)))throw new Error(where+': a mark stands inside another mark');
+      if(v===null){const g=get('data-gap');inner=g&&g.v?g.v:GAP;put('class',cls.concat('ph').join(' '),0);}
+      else{inner=v;if(get('class')){if(cls.length)put('class',cls.join(' '),0);else drop('class');}}
+      marks++;}
+    out+=text.slice(at,m.index)+'<'+tag+attrs.map(a=>a.raw).join('')+m[4]+'>'+(inner===null?'':inner);
+    at=inner===null?token.lastIndex:end;token.lastIndex=at;
+  }
+  return {text:out+text.slice(at),marks};
+}
+function fillJs(text,S,file){
+  const n=(text.match(JS_LINE)||[]).length;
+  if(n!==1)throw Object.assign(new Error(file+': the line "const APP_SET={...};   // app-settings.json" must stand there once; it stands there '+n+' times'),{noLine:n===0});
+  return {text:text.replace(JS_LINE,(m,a,b)=>a+JSON.stringify(S)+b),marks:1};
+}
+function fillManifest(text,S,file){
+  let d;try{d=JSON.parse(text);}catch(e){throw new Error(file+' cannot be read: '+e.message);}
+  if(d.name===S.name&&d.short_name===S.shortName)return {text,marks:2};
+  d.name=S.name;d.short_name=S.shortName;return {text:JSON.stringify(d,null,2)+'\n',marks:2};
+}
+function fillTpl(text,S,file){
+  const V=values(S),to=file.replace(/\.tpl$/,'');let marks=0;
+  const put=/\.(json|webmanifest)$/.test(to)?(s)=>JSON.stringify(s).slice(1,-1):/\.(xml|plist|html|svg|storyboard|entitlements)$/.test(to)?esc:(s)=>s;
+  const out=text.replace(/\{\{([^{}|]*)(?:\|([^{}]*))?\}\}/g,(m,k,alt)=>{if(!Object.prototype.hasOwnProperty.call(V,k))throw new Error(file+': "'+k+'" is not a value of app-settings.json');
+    marks++;return put(V[k]||(alt===undefined?GAP:alt));});
+  if(!marks)throw new Error(file+': a template with no {{value}} in it');
+  return {text:out,marks};
+}
+
+// ── THE FILES ──────────────────────────────────────────────────────────────────────────────────────────────────
+function walk(root,dir,out){let es=[];try{es=fs.readdirSync(path.join(root,dir),{withFileTypes:true});}catch(e){return out;}
+  for(const e of es){if(e.name==='node_modules'||e.name.startsWith('.git'))continue;const r=dir+'/'+e.name;if(e.isDirectory())walk(root,r,out);else if(e.isFile())out.push(r);}return out;}
+// every file that carries a value: {file: what is written, from: what it is written from, fill}
+function files(root){
+  const out=[];const has=(f)=>fs.existsSync(path.join(root,f));
+  for(const f of fs.readdirSync(root).sort())if(/\.html$/.test(f)&&!PLAN_PAGES.includes(f))out.push({file:f,from:f,fill:fillHtml});
+  if(has('manifest.webmanifest'))out.push({file:'manifest.webmanifest',from:'manifest.webmanifest',fill:fillManifest});
+  for(const f of JS_FILES)if(has(f))out.push({file:f,from:f,fill:fillJs});
+  for(const d of FOLDERS)for(const f of walk(root,d,[]).sort()){
+    if(/\.tpl$/.test(f))out.push({file:f.replace(/\.tpl$/,''),from:f,fill:fillTpl});
+    else if(/\.html$/.test(f)&&(d==='site'||d==='store'))out.push({file:f,from:f,fill:fillHtml});}
+  return out;
+}
+// what each of them says today and what it should say
+function compute(root,S,only){
+  return files(root).filter(f=>!only||only.includes(f.file)).map(f=>{const src=fs.readFileSync(path.join(root,f.from),'utf8');const r=f.fill(src,S,f.from);
+    const now=f.from===f.file?src:(()=>{try{return fs.readFileSync(path.join(root,f.file),'utf8');}catch(e){return null;}})();
+    return {file:f.file,from:f.from,now,text:r.text,marks:r.marks,ok:now===r.text};});
+}
+const EMPTY_WORDS={seller:'the seller\'s name',email:'the support email',package:'the package name for the stores'};
+function sayEmpty(S){const e=emptyKeys(S);return e.length?'Still his to fill in: '+e.map(k=>EMPTY_WORDS[k]+' ("'+k+'")').join(', ')+'. Pages mark the place; nothing invents it.':'Nothing is empty.';}
+
+module.exports={KEYS,GAP,FOLDERS,PLAN_PAGES,JS_FILES,read,values,emptyKeys,sayEmpty,files,compute,fillHtml,fillJs,fillManifest,fillTpl,walk};
+
+if(require.main===module){
+  const root=path.resolve(__dirname,'..'),a=process.argv.slice(2),cmd=a[0];
+  const opt=(k)=>{const i=a.indexOf(k);return i<0?null:a[i+1];};
+  try{
+    if(cmd==='write'||cmd==='check'){
+      const S=read(path.join(root,'app-settings.json'));const rows=compute(root,S),old=rows.filter(r=>!r.ok);
+      if(cmd==='write'){for(const r of old)fs.writeFileSync(path.join(root,r.file),r.text);
+        console.log('app-settings: '+(old.length?'wrote '+old.map(r=>r.file).join(', '):'every file already says what app-settings.json says')+' ('+rows.length+' files, '+rows.reduce((s,r)=>s+r.marks,0)+' places)');}
+      else if(old.length){console.log('OUT OF DATE: '+old.map(r=>r.file).join(', ')+(old.length>1?' do':' does')+' not say what app-settings.json says. Run: node gates/app-settings.js write');process.exitCode=1;}
+      else console.log('app-settings: up to date ('+rows.length+' files, '+rows.reduce((s,r)=>s+r.marks,0)+' places)');
+      console.log('app-settings: '+sayEmpty(S));
+    }else if(cmd==='out'&&a[1]&&!a[1].startsWith('--')){
+      const S=read(path.resolve(opt('--settings')||path.join(root,'app-settings.json')));const dir=path.resolve(a[1]);
+      if(dir===root)throw new Error('out writes a trial somewhere else; for the tree itself use write');
+      const only=opt('--only');const rows=compute(root,S,only?only.split(','):null);if(!rows.length)throw new Error('no such file: '+only);
+      for(const r of rows){const p=path.join(dir,r.file);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,r.text);}
+      console.log('app-settings: '+rows.length+' files for "'+S.name+'" written under '+dir);
+    }else{console.error('usage: node gates/app-settings.js write | check | out <dir> [--settings <file>] [--only <file,file>]');process.exitCode=2;}
+  }catch(e){console.error('app-settings: '+e.message);process.exitCode=e.noLine?3:2;}
+}
