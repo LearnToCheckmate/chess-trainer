@@ -1,0 +1,33 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--433",
+ "about": "QA49 (batch 18, B17), the final read's T4: 'the words are in a white bubble and whole' (drive/bubble.js, gates 433 and 437) picked the text's box because it scrolls and then accepted any box that scrolls. It reads the first character at the top and the last one with the text really scrolled to its end, each inside everything that cuts it. Gate 433's bubble lines on Tactics, Puzzles and the drill at his phone and 320x568, upright.",
+ "gate": "gates/regress/433-after-a-move-the-white-bubble.js",
+ "env": {
+  "CT_G433_GEOS": "kunal761,se",
+  "CT_G433_SCREENS": "tactics,puzzles,drill"
+ },
+ "checks": [
+  "TC-LY26b "
+ ],
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "small",
+   "match": "^se "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-bubble-cuts-its-words-and-does-not-scroll",
+   "patch": "breaks/qa49-the-bubble-cuts-its-words-and-does-not-scroll.diff",
+   "why": "the bubble's text keeps its own height inside a box that cuts it, so words longer than the room end at the bubble's foot and no finger can bring the rest",
+   "mustFailIn": [
+    "small"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}

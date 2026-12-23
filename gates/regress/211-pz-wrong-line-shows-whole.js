@@ -35,7 +35,7 @@ const SKINS=(process.env.CT_G211_SKINS||'classic,medieval').split(',');
 // (173, 104, 104@350, 104, 217) on a trial of a33b4ddf's chess.jsx (73eff6f2a05f, the tree before that job). The old row is kept beside it.
 const PIN={'375x761':{top:226,w:375},'320x568':{top:138,w:320} /* RE-PINNED batch 18 LY24's short-phone part (his Desk 227: under 700 tall the count row is under the buttons and its 50 comes out of the slot above the board, the board full width): 188 -> 138, measured on trial cb5f93e73622 */,'375x568':{top:132.5,w:375},'375x679':{top:226,w:375},'390x844':{top:226,w:390}};   // was {'375x761':{top:173,w:375},'320x568':{top:104,w:320},'375x568':{top:104,w:350},'375x679':{top:104,w:375},'390x844':{top:217,w:390}} -   // the last three measured at #554 B2 on trial 96c417628f2c (the pre-fix head), classic and medieval alike [jobs/gate-211s-other-geometry-override-...-2026-11-27]
 const SECOND=/^✗ Kf1 is not a check, and the mate needs one now\. Tap \u{1F441} to see the move\.$/u;
-const lines=async(b)=>{const x=await Z.said(b);return x&&/^✗/.test(x.t)?[x]:[];};
+const lines=(b)=>Z.crosses(b);   /* QA49 (batch 18): the bubble's line AND any other line on the screen that starts with the cross - it was the bubble's line or nothing, so 'one element' could not fail */
 // pinVerdict(pin, board) - the pin line's three branches as one pure function, so each can be driven without a browser [#554 B2, the
 // orchestrator's verdict on jobs/gate-211s-other-geometry-override-can-never-pass-because-its-pins-carry-two-geometries-2026-11-27: 'a selftest
 // arm for each branch of gate 211, the NOT CHECKED branch included']: 'pass' (a pin, the board on it), 'fail' (a pin, the board off it, or no
