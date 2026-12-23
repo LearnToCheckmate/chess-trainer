@@ -13,6 +13,7 @@
 // CONTROL-RECORD: 8a7d3ec4 2026-12-14 total=46 red=3 scope=env:CT_SRC=m-noext-md5-95a7372f3ee9 how=BR7: rule-A chess.jsx with the review's handed-in lossWin ignored (brilliantGate recomputes it) - A3, A4 and A5 red
 // CONTROL-RECORD: 8a7d3ec4 2026-12-14 total=46 red=2 scope=env:CT_SRC=m-nolinea-md5-52827ea07ebb how=BR7: rule-A chess.jsx with ext.lineA ignored (the regrade preview's old side graded at 3.6754 too) - H5 and A5 red
 // CONTROL-RECORD: 8a7d3ec4 2026-12-14 total=46 red=2 scope=env:CT_SRC=m-nobump-md5-242929b11d63 how=BR7: rule-A chess.jsx with GRADE_VER's rule-3 digit left at 4 - H4 and H6 red (a review stamped with the current version lists 21.R1xb6)
+// CONTROL-RECORD: 0c68e64b 2026-12-23 total=51 red=3 scope=env:CT_SRC=ruleA.jsx-md5-48b6e9086f0a how=BR10 (batch 18, B4): RULE A AS IT STOOD, the nearest thing to the tree before that this gate can load (0c68e64b's chess.jsx with GRADE_VER's rule-3 digit back at 5, the grader ignoring the Quick numbers (_lwQ null) and the cap never waived (capWaived false); 356f686c's own chess.jsx lacks names engine-extract reads, so it cannot run here at all) - TC-R194a H4 (GRADE_VER 15), H7 (the regrade of a Deep review stamped 15 lists nothing for 33.Reg6+) and H10 (the gate refuses 33.Reg6+ at Deep) red; the real tree 56/0
 'use strict';
 // gates/regress/116-brilliant-rule-3.js - BRILLIANT RULE 3, ON BY DEFAULT WITH ITS SWITCH. US-R127 / TC-R194a..k.
 //

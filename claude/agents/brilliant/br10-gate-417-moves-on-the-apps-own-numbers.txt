@@ -1,0 +1,50 @@
+chess.jsx a5b5b8295d0e
+# qxa2 (his opponent)-Kunal2023 26...Qxa2 [chess.com Brilliant] key glnwxwc-6
+   Quick: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | -476>-515 best b1c1 gave up 0 (Quick null) loss 0/220 waived after 5.15 sac true
+   Deep: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | -532>-466 best b1c1 gave up 2.88 (Quick 0) loss 66/220 after 4.66 sac true
+   Deeper: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | -537>-557 best b1c1 gave up 0 (Quick 0) loss 0/220 waived after 5.57 sac true
+   Deepest: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | -561>-570 best b1c1 gave up 0 (Quick 0) loss 0/220 waived after 5.7 sac true
+# qxa2 (his opponent)-Kunal2023 24...Qc1+ [chess.com Great] key glnwxwc-6
+   Quick: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | -534>-548 best d2c1 gave up 0 (Quick null) loss 0/220 waived after 5.48 sac true
+   Deep: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | -552>-585 best d2c1 gave up 0 (Quick 0) loss 0/220 waived after 5.85 sac true
+   Deeper: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | -581>-590 best d2c1 gave up 0 (Quick 0) loss 0/220 waived after 5.9 sac true
+   Deepest: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | -578>-585 best d2c1 gave up 0 (Quick 0) loss 0/220 waived after 5.85 sac true
+# 174087094684 Kunal2023-bono2 33.Reg6+ [chess.com Brilliant] key gy1et78-92
+   Quick: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 861>911 best e6e3 gave up 0 (Quick null) loss 0/220 waived after 9.11 sac true
+   Deep: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 1170>1601 best e6e3 gave up 0 (Quick 0) loss 0/220 waived after 16.01 sac true
+   Deeper: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 1717>99000 best d6g3 gave up 0 (Quick 0) loss 0/220 waived after 99 sac true
+   Deepest: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 98900>99000 best e6e3 gave up 0 (Quick 0) loss 0/220 waived after 99 sac true
+# 186474370120 Kunal2023-WataGwaan76 20.Bxa6 [chess.com Brilliant] key gnqrqch-69
+   Quick: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 311>284 best b4b5 gave up 1.87 (Quick null) loss 27/220 after 2.84 sac true
+   Deep: BRILLIANT | rule A as it stood - | no Quick numbers - | cap never waived B | line 8.21 everywhere B | 341>282 best b4b5 gave up 3.97 (Quick 1.87) loss 59/220 after 2.82 sac true
+   Deeper: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 381>331 best b4b5 gave up 3.08 (Quick 1.87) loss 50/220 after 3.31 sac true
+   Deepest: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 379>381 best b4b5 gave up 0 (Quick 1.87) loss 0/220 after 3.81 sac true
+# 184628225358 abdallah050195-Kunal2023 18.Nf6+ [chess.com Brilliant] key gzq4fbd-48
+   Quick: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 365>369 best d7f6 gave up 0 (Quick null) loss 0/220 after 3.69 sac true
+   Deep: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 449>393 best a1e1 gave up 2.98 (Quick 0) loss 56/220 after 3.93 sac true
+   Deeper: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 420>387 best a1e1 gave up 1.83 (Quick 0) loss 33/220 after 3.87 sac true
+   Deepest: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 435>410 best a1e1 gave up 1.32 (Quick 0) loss 25/220 after 4.1 sac true
+# 185163502752 Kunal2023-ZvhnHsJ 18.Rxe4 [chess.com Brilliant] key gr2iaxo-62
+   Quick: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 65>43 best e1e3 gave up 2 (Quick null) loss 22/90 after 0.43 sac true
+   Deep: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 65>45 best a4a5 gave up 1.82 (Quick 2) loss 20/90 after 0.45 sac true
+   Deeper: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 68>30 best e1e3 gave up 3.47 (Quick 2) loss 38/90 after 0.3 sac true
+   Deepest: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 64>40 best e1e2 gave up 2.19 (Quick 2) loss 24/90 after 0.4 sac true
+# 173897575624 Kunal2023-mahmoudkamel77 30.Rae1 [chess.com Brilliant] key g8pxtws-69
+   Quick: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 476>415 best a1f1 gave up 3.06 (Quick null) loss 61/220 after 4.15 sac true
+   Deep: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 490>428 best c2f2 gave up 3 (Quick 3.06) loss 62/220 after 4.28 sac true
+   Deeper: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 520>479 best b2b4 gave up 1.79 (Quick 3.06) loss 41/220 after 4.79 sac true
+   Deepest: BRILLIANT | rule A as it stood B | no Quick numbers B | cap never waived B | line 8.21 everywhere B | 547>478 best b2b4 gave up 2.91 (Quick 3.06) loss 69/220 after 4.78 sac true
+# 184766858946 Kunal2023-homfran 19.Nf1 [chess.com Brilliant] key gfad2rs-71
+   Quick: Good | rule A as it stood - | no Quick numbers - | cap never waived - | line 8.21 everywhere B | 12>-44 best h5h3 gave up 5.15 (Quick null) loss 56/90 after -0.44 sac true
+   Deep: Good | rule A as it stood - | no Quick numbers - | cap never waived - | line 8.21 everywhere B | 11>-42 best h5h3 gave up 4.87 (Quick 5.15) loss 53/90 after -0.42 sac true
+   Deeper: Good | rule A as it stood - | no Quick numbers - | cap never waived - | line 8.21 everywhere B | 9>-47 best h5h3 gave up 5.14 (Quick 5.15) loss 56/90 after -0.47 sac true
+   Deepest: Good | rule A as it stood B | no Quick numbers B | cap never waived - | line 8.21 everywhere B | -11>-45 best h5h3 gave up 3.12 (Quick 5.15) loss 34/90 after -0.45 sac true
+# 174331795882 Kunal2023-KyokaSuigetsu_0 38...Kb5 [chess.com Inaccuracy] key gpb09fl-97
+   Quick: Inaccuracy | rule A as it stood - | no Quick numbers - | cap never waived - | line 8.21 everywhere B | -747>-527 best a2c3 gave up 6.55 (Quick null) loss 220/220 waived after 5.27 sac true
+   Deep: Inaccuracy | rule A as it stood - | no Quick numbers - | cap never waived - | line 8.21 everywhere B | -824>-575 best e4c3 gave up 6.15 (Quick 6.55) loss 249/220 waived after 5.75 sac true
+   Deeper: Good | rule A as it stood - | no Quick numbers - | cap never waived - | line 8.21 everywhere B | -848>-625 best e4c3 gave up 4.88 (Quick 6.55) loss 223/220 waived after 6.25 sac true
+   Deepest: Good | rule A as it stood - | no Quick numbers - | cap never waived - | line 8.21 everywhere B | -859>-641 best a2c3 gave up 4.57 (Quick 6.55) loss 218/220 waived after 6.41 sac true
+# HARNESS numbers 33.Reg6+ Quick: BRILLIANT | rule A as it stood B | no Quick B | cap never waived B | line 8.21 B | gave up 2.91 (Quick null) loss 156/220 waived after 7.05
+# HARNESS numbers 33.Reg6+ Deep: BRILLIANT | rule A as it stood - | no Quick - | cap never waived - | line 8.21 B | gave up 5.36 (Quick 2.91) loss 960/220 waived after 7.71
+# HARNESS numbers 33.Reg6+ Deeper: BRILLIANT | rule A as it stood - | no Quick - | cap never waived - | line 8.21 B | gave up 3.83 (Quick 2.91) loss 906/220 waived after 8.65
+# HARNESS numbers 33.Reg6+ Deepest: BRILLIANT | rule A as it stood - | no Quick B | cap never waived - | line 8.21 B | gave up 1.55 (Quick 2.91) loss 1500/220 waived after 11.27
