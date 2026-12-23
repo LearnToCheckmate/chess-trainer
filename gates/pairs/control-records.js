@@ -97,7 +97,7 @@ function runJobs(o){
     // --one-break: a line needs one caught break. The real code and the first break; the next one only while the real code passed and none is caught yet (a miss stays in the verdict)
     if(o['one-break'])for(let k=1;k<names.length&&r.tries[0]&&r.tries[0].outcome==='PASSED'&&!r.tries.some(t=>t.outcome==='CAUGHT');k++){const x=RP.runJob(j,{base:r.base,only:names[k]});r.tries.push(...x.tries);r.findings.push(...x.findings);}
     const {txt}=RP.writeReport([r],'--job '+id);console.log(txt.split('\n').slice(2).join('\n').trimEnd());   // the machine's own verdict, whole
-    const S={kind:'pairs',id:j.job,gate:j.gate,env:j.env||null,base:r.base||'',date:today(),at:new Date().toISOString(),verdict:r.verdict,tries:r.tries.map(t=>({name:t.name,why:((j.breaks||[]).find(b=>'break:'+b.name===t.name)||{}).why||'',md5:t.bundleMd5,outcome:t.outcome,detail:t.detail,secs:t.secs,situations:t.situations,log:t.log,
+    const S={kind:'pairs',id:id.replace(/\.json$/,''),job:j.job,gate:j.gate,env:j.env||null,base:r.base||'',date:today(),at:new Date().toISOString(),verdict:r.verdict,tries:r.tries.map(t=>({name:t.name,why:((j.breaks||[]).find(b=>'break:'+b.name===t.name)||{}).why||'',md5:t.bundleMd5,outcome:t.outcome,detail:t.detail,secs:t.secs,situations:t.situations,log:t.log,
       runs:(()=>{try{return readRuns(fs.readFileSync(path.join(ROOT,t.log),'utf8'));}catch(e){return [];}})()}))};
     keep(o.store,S);say(S);if(r.verdict!=='CHECKED'&&r.verdict!=='PARTIAL')bad++;}
   return bad?1:0;
