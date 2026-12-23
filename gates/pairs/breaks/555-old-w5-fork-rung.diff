@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 738183bf..0401d1c5 100644
+index 1945aac5..d7596a19 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3023,15 +3023,11 @@ function rtLadder0(a,ctx,V,L,w8only){
-     const f=rtForkT(g3.board,rep.tr,rep.tc,M).filter(x=>x.t!=='k'||true);
-     if(f.length>=2&&!(small&&f.some(x=>x.t!=='k'&&x.v>=3)))return {w:'W4',mid:rtCap(so)+' '+PL+' '+RN+', attacking '+V.P(M)+' '+RT_PW[f[0].t]+' on '+f[0].sq+' and '+RT_PW[f[1].t]+' on '+f[1].sq+' at once.',short:rtCap(so)+' '+PL+' '+RN+', attacking two pieces at once: '+f[0].sq+' and '+f[1].sq+'.',t:rtCap(so)+' '+PL+' '+RF+', attacking '+V.P(M)+' '+RT_PW[f[0].t]+' on '+f[0].sq+' and '+RT_PW[f[1].t]+' on '+f[1].sq+' at once.'};
+@@ -3027,15 +3027,11 @@ function rtLadder0(a,ctx,V,L,w8only){
+        still said first. */
+     if(F&&F.lost>=1&&post.board[rep.tr][rep.tc]&&!(F.threat&&F.threat.mate)&&seeSq(post,rep.tr,rep.tc,Ot)>=1){const p=fxPlain(ctx,V,F,null);if(p&&ladderClaimCheck(a,ctx,p).ok&&ladderEngineCheck(a,ctx,p,F).ok)return p;}
 -    // W5, from the engine (#555 B2): the threat is the null-move search after the reply (the sheet's threat), said as mate when it is
 -    // mate and named only when it is worth FX_THREAT_MIN or more. No sheet, no threat: the old rung looked only for a follow-up fork, skipped
 -    // every check (so a mate threat was invisible) and took the first fork it found - 21 of his 40 'threatening' sentences were not the
