@@ -14,6 +14,9 @@ const draw=(b,bd,arrows)=>b.page.evaluate(({bd,arrows})=>{const old=document.get
     for(const [c,w] of [['rgba(10,12,16,.75)',u*0.2],[a.color,u*0.13]])mk('line',{x1:sx,y1:sy,x2:bx,y2:by,stroke:c,'stroke-width':w,'stroke-linecap':'round'});
     const p=(k)=>[ex+ux*k,ey+uy*k].join(',')+' '+[bx-uy*(h*0.62+k),by+ux*(h*0.62+k)].join(',')+' '+[bx+uy*(h*0.62+k),by-ux*(h*0.62+k)].join(',');mk('polygon',{points:p(1.6),fill:'rgba(10,12,16,.75)'});mk('polygon',{points:p(0),fill:a.color});}
   document.body.appendChild(s);},{bd,arrows});
+// wait for the frame where the piece has left `fr` and stands on `to` (the cells of the board grid, read as the page draws them)
+const landed=(b,bd,fr,to,ms)=>b.page.waitForFunction(({flip,fr,to})=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((p,q)=>q.getBoundingClientRect().width-p.getBoundingClientRect().width)[0];if(!g)return false;const c=[...g.children].slice(0,64);
+  const at=(q)=>{const f=q.charCodeAt(0)-97,r=+q[1]-1,col=flip?7-f:f,row=flip?r:7-r;return c[row*8+col];};const has=(q)=>{const e=at(q);return !!e&&!!e.querySelector('svg,img');};return !has(fr)&&has(to);},{flip:bd.flip,fr,to},{timeout:ms||9000,polling:50}).then(()=>true).catch(()=>false);
 const clip=(bd)=>({x:Math.floor(bd.x),y:Math.floor(bd.y),width:Math.ceil(bd.w)+1,height:Math.ceil(bd.h)+1});
 (async()=>{const b=await L.launch({geo:'kunal761',name:'br8-shots',dpr:2,store:S8.store(games)});await b.open();await b.tile('Review');await b.settle(1000);let cur=null;
   await b.page.addStyleTag({content:'.br8-nobadge div[style*="z-index: 7"][style*="pointer-events: none"]{visibility:hidden!important}'});
@@ -25,7 +28,9 @@ const clip=(bd)=>({x:Math.floor(bd.x),y:Math.floor(bd.y),width:Math.ceil(bd.w)+1
     const bd=await b.board();await b.page.evaluate(()=>document.body.classList.add('br8-nobadge'));await draw(b,bd,[his,mi]);await b.page.screenshot({path:path.join(O,'board-'+x.n+'.png'),clip:clip(bd)});await draw(b,bd,[]);await b.page.evaluate(()=>document.body.classList.remove('br8-nobadge'));
     let note='';
     if(PHONE){await D.goPly(b,x.i+1);await b.settle(500);await b.shot('marked-'+x.n);await D.gradeSheet(b,true);await b.settle(350);const chip=b.page.locator('button[aria-label^="A brilliant move was here: "]').first();const c=await chip.count();note=c?await chip.getAttribute('aria-label'):'NO CHIP';await b.shot('sheet-'+x.n);
-      if(c){await chip.click();await b.page.waitForFunction(()=>{const q=document.querySelector('[data-ct="rev-bestline"]');return q&&/\S/.test(q.innerText);},null,{timeout:15000}).catch(()=>{});await b.settle(640);await b.shot('phone-'+x.n);note+=' | '+await b.page.evaluate(()=>{const q=document.querySelector('[data-ct="rev-bestline"]');return q?q.innerText.replace(/\s+/g,' ').trim():'no line';});}
+      if(c){await chip.click();const fr=x.uci.slice(0,2),to=x.uci.slice(2,4);const f=await landed(b,bd,fr,to);await b.shot('phone-'+x.n);note+=(f?'':' | FRAME NOT SEEN')+' | '+await b.page.evaluate(()=>{const q=document.querySelector('[data-ct="rev-bestline"]');return q?q.innerText.replace(/\s+/g,' ').trim():'no line';});
+        const sh=await b.page.evaluate(()=>{const q=document.querySelector('[data-ct="rev-grade-sheet"]');return q?Math.round(q.getBoundingClientRect().top*10)/10:null;});note+=' | sheet top '+sh+', board bottom '+Math.round((bd.y+bd.h)*10)/10;
+        if(x.last){await landed(b,bd,x.last.slice(0,2),x.last.slice(2,4),6000);await b.shot('last-'+x.n);}}
       await D.gradeSheet(b,false).catch(()=>{});}
     console.log(x.n+' '+x.gid+' '+x.played+' > '+x.missed+' | the app: '+mb+(mb===x.missed?'':' DIFFERS')+' | flip '+bd.flip+' board '+bd.w+(note?' | '+note:''));}
   console.log('errs '+b.errs.length+' '+b.errs.slice(0,2).join(' | '));await b.close();console.log('SHOTS-DONE');process.exit(0);})().catch(e=>{console.log('SHOTS-FAILED '+(e&&e.stack||e));process.exit(1);});

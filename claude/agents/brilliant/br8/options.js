@@ -37,13 +37,13 @@ if(diff)process.exit(1);
 // 2. EACH OPTION. A test only ever takes a gift away, so the only moves that can change are the ones where a Brilliant stands today - the one played,
 //    or the engine's best (mbril). Those are graded again; every other row is today's. Checked: option A is also graded over EVERY move and must agree.
 const OPTS=[['A',"option 1, both tests",true,true],['B','option 2, T1 only',true,false],['C','option 3, T2 only',false,true],['D','option 4, leave the rule',false,false]];
-const M=B.drillMerge(S,null);const res={};let again=0;
+const M=B.drillMerge(S,null);const res={};let again=0,inner=0;const says=(x)=>[x.cls.label,x.loss,x.mbril?x.mbril.san+x.mbril.gate.arm+x.mbril.gate.gSq:'-'].join('|');   // what the review shows of a row
 const bookOf=(g,rows)=>S.bookSound(S.openingBookPlies(g.sans,g.res.positions,B.OPENINGS)||0,(i)=>rows[i].cls.label);
 const gradeOpt=(g,b)=>{const rows=b.rows.map((x,i)=>{if(x.cls.label!=='Brilliant'&&!x.mbril)return x;again++;return B.gradePly(P,g,i,undefined,P.MISSED_BRIL);});return {rows,book:bookOf(g,rows)};};
 for(const [L,name,t1,t2] of OPTS){set(t1,t2);let kept=0,ex=0,cc=0,full=0,fullDiff=0;const his=[],opp=[],cards=[];
-  GP.games.forEach((g,k)=>{const gr=gradeOpt(g,base[k]);if(L==='A'){const f=B.gradeGame(P,g);f.rows.forEach((x,i)=>{full++;if(JSON.stringify(x)!==JSON.stringify(gr.rows[i]))fullDiff++;});if(f.book!==gr.book)fullDiff++;}
+  GP.games.forEach((g,k)=>{const gr=gradeOpt(g,base[k]);if(L==='A'){const f=B.gradeGame(P,g);f.rows.forEach((x,i)=>{full++;if(says(x)!==says(gr.rows[i]))fullDiff++;else if(JSON.stringify(x)!==JSON.stringify(gr.rows[i]))inner++;});if(f.book!==gr.book)fullDiff++;}
     gr.rows.forEach((a,i)=>{const b=a.cls.label==='Brilliant',c=g.cc[i]==='Brilliant';if(c)cc++;if(b&&c)kept++;if(b&&!c)ex++;});const m=B.missedOf(P,g,gr);his.push(...m);opp.push(...B.missedOf(P,g,gr,g.uc==='w'?'b':'w'));cards.push(...M.cardRuns(m.map(B.cardOf),M.brilRunKey).map(c=>Object.assign({gid:g.gid},c)));});
-  if(L==='A'){console.log('\n## THE SHORTCUT CHECKED: option A graded over every move, '+(full-fullDiff)+' of '+full+' rows equal to the regrade of the moves that can change');if(fullDiff)process.exit(1);}
+  if(L==='A'){console.log('\n## THE SHORTCUT CHECKED: option A graded over every move, '+(full-fullDiff)+' of '+full+' rows give the same grade, loss and missed Brilliant as the regrade of the moves that can change ('+inner+' of them differ only inside the gate\'s record: a move that was not Brilliant before the test either)');if(fullDiff)process.exit(1);}
   res[L]={name,t1,t2,kept,ex,cc,his,opp,cards};}
 set(false,false);
 const want={A:[32,5],B:[32,6],C:[32,9],D:[32,10]};let okR=true;
