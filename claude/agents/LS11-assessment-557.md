@@ -63,6 +63,7 @@ CT_APP=<S>/base-b0ff3117.js node gates/regress/48-lesson-flow.js
 CT_APP=<S>/base-b0ff3117.js node gates/regress/156-lesson-stages.js
 CT_APP=<S>/base-b0ff3117.js node claude/agents/probes/557-ls11-lesson-probe.js 2b,rn,an,kr
 node claude/agents/probes/557-ls11-box-on-book.js
+node claude/agents/probes/557-ls11-first-move-look.js 12000000
 ```
 
 The three gate logs are in the seat's scratch folder (`<S>/out/g84-base-0b101929d23f.txt`, `g48-base-0b101929d23f.txt`,
@@ -284,12 +285,21 @@ is the basis for the cost estimates in the question below.
    Hints off: TC-LS-072 reads its opening prompt as "Stage 1 of 2 · Box it in: drive the king to the edge, until every
    square it can reach is on the edge of the board. · move 1", while TC-LS-074 reads King & Queen Mate's as "Your move
    (White) · 1 of 5 Using 💡 means this run won’t bank a day."
-2. **Two Bishops Mate's first note says "(Bc4+ mates faster here; the wall is the method to learn.)", and the probe's
-   engine does not agree.** Its 1.5-million-node search reads mate in 11 after the book's 1.Be5 (depth 43) and mate in 12
-   after 1.Bc4+ (depth 53). The note's claim came from #550's chess-correctness pass (`6c3914c7`; CHS-14 in
-   `docs/chess-correctness-2026-11-12`: "Two bishops: 1.Bc4 is mate in 16, after 1.Be5 no mate is seen at depth 22 if Black
-   plays best. Depth 22."). A mate distance from a search is an upper bound, so this is a reading to check with a longer
-   search or a tablebase, not a proven error. Lesson text; not touched.
+2. **Two Bishops Mate's first note says "(Bc4+ mates faster here; the wall is the method to learn.)", and a deeper search
+   says the opposite.** The app's own engine build, in node, 12 million nodes a position
+   (`claude/agents/probes/557-ls11-first-move-look.js`, output beside it):
+   - from the start position its best move is the book's 1.Be5, mate in 12 (depth 67);
+   - after 1.Be5 Black is mated in 11 (depth 71);
+   - after 1.Bc4+ Black is mated in 12 (depth 70). So 1.Bc4+ is one move slower than 1.Be5, not faster.
+   The probe's own 1.5-million-node look in the page read the same two numbers (11 and 12). The note's claim came from
+   #550's chess-correctness pass (`6c3914c7`; CHS-14 in `docs/chess-correctness-2026-11-12`: "Two bishops: 1.Bc4 is mate in
+   16, after 1.Be5 no mate is seen at depth 22 if Black plays best. Depth 22."). Gate 136 TC-R212o certifies it the same
+   way: its line in the #556 suite log reads "1.Be5 is not the quickest mate, and the first note names the quicker move,
+   which the engine confirms (Bc4+ M15 against Be5 647 at depth 22)". At depth 22 the engine does not yet see the mate
+   after 1.Be5, and the gate reads "no mate seen" as "slower". A mate distance from a search is an upper bound, and the
+   public tablebase cannot be asked from this container (the proxy refuses tablebase.lichess.ovh), so this is a strong
+   reading, not a proof. The same sentence opens the failure line's notes.
+   Lesson text and a gate's assertion; not touched.
 3. **Two observations for his look, not defects.** Between a stage's opening line and its closing line the stage's name is
    not on screen, only "move n". And the hint in the three stage lessons is squares only; the scripted lessons also give
    it in words.
