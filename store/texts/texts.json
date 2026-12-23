@@ -320,6 +320,7 @@
    "see": {
     "at": "discover",
     "words": [
+     "166 lessons",
      "Openings",
      "Gambits & Traps",
      "Endgames"
@@ -427,7 +428,7 @@
    "see": {
     "at": "tactics",
     "words": [
-     "1 / 13"
+     "1 of 13"
     ]
    },
    "count": {
@@ -450,7 +451,7 @@
    "see": {
     "at": "strategy",
     "words": [
-     "1 / 18"
+     "1 of 18"
     ]
    },
    "count": {
@@ -625,7 +626,8 @@
      "Milo",
      "Astrid",
      "Viktor",
-     "Master strength"
+     "500",
+     "2350"
     ]
    },
    "count": {
@@ -654,8 +656,7 @@
    "see": {
     "at": "bots",
     "words": [
-     "400",
-     "2400"
+     "Strength"
     ],
     "range": [
      400,

@@ -1,0 +1,15 @@
+import sys;sys.path.insert(0,'/tmp/claude-0/-home-user-chess-trainer/b6e970b2-dd05-5460-9815-e9766458d6a3/scratchpad/b15')
+from mkbreaks import brk,R
+import re
+brk('522-an-answer-the-privacy-page-denies','store/forms/answers.json','     "q": "Location: Approximate location",\n     "a": "Yes",','     "q": "Location: Approximate location",\n     "a": "No",')
+h=open(R+'store/forms/reviewers.html',encoding='utf-8').read()
+sec=re.search(r'<section class="part" data-need="nearby">.*?</section>\n',h,re.S).group(0)
+brk('522-a-part-that-needs-an-account-is-not-shown','store/forms/reviewers.html',sec,'')
+brk('522-copy-takes-the-question','store/forms/index.html','var t=document.getElementById(b.getAttribute("data-copy")).textContent;','var t=b.parentElement.querySelector(".ask").textContent;')
+c=open(R+'chess.jsx',encoding='utf-8').read()
+m=re.search(r"if\(!cloudUser[^;]{0,80}SIGN_ASK\[[^\]]*\]\)[^}]*\}",c)
+print(m and m.group(0))
+if m: brk('522-friends-opens-with-no-question','chess.jsx',m.group(0),'')
+brk('522-an-old-number-in-the-text','store/texts/texts.json','"t": "\u2022 166 lessons on openings, gambits and endgames",','"t": "\u2022 150 lessons on openings, gambits and endgames",')
+brk('522-chess-com-in-the-short-description','store/texts/texts.json','"short": "Review your games: see each mistake, the reason for it, and the better move.",','"short": "Review your Chess.com games: each mistake, the reason, and the better move.",')
+brk('522-the-lessons-do-not-arrive','lessons.js','window.CTLESSONS={OPENINGS','window.CTLESSON={OPENINGS')
