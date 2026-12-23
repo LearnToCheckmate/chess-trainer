@@ -3221,6 +3221,14 @@ As a player reading a review, the numbers and names I am shown are the ones of m
 - While a review runs the line counts moves, "Analyzing move 9 of 17", and its first promise of time goes by the game's length until the app has measured its own pace. (TC-RV62a, TC-RV62b, TC-RV62c)
 - On the summary each player's name is on one line, cut with dots where it does not fit, with the result beside it; two ordinary names read as they did. (TC-RV62d, TC-RV62e, TC-RV62f)
 - The engine's line and the best three lines are numbered from the move on the board, also where the same position came up earlier in the game. (TC-RV62g, TC-RV62h, TC-RV62i)
+### US-R318 Practice your mistakes is on Review from the first day
+*Added in batch 18 (#557, builder seat B8), jobs/practice-your-mistakes-shows-before-the-first-mistake-2026-12-23 (DR10), from the app audit's A4-10; put in the batch on 23 Dec 2026. Review had no Practice your mistakes row until a review saved a card, and it vanished again after the last one was fixed.*
+As a player on Review, I always see where the moves I missed go, also before I have any and after I have fixed them all.
+- With no card yet the card stands in its place, faded, and says "None yet"; a tap says "Review a game and the moves you missed land here." and opens nothing. (TC-DR10a, TC-DR10b)
+- After the last one is fixed it says "All fixed"; a tap says "All fixed. Review another game to add more." (TC-DR10e)
+- While the ones I fixed wait for their day it says "None due today", and a tap says when the next one comes back. (TC-DR10f)
+- With cards to practise it is as it was: the count, and a tap opens the drill. (TC-DR10d)
+- It never comes and goes, so nothing under it moves. (TC-DR10c)
 ### US-R337 The summary of my own game fits my screen, and says what it has to say once
 *Added in batch 18 (#557, builder seat B8), jobs/the-summary-of-his-own-games-fits-as-the-others-do-2026-12-23 (RV69): the final read of batch 18, 23 Dec 2026. When the app knew which side I played, which is every game of my own, the summary drew one box more between the names and the grades: on my phone held sideways the Skills row and its two buttons fell under the screen's foot, and upright I saw four whole grade rows and not the six I had picked. Every test and every picture had read a pasted game, which has no side.*
 As a player opening the review of a game I played, I see the same summary as for any other game, with nothing pushed off the screen, and the coach says in one place what it saw.
@@ -3330,6 +3338,14 @@ As a player learning to read chess notation, I tap squares on a board as big as 
 - Squares, Pieces and Symbols, the quiz's three answers and its Next are 44 points tall and in reach. (TC-LS20d, TC-LS20h)
 - Every word on the three tabs can be read, in whole lines, at 12 points or more. (TC-LS20g, TC-LS20h, TC-LS20j)
 - The page has one Back, to Discover, and one menu, and no tab bar, as every page with a board. (TC-LS20i)
+### US-R316 A quick tap never breaks a puzzle, and a move that waited is played on its own board
+*Added in batch 18 (#557, builder seat B10), jobs/a-quick-next-never-breaks-a-puzzle-2026-12-23 (PZ18), from the final read of the batch on 23 Dec 2026: Start training, a right first move, Next puzzle within half a second, and the app stopped on "Something went wrong"; Reset in that time left a board on which no move was possible. The reply had been played on whatever board was up by then. The whole family was read: the reply, the win that plays itself out, a drill card's line, an online puzzle that comes late, the opponent's move in an online game, and what the last puzzle leaves behind.*
+As a player who taps on before the last move has been drawn, I always have the board I asked for, whole, and I can move on it.
+- Next, Previous, Reset, Back, a tab, a new game, Flip, Hint or a step back while the app is about to move: the right board, no error, and a move is possible. (TC-PZ18)
+- Hint and Show in that moment are about the move I need next. (TC-PZ18)
+- A drill opened after a step back in a puzzle, or after another drill's end card, starts clean: I can move, and Hint and my moves get their words. (TC-PZ18)
+- An online puzzle that comes after I have gone on to something else is let go, and one I left for a game starts again when I come back. (TC-PZ18)
+- My opponent's move in an online game never touches the puzzle, lesson or game I am on. When my clock is running I am told at once, over the board I am on: "Your move in the online game", what was played, Go to the game or Later. (TC-PZ18)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
