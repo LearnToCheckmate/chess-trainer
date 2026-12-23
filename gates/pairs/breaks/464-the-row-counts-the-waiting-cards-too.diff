@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13705,5 +13705,5 @@
+   const startMistakes=()=>{const qs=mistakesDue(myMistakesRef.current,dayNo(Date.now()));/* DR7: a card answered right is not dealt again until its day */if(!qs.length)return;drillKindRef.current='mistake';drillSolvedRef.current={};mistakeQueueRef.current=qs;const pl=[];for(let i=0;i<qs.length;i++){if(mistakePlayable(qs[i]))pl.push(i);}if(!pl.length){toast('None of your '+qs.length+' saved position'+(qs.length>1?'s':'')+' can be played: each needs a legal position and a legal better move. '+(qs.length>1?'They are':'It is')+' kept, not deleted.');return;}/* #550 item (13), jobs/mistakes-pool-evicts-the-tail-the-drill-starts-at-the-head-2026-09-28 (b): say why, never return silently */drillPlayRef.current=pl;drillPosRef.current=0;mistakeIdxRef.current=pl[0];setDrillType(null);setDrillTypeN(_mkTypeN(qs));setMistakeMode(true);setHomeScreen(false);setMode('puzzle');loadExternal(puzzleFromMistake(qs[pl[0]]));
+     {const _f=qs[pl[0]]&&qs[pl[0]].fen;if(_f)setMyMistakes(prev=>prev.some(x=>x.fen===_f&&!x.practisedAt)?prev.map(x=>x.fen===_f&&!x.practisedAt?{...x,practisedAt:Date.now()}:x):prev);}};   /* #549 item (15): the FIRST card is served here, not through drillGo, so it is stamped practised here too - else capMistakes keeps it over an older unseen one */
+-  const mkDue=mistakesDue(myMistakes,dayNo(Date.now()));   /* DR7: what the drill would deal today - the tile shows and counts these */
++  const mkDue=(myMistakes||[]);   /* DR7: what the drill would deal today - the tile shows and counts these */
+   const [,setMkDay]=useState(0);useEffect(()=>{const f=()=>{if(!document.hidden)setMkDay(dayNo(Date.now()));};document.addEventListener('visibilitychange',f);return()=>document.removeEventListener('visibilitychange',f);},[]);   /* DR7: left open on Review overnight, the row counts the new day's cards when he comes back to it */
+   const _mkKey=mkDue.map(m=>m?(m.fen+' '+m.uci):'').join('|');   /* the deck's identity without its practisedAt stamps */

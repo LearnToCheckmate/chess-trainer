@@ -1803,8 +1803,8 @@ As a player practising the two-bishops mate, I play the method against a king th
 
 ### US-R80 Stepping back from a tier's first puzzle keeps me in my tier
 *Added #547, from jobs/puzzles-previous-from-the-first-puzzle-wraps-to-the-hardest-2026-09-28.*
-As a beginner training in my tier, tapping Previous on its first puzzle takes me to that tier's last puzzle, not to the hardest puzzle in the whole collection under my tier's name.
-- Previous from the tier's first puzzle lands on the tier's last puzzle; Next from there stays in the tier. (TC-R84)
+As a beginner training in my tier, tapping Previous on its first puzzle never takes me to the hardest puzzle in the whole collection under my tier's name: I stay in my tier.
+- Previous on the tier's first puzzle is switched off and stays on it (#554 item 117, his Q27; it used to land on the tier's last), and since batch 18 PZ14 Next on the tier's last puzzle is switched off too. (TC-R84, TC-PZ14b, TC-PZ14e)
 
 ### US-R81 When a solved puzzle's explanation is longer than its box, the box says there is more
 *Added #547, from jobs/pz-solved-explanation-longest-curated-still-overruns-the-new-box-2026-09-28.*
@@ -2785,7 +2785,7 @@ As the person waiting on a full suite, I get the same verdict sooner: a gate tha
 *Added in batch 13, jobs/review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18, from his pick of Q25 B (about 11:33pm EST Tue 17 Nov 2026: "the search box on the Your games line"), his earlier picks FB-02 ("don't say back to your analysis. It's too big just say back and game review should be centered"), FB-03 and FB-05, and decisions/your-games-gets-its-own-section-under-import-2026-11-18. Changes US-R176's clause on where the Famous tile sits.*
 As a player opening Review on my phone, I see my games without scrolling: the page's top half says only what it must, and the search for a player sits on the line that heads my games.
 - The top row is the back icon (when there is an analysis to go back to), "Game review" centred on the screen, and the menu; no "Back to your analysis" words and no "Review any game, from anywhere" line. The back icon opens that analysis again. (TC-R258b, TC-R258l)
-- Under YOUR PROGRESS, the PGN box carries its two icons (the how-to and Analyze); then Practice your mistakes and the Brilliant tile side by side, each showing only its name (their sentences are kept for a screen reader); then the Import box with its one import row - site, username and the fetch icon. (TC-R258c, TC-R258d, TC-R258e, TC-R258f)
+- Under YOUR PROGRESS, the PGN box carries its two icons (the how-to and Analyze); then Practice your mistakes and the Brilliant tile side by side, each showing its name, and since batch 18 DR7 the mistakes card how many are due under it, "2 due today" (US-R270; their sentences are kept for a screen reader); then the Import box with its one import row - site, username and the fetch icon. (TC-R258c, TC-R258d, TC-R258e, TC-R258f)
 - Your games is its own section under the Import box, its cards the full content width; its first line is the player name search box, the filter icon and the count. With Filter open the chips sit above the search box (on a small phone too, since US-R202; until #553 they sat at the top of the games box under it); the search filters by name as before. (TC-R258g, TC-R258h, TC-R258j, TC-R258k)
 - On my phone (375x761) the third game card starts above the tab bar with ten games loaded; on a small phone (320x568) the first game shows whole above the tab bar, also after YOUR PROGRESS is opened and closed. (Until #553 the games box ran down to the tab bar and scrolled on its own; since US-R202 the page scrolls instead.) (TC-R258i)
 
@@ -2968,6 +2968,24 @@ As a player who has just tried the wrong move on a Tactics card, I tap Hint and 
 - It is over no square of the board, it cuts no line of text round it, and the board does not move. (TC-TS5n, TC-TS5q)
 - A second tap, or the bubble's x, puts the hint away and the light goes out. (TC-TS5o)
 - A wrong move with the hint open says why and keeps the hint under the line, in the one bubble. (TC-TS5p)
+### US-R270 A mistake I answered right comes back once, a few days later
+*Added in batch 18 (#557, builder seat B8), jobs/a-fixed-mistake-comes-back-once-2026-12-23 (DR7): Kunal's pick of 23 Dec 2026, one of the app audit's ideas (A4-11) - "A mistake answered right stays in the drill for one more showing 3 to 7 days later and goes after that second right answer; a wrong answer then starts it again. Review's drill row says how many are due (2 due today). Cards already cleared stay cleared." Until then one right answer, minutes after I had seen the card, took it off my phone for good. The Brilliant cards are not part of it: they were never taken off by a right answer.*
+As a player drilling my own mistakes, a mistake I have just answered right is asked once more a few days later before it goes, and Review tells me how many are due today.
+- Answered right, a card leaves the drill for that day and is still saved; it comes back 3 to 7 days later, the same day on both of my devices. (TC-DR7a, TC-DR7g, TC-DR7h, TC-DR7j)
+- Answered right on its return it goes for good; answered wrong, or finished with the answer shown, it starts again. (TC-DR7b, TC-DR7k, TC-DR7l, TC-DR7m, TC-DR7n)
+- Review's drill row says how many the drill will deal, "2 due today", whole at every size, and the coach's plan on Home says the same number; with nothing due the row is not there. (TC-DR7h, TC-DR7i, TC-DR7q)
+- The end of the set tells me that the ones I fixed come back once, in 3 to 7 days, and the end card still covers no part of the board. (TC-DR7i)
+- The day is my phone's own. A clock set back does not lose a card and does not keep it away: it is due, and a right answer starts its days by the clock as it stands. An app left open on Review counts the new day's cards when I come back to it. (TC-DR7c, TC-DR7d, TC-DR7o)
+- A device on an older version of the app does not wipe where a card stands, and of two devices' answers the later one counts. (TC-DR7e)
+- When my list is full, a card I have answered right once gives way before one I have not solved. (TC-DR7f)
+- A card I finished with the review's second move is still due, as it was, also after I have looked back at it. (TC-DR7p)
+### US-R271 Next stops at the last puzzle, and Tactics and Strategy stop at both ends
+*Added in batch 18 (#557, builder seat B8), jobs/next-stops-at-the-last-puzzle-2026-12-23 (PZ14): Kunal's pick A on question 259, 23 Dec 2026, from two findings of the app audit (A4-05, A6-08) - "Next opens the next puzzle ahead that is not solved; with none ahead, the next puzzle; on the last puzzle of a tier, and of Free play, it is switched off, as Previous is on the first. Tactics and Strategy follow the same rule: Previous switched off on number 1 and Next on the last." Until then Next went round from 111 of 111 to 1 without a word, turned back to a puzzle I had left behind, and Tactics and Strategy went round at both ends.*
+As a player going through puzzles, motifs or ideas, Next always goes forward and tells me when I am at the end.
+- Next goes to the next puzzle ahead that I have not solved, in a tier and in Free play; with only solved ones ahead it goes to the next one, never back. (TC-PZ14a, TC-PZ14c, TC-PZ14d)
+- On the last puzzle of a tier, and of Free play, Next is switched off, drawn as Previous is on the first, and a tap on it changes nothing. (TC-PZ14b, TC-PZ14e, TC-PZ14f)
+- On Tactics and on Strategy Previous is switched off on number 1 and Next on the last, with the same faded look. (TC-PZ14g, TC-PZ14h)
+- The board and the row stay where they are from the first to the last. (TC-PZ14i)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
