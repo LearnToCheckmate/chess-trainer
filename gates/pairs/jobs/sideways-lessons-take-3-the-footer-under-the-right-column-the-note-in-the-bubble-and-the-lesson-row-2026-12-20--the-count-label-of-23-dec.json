@@ -1,0 +1,31 @@
+{
+ "job": "sideways-lessons-take-3-the-footer-under-the-right-column-the-note-in-the-bubble-and-the-lesson-row-2026-12-20",
+ "about": "LS12's third fault of 23 Dec 2026 (#557, batch 18 B5), found by the seat's own label probe while the audit's gap was being closed: in the sideways lesson's second row the label 'Lesson N of M' was wider than its own button and lay over Previous and Next (13 to 18 points at 667x375 and 568x320; on his phone 'Lesson 92 of 92' stood 4.6 out of its box at each end), and 'Gambits & Traps' under it was cut where the foot is under 340. Gate 429's block 2 (CT_G429_BLOCK=label), one launch with the window and the insets changed in place, four lessons (the first of Openings; the last of Openings, Gambits & Traps and Endgames) at nine sideways sizes: the label's ink keeps 3.5 from each end of its own button, is clear of Previous and Next, is the element under its first and last letters and is no smaller than it has to be (s); every other word in the row is whole, the arrows are their full 22, and the three boxes stand as picture 5c draws them from 360 of foot and with the arrows in the icon row's end columns under it (t); the board and the foot's two rows do not move between lessons and are where the tree before had them (u). Situations: his phone held sideways (812x375 with realInsets 0,21,47,47), 844x390 with the same insets, 761x375 bare and with the insets, 720x360 and 640x360 (small Android phones), 667x375, 568x320, and the 1280x600 window with a left inset only. NOT COVERED here: the same line on a fresh launch at each size (the walk's TC-LS12s, this job's file --the-audit-gap-of-23-dec), upright (gate 430), a larger text setting, his look.",
+ "gate": "gates/regress/429-sideways-lesson-clear-of-the-board-with-the-real-insets.js",
+ "env": {"CT_G429_BLOCK": "label"},
+ "checks": ["TC-LS12[stu] "],
+ "build": "auto",
+ "situations": [
+  {"name": "his-phone-sideways", "match": "^812x375\\+0,21,47,47 "},
+  {"name": "w844h390-with-insets", "match": "^844x390\\+0,21,47,47 "},
+  {"name": "w761h375-bare", "match": "^761x375 "},
+  {"name": "narrow-foot-with-insets", "match": "^761x375\\+0,21,47,47 "},
+  {"name": "small-android-720", "match": "^720x360 "},
+  {"name": "w667h375", "match": "^667x375 "},
+  {"name": "small-android-640", "match": "^640x360 "},
+  {"name": "small", "match": "^568x320 "},
+  {"name": "one-sided-inset-with-spare-width", "match": "^1280x600\\+0,0,47,0 "}
+ ],
+ "breaks": [
+  {"name": "label-over-its-neighbours", "patch": "breaks/429-count-label-over-its-neighbours.diff",
+   "why": "the row as it was before the fix: the count's box is 1.35 shares less its neighbours' padding and its label never steps down, so the words lie over Previous and Next wherever the foot is short, and stand out of their box on his phone at lesson 92",
+   "mustFailIn": ["his-phone-sideways", "w844h390-with-insets", "w761h375-bare", "narrow-foot-with-insets", "small-android-720", "w667h375", "small-android-640", "small"]},
+  {"name": "never-steps-down", "patch": "breaks/429-sideways-count-never-steps-down.diff",
+   "why": "the label's step-down reads the upright row alone again: 'Lesson 92 of 92' stays at 14.5 in a box with room for 13.5 of it, on his phone and at 761x375",
+   "mustFailIn": ["his-phone-sideways", "w761h375-bare"]},
+  {"name": "stays-small-when-only-the-foot-changes", "patch": "breaks/429-count-stays-small-when-only-the-foot-changes.diff",
+   "why": "the label does not start again from its full size when the foot's width changes and the window's does not (the side insets arriving after the turn): at 761x375 with the insets it keeps the 13.5 it needed without them, in a box with room for 14.5",
+   "mustFailIn": ["narrow-foot-with-insets"]}
+ ],
+ "timeoutSec": 900
+}
