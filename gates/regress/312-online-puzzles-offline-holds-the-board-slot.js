@@ -18,6 +18,8 @@
 //  TC-R562b offline, the page under the message is not blank: no empty vertical band of 60 or more between the message and the tab bar
 //           (Kunal's 60px rule, #547 item 87), counted over painted boxes.
 //  TC-R562c offline, 'New daily' is on screen and live (the retry), and online the puzzle loads (the board is drawn) - zero app errors.
+//  TC-R562d [batch 18, B1] offline, Hint, Show move and Reset are off for the keyboard and a screen reader too: none of them takes the focus, so Enter does
+//           nothing. A finger never reached them (the row lets a tap through), but Enter on Show move threw "reading 'brill'" of no puzzle.
 // ON THE REAL TREE: 15 pass, 0 fail on trial 97552a00577f (chess.jsx 5070760889cb, commit 550b78d1), 2 Dec 2026 about 12:05am ET.
 // CONTROL-RECORD: 550b78d1 2026-12-01 total=15 red=6 scope=trial:1c113f87e745 how=#554 seat B4 AUD-L20: THE TREE BEFORE (758d9f1f's chess.jsx, ca57802115b7) - TC-R562a red at kunal761 and 320x568 (no square box under the message; the board lands at 234), TC-R562b red (empty bands 514.5 and 329.5 under the message) and TC-R562c's New daily line red (no bottom row offline); the online PRECONDITIONs and the error lines green on both. The estimate was 45 minutes and the lead allowed 60-90 for option (a); the build took about 35 (11:55pm to 12:27am ET)
 const L=require('../lib');
@@ -53,5 +55,8 @@ L.run(async()=>{
     L.say(!!B&&!!S&&eq(S.l,B.l)&&eq(S.t,B.t)&&eq(S.w,B.w)&&eq(S.h,B.h),'TC-R562a '+gk+' offline the square box under the message is the online board\'s box - the board lands there (slot '+(S?S.w+'x'+S.h+' at '+S.l+','+S.t:'none')+'; board '+(B?B.w+'x'+B.h+' at '+B.l+','+B.t:'none')+')',{slot:S,board:B});
     L.say(!!m.msg&&m.gap<60,'TC-R562b '+gk+' offline the page under the message is not blank: the widest empty band between the message and the tab bar is '+m.gap+' (under 60)',{gap:m.gap,at:m.at,tabTop:m.tabTop});
     L.say(m.ndLive,'TC-R562c '+gk+' offline "New daily" is drawn and answers a tap at its centre, scrolled on screen by the page where it sits below the fold (the retry)',{ndLive:m.ndLive});
+    const three=[];for(const t of ['\u{1F4A1} Hint','\u{1F441} Show move','\u21BA Reset']){const f=await off.page.evaluate((t)=>{const e=[...document.querySelectorAll('button')].find(x=>(x.innerText||'').trim()===t&&x.getBoundingClientRect().width>0);if(!e)return 'not there';e.focus();return document.activeElement===e?'takes the focus':'off';},t);
+      if(f==='takes the focus')await off.page.keyboard.press('Enter');await off.settle(150);three.push(t+': '+f);}
+    L.say(three.every(x=>/: off$/.test(x))&&off.errs.length===0,'TC-R562d '+gk+' offline the three helpers are off for the keyboard too ('+three.join(', ')+')',{three,errs:off.errs.slice(0,2)});
     L.say(off.errs.length===0,'TC-R562c '+gk+' offline zero app errors',off.errs.slice(0,3));await off.close();}
 });

@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 72ae97f7..3edfdea2 100644
+index f86316ba..47dbc305 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13275,7 +13275,7 @@ function AppMain(){
+@@ -13352,7 +13352,7 @@ function AppMain(){
        /* #550 HEX-T-15 (docs/hint-audit-2026-11-12): a refusal names the king's answer, so the line says where the king gets out rather than only that it did */
        if(T&&(M==null||M>left)){learnRepRef.current.miss=true;freeSet({...F,busy:false});setGame(g);setLastMv(F.last||null);setOpenStep(Math.min(line.length-1,F.hist.length-1));
          setOpenMsg('\u2717 '+san+(M==null?mateGoneSay(ng.board,_op.side,rsan,a.near):freeFiftySay(M,left))+MISS_AGAIN[lessonMissed(g,!!freeHintMove(F,g,line))]);repaint();return;}

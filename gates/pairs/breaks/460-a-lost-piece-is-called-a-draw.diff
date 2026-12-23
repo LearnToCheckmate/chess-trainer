@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 72ae97f7..d34c4ffd 100644
+index f86316ba..395d123b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -308,7 +308,7 @@ function mateAnswer(T,g,own){let bc=-1;if(T.key==='bn')g.board.forEach((row,r)=>

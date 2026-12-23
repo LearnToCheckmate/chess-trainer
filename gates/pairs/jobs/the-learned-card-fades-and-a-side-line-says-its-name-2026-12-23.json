@@ -1,0 +1,26 @@
+{
+ "job": "the-learned-card-fades-and-a-side-line-says-its-name-2026-12-23",
+ "about": "LS26 (batch 18; the app audit's A5-16 and A5-17): the Learned card shows for 3 seconds and goes, MASTERED stays, and while a side line plays or is practised the lesson's title says its name and the count box is Main line, which goes back to the lesson's own line at its start. With them, from the final read of 23 Dec 2026: stepped back through a finished run, the note is about the move on the board. Gate 510 gives the last mate of King & Queen Mate and reads the card on every frame without a tap, plays the Two Knights Defense of the Italian Game at 375x761 with his insets, 320x568, his phone sideways and 1280x800, practises it, plays a line that shows what goes wrong and the longest name of all, and steps back through a finished Italian Game and a Traxler Counterattack that the app plays on to mate. NOT COVERED: the reduced-motion setting, and his own phone.",
+ "gate": "gates/regress/510-the-learned-card-goes-and-a-side-line-says-its-name.js",
+ "checks": ["^TC-LS26-0[1-6] "],
+ "build": "auto",
+ "situations": [
+  {"name": "learned, his phone", "match": "^TC-LS26-01 375x761 "},
+  {"name": "learned, his phone sideways", "match": "^TC-LS26-01 812x375 "},
+  {"name": "mastered", "match": "^TC-LS26-02 "},
+  {"name": "a side line, his phone", "match": "^TC-LS26-0[34] 375x761 "},
+  {"name": "a side line, the small phone", "match": "^TC-LS26-0[34] 320x568 "},
+  {"name": "a side line, his phone sideways", "match": "^TC-LS26-0[34] 812x375 "},
+  {"name": "a side line, a computer window", "match": "^TC-LS26-0[34] 1280x800 "},
+  {"name": "practice, what goes wrong and the longest name", "match": "^TC-LS26-05 "},
+  {"name": "a finished run stepped back", "match": "^TC-LS26-06 "}
+ ],
+ "breaks": [
+  {"name": "the-learned-card-stays", "patch": "breaks/510-the-learned-card-stays.diff", "why": "the tree before: Learned stays over Next lesson until Keep going is tapped", "mustFailIn": ["learned, his phone", "learned, his phone sideways"]},
+  {"name": "mastered-goes-too", "patch": "breaks/510-mastered-goes-too.diff", "why": "MASTERED goes by itself as Learned does", "mustFailIn": ["mastered"]},
+  {"name": "the-title-keeps-the-lessons-name", "patch": "breaks/510-the-title-keeps-the-lessons-name.diff", "why": "the tree before: the title says Italian Game while the Two Knights Defense plays", "mustFailIn": ["a side line, his phone", "a side line, his phone sideways", "practice, what goes wrong and the longest name"]},
+  {"name": "main-line-starts-the-side-line", "patch": "breaks/510-main-line-starts-the-side-line.diff", "why": "Main line goes to the start and stays on the side line", "mustFailIn": ["a side line, his phone", "a side line, his phone sideways"]},
+  {"name": "the-note-stays-complete", "patch": "breaks/510-the-note-stays-complete.diff", "why": "the tree before: in a finished run stepped back the note says Complete! over every position", "mustFailIn": ["a finished run stepped back"]}
+ ],
+ "timeoutSec": 900
+}

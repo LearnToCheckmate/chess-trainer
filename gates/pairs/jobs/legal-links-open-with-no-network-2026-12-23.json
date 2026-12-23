@@ -1,0 +1,54 @@
+{
+ "job": "legal-links-open-with-no-network-2026-12-23",
+ "about": "HM15 (batch 18, B12): with no network the four legal links in the Menu open their own pages, from copies the service worker keeps at install and asks for again behind a new build; the worker hands back the app only at the app's own address, and any other page says there is no connection. Gate 490's TC-HM15 lines: in node the worker itself at install, offline, with nothing kept and behind a new build; in the browser the real worker with the network off, the four links tapped in the Menu at his phone 375x761, and the page that says there is no connection there and at 320x568. NOT COVERED, said rather than implied: Safari, the app on a Home Screen, a phone still on the worker before this change, no laptop width and no skin (the pages have their own style).",
+ "gate": "gates/regress/490-legal-pages-open-with-no-network.js",
+ "env": {},
+ "checks": [
+  "TC-HM15"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the worker in node",
+   "match": "^node TC-HM15"
+  },
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761 TC-HM15"
+  },
+  {
+   "name": "320x568",
+   "match": "^se TC-HM15"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-legal-pages-are-not-kept",
+   "patch": "breaks/490-the-legal-pages-are-not-kept.diff",
+   "why": "the four pages are not among the kept files: with no network their links find nothing to open",
+   "mustFailIn": [
+    "the worker in node",
+    "his phone 375x761"
+   ]
+  },
+  {
+   "name": "the-app-is-handed-back-for-any-page",
+   "patch": "breaks/490-the-app-is-handed-back-for-any-page.diff",
+   "why": "the defect itself for every page that is not kept: with no network a second copy of the app opens at the page's address",
+   "mustFailIn": [
+    "the worker in node",
+    "his phone 375x761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "a-new-build-leaves-the-old-copies",
+   "patch": "breaks/490-a-new-build-leaves-the-old-copies.diff",
+   "why": "the kept legal pages stay what they were at install, however many builds later, until each is opened with a network",
+   "mustFailIn": [
+    "the worker in node"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

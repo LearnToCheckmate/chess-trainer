@@ -1,0 +1,40 @@
+{
+ "job": "the-drills-kinds-are-44-tall-and-the-empty-ones-fold-2026-12-23",
+ "about": "batch 18 #557 B8, DR9 (his answer A on question 272, 23 Dec 2026: '44 tall, empties folded'; the app audit's A4-06): gate 505. Graded: the mistakes drill's row of kinds with two kinds filled at his phone as the Home Screen app, the same phone in the browser, 390x844, 375x667, 360x640, 320x568 and an iPad upright - each kind 44 tall and wide, the kinds with no card one faded chip at the end, the row inside the screen, the board's box as on the tree before, the task whole in its box, one kind dealt at a time; and with one kind and with all nine filled. AT 320x568 THE KINDS STAY 32 TALL, as they were: the top row, the task's one line (44, the size of its more tap) and the board at 136 leave no more, and the board comes first (the record's own rule). NOT covered: the Brilliant drill, which has no row of kinds (its kinds are picked in the library); larger text sizes; his look.",
+ "gate": "gates/regress/505-the-drills-kinds-are-44-and-the-empty-ones-fold.js",
+ "checks": [
+  "^TC-DR9"
+ ],
+ "build": "auto",
+ "situations": [
+  { "name": "app", "match": "^TC-DR9[a-i] app " },
+  { "name": "kunal761", "match": "^TC-DR9[a-i] kunal761 " },
+  { "name": "390", "match": "^TC-DR9[a-i] 390 " },
+  { "name": "w375h667", "match": "^TC-DR9[a-i] w375h667 " },
+  { "name": "w360", "match": "^TC-DR9[a-i] w360 " },
+  { "name": "se", "match": "^TC-DR9[a-i] se " },
+  { "name": "w820h1180", "match": "^TC-DR9[a-i] w820h1180 " },
+  { "name": "one-kind-and-all-nine", "match": "^TC-DR9(h|i (one|nine)) " }
+ ],
+ "breaks": [
+  {
+   "name": "the-empty-kinds-are-chips-again",
+   "patch": "breaks/505-the-empty-kinds-are-chips-again.diff",
+   "why": "the audit's A4-06 put back: each kind with no card is a chip of its own again and the row runs far past the screen",
+   "mustFailIn": ["app", "kunal761", "390", "w375h667", "w360", "se", "w820h1180", "one-kind-and-all-nine"]
+  },
+  {
+   "name": "the-task-box-keeps-its-padding",
+   "patch": "breaks/505-the-task-box-keeps-its-padding.diff",
+   "why": "the task box keeps its spare padding, so on his phone the kinds have 31 of room and are 31 tall",
+   "mustFailIn": ["app"]
+  },
+  {
+   "name": "the-row-takes-44-from-the-board",
+   "patch": "breaks/505-the-row-takes-44-from-the-board.diff",
+   "why": "the row is 44 tall whatever the room is, so on the smallest phone the board gives way for it",
+   "mustFailIn": ["se"]
+  }
+ ],
+ "timeoutSec": 1200
+}

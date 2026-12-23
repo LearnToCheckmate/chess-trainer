@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 72ae97f7..ae09e289 100644
+index f86316ba..4297dec5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11469,7 +11469,7 @@ function AppMain(){
+@@ -11529,7 +11529,7 @@ function AppMain(){
       lesson's one fixed line, as it did before; a kept run, which may stand anywhere, goes on against a king that heads for the centre (freeMove). */
    const exactReady=(op,g,say,fresh)=>{const key=(op&&op.defender==='exact'&&freeRef.current.on)?mateKey(g.board):'';if(!key||MATE[key])return;
-     const tok=freeTokRef.current;freeSet({busy:true});if(key.length>1)setOpenMsg(MATE_WAIT);
--    mateReady(key).then(t=>{if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;freeSet((t||!fresh)?{busy:false}:FREE0);setOpenMsg((t||!fresh)?say:'');repaint();});};
-+    mateReady(key).then(t=>{if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;if(t||!fresh){freeSet({busy:false});setOpenMsg(say);}repaint();});};
+     const tok=freeTokRef.current;freeSet({busy:true,wait:say||''});if(key.length>1)setOpenMsg(MATE_WAIT);
+-    mateReady(key).then(t=>{if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;/* he is elsewhere: backToLesson picks it up */freeSet((t||!fresh)?{busy:false,wait:null}:FREE0);setOpenMsg((t||!fresh)?say:'');repaint();});};
++    mateReady(key).then(t=>{if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;/* he is elsewhere: backToLesson picks it up */if(t||!fresh){freeSet({busy:false,wait:null});setOpenMsg(say);}repaint();});};
    const startPractice=(line,label)=>{
      {const _opF=LIB[openIdxRef.current];if(_opF&&Array.isArray(_opF.fails)&&Array.isArray(line)&&_opF.fails.some(f=>f&&f.line&&f.line.join('|')===line.join('|'))){line=_opF.line;label=_opF.name;}}   /* LS5: a failure line is watched, never practised - the run is the lesson's own */
      setBankOffer(false);setRevealHint(false);   // #550 a33: a new run is a new offer; Bank it starts with the hint off and unrevealed
