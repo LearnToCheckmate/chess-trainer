@@ -18,7 +18,7 @@
 //   home-wave             👋 tapped: the Sign in / account sheet
 //   home-gallery          🎬 tapped: the Preview gallery (dev)
 //   home-feedback         💬 tapped: the feedback sheet
-//   home-daily3-fresh     Daily 3 tapped with nothing done and no last lesson (it goes to Discover)
+//   home-daily3-fresh     Daily 3 tapped with nothing done and no last lesson: a new player's first lesson since #557 HM11 (it went to Discover)
 //   home-daily3-lesson    Daily 3 with today's lesson done (ct_daily3 lesson:1): it goes to the puzzle roadmap
 //   home-daily3-continue  Daily 3 with a last lesson (ct_lastlesson 0): the dot reads 'Continue: …' and it opens that lesson
 //   home-newhere          NEW HERE? START HERE tapped: the first opening lesson

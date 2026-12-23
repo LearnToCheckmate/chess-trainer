@@ -876,10 +876,19 @@ if(blk('F')){
 }
 if(blk('F')){
   const b=await launch({geo:'kunal730',name:'home-f-d3tap'});await b.open();await H.states['home'](b);
-  const tapped=await TAP(b,/^🔥 .*\bToday 0 of 3\b/,1400);
-  L.say(tapped&&!await homeUp(b)&&/What do you want to learn\?/.test(await rootText(b)),
-    '375x730: TC-HM-048 with no lesson in progress the Today card\'s Next goes to Discover to pick one, and Home comes down',(await rootText(b)).slice(0,80));
+  const tapped=await TAP(b,/^🔥 .*\bToday 0 of 3\b/,2200);
+  // RE-KEYED to the new value [#557 HM11, batch 18 B13; jobs/the-streak-card-opens-the-first-lesson-2026-12-23, his idea 2 of 7]: for a new player the
+  // Today card's Next is his first lesson, the one the NEW HERE card opens; it was Discover. Discover is still where it goes once the app has been used and
+  // there is no lesson to go on with - the second launch below, which is what this case read before. Gate 453 owns the route.
+  const nw=await b.page.evaluate(()=>({lesson:!!document.querySelector('[data-ct="lesson-note"]'),ll:localStorage.getItem('ct_lastlesson')}));
+  L.say(tapped&&!await homeUp(b)&&nw.lesson&&nw.ll==='0',
+    '375x730: TC-HM-048 on a fresh store the Today card\'s Next opens the first lesson (ct_lastlesson "0", as the NEW HERE card does), and Home comes down',nw);
   await b.close();
+  const b2=await launch({geo:'kunal730',name:'home-f-d3tap-used',store:{ct_demodone:'1'}});await b2.open();
+  const t2=await TAP(b2,/^🔥 .*\bToday 0 of 3\b/,1400);
+  L.say(t2&&!await homeUp(b2)&&/What do you want to learn\?/.test(await rootText(b2)),
+    '375x730: TC-HM-048 once the app has been used, with no lesson in progress, the Today card\'s Next goes to Discover to pick one, and Home comes down',(await rootText(b2)).slice(0,80));
+  await b2.close();
 }
 if(blk('F')){
   const b=await launch({geo:'kunal730',name:'home-f-coachtap'});await b.open();await H.states['home'](b);
@@ -1110,6 +1119,9 @@ if(blk('F'))for(const geo of ['se','kunal730']){
 // declared destinations, and the one-store form could only ever assert one of them. TC-HM-051d is the
 // assertion that now distinguishes them, and a handler that stopped honouring ct_lastlesson would red in the
 // earned pass while staying green in the fresh one.
+// SINCE #557 HM11 (batch 18 B13) BOTH STORES LAND ON A LESSON: the fresh one on the first lesson (it was Discover), the earned one on the
+// lesson in ct_lastlesson. The earned pass still reds for a handler that ignores ct_lastlesson: that store has used the app (120 XP), so
+// such a handler goes to Discover there.
 //
 // The seven that leave Home up on a fresh store are not a gap: ☰, 👋,
 // Colours & pieces, Style, 🎬, 💬 and the intro block all open a sheet OVER Home or do nothing, and
@@ -1126,7 +1138,7 @@ const HOME_ROSTER=[
   // id              kind      lands            what it is, and the measurement behind the declaration
   {id:'home-menu',     kind:'sheet'                }, // chess.jsx: onClick={()=>setMenuOpen(true)}, no setHomeScreen
   {id:'wave',          kind:'sheet'                }, // the sign-in / account sheet, fixed in the overlay's top-right
-  {id:'today',         kind:'screen', lands:'learn'}, // #550 the Today card (was Daily 3): on a FRESH store (ct_lastlesson null) it goes to Discover
+  {id:'today',         kind:'screen', lands:'lesson'}, // #557 HM11 (batch 18 B13): on a FRESH store it opens the first lesson, as NEW HERE does; it was 'learn' (Discover), which is now only for a used app with no lesson to go on with (TC-HM-048, gate 453)
   {id:'newhere',       kind:'screen', lands:'lesson'},
   {id:'tile-discover', kind:'screen', lands:'learn'},
   {id:'tile-puzzles',  kind:'screen', lands:'puzzle'},

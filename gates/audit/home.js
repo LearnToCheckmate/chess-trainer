@@ -104,7 +104,7 @@ async function measure(b,geo,st){
   if(/look/.test(st)){const k=await lookChrome(b);if(k){M(geo,st,'look.card',k.card.w+'x'+k.card.h+'@'+k.card.x+','+k.card.y+' sh'+k.card.sh+'/ch'+k.card.ch+' st'+k.card.st);M(geo,st,'look.card.over',k.card.over);M(geo,st,'look.card.scrolls',k.card.scrolls);if(k.board){M(geo,st,'look.board',k.board.w+'x'+k.board.h+'@'+k.board.x+','+k.board.y);M(geo,st,'look.board.colours',k.board.light+' / '+k.board.dark);M(geo,st,'look.board.piece',k.board.pieceSrc);}M(geo,st,'look.on',k.on.join(','));M(geo,st,'look.chipMin',k.chipMin);M(geo,st,'look.chipsBelowFold',k.chipsBelowFold.join(',')||'none');
       const c=await homeChrome(b);if(c.fixed)for(const f of c.fixed){const id=f.t||f.title;M(geo,st,'fixed.'+id+'.covers',f.hits.filter(h=>h.covered).map(h=>h.t+' ('+h.ix+'x'+h.iy+')').join('; ')||'nothing');}}
     else M(geo,st,'look.card','NOT OPEN');}
-  if(/^discover$|^discover-back$|^home-daily3-fresh$/.test(st)){const d=await discoverChrome(b);
+  if(/^discover$|^discover-back$/.test(st) /* home-daily3-fresh opens the first lesson since #557 HM11, not Discover */){const d=await discoverChrome(b);
     if(d.header)M(geo,st,'header',d.header.w+'x'+d.header.h+'@'+d.header.x+','+d.header.y+' firstText='+JSON.stringify(d.header.firstText)+' leftGap='+d.header.leftGap);
     if(d.menu)M(geo,st,'menu',d.menu.w+'x'+d.menu.h+'@'+d.menu.x+','+d.menu.y+' rightGap='+d.menu.rightGap);M(geo,st,'root.pad',d.rootPad);
     if(d.question)M(geo,st,'question',d.question.fs+' '+d.question.w+'x'+d.question.h+'@'+d.question.x+','+d.question.y);
