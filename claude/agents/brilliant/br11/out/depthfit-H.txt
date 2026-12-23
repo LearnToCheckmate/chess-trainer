@@ -1,0 +1,5 @@
+# BR11 depthfit.js | set H | 113 candidate moves of the 42 reviews with a chess.com band and numbers at every level here
+ Quick   same band 69 of 113 | same or the next band 105 | we grade it higher 27 | chess.com grades it higher 17
+ Deep    same band 72 of 113 | same or the next band 107 | we grade it higher 24 | chess.com grades it higher 17
+ Deeper  same band 72 of 113 | same or the next band 105 | we grade it higher 24 | chess.com grades it higher 17
+ Deepest same band 68 of 113 | same or the next band 104 | we grade it higher 24 | chess.com grades it higher 21
