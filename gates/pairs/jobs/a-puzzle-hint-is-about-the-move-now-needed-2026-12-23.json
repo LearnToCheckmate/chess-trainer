@@ -1,0 +1,60 @@
+{
+ "job": "a-puzzle-hint-is-about-the-move-now-needed-2026-12-23",
+ "about": "Gate 495 whole. 'every puzzle': the shipped pzHintAt at every later move of all 890 puzzles (node), each sentence checked by the gate's own reading of the board - the pieces it names stand where it says, the mate length holds, and it is about the move needed. The screens, at 375x761 with his insets, 320x568 and 812x375 with the real insets: the first training puzzle's hint is gone once its move is played, Hint on the second move says mate in one in the white bubble, a wrong second move keeps that hint, and a pawn ending falls back to his sentence and names the pawn one step from the queen. NOT COVERED: the Daily puzzle and the online packs (they come over the network; the same function), a real phone.",
+ "gate": "gates/regress/495-a-puzzle-hint-is-about-the-move-now-needed.js",
+ "checks": [
+  "TC-PZ15"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "every puzzle",
+   "match": "every puzzle: "
+  },
+  {
+   "name": "kunal761",
+   "match": "kunal761: "
+  },
+  {
+   "name": "se 320x568",
+   "match": "se: "
+  },
+  {
+   "name": "sideways with the insets",
+   "match": "side-ins: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "one-hint-for-the-whole-puzzle",
+   "patch": "breaks/495-one-hint-for-the-whole-puzzle.diff",
+   "why": "every move gets the first move's hint again, as before this change: 'mate in two' with mate in one left, a piece already taken",
+   "mustFailIn": [
+    "every puzzle",
+    "kunal761",
+    "se 320x568",
+    "sideways with the insets"
+   ]
+  },
+  {
+   "name": "a-hint-about-another-piece",
+   "patch": "breaks/495-a-hint-about-another-piece.diff",
+   "why": "the reading of the board is taken as it comes, so 'Look after it' names another of his pieces beside a capture, a check or a new queen",
+   "mustFailIn": [
+    "every puzzle"
+   ]
+  },
+  {
+   "name": "his-sentence-for-every-later-move",
+   "patch": "breaks/495-his-sentence-for-every-later-move.diff",
+   "why": "no later hint is read from the position: every one is 'Good. Now finish it: look for the next forcing move.'",
+   "mustFailIn": [
+    "every puzzle",
+    "kunal761",
+    "se 320x568",
+    "sideways with the insets"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
