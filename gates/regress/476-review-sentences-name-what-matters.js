@@ -25,6 +25,7 @@
 //   j  on the screen
 // NOT THE SAME OBJECT TWICE (CLAUDE.md): the named moves are pinned to their EXACT sentences, and the walk judges with goodClaims, which plays the moves and reads the board with its own
 // code (its own attackers, passed pawns and exchange count) and never with the app's readings.
+// CONTROL-RECORD: 052d214e 2026-12-23 total=43 red=35 scope=env:CT_G476_NODE_ONLY=1 how=RV58: THE TREE BEFORE (CT_SRC the chess.jsx of 2ce90479, md5 5866433a7476): 22...Qxb8 'It wins White's queen' with nothing of the mate, 10.Bg5+ 'It lets White's d1 rook out', 5.Qd3 backs up the knight twice, every push of a passed pawn 'pushes a passed pawn', 'good move' under Excellent and 'Fine.' under Good; 294 of the 582 sentences flagged by the judge; green there: the precondition, 33.dxe6 and 34.cxd6 (which really make one), 65...f4+, the discovered check, the denominator, the passed-pawn line and the grades. The real tree 43/0
 const L=require('../lib');
 const E=require('../engine-extract.js');
 const RV=require('../drive/review');
