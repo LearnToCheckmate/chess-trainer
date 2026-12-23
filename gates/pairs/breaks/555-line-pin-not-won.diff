@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 485ff37c..70cb36e2 100644
+index 738183bf..48183eaa 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -2134,5 +2134,5 @@ function explainLine(fen,pv,k,no0){

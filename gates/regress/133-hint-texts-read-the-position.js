@@ -143,7 +143,7 @@ L.run(async()=>{
    const a4a=RT('6k1/1p3ppp/8/8/8/8/5PPP/R5K1 b - - 0 30','b6','Blunder',{reply:'Ra8#',uc:'w',n:30}),a4b=RT('6k1/5ppp/8/4n3/8/8/5P1P/R2Q2K1 w - - 0 20','Qd2','Blunder',{reply:'Nf3+',uc:'b',n:20});
    L.say(/\bYou mate /.test(a4a.line)&&/\bYou play /.test(a4b.line)&&!/\bYou (mates|plays)\b/.test(a4a.line+' '+a4b.line),'TC-R209q A4 the verb agrees with "you": a black slip with your played mate reads "'+a4a.line+'", a white slip with your played fork reads "'+a4b.line+'"',{a4a,a4b});
    const a1=RT('6k1/8/8/4p3/8/5N2/8/3Q2K1 w - - 0 20','Qd4','Blunder',{reply:'exd4',uc:'w',n:20});
-   L.say(!!a1.line&&!/for nothing/.test(a1.line+' '+a1.more)&&/queen for a pawn/.test(a1.line),'TC-R209q A1 a defended queen taken by a pawn is not "taken for nothing": "'+a1.line+'"',a1);
+   L.say(a1.line==='A blunder. Your queen on d4 can be taken by the pawn: ...exd4.'&&!/for nothing/.test(a1.more),'TC-R209q A1 a defended queen taken by a pawn is not "taken for nothing", and the sentence says which piece takes it (RV51, batch 18 B4: it read "...exd4 wins your queen for a pawn."): "'+a1.line+'"',a1);
    const a5=RT('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1','a3','Inaccuracy',{reply:'e5',ev:1.6,maxw:130,n:1});
    L.say(/^A small slip/.test(a5.line),'TC-R209q A5 at maxw 130 (sideways) the line keeps its verdict when there is more behind the tap: "'+a5.line+'" | more "'+a5.more+'"',a5);
    // antagonist B, B1: a recognised opening reaches the builder as nameOpening's OBJECT; the Book line printed "An opening move ([object Object])."

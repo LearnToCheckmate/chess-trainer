@@ -1,0 +1,55 @@
+{
+ "job": "a-blunder-sentence-names-what-is-lost-first-2026-12-23",
+ "about": "RV51 (batch 18, B4): when a move leaves a piece to be taken for less than it costs, its Review sentence says that first, with the piece that takes it, and then the better move ('White’s queen on d5 can be taken by the knight: ...Nxd5. 18.Bxg5 was better: it takes Black’s pawn.'). Gate 443's TC-RV51 lines: in node the audit's 18.Qd5 (three voices), 26...Nh6, 11.Qb3, 3.Qxa5 and 6.Qxd7+, reviewed from the audit games' recorded engine numbers and each held to its exact sentence, and every slip of the audit's games and of his 40 with their recorded engine lines, judged by the gate's own count of an exchange and its own replay of the line: a piece named lost can be taken as said and the engine takes it, a piece the engine takes at once is named, a capture missed leads only where the move itself lost less; on screen 18.Qd5 and 26...Nh6 at his phone 375x761 and at 320x568. NOT COVERED, said rather than implied: no engine is searched (both sets are recorded), a review graded by the built-in engine (the ladder then reads the board alone, gate 307), Coach's take (gate 444), the mistakes drill's card, no laptop width and no skin (words only, no layout).",
+ "gate": "gates/regress/443-a-blunder-sentence-names-what-is-lost-first.js",
+ "env": {},
+ "checks": [
+  "TC-RV51"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "in node",
+   "match": "^TC-RV51"
+  },
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761 TC-RV51"
+  },
+  {
+   "name": "320x568",
+   "match": "^se TC-RV51"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-missed-capture-leads-again",
+   "patch": "breaks/443-the-missed-capture-leads-again.diff",
+   "why": "what the better move would have taken is said before what the move lost, as before this job: 18.Qd5 reads only 'White’s bishop could take Black’s pawn: 18.Bxg5.' over a queen given away",
+   "mustFailIn": [
+    "in node",
+    "his phone 375x761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "a-piece-is-called-lost-that-is-not",
+   "patch": "breaks/443-a-piece-is-called-lost-that-is-not.diff",
+   "why": "the piece is named without asking what the exchange costs or whether the engine's line takes it: 32.Rxf2, a rook for a rook, reads 'White’s rook takes a rook but can be taken straight back'",
+   "mustFailIn": [
+    "in node"
+   ]
+  },
+  {
+   "name": "the-better-move-stays-behind-the-tap",
+   "patch": "breaks/443-the-better-move-stays-behind-the-tap.diff",
+   "why": "the piece lost is named and the better move is not: it is only behind the tap again",
+   "mustFailIn": [
+    "in node",
+    "his phone 375x761",
+    "320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

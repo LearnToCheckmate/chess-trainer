@@ -14,7 +14,7 @@
 //   threat-not-mate       'threatening mate' where the engine's threat is not a mate
 //   threat-too-small      a named threat the engine's null-move search gains less than 1.5 pawns with
 //   mate-length           'mate in N' where the engine's mate is not in N
-//   wins-not-won          'wins / could win' material (a ladder rung) where the engine's line after the move does not net 1 or more
+//   wins-not-won          'wins / could win' material, or a piece that 'can be taken' (a ladder rung), where the engine's line after the move does not net 1 or more
 //   gist-wins-not-won     'It wins the X' (the move's own gist) where the move plus the engine's reply line nets the mover less than 1
 // usage (module): const T=require('./explain-truth'); T.walk(E, {games}) -> {rows, plies, games}; T.judge(row) -> [causes]
 'use strict';
@@ -30,12 +30,14 @@ function load(){
 }
 // a recorded fact (side-to-move frame) as the app's White-frame score
 function cpW(f,stm){if(!f)return null;let v;if(f.mate!=null){v=f.mate>0?(100000-f.mate*100):(-100000-f.mate*100);}else if(f.cp!=null)v=f.cp;else return null;return stm==='w'?v:-v;}
-// the material the side to move at g nets along an engine line, to where it settles (the instrument's own count, not fxLine)
-function lineNet(E,g,ucis){let cur=g,net=0,last=-1;const me=g.turn;const sans=[];
+// the material the side to move at g nets along an engine line, to where it settles (the instrument's own count, not fxLine); lead: quiet moves allowed before the first take
+function lineNet(E,g,ucis,lead){let cur=g,net=0,last=-1+(lead||0);const me=g.turn;const sans=[];
   for(let k=0;k<(ucis||[]).length;k++){const m=E.uciToMove(cur,ucis[k]);if(!m)break;const pc=cur.board[m.fr][m.fc];const cap=m.epCap?{t:'p'}:cur.board[m.tr][m.tc];
     const nb=E.applyMove(cur.board,m);const san=E.toSAN(cur,m,nb);sans.push(san);let v=cap?V[cap.t]:0;if(m.promo)v+=V[String(m.promo).toLowerCase()]-1;
     net+=cur.turn===me?v:-v;if(cap||m.promo||/[+#]$/.test(san))last=k;cur=E.makeMove(cur,m);if(E.getStatus(cur)==='checkmate'){return {net,mate:true,sans};}if(k-last>=2)break;}
   return {net,mate:false,sans};}
+// does the side to move at g take, along that line, a piece that stands on one of the named squares now and has not moved away
+function lineTakesOn(E,g,ucis,sqs){let cur=g;const me=g.turn;const live=new Set(sqs.map(q=>(8-(+q[1]))*8+'abcdefgh'.indexOf(q[0])));for(const u of ucis||[]){const m=E.uciToMove(cur,u);if(!m)break;const at=m.tr*8+m.tc;if(live.has(at)&&cur.turn===me&&cur.board[m.tr][m.tc])return true;live.delete(m.fr*8+m.fc);cur=E.makeMove(cur,m);}return false;}
 const nullAfter=(E,g)=>{try{const Ot=g.turn,M=Ot==='w'?'b':'w';if(E.isInCheck(g.board,Ot))return null;return E.toFEN({...g,turn:M,ep:null});}catch(e){return null;}};
 const uciOf=(E,m)=>m?(E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'')):null;
 // walk: every ply of every game; rows carry what the tree shows and the engine facts the judge reads. opts.games limits (a probe).
@@ -79,9 +81,14 @@ function judge(E,row){const out=[];const e=row.eng;if(!e)return out;const M=row.
       else{const got=String(th[1]).replace(/^\d+\.+|^\.\.\./,'');if(got!==want)out.push('threat-not-engine');else if(thr.mate>0&&!/threatening mate|threatens mate/.test(t))out.push('threat-mate-unsaid');
         else if(!(thr.mate>0)&&gain<150)out.push('threat-too-small');}
       break;}
-    if(/\b(?:could win|wins?) (?:\S+ (?:pawn|knight|bishop|rook|queen)|material)(?:[:.,]| for a\b)|can be taken for nothing|attacking \S+ \S+ on [a-h][1-8] and|short of defenders/.test(row.line+' '+row.more)&&!/threaten/.test(row.line)){
+    if(/\b(?:could win|wins?) (?:\S+ (?:pawn|knight|bishop|rook|queen)|material)(?:[:.,]| for a\b| and a\b)|can be taken for nothing|can be taken by the |can be taken straight back|attacking \S+ \S+ on [a-h][1-8] and|short of defenders/.test(row.line+' '+row.more)&&!/threaten/.test(row.line)){
       const cap=row.pos.board[row.move.tr][row.move.tc];const v=(cap?V[cap.t]:(row.move.epCap?1:0))+(row.move.promo?V[String(row.move.promo).toLowerCase()]-1:0);
-      const L=lineNet(E,row.post,post.pv);if(!(L.mate||L.net-v>=1)&&!(post.mate>0))out.push('wins-not-won');}
+      const L=lineNet(E,row.post,post.pv);let won=L.mate||L.net-v>=1;
+      /* RV51 (batch 18, B4): a fork answered by a quiet move and a piece the line takes a move later (11.Qb3 c4 12.Qb7 cxd3) lose material past the point this count stops at. They
+         are borne out when the line, with one quiet move more allowed, nets a pawn or more AND takes a piece the sentence names on the square it names. */
+      const nmd=(row.line.match(/(?:pawn|knight|bishop|rook|queen) on [a-h][1-8]\b/g)||[]).map(x=>x.slice(-2));
+      if(!won&&nmd.length&&/can be taken |attacking /.test(row.line)){const L1=lineNet(E,row.post,post.pv,1);won=(L1.mate||L1.net-v>=1)&&lineTakesOn(E,row.post,post.pv,nmd);}
+      if(!won&&!(post.mate>0))out.push('wins-not-won');}
   }
   const gw=/\bIt wins (?:the|a|your|their|White’s|Black’s) (pawn|knight|bishop|rook|queen)\b/.exec(row.line);
   if(gw){const cap=row.pos.board[row.move.tr][row.move.tc];const v=(cap?V[cap.t]:(row.move.epCap?1:0))+(row.move.promo?V[String(row.move.promo).toLowerCase()]-1:0);
