@@ -3159,9 +3159,10 @@ As a player, I can open Puzzles without Pro.
 - No upgrade layer is reachable from the Puzzles tile or from solving a puzzle.
 
 ### US-FT-10 - lesson-notation: learn to read and write moves
-STATE: SHIPPED and reachable. Home's Coach line opens the Coach's plan sheet (batch 14, his pick A of 25 Nov; gate 248 opens it by a tap); that sheet's row 'Read chess notation - Squares, pieces & move symbols' opens the Discover notation group. The FEATURE-COVERAGE-550.md section 7 finding that nothing could open the sheet was true at batch 17's tree and is out of date.
+STATE: SHIPPED and reachable. Home's Coach line opens the Coach's plan sheet (batch 14, his pick A of 25 Nov; gate 248 opens it by a tap); that sheet's row 'Read chess notation - Squares, pieces & move symbols' opens the Discover notation group. Since batch 18 HM10 (his pick B on Desk question 255) Discover has its own tile for it, so it stays reachable when the Coach shuts. The FEATURE-COVERAGE-550.md section 7 finding that nothing could open the sheet was true at batch 17's tree and is out of date.
 As a beginner, I can find the notation lessons from Home without knowing their name.
-- The Coach line opens the sheet; for a free player the first three opens are free previews, the fourth says 'That was your last free Coach preview. Unlock Pro to keep your coach.'
+- The Coach line opens the sheet; for a free player the first three opens are free and each says which it is ('Free look 2 of 3'), after the third the line ends in PRO and opens the Account sheet, whose first line says why (gates 440, 439, 425).
+- Discover's tile 'Read chess notation' opens the same lessons, whether the Coach is open or shut (gate 440).
 - 'Read chess notation' takes the sheet down, takes Home down and lands on the notation lessons.
 
 ### US-FT-11 - lesson-auto-finish: play out the payoff after I solve it
