@@ -92,7 +92,14 @@ const verdict=async(b)=>{const w=await Z.said(b);if(!w)return null;
   return {text:w.t,boxCh:w.ch,ch:w.ch,sh:w.sh,need:r?Math.ceil(r.lh):Infinity,overflowY:w.oy,overflows:w.painted<w.chars,painted:w.painted,reach:w.reach,chars:w.chars,over:w.over,
     lastAtRest:!!r&&r.atRest,lastAtBottom:!!r&&r.atBottom,box:{top:w.top,bottom:w.bot,h:w.h}};};
 const screenText=(b)=>b.page.evaluate(()=>{const r=document.getElementById('root');return (r?r.innerText:'').replace(/\s+/g,' ').trim();});
-const storeLen=(b)=>b.page.evaluate(()=>{try{return (JSON.parse(localStorage.getItem('ct_mymistakes')||'[]')||[]).length;}catch(e){return -1;}});
+/* RE-KEYED batch 18 DR7 (jobs/a-fixed-mistake-comes-back-once-2026-12-23, his pick of 23 Dec): a real solve no longer deletes the card. It leaves today's drill, still
+   saved, and waits for one more showing 3 to 7 days on (gate 464 walks the days). So 'cards left' counts the saved cards that are STILL DUE, and waits holds how many days
+   each of the others waits: a real solve must leave none due and one waiting 3 to 7 days, and a graded accept or a rejected move must leave its card due - which the
+   bare number of saved cards can no longer tell apart. */
+const readStore=(b)=>b.page.evaluate(()=>{let m=[];try{m=JSON.parse(localStorage.getItem('ct_mymistakes')||'[]')||[];}catch(e){return {left:-1,waits:[]};}
+  const w=m.map(c=>(c&&c.again&&+c.again.due>0)?(+c.again.due-(+c.again.day)):null);return {left:w.filter(x=>x==null).length,waits:w.filter(x=>x!=null)};});
+const storeLen=async(b)=>(await readStore(b)).left;
+const waitsOne=(w)=>Array.isArray(w)&&w.length===1&&w[0]>=3&&w[0]<=7;
 // C8 [#554 B3, item 58]: the drill's own advantage bar, data-ct drill-eval in the drill's top row (#547 item (111), Kunal's top-bar
 // ruling answers/drill-eval-bar-placement-2026-10-10; #553 'Before and after'). The old reader asked for eval-bar-v / eval-bar-h,
 // the REVIEW screen's two renderers, which the drill never draws - so its note read 'would be FAIL' over a bar that was there.
@@ -122,8 +129,8 @@ async function drillPlay(b,uci){
   await b.move(uci.slice(0,2),uci.slice(2,4),900);await b.settle(1200);
   const after=await b.board();
   await b.settle(400);
-  const v=await verdict(b),screen=await screenText(b),left=await storeLen(b);
-  return {v,screen,bar,barAfter:await barSettled(b),before,after,left};
+  const v=await verdict(b),screen=await screenText(b),{left,waits}=await readStore(b);
+  return {v,screen,bar,barAfter:await barSettled(b),before,after,left,waits};
 }
 
 // the pre-(97) flat answers, copied from 13e1513's chess.jsx (the else branch of doMove's puzzle solve), short form
@@ -155,7 +162,7 @@ L.run(async()=>{
   const T=(r)=>(r&&r.v&&r.v.text)||'';
 
   L.say(/^🎉/.test(T(stored)),'C1 the stored solution d1d5 (Rdxd5) still solves the drill',T(stored));
-  L.say(stored.left===0,'C1b a REAL solve still removes the card from ct_mymistakes (cards left '+stored.left+')');
+  L.say(stored.left===0&&waitsOne(stored.waits),'C1b a REAL solve takes the card out of today\'s drill: none due, and it waits for one more showing in 3 to 7 days (cards left '+stored.left+', waiting '+JSON.stringify(stored.waits)+' days; DR7)');
   // #555: C2, C3, C4, C4b, C5, C5b and C5c asserted the deleted quick grade (seeded on with ct_drill_grade) and are dropped; the D and E blocks hold the drill as it is.
 
   // C8 KUNAL'S SECOND ASK, 2026-09-20: "This thing also needs a review bar on the side." ASSERTED SINCE #554 [B3, item 58]. It was a
@@ -181,7 +188,7 @@ L.run(async()=>{
   L.note('D block: the drill as it ships (no quick grade since #555; it was switched off before). Inputs: d1d5 on one launch; h5d5 then h5h7 on another.');
   {const b=await L.launch({geo:'kunal761',name:'drill52-off-d1d5',store:STORE_OFF});await b.open();
    const r=await drillPlay(b,'d1d5');
-   L.say(/^🎉/.test(T(r))&&r.left===0,'D1 switch OFF: the stored move d1d5 still solves and the card is removed (cards left '+r.left+')',T(r));
+   L.say(/^🎉/.test(T(r))&&r.left===0&&waitsOne(r.waits),'D1 switch OFF: the stored move d1d5 still solves and the card leaves today\'s drill (cards left '+r.left+', waiting '+JSON.stringify(r.waits)+' days; DR7)',T(r));
    await b.close();}
   {const b=await L.launch({geo:'kunal761',name:'drill52-off-h5d5',store:STORE_OFF});await b.open();
    const r=await drillPlay(b,'h5d5');

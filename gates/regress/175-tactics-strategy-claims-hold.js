@@ -408,8 +408,10 @@ L.run(async()=>{
         L.say(says&&ok,g+'TC-R246c '+nm+' '+field+': '+(says?'"'+re.source.replace(/\\(.)/g,'$1')+'" is true of the position':'the card no longer says the sentence this claim was checked for (re-check the new words against the board)'),err||(says?row.fen:txt));}
       await b.tapCt('strat-next',220);
     }
+    /* RE-KEYED batch 18 PZ14 (jobs/next-stops-at-the-last-puzzle-2026-12-23, his pick A on question 259, 23 Dec): Next is switched off on the last card, so the loop's last tap leaves
+       it up, and Previous goes one back; it read 'Next past the last card comes round to the first, and Previous goes back to the last' (gate 463 holds both ends) */
     const back=await readTac(b);await b.tapCt('strat-prev',220);const last=await readTac(b);
-    L.say(back.head===STR[0].title&&last.head===STR[STR.length-1].title,g+'TC-R246d Strategy: Next past the last card comes round to the first, and Previous goes back to the last',{afterNext:back.head,afterPrev:last.head});
+    L.say(back.head===STR[STR.length-1].title&&last.head===STR[STR.length-2].title,g+'TC-R246d Strategy: a tap on Next on the last card leaves it up, and Previous goes back to the one before it',{afterNext:back.head,afterPrev:last.head});
     L.say(b.errs.length===0,g+'TC-R246d no page error while every card was played',b.errs.slice(0,3));
     await b.close();
   }

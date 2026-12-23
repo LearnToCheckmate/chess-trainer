@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 485ff37c..63139a83 100644
+index 738183bf..9498af48 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3266,5 +3266,5 @@ function reviewText0(a,ctx){
+@@ -3308,5 +3308,5 @@ function reviewText0(a,ctx){
       when the engine line wins it"): with an engine fact sheet, a capture the engine's line answers - the move's take minus what the reply's
       line takes back is under a pawn - is said as 'takes', never 'wins' (22 of his 1839 good-move lines said 'wins' for a trade, measured) */
 -  {const F=a.fx;if(F&&F.after&&F.after.line&&!(F.after.mate&&F.after.mate.side===F.M)&&(F.moveGain-F.after.line.net)<1)did=did.map(x=>String(x).replace(/^wins (the|a|your|their|White’s|Black’s) (pawn|knight|bishop|rook|queen)\b/,'takes $1 $2'));}

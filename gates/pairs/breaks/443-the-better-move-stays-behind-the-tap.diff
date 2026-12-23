@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 738183bf..b79965e2 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3386,5 +3386,5 @@ function reviewText0(a,ctx){
+     /* RV51: after what was lost, the better move as a second sentence - with its reason when the box has room for both, else the move alone with its reason behind the tap.
+        A shorter form of the loss makes the room only when it still names the piece (W2 without 'A queen for a pawn.', W4 without 'the pawn move'). */
+-    let rest=better;if(better&&!lost&&/^W[2467]$/.test(r.w)){const forms=[r.t,r.w==='W2'?r.short:r.mid].filter(Boolean);
++    let rest=better;if(better&&!lost&&r.w==='none'){const forms=[r.t,r.w==='W2'?r.short:r.mid].filter(Boolean);
+       const pick=(b)=>b?forms.map(x=>[head,x,b].join(' ')).find(x=>x.length<=maxw):null;const full=pick(better),bare=full?null:pick(betterS);
+       if(full){line=full;rest='';}else if(bare){line=bare;rest=betterW;}}

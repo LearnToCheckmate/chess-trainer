@@ -84,8 +84,12 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'MISTAKE_TYPES','MISTAKE_TYPES_V','MISTAKE_TYPE_OF','mistakeType','mistakeUntyped','typeMistakes',
   // RV49 and RV50 (batch 18, B4): the captures on one square counted as one exchange, what the review callers hand reviewText about the move before, and the material standing of a board, so gate 442 runs the shipped functions
   'revRun','revPrev','exchRead','_matWords','matStand','rtExch',
+  // RV51 (batch 18, B4): whether the engine line takes a piece where it stands, and the cheapest piece that can take it, read by the mistake ladder
+  'rtTakenOn','rtLefts','rtTaker','rtLostQ','fxWon',
   // DR1 (batch 17, B4): the version-2 re-key of a version-1 card, which typeMistakes now calls, so gate 347 TC-R556dr runs it in node
-  'MISTAKE_V1_DEF','mistakeMigrate','mistakeMigrateList'];
+  'MISTAKE_V1_DEF','mistakeMigrate','mistakeMigrateList',
+  // DR7 (batch 18, B8): when a saved mistake is dealt again after a right answer, so gate 464 runs the shipped rule in node (no apostrophe here, gate 79 X1)
+  'AGAIN_MIN','AGAIN_MAX','dayNo','againDays','againState','mistakesDue','againAt','mistakeRight','mistakeWrong'];
 
 // #545 item (91), the part that stops this recurring: a STALE LIST IS A RED, NOT A SILENCE. For every exported block, any
 // identifier that is a top-level declaration of chess.jsx and is NOT in NAMES is a reference this module cannot satisfy,

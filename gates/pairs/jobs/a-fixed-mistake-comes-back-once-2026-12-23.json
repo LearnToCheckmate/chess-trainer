@@ -1,0 +1,91 @@
+{
+ "job": "a-fixed-mistake-comes-back-once-2026-12-23",
+ "about": "batch 18 #557 B8, DR7 (his pick of 23 Dec 2026, idea 3 of 7 from the app audit's finding A4-11: 'A mistake answered right stays in the drill for one more showing 3 to 7 days later and goes after that second right answer; a wrong answer then starts it again. Review's drill row says how many are due (2 due today)'): gate 464. Graded: the rule itself over 403 positions, the clock set to any of 1601 days, the merge with an older phone's copy and the full list (node, the shipped functions); the drill driven day by day on his phone's size with the page's clock moved (gone today, back in its window, gone after the second right answer, started again by a wrong one or by Show, the count on the row and in the coach's plan); the clock 60 days back; the review's second move; the end card with its new words at six sizes; and the row's words whole at eight sizes with 3 and with 128 cards due. NOT covered: two real phones and the real account; the server's date (the date is the phone's own, by his choice); larger text sizes; his look.",
+ "gate": "gates/regress/464-a-fixed-mistake-comes-back-once.js",
+ "checks": [
+  "^(\\w+: )?TC-DR7"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-rule",
+   "match": "^TC-DR7[a-f] NODE "
+  },
+  {
+   "name": "his-phone-day-by-day",
+   "match": "^TC-DR7[g-n] "
+  },
+  {
+   "name": "the-clock-and-the-second-move",
+   "match": "^TC-DR7[op] "
+  },
+  {
+   "name": "kunal761",
+   "match": "^kunal761: TC-DR7"
+  },
+  {
+   "name": "se",
+   "match": "^se: TC-DR7"
+  },
+  {
+   "name": "w360",
+   "match": "^w360: TC-DR7"
+  },
+  {
+   "name": "390",
+   "match": "^390: TC-DR7"
+  },
+  {
+   "name": "w761h375",
+   "match": "^w761h375: TC-DR7"
+  },
+  {
+   "name": "w568h320",
+   "match": "^w568h320: TC-DR7"
+  },
+  {
+   "name": "w820h1180",
+   "match": "^w820h1180: TC-DR7"
+  },
+  {
+   "name": "w1280h800",
+   "match": "^w1280h800: TC-DR7"
+  },
+  {
+   "name": "w375h667",
+   "match": "^w375h667: TC-DR7"
+  },
+  {
+   "name": "w812h375",
+   "match": "^w812h375: TC-DR7"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-wrong-answer-on-its-return-is-forgotten",
+   "patch": "breaks/464-a-wrong-answer-on-its-return-is-forgotten.diff",
+   "why": "a card that has come back is answered wrong and then right, and goes for good: the wrong answer no longer starts it again",
+   "mustFailIn": [
+    "his-phone-day-by-day"
+   ]
+  },
+  {
+   "name": "a-clock-set-back-keeps-the-card-away",
+   "patch": "breaks/464-a-clock-set-back-keeps-the-card-away.diff",
+   "why": "with the phone's date set back the card waits for its old day, 65 days away at 60 days back and for ever at a clock years off, where it should be due",
+   "mustFailIn": [
+    "the-rule",
+    "the-clock-and-the-second-move"
+   ]
+  },
+  {
+   "name": "the-row-counts-the-waiting-cards-too",
+   "patch": "breaks/464-the-row-counts-the-waiting-cards-too.diff",
+   "why": "Review's row counts every saved card, also the ones answered right that the drill will not deal today: '3 due today' over a drill of 2, and a row on a day when nothing is due",
+   "mustFailIn": [
+    "his-phone-day-by-day"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

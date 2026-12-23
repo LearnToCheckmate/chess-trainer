@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 485ff37c..c3035dcc 100644
+index 738183bf..7444dc83 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3258,6 +3258,6 @@ function reviewText0(a,ctx){
+@@ -3300,6 +3300,6 @@ function reviewText0(a,ctx){
      let rd=rtRead(ctx.pos,_mv0,num,V);
      if(rd.length&&/^stops /.test(rd[0])&&ctx.pos.board[_mv0.tr][_mv0.tc]){const th=_mateInOne({...ctx.pos,turn:Ot,ep:null});if(th&&th.fr===_mv0.tr&&th.fc===_mv0.tc)rd=[];}   // RV49: the capture took the very piece that threatened the mate, which is what the sentence says already
 -    if(rd.length&&_XW)did=did.slice(0,1).concat(rd).slice(0,2);   /* RV49: what the exchange came to is said first, what the capture stops or threatens after it */
