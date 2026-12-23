@@ -957,8 +957,8 @@ async function ctDeviceWipe(opts){opts=opts||{};
      3  THE FOLLOWED ACCOUNTS ARE NEVER MORE THAN ACCT_MAX. The merged list is cut before anything is worked out from it, by one order on every phone (acctsCut), and what goes is marked.
      4  A VALUE TAKEN AWAY IS A CHANGE LIKE ANY OTHER, written as an empty text with a time; the later change stands. A synced key is never taken out of the store (removeItem).
      5  A LIST THAT EMPTIES IS A REMOVAL. A value or a list that could not be read at the start is set aside, and its time with it, so the account's copy is the one that counts.
-     6  HIS LEVEL AND OPPONENT ARE NOT THE GAME'S. A pull changes what he set; a game, kept or on the board, keeps its own (gameLvl). The welcome's answer on a new phone is a guess and
-        has no time: the level in the account stands over it.
+     6  HIS LEVEL AND OPPONENT ARE NOT THE GAME'S. A pull changes what he set; a game, kept or on the board, keeps its own (gameLvl). The welcome's answer on a new phone is a guess: it
+        is not sent, and any level in the account stands over it (lvlGuess).
      7  WHAT IS ON THE SCREEN IN FRONT OF HIM WAITS (syncFrontRef). The account has the merged copy at once; this phone takes it when he leaves that screen, or comes back to the app, or
         opens it again.
      8  AT MOST SYNC_ALONE_MAX BACKUPS START WITH NOBODY TOUCHING THE APP, whatever asks for them. The next one waits for a touch, and goes up at the next opening in any case.
