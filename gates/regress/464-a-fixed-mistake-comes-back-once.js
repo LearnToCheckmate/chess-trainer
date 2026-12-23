@@ -47,7 +47,7 @@
 // 'days' left behind; run on its own it starts from the same two cards, waiting since day 7.
 const L=require('../lib');const R=require('../drive/review');const Z=require('../drive/puzzles');
 const BLOCKS=(process.env.CT_G464_BLOCKS||'node,days,after,clock,end,sizes').split(',');
-const GEOS=(process.env.CT_G464_GEOS||'kunal761,se,w360,390,w761h375,w568h320,w820h1180').split(',');
+const GEOS=(process.env.CT_G464_GEOS||'kunal761,se,w360,390,w761h375,w568h320,w820h1180,w1280h800').split(',');
 const ENDS=(process.env.CT_G464_GEOS||'kunal761,se,w360,w375h667,w812h375,w568h320').split(',');
 let E=null,eErr='';try{E=require('../engine-extract');}catch(e){eErr=String(e&&e.message||e).split('\n')[0].replace(/^.*engine-extract: /,'').slice(0,160);}
 const HAS=!!(E&&typeof E.mistakeRight==='function'&&typeof E.mistakesDue==='function');

@@ -1,6 +1,6 @@
 {
  "job": "a-fixed-mistake-comes-back-once-2026-12-23",
- "about": "batch 18 #557 B8, DR7 (his pick of 23 Dec 2026, idea 3 of 7 from the app audit's finding A4-11: 'A mistake answered right stays in the drill for one more showing 3 to 7 days later and goes after that second right answer; a wrong answer then starts it again. Review's drill row says how many are due (2 due today)'): gate 464. Graded: the rule itself over 403 positions, the clock set to any of 1601 days, the merge with an older phone's copy and the full list (node, the shipped functions); the drill driven day by day on his phone's size with the page's clock moved (gone today, back in its window, gone after the second right answer, started again by a wrong one or by Show, the count on the row and in the coach's plan); the clock 60 days back; the review's second move; and the row's words whole at seven sizes with 3 and with 128 cards due. NOT covered: two real phones and the real account; the server's date (the date is the phone's own, by his choice); larger text sizes; his look.",
+ "about": "batch 18 #557 B8, DR7 (his pick of 23 Dec 2026, idea 3 of 7 from the app audit's finding A4-11: 'A mistake answered right stays in the drill for one more showing 3 to 7 days later and goes after that second right answer; a wrong answer then starts it again. Review's drill row says how many are due (2 due today)'): gate 464. Graded: the rule itself over 403 positions, the clock set to any of 1601 days, the merge with an older phone's copy and the full list (node, the shipped functions); the drill driven day by day on his phone's size with the page's clock moved (gone today, back in its window, gone after the second right answer, started again by a wrong one or by Show, the count on the row and in the coach's plan); the clock 60 days back; the review's second move; the end card with its new words at six sizes; and the row's words whole at eight sizes with 3 and with 128 cards due. NOT covered: two real phones and the real account; the server's date (the date is the phone's own, by his choice); larger text sizes; his look.",
  "gate": "gates/regress/464-a-fixed-mistake-comes-back-once.js",
  "checks": [
   "^(\\w+: )?TC-DR7"
@@ -46,6 +46,18 @@
   {
    "name": "w820h1180",
    "match": "^w820h1180: TC-DR7"
+  },
+  {
+   "name": "w1280h800",
+   "match": "^w1280h800: TC-DR7"
+  },
+  {
+   "name": "w375h667",
+   "match": "^w375h667: TC-DR7"
+  },
+  {
+   "name": "w812h375",
+   "match": "^w812h375: TC-DR7"
   }
  ],
  "breaks": [
