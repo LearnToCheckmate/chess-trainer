@@ -2003,6 +2003,13 @@ As a player in the middle of a lesson, I can try a move of my own on the board a
 - Stepping quickly through a lesson stops nothing else the app had timed, such as the book's answer. (TC-LS19-01)
 - Whatever the lesson was waiting for when I left is there when I come back: the king getting ready, or the way out of a refused move. It never stays stuck. (TC-LS19-10)
 - A finish the app is still playing out moves only its own lesson's board, not the analysis board and not a game I take up again, and goes on when I am back. (TC-LS19-11)
+### US-R322 The Learned card goes by itself, a side line says its name, and the note follows the move I look back at
+*Added in batch 18 (#557, builder seat B11), jobs/the-learned-card-fades-and-a-side-line-says-its-name-2026-12-23. LS26: from the app audit (A5-16 and A5-17), his go-ahead on 23 Dec 2026 - "if there are jobs to be added, I would rather add them now". The last point is from the final read of the same day.*
+As a player at the end of a lesson, or in one of its side lines, I can see what I am on and go on with one tap.
+- LEARNED shows for 3 seconds and fades by itself; Next lesson and Practice again are then one tap away. MASTERED stays until I tap it. (TC-LS26-01, TC-LS26-02)
+- While a side line plays or I practise it, the title says its name after the lesson's, on up to two lines, with dots if it is longer. (TC-LS26-03, TC-LS26-05)
+- The count box then says Main line, and a tap goes back to the lesson's own line at its start; the board does not move. (TC-LS26-03, TC-LS26-04)
+- Stepping back through a finished run, the note says the move on the board and the lesson's own words for it, not Complete! every time. (TC-LS26-06)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
@@ -3110,8 +3117,9 @@ As a player going through puzzles, motifs or ideas, Next always goes forward and
 As a player reading my review, a move that saved the game is not called a slip, and the bar does not jump on a move that was forced.
 - A position with one legal move takes the score found after that move, in the grade, on the graph and on the bar, whichever way I step over it. (TC-RV445c, TC-RV445i)
 - When a check leaves one reply and the score after it is half a pawn or more better than the review knew, the check is the best move: 14...b6+ reads Good or better at every depth, no sentence names a better move, and it is the first of the three cards where it was there to play. (TC-RV445b, TC-RV445h, TC-RV445j)
-- A slip of 1.5 pawns or more whose score stands alone - the scores before and after it say otherwise - is searched again a few plies deeper before it is called one, and when the deeper answer makes it smaller the move is graded on the deeper numbers: 42...Qg3+ of one of my own games, called a Mistake, is no slip. A slip the deeper answer confirms stays as it was, and every other move keeps its grade. (TC-RV445d, TC-RV445e, TC-RV445f)
-- While that happens the waiting screen says "Checking mistakes again", and its percent never goes back. (TC-RV445g)
+- When the scores on both sides of a move say the same side is winning and the score between them says 1.5 pawns or more less, that score is searched again, deeper, before the two moves beside it are called slips. Each takes the deeper score where it gives a milder grade: 42...Qg3+ of one of my own games, called a Mistake, is no slip. No other move changes. (TC-RV445d, TC-RV445e, TC-RV445f)
+- For the last part of a review the waiting screen says "Checking mistakes again" and the bar keeps moving to the end; the words come only when they will stand long enough to read, and the percent never goes back. (TC-RV445g)
+- A Quick review on my phone takes no longer than it did: the engines share what used to run on one of them. (measured, claude/agents/RV52-forced-reply-557.md; gate 294)
 - A review I already have opens with the forced replies put right, with no new search; its doubtful slips are checked the next time the game is reviewed. (TC-RV445k)
 ### US-R272 Tactics and Strategy reopen where I left off
 *Added in batch 18 (#557, builder seat B14), jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23 (TS7), idea 5 of Kunal's 7 picks of Wed 23 Dec 2026 (the app audit's A6-12): "Both remember the last motif and the last idea on the phone and reopen there. If that motif is already solved, Tactics opens the next unsolved one." Until then the page opened on motif 1 and idea 1 every time; idea 12 was 11 taps away, for Strategy had no list then either.*

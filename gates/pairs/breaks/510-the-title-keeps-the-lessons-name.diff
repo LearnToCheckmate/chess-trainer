@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index d58e8c7..ef670e8 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15671,5 +15671,5 @@ function AppMain(){
+      way back to the main one was to leave the lesson. The two longest names of the 49 do not fit two lines at 320 wide and end in dots (gate 510). */
+   const lessonSideLine=(mode==='learn'&&openIdx!==null&&LIB[openIdx])?String(lessonLineKey(LIB[openIdx],learnLine)||'').replace(/^f:/,''):'';
+-  const lessonTitle=(mode==='learn'&&openIdx!==null&&LIB[openIdx])?LIB[openIdx].name+(lessonSideLine?': '+lessonSideLine:''):'';
++  const lessonTitle=(mode==='learn'&&openIdx!==null&&LIB[openIdx])?LIB[openIdx].name:'';
+   const lessonMainLbl=lessonTitle?('Main line: back to the start of '+LIB[openIdx].name):'';
+   const _lessonMainMid=()=>(<><span data-ct="lesson-main-txt" style={{fontSize:15,fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>{'\u2039 Main line'}</span><span style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',whiteSpace:'nowrap',maxWidth:'100%',overflow:'hidden',textOverflow:'ellipsis'}}>{'Lesson '+(_lessonNav.p+1)+' of '+_lessonNav.n}</span></>);
