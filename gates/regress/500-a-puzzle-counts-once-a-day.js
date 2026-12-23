@@ -23,7 +23,7 @@
 //  TC-PZ17f THE DAY'S EDGE: at 8.30 in the evening in New York, when UTC is already on the next day, it is still practice, and at two minutes to midnight; two minutes after
 //           midnight, on the same open screen, it counts again: 'Solved!', the streak and the day streak up by one, and the new day's step 1; once more is practice.
 //  TC-PZ17g finished first with the answer shown: no rank, its XP and its streak; again without it the same day it is practice and still adds nothing.
-//  TC-PZ17h an online puzzle: it counts once, Reset and opening it again are practice.
+//  TC-PZ17h an online puzzle counts once; opened again, twice, it is practice.
 //  TC-PZ17i A SECOND PHONE: signed in to an account whose first phone counted one puzzle today while this one counted a lesson and another, the day is a lesson and two puzzles;
 //           the first phone's puzzle is practice here, and what this phone backs up holds both.
 //  TC-PZ17j the practice line is whole in its bubble, 12 points or more, and the board does not move for it.
@@ -72,7 +72,7 @@ L.run(async()=>{
             await reset(b);await b.move('e1','e7',0);await Z.waitMsg(b,/^✗/,3000);w=await read(b);wr=await play(b,1);
             await b.home();await b.tile('Puzzles');await b.settle(500);await Z.tapBtn(b,/^🧩 Free play/,900);fp=await shows(b);
             for(let i=0;i<4&&!/\b1 ?(of|\/) ?890\b/.test(fp);i++){await Z.tapAria(b,'Previous puzzle',500);fp=await shows(b);}
-            g=await play(b,1);await Z.tapAria(b,'Next puzzle',700);await Z.tapAria(b,'Next puzzle',700);h={a:await play(b,3)};
+            g=await play(b,1);for(let i=0;i<3&&!/\b3 ?(of|\/) ?890\b/.test(await shows(b));i++)await Z.tapAria(b,'Next puzzle',700);h={a:await play(b,3)};   // Next goes to the next one not solved yet
             await b.home();await b.tile('Puzzles');await b.settle(500);await Z.tapBtn(b,/^(Start training|Train next puzzle)$/,900);await Z.tapAria(b,'Previous puzzle',700);h.b=await play(b,3);}catch(e){L.note(P+'other ways in: '+String(e.message||e).slice(0,200));}
           L.say(!!d&&/^🎉 Solved!/.test(d.said)&&d.s.streak===2&&d.s.steps===2&&d.s.solved===2&&d.s.xp===s0.xp+60,P+'TC-PZ17d a different puzzle counts: "'+(d?d.said.slice(0,40):'')+'"; '+(d?tell(d.s):'not solved'),d&&d.s);
           L.say(!!c&&!!d&&PRACTICE.test(c.said)&&same(c.s,d.s),P+'TC-PZ17c opened again with Previous it is practice: "'+(c?c.said.slice(0,60):'')+'"; '+(c?tell(c.s):'not solved'),c&&c.s);
@@ -99,10 +99,10 @@ L.run(async()=>{
       const b=await open('online',null,async(b)=>{await b.ctx.route(/lichess\.org\/api\/puzzle\/daily/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(DAILY)}));
         await b.ctx.addInitScript((d)=>{const f=window.fetch;window.fetch=(u,o)=>/lichess\.org\/api\/puzzle\/daily/.test(String(u&&u.url||u))?Promise.resolve({ok:true,status:200,json:()=>Promise.resolve(JSON.parse(JSON.stringify(d)))}):f(u,o);},DAILY);});
       const one=async()=>{await b.move('a7','a6',0);const w=await Z.waitMsg(b,/^🎉/,3500);await b.settle(500);return {said:w?w.text:'',s:await read(b)};};let f=null,g=null,h=null;
-      try{await b.home();await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,/^🌐 Online puzzles/,2200);f=await one();await reset(b);g=await one();
-        await b.home();await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,/^🌐 Online puzzles/,900);await Z.tapBtn(b,/Lichess Daily Puzzle$/,2200).catch(()=>{});h=await one();}catch(e){L.note(P+'online: '+String(e.message||e).slice(0,160));}
+      try{await b.home();await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,/^🌐 Online puzzles/,2200);f=await one();await Z.tapBtn(b,/Lichess Daily Puzzle$/,2200);g=await one();   // solved, that screen has no Reset: the puzzle is opened again
+        await b.home();await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,/^🌐 Online puzzles/,900);await Z.tapBtn(b,/Lichess Daily Puzzle$/,2200);h=await one();}catch(e){L.note(P+'online: '+String(e.message||e).slice(0,160));}
       L.say(!!f&&/^🎉 Solved!/.test(f.said)&&f.s.online===1&&f.s.streak===1&&f.s.xp===150&&f.s.steps===1,P+'TC-PZ17h an online puzzle counts: "'+(f?f.said.slice(0,50):'')+'"; '+(f?tell(f.s)+', '+f.s.online+' online':'not solved'),f&&f.s);
-      L.say(!!f&&!!g&&!!h&&[g,h].every(x=>PRACTICE.test(x.said)&&same(x.s,f.s)),P+'TC-PZ17h reset, and opened again, it is practice: "'+(g?g.said.slice(0,60):'')+'", "'+(h?h.said.slice(0,60):'')+'"; '+(h?tell(h.s):'not solved'),{g:g&&g.s,h:h&&h.s});
+      L.say(!!f&&!!g&&!!h&&[g,h].every(x=>PRACTICE.test(x.said)&&same(x.s,f.s)),P+'TC-PZ17h opened again, there and after a walk back to Puzzles, it is practice: "'+(g?g.said.slice(0,60):'')+'", "'+(h?h.said.slice(0,60):'')+'"; '+(h?tell(h.s):'not solved'),{g:g&&g.s,h:h&&h.s});
       errs(b,'an online puzzle');await b.close();}
     // ── a second phone (the account stands in the page, as in gate 145): the first phone counted puzzle 1 today, this one a lesson and puzzle 2 ──
     if(full&&on('account')){const b=await open('account');let r1=null,f=null,sv=null,ids=null;
