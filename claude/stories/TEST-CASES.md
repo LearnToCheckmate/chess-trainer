@@ -2755,3 +2755,20 @@ gates/pairs/jobs/review-wait-line-long-names-and-engine-line-numbers-2026-12-23.
 | id | story | what it asserts |
 |---|---|---|
 | TC-RV62 | US-R295, US-R238 | Gate 484. NODE: (a) the moves in a number of half-moves and the first promise of time by the game's length at the four depths, 26 worked out by hand. SCREEN: (b) at 375x761 and 320x568 a real review of the 17-move game says "of 17" at every reading, the move agreeing with the per cent, and (c) promises about 10 seconds, a 120-move game "of 120" and about 1 minute; at 375x761, 320x568, 812x375 sideways with insets 0,21,47,47 and 1280x800 (d) a 52-letter and a 40-letter name are each on one line inside the screen, cut with dots, the result beside them, two lines in all at most, (e) two ordinary names read as they did on one line, (f) nothing lies past the screen; at 375x761 in a drawn game (g) after 16...Bb7+ the engine's line starts at move 17, (h) after 18...Bb7+, the same position, the same moves start at 19, and at 17 again on going back, (i) the first of the best three lines does the same; (k) zero app errors. |
+## Registered at batch 18 from the gate's own source - Home's streak card opens a new player's first lesson (gates/regress/453-streak-card-opens-the-first-lesson.js)
+
+HM11 (batch 18, B13). Every launch is a store of its own; the lesson that opened is read from its own screen. Its controls are the four breaks of
+gates/pairs/jobs/the-streak-card-opens-the-first-lesson-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-HM11 | US-HM-11 | Gate 453, its lettered lines (its header says each one): while the New here card is up a tap on the streak card opens the same first lesson as that card, the one the welcome's answer picks (New to chess, know the basics, club player, Skip), and closing it comes back to Home; once the app has been used it goes to Discover with no lesson to go on with, and to that lesson with one; a tap made before the lessons have loaded still opens it. At 375x761 with his insets every one of these; at 320x568, 761x375 and 1280x800 New to chess and the used app. |
+
+## Registered at batch 18 from the gate's own source - a grade count steps through its moves (gates/regress/455-a-grade-count-steps-through-its-moves.js)
+
+RV56 (batch 18, B13). The counts are found by where they stand on the summary and the moves each owes are worked out from the review's own answer, so the two hold each
+other. Its controls are the breaks of gates/pairs/jobs/a-grade-count-steps-through-its-moves-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-RV56 | US-R276, US-R20 | Gate 455 on the Opera Game at 375x761 with his insets, 320x568, 812x375 with the real insets, 568x320 and 1280x800: (a) twenty counts, ten grades for two players, each the number of that player's moves of that grade; (b) a tap on a count opens the first of its moves and the screen says the grade and 1 of N beside it - every count that is not zero at 375x761, three at the other sizes; (c) the arrow goes through exactly those moves in order, k of N each time, and on the last it is off; (d) a step forward or back, the Next move button, the graph, another move and the star each end it, and it does not come back; (e) the board, the eval bar, the player bars, the graph, the moves row, why and the button row stand where they stand on the same move without it; (f) it is whole in the moves row, 12 points or more, its arrow 44 wide and under its own centre, over nothing; (g) the arrow is a hollow triangle and a bar; (h) sideways the Skills line shows whole names, says how many more there are, one more would not have fitted, and its tap opens the panel. |
