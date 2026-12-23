@@ -39,6 +39,7 @@
 // upright, the eyes line has always been inside the one scrolling box (gate 175 reads its words there).
 // CT_G431_GEOS=<a,b> narrows the sizes (a scoped run is never the whole gate).
 // CONTROL-RECORD: 1a285998 2026-12-23 total=41 red=6 scope=trial:32bdcdfefcff how=batch 18 B8, THE TREE BEFORE (b6eb08c4's chess.jsx, the run head the audit read): TC-TS3j red at all five sizes - the eyes line cut by the card on 11 of 18 ideas at 812x375 with the real insets (by 1.7 to 17.9), on 2 at 812x375 bare and 3 at 761x375 (0.6 to 8.5), on 12 at 667x375 (to 26.4) and on all 18 at 568x320 - and TC-TS3k red at 568x320 (the title cut on 7 ideas); the board, the rows, the text box, Tactics and zero errors green; 35/6. The fixed tree (trial c171533aba7e) 41/0.
+// CONTROL-RECORD: a7c29be4 2026-12-23 total=9 red=2 scope=env:CT_G431_GEOS=w568h320,trial:f13c4bddec33 how=batch 18 B8, A TREE WHOSE SIDEWAYS TEXT BOX A FINGER CANNOT SCROLL (8cd23e92's chess.jsx with tactics-strat-text's overflow-y hidden in the sideways branch, the fade kept): TC-TS3j red at 568x320 - the eyes line reads cut on 13 of 18 ideas at the box's faded foot, the ideas the fixed tree brings in by a scroll, so the scroll arm can fail (script can scroll a hidden box, a finger cannot) - and TC-TS3l red (the last line of the text does not scroll in on any idea); 7/2.
 const L=require('../lib');const D=require('../drive/lesson');
 const INS={w812h375i:'0,21,47,47'};
 const SIDE=(process.env.CT_G431_GEOS||'w812h375i,w812h375,w761h375,w667h375,w568h320').split(',').filter(Boolean);
