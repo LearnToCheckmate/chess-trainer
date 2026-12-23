@@ -1,0 +1,85 @@
+{
+ "job": "eleven-sentences-of-a-review-say-what-is-true-2026-12-23",
+ "about": "RV74 (#557, batch 18 B4; the last read's RW5, RW7, RW8, RW10, RW11, RW13 to RW17). Gate 535 asks for the whole true sentence at each of the ten, seven of them in node from chess.jsx's own functions and three on his phone's screen (a review that stopped, a set-up game's graph and take, a Black player's old Brilliant card). Each break puts three or four of the false sentences back, and each must be caught at its own. NOT COVERED: his 40 games' sentences (gate 318), a followed player's card on the screen.",
+ "gate": "gates/regress/535-ten-sentences-of-a-review-say-what-is-true.js",
+ "checks": [
+  "TC-RV74[a-j] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-take-and-practice",
+   "match": "^TC-RV74a "
+  },
+  {
+   "name": "the-last-move",
+   "match": "^TC-RV74b "
+  },
+  {
+   "name": "the-black-players-card",
+   "match": "^TC-RV74c "
+  },
+  {
+   "name": "the-second-choice",
+   "match": "^TC-RV74d "
+  },
+  {
+   "name": "the-part-of-a-set-up-game",
+   "match": "^TC-RV74e "
+  },
+  {
+   "name": "the-drills-line",
+   "match": "^TC-RV74f "
+  },
+  {
+   "name": "a-fork-that-takes",
+   "match": "^TC-RV74g "
+  },
+  {
+   "name": "en-passant-in-check",
+   "match": "^TC-RV74h "
+  },
+  {
+   "name": "a-review-that-stopped",
+   "match": "^TC-RV74i "
+  },
+  {
+   "name": "the-graph-of-a-set-up-game",
+   "match": "^TC-RV74j "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-last-move-the-second-choice-and-the-piece-a-fork-takes",
+   "patch": "breaks/535-the-last-move-the-second-choice-and-the-piece-a-fork-takes.diff",
+   "why": "the engine's reply is not read at the last move, so a swap reads as a win; every Great is the only good move; a fork that takes a piece says the fork alone",
+   "mustFailIn": [
+    "the-last-move",
+    "the-second-choice",
+    "a-fork-that-takes"
+   ]
+  },
+  {
+   "name": "a-set-up-game-is-counted-from-its-first-half-move",
+   "patch": "breaks/535-a-set-up-game-is-counted-from-its-first-half-move.diff",
+   "why": "the take and the graph count a set-up game from 1, and the pawn taken en passant is looked for on the empty square",
+   "mustFailIn": [
+    "the-part-of-a-set-up-game",
+    "the-graph-of-a-set-up-game",
+    "en-passant-in-check"
+   ]
+  },
+  {
+   "name": "the-card-the-drill-the-panel-and-the-promise",
+   "patch": "breaks/535-the-card-the-drill-the-panel-and-the-promise.diff",
+   "why": "the Black player's card says the score from his side, a pawn won en passant is laid to the next capture, the panel says nothing is kept, and the take counts practice cards by the raw score",
+   "mustFailIn": [
+    "the-black-players-card",
+    "the-drills-line",
+    "a-review-that-stopped",
+    "the-take-and-practice"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}
