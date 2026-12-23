@@ -20,8 +20,9 @@
 //  TC-LY27b no text on the screen is under 12 outside the board letters (the list of any that are, with size and data-ct).
 //  TC-LY27c every board letter and number on the screen is max(9, round(square x 0.26)) of its own board (to 0.05px).
 //  TC-LY27d the rows this change raised neither clip nor wrap where they show: the home tagline one line and whole; the setup reset warning whole
-//           in its 34 box; 'MOVES' and its row one line; the lesson count one line; the bot blurb whole; the chooser tiles' 'n/5' and '✓ chosen'
-//           apart and inside their tile. Each row is counted where it was found; a row never found is reported, never credited.
+//           in its 34 box; 'MOVES' and its row one line; the lesson count one line; the bot blurb whole. Each row is counted where it was
+//           found; a row never found is reported, never credited. (The coach sheet's lesson-slot tiles, 'n/5' and '✓ chosen', are not a main
+//           screen and no driver opens them; a first draft matched their shape on the Puzzles roadmap's badges and is withdrawn.)
 //  TC-LY27e DENOMINATOR per geometry: board letters were read on at least 4 kinds of board screen (play, review, puzzle, lesson, tactics,
 //           strategy, look) and the Tactics and Strategy boards are among them.
 //  TC-LY27f (source, no route) the notation trainer's board and the scan-check board draw their letters through boardLab/useBoardLab: the
@@ -91,9 +92,6 @@ const READ=()=>{
   for(const e of own(/^MOVES$/)){const p=e.parentElement;const kids=[...p.children].filter(vis).map(R);const tops=new Set(kids.map(k=>Math.round(k.t)));rows.push({row:"'MOVES' and its row",ok:e.getBoundingClientRect().height<=lh(e)*1.5+0.5&&e.scrollWidth<=e.clientWidth+1&&kids.every(k=>Math.abs(k.t+k.h/2-(kids[0].t+kids[0].h/2))<=3),q:R(e),rowBox:R(p),n:kids.length,tops:[...tops]});}
   for(const e of own(/^Lesson \d+ of \d+$/)){const q=R(e);rows.push({row:'lesson count',ok:q.h<=lh(e)*1.5+0.5&&q.r<=innerWidth+0.5,q});}
   for(const e of [...document.querySelectorAll('button span')].filter(s=>vis(s)&&/Elo/.test((s.previousElementSibling||{}).textContent||'')&&s.textContent.trim().length>8)){rows.push({row:'bot blurb',ok:e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().right<=e.closest('button').getBoundingClientRect().right+0.5,q:R(e)});}
-  for(const e of own(/^(\d+\/\d+|★)$/).filter(x=>getComputedStyle(x).position==='absolute'&&x.closest('button'))){const t=e.closest('button').getBoundingClientRect(),q=e.getBoundingClientRect();
-    const ch=own(/^✓ chosen$/).find(c=>c.closest('button')===e.closest('button'));const cq=ch&&ch.getBoundingClientRect();
-    rows.push({row:"chooser tile 'n/5'"+(ch?" and '✓ chosen'":''),ok:q.left>=t.left-0.5&&q.right<=t.right+0.5&&q.bottom<=t.bottom+0.5&&(!cq||(cq.right<=q.left+0.5&&cq.left>=t.left-0.5)),q:R(e),chosen:cq?{l:r1(cq.left),r:r1(cq.right)}:null});}
   const bd=widest?R(widest):null;
   return {out,rows,board:bd,vw:innerWidth,vh:innerHeight};
 };
