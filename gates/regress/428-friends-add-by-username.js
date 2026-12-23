@@ -26,12 +26,13 @@
 //
 // THE LINES (each starts with its geometry, or 'rules' for the text check)
 //  TC-ON4-01  THE SHEET. Signed in with no username, opening Friends claims the suggestion and shows 'Your username', '@kunal', Copy and
-//             Change; the 28-character ID is nowhere on the sheet; the Add field says @username; the empty words and helper say username;
-//             a friend's row shows the friend's @username under the name. The claim reached the store as ONE transaction writing
-//             usernames/kunal = {uid, at} and users/{uid}.handle. Copy copies '@kunal'.
-//  TC-ON4-02  THE SHEET FITS, measured after each interaction: as opened, with a 20-character username, with the Change field open, and
-//             with an error line and its offer showing - nothing is wider than the screen, no text is cut at a box's edge, the two
-//             usernames are whole, no text is under 12 points and the fields are 16.
+//             Change; the 28-character ID is nowhere on the sheet; the Add field says @username and its helper says username; a
+//             friend's row shows the friend's @username under the name, both whole. The claim reached the store as ONE transaction
+//             writing usernames/kunal = {uid, at} and users/{uid}.handle. Copy copies '@kunal'.
+//  TC-ON4-02  THE SHEET FITS AND READS, measured after each interaction: as opened, with the Change field open, with a 20-character
+//             username, and with an error line and its offer showing - nothing is wider than the screen, no text is cut at a box's
+//             edge or behind an ellipsis, the usernames are whole, no text is under 12 points and the fields are 16; and (as opened,
+//             and with the error showing) every text reads at or over its contrast line, by gate 144's compositor.
 //  TC-ON4-03  A RENAME FREES THE OLD NAME: after Change to a new username the store holds the new document, the old one is GONE, and
 //             users/{uid}.handle is the new one - all three written by one transaction.
 //  TC-ON4-04  ADD A FRIEND: '@Magnus_FAN' (with the @, mixed capitals) and 'ALEX_K' (no @, capitals) each put ONE friendReqs document
@@ -44,19 +45,20 @@
 //             to a taken username changes nothing in the store, says it is taken and offers the same name with digits (the first one
 //             free); taking the offer claims it and frees the old one.
 //  TC-ON4-07  THE SUGGESTION ORDER: chess.com name first, else the Lichess name, else the Google first name - a hyphen becomes an
-//             underscore, capitals become small. An account he said is not his is not suggested. Change lists the other names.
-//  TC-ON4-08  BEFORE THE RULES ARE PUBLISHED (the stand-in refuses usernames): the sheet shows 'Your ID' and the ID box as it did before,
-//             with one plain line; nothing was written; a pasted ID still sends a request; a typed username sends nothing and says
-//             usernames cannot be looked up; no app error.
+//             underscore, capitals become small. An account he said is not his is not suggested. Change lists the other names. On a
+//             new device whose chess.com name is still coming down from the account, the claim waits for it.
+//  TC-ON4-08  BEFORE THE RULES ARE PUBLISHED (the stand-in refuses usernames), at both sizes: the sheet shows 'Your ID' and the ID box as
+//             it did before, with one plain line; nothing was written; it fits and reads; a pasted ID still sends a request; a typed
+//             username sends nothing and says usernames cannot be looked up; no app error.
 //  TC-ON4-09  THE RULES TEXT (static): usernames/{handle} has exactly four allow lines - read for a signed-in player; create only under
 //             the caller's uid, a 3-to-20 a-z0-9_ id and the keys uid and at; update false; delete only by the owner - and one match
 //             block names the collection.
 // ENV: CT_G428_ONLY=a,b,... runs some blocks (a sheet, b add, c taken, d suggestion, e before-the-rules, r rules text) - a subset, never
 // a push gate. CT_INDEX=<file> serves that file as index.html (a control of the bridge); CT_RULES=<file> is read as firestore.rules.
 // CT_G428_SHOT=<path prefix> takes the sheet's pictures and stops (see pictures() below).
-// CONTROL-RECORD: pending
 const L=require('../lib');
 const fs=require('fs'),path=require('path');
+const {COMP,LOW}=require('../contrast');   // gate 144's compositor and the under-its-line list, as gate 290 and the sweep use them
 const ONLY=(process.env.CT_G428_ONLY||'').split(',').filter(Boolean);const on=k=>!ONLY.length||ONLY.includes(k);
 const GS='https://www.gstatic.com/firebasejs/10.12.2/';
 // account IDs shaped like Firebase's: 28 letters and digits (ME is the one in his screenshot)
@@ -107,7 +109,10 @@ export function where(f,op,v){return {f:f,op:op,v:v};}
 export function query(c,...w){return {path:c.path,coll:true,wh:(c.wh||[]).concat(w)};}
 export function arrayUnion(...items){return {__op:'union',items:items};}
 export function arrayRemove(...items){return {__op:'remove',items:items};}
-export async function getDoc(r){rule('get',r.path);READS.push({op:'get',path:r.path,tx:null});return snap(r.path);}
+// CFG.holdUser: the account document's plain reads (the app's progress pull at sign-in) wait until the gate lets them go - a phone on a
+// slow line, where the account's copy has not come down yet. A transaction's own read of it is not held.
+let HOLD=null,LETGO=null;if(CFG.holdUser)HOLD=new Promise(res=>{LETGO=res;});
+export async function getDoc(r){rule('get',r.path);if(HOLD&&r.path==='users/'+CFG.uid)await HOLD;READS.push({op:'get',path:r.path,tx:null});return snap(r.path);}
 export async function getDocs(q){rule('list',q.path+'/*');READS.push({op:'list',path:q.path,tx:null});return qsnap(matches(q));}
 export async function setDoc(r,d,o){commit([{k:'set',path:r.path,data:d,merge:!!(o&&(o.merge||o.mergeFields))}],null);}
 export async function updateDoc(r,d){commit([{k:'update',path:r.path,data:d}],null);}
@@ -126,7 +131,7 @@ export async function runTransaction(db,fn){const n=++TX;const ops=[];let wrote=
   TXS.push({n:n,ok:true,err:null,ops:ops.map(o=>o.k+' '+o.path)});return out;}
 // what the gate reads, and its own hand on the store (a write made with the rules off, as another player's phone or the console makes)
 window.__fs={cfg:CFG,dump(){const o={};for(const [p,v] of D)o[p]=clone(v);return {docs:o,log:clone(LOG),txs:clone(TXS),denied:clone(DENIED),reads:clone(READS)};},
-  put(p,v){D.set(p,clone(v));notify([p]);},del(p){D.delete(p);notify([p]);}};
+  put(p,v){D.set(p,clone(v));notify([p]);},del(p){D.delete(p);notify([p]);},held(){return !!HOLD;},release(){if(LETGO){const f=LETGO;LETGO=null;HOLD=null;f();}}};
 `;
 const STUB=(cfg)=>({
   'firebase-app.js':'export function initializeApp(c){return {options:c};}',
@@ -136,7 +141,7 @@ const STUB=(cfg)=>({
     'export function signInWithPopup(){return Promise.resolve({user:USER});}\nexport function signInWithRedirect(){return new Promise(()=>{});}\nexport function getRedirectResult(){return Promise.resolve(null);}\n'+
     'export function onAuthStateChanged(a,cb){setTimeout(()=>{try{cb(A.currentUser);}catch(e){}},0);return ()=>{};}\nexport async function signOut(){A.currentUser=null;}\n'+
     'export async function reauthenticateWithPopup(){} export async function deleteUser(){}\n',
-  'firebase-firestore.js':FS_SRC.replace('__CFG__',()=>JSON.stringify({uid:cfg.uid,rules:cfg.rules||'new',seed:cfg.seed||{}}))});
+  'firebase-firestore.js':FS_SRC.replace('__CFG__',()=>JSON.stringify({uid:cfg.uid,rules:cfg.rules||'new',seed:cfg.seed||{},holdUser:!!cfg.holdUser}))});
 // ── READING THE SCREEN ──
 // the Friends sheet: the fixed layer whose title says Friends. Its text nodes (words, ink box, font size, whether a clipping box cuts
 // them sideways), its buttons and fields, and every painted box that reaches past the screen's edges.
@@ -172,6 +177,9 @@ const fit=(s,whole)=>{if(!s.open)return {ok:false,why:'no sheet'};const W=s.W;co
     boxes:s.nBoxes,texts:s.texts.length,spill:s.spill.slice(0,4),scroll:[s.sw,s.cw,s.docSw],out:out.slice(0,3).map(x=>x.t+' '+x.l+'..'+x.r),cut:cut.slice(0,3).map(x=>x.t),minFont:Math.min(...s.texts.map(x=>x.fs)),small:small.slice(0,3).map(x=>x.t+' '+x.fs),fld,miss};};
 const fitSay=(f)=>'boxes '+f.boxes+', texts '+f.texts+', past the edge '+JSON.stringify(f.spill)+', scroll/client/page widths '+JSON.stringify(f.scroll)+', text cut '+JSON.stringify(f.cut)+', smallest text '+f.minFont+', not whole '+JSON.stringify(f.miss);
 const EMPTY={docs:{},log:[],txs:[],denied:[],reads:[]};
+// THE CONTRAST of every text on the screen in front (the sheet covers the screen; text another layer covers is left out by the measure):
+// each at or over its line, 4.5 to 1, or 3 to 1 for large text. `seen` is how many texts were read.
+const contrast=async(b)=>{try{await b.page.evaluate(COMP);const r=await b.page.evaluate(LOW);return {seen:r.seen,low:r.low.map(x=>x.t+' '+x.ratio+' (line '+x.line+', '+x.px+'px)'),unsure:r.unsure.length};}catch(e){return {seen:0,low:['the measure threw: '+String(e.message||e).slice(0,80)],unsure:0};}};
 const store=async(b)=>{let d=null;try{d=await b.page.evaluate(()=>window.__fs?window.__fs.dump():null);}catch(e){}return d||EMPTY;};
 const dget=(st,p)=>(st.docs&&st.docs[p])||null;const owner=(st,h)=>{const d=dget(st,'usernames/'+h);return d?d.uid:null;};const handleOf=(st)=>{const d=dget(st,'users/'+ME);return d&&d.handle?d.handle:null;};
 const reqs=(st)=>Object.entries(st.docs).filter(([p])=>/^friendReqs\//.test(p)).map(([,v])=>v);
@@ -244,6 +252,7 @@ L.run(async()=>{
       L.say(!!u&&u.uid===ME&&typeof u.at==='number'&&Object.keys(u).sort().join(',')==='at,uid'&&handleOf(st0)==='kunal',g+' TC-ON4-01 the claim reached the store: usernames/kunal is {uid: this player, at: a number} and users/{uid}.handle is \'kunal\'',{u,handle:handleOf(st0)});
       L.say(w1.length===1&&w1[0].op==='create'&&tx!=null&&w2.length===1&&w2[0].tx===tx&&!!t&&t.ok&&t.ops.length===2,g+' TC-ON4-01 written in ONE transaction: the username\'s create and the account\'s handle carry the same transaction, which wrote those two documents and nothing else ('+(t?t.ops.join(' + '):'no transaction')+')',{w1:w1.map(x=>[x.op,x.tx]),w2:w2.map(x=>[x.op,x.tx]),t}); }
     const f0=fit(s0,['@kunal','@'+ISHAN_H]);L.say(f0.ok,g+' TC-ON4-02 as opened, the sheet fits: nothing past the screen\'s sides, no text cut, both usernames whole, no text under 12 points ('+fitSay(f0)+')',f0);
+    { const k=await contrast(b);L.say(k.seen>=12&&k.low.length===0,g+' TC-ON4-02 as opened, every text on the sheet reads at or over its line, 4.5 to 1 or 3 to 1 large ('+k.seen+' texts read, under the line: '+JSON.stringify(k.low)+', not measurable '+k.unsure+')',k); }
     const c0=await tap(b,'Copy',500);const s1=await SHEET(b);
     L.say(c0.found&&c0.onTop&&s1.open&&s1.clip.length===1&&s1.clip[0]==='@kunal'&&has(s1,'Your username is copied. Send it to a friend so they can add you.'),g+' TC-ON4-01 Copy copies \'@kunal\' and says so (copied: '+JSON.stringify(s1.clip||[])+')',{c0});
     // Change: the field opens with the name in it
@@ -262,6 +271,8 @@ L.run(async()=>{
     await tap(b,'Change',500);await type(b,'new username','magnus_fan');const n0=nameWrites(await store(b));await tap(b,'Save',400);const s4=await until(b,s=>has(s,'@magnus_fan is taken.'),6000);const st4=await store(b);
     L.say(has(s4,'@magnus_fan is taken.')&&!!btn(s4,'Use @magnus_fan2')&&!!field(s4,'new username'),g+' TC-ON4-02 PRECONDITION an error line and its offer are showing: \'@magnus_fan is taken.\' and \'Use @magnus_fan2\', the Change field still open',{btns:s4.open&&s4.btns.map(x=>x.t)});
     const f3=fit(s4,['@'+LONG,'@'+ISHAN_H,'@magnus_fan is taken.']);L.say(f3.ok,g+' TC-ON4-02 with the error line and its offer showing, the sheet fits ('+fitSay(f3)+')',f3);
+    { await b.page.evaluate(()=>{const t=[...document.querySelectorAll('div')].find(e=>e.children.length===0&&/^\u{1F465} Friends$/u.test((e.textContent||'').trim()));if(t)t.scrollIntoView({block:'start'});});await b.settle(200);
+      const k=await contrast(b);L.say(has(s4,'@magnus_fan is taken.')&&k.seen>=16&&k.low.length===0,g+' TC-ON4-02 with the Change field, the error line and its offer showing, every text reads at or over its line ('+k.seen+' texts read, under the line: '+JSON.stringify(k.low)+', not measurable '+k.unsure+')',k); }
     L.say(has(s4,'@magnus_fan is taken.')&&nameWrites(st4)===n0&&owner(st4,'magnus_fan')===MAGNUS&&handleOf(st4)===LONG&&owner(st4,LONG)===ME,g+' TC-ON4-06 a Change to a taken username writes nothing: @magnus_fan is still the other player\'s and this player still holds @'+LONG+' ('+(nameWrites(st4)-n0)+' writes)');
     await type(b,'new username','ab');const r0=nameReads(await store(b));await tap(b,'Save',500);const s5=await SHEET(b);const st5=await store(b);
     L.say(has(s5,'A username is 3 to 20 letters, digits or _ (underscore).')&&nameReads(st5)===r0&&nameWrites(st5)===n0,g+' TC-ON4-03 a two-letter username is refused on the sheet with the rule in words, and nothing is asked of the cloud ('+(nameReads(st5)-r0)+' usernames reads, '+(nameWrites(st5)-n0)+' writes)');
@@ -321,6 +332,14 @@ L.run(async()=>{
       L.say(r.shown.join()==='@kunal'&&r.names.join()==='kunal'&&r.handle==='kunal',g+' TC-ON4-07 holding neither, the suggestion is the Google first name of \'Kunal Mehta\': @kunal (shown '+r.shown.join()+'; store '+r.names.join()+')');await r.b.close(); }
     { const r=await first('notmine',{ct_ccuser:'peter-patzer',ct_acctmine:JSON.stringify({'cc:peter-patzer':false})});
       L.say(r.shown.join()==='@kunal'&&r.names.join()==='kunal',g+' TC-ON4-07 a chess.com account he said is not his (peter-patzer) is not suggested: @kunal (shown '+r.shown.join()+'; store '+r.names.join()+')');await r.b.close(); }
+    // a new device: the chess.com name is in the ACCOUNT and has not come down yet when Friends opens (the stand-in holds the account's
+    // read until the gate lets it go, about a second after the sheet opens; the app waits four seconds at most)
+    { const b=await launch(g,'g428d-pull',{holdUser:true,seed:{['users/'+ME]:{ctProgress:{ct_ccuser:'CloudKunal'}}}});await openFriends(b);await b.settle(300);const s=await SHEET(b);const d=await store(b);
+      const held=await b.page.evaluate(()=>!!(window.__fs&&window.__fs.held&&window.__fs.held()));
+      L.say(held&&has(s,'Getting your username…')&&d.txs.length===0&&names(d).length===0,g+' TC-ON4-07 PRECONDITION on a new device whose account holds the chess.com name \'CloudKunal\', the account\'s copy has not come down when Friends opens: the sheet says \'Getting your username…\' and nothing is claimed yet ('+d.txs.length+' transactions)',{held,txs:d.txs.length,said:saysAll(s).slice(0,120)});
+      await b.page.evaluate(()=>{if(window.__fs&&window.__fs.release)window.__fs.release();});const s2=await until(b,settled);const d2=await store(b);const shown=s2.open?s2.texts.filter(x=>/^@[a-z0-9_]{3,20}$/.test(x.t)).map(x=>x.t):[];
+      L.say(shown.join()==='@cloudkunal'&&names(d2).join()==='cloudkunal'&&handleOf(d2)==='cloudkunal',g+' TC-ON4-07 and the claim waited for it: once the account\'s copy is down the suggestion is its chess.com name, @cloudkunal, not the Google first name (shown '+shown.join()+'; store '+names(d2).join()+')');
+      L.say(b.errs.length===0,g+' TC-ON4-07 zero app errors (the account\'s copy arriving late)',b.errs.slice(0,3));await b.close(); }
   }
   // ════════ E: before the rules are published ════════
   if(on('e'))for(const g of ['kunal761','se']){
@@ -329,8 +348,9 @@ L.run(async()=>{
     L.say(s0.open&&st0.denied.some(x=>/^usernames\//.test(x.path)),g+' TC-ON4-08 PRECONDITION the Friends sheet is open and the stand-in REFUSED the usernames collection, as the rules published before this job do ('+st0.denied.length+' refusals, the first: '+(st0.denied[0]?st0.denied[0].op+' '+st0.denied[0].path:'none')+')');
     L.say(has(s0,'Your ID')&&has(s0,ME)&&!!btn(s0,'Copy')&&!has(s0,'Your username')&&!btn(s0,'Change'),g+' TC-ON4-08 the sheet falls back to the ID box as it was: \'Your ID\', the 28-character ID and Copy; no \'Your username\', no Change');
     L.say(has(s0,'Usernames are not available right now, so share this ID instead: a friend pastes it to add you. You both have to accept.')&&!!field(s0,'Paste their ID')&&has(s0,'Add a friend by ID'),g+' TC-ON4-08 with one plain line saying usernames are not available, and the Add field asking for an ID',s0.inputs);
-    L.say(st0.denied.length>0&&names(st0).length===0&&!handleOf(st0)&&st0.txs.every(x=>!x.ok),g+' TC-ON4-08 nothing was written: no usernames document, no handle on the account, no transaction committed ('+st0.txs.length+' tried, '+st0.txs.filter(x=>x.ok).length+' committed)');
+    L.say(st0.denied.length>0&&names(st0).length===0&&!handleOf(st0)&&st0.txs.filter(x=>x.ok).length===0,g+' TC-ON4-08 nothing was written: no usernames document, no handle on the account, no transaction committed ('+st0.txs.length+' tried, '+st0.txs.filter(x=>x.ok).length+' committed)');
     const f=fit(s0,[ME]);L.say(f.ok&&has(s0,'Ishan Bhansali'),g+' TC-ON4-08 the fallback sheet fits and the friend\'s row is there with the name alone ('+fitSay(f)+')',f);
+    { const k=await contrast(b);L.say(has(s0,'Your ID')&&k.seen>=8&&k.low.length===0,g+' TC-ON4-08 and every text on it reads at or over its line ('+k.seen+' texts read, under the line: '+JSON.stringify(k.low)+', not measurable '+k.unsure+')',k); }
     const c=await tap(b,'Copy',500);const s1=await SHEET(b);L.say(c.found&&s1.open&&s1.clip.length===1&&s1.clip[0]===ME,g+' TC-ON4-08 Copy copies the ID ('+JSON.stringify(s1.clip||[])+')');
     await type(b,'Paste their ID',PASTE);await tap(b,'Add',400);const s2=await until(b,s=>has(s,'Request sent. They need to accept it.'),6000);const st2=await store(b);
     L.say(has(s2,'Request sent. They need to accept it.')&&reqs(st2).length===1&&reqs(st2)[0].to===PASTE&&reqs(st2)[0].from===ME,g+' TC-ON4-08 a pasted ID still sends a request, addressed to that ID ('+reqs(st2).map(x=>x.to).join()+')');

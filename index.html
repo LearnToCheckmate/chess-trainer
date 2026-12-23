@@ -504,11 +504,14 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
          may make). Nothing here is imported that the page did not already import (runTransaction, getDoc, getDocs, query, where). */
       function _hOk(h){ return typeof h==='string' && /^[a-z0-9_]{3,20}$/.test(h); }
       function _hNorm(s){ s=String(s==null?'':s).trim().replace(/^@/,'').toLowerCase(); return _hOk(s)?s:null; }
-      /* the account's username: users/{uid}.handle, and only when the directory agrees it is this account's (an account whose deletion
-         stopped part-way has the pointer and no directory entry; it then reads as none and the app claims again) */
+      /* the account's username: the DIRECTORY's own answer - the usernames document that carries this uid, found by one small query. The
+         account document is not read for it: that document holds the player's whole progress (up to about a megabyte) and this runs
+         every time Friends opens. An account whose deletion stopped part-way has no directory entry, reads as none, and the app claims
+         again. More than one entry would be a fault (the claim frees the old one in its transaction); the newest is taken. */
       C._handleMine=async function(){ const u=auth.currentUser; if(!u) throw new Error('signin');
-        const s=await getDoc(doc(db,'users',u.uid)); const h=s.exists()?(s.data()||{}).handle:null; if(!_hOk(h)) return null;
-        const d=await getDoc(doc(db,'usernames',h)); return (d.exists()&&(d.data()||{}).uid===u.uid)?h:null; };
+        const sn=await getDocs(query(collection(db,'usernames'),where('uid','==',u.uid))); let best=null, at=-1;
+        sn.forEach(function(d){ const x=d.data()||{}; const t=(typeof x.at==='number')?x.at:0; if(_hOk(d.id)&&(best===null||t>at)){ best=d.id; at=t; } });
+        return best; };
       C._handleClaim=async function(want){ const u=auth.currentUser; if(!u) throw new Error('signin'); const h=_hNorm(want); if(!h) throw new Error('invalid'); const uid=u.uid;
         return runTransaction(db, async function(tx){
           const uref=doc(db,'users',uid), href=doc(db,'usernames',h);
