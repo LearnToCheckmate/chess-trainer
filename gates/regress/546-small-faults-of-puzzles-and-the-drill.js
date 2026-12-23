@@ -33,15 +33,16 @@
 //  TC-PZ20o a Black card, won for Black: both numbers of the bar are below zero, and less than half of it is light. TC-PZ20p a White card: above zero, more than half (must still).
 //  TC-PZ20r zero app errors.
 // SIZES: his phone (kunal761, R19); 320x568 for f; Online puzzles at both and on his phone held sideways with its real insets (812x375, 0,21,47,47).
-// CT_G546_BLOCKS=<words,short,show,end,kinds,line,online,bar> narrows the run (a scoped run is never the whole gate).
+// CT_G546_BLOCKS=<words,short,show,end,kinds,line,online,bar> and CT_G546_PART=<i>/<n> (a slice of the pack) narrow the run (a scoped run is never the whole gate).
 const L=require('../lib');const E=require('../engine-extract');const Z=require('../drive/puzzles');const fs=require('fs');
 const BLOCKS=(process.env.CT_G546_BLOCKS||'words,short,show,end,kinds,line,online,bar').split(',');const on=(k)=>BLOCKS.includes(k);
+const PART=/^(\d+)\/(\d+)$/.exec(process.env.CT_G546_PART||'');   // <i>/<n>: a slice of the pack
 const few=(l)=>l.length?': '+l.slice(0,3).join('; '):'';
 // ── the words ──
 const NM={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'};const ix=(q)=>(8-(+q[1]))*8+'abcdefgh'.indexOf(q[0]);
 const cells=(f)=>{const o=[];for(const c of f.split(' ')[0]){if(c==='/')continue;if(/\d/.test(c)){for(let k=0;k<+c;k++)o.push('');}else o.push(c);}return o;};
 const pack=()=>{const src=fs.readFileSync(E.SRC_PATH,'utf8').split('\n');try{const i=src.findIndex(l=>l.startsWith('const PUZZLES=[')),j=src.findIndex(l=>l.startsWith('const PZ=PZ_CUR.concat('));return Function(src.slice(i,j+1).join('\n')+';return PZ;')();}catch(e){L.note('the pack could not be read: '+e.message);return [];}};
-function words(){L.note('source: '+E.SRC_PATH+'  md5 '+E.SOURCE_MD5);const PZ=pack();let first=0,later=0,quiet=0,threat=0;const broken=[],force=[],unq=[],mt=[],kind=[];
+function words(){L.note('source: '+E.SRC_PATH+'  md5 '+E.SOURCE_MD5);const ALL=pack(),n=PART?+PART[2]:1,PZ=PART?ALL.filter((p,i)=>i%n===(+PART[1])-1):ALL;let first=0,later=0,quiet=0,threat=0;const broken=[],force=[],unq=[],mt=[],kind=[];
   for(const p of PZ){let g;try{g=E.fromFEN(p.fen);}catch(e){broken.push(p.id);continue;}const written=!/^g\d/.test(p.id);   /* the hand-written puzzles' own first hints are their authors' */
     for(let k=0;k<p.sol.length;k++){const S=p.sol[k],m=E.findMoveBySAN(g,S);if(!m){broken.push(p.id+' '+S);break;}
       let h='';try{h=E.pzHintAt(p,k)||'';}catch(e){h='THREW '+e.message;}if(k)later++;else first++;
@@ -59,10 +60,10 @@ function words(){L.note('source: '+E.SRC_PATH+'  md5 '+E.SOURCE_MD5);const PZ=pa
         if(/mate in one/.test(h)!==mate&&(mate||/mate in one/.test(h))&&!(mate&&!/mate/.test(h)))bad='the mate it names is not the answer\'s';
         if(bad)kind.push(at+' - '+bad);}
       g=g2;const r=p.reply&&p.reply[k];if(r){const rm=E.findMoveBySAN(g,r);if(!rm){broken.push(p.id+' '+r);break;}g=E.makeMove(g,rm);}}}
-  L.say(PZ.length===890&&first===890&&later>1100&&broken.length===0,'every puzzle: TC-PZ20a DENOMINATOR '+PZ.length+' puzzles, '+first+' first hints and '+later+' later ones read, every line replayed ('+broken.length+' do not'+few(broken)+')',{first,later});
+  L.say(ALL.length===890&&first===PZ.length&&later>1100/n*0.8&&(PART||later>1100)&&broken.length===0,'every puzzle: TC-PZ20a DENOMINATOR '+ALL.length+' puzzles'+(PART?' (part '+PART[0]+' read)':'')+', '+first+' first hints and '+later+' later ones read, every line replayed ('+broken.length+' do not'+few(broken)+')',{first,later});
   L.say(first>0&&force.length===0,'every puzzle: TC-PZ20b no hint asks for a forcing move where the answer is neither a check nor a capture ('+force.length+' do'+few(force)+')',force.length);
-  L.say(quiet>=100&&unq.length===0,'every puzzle: TC-PZ20c '+quiet+' hints call the answer quiet, and it is, made by the piece they name ('+unq.length+' are wrong'+few(unq)+')',{quiet,wrong:unq.length});
-  L.say(quiet>=100&&threat>=1&&mt.length===0,'every puzzle: TC-PZ20d "threatens mate" stands on '+threat+' of them, on each one that does and on no other ('+mt.length+' wrong'+few(mt)+')',{threat,wrong:mt.length});
+  L.say(quiet>=100/n&&unq.length===0,'every puzzle: TC-PZ20c '+quiet+' hints call the answer quiet, and it is, made by the piece they name ('+unq.length+' are wrong'+few(unq)+')',{quiet,wrong:unq.length});
+  L.say(quiet>=100/n&&(PART||threat>=1)&&mt.length===0,'every puzzle: TC-PZ20d "threatens mate" stands on '+threat+' of them, on each one that does and on no other ('+mt.length+' wrong'+few(mt)+')',{threat,wrong:mt.length});
   L.say(first>0&&kind.length===0,'every puzzle: TC-PZ20e the other first and second hints name what the answer is ('+kind.length+' do not'+few(kind)+')',kind.length);}
 
 // ── the screen ──
