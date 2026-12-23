@@ -783,28 +783,39 @@ L.run(async()=>{
   // it on this build - measured, the row still reads Moves·Back·Forward·Hint·Flip·More, the sheet is still
   // open and there is no result card. 'cpu-resigned', 'cpu-resigned-more' and 'cpu-rematch' therefore do not
   // reach the states their names claim. This section drives the arm itself rather than through that helper.
+  // RE-KEYED [#557 batch 18 B11, PL14, his pick on question 267, 23 Dec 2026; gate 488 is the job's own]: a game he has not moved in
+  // is CALLED OFF - the row says Leave game, one tap ends it, nobody wins - so the empty state is read there, and the two-tap arm after
+  // his first move, on the rematch.
   {
     const geo='kunal730',W=CPU[geo];
     const b=await L.launch(L.geoOpts({geo,name:'play-resign',store:{ct_pool:'3'}}));await b.open();
     await P.states['cpu-m0'](b);
     await P.tapBtn(b,/^More$/,700);
     const live=await sheetRows(b);
-    L.say(!!live&&live.map(x=>x.t).join(',')==='Takeback,New game,Resign,Analyze,Copy moves','vs Computer the live More sheet is Takeback · New game · Resign · Analyze · Copy moves',live&&live.map(x=>x.t).join(','));
+    L.say(!!live&&live.map(x=>x.t).join(',')==='Takeback,New game,Leave game,Analyze,Copy moves','vs Computer, before his first move, the live More sheet is Takeback · New game · Leave game · Analyze · Copy moves',live&&live.map(x=>x.t).join(','));
+    await P.tapBtn(b,/^Leave game$/,1100);
+    const rowOver=await rowBtns(b),card=await b.text('[data-ct="result-card"]'),m=await b.metrics();
+    L.say(card==='Game called off','one tap calls the empty game off and the card says so',{card});
+    L.say(rowOver.map(x=>x.t).join(',')===ROW_OVER.join(','),'a game called off gets the same game-over row as a mated one',rowOver.map(x=>x.t).join(','));
+    // THE EMPTY STATE: a game with nothing in it cannot be reviewed.
+    L.say(rowOver[2].t==='Review'&&rowOver[2].dis===true,'a game called off at move 0 leaves Review DISABLED - there is no game to review',{review:rowOver[2]});
+    L.say(rowOver[0].dis===true&&rowOver[5].dis===true,'and Back and Forward are dead too, because no ply was ever played',{back:rowOver[0].dis,forward:rowOver[5].dis});
+    L.say(near(m.board.w,W.bw)&&near(m.board.top,W.by),'the board is still the pinned '+W.bw+' after a game called off at move 0',{measured:m.board,want:W});
+    L.say(m.over.over<=0,'nothing scrolls after a game called off',m.over);
+    await b.shot('play-resign-m0');
+    // the arm, after his first move
+    await P.tapBtn(b,/^Rematch$/,900);await b.move('e2','e4',0);await P.waitPlies(b,2,20000).catch(()=>{});await b.settle(400);
+    await P.tapBtn(b,/^More$/,700);const liveR=await sheetRows(b);
+    L.say(!!liveR&&liveR.map(x=>x.t).join(',')==='Takeback,New game,Resign,Analyze,Copy moves','vs Computer, once he has moved, the live More sheet is Takeback · New game · Resign · Analyze · Copy moves',liveR&&liveR.map(x=>x.t).join(','));
     await P.tapBtn(b,/^Resign$/,600);
     const armed=await sheetRows(b),rowArmed=await rowBtns(b);
     L.say(!!armed&&armed.some(x=>x.t==='Tap again to resign'),'one tap only ARMS Resign - the row reads "Tap again to resign" (#375: a 45px row under New game used to end the game on one tap)',armed&&armed.map(x=>x.t).join(','));
     L.say(rowArmed.map(x=>x.t).join(',')===ROW_LIVE.join(','),'and the game is still LIVE while it is armed - the control row has not changed',rowArmed.map(x=>x.t).join(','));
     await P.tapBtn(b,/^Tap again to resign$/,1100);
-    const rowOver=await rowBtns(b),card=await b.text('[data-ct="result-card"]'),m=await b.metrics();
-    L.say(card==='Resigned You lose','the second tap resigns and the card says so',{card});
-    L.say(rowOver.map(x=>x.t).join(',')===ROW_OVER.join(','),'a resigned game gets the same game-over row as a mated one',rowOver.map(x=>x.t).join(','));
-    // THE EMPTY STATE: a game with nothing in it cannot be reviewed.
-    L.say(rowOver[2].t==='Review'&&rowOver[2].dis===true,'resigning at move 0 leaves Review DISABLED - there is no game to review',{review:rowOver[2]});
-    L.say(rowOver[0].dis===true&&rowOver[5].dis===true,'and Back and Forward are dead too, because no ply was ever played',{back:rowOver[0].dis,forward:rowOver[5].dis});
-    L.say(near(m.board.w,W.bw)&&near(m.board.top,W.by),'the board is still the pinned '+W.bw+' after a resignation at move 0',{measured:m.board,want:W});
-    L.say(m.over.over<=0,'nothing scrolls after a resignation',m.over);
-    await b.shot('play-resign-m0');
-    L.say(b.errs.length===0,'zero app errors across a resignation',b.errs.slice(0,3));
+    const rowR=await rowBtns(b),cardR=await b.text('[data-ct="result-card"]');
+    L.say(cardR==='Resigned You lose','the second tap resigns and the card says so',{card:cardR});
+    L.say(rowR.map(x=>x.t).join(',')===ROW_OVER.join(','),'a resigned game gets the same game-over row as a mated one',rowR.map(x=>x.t).join(','));
+    L.say(b.errs.length===0,'zero app errors across a game called off and a resignation',b.errs.slice(0,3));
     await b.close();
   }
 

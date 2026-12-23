@@ -164,7 +164,9 @@ async function tap(b,ct,wait){const r=await reach(b,ct);if(!r.hit)return r;
 L.run(async()=>{
   // #553 B2 [jobs/the-drill-nav-row-rests-under-the-tab-bar-at-320x568-on-main-2026-10-04]: CT_G72_ONLY=M runs block M (TC-R181) alone,
   // for the pairs grader; CT_G72_M_GEOS lists block M's geometries as GEOS names or WxH (default L.TA7, THE DRILL SEVEN, as before).
-  if(process.env.CT_G72_ONLY!=='M'){
+  // batch 18 #557 B14 (PZ13): CT_G72_ONLY=I runs block I (TC-R97, the brilliant drill's hint and the board's taps) alone, the same way.
+  const G72=process.env.CT_G72_ONLY||'';
+  if(G72!=='M'&&G72!=='I'){
   L.note('GEOMETRIES: '+GS.map(x=>x.n).join(', ')+'   [R19 settled 375x761 as the device; TC-R47 says 375x730 and that is the figure R19 corrects]');
   L.note('INPUTS: '+DRILLS.length+' drills x '+GS.length+' geometries, queue of '+N+' cards each');
   for(const d of DRILLS){
@@ -496,33 +498,6 @@ L.run(async()=>{
                   ['quiet move','4k3/8/8/8/8/8/8/4K2R w K - 0 1',m=>m.fr===7&&m.fc===4&&m.tr===7&&m.tc===3,/^No tactic/]];
      for(const [nm,fen,pick,want] of CASES){const pos=M.fromFEN(fen);const mv=M.getLegal(pos).find(pick);const h=mv?M.mistakeHint(pos,mv,null):null;
        L.say(!!mv&&want.test(h||''),'TC-R96 the hint on a best move that is a(n) '+nm+' reads '+want,{fen,hint:h});}}}
-  // ════════ BLOCK I - TC-R97 (US-R12), #547, final antagonist B's VETO (B1): THE HINT MAY NOT TAKE THE BOARD'S TAPS ════════
-  // Since item (48) the message floated over the goal card with minHeight 100% and no cap, so the brilliant drill's fixed 66-character
-  // hint grew down over rank 8: at 320x568 all 16 rank-8 sample points (top edge and centre) hit pz-msg and d1-d8 did not solve. The
-  // message now sits at exactly the reserve and scrolls (Kunal: "Don't change the size just allow the player to scroll through the
-  // text"). Per geometry: PRECONDITION the hint is longer than the reserve (the state that used to cover); then rank 8 hit-tests to
-  // the board at all 16 points, the box is a real scroller whose last line is reachable, and the back-rank answer solves.
-  {const BR=[{fen:'6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1',uci:'d1d8',label:'Brilliant',played:'Rd8#',ts:1791000000000,last:null}];
-   for(const [w,h] of [[320,568],[375,568],[375,730]]){const tag=w+'x'+h;
-     const b=await L.launch({geo:L.geoKey({w,h,safe:''}),name:'drill-hint-board-'+tag,store:{ct_mybrilliancies:BR,ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}});await b.open();
-     let ok=true;try{await b.tile('Review');await b.settle(700);await b.tapText(/can you spot them again\?/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(600);/* #550 item (66): the drill's Hint is an icon under 430 wide, so it is tapped by its accessible name */await b.page.locator('button[aria-label="Hint"]:visible').first().click({timeout:3000});await b.page.waitForTimeout(700);}catch(e){ok=false;}
-     // #550 jobs/brilliant-drill-explanation-is-never-fully-readable-on-kunals-phone-2026-11-13: the message's text now scrolls in an inner box
-     // (pz-msg-text) whose window is whole lines; the scroller asserted below is that box where it exists, the message itself before it
-     const r=ok?await b.page.evaluate(()=>{const m0=[...document.querySelectorAll('[data-ct="pz-top"] div')].find(d=>/^\u{1F4A1}/u.test((d.innerText||'').trim())&&getComputedStyle(d).position==='absolute');const m=(m0&&m0.querySelector('[data-ct="pz-msg-text"]'))||m0;
-       const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
-       if(!m||!g)return null;const gr=g.getBoundingClientRect(),sq=gr.width/8,res=m0.parentElement.getBoundingClientRect();
-       let lost=0;for(let c=0;c<8;c++)for(const fy of [0.15,0.5]){const e=document.elementFromPoint(gr.left+sq*(c+.5),gr.top+sq*fy);if(!e||!g.contains(e))lost++;}
-       const longer=m0.scrollHeight>res.height+1||m.scrollHeight>m.clientHeight+1;const ovf=getComputedStyle(m).overflowY;let pan=true;for(let p=m;p&&p!==document.documentElement;p=p.parentElement){const ta=(getComputedStyle(p).touchAction||'auto').trim();if(/\bnone\b/.test(ta)||(/\bpan-(x|left|right)\b/.test(ta)&&!/\bpan-(y|up|down)\b/.test(ta)))pan=false;}/* cross-read A(2): script scrolls what a finger may not - require a vertical pan to be allowed */
-       m.scrollTop=m.scrollHeight;const rg=document.createRange();rg.selectNodeContents(m);const rs=[...rg.getClientRects()];const lr=rs[rs.length-1],vr=m.getBoundingClientRect();
-       const lastIn=!!lr&&lr.bottom<=vr.bottom+1&&lr.top>=vr.top-1;m.scrollTop=0;
-       return {lost,longer,ovf,pan,sh:m.scrollHeight,ch:m.clientHeight,reserve:+res.height.toFixed(1),lastIn};}):null;
-     if(L.say(!!r&&r.longer,'TC-R97 PRECONDITION '+tag+' the brilliant drill\'s hint is up and its text is LONGER than the reserve - the state that used to run over the board',r)){
-       L.say(r.lost===0,'TC-R97 '+tag+' with the hint up, every rank-8 square hit-tests to the board at its top edge and centre ('+r.lost+' of 16 lost; pre-fix 16 at 320x568, 8 at 375)',r);
-       L.say(/^(auto|scroll)$/.test(r.ovf)&&r.pan&&r.sh>r.ch+1&&r.lastIn,'TC-R97 '+tag+' and the hint box is a real scroller whose LAST line scrolls into view',r);
-       let mv=true;try{await b.move('d1','d8',900);await b.settle(1500);}catch(e){mv=false;}
-       const still=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="pz-top"] div')].some(d=>/^\u{1F4A1}/u.test((d.innerText||'').trim())&&getComputedStyle(d).position==='absolute'));
-       L.say(mv&&!still,'TC-R97 '+tag+' and the back-rank answer d1-d8, tapped at the square centres, SOLVES - the hint is gone (pre-fix at 320x568 it stayed up after two tries)',{mv,hintStillUp:still});}
-     await b.close();}}
   // ════════ BLOCK G - TC-R102, #548 item (160): THE BOARD DOES NOT MOVE BETWEEN MISTAKE CARDS ════════
   // jobs/auditor-547-p2-findings-2026-11-03, p2_drillBoardBetweenCards: the mistakes-drill goal names the played move and its grade,
   // so it wraps to a different number of lines card by card and the board below moved (162.5 -> 153.5 -> 162.5 measured by the
@@ -714,7 +689,40 @@ L.run(async()=>{
     L.say(!!nb&&pv&&!!p2&&p2.i===N-1,tag+': TC-R178 Prev then steps back to card '+(N-1)+' (read '+(p2&&p2.i)+')',{pv,p2});
    }
    await b.close();}
-  } /* end of the blocks CT_G72_ONLY=M skips */
+  } /* end of the blocks a one-block run skips */
+  // ════════ BLOCK I - TC-R97 (US-R12), #547, final antagonist B's VETO (B1): THE HINT MAY NOT TAKE THE BOARD'S TAPS ════════
+  // Since item (48) the message floated over the goal card with minHeight 100% and no cap, so the brilliant drill's hint grew down over rank 8:
+  // at 320x568 all 16 rank-8 sample points (top edge and centre) hit it and d1-d8 did not solve. From #547 it sat at exactly the reserve and
+  // scrolled (Kunal: "Don't change the size just allow the player to scroll through the text").
+  // RE-KEYED 23 Dec 2026 (batch 18 #557 B14, PZ13: his pick A on question 258, "the hint opens in the white bubble just above the board with a
+  // close button, and a long hint grows upward over the task"): the hint is no longer the message over the reserve, so the old precondition
+  // ("longer than the reserve", read by its place in pz-top) found nothing and went red on a right screen. It is found by what it says - the
+  // innermost painted element that starts with the bulb - and its box is the dialog it stands in, else the positioned message it was, so an old
+  // bundle is read too. Per geometry: PRECONDITION the hint is up in two lines or more (the one-line hint never reached the board); every one of
+  // the 16 points hits the board; its last line is on screen, or a scroller a finger can pan brings it there; and the back-rank answer solves.
+  if(G72!=='M'){const BR=[{fen:'6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1',uci:'d1d8',label:'Brilliant',played:'Rd8#',ts:1791000000000,last:null}];
+   const HINT=()=>{const sh=e=>{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
+     const hs=[...document.querySelectorAll('div')].filter(d=>sh(d)&&/^\u{1F4A1}/u.test((d.innerText||'').trim()));const h=hs[hs.length-1]||null;if(!h)return null;
+     let bx=h.closest('[role=dialog]');if(!bx)for(let p=h;p&&p!==document.body;p=p.parentElement)if(getComputedStyle(p).position==='absolute'){bx=p;break;}bx=bx||h;
+     const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;
+     const gr=g.getBoundingClientRect(),sq=gr.width/8;let lost=0;for(let c=0;c<8;c++)for(const fy of [0.15,0.5]){const e=document.elementFromPoint(gr.left+sq*(c+.5),gr.top+sq*fy);if(!e||!g.contains(e))lost++;}
+     let sc=null;for(let p=h;p;p=p.parentElement){if(/^(auto|scroll)$/.test(getComputedStyle(p).overflowY)&&p.scrollHeight>p.clientHeight+1){sc=p;break;}if(p===bx)break;}
+     let pan=true;for(let p=sc||bx;p&&p!==document.documentElement;p=p.parentElement){const ta=(getComputedStyle(p).touchAction||'auto').trim();if(/\bnone\b/.test(ta)||(/\bpan-(x|left|right)\b/.test(ta)&&!/\bpan-(y|up|down)\b/.test(ta)))pan=false;}/* cross-read A(2): script scrolls what a finger may not - require a vertical pan to be allowed */
+     const rows=()=>{const rg=document.createRange();rg.selectNodeContents(h);const rs=[...rg.getClientRects()].filter(q=>q.width>1&&q.height>1);const tops=[];for(const q of rs)if(!tops.some(t=>Math.abs(t-q.bottom)<6))tops.push(q.bottom);const lr=rs.sort((a,c)=>a.bottom-c.bottom)[rs.length-1];const v=(sc||bx).getBoundingClientRect();
+       return {n:tops.length,last:!!lr&&lr.bottom<=v.bottom+1&&lr.top>=v.top-1&&lr.top>=0&&lr.bottom<=innerHeight+1};};
+     const rest=rows();let far=rest.last;if(!far&&sc){sc.scrollTop=sc.scrollHeight;far=rows().last;sc.scrollTop=0;}
+     const q=bx.getBoundingClientRect();return {words:(h.innerText||'').replace(/\s+/g,' ').trim(),lines:rest.n,lost,rest:rest.last,far,scrolls:!!sc,pan,bubble:!!h.closest('[role=dialog]'),box:[q.left,q.top,q.right,q.bottom].map(v=>Math.round(v*10)/10),board:[gr.left,gr.top,gr.right,gr.bottom].map(v=>Math.round(v*10)/10)};};
+   for(const [w,h] of [[320,568],[375,568],[375,730]]){const tag=w+'x'+h;
+     const b=await L.launch({geo:L.geoKey({w,h,safe:''}),name:'drill-hint-board-'+tag,store:{ct_mybrilliancies:BR,ct_bril_reset_v1:'1',ct_bril_lib:'0',ct_pool:'3'}});await b.open();
+     let ok=true;try{await b.tile('Review');await b.settle(700);await b.tapText(/can you spot them again\?/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(600);/* #550 item (66): the drill's Hint is an icon under 430 wide, so it is tapped by its accessible name */await b.page.locator('button[aria-label="Hint"]:visible').first().click({timeout:3000});await b.page.waitForTimeout(700);}catch(e){ok=false;}
+     const r=ok?await b.page.evaluate(HINT):null;
+     if(L.say(!!r&&r.lines>=2,'TC-R97 PRECONDITION '+tag+' the brilliant drill\'s hint is up in two lines or more - the state that used to run over the board: '+(r?(r.lines+' lines, "'+r.words.slice(0,80)+'"'+(r.bubble?' in the bubble':'')):'no hint on screen'),r)){
+       L.say(r.lost===0,'TC-R97 '+tag+' with the hint up, every rank-8 square hit-tests to the board at its top edge and centre ('+r.lost+' of 16 lost; pre-fix 16 at 320x568, 8 at 375)',r);
+       L.say(r.rest||(r.far&&r.pan),'TC-R97 '+tag+' and the hint reads to its LAST line - '+(r.rest?'whole on screen at rest':r.far&&r.pan?'a scroller a finger can pan brings it into view':'NOT reachable'),r);
+       let mv=true;try{await b.move('d1','d8',900);await b.settle(1500);}catch(e){mv=false;}
+       const still=await b.page.evaluate(HINT);
+       L.say(mv&&!still,'TC-R97 '+tag+' and the back-rank answer d1-d8, tapped at the square centres, SOLVES - the hint is gone (pre-fix at 320x568 it stayed up after two tries)',{mv,hintStillUp:!!still});}
+     await b.close();}}
   /* ===== BLOCK M, TC-R181 [#550 item (54); jobs/the-drill-nav-row-rests-under-the-tab-bar-at-320x568-on-main-2026-10-04] =====
      The job's case, which no gate wrote: at REST, with #root not scrolled, EVERY button in the drill's bottom area (the pz-bottom
      container plus Prev and Next, wherever they sit: Hint, Show move, Reset, Prev, Next, and Analyse after a solve) hit-tests to
@@ -728,7 +736,7 @@ L.run(async()=>{
       return {t:((e.innerText||e.getAttribute('aria-label')||'')+'').replace(/\s+/g,' ').trim().slice(0,24),self:!!(h&&(h===e||e.contains(h))),
         under:h&&!(h===e||e.contains(h))?((h.closest('[data-ct]')||h).getAttribute('data-ct')||h.tagName):null,cy:Math.round((r.top+r.height/2)*10)/10};});
     return {scrollTop:root?root.scrollTop:null,vh:innerHeight,btns:out};});
-  for(const d of DRILLS){
+  for(const d of (G72==='I'?[]:DRILLS)){
     for(const g0 of (process.env.CT_G72_M_GEOS?process.env.CT_G72_M_GEOS.split(','):L.TA7)){
       const gm=/^(\d+)x(\d+)$/.exec(g0),g=gm?{w:+gm[1],h:+gm[2],safe:''}:g0;
       const tag=d.k+' @ '+(gm?g0:L.GEOS[g0].label);

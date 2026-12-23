@@ -52,8 +52,10 @@
 //            button out of both side strips: gate 466 holds that, for whichever side has a strip.
 //  TC-LS12n  the icon row follows the foot's MEASURED width: 360 or more of foot - the demo's seven [Back a move, Now I'll try it, Play or
 //            pause, Analyze this line, More for this lesson, Flip board, Forward a move]; from 310 - six, with Analyze this line in the More
-//            sheet [RE-KEYED batch 18 LY30, his 263 B; it went from seven straight to five]; under 310 - five, with Flip board there too; practice [Hints, Try again (Next lesson at Complete!), Analyze this line, More for this lesson, Flip
-//            board]; the words Previous and Next are drawn on the same line, from 360 of foot. [RE-KEYED by the label fix below: the words were
+//            sheet [RE-KEYED batch 18 LY30, his 263 B; it went from seven straight to five]; under 310 - five, with Flip board there too; practice [Hints, Try again, Analyze this line, More for this lesson, Flip board]
+//            at every width; and once practice is over [RE-KEYED #557 B5, LS22, jobs/one-set-of-move-buttons-in-lessons-2026-12-23: the row steps the
+//            run too] Back a move, Hints, Next lesson, Analyze this line, More for this lesson, Flip board, Forward a move from 360 of foot, without
+//            Analyze from 310 and without Flip under it, as the demo's; the words Previous and Next are drawn on the same line, from 360 of foot. [RE-KEYED by the label fix below: the words were
 //            drawn from 330, where Previous had no room for its own arrow - at 720x360 the 22 arrow was squeezed to 6. No cell of the walk has a
 //            foot between 330 and 360, so no verdict of this line changed; block 2 reads 720x360, whose foot is 339.]
 //  TC-LS12o  the More sheet is over the foot: each of its rows - every button in it, named in the line - is the element under its own centre
@@ -221,7 +223,8 @@ const DEMO7=['Back a move',"Now I'll try it",'Play or pause','Analyze this line'
 const DEMO6=['Back a move',"Now I'll try it",'Play or pause','More for this lesson','Flip board','Forward a move'];   // batch 18 LY30: from 310 of foot
 const DEMO5=['Back a move',"Now I'll try it",'Play or pause','More for this lesson','Forward a move'];
 const PRAC=['Hints','Try again','Analyze this line','More for this lesson','Flip board'];
-const PRAC_END=['Hints','Next lesson','Analyze this line','More for this lesson','Flip board'];
+const END7=['Back a move','Hints','Next lesson','Analyze this line','More for this lesson','Flip board','Forward a move'];   // #557 B5, LS22: Back and Forward step the run once it is over
+const END6=END7.filter(x=>x!=='Analyze this line'),END5=END6.filter(x=>x!=='Flip board');
 const box=x=>x?(x.l+'..'+x.r+' x '+x.t+'..'+x.b):'none';
 // a tap at a button's centre, by its accessible name, inside one part of the page; never a wait on the button being uncovered (on the tree
 // before some of what is tapped here lies under the foot, and a tap that waits would hang the walk instead of reading it)
@@ -294,7 +297,7 @@ L.run(async()=>{
         const bad=all.filter(x=>!(Math.abs(x.h-44)<=0.5&&x.w>=43.5&&inBox(x,w.foot)&&x.own&&x.b<=w.vh-botIns+0.5)).map(x=>x.a.replace(/:.*/,'')+' '+x.w+'x'+x.h+' at '+x.l+'..'+x.r+(x.own?'':' under '+x.by));
         L.say(sized&&inside&&own&&bar&&!ov&&under&&foot,P+'TC-LS12m the rows fit: '+w.ib.length+' icon buttons and '+w.cb.length+' in the lesson row, each 44 tall and at least 44 wide (the narrowest '+minW+'), inside the foot '+box(w.foot)+' ('+w.foot.w+' wide), under their own centres, the lesson row under the icon row, all ending at or above '+(w.vh-botIns)+' (the bottom inset '+botIns+'); the foot ends at the window\'s foot and inside its '+w.vw+'; the last icon button ('+(last?last.a:'?')+') is '+box(last)+(bad.length?' - NOT: '+bad.join('; '):'')+(ov?' - OVERLAP '+ov:''),{ib:w.ib.map(x=>[x.a,x.l,x.r,x.t,x.b]),cb:w.cb.map(x=>[x.a.replace(/:.*/,''),x.l,x.r,x.t,x.b])});}
       // (m) the icon row for the foot's measured width
-      {const fw=w.foot.w;const prac=/^practice/.test(st);const want=prac?(st==='practice-end'?PRAC_END:PRAC):(fw>=360?DEMO7:fw>=310?DEMO6:DEMO5);const got=w.ib.map(x=>x.a.replace(/^Next lesson.*$/,'Next lesson'));
+      {const fw=w.foot.w;const prac=/^practice/.test(st);const want=st==='practice-end'?(fw>=360?END7:fw>=310?END6:END5):prac?PRAC:(fw>=360?DEMO7:fw>=310?DEMO6:DEMO5);const got=w.ib.map(x=>x.a.replace(/^Next lesson.*$/,'Next lesson'));
         const cb=w.cb;const row3=cb.length===3&&/^Previous lesson/.test(cb[0].a)&&/^Lesson \d+ of \d+, .+: choose a lesson$/.test(cb[1].a)&&/^Next lesson/.test(cb[2].a);
         const words=row3&&cb[0].tx==='Previous'&&cb[2].tx==='Next',noWords=row3&&cb[0].tx===''&&cb[2].tx==='';   /* the arrow alone, or the arrow and exactly its word: anything else is neither */const wordsOk=fw>=360?words:noWords;
         L.say(JSON.stringify(got)===JSON.stringify(want)&&row3&&wordsOk,P+'TC-LS12n the foot measures '+fw+' wide, so the icon row is ['+want.join(', ')+'] - it is ['+got.join(', ')+']; the lesson row is ['+cb.map(x=>x.a.replace(/:.*/,'')).join(', ')+'] with the words Previous and Next '+(fw>=360?'drawn (360 or more of foot)':'not drawn (under 360 of foot)')+' - '+(words?'drawn':noWords?'not drawn':'ONE OF THE TWO'),{fw,got,want});}

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 1aa047e..35cdca5 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6872,3 +6872,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest}){
+   /* TS6: K is the move he is asked for now - the motif's own, or its follow-up once that is played; pos is the position he plays it in (after Black's reply, once it is on the board) */
+-  const two=!!(cur.then&&cur.reply),K=(two&&leg>0)?cur.then:cur;const _rc=(a)=>[8-(+a[1]),FILES.indexOf(a[0])];
++  const two=false,K=(two&&leg>0)?cur.then:cur;const _rc=(a)=>[8-(+a[1]),FILES.indexOf(a[0])];
+   const _mv=(g,x)=>{const f=_rc(x.from),t=_rc(x.to);return getLegal(g).find(m=>m.fr===f[0]&&m.fc===f[1]&&m.tr===t[0]&&m.tc===t[1]);};

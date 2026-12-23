@@ -17,7 +17,7 @@
 // SELECTOR-OPENED: lib-sec reading=presence B6 batch 17: TC-R555l08's denominator needs four section headers read through this hook; they are also tapped
 const L=require('../lib');const D=require('../drive/lesson');
 const GEOS=(process.env.CT_G995_GEOS||'kunal761,390,kunal,se').split(',');
-const GROUP_RE={Openings:/^Openings$/,Gambits:/^Gambits$/,Endgames:/^Endgames$/};
+const GROUP_RE={Openings:/^Openings$/,Gambits:/^Gambits( & Traps)?$/ /* LS21 (batch 18): the tile's name */,Endgames:/^Endgames$/};
 const read=(b)=>b.page.evaluate(()=>{const secs=[...document.querySelectorAll('[data-ct="lib-sec"]')].map(e=>{const r=e.getBoundingClientRect();const n=e.querySelector('[data-ct="lib-sec-n"]');
     return {t:(e.innerText||'').replace(/\s+/g,' ').trim(),open:e.getAttribute('aria-expanded'),n:n?+n.innerText:null,h:r.height,y:r.y,b:r.bottom};});
   const rows=[...document.querySelectorAll('button')].filter(x=>/[♔♚]/.test((x.innerText||'').slice(0,3))&&x.getBoundingClientRect().width>200).map(x=>(x.innerText||'').replace(/\s+/g,' ').trim().slice(0,40));

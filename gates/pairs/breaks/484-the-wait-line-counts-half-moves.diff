@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6062,6 +6062,6 @@
+    waitAllTxt: the first promise of time, before the app has measured its own pace. It said the depth table's words whatever the length ("about 20 seconds in all" for 120 moves);
+    those are for a game of about 35 moves, so it is that time scaled by the moves of this one. */
+-const waitMoves=(h,blackFirst)=>Math.ceil((h+(blackFirst&&h>0?1:0))/2);
+-function waitAllTxt(lv,moves){const s=[20,60,180,480][revLevel(lv)]*moves/35;if(s<55)return 'about '+Math.max(10,Math.round(s/10)*10)+' seconds in all';const m=Math.max(1,Math.round(s/60));return 'about '+m+' minute'+(m===1?'':'s')+' in all';}
++const waitMoves=(h,blackFirst)=>h;
++function waitAllTxt(lv,moves){const s=[20,60,180,480][revLevel(lv)];if(s<55)return 'about '+Math.max(10,Math.round(s/10)*10)+' seconds in all';const m=Math.max(1,Math.round(s/60));return 'about '+m+' minute'+(m===1?'':'s')+' in all';}
+ /* RV35 (batch 17, B6; jobs/the-review-depth-menu-runs-off-the-bottom-of-the-screen-2026-12-15, his recording LST-2): WHERE THE MENU GOES.
+    It opened downward whenever it fitted above the bottom of the WINDOW, so from a card low in the list it ran over the tab bar (and, in the
