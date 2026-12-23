@@ -1937,6 +1937,7 @@ As a player importing my games, I am told the real reason nothing arrived: no su
 *Added #547, from jobs/drill-past-the-last-mistake-drops-you-on-the-review-landing-with-nothing-said-2026-09-29.*
 As a player who has just worked through my mistakes, Next on the last one tells me I am done and how many I fixed, and offers to go again or go back.
 - Next from the last card keeps me in the drill with an end card saying "fixed X of N" (N the set I started with); Go again returns to card 1. (TC-R92)
+- The end card is never over the board: where the full card would reach it (320x568) it is one line, "All N done: you fixed X", over its two buttons, in the room between the top row and the board. (TC-LY24e, gate 433; batch 18 LY24, the lead's ruling of 23 Dec 2026)
 
 ### US-PL-20 A double tap cannot resign my game
 *Added #547, from jobs/resign-double-tap-defeats-its-own-two-tap-guard-2026-09-29.*
