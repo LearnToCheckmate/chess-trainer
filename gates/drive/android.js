@@ -12,7 +12,9 @@
 //   board  how wide the board is, against what the page allows (LIMIT, else the full width upright and the full height sideways)
 const L=require('../lib'),LAY=require('./layout'),K=require('./kept');
 const H=require('./home'),D=require('./lesson'),P=require('./play'),Z=require('./puzzles'),R=require('./review'),M=require('./menu');
-const PAGES=L.ANDROID.flatMap(([screen,up,side])=>[[up,true],[side,false]].map(([geo,upright])=>({screen,geo,upright,w:L.GEOS[geo].w,h:L.GEOS[geo].h,n:L.GEOS[geo].w+'x'+L.GEOS[geo].h})));
+const pg=(screen,geo,upright)=>({screen,geo,upright,w:L.GEOS[geo].w,h:L.GEOS[geo].h,n:L.GEOS[geo].w+'x'+L.GEOS[geo].h});
+const PAGES=L.ANDROID.flatMap(([screen,up,side])=>[pg(screen,up,true),pg(screen,side,false)]).concat(pg('344x882',L.FOLD[0],true),pg('690x829',L.FOLD[1],true));
+const [CLOSED,OPEN]=PAGES.slice(-2);   // the folding phone, closed and open
 const store=async(b,o)=>{await b.page.evaluate((o)=>{for(const k in o){if(o[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,typeof o[k]==='string'?o[k]:JSON.stringify(o[k]));}},o);await b.open();};
 const S=(k,board,go)=>({k,board,go});
 const SCREENS=[
@@ -56,4 +58,16 @@ function judge(s,p,m){const f={cut:m.found.filter(x=>!MEANT.some(q=>q.re.test(x)
   if(s.board){f.cut.push(...m.scr.filter(x=>!MEANT.some(q=>q.re.test(x)&&(!q.on||q.on.test(s.k)))));const lim=limit(s,p);if(!m.board)f.board.push('no board');else if(m.board.w<lim-1)f.board.push(m.board.w+' of '+lim);
     if(m.board&&(m.board.x<-0.6||m.board.y<-0.6||m.board.x+m.board.w>p.w+0.6||m.board.y+m.board.h>p.h+0.6))f.board.push('it runs off the page');}
   return f;}
-module.exports={PAGES,SCREENS,STAY,LIMIT,MEANT,reach,page,read,judge,limit,store};
+/* WHERE HE IS, for the phone that folds: the pieces of the 64 squares and the way round, the words that say where he is on that screen, and the board's box. Found by hooks older than this job. */
+const FOLDS=[
+  {k:'a game',words:{moves:'[data-ct="play-moverow"]',above:'[data-ct="pbar-top"]',below:'[data-ct="pbar-bottom"]'},go:b=>P.states['cpu-4ply'](b)},
+  {k:'a lesson',words:{name:'[data-ct="top-title"]',move:'[data-lm-state="cur"]',note:'[data-ct="lesson-bubble-note"]'},go:b=>D.states['demo-m4'](b)},
+  {k:'a puzzle',words:{task:'[data-ct="pz-card"]',said:'[data-ct="pz-msg-text"]'},go:b=>Z.states['train-hint'](b)},
+  {k:'a review',words:{ply:'@[data-ct="rev-compact"]|data-ply',above:'[data-ct="pbar-top"]',below:'[data-ct="pbar-bottom"]'},go:b=>R.states['moves-ply31'](b)}];
+const HERE=(words)=>{const r1=v=>Math.round(v*10)/10;const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;
+  const h=s=>{let x=0;for(let i=0;i<s.length;i+=7)x=(x*31+s.charCodeAt(i))|0;return s.length+'.'+x;},q=g.getBoundingClientRect(),sq=[...g.children].slice(0,64);
+  // a chess engine's score is read again and may differ by a tenth, and a clock goes on: both are left out of the words
+  const W={};for(const k in words){const [sel,at]=words[k].replace(/^@/,'').split('|');const e=[...document.querySelectorAll(sel)].find(x=>at||(x.textContent||'').trim());W[k]=!e?null:at?e.getAttribute(at):(e.textContent||'').replace(/\d+:\d\d/g,'').replace(/(^|\s|[a-z])([+\-\u2212]?\d{1,2}\.\d|[+\-\u2212]?[M#]\d+)(?=\s|$|[A-Z])/g,'$1').replace(/\s+/g,' ').trim();}
+  return {pieces:sq.map(x=>{const i=x.querySelector('img');return i?h(i.src):'-';}).join(' '),n:sq.filter(x=>x.querySelector('img')).length,round:sq.slice(56).map(x=>(x.innerText||'').trim().slice(-1)).join(''),words:W,board:{x:r1(q.left),y:r1(q.top),w:r1(q.width),h:r1(q.height)},vw:innerWidth,vh:innerHeight};};
+const here=(b,f)=>b.page.evaluate(HERE,f.words);
+module.exports={PAGES,CLOSED,OPEN,FOLDS,here,SCREENS,STAY,LIMIT,MEANT,reach,page,read,judge,limit,store};

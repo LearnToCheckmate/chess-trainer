@@ -171,11 +171,18 @@ w360h672:{w:360,h:672,safe:'',label:'360x672 (360x800 in Chrome)',why:'batch 18 
 w384h726:{w:384,h:726,safe:'',label:'384x726 (384x854 in Chrome)',why:'batch 18 WB6 (gate 515): an Android screen between the narrow and the wide ones, 384x854, upright in Chrome.'},w806h304:{w:806,h:304,safe:'',label:'806x304 (854x384 in Chrome)',why:'batch 18 WB6 (gate 515): the same held sideways.'},
 w412h787:{w:412,h:787,safe:'',label:'412x787 (412x915 in Chrome)',why:'batch 18 WB6 (gate 515): the wide Android screen (Pixel 6, 7 and 8 in the list Playwright carries), 412x915, upright in Chrome.'},w867h332:{w:867,h:332,safe:'',label:'867x332 (915x412 in Chrome)',why:'batch 18 WB6 (gate 515): the same held sideways.'},
 w673h673:{w:673,h:673,safe:'',label:'673x673 (673x841 in Chrome)',why:'batch 18 WB6 (gate 515): a foldable, open, 673x841, upright in Chrome.'},w841h505:{w:841,h:505,safe:'',label:'841x505 (841x673 in Chrome)',why:'batch 18 WB6 (gate 515): the same held sideways.'},
-w800h1112:{w:800,h:1112,safe:'',label:'800x1112 (800x1280 in Chrome)',why:'batch 18 WB6 (gate 515): an Android tablet, 800x1280, upright in Chrome.'},w1280h632:{w:1280,h:632,safe:'',label:'1280x632 (1280x800 in Chrome)',why:'batch 18 WB6 (gate 515): the same held sideways.'}};
+w800h1112:{w:800,h:1112,safe:'',label:'800x1112 (800x1280 in Chrome)',why:'batch 18 WB6 (gate 515): an Android tablet, 800x1280, upright in Chrome.'},w1280h632:{w:1280,h:632,safe:'',label:'1280x632 (1280x800 in Chrome)',why:'batch 18 WB6 (gate 515): the same held sideways.'},
+/* ONE PHONE THAT FOLDS, both ways round of its fold: Google Play asks from April 2027 that an app fills any screen and keeps its place when the phone is folded, turned or resized (developer.android.com,
+   "Elevating apps: New adaptive quality standards on Google Play", 18 Nov 2026, read 23 Dec 2026). The screens are the Galaxy Z Fold 5's in Chrome's own device list, 344x882 closed and 690x829
+   open (front_end/models/emulation/EmulatedDevices.ts, ChromeDevTools/devtools-frontend, main, read 23 Dec 2026), less the status bar (24) and the address bar (56): the lead's sizes, "about 700
+   by 750 open, about 350 wide closed". */
+w344h802:{w:344,h:802,safe:'',label:'344x802 (a folding phone closed, 344x882, in Chrome)',why:'batch 18 WB6 (gate 515): a folding phone closed, the outer screen of a Galaxy Z Fold 5 in Chrome.'},
+w690h749:{w:690,h:749,safe:'',label:'690x749 (the same phone open, 690x829, in Chrome)',why:'batch 18 WB6 (gate 515): the same phone open, nearly square.'}};
 // THE DRILL SEVEN as GEOS names, in gate 51's order. gates/audit/geometry-sets.sh G4 holds this equal to gate 51's
 // ALLGEOS, so a gate that iterates L.TA7 cannot silently cover six.
 /* the six Android screens of WB6: [the screen, its page upright in Chrome, its page held sideways] */
 const ANDROID=[['360x640','w360h512','w592h280'],['360x800','w360h672','w752h280'],['384x854','w384h726','w806h304'],['412x915','w412h787','w867h332'],['673x841','w673h673','w841h505'],['800x1280','w800h1112','w1280h632']];
+const FOLD=['w344h802','w690h749'];   // the folding phone of WB6, closed and open
 const TA7=['se','w360','w375h667','kunal761','390','w414','w440'];   // the phone member kunal761 (R19) since batch 18 B3, QA33; was kunal730
 
 // #480. WHAT THIS CONTAINER IS, PRINTED INTO EVERY LOG, BECAUSE THE PINS DEPEND ON IT AND NOTHING RECORDED IT.
@@ -961,4 +968,4 @@ function geoKeyOf(geo){if(geo==null||typeof geo==='string')return geo;if(typeof 
   return geo;}
 const geoIs=(geo,w,h)=>{if(typeof geo!=='string'||!Object.prototype.hasOwnProperty.call(GEOS,geo))return false;const g=GEOS[geo];return g.w===w&&g.h===h;};
 const HOME_SCREEN_APP={geo:{w:375,h:761,safe:'',label:'375x812 Home Screen app: 761 layout viewport, the 812 shell, real insets 51/31'},screen:{w:375,h:812},realInsets:'51,31',store:{ct_fullh:'1'}};
-module.exports={geoKey,geoOpts,geoKeyOf,geoIs,HOME_SCREEN_APP,coverageRecord,coverageLine,gameOverArms,gameOverLine,launch,serve,say,note,done,run,GEOS,TA7,ANDROID,ROOT,SHOTS,NET_NOISE,observedInputs,GRADES,INK_RECT,acctGames,readReview};
+module.exports={geoKey,geoOpts,geoKeyOf,geoIs,HOME_SCREEN_APP,coverageRecord,coverageLine,gameOverArms,gameOverLine,launch,serve,say,note,done,run,GEOS,TA7,ANDROID,FOLD,ROOT,SHOTS,NET_NOISE,observedInputs,GRADES,INK_RECT,acctGames,readReview};

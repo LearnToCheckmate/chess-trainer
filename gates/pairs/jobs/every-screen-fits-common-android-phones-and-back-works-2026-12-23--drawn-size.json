@@ -1,0 +1,29 @@
+{
+ "job": "every-screen-fits-common-android-phones-and-back-works-2026-12-23",
+ "about": "WB6's first piece (the final read's T1): gates 422, 144 and 475 read the size a word is drawn at, not the size the page states. Home at 320x568 stated 12 and drew 10.2 to 11.9, and gate 422 printed 'no text under 12: none'. The break draws Home small again; only the new reading can see it.",
+ "gate": "gates/regress/422-smallest-text-is-12-board-letters-one-rule.js",
+ "checks": [
+  "TC-LY27b "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "home-at-320x568",
+   "env": {
+    "CT_G422_GEOS": "se",
+    "CT_G422_STATES": "home"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "home-is-drawn-small-again",
+   "patch": "breaks/422-home-is-drawn-small-again.diff",
+   "why": "on a phone 320 wide Home's column is drawn at 85 in a hundred, so its 12 point words stand at 10.2 on the glass while the page still says 12",
+   "mustFailIn": [
+    "home-at-320x568"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

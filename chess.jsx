@@ -10188,10 +10188,7 @@ function AppMain(){
      mockup claude/agents/shots/550-65-mock-B-375x761.png): THE STREAMLINED REVIEW on a phone - a header (back, Game Review, more), the eval
      bar ABOVE an edge-to-edge board, the move strip straight under the board, the move's explanation, and a bottom toolbar of
      Back, Analyze, Key move and Forward. revStream names that view; the eval bar's beside/above setting still governs every other screen. */
-  /* batch 18 WB6 (jobs/every-screen-fits-common-android-phones-and-back-works-2026-12-23): the rows round an upright board give way to it on a phone (under 600 wide) AND on a page nearly
-     as wide as it is tall, which is what Chrome leaves of an open foldable (673 by 673): there a game's board was 377 and Review's 369, with the rows of a tablet round them. */
-  const upFit=!wide&&(vp.w<600||vp.h<vp.w*1.3);
-  const revStream=inReview&&revCompact&&upFit;   // A3-9: phones only - a portrait tablet keeps its own review
+  const revStream=inReview&&revCompact&&!wide&&vp.w<600;   // A3-9: phones only - a portrait tablet keeps its own review
   /* batch 13, jobs/short-upright-boards-sized-to-height-2026-11-12 (FB-07, Kunal 17 Nov 2026: "Yes, full width" - "the rows under it giving
      way instead") and jobs/every-screen-stays-clean-at-every-phone-width-and-text-size-2026-11-19: IN THE UPRIGHT REVIEW THE ROWS GIVE WAY
      BEFORE THE BOARD NARROWS. revFit picks the first of these that leaves the board the full width, counted on the height the insets
@@ -10323,7 +10320,7 @@ function AppMain(){
      Past the last the height caps the board and it sits centred. The order is fixed by the screen's size alone, so nothing in a game
      (a move, the end, a Moves tap) can switch it and move the board. Pass & Play and online games are not changed, and neither is a game
      where the menu's Eval bar row is set to Beside or Off (his own choice; playFit then leaves every row as it was). */
-  const playUp=mode==='play'&&opponent==='computer'&&!_psLay&&upFit&&evalUnder&&!hideEval;
+  const playUp=mode==='play'&&opponent==='computer'&&!wide&&!_psLay&&vp.w<600&&evalUnder&&!hideEval;
   /* #554 batch 15 item 2 (jobs/short-upright-boards-sized-to-height-2026-11-12, reopened; decisions/the-board-is-as-big-as-the-screen-allows-on-every-
      screen-2026-11-11): PASS & PLAY TAKES THE SAME ORDER. Measured on the item-1 shell, installed, Pass & Play's board was 371 of 375 at 375x667 and
      288 of 320 at 320x568 (the game against the computer: 375 and 320), because the q29 order above left it out. The same steps in the same fixed
@@ -10331,7 +10328,7 @@ function AppMain(){
      bars), so instead of counting them it MEASURES: before paint, while its board is short of the width, it takes the next step (ppTier, below),
      and a new screen size starts again from the first. Nothing in a game changes the board's size, so a game never moves a step: 320x568 in
      Safari, where the board was already 320, stays as it was. Amber: flags/amber-554-pass-and-play-board-full-width. */
-  const playUpPP=mode==='play'&&(opponent==='human'||_onUp /* batch 17 ON1: the online game takes the same measured steps, but not the last (its move list has no Moves button to open a sheet from) */)&&!_psLay&&upFit;
+  const playUpPP=mode==='play'&&(opponent==='human'||_onUp /* batch 17 ON1: the online game takes the same measured steps, but not the last (its move list has no Moves button to open a sheet from) */)&&!wide&&!_psLay&&vp.w<600;
   /* batch 18 WB6: the last step, slim - only where the board would still be under nine tenths of the width (360 by 512, what Chrome leaves of a 360x640 phone: 304 of 360): the two player
      bars are one line, 24 tall - the name, the rating, the pieces taken and the clock side by side, without the small picture - and the button row is its buttons' 44 */
   const _ppMax=_onUp?3:4;
