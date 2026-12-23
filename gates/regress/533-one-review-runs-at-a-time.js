@@ -25,7 +25,8 @@
 //    TC-RV72o its first review stopped by him, its card in the list says 'Deep: 2 of 3 moves', and a tap goes on from there.
 //    TC-RV72i a review at Deep is still at Deep when a move has been added, and only the new positions were searched.
 //    TC-RV72j a deeper level picked after that says 'Going deeper: Deeper, k of 4', in moves.
-//    TC-RV72k 'Adding 9 new moves: k of 9' where the list says 13 moves played and four were there; the count never goes back.
+//    TC-RV72k 'Adding 9 new moves: k of 9' where the list says 13 moves played and four were there; the count never goes back. Its card is at Quick by then, and what opens and grows is
+//             the review at the deepest level it has.
 //    TC-RV72l he leaves while they are added and opens a finished game: no position of the game in progress is searched any more, and the finished game's line never goes back.
 //    TC-RV72m back in the game in progress the new moves go on from what was kept.
 //  card  TC-RV72n the note on a card, at every size: whole, 12 points or more, inside its card, 'Continue' whole or not there; a game with a finished Quick review and an unfinished Deep one
@@ -172,13 +173,13 @@ async function live(geo){const T=geo+' ';const URL0='https://www.chess.com/game/
     await b.tapCt('rev-depth').catch(()=>{});await b.page.evaluate(()=>{const x=document.querySelector('[data-ct="depth-opt"][data-level="2"]');if(x)x.click();});await until(b,s=>/[1-9]\d* of /.test(s.title)||s.level===2,8000);await setFish(b,60);const p=await until(b,s=>s.level===2,20000);const ls=(await lines(b,before)).filter(s=>/^Going deeper/.test(s));
     L.say(p.ok&&ls.length>0&&ls.every(s=>/^Going deeper: Deeper, \d+ of 4$/.test(s))&&back(ls).length===0,T+'TC-RV72j a deeper level picked now says '+(ls.length?'"'+ls[ls.length-1]+'"':'nothing')+' and '+(p.ok?'its review comes':'its review does not come (level '+p.level+')'),{ls});
     // nine moves later the app is opened anew
-    await b.page.evaluate(()=>localStorage.setItem('zz_n','26'));await b.open();await setFish(b,500);await b.tile('Review');const L1=await until(b,s=>/13 moves played/.test((row(s,ROW)||{}).t||''),20000);const t2=await clock(b);await tapRow(b,ROW);
+    await b.page.evaluate(()=>{localStorage.setItem('zz_n','26');localStorage.removeItem('ct_gdepth');});await b.open();await setFish(b,500);await b.tile('Review');const L1=await until(b,s=>/13 moves played/.test((row(s,ROW)||{}).t||''),20000);const t2=await clock(b);await tapRow(b,ROW);
     const ofG=(s)=>Object.keys(s.part).filter(k=>k.indexOf(G.key)===0).reduce((a,k)=>a.concat(s.part[k]),[]);const m=await until(b,s=>/^Adding/.test(s.title)&&count(s.title).k>=2&&ofG(s).length>0,20000);const la=(await lines(b,t2)).filter(s=>/^Adding/.test(s));
-    L.say(L1.ok&&m.ok&&m.plies===8&&la.every(s=>/^Adding 9 new moves: \d of 9$/.test(s))&&back(la).length===0,T+'TC-RV72k the list says 13 moves played, four were there, and the line says "'+(la[la.length-1]||'')+'"',{la});
+    L.say(L1.ok&&m.ok&&m.plies===8&&m.level===2&&la.every(s=>/^Adding 9 new moves: \d of 9$/.test(s))&&back(la).length===0,T+'TC-RV72k the list says 13 moves played, four were there, and the line says "'+(la[la.length-1]||'')+'"; its card is at Quick, and the review that opens is the one at level '+m.level,{la});
     await toList(b);const kG=ofG(await look(b));const t3=await clock(b);await setFish(b,120);await tapRow(b,/Shortgame/);const d=await until(b,s=>s.sum&&s.plies===D.n,40000);const S3=(await searched(b,t3)).filter(s=>G.F.includes(s[0])&&!D.F.includes(s[0])).length,ld=await lines(b,t3),bk=back(ld);
     L.say(d.ok&&S3===0&&bk.length===0&&ld.some(count),T+'TC-RV72l he leaves and opens a finished game: '+S3+' more positions of the game in progress are searched, and that game\'s line '+(bk.length?'goes back to "'+bk[0]+'"':'never goes back')+(d.ok?'':'; it did not open in 40 s'),{ld:ld.slice(0,12)});
     await toList(b);const t4=await clock(b);await tapRow(b,ROW);const f=await until(b,s=>s.plies===26,30000);const S4=(await searched(b,t4)).map(s=>G.F.indexOf(s[0])),ag=S4.filter(i=>kG.includes(i)).length;
-    L.say(f.ok&&f.level===m.level&&kG.length>0&&ag===0,T+'TC-RV72m back in the game in progress its new moves '+(f.ok?'are added, at level '+f.level:'do not come')+'; '+kG.length+' positions were kept and '+ag+' of them are searched again',{kG});});
+    L.say(f.ok&&f.level===2&&kG.length>0&&ag===0,T+'TC-RV72m back in the game in progress its new moves '+(f.ok?'are added, at level '+f.level:'do not come')+'; '+kG.length+' positions were kept and '+ag+' of them are searched again',{kG});});
   errs(b,T,'live');await b.close();}
 
 // ── card: the note at every size, from a phone that holds three unfinished reviews

@@ -12239,6 +12239,10 @@ function AppMain(){
        follows to the new last move). The title line says 'Adding N new moves' with a 2px bar while they are searched (newRun). The search is
        RV2's: only the table group holding the first new position and what follows, so every grade is the one a fresh review gives. A game
        a group or two on keeps RV2's one-step open (_cachedNow below). */
+    /* RV72: a game in progress is gone on with at the deepest level it has been reviewed at, as a finished game opens at its deepest finished review: one reviewed at Deep, its card at Quick (the
+       level picked inside the review is not the card's), was reviewed again from the first move at Quick once he came back to it some moves on */
+    if(meta&&meta.live&&!_grow&&!_deep){try{const kb=evalCacheKey(res.plies,_st.fen),all=evalCacheAll(_gb);for(let l=REV_DEPTHS.length-1;l>revLevel(meta.depth!=null?meta.depth:0);l--){const c=all[revCacheKey(kb,l)];
+        if((c&&c.evW&&c.evW.length===res.plies.length+1)||revPrefixOf(all,res.plies,_st.fen,l,res.positions)){meta={...meta,depth:l};break;}}}catch(e){}}
     if(meta&&meta.live&&!_grow&&!_deep){const _pM=(()=>{try{const lv0=revLevel(meta.depth!=null?meta.depth:0);const kb=evalCacheKey(res.plies,_st.fen);const all=evalCacheAll(_gb);
         for(let l=REV_DEPTHS.length-1;l>=lv0;l--){const c=all[revCacheKey(kb,l)];if(c&&c.evW&&c.evW.length===res.plies.length+1)return 0;}
         const pf=revPrefixOf(all,res.plies,_st.fen,lv0,res.positions);if(pf&&pf.c.bU&&pf.c.aU&&(res.plies.length+1)-Math.floor(pf.M/REV_TBLK)*REV_TBLK>2*REV_TBLK)return pf.M;}catch(e){}return 0;})();
