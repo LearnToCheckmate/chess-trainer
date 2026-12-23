@@ -1,15 +1,18 @@
 {
  "job": "sideways-tactics-gets-the-one-line-header-chips-icons-and-the-motif-row-2026-12-20",
- "about": "TS3 (#557, batch 18 B6), his 'Yes, as drawn' on picture F: gate 405 TC-TS3a..h - the one-line header (b), Tactics, Strategy and the level as chips on the card's first line (c), the icon row Hint, Show answer, Flip with no words (d), Previous, 'Motif N of M' over the name, Next under it and the motif list from the count (e), the board unmoved (f), Show answer leaves the motif row where it was (g), Strategy the same with 'Idea N of M' (h). Situations: his phone held sideways (812x375), 761x375, the short 568x320 (no words on Previous and Next) and a laptop (1280x720). NOT COVERED: the real sideways safe-area insets (env() is 0 headless), a solved motif (Show answer stands in for it), his look.",
+ "about": "TS3 (#557, batch 18 B6), his 'Yes, as drawn' on picture F: gate 405 TC-TS3a..h - the one-line header (b), Tactics, Strategy and the level as chips on the card's first line (c), the icon row Hint, Show answer, Flip with no words (d), Previous, 'Motif N of M' over the name, Next under it and the motif list from the count (e), the board unmoved (f), Show answer leaves the motif row where it was (g), Strategy the same with 'Idea N of M' (h). Situations: his phone held sideways (812x375), 761x375, the short 568x320 (no words on Previous and Next) and a laptop (1280x720). NOT COVERED by gate 405's own lines: the real sideways safe-area insets (it launches bare, so env() is 0), a solved motif (Show answer stands in for it), his look. ADDED batch 18 #557 B8 (the app audit of Wed 23 Dec 2026, the job's auditGap_2026_12_23): gate 431 runs after gate 405 in the same try (TC-TS3i..p) - sideways, on all 18 ideas every line of Strategy's blue eyes line is whole in a box that shows it, or is brought in whole by a scroll a finger can make (its own ink, a Range over its text), the idea's title whole in its card, the text box usable, the board and the two rows where the tree before had them, and Tactics' idea line by the same instrument on all 13 motifs - at 812x375 WITH the real insets 0,21,47,47 (Chromium reports them to env()), the same size bare, 761x375, 667x375 and 568x320.",
  "gate": "gates/regress/405-sideways-tactics-as-upright.js",
+ "cmd": ["sh", "-c", "node gates/regress/405-sideways-tactics-as-upright.js; node gates/regress/431-sideways-strategy-eyes-line-whole.js"],
  "env": {"CT_G405_GEOS": "w812h375,w761h375,w568h320,w1280h720"},
- "checks": ["TC-TS3[a-h]? "],
+ "checks": ["TC-TS3[a-p]? "],
  "build": "auto",
  "situations": [
   {"name": "his-phone-sideways", "match": "^812x375 "},
   {"name": "w761h375", "match": "^761x375 "},
   {"name": "small", "match": "^568x320 "},
-  {"name": "laptop", "match": "^1280x720 "}
+  {"name": "laptop", "match": "^1280x720 "},
+  {"name": "his-phone-sideways-insets", "match": "^812x375\\+insets "},
+  {"name": "w667h375", "match": "^667x375 "}
  ],
  "breaks": [
   {"name": "no-motif-row", "patch": "breaks/405-no-motif-row.diff",
@@ -20,7 +23,10 @@
    "mustFailIn": ["his-phone-sideways", "w761h375", "small", "laptop"]},
   {"name": "switch-in-the-header", "patch": "breaks/405-switch-in-the-header.diff",
    "why": "the Tactics / Strategy switch back in the top row in place of the title (today's picture)",
-   "mustFailIn": ["his-phone-sideways", "w761h375", "small", "laptop"]}
+   "mustFailIn": ["his-phone-sideways", "w761h375", "small", "laptop"]},
+  {"name": "eyes-line-back-in-the-card", "patch": "breaks/557-431-eyes-line-back-in-the-card.diff",
+   "why": "the audit's gap put back: sideways the eyes line sits in the card again and the card gives way with the text box, so the line is cut at the card's foot (11 of 18 ideas at his insets, all 18 at 568x320)",
+   "mustFailIn": ["his-phone-sideways-insets", "w761h375", "w667h375", "small"]}
  ],
  "timeoutSec": 3000
 }
