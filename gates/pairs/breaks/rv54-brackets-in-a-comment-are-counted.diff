@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index cccdbc8d..570f1631 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -407,5 +407,5 @@ function pgnScan(pgn,headOnly){
+   const brace=(k)=>{let d=0,first=-1;for(;k<N&&!tagLine(k)&&(first<0||k-first<4000);k++){if(s[k]==='{')d++;else if(s[k]==='}'){if(first<0)first=k;if(--d===0)return k;}}return first;};   // the brace that matches; if none does (within 4000 characters), the first one, as PGN itself ends a comment
+   const close=(k,o,c,semi)=>{let d=0;for(;k<N&&!tagLine(k);k++){const x=s[k];
+-    if(x==='{'){k=brace(k);if(k<0)return -1;}else if((x===';'&&semi)||(x==='%'&&bol(k)))k=eol(k)-1;else if(x===o)d++;else if(x===c&&--d===0)return k;}return -1;};
++    if((x===';'&&semi)||(x==='%'&&bol(k)))k=eol(k)-1;else if(x===o)d++;else if(x===c&&--d===0)return k;}return -1;};
+   const nest=(k,o,c)=>{const e=close(k,o,c,true);return e<0?close(k,o,c,false):e;};   // a ; in a side line is a comment to the end of its line, unless that would hide the bracket that closes it
+   const word=(x)=>pgnMove(x.replace(PGN_HID,'').replace(/^\d+[.\u2026]+/,''));
