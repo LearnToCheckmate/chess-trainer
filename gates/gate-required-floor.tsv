@@ -269,3 +269,4 @@
 358	355	raise	2026-12-23	557	build__1797783639411	LS12, LY21 and TS3 gaps (batch 18, B5 and B8), the app audit of 23 Dec: gates 429 (the sideways lesson with the real insets), 430 (the count boxes open their lists) and 431 (sideways Strategy eyes line whole) join the required set	-	d94a14b9afb3
 359	358	raise	2026-12-23	557	build__1797783639411	LS17: gate 458, Two-Rook Checkmate against a king that picks its own replies (batch 18, B9)	-	4c11ba2ac2b4
 360	359	raise	2026-12-23	557	build__1797783639411	LS17: gate 459, King & Queen Mate against a king that picks its own replies (batch 18, B9)	-	4bb44bbf6fbc
+361	360	raise	2026-12-23	557	build__1797783639411	LS17: gate 460, Rook & Knight Mate against a king that picks its own replies (batch 18, B9)	-	7c8dc60655ba

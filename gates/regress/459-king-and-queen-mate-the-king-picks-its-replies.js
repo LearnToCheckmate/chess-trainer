@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/459-king-and-queen-mate-the-king-picks-its-replies.js - KING AND QUEEN MATE IS PRACTISED AGAINST A KING THAT PICKS ITS OWN REPLIES. US-R107 / TC-LS-459a..i.
+// gates/regress/459-king-and-queen-mate-the-king-picks-its-replies.js - KING AND QUEEN MATE IS PRACTISED AGAINST A KING THAT PICKS ITS OWN REPLIES. US-R278 / TC-LS-459a..i.
 //
 // WHY [#557 batch 18, LS17; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, Kunal's pick A on question 264, 23 Dec 2026: "the king picks
 // its own replies and any move that keeps the win is accepted, as in Two Bishops Mate"]. Until now the lesson played one fixed line of five moves and

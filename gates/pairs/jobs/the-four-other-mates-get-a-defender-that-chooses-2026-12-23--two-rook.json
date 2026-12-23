@@ -43,7 +43,7 @@
   {
    "name": "a-piece-left-to-the-king-is-let-through",
    "patch": "breaks/458-a-piece-left-to-the-king-is-let-through.diff",
-   "why": "the app's own check no longer sees a piece the king can take. The engine's test still refuses the move, because the mate is now far away, but the reason it gives is that the king got out of the net: the player is never told that the rook is lost. Only the node check and the refusals' words can see it",
+   "why": "the app's own check no longer sees a piece the king can take: the move is kept, the king takes the rook, and the note says no more than that the mate is further away now. Only the node check and the refusals can see it",
    "mustFailIn": [
     "the lesson, its demo and the app's check (node)",
     "the two refusals"

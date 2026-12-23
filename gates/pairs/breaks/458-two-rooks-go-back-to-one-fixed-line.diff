@@ -1,13 +1,15 @@
 diff --git a/lessons.js b/lessons.js
-index 724b4a6d..c03bda06 100644
+index 5dd3805d..006a68eb 100644
 --- a/lessons.js
 +++ b/lessons.js
-@@ -696,6 +696,6 @@ const ENDGAMES=[
+@@ -716,8 +716,8 @@ const ENDGAMES=[
+        refused for being slow; one that makes the mate much longer is kept and the note says so.
         The line is new: the old demo's king walked straight back, and a king that picks its own replies walks at the rooks instead. Every move of
         White's below is a quickest mate and every answer a longest defence, by the exact table (gates/lone-king-table.js). */
--    defender:"free",
+-    defender:"free", anyWin:true,
 -    stages:[
-+    wasDefender:"free",
++    wasDefender:"free", anyWin:true,
 +    wasStages:[
        { name:"The ladder", goal:"walk the king to the edge one line at a time. One rook checks, the other holds the line behind it.",
          rule:"When the king comes next to a rook, slide that rook to the far side of the same line. Any move that keeps the win is accepted.", keep:["net"], done:"edge" },
+       { name:"Mate on the edge", goal:"checkmate it there.",
