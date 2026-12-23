@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 1ed5ec1..d37f845 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7371,5 +7371,5 @@ function AppMain(){
+      first paint, so Home's row is there with Home and nothing moves. keptIdRef is the id of the game now on the Play board (null until it is first
+      kept); keptOffRef marks a scripted game of the preview gallery, which is never kept and never takes the place of the one that is. */
+-  const [kept,setKept]=useState(keptLoad);const keptRef=useRef(null);keptRef.current=kept;
++  const [kept,setKept]=useState(null);useEffect(()=>{const t=setTimeout(()=>setKept(keptLoad()),60);return()=>clearTimeout(t);},[]);const keptRef=useRef(null);keptRef.current=kept;
+   const keptIdRef=useRef(null),keptOffRef=useRef(false),clockRef=useRef(null);clockRef.current=clock;
+   // Disarm on leaving or reopening the sheet, on the opponent changing, on setupFromFEN arriving, and on the

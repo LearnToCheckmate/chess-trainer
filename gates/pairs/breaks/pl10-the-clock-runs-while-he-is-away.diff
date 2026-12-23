@@ -1,0 +1,18 @@
+diff --git a/chess.jsx b/chess.jsx
+index 1ed5ec1..4df5e3c 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5081,5 +5081,5 @@ function keptRead(r){try{
+     const st=getStatus(g);if(st==='checkmate'||st==='stalemate'||insufficientMaterial(g.board)||deadPosition(g))return null;
+     const rec={...r,elo:Math.max(ELO_MIN,Math.min(ELO_MAX,Math.round(+r.elo)||800)),bot:(r.bot&&botById(r.bot))?r.bot:null};
+-    if(r.tc){const c=r.clk;if(!(r.tc.init>0)||!(r.tc.inc>=0)||!c||!(c.w>0)||!(c.b>0))return null;rec.tc={label:String(r.tc.label||''),init:r.tc.init,inc:r.tc.inc};rec.clk={w:c.w,b:c.b,run:!!c.run};}else{rec.tc=null;rec.clk=null;}
++    if(r.tc){const c=r.clk;if(!(r.tc.init>0)||!(r.tc.inc>=0)||!c||!(c.w>0)||!(c.b>0))return null;rec.tc={label:String(r.tc.label||''),init:r.tc.init,inc:r.tc.inc};rec.clk={w:c.w,b:c.b,run:!!c.run};if(c.run)rec.clk[g.turn]=Math.max(1000,rec.clk[g.turn]-(Date.now()-r.at));}else{rec.tc=null;rec.clk=null;}
+     if(r.coach&&r.opp==='computer')rec.coach={notes:(r.coach.notes&&typeof r.coach.notes==='object')?r.coach.notes:{},reqs:Array.isArray(r.coach.reqs)?r.coach.reqs:[],id:typeof r.coach.id==='string'?r.coach.id:null};else delete rec.coach;
+     if(r.scan&&typeof r.scan.fen==='string')rec.scan={fen:r.scan.fen,flip:!!r.scan.flip,kind:r.scan.kind==='analyze'?'analyze':'play'};else delete rec.scan;
+@@ -9892,5 +9892,5 @@ function AppMain(){
+   // Clock tick — decrement the side to move once the clock is running
+   useEffect(()=>{
+-    if(!_boardFront||!timeCtrl||timeCtrl.kind==='corr'||!clock.run||playEnd)return;   /* PL10: _boardFront, not mode alone - a clock ran on unseen under Home and New game (the audit's A2-12) */
++    if(mode!=='play'||!timeCtrl||timeCtrl.kind==='corr'||!clock.run||playEnd)return;   /* PL10: _boardFront, not mode alone - a clock ran on unseen under Home and New game (the audit's A2-12) */
+     if(getStatus(game)==='checkmate'||getStatus(game)==='stalemate')return;
+     const side=game.turn;

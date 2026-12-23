@@ -1,0 +1,39 @@
+{
+ "job": "a-game-in-progress-survives-closing-the-app-2026-12-23",
+ "about": "PL10 (batch 18, his bug 1 of 11): a game in progress survives closing the app. Gate 450 at 375x761: four moves against Pip on a 10 minute clock, in Pass and Play on a 5 minute clock and as Black with no clock, the app closed for 3 seconds and opened again - Home's row, New game's row, and a tap on either gives back the same 64 squares, moves, way round, players, strength and clocks, the game goes on, and once resigned nothing is left of it; twelve records it cannot trust give no row, no Resume and no error; the clock holds on Home, under New game, in Discover and while the app is closed, and runs in front of him; a game that ended by mate, a draw agreed, a clock or the material left is not offered back. NOT IN THIS FILE, said rather than implied: Home's own layout with the row at six sizes is the second file (--home); the gate's blocks computer, doors, over, was, tabs and own (closed while the computer thinks, every door that asks first, a lesson or a puzzle over the board, takeback, promotion picker, a game from a photo, Coach mode's note, two tabs, the account's backup) run in the gate and are not graded here, to keep a try under seven minutes. NOT COVERED: his own phone, where iOS decides how an app is closed; a crash that fires nothing (the clock kept is then up to 5 seconds old).",
+ "gate": "gates/regress/450-a-game-in-progress-survives-closing-the-app.js",
+ "env": {"CT_G450_ONLY": "case,bad,clock,end"},
+ "checks": [
+  "^TC-PL10-0[1235] "
+ ],
+ "build": "auto",
+ "situations": [
+  {"name": "against Pip, 10 minutes", "match": "^TC-PL10-01 kunal761 against Pip, 10 min: "},
+  {"name": "Pass and Play, 5 minutes", "match": "^TC-PL10-01 kunal761 Pass and Play, 5 min: "},
+  {"name": "against Pip as Black, no clock", "match": "^TC-PL10-01 kunal761 against Pip as Black, no clock: "},
+  {"name": "a record it cannot trust", "match": "^TC-PL10-02 kunal761 "},
+  {"name": "the clock while he is away", "match": "^TC-PL10-03 kunal761 "},
+  {"name": "a game that has ended", "match": "^TC-PL10-05 kunal761 "}
+ ],
+ "breaks": [
+  {
+   "name": "a-finished-game-is-kept",
+   "patch": "breaks/pl10-a-finished-game-is-kept.diff",
+   "why": "the end of a game no longer clears what was kept, so Home and New game offer a finished game back",
+   "mustFailIn": ["against Pip, 10 minutes", "Pass and Play, 5 minutes", "against Pip as Black, no clock", "a game that has ended"]
+  },
+  {
+   "name": "the-clock-runs-while-he-is-away",
+   "patch": "breaks/pl10-the-clock-runs-while-he-is-away.diff",
+   "why": "his clock goes on under Home as it did before, and the time the app was closed is taken off it",
+   "mustFailIn": ["the clock while he is away", "against Pip, 10 minutes"]
+  },
+  {
+   "name": "a-record-is-not-checked",
+   "patch": "breaks/pl10-a-record-is-not-checked.diff",
+   "why": "a kept game is opened without checking that its moves lead to the position written beside them, or that it is not already over",
+   "mustFailIn": ["a record it cannot trust"]
+  }
+ ],
+ "timeoutSec": 1800
+}
