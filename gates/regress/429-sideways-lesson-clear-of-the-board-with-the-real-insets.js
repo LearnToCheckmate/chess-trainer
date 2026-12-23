@@ -68,8 +68,9 @@
 // read (nothing in the fix is reached there: gate 398 TC-LS12i, gates 387 and 409 hold it).
 // CT_G429_CELLS narrows a run to some cells, separated by ';' (the insets carry commas), e.g. 'w812h375+0,21,47,47;w568h320' - a subset is
 // never the whole gate.
-// CONTROLS: gates/pairs/jobs/sideways-lessons-take-3-the-footer-under-the-right-column-the-note-in-the-bubble-and-the-lesson-row-2026-12-20.json
-// (breaks foot-left-ignores-the-inset, more-sheet-under-the-foot, column-keeps-the-bottom-inset, foot-width-worked-out).
+// CONTROLS: gates/pairs/jobs/sideways-lessons-take-3-the-footer-under-the-right-column-the-note-in-the-bubble-and-the-lesson-row-2026-12-20--the-audit-gap-of-23-dec.json
+// (breaks foot-left-ignores-the-inset, more-sheet-under-the-foot, column-keeps-the-bottom-inset, foot-width-worked-out), and the tree before:
+// CONTROL-RECORD: bff5f9d5 2026-12-23 total=195 red=53 scope=trial:7988c501ed7a how=#557 B5, THE TREE BEFORE (b6eb08c4's chess.jsx; this gate as at bff5f9d5, whose L.say lines are today's): TC-LS12k red at 812x375, 844x390 and 761x375 with the insets in all four states and on both sides (the foot 32 across and 123 down over the board; h1, h2 and h3 - a8, a7 and a6 as Black - under it) and at 1280x600 with a left inset only (8.5 over); TC-LS12l red at those three inset cells in all four states (the More below chip 250..270 under a foot whose top is 252); TC-LS12o red at all six full cells at the demo's end and in practice, the bare cells too (the sheet z 470 under the foot's 471: Flip board's right end, and on his phone its centre, under the foot's buttons) - 50 reds; the other 3 are TC-LS12r at the three cells whose board pin was read from this very run and written after it; j, m, n, p, q and every zero-errors line green there. The fixed tree (trial ef17ff7d63df, this gate at b195f12c): 195 pass, 0 fail
 const L=require('../lib');const D=require('../drive/lesson');
 const INS='0,21,47,47';
 const CELLS=[{g:'w812h375',ins:INS},{g:'w844h390',ins:INS},{g:'w761h375',ins:INS},{g:'w761h375'},{g:'w667h375'},{g:'w568h320'},{g:'w1280h600',ins:'0,0,47,0',quick:true}];
