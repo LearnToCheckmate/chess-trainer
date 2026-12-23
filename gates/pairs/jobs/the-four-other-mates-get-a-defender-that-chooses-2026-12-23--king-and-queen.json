@@ -1,6 +1,6 @@
 {
  "job": "the-four-other-mates-get-a-defender-that-chooses-2026-12-23",
- "about": "Batch 18 (#557, LS17), the second of the four mates: King & Queen Mate practised against a king that picks its own replies (gate 459, every line). Graded: the lesson and its demo against the exact table (gates/lone-king-table.js), the app's own check on some 4,000 moves, the plan's claim about the corner, the opening of practice, a run off the book, the two refusals (the queen left to the king, stalemate), the words after every move, and two runs by the hints alone. NOT COVERED: sizes other than 375x761 (gate 84 holds the lesson screen's sizes with the same king), and a phone's own engine speed (the harness gives the engine a fixed number of positions to look at). The lesson as one fixed line, a piece left to the king and the demo's notes off the book are broken in the first mate's pairs file (--two-rook), on the same code.",
+ "about": "Batch 18 (#557, LS17), the second of the four mates: King & Queen Mate practised against a king that answers from an exact table the app works out itself (gate 459, every line). Graded: the lesson, its demo and its failure line; the app's table against the gates' own (gates/lone-king-table.js) in every one of its places; the app's verdict and hint on some 7,000 to 10,000 moves; the plan's claim about the corner; the opening of practice; a run off the book from 1.Qd5+ with one move that makes the mate much longer; the two refusals (the queen left to the king, stalemate); the words after every move; and two runs by the hints alone. NOT COVERED: sizes other than 375x761 (gate 84 holds the lesson screen's sizes with the same kind of king), and how long the table takes on his phone. The lesson as one fixed line, a piece left to the king and the demo's notes off the book are broken in the first mate's pairs file (--two-rook), on the same code.",
  "gate": "gates/regress/459-king-and-queen-mate-the-king-picks-its-replies.js",
  "checks": [
   "^TC-LS-459"
@@ -8,8 +8,8 @@
  "build": "always",
  "situations": [
   {
-   "name": "the lesson, its demo and the app's check (node)",
-   "match": "^TC-LS-459[abcd]? "
+   "name": "the lesson, its demo and the app's table (node)",
+   "match": "^TC-LS-459[abcd]? |^TC-LS-459j "
   },
   {
    "name": "practice opens",
@@ -32,7 +32,7 @@
   {
    "name": "a-slow-move-that-still-wins-is-refused",
    "patch": "breaks/459-a-slow-move-that-still-wins-is-refused.diff",
-   "why": "the lesson judges as Two Bishops Mate does: a move that makes the mate three or more moves longer is refused as letting the king out, though with a queen every such move still wins. That is not 'any move that keeps the win is accepted'",
+   "why": "the lesson judges as Two Bishops Mate does: a move that makes the mate three or more moves longer is refused, though the win is still there. That is not 'any move that keeps the win is accepted'",
    "mustFailIn": [
     "a run off the book"
    ]
@@ -42,18 +42,18 @@
    "patch": "breaks/459-a-stalemate-is-let-through.diff",
    "why": "the app's own check no longer knows stalemate: the move that throws the win away is played, the king has no reply, and the run stops without a word",
    "mustFailIn": [
-    "the lesson, its demo and the app's check (node)",
+    "the lesson, its demo and the app's table (node)",
     "the two refusals"
    ]
   },
   {
    "name": "no-hint-once-the-run-has-left-the-book",
    "patch": "breaks/459-no-hint-once-the-run-has-left-the-book.diff",
-   "why": "off the demo's line the hint is the engine's second move; here it is dropped, so Hints on paints nothing as soon as the king or the learner goes another way",
+   "why": "off the demo's line the hint is read from the table; here it is dropped, so Hints on paints nothing as soon as the king or the learner goes another way",
    "mustFailIn": [
     "by the hints alone"
    ]
   }
  ],
- "timeoutSec": 900
+ "timeoutSec": 1200
 }

@@ -1,9 +1,9 @@
 {
  "job": "the-four-other-mates-get-a-defender-that-chooses-2026-12-23",
- "about": "Batch 18 (#557, LS17), the fourth of the four mates: Bishop & Knight Mate practised against a king that answers from an exact table the app works out itself (gate 461, blocks n, b and c). Graded: the lesson, its demo and its failure line; the app's table against the gates' own (gates/lone-king-table.js) in all 2,621,440 places; the app's verdict and hint on some 5,000 moves; the four refusals met in play; the words after every move; and two runs by the hints alone, to exactly the number of moves the table gives. The run off the book and the 50-move road (blocks a and d) run with the gate and are not graded here. The slowed processor and the browser that refuses the memory are the file --bishop-and-knight-slow. NOT COVERED: sizes other than 375x761, and how long the table takes on his phone.",
+ "about": "Batch 18 (#557, LS17), the fourth of the four mates: Bishop & Knight Mate practised against a king that answers from an exact table the app works out itself (gate 461, blocks n, b, c and d). Graded: the lesson, its demo and its failure line; the app's table against the gates' own (gates/lone-king-table.js) in every one of its places; the app's verdict and hint on some 7,000 to 10,000 moves; the four refusals met in play; the words after every move; two runs by the hints alone, to exactly the number of moves they should take; and the 50-move road, for all four lessons. The run off the book (block a) runs with the gate and is graded in the other three files, on the same code. The slowed processor and the browser that refuses the memory are the file --bishop-and-knight-slow. NOT COVERED: sizes other than 375x761 (gate 84 holds the lesson screen's sizes with the same kind of king), and how long the table takes on his phone.",
  "gate": "gates/regress/461-bishop-and-knight-mate-on-an-exact-table.js",
  "env": {
-  "CT_B461": "nbc"
+  "CT_B461": "nbcd"
  },
  "checks": [
   "^TC-LS-461"
@@ -12,7 +12,7 @@
  "situations": [
   {
    "name": "the lesson, its demo and the app's table (node)",
-   "match": "^TC-LS-461[abcd]? "
+   "match": "^TC-LS-461[abcd]? |^TC-LS-461j the 50-move refusal"
   },
   {
    "name": "the four refusals",
@@ -21,6 +21,10 @@
   {
    "name": "by the hints alone",
    "match": "^TC-LS-461(i|g by the hints)"
+  },
+  {
+   "name": "the 50-move road",
+   "match": "^TC-LS-461j (?!the 50-move refusal)"
   }
  ],
  "breaks": [
@@ -39,6 +43,14 @@
    "why": "a move that leaves nothing to take but after which there is no mate any more is let through, as if the table had nothing to say about it",
    "mustFailIn": [
     "the four refusals"
+   ]
+  },
+  {
+   "name": "the-50-move-road-is-not-seen",
+   "patch": "breaks/461-the-50-move-road-is-not-seen.diff",
+   "why": "the app no longer counts the moves left before the 50-move rule: a move after which the mate cannot come in time is kept, and the run ends in a draw nobody was warned of",
+   "mustFailIn": [
+    "the 50-move road"
    ]
   }
  ],

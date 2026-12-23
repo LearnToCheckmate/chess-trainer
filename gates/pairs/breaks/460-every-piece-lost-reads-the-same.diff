@@ -1,11 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 1e98b773..98eaae9f 100644
+index 222d36d3..8135bfd2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -175,5 +175,5 @@ function freeSyncVerdict(ng){const st=getStatus(ng);if(st==='checkmate')return {
+@@ -255,7 +255,7 @@ function freeSyncVerdict(ng){const st=getStatus(ng);if(st==='checkmate')return {
+ /* LS17 (batch 18, B9): how the refusal for a piece left to the king ends. 'the mate needs it' is true when nothing that can mate is left behind
     (one bishop, one knight, no piece at all); with a queen or a rook left the game is still won, and what is lost is THIS mate, which needs both. */
  function freeNeeds(board,att,h){const left=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];if(p&&p.c===att&&p.t!=='k'&&FILES[c]+(8-r)!==h.sq)left.push(p.t);}
 -  if(!left.some(t=>t==='q'||t==='r'))return 'the mate needs it';return 'this mate needs both '+(left[0]===h.t?PNAME[h.t]+'s':'the '+PNAME[left[0]]+' and the '+PNAME[h.t]);}
 +  return 'the mate needs it';return 'this mate needs both '+(left[0]===h.t?PNAME[h.t]+'s':'the '+PNAME[left[0]]+' and the '+PNAME[h.t]);}
- /* LS17: left = the learner's moves still to come before 50 without a mate make it a draw (the 50-move rule). A mate further away than that cannot come
-    in time, so the move throws the win away; judged only when the engine sees a mate, and, like every refusal, looked at twice (freeJudge). */
+ /* LS17: the 50-move rule in a lesson on the exact table: a move after which the mate cannot come within the learner's moves still left throws the win away */
+ const freeFiftySay=(M,left)=>left>0?(' throws the win away: the mate is '+M+' moves away now, and only '+left+(left===1?' is':' are')+' left before 50 moves without a mate make it a draw.'):' throws the win away: this is the last of 50 moves, and 50 moves without a mate is a draw.';
+ function freeNetVerdict(K,sc){if(!sc)return {ok:true,M:K,why:'no-engine'};const M=(sc.mate!=null&&sc.mate<=0)?-sc.mate:null;const cp=(sc.cp!=null)?-sc.cp:null;

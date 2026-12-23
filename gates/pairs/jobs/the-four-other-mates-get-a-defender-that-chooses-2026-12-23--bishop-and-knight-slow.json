@@ -1,6 +1,6 @@
 {
  "job": "the-four-other-mates-get-a-defender-that-chooses-2026-12-23",
- "about": "Batch 18 (#557, LS17), Bishop & Knight Mate where the phone is slow or short of memory (gate 461, block e). Graded: with the page's processor slowed four times no task of 50 ms or more holds the screen while the table is worked out, and in a browser that refuses the table its memory the lesson opens on its one fixed line and plays it.",
+ "about": "Batch 18 (#557, LS17), the exact table where the phone is slow or short of memory (gate 461, block e; the table code is one for all four lessons). Graded: with the page's processor slowed four times no task of 50 ms or more holds the screen while the table is worked out, and in a browser that refuses the table its memory the lesson opens on its one fixed line and plays it.",
  "gate": "gates/regress/461-bishop-and-knight-mate-on-an-exact-table.js",
  "env": {
   "CT_B461": "e"

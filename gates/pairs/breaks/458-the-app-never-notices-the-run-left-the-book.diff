@@ -1,11 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index c8efd2c4..f5bff18f 100644
+index 222d36d3..f78d204a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11835,5 +11835,5 @@ function AppMain(){
+@@ -12935,7 +12935,7 @@ function AppMain(){
+       let rm=(pv&&pv[0])?uciToMove(ng,pv[0]):null;const fromEngine=!!rm;if(!rm)rm=freeFallbackReply(ng);
        if(!rm){freeSet({busy:false,over:true});repaint();return;}
        const rsan=toSAN(ng,rm,applyMove(ng.board,rm));const ng2=makeMove(ng,rm);const hist2=hist.concat([ng2]);
 -      const off2=off||cleanSAN(rsan)!==cleanSAN(line[iBook+1]||'');
 +      const off2=false;
        const hint=(fromEngine&&pv.length>1)?pv[1]:null;
        setGame(ng2);setLastMv(rm);setOpenStep(Math.min(line.length-1,hist2.length-1));
+       if(n>=FREE_MAXMOVES){learnRepRef.current.miss=true;freeSet({hist:hist2,K:v.M,hint:null,off:off2,busy:false,over:true,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2717 '+FREE_MAXMOVES+' moves and no mate: by the 50-move rule that is a draw. Tap \u21bb Try again.');repaint();return;}

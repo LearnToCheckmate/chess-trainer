@@ -673,12 +673,12 @@ const OPENINGS=[
 const ENDGAMES=[
   { name:"King & Queen Mate", eco:"K+Q", side:"w", cat:"♚ Endgames & Theory",
     fen:"8/8/4k3/8/4K3/8/3Q4/8 w - - 0 1",
-    /* LS17 (batch 18, B9; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, Kunal's A on question 264, 23 Dec 2026): the engine
-       picks the king's replies, as in Two Bishops Mate (freeMove). anyWin: with a queen every move that is not stalemate and leaves nothing for the king
-       to take still wins, in every position there is, so none is refused for being slow; one that makes the mate much longer is kept and the note says so.
-       The box rule of Queen Mate: the Box Method would refuse this lesson's own Qd7+ (the king's box goes from 5 squares to 18). The line and its notes are unchanged: by the exact table
-       (gates/lone-king-table.js) every move of White's is a quickest mate and every answer a longest defence. */
-    defender:"free", anyWin:true,
+    /* LS17 (batch 18, B9; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, Kunal's A on question 264, 23 Dec 2026: "the king picks
+       its own replies and any move that keeps the win is accepted"). The king answers from an exact table of the ending (chess.jsx mateTable), and
+       so do the refusals and the hint: stalemate and the queen left to the king are refused, every other move still wins and is kept. NOT the box rule of
+       Queen Mate: the Box Method, which would refuse this lesson's own Qd7+ (the king's box goes from 5 squares to 18). The line and its notes are
+       unchanged: by the exact table (gates/lone-king-table.js) every move of White's is a quickest mate and every answer a longest defence. */
+    defender:"exact",
     stages:[
       { name:"Box it in", goal:"shut the king in with the queen and bring your own king up, until every square it can reach is on the edge.",
         rule:"Never leave the queen next to the king unless your own king guards it. Any move that keeps the win is accepted.", keep:["net"], done:"edge" },
@@ -709,14 +709,13 @@ const ENDGAMES=[
   { name:"Two-Rook Checkmate", eco:"2R", side:"w", cat:"♚ Endgames & Theory",
     fen:"8/8/8/3k4/R7/8/8/6KR w - - 0 1",
     /* LS17 (batch 18, B9; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, Kunal's A on question 264, 23 Dec 2026: "the king picks
-       its own replies and any move that keeps the win is accepted, as in Two Bishops Mate"). The engine picks the king's replies and judges the
-       learner's move (freeMove). NOT the box rule King & Rook Mate uses, though the old line fitted it: over 1,500 positions the lesson can reach
-       that rule refused more than a third of the quickest moves, and at the start 1.Ra5+, which mates one move later than the book's.
-       anyWin: with two rooks every move that is not stalemate and leaves nothing for the king to take still wins, in every position there is, so none is
-       refused for being slow; one that makes the mate much longer is kept and the note says so.
+       its own replies and any move that keeps the win is accepted"). The king answers from an exact table of the ending (chess.jsx mateTable), and
+       so do the refusals and the hint: stalemate and a rook left to the king are refused, every other move still wins and is kept. NOT the box rule King &
+       Rook Mate uses, though the old line fitted it: over 1,500 positions the lesson can reach that rule refused more than a third of the quickest moves,
+       and at the start 1.Ra5+, which mates one move later than the book's.
        The line is new: the old demo's king walked straight back, and a king that picks its own replies walks at the rooks instead. Every move of
        White's below is a quickest mate and every answer a longest defence, by the exact table (gates/lone-king-table.js). */
-    defender:"free", anyWin:true,
+    defender:"exact",
     stages:[
       { name:"The ladder", goal:"walk the king to the edge one line at a time. One rook checks, the other holds the line behind it.",
         rule:"When the king comes next to a rook, slide that rook to the far side of the same line. Any move that keeps the win is accepted.", keep:["net"], done:"edge" },
@@ -889,14 +888,14 @@ const ENDGAMES=[
     notes:["The pawn races. The black king on f4 is outside the pawn's square, so it can't catch up.","The king sprints after it…","…but with every step the pawn stays a tempo ahead.","Still chasing, still too far.","Memorize the square. It saves calculating move by move. The pawn queens! The king was outside the square, so it never had a chance."] },
   { name:"Rook & Knight Mate", eco:"R+N", side:"w", cat:"♚ Endgames & Theory",
     fen:"8/8/4k3/8/4K3/5N2/8/7R w - - 0 1",
-    /* LS17 (batch 18, B9; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, Kunal's A on question 264, 23 Dec 2026): the engine
-       picks the king's replies, as in Two Bishops Mate (freeMove); 1.Rh6+, refused until now as "not the line", mates as fast as the demo's 1.Ne5.
-       anyWin: with a rook and a knight every move that is not stalemate and leaves nothing for the king to take still wins, in every position there is,
-       so none is refused for being slow; one that makes the mate much longer is kept and the note says so. The one other refusal is a move after which
-       the mate can no longer come within 50 moves. The demo is one move pair shorter than the old one: 3...Ke6 is what a king that picks its own
-       replies plays, and 4.Rc6+ comes at once. Every answer is a longest defence by the exact table (gates/lone-king-table.js); White's 1.Ne5 and
-       3.Rc8 are each one move slower than the quickest. */
-    defender:"free", anyWin:true,
+    /* LS17 (batch 18, B9; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, Kunal's A on question 264, 23 Dec 2026: "the king picks
+       its own replies and any move that keeps the win is accepted"). The king answers from an exact table of the ending (chess.jsx mateTable), and
+       so do the refusals and the hint. The engine's look, which this lesson had first, kept moves after which the king attacks both pieces (4.Ng6 Kg7 in one
+       run), and from there it refused every move: such a move is refused now, with that reason. 1.Rh6+, refused until #557 as "not the line", mates as fast
+       as the demo's 1.Ne5. The demo is one move pair shorter than the old one: 3...Ke6 is what a king that picks its own replies plays, and 4.Rc6+ comes at
+       once. Every answer is a longest defence by the exact table (gates/lone-king-table.js); White's 1.Ne5 and 3.Rc8 are each one move slower than the
+       quickest. */
+    defender:"exact",
     fails:[
       /* one named failure line from the lesson's own position: the rook gives a check next to the king that nothing guards. Without the rook a king
          and a knight cannot mate, so this one is a draw (checked with the app's own move code). */
@@ -959,8 +958,8 @@ const ENDGAMES=[
   { name:"Bishop & Knight Mate", video:{ id:"oX_pq-2kiJI", title:"Knight and Bishop Checkmate | Chess Endgames", author:"Hanging Pawns", length:"30 min" }, eco:"B+N#", side:"w", cat:"♚ Endgames & Theory",
     fen:"8/8/4k3/8/4K3/5N2/5B2/8 w - - 0 1",
     /* LS17 (batch 18, B9; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, Kunal's A on question 264, 23 Dec 2026): the king picks its own replies and any move that
-       keeps the win is accepted, as in Two Bishops Mate. Not on the engine's look, which cannot see this mate, but on an exact table the app works out when practice opens (bnTable in
-       chess.jsx; the lead's ruling). The demo is new. In the old one the king walked into the right corner by itself, and its last note said what it did not show: a king that runs to the
+       keeps the win is accepted, as in Two Bishops Mate. Not on the engine's look, which cannot see this mate, but on an exact table the app works out when practice opens (mateTable in
+       chess.jsx, which the other three mates use too; the lead's ruling). The demo is new. In the old one the king walked into the right corner by itself, and its last note said what it did not show: a king that runs to the
        wrong corner has to be driven across. A king that picks its own replies always runs there, so this demo is that drive: 22 moves, every one of White's a quickest mate and every
        answer the one the app's king gives, by the exact table (gate 461). */
     defender:"exact",

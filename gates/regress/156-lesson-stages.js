@@ -39,7 +39,7 @@
 //   TC-LS-080 [batch 17 B6, LS5; Kunal's Desk 194 B, 15 Dec 2026: "convert King and Rook Mate and Two Bishops Mate to stages"] TWO BISHOPS
 //             MATE AS STAGES, converted in place, with its engine defender kept (the lead's ruling, 2:37am EST). (node) the lesson keeps
 //             defender:'free' and its book, and carries two stages that keep only 'net' and close on 'corner', then mate; no lesson without
-//             the free defender keeps 'net'; on the book line stage 1 closes at 8.Bh4+ (ply 15), the first white move after which the box is
+//             a king of its own (free, or since LS17 exact) keeps 'net'; on the book line stage 1 closes at 8.Bh4+ (ply 15), the first white move after which the box is
 //             in a corner by the gate's OWN corner (a8 b8 c8), and stageCorner agrees with the gate on every book position; a box on the edge
 //             but not in a corner (7.Kc6 in a measured engine game) leaves the stage open; the failure line 'Stalemate in the corner' follows
 //             the book to 10...Ka8 and ends 11.Be5 stalemate, which freeSyncVerdict refuses, while the book's 11.Bb7+ is kept. (browser,
@@ -85,7 +85,7 @@ const KR_BOOK=['Ra6+','Kd7','Rf6','Ke7','Ke5','Kd7','Re6','Kc7','Rd6','Kb7','Ke6
 // read off the board by hand: after 1.Ra6+ the king is held on the 7th and 8th ranks, and the a-file takes a7 and a8
 const BOX_RA6=['b7','b8','c7','c8','d7','d8','e7','e8','f7','f8','g7','g8','h7','h8'];
 const TB='Two Bishops Mate';
-const STAGED=[NAME,KR,TB,'Two-Rook Checkmate','King & Queen Mate'];   // batch 17 B6 (LS5, Desk 194 B): Two Bishops Mate converted in place, TC-LS-080; batch 18 LS17: Two-Rook Checkmate (gate 458), King & Queen Mate (gate 459)
+const STAGED=[NAME,KR,TB,'Two-Rook Checkmate','King & Queen Mate'];   // batch 17 B6 (LS5, Desk 194 B): Two Bishops Mate converted in place, TC-LS-080; batch 18 LS17: Two-Rook Checkmate (gate 458) and King & Queen Mate (gate 459), whose king answers from an exact table
 const FAILED=STAGED.concat(['Rook & Knight Mate','Bishop & Knight Mate']);   // batch 18 LS17: the lessons that carry a named failure line - every stage lesson, and the two knight mates, which have no stages (gates 460 and 461)
 // LS5 (batch 17): the lessons that carry stages and failure lines. The Box Method is the worked example; Two Bishops Mate was converted
 // in place by B6 (Desk 194 B) and keeps its free defender (TC-LS-080).
@@ -325,8 +325,8 @@ L.run(async()=>{
   const TBX=tbHelpers();const tbOp=loadLessons().find(o=>o&&o.name===TB)||{};const TS=Array.isArray(tbOp.stages)?tbOp.stages:[];
   {const all=loadLessons();
    L.say(tbOp.defender==='free'&&TS.length===2&&TS.every(x=>x&&x.name&&x.goal&&x.rule&&JSON.stringify(x.keep)==='["net"]')&&TS[0].done==='corner'&&TS[1].done==='mate'&&tbOp.fen===TB_START&&JSON.stringify(tbOp.line)===JSON.stringify(TB_BOOK),'TC-LS-080 '+TB+' keeps its free defender and its book line, and carries two stages that keep only "net" (the engine\'s test) and close on "corner", then mate',TS);
-   const netOff=all.filter(o=>o&&Array.isArray(o.stages)&&o.stages.some(x=>x&&Array.isArray(x.keep)&&x.keep.includes('net'))&&o.defender!=='free').map(o=>o.name);
-   L.say(netOff.length===0,'TC-LS-080 no lesson without the free defender keeps "net" (only the engine can judge it)',netOff);}
+   const netOff=all.filter(o=>o&&Array.isArray(o.stages)&&o.stages.some(x=>x&&Array.isArray(x.keep)&&x.keep.includes('net'))&&o.defender!=='free'&&o.defender!=='exact').map(o=>o.name);
+   L.say(netOff.length===0,'TC-LS-080 no lesson without a king of its own keeps "net" (only the engine, or since LS17 the exact table, can judge it)',netOff);}
   L.say(!!TBX.H,'TC-LS-080 PRECONDITION chess.jsx declares stageCorner, stageDone and stageNext',TBX.missing||null);
   if(TBX.H){const H2=TBX.H;
    // the book line: the stage counter against the gate's own corner, white move by white move

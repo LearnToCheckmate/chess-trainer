@@ -12,8 +12,10 @@
 //
 // USE:  const T=require('../lone-king-table');  const n=T.plies(g.board,g.turn);   // half-moves to mate, or null when it is a draw
 //       T.moves(g.board,g.turn)            // whole moves of the side with the pieces: 'mate in n', counted from the side to move
-//       T.quiet('rr')                      // {positions, draws}: the lone king to move, with a move to make and nothing it can take - and how many of those
-//                                          // are no forced mate. draws 0 means: in that ending every move that leaves nothing to take and is not stalemate still wins
+//       T.keep(g.board,g.turn)             // half-moves to the mate THAT KEEPS EVERY PIECE, or null when the lone king can win one or draw: what a lesson about this mate needs. With a rook on
+//       T.keepMoves(g.board,g.turn)        // the board it is not the same thing: the quickest mate can give the other piece away, and a win can remain when this mate does not (rook and knight)
+//       T.quiet('rn')                      // {positions, lost}: the lone king to move, with a move to make and nothing it can take - and from how many of those it wins a piece or draws.
+//                                          // lost 0 means: in that ending every move that leaves nothing to take and is not stalemate keeps this mate
 //       T.toStalemate(g.board,g.turn)      // half-moves until White can force STALEMATE on the board (a draw), or null: a gate that must see
 //                                          // a stalemating move refused in play steers there with this, whatever the lone king answers
 // board is the app's (gates/engine-extract fromFEN): 8 rows of 8, row 0 = the 8th rank, each square null or {c:'w'|'b',t:'k'|'q'|'r'|'b'|'n'}.
@@ -38,15 +40,16 @@ const DIAG=TSQ.map(s=>(s>>3)===(s&7));   // the white king on the long diagonal:
 function cover(att,k,t1,p,t2,q){att.fill(0);for(const x of KM[k])att[x]=1;
   const one=(t,s,o)=>{if(t==='n'){for(const x of NM[s])att[x]=1;return;}for(const ray of RAYS[t][s])for(const x of ray){att[x]=1;if(x===k||x===o)break;}};
   one(t1,p,q);if(q>=0)one(t2,q,p);}
-// goal 'mate' ends in the positions where the lone king is mated, goal 'stale' in those where it is stalemated; everything else is the same
-function solve(t1,t2,goal){const two=!!t2,Q=two?64:1,N=10*64*Q*64,mate=goal!=='stale';
-  const left1=two&&mate?table(t1):null,left2=two&&mate?table(t2):null;   // what is on the board after the lone king takes the other piece
+// goal 'mate' ends in the positions where the lone king is mated, and a piece it takes leaves the smaller ending; goal 'keep' ends there too, and a piece it takes has saved it; goal 'stale' ends
+// in the positions where it is stalemated. Everything else is the same
+function solve(t1,t2,goal){const two=!!t2,Q=two?64:1,N=10*64*Q*64,mate=goal!=='stale',smaller=two&&goal==='mate';
+  const left1=smaller?table(t1):null,left2=smaller?table(t2):null;   // what is on the board after the lone king takes the other piece
   const W=new Uint8Array(N).fill(255),B=new Uint8Array(N).fill(255),cnt=new Uint8Array(N),wl=new Uint8Array(N),att=new Uint8Array(64);
   const cap=new Map();let fr=[];const calm=[];   // calm: the lone king to move, with a move to make and nothing it can take
   for(let ki=0;ki<10;ki++){const k=TSQ[ki];for(let p=0;p<64;p++){if(p===k)continue;for(let q0=0;q0<Q;q0++){const q=two?q0:-1;if(q===k||q===p)continue;const base=((ki*64+p)*Q+q0)*64;cover(att,k,t1,p,t2,q);
     for(let b=0;b<64;b++){if(b===k||b===p||b===q||NEAR[k*64+b])continue;const i=base+b;if(!att[b])wl[i]=1;   // White to move is a legal position only when the lone king is not in check
       let n=0,draw=false,takes=false;for(const x of KM[b]){if(att[x])continue;n++;
-        if(x===p||x===q){takes=true;const v=(!two||!mate)?255:(x===p?left2.W[left2.at(k,q,-1,x)]:left1.W[left1.at(k,p,-1,x)]);if(v===255)draw=true;else{if(!cap.has(v))cap.set(v,[]);cap.get(v).push(i);}}}
+        if(x===p||x===q){takes=true;const v=!smaller?255:(x===p?left2.W[left2.at(k,q,-1,x)]:left1.W[left1.at(k,p,-1,x)]);if(v===255)draw=true;else{if(!cap.has(v))cap.set(v,[]);cap.get(v).push(i);}}}
       if(n===0){if(!!att[b]===mate){B[i]=0;fr.push(i);}}else{cnt[i]=draw?255:n;if(!takes)calm.push(i);}}}}}
   const at=(k,p,q,b)=>{const m=SYM[TURN[k]];return ((TRI[k]*64+m[p])*Q+(two?m[q]:0))*64+m[b];};
   const maxCap=cap.size?Math.max(...cap.keys()):0;
@@ -62,17 +65,17 @@ function solve(t1,t2,goal){const two=!!t2,Q=two?64:1,N=10*64*Q*64,mate=goal!=='s
     if(cap.has(d+1))for(const i of cap.get(d+1))dec(i);
     fr=nx;}
   let left=0;for(const i of calm)if(B[i]===255)left++;
-  return {W,B,at,quiet:{positions:calm.length,draws:left}};}
+  return {W,B,at,quiet:{positions:calm.length,lost:left}};}
 const CACHE={},NAME='qrbn';
-// the two letters always in the order q r b n, so 'nr' and 'rn' are one table
-function table(t1,t2,goal){const key=t1+(t2||'')+(goal==='stale'?'/s':'');return CACHE[key]||(CACHE[key]=solve(t1,t2,goal));}
+// the two letters always in the order q r b n, so 'nr' and 'rn' are one table. Without a queen or a rook the smaller ending is a draw, so 'keep' is 'mate' there, as it is with one piece
+function table(t1,t2,goal){const g=goal==='stale'?goal:goal==='keep'&&t2&&(t1==='q'||t1==='r')?goal:'mate',key=t1+(t2||'')+(g==='mate'?'':'/'+g);return CACHE[key]||(CACHE[key]=solve(t1,t2,g));}
 function plies(board,turn,goal){let k=-1,b=-1;const ps=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const x=board[r][c];if(!x)continue;const s=r*8+c;if(x.t==='k'){if(x.c==='w')k=s;else b=s;}else if(x.c==='w'&&NAME.includes(x.t))ps.push([x.t,s]);else throw new Error('lone-king-table: not a lone king ending ('+x.c+x.t+')');}
   if(k<0||b<0)throw new Error('lone-king-table: a king is missing');if(!ps.length)return null;if(ps.length>2)throw new Error('lone-king-table: more than two pieces');
   ps.sort((x,y)=>NAME.indexOf(x[0])-NAME.indexOf(y[0]));const T=table(ps[0][0],ps[1]&&ps[1][0],goal);const v=(turn==='w'?T.W:T.B)[T.at(k,ps[0][1],ps[1]?ps[1][1]:-1,b)];return v===255?null:v;}
-const toStalemate=(board,turn)=>plies(board,turn,'stale');
-const moves=(board,turn)=>{const n=plies(board,turn);return n==null?null:Math.ceil(n/2);};
+const toStalemate=(board,turn)=>plies(board,turn,'stale'),keep=(board,turn)=>plies(board,turn,'keep');
+const moves=(board,turn,goal)=>{const n=plies(board,turn,goal);return n==null?null:Math.ceil(n/2);};const keepMoves=(board,turn)=>moves(board,turn,'keep');
 const KNOWN={q:10,r:16,b:0,n:0,rr:7,rn:16,bn:33,bb:19};
 const longest=(key)=>{const T=table(key[0],key[1]);let m=0,won=0;for(const v of T.W)if(v!==255){won++;if(v>m)m=v;}return {moves:won?(m+1)/2:0,won};};
-const quiet=(key)=>table(key[0],key[1]).quiet;
-module.exports={plies,moves,toStalemate,quiet,longest,KNOWN,_table:table};
+const quiet=(key)=>table(key[0],key[1],'keep').quiet;
+module.exports={plies,moves,keep,keepMoves,toStalemate,quiet,longest,KNOWN,_table:table};
 if(require.main===module){let bad=0;for(const key of (process.argv.slice(2).length?process.argv.slice(2):Object.keys(KNOWN))){const t0=Date.now(),x=longest(key),ok=x.moves===KNOWN[key];if(!ok)bad++;console.log((ok?'ok    ':'WRONG ')+'K'+key+'K: longest mate '+x.moves+' moves (known '+KNOWN[key]+'), '+x.won+' entries won with White to move, '+(Date.now()-t0)+' ms');}process.exit(bad?1:0);}

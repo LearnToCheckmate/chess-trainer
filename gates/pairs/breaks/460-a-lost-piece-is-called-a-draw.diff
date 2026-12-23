@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 222d36d3..740db1a0 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -330,7 +330,7 @@ function mateAnswer(T,g,own){let bc=-1;if(T.key==='bn')g.board.forEach((row,r)=>
+ function mateHint(T,g){let best=null,bv=255;for(const m of getLegal(g)){const ng=makeMove(g,m),a=mateAnswer(T,ng);if(!a){if(isInCheck(ng.board,ng.turn))return m;continue;}if(a.plies<bv){bv=a.plies;best=m;}}return best;}
+ /* the refusal for a move that leaves nothing to take and gives the mate away all the same: rs = the king's answer, near = how many pieces it attacks. With a rook or a queen among them the game is
+    still won after one is lost, so there the words say what is lost: the piece, and this mate */
+-function mateGoneSay(board,att,rs,near){const ts=board.flat().filter(p=>p&&p.c===att&&p.t!=='k').map(p=>p.t),ps=['q','r','b','n'].filter(t=>ts.includes(t)),big=ps.some(t=>t==='q'||t==='r');
++function mateGoneSay(board,att,rs,near){const ts=board.flat().filter(p=>p&&p.c===att&&p.t!=='k').map(p=>p.t),ps=['q','r','b','n'].filter(t=>ts.includes(t)),big=false;
+   return (big?' loses a piece':' throws the win away')+': the king answers '+rs+(near>1?', attacking both your pieces':'')+', and '+(big?'this mate needs both the '+ps.map(t=>PNAME[t]).join(' and the '):'it is a draw')+'.';}
+ /* #550, jobs/lessons-teach-the-finish-not-the-method-2026-09-24 (the remainder: "the schema cannot express a technique"), in its smallest
+    checkable form: A STAGE LESSON. A lesson with a `stages` array in lessons.js is practised against a lone king that chooses its own moves

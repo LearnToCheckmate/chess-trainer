@@ -7,8 +7,8 @@
 //   TC-LS-054 (node, no browser) the net test itself, read out of chess.jsx by declaration: a stalemate and a piece the lone king
 //             can take are refused without an engine; the engine verdict refuses a mate distance that rises by 3 or more, a mate
 //             lost once it was 5 or fewer, and a position no longer winning, and accepts the slack Stockfish's own mating play
-//             needs (a rise of 1 or 2). lessons.js: the lessons that carry defender:'free' are exactly the ones named in FREE below (Two Bishops Mate alone until
-//             LS17, #557: his pick A on question 264 gives the four other mates the same king, one at a time; each has its own gate, 458 to 461).
+//             needs (a rise of 1 or 2). lessons.js: the lessons whose king picks its own replies are exactly the ones named in FREE and EXACT below - Two Bishops
+//             Mate from the engine, and since LS17 (#557, his pick A on question 264) the four other mates from an exact table, each with its own gate, 458 to 461.
 //   TC-LS-055 (browser, THE LESSON THREE's sizes 375x761 / 320x568 / 390x844 - read by width and height from L.GEOS, never by
 //             name) practice from an OFF-BOOK first move (Bc4+, which the scripted format refused as "isn't the line") is
 //             accepted, the defender answers with a legal move of its own, at least one of its replies differs from the
@@ -46,7 +46,7 @@ const L=require('../lib');
 const D=require('../drive/lesson');
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','..');
-const FREE=['Two Bishops Mate','Two-Rook Checkmate','King & Queen Mate','Rook & Knight Mate'];   // the lessons whose king picks its own replies (LS17 adds the four other mates one at a time)
+const FREE=['Two Bishops Mate'],EXACT=['King & Queen Mate','Two-Rook Checkmate','Rook & Knight Mate','Bishop & Knight Mate'];   // the lessons whose king picks its own replies: from the engine, and since LS17 from an exact table
 
 // ── the net test, read out of chess.jsx by declaration (control: CT_SRC) ──────────────────────────────────────────
 function freeHelpers(){
@@ -207,9 +207,9 @@ L.run(async()=>{
     L.say(!!fb&&uciOf(E,fb)==='f8e7','TC-LS-054 with no engine the defender king steps toward the centre (Kf8 -> Ke7)',fb&&uciOf(E,fb));
   }
   {const LP=process.env.CT_LESSONS||path.join(ROOT,'lessons.js');let C=null;try{const ctx={};new Function('window',fs.readFileSync(LP,'utf8'))(ctx);C=ctx.CTLESSONS;}catch(e){C=null;}
-   const all=C?[].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]):[];const free=all.filter(o=>o&&o.defender!=null&&o.defender!=='exact').map(o=>o.name+'='+o.defender);   /* 'exact' is Bishop & Knight Mate's king, which answers from a table and not from the engine: gate 461 holds that it is the only one */
+   const all=C?[].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]):[];const free=all.filter(o=>o&&o.defender!=null).map(o=>o.name+'='+o.defender),want=FREE.map(n=>n+'=free').concat(EXACT.map(n=>n+'=exact'));   /* 'exact' kings answer from a table and not from the engine: gates 458 to 461 */
    L.say(all.length>100,'TC-LS-054 PRECONDITION lessons.js loads ('+all.length+' lessons)');
-   L.say(free.length===FREE.length&&FREE.every(n=>free.includes(n+'=free')),'TC-LS-054 the lessons with a free defender are exactly '+FREE.join(', ')+', and no other lesson changes format',free);}
+   L.say(free.length===want.length&&want.every(n=>free.includes(n)),'TC-LS-054 the engine gives the king its replies in '+FREE.join(', ')+' alone, an exact table in '+EXACT.join(', ')+', and no other lesson changes format',free);}
 
   if(process.env.CT_G84_UNIT==='1'){L.note('CT_G84_UNIT=1: the node half only (TC-LS-054); no browser line was run');L.done();return;}
   // ════════ TC-LS-055: a flawless off-book run to mate, at THE LESSON THREE's three sizes ════════

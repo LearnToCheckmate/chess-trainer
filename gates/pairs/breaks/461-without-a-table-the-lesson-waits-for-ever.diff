@@ -1,11 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index c91897dc..e984104c 100644
+index 222d36d3..dd5ce1f7 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10159,5 +10159,5 @@ function AppMain(){
-        note says so; if it cannot be made the lesson plays its one fixed line, as it did before. */
-     if(op&&op.defender==='exact'&&freeRef.current.on&&!BN){const tok=freeTokRef.current;freeSet({busy:true});setOpenMsg('The king is getting ready\u2026');
--      bnReady().then(t=>{if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;if(t)freeSet({busy:false});else freeSet(FREE0);setOpenMsg(t?_opens:'');repaint();});}
-+      bnReady().then(t=>{if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;freeSet({busy:!t});if(t)setOpenMsg(_opens);repaint();});}
+@@ -11155,7 +11155,7 @@ function AppMain(){
+        (a second or more) the note says so; if it cannot be made the lesson plays its one fixed line, as it did before. */
+     const _mk=(op&&op.defender==='exact'&&freeRef.current.on)?mateKey(g.board):'';
+     if(_mk&&!MATE[_mk]){const tok=freeTokRef.current;freeSet({busy:true});if(_mk.length>1)setOpenMsg('The king is getting ready\u2026');
+-      mateReady(_mk).then(t=>{if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;if(t)freeSet({busy:false});else freeSet(FREE0);setOpenMsg(t?_opens:'');repaint();});}
++      mateReady(_mk).then(t=>{if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;freeSet({busy:!t});if(t)setOpenMsg(_opens);repaint();});}
      setGame(g);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
    };
+   /* LS5 (batch 17, B4; jobs/lessons-teach-the-finish-not-the-method-2026-09-24, theFailureLineIsPartOfTheLesson): a technique lesson's named
