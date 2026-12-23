@@ -5,7 +5,7 @@
 # Prints bytes, md5 and the stamp.
 # Env: CT_RUNID your runId, used to attribute the register row and to tell YOUR build numbers from another
 #      run's - set it on every build; CT_STAMP_TIME overrides the time (tests only, validated since #529); CT_OUT a trial bundle
-#      path; CT_RENUM=1 overrides the build-number refusal.
+#      path; CT_RENUM=1 overrides the build-number refusal; CT_SETTINGS=<file> (with CT_OUT) a trial with six other values of app-settings.json.
 #
 # ── THE BUILD NUMBER IS CHECKED FOR REUSE HERE (jobs/mint-build-numbers-from-one-place, #454) ────────────────
 # "#416" names two different trees because each run picked its number from what it could see. This script is the
@@ -219,8 +219,26 @@ if [ -n "${CT_STAMP_TIME:-}" ]; then
   fi
 fi
 [ -d "$G/node_modules/esbuild" ] || { echo "FAIL: run (cd gates && npm ci) first"; exit 1; }
+# ── THE APP'S NAME, ADDRESS AND SELLER COME FROM app-settings.json [batch 18, WB1; gates/app-settings.js is the whole of it] ─────────────────
+# A REAL BUILD first writes the six values into every place that shows one (index.html, the manifest, the legal pages, chess.jsx, the functions, the
+# site and store files), so changing that one file and building changes them all; commit what it wrote. A TRIAL (CT_OUT) writes nothing in the tree: it
+# bundles a filled copy of chess.jsx, and with CT_SETTINGS=<another settings file> it also writes the filled pages into <CT_OUT>.site, which is a
+# whole trial of six other values. A chess.jsx from before WB1 has no settings line: a trial builds it as it is and says so, a real build refuses.
+SETT="$G/app-settings.js"
+if [ -n "${CT_SETTINGS:-}" ] && [ -z "${CT_OUT:-}" ]; then
+  echo "FAIL: CT_SETTINGS is for a trial bundle, so CT_OUT must be set too. A real build reads app-settings.json."; exit 1
+fi
+if [ -z "${CT_OUT:-}" ]; then
+  node "$SETT" write || { echo "FAIL: app-settings.json could not be written into the app's files (the line above says why)."; exit 1; }
+fi
 B="$G/.build"; rm -rf "$B"; mkdir -p "$B"
 cp "$ROOT/chess.jsx" "$B/chess.jsx"; cp "$G/entry.jsx" "$B/entry.jsx"
+if [ -n "${CT_OUT:-}" ]; then
+  SETRC=0; node "$SETT" out "$B/filled" --only chess.jsx ${CT_SETTINGS:+--settings "$CT_SETTINGS"} > "$B/filled.txt" 2>&1 || SETRC=$?
+  if [ "$SETRC" = 0 ]; then cp "$B/filled/chess.jsx" "$B/chess.jsx"
+  elif [ "$SETRC" = 3 ] && [ -z "${CT_SETTINGS:-}" ]; then echo "build.sh: NOTE - this chess.jsx has no app-settings line (a tree from before WB1), so the trial is built from it as it is."
+  else cat "$B/filled.txt"; echo "FAIL: the settings could not be written into the trial's chess.jsx."; exit 1; fi
+fi
 ln -s "$G/node_modules" "$B/node_modules"
 # THE STAMP CARRIES ITS SOURCE (#547, item (1); jobs/the-build-number-register-landed-with-a-named-remainder-2026-10-01,
 # item 4). " (src <first 12 hex of the md5 of the chess.jsx actually compiled>)" follows "ET", so a stamp seen on
@@ -243,6 +261,7 @@ grep -qF "$STAMP" "$B/app.js" || { echo "FAIL: stamp '$STAMP' not in bundle"; ex
 grep -qF '"18.3.1"' "$B/app.js" || { echo "FAIL: React 18.3.1 not in bundle"; exit 1; }
 OUT="${CT_OUT:-$ROOT/app.js}"   # CT_OUT=/some/path builds a trial bundle without touching the repo's app.js (CT_APP serves it)
 cp "$B/app.js" "$OUT"
+if [ -n "${CT_SETTINGS:-}" ]; then node "$SETT" out "$OUT.site" --settings "$CT_SETTINGS" || { echo "FAIL: the trial's pages could not be written."; exit 1; }; fi
 echo "BUILD OK: $STAMP  -> $OUT  bytes=$(stat -c %s "$OUT")  md5=$(md5sum "$OUT" | cut -c1-12)"
 # ── record the triple so the number RESOLVES to this artefact (point 2 of the minting job) ───────────────────
 # Only for a real bundle: a trial bundle is not an issued build. Never fatal - `|| true` and a set -e guard,
