@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 57ac25f1..928657cd 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20095,3 +20095,3 @@ function AppMain(){
+           {/* #374 (audit N-play-1, P0): this card was a dead end without sign-in - no house, no tab bar, no way back but a reload */}
+-          <div style={{display:'flex',alignItems:'center',gap:10}}>{(wide||_psLay)&&<button data-ct="online-back" onClick={()=>{setPlaySetup(true);}} aria-label="Back" style={{flexShrink:0,minWidth:44,minHeight:44,padding:'6px 12px',borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)',cursor:'pointer'}}>‹ Back</button>/* sideways there is no top row, so the pill stays, 44 tall */}<div style={{fontSize:'clamp(14px,3.4vw,17px)',fontWeight:800,color:'#fff'}}>🌐 Play a friend online</div></div>
++          <div style={{display:'flex',alignItems:'center',gap:10}}>{(wide||_psLay)&&<button data-ct="online-back" onClick={()=>{}} aria-label="Back" style={{flexShrink:0,minWidth:44,minHeight:44,padding:'6px 12px',borderRadius:12,background:'rgba(255,255,255,.08)',border:'1px solid rgba(255,255,255,.2)',color:'#fff',fontWeight:800,fontSize:'clamp(14px,2.9vw,15px)',cursor:'pointer'}}>‹ Back</button>/* sideways there is no top row, so the pill stays, 44 tall */}<div style={{fontSize:'clamp(14px,3.4vw,17px)',fontWeight:800,color:'#fff'}}>🌐 Play a friend online</div></div>
+           <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.65)',lineHeight:1.5}}>{onlineCodeInput?('A friend invited you to game '+onlineCodeInput+': sign in to join.'):"Sign in with Google, then share a code with anyone who has the app. You'll get to choose your account."}</div>
