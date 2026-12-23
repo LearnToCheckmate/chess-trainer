@@ -2544,6 +2544,38 @@ never built is accepted the same way; that residual is
 | TC-R555fr3 | US-R264 | Gate 998, the same static check. | The catch-all match /{document=**} denies read and write, and each collection has exactly one match block. | `gates/regress/358-server-review-rules.js` | #555 B2 |
 | TC-R555fr4 | US-R264 | Gate 998: index.html and functions/index.js as text. | The app only reads reviewJobs (one onSnapshot(doc), no client write); its pushTokens write is {tokens, at} under its own uid cut to 10; the functions write jobs through the admin Firestore. | `gates/regress/358-server-review-rules.js` | #555 B2 |
 
+## Registered at batch 18 from the gate's own source - a clock that runs out against a side that cannot mate is a draw (gates/regress/449-out-of-time-against-a-side-that-cannot-mate.js)
+
+PL11 (batch 18, B11). Its controls are the breaks of gates/pairs/jobs/out-of-time-against-a-side-that-cannot-mate-is-a-draw-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-PL11 | US-PL-28 | Gate 449. NODE: (01) ten sets of men for each color through `mateLeft`, `flagEnd` and `onlineFlagEnd`, and the words; (02) 40000 random boards through `insufficientMaterial` against the rule as #547 shipped it. SCREEN at 375x761 with his insets, the app's own clock driven to zero by the page's clock, each game first shown to be live with both clocks: (03) against the computer from a scanned position, his queen against a lone king, a king and bishop, a king and knight (Draw and why on the card, the strength unchanged, the same words in the line above the board once the card has gone) and a king and pawn (Time! You lose, 50 lower); (04) the computer's clock against his lone king (Draw, you have only a king) and against his queen (he wins on time, 50 higher); (05) Pass and Play both ways, and what the game's review says; (06) online on a stand-in cloud, from both phones: the ending is written once, 1/2-1/2 or the loss, the card says so, and the claim button records what it says. (07) The longest sentence whole at 320x568 and 1280x800. |
+
+## Registered at batch 18 from the gate's own source - a game in progress survives closing the app (gates/regress/450-a-game-in-progress-survives-closing-the-app.js)
+
+PL10 (batch 18, B11). Its controls are the breaks of gates/pairs/jobs/a-game-in-progress-survives-closing-the-app-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-PL10 | US-PL-29 | Gate 450, at 375x761 with his insets; every game first shown to be live. (01) Four moves against Pip on 10 minutes, in Pass and Play on 5 minutes and as Black with no clock, the page away for 3 seconds and opened again: Home's row, New game's row, a tap on each gives back the same 64 squares, moves, way round, players, strength and clocks, the game goes on, and once resigned nothing is left of it. (02) Twelve records it cannot trust give no row, no Resume and no error. (03) The clock runs in front of him and holds on Home, under New game, in Discover and while the app is closed. (04) Closed with the computer to move, with its own engine and with Stockfish, and closed while Stockfish thinks: one move, once. (05) Ended by mate, by agreement, by the clock, by the material left: not offered back. (06) Start game, the menu's Game setup, a photo and a lesson's Play this position each ask first and act on the second tap. (07) HOME at 375x761, 320x568, 568x320, 761x375, 1280x800 and 1280x600: it opens, the row is first and whole, 44 tall on a phone, 12 points or more; nothing scrolls, and nothing moves from the first frame that shows the row. (08) to (11): a lesson and a puzzle over the board; a takeback, the picker, a set-up position, a photo's game, Coach mode; two tabs; the account's backup, an online game and the preview gallery. |
+
+## Registered at batch 18 from the gate's own source - Analyze during a live game keeps the game (gates/regress/451-analyze-during-a-live-game-keeps-the-game.js)
+
+PL12 (batch 18, B11). Its controls are the breaks of gates/pairs/jobs/analyze-during-a-live-game-keeps-the-game-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-PL12 | US-PL-30 | Gate 451. (01) At 375x761 with his insets, four moves into a 3 minute game against Pip (shown to be live), More, Analyze: the review opens, the arrow at the top left and the button at the foot both say Back to your game and nothing says Back to games; five seconds there cost his clock nothing; the button gives back the same 64 squares, moves, sides, clocks, opponent and strength, and the computer answers his next move once. (02) As Black against Stockfish, through the review's moves screen and back by the arrow. (03) Left by the review's own More sheet and by closing the app: Home's row and New game's row offer the game; ended in another tab, the review says Back to games. (04) The review's engine dies; (05) the review is stopped while it works: both go back to the game. (06) Pass and Play as before. (07) At 320x568, 761x375, 568x320 and 1280x800 the way back is whole, on the screen and under the finger, and goes back. |
+
+## Registered at batch 18 from the gate's own source - the welcome and Home fit small phones held sideways (gates/regress/487-welcome-and-home-fit-small-phones-sideways.js)
+
+HM13 (batch 18, B11). Its controls are the breaks of gates/pairs/jobs/first-open-and-home-fit-sideways-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-HM13 | US-R298 | Gate 487. (01) A true first open at 568x320, 667x375 and 812x375 with his insets (47 at each side, 21 at the foot): the title, the question and the four buttons whole, on the screen and clear of the strip, each button 44 or more tall and under the finger, nothing scrolls, and Skip for now closes it. (02) Upright at 375x761 and 320x568: title, question, three levels, then Skip, as it was. (03) Home at 568x320 for a new and a returning player, with and without a game in progress: four captions whole in their own words, 12 points or more, each icon inside its square, nothing scrolls. (04) The captions and icons at 667x375 and 812x375 with his insets. |
+
 ## Registered at batch 17 from the gate's own source - Home (gates/regress/49-home.js)
 
 QA8 (batch 17, B4; jobs/coverage-count-features, its whatIsLeft (2)): gate 49 has asserted TC-HM-001 … TC-HM-046 on every run (024 is printed at run time by the tile loop's counter, so a grep of the source finds 45), and
