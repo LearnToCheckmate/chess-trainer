@@ -26,14 +26,14 @@
 //   train-solved-next  Next › from the solved puzzle
 //   train-fail         a wrong legal move (Re7): the ✗ message
 //   train-fail-reset   ↺ Reset after the wrong move
-//   train-hint         💡 Hint: the hint takes over the header row (pz-hint-head)
-//   train-hint-show    … then 👁 Show (the header goes back to ‹ Roadmap, the 👁 line in the verdict box)
+//   train-hint         💡 Hint: the hint in the white bubble over the card (batch 18 PZ13; it took the header row before)
+//   train-hint-show    … then 👁 Show (the 👁 line in the bubble, in the hint's place)
 //   train-next-before  the Next chevron BEFORE solving (A-10)
 //   train-prev         the Previous puzzle triangle from the tier's first puzzle: switched off since #554 item 117 (his Q27), so the tap changes nothing
 //   train-back         back to the roadmap from the training puzzle (the corner button 'Back to Roadmap'; '‹ Roadmap' before #550 FMT-A-02)
 //   free-play          🧩 Free play — browse any puzzle (from the roadmap; header 'Free play · ✓ 0')
 //   free-play-next     … then the Next chevron (PZ[1], Black to move: the board flips)
-//   long-hint          PZ[95] (c0) with 💡 Hint: the 113-char curated hint in the header
+//   long-hint          PZ[95] (c0) with 💡 Hint: the longest hint of the Novice tier, in the bubble
 //   long-solved        PZ[95] solved with Qd8#: the 150-char verdict in the one-line box
 //   long-fail          PZ[95] with a wrong move (Qd7)
 //   rankup             the 10th Novice solve: the RANK UP overlay
@@ -61,16 +61,16 @@ async function tapBtn(b,re,wait){
 async function tapAria(b,label,wait){const el=b.page.locator('[aria-label="'+label+'"]').first();await el.waitFor({state:'visible',timeout:8000});const box=await el.boundingBox();await b.page.mouse.click(box.x+box.width/2,box.y+box.height/2);await b.page.waitForTimeout(wait==null?500:wait);return box;}
 // the puzzle text: the verdict/message line (✓ ✗ 👁 🎉 💡) wherever it is, the hint header, the goal, the header counters
 // RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H]: what the app says after a move is in the white bubble over the board's top edge (a dialog, outside pz-top); while it is
-// open it is the message - its whole text, read off its scroller - and a hint still shows in the header row or the drill's float. Closed, or on an older bundle, the old reading holds.
+// open it is the message - its whole text, read off its scroller; a hint too since PZ13 (his pick A on question 258). Closed, or on an older bundle, the old reading holds.
 async function msg(b){return b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)return null;
-  const bub=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&/^(✗|✓|👁|🎉)/.test((e.textContent||'').trim()));
+  const bub=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&/^(✗|✓|👁|💡|🎉)/.test((e.textContent||'').trim()));
   if(bub){const sc=[bub,...bub.querySelectorAll('*')].find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY))||bub;const r=bub.getBoundingClientRect();const st=getComputedStyle(sc);return {text:(bub.textContent||'').replace(/\s+/g,' ').trim(),w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10,top:Math.round(r.top*10)/10,cw:sc.clientWidth,sw:sc.scrollWidth,ch:sc.clientHeight,sh:sc.scrollHeight,fs:st.fontSize,lh:st.lineHeight,ws:st.whiteSpace,ct:bub.getAttribute('data-ct')||'',bubble:true};}
   const leaf=[...top.querySelectorAll('div,span')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^(✗|✓|👁|💡|🎉)/.test((d.innerText||'').trim()));const e=leaf[leaf.length-1];if(!e)return null;const r=e.getBoundingClientRect();const st=getComputedStyle(e);return {text:(e.innerText||'').trim(),w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10,top:Math.round(r.top*10)/10,cw:e.clientWidth,sw:e.scrollWidth,ch:e.clientHeight,sh:e.scrollHeight,fs:st.fontSize,lh:st.lineHeight,ws:st.whiteSpace,ct:e.getAttribute('data-ct')||''};});}
-// said(b) [batch 18 LY26]: WHAT THE APP SAID AFTER A MOVE, AS IT IS DRAWN - the white bubble, found as the dialog of that colour whose words start with a mark (✗ ✓ 👁 🎉),
+// said(b) [batch 18 LY26; the hint too, PZ13]: WHAT THE APP SAID, AS IT IS DRAWN - the white bubble, found as the dialog of that colour whose words start with a mark (✗ ✓ 👁 💡 🎉),
 // never by a hook: its words, its box, its text's own scroller (sh the words' height, ch the room drawn), how many of its characters are painted inside that room at rest and
 // how many can be brought into it by scrolling it, whether it is over the board, and which lines of the card under it its edge cuts. null: no bubble is open.
 async function said(b){return b.page.evaluate(()=>{
-  const bub=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&/^(✗|✓|👁|🎉)/.test((e.textContent||'').trim()));if(!bub)return null;
+  const bub=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&/^(✗|✓|👁|💡|🎉)/.test((e.textContent||'').trim()));if(!bub)return null;
   const sc=[bub,...bub.querySelectorAll('*')].find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY))||bub;const r1=v=>Math.round(v*10)/10;const r=bub.getBoundingClientRect(),sr=sc.getBoundingClientRect();
   const boxes=[];const walk=(n)=>{if(n.nodeType===3){let off=0;for(const cp of Array.from(n.nodeValue)){const len=cp.length;if(!/\s/.test(cp)){const g=document.createRange();g.setStart(n,off);g.setEnd(n,off+len);boxes.push(g.getBoundingClientRect());}off+=len;}return;}
     if(n.nodeType===1&&n.hasAttribute('data-san-piece')){boxes.push(n.getBoundingClientRect());return;}if(n.nodeType===1&&n.tagName==='BUTTON')return;for(const c of n.childNodes)walk(c);};walk(bub);
@@ -92,7 +92,7 @@ async function said(b){return b.page.evaluate(()=>{
 // saidEnd(b) [batch 18 LY26]: the bubble's words REALLY scrolled to their end and the last character read again there (below the fold is not unreachable - scroll it and look),
 // then put back: {lh one line of its type, atRest, atBottom: the last character painted inside the text box and the screen, moved: how far it scrolled}. null: no bubble is open.
 async function saidEnd(b){return b.page.evaluate(async()=>{
-  const el=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&/^(✗|✓|👁|🎉)/.test((e.textContent||'').trim()));if(!el)return null;
+  const el=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&/^(✗|✓|👁|💡|🎉)/.test((e.textContent||'').trim()));if(!el)return null;
   const box=[el,...el.querySelectorAll('*')].find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY))||el;
   const w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);let n=null,k;while((k=w.nextNode()))if((k.nodeValue||'').trim())n=k;if(!n)return null;
   const lastRect=()=>{const v=n.nodeValue.replace(/\s+$/,'');const ic=n.parentElement&&n.parentElement.closest('[data-san-piece]');if(ic)return ic.getBoundingClientRect();const g=document.createRange();g.setStart(n,v.length-1);g.setEnd(n,v.length);return g.getBoundingClientRect();};
