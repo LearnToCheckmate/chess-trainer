@@ -1,0 +1,25 @@
+{
+ "job": "reviews-moves-strip-reaches-44-on-the-ipad-and-sideways-2026-12-23",
+ "about": "batch 18 #557 B8, LY34 (filed from seat B8's own list while building LY31): gate 475's block 'strip' at four sizes (820x1180, 1180x820, 812x375 sideways with his insets, 375x761). The record's premise was wrong - the list counted only the move's own box, and the two clear bands of #555 already hand a tap on to the move - so there is no tree before to be red; the one break takes the bands away. On his phone gate 325 reads the same bands with its own break. NOT covered: a real finger; larger text sizes; 568x320, where the strip stands in the shared slot.",
+ "gate": "gates/regress/475-every-control-reaches-44-points.js",
+ "env": { "CT_G475_BLOCKS": "strip" },
+ "checks": [
+  "^TC-LY34"
+ ],
+ "build": "auto",
+ "situations": [
+  { "name": "w820h1180", "match": "^TC-LY34[a-c] w820h1180 " },
+  { "name": "w1180h820", "match": "^TC-LY34[a-c] w1180h820 " },
+  { "name": "w812h375", "match": "^TC-LY34[a-c] w812h375 " },
+  { "name": "kunal761", "match": "^TC-LY34[a-c] kunal761 " }
+ ],
+ "breaks": [
+  {
+   "name": "strip-no-tap-bands",
+   "patch": "breaks/555-strip-no-tap-bands.diff",
+   "why": "the strip without the two clear bands over and under it: only the move's own box answers, 36 points on an iPad, 42 sideways and 34 on a phone",
+   "mustFailIn": ["w820h1180", "w1180h820", "w812h375", "kunal761"]
+  }
+ ],
+ "timeoutSec": 900
+}
