@@ -196,7 +196,11 @@ L.run(async()=>{
    L.say(_ps.length===1,'DENOMINATOR the review\'s bound-retry pool call is found, exactly once, and names the review\'s fen and movetime ('+_ps.length+' site(s): '+_ps.map(x=>x[0]).join(' ')+')',_ps.map(x=>x[0]));
    const _s1=_F?(src.match(new RegExp('[\\w$]+\\('+esc2(_F)+'\\([\\w$]+\\),'+esc2(_M)+',\\d+,(?:[\\w$]+|!0)\\)','g'))||[]):[];
    L.say(_s1.length>=1,'DENOMINATOR the review\'s single-worker calls are found by those names ('+_s1.length+')',_s1);
-   L.say(_s1.length>=1&&_s1.every(x=>new RegExp(','+esc2(_M)+',16,(?:[\\w$]+|!0)\\)$').test(x)),'the review asks the single-worker path for depth 16, the same depth the pool uses',_s1.slice(0,4));}
+   L.say(_s1.length>=1&&_s1.every(x=>new RegExp(','+esc2(_M)+',16,(?:[\\w$]+|!0)\\)$').test(x)),'the review asks the single-worker path for depth 16, the same depth the pool uses',_s1.slice(0,4));
+   /* RV52: one call more, the second look at a score that stands alone when no pool worker lives - 16 plus the level's REV_AGAIN_DX (4 at Quick), always from a cleared
+      table and with the level's bound on its work */
+   const _ag=_F?[...src.matchAll(new RegExp('[\\w$]+\\('+esc2(_F)+'\\([\\w$]+\\),'+esc2(_M)+',16\\+([\\w$]+)\\[[\\w$]+\\],!0,[\\w$]+\\[[\\w$]+\\]\\)','g'))]:[];
+   L.say(_ag.length===1&&new RegExp('[,; ]'+esc2(_ag[0][1])+'=\\[4,4,3,2\\]').test(src),'and its second look asks that path for 16 plus 4, 4, 3 or 2 by level, from a cleared table and with a bound, in one place ('+_ag.map(x=>x[0]).join(' ')+')',_ag.map(x=>x[0]));}
   L.say(!/trimming to keep this under/.test(src),'the review no longer tells the user it is "trimming" to hit a time target. It was printing that on the pool path, where the budget it claimed to be trimming had been inert since #375 and nothing was trimmed.');
 
   const geo='kunal730';

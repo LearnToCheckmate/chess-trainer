@@ -24,7 +24,7 @@
 //          numbered move a sentence quotes ('12.Nxe5', '12…Qa5') is legal in the game position that number and side name, or on the
 //          engine's line from it.
 //  TC-R423 (C3) the standing clause ('White is winning', 'Black is clearly better', ...) never disagrees in category with the RECORDED engine
-//          evaluation after the move (the fixture's evW, White-side centipawns: the input, not another output of the sentence builder).
+//          evaluation after the move, read past a reply that was the only legal one (the fixture's evW, White-side centipawns: the input, not another output of the sentence builder).
 //  TC-R424 (C4) each side's grade counts on the summary sum to the number of moves that side played.
 // Every property prints its denominator in its own line (CLAUDE.md: before asserting a property of a collection, assert it is non-empty).
 // THE CORPUS IS 40 OF 40 SINCE #553 B2 [R18: it read 39 of 40 until then]: game 29 (174055211202, 103 plies) never reached its review summary -
@@ -238,7 +238,8 @@ L.run(async()=>{
       // C2: every move a sentence quotes is legal in a position the sentence can be talking about, under the number and side it prints
       {const r=quotedLegal(E,rv,ai,txt);c2Quoted+=r.n;for(const k in r.use)c2Use[k]=(c2Use[k]||0)+r.use[k];for(const z of r.bad)c2Bad.push(Object.assign({gi:x.gi,ply:noTxt+pl.san},z));}
       // C3: the standing clause against the recorded engine number after the move
-      const c=cat(txt);if(c){c3With++;c3Kinds.add(c.k);const v=cpToPawns(evW[ai+1]);const why=disagree(c,v);if(why)c3Bad.push({gi:x.gi,ply:noTxt+pl.san,why,said:txt.slice(0,90)});}
+      const c=cat(txt);if(c){c3With++;c3Kinds.add(c.k);let q=ai+1;while(q<rv.plies.length&&E.getLegal(rv.positions[q]).length===1)q++;   // RV52 (batch 18): after a move whose reply is forced the score is the one after the reply
+        const v=cpToPawns(evW[q]);const why=disagree(c,v);if(why)c3Bad.push({gi:x.gi,ply:noTxt+pl.san,why,said:txt.slice(0,90)});}
     }
     // C4: each side's counts sum to the moves it played
     const sum=rv.summary||{};
