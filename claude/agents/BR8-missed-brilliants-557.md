@@ -7,9 +7,9 @@ Job `show-where-a-brilliant-move-was-available-and-the-player-did-not-play-it-20
 1. **Over his 42 reviewed games the review marks 31 missed Brilliants, in 23 games.** The drill holds 38 positions, shown as 33 cards (one card per chance), from 25 games. He played 35 Brilliants in the same games. The app marks none for his opponents; the same test finds 15 of theirs.
 2. **Of the 31 marks, 12 are real sacrifices that cost him something.** 9 are places where his own move was nearly as good: the review itself calls it Good or Excellent. 10 are swaps, or a piece that cannot be taken.
 3. **The last change to the rule did not move this list.** On the same games and the same engine numbers it was 6 under the rule the last list was made with, 37 when rule 3 came on at #550, and 38 from #554 to today. BR7's line and BR10 (his Desk 250) change no missed Brilliant.
-4. **His Desk 262 changes this list more than it changes the grade.** Picks A and B there take the marks from 31 to 25; built with the taken piece counted (section 4) they take them to 22. Picks C and D change nothing here.
+4. **His Desk 262 pick takes the marks from 31 to 22.** He picked option 1, both trade tests, on 23 Dec. BR14 builds it with the taken piece counted (section 4); as first drafted it would have stopped at 25. The drill goes from 38 positions to 28.
 5. **One mark is wrong by its own words:** 25.Bb4 v gentel1310, where his own move forces mate too (section 6).
-6. **The question for him** (section 7): mark a miss only where the review grades his own move Inaccuracy or worse. That leaves 22 of the 31, and all 12 real ones.
+6. **The question for him** (section 7): mark a miss only where the review grades his own move Inaccuracy or worse. That leaves 14 of the 22 (22 of the 31 as the rule is today), and all 12 real ones stay.
 
 ## 1. What the review marks, and what the drill holds
 
@@ -83,18 +83,19 @@ Rule 3 is why the list grew. It counts a piece left where it can be taken, not o
 
 Not measured: the other 154 games in full. That is about 10,400 positions, close to two hours of one engine at today's load.
 
-## 3. If he picks each option of Desk 262 (q18)
+## 3. Under each option of Desk 262 (q18)
 
+He picked option 1 (A), both tests, on the morning of 23 Dec. BR14 builds it, with the taken piece counted: the last row.
 T1: a piece left where it can be taken does not count when taking it costs the taker as much or more. T2: the same for a queen put on a square where the exchange comes out level. The played-Brilliant counts are BR11's and reproduce here.
 
-| his pick on 262 | chess.com Brilliants kept of 33, extras (app, Quick) | in the drill | marked | marked, his move graded Inaccuracy or worse |
+| option on 262 | chess.com Brilliants kept of 33, extras (app, Quick) | in the drill | marked | marked, his move graded Inaccuracy or worse |
 |---|---|---|---|---|
 | D, leave the rule | 32, 10 | 38 as 33 cards | 31 | 22 |
 | C, T2 only | 32, 9 | 38 as 33 cards | 31 | 22 |
 | B, T1 only, as drafted | 32, 6 | 31 as 28 cards | 25 | 17 |
 | A, both, as drafted | 32, 5 | 31 as 28 cards | 25 | 17 |
-| **B, with the taken piece counted** | 32, 6 | 28 as 25 cards | 22 | 14 |
-| **A, with the taken piece counted** | 32, 5 | 28 as 25 cards | 22 | 14 |
+| B, with the taken piece counted | 32, 6 | 28 as 25 cards | 22 | 14 |
+| **A, with the taken piece counted (BR14)** | 32, 5 | 28 as 25 cards | **22** | **14** |
 
 - T1 takes out 8: 18...Nb5 v kvigchess, 14.Re4 v mahmoudkamel77, 18.Bg5, 21.Rxe6 and 22.Rxe6 v bono2, 9...Bg3 v edsonsidney1 (marked today), and 28...f5 v kvigchess and 21.Qg3 v MKarthill (drill only). In every one, taking the piece gives back as much or more. That is right for a drill.
 - One comes in, drill only: 30.Ng4 v korbanbann3d. T1 takes the Brilliant off the 30.Qf6+ he played, so the engine's Ng4 there now counts as missed (his move was just as good).
@@ -114,7 +115,7 @@ Counting it is one term in the same test (`t2.back + r3.capV >= t2.won`). It cos
 | T1 + T2 as drafted | 33,4 / 33,4 / 33,3 / 33,4 | 32,5 | 75, 50 | 56 | 25 |
 | T1 + T2, taken piece counted | 33,4 / 33,4 / 33,3 / 33,4 | 32,5 | 75, 50 | 55 | 22 |
 
-The one more it takes out in the 154 games is an opponent's move, 9.Bxf6 v ramarinchen. The lead has put this form on q18 as the building note.
+The one more it takes out in the 154 games is an opponent's move, 9.Bxf6 v ramarinchen. BR14 is built in this form.
 
 The same question asked of a piece *put* where it can be taken is not worth it: it would also catch 17.Bxf5, 14.Nxe4 and 9...Nxe5 here, but it loses 5 of the 33 moves chess.com calls Brilliant and one named famous move.
 
@@ -179,27 +180,27 @@ For each one the piece was actually taken, every way it can be, and the engine a
 
 1. **25.Bb4 v gentel1310 is marked, and should not be.** His move forces mate in five, the missed one in two. The line is 50 centipawns, and the app counts each move of mate distance as 100, so three moves slower reads as three pawns worse. No separate fix is proposed: option A in section 7 removes it. (Agreed with the lead.)
 2. **Show me plays behind the grade sheet on his phone.** At 375x761 the sheet covers the bottom two ranks of the board while the line plays (its top edge at 494 to 511, the board's bottom at 600.5), which is his own side. In 26.Ng6+ hxg6 27.Rh1 mate, the mating move lands on a square he cannot see. The same sheet sits over the best line and "why". It comes from his own choice of the grade sheet, so it is a question or a small job of its own, not a defect to fix quietly: for example, let the sheet shrink to its one line while a line plays.
-3. **The review can praise a move and mark it as a miss on the same line.** That is the 9 marks in the last table: 6 of his moves read Good and 3 Excellent beside "missed". Option A ends it.
+3. **The review can praise a move and mark it as a miss on the same line.** That is the 9 marks in the last table (8 with BR14): 6 of his moves read Good and 3 Excellent beside "missed". Option A ends it.
 
 ## 7. The question, drafted
 
 **Are these the missed Brilliants you want marked in your reviews?**
 
-Your reviews mark a miss when the engine's best move would have been a Brilliant and you played something else. Over your 42 reviewed games that is 31 marks, in 23 games. I read all 31:
+Your reviews mark a miss when the engine's best move would have been a Brilliant and you played something else. Over your 42 reviewed games that is 31 marks today. Your Desk 262 pick, a trade is not a Brilliant, takes 9 of them out and leaves 22. I read them all:
 
 - **12 are real sacrifices that cost you something** (sheet 1, and one picture each). Rxg3+ v AlemioCu was mate in three. Bf5 v homfran was mate in two. 4...Nxe4 v jpmarriott is the fork trick.
-- **9 cost you almost nothing** (sheet 3). The review calls your own move Good or Excellent there, and still says you missed a Brilliant. The plainest one is 25.Bb4 v gentel1310: your move forces mate too, just three moves slower.
-- **10 are swaps, or a piece he cannot take** (sheet 2). Your answer on Desk 262 decides 8 of those.
+- **8 cost you almost nothing** (sheet 3). The review calls your own move Good or Excellent there, and still says you missed a Brilliant. The plainest one is 25.Bb4 v gentel1310: your move forces mate too, just three moves slower.
+- **2 win a pawn and give nothing up** (on sheet 2, with the 8 your pick takes out).
 
 Options:
 
-- **A (my pick): mark a miss only where the review grades your own move Inaccuracy or worse.** 22 marks in these games instead of 31, or 14 if you pick A or B on Desk 262. All 12 real ones stay.
-- **B: leave it as it is.** Every miss where your move was half a pawn or more worse: 31 marks, or 22 with A or B on Desk 262.
+- **A (my pick): mark a miss only where the review grades your own move Inaccuracy or worse.** 14 marks in these games instead of 22 (22 instead of 31 as the rule is today). All 12 real ones stay.
+- **B: leave it as it is.** Every miss where your move was half a pawn or more worse: 22 marks (31 today).
 - **C: no marks in the reviews.** The missed ones are in the drill only.
 
 The drill keeps every one of them whichever you pick.
 
-**Why A:** a mark should mean the move cost you something. What A drops is the 9, and only one of those is a real attack you may miss: 13...Bxh3 v Alcides1958, half a pawn better than what you played. It stays in the drill.
+**Why A:** a mark should mean the move cost you something. What A drops is the 8, and only one of those is a real attack you would lose the mark for: 13...Bxh3 v Alcides1958, half a pawn better than what you played. It stays in the drill.
 
 *For the lead:* nothing waits on this; the marker ships as it is until he picks. A is a small change: the one test in `revMissed` (chess.jsx), gate 83's lines for it, and the switch's own words in Settings ("something half a pawn worse"). Pictures: `claude/agents/shots/br8/`, the three sheets first, then `br8-01` to `br8-12`.
 

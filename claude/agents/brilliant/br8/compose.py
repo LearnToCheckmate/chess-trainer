@@ -47,7 +47,7 @@ def sheet(s):
     cells = []
     for n in s['items']:
         m = CAP['m'][str(n)]
-        cells.append((n, m, wrap(probe, m['say'], f3, B)))
+        cells.append((n, m, wrap(probe, m['say'], f3, B) + (['#' + m['tag']] if m.get('tag') else [])))
     rows = [cells[i:i + cols] for i in range(0, len(cells), cols)]
     hh = [B + 12 + 32 + 26 + max(len(c[2]) for c in r) * 26 + 26 for r in rows]
     top = P + 46 + len(sub) * 29 + 20
@@ -60,7 +60,8 @@ def sheet(s):
             x = P + c * (B + G); im.paste(board(n, B), (x, y)); yy = y + B + 10
             spans(d, x, yy, moves(m), f1); yy += 33
             d.text((x, yy), m['vs'] + ' · ' + m['cost'], font=f2, fill=DIM); yy += 28
-            for l in say: d.text((x, yy), l, font=f3, fill=INK); yy += 26
+            for l in say:
+                d.text((x, yy), l.lstrip('#'), font=f3, fill=(111, 207, 151) if l.startswith('#') else INK); yy += 26
         y += h
     save(im, os.path.join(OUT, s['file']))
 def save(im, p):
