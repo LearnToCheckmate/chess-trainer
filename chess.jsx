@@ -5071,14 +5071,14 @@ function revAgainAsk(res,X,grade,got){const i=[],p=new Set(),N=X.N,cl=revTen,mat
     i.push(k);if(after)p.add(q);if(before)p.add(k);
     if(got&&(got[k]||got[q])&&revOff(res,X,k,got)>=REV_FORCED){p.add(k);if(!revOver(res.positions[q]))p.add(q);}}
   return {i,p:[...p].sort((a,b)=>a-b)};}
-/* the second look itself, for the app and the server alike: run(positions,round) searches them REV_AGAIN_DX plies deeper and gives position -> the engine's answer;
+/* the second look itself, for the app and the server alike: run(positions,round,slips) searches them REV_AGAIN_DX plies deeper and gives position -> the engine's answer;
    `kept` is an older answer's p (a longer game keeps the shorter one's), `own` the review's depth. A position no engine finished, or none read deeper than the
    review, leaves its slip on the first numbers and is not asked twice; so does a slip the deeper pair does not give a milder grade. */
 const REV_SEV={Inaccuracy:1,Mistake:2,Miss:2,Blunder:3};
 const revSev=(g)=>(g&&g.cls&&REV_SEV[g.cls.label])||0;
 async function revLookAgain(res,X,grade,kept,run,own){const p={},old=kept||{},tried=new Set();let ask={i:[],p:[]},searched=0;
   for(let r=0;r<2;r++){ask=revAgainAsk(res,X,grade,r?p:null);for(const k of ask.p)if(!p[k]&&old[k])p[k]=old[k];const need=ask.p.filter(k=>!p[k]&&!tried.has(k));if(!need.length)continue;
-    const got=await run(need,r);searched+=need.length;for(const k of need){tried.add(k);const v=got&&got[k];if(v&&v.ok&&(v.mate!=null||v.cp!=null)&&!(v.dp!=null&&v.dp<=own)){const z=revStoreOf(res.positions[k],v);p[k]=[z.cpW,z.cp2W,z.bm,z.alt,z.pv];}}}
+    const got=await run(need,r,ask.i);searched+=need.length;for(const k of need){tried.add(k);const v=got&&got[k];if(v&&v.ok&&(v.mate!=null||v.cp!=null)&&!(v.dp!=null&&v.dp<=own)){const z=revStoreOf(res.positions[k],v);p[k]=[z.cpW,z.cp2W,z.bm,z.alt,z.pv];}}}
   return {ag:{i:ask.i.filter(k=>{const q=revAfter(X.F,X.N,k);return !!p[k]&&(!!p[q]||revOver(res.positions[q]))&&revSev(revGradePly(res,revPairs(res,X.n,{i:[k],p},X.F),k,false,null))<revSev(grade(k));}),p},alone:ask.i.length,searched};}
 /* #555 B2 (job 51, Kunal's card 71 of 23 Nov 2026, "build-as-shown"): THE SERVER REVIEW IS OFF. With it on, a review that has not been run
    at the level picked opens a start sheet - Review here (free, keep the app open, the level's time) or Review on the server (Pro: the app can
@@ -12092,12 +12092,22 @@ function AppMain(){
         }
       }catch(e){}
       if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
+      /* the threat after slip i's reply, one null-move search (the note at the threats, below): the question, null where there is none, and its answer. One that fails twice on its engine is
+         asked once of the analysis worker (RV52: it used to fall back through _group, which searched position 0 there and kept that line as the slip's threat). */
+      const _thrQ=(i)=>{if(thU[i]||!_preL(i)||!_postL(i))return null;let g=null;try{g=_gr(i);}catch(e){}if(!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test((g&&g.cls&&g.cls.label)||''))return null;
+        const post=res.positions[i+1];const rp=(_repU(i)&&uciToMove(post,_repU(i)))||(res.plies[i+1]&&res.plies[i+1].move)||null;if(!rp)return null;
+        const g3=makeMove(post,rp);const Ot=post.turn,M=Ot==='w'?'b':'w';return isInCheck(g3.board,M)?null:{i,rp,nf:toFEN({...g3,turn:Ot,ep:null})};};
+      const _byAna=(nf)=>_onAna(()=>_ev1(nf,MT,16,true)),_thrA=async(t,ev)=>{let r3=null;for(let a=0;a<3&&!_okR(r3)&&!_anaStop.on;a++){if(a)_eng.retried++;try{r3=await (a<2?ev:_byAna)(t.nf);}catch(e){r3=null;}}
+        if(_okR(r3)&&Array.isArray(r3.pv)&&(r3.mate!=null||r3.cp!=null))thU[t.i]={rep:fxU(t.rp),pv:r3.pv.slice(0,16),cpW:r3.mate!=null?(r3.mate>0?(100000-r3.mate*100):(-100000-r3.mate*100)):r3.cp};};
       /* RV52, step 2: the scores that stand alone searched again REV_AGAIN_DX plies deeper, each from a cleared table, across the pool's workers (else on the
-         analysis worker) - so the answer does not depend on how many there are. */
-      try{const _sl5=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
-        await _lookAgain(async(ps,rd)=>{const got={},p0=rd?0.97:REV_FIRST_SHARE,p1=rd?1:0.97;let k=0,dn=0;if(_main&&!_anaStop.on)setAnaAgain(true);
-          const one=async(ev)=>{while(k<ps.length&&!_anaStop.on){const q=ps[k++];let r=null;try{r=await ev(q);}catch(e){r=null;}got[q]=r;dn++;if(!_anaStop.on)_setP(p0+(p1-p0)*dn/ps.length);}};
-          if(_sl5.length)await Promise.all(_sl5.map(sl=>one((q)=>sfEvalOn(sl,_fen(q),MT,true,_dx+REV_AGAIN_DX[_lv],REV_AGAIN_NODES[_lv]))));else await one((q)=>_onAna(()=>_ev1(_fen(q),MT,16+REV_AGAIN_DX[_lv],true,REV_AGAIN_NODES[_lv])));return got;});
+         analysis worker) - so the answer does not depend on how many there are. An engine with none left takes the threats of the slips this look cannot touch while the
+         others finish, so on three engines the look costs little more than the longest of its searches. */
+      try{const _sl5=sfPoolRef.current.filter(x=>x.ready&&!x.dead);let _free=null;
+        await _lookAgain(async(ps,rd,slips)=>{const got={},p0=rd?0.97:REV_FIRST_SHARE,p1=rd?1:0.97;let k=0,dn=0;if(_main&&!_anaStop.on)setAnaAgain(true);
+          if(!_free){const X=_prs(),t=new Set();for(const i of slips)for(let j=i;j<=revAfter(X.F,N,i);j++)t.add(j);_free=[];for(let i=0;i<N;i++){const q=t.has(i)?null:_thrQ(i);if(q)_free.push(q);}}
+          const one=async(ev,th)=>{while(k<ps.length&&!_anaStop.on){const q=ps[k++];let r=null;try{r=await ev(q);}catch(e){r=null;}got[q]=r;dn++;if(!_anaStop.on)_setP(p0+(p1-p0)*dn/ps.length);}
+            while(th&&dn<ps.length&&_free.length&&!_anaStop.on)await _thrA(_free.shift(),th);};
+          if(_sl5.length)await Promise.all(_sl5.map(sl=>one((q)=>sfEvalOn(sl,_fen(q),MT,true,_dx+REV_AGAIN_DX[_lv],REV_AGAIN_NODES[_lv]),(nf)=>sfEvalOn(sl,nf,MT,true,_dx))));else await one((q)=>_onAna(()=>_ev1(_fen(q),MT,16+REV_AGAIN_DX[_lv],true,REV_AGAIN_NODES[_lv])));return got;});
       }catch(e){if(e&&e.ctStop)throw e;}
       if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
       _setP(1);
@@ -12121,16 +12131,9 @@ function AppMain(){
          sheet's threat. One search per slip, on a fresh table, at the review's own depth; a search that does not finish leaves that slip
          with no threat (and so no threat sentence), never a partial one. */
       /* RV52 (batch 18): THE POOL'S ENGINES SHARE THESE SEARCHES. They ran one after another on one of the three while the other two stood idle, 10 to 20 a game; shared, they give back on
-         his phone about what the second look takes. Each is from a cleared table, so it does not matter which engine answers. One that fails twice on its engine is asked once of the
-         analysis worker - it used to fall back through _group, which searched position 0 there and kept that line as the slip's threat. */
-      try{const _sl3=sfPoolRef.current.filter(x=>x.ready&&!x.dead),want=[];
-        for(let i=0;i<N;i++){if(thU[i]||!_preL(i)||!_postL(i))continue;let g=null;try{g=_gr(i);}catch(e){}
-          const _L=g&&g.cls&&g.cls.label;if(!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test(_L||''))continue;
-          const post=res.positions[i+1];const rp=(_repU(i)&&uciToMove(post,_repU(i)))||(res.plies[i+1]&&res.plies[i+1].move)||null;if(!rp)continue;
-          const g3=makeMove(post,rp);const Ot=post.turn,M=Ot==='w'?'b':'w';if(isInCheck(g3.board,M))continue;want.push({i,rp,nf:toFEN({...g3,turn:Ot,ep:null})});}
-        let k=0;const _byAna=(nf)=>_onAna(()=>_ev1(nf,MT,16,true)),share=async(ev)=>{while(k<want.length&&!_anaStop.on){const {i,rp,nf}=want[k++];let r3=null;
-          for(let a=0;a<3&&!_okR(r3)&&!_anaStop.on;a++){if(a)_eng.retried++;try{r3=await (a<2?ev:_byAna)(nf);}catch(e){r3=null;}}
-          if(_okR(r3)&&Array.isArray(r3.pv)&&(r3.mate!=null||r3.cp!=null))thU[i]={rep:fxU(rp),pv:r3.pv.slice(0,16),cpW:r3.mate!=null?(r3.mate>0?(100000-r3.mate*100):(-100000-r3.mate*100)):r3.cp};}};
+         his phone about what the second look takes. Each is from a cleared table, so it does not matter which engine answers, or when. */
+      try{const _sl3=sfPoolRef.current.filter(x=>x.ready&&!x.dead),want=[];for(let i=0;i<N;i++){const q=_thrQ(i);if(q)want.push(q);}
+        const share=async(ev)=>{while(want.length&&!_anaStop.on)await _thrA(want.shift(),ev);};
         if(_sl3.length)await Promise.all(_sl3.map(sl=>share((nf)=>sfEvalOn(sl,nf,MT,true,_dx))));else await share(_byAna);
       }catch(e){if(e&&e.ctStop)throw e;}
       if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
