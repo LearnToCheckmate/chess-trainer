@@ -2870,3 +2870,11 @@ gates/pairs/jobs/notation-trainer-on-the-standard-board-2026-12-23.json and its 
 | id | story | what it asserts |
 |---|---|---|
 | TC-LS20 | US-R285 | Gate 474 at 375x812, 320x568, 375x761 with his insets, 375x667, 360x640, 820x1180, sideways 812x375 with the real insets, 568x320 and 1280x800: (a) both pages open from their tiles; (b) the notation board's box is the Tactics board's within half a point; (c) its letters are the same size, 9 or more; (d) the three tabs are 44 tall, whole and in reach; (e) two wrong taps each name their square, "That is c4.", the score counts and the task stays; (f) the right tap counts, clears the sentence and asks another, and the board has not moved; (g) the task, the sentence and the score are on one line each and the rule in whole lines, its last reached by scrolling its own box; (h) the quiz's answers and Next are 44 tall and in reach, the right answer is ticked, and the six lines of Pieces are inside the screen; (i) one Back, to Discover, one menu, no tab bar; (j) no words under 12 points; (k) no app error. |
+## Registered at batch 18 from the gate's own source - on an iPad Review has the phone's button row (gates/regress/494-ipad-review-has-the-phones-button-row.js)
+
+RV63 (batch 18, B13). A button is known by its name and the row by the names standing on one line; the board's place is held to the numbers read on the tree before. Its
+controls are the breaks of gates/pairs/jobs/ipad-review-has-the-phones-button-row-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-RV63 | US-R305 | Gate 494 on the Opera Game at move 10. On an iPad upright and sideways (820x1180 and 1180x820, in the browser and from the Home Screen icon with insets 24 and 20): (b) First, Previous, the star, Analyze, Flip, Next and Last stand in one row in that order, 44 or more each, whole on the screen; (c) there is one of each - no arrows at the ends of the moves strip and no round Analyze; (d) each does what it says, and Analyze's Exit comes back to the same move; (e) Auto-play is in the More sheet and plays; (f) the board is where it was and as big. (g) His phone upright keeps the same seven; his phone sideways and an iPad of 1080x810 sideways keep their four, the round Analyze, and the star and Auto-play in the sheet. |
