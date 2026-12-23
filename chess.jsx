@@ -7746,7 +7746,26 @@ class CtErrorBoundary extends Component{
         <div style={{marginTop:14,fontSize:12,color:'rgba(255,255,255,.55)'}}>{'Build '+(BUILD_INFO||'dev build')}</div>
       </div></div>);}
 }
-export default function App(){return(<CtErrorBoundary><AppMain/></CtErrorBoundary>);}
+/* #557 HM14 (batch 18; jobs/a-second-quick-tap-does-not-fall-through-2026-12-23, the app audit's finding A1-08): THE SECOND TAP OF A DOUBLE TAP
+   DOES NOT FALL THROUGH. Two quick taps on Home's Discover ended in the Openings list, because the second landed on the tile that had come under
+   the finger, and two on the menu button opened the menu and closed it. The one place for the whole app: a tap less than TAP_AGAIN_MS after the
+   last one and at the same spot is let through only while what the last one pressed is still there to be pressed. If it is gone, or another
+   layer lies over it, a screen or a sheet has opened under the finger and the tap is dropped. So stepping through moves is as quick as before
+   (the same button again), a board is never held back (two taps on one board are its own business), and a tap anywhere else counts at once. */
+const TAP_AGAIN_MS=350,TAP_NEAR=24;
+const TAP_CONTROL='button,a[href],input,select,textarea,label,summary,[role="button"],[tabindex]',TAP_BOARD='[style*="repeat(8"]';
+function tapGuard(w){const d=w.document;let el=null,board=null,x=0,y=0,t=-1e9,drop=false;const now=()=>w.performance.now();
+  const near=(a)=>a&&a.closest?a:null;const there=(n)=>{if(board&&board.isConnected&&board.contains(n))return true;if(!el||!el.isConnected)return false;if(el.contains(n)||n.contains(el))return true;
+    const r=el.getBoundingClientRect(),h=d.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&(el.contains(h)||h.contains(el));};
+  const down=(e)=>{if(e.isPrimary===false)return;const n=near(e.target);drop=!!n&&now()-t<TAP_AGAIN_MS&&Math.abs(e.clientX-x)<=TAP_NEAR&&Math.abs(e.clientY-y)<=TAP_NEAR&&!there(n);
+    if(drop){e.stopPropagation();return;}
+    if(!n)return;el=n.closest(TAP_CONTROL)||n;board=n.closest(TAP_BOARD);x=e.clientX;y=e.clientY;t=now();};
+  const rest=(e)=>{if(!drop){if(e.type==='pointerup')t=now();return;}
+    if(e.type==='click'){drop=false;if(!e.detail)return;e.preventDefault();}   /* a click with no detail is the keyboard's */
+    e.stopPropagation();};
+  const REST=['touchstart','touchend','pointerup','mousedown','mouseup','click'];w.addEventListener('pointerdown',down,true);for(const k of REST)w.addEventListener(k,rest,{capture:true,passive:k!=='click'});
+  return ()=>{w.removeEventListener('pointerdown',down,true);for(const k of REST)w.removeEventListener(k,rest,true);};}
+export default function App(){useEffect(()=>{try{return tapGuard(window);}catch(e){}},[]);return(<CtErrorBoundary><AppMain/></CtErrorBoundary>);}
 function AppMain(){
   const [mode,setMode]=useState('learn');
   const [infoOpen,setInfoOpen]=useState(false);
