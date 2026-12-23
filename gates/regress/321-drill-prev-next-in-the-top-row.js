@@ -22,6 +22,7 @@
 // (g) zero app errors.
 // CONTROL-RECORD: a4f3a9a9 2026-12-08 total=53 red=14 scope=trial:5148109296fe how=#555 B3: the tree before the change (Previous and Next at the ends of the button row) - TC-R555b3a (both lines) and TC-R555b3c red at both geometries in both drills, TC-R555b3f red in the mistakes drill at both; the fix (trial d763e58c3daa) 53/0 [cited at a4f3a9a9, the first commit carrying the gate under its number; run at 137f3a5c, the head before the gate was committed; its L.say lines are identical at every commit of its history (log --follow), #555 B2 batch 16]
 // CONTROL-RECORD: 7c1da4a4 2026-12-22 total=53 red=4 scope=trial:05e32227a583 how=batch 18 B3 LY21, the gate BEFORE its re-key on the LY21 tree: TC-R555b3a (the ends 95.9 wide, not 44) and TC-R555b3b (switched off, the button at opacity 1 with its arrow at .45) red at kunal761 in both drills (49/4); the re-key reads the boxes' equal width and the arrow's opacity
+// CONTROL-RECORD: cbd0452a 2026-12-23 total=53 red=2 scope=trial:38a29408280e how=batch 18 B2 LY24 (his Desk 248 B) re-key, THE TREE BEFORE (the run head 5a9859a1's bundle: the drill's pair in the top row under 700 tall): TC-R555b3a red at se in both drills (prev and next 44x44 at top 2, not in the count row under the buttons), 51/2; the trial d43f59e2cc69 53/0
 // KNOW ITS LIMIT: TC-R555b3f went green on the control in the brilliant drill (the bar was already in the top row there, and the old row's x order happened to bracket it), so its red comes from the mistakes drill only. Sideways (the rail) keeps Previous and Next in the button row and is not measured here (gate 72's block M reads it).
 const L=require('../lib');
 const FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'];const UCIS=['b2b7','c2c7','d2d7'];
@@ -39,7 +40,8 @@ L.run(async()=>{
       /* RE-KEYED [batch 18 #557 B2, LY24, his picture A2]: 700 tall and over the drill's Previous card, count and Next card are the count row under
          the buttons (drill-count-row) and the top row is Back, the drill's name, Menu; under 700 tall they are in the top row as before. 'tr' is
          whichever row holds them, and 'top' is always the top row */
-      const top=document.querySelector('[data-ct="pz-toprow"]'),crow=document.querySelector('[data-ct="drill-count-row"]');const tr=(innerHeight>=700&&crow)?crow:top,row=document.querySelector('[data-ct="drill-row"]');
+      const top=document.querySelector('[data-ct="pz-toprow"]'),crow=document.querySelector('[data-ct="drill-count-row"]');const tr=crow?crow:top,   /* RE-KEYED batch 18 LY24's short-phone part (his Desk 248 B, Tue 22 Dec): under 700 tall too the drill's pair is the count row under the buttons */
+      row=document.querySelector('[data-ct="drill-row"]');
       const ttl=top&&top.querySelector('[data-ct="top-title"]');
       const prev=document.querySelector('[data-ct="drill-prev"]'),next=document.querySelector('[data-ct="drill-next"]');
       // the count by its TEXT: the smallest element in the top row whose own text matches 'N of M'
@@ -56,7 +58,7 @@ L.run(async()=>{
     const s0=await rd();
     L.say(ok&&!!s0.board&&!!s0.tr&&!!s0.back&&!!s0.menu&&!!s0.cnt,'TC-R555b3 '+tag+' PRECONDITION the drill is open with its board, its top row, Back, Menu and a count reading "N of M" ('+(s0.cnt&&s0.cnt.txt)+')',s0);
     const p=s0.prev,n=s0.next;
-    const TALL=s0.vh>=700;
+    const TALL=true;   /* RE-KEYED batch 18 LY24's short-phone part (his Desk 248 B, Tue 22 Dec): under 700 tall too the drill's pair is the count row under the buttons */
     if(TALL)L.say(!!p&&!!n&&s0.inCrow&&s0.prevIn&&s0.nextIn&&p.w>=43.5&&Math.abs(p.w-n.w)<=1 /* RE-KEYED batch 18 LY21 (his Desk 229 A): the ends are Puzzles' boxes with their words now, the two the same width (95.9 at 375), not 44 */&&Math.abs(p.h-44)<=1&&Math.abs(n.h-44)<=1&&Math.abs(p.t-n.t)<=1&&!!s0.row&&p.t>=s0.row.b-0.5&&!!s0.board&&p.t>=s0.board.b&&n.self&&s0.title===(d.k==='brilliant'?'Brilliant moves':'Mistakes drill'),
       'TC-R555b3a '+tag+' Previous and Next card are in the count row under the buttons (batch 18 LY24), 44x44, level (prev '+(p&&(p.w+'x'+p.h+' at '+p.t))+', next '+(n&&(n.w+'x'+n.h+' at '+n.t))+', the button row ends '+(s0.row&&s0.row.b)+'); the top row is Back, "'+s0.title+'", Menu',{p,n,row:s0.row,title:s0.title});
     else L.say(!!p&&!!n&&s0.prevIn&&s0.nextIn&&Math.abs(p.w-44)<=1&&Math.abs(p.h-44)<=1&&Math.abs(n.w-44)<=1&&Math.abs(n.h-44)<=1&&s0.back&&Math.abs(p.t-s0.back.t)<=1&&Math.abs(n.t-s0.back.t)<=1&&n.self,

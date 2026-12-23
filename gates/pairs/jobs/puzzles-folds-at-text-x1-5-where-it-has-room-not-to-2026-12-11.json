@@ -7,20 +7,48 @@
  ],
  "build": "auto",
  "situations": [
-  {"name": "x1.25", "match": "^TC-PZ9[a-h] kunal761 text x1\\.25 "},
-  {"name": "x1.5", "match": "^TC-PZ9[a-h] kunal761 text x1\\.5 "},
-  {"name": "x1.6", "match": "^TC-PZ9[a-h] kunal761 text x1\\.6 "}
+  {
+   "name": "x1.25",
+   "match": "^TC-PZ9[a-h] kunal761 text x1\\.25 "
+  },
+  {
+   "name": "x1.5",
+   "match": "^TC-PZ9[a-h] kunal761 text x1\\.5 "
+  },
+  {
+   "name": "x1.6",
+   "match": "^TC-PZ9[a-h] kunal761 text x1\\.6 "
+  }
  ],
  "breaks": [
-  {"name": "fold-straight-to-the-top-row", "patch": "breaks/557-415-fold-straight-to-the-top-row.diff",
+  {
+   "name": "fold-straight-to-the-top-row",
+   "patch": "breaks/557-415-fold-straight-to-the-top-row.diff",
    "why": "the fold is one step again: a column that cannot hold the board puts Previous, the count and Next into the top row at once, as before his Desk 237 B (x1.5 need 4.6, x1.6 need 17.8 on the tree before)",
-   "mustFailIn": ["x1.5", "x1.6"]},
-  {"name": "row-steps-blind-to-a-text-size", "patch": "breaks/557-415-row-steps-blind-to-a-text-size.diff",
-   "why": "the ResizeObserver watches nothing, so a text size change after the row was laid out never re-runs the count's steps and 'Puzzle 1 of 111' stays cut at x1.25 (189 in 163 on the tree before)",
-   "mustFailIn": ["x1.25"]},
-  {"name": "bare-arrows-stay-small", "patch": "breaks/557-415-bare-arrows-stay-small.diff",
+   "mustFailIn": [
+    "x1.5",
+    "x1.6"
+   ]
+  },
+  {
+   "name": "count-keeps-its-word",
+   "patch": "breaks/557-415-count-keeps-its-word.diff",
+   "why": "the count row's count stops at the 14 size step and never drops 'Puzzle', so at a larger text it is cut in its box",
+   "mustFailIn": [
+    "x1.25",
+    "x1.5",
+    "x1.6"
+   ]
+  },
+  {
+   "name": "bare-arrows-stay-small",
+   "patch": "breaks/557-415-bare-arrows-stay-small.diff",
    "why": "once the words have gone the Previous triangle stays the 19 box drawn beside a word (11.9 of polygon ink) instead of the icon rows' 26.6 (16.6)",
-   "mustFailIn": ["x1.5", "x1.6"]}
+   "mustFailIn": [
+    "x1.5",
+    "x1.6"
+   ]
+  }
  ],
  "timeoutSec": 1500
 }

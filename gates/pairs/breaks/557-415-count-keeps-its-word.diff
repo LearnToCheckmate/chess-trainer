@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 572e24b..fe16407 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12919,7 +12919,7 @@ function AppMain(){
+     const box=tx&&tx.parentElement;const cutTx=!!(tx&&box&&tx.getBoundingClientRect().width>box.clientWidth+0.5);
+     const cutW=[...row.querySelectorAll('[data-ct="pz-prev-word"],[data-ct="pz-next-word"],[data-ct="drill-prev-word"],[data-ct="drill-next-word"]')].some(w=>{const b=w.parentElement;return b&&b.scrollWidth>b.clientWidth+0.5;});
+     if(cutW&&!pzRowBare){setPzRowBare(true);return;}   /* batch 18 PZ9: the words go first and the count is read again with the room they leave (sideways at 761x375 the count fits at 14 once they have gone; stepping both in one pass sent it to '1 of 111', gate 400 TC-LY25b) */
+-    if(cutTx&&pzRowLvl<4){const _fs=[16,15,14][Math.min(2,pzRowLvl)],_at14=tx.getBoundingClientRect().width*14/_fs;setPzRowLvl((pzRowLvl<3&&_at14>box.clientWidth+0.5)?3:pzRowLvl+1);}   /* batch 18 PZ9: a count that would still be cut at 14 goes straight to level 3 - the size steps were taken one render at a time, and a text scaler that sets its size on the element (gate 415's input) is overwritten by each of those renders, so the steps read the unscaled text as fitting and stopped at 'Puzzle 1 of 111' cut (1 run in 4 at kunal761 x1.6) */   /* 0..2 the size steps 16, 15, 14; batch 18 LY24's short-phone part (gate 178 TC-R248b: 'Puzzle 1 of 111 ▾' cut in the count row at 320x568 and 360x640 at 125% text) 3 drops the word 'Puzzle', 4 reads N/M - the numbers never cut */if(cutW&&!pzRowBare)setPzRowBare(true);}catch(e){}});
++    if(cutTx&&pzRowLvl<2){setPzRowLvl(pzRowLvl+1);}   /* batch 18 PZ9: a count that would still be cut at 14 goes straight to level 3 - the size steps were taken one render at a time, and a text scaler that sets its size on the element (gate 415's input) is overwritten by each of those renders, so the steps read the unscaled text as fitting and stopped at 'Puzzle 1 of 111' cut (1 run in 4 at kunal761 x1.6) */   /* 0..2 the size steps 16, 15, 14; batch 18 LY24's short-phone part (gate 178 TC-R248b: 'Puzzle 1 of 111 ▾' cut in the count row at 320x568 and 360x640 at 125% text) 3 drops the word 'Puzzle', 4 reads N/M - the numbers never cut */if(cutW&&!pzRowBare)setPzRowBare(true);}catch(e){}});
+   /* batch 18 LY24 (his Desk 248 B, the lead's q12: 'at 320x568 the task shows one line ending in a more tap that opens the white bubble, so the row of
+      mistake types keeps its place; at 375x667 it fits as is'): on an upright phone under 700 tall in the MISTAKES drill, where the room above the board
+      (boardAt 'pz', the slot the row of types is drawn in) is under DRILL_TYPE_MIN with the task at its three-line reserve, the task folds to one line;
