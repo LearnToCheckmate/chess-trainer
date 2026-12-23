@@ -7462,7 +7462,6 @@ function AppMain(){
     return _sanOf(playHist[n-1].history)===_sanOf(gh.slice(0,n-1));
   })();
   const _livePlies=_boardIsPlayGame?playHist.length:0;
-  const _playMoves=Math.ceil(_livePlies/2);
   // #359 open by default. A square board on a tall phone leaves roughly 200px that the board
   // cannot use, and #344 spent it inflating the two player bars to three times their content -
   // 124px tall holding 38px of ink, twice, which is what Kunal kept seeing as "empty space along
