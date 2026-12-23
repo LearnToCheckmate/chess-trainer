@@ -21,7 +21,8 @@
 //     {{package|the words to write while it is empty}}. <file>, beside it, is written from it.
 //
 // THE VALUES: name, shortName, address (whole, ending in /), seller, email, package. Made from them: NAME (capitals), host (the address as people
-//   read it: no https://, no last /), logo (the wordmark in its two colours), mailto (the email as a link; .html only).
+//   read it: no https://, no last /), domain and path (the same address in its two parts, name.example and /path/, which the store files ask for one
+//   by one), logo (the wordmark in its two colours), mailto (the email as a link; .html only).
 //
 // AN EMPTY VALUE IS KUNAL'S TO FILL IN, and nobody invents one. Where it should stand the element shows its data-gap words, or
 //   "[to be filled in before the store opens]", and carries class ph, the colour the pages mark a gap with; an attribute that needs it is left out.
@@ -52,7 +53,7 @@ function read(file){
   return S;
 }
 const emptyKeys=(S)=>KEYS.filter(k=>!S[k]);
-function values(S){return Object.assign({},S,{NAME:S.name.toUpperCase(),host:S.address.replace(/^https:\/\//,'').replace(/\/$/,'')});}
+function values(S){const u=new URL(S.address);return Object.assign({},S,{NAME:S.name.toUpperCase(),host:S.address.replace(/^https:\/\//,'').replace(/\/$/,''),domain:u.hostname,path:u.pathname});}
 
 // ── ONE FILE OF EACH KIND ──────────────────────────────────────────────────────────────────────────────────────
 const esc=(s)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
