@@ -511,7 +511,7 @@ then come by themselves when the line is back; he does not have to close the app
 | all four fail | it says so, and one quiet try goes out every 15 s while the screen stays open |
 | Try again, the phone back online, or the app looked at again | a new round at once |
 | a request is still out | nothing else is asked, whoever wants it |
-| a request has had no answer for 20 s | it says so; only a tap or the phone coming back online asks beside it; the old answer still counts if it comes |
+| a request has had no answer for 20 s | it says so; only Try again, the phone back online or the app looked at again asks beside it; the old answer still counts if it comes |
 
 A lesson tapped and then left (Not now, or the tab bar) no longer opens by itself when the lessons arrive later. The notice lies over the screen
 under the tab bar, so neither the bar nor any board moves. It is 0.6 KB of app.js on the wire.
