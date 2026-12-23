@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 222d36d3..201bfebc 100644
+index 38d17b44..d1a25af0 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12936,7 +12936,7 @@ function AppMain(){
+@@ -13116,7 +13116,7 @@ function AppMain(){
        if(!rm){freeSet({busy:false,over:true});repaint();return;}
        const rsan=toSAN(ng,rm,applyMove(ng.board,rm));const ng2=makeMove(ng,rm);const hist2=hist.concat([ng2]);
        const off2=off||cleanSAN(rsan)!==cleanSAN(line[iBook+1]||'');

@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 222d36d3..8eead3e1 100644
+index 38d17b44..c6dfbac7 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -314,7 +314,7 @@ const MATE_SLICE_MS=10,MATE={},MATE_P={};   // the tables made, and the promise
+@@ -316,7 +316,7 @@ const MATE_SLICE_MS=10,MATE={},MATE_P={},MATE_WAIT='The king is getting ready\u2
  /* which ending a board is: the letters of the pieces that are not kings, in the order q r b n ('q', 'rr', 'rn', 'bn') */
  const mateKey=(b)=>b.flat().filter(p=>p&&p.t!=='k').map(p=>p.t).sort((x,y)=>'qrbn'.indexOf(x)-'qrbn'.indexOf(y)).join('');
  function mateReady(key){if(MATE[key])return Promise.resolve(MATE[key]);

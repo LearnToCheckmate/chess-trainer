@@ -1,0 +1,21 @@
+{
+ "job": "gallery-analysis-wait-steps-skip-on-his-phone-2026-12-15",
+ "about": "QA36 (batch 18, B7): a Preview gallery card that reviews a game shows the waiting line on a phone that has already reviewed that game, also when the phone's storage is full, and every stored key reads the same before, during and after the card and when he leaves it half way. NOT covered: Safari's own storage limit (Chromium's is met by filling the store until it refuses), a review deeper than Quick, a signed-in phone.",
+ "gate": "gates/regress/469-a-gallery-card-reviews-in-memory-his-stored-reviews-untouched.js",
+ "cmd": ["node", "gates/regress/469-a-gallery-card-reviews-in-memory-his-stored-reviews-untouched.js"],
+ "checks": ["TC-R557qa36"],
+ "build": "auto",
+ "situations": [
+  {"name": "his review stored, the storage full", "match": "^A \\(his review stored, the storage full\\)"},
+  {"name": "his review stored, room left", "match": "^B \\(his review stored, room left\\)"}
+ ],
+ "breaks": [
+  {"name": "the-card-opens-his-stored-review", "patch": "breaks/469-the-card-opens-his-stored-review.diff",
+   "why": "the card's review reads his stored reviews again, so the summary comes up at once and the waiting line never shows"},
+  {"name": "the-finished-review-is-kept-in-his-store", "patch": "breaks/469-the-finished-review-is-kept-in-his-store.diff",
+   "why": "the review the card ran is written over the one he had stored"},
+  {"name": "the-part-way-searches-are-kept-in-his-store", "patch": "breaks/469-the-part-way-searches-are-kept-in-his-store.diff",
+   "why": "the searches of a card he leaves half way stay in his store", "mustFailIn": ["his review stored, room left"]}
+ ],
+ "timeoutSec": 900
+}

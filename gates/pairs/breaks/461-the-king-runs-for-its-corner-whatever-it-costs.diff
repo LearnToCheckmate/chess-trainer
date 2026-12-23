@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 222d36d3..7b75ffdd 100644
+index 38d17b44..6fb64ee9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -325,7 +325,7 @@ function matePlies(T,b){let k=-1,x=-1;const ps=[];for(let r=0;r<8;r++)for(let c=
+@@ -327,7 +327,7 @@ function matePlies(T,b){let k=-1,x=-1;const ps=[];for(let r=0;r<8;r++)for(let c=
  function mateAnswer(T,g,own){let bc=-1;if(T.key==='bn')g.board.forEach((row,r)=>row.forEach((p,c)=>{if(p&&p.t==='b')bc=(r+c)&1;}));
    let best=null,bk=-1;for(const m of getLegal(g)){const v=matePlies(T,applyMove(g.board,m)),r=m.tr,c=m.tc,h=bc?c:7-c,far=Math.min(Math.max(r,h),7-Math.min(r,h)),a=Math.abs(3.5-r),b=Math.abs(3.5-c);
      let near=0;for(let y=r-1;y<=r+1;y++)for(let z=c-1;z<=c+1;z++){const p=g.board[y]&&g.board[y][z];if(p&&p.c!==g.turn&&p.t!=='k'&&(y!==r||z!==c))near++;}

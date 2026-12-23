@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 222d36d3..5ea41a92 100644
+index 38d17b44..b5c5a3fe 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12923,7 +12923,7 @@ function AppMain(){
+@@ -13103,7 +13103,7 @@ function AppMain(){
        let T=null,K0=null,pv=null,v=null,near=0;if(_exact){T=await mateReady(mateKey(g.board));if(!live())return;}
        if(T){const p0=matePlies(T,g.board);K0=p0<255?(p0+1)/2:null;await new Promise(z=>setTimeout(z,STAGE_MS));if(!live())return;
          const a=mateAnswer(T,ng,off?null:findMoveBySAN(ng,line[iBook+1]||'')),M=a.plies<255?(a.plies+1)/2:null,h=M!=null?mateHint(T,makeMove(ng,a.mv)):null;near=a.near;

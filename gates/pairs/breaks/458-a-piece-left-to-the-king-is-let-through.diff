@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 222d36d3..13465c8f 100644
+index 38d17b44..684dec48 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -250,7 +250,7 @@ function lessonMovePos(op,line,step){try{if(!op||!Array.isArray(line))return nul
+@@ -252,7 +252,7 @@ function lessonMovePos(op,line,step){try{if(!op||!Array.isArray(line))return nul
     the mate, hence the slack of 2; below mate-in-6 a mate is always found, so losing sight of it there is a release. */
  /* LS17: open = the board with the lone king lifted. A piece standing behind the king on a rook's, bishop's or queen's line is guarded along that line - the king cannot step onto it, it would
     still be on the line - so it is not left to it; asked on the board itself, 3 of 100 such refusals with two rooks were wrong. (Two bishops never share a line, so nothing changes there.) */

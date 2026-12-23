@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 222d36d3..f78d204a 100644
+index 38d17b44..d70b062b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12935,7 +12935,7 @@ function AppMain(){
+@@ -13115,7 +13115,7 @@ function AppMain(){
        let rm=(pv&&pv[0])?uciToMove(ng,pv[0]):null;const fromEngine=!!rm;if(!rm)rm=freeFallbackReply(ng);
        if(!rm){freeSet({busy:false,over:true});repaint();return;}
        const rsan=toSAN(ng,rm,applyMove(ng.board,rm));const ng2=makeMove(ng,rm);const hist2=hist.concat([ng2]);

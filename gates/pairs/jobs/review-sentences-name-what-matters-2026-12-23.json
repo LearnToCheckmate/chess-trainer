@@ -1,0 +1,64 @@
+{
+ "job": "review-sentences-name-what-matters-2026-12-23",
+ "about": "RV58 (batch 18, B4): the sentence under a good move says what matters most about it - a mate in one or two it passed up ('It wins White’s queen, but 22...Qd2 was mate at once.'), a mate it forces ('It is double check, and mate comes next move whatever Black plays.'), nothing twice, no pawn that was passed already 'made' passed, and the grade's own opening word. Gate 476's TC-RV58 lines: in node the audit's named moves in its six games, reviewed from their recorded engine numbers and each held to its exact sentence, every good move of those games judged by gates/explain-truth.js goodClaims (its own reading of the board), the grades unchanged, and hand-made positions with no engine sheet; on screen five of the moves at his phone 375x761, at 320x568 and on his phone held sideways with its insets. NOT COVERED, said rather than implied: no engine is searched (the numbers are recorded), a slip's sentence (gates 442 and 443), his own 40 games (gate 318 TC-RV58k), no laptop width and no skin (words only, no layout).",
+ "gate": "gates/regress/476-review-sentences-name-what-matters.js",
+ "env": {},
+ "checks": [
+  "TC-RV58"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "in node",
+   "match": "^TC-RV58"
+  },
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761 TC-RV58"
+  },
+  {
+   "name": "320x568",
+   "match": "^se TC-RV58"
+  },
+  {
+   "name": "sideways 812x375 with his insets",
+   "match": "^812x375\\+0,21,47,47 TC-RV58"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-quicker-mate-is-not-said",
+   "patch": "breaks/476-a-quicker-mate-is-not-said.diff",
+   "why": "the mate the move passed up is left out, as before this job: 22...Qxb8 with ...Qd2 mate on the board reads 'It wins White’s queen.' and nothing of the mate",
+   "mustFailIn": [
+    "in node",
+    "his phone 375x761",
+    "320x568",
+    "sideways 812x375 with his insets"
+   ]
+  },
+  {
+   "name": "a-forced-mate-is-not-said",
+   "patch": "breaks/476-a-forced-mate-is-not-said.diff",
+   "why": "the mate the move forces is left out: 10.Bg5+, a double check with mate next move, says only what else it does",
+   "mustFailIn": [
+    "in node",
+    "his phone 375x761",
+    "320x568",
+    "sideways 812x375 with his insets"
+   ]
+  },
+  {
+   "name": "excellent-opens-as-good",
+   "patch": "breaks/476-excellent-opens-as-good.diff",
+   "why": "a move graded Excellent opens 'White’s good move.' again, beside a grade that is called Good",
+   "mustFailIn": [
+    "in node",
+    "his phone 375x761",
+    "320x568",
+    "sideways 812x375 with his insets"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

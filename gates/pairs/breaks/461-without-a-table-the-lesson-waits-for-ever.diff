@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 222d36d3..dd5ce1f7 100644
+index 38d17b44..99f6c0f6 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11155,7 +11155,7 @@ function AppMain(){
-        (a second or more) the note says so; if it cannot be made the lesson plays its one fixed line, as it did before. */
-     const _mk=(op&&op.defender==='exact'&&freeRef.current.on)?mateKey(g.board):'';
-     if(_mk&&!MATE[_mk]){const tok=freeTokRef.current;freeSet({busy:true});if(_mk.length>1)setOpenMsg('The king is getting ready\u2026');
--      mateReady(_mk).then(t=>{if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;if(t)freeSet({busy:false});else freeSet(FREE0);setOpenMsg(t?_opens:'');repaint();});}
-+      mateReady(_mk).then(t=>{if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;freeSet({busy:!t});if(t)setOpenMsg(_opens);repaint();});}
-     setGame(g);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
-   };
-   /* LS5 (batch 17, B4; jobs/lessons-teach-the-finish-not-the-method-2026-09-24, theFailureLineIsPartOfTheLesson): a technique lesson's named
+@@ -11314,7 +11314,7 @@ function AppMain(){
+      lesson's one fixed line, as it did before; a kept run, which may stand anywhere, goes on with the engine (freeMove). */
+   const exactReady=(op,g,say,fresh)=>{const key=(op&&op.defender==='exact'&&freeRef.current.on)?mateKey(g.board):'';if(!key||MATE[key])return;
+     const tok=freeTokRef.current;freeSet({busy:true});if(key.length>1)setOpenMsg(MATE_WAIT);
+-    mateReady(key).then(t=>{if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;freeSet((t||!fresh)?{busy:false}:FREE0);setOpenMsg((t||!fresh)?say:'');repaint();});};
++    mateReady(key).then(t=>{if(tok!==freeTokRef.current||modeRef.current!=='learn'||learnPhaseRef.current!=='practice')return;if(t||!fresh){freeSet({busy:false});setOpenMsg(say);}repaint();});};
+   const startPractice=(line,label)=>{
+     {const _opF=LIB[openIdxRef.current];if(_opF&&Array.isArray(_opF.fails)&&Array.isArray(line)&&_opF.fails.some(f=>f&&f.line&&f.line.join('|')===line.join('|'))){line=_opF.line;label=_opF.name;}}   /* LS5: a failure line is watched, never practised - the run is the lesson's own */
+     setBankOffer(false);setRevealHint(false);   // #550 a33: a new run is a new offer; Bank it starts with the hint off and unrevealed
