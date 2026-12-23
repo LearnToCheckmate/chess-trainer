@@ -597,7 +597,7 @@ L.run(async()=>{
     L.say(opened,'TC-R10 and a tap on that line opens the whole explanation in its sheet (rev-why-sheet)',{opened});
     if(opened){try{await b.page.locator('[data-ct="rev-why-sheet"]').first().click({timeout:3000});await b.settle(400);}catch(e){}}
     L.say(!(await b.rect('[data-ct="rev-why-sheet"]')),'TC-R10 the sheet closes again before the sweep, so the sweep reads the screen and not the sheet');}
-  for(let i=0;i<NAV_FWD;i++){await b.page.locator('[aria-label="Next move"], [title="Next move"]').first().click({timeout:5000}).catch(()=>{});}
+  for(let i=0;i<NAV_FWD;i++){const nx=b.page.locator('[aria-label="Next move"], [title="Next move"]').first();if(await nx.isDisabled().catch(()=>false))break;/* batch 18 RV61: switched off at the end - a click would wait for it */ await nx.click({timeout:5000}).catch(()=>{});}
   await b.settle(700);
   const sweep=[];
   for(let k=0;k<PLIES;k++){
@@ -1048,7 +1048,7 @@ L.run(async()=>{
     await k.tile('Review');await k.page.locator('textarea').first().fill(KPGN);await k.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
     await k.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:300000});await k.settle(600);
     await k.tapText(/^Start review/,{wait:900});
-    for(let i=0;i<KPLIES+10;i++){await k.page.locator('[aria-label="Next move"], [title="Next move"]').first().click({timeout:5000}).catch(()=>{});}
+    for(let i=0;i<KPLIES+10;i++){const nx=k.page.locator('[aria-label="Next move"], [title="Next move"]').first();if(await nx.isDisabled().catch(()=>false))break;/* batch 18 RV61: switched off at the end - a click would wait for it */ await nx.click({timeout:5000}).catch(()=>{});}
     await k.settle(700);
     await RV.gradeSheet(k,true);   // #554 q19 C: the grade row and the explanation are read in the grade sheet, which stays up while the sweep steps
     const ks=[];

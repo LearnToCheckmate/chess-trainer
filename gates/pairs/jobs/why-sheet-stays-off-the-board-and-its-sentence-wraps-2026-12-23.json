@@ -1,0 +1,57 @@
+{
+ "job": "why-sheet-stays-off-the-board-and-its-sentence-wraps-2026-12-23",
+ "about": "RV61 (batch 18, B4): the sheet behind Review's why chip stands between the board and the buttons and never covers the board, its longer text scrolls inside with a fade while there is more, the play-out sentence wraps, the engine's moves fade at the right edge while there is more that way, and First and Previous at the start, Next and Last at the last move and the star in a game with no key moment are switched off. Gate 477's TC-RV61 lines at his phone 375x761, at 320x568 and on his phone held sideways with its insets; the gate's other sizes (375x568, 360x640, 375x667, the Home Screen app, 1280x800) run in the suite. NOT COVERED, said rather than implied: the reviews are recorded, and what the live engine's line says is not asserted; real touch, larger system text, a tablet.",
+ "gate": "gates/regress/477-the-why-sheet-stays-off-the-board.js",
+ "env": {
+  "CT_G477_GEOS": "kunal761,se,side"
+ },
+ "checks": [
+  "TC-RV61"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761 TC-RV61"
+  },
+  {
+   "name": "320x568",
+   "match": "^se TC-RV61"
+  },
+  {
+   "name": "sideways 812x375 with his insets",
+   "match": "^812x375\\+0,21,47,47 TC-RV61"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-sheet-grows-over-the-board",
+   "patch": "breaks/477-the-sheet-grows-over-the-board.diff",
+   "why": "the sheet is as tall as its text up to 55% of the screen again, not the room under the board: a slip's sheet stands over the board's bottom ranks",
+   "mustFailIn": [
+    "his phone 375x761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-play-out-sentence-is-one-line",
+   "patch": "breaks/477-the-play-out-sentence-is-one-line.diff",
+   "why": "the play-out sentence stays on one line and is cut at the sheet's edge ('wins the pawn, w')",
+   "mustFailIn": [
+    "his phone 375x761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "buttons-that-do-nothing-look-live",
+   "patch": "breaks/477-buttons-that-do-nothing-look-live.diff",
+   "why": "First and Previous at the start and Next and Last at the last move are drawn and announced as live buttons again",
+   "mustFailIn": [
+    "his phone 375x761",
+    "320x568",
+    "sideways 812x375 with his insets"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
