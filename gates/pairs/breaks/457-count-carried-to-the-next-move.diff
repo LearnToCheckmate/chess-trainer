@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index d93cf03b..c413aaa3 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11757,5 +11757,5 @@ function AppMain(){
+   /* LS15: one more wrong try in this position. Returns what it earns: 0 as the first miss always read (and with the bulb on, or with nothing to light), 1 the
+      piece to move is lit, 2 the move is lit */
+-  const lessonMissed=(g,lit)=>{const p=lessonMissRef.current,m={g,n:p.g===g?p.n+1:1};lessonMissRef.current=m;setLessonMiss(m);return (showHintRef.current||!lit||m.n<2)?0:(m.n>2?2:1);};
++  const lessonMissed=(g,lit)=>{const p=lessonMissRef.current,m={g,n:p.n+1};lessonMissRef.current=m;setLessonMiss(m);return (showHintRef.current||!lit||m.n<2)?0:(m.n>2?2:1);};
+   const finishRep=()=>{
+     const op=LIB[openIdxRef.current]; if(!op)return '';
