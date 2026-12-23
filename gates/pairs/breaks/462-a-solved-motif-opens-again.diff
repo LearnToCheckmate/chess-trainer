@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 24712f7..5bf86be 100644
+index a6bd899..8484037 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6524,7 +6524,7 @@ const TT_BELOW={motifs:120,strategy:180,phone:114};   /* phone (#550 FMT-A-06, a
- const TAC_PLACE='ct_tacplace';
- function tacDoneRead(){try{const a=JSON.parse(localStorage.getItem('ct_tacsolved')||'[]');return Array.isArray(a)?a.filter(n=>Number.isInteger(n)):[];}catch(e){return [];}}
+@@ -7523,3 +7523,3 @@ function tacDoneRead(){try{const a=JSON.parse(localStorage.getItem('ct_tacsolved
  function tacPlaceRead(){try{const p=JSON.parse(localStorage.getItem(TAC_PLACE)||'null');return p&&typeof p==='object'?p:null;}catch(e){return null;}}
 -function tacOpenAt(p,done,nM,nS){const at=(v,n)=>(Number.isInteger(v)&&v>=0&&v<n)?v:0;let m=at(p&&p.m,nM);if(done.indexOf(m)>=0)for(let k=1;k<nM;k++){const j=(m+k)%nM;if(done.indexOf(j)<0){m=j;break;}}return {tab:(p&&p.t==='strategy')?'strategy':'motifs',m,s:at(p&&p.s,nS)};}
 +function tacOpenAt(p,done,nM,nS){const at=(v,n)=>(Number.isInteger(v)&&v>=0&&v<n)?v:0;let m=at(p&&p.m,nM);return {tab:(p&&p.t==='strategy')?'strategy':'motifs',m,s:at(p&&p.s,nS)};}
- function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest}){
-   /* TS7: guest - a gallery card opened the page: it opens on the first motif, as every card's steps expect, and does not move his place */
-   const [_own]=useState(()=>!guest&&!demo);const [_at0]=useState(()=>_own?tacOpenAt(tacPlaceRead(),tacDoneRead(),TACTICS.length,STRAT.length):{tab:'motifs',m:0,s:0});
+ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}){

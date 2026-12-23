@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 5b840b6e..2e4e3057 100644
+index a6bd899..9470bac 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10150,5 +10150,5 @@ function AppMain(){
-         const _inF={};let _pTop=0;const _pNow=()=>{let x=done;for(const k in _inF)x+=_inF[k];const f=x/(N+1);if(f>_pTop)_pTop=f;_setP(_pTop);};
+@@ -12049,3 +12049,3 @@ function AppMain(){
          const _block=async(ev0,lo,hi)=>{for(let g=lo;g<=hi;g+=_TBLK){if(_anaStop.on)return;const g1=Math.min(hi,g+_TBLK-1);
 -          const ev=(i,f)=>{if(i===g)_inF[g]=0;return Promise.resolve(ev0(i,f)).then(r=>{if(_okR(r)&&!_anaStop.on&&_inF[g]!=null){_inF[g]=i-g+1;_pNow();}return r;});};
 +          const ev=(i,f)=>{if(i===g)_inF[g]=0;return Promise.resolve(ev0(i,f)).then(r=>{return r;});};
            {let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(pf){for(let i=g;i<=g1;i++){_skip.add(i);done++;}if(_main)setAnaCur(g1);_pNow();continue;}}   /* batch 17 RV2: taken whole from the shorter review */
-           const _was=_hasG(g,g1);const rs=_was?Array.from({length:g1-g+1},(_,j)=>_part[g+j]):await _group(ev,g,g1);if(_anaStop.on)return;/* A3-5: nothing a stopped run computed reaches the store or the progress ring */delete _inF[g];for(let i=g;i<=g1;i++){_store(i,rs[i-g]);done++;}

@@ -1,8 +1,8 @@
 diff --git a/lessons.js b/lessons.js
-index e1f7847..df4405e 100644
+index 94a591e..88b2c00 100644
 --- a/lessons.js
 +++ b/lessons.js
-@@ -1206,7 +1206,7 @@ const MORE=[
+@@ -1284,7 +1284,7 @@ const MORE=[
    {name:"Caro-Kann: Classical", video:{ id:"OiMf511N_xc", title:"Caro-Kann, Classical Variation (Bf5) | Complete Chess Openings", author:"Hanging Pawns", length:"54 min" },eco:"B18",side:"b",cat:"Defenses to 1. e4",
     line:["e4", "c6", "d4", "d5", "Nc3", "dxe4", "Nxe4", "Bf5", "Ng3", "Bg6"],
     idea:"The point of the Caro over the French: Black trades the center pawn and develops the light bishop OUTSIDE the chain to f5 before playing …e6.",

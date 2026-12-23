@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 03fbe28..9c87f95 100644
+index a6bd899..6cb20bf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19608,7 +19608,7 @@ function AppMain(){
+@@ -20464,7 +20464,7 @@ function AppMain(){
                <div style={{fontSize:'clamp(14px,2.5vw,14px)',color:'rgba(255,255,255,.62)',marginTop:4}}>{LIB.length?(LIB.length+' lessons, taught move by move'):'\u00a0' /* batch 17 SP1: never '0 lessons' while the library loads */}</div>
              </div>
              <div ref={discGridRef} data-ct="discover-tiles" style={{display:'grid',gridTemplateColumns:pageRail?'repeat(5,1fr)':'1fr 1fr',rowGap:6,columnGap:10,width:'100%',maxWidth:pageRail?560:380,margin:'0 auto',...(discRowH?{gridTemplateRows:discRowH+'px '+discRowH+'px auto'}:null)}}>

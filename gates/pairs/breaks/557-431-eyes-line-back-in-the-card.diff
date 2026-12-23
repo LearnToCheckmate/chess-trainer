@@ -1,9 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f29f6628..389d3478 100644
+index a6bd899..cd43bce 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6586,11 +6586,6 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
-             {showHint&&!doneM&&<div data-ct="tactics-hint" ref={hintRef} onScroll={hintCheck} style={{flex:'1 1 auto',minHeight:0,overflowY:'auto',textAlign:'center',color:'rgba(255,255,255,.75)',fontSize:14,WebkitMaskImage:hintMore?'linear-gradient(#000 65%,transparent)':undefined,maskImage:hintMore?'linear-gradient(#000 65%,transparent)':undefined}}>{'\uD83D\uDCA1 '}{sanTx(cur.hint)}</div>}
+@@ -7850,9 +7850,4 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet}
            </>):(<>
 -            {/* batch 18 TS3's gap (the app audit of Wed 23 Dec 2026; "no text is cut"): the blue eyes line sat in the card, and the card gave way with the
 -                text box (both shrank) and does not scroll, so the line was cut at the card's foot - through the middle of its second line on his
@@ -15,4 +14,3 @@ index f29f6628..389d3478 100644
 +            <div data-ct="tactics-card" style={_cardS}>{_hd(cstr.title,null)}<div data-ct="tactics-strat-title" style={{color:'#fff',fontWeight:800,fontSize:14.5,marginBottom:2}}>{cstr.title}</div><div style={{color:'var(--ac2)',fontWeight:700,fontSize:14}}>{'\uD83D\uDC40 '}{cstr.look}</div></div>
 +            <div data-ct="tactics-strat-text" ref={stratRef} onScroll={stratCheck} style={{flex:'1 1 auto',minHeight:0,overflowY:'auto',WebkitMaskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,maskImage:stratMore?'linear-gradient(#000 70%,transparent)':undefined,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:11,padding:'8px 12px',fontSize:14,color:'rgba(255,255,255,.88)',lineHeight:1.45}}>{cstr.text}</div>
            </>)}
-         </div>
