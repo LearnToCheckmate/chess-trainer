@@ -49,9 +49,15 @@ Reds still open:
 - 448 (RV57), 48 pass, 2 fail on 4cd8c290 at 4:39pm. (e) a kept pasted review opened again searches ONE position of the game again though its numbers come from the store: likely the last move's look (RV73 part 1)
   that is not kept with the review. Seat B6. (n) the list has moved up by about a row after Home and back (opp103 at 435.6 before, opp104 at 408.6 after, scroll 700 both times): read whether the open Add games
   panel closes on the way, or a line above the list goes. Seat B10.
+Also mended, the tests' own: 436 (sideways the pointer stood on the fixed new games button), 437 (the drill's row has the kinds he has since DR9), 378 (Play's title is read before the first move; the coach's lesson
+row at 320 wide is 71.6 since LY27 made the text larger, nothing is cut). Whole and green since 4:20pm: 466 106, 440 70, 439 109, 443 34, 496 22, 434 55, 471 73, 479 72, 498 79, 442 67, 447 22, 431 41, 405 67,
+429 303, 39 267, 72 359. BLIND in the proof runs so far: opponent-brilliancies-on-the-games-list (gate 73), its break "the-opponent-marker-is-on-every-row" is not caught (189 of 189). Seat B17.
+A second proof runner walks the list from its end (S/f-b17/proof/runner2.sh, pid in pid2); S/int/proofnow.sh <job> runs one job's proof on today's head.
 Mended by the lead since, the tests' own: 443 (34 of 34: its rules e and f met on a new game), 496 (22 of 22), 439 (109 of 109: the Pro card's title is two pieces of text since WB1), 440 (70 of 70: the tile is
 called Gambits & Traps), 434 (five tiles since HM10), 466's reader. ONE REAL FAULT came out of that last one and is mended in the app (6b3cd709): sideways Tactics and Strategy reckoned their column from the window, so at
 323 wide (both side strips) Previous and Next kept their words; the page's own width is measured now. Its break: 466-words-by-the-windows-width.
+- 505 (DR9), 56 pass, 2 fail on ffd1f9c6 at 5:02pm. (b) at 360x640 the kinds are 42 tall, not 44 (116 to 158; every other size is right): something takes 2 points of that row there. (h) with a card of every kind
+  stored, Defense has no button and "1 more: none yet" stands at the end: read whether that card is given another kind on the way (DR10, DR11) or the test's card no longer is one. Seat B8.
 - 493, TC-LY33e at 820x1180: the lesson board stands 2.13 points lower than Tactics' (226.13 against 224). Seat of LY33.
 B4's last words: RV74 done. RV76 (3dff84d0) NOT to merge: gate 540 cannot run yet (line 24 lacks the engine's two lines: S/f-b4s/pv76.js with a turn, WT=S/f-b4s/wt15), its three breaks are not cut, nothing seen in a
 browser. An older false sentence, not RV74's: 174493762134 15.Bxe6 "wins a pawn", though 16.Rxe6 would lose the queen on f1: for the next sentence job. Owed: RV64's pins in gate 26; gate 529's output and picture.
