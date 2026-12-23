@@ -8699,7 +8699,8 @@ function AppMain(){
   /* #550 SEC-15 / SEC-13: the sign-out confirm (with its 'remove my data from this device' choice, on by default) and the Delete account confirm */
   const [outAsk,setOutAsk]=useState(false);const [outWipe,setOutWipe]=useState(true);const [outBusy,setOutBusy]=useState(false);const [outFail,setOutFail]=useState(false);   /* AC13: the last backup is on its way; it could not be sent, and he is asked */
   const [delAsk,setDelAsk]=useState(false);const [delBusy,setDelBusy]=useState(false);const [delMsg,setDelMsg]=useState('');
-  useEffect(()=>{if(!acctOpen){setOutAsk(false);setDelAsk(false);}},[acctOpen]);
+  const outRunRef=useRef(0);   /* AC13: closing the sheet while it is still sending takes the sign-out back */
+  useEffect(()=>{if(!acctOpen){setOutAsk(false);setDelAsk(false);setOutFail(false);setOutBusy(false);outRunRef.current++;}},[acctOpen]);
   const syncRef=useRef({theme:2,elo:800,skin:0});         // latest values for first-sign-in push
   const [eloMsg,setEloMsg]=useState('');            // "▲ Strength now ~840 Elo" feedback
   const eloDoneRef=useRef(false);                   // ensure one Elo update per game
@@ -11396,8 +11397,8 @@ function AppMain(){
      and by default removes their data from the device (ctDeviceWipe) and reloads, so nothing of theirs is left in memory either. With the
      choice switched off the data stays, and so does the ct_owner stamp, so a different account signing in later still starts clean. */
   /* batch 18 AC13: THE SIGN OUT SHEET'S OWN BUTTON. With 'Remove my data' ticked, what he did last is sent first (syncFlush); where that cannot be done the sheet says so and asks, and
-     nothing is cleared until he has answered. */
-  const signOutTap=async()=>{if(outBusy)return;if(outWipe&&!outFail){setOutBusy(true);const ok=await syncFlush(6000);setOutBusy(false);if(!ok){setOutFail(true);return;}}
+     nothing is cleared until he has answered. Closed while it is still sending, the sheet takes the sign-out back. */
+  const signOutTap=async()=>{if(outBusy)return;if(outWipe&&!outFail){const run=++outRunRef.current;setOutBusy(true);const ok=await syncFlush(6000);if(run!==outRunRef.current)return;setOutBusy(false);if(!ok){setOutFail(true);return;}}
     setOutAsk(false);setAcctOpen(false);cloudSignOut({wipe:outWipe});};
   const cloudSignOut=async(opts)=>{const C=(typeof window!=='undefined')?window.CTCloud:null;const wipe=!(opts&&opts.wipe===false);
     try{if(C&&C.nearbyLeave&&cloudUser)await Promise.race([C.nearbyLeave(),new Promise(r=>setTimeout(r,2000))]);}catch(e){}   /* AC13: offline this one never answers, and Sign out did nothing at all */
