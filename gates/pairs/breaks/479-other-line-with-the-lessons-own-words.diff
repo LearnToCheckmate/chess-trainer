@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2086d564..2655c18a 100644
+index 4f86b5bf..0f91499b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11023,5 +11023,4 @@ function AppMain(){
+@@ -11417,5 +11417,4 @@ function AppMain(){
      const R=own?lplRead()[op.name]:undefined,at=R?lessonPlaceAt(op,R):null;setIntroCard(!R);
      if(at){setDemoPlaying(false);setLearnLine(at.line);setLearnLabel(at.label);
 -      if(at.src!==op){setLearnNotes(at.src.notes||[]);setLearnPlans(at.src.plans||op.plans||'');setLearnIdea(at.src.idea||op.idea||'');setLearnArrows(at.src.arrows||null);}
        if(at.p==='d')setDemoPly(at.k);
-       else{learnRepRef.current=at.rep;learnKeyRef.current=at.key;if(at.free)freeSet({...FREE0,...at.free});setLearnPhase('practice');setOpenMsg(at.msg);setOpenStep(at.k);setGame(at.g);setLastMv(at.lm);setFlip(at.flip);}}
+       else{learnRepRef.current=at.rep;learnKeyRef.current=at.key;if(at.free)freeSet({...FREE0,...at.free});setLearnPhase('practice');setOpenMsg(at.msg);setOpenStep(at.k);setGame(at.g);setLastMv(at.lm);setFlip(at.flip);if(at.free)exactReady(op,at.g,at.msg===MATE_WAIT?(op.stages?stageIntro(op.stages,0):''):at.msg);}}
