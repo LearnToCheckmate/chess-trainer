@@ -1,6 +1,6 @@
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1176,5 +1176,5 @@
+@@ -1219,5 +1219,5 @@
     review said YOU of the other player, and nothing of it reached his drill. Now the copies are taken in this order: an account that is his (rank 2), one he has not answered about
     (1), one that is not his (0); of two that are his, the one that became his first (since: his Yes, else when it was added); the rest by name, so nothing changes by itself. */
 -const acctCopyOrder=(ids,rank,since)=>ids.slice().sort((a,b)=>(rank(b)-rank(a))||(rank(a)===2?since(a)-since(b):0)||(a<b?-1:a>b?1:0));
