@@ -1966,6 +1966,14 @@ As a player who holds a small phone sideways, I see the whole welcome and the wh
 - Skip for now stands beside the title, the three levels are a little shorter, and all four clear the strip at the foot; upright nothing changes. (TC-HM13-01, TC-HM13-02)
 - At 568x320 every tile's caption is whole in the words it had, every icon is inside its square, and Home does not scroll, with or without a game in progress; the coach line gives its place there. (TC-HM13-03)
 - The captions and icons are the same on larger phones held sideways. (TC-HM13-04)
+### US-R299 A game with no moves is called off, a castle that checks says so, and a third repetition is called in time
+*Added in batch 18 (#557, builder seat B11), jobs/called-off-games-castling-checks-and-threefold-2026-12-23. PL14: Kunal's answer B on question 267, 23 Dec 2026, from the app audit (A2-05, A2-09, A2-10) - "Game called off, no result and no change to the computer's strength; the button reads Leave game until the first move"; castling that gives check or mate is written with + or #; a repetition counts the en passant square only when a pawn could really make that capture.*
+As a player, a game I never moved in costs nothing, the moves are written the way chess is written, and a draw comes when the rules say.
+- Until my first move the More sheet says Leave game: the game is called off, nobody wins, and the computer keeps its strength; after it the row says Resign and counts as before. (TC-PL14-01, TC-PL14-02, TC-PL14-04)
+- One tap is enough when nothing is on the board but the start; a move of the computer's or a position I set up asks for a second tap. (TC-PL14-01, TC-PL14-02, TC-PL14-05)
+- If my time runs out before my first move the game is called off too, and the screen says why. (TC-PL14-03)
+- Castling that gives check or mate has its + or #, in the moves and in the copied game, and every other move is written as before. (TC-PL14-06)
+- After 1.e4 e5 and the knights out and back twice the draw comes after 5...Ng8, not a move later. (TC-PL14-07)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.

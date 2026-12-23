@@ -664,7 +664,8 @@ if(blk('K')){
        takes it at Start. Measured on 558424b's bundle 08869263d133 (before) the tap wrote ct_elo at once; on 8030065fed0f it reads 800 until Start. */
     L.say(ok&&r1s.sel.length===1&&r1s.sel[0].name===bot&&r1s.sel[0].elo===String(nom)&&r1s.slider===String(nom)&&r2.elo===String(nom)&&r2.bars.some(t=>new RegExp('\\b'+bot+'\\b').test(t)),tag+': TC-PS-044 PRECONDITION tapping '+bot+' set the sheet\'s strength to its starting '+nom+', Start set ct_elo to it, and the game against '+bot+' is running',{ok,r1s:{elo:r1s.elo,sel:r1s.sel,slider:r1s.slider},elo2:r2.elo,bars:r2.bars});
     L.say(r2.bar.length===1&&r2.bar[0]===r2.elo,tag+': TC-PS-044 (2) at the start the computer\'s bar prints exactly ct_elo',{bar:r2.bar,elo:r2.elo});
-    let okR=true;try{await P.tapBtn(b,/^More$/,500);await P.tapBtn(b,/^Resign$/,600);await P.tapBtn(b,/^Tap again to resign$/,1100);await b.settle(3000);}catch(e){okR=false;}
+    /* RE-KEYED [#557 batch 18 B11, PL14]: a game he has not moved in is called off and moves no strength (gate 488), so he plays 1.e4 before resigning */
+    let okR=true;try{await b.move('e2','e4',0);await P.waitPlies(b,2,20000);await b.settle(300);await P.tapBtn(b,/^More$/,500);await P.tapBtn(b,/^Resign$/,600);await P.tapBtn(b,/^Tap again to resign$/,1100);await b.settle(3000);}catch(e){okR=false;}
     const r4=await RD_K(b);
     L.say(okR&&r4.elo===String(Math.max(400,nom-50)),tag+': TC-PS-044 PRECONDITION the resignation moved ct_elo by -50 to '+(nom-50)+' while '+bot+' stays chosen',{okR,elo:r4.elo});
     L.say(r4.bar.length===1&&r4.bar[0]===r4.elo,tag+': TC-PS-044 (4) after the result the computer\'s bar prints exactly ct_elo, not '+bot+'\'s starting '+nom,{bar:r4.bar,elo:r4.elo});

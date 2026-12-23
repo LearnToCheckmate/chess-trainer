@@ -188,13 +188,15 @@ L.run(async()=>{
         // the sheet still resurrected it - and the old assertion PASSED, because it searched for a fixed string that
         // no longer existed. That is #432's trap in the opposite direction: the check and the thing checked were the
         // same string. Now the LIVE sheet is read first, through the SAME selector, and the defect is a DIFFERENCE.
-        L.say(liveL.some(function(t){return /resign/i.test(t);}),G+k.id+'9b POSITIVE CONTROL: the LIVE game sheet offers a resign control, read with the same selector the absence check uses - so a rename or removal reddens HERE and names the cause',liveL.join(' | '));
+        /* RE-KEYED [#557 batch 18 B11, PL14]: the live sheet is read at ply 0, where the row that ends the game says Leave game until the first move (gate 488); RES63 is either name of it. */
+        const RES63=/resign|^(?:\S+\s+)?Leave game$/i;
+        L.say(liveL.some(function(t){return RES63.test(t);}),G+k.id+'9b POSITIVE CONTROL: the LIVE game sheet offers a resign control, read with the same selector the absence check uses - so a rename or removal reddens HERE and names the cause',liveL.join(' | '));
         if(overSheet.length&&liveL.length){
           var gone=liveL.filter(function(t){return overL.indexOf(t)<0;});
           // #547 item (189) added Pass & Play's 'Agree a draw' to the LIVE sheet, which a finished game rightly drops too - the full
           // suite measured 'dropped: resign + Agree a draw' and went red. The set is now: resign exactly once, plus at most the other
           // live-only control. A finished sheet that kept resign still reds, which is the defect this line exists for.
-          L.say(gone.filter(function(t){return /resign/i.test(t);}).length===1&&gone.every(function(t){return /resign|^(?:\S+\s+)?Agree a draw$/i.test(t);}),
+          L.say(gone.filter(function(t){return RES63.test(t);}).length===1&&gone.every(function(t){return RES63.test(t)||/^(?:\S+\s+)?Agree a draw$/i.test(t);}),
             G+k.id+'10 THE DEFECT, as a SET DIFFERENCE so a rename cannot make it pass: the finished sheet drops the resign control and nothing else but the other live-only control, Agree a draw (#547 (189)). On the shipped #436 it drops NOTHING, because stepping back resurrected it, and resign() returns immediately on getStatus(game) - a second enabled-but-inert control',{live:liveL.join(' | '),over:overL.join(' | '),dropped:gone});
           // 11 FLIP IS ABSENT AT GAME OVER, AND THAT IS KUNAL'S DECISION RATHER THAN THIS BUILD'S OPINION.
           // #437 first ADDED Flip to this sheet, because antagonist B measured that fixing the row above removed
