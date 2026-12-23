@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3592fb4..220d7ce 100644
+index 30a0a27..cc0b667 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6589,7 +6589,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+@@ -6595,7 +6595,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
      const lines=e=>Math.max(1,Math.round(e.getBoundingClientRect().height/pitch));
      const clamp=(e,n)=>{e.style.maxHeight=(n*pitch)+'px';e.style.overflow='hidden';};
      const keep=(e,n)=>{   /* the more tap's room on line n of e and on no other line: two floats ahead of its text */

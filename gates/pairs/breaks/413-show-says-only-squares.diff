@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 248c455..d08edf7 100644
+index 30a0a27..4d1593a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18617,7 +18617,7 @@ function AppMain(){
+@@ -18602,7 +18602,7 @@ function AppMain(){
                  {/* batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18: the drill row is RowBtn, icons only at every width;
                      Previous and Next card are the blue NavTri (another card, not a move) */}
-                 <RowBtn ct="drill-hint" label="Hint" dis={puzSolved} onClick={()=>setPuzMsg('💡 '+pzText(p).hint)}><RowIcon name="hint"/></RowBtn>
+                 <RowBtn ct="drill-hint" label="Hint" dis={puzSolved} onClick={()=>pzSayHint(pzText(p).hint)}><RowIcon name="hint"/></RowBtn>
 -                <RowBtn ct="drill-show" label="Show move" dis={puzSolved} onClick={()=>{setPuzReveal(true);pzShownRef.current=true;pzShowSay(p);setPuzMsg('👁 Play '+((p.brill&&puzStep===0)?brilShowTxt(p,p.pos,p.sol[0]):(p.sol[puzStep]+': squares highlighted.')));/* batch 18 BR12: a brilliant card says what the move does */}}><RowIcon name="show"/></RowBtn>
 +                <RowBtn ct="drill-show" label="Show move" dis={puzSolved} onClick={()=>{setPuzReveal(true);pzShownRef.current=true;pzShowSay(p);setPuzMsg('👁 Play '+p.sol[puzStep]+': squares highlighted.');/* batch 18 BR12: a brilliant card says what the move does */}}><RowIcon name="show"/></RowBtn>
                  <RowBtn ct="drill-reset" label="Reset" onClick={()=>loadExternal(curPuz)}><RowIcon name="reset"/></RowBtn>

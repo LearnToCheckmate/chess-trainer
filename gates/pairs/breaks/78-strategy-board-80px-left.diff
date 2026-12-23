@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3592fb4..178ada5 100644
+index 30a0a27..d0c185b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6710,7 +6710,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
-         {(showHint&&!doneM)?<div style={{fontWeight:700,marginBottom:2}}>💡 {sanTx(cur.hint,true)}</div>:(sel&&!doneM)?<div style={{fontWeight:700,marginBottom:2}}>Now tap where it goes.</div>:solved?<div style={{fontWeight:800,marginBottom:2,color:MVB_INK.ok}}>✓ {sanTx(cur.san,true)}: correct!</div>:shown?<div style={{fontWeight:800,marginBottom:2,color:MVB_INK.info}}>Answer: {sanTx(cur.san,true)}</div>:null}
+@@ -6720,7 +6720,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+         {(sel&&!doneM)?<div style={{fontWeight:700,marginBottom:2}}>Now tap where it goes.</div>:solved?<div style={{fontWeight:800,marginBottom:2,color:MVB_INK.ok}}>✓ {sanTx(cur.san,true)}: correct!</div>:shown?<div style={{fontWeight:800,marginBottom:2,color:MVB_INK.info}}>Answer: {sanTx(cur.san,true)}</div>:null}
          <div data-ct="tactics-task-bubble-idea">{cur.idea}</div></MvBubble>);
        return null;};
 -    const _bd=(cells,extra)=>(<div style={{position:'relative',width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginTop:6}}>

@@ -1,35 +1,57 @@
 {
  "job": "gate-12-clipping-assertion-cannot-fail-while-the-clamp-is-what-cuts-2026-09-30",
- "about": "Every puzzle hint, as the header DISPLAYS it (with the motif and level prefix on short upright phones, #550 a42), fits the 3 lines the clamp draws: the 14 curated hints and the 876 generated ones (pzText). Graded by gate 12's TC-PZ-04c at its nine geometries; the short phones (320x568, 360x640, 375x667) and his 375x761 are the situations. NOT COVERED: iOS WebKit's text metrics (headless Chromium with gates/fonts.conf); the sideways layout (clamp 2 under 400 tall); his look.",
+ "about": "RE-CUT batch 18 PZ13 (his pick A on question 258, 23 Dec 2026: the hint opens in the white bubble; the header it stood in, with its 3-line and 2-line clamps, is gone). Every puzzle hint as the bubble DISPLAYS it (with the motif and level prefix on short upright phones, #550 a42), the 14 curated hints and the 876 generated ones, is whole with nothing to scroll at every size of 700 tall and over and at four sideways sizes (TC-PZ-04c, d); an over-long hint set into the real bubble cuts no line at rest, fades, and scrolls to its last word (TC-PZ-04b); sideways the longest hint is on screen at once and its x closes it (TC-PZ-04e). Graded by gate 12 at its upright geometries and its four sideways ones. The three breaks before this one (the long wordings, the 320 header font) read the header's clamp and could not fail on the bubble. NOT COVERED: how many hints scroll on a short upright phone (printed every run, not asserted); iOS WebKit's text metrics (headless Chromium with gates/fonts.conf); his look.",
  "gate": "gates/regress/12-hint.js",
  "checks": [
-  "TC-PZ-04c "
+  "TC-PZ-04[bcde] "
  ],
  "build": "always",
  "situations": [
-  {"name": "se", "match": "^se: "},
-  {"name": "w360", "match": "^w360: "},
-  {"name": "w375h667", "match": "^w375h667: "},
-  {"name": "kunal761", "match": "^kunal761: "}
+  {
+   "name": "se",
+   "match": "^se: "
+  },
+  {
+   "name": "kunal761",
+   "match": "^kunal761: "
+  },
+  {
+   "name": "390",
+   "match": "^390: "
+  },
+  {
+   "name": "w568h320",
+   "match": "^w568h320[: ]"
+  }
  ],
  "breaks": [
   {
-   "name": "the-long-curated-hints-come-back",
-   "patch": "breaks/12-the-long-curated-hints-come-back.diff",
-   "why": "the ten curated hints are back to their long wording, so with the motif and level prefix they need 4 or 5 lines on the short phones and the clamp cuts them - the job's defect",
-   "mustFailIn": ["se", "w360", "w375h667"]
+   "name": "the-bubble-cuts-a-long-hint",
+   "patch": "breaks/12-the-bubble-cuts-a-long-hint.diff",
+   "why": "the bubble's text does not scroll: what is longer than its room is cut off with no way to it - the job's defect on the hint's new home",
+   "mustFailIn": [
+    "se",
+    "kunal761",
+    "390"
+   ]
   },
   {
-   "name": "the-long-trade-hint-comes-back",
-   "patch": "breaks/12-the-long-trade-hint-comes-back.diff",
-   "why": "the position-read trade hint is back to its long wording, so generated puzzle g6 needs 4 lines at 320",
-   "mustFailIn": ["se"]
+   "name": "a-long-hint-stops-mid-line",
+   "patch": "breaks/12-a-long-hint-stops-mid-line.diff",
+   "why": "an over-long hint is cut at the bubble's room, through a line, instead of after a whole one",
+   "mustFailIn": [
+    "se",
+    "kunal761",
+    "390"
+   ]
   },
   {
-   "name": "the-320-hint-font-grows-to-12",
-   "patch": "breaks/12-the-320-hint-font-grows-to-12.diff",
-   "why": "the hint header's font at 320 wide grows from 11 to 12px, so hints that fit at 11 need a fourth line",
-   "mustFailIn": ["se"]
+   "name": "the-hints-type-grows",
+   "patch": "breaks/12-the-hints-type-grows.diff",
+   "why": "the bubble's words are set at 24 on 34, so hints that were whole at his size need more lines than the bubble's room",
+   "mustFailIn": [
+    "kunal761"
+   ]
   }
  ],
  "timeoutSec": 1500

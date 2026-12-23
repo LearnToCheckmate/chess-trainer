@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3592fb4..7fba97e 100644
+index 30a0a27..277159e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6581,7 +6581,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+@@ -6587,7 +6587,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
    useLayoutEffect(()=>{const box=ideaRef.current,tk=taskRef.current;
      if(tk){tk.querySelectorAll('[data-tt-more-room]').forEach(x=>x.remove());for(const e of tk.children){e.style.maxHeight='';e.style.overflow='';}}
      const off=()=>{setTaskFold(p=>p?null:p);ideaCheck();};
@@ -11,7 +11,7 @@ index 3592fb4..7fba97e 100644
      if(box.scrollTop)box.scrollTop=0;
      if(box.scrollHeight<=box.clientHeight+1){off();return;}   /* the box holds it whole */
      const br=box.getBoundingClientRect();const foot=br.top+(box.clientTop||0)+box.clientHeight-(parseFloat(getComputedStyle(box).paddingBottom)||0);   /* the foot of the room inside the box */
-@@ -6673,7 +6673,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+@@ -6679,7 +6679,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
      const _ab={flex:1,height:ACT_H,boxSizing:'border-box',padding:'0 10px',borderRadius:12,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.88)',fontWeight:700,fontSize:14,cursor:'pointer'};
      const _pri={..._ab,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800};
      const _chip={flexShrink:0,fontSize:13,color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px'};

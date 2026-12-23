@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3592fb4..1b15641 100644
+index 30a0a27..82b1df8 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -6467,8 +6467,8 @@ function MvBubble({ct,txtCt,label,head,solo,ink,onClose,closeLabel,side,sqAt,top
@@ -12,4 +12,4 @@ index 3592fb4..1b15641 100644
 +    {side&&fit.ty!=null&&<div data-ct={ct+'-tail'} data-side="left" aria-hidden="true" style={{position:'absolute',left:-T,top:10,width:0,height:0,borderTop:T+'px solid transparent',borderBottom:T+'px solid transparent',borderRight:T+'px solid '+MVB_BG}}/>}
    </div>);
  }
- const TT_MORE_W=68;   /* #553 Q68: the room a cut wrong-try line keeps clear on its right for the 'more' chip (with the box's 12px padding, 80px from the box's edge, as pz-msg keeps) - since his pick B on card 80, on its LAST line only */
+ /* batch 18 PZ13 and TS5 (jobs/a-puzzle-hint-opens-in-the-white-bubble-2026-12-23, his pick A on question 258: 'the hint opens in the white bubble just
