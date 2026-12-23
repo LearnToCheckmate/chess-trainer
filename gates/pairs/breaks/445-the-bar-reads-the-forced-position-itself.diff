@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index fba0526..0f98fd4 100644
+index 71cd375..4cd198b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -4923,7 +4923,7 @@ const revOver=(pos)=>{try{const s=getStatus(pos);return s==='checkmate'||s==='st
