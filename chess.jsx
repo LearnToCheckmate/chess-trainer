@@ -16447,7 +16447,7 @@ function AppMain(){
                 ['Develops pieces',(k)=>[k.develop.n+'/'+k.develop.of,null,k.develop.n>0],'of the first ten moves (or as many as were played), how many brought a knight or bishop out for the first time, or castled'],
                 ['Castled',(k)=>[k.castled!=null?('move '+k.castled):'no',null,k.castled!=null],'the move it happened on'],
                 ['Checks faced',(k)=>[String(k.checksFaced),null,k.checksFaced>0],'checks this side had to answer'],
-                ['Weak pawns at the end',(k)=>[String(k.weakPawns),null,k.weakPawns>0],'doubled and isolated pawns in the final position'],
+                ['Weak pawns at the end',(k)=>[String(k.weakPawns),null,k.weakPawns>0],review.cut?'doubled and isolated pawns where the reading stopped' /* batch 18 RV55 */:'doubled and isolated pawns in the final position'],
                 ['OPENING',null],
                 ['Book moves',(k)=>[String(k.book),null,k.book>0],'moves that followed a line in the lesson library'],
                 ['TACTICS',null],
