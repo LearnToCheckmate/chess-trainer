@@ -105,7 +105,7 @@ function read(){
   const top=document.querySelector('[data-ct="rev-summary-top"]');
   const start=btns.find(b=>/^Start review/.test((b.innerText||'').trim()));
   const foot=document.querySelector('[data-ct="rev-summary-foot"]');
-  const players=leafTxt(/ vs /);
+  const players=all.filter(e=>/\S vs \S/.test(e.textContent||'')).sort((p,q)=>p.textContent.length-q.textContent.length||(p.contains(q)?1:-1))[0];   /* RE-KEYED batch 18 RV62: each name has a box of its own now, so the line is the smallest box that holds both names and the 'vs' (it was one leaf) */
   const sc=sum.querySelector('.scroll');const col=sc?sc.firstElementChild:null;
   // RV43's gap (B13): the insets Chromium reports to env(), and the table's words with THEIR OWN boxes - a Range over the text node, which
   // reads the word's full width whether or not an ellipsis is drawn (scrollWidth and clientWidth are whole numbers and missed a 0.5 cut)

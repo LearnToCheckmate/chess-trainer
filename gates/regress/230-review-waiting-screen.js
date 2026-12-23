@@ -16,7 +16,7 @@
 // WHAT IT ASSERTS, at 375x761 (kunal761) and 320x568 (se), each line prefixed with its geometry:
 //  TC-R386 the board STEPS: [data-ct=ana-board] is a painted 8x8 board, and over the review it shows at least 8 different positions
 //          (data-ply and the squares' occupancy both change), and the strip [data-ct=ana-strip-fill] grows.
-//  TC-R387 the words: "Analyzing move K of 33 · P%" (K and P rising), "Quick review · " then a time ("in all" or "left"), and the
+//  TC-R387 the words: "Analyzing move K of 17 · P%" (moves, not half-moves, since batch 18 RV62; P rising), "Quick review · " then a time ("in all" or "left"), and the
 //          words "a few seconds" are nowhere on the screen.
 //  TC-R388 the box says "Keep the app open" and that the review waits where it stopped if he leaves (card 75 option 3's words); today's puzzle is offered with a Try it of 44px or
 //          more; Stop is reachable by scrolling the page's own scroller (at 320x568 it is below the fold).
@@ -66,10 +66,10 @@ L.run(async()=>{
     const f0=seen.length?seen[0].fill:0,f1=seen.length?seen[seen.length-1].fill:0;
     L.say(f1>f0+5,P+'TC-R386 the progress strip grows ('+f0.toFixed(1)+' -> '+f1.toFixed(1)+'px)',{f0,f1});
     const last=seen[seen.length-1]||{prog:'',eng:'',body:''};
-    const pm=String(last.prog).match(/^Analyzing move (\d+) of 33 · (\d+)%$/);
+    const pm=String(last.prog).match(/^Analyzing move (\d+) of 17 · (\d+)%$/);   // RE-KEYED batch 18 RV62 (his answer B on question 267): the line counts the game's 17 moves; it counted its 33 half-moves
     const pFirst=seen.map(x=>pctOf(x.prog)).find(x=>x!=null);
-    L.say(!!pm&&(pctOf(last.prog)>(pFirst||0)),P+'TC-R387 the line reads "Analyzing move K of 33 · P%" and rises: "'+last.prog+'" (first '+pFirst+'%)',{prog:last.prog});
-    L.say(/^Quick review · (about 20 seconds in all|less than a minute left|about \d+ minutes? left)$/.test(last.eng),P+'TC-R387 the time line names the level and a real time: "'+last.eng+'"',{eng:last.eng});
+    L.say(!!pm&&(pctOf(last.prog)>(pFirst||0)),P+'TC-R387 the line reads "Analyzing move K of 17 · P%" and rises: "'+last.prog+'" (first '+pFirst+'%)',{prog:last.prog});
+    L.say(/^Quick review · (about 10 seconds in all|less than a minute left|about \d+ minutes? left)$/.test(last.eng),P+'TC-R387 the time line names the level and a real time: "'+last.eng+'"',{eng:last.eng});
     L.say(seen.length>0&&seen.every(x=>!/few seconds/i.test(x.body)),P+'TC-R387 "a few seconds" is nowhere on the waiting screen');
     const box=await b.page.evaluate(()=>{const k=document.querySelector('[data-ct="ana-keep-open"]');const t=document.querySelector('[data-ct="ana-suggest-title"]');const tr=document.querySelector('[data-ct="ana-suggest-try"]');
       return {keep:k?k.innerText:'',sug:t?t.textContent:'',tryH:tr?tr.getBoundingClientRect().height:0,tryT:tr?tr.textContent:''};});
