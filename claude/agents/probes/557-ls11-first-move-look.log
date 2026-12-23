@@ -1,0 +1,5 @@
+engine /home/user/chess-trainer/.claude/worktrees/agent-aec04b79ecf76aca8/stockfish-18-lite-single.js | go nodes 12000000 | Hash 64 | a score is from the side to move: "mate -N" = the side to move is mated in N
+the start position, White to move | 8/8/4k3/8/3BK3/8/4B3/8 w - - 0 1 | {"best":"d4e5","mate":12,"cp":null,"depth":67,"nodes":12000274,"pv":"d4e5 e6d7 e4d5 d7e8 d5d6 e8f7 e2h5 f7f8"} | 12.4s
+after the book's 1.Be5, Black to move | 8/8/4k3/4B3/4K3/8/4B3/8 b - - 0 1 | {"best":"e6f7","mate":-11,"cp":null,"depth":71,"nodes":11074609,"pv":"e6f7 e2g4 f7g6 e4f4 g6f7 f4f5 f7e7 f5g6"} | 9.7s
+after 1.Bc4+, Black to move | 8/8/4k3/8/2BBK3/8/8/8 b - - 0 1 | {"best":"e6d6","mate":-12,"cp":null,"depth":70,"nodes":11808733,"pv":"e6d6 e4f5 d6d7 f5e5 d7e7 d4c5 e7e8 e5e6"} | 9.3s
+exit=0
