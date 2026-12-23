@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 99bc2b7..bbdf484 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4410,7 +4410,7 @@ const revOver=(pos)=>{try{const s=getStatus(pos);return s==='checkmate'||s==='st
+    game. Review's live readings (the three cards, the bar's first reading, the engine's line) are read there and the moves put in front, so the number on screen
+    is one number before and after a forced move, whichever way it is stepped over; onlyBack counts a mate from the position on screen. */
+ function onlyMoves(pos){const mv=[];let g=pos;for(let k=0;k<8;k++){let l=[];try{l=getLegal(g);}catch(e){break;}if(l.length!==1)break;const nx=makeMove(g,l[0]);if(revOver(nx))break;mv.push(l[0]);g=nx;}
+-  return mv.length?{mv,pos:g,fen:toFEN(g),turn:pos.turn}:null;}
++  return null;}
+ function onlyBack(m,fw){if(m==null||!fw||Math.abs(m)<1)return m;const own=(m>0)===(fw.turn==='w');return m+(m>0?1:-1)*(own?Math.ceil(fw.mv.length/2):Math.floor(fw.mv.length/2));}
+ /* the engine's line from position i (L: a line a position), read past a run of forced moves: those moves, then the line of the position after them - the score
+    that is carried back belongs to that line and not to the one the search before the forced move gave */

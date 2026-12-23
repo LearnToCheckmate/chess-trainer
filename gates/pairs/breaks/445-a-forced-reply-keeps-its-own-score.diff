@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 99bc2b7..db6ca75 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4393,7 +4393,7 @@ function revPairs(res,n,ag){
+      that each leave one reply carries its score back through all of them, and the free move before the run keeps the score it had */
+   const ev=n.evW.slice(),via=n.evW.slice(),held=new Array(N).fill(false);
+   for(let i=N-1;i>=0;i--){if(typeof via[i+1]!=='number')continue;
+-    if(F[i]){ev[i]=via[i]=revBack(via[i+1],turn(i));continue;}
++    if(F[i])continue;
+     if(!F[i+1]||!isInCheck(res.positions[i+1].board,turn(i+1)))continue;
+     const me=turn(i),v=revBack(ev[i+1],me);if((me==='w'?v-ev[i]:ev[i]-v)>=REV_FORCED){via[i]=v;held[i]=true;}}
+   const P=res.plies.map((p,i)=>{const b=n.bU?n.bU[i]:null,u=(F[i]||held[i])?_moveU(p.move):b,o=held[i]&&b!==u;
