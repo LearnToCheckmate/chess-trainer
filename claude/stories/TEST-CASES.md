@@ -2664,6 +2664,16 @@ player can take (the coach sheet that holds 'Read chess notation' has no opener 
 | TC-FC-ACH | US-FT-17 (feature `achievements`) | Gate 73's TC-R49 (registered under US-R36, the Review list): from three seeded stores, Self-Aware (rv1) unlocks exactly when a game has been reviewed and Analyst (rv10) exactly at ten, read from ct_achv. Mutant: rv1's test raised to 99 reviews (trial c611079aa449) - see FEATURE-COVERAGE-550.md section 7 for its run. |
 | TC-FC-FBK | US-FT-20 (feature `feedback`) | Gates 258 (TC-R462a: 'Copy for Claude' at least 44 tall), 266 (TC-R463a-f: the sheet shares a picture of the screen) and 298 (TC-R539a-e: the note is kept on the device, 50 at most, and the Firestore write is behind its flag), each with its own CONTROL-RECORD (298's: today's tree before the change, 4 red of 7). |
 
+## Registered at batch 18 from the gate's own source - a lesson has one set of move buttons (gates/regress/478-one-set-of-move-buttons-in-lessons.js)
+
+LS22 (batch 18, B5). A position is read from the pictures on the 64 squares and compared with the one the app's own move code makes of the same moves
+(gates/engine-extract.js); the second row is looked for by what it said and drew. Its controls are the three breaks of
+gates/pairs/jobs/one-set-of-move-buttons-in-lessons-2026-12-23.json and its CONTROL-RECORD line.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-LS22 | US-R289, US-R73 | Gate 478. The Italian Game at 375x761 with his insets, 320x568, 812x375 with the real insets, 667x375 and 1280x800: (a) its demo, practice before and after the first move and the end are reached; (b) in all four there is no LIVE and no second row of arrows; (c) at the end the row is Back a move, Hints, Next lesson, Analyze this line, More, Flip, Forward a move, each 44 tall and at least 44 wide, the triangles solid, Back on and Forward off, with Analyze in the More sheet where the row is under 360 wide and Flip where a sideways row is under 310; (d) Back steps all ten moves to the start, one position at a time, then is off; (e) Forward steps them back; (f) the board is one box throughout, the demo's; (g) upright the moves line keeps all ten, the one on the board marked, the later ones grey. At 375x761: (h) the Fishing Pole Trap mated with 8...Qh2 and the Traxler Counterattack, which plays on to its mate, step back through what was played. At 320x568, the Sicilian Defense as Black: (i) the bulb's line is there before the first move and gone after it, and the bulb switched on and off before that move leaves the run clean, so it keeps its day. |
+
 ## Registered at batch 18 - the feature cases of FEATURE-COVERAGE-550.md section 8 (gates/regress/425-feature-cases-opening-notation-online-pro.js)
 
 QA8 (batch 18, B3; jobs/coverage-count-features). Seven rows for nine of the feature stories US-FT-nn (USER-STORIES.md, last section). Five are

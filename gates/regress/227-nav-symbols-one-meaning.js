@@ -97,7 +97,7 @@ const STATES=[
   ['lesson-demo',b=>D.states['demo-m4'](b),['move','play']],
   ['lesson-playing',playing,['move','play']],
   ['lesson-end',b=>D.states['demo-end'](b),['move']],
-  ['lesson-complete',b=>D.states['practice-complete-closed'](b)/* #555 AUD-L12: the finish card closed */,['item']],
+  ['lesson-complete',b=>D.states['practice-complete-closed'](b)/* #555 AUD-L12: the finish card closed */,['move','item']],   /* RE-KEYED #557 B5, LS22: once practice is over the row has Back a move and Forward a move too */
   ['review-moves',b=>R.states['moves-ply10'](b),['move']],
   ['review-grade-walk',gradeWalk,['move','item']],   /* #557 RV56: 'Brilliant 1 of 3' beside the move, its arrow the switch-item symbol, the row's own arrows the move symbol */
   ['review-sheet',sheet,['move','play'],['kunal761']],
