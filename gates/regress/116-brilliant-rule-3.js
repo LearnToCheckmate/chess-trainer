@@ -53,9 +53,27 @@ L.run(async()=>{
    const KG=url&&KD.games[url];const R=KG&&E.loadSANs(E.parsePGN(P[KG.gi]));
    const r14=R?E.regradeGame(R,KG.entry,'w',undefined,14):null,rNow=R?E.regradeGame(R,KG.entry,'w',undefined,E.GRADE_VER):null;
    const ch=(r)=>r?r.changes.map(c=>c.no+c.side+' '+c.san+' '+c.from+'->'+c.to):null;
-   L.say(E.GRADE_VER===15,'TC-R194a H4 BR7 GRADE_VER moves to 15 with rule A (14 graded clause A at 8.2096), so every saved review is graded again once ('+E.GRADE_VER+')');
+   /* RE-PINNED BR10 (batch 18, Kunal's Desk 250 answer, option 1: rule E with the cap waived at +5): 16. Rule 3's digit moves 5 -> 6 because the line reads the Quick numbers on a deeper review and the centipawn cap is waived when the mover is still 5 pawns ahead. */
+   L.say(E.GRADE_VER===16,'TC-R194a H4 BR10 GRADE_VER moves to 16 with rule E (15 graded rule A on each level\'s own numbers, the cap always asked), so every saved review is graded again once ('+E.GRADE_VER+')');
    L.say(!!r14&&r14.changes.length===1&&r14.changes[0].san==='R1xb6'&&r14.changes[0].from==='Brilliant'&&r14.delta.bril===-1,'TC-R194a H5 BR7 the regrade of a review stamped 14 lists 21.R1xb6 Brilliant -> not Brilliant (its old side graded at 8.2096, its new side at 3.6754)',ch(r14));
    L.say(!!rNow&&rNow.changes.length===0,'TC-R194a H6 BR7 and a review already stamped with this GRADE_VER lists nothing',ch(rNow));}
+  /* BR10 (batch 18, jobs/a-deeper-review-drops-a-chesscom-brilliant-2026-12-19): THE REGRADE OF A REVIEW STAMPED 15, FROM ITS OWN CACHED NUMBERS, NO ENGINE.
+     His game against bono2 (chess.com 174087094684) on the recorded numbers of gates/fixtures/417-brilliant-at-every-depth.json: 33.Reg6+ at Deep
+     is 960 centipawns behind 33.Re3 with White still +7.71 (5.36 winning chances given up there, 2.91 on the Quick numbers). */
+  {const fs=require('fs'),path=require('path');const FX=JSON.parse(fs.readFileSync(path.join(__dirname,'../fixtures/417-brilliant-at-every-depth.json'),'utf8'));const g=FX.games.find(x=>x.id==='174087094684');
+   const R=E.loadSANs(E.parsePGN(g.pgn));const ent=(D)=>({evW:g.depth[D].evW,ev2W:g.depth[D].ev2W,bU:g.depth[D].bU});const Q=E.revQuickOf(ent('16'),g.plies,R.positions);
+   const reg=(r)=>r?r.changes.filter(c=>c.san==='Reg6+').map(c=>c.from+'->'+c.to):null;
+   const d18=E.regradeGame(R,ent('18'),'w',undefined,15,Q),d18no=E.regradeGame(R,ent('18'),'w',undefined,15),q15=E.regradeGame(R,ent('16'),'w',undefined,15),d18now=E.regradeGame(R,ent('18'),'w',undefined,E.GRADE_VER,Q);
+   L.say(!!Q&&!!d18&&reg(d18).length===1&&/->Brilliant$/.test(reg(d18)[0])&&!/^Brilliant/.test(reg(d18)[0]),'TC-R194a H7 BR10 the regrade of a Deep review stamped 15, read with the game\'s Quick review, lists 33.Reg6+ not Brilliant -> Brilliant (its old side by rule A with the cap asked) ('+JSON.stringify(reg(d18))+')',reg(d18));
+   L.say(!!d18no&&reg(d18no).length===0,'TC-R194a H8 BR10 THE FALLBACK: the same Deep review with no Quick numbers anywhere is graded on its own numbers at 3.6754, as before - 33.Reg6+ does not change ('+JSON.stringify(reg(d18no))+')',reg(d18no));
+   L.say(!!q15&&reg(q15).length===0&&!!d18now&&d18now.changes.length===0,'TC-R194a H9 BR10 a Quick review stamped 15 keeps 33.Reg6+ as it was (Brilliant on both sides: '+JSON.stringify(reg(q15))+'), and a Deep review already stamped '+E.GRADE_VER+' lists nothing ('+(d18now&&d18now.changes.length)+')',{q15:reg(q15)});
+   // the two halves of the rule, on the gate itself (Reg6+ at Deep: every other test passes)
+   const P=R.positions[64],M=R.plies[64].move,B=g.depth['18'].evW[64],A=g.depth['18'].evW[65];const G=(ext)=>E.brilliantGate(P,M,Math.min(1500,B-A),A/100,B/100,null,3,Object.assign({lossWin:E.winDrop(B,A,'w'),playedIsBest:false,positions:R.positions,i:64},ext));
+   const gE=G({lossWinQ:2.91}),gNoQ=G({}),gOld=G({lossWinQ:2.91,ruleE:false}),gQhigh=G({lossWinQ:3.7});
+   L.say(gE.ok===true&&gE.capWaived===true&&gE.loss===960&&gE.cap===220&&gNoQ.ok===false&&gNoQ.wantQ===true&&gOld.ok===false&&gOld.capWaived===false&&gQhigh.ok===false,
+     'TC-R194a H10 BR10 the gate on 33.Reg6+ at Deep: Brilliant with 2.91 given up on the Quick numbers and the cap waived at +'+gE.evAfter+' (loss '+gE.loss+' against '+gE.cap+'); not with 3.7 on the Quick numbers ('+gQhigh.ok+'); not with none (own numbers '+gNoQ.lossWin+', wantQ '+gNoQ.wantQ+'); not by rule A as it stood ('+gOld.ok+')',{gE,gNoQ});
+   const A2=499;const gLow=E.brilliantGate(P,M,Math.min(1500,B-A2),A2/100,B/100,null,3,{lossWin:2,playedIsBest:false,positions:R.positions,i:64,lossWinQ:2});
+   L.say(gLow.capWaived===false&&gLow.ok===false&&gLow.evAfter===4.99,'TC-R194a H11 BR10 the waiver stops under 5 pawns: the same move with the mover +4.99 after is asked the cap and is not Brilliant (capWaived '+gLow.capWaived+', ok '+gLow.ok+')',gLow);}
 
   // ── A. NEVER AN INACCURACY: lossWin < 8.2096 ─────────────────────────────────────────────────────────────────────────────────
   // The bishop on c4 left to the b5 pawn (gate 82's HANG). Loss 200 with the mover +3 after: under the 220 cap, so rule 2 calls it

@@ -31,7 +31,8 @@ L.run(async()=>{
   // ── A. THE SWITCH AND ITS VERSION ──────────────────────────────────────────────────────────────────────────────────────────
   L.say(E.GRADES2_DEFAULT===true&&E.GRADES2===true,'TC-R196a A1 the item (20) grades are on by default (GRADES2_DEFAULT '+E.GRADES2_DEFAULT+')');
   // RE-PINNED BR7 (batch 17, rule A - Kunal's Desk 191, 14 Dec 2026): 15. Rule 3's digit moves 4 -> 5 because clause A's line moved to 3.6754.
-  L.say(E.GRADE_VER===15,'TC-R196a A2 GRADE_VER is 15 by default: rule 3 (5 since BR7: rule A, clause A at the top of the Excellent band) plus the item (20) grades (10), so every stored review is graded again ('+E.GRADE_VER+')');
+  // RE-PINNED BR10 (batch 18, rule E with the cap waived at +5 - Kunal's Desk 250, option 1): 16. Rule 3's digit moves 5 -> 6.
+  L.say(E.GRADE_VER===16,'TC-R196a A2 GRADE_VER is 16 by default: rule 3 (6 since BR10: rule E, the line on the Quick numbers and the cap waived at +5) plus the item (20) grades (10), so every stored review is graded again ('+E.GRADE_VER+')');
 
   // ── B. THE BANDS: 3 / 6 / 10 / 25, AND BEST IS NEVER A BAND ────────────────────────────────────────────────────────────────
   {const c=(d,t,n,g)=>E.classifyMove(d,t,n,g).label;
