@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index fc2665a..c1bc549 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6226,5 +6226,5 @@ function SumSkillsLine({names}){
+   const ref=useRef(null);const mRef=useRef(null);const [k,setK]=useState(names.length);
+   useLayoutEffect(()=>{const e=ref.current,m=mRef.current;if(!e||!m)return;const room=e.getBoundingClientRect().width;let n=names.length;for(;n>0;n--){m.textContent=skillsLine(names,n);if(m.getBoundingClientRect().width<=room)break;}if(n!==k)setK(n);});
+-  return(<span ref={ref} data-ct="sum-skills-txt" data-shown={Math.min(k,names.length)} style={{flex:1,minWidth:0,position:'relative',whiteSpace:'nowrap',overflow:'hidden'}}>{skillsLine(names,Math.min(k,names.length))}<span ref={mRef} aria-hidden="true" style={{position:'absolute',left:0,top:0,visibility:'hidden',whiteSpace:'nowrap'}}/></span>);
++  return(<span ref={ref} data-ct="sum-skills-txt" data-shown={Math.min(k,names.length)} style={{flex:1,minWidth:0,position:'relative',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{skillsLine(names,names.length)}<span ref={mRef} aria-hidden="true" style={{position:'absolute',left:0,top:0,visibility:'hidden',whiteSpace:'nowrap'}}/></span>);
+ }
+ function SumTable({n,children}){

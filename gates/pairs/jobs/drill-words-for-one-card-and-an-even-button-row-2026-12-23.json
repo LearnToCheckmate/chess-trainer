@@ -1,0 +1,37 @@
+{
+ "job": "drill-words-for-one-card-and-an-even-button-row-2026-12-23",
+ "about": "batch 18 #557 B8, DR8 (his answer B on question 267, 23 Dec 2026; the app audit's A4-08 and A4-09: 'The one card forms: Practice this one, That was the only card: you found it or not this time; the party popper only when at least one card was found. After a solve the row keeps four filled places: Analyze, Show (faded), Reset, Flip, with the play button in its place on cards that end in mate'): gate 483. Graded: the last words of a run for 1 to 6 cards, none to all found, both drills, the tall card and the short one (node, the shipped function); one saved mistake missed and then found at 375x761, 320x568, 812x375 sideways with insets and 1280x800, its row before and after the solve and with the bubble closed, the end card whole and off the board; his own only Brilliant that ends in mate, at the first and the third; the audit's own steps, the famous kind that holds one card, at 375x761 and 320x568. NOT covered: his fonts; larger text sizes.",
+ "gate": "gates/regress/483-drill-words-for-one-card-and-an-even-row.js",
+ "checks": [
+  "^(\\w+: )?TC-DR8"
+ ],
+ "build": "auto",
+ "situations": [
+  { "name": "the-words", "match": "^TC-DR8a NODE " },
+  { "name": "kunal761", "match": "^kunal761: TC-DR8" },
+  { "name": "se", "match": "^se: TC-DR8" },
+  { "name": "w812h375", "match": "^w812h375: TC-DR8" },
+  { "name": "w1280h800", "match": "^w1280h800: TC-DR8" }
+ ],
+ "breaks": [
+  {
+   "name": "one-card-reads-as-many",
+   "patch": "breaks/483-one-card-reads-as-many.diff",
+   "why": "a run of one card ends 'That's all 1 of your mistakes: you fixed 0 of 1.' again, as the audit read it",
+   "mustFailIn": [ "the-words", "kunal761", "se", "w812h375", "w1280h800" ]
+  },
+  {
+   "name": "the-popper-comes-every-time",
+   "patch": "breaks/483-the-popper-comes-every-time.diff",
+   "why": "a run in which nothing was found ends behind a party popper in the green of a win",
+   "mustFailIn": [ "the-words", "kunal761", "se", "w812h375", "w1280h800" ]
+  },
+  {
+   "name": "the-hole-is-back",
+   "patch": "breaks/483-the-hole-is-back.diff",
+   "why": "on a solved card with no mate line the place beside Analyze is empty while the bubble is up: a hole a button wide in the row",
+   "mustFailIn": [ "kunal761", "se", "w812h375", "w1280h800" ]
+  }
+ ],
+ "timeoutSec": 1500
+}

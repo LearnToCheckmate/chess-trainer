@@ -1,0 +1,64 @@
+{
+ "job": "the-account-sheet-fits-sideways-with-44-point-buttons-2026-12-23",
+ "about": "batch 18 #557 B2, AC9 (two findings of the app audit, A7-06 and A7-09): the Account sheet is never taller than the screen less its safe areas and scrolls inside, under a title and a Close that stand still - signed out, signed out from a locked style, signed in, on the sign out step and on the delete step, with Pro and without - every button of a state can be brought whole under a finger, a step shows its own heading without scrolling, and Manage subscription, Sign out, Delete account and the sign out step's two buttons are 44 tall like the rest (TC-AC9a..h, gate 472). Graded at kunal761, se, 812x375 with the real insets, 568x320 and 1280x800. NOT covered: a finger's own drag (the gate moves the scroller a finger can move); his look in the gallery set.",
+ "gate": "gates/regress/472-account-sheet-fits-and-its-buttons-are-44.js",
+ "checks": [
+  "^TC-AC9[a-h] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^TC-AC9[a-h] kunal761 "
+  },
+  {
+   "name": "se",
+   "match": "^TC-AC9[a-h] se "
+  },
+  {
+   "name": "side812-insets",
+   "match": "^TC-AC9[a-h] w812h375-insets "
+  },
+  {
+   "name": "side568",
+   "match": "^TC-AC9[a-h] w568h320 "
+  },
+  {
+   "name": "w1280h800",
+   "match": "^TC-AC9[a-h] w1280h800 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-sheet-has-no-height-limit",
+   "patch": "breaks/472-the-sheet-has-no-height-limit.diff",
+   "why": "the sheet is as tall as what is in it, as before: sideways it runs out of the screen at both ends and its Close is cut",
+   "mustFailIn": [
+    "side812-insets",
+    "side568"
+   ]
+  },
+  {
+   "name": "the-title-and-the-close-scroll-away",
+   "patch": "breaks/472-the-title-and-the-close-scroll-away.diff",
+   "why": "the whole sheet scrolls, so at its end the title and the Close are gone from the screen",
+   "mustFailIn": [
+    "side812-insets",
+    "side568"
+   ]
+  },
+  {
+   "name": "the-five-buttons-are-38-again",
+   "patch": "breaks/472-the-five-buttons-are-38-again.diff",
+   "why": "Manage subscription, Sign out, Delete account and the sign out step's two buttons are 38 tall again",
+   "mustFailIn": [
+    "kunal761",
+    "se",
+    "side812-insets",
+    "side568",
+    "w1280h800"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

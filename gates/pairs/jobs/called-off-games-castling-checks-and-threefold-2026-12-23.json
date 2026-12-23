@@ -1,0 +1,28 @@
+{
+ "job": "called-off-games-castling-checks-and-threefold-2026-12-23",
+ "about": "PL14 (batch 18, his answer B on question 267): a game he has not moved in is called off, castling that gives check or mate is written with its + or #, and a repetition counts the en passant square only when a pawn can really make that capture. Gate 488 ends games against Pip before and after his first move at 375x761 with his insets, 320x568, his phone sideways (812x375 with 47 at each side and 21 at the foot) and 1280x800, as White, as Black, on a clock, in Pass and Play and from a set-up position, and reads the row in the More sheet, the card, the line above the board, Pip's strength and Home; it compares every legal move in 38 positions, and the ply of the draw in five lines, with what python chess wrote (gates/fixtures/488-moves-by-python-chess.json), and plays the audit's castle and the audit's repetition on the board. NOT COVERED: online games, and his own phone.",
+ "gate": "gates/regress/488-empty-games-castling-checks-and-threefold.js",
+ "checks": ["^TC-PL14-0[1-7] "],
+ "build": "auto",
+ "situations": [
+  {"name": "no move played, as White, his phone", "match": "^TC-PL14-01 375x761 "},
+  {"name": "no move played, as White, the small phone", "match": "^TC-PL14-01 320x568 "},
+  {"name": "no move played, as White, his phone sideways", "match": "^TC-PL14-01 812x375 "},
+  {"name": "no move played, as White, a computer window", "match": "^TC-PL14-01 1280x800 "},
+  {"name": "only the computer has moved", "match": "^TC-PL14-02 "},
+  {"name": "his clock runs out before his first move", "match": "^TC-PL14-03 "},
+  {"name": "Pass and Play", "match": "^TC-PL14-04 "},
+  {"name": "a position he set up", "match": "^TC-PL14-05 "},
+  {"name": "every move against python chess", "match": "^TC-PL14-06 \\(node|^TC-PL14-06 the app writes"},
+  {"name": "the audit's castle on the board", "match": "^TC-PL14-06 375x761 "},
+  {"name": "the rule of three against python chess", "match": "^TC-PL14-07 \\(node|^TC-PL14-07 each of the"},
+  {"name": "the audit's repetition on the board", "match": "^TC-PL14-07 375x761 1\\.e4 e5 "},
+  {"name": "a repetition where the capture is on", "match": "^TC-PL14-07 375x761 1\\.e4 Nf6 "}
+ ],
+ "breaks": [
+  {"name": "an-empty-game-counts-as-a-loss", "patch": "breaks/pl14-an-empty-game-counts-as-a-loss.diff", "why": "the tree before: leaving a game nobody has moved in is a resignation, and Pip loses 50", "mustFailIn": ["no move played, as White, his phone", "only the computer has moved", "Pass and Play", "a position he set up"]},
+  {"name": "a-castle-loses-its-check-mark", "patch": "breaks/pl14-a-castle-loses-its-check-mark.diff", "why": "the tree before: O-O-O while the line above the board says Check!", "mustFailIn": ["every move against python chess", "the audit's castle on the board"]},
+  {"name": "the-key-keeps-every-en-passant-square", "patch": "breaks/pl14-the-key-keeps-every-en-passant-square.diff", "why": "the tree before: after 1.e4 e5 the draw comes a move late", "mustFailIn": ["the rule of three against python chess", "the audit's repetition on the board"]}
+ ],
+ "timeoutSec": 900
+}

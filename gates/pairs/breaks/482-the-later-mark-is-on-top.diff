@@ -1,0 +1,14 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6301,8 +6301,8 @@
+            centre, Miss a cross, Mistake a triangle, Inaccuracy a small dot), a transparent 24px hit circle inside the graph's own height (the
+            graph does not grow), and is a focusable button named by its grade and move. */
+-        return(<g key={'m'+i} data-ct="eval-graph-dot" data-grade={L} data-mark={m.shape} role="button" tabIndex={0} aria-label={nm} style={{cursor:'pointer'}} onClick={e=>{if(e.detail===0){e.stopPropagation();go();}}/* RV59: only a press with no finger behind it (a screen reader's, which carries no place) is answered here, with this mark's own move; a tap goes on to the graph, which knows the nearest mark */} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();go();}}}>
++        return(<g key={'m'+i} data-ct="eval-graph-dot" data-grade={L} data-mark={m.shape} role="button" tabIndex={0} aria-label={nm} style={{cursor:'pointer'}} onClick={e=>{e.stopPropagation();go();}/* RV59: only a press with no finger behind it (a screen reader's, which carries no place) is answered here, with this mark's own move; a tap goes on to the graph, which knows the nearest mark */} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();go();}}}>
+           <title>{nm}</title><circle data-ct="eval-graph-hit" cx={p[0]} cy={p[1]} r={12} fill="rgba(0,0,0,0)"/>{graphMark(m,p[0],p[1])}</g>);})}
+       {/* #549 item (29): a missed brilliant is a HOLLOW ring in the Brilliant colour (a played one is the filled dot above), so the chances can be found along the game */}
+-      {missed&&missed.map(i=>{if(i<0||i>=n)return null;const p=pt(i);return(<circle key={'mb'+i} data-ct="eval-graph-missbril" cx={p[0]} cy={p[1]} r={4.6} fill="none" stroke="#22d3ee" strokeWidth="1.8" style={{cursor:'pointer'}}/>);})}{/* RV59: a tap on it goes to the graph, which counts it as a mark */}
++      {missed&&missed.map(i=>{if(i<0||i>=n)return null;const p=pt(i);return(<circle key={'mb'+i} data-ct="eval-graph-missbril" cx={p[0]} cy={p[1]} r={4.6} fill="none" stroke="#22d3ee" strokeWidth="1.8" style={{cursor:'pointer'}} onClick={(e)=>{e.stopPropagation();onJump(i+1);}}/>);})}{/* RV59: a tap on it goes to the graph, which counts it as a mark */}
+       {ply>0&&<line x1={cx} y1="0" x2={cx} y2={H} stroke={GRAPH_FILL.edge} strokeWidth="3.5"/>}
+       {ply>0&&<line data-ct="eval-graph-cur" x1={cx} y1="0" x2={cx} y2={H} stroke="#ffd84d" strokeWidth="1.5"/>}

@@ -431,7 +431,7 @@ L.run(async()=>{
       if(!/mate in 2/.test(goal))throw new Error('expected PZ[9], got '+goal.replace(/\s+/g,' ').slice(0,80));
       await b.move('d5','d8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('d1','d8',0);await b.settle(1600);
       m1=await b.metrics();lay=await pzLayer(b);
-      if(lay&&lay.fixed){await Z.tapBtn(b,/^Continue$/,800);}
+      if(lay&&lay.fixed){await Z.tapBtn(b,Z.RANK_STAY,800);}
       await b.settle(600);m2=await b.metrics();gone=await pzLayer(b);vh=await pzVerdictHit(b);
     }catch(e){ok=false;L.note(geo+': TC-PZ-RANKUP drive threw: '+String(e.message).slice(0,120));}
     L.say(ok&&!!m0&&!!m0.board&&!!lay&&lay.fixed&&lay.cover,geo+': TC-PZ-RANKUP PRECONDITION the unsolved PZ[9] card was measured and the 10th solve raised the full-screen RANK UP layer',{board0:m0&&m0.board,lay});

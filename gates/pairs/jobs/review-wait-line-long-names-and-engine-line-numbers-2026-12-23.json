@@ -1,0 +1,37 @@
+{
+ "job": "review-wait-line-long-names-and-engine-line-numbers-2026-12-23",
+ "about": "batch 18 #557 B8, RV62 (his answer B on question 267, 23 Dec 2026; the app audit's A3-06, A3-07 and A8-10: 'Analyzing move 9 of 17 counts moves, not half moves, and the first promise of time follows the game's length; on the summary each player's name is cut with dots on one line, as in the player bars; the engine line is numbered from the move being shown, not from the first time its position was seen'): gate 484. Graded: the words by hand at the four depths (node); the first seconds of a real review of the 17-move game and of a 120-move one at 375x761 and 320x568; a 52-letter and a 40-letter name on the summary at 375x761, 320x568, 812x375 sideways with insets and 1280x800, with two ordinary names after them; the engine's line and the first of the best three lines at a position met twice, at 375x761. NOT covered: how long a review really takes on his phone; the thin 'Going deeper' line, which still counts half-moves in the words he gave it.",
+ "gate": "gates/regress/484-wait-line-long-names-and-line-numbers.js",
+ "checks": [
+  "^(\\w+: )?TC-RV62"
+ ],
+ "build": "auto",
+ "situations": [
+  { "name": "the-words", "match": "^TC-RV62a NODE " },
+  { "name": "kunal761", "match": "^kunal761: TC-RV62" },
+  { "name": "se", "match": "^se: TC-RV62" },
+  { "name": "w812h375", "match": "^w812h375: TC-RV62" },
+  { "name": "w1280h800", "match": "^w1280h800: TC-RV62" }
+ ],
+ "breaks": [
+  {
+   "name": "the-wait-line-counts-half-moves",
+   "patch": "breaks/484-the-wait-line-counts-half-moves.diff",
+   "why": "the audit's A3-06 put back: the 17-move game reads 'move 1 of 33' and every length is promised about 20 seconds",
+   "mustFailIn": [ "the-words", "kunal761", "se" ]
+  },
+  {
+   "name": "a-long-name-runs-off-the-screen",
+   "patch": "breaks/484-a-long-name-runs-off-the-screen.diff",
+   "why": "the audit's A3-07 put back: a 40-letter name with no space runs past the right edge of the summary with no dots",
+   "mustFailIn": [ "kunal761", "se", "w812h375", "w1280h800" ]
+  },
+  {
+   "name": "a-repeated-position-keeps-its-old-numbers",
+   "patch": "breaks/484-a-repeated-position-keeps-its-old-numbers.diff",
+   "why": "the audit's A8-10 put back: a position met a second time shows its line with the numbers of the first visit",
+   "mustFailIn": [ "kunal761" ]
+  }
+ ],
+ "timeoutSec": 1500
+}
