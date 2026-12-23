@@ -9839,7 +9839,7 @@ function AppMain(){
      is 0' was never true there: the line saying what the bulb costs was not drawn, and switching the bulb on and off before moving marked the run. */
   const lessonFirst=mode==='learn'&&learnPhase==='practice'&&openIdx!==null&&openStep===((LIB[openIdx]&&!LIB[openIdx].fen&&LIB[openIdx].side==='b')?1:0);
   /* batch 18: THE LINE SAYING WHAT THE BULB COSTS stands before the first move of every lesson (Kunal's 'warn-first'). It was drawn only while the note had nothing of its own to say, and a stage
-     lesson opens on its first stage's words (stageIntro, '' where there are no stages), so the five stage lessons never had it. Gate 457 TC-LS15k. */
+     lesson opens on its first stage's words (stageIntro, '' where there are no stages), so the five stage lessons never had it. Gate 457 TC-LS15l. */
   const lessonWarn=lessonFirst&&(!openMsg||openMsg===stageIntro((LIB[openIdx]||{}).stages,0));
   const lessonOver=mode==='learn'&&learnPhase==='practice'&&openIdx!==null&&learnLine.length>0&&(openStep>=learnLine.length||(freeSt.on&&freeSt.over));
   const lpN=Math.max(0,lpHist.length-1),lpCur=lpv==null?lpN:Math.min(lpv,lpN);const lpTo=(k)=>setLpv(k>=lpN?null:Math.max(0,k));
