@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/498-progress-is-backed-up-after-every-open.js - A CHANGE IS TIMED AND SENT TO THE ACCOUNT AFTER EVERY OPEN OF THE APP, NOT ONLY THE FIRST. TC-AC11a..k.
+// gates/regress/498-progress-is-backed-up-after-every-open.js - A CHANGE IS TIMED AND SENT TO THE ACCOUNT AFTER EVERY OPEN OF THE APP, NOT ONLY THE FIRST. TC-AC11a..l.
 //
 // WHY [batch 18 #557 B2, AC11; jobs/progress-is-backed-up-after-every-open-not-only-the-first-2026-12-23; found by seat B7 while it built the preview gallery; US-R308]: the app wraps the
 // store's setItem so that a change of a synced value is given its time, sent to the account and, when the phone is full, warned about. It marked the wrap as done with a property on
@@ -17,6 +17,7 @@
 //  (b) nothing of the app's own is left in the store under a name that is not a setting (no __ctPatched, no setItem);
 //  (c) every stored value is byte for byte what it was before the open;
 //  (d) and none was given a time: opening the app is not a change. A coach plan saved in another order of its fields is one of the values;
+//  (l) his list of mistakes emptied in one write, as when it could not be read at the start, is not a removal: no card is marked as removed and the account gives them back;
 //  (e) Sound switched off in the Menu is timed at once and is in the account within 6 seconds, with its time, the app open all along;
 //  (f) a mistake answered right on its return in the drill leaves the list, is marked as removed, and the account has both;
 //  (g) an account taken off the list on Review leaves the account too.
@@ -79,6 +80,8 @@ L.run(async()=>{
     L.say(names.length>=25&&moved.length===0,'TC-AC11c '+T+'opening it changes none of the '+names.length+' stored values (changed: '+(moved.join(', ')||'none')+')',moved.map(k=>[k,(before[k]||'').slice(0,90),(s2[k]||'').slice(0,90)]));
     const timed=Object.keys(meta(s2).t).filter(k=>S0[k]!==undefined);
     L.say(!!d1&&timed.length===0&&seeds.length===0,'TC-AC11d '+T+'and gives none of them a time, on the first open or the second: opening the app is not a change (timed: '+(timed.join(', ')||'none')+'; written in another form: '+(seeds.join(', ')||'none')+')',{timed,t:meta(s2).t,seeds:seeds.map(k=>[k,(s1[k]||'').slice(0,120)])});
+    await b.page.evaluate(()=>{localStorage.setItem('ct_mymistakes','[]');});const ls0=await till(b,async()=>{const o=await LS(b);return cards(o).length===2?o:null;},7000);const l0=ls0||await LS(b),gone=Object.values(meta(l0).s.ct_mymistakes||{}).filter(p=>p[1]>p[0]).length;
+    L.say(!!d1&&cards(before).length===2&&!!ls0&&gone===0&&cards(await DOC(b)).length===2,'TC-AC11l '+T+'the list of mistakes emptied in one write is not taken for a removal: '+cards(l0).length+' of 2 back from the account within 7 seconds, '+gone+' marked as removed',meta(l0).s.ct_mymistakes);
     // ════════ open 2, three changes ════════
     const sv=await sound(b);const e1=await till(b,async()=>{const d=await DOC(b);return d&&d.ct_sound==='0'?d:null;},6000);const ls=await LS(b),lt=+meta(ls).t.ct_sound||0,ct=+meta(e1).t.ct_sound||0;
     L.say(sv.ok&&ls.ct_sound==='0'&&!!e1&&lt>=sv.at&&ct===lt,'TC-AC11e '+T+'Sound switched off is timed and in the account within 6 seconds (on the phone '+word(ls,'ct_sound')+(lt?', timed '+(lt-sv.at)+' ms after the tap':', no time')+'; in the account '+(e1?'0'+(ct?', the same time':', no time'):'still '+word(await DOC(b),'ct_sound'))+')',{sv,lt,ct});
