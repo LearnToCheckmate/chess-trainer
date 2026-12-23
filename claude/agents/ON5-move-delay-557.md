@@ -54,7 +54,7 @@ With it ON, in an online game:
 - A MOVE YOU SENT: **`2.Nf3 sent: ack 553ms, to server 301ms`**. `ack` is this phone's own stopwatch from handing the move to the
   cloud to the cloud's acknowledgement (no clock involved). `to server` is the server's commit time less the send time.
 - A MOVE YOU RECEIVED: **`2...Nc6 got: 705ms after server`**: the time it arrived here less the time the server committed it.
-- `got: no server time (sender's readout is off)` when the other phone's switch is off.
+- `got: no server time (sender's readout is off)` when the other phone's switch is off (or its first probe had not finished).
 
 How the two phones' different clocks are handled: they are never compared with each other. Each phone measures its own offset to
 the SERVER's clock. When the game connects (and the switch is on) the phone writes a server timestamp to
@@ -71,6 +71,13 @@ because rows are recomputed from the best offset each time the menu opens.
 What the switch adds to the wire while ON (and only then): one `dbg` map on each move this phone sends; three small writes and
 reads of `games/{code}/call/clock_<uid>` at connect (deleted after). The opponent's game listener does not watch that document.
 No rules change: `match /call/{docId}` already lets the two players write any document there.
+
+`serverTimestamp` is deliberately NOT added to `index.html`'s import list. Gates 171 and 313 serve a stand-in Firebase SDK with a
+fixed list of exports, and a name missing from it stops the whole bridge script (found the hard way on this seat: the first draft
+imported it and would have reddened both). The same would happen to every player if the real SDK ever lacked the name. So the
+probe loads it on first use (`await import(...)` of the module the page already has, as the feedback note does with Storage).
+Until the first probe has run, a move is sent with no `dbg`, exactly as with the switch off, and the receiver's row says
+"no server time".
 
 ## 4. What the build machine can show, and what only his phones can
 
