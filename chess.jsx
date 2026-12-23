@@ -5108,13 +5108,15 @@ const THEMES=[
   { name:"Royal",    light:"#ebe3cf", dark:"#6f5391", bg:"#170f28", glow:"rgba(150,110,190,.15)", accent:"#c6a24c", accent2:"#e7c869", rgb:"198,162,76", group:"medieval" },
   { name:"Candy",    light:"#ffe3ef", dark:"#e8729f", bg:"#291526", glow:"rgba(255,120,170,.14)", accent:"#ff7fb0", accent2:"#ffaecb", rgb:"255,127,176", group:"playful" },
 ];
-// Paste your Stripe Payment Link (or Checkout URL) here to make the Upgrade plan buttons open real checkout.
-// Until then they show a "coming soon" note. NOTE: granting Pro after payment needs the backend webhook (see backlog).
-const STRIPE_LINK="";
-// Stripe TEST/sandbox price IDs for "Chess Trainer Pro". Checkout runs through the
-// firestore-stripe-payments extension via CTCloud.proCheckout (see host index.html).
-const STRIPE_PRICE_MONTHLY="price_1Tfk6UHP2QrcLuy1Y3H5livy";  // $0.99 / month (TEST)
-const STRIPE_PRICE_YEARLY ="price_1Tfk6UHP2QrcLuy1AnEX49pe";  // $9.99 / year  (TEST)
+/* batch 18 AC7 (jobs/pro-is-coming-until-it-is-on-sale-2026-12-23; his pick A on Desk question 256, Wed 23 Dec 2026): PRO IS NOT ON SALE YET, AND THIS IS THE ONE SWITCH.
+   false - the Pro card on the Account sheet says 'Pro is coming. Nothing to buy yet.' where the plan buttons were, and nothing in the app can start a payment (the
+   buttons were the only caller of CTCloud.proCheckout). true, the day Pro goes on sale - the two plan buttons come back, each printing its price from PRO_PLANS (a plan
+   with no price is not drawn). Before turning it on, put the LIVE price ids and the amounts they charge in PRO_PLANS: the two below are the Stripe TEST prices. Someone who
+   already has Pro sees ACTIVE and Manage subscription either way. Gate 438. Checkout runs through the firestore-stripe-payments extension (host index.html). */
+const PRO_ON_SALE=false;
+const PRO_PLANS=[
+  {name:'Monthly',price:'$0.99 a month',id:'price_1Tfk6UHP2QrcLuy1Y3H5livy'},   // TEST price
+  {name:'Annual',price:'$9.99 a year',id:'price_1Tfk6UHP2QrcLuy1AnEX49pe',best:true}];   // TEST price
 // SKINS: a "skin" is a full visual identity (palette + background texture + heading font + tile look + icons),
 // not just board colours. pal = index into THEMES (board + accent colours).
 /* #550 answer a22 (jobs/discover-tile-icons-should-match-each-theme-2026-11-11; Kunal's pick in chat, about 9:55am EST Wed 11 Nov 2026,
@@ -15602,7 +15604,7 @@ function AppMain(){
             </div>
           ):(
             <div style={{padding:'2px 2px 14px'}}>
-              <div style={{fontSize:'clamp(14px,2.9vw,15px)',color:'rgba(255,255,255,.8)',lineHeight:1.5,marginBottom:12}}>Sign in to sync your progress, Elo, themes and lessons across devices, and to unlock Pro.</div>
+              <div style={{fontSize:'clamp(14px,2.9vw,15px)',color:'rgba(255,255,255,.8)',lineHeight:1.5,marginBottom:12}}>{'Sign in to sync your progress, Elo, themes and lessons across devices'+(PRO_ON_SALE?', and to unlock Pro.':'.')}</div>
               <button onClick={cloudSignIn} disabled={!cloudAvail} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:9,width:'100%',minHeight:44 /* #550 cg6 FMT-A-11: a 44 tap area (was 42) */,boxSizing:'border-box',padding:'12px 14px',borderRadius:12,background:cloudAvail?'#fff':'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:cloudAvail?'#222':'rgba(255,255,255,.4)',cursor:cloudAvail?'pointer':'default',fontWeight:700,fontSize:'clamp(14px,2.9vw,15px)'}}><span style={{fontWeight:800,color:cloudAvail?'#4285F4':'inherit'}}>G</span>{cloudAvail?'Sign in with Google':'Sign-in unavailable here'}</button>
               {(cloudErr||!cloudAvail)&&<div style={{fontSize:'clamp(13px,2.2vw,13px)',color:cloudErr?'#ec9a90':'rgba(255,255,255,.58)',marginTop:6,lineHeight:1.4}}>{cloudErr||'Sign-in is not available here right now.'}</div>}
             </div>
@@ -15616,13 +15618,14 @@ function AppMain(){
             </div>
             {isPro?(
               <><button onClick={async()=>{setUpgradeMsg('Opening your subscription…');try{await window.CTCloud.proPortal();}catch(e){setUpgradeMsg('Could not open the subscription portal. Please try again.');}}} style={{width:'100%',padding:'10px 8px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(240,212,138,.4)',color:'#fff',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'}}>⚙ Manage subscription</button></>
-            ):(<>
+            ):PRO_ON_SALE?(
               <div style={{display:'flex',gap:8}}>
-                <button onClick={async()=>{if(!cloudUser){setUpgradeMsg('Sign in first to upgrade.');return;}setUpgradeMsg('Opening secure checkout…');try{await window.CTCloud.proCheckout(STRIPE_PRICE_MONTHLY);}catch(e){setUpgradeMsg(e&&e.message==='timeout'?'Checkout is taking a moment. Tap the plan again in a few seconds.':'Could not start checkout. Please try again.');}}} style={{flex:1,padding:'10px 8px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(240,212,138,.4)',color:'#fff',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)',display:'flex',flexDirection:'column',alignItems:'center',gap:1}}>Monthly<span style={{fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was '.8em' of 14 (11.2) */,color:'rgba(255,255,255,.62)',fontWeight:600}}>billed monthly</span></button>
-                <button onClick={async()=>{if(!cloudUser){setUpgradeMsg('Sign in first to upgrade.');return;}setUpgradeMsg('Opening secure checkout…');try{await window.CTCloud.proCheckout(STRIPE_PRICE_YEARLY);}catch(e){setUpgradeMsg(e&&e.message==='timeout'?'Checkout is taking a moment. Tap the plan again in a few seconds.':'Could not start checkout. Please try again.');}}} style={{flex:1,padding:'10px 8px',borderRadius:12,background:'linear-gradient(150deg,#f0d48a,#caa24c)',border:'1px solid #f0d48a',color:'#2a2010',cursor:'pointer',fontWeight:800,fontSize:'clamp(14px,2.7vw,14px)',display:'flex',flexDirection:'column',alignItems:'center',gap:1}}>Annual<span style={{fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum): was '.8em' of 14 (11.2) */,color:'rgba(40,30,10,.88)',fontWeight:700}}>best value</span></button>
+                {PRO_PLANS.filter(pl=>pl.price&&pl.id).map(pl=>(<button key={pl.name} onClick={async()=>{if(!cloudUser){setUpgradeMsg('Sign in first to upgrade.');return;}setUpgradeMsg('Opening secure checkout…');try{await window.CTCloud.proCheckout(pl.id);}catch(e){setUpgradeMsg(e&&e.message==='timeout'?'Checkout is taking a moment. Tap the plan again in a few seconds.':'Could not start checkout. Please try again.');}}} style={{flex:1,minHeight:ACT_H,padding:'10px 8px',borderRadius:12,background:pl.best?'linear-gradient(150deg,#f0d48a,#caa24c)':'rgba(255,255,255,.06)',border:pl.best?'1px solid #f0d48a':'1px solid rgba(240,212,138,.4)',color:pl.best?'#2a2010':'#fff',cursor:'pointer',fontWeight:pl.best?800:700,fontSize:'clamp(14px,2.7vw,14px)',display:'flex',flexDirection:'column',alignItems:'center',gap:1}}>{pl.name}<span style={{fontSize:12 /* #553 q23 part 2a (his pick A, 12px minimum) */,color:pl.best?'rgba(40,30,10,.88)':'rgba(255,255,255,.62)',fontWeight:pl.best?700:600}}>{pl.price}</span></button>))}
               </div>
-              {/* #550 SEC-01: the test unlock (AUD-H14 hid it behind ct_protest) is gone from the bundle entirely - hiding the button had not removed the switch. */}
-            </>)}
+            ):(
+              <div data-ct="pro-coming" style={{textAlign:'center',padding:'6px 0 4px',color:'#f0d48a',lineHeight:1.4}}><div style={{fontSize:'clamp(15px,3.4vw,16px)',fontWeight:800}}>Pro is coming.</div><div style={{marginTop:2,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(240,212,138,.86)'}}>Nothing to buy yet.</div></div>
+              /* #550 SEC-01: the test unlock (AUD-H14 hid it behind ct_protest) is gone from the bundle entirely - hiding the button had not removed the switch. */
+            )}
             {upgradeMsg&&<div style={{marginTop:10,fontSize:'clamp(14px,2.5vw,14px)',color:'#f0d48a',lineHeight:1.45,textAlign:'center'}}>{upgradeMsg}</div>}
           </div>
           {cloudUser&&!outAsk&&!delAsk&&<div style={{display:'flex',gap:8,marginTop:14}}>
