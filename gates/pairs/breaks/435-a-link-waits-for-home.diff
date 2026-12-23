@@ -5,6 +5,6 @@ index 6a9a96cc..7ede5135 100644
 @@ -632,5 +632,4 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
      };
      let needed = false;
--    try { needed = /[?&](g|game|join|review)=/.test(location.search) || !!localStorage.getItem('ct_signin_redirect'); } catch(e) {}
+-    try { needed = /[?&](g|game|join|review)=/.test(location.search) || !!localStorage.getItem('ct_signin_redirect') || !!localStorage.getItem('ct_owner'); } catch(e) {}
      if (needed) cloudStart();
      else document.addEventListener('DOMContentLoaded', function(){ let n = 0;   // not 'load': a picture or a file that hangs would hold that back

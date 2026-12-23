@@ -11,7 +11,7 @@
 // #557 SP4 part C (jobs/spd-04-code-split-the-app-bundle-2026-12-15; claude/agents/SP4-split-design-557.md section 10, item 1).
 // WHY: index.html imported the four Firebase files (about 180 KB on the wire) in its head, so on a first visit they shared the line with app.js and
 //   Home came 0.86 s later for them (4.47 s against 3.61, CPU 4x, 1.6 Mbit/s, 150 ms). Now they are asked for once Home is drawn - or at once when
-//   this start needs them - and a call made before they have run waits for them instead of answering 'cloud-not-ready'.
+//   this start needs them (an account on the device, a link, a sign-in coming back) - and a call made before they have run waits for them instead of answering 'cloud-not-ready'.
 // HOW: the four addresses are answered here with stand-ins (gates 171 and 428's way: the page's content security policy still sees www.gstatic.com),
 //   and this gate holds them, lets them go, refuses them or never answers. window.__cl keeps every call the stand-ins received.
 //  TC-SP4C-1 on a first visit Home's tiles are drawn before any Firebase file is asked for; then all four are, also when a picture on the page
@@ -21,7 +21,8 @@
 //  TC-SP4C-3 the same first tap in the Home Screen app: one redirect when they come, no pop-up, and the mark for the way back is left.
 //  TC-SP4C-4 back from Google by redirect the files are asked for at once, before Home is drawn; with the account he is signed in with no message,
 //            and back with nothing the sign-in line says so - with the files slow both times.
-//  TC-SP4C-5 a returning signed-in player: with the files slow, his account's progress comes down and this device's is saved, once they are in.
+//  TC-SP4C-5 a returning signed-in player: the files are asked for at once, as before (his sync and his Pro look come no later); and with the files
+//            slow, his account's progress comes down and this device's is saved, once they are in.
 //  TC-SP4C-6 an invite link asks for the files at once and joins the game when they are in: the opponent's name is on screen, he has the free side.
 //  TC-SP4C-7 a server review's link asks for the files at once and watches that review when they are in.
 //  TC-SP4C-8 all 23 calls that answered 'cloud-not-ready' wait: made early each is made once when the files are in, with its own arguments, and its
@@ -121,6 +122,7 @@ const blocks={
       L.say(ran>0&&n(c,'getRedirectResult')===1&&(want==='signed in'?(t.includes(NAME)&&!/Sign-in did not/.test(t)):(!t.includes(NAME)&&/Sign-in did not come back to the app/.test(t))),T+'TC-SP4C-4 with the files slow he is '+(want==='signed in'?'signed in, with no message':'told sign-in did not come back'),{name:t.includes(NAME),said:(t.match(/Sign-in did not[^\n]*/)||[''])[0].slice(0,90),calls:c.calls.slice(0,8)});errsOk(b,T);await b.close();}},
   // ── C: a returning signed-in player ──
   C:async()=>{const T='kunal761 C: ';const {b,net}=await start('c',{signedIn:true,docs:{['users/'+UID]:{updatedAt:1,ctProgress:{ct_hideEval:'1'},pz:{streak:4,streakAt:1790000000000,best:9,xp:120,solved:{}}}}},'hold',{store:{ct_owner:UID}});
+    const c0=await cl(b);const first=Math.min(...Object.values(net.at));L.say(net.files().length===4&&!!c0.home&&first<c0.home,T+'TC-SP4C-5 a device with an account asks for the files at once, as before this change ('+(c0.home&&isFinite(first)?(c0.home-first)+' ms before Home':'-')+')',{at:net.at,home:c0.home});
     await b.settle(1500);const p0=await b.page.evaluate(()=>!!window.__ctSyncPulled);net.release();const done=await until(b,9000,()=>b.page.evaluate(()=>!!window.__ctSyncPulled));await b.settle(2500);
     const r=await b.page.evaluate((u)=>({pulled:window.__ctSyncPulled||null,he:localStorage.getItem('ct_hideEval'),doc:window.__cldoc?window.__cldoc('users/'+u):null}),UID);const c=await cl(b);
     L.say(!p0&&done>0&&r.he==='1'&&r.pulled&&r.pulled.applied>0,T+"TC-SP4C-5 with the files slow, his account's progress comes down once they are in ("+done+' ms after; applied '+(r.pulled&&r.pulled.applied)+', the switch he kept there reads '+r.he+')',{pulled:r.pulled,he:r.he});

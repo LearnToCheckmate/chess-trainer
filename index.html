@@ -237,8 +237,9 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
   <script>
   /* #557 SP4 part C: THE FOUR FIREBASE FILES (about 180 KB on the wire) ARE ASKED FOR ONCE HOME IS ON SCREEN. As a module script here they shared a
      first visit's line with app.js, and Home came 0.9 s later for it. They are asked for AT ONCE, beside app.js as before, when this start needs
-     them: an invite or a review link (?g=, ?review=), or a sign-in coming back from Google by redirect (ct_signin_redirect). And any call that
-     needs them asks for them itself (CTCloud._late). cloudRun is what the module script ran, unchanged; it runs once, when all four are in. */
+     them: this device has an account (ct_owner: its sync and its Pro look come no later than before, and the files are in its cache), an invite or a
+     review link (?g=, ?review=), or a sign-in coming back from Google by redirect (ct_signin_redirect). And any call that needs them asks for them
+     itself (CTCloud._late). cloudRun is what the module script ran, unchanged; it runs once, when all four are in. */
   (function(){ 'use strict';
     const CLOUD_WAIT_MS = 20000;   // how long a call waits for the files before it answers 'cloud-not-ready'
     function cloudRun(appMod, authMod, storeMod, fnMod){
@@ -631,7 +632,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       });
     };
     let needed = false;
-    try { needed = /[?&](g|game|join|review)=/.test(location.search) || !!localStorage.getItem('ct_signin_redirect'); } catch(e) {}
+    try { needed = /[?&](g|game|join|review)=/.test(location.search) || !!localStorage.getItem('ct_signin_redirect') || !!localStorage.getItem('ct_owner'); } catch(e) {}
     if (needed) cloudStart();
     else document.addEventListener('DOMContentLoaded', function(){ let n = 0;   // not 'load': a picture or a file that hangs would hold that back
       (function look(){
