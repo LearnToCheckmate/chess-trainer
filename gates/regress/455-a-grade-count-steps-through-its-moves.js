@@ -36,6 +36,7 @@
 // CONTROLS: gates/pairs/jobs/a-grade-count-steps-through-its-moves-2026-12-23.json.
 const L=require('../lib');const R=require('../drive/review');
 const GEOS=(process.env.CT_G455_GEOS||'kunal761,se,w812h375r,w568h320,w1280h800').split(',');
+const SHOT=process.env.CT_G455_SHOT||process.env.CT_SHOTS||'';   // where its pictures go: this gate's own folder (then drawn at twice the size), else the run's
 const ALL={kunal761:1};
 const SOME=[['White','Brilliant'],['Black','Inaccuracy'],['Black','Blunder']];
 const GR=['Brilliant','Great','Best','Excellent','Good','Book','Inaccuracy','Miss','Mistake','Blunder'];
@@ -102,7 +103,7 @@ L.run(async()=>{
     const keys=cs?[...new Set(cs.map(c=>c.side+' '+c.grade))]:[];
     L.say(!!cs&&cs.length===20&&keys.length===20&&bad.length===0,P+'TC-RV56a DENOMINATOR twenty counts, ten grades for White and Black, each the number of that player\'s moves of that grade: '+(bad.length?bad.join('; '):cs.map(c=>c.n).join(' ')),{n:cs&&cs.length,keys:keys.length,bad});
     if(!cs||!ow||keys.length!==20){L.say(b.errs.length===0,P+'TC-RV56i zero app errors ('+b.errs.length+')',b.errs.slice(0,3));await b.close();continue;}
-    if(side){if(process.env.CT_G455_SHOT)await b.page.screenshot({path:process.env.CT_G455_SHOT+'/455-'+geo+'-summary.png'}).catch(()=>{});const k=await b.page.evaluate(skills);
+    if(side){if(SHOT)await b.page.screenshot({path:SHOT+'/455-'+geo+'-summary.png'}).catch(()=>{});const k=await b.page.evaluate(skills);
       const none=k&&k.txt?/^Skills: (\d+) in this game$/.exec(k.txt):null;   // room for no name at all: the line says only how many there are
       const shown=k&&k.txt&&!none?k.txt.replace(/^Skills:?\s*/,'').replace(/ and (\d+) more$/,'').split(', ').filter(Boolean):[];const more=none?none[1]:k&&k.txt&&(/ and (\d+) more$/.exec(k.txt)||[])[1];const nm=k?k.names.length:0;
       const whole=(shown.length>0||!!none)&&shown.every((x,i)=>x===k.names[i]);const sums=shown.length+(+more||0)===nm;const tight=shown.length===nm||(k&&k.wideOf[shown.length]>k.box+0.01);
@@ -115,7 +116,7 @@ L.run(async()=>{
     for(const [s,g] of want){const key=s+' '+g,L0=ow[key];if(!L0.length){firstBad.push(key+': no such move in this game');continue;}
       await tapCount(key);let m=await look();const W=(k)=>g+' '+k+' of '+L0.length;
       if(!(m.ply===L0[0]&&!m.summary&&m.walk&&m.walk.txt===W(1)))firstBad.push(key+': on ply '+m.ply+' (wanted '+L0[0]+'), the chip '+(m.walk?'"'+m.walk.txt+'"':'absent')+' (wanted "'+W(1)+'")');
-      if(!shot&&m.walk){shot={key,m};if(process.env.CT_G455_SHOT)await b.page.screenshot({path:process.env.CT_G455_SHOT+'/455-'+geo+'-walk.png'}).catch(()=>{});}const went=[m.ply];
+      if(!shot&&m.walk){shot={key,m};if(SHOT)await b.page.screenshot({path:SHOT+'/455-'+geo+'-walk.png'}).catch(()=>{});}const went=[m.ply];
       for(let k=1;k<L0.length;k++){if(!m.walk||!m.walk.next||m.walk.next.off){walkBad.push(key+': no arrow to press at '+k+' of '+L0.length);break;}
         if(!(await tapEl(b.page.locator('button[aria-label="'+m.walk.next.name+'"]:visible'),450))){walkBad.push(key+': the arrow named "'+m.walk.next.name+'" could not be tapped');break;}m=await look();went.push(m.ply);if(!m.walk||m.walk.txt!==W(k+1))walkBad.push(key+': step '+(k+1)+' says '+(m.walk?'"'+m.walk.txt+'"':'nothing')+' (wanted "'+W(k+1)+'")');}
       if(!eq(went,L0))walkBad.push(key+': went '+went.join(', ')+' (wanted '+L0.join(', ')+')');nWalk+=went.length;
