@@ -16,6 +16,18 @@
 //   mate-length           'mate in N' where the engine's mate is not in N
 //   wins-not-won          'wins / could win' material, or a piece that 'can be taken' (a ladder rung), where the engine's line after the move does not net 1 or more
 //   gist-wins-not-won     'It wins the X' (the move's own gist) where the move plus the engine's reply line nets the mover less than 1
+// and of a move that is no slip (goodClaims, RV58, batch 18 B4), each with its own reading of the board (hits, passed, swap below) beside the engine's facts:
+//   mate-next-unsaid        the engine shows the mover mating within five moves after the move, and the sentence says no mate
+//   mate-next-not-engine    'mate comes next move / within N moves' where the engine's mate for the mover is not in N
+//   quicker-mate-unsaid     the mover had mate in one or two, played a slower move, and the sentence does not name the mate
+//   quicker-mate-not-mate   'X was mate at once / in two' where X does not mate at once, or some reply to it escapes mate next move
+//   double-check            'is double check' where fewer than two pieces give check, or a double check a Best, Excellent or Good sentence does not call one
+//   passed-made             'makes a passed pawn' of a pawn that was passed already, or that is not passed after it
+//   passed-steps            'the passed pawn is N steps from a queen' of a pawn that was not passed before the move, or is not N steps away
+//   open-file               'puts a rook on the open X file' where the rook stood on that file already, or a pawn stands on it
+//   backs-up / saves        'backs up the X on sq' where no guard was added; 'saves the X on sq' where taking it won as much before the move as after
+//   clause-twice            the same clause twice in one sentence
+//   opening-word            Best, Excellent and Good open with their own word ('An excellent move.'), and no other grade opens with one of them
 // usage (module): const T=require('./explain-truth'); T.walk(E, {games}) -> {rows, plies, games}; T.judge(row) -> [causes]
 'use strict';
 const fs=require('fs'),path=require('path');
@@ -61,8 +73,40 @@ function walk(E,opts){opts=opts||{};const {P,D,F}=load();const facts=F.facts;con
       rows.push({id,i,mv:(Math.floor(i/2)+1)+(i%2?'...':'.')+R.plies[i].san,label:Lb,slip:/^(Blunder|Mistake|Inaccuracy|Miss)$/.test(Lb),
         line:t?(t.line||''):'',more:t?(t.more||''):'',rung:t?(t.rung||''):'',coach,pos:R.positions[i],move:R.plies[i].move,post:R.positions[i+1],eng:ENG[i],a,san:R.plies[i].san});}}
   return {rows,games,plies,noFacts};}
+/* RV58: a good move's claims. THIS FILE'S OWN READING OF A BOARD, none of the app's: hits - does the piece on r,c attack tr,tc; passed - no pawn of theirs ahead of it on its file or
+   a neighbour; swap - what the side to move nets by taking on a square and taking again, each side free to stop. Returns [{k:the cause, q:what was read}]; `met` (an object) counts the
+   claims judged, so a caller can hold that none was judged over nothing. */
+function hits(b,r,c,tr,tc){const p=b[r][c];if(!p||(r===tr&&c===tc))return false;const dr=tr-r,dc=tc-c,ar=Math.abs(dr),ac=Math.abs(dc);
+  if(p.t==='n')return ar*ac===2;if(p.t==='k')return Math.max(ar,ac)===1;if(p.t==='p')return ac===1&&dr===(p.c==='w'?-1:1);
+  const di=ar===ac,st=!dr||!dc;if(p.t==='b'?!di:p.t==='r'?!st:!(di||st))return false;const sr=Math.sign(dr),sc=Math.sign(dc);for(let y=r+sr,x=c+sc;y!==tr||x!==tc;y+=sr,x+=sc)if(b[y][x])return false;return true;}
+const hitBy=(b,side,r,c)=>{let n=0;for(let y=0;y<8;y++)for(let x=0;x<8;x++)if(b[y][x]&&b[y][x].c===side&&hits(b,y,x,r,c))n++;return n;};
+const passed=(b,r0,c0,me)=>{for(let c=Math.max(0,c0-1);c<=Math.min(7,c0+1);c++)for(let r=r0+(me==='w'?-1:1);r>=0&&r<8;r+=me==='w'?-1:1)if(b[r][c]&&b[r][c].t==='p'&&b[r][c].c!==me)return false;return true;};
+function swap(E,g,r,c){const t=g.board[r][c];if(!t)return 0;const caps=E.getLegal(g).filter(m=>m.tr===r&&m.tc===c);if(!caps.length)return 0;const w=(m)=>V[g.board[m.fr][m.fc].t]||100;let m=caps[0];for(const x of caps)if(w(x)<w(m))m=x;
+  return Math.max(0,(V[t.t]||0)-swap(E,E.makeMove(g,m),r,c));}
+const NW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8},PT={pawn:'p',knight:'n',bishop:'b',rook:'r',queen:'q'};
+const mates=(E,g)=>E.getLegal(g).some(m=>E.getStatus(E.makeMove(g,m))==='checkmate');   // the side to move at g has a mate in one
+function goodClaims(E,row,met){const out=[],l=row.line||'',M=row.pos.turn,Ot=M==='w'?'b':'w',m=row.move,b0=row.pos.board,b1=row.post.board,pc=b0[m.fr][m.fc];const n=(k)=>{if(met)met[k]=(met[k]||0)+1;},bad=(k,q)=>out.push({k,q});let q;
+  const over=E.getStatus(row.post)==='checkmate'||/^(?:Checkmate|Stalemate)\b/.test(l),raw=row.eng&&row.eng.raw,pre=raw&&raw.pre,post=raw&&raw.post,plain=/^(?:Best|Excellent|Good)$/.test(row.label);
+  const mN=post&&post.mate!=null&&post.mate<0?-post.mate:0;   // post is the other side's frame: below 0 the mover mates
+  if(raw&&!over&&row.label!=='Book'){
+    if(mN>=1&&mN<=5){n('mate-next');if(!/\bmates?\b/i.test(l))bad('mate-next-unsaid','the engine mates in '+mN);}
+    if((pre&&pre.mate===1)||(pre&&pre.mate===2&&mN!==1)){n('quicker-mate');if(!/\bwas mate (?:at once|in two)\b/.test(l))bad('quicker-mate-unsaid','the mover had mate in '+pre.mate);}}
+  if((q=/\bmate comes (?:next move|within (\w+) moves)\b/i.exec(l))){n('mate-said');if(raw&&(q[1]?NW[q[1]]:1)!==mN)bad('mate-next-not-engine',q[0]+', the engine '+(mN||'no mate'));}
+  if((q=/(\S+?)(?: with check)? was mate (at once|in two)\b/.exec(l))){n('quicker-said');const san=q[1].replace(/^\d+\.+|^\.\.\./,'');const x=E.getLegal(row.pos).find(z=>E.toSAN(row.pos,z,E.applyMove(b0,z)).replace(/[+#]$/,'')===san);
+    const g=x&&E.makeMove(row.pos,x);const ok=!!g&&(q[2]==='at once'?E.getStatus(g)==='checkmate':(()=>{const rs=E.getLegal(g);return rs.length>0&&rs.every(z=>mates(E,E.makeMove(g,z)));})());if(!ok)bad('quicker-mate-not-mate',q[0]);}
+  {let k=null;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b1[r][c]&&b1[r][c].t==='k'&&b1[r][c].c===Ot)k=[r,c];const two=!!k&&hitBy(b1,M,k[0],k[1])>=2,says=/\bis double check\b/.test(l);if(two||says)n('double-check');
+   if(says!==two&&(says||(plain&&!over&&!/ was mate /.test(l))))bad('double-check',two?'two pieces give check and it is not said':'fewer than two pieces give check');}
+  if(/\bmakes a passed pawn\b/.test(l)){n('passed-made');if(pc.t!=='p'||passed(b0,m.fr,m.fc,M)||!passed(b1,m.tr,m.tc,M))bad('passed-made','passed before: '+(pc.t==='p'&&passed(b0,m.fr,m.fc,M)));}
+  if((q=/\bthe passed pawn is (\w+) steps? from a queen\b/i.exec(l))){n('passed-steps');const left=M==='w'?m.tr:7-m.tr;if(pc.t!=='p'||m.promo||!passed(b0,m.fr,m.fc,M)||!passed(b1,m.tr,m.tc,M)||NW[q[1]]!==left)bad('passed-steps',q[0]+', counted '+left);}
+  if((q=/\bputs a rook on the open ([a-h]) file\b/.exec(l))){n('open-file');const c='abcdefgh'.indexOf(q[1]);if(pc.t!=='r'||m.tc!==c||m.fc===c||b1.some(r=>r[c]&&r[c].t==='p'))bad('open-file',q[0]);}
+  for(const x of l.matchAll(/\b(backs up|saves) (?:(?:your|their|the|White’s|Black’s) )?(pawn|knight|bishop|rook|queen) on ([a-h][1-8])\b/g)){n(x[1]);const r=8-(+x[3][1]),c='abcdefgh'.indexOf(x[3][0]),p=b1[r][c];
+    if(!p||p.c!==M||p.t!==PT[x[2]])bad(x[1]==='saves'?'saves':'backs-up',x[0]+': no such piece there');
+    else if(x[1]==='backs up'?hitBy(b1,M,r,c)<=hitBy(b0,M,r,c):swap(E,row.post,r,c)>=swap(E,{...row.pos,turn:Ot,ep:null},r,c))bad(x[1]==='saves'?'saves':'backs-up',x[0]);}
+  {const cl=l.split(/\. |, and |, but /).map(x=>x.replace(/^It /,'').replace(/^it /,'').replace(/\.$/,'').trim()).filter(Boolean),tw=cl.find((x,i)=>cl.indexOf(x)!==i);n('sentence');if(tw)bad('clause-twice',tw);}
+  if(!over){const w=/^(?:(?:White|Black|Your opponent)’s |The |An? )?(best|excellent|good) move\b/i.exec(l),want={Best:'best',Excellent:'excellent',Good:'good'}[row.label]||'';if(want)n('opening-word');if((w?w[1].toLowerCase():'')!==want)bad('opening-word',(w?w[1]:'no grade word')+' under '+row.label);}
+  return out;}
 // the judge: the causes a row's sentences are wrong by, read against the engine facts with this file's own code
-function judge(E,row){const out=[];const e=row.eng;if(!e)return out;const M=row.pos.turn,Ot=M==='w'?'b':'w';
+function judge(E,row){const out=row.slip?[]:goodClaims(E,row).map(x=>x.k);const e=row.eng;if(!e)return out;const M=row.pos.turn,Ot=M==='w'?'b':'w';
   const texts=[row.line,row.more,row.coach].filter(Boolean);const all=texts.join(' ');const saysMate=/\bmate\b/.test(all);
   const pre=e.raw.pre,post=e.raw.post,thr=e.raw.thr;
   if(row.slip){
@@ -88,6 +132,9 @@ function judge(E,row){const out=[];const e=row.eng;if(!e)return out;const M=row.
          are borne out when the line, with one quiet move more allowed, nets a pawn or more AND takes a piece the sentence names on the square it names. */
       const nmd=(row.line.match(/(?:pawn|knight|bishop|rook|queen) on [a-h][1-8]\b/g)||[]).map(x=>x.slice(-2));
       if(!won&&nmd.length&&/can be taken |attacking /.test(row.line)){const L1=lineNet(E,row.post,post.pv,1);won=(L1.mate||L1.net-v>=1)&&lineTakesOn(E,row.post,post.pv,nmd);}
+      // a loss that comes after a quiet reply and a quiet answer (17...Qf7 18.Bb3 O-O-O 19.Nxe4 Nxe4 20.Rxe4) is past the same point: borne out when the sentence quotes the moves that win it and
+      // the line, with one quiet move more allowed, nets a pawn or more (gate 443 TC-RV51i replays the quoted moves and counts what they win, by name)
+      if(!won&&/(?:could win|wins?) [^.:]+: (?:\d+\.|\.\.\.)/.test(row.line)){const L1=lineNet(E,row.post,post.pv,1);won=L1.mate||L1.net-v>=1;}
       if(!won&&!(post.mate>0))out.push('wins-not-won');}
   }
   const gw=/\bIt wins (?:the|a|your|their|White’s|Black’s) (pawn|knight|bishop|rook|queen)\b/.exec(row.line);
@@ -137,4 +184,4 @@ function lineJudge(E,opts){opts=opts||{};const {F}=load();const out={lines:0,hit
     (rows||[]).forEach((o,i)=>{const m=/\bhits the (\w+) on ([a-h][1-8])/.exec(o.why||'');if(!m)return;out.hits++;const r=8-(+m[2][1]),c='abcdefgh'.indexOf(m[2][0]);
       if(!ms.slice(i+1).some(x=>(x.fr===r&&x.fc===c)||(x.tr===r&&x.tc===c)))out.bad.push({fen,row:i,san:o.san,why:o.why});});}
   return out;}
-module.exports={load,walk,judge,lineJudge,lineNet,cpW,key,drillRows,drillCard,drillJudge};
+module.exports={load,walk,judge,goodClaims,lineJudge,lineNet,cpW,key,drillRows,drillCard,drillJudge};
