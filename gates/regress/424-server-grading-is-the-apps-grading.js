@@ -27,7 +27,7 @@
 // gate holds the grading step, on recorded output. The order of functions/review-run.js's steps is 356's. Nothing is deployed or switched on.
 // THE SET: the first 12 of his 40 games by default (about 800 moves; a cached review takes about 25 s a game to open in the harness, so all
 // forty is about 17 minutes and is run by hand: CT_G424_GAMES=40). CT_G424_GAMES=<n> takes the first n; the DENOMINATOR line prints n.
-// CONTROL-RECORD: PENDING
+// CONTROL-RECORD: a572104d 2026-12-23 total=9 red=3 scope=env:CT_G424_GAMES=3 how=#557 batch 18 B1 RV10 (the app side the trial bundle 23eb0b0cf7d8 of a572104d's chess.jsx; the first three games, 200 moves): THE SERVER'S COPY'S GRADING LINE CHANGED - functions/review-core.gen.js CLS_BANDS2 [10,'Inaccuracy'] made [14,'Inaccuracy'] (pairs break the-server-copy-grades-on-another-band) - both TC-R557gp1 lines red (the copy is not what chess.jsx generates; its text's md5 00e0dc83476a is not the 34d43ab27af1 it names) and TC-R557gp3's move-by-move line red at 193 of 200 (seven of his Mistakes graded Inaccuracy by the server, 14...d5 of game 0 the first); the three DENOMINATOR lines, the grade-names line and gp4 green. The unbroken tree reads 9 pass, 0 fail on the same bundle and set
 const L=require('../lib');const RV=require('../drive/review');
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const ROOT=path.join(__dirname,'..','..'),FN=path.join(ROOT,'functions'),FX=path.join(__dirname,'..','fixtures','kunal');
