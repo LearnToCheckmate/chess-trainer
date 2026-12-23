@@ -82,7 +82,7 @@ const readCnt=(b,c)=>b.page.evaluate((c)=>{
   const tx=(re)=>{const r=new RegExp(re[0],re[1]);return [...document.querySelectorAll('div,span')].filter(e=>vis(e)&&e.getBoundingClientRect().top>=gb&&[...e.childNodes].some(x=>x.nodeType===3)&&r.test((e.textContent||'').trim())).map(e=>({...R(e),txt:e.textContent.trim().slice(0,40)})).sort((p,q)=>p.w-q.w)[0]||null;};
   return {prev:by(c.prev),next:by(c.next),hint,txt:tx(c.txt),sub:tx(c.sub),board:g?R(g):null};},{prev:c.prev,next:c.next,txt:[c.txt.source,c.txt.flags],sub:[c.sub.source,c.sub.flags]});   /* a RegExp does not cross into the page: its source and flags do */
 L.run(async()=>{
-  const GEOS=(process.env.CT_G378_GEOS||'kunal761,390,se').split(',');const ONLY=(process.env.CT_G378_ONLY||'').split(',').filter(Boolean);
+  const GEOS=(process.env.CT_G378_GEOS||'kunal761,390,se').split(',');const ONLY=(process.env.CT_G378_ONLY||'').split(',').filter(Boolean);const SKIP=(process.env.CT_G378_SKIP||'').split(',').filter(Boolean);   /* CT_G378_SKIP=ov leaves block (k) out (the base pairs job: block (k) is graded by its own job file); a scoped run is never the whole gate */
   for(const geo of GEOS)for(const sc of SCREENS){if(ONLY.length&&!ONLY.includes(sc.k))continue;
     const tag=geo+' '+sc.k;const b=await L.launch({geo,name:'g378-'+sc.k+'-'+geo,store:Object.assign({ct_pool:'3'},sc.store||{})});await b.open();let ok=true;
     try{await sc.go(b);await b.settle(1200);}catch(e){ok=false;L.note(tag+' could not reach the screen: '+(e&&e.message||e).toString().split('\n')[0]);}
@@ -182,4 +182,100 @@ L.run(async()=>{
     const {back,more,menu}=r;
     L.say(ok&&!!back&&!!more&&!!menu&&Math.abs(back.t-more.t)<=1&&Math.abs(more.t-menu.t)<=1&&back.r<=more.l&&more.r<=menu.l&&menu.l-more.r<=8&&menu.r<=r.vw-7,'TC-LY24j '+tag+' the header is Back, then More just left of the menu, on one line ('+[back&&('Back@'+back.l),more&&('More@'+more.l),menu&&('Menu@'+menu.l)].join(' | ')+')',r);
     L.say(b.errs.length===0,'TC-LY24j '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}
+  // (k) THE COACH SCREEN AND ACHIEVEMENTS TAKE THE ONE HEADER [batch 18 B2, LY24's second part; the lead's items A and B of 23 Dec 2026, from the
+  // orchestrator's audit of a trial of 356f686c (run-answers-2 v95 item 4 and v96 item 5): two misses against his one-header pick]. Both are
+  // full-screen layers over another page (the coach's plan over Home, Achievements over the Review list) and each drew a top row of its own: a grey
+  // pill ('‹ Home' / '‹ Back') 32 tall, no menu, the title a row lower. Each takes the one header - Home where it goes Home (the coach), the back
+  // chevron where it goes back a screen (Achievements), the title in the row, the menu at the right - and on the coach screen the plan's buttons
+  // (Review, Solve, Learn ...) are 44 tall and 'Drill the lines you know, move by move' wraps instead of being cut; the badge grid is as it was.
+  // WHAT IT READS: the screen's layer is found by its WORDS ("Today's plan" / 'N of M unlocked') and is the fixed layer a finger meets at the
+  // screen's centre; its header row is the band of the layer's TOPMOST control, found by place - never by a hook this change adds (#432) - so the
+  // tree before is read for what it draws (one pill, no menu, no title in the row) and reddens for that. SIZES: kunal761, se, his phone as the Home
+  // Screen app (real insets 51/31, which kunal761's ct_safe does not hand to env()), and SIDEWAYS 761x375 and 812x375 BARE AND WITH THE REAL INSETS
+  // 0,21,47,47 (L.launch realInsets): with the insets the row's two corners must sit 8 inside the safe area, not under the notch band.
+  // CT_G378_ONLY=ov runs this block alone; ov-coach / ov-achievements one screen of it.
+  const OV=[
+    {k:'coach',left:'home',title:/^Your coach$/,anchor:"^Today's plan$",titleLoose:'^Your coach$',
+     go:async b=>{await H.states['home-coachline'](b);},
+     back:b=>b.page.evaluate(()=>{const top=e=>{const q=e.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));};
+       return [...document.querySelectorAll('button')].some(e=>/^\u{1F393}/u.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>1)&&![...document.querySelectorAll('div,span')].some(e=>e.children.length===0&&/^Today's plan$/.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);}),backWords:'Home (its coach line on screen)'},
+    {k:'achievements',left:'back',title:/^Achievements$/,anchor:'^\\d+ of \\d+ unlocked$',titleLoose:'Achievements$',
+     go:async b=>{await RV.states['list-stored'](b);await b.settle(500);
+       await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(x=>/^your progress/i.test((x.innerText||'').trim()));if(x){x.scrollIntoView({block:'center'});x.click();}});await b.settle(500);
+       await b.page.evaluate(()=>{const x=[...document.querySelectorAll('span')].find(x=>x.children.length===0&&(x.textContent||'').trim()==='Achievements');if(x){x.scrollIntoView({block:'center'});x.click();}});},
+     back:b=>b.page.evaluate(()=>{const top=e=>{const q=e.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));};
+       const y=[...document.querySelectorAll('button')].find(x=>/^your progress/i.test((x.innerText||'').trim()));return !!y&&top(y)&&![...document.querySelectorAll('div,span')].some(e=>e.children.length===0&&/^\d+ of \d+ unlocked$/.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);}),backWords:'the Review list (Your progress on top)'}];
+  const OVCELLS=[{tag:'kunal761',geo:'kunal761',it:51,il:0,ir:0},{tag:'se',geo:'se',it:0,il:0,ir:0},{tag:'app',app:true,it:51,il:0,ir:0},
+    {tag:'w761h375-bare',geo:'w761h375',it:0,il:0,ir:0},{tag:'w761h375-insets',geo:'w761h375',ins:'0,21,47,47',it:0,il:47,ir:47},
+    {tag:'w812h375-bare',geo:'w812h375',it:0,il:0,ir:0},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47',it:0,il:47,ir:47}];
+  const readOv=(b,o)=>b.page.evaluate((o)=>{
+    const r1=x=>Math.round(x*10)/10;const R=e=>{const q=e.getBoundingClientRect();return {l:r1(q.left),r:r1(q.right),t:r1(q.top),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)};};
+    const shown=e=>{for(let x=e;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity<0.05)return false;}return true;};
+    const vis=e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&shown(e);};
+    const own=e=>[...e.childNodes].filter(c=>c.nodeType===3&&c.textContent.trim()).map(c=>c.textContent.trim()).join(' ');
+    const leafs=[...document.querySelectorAll('div,span')].filter(e=>e.children.length===0&&vis(e));
+    const an=leafs.find(e=>new RegExp(o.anchor).test((e.textContent||'').trim()));if(!an)return {up:false};
+    let lay=an;while(lay&&getComputedStyle(lay).position!=='fixed')lay=lay.parentElement;if(!lay)return {up:false};
+    const c=document.elementFromPoint(innerWidth/2,innerHeight/2);const onTop=!!c&&lay.contains(c);
+    const all=[...lay.querySelectorAll('button,[role=button]')].filter(vis).map(e=>({n:e.getAttribute('aria-label')||'',txt:(e.innerText||'').replace(/\s+/g,' ').trim(),svg:!!e.querySelector('svg'),...R(e)}));
+    /* THE HEADER ROW: the band of the layer's topmost control, by place */
+    const first=all.slice().sort((p,q)=>p.t-q.t||p.l-q.l)[0]||null;const inRow=x=>{const cy=(x.t+x.b)/2;return !!first&&cy>=first.t-0.5&&cy<=first.b+0.5;};
+    const btns=all.filter(inRow).sort((p,q)=>p.l-q.l);
+    const texts=[];for(const e of lay.querySelectorAll('div,span')){if(e.closest('button,[role=button]'))continue;const t=own(e);if(!t||!shown(e))continue;const q=R(e);if(q.w<=2||q.h<=2||!inRow(q))continue;
+      const cs=getComputedStyle(e);texts.push({txt:t,ff:cs.fontFamily,col:cs.color,fs:parseFloat(cs.fontSize),cut:e.scrollWidth>e.clientWidth+0.5||e.scrollHeight>e.clientHeight+1,...q});}
+    const tw=leafs.filter(e=>lay.contains(e)&&new RegExp(o.titleLoose).test((e.textContent||'').trim())).map(e=>({txt:(e.textContent||'').trim(),...R(e)}))[0]||null;
+    /* every control and every text of the screen, for the side bands and for cut text */
+    const things=[...lay.querySelectorAll('button,[role=button],div,span')].filter(e=>vis(e)&&(e.matches('button,[role=button]')||!!own(e)));
+    let minL=1e9,maxR=-1e9;for(const e of things){const q=e.getBoundingClientRect();if(q.left<minL)minL=q.left;if(q.right>maxR)maxR=q.right;}
+    const cut=things.filter(e=>!!own(e)).filter(e=>{const cs=getComputedStyle(e);return ((cs.overflowX!=='visible'||cs.textOverflow==='ellipsis')&&e.scrollWidth>e.clientWidth+0.5)||(cs.overflowY!=='visible'&&e.scrollHeight>e.clientHeight+1);})
+      .map(e=>({txt:own(e).slice(0,50),sw:e.scrollWidth,cw:e.clientWidth,sh:e.scrollHeight,ch:e.clientHeight}));
+    const out={up:true,onTop,vw:innerWidth,vh:innerHeight,btns,texts,tw,first,minL:r1(minL),maxR:r1(maxR),cut,over:lay.scrollWidth>lay.clientWidth+1};
+    if(o.k==='coach'){const card=an.parentElement;out.plan=card?[...card.querySelectorAll('button')].filter(vis).map(e=>({txt:(e.innerText||'').trim(),...R(e)})):[];
+      const d=leafs.find(e=>lay.contains(e)&&/^Drill the lines you know, move by move$/.test((e.textContent||'').trim()));
+      out.drill=d?{...R(d),sw:d.scrollWidth,cw:d.clientWidth,ws:getComputedStyle(d).whiteSpace,lines:Math.round(d.getBoundingClientRect().height/(parseFloat(getComputedStyle(d).lineHeight)||parseFloat(getComputedStyle(d).fontSize)*1.2))}:null;}
+    else{const g=[...lay.querySelectorAll('div')].find(d=>getComputedStyle(d).display==='grid'&&d.children.length>=4);
+      out.grid=g?{n:g.children.length,cols:getComputedStyle(g).gridTemplateColumns.split(' ').length,w:R(g).w,l:R(g).l,card:(q=>[q.w,q.h])(R(g.children[0]))}:null;}
+    return out;},{k:o.k,anchor:o.anchor,titleLoose:o.titleLoose});
+  /* the badge grid as it was on the tree before (bc3dabc1's chess.jsx, trial c4d124d7c3c0; this block's own reading): [cards, grid width, first card width, first card height] */
+  const GRID_WANT={};
+  for(const cell of OVCELLS)for(const sc of OV){if(SKIP.includes('ov'))continue;if(ONLY.length&&!ONLY.includes('ov')&&!ONLY.includes('ov-'+sc.k))continue;
+    const tag='TC-LY24k '+cell.tag+' '+sc.k;
+    const b=cell.app?await L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name:'g378k-'+sc.k+'-app',store:Object.assign({},L.HOME_SCREEN_APP.store,{ct_pool:'3'})})))
+      :await L.launch(Object.assign({geo:cell.geo,name:'g378k-'+sc.k+'-'+cell.tag,store:{ct_pool:'3'}},cell.ins?{realInsets:cell.ins}:{}));
+    await b.open();let ok=true;try{await sc.go(b);await b.settle(1100);}catch(e){ok=false;L.note(tag+' could not reach the screen: '+String(e&&e.message||e).split('\n')[0]);}
+    const m=await readOv(b,sc);
+    L.say(ok&&m.up&&m.onTop,tag+' PRECONDITION the screen is up: its words are on screen in a fixed layer that a finger meets at the screen\'s centre (up '+m.up+', on top '+m.onTop+')',{up:m.up,onTop:m.onTop});
+    if(!m.up){L.say(false,tag+' the header row could not be read: the screen is not up',m);await b.close();continue;}
+    const [lf,mn]=[m.btns[0],m.btns[m.btns.length-1]];const wantL=cell.il+8,wantR=m.vw-cell.ir-8,wantT=cell.it+2;
+    L.say(m.btns.length===2&&!!lf&&!!mn&&Math.abs(lf.l-wantL)<=1&&Math.abs(lf.w-44)<=1&&Math.abs(lf.h-44)<=1&&mn.n==='Menu and settings'&&Math.abs(mn.r-wantR)<=1&&Math.abs(mn.w-44)<=1&&Math.abs(mn.h-44)<=1&&Math.abs(lf.t-mn.t)<=1&&Math.abs(lf.t-wantT)<=1,
+      tag+' the top row holds exactly two controls: the left one 44x44 at x '+wantL+', the menu 44x44 ending at '+wantR+', level, the row at '+wantT+' ('+m.btns.map(x=>(x.n||x.txt)+'@'+x.l+','+x.t+' '+x.w+'x'+x.h).join(' | ')+')',m.btns);
+    const isHome=!!lf&&lf.n==='Home'&&/\u{1F3E0}/u.test(lf.txt),isBack=!!lf&&lf.svg&&!/[A-Za-z0-9]/.test(lf.txt)&&!/\u{1F3E0}/u.test(lf.txt);
+    L.say(sc.left==='home'?isHome:isBack,tag+' the left control is the '+(sc.left==='home'?'colourful Home (named Home, the house)':'back chevron (an svg, no words)')+' (read: "'+(lf&&lf.n)+'" "'+(lf&&lf.txt)+'" svg '+(lf&&lf.svg)+')',lf);
+    const t=m.texts.length===1?m.texts[0]:null;
+    L.say(!!t&&sc.title.test(t.txt)&&t.col==='rgb(255, 255, 255)'&&/Playfair/.test(t.ff)&&Math.abs((t.l+t.r)/2-m.vw/2)<=2&&!t.cut,
+      tag+' ONE text in the top row and it is the title "'+(t&&t.txt)+'", white, in the heading face, centred on the screen ('+(t&&((t.l+t.r)/2))+' of '+(m.vw/2)+'), not cut (in the row: '+(m.texts.map(x=>'"'+x.txt+'"').join(', ')||'none')+'; the title\'s words are at '+(m.tw?(m.tw.l+','+m.tw.t+' "'+m.tw.txt+'"'):'nowhere')+')',{texts:m.texts,tw:m.tw});
+    if(cell.il||cell.ir)L.say(m.minL>=cell.il-0.5&&m.maxR<=m.vw-cell.ir+0.5,tag+' nothing of the screen is inside the side bands: its controls and text run '+m.minL+'..'+m.maxR+' (the safe area is '+cell.il+'..'+(m.vw-cell.ir)+')',{minL:m.minL,maxR:m.maxR});
+    else L.note(tag+' (side bands) no side insets at this size: the screen\'s controls and text run '+m.minL+'..'+m.maxR+' of '+m.vw);
+    L.say(!m.over,tag+' the screen has nothing to scroll sideways',{over:m.over});
+    if(sc.k==='coach'){
+      L.say(!!m.plan&&m.plan.length>=1,tag+' DENOMINATOR the plan\'s buttons are found in the Today\'s plan card ('+(m.plan||[]).map(x=>x.txt).join(', ')+')',m.plan);
+      L.say(!!m.plan&&m.plan.length>=1&&m.plan.every(x=>x.h>=43.5&&x.w>=43.5),tag+' each plan button is at least 44 tall and 44 wide ('+(m.plan||[]).map(x=>x.txt+' '+x.w+'x'+x.h).join(', ')+')',m.plan);
+      L.say(!!m.drill,tag+' DENOMINATOR the line "Drill the lines you know, move by move" is on the screen',m.drill);
+      L.say(!!m.drill&&!(m.drill.sw>m.drill.cw+0.5),tag+' that line is whole, not cut by its box: it needs '+(m.drill&&m.drill.sw)+' and has '+(m.drill&&m.drill.cw)+' ('+(m.drill&&m.drill.lines)+' line(s), white-space '+(m.drill&&m.drill.ws)+')',m.drill);
+    }else{const gw=(GRID_WANT[cell.tag]||null);
+      L.say(!!m.grid&&m.grid.n>=4,tag+' DENOMINATOR the badge grid is found ('+(m.grid&&m.grid.n)+' cards)',m.grid);
+      L.say(!!m.grid&&!!gw&&m.grid.n===gw[0]&&m.grid.cols===2&&Math.abs(m.grid.w-gw[1])<=0.6&&Math.abs(m.grid.card[0]-gw[2])<=0.6&&Math.abs(m.grid.card[1]-gw[3])<=0.6,
+        tag+' the badge grid is as it was: '+(m.grid&&m.grid.n)+' cards in '+(m.grid&&m.grid.cols)+' columns, '+(m.grid&&m.grid.w)+' wide, the first card '+(m.grid&&m.grid.card.join('x'))+' (want '+(gw?gw[0]+' cards, '+gw[1]+' wide, '+gw[2]+'x'+gw[3]:'no pin at this size')+')',m.grid);}
+    L.say(m.cut.length===0,tag+' no text on the screen is cut by its own box ('+(m.cut.map(x=>'"'+x.txt+'" needs '+x.sw+' of '+x.cw).join('; ')||'none')+')',m.cut);
+    /* the menu opens over the screen and the screen is still there when it closes */
+    let sheet=null,still=null;
+    if(mn&&mn.n==='Menu and settings'){await b.page.mouse.click(mn.l+mn.w/2,mn.t+mn.h/2);await b.settle(700);
+      sheet=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="menu-sheet"]');if(!e)return false;const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;const h=document.elementFromPoint(q.left+q.width/2,q.top+Math.min(q.height/2,60));return !!h&&e.contains(h);});
+      await b.page.keyboard.press('Escape');await b.settle(500);const m2=await readOv(b,sc);still=!!m2.up&&!!m2.onTop;}
+    L.say(sheet===true&&still===true,tag+' the menu button opens the menu over the screen (sheet on top '+sheet+') and the screen is still up when it closes ('+still+')',{sheet,still});
+    /* the left control takes the player back to the page under it */
+    let gone=null;if(lf){await b.page.mouse.click(lf.l+lf.w/2,lf.t+lf.h/2);await b.settle(900);gone=await sc.back(b);}
+    L.say(gone===true,tag+' the left control goes back: the screen is gone and '+sc.backWords+' ('+gone+')',{gone});
+    L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));
+    await b.close();}
 },'378-one-header-pattern');
