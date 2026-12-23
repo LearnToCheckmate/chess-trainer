@@ -160,7 +160,7 @@ L.run(async()=>{
     const mk=(f)=>{const o={keys:{...M.keys},games:JSON.parse(J(M.games))},m=P(o.keys.ct_syncmeta);o.t=(k,t)=>{m.t[k]=t;};o.s=(k,id,p)=>{(m.s[k]=m.s[k]||{})[id]=p;};o.j=(k,g)=>{const v=P(o.keys[k]);o.keys[k]=J(g(v)||v);};f(o);o.keys.ct_syncmeta=J(m);return {keys:o.keys,games:o.games};};
     const cards=P(M.keys.ct_mymistakes),gone=cards[3].fen,fresh='8/8/8/4k3/8/8/4K3/7R w - - 0 1';
     const N=mk(o=>{o.keys.ct_movedin=J({at:M.T});o.keys.ct_elo='1300';o.t('ct_elo',X);o.keys.ct_theme='1';o.j('ct_mymistakes',v=>v.filter(c=>c.fen!==gone));o.t('ct_mymistakes',X);o.s('ct_mymistakes',gone,[cards[3].ts,X]);
-      o.j('ct_accts',v=>v.filter(x=>x!=='cc:followed-two'));o.t('ct_accts',X);o.s('ct_accts','cc:followed-two',[M.T,X]);delete o.games['cc:followed-two'];o.j('chesstrainer.progress.v1',v=>{v.streak=2;v.streakAt=X;v.solved.p700=1;v.xp=19000;});o.j('ct_daily',v=>{v.date='2099-01-02';v.streak=43;});});
+      o.j('ct_accts',v=>v.filter(x=>x!=='cc:followed-two'));o.t('ct_accts',X);o.s('ct_accts','cc:followed-two',[M.T,X]);delete o.games['cc:followed-two'];o.j('chesstrainer.progress.v1',v=>{v.streak=2;v.streakAt=X;v.solved.p700=1;v.xp=19000;});o.j('ct_daily',v=>{v.date=new Date().toISOString().slice(0,10);v.streak=43;});});
     const O=mk(o=>{o.keys.ct_moved=J({said:1,at:M.T});o.keys.ct_elo='1260';o.t('ct_elo',X-D/2);o.keys.ct_theme='3';o.j('ct_mymistakes',v=>[{...v[0],fen:fresh,ts:X},...v.slice(0,-1)]);o.t('ct_mymistakes',X-1000);o.s('ct_mymistakes',fresh,[X,0]);
       o.j('ct_learnprog',v=>{v['A lesson learned there']={learned:true,days:['2026-12-21'],bseq:1};});o.t('ct_learnprog',X);o.j('chesstrainer.progress.v1',v=>{v.solved.p701=1;v.streak=33;v.streakAt=X-D/2;v.best=33;});
       o.j('ct_accts',v=>v.concat('li:new-one'));o.t('ct_accts',X-1000);o.s('ct_accts','li:new-one',[X,0]);o.games['li:new-one']=[{...o.games['li:example_li'][0],acct:'new-one',white:'new-one'}];o.games['cc:example-player'].unshift({...o.games['cc:example-player'][0],date:X});});
@@ -202,7 +202,7 @@ L.run(async()=>{
     const c=await launch('kunal761','new-icon');neu.docs=0;neu.hold=false;await c.page.goto(neu.url,{waitUntil:'domcontentloaded'});await up(c.page);await c.settle(500);const w=c.page.locator('[data-ct="welcome-bring"]');const has=await w.count();await c.shot('557-wb4-welcome-kunal761').catch(()=>{});
     const give=async(name,text)=>{await c.page.locator('[data-ct="move-in-file"]').setInputFiles({name,mimeType:'text/plain',buffer:Buffer.from(text,'utf8')});};
     if(has)await w.click({timeout:6000});const ask=await until(9000,()=>see(c.page,'move-in'));await c.shot('557-wb4-file-kunal761').catch(()=>{});L.say(!!has&&!!ask&&ask.st==='file'&&/Pick the file/.test(ask.t),T+'TC-WB4m the new icon asks for the file from its first screen',ask&&ask.t);
-    if(ask&&f){const bare=async()=>diff({},strip((await dump(c.page)).keys)).filter(k=>/^ct_(elo|mymistakes|evalcache|learnprog)$/.test(k)&&false);const k0=J(strip((await dump(c.page)).keys));
+    if(ask&&f){const k0=J(strip((await dump(c.page)).keys));
       await give('notes.txt','a shopping list\nmilk');const r1=await until(6000,async()=>{const x=await see(c.page,'move-in');return x&&x.st==='bad'?x:null;});await give(f.name,f.text.replace('Rxa2','Rxa3'));await c.settle(700);const r2=await see(c.page,'move-in'),k1=J(strip((await dump(c.page)).keys));
       L.say(!!r1&&/not a file of saved progress/.test(r1.t)&&!!r2&&/Not all of it arrived/.test(r2.t)&&k0===k1,T+'TC-WB4m another file and one with a changed letter are refused in words, and nothing is written',{r1:r1&&r1.t,r2:r2&&r2.t});
       neu.docs=1;neu.hold=true;await give(f.name,f.text);const ok=await arrived(c.page),got=ok?await dump(c.page):{keys:{},games:{}};const o=strip(was.keys),n=strip(got.keys),d=diff(o,n),dg=diff(was.games,got.games);neu.hold=false;
@@ -217,4 +217,4 @@ L.run(async()=>{
     const p=watch(b,await b.ctx.newPage());await p.goto(neu.url+'#move',{waitUntil:'domcontentloaded'});const n=await until(9000,async()=>{const x=await see(p,'move-in');return x&&x.st==='none'?x:null;});await p.screenshot({path:path.join(process.env.CT_SHOTDIR||os.tmpdir(),'557-wb4-no-answer-'+geo+'.png')}).catch(()=>{});
     L.say(!!n&&n.B.length===3&&n.B.every(q=>q.h>=44&&q.in&&q.on&&!q.cut)&&n.box[2]<=b.geo.w,T+'TC-WB4i the new address opened with nobody behind it says that nothing came and what to do, with Try again, Pick the file and Start without it',n);await p.close();errsOk(b,T);await b.close();}
   for(const a of [old,neu,far])a.close();
-});
+},'514-moving-to-a-new-address-keeps-progress');
