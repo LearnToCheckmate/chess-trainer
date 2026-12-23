@@ -81,7 +81,7 @@ L.run(async()=>{const ONLY=process.env.CT_G448_ONLY||'';const on=(k)=>!ONLY||ONL
     L.say(!!c2&&c2.length===1&&c2[0].res==='1-0',T+'-b pasting its corrected text leaves one card, the whole game\'s ('+(c2&&c2.length)+', "'+(c2&&c2[0]&&c2[0].text)+'")',c2&&c2.map(c=>c.text));
     L.say(!!c2&&!!c2[0]&&c2[0].names==='Anna vs Boris'&&c2[0].src==='Pasted'&&c2[0].res==='1-0'&&c2[0].date==='Nov 30'&&!!r2&&['bril','best','great','blun'].every(k=>c2[0].counts[k]===r2.count[k]),T+'-a a pasted game is a card in Your games: its names, Pasted, its result, its date and its review\'s counts ("'+(c2&&c2[0]&&c2[0].text)+'")',{card:c2&&c2[0]&&c2[0].counts,review:r2&&r2.count});
     await step('the Opera game',async()=>{await R.importPgn(b,OPERA,240000);r3=await review(b);st3=await stores(b);await back(b);c3=await cards(b);});
-    L.say(!!c3&&c3.length===2&&/Morphy/i.test(c3[0].names||'')&&c3[1].names==='Anna vs Boris',T+'-c the newest paste is the first card ('+(c3&&c3.map(c=>c.names).join(' | '))+')',c3&&c3.map(c=>c.names));
+    L.say(!!c3&&c3.length===2&&/DukeKarl/.test(c3[0].names||'')&&c3[1].names==='Anna vs Boris',T+'-c the newest paste is the first card ('+(c3&&c3.map(c=>c.names).join(' | '))+')',c3&&c3.map(c=>c.names));
     L.say(!!r3&&r3.count.bril>0&&r3.mist>0,T+'-g PRECONDITION the Opera game has Brilliant moves ('+(r3&&r3.count.bril)+') and mistakes ('+(r3&&r3.mist)+')',r3&&r3.count);
     L.say(!!st3&&st3.pasted===2&&JSON.stringify(st3.tallies)===JSON.stringify(st0.tallies)&&st3.mistakes===st0.mistakes&&st3.bril===st0.bril&&st3.follow===st0.follow,T+'-g and nothing of his grew: tallies '+(st3&&st3.tallies.length)+', drill cards '+(st3&&st3.mistakes)+', Brilliant moves '+(st3&&st3.bril)+', as before ('+(st3&&st3.pasted)+' pasted games kept)',{before:st0,after:st3});
     await step('reload',async()=>{await reload(b);c4=await cards(b);await b.shot('448-kunal761-reload');});
@@ -94,8 +94,8 @@ L.run(async()=>{const ONLY=process.env.CT_G448_ONLY||'';const on=(k)=>!ONLY||ONL
     let q1=null,q2=null,q3=null,q4=null;await step('bin',async()=>{await tapOn(b,'game-remove',0);q1=await cards(b);await b.shot('448-kunal761-ask');await tapOn(b,'game-keep',0);q2=await cards(b);await tapOn(b,'game-remove',0);await tapOn(b,'game-remove-yes',0);await b.settle(500);q3=await cards(b);await reload(b);q4=await cards(b);});
     L.say(!!q1&&!!c6&&q1.length===2&&/^Remove this game\?$/.test(q1[0].ask||'')&&!!q1[0].keep&&!!q1[0].yes&&q1.every((c,i)=>Math.abs(c.box.h-c6[i].box.h)<=.5)&&Math.abs((q1[1].pageY-q1[0].pageY)-(c6[1].pageY-c6[0].pageY))<=.5,T+'-h the bin asks on the card itself ("'+(q1&&q1[0]&&q1[0].ask)+'"), its height the same and no card moved',{ask:q1&&q1.map(c=>[c.box.h,c.pageY]),before:c6&&c6.map(c=>[c.box.h,c.pageY])});
     L.say(!!q2&&!!c6&&q2.length===2&&q2[0].text===c6[0].text,T+'-h Keep puts the card back as it was',q2&&q2.map(c=>c.text));
-    L.say(!!q3&&q3.length===1&&/Morphy/i.test(q3[0].names||''),T+'-i Remove takes the card away ('+(q3&&q3.map(c=>c.names).join(', '))+')',q3&&q3.map(c=>c.names));
-    L.say(!!q4&&q4.length===1&&/Morphy/i.test(q4[0].names||''),T+'-i and it is still gone after a reload ('+(q4&&q4.map(c=>c.names).join(', '))+')',q4&&q4.map(c=>c.names));
+    L.say(!!q3&&q3.length===1&&/DukeKarl/.test(q3[0].names||''),T+'-i Remove takes the card away ('+(q3&&q3.map(c=>c.names).join(', '))+')',q3&&q3.map(c=>c.names));
+    L.say(!!q4&&q4.length===1&&/DukeKarl/.test(q4[0].names||''),T+'-i and it is still gone after a reload ('+(q4&&q4.map(c=>c.names).join(', '))+')',q4&&q4.map(c=>c.names));
     L.say(b.errs.length===0,T+'-m zero app errors',b.errs.slice(0,3));await b.close();}
   // -- the card itself, at three sizes --
   for(const geo of ['kunal761','se','w812h375']){if(!on('card')&&!on(geo+'-card'))continue;const T=geo+' card: TC-RV57';const b=await L.launch({geo,name:'g448c-'+geo,store:{ct_pool:'3'}});await b.open();let c=null,h=[],a=null,ha=[];
