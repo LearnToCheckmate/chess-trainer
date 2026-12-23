@@ -3498,6 +3498,21 @@ const BRIL_A_LINE=3.6754;   // clause A: lossWin must be under this, the top of 
    Deepest with 9, 9, 8, 9 extras; 77 in the famous games at Quick, as before. ext.ruleE===false grades by rule A as it stood (the regrade
    preview's old side for a review stamped 5). GRADE_VER counts 6. */
 const BRIL_CAP_WAIVE=5.0;   // BR10: the centipawn cap is waived when the mover's eval after the move is at least this
+/* BR14 (batch 18, jobs/a-trade-offered-is-not-brilliant-2026-12-23; Kunal's answer on Desk question 262, option 1, both tests, about 10am ET Wed
+   23 Dec 2026): A MOVE THAT ONLY OFFERS A TRADE IS NOT BRILLIANT. Two tests on top of BR10's rule, both read off the board alone, so the answer is the
+   same at every review depth:
+     THE SWAP TEST   a piece LEFT where it can be taken does not count when taking it costs the taker as much or more, through a capture the move
+                     set up - with what the move itself has just taken counted on the mover's side. #554's item 69 asked this of a queen only; it is
+                     asked of every piece now. 18...Bd5 (v koup09, chess.com Best) leaves the f8 rook and takes the b7 rook back; 15.b5 (v
+                     gentel1310, Best) leaves a knight that cannot be taken, because b5 uncovers the bishop on his queen. Counting the piece taken is
+                     BR8's finding: without it 23...exf4 (v Valdnei-CS, queen for queen with a pawn on top) still passed as a queen sacrifice.
+     THE QUEEN TEST  a queen PUT where it can be taken does not count when, with every capture on that square played out and a pawn that queens
+                     counted as a queen (brilSqNet), the mover ends level or ahead: 24...Qxf1+ (v Valdnei-CS, chess.com Great) is a queen for two
+                     rooks, and 24...Qc1+ of his 19 Dec game (Great) is a queen for a rook and a new queen. Asked of checks too, unlike clause T.
+   Measured (claude/agents/brilliant/br8/trade-tests.js and trade-bench.js, the table of docs/run-questions build__1797783639411-q18): in his 42 reviews
+   chess.com's Brilliants kept of 33 and extras go 33,9 / 33,9 / 33,8 / 33,9 to 33,4 / 33,4 / 33,3 / 33,4 at Quick, Deep, Deeper, Deepest on the bench
+   numbers and 32,10 to 32,5 on the app's own; the 50 named famous Brilliants all stay. ext.tradeTests===false grades without the two (the regrade
+   preview's old side for a review stamped 6). GRADE_VER counts 7. */
 const BRIL_RULE_DEFAULT=3;
 // #550 jobs/suite-never-asserts-after-a-success-2026-09-27 theFix (4): the lesson bank celebration's auto-clear delay, as a test seam.
 // ct_celebrate_ms unset -> 2800 (shipped behaviour); '0' -> never auto-clear, so a gate can assert on the state after the success; any other positive number -> that delay.
@@ -3564,6 +3579,15 @@ function brilTakeFree(g2,r,c,basePos){
     let back=0;try{for(const [k,v] of gainsIn(g3,me)){if(pre.has(k)&&pre.get(k)>=v)continue;if(v>back)back=v;}}catch(e){back=0;}
     if(!best||back<best.back)best={free:back<=won,won,back,by:rc2sq(cm.fr,cm.fc)};}
   return best||none;
+}
+/* BR14: WHAT THE SIDE TO MOVE NETS ON ONE SQUARE when the captures there are played out by both sides as well as they can: every capture is tried
+   (seeSq takes with the cheapest piece only) and a pawn that promotes as it takes counts as the piece it becomes. In 24...Qc1+ 25.Rxc1 bxc1=Q+ the
+   rook wins a queen and loses a rook and a new queen: 9 - 5 - 8 = -4, so White does not take, and the queen was never given. 0 when nothing is won. */
+function brilSqNet(g,r,c,d){
+  const tgt=g&&g.board[r]&&g.board[r][c];if(!tgt||(d||0)>12)return 0;let best=0,L=[];try{L=getLegal(g);}catch(e){return 0;}
+  for(const m of L){if(m.tr!==r||m.tc!==c)continue;const pg=m.promo?(SEEVAL[String(m.promo).toLowerCase()]||0)-(SEEVAL.p||0):0;let g2=null;try{g2=makeMove(g,m);}catch(e){g2=null;}if(!g2)continue;
+    const v=(SEEVAL[tgt.t]||0)+pg-brilSqNet(g2,r,c,(d||0)+1);if(v>best)best=v;}
+  return best;
 }
 /* #554 B3, item 69 (jobs/one-brilliant-rule-with-its-sentence-replaces-twelve-items-2026-11-03; docs/run-answers
    orchestrator-B15-Q11-RULING-2026-12-01, its named case 184628225358 16.exf4, which Chess.com grades Great, not Brilliant): A PIECE LEFT
@@ -3725,6 +3749,8 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
        q15): A CHECK IS NOT ASKED THE TAKE TEST. The bishop gives check, so taking it is the king's forced reply, not a free choice, and what
        the take then costs (Qxd1, the queen the king no longer guards) is the point of the sacrifice, not a reason it was not one. */
     const _chkMove=(()=>{try{return isInCheck(r3.g2.board,mc==='w'?'b':'w');}catch(e){return false;}})();
+    const _trade=!(E.tradeTests===false);
+    if(_trade&&land>=2){const q=r3.g2.board[pl.tr][pl.tc];if(q&&q.t==='q'){const net=brilSqNet(r3.g2,pl.tr,pl.tc,0)-r3.capV-r3.pg;if(net<1){take={sq:rc2sq(pl.tr,pl.tc),won:SEEVAL.q,back:SEEVAL.q-net,trade:true};land=0;}}}   // BR14, the queen test
     if(land>=2&&!_chkMove){const tf=brilTakeFree(r3.g2,pl.tr,pl.tc);if(!tf.free){take={sq:rc2sq(pl.tr,pl.tc),won:tf.won,back:tf.back};land=0;}}
     let h=0;
     if(!r3.inChk&&hangSq){
@@ -3740,7 +3766,10 @@ function brilliantGate(pos,pl,loss,evalAfterWhite,evalBeforeWhite,evalNextWhite,
       for(const x of cand){const hx=Math.max(0,price(x)-r3.capV-r3.pg-originPre);   // B
         if(hx<2)break;
         if(_nt===null)_nt=brilNewThreat(pos,r3.g2,mc);
-        {const t2=brilTakeFree(r3.g2,x.r,x.c,pos);if(x.t==='q'&&t2.won>0&&t2.back>=t2.won){if(!take)take={sq:rc2sq(x.r,x.c),won:t2.won,back:t2.back,counter:true};continue;}}   // item 69: a QUEEN left whose taking loses the taker's queen to a threat the move made - a queen trade offered, not a gift (16.exf4); a lesser piece left with a counter-threat stays a sacrifice (Immortal 10.g4, Nezhmetdinov 24.f4)
+        /* BR14, the swap test, for every piece: what the taker wins against what the move sets up to win back plus what the move itself took. Before it (tradeTests false)
+           item 69's form: a QUEEN only, and without the piece taken - a queen trade offered, not a gift (16.exf4). A lesser piece left with a counter-threat was still a sacrifice
+           then; two famous Brilliants go with it, Nezhmetdinov 24.f4 and Petrosian-Spassky 15...e4, neither of them one of the 50 named. The Immortal's 11.Rg1 stays. */
+        {const t2=brilTakeFree(r3.g2,x.r,x.c,pos);if(t2.won>0&&(_trade?t2.back+r3.capV>=t2.won:x.t==='q'&&t2.back>=t2.won)){if(!take)take={sq:rc2sq(x.r,x.c),won:t2.won,back:t2.back,counter:true};continue;}}
         const tf=brilTakeFree(r3.g2,x.r,x.c);
         if(!tf.free){if(!take)take={sq:rc2sq(x.r,x.c),won:tf.won,back:tf.back};continue;}
         h=hx;hang=x.v;hangT=x.t;hangSq=rc2sq(x.r,x.c);break;}
@@ -4327,7 +4356,7 @@ const SRV_REVIEW_DEFAULT=false;
 const SRV_REVIEW=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_srvreview'):null;return v==='1'?true:v==='0'?false:SRV_REVIEW_DEFAULT;}catch(e){return SRV_REVIEW_DEFAULT;}})();
 /* the review cache's key of a game (importGame's evalCacheKey): the server writes its result under the same key */
 function evalCacheKeyOf(plies,fen){let h=5381;const str=plies.map(p=>p.san).join(' ')+'|sf18c'+(fen?'|'+fen:'');for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return 'g'+h.toString(36)+'-'+plies.length;}
-const GRADE_VER=(BRIL_RULE===3?6:BRIL_RULE===2?2:1)+(GRADES2?10:0);   /* BR10 (batch 18): rule 3 counts 6 since the line reads the Quick numbers and the cap is waived at +5 (Kunal's Desk 250, rule E), so every saved review re-grades once - 16 by default; a saved Quick review re-grades from its own cached numbers with no engine. */   /* BR7 (batch 17): rule 3 counts 5 since clause A's line moved to 3.6754 (Kunal's Desk 191, rule A), so every saved review re-grades once - 15 by default. */   /* #554 (his q9 answer A, 1 Dec): rule 3 counts 4 since #554's take test and claim checker changed what it grades (seat B3, items 83/84/109), so every saved review re-grades once and shows its changes the next time it is opened - 14 by default. ONE bump for both of #554's grade changes (his q10 note: 'not twice'): the 64 MB table (REVIEW_HASH_MB) changes new searches only; saved reviews re-grade from their cached evaluations. */   // #550 items (17) and (20): the ones digit is the brilliant rule (3 rule 3, the default; 2 the #549 rule; 1 the old one), plus 10 with item (20)'s grades on - so 13 by default
+const GRADE_VER=(BRIL_RULE===3?7:BRIL_RULE===2?2:1)+(GRADES2?10:0);   /* BR14 (batch 18): rule 3 counts 7 since a move that only offers a trade is not Brilliant (Kunal's Desk 262, both tests), so every saved review re-grades once from its own cached numbers with no engine - 17 by default. */   /* BR10 (batch 18): rule 3 counts 6 since the line reads the Quick numbers and the cap is waived at +5 (Kunal's Desk 250, rule E), so every saved review re-grades once - 16 by default; a saved Quick review re-grades from its own cached numbers with no engine. */   /* BR7 (batch 17): rule 3 counts 5 since clause A's line moved to 3.6754 (Kunal's Desk 191, rule A), so every saved review re-grades once - 15 by default. */   /* #554 (his q9 answer A, 1 Dec): rule 3 counts 4 since #554's take test and claim checker changed what it grades (seat B3, items 83/84/109), so every saved review re-grades once and shows its changes the next time it is opened - 14 by default. ONE bump for both of #554's grade changes (his q10 note: 'not twice'): the 64 MB table (REVIEW_HASH_MB) changes new searches only; saved reviews re-grade from their cached evaluations. */   // #550 items (17) and (20): the ones digit is the brilliant rule (3 rule 3, the default; 2 the #549 rule; 1 the old one), plus 10 with item (20)'s grades on - so 13 by default
 const gradeVerOf=(st)=>(st&&st.gv!==undefined)?st.gv:1;
 /* A cached tally is usable when its grading version is the current one. A src:'review' tally is ALSO left
    alone when stale, and that is not an oversight: the background pass can only produce a depth-2 ESTIMATE, so
@@ -4413,7 +4442,7 @@ function sfGradePly(pos,pl,before,after,ev2,buI,auI,okOverride,rule,wantMiss,his
     // #549 item (28): the NEEDED test reads the best move OTHER than the one played - the second line when the move was the
     // engine's first choice, the first line (evW[i] itself) when it was not. Clamped to pawns exactly as evA and evB are.
     const _nbW=nextBestW(before,ev2,_wasBest);
-    const _g=brilliantGate(pos,pl,loss,evA,evB,_nbW==null?null:Math.max(-99,Math.min(99,_nbW/100)),rule,{lossWin:_wd,playedIsBest:_wasBest,positions:hist&&hist.positions,i:hist?hist.i:undefined,lineA:hist?hist.lineA:undefined,ruleE:hist?hist.ruleE:undefined,lossWinQ:revLossWinQ(pos,pl,hist&&hist.q16)});
+    const _g=brilliantGate(pos,pl,loss,evA,evB,_nbW==null?null:Math.max(-99,Math.min(99,_nbW/100)),rule,{lossWin:_wd,playedIsBest:_wasBest,positions:hist&&hist.positions,i:hist?hist.i:undefined,lineA:hist?hist.lineA:undefined,ruleE:hist?hist.ruleE:undefined,tradeTests:hist?hist.tradeTests:undefined,lossWinQ:revLossWinQ(pos,pl,hist&&hist.q16)});
     // okOverride: the regrade preview asks what the SAME engine data graded under the previous rule (brilliantV1ok) would have
     // labelled this move, so the two runs differ in the brilliant decision and nothing else.
     const _ok=typeof okOverride==='function'?!!okOverride(_g):_g.ok;
@@ -4585,7 +4614,7 @@ function regradeGame(res,cache,userColor,rule,oldVer,quick){   // BR10: quick = 
   let _bkO=_bk,_bkN=_bk;   // #553: each run's own book, cut at its own first Mistake, Blunder or Miss (bookSound, applied as the plies are graded)
   for(let i=0;i<N;i++){
     const pos=res.positions[i],pl=res.plies[i].move,ev2=cache.ev2W?cache.ev2W[i]:null,bu=cache.bU?cache.bU[i]:null,au=cache.aU?cache.aU[i]:null;
-    const _h=gradeHist(res,evW,cache.bU,i,q),_oV=(oldVer||1)%10,_oR=_oV>=3?3:_oV,_hO={..._h,grades2:(oldVer||1)>=10,lineA:(_oV===3||_oV===4)?BRIL_A:undefined,ruleE:_oV>=6?undefined:false};   /* BR10: a review stamped 5 or lower was graded before rule E (the line on its own numbers, the cap always asked) */   // the stored review's own rule and grades; BR7: a rule-3 review stamped 3 or 4 was graded with clause A at 8.2096
+    const _h=gradeHist(res,evW,cache.bU,i,q),_oV=(oldVer||1)%10,_oR=_oV>=3?3:_oV,_hO={..._h,grades2:(oldVer||1)>=10,lineA:(_oV===3||_oV===4)?BRIL_A:undefined,ruleE:_oV>=6?undefined:false,tradeTests:_oV>=7?undefined:false};   /* BR10: a review stamped 5 or lower was graded before rule E (the line on its own numbers, the cap always asked); BR14: one stamped 6 or lower before the two trade tests */   // the stored review's own rule and grades; BR7: a rule-3 review stamped 3 or 4 was graded with clause A at 8.2096
     const nw=sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,null,rule,false,_h);   // rule: the app's own (BRIL_RULE) unless a caller names one
     const ol=_oR===1?sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,brilliantV1ok,1,false,_hO):sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,null,_oR,false,_hO);
     rows.push(nw);
