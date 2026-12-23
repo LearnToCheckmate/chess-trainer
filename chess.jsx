@@ -4955,6 +4955,41 @@ function libLoad(){if(libFill())return Promise.resolve(true);if(typeof window===
     sc.onload=()=>{if(!libFill()&&tries<3){tries++;setTimeout(go,1500*tries);}};sc.onerror=()=>{if(tries<3){tries++;setTimeout(go,1500*tries);}};document.head.appendChild(sc);};go();});
   return window.__ctLibP;}
 libFill();   /* a page that ran lessons.js before the app (an older index.html, or a harness that injects it) has it at once */
+/* batch 18 LS16 (jobs/lesson-numbers-follow-the-page-2026-12-23, his pick A on question 260): THE LESSONS' ORDER HAS ONE HOME, HERE. The Openings and
+   Gambits pages sort their lessons into sections (White's and Black's, by the first move, the best known first), while 'Lesson N of M', Previous, Next,
+   the count box's list and the finish card's Next all counted along LIB, the order the lessons were added in: Sicilian Defense, the 38th row of the
+   Openings page, read Lesson 5 of 92, and Next from the Vienna Game left White's openings for it. 87 of the 92 openings and 52 of the 53 gambits carried
+   a number that was not their row's; Endgames was in the page's order already.
+   libGroups(group, keep) is a page's sections from the top, each with its lessons' LIB indexes in the order the page draws them (keep is the filter
+   box's test; none means every lesson). libOrder(group) is the same lessons as one run, and libStep(i, d) the lesson d places from lesson i in it, or -1.
+   A LIB index is still what names a lesson to the app (ct_lastlesson is one) and progress is kept by the lesson's name, so nothing stored moves.
+   Gate 456. */
+const groupOf=(cat)=>/gambit/i.test(cat)?'gambits':/endgame/i.test(cat)?'endgames':'openings';
+const LIB_POP={"Italian Game":1,"Ruy López (Spanish)":2,"Scotch Game":3,"Vienna Game":4,"Four Knights Game":5,"Bishop's Opening":6,"Queen's Gambit":1,"London System":2,"Catalan Opening":3,"Trompowsky Attack":4,"Colle System":5,"English Opening":1,"Réti Opening":2,"King's Indian Attack":3,"Bird's Opening":4,"Nimzo-Larsen Attack":5,"Sicilian Defense":1,"French Defense":2,"Caro-Kann Defense":3,"Scandinavian Defense":4,"Najdorf Sicilian":5,"Sicilian Dragon":6,"Petroff (Russian) Defense":7,"Pirc Defense":8,"Modern Defense":9,"Alekhine Defense":10,"Two Knights Defense":11,"King's Indian Defense":1,"Nimzo-Indian Defense":2,"Queen's Gambit Declined":3,"Slav Defense":4,"Grünfeld Defense":5,"Semi-Slav Defense":6,"Queen's Gambit Accepted":7,"Dutch Defense":8,"Benoni Defense":9,"Queen's Indian Defense":10,"King's Gambit":1,"Evans Gambit":2,"Scotch Gambit":3,"Smith-Morra Gambit":4,"Danish Gambit":5,"Fried Liver Attack":6,"Vienna Gambit":7,"Göring Gambit":8,"Max Lange Attack":9,"Halloween Gambit":10,"Stafford Gambit: Mating Trap":1,"Latvian Gambit":2,"Traxler Counterattack":3,"Elephant Gambit":4,"Blackburne Shilling Gambit":5,"Schliemann Gambit":6,"Marshall Attack":7,"Fishing Pole Trap":8,"Blackmar-Diemer Gambit":1,"Staunton Gambit":2,"Benko Gambit":1,"Budapest Gambit":2,"Albin Counter-Gambit":3,"Englund Gambit":4,"Blumenfeld Gambit":5};
+function libGroups(grp,keep){
+  const first=op=>{const f=op.line&&op.line[0];return f==='e4'?'e4':f==='d4'?'d4':'other';};
+  const pick=(pred)=>LIB.map((op,i)=>pred(op)&&(!keep||keep(op))?i:-1).filter(i=>i>=0);
+  const byPop=(a,b)=>((LIB_POP[LIB[a].name]||999)-(LIB_POP[LIB[b].name]||999))||(a-b);
+  const W={e4:'After King\u2019s Pawn (1.e4)',d4:'After Queen\u2019s Pawn (1.d4)',other:'Other first moves'};
+  const B={e4:'Defenses to 1.e4 (King\u2019s Pawn)',d4:'Defenses to 1.d4 (Queen\u2019s Pawn)',other:'Other defenses'};
+  const K=['e4','d4','other'];const groups=[];
+  if(grp==='openings'){
+    [['w','\u2654  White\u2019s openings',true,W],['b','\u265A  Black\u2019s openings',false,B]].forEach(([side,txt,w,lab])=>{
+      const subs=K.map(k=>({label:lab[k],idxs:pick(op=>groupOf(op.cat)==='openings'&&op.side===side&&first(op)===k).sort(byPop)})).filter(s=>s.idxs.length);
+      if(subs.length)groups.push({head:{txt,w,n:subs.reduce((t,x)=>t+x.idxs.length,0)},subs});});
+  }else if(grp==='gambits'){
+    K.forEach(k=>{const idxs=pick(op=>groupOf(op.cat)==='gambits'&&first(op)===k);if(!idxs.length)return;
+      const subs=[['w','\u2654  As White'],['b','\u265A  As Black']].map(([sd,label])=>({label,idxs:idxs.filter(i=>LIB[i].side===sd).sort(byPop)})).filter(s=>s.idxs.length);
+      groups.push({head:{txt:W[k],ic:'\u2694\uFE0F',accent:true,n:idxs.length},subs});});
+  }else{
+    const cs=[...new Set(LIB.map(o=>o.cat))].filter(c=>groupOf(c)===grp);
+    const subs=cs.map(cat=>({label:cs.length>1?cat.replace(/^\u2694\uFE0F\s*/,'').replace(/^\u265A\s*/,''):null,idxs:pick(op=>op.cat===cat)})).filter(x=>x.idxs.length);
+    if(subs.length)groups.push({head:null,subs});
+  }
+  return groups;}
+const _libOrd={};   /* group -> its order; LIB is filled once (libFill), so its length says whether the answer still holds */
+function libOrder(grp){const c=_libOrd[grp];if(c&&c.n===LIB.length)return c.o;const o=[];libGroups(grp).forEach(g=>g.subs.forEach(s=>o.push(...s.idxs)));_libOrd[grp]={n:LIB.length,o};return o;}
+function libStep(i,d){if(!LIB[i])return -1;const o=libOrder(groupOf(LIB[i].cat)),p=o.indexOf(i);return p<0||p+d<0||p+d>=o.length?-1:o[p+d];}
 /* #549 item (65), jobs/the-openings-list-carries-petrov-and-petroff-as-two-adjacent-lessons-2026-10-04, on the orchestrator's ruling of
    4 Nov 2026: "Petroff (Russian) Defense" is the one lesson; "Petrov (Russian) Defense" is gone. Nothing a player banked under the old name
    is lost: ct_learnprog (and its '§variation' keys) and ct_train are re-keyed to the survivor on load and on a cloud merge, days unioned.
@@ -12938,8 +12973,7 @@ function AppMain(){
                 {/* #547 item (82), jobs/build-lesson-next-button (the benchmark proposal of 16 Sep): at Complete! the finished lesson had
                     nowhere to go - this row was byte-identical to the row at move 0. The same slot now offers the NEXT lesson of the
                     same group, the way Play re-labels its row at game over; with no next lesson it stays Try again. */}
-                {(()=>{const _done=openStep>=learnLine.length&&learnLine.length>0;const _g=LIB[openIdx]?groupOf(LIB[openIdx].cat):null;
-                  let _nx=-1;if(_done&&_g)for(let i=openIdx+1;i<LIB.length;i++){if(groupOf(LIB[i].cat)===_g){_nx=i;break;}}
+                {(()=>{const _done=openStep>=learnLine.length&&learnLine.length>0;const _nx=_done?libStep(openIdx,1):-1;   /* LS16: the page's next */
                   /* #550 a33: after a clean run with hints on, the slot offers to bank it - the same line again with the lightbulb off */
                   if(_done&&bankOffer&&learnPhase==='practice')return(<RowBtn ct="lesson-bank-it" onClick={()=>{setBankOffer(false);setShowHint(false);setHintFor(LIB[openIdx]&&LIB[openIdx].name,false);showHintRef.current=false;startPractice(learnLine,learnLabel);}} label="Bank it: play again with hints off" flex='1 1 0'><RowIcon name="tick"/></RowBtn>);
                   if(_nx>=0)return(<RowBtn ct="lesson-next" onClick={()=>selectOpening(_nx)} label={'Next lesson: '+LIB[_nx].name} flex='1 1 0'><NavTri dir="right"/></RowBtn>);
@@ -13002,8 +13036,6 @@ function AppMain(){
      second tap has to land on. The "a row that can appear must reserve its space" rule applies to the sentence
      that goes with it, not to the chip - see the reserved line under the Game setup header. */
   const armPill=(key,on)=>resetArm===key?{...pill(on),border:'1.5px solid #e0a83a',background:'rgba(224,168,58,.22)',color:'#ffd98a'}:pill(on);
-  const cats=[...new Set(LIB.map(o=>o.cat))];
-  const groupOf=(cat)=>/gambit/i.test(cat)?'gambits':/endgame/i.test(cat)?'endgames':'openings';
   const GPAY={"Légal Trap":'mate',"Scholar's Mate":'mate',"Stafford Gambit: Mating Trap":'mate',"Budapest Gambit: Kieninger Trap":'mate',"Fishing Pole Trap":'mate',"Tennison Gambit":'win',"Blackburne Shilling Gambit":'win',"Albin Counter-Gambit: Lasker Trap":'win',"Englund Gambit: Rosen Trap":'win'};
   const payoffOf=(op)=>GPAY[op.name]||'edge';
   const firstWhiteMove=(pgn)=>{if(!pgn)return null;const t=String(pgn).replace(/\{[^}]*\}/g,' ').replace(/\[[^\]]*\]/g,' ');const m=t.match(/(?:^|\s)1\.+\s*([a-hKQRBNOx0-8+#=!?-]+)/);return m?m[1]:null;};
@@ -14027,8 +14059,8 @@ function AppMain(){
   useLayoutEffect(()=>{if(lessonCntLvl>=3)return;const box=document.querySelector('[data-nav3="1"] > [data-ct="lesson-count"], [data-ct="lesson-count-row"][data-side="1"] > [data-ct="lesson-count"]');const tx=box&&box.querySelector('[data-ct="lesson-count-txt"]');if(!tx)return;
     if(!(box.clientWidth>0))return;   /* not laid out (a screen kept mounted under another): nothing to measure, and a zero width must not read as 'does not fit' */
     const cs=getComputedStyle(box);const room=box.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);if(tx.getBoundingClientRect().width>room+0.5)setLessonCntLvl(l=>Math.min(3,l+1));});
-  const _lessonNav=(()=>{if(!(mode==='learn'&&openIdx!==null&&LIB[openIdx]))return null;const _g=groupOf(LIB[openIdx].cat);const _ix=LIB.map((o,i)=>groupOf(o.cat)===_g?i:-1).filter(i=>i>=0);const _p=_ix.indexOf(openIdx);
-    return {p:_p,n:_ix.length,pv:_p>0?_ix[_p-1]:-1,nx:(_p>=0&&_p<_ix.length-1)?_ix[_p+1]:-1};})();
+  const _lessonNav=(()=>{if(!(mode==='learn'&&openIdx!==null&&LIB[openIdx]))return null;const _g=groupOf(LIB[openIdx].cat);const _ix=libOrder(_g);   /* LS16: the page's order, section by section */
+    return {p:_ix.indexOf(openIdx),n:_ix.length,pv:libStep(openIdx,-1),nx:libStep(openIdx,1)};})();
   /* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2 'Headers, take 2'): the lesson's top row is the one
      header - the back chevron (it goes back a screen, to the lesson list; the X goes), the lesson's name in the one title's white heading face,
      the menu at the right where a 44 spacer was. The corners sit at TOP_EDGE as on every top row. The name is still never cut: one line at the
@@ -14081,7 +14113,7 @@ function AppMain(){
       <button type="button" data-ct="lesson-count" onClick={()=>{setLessonMore(false);setLessonPick(true);}} aria-label={'Lesson '+(_lessonNav.p+1)+' of '+_lessonNav.n+', '+_gN+': choose a lesson'} style={{...nb(true),gridColumn:words?undefined:'span 3',flexDirection:'column',gap:0,lineHeight:1.15,padding:'0 4px'}}><span data-ct="lesson-count-txt" data-lvl={lessonCntLvl||undefined} style={{fontSize:[14.5,13.5,12,13.5][lessonCntLvl],fontWeight:800}}>{(lessonCntLvl>=3?'':'Lesson ')+(_lessonNav.p+1)+' of '+_lessonNav.n}<span aria-hidden="true" style={{fontSize:12,marginLeft:4}}>{'\u25be'}</span></span><span style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.62)',maxWidth:'100%',overflow:'hidden',textOverflow:'ellipsis'}}>{_gN}</span></button>
       <button type="button" data-ct="lesson-next-lesson" disabled={_nx<0} aria-label={_nx>=0?('Next lesson: '+LIB[_nx].name):'Next lesson (this is the last)'} title={_nx>=0?('Next lesson: '+LIB[_nx].name):'This is the last lesson'} onClick={()=>{if(_nx>=0){setLessonMore(false);selectOpening(_nx);}}} style={nb(_nx>=0)}>{words&&<span>Next</span>}<NavTri dir="right" size={words?19:22}/></button>
     </div>);})():null;
-  const _lessonPickEl=(lessonPick&&mode==='learn'&&openIdx!==null&&LIB[openIdx])?(()=>{const _g=groupOf(LIB[openIdx].cat);const _ix=LIB.map((o,i)=>groupOf(o.cat)===_g?i:-1).filter(i=>i>=0);const _gN={openings:'Openings',gambits:'Gambits & Traps',endgames:'Endgames'}[_g]||'Lessons';
+  const _lessonPickEl=(lessonPick&&mode==='learn'&&openIdx!==null&&LIB[openIdx])?(()=>{const _g=groupOf(LIB[openIdx].cat);const _ix=libOrder(_g);const _gN={openings:'Openings',gambits:'Gambits & Traps',endgames:'Endgames'}[_g]||'Lessons';
     return(<div data-ct="lesson-pick" onClick={()=>setLessonPick(false)} style={{position:'fixed',inset:0,zIndex:9990,background:'rgba(0,0,0,.55)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} role="dialog" aria-label="Choose a lesson" style={{width:'100%',maxWidth:440,maxHeight:'86vh',scrollPaddingTop:lessonSide?56:undefined,overflowY:'auto',background:'#10161d',borderTopLeftRadius:18,borderTopRightRadius:18,border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',padding:(lessonSide?0:12)+'px 14px calc(16px + env(safe-area-inset-bottom,0px))' /* sideways the 12 is the header's, which stays in place */,boxSizing:'border-box',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
       <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8,...(lessonSide?{position:'sticky',top:0,zIndex:1,paddingTop:12,background:'#10161d'}:null) /* batch 18 LS12: the list opens scrolled to the lesson on the board, so sideways its Close was off the top from about the sixth lesson on; the header stays put there now (upright as it was). Gate 429 TC-LS12v */}}><span style={{flex:1,fontSize:15,fontWeight:800,color:'#fff'}}>{_gN+' \u00b7 '+_ix.length+' lessons'}</span><button data-ct="lesson-pick-close" onClick={()=>setLessonPick(false)} aria-label="Close" style={{...TOP_BTN,fontSize:15}}>{'\u2715'}</button></div>
       {_ix.map((i,k)=>{const on=i===openIdx;return(<button key={i} data-ct="lesson-pick-row" data-on={on?'1':undefined} ref={on?(el=>{if(el&&!el.__ctSeen){el.__ctSeen=1;try{el.scrollIntoView({block:'center'});}catch(e){}}}):undefined} onClick={()=>{setLessonPick(false);if(!on)selectOpening(i);}} aria-label={(k+1)+'. '+LIB[i].name+(on?', this lesson':'')} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:44,marginBottom:4,padding:'0 12px',boxSizing:'border-box',borderRadius:10,background:on?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:on?'1px solid var(--ac)':'1px solid rgba(255,255,255,.12)',color:'#fff',fontFamily:'inherit',fontSize:14.5,fontWeight:700,cursor:'pointer',textAlign:'left'}}>
@@ -14921,7 +14953,7 @@ function AppMain(){
            lesson and Practise again as two 48 high buttons"). At Complete! the lesson's lower panel (the moves line, the empty band and the icon
            row) is covered by one card, anchored to the screen's foot above the bottom inset: fixed, so the board does not move. Its X gives the
            lesson screen back (finGone, reset whenever the lesson, the phase or the step changes). Upright phones only; sideways keeps its row. */
-        const op=LIB[openIdx];const _g=groupOf(op.cat);let _nx=-1;for(let i=openIdx+1;i<LIB.length;i++){if(groupOf(LIB[i].cat)===_g){_nx=i;break;}}
+        const op=LIB[openIdx];const _nx=libStep(openIdx,1);
         /* LS1 (batch 17, B4; jobs/the-lesson-finish-card-clips-practice-again-at-320-2026-12-14): at 320x568 'Practice again' needed 124 in a
            110 box, and because the button is a centred flex box no ellipsis drew - the replay glyph was sliced off the left and the word read
            'Practice agair'. Under 360 wide the buttons drop the decorative replay glyph (the name stays in aria-label), give back side padding
@@ -18681,7 +18713,7 @@ function AppMain(){
       {/* ── Learn controls ── */}
       {mode==='learn'&&(<div style={{marginTop:(!wide&&learnGroup==='tactics'&&openIdx===null)?TOP_Y-2:(lessonShort?0:11) /* #554 item 116: nothing of an upright lesson is in this column but the pawn-square button, and the panel under it has its own 4 */ /* #550 FMT-A-06: the Tactics page's own top row starts at TOP_Y like every screen (it sat 11 lower, at 13) */,width:openIdx===null?((learnGroup==='tactics'||learnGroup==='notation')?_npW(boardPx):((pageRail&&learnGroup===null)?Math.min(560,vp.w-TAB_RAIL_W-30)/* #550 helper B: sideways Discover's four tiles sit in one row beside the tab rail */:_npG(boardPx))):boardPx,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'center',gap:9}}>{kpInfo&&openIdx!==null&&(<div style={{width:'100%',display:'flex',flexDirection:'column',gap:6}}><button onClick={()=>setSqShow(v=>!v)} style={{...btn('rgba(110,168,254,.14)','1px solid rgba(110,168,254,.45)','#cfe0ff'),width:'100%',fontSize:'clamp(14px,2.7vw,14px)'}}>{sqShow?'Hide the square':'Show the square of the pawn'}</button>{sqShow&&(<div style={{fontSize:'clamp(14px,2.8vw,14px)',textAlign:'center',padding:'7px 10px',borderRadius:9,background:kpInfo.catches?'rgba(110,214,110,.14)':'rgba(255,170,60,.14)',border:'1px solid '+(kpInfo.catches?'rgba(110,214,110,.5)':'rgba(255,170,60,.5)'),color:'#fff',lineHeight:1.4}}>{kpInfo.catches?'The king is inside the square, so it catches the pawn.':'The king is outside the square, so the pawn promotes.'}</div>)}</div>)}
         {openIdx!==null?(
-          (()=>{const grp=groupOf(LIB[openIdx].cat);const noun=grp==='endgames'?'endgames':grp==='gambits'?'gambits':'openings';const idxs=LIB.map((o,i)=>groupOf(o.cat)===grp?i:-1).filter(i=>i>=0);const pos=idxs.indexOf(openIdx);const hasPrev=pos>0,hasNext=pos<idxs.length-1;
+          (()=>{const grp=groupOf(LIB[openIdx].cat);const noun=grp==='endgames'?'endgames':grp==='gambits'?'gambits':'openings';const idxs=libOrder(grp);const pos=idxs.indexOf(openIdx);const hasPrev=pos>0,hasNext=pos<idxs.length-1;
             const nav=(on)=>({...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),opacity:on?1:.35,cursor:on?'pointer':'default'});
             return (learnPhase==='practice'||lessonFocus)?null:(<div style={{display:'flex',gap:7,width:'100%',alignSelf:'stretch'}}><button onClick={()=>{if(hasPrev)selectOpening(idxs[pos-1]);}} disabled={!hasPrev} style={{...nav(hasPrev),flex:'0 0 auto',padding:'0 13px',fontSize:'clamp(14px,2.7vw,14px)'}}>‹ Prev</button><button onClick={()=>setOpenIdx(null)} style={{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','rgba(255,255,255,.85)'),flex:1,fontSize:'clamp(14px,2.7vw,14px)'}}>All {noun}</button><button onClick={()=>{if(hasNext)selectOpening(idxs[pos+1]);}} disabled={!hasNext} style={{...nav(hasNext),flex:'0 0 auto',padding:'0 13px',fontSize:'clamp(14px,2.7vw,14px)'}}>Next ›</button></div>);})()
         ):learnGroup===null?(
@@ -18767,31 +18799,7 @@ function AppMain(){
             </div>
             <input data-ct="lib-filter" type="search" value={libQ} onChange={e=>setLibQ(e.target.value)} placeholder="Filter by name or idea" aria-label="Filter lessons by name or idea" autoComplete="off" autoCorrect="off" spellCheck={false} style={{display:'block',boxSizing:'border-box',width:'100%',height:44,margin:'0 0 12px',padding:'0 13px',borderRadius:11,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'#fff',fontSize:16,fontFamily:"'Segoe UI',system-ui,sans-serif",outline:'none'}}/>{/* #550 item (77) [jobs/bench-97-lesson-list-is-5934px-of-scroll-with-no-filter-and-no-position-marker-2026-10-06]: ONE 44px filter box under the group header, matching a lesson's name or its idea line on either side, and every section shows its count (orchestratorRuling_2026_11_07, on his 8 Oct answer 'Yes, same rule everywhere'). 16px so iOS does not zoom on focus. No sticky headers, no jump chips. */}
             {(()=>{
-              const fmKey=op=>{const f=op.line&&op.line[0];return f==='e4'?'e4':f==='d4'?'d4':'other';};
-              const idxsBy=(pred)=>LIB.map((op,i)=>pred(op,i)&&libHit(op,libQ)?i:-1).filter(i=>i>=0);
-              const POP={"Italian Game":1,"Ruy López (Spanish)":2,"Scotch Game":3,"Vienna Game":4,"Four Knights Game":5,"Bishop's Opening":6,"Queen's Gambit":1,"London System":2,"Catalan Opening":3,"Trompowsky Attack":4,"Colle System":5,"English Opening":1,"Réti Opening":2,"King's Indian Attack":3,"Bird's Opening":4,"Nimzo-Larsen Attack":5,"Sicilian Defense":1,"French Defense":2,"Caro-Kann Defense":3,"Scandinavian Defense":4,"Najdorf Sicilian":5,"Sicilian Dragon":6,"Petroff (Russian) Defense":7,"Pirc Defense":8,"Modern Defense":9,"Alekhine Defense":10,"Two Knights Defense":11,"King's Indian Defense":1,"Nimzo-Indian Defense":2,"Queen's Gambit Declined":3,"Slav Defense":4,"Grünfeld Defense":5,"Semi-Slav Defense":6,"Queen's Gambit Accepted":7,"Dutch Defense":8,"Benoni Defense":9,"Queen's Indian Defense":10,"King's Gambit":1,"Evans Gambit":2,"Scotch Gambit":3,"Smith-Morra Gambit":4,"Danish Gambit":5,"Fried Liver Attack":6,"Vienna Gambit":7,"Göring Gambit":8,"Max Lange Attack":9,"Halloween Gambit":10,"Stafford Gambit: Mating Trap":1,"Latvian Gambit":2,"Traxler Counterattack":3,"Elephant Gambit":4,"Blackburne Shilling Gambit":5,"Schliemann Gambit":6,"Marshall Attack":7,"Fishing Pole Trap":8,"Blackmar-Diemer Gambit":1,"Staunton Gambit":2,"Benko Gambit":1,"Budapest Gambit":2,"Albin Counter-Gambit":3,"Englund Gambit":4,"Blumenfeld Gambit":5};
-              const byPop=(a,b)=>((POP[LIB[a].name]||999)-(POP[LIB[b].name]||999))||(a-b);
-              let groups=[];
-              if(learnGroup==='openings'){
-                const subW={e4:'After King\u2019s Pawn (1.e4)',d4:'After Queen\u2019s Pawn (1.d4)',other:'Other first moves'};
-                const subB={e4:'Defenses to 1.e4 (King\u2019s Pawn)',d4:'Defenses to 1.d4 (Queen\u2019s Pawn)',other:'Other defenses'};
-                [['w','\u2654  White\u2019s openings',true,subW],['b','\u265A  Black\u2019s openings',false,subB]].forEach(([side,htxt,w,subL])=>{
-                  const subs=['e4','d4','other'].map(k=>({label:subL[k],idxs:idxsBy(op=>groupOf(op.cat)==='openings'&&op.side===side&&fmKey(op)===k).sort(byPop)})).filter(s=>s.idxs.length);
-                  if(subs.length)groups.push({head:{txt:htxt,w,n:subs.reduce((t,x)=>t+x.idxs.length,0)},subs});
-                });
-              }else if(learnGroup==='gambits'){
-                const subL={e4:'After King\u2019s Pawn (1.e4)',d4:'After Queen\u2019s Pawn (1.d4)',other:'Other first moves'};
-                ['e4','d4','other'].forEach(k=>{
-                  const idxs=idxsBy(op=>groupOf(op.cat)==='gambits'&&fmKey(op)===k);
-                  if(!idxs.length)return;
-                  const subs=[['w','\u2654  As White'],['b','\u265A  As Black']].map(([sd,lb])=>({label:lb,idxs:idxs.filter(i=>LIB[i].side===sd).sort(byPop)})).filter(s=>s.idxs.length);
-                  groups.push({head:{txt:subL[k],ic:'\u2694\uFE0F',accent:true,n:idxs.length},subs});
-                });
-              }else{
-                const cs=cats.filter(c=>groupOf(c)===learnGroup);
-                groups=[{head:null,subs:cs.map(cat=>({label:cs.length>1?cat.replace(/^⚔️\s*/,'').replace(/^♚\s*/,''):null,idxs:idxsBy(op=>op.cat===cat)})).filter(x=>x.idxs.length)}];
-                if(!groups[0].subs.length)groups=[];
-              }
+              const groups=libGroups(learnGroup,op=>libHit(op,libQ));   /* batch 18 LS16: the sections and their order are libGroups', beside the library - the numbers, Previous, Next and the count box's list read the same function */
               if(!groups.length)return(<div data-ct="lib-filter-none" style={{padding:'18px 6px',color:'rgba(255,255,255,.7)',fontSize:'clamp(14px,3.6vw,15px)'}}>No lesson matches “{libQ.trim()}”. <button onClick={()=>setLibQ('')} style={{background:'none',border:'none',padding:0,color:'var(--ac2)',fontWeight:700,fontSize:'inherit',cursor:'pointer',textDecoration:'underline'}}>Clear the filter</button></div>);
               return groups.map((g,gi)=>(
               <div key={gi} style={{marginBottom:14}}>
@@ -19362,7 +19370,7 @@ function AppMain(){
           {learnPhase==='practice'&&(<div data-ct="lesson-sheet-practice" style={{display:'flex',flexDirection:'column',gap:8}}>{/* #550 FMT-A-05: what the practice row's ⋯ held */}
                   {/* #547 antagonist A on item (82): once Next takes the row's slot at Complete!, practising the same line again lives HERE */}
                   {/* #550 a33: when Bank it takes the row's slot, the next lesson moves here */}
-                  {bankOffer&&learnPhase==='practice'&&openStep>=learnLine.length&&learnLine.length>0&&(()=>{const _g=LIB[openIdx]?groupOf(LIB[openIdx].cat):null;let _nx=-1;if(_g)for(let i=openIdx+1;i<LIB.length;i++){if(groupOf(LIB[i].cat)===_g){_nx=i;break;}}return _nx>=0?<button data-ct="learn-sheet-next" onClick={()=>{setLessonMore(false);selectOpening(_nx);}} style={{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.18)','#fff'),width:'100%',textAlign:'left'}}>{'\u203a Next lesson: '+LIB[_nx].name}</button>:null;})()}
+                  {bankOffer&&learnPhase==='practice'&&openStep>=learnLine.length&&learnLine.length>0&&(()=>{const _nx=libStep(openIdx,1);return _nx>=0?<button data-ct="learn-sheet-next" onClick={()=>{setLessonMore(false);selectOpening(_nx);}} style={{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.18)','#fff'),width:'100%',textAlign:'left'}}>{'\u203a Next lesson: '+LIB[_nx].name}</button>:null;})()}
                   {learnPhase==='practice'&&openStep>=learnLine.length&&learnLine.length>0&&<button data-ct="learn-practice-again" onClick={()=>{setLessonMore(false);startPractice(learnLine,learnLabel);}} style={{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.18)','#fff'),width:'100%',textAlign:'left'}}>↻ Practice this line again</button>}
                   <button onClick={()=>{setLessonMore(false);setLearnPhase('demo');setDemoPly(0);setDemoPlaying(true);setOpenMsg('');setFlip(LIB[openIdx].side==='b');setGame(LIB[openIdx].fen?fromFEN(LIB[openIdx].fen):initGame());setLastMv(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}} style={{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),width:'100%'}}>Watch the demo again{/* #553 card 90: no play sign */}</button>
                   {/* #466: route (c) of the three the job counts, and the only one that does NOT go through the
@@ -19373,7 +19381,7 @@ function AppMain(){
                   <button data-ct="learn-play-position" disabled={isOver} onClick={()=>{if(isOver)return;guardReset('learn-play-position',()=>{setLessonMore(false);const pos=fromFEN(toFEN(boardGame));setMode('play');setOpponent('computer');setPColor(LIB[openIdx].side);setOpenIdx(null);timeCtrlRef.current=null;setTimeCtrl(null);setPlaySetup(false);fullReset(pos);setMenuOpen(false);});}} style={{...btn('rgba(var(--acr),.2)','1px solid var(--ac)','var(--ac2)'),width:'100%',opacity:isOver?.5:1,cursor:isOver?'not-allowed':'pointer'}}>{isOver?'That position is already over':(resetArm==='learn-play-position'?'Tap again to discard your game':'Play this position vs Computer')}</button>
                   </div>)}
           {lessonShort&&lessonCountFold&&_lessonCountRow(44)}{/* #555 B2 (his rule of 9 Dec, the board is always as big as it can be): under 700 tall the Lesson N of M row is the More sheet's first row again, as on main (#554 item 116) */}
-          {(()=>{const grp=groupOf(LIB[openIdx].cat);const noun=grp==='endgames'?'endgames':grp==='gambits'?'gambits':'openings';const idxs=LIB.map((o,i)=>groupOf(o.cat)===grp?i:-1).filter(i=>i>=0);const pos=idxs.indexOf(openIdx);const hasPrev=pos>0,hasNext=pos<idxs.length-1;const nb=(on)=>({flex:1,minHeight:44,padding:'0 10px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.2)',color:'#eee',fontSize:13,cursor:on?'pointer':'default',opacity:on?1:.35,lineHeight:1.3,paddingTop:6,paddingBottom:6,overflowWrap:'anywhere'});/* #549 item (100): the previous and next lesson NAMES wrap inside their buttons instead of ellipsising (the longest real name, 209px with its arrow, was cut to 140 at 320 and 168 at 375); this is a sheet, so a taller button costs no board */
+          {(()=>{const grp=groupOf(LIB[openIdx].cat);const noun=grp==='endgames'?'endgames':grp==='gambits'?'gambits':'openings';const idxs=libOrder(grp);const pos=idxs.indexOf(openIdx);const hasPrev=pos>0,hasNext=pos<idxs.length-1;const nb=(on)=>({flex:1,minHeight:44,padding:'0 10px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.2)',color:'#eee',fontSize:13,cursor:on?'pointer':'default',opacity:on?1:.35,lineHeight:1.3,paddingTop:6,paddingBottom:6,overflowWrap:'anywhere'});/* #549 item (100): the previous and next lesson NAMES wrap inside their buttons instead of ellipsising (the longest real name, 209px with its arrow, was cut to 140 at 320 and 168 at 375); this is a sheet, so a taller button costs no board */
             return(<div data-ct="lesson-sheet-nav" style={{display:'flex',gap:8}}><button onClick={()=>{if(hasPrev){setLessonMore(false);selectOpening(idxs[pos-1]);}}} disabled={!hasPrev} style={nb(hasPrev)}>{'\u2039'} {hasPrev?LIB[idxs[pos-1]].name:'First lesson'}</button><button onClick={()=>{if(hasNext){setLessonMore(false);selectOpening(idxs[pos+1]);}}} disabled={!hasNext} style={nb(hasNext)}>{hasNext?LIB[idxs[pos+1]].name:'Last lesson'} {'\u203A'}</button></div>);})()}
           {LIB[openIdx].vars&&LIB[openIdx].vars.length>0&&(<div data-ct="lesson-sheet-lines" style={{background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:'9px 11px'}}>
             <div style={{fontSize:13,color:'var(--ac2)',fontWeight:700,marginBottom:6}}>{learnLabel.includes(' → ')?"♟ See another of White's replies":"♟ How does White reply? Tap a line to watch it through"}</div>
