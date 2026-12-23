@@ -3102,6 +3102,15 @@ As a player on Home, tapping the coach line opens my coach's plan - Today's plan
 As a player reading a lesson note that does not fit its box, a tap on the small "more" chip - and anywhere in the 44-point square round it - opens the whole note.
 - At his phone, the small phone and the shorter column, the 44 square round the chip lies inside the note box and a tap on its bottom edge opens the note; the board does not move. (TC-R470a..c)
 
+### US-R289 After practice a lesson keeps its own move buttons
+*Added in batch 18 (#557, builder seat B5), jobs/one-set-of-move-buttons-in-lessons-2026-12-23 (LS22): one of the 47 audit fixes Kunal picked on question 267, 23 Dec 2026 (A5-11). Until then practice on a phone held sideways and on a computer drew a second row in the column - first, back, LIVE, forward, last, thin and 36 tall - and that row was the only way to step back once practice was over.*
+As a player who has just finished a lesson's line, I step back through it with the same two triangles I used in the demo.
+- Before, during and after practice there is one set of move buttons and no LIVE, upright, sideways and on a computer. (TC-LS22b)
+- When practice is over Back a move stands at the left end of the lesson's row and Forward a move at the right end, solid triangles of 44, and they step the whole run one move at a time, each switched off at its own end. (TC-LS22c, TC-LS22d, TC-LS22e)
+- The board does not change size or place while I step, and upright the moves line keeps every move, with the one on the board marked. (TC-LS22f, TC-LS22g)
+- A run that ended another way - a mate that is not the lesson's, or a line that plays on to its mate - steps through what was played. (TC-LS22h)
+- Playing Black, the line that says what the bulb costs is there before my first move, and switching the bulb on and off before that move costs me nothing. (TC-LS22i)
+
 ### US-R260 The Play moves panel's step buttons are easy to hit when the phone is sideways
 *Added #554 B2, jobs/sideways-play-moves-panel-transport-buttons-are-30-tall-with-a-30-tap-2026-11-25 (filed by #553 seat B2).*
 As a player with the phone sideways, a tap on or just beside the First, Previous, Next or Last move buttons under the move list steps the game; each takes a tap over at least 44 points of height though it is drawn 30 tall, and the rail and the board do not move.

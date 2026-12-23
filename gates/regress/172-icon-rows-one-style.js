@@ -101,7 +101,10 @@ const ROWS=[
   // icon-row button with the shared RowBtn face. Close is now the top row's standard back corner (TopBack, TOP_BTN's face with its 1px edge, as on
   // every top row), so it is not an icon row and this gate's face does not apply: gate 139 (the top-row corners) and gate 378 TC-LY24a/b hold it.
   ['lesson-practice',b=>D.states['practice-wrong'](b),[['Flip board'],['Hints'],['Try again'],['Analyze this line'],['More for this lesson']],{},null,null,'[data-ct="lesson-icon-row"]'],
-  ['lesson-complete',b=>D.states['practice-complete-closed'](b)/* #555 AUD-L12: the finish card closed, its X gives the footer row back */,[['Flip board'],['Hints'],['Next lesson*'],['Analyze this line'],['More for this lesson']],{nav:['Next lesson*']},null,null,'[data-ct="lesson-icon-row"]'],
+  // RE-KEYED [#557 B5, LS22; jobs/one-set-of-move-buttons-in-lessons-2026-12-23]: once practice is over Back a move and Forward a move stand at the row's
+  // two ends (the row marked LIVE went), both the solid step triangle, so the finished row is seven at 375 and six at 320, where Analyze is a More-sheet row.
+  ['lesson-complete',b=>D.states['practice-complete-closed'](b)/* #555 AUD-L12: the finish card closed, its X gives the footer row back */,[['Back a move'],['Hints'],['Next lesson*'],['Analyze this line'],['More for this lesson'],['Flip board'],['Forward a move']],{step:['Back a move','Forward a move'],nav:['Next lesson*']},null,'kunal761','[data-ct="lesson-icon-row"]'],
+  ['lesson-complete-short',b=>D.states['practice-complete-closed'](b),[['Back a move'],['Hints'],['Next lesson*'],['More for this lesson'],['Flip board'],['Forward a move']],{step:['Back a move','Forward a move'],nav:['Next lesson*']},null,'se','[data-ct="lesson-icon-row"]'],
   // RE-KEYED [#555 B2, his q1 final answer (run-answers build__1796689671409-q1-answer-final-tue-8-dec)]: the q17 merge is undone - Lesson N of M
   // and its two triangles are their OWN ROW under the top row on every upright phone, so the row is read inside [data-ct="lesson-count-row"]
   // again (as on main, where it was kunal761 only), at both phones. WAS (q17): inside [data-ct="lesson-top"].
