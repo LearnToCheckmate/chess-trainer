@@ -3462,10 +3462,13 @@ const BRIL_A_LINE=3.6754;   // clause A: lossWin must be under this, the top of 
    by depth (his 26...Qxa2: 0 at Quick, 4.62 at Deep, 2.20 at Deeper, 0 at Deepest). Two changes, nothing else of rule 3 moves:
      THE LINE  rule A's line (under BRIL_A_LINE, 3.6754) is asked of the QUICK (depth 16) numbers of the move, and the level's own numbers
                must stay under BRIL_A (8.2096, the top of the Good band). At Quick the two sets of numbers are the same, so this is rule A.
-               The Quick numbers reach the grader as ext.lossWinQ (sfGradePly reads hist.q16 = {before,after,best}, gradeHist fills it from the
-               stored Quick review of the game, or from the depth-16 readings a deeper search kept as it passed depth 16).
+               The Quick numbers reach the grader as ext.lossWinQ (sfGradePly reads hist.q16 = {before,after,best}; gradeHist fills it from the
+               stored Quick review of the game, else from the depth-16 searches of the move's two positions the deeper review ran and kept
+               with itself - revQ16Fill, entry.q16; readings taken as the deeper search passes depth 16 were measured and do not agree with
+               a Quick review, see revQ16Plan).
                FALLBACK: a deeper review with no depth-16 numbers at all (saved before this build with its Quick review gone from the cache)
-               is graded on its own numbers at rule A's 3.6754 - what it showed before - until its next review.
+               is graded on its own numbers at rule A's 3.6754 - the line it was graded by before - until its next review. The cap's waiver
+               needs no Quick numbers and holds there too.
      THE CAP   the centipawn cap (220 or 90) is not asked when the mover is still BRIL_CAP_WAIVE (5) pawns or more ahead after the move: a
                sacrifice from a won position where the engine had something even bigger keeps its label (his 33.Reg6+ against bono2: 960
                centipawns behind 33.Re3 at Deep, both winning, 5.36 winning chances given up).
@@ -4336,13 +4339,20 @@ function revQuickOf(c,N,positions){
    searches its candidates' positions again at depth 16 exactly as a Quick review searches them: the table group of REV_TBLK positions the
    position sits in, from its cleared start (the #377 rule: the answer is a function of the game), and the Quick review's own second look at
    a move that allows a mate. A game reviewed at Quick and then deeper, and the same game reviewed deeper straight away, therefore grade from
-   the same Quick numbers. revQ16Plan: the runs of positions [first,last] to search for the move at ply i. */
-function revQ16Plan(i,N){const g=Math.floor(i/REV_TBLK)*REV_TBLK,h=Math.min(N,i+1),g1=Math.floor(h/REV_TBLK)*REV_TBLK;return g1===g?[[g,h]]:[[g,i],[g1,h]];}
+   the same Quick numbers. revQ16Plan: the runs of positions [first,last] to search for the move at ply i (its before, its after, and the
+   position after that, which decides the second look). */
+function revQ16Plan(i,N){const hi={};for(const p of [i,i+1,i+2]){if(p>N)continue;const g=Math.floor(p/REV_TBLK)*REV_TBLK;hi[g]=Math.max(hi[g]==null?-1:hi[g],p);}
+  return Object.keys(hi).map(Number).sort((x,y)=>x-y).map(g=>[g,hi[g]]);}
 /* `grp(first,last)` resolves the search results of positions first..last at the Quick depth, the first from a cleared table (the app's pool or
-   analysis worker; the server's engine). A move whose searches do not all finish is left without numbers (the fallback grades it). Fills `kept`
-   (ply -> [before, after, best]) for every ply of `want` it does not already hold, and returns how many it searched. */
+   analysis worker; the server's engine). Position i+2 is searched as well, because the Quick review looks a second time at ANY position whose
+   next one reads as a mate while it does not (revMateFixes, from the first pass's numbers), and that can be the move's 'after' as well as its
+   'before'. (The Quick review stops at eight such second looks a game; a ninth, which this cannot know of, would differ.) A move whose searches
+   do not all finish is left without numbers (the fallback grades it). Fills `kept` (ply -> [before, after, best]) for every ply of `want` it
+   does not already hold, and returns how many it searched. */
 async function revQ16Fill(res,want,kept,grp){
-  const N=res.plies.length;let n=0;
+  const N=res.plies.length;let n=0;const _M=(v)=>Math.abs(v)>=90000;
+  const again=async(p,w,b)=>{let r2=null;try{r2=(await grp(p,p))[0];}catch(e){if(e&&(e.ctStop||e.stopped))throw e;r2=null;}
+    if(r2&&r2.ok&&(r2.mate!=null||r2.cp!=null)){const v=revStoreOf(res.positions[p],r2);w[p]=v.cpW;b[p]=v.bm;}};
   for(const i of want){
     if(revQ16At(i,null,kept))continue;
     const w={},b={};let ok=true;
@@ -4352,9 +4362,9 @@ async function revQ16Fill(res,want,kept,grp){
       for(let p=g0;p<=g1;p++){const v=revStoreOf(res.positions[p],rs[p-g0]);w[p]=v.cpW;b[p]=v.bm;}
     }
     if(!ok||typeof w[i]!=='number'||typeof w[i+1]!=='number')continue;
-    if(Math.abs(w[i+1])>=90000&&Math.abs(w[i])<90000){   /* revMateFixes, as the Quick review runs it: the move that allows a mate is searched again from a cleared table */
-      let r2=null;try{r2=(await grp(i,i))[0];}catch(e){if(e&&(e.ctStop||e.stopped))throw e;r2=null;}
-      if(r2&&r2.ok&&(r2.mate!=null||r2.cp!=null)){const v=revStoreOf(res.positions[i],r2);w[i]=v.cpW;b[i]=v.bm;}}
+    const fixB=_M(w[i+1])&&!_M(w[i]),fixA=typeof w[i+2]==='number'&&_M(w[i+2])&&!_M(w[i+1]);   /* both read off the first pass, as revMateFixes reads them */
+    if(fixB)await again(i,w,b);
+    if(fixA)await again(i+1,w,b);
     kept[i]=[w[i],w[i+1],b[i]||null];n++;
   }
   return n;}
@@ -10525,10 +10535,18 @@ function AppMain(){
         }
       }catch(e){}
       if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
-      /* BR10: a deeper review's candidate Brilliants are searched at the Quick depth (see _qStep), on a pool worker or else the analysis worker.
-         A search that does not finish leaves that move graded on the review's own numbers; it does not stop or un-cache the review. */
+      /* BR10: a deeper review's candidate Brilliants are searched at the Quick depth (see _qStep), on a pool worker or else the analysis worker:
+         the run of positions one after another, the first from a cleared table, tried twice. Its own loop and not _group, so the waiting
+         screen's board and the review's retry and abandon counts are left alone. A run that does not finish leaves that move graded on the
+         review's own numbers (the fallback); it does not stop the review or keep it from the cache. */
       try{const _sl4=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
-        await _qStep(_qPre,async(g0,g1)=>{const _ab=_eng.abandoned;try{return await _group(_sl4.length?((j,f)=>sfEvalOn(_sl4[0],_fen(j),MT,f,0)):((j,f)=>_onAna(()=>sfEval1(_fen(j),MT,16,f))),g0,g1);}catch(e){if(e&&e.ctStop)throw e;_eng.abandoned=_ab;return null;}});
+        await _qStep(_qPre,async(g0,g1)=>{
+          for(let a=0;a<2;a++){if(a)await new Promise(r=>setTimeout(r,800));const rs=[];
+            for(let j=g0;j<=g1;j++){if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
+              let r=null;try{r=_sl4.length?await sfEvalOn(_sl4[0],_fen(j),MT,j===g0,0):await _onAna(()=>sfEval1(_fen(j),MT,16,j===g0));}catch(e){r=null;}
+              if(!_okR(r))break;rs.push(r);}
+            if(rs.length===g1-g0+1)return rs;}
+          return null;});
       }catch(e){if(e&&e.ctStop)throw e;}
       if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
       /* #555 B2 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04): THE THREAT COMES FROM THE ENGINE.

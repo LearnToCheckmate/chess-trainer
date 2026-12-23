@@ -45,7 +45,7 @@
 const L=require('../lib');
 const fs=require('fs'),path=require('path'),Module=require('module');
 const FN=path.join(__dirname,'..','..','functions');
-const ONLY=process.env.CT_G996SR_ONLY||'gen,match,rules,legs,index';
+const ONLY=process.env.CT_G996SR_ONLY||'gen,match,q16,rules,legs,index';
 const GEN=require(path.join(FN,'gen-review-core.js'));
 L.run(async()=>{
  if(ONLY.includes('gen')){
@@ -79,6 +79,33 @@ L.run(async()=>{
    const gs=out.grades,ga=gradeOf(x.g,r0.entry);
    L.say(gs.length===ga.length&&gs.every((v,i)=>v===ga[i])&&gs.every(v=>NAMES.has(v)),'TC-R555sr3 game '+id+' every move\'s grade from the server\'s entry is the grade of the app\'s ('+gs.filter((v,i)=>v===ga[i]).length+' of '+ga.length+' agree): '+JSON.stringify(out.counts));
   }
+ }
+ /* BR10 (batch 18 B4, jobs/a-deeper-review-drops-a-chesscom-brilliant-2026-12-19): A DEEPER REVIEW'S QUICK NUMBERS. Rule E asks rule A's line of a
+    move's Quick (depth 16) numbers; a deeper review with no Quick review to read searches them (revQ16Fill, shared by the app and the server).
+    TC-R555sr13 (a) THE SEARCHED NUMBERS ARE A QUICK REVIEW'S OWN: revQ16Fill asked for EVERY move of the shortest recorded game gives, move for
+       move, the before, the after and the best move the app's own Quick review recorded (kunal-40-evals.json) - so a game reviewed at Quick and
+       then deeper, and the same game reviewed deeper straight away, are graded from the same Quick numbers.
+    (b) THE SERVER'S DEEP REVIEW KEEPS THEM: 26...Qxa2's six plies (the job's position, his screenshots) reviewed at Deep on the server's engine
+       keep Quick numbers (entry.q16) for the moves that need them, each equal to what the server's own Quick review of the game gives, the
+       searches of the pass are 7 at depth 18 and the rest at depth 16, and 26...Qxa2 and 24...Qc1+ are Brilliant there. */
+ if(ONLY.includes('q16')){
+  {const r0=rec.games[short.link];const st=C.pgnStart(short.g);const res=C.loadSANs(C.parsePGN(short.g),st.game);const N=res.plies.length;
+   const e=await openEngine();await RUN.setup(e);const search=RUN.searcher(e);let n16=0;const t0=Date.now();
+   const grp=async(g0,g1)=>{const rs=[];for(let i=g0;i<=g1;i++){n16++;rs.push(await search(C.toFEN(res.positions[i]),i===g0,0));}return rs;};
+   const want=Array.from({length:N},(_,i)=>i);const kept={};let n=-1,err=null;try{n=await C.revQ16Fill(res,want,kept,grp);}catch(er){err=er;}e.quit();
+   const bad=want.filter(i=>{const k=kept[i];return !k||k[0]!==r0.entry.evW[i]||k[1]!==r0.entry.evW[i+1]||(k[2]||null)!==(r0.entry.bU[i]||null);});
+   L.say(N>=8&&N===(+r0.plies),'TC-R555sr13 DENOMINATOR the Quick numbers are asked for every move of the shortest recorded game ('+N+' moves)');
+   L.say(!err&&n===N&&bad.length===0,'TC-R555sr13 revQ16Fill\'s numbers are the app\'s own Quick review\'s, move for move: '+(N-bad.length)+' of '+N+' moves agree in before, after and best move ('+n16+' searches at depth 16, '+Math.round((Date.now()-t0)/1000)+' s)',err?String(err):bad.slice(0,6).map(i=>i+': '+JSON.stringify(kept[i])+' vs '+JSON.stringify([r0.entry.evW[i],r0.entry.evW[i+1],r0.entry.bU[i]])));}
+  {const QPGN='[White "Opponent"]\n[Black "Kunal2023"]\n[Result "*"]\n[SetUp "1"]\n[FEN "rr5k/p5bp/6p1/Q1PN1p2/P2P4/2N1P3/Rp1q1PPP/1R4K1 b - - 0 24"]\n\n24... Qc1+ 25. Nd1 Qxb1 26. Nc3 Qxa2 27. Nxa2 *';
+   const run=async(lv)=>{const e=await openEngine();const gos=[];const send0=e.send.bind(e);e.send=(c)=>{const m=/^go depth (\d+)$/.exec(String(c).trim());if(m)gos.push(+m[1]);return send0(c);};let out=null,err=null;try{out=await RUN.runReview(e,QPGN,lv);}catch(er){err=er;}e.quit();return {out,err,gos};};
+   const Q=await run(0),D=await run(1);
+   const q=D.out&&D.out.entry.q16||{};const keys=Object.keys(q).map(Number).sort((a,b)=>a-b);
+   const same=!!Q.out&&keys.length>0&&keys.every(i=>q[i][0]===Q.out.entry.evW[i]&&q[i][1]===Q.out.entry.evW[i+1]&&(q[i][2]||null)===(Q.out.entry.bU[i]||null));
+   const n18=D.gos.filter(d=>d===18).length,n16=D.gos.filter(d=>d===16).length,other=D.gos.filter(d=>d!==18&&d!==16&&d!==22).length;
+   L.say(!!Q.out&&!!D.out&&Q.out.plies===6&&D.out.lv===1&&D.out.key===Q.out.key+'-d18'&&Q.gos.length>0&&Q.gos.every(d=>d===16||d===20)&&!Q.out.entry.q16,'TC-R555sr13 PRECONDITION the six plies from his position ran at Quick ('+Q.gos.length+' searches, no q16 kept: a Quick review needs none) and at Deep (key '+(D.out&&D.out.key)+')',String(Q.err||D.err||''));
+   L.say(keys.indexOf(0)>=0&&keys.indexOf(4)>=0&&same,'TC-R555sr13 the server\'s Deep review keeps the Quick numbers of the moves that need them (plies '+keys.join(', ')+'), each the before, after and best move its own Quick review gives: '+JSON.stringify(q),Q.out&&{evW:Q.out.entry.evW,bU:Q.out.entry.bU});
+   L.say(n18>=7&&n16>=3&&other===0,'TC-R555sr13 that pass searched its positions at depth 18 ('+n18+') and its candidates\' Quick numbers at depth 16 ('+n16+'), nothing at another depth but the deeper look at a winning line (22: '+D.gos.filter(d=>d===22).length+')',D.gos);
+   L.say(!!D.out&&D.out.grades[0]==='Brilliant'&&D.out.grades[4]==='Brilliant','TC-R555sr13 and 24...Qc1+ and 26...Qxa2 are Brilliant in the server\'s Deep review ('+JSON.stringify(D.out&&D.out.grades)+')');}
  }
  // an in-memory store for reviewjob.js
  const mkStore=()=>{const S={jobs:new Map(),lim:new Map(),grants:{},subs:{},pushes:[],writes:0,watchers:new Map(),n:0};

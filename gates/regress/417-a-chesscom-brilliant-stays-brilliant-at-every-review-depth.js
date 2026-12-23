@@ -19,7 +19,7 @@
 //
 // WHAT IT ASSERTS, at 375x761 (kunal761, ct_safe 51,31) at all four levels, and at 320x568 at Deep. Every checked line starts 'TC-BR417x <geo> '.
 //   TC-BR417a PRECONDITION each review opened from the cache at the level asked (review.engine path 'cache', its level and depth), on the
-//             move named (the line shows the move), and the Quick numbers came from where the block says (review.engine.q16).
+//             move named (the line shows the move).
 //   TC-BR417b 26...Qxa2 (his game as Black, from the position of his screenshots) reads Brilliant at Quick, Deep, Deeper and Deepest.
 //   TC-BR417c 33.Reg6+ (Kunal2023 v bono2, chess.com 174087094684) reads Brilliant at all four.
 //   TC-BR417d 19.Nf1 (v homfran), 18.Nf6+ (abdallah050195), 18.Rxe4 (v ZvhnHsJ) and 30.Rae1 (v mahmoudkamel77) - chess.com Brilliants rule A
@@ -30,6 +30,10 @@
 //             26...Qxa2 and 33.Reg6+ Brilliant, 38...Kb5 not.
 //   TC-BR417g THE FALLBACK: a Deep review with no Quick review in the cache and no kept numbers grades on its own numbers at 3.6754 -
 //             26...Qxa2 (4.62 given up at Deep) and 33.Reg6+ (5.36) are NOT Brilliant there, and 24...Qc1+ (0) is.
+//   TC-BR417i WHERE THE QUICK NUMBERS CAME FROM, as the review reports it (review.engine.q16, gate.lossWinQ): the stored Quick review in the
+//             levels blocks, the kept numbers in block f, none in block g, and none searched anywhere. THESE TWO HOOKS ARRIVE WITH THIS BUILD,
+//             so on a tree before it every TC-BR417i line is red for the missing hook and says nothing about the defect (CLAUDE.md, #432);
+//             the lines that are evidence of the rule are b to g, which read the grade off the screen.
 //   TC-BR417h no review in this gate asked the engine for a review search ('go depth 16' or deeper posted to a Stockfish worker: none; the moves
 //             view's own live reading of the board, 'go depth 12', grades nothing and is counted beside it) and zero app errors.
 //
@@ -87,10 +91,13 @@ L.run(async()=>{
   L.say(rows.length>0,'TC-BR417a kunal761 PRECONDITION the gate read at least one move ('+rows.length+')',{n:rows.length});
   for(const r of rows){const gn=r.gn,LN=LEVELS[r.lv].n,where=r.mode==='quick'?(r.lv?'with the Quick review in the cache':'the Quick review itself'):r.mode==='kept'?'no Quick review in the cache, the Quick numbers kept with the review':'no Quick review in the cache and none kept';
     const e=r.st&&r.st.eng,q=e&&e.q16;
-    // where the Quick numbers came from, as the review itself reports it
-    const srcOk=r.lv===0?true:(r.mode==='quick'?(!!q&&q.none===0&&q.kept===0&&q.searched===0):r.mode==='kept'?(!!q&&q.quick===0&&q.searched===0&&q.kept>=1&&!!r.st.gate&&r.st.gate.lossWinQ!=null):(!!q&&q.quick===0&&q.kept===0&&q.searched===0&&q.none===q.want&&q.want>0));
-    L.say(r.opened&&!!e&&e.path==='cache'&&e.level===r.lv&&e.depth===LEVELS[r.lv].d&&r.st.plies===r.g.plies&&r.st.san===r.c.san&&sanOnLine(r)&&srcOk,
-      'TC-BR417a '+gn+' PRECONDITION '+LN+' ('+where+'), '+r.c.name+': the review opened from the cache at depth '+(e&&e.depth)+' (path '+(e&&e.path)+', level '+(e&&e.level)+'), the move line reads "'+(r.seen&&r.seen.line)+'", Quick numbers '+JSON.stringify(q),{eng:e,seen:r.seen,plies:r.st&&r.st.plies});
+    L.say(r.opened&&!!e&&e.path==='cache'&&e.level===r.lv&&e.depth===LEVELS[r.lv].d&&r.st.plies===r.g.plies&&r.st.san===r.c.san&&sanOnLine(r),
+      'TC-BR417a '+gn+' PRECONDITION '+LN+' ('+where+'), '+r.c.name+': the review opened from the cache at depth '+(e&&e.depth)+' (path '+(e&&e.path)+', level '+(e&&e.level)+') and the move line reads "'+(r.seen&&r.seen.line)+'"',{eng:e,seen:r.seen,plies:r.st&&r.st.plies});
+    // TC-BR417i where the Quick numbers came from, as the review itself reports it (hooks this build adds; see the header)
+    const lq=r.st&&r.st.gate?r.st.gate.lossWinQ:undefined;
+    if(r.lv>0&&r.mode==='quick'&&r.c.want)L.say(!!q&&q.quick>=1&&q.kept===0&&q.searched===0&&q.none===0&&lq!=null,'TC-BR417i '+gn+' '+LN+' ('+where+'), '+r.c.name+': graded on Quick numbers ('+lq+' given up there) taken from the stored Quick review, none searched: '+JSON.stringify(q),{q,lq});
+    if(r.mode==='kept'&&r.c.want)L.say(!!q&&q.quick===0&&q.kept>=1&&q.searched===0&&lq!=null,'TC-BR417i '+gn+' '+LN+' ('+where+'), '+r.c.name+': graded on the Quick numbers the review kept ('+lq+' given up there), none searched: '+JSON.stringify(q),{q,lq});
+    if(r.mode==='none')L.say(!!q&&q.quick===0&&q.kept===0&&q.searched===0&&q.none>=1&&lq==null,'TC-BR417i '+gn+' '+LN+' ('+where+'), '+r.c.name+': no Quick numbers reached the grader ('+lq+'), and the review says so: '+JSON.stringify(q),{q,lq});
     const isB=!!(r.seen&&r.seen.label==='Brilliant'),read=!!(r.seen&&r.seen.label);
     const id=r.mode==='kept'?'TC-BR417f':r.mode==='none'?'TC-BR417g':r.c.name==='26...Qxa2'?'TC-BR417b':r.c.name==='33.Reg6+'?'TC-BR417c':(r.c.name==='38...Kb5'||r.c.name==='24...Qc1+')?'TC-BR417e':'TC-BR417d';
     if(r.mode==='none'){const exp=r.c.name==='24...Qc1+';
