@@ -134,7 +134,7 @@ L.run(async()=>{
    /* RE-PINNED BR14 (batch 18, Kunal's Desk 262 answer of about 10am ET Wed 23 Dec 2026, option 1: a move that only offers a trade is not
       Brilliant): 9, measured by gates/measure-brilliant-554.js on this tree against the tree before (chess.jsx 56bf6c6ac25e, 18). Nine leave,
       every one on the swap test (a piece LEFT where it can be taken, and as much comes back through a capture the move set up, the piece the
-      move took counted): each was read on the board (claude/agents/BR14-a-trade-is-not-brilliant-557.md). 10...Bxa2, which the capture pricing
+      move took counted): each was read on the board (claude/agents/brilliant/br14/out/swaps.txt). 10...Bxa2, which the capture pricing
       had brought in at #554, is one of them: a bishop left for a bishop, with a pawn on top. Nothing arrives, and 17...Qf5 stays. */
    const TRADES=['180022403422 9.Bxf6','1028125854 14.Nxe5','174422119718 31.Bd5','174360652272 14...Qg2','174163160162 17...Bf5','174143105562 22.Qh6','174109203248 10...Bxa2','174055211202 27...Qxc3','174016896342 23.Rad1'];
    L.say(K.rows.length===9&&!has1('174150686016 7...Nxe5')&&!has1('996009534 36.Bh6+')&&has1('174188369534 17...Qf5')&&DROP_A.every(d=>!has1(d+' ')),'TC-R490f his games: 9 Brilliants with the two trade tests (18 under rule A without them): 16.Bd4, 26.Be2 and 21.R1xb6 stay out at the Excellent line, 7...Nxe5 and 36.Bh6+ stay out, 17...Qf5 stays in ('+K.rows.length+')',K.rows);

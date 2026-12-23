@@ -62,6 +62,8 @@ const store=(o)=>{const cache={},stats={};for(const g of FX.games){cache[g.key]=
 function recordGo(){try{const RW=window.Worker;if(!RW||window.__ctGo)return;window.__ctGo=[];
   const W=function(url,o){const w=new RW(url,o);if(!/stockfish/i.test(String(url)))return w;const pm=w.postMessage.bind(w);w.postMessage=function(m){try{const x=/^go depth (\d+)$/.exec(String(m));if(x)window.__ctGo.push(+x[1]);}catch(e){}return pm.apply(null,arguments);};return w;};
   W.prototype=RW.prototype;window.Worker=W;}catch(e){}}
+// his 19 Dec game (gate 417's fixture, not one of the six): 24...Qc1+ only offers a queen trade, 26...Qxa2 gives the queen up. Neither is in his own list, which the followed shelf leaves out
+const D19=(()=>{const g=F17.games.find(y=>y.id==='qxa2'),q=E.loadSANs(E.parsePGN(g.pgn),E.fromFEN(/\[FEN "([^"]+)"/.exec(g.pgn)[1])),at=(san)=>q.plies.findIndex(p=>p.san===san);return {q,c1:at('Qc1+'),a2:at('Qxa2'),card:(i)=>{const m=q.plies[i].move;return {fen:E.toFEN(q.positions[i]),uci:E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc)+(m.promo||'')};}};})();
 // what the page shows and holds
 const cards=(b)=>b.page.evaluate(()=>{let c=[];try{c=JSON.parse(localStorage.getItem('ct_mybrilliancies')||'[]');}catch(e){}return {played:c.filter(x=>!x.missed).map(x=>x.uci),missed:c.filter(x=>x.missed).map(x=>x.uci),list:c.map(x=>({uci:x.uci,missed:!!x.missed,no:x.no,run:x.run||1,played:x.played||null}))};});
 const stats=(b)=>b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_gamestats')||'{}');}catch(e){return {};}});
@@ -97,7 +99,7 @@ L.run(async()=>{
     // ── d. the queen test ──
     {const x=FIVE[3],r=rep(x.id),n=board(r.positions[x.ply],r.plies[x.ply].move),o=board(r.positions[x.ply],r.plies[x.ply].move,false);
      L.say(r.plies[x.ply].san==='Qxf1+'&&o.isSac===true&&o.gT==='q'&&n.isSac===false&&!!n.take&&n.take.trade===true,'TC-BR452d node 24...Qxf1+ puts the queen where the rook takes it and the other rook takes back: a queen for two rooks, no sacrifice (one of '+o.sac+' without the test)',{now:n.take,before:o.sac});
-     const g=F17.games.find(y=>y.id==='qxa2'),fen=/\[FEN "([^"]+)"/.exec(g.pgn)[1],q=E.loadSANs(E.parsePGN(g.pgn),E.fromFEN(fen));const at=(san)=>q.plies.findIndex(p=>p.san===san);const c1=at('Qc1+'),a2=at('Qxa2');
+     const {q,c1,a2}=D19;
      const nc=c1>=0?board(q.positions[c1],q.plies[c1].move):{},oc=c1>=0?board(q.positions[c1],q.plies[c1].move,false):{},na=a2>=0?board(q.positions[a2],q.plies[a2].move):{};
      L.say(oc.isSac===true&&nc.isSac===false&&!!nc.take&&nc.take.trade===true,'TC-BR452d node 24...Qc1+ of his 19 Dec game: the queen is taken, the pawn takes back and becomes a queen, so nothing was given up (a sacrifice of '+oc.sac+' without the test)',{now:nc.take});
      L.say(na.isSac===true&&na.gT==='q','TC-BR452d node 26...Qxa2 of the same game, a queen for a rook, is still a queen sacrifice ('+na.sac+')',{sac:na.sac,take:na.take});}
@@ -133,7 +135,7 @@ L.run(async()=>{
     go.push(...await b.page.evaluate(()=>(window.__ctGo||[]).slice()));errs.push(...b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)));
    }finally{await b.close();}}
   // ── 320x568: Not now, one review, the followed player's shelf ──
-  if(GEOS.includes('se')){const geo='320x568';const bd5=FX.cards.find(c=>c.uci==='e6d5'),reg=FX.cards.find(c=>c.uci==='e6g6');const fol=[bd5,reg].map(c=>({fen:c.fen,uci:c.uci,label:'Brilliant',who:'followedplayer',acct:'cc:followedplayer',why:'followedplayer gave up the rook.',no:c.no,ts:1766000000000}));
+  if(GEOS.includes('se')){const geo='320x568';const fol=[[D19.c1,24],[D19.a2,26]].map(([i,no])=>({...D19.card(i),label:'Brilliant',who:'followedplayer',acct:'cc:followedplayer',why:'followedplayer gave up the queen.',no,ts:1766000000000}));
    const b=await L.launch(L.geoOpts({geo:'se',name:'g452-notnow',store:store({ct_accts:['cc:kunal2023','cc:followedplayer'],ct_acctmine:{'cc:kunal2023':true,'cc:followedplayer':false},ct_followbril:fol})}));await b.ctx.addInitScript(recordGo);await b.open();await b.settle(600);
    try{const c0=await cards(b);L.say(same(c0.missed,MISSED_STAY)&&c0.played.length===10,'TC-BR452e '+geo+' the app opens and the four missed chances that only offered a trade are out of the drill ('+c0.missed.length+' missed, '+c0.played.length+' played)',c0.list);
     await b.tile('Review');const s=await waitSheet(b);L.say(s.shown&&s.lines.length===5,'TC-BR452f '+geo+' the Grading changed sheet lists his five moves ('+s.lines.length+' lines)',s.lines);
@@ -145,7 +147,7 @@ L.run(async()=>{
     await R.toList(b).catch(()=>{});await b.settle(300);if((await sheet(b)).shown){await answer(b,'Not now');await b.settle(400);}
     await b.page.locator('button',{hasText:'Your brilliant moves'}).first().click({timeout:5000}).catch(()=>{});await b.settle(800);
     const lib=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="bril-lib"] div')].filter(x=>!x.querySelector('div')&&/ · \d+$/.test((x.textContent||'').trim())).map(x=>(x.textContent||'').replace(/\s+/g,' ').trim()));
-    L.say(lib.some(x=>/^From followedplayer · 1$/i.test(x)),'TC-BR452m '+geo+' the followed player\'s shelf holds the one move that gave something up, not the one that only offered a trade ('+(lib.join(' | ')||'the library did not open')+')',lib);
+    L.say(lib.some(x=>/^From followedplayer · 1$/i.test(x)),'TC-BR452m '+geo+' the followed player\'s shelf holds the one move that gave the queen up (26...Qxa2), not the one that only offered a trade (24...Qc1+) ('+(lib.join(' | ')||'the library did not open')+')',lib);
     L.say(lib.some(x=>/^You played them · 8$/i.test(x))&&lib.some(x=>/^You missed them · 4$/i.test(x)),'TC-BR452h '+geo+' the library counts the same cards: 8 played, 4 missed',lib);
     go.push(...await b.page.evaluate(()=>(window.__ctGo||[]).slice()));errs.push(...b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)));
    }finally{await b.close();}}
