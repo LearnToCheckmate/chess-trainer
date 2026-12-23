@@ -1,7 +1,7 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: ct_pool 3, the pool of three workers, on A STAND-IN ENGINE of this gate's own (fish, below): who searches what and when is the whole
 // question here, so every search takes the time the gate says and gives a score made from the position alone. The real engine's answers are other gates' (33, 86, 418).
-// gates/regress/533-one-review-runs-at-a-time.js - A REVIEW THAT STARTS ENDS THE ONE THAT RUNS, AND WHAT THAT ONE FOUND IS KEPT. TC-RV72a..n, US-R346.
+// gates/regress/533-one-review-runs-at-a-time.js - A REVIEW THAT STARTS ENDS THE ONE THAT RUNS, AND WHAT THAT ONE FOUND IS KEPT. TC-RV72a..o, US-R346.
 //
 // WHY [#557 RV72, batch 18 B13; jobs/two-reviews-never-run-on-the-same-engines-at-once-2026-12-23, the review words reader's RW1, RW2, RW9 and RW12]: "He starts a review, plays a short
 // game while he waits, and taps Review at its end. Both reviews then search on the same engines and write the same progress line: it climbs to 50 percent, falls to 14, climbs to 37,
@@ -22,6 +22,7 @@
 //  played  The review that is ended is the played game's own: it is in no list.
 //    TC-RV72h stopped by him it is in Your games, 'Played here', with how far its review came; ended by the next review too; a tap finishes it from there.
 //  live  A game in progress (behind the developer switch).
+//    TC-RV72o its first review stopped by him, its card in the list says 'Deep: 2 of 3 moves', and a tap goes on from there.
 //    TC-RV72i a review at Deep is still at Deep when a move has been added, and only the new positions were searched.
 //    TC-RV72j a deeper level picked after that says 'Going deeper: Deeper, k of 4', in moves.
 //    TC-RV72k 'Adding 9 new moves: k of 9' where the list says 13 moves played and four were there; the count never goes back.
@@ -51,7 +52,7 @@ const MOVES={};   // position -> the engine's two moves: the one played, and ano
 const game=(sans)=>{const R=E.loadSANs(sans);if(R.plies.length!==sans.length)throw new Error('a game of this gate does not read: '+R.plies.length+' of '+sans.length);
   const F=R.positions.map(E.toFEN);F.forEach((f,i)=>{const g=E.getLegal(R.positions[i]).map(u),m=R.plies[i]?u(R.plies[i].move):g[0];MOVES[f]=[m,g.find(x=>x!==m)].filter(Boolean);});
   return {sans,F,n:sans.length,mv:Math.ceil(sans.length/2),key:ckey(R.plies.map(p=>p.san))};};
-const A=game(LONG),C=game(COACH),D=game(SHORT),B=game(MATE),G=game(DAILY),S120=game(SHUFFLE);game(DAILY.slice(0,6));game(DAILY.slice(0,8));
+const A=game(LONG),C=game(COACH),D=game(SHORT),B=game(MATE),G=game(DAILY),S120=game(SHUFFLE),G6=game(DAILY.slice(0,6));game(DAILY.slice(0,8));
 // ── the stand-in engine. A review's search (depth 16 and more) takes __fish.ms, or what __fish.slow says of its position; any other takes 15 ms. The score is made from the position.
 const val=(fen)=>{const s=fen.split(' ').slice(0,2).join(' ');let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return 20+h%7;};   // White's side, centipawns: no move costs anything
 function fish(cfg){
@@ -107,6 +108,7 @@ const NOTE=/^(Reviewed|Deep:|Deeper:|Deepest:) (\d+) of (\d+)( moves)?$/;const n
 const said=(r)=>r?(r.note?'"'+r.note.t+'"'+(r.go&&r.go.shown?', '+r.go.t:', no Continue'):'nothing about its review'):'there is no such card';
 const errs=(b,T,w)=>{const bad=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));L.say(bad.length===0,T+'TC-RV72z '+w+': zero app errors ('+bad.length+')',bad.slice(0,2));};
 const launch=async(geo,name,store,cfg)=>{const r=geo==='w812h375r';const b=await L.launch(Object.assign(L.geoOpts({geo:r?geo.slice(0,-1):geo,name:'533-'+name+'-'+geo,store}),r?{realInsets:'0,21,47,47'}:{}));await b.ctx.addInitScript(fish,cfg);return b;};
+const stopIt=async(b)=>{for(const k of ['ana-stop','ana-stop-yes']){await b.page.evaluate((k)=>{const x=document.querySelector('[data-ct="'+k+'"]');if(x)x.click();},k);await b.settle(500);}};   // Stop, then Stop review
 const coach=async(b)=>{await P.states['pp-1'](b);await P.tapBtn(b,/^More$/,500);await b.tapCt('more-coach-saved');await b.settle(300);await b.tapCt('coach-saved-row',0);};
 
 // ── two: a listed game's review, a short game played meanwhile, Review at its end
@@ -137,7 +139,7 @@ async function two(geo){const T=geo+' ';const b=await launch(geo,'two',STORE,fis
 async function played(geo){const T=geo+' ';const slow={[B.F[5]]:600000};const b=await launch(geo,'played',STORE,fishCfg(70,slow));await b.open();const HERE=/Played here/;
   await guard(T,'played',async()=>{await P.states['pp-scholar-mate'](b);await b.tapCt('play-review',0);const w=await until(b,s=>kept(s,B).length>=4,20000);
     L.say(w.ok&&!!w.line&&!w.sum,T+'DENOMINATOR a game played here is being reviewed and hangs at its sixth position: "'+w.line+'", '+kept(w,B).length+' of its '+B.F.length+' positions kept',{line:w.line});
-    await b.page.evaluate(()=>{const x=document.querySelector('[data-ct="ana-stop"]');if(x)x.click();});await b.settle(300);await b.page.evaluate(()=>{const x=document.querySelector('[data-ct="ana-stop-yes"]');if(x)x.click();});await b.settle(700);
+    await stopIt(b);
     const l=await until(b,s=>s.rows.length>0,8000),r=row(l,HERE),n=noteOf(r);await shot(b,geo+'-played-here');
     L.say(!!n&&n.k===2&&n.n===B.mv,T+'TC-RV72h stopped by him, the game he played is in Your games: "'+(r?r.t.slice(0,60):'')+'", and says '+said(r),{rows:l.rows.map(q=>q.t.slice(0,40))});
     // gone on with, and ended by the next review
@@ -156,7 +158,10 @@ async function live(geo){const T=geo+' ';const URL0='https://www.chess.com/game/
   await b.ctx.addInitScript((c)=>{const D0=Date.now.bind(Date);let off=0;Date.now=()=>D0()+off;window.__skip=(ms)=>{off+=ms;};window.__games=c;window.__n=+(localStorage.getItem('zz_n')||6);
     window.fetch=async(x)=>{const s=String(x&&x.url||x),j=(o,st)=>({ok:(st||200)<400,status:st||200,json:async()=>o,text:async()=>JSON.stringify(o)});if(/\/games\/archives$/.test(s))return j({archives:[]});if(/gatefriend\/games$/.test(s))return j({games:[window.__games[window.__n]]});if(/\/games$/.test(s))return j({games:[]});return j({},404);};},{6:gm(6),8:gm(8),26:gm(26)});
   await b.open();const ROW=/gatefriend vs Stranger99/;
-  await guard(T,'live',async()=>{await b.tile('Review');await tapRow(b,ROW);const o=await until(b,s=>s.plies===6&&s.mv&&!s.line,30000);
+  await guard(T,'live',async()=>{await setFish(b,60,{[G.F[5]]:600000});await b.tile('Review');await tapRow(b,ROW);const h=await until(b,s=>(s.part[G6.key+'-d18']||[]).length>=4,15000);await stopIt(b);const z=await until(b,s=>s.rows.length>0,8000),zr=row(z,ROW),zn=noteOf(zr);
+    await setFish(b,60);const tz=await clock(b);await tapRow(b,ROW);const o=await until(b,s=>s.plies===6&&s.mv&&!s.line,30000);
+    const az=(await searched(b,tz)).filter(s=>G.F.slice(0,4).includes(s[0])).length;
+    L.say(h.ok&&!!zn&&zn.w==='Deep:'&&zn.k===2&&zn.n===3&&o.ok&&az===0,T+'TC-RV72o its first review stopped by him, the card of the game in progress says '+said(zr)+'; a tap goes on with it, '+az+' of the four kept positions searched again',{card:zr&&zr.t});
     L.say(o.ok&&o.level===1,T+'DENOMINATOR the game in progress is open at six half-moves, reviewed at Deep (level '+o.level+')',{plies:o.plies});
     await b.settle(1200);await b.page.evaluate(()=>{window.__n=8;window.__skip(47000);});const t=await clock(b);const g=await until(b,s=>s.plies===8,20000);await b.settle(300);const S=await searched(b,t),pos=[...new Set(S.map(s=>G.F.indexOf(s[0])))].sort((x,y)=>x-y),dep=[...new Set(S.filter(s=>G.F.includes(s[0])).map(s=>s[1]))];
     L.say(g.ok&&g.level===1&&dep.length===1&&dep[0]===18&&pos.filter(i=>i>=0).join()==='4,5,6,7,8',T+'TC-RV72i two half-moves later it is '+(g.ok?'open at eight, at level '+g.level:'still at '+g.plies)+'; positions '+pos.join(',')+' were searched, at depth '+dep.join(' and '),{});
