@@ -1,0 +1,9 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13475,5 +13475,5 @@
+      Home's first paint: worked out before it, the page had no opening names until the list next changed. New games that wait behind the list's
+      button (glWaitRef) are his games all the same, so they are counted here; glNew is in the list for the ones that land while this page is up. */
+-  const _trainUp=mode==='learn'&&learnGroup==='train'&&openIdx===null;
++  const _trainUp=true;/* BREAK: the Train page's figures are worked out whenever the list changes */
+   const realOpeningStats=useMemo(()=>{
+     const _all=glWaitRef.current||ccGames;
