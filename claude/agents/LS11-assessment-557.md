@@ -91,6 +91,21 @@ shares, but only these were measured.
 Rank, Square of the Pawn, Lucena Position, Philidor Position (the draw), Queen vs Pawn (on the 7th) and Rook vs Pawn. With
 Two Bishops Mate and King & Rook Mate they are the twelve technique lessons his Desk card counted.
 
+## His card's acceptance, line by line
+
+The acceptance is quoted from the one-first card (`START_HERE_2026_10_12_ONE_FIRST` on the job).
+
+| the card asked for | holds on b0ff3117? | measured by |
+|---|---|---|
+| "Start from the approved position 8/8/4k3/8/3BK3/8/4B3/8" | yes | probe: before the first move the board has pieces on exactly e6, d4, e4 and e2, and picture `ls11-1` shows the black king, a bishop, the white king and a bishop there |
+| "the defender's reply is not read from a script" | yes | gate 84 TC-LS-055 and TC-LS-077, at 375x761, 320x568 and 390x844 |
+| "a run where the king goes the other way still ends in checkmate" | yes | gate 84 TC-LS-055 at the three sizes: off the book from move 1, mate at ply 29, no move refused; probe: a 14-move run to Bb7# |
+| "accept any move that keeps the mating net, refuse one that releases it or stalemates" | yes | gate 84 TC-LS-054 (in node: stalemate, a piece left for the king, the slack) and TC-LS-056 (in the app: Bf6 and the loosening Kc5 refused, the board unmoved); probe: 1.Bc4+ kept |
+| "completion and banking" | yes | a mate at any length completes the run and a hint-free run banks the day: gate 84 (15 white moves), probe (14) |
+| "the pins in gates/regress/48-lesson-flow.js hold ... no page scroll" | yes, at the values his later layout answers set | gate 84 TC-LS-055's pin lines before the first move, after the first exchange and at the mate, at the three sizes: board top 226.4 (144.1 at 320x568), the practice board the demo board's width, buttons 44, no page scroll |
+| "no other lesson changes" | yes for #549. Since then King & Rook Mate changed on his Desk 194 pick | gate 84 TC-LS-054; gate 156 TC-LS-070 and TC-LS-074 |
+| "a before and after gallery card" | **not built** | see The answer: the lead's ruling puts it in QA47's one-press set |
+
 ## Two Bishops Mate, measured at 375x761
 
 **1. The defender chooses.**
