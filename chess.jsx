@@ -40,7 +40,7 @@ const SK_GAME=skRec({pgn:skStr,white:skStr,black:skStr,src:skStr,acct:skStr,date
 const SK_TALLY=skRec({bril:skNum,great:skNum,best:skNum,grt:skNum,inacc:skNum,mist:skNum,blun:skNum,obril:skNum});
 const STORE_KIND={
   ct_mymistakes:skList(SK_CARD),ct_mybrilliancies:skList(SK_CARD),ct_followbril:skList(SK_CARD),
-  ct_accts:skList((v)=>(typeof v==='string'&&v)?v:SK_BAD),ct_acctask_pending:skList(skStr),ct_acctforget:skList(skStr),
+  ct_accts:skList((v)=>(typeof v==='string'&&v)?v:SK_BAD),ct_acctask_pending:skList(skStr),ct_acctforget:skList(skStr),ct_acctout:skList(skStr),
   ct_acctmine:skObj,ct_acctasked:skObj,ct_acctwait:skMap(skRec({m:skList(SK_CARD),b:skList(SK_CARD),d:skList(skStr)})),ct_acctcap:skObj,ct_acctfresh:skMap(skObj),ct_acctgames:skMap(skList(SK_GAME)),
   ct_pasted:skList(skRec({id:skStr,pgn:skStr,white:skStr,black:skStr},['id','pgn'])),
   ct_gamestats:skMap(SK_TALLY),ct_gdepth:skMap(skNum),ct_askwhy:skMap(skRec({qa:skList(skObj)})),ct_srvjobs:skList(skRec({id:skId},['id'])),
@@ -714,10 +714,12 @@ function acctFreshForget(id){try{const o=acctFreshLoad();if(!(id in o))return;de
 // the calls. ct_acctfresh keeps its shape; ACCT_STALE_MS is gone with the rule it served.
 const ACCT_COOL_MS=5*60*1000;
 // the stored accounts to refresh now, in `order`: not one of `skip` (the box accounts this entry's box fetch is already asking for),
-// and last touched (stored or tried) more than `cool` ms ago. An entry left behind by an evicted account is harmless: only held ids are handed in.
+// and last answered more than `cool` ms ago. An entry left behind by an evicted account is harmless: only held ids are handed in.
+/* batch 18 RV70 (jobs/his-own-account-never-drops-out-and-new-games-come-when-he-comes-back-2026-12-23): ONLY A CHECK THAT WORKED RESTS AN ACCOUNT. A
+   try that failed counted as one, so with the connection back and the list opened again nothing was asked for five minutes. */
 function acctDue(order,skip,now,cool){
   const F=acctFreshLoad();
-  return (order||[]).filter(id=>{if(!id||skip.indexOf(id)>=0||!/^(cc|li):./.test(id))return false;const f=F[id]||{};return now-Math.max(+f.ok||0,+f.at||0)>cool;});
+  return (order||[]).filter(id=>{if(!id||skip.indexOf(id)>=0||!/^(cc|li):./.test(id))return false;const f=F[id]||{};return now-(+f.ok||0)>cool;});
 }
 // #549 item (104), jobs/finished-chesscom-daily-games-come-into-review-by-username-when-each-ends-2026-11-03: A GAME IS TAKEN
 // FROM CHESS.COM ONLY ONCE IT HAS ENDED. A daily game lasts days, and Chess.com's fair-play rules count outside help in a game
@@ -9235,6 +9237,16 @@ function AppMain(){
   },[]);
   const acctNotMine=(id)=>!!id&&(((acctMineRef.current||{})[id]===false)||(acctAskQRef.current||[]).indexOf(id)>=0);
   const acctAsked=(id)=>!!id&&(acctAskQRef.current||[]).indexOf(id)>=0;   // RV65: his answer about it still to come
+  const acctRank=(id)=>(acctMineRef.current||{})[id]===false?0:acctAsked(id)?1:2;   // RV65: 2 his, 1 not answered about, 0 someone else's
+  /* batch 18 RV70 (jobs/his-own-account-never-drops-out-and-new-games-come-when-he-comes-back-2026-12-23): EIGHT IS THE MOST THE LIST HOLDS, AND THE APP SAYS SO INSTEAD OF
+     TAKING ONE OFF. A ninth name took the first account off the list with all its games and without a word, and since every visit refreshes them all in turn (RV48) that was his own.
+     A ninth he types is not asked for at all: acctFull is its name, and the Add games box says what to do. Only two phones that each hold a full list can still be more than eight between
+     them (AC12, acctsCut): acctOut names the ones that left this phone's list then, kept in ct_acctout until he has read it, and shown from the next time he opens Review. */
+  const [acctFull,setAcctFull]=useState(null);
+  const acctOutLoad=()=>{try{const a=JSON.parse(localStorage.getItem('ct_acctout')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'):[];}catch(e){return [];}};
+  const [acctOut,setAcctOut]=useState(()=>acctOutLoad());
+  const acctOutPut=(ids)=>{try{if(ids.length)localStorage.setItem('ct_acctout',JSON.stringify(ids));else localStorage.removeItem('ct_acctout');}catch(e){}};
+  const acctNoRoom=(id,opt)=>{if(ACCT_UNREAD||(opt&&opt.sync))return false;const L=acctListed();if(L.length<ACCT_MAX||L.indexOf(id)>=0)return false;if(!opt||(!opt.quiet&&!opt.auto))setAcctFull(id);return true;};
   const acctWaitRef=useRef(null);if(acctWaitRef.current===null)acctWaitRef.current=acctWaitLoad();
   const acctWaitPut=(id,m,b,d)=>{acctWaitRef.current=acctWaitSave(acctWaitAdd(acctWaitRef.current,id,m,b,d));};
   const glAlsoRef=useRef({});   // RV65: {a game more than one listed account holds: {ids: those accounts, was: the side of the one first by name}}, written by mergeGames
@@ -10035,7 +10047,10 @@ function AppMain(){
     return()=>{cancelAnimationFrame(f);if(t)clearTimeout(t);};},[_glistOn]);
   useEffect(()=>{if(mode==='analyze'&&glTab&&!_glistOn){glFrozenRef.current=false;setGlTab(false);}},[mode,glTab,_glistOn]);   // back by another way (a review): not kept
   const _glHas=!!(ccGames&&ccGames.length);   /* SP3 (batch 18): the steps start with the list, not with the screen - a tap on Review before the phone's store was read let the timer run out first, and the list then mounted its 200 rows in its first frame (a 556 ms freeze before the first card at 4x CPU, three accounts) */
-  useEffect(()=>{if(!_glistOn){if(!glKept)setGRender(GLIST_FIRST);return;}if(gRender>=gPage||!_glHas)return;const t=setTimeout(()=>setGRender(gPage),16);return()=>clearTimeout(t);},[_glistOn,glKept,gRender,gPage,_glHas]);   /* #553 SPD-06; #555 B2: a kept list keeps its steps */
+  /* RV70: HE COMES BACK TO HIS PLACE ALSO BELOW ROW 40. A game opened further down took the list away, and it came back 40 rows long, so his place was past its end and he landed higher.
+     The first frame draws as many rows as his place needs, by the height a row had when he left (glDimsRef, read with his place). */
+  const _glNeed=()=>{const d=glDimsRef.current;return (d&&d.n>0&&d.h>0&&glistPlaceRef.current>2)?Math.min(gPage,Math.ceil((glistPlaceRef.current+window.innerHeight)/(d.h/d.n))+1):0;};
+  useEffect(()=>{if(!_glistOn){if(!glKept)setGRender(Math.max(GLIST_FIRST,_glNeed()));return;}if(gRender>=gPage||!_glHas)return;const t=setTimeout(()=>setGRender(gPage),16);return()=>clearTimeout(t);},[_glistOn,glKept,gRender,gPage,_glHas]);   /* #553 SPD-06; #555 B2: a kept list keeps its steps */
   revNowRef.current=review;   /* #553: the open review, read by a deeper pass when it finishes */
   const inDemo=mode==='learn'&&learnPhase==='demo'&&learnLine.length>0;
   const demoSt=useMemo(()=>inDemo?demoState(learnLine,demoPly,learnFEN):null,[inDemo,learnLine,demoPly,learnFEN]);
@@ -10513,7 +10528,7 @@ function AppMain(){
      its back icon scrolled off) - the fixed page never showed it, because a page that cannot scroll clamps to 0. So the list keeps its own
      place: recorded while it is up, put back when it comes up again (before paint), and #root goes back to the top for the screen that
      replaces it, as it was when the list could not scroll. */
-  const glistUp=mode==='analyze'&&review===null&&!homeScreen;const glistPlaceRef=useRef(0);
+  const glistUp=mode==='analyze'&&review===null&&!homeScreen;const glistPlaceRef=useRef(0),glDimsRef=useRef(null);   /* RV70: the list's height and how many rows it was, read with his place */
   /* #554 B4 AUD-L20: Online puzzles opens at the top of the page. The Online button sits below the fold on the roadmap, so #root arrived
      scrolled (65 at 320x568) and, with the column now holding the board's slot while the puzzle loads, stayed scrolled - the header and the
      board 65 higher than the same screen reached with the page at rest. */
@@ -10553,7 +10568,7 @@ function AppMain(){
   useLayoutEffect(()=>{if(glNew>0)glSeatRef.current();});
   useEffect(()=>{if(glWaitRef.current)glPut(glWaitRef.current);},[gFil,gameSearch]);   /* a search or a filter he sets looks through every game held, the ones that were waiting too: the list changes at his tap either way */
   useLayoutEffect(()=>{if(!glistUp)return;const root=document.getElementById('root');if(!root)return;
-    root.scrollTop=glistPlaceRef.current||0;const on=()=>{const g=glistRef.current;if(g&&g.isConnected&&g.getBoundingClientRect().height>0)glistPlaceRef.current=root.scrollTop;   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */
+    root.scrollTop=glistPlaceRef.current||0;const on=()=>{const g=glistRef.current;const _gh=g&&g.isConnected?g.getBoundingClientRect().height:0;if(_gh>0){glistPlaceRef.current=root.scrollTop;glDimsRef.current={h:_gh,n:g.children.length};}   /* only while the games box is laid out: opening a game swaps the list for its loading screen first, and the clamp to that page's height is not his place */
       if(glBtnRef.current)glSeatRef.current();if(glWaitRef.current&&root.scrollTop<=2)glLand();};root.addEventListener('scroll',on,{passive:true});
     /* SP3: is a finger (or the mouse button) down. Its tap arrives just after it lifts, so what waited for it goes in a moment later */
     const dn=(e)=>{if(e&&e.type==='mousedown'&&e.target===root)return;/* the page's own scroll bar, which gives no mouseup */glDownRef.current=true;},up=(e)=>{if(e&&e.touches&&e.touches.length)return;glDownRef.current=false;if(glWaitRef.current){clearTimeout(glLiftRef.current);glLiftRef.current=setTimeout(glLand,350);}};
@@ -12819,7 +12834,7 @@ function AppMain(){
      the other player: a tally says whose moves it counted (sd), and one from before RV65 counted for the account that comes first by name, whose copy the list took then */
   const acctCopyIds=()=>{let T=null;const since=(id)=>{if(!T){let a=null;try{a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}');}catch(e){}T=[a||{},syncMetaLoad().s[ACCT_K]||{}];}
       const y=+T[0][id]||0,d=+((T[1][id]||[])[0])||0;return y>1?y:d>1?d:(id===acctId('cc',chessUser)||id===acctId('li',lichessUser))?0:1;};   // no time kept (an older build): the name in his import box, then the others
-    return acctCopyOrder(Object.keys(acctGamesRef.current||{}),(id)=>(acctMineRef.current||{})[id]===false?0:acctAsked(id)?1:2,since);};
+    return acctCopyOrder(Object.keys(acctGamesRef.current||{}),acctRank,since);};
   const acctCopies=(key)=>{const out=[],M=acctGamesRef.current||{};if(String(key).indexOf('pg:')!==0)for(const id of acctCopyIds()){const g=(M[id]||[]).find(x=>acctRowKey(x)===key);if(g)out.push([id,g]);}return out;};
   const sideOff=(key,uc)=>{const st=gameStatsRef.current[key];if(!st||!uc)return false;if(st.sd)return st.sd!==uc;
     const w=(glAlsoRef.current[key]||{}).was;return !!w&&w!==uc;};
@@ -12892,10 +12907,12 @@ function AppMain(){
        session fetched, so "x in M" is false of every account still held in IndexedDB. Filtering by it wrote ct_accts as
        [id] alone and _caps dropped every other account's bound - their games came back on the next good launch with no
        chip to remove, follow or grow them. In such a session the list and the bounds are only ADDED to, never cut. */
-    const order=[..._cur.filter(x=>x!==id&&(ACCT_UNREAD||x in M)),id];
+    /* RV70: AN ACCOUNT KEEPS ITS PLACE ON THE LIST. The one just fetched was put last, so the chips and the Accounts sheet turned round at every refresh while he read them, and a tap on
+       'mine' could land on the next account. A new one joins at the end. */
+    const order=_cur.filter(x=>ACCT_UNREAD||x in M);if(order.indexOf(id)<0)order.push(id);
     if(!sync&&!ACCT_UNREAD&&_cur.indexOf(id)<0&&(rows||[]).length>0)syncMark(ACCT_K,id,'add');   // #550 SYN-01: a followed account joins the account's list. AC12: one that came from it keeps the time it was followed at
     if(!ACCT_UNREAD&&_cur.indexOf(id)<0&&(rows||[]).length>0){let _asked=false;try{_asked=!!(JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{})[id];}catch(e){}if(!_asked)setAcctAsk(id);}   // #550 a19: a NEW account, asked once
-    const evicted=acctsCut(ids,syncMetaLoad().s[ACCT_K],acctWho(),{keep:id,list:order});evicted.forEach(x=>{delete M[x];if(order.indexOf(x)>=0)syncMark(ACCT_K,x,'del');});ids=Object.keys(M);   /* AC12, rule 3: the ninth puts one out by the account's own rule, and the account is told */
+    const evicted=acctsCut(ids,syncMetaLoad().s[ACCT_K],acctWho(),{keep:id,list:order});evicted.forEach(x=>{delete M[x];if(order.indexOf(x)>=0)syncMark(ACCT_K,x,'del');});ids=Object.keys(M);const _off=evicted.filter(x=>order.indexOf(x)>=0);if(_off.length)acctOutPut([...new Set([...acctOutLoad(),..._off])]);/* RV70: never without a word */   /* AC12, rule 3: the ninth puts one out by the account's own rule, and the account is told */
     acctGamesRef.current=M;
     // #432 the bound rides the SAME eviction as the games it describes, in this one place, so a
     // dropped account cannot leave a stale limit behind for the screen to state.
@@ -12909,10 +12926,11 @@ function AppMain(){
     setCcAccts(p=>(p.length===next.length&&p.every((x,i)=>x===next[i]))?p:next);   /* SP3: the same list is not a change to draw */
     try{syncPut(ACCT_K,JSON.stringify(next),sync);}catch(e){}
     mergeGames(now);
-    // #431 oldest account first: `order` is [...older, justFetched]. #549 item (31): and what was STORED is what the
+    // #549 item (31): and what was STORED is what the
     // screen keeps - an account the device had no room for leaves the list and is named on screen, instead of being
     // counted now and gone on the next launch.
-    const stored=await acctGamesSave(M,order,[id],evicted);
+    const room=order.slice().sort((a,b)=>((a===id)-(b===id))||(acctRank(a)-acctRank(b)));   /* RV70: a phone with no room for them all lets go of someone else's games first, then of one not answered about, and of the one just fetched last */
+    const stored=await acctGamesSave(M,room,[id],evicted);
     const lost=Object.keys(M).filter(k=>!(k in stored));
     if(lost.length){
       const M2={...(acctGamesRef.current||{})};lost.forEach(k=>delete M2[k]);acctGamesRef.current=M2;
@@ -12935,7 +12953,7 @@ function AppMain(){
     acctCapRef.current=C; try{localStorage.setItem(ACCT_C,JSON.stringify(C));}catch(e){}
     const next=acctListed().filter(x=>x!==id); setCcAccts(next);   /* AC12: read from what is stored, as acctStore does (#547 item (61)): two accounts removed by one pull were each cut from the same old list, and the first came back */
     try{syncPut(ACCT_K,JSON.stringify(next),!!(opt&&opt.fromSync));}catch(e){}
-    setAcctDropped(d=>d.filter(x=>x!==id));
+    setAcctDropped(d=>d.filter(x=>x!==id));setAcctFull(null);
     mergeGames(true);
   };
   // #549 item (103): `userArg` and {quiet} are for the follow refresh (acctRefreshAll since RV48). A quiet walk paints no
@@ -12947,6 +12965,7 @@ function AppMain(){
     const quiet=!!(opt&&opt.quiet), _E=quiet?()=>{}:(opt&&opt.auto)?_autoErr:setCcErr, _L=quiet?()=>{}:setCcLoading, _P=quiet?()=>{}:setCcProg;
     const u=String(userArg!=null?userArg:chessUser).trim().toLowerCase().replace(/^@/,'');
     if(!u){_E('Enter your Chess.com username first.');return;}
+    if(acctNoRoom(acctId('cc',u),opt))return false;if(!quiet)setAcctFull(null);   // RV70
     const _gen=acctGen(acctId('cc',u));   // A1-F
     _E('');_L(true);if(!quiet){setCcAuto(!!(opt&&opt.auto));setCcNote(null);}_P('Asking Chess.com for '+u+'’s game list…');
     acctFreshMark(acctId('cc',u),false);   // #549 item (103): an attempt, so a failing account cannot take the slot every launch
@@ -13067,6 +13086,7 @@ function AppMain(){
     const quiet=!!(opt&&opt.quiet), _E=quiet?()=>{}:(opt&&opt.auto)?_autoErr:setCcErr, _L=quiet?()=>{}:setCcLoading, _P=quiet?()=>{}:setCcProg;
     const u=String(userArg!=null?userArg:lichessUser).trim().replace(/^@/,'');
     if(!u){_E('Enter your Lichess username first.');return;}
+    if(acctNoRoom(acctId('li',u),opt))return false;if(!quiet)setAcctFull(null);   // RV70
     const _gen=acctGen(acctId('li',u));   // A1-F
     _E('');_L(true);if(!quiet){setCcAuto(!!(opt&&opt.auto));setCcNote(null);}_P('Downloading up to '+ACCT_GMAX+' games from Lichess…');
     acctFreshMark(acctId('li',u),false);let ok=false;
@@ -13321,7 +13341,7 @@ function AppMain(){
   // no busy Fetch button, no error card); its new games merge into the list as each walk stores them. On later openings the box accounts are
   // simply part of that quiet round. A round already running is not started twice; the download button's ask (opt.all: no cool-down) waits
   // for it and then runs over every listed account.
-  const followRunRef=useRef(null),followAgainRef=useRef(false);
+  const followRunRef=useRef(null),followAgainRef=useRef(false),followBadRef=useRef(false);   // RV70: followBadRef - the last round reached nobody
   const acctRefreshAll=(skip,opt)=>{
     if(followRunRef.current){if(opt&&opt.all)followAgainRef.current=true;return followRunRef.current;}
     const listed=()=>{try{const a=JSON.parse(localStorage.getItem(ACCT_K)||'null');return Array.isArray(a)?a:[];}catch(e){return [];}};
@@ -13338,7 +13358,7 @@ function AppMain(){
         }
         if(!followAgainRef.current)break;followAgainRef.current=false;sk=[];cool=-1;res=[];
       }
-      if(res.length)acctTell(res,cool<0);})().finally(()=>{followRunRef.current=null;setCcRound(false);});
+      followBadRef.current=res.length>0&&res.every(r=>!r[1]);if(res.length)acctTell(res,cool<0);})().finally(()=>{followRunRef.current=null;setCcRound(false);});
     followRunRef.current=p;return p;
   };
   /* SP3 (batch 18, B1): WHAT A CHECK COULD NOT DO, said on the Add games row and nowhere over his list. res: [account id, did its site answer].
@@ -13350,11 +13370,20 @@ function AppMain(){
   // the download button with the box empty (either site): refresh every listed account the same way, the button busy while it runs
   const acctRefreshAsked=()=>{setCcLoading(true);Promise.resolve(acctRefreshAll([],{all:true})).catch(()=>{}).then(()=>setCcLoading(false));};
   const onReviewNow=mode==='analyze'&&!homeScreen;
-  useEffect(()=>{if(!onReviewNow){setCcNote(null);return;}const cu=chessUser.trim(),lu=lichessUser.trim();const run=[],skip=[];
+  /* RV70: THE LIST ASKS FOR NEW GAMES WHENEVER IT COMES UP - from Home, from a review he closes, and when he comes back to the app with it open: he plays on Chess.com and looks here. It
+     hung on opening the screen alone, so coming back to an open list asked for nothing however long he had been away. acctDue's rest of five minutes after an answer that worked holds
+     for every way in, one account at a time. */
+  const listNow=onReviewNow&&!inReview&&!analyzing;
+  useLayoutEffect(()=>{if(onReviewNow){const a=acctOutLoad();if(a.length)setAcctOut(a);return;}setCcNote(null);setAcctFull(null);if(acctLoadedRef.current&&hasStoredGames())setAddOpen(null);},[onReviewNow]);   /* the Add games row folds again when he leaves, unless he has no games yet */
+  useEffect(()=>{if(!listNow)return;let t=0;const again=()=>{t=0;acctRefreshAll([]).catch(()=>{});};   /* a phone's connection may still be asleep in the first moment after he comes back: a round that reached nobody is tried once more, 4 s on */
+    const back=()=>{try{if(document.visibilityState==='hidden')return;}catch(e){}acctRefreshAll([]).then(()=>{if(followBadRef.current&&!t)t=setTimeout(again,4000);}).catch(()=>{});};
+    try{document.addEventListener('visibilitychange',back);window.addEventListener('focus',back);window.addEventListener('online',back);}catch(e){}
+    return()=>{clearTimeout(t);t=1;try{document.removeEventListener('visibilitychange',back);window.removeEventListener('focus',back);window.removeEventListener('online',back);}catch(e){}};},[listNow]);
+  useEffect(()=>{if(!listNow)return;const cu=acctNoRoom(acctId('cc',chessUser),{auto:1})?'':chessUser.trim(),lu=acctNoRoom(acctId('li',lichessUser),{auto:1})?'':lichessUser.trim();const run=[],skip=[];   /* RV70: a name in the box that a full list has no room for is not asked for (he is told when he taps Fetch) */
     if(!gamesAutoRef.current&&(cu||lu)){gamesAutoRef.current=true;if(cu){run.push(fetchChessCom(undefined,{auto:true}));skip.push(acctId('cc',cu));}if(lu){run.push(fetchLichess(undefined,{auto:true}));skip.push(acctId('li',lu));}}   /* SP3: auto - with his games on the screen it is said in the Add games row's own line, so nothing above them comes or goes */
     if(run.length)setCcRound(true);
     Promise.all(run).catch(()=>[]).then(rs=>acctRefreshAll(skip,{first:skip.map((id,i)=>[id,(rs||[])[i]!==false])})).catch(()=>{});
-  },[onReviewNow]);
+  },[listNow]);
   // #550 his report (a): usernames that arrive from the account pull his games at once if he is already on Review (the effect above ran
   // with empty boxes and will not run again), and otherwise on his next visit to Review.
   useEffect(()=>{if(!cloudNamesTick)return;const n=cloudNamesRef.current||{};
@@ -13364,7 +13393,10 @@ function AppMain(){
   /* #550 SYN-01: FOLLOWED ACCOUNTS FOLLOW THE ACCOUNT. An account another device follows is fetched here as soon as the pull names it (quietly,
      one at a time; the fetch is what files it on this device's list), whatever screen he is on; one he removed on another device is
      forgotten here. It was asked about on the device that imported it, so it is not asked about again. */
-  useEffect(()=>{if(!cloudAcctsTick)return;const q=cloudAcctsRef.current||{add:[],del:[]};cloudAcctsRef.current=null;(q.add||[]).forEach(id=>{acctTriedRef.current[id]=Date.now();});   /* AC12: asked for once; the next pull, a few seconds on, does not start the same fetches beside these */
+  /* RV70: what the cut at eight took off this phone's list is told from what he removed himself by its mark: it left one millisecond after it was followed (AC12, syncMerge). */
+  useEffect(()=>{if(!cloudAcctsTick)return;const q=cloudAcctsRef.current||{add:[],del:[]};cloudAcctsRef.current=null;
+    {const S=syncMetaLoad().s[ACCT_K]||{},out=(q.del||[]).filter(id=>{const p=S[id];return !!p&&+p[1]===(+p[0]||0)+1;});if(out.length)acctOutPut([...new Set([...acctOutLoad(),...out])]);}
+    (q.add||[]).forEach(id=>{acctTriedRef.current[id]=Date.now();});   /* AC12: asked for once; the next pull, a few seconds on, does not start the same fetches beside these */
     (async()=>{for(const id of (q.del||[])){try{await acctForget(id,{fromSync:true});}catch(e){}}
       try{const a=JSON.parse(localStorage.getItem('ct_acctasked')||'{}')||{};(q.add||[]).forEach(id=>{if(!a[id])a[id]=1;});if((q.add||[]).length)syncPut('ct_acctasked',JSON.stringify(a),true);}catch(e){}
       for(const id of (q.add||[])){const user=id.slice(id.indexOf(':')+1);try{if(id.startsWith('cc:'))await fetchChessCom(user,{quiet:true,sync:true});else await fetchLichess(user,{quiet:true,sync:true});}catch(e){}}})();
@@ -18816,9 +18848,9 @@ function AppMain(){
               :['Couldn\u2019t reach '+(ccNote.ids.length===1?ccNote.ids[0].slice(ccNote.ids[0].indexOf(':')+1):(ccNote.ids.length+' accounts')),ccNote.ids.length+' not reached'];
             const _addSub='Fetch, paste a PGN'+(_nA>0?(', your '+(_nA===1?'account':(_nA+' accounts'))):'');
             const _subSt={display:'block',fontSize:'clamp(12px,2.9vw,13.5px)',color:'rgba(255,255,255,.62)',fontWeight:600,lineHeight:1.3,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'};
-            const _addTail=!!(ccErr||_progLine||pgnErr||(acctAsk&&ccAccts.indexOf(acctAsk)>=0)||(ACCT_UNREAD&&ccAccts.length>0));   /* folded with a line under the row: the box keeps its bottom padding */
+            const _addTail=!!(ccErr||_progLine||pgnErr||(acctAsk&&ccAccts.indexOf(acctAsk)>=0)||acctFull||acctOut.length||(ACCT_UNREAD&&ccAccts.length>0));   /* folded with a line under the row: the box keeps its bottom padding */
             const _boxFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u&&ccAccts.length){acctRefreshAsked();return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};   /* RV48: the box's own Fetch and Enter, the same */
-            const _rowFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u){setAddOpen(true);if(ccAccts.length)acctRefreshAsked();return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};   /* RV48: an empty box with accounts listed refreshes every one of them */
+            const _rowFetch=()=>{const u=(importSrc==='cc'?chessUser:lichessUser).trim();if(!u){if(ccAccts.length)acctRefreshAsked();else setAddOpen(true);return;}(importSrc==='cc'?fetchChessCom:fetchLichess)();};   /* RV48: an empty box with accounts listed refreshes every one of them; RV70: with the row as it is - it opened the whole panel, and his list went down by it */
             return(
           <div style={{ /* no data-ct on this box or its body: gates 177/178 name the fields inside by their nearest hook, and their pins name them without one */background:'rgba(var(--acr),.08)',border:'1px solid rgba(var(--acr),.25)',borderRadius:12,padding:addOn?((!wide&&vp.h<700)?'0 6px 8px 12px':'0 6px 12px 12px'):(_addTail?'0 6px 10px 12px':'0 6px 0 12px'),display:'flex',flexDirection:'column',gap:(!wide&&vp.h<700)?6:9}}>
             <div data-ct="add-games" style={{display:'flex',alignItems:'center',gap:6,minHeight:44}}>
@@ -18859,6 +18891,12 @@ function AppMain(){
               <div style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.65)',lineHeight:1.4}}>Only your own games feed your mistakes drill and your brilliant moves.</div>
               <div style={{display:'flex',gap:8}}><button data-ct="acct-ask-yes" onClick={()=>acctAskAnswer(acctAsk,true)} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),flex:1,minHeight:44}}>Yes, it’s mine</button><button data-ct="acct-ask-no" onClick={()=>acctAskAnswer(acctAsk,false)} style={{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),flex:1,minHeight:44}}>No</button></div>
             </div>);})()}
+            {/* RV70: eight is the most - for a ninth he typed, and for what two full lists put out between them */}
+            {(acctFull||acctOut.length>0)&&(()=>{const _w=(id)=>id.slice(id.indexOf(':')+1),_n=acctOut.map(_w),_and=_n.length>1?_n.slice(0,-1).join(', ')+' and '+_n[_n.length-1]:_n[0];return(<div data-ct="acct-full" role="status" style={{display:'flex',flexDirection:'column',gap:8,padding:'10px 12px',borderRadius:10,background:'rgba(255,184,107,.1)',border:'1px solid rgba(255,184,107,.4)'}}>
+              <div style={{fontSize:'clamp(15px,3.4vw,17px)',fontWeight:700,color:'#fff',lineHeight:1.35}}>{ACCT_MAX+' accounts is the most this list holds.'}</div>
+              <div style={{fontSize:'clamp(14px,3.1vw,16px)',color:'rgba(255,255,255,.75)',lineHeight:1.4,overflowWrap:'anywhere'}}>{acctFull?('To add '+_w(acctFull)+', remove one of them first.'):('With the ones on your other phone there were more, so '+_and+(_n.length>1?' were':' was')+' taken off here.')}</div>
+              <div style={{display:'flex',gap:8}}>{acctFull&&<button data-ct="acct-full-pick" onClick={()=>{setAcctRmAsk(null);setAcctSheet(true);}} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),flex:'2 1 0',minHeight:44}}>Choose one to remove</button>}<button data-ct="acct-full-ok" onClick={()=>{if(acctFull)setAcctFull(null);else{acctOutPut([]);setAcctOut([]);}}} style={{...btn('rgba(255,255,255,.08)','1px solid rgba(255,255,255,.2)','#fff'),flex:'1 1 0',minHeight:44}}>{acctFull?'Not now':'OK'}</button></div>
+            </div>);})()}
             {/* #549 A3-R5 [Amber: flags/amber-549-unreadable-store-said]: the store could not be read this launch, so the chips'
                 counts are not what is held. Said under the chips (the games list does not render with no games), and it says
                 nothing was deleted because nothing was. */}
@@ -18874,7 +18912,7 @@ function AppMain(){
                   <option value="cc">Chess.com</option>
                   <option value="li">Lichess</option>
                 </select>
-                <input value={importSrc==='cc'?chessUser:lichessUser} onChange={e=>{(importSrc==='cc'?setChessUser:setLichessUser)(e.target.value);setAddOpen(true);}} onKeyDown={e=>{if(e.key==='Enter')_boxFetch();}} placeholder={importSrc==='cc'?'Chess.com username':'Lichess username'} style={{flex:1,minWidth:0,height:44,boxSizing:'border-box' /* LY3: 44, as the picker and Fetch */,padding:'9px 11px',borderRadius:8,background:'#2a2a40',color:'#fff',border:'1.5px solid rgba(255,255,255,.18)',fontSize:'clamp(15px,3.4vw,17px)'}}/>
+                <input value={importSrc==='cc'?chessUser:lichessUser} onChange={e=>{(importSrc==='cc'?setChessUser:setLichessUser)(e.target.value);setAddOpen(true);if(acctFull)setAcctFull(null);}} onKeyDown={e=>{if(e.key==='Enter')_boxFetch();}} placeholder={importSrc==='cc'?'Chess.com username':'Lichess username'} style={{flex:1,minWidth:0,height:44,boxSizing:'border-box' /* LY3: 44, as the picker and Fetch */,padding:'9px 11px',borderRadius:8,background:'#2a2a40',color:'#fff',border:'1.5px solid rgba(255,255,255,.18)',fontSize:'clamp(15px,3.4vw,17px)'}}/>
                 <button data-ct="import-fetch" onClick={()=>{setAddOpen(true);_boxFetch();}} disabled={ccLoading} aria-label="Fetch" title="Fetch games" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),position:'relative',flexShrink:0,width:44,padding:0,opacity:ccLoading?.6:1}}>{ccLoading?'…':(<><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg><span style={SR_ONLY}>Fetch</span></>)}</button>
               </div>
               {ccAccts.length>0&&(<div data-ct="acct-chips" style={{display:'flex',gap:(!wide&&vp.h<700)?4:6,flexWrap:'wrap',alignItems:'center',marginTop:(!wide&&vp.h<700)?0:2}}>
