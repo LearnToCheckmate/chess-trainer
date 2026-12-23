@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9973,5 +9973,5 @@
+   /* batch 18 PZ19 (the app audit's A4-13): A FINISH WITH THE ANSWER SHOWN DOES NOT LOOK LIKE A SOLVE. It earns no rank and its words say so (#550 a10), but the card, its tick, the count and the
+      last move's squares turned the solve's green and the confetti fell. It keeps the blue of the Show line now - the card, the squares, the bubble's words - the count stays white and nothing falls. */
+-  const pzShownFin=mode==='puzzle'&&puzSolved&&!!pzShownRef.current;
++  const pzShownFin=false;
+   const _pzGlow=(mode==='puzzle'&&pzView==='browse'&&puzSolved&&pzWinRef.current)?(()=>{const w=pzWinRef.current;if(pzAt==null)return w.mv;const wi=pzHistRef.current.findIndex(h=>h.fen===w.fen);return (wi>=0&&wi<=pzAt)?w.mv:null;})():null;
+   // Arrows shown on the board during the demo: the move just played (amber) + any idea arrows (blue)

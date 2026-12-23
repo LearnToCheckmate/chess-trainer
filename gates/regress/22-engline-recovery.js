@@ -550,7 +550,12 @@ L.run(async()=>{
     const r=await b.page.evaluate(()=>{const p=document.querySelector('[data-ct="rev-engwhy"]');if(!p)return null;const q=p.getBoundingClientRect();
       const ev=p.querySelector('[data-ct="rev-engwhy-eval"]');const mv=[...p.querySelectorAll('[data-ct="rev-engwhy-move"]')];
       const cut=[p,...mv].filter(e=>e.scrollWidth>e.clientWidth+1).length;
-      return {ev:ev?(ev.innerText||'').trim():null,moves:mv.map(m=>(m.innerText||'').replace(/\s+/g,' ').trim()),withWhy:mv.filter(m=>(m.children[1]&&(m.children[1].innerText||'').trim().length>2)).length,cut,inView:q.top>=-0.5&&q.bottom<=innerHeight+0.5,right:q.right,vw:innerWidth};});
+      /* RE-KEYED RV64 (batch 18): upright the reading opens in the white bubble under the board, in the part that scrolls (it was a box of its own over the foot of the screen): then the
+         part that scrolls is inside the screen and every line of the reading can be brought wholly into view in it, where it hit-tests to itself */
+      let sc=p.parentElement;while(sc&&sc!==document.body&&!/auto|scroll/.test(getComputedStyle(sc).overflowY))sc=sc.parentElement;if(sc===document.body||(sc&&sc.id==='root')||getComputedStyle(p).position==='fixed')sc=null;
+      const seen=(e)=>{const v=sc.getBoundingClientRect();sc.scrollTop+=e.getBoundingClientRect().top-v.top;const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+Math.min(20,r.width/2),r.top+Math.min(8,r.height/2));return r.top>=v.top-1&&r.bottom<=v.bottom+1&&!!h&&(h===e||e.contains(h));};
+      const inScroll=sc?(()=>{const v=sc.getBoundingClientRect();return v.top>=-0.5&&v.bottom<=innerHeight+0.5&&[ev,...mv].filter(Boolean).every(seen);})():null;
+      return {ev:ev?(ev.innerText||'').trim():null,moves:mv.map(m=>(m.innerText||'').replace(/\s+/g,' ').trim()),withWhy:mv.filter(m=>(m.children[1]&&(m.children[1].innerText||'').trim().length>2)).length,cut,inView:inScroll!==null?inScroll:(q.top>=-0.5&&q.bottom<=innerHeight+0.5),right:q.right,vw:innerWidth};});
     const b1=await bd();
     L.say(ok&&!!r,geo+': TC-R105 PRECONDITION the engine line arrived and a tap on it opened its plain-words reading',r);
     if(r){

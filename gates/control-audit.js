@@ -132,7 +132,8 @@
  * usage: node gates/control-audit.js [gatelog]      <- a full GATES GREEN log, or a combined log verify-log.sh --combined accepts
  *        node gates/control-audit.js --selftest     <- three inputs in scratch repositories, see selftest()
  *        node gates/control-audit.js --suite-log <log>  <- [QA17] a FULL suite's own log before its verdict (gates.sh's records door,
- *                                                     through records-gate.sh --nolog); also prints NOT-IN-SUITE-LOG, see acceptSuiteLog()
+ *                                                     through records-gate.sh --nolog), or [QA49] a combined log (rerun-after-red.js
+ *                                                     verify V8, the same door); also prints NOT-IN-SUITE-LOG, see acceptSuiteLog()
  */
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), os = require('os');
@@ -181,14 +182,22 @@ function acceptLog(verifier, LOG) {
  *      verdict - so verify-log.sh, which accepts only a log that already ends GATES GREEN, cannot be the judge here, and is not
  *      asked. What is asked instead is that the file IS a full suite's log: gates.sh's own first line, a `ref: HEAD <sha>` line
  *      (what the counts are held to), and none of the marks of a run that does not carry the whole roster - a SUBSET RUN line,
- *      a CT_PART part, or a PART footer. Anything else is refused, and a refusal is exit 2 (never a clearance). ---- */
+ *      a CT_PART part, or a PART footer. Anything else is refused, and a refusal is exit 2 (never a clearance).
+ *      A COMBINED LOG IS ASKED THE SAME [batch 18 QA49, #557; the final read of batch 18, finding T5]. A landing can also rest on a
+ *      red full suite joined with the rerun after it (gates/rerun-after-red.js combine; #556 did), and until QA49 nothing asked that
+ *      log this question. It is no gates.sh log and carries no ref line; what is asked of it is the combine's own header and its
+ *      `combined at HEAD <sha>` line, which its counts are held to. verify-log.sh --combined is NOT asked here: its V8 is the caller. ---- */
 function acceptSuiteLog(LOG) {
   let t; try { t = fs.readFileSync(LOG, 'utf8'); } catch (e) { return { refused: 'cannot read ' + LOG }; }
+  if (COMBINED_HEAD.test(t.split('\n', 1)[0])) {
+    if (!/^combined at HEAD [0-9a-f]{40}\b/m.test(t)) return { refused: 'a combined log with no `combined at HEAD <sha>` line, which the combine writes: what tree its gates ran over is unknown' };
+    return { mode: 'combined', door: true, label: 'a combined log, read by the landing door (--suite-log: verify-log.sh --combined is not asked, it is the caller)' };
+  }
   if (!/^gates\.sh #\d+\s/.test(t.split('\n', 1)[0])) return { refused: 'its first line is not gates.sh\'s own header, so it is not a suite log' };
   if (/^SUBSET RUN:/m.test(t)) return { refused: 'a SUBSET log carries only the gates it was asked for, and never authorises a push' };
   if (/^ct environment:.*\bCT_PART=/m.test(t) || /^PART (OK|RED) /m.test(t)) return { refused: 'a CT_PART part log carries one part of the roster; the joining run is the one the door reads' };
   if (!/^ref: HEAD [0-9a-f]{40}\b/m.test(t)) return { refused: 'it carries no `ref: HEAD <sha>` line, which gates.sh writes before its records door runs' };
-  return { mode: 'suite', label: 'the full suite\'s own log, read before its verdict (--suite-log: verify-log.sh is not asked, the log has no verdict yet)' };
+  return { mode: 'suite', door: true, label: 'the full suite\'s own log, read before its verdict (--suite-log: verify-log.sh is not asked, the log has no verdict yet)' };
 }
 /* ---- which gates on disk have NO result in the log at all: neither a green line nor a RED one. Distinct from NO-LOG, which is
  *      a verdict and so ranks below NONE, UNPARSABLE, DIRTY and ASSERTIONS-MOVED - a gate the suite never ran that ALSO lost an
@@ -732,6 +741,15 @@ function selftest() {
     ok(nil(SHEAD + S01 + SREF).length === 0, '(14f) every gate on disk with a green result: notInLog names none');
     ok(nil(SHEAD + '=== 01-fixture ===\n  01-fixture: RED (exit 1, 1 FAIL lines, 0 <<<)\n' + SREF).length === 0, '(14g) a RED gate is IN the log (its suite is red anyway): notInLog names none');
     ok(nil(SHEAD + '=== mountcheck ===\n  mountcheck: green (5 PASS)\n' + SREF).join(',') === '01-fixture', '(14h) a gate on disk with no result in the log is named by notInLog: ' + nil(SHEAD + SREF).join(','));
+    // (14i) to (14l) [QA49] THE OTHER LOG A LANDING CAN REST ON: a red suite joined with its rerun. Its counts are held to its `combined at HEAD` line.
+    const CLOG = (at, body) => 'rerun-after-red COMBINED #999  bundle md5 000000000000  2026-12-23T00:00:00Z\n' + (at ? 'combined at HEAD ' + s3 + '; changed since the red suite: (nothing)\n' : '') + body;
+    sa = acceptSuiteLog(clog(CLOG(true, S01)));
+    ok(sa.mode === 'combined' && sa.door === true && !sa.refused, '(14i) a combined log (a red suite and its rerun) is accepted by --suite-log, as combined: ' + JSON.stringify(sa));
+    sa = acceptSuiteLog(clog(CLOG(false, S01)));
+    ok(!!sa.refused && /combined at HEAD/.test(sa.refused), '(14j) a combined log with no `combined at HEAD` line is refused by --suite-log: ' + JSON.stringify(sa));
+    const nilc = (body) => { const P = parseLog(body, { combined: true }); return P.logSha + ' ' + notInLog(audit(root, P), P).join(','); };
+    ok(nilc(CLOG(true, S01)) === s3 + ' ', '(14k) a combined log carrying every gate on disk: notInLog names none, and its counts are held to its combined at HEAD sha');
+    ok(nilc(CLOG(true, '=== mountcheck ===\n  mountcheck: green (5 PASS)\n')) === s3 + ' 01-fixture', '(14l) a combined log WITHOUT one gate on disk: notInLog names it');
     // ── (10) THE ARMS WITH THEIR SUBJECT REMOVED (CLAUDE.md: a new control set is run against the tree without its subject, and
     //     seen to go red, before it is counted). A copy of this file whose holdTo() always answers 'legacy' - the pre-#553
     //     behaviour - runs this same selftest; (8), (8g) and (9) must FAIL there. The child skips (10), or it would recurse.
@@ -763,20 +781,23 @@ function selftest() {
       ok(ch3.status === 1 && got3.join(',') === '(12),(12b),(12d)', '(10c) with the own-function declaration ignored, exactly (12), (12b), (12d) go red: ' + (got3.join(',') || 'none') + ' (exit ' + ch3.status + ')');
       // (10d), (10e) [QA46] THE COMBINED-LOG BRANCH STUBBED. (10d): acceptLog() never asks --combined (the pre-QA46 behaviour - the
       // file is refused as plain verify-log.sh refuses it); (13), (13b), (13c) must go red. (10e): parseLog() never reads the
-      // `combined at HEAD` line, so the accepted combined log is held exactly; (13b) alone must go red.
+      // `combined at HEAD` line, so the accepted combined log is held exactly; (13b), and since QA49 (14k), (14l), must go red.
       const sub = (edit, tag) => { const c = me.replace(edit[0], edit[1]); ok(c !== me, tag + ' the defang edit applied'); fs.writeFileSync(cf, c);
         const ch = cp.spawnSync('node', [cf, '--selftest'], { encoding: 'utf8', env: Object.assign({}, process.env, { CT_CA_SUBJECT_ARM: 'off' }), maxBuffer: 1 << 24 });
         fs.rmSync(cf, { force: true }); return { st: ch.status, got: ((((ch.stdout || '') + (ch.stderr || '')).match(/^SELFTEST FAIL \(\w+\)/gm)) || []).map(l => l.replace('SELFTEST FAIL ', '')) }; };
       const d4 = sub(["if (!COMBINED_HEAD.test(first)) return", "if (true) return"], '(10d)');
       ok(d4.st === 1 && d4.got.join(',') === '(13),(13b),(13c)', '(10d) with acceptLog\'s --combined branch stubbed, exactly (13), (13b), (13c) go red: ' + (d4.got.join(',') || 'none') + ' (exit ' + d4.st + ')');
       const d5 = sub(["!rm && opts && opts.combined ?", "false ?"], '(10e)');
-      ok(d5.st === 1 && d5.got.join(',') === '(13b)', '(10e) with parseLog\'s combined-at-HEAD read stubbed, exactly (13b) goes red: ' + (d5.got.join(',') || 'none') + ' (exit ' + d5.st + ')');
+      ok(d5.st === 1 && d5.got.join(',') === '(13b),(14k),(14l)', '(10e) with parseLog\'s combined-at-HEAD read stubbed, exactly (13b), (14k), (14l) go red: ' + (d5.got.join(',') || 'none') + ' (exit ' + d5.st + ')');
       // (10f), (10g) [QA17] THE LANDING DOOR'S TWO PIECES STUBBED. (10f): acceptSuiteLog() takes any readable file (its refusals
-      // gone); (14b) to (14e) must go red. (10g): notInLog() names nothing; (14h) alone must go red.
+      // gone); (14b) to (14e), and since QA49 (14i), (14j), must go red. (10g): notInLog() names nothing; (14h) and (14l) must go red.
+      // (10h) [QA49]: the combined branch taken out of acceptSuiteLog(), so a combined log is refused as no suite log; exactly (14i), (14j) go red.
       const d6 = sub(["let t; try { t = fs.readFileSync(LOG, 'utf8'); }", "return { mode: 'suite', label: 'stub' }; let t; try { t = fs.readFileSync(LOG, 'utf8'); }"], '(10f)');
-      ok(d6.st === 1 && d6.got.join(',') === '(14b),(14c),(14d),(14e)', '(10f) with acceptSuiteLog\'s refusals stubbed, exactly (14b), (14c), (14d), (14e) go red: ' + (d6.got.join(',') || 'none') + ' (exit ' + d6.st + ')');
+      ok(d6.st === 1 && d6.got.join(',') === '(14b),(14c),(14d),(14e),(14i),(14j)', '(10f) with acceptSuiteLog\'s refusals stubbed, exactly (14b), (14c), (14d), (14e), (14i), (14j) go red: ' + (d6.got.join(',') || 'none') + ' (exit ' + d6.st + ')');
       const d7 = sub(["return rows.filter(r => ranNow[r.name] === undefined && !redNow[r.name]).map(r => r.name);", "return [];"], '(10g)');
-      ok(d7.st === 1 && d7.got.join(',') === '(14h)', '(10g) with notInLog stubbed to name nothing, exactly (14h) goes red: ' + (d7.got.join(',') || 'none') + ' (exit ' + d7.st + ')');
+      ok(d7.st === 1 && d7.got.join(',') === '(14h),(14l)', '(10g) with notInLog stubbed to name nothing, exactly (14h), (14l) go red: ' + (d7.got.join(',') || 'none') + ' (exit ' + d7.st + ')');
+      const d8 = sub(["if (COMBINED_HEAD.test(t.split('\\n', 1)[0])) {", "if (false) {"], '(10h)');
+      ok(d8.st === 1 && d8.got.join(',') === '(14i),(14j)', '(10h) with acceptSuiteLog\'s combined branch stubbed, exactly (14i), (14j) go red: ' + (d8.got.join(',') || 'none') + ' (exit ' + d8.st + ')');
       const got = (co.match(/^SELFTEST FAIL \(\w+\)/gm) || []).map(l => l.replace('SELFTEST FAIL ', ''));
       ok(ch.status === 1 && got.join(',') === want.join(',') && ['(8L)', '(8c)', '(8e)', '(9b)'].every(k => co.includes('SELFTEST PASS ' + k + ' ')),
          '(10) with the subject removed the selftest goes RED on exactly the arms the hold decides: ' + (got.join(',') || 'none') + ' failed (exit ' + ch.status + '; want ' + want.join(',') + '), while (8L), (8c), (8e), (9b) still pass');
@@ -832,5 +853,5 @@ if (LOG === '--suite-log') {   // [QA17] the landing door: the log the calling f
 { const PL = parseLog(fs.readFileSync(LOG, 'utf8'), { combined: ACC.mode === 'combined' }), ROWS = audit(ROOT, PL);
   process.exitCode = report(ROWS, path.relative(ROOT, LOG) + ' (' + ACC.label + ')');
   // [QA17] Not on a ^(SUMMARY|CONTROL-AUDIT) line: fastgate.sh's ratchet reads those. gates/records-gate.sh --nolog reads this one.
-  if (ACC.mode === 'suite') { const miss = notInLog(ROWS, PL);
+  if (ACC.door) { const miss = notInLog(ROWS, PL);
     console.log('NOT-IN-SUITE-LOG  ' + miss.length + ' gate(s) on disk have no result in this log' + (miss.length ? ': ' + miss.join(' ') : '')); } }

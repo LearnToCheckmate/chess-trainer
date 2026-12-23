@@ -1,9 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..9903fd3 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12049,3 +12049,3 @@ function AppMain(){
+@@ -12210,3 +12210,3 @@ function AppMain(){
          const _block=async(ev0,lo,hi)=>{for(let g=lo;g<=hi;g+=_TBLK){if(_anaStop.on)return;const g1=Math.min(hi,g+_TBLK-1);
--          const ev=(i,f)=>{if(i===g)_inF[g]=0;return Promise.resolve(ev0(i,f)).then(r=>{if(_okR(r)&&!_anaStop.on&&_inF[g]!=null){_inF[g]=i-g+1;_pNow();}return r;});};
-+          const ev=(i,f)=>{if(i===g)_inF[g]=0;if(!_anaStop.on&&_inF[g]!=null){_inF[g]=i-g+1;_pNow();}return Promise.resolve(ev0(i,f));};
+-          const ev=(i,f)=>{if(i===g)_inF[g]=0;const _a=Date.now();return Promise.resolve(ev0(i,f)).then(r=>{_sm.n++;_sm.t+=Date.now()-_a;if(_okR(r)&&!_anaStop.on&&_inF[g]!=null){_inF[g]=i-g+1;_pNow();}return r;});};
++          const ev=(i,f)=>{if(i===g)_inF[g]=0;if(!_anaStop.on&&_inF[g]!=null){_inF[g]=i-g+1;_pNow();}const _a=Date.now();return Promise.resolve(ev0(i,f)).then(r=>{_sm.n++;_sm.t+=Date.now()-_a;return r;});};
            {let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(pf){for(let i=g;i<=g1;i++){_skip.add(i);done++;}if(_main)setAnaCur(g1);_pNow();continue;}}   /* batch 17 RV2: taken whole from the shorter review */

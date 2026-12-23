@@ -835,12 +835,12 @@ L.run(async()=>{
         L.say((s2.note||'').indexOf(want2)>=0,'TC-LS-064 '+geo+' a correct Nf3 is confirmed with the lesson\'s own note for it ("'+want2+'")',{note:s2.note});
         L.say(/^3 of 5 · ✓ Nf3, correct: /.test(s2.note||'')&&!/ · \d+ of \d+$/.test(s2.note||''),'TC-R419 '+geo+' and after Nf3 too: "'+String(s2.note||'').slice(0,40)+'"',{note:s2.note});
         await b.move('f3','e5',1000);await b.settle(400);const s3=await read();const bd3=await b.board();
-        const want3='✗ Nxe5 hangs the knight (Nxe5). Try again.';L.note('    TC-LS-064 '+geo+' 3.Nxe5 with hints off, the note reads: '+s3.note);
+        const want3='✗ Nxe5 hangs the knight: the knight on c6 takes back. Try again.';/* RE-KEYED batch 18 PZ19: the reply was written (Nxe5), spelt as the move it answers */L.note('    TC-LS-064 '+geo+' 3.Nxe5 with hints off, the note reads: '+s3.note);
         L.say((s3.note||'').indexOf(want3)>=0&&!/isn.t the line/.test(s3.note||''),'TC-LS-064 '+geo+' with hints OFF a wrong 3.Nxe5 gives its reason ("'+want3+'"), not "isn\'t the line"',{note:s3.note});
         await D.tapBtn(b,/^Hints$/,400);await b.settle(400);const s4=await read();
         L.note('    TC-LS-064 '+geo+' hints turned on after the miss, the note reads: '+s4.note);
         await b.move('f3','e5',1000);await b.settle(400);const s5=await read();const bd5=await b.board();
-        const want5='✗ Nxe5 hangs the knight (Nxe5). The book move is Bc4: '+lc(s0.notes&&s0.notes[4])+' Try again.';L.note('    TC-LS-064 '+geo+' 3.Nxe5 with hints on, the note reads: '+s5.note);
+        const want5='✗ Nxe5 hangs the knight: the knight on c6 takes back. The book move is Bc4: '+lc(s0.notes&&s0.notes[4])+' Try again.';L.note('    TC-LS-064 '+geo+' 3.Nxe5 with hints on, the note reads: '+s5.note);
         L.say((s5.note||'').indexOf(want5)>=0 /* the book move is named only with hints on (chess.jsx showHintRef), so the wording is the proof the switch took; the warn line is not drawn under a miss */,'TC-LS-064 '+geo+' with hints ON the same wrong move gives the reason, the book move and what it is for ("'+want5+'")',{note:s5.note,warn:s5.warn});
         await b.move('f1','c4',1400);await b.settle(500);const s6=await read();const bd6=await b.board();
         const want6='✓ Bc4, correct: '+lc(s0.notes&&s0.notes[4]);L.note('    TC-LS-064 '+geo+' after Bc4 the note reads: '+s6.note+(s6.words?' | hint words for the next move: '+s6.words:''));

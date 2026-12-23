@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3cf4b5ae..724b2c7a 100644
+index 24d6e6f..ae98bde 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10644,5 +10644,5 @@ function AppMain(){
-     /* batch 18 RV55: a game read only part of the way says so on its summary and its move screen (_rv.cut), and its result is not shown: the
+@@ -11959,3 +11959,3 @@ function AppMain(){
         position its review ends on is not where the game ended, so '1-0' and the last move's 'White won' card would be said of the wrong place. */
 -    const _cut=pgnCut(res,_pb);const headers=parsePGNHeaders(text);if(_cut)delete headers.Result;
 +    const _cut=pgnCut(res,_pb);const headers=parsePGNHeaders(text);if(false)delete headers.Result;
-     if(_cut)setPgnErr(cutHead(_cut)+' '+cutWhy(_cut));
-     if(meta&&meta.paste&&!meta.deeper)meta={...meta,key:pasteKeep(text,headers,res,_st.fen||'',_cut)};   /* batch 18 RV57: listed as soon as it is read, so stopping the wait does not lose it; its review and its row share the key */
+     if(_cut&&!_quiet)setPgnErr(cutHead(_cut)+' '+cutWhy(_cut));

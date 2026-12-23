@@ -66,7 +66,7 @@ const STUB=(cfg)=>{
   Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});
 };
 const SEED={ct_learnprog:'{"MARK":{"learned":true,"days":["2026-11-01"]}}',ct_rating:'{"r":1234,"n":9}',ct_mymistakes:'[{"fen":"MARK"}]',
-  ct_ccuser:'markplayer',ct_accts:'[{"id":"cc:markplayer"}]','chesstrainer.progress.v1':'{"solved":{"MARK":1}}',ct_theme:'3',ct_sound:'0'};
+  ct_ccuser:'markplayer',ct_accts:'["cc:markplayer"]' /* the list as the app writes it, 'site:name' [batch 18 QA49]: it was a list of objects, which HM12's start sets aside, so 'the accounts are wiped' had nothing to wipe */,'chesstrainer.progress.v1':'{"solved":{"MARK":1}}',ct_theme:'3',ct_sound:'0'};
 const WIPED=['ct_learnprog','ct_rating','ct_mymistakes','ct_ccuser','ct_accts','chesstrainer.progress.v1'],KEPT=['ct_theme','ct_sound'];
 // GONE = the seeded value is no longer there. The app writes its own DEFAULTS for some keys again on the next load ('{}', a 400 rating),
 // so "gone" is read as "carries none of the seeded marks", never as "the key is absent".
@@ -150,6 +150,7 @@ L.run(async()=>{
   // (d) Delete account in the app
   {const b=await launch('acct-delete',SEED,{uid:'u-me'});const ok=await openSheet(b);const r=await READ(b);
     L.say(ok&&r.del,'TC-R213d signed in, the Account sheet has Delete account',{ok,...r});
+    const had=await store(b,WIPED);L.say(gone(had).length===WIPED.length,'TC-R213d DENOMINATOR all '+WIPED.length+' of the player\'s seeded items are on the device before it (the start kept each one: '+(WIPED.filter(k=>gone(had).indexOf(k)<0).join(', ')||'none')+' missing)',had);
     const t1=r.del&&await tap(b,'[data-ct="acct-delete"]');await b.settle(400);
     const conf=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="acct-delete-confirm"]');const g=document.querySelector('[data-ct="acct-delete-go"]');if(!e||!g)return null;const rr=g.getBoundingClientRect();return {txt:(e.innerText||'').slice(0,400),go:rr.width>2&&rr.height>2&&rr.bottom<=innerHeight+0.5};});
     const n0=await sess(b,'st_delete');
@@ -178,6 +179,7 @@ L.run(async()=>{
       L.say(r2.err==='auth/popup-closed-by-user'&&muts.length===0,'TC-R213e with the Google confirmation closed nothing is deleted ('+muts.length+' writes, error '+r2.err+')',{err:r2.err,muts});}}
   // (f) sign out, box ticked by default
   {const b=await launch('signout-wipe',SEED,{uid:'u-me'});const ok=await openSheet(b);const r=await READ(b);
+    const had=await store(b,WIPED);L.say(gone(had).length===WIPED.length,'TC-R213f DENOMINATOR all '+WIPED.length+' of the player\'s seeded items are on the device before it (the start kept each one: '+(WIPED.filter(k=>gone(had).indexOf(k)<0).join(', ')||'none')+' missing)',had);
     const t1=r.out&&await tap(b,'[data-ct="acct-signout"]');await b.settle(400);
     const box=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="acct-signout-wipe"]');return e?{checked:e.checked}:null;});
     L.say(ok&&!!t1&&!!box&&box.checked===true,'TC-R213f DENOMINATOR Sign out opens a confirm whose "Remove my data from this device" box is ticked by default',{ok,out:r.out,box});

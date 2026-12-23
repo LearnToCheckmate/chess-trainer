@@ -163,7 +163,7 @@ L.run(async()=>{try{
         last ply again and again (about 9 s a geometry); n read 3 at all three geometries before and after, so no ply left the walk.
         That the walk did reach the end is now its own line below, rather than assumed. */
      if(ok)for(let k=0;k<RV.OPERA_PLIES;k++){await b.page.locator('[aria-label="Next move"], [title="Next move"]').first().click().catch(()=>{});await b.page.waitForTimeout(140);
-       const r=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-best"]');if(!e)return null;const row=e.parentElement.getBoundingClientRect();const q=e.getBoundingClientRect();const p=e.previousElementSibling;
+       const r=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-best"]');if(!e)return null;const row=e.parentElement.getBoundingClientRect();const q=e.getBoundingClientRect();const p=document.querySelector('[data-ct="rev-move-line"] [title][aria-label]')/* RE-KEYED RV64 (batch 18): the best move is a button under the sentence in the white bubble, so the verdict is read from the move line (it was the chip's neighbour there) */;
          return {sw:e.scrollWidth,cw:e.clientWidth,inRow:q.right<=row.right+0.5,pill:p?(p.innerText||'').replace(/\s+/g,' ').trim():'',glyph:p?/[?!]/.test(p.innerText||''):false};});
        if(r){n++;pills.add(r.pill);if(r.sw>r.cw+0.5||!r.inRow||!r.glyph)bad.push(k+1+':'+r.sw+'/'+r.cw+(r.inRow?'':' out')+(r.glyph?'':' no-glyph'));}}
      {const end=ok?await b.text('[data-ct="rev-move-line"]'):null;L.say(!!end&&new RegExp('\\b'+RV.OPERA_PLIES+'/'+RV.OPERA_PLIES+'\\b').test(end),g+': TC-R36 DENOMINATOR the walk reached the last ply, '+RV.OPERA_PLIES+' of '+RV.OPERA_PLIES,{end});}

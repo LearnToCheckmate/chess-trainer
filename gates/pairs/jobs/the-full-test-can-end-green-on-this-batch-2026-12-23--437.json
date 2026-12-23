@@ -1,0 +1,25 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--437",
+ "about": "QA49 (batch 18, B17), the final read's T4: the same line in gate 437, a hint in the white bubble (Tactics' 13 motifs, Puzzles, the drills), read to its end.",
+ "gate": "gates/regress/437-a-hint-opens-in-the-white-bubble.js",
+ "checks": [
+  "TC-(TS5|PZ13)b "
+ ],
+ "situations": [
+  {
+   "name": "all",
+   "match": "."
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-bubble-cuts-its-words-and-does-not-scroll",
+   "patch": "breaks/qa49-the-bubble-cuts-its-words-and-does-not-scroll.diff",
+   "why": "as gate 433's: a hint longer than the room ends at the bubble's foot",
+   "mustFailIn": [
+    "all"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}
