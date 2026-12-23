@@ -6321,13 +6321,14 @@ function tacWrongLine(card,pos,fr,fc,tr,tc){
    - SIDEWAYS (side) it opens in the right column from the card's top (topAt, or its parent's own top) and runs down over the card, to the button rows
      at most (botAt), its tail on its left edge at the height of the move's square, kept inside its corners where the square is above or below it
      (as sideways lessons, LS12).
+   - Words longer than the room show as whole lines, the last of them under the fade, and scroll by finger.
    - NO LINE OF THE CARD IS LEFT CUT BY ITS EDGE (cover: the card under it). Upright, where its top edge would run through a line or a chip of the
      card, it grows by the rest of that line; sideways, where the whole card is under it (picture H2), it is at least as tall as the card.
    head is the verdict in a few words, drawn bold beside the close (44 square, as the lesson bubble's); the rest is the text (children). Where the
    room is under MVB_SHORT the head runs into the text, and there and with no head the close floats at the top right with the text clear of it.
    sqAt() gives the centre of the move's square on the screen, read after layout (null: no tail - a task opened from its more tap points at no
    move). The box's own text (textContent) is the message as it was written: the head, a space, the rest. */
-const MVB_BG='#f5f3ee',MVB_TAIL=8,MVB_INS=8,MVB_SHORT=96;
+const MVB_BG='#f5f3ee',MVB_TAIL=8,MVB_INS=8,MVB_SHORT=96,MVB_LN=19;
 const MVB_INK={ok:'#17703a',bad:'#a3311f',info:'#1d4f91'};   /* on the bubble's #f5f3ee: 5.55, 6.28 and 7.34 to 1 (WCAG relative luminance, computed); the text's #15171c is 16.17 */
 /* the first sentence of a message as the bubble's header where it is short enough to be one (40 characters: '✓ Re8+: good!', 'Not Kf1.',
    '✗ Re7 isn't it.'); a message whose first sentence is longer has no header and reads as one text. Pure. */
@@ -6338,7 +6339,7 @@ function mvLines(card){const out=[];try{const w=document.createTreeWalker(card,N
     if(chip&&chip!==card&&card.contains(chip)){const q=chip.getBoundingClientRect();out.push([q.top,q.bottom]);continue;}
     const r=document.createRange();r.selectNodeContents(n);for(const q of r.getClientRects())if(q.width>0.5&&q.height>0.5)out.push([q.top,q.bottom]);}}catch(e){}return out;}
 function MvBubble({ct,txtCt,label,head,ink,onClose,closeLabel,side,sqAt,topAt,botAt,cover,sq,z,children}){
-  const ref=useRef(null),txtRef=useRef(null),inRef=useRef(null);const [fit,setFit]=useState({room:0,min:44,top:0,tx:null,ty:null});const [more,setMore]=useState(false);const [,setTick]=useState(0);
+  const ref=useRef(null),txtRef=useRef(null),inRef=useRef(null);const [fit,setFit]=useState({room:0,min:44,top:0,th:null,tx:null,ty:null});const [more,setMore]=useState(false);const [,setTick]=useState(0);
   useEffect(()=>{const f=()=>setTick(t=>t+1);window.addEventListener('resize',f);let ro=null;if(typeof ResizeObserver!=='undefined'&&inRef.current){ro=new ResizeObserver(f);ro.observe(inRef.current);}/* a text size changed after layout re-sizes the words without a render: measure again from them */return()=>{window.removeEventListener('resize',f);if(ro)ro.disconnect();};},[]);
   useLayoutEffect(()=>{try{const el=ref.current;if(!el||!el.parentElement)return;const ar=el.parentElement.getBoundingClientRect();let room,min=44,top=0,tx=null,ty=null;
     if(side){const t0=topAt?topAt():null;top=t0==null?0:Math.max(0,Math.round((t0-ar.top)*2)/2);const bot=botAt?botAt():null;room=Math.max(44,Math.floor(((bot==null?window.innerHeight:bot)-ar.top-top)*2)/2);}
@@ -6351,8 +6352,9 @@ function MvBubble({ct,txtCt,label,head,ink,onClose,closeLabel,side,sqAt,topAt,bo
     const s=sqAt?sqAt():null;const q=el.getBoundingClientRect();
     if(s&&side)ty=Math.round(Math.max(10,Math.min(q.height-10-2*MVB_TAIL,s.y-q.top-MVB_TAIL)));   /* the tail's tip at the square's row, kept inside the bubble's rounded corners */
     if(s&&!side)tx=Math.round(Math.max(20,Math.min(q.width-20,s.x-q.left)));
-    if(Math.abs(room-fit.room)>=0.5||Math.abs(min-fit.min)>=0.5||Math.abs(top-fit.top)>=0.5||tx!==fit.tx||ty!==fit.ty)setFit({room,min,top,tx,ty});
-    const t=txtRef.current;const m=!!t&&t.scrollHeight>t.clientHeight+1&&t.scrollTop+t.clientHeight<t.scrollHeight-1;if(m!==more)setMore(m);}catch(e){}});
+    const t=txtRef.current;let th=null;if(t){const cs=getComputedStyle(t),pt=parseFloat(cs.paddingTop)||0,ln=parseFloat(cs.lineHeight)||MVB_LN,av=room-(el.offsetHeight-t.offsetHeight);if(t.scrollHeight>av+1)th=Math.round((Math.max(1,Math.floor((av-pt)/ln))*ln+pt)*10)/10;}   /* longer than the room: whole lines only (#549's rule for the solved box, amber-549-pz-verdict-whole-lines), the rest one scroll away under the fade */
+    if(Math.abs(room-fit.room)>=0.5||Math.abs(min-fit.min)>=0.5||Math.abs(top-fit.top)>=0.5||th!==fit.th||tx!==fit.tx||ty!==fit.ty)setFit({room,min,top,th,tx,ty});
+    const m=!!t&&t.scrollHeight>t.clientHeight+1&&t.scrollTop+t.clientHeight<t.scrollHeight-1;if(m!==more)setMore(m);}catch(e){}});
   const T=MVB_TAIL;const room=Math.max(44,fit.room);const row=!!head&&room>=MVB_SHORT;   /* a header row of its own where there is the room for one; else the head runs into the text */
   return(<div ref={ref} data-ct={ct} data-mvb={side?'side':'up'} data-sq={sq||undefined} role="dialog" aria-label={label} style={{position:'absolute',...(side?{left:0,right:0,top:fit.top}:{left:MVB_INS,right:MVB_INS,bottom:T}),maxHeight:room,minHeight:Math.min(room,fit.min),zIndex:z,display:'flex',flexDirection:'column',background:MVB_BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:'3px 4px 6px 12px',boxSizing:'border-box',textAlign:'left',fontFamily:"'Segoe UI',system-ui,sans-serif",fontWeight:400,cursor:'default'}}>
     <div style={{flex:'0 0 auto',display:'flex',alignItems:'flex-start',gap:8,...(row?{minHeight:28}:{height:0})}}>
@@ -6360,7 +6362,7 @@ function MvBubble({ct,txtCt,label,head,ink,onClose,closeLabel,side,sqAt,topAt,bo
       <button type="button" data-ct={ct+'-close'} aria-label={closeLabel||'Close'} onClick={(e)=>{e.stopPropagation();if(onClose)onClose();}} style={{flex:'0 0 auto',width:44,height:44,position:'relative',zIndex:2,...(row?{margin:'-3px -4px -13px auto'}:{position:'absolute',top:0,right:0,margin:0}),display:'inline-flex',alignItems:row?'flex-start':'center',justifyContent:'center',background:'transparent',border:0,padding:row?'8px 0 0':0 /* the x's centre on the header row's centre */,color:'#55565e',cursor:'pointer'}}><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" style={{display:'block'}}><path d="M3 3 L13 13 M13 3 L3 13" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/></svg>{/* drawn, not a character: the bubble's text stays the message */}</button>
     </div>
     <div style={{position:'relative',flex:'0 1 auto',minHeight:0,display:'flex',flexDirection:'column'}}>
-      <div ref={txtRef} data-ct={txtCt||(ct+'-txt')} className="scroll ct-bubscroll" onScroll={(e)=>{const t=e.currentTarget;const m=t.scrollTop+t.clientHeight<t.scrollHeight-1;if(m!==more)setMore(m);}} style={{flex:'0 1 auto',minHeight:0,overflowY:'auto',overscrollBehavior:'contain',WebkitOverflowScrolling:'touch',padding:row?'0 10px 0 0':'5px 40px 0 0',fontSize:14.5,lineHeight:'19px'}}><div ref={inRef}>{row&&<span aria-hidden="true" style={{float:'right',width:32,height:13}}/>/* the close's 44 square ends 13 under the header row: the first line stops short of it */}{(head&&!row)?<b data-ct={ct+'-head'} style={{fontWeight:800,color:MVB_INK[ink]||'#15171c'}}>{head}{' '}</b>:null}{children}</div></div>
+      <div ref={txtRef} data-ct={txtCt||(ct+'-txt')} className="scroll ct-bubscroll" onScroll={(e)=>{const t=e.currentTarget;const m=t.scrollTop+t.clientHeight<t.scrollHeight-1;if(m!==more)setMore(m);}} style={{flex:'0 1 auto',minHeight:0,maxHeight:fit.th==null?undefined:fit.th,boxSizing:'border-box',overflowY:'auto',overscrollBehavior:'contain',WebkitOverflowScrolling:'touch',padding:row?'0 10px 0 0':'5px 40px 0 0',fontSize:14.5,lineHeight:MVB_LN+'px'}}><div ref={inRef}>{row&&<span aria-hidden="true" style={{float:'right',width:32,height:13}}/>/* the close's 44 square ends 13 under the header row: the first line stops short of it */}{(head&&!row)?<b data-ct={ct+'-head'} style={{fontWeight:800,color:MVB_INK[ink]||'#15171c'}}>{head}{' '}</b>:null}{children}</div></div>
       {more&&<div data-ct={ct+'-fade'} aria-hidden="true" style={{position:'absolute',left:0,right:row?10:40,bottom:0,height:20,background:'linear-gradient(rgba(245,243,238,0),'+MVB_BG+')',pointerEvents:'none'}}/>}
     </div>
     {!side&&fit.tx!=null&&<div data-ct={ct+'-tail'} aria-hidden="true" style={{position:'absolute',bottom:-T,left:fit.tx-T,width:0,height:0,borderLeft:T+'px solid transparent',borderRight:T+'px solid transparent',borderTop:T+'px solid '+MVB_BG}}/>}
