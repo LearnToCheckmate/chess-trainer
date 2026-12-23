@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index d45d74cf..92bd1ec4 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14140,5 +14140,5 @@ function AppMain(){
+     {at:56500,id:'SRW-11',l:'Sideways, Tactics: the foot of the right-hand column holds Hint, Show answer and Flip',fn:()=>{setLessonMore(false);setOpenIdx(null);setHomeScreen(false);setMode('learn');setLearnGroup('tactics');}},
+     {at:64500,id:'SRW-12',l:'Sideways, Review: the game is being reviewed (about 45 seconds, quicker if you reviewed it before)',fn:()=>{setLearnGroup(null);setHomeScreen(false);setMode('analyze');pvJumpRef.current=null;setPgnText(_OPERA);importGame(_OPERA,{});}},
+-    {at:116000,id:'SRW-13',bp:'r',l:'Sideways, Review: the row at the top of the right-hand column steps First, Previous, Next, Last; Flip is not in it, it is in the ⋯ sheet',fn:()=>{setReviewView('moves');setPly(10);}},
++    {at:116000,id:'SRW-13',l:'Sideways, Review: the row at the top of the right-hand column steps First, Previous, Next, Last; Flip is not in it, it is in the ⋯ sheet',fn:()=>{setReviewView('moves');setPly(10);}},
+     {at:122000,id:'SRW-14',l:'Sideways, Review\'s ⋯ sheet: Flip board is in it; tap it and the board turns round',fn:()=>{_dom('[data-ct="rev-more"]');setTimeout(()=>_dom('button','Flip board'),1200);}},
+     {at:128000,id:'SRW-15',l:'End of card',fn:()=>{setRevMore(false);resetReview();setHomeScreen(true);}},
