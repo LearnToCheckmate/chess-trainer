@@ -326,8 +326,8 @@ What is in the app today (measured at 375x761 on this build):
 | `claude/agents/shots/ls11-4-two-bishops-hint-off-the-book-kunal761.png` | Two Bishops Mate off the book, Hints on: the engine's move painted |
 | `claude/agents/shots/ls11-5-two-bishops-finish-card-kunal761.png` | Two Bishops Mate at the mate: the finish card |
 
-To try it on your phone: Discover, Endgames, lesson 4, Two Bishops Mate. Press Now I'll try it and play 1.Bc4+ instead of
-the book's 1.Be5. Then lesson 9, Rook & Knight Mate, and play 1.Rh6+.
+To try it on your phone: Discover, Endgames, Two Bishops Mate (lesson 4 of 21). Press Now I'll try it and play 1.Bc4+
+instead of the book's 1.Be5. Then Rook & Knight Mate (lesson 9 of 21), and play 1.Rh6+.
 
 The options:
 
@@ -336,10 +336,11 @@ The options:
   building in all. Two-Rook is about an hour. King & Queen is about an hour too, though the Box Method lesson already
   teaches that mate this way. The two knight mates are 2 to 4 hours each: they need the engine's test, as the two bishops
   did.
-- **B. All ten.** The four mates, then the six where the defender has a pawn or a rook and the goal is not checkmate: King &
-  Pawn: the 6th Rank, Square of the Pawn, Lucena, Philidor, Queen vs Pawn and Rook vs Pawn. Those six need two things that
-  do not exist yet: a test for "this move keeps the win" (the draw, in Philidor), and a way to end a run that does not end
-  in mate. Estimate: 20 to 25 hours in all. The first pawn ending would be a trial for you to judge, as Two Bishops was.
+- **B. All ten.** The four mates, then the six pawn and rook endings: King & Pawn: the 6th Rank, Square of the Pawn, Lucena,
+  Philidor, Queen vs Pawn and Rook vs Pawn. Those six need two things that do not exist yet: a test for "this move keeps
+  the win" (the draw, in Philidor) where there is no forced mate to count, and a way to end a run that does not end in
+  mate (a pawn queened, a pawn won, a draw held). Estimate: 20 to 25 hours in all. The first pawn ending would be a trial
+  for you to judge, as Two Bishops was.
 - **C. Stay on the three.** Nothing more is built. The other ten keep one fixed line and keep refusing good moves that are
   not the book's.
 - **D. Take it back.** The three go back to one fixed line. About 2 hours, with their tests. Only if you tried them and
@@ -347,5 +348,10 @@ The options:
 
 My lean: **A**. It finishes the family the parts were built for, it keeps to "the mates first", and the six pawn and rook
 endings need a design you have not seen.
+
+The estimates are this seat's, not measured. Their basis: on 15 Dec LS5 converted King & Rook Mate in under an hour (its
+work log reads 07:10Z to 07:34Z) and committed Two Bishops Mate's stages an hour after the ruling that started them, each
+with its test; the first free-defender build (#549) was planned at 3 to 5 hours (`secondPassPlan_549`); and the box-rule
+table above shows which book lines fit the rule as they stand.
 
 Not checked: your phone. The pictures are from Chromium at your screen size. On a phone the engine is timed.
