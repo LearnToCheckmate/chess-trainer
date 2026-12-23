@@ -1,0 +1,22 @@
+{
+ "job": "upright-lesson-buttons-and-the-lesson-row-sit-right-under-the-board-with-the-moves-line-above-2026-12-20",
+ "about": "LS14's remainder after LY21 (#557, batch 18 B4): an upright lesson's board is whole at every height. C2 (the moves line above the board, the icon row 8 under it and the Lesson N of M row 6 under that, at Puzzles' pz-row and pz-count-row tops and sides within 1) where the board, the rows and a note room of at least 62 fit (lessonC2Fits: from 600 at 320 wide, 631 at 375, 646 at 390); the note room gives the board what it lacks and its bubble stays between the top row and the moves line; at Complete! the finish card covers exactly the two rows; elsewhere (375x600, 320x568) today's layout with the board the screen's width. Gate 409, TC-LS14a..h, on the King's Gambit demo end, practice move 1 and the Italian at Complete!, each against Puzzles' training screen. Situations: his phone 375x761, 390x844, the 600-699 band (375x667, 375x640, 375x631, 390x650, 320x600), and the short phones that keep today's layout (375x600, 320x568). NOT covered: sideways, the Home Screen app between 600 and 699 tall, the More sheet over the rows, the gallery card, his look on his phone.",
+ "gate": "gates/regress/409-upright-lesson-board-whole-from-600-tall.js",
+ "checks": ["TC-LS14[a-h] ", "TC-LS14 zero app errors"],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^kunal761: "},
+  {"name": "wide", "match": "^390: "},
+  {"name": "mid", "match": "^(w375h667|w375h640|w375h631|w390h650|w320h600): "},
+  {"name": "short", "match": "^(w375h600|se): "}
+ ],
+ "breaks": [
+  {"name": "c2-at-every-height-from-600", "patch": "breaks/409-c2-at-every-height-from-600.diff",
+   "why": "the lesson takes C2 at every height from 600 again (LY21's vp.h<600), so at 375x600 the board is cut to fit the moves line and the two rows", "mustFailIn": ["short"]},
+  {"name": "note-room-never-gives-way", "patch": "breaks/409-note-room-never-gives-way.diff",
+   "why": "the note room keeps its three lines and the fit loop takes the board's size instead (358.4 of 375 at 375x640)", "mustFailIn": ["mid"]},
+  {"name": "rows-above-puzzles", "patch": "breaks/409-rows-above-puzzles.diff",
+   "why": "the spacer and the room keep a whole pixel and more of slack, so between 600 and 699 tall the board and its rows sit 1.2 to 1.7 above Puzzles'", "mustFailIn": ["mid"]}
+ ],
+ "timeoutSec": 3000
+}

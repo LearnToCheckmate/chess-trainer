@@ -1,0 +1,18 @@
+diff --git a/chess.jsx b/chess.jsx
+index c303c4ee..2441fb11 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8559,5 +8559,5 @@ function AppMain(){
+         return;}   /* LY19: the spacer goes first */
+       const kids=[...pn.children];const pr=pn.getBoundingClientRect();const used=kids.length?Math.max(...kids.map(k=>k.getBoundingClientRect().bottom)):pr.top;
+-      if(noteCut>0){const g=Math.floor(Math.max(0,pr.bottom-used-0.25)*2)/2;   /* to the half pixel, so the rows land on Puzzles' (within 0.5), not up to 2 above them */if(g>=0.5)setNoteCut(Math.max(0,noteCut-g));if(noteL!==3)setNoteL(3);if(noteSp)setNoteSp(0);return;}   /* LS14: with the board whole, any slack goes back to the room first */
++      if(noteCut>0){const g=Math.floor(pr.bottom-used-1);   /* to the half pixel, so the rows land on Puzzles' (within 0.5), not up to 2 above them */if(g>=0.5)setNoteCut(Math.max(0,noteCut-g));if(noteL!==3)setNoteL(3);if(noteSp)setNoteSp(0);return;}   /* LS14: with the board whole, any slack goes back to the room first */
+       const S=Math.floor(pr.bottom-used-1)+(noteL-3)*lh;
+       /* batch 17 LY19: the lesson's rows put its board at 226 from the TOP ROW; in the Home Screen app the top row sits under the status bar (its top
+@@ -8568,5 +8568,5 @@ function AppMain(){
+       const L=Math.max(3,Math.min(cap,3+Math.floor(S/lh)));if(L!==noteL)setNoteL(L);
+       /* the spacer is read off the board itself once the box has its lines: whatever is still between the board's top and 226 */
+-      let sp=0;if(off>0||lessonC2Fits(vp.w,vp.h,safeTop,safeBot) /* lessonUp (the effect runs above its definition; batch 18 LY21: from 600 tall, was 700, as lessonCountFold) - batch 18 LS14: with the moves line above the board the six lines leave the board short of 226 at his phone; the spacer makes up the rest */){const bd=boardRef.current;sp=noteSp;if(bd&&L===noteL)sp=Math.max(0,Math.min(noteSp+Math.floor(Math.max(0,pr.bottom-used-0.25)*2)/2 /* LS14 (B4): to the half pixel (was floor(slack-1), which left the board and its rows 1.2 to 1.7 above Puzzles' from 600 to 699 tall) */,Math.round((noteSp+BOARD_AT-bd.getBoundingClientRect().top)*2)/2));}   /* only the panel's own slack: the spacer never costs the board its width (gate 238 at 320x568) */
++      let sp=0;if(off>0||lessonC2Fits(vp.w,vp.h,safeTop,safeBot) /* lessonUp (the effect runs above its definition; batch 18 LY21: from 600 tall, was 700, as lessonCountFold) - batch 18 LS14: with the moves line above the board the six lines leave the board short of 226 at his phone; the spacer makes up the rest */){const bd=boardRef.current;sp=noteSp;if(bd&&L===noteL)sp=Math.max(0,Math.min(noteSp+Math.max(0,Math.floor(pr.bottom-used-1)) /* LS14 (B4): to the half pixel (was floor(slack-1), which left the board and its rows 1.2 to 1.7 above Puzzles' from 600 to 699 tall) */,Math.round((noteSp+BOARD_AT-bd.getBoundingClientRect().top)*2)/2));}   /* only the panel's own slack: the spacer never costs the board its width (gate 238 at 320x568) */
+       if(Math.abs(sp-noteSp)>=0.5)setNoteSp(sp);}catch(e){}
+   });
