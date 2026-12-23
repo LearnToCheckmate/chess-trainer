@@ -1,0 +1,39 @@
+{
+ "job": "graph-tap-goes-to-the-nearest-mark-2026-12-23",
+ "about": "batch 18 #557 B8, RV59 (his answer B on question 267, 23 Dec 2026; the app audit's A3-01: 'The graph takes a tap as one surface and goes to the marked move nearest the finger; where two marks are closer than 24 points the room between them is split half way. Upright and sideways'): gate 482. Graded: the shipped rule on 15 taps worked out by hand (node); on the screen a real tap on the middle of every mark, between marks closer than 24 points, away from every mark, a finger drawn along the graph, a mouse let go further along it, a screen reader's click and Enter, with where the tap went read off the board, on the reference game at 375x761, 320x568 (the graph in the More sheet), 812x375 sideways with insets and 1280x800, and on a 69 half-move game at the first and the third. NOT covered: a real finger's place; a screen reader itself (only the click it sends); the graph drawn in the explanation's box and against the computer (the same component).",
+ "gate": "gates/regress/482-graph-tap-goes-to-the-nearest-mark.js",
+ "checks": [
+  "^(\\w+: )?(the crowded game, )?TC-RV59"
+ ],
+ "build": "auto",
+ "situations": [
+  { "name": "the-rule", "match": "^TC-RV59a NODE " },
+  { "name": "kunal761", "match": "^kunal761: TC-RV59" },
+  { "name": "se", "match": "^se: TC-RV59" },
+  { "name": "w812h375", "match": "^w812h375: TC-RV59" },
+  { "name": "w1280h800", "match": "^w1280h800: TC-RV59" },
+  { "name": "kunal761-crowded", "match": "^kunal761: the crowded game, TC-RV59" },
+  { "name": "w812h375-crowded", "match": "^w812h375: the crowded game, TC-RV59" }
+ ],
+ "breaks": [
+  {
+   "name": "the-later-mark-is-on-top",
+   "patch": "breaks/482-the-later-mark-is-on-top.diff",
+   "why": "the audit's A3-01 put back: every mark answers for its own 24-point circle and the later one lies on top, so the middle of the blunder's mark opens the move after it",
+   "mustFailIn": [ "kunal761", "se", "w812h375", "w1280h800", "kunal761-crowded", "w812h375-crowded" ]
+  },
+  {
+   "name": "every-tap-goes-to-a-mark",
+   "patch": "breaks/482-every-tap-goes-to-a-mark.diff",
+   "why": "the nearest mark is taken however far it is, so a tap on a stretch with no mark leaves for a mark and the moves there cannot be opened from the graph",
+   "mustFailIn": [ "the-rule", "kunal761", "w812h375" ]
+  },
+  {
+   "name": "a-press-with-no-place-goes-by-its-place",
+   "patch": "breaks/482-a-press-with-no-place-goes-by-its-place.diff",
+   "why": "a screen reader's click carries no place, and read as one it is the graph's corner: the mark it was sent to does not open",
+   "mustFailIn": [ "kunal761" ]
+  }
+ ],
+ "timeoutSec": 1500
+}

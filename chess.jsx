@@ -6259,6 +6259,13 @@ const GRAPH_FILL={white:'#e9e7e1',black:'#1d1f25',mid:'#7d828c',edge:'#14161c',l
 function BoxGraph(props){const ref=useRef(null);const [h,setH]=useState(0);
   useLayoutEffect(()=>{const el=ref.current&&ref.current.parentElement;if(!el)return;const m=()=>{const v=Math.round(el.getBoundingClientRect().height);setH(v);};m();let ro=null;try{ro=new ResizeObserver(m);ro.observe(el);}catch(e){}return()=>{try{ro&&ro.disconnect();}catch(e){}};},[]);
   return(<div ref={ref} data-ct="rev-why-graph-plot" onClick={e=>e.stopPropagation() /* a tap on the graph jumps (its own onClick); it does not also open the words' sheet */} style={{position:'absolute',left:0,top:0,right:0,bottom:0,visibility:'visible',display:'flex',alignItems:'center',overflow:'hidden'}}>{h>=8&&<EvalGraph {...props} height={h}/>}</div>);}
+/* batch 18 RV59 (jobs/graph-tap-goes-to-the-nearest-mark-2026-12-23; the app audit's A3-01): THE GRAPH TAKES A TAP AS ONE SURFACE. Every mark had a round target of its
+   own, 24 points across, and the later mark lay on top - so with two marked moves 10 points apart a tap on the middle of the earlier one opened the move after it (3 of the
+   Opera game's 11 marks, the blunder 15...Nxd7 among them). graphTapMark says which marked move a tap at (x, y) of the drawing goes to: the mark nearest the finger, within the
+   same 12 points; where two targets run into each other the room between the two marks is split half way. -1 when no mark is that near: the tap goes to the move under the
+   finger, as before. marks: [half-move index, x, y] each. */
+const GRAPH_TAP=12;
+function graphTapMark(marks,x,y){let k=-1,d=GRAPH_TAP;for(const m of marks){const q=Math.hypot(m[1]-x,m[2]-y);if(q<d||(k<0&&q===d)){k=m[0];d=q;}}return k;}
 function EvalGraph({analysis,plies,ply,onJump,width:askW,height,missed,bookN}){
   const svgRef=useRef(null);const [bw,setBw]=useState(0);
   /* #553, jobs/the-review-graphs-last-ply-marker-is-clipped-to-a-sliver-by-the-svg-edge-2026-11-19: the box this svg is LAID OUT in can be narrower than the width it was asked for (375x761: 369 for 375; 320x568: 290 for 320; the more sheet 8% under), and an svg with no viewBox does not shrink its drawing, it clips it - the last ply, drawn at x = width, lost 18 of its 24px. So the drawing is made at the width the svg actually gets (read after layout, kept up to date by a ResizeObserver), and its plies span [GX, W-GX], GX = the 24px hit circle's radius, so every mark lies wholly inside the box at its true 24px size. The line, area, cursor and tap-to-ply mapping all use that one x. */
@@ -6273,9 +6280,12 @@ function EvalGraph({analysis,plies,ply,onJump,width:askW,height,missed,bookN}){
   const area=`M${GX},${H/2} `+pts.map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')+` L${width-GX},${H/2} Z`;
   const cur=ply>0?Math.min(ply-1,n-1):0;
   const cx=xAt(cur);
+  const gradeAt=(i)=>effLabel(analysis[i].cls,i,bookN||0);
+  const marks=pts.map((q,i)=>[i,q[0],q[1]]).filter(([i])=>!!GRAPH_MARK[gradeAt(i)]||(!!missed&&missed.indexOf(i)>=0));   /* RV59: what a tap can go to */
   return(
     <svg ref={svgRef} width={askW} height={H} style={{display:'block',cursor:'pointer',borderRadius:6,maxWidth:'100%'}}
-      onClick={e=>{const r=e.currentTarget.getBoundingClientRect();const f=Math.max(0,Math.min(1,((e.clientX-r.left)-GX)/((width-2*GX)||1)));onJump(Math.round(f*(n-1))+1);}}>
+      onClick={e=>{const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left,k=graphTapMark(marks,x,e.clientY-r.top);if(k>=0){onJump(k+1);return;}
+        const f=Math.max(0,Math.min(1,(x-GX)/((width-2*GX)||1)));onJump(Math.round(f*(n-1))+1);}}>
       {/* #554 item 115, jobs/game-review-six-icons-and-the-key-moves-graph-between-the-moves-and-the-buttons-light-for-white-dark-for-black-2026-11-18
           (his Q26, accepted 18 Nov with the redrawn graph, Q26-v2.png in claude/agents/desk/): the grey-over-black fills were too close for a graph
           this thin (his 11:41pm note on Q28). Now White's side is LIGHT from the bottom up to the line and Black's side DARK above it, as on
@@ -6284,16 +6294,16 @@ function EvalGraph({analysis,plies,ply,onJump,width:askW,height,missed,bookN}){
       <path data-ct="eval-graph-white" d={`M0,${H} L0,${pts[0][1].toFixed(1)} `+pts.map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')+` L${width},${pts[n-1][1].toFixed(1)} L${width},${H} Z`} fill={GRAPH_FILL.white}/>
       <line x1="0" y1={H/2} x2={width} y2={H/2} stroke={GRAPH_FILL.mid} strokeWidth="1" strokeDasharray="4 3"/>
       <path data-ct="eval-graph-line" d={line} fill="none" stroke={GRAPH_FILL.line} strokeWidth="1.5"/>{/* #554 item 115: a thin grey edge along the line, readable on both fills; it also keeps the plotted values readable from the svg (gate 127) */}
-      {analysis.map((a,i)=>{const L=effLabel(a.cls,i,bookN||0);/* #550 item (5), jobs/grade-ladder-has-five-independent-copies: the dots paint the grade the badge and the strip show, so a book ply carries no raw grade here either */const m=GRAPH_MARK[L];if(!m)return null;const p=pt(i);const go=()=>onJump(i+1);const nm=L+', move '+(Math.floor(i/2)+1)+(i%2?' (Black)':' (White)');
+      {analysis.map((a,i)=>{const L=gradeAt(i);/* #550 item (5), jobs/grade-ladder-has-five-independent-copies: the dots paint the grade the badge and the strip show, so a book ply carries no raw grade here either */const m=GRAPH_MARK[L];if(!m)return null;const p=pt(i);const go=()=>onJump(i+1);const nm=L+', move '+(Math.floor(i/2)+1)+(i%2?' (Black)':' (White)');
         /* readability check A11Y-10, A11Y-15 and A11Y-16 (Kunal's pick 12 Nov): a grade dot was meaning by COLOUR ALONE (radius 4 / 3.6 / 3.4 / 2.6,
            and under deuteranopia Blunder, Miss, Mistake and Inaccuracy fall within 8.5 of one another), a 5x5px target, and unreachable by keyboard.
            Each grade now has its own SHAPE as well as its colour (GRAPH_MARK: Brilliant a diamond, Great a square, Blunder a ring with a dark
            centre, Miss a cross, Mistake a triangle, Inaccuracy a small dot), a transparent 24px hit circle inside the graph's own height (the
            graph does not grow), and is a focusable button named by its grade and move. */
-        return(<g key={'m'+i} data-ct="eval-graph-dot" data-grade={L} data-mark={m.shape} role="button" tabIndex={0} aria-label={nm} style={{cursor:'pointer'}} onClick={e=>{e.stopPropagation();go();}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();go();}}}>
+        return(<g key={'m'+i} data-ct="eval-graph-dot" data-grade={L} data-mark={m.shape} role="button" tabIndex={0} aria-label={nm} style={{cursor:'pointer'}} onClick={e=>{if(e.detail===0){e.stopPropagation();go();}}/* RV59: only a press with no finger behind it (a screen reader's, which carries no place) is answered here, with this mark's own move; a tap goes on to the graph, which knows the nearest mark */} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();go();}}}>
           <title>{nm}</title><circle data-ct="eval-graph-hit" cx={p[0]} cy={p[1]} r={12} fill="rgba(0,0,0,0)"/>{graphMark(m,p[0],p[1])}</g>);})}
       {/* #549 item (29): a missed brilliant is a HOLLOW ring in the Brilliant colour (a played one is the filled dot above), so the chances can be found along the game */}
-      {missed&&missed.map(i=>{if(i<0||i>=n)return null;const p=pt(i);return(<circle key={'mb'+i} data-ct="eval-graph-missbril" cx={p[0]} cy={p[1]} r={4.6} fill="none" stroke="#22d3ee" strokeWidth="1.8" style={{cursor:'pointer'}} onClick={(e)=>{e.stopPropagation();onJump(i+1);}}/>);})}
+      {missed&&missed.map(i=>{if(i<0||i>=n)return null;const p=pt(i);return(<circle key={'mb'+i} data-ct="eval-graph-missbril" cx={p[0]} cy={p[1]} r={4.6} fill="none" stroke="#22d3ee" strokeWidth="1.8" style={{cursor:'pointer'}}/>);})}{/* RV59: a tap on it goes to the graph, which counts it as a mark */}
       {ply>0&&<line x1={cx} y1="0" x2={cx} y2={H} stroke={GRAPH_FILL.edge} strokeWidth="3.5"/>}
       {ply>0&&<line data-ct="eval-graph-cur" x1={cx} y1="0" x2={cx} y2={H} stroke="#ffd84d" strokeWidth="1.5"/>}
       {ply>0&&<circle cx={cx} cy={pt(cur)[1]} r="4.5" fill="#ffd84d" stroke={GRAPH_FILL.edge} strokeWidth="1.5"/>}

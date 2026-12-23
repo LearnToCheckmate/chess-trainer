@@ -2998,6 +2998,13 @@ As a player going through puzzles, motifs or ideas, Next always goes forward and
 - On the last puzzle of a tier, and of Free play, Next is switched off, drawn as Previous is on the first, and a tap on it changes nothing. (TC-PZ14b, TC-PZ14e, TC-PZ14f)
 - On Tactics and on Strategy Previous is switched off on number 1 and Next on the last, with the same faded look. (TC-PZ14g, TC-PZ14h)
 - The board and the row stay where they are from the first to the last. (TC-PZ14i)
+### US-R293 A tap on a mark of the review graph opens that mark's own move
+*Added in batch 18 (#557, builder seat B8), jobs/graph-tap-goes-to-the-nearest-mark-2026-12-23 (RV59): Kunal's answer B on question 267, 23 Dec 2026 (all 47 of the app audit's other fixes), from its finding A3-01 - a tap on the middle of the red mark of 15...Nxd7 opened 16.Qb8+, because every mark had a round target 24 points across, the marks of two moves in a row stand 10 points apart and the later one lay on top: 3 of the reference game's 11 marks opened the move after them. The graph takes the tap as one surface now (graphTapMark).*
+As a player looking at the graph of a reviewed game, I tap a mark and get that move, however close the next mark is.
+- A tap on the middle of any mark opens that mark's own move, upright, in the More sheet of a short phone, sideways and on a laptop; a missed Brilliant's hollow ring is a mark too. (TC-RV59c, TC-RV59h)
+- Between two marks closer than 24 points the tap goes to the nearer one. (TC-RV59a, TC-RV59d)
+- Away from every mark it goes to the move under my finger, and drawing a finger along the graph changes no move, as before. (TC-RV59e, TC-RV59f)
+- With a keyboard or a screen reader each mark is still a button named by its grade and move, and opens its own move. (TC-RV59g)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
