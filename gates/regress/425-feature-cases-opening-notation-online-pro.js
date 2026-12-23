@@ -59,7 +59,7 @@ const topLayer=(b)=>b.page.evaluate(()=>{let s=document.elementFromPoint(innerWi
 const tapWords=async(b,src,wait)=>{const h=await b.page.evaluate((src)=>{const re=new RegExp(src,'u');const el=[...document.querySelectorAll('button')].find(x=>re.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1);
     if(!el)return {found:false};el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const at=document.elementFromPoint(x,y);return {found:true,x,y,onTop:!!at&&(el===at||el.contains(at))};},src);
   if(h.found&&h.onTop){await b.page.mouse.click(h.x,h.y);await b.settle(wait||900);}return h;};
-const COACH='^\\u{1F393} .* open$';
+const COACH='^\\u{1F393} .* (open|PRO)$';   // batch 18 HM10: the line ends in PRO once the free looks are used (gate 440 reads which)
 // THE STAND-IN CLOUD: a signed-in player; mmFind records what was asked and keeps the app's callback, mmCancel is counted, and a match is
 // delivered by the gate calling that callback. cfg.fail makes the search reject, as the bridge does when matchmaking cannot be reached.
 const CLOUD=(cfg)=>{const me={uid:'u-me',name:'Me',displayName:'Me'};const mm={find:[],cancel:0,cb:null,watch:null};window.__mm=mm;

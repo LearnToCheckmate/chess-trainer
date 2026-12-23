@@ -502,7 +502,7 @@ const SUBS_AT=(geo)=>['Openings, tactics, endgames',...SUBS.slice(1)];
 // 1.11 at all four widths (se, kunal730, 390, 430) on trial t4 (d249426cfb0c) - the value Playful's same pawn read at #550, re-measured here
 // rather than carried. The other three are unchanged.
 const INK={learn:'1.06',puzzle:'1',analyze:'0.99',play:'1.11'};
-// The coach line's middle span is nowrap with an ellipsis, so whether the recommendation survives is a question
+// The coach line's middle span was nowrap with an ellipsis until batch 18 HM10 (it wraps inside the 44 now), so whether the recommendation survived was a question
 // about the WIDTH. Measured with the fresh-store recommendation, "New to chess? Lock in the endgame basics":
 // 240px of text in a 193px box at 320, and 248 in 248 at 375 - which fits with ZERO slack. Pinned both ways.
 const CLIP={se:{clipped:false},kunal730:{clipped:false}};   // #553: at se Home is scaled to 0.85, so the sentence now fits (257 of 257); re-pinned with the fit
@@ -1345,7 +1345,8 @@ if(blk('G'))for(const geo of (process.env.CT_HM_GEOS||'se,kunal730').split(',').
 }
 
 // TC-HM-DISC [#548, item (135); jobs/bench-discover-is-57-per-cent-empty-2026-09-30, Kunal's answer questions/B8-DISCOVER ('tiles'):
-// the four tiles grow to fill the screen, and extra phone height goes into them, not into the band under them]. The four tiles are
+// the four tiles grow to fill the screen, and extra phone height goes into them, not into the band under them]. RE-KEYED at batch 18 HM10 (his pick
+// B on Desk question 255): Read chess notation is the fifth, a row under the four at its own height, so the lowest of the FIVE is what is measured. They are
 // found by their labels (never by the hook #548 adds), the tab bar as the fixed layer that carries the tab names. At every geometry
 // the band between the tiles' bottom and the tab bar is at most 60px (Kunal's 60px rule, answers/empty-space-limit-per-screen-
 // 2026-10-10) and the tiles do not run under the bar. MEASURED on main c7f6a1228e43: the tiles end at y 402 at every phone, a band
@@ -1353,13 +1354,13 @@ if(blk('G'))for(const geo of (process.env.CT_HM_GEOS||'se,kunal730').split(',').
 for(const g of [{w:375,h:812,safe:''},L.GEOS.kunal730,{w:320,h:568,safe:''}]){
   const b=await launch({geo:g,name:'discover-tiles-'+g.w+'x'+g.h});await b.open();let ok=true;
   try{await H.states['discover'](b);await b.settle(600);}catch(e){ok=false;}
-  const m=await b.page.evaluate(()=>{const btns=[...document.querySelectorAll('button')].filter(x=>(x.innerText||'').split('\n').some(l=>/^(Openings|Gambits|Endgames|Tactics( & strategy)?)$/.test(l.trim())));
+  const m=await b.page.evaluate(()=>{const btns=[...document.querySelectorAll('button')].filter(x=>(x.innerText||'').split('\n').some(l=>/^(Openings|Gambits|Endgames|Tactics( & strategy)?|Read chess notation)$/.test(l.trim())));
     const tb=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).position==='fixed'&&/Discover/.test(d.innerText||'')&&/Puzzles/.test(d.innerText||'')).map(d=>d.getBoundingClientRect()).sort((a,c)=>c.top-a.top)[0];
     const r=btns.map(x=>x.getBoundingClientRect());return {n:btns.length,bottom:r.length?Math.round(Math.max(...r.map(x=>x.bottom))):null,tabTop:tb?Math.round(tb.top):null};});
   const tag=g.w+'x'+g.h;
-  L.say(ok&&m.n===4&&m.tabTop!=null,tag+': TC-HM-DISC PRECONDITION Discover shows its four tiles and the tab bar was found',m);
-  L.say(m.n===4&&m.tabTop!=null&&m.tabTop-m.bottom<=60,tag+': TC-HM-DISC the band between the tiles and the tab bar is at most 60px ('+(m.tabTop-m.bottom)+'px) - the extra height went into the tiles',m);
-  L.say(m.n===4&&m.tabTop!=null&&m.bottom<=m.tabTop,tag+': TC-HM-DISC and the grown tiles stop above the tab bar (bottom '+m.bottom+' <= '+m.tabTop+')',m);
+  L.say(ok&&m.n===5&&m.tabTop!=null,tag+': TC-HM-DISC PRECONDITION Discover shows its five tiles and the tab bar was found',m);
+  L.say(m.n===5&&m.tabTop!=null&&m.tabTop-m.bottom<=60,tag+': TC-HM-DISC the band between the tiles and the tab bar is at most 60px ('+(m.tabTop-m.bottom)+'px) - the extra height went into the tiles',m);
+  L.say(m.n===5&&m.tabTop!=null&&m.bottom<=m.tabTop,tag+': TC-HM-DISC and the grown tiles stop above the tab bar (bottom '+m.bottom+' <= '+m.tabTop+')',m);
   await b.close();
 }
 },'HOME');
