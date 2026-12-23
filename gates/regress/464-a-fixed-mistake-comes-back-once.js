@@ -90,14 +90,14 @@ const CARD=()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)r
   const txt=(n)=>{let s='';n.childNodes.forEach(c=>{if(c.nodeType===3)s+=c.nodeValue;else if(c.nodeType===1){const p=c.getAttribute('data-san-piece');s+=p?p:txt(c);}});return s;};
   const m=/you played (\S+) here/.exec(txt(top).replace(/\s+/g,' '));
   const cnt=/(\d+) of (\d+)/.exec([...document.querySelectorAll('[data-ct="drill-count-row"],[data-ct="pz-top"]')].map(e=>(e.innerText||'').replace(/\s+/g,' ')).join(' | '));
-  // the end card by its words: the smallest box that holds 'you fixed N' and both its buttons
-  const end=[...document.querySelectorAll('div')].filter(e=>/you fixed \d+/.test(e.textContent||'')&&/Go again/.test(e.textContent||'')&&/Review/.test(e.textContent||'')&&e.getBoundingClientRect().height>1).sort((p,q)=>p.textContent.length-q.textContent.length)[0];
+  // the end card by its words: the smallest box that holds 'you fixed N' (a run of one card: 'only card: you found it', batch 18 DR8) and both its buttons
+  const end=[...document.querySelectorAll('div')].filter(e=>/you fixed \d+|only card: /i.test(e.textContent||'')&&/Go again/.test(e.textContent||'')&&/Review/.test(e.textContent||'')&&e.getBoundingClientRect().height>1).sort((p,q)=>p.textContent.length-q.textContent.length)[0];
   return {played:m?m[1]:null,done:/\u2713 (White|Black) to move/.test(txt(top)),i:cnt?+cnt[1]:null,n:cnt?+cnt[2]:null,msg:'',end:end?(end.innerText||'').replace(/\s+/g,' ').trim():null};};
 // a reading of the card with what the app said (the white bubble, found by its colour and its words: drive/puzzles said())
 const look=async(b)=>{const c=await b.page.evaluate(CARD);if(c){const w=await Z.said(b);c.msg=w?w.t:'';}return c;};
 
 // the end card, by its words: its box against the board, every line of its words inside it, its two buttons
-const ENDCARD=()=>{const box=[...document.querySelectorAll('div')].filter(e=>/you fixed \d+/.test(e.textContent||'')&&/Go again/.test(e.textContent||'')&&/Review/.test(e.textContent||'')&&e.getBoundingClientRect().height>1).sort((p,q)=>p.textContent.length-q.textContent.length)[0];if(!box)return null;
+const ENDCARD=()=>{const box=[...document.querySelectorAll('div')].filter(e=>/you fixed \d+|only card: /i.test(e.textContent||'')&&/Go again/.test(e.textContent||'')&&/Review/.test(e.textContent||'')&&e.getBoundingClientRect().height>1).sort((p,q)=>p.textContent.length-q.textContent.length)[0];if(!box)return null;
   const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((p,q)=>q.width-p.width)[0],r=box.getBoundingClientRect();
   const ox=Math.min(r.right,g.right)-Math.max(r.left,g.left),oy=Math.min(r.bottom,g.bottom)-Math.max(r.top,g.top);const cut=[];let lines=0;
   const w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!/\S/.test(n.data)||n.parentElement.closest('button'))continue;const q=document.createRange();q.selectNodeContents(n);for(const k of q.getClientRects()){if(k.width<1)continue;lines++;let lim=r;for(let x=n.parentElement;x&&x!==box;x=x.parentElement){if(/hidden|clip/.test(getComputedStyle(x).overflowX))lim=x.getBoundingClientRect();}
@@ -260,7 +260,7 @@ L.run(async()=>{
     if(q&&geo==='kunal761')await b.shot('dr7-end-card-one-kunal761');
     L.say(solved(x)&&!!e&&!!e.end&&!!q,geo+': TC-DR7i DENOMINATOR the one card was answered right and Next brought the end card: "'+(e&&e.end)+'"',{e});
     L.say(!!q&&!!bd0&&q.over===0&&q.lines>0&&q.cut.length===0&&q.btns.length===2&&q.btns.every(k=>k.h>=43.5&&k.hit)&&Math.abs(q.board.t-bd0.y)<0.6&&Math.abs(q.board.w-bd0.w)<0.6,geo+': TC-DR7i the end card with its new words is whole ('+(q&&q.lines)+' line(s) of words, none cut), over no part of the board, its two buttons 44 tall and under their own centres, and the board has not moved',q);
-    if(geo==='kunal761')L.say(!!e&&/fixed 1 of 1\. It comes back once, in 3 to 7 days\./.test(e.end||''),geo+': TC-DR7i on his phone it says that the card comes back: "'+(e&&e.end)+'"',{end:e&&e.end});
+    if(geo==='kunal761')L.say(!!e&&/That was the only card: you found it\. It comes back once, in 3 to 7 days\./.test(e.end||'')/* RE-KEYED batch 18 DR8 (his answer B on question 267): one card has its own words; it read 'you fixed 1 of 1.' */,geo+': TC-DR7i on his phone it says that the card comes back: "'+(e&&e.end)+'"',{end:e&&e.end});
     L.say(b.errs.length===0,geo+': TC-DR7 the end card: zero app errors',b.errs.slice(0,3));await b.close();
   }
 

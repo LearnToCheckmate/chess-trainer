@@ -3005,6 +3005,15 @@ As a player looking at the graph of a reviewed game, I tap a mark and get that m
 - Between two marks closer than 24 points the tap goes to the nearer one. (TC-RV59a, TC-RV59d)
 - Away from every mark it goes to the move under my finger, and drawing a finger along the graph changes no move, as before. (TC-RV59e, TC-RV59f)
 - With a keyboard or a screen reader each mark is still a button named by its grade and move, and opens its own move. (TC-RV59g)
+### US-R294 The drill's words fit one card, and a solved card keeps an even row of buttons
+*Added in batch 18 (#557, builder seat B8), jobs/drill-words-for-one-card-and-an-even-button-row-2026-12-23 (DR8): Kunal's answer B on question 267, 23 Dec 2026, from two findings of the app audit - A4-08 (a run of one Brilliant began at "Practice these 1" and ended "That's all 1 brilliant moves: you found 0 of 1." behind a party popper, in the green of a win) and A4-09 (after a solve the drill's row was Analyze, Reset, a hole 100 points wide, Flip). The words are one function (drillEndTxt); in the row Analyze takes Hint's place, Show and Reset keep theirs.*
+As a player practising one card, I read words written for one card, and I am only congratulated when I found something.
+- The button reads "Practice this one"; for more cards it counts them. (TC-DR8b)
+- The end of a run of one card says "That was the only card: you found it." or "That was the only card: not this time."; on a short phone "Only card: you found it". (TC-DR8a, TC-DR8c, TC-DR8d)
+- The party popper and the green card come only when at least one card was found. (TC-DR8a, TC-DR8c)
+- After a solve the row keeps four filled places where they were - Analyze, Show switched off, Reset, Flip - upright, sideways and on a laptop; with the bubble closed Show is the eye that opens the explanation again. (TC-DR8f, TC-DR8g)
+- On a card that ends in mate the play button is in Show's place, and the place is never empty while the line is worked out. (TC-DR8h)
+- The board does not move, and the end card covers no part of it. (TC-DR8e, TC-DR8j)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
