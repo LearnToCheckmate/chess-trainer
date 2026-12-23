@@ -10,24 +10,24 @@
        chess.com / Lichess imports reach hosts this sandbox cannot load, so a tighter list could not be proved before it shipped. -->
   <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com; object-src 'none'; base-uri 'self'" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Chess Trainer</title>
+  <title data-app="name">Chess Trainer</title>
   <meta name="description" content="Learn openings, solve puzzles, review your games move-by-move, and play the computer or a friend." />
   <meta name="theme-color" content="#0e0e12" />
-  <link rel="canonical" href="https://learntocheckmate.github.io/chess-trainer/" />
+  <link rel="canonical" href="https://learntocheckmate.github.io/chess-trainer/" data-app-href="{address}" />
 
   <!-- Social share (Open Graph + Twitter) -->
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Chess Trainer" />
-  <meta property="og:title" content="Chess Trainer: learn, solve, review, play" />
+  <meta property="og:site_name" content="Chess Trainer" data-app-content="{name}" />
+  <meta property="og:title" content="Chess Trainer: learn, solve, review, play" data-app-content="{name}: learn, solve, review, play" />
   <meta property="og:description" content="Learn openings move by move, solve puzzles, review your games with engine analysis, and play the computer or a friend. Free to start." />
-  <meta property="og:url" content="https://learntocheckmate.github.io/chess-trainer/" />
-  <meta property="og:image" content="https://learntocheckmate.github.io/chess-trainer/og-card.png" />
+  <meta property="og:url" content="https://learntocheckmate.github.io/chess-trainer/" data-app-content="{address}" />
+  <meta property="og:image" content="https://learntocheckmate.github.io/chess-trainer/og-card.png" data-app-content="{address}og-card.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Chess Trainer: learn, solve, review, play" />
+  <meta name="twitter:title" content="Chess Trainer: learn, solve, review, play" data-app-content="{name}: learn, solve, review, play" />
   <meta name="twitter:description" content="Learn openings move by move, solve puzzles, review your games, and play the computer or a friend." />
-  <meta name="twitter:image" content="https://learntocheckmate.github.io/chess-trainer/og-card.png" />
+  <meta name="twitter:image" content="https://learntocheckmate.github.io/chess-trainer/og-card.png" data-app-content="{address}og-card.png" />
 
   <!-- PWA / installable -->
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -35,7 +35,7 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Chess Trainer" />
+  <meta name="apple-mobile-web-app-title" content="Chess Trainer" data-app-content="{name}" />
   <meta name="mobile-web-app-capable" content="yes" />
 
   <style>
@@ -644,7 +644,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
   </script>
 </head>
 <body>
-  <div id="root"><div id="boot">Loading Chess Trainer…</div></div>
+  <div id="root"><div id="boot" data-app="Loading {name}…">Loading Chess Trainer…</div></div>
   <noscript>This app needs JavaScript enabled.</noscript>
 
   <!-- batch 17 SP1: lessons.js is NOT loaded here: the app asks for it after Home's first paint (chess.jsx libLoad). -->

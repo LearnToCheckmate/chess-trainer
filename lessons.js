@@ -1,4 +1,4 @@
-/* Chess Trainer lesson library - #311 data split. Edit lessons HERE. Loaded before app.js. */
+/* The lesson library - #311 data split. Edit lessons HERE. Loaded before app.js. */
 (function(){
 const OPENINGS=[
   { name:"Italian Game", video:{ id:"qUews8fEGkc", title:"Italian Game Crash Course", author:"Remote Chess Academy", length:"20 min" }, eco:"C50", side:"w", cat:"1. e4: King's Pawn",
