@@ -54,10 +54,13 @@ L.run(async()=>{
   L.say(!!pv&&pv.length===N+1&&lined>=N-1&&thK.length>0&&thK.every(k=>th[k]&&/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(th[k].rep||'')&&Array.isArray(th[k].pv)&&th[k].pv.length>0&&typeof th[k].cpW==='number'),
     P+'TC-R575a the cache entry keeps the engine lines: pvU '+(pv?pv.length:'none')+' of '+(N+1)+' ('+lined+' with a line), thU '+thK.length+' threat searches');
   const R=E.loadSANs(E.parsePGN(PGN));
+  // RV52 (batch 18): a slip looked at again is read on the deeper search's two lines (kept in the entry's ag), a position with one legal move by that move, and a check that holds is its own best move
+  const X=typeof E.revPairs==='function'?E.revPairs(R,{evW:e.evW,ev2W:e.ev2W,bU:e.bU,aU:e.aU},e.ag||null):null,pr=(i)=>X?X.P[i]:{};
+  const bestOf=(i)=>{const x=pr(i);return x.deep?(x.pv||[])[0]:(x.held||(X&&X.F[i]))?x.b:pv[i][0];},repOf=(i)=>{const x=pr(i);return x.deep?(x.pv1||[])[0]:(X&&X.F[i+1]&&R.plies[i+1])?uci(R.plies[i+1].move):e.bU[i+1];};
   const want=[];for(let i=0;i<N;i++)if(pv&&pv[i]&&pv[i].length&&pv[i+1]&&pv[i+1].length)want.push(i);
-  const bad=want.filter(i=>{const r=got.rows[i];return !r||!r.fx||r.fx.best!==pv[i][0];});
+  const bad=want.filter(i=>{const r=got.rows[i];return !r||!r.fx||r.fx.best!==bestOf(i);});
   L.say(want.length>0&&bad.length===0,P+'TC-R575b every graded row with two engine lines carries a fact sheet whose best move is the line\'s first move ('+(want.length-bad.length)+' of '+want.length+')',bad.slice(0,5));
-  const badRep=thK.filter(k=>{const i=+k;const post=R.positions[i+1];const rp=(e.bU[i+1]&&E.uciToMove(post,e.bU[i+1]))||(R.plies[i+1]&&R.plies[i+1].move);return !rp||uci(rp)!==th[k].rep;});
+  const badRep=thK.filter(k=>{const i=+k;const post=R.positions[i+1];const rp=(repOf(i)&&E.uciToMove(post,repOf(i)))||(R.plies[i+1]&&R.plies[i+1].move);return !rp||uci(rp)!==th[k].rep;});
   L.say(thK.length>0&&badRep.length===0,P+'TC-R575c every threat search is after the reply the review names ('+(thK.length-badRep.length)+' of '+thK.length+')',badRep.slice(0,5));
   RV.keepGradeOpen(true);   // on an upright phone the Review line lives in the grade-and-explanation sheet (gate 169's re-key, #554 q19 C)
   await RV.startReview(b);
