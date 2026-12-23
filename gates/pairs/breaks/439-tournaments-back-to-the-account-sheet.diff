@@ -1,9 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 24d6e6f..0d9c6c1 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17483,3 +17483,3 @@ function AppMain(){
-               {[{k:'friends',ic:'👥',t:'Friends',tint:['#0ea5e9','#0369a1']},{k:'nearby',ic:'📍',t:'Play nearby',tint:['#10b981','#047857']},{k:'tourney',ic:'🏆',t:'Tournaments',tint:['#eab308','#a16207']}].map(o=>(
--                <button key={o.k} onClick={()=>{ setSoonMsg(''); if(!cloudUser){ setSignAsk(SIGN_ASK[o.k]); return; } if(o.k==='tourney'){ setTourMsg(''); setTourSel(null); setTourView('list'); setTourOpen(true); return; } if(o.k==='friends'){ setFriendMsg(''); setFriendsOpen(true); } else { setNearbyMsg(''); setNearbyOpen(true); } }} style={{display:'flex',flexDirection:'column',alignItems:'center',...(_setSd?{justifyContent:'center'}:null),gap:_sw2||_sdB?4:2,padding:_setSd?'2px 0':(_sw2?'8px 4px':'6px 4px'),borderRadius:12,cursor:'pointer',background:'rgba(255,255,255,.05)',border:'1.5px solid rgba(255,255,255,.14)',color:'rgba(255,255,255,.62)',position:'relative'}}>
-+                <button key={o.k} onClick={()=>{ setSoonMsg(''); if(!cloudUser&&o.k==='tourney'){ openAcct('Sign in to join tournaments.'); return; } if(!cloudUser){ setSignAsk(SIGN_ASK[o.k]); return; } if(o.k==='tourney'){ setTourMsg(''); setTourSel(null); setTourView('list'); setTourOpen(true); return; } if(o.k==='friends'){ setFriendMsg(''); setFriendsOpen(true); } else { setNearbyMsg(''); setNearbyOpen(true); } }} style={{display:'flex',flexDirection:'column',alignItems:'center',...(_setSd?{justifyContent:'center'}:null),gap:_sw2||_sdB?4:2,padding:_setSd?'2px 0':(_sw2?'8px 4px':'6px 4px'),borderRadius:12,cursor:'pointer',background:'rgba(255,255,255,.05)',border:'1.5px solid rgba(255,255,255,.14)',color:'rgba(255,255,255,.62)',position:'relative'}}>
-                   {o.soon&&<span style={{position:'absolute',top:6,right:8,fontSize:12,fontWeight:800,letterSpacing:.5,color:'var(--acInk,#0b0d10)',background:'var(--acf)',borderRadius:6,padding:'1px 6px'}}>SOON</span>}
+@@ -8842,3 +8842,3 @@ function AppMain(){
+     setNetAsk(null);q.go();};
+-  const openDoor=(k)=>{setSoonMsg('');if(needNet(k,()=>openDoor(k)))return;if(!cloudUserRef.current){setSignAsk(SIGN_ASK[k]);return;}
++  const openDoor=(k)=>{setSoonMsg('');if(needNet(k,()=>openDoor(k)))return;if(!cloudUserRef.current&&k==='tourney'){openAcct('Sign in to join tournaments.');return;}if(!cloudUserRef.current){setSignAsk(SIGN_ASK[k]);return;}
+     if(k==='tourney'){setTourMsg('');setTourSel(null);setTourView('list');setTourOpen(true);}else if(k==='friends'){setFriendMsg('');setFriendsOpen(true);}else{setNearbyMsg('');setNearbyOpen(true);}};
