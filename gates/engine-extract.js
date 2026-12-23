@@ -82,6 +82,8 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'SYNC_SETS','syncItemId','syncAlive','syncMetaRead','syncMetaMerge','syncIsDefault','SYNC_PREF_DEFAULT','RATING_START','COACH_KEEP','capMistakes','MISTAKES_CAP','MISTAKE_TYPE_CAP','syncMerge',
   // #555 B2 job 38 (jobs/saved-mistakes-grouped-by-type-the-cards-first-need-a-type-2026-12-01): the type every saved mistake card carries, so gate 990-mistake-types runs the shipped function over real cards (no apostrophe here, gate 79 X1)
   'MISTAKE_TYPES','MISTAKE_TYPES_V','MISTAKE_TYPE_OF','mistakeType','mistakeUntyped','typeMistakes',
+  // RV49 and RV50 (batch 18, B4): the captures on one square counted as one exchange, what the review callers hand reviewText about the move before, and the material standing of a board, so gate 442 runs the shipped functions
+  'revRun','revPrev','exchRead','_matWords','matStand','rtExch',
   // DR1 (batch 17, B4): the version-2 re-key of a version-1 card, which typeMistakes now calls, so gate 347 TC-R556dr runs it in node
   'MISTAKE_V1_DEF','mistakeMigrate','mistakeMigrateList'];
 
