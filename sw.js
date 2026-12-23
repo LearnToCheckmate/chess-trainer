@@ -13,9 +13,10 @@ const ASSETS = ['./','./index.html','./app.js','./lessons.js','./manifest.webman
 // answered with index.html: Privacy opened Home. They are stored after the app's own files, one by one and apart from ASSETS (addAll stores all or
 // nothing), so a page that does not load never stops the install.
 const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html','./delete-account.html'];
+const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.map((p) => c.add(p).catch(() => {})))).catch(() => {});
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS).then(() => Promise.all(PAGES.map((p) => c.add(p).catch(() => {}))))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(keepPages).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
