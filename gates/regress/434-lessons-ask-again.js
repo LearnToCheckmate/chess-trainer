@@ -3,8 +3,8 @@
 //   phone sideways 812x375 for the words and the buttons. Nothing here depends on another size: the layer is fixed and holds a title, a line and buttons.
 // INPUT SPACE: VISITS lessons.js failing at once, answered, and held without an answer (a route on this gate's own contexts); Discover opened,
 //   left and opened again; a lesson tapped from Home's Continue line; the mistakes drill while the lessons are down; the phone offline and back
-//   (Playwright's own switch, so the page's real online and offline events). NEVER VISITS: a service worker in control (its registration is
-//   refused here, so every request counted is the app's own; gate 161 covers the worker), Safari, a lesson file that loads but is empty.
+//   (Playwright's own switch, so the page's real online and offline events). NEVER VISITS: the app's service worker (it is served empty
+//   here, so every request counted is the app's own; gate 161 covers the worker), Safari, a lesson file that loads but is empty.
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3'; nothing asserted reads an engine number (the drill is only opened and drawn).
 // gates/regress/434-lessons-ask-again.js - WHEN THE LESSONS DO NOT LOAD THE APP SAYS SO, AND IT ASKS AGAIN. TC-SP4B-1..11.
 // #557 SP4 part B (jobs/spd-04-code-split-the-app-bundle-2026-12-15; claude/agents/SP4-split-design-557.md section 8.1).
@@ -31,7 +31,7 @@ const L=require('../lib');const LY=require('../drive/layout');
 const ONLY=process.env.CT_G434_ONLY||'';const on=(k)=>!ONLY||ONLY.split(',').includes(k);
 // lessons.js under this gate's hand: net.mode 'fail' (refused), 'ok' (served), 'hold' (no answer until release()); net.n counts the app's own requests
 const wire=async(b)=>{const net={mode:'fail',n:0,held:[],release(){const h=net.held.splice(0);net.mode='ok';h.forEach(f=>f());}};
-  await b.ctx.route(/\/sw\.js(\?.*)?$/,r=>r.abort('failed'));
+  await b.ctx.route(/\/sw\.js(\?.*)?$/,r=>r.fulfill({status:200,contentType:'application/javascript',body:'/* an empty worker: every request counted is the app\'s own */'}));
   await b.ctx.route(/\/lessons\.js(\?.*)?$/,async(r)=>{net.n++;if(net.mode==='hold')await new Promise(ok=>net.held.push(ok));if(net.mode==='fail')await r.abort('failed').catch(()=>{});else await r.continue().catch(()=>{});});return net;};
 const start=async(geo,name,opt,net0)=>{const b=await L.launch(Object.assign({geo,name:'g434'+name,store:Object.assign({ct_pool:'3'},(opt&&opt.store)||{})},opt&&opt.pro?{pro:true}:{}));const net=await wire(b);net.mode=net0||'fail';await b.open();return {b,net};};
 // what the layer says and where its parts are; lessons: Discover's own tiles that need the library
