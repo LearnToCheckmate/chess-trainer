@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index d0ad0a4..8b8a2aa 100644
+index 93e51c4..ef647ff 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15005,5 +15005,6 @@ function AppMain(){
+@@ -15013,5 +15013,6 @@ function AppMain(){
         three suggestions and not in place of one */
      const _stk=_d3.streak>=1?' '+_d3.streak+'-day streak.':'';
 -    plan.push(_d3.done?{ic:'✅',text:_d3.say+': all done.'+_stk}:{ic:_d3.P2?'📚':'🧩',text:_d3.say+': '+_d3.left+' to go.'+_stk,...(_d3.P2?{goLabel:'Learn',go:goLesson}:{goLabel:'Solve',go:goPz})});

@@ -2995,3 +2995,12 @@ gates/pairs/jobs/homes-coach-line-says-what-it-opens-2026-12-23.json and its CON
 | id | story | what it asserts |
 |---|---|---|
 | TC-HM18 | US-R320 | Gate 499, block line. (a) Home's coach line says 'Your coach: today's plan', whole, at a strength of 800, 1200 and 1700; (b) the screen it opens is titled Your coach and its first card is Today's plan; (c) with no games the plan is a lesson, the day, then the import - his first opening, or the one that is due, or a new one - and at 375x761 the first button opens the lessons; (d) with games that are not reviewed yet it still asks for a review first. 375x761 with his insets runs all of it; 320x568, 812x375 with his real side insets and 1280x800 (a), (b) and the first plan of (c) at one strength. |
+
+## Registered at batch 18 from the gate's own source - Start a streak opens the first lesson until one is started (gates/regress/532-start-a-streak-opens-the-first-lesson-until-one-is-started.js)
+
+HM19 (batch 18, B13). It goes on from HM11 (gate 453), which is about a player for whom the app is new. Its controls are the breaks of
+gates/pairs/jobs/start-a-streak-never-lands-in-discover-for-somebody-who-has-no-lesson-yet-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-HM19 | US-R345 | Gate 532. For a player with one solved puzzle, or one mistake card, and no lesson started: (a) the streak card is up, the New here card is gone; (b) the card opens the first lesson, the welcome's pick where there is one; (c) closing it comes back to Home; (d) the same after a puzzle solved on the board. (e) With a lesson started nothing changes: Continue goes on with it, and one watched to its end or a banked day still opens Discover. 375x761 with his insets runs all of it; 320x568, 812x375 with his real side insets and 1280x800 the solved puzzle. |

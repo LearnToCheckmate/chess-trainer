@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 93e51c4..6b0e5c2 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9526,5 +9526,5 @@ function AppMain(){
+      Train. Until then the day's lesson is his first one: the welcome's pick, and closing it comes back to Home. HM11: a pick made at the welcome is used even when the tap comes
+      before the lessons have loaded (selectOpening waits for them); asking LIB for it first gave a club player the Italian Game. */
+-  const lessonStarted=()=>lastLesson!=null||demoDone||Object.keys(learnProg||{}).length>0||Object.values(trainMastery||{}).some(m=>m&&m.learned);
++  const lessonStarted=()=>lastLesson!=null;
+   const openFirstLesson=()=>{const ti=LIB.map((o,i)=>i).filter(i=>{const g=groupOf(LIB[i].cat);return g==='openings'||g==='gambits';});
+     const start=(firstLesson!=null&&(!_libReady||LIB[firstLesson]))?firstLesson /* #555 AUD-H21: the welcome's pick */:(ti.length?ti[0]:0);setHomeScreen(false);setMode('learn');selectOpening(start);newHereRef.current=true;};

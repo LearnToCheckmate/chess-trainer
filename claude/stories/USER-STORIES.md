@@ -3415,6 +3415,13 @@ As a player who reviews a game and then starts another analysis, the waiting scr
 - From the moment the second import starts to the settled review, no frame paints a board narrower than the waiting screen's own size at 375x679 and 375x812. (TC-R441)
 
 
+### US-R345 Until I have started a lesson, Start a streak opens my first one
+*Added in batch 18 (#557, builder seat B13), jobs/start-a-streak-never-lands-in-discover-for-somebody-who-has-no-lesson-yet-2026-12-23 (HM19), from the review screens reader's finding 14 - "A player who solved one puzzle, or has one mistake card, and never started a lesson still lands in Discover from Start a streak. The test in the code is the New here card's own, not 'no lesson started'." It goes on from HM11, which did this for a player who is new to the app.*
+As a player who began with puzzles or with my own games, the day's lesson is one tap away the first time too.
+- With a solved puzzle or a mistake card and no lesson started, the streak card opens my first lesson, the one I would have got when I was new; closing it brings me Home. (TC-HM19b, TC-HM19c, TC-HM19d)
+- The coach's Learn, when only the lesson is left of the day, goes the same way. (TC-PZ16d)
+- Once I have started a lesson nothing changes. (TC-HM19e)
+
 ### US-R320 Home's coach line says what it opens, and a player with no games starts with a lesson
 *Added in batch 18 (#557, builder seat B13), jobs/homes-coach-line-says-what-it-opens-2026-12-23 (HM18), from the app audit's finding A1-12 - "The line names a lesson ('New to chess? Lock in the endgame basics') but opens Your coach, where that lesson is the sixth row. He chose that it opens the coach (25 Nov), so the words change, not the door: 'Your coach: today's plan'. On the coach screen a player with no games gets the plan in the order lesson, puzzles, then import a game."*
 As a player on Home, the line about my coach tells me where it goes, and if I have no games yet the plan starts with something I can do.

@@ -19,7 +19,7 @@
 //           lesson, all three, and yesterday's three on a new day (0).
 //  TC-PZ16c the day streak is one number on all three (and on none where there is no streak yet).
 //  TC-PZ16d the coach says what is left in words - 'Today 1 of 3: 2 puzzles to go.' - and its button is for that: Solve while a puzzle is left, Learn when only the lesson is;
-//           all done, it says so and has no button. At kunal761 the two buttons are pressed: Solve opens Puzzles, Learn opens the lessons.
+//           all done, it says so and has no button. At kunal761 the two buttons are pressed: Solve opens Puzzles, Learn the first lesson for a player who has started none (HM19).
 //  TC-PZ16e Puzzles' bar is filled a third for each step done.
 //  TC-PZ16f no line on the three names a puzzle goal, and no other count stands beside the day.
 //  TC-PZ16g Puzzles' line and the coach's are drawn whole, 12 points or more, Puzzles' on one line; the coach's button is 44 tall.
@@ -114,8 +114,8 @@ L.run(async()=>{
     if(ONLY.includes('day')){const b=await open('day');
       for(const k of (RUN[geo]||['one','all'])){const s=STATES[k];await setDay(b,s.was?{...s,l:s.was.l,p:s.was.p}:s);let d=null;try{d=await three(b,SHOT&&k==='one'?SHOT+'/499-'+geo:'');}catch(e){L.note(P0+s.k+': '+String(e.message||e).slice(0,160));}
         if(!d){L.say(false,P0+s.k+': TC-PZ16a DENOMINATOR the three were read');continue;}judge(P0+s.k+': ',d,s.l,s.p,s.streak,d.a.vw);
-        if(geo==='kunal761'&&(k==='half'||k==='pz')){const go=k==='pz'?'Learn':'Solve';const q=d.c.coach&&d.c.coach.row;let there=null;if(q&&q.go===go){await b.page.mouse.click(q.x,q.y);await b.settle(1000);there=await at(b,()=>({coach:/today's plan/i.test(document.body.innerText||''),pz:/Rank \d+ \/ \d+/.test(document.body.innerText||''),learn:/What do you want to learn\?/.test(document.body.innerText||'')}));}
-          L.say(!!there&&!there.coach&&(go==='Solve'?there.pz&&!there.learn:there.learn&&!there.pz),P0+s.k+': TC-PZ16d '+go+' opens '+(there?(there.pz?'Puzzles':there.learn?'the lessons':'another screen'):'nothing, it is not there'),there);}}
+        if(geo==='kunal761'&&(k==='half'||k==='pz')){const go=k==='pz'?'Learn':'Solve';const q=d.c.coach&&d.c.coach.row;let there=null;if(q&&q.go===go){await b.page.mouse.click(q.x,q.y);await b.settle(1000);there=await at(b,()=>({coach:/today's plan/i.test(document.body.innerText||''),pz:/Rank \d+ \/ \d+/.test(document.body.innerText||''),learn:/What do you want to learn\?/.test(document.body.innerText||''),first:/\bItalian Game\b/.test(document.body.innerText||'')&&/\bGot it\b/.test(document.body.innerText||'')}));}
+          L.say(!!there&&!there.coach&&(go==='Solve'?there.pz&&!there.learn&&!there.first:there.first&&!there.learn&&!there.pz),P0+s.k+': TC-PZ16d '+go+' opens '+(there?(there.pz?'Puzzles':there.first?'his first lesson':there.learn?'Discover':'another screen'):'nothing, it is not there'),there);}}
       errs(b,'the states of the day');await b.close();}
     // ── HM18: the coach line's words, the screen it opens and the order of a plan with no games ──
     if(ONLY.includes('line')){const b=await open('line');

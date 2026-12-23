@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index d0ad0a4..a085345 100644
+index 93e51c4..1446ad7 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16795,5 +16795,5 @@ function AppMain(){
+@@ -16802,5 +16802,5 @@ function AppMain(){
                const _today=(()=>{const {L,P1,P2,done:allDone,streak:_ds,say:_say3}=today3();   /* PZ16: the one count Puzzles, the coach and Review's wait screen read as well */
                const _cont=(!L&&!!lastLessonName) /* batch 17 SP1: the name, drawn before the library loads */;
--              const goNext=()=>{if(!L&&!_cont&&_first){_first();return;}   /* HM11: a new player's lesson for today is his first lesson, not Discover */
-+              const goNext=()=>{   /* HM11: a new player's lesson for today is his first lesson, not Discover */
+-              const goNext=()=>{if(!L&&!_cont&&(_first||!lessonStarted())){openFirstLesson();return;}   /* HM11, HM19: with no lesson started the day's lesson is his first one, not Discover */
++              const goNext=()=>{   /* HM11, HM19: with no lesson started the day's lesson is his first one, not Discover */
                  setHomeScreen(false);if(!L&&_cont){setMode('learn');selectOpening(lastLesson);}else if(!L){setMode('learn');setOpenIdx(null);}else{setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}};
                const dot=(done,lab)=>(<span style={{display:'flex',alignItems:'center',gap:6,maxWidth:'100%'}}><span style={{width:18,height:18,borderRadius:9,flexShrink:0,display:'inline-flex',alignItems:'center',justifyContent:'center',fontSize:12,background:done?'#2e6b3f':'rgba(255,255,255,.08)',border:'1px solid '+(done?'#4faf6b':'rgba(255,255,255,.22)'),color:done?'#eaf6ec':'#bbb'}}>{done?'✓':''}</span><span style={{fontSize:12,color:done?'#cfe8d4':'#cfc9bd',minWidth:0,overflowWrap:'anywhere'}}>{lab}</span></span>);
