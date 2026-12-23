@@ -1,0 +1,122 @@
+# BR11 eleven.js | chess.jsx 90b6edc098ae | harness: Quick 6db47aa9adb4, Deep 877f0320db31, Deeper cf51d698f530, Deepest e29e79c52716 | B4 cadence numbers d611738d5764 | app-cadence search 6ae07d87030a
+
+## 24...Qxf1+ vs Valdnei-CS (his move, game 184869895938, ply 47) - chess.com: Great
+   board: r4rk1/6pp/pbpp1q2/4P3/2p1P3/1P4Q1/PB4PP/3R1R1K b - - 0 1 | the gate: puts the queen on f1, taking a rook; given 4, counted 4; could already be won where it stood for 9; material before the move +0; exchange on its square played out loses -1
+   engine line after it (harness Quick): d1f1 f8f1
+   harness   Quick   A Y picked Y | mover +mate > +mate | best other move -1.51 | gave up 0% (0 cp), the engine's first choice
+   harness   Deep    A Y picked Y | mover +mate > +mate | best other move -1.58 | gave up 0% (0 cp), the engine's first choice
+   harness   Deeper  A Y picked Y | mover +mate > +mate | best other move -1.53 | gave up 0% (0 cp), the engine's first choice
+   harness   Deepest A Y picked Y | mover +mate > +mate | best other move -1.54 | gave up 0% (0 cp), the engine's first choice
+   app (B4)  Quick   A Y picked Y | mover +mate > +mate | best other move -1.59 | gave up 0% (0 cp), the engine's first choice
+   app (B4)  Deep    A Y picked Y | mover +mate > +mate | best other move -1.4 | gave up 0% (0 cp), the engine's first choice
+   app (all) Quick   A Y picked Y | mover +mate > +mate | best other move -1.59 | gave up 0% (0 cp), the engine's first choice
+
+## 15.b5 vs gentel1310 (his move, game 174433078044, ply 28) - chess.com: Best
+   board: 2kr1b1r/pp1np1pp/3q1p1n/P7/1PpPp1b1/B1P2N2/2BN1PPP/R2QR1K1 w - - 0 1 | the gate: leaves the knight on f3; given 3, counted 2; could already be won where it stood for 0; material before the move -1; exchange on its square played out loses 0; taking it wins 3 and costs the taker 6 by a threat the move made
+   engine line after it (harness Quick): d6c7 c2e4 e7e6 a3f8 d8f8 a5a6 b7b6 d1a4 c8b8 h2h3
+   harness   Quick   A Y picked Y | mover +2.88 > +3.25 | best other move +2.88 | gave up 0% (0 cp), engine prefers c2e4
+   harness   Deep    A Y picked Y | mover +3.42 > +3.21 | best other move +3.14 | gave up 0% (0 cp), the engine's first choice
+   harness   Deeper  A Y picked Y | mover +3.43 > +3.62 | best other move +3.4 | gave up 0% (0 cp), the engine's first choice
+   harness   Deepest A Y picked Y | mover +3.53 > +3.81 | best other move +3.49 | gave up 0% (0 cp), the engine's first choice
+   app (B4)  Quick   A Y picked Y | mover +2.88 > +3.15 | best other move +2.88 | gave up 0% (0 cp), engine prefers c2e4
+   app (B4)  Deep    A Y picked Y | mover +3.31 > +3.52 | best other move +3.31 | gave up 0% (0 cp), engine prefers c2e4
+   app (all) Quick   A Y picked Y | mover +2.88 > +3.15 | best other move +2.88 | gave up 0% (0 cp), engine prefers c2e4
+
+## 18...Bd5 vs koup09 (his move, game 185887758904, ply 35) - chess.com: Best
+   board: 2r2rk1/1R2Bppp/4b3/pB6/1n6/4PN2/q2N1KPP/3R4 b - - 0 1 | the gate: leaves the rook on f8; given 5, counted 2; could already be won where it stood for 0; material before the move +4; exchange on its square played out loses 0; taking it wins 5 and costs the taker 5 by a threat the move made
+   engine line after it (harness Quick): b7a7 a2c2 e7f8 c2d1 f8b4 a5b4 a7d7 d5e6 d7d4 d1c2
+   harness   Quick   A Y picked Y | mover +4.55 > +4.32 | best other move +4.55 | gave up 1.16% (23 cp), engine prefers c8b8
+   harness   Deep    A Y picked Y | mover +4.77 > +4.45 | best other move +4.77 | gave up 1.54% (32 cp), engine prefers c8b8
+   harness   Deeper  A Y picked Y | mover +4.98 > +4.82 | best other move +4.98 | gave up 0.72% (16 cp), engine prefers c8b8
+   harness   Deepest A Y picked Y | mover +5.21 > +5 | best other move +5.21 | gave up 0.89% (21 cp), engine prefers c8b8
+   app (B4)  Quick   A Y picked Y | mover +4.82 > +4.31 | best other move +4.82 | gave up 2.49% (51 cp), engine prefers c8b8
+   app (B4)  Deep    A Y picked Y | mover +4.92 > +4.55 | best other move +4.92 | gave up 1.73% (37 cp), engine prefers c8b8
+   app (all) Quick   A Y picked Y | mover +4.82 > +4.31 | best other move +4.82 | gave up 2.49% (51 cp), engine prefers c8b8
+
+## 17...Bxh3 vs scowill (his move, game 185958880758, ply 33) - chess.com: Best
+   board: r4rk1/p1pq2pp/2p5/3pPb2/8/2P4P/PP1N1PP1/R2Q1RK1 b - - 0 1 | the gate: puts the bishop on h3, taking a pawn; given 2, counted 2; could already be won where it stood for 0; material before the move -1; exchange on its square played out loses 1
+   engine line after it (harness Quick): f2f3 a8e8 g2h3 d7h3 f1f2 e8e5 f2h2 h3e6 d2f1 e6g6
+   harness   Quick   A Y picked Y | mover -0.7 > -0.74 | best other move -1 | gave up 0% (0 cp), the engine's first choice
+   harness   Deep    A Y picked Y | mover -0.68 > -0.76 | best other move -0.92 | gave up 0% (0 cp), the engine's first choice
+   harness   Deeper  A Y picked Y | mover -0.61 > -0.88 | best other move -1.1 | gave up 0% (0 cp), the engine's first choice
+   harness   Deepest A Y picked Y | mover -0.6 > -0.9 | best other move -0.98 | gave up 0% (0 cp), the engine's first choice
+   app (B4)  Quick   A Y picked Y | mover -0.77 > -0.73 | best other move -1.05 | gave up 0% (0 cp), the engine's first choice
+   app (B4)  Deep    A Y picked Y | mover -0.64 > -0.76 | best other move -0.95 | gave up 0% (0 cp), the engine's first choice
+   app (all) Quick   A Y picked Y | mover -0.77 > -0.73 | best other move -1.05 | gave up 0% (0 cp), the engine's first choice
+
+## 15.Qf6 vs kvigchess (the opponent's move, game 1035761290, ply 28) - chess.com: Excellent
+   board: r1bq1rk1/4np1p/pn1p2pP/1p1Pp1Q1/2p1P3/3B1N2/PPP2PP1/RN3RK1 w - - 0 1 | the gate: leaves the bishop on d3; given 3, counted 2; could already be won where it stood for 0; material before the move +0; exchange on its square played out loses 0; taking it wins 3 and costs the taker 1 by a threat the move made; taking it allows mate in one
+   engine line after it (harness Quick): e7f5 f6d8 f8d8 d3e2 f5h6 f3d2 f7f5 b2b3 c8d7 b3c4
+   harness   Quick   A Y picked Y | mover -0.76 > -0.88 | best other move -0.81 | gave up 0% (0 cp), the engine's first choice
+   harness   Deep    A Y picked Y | mover -0.81 > -0.72 | best other move -0.81 | gave up 0% (0 cp), engine prefers d3e2
+   harness   Deeper  A Y picked Y | mover -0.72 > -0.88 | best other move -0.72 | gave up 1.44% (16 cp), engine prefers d3e2
+   harness   Deepest A Y picked Y | mover -0.72 > -0.93 | best other move -0.72 | gave up 1.89% (21 cp), engine prefers d3e2
+   app (B4)  Quick   A Y picked Y | mover -0.84 > -0.78 | best other move -0.84 | gave up 0% (0 cp), engine prefers d3e2
+   app (B4)  Deep    A Y picked Y | mover -0.78 > -0.91 | best other move -0.78 | gave up 1.17% (13 cp), engine prefers d3e2
+   app (all) Quick   A Y picked Y | mover -0.84 > -0.78 | best other move -0.84 | gave up 0% (0 cp), engine prefers d3e2
+
+## 30.Qf6+ vs korbanbann3d (his move, game 185328827408, ply 58) - chess.com: Excellent
+   board: r7/6kp/2n1b1pN/q2pPpQ1/2pP4/p1P4P/P3BPP1/R1R3K1 w - - 0 1 | the gate: leaves the knight on h6; given 3, counted 3; could already be won where it stood for 0; material before the move +6; exchange on its square played out loses 0; taking it wins 3 and costs the taker 3 by a threat the move made
+   engine line after it (harness Quick): g7h6 f6e6 c6a7 a1b1 a7b5 e6c6 b5c3 c1c3 a8b8 b1b8
+   harness   Quick   A Y picked Y | mover +5.86 > +5.32 | best other move +5.86 | gave up 2% (54 cp), engine prefers h6g4
+   harness   Deep    A Y picked Y | mover +6 > +5.81 | best other move +6 | gave up 0.64% (19 cp), engine prefers h6g4
+   harness   Deeper  A Y picked Y | mover +5.94 > +5.53 | best other move +5.94 | gave up 1.45% (41 cp), engine prefers h6g4
+   harness   Deepest A Y picked Y | mover +6.1 > +5.86 | best other move +6.1 | gave up 0.79% (24 cp), engine prefers h6g4
+   app (B4)  Quick   A Y picked Y | mover +5.77 > +5.79 | best other move +5.77 | gave up 0% (0 cp), engine prefers h6g4
+   app (B4)  Deep    A Y picked Y | mover +6 > +5.62 | best other move +6 | gave up 1.32% (38 cp), engine prefers h6g4
+   app (all) Quick   A Y picked Y | mover +5.77 > +5.79 | best other move +5.77 | gave up 0% (0 cp), engine prefers h6g4
+
+## 20...Ra8 vs koup09 (his move, game 185887758904, ply 39) - chess.com: Excellent
+   board: 2r1r1k1/R3Bppp/8/pB1b4/1n6/4PN2/q2N1KPP/3R4 b - - 0 1 | the gate: leaves the rook on e8; given 5, counted 2; could already be won where it stood for 0; material before the move +4; exchange on its square played out loses 0; taking it wins 5 and costs the taker 5 by a threat the move made
+   engine line after it (harness Quick): a7d7 d5e6 d7b7 e8b8 b7b8 a8b8 d1b1 b8b5 f2g1 b5b8
+   harness   Quick   A Y picked Y | mover +4.93 > +4.7 | best other move +4.93 | gave up 1.05% (23 cp), engine prefers b4c6
+   harness   Deep    A Y picked Y | mover +5.14 > +4.89 | best other move +5.14 | gave up 1.08% (25 cp), engine prefers b4c6
+   harness   Deeper  A Y picked Y | mover +5.26 > +4.93 | best other move +5.26 | gave up 1.4% (33 cp), engine prefers b4c6
+   harness   Deepest A Y picked Y | mover +5.59 > +5.23 | best other move +5.59 | gave up 1.4% (36 cp), engine prefers d5f3
+   app (B4)  Quick   A Y picked Y | mover +4.93 > +4.7 | best other move +4.93 | gave up 1.05% (23 cp), engine prefers b4c6
+   app (B4)  Deep    A Y picked Y | mover +5.28 > +4.82 | best other move +5.28 | gave up 1.98% (46 cp), engine prefers b4c6
+   app (all) Quick   A Y picked Y | mover +4.93 > +4.7 | best other move +4.93 | gave up 1.05% (23 cp), engine prefers b4c6
+
+## 18.Bxg7+ vs MKarthill (his move, game 186035936376, ply 34) - chess.com: Excellent
+   board: r1b1r2k/ppp2ppB/5B2/8/2P2P2/4n3/P1Q3PP/R4RK1 w - - 0 1 | the gate: puts the bishop on g7, taking a pawn; given 2, counted 2; could already be won where it stood for 3; material before the move +9; exchange on its square played out loses 2
+   engine line after it (harness Quick): h8g7 c2c3 g7h7 f1e1 c8f5 e1e3 e8e3 c3e3 f5e6 e3d3
+   harness   Quick   A Y picked Y | mover +5.79 > +5.88 | best other move +4.93 | gave up 0% (0 cp), the engine's first choice
+   harness   Deep    A Y picked Y | mover +6.35 > +6.52 | best other move +5.35 | gave up 0% (0 cp), the engine's first choice
+   harness   Deeper  A Y picked Y | mover +6.88 > +6.88 | best other move +6.04 | gave up 0% (0 cp), the engine's first choice
+   harness   Deepest A Y picked Y | mover +7.11 > +7.02 | best other move +6.22 | gave up 0% (0 cp), the engine's first choice
+   app (B4)  Quick   A Y picked Y | mover +6.19 > +6.49 | best other move +5.11 | gave up 0% (0 cp), the engine's first choice
+   app (B4)  Deep    A Y picked Y | mover +6.44 > +6.96 | best other move +5.8 | gave up 0% (0 cp), the engine's first choice
+   app (all) Quick   A Y picked Y | mover +6.19 > +6.49 | best other move +5.11 | gave up 0% (0 cp), the engine's first choice
+
+## 30.Nxe5 vs kvigchess (the opponent's move, game 1035761290, ply 58) - chess.com: Inaccuracy
+   board: r5k1/3r1p1p/3p2pP/pRnPp3/P3R3/5N2/5PP1/6K1 w - - 0 1 | the gate: leaves the rook on e4, taking a pawn; given 4, counted 4; could already be won where it stood for 0; material before the move -1; exchange on its square played out loses 1; taking it wins 5 and costs the taker 5 by a threat the move made
+   engine line after it (harness Quick): d7e7 e4e3 c5a4 e3a3 e7e5 a3a4 g8f8 g2g4 g6g5 a4a5
+   harness   Quick   A Y picked Y | mover -0.52 > -0.26 | best other move -0.52 | gave up 0% (0 cp), engine prefers e4c4
+   harness   Deep    A n picked Y | mover -0.49 > -1 | best other move -0.49 | gave up 4.6% (51 cp), engine prefers e4c4
+   harness   Deeper  A n picked n | mover -0.35 > -1.07 | best other move -0.35 | gave up 6.51% (72 cp), engine prefers e4c4
+   harness   Deepest A n picked Y | mover -0.23 > -0.99 | best other move -0.23 | gave up 6.9% (76 cp), engine prefers e4c4
+   app (B4)  Quick   A n picked n | mover -0.15 > -1.14 | best other move -0.25 | gave up 0% (0 cp), the engine's first choice
+   app (B4)  Deep    A n picked n | mover -0.22 > -1.09 | best other move -0.22 | gave up 7.88% (87 cp), engine prefers e4c4
+   app (all) Quick   A n picked n | mover -0.15 > -1.14 | best other move -0.25 | gave up 0% (0 cp), the engine's first choice
+
+## 22.f3 vs mahmoudkamel77 (his move, game 173897575624, ply 42) - chess.com: Inaccuracy
+   board: rnb2B1k/pp1p2p1/4p3/4P3/5pn1/2PB2N1/PPQ2PPq/R3RK2 w - - 0 1 | the gate: leaves the knight on g3; given 3, counted 3; could already be won where it stood for 0; material before the move +5; exchange on its square played out loses 0; taking it wins 3 and costs the taker 2 by a threat the move made
+   engine line after it (harness Quick): g4e3 e1e3 f4e3 g3e2 b7b6 e2g1 h2e5 f8e7 b8a6 c2e2
+   harness   Quick   A n picked n | mover +4.72 > +3.72 | best other move +4.72 | gave up 5.31% (100 cp), engine prefers e1e4
+   harness   Deep    A n picked n | mover +5.37 > +4.47 | best other move +5.37 | gave up 4.01% (90 cp), engine prefers e1e4
+   harness   Deeper  A n picked n | mover +5.46 > +4.55 | best other move +5.46 | gave up 3.96% (91 cp), engine prefers e1e4
+   harness   Deepest A n picked n | mover +5.73 > +4.78 | best other move +5.73 | gave up 3.86% (95 cp), engine prefers e1e4
+   app (B4)  Quick   A Y picked Y | mover +4.96 > +4.25 | best other move +4.96 | gave up 3.43% (71 cp), engine prefers e1e4
+   app (B4)  Deep    A n picked Y | mover +5.49 > +4.51 | best other move +5.49 | gave up 4.27% (98 cp), engine prefers e1e4
+   app (all) Quick   A Y picked Y | mover +4.96 > +4.25 | best other move +4.96 | gave up 3.43% (71 cp), engine prefers e1e4
+
+## 11...Nb3 vs ooelon (his move, game 174037540186, ply 21) - chess.com: Inaccuracy
+   board: r1b1k2r/pppp1Npp/8/2b1p3/2BnPp1q/3P3P/PPP2RP1/RNBQ2K1 b kq - 0 1 | the gate: puts the knight on b3; given 3, counted 3; could already be won where it stood for 0; material before the move -2; exchange on its square played out loses 3
+   engine line after it (harness Quick): d1f1 b3a1 f7h8 a1c2 b1c3 d7d6 c3b5 c5f2 f1f2 h4f2
+   harness   Quick   A n picked n | mover +1.83 > +1.32 | best other move +1.83 | gave up 4.32% (51 cp), engine prefers d4e6
+   harness   Deep    A n picked n | mover +1.95 > +1.28 | best other move +1.95 | gave up 5.65% (67 cp), engine prefers d4e6
+   harness   Deeper  A n picked n | mover +2.08 > +1.45 | best other move +2.08 | gave up 5.22% (63 cp), engine prefers d4e6
+   harness   Deepest A n picked n | mover +2.14 > +1.51 | best other move +2.14 | gave up 5.19% (63 cp), engine prefers d4e6
+   app (B4)  Quick   A Y picked Y | mover +1.6 > +1.46 | best other move +1.6 | gave up 1.19% (14 cp), engine prefers d4e6
+   app (B4)  Deep    A n picked Y | mover +2.07 > +1.43 | best other move +2.07 | gave up 5.32% (64 cp), engine prefers d4e6
+   app (all) Quick   A Y picked Y | mover +1.6 > +1.46 | best other move +1.6 | gave up 1.19% (14 cp), engine prefers d4e6
