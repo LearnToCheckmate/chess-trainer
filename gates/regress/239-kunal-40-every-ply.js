@@ -72,7 +72,7 @@ const _LS=new Map();const legalSans=(pos)=>{let k;try{k=E.toFEN(pos);}catch(e){k
 // dropTxt (the alternative, on a Brilliant's 'more'), the Good rung's 'X was a little stronger.', and a slip's 'X was better: ...',
 // 'X was the steadier move.' and 'Better for them was X' (the engine's best move). Each names one move, which must not be the played one.
 const OTHER=[/([^\s:]+), the next best, throws the win away\./g,/Nothing else came close: ([^\s:]+) was [\d.]+ pawns worse\./g,/([^\s:]+) was the only other try, [\d.]+ worse\./g,/([^\s:]+) was as good on paper, but nothing like as forcing\./g,
-  /([^\s:]+) was a little stronger\./g,/([^\s:]+) was better: /g,/([^\s:]+) was the steadier move\./g,/Better for them was ([^\s:.]+)/g];
+  /([^\s:]+) was a little stronger\./g,/([^\s:]+) was better(?:: |\.)/g,/([^\s:]+) was the steadier move\./g,/Better for them was ([^\s:.]+)/g];   // RV51: 'was better.' too, the reason behind the tap
 const stripNo=(t)=>String(t).replace(/^(?:\d+)?(?:\.\.\.|…|\.)/,'');
 // a move as reviewText quotes one (rtN, rtRun): '12.Nxe5' (White), '12...Qa5' or '12…Qa5' (Black), '...Qa5' (Black, the very next move,
 // no number). rtSay drops the + and #. A bare White move with no number is not parsed: it cannot be told from prose.
@@ -92,6 +92,8 @@ const PRE=[
   ['reply: plays', /plays (?:the PIECE move )?$/,['after']],                                     // "White plays 11.Bxf6, threatening 12.Bxg7."
   ['reply: taken straight back', /can be taken straight back: $/,['after']],                    // "White’s rook takes a rook but can be taken straight back: ...Qxf2 with check."
   ['reply: taken for nothing', /can be taken for nothing: $/,['after']],                        // "Black’s rook on g8 can be taken for nothing: 11.Bxg8."
+  // RV51 (batch 18, B4): the piece the move lost is named first, with the piece that takes it
+  ['reply: can be taken by the', /can be taken by the PIECE: $/,['after']],                     // "White’s queen on d5 can be taken by the knight: ...Nxd5."
   ['reply: allows mate', /allows mate in two: $/,['after']],                        // "It allows mate in two: 32.Rd8 with check, Rxd8 33.Rxd8 mate."
   // #555 B2 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04): the engine fact sheet's rungs, each a
   // phrasing measured in this corpus once its caches are re-checked on open (step 6)
@@ -109,6 +111,8 @@ const PRE=[
 const POST=[
   ['other try: was the steadier move', /^(?: with check)? was the steadier move\./,['before']], // "26...h5 was the steadier move."
   ['other try: was better', /^(?: with check)? was better: /,['before']],                       // "33...Rf5 was better: it attacks White’s knight on e5."
+  // RV51: under a sentence that names the piece lost, the better move comes second, without its reason when the box has no room for it (the reason is behind the tap)
+  ['other try: was better, the reason behind the tap', /^(?: with check)? was better\.(?: |$)/,['before']],   // "26...cxb4 was better."
   ['other try: was a little stronger', /^(?: with check)? was a little stronger\./,['before']], // "5.Ne2 was a little stronger."
   ['other try: dropTxt', /^(?: with check)?(?:, the next best, throws| was \d| was the only other try| was as good on paper)/,['before']],
 ];
