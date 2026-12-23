@@ -7761,9 +7761,10 @@ function tapGuard(w){const d=w.document;let el=null,board=null,x=0,y=0,t=-1e9,dr
     if(drop){e.stopPropagation();return;}
     if(!n)return;el=n.closest(TAP_CONTROL)||n;board=n.closest(TAP_BOARD);x=e.clientX;y=e.clientY;t=now();};
   const rest=(e)=>{if(!drop){if(e.type==='pointerup')t=now();return;}
-    if(e.type==='click'){drop=false;if(!e.detail)return;e.preventDefault();}   /* a click with no detail is the keyboard's */
+    if(e.type==='click'){drop=false;if(!e.detail)return;}   /* a click with no detail is the keyboard's */
+    if(e.type==='click'||e.type==='mousedown')e.preventDefault();   /* nor may it follow a link, or put the focus (and a phone's keyboard) in a text box that has come up there */
     e.stopPropagation();};
-  const REST=['touchstart','touchend','pointerup','mousedown','mouseup','click'];w.addEventListener('pointerdown',down,true);for(const k of REST)w.addEventListener(k,rest,{capture:true,passive:k!=='click'});
+  const REST=['touchstart','touchend','pointerup','mousedown','mouseup','click'];w.addEventListener('pointerdown',down,true);for(const k of REST)w.addEventListener(k,rest,{capture:true,passive:k!=='click'&&k!=='mousedown'});
   return ()=>{w.removeEventListener('pointerdown',down,true);for(const k of REST)w.removeEventListener(k,rest,true);};}
 /* #557 HM17 (batch 18; jobs/covered-screens-cannot-be-reached-by-the-tab-key-2026-12-23, the app audit's finding A1-09): A SCREEN THAT IS COVERED
    IS SWITCHED OFF FOR THE TAB KEY AND FOR SCREEN READERS. Home, the welcome, the menu and every sheet lie over the page, which stays drawn under
