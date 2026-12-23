@@ -1809,6 +1809,10 @@ As a player practising the two-bishops mate, I play the method against a king th
 - King & Queen Mate: the same, for example 1.Qd5+ is kept. A queen left where the king can take her, and stalemate, are refused with the reason. The plan says what the old one got wrong: a queen a knight's move from the corner is stalemate, and the More sheet shows it. (TC-LS-459a to TC-LS-459i)
 - Rook & Knight Mate: the same; 1.Rh6+, refused until #557, is kept. A knight left to the king reads "this mate needs both the rook and the knight" (the rook alone still wins), a rook left reads "the mate needs it", and the More sheet shows the draw that follows. (TC-LS-460a to TC-LS-460i)
 - In every such lesson a move after which the mate can no longer come within 50 moves is refused, with how far away the mate is and how many moves are left. (TC-LS-460d, TC-LS-460j)
+- Bishop & Knight Mate: the engine cannot see this mate, so the app works out every position of the ending when practice opens. The note says that the king is getting ready, the screen is never held, and if it cannot be done the lesson plays its one fixed line as before. (TC-LS-461c, TC-LS-461e, TC-LS-461k, TC-LS-461l)
+- There the king always gives the best answer, every move that keeps the win is kept, the note says how many moves away the mate is now, and what it was when a move brought it no nearer; the hints alone mate in the fewest moves there are. (TC-LS-461d, TC-LS-461f, TC-LS-461g, TC-LS-461i)
+- Its demo is new: the king defends as well as it can and runs for the wrong corner, and the demo drives it across, 22 moves. (TC-LS-461a)
+- A piece left to the king, stalemate, a move after which the king attacks two pieces, and a move after which 50 moves are not enough are refused with the reason. (TC-LS-461b, TC-LS-461h, TC-LS-461j)
 
 ### US-R80 Stepping back from a tier's first puzzle keeps me in my tier
 *Added #547, from jobs/puzzles-previous-from-the-first-puzzle-wraps-to-the-hardest-2026-09-28.*

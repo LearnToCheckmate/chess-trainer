@@ -207,7 +207,7 @@ L.run(async()=>{
     L.say(!!fb&&uciOf(E,fb)==='f8e7','TC-LS-054 with no engine the defender king steps toward the centre (Kf8 -> Ke7)',fb&&uciOf(E,fb));
   }
   {const LP=process.env.CT_LESSONS||path.join(ROOT,'lessons.js');let C=null;try{const ctx={};new Function('window',fs.readFileSync(LP,'utf8'))(ctx);C=ctx.CTLESSONS;}catch(e){C=null;}
-   const all=C?[].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]):[];const free=all.filter(o=>o&&o.defender!=null).map(o=>o.name+'='+o.defender);
+   const all=C?[].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]):[];const free=all.filter(o=>o&&o.defender!=null&&o.defender!=='exact').map(o=>o.name+'='+o.defender);   /* 'exact' is Bishop & Knight Mate's king, which answers from a table and not from the engine: gate 461 holds that it is the only one */
    L.say(all.length>100,'TC-LS-054 PRECONDITION lessons.js loads ('+all.length+' lessons)');
    L.say(free.length===FREE.length&&FREE.every(n=>free.includes(n+'=free')),'TC-LS-054 the lessons with a free defender are exactly '+FREE.join(', ')+', and no other lesson changes format',free);}
 
