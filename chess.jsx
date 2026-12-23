@@ -3827,7 +3827,7 @@ function coachWorst(rv,i,uc){const out={name:'',why:''};try{const a=rv.analysis[
    sentences now point at those two. A game with no graded move of the player's (every move from the book) has no counts to tap and no
    toughest moment, so it says that instead (jobs/a-review-of-a-book-only-game-says-the-key-moments-below-show-where-it-turned-and-there-
    are-none-2026-11-19). revToughI is Coach's take's own rule for naming a toughest moment (RV53, below), so the bubble names one exactly when
-   Coach's take does. Pure: gate 169 runs both. */
+   Coach's take does. Pure: gate 169 runs both. Since RV69 there is no bubble: its words are part of Coach's take (takeWhole, below). */
 /* #557 RV53 (batch 18; jobs/coachs-take-picks-the-real-toughest-moment-2026-12-23, his pick of Wed 23 Dec 2026 from the app audit's finding A8-03):
    Coach's take picked the largest change of the RAW SCORE, so a jump from winning by 13 to mate beat the move that lost the game: it named
    62...h5 'a game-deciding swing', a move the review grades Excellent with Black already winning, and in his own 40 games it named a good move
@@ -3874,16 +3874,27 @@ function coachTakeMsg(rv){const an=(rv&&rv.analysis)||[];if(!an.length)return ''
   if(rv.cut&&!phases.length&&!_selN)msg=((uc?S[uc].moves:Math.min(S.w.moves,S.b.moves))===0)?'Nothing to score yet: the moves that could be read are all from the opening book.':'No mistakes or blunders in the moves that could be read.';   /* batch 18 RV55: of a game read only part of the way nothing is said about the whole game ('the game never left the opening book', 'a clean game') */
   if(stale)msg=stale+' '+msg;
   return msg;}
-function revBubble(o){o=o||{};const bl=o.bl||0,mi=o.mi||0,br=o.br||0,won=!!o.won,lost=!!o.lost,tough=o.tough||'';
-  const tapB=bl>1?'Tap the Blunder count below to go to the first.':'Tap the Blunder count below to go to it.';
-  if(br>0)return 'Sharp eye. You found '+br+' brilliant move'+(br>1?'s':'')+'. '+(won?'A deserved win.':bl>0?('Now clean up the '+bl+' blunder'+(bl>1?'s':'')+': '+tapB.charAt(0).toLowerCase()+tapB.slice(1)):'Strong play.');
-  if(won&&bl===0&&(o.moves||0)>0&&(o.acc||0)>=85)return 'Clean game. You stayed accurate and converted without slipping.';
-  if(won&&bl>0)return 'You won, but '+bl+' blunder'+(bl>1?'s':'')+' made it closer than it needed to be. '+tapB;
-  if(lost&&bl>0)return (bl>1?('Those '+bl+' blunders cost you. Tap the Blunder count below to go to the first and see the better line.'):'That blunder cost you. Tap the Blunder count below to go to it and see the better line.');   /* #548 item (160): it read 'Those 1 blunder cost you.' */
-  if(lost){if(!(o.moves>0))return 'A tough one. Your moves all came from the opening book, so none was graded. Start the review to step through the game.';
-    return tough?('A tough one. The toughest moment, '+tough+', named in Coach\u2019s take above, is where it turned. Tap a count below to go to that kind of move.'):'A tough one. Tap a count below to go to those moves and see where it turned.';}
-  if(!(o.moves>0))return 'Your moves all came from the opening book, so none was graded. Start the review to step through the game.';   /* #553 amber-553-book-only-bubble-not-lost, jobs/a-review-of-a-book-only-game-says-the-key-moments-below-show-where-it-turned-and-there-are-none-2026-11-19: a won or drawn game with nothing graded was told 'Solid, accurate game throughout.' while Coach's take beside it says 'Nothing to score yet' */
-  return (bl+mi>0)?('Solid overall. Tighten the '+(bl+mi)+' costly move'+((bl+mi)>1?'s':'')+' flagged below.'):o.cut?'Solid, accurate play in the moves that could be read.':'Solid, accurate game throughout.';}   /* batch 18 RV55: o.cut, a game read only part of the way */
+/* #557 RV69 (batch 18, B8; the finding of Wed 23 Dec 2026): THE SUMMARY SAYS IT IN ONE BOX. When the app knew which side was his - every game of his own - a second box stood
+   under the players line ("Sharp eye. You found 3 brilliant moves. A deserved win."), 45 to 67 tall sideways and 63 to 83 upright: on his phone held sideways the Skills row and
+   its two buttons went off the screen (356 to 400 and 379 to 423 of 375), and upright four grade rows showed where he picked six (RV44). Its words are part of Coach's take now.
+   WHAT STANDS IN FRONT is what the two lines should hold: the move to look at where the take names one, else what he found, in one sentence with a clean game's. The rest follows
+   behind "more". NOTHING IS SAID TWICE: no second verdict on a clean game, the toughest moment is named once, and the count to tap is the grade of the move just named (a tap steps
+   through that grade's moves, RV56; his q9 of 19 Nov 2026: point at the counts, never at a list that is not there). A game that ended in stalemate still says so first (RV53).
+   Pure: gates 169 and 201 run it in node, 391 and 392 read it on his own games, won and lost, as White and as Black.
+   o: br his brilliant moves, bl his blunders, moves his graded moves, won, lost; grade and n the grade of the toughest moment and how many of that grade he has. */
+function takeWhole(msg,o){o=o||{};if(!msg)return '';const n=o.n||0,CLEAN='A clean game: no mistakes or blunders on your side.';
+  const found=o.br>0?('You found '+o.br+' brilliant move'+(o.br>1?'s':'')):'',front=!!found&&!o.grade&&!/^Drawn by stalemate/.test(msg);
+  let t=!front?msg:msg.indexOf(CLEAN)===0?(found+' and made no mistakes or blunders.'+msg.slice(CLEAN.length)):(found+'. '+msg);
+  if(!(o.moves>0))t+=' Start the review to step through the game.';   /* every move of his from the book: nothing graded, no count to tap */
+  else if(o.grade&&n>0)t+=' Tap the '+o.grade+' count below to '+(n>1?('step through '+(n===2?'both':('all '+n))):'go to that moment and see the better line')+'.';
+  else if(o.lost&&!/Step through it below/.test(msg))t+=' Start the review to see where it turned.';
+  if(found&&!front)t+=' '+found.replace('You found','You also found')+'.';
+  if(o.won&&o.bl>0)t+=' You won, but it was closer than it needed to be.';
+  return t;}
+/* Coach's take as the summary prints it: coachTakeMsg's words, and for a game of his own takeWhole's. With no side known they are coachTakeMsg's, to the letter (gate 444). */
+function coachTake(rv){const msg=coachTakeMsg(rv),S=(rv&&rv.summary)||{},uc=S.userColor,me=uc&&S[uc],c=me&&me.counts;if(!msg||!c)return msg;
+  const R=rv.headers&&rv.headers.Result,tI=revToughI(rv,uc),grade=tI>=0?(effLabel(rv.analysis[tI].cls,tI,S.book||0)||''):'';
+  return takeWhole(msg,{br:c.Brilliant||0,bl:c.Blunder||0,moves:me.moves||0,won:R===(uc==='w'?'1-0':'0-1'),lost:R===(uc==='w'?'0-1':'1-0'),grade,n:grade?(c[grade]||0):0});}
 /* The why pill's words (HEX-R-04): the first two explained moves of the line it plays. batch 13, the design pair's residual B7: the line
    was capitalised as a sentence, so a pawn move at its head read 'E4 stakes out the center' - a move's name is spelt as the move is. */
 function playWhyTxt(rows){try{const w=(rows||[]).filter(r=>r&&r.why).slice(0,2).map(r=>String(r.san||'').replace(/^\d+(\.|\u2026)+\s*/,'').replace(/[+#]$/,'')+' '+r.why)   /* q7: the row's own words already say 'gives check' or 'with check' */.join('; ');return w?(w+'.'):'';}catch(e){return '';}}
@@ -18147,7 +18158,7 @@ function AppMain(){
       {/* #554 B4b (gate 146 TC-R222b): NOT WHILE A NEW REVIEW IS BEING GRADED. 'Grade it again with Stockfish' starts a fresh review of the same game while the old one is still the review on screen, and this summary is fixed at zIndex 500, so it covered the waiting screen and the tap looked dead until the new review replaced it - up to REVIEW_ENGINE_WAIT (120s) while Stockfish loads. The waiting screen now shows, and the new summary comes back when it is done. */}
       {inReview&&reviewView==='summary'&&review.summary&&!analyzing&&(()=>{const S=review.summary;const ORD=S.userColor==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};   /* #550 item (94): his side first, for every column block of the summary */const CATS=GRADE_LADDER.map(g=>[g[0],g[1]]);   /* #547 item (84): derived, not re-listed */const sides=[['w','White'],['b','Black']];
       /* RV43/RV44 (#557, batch 18 B6): Coach's take is computed once here, so its words can lead the summary and its two buttons can sit by Skills */
-      const _CO=(()=>{const msg=coachTakeMsg(review);if(!msg)return null;   // coach take (#310); the words are coachTakeMsg's (RV53)
+      const _CO=(()=>{const msg=coachTake(review);if(!msg)return null;   // coach take (#310); the words are coachTake's (RV53, RV69)
               let trainIdx=-1;
               if(review.openingName&&review.openingName.name){const nm=String(review.openingName.name).split(' · ')[0];   /* PL13: the lesson of that very name, else the trap lesson of that opening ('Stafford Gambit'); a name inside another ('Indian Defense') led to a lesson on something else */
                 trainIdx=LIB.findIndex(o=>o&&o.name===nm);if(trainIdx<0)trainIdx=LIB.findIndex(o=>o&&o.name&&o.name.startsWith(nm+':'));}
@@ -18214,7 +18225,6 @@ function AppMain(){
               <div style={{fontSize:'clamp(14px,3vw,14px)',color:'#f5d08a',lineHeight:1.45}}>{ctOffline()?'You are offline, so the Stockfish engine could not load.':'The Stockfish engine did not load in time.'} This is a quick review without it, so the grades are rough and can change.</div>
               <button data-ct="rev-noengine-retry" onClick={()=>{const pg=review.pgn,mt=review.meta||{userColor:(review.summary&&review.summary.userColor)||null};if(!pg)return;importGame(pg,mt);}} style={{alignSelf:'flex-start',minHeight:44,padding:'0 16px',borderRadius:12,border:'none',background:'var(--ac)',color:'#10131a',fontWeight:800,fontSize:'clamp(14px,3vw,15px)',cursor:'pointer'}}>Grade it again with Stockfish</button>
             </div>)}
-{(()=>{const uc=S.userColor;if(!uc)return null;const me=S[uc];const c=me.counts;const acc=me.accuracy;const R=review.headers.Result;const won=(R==='1-0'&&uc==='w')||(R==='0-1'&&uc==='b');const lost=(R==='1-0'&&uc==='b')||(R==='0-1'&&uc==='w');const bl=c.Blunder||0,mi=(c.Mistake||0)+(c.Miss||0),br=c.Brilliant||0;const _tI=revToughI(review,uc);const m=revBubble({bl,mi,br,won,lost,acc,cut:!!review.cut,moves:me.moves,tough:_tI>=0?(coachWorst(review,_tI,uc).name||''):''});   /* batch 13, q9: revBubble */return(<div data-ct="rev-bubble" style={{display:'flex',gap:9,alignItems:'flex-start',background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:14,padding:'10px 13px'}}><span style={{fontSize:18,lineHeight:1.2}}>💬</span><span style={{fontSize:'clamp(14px,3.1vw,15.5px)',color:'#fff',fontWeight:600,lineHeight:1.45}}>{sanTx(m)}</span></div>);})()}
             {_sideways?(()=>{const W=S.w,B=S.b,uc=S.userColor;const ORD=uc==='b'?['b','w']:['w','b'];const SN={w:'White',b:'Black'};
               return(<SumTable n={GRADE_LADDER.length}>{(tight)=>(<>{/* RV43's gap (#557, B13): the columns are sized by SumTable - each at least its head's word and its 44-point count, the rest shared; `tight` is its measured fallback to equal shares on a screen too narrow for ten whole heads */}
                 <span/>{GRADE_LADDER.map(([lbl,col,gl])=>(<div key={lbl} data-ct="sum-thead" data-grade={lbl} style={{display:'flex',flexDirection:'column',alignItems:'center',gap:2,minWidth:0}}><span aria-hidden="true" style={{width:20,height:20,borderRadius:'50%',background:col,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:900,color:'#0b0d10',lineHeight:1}}>{gl}</span><span style={{maxWidth:'100%',fontSize:12,color:'rgba(255,255,255,.75)',fontWeight:500,letterSpacing:-0.2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{lbl}</span></div>))}
