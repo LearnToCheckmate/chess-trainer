@@ -1102,12 +1102,12 @@ async function netFetch(url,opt){const c=typeof AbortController==='function'?new
 const NET_NEEDS={friends:'Friends need a connection',nearby:'Play nearby needs a connection',tourney:'Tournaments need a connection',online:'Online games need a connection',scan:'Scanning a board needs a connection'};
 const TryAgain=({ct,on})=>(<button type="button" data-ct={ct} className="ct-hit44" onClick={on} style={{padding:0,margin:0,background:'none',border:'none',font:'inherit',fontWeight:800,color:'var(--ac2)',textDecoration:'underline',textUnderlineOffset:3,cursor:'pointer',whiteSpace:'nowrap'}}>Try again</button>);
 const NetOff=({k,style})=>(<div data-ct="net-off" role="status" style={{fontSize:14,lineHeight:1.45,color:'#ffe7a8',background:'rgba(240,180,41,.12)',border:'1px solid rgba(240,180,41,.45)',borderRadius:10,padding:'9px 12px',...style}}>{'You are offline. '+NET_NEEDS[k]+'.'}</div>);
-function fetchFailMsg(site,e){const m=String((e&&e.message)||'');
-  if(ctOffline())return 'You are offline. Your saved games are below; fetching new ones from '+site+' needs a connection.';
+function fetchFailMsg(site,e,n){const m=String((e&&e.message)||'');
+  if(ctOffline())return (n?'Still no connection':'You are offline')+'. Your saved games are below; fetching new ones from '+site+' needs a connection.';
   if(/^server \d+/.test(m))return site+' answered with an error ('+m+'). Try again in a minute, or paste a PGN below.';
   return 'Couldn’t reach '+site+'. Check your connection and try again, or paste a PGN below.';}
-function signInFailMsg(e){const code=String((e&&(e.code||e.message))||'');
-  if(ctOffline())return 'You are offline. Signing in needs a connection.';   /* WB12: it went on "everything else works offline", which friends, online games and scanning do not */
+function signInFailMsg(e,n){const code=String((e&&(e.code||e.message))||'');
+  if(ctOffline())return (n?'Still no connection':'You are offline')+'. Signing in needs a connection.';   /* WB12: it went on "everything else works offline", which friends, online games and scanning do not */
   if(/network-request-failed/.test(code))return 'Sign-in could not reach Google. Check your connection and try again.';
   if(/popup-closed-by-user|cancelled-popup-request/.test(code))return '';
   if(/popup-blocked/.test(code))return 'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.';
@@ -8649,6 +8649,7 @@ function AppMain(){
      waits for that answer first, 9 s at most. netAsk: k the part, go what the tap was for, n how often it was tried, busy while it waits, late when the wait
      was for nothing. */
   const [netAsk,setNetAsk]=useState(null);const netAskRef=useRef(null);netAskRef.current=netAsk;const cloudUserRef=useRef(null);cloudUserRef.current=cloudUser;
+  const offTryRef=useRef({});const offTry=(k)=>{const o=offTryRef.current;o[k]=(o[k]||0)+1;return o[k]-1;};   // how often a part was tried before in this spell without a connection: the second time the line says so, or the tap would look dead
   const needNet=(k,go)=>{if(!ctOffline())return false;setNetAsk({k,go,n:0});return true;};
   const netRetry=async()=>{const q=netAskRef.current;if(!q||q.busy)return;if(ctOffline()){setNetAsk({...q,n:q.n+1,late:0});return;}
     const C=(typeof window!=='undefined')?window.CTCloud:null;
@@ -11134,7 +11135,7 @@ function AppMain(){
   },[pzSolvedMap,pzStreak,pzBest,pzXP,pzOSolved,pzOSolvedIds,cloudUser]);
   /* #555 B2 SYN-10: the two top-level saves of learnprog and of the coach plan are gone - both travel in ctProgress (ct_learnprog,
      ct_coachtargets, ct_coachtier), pushed by syncPush whenever their localStorage copy changes. */
-  const cloudSignIn=()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C)return;setCloudErr('');if(ctOffline()){setCloudErr(signInFailMsg(null));return;}   /* #550 ERR-05: offline, said at once instead of a tap that does nothing */
+  const cloudSignIn=()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C)return;setCloudErr('');if(ctOffline()){setCloudErr(signInFailMsg(null,offTry('signin')));return;}   /* #550 ERR-05: offline, said at once instead of a tap that does nothing */
     if(C._late&&C._when&&!C._signIn){const off=()=>setCloudWait(false);setCloudWait(true);try{C._when().then(off,off);}catch(e){off();}}
     try{const p=C.signIn();if(p&&p.catch)p.catch(e=>{setCloudErr(signInFailMsg(e));});}catch(e){setCloudErr(signInFailMsg(e));}};   /* #550: no message asks a player to set anything up */
   const signAgainEl=cloudErr&&/connection/.test(cloudErr)?<>{' '}<TryAgain ct="signin-again" on={cloudSignIn}/></>:null;   // WB12: beside each of the three lines that say a sign-in found no connection
@@ -12714,7 +12715,7 @@ function AppMain(){
   const _autoErr=(m)=>{if(!m||!hasStoredGames())setCcErr(m);};
   /* WB12 (story US-R326): a fetch that found no connection offers Try again beside its line. ccAgain holds that line and which fetch it was; the button shows
      only while that very line stands. Without a connection nothing is asked and nothing is marked as tried, so the check runs again once he is back online. */
-  const fetchersRef=useRef({});const fetchLost=(site,e,k,u)=>{const m=fetchFailMsg(site,e);setCcAgain({m,k,u});return m;};
+  const fetchersRef=useRef({});const fetchLost=(site,e,k,u)=>{const m=fetchFailMsg(site,e,offTry(k));setCcAgain({m,k,u});return m;};
   const fetchChessCom=async(userArg,opt)=>{
     const quiet=!!(opt&&opt.quiet), _E=quiet?()=>{}:(opt&&opt.auto)?_autoErr:setCcErr, _L=quiet?()=>{}:setCcLoading, _P=quiet?()=>{}:setCcProg;
     const u=String(userArg!=null?userArg:chessUser).trim().toLowerCase().replace(/^@/,'');
@@ -13132,8 +13133,8 @@ function AppMain(){
     Promise.all(run).catch(()=>[]).then(rs=>acctRefreshAll(skip,{first:skip.map((id,i)=>[id,(rs||[])[i]!==false])})).catch(()=>{});
   },[onReviewNow]);
   const wasOffRef=useRef(false);   /* WB12: BACK ONLINE NEEDS NO RESTART */
-  useEffect(()=>{if(!netOn){wasOffRef.current=true;return;}if(!wasOffRef.current)return;wasOffRef.current=false;
-    const gone=(m)=>/^You are offline/.test(m||'')?'':m;setCcErr(gone);setCloudErr(gone);if(onReviewNow&&ccNote&&ccNote.off)acctRefreshAll([],{all:true});},[netOn]);
+  useEffect(()=>{if(!netOn){wasOffRef.current=true;return;}if(!wasOffRef.current)return;wasOffRef.current=false;offTryRef.current={};
+    const gone=(m)=>/^(You are offline|Still no connection)/.test(m||'')?'':m;setCcErr(gone);setCloudErr(gone);if(onReviewNow&&ccNote&&ccNote.off)acctRefreshAll([],{all:true});},[netOn]);
   // #550 his report (a): usernames that arrive from the account pull his games at once if he is already on Review (the effect above ran
   // with empty boxes and will not run again), and otherwise on his next visit to Review.
   useEffect(()=>{if(!cloudNamesTick)return;const n=cloudNamesRef.current||{};
@@ -13943,7 +13944,7 @@ function AppMain(){
     try{navRef.current.url=window.location.pathname;window.history.replaceState(window.history.state,'',window.location.pathname);}catch(e){}   /* HM16: the step keeps its number */
   },[pendingJoin,cloudUser,onlineGame]);
   // Account-based games: load the player's ongoing games when they open the Online lobby
-  useEffect(()=>{if(opponent==='online'&&cloudUser&&!onlineGame){refreshMyGames();}},[opponent,cloudUser,onlineGame]);
+  useEffect(()=>{if(opponent==='online'&&cloudUser&&!onlineGame){refreshMyGames();}},[opponent,cloudUser,onlineGame,netOn]);   /* WB12: netOn - asked for again once he is back online */
   // Keep multi-day "time left" labels fresh
   useEffect(()=>{if(opponent!=='online')return;const iv=setInterval(()=>setCorrNow(Date.now()),30000);return ()=>clearInterval(iv);},[opponent]);
   useEffect(()=>{const og=onlineGame;if(opponent!=='online'||!og||og.result||og.status!=='active'||!og.tc||og.tc.kind==='corr'||!og.clk)return;const iv=setInterval(()=>setLiveNow(Date.now()),250);return ()=>clearInterval(iv);},[opponent,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result,onlineGame&&onlineGame.moveAt,onlineGame&&onlineGame.clk&&(onlineGame.clk.w+'|'+onlineGame.clk.b)]);
@@ -17518,8 +17519,7 @@ function AppMain(){
           </div>)}
 
           {opponent==='online'&&!botPick&&(<div style={_setSd?{gridColumn:'1 / -1',marginTop:2}:_sg(2)}>
-            <div style={{padding:_sw2?'12px 14px':(_setSd?'8px 12px':'9px 12px'),borderRadius:12,background:'rgba(110,168,254,.1)',border:'1px solid rgba(110,168,254,.3)',fontSize:_setSd?13:'clamp(13.5px,2.6vw,13.5px)',color:'#cfe0ff',lineHeight:_setSd?1.4:1.5}}>{(timeCtrl&&timeCtrl.kind==='corr')?'Multi-day game: each of you has '+timeCtrl.label.replace(' / move','')+' to reply to every move, and it waits under \u201cYour games\u201d. ':''}You'll create a game or join a friend's code on the next screen. You need to sign in with Google first.</div>
-            {!netOn&&<NetOff k="online" style={{marginTop:8}}/>}
+            <div style={{padding:_sw2?'12px 14px':(_setSd?'8px 12px':'9px 12px'),borderRadius:12,background:'rgba(110,168,254,.1)',border:'1px solid rgba(110,168,254,.3)',fontSize:_setSd?13:'clamp(13.5px,2.6vw,13.5px)',color:'#cfe0ff',lineHeight:_setSd?1.4:1.5}}>{!netOn?'You are offline. '+NET_NEEDS.online+'.':<>{(timeCtrl&&timeCtrl.kind==='corr')?'Multi-day game: each of you has '+timeCtrl.label.replace(' / move','')+' to reply to every move, and it waits under \u201cYour games\u201d. ':''}You'll create a game or join a friend's code on the next screen. You need to sign in with Google first.</>}</div>
           </div>)}
           </>)}
 
