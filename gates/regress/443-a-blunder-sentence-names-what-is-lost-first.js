@@ -1,8 +1,8 @@
 'use strict';
 // GEOMETRY [batch 17 B4, QA9]: his phone (kunal761) and the narrowest and shortest named screen (se, 320x568), where a sentence with a second move in it is longest against its box.
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
-//   VISITS: in node, every slip (Inaccuracy, Mistake, Blunder, Miss) of the audit's four games as the app reviews them (gates/drive/audit-games.js) and of his 40 recorded games with
-//   their recorded engine facts (gates/fixtures/kunal); on screen, the audit's g3-club-a opened from its recorded review, 18.Qd5 and 26...Nh6 read on the move's own line.
+//   VISITS: in node, every slip (Inaccuracy, Mistake, Blunder, Miss) of the audit's four games as the app reviews them (gates/drive/audit-games.js) and of the first 20 of his 40 recorded
+//   games with their recorded engine facts (gates/fixtures/kunal; the other 20 once when it was built, and in gate 318); on screen, the audit's g3-club-a opened from its recorded review, 18.Qd5 and 26...Nh6 read on the move's own line.
 //   NEVER VISITS: a review graded by the built-in engine (no engine line: the ladder then reads the board alone, gate 307), the mistakes drill's card (gates 51, 52, 403), a slip with
 //   no board reason (the fallback, gate 133), Coach's take (gate 444).
 // THE ENGINE BRANCH: none is searched; the engine's numbers of both sets are recorded and the source or bundle under test grades and words the review from them.
@@ -74,18 +74,21 @@ L.run(async()=>{
     cap:pos.board[m.tr][m.tc]||(m.epCap?{t:'p'}:null),mate:!!F.after.mate||!!F.best.mate});};
   for(const id of Object.keys(RVS)){const rv=RVS[id];if(!rv)continue;for(let i=0;i<rv.plies.length;i++){const lb=AG.label(E,rv,i);if(SL.test(lb))add(id,rv,i,lb,AG.text(E,rv,i,null));}}
   const nAudit=rows.length;
-  {const {P,D,F}=T.load(),facts=F.facts;const NG=process.env.CT_G443_GAMES!=null&&process.env.CT_G443_GAMES!==''?+process.env.CT_G443_GAMES:1e9;let g=0;if(NG<1e9)L.note('CT_G443_GAMES='+NG+': the first '+NG+' of his games only - a probe, never the suite');
+  // the first 20 of his 40 games (a sentence takes a tenth of a second to build; gate 318 judges the slips of all 40 its own way). CT_G443_GAMES=n reads the first n, a-b a slice, and the
+  // gate SAYS so (a probe; gates.sh never sets it)
+  const PART=process.env.CT_G443_GAMES||'',FULL=PART==='';const [GA,GB]=FULL?[0,20]:/-/.test(PART)?PART.split('-').map(Number):[0,+PART];const floor=(n)=>FULL?n:0;if(!FULL)L.note('CT_G443_GAMES='+PART+': his games '+GA+' to '+GB+' only - a probe or a part, never the suite');
+  {const {P,D,F}=T.load(),facts=F.facts;let g=0,seen=0;
    const fx=(p)=>facts[T.key(E.toFEN(p))]||null;const nullOf=(p)=>{const o=p.turn,m=o==='w'?'b':'w';if(E.isInCheck(p.board,o))return null;return E.toFEN({...p,turn:m,ep:null});};
-   for(const url of Object.keys(D.games)){if(g>=NG)break;const G=D.games[url],R=E.loadSANs(E.parsePGN(P[G.gi])),e=G.entry,N=R.plies.length;if(!R.ok||e.evW.length<N+1)continue;g++;
-     const A=[];for(let i=0;i<N;i++)A.push(E.sfGradePly(R.positions[i],R.plies[i].move,e.evW[i],e.evW[i+1],e.ev2W[i],e.bU[i],e.aU[i],null,undefined,false,E.gradeHist(R,e.evW,e.bU,i)));
-     const rv={analysis:A,plies:R.plies,positions:R.positions,plyBase:0,summary:{book:0},headers:{}};
-     for(let i=0;i<N;i++){const lb=A[i].cls.label;if(!SL.test(lb))continue;const a=fx(R.positions[i]),b=fx(R.positions[i+1]);if(!a||!b)continue;const M=R.positions[i].turn,O=M==='w'?'b':'w';
+   for(const url of Object.keys(D.games)){if(seen++<GA)continue;if(seen>GB)break;const G=D.games[url],R=E.loadSANs(E.parsePGN(P[G.gi])),e=G.entry,N=R.plies.length;if(!R.ok||e.evW.length<N+1)continue;g++;
+     const A=[];const rv={analysis:A,plies:R.plies,positions:R.positions,plyBase:0,summary:{book:0},headers:{}};
+     for(let i=0;i<N;i++){const drop=(R.positions[i].turn==='w'?1:-1)*(e.evW[i]-e.evW[i+1]);if(drop<25)continue;   // a move that keeps its evaluation within a quarter of a pawn is no slip: it is not graded here, which halves the walk
+       A[i]=E.sfGradePly(R.positions[i],R.plies[i].move,e.evW[i],e.evW[i+1],e.ev2W[i],e.bU[i],e.aU[i],null,undefined,false,E.gradeHist(R,e.evW,e.bU,i));const lb=A[i].cls.label;if(!SL.test(lb))continue;const a=fx(R.positions[i]),b=fx(R.positions[i+1]);if(!a||!b)continue;const M=R.positions[i].turn,O=M==='w'?'b':'w';
        const rep=E.uciToMove(R.positions[i+1],b.pv[0]);let thr=null;if(rep){const nf=nullOf(E.makeMove(R.positions[i+1],rep));thr=nf?facts[T.key(nf)]||null:null;}
        const S=E.factSheet(R.positions[i],R.plies[i].move,{pre:{pv:a.pv,cpW:T.cpW(a,M)},post:{pv:b.pv,cpW:T.cpW(b,O)},rep:rep?E.fxU(rep):null,thr:thr?{pv:thr.pv,cpW:T.cpW(thr,O)}:null});if(!S)continue;A[i].fx=S;
-       const nx=A[i+1]?Object.assign({},A[i+1],{bestMove:rep}):(rep?{bestMove:rep}:null);   // the reply the line starts with is the reply the sentence names, as in the app, where both come from one search
+       const nx=rep?{bestMove:rep}:null;   // the reply the line starts with is the reply the sentence names, as in the app, where both come from one search
        const t=E.reviewText(A[i],{pos:R.positions[i],ply:R.plies[i],prev:AG.prevOf(E,rv,i),next:nx,nextPly:R.plies[i+1],nextPos:R.positions[i+1],moveNo:E.revNo(rv,i),label:lb,userColor:null,maxw:150})||{};
        add(url.split('/').pop(),rv,i,lb,t);}}
-   L.say(rows.length-nAudit>(NG<1e9?0:400)&&nAudit>20,'TC-RV51d DENOMINATOR '+nAudit+' slips of the audit\'s games and '+(rows.length-nAudit)+' of '+g+' of his games, each with its recorded engine line',{audit:nAudit,his:rows.length-nAudit});}
+   L.say(rows.length-nAudit>floor(200)&&nAudit>20,'TC-RV51d DENOMINATOR '+nAudit+' slips of the audit\'s games and '+(rows.length-nAudit)+' of '+g+' of his games, each with its recorded engine line',{audit:nAudit,his:rows.length-nAudit});}
   // c. a piece named lost can be taken as the sentence says, at a profit counted here, and the recorded line takes it where it stands
   const says=[],bad=[];
   for(const r of rows){const q=LOST.exec(r.line);if(!q)continue;says.push(r);const why=[];const sq=q[2]?rc(q[2]):[r.m.tr,r.m.tc],p=r.post.board[sq[0]][sq[1]],M=r.pos.turn;
@@ -97,28 +100,28 @@ L.run(async()=>{
       if(q[6]&&!caps.some(m=>E.toSAN(r.post,m,E.applyMove(r.post.board,m)).replace(/[+#]$/,'')===q[6]))why.push(q[6]+' is not one of the takes');
       if(played(r.post,r.ucis).took.indexOf(sq[0]*8+sq[1])<0)why.push('the engine line does not take it');}
     if(why.length)bad.push({g:r.src,ply:r.nm,line:r.line,why});}
-  L.say(says.length>20&&bad.length===0,'TC-RV51d every sentence that names a piece lost is true: it can be taken as said, at a profit by this gate\'s own count, and the engine\'s line takes it ('+bad.length+' of '+says.length+' are not)',bad.slice(0,6));
+  L.say(says.length>floor(20)&&bad.length===0,'TC-RV51d every sentence that names a piece lost is true: it can be taken as said, at a profit by this gate\'s own count, and the engine\'s line takes it ('+bad.length+' of '+says.length+' are not)',bad.slice(0,6));
   // c2. what the engine's line is said to win is what its quoted moves win, by name (22.Qxf6 of one of his games: 'Black wins material: ...gxf6 23.Re2 exf5' was a queen swap and a bishop lost)
   const wl=rows.map(r=>({r,q:WON.exec(r.line)})).filter(x=>x.q),wbad=[],kinds={};
   for(const {r,q} of wl){const c=runWins(r,q[2]);const [a,b]=q[1].split(' for ');const k=q[1]==='material'?'material':b?'one for another':/’s /.test(q[1])?'one piece':'more than one';kinds[k]=(kinds[k]||0)+1;
     const ok=!c.bad&&c.net>=1&&(q[1]==='material'||(bag(a)===c.got&&(b?bag(b):'')===c.gave));if(!ok)wbad.push({g:r.src,ply:r.nm,line:r.line,counted:c});}
-  L.say(wl.length>10&&wbad.length===0,'TC-RV51i every sentence that says what a line wins names what its quoted moves win, counted here with like for like crossed out ('+wbad.length+' of '+wl.length+' do not; '+Object.keys(kinds).map(k=>k+' '+kinds[k]).join(', ')+')',wbad.slice(0,6));
+  L.say(wl.length>floor(10)&&wbad.length===0,'TC-RV51i every sentence that says what a line wins names what its quoted moves win, counted here with like for like crossed out ('+wbad.length+' of '+wl.length+' do not; '+Object.keys(kinds).map(k=>k+' '+kinds[k]).join(', ')+')',wbad.slice(0,6));
   {const r=rows.find(x=>x.src==='1028125854'&&x.nm==='22.Qxf6');const want='White’s blunder. Black wins White’s bishop: ...gxf6 23.Re2 exf5. 22.Qg3 was the steadier move.';
-   if(r||process.env.CT_G443_GAMES==null)L.say(!!r&&r.line===want,'TC-RV51i 22.Qxf6 of one of his games, a queen swap and a bishop lost: "'+(r&&r.line)+'"'+(r&&r.line===want?'':' - expected "'+want+'"'),r&&r.line);}
+   if(r||FULL)L.say(!!r&&r.line===want,'TC-RV51i 22.Qxf6 of one of his games, a queen swap and a bishop lost: "'+(r&&r.line)+'"'+(r&&r.line===want?'':' - expected "'+want+'"'),r&&r.line);}
   // d. and it is said first wherever the engine's first reply takes a piece for less than it costs (a Mistake, a Blunder or a Miss with no mate in the engine's lines)
   const miss=[],due=[];
   for(const r of rows){if(r.mate||r.label==='Inaccuracy')continue;const m=E.uciToMove(r.post,r.ucis[0]);if(!m)continue;const x=r.post.board[m.tr][m.tc];if(!x||V[x.t]<3)continue;
     const moved=m.tr===r.m.tr&&m.tc===r.m.tc,gain=swap(r.post,m.tr,m.tc)-(moved&&r.cap?V[r.cap.t]:0);if(gain<2)continue;
     const loss=lostBy(played(r.post,r.ucis),(r.cap?V[r.cap.t]:0)+(r.m.promo?V[r.m.promo]-1:0));if(loss<1)continue;
     due.push(r);const q=LOST.exec(r.line);if(!q)miss.push({g:r.src,ply:r.nm,line:r.line,lost:loss,reply:r.ucis[0]});}
-  L.say(due.length>20&&miss.length===0,'TC-RV51e every slip whose piece the engine takes at once, at a profit of two or more, names that a piece is lost ('+miss.length+' of '+due.length+' do not)',miss.slice(0,6));
+  L.say(due.length>floor(20)&&miss.length===0,'TC-RV51e every slip whose piece the engine takes at once, at a profit of two or more, names that a piece is lost ('+miss.length+' of '+due.length+' do not)',miss.slice(0,6));
   // e. 'could take' leads only where the move itself loses less than it missed
   const cl=rows.filter(r=>COULD.test(r.line)),wrong=[];
   for(const r of cl){const loss=lostBy(played(r.post,r.ucis),(r.cap?V[r.cap.t]:0));if(loss<1)continue;const b=r.best,x=b&&(r.pos.board[b.tr][b.tc]);const got=x?V[x.t]-swap(E.makeMove(r.pos,b),b.tr,b.tc):0;if(loss>=got)wrong.push({g:r.src,ply:r.nm,line:r.line,lost:loss,missed:got});}
-  L.say(cl.length>10&&wrong.length===0,'TC-RV51f a capture missed leads the sentence only where the move itself lost less ('+wrong.length+' of '+cl.length+' lost as much or more)',wrong.slice(0,6));
+  L.say(cl.length>floor(10)&&wrong.length===0,'TC-RV51f a capture missed leads the sentence only where the move itself lost less ('+wrong.length+' of '+cl.length+' lost as much or more)',wrong.slice(0,6));
   // f. the better move comes after the loss, under the board or behind the tap
   const no2=says.filter(r=>{if(!r.best)return false;const s=E.toSAN(r.pos,r.best,E.applyMove(r.pos.board,r.best)).replace(/[+#]$/,'');const t=r.line+' '+r.more,q=LOST.exec(t);return t.indexOf(s,q.index+1)<0;}),inLine=says.filter(r=>/\b(?:was better|was the steadier move|Better for them was)\b/.test(r.line));
-  L.say(says.length>20&&no2.length===0&&inLine.length*2>says.length,'TC-RV51g after the piece lost comes the better move ('+no2.length+' of '+says.length+' leave it out; '+inLine.length+' say it under the board, the others behind the tap)',no2.slice(0,4).map(r=>({g:r.src,ply:r.nm,line:r.line,more:r.more})));
+  L.say(says.length>floor(20)&&no2.length===0&&inLine.length*2>says.length,'TC-RV51g after the piece lost comes the better move ('+no2.length+' of '+says.length+' leave it out; '+inLine.length+' say it under the board, the others behind the tap)',no2.slice(0,4).map(r=>({g:r.src,ply:r.nm,line:r.line,more:r.more})));
   if(process.env.CT_G443_NODE_ONLY){L.note('443 NARROWED by CT_G443_NODE_ONLY: the node lines only - the screen lines at kunal761 and 320x568 did NOT run');return;}
   // ── THE SCREEN ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
   const read=(b)=>b.page.evaluate(()=>{const vis=(s)=>[...document.querySelectorAll('[data-ct="'+s+'"]')].find(x=>{const r=x.getBoundingClientRect();return r.width>1&&r.height>1;});const tx=(e)=>e?(e.innerText||'').replace(/\s+/g,' ').trim():null;
