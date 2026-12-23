@@ -40,7 +40,8 @@ async function routeL(b){await b.home();await LS.openLesson(b,'Openings',0);awai
 async function routeP(b){await P.states['cpu-4ply'](b);await b.settle(400);await b.page.evaluate(RECF);
   try{await P.tapBtn(b,/^More$/,600);}catch(e){}await b.tapCt('moves-analyze',2500);return null;}
 L.run(async()=>{
-  for(const gn of GEOS)for(const [rn,route] of [['L (a lesson line)',routeL],['P (a game against the computer)',routeP]]){
+  const ROUTES=(process.env.CT_G304_ROUTES||'L,P').split(',');   // L, P: one route at a time makes a short run
+  for(const gn of GEOS)for(const [rn,route] of [['L (a lesson line)',routeL],['P (a game against the computer)',routeP]].filter(r=>ROUTES.includes(r[0][0]))){
     const T=gn+' route '+rn.split(' ')[0]+': ';
     const b=await L.launch({geo:gn,name:'g304-'+gn+'-'+rn[0],store:{ct_pool:'3'}});await b.open();
     if(gn===GEOS[0]&&rn[0]==='L')L.note('bundle on the page: '+(await b.stamp()));
