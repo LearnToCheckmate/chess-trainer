@@ -25,7 +25,8 @@
 //  gp4 the same moves agree in what the grade is made of: the win-percent loss, the selected grade (sel) and the best move's name.
 // KNOW ITS LIMIT: the server's ENGINE output being the app's is gate 356's TC-R555sr2 (three games searched in Node), not read here; this
 // gate holds the grading step, on recorded output. The order of functions/review-run.js's steps is 356's. Nothing is deployed or switched on.
-// CT_G424_GAMES=<n> takes the first n recorded games (a probe or a control, never the suite, and SAID).
+// THE SET: the first 12 of his 40 games by default (about 800 moves; a cached review takes about 25 s a game to open in the harness, so all
+// forty is about 17 minutes and is run by hand: CT_G424_GAMES=40). CT_G424_GAMES=<n> takes the first n; the DENOMINATOR line prints n.
 // CONTROL-RECORD: PENDING
 const L=require('../lib');const RV=require('../drive/review');
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
@@ -52,8 +53,8 @@ L.run(async()=>{
   L.say(!!C&&bodyMd5!=null&&bodyMd5===named&&C.SOURCE_MD5===named,'TC-R557gp1 the md5 the server\'s copy names ('+named+') is the md5 of the grading text it carries ('+bodyMd5+') and what it exports as SOURCE_MD5 ('+(C&&C.SOURCE_MD5)+')',cErr);
   if(!C){L.say(false,'TC-R557gp3 the server\'s copy could not be loaded, so nothing was compared',cErr);return;}
 
-  const NG=Math.max(1,Math.min(GAMES.length,+(process.env.CT_G424_GAMES||GAMES.length)));
-  if(NG<GAMES.length)L.note('CT_G424_GAMES='+NG+': the first '+NG+' of '+GAMES.length+' games only - a control or a probe, never the suite');
+  const NG=Math.max(1,Math.min(GAMES.length,+(process.env.CT_G424_GAMES||12)));
+  L.note('the first '+NG+' of his '+GAMES.length+' games'+(process.env.CT_G424_GAMES?' (CT_G424_GAMES='+process.env.CT_G424_GAMES+')':' (the default set; CT_G424_GAMES=40 for all)'));
   const set=GAMES.slice(0,NG).map((g,gi)=>({gi,g,link:tag(g,'Link')})).map(x=>Object.assign(x,{fx:REC.games[x.link]})).filter(x=>x.fx);
   // the server's grades of the recorded engine output: sfGradePly with gradeHist, called as functions/review-run.js's grade() calls it
   const serverGrades=(x)=>{const st=C.pgnStart(x.g);const res=C.loadSANs(C.parsePGN(x.g),st.game);const e=x.fx.entry;const out=[];
@@ -78,19 +79,19 @@ L.run(async()=>{
   L.say(ok.length===set.length&&ok.length>0,'TC-R557gp2 DENOMINATOR the app\'s review of every one was read, one grade per move ('+ok.length+' of '+set.length+' games, '+ok.reduce((s,x)=>s+x.rv.plies.length,0)+' moves, '+secs+' s)',got.filter(x=>!ok.includes(x)).slice(0,3).map(x=>({gi:x.gi,err:x.err||(x.rv===null?'readReview null':(x.rv&&x.rv.unreadable)||'lengths differ')})));
   L.say(cachePath.length===ok.length&&ok.length>0,'TC-R557gp2 DENOMINATOR every review took the cache path, so the app graded the recorded engine output and searched nothing ('+cachePath.length+' of '+ok.length+')',ok.filter(x=>!cachePath.includes(x)).slice(0,3).map(x=>({gi:x.gi,path:x.rv.engine&&x.rv.engine.path})));
 
-  let moves=0,same=0,named=0,sameParts=0;const diffs=[],partDiffs=[],tally={};
+  let moves=0,same=0,inNames=0,sameParts=0;const diffs=[],partDiffs=[],tally={};
   for(const x of ok){const S=serverGrades(x),A=x.rv.analysis;
     if(S.length!==A.length){diffs.push({gi:x.gi,why:'the server reads '+S.length+' moves, the app '+A.length});continue;}
     for(let i=0;i<A.length;i++){const a=A[i]||{},s=S[i];moves++;
       const al=(a.cls&&a.cls.label)||'';
       const no=Math.floor(i/2)+1+(i%2?'...':'.')+s.san;
       if(al===s.label&&al!==''){same++;tally[al]=(tally[al]||0)+1;}else diffs.push({gi:x.gi,move:no,app:al,server:s.label,err:s.err||undefined});
-      if(NAMES.has(al)&&NAMES.has(s.label))named++;
+      if(NAMES.has(al)&&NAMES.has(s.label))inNames++;
       const ap={sel:a.sel||null,loss:r3(a.loss),bestSan:a.bestSan||''},sp={sel:s.sel,loss:s.loss,bestSan:s.bestSan};
       if(JSON.stringify(ap)===JSON.stringify(sp))sameParts++;else partDiffs.push({gi:x.gi,move:no,app:ap,server:sp});
     }}
   L.say(moves>0&&same===moves&&diffs.length===0,'TC-R557gp3 move by move, the server\'s grade is the app\'s grade: '+same+' of '+moves+' moves agree over '+ok.length+' games, '+diffs.length+' differ ('+Object.keys(tally).sort().map(k=>k+' '+tally[k]).join(', ')+')',diffs.slice(0,8));
-  L.say(moves>0&&named===moves,'TC-R557gp3 every grade on both sides is one of the app\'s grade names ('+named+' of '+moves+')');
+  L.say(moves>0&&inNames===moves,'TC-R557gp3 every grade on both sides is one of the app\'s grade names ('+inNames+' of '+moves+')');
   L.say(moves>0&&sameParts===moves,'TC-R557gp4 the same moves agree in the win-percent loss, the selected grade and the best move\'s name ('+sameParts+' of '+moves+')',partDiffs.slice(0,6));
   const errs=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));
   if(errs.length)L.note('page errors: '+errs.slice(0,3).join(' | '));
