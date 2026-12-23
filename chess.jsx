@@ -10911,7 +10911,7 @@ function AppMain(){
 
   /* PL10: every local game starts here, and a new one takes the kept game's place (each door to it asks first). opts.keep: an online game or a
      gallery card starts, so the kept game stays; opts.gallery: and this one is never kept. */
-  const fullReset=(g=initGame(),opts)=>{keptIdRef.current=null;keptOffRef.current=!!(opts&&opts.gallery);if(!(opts&&(opts.keep||opts.gallery)))keptDrop(null);if(scanArmRef.current)scanArmRef.current=false;else if(scanGameRef.current){scanGameRef.current=null;setScanGame(null);}/* batch 13: any other new game ends the scan game (its orientation and its best-moves row) */liveSettingsRef.current=null;/* #470 */try{const _f=(g&&(!g.history||g.history.length===0))?toFEN(g):null;playStartFenRef.current=(_f&&_f!==toFEN(initGame()))?_f:null;}catch(e){playStartFenRef.current=null;}/* #550 item (88) */setGame(g);setLastMv(null);setPlayHist([]);setPlayHintMv(null);setCoachNotes({});setCoachReqs([]);setCoachNoteAt(null);setCoachEngTxt('');coachIdRef.current=null;/* batch 13: a new game starts with no notes and is saved as a new coach game */setPlayEnd(null);playEndRef.current=null;setPreMv(null);eloDoneRef.current=false;setEloMsg('');const tc=timeCtrlRef.current;const live=!!tc&&tc.kind!=='corr';setClock({w:live?tc.init*1000:0,b:live?tc.init*1000:0,run:false});UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
+  const fullReset=(g=initGame(),opts)=>{keptIdRef.current=null;keptOffRef.current=!!(opts&&opts.gallery);if(!(opts&&(opts.keep||opts.gallery)))keptDrop(null);if(scanArmRef.current)scanArmRef.current=false;else if(scanGameRef.current){scanGameRef.current=null;setScanGame(null);}/* batch 13: any other new game ends the scan game (its orientation and its best-moves row) */liveSettingsRef.current=null;/* #470 */try{const _f=(g&&(!g.history||g.history.length===0))?toFEN(g):null;playStartFenRef.current=(_f&&_f!==toFEN(initGame()))?_f:null;}catch(e){playStartFenRef.current=null;}/* #550 item (88) */if(!(opts&&opts.away)){setGame(g);setLastMv(null);}/* PZ18: an online game that is made or matched while he is on a puzzle, a lesson or a review waits for him in Play */setPlayHist([]);setPlayHintMv(null);setCoachNotes({});setCoachReqs([]);setCoachNoteAt(null);setCoachEngTxt('');coachIdRef.current=null;/* batch 13: a new game starts with no notes and is saved as a new coach game */setPlayEnd(null);playEndRef.current=null;setPreMv(null);eloDoneRef.current=false;setEloMsg('');const tc=timeCtrlRef.current;const live=!!tc&&tc.kind!=='corr';setClock({w:live?tc.init*1000:0,b:live?tc.init*1000:0,run:false});UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();};
 
   /* #471: the one place that decides whether a control may replace the running game.
      IT IS DELIBERATELY NOT KEYED ON `!_gameOver`. A finished game is still worth a confirm - SIT run 12
@@ -11236,11 +11236,12 @@ function AppMain(){
     const mover=game.turn;
     const applyMv=(mv)=>{
       if(playEndRef.current){setThinking(false);return;}
-      if(mv){setPlayHist(h=>[...h,game]);setGame(g=>makeMove(g,mv));setLastMv(mv);sfxMove(game,mv);const tc=timeCtrlRef.current;if(tc)setClock(c=>({...c,run:true,[mover]:c[mover]+tc.inc*1000}));}
+      const ng=mv?makeMove(game,mv):null;
+      if(mv){setPlayHist(h=>[...h,game]);setGame(ng);setLastMv(mv);sfxMove(game,mv);const tc=timeCtrlRef.current;if(tc)setClock(c=>({...c,run:true,[mover]:c[mover]+tc.inc*1000}));}
       setThinking(false);
-      if(mv&&preMvRef.current){const ng=makeMove(game,mv);const pm=preMvRef.current;const st2=getStatus(ng);
+      if(mv&&preMvRef.current){const pm=preMvRef.current;const st2=getStatus(ng);
         if(st2==='checkmate'||st2==='stalemate'||playEndRef.current){setPreMv(null);}
-        else if(ng.turn===pColor){setPreMv(null);const pmv=getLegal(ng).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));if(pmv)setTimeout(()=>{doMove(ng,pmv);},40);}
+        else if(ng.turn===pColor){setPreMv(null);const pmv=getLegal(ng).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));if(pmv)setTimeout(()=>{if(gameRef.current===ng)doMove(ng,pmv);},40);   /* PZ18 */}
       }
     };
     if(sfRef.current&&sfReadyRef.current&&cpuElo>=1320){
@@ -11498,7 +11499,9 @@ function AppMain(){
     const moves=onlineGame.moves||[];
     let g=initGame(),last=null;const hist=[];
     for(const san of moves){const mv=findMoveBySAN(g,san);if(!mv)break;hist.push(g);last=mv;g=makeMove(g,mv);}
-    setGame(g);setLastMv(last);setPlayHist(hist);{const _ls=moves.length?moves[moves.length-1]:'';if(_ls&&_ls!==_sfxLastRef.current)sfxMove(hist.length?hist[hist.length-1]:null,last);_sfxLastRef.current=_ls;}
+    {const _ls=moves.length?moves[moves.length-1]:'';if(_ls&&_ls!==_sfxLastRef.current)sfxMove(hist.length?hist[hist.length-1]:null,last);_sfxLastRef.current=_ls;}
+    if(mode!=='play')return;   /* PZ18: a move that comes while he is on a puzzle, a lesson or a review is heard, and is on the board when he is back in Play; it used to be laid over the puzzle */
+    setGame(g);setLastMv(last);setPlayHist(hist);
     UI.current={sel:null,tgts:[],drag:null,dragging:false};
     const pm=preMvRef.current;
     if(pm){
@@ -11506,10 +11509,10 @@ function AppMain(){
       else if(myColor&&g.turn===myColor){
         setPreMv(null);
         const pmv=getLegal(g).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));
-        if(pmv)setTimeout(()=>{doMove(g,pmv);},40);
+        if(pmv)setTimeout(()=>{if(gameRef.current===g)doMove(g,pmv);},40);
       }
     }
-  },[opponent,myColor,(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result]);
+  },[mode,opponent,myColor,(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result]);
   useEffect(()=>{if(opponent==='online'&&myColor)setFlip(myColor==='b');},[opponent,myColor,onlineGame&&onlineGame.status]);
 
   // Auto-play the demo walkthrough (gentle pace so the glide can register)
@@ -11613,7 +11616,7 @@ function AppMain(){
   // ── Puzzles ──
   const loadPuzzle=(idx)=>{
     const n=PZ.length;const i=((idx%n)+n)%n;const p=PZ[i];const g=fromFEN(p.fen);
-    finishTokRef.current++;pzHistRef.current=[];pzAtRef.current=null;setPzAt(null);setPzHistN(0);pzWinRef.current=null;   /* #554 item 117: a new or reset puzzle starts its own history (and a finish still playing from the last one stops) */
+    pzFresh();
     setPuzIdx(i);setCurPuz(p);setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);{const _k='pz:'+i;pzShownRef.current=!!(pzShownRef.current&&pzKeyRef.current===_k);pzKeyRef.current=_k;}/* Show then Reset then play used to earn a full solve */setPuzSide(g.turn);
     setGame(g);setLastMv(null);setFlip(g.turn==='b');UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
   };
@@ -13550,8 +13553,8 @@ function AppMain(){
           // so playing further would append a random continuation to a finished tactic. A mate is
           // never noise, and it is the case Kunal actually named (the Fishing Pole queen).
           if(!isMate){const _fl=finishLine(ng,4);
-            if(_fl.length&&getStatus(_fl[_fl.length-1].g)==='checkmate')playFinish(_fl);}
-        }else{setPuzMsg('✓ '+played+': good! Now finish it.');const rep=p.reply&&p.reply[step];if(rep){setTimeout(()=>{const omv=findMoveBySAN(ng,rep);if(omv){if(pzAtRef.current!=null&&modeRef.current==='puzzle'){/* #554 item 117: he stepped back inside the 450ms; the reply joins the history and the board stays on the position he is looking at */{const _rg=makeMove(ng,omv);pzHistRef.current.push({g:_rg,last:omv,fen:toFEN(_rg)});}setPzHistN(pzHistRef.current.length);}else{setGame(g2=>makeMove(g2,omv));setLastMv(omv);}}setPuzStep(s);},450);}else setPuzStep(s);}
+            if(_fl.length&&getStatus(_fl[_fl.length-1].g)==='checkmate')playFinish(_fl,ng);}
+        }else{setPuzMsg('✓ '+played+': good! Now finish it.');setPuzStep(s);/* PZ18: at once, not with the reply: Hint and Show inside the wait spoke of the move just played */const rep=p.reply&&p.reply[step];if(rep){const on=boardMark(ng);setTimeout(()=>{const omv=boardStill(on)?findMoveBySAN(ng,rep):null;if(!omv)return;const _rg=makeMove(ng,omv);if(pzAtRef.current!=null){/* #554 item 117: he stepped back inside the 450ms; the reply joins the history and the board stays on the position he is looking at */pzHistRef.current.push({g:_rg,last:omv,fen:toFEN(_rg)});setPzHistN(pzHistRef.current.length);}else{setGame(_rg);setLastMv(omv);}},450);}}
         repaint();
       /* #460, THE SECOND HALF OF THE SAME CLASS, and it was my own class sweep that was wrong rather than
          this site that was hidden. I first counted the class as "call sites of onlineSolved" and got 1 of 1.
@@ -13568,7 +13571,7 @@ function AppMain(){
            On Puzzles the row is one line, so the reason stands alone; in a drill the box has room for what to do next. */
         let _pz2nd=null;/* #550 HEX-T-06: Puzzles' second wrong move names a reason too (the board's, else pzMissNote's) and still points at 👁 */const _tail=(p.mine||(_pz2nd=!p.mine&&pzWrongRef.current>=2&&(()=>{let w=null;try{w=wrongWhy(g,mv);}catch(e){}if(w)return w.text;return pzMissNote(p,g,mv);})()))?(pzWrongRef.current>=2?' Tap 👁 to see the move.':' Try again.'):'';const _ww=_pz2nd?{text:_pz2nd}:(!p.mine&&pzWrongRef.current>=2)?null:(wrongWhy(g,mv)||((p.mine&&!p.brill)?(()=>{try{return missWhy(g,mv,findMoveBySAN(g,p.sol[0]));}catch(e){return null;}})():null));   /* #550 cg7: in the mistakes drill the card's best move gives missWhy a board reading where wrongWhy has none */   /* on Puzzles' one-line row the SECOND wrong move keeps its 'either - tap 👁' line, which says something new (TC-R86); the reason was given once */
         setPuzMsg(_ww?('✗ '+played+' '+_ww.text+'.'+_tail):_old);
-        if(!_ww&&!(!p.mine&&pzWrongRef.current>=2)){let _sc=null,_sb=null;ensureAna(50).then(ok=>ok?sfBestLine(toFEN(ng),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sc=x;}):null).then(async pv=>{const r=pv&&pv[0]&&uciToMove(ng,pv[0]);if(!r)return;
+        if(!_ww&&!(!p.mine&&pzWrongRef.current>=2)){let _sc=null,_sb=null;const tok=finishTokRef.current;ensureAna(50).then(ok=>ok?sfBestLine(toFEN(ng),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sc=x;}):null).then(async pv=>{const r=pv&&pv[0]&&uciToMove(ng,pv[0]);if(!r)return;
           /* #550 HEX-T-03: in the drill, a second 300ms search on the card's own position (before the wrong move) gives replyWhy the mover's
              baseline, so a slide from winning to level is named; its score is from the mover's side (the side to move there). */
           let _base=null;if(p.mine){try{await sfBestLine(toFEN(g),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sb=x;});}catch(e){_sb=null;}if(_sb)_base=(_sb.mate!=null)?(_sb.mate>0?99:-99):(typeof _sb.cp==='number'?_sb.cp/100:null);}
@@ -13577,7 +13580,7 @@ function AppMain(){
              longer look (1.2s) at the engine's line, read by the same rule (replyWhy's lineWinWhy, the quick search's score); still nothing, and the
              plain line stays. Written only if the line on screen is still the one this move put there. */
           if(!t&&p.mine&&typeof _base==='number'&&_sc&&typeof _sc.cp==='number'&&_sc.mate==null&&_base-(-_sc.cp/100)>=0.5){let pv3=null;try{pv3=await sfBestLine(toFEN(ng),1200,null);}catch(e){pv3=null;}const r3=pv3&&pv3[0]&&uciToMove(ng,pv3[0]);if(r3)t=replyWhy(ng,r3,_sc,_base,pv3);}
-          if(t)setPuzMsg(cur=>cur===_old?('✗ '+played+' '+t+'.'+_tail):cur);}).catch(()=>{});} UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}
+          if(t&&finishTokRef.current===tok/* PZ18: not on the next puzzle, where the same words may stand about another move */)setPuzMsg(cur=>cur===_old?('✗ '+played+' '+t+'.'+_tail):cur);}).catch(()=>{});} UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}
       return;
     }
     if(modeRef.current==='learn'&&learnPhaseRef.current==='practice'&&freeRef.current.on){freeMove(g,mv);return;}   // #549 item (85)
@@ -13591,7 +13594,7 @@ function AppMain(){
         setGame(ng);setLastMv(mv);setRevealHint(false);UI.current={sel:null,tgts:[],drag:null,dragging:false};
         if(isMate&&!matches){setOpenStep(line.length);setOpenMsg('🎉 '+played+' is checkmate! That works too! Any legal mate ends the game.');repaint();return;}
         let s=step+1;{const _n=String((learnNotesRef.current||[])[step]||'').trim();setOpenMsg('✓ '+played+(_n?(', correct: '+_n.charAt(0).toLowerCase()+_n.slice(1).replace(/\.?$/,'.')):', correct!'));}   /* #550 HEX-T-13: the lesson's own note for the move, shown in the demo only until now */
-        if(s<line.length){setTimeout(()=>{if(gameRef.current===ng)bookReply(ng,line,s);/* LS19: only on the board it answers, not on one he has opened since */},420);setOpenStep(s);}
+        if(s<line.length){const on=boardMark(ng);setTimeout(()=>{if(boardStill(on))bookReply(ng,line,s);/* LS19: only on the board it answers, not on one he has opened since */},420);setOpenStep(s);}
         else{setOpenStep(s);
           const _fl=finishLine(ng,4),_mates=_fl.length>0&&getStatus(_fl[_fl.length-1].g)==='checkmate',_rep=finishRep();   /* once: it clears the run's marks and banks the day, so a second call read a run with a wrong try as clean and banked it, and a clean one as banked already */
           setOpenMsg('🎉 Complete! That\'s the '+learnLabel+'.'+(_mates?' Watch how it finishes.':'')+_rep);if(_mates)playFinish(_fl,ng);}
@@ -13925,7 +13928,7 @@ function AppMain(){
     try{const tc=timeCtrlRef.current||null;const r=await C.gameCreate(color,tc,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n});setMyColor(color);
       C.gameWatch(r.id,d=>{odNote(r.id,d);if(d)setOnlineGame(Object.assign({},d,{id:r.id}));});
       setOnlineGame({id:r.id,code:r.code,status:'waiting',moves:[],chat:[],tc:tc,moveAt:Date.now(),[color==='b'?'b':'w']:{uid:cloudUser.uid,name:cloudUser.name}});
-      setOnlineInfo('');fullReset(undefined,{keep:1});/* PL10: an online game does not take the kept game's place */
+      setOnlineInfo('');fullReset(undefined,{keep:1,away:modeRef.current!=='play'});/* PL10: an online game does not take the kept game's place */
     }catch(e){setOnlineErr('Could not create the game. Try again.');setOnlineInfo('');}};
   const onlineJoin=async(codeArg)=>{const C=window.CTCloud;
     if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}
@@ -13940,7 +13943,7 @@ function AppMain(){
       setOnlineCodeInput('');setOnlineInfo('');
     }catch(e){const m=e&&e.message;setOnlineErr(m==='notfound'?('No game found with code '+code+'. Check it with your friend, or use their invite link.'):m==='full'?'That game is already full.':'Could not join. Check the code and your connection.');setOnlineInfo('');}};
   const onlineLeave=()=>{const C=window.CTCloud;if(C){C.gameLeave();C.mmCancel();}setMmSearching(false);setOnlineGame(null);setMyColor(null);setOnlineErr('');setOnlineInfo('');fullReset(undefined,{keep:1});};
-  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);C.gameWatch(m.id,d=>{odNote(m.id,d);if(d)setOnlineGame(Object.assign({},d,{id:m.id}));});fullReset(undefined,{keep:1});});}catch(e){setMmSearching(false);setOnlineErr('Matchmaking is unavailable right now: you can still play by invite code.');}};
+  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}setOnlineErr('');setOnlineInfo('');setMmSearching(true);try{await C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);setMyColor(m.color);C.gameWatch(m.id,d=>{odNote(m.id,d);if(d)setOnlineGame(Object.assign({},d,{id:m.id}));});fullReset(undefined,{keep:1,away:modeRef.current!=='play'});});}catch(e){setMmSearching(false);setOnlineErr('Matchmaking is unavailable right now: you can still play by invite code.');}};
   const onlineCancelMatch=()=>{const C=window.CTCloud;if(C)C.mmCancel();setMmSearching(false);setOnlineInfo('');};
   const refreshMyGames=async()=>{const C=window.CTCloud;if(!C||!C.gameList||!cloudUser){setMyGames([]);return;}setMyGamesLoading(true);try{const list=await C.gameList();setMyGames(Array.isArray(list)?list:[]);}catch(e){setMyGames([]);}setMyGamesLoading(false);};
   const resumeGame=(code)=>{setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(code);};
@@ -14316,18 +14319,24 @@ function AppMain(){
   // The line is computed up front rather than a move at a time, because a lesson only plays its
   // finish when that finish is a forced mate, and that cannot be known without looking first.
   const finishTokRef=useRef(0),finishRestRef=useRef(null);
-  /* A finish moves only the board it was started on. It went on over whatever board came next (batch 18, B11): the analysis board opened from a lesson or a drill card, a game taken
-     up again within its four seconds. So it ends when he is on another screen, and a lesson's (from: its board at the end of the line) when that board has moved on. finishStop
-     stops it and gives what is left of it for the board `at`, for the way back to the lesson (backToLesson). */
+  /* batch 18 PZ18 (jobs/a-quick-next-never-breaks-a-puzzle-2026-12-23), with B11's rule for the finish of the same day (LS25): WHAT IS PLAYED AFTER A WAIT IS PLAYED ON ITS OWN BOARD
+     OR NOT AT ALL. Next puzzle inside the 0.45 seconds before Black's reply played that reply on the next puzzle: the piece it moves was not there, and the app stopped on 'Something
+     went wrong'. Reset played it on the start position; a mate that plays itself out went on over the next card, the analysis board, a game taken up again. boardMark(g) notes the
+     board a waiting move is made for - the screen he is on, the board itself, and finishTokRef, which counts the puzzles and cards put up (pzFresh) and the finishes started - and
+     boardStill(mark) says whether that is still what he has: the very board, or an earlier position of the same puzzle he has stepped back to. Whatever else puts a board up puts up
+     another one, so nothing has to be told to stop. finishStop stops a lesson's finish and gives what is left of it for the board `at`, for the way back to the lesson (backToLesson). */
+  const boardMark=(g)=>({tok:finishTokRef.current,mode:modeRef.current,g});
+  const boardStill=(on)=>finishTokRef.current===on.tok&&modeRef.current===on.mode&&(gameRef.current===on.g||(on.mode==='puzzle'&&pzAtRef.current!=null));
+  const pzFresh=()=>{finishTokRef.current++;pzHistRef.current=[];pzAtRef.current=null;setPzAt(null);setPzHistN(0);pzWinRef.current=null;setPzBurst(0);};   /* a puzzle or a card starts: its own history (#554 item 117) at its live end - one he had stepped back in left every later card and online puzzle without a move - nothing still on its way from the last one, and no confetti of it */
   const finishStop=(at)=>{const r=finishRestRef.current;finishRestRef.current=null;finishTokRef.current++;return r&&r.at===at&&r.list.length?r.list:null;};
   const playFinish=(list,from)=>{
     if(!list||!list.length)return;
-    const tok=++finishTokRef.current,on=from?'learn':modeRef.current;
-    let i=0,at=from||null;finishRestRef.current=at?{at,list}:null;
+    finishTokRef.current++;const on=boardMark(from),rest=(at,l)=>{finishRestRef.current=on.mode==='learn'?{at,list:l}:null;};
+    let i=0;rest(from,list);
     const step=()=>{
-      if(finishTokRef.current!==tok||i>=list.length)return;
-      if(modeRef.current!==on||(at&&gameRef.current!==at)){finishRestRef.current=null;return;}
-      const {mv,g}=list[i++];if(at){at=g;finishRestRef.current={at,list:list.slice(i)};}
+      if(finishTokRef.current!==on.tok||i>=list.length)return;
+      if(!boardStill(on)){finishRestRef.current=null;return;}
+      const {mv,g}=list[i++];on.g=g;rest(g,list.slice(i));
       if(modeRef.current==='puzzle'&&pzAtRef.current!=null){pzHistRef.current.push({g,last:mv,fen:toFEN(g)});setPzHistN(pzHistRef.current.length);}   /* #554 item 117: stepped back while the finish plays - it joins the history, the board stays where he is */
       else{setGame(g); setLastMv(mv);}
       setTimeout(step,780);
@@ -15212,7 +15221,7 @@ function AppMain(){
     const ks=Object.keys(all).filter(x=>x!==k).sort((a,b)=>(all[a].at||0)-(all[b].at||0));while(ks.length+1>ANA_PART_MAX)delete all[ks.shift()];
     localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
   const anaPartDrop=(k,g)=>{if(g){delete g.pt[k];return;}try{const all=anaPartAll();if(!all[k])return;delete all[k];localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
-  const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}setGame(obj.pos);setLastMv(obj.last||null);setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);{const _k='ext:'+toFEN(obj.pos);pzShownRef.current=!!(pzShownRef.current&&pzKeyRef.current===_k);pzKeyRef.current=_k;}setPuzSide(obj.pos.turn);setCurPuz(obj);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');repaint();return true;};
+  const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}pzFresh();setGame(obj.pos);setLastMv(obj.last||null);setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);{const _k='ext:'+toFEN(obj.pos);pzShownRef.current=!!(pzShownRef.current&&pzKeyRef.current===_k);pzKeyRef.current=_k;}setPuzSide(obj.pos.turn);setCurPuz(obj);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');repaint();return true;};
   /* #475 US-R27 clause two: a card the player already solved this session comes back SOLVED instead of
      asking again. Without it a Prev that re-asks satisfies the first half of the clause and still throws
      away the work he went back to look at, which is the thing he actually asked for twice.
@@ -15227,11 +15236,15 @@ function AppMain(){
     drillGradedAcceptRef.current=true;   /* DR7: he is looking at a card he answered earlier in this visit; the store changes at the answer, never at the look back */
     setGame(ng);setLastMv(mv);setPuzStep((obj.sol||[]).length);setPuzSolved(true);setPuzReveal(false);setDrillAfter({fen:toFEN(ng)});   /* #553 */
     setPuzMsg(rec.msg!=null?rec.msg:(obj.explain?('🎉 '+obj.explain):''));setPzSaySq([mv.tr,mv.tc]);repaint();return true;};
-  const loadDaily=async()=>{setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch('https://lichess.org/api/puzzle/daily');const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;setPzPack(null);setPzOInfo('📅 Daily · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){setPzOErr(ctOffline()?"You are offline. Online puzzles need a connection; the puzzles in the app work offline.":"Couldn't reach Lichess. Check your connection and try again.");}setPzOLoading(false);};
-  const loadById=async(id)=>{const c=String(id||'').trim().replace(/[^A-Za-z0-9]/g,'');if(!c){setPzOErr('Enter a puzzle ID (the code from lichess.org/training/XXXXX).');return;}setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch('https://lichess.org/api/puzzle/'+c);const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;setPzPack(null);setPzOInfo('🎲 '+c+' · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){setPzOErr("Couldn't load puzzle '"+c+"'. Check the ID and try again.");}setPzOLoading(false);};
+  /* PZ18: an online puzzle takes a second or more to come. It is put up only if it is the last one he asked for and he is still on the Online screen; one that
+     comes when he has gone on to a puzzle, a drill or a game is let go, and so is the word of one that failed. */
+  const pzAskRef=useRef(0),pzOnlineRef=useRef(false),pzOnlineGameRef=useRef(null);pzOnlineRef.current=mode==='puzzle'&&pzView==='online'&&!mistakeMode;if(pzOnlineRef.current)pzOnlineGameRef.current=game;
+  const pzAsk=()=>{const n=++pzAskRef.current,still=()=>pzAskRef.current===n&&pzOnlineRef.current;still.done=()=>{if(pzAskRef.current===n)setPzOLoading(false);};return still;};
+  const loadDaily=async()=>{const still=pzAsk();setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch('https://lichess.org/api/puzzle/daily');const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;if(!still())return still.done();setPzPack(null);setPzOInfo('📅 Daily · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){if(still())setPzOErr(ctOffline()?"You are offline. Online puzzles need a connection; the puzzles in the app work offline.":"Couldn't reach Lichess. Check your connection and try again.");}still.done();};
+  const loadById=async(id)=>{const c=String(id||'').trim().replace(/[^A-Za-z0-9]/g,'');if(!c){setPzOErr('Enter a puzzle ID (the code from lichess.org/training/XXXXX).');return;}const still=pzAsk();setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch('https://lichess.org/api/puzzle/'+c);const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;if(!still())return still.done();setPzPack(null);setPzOInfo('🎲 '+c+' · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){if(still())setPzOErr("Couldn't load puzzle '"+c+"'. Check the ID and try again.");}still.done();};
   const _packBand=row=>{const r=row.rating||row.r||0;const d=pzDiffRef.current;if(d==='easy')return r<1300;if(d==='med')return r>=1300&&r<1700;if(d==='hard')return r>=1700;return true;};
   const showPackIdx=(rows,i)=>{if(!rows||!rows.length){setPzOErr('That pack is empty.');return;}const solved=pzOSolvedIdsRef.current;for(let k=0;k<rows.length;k++){const idx=(((i+k)%rows.length)+rows.length)%rows.length;const row=rows[idx];if(!_packBand(row))continue;const rid='lichess:'+(row.id||row.i||'');if(row.id&&solved[rid])continue;const o=lichessFromPack(row);if(o){setPzPackIdx(idx);setPzOErr('');setPzOInfo('📦 '+(idx+1)+'/'+rows.length+' · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);return;}}const d=pzDiffRef.current,lbl=d==='easy'?'easier ':d==='med'?'medium ':d==='hard'?'harder ':'';setPzOErr('No unsolved '+lbl+'puzzles left in this pack: switch difficulty or load another pack.');};
-  const loadPack=async(url)=>{const u=String(url||'').trim();if(!u){setPzOErr('Paste a URL to a puzzle pack (.json).');return;}if(!/^https:\/\//i.test(u)){setPzOErr('A puzzle pack URL must start with https://');return;}   /* #550 SEC-19 */setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch(u);const arr=await r.json();const rows=Array.isArray(arr)?arr:(arr.puzzles||[]);if(!rows.length)throw 0;setPzPack(rows);showPackIdx(rows,0);}catch(e){setPzOErr("Couldn't load that pack. The URL must return a JSON array of puzzles.");}setPzOLoading(false);};
+  const loadPack=async(url)=>{const u=String(url||'').trim();if(!u){setPzOErr('Paste a URL to a puzzle pack (.json).');return;}if(!/^https:\/\//i.test(u)){setPzOErr('A puzzle pack URL must start with https://');return;}   /* #550 SEC-19 */const still=pzAsk();setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await fetch(u);const arr=await r.json();const rows=Array.isArray(arr)?arr:(arr.puzzles||[]);if(!rows.length)throw 0;if(!still())return still.done();setPzPack(rows);showPackIdx(rows,0);}catch(e){if(still())setPzOErr("Couldn't load that pack. The URL must return a JSON array of puzzles.");}still.done();};
   const nextOnline=()=>{if(mistakeMode)return nextMistake();if(pzPack&&pzPack.length)showPackIdx(pzPack,pzPackIdx+1);else loadDaily();};
   /* #494, BOTH BLIND ANTAGONISTS VETOED THE FIRST VERSION OF THE #494 GUARD ON THIS LINE AND BOTH VETOES
      WERE UPHELD. `isB` is evaluated BEFORE the goal sentence exists and gates all three player-visible
@@ -15382,7 +15395,7 @@ function AppMain(){
     const num=(i)=>i<0?(()=>{const s0=p.sol&&p.sol[0];const n0=p.cardNo||1;return s0?(n0+(me==='w'?'.':'…')+s0):'your brilliant move';})():sans[i];
     const myNo=(()=>{let k=(L0.no>0?L0.no:1);for(let j=0;j<=ii;j++)if(c.plies[j].turn==='b')k++;return k+(me==='w'?'.':'…')+san;})();
     const lastRight=num(ii-1);
-    setGame(ng);setLastMv(mv);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzOn({judging:true,at:ii,san:myNo});repaint();
+    const J={judging:true,at:ii,san:myNo};setGame(ng);setLastMv(mv);UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzOn(J);repaint();
     (async()=>{let res=null;try{
       if(await ensureAna()){
         const score=async(pos)=>{const sg=pos.turn===me?1:-1;let v=null,line=null;const st=getStatus(pos);
@@ -15392,7 +15405,7 @@ function AppMain(){
         const mine=await score(ng),theirs=await score(next.g);
         if(mine.v!=null&&theirs.v!=null){const drop=winPct(Math.max(-1500,Math.min(1500,theirs.v)))-winPct(Math.max(-1500,Math.min(1500,mine.v)));res={drop,mine,theirs};}}
     }catch(e){res=null;}
-    const L1=pzLineRef.current;if(!L1||L1.key!==L0.key)return;
+    const L1=pzLineRef.current;if(!L1||L1.key!==L0.key||pzOnRef.current!==J/* PZ18: he has gone back or on meanwhile, so the verdict is about no move on the board */)return;
     if(!res){setPzOn({open:true,at:ii,san:myNo,say:'✓ '+myNo+' is off the line, and the engine could not judge it here. Tap the curled arrow to go back.'});return;}
     if(res.drop<BRIL_A){setPzOn({good:true,at:ii,san:myNo,say:'✓ '+myNo+' works too: the engine rates it as good as '+sans[ii+1]+'. The line stops here.'});return;}
     const O=me==='w'?'Black':'White';let why='';
@@ -20175,7 +20188,7 @@ function AppMain(){
              '🌐 Online puzzles'); the second line is the old detail (browse any puzzle; Lichess and the solved count). */}
           <div data-ct="pz-modes" style={{display:'flex',gap:10,marginTop:10}}>
             <button data-ct="pz-freeplay" onClick={()=>pzEnterBrowse(puzIdx,null)} style={{...btn('rgba(255,255,255,.07)','1px solid rgba(255,255,255,.18)','#fff'),padding:'6px 8px',minHeight:52,flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:1,lineHeight:1.2}}><span style={{whiteSpace:'normal',textAlign:'center',fontWeight:700}}>🧩 Free play</span><span style={{whiteSpace:'normal',textAlign:'center',fontSize:12,fontWeight:500,color:'rgba(255,255,255,.72)'}}>browse any puzzle</span></button>
-            <button data-ct="pz-online" onClick={()=>{setMistakeMode(false);setPzOErr('');setPzOInfo('');setPzView('online');if(!pzPack&&!(curPuz&&curPuz.ext&&!curPuz.mine)||mistakeMode)loadDaily(); /* #547 item (156): a DRILL card is ext too, so `ext` alone reopened the player's own game position under the Lichess header; the provenance predicate (#460) asks whether a LICHESS puzzle is loaded */}} aria-label={'Online puzzles (Lichess): '+pzOSolved+' solved'} style={{...btn('rgba(110,168,254,.13)','1px solid rgba(110,168,254,.4)','#cfe0ff'),padding:'6px 8px',minHeight:52,flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:1,lineHeight:1.2}}><span style={{whiteSpace:'normal',textAlign:'center',fontWeight:700}}>🌐 Online puzzles</span><span style={{whiteSpace:'normal',textAlign:'center',fontSize:12,fontWeight:500,color:'rgba(207,224,255,.8)'}}>Lichess · {pzOSolved} solved</span></button>{/* #555 B2 (gate 178 TC-R248a/c): the two chips' words wrap inside the chip - nowrap ran '🌐 Online puzzles' 7.9px out of both sides at 320x568 and onto Free play at 125% text */}
+            <button data-ct="pz-online" onClick={()=>{setMistakeMode(false);setPzOErr('');setPzOInfo('');setPzView('online');if(!pzPack&&!(curPuz&&curPuz.ext&&!curPuz.mine)||mistakeMode)loadDaily();else if(curPuz&&curPuz.ext&&!curPuz.mine&&(pzOnlineGameRef.current!==gameRef.current||(!puzSolved&&game.turn!==puzSide)))loadExternal(curPuz); /* PZ18: the online puzzle he left is still up, but another screen has had the board since, or he left before the reply: it starts again. */ /* #547 item (156): a DRILL card is ext too, so `ext` alone reopened the player's own game position under the Lichess header; the provenance predicate (#460) asks whether a LICHESS puzzle is loaded */}} aria-label={'Online puzzles (Lichess): '+pzOSolved+' solved'} style={{...btn('rgba(110,168,254,.13)','1px solid rgba(110,168,254,.4)','#cfe0ff'),padding:'6px 8px',minHeight:52,flex:'1 1 0',minWidth:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:1,lineHeight:1.2}}><span style={{whiteSpace:'normal',textAlign:'center',fontWeight:700}}>🌐 Online puzzles</span><span style={{whiteSpace:'normal',textAlign:'center',fontSize:12,fontWeight:500,color:'rgba(207,224,255,.8)'}}>Lichess · {pzOSolved} solved</span></button>{/* #555 B2 (gate 178 TC-R248a/c): the two chips' words wrap inside the chip - nowrap ran '🌐 Online puzzles' 7.9px out of both sides at 320x568 and onto Free play at 125% text */}
           </div>
         </div>
         <div style={{...SEC_LABEL,textAlign:'left'}}>YOUR JOURNEY · {total} / {PZ.length} SOLVED</div>
