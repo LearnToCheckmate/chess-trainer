@@ -27,6 +27,8 @@
 // was measured clean before the fix and is gate 75's.
 // CONTROL-RECORD: d7640170 2026-12-08 total=19 red=2 scope=trial:fa7c261f4bad how=(run at 8cabf9de) #555 B2: THE TREE BEFORE (0734614c's chess.jsx, the pre-paint refit for Review only) - TC-R555pe-b and -c red at se for PLY-2 (320 over 28 -> 296 over 4 -> 280); PLY-3 and the other two phones green (width-bound, painted clean before and after). The fix (trial 8c99c9509fd9) 19/0 [cited at 5ec611a9, the commit that numbered the gate 99x; run at the sha first written here, under the 9xx name; the L.say lines are unchanged by the rename]
 const L=require('../lib');
+const SC=require('../drive/scan');
+const SETUP3='r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';   // the position the gallery's PLY-3 set up
 const GEOS=(process.env.CT_G9PE_GEOS||'se,kunal,kunal761').split(',');
 const RECF=()=>{window.__gpe=[];const t0=performance.now();let on=true;window.__gpeStop=()=>{on=false;};
   const f=()=>{const root=document.getElementById('root');let bottom=0;
@@ -35,24 +37,42 @@ const RECF=()=>{window.__gpe=[];const t0=performance.now();let on=true;window.__
     const gs=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||''));const g=gs.sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
     const w=g?Math.round(g.getBoundingClientRect().width*100)/100:null;
     const pb=document.querySelector('[data-ct="pbar-top"]');const play=!!pb&&pb.getBoundingClientRect().height>0&&w!=null;
-    const cap=(document.querySelector('[data-ct="rec-cap"]')||{}).innerText||'';const step=(cap.match(/PLY-\d/)||[''])[0];
+    /* QA13 (batch 18): the marker that says which stretch of frames is which. 'card' while the gallery's instruction bar is up (the state card's
+       game starts on the tap that raises it); 'pre' while the New Game sheet or a scan step is up (the scanned game starts on the commit that
+       takes them down); '' otherwise. It read the bar's PLY-2 / PLY-3 caption while both games came from the PLY ask card. */
+    const pre=!!document.querySelector('[data-ct="setup-start"]')||!!document.querySelector('[role="dialog"][aria-label="Check the board"],[role="dialog"][aria-label^="Who moves next"]');
+    const step=document.querySelector('[data-ct="rec-cap"]')?'card':(pre?'pre':'');
     const last=window.__gpe[window.__gpe.length-1];if(!last||last.over!==over||last.w!==w||last.play!==play||last.step!==step)window.__gpe.push({t:Math.round(performance.now()-t0),over,w,play,step});
     if(on)requestAnimationFrame(f);};requestAnimationFrame(f);};
 L.run(async()=>{
   for(const gn of GEOS){const T=gn+': ';
-    const b=await L.launch({geo:gn,name:'g9pe-'+gn,store:{ct_pool:'3'}});await b.open();
-    let rec=null,err=null;
-    try{await b.card('PLY',0);const tap=Date.now();await b.page.waitForTimeout(Math.max(0,7500-(Date.now()-tap)));await b.page.evaluate(RECF);
-      await b.page.waitForTimeout(19500);rec=await b.page.evaluate(()=>{window.__gpeStop();return window.__gpe;});}catch(e){err=String(e.message||e).slice(0,160);}
-    // the two games: from the first frame captioned PLY-2 (resp. PLY-3) on which Play's board shows, to the next step's caption
-    const game=(s,nx)=>{if(!rec)return [];const a=rec.findIndex(x=>x.step===s&&x.play);if(a<0)return [];const z=rec.findIndex((x,i)=>i>a&&x.step===nx);return rec.slice(a,z<0?rec.length:z).filter(x=>x.play);};
-    const g2=game('PLY-2','PLY-3'),g3=game('PLY-3','PLY-4');
-    L.say(!err&&g2.length>0&&g3.length>0,T+'TC-R555pe-a DENOMINATOR the recorder saw Play\'s board in both games ('+g2.length+' and '+g3.length+' changes recorded)',{err,n:rec&&rec.length});
-    for(const [nm,gm] of [['four plies in (PLY-2)',g2],['from a set-up position (PLY-3)',g3]]){
+    // game 1, four plies in: the harness state card k8 (the gallery's _autogame e4 e5 Nf3 Nc6, the job's own route; see the header)
+    let rec2=null,err=null;const errs=[];
+    {const b=await L.launch({geo:gn,name:'g9pe-'+gn+'-k8',store:{ct_pool:'3'}});await b.open();
+     try{await b.home();const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:8000});await gb.click();await b.page.waitForTimeout(400);
+       const c=b.page.locator('button[data-ct="state-card"]').filter({hasText:/^\d+ \u00b7 k8 \u00b7 /}).first();await c.waitFor({state:'visible',timeout:8000});
+       await b.page.evaluate(RECF);await c.click();await b.page.waitForTimeout(12000);
+       rec2=await b.page.evaluate(()=>{window.__gpeStop();return window.__gpe;});}catch(e){err=String(e.message||e).slice(0,160);}
+     errs.push(...b.errs);await b.close();}
+    // game 2, from a set-up position: the board scan of the same position PLY-3 set up, both sides his (Analyze), then Bc4 and Nf6 on the board
+    let rec3=null;
+    {const b=await L.launch({geo:gn,name:'g9pe-'+gn+'-scan',store:{ct_pool:'3'}});await b.open();
+     try{await SC.scan(b,{fen:SETUP3});const ck=await SC.check(b);const n=ck?await SC.next(b):'no check screen';
+       const a1=await SC.answer(b,'turn','White'),a2=await SC.answer(b,'side','White');
+       await b.page.evaluate(RECF);await b.page.waitForTimeout(300);const st=await SC.start(b,'Analyze');
+       if(n!=='ok'||a1!=='ok'||a2!=='ok'||st!=='ok')throw new Error('the scan route stopped: next '+n+', turn '+a1+', side '+a2+', start '+st);
+       await b.page.waitForTimeout(1500);await b.move('f1','c4',1150);await b.move('g8','f6',1150);await b.page.waitForTimeout(5000);
+       rec3=await b.page.evaluate(()=>{window.__gpeStop();return window.__gpe;});}catch(e){err=(err?err+' | ':'')+String(e.message||e).slice(0,160);}
+     errs.push(...b.errs);await b.close();}
+    // the two games: game 1 from the first frame under the card's bar on which Play's board shows; game 2 the frames on which Play's board shows
+    // after the last frame that still had the sheet or a scan step up
+    const g2=(()=>{if(!rec2)return [];const a=rec2.findIndex(x=>x.step==='card'&&x.play);return a<0?[]:rec2.slice(a).filter(x=>x.play);})();
+    const g3=(()=>{if(!rec3)return [];let a=-1;rec3.forEach((x,i)=>{if(x.step==='pre')a=i;});return a<0?[]:rec3.slice(a+1).filter(x=>x.play);})();
+    L.say(!err&&g2.length>0&&g3.length>0,T+'TC-R555pe-a DENOMINATOR the recorder saw Play\'s board in both games ('+g2.length+' and '+g3.length+' changes recorded)',{err,n2:rec2&&rec2.length,n3:rec3&&rec3.length});
+    for(const [nm,gm] of [['four plies in (the gallery\'s game)',g2],['from a set-up position (the board scan)',g3]]){
       const overs=gm.filter(x=>x.over>0.5);const peak=gm.length?Math.max(0,...gm.map(x=>x.over)):null;
       L.say(gm.length>0&&overs.length===0,T+'TC-R555pe-b entering the game '+nm+' no frame has the page over the screen (largest over '+peak+'px; '+overs.length+' change(s) over)',overs.slice(0,4));
       const ws=[...new Set(gm.map(x=>x.w))];
       L.say(gm.length>0&&ws.length===1,T+'TC-R555pe-c entering the game '+nm+' the board is painted at one width from its first frame ('+ws.join(' -> ')+')',ws);}
-    L.say(b.errs.length===0,T+'TC-R555pe-d zero app errors',b.errs.slice(0,3));
-    await b.close();}
+    L.say(errs.length===0,T+'TC-R555pe-d zero app errors',errs.slice(0,3));}
 },'330-play-entry-sized-before-first-paint');
