@@ -30,6 +30,7 @@
 //  TC-LY27g the board did not move: on each board screen the board's width is the square-rule's own input and is printed; at 375x761 the main
 //           boards are 375 wide (Play, Review, Puzzles) - the size the tree before draws.
 //  TC-LY27h zero app errors.
+// review-why-open is read upright only (the driver's key-moment step is not on the sideways screen); the gate says so in a note, never a PASS.
 // CT_G422_GEOS=kunal761,se and CT_G422_STATES=<id,...> run a subset (a subset is never the whole gate).
 const L=require('../lib');const fs=require('fs'),path=require('path');
 const MODS={home:require('../drive/home'),lesson:require('../drive/lesson'),play:require('../drive/play'),puzzles:require('../drive/puzzles'),review:require('../drive/review'),menu:require('../drive/menu')};
@@ -48,7 +49,9 @@ const SCREENS=[
   {id:'lesson-practice',fn:st('lesson','practice-m0'),board:'lesson'},
   {id:'play-setup',fn:st('play','setup')},
   {id:'play-setup-bots',fn:st('play','setup-bots')},
+  {id:'play-setup-bot-picked',fn:async(b)=>{await MODS.play.states['setup-bots'](b);await MODS.play.tapBtn(b,/^Pip\n/,400);}},   /* a bot picked and the opponent screen left open: the picked tile's blurb is on the screen */
   {id:'play-cpu-4ply',fn:st('play','cpu-4ply'),board:'play'},
+  {id:'play-setup-over-a-game',fn:async(b)=>{await MODS.play.states['cpu-4ply'](b);await b.tapCt('play-menu',650);}},   /* the Game-setup sheet over a live game: its reset warning row is on the screen */
   {id:'play-pp-mate',fn:st('play','pp-mate'),board:'play'},
   {id:'puzzles-roadmap',fn:st('puzzles','roadmap')},
   {id:'puzzles-train',fn:st('puzzles','train'),board:'puzzle'},
@@ -56,7 +59,7 @@ const SCREENS=[
   {id:'review-list',fn:st('review','list-stored')},
   {id:'review-summary',fn:st('review','summary')},
   {id:'review-ply31',fn:st('review','moves-ply31'),board:'review'},
-  {id:'review-why-open',fn:st('review','why-open'),board:'review'},
+  {id:'review-why-open',fn:st('review','why-open'),board:'review',upright:true},   /* upright only: sideways the driver's 'Next key moment' button is not on the screen (its click times out at 30 s), measured on trial 6a60543dd002; Review sideways is read by review-ply31 and review-more-sheet */
   {id:'review-more-sheet',fn:st('review','more-sheet'),board:'review'},
 ];
 const READ=()=>{
@@ -102,6 +105,7 @@ L.run(async()=>{
   const TAG={kunal761:'375x761',se:'320x568',w761h375:'761x375'};
   for(const geo of GEOS){const kinds=new Set();const rowsSeen={};
     for(const S of SCREENS){if(ONLY.length&&!ONLY.includes(S.id))continue;const tag=(TAG[geo]||geo)+' '+S.id;
+      if(S.upright&&L.GEOS[geo]&&L.GEOS[geo].w>L.GEOS[geo].h){L.note(tag+' NOT RUN sideways: the driver reaches this state upright only');continue;}
       const b=await L.launch(L.geoOpts({geo,name:'g422-'+geo+'-'+S.id,store:{ct_pool:'3'}}));let ok=true;
       try{await b.open();await S.fn(b);await b.settle(900);}catch(e){ok=false;L.note(tag+' could not reach the screen: '+String(e&&e.message||e).split('\n')[0]);}
       let m=null;try{m=await b.page.evaluate(READ);}catch(e){L.note(tag+' read failed: '+String(e).slice(0,160));}
