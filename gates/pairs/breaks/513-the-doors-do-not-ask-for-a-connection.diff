@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 56b27785..37ef7376 100644
+index a7af1723..131efc00 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8682,3 +8682,3 @@ function AppMain(){
+@@ -8835,3 +8835,3 @@ function AppMain(){
    const offTryRef=useRef({});const offTry=(k)=>{const o=offTryRef.current;o[k]=(o[k]||0)+1;return o[k]-1;};   // how often a part was tried before in this spell without a connection: the second time the line says so, or the tap would look dead
 -  const needNet=(k,go)=>{if(!ctOffline())return false;setNetAsk({k,go,n:0});return true;};
 +  const needNet=(k,go)=>{if(!ctOffline()||k)return false;setNetAsk({k,go,n:0});return true;};
