@@ -53,6 +53,22 @@ const L=require('../lib');
      the summary, so the sheet left open by the store was shut before the first move was read (44 of 95 red, every rev-engline read null). The
      player opens it again by the why chip on the way back, and so does this (drive/review.js REOPEN_AFTER_SUMMARY, as gate 20 at 13a7f80d). */
   await b.page.addInitScript(require('../drive/review').REOPEN_AFTER_SUMMARY);return b;};}
+// ── TWO OF THIS GATE'S BLOCKS ARE DRIVEN AT A TIME, AND BLOCK Q ALONE [batch 18 QA3, #557; jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18] ──
+// 556g read this gate at 679 s of the suite's 900. Its time is the waits its cases are made of (a line given 5 s to arrive, a clause given 12 s to
+// come back, three readings 4 s apart), paid one block after another. No wait is shortened and no launch is merged. Each block is a function now,
+// put on a stage two wide (gates/drive/stage.js), so two are driven at a time, each in its own browser with its own store and its own workers.
+// WHY THE RACES MAY RUN BESIDE ANOTHER BLOCK: under this harness an engine search ends at a node count or a depth, never at a clock (lib.js,
+// ct_engdet; chess.jsx engDetSearch), so a busier machine changes how long a search takes and not what it answers; and block R steps away 200 ms
+// after it SEES the engine line arrive, while sacRun's search is running, which a slower machine makes longer and never shorter. Block Q is the
+// exception and runs alone, after the stage is empty: it is five browsers at once by design and its condition is the load it makes itself.
+// THE SHARED ANALYSIS (batch 13, TC-R105 and TC-R116) is one process-wide switch, so it is set once before the stage and not turned on and off
+// inside a block that now runs beside others; block P's review carries _ctFreshAnalysis, so its analysis is still made from nothing, and the
+// switch is off before block Q. The blocks that paste a game by hand (the trap plies, R, S, T, TC-R83) never used it.
+// CT_G22_BLOCKS=<names> runs only those blocks (trap,R3,R1,S,T,116,P,105,83s,83c,Q), for controls; gates.sh never sets it.
+// CT_STAGE_SERIAL=1 drives the blocks one at a time.
+const ST=require('../drive/stage')(L,{width:2});
+const ONLY22=(process.env.CT_G22_BLOCKS||'').split(',').map(x=>x.trim()).filter(Boolean);
+const blk22=(k)=>!ONLY22.length||ONLY22.includes(k);
 const PGN='[White "Morphy"] [Black "Duke Karl / Count Isouard"] 1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0';
 const TRAP_PLIES=[19,25];   // measured on #387: the two positions the WASM traps on, in both directions
 const engTxt=(b)=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-engline"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
@@ -97,7 +113,11 @@ L.run(async()=>{
         && trapCount(['a','RuntimeError: unreachable at wasm://wasm/0001','RuntimeError: unreachable'])===2,
     'TC-SUITE-236 INSTRUMENT: the trap counter counts /RuntimeError: unreachable/ and reads ZERO over an empty list - which is the reading that makes the non-vacuity line below mean something',
     {empty:trapCount([]),unrelated:trapCount(['TypeError: x is not a function']),one:trapCount(['RuntimeError: unreachable']),two:trapCount(['a','RuntimeError: unreachable at wasm://wasm/0001','RuntimeError: unreachable'])});
-  const b=await L.launch({geo:'kunal730',name:'engline-recovery',store:{ct_pool:'3'}});await b.open();
+  if(ONLY22.length)L.note('!! CT_G22_BLOCKS='+ONLY22.join(',')+' - ONLY those blocks run: a control or a probe, never the suite');
+  await L.serve();   // [QA3] the stage is two wide: the bundle's server is started once, before two first launches could each start it
+  let b=null;        // the trap block's browser: its page errors are read by trapErrs and trapNote below, when that block has ended
+  const blockTrap=async()=>{
+  b=await L.launch({geo:'kunal730',name:'engline-recovery',store:{ct_pool:'3'}});await b.open();
   await b.tile('Review');await b.page.locator('textarea').first().fill(PGN);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
   await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(600);
   await b.tapText(/^Start review/,{wait:900});
@@ -239,6 +259,7 @@ L.run(async()=>{
     L.say(n!==null&&n>=1.0,'ply '+target+': that number is POSITIVE and over a pawn - White is winning both of these positions, and a trapped search used to leave a negative here',{engline:n,wasOnBrokenBuild:(target===19?-2.8:-5.0)});
   }
   await b.close();
+  };
 
   /* ──────────────────────────────────────────────────────────────────────────────────────────────────────
      BLOCK R (#511). THE OTHER CALLER ON THE SAME WORKER. Added for
@@ -302,7 +323,7 @@ L.run(async()=>{
      It also drives ct_pool 3 only. B measured pool 1 working, so that is declared coverage and not a claim.
      [R18, #545 item (94)] NO LONGER: the arm below runs at ct_pool 3 and again at ct_pool 1.
   */
-  {
+  const blockR=async(POOL,tag)=>{
     const fs=require('fs');
     const KPGN=fs.readFileSync(__dirname+'/../../claude/agents/bench/pgn/184024052818.pgn','utf8');
     const T=38;                       // 19...Bxh3!! Brilliant  - THE RACE TARGET, kept cold until the race
@@ -329,7 +350,7 @@ L.run(async()=>{
     // now runs at ct_pool 3 AND at ct_pool 1. At pool 1 the review itself falls back to sfEval1 on the very worker under
     // contention, which is the branch CLAUDE.md's #375 rule demands coverage of. Pool-1 lines carry the tag 'R [ct_pool=1] '.
     // Antagonist B of #511 measured pool 1 healthy by hand; this makes it an assertion. Costs about a minute of suite.
-    for(const [POOL,tag] of [['3','R '],['1','R [ct_pool=1] ']]){
+    {
       const r=await L.launch({geo:'kunal730',name:'engline-sacrun-race-pool'+POOL,store:{ct_pool:POOL}});await r.open();
       await r.tile('Review');await r.page.locator('textarea').first().fill(KPGN);await r.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
       await r.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await r.settle(600);
@@ -415,11 +436,13 @@ L.run(async()=>{
       L.say(trapsAfter.length===0,tag+'R6 the WASM worker did not trap at any point during the race, which is a PROPERTY OF THE FIX and not only a validity check - sacRun no longer aborts the engine line, so it no longer trips #356. READ THIS WITH R3c: red here AND red at R3c is the defect\u2019s own signature (one abort, both effects); red here with R3c GREEN is an unrelated trap and then R4 means nothing',{traps:trapsAfter.length,errs:r.errs.slice(0,3)});
       await r.close();
     }
-  }
+  };
 
+  const trapErrs=()=>{   // [QA3] run when the trap block has ended, as part of it
   L.note('page errors seen (the WASM trap is EXPECTED and allowed by exact text): '+JSON.stringify(b.errs.slice(0,6)));
   const bad=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));
   L.say(bad.length===0,'no app error beyond the allowed engine trap',{allowed:b.errs.length-bad.length,other:bad.slice(0,2)});
+  };
   // ── THE NON-VACUITY LINE THE RECOVERY ASSERTIONS ABOVE DEPEND ON [#544, item (25)]. ──────────────────────
   // IT IS READ HERE AND NOT BEFORE THE FIVE, and the reason is mechanical rather than stylistic: b.errs
   // accumulates across the whole run, so this is the first point at which the count is authoritative for all
@@ -449,9 +472,9 @@ L.run(async()=>{
   // 10 - after 5.Qxc7 - never gets a line, '+5.1 …' for 24s+ even when reached directly while 9 and 8 answer in 5s. That is
   // a separate dead-query finding, recorded in the #547 run report, and a control must not stand on a defect.)
   // [#549 item (91): ply 10 measured with a line in 1.0 s on HEAD ('+5.2 6. Qxb8 f5 …'), fixed by the same cedb498; ply 8 stays the control.]
-  {const GAMES=[{k:'stalemate',want:/^Stalemate(?: —|:) /,pgn:'[Result "1/2-1/2"]\n\n1. e3 a5 2. Qh5 Ra6 3. Qxa5 h5 4. h4 Rah6 5. Qxc7 f6 6. Qxd7+ Kf7 7. Qxb7 Qd3 8. Qxb8 Qh7 9. Qxc8 Kg6 10. Qe6 1/2-1/2',n:19},
+  const block83=async(only)=>{const GAMES=[{k:'stalemate',want:/^Stalemate(?: —|:) /,pgn:'[Result "1/2-1/2"]\n\n1. e3 a5 2. Qh5 Ra6 3. Qxa5 h5 4. h4 Rah6 5. Qxc7 f6 6. Qxd7+ Kf7 7. Qxb7 Qd3 8. Qxb8 Qh7 9. Qxc8 Kg6 10. Qe6 1/2-1/2',n:19},
                 {k:'checkmate',want:/^Checkmate(?: —|:) /,pgn:'[Result "0-1"]\n\n1. f3 e5 2. g4 Qh4# 0-1',n:4}];
-   for(const G of GAMES){
+   for(const G of GAMES.filter(g=>g.k===only)){
     const t=await L.launch({geo:'kunal730',name:'engline-terminal-'+G.k,store:{ct_pool:'3'}});await t.open();
     let ok=true;
     try{await t.tile('Review');await t.page.locator('textarea').first().fill(G.pgn);await t.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});
@@ -498,13 +521,15 @@ L.run(async()=>{
      L.say(!!a.line&&new RegExp(G.k+', no legal move').test(a.line)&&!/play any move/.test(a.line),'TC-R83b '+G.k+' the analysis prompt at the game-over ply names the '+G.k+' and does NOT say "play any move"',a);}
     L.say(t.errs.length===0,'TC-R83 '+G.k+' no console errors',{errs:t.errs.slice(0,2)});
     await t.close();
-   }}
+   }};
+  const trapNote=()=>{   // [QA3] run when the trap block has ended, as part of it
   const nTrap=trapCount(b.errs);
   if(nTrap>0){
     L.note('TC-SUITE-236 THE WASM TRAP FIRED '+nTrap+' time(s) on this run (of '+b.errs.length+' page error(s)), so the five recovery assertions above - the first-visit number, the revisit variation and the revisit sign at each of plies 19 and 25 - are about a REAL event rather than a non-event. No PASS is emitted: this is a property of the container, not of the tree, and the same rule that forbids reddening on a zero forbids crediting on a non-zero.');
   }else{
     L.note('TC-SUITE-236 NOT CHECKED: ZERO /RuntimeError: unreachable/ page errors were observed on this run, so there was NOTHING TO RECOVER FROM and the five recovery assertions above passed over a NON-EVENT. No PASS is emitted for this line - a missing denominator is reported and never credited. The reference reading in this container is SIX traps against an allowed count of 7, measured at #504 in the 22-engline-recovery section of that run, which this repository does not archive, so a zero here means the trap has stopped firing and this gate has stopped guarding #389.');
   }
+  };
   // TC-R105 [#548 item (114); jobs/explain-engine-lines-in-plain-words, Kunal's feature 1 for batch 8]: THE ENGINE LINE SAYS IN PLAIN
   // WORDS WHAT EACH MOVE IS FOR. Review, Opera Game, ply 10 with the engine on, at 375x730 and 320x568: wait for the line, tap the row,
   // and read the reading it opens. It states who is better and roughly by how much, gives at least two of the line's moves a phrase,
@@ -512,10 +537,10 @@ L.run(async()=>{
   // generator's own truth-by-rule and its 25% fan-out cap are the unit layer's (gates/unit-drill-why.js, the #548 item (114) block).
   // [batch 13; jobs/the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18] THE SHARED ANALYSIS, here and in TC-R116 below
   // only: these launches stand on a reviewed Opera Game and their subject is the engine line on the move screen, so the review is
-  // analysed once (the first launch, from nothing) and the next launch is seeded with it (drive/review.js shareAnalysis). It is
-  // switched off again after each block: the race and handshake blocks above and below keep their fresh analyses, because there
-  // the review's own workers and their load are part of the case.
-  {const R=require('../drive/review');R.shareAnalysis(true);
+  // analysed once (the first launch, from nothing) and the next launch is seeded with it (drive/review.js shareAnalysis). The race
+  // and handshake blocks above and below keep their fresh analyses, because there the review's own workers and their load are part of
+  // the case. [QA3] The switch is set once, before the stage (see the note at the top and the list of blocks at the foot of the file).
+  const block105=async()=>{const R=require('../drive/review');
    for(const geo of ['kunal730','se']){const b=await L.launch(L.geoOpts({geo,store:R.SEED,name:'engwhy-'+geo}));await b.open();let ok=true;
     try{await R.states['moves-ply10'](b);await R.engineSet(b,true);await b.page.waitForFunction(()=>{const e=document.querySelector('[data-ct="rev-engline"]');return !!e&&/\d\.\S/.test(e.innerText||'');},{timeout:60000});await b.settle(500);}catch(e){ok=false;}
     const bd=()=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(e=>e.getBoundingClientRect()).sort((x,c)=>c.width-x.width)[0];return g?[+g.top.toFixed(1),+g.width.toFixed(1)]:null;});
@@ -539,7 +564,7 @@ L.run(async()=>{
      L.say(en==='6'&&rn==='6','TC-R105 '+geo+': the reading numbers its moves from the GAME - its first move is 6., as the row\'s is (reading "'+(r.moves[0]||'').slice(0,20)+'", row "'+rowTxt.slice(0,30)+'")',{reading:en,row:rn});
      await b.page.click('[data-ct="rev-engwhy"]').catch(()=>{});await b.settle(400);
      L.say(!(await b.page.locator('[data-ct="rev-engwhy"]').count()),geo+': TC-R105 and a tap on it closes it');}
-    await b.close();}R.shareAnalysis(false);}
+    await b.close();}};
 
   // ── BLOCK P [#549, item (26); jobs/review-engine-line-recommends-the-losing-recapture-at-opera-ply-29-2026-11-05, P1]. TC-R109.
   // THE ENGINE LINE AT OPERA PLY 29 (after 15.Bxd7+) MUST NOT RECOMMEND THE RECAPTURE THE REVIEW CALLS A BLUNDER. #548's antagonist B read
@@ -552,7 +577,7 @@ L.run(async()=>{
   // landing the row either shows a variation that begins with that move or is still pending ('<eval> ...' with no move after it); and
   // within 25 s it must show the variation (a search that never finishes is a red, not a pass over nothing).
   // CONTROL-RECORD: cedb498 2026-11-06 total=84 red=7 scope=full how=shipped #548 bundle app.js e07e3d4fb9ea (HEAD's app.js) - block P TC-R109 reds 7 (review door '+2.7 15... Nxd7 16. Qb7' at 0.5/2/5 s and final; drill door '+2.5 15... Nxd7 16. Qb7' at 2/5 s and final); fixed trial 9552b5a3a528 84 pass 0 fail
-  {const R=require('../drive/review');
+  const blockP=async()=>{const R=require('../drive/review');
    const ELT=()=>b.page.evaluate(()=>((document.querySelector('[data-ct="rev-engline"]')||{}).innerText||'').replace(/\s+/g,' ').trim());
    let b=null;
    const firstMv=(s)=>{const m=String(s||'').match(/15\.\.\.\s*(\S+)/);return m?m[1].replace(/[+#!?]+$/,''):null;};
@@ -563,7 +588,7 @@ L.run(async()=>{
      let fin='';for(let k=0;k<40;k++){fin=await ELT();if(firstMv(fin))break;await b.page.waitForTimeout(500);}
      L.say(!!want&&firstMv(fin)===want,'TC-R109 '+tag+' and the search FINISHES: within 25 s the line shows its variation and it begins 15... '+want+' ("'+fin.slice(0,60)+'")',{fin,want});};
    // DOOR 1: Review, Opera Game, engine on.
-   b=await L.launch({geo:'kunal761',store:{...R.SEED,ct_pool:'3'},name:'engline-ply29'});await b.open();let ok=true,best=null,ml30='';
+   b=await L.launch({geo:'kunal761',store:{...R.SEED,ct_pool:'3'},name:'engline-ply29'});b._ctFreshAnalysis=true;/* [QA3] this review is analysed from nothing, as it always was: its stored analysis is the pin below */await b.open();let ok=true,best=null,ml30='';
    try{await R.states['moves-ply10'](b);await R.engineSet(b,true);await R.goPly(b,30);await b.settle(800);
      ml30=await b.page.evaluate(()=>((document.querySelector('[data-ct="rev-move-line"]')||{}).innerText||'').replace(/\s+/g,' ').trim());
      best=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-best"]');const m=e&&(e.innerText||'').match(/(O-O(?:-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)/);return m?m[1]:null;});
@@ -580,7 +605,7 @@ L.run(async()=>{
    const onAna=ok&&await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-engline"]'));
    L.say(!!onAna,'TC-R109 PRECONDITION drill: the 15...Nxd7 card was solved with 15...Qxd7 and "Analyse this position" opened a board with the engine line',{ok,onAna});
    await marks('drill analyse',onAna?'Qxd7':null);
-   await b.close();}
+   await b.close();};
 
   // CONTROL-RECORD: 6559d0b2 2026-11-25 total=113 red=1 scope=trial:f16dbbaeead1 how=#553 B3 the TC-R109 main-worker line re-anchored to the engine start: a break where the eval bar posts 'go depth 11' (its main worker never posts the depth-12 go) - the MAIN WORKER IN SCOPE line red on all 5 walks (gos 0,0,0,0,0), everything else green; the same gate 113/0 on 0316f16c's app (f0c66ac8c7d7) and on HEAD's (88f922302974)
   // CONTROL-RECORD: e7287e7 2026-11-06 total=5 red=2 scope=trial:b14a33ac6f42 how=block Q (TC-R109 handshake) run alone against the trial built from HEAD 2bea40d before the A2-R2 fix (cedb498's anaIdle): the review-worker go-before-bestmove line read 1 of 54 and the 0-PAGEERROR line read 1 (RuntimeError: unreachable, worker 1); 2 of 2 control runs red on both, 3 of 3 runs of the fixed trial 5be4259f3452 green [#549 item (26), antagonist A round 2]
@@ -609,7 +634,7 @@ L.run(async()=>{
   // 12 `go depth 16`s into running searches over five walks and trapped 3 times, because sfEvalOn's 20 s stuck-worker guard abandoned a
   // search without stopping it and the slot took the next position at once. The pool slots now use the same stopIdle/engMsg pair, and
   // this block covers them with the rest.
-  {const R=require('../drive/review');const WALKS=5;
+  const blockQ=async()=>{const R=require('../drive/review');const WALKS=5;
    const walk=async(wn)=>{
    const b=await L.launch({geo:'kunal761',store:{...R.SEED,ct_pool:'3'},name:'engline-handshake-'+wn});
    await b.ctx.addInitScript(()=>{if(window.__ctWk)return;const W=window.Worker;const log=window.__ctWk={workers:[],viol:[]};
@@ -636,7 +661,7 @@ L.run(async()=>{
    L.say(walks.length===WALKS&&walks.every(w=>w.gos>w.steps),'TC-R109 handshake DENOMINATOR every walk made the engine search: more go(s) than steps on its Stockfish workers ('+walks.map(w=>w.gos).join(',')+' gos, '+gos+' in all)',{gos:walks.map(w=>w.gos)});
    L.say(walks.length===WALKS&&viol===0,'TC-R109 handshake no go is posted to ANY Stockfish worker, main worker included, while its previous go has not answered bestmove, over '+WALKS+' walks ('+viol+' of '+gos+')',{viol,first:walks.filter(w=>w.viol).map(w=>({wn:w.wn,first:w.first}))});
    L.say(walks.length===WALKS&&pen===0,'TC-R109 handshake 0 PAGEERRORs over '+WALKS+' walks - no WASM worker ever traps (RuntimeError: unreachable) ('+pen+')',{pe:walks.filter(w=>w.pen).map(w=>({wn:w.wn,pe:w.pe,errs:w.errs}))});
-  }
+  };
   // ── BLOCK S [#549, item (81); jobs/a-trapped-analysis-worker-leaves-the-brilliant-explanation-permanently-short-and-two-fast-taps-reach-it-2026-10-10, P1].
   // TC-R115. THE ANALYSIS WORKER DIES UNDER sacRun's SEARCH AND THE READER STAYS ON THE PLY. Measured on the pre-fix HEAD bundle (d335e71dffd4)
   // at 375x730, Kunal's game ply 38 (19...Bxh3!!): the sentence read "You give up a piece. Black is clearly better." for the whole 20 s, 2 of 2,
@@ -647,7 +672,7 @@ L.run(async()=>{
   // NOT COVERED, said out loud: a worker that dies SILENTLY (no `error`, still marked ready) stays short for ever on every bundle - measured
   // 3 visits of 20 s on HEAD - and is the worker-recovery half the job excludes.
   // CONTROL-RECORD: bd8c4a7 2026-11-06 total=94 red=2 scope=full how=the pre-fix HEAD bundle (sacRun drops the entry on a dead-worker failure and never re-asks on the visit), trial md5 d335e71dffd4; red: TC-R115 the clause arrives without stepping off, and it was asked on a new worker. The fixed trial 9f4c2886c48c is 94 of 94.
-  {const KPGN=require('fs').readFileSync(__dirname+'/../../claude/agents/bench/pgn/184024052818.pgn','utf8');
+  const blockS=async()=>{const KPGN=require('fs').readFileSync(__dirname+'/../../claude/agents/bench/pgn/184024052818.pgn','utf8');
    const T=38, IF=(x)=>!!x&&/\bIf\s+\S+(?: with check)?,\s+\S+/.test(x)   /* batch 13, Desk q7: a capture that checks reads "If 38.Qxf7 with check, Kxf7." */;
    const why=(bb)=>bb.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-why-txt"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
    const b=await L.launch({geo:'kunal761',store:{ct_pool:'3',ct_safe:'51,31'},name:'engline-sac-worker-death'});
@@ -674,7 +699,7 @@ L.run(async()=>{
    L.say(!!short&&!IF(short)&&/gives? up/.test(short)/* #550 helper lessons: the Review text names the side - 'You give up', 'White gives up' (docs/review-text-design-2026-11-14 P1) */,'TC-R115 STATE ENTERED half a second after the death the sentence is the short one - the sacrifice named, no "If they take it" clause ("'+short+'")',{short});
    L.say(IF(landed)&&atEnd===atT,'TC-R115 WITHOUT STEPPING OFF THE PLY the clause still arrives: sacRun asks again on a fresh worker after the one under it died (in '+(got===null?'never, 20 s watched':got+' ms')+'; was never on the pre-fix bundle)',{landed,got,atEnd});
    L.say(!!d&&d.n>(d.nAtKill||0),'TC-R115 and it was asked on a NEW worker - '+(d?d.n-(d.nAtKill||0):0)+' created after the death - not on the dead one',d);
-   await b.close();}
+   await b.close();};
   // TC-R116 [#549 item (95); jobs/exiting-analysis-leaves-the-engine-line-on-for-the-rest-of-the-review-2026-09-30, folding in
   // jobs/engine-line-toggle-moves-the-board-9-5px-at-568-tall-2026-10-01]: SWITCHING THE ENGINE LINE ON OR OFF MOVES NOTHING ON THE BOARD.
   // Measured on #549's HEAD before the fix (bundle 8c672822fc88), Opera Game ply 10, engine line off -> on from the ... sheet: 320x568 and
@@ -682,7 +707,7 @@ L.run(async()=>{
   // kunal730, where the shift is zero, so it could not see it. The geometries are read from GEOS, not named in a comparison. 360x640 is
   // left out ON PURPOSE: there the reservation would cost the board 14px for good, so the app does not reserve and the board still
   // shrinks 334 -> 320 on the toggle - the job's named remainder, not a pass.
-  {const R=require('../drive/review');R.shareAnalysis(true);   // the shared analysis: see TC-R105 above
+  const block116=async()=>{const R=require('../drive/review');   // the shared analysis: see TC-R105 above
    for(const geo of ['se','short375','w375h667','kunal761']){const b=await L.launch(L.geoOpts({geo,store:{...R.SEED,ct_pool:'3'},name:'engtoggle-'+geo}));await b.open();let ok=true;
     const bd=()=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(e=>e.getBoundingClientRect()).sort((x,c)=>c.width-x.width)[0];return g?{top:+g.top.toFixed(2),w:+g.width.toFixed(2),eng:!!document.querySelector('[data-ct="rev-engline"]')}:null;});
     let b0=null,b1=null,b2=null;
@@ -694,8 +719,7 @@ L.run(async()=>{
     L.say(!!b0&&!!b1&&Math.abs(b0.top-b1.top)<=0.5&&Math.abs(b0.w-b1.w)<=0.5,geo+' ('+G.w+'x'+G.h+'): TC-R116 switching the engine line ON moves nothing - board top and width '+JSON.stringify(b0&&[b0.top,b0.w])+' -> '+JSON.stringify(b1&&[b1.top,b1.w])+' (was 55.5 -> 45.5 at 568 tall)',{b0,b1});
     L.say(!!b1&&!!b2&&Math.abs(b1.top-b2.top)<=0.5&&Math.abs(b1.w-b2.w)<=0.5,geo+' ('+G.w+'x'+G.h+'): TC-R116 and switching it OFF again moves nothing ('+JSON.stringify(b2&&[b2.top,b2.w])+')',{b1,b2});
     await b.close();}
-   R.shareAnalysis(false);
-  }
+  };
   // CONTROL-RECORD: 37f44ea 2026-11-06 total=107 red=6 scope=full how=TC-R116 run against #549's pre-fix HEAD bundle (no engine-row reservation), trial md5 8c672822fc88; red are exactly the six TC-R116 board-unchanged lines at se, short375 and w375h667; kunal761 stays green
   /* ── TC-R117, BLOCK T: THE COACH SENTENCE ONLY GROWS WHILE THE REFUTATION ARRIVES (#549 item (102)) ──────────────────────────────
      jobs/the-coach-sentence-is-rewritten-two-seconds-in-and-portrait-headroom-is-now-0-3px-2026-10-10. The refutation clause
@@ -706,7 +730,7 @@ L.run(async()=>{
      state is not a race. Sampled every 100 ms from the landing tap; every sample must be a PREFIX of the next one. The
      denominator is that the refutation really arrived (the last sample carries the "If" clause), so a green is not a ply where
      nothing happened. Plies 38 (Brilliant) and 74 (Great) cover both branches of explainAnno that take a refutation. */
-  {const KPGN=require('fs').readFileSync(__dirname+'/../../claude/agents/bench/pgn/184024052818.pgn','utf8');
+  const blockT=async()=>{const KPGN=require('fs').readFileSync(__dirname+'/../../claude/agents/bench/pgn/184024052818.pgn','utf8');
    const IF=(x)=>!!x&&/\bIf\s+\S+(?: with check)?,\s+\S+/.test(x)   /* batch 13, Desk q7: a capture that checks reads "If 38.Qxf7 with check, Kxf7." */;
    const why=(bb)=>bb.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-why-txt"]');return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});
    const b=await L.launch({geo:'kunal761',store:{ct_pool:'3',ct_safe:'51,31'},name:'coach-sentence-only-grows'});await b.open();let ok=true;
@@ -726,11 +750,26 @@ L.run(async()=>{
      L.say(IF(last),'TC-R117 DENOMINATOR at ply '+T+' the refutation clause really arrived inside the 6 s watched ("'+last+'")',{last,distinct:distinct.length});
      L.say(ss.length>=50&&bad.length===0,'TC-R117 at ply '+T+' NOTHING SHOWN IS REMOVED: every one of '+ss.length+' samples (100 ms apart from the landing tap) is a prefix of the next - '+distinct.length+' distinct sentence(s), '+bad.length+' rewrite(s)',{bad:bad.slice(0,2),distinct});
    }
-   await b.close();}
+   await b.close();};
 // CONTROL-RECORD: 376ccde 2026-11-06 total=6 red=2 scope=blocks:T how=TC-R117 block T extracted alone (scratchpad jobs/102/only117.js) and run against #549's pre-fix HEAD bundle 82a3c168ad2d (no first-paint hold); red are exactly the two TC-R117 NOTHING SHOWN IS REMOVED lines, at ply 38 and ply 74; the fixed bundle 6b6a47809365 runs the same 6 green. The full-gate total is for the run to take from its suite log.
 // CONTROL-RECORD: 0d4d9f1 2026-11-14 total=113 red=2 scope=trial:6822c17e62e9 how=#550 helper app A, re-control after TXT-40 moved TC-R83's want to '(Stalemate|Checkmate)(: | — )': chess.jsx with the game-over row's reason replaced by 'Game over.' for both endings - both TC-R83 SAYS-WHY lines red (stalemate and checkmate, all three reads); on d4 2be220e4f87f 113/0
 // CONTROL-RECORD: edf4f68 2026-11-14 total=113 red=2 scope=trial:f040cf382ec9 how=#550 helper lessons, TC-R115 loosened to /gives? up/ (the Review text names the side): the fix 5040500d7a13 reads 113/0, 68451db's old text 7533595b6223 still reads its short form ('You give up ...') and passes, 113/0; the bundle with the short sentence removed (reviewText's refuteDue branch returns an empty line) reads 111/2 - TC-R115 red on an empty short sentence, and TC-R117 with it
   // #550 round-4 suite: TC-R118 (block U) moved to gates 120 and 121 - with it this gate ran past the suite's 900 s per-gate ceiling.
+  // THE ORDER OF THE STAGE [QA3]: the longest blocks first, two at a time; then block Q, alone.
+  const R=require('../drive/review');R.shareAnalysis(true);
+  if(blk22('R1'))ST.play('R pool 1',()=>blockR('1','R [ct_pool=1] '));
+  if(blk22('R3'))ST.play('R pool 3',()=>blockR('3','R '));
+  if(blk22('trap'))ST.play('the trap plies',async()=>{await blockTrap();trapErrs();trapNote();});
+  if(blk22('S'))ST.play('S TC-R115',blockS);
+  if(blk22('T'))ST.play('T TC-R117',blockT);
+  if(blk22('116'))ST.play('TC-R116',block116);
+  if(blk22('P'))ST.play('P TC-R109',blockP);
+  if(blk22('105'))ST.play('TC-R105',block105);
+  if(blk22('83s'))ST.play('TC-R83 stalemate',()=>block83('stalemate'));
+  if(blk22('83c'))ST.play('TC-R83 checkmate',()=>block83('checkmate'));
+  await ST.all();
+  R.shareAnalysis(false);
+  if(blk22('Q'))await blockQ();
 },'ENGLINE-RECOVERY');
 // SELECTOR-OPENED: rev-engwhy reading=precondition round 4: the closes line runs only inside the branch where the PRECONDITION found the reading open
 // SELECTOR-OPENED: rev-engwhy-eval reading=presence round 4: TC-R105 matches the words of the evaluation
