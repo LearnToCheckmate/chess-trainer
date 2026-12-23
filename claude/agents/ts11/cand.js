@@ -1,0 +1,2 @@
+const T=require('./tactic-rules.js');const rows=JSON.parse(require('fs').readFileSync(__dirname+'/rows.json','utf8'));const n=process.argv[2],max=+process.argv[3]||99,k0=process.argv[4]==='first';
+const a=rows.filter(r=>r.t[n]&&(!k0||r.t[n].k===0)).sort((x,y)=>x.r-y.r);console.log(n,a.length);for(const r of a.slice(0,max)){let l=[];r.sol.forEach((s,i)=>{l.push(s);if(r.reply[i])l.push('('+r.reply[i]+')');});console.log(' ',r.id.padEnd(5),r.r,r.m.slice(0,26).padEnd(26),'k'+(r.t[n].k+1)+'/'+r.n,l.join(' ').slice(0,60).padEnd(46),'|',r.t[n].why);}
