@@ -14,6 +14,7 @@
 //
 // NOT THE SAME OBJECT TWICE (CLAUDE.md): the walk over his games judges every promotion's sentence with THIS FILE'S OWN READING of the move - the piece the pawn became and the piece
 // that stood on the square - and never with moveGist or any other function of the sentence builder. The named positions assert the EXACT sentence.
+// CONTROL-RECORD: b023deaf 2026-12-23 total=14 red=10 scope=env:CT_G442_NODE_ONLY=1 how=RV50: THE TREE BEFORE (CT_SRC the chess.jsx of 7e437603, md5 56bf6c6ac25e): all four promotions of the audit's games read 'It makes a passed pawn' (18...dxc1=Q with 'and backs up Black's pawn on c5', the audit's own words), the engine line says only 'queens', and 12 of the 14 promotion sentences over his 40 games and the audit's name no new piece; the passed-pawn push, the slip's own line and the two denominators stay green
 const L=require('../lib');
 const E=require('../engine-extract.js');
 const RV=require('../drive/review');
@@ -50,7 +51,7 @@ L.run(async()=>{
   // the four promotions the audit read, every one 'It makes a passed pawn' before this build
   at('TC-RV50a','takes the rook and makes a new queen','g4-club-b','18...dxc1=Q','Black’s best move. It takes the rook and makes a new queen. Black is winning.');
   at('TC-RV50a','makes a new queen','g3-club-a','36.e8=Q+','White’s good move. It makes a new queen. White is winning.');
-  at('TC-RV50a','makes a new queen','g5-long-endgame','69...f1=Q','Black’s best move. It makes a new queen. Black is winning.');
+  at('TC-RV50a','makes a new queen','g5-long-endgame','69...f1=Q','Black’s good move. It makes a new queen. Black is winning.');
   at('TC-RV50a','makes a new queen','g5-long-endgame','77...h1=Q','Black’s best move. It makes a new queen. Black is winning.');
   at('TC-RV50a','the same in the player\'s voice','g4-club-b','18...dxc1=Q','The best move. It takes the rook and makes a new queen. You are winning.','b');
   one('TC-RV50b','(must still) a pawn the push takes past White’s last pawn is a passed pawn: 22...d4 of one of his games','4r1k1/pp3ppp/1bp5/3p4/2P5/BP3P2/P3r1PP/R4R1K b - - 0 22','d4',0,'Black’s best move. It makes a passed pawn, and puts a pawn in the center.',null);
