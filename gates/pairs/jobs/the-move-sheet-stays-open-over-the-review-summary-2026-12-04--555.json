@@ -1,6 +1,6 @@
 {
  "job": "the-move-sheet-stays-open-over-the-review-summary-2026-12-04",
- "about": "#555 B3. Gate 327 at kunal761, 320x568 and 761x375: open the 'more about this move' sheet on a move of the Opera Game, go back to the summary, and no sheet and no grade sheet may be left over it. NOT COVERED: leaving the move screen by any route but the back arrow, and the sheet at a move other than the first one that opens it.",
+ "about": "#555 B3, re-keyed at #557 (RV64). Gate 327 at kunal761, 320x568, 761x375 and 820x1180: open what the sentence opens on a move of the Opera Game - upright on a phone the rest of the text inside the white bubble, on a tablet the 'more about this move' sheet, sideways the sentence's own bubble - go back to the summary, and none of them and no grade sheet may be left over it. The sheet itself is a tablet's since RV64, so its two breaks fail there. NOT COVERED: leaving the move screen by any route but the back arrow, and the sheet at a move other than the first one that opens it.",
  "gate": "gates/regress/327-move-sheet-closes-on-the-summary.js",
  "env": {},
  "checks": [
@@ -19,6 +19,10 @@
   {
    "name": "761x375",
    "match": "^761x375[ :]"
+  },
+  {
+   "name": "820x1180",
+   "match": "^820x1180[ :]"
   }
  ],
  "breaks": [
@@ -27,9 +31,7 @@
    "patch": "breaks/555-move-sheet-stays-open-on-the-summary.diff",
    "why": "the tree before: the effect that shuts the sheet is not told the screen changed, so it is still open over the summary",
    "mustFailIn": [
-    "kunal761",
-    "320x568",
-    "761x375"
+    "820x1180"
    ]
   },
   {
@@ -37,9 +39,7 @@
    "patch": "breaks/555-move-sheet-closes-only-on-entering-the-moves.diff",
    "why": "the sheet is shut when the move screen is ENTERED, not when it is left, so going back to the summary leaves it",
    "mustFailIn": [
-    "kunal761",
-    "320x568",
-    "761x375"
+    "820x1180"
    ]
   },
   {

@@ -2707,6 +2707,19 @@ As a player reading why a move got its grade, I see the whole board while I read
 - The play-out sentence wraps; only the engine's moves run on one line that scrolls sideways, and its right edge fades while there is more that way. (TC-RV61f, TC-RV61g)
 - At the start First and Previous are switched off, at the last move Next and Last are, and in a game with no key moment the star is; a screen reader is told so too. (TC-RV61h, TC-RV61i, TC-RV61j)
 - On my phone held sideways the move's sentence stands whole in its bubble, and the same buttons are switched off at the two ends. (TC-RV61l, TC-RV61h, TC-RV61i)
+- Since RV64 (US-R311) the sheet is a white bubble under the board; everything above holds of the bubble. (TC-RV61a to TC-RV61g, TC-RV61k)
+
+### US-R311 Upright, why opens in a white bubble that points at the move
+*Added in batch 18 (#557, builder seat B4), jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23 (RV64): Kunal's answer A, "white bubble", to question 274, Wed 23 Dec 2026, from the app audit's finding A3-12. Until then Review spoke in two boxes: the best moves' lines and sideways Review in a white bubble with a tail at the move, and upright "why" in a dark sheet with no tail, its two small pills in the first line and a second dark sheet for the rest of the text.*
+As a player reading why a move got its grade on my upright phone, I see one bubble under the board that points at the move, with the words, Play it out and Ask why in it.
+- The bubble is white, its tail is under the board in the file of the move I am on, and it never covers the board, whatever it holds; the board does not move. (TC-RV64a, TC-RV64b)
+- It holds the move, its grade in words, how far in the game I am and the sentence, all easy to read. (TC-RV64c)
+- Play it out (at a slip the best move) and Ask why are full-size buttons in it: the first plays the line on the board and says what it does, the second opens the question box. (TC-RV64d)
+- The rest of a long explanation, and what the engine's line means, open inside the bubble; no dark sheet comes up. (TC-RV64e)
+- It stays up while I step through the game, its tail goes to each move, also with the board turned; the cross closes it and "why" opens it. (TC-RV64f)
+- Only one white bubble is on the screen: with a best move's line open, "why" closes that line. (TC-RV64g)
+- Where the phone has the room I see the sentence and both buttons at once; on a shorter one the text scrolls inside, with a fade while there is more. (TC-RV64h, TC-RV61c, TC-RV61d, TC-RV61e)
+- Held sideways nothing changes: the sentence is in the bubble beside the board. (TC-RV64i)
 
 ### US-R164 Coach mode: a game against the app with a teacher's notes, hints, takebacks and the engine's view when I ask
 *Added in batch 13, jobs/coach-mode-a-game-against-the-app-with-a-teachers-notes-hints-takebacks-and-the-engine-on-request-2026-11-03. Kunal, 31 Oct 2026: coaching inside a live game, "as a training exercise with a teacher"; his answer to questions/CHESSCOM-GAMES, 3 Nov 2026: "Both" (coach mode on the app's own games, and finished games in Review). Coach mode is for the app's own games against its own computer and nothing else: no game in progress on Chess.com or any other site is brought into the app, followed or analysed (Chess.com's fair play rules count outside help in a live game as a breach whatever the reason; commitments open[109]).*

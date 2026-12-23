@@ -16,7 +16,7 @@
 //   moves-last        17.Rd8# (eval label must read 1-0, bar white), engine line off
 //   moves-last-engine 17.Rd8# with the engine line switched on from the ⋯ sheet (the label must still read 1-0)
 //   evalgraph-last    the graph on, at 17.Rd8# (where the current-ply line ends)
-//   why-open          a Brilliant/Great move with its '▶ why' (rev-playout) pressed: the reason grows by two lines
+//   why-open          a Brilliant/Great move with its 'Play it out' (rev-playout; '▶ why' until RV64) pressed: the reason grows by two lines
 //   analysis          the round Analyze button (rev-fab) at ply 0, then 1.e4 e5 on the analysis board
 //   analysis-undo     ... then ↶ Undo (one move left)
 //   analysis-exit     ... then ✕ Exit analysis (back on the review at ply 0)
