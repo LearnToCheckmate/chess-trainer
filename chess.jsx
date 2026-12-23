@@ -936,7 +936,7 @@ const acctRowKey=(g)=>(g&&g.src==='pg')?'pg:'+g.id:((g&&g.src)||'')+':'+((g&&g.d
    the way gives way to its corrected text; and one that an account's list already holds is not shown a second time (mergeGames).
    Its place in 'latest first' is the day it was pasted; the date on its card is the game's own. */
 const PASTE_K='ct_pasted',PASTE_MAX=200;
-const PASTE_LONG=20000;
+const PASTE_LONG=8000;   // a chess.com game with its clock notes is about 3000 letters
 const pasteBare=(t)=>String(t||'').replace(/[+#]/g,'');
 const pasteId=(mv,fen)=>{const t=pasteBare(mv)+'|'+(fen||'');let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36)+'-'+mv.split(' ').length;};
 const pasteNamed=(r)=>!!(r.white||r.black);

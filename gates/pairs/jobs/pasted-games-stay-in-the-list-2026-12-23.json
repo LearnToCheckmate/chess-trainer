@@ -36,7 +36,7 @@
   {
    "name": "listed-twice",
    "patch": "breaks/rv57-listed-twice.diff",
-   "why": "a game pasted a second time is a second card, and so is the corrected text of a half-read one",
+   "why": "a game pasted a second time is a second card",
    "mustFailIn": [
     "which pastes are one game, in node",
     "the story on his phone (kunal761)"
