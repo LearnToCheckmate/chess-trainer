@@ -26,6 +26,7 @@
 //  TC-RV53f three of his own games to the letter, one of each kind: the slip and not a good move (twice), and a blunder that did not cost him the game, which is not called deciding.
 //  TC-RV53g on screen, upright, narrow and sideways: the take reads the same, whole once opened, and the move it names is graded Mistake on its own screen.
 //  TC-RV53h zero app errors.
+// CONTROL-RECORD: b131c050 2026-12-23 total=20 red=12 scope=env:CT_G444_NODE_ONLY=1 how=RV53 (#557, seat B12): the rule before put back (the break 444-the-largest-change-of-score-again, CT_SRC md5 ca08768cd51b: the largest raw loss of any move) - TC-RV53a all seven takes, b (7 of 48 takes name a move graded Excellent, Good or Brilliant), c, d's partly read game, and f twice. The stalemate lines stay green there and are held by the break 444-the-stalemate-is-not-said, d's rule by 444-any-lost-position-is-game-deciding (5 red of 19 before the partly read game's line)
 const L=require('../lib');
 const E=require('../engine-extract.js');
 const RV=require('../drive/review');
@@ -100,6 +101,6 @@ L.run(async()=>{
       L.say(!!r1&&r1.ink.l>=r1.l-0.5&&r1.ink.r<=r1.r+0.5&&r1.ink.b<=r1.b+1&&r1.l>=-0.5&&r1.r<=r1.vw+0.5,G+'TC-RV53g '+id+': opened, the whole take is in its box and on the screen ('+(r1?Math.round(r1.l)+'..'+Math.round(r1.r)+' of '+r1.vw+', text to '+Math.round(r1.ink.b)+' in '+Math.round(r1.b):'none')+')',r1);
       if(process.env.CT_G444_SHOT)await b.shot(process.env.CT_G444_SHOT+'-'+geo+'-'+id.slice(0,2)).catch(()=>{});
       if(id==='g5-long-endgame'&&geo!=='w812h375'){let mv=null;try{await RV.startReview(b);const i=byId.get(id).rv.plies.findIndex((p,k)=>AG.name(E,byId.get(id).rv,k)==='56.f5');await RV.goPly(b,i+1);await b.page.waitForTimeout(450);mv=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="rev-move-line"]')].find(x=>x.getBoundingClientRect().width>1);return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;});}catch(e){L.note(G+'56.f5 '+String(e).slice(0,160));}
-        L.say(!!mv&&/f5/.test(mv)&&/Mistake/.test(mv),G+'TC-RV53g the move it names is graded Mistake on its own screen ("'+mv+'")',mv);}
+        L.say(!!mv&&/\bf5 \?(?![?!])/.test(mv),G+'TC-RV53g the move it names carries the Mistake mark, a single ?, on its own screen ("'+mv+'"; the word itself is dropped where the row is narrow)',mv);}
       L.say(b.errs.length===0,G+'TC-RV53h '+id+': zero app errors',b.errs.slice(0,3));await b.close();}}
 },'444-coachs-take-names-the-real-toughest-moment');
