@@ -1540,8 +1540,12 @@ function moveGist(pos,mv){
     const cap=(pos.board[mv.tr]&&pos.board[mv.tr][mv.tc])||(mv.epCap&&pos.board[mv.fr]&&pos.board[mv.fr][mv.tc])||null;   // #547 item (164)(3): en passant lands on an EMPTY square
     const nb=applyMove(pos.board,mv);
     const g2={...pos,board:nb,ep:null};   // ep from BEFORE the move must not survive into a SEE probe
-    const mvVal=SEEVAL[pc.t]||0;
+    const mvVal=SEEVAL[mv.promo||pc.t]||0;   // RV50: after a promotion the piece on the board is the new one
     const tgtSq=rc2sq(mv.tr,mv.tc);
+    /* RV50 (batch 18, B4; jobs/a-review-sentence-says-the-promotion-first-2026-12-23; the audit's finding A8-02): A MOVE THAT PROMOTES SAYS SO FIRST. All four
+       promotions the audit read said 'It makes a passed pawn' (18...dxc1=Q, a pawn that took a rook and became a queen): the pawn is gone, and the rook and
+       the new queen were not mentioned. The new piece is named, after the piece it took, and the passed-pawn reading below is not asked of a pawn that promotes. */
+    if(mv.promo)D.push({r:95,s:(cap?('takes the '+PNAME[cap.t]+' and '):'')+'makes a new '+(PNAME[mv.promo]||'queen')});
     // --- castling reads for itself
     if(mv.castle){D.push({r:50,s:'castles the king to safety'});}
     // --- development: a minor off its home rank, and only while there is still developing to do
@@ -1558,7 +1562,7 @@ function moveGist(pos,mv){
       if(pawns===0)D.push({r:38,s:'takes the open '+FILES[mv.tc]+' file'});
     }
     // --- a passed pawn: nothing of theirs can stop it on its file or either neighbour
-    if(pc.t==='p'){
+    if(pc.t==='p'&&!mv.promo){
       const dir=me==='w'?-1:1;let blocked=false;
       for(let c=Math.max(0,mv.tc-1);c<=Math.min(7,mv.tc+1)&&!blocked;c++)
         for(let r=mv.tr+dir;r>=0&&r<8;r+=dir){const p=nb[r][c];if(p&&p.t==='p'&&p.c===them){blocked=true;break;}}
@@ -2119,7 +2123,7 @@ function explainLine(fen,pv,k,no0){
           if(!ok)gist0='';}}
       const takes=capP&&!/^(takes back|wins|captures|trades|gives up|exchanges)\b|\btakes the \w+ on\b/.test(gist0)?('takes the '+PNAME[capP.t]+' on '+rc2sq(m.tr,m.tc)):'';
       if(mo.indexOf('mate')>=0)why='mates';
-      else if(m.promo)why=(m.promo==='q'?'queens':'promotes')+(mo.indexOf('check')>=0?', with check':'');
+      else if(m.promo)why=(capP?('takes the '+PNAME[capP.t]+' and '):'')+(m.promo==='q'?'queens':('makes a new '+(PNAME[m.promo]||'piece')))+(mo.indexOf('check')>=0?', with check':'');   /* RV50: a promotion that takes a piece says what it takes too, and an underpromotion names the piece it makes ('promotes' named neither) */
       else if(mo.indexOf('discovered check')>=0)why='a discovered check';
       else if(aim)why=aim;
       else if(blk)why=blk;
@@ -2759,7 +2763,7 @@ function gistInContext(did,pos,mv,prev,next){
   try{
     if(!pos||!mv)return d;
     const cap=pos.board[mv.tr]&&pos.board[mv.tr][mv.tc];const sq=rc2sq(mv.tr,mv.tc);
-    if(cap&&prev&&prev.move&&prev.pos&&!prev.chain&&prev.move.tr===mv.tr&&prev.move.tc===mv.tc){   // not when that capture was itself a take-back: 1...Qxf6 2.exf6+ Kxf6 - the queens are already traded, the king wins a pawn
+    if(cap&&!mv.promo&&prev&&prev.move&&prev.pos&&!prev.chain&&prev.move.tr===mv.tr&&prev.move.tc===mv.tc){   // RV50: a take-back that promotes says the promotion; not when that capture was itself a take-back: 1...Qxf6 2.exf6+ Kxf6 - the queens are already traded, the king wins a pawn
       const lost=prev.pos.board[mv.tr][mv.tc];
       if(lost&&lost.c!==cap.c){d=d.filter(x=>!/^(wins|trades|gives up) the /.test(x));
         d.unshift(lost.t===cap.t?('takes back on '+sq+', so the '+PNAME[cap.t]+'s are traded'):('takes back on '+sq+', a '+PNAME[cap.t]+' for the '+PNAME[lost.t]));}}
@@ -2811,6 +2815,7 @@ function rtGist(cl,post,side,V){
   if(/^stakes out the cent(re|er)$/.test(x))return 'puts a pawn in the center';
   if((m=/^takes the open (\w) file$/.exec(x)))return 'puts a rook on the open '+m[1]+' file';
   if(x==='makes a passed pawn')return 'makes a passed pawn';
+  if(/^(?:takes the \w+ and )?makes a new \w+$/.test(x))return x;   // RV50: 'takes the rook and makes a new queen', the words of his record
   if((m=/^chases the (\w+) off ([a-h][1-8])$/.exec(x)))return 'attacks '+(side?V.P(side==='w'?'b':'w'):'the')+' '+m[1]+', so it has to move';
   if((m=/^hits the (\w+) on ([a-h][1-8])$/.exec(x)))return 'attacks '+own(m[2])+' '+m[1]+' on '+m[2];
   if((m=/^pins the (\w+) to the (\w+)$/.exec(x)))return 'pins '+(side?V.P(side==='w'?'b':'w'):'the')+' '+m[1]+' to the '+m[2];
@@ -2898,7 +2903,7 @@ function rtLadder0(a,ctx,V,L,w8only){
     if(!F&&cb&&cb.k==='mate1'&&!small)return {w:'W3',t:rtCap(V.S(M))+' missed checkmate: '+BN+' was mate.',usedBest:true};
     if(!F&&cb&&cb.k==='mate2'&&!small)return {w:'W3',t:rtCap(V.S(M))+' missed a mate in two that starts '+BN+'.',usedBest:true};
     if(cb&&cb.k==='take'){const pc=pre.board[bm.fr][bm.fc],tk=pre.board[bm.tr][bm.tc];if(pc&&tk&&!(small&&(SEEVAL[tk.t]||0)>=3))
-      return {w:'W3',t:rtCap(V.P(M))+' '+RT_PW[pc.t]+' could take '+V.P(Ot)+' '+RT_PW[tk.t]+': '+BN+'.',usedBest:true};}}
+      return {w:'W3',t:rtCap(V.P(M))+' '+RT_PW[pc.t]+' could take '+V.P(Ot)+' '+RT_PW[tk.t]+(bm.promo?(' and make a new '+(PNAME[bm.promo]||'queen')):'')+': '+BN+'.',usedBest:true};}}   /* RV50: a capture that promotes says both */
   // W2
   const G=a.gist||{};const lf=(G.left||[])[0];
   if(lf&&!(small&&lf.v>=3)){const cap=pre.board[mv.tr][mv.tc];const sqrc=[8-(+lf.sq[1]),'abcdefgh'.indexOf(lf.sq[0])];
@@ -3006,7 +3011,8 @@ function ladderClaimCheck(a,ctx,r){const why=[];const no=(s)=>{why.push(s);retur
     else if(r.w==='W3'){if(!bm)return no('W3 with no best move');const gb=makeMove(pre,bm);
       if((m=/missed checkmate: (\S+(?: with check)?) was mate\.$/.exec(t))){if(!isMv(pre,bm,m[1]))return no('W3 quotes '+m[1]+', not the best move');if(!mate1(gb))return no('W3 says '+m[1]+' was mate and it is not');}
       else if((m=/missed a mate in two that starts (\S+(?: with check)?)\.$/.exec(t))){if(!isMv(pre,bm,m[1]))return no('W3 quotes '+m[1]+', not the best move');if(mate1(gb)||!forced2(gb))return no('W3 says '+m[1]+' starts a forced mate in two and it does not');}
-      else if((m=/ (pawn|knight|bishop|rook|queen|king) could take \S+ (pawn|knight|bishop|rook|queen): (\S+(?: with check)?)\.$/.exec(t))){
+      else if((m=/ (pawn|knight|bishop|rook|queen|king) could take \S+ (pawn|knight|bishop|rook|queen)(?: and make a new (?:knight|bishop|rook|queen))?: (\S+(?: with check)?)\.$/.exec(t))){
+        if(/ and make a new /.test(t)!==!!bm.promo||(bm.promo&&t.indexOf(' and make a new '+PNAME[bm.promo]+':')<0))return no('W3 names a promotion the best move does not make');
         if(!isMv(pre,bm,m[3]))return no('W3 quotes '+m[3]+', not the best move');const pc=pre.board[bm.fr][bm.fc],tk=pre.board[bm.tr][bm.tc];
         if(!pc||pc.t!==PT[m[1]]||!tk||tk.c!==Ot||tk.t!==PT[m[2]])return no('W3 names a '+m[1]+' taking a '+m[2]+' and the board does not');
         const net=V0(tk.t)-seeSq(gb,bm.tr,bm.tc,Ot);if(!(net>0))return no('W3 says '+m[3]+' takes the '+m[2]+' and it wins nothing ('+net+')');}
@@ -3164,9 +3170,13 @@ function reviewText0(a,ctx){
   if(mot.indexOf('stalemate')>=0)return {line:'Stalemate. The game is drawn.',more:'',rung:''};
   const G=a.gist||{};const d=gistInContext(G.did,ctx.pos,ctx.ply&&ctx.ply.move,ctx.prev,ctx.nextPly);
   let did=d.slice(0,2).map(x=>rtGist(x,ctx.nextPos,M,V)).filter(Boolean);
-  if(ctx.pos&&ctx.ply&&ctx.ply.move&&did.length<2&&!/^(takes|wins|gives|trades)/.test(did[0]||''))did=did.concat(rtQuiet(ctx.pos,ctx.ply.move,V)).slice(0,2);
-  if(ctx.pos&&ctx.ply&&ctx.ply.move&&(L==='Best'||L==='Excellent'||L==='Good'||L==='Book'||L==='Great')){   // HEX-R-02: the point the board proves comes first
-    const rd=rtRead(ctx.pos,ctx.ply.move,num,V);if(rd.length)did=rd.concat(did.filter(x=>!/ out of danger$/.test(x))).slice(0,2);}
+  const _mv0=ctx.ply&&ctx.ply.move;
+  if(ctx.pos&&_mv0&&!_mv0.promo&&did.length<2&&!/^(takes|wins|gives|trades)/.test(did[0]||''))did=did.concat(rtQuiet(ctx.pos,_mv0,V)).slice(0,2);
+  if(ctx.pos&&_mv0&&(L==='Best'||L==='Excellent'||L==='Good'||L==='Book'||L==='Great')){   // HEX-R-02: the point the board proves comes first
+    const rd=rtRead(ctx.pos,_mv0,num,V);if(rd.length&&!_mv0.promo)did=rd.concat(did.filter(x=>!/ out of danger$/.test(x))).slice(0,2);
+    /* RV50: a promotion leads its sentence; what may follow it is a mate it threatens or stops, or a piece the new piece attacks or pins - nothing quieter
+       (18...dxc1=Q went on '... and backs up Black's pawn on c5') */
+    if(_mv0.promo)did=did.slice(0,1).concat(rd.filter(x=>/^(stops|threatens) /.test(x)),did.slice(1).filter(x=>/^(attacks|pins) /.test(x))).slice(0,2);}
   /* #555 B2 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04, the carried "'wins the X' is said only
      when the engine line wins it"): with an engine fact sheet, a capture the engine's line answers - the move's take minus what the reply's
      line takes back is under a pawn - is said as 'takes', never 'wins' (22 of his 1839 good-move lines said 'wins' for a trade, measured) */
@@ -3227,10 +3237,10 @@ function reviewText0(a,ctx){
     const r=rtLadder(a,ctx,V,L)||{w:'W8',t:null};
     const bmN=(a.bestMove&&ctx.pos)?rtN(ctx.pos,a.bestMove,num,false):rtSay(a.bestSan||'');
     let better='';
-    if(bmN&&!r.usedBest){let why='';try{const cb=concreteRead(ctx.pos,a.bestMove);if(cb&&cb.k==='take'){const tk=ctx.pos.board[a.bestMove.tr][a.bestMove.tc];why=tk?('it takes '+V.P(Ot)+' '+RT_PW[tk.t]):'';}}catch(e){}
+    if(bmN&&!r.usedBest){let why='';try{const cb=concreteRead(ctx.pos,a.bestMove);if(cb&&cb.k==='take'){const tk=ctx.pos.board[a.bestMove.tr][a.bestMove.tc];why=tk?('it takes '+V.P(Ot)+' '+RT_PW[tk.t]+(a.bestMove.promo?(' and makes a new '+(PNAME[a.bestMove.promo]||'queen')):'')):'';}}catch(e){}   /* RV50 */
       if(!why&&ctx.pos&&a.bestMove){try{const gb=gistInContext((moveGist(ctx.pos,a.bestMove)||{}).did,ctx.pos,a.bestMove,ctx.prev,null);const g0=gb[0];
         const playedHas=(G.did||[]).some(x=>String(x).split(' ')[0]===String(g0||'').split(' ')[0]);   // H2 in its plain form: a reason the played move has too explains nothing
-        const quiet=g0&&/^(develops|stakes out|castles|takes the open|makes a passed|gets the|defends the|hits the|pins the)/.test(g0);   // no capture accounting for a move not played: '...Qxd7 gives up a queen' read one square at one moment
+        const quiet=g0&&/^(develops|stakes out|castles|takes the open|makes a passed|makes a new|gets the|defends the|hits the|pins the)/.test(g0);   // no capture accounting for a move not played: '...Qxd7 gives up a queen' read one square at one moment
         if(quiet&&!playedHas)why='it '+rtGist(g0,makeMove(ctx.pos,a.bestMove),M,V);
         }catch(e){}}
       better=theirs?('Better for them was '+bmN+(why?(': '+why):'')+'.'):why?(bmN+' was better: '+why+'.'):(bmN+' was the steadier move.');}
