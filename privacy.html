@@ -108,7 +108,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="prog-remove"><b>To remove it:</b> Delete your account. A Chess.com or Lichess account you remove in Review leaves your account too.</p>
 </div>
 
-<div class="kind" data-kind="deviceonly">
+<div class="kind">
 <h3>What stays on the device</h3>
 <p data-s="nosync">These are not in your account. They stay on this device, also when you are signed in:</p>
 <ul data-list="device">
@@ -117,7 +117,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-device="ct_keptgame" data-s="only-kept">The game you are in the middle of, against the computer or in Pass &amp; Play.</li>
 <li data-device="ct_evalcache ct_anapart" data-s="only-reviews">Your game reviews (the engine's work, move by move).</li>
 <li data-device="ct_askwhy" data-s="only-askwhy">The questions you ask with Ask why in a review, and the answers.</li>
-<li data-device="ct_feedback_notes" data-s="only-feedback">The notes you type into the feedback box.</li>
+<li data-device="ct_feedback_notes ct_feedback" data-s="only-feedback">The notes you type into the feedback box, and your thumbs up or down on lessons.</li>
 </ul>
 </div>
 
@@ -138,8 +138,9 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <h3>Quick match</h3>
 <p data-s="mm-what"><b>What:</b> Your name, your photo and the clock you chose, in a waiting list.</p>
 <p data-s="mm-why"><b>Why:</b> To find you an opponent.</p>
-<p data-s="mm-seen"><b>Who sees it:</b> Other signed-in players.</p>
-<p data-s="mm-long"><b>How long:</b> Until a game is found or you tap Cancel. If you close the app while it is looking, you stay in the list until your next search ends, you sign out or you delete your account.</p>
+<p data-s="mm-where"><b>Where:</b> In Google Cloud Firestore. Other signed-in players can see the list.</p>
+<p data-s="mm-long"><b>How long:</b> Until a game is found or you stop looking. If you close the app while it is looking, you stay in the list until your next search ends, you sign out or you delete your account.</p>
+<p data-s="mm-remove"><b>To remove it:</b> Tap Cancel.</p>
 </div>
 
 <div class="kind" data-kind="friends" data-store="usernames friendReqs friends">
@@ -147,33 +148,38 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="fr-what"><b>What:</b> Your username, the friend requests you send and get, and who your friends are.</p>
 <p data-s="fr-why"><b>Why:</b> So that friends can find and add you.</p>
 <p data-s="fr-given">The app gives you a username the first time you open Friends: your Chess.com or Lichess username if you linked one, or else your first name. You can change it there.</p>
+<p data-s="fr-where"><b>Where:</b> In Google Cloud Firestore.</p>
 <p data-s="fr-seen"><b>Who sees it:</b> Any signed-in player can look up a username. A request shows your name to the person you send it to. Your friends see your name and your username. No other player sees who your friends are.</p>
-<p data-s="fr-long"><b>How long:</b> A request, until it is answered. A friendship, until one of you removes it. A username, until you change it. All of them go when you delete your account.</p>
+<p data-s="fr-long"><b>How long:</b> A request, until it is answered. A friendship, until one of you removes it. A username, until you change it.</p>
+<p data-s="fr-remove"><b>To remove it:</b> Tap the cross beside a friend to end a friendship. Delete your account and all of it goes.</p>
 </div>
 
 <div class="kind" data-kind="tournaments" data-store="tournaments">
 <h3>Tournaments</h3>
 <p data-s="to-what"><b>What:</b> The tournament's name, its host, and the name and photo of each player who joins.</p>
 <p data-s="to-why"><b>Why:</b> To show who plays and to pair the players.</p>
-<p data-s="to-seen"><b>Who sees it:</b> Every signed-in player.</p>
-<p data-s="to-long"><b>How long:</b> Until you delete your account. The tournaments you host are then deleted, and so is your place in others.</p>
+<p data-s="to-where"><b>Where:</b> In Google Cloud Firestore. Every signed-in player can see it.</p>
+<p data-s="to-long"><b>How long:</b> Until you delete your account.</p>
+<p data-s="to-remove"><b>To remove it:</b> Delete your account. The tournaments you host are then deleted, and so is your place in others.</p>
 </div>
 
 <div class="kind" data-kind="nearby" data-store="nearby">
 <h3>Play nearby</h3>
 <p data-s="near-what"><b>What:</b> Your name and a rough area, only if you turn it on. The area is your position rounded to about 11 km, or only the first part of the postcode you type (for example the first three digits of a US ZIP code). Your exact position does not leave your device.</p>
 <p data-s="near-why"><b>Why:</b> So that players near you can find you.</p>
-<p data-s="near-seen"><b>Who sees it:</b> Other signed-in players. The app shows you to those in the same area, for 14 days after you turn it on.</p>
-<p data-s="near-long"><b>How long:</b> Until you tap Stop, sign out or delete your account.</p>
+<p data-s="near-where"><b>Where:</b> In Google Cloud Firestore. Other signed-in players can see it. The app shows you only to those in the same area.</p>
+<p data-s="near-long"><b>How long:</b> Until you tap Stop, sign out or delete your account. The app stops showing you to others after 14 days.</p>
+<p data-s="near-remove"><b>To remove it:</b> Tap Stop.</p>
 </div>
 
 <div class="kind" data-kind="calls">
 <h3>Video calls</h3>
 <p data-s="call-what"><b>What:</b> Your camera and microphone, only after you start or answer a call. Picture and sound go straight from your device to your opponent's. They do not pass through us and we do not record them.</p>
+<p data-s="call-why"><b>Why:</b> So that the two of you can see and hear each other.</p>
 <p data-s="call-ip">To connect, the two devices tell each other their internet (IP) address, so each of you can see the other's. Google's STUN servers help them find each other.</p>
 <p data-s="call-where"><b>Where:</b> These connection details are written in the game's record. Only the two players can read them.</p>
 <p data-s="call-long"><b>How long:</b> Until the next call in that game, or until you delete your account.</p>
-<p data-s="call-off">You can switch off "Let opponents video call me" under Chat &amp; video call. Calls to you are then declined without ringing.</p>
+<p data-s="call-remove"><b>To remove it:</b> Delete your account. To get no calls at all, switch off "Let opponents video call me" under Chat &amp; video call. Calls to you are then declined without ringing.</p>
 </div>
 
 <h2>When you ask Google's Gemini</h2>
@@ -183,6 +189,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="scan-why"><b>Why:</b> To read where the pieces stand, so that you can play or study the position.</p>
 <p data-s="scan-where"><b>Where:</b> It goes to our server, which sends it on to Google's Gemini service. We do not keep the photo.</p>
 <p data-s="scan-long"><b>How long:</b> Our server's log keeps the position that was read, or why it could not be read, without your name. Google clears these log lines after 30 days, its normal setting. Google says it keeps what Gemini is sent for 55 days, to look for misuse.</p>
+<p data-s="scan-remove"><b>To remove it:</b> There is nothing you have to do. It goes by itself after those days.</p>
 </div>
 
 <div class="kind" data-kind="questions">
@@ -191,13 +198,16 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="ask-why"><b>Why:</b> To answer your question about the game.</p>
 <p data-s="ask-where"><b>Where:</b> It goes to our server, which sends it on to Google's Gemini service. We do not keep the question or the answer. Both stay on your device.</p>
 <p data-s="ask-long"><b>How long:</b> Google says it keeps what Gemini is sent for 55 days, to look for misuse.</p>
+<p data-s="ask-remove"><b>To remove it:</b> There is nothing you have to do. It goes by itself after those days.</p>
 </div>
 
 <div class="kind" data-kind="counts" data-store="_limits">
 <h3>Daily counts</h3>
 <p data-s="cnt-what"><b>What:</b> How many photos and how many questions you sent on each day, under your user ID. Not the photos and not the questions.</p>
 <p data-s="cnt-why"><b>Why:</b> For the daily limits.</p>
-<p data-s="cnt-long"><b>How long:</b> With no end date. Deleting your account does not remove these numbers yet.</p>
+<p data-s="cnt-where"><b>Where:</b> In Google Cloud Firestore. Only our server can read them.</p>
+<p data-s="cnt-long"><b>How long:</b> With no end date yet. Deleting your account does not remove these numbers.</p>
+<p data-s="cnt-remove"><b>To remove it:</b> Write to us, and we remove them.</p>
 </div>
 
 <h2>Payments</h2>
@@ -206,7 +216,9 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="pay-now">Pro is not on sale yet, so there is nothing to buy in the app.</p>
 <p data-s="pay-what"><b>What:</b> If you have or had Pro: Stripe, the payment service, has your payment details and your email. We never see your card number. Our database keeps your Stripe customer number and whether your subscription is active. If we gave you Pro ourselves, it keeps a note that says so.</p>
 <p data-s="pay-why"><b>Why:</b> To switch Pro on for you, and to let you manage or cancel it.</p>
-<p data-s="pay-long"><b>How long:</b> Stripe keeps the billing records it must keep by law. What our own database holds about your subscription is not removed yet when you delete your account.</p>
+<p data-s="pay-where"><b>Where:</b> At Stripe, and in Google Cloud Firestore. No other player can see it.</p>
+<p data-s="pay-long"><b>How long:</b> Stripe keeps the billing records it must keep by law. What our own database holds about your subscription has no end date yet, also when you delete your account.</p>
+<p data-s="pay-remove"><b>To remove it:</b> Write to us, and we remove our copy.</p>
 </div>
 
 <h2>Services your device talks to</h2>
@@ -220,7 +232,6 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-s="svc-chess" data-host="api.chess.com lichess.org"><strong>Chess.com and Lichess</strong>: the usernames you link or follow, each time you open Review or fetch games; and the two players' names of a game from there that you review, to show their countries. Lichess also when you open the online puzzles.</li>
 <li data-s="svc-youtube" data-host="www.youtube-nocookie.com www.youtube.com youtu.be"><strong>YouTube</strong>: only when you open a lesson's video.</li>
 <li data-s="svc-stripe"><strong>Stripe</strong>: only when you open Manage subscription.</li>
-<li data-s="svc-pack"><strong>An address you type:</strong> if you load a puzzle pack from the web, the app opens the address you gave it.</li>
 </ul>
 <p data-s="svc-gemini" data-host="generativelanguage.googleapis.com"><strong>Google Gemini</strong> is asked by our server, not by your device.</p>
 <p data-s="svc-protect">We share data only with the services named on this page, only for the job named beside them, and only if they protect it at least as well as this page says.</p>
