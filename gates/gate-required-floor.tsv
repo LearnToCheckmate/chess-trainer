@@ -282,4 +282,5 @@
 381	380	raise	2026-12-23	557	build__1797783639411	SP4 part C (batch 18, B12): gate 435 - the sync files are fetched after Home is drawn	-	7602b267135f
 382	381	raise	2026-12-23	557	build__1797783639411	HM11 (batch 18, B13): gate 453 - the streak card opens the first lesson	-	14eaec58f356
 383	382	raise	2026-12-23	557	build__1797783639411	BR14 (batch 18, B6): gate 452 - a move that only offers a trade is not Brilliant	-	eae10ea1ca32
-386	383	raise	2026-12-23	557	build__1797783639411	LS17 (batch 18, B9): gates 458, 459 and 460 - in Two-Rook Checkmate, King & Queen Mate and Rook & Knight Mate the king picks its own replies	-	2ee90e76dd21
+386	383	raise	2026-12-23	557	build__1797783639411	LS17 (batch 18, B9): gates 458, 459 and 460 - in three more mates the king picks its own replies	-	2ee90e76dd21
+387	386	raise	2026-12-23	557	build__1797783639411	RV53 (batch 18, B12): gate 444 - the coach's take picks the real toughest moment	-	28815d50742b
