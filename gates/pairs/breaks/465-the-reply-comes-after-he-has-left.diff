@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 24712f7..1dddc65 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6549,7 +6549,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest}){
+   const [wrongSq,setWrongSq]=useState(null);   /* batch 18 LY26: the square the wrong try went to, [row, column] - the bubble that says why points at it */
+   const [showHint,setShowHint]=useState(false);   /* the hint is asked for and not closed: batch 18 TS5, it is in the white bubble and the button is lit exactly then */
+   const [leg,setLeg]=useState(0);const [goOpen,setGoOpen]=useState(false);   /* TS6: 0 the motif's own move is awaited; 1 it is played and Black's reply is on its way; 2 the reply is on the board and the follow-up is awaited. goOpen: the bubble that says what to do next is open */
+-  useEffect(()=>{if(leg!==1)return;const t=setTimeout(()=>setLeg(2),450);return()=>clearTimeout(t);},[leg]);   /* the reply comes when Puzzles' does; leaving the motif puts leg back to 0, and the reply with it */
++  useEffect(()=>{if(leg!==1)return;setTimeout(()=>setLeg(2),450);},[leg]);   /* the reply comes when Puzzles' does; leaving the motif puts leg back to 0, and the reply with it */
+   const [ansHide,setAnsHide]=useState(false);   /* #550 a42: the answer overlay on the board can be put away. batch 18 LY26: it is the white bubble now, for the answer and for a wrong try's line alike, and this is its close; the next thing the app says opens it again */
+   /* #555 B1, jobs/app-audit-findings-2026-11-11 AUD-L04, his answer on B10-MOTIF-PICKER ('sheet'): THE MOTIF COUNTER IS A BUTTON. A tap opens a
+      sheet listing every motif, a tick on each one solved, and choosing one shows it - so 13 motifs no longer only cycle with Next. The

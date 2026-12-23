@@ -47,8 +47,9 @@
 //             centre-seeking king's ('is moving'); the More sheet's 'Stalemate in the corner' plays from the lesson's own position to its
 //             reason (four pieces on a8 a6 b6 e5); 'Now I'll try it' after it practises the lesson. Gate 84 (TC-LS-080 there) checks the
 //             stage closing inside the engine-defended run. Two Bishops Mate is added to B4's STAGED list (TC-LS-070, TC-LS-077).
-//   TC-LS-074 (browser, 375x761) THE OLD LESSONS PLAY AS BEFORE: King & Queen Mate (scripted, no stages) opens practice with no stage text,
-//             refuses the safe non-book Qd3 (guarded by the king) with the board unmoved, and accepts its book Qd8.
+//   TC-LS-074 (browser, 375x761) THE OLD LESSONS PLAY AS BEFORE: King & Pawn: the 6th Rank (scripted, no stages) opens practice with no stage text,
+//             refuses the good non-book Kd6 with the board unmoved, and accepts its book Ke6. (Until batch 18 LS17 this line read King & Queen Mate,
+//             which has stages and a king of its own now, gate 459.) CT_G156_ONLY=<case id> runs the node half and that case's browser blocks alone.
 //
 // CONTROLS: CT_APP trial bundles (one change each to chess.jsx), CT_SRC for the node layer, CT_LESSONS for the schema lines. Every one of
 // the 32 assertions is red under at least one record below. Baseline on the trial ecbe2f65a71a (chess.jsx 88ca01b7a240 = 16e5a75): 32 pass /
@@ -84,7 +85,8 @@ const KR_BOOK=['Ra6+','Kd7','Rf6','Ke7','Ke5','Kd7','Re6','Kc7','Rd6','Kb7','Ke6
 // read off the board by hand: after 1.Ra6+ the king is held on the 7th and 8th ranks, and the a-file takes a7 and a8
 const BOX_RA6=['b7','b8','c7','c8','d7','d8','e7','e8','f7','f8','g7','g8','h7','h8'];
 const TB='Two Bishops Mate';
-const STAGED=[NAME,KR,TB];   // batch 17 B6 (LS5, Desk 194 B): Two Bishops Mate converted in place, TC-LS-080
+const STAGED=[NAME,KR,TB,'Two-Rook Checkmate','King & Queen Mate'];   // batch 17 B6 (LS5, Desk 194 B): Two Bishops Mate converted in place, TC-LS-080; batch 18 LS17: Two-Rook Checkmate (gate 458), King & Queen Mate (gate 459)
+const FAILED=STAGED.concat(['Rook & Knight Mate']);   // batch 18 LS17: the lessons that carry a named failure line - every stage lesson, and Rook & Knight Mate, which has no stages (gate 460)
 // LS5 (batch 17): the lessons that carry stages and failure lines. The Box Method is the worked example; Two Bishops Mate was converted
 // in place by B6 (Desk 194 B) and keeps its free defender (TC-LS-080).
 const TB_START='8/8/4k3/8/3BK3/8/4B3/8 w - - 0 1';
@@ -194,7 +196,8 @@ L.run(async()=>{
 
   // ════════ browser ════════ each block runs in its own launch and a throw is its own red, so one missing control cannot hide the rest
   const geo='kunal761';
-  const block=async(tag,name,fn)=>{let b=null;try{b=await L.launch(L.geoOpts({geo,name}));await b.open();await fn(b);}catch(e){L.say(false,tag+' could not run to the end: '+String(e&&e.message||e).slice(0,160));}finally{if(b)try{await b.close();}catch(e){}}};
+  const ONLY=process.env.CT_G156_ONLY||'';if(ONLY)L.note('CT_G156_ONLY='+ONLY+': of the browser blocks only this case is run');
+  const block=async(tag,name,fn)=>{if(ONLY&&tag.indexOf(ONLY)<0)return;let b=null;try{b=await L.launch(L.geoOpts({geo,name}));await b.open();await fn(b);}catch(e){L.say(false,tag+' could not run to the end: '+String(e&&e.message||e).slice(0,160));}finally{if(b)try{await b.close();}catch(e){}}};
   // play a white move by SAN and take the lone king's answer from the note; a move that is not legal here is reported, never tapped
   const mkPlayer=(b)=>{const P={g:E.fromFEN(START)};
     P.play=async(san)=>{const m=bySan(E,P.g,san);if(!m)return '(not legal here: '+san+')';const n=await tapMove(b,E,P.g,m);if(/^✗/.test(n))return n;P.g=E.makeMove(P.g,m);const rs=(n.match(/answers (\S+?)\./)||[])[1];const rm=rs&&bySan(E,P.g,rs);if(rm)P.g=E.makeMove(P.g,rm);return n;};
@@ -301,17 +304,17 @@ L.run(async()=>{
 
   // TC-LS-074: the old lessons play as before
   await block('TC-LS-074','g156-old',async(b)=>{
-   await openPractice(b,/^King & Queen Mate$/);
+   await openPractice(b,/^King & Pawn: the 6th Rank$/);
    const t0=(await D.noteText(b))||'';
-   L.say(!/Stage \d/.test(t0),'TC-LS-074 King & Queen Mate (no stages) opens practice with no stage text',t0);
-   const g=E.fromFEN('8/8/4k3/8/4K3/8/3Q4/8 w - - 0 1');
-   const p0=await position(b);const n1=await tapMove(b,E,g,bySan(E,g,'Qd3'));const p1=await position(b);
-   L.say(/^✗/.test(n1)&&p0===p1,'TC-LS-074 King & Queen Mate still refuses a safe move that is not its line (Qd3, guarded by the king) and the board does not move',n1);
-   const n2=await tapMove(b,E,g,bySan(E,g,'Qd8'));
-   L.say(/^2 of 5 · ✓ Qd8/.test(n2),'TC-LS-074 and accepts its book move Qd8 (its line led by the count, #553 card 83 pick A)',n2);});
+   L.say(!/Stage \d/.test(t0),'TC-LS-074 King & Pawn: the 6th Rank (no stages) opens practice with no stage text',t0);
+   const g=E.fromFEN('4k3/8/8/4K3/4P3/8/8/8 w - - 0 1');
+   const p0=await position(b);const n1=await tapMove(b,E,g,bySan(E,g,'Kd6'));const p1=await position(b);
+   L.say(/^✗/.test(n1)&&p0===p1,'TC-LS-074 King & Pawn: the 6th Rank still refuses a good move that is not its line (Kd6) and the board does not move',n1);
+   const n2=await tapMove(b,E,g,bySan(E,g,'Ke6'));
+   L.say(/^2 of 6 · ✓ Ke6/.test(n2),'TC-LS-074 and accepts its book move Ke6 (its line led by the count, #553 card 83 pick A)',n2);});
   // TC-LS-077: the failure line (batch 17 LS5)
   {const op=loadLessons().find(o=>o&&o.name===NAME)||{};const withF=loadLessons().filter(o=>o&&o.fails!=null);const F=Array.isArray(op.fails)?op.fails:[];
-   L.say(F.length>=1&&withF.length===STAGED.length&&STAGED.every(n=>withF.some(o=>o.name===n)),'TC-LS-077 the worked example carries named failure lines ('+F.length+'), and the lessons that carry them are exactly the stage lessons ('+withF.map(o=>o.name).join(', ')+')');
+   L.say(F.length>=1&&withF.length===FAILED.length&&FAILED.every(n=>withF.some(o=>o.name===n)),'TC-LS-077 the worked example carries named failure lines ('+F.length+'), and the lessons that carry them are exactly the ones this gate names: the stage lessons and the mates added since ('+withF.map(o=>o.name).join(', ')+')');
    const chk=F.map(f=>{let g=E.fromFEN(op.fen||START),ok=!!(f&&f.name&&f.why&&Array.isArray(f.line)&&Array.isArray(f.notes)&&f.notes.length===f.line.length),bad=null;
      for(let i=0;ok&&i<f.line.length;i++){const m=bySan(E,g,f.line[i]);if(!m){ok=false;bad='ply '+(i+1)+' '+f.line[i];break;}g=E.makeMove(g,m);}
      return {name:f&&f.name,ok,bad,status:ok?E.getStatus(g):null,turn:g.turn};});
@@ -442,3 +445,4 @@ L.run(async()=>{
 // CONTROL-RECORD: 00904ec6 2026-12-15 total=54 red=4 scope=trial:292011995a53 how=batch 17 LS5, THE SUBJECT REMOVED: today's bundle (ae6eae65's app.js, before the change) - TC-LS-078 red: 2.Qe6 is refused ('its box grows from 12 squares to 14', the way out Kd4); its precondition (12 -> 14 by the gate's flood) green. Also red there, not this change's subject: the three TC-LS-077 lines (that bundle predates B4's failure-line build). Trial 7273b5ec77f5: 54 pass, 0 fail
 // CONTROL-RECORD: 721958b2 2026-12-15 total=69 red=6 scope=trial:292011995a53 how=batch 17, the whole gate on the merged text (B4's King & Rook TC-LS-078 and B2's box-growth TC-LS-079), today's bundle (before both changes): TC-LS-079 red (2.Qe6 refused, 'grows from 12 squares to 14'), the three TC-LS-077 failure-line lines red (that bundle predates the Box Method's failure line), and B4's two browser TC-LS-078 failure-line lines red (no 'The rook left hanging' in the More sheet; the line not played); every node line and every other browser line green. Trial c8c561b66e17 (d6beca7c's chess.jsx): 69 pass, 0 fail
 // CONTROL-RECORD: 650f04d7 2026-12-14 total=81 red=10 scope=trial:292011995a53 how=batch 17 B6, the whole gate on the merged text (B4's TC-LS-078, B2's TC-LS-079, B6's TC-LS-080), today's bundle (before all three changes; this tree's lessons.js served, node layer on this tree's chess.jsx): TC-LS-080 red x4 (Be5 answered by the centre-seeking king, 'is moving'; no 'What goes wrong' block; the failure line never plays; 'Now I'll try it' absent), TC-LS-079 red (2.Qe6 refused 12 -> 14), TC-LS-077 red x3 and TC-LS-078 red x2 (no failure-line UI). The fix trial 50464c459838 is 81 pass 0 fail
+// CONTROL-RECORD: 62886522 2026-12-23 total=39 red=2 scope=env:CT_G156_ONLY=none how=#557 LS17 B9, the node half alone with CT_LESSONS the lessons.js of 03f5f867 (Two-Rook Checkmate and King & Queen Mate still one fixed line, no stages, no failure line) - TC-LS-070 and TC-LS-077 (the lists of stage lessons and of lessons with failure lines) red; this tree 39/0. The re-keyed browser line TC-LS-074 (King & Pawn in place of King & Queen) has NOT been run against a control: CT_G156_ONLY=TC-LS-074 on a bundle where every lesson with a position practises free is the one to run

@@ -1,0 +1,13 @@
+diff --git a/lessons.js b/lessons.js
+index 5dd3805d..6f6dc39e 100644
+--- a/lessons.js
++++ b/lessons.js
+@@ -896,7 +896,7 @@ const ENDGAMES=[
+        the mate can no longer come within 50 moves. The demo is one move pair shorter than the old one: 3...Ke6 is what a king that picks its own
+        replies plays, and 4.Rc6+ comes at once. Every answer is a longest defence by the exact table (gates/lone-king-table.js); White's 1.Ne5 and
+        3.Rc8 are each one move slower than the quickest. */
+-    defender:"free", anyWin:true,
++    wasDefender:"free", anyWin:true,
+     fails:[
+       /* one named failure line from the lesson's own position: the rook gives a check next to the king that nothing guards. Without the rook a king
+          and a knight cannot mate, so this one is a draw (checked with the app's own move code). */

@@ -282,3 +282,18 @@
 381	380	raise	2026-12-23	557	build__1797783639411	SP4 part C (batch 18, B12): gate 435 - the sync files are fetched after Home is drawn	-	7602b267135f
 382	381	raise	2026-12-23	557	build__1797783639411	HM11 (batch 18, B13): gate 453 - the streak card opens the first lesson	-	14eaec58f356
 383	382	raise	2026-12-23	557	build__1797783639411	BR14 (batch 18, B6): gate 452 - a move that only offers a trade is not Brilliant	-	eae10ea1ca32
+386	383	raise	2026-12-23	557	build__1797783639411	LS17 (batch 18, B9): gates 458, 459 and 460 - in three more mates the king picks its own replies	-	2ee90e76dd21
+387	386	raise	2026-12-23	557	build__1797783639411	RV53 (batch 18, B12): gate 444 - the coach's take picks the real toughest moment	-	28815d50742b
+388	387	raise	2026-12-23	557	build__1797783639411	PZ12 (batch 18, B13): gate 454 - the rank up card offers the next tier	-	85440f8df8b3
+391	388	raise	2026-12-23	557	build__1797783639411	RV59, DR8 and RV62 (batch 18, B8): gates 482, 483 and 484 - a tap on the graph goes to the nearest mark; the drill's words for one card; the wait line counts moves	-	712b324e5c5c
+395	391	raise	2026-12-23	557	build__1797783639411	TS7, TS6, PZ15 and TS8 (batch 18, B14): gates 462, 465, 495 and 496 - Tactics reopens where he left off; the win is played out; a hint is about the move now needed; Pin asks for a move and Deflection shows one	-	4a2fa77899a5
+396	395	raise	2026-12-23	557	build__1797783639411	RV56 (batch 18, B13): gate 455 - a grade count steps through its moves	-	7d2379ef5c78
+397	396	raise	2026-12-23	557	build__1797783639411	AC9 (batch 18, B2): gate 472 - the Account sheet fits, and its buttons are 44	-	d3e3525e7fe1
+398	397	raise	2026-12-23	557	build__1797783639411	LS21 (batch 18, B6): gate 481 - two lesson notes match their boards; Gambits & Traps has one name	-	67d7e2f03e9a
+399	398	raise	2026-12-23	557	build__1797783639411	LS22 (batch 18, B5): gate 478 - one set of move buttons in lessons	-	a3e9d3f2a445
+400	399	raise	2026-12-23	557	build__1797783639411	HM12 (batch 18, B1): gate 470 - a stored value of the wrong kind cannot stop the app from opening	-	340ea2a7195c
+401	400	raise	2026-12-23	557	build__1797783639411	RV60 (batch 18, B10): gate 485 - a game card's first numbers look like the guess they are	-	141c7cefdb4f
+402	401	raise	2026-12-23	557	build__1797783639411	PL14 (batch 18, B11): gate 488 - a game with no moves is called off, castling checks, threefold in time	-	564ce4f96ea7
+403	402	raise	2026-12-23	557	build__1797783639411	LY33 (batch 18, B13): gate 493 - the iPad's lesson board and Tactics' pieces fill their room	-	aa23afc5ea2b
+404	403	raise	2026-12-23	557	build__1797783639411	AC11 (batch 18, B2): gate 498 - progress is timed and backed up after every open, not only the first	-	3bdde243d7b0
+405	404	raise	2026-12-23	557	build__1797783639411	AC10 (batch 18, B2): gate 473 - signing out keeps the device's own settings; the style picker ticks the style in use	-	70bea6e30f70

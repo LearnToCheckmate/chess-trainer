@@ -44,7 +44,7 @@ function read(){
   const train=btns.find(b=>/^Train this opening$/.test((b.innerText||'').trim())),sharpen=btns.find(b=>/^Sharpen with puzzles$/.test((b.innerText||'').trim()));
   const skH=leafTxt(/^Skills$/);let sk=skH;while(sk&&sk!==sum){const c=getComputedStyle(sk);if(parseFloat(c.borderTopWidth)>0&&c.borderTopStyle!=='none')break;sk=sk.parentElement;}if(sk===sum)sk=null;
   const foot=document.querySelector('[data-ct="rev-summary-foot"]');const top=document.querySelector('[data-ct="rev-summary-top"]');
-  const players=leafTxt(/ vs /);
+  const players=all.filter(e=>/\S vs \S/.test(e.textContent||'')).sort((p,q)=>p.textContent.length-q.textContent.length||(p.contains(q)?1:-1))[0];   /* RE-KEYED batch 18 RV62: each name has a box of its own now, so the line is the smallest box that holds both names and the 'vs' (it was one leaf) */
   return {sum:true,vh:innerHeight,coach:R0(coach),txtH:txt?txt.clientHeight-pad:null,lh,over:txt?txt.scrollHeight>txt.clientHeight+1:null,more:R0(more),moreTxt:more?(more.innerText||'').trim():null,
     rows:rows.map(d=>({r:R0(d),cells:[...d.querySelectorAll(':scope > button')].map(R0)})),train:R0(train),sharpen:R0(sharpen),skills:R0(sk),foot:R0(foot),top:R0(top),players:R0(players)};
 }

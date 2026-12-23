@@ -1,0 +1,24 @@
+{
+ "job": "one-set-of-move-buttons-in-lessons-2026-12-23",
+ "about": "LS22 (batch 18, B5; question 267, his B of Wed 23 Dec 2026; the app audit's A5-11): a lesson has one set of move buttons, the solid triangles of its own row. The second row marked LIVE that practice drew on wide screens is gone, and once practice is over Back a move and Forward a move stand at the two ends of the lesson's row on every screen and step the moves that were played. The gate plays the Italian Game's line on his phone upright and on its side with the real insets, at 320x568, 667x375 and 1280x800, reads every button for the second row in the demo, before and after the first move and at the end (TC-LS22b), the finished row and the More sheet (c), and steps the whole run back and forward, each position read from the pictures on the 64 squares against the app's own move code (d, e), the board one box throughout (f), upright with the moves line (g). Two runs that do not end the book's way step through what was played: the Fishing Pole Trap mated with another move and the Traxler Counterattack, which plays on to its mate (h). Mended in the same code: playing Black, the line saying what the bulb costs is there before the first move, and the bulb switched on and off before it leaves the run clean (i, the Sicilian Defense at 320x568). NOT covered: stepping back in the middle of a run, which went with the second row, and the finish card (gate 342). The three breaks: the second row back in the column, the triangles stepping the lesson's line where the run went on, and the bulb's line lost again for Black.",
+ "gate": "gates/regress/478-one-set-of-move-buttons-in-lessons.js",
+ "cmd": ["node", "gates/regress/478-one-set-of-move-buttons-in-lessons.js"],
+ "checks": ["TC-LS22[a-i] "],
+ "build": "auto",
+ "situations": [
+  {"name": "kunal761", "match": "^375x761\\+51,31 "},
+  {"name": "small", "match": "^320x568 "},
+  {"name": "sideways-real-insets", "match": "^812x375\\+0,21,47,47 "},
+  {"name": "narrow-sideways", "match": "^667x375 "},
+  {"name": "laptop", "match": "^1280x800 "}
+ ],
+ "breaks": [
+  {"name": "second-row-back", "patch": "breaks/478-second-row-back.diff",
+   "why": "the row of thin arrows with LIVE between them stands in the column again before, during and after practice on every wide screen", "mustFailIn": ["sideways-real-insets", "narrow-sideways", "laptop"]},
+  {"name": "steps-the-lesson-line-not-the-run", "patch": "breaks/478-steps-the-lesson-line-not-the-run.diff",
+   "why": "the triangles step the lesson's own line again, so where the run played on to a mate the first step back jumps over the moves after the line", "mustFailIn": ["kunal761"]},
+  {"name": "bulb-line-lost-for-black", "patch": "breaks/478-bulb-line-lost-for-black.diff",
+   "why": "before the first move is move 0 again, which playing Black it never is: the bulb's line is not drawn and the bulb switched on and off marks the run", "mustFailIn": ["small"]}
+ ],
+ "timeoutSec": 1200
+}

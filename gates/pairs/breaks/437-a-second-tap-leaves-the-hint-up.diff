@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 4575eb4..600f98b 100644
+index a7085ed..6e21aca 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6742,7 +6742,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
-     /* batch 18 TS5 (jobs/a-tactics-hint-shows-after-a-wrong-move-2026-12-23, the audit's A6-01: 'after a wrong move a tap on Hint puts the hint in place of the
-        wrong-move line' - the button lit and nothing showed until a piece was tapped, on all 13 motifs): a tap on Hint opens the hint in the bubble, in place of
+@@ -6879,3 +6879,3 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest}){
         whatever it holds; a second tap, with the hint alone in it, puts it away. A wrong move with the hint open keeps the hint, under the line that says why. */
--    const tapHint=()=>{setShowHint(!(showHint&&!wrong));setWrong(false);setAnsHide(false);};
-+    const tapHint=()=>{setShowHint(true);setWrong(false);setAnsHide(false);};
+-    const tapHint=()=>{setShowHint(!(showHint&&!wrong));setWrong(false);setGoOpen(false);setAnsHide(false);};
++    const tapHint=()=>{setShowHint(true);setWrong(false);setGoOpen(false);setAnsHide(false);};
      const _mvB=(side)=>{if(tab!=='motifs')return null;
-       if(doneM&&!ansHide)return(<MvBubble key="ans" ct="tactics-answer" label="Answer" closeLabel="Close the answer" solo={!cur.explain} head={sanTx(solved?('✓ '+cur.san+', correct!'):('Answer: '+cur.san),true)} ink={solved?'ok':'info'} onClose={()=>setAnsHide(true)} side={side} z={6} sq={cur.to} sqAt={_sqAt(toRC)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(cur.explain,true)}</MvBubble>);
-       if(wrong&&!doneM&&!ansHide){const w=mvSplit(wrongTxt||'Not the key move. Try again.');return(<MvBubble key="wrong" ct="tactics-wrong" label="About your move" closeLabel="Close" solo={!w.body&&!showHint} head={w.head?sanTx(w.head,true):null} ink="bad" onClose={()=>{setAnsHide(true);setShowHint(false);}} side={side} z={6} sq={wrongSq?alg(wrongSq[0],wrongSq[1]):undefined} sqAt={_sqAt(wrongSq)} topAt={_topAt} botAt={_botAt} cover={_cover}>{sanTx(w.body,true)}{showHint&&<>{' '}<MvHint words={cur.hint} under/></>}</MvBubble>);}

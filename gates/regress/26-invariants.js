@@ -712,8 +712,17 @@ const PIN_ROWS=[
    at:['kunal730/lesson-complete','se/lesson-complete','short375/lesson-complete'],
    why:'Lesson practice row at Complete!: the Next-lesson label is 16px where its three neighbours are 18px (the Try again pin, moved with the slot).'},
   {sig:'Analyze this line|Flip board|More for this lesson', h:{'*':[23.5,25,29.3]}, spread:5.8, /* RE-PINNED batch 17 QA43: More is the svg (box 29.3); the BOX spread is the known box-vs-ink inversion - the INK is equal, TC-INV-02g (0.15px) */ /* NEW PIN batch 17 LY20 (his q6 = Desk 202 A, pick A): Flip is the foot row's last button now, beside Analyze and More - the three icons' boxes (flip 23.5, analyze 25, the dots' line box 26), measured on trial a77d63a1363d; equal ink per row is QA43's */
-   at:['kunal730/lesson-practice','se/lesson-practice','short375/lesson-practice','kunal730/lesson-complete','se/lesson-complete','short375/lesson-complete'],
+   at:['kunal730/lesson-practice','se/lesson-practice','short375/lesson-practice'],
    why:'Lesson practice foot row since LY20: Analyze, More and Flip side by side; the boxes differ by icon (RowIcon per-icon K and the dots glyph), the known box-vs-ink inversion.'},
+  // NEW PINS #557 B5, LS22 (jobs/one-set-of-move-buttons-in-lessons-2026-12-23): once practice is over Back a move and Forward a move stand at the row's two ends, the 27 box the
+  // demo row's and Play's step triangles have, and under 360 wide Analyze is a More-sheet row, as in the demo. The three lesson-complete states move here from the pin above; the
+  // heights are that pin's own with the two 27s. WRITTEN FROM THE CODE AND THOSE PINS, not from a run of this gate (named so in the hand-back).
+  {sig:'Analyze this line|Back a move|Flip board|Forward a move|More for this lesson', h:{375:[23.5,25,27,27,29.3]}, spread:5.8,
+   at:['kunal730/lesson-complete','short375/lesson-complete'],
+   why:'Finished lesson foot row (LS22): the two step triangles at its ends beside Analyze, More and Flip; the boxes differ by icon, the known box-vs-ink inversion.'},
+  {sig:'Back a move|Flip board|Forward a move|More for this lesson', h:{320:[23.5,27,27,29.3]}, spread:5.8,
+   at:['se/lesson-complete'],
+   why:'The same row at 320 wide, where Analyze is a More-sheet row.'},
   // NEW PINS [batch 13 red repair; 1cc57a16, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18, Kunal's Q24 'A: icons only'].
   // The rows below were words before that commit (one text line box, spread 0) and are icons only now, each the shared RowBtn at one 44-tall
   // box (gate 172 TC-R237c); what spreads is each icon's svg box (RowIcon's per-icon ROW_ICON_K), the box-vs-ink inversion this table already

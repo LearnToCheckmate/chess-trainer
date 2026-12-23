@@ -1,0 +1,29 @@
+{
+ "job": "tactics-and-strategy-reopen-where-you-left-off-2026-12-23--a-gallery-card",
+ "about": "Batch 18 TS7, gate 462's gallery block (the lead: 'only his own leaving counts: a gallery card or a link that opens a motif does not move his place'): the dev gallery's board card opens Tactics 33 seconds in and taps Strategy 8 later; the page opens for it on motif 1 and idea 1, as its captions say, nothing is written over the kept place, and his motif 12 and idea 3 are there after it. Graded at 375x761. NOT COVERED: the other cards that open the page (LSN, ROW, SBD, SRW: the same prop, set wherever a card is running).",
+ "gate": "gates/regress/462-tactics-and-strategy-reopen-where-you-left-off.js",
+ "build": "always",
+ "timeoutSec": 900,
+ "checks": [
+  "TC-TS7"
+ ],
+ "env": {
+  "CT_G462_BLOCKS": "gallery"
+ },
+ "situations": [
+  {
+   "name": "his phone (375x761)",
+   "match": "^kunal761: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-gallery-card-moves-his-place",
+   "patch": "breaks/462-a-gallery-card-moves-his-place.diff",
+   "why": "the page does not know a card opened it: it opens where he left off, the card's captions are wrong, and the card's own steps write over his place",
+   "mustFailIn": [
+    "his phone (375x761)"
+   ]
+  }
+ ]
+}

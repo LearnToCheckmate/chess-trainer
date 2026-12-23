@@ -1,0 +1,66 @@
+{
+ "job": "game-card-first-guess-looks-like-a-guess-2026-12-23",
+ "about": "RV60 (batch 18): until a review has counted a game, its card in Your games shows the background pass's numbers as the guess they are: grey, in hollow boxes, in a lighter weight, and without the mark that says the opponent played a Brilliant. Graded, the whole of gate 485: the audit's own game before and after its review from the list, and five stored games side by side at his phone (Classic and Medieval), a narrow phone and his phone sideways with its insets. The breaks: the guess is drawn in its grades' colours again; the opponent's mark shows on a guess again; a review's own counts are drawn as a guess. NOT COVERED: how far off the guess can be (unchanged), and the grade filter, which still looks through the guesses.",
+ "gate": "gates/regress/485-a-guess-looks-like-a-guess.js",
+ "checks": [
+  "TC-RV60-[a-h] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the audit's game, before and after its review (kunal761)",
+   "match": "^kunal761: TC-RV60-[a-d] "
+  },
+  {
+   "name": "both looks on his phone (kunal761)",
+   "match": "^kunal761: TC-RV60-[e-g] "
+  },
+  {
+   "name": "both looks in Medieval (kunal761)",
+   "match": "^kunal761 medieval: TC-RV60-[e-g] "
+  },
+  {
+   "name": "both looks on a narrow phone (se)",
+   "match": "^se: TC-RV60-[e-g] "
+  },
+  {
+   "name": "both looks on his phone sideways (w812h375)",
+   "match": "^w812h375: TC-RV60-[e-g] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-guess-in-full-colour",
+   "patch": "breaks/rv60-the-guess-in-full-colour.diff",
+   "why": "the first pass's numbers are drawn in the grades' colours, the blunder in red, as if a review had counted them: the finding itself",
+   "mustFailIn": [
+    "the audit's game, before and after its review (kunal761)",
+    "both looks on his phone (kunal761)",
+    "both looks in Medieval (kunal761)",
+    "both looks on a narrow phone (se)",
+    "both looks on his phone sideways (w812h375)"
+   ]
+  },
+  {
+   "name": "the-opponents-mark-on-a-guess",
+   "patch": "breaks/rv60-the-opponents-mark-on-a-guess.diff",
+   "why": "a card nobody has reviewed says that the opponent played a Brilliant",
+   "mustFailIn": [
+    "the audit's game, before and after its review (kunal761)",
+    "both looks on his phone (kunal761)",
+    "both looks on a narrow phone (se)"
+   ]
+  },
+  {
+   "name": "a-reviews-counts-look-like-a-guess",
+   "patch": "breaks/rv60-a-reviews-counts-look-like-a-guess.diff",
+   "why": "the review's own counts stay grey and its mark never shows, so the card never says that it knows",
+   "mustFailIn": [
+    "the audit's game, before and after its review (kunal761)",
+    "both looks on his phone (kunal761)",
+    "both looks on his phone sideways (w812h375)"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

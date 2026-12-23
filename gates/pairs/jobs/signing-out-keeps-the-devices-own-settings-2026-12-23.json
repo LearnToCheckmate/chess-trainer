@@ -1,0 +1,58 @@
+{
+ "job": "signing-out-keeps-the-devices-own-settings-2026-12-23",
+ "about": "batch 18 #557 B2, AC10 (two findings of the app audit, A7-07 and A7-14): the evaluation bar's place, the evaluation graph's size and the Coach look stay as he set them through Sign out, Delete account and another account signing in, as sound, colours and pieces do, while the account's own data is cleared; the Menu says so in words after each; and the style picker ticks the style the app is drawing - Classic with a Pro style stored and no Pro, the stored style with Pro (TC-AC10a..h, gate 473). NOT covered: what another account's own saved Coach look does when it comes down (gate 145); his look in the gallery set.",
+ "gate": "gates/regress/473-signing-out-keeps-the-devices-settings.js",
+ "checks": [
+  "^TC-AC10[a-h] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "sign-out",
+   "match": "^TC-AC10[a-h] Sign out: "
+  },
+  {
+   "name": "delete-account",
+   "match": "^TC-AC10[a-h] Delete account: "
+  },
+  {
+   "name": "another-account",
+   "match": "^TC-AC10[a-h] another account signing in: "
+  },
+  {
+   "name": "style-picker",
+   "match": "^TC-AC10[f-h] (Playful|Medieval) stored, "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-three-go-with-the-account",
+   "patch": "breaks/473-the-three-go-with-the-account.diff",
+   "why": "the bar's place, the graph's size and the Coach look are cleared with the account's data again, as before",
+   "mustFailIn": [
+    "sign-out",
+    "delete-account",
+    "another-account"
+   ]
+  },
+  {
+   "name": "the-tick-on-the-stored-style",
+   "patch": "breaks/473-the-tick-on-the-stored-style.diff",
+   "why": "the picker ticks the stored Pro style though the app draws Classic, as before",
+   "mustFailIn": [
+    "style-picker"
+   ]
+  },
+  {
+   "name": "nothing-of-the-account-is-cleared",
+   "patch": "breaks/473-nothing-of-the-account-is-cleared.diff",
+   "why": "a list of what to keep that grows too far: leaving keeps the last player's lessons, rating and names on the device",
+   "mustFailIn": [
+    "sign-out",
+    "delete-account",
+    "another-account"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

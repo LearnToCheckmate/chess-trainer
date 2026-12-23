@@ -1,0 +1,75 @@
+{
+ "job": "ipad-lesson-board-and-tactics-pieces-fill-their-room-2026-12-23",
+ "about": "LY33 (#557, batch 18 B13; one of the 47 audit fixes he picked on question 267, Wed 23 Dec, A5-08 and A6-10): on an iPad held upright the lesson's board is the screen's width, as Tactics' is, with both its rows whole under it; and on Tactics and Strategy a piece fills nine tenths of its square or more on every board larger than a phone's. Phones are unchanged. Gate 493, every line. NOT COVERED: an iPad at larger text, an upright computer window wider than 900 (the lesson's board loses its 820 limit there, as Tactics' has none), and his look on his iPad.",
+ "gate": "gates/regress/493-ipad-lesson-board-and-tactics-pieces-fill-their-room.js",
+ "checks": [
+  "TC-LY33[a-h] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "ipad-820x1180",
+   "match": "^w820h1180 "
+  },
+  {
+   "name": "ipad-820x1180-home-screen",
+   "match": "^w820h1180r "
+  },
+  {
+   "name": "tablet-700x1000",
+   "match": "^w700h1000 "
+  },
+  {
+   "name": "ipad-1180x820",
+   "match": "^w1180h820 "
+  },
+  {
+   "name": "computer-1360x900",
+   "match": "^w1360h900 "
+  },
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^se "
+  },
+  {
+   "name": "812x375-sideways",
+   "match": "^w812h375r "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-lesson-board-stops-at-two-thirds",
+   "patch": "breaks/493-the-lesson-board-stops-at-two-thirds.diff",
+   "why": "the tree before: an upright lesson's board is held to 0.66 of the screen's height, 763 of 820 on an iPad, with 89 points empty under its rows",
+   "mustFailIn": [
+    "ipad-820x1180",
+    "ipad-820x1180-home-screen",
+    "tablet-700x1000"
+   ]
+  },
+  {
+   "name": "the-pieces-stop-at-37",
+   "patch": "breaks/493-the-pieces-stop-at-37.diff",
+   "why": "the tree before: a piece on Tactics and Strategy is 37 points however large its square, a third of it on an iPad",
+   "mustFailIn": [
+    "ipad-820x1180",
+    "ipad-1180x820",
+    "computer-1360x900"
+   ]
+  },
+  {
+   "name": "the-pieces-change-on-phones-too",
+   "patch": "breaks/493-the-pieces-change-on-phones-too.diff",
+   "why": "the 37 limit is dropped everywhere, so the pieces on his phone grow from 37 to 44, which he did not ask for",
+   "mustFailIn": [
+    "kunal761",
+    "812x375-sideways"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}
