@@ -127,7 +127,7 @@ async function stopped(){
   await b.ctx.addInitScript(()=>{const pm=Worker.prototype.postMessage;Worker.prototype.postMessage=function(m,...a){if(window.__holdGo&&typeof m==='string'&&/^go /.test(m))return;return pm.call(this,m,...a);};});await b.open();
   try{
     await fourIn(b,{bot:'Pip',time:'3 min'});const s0=await seen(b);await b.page.evaluate(()=>{window.__holdGo=1;});await analyze(b);
-    const up=await b.page.locator('[data-ct="ana-stop"]').waitFor({state:'visible',timeout:30000}).then(()=>true,()=>false);const sum=!!(await b.rect('[data-ct="rev-summary"]'));
+    const up=await b.page.locator('[data-ct="ana-stop"]').waitFor({state:'visible',timeout:30000}).then(()=>true,()=>false);await b.settle(900);const sum=!!(await b.rect('[data-ct="rev-summary"]'));
     L.say(up&&!sum,T+'DENOMINATOR the review is still working',{up,sum});
     await b.tapCt('ana-stop',400);await P.tapBtn(b,/^Stop review$/,700);await P.ensureMovesShown(b).catch(()=>{});await b.settle(250);const s1=await seen(b);
     L.say(same(s0,s1)&&secs(s0.cb)-secs(s1.cb)<=3,T+'he is back at his game, as it was',{diff:diff(s0,s1),clocks:[s0.cb,s1&&s1.cb]});
