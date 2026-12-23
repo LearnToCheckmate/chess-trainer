@@ -633,7 +633,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
     let needed = false;
     try { needed = /[?&](g|game|join|review)=/.test(location.search) || !!localStorage.getItem('ct_signin_redirect'); } catch(e) {}
     if (needed) cloudStart();
-    else window.addEventListener('load', function(){ let n = 0;
+    else document.addEventListener('DOMContentLoaded', function(){ let n = 0;   // not 'load': a picture or a file that hangs would hold that back
       (function look(){
         if (document.getElementById('boot') && n++ < 200) { setTimeout(look, 50); return; }   // Home is not drawn yet (10 s at most)
         try { requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(cloudStart, 0); }); }); } catch(e) {}

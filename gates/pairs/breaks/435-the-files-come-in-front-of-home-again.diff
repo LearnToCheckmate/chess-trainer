@@ -7,5 +7,5 @@ index 6a9a96cc..95e13bc1 100644
      try { needed = /[?&](g|game|join|review)=/.test(location.search) || !!localStorage.getItem('ct_signin_redirect'); } catch(e) {}
 -    if (needed) cloudStart();
 +    if (true) cloudStart();
-     else window.addEventListener('load', function(){ let n = 0;
+     else document.addEventListener('DOMContentLoaded', function(){ let n = 0;   // not 'load': a picture or a file that hangs would hold that back
        (function look(){

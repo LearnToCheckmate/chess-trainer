@@ -14,7 +14,8 @@
 //   this start needs them - and a call made before they have run waits for them instead of answering 'cloud-not-ready'.
 // HOW: the four addresses are answered here with stand-ins (gates 171 and 428's way: the page's content security policy still sees www.gstatic.com),
 //   and this gate holds them, lets them go, refuses them or never answers. window.__cl keeps every call the stand-ins received.
-//  TC-SP4C-1 on a first visit Home's tiles are drawn before any Firebase file is asked for; then all four are.
+//  TC-SP4C-1 on a first visit Home's tiles are drawn before any Firebase file is asked for; then all four are, also when a picture on the page
+//            never arrives and the page never finishes loading.
 //  TC-SP4C-2 Sign in tapped twice while the files are held: no message, no pop-up yet, the button says "Opening sign-in…" whole; when they come, ONE
 //            pop-up, and he is signed in.
 //  TC-SP4C-3 the same first tap in the Home Screen app: one redirect when they come, no pop-up, and the mark for the way back is left.
@@ -63,7 +64,7 @@ const TIMER=(m)=>{window.__homeAt=null;const chk=()=>{if(window.__homeAt!=null)r
   new MutationObserver(chk).observe(document,{subtree:true,childList:true});
   if(m==='standalone'){try{Object.defineProperty(Navigator.prototype,'standalone',{configurable:true,get(){return true;}});}catch(e){}const mm=window.matchMedia.bind(window);window.matchMedia=function(q){if(/display-mode:\s*standalone/.test(String(q)))return {matches:true,media:q,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){},onchange:null,dispatchEvent(){return false;}};return mm(q);};}};
 const start=async(name,cfg,mode,opt)=>{const o=opt||{};const b=await L.launch(Object.assign({geo:o.geo||'kunal761',name:'g435'+name,store:Object.assign({ct_pool:'3'},o.store||{})},o.app?{app:o.app}:{}));await b.ctx.addInitScript(TIMER,o.display||'tab');const net=await wire(b,cfg,mode);
-  await b.ctx.route(/\/sw\.js(\?.*)?$/,r=>r.fulfill({status:200,contentType:'application/javascript',body:'/* an empty worker: gate 435 asks the page, not the worker */'}));const page=o.page||(process.env.CT_INDEX?PAGE:null);if(page)await b.ctx.route(/\/(index\.html)?(\?.*)?$/,r=>r.request().resourceType()==='document'?r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:page}):r.continue());
+  await b.ctx.route(/\/sw\.js(\?.*)?$/,r=>r.fulfill({status:200,contentType:'application/javascript',body:'/* an empty worker: gate 435 asks the page, not the worker */'}));if(o.stuck)await b.ctx.route(/\/stuck-435\.png/,()=>{});const page=o.page||(process.env.CT_INDEX?PAGE:null);if(page)await b.ctx.route(/\/(index\.html)?(\?.*)?$/,r=>r.request().resourceType()==='document'?r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:page}):r.continue());
   await b.open(o.open);return {b,net};};
 const cl=(b)=>b.page.evaluate(()=>{const c=window.__cl||{calls:[],watch:[]};return {calls:c.calls.slice(),watch:c.watch.slice(),home:window.__homeAt,ran:!!(window.CTCloud&&window.CTCloud._signIn),ready:!!(window.CTCloud&&window.CTCloud.ready)};});
 const until=async(b,ms,f)=>{const t0=Date.now();let v=await f();while(!v&&Date.now()-t0<ms){await b.settle(120);v=await f();}return v?Date.now()-t0||1:0;};
@@ -108,6 +109,9 @@ const blocks={
     L.say(inn>0&&n(c2,'popup')===1&&n(c2,'redirect')===0&&!/Sign-in (could|did) not/.test(t2),T+'TC-SP4C-2 when the files come there is one pop-up and he is signed in ('+inn+' ms after; pop-ups '+n(c2,'popup')+', redirects '+n(c2,'redirect')+')',{calls:c2.calls.slice(0,12)});errsOk(b,T);await b.close();
     const s=await start('a2',{},'hold',{geo:'se'});try{await sheet(s.b);await tapIn(s.b);}catch(e){L.note('se A: '+String(e).slice(0,140));}await s.b.settle(300);const w2=await button(s.b);
     L.say(!!w2&&/Opening sign-in…/.test(w2.t)&&w2.whole,'320x568 A: TC-SP4C-2 the waiting button is whole ("'+(w2&&w2.t)+'", '+(w2?Math.round(w2.l)+'..'+Math.round(w2.r):'-')+')',w2);errsOk(s.b,'320x568 A: ');await s.b.close();},
+  // ── S: a picture on the page that never arrives (the page never finishes loading) ──
+  S:async()=>{const T='kunal761 S: ';const {b,net}=await start('s',{},'ok',{stuck:true,page:PAGE.replace('<noscript>','<img alt="" src="./stuck-435.png" width="1" height="1"><noscript>')});const asked=await until(b,6000,async()=>net.files().length===4);const c=await cl(b);const rs=await b.page.evaluate(()=>document.readyState);
+    L.say(!!c.home&&asked>0&&rs==='interactive',T+'TC-SP4C-1 a picture that never arrives does not hold the files back (asked: '+net.files().length+' of 4 after '+asked+' ms, the page still loading: '+rs+')',{asked,rs});errsOk(b,T);await b.close();},
   // ── B: the Home Screen app: the first tap, then the way back from Google ──
   B:async()=>{const T='kunal761 B: ';const {b,net}=await start('b',{},'hold',{display:'standalone'});let ok=true;try{await sheet(b);await tapIn(b);}catch(e){ok=false;L.note(T+'tap: '+String(e).slice(0,140));}await b.settle(400);const c0=await cl(b);net.release();const went=await until(b,8000,async()=>n(await cl(b),'redirect')>0);const c1=await cl(b);const mark=await b.page.evaluate(()=>localStorage.getItem('ct_signin_redirect'));
     L.say(ok&&c0.calls.length===0&&went>0&&n(c1,'redirect')===1&&n(c1,'popup')===0&&!!mark,T+'TC-SP4C-3 the first tap in the Home Screen app goes to Google by one redirect when the files come, and leaves its mark ('+went+' ms after; redirects '+n(c1,'redirect')+', pop-ups '+n(c1,'popup')+')',{calls:c1.calls.slice(0,8),mark});errsOk(b,T);await b.close();},
@@ -144,6 +148,6 @@ const blocks={
 L.run(async()=>{
   L.note('index.html under test: '+path.relative(process.cwd(),IDX));if(on('N'))await blocks.N();
   // two different bundles cannot be open at once in one process (gates/lib.js), so M, which serves the app before this change, goes last and alone
-  const jobs=['H','A','B','C','R','G','V','F'].filter(on).map(k=>blocks[k]);let i=0;const lane=async()=>{while(i<jobs.length){const j=jobs[i++];try{await j();}catch(e){L.say(false,'a block threw: '+String(e&&e.stack||e).slice(0,300));}}};
+  const jobs=['H','A','B','C','R','G','V','F','S'].filter(on).map(k=>blocks[k]);let i=0;const lane=async()=>{while(i<jobs.length){const j=jobs[i++];try{await j();}catch(e){L.say(false,'a block threw: '+String(e&&e.stack||e).slice(0,300));}}};
   await Promise.all([lane(),lane(),lane()]);if(on('M'))await blocks.M();
 },'435-cloud-files-after-home');
