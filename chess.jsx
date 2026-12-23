@@ -4365,6 +4365,53 @@ function revStoreOf(pos,r){
   return {cpW,cp2W,bm:r?r.bestmove:null,alt:r?r.alt:null,pv:(r&&Array.isArray(r.pv))?r.pv.slice(0,16):null};}
 /* #375: the positions searched again from a cleared table - the move that allows a mate (at most 8) */
 function revMateFixes(evW,N){const _M=(v)=>Math.abs(v)>=90000;const f=[];for(let i=0;i<N;i++)if(_M(evW[i+1])&&!_M(evW[i]))f.push(i);return f.slice(0,8);}
+/* RV52 (batch 18, jobs/a-forced-reply-carries-its-score-back-before-a-move-is-called-a-slip-2026-12-23; Kunal, bug 6 of 11, about 10am ET Wed 23 Dec
+   2026; the app audit's finding A8-04): BEFORE A MOVE IS CALLED A SLIP. Hamppe v Meitner, Vienna 1872: 14...b6+ is the only move that draws, and a Quick
+   review called it an Inaccuracy and showed 14...bxc6, which loses, as best. The search of the position after it read +4.2 for White; the search one forced
+   move later read 0.0. TWO STEPS:
+     1 A FORCED REPLY CARRIES ITS SCORE BACK. A position with one legal move is the position after it, one move earlier, so it takes the score found after the
+       reply, and the bar does not move on a forced move. And when a CHECK leaves one reply and the score after it is REV_FORCED centipawns or more better for
+       the mover than the search before it knew, the move played is the best move there (for its own grade; the old best move becomes the second).
+     2 A BIG SLIP IS SEARCHED AGAIN. A move graded Inaccuracy or worse that swings by REV_AGAIN centipawns or more has its own position and the one after it
+       (after the reply, when that is forced) searched once more, REV_AGAIN_DX plies deeper than the review, each from a cleared table, and is graded on
+       those. They are kept with the review (entry.ag: i the plies, p position -> [evaluation, second line, best, second best, line]).
+   A MOVE IS ALWAYS GRADED ON TWO SCORES OF ONE DEPTH: the moves beside such a slip keep the scores they had, so no grade moves only because one of its two
+   numbers came from another depth, and the review's stored numbers (evW and its companions) stay the first search's, as every other reader of the cache
+   expects. Pure: the app, the regrade preview and the server review (functions/review-run.js) read the same functions. */
+const REV_FORCED=50;     // centipawns: how much better the score after a forced reply must be for the move played to become the best move
+const REV_AGAIN=150;     // centipawns: the swing at which a slip is searched again
+const REV_AGAIN_DX=4;    // plies deeper than the review's own depth
+const REV_FIRST_SHARE=0.8;   // the first pass's share of the waiting screen's bar; the second look fills the rest, so the bar and the time left count it from the start
+const _moveU=(m)=>rc2sq(m.fr,m.fc)+rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'');
+/* a score one move earlier: the same, but a mate is one move further off when the side to move is the side that mates */
+function revBack(v,side){if(!(Math.abs(v)>=90000))return v;const s=v>0?1:-1;if(Math.abs(v)===99950)return s*99900;return (s>0)===(side==='w')?v-s*100:v;}
+/* what each move is graded on: P[i] {bf,af,w2,b,alt} - the score before it and after it, the second line, the best and the second-best move - from the
+   review's numbers n {evW,ev2W,bU,aU} and its second look `ag`; F[i] says the move was the only legal one */
+function revPairs(res,n,ag){
+  const N=res.plies.length,F=res.plies.map((p,i)=>{try{return getLegal(res.positions[i]).length===1;}catch(e){return false;}}),ev=n.evW.slice(),turn=(i)=>res.positions[i].turn;
+  for(let i=N-1;i>=0;i--)if(F[i]&&typeof ev[i+1]==='number')ev[i]=revBack(ev[i+1],turn(i));
+  const P=res.plies.map((p,i)=>({bf:ev[i],af:ev[i+1],w2:F[i]||!n.ev2W?null:n.ev2W[i],b:F[i]?_moveU(p.move):(n.bU?n.bU[i]:null),alt:n.aU?n.aU[i]:null}));
+  for(let i=0;i+1<N;i++){if(F[i]||!F[i+1]||!isInCheck(res.positions[i+1].board,turn(i+1)))continue;
+    const x=P[i],me=turn(i),v=revBack(x.af,me),u=_moveU(res.plies[i].move);if(!((me==='w'?v-x.bf:x.bf-v)>=REV_FORCED))continue;
+    if(x.b!==u){x.w2=x.bf;x.alt=x.b;}x.bf=v;x.b=u;}
+  if(ag&&ag.p&&Array.isArray(ag.i))for(const i of ag.i){const r=revAfter(F,N,i),a=ag.p[i],b=ag.p[r],over=revOver(res.positions[r]);if(!a||!P[i]||(!b&&!over))continue;
+    let v=over?ev[r]:b[0];const fm=[];for(let k=r-1;k>i;k--){const w=revBack(v,turn(k));P[k].bf=w;P[k].af=v;fm.unshift(_moveU(res.plies[k].move));v=w;}
+    P[i]={bf:a[0],af:v,w2:a[1],b:a[2],alt:a[3],deep:true,pv:a[4]||null,pv1:fm.concat(b&&b[4]||[])};}
+  return {P,F,N};
+}
+/* the position whose score stands for "after move i": the next one, or the first after it that is not forced */
+function revAfter(F,N,i){let r=i+1;while(r<N&&F[r])r++;return r;}
+const revOver=(pos)=>{try{const s=getStatus(pos);return s==='checkmate'||s==='stalemate';}catch(e){return false;}};
+/* one move's grade, from its own two scores (X, revPairs) and what the move before it cost on ITS two (gradeHist reads that) */
+function revGradePly(res,X,i,wantMiss,q,okOverride,rule,more){
+  const x=X.P[i],y=X.P[i-1],ev={},bu={};ev[i]=x.bf;if(y){ev[i-1]=y.bf;ev[i]=y.af;bu[i-1]=y.b;}
+  return sfGradePly(res.positions[i],res.plies[i].move,x.bf,x.af,x.w2,x.b,x.alt,okOverride||null,rule,wantMiss,{...gradeHist(res,ev,bu,i,q),...(more||{})});
+}
+/* step 2's question: the plies to look at again and the positions to search for them (`grade(i)` is the review's own grade of ply i on the first numbers) */
+function revAgainAsk(res,X,grade){const i=[],p=new Set();
+  for(let k=0;k<X.N;k++){let g=null;try{g=grade(k);}catch(e){g=null;}if(!g||!g.cls||!/^(Inaccuracy|Mistake|Miss|Blunder)$/.test(g.cls.label)||!((g.loss||0)>=REV_AGAIN))continue;
+    i.push(k);const r=revAfter(X.F,X.N,k);p.add(k);if(!revOver(res.positions[r]))p.add(r);}
+  return {i,p:[...p].sort((a,b)=>a-b)};}
 /* #555 B2 (job 51, Kunal's card 71 of 23 Nov 2026, "build-as-shown"): THE SERVER REVIEW IS OFF. With it on, a review that has not been run
    at the level picked opens a start sheet - Review here (free, keep the app open, the level's time) or Review on the server (Pro: the app can
    be closed and a "Your review is ready" notification says when it is done). It stays off until Kunal has agreed its costs and a daily cap
@@ -4374,7 +4421,7 @@ const SRV_REVIEW_DEFAULT=false;
 const SRV_REVIEW=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_srvreview'):null;return v==='1'?true:v==='0'?false:SRV_REVIEW_DEFAULT;}catch(e){return SRV_REVIEW_DEFAULT;}})();
 /* the review cache's key of a game (importGame's evalCacheKey): the server writes its result under the same key */
 function evalCacheKeyOf(plies,fen){let h=5381;const str=plies.map(p=>p.san).join(' ')+'|sf18c'+(fen?'|'+fen:'');for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return 'g'+h.toString(36)+'-'+plies.length;}
-const GRADE_VER=(BRIL_RULE===3?7:BRIL_RULE===2?2:1)+(GRADES2?10:0);   /* BR14 (batch 18): rule 3 counts 7 since a move that only offers a trade is not Brilliant (Kunal's Desk 262, both tests), so every saved review re-grades once from its own cached numbers with no engine - 17 by default. */   /* BR10 (batch 18): rule 3 counts 6 since the line reads the Quick numbers and the cap is waived at +5 (Kunal's Desk 250, rule E), so every saved review re-grades once - 16 by default; a saved Quick review re-grades from its own cached numbers with no engine. */   /* BR7 (batch 17): rule 3 counts 5 since clause A's line moved to 3.6754 (Kunal's Desk 191, rule A), so every saved review re-grades once - 15 by default. */   /* #554 (his q9 answer A, 1 Dec): rule 3 counts 4 since #554's take test and claim checker changed what it grades (seat B3, items 83/84/109), so every saved review re-grades once and shows its changes the next time it is opened - 14 by default. ONE bump for both of #554's grade changes (his q10 note: 'not twice'): the 64 MB table (REVIEW_HASH_MB) changes new searches only; saved reviews re-grade from their cached evaluations. */   // #550 items (17) and (20): the ones digit is the brilliant rule (3 rule 3, the default; 2 the #549 rule; 1 the old one), plus 10 with item (20)'s grades on - so 13 by default
+const GRADE_VER=(BRIL_RULE===3?8:BRIL_RULE===2?2:1)+(GRADES2?10:0);   /* RV52 (batch 18): 8 since a forced reply carries its score back and a big slip is searched again before it is called one - 18 by default. */   /* BR14 (batch 18): rule 3 counts 7 since a move that only offers a trade is not Brilliant (Kunal's Desk 262, both tests), so every saved review re-grades once from its own cached numbers with no engine - 17 by default. */   /* BR10 (batch 18): rule 3 counts 6 since the line reads the Quick numbers and the cap is waived at +5 (Kunal's Desk 250, rule E), so every saved review re-grades once - 16 by default; a saved Quick review re-grades from its own cached numbers with no engine. */   /* BR7 (batch 17): rule 3 counts 5 since clause A's line moved to 3.6754 (Kunal's Desk 191, rule A), so every saved review re-grades once - 15 by default. */   /* #554 (his q9 answer A, 1 Dec): rule 3 counts 4 since #554's take test and claim checker changed what it grades (seat B3, items 83/84/109), so every saved review re-grades once and shows its changes the next time it is opened - 14 by default. ONE bump for both of #554's grade changes (his q10 note: 'not twice'): the 64 MB table (REVIEW_HASH_MB) changes new searches only; saved reviews re-grade from their cached evaluations. */   // #550 items (17) and (20): the ones digit is the brilliant rule (3 rule 3, the default; 2 the #549 rule; 1 the old one), plus 10 with item (20)'s grades on - so 13 by default
 const gradeVerOf=(st)=>(st&&st.gv!==undefined)?st.gv:1;
 /* A cached tally is usable when its grading version is the current one. A src:'review' tally is ALSO left
    alone when stale, and that is not an oversight: the background pass can only produce a depth-2 ESTIMATE, so
@@ -4400,6 +4447,7 @@ function revQ16At(i,quick,kept){
 function revQuickOf(c,N,positions){
   if(!c||!evCacheWhole(c,N,positions))return null;const evW=c.evW.slice();
   for(let i=0;i<=N;i++){const _p=positions[i];try{if(_p&&getStatus(_p)==='checkmate')evW[i]=(_p.turn==='w')?-99950:99950;}catch(e){}}
+  for(let i=N-1;i>=0;i--){try{if(typeof evW[i+1]==='number'&&getLegal(positions[i]).length===1)evW[i]=revBack(evW[i+1],positions[i].turn);}catch(e){}}   // RV52: as the Quick review grades them
   return {evW,bU:c.bU||null};}
 /* BR10: THE QUICK NUMBERS ARE SEARCHED, NOT READ OFF THE DEEPER SEARCH AS IT PASSES DEPTH 16. Measured (seat B4, 23 Dec 2026, the app's engine in
    node at the app's own cadence, Hash 64, MultiPV 2, 51 candidate moves of his saved reviews): the depth-16 readings a depth-18 search prints on
@@ -4434,6 +4482,7 @@ async function revQ16Fill(res,want,kept,grp){
     const fixB=_M(w[i+1])&&!_M(w[i]),fixA=typeof w[i+2]==='number'&&_M(w[i+2])&&!_M(w[i+1]);   /* both read off the first pass, as revMateFixes reads them */
     if(fixB)await again(i,w,b);
     if(fixA)await again(i+1,w,b);
+    if(typeof w[i+2]==='number'){try{if(getLegal(res.positions[i+1]).length===1)w[i+1]=revBack(w[i+2],res.positions[i+1].turn);}catch(e){}}   // RV52: a forced reply carries its score back
     kept[i]=[w[i],w[i+1],b[i]||null];n++;
   }
   return n;}
@@ -4629,12 +4678,13 @@ function regradeGame(res,cache,userColor,rule,oldVer,quick){   // BR10: quick = 
   /* #550 antagonist A round 2 (P2): the Best/Great split is the summary's (effLabel over the game's own book plies), so a book-range ply that a regrade moves
      between Brilliant and Best/Great moves the split only where the summary would have counted it */
   let _bk=0;try{_bk=(res.positions&&res.positions[0]&&toFEN(res.positions[0]).split(' ')[0]===START_PLACEMENT)?(openingBookPlies(res.plies.map(p=>p.san),res.positions)||0):0;}catch(e){_bk=0;}
+  const _prs=revPairs(res,{evW,ev2W:cache.ev2W,bU:cache.bU,aU:cache.aU},cache.ag||null);   // RV52
   let _bkO=_bk,_bkN=_bk;   // #553: each run's own book, cut at its own first Mistake, Blunder or Miss (bookSound, applied as the plies are graded)
   for(let i=0;i<N;i++){
     const pos=res.positions[i],pl=res.plies[i].move,ev2=cache.ev2W?cache.ev2W[i]:null,bu=cache.bU?cache.bU[i]:null,au=cache.aU?cache.aU[i]:null;
     const _h=gradeHist(res,evW,cache.bU,i,q),_oV=(oldVer||1)%10,_oR=_oV>=3?3:_oV,_hO={..._h,grades2:(oldVer||1)>=10,lineA:(_oV===3||_oV===4)?BRIL_A:undefined,ruleE:_oV>=6?undefined:false,tradeTests:_oV>=7?undefined:false};   /* BR10: a review stamped 5 or lower was graded before rule E (the line on its own numbers, the cap always asked); BR14: one stamped 6 or lower before the two trade tests */   // the stored review's own rule and grades; BR7: a rule-3 review stamped 3 or 4 was graded with clause A at 8.2096
-    const nw=sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,null,rule,false,_h);   // rule: the app's own (BRIL_RULE) unless a caller names one
-    const ol=_oR===1?sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,brilliantV1ok,1,false,_hO):sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,null,_oR,false,_hO);
+    const nw=revGradePly(res,_prs,i,false,q,null,rule);   // rule: the app's own (BRIL_RULE) unless a caller names one; RV52: on the move's own two scores
+    const ol=_oV>=8?revGradePly(res,_prs,i,false,q,null,_oR,_hO):_oR===1?sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,brilliantV1ok,1,false,_hO):sfGradePly(pos,pl,evW[i],evW[i+1],ev2,bu,au,null,_oR,false,_hO);
     rows.push(nw);
     const NL=nw.cls.label,OL=ol.cls.label;if(i<_bkO&&bookBreaks(OL))_bkO=i;if(i<_bkN&&bookBreaks(NL))_bkN=i;if(NL===OL)continue;
     const mc=pos.turn,mine=!userColor||mc===userColor;   // #549 item (66): the position's side to move, so a set-up game starting with Black is attributed right
@@ -7978,7 +8028,7 @@ function AppMain(){
      which gives the real time left. anaStopRef holds the running review's stop handle, so the Stop control can end it; anaStopAsk is
      its one question (Stop review / Keep going). revReady is the "Your review is ready" banner, for a review that finished while he
      was on another screen. */
-  const [anaView,setAnaView]=useState(null);const [anaCur,setAnaCur]=useState(0);const [anaClock,setAnaClock]=useState(null);
+  const [anaView,setAnaView]=useState(null);const [anaCur,setAnaCur]=useState(0);const [anaClock,setAnaClock]=useState(null);const [anaAgain,setAnaAgain]=useState(false);   /* RV52: true while the big slips are looked at again: the waiting line says so */
   /* #554, his recording of 1:09pm Fri 27 Nov (jobs/review-waiting-board-plays-the-game-in-order-2026-12-01): the waiting board followed
      anaCur, the group the pool finished LAST, and the pool's workers finish groups out of order - so the board jumped between the parts being
      checked and then sat still. It now plays the game from move 1 IN ORDER: anaShow steps one ply at a time, every ANA_STEP_MS (300: at 600 a Quick review of the Opera Game reached 30 per cent with the board on move 7), toward the
@@ -10470,7 +10520,7 @@ function AppMain(){
        failure panel: "The review stopped before it finished." with Try again (the same game, from the start) and Back to games. */
     const _anaStop={on:false};if(_deep)deepStopRef.current=_anaStop;if(_grow)growStopRef.current=_anaStop;   /* RV46 part 2: a growth can be stopped when he swipes to another game (stopGrow) */
     const _main=!_deep&&!_grow;   /* #553 (long reviews): the review the waiting screen shows - not a deeper pass behind an open review, not a growth */
-    if(_main){anaStopRef.current=_anaStop;setAnaStopAsk(false);setAnaView(null);setAnaCur(0);setAnaShow(0);setAnaClock(null);setRevReady(null);revFlipPendRef.current=null;}
+    if(_main){anaStopRef.current=_anaStop;setAnaStopAsk(false);setAnaView(null);setAnaCur(0);setAnaShow(0);setAnaClock(null);setAnaAgain(false);setRevReady(null);revFlipPendRef.current=null;}
     const _setP=(f)=>{if(_deep){if(deepStopRef.current===_anaStop)setDeepRun(d=>d?{...d,f}:d);}else if(_grow){const _u=meta.live.url;setNewRun(d=>(d&&d.url===_u)?{...d,f}:d);}else setProgress(f);};   /* RV46: a growth reports to the new-moves line */   /* #553: a deeper pass reports to its own line, never to the analysing panel */
     try{
     /* #549 item (30), jobs/review-accuracy-and-grade-counts-depend-on-machine-load-2026-10-04: WHICH GRADER REVIEWS THE GAME MUST NOT
@@ -10516,7 +10566,16 @@ function AppMain(){
          the review (entry.q16), so its grades do not move when the Quick review leaves the cache. A deeper review saved before this build whose
          Quick review is gone has none: it grades on its own numbers, as it did, until its next review. _eng.q16 says where they came from. */
       const _q16={},_qPre={};let _qOn=false;
-      const _grC=new Array(N);const _gr=(i)=>_grC[i]!==undefined?_grC[i]:(_grC[i]=sfGradePly(res.positions[i],res.plies[i].move,evW[i],evW[i+1],ev2W[i],bU[i],aU[i],null,undefined,MISSED_BRIL,gradeHist(res,evW,bU,i,_qOn?{quick:null,kept:_q16}:null)));
+      /* RV52: _prs is what each move is graded on (revPairs over the numbers above and the second look _ag); _lookAgain asks which slips need the second look, has
+         `run(positions)` search the ones not held, and grades afresh. A position no engine finished leaves its slip graded on the first numbers. */
+      let _ag=null,_prs0=null;const _prs=()=>_prs0||(_prs0=revPairs(res,{evW,ev2W,bU,aU},_ag));
+      const _grC=new Array(N);const _gr=(i)=>_grC[i]!==undefined?_grC[i]:(_grC[i]=revGradePly(res,_prs(),i,MISSED_BRIL,_qOn?{quick:null,kept:_q16}:null));
+      const _lookAgain=async(run)=>{const ask=revAgainAsk(res,_prs(),_gr),have=(_ag&&_ag.p)||{},need=ask.p.filter(k=>!have[k]),kp={};
+        for(const k of ask.p)if(have[k])kp[k]=have[k];
+        if(need.length){const got=await run(need);for(const k of need){const r=got[k];if(r&&r.ok&&(r.mate!=null||r.cp!=null)){const v=revStoreOf(res.positions[k],r);kp[k]=[v.cpW,v.cp2W,v.bm,v.alt,v.pv];}}}
+        _ag={i:ask.i,p:kp};_prs0=null;{const F=_prs().F;for(const i of ask.i)for(let k=i,e=Math.min(N-1,revAfter(F,N,i));k<=e;k++)_grC[k]=undefined;}/* the slips, a forced reply between, and the next move (it reads what the slip cost) are graded again; the rest keep theirs */_eng.again={slips:ask.i.length,positions:ask.p.length,searched:need.length};return need.length;};
+      /* the lines a slip's sheet and threat are read from: its own second look's when it had one */
+      const _preL=(i)=>{const x=_prs().P[i];return x.deep?x.pv:pvU[i];},_postL=(i)=>{const x=_prs().P[i];return x.deep?x.pv1:pvU[i+1];},_repU=(i)=>{const x=_prs().P[i];return x.deep?((x.pv1&&x.pv1[0])||null):bU[i+1];};
       const _qStep=async(kept,grp)=>{if(_lv<=0)return false;const want=revQ16Want(N,_gr);const st={want:want.length,quick:0,kept:0,searched:0,none:0};_eng.q16=st;if(!want.length)return false;
         let Q=null;try{Q=revQuickOf(evalCacheAll()[_ckOf(0)],N,res.positions);}catch(e){Q=null;}
         let fresh=false;
@@ -10533,6 +10592,7 @@ function AppMain(){
         /* #371: reviews cached before the mate-0 fix hold the mated side as the winner at a checkmate; the position itself says who is mated, so patch on read rather than throw the cache away (the #343 lesson) */
         for(let i=0;i<=N;i++){const _p=res.positions[i];try{if(_p&&getStatus(_p)==='checkmate')evW[i]=(_p.turn==='w')?-99950:99950;}catch(e){}}
         _eng.path='cache';_eng.cached=true;
+        if(_hit.ag&&typeof _hit.ag==='object'&&_hit.ag.p)_ag=_hit.ag;   /* RV52: the second look kept with the review */
         /* BR10: the stored deeper review's Quick numbers (the cache's Quick review, else the entry's own); kept with the entry when the Quick review supplied them */
         try{if(await _qStep(_hit.q16||null,null)){_hit.q16={...(_hit.q16||{}),..._q16};evalCacheSet(_ck,_hit);}}catch(e){}
         /* #555 B2, the job's step (6) (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04): A REVIEW
@@ -10627,6 +10687,7 @@ function AppMain(){
             for(let i=0;i<M;i++){evW[i]=c.evW[i];ev2W[i]=c.ev2W?c.ev2W[i]:null;bU[i]=c.bU[i];aU[i]=c.aU[i];pvU[i]=Array.isArray(c.pvU)?(c.pvU[i]||null):null;_pre.add(i);}
             if(c.thU&&typeof c.thU==='object')for(const k of Object.keys(c.thU)){if(+k<M-1)thU[k]=c.thU[k];}
             if(c.d2U&&typeof c.d2U==='object')for(const k of Object.keys(c.d2U)){if(+k<M)d2U[k]=c.d2U[k];}
+            if(c.ag&&c.ag.p)_ag={i:[],p:{...c.ag.p}};   /* RV52: each was searched alone from a cleared table, so it is the longer game's answer too */
             if(c.q16&&typeof c.q16==='object')for(const k of Object.keys(c.q16)){if(+k<M-1)_qPre[k]=c.q16[k];}   /* BR10: the shorter review's Quick numbers, for the moves whose two positions it holds */
             _eng.prefix=M;}}catch(e){}}
         const _skip=new Set();   /* the positions of the table groups taken whole from the shorter review */
@@ -10653,14 +10714,14 @@ function AppMain(){
            groups (REV_TBLK positions), so while one hard endgame position searched (58 s and 90 s at depth 16, plies 69-77 of chess.com
            174055211202, measured here at pool 2) the line stood still for minutes. A position whose search has finished now counts at once
            (_inF, per group in flight); a group that is searched again starts its count again, and the shown count never goes back (_pTop). */
-        const _inF={};let _pTop=0;const _pNow=()=>{let x=done;for(const k in _inF)x+=_inF[k];const f=x/(N+1);if(f>_pTop)_pTop=f;_setP(_pTop);};
+        const _inF={};let _pTop=0;const _pNow=()=>{let x=done;for(const k in _inF)x+=_inF[k];const f=x/(N+1);if(f>_pTop)_pTop=f;_setP(_pTop*REV_FIRST_SHARE);};
         const _block=async(ev0,lo,hi)=>{for(let g=lo;g<=hi;g+=_TBLK){if(_anaStop.on)return;const g1=Math.min(hi,g+_TBLK-1);
           const ev=(i,f)=>{if(i===g)_inF[g]=0;return Promise.resolve(ev0(i,f)).then(r=>{if(_okR(r)&&!_anaStop.on&&_inF[g]!=null){_inF[g]=i-g+1;_pNow();}return r;});};
           {let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(pf){for(let i=g;i<=g1;i++){_skip.add(i);done++;}if(_main)setAnaCur(g1);_pNow();continue;}}   /* batch 17 RV2: taken whole from the shorter review */
           const _was=_hasG(g,g1);const rs=_was?Array.from({length:g1-g+1},(_,j)=>_part[g+j]):await _group(ev,g,g1);if(_anaStop.on)return;/* A3-5: nothing a stopped run computed reaches the store or the progress ring */delete _inF[g];for(let i=g;i<=g1;i++){_store(i,rs[i-g]);done++;}
           if(!_was&&!_deep&&!_grow){const _kp={};for(let i=g;i<=g1;i++)_kp[i]=rs[i-g];anaPartPut(_ck,_kp);}
           if(_main)setAnaCur(g1);_pNow();}};
-        if(_main){let _rz=0;for(let g=0;g<=N;g+=_TBLK){const g1=Math.min(N,g+_TBLK-1);let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(_hasG(g,g1)||pf)_rz+=g1-g+1;}setAnaClock({t:Date.now(),p:_rz/(N+1)});}
+        if(_main){let _rz=0;for(let g=0;g<=N;g+=_TBLK){const g1=Math.min(N,g+_TBLK-1);let pf=true;for(let i=g;i<=g1;i++)if(!_pre.has(i)){pf=false;break;}if(_hasG(g,g1)||pf)_rz+=g1-g+1;}setAnaClock({t:Date.now(),p:_rz/(N+1)*REV_FIRST_SHARE});}
       if(_slots.length>=1){
         _eng.workers=_slots.length;
         /* batch 18 RV18 (the same job): A WORKER THAT IS FREE TAKES THE NEXT GROUP. Each worker used to own a fixed block of the game
@@ -10698,6 +10759,15 @@ function AppMain(){
         }
       }catch(e){}
       if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
+      /* RV52, step 2: the two positions of each big slip searched again REV_AGAIN_DX plies deeper, each from a cleared table, across the pool's workers (else on
+         the analysis worker) - so the answer does not depend on how many there are. */
+      try{const _sl5=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
+        await _lookAgain(async(ps)=>{const got={};let k=0,dn=0;if(_main&&!_anaStop.on)setAnaAgain(true);
+          const one=async(ev)=>{while(k<ps.length&&!_anaStop.on){const q=ps[k++];let r=null;try{r=await ev(q);}catch(e){r=null;}got[q]=r;dn++;if(!_anaStop.on)_setP(REV_FIRST_SHARE+(1-REV_FIRST_SHARE)*dn/ps.length);}};
+          if(_sl5.length)await Promise.all(_sl5.map(sl=>one((q)=>sfEvalOn(sl,_fen(q),MT,true,_dx+REV_AGAIN_DX))));else await one((q)=>_onAna(()=>_ev1(_fen(q),MT,16+REV_AGAIN_DX,true)));return got;});
+      }catch(e){if(e&&e.ctStop)throw e;}
+      if(_anaStop.on){const _x=new Error('review-stopped');_x.ctStop=true;throw _x;}
+      _setP(1);
       /* BR10: a deeper review's candidate Brilliants are searched at the Quick depth (see _qStep), on a pool worker or else the analysis worker:
          the run of positions one after another, the first from a cleared table, tried twice. Its own loop and not _group, so the waiting
          screen's board and the review's retry and abandon counts are left alone. A run that does not finish leaves that move graded on the
@@ -10718,14 +10788,14 @@ function AppMain(){
          sheet's threat. One search per slip, on a fresh table, at the review's own depth; a search that does not finish leaves that slip
          with no threat (and so no threat sentence), never a partial one. */
       try{const _sl3=sfPoolRef.current.filter(x=>x.ready&&!x.dead);
-        for(let i=0;i<N;i++){if(thU[i]||!pvU[i]||!pvU[i+1])continue;let g=null;try{g=_gr(i);}catch(e){}
+        for(let i=0;i<N;i++){if(thU[i]||!_preL(i)||!_postL(i))continue;let g=null;try{g=_gr(i);}catch(e){}
           const _L=g&&g.cls&&g.cls.label;if(!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test(_L||''))continue;
-          const post=res.positions[i+1];const rp=(bU[i+1]&&uciToMove(post,bU[i+1]))||(res.plies[i+1]&&res.plies[i+1].move)||null;if(!rp)continue;
+          const post=res.positions[i+1];const rp=(_repU(i)&&uciToMove(post,_repU(i)))||(res.plies[i+1]&&res.plies[i+1].move)||null;if(!rp)continue;
           const g3=makeMove(post,rp);const Ot=post.turn,M=Ot==='w'?'b':'w';if(isInCheck(g3.board,M))continue;const nf=toFEN({...g3,turn:Ot,ep:null});
           let r3=null;try{r3=(await _group(_sl3.length?((j,f)=>sfEvalOn(_sl3[0],nf,MT,true,_dx)):((j,f)=>_onAna(()=>_ev1(nf,MT,16,true))),0,0))[0];}catch(e){if(e&&e.ctStop)throw e;r3=null;}
           if(_okR(r3)&&Array.isArray(r3.pv)&&(r3.mate!=null||r3.cp!=null))thU[i]={rep:fxU(rp),pv:r3.pv.slice(0,16),cpW:r3.mate!=null?(r3.mate>0?(100000-r3.mate*100):(-100000-r3.mate*100)):r3.cp};}
       }catch(e){if(e&&e.ctStop)throw e;}
-      if(!_eng.abandoned){evalCacheSet(_ck,{evW,ev2W,bU,aU,pvU,thU,det:1,...(Object.keys(_q16).length?{q16:_q16}:{})});anaPartDrop(_ck);}   /* #553: cached whole, so its kept groups go */    // #549 item (30): det:1 marks output computed with every search finished (none abandoned)
+      if(!_eng.abandoned){evalCacheSet(_ck,{evW,ev2W,bU,aU,pvU,thU,det:1,...(Object.keys(_q16).length?{q16:_q16}:{}),...(_ag?{ag:_ag}:{})/* RV52 */});anaPartDrop(_ck);}   /* #553: cached whole, so its kept groups go */    // #549 item (30): det:1 marks output computed with every search finished (none abandoned)
       }
       /* #555 B2, his q7 (b) (Desk B16-Q7, 9 Dec 2026; jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04):
          A DRILL CARD NAMES A MATERIAL WIN ONLY WHEN TWO SEARCH DEPTHS AGREE ON IT. For every Mistake or Blunder whose best line (pvU, the
@@ -10738,6 +10808,7 @@ function AppMain(){
       try{const FX_D2=4;const _c2=evalCacheGet(_ck);if(_c2&&_c2.d2U&&typeof _c2.d2U==='object')Object.assign(d2U,_c2.d2U);
         const want=[];for(let i=0;i<N;i++){if(d2U[i]!==undefined||!Array.isArray(pvU[i])||!pvU[i][0])continue;let g=null;try{g=_gr(i);}catch(e){}
           const _L=(g&&(GRADES2?(g.cls&&g.cls.label):(g.sel||(g.cls&&g.cls.label))))||'';if(!/^(Mistake|Blunder)$/.test(_L))continue;
+          if(_prs().P[i].deep)continue;   /* RV52: its sheet's line is the deeper one and the first search's is the other depth (below) - no third search */
           const L1=fxLine(res.positions[i],pvU[i]);if(L1.mate||Math.abs(evW[i])>=90000||!(L1.net>=1))continue;want.push(i);}
         if(want.length&&!_anaStop.on){const sl=(await ensurePool(poolWanted())).filter(x=>x.ready&&!x.dead);let k=0,_new=0;
           const deeper=async(slot)=>{while(k<want.length&&!_anaStop.on){const i=want[k++];try{const pos=res.positions[i];const bm=uciToMove(pos,pvU[i][0]);if(!bm)continue;
@@ -10754,7 +10825,8 @@ function AppMain(){
          MessageChannel turn, not a timer, so a review left running in a hidden tab is not held to the browser's background timer rate. Nothing
          here reads state outside this review's own arrays, so the sheets are the same ones. */
       const _yield=()=>new Promise(r=>{try{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r();};c.port2.postMessage(0);}catch(e){setTimeout(r,0);}});
-      for(let i=0;i<N;i++){if(i%6===0)await _yield();try{if(!pvU[i]||!pvU[i+1])continue;const t=thU[i];const F=factSheet(res.positions[i],res.plies[i].move,{pre:{pv:pvU[i],cpW:evW[i]},post:{pv:pvU[i+1],cpW:evW[i+1]},rep:t?t.rep:null,thr:t||null,pre2:d2U[i]||null});if(F)out[i].fx=F;}catch(e){}}
+      for(let i=0;i<N;i++){if(i%6===0)await _yield();try{const _p=_preL(i),_q=_postL(i),_x=_prs().P[i];if(!_p||!_q)continue;const t=thU[i];const _2=_x.deep?((pvU[i]&&pvU[i][0]===_p[0])?pvU[i]:null):(d2U[i]||null);   /* RV52: the move's own two scores and lines; a slip looked at again names a material win only when its first search found the same move too */
+        const F=factSheet(res.positions[i],res.plies[i].move,{pre:{pv:_p,cpW:_x.bf},post:{pv:_q,cpW:_x.af},rep:t?t.rep:null,thr:t||null,pre2:_2});if(F)out[i].fx=F;}catch(e){}}
       // #357 done in a second pass because the line reads FORWARD from each move, so the whole
       // array has to exist first. Only the classes that are worth a demonstration carry one.
       for(let i=0;i<out.length;i++){
@@ -17320,8 +17392,9 @@ function AppMain(){
         const _ab=String(LV.about).replace(/(\d+) s$/,'$1 seconds').replace(/^about 1 min$/,'about 1 minute').replace(/(\d+) min$/,'$1 minutes');
         const _now=Date.now()+anaTick*0;let _left=null;if(anaClock&&progress>=anaClock.p+0.05&&_now-anaClock.t>=3000)_left=(_now-anaClock.t)/(progress-anaClock.p)*(1-progress)/1000;
         const _leftTxt=_left==null?(_ab+' in all'):(_left<60?'less than a minute left':('about '+Math.round(_left/60)+' minute'+(Math.round(_left/60)===1?'':'s')+' left'));
-        const _k=Math.min(N,Math.max(1,Math.round(progress*(N+1))));
-        anaTgtRef.current=Math.min(N,Math.round(progress*(N+1)));const _ci=av?Math.max(0,Math.min(N,anaShow)):0;   /* #554: the board walks the game in order (anaShow), not the group finished last (anaCur) */const _pos=av?av.positions[_ci]:null;const _lm=(av&&_ci>0&&av.plies[_ci-1])?av.plies[_ci-1].move:null;const _fl=!!(av&&av.flip);
+        const _f1=Math.min(1,progress/REV_FIRST_SHARE);   /* RV52: how far the first pass is; the rest of the bar is the second look */
+        const _k=Math.min(N,Math.max(1,Math.round(_f1*(N+1))));
+        anaTgtRef.current=Math.min(N,Math.round(_f1*(N+1)));const _ci=av?Math.max(0,Math.min(N,anaShow)):0;   /* #554: the board walks the game in order (anaShow), not the group finished last (anaCur) */const _pos=av?av.positions[_ci]:null;const _lm=(av&&_ci>0&&av.plies[_ci-1])?av.plies[_ci-1].move:null;const _fl=!!(av&&av.flip);
         const _bsMax=Math.min(boardPx,vp.w-16);const _bs=anaBs?Math.min(_bsMax,anaBs):_bsMax;   /* #554 item 1 (the review waiting board's 240 cap, decisions/the-screen-fit-and-board-size-job-goes-first-in-batch-15-2026-11-27): before its pre-paint fit it started at 240 whatever the screen; it starts at the full width now and the fit (anaBs, before paint) only takes off what the screen cannot hold */const _sq=_bs/8;const _gp=vp.h<640?6:9;
         const _rank=pzRank(pzSolvedMap);const _act=Math.min(_rank,PZ_TIERS.length-1);const _pzi=pzNextInTier(pzSolvedMap,_act);const _pz=PZ[_pzi];const _dTd=(daily&&daily.date===dstr(new Date()))?(daily.count||0):0;
         const _tryPz=()=>{setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMistakeMode(false);setOpenIdx(null);setMode('puzzle');pzEnterBrowse(_pzi,_act);};
@@ -17337,7 +17410,7 @@ function AppMain(){
           </div>
           <div data-ct="ana-strip" role="progressbar" aria-label="Review progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} style={{width:_bs,height:4,flexShrink:0,borderRadius:2,background:'rgba(255,255,255,.12)',overflow:'hidden',marginTop:-5}}><div data-ct="ana-strip-fill" style={{width:Math.max(0,Math.min(100,progress*100))+'%',height:'100%',background:'var(--ac)',transition:'width .3s ease'}}/></div>
           <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:2,textAlign:'center',width:'100%'}}>
-            <div data-ct="ana-progress" style={{fontSize:'clamp(15px,3.9vw,17px)',color:'#fff',fontWeight:800}}>{anaLoadAt?('Loading the Stockfish engine… '+Math.max(0,Math.round((Date.now()-anaLoadAt)/1000))+'s'):(N?('Analyzing move '+_k+' of '+N+' · '+pct+'%'):('Analyzing your game · '+pct+'%'))}</div>
+            <div data-ct="ana-progress" style={{fontSize:'clamp(15px,3.9vw,17px)',color:'#fff',fontWeight:800}}>{anaLoadAt?('Loading the Stockfish engine… '+Math.max(0,Math.round((Date.now()-anaLoadAt)/1000))+'s'):(N&&anaAgain?('Checking big mistakes again · '+pct+'%')/* RV52 */:N?('Analyzing move '+_k+' of '+N+' · '+pct+'%'):('Analyzing your game · '+pct+'%'))}</div>
             {/* #553: the loading sentence and the time line share one cell as tall as the taller of the two, so the screen keeps its height
                 when the engine answers (the row that can change reserves its space; the board is fitted once and never moves) */}
             {(()=>{const _lt='The review starts as soon as the engine is ready, so every move is graded the same way. On a busy phone this can take a minute.';const _tt=LV.name+' review · '+_leftTxt;const _st={gridArea:'1 / 1',fontSize:'clamp(13.5px,3.4vw,14px)',color:'rgba(255,255,255,.7)',fontWeight:600,lineHeight:1.35};return(

@@ -28,6 +28,8 @@ const ROOTS = [
   "sfGradePly", "gradeHist", "MISSED_BRIL", "GRADES2", "GRADE_VER", "fxLine", "fxU",
   // BR10: a deeper review's Quick numbers for its candidate Brilliants (which moves, and their depth-16 searches)
   "revQ16Want", "revQ16Fill",
+  // RV52: each move's own two scores (a forced reply's score carried back, a big slip's two searched again), its grade, and which positions to search again
+  "revPairs", "revGradePly", "revAgainAsk", "REV_AGAIN_DX",
 ];
 
 function blocksOf(src) {
