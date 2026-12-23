@@ -5846,13 +5846,13 @@ function lessonPlaceAt(op,R){if(!op||!R||typeof R!=='object'||typeof R.v!=='stri
   if(R.p==='d')return R.k<=line.length?at:null;
   if(R.p!=='p'||bad||R.k>=line.length)return null;
   const free=lessonIsFree(op,line),sans=free?R.s:line.slice(0,R.k);if(!Array.isArray(sans))return null;
-  let g=op.fen?fromFEN(op.fen):initGame();const hist=[g],mvs=[null];
+  let g=op.fen?fromFEN(op.fen):initGame(),msg=typeof R.msg==='string'?R.msg:'';const hist=[g],mvs=[null];
   for(const x of sans){const mv=typeof x==='string'?findMoveBySAN(g,x):null;if(!mv)return null;g=makeMove(g,mv);hist.push(g);mvs.push(mv);}
-  if(free){if(g.turn!==op.side&&hist.length>1){hist.pop();mvs.pop();g=hist[hist.length-1];}   /* the king's answer that the close cut off is not in the line to play: his own last move is taken back */
-    const f=(R.f&&typeof R.f==='object')?R.f:{},cut=hist.length-1<sans.length;at.k=Math.min(line.length-1,hist.length-1);
+  if(free){if(g.turn!==op.side&&hist.length>1){hist.pop();mvs.pop();g=hist[hist.length-1];}   /* the king's answer that the close cut off is not in the line to play: his own last move is taken back, and with it the note, which says the king is thinking */
+    const f=(R.f&&typeof R.f==='object')?R.f:{},cut=hist.length-1<sans.length;if(cut)msg='';at.k=Math.min(line.length-1,hist.length-1);
     at.free={on:true,hist,moves:Math.floor(hist.length/2),K:(typeof f.K==='number'&&!cut)?f.K:null,hint:(typeof f.hint==='string'&&!cut)?f.hint:null,off:sans.slice(0,hist.length-1).some((x,i)=>cleanSAN(x)!==cleanSAN(line[i]||'')),last:mvs[mvs.length-1],stage:(op.stages&&op.stages[f.stage])?f.stage:0};}
   else if(g.turn!==op.side){const mv=findMoveBySAN(g,line[at.k]);if(!mv||at.k+1>=line.length)return null;g=makeMove(g,mv);mvs.push(mv);at.k++;}   /* the book's answer that the close cut off */
-  return {...at,g,lm:mvs[mvs.length-1],msg:typeof R.msg==='string'?R.msg:'',rep:{hints:!!R.h,miss:!!R.m,key:at.key},flip:!!R.b};}
+  return {...at,g,lm:mvs[mvs.length-1],msg,rep:{hints:!!R.h,miss:!!R.m,key:at.key},flip:!!R.b};}
 /* #549 item (65), jobs/the-openings-list-carries-petrov-and-petroff-as-two-adjacent-lessons-2026-10-04, on the orchestrator's ruling of
    4 Nov 2026: "Petroff (Russian) Defense" is the one lesson; "Petrov (Russian) Defense" is gone. Nothing a player banked under the old name
    is lost: ct_learnprog (and its '§variation' keys) and ct_train are re-keyed to the survivor on load and on a cloud merge, days unioned.
