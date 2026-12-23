@@ -46,7 +46,8 @@
 //  TC-LY26n [the drill, upright] the row of mistake types is not drawn behind the bubble and is back where it was when the bubble closes, with the same
 //           type chosen (the lead's ruling, 23 Dec 2026: the bubble stands on the board's edge, where that row is).
 //  TC-LY26o [the drill] at the end of the set the end card is up with no bubble over it, and its two buttons are under their own centres.
-//  TC-LY26p [Tactics] Hint pressed with a wrong try's bubble open shows the hint: the bubble closes and the hint's words are under their own centre.
+//  TC-LY26p [Tactics] Hint pressed with a wrong try's bubble open shows the hint: the wrong try's line is gone and the hint's words are under their own centre
+//           (in the bubble itself since TS5, the same batch: gate 437 reads that bubble on all 13 motifs).
 //  TC-LY21g3a [LY21's third gap] at 320x568, over ALL 13 motifs: no line of the task is cut by its box (each line box of the task's text that
 //           shows any ink inside the box shows all of it), the box does not scroll and does not fade, and no part-line shows at its foot.
 //  TC-LY21g3b where the task is longer than the box shows, a more tap (named 'Show the whole task') is drawn inside the box, 44 tall, and over
@@ -90,7 +91,7 @@ const tactics=async(G)=>{const P=G.k+' tactics: ';const b=await LAUNCH(G,'g433-t
   if(up&&w&&r&&a){const GG=Object.assign({},G,{need:[/^Back$/,/^Menu and settings$/,/^Hint$/,/^Show answer$/,/^Flip$/,/^Previous motif$/,/^Next motif$/,/^Motif 1 of 13/]});
     bubble(P,'after a wrong try (Kf1)',w,m0,f1,GG,/^Not Kf1\. Have another look: one knight jump checks the king and hits the queen at the same time\.$/);
     closed(P,'after a wrong try (Kf1)',wc,m0);
-    L.say(!!h&&!h.bub&&!!h.show&&h.show.hit===true,P+'TC-LY26p Hint pressed with a wrong try\'s bubble open shows the hint: the bubble is '+(h&&h.bub?'STILL OPEN':'closed')+' and the hint\'s words are '+(h&&h.show?(h.show.hit?'under their own centre':'NOT under their own centre')+' at '+pt(h.show):'NOT DRAWN'),h&&{bub:h.bub&&h.bub.box,show:h.show});
+    L.say(!!h&&!h.bub&&!!h.show&&h.show.hit===true,P+'TC-LY26p Hint pressed with a wrong try\'s bubble open shows the hint: the wrong try\'s line is '+(h&&h.bub?'STILL THERE':'gone')+' and the hint\'s words are '+(h&&h.show?(h.show.hit?'under their own centre':'NOT under their own centre')+' at '+pt(h.show):'NOT DRAWN'),h&&{bub:h.bub&&h.bub.box,show:h.show});
     bubble(P,'after Show answer',a,m0,f6,GG,/^Answer: Nf6\+ Nf6\+ forks the king and queen\..*Attacking two things at once is a fork\.$/);
     closed(P,'after Show answer',ac,m0);
     bubble(P,'after the key move (Nf6+)',r,m0,f6,GG,/^✓ Nf6\+, correct! Nf6\+ forks the king and queen\..*Attacking two things at once is a fork\.$/);
