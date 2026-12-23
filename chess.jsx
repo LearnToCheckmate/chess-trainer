@@ -3324,7 +3324,11 @@ function reviewMore(a,ctx){const r=reviewText(a,ctx);return (r&&r.more)||'';}
 // shrinks the board until there is none. Do not tune this number to fix a specific phone - that is what the loop is
 // for, and a constant cannot know about a wrapped name, a two-line reason, a mate score or a larger system font.
 const FOOT_ICON_GLYPH='clamp(21px,5.4vw,26px)';  // #549 item (80), jobs/lesson-footer-icons-consistent: the ONE glyph size of every footer icon button (FootBtn below). It was the Review transport row's own size; the lesson footer's old clamp(20px,5.4vw,24px) folds into it.
-const BOARD_AT=226,REV_TALL_FLOOR=44;const NOTE_ROOM_MIN=62,LESSON_C2_H0=194;
+const BOARD_AT=226,REV_TALL_FLOOR=44;
+const EVAL_BAR_THIN=8,EVAL_BAR_THIN_GAP=6;   /* batch 18 LY23: the game against the computer's eval bar above the board - 8 + 6 = 14, 8 under the 17 + 5 it had, which is what his Home Screen app's board was over 226 (234) */   /* #555 B2: every upright board's top at his phone's size (see boardAtSlotRef) */
+const BUB_MIN_ROOM=100;   /* batch 18 RV39: the room above the board under which Review's line bubble goes under the board (the header 36, two 24 lines and its padding) */
+const PZ_FOOT=31;   // #555 B2 q15: the Puzzles foot band spacer basis (see pz-above-board); with the bottom inset and the column foot it reads 70 at 375x761 (measured: 39 + PZ_FOOT)
+const NOTE_ROOM_MIN=62,LESSON_C2_H0=194;
 /* batch 18 LS14 (B4): WHERE AN UPRIGHT LESSON TAKES C2 (the moves line above the board, the icon row and the Lesson row under it). His Desk 244 B:
    568-tall phones keep today's layout, the change applies from about 600 tall; and his standing rule (Desk 244) that no layout may shrink the board.
    LY21 took C2 at every height from 600, and between 600 and about 660 that cost the board its size: 324 of 375 at 375x600, 358.4 at 375x640, 324
@@ -3334,9 +3338,6 @@ const BOARD_AT=226,REV_TALL_FLOOR=44;const NOTE_ROOM_MIN=62,LESSON_C2_H0=194;
    plus the room's 9). Where even that leaves the board short the lesson keeps today's layout, so the board is whole on every phone: C2 from 600 at
    320 wide, from 631 at 375, from 646 at 390. */
 const lessonC2Fits=(w,h,st,sb)=>h>=600&&(h-(st||0)-(sb||0))>=Math.min(w,Math.floor(h*0.66-16))+LESSON_C2_H0+NOTE_ROOM_MIN;
-const EVAL_BAR_THIN=8,EVAL_BAR_THIN_GAP=6;   /* batch 18 LY23: the game against the computer's eval bar above the board - 8 + 6 = 14, 8 under the 17 + 5 it had, which is what his Home Screen app's board was over 226 (234) */   /* #555 B2: every upright board's top at his phone's size (see boardAtSlotRef) */
-const BUB_MIN_ROOM=100;   /* batch 18 RV39: the room above the board under which Review's line bubble goes under the board (the header 36, two 24 lines and its padding) */
-const PZ_FOOT=31;   // #555 B2 q15: the Puzzles foot band spacer basis (see pz-above-board); with the bottom inset and the column foot it reads 70 at 375x761 (measured: 39 + PZ_FOOT)
 const LESSON_FOOT_GLYPH=FOOT_ICON_GLYPH;  // #394 (kunal-lesson-footer-icons-small): one glyph size for all five lesson-footer buttons. #347's shape, scaled to this row's 44px box rather than that one's 48px. Raised INSIDE the box, so no layout height moves.
 /* #549 item (80), jobs/lesson-footer-icons-consistent (Kunal 2026-09-14: lesson and demo footer icons "consistent with Review").
    ONE component for the footer icon buttons of the lesson footer (demo and practice) and the Review transport row, so the two
