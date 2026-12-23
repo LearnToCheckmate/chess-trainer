@@ -3024,6 +3024,13 @@ As a player who has just reached a new rank, I go on to the next rank's puzzles 
 - Under it, quieter, Stay in Novice closes the card and leaves me on the puzzle I solved; in Free play it reads Stay in free play. (TC-PZ12b, TC-PZ12e, TC-PZ12f)
 - On the last rank there is no next one: the card keeps its one button, Continue. (TC-PZ12g)
 
+### US-R296 A game card's first numbers look like the guess they are
+*Added in batch 18 (#557, builder seat B10), jobs/game-card-first-guess-looks-like-a-guess-2026-12-23 (RV60): Kunal's answer B on question 267, 23 Dec 2026, from the app audit's finding A3-04 - "Until a game has a real review, its card's four counts are drawn plainly fainter than reviewed ones, and the mark that says the opponent played a Brilliant is not shown." Until then a card filled itself with a quick pass's counts in full colour, a red blunder and the opponent's mark among them, and the game's own review then said otherwise.*
+As a player looking down my games, I can see at a glance which cards a review has counted and which only guess.
+- Until a game is reviewed its four counts are grey, in hollow boxes and a lighter weight, and a count nobody knows yet looks the same. (TC-RV60)
+- After its review the card shows the review's own counts, the summary's, each above 0 in its grade's colour. (TC-RV60)
+- The mark that says my opponent played a Brilliant is on a card only when a review found one. (TC-RV60)
+- Nothing else on the card moves when the review lands, and both looks read at 4.5 to 1 or better. (TC-RV60)
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.
