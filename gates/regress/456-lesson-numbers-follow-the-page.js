@@ -53,6 +53,7 @@ const LIBN=(()=>{const w={};vm.runInContext(fs.readFileSync(path.join(__dirname,
 const store=(x)=>({ct_pool:'3',ct_learnprog:PROG(),ct_elo:'1200' /* the coach's pick is an opening at this level, so its number is one that moved */,...x});
 const say=L.say;const short=(e)=>String(e&&e.message||e).slice(0,200);
 
+const click=(b,sel)=>b.page.locator(sel).first().click({timeout:6000});   // a real press, once the button is on the screen and nothing is over it
 // ── readers ──
 // the page: its rows down the screen, each with the mark it carries, the badge's count and the sections' counts
 const page=(b)=>b.page.evaluate(()=>{
@@ -75,9 +76,9 @@ const walk=(b,dir)=>b.page.evaluate(async(dir)=>{const rd=window.__g456;const fr
 const list=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="lesson-pick-row"]')].map(e=>{const s=[...e.querySelectorAll('span')];return {n:((s[0]||{}).innerText||'').trim(),name:((s[1]||{}).innerText||'').trim(),lab:e.getAttribute('aria-label')||'',on:e.getAttribute('data-on')==='1'};}));
 const gotIt=async(b)=>{if(await D.hasBtn(b,/^Got it/))await D.tapBtn(b,/^Got it/,200);};
 // a real press of a button by its hook; then the lesson that opened, its card put away
-async function press(b,ct){const was=(await read(b)).name;await b.page.click('[data-ct="'+ct+'"]',{timeout:6000});
+async function press(b,ct){const was=(await read(b)).name;await click(b,'[data-ct="'+ct+'"]');
   await b.page.waitForFunction((was)=>{const n=window.__g456().name;return n&&n!==was;},was,{timeout:4000}).catch(()=>{});await b.settle(150);await gotIt(b);return read(b);}
-async function backToPage(b){await b.page.click('[data-ct="lesson-close"]',{timeout:6000});await b.settle(400);await D.openSections(b);await b.settle(150);return page(b);}
+async function backToPage(b){await click(b,'[data-ct="lesson-close"]');await b.settle(400);await D.openSections(b);await b.settle(150);return page(b);}
 
 // ── what a reading should be, from the page's rows ──
 const num=(s)=>{const m=/^(?:Lesson )?(\d+) of (\d+)$/.exec(s||'');return m?[+m[1],+m[2]]:null;};
@@ -97,8 +98,8 @@ async function group(b,at,g){const T=at+' '+g+': ';let P=null,err=null;
   say(!err&&N>0&&N===P.badge&&new Set(names).size===N&&names.every(Boolean)&&P.rows.every((r,i)=>!i||r.y>P.rows[i-1].y),T+'TC-LS16a DENOMINATOR the page draws its '+(P&&P.badge)+' lessons as '+N+' rows, each name once, one under the other'+(P&&P.secs.length?', in sections of '+P.secs.join('+'):', with no section')+(N?' ('+names[0]+' first, '+names[N-1]+' last)':''),{err});
   if(!N)return null;
   let down=[],up=[],Ls=[],on='',P2=null;err=null;
-  try{await D.openRow(b,0);await gotIt(b);down=await walk(b,1);on=(await read(b)).name;await gotIt(b);await b.page.click('[data-ct="lesson-count"]',{timeout:6000});await b.settle(400);Ls=await list(b);
-    await b.page.click('[data-ct="lesson-pick-close"]',{timeout:6000});await b.settle(250);up=await walk(b,-1);await gotIt(b);P2=await backToPage(b);}catch(e){err=short(e);}
+  try{await D.openRow(b,0);await gotIt(b);down=await walk(b,1);on=(await read(b)).name;await gotIt(b);await click(b,'[data-ct="lesson-count"]');await b.settle(400);Ls=await list(b);
+    await click(b,'[data-ct="lesson-pick-close"]');await b.settle(250);up=await walk(b,-1);await gotIt(b);P2=await backToPage(b);}catch(e){err=short(e);}
   const all=[...down,...up],seen=new Set(all.map(s=>s.name)),nb=all.filter(s=>!numOk(s,names,g));
   say(!err&&names.every(n=>seen.has(n))&&!nb.length,T+'TC-LS16b every lesson reads the number of its own row: '+names.filter(n=>seen.has(n)).length+' of '+N+' opened, '+new Set(nb.map(s=>s.name)).size+' with another number'+(nb.length?' (first: '+nb[0].name+' reads "'+nb[0].cnt+'", its row is '+(names.indexOf(nb[0].name)+1)+')':''),{err,first:nb.slice(0,3)});
   const wd=down.map((s,k)=>s.name===names[k]&&nxOk(s,names)?null:'step '+(k+1)+' is '+say3(s)+'; the page has '+(names[k]||'nothing')+', then '+(names[k+1]||'no more')).filter(Boolean);
@@ -125,11 +126,11 @@ async function phone(){const at='375x761+51,31';const b=await open456({geo:'kuna
     let c0='',c1=null,q0='',q1=null;err=null;
     try{await D.group(b,'Openings');await D.openRow(b,k);await gotIt(b);await b.home();await b.settle(300);
       c0=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="home-today"]');const s=c&&[...c.querySelectorAll('span')].map(e=>(e.innerText||'').trim()).filter(t=>t.startsWith('Continue: '));return s&&s.length?s[s.length-1]:'';});
-      await b.page.click('[data-ct="home-today"]',{timeout:6000});await b.settle(600);await gotIt(b);c1=await read(b);}catch(e){err=short(e);}
+      await click(b,'[data-ct="home-today"]');await b.settle(600);await gotIt(b);c1=await read(b);}catch(e){err=short(e);}
     say(!err&&c0==='Continue: '+HIS&&!!c1&&c1.name===HIS&&numOk(c1,O,'Openings'),T+'TC-LS16h Home\'s Today card reads "'+c0+'" and opens it as "'+(c1&&c1.cnt)+'"',{err,c1});
-    err=null;try{await b.home();await b.settle(300);await b.page.click('[data-fix44="1"]',{timeout:6000});await b.settle(600);
+    err=null;try{await b.home();await b.settle(300);await click(b,'[data-fix44="1"]');await b.settle(600);
       q0=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().height>0).find(x=>/Coach's pick/.test(x.innerText||''));if(!e)return '';const l=(e.innerText||'').split('\n').map(t=>t.trim()).filter(Boolean);e.setAttribute('data-g456','1');return l.find(t=>t.startsWith('Try '))||'';});
-      await b.page.click('[data-g456="1"]',{timeout:6000});await b.settle(600);await gotIt(b);q1=await read(b);}catch(e){err=short(e);}
+      await click(b,'[data-g456="1"]');await b.settle(600);await gotIt(b);q1=await read(b);}catch(e){err=short(e);}
     say(!err&&!!q1&&!!q1.name&&q0==='Try '+q1.name&&numOk(q1,O,'Openings'),T+'TC-LS16h the coach\'s pick reads "'+q0+'" and opens it as "'+(q1&&q1.cnt)+'", its row on the page is '+(q1?O.indexOf(q1.name)+1:'?'),{err,q1});}
   if(G){const T=at+' Gambits: ',W='Albin Counter-Gambit: Lasker Trap';let s=null,err=null;const k=G.indexOf(W);
     try{await D.group(b,'Gambits');await D.openRow(b,k);await gotIt(b);s=await read(b);}catch(e){err=short(e);}
@@ -150,9 +151,9 @@ async function phone(){const at='375x761+51,31';const b=await open456({geo:'kuna
 async function other(at,opt,x){const b=await open456({...opt,store:store(x.store)});const T=at+' Openings: ';let O=[],P=null,s=null,Ls=[],n1=null,p1=null,home='',err=null;
   const show=async()=>{if(x.sheet)await D.tapBtn(b,/^More for this lesson$/,500);};
   try{await D.group(b,'Openings');P=await page(b);O=P.rows.map(r=>r.name);
-    if(x.home){await b.home();await b.settle(300);home=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="home-today"]');return c?(c.innerText||'').replace(/\s+/g,' '):'';});await b.page.click('[data-ct="home-today"]',{timeout:6000});await b.settle(600);}
+    if(x.home){await b.home();await b.settle(300);home=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="home-today"]');return c?(c.innerText||'').replace(/\s+/g,' '):'';});await click(b,'[data-ct="home-today"]');await b.settle(600);}
     else await D.openRow(b,O.indexOf(HIS));
-    await gotIt(b);await show();s=await read(b);await b.page.click('[data-ct="lesson-count"]',{timeout:6000});await b.settle(400);Ls=await list(b);await b.page.click('[data-ct="lesson-pick-close"]',{timeout:6000});await b.settle(250);
+    await gotIt(b);await show();s=await read(b);await click(b,'[data-ct="lesson-count"]');await b.settle(400);Ls=await list(b);await click(b,'[data-ct="lesson-pick-close"]');await b.settle(250);
     await show();n1=await press(b,'lesson-next-lesson');await show();await press(b,'lesson-prev-lesson');await show();p1=await press(b,'lesson-prev-lesson');}catch(e){err=short(e);}
   const k=O.indexOf(HIS);
   say(O.length>0&&!!P&&O.length===P.badge&&new Set(O).size===O.length&&k>0,T+'TC-LS16j DENOMINATOR the page draws its '+(P&&P.badge)+' lessons as '+O.length+' rows, '+HIS+' at row '+(k+1),{err});
