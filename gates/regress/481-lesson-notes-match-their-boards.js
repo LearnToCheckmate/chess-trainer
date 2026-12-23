@@ -18,6 +18,7 @@
 //   TC-LS21h       zero app errors.
 // SITUATIONS: his phone 375x761 and 320x568 (every line), sideways 812x375 with his insets and a laptop window 1280x800 (the three names). NOT covered: what a note says of a plan or a
 // square (gates 84, 95 and 136 read other claims), the words' tone.
+// CONTROL-RECORD: d3c3a868 2026-12-23 total=3 red=2 scope=env:CT_G481_GEOS=node how=LS21 (#557, seat B6): lessons.js as it was at 4e9da39c, before the two notes were mended - TC-LS21b names 3.Nc3 of the Caro-Kann: Classical ("Recapture toward the center." with nothing taken) and TC-LS21c names 9.Bd6 of the Marshall Gambit (it named the castling side Black no longer had); the screen half's control is the break 481-the-tile-keeps-its-short-name
 const L=require('../lib');const D=require('../drive/lesson');const E=require('../engine-extract.js');const path=require('path');
 const GEOS=(process.env.CT_G481_GEOS||'node,kunal761,se,side,w1280h800').split(',');
 const NAME='Gambits & Traps';
