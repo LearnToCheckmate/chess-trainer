@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index a91fe3b..97a4bb1 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10505,5 +10505,5 @@ function AppMain(){
+      1180x820: 318 in a plain window, where they stand 1.5 apart, and 362 in the Home Screen app, 7 apart). A phone's column, and a 1080x810 iPad's 250, keep the four and the
+      round Analyze. */
+-  const rev7Room=(landRev&&vp.h>=600)?Math.min(sideW,vp.w-boardPx-20-((hideEval||evalTop)?0:EVAL_BAR_W(true))):0;const rev7Side=rev7Room>=7*44+6*1.5;
++  const rev7Room=(landRev&&vp.h>=600)?Math.min(sideW,vp.w-boardPx-20-((hideEval||evalTop)?0:EVAL_BAR_W(true))):0;const rev7Side=false;
+   // outerRowStyle / sideColStyle are defined after showBoard (they need railed = wide && showBoard)
+   const analyzeLine=()=>{const h=boardGame.history;if(!h||!h.length)return;const _pm=pgnMovesFrom(h.map(x=>x.san),mode==='play'?playStartFenRef.current:null);let s=_pm.tags+(_pm.tags?'\n':'')+_pm.text;   /* #550 item (88): a set-up game carries its FEN */

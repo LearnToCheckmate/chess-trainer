@@ -48,7 +48,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // #545 item (91): the eleven grading helpers #440 and #491 added. classify reads CLS_BANDS, so without them E.classify()
   // threw "CLS_BANDS is not defined" on every call.
   'winPct','moveAcc','winDrop','classifyByLoss','CLS_BANDS','GRADES2_DEFAULT','GRADES2','GRADE_VER','CLS_BANDS2','FORCED_CLS','BEST_CLS','classifyMove','clsByName','matesMover','mateLadder','DRILL_GRADES','drillGrade','gameAcc',
-  'PNAME','brilGiveTxt','forkTargets','forkTxt','brilCardWhy','uciToMove','moveMotifs','moveGist','REV_TBLK','revStoreOf','revQ16At','revQuickOf','revQ16Plan','revQ16Fill','revQ16Want','revLossWinQ','sfGradePly','brilliantV1ok','_tallyBucket','_tallySplit','BOOK_CLS','effCls','effLabel','BOOK_BREAKS','bookBreaks','bookSound','gradeHist','START_PLACEMENT','evCacheWhole','regradeGame','moveHits','bestMove','styleBias',
+  'PNAME','brilGiveTxt','forkTargets','forkTxt','brilCardWhy','uciToMove','moveMotifs','moveGist','REV_TBLK','revStoreOf','revQ16At','revQuickOf','revQ16Plan','revQ16Fill','revQ16Want','revLossWinQ','REV_FORCED','REV_AGAIN','REV_ALONE','REV_AGAIN_DX','REV_AGAIN_NODES','_moveU','revBack','revHolds','revPairs','revAfter','revOver','onlyMoves','onlyBack','revLineAt','holdFirst','revGradePly','revTen','revOff','revAgainAsk','revLookAgain','sfGradePly','brilliantV1ok','_tallyBucket','_tallySplit','BOOK_CLS','effCls','effLabel','BOOK_BREAKS','bookBreaks','bookSound','gradeHist','START_PLACEMENT','evCacheWhole','regradeGame','moveHits','bestMove','styleBias',
   // #549 item (97): the mistakes-drill grader and its two sentences, so gate 17 and the disagreement measurement of job (106) run the
   // shipped functions (whyShape is the generator the accept sentence reuses).
   'whyShape','findMoveBySAN','whyBand','DRILL_RANK_DEPTH','_drillRankMax','_drillRank','_drillRankStore','ownRankWarm','DRILL_ACCEPT','drillAcceptMsg',
@@ -58,7 +58,9 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   'FOLLOW_BRIL_K','FOLLOW_BRIL_MAX','brilWhyOf','followWho','followBrilCards','followBrilMerge',
   // #549 item (98): the opening book - the named-position table, its key, and the Book count the review reads, so gate 87 and
   // gates/opening-book/build.js run the shipped functions (lessonBookPlies takes the lesson list as an argument; the stub window has none).
-  'BOOK_TABLE_DEFAULT','BOOK_TABLE','bookKey','_bookSet','bookHas','bookTablePlies','lessonBookPlies','openingBookPlies','BOOK_POS',
+  'BOOK_TABLE_DEFAULT','BOOK_TABLE','bookKey','_bookSet','bookIdx','bookHas','bookTablePlies','lessonBookPlies','openingBookPlies','BOOK_POS',
+  // batch 18 PL13 (gate 486): the name of a named position, and the opening a game is called by (gates/opening-book/build.js writes the tables)
+  'BOOK_NAMES','BOOK_NAME','bookLabel','OPEN_PLIES','OPEN_AT','openingLessons','nameOpening','openingAt','openingByMoves','_openGame','openingLive',
   // #550 item (51): the second move a review rated, on a drill card - its switch, so the E0 line of gate 52 reads the shipped default.
   // (No apostrophe in a comment inside this array: gate 79 X1 reads the names between quote marks, and one read a fragment of this line as a name.)
   'REVIEW_TWO_DEFAULT','REVIEW_TWO',

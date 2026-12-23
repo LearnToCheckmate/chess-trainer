@@ -45,10 +45,12 @@ const drill=async(b)=>{await b.tile('Review');await b.settle(700);await b.tapTex
 const strategy=async(b)=>{await D.states.tactics(b);await b.tapText(/^Strategy$/,{wait:700});};
 const answered=async(b)=>{await D.states.tactics(b);await b.tapText(/^(Show answer)$/,{wait:900});};
 const playing=async(b)=>{await D.states['demo-m4'](b);await b.page.locator('button[aria-label="Play or pause"]').click();await b.settle(400);};
+// #557 RV56: the Review's moves screen as a tap on White's Brilliant count opens it (the count found by its row's words and its own number, never by a hook)
+const gradeWalk=async(b)=>{await R.ensureReview(b,'opera');await b.settle(400);const q=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="rev-summary"] button')].find(x=>/^\d+$/.test((x.innerText||'').trim())&&/^Brilliant/.test((x.parentElement.innerText||'').trim()));if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};});if(!q)throw new Error('no Brilliant count on the summary');await b.page.mouse.click(q.x,q.y);await b.settle(700);};
 const sheet=async(b)=>{await R.states['moves-ply10'](b);const has=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rev-more"]'));if(has){await b.tapCt('rev-more',500);await b.settle(500);}};
 const MEAN={
   move:/^(Back|Forward|Previous move|Next move|Back a move|Forward a move|Step back|Step forward|First move|Last move|Previous move of the line|Next move of the line)$/,
-  item:/^(Previous|Next) (puzzle|card|idea|motif)$|^(Previous|Next) lesson\b|^Next lesson:/,
+  item:/^(Previous|Next) (puzzle|card|idea|motif)$|^(Previous|Next) lesson\b|^Next lesson:|^Next (Brilliant|Great|Best|Excellent|Good|Book|Inaccuracy|Miss|Mistake|Blunder)$/,   // #557 RV56: the arrow beside 'Brilliant 1 of 3', the next move of one grade
   play:/^(Auto-play|Pause|Play or pause|Play the line|Play this line)$/,
   reset:/^(Reset|Try again|Replay from start|Back to the card's position|Back to the position after your move)$/,
 };
@@ -97,6 +99,7 @@ const STATES=[
   ['lesson-end',b=>D.states['demo-end'](b),['move']],
   ['lesson-complete',b=>D.states['practice-complete-closed'](b)/* #555 AUD-L12: the finish card closed */,['move','item']],   /* RE-KEYED #557 B5, LS22: once practice is over the row has Back a move and Forward a move too */
   ['review-moves',b=>R.states['moves-ply10'](b),['move']],
+  ['review-grade-walk',gradeWalk,['move','item']],   /* #557 RV56: 'Brilliant 1 of 3' beside the move, its arrow the switch-item symbol, the row's own arrows the move symbol */
   ['review-sheet',sheet,['move','play'],['kunal761']],
   /* #555 B2x: SINCE 41bf1d52 (his q30 A) a sideways Game review's row is First, Previous move, Next move, Last, and Auto-play lives in the ... sheet's
      First/Play/Last row, as upright - the 1280x800 desk is that sideways row, so 'play' is read where it now is, in the sheet (review-desk-sheet),

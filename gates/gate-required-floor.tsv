@@ -287,3 +287,22 @@
 388	387	raise	2026-12-23	557	build__1797783639411	PZ12 (batch 18, B13): gate 454 - the rank up card offers the next tier	-	85440f8df8b3
 391	388	raise	2026-12-23	557	build__1797783639411	RV59, DR8 and RV62 (batch 18, B8): gates 482, 483 and 484 - a tap on the graph goes to the nearest mark; the drill's words for one card; the wait line counts moves	-	712b324e5c5c
 395	391	raise	2026-12-23	557	build__1797783639411	TS7, TS6, PZ15 and TS8 (batch 18, B14): gates 462, 465, 495 and 496 - Tactics reopens where he left off; the win is played out; a hint is about the move now needed; Pin asks for a move and Deflection shows one	-	4a2fa77899a5
+396	395	raise	2026-12-23	557	build__1797783639411	RV56 (batch 18, B13): gate 455 - a grade count steps through its moves	-	7d2379ef5c78
+397	396	raise	2026-12-23	557	build__1797783639411	AC9 (batch 18, B2): gate 472 - the Account sheet fits, and its buttons are 44	-	d3e3525e7fe1
+398	397	raise	2026-12-23	557	build__1797783639411	LS21 (batch 18, B6): gate 481 - two lesson notes match their boards; Gambits & Traps has one name	-	67d7e2f03e9a
+399	398	raise	2026-12-23	557	build__1797783639411	LS22 (batch 18, B5): gate 478 - one set of move buttons in lessons	-	a3e9d3f2a445
+400	399	raise	2026-12-23	557	build__1797783639411	HM12 (batch 18, B1): gate 470 - a stored value of the wrong kind cannot stop the app from opening	-	340ea2a7195c
+401	400	raise	2026-12-23	557	build__1797783639411	RV60 (batch 18, B10): gate 485 - a game card's first numbers look like the guess they are	-	141c7cefdb4f
+402	401	raise	2026-12-23	557	build__1797783639411	PL14 (batch 18, B11): gate 488 - a game with no moves is called off, castling checks, threefold in time	-	564ce4f96ea7
+403	402	raise	2026-12-23	557	build__1797783639411	LY33 (batch 18, B13): gate 493 - the iPad's lesson board and Tactics' pieces fill their room	-	aa23afc5ea2b
+404	403	raise	2026-12-23	557	build__1797783639411	AC11 (batch 18, B2): gate 498 - progress is timed and backed up after every open, not only the first	-	3bdde243d7b0
+405	404	raise	2026-12-23	557	build__1797783639411	AC10 (batch 18, B2): gate 473 - signing out keeps the device's own settings; the style picker ticks the style in use	-	70bea6e30f70
+406	405	raise	2026-12-23	557	build__1797783639411	PL13 (batch 18, B10): gate 486 - an opening is named only once the game has reached it	-	29fa61d3dfa8
+407	406	raise	2026-12-23	557	build__1797783639411	LS20 (batch 18, B2): gate 474 - the notation trainer uses the standard board	-	3bf0f7325b6e
+408	407	raise	2026-12-23	557	build__1797783639411	RV58 (batch 18): gate 476-review-sentences-name-what-matters joins, one gate file more than this register had	-	c1b3113399ee
+409	408	raise	2026-12-23	557	build__1797783639411	LS18 (batch 18): gate 479-lessons-keep-your-place joins, one gate file more than this register had	-	eefacc3035ed
+410	409	raise	2026-12-23	557	build__1797783639411	QA36 (batch 18): gate 469-a-gallery-card-reviews-in-memory-his-stored-reviews-untouched joins, one gate file more than this register had	-	2f2b6acf6e10
+411	410	raise	2026-12-23	557	build__1797783639411	RV63 (batch 18): gate 494 joins, one gate file more than this register had	-	1bfc47a6d827
+412	411	raise	2026-12-23	557	build__1797783639411	RV52 (batch 18): gate 445-a-forced-reply-and-a-big-slip joins, one gate file more than this register had	-	f66e14561221
+413	412	raise	2026-12-23	557	build__1797783639411	LS19 (batch 18): gate 489-analyze-from-a-lesson-and-back joins, one gate file more than this register had	-	fa2d37a4f344
+414	413	raise	2026-12-23	557	build__1797783639411	LS17 (batch 18): gate 461-bishop-and-knight-mate-on-an-exact-table joins, one gate file more than this register had	-	d70a9781f0e7

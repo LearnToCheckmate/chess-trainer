@@ -84,7 +84,7 @@ async function closeSheet(b){await b.page.mouse.click(8,8);await b.page.waitForT
 
 // ---- navigation ----
 async function discover(b){await b.home();await b.tile('Discover');await b.settle(400);}
-const GROUP_RE={Openings:/^Openings$/,Gambits:/^Gambits$/,Endgames:/^Endgames$/,Tactics:/^Tactics( & strategy)?$/};
+const GROUP_RE={Openings:/^Openings$/,Gambits:/^Gambits( & Traps)?$/ /* LS21 (batch 18) */,Endgames:/^Endgames$/,Tactics:/^Tactics( & strategy)?$/};
 // #555 B2, AUD-L08 (his answer 'collapse'): a lesson list's sections start CLOSED (a 44-tall header button with a count, data-ct lib-sec,
 // aria-expanded false). Every state here opens rows by name or index, so after the group opens every closed section is opened, in page
 // order, which gives back the list exactly as it read before #555 (same rows, same order). The collapsed list itself is gate 995's.
@@ -286,5 +286,5 @@ S['kg-practice-m0']=async(b)=>{await S['kg-demo-end'](b);await tapBtn(b,/^(✋ N
 S['k11-demo-end']=async(b)=>{await S['kg-demo-end'](b);};
 S['k11-practice']=async(b)=>{await S['kg-practice-m0'](b);};
 
-module.exports={openSections,states:S,tapBtn,hasBtn,btnRects,textRect,scrollers,rows,noteText,demoPly,playBtnLabel,inLesson,closeSheet,openLesson,openRow,group,startDemoPaused,fwd,toEnd,lineSquares,playLine,lessonSide,NOTE,
+module.exports={tapAnalyze,openSections,states:S,tapBtn,hasBtn,btnRects,textRect,scrollers,rows,noteText,demoPly,playBtnLabel,inLesson,closeSheet,openLesson,openRow,group,startDemoPaused,fwd,toEnd,lineSquares,playLine,lessonSide,NOTE,
   notes:'Discover -> group tile -> lesson row (intro card held by touching it) -> Got it -> pause at once -> Back/Forward a move by aria-label; ply read from the note box; practice moves are piece-tap then target-tap, the app replies after 420 ms; the line squares of any lesson come from the demo highlights (lineSquares).'};

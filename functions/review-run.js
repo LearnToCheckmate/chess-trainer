@@ -33,11 +33,11 @@ function searcher(eng) {
     if (msg.startsWith("info") && msg.indexOf(" score ") !== -1) { const sc = C.uciScoreOf(msg); if (sc) cb.score(sc); }
     else if (msg.startsWith("bestmove")) cb.best(msg.split(" ")[1]);
   });
-  return (fen, fresh, dx) => new Promise((resolve) => {
+  return (fen, fresh, dx, nodes) => new Promise((resolve) => {
     const sign = (fen.split(" ")[1] || "w") === "w" ? 1 : -1;
     const a = C.revFoldNew();
     cb = {score: (sc) => C.revFold(a, sc, sign), best: (bm) => { cb = null; resolve(C.revResult(a, bm, true)); }};
-    for (const c of C.revGoCmds(fen, fresh, dx)) eng.send(c);
+    for (const c of C.revGoCmds(fen, fresh, dx, nodes)) eng.send(c);
   });
 }
 
@@ -70,7 +70,7 @@ async function runReview(eng, pgn, lv, opts) {
   const evW = new Array(N + 1), ev2W = new Array(N + 1), bU = new Array(N), aU = new Array(N), pvU = new Array(N + 1);
   const thU = {}, d2U = {};
   const store = (i, r) => { const v = C.revStoreOf(res.positions[i], r); evW[i] = v.cpW; ev2W[i] = v.cp2W; if (i < N) { bU[i] = v.bm; aU[i] = v.alt; } pvU[i] = v.pv; };
-  const one = async (f, fresh, d) => { if (stopped()) throw stopErr(); return search(f, fresh, d); };
+  const one = async (f, fresh, d, nodes) => { if (stopped()) throw stopErr(); return search(f, fresh, d, nodes); };
   // (1) every position, by groups from a cleared table
   const part = opts.part || {};
   let done = 0;
@@ -94,8 +94,18 @@ async function runReview(eng, pgn, lv, opts) {
   // (2b) BR10: a deeper review's candidate Brilliants are graded on their Quick (depth 16) numbers too. The app reads its stored Quick review
   // first; the server holds none, so it searches them as importGame does when the cache has none (revQ16Fill: each candidate's table group
   // from its cleared start at the Quick depth) and keeps them with the entry (q16), where the app reads them.
-  const q16 = {}; let qOn = false;
-  const grade = (i) => { try { return C.sfGradePly(res.positions[i], res.plies[i].move, evW[i], evW[i + 1], ev2W[i], bU[i], aU[i], null, undefined, C.MISSED_BRIL, C.gradeHist(res, evW, bU, i, qOn ? {quick: null, kept: q16} : null)); } catch (e) { return null; } };
+  // (2a) RV52: a forced reply's score is carried back, and a score that makes a big slip and stands alone is searched once more, C.REV_AGAIN_DX plies deeper
+  // and C.REV_AGAIN_NODES positions at the most, from a cleared table (importGame's step 2, C.revLookAgain; opts.again === false leaves it out)
+  const q16 = {}; let qOn = false, ag = null, X = null;
+  const prs = () => X || (X = C.revPairs(res, {evW, ev2W, bU, aU}, ag));
+  const grade = (i) => { try { return C.revGradePly(res, prs(), i, C.MISSED_BRIL, qOn ? {quick: null, kept: q16} : null); } catch (e) { return null; } };
+  if (opts.again !== false) {
+    const r = await C.revLookAgain(res, prs(), grade, null, async (ps) => { const got = {}; for (const k of ps) got[k] = await one(fen(k), true, dx + C.REV_AGAIN_DX[L], C.REV_AGAIN_NODES[L]); return got; }, 16 + dx);
+    ag = r.ag; X = null;
+  }
+  const postL = (i) => { const q = prs(), x = q.P[i]; return x.deep ? x.pv1 : C.revLineAt(res, q, pvU, i + 1); };
+  const preL = (i) => { const q = prs(), x = q.P[i]; return x.deep ? x.pv : x.held ? [x.b].concat(postL(i) || []) : C.revLineAt(res, q, pvU, i); };
+  const repU = (i) => { const q = prs(), x = q.P[i]; return x.deep ? ((x.pv1 && x.pv1[0]) || null) : q.F[i + 1] ? C._moveU(res.plies[i + 1].move) : bU[i + 1]; };
   if (L > 0) {
     const want = C.revQ16Want(N, grade);
     if (want.length) await C.revQ16Fill(res, want, q16, async (g0, g1) => { const rs = []; for (let i = g0; i <= g1; i++) rs.push(await one(fen(i), i === g0, 0)); return rs; });
@@ -103,11 +113,11 @@ async function runReview(eng, pgn, lv, opts) {
   }
   // (3) each slip's threat: the replying side to move again after the reply
   for (let i = 0; i < N; i++) {
-    if (thU[i] || !pvU[i] || !pvU[i + 1]) continue;
+    if (thU[i] || !preL(i) || !postL(i)) continue;
     const g = grade(i); const lab = g && g.cls && g.cls.label;
     if (!/^(Inaccuracy|Mistake|Blunder|Miss)$/.test(lab || "")) continue;
     const post = res.positions[i + 1];
-    const rp = (bU[i + 1] && C.uciToMove(post, bU[i + 1])) || (res.plies[i + 1] && res.plies[i + 1].move) || null;
+    const rp = (repU(i) && C.uciToMove(post, repU(i))) || (res.plies[i + 1] && res.plies[i + 1].move) || null;
     if (!rp) continue;
     const g3 = C.makeMove(post, rp); const Ot = post.turn, M = Ot === "w" ? "b" : "w";
     if (C.isInCheck(g3.board, M)) continue;
@@ -120,6 +130,7 @@ async function runReview(eng, pgn, lv, opts) {
     const g = grade(i);
     const lab = (g && (C.GRADES2 ? (g.cls && g.cls.label) : (g.sel || (g.cls && g.cls.label)))) || "";
     if (!/^(Mistake|Blunder)$/.test(lab)) continue;
+    if (prs().P[i].deep) continue;   // RV52: looked at again already, at another depth
     const L1 = C.fxLine(res.positions[i], pvU[i]);
     if (L1.mate || Math.abs(evW[i]) >= 90000 || !(L1.net >= 1)) continue;
     const pos = res.positions[i]; const bm = C.uciToMove(pos, pvU[i][0]); if (!bm) continue;
@@ -136,6 +147,7 @@ async function runReview(eng, pgn, lv, opts) {
   const entry = {evW, ev2W, bU, aU, pvU: Array.from({length: N + 1}, (_, i) => pvU[i] || null), thU, det: 1};
   if (Object.keys(d2U).length) entry.d2U = d2U;
   if (Object.keys(q16).length) entry.q16 = q16;
+  if (ag) entry.ag = ag;
   return {key, lv: L, entry, grades, counts, plies: N, gradeVer: C.GRADE_VER, coreMd5: C.SOURCE_MD5};
 }
 

@@ -18,7 +18,7 @@
 // and its words claim no extra pawn; TC-R212e the Lasker Trap note on 6.Bxb4 names a legal saving move within 0.5 of the engine's best.
 // P2/P3 - TC-R212f numbered moves in the audited notes are legal and agree with the line; g Tactics recapture and "save both" wording;
 // h Traxler "forced"; i Tennison material; j Cochrane errors marked; k Scotch two-pawn punch taught moves; l Space and Good bishop cards not
-// a pawn down; m Kieninger c9 goal true and its mate unique; n g575's accepted moves; o the two mate lessons say the scripted defence helps;
+// a pawn down; m Kieninger c9 goal true and its mate unique; n g575's accepted moves; o the Two Bishops note names the quicker move, and Bishop and Knight's demo has no weak answer;
 // p Lasker "new queen" reply and c13's Qxd1; q '#' on every generated mate; r '+'/'#' on every lesson SAN; s Stafford; t Queen v Pawn
 // "in front of"; u "long diagonal"; v "only legal move"; w g235's label.
 // KNOW ITS LIMIT: depth 16 in node, one thread - a deeper search may still move a 0.5 margin; the word checks are pinned to the words the
@@ -27,9 +27,11 @@
 // 48 and 57 drive the screens).
 // CONTROL-RECORD: 9a6a5c6 2026-11-12 total=47 red=34 scope=trial:12e0074a77f8 how=#550 the tree as the audit found it, read as source - CT_SRC its chess.jsx 717f5d4c7a90 (the trial bundle 12e0074a77f8 is built from it) and CT_LESSONS its lessons.js 40f99bd4425d (lessons.js is in no bundle): every one of CHS-01..23 red, Nxe5 -258 against h3 +66 in the lesson and in c11 (TC-R212a,b), d6 -3 (TC-R212c), 'Nxe4?' (TC-R212d), no numbered saving move (TC-R212e), 6.Qe2 and 3...Nf3 (TC-R212f), 243 mates written with + (TC-R212q), Qf3 (TC-R212r); on 1943eccd1609 (chess.jsx 86cdc01a5655, lessons.js 3f7bf7777e0d) 51/0
 // CONTROL-RECORD: 873f15a0 2026-12-08 total=53 red=1 scope=env:CT_SRC=ctl136.jsx-md5-04aba1d78734 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16): aabf1992's chess.jsx with generated puzzle g235 labelled 'Winning move' again (PZGEN_RAW[235].m, was 'Defensive move'; CHS-23) - TC-R212w red alone; the real tree 53/0
+// CONTROL-RECORD: e02e2e64 2026-12-23 total=1 red=1 scope=env:CT_G136_ONLY=bn how=#557 LS17 B9, the Bishop & Knight line alone (TC-R212o, no engine) with CT_LESSONS the lessons.js of 03f5f867 (29898375a9bf), the demo before this job: red, naming the four answers of its king that give up a move or more (Kf6 at ply 2, Kg5 at 4, Kg4 at 6, Kh5 at 8); this tree 1/0
 const L=require('../lib');
 const fs=require('fs'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
 const E=require('../engine-extract');
+const T=require('../lone-king-table');
 const LES=process.env.CT_LESSONS||path.join(__dirname,'..','..','lessons.js');
 const SF=path.join(__dirname,'..','..','stockfish-18-lite-single.js');
 const DEPTH=16, ENDDEPTH=22;   // the mate lessons are read at depth 22, as the audit read its endgames: at 16 the engine still takes the scripted king moves for best
@@ -60,8 +62,15 @@ function engine(){
   return {async init(){send('uci');await until(l=>l==='uciok');send('isready');await until(l=>l==='readyok');},go,quit(){try{send('quit');}catch(e){}setTimeout(()=>{try{p.kill();}catch(e){}},200);}};
 }
 const fmt=r=>r?(r.mate!=null?'M'+r.mate:r.sc):'none';
+/* TC-R212o Bishop & Knight Mate (CHS-14), RE-KEYED batch 18 LS17: the demo is a new line in which the king defends for itself, so there is no scripted weak answer to own up to any more.
+     What is held now is the thing the old note had to excuse: no answer of the demo is weaker than another the king had, by the exact table (gates/lone-king-table.js, no engine). */
+function bnDemo(LS){const l=LS.find(x=>x.name==='Bishop & Knight Mate');
+    if(!l)L.say(false,'TC-R212o Bishop & Knight Mate is in lessons.js');
+    else{const r=replay(l.fen,l.line);const weak=[];let n=0;for(let i=1;i<r.plies.length;i+=2){const q=r.plies[i];const d=m=>{const v=T.plies(E.makeMove(q.g,m).board,'w');return v==null?999:v;};const mine=d(q.mv),most=Math.max(...E.getLegal(q.g).map(d));n++;if(mine<most)weak.push('ply '+(i+1)+' '+q.stored+' ('+(mine+1)/2+' against '+(most+1)/2+')');}
+      L.say(!r.bad&&n>=15&&weak.length===0,'TC-R212o Bishop & Knight Mate (CHS-14): every one of the '+n+' answers in the demo holds out as long as any the king had, by the exact table'+(weak.length?' - NOT: '+weak.slice(0,5).join('; '):''),weak);}}
 L.run(async()=>{
   const LS=lessonsAll(),PUZ=lit('PUZZLES'),TAC=lit('TACTICS'),STR=lit('STRAT'),RAW=rawGen();
+  if(process.env.CT_G136_ONLY==='bn'){L.note('CT_G136_ONLY=bn: TC-R212o Bishop & Knight Mate alone, no engine');bnDemo(LS);return;}
   L.say(LS.length>=200,'TC-R212 PRECONDITION lessons.js carries the lessons and their variations ('+LS.length+' lines read)',LS.length);
   L.say(Array.isArray(PUZ)&&PUZ.length===14,'TC-R212 PRECONDITION chess.jsx carries the 14 curated puzzles ('+(PUZ?PUZ.length:'none')+')');
   L.say(Array.isArray(TAC)&&TAC.length===13&&Array.isArray(STR)&&STR.length===18,'TC-R212 PRECONDITION chess.jsx carries the 13 Tactics and 18 Strategy cards ('+(TAC?TAC.length:'none')+', '+(STR?STR.length:'none')+')');
@@ -177,12 +186,7 @@ L.run(async()=>{
   if(g575){const g=E.fromFEN(g575.f);const b=await best(g575.f);const al=(g575.a&&g575.a['0'])||[];
     L.say(al.length>0,'TC-R212n g575 (CHS-13): the "Sacrifice" puzzle accepts the quiet moves that hold as well ('+(al.join(', ')||'none')+')');
     for(const s of al){const mv=E.findMoveBySAN(g,s);const m=mv?await only(g575.f,mv):null;L.say(!!m&&m.sc>=b.sc-50,'TC-R212n g575: the accepted '+s+' is within 0.5 of the engine\'s best ('+fmt(m)+' against '+b.bm+' '+fmt(b)+')');}}
-  { const l=byName('Bishop & Knight Mate'),san='Kg4',ply=6;
-    if(!l)L.say(false,'TC-R212o Bishop & Knight Mate is in lessons.js');
-    else{const r=replay(l.fen,l.line);const q=r.plies[ply-1];
-      if(!q||q.stored!==san)L.say(false,'TC-R212o Bishop & Knight Mate: ply '+ply+' is '+san);
-      else{const b=await best(q.fen,ENDDEPTH),m=await only(q.fen,q.mv,ENDDEPTH);const worse=b.sc-m.sc;
-        L.say(worse>=100&&/longer/i.test(l.notes[ply-1]||''),'TC-R212o Bishop & Knight Mate (CHS-14): the scripted '+san+' costs the defender '+worse+' cp against '+b.bm+' at depth '+ENDDEPTH+', and its note says the best defence holds out longer ("'+(l.notes[ply-1]||'')+'")');}}}
+  bnDemo(LS);
   { const l=byName('Two Bishops Mate');
     if(!l)L.say(false,'TC-R212o Two Bishops Mate is in lessons.js');
     else{const r=replay(l.fen,l.line);const q=r.plies[0];const nm=/([KQRBN][a-h][1-8][+#]?) mates faster/.exec(l.notes[0]||'');const fm=nm?E.findMoveBySAN(q.g,nm[1]):null;

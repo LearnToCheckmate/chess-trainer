@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 34df72c4..8377b439 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7043,3 +7043,3 @@ function NotationTrainer({light,dark,land,safeB,onBack,onMenu}){
+   const [flash,setFlash]=useState(null);const [said,setSaid]=useState(null);   /* LS20: the square tapped by mistake, named until the next tap */
+-  const tap=(r,c)=>{if(flash)return;const ok=(r===tgt.r&&c===tgt.c);setFlash({r,c,ok});setSaid(ok?null:name(r,c));setSc(s=>({right:s.right+(ok?1:0),total:s.total+1}));setTimeout(()=>{setFlash(null);if(ok)setTgt(rnd());},700);};
++  const tap=(r,c)=>{if(flash)return;const ok=(r===tgt.r&&c===tgt.c);setFlash({r,c,ok});setSaid(null);setSc(s=>({right:s.right+(ok?1:0),total:s.total+1}));setTimeout(()=>{setFlash(null);if(ok)setTgt(rnd());},700);};
+   const name=(r,c)=>FILES[c]+(8-r);

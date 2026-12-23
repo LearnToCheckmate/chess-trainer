@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 8adf6be2..28ddf9a3 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15246,5 +15246,5 @@ function AppMain(){
+    ], h:59000},
+   {id:"RVX",g:"up",looks:"L18",jobs:"RV26",c:"Review while it analyses: the board plays the game from move 1, in order, at a steady pace",l:"Review while it analyses: the board plays the game from move 1, in order, at a steady pace", n:"Press play and screen-record on your phone. It reviews the Opera Game (about 45 seconds, quicker if you reviewed it before; watch the board play the game from move 1 while it waits), then shows the summary, the start position, the three line cards with the graph on Full, Next key moment, the grade sheet, the Ask why sheet and the last move. The answer to a question needs the askWhy function you deploy, so the card only opens the sheet. It puts your graph setting back at the end. The bar at the top names each check as it plays. Then upload it in the Claude chat.",
+-   r:()=>{setMenuOpen(false);setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;if(window.__ctRvxGraphWas==null)window.__ctRvxGraphWas=graphSize;setPgnText(_OPERA);importGame(_OPERA,galMeta(true));},
++   r:()=>{setMenuOpen(false);setHomeScreen(false);setMode('analyze');setPlaySetup(false);pvJumpRef.current=null;if(window.__ctRvxGraphWas==null)window.__ctRvxGraphWas=graphSize;setPgnText(_OPERA);importGame(_OPERA,{});},
+    steps:[
+     {at:1500,id:'RVX-1',l:'While it analyses: the board plays the game from move 1, in order'},

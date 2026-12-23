@@ -1,0 +1,69 @@
+{
+ "job": "a-bad-stored-value-cannot-stop-the-app-2026-12-23",
+ "about": "Batch 18 B1, HM12. Gate 470 blocks A (the finding's five start-ups and a sixth of the sweep over every stored key), B, D, E and F: no stored value of the wrong kind stops the start; a list with a bad entry keeps its good ones and the text as it was is kept under another name, in a store full to the last letter too; what the account holds of the wrong kind is not taken over this phone's own; the error screen has Reload alone the first time and offers a reset, which asks first, the second time in a row. NOT COVERED HERE: the whole sweep and the good store that must stay untouched (gate 470 blocks A and C, which the suite runs), the imported games' own store (block G), a real account, his phone.",
+ "gate": "gates/regress/470-a-bad-stored-value-cannot-stop-the-app.js",
+ "env": {
+  "CT_G470_ONLY": "A,B,D,E,F",
+  "CT_G470_PART": "1/6"
+ },
+ "checks": [
+  "TC-HM12-[a-eijk-lnopqr] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^375x761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^320x568 "
+  },
+  {
+   "name": "sideways",
+   "match": "^812x375 "
+  },
+  {
+   "name": "laptop",
+   "match": "^1280x800 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-store-is-not-checked",
+   "patch": "breaks/470-the-store-is-not-checked.diff",
+   "why": "the app reads what is stored without looking at its kind, so the finding's five values stop the start again",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "nothing-is-kept-of-a-bad-value",
+   "patch": "breaks/470-nothing-is-kept-of-a-bad-value.diff",
+   "why": "a bad value is thrown away instead of being kept under another name",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-account-is-taken-as-it-comes",
+   "patch": "breaks/470-the-account-is-taken-as-it-comes.diff",
+   "why": "a value of the wrong kind that arrives from the account replaces this phone's good one",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-reset-shows-on-a-first-error",
+   "patch": "breaks/470-the-reset-shows-on-a-first-error.diff",
+   "why": "the button that clears this device is there the first time anything goes wrong",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "sideways",
+    "laptop"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

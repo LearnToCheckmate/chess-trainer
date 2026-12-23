@@ -24,7 +24,7 @@
 //          numbered move a sentence quotes ('12.Nxe5', '12…Qa5') is legal in the game position that number and side name, or on the
 //          engine's line from it.
 //  TC-R423 (C3) the standing clause ('White is winning', 'Black is clearly better', ...) never disagrees in category with the RECORDED engine
-//          evaluation after the move (the fixture's evW, White-side centipawns: the input, not another output of the sentence builder).
+//          evaluation after the move, read past a reply that was the only legal one (the fixture's evW, White-side centipawns: the input, not another output of the sentence builder).
 //  TC-R424 (C4) each side's grade counts on the summary sum to the number of moves that side played.
 // Every property prints its denominator in its own line (CLAUDE.md: before asserting a property of a collection, assert it is non-empty).
 // THE CORPUS IS 40 OF 40 SINCE #553 B2 [R18: it read 39 of 40 until then]: game 29 (174055211202, 103 plies) never reached its review summary -
@@ -72,7 +72,7 @@ const _LS=new Map();const legalSans=(pos)=>{let k;try{k=E.toFEN(pos);}catch(e){k
 // dropTxt (the alternative, on a Brilliant's 'more'), the Good rung's 'X was a little stronger.', and a slip's 'X was better: ...',
 // 'X was the steadier move.' and 'Better for them was X' (the engine's best move). Each names one move, which must not be the played one.
 const OTHER=[/([^\s:]+), the next best, throws the win away\./g,/Nothing else came close: ([^\s:]+) was [\d.]+ pawns worse\./g,/([^\s:]+) was the only other try, [\d.]+ worse\./g,/([^\s:]+) was as good on paper, but nothing like as forcing\./g,
-  /([^\s:]+) was a little stronger\./g,/([^\s:]+) was better(?:: |\.)/g,/([^\s:]+) was the steadier move\./g,/Better for them was ([^\s:.]+)/g];   // RV51: 'was better.' too, the reason behind the tap
+  /([^\s:]+) was a little stronger\./g,/([^\s:]+) was better(?:: |\.)/g,/([^\s:]+) was the steadier move\./g,/Better for them was ([^\s:.]+)/g,/([^\s:]+)(?: with check)? was mate (?:at once|in two)\./g];   // RV51: 'was better.' too, the reason behind the tap; RV58: a quicker mate a good move passed up
 const stripNo=(t)=>String(t).replace(/^(?:\d+)?(?:\.\.\.|…|\.)/,'');
 // a move as reviewText quotes one (rtN, rtRun): '12.Nxe5' (White), '12...Qa5' or '12…Qa5' (Black), '...Qa5' (Black, the very next move,
 // no number). rtSay drops the + and #. A bare White move with no number is not parsed: it cannot be told from prose.
@@ -117,6 +117,9 @@ const POST=[
   // RV51: under a sentence that names the piece lost, the better move comes second, without its reason when the box has no room for it (the reason is behind the tap)
   ['other try: was better, the reason behind the tap', /^(?: with check)? was better\.(?: |$)/,['before']],   // "26...cxb4 was better."
   ['other try: was a little stronger', /^(?: with check)? was a little stronger\./,['before']], // "5.Ne2 was a little stronger."
+  // RV58 (batch 18, B4): a mate at once or in two that a good move passed up
+  ['other try: was mate at once', /^(?: with check)? was mate at once\./,['before']],           // "24.Qe7 was mate at once."
+  ['other try: was mate in two', /^(?: with check)? was mate in two\./,['before']],             // "28...Rc5 was mate in two."
   ['other try: dropTxt', /^(?: with check)?(?:, the next best, throws| was \d| was the only other try| was as good on paper)/,['before']],
 ];
 // A LINE: the next quoted move continues the previous one when the words between them are one of these (measured).
@@ -235,7 +238,8 @@ L.run(async()=>{
       // C2: every move a sentence quotes is legal in a position the sentence can be talking about, under the number and side it prints
       {const r=quotedLegal(E,rv,ai,txt);c2Quoted+=r.n;for(const k in r.use)c2Use[k]=(c2Use[k]||0)+r.use[k];for(const z of r.bad)c2Bad.push(Object.assign({gi:x.gi,ply:noTxt+pl.san},z));}
       // C3: the standing clause against the recorded engine number after the move
-      const c=cat(txt);if(c){c3With++;c3Kinds.add(c.k);const v=cpToPawns(evW[ai+1]);const why=disagree(c,v);if(why)c3Bad.push({gi:x.gi,ply:noTxt+pl.san,why,said:txt.slice(0,90)});}
+      const c=cat(txt);if(c){c3With++;c3Kinds.add(c.k);let q=ai+1;while(q<rv.plies.length&&E.getLegal(rv.positions[q]).length===1)q++;   // RV52 (batch 18): after a move whose reply is forced the score is the one after the reply
+        const v=cpToPawns(evW[q]);const why=disagree(c,v);if(why)c3Bad.push({gi:x.gi,ply:noTxt+pl.san,why,said:txt.slice(0,90)});}
     }
     // C4: each side's counts sum to the moves it played
     const sum=rv.summary||{};

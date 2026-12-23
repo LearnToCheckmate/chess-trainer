@@ -84,7 +84,7 @@ async function toList(b){
   if(await onList(b))return;
   if(await inMoves(b)){if(await vis(b,'[data-ct="rev-more"]')){ /* a sheet may be open: close it first */ }
     if(await vis(b,'[data-ct="rev-sheet"]')){await b.page.mouse.click(8,8);await b.settle(300);}
-    await b.tapCt('rev-back');await b.settle(400);}
+    await tapBack(b);await b.settle(400);}
   if(await onSummary(b)){if(await vis(b,'[data-ct="rev-summary-foot"]'))await b.tapText(/^‹ Back to games$/);else await b.tapCt('rev-summary-back');   /* RV43 (#557): sideways the summary has no footer; its top row's back arrow goes back to the games */await b.settle(500);}
   if(await onList(b))return;
   await b.home();await b.tile('Review');await b.settle(600);
@@ -101,6 +101,9 @@ async function toList(b){
 // same bar gate 20's TC-R238a holds its own share to. A gate that never calls it, and any gate run alone with an empty cache,
 // analyses from nothing exactly as before. Do NOT turn it on for a launch whose subject is the analysis itself (its timing,
 // its workers, its progress line): there the fresh pass IS the case. Each import says which it took in a note line.
+// ONE BROWSER LEFT OUT [batch 18 QA3]: a launched browser with b._ctFreshAnalysis set true is never seeded and its analysis is not
+// kept, whatever the switch says - for a gate that drives two browsers at once (gates/drive/stage.js, width 2), where the
+// process-wide switch cannot be turned off for one launch without turning it off for the launch beside it.
 const _crypto=require('crypto'),_fs=require('fs'),_path=require('path');
 const _shareDir=_path.join(__dirname,'..','logs','analysis-cache');const _shareMem=new Map();let _shareOn=false;
 function shareAnalysis(on){_shareOn=on!==false;}
@@ -119,7 +122,7 @@ async function importPgn(b,pgn,timeout){
   const isOpera=pgn===PGN_OPERA;
   if(isOpera&&_operaBlack)pgn=pgn.replace('[Black "DukeKarlCountIsouard99"]','[Black "'+_operaBlack+'"]');
   let sk=null,seeded=false,before=null;
-  if(_shareOn&&b.bundleMd5){sk=await _shareKey(b,pgn);const v=_shareGet(sk);
+  if(_shareOn&&b.bundleMd5&&!b._ctFreshAnalysis){sk=await _shareKey(b,pgn);const v=_shareGet(sk);
     before=await b.page.evaluate(()=>{try{return Object.keys(JSON.parse(localStorage.getItem('ct_evalcache')||'{}')||{});}catch(e){return [];}});
     if(v&&!before.includes(v.key)){seeded=await b.page.evaluate((v)=>{try{const all=JSON.parse(localStorage.getItem('ct_evalcache')||'{}')||{};all[v.key]=Object.assign({},v.entry,{at:Date.now()});localStorage.setItem('ct_evalcache',JSON.stringify(all));return true;}catch(e){return false;}},v);}}
   await openAdd(b);
@@ -135,10 +138,15 @@ async function importPgn(b,pgn,timeout){
     else console.log('     shared analysis: '+b._ctReview+' analysed (engine path '+r.path+'), NOT kept - not one complete fresh pass');}
 }
 // the summary of `which` ('opera'|'corner') on screen, importing when it is not the current review
+// Back out of the moves, as a player goes: on a phone held sideways a long sentence's bubble grows up over the top row for as long as it is open (batch 18 RV42, his
+// Desk 231 A), so where it stands over Back its own close is tapped first. Without this the tap on Back lands on the bubble and the summary never comes (gate 455 at
+// 568x320, after 9...b5).
+async function tapBack(b){const over=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="rev-back"]')].find(x=>x.getBoundingClientRect().width>1);if(!e)return false;const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!(h&&h.closest('[data-ct="rev-side-bubble"]'));});
+  if(over){await b.tapCt('rev-side-bubble-close');await b.settle(250);}await b.tapCt('rev-back');}
 async function ensureReview(b,which){
   which=which||'opera';
   const inRev=(await onSummary(b))||(await inMoves(b));
-  if(inRev&&b._ctReview===which){if(await inMoves(b)){if(await vis(b,'[data-ct="rev-sheet"]')){await b.page.mouse.click(8,8);await b.settle(300);}await b.tapCt('rev-back');await b.settle(400);}return;}
+  if(inRev&&b._ctReview===which){if(await inMoves(b)){if(await vis(b,'[data-ct="rev-sheet"]')){await b.page.mouse.click(8,8);await b.settle(300);}await tapBack(b);await b.settle(400);}return;}
   await importPgn(b,which==='corner'?PGN_CORNER:PGN_OPERA);
 }
 async function startReview(b){if(await inMoves(b))return;await b.tapText(/^Start review ›$/);await b.page.locator('[data-ct="strip-row"],[data-ct="rev-side-slot"]').last().waitFor({state:'visible',timeout:8000});await b.settle(600);}

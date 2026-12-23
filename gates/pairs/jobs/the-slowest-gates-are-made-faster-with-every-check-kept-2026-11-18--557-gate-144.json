@@ -1,0 +1,47 @@
+{
+ "job": "the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18",
+ "about": "Batch 18 (#557, QA3), gate 144: the Opera Game is analysed from nothing 5 times instead of 14 (the 12 launches that paste it share one analysis through gates/drive/review.js shareAnalysis; (d)(e)(f) at his phone, block (i)'s Classic pass at his phone and both stored-game reviews still analyse from nothing), block (c)'s real one-minute clock is waited out off the stage, and two launches are driven at a time (gates/drive/stage.js, width 2). No L.say line changed. Graded: EVERY line of the whole gate, run alone in a fresh worktree with an empty analysis cache (so the real copy passing is also the gate filling its own cache). The breaks are app defects, each placed where the change could have made the gate blind: (1) the Review summary's Skills panel back at 11.5px - TC-R440 must go red on the summary analysed from nothing AND on the three summaries read on the shared analysis, so a seeded review is shown to be no blinder than a fresh one; (2) the cream-bar clock's amber ink back at #e8a317 (1.35 to 1) - TC-R220c must go red while its block is off the stage and other blocks are being driven. NOT COVERED: the stage's own count of its blocks is graded by the gate 65 file (the-slowest-gates-are-made-faster-with-every-check-kept-2026-11-18.json); a stale shared analysis cannot be seen by any line of this gate - what prevents one is the share's key (the bundle md5, the PGN and the engine settings) and a cache that lives under gates/logs of one worktree, not a check.",
+ "gate": "gates/regress/144-readable-everywhere.js",
+ "checks": [
+  "."
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "Review screens read on an analysis made from nothing (Classic at his phone)",
+   "match": "^TC-R440 classic kunal761 review-(moves|summary) "
+  },
+  {
+   "name": "Review screens read on the shared analysis (the other three passes)",
+   "match": "^TC-R440 (classic se|playful kunal761|playful se) review-(moves|summary) "
+  },
+  {
+   "name": "block (c): the clock read while other blocks are driven",
+   "match": "^TC-R220c "
+  },
+  {
+   "name": "every other line of the gate, two launches at a time",
+   "match": "^(?!TC-R440 (classic|playful) (kunal761|se) review-(moves|summary) )(?!TC-R220c )"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-review-skills-back-to-11-5px",
+   "patch": "breaks/a11y-review-skills-back-to-11-5px.diff",
+   "why": "the Review summary's Skills panel heads and sublines go back to 11.5px (the break of readability-check-2026-11-12--twelve-px, reused): the summary must read red whether its review was analysed from nothing or seeded",
+   "mustFailIn": [
+    "Review screens read on an analysis made from nothing (Classic at his phone)",
+    "Review screens read on the shared analysis (the other three passes)"
+   ]
+  },
+  {
+   "name": "the-cream-bar-amber-clock-ink-back-to-e8a317",
+   "patch": "breaks/qa3-144-the-cream-bar-amber-clock-ink-back-to-e8a317.diff",
+   "why": "the running clock's amber ink on the cream bar goes back to rgb(232,163,23), 1.35 to 1 (A11Y-03): block (c) reads it while it is off the stage",
+   "mustFailIn": [
+    "block (c): the clock read while other blocks are driven"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

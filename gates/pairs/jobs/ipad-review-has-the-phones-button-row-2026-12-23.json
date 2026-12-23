@@ -1,0 +1,77 @@
+{
+ "job": "ipad-review-has-the-phones-button-row-2026-12-23",
+ "about": "RV63 (#557, batch 18 B13; one of the 47 audit fixes he picked on question 267, Wed 23 Dec, A3-13): on an iPad Review's button row is the phone's - First, Previous, the star, Analyze, Flip, Next, Last, 44 or more each - upright under the board and sideways at the foot of the column, with Auto-play in the More sheet and the board where it was. A column too narrow for seven (a phone sideways, a 1080x810 iPad) keeps its four. Gate 494, every line. NOT COVERED: an iPad at larger text, an iPad Pro sideways (1366x1024, whose column in a plain window is 300 by arithmetic and keeps four), and his look on his iPad.",
+ "gate": "gates/regress/494-ipad-review-has-the-phones-button-row.js",
+ "checks": [
+  "TC-RV63[a-h] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "ipad-820x1180",
+   "match": "^w820h1180 "
+  },
+  {
+   "name": "ipad-1180x820",
+   "match": "^w1180h820 "
+  },
+  {
+   "name": "ipad-820x1180-home-screen",
+   "match": "^w820h1180r "
+  },
+  {
+   "name": "ipad-1180x820-home-screen",
+   "match": "^w1180h820r "
+  },
+  {
+   "name": "small-ipad-1080x810",
+   "match": "^w1080h810 "
+  },
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "812x375-sideways",
+   "match": "^w812h375r "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-upright-ipad-keeps-the-row-of-four",
+   "patch": "breaks/494-the-upright-ipad-keeps-the-row-of-four.diff",
+   "why": "an upright iPad gets the sideways row - First, Previous, Next, Last - with no star, no Analyze and no Flip under the board",
+   "mustFailIn": [
+    "ipad-820x1180",
+    "ipad-820x1180-home-screen"
+   ]
+  },
+  {
+   "name": "the-sideways-ipad-keeps-four",
+   "patch": "breaks/494-the-sideways-ipad-keeps-four.diff",
+   "why": "the tree before, held sideways: four buttons, the star and Flip only in the More sheet and Analyze a round button on the player bar",
+   "mustFailIn": [
+    "ipad-1180x820",
+    "ipad-1180x820-home-screen"
+   ]
+  },
+  {
+   "name": "auto-play-is-nowhere-on-an-ipad",
+   "patch": "breaks/494-auto-play-is-nowhere-on-an-ipad.diff",
+   "why": "Auto-play leaves an upright iPad's row and the More sheet does not take it, so it cannot be reached at all",
+   "mustFailIn": [
+    "ipad-820x1180",
+    "ipad-820x1180-home-screen"
+   ]
+  },
+  {
+   "name": "a-narrow-column-gets-seven-too",
+   "patch": "breaks/494-a-narrow-column-gets-seven-too.diff",
+   "why": "seven buttons are put in a column of 250, each about 35 wide, under the 44 a finger needs",
+   "mustFailIn": [
+    "small-ipad-1080x810"
+   ]
+  }
+ ],
+ "timeoutSec": 1800
+}
