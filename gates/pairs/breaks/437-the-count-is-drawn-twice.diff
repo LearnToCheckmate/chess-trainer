@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 78d6bc2..fbab9d4 100644
+index 1de9a69..2c96d96 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18306,7 +18306,7 @@ function AppMain(){
+@@ -18343,7 +18343,7 @@ function AppMain(){
          {/* #364's slot under the card (30 on a phone, 74 on a taller screen; none on a short phone, a42): it held the verdict line, which is in the bubble since
              LY26, and while a hint was up the count and the rating a second time ('1 / 890'), which went with PZ13 (his question 258: 'the count box already names the
              puzzle and its rating'). It keeps its height, so the board does not move; the bubble stands over it. */}

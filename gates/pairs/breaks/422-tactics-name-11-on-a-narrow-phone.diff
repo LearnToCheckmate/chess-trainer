@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 78d6bc2..87697b7 100644
+index 1de9a69..7674244 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6693,7 +6693,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+@@ -6720,7 +6720,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
      const _tn=tab==='motifs'?{n:(mi%TACTICS.length)+1,m:TACTICS.length,w:'Motif',name:cur.motif}:{n:(si%STRAT.length)+1,m:STRAT.length,w:'Idea',name:cstr.title};
      const _ms={flex:'1 1 auto',minWidth:0,minHeight:TOP_SZ,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:0,lineHeight:1.18,overflow:'hidden',padding:0,margin:0,background:'none',border:'none',fontFamily:'inherit',color:'inherit'};
      const _mid=(<><span data-ct="tactics-count-txt" style={{fontSize:(vwT<=340?12.5:13.5),lineHeight:'15px',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>{tab==='motifs'?(<span style={{textDecoration:'underline dotted',textUnderlineOffset:3}}>{(vwT<=360?'':_tn.w+' ')+_tn.n+' of '+_tn.m}</span>):((vwT<=360?'':_tn.w+' ')+_tn.n+' of '+_tn.m)}{tab==='motifs'?' \u25be':''}</span>

@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 78d6bc2..3d37ada 100644
+index 1de9a69..f892101 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6797,7 +6797,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+@@ -6824,7 +6824,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
        {/* #555 B2 one board height: the card box is above the board (upH, see fit), the board at 226, the row right under it */}
        <div ref={upRef} data-ct="tactics-above" style={{height:upH||undefined,display:'flex',flexDirection:'column',marginTop:6,minHeight:0,padding:'0 4px',position:'relative'}}>
          {/* batch 18 LY21's third gap: where the box cannot hold its task whole (320x568: 72 tall for up to 109), the more tap at the end of the last line shown; it opens the whole of it in the white bubble (taskOpen, see _mvB). The tap is beside the box, not in it: the box's children stay the chips and the task */}

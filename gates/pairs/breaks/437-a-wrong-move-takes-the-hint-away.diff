@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 78d6bc2..07cf331 100644
+index 1de9a69..668c7ea 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13299,7 +13299,7 @@ function AppMain(){
+@@ -13326,7 +13326,7 @@ function AppMain(){
    const pzShowSay=(p)=>{let m=null;try{const H=pzHistRef.current;const g=(pzAtRef.current!=null&&H.length)?H[H.length-1].g:game;m=findMoveBySAN(g,p.sol[puzStep]);}catch(e){m=null;}setPzSaySq(m?[m.tr,m.tc]:null);setPzBubOff(false);};   /* Show move names the next move: the tail points at the square it goes to */
    const pzSayHint=(h)=>{const m='\u{1F4A1} '+h;setPzHintMsg(m);setPuzMsg(m);setPzSaySq(null);setPzBubOff(false);};   /* PZ13: every Hint button, Puzzles' and the drills' - the hint in the bubble, about no move, in place of whatever it holds */
    const _pzSay=(side)=>{if(!_pzSayOn)return null;

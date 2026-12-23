@@ -13402,11 +13402,21 @@ function AppMain(){
   /* batch 18 LY24 (his Desk 248 B, the lead's q12: 'at 320x568 the task shows one line ending in a more tap that opens the white bubble, so the row of
      mistake types keeps its place; at 375x667 it fits as is'): on an upright phone under 700 tall in the MISTAKES drill, where the room above the board
      (boardAt 'pz', the slot the row of types is drawn in) is under DRILL_TYPE_MIN with the task at its three-line reserve, the task folds to one line;
-     decided once per screen size so the board never moves card to card. The more tap shows only when the line is cut. */
-  useLayoutEffect(()=>{try{const key=vp.w+'x'+vp.h;const on=pzView==='online'&&mistakeMode&&drillKindRef.current==='mistake'&&!wide&&vp.h<700;
+     decided once per screen size so the board never moves card to card. The more tap shows only when the line is cut.
+     THE BOARD COMES FIRST (LY24, 23 Dec 2026; gate 177 TC-R248e 'the board fills the width'): since the count row went under the buttons the rows round the
+     board could be taller than the screen leaves them at a larger text size - his phone at 125 percent (a 300 x 609 page) drew the board 281 of 300, and the
+     fold did not run, because it asked only whether the row of types lost its place. So the task folds too where the stack leaves the board less than the
+     screen's width (sqBoard0Ref: the board SQ gives with no trim, read once the stack it was sized from is the stack on screen); and where the folded task
+     is still not enough (320x568 at 125 percent: 238 of 256) the count row goes into the top row, Puzzles' second step (PZ9, his Desk 237 B) - the only
+     step the brilliant moves drill has, whose task is one line already. */
+  const _drFoldKey=vp.w+'x'+vp.h,drNavTop=!wide&&drGoalFold===_drFoldKey+'|top',drFold=!wide&&drillKindRef.current==='mistake'&&(drGoalFold===_drFoldKey||drNavTop);
+  useLayoutEffect(()=>{try{const key=_drFoldKey,_mk=drillKindRef.current==='mistake';const on=pzView==='online'&&mistakeMode&&!wide&&vp.h<700;
     if(!on){if(drGoalFold!==null)setDrGoalFold(null);if(drGoalBub)setDrGoalBub(false);return;}
-    if(drGoalFold!==null&&drGoalFold!==key){setDrGoalFold(null);return;}
-    if(drGoalFold===null&&boardAt.k==='pz'&&boardAt.x>0&&boardAt.x<DRILL_TYPE_MIN&&drillTypeN)setDrGoalFold(key);
+    if(drGoalFold!==null&&drGoalFold!==key&&drGoalFold!==key+'|top'){setDrGoalFold(null);return;}
+    const a=pzTopRef.current,b=pzBotRef.current,st=(a&&b)?Math.round(a.getBoundingClientRect().height+b.getBoundingClientRect().height):0;
+    const short=st>0&&Math.abs(pzStackH-st)<=2&&sqBoard0Ref.current>0&&sqBoard0Ref.current<vw-(_edge?0:6)-1;
+    if(drGoalFold===null&&_mk&&((boardAt.k==='pz'&&boardAt.x>0&&boardAt.x<DRILL_TYPE_MIN&&drillTypeN)||short))setDrGoalFold(key);
+    else if(short&&drGoalFold===(_mk?key:null))setDrGoalFold(key+'|top');
     const g=drGoalRef.current;const cut=!!(g&&g.scrollWidth>g.clientWidth+0.5);if(cut!==drGoalCut)setDrGoalCut(cut);}catch(e){}});
   useEffect(()=>{setDrGoalBub(false);},[curPuz]);
   const pzGoalRef=useRef(null),pzGoalHRef=useRef(0);   /* #555 B1: the goal line's height while unsolved, which 'Solved' keeps on a short-phone layout */
@@ -18499,7 +18509,9 @@ function AppMain(){
           </>);
           /* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2): upright with the room (not pzShort) the top row is
              the one header - Back, the drill's name in the one title's face, the menu - and Previous card, the count and Next card go to the count row
-             under the buttons (drill-count-row). On a short phone they stay here, as Puzzles' (a question for him: the board rule) */
+             under the buttons (drill-count-row). They stay here only where the board would lose width to that row (drNavTop: a larger text size on the
+             shortest phone), as Puzzles' second step does */
+          if(drNavTop)return _nav;
           /* batch 18 LY24's short-phone part (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his Desk 248 B, the lead's q12): ON A SHORT PHONE TOO
              the drill matches Puzzles - LY21's three-box row (Previous card, the count, Next card) under the buttons and the top row the one header; the
              room comes from the task, which folds to one line with a more tap where the row of types would otherwise lose its place (drGoalFold) */
@@ -18555,8 +18567,8 @@ function AppMain(){
               pushed the board down, then floated over it. All of them open in the white bubble over the board's top edge now (_pzSay; the verdict
               since LY26, the hint since PZ13, batch 18, 23 Dec 2026), so nothing in this column changes height and the task stays in its card. */}
           <div data-ct="pz-float" style={{position:'relative',width:'100%'}}>
-          <div data-ct="pz-card" style={{width:'100%',background:puzSolved?'rgba(123,216,143,.12)':'rgba(110,168,254,.1)',border:`1px solid ${puzSolved?'rgba(123,216,143,.4)':'rgba(110,168,254,.3)'}`,borderRadius:12,padding:(!wide&&drGoalFold===vp.w+'x'+vp.h)?'12px 12px' /* batch 18 LY24 (his Desk 248 B; gate 178 TC-R248a and c at 320x568): the folded one-line task's card is 44 tall, the more tap's own height, so the tap stays inside the card - at 38 its 44 box stood 3 over the card's top and 3 over the row of types under it; the 6 comes out of the row of types (38 -> 32, DRILL_TYPE_MIN 26), the board stays at 136 */:(!wide&&vp.h<700)?'9px 12px':'12px 14px' /* #550 FMT-A-12: on a short phone the drill's card takes the puzzle card's short-phone padding, so the board gets the 6 */}}>
-            {(()=>{const _g1=_drill&&!wide&&drGoalFold===vp.w+'x'+vp.h;   /* batch 18 LY24 (his Desk 248 B): the task as one line with a more tap */
+          <div data-ct="pz-card" style={{width:'100%',background:puzSolved?'rgba(123,216,143,.12)':'rgba(110,168,254,.1)',border:`1px solid ${puzSolved?'rgba(123,216,143,.4)':'rgba(110,168,254,.3)'}`,borderRadius:12,padding:drFold?'12px 12px' /* batch 18 LY24 (his Desk 248 B; gate 178 TC-R248a and c at 320x568): the folded one-line task's card is 44 tall, the more tap's own height, so the tap stays inside the card - at 38 its 44 box stood 3 over the card's top and 3 over the row of types under it; the 6 comes out of the row of types (38 -> 32, DRILL_TYPE_MIN 26), the board stays at 136 */:(!wide&&vp.h<700)?'9px 12px':'12px 14px' /* #550 FMT-A-12: on a short phone the drill's card takes the puzzle card's short-phone padding, so the board gets the 6 */}}>
+            {(()=>{const _g1=_drill&&drFold;   /* batch 18 LY24 (his Desk 248 B): the task as one line with a more tap */
               return(<div style={{position:'relative'}}><div ref={drGoalRef} data-ct={_drill?'drill-goal':undefined} data-one={_g1?'1':undefined} style={{fontSize:'clamp(15px,3.8vw,17px)',fontWeight:800,color:'#fff',marginBottom:(p.motif||p.level||_solvedBefore)?6:0,...((_drill&&(drillKindRef.current!=='brilliant'||vp.h>=740))?{lineHeight:1.2,minHeight:(_g1?'1.2em':vp.w<380?'3.6em':'2.4em')}:null),...(_g1?{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',marginRight:drGoalCut?74:0 /* a margin, not padding: the line's own box ends before the more tap, so no text box lies under the control (gate 178 TC-R248a) */}:null)}}>{puzSolved?(<span style={{color:'#86d99a'}}>{'\u2713 '}</span>):'\u{1F3AF} '}{p.goal}</div>
                 {_g1&&drGoalCut&&(<button data-ct="drill-goal-more" aria-label="Show the whole task" onClick={(e)=>{e.stopPropagation();setDrGoalBub(true);}} style={{position:'absolute',right:-6,top:'50%',transform:'translateY(-50%)',minHeight:44,minWidth:44,padding:'0 6px',background:'none',border:'none',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontFamily:'inherit'}}><span style={{fontSize:12.5,fontWeight:700,color:'#fff',padding:'3px 9px',borderRadius:14,border:'1px solid rgba(255,255,255,.35)',background:'rgba(20,24,32,.92)',whiteSpace:'nowrap'}}>{'\u25be more'}</span></button>)}
                 {_g1&&drGoalBub&&(<div data-ct="drill-goal-bubble" role="dialog" aria-label="The task" onClick={()=>setDrGoalBub(false)} style={{position:'absolute',left:-8,right:-8,top:-6,zIndex:40,background:'#f5f3ee',color:'#1b1d22',borderRadius:14,boxShadow:'0 8px 24px rgba(0,0,0,.5)',padding:'10px 4px 12px 14px',display:'flex',alignItems:'flex-start',gap:4}}>

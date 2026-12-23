@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 1de9a69..e9cac25 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13415,7 +13415,7 @@ function AppMain(){
+     if(drGoalFold!==null&&drGoalFold!==key&&drGoalFold!==key+'|top'){setDrGoalFold(null);return;}
+     const a=pzTopRef.current,b=pzBotRef.current,st=(a&&b)?Math.round(a.getBoundingClientRect().height+b.getBoundingClientRect().height):0;
+     const short=st>0&&Math.abs(pzStackH-st)<=2&&sqBoard0Ref.current>0&&sqBoard0Ref.current<vw-(_edge?0:6)-1;
+-    if(drGoalFold===null&&_mk&&((boardAt.k==='pz'&&boardAt.x>0&&boardAt.x<DRILL_TYPE_MIN&&drillTypeN)||short))setDrGoalFold(key);
++    if(drGoalFold===null&&_mk&&((boardAt.k==='pz'&&boardAt.x>0&&boardAt.x<DRILL_TYPE_MIN&&drillTypeN)))setDrGoalFold(key);
+     else if(short&&drGoalFold===(_mk?key:null))setDrGoalFold(key+'|top');
+     const g=drGoalRef.current;const cut=!!(g&&g.scrollWidth>g.clientWidth+0.5);if(cut!==drGoalCut)setDrGoalCut(cut);}catch(e){}});
+   useEffect(()=>{setDrGoalBub(false);},[curPuz]);

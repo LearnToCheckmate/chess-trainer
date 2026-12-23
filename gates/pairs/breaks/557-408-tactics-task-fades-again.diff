@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 78d6bc2..ee18522 100644
+index 1de9a69..84bc838 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6591,7 +6591,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+@@ -6618,7 +6618,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
    useLayoutEffect(()=>{const box=ideaRef.current,tk=taskRef.current;
      if(tk){tk.querySelectorAll('[data-tt-more-room]').forEach(x=>x.remove());for(const e of tk.children){e.style.maxHeight='';e.style.overflow='';}}
      const off=()=>{setTaskFold(p=>p?null:p);ideaCheck();};

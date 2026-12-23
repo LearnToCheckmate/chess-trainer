@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+index 1de9a69..a2aa0d0 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13416,7 +13416,6 @@ function AppMain(){
+     const a=pzTopRef.current,b=pzBotRef.current,st=(a&&b)?Math.round(a.getBoundingClientRect().height+b.getBoundingClientRect().height):0;
+     const short=st>0&&Math.abs(pzStackH-st)<=2&&sqBoard0Ref.current>0&&sqBoard0Ref.current<vw-(_edge?0:6)-1;
+     if(drGoalFold===null&&_mk&&((boardAt.k==='pz'&&boardAt.x>0&&boardAt.x<DRILL_TYPE_MIN&&drillTypeN)||short))setDrGoalFold(key);
+-    else if(short&&drGoalFold===(_mk?key:null))setDrGoalFold(key+'|top');
+     const g=drGoalRef.current;const cut=!!(g&&g.scrollWidth>g.clientWidth+0.5);if(cut!==drGoalCut)setDrGoalCut(cut);}catch(e){}});
+   useEffect(()=>{setDrGoalBub(false);},[curPuz]);
+   const pzGoalRef=useRef(null),pzGoalHRef=useRef(0);   /* #555 B1: the goal line's height while unsolved, which 'Solved' keeps on a short-phone layout */

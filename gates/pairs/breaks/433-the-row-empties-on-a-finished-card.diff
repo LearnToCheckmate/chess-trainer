@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 78d6bc2..d65ef05 100644
+index 1de9a69..6f78504 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6781,7 +6781,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+@@ -6808,7 +6808,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
          </div>
          <div data-ct="tactics-foot" style={{..._col,gridRow:3,display:'flex',flexDirection:'column',gap:6,marginTop:6,paddingBottom:'env(safe-area-inset-bottom,0px)'}}>
            <div data-ct="tactics-row" style={{display:'flex',gap:6,height:44,flexShrink:0}}>
@@ -11,7 +11,7 @@ index 78d6bc2..d65ef05 100644
              {tab==='strategy'&&<><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="strat-pad" label="" hidden onClick={()=>{}}/><RowBtn ct="tactics-flip" label="Flip" onClick={()=>setTflip(f=>!f)}><RowIcon name="flip"/></RowBtn></>}{/* batch 18 TS4 (Desk 238 A, follow-up): Strategy's Flip is in the third slot, where it is on Tactics; the two before it hold their place */}
            </div>
            <div data-ct="tactics-count-row" data-side="1" style={{display:'flex',alignItems:'stretch',justifyContent:'space-between',gap:6,height:TOP_SZ,flexShrink:0}}>{_sNav}</div>
-@@ -6813,7 +6813,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+@@ -6840,7 +6840,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
                THREE ON A FINISHED CARD TOO - it was 44 points of nothing once a motif was solved or shown, so a closed answer could not be opened
                again and the board could not be flipped. Every button keeps its place: Hint is drawn switched off (as Puzzles' Hint after a solve),
                Show answer stays live and opens the answer again, Flip stays live. */}

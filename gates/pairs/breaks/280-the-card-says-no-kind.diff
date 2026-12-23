@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 78d6bc2..42165d1 100644
+index 1de9a69..ea5ba8c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13318,7 +13318,7 @@ function AppMain(){
+@@ -13345,7 +13345,7 @@ function AppMain(){
            <div data-ct="pz-line-moves" style={{fontWeight:600,color:'#3c3f47'}}>{c.kind==='line'?'The line: ':('Mate in '+c.n+': ')}{ws.flatMap((w1,k)=>[k?' ':'',(<span key={k} data-ct="pz-line-move" data-cur={k===pzLine.i?'1':undefined} ref={(el)=>{/* the move on the board is kept in the bubble's window: only its text scrolls, never the page */if(!el||k!==pzLine.i)return;const bx=el.closest('[data-ct="pz-msg-text"]');if(!bx)return;const r=el.getBoundingClientRect(),z=bx.getBoundingClientRect();if(r.top<z.top)bx.scrollTop-=z.top-r.top;else if(r.bottom>z.bottom)bx.scrollTop+=r.bottom-z.bottom;}} onClick={(e)=>{e.stopPropagation();setPzPlay(false);pzLineGo(k);}} style={{cursor:'pointer',whiteSpace:'nowrap',borderRadius:5,padding:'0 3px',...(k===pzLine.i?{background:'rgba(0,0,0,.14)',color:'#15171c'}:null)}}>{sanTx(w1)}</span>)])}</div>
            {c.kind==='line'&&!lost&&(<div data-ct="pz-line-why" style={{marginTop:6}}>{sanTx(puzMsg,true)}</div>)/* #554 B3 item 114: the explanation stays in the box under the line */}</div>);})()
          :isHint?(<MvHint words={hintWords(puzMsg)}/>)
