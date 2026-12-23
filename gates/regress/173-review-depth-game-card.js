@@ -28,7 +28,9 @@
 //  THE ENGINE, 375x761 Classic only (it is the same code at every size; one deep review costs about a minute):
 //   TC-R242g tapping a Quick game's card opens its review and every search of that review is 'go depth 16' (the engine's own messages,
 //            recorded at the Worker, not a field this build adds). Picking Deep in another game's menu runs that game's review with every
-//            search 'go depth 18' and none at 16; the tally is stored as a review at level 1 and its evaluations under their own cache key;
+//            position searched 'go depth 18' and, since BR10 (batch 18), its candidate Brilliants' Quick numbers at 'go depth 16' in one run
+//            after them (a game reviewed straight at Deep has no Quick review to read them from), nothing at any other depth; the tally is
+//            stored as a review at level 1 and its evaluations under their own cache key;
 //            back in the list the button reads Deep and the four boxes read that review's counts; the grid still holds.
 //   TC-R242h the pick is kept per game across a reload (that game Deep, the other still Quick); and after picking Quick again the review
 //            opens from the finished Deep pass (no new search; the counts stay the deepest finished pass's).
@@ -180,7 +182,15 @@ L.run(async()=>{
       try{await openMenu(b,i0);await b.page.locator('[data-ct="depth-opt"][data-level="1"]').click();ok=await waitSummary(b,420000);}catch(e){L.note(tag+' deep: '+String(e).slice(0,120));}
       const secs=(Date.now()-t0)/1000;const go=await goList(b);const s=await store(b);const k0=gk(G[0]);const st=s.gs[k0]||{};const N=R.OPERA_PLIES+1;
       L.note(tag+' the Deep review of the Opera Game (33 plies) took '+secs.toFixed(1)+' s to its summary on three pool workers; '+go.length+' searches');
-      L.say(ok&&go.filter(d=>d===18).length>=N&&go.every(d=>d===18),tag+' TC-R242g picking Deep runs that game\'s review at depth 18: '+go.filter(d=>d===18).length+' searches at 18 for its '+N+' positions, '+go.filter(d=>d!==18).length+' at any other depth',{go:go.slice(0,40),ok});
+      /* RE-PINNED BR10 (batch 18 B4, jobs/a-deeper-review-drops-a-chesscom-brilliant-2026-12-19; Kunal's Desk 250, option 1): this read
+         go.every(d=>d===18). A Deep review started with NO Quick review of the game in the cache (this one: the Opera Game is reviewed
+         straight at Deep) now also searches the Quick (depth 16) numbers of its candidate Brilliants, which rule E asks the 3.6754 line of
+         (chess.jsx revQ16Fill). So: every position is still searched at 18; nothing is searched at any depth but 18 and 16; the depth-16
+         searches are one run after the review's own (at least N at 18 come first); and there are between 2 and 8 of them for each move the
+         review says it searched (its table group from the cleared start, the reply's position, two second looks at most). */
+      const g18=go.filter(d=>d===18).length,g16=go.filter(d=>d===16).length,f16=go.indexOf(16),l16=go.lastIndexOf(16),q16=(s.engine&&s.engine.q16)||null;
+      L.say(ok&&g18>=N&&go.every(d=>d===18||d===16)&&(g16===0||(go.slice(0,f16).filter(d=>d===18).length>=N&&l16-f16+1===g16)),tag+' TC-R242g picking Deep runs that game\'s review at depth 18: '+g18+' searches at 18 for its '+N+' positions, '+go.filter(d=>d!==18&&d!==16).length+' at any depth but 18 and 16, and the '+g16+' at 16 (its candidate Brilliants\' Quick numbers) in one run after the first '+(f16<0?g18:go.slice(0,f16).filter(d=>d===18).length)+' at 18',{go:go.slice(0,60),ok});
+      L.say(ok&&!!q16&&q16.want>=1&&q16.quick===0&&q16.kept===0&&q16.none===0&&q16.searched===q16.want&&g16>=2*q16.searched&&g16<=8*q16.searched,tag+' TC-R242g BR10 the Deep review had no Quick review to read and searched the Quick numbers of its '+(q16&&q16.want)+' candidate Brilliant'+(q16&&q16.want===1?'':'s')+' itself: review.engine.q16 '+JSON.stringify(q16)+', '+g16+' searches at depth 16',{q16,g16});
       L.say(ok&&s.gd[k0]===1&&st.src==='review'&&st.dp===1&&s.ec.some(e=>/-d18$/.test(e.k)&&e.n===N)&&!!s.engine&&s.engine.depth===18,tag+' TC-R242g the pick is stored for that game (ct_gdepth 1), its tally is a review at level 1 and its evaluations sit under their own cache key ('+JSON.stringify(s.ec.map(e=>e.k))+')',{gd:s.gd,st,ec:s.ec,engine:s.engine});
       await backToList(b);await b.settle(500);const m2=await readCards(b);const j0=idxOf(m2,/^DukeKarl/);const c=m2.cards[j0];
       L.say(!!c&&/^Deep\b/.test(c.tFace)&&!/^Deeper|^Deepest/.test(c.tFace)&&typeof st.best==='number'&&c.tBril==='!! '+st.bril&&c.tBest==='★ '+st.best&&c.tGreat==='! '+st.grt&&c.tBlun==='?? '+st.blun,tag+' TC-R242g back in the list its button reads "'+(c&&c.tFace)+'" and its boxes read the Deep review\'s counts: '+(c&&[c.tBril,c.tBest,c.tGreat,c.tBlun].join(' '))+' (stored '+[st.bril,st.best,st.grt,st.blun].join(',')+')',{st,card:c&&c.all});
