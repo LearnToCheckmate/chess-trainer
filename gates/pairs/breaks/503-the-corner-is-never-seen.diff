@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 23739146..515aeb2f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -334,7 +334,7 @@ function stageEdge(box){return !!(box&&box.length&&box.every(stageRim));}
+ /* LS5 (batch 17, B6; Kunal's Desk 194 B, 15 Dec 2026: "convert King and Rook Mate and Two Bishops Mate to stages"). THE CORNER: a box is
+    IN A CORNER when it is on the edge (stageEdge) and every square of it lies within two squares of one corner of the board (the 3x3 block
+    at a1, a8, h1 or h8), which leaves at most a8 b8 c8 a7 a6 (or the same at another corner). Two bishops mate only there. */
+-function stageCorner(box){return stageEdge(box)&&['a1','a8','h1','h8'].some(k=>box.every(s=>Math.abs(s.charCodeAt(0)-k.charCodeAt(0))<=2&&Math.abs(+s[1]-(+k[1]))<=2));}
++function stageCorner(box){return false&&stageEdge(box)&&['a1','a8','h1','h8'].some(k=>box.every(s=>Math.abs(s.charCodeAt(0)-k.charCodeAt(0))<=2&&Math.abs(+s[1]-(+k[1]))<=2));}
+ /* a stage's done test on the box after the learner's move: 'edge' (stageEdge), 'corner' (stageCorner); 'mate' is not a box test (the caller
+    sees the mate). Read by stageNext, the free-defender stage path's stage counter. */
+ function stageDone(st,box){return !!st&&(st.done==='edge'?stageEdge(box):(st.done==='corner'?stageCorner(box):false));}

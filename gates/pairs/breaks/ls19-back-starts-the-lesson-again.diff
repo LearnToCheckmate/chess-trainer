@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index b2010fa..822dd52 100644
+index 5b78be8..0b74be9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15015,5 +15015,5 @@ function AppMain(){
-       g=H[H.length-1];const h=g.history||[];lm=h.length?h[h.length-1].move:null;freeTokRef.current++;freeSet({...freeSt,hist:H,moves:Math.floor(H.length/2),busy:false,hint:H.length<freeSt.hist.length?null:freeSt.hint});setOpenStep(Math.min(learnLine.length-1,H.length-1));setOpenMsg('');}
+@@ -15278,5 +15278,5 @@ function AppMain(){
+       if(cut)setOpenStep(Math.min(learnLine.length-1,H.length-1));setOpenMsg(say);exactReady(op,g,say,H.length===1);}
      lessonKeepRef.current=L.keep;newHereRef.current=L.home;libPlaceRef.current=L.list;setLpv(L.keep.lpv);setLnBubOff(L.keep.bub);setFinGone(L.keep.fin);
--    setGame(g);setLastMv(lm);setFlip(L.flip);setOpenIdx(L.idx);setMode('learn');};
+-    setGame(g);setLastMv(lm);setFlip(L.flip);setOpenIdx(L.idx);setMode('learn');if(L.finish)playFinish(L.finish,g);};
 +    setMode('learn');selectOpening(L.idx,{card:1});};
    /* #547 item (147), jobs/drill-past-the-last-mistake-drops-you-on-the-review-landing-with-nothing-said-2026-09-29: Next from the last card
       used to EXIT - no board, no acknowledgement, the Review landing. The end now gets a state of its own in the drill's own space: how

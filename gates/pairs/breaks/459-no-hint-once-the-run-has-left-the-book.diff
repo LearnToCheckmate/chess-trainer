@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 38d17b44..d1a25af0 100644
+index 23739146..0bb776fd 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13116,7 +13116,7 @@ function AppMain(){
-       if(!rm){freeSet({busy:false,over:true});repaint();return;}
-       const rsan=toSAN(ng,rm,applyMove(ng.board,rm));const ng2=makeMove(ng,rm);const hist2=hist.concat([ng2]);
-       const off2=off||cleanSAN(rsan)!==cleanSAN(line[iBook+1]||'');
--      const hint=(fromEngine&&pv.length>1)?pv[1]:null;
-+      const hint=null;
-       setGame(ng2);setLastMv(rm);setOpenStep(Math.min(line.length-1,hist2.length-1));
-       if(n>=FREE_MAXMOVES){learnRepRef.current.miss=true;freeSet({hist:hist2,K:v.M,hint:null,off:off2,busy:false,over:true,last:rm,...(_stF?{stage:_sK2}:{})});setOpenMsg('\u2717 '+FREE_MAXMOVES+' moves and no mate: by the 50-move rule that is a draw. Tap \u21bb Try again.');repaint();return;}
-       /* #550 HEX-T-15: a kept move on the book line gets the lesson's own note for it (the demo's reason), after the king's answer. Only while
+@@ -500,7 +500,7 @@ function lessonHintWords(note,san){let t=String(note||'').trim();const m=cleanSA
+ const MISS0={g:null,n:0};
+ const MISS_AGAIN=[' Try again.',' Try again with the lit piece.',' Try again: the move is lit.'];
+ const TAP_HINT=[' (Tap \u{1F4A1} Hint to see it.)',' (Tap \u{1F4A1} Hint to see the move.)'],TAP_HINT_RE=/ \(Tap \u{1F4A1} Hint to see (?:it|the move)\.\)/u;
+-function freeHintMove(fs,g,line){if(!fs.off){const i=fs.hist.length-1;return i<line.length?findMoveBySAN(g,line[i]):null;}return fs.hint?uciToMove(g,fs.hint):null;}   /* #549 item (85): the book move while the game is still on the book line, the engine's move after that */
++function freeHintMove(fs,g,line){if(!fs.off){const i=fs.hist.length-1;return i<line.length?findMoveBySAN(g,line[i]):null;}return null;}   /* #549 item (85): the book move while the game is still on the book line, the engine's move after that */
+ function cleanSAN(s){return s.replace(/[+#!?]/g,'').replace(/0-0-0/gi,'O-O-O').replace(/0-0/gi,'O-O').replace(/e\.p\.?/gi,'').trim();}
+ 
+ /* batch 18 RV54 (jobs/a-pasted-game-strips-side-lines-however-deep-2026-12-23; his pick in chat, Wed 23 Dec 2026): THE READER GOES THROUGH THE TEXT

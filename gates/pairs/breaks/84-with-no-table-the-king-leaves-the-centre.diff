@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 23739146..623e466f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -255,7 +255,7 @@ function freeNeeds(board,att,h){const left=[];for(let r=0;r<8;r++)for(let c=0;c<
+ /* LS17: the 50-move rule in a lesson on the exact table: a move after which the mate cannot come within the learner's moves still left throws the win away */
+ const freeFiftySay=(M,left)=>left>0?(' throws the win away: the mate is '+M+' moves away now, and only '+left+(left===1?' is':' are')+' left before 50 moves without a mate make it a draw.'):' throws the win away: this is the last of 50 moves, and 50 moves without a mate is a draw.';
+ /* the lone king heads for the centre, the textbook defence: the king of a stage lesson judged on the board (stageMove), and of a kept run whose table cannot be made (freeMove). */
+-function freeFallbackReply(g){const ms=getLegal(g);if(!ms.length)return null;let best=null,bv=-1e9;for(const m of ms){const v=-Math.max(Math.abs(3.5-m.tr),Math.abs(3.5-m.tc))-0.1*(Math.abs(3.5-m.tr)+Math.abs(3.5-m.tc));if(v>bv){bv=v;best=m;}}return best;}
++function freeFallbackReply(g){const ms=getLegal(g);if(!ms.length)return null;let best=null,bv=-1e9;for(const m of ms){const v=Math.max(Math.abs(3.5-m.tr),Math.abs(3.5-m.tc))-0.1*(Math.abs(3.5-m.tr)+Math.abs(3.5-m.tc));if(v>bv){bv=v;best=m;}}return best;}
+ /* LS17 (batch 18, B9; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, his pick A on question 264: "the king picks its own replies and any move that keeps the win is
+    accepted"; the lead's rulings of 23 Dec 2026): FOUR MATES ON AN EXACT TABLE - King & Queen, Two-Rook, Rook & Knight and Bishop & Knight Mate, the lessons with defender:'exact' -
+    and since LS24 Two Bishops Mate, the trial, which asked the engine. The engine does not carry them: in Bishop & Knight Mate it saw no mate at all; in Rook & Knight Mate it kept moves

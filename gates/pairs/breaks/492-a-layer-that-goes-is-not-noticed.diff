@@ -1,0 +1,14 @@
+diff --git a/chess.jsx b/chess.jsx
+index ced9b30e..f6499600 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7793,3 +7793,3 @@ function coverGuard(w){const d=w.document,root=d.getElementById('root');if(!root
+       const a=d.activeElement;if((!a||a===d.body)&&b.el.isConnected&&!b.el.closest('[inert]')&&!(/^(INPUT|TEXTAREA)$/.test(b.el.tagName)&&w.matchMedia('(pointer: coarse)').matches))b.el.focus({preventScroll:true});}};   /* never bring a phone's keyboard back up */
+-  const look=()=>{try{if(onTop()!==top)pass();}catch(e){}},net=()=>{if(off.size)look();};
++  const look=()=>{},net=()=>{};
+   const own=new w.MutationObserver(look),know=(x)=>{layers.add(x);own.observe(x,{attributes:true,attributeFilter:['style','class','hidden']});};for(const x of root.querySelectorAll(COVER_SEL))know(x);
+@@ -7798,3 +7798,3 @@ function coverGuard(w){const d=w.document,root=d.getElementById('root');if(!root
+         if(top&&!top.contains(n)&&!n.closest('[inert]'))go=true;}
+-    for(const x of layers)if(!x.isConnected){layers.delete(x);go=true;}
++    for(const x of layers)if(!x.isConnected)layers.delete(x);
+     if(go)try{pass();}catch(e){}});

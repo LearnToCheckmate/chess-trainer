@@ -320,7 +320,7 @@ const OPENINGS=[
   { name:"Englund Gambit", eco:"A40", side:"b", cat:"⚔️ Gambits as Black",
     line:["d4","e5","dxe5","Nc6","Nf3","Qe7","Bf4","Qb4+","Bd2","Qxb2","Nc3","Bb4","Rb1","Qa3","Rb3","Qa5"],
     idea:"The 'reverse Tennison'. Black's ICBM. Against 1.d4, fire back 1…e5!?, gambiting a pawn to drag White into an open, trap-filled game. Objectively dubious, but a deadly surprise weapon in blitz.",
-    notes:["White goes for a quiet queen's-pawn game.","…e5!? The Englund. Black gambits the e-pawn to blow the game open.","White accepts (declining with 2.e3 or 2.d5 just gives an equal game).","Develop and attack the e5-pawn at once.","Defend the extra pawn.","Pile onto e5 and eye the b4-e1 diagonal (the trap is loading).","The natural move, defending e5… but it walks into the trick.","…Qb4+! Check. And fork the b2-pawn and the f4-bishop along the way.","White blocks the check (the only good square).","Black snatches the pawn back; material's even again.","White's accurate move, sidestepping the trap (if White slips with 6.Bc3?? you win on the spot. See the trap). Now Black must rescue the loose queen on b2.","Pin the c3-knight, develop, and shelter the queen's escape route.","White attacks the b2-queen down the b-file.","The queen slips out, keeping the b4-bishop's pin alive.","White harries the queen once more.","The queen reaches safety on a5, still backing the pin on c3. Black is developed and ready for …Nf6 and …O-O. White stands better (the Englund is dubious), but Black has a real, active game."],
+    notes:["White goes for a quiet queen's-pawn game.","…e5!? The Englund. Black gambits the e-pawn to blow the game open.","White accepts (declining with 2.e3 or 2.d5 just gives an equal game).","Develop and attack the e5-pawn at once.","Defend the extra pawn.","Pile onto e5 and eye the b4-e1 diagonal (the trap is loading).","The natural move, defending e5… but it walks into the trick.","…Qb4+! Check. And fork the b2-pawn and the f4-bishop along the way.","White blocks the check (the only good square).","Black snatches the pawn back; material's even again.","White's accurate move, sidestepping the trap (if White slips with 6.Bc3?? you win on the spot, as the trap shows). Now Black must rescue the loose queen on b2.","Pin the c3-knight, develop, and shelter the queen's escape route.","White attacks the b2-queen down the b-file.","The queen slips out, keeping the b4-bishop's pin alive.","White harries the queen once more.","The queen reaches safety on a5, still backing the pin on c3. Black is developed and ready for …Nf6 and …O-O. White stands better (the Englund is dubious), but Black has a real, active game."],
     plans:"A pure surprise weapon: you're hoping White plays the natural Bf4 and Bc3 and walks into …Qb4+ and …Bb4. With best play (6.Nc3) White is slightly better, so keep it for blitz. Develop fast (…Nf6, …Bb4, …O-O, …Rb8) and make White prove it.",
     video:{ id:"9XombCXacfE", title:"The ICBM Gambit with Black", author:"YouTube Short", length:"<1 min" },
     arrows:{ 2:[["e5","d4"]], 8:[["b4","f4"],["b4","e1"]], 10:[["b2","a1"]], 12:[["b4","c3"]] },
@@ -375,7 +375,7 @@ const OPENINGS=[
     arrows:{ 6:[["d4","e3"]], 8:[["b4","e1"]], 12:[["f2","e1"]], 14:[["f2","g1"]], 16:[["g4","d1"]], 18:[["g4","d1"]] } },
   { name:"Halloween Gambit", eco:"C47", side:"w", cat:"⚔️ Gambits as White",
     line:["e4","e5","Nf3","Nc6","Nc3","Nf6","Nxe5","Nxe5","d4","Ng6","e5","Ng8","Bc4"],
-    idea:"Aarav's favorite gambit! Out of the Four Knights, sacrifice a whole knight on e5 for two pawns and a big center, then bully Black's knights home with d4-e5. A shock weapon with a roaring initiative. Though with accurate defense Black is objectively better.",
+    idea:"Aarav's favorite gambit! Out of the Four Knights, sacrifice a whole knight on e5 for two pawns and a big center, then bully Black's knights home with d4-e5. A shock weapon with a roaring initiative, though with accurate defense Black is objectively better.",
     notes:["King's pawn, the most popular start.","Black mirrors: the Open Game.","Develop the knight and hit e5.","Black defends e5.","The Four Knights. But White has a shock ready.","Black develops the second knight; all looks normal…","Nxe5! The Halloween, a whole knight for the center.","Black accepts (declining just leaves White slightly better).","The point: d4 forks the e5-knight and seizes the center.","The knight retreats to g6.","e5! The second pawn rolls up and kicks the f6-knight.","The knight is shoved all the way home. White's gained huge time.","Pour everything in. Two pawns, a big center, and every piece aimed at f7 while Black’s sit at home. Dubious if Black defends perfectly. But over the board, almost nobody does. Blitz poison."],
     plans:"You gave a knight for two center pawns and a lead in development. Castle fast, aim everything at f7, and open lines before Black untangles. Be honest: with accurate defense Black is better. This shines most in blitz.",
     arrows:{ 9:[["d4","e5"]], 11:[["e5","f6"]], 13:[["c4","f7"]] },
@@ -407,7 +407,7 @@ const OPENINGS=[
   { name:"Evans Gambit", video:{ id:"ykjowp6waXA", title:"Evans Gambit: Crush Sub-1500", author:"Remote Chess Academy", length:"15 min" }, eco:"C52", side:"w", cat:"⚔️ Gambits as White",
     line:["e4","e5","Nf3","Nc6","Bc4","Bc5","b4","Bxb4","c3","Ba5","d4","exd4","O-O","Nge7","cxd4","d5","exd5","Nxd5","Ba3"],
     idea:"Sacrifice the b-pawn to drag Black's bishop offside, then build a huge c3+d4 center and aim everything at f7. The real goal: get so far ahead in development that Black's king gets stuck in the center. A favorite of Morphy, Anderssen and Kasparov.",
-    notes:["King's pawn, the most popular start.","Black mirrors: the Open Game.","Develop and hit e5.","Black defends e5.","The Italian bishop, already eyeing f7.","The Giuoco Piano.","b4!? The Evans Gambit. Offer the b-pawn to deflect the c5-bishop off the a7-g1 diagonal.","Black accepts the pawn.","Gain a tempo on the bishop and, above all, prepare d4.","The bishop slides back, still eyeing the e1-king.","d4! The whole point of the gambit: rip open the center while you're ahead in development.","Black grabs the pawn. You're a pawn down now. But watch what you get for it.","Castle first: king safe, rook eyeing the e- and f-files.","Black develops and shores up the kingside.","Recapture. Now you have a textbook big center (d4 + e4) and you're down only the one pawn.","Black hits back at your center, the principled try.","Open the e-file straight toward Black's king.","Black recaptures.","Ba3!! The move that makes the gambit. It covers f8, so Black can never castle kingside. The king is stuck in the center while your rooks and queen pour in. THIS is what the pawn bought (the engine calls the position dead level. Your activity fully replaces the pawn)."],
+    notes:["King's pawn, the most popular start.","Black mirrors: the Open Game.","Develop and hit e5.","Black defends e5.","The Italian bishop, already eyeing f7.","The Giuoco Piano.","b4!? The Evans Gambit. Offer the b-pawn to deflect the c5-bishop off the a7-g1 diagonal.","Black accepts the pawn.","Gain a tempo on the bishop and, above all, prepare d4.","The bishop slides back, still eyeing the e1-king.","d4! The whole point of the gambit: rip open the center while you're ahead in development.","Black grabs the pawn. You're a pawn down now. But watch what you get for it.","Castle first: king safe, rook eyeing the e- and f-files.","Black develops and shores up the kingside.","Recapture. Now you have a textbook big center (d4 + e4) and you're down only the one pawn.","Black hits back at your center, the principled try.","Open the e-file straight toward Black's king.","Black recaptures.","Ba3!! The move that makes the gambit. It covers f8, so Black can never castle kingside. The king is stuck in the center while your rooks and queen pour in. THIS is what the pawn bought (the engine calls the position dead level, so your activity fully replaces the pawn)."],
     plans:"Your development lead is everything. Black's king is trapped in the center. Bring up the last pieces with tempo: Re1 down the open e-file, Qb3 or Qe2 leaning on f7 and e6, then Nc3 and Rad1. The breaks d4-d5 and sacrifices on f7/e6 blow it open before Black can untangle. A pawn down, with a roaring initiative. Pure Morphy chess.",
     arrows:{ 5:[["c4","f7"]], 7:[["b4","c5"]], 11:[["d4","e5"]], 19:[["a3","f8"]] },
     vars:[
@@ -461,7 +461,7 @@ const OPENINGS=[
   { name:"Danish Gambit", video:{ id:"WBAxtec_clo", title:"Danish Gambit Explained", author:"Andras Toth", length:"20 min" }, eco:"C21", side:"w", cat:"⚔️ Gambits as White",
     line:["e4","e5","d4","exd4","c3","dxc3","Bc4","cxb2","Bxb2"],
     idea:"Give up TWO pawns for two raking bishops on the long diagonals aimed at f7 and g7, plus a massive lead in development. All-out romantic attack.",
-    notes:["King's pawn, the most popular start.","Black mirrors: the Open Game.","Strike the center at once.","Black captures.","c3!? The Danish. Offer the c-pawn to open lines.","Black grabs it.","Develop, aim at f7, and offer ANOTHER pawn.","Black takes the second pawn.","Two pawns gone, but two bishops rake f7 and g7 with a huge development lead. Ferocious. Though …d5 lets Black equalize."],
+    notes:["King's pawn, the most popular start.","Black mirrors: the Open Game.","Strike the center at once.","Black captures.","c3!? The Danish. Offer the c-pawn to open lines.","Black grabs it.","Develop, aim at f7, and offer ANOTHER pawn.","Black takes the second pawn.","Two pawns gone, but two bishops rake f7 and g7 with a huge development lead. Ferocious, though …d5 lets Black equalize."],
     plans:"Two pawns for two monster bishops on the long diagonals and a big lead in development. Castle, line up Qb3/Qe2 and the rooks on the center files, and storm f7/g7. Best defense (…d5) equalizes. So attack fast.",
     arrows:{ 7:[["c4","f7"]], 9:[["b2","g7"]] },
     vars:[
@@ -710,7 +710,8 @@ const ENDGAMES=[
     fen:"8/8/8/3k4/R7/8/8/6KR w - - 0 1",
     /* LS17 (batch 18, B9; jobs/the-four-other-mates-get-a-defender-that-chooses-2026-12-23, Kunal's A on question 264, 23 Dec 2026: "the king picks
        its own replies and any move that keeps the win is accepted"). The king answers from an exact table of the ending (chess.jsx mateTable), and
-       so do the refusals and the hint: stalemate and a rook left to the king are refused, every other move still wins and is kept. NOT the box rule King &
+       so do the refusals and the hint: stalemate and a rook left to the king are refused, every other move still wins and is kept. (One rook still wins, but not by this mate, so the rule and the plan
+       say 'keeps both rooks and the win'.) NOT the box rule King &
        Rook Mate uses, though the old line fitted it: over 1,500 positions the lesson can reach that rule refused more than a third of the quickest moves,
        and at the start 1.Ra5+, which mates one move later than the book's.
        The line is new: the old demo's king walked straight back, and a king that picks its own replies walks at the rooks instead. Every move of
@@ -718,7 +719,7 @@ const ENDGAMES=[
     defender:"exact",
     stages:[
       { name:"The ladder", goal:"walk the king to the edge one line at a time. One rook checks, the other holds the line behind it.",
-        rule:"When the king comes next to a rook, slide that rook to the far side of the same line. Any move that keeps the win is accepted.", keep:["net"], done:"edge" },
+        rule:"When the king comes next to a rook, slide that rook to the far side of the same line. Any move that keeps both rooks and the win is accepted.", keep:["net"], done:"edge" },
       { name:"Mate on the edge", goal:"checkmate it there.",
         rule:"One rook holds the line next to the edge, the other checks along the edge.", keep:["net"], done:"mate" }
     ],
@@ -730,7 +731,7 @@ const ENDGAMES=[
         notes:["The same start: check on the 5th rank, with the rook on a4 holding the 4th.","The king goes up, toward your other rook.","Check on the 6th rank.","Now the king stands next to the rook on a6 and attacks it.","Rh7+?? checks with the other rook. Nothing guards the rook on a6.","The king takes it. One rook can still mate, but that is the longer King & Rook Mate. The rook on a6 had to move first: Rg6, still on the 6th rank."] }
     ],
     idea:"Two rooks mate a lone king with no help at all: the 'ladder', or 'lawnmower'. One rook checks while the other holds the line behind, and the king is walked to the edge one line at a time. When the king comes next to a rook, slide that rook to the far side and go on.",
-    plans:"Check with one rook while the other holds the line behind the king, then swap jobs. A rook the king comes next to slides to the far side of the same line first. In practice the king picks its own way, and any move that keeps the win is accepted, not only the moves shown.",
+    plans:"Check with one rook while the other holds the line behind the king, then swap jobs. A rook the king comes next to slides to the far side of the same line first. In practice the king picks its own way, and any move that keeps both rooks and the win is accepted, not only the moves shown.",
     line:["Rh5+","Kc6","Ra6+","Kb7","Rg6","Kb8","Rh7","Kc8","Rg8#"],
     notes:[
       "The ladder begins. This rook checks on the 5th rank, the one on a4 holds the 4th: the king can only go up.",
@@ -797,20 +798,21 @@ const ENDGAMES=[
     ] },
   { name:"Two Bishops Mate", eco:"2B", side:"w", cat:"♚ Endgames & Theory",
     fen:"8/8/4k3/8/3BK3/8/4B3/8 w - - 0 1",
-    /* #549 item (85), Kunal's 'one-first' (questions/endgame-lessons-should-the-defender-choose-2026-10-10): the TRIAL lesson.
-       In practice the defender chooses its own moves (the engine) and any move that keeps the mating net is accepted; the
-       line and notes below stay as the demo. Only this lesson carries it until he has judged it. flags/amber-549-two-bishops-free-defender */
-    defender:"free",
+    /* #549 item (85), Kunal's 'one-first' (questions/endgame-lessons-should-the-defender-choose-2026-10-10): the TRIAL lesson for a king that picks its own
+       replies. LS24 (batch 18, B9; jobs/two-bishops-mate-plays-from-the-exact-table-and-its-first-note-is-true-2026-12-23): the king answers from an exact table of the ending (chess.jsx mateTable), like the four other
+       mates (LS17), and so do the refusals and the hint. The engine it asked until then refused any move that made the mate three moves longer. Now only stalemate, a bishop left to the
+       king and a move that gives the win away are refused; every other move still wins and is kept.
+       The demo is unchanged but for its first note, which said that 1.Bc4+ mates faster. It does not: by the exact table (gates/lone-king-table.js) 1.Be5 is a quickest first move, mate in
+       12, and 1.Bc4+ takes one move more. White's 3.Kd6 gives two moves away, and so does the king's 2...Kc8 before it: in practice the king plays 2...Kd8 there, and the run goes its own way. */
+    defender:"exact",
     /* LS5 (batch 17, B6; Kunal's Desk 194 B, 15 Dec 2026: "convert King and Rook Mate and Two Bishops Mate to stages"), converted IN PLACE so
-       no stored lesson index moves. The free defender stays (the lead's ruling, 2:37am EST: his 'one-first' answer is not dropped): the
-       engine still chooses the king's replies and still judges the net (freeMove). The stages keep only 'net' - the engine's own test -
-       because the box rule is useless for two bishops: measured with the app's stageBox, the book's own Be5 grows the box 25 -> 36 and Bg3
-       35 -> 38, and in four engine-against-engine games from this position (Stockfish 300 ms a move) the winning side's moves grew it 3 to 6
-       times a game. A stage closes on the board: 'corner' (stageCorner: every square the king can reach is on the edge within two squares of
-       one corner), then mate. On the book line 8.Bh4+ closes stage 1 (box a8 b8 c8). */
+       no stored lesson index moves. The stages keep only 'net', which refuses nothing of its own: the box rule of King & Rook Mate is useless for two bishops. Measured with
+       the app's stageBox, the demo's own Be5 grows the box 25 -> 36 and Bg3 35 -> 38, and in four engine-against-engine games from this position (Stockfish 300 ms a move)
+       the winning side's moves grew it 3 to 6 times a game. A stage closes on the board: 'corner' (stageCorner: every square the king can reach is on the edge within two
+       squares of one corner), then mate. On the demo 8.Bh4+ closes stage 1 (box a8 b8 c8). */
     stages:[
       { name:"Into the corner", goal:"herd the king into a corner, until every square it can reach is on the edge within two squares of one corner.",
-        rule:"Two bishops side by side make a wall the king cannot step through; your own king does the pushing. Any move that keeps the mating net is accepted.", keep:["net"], done:"corner" },
+        rule:"Two bishops side by side make a wall the king cannot step through; your own king does the pushing. Any move that keeps the win is accepted.", keep:["net"], done:"corner" },
       { name:"Mate in the corner", goal:"checkmate it there.",
         rule:"Do not shut the last square without check: a king with no move that is not in check is stalemate, a draw.", keep:["net"], done:"mate" }
     ],
@@ -820,13 +822,13 @@ const ENDGAMES=[
          and the king on a8 is not in check and has no move - stalemate, a draw (checked with the app's own move code: getStatus). */
       { name:"Stalemate in the corner", why:"The king is in the corner, but 11.Be5 takes its last square without check: it has no move and is not in check - stalemate, a draw. In the corner, give check (Bb7+) or leave it a square.",
         line:["Be5","Kd7","Kd5","Kc8","Kd6","Kb7","Kc5","Kc8","Bb5","Kb7","Bg3","Kc8","Kb6","Kd8","Bh4+","Kc8","Bf6","Kb8","Ba6","Ka8","Be5"],
-        notes:["The dark bishop takes d6 and f6: a wall. (Bc4+ mates faster here; the wall is the method to learn.)", "The king backs away.", "Your king steps in front, taking c6, d6 and e6.", "The king runs for the queenside, away from your king.", "Follow it. Your king does the pushing; the bishops only fence.", "It heads for the a-file.", "Your king takes b6 and c6, keeping it boxed.", "Back it goes.", "The light bishop joins. From b5 it covers a6, c6 and d7.", "The king shuffles.", "A waiting move. The dark bishop stays on the h2-b8 diagonal, so c7 and b8 stay covered.", "It has to move again.", "Your king moves to b6, taking a7, b7 and c7.", "The king tries to slip out on the d-file.", "Check on the h4-d8 diagonal turns it back.", "Back to c8.", "The dark bishop guards d8, so the king is caught on the back rank, near the corner.", "It steps toward the corner.", "The light bishop takes b7 and c8. Only a8 is left.", "Into the corner.", "Be5?? takes b8 - but it is not check, and the king on a8 has no move left: a7 and b7 are your king's, b8 the bishop's. Stalemate: a draw. The book plays Bb7+ here, a check, and mates next move."] }
+        notes:["The dark bishop takes d6 and f6, and your king holds d5, e5 and f5: a wall. The king can only step back.", "The king backs away.", "Your king steps in front, taking c6, d6 and e6.", "The king runs for the queenside, away from your king.", "Follow it. Your king does the pushing; the bishops only fence.", "It heads for the a-file.", "Your king takes b6 and c6, keeping it boxed.", "Back it goes.", "The light bishop joins. From b5 it covers a6, c6 and d7.", "The king shuffles.", "A waiting move. The dark bishop stays on the h2-b8 diagonal, so c7 and b8 stay covered.", "It has to move again.", "Your king moves to b6, taking a7, b7 and c7.", "The king tries to slip out on the d-file.", "Check on the h4-d8 diagonal turns it back.", "Back to c8.", "The dark bishop guards d8, so the king is caught on the back rank, near the corner.", "It steps toward the corner.", "The light bishop takes b7 and c8. Only a8 is left.", "Into the corner.", "Be5?? takes b8 - but it is not check, and the king on a8 has no move left: a7 and b7 are your king's, b8 the bishop's. Stalemate: a draw. The book plays Bb7+ here, a check, and mates next move."] }
     ],
     idea:"Two bishops and a king can force mate, but only in a corner. Work the bishops side by side to build a wall, herd the lone king to the corner, and bring your own king up to finish.",
-    plans:"Keep the bishops on adjacent diagonals so they fence the enemy king toward a corner; march your king up for support; then mate with both bishops raking the corner squares.",
+    plans:"Keep the bishops on adjacent diagonals so they fence the enemy king toward a corner; march your king up for support; then mate with both bishops raking the corner squares. In practice the king picks its own way, and any move that keeps the win is accepted, not only the moves shown.",
     line:["Be5","Kd7","Kd5","Kc8","Kd6","Kb7","Kc5","Kc8","Bb5","Kb7","Bg3","Kc8","Kb6","Kd8","Bh4+","Kc8","Bf6","Kb8","Ba6","Ka8","Bb7+","Kb8","Be5#"],
     notes:[
-      "The dark bishop takes d6 and f6: a wall. (Bc4+ mates faster here; the wall is the method to learn.)",
+      "The dark bishop takes d6 and f6, and your king holds d5, e5 and f5: a wall. The king can only step back.",
       "The king backs away.",
       "Your king steps in front, taking c6, d6 and e6.",
       "The king runs for the queenside, away from your king.",
@@ -904,7 +906,7 @@ const ENDGAMES=[
         notes:["The same start: the knight goes to the center, guarded by your king.","The king walks up to the knight.","Check: the rook takes the whole d-file from the king.","The king steps to e6.","Rd6+?? checks from a square next to the king, and neither your king nor the knight guards it.","The king takes the rook. A king and a knight cannot mate: a draw."] }
     ],
     idea:"A rook, a knight and your king force mate together. The rook cuts the king off and gives the mate along the edge; the knight and your king take away its escape squares.",
-    plans:"Bring the knight to the center where your king guards it, cut the king off with the rook, and walk your king up beside the knight. Once the king is on the edge, check along it with the rook. In practice the king picks its own way, and any move that keeps the win is accepted, not only the moves shown.",
+    plans:"Bring the knight to the center where your king guards it, cut the king off with the rook, and walk your king up beside the knight. Once the king is on the edge, check along it with the rook. In practice the king picks its own way, and any move that keeps both pieces and the win is accepted, not only the moves shown.",
     line:["Ne5","Kd6","Rc1","Ke7","Rc8","Ke6","Rc6+","Ke7","Kf5","Kf8","Kf6","Kg8","Rc8+","Kh7","Nd3","Kh6","Rh8#"],
     notes:[
       "The knight goes to the center, taking d7, f7, c6 and g6 from the king. Your king guards it.",

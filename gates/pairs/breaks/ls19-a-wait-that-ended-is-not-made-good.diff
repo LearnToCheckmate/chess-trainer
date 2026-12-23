@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 5b78be8..bd8a6ba 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15273,5 +15273,5 @@ function AppMain(){
+      (freeSt.hist) and not by the board, which may show a move whose answer had not come, or a refused move and the king's step after it: it comes back at his last
+      turn, as a lesson opened again does (lessonPlaceAt), and waits for the king's table only if that is still being worked out. A finish that was playing goes on. */
+-  const backToLesson=(L)=>{const op=LIB[L.idx];let g=L.game,lm=L.lastMv;const F=freeRef.current,run=!!op&&L.phase==='practice'&&F.on&&!F.over&&openStep<learnLine.length;
++  const backToLesson=(L)=>{const op=LIB[L.idx];let g=L.game,lm=L.lastMv;const F=freeRef.current,run=!!op&&L.phase==='practice'&&F.on&&!F.over&&openStep<learnLine.length&&g.turn!==op.side;
+     if(run){let H=F.hist;while(H.length>1&&H[H.length-1].turn!==op.side)H=H.slice(0,-1);const cut=H.length<F.hist.length,say=cut?'':(F.wait!=null?F.wait:openMsg);
+       g=H[H.length-1];const h=g.history||[];lm=h.length?h[h.length-1].move:null;freeTokRef.current++;freeSet({hist:H,moves:Math.floor(H.length/2),busy:false,wait:null,...(cut?{hint:null}:null)});
