@@ -72,13 +72,16 @@ L.run(async()=>{
       await b.settle(900);const m=await mid(b);
       L.say(ok&&!!m3&&m3.op===0&&!m3.txt&&m3.appOp===1&&!!m3.app,'TC-FT-OPEN PRECONDITION '+nm+': after three plies no opening is named and the row shows the app\'s name, not a gap ("'+(m3&&m3.app)+'")',m3);
       L.say(ok&&!!m.txt&&want.test(m.txt)&&m.op===1,'TC-FT-OPEN after '+nm+' the row names the opening the game is in ("'+m.txt+'", want '+want+')',m);
-      L.say(ok&&m.n===1&&m.appOp===0,'TC-FT-OPEN '+nm+': the name is painted exactly once ('+m.n+') and the app\'s name has given it the row (opacity '+m.appOp+')',m);
+      L.say(ok&&m.n===1,'TC-FT-OPEN '+nm+': the name is painted exactly once on the screen ('+m.n+' painted leaf/leaves carry "'+m.txt+'")',m);
+      L.say(ok&&m.appOp===0,'TC-FT-OPEN '+nm+': the app\'s name has given the row to it (the app name\'s opacity is '+m.appOp+')',m);
       L.say(b.errs.length===0,'TC-FT-OPEN zero app errors ('+nm+')',b.errs.slice(0,3));await b.close();}
   }
   // ════════ B: Read chess notation, from Home ════════
   if(on('b')){
     const b=await L.launch({geo:GEO,name:'g425b',store:STORE});let ok=true;try{await b.open();await b.settle(1000);await H.fresh(b);}catch(e){ok=false;L.note('B did not reach Home: '+String(e.message||e).slice(0,140));}
     const NOTE='Every square has a name, and every move is written down.';
+    const tilesUp=()=>b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>{const r=x.getBoundingClientRect();return /^(\u{1F4C8} Review Free game reviews|\u265F\uFE0F Play Computer or a friend)/u.test((x.innerText||'').replace(/\s+/g,' ').trim())&&r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight;}).length);
+    const t0=await tilesUp();L.say(ok&&t0===2,'TC-FT-NOTATION DENOMINATOR on Home the Review and Play tiles are on screen, read by their words ('+t0+' of 2) - the reader the \'Home is down\' line uses',{t0});
     const before=await leaf(b,NOTE);const h=ok?await tapWords(b,COACH,1500):{found:false};
     const sheet=await leaf(b,'Your coach');
     L.say(ok&&h.found&&h.onTop&&sheet&&!before,'TC-FT-NOTATION PRECONDITION Home\'s coach line opens the Coach\'s plan, and the notation trainer is not on screen yet',{h,sheet,before});
@@ -86,7 +89,7 @@ L.run(async()=>{
     L.say(r.found&&r.onTop,'TC-FT-NOTATION PRECONDITION the plan shows the row \'Read chess notation\' and the tap point is that row',r);
     const a=await b.page.evaluate(()=>{const vis=(e)=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight;};const lf=(s)=>[...document.querySelectorAll('div,span')].find(e=>e.children.length===0&&(e.textContent||'').trim()===s&&vis(e));
       const head=lf('Read chess notation'),sub=lf('Every square has a name, and every move is written down.');let onTop=false;if(sub){const q=sub.getBoundingClientRect();const at=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);onTop=!!at&&(at===sub||sub.contains(at)||at.contains(sub));}
-      return {head:!!head,sub:!!sub,onTop,coach:!![...document.querySelectorAll('div,span')].find(e=>e.children.length===0&&(e.textContent||'').trim()==='Your coach'&&vis(e)),tiles:[...document.querySelectorAll('button')].filter(x=>/^(📈 Review|♟️ Play)\b/.test((x.innerText||'').trim())&&vis(x)).length};});
+      return {head:!!head,sub:!!sub,onTop,coach:!![...document.querySelectorAll('div,span')].find(e=>e.children.length===0&&(e.textContent||'').trim()==='Your coach'&&vis(e)),tiles:[...document.querySelectorAll('button')].filter(x=>/^(\u{1F4C8} Review Free game reviews|\u265F\uFE0F Play Computer or a friend)/u.test((x.innerText||'').replace(/\s+/g,' ').trim())&&vis(x)).length};});
     L.say(a.head&&a.sub&&a.onTop,'TC-FT-NOTATION the tap lands on the notation trainer: its title and \'Every square has a name...\' are on screen and nothing covers them',a);
     L.say(!a.coach&&a.tiles===0,'TC-FT-NOTATION and the plan sheet and Home are both down (Your coach '+a.coach+', Home tiles on screen '+a.tiles+')',a);
     L.say(b.errs.length===0,'TC-FT-NOTATION zero app errors',b.errs.slice(0,3));await b.close();
@@ -125,7 +128,7 @@ L.run(async()=>{
     for(const [src,msg,nm] of rows){
       const pre=[];for(const m of ALL)pre.push(await leaf(b,m));const t0=await topLayer(b);
       const h=ok?await tapWords(b,src,900):{found:false};const t1=await topLayer(b);const shown=[];for(const m of ALL)if(await leaf(b,m))shown.push(m);
-      L.say(h.found&&h.onTop&&pre.every(x=>!x)&&!/^Account\b/.test(t0),'TC-FT-SOCIAL-OUT PRECONDITION '+nm+': the New game sheet shows the tile, the tap point is the tile, and no sign-in sentence or Account sheet is up yet',{h,pre,t0:t0.slice(0,40)});
+      L.say(h.found&&h.onTop&&pre.length===3&&pre.every(x=>x===false)&&/^\u{1F3E0} New game\b/u.test(t0),'TC-FT-SOCIAL-OUT PRECONDITION '+nm+': the New game sheet is the layer in front, it shows the tile, the tap point is the tile, and none of the three sign-in sentences is up yet',{h,pre,t0:t0.slice(0,40)});
       L.say(/^Account\b/.test(t1)&&/Sign in with Google/.test(t1)&&shown.length===1&&shown[0]===msg&&t1.indexOf(msg)>=0,'TC-FT-SOCIAL-OUT '+nm+': signed out, the tile opens the Account sheet with its own sentence ("'+shown.join('" + "')+'", want "'+msg+'")',{shown,t1:t1.slice(0,60)});
       await tapWords(b,'^✕$',600);
     }
