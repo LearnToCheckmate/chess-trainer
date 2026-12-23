@@ -23,6 +23,7 @@
 // TC-R427d  HIS PLACE IS KEPT: A left at ply 23, B at ply 2, C at ply 4 - each is at that ply when he swipes back, by the board's pieces.
 // TC-R427e  NEW MOVES CONTINUE PER GAME: B moves on two plies while he is on A; swiping to B shows B with 10 plies (no waiting screen), the
 //           grades of its first 8 as they were, its two new positions sent to Stockfish, and his place (ply 2) kept.
+//           And A, reached by a swipe and so open from its store, then moves on two plies itself: its review follows with no tap (e2).
 // TC-R427f  THE BOARD IS SACRED: every reading of the board's rectangle on the move screen, through every swipe, equals the first; and it
 //           equals the board of a review with ONE game in progress (no tag).
 // TC-R427g  THE TAG FITS THE TOP BAR: it sits after the name's ink and before the bar's next control, inside the bar, on one line, its text
@@ -40,7 +41,7 @@ const L=require('../lib');
 const SHOTS=process.env.CT_G427_SHOTS==='1';
 const GEOS=(process.env.CT_G427_GEOS||'kunal761,se').split(',').map(s=>s.trim()).filter(Boolean);
 const G={
-  A:{id:9427,w:'gatefriend',b:'Stranger99',last:1796900300,sans:['e4','e5','Nf3','Nc6','Bb5','a6','Ba4','Nf6','O-O','Be7','Re1','b5','Bb3','d6','c3','O-O','h3','Nb8','d4','Nbd7','c4','c6','cxb5','axb5','Nc3','Bb7']},
+  A:{id:9427,w:'gatefriend',b:'Stranger99',last:1796900300,sans:['e4','e5','Nf3','Nc6','Bb5','a6','Ba4','Nf6','O-O','Be7','Re1','b5','Bb3','d6','c3','O-O','h3','Nb8','d4','Nbd7','c4','c6','cxb5','axb5','Nc3','Bb7','Bg5','h6']},
   B:{id:9428,w:'gatefriend',b:'Rookroller',last:1796900200,sans:['d4','d5','c4','e6','Nc3','Nf6','Bg5','Be7','e3','O-O']},
   C:{id:9429,w:'Pawnstorm77',b:'gatefriend',last:1796900100,sans:['a4','a5','Ra3','Ra6','Rh3','Rh6']}};
 const pgnOf=(g,n)=>{let s='';for(let i=0;i<n;i++){if(i%2===0)s+=(i/2+1)+'. ';s+=g.sans[i]+' ';}
@@ -124,7 +125,7 @@ async function run(geo){const T=geo+' TC-R427';const boards=[];const note=(r)=>{
     T+'b swiping moves between the games in list order and stops at the ends: left A -> '+(gameOn(in1.r)||'?')+' ("'+tg(in1)+'") -> '+(gameOn(in2.r)||'?')+' ("'+tg(in2)+'"), left again stays on '+(gameOn(end1.r)||'?')+' ("'+tg(end1)+'"); right -> '+(gameOn(toB.r)||'?')+' ("'+tg(toB)+'") -> '+(gameOn(toA.r)||'?')+' ("'+tg(toA)+'"), right again stays on '+(gameOn(end2.r)||'?')+' ("'+tg(end2)+'")',{in1:in1.ok,in2:in2.ok,end1:end1.ok,toB:toB.ok,toA:toA.ok,end2:end2.ok});
   // ---- A: the strip, the graph and the bubble; then his place on A is ply 23
   const a0=await read(b);let h2=null,h3=null,h4=null;
-  if(a0.strip&&a0.strip.sw>a0.strip.cw+20){const s=a0.strip.rect;const y=s.t+s.h/2;await tapLabel(b,'First move');const s0=await read(b);await b.settle(700);const s00=await read(b);
+  if(a0.strip&&a0.strip.sw>a0.strip.cw+20){const s=a0.strip.rect;const y=s.t+s.h/2;await tapLabel(b,'First move');await tapLabel(b,'Next move');/* not at the start position, where the strip holds itself at its start */await b.settle(900);const s00=await read(b);
       await touch(b,cdp,s.l+s.w*0.8,y,s.l+s.w*0.2,y);await b.settle(900);const s1=note(await read(b));
       h2={ok:gameOn(s1)==='A'&&s1.strip&&s1.strip.sl>s00.strip.sl+20&&JSON.stringify(s1.atPly)===JSON.stringify(s00.atPly),from:s00.strip.sl,to:s1.strip?s1.strip.sl:null,at:s1.atPly,who:who(s1),sw:a0.strip.sw,cw:a0.strip.cw};}
   if(h2)L.say(h2.ok,T+'h2 a sideways drag along the move strip scrolls the strip and stays on the game: its scroll went '+h2.from+' -> '+h2.to+' (of '+(h2.sw-h2.cw)+'), the position still '+(h2.at||[]).join('/')+', the bars still '+h2.who,h2);
@@ -137,7 +138,6 @@ async function run(geo){const T=geo+' TC-R427';const boards=[];const note=(r)=>{
   else L.note(T+'h3 NOT RUN at '+geo+': no graph is drawn on this move screen (it lives in the More sheet here), so there is no graph touch to clash with');
   // the bubble: a line card opened at a middle move
   await tapLabel(b,'Last move');for(let i=0;i<6;i++)await tapLabel(b,'Previous move');
-  const cardW=await until(b,async()=>false,1,1);void cardW;
   const cw=await (async()=>{const t0=Date.now();for(;;){const n=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="rev-line-card"]')].filter(e=>e.getBoundingClientRect().width>0).length);if(n>=1)return true;if(Date.now()-t0>30000)return false;await b.settle(400);}})();
   if(cw){await b.page.locator('[data-ct="rev-line-card"]:visible').first().click();const wb=await until(b,r=>!!r.bub,8000,200);const k0=wb.r;
     if(wb.ok){const bu=k0.bub;const y=bu.t+Math.min(bu.h-6,Math.max(6,bu.h*0.6));await touch(b,cdp,bu.l+bu.w*0.75,y,bu.l+bu.w*0.2,y);await b.settle(1200);const k1=await read(b);
@@ -173,6 +173,10 @@ async function run(geo){const T=geo+' TC-R427';const boards=[];const note=(r)=>{
   const bkB=await go('right','B',8000);const bkA=bkB.ok?await go('right','A',8000):{ok:false,r:bkB.r};
   L.say(toC.ok&&bkB.ok&&bkA.ok&&JSON.stringify(b2.atPly)==='[2]'&&JSON.stringify(a23.atPly)==='[23]'&&JSON.stringify(rC.atPly)==='[4]'&&JSON.stringify(bkB.r.atPly)==='[2]'&&JSON.stringify(bkA.r.atPly)==='[23]',
     T+'d his place is kept in each game: A left at position '+(a23.atPly||[]).join('/')+' and back at '+(bkA.r&&bkA.r.atPly||[]).join('/')+'; B left at '+(b2.atPly||[]).join('/')+' and back at '+(rB.atPly||[]).join('/')+' and '+(bkB.r&&bkB.r.atPly||[]).join('/')+'; C left at '+(c2.atPly||[]).join('/')+' and back at '+(rC&&rC.atPly||[]).join('/'),{});
+  // ---- A, reached by a swipe (its stored review), moves on two plies while it is open: the review follows, his place (23) kept
+  const askedA=S.asked||0;S.n.A=28;const wA=await until(b,r=>{note(r);return gameOn(r)==='A'&&r.plies===28&&!!r.grades&&r.grades.length===28;},100000,700);const rA2=note(await read(b));
+  L.say(bkA.ok&&wA.ok&&!rA2.wait&&rA2.strip&&rA2.strip.n===28&&JSON.stringify(rA2.atPly)==='[23]'&&rA.grades.every((x,i)=>x===rA2.grades[i])&&/^1( of |\/)3$/.test(rA2.tag?rA2.tag.text:''),
+    T+'e2 and the game he swiped to goes on taking its moves: A, open from its stored review, moved on two plies and its review reads '+rA2.plies+' plies ('+(rA2.strip?rA2.strip.n:'?')+' in the move strip) '+(wA.ok?Math.round(wA.ms/1000)+' s later':'NOT within 100 s')+' with no tap, his place kept (position '+(rA2.atPly||[]).join('/')+'), its 26 grades as they were',{asked:(S.asked||0)-askedA,plies:rA2.plies,at:rA2.atPly});
   const fast=[toB,toA,toC,bkB,bkA];
   L.say(fast.every(x=>x.ok&&!x.sawWait&&x.ms<=1500),T+'c each stored review comes up at once: the five swipes to a game already reviewed showed its names, its position and all its grades '+fast.map(x=>x.ms==null?'never':x.ms+' ms').join(', ')+' after the finger lifted (at most 1500), the waiting screen shown on '+fast.filter(x=>x.sawWait).length+' of them',{ms:fast.map(x=>x.ms),wait:fast.map(x=>x.sawWait)});
   L.say(b.errs.length===0,T+' zero app errors',b.errs.slice(0,3));const endR=await read(b);await b.close();
