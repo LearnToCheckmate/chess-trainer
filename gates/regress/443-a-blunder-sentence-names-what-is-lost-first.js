@@ -121,6 +121,10 @@ L.run(async()=>{
   for(const r of cl){const loss=lostBy(played(r.post,r.ucis),(r.cap?V[r.cap.t]:0));if(loss<1)continue;const b=r.best,x=b&&(r.pos.board[b.tr][b.tc]);const got=Math.max(x?V[x.t]-swap(E.makeMove(r.pos,b),b.tr,b.tc):0,lostBy(played(r.pos,r.bestUcis),0));   // what the better move wins: on its square, or along the engine's line after it
     if(loss>=got)wrong.push({g:r.src,ply:r.nm,line:r.line,lost:loss,missed:got});}
   L.say(cl.length>floor(10)&&wrong.length===0,'TC-RV51f a capture missed leads the sentence only where the move itself lost less ('+wrong.length+' of '+cl.length+' lost as much or more)',wrong.slice(0,6));
+  // at a tie the loss leads too (his pick: what is lost first). Both read 'could take' alone until gate 443's first whole run on the merged tree, 23 Dec 2026
+  for(const [g,nm,want] of [['174331506570','8.Re1','White let a good chance go. Black wins White’s pawn: ...O-O 9.Bxc6 bxc6 10.d4 exd4. 8.Nxe5 was better: it takes Black’s pawn.'],
+    ['174297409040','17...Qf7','Black’s mistake. White could win Black’s pawn: 18.Bb3 O-O-O 19.Nxe4 Nxe4 20.Rxe4. 17...Bxf5 was better: it takes White’s pawn.']]){const r=rows.find(x=>x.src===g&&x.nm===nm);
+    if(r||FULL)L.say(!!r&&r.line===want,'TC-RV51f '+nm+' of one of his games, a pawn lost and a pawn missed: what is lost comes first: "'+(r&&r.line)+'"'+(r&&r.line===want?'':' - expected "'+want+'"'),r&&r.line);}
   // f. the better move comes after the loss, under the board or behind the tap
   const no2=says.filter(r=>{if(!r.best)return false;const s=E.toSAN(r.pos,r.best,E.applyMove(r.pos.board,r.best)).replace(/[+#]$/,'');const t=r.line+' '+r.more,q=LOST.exec(t);return t.indexOf(s,q.index+1)<0;}),inLine=says.filter(r=>/\b(?:was better|was the steadier move|Better for them was)\b/.test(r.line));
   L.say(says.length>floor(20)&&no2.length===0&&inLine.length*2>says.length,'TC-RV51g after the piece lost comes the better move ('+no2.length+' of '+says.length+' leave it out; '+inLine.length+' say it under the board, the others behind the tap)',no2.slice(0,4).map(r=>({g:r.src,ply:r.nm,line:r.line,more:r.more})));

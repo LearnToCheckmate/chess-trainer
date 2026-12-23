@@ -132,6 +132,9 @@ function judge(E,row){const out=row.slip?[]:goodClaims(E,row).map(x=>x.k);const 
          are borne out when the line, with one quiet move more allowed, nets a pawn or more AND takes a piece the sentence names on the square it names. */
       const nmd=(row.line.match(/(?:pawn|knight|bishop|rook|queen) on [a-h][1-8]\b/g)||[]).map(x=>x.slice(-2));
       if(!won&&nmd.length&&/can be taken |attacking /.test(row.line)){const L1=lineNet(E,row.post,post.pv,1);won=(L1.mate||L1.net-v>=1)&&lineTakesOn(E,row.post,post.pv,nmd);}
+      // a loss that comes after a quiet reply and a quiet answer (17...Qf7 18.Bb3 O-O-O 19.Nxe4 Nxe4 20.Rxe4) is past the same point: borne out when the sentence quotes the moves that win it and
+      // the line, with one quiet move more allowed, nets a pawn or more (gate 443 TC-RV51i replays the quoted moves and counts what they win, by name)
+      if(!won&&/(?:could win|wins?) [^.:]+: (?:\d+\.|\.\.\.)/.test(row.line)){const L1=lineNet(E,row.post,post.pv,1);won=L1.mate||L1.net-v>=1;}
       if(!won&&!(post.mate>0))out.push('wins-not-won');}
   }
   const gw=/\bIt wins (?:the|a|your|their|White’s|Black’s) (pawn|knight|bishop|rook|queen)\b/.exec(row.line);

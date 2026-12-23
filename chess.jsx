@@ -3289,11 +3289,14 @@ function rtLadder0(a,ctx,V,L,w8only){
 function rtLadder(a,ctx,V,L){const F=(a&&a.fx)||null;const r=rtLadder0(a,ctx,V,L,false);if(!r)return r;
   /* #555 B2: with an engine fact sheet, a rung passes the board check AND the engine check (ladderEngineCheck); a refused rung, and a W8
      whose reply the engine's line shows winning material, say the engine's own line instead (fxPlain, checked the same two ways) */
-  const plain=(f)=>{const p=F?fxPlain(ctx,V,F,f):null;if(!p)return null;let k=null;try{k=ladderClaimCheck(a,ctx,p);if(k.ok)k=ladderEngineCheck(a,ctx,p,F);}catch(e){k={ok:false};}return k&&k.ok?p:null;};
+  const plain=(f,F1)=>{const G=F1||F,p=G?fxPlain(ctx,V,G,f):null;if(!p)return null;let k=null;try{k=ladderClaimCheck(a,ctx,p);if(k.ok)k=ladderEngineCheck(a,ctx,p,G);}catch(e){k={ok:false};}return k&&k.ok?p:null;};
   const chk=(q)=>{let k=null;try{k=ladderClaimCheck(a,ctx,q);}catch(e){k={ok:false,why:['the check threw']};}if(k.ok&&F){try{k=ladderEngineCheck(a,ctx,q,F);}catch(e){k={ok:false,why:['the engine check threw']};}}return k;};
   const missed=()=>{const t=rtLadder0(a,ctx,V,L,'take');return t&&t.w==='W3'&&chk(t).ok?t:null;};   // RV51: what the better move took, when no rung and no engine line says what this one lost
-  if(r.w==='W8'){const p=plain(r);   // RV51: a loss the reply does not take at once, worth no more than the capture the move missed, is the harder of the two to see ('...O-O 9.Bxc6 bxc6 10.d4 exd4' beside '8.Nxe5')
-    const t=(!p||(F&&!F.after.line.caps.some(x=>x.k===0)&&F.best.line.net>=F.lost))?missed():null;return t||p||r;}
+  if(r.w==='W8'){const p=plain(r);   /* RV51: a loss the reply does not take at once gives way to a capture the move missed that is worth MORE; at a tie what is lost comes first (his pick; gate
+       443 on the merged tree: 8.Re1 and 17...Qf7 of his games, a pawn lost and a pawn missed in each, said only the pawn missed) */
+    if(p&&(!F||F.after.line.caps.some(x=>x.k===0)||F.lost>=F.best.line.net))return p;const t=missed();if(p||!t)return t||p||r;
+    /* no loss inside the sheet's count, and a capture missed: a loss that comes after a quiet reply and a quiet answer (17...Qf7 18.Bb3 O-O-O 19.Nxe4 Nxe4 20.Rxe4) is counted as rtLostQ counts it */
+    const q=F&&ctx&&ctx.nextPos?rtLostQ(F,ctx.nextPos):0;const l=(q>=1&&q>=F.best.line.net)?plain(r,{...F,lost:q,after:{...F.after,line:fxLine(ctx.nextPos,F.after.line.ucis,16,1)}}):null;return l||t;}
   const ck=chk(r);
   if(ck.ok)return r;const f=rtLadder0(a,ctx,V,L,true)||{w:'W8',t:null};const p=plain(f)||(r.w!=='W3'?missed():null);return {...(p||f),refused:r.w,refusedWhy:ck.why};}
 /* #554 seat B4, item 83 (jobs/explanation-claims-are-checked-before-they-are-shown-2026-12-01, its non-Brilliant half): THE MISTAKE LADDER'S
