@@ -8,15 +8,15 @@
 // usage: node grade-app.js [app16.jsonl] [out.json]      -> one row per ply of every game whose positions are all searched
 const fs=require('fs'),path=require('path');
 const W=process.env.BR11_W||(require('fs').existsSync(require('path').resolve(__dirname,'../../../../chess.jsx'))?require('path').resolve(__dirname,'../../../..'):'/home/user/chess-trainer/.claude/worktrees/agent-ac373157ede06c4a5');
-const F=process.env.BR11_DATA||__dirname,IN=process.argv[2]||path.join(F,'out','app16.jsonl'),OUT=process.argv[3]||path.join(F,'out','app16-grades.json');
+const F=__dirname,DATA=process.env.BR11_DATA||__dirname,IN=process.argv[2]||path.join(F,'out','app16.jsonl'),OUT=process.argv[3]||path.join(F,'out','app16-grades.json');
 delete process.env.CT_SRC;
 const _w=process.stderr.write.bind(process.stderr);process.stderr.write=()=>true;const E=require(W+'/gates/engine-extract');process.stderr.write=_w;
-const CC=JSON.parse(fs.readFileSync(path.join(F,'reviews.json'),'utf8')).games;
+const CC=JSON.parse(fs.readFileSync(path.join(DATA,'reviews.json'),'utf8')).games;
 const H={};let fixes=0;for(const l of fs.readFileSync(IN,'utf8').split('\n')){if(!l.trim())continue;const o=JSON.parse(l);if(o.fixesDone){(H[o.gid]=H[o.gid]||{}).__fixed=true;continue;}const h=H[o.gid]=H[o.gid]||{};
   if(o.fix!=null){if(o.r){h[o.fix]=Object.assign({},o.r,{refixed:true,first:h[o.fix]});fixes++;}}else for(const p of Object.keys(o.rs))if(!h[p])h[p]=o.rs[p];}
 const uciOf=m=>E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'');
 const rows=[],games=[];let skipped=0;
-for(const gid of Object.keys(CC).sort()){const pgn=fs.readFileSync(path.join(F,'pgns',gid+'.pgn'),'utf8');const res=E.loadSANs(E.parsePGN(pgn));const N=res.plies.length;const h=H[gid];
+for(const gid of Object.keys(CC).sort()){const pgn=fs.readFileSync(path.join(DATA,'pgns',gid+'.pgn'),'utf8');const res=E.loadSANs(E.parsePGN(pgn));const N=res.plies.length;const h=H[gid];
   let whole=!!h&&!!h.__fixed;if(whole)for(let i=0;i<=N;i++)if(!h[i]){whole=false;break;}
   if(!whole){skipped++;continue;}
   const tag=k=>(new RegExp('\\['+k+' "([^"]*)"').exec(pgn)||[])[1]||'';

@@ -2,14 +2,14 @@
 // BR11: what the data we hold can say about "more generous for newer players". The 42 saved chess.com reviews: each side's rating (PGN header),
 // chess.com's own game-rating estimate (the review page), and where chess.com's Brilliants and Greats fall by the mover's rating.
 // usage: node rating.js
-const fs=require('fs'),path=require('path');const F=process.env.BR11_DATA||__dirname;
-const CC=JSON.parse(fs.readFileSync(path.join(F,'reviews.json'),'utf8')).games;
+const fs=require('fs'),path=require('path');const F=__dirname,DATA=process.env.BR11_DATA||__dirname;
+const CC=JSON.parse(fs.readFileSync(path.join(DATA,'reviews.json'),'utf8')).games;
 const tag=(p,k)=>(new RegExp('\\['+k+' "([^"]*)"').exec(p)||[])[1]||'';
 const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s.length?s[Math.floor((s.length-1)/2)]:null;};
 const rows=[];const his=[],opp=[],gr=[];let n=0;
 const bands=[[0,850],[850,950],[950,1050],[1050,9999]];const B=bands.map(()=>({moves:0,bril:0,great:0,games:new Set()}));
 const who={his:{moves:0,bril:0,great:0},opp:{moves:0,bril:0,great:0}};
-for(const gid of Object.keys(CC).sort()){const p=fs.readFileSync(path.join(F,'pgns',gid+'.pgn'),'utf8');const w=tag(p,'White'),b=tag(p,'Black'),eW=+tag(p,'WhiteElo'),eB=+tag(p,'BlackElo'),tc=tag(p,'TimeControl');
+for(const gid of Object.keys(CC).sort()){const p=fs.readFileSync(path.join(DATA,'pgns',gid+'.pgn'),'utf8');const w=tag(p,'White'),b=tag(p,'Black'),eW=+tag(p,'WhiteElo'),eB=+tag(p,'BlackElo'),tc=tag(p,'TimeControl');
   const kW=/^kunal2023$/i.test(w);const g=CC[gid];const ra=(g.reviewAccuracyAndRating||'').split(',').map(Number);
   his.push(kW?eW:eB);opp.push(kW?eB:eW);gr.push({his:kW?ra[2]:ra[3],opp:kW?ra[3]:ra[2]});
   for(let i=0;i<g.grades.length;i++){const c=g.grades[i];if(c==='k'||c==='f')continue;const white=i%2===0;const elo=white?eW:eB;const mine=white===kW;const bi=bands.findIndex(x=>elo>=x[0]&&elo<x[1]);

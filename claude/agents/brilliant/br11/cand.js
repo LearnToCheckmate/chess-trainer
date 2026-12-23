@@ -9,6 +9,9 @@ const nx=(t)=>(x)=>x.evN==null||x.evN<t;
 const C=[
  ['A      today\'s rule (3.68% line on the level\'s own numbers)',L.RULES.A],
  ['P      the picked rule (E, cap waived at +5)',P()],
+ ['D      the 8.21 line on the level\'s own numbers (the rule before BR7)',L.RULES.D],
+ ['D+w    D with the cap waived at +5',L.mk({line:L.LINE_D,cap:L.capK15})],
+ ['D+w+T  D with the waiver and both tests (S1q+R1)',L.mk({line:L.LINE_D,cap:L.capK15,sacKey:'S1qR1'})],
  ['N3     P and: without the move the mover would be under +3',P({extra:nx(3)})],
  ['N5     P and: ... under +5',P({extra:nx(5)})],
  ['N7     P and: ... under +7',P({extra:nx(7)})],

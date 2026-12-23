@@ -4,12 +4,13 @@
 // with what it gives up; every extra is named with chess.com's own grade and what it gives up; and every move seat B4 also searched on the
 // app's cadence (scratchpad f-b4c/cap.json, its 51 moves) is set against B4's numbers.
 // usage: node early.js [app16-grades.json]
-const fs=require('fs'),path=require('path');const F=process.env.BR11_DATA||__dirname;
+const fs=require('fs'),path=require('path');const F=__dirname,DATA=process.env.BR11_DATA||__dirname;
 const G=JSON.parse(fs.readFileSync(process.argv[2]||path.join(F,'out','app16-grades.json'),'utf8'));
 const CAP=JSON.parse(fs.readFileSync(process.env.BR11_CAP||require('path').join(F,'cache','b4-cap.json'),'utf8'));
 const capAt=(D,gid,p)=>{for(const k of Object.keys(CAP[D]||{})){const [g,g0,hi]=k.split('|');if(g===gid&&+g0===Math.floor(p/4)*4&&p<=+hi&&CAP[D][k][p])return CAP[D][k][p];}return null;};
 const LET={'!':'Brilliant',B:'Best',G:'Great',b:'Blunder',e:'Excellent',f:'Forced',g:'Good',i:'Inaccuracy',k:'Book',m:'Mistake',x:'Miss'};
 const nm=r=>(Math.floor(r.i/2)+1)+(r.i%2?'...':'.')+r.san;const opp=r=>/^kunal2023$/i.test(r.w)?r.b:r.w;const r2=x=>Math.round(x*100)/100;
+const ev=(cp)=>Math.abs(cp)>=90000?(cp>0?'mate':'-mate'):((cp>=0?'+':'')+r2(cp/100));
 const R=G.rows;const games=new Set(R.map(r=>r.gid));
 // B4's verdict for the same move on its own cadence numbers, read from its table file (Quick column of 'APP cadence')
 const B4T={};try{for(const l of fs.readFileSync(process.env.BR11_B4TXT||require('path').join(F,'cache','b4-cadence-table.txt'),'utf8').split('\n')){const m=/^(?:DIFF)?\s+(\d+):(\d+) (\S+) \| (.) \| ([Yn-]) ([Yn-]) ([Yn-]) \| ([Yn-]) /.exec(l);if(m)B4T[m[1]+':'+m[2]]={q:m[5],h:m[8]};}}catch(e){}
@@ -20,7 +21,7 @@ const b4=(r)=>{const a=capAt('16',r.gid,r.i),b=capAt('16',r.gid,r.i+1);if(!a)ret
 const ccB=R.filter(r=>r.cc==='!'),ours=R.filter(r=>r.label==='Brilliant');const kept=ccB.filter(r=>r.label==='Brilliant'),lost=ccB.filter(r=>r.label!=='Brilliant'),extra=ours.filter(r=>r.cc!=='!');
 console.log('# BR11 early.js | Brilliant at Quick under today\'s rule A, on the APP\'S OWN NUMBERS (Hash 64, table cleared every 4 positions, mate-boundary re-search) | chess.jsx '+G.chessJsxMd5+' | '+games.size+' of the 42 saved-review games searched whole ('+R.length+' moves), '+G.skipped+' not yet');
 console.log('HEADLINE: chess.com Brilliants kept '+kept.length+' of '+ccB.length+' | extras (ours Brilliant, chess.com otherwise) '+extra.length);
-const show=(r)=>'  '+nm(r)+' vs '+opp(r)+' ('+r.gid+':'+r.i+') | chess.com '+LET[r.cc]+' | ours '+r.label+' | gives up '+r2(r.wd)+'% ('+(r.wasBest?'the engine\'s first choice':'engine prefers '+r.best)+'), mover '+r2((r.i%2?-1:1)*r.before/100)+' > '+r2((r.i%2?-1:1)*r.after/100)+(r.gate?' | sacrifice test '+(r.gate.isSac?'yes':'no')+', cap '+r.gate.loss+'/'+r.gate.cap:'')+(()=>{const x=b4(r);return x?' | '+x.txt:' | not among B4\'s 51';})();
+const show=(r)=>'  '+nm(r)+' vs '+opp(r)+' ('+r.gid+':'+r.i+') | chess.com '+LET[r.cc]+' | ours '+r.label+' | gives up '+r2(r.wd)+'% ('+(r.wasBest?'the engine\'s first choice':'engine prefers '+r.best)+'), mover '+ev((r.i%2?-1:1)*r.before)+' > '+ev((r.i%2?-1:1)*r.after)+(r.gate?' | sacrifice test '+(r.gate.isSac?'yes':'no')+', cap '+r.gate.loss+'/'+r.gate.cap:'')+(()=>{const x=b4(r);return x?' | '+x.txt:' | not among B4\'s 51';})();
 console.log('\n## chess.com Brilliants LOST on the app\'s numbers: '+lost.length);for(const r of lost)console.log(show(r));
 console.log('\n## EXTRAS: '+extra.length);for(const r of extra)console.log(show(r));
 console.log('\n## chess.com Brilliants kept: '+kept.length);for(const r of kept)console.log(show(r));

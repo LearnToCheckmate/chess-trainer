@@ -5,8 +5,8 @@
 //   B4  out/recs-cap.json   seat B4's 51 moves searched the way a review searches (Hash 64, table cleared every 4 positions); Quick and Deep
 //   APP out/recs-app16.json this seat's search of every position of the 42 saved-review games the way a review searches; Quick only
 const fs=require('fs'),path=require('path');
-const F=process.env.BR11_DATA||__dirname;
-const CC=JSON.parse(fs.readFileSync(path.join(F,'reviews.json'),'utf8')).games;
+const F=__dirname,DATA=process.env.BR11_DATA||__dirname;
+const CC=JSON.parse(fs.readFileSync(path.join(DATA,'reviews.json'),'utf8')).games;
 const LET={'!':'Brilliant',B:'Best',G:'Great',b:'Blunder',e:'Excellent',f:'Forced',g:'Good',i:'Inaccuracy',k:'Book',m:'Mistake',x:'Miss'};
 const LEVEL={'16':'Quick','18':'Deep','20':'Deeper','22':'Deepest'};
 const key=x=>x.gid+':'+x.i,cc=x=>CC[x.gid]&&CC[x.gid].grades?CC[x.gid].grades[x.i]:null,saved=x=>!!CC[x.gid];

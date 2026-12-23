@@ -14,7 +14,7 @@
 //        position before and after each named ply)
 const fs=require('fs'),path=require('path'),cp=require('child_process');
 const W=process.env.BR11_W||(require('fs').existsSync(require('path').resolve(__dirname,'../../../../chess.jsx'))?require('path').resolve(__dirname,'../../../..'):'/home/user/chess-trainer/.claude/worktrees/agent-ac373157ede06c4a5');
-const F=process.env.BR11_DATA||__dirname,DX=+(process.env.BR_DX||0),OUT=process.argv[2];
+const F=__dirname,DATA=process.env.BR11_DATA||__dirname,DX=+(process.env.BR_DX||0),OUT=process.argv[2];
 if(!OUT){console.log('usage: node search-app.js <out.jsonl>');process.exit(2);}
 const _w=process.stderr.write.bind(process.stderr);process.stderr.write=()=>true;const E=require(W+'/gates/engine-extract');process.stderr.write=_w;
 // the review's own search pieces, taken as text from the same chess.jsx the extractor read
@@ -35,7 +35,7 @@ function engine(){const p=cp.spawn(process.execPath,[path.join(W,'stockfish-18-l
     eval(fen,fresh){return new Promise(res=>{const sign=fen.split(' ')[1]==='w'?1:-1;const a=R.revFoldNew();let pv2=null;
       waiter=(l)=>{const sc=R.uciScoreOf(l);if(sc){R.revFold(a,sc,sign);if((sc.mpv||1)===2&&sc.pv)pv2=sc.pv.slice(0,8);}else if(l.startsWith('bestmove')){waiter=null;const r=R.revResult(a,l.split(' ')[1],true);r.pv2=pv2;res(r);}};
       for(const c of R.revGoCmds(fen,fresh,DX))send(c);});},quit(){try{send('quit');}catch(e){}setTimeout(()=>{try{p.kill();}catch(e){}},200);}};}
-const CCg=JSON.parse(fs.readFileSync(path.join(F,'reviews.json'),'utf8')).games;
+const CCg=JSON.parse(fs.readFileSync(path.join(DATA,'reviews.json'),'utf8')).games;
 const GIDS=(process.env.BR_GAMES?process.env.BR_GAMES.split(','):Object.keys(CCg)).sort();
 const GROUPS=process.env.BR_GROUPS?fs.readFileSync(process.env.BR_GROUPS,'utf8').split(/\s+/).filter(Boolean):null;
 const done=new Set(),fixDone=new Set(),held={};
@@ -44,7 +44,7 @@ try{for(const l of fs.readFileSync(OUT,'utf8').split('\n')){if(!l.trim())continu
 (async()=>{const t0=Date.now(),MAX=+(process.env.BR_MAXSEC||0);const eng=engine();await eng.init();console.log('engine pid '+eng.pid+' | depth '+(R.REV_DCAP+DX)+' | games '+GIDS.length+' | out '+OUT);
   let nPos=0,nGroups=0,stopped=false;
   const store=(pos,r)=>{const v=R.revStoreOf(pos,r);return {w1:v.cpW,w2:v.cp2W,b:v.bm,alt:v.alt,pv:v.pv,pv2:r&&r.pv2||null};};
-  outer:for(const gid of GIDS){const res=E.loadSANs(E.parsePGN(fs.readFileSync(path.join(F,'pgns',gid+'.pgn'),'utf8')));if(!res||!res.plies.length)throw new Error('no moves read for '+gid);
+  outer:for(const gid of GIDS){const res=E.loadSANs(E.parsePGN(fs.readFileSync(path.join(DATA,'pgns',gid+'.pgn'),'utf8')));if(!res||!res.plies.length)throw new Error('no moves read for '+gid);
     if(CCg[gid]&&res.plies.length!==CCg[gid].grades.length)throw new Error(gid+': '+res.plies.length+' plies read, '+CCg[gid].grades.length+' chess.com grades');
     const N=res.plies.length;let want=null;if(GROUPS){want=new Set();for(const k of GROUPS){const [g,i]=k.split(':');if(g!==gid)continue;for(const p of [+i,+i+1])if(p<=N)want.add(Math.floor(p/R.REV_TBLK)*R.REV_TBLK);}if(!want.size)continue;}
     for(let g=0;g<=N;g+=R.REV_TBLK){if(want&&!want.has(g))continue;if(done.has(gid+'|'+g))continue;const g1=Math.min(N,g+R.REV_TBLK-1),rs={};

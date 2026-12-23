@@ -4,7 +4,7 @@
 // Deeper: only where a cache holds the position - the measuring harness's depth 18/20/22 numbers (one position at a time, Hash 16), which
 // exist for the positions before and after each Brilliant candidate; the Great test is asked there on the harness's numbers at all four depths.
 // usage: node great.js [app16-grades.json] [names]
-const fs=require('fs'),path=require('path');const F=process.env.BR11_DATA||__dirname;
+const fs=require('fs'),path=require('path');const F=__dirname,DATA=process.env.BR11_DATA||__dirname;
 const W=process.env.BR11_W||(require('fs').existsSync(require('path').resolve(__dirname,'../../../../chess.jsx'))?require('path').resolve(__dirname,'../../../..'):'/home/user/chess-trainer/.claude/worktrees/agent-ac373157ede06c4a5');
 const G=JSON.parse(fs.readFileSync(process.argv[2]&&process.argv[2]!=='names'?process.argv[2]:path.join(F,'out','app16-grades.json'),'utf8'));const NAMES=process.argv.indexOf('names')>=0;
 const LET={'!':'Brilliant',B:'Best',G:'Great',b:'Blunder',e:'Excellent',f:'Forced',g:'Good',i:'Inaccuracy',k:'Book',m:'Mistake',x:'Miss'};

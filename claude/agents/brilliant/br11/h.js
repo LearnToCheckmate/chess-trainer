@@ -15,7 +15,7 @@
 //          Quick (out/app16.jsonl, BR11_APP16; search-app.js). A move with no numbers in the chosen set is `miss`.
 const fs=require('fs'),path=require('path');
 const W=process.env.BR11_W||(require('fs').existsSync(require('path').resolve(__dirname,'../../../../chess.jsx'))?require('path').resolve(__dirname,'../../../..'):'/home/user/chess-trainer/.claude/worktrees/agent-ac373157ede06c4a5');
-const F=process.env.BR11_DATA||__dirname,CDIR=process.env.BR11_CACHE||path.join(F,'cache'),OUT=process.env.BR11_OUT||path.join(F,'out','recs.json');
+const F=__dirname,DATA=process.env.BR11_DATA||__dirname,CDIR=process.env.BR11_CACHE||path.join(F,'cache'),OUT=process.env.BR11_OUT||path.join(F,'out','recs.json');
 const src=fs.readFileSync(W+'/chess.jsx','utf8');
 const OLD='isSac3 && loss<cap && lossWin<_lineA && evAfter>=BRIL_FLOOR';
 const OLDE='if(originPre>=3&&gapWin<BRIL_A){escape=brilHasEscape(pos,pl);if(!escape)land=0;}';
@@ -73,7 +73,7 @@ function num(D,gid,p,pos){if(SRC==='harness')return caches[D][E.toFEN(pos)]||nul
 const uciOf=m=>E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc)+(m.promo?String(m.promo).toLowerCase():'');
 const cl=x=>Math.max(-99,Math.min(99,x/100));
 // the candidate plies, exactly as gates/measure-brilliant-step7.js picks them (a rule-2 sacrifice term of 2 or more, or clause K's in-check capture)
-function candidates(){const dir=path.join(F,'pgns'),out=[];for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.pgn')).sort()){const gid=f.replace(/\.pgn$/,''),pgn=fs.readFileSync(path.join(dir,f),'utf8');const res=E.loadSANs(E.parsePGN(pgn));if(!res||!res.plies.length)continue;
+function candidates(){const dir=path.join(DATA,'pgns'),out=[];for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.pgn')).sort()){const gid=f.replace(/\.pgn$/,''),pgn=fs.readFileSync(path.join(dir,f),'utf8');const res=E.loadSANs(E.parsePGN(pgn));if(!res||!res.plies.length)continue;
   const tag=k=>(new RegExp('\\['+k+' "([^"]*)"').exec(pgn)||[])[1]||'';
   for(let i=0;i<res.plies.length;i++){const pos=res.positions[i],pl=res.plies[i].move;const g0=E.brilliantGate(pos,pl,0,0,0,null,2);let k=false;
     if(!g0.isSac&&E.isInCheck(pos.board,pos.turn)&&pos.board[pl.tr]&&pos.board[pl.tr][pl.tc]){try{k=E.brilCheckArm(pos,pl,E.makeMove(pos,pl),pos.turn).v>=2;}catch(e){k=false;}}

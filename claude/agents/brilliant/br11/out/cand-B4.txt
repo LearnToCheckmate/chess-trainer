@@ -3,6 +3,15 @@
 A      today's rule (3.68% line on the level's own numbers) | 32,10 / 31,9 | Reg6+ YY | Qxa2 YY | 24...Qc1+ YY
      Deep: -22.f3 (mahmoudkamel77, cc Inaccuracy); -11...Nb3 (ooelon, cc Inaccuracy); -20.Bxa6 (WataGwaan76, cc Brilliant); +10...Nxe5 (abdallah050195, cc Good)
 P      the picked rule (E, cap waived at +5) | 32,10 / 32,10 | Reg6+ YY | Qxa2 YY | 24...Qc1+ YY
+D      the 8.21 line on the level's own numbers (the rule before BR7) | 33,13 / 33,13 | Reg6+ YY | Qxa2 YY | 24...Qc1+ YY
+     Quick: +13.Qf3 (ooelon, cc Good); +17.Bxh7+ (madefrom_WAR, cc Good); +10...Nxe5 (abdallah050195, cc Good); +19.Nf1 (homfran, cc Brilliant)
+     Deep: +13.Qf3 (ooelon, cc Good); +17.Bxh7+ (madefrom_WAR, cc Good); +10...Nxe5 (abdallah050195, cc Good); +19.Nf1 (homfran, cc Brilliant)
+D+w    D with the cap waived at +5 | 33,14 / 33,14 | Reg6+ YY | Qxa2 YY | 24...Qc1+ YY
+     Quick: +13.Qf3 (ooelon, cc Good); +38...Kb5 (KyokaSuigetsu_0, cc Inaccuracy); +17.Bxh7+ (madefrom_WAR, cc Good); +10...Nxe5 (abdallah050195, cc Good); +19.Nf1 (homfran, cc Brilliant)
+     Deep: +13.Qf3 (ooelon, cc Good); +38...Kb5 (KyokaSuigetsu_0, cc Inaccuracy); +17.Bxh7+ (madefrom_WAR, cc Good); +10...Nxe5 (abdallah050195, cc Good); +19.Nf1 (homfran, cc Brilliant)
+D+w+T  D with the waiver and both tests (S1q+R1) | 33,9 / 33,9 | Reg6+ YY | Qxa2 YY | 24...Qc1+ nn
+     Quick: -15.b5 (gentel1310, cc Best); -24...Qxf1+ (Valdnei-CS, cc Great); -30.Qf6+ (korbanbann3d, cc Excellent); -18...Bd5 (koup09, cc Best); -20...Ra8 (koup09, cc Excellent); +13.Qf3 (ooelon, cc Good); +38...Kb5 (KyokaSuigetsu_0, cc Inaccuracy); +17.Bxh7+ (madefrom_WAR, cc Good); +10...Nxe5 (abdallah050195, cc Good); +19.Nf1 (homfran, cc Brilliant)
+     Deep: -15.b5 (gentel1310, cc Best); -24...Qxf1+ (Valdnei-CS, cc Great); -30.Qf6+ (korbanbann3d, cc Excellent); -18...Bd5 (koup09, cc Best); -20...Ra8 (koup09, cc Excellent); +13.Qf3 (ooelon, cc Good); +38...Kb5 (KyokaSuigetsu_0, cc Inaccuracy); +17.Bxh7+ (madefrom_WAR, cc Good); +10...Nxe5 (abdallah050195, cc Good); +19.Nf1 (homfran, cc Brilliant)
 N3     P and: without the move the mover would be under +3 | 26,5 / 25,4 | Reg6+ nn | Qxa2 nn | 24...Qc1+ YY
      Quick: -22.f3 (mahmoudkamel77, cc Inaccuracy); -30.Rae1 (mahmoudkamel77, cc Brilliant); -33.Reg6+ (bono2, cc Brilliant); -18.Nf6+ (abdallah050195, cc Brilliant); -30.Qf6+ (korbanbann3d, cc Excellent); -18...Bd5 (koup09, cc Best); -20...Ra8 (koup09, cc Excellent); -18.Bxg7+ (MKarthill, cc Excellent); -15...Nxg4 (gsharenkapov, cc Brilliant); -20.Bxa6 (WataGwaan76, cc Brilliant); -29.c6 (WataGwaan76, cc Brilliant)
      Deep: -22.f3 (mahmoudkamel77, cc Inaccuracy); -30.Rae1 (mahmoudkamel77, cc Brilliant); -33.Reg6+ (bono2, cc Brilliant); -15.b5 (gentel1310, cc Best); -14...Rxf4 (abdallah050195, cc Brilliant); -18.Nf6+ (abdallah050195, cc Brilliant); -30.Qf6+ (korbanbann3d, cc Excellent); -18...Bd5 (koup09, cc Best); -20...Ra8 (koup09, cc Excellent); -18.Bxg7+ (MKarthill, cc Excellent); -15...Nxg4 (gsharenkapov, cc Brilliant); -20.Bxa6 (WataGwaan76, cc Brilliant); -29.c6 (WataGwaan76, cc Brilliant)
