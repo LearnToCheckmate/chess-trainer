@@ -3014,7 +3014,7 @@ function rtLadder0(a,ctx,V,L,w8only){
     if(lf.moved&&cap){const t0=rtCap(V.P(M))+' '+RT_PW[lf.t]+' takes a '+RT_PW[cap.t]+' but can be taken straight back'+(on?(': '+RN):'')+'.';
       return {w:'W2',...(lf.v===(SEEVAL[lf.t]||0)?{t:t0+' A '+RT_PW[lf.t]+' for a '+RT_PW[cap.t]+'.',short:t0}:{t:t0})};}
     const undef=!isAttacked(post.board,sqrc[0],sqrc[1],M);   // antagonist A, A1: 'for nothing' only when nothing of theirs takes back
-    const by=on?post.board[rep.fr][rep.fc]:rtTaker(post,sqrc[0],sqrc[1]);if(!by)continue;
+    const by=on?post.board[rep.fr][rep.fc]:rtTaker(post,sqrc[0],sqrc[1]);if(!by||(!undef&&(SEEVAL[by.t]||0)>=(SEEVAL[lf.t]||0)))continue;   // RV51: 'can be taken by the rook' of a rook that is guarded needs the whole exchange to be seen, which the engine's line shows (W7)
     if(undef)return {w:'W2',t:rtCap(V.P(M))+' '+RT_PW[lf.t]+' on '+lf.sq+' can be taken for nothing'+(on?(': '+RN):(' by the '+RT_PW[by.t]))+'.'};
     return {w:'W2',t:rtCap(V.P(M))+' '+RT_PW[lf.t]+' on '+lf.sq+' can be taken by the '+RT_PW[by.t]+(on?(': '+RN):'')+'.'};}
   if(take3&&F&&F.best.line.net>rtLostQ(F,post))return take3;   // RV51: no piece stands to be taken, and what the better move won is worth more than what this one lost (a knight missed, a pawn lost)
