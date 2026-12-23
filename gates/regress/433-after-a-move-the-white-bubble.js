@@ -243,9 +243,11 @@ const TASKREAD=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return nul
   const idea=[...document.querySelectorAll('div')].find(e=>[...e.childNodes].some(x=>x.nodeType===3&&/^White to play\./.test(x.textContent.trim()))&&!e.closest('[role=dialog]'));
   let box=null;for(let e=idea&&idea.parentElement;e&&e!==document.body;e=e.parentElement){const cs=getComputedStyle(e);if(parseFloat(cs.borderTopWidth)>0&&parseFloat(cs.borderTopLeftRadius)>0){box=e;break;}}
   let lines=[],cut=0,part=0;const bq=box?box.getBoundingClientRect():null;
-  if(idea&&box){const rg=document.createRange();rg.selectNodeContents(idea);const cs=getComputedStyle(box);const top=bq.top+box.clientTop,bot=bq.top+box.clientTop+box.clientHeight;
+  /* the lines of the task's own words (its text alone: the empty float that keeps the more tap's room is no line) */
+  const own=idea?[...idea.childNodes].filter(x=>x.nodeType===3).flatMap(n=>{const r=document.createRange();r.selectNodeContents(n);return [...r.getClientRects()];}):[];
+  if(idea&&box){const cs=getComputedStyle(box);const top=bq.top+box.clientTop,bot=bq.top+box.clientTop+box.clientHeight;
     /* each line box of the task's text, clipped by every ancestor that clips up to the box: a line with ink inside the visible window must be wholly inside it */
-    const seen=[];for(const q of rg.getClientRects()){if(q.width<1||q.height<1)continue;const k=Math.round(q.top);if(seen.includes(k))continue;seen.push(k);
+    const seen=[];for(const q of own){if(q.width<1||q.height<1)continue;const k=Math.round(q.top);if(seen.includes(k))continue;seen.push(k);
       let vt=top,vb=bot;for(let e=idea;e&&e!==box.parentElement;e=e.parentElement){const c2=getComputedStyle(e);if(/hidden|auto|scroll|clip/.test(c2.overflowY)){const eq=e.getBoundingClientRect();vt=Math.max(vt,eq.top+e.clientTop);vb=Math.min(vb,eq.top+e.clientTop+e.clientHeight);}}
       const inkT=q.top+(q.height-parseFloat(getComputedStyle(idea).fontSize))/2,inkB=q.bottom-(q.height-parseFloat(getComputedStyle(idea).fontSize))/2;   /* the glyph band of the line box (the font's own size, centred in the line) */
       const vis=Math.min(inkB,vb)-Math.max(inkT,vt);const st=vis<=0.5?'out':(inkT>=vt-0.5&&inkB<=vb+0.5?'whole':'CUT');lines.push({t:r1(q.top),b:r1(q.bottom),st});if(st==='CUT')cut++;}
