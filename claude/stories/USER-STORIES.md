@@ -2056,6 +2056,12 @@ As a player practising a lesson over more than one day, I can trust what it says
 - A wrong try in the same run, or before Try again in the same sitting, still counts. (TC-LS29-03)
 - A mate the book does not play ends the lesson like the book's own, and counts. (TC-LS29-04)
 - In the list behind the count box every lesson's name is whole, on two lines where it needs them. (TC-LS29-05)
+### US-R352 I find Train your openings where my openings are
+*Added in batch 18 (#557, builder seat B11), jobs/train-your-openings-has-a-way-in-from-discover-2026-12-23. LS32: run question q27, the orchestrator's answer A of 23 Dec 2026; the coach page, its only way in, locks after three looks.*
+As a player who has learned a line, I open the openings trainer from the Openings in Discover.
+- Once I have learned a line of an opening or a gambit, a row Train your openings stands at the top of the Openings, and a tap opens the trainer. (TC-LS32-02)
+- Until then the page is as it was. (TC-LS32-01)
+- With the row, everything under it stands lower by the row and by nothing else, and typing in the filter moves nothing. (TC-LS32-03)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
