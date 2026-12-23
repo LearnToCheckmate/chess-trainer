@@ -1,6 +1,6 @@
 'use strict';
-// THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so the app runs its pooled Stockfish path; the opponent's replies are scripted by
-// the gallery card (_autogame), and what is read is the board's width and the page's overflow, not the engine's numbers.
+// THE ENGINE BRANCH, STATED: every launch passes ct_pool '3', so the app runs its pooled Stockfish path; game 1's moves are scripted by
+// the gallery's state card (_autogame) and game 2's are made on the board, and what is read is the board's width and the page's overflow, not the engine's numbers.
 // gates/regress/330-play-entry-sized-before-first-paint.js - PLAY'S BOARD IS SIZED BEFORE ITS FIRST PAINT: ENTERING A GAME THAT ALREADY HAS
 // MOVES NEVER PAINTS A FRAME OF THE PAGE OVER THE SCREEN, AND THE BOARD IS PAINTED AT ONE WIDTH. TC-R555pe-a..d.
 //
@@ -9,20 +9,23 @@
 // #554 per frame at 320x568, 320 over 28 -> 296 over 4 -> 280 over 0, two painted frames, on main as well (it predates #554). The fix is gate
 // 304's for Review (chess.jsx, search 'REVIEW'S BOARD IS SIZED BEFORE ITS FIRST PAINT', now also 'AND PLAY'S'): the loop's own step in
 // synchronous layout-effect passes on the commit where the Play fit screen turns on.
-// WHAT IT READS: the bundle under test, at 320x568 (se), 375x679 (kunal) and kunal761, through the Preview gallery's PLY card (its step PLY-2
-// at 8 s enters a game four plies in, _autogame e4 e5 Nf3 Nc6, the job's route; PLY-3 at 20 s enters a set-up position game at move 3): a
+// WHAT IT READS: the bundle under test, at 320x568 (se), 375x679 (kunal) and kunal761, in two games (THE ROUTES NOW, below): a
 // requestAnimationFrame recorder (gate 304's: the page's bottom-most in-flow box under #root, four levels deep, against innerHeight, and the
-// widest 8-column board) from 7.5 s to 27 s after the card's tap.
+// widest 8-column board) from before each game's first frame to 12 s (game 1) and about 9 s (game 2) after it.
 //  TC-R555pe-a DENOMINATOR the recorder ran and saw Play's board (the player bar pbar-top on screen with an 8-column board) in both games;
 //  TC-R555pe-b no recorded frame inside either game has the page over the screen by more than half a pixel (the largest is printed);
 //  TC-R555pe-c in each game the board is painted at one width from its first frame;
 //  TC-R555pe-d zero app errors.
-// WHY THE GALLERY CARD STAYS THE ROUTE [QA13, batch 17, B6; jobs/five-gates-enter-their-state-by-tapping-a-dev-gallery-card-2026-10-01]: that job moves
-// gates off dev gallery cards onto the player's route, and this is the one suite gate left on a card that tests a state rather than the gallery.
-// It stays, deliberately, because no player route reaches the transition it measures: measured 15 Dec 2026 at 320x568 on the tree before the fix
-// (4d66198b^'s chess.jsx, trial 12f323cfc2af) and on the head (d837557114f2), a 4-ply game against the computer left for Home and resumed with
-// "Resume your game" painted one frame at 320 wide, 0 over, on BOTH trees (the board was already sized under the Home layer), so a resume route
-// would be green on the defect. The card's _autogame switches into Play and plays the moves in, which is the job-of-record's own route.
+// THE ROUTES NOW [batch 18 QA13, jobs/five-gates-enter-their-state-by-tapping-a-dev-gallery-card-2026-10-01; before QA47 flushes the gallery's ask
+// cards]: both games came from the ask card PLY (PLY-2 at 8 s, PLY-3 at 20 s), a card in Kunal's queue. They are two launches now.
+//  Game 1, four plies in, is a HARNESS-ONLY state and not a player's route: the gallery's state card k8 (the same _autogame e4 e5 Nf3 Nc6, "Not
+//  things I need from you", pinned by gates 15 and 249), with the recorder started before the tap, because the card's game starts on the tap. It
+//  stays in the gallery because no player route reaches the transition it measures (B6, batch 17, measured 15 Dec 2026 at 320x568 on the tree
+//  before the fix, 4d66198b^'s chess.jsx, trial 12f323cfc2af, and on d837557114f2: a 4-ply game against the computer left for Home and resumed
+//  painted one frame at 320 wide, 0 over, on BOTH trees, so a resume route would be green on the defect).
+//  Game 2, from a set-up position, is the player's route: the board scan of the position PLY-3 set up, "White moves next", "I am White", Analyze
+//  (both sides his), the recorder started on the last scan step, then Bc4 and Nf6 on the board. Its lines were green on the tree before the fix
+//  by the card and are a guard, not the lines the breaks redden.
 // KNOW ITS LIMIT: headless Chromium; the gallery's route into a game with moves (the job's own); a game started from the setup sheet at move 0
 // was measured clean before the fix and is gate 75's.
 // CONTROL-RECORD: d7640170 2026-12-08 total=19 red=2 scope=trial:fa7c261f4bad how=(run at 8cabf9de) #555 B2: THE TREE BEFORE (0734614c's chess.jsx, the pre-paint refit for Review only) - TC-R555pe-b and -c red at se for PLY-2 (320 over 28 -> 296 over 4 -> 280); PLY-3 and the other two phones green (width-bound, painted clean before and after). The fix (trial 8c99c9509fd9) 19/0 [cited at 5ec611a9, the commit that numbered the gate 99x; run at the sha first written here, under the 9xx name; the L.say lines are unchanged by the rename]
