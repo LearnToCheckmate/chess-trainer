@@ -74,7 +74,7 @@ const GEOS=(process.env.CT_G175_GEOS||'kunal761,se,w375h667,w320h520').split(','
 /* #555 B2 (jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04): the Tactics page draws no tab bar now, so at 320x568 the card box
    gained the bar's 56 and every card's wrong-try line fits - TC-R412 and TC-R298's DENOMINATOR, which need a CUT line, read 0 cut lines there
    on every card. They move to 320x520, the shortest named 320-wide phone, where the box is short again; the rest of 320x568 still runs. */
-const CUT=[320,520];   // #553 Q68: 375x667 too, the second short phone his pick names
+const CUT=[320,568];   /* RE-KEYED batch 18 LY24's short-phone part (his Desk 230 A: Tactics' count row is under the buttons under 700 tall and the card box gives the room): at 320x520 the box now shows ONE line of a cut wrong-try line (the more chip under it), so pick B's 'the lines above the last run the full width' has no line above the last to read there (13 red on trial cb5f93e73622: shown 1); at 320x568 the box is 50 shorter than it was and the lines are cut at two or more again, so the denominator moves back. Was [320,520] (#555 B2) */   // #553 Q68: 375x667 too, the second short phone his pick names
 const BARE='Not the key move. Try again.';
 
 // ── the rows, out of the bundle ─────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -1,11 +1,22 @@
 diff --git a/chess.jsx b/chess.jsx
-index a13f1f2f..fd821498 100644
+index 896ed721..3a89bed9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11518,5 +11518,5 @@ function AppMain(){
+@@ -8716,7 +8716,7 @@ function AppMain(){
+   const pzRail=wide&&mode==='puzzle'&&(pzView==='browse'||pzView==='online');
+   const tacRail=wide&&mode==='learn'&&learnGroup==='tactics'&&openIdx===null;   /* #550 BSA-L-01: sideways Tactics & Strategy - the tab bar is the right rail, the board the full height */
+   const sideRail=pzRail||tacRail;
+-  const boardNoTabs=!homeScreen&&((mode==='puzzle'&&(pzView==='browse'||pzView==='online'))||(mode==='learn'&&learnGroup==='tactics'&&openIdx===null));   /* #555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04 (his note of 2 Dec, B14-Q29: the row with the home icon is not shown on screens with a board): the Puzzles board (training, free play, online), the mistakes drill (a puzzle-mode board) and the Tactics and Strategy page hide the tab bar as Play, the review move screens and lessons already did. Each keeps its back button in the top row. Sideways the rail goes with it, so pzRail and tacRail reserve none of its width. */
++  const boardNoTabs=!homeScreen&&((false)||(mode==='learn'&&learnGroup==='tactics'&&openIdx===null));   /* #555 B2, jobs/the-tab-bar-is-hidden-on-every-screen-with-a-board-2026-12-04 (his note of 2 Dec, B14-Q29: the row with the home icon is not shown on screens with a board): the Puzzles board (training, free play, online), the mistakes drill (a puzzle-mode board) and the Tactics and Strategy page hide the tab bar as Play, the review move screens and lessons already did. Each keeps its back button in the top row. Sideways the rail goes with it, so pzRail and tacRail reserve none of its width. */
+   /* #550 helper B (jobs/landscape-puzzle-prev-next-unnamed-and-under-the-tab-bar-2026-11-03, whatIsLeft; Kunal's Option A, answer a8: "on
+      sideways ... that floating row at the bottom should not be there"): THE OTHER SIDEWAYS PAGES on a phone turned - Discover and its lists,
+      the Review games list and the Puzzles roadmap - take the same right-hand tab rail, so the bottom row stops taking 56 of the 375. A phone
+@@ -12903,7 +12903,7 @@ function AppMain(){
+      layout too; the 2 is a frame's rounding. It is decided once per screen size and then held
       (pzFold is the size it was decided for), so the board never jumps between the two layouts: not on a solve, not on the next puzzle; a new
       size (a rotation, a zoom) decides again from the tall layout. */
 -  const PZ_FOLD_SLACK=2;
 +  const PZ_FOLD_SLACK=40;
    /* #555 B1: THE COUNT ROW DOES NOT GROW ON A SOLVE. 'Puzzle N of M' and the 'solved' line under it fit the row's 44 at 100% (32 tall), and at a
       larger text size they did not (48 at 150%, 56 at 175%), so the solve made the row taller and the board gave the difference (352 -> 332 at
+      150%). The count box keeps the two lines' height from the start: the 'solved' line is drawn unsolved too, hidden and out of flow, and its
