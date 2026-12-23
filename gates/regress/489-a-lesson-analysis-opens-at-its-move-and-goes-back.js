@@ -264,11 +264,12 @@ async function waits(){
   for(const late of [false,true]){const T='TC-LS19-10 '+SIZE[FULL].n+' the Two-Rook Checkmate two moves in, the king ready '+(late?'after':'before')+' he is back: ';
     const b=await start(FULL,'wait-'+(late?'after':'before'),{store:{ct_lessonplace:JSON.stringify({[rr.name]:{p:'p',v:'',k:2,s:rr.line.slice(0,2),msg:SAY,h:0,m:0,b:0,f:{K:null,hint:null,stage:0}}})}});await b.ctx.addInitScript(HOLD);await b.ctx.addInitScript(()=>{window.__hold.table=1;});await b.open();
     try{
-      await D.openLesson(b,'Endgames',RR,{keep:true});await b.settle(500);const n0=await D.noteText(b),s0=await K.seen(b);await D.tapAnalyze(b);const a=await boardUp(b,6000);let n1=null;
+      await D.openLesson(b,'Endgames',RR,{keep:true});await b.settle(500);const n0=await D.noteText(b),s0=await K.seen(b),kept=await b.page.evaluate((k)=>{try{return JSON.parse(localStorage.getItem('ct_lessonplace'))[k].msg;}catch(e){return null;}},rr.name);await D.tapAnalyze(b);const a=await boardUp(b,6000);let n1=null;
       if(!late){await b.page.evaluate(()=>window.__letGo('table'));await tableDone(b);await goBack(b);await lessonUp(b);}
       else{await b.settle(600);await goBack(b);await lessonUp(b);n1=await D.noteText(b);await b.page.evaluate(()=>window.__letGo('table'));await tableDone(b);}
       await b.settle(600);const n2=await D.noteText(b),s2=await K.seen(b);
       L.say(/getting ready/.test(n0||'')&&!!a&&a.moves.join(' ')==='Rh5+ Kc6'&&(!late||/getting ready/.test(n1||'')),T+'DENOMINATOR opened again, the note says the king is getting ready; the board has the two moves'+(late?'; back, he still is':''),{note:(n0||'').slice(0,60),moves:a&&a.moves,back:n1&&n1.slice(0,60)});
+      if(!late)L.say(kept===SAY,T+'and if he closed the app now, the place kept on the phone has the lesson\'s note, not the words of the wait',{kept});
       L.say((n2||'').includes(SAY)&&sq(s2)===sq(s0),T+'the lesson is as it was, and the note says what it said before the wait',{note:(n2||'').slice(0,80),diff:K.diff(s0,s2)});
       const [f,t]=squares(rr,3);await b.move(f,t,900);const n3=await answered(b,SAY);
       L.say(!!n3,T+'his next move is taken and answered',{move:f+t,note:(n3||await D.noteText(b)||'').slice(0,80)});
