@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 8e6edbd..b611a6f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -18768,5 +18768,5 @@ function AppMain(){
+               and spelling out "Next key moment" and "Analyze" cost a whole row of height the board needed. Icons, with
+               titles for anyone hovering, and in analysis the row becomes the two things that matter there. */}
+-          {!revStream&&!landRev&&_tb}{/* RV63: a tablet held upright has the phone's row */}
++          {!revStream&&!landRev&&_row1}{/* RV63: a tablet held upright has the phone's row */}
+           {/* #337: one line: move, verdict, best move (tap shows it on the board). No text box (Kunal). */}
+           {!_q19&&_gradeEls()}{/* #554 q19 C: on an upright phone the grade row and the explanation are in their sheet (rev-grade-sheet, below) */}

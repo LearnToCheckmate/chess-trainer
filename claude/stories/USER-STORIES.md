@@ -2243,7 +2243,7 @@ As a player reading my game's summary, I tap a number in the grade table and go 
 - Any other step ends it - forward, back, a tap on a move or on the graph, the star - and it does not come back by itself. (TC-RV56d)
 - The board, the rows and the buttons stay where they are; only the list of moves gives up some of its width. (TC-RV56e, TC-RV56f)
 - The arrow is the app's "next one" symbol, the hollow triangle with a bar: not the star, not a step triangle. (TC-RV56g)
-- With the phone sideways the summary's Skills line names as many skills as fit whole and says how many more there are; its tap opens the full panel as before. (TC-RV56h)
+- With the phone sideways the summary's Skills line names as many skills as fit whole and says how many more there are, or only how many where none fits; its tap opens the full panel as before. (TC-RV56h)
 
 ### US-R119 Stepping fast through a review never crashes the engine
 *Added #550 item (97), jobs/the-main-engine-worker-still-posts-go-before-the-stopped-search-answers-in-the-eval-bar-and-play-2026-11-07 (#549 antagonist A, A2-R3).*
@@ -2974,6 +2974,15 @@ As a player waiting for my game's review, I watch the board step through my game
 As a player reviewing a game on a 320x568 phone from its Home Screen icon, the buttons under the board give up height so the board is as big as it can be.
 - There the board is at least 313 wide and centred (it was 301), and the four buttons (previous move, key move, Analyze, next move) are 32 tall, at least 44 wide, icons only, the move arrows the solid triangles, ending on screen. (TC-R382, TC-R383)
 - Every other phone, including 320x568 in Safari and my own phone, keeps the 44 tall row and a full-width board. (TC-R384, TC-R381)
+
+### US-R305 On an iPad, Review has the phone's button row
+*Added in batch 18 (#557, builder seat B13), jobs/ipad-review-has-the-phones-button-row-2026-12-23 (RV63): one of the app audit's other fixes Kunal picked on question 267, 23 Dec 2026, from its finding A3-13 - "Upright on an iPad the row under the board is the phone's: First, Previous, the star, Analyze, Flip, Next, Last, each at least 44 points, with Auto-play in the More sheet as on the phone. Today Previous and Next are two 26 point arrows at the bottom corners."*
+As a player reviewing a game on an iPad, the buttons I use most are in the row under the board, in the same order as on my phone.
+- First, Previous, the star, Analyze, Flip, Next and Last stand in one row, 44 points or more each, held upright and sideways. (TC-RV63b, TC-RV63d)
+- There is one of each: the two small arrows at the ends of the moves strip and the round Analyze button are gone. (TC-RV63c)
+- Auto-play is in the More sheet, as on the phone. (TC-RV63e)
+- The board is where it was and as big. (TC-RV63f)
+- Where the column beside a sideways board is too narrow for seven buttons, as on a phone held sideways or a small iPad, it keeps its four. (TC-RV63g)
 
 ### US-R249 At 125% text the puzzle, drill and lesson boards still fit the screen
 *Added in batch 14 (#553, builder seat B1), jobs/the-suite-varies-seven-geometries-and-exactly-one-font-so-no-gate-covers-a-larger-accessibility-font-2026-10-06, the part gate 205 named as not covered. His bar for text size: orchestrator-B13-Q25-2026-11-19 part 2 ("125 percent (Recommended)") and orchestrator-B13-TEXT-FIXED-2026-11-19 (the Home Screen app keeps its text fixed; 125% for Safari users). The job's own x1.6 and x2.4 predate those picks.*
