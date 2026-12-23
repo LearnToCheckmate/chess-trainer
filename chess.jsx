@@ -10100,8 +10100,8 @@ function AppMain(){
      board screens keep the board edge to edge and their rows 4 in. _npG is that page width (gate 139 TC-R215n). FMT-A-09 with it: Home's
      cards, the Puzzles card and the Review list's cards take the one card radius 12 (were 16 and 14), as do the lesson list rows (were 11). */
   const NP_GUT=12;const _npG=(w)=>(!wide&&vp.w<720)?Math.max(0,vp.w-2*NP_GUT):_npW(w);
-  const pairSq=vp.w>=360&&_npG(boardPx+22)>=300;   /* batch 18 DR7: the Review list's two practice cards draw their icon square where the list's own column has the room. Under 360 wide it was dropped already; held sideways the column follows the board (246 at 568x320), and beside the square a card 119 wide had 57 for its words: 'mistakes' ran 5 past the card's edge and '128 due today' 19, over the card beside it */
   const _npW=(w)=>(vp.w>=720&&vp.w>vp.h)?Math.min(w,660):w;   // #550 desktop check DSK-08: a page without a board is the one 660 column on a window wider than tall (Home's width); a phone keeps its own
+  const pairSq=vp.w>=360&&_npG(boardPx+22)>=300;   /* batch 18 DR7: the Review list's two practice cards draw their icon square where the list's own column has the room. Under 360 wide it was dropped already; held sideways the column follows the board (246 at 568x320), and beside the square a card 119 wide had 57 for its words: 'mistakes' ran 5 past the card's edge and '128 due today' 19, over the card beside it */
   /* #548 item (135), jobs/bench-discover-is-57-per-cent-empty-2026-09-30, Kunal's answer questions/B8-DISCOVER ('tiles'): THE FOUR
      TILES GROW TO FILL THE SCREEN, AND EXTRA PHONE HEIGHT GOES INTO THEM rather than into the band under them (measured on main
      c7f6a1228e43: the tiles end at y 402 whatever the phone, leaving 354px empty at 375x812, 272 at 375x730, 110 at 320x568). The row
