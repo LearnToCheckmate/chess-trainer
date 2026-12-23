@@ -158,7 +158,8 @@ service cloud.firestore {
     // ── friendReqs/{id} and friends/{id} (SEC-08). A request is sent only under your own uid and read or withdrawn only by its two
     // ends. A friendship can only be made by the person a pending request was addressed to, naming that request (field req), and
     // only between those two people. Only its members can read or end it. Nothing is ever edited in place.
-    // RESIDUAL: the friend ID a player shares is still their uid, and there is no block or rate limit on requests.
+    // RESIDUAL: there is no block or rate limit on requests. (Until ON4, batch 18, the friend ID a player shared was their uid; players
+    // now share a @username - usernames/{handle} below - and a pasted uid still works. A request is still addressed to a uid.)
     match /friendReqs/{id} {
       allow read: if signedIn() && (resource.data.from == me() || resource.data.to == me());
       allow create: if signedIn() && request.resource.data.from == me() && request.resource.data.to is string
@@ -179,6 +180,27 @@ service cloud.firestore {
         && shortStr(request.resource.data.names.get(me(), ''), 80)
         && request.resource.data.keys().hasOnly(['users', 'names', 'at', 'req']);
       allow update: if false;
+    }
+
+    // ── usernames/{handle}: the @username a player shares so a friend can add them (ON4, batch 18; jobs/friends-add-each-other-by-a-
+    // username-not-the-long-id-2026-12-20, Kunal's Desk 228 pick A). The document id IS the username - 3 to 20 of a-z, 0-9 and underscore,
+    // in small letters, so two spellings that differ only in capitals are one name - and the document is {uid, at}. index.html's
+    // handleClaim writes it in ONE transaction with users/{uid}.handle (and deletes the account's old username in the same transaction).
+    //   read:   any signed-in player. That is the feature: a username is looked up to find the account to send a request to, and a
+    //           friend's account is looked up to show their username.
+    //   create: only a username that does not exist yet, and only under your own uid. A write to a username that already exists is an
+    //           UPDATE, which nobody may make - so a taken username cannot be claimed again, by anyone, and its owner cannot be changed.
+    //   delete: only its owner (a rename frees the old username; deleting the account frees it).
+    // RESIDUAL: nothing here ties this collection to users/{uid}.handle, so a modified client could claim more than one username (the app
+    // claims one and frees the old one on a rename); a limit needs getAfter() on the account document, or a Cloud Function. Any signed-in
+    // player can list the collection (usernames and uids, nothing else is stored). There is no rate limit.
+    match /usernames/{handle} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == me()
+        && handle.matches('^[a-z0-9_]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid', 'at']) && request.resource.data.at is number;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == me();
     }
 
     // ── nearby/{uid}: Play nearby (SEC-16). Your own entry only, under your own uid. Signed-in players can read entries (the client

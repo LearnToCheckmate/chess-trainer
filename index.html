@@ -188,6 +188,16 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       friendAccept:function(r){ return this._friendAccept ? this._friendAccept(r) : Promise.reject(new Error('cloud-not-ready')); },
       friendDecline:function(id){ return this._friendDecline ? this._friendDecline(id) : Promise.reject(new Error('cloud-not-ready')); },
       friendRemove:function(id){ return this._friendRemove ? this._friendRemove(id) : Promise.reject(new Error('cloud-not-ready')); },
+      /* ON4 (batch 18; jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20, Kunal's Desk 228 pick A): the @username a friend
+         is added by. handleMine: this account's username, or null. handleClaim(h): claim h for this account - it rejects 'taken' when another
+         player has it and 'invalid' when it is not 3 to 20 letters, digits or underscore - and frees the account's old one. handleResolve(h):
+         {uid, handle} for a username (typed with or without the @, in any case), or null when nobody has it. handlesOf(uids): {uid: handle}
+         for the friends list. All four reject when the usernames collection is refused (before firestore.rules is published) and the app
+         then shows the account ID box as before. */
+      handleMine:function(){ return this._handleMine ? this._handleMine() : Promise.reject(new Error('cloud-not-ready')); },
+      handleClaim:function(h){ return this._handleClaim ? this._handleClaim(h) : Promise.reject(new Error('cloud-not-ready')); },
+      handleResolve:function(h){ return this._handleResolve ? this._handleResolve(h) : Promise.reject(new Error('cloud-not-ready')); },
+      handlesOf:function(uids){ return this._handlesOf ? this._handlesOf(uids) : Promise.reject(new Error('cloud-not-ready')); },
       scanBoard:function(img){ return this._scanBoard ? this._scanBoard(img) : Promise.reject(new Error('cloud-not-ready')); },
       askWhy:function(d){ return this._askWhy ? this._askWhy(d) : Promise.reject(new Error('cloud-not-ready')); },   /* #555 B2 job 37: Review's Ask why sheet */
       /* #555 B2 (job 51, NOT LIVE: chess.jsx offers the server review only with SRV_REVIEW on, and the functions run only with SERVER_REVIEW 'on'):
@@ -455,7 +465,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         const url=res && res.data && res.data.url;
         if(url) window.location.assign(url); else throw new Error('no-portal-url');
       };
-      // ---- Friends (mutual request + accept; add by user ID) ----
+      // ---- Friends (mutual request + accept; a friend is added by @username since ON4 - see Usernames below - or by account ID) ----
       let _frU=null,_frF=null;
       C._friendId=function(){ const u=auth.currentUser; return u?u.uid:null; };
       C._friendRequest=async function(toUid,toName){
@@ -485,6 +495,37 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       };
       C._friendDecline=async function(reqId){ const u=auth.currentUser; if(!u) throw new Error('signin'); await deleteDoc(doc(db,'friendReqs',reqId)); };
       C._friendRemove=async function(fid){ const u=auth.currentUser; if(!u) throw new Error('signin'); await deleteDoc(doc(db,'friends',fid)); };
+      // ---- Usernames (ON4, batch 18): usernames/{handle} = {uid, at}, the name a friend is added by ----
+      /* A username is 3 to 20 of a-z, 0-9 and underscore, stored in small letters (so @Kunal and @kunal are one name); the document id IS
+         the username. A CLAIM IS ONE TRANSACTION: it reads the account (users/{uid}.handle is the one it holds now), the wanted username
+         and the old one, then writes usernames/{new} = {uid, at}, deletes usernames/{old} and sets users/{uid}.handle together - so a
+         username is claimed once, a rename frees the old one, and a refused or failed claim changes nothing at all. A username another
+         player holds rejects 'taken' (firestore.rules refuses the write too: a write to an existing username is an update, which nobody
+         may make). Nothing here is imported that the page did not already import (runTransaction, getDoc, getDocs, query, where). */
+      function _hOk(h){ return typeof h==='string' && /^[a-z0-9_]{3,20}$/.test(h); }
+      function _hNorm(s){ s=String(s==null?'':s).trim().replace(/^@/,'').toLowerCase(); return _hOk(s)?s:null; }
+      /* the account's username: users/{uid}.handle, and only when the directory agrees it is this account's (an account whose deletion
+         stopped part-way has the pointer and no directory entry; it then reads as none and the app claims again) */
+      C._handleMine=async function(){ const u=auth.currentUser; if(!u) throw new Error('signin');
+        const s=await getDoc(doc(db,'users',u.uid)); const h=s.exists()?(s.data()||{}).handle:null; if(!_hOk(h)) return null;
+        const d=await getDoc(doc(db,'usernames',h)); return (d.exists()&&(d.data()||{}).uid===u.uid)?h:null; };
+      C._handleClaim=async function(want){ const u=auth.currentUser; if(!u) throw new Error('signin'); const h=_hNorm(want); if(!h) throw new Error('invalid'); const uid=u.uid;
+        return runTransaction(db, async function(tx){
+          const uref=doc(db,'users',uid), href=doc(db,'usernames',h);
+          const us=await tx.get(uref); const old=us.exists()?(us.data()||{}).handle:null;
+          const hs=await tx.get(href); const mine=hs.exists()&&(hs.data()||{}).uid===uid;
+          if(hs.exists()&&!mine) throw new Error('taken');
+          let oref=null; if(_hOk(old)&&old!==h){ const o=doc(db,'usernames',old); const os=await tx.get(o); if(os.exists()&&(os.data()||{}).uid===uid) oref=o; }
+          if(!mine) tx.set(href,{uid:uid,at:Date.now()});
+          if(oref) tx.delete(oref);                                   /* the rename frees the old username in the same transaction */
+          if(old!==h) tx.set(uref,{handle:h,updatedAt:Date.now()},{merge:true});
+          return h; }); };
+      C._handleResolve=async function(want){ const u=auth.currentUser; if(!u) throw new Error('signin'); const h=_hNorm(want); if(!h) throw new Error('invalid');
+        const s=await getDoc(doc(db,'usernames',h)); const d=s.exists()?(s.data()||{}):null; return (d&&typeof d.uid==='string'&&d.uid)?{uid:d.uid,handle:h}:null; };
+      C._handlesOf=async function(uids){ const u=auth.currentUser; if(!u) throw new Error('signin'); const ids=[]; (Array.isArray(uids)?uids:[]).forEach(function(x){ if(typeof x==='string'&&x&&ids.indexOf(x)<0) ids.push(x); });
+        const out={}; for(let i=0;i<ids.length;i+=10){ const sn=await getDocs(query(collection(db,'usernames'),where('uid','in',ids.slice(i,i+10))));
+          sn.forEach(function(d){ const x=d.data()||{}; if(typeof x.uid==='string'&&_hOk(d.id)) out[x.uid]=d.id; }); }
+        return out; };
       // ---- Photo to board (calls a deployed Cloud Function 'scanBoard' that returns a FEN) ----
       C._scanBoard=async function(imgB64){ const fns=getFunctions(app); const call=httpsCallable(fns,'scanBoard',{timeout:160000}); /* #554: waits as long as the function may run (150 s) plus room; Firebase's default is 70 s */ const r=await call({ image:imgB64 }); return (r&&r.data)||null; };
       // ---- Ask why (#555 B2 job 37): Review's Ask why sheet calls the Cloud Function 'askWhy', which Kunal deploys; it answers {answer} ----
@@ -532,6 +573,9 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         await step('friendReqs from', function(){ return delAll(query(collection(db,'friendReqs'),where('from','==',uid))); });
         await step('friendReqs to', function(){ return delAll(query(collection(db,'friendReqs'),where('to','==',uid))); });
         await step('friends', function(){ return delAll(query(collection(db,'friends'),where('users','array-contains',uid))); });
+        /* ON4: the account's username is freed. Before firestore.rules is published the usernames collection is refused to everyone - and
+           then no account has a username to free - so that refusal is not a failure (it must never stop an account being deleted). */
+        await step('usernames', async function(){ try{ await delAll(query(collection(db,'usernames'),where('uid','==',uid))); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } });
         await step('tournaments', async function(){ const sn=await getDocs(collection(db,'tournaments')); const ps=[];
           sn.forEach(function(d){ const t=d.data()||{}; if(t.host===uid){ ps.push(deleteDoc(d.ref)); return; }
             const mine=(Array.isArray(t.players)?t.players:[]).filter(function(p){ return p&&p.uid===uid; });
