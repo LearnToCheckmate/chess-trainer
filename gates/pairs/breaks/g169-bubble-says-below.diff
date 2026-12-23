@@ -1,14 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..a357d2b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3877,3 +3877,3 @@ function coachTakeMsg(rv){const an=(rv&&rv.analysis)||[];if(!an.length)return ''
- function revBubble(o){o=o||{};const bl=o.bl||0,mi=o.mi||0,br=o.br||0,won=!!o.won,lost=!!o.lost,tough=o.tough||'';
--  const tapB=bl>1?'Tap the Blunder count below to go to the first.':'Tap the Blunder count below to go to it.';
-+  const tapB='See them below.';
-   if(br>0)return 'Sharp eye. You found '+br+' brilliant move'+(br>1?'s':'')+'. '+(won?'A deserved win.':bl>0?('Now clean up the '+bl+' blunder'+(bl>1?'s':'')+': '+tapB.charAt(0).toLowerCase()+tapB.slice(1)):'Strong play.');
-@@ -3881,3 +3881,3 @@ function revBubble(o){o=o||{};const bl=o.bl||0,mi=o.mi||0,br=o.br||0,won=!!o.won
-   if(won&&bl>0)return 'You won, but '+bl+' blunder'+(bl>1?'s':'')+' made it closer than it needed to be. '+tapB;
--  if(lost&&bl>0)return (bl>1?('Those '+bl+' blunders cost you. Tap the Blunder count below to go to the first and see the better line.'):'That blunder cost you. Tap the Blunder count below to go to it and see the better line.');   /* #548 item (160): it read 'Those 1 blunder cost you.' */
-+  if(lost&&bl>0)return (bl>1?('Those '+bl+' blunders cost you. Step through them below'):'That blunder cost you. Step through it below')+' to see the better line.';   /* #548 item (160): it read 'Those 1 blunder cost you.' */
-   if(lost){if(!(o.moves>0))return 'A tough one. Your moves all came from the opening book, so none was graded. Start the review to step through the game.';
+@@ -3887,5 +3887,5 @@
+   let t=!front?msg:msg.indexOf(CLEAN)===0?(found+' and made no mistakes or blunders.'+msg.slice(CLEAN.length)):(found+'. '+msg);
+   if(!(o.moves>0))t+=' Start the review to step through the game.';   /* every move of his from the book: nothing graded, no count to tap */
+-  else if(o.grade&&n>0)t+=' Tap the '+o.grade+' count below to '+(n>1?('step through '+(n===2?'both':('all '+n))):'go to that moment and see the better line')+'.';
++  else if(o.grade&&n>0)t+=' See '+(n>1?'them':'it')+' below.';
+   else if(o.lost&&!/Step through it below/.test(msg))t+=' Start the review to see where it turned.';
+   if(found&&!front)t+=' '+found.replace('You found','You also found')+'.';

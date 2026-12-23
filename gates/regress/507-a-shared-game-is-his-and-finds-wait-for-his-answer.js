@@ -124,7 +124,7 @@ L.run(async()=>{
       await again(b);const a2=await ask(b),p1=await pools(b);L.say(a2===a0&&p1.mis===0&&p1.bril===0,q+'h the app opened again: the question stands and nothing has come in',{a2,p1});
       await answer(b,yes);const a3=await ask(b),p2=await pools(b);
       if(yes){L.say(a3===null&&p2.mis===1&&p2.sides==='b',q+'i his Yes brings in what the review found, with nothing opened again: '+p2.mis+' mistake',{a3,p2});
-        const t=await b.page.locator('[data-ct="mistakes-tile"]').count();L.say(t===1,q+'i and Practice your mistakes is on the screen',{t});}
+        const t=await b.page.locator('[data-ct="mistakes-tile"]:not([data-idle])').count();L.say(t===1,q+'i and Practice your mistakes has it to deal' /* RE-KEYED batch 18 DR10: the card is on the screen at zero cards too, faded, so its presence says nothing any more */,{t});}
       else{L.say(a3===null&&p2.mis===0&&p2.bril===0,q+'j his No brings nothing ('+p2.mis+' mistakes, '+p2.bril+' Brilliants)',{a3,p2});await again(b);const p3=await pools(b),a4=await ask(b);L.say(a4===null&&p3.mis===0&&p3.bril===0&&p3.wait.length===0,q+'j and nothing comes later or waits on, the app opened again',{p3,a4});}
     }catch(e){arm(q+(yes?'i ':'j '),e);}
     errs(b,q);await b.close();}
