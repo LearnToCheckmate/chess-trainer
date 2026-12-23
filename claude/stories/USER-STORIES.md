@@ -3352,7 +3352,17 @@ As a player signing out, deleting my account or letting someone else sign in on 
 - My ticks in Tactics & Strategy are in my account, from every phone, and are back when I sign in. (TC-AC13e)
 - What I did last is sent before the phone is cleared; if my account cannot be reached I am asked, and nothing is cleared until I answer. (TC-AC13g, TC-AC13h, TC-AC13i, TC-AC13j)
 - The opponent I chose goes with my level, and comes back with it. (TC-AC13f)
+- Closing the sheet while it is still sending takes the sign-out back. (TC-AC13l)
 - Signing out works offline too. (TC-AC13k)
+### US-R325 I can delete my account from the menu, and I am not charged for it afterwards
+*Added in batch 18 (#557, builder seat B2), jobs/delete-account-opens-the-delete-step-and-pro-is-cancelled-first-2026-12-23 (AC14), from findings A7-10 and A7-11 of the app audit, which both stores ask about too. Until then Delete account in the menu opened a page of text also for a signed-in player, its second step named a button that is not there, and with Pro the question said "cancel it first" while the button deleted the account all the same: the subscription would have gone on.*
+As a player who wants to leave, one tap in the menu brings me to the question, and the app does not let me delete an account that is still being charged.
+- Signed in, Delete account in the menu opens the Account sheet at its delete question; signed out it opens the page that says how. (TC-AC14a, TC-AC14b)
+- With a running subscription, or one whose payment failed, Manage subscription comes first, and Delete my account is off and says why. (TC-AC14c, TC-AC14e)
+- Once I have cancelled it, Delete my account works, also while the time I paid for still runs. (TC-AC14d)
+- Until the app knows whether I have a subscription it says that it is checking. A Pro I was given has nothing to cancel. (TC-AC14f, TC-AC14g)
+- The page's steps use the names I see in the app. (TC-AC14i)
+- Signed in, no message tells me to sign in. (TC-AC14j, TC-AC14k)
 ### US-R297 An opening is named only once the game has reached it
 *Added in batch 18 (#557, builder seat B10), jobs/an-opening-is-named-only-once-it-is-reached-2026-12-23 (PL13): Kunal's answer B on question 267, 23 Dec 2026, from the app audit's finding A2-04 - "The line above the board names an opening only when the game has reached the position that defines it ... Before that it shows the family name or nothing." Until then the name was that of the first lesson sharing four half-moves with the game: a Petrov read "Stafford Gambit: Mating Trap", and 3.Be2 still "Italian Game". The names now come from the 3,865 line opening list, by position, in the lessons' own words; the five trap lessons are named where their line sets the trap.*
 As a player, the name I read over the board, or in my game's review, is the opening I am in, and never one I have not reached.

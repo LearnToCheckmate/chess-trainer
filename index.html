@@ -186,7 +186,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       gameList:function(){ return this._gameList ? this._gameList() : Promise.resolve([]); },
       mmFind:function(tc,cb){ return this._mmFind ? this._mmFind(tc,cb) : this._late('_mmFind',[tc,cb]); },
       mmCancel:function(){ return this._mmCancel ? this._mmCancel() : undefined; },
-      proWatch:function(cb){ return this._proWatch ? this._proWatch(cb) : (typeof cb==='function' && cb(false), this._lateWatch('_proWatch',[cb])); },
+      proWatch:function(cb){ return this._proWatch ? this._proWatch(cb) : (typeof cb==='function' && cb(false,null), this._lateWatch('_proWatch',[cb])); },
       proCheckout:function(p){ return this._proCheckout ? this._proCheckout(p) : this._late('_proCheckout',[p]); },
       proPortal:function(){ return this._proPortal ? this._proPortal() : this._late('_proPortal',[]); },
       friendId:function(){ return this._friendId ? this._friendId() : null; },
@@ -443,12 +443,15 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._proWatch = function(cb){
         const u=auth.currentUser; if(!u){ if(typeof cb==='function') cb(false); return function(){}; }
         if(_psub){ try{_psub();}catch(e){} _psub=null; }
-        let subActive=false, granted=false;
-        const emit=function(){ if(typeof cb==='function') cb(subActive===true||granted===true); };
+        let subActive=false, granted=false, sub=null;
+        const emit=function(){ if(typeof cb==='function') cb(subActive===true||granted===true, sub); };
+        /* batch 18 AC14: sub says whether he will be charged again, for Delete account. A subscription he has cancelled stays 'active' until the time he paid for is over, with
+           cancel_at_period_end or a cancel_at date (Stripe's own fields); one whose last payment failed ('past_due', 'unpaid') is no Pro any more, but Stripe goes on trying. */
         const s1=onSnapshot(collection(db,'customers',u.uid,'subscriptions'), function(snap){
-          let active=false; snap.forEach(function(d){ const s=d.data()||{}; if(s.status==='active'||s.status==='trialing') active=true; });
-          subActive=active; emit();
-        }, function(){ subActive=false; emit(); });
+          let active=false, runs=false, ends=false; snap.forEach(function(d){ const s=d.data()||{}; const on=s.status==='active'||s.status==='trialing'; if(on) active=true;
+            if(on||s.status==='past_due'||s.status==='unpaid'){ if(s.cancel_at_period_end===true||s.cancel_at) ends=true; else runs=true; } });
+          subActive=active; sub={runs:runs, ends:ends&&!runs}; emit();
+        }, function(){ subActive=false; sub={runs:false, ends:false}; emit(); });
         const s2=onSnapshot(doc(db,'ownerGrants',u.uid), function(g){
           const d=(g&&g.exists&&g.exists())?(g.data()||{}):{}; granted=(d.pro===true); emit();
         }, function(){ granted=false; emit(); });
