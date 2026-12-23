@@ -2968,6 +2968,15 @@ As a player who has just tried the wrong move on a Tactics card, I tap Hint and 
 - It is over no square of the board, it cuts no line of text round it, and the board does not move. (TC-TS5n, TC-TS5q)
 - A second tap, or the bubble's x, puts the hint away and the light goes out. (TC-TS5o)
 - A wrong move with the hint open says why and keeps the hint under the line, in the one bubble. (TC-TS5p)
+### US-R270 Tactics and Strategy reopen where I left off
+*Added in batch 18 (#557, builder seat B14), jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23 (TS7), idea 5 of Kunal's 7 picks of Wed 23 Dec 2026 (the app audit's A6-12): "Both remember the last motif and the last idea on the phone and reopen there. If that motif is already solved, Tactics opens the next unsolved one." Until then the page opened on motif 1 and idea 1 every time, and Strategy, which has no list, was 11 taps from idea 12.*
+As a player who leaves Tactics or Strategy half way, I come back to the tab, the motif and the idea I was on.
+- After Back and Discover, and after the app is closed and opened, the page is on the tab I left, my motif and my idea. (TC-TS7b, TC-TS7c, TC-TS7d)
+- When the motif I left on is solved, the next one I have not solved opens, round to the start; with every motif solved, the one I left on. (TC-TS7e, TC-TS7g)
+- The ticks on the motifs I have solved are not changed by it. (TC-TS7f)
+- A gallery card that opens the page does not move my place. (TC-TS7h, TC-TS7i)
+- A kept place that cannot be read opens the first motif and the first idea. (TC-TS7j)
+
 ### US-R213 A move that loses to mate in one is never praised with a fork, pin, threat or attack reading
 *Added in batch 14 (#553), jobs/fork-reading-fires-on-a-move-that-is-mated-2026-11-13. Found by the checker on t173: Nc6 read as a fork of queen and rook while Rb1 mates. classSwept {found: 1, fixed: 1, left: 0}: the one place a reading for a move is decided is `concreteRead` (every hint, drill and Review sentence takes it from there); its guard sits above every positive branch (mate2, forkcheck, threat, take, save, matethreat, fork, pin, attack), so none can fire on a mated move. No player-visible wording changes in this build, which only proves the guard (landed #550) over 150 library positions.*
 As a player asking for a hint or reading a reason, I am never told a move forks, pins, threatens or wins something when the opponent has a mate in one against it.

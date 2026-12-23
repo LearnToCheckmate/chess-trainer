@@ -6510,7 +6510,18 @@ function MvBubble({ct,txtCt,label,head,solo,ink,onClose,closeLabel,side,sqAt,top
 function MvHint({words,under}){return(<div data-ct="mvb-hint" style={{display:'flex',alignItems:'flex-start',gap:7,...(under?{marginTop:6}:null)}}><span style={{flex:'0 0 auto'}}>{'\u{1F4A1} '}</span><span style={{minWidth:0}}>{sanTx(words,true)}</span></div>);}
 const TT_MORE_W=68;   /* #553 Q68: the room a cut wrong-try line keeps clear on its right for the 'more' chip (with the box's 12px padding, 80px from the box's edge, as pz-msg keeps) - since his pick B on card 80, on its LAST line only */
 const TT_BELOW={motifs:120,strategy:180,phone:114};   /* phone (#550 FMT-A-06, a42): the card box keeps two lines (62) + 8 + the 44 action row */   // the least room the area under the board keeps (motifs: status 44 + buttons 44 + gaps; once the answer shows, the status line folds into the answer box, which takes that room)
-function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+/* batch 18 TS7 (jobs/tactics-and-strategy-reopen-where-you-left-off-2026-12-23, idea 5 of his 7, Wed 23 Dec 2026; the app audit's A6-12: leaving lost the
+   place, back to motif 1 and idea 1 every time, and Strategy has no list, so idea 12 was 11 taps away): THIS PHONE KEEPS THE PLACE. ct_tacplace holds the tab, the
+   motif and the idea he was on, written as he moves, so it is there after Back and after the app is closed. tacOpenAt says where to open: on that tab, that idea
+   and that motif - or, where that motif is already solved, the next one that is not (round to the start; with all of them solved, the motif he left on). A
+   store that does not read, or a number past the end, opens the first. Pure. */
+const TAC_PLACE='ct_tacplace';
+function tacDoneRead(){try{const a=JSON.parse(localStorage.getItem('ct_tacsolved')||'[]');return Array.isArray(a)?a.filter(n=>Number.isInteger(n)):[];}catch(e){return [];}}
+function tacPlaceRead(){try{const p=JSON.parse(localStorage.getItem(TAC_PLACE)||'null');return p&&typeof p==='object'?p:null;}catch(e){return null;}}
+function tacOpenAt(p,done,nM,nS){const at=(v,n)=>(Number.isInteger(v)&&v>=0&&v<n)?v:0;let m=at(p&&p.m,nM);if(done.indexOf(m)>=0)for(let k=1;k<nM;k++){const j=(m+k)%nM;if(done.indexOf(j)<0){m=j;break;}}return {tab:(p&&p.t==='strategy')?'strategy':'motifs',m,s:at(p&&p.s,nS)};}
+function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest}){
+  /* TS7: guest - a gallery card opened the page: it opens on the first motif, as every card's steps expect, and does not move his place */
+  const [_own]=useState(()=>!guest&&!demo);const [_at0]=useState(()=>_own?tacOpenAt(tacPlaceRead(),tacDoneRead(),TACTICS.length,STRAT.length):{tab:'motifs',m:0,s:0});
   const _bar=!!onBack;
   /* #550 board-size audit BSA-L-01..09 (job tactics-strategy-sideways-board-full-height-2026-11-12): SIDEWAYS the page is a two-column grid -
      the board in the left column at the full height, the bar, the idea, the status and the buttons stacked on the right - instead of a
@@ -6523,8 +6534,8 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
   const stratRef=useRef(null);const [stratMore,setStratMore]=useState(false);const stratCheck=()=>{const el=stratRef.current;setStratMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};   // #550 A2-P2: the strategy text fades at its foot too
   const hintRef=useRef(null);const [hintMore,setHintMore]=useState(false);const hintCheck=()=>{const el=hintRef.current;setHintMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};   // #550 A2-P1: the hint fades at its foot while there is more
   const ansRef=useRef(null);const [ansMore,setAnsMore]=useState(false);const ansCheck=()=>{const el=ansRef.current;setAnsMore(!!el&&el.scrollTop+el.clientHeight<el.scrollHeight-1);};   // #550 a26: the answer box fades at its foot while there is more to read, as the idea box does
-  const [tab,setTab]=useState('motifs');
-  const [mi,setMi]=useState(0);
+  const [tab,setTab]=useState(_at0.tab);
+  const [mi,setMi]=useState(_at0.m);
   const [sel,setSel]=useState(null);
   const [solved,setSolved]=useState(false);
   const [shown,setShown]=useState(false);
@@ -6536,9 +6547,10 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
      sheet listing every motif, a tick on each one solved, and choosing one shows it - so 13 motifs no longer only cycle with Next. The
      ticks are kept on this device (ct_tacsolved, a list of motif numbers) and only a solve ticks one, not Show answer. */
   const [mPick,setMPick]=useState(false);
-  const [mDone,setMDone]=useState(()=>{try{const a=JSON.parse(localStorage.getItem('ct_tacsolved')||'[]');return Array.isArray(a)?a.filter(n=>Number.isInteger(n)):[];}catch(e){return [];}});
+  const [mDone,setMDone]=useState(tacDoneRead);
   const markDone=(k)=>setMDone(a=>{if(a.indexOf(k)>=0)return a;const b=a.concat([k]).sort((x,y)=>x-y);try{localStorage.setItem('ct_tacsolved',JSON.stringify(b));}catch(e){}return b;});
-  const [si,setSi]=useState(0);
+  const [si,setSi]=useState(_at0.s);
+  useEffect(()=>{if(!_own||guest||demo)return;try{localStorage.setItem(TAC_PLACE,JSON.stringify({t:tab,m:mi,s:si}));}catch(e){}},[tab,mi,si]);   /* TS7: his place, kept as he moves */
   /* #549 item (87), jobs/tactics-landing-overflows-104px-and-sits-under-the-tab-bar-2026-09-28 (Kunal, 4 Nov 2026, B8-SMALL-DEFAULTS
      (5): "Tactics keeps the board clear of the tab bar, as Lessons and Puzzles do"). The board here was width-sized (maxWidth 400)
      and never asked how tall the screen is, so at rest its bottom ranks sat under the fixed tab bar: 14px at 375x730, 65 at 375x679,
@@ -18760,7 +18772,7 @@ function AppMain(){
         ):learnGroup==='tactics'?(
           <div style={tacRail?{position:'fixed',left:'calc(env(safe-area-inset-left,0px) + '+_tacPad+'px)',top:0,bottom:0,right:_tacPad+8,zIndex:3,overflow:'hidden'}:{width:'100%'}}>{/* #550 BSA-L-01: sideways the page takes the space between the edge and the tab rail, free of the 280 learn column */}
             {wide&&!tacRail&&<button onClick={()=>setLearnGroup(null)} style={{...TOP_BTN,width:'auto',padding:'0 12px' /* #550 FMT-A-02/A-14: sideways the Back is the standard 44 high corner button, its words kept (was 68x32) */,fontSize:14,fontWeight:600,marginBottom:12}}>‹ Back</button>}
-            <TacticsTrainer light={TH.light} dark={TH.dark} demo={trainerDemo} land={tacRail} safeB={safeBot} onBack={(wide&&!tacRail)?undefined:()=>setLearnGroup(null)} onMenu={(wide&&!tacRail)?undefined:()=>setMenuOpen(true)}/>{/* #550 a26: on a phone the trainer draws its own bar (back, tabs, menu) */}
+            <TacticsTrainer light={TH.light} dark={TH.dark} demo={trainerDemo} guest={!!recCap} land={tacRail} safeB={safeBot} onBack={(wide&&!tacRail)?undefined:()=>setLearnGroup(null)} onMenu={(wide&&!tacRail)?undefined:()=>setMenuOpen(true)}/>{/* #550 a26: on a phone the trainer draws its own bar (back, tabs, menu) */}
           </div>
         ):learnGroup==='train'?((()=>{
           const trainable=LIB.map((o,i)=>i).filter(i=>{const g=groupOf(LIB[i].cat);return g==='openings'||g==='gambits';});
