@@ -1,0 +1,11 @@
+diff --git a/functions/review-core.gen.js b/functions/review-core.gen.js
+index d43434be..cfabf290 100644
+--- a/functions/review-core.gen.js
++++ b/functions/review-core.gen.js
+@@ -410,5 +410,5 @@ const CLS_BANDS=[[1.3804,'Best','#6fd66f','★'],[3.6754,'Excellent','#9fcf6f','
+ const GRADES2_DEFAULT=true;
+ const GRADES2=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('ct_grades2'):null;return v==='1'?true:v==='0'?false:GRADES2_DEFAULT;}catch(e){return GRADES2_DEFAULT;}})();
+-const CLS_BANDS2=[[3,'Excellent'],[6,'Good'],[10,'Inaccuracy'],[25,'Mistake']].map(([d,n])=>{const b=CLS_BANDS.find(x=>x[1]===n);return [d,n,b[2],b[3]];});
++const CLS_BANDS2=[[3,'Excellent'],[6,'Good'],[14,'Inaccuracy'],[25,'Mistake']].map(([d,n])=>{const b=CLS_BANDS.find(x=>x[1]===n);return [d,n,b[2],b[3]];});
+ const FORCED_CLS={label:'Forced',c:'#8d99a6',i:'□'};
+ const BEST_CLS=(()=>{const b=CLS_BANDS.find(x=>x[1]==='Best');return {label:'Best',c:b[2],i:b[3]};})();
