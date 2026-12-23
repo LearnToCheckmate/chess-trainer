@@ -15,7 +15,8 @@
 //  TC-LS19-01  THE WALKTHROUGH, move 2 of the Italian Game, at every size: one tap opens Analysis on the lesson's position at once - no waiting screen and no
 //              summary on any frame - with 1.e4 e5 2.Nf3 Nc6 in its move list, the last one marked; another move can be tried and Reset brings the lesson's position
 //              back; the arrow at the top left says Back to the lesson, is whole, 44 and under the finger, and gives back the lesson: the same position, note and
-//              move, not playing by itself; it goes on from there.
+//              move, not playing by itself; it goes on from there. Stepping it quickly takes no timer away: the glide's second frame was stopped with clearTimeout,
+//              and a page counts frames and timers apart, each from 1, so whichever timer had that number was lost (the book's answer in practice, in the Node tool).
 //  TC-LS19-02  PRACTICE, his third move to play: the board shows the four moves played and none of those to come; Lesson in the button row goes back; the prompt,
 //              the position and the progress are as they were, and his next move is taken and answered, once. A finished practice looked back at two moves from its
 //              end opens there and comes back there.
@@ -48,19 +49,21 @@ const shot=async(b,n)=>{if(SHOTS)await b.page.screenshot({path:path.join(SHOTS,n
 const ITALIAN=/^Italian Game$/;
 
 // ── readings ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// which of Review's screens is painted, the board's move list, and the way back at the top left: its name, its box, and whether a finger on its middle lands on it
+// which of Review's screens is painted, the board's move list, and the way back at the top left: its name, its box, whether a finger on its middle lands on it,
+// and how far up and down a finger still does (on the small phone it is drawn 30 tall in the player's bar, with its touch area longer than its box); every button of the
+// row: whole on the screen or not; and what the sideways column still has to scroll (its rows are then taller than the screen)
 const at=(b)=>b.page.evaluate(()=>{const q=(s)=>[...document.querySelectorAll(s)].find(e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&getComputedStyle(e).visibility!=='hidden';})||null;const tx=(e)=>e?(e.innerText||'').replace(/\s+/g,' ').trim():'';
-  const bk=q('[data-ct="rev-back"]');let back=null;if(bk){const r=bk.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);back={n:(bk.getAttribute('aria-label')||tx(bk)),x:r.left+r.width/2,y:r.top+r.height/2,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10,in:r.left>=-0.5&&r.top>=-0.5&&r.right<=innerWidth+0.5&&r.bottom<=innerHeight+0.5,hit:!!h&&(h===bk||bk.contains(h))};}
-  const mv=[...document.querySelectorAll('[data-ct="strip-ana-move"]')];const row=q('[data-ct="rev-row1"]');
+  const bk=q('[data-ct="rev-back"]');let back=null;if(bk){const r=bk.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);back={n:(bk.getAttribute('aria-label')||tx(bk)),x:r.left+r.width/2,y:r.top+r.height/2,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10,in:r.left>=-0.5&&r.top>=-0.5&&r.right<=innerWidth+0.5&&r.bottom<=innerHeight+0.5,hit:!!h&&(h===bk||bk.contains(h)),reach:0};for(let y=Math.max(0,Math.floor(r.top)-16);y<r.bottom+24;y++){const e=document.elementFromPoint(back.x,y);if(e&&(e===bk||bk.contains(e)))back.reach++;}}
+  const mv=[...document.querySelectorAll('[data-ct="strip-ana-move"]')];const row=q('[data-ct="rev-row1"]');const col=document.querySelector('.ctside');const over=col?col.scrollHeight-col.clientHeight:0;
   return {title:tx(q('[data-ct="top-title"]')),wait:!!q('[data-ct="ana-wait"]')||/Analyzing move \d+ of/.test(document.getElementById('root').innerText||''),sum:!!q('[data-ct="rev-summary"]'),lesson:!!q('[data-ct="lesson-note"]'),back,
     moves:mv.filter(e=>!e.dataset.ahead).map(e=>(e.innerText||'').trim()),ahead:mv.filter(e=>e.dataset.ahead).map(e=>(e.innerText||'').trim()),cur:mv.findIndex(e=>e.dataset.cur==='1'),nos:[...document.querySelectorAll('[data-ct="strip-no"]')].map(e=>(e.innerText||'').trim()),
-    row:row?[...row.querySelectorAll('button')].map(e=>({n:e.getAttribute('aria-label')||tx(e),t:tx(e),cut:e.scrollWidth>e.clientWidth+1})):[]};});
+    row:row?[...row.querySelectorAll('button')].map(e=>{const r=e.getBoundingClientRect();return {n:e.getAttribute('aria-label')||tx(e),t:tx(e),cut:e.scrollWidth>e.clientWidth+1,on:r.top>=-0.5&&r.bottom<=innerHeight+0.5&&r.left>=-0.5&&r.right<=innerWidth+0.5};}):[],over};});
 // a recorder of every frame since it was started: did the waiting screen or a summary paint, and did the board ever hold another position
 const watch=(b)=>b.page.evaluate(()=>{const W=window.__ls19={wait:0,sum:0,other:0,n:0,on:true};const sig=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
   return g?[...g.children].slice(0,64).map(k=>{const i=k.querySelector('img');return i?i.src.length+'.'+i.src.slice(-30):'-';}).join(' '):null;};const s0=sig();
   const f=()=>{W.n++;if(document.querySelector('[data-ct="ana-wait"]'))W.wait++;if(document.querySelector('[data-ct="rev-summary"]'))W.sum++;const s=sig();if(s!==s0)W.other++;if(W.on)requestAnimationFrame(f);};requestAnimationFrame(f);});
 const watched=(b)=>b.page.evaluate(()=>{const W=window.__ls19;W.on=false;return {wait:W.wait,sum:W.sum,other:W.other,n:W.n};});
-const boardUp=(b,ms)=>K.until(b,ms||4000,async()=>{const a=await at(b);return a.title==='Analysis'&&a.back?a:null;});
+const boardUp=(b,ms)=>K.until(b,ms||4000,async()=>{const a=await at(b);return a.back&&a.row.length===3&&!a.lesson?a:null;});   // not by its title: the small phone draws no title row
 const lessonUp=(b)=>K.until(b,3000,async()=>(await at(b)).lesson&&!(await at(b)).back);
 const goBack=async(b)=>{const a=await at(b);if(!a.back)throw new Error('no way back at the top left');await b.page.mouse.click(a.back.x,a.back.y);await b.settle(700);};
 const rowBtn=async(b,n)=>{const ok=await b.page.evaluate((n)=>{const e=[...document.querySelectorAll('[data-ct="rev-row1"] button')].find(x=>(x.getAttribute('aria-label')||'')===n);if(!e)return null;const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};},n);if(!ok)throw new Error('no button "'+n+'" in the row');await b.page.mouse.click(ok.x,ok.y);await b.settle(500);};
@@ -70,7 +73,10 @@ const demoAt=async(b,grp,which,n)=>{await D.openLesson(b,grp,which);await D.star
 
 // ── 01 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function walkthrough(geo){
-  const T='TC-LS19-01 '+SIZE[geo].n+' the Italian Game at move 2: ';const b=await start(geo,'demo-'+geo);await b.open();
+  const T='TC-LS19-01 '+SIZE[geo].n+' the Italian Game at move 2: ';const b=await start(geo,'demo-'+geo);
+  // a page counts its frames and its timers apart, each from 1: here a frame's number starts at a thousand million, so one that is given to clearTimeout is seen
+  await b.ctx.addInitScript(()=>{const ra=window.requestAnimationFrame.bind(window),ca=window.cancelAnimationFrame.bind(window),ct=window.clearTimeout.bind(window),ci=window.clearInterval.bind(window);const A=1e9;window.__frames=0;window.__wrong=0;
+    window.requestAnimationFrame=(f)=>{window.__frames++;return A+ra(f);};window.cancelAnimationFrame=(n)=>ca(n>A?n-A:n);window.clearTimeout=(n)=>{if(n>A)window.__wrong++;else ct(n);};window.clearInterval=(n)=>{if(n>A)window.__wrong++;else ci(n);};});await b.open();
   try{
     const l0=await demoAt(b,'Openings',ITALIAN,4);
     L.say(l0.ply===4&&!!l0.s&&l0.s.n===32&&/2…\s*Nc6/.test(l0.note||''),T+'DENOMINATOR the walkthrough stands at 2...Nc6, paused',{ply:l0.ply,note:(l0.note||'').slice(0,60)});
@@ -79,14 +85,15 @@ async function walkthrough(geo){
     L.say(!!a&&w.wait===0&&w.sum===0&&!a1.wait&&!a1.sum,T+'one tap opens Analysis at once: no waiting screen and no summary on any frame ('+w.n+' frames read)',{title:a1.title,ms,watched:w});
     L.say(!!s1&&sq(s1)===sq(l0.s)&&w.other===0,T+'on the position the lesson shows, the same way round, and no frame shows another',{diff:K.diff(l0.s,s1),watched:w});
     L.say(a1.moves.join(' ')==='e4 e5 Nf3 Nc6'&&a1.cur===3&&a1.ahead.length===0,T+'the moves that led to it are in the move list, the last one marked',{moves:a1.moves,cur:a1.cur,nos:a1.nos});
-    L.say(!!a1.back&&a1.back.n==='Back to the lesson'&&a1.back.in&&a1.back.w>=44&&a1.back.h>=44&&a1.back.hit,T+'the arrow at the top left says Back to the lesson, whole, 44 and under the finger',a1.back);
-    L.say(a1.row.length>=3&&a1.row.every(x=>!x.cut)&&a1.row.some(x=>x.n==='Back to the lesson'),T+'and so does the button at the end of its row, its words whole',a1.row);
+    L.say(!!a1.back&&a1.back.n==='Back to the lesson'&&a1.back.in&&a1.back.w>=44&&a1.back.reach>=44&&a1.back.hit,T+'the arrow at the top left says Back to the lesson, whole on the screen, and takes a finger over 44 by 44',a1.back);
+    L.say(a1.row.length>=3&&a1.row.every(x=>!x.cut&&x.on)&&a1.over<=0&&a1.row.some(x=>x.n==='Back to the lesson'),T+'and so does the button at the end of its row, its words whole and the row on the screen with nothing left to scroll',{row:a1.row,left:a1.over});
     await b.move('f1','c4',500);const a2=await at(b),s2=await K.seen(b);await rowBtn(b,'Back to the lesson\'s position').catch(()=>{});const a3=await at(b),s3=await K.seen(b);
     L.say(a2.moves.join(' ')==='e4 e5 Nf3 Nc6 Bc4'&&sq(s2)!==sq(l0.s)&&a3.moves.join(' ')==='e4 e5 Nf3 Nc6'&&sq(s3)===sq(l0.s),T+'another move can be tried, and Reset brings the lesson\'s position back',{tried:a2.moves,reset:a3.moves});
     await b.move('f1','b5',500);await rowBtn(b,'Back to the lesson\'s position');await watch(b);await goBack(b);const up=await lessonUp(b);await b.settle(300);const wb=await watched(b);const n1=await D.noteText(b),p1=await D.demoPly(b),s4=await K.seen(b);await b.settle(1900);const p2=await D.demoPly(b),lab=await D.playBtnLabel(b);
     L.say(!!up&&p1===4&&n1===l0.note&&sq(s4)===sq(l0.s)&&wb.other===0,T+'back: the lesson at the same move, with its note and its position, on every frame',{ply:p1,note:(n1||'').slice(0,60),diff:K.diff(l0.s,s4),watched:wb});
     L.say(p2===4&&lab==='\u25b6',T+'and it waits there, as he left it',{ply:p2,button:lab});
     await D.fwd(b,1);const p3=await D.demoPly(b);L.say(p3===5,T+'it goes on from there',{ply:p3});
+    await D.fwd(b,5);const n=await b.page.evaluate(()=>({frames:window.__frames,wrong:window.__wrong}));L.say(n.frames>20&&n.wrong===0,T+'and quick steps take no timer away: clearTimeout is never given the number of a frame',n);
   }catch(e){arm(T,e);}
   errs(b,T);await b.close();
 }
@@ -238,7 +245,8 @@ async function listBehind(){
   const row=(nm,mid)=>b.page.evaluate(([nm,mid])=>{const e=[...document.querySelectorAll('button')].filter(x=>/^\s*[\u2654\u265A]/.test(x.innerText||'')&&x.getBoundingClientRect().width>200).find(x=>((x.querySelector('span[style*="block"]')||x).innerText||'').split('\n')[0].trim()===nm);if(!e)return null;if(mid){e.scrollIntoView({block:'center'});document.getElementById('root').scrollTop+=170;}const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,h=document.elementFromPoint(x,y);return {x,y:Math.round(y*10)/10,on:r.top>=0&&r.bottom<=innerHeight&&!!h&&e.contains(h)};},[nm,!!mid]);   // tapped well above the middle, where a list that has lost its place would put the row
   try{
     await D.group(b,'Openings');const all=await D.rows(b),nm=all[40]&&all[40].name;const r0=nm&&await row(nm,true);if(!r0||!r0.on)throw new Error('the Openings have no row 41 to tap ('+all.length+' rows)');await b.settle(200);await b.page.mouse.click(r0.x,r0.y);await b.settle(500);
-    if(await D.hasBtn(b,/^Got it/))await D.tapBtn(b,/^Got it/,250);await D.tapAnalyze(b);const a=await boardUp(b,6000);await goBack(b);await lessonUp(b);await b.page.locator('button[aria-label="Close lesson"]').first().click({timeout:6000});await b.settle(400);const r1=await row(nm);
+    await D.startDemoPaused(b);await D.fwd(b,2);await D.tapAnalyze(b);const a=await boardUp(b,6000);   // at the start position, before any move, the button is off
+    await goBack(b);await lessonUp(b);await b.page.locator('button[aria-label="Close lesson"]').first().click({timeout:6000});await b.settle(400);const r1=await row(nm);
     L.say(!!a&&!!r1&&r1.on&&Math.abs(r1.y-r0.y)<=1.5&&all[40].y>1500,T+'row 41, "'+nm+'", is where it was tapped, after the lesson was analyzed, gone back to and closed',{before:r0,after:r1,rows:all.length,down:all[40].y});
   }catch(e){arm(T,e);}
   errs(b,T);await b.close();

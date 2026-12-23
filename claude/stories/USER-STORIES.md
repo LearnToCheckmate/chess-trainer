@@ -1998,6 +1998,8 @@ As a player in the middle of a lesson, I can try a move of my own on the board a
 - A solved drill card's analysis, the same board, is as it was. (TC-LS19-07)
 - In a lesson where the king answers for himself I come back to my own turn, and a mate I gave is still on the board. (TC-LS19-08)
 - When I close the lesson, the list is where I tapped its row, also after I analyzed. (TC-LS19-09)
+- With the phone held sideways every row of the analysis board fits the screen, the buttons at the foot whole. (TC-LS19-01)
+- Stepping quickly through a lesson stops nothing else the app had timed, such as the book's answer. (TC-LS19-01)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
