@@ -123,6 +123,10 @@ As a player who just finished a game on chess.com, I paste its PGN and get a rev
   rating is produced for that game. SetUp "0", or a header equal to the standard start, is an ordinary game. Kunal's answer on
   jobs/honour-fen-header: "honour it, and refuse a header we cannot parse rather than silently starting from move 1". (TC-R66;
   #547 item (78) the refusal, #549 item (66) the honoured half)
+- A game that could be read only up to a move says so. The summary opens with "Couldn't read past move 6." and the move as it was
+  typed, above both accuracies, and the move screen keeps a small note, "Not read past move 6", at every move. Its result is shown nowhere (not
+  beside the names, not as a "White won" card on the board), because its review ends before the game did. A whole game has none of this, and the
+  board is the same size in the same place with the note and without it. (TC-RV55; RV55, batch 18, his pick of 23 Dec 2026)
 
 ### US-R02 Games fetched from an account are kept, per account, across reloads
 As a player with several chess.com or Lichess accounts (or friends' accounts), every account I have fetched
