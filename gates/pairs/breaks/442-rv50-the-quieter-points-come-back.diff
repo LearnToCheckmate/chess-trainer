@@ -1,0 +1,21 @@
+diff --git a/chess.jsx b/chess.jsx
+index b532eacf..95c9b16d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3255,13 +3255,13 @@ function reviewText0(a,ctx){
+   const _mv0=ctx.ply&&ctx.ply.move,_X=(ctx.pos&&_mv0&&!_mv0.promo)?exchRead(ctx.pos,_mv0,ctx.prev,ctx.nextPly):null,_XW=_X?rtExch(_X,ctx.nextPos,M,V,a.fx):null;   // RV49
+   let did=d.slice(0,2).map((x,i)=>(_XW&&i===0)?_XW.s:rtGist(x,ctx.nextPos,M,V)).filter(Boolean);
+-  if(ctx.pos&&_mv0&&!_mv0.promo&&did.length<2&&!/^(takes|wins|gives|trades|starts)/.test(did[0]||''))did=did.concat(rtQuiet(ctx.pos,_mv0,V)).slice(0,2);
++  if(ctx.pos&&_mv0&&did.length<2&&!/^(takes|wins|gives|trades|starts)/.test(did[0]||''))did=did.concat(rtQuiet(ctx.pos,_mv0,V)).slice(0,2);
+   if(ctx.pos&&_mv0&&(L==='Best'||L==='Excellent'||L==='Good'||L==='Book'||L==='Great')){   // HEX-R-02: the point the board proves comes first
+     let rd=rtRead(ctx.pos,_mv0,num,V);
+     if(rd.length&&/^stops /.test(rd[0])&&ctx.pos.board[_mv0.tr][_mv0.tc]){const th=_mateInOne({...ctx.pos,turn:Ot,ep:null});if(th&&th.fr===_mv0.tr&&th.fc===_mv0.tc)rd=[];}   // RV49: the capture took the very piece that threatened the mate, which is what the sentence says already
+     if(rd.length&&_XW)did=did.slice(0,1).concat(rd).slice(0,2);   /* RV49: what the exchange came to is said first, what the capture stops or threatens after it */
+-    else if(rd.length&&!_mv0.promo)did=rd.concat(did.filter(x=>!/ out of danger$/.test(x))).slice(0,2);
++    else if(rd.length)did=rd.concat(did.filter(x=>!/ out of danger$/.test(x))).slice(0,2);
+     /* RV50: a promotion leads its sentence; what may follow it is a mate it threatens or stops, or a piece the new piece attacks or pins - nothing quieter
+        (18...dxc1=Q went on '... and backs up Black's pawn on c5') */
+-    if(_mv0.promo)did=did.slice(0,1).concat(rd.filter(x=>/^(stops|threatens) /.test(x)),did.slice(1).filter(x=>/^(attacks|pins) /.test(x))).slice(0,2);}
++    }
+   /* #555 B2 (jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04, the carried "'wins the X' is said only
+      when the engine line wins it"): with an engine fact sheet, a capture the engine's line answers - the move's take minus what the reply's

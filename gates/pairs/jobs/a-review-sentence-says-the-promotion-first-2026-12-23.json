@@ -1,0 +1,55 @@
+{
+ "job": "a-review-sentence-says-the-promotion-first-2026-12-23",
+ "about": "RV50 (batch 18, B4): when a move promotes, its Review sentence leads with the new piece, after the piece it took ('It takes the rook and makes a new queen'), and no passed pawn is spoken of. Gate 442's TC-RV50 lines: in node the four promotions the audit read (18...dxc1=Q, 36.e8=Q+, 69...f1=Q, 77...h1=Q, reviewed from the audit games' recorded engine numbers), the same in the player's voice, an underpromotion, the better move of a slip that promotes, the engine line in words, a push that does make a passed pawn, and every promotion of his 40 games and the audit's; on screen 18...dxc1=Q and 69...f1=Q at his phone 375x761 and at 320x568, opened from the recorded reviews. NOT COVERED, said rather than implied: no engine is searched (the recorded numbers are seeded as the app's own review cache), a promotion that is itself a slip or a Brilliant, the spoken text, no laptop width and no skin (the change is words only, no layout).",
+ "gate": "gates/regress/442-a-review-sentence-says-the-promotion-and-the-whole-exchange.js",
+ "env": {},
+ "checks": [
+  "TC-RV50"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "in node",
+   "match": "^TC-RV50"
+  },
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761 TC-RV50"
+  },
+  {
+   "name": "320x568",
+   "match": "^se TC-RV50"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-promotion-is-not-read",
+   "patch": "breaks/442-rv50-the-promotion-is-not-read.diff",
+   "why": "the new piece is never named and the pawn that promoted is read as a passed pawn again: 18...dxc1=Q says 'It makes a passed pawn', as the audit found",
+   "mustFailIn": [
+    "in node",
+    "his phone 375x761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-promotion-forgets-what-it-took",
+   "patch": "breaks/442-rv50-the-promotion-forgets-what-it-took.diff",
+   "why": "the new queen is named and the rook the pawn took on the way is not: 18...dxc1=Q says only 'It makes a new queen'",
+   "mustFailIn": [
+    "in node",
+    "his phone 375x761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "the-quieter-points-come-back",
+   "patch": "breaks/442-rv50-the-quieter-points-come-back.diff",
+   "why": "the point the board proves leads the sentence again, promotion or not: a promotion that threatens a mate reads 'It threatens 41.Qxf8 mate, and makes a new queen'",
+   "mustFailIn": [
+    "in node"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

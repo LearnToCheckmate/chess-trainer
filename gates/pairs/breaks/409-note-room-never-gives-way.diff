@@ -1,11 +1,18 @@
 diff --git a/chess.jsx b/chess.jsx
-index c303c4ee..20b92509 100644
+index 16fe1e03..4fddc403 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8556,5 +8556,5 @@ function AppMain(){
+@@ -8757,5 +8757,5 @@ function AppMain(){
             layout shrinks the board, and his Desk 230 A that the text box gives the room and scrolls: so the room gives up what the board lacks,
             down to NOTE_ROOM_MIN, and the note scrolls inside its bubble. Under 600 (568 tall) the layout is today's and this never runs. */
 -        if(lessonC2Fits(vp.w,vp.h,safeTop,safeBot)){const c=Math.min(75-NOTE_ROOM_MIN,noteCut+Math.ceil((sqBoard0Ref.current||0)-boardPx));if(c!==noteCut)setNoteCut(c);}
 +        if(false){const c=Math.min(75-NOTE_ROOM_MIN,noteCut+Math.ceil((sqBoard0Ref.current||0)-boardPx));if(c!==noteCut)setNoteCut(c);}
          return;}   /* LY19: the spacer goes first */
        const kids=[...pn.children];const pr=pn.getBoundingClientRect();const used=kids.length?Math.max(...kids.map(k=>k.getBoundingClientRect().bottom)):pr.top;
+@@ -8768,5 +8768,5 @@ function AppMain(){
+       const c2=lessonC2Fits(vp.w,vp.h,safeTop,safeBot),left=pr.bottom-used,grown=box.getBoundingClientRect().height-75;
+       const free=left-(left<0.25?Math.max(0,_fitOver()):0)+noteSp+grown;
+-      const cut=c2&&free<0.25?Math.min(75-NOTE_ROOM_MIN,Math.ceil((0.25-free)*2)/2):0;if(cut!==noteCut)setNoteCut(cut);   /* to the half pixel, so the rows land on Puzzles' (within 0.5), not up to 2 above them */
++      const cut=0;if(cut!==noteCut)setNoteCut(cut);   /* to the half pixel, so the rows land on Puzzles' (within 0.5), not up to 2 above them */
+       /* batch 17 LY19: the lesson's rows put its board at 226 from the TOP ROW; in the Home Screen app the top row sits under the status bar (its top
+          51 down), so the board sat at 277 from the screen's top. The box gives back whole lines for that offset and a spacer under it makes up the

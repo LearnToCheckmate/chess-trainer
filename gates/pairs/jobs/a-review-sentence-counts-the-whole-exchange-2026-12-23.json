@@ -1,0 +1,56 @@
+{
+ "job": "a-review-sentence-counts-the-whole-exchange-2026-12-23",
+ "about": "RV49 (batch 18, B4): after a recapture the Review sentence says what the player is up or down once the captures on that square are done, counted from the first of them, both sides, and never the last piece taken as a win ('It takes the queen back, and White is still a pawn down'). Gate 442's TC-RV49 lines and TC-RV50d: in node the audit's 6.Nxd4, 5...Qxd4, 9.bxc3, 19.Bxc7 and 35.gxf4, reviewed from the audit game's recorded engine numbers, 5.Qxd4 of that game and hand-made exchanges (a trade that goes on, a price named, en passant, a queen just made), the captures that must still be said as wins, the words that may follow a capture, the engine line in words, and every capture and promotion of his 40 games and the audit's judged by the gate's own count of the board, in two voices; on screen 6.Nxd4, 19.Bxc7 and 35.gxf4 at his phone 375x761 and at 320x568, opened from the recorded review. NOT COVERED, said rather than implied: no engine is searched (the recorded numbers are seeded as the app's own review cache), an exchange with a move elsewhere between two of its captures, the sentence of a slip (RV51, gate 443), a Brilliant's, the spoken text, no laptop width and no skin (words only, no layout).",
+ "gate": "gates/regress/442-a-review-sentence-says-the-promotion-and-the-whole-exchange.js",
+ "env": {},
+ "checks": [
+  "TC-RV49",
+  "TC-RV50d"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "in node",
+   "match": "^TC-RV"
+  },
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761 TC-RV49"
+  },
+  {
+   "name": "320x568",
+   "match": "^se TC-RV49"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-third-capture-is-read-alone",
+   "patch": "breaks/442-rv49-the-third-capture-is-read-alone.diff",
+   "why": "from the third capture in a row on a square nothing before it is counted, as before this job: 6.Nxd4 reads 'It wins Black’s queen' over a queen swap, 19.Bxc7 'It wins Black’s rook'",
+   "mustFailIn": [
+    "in node",
+    "his phone 375x761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "material-is-even-whatever-the-count",
+   "patch": "breaks/442-rv49-material-is-even-whatever-the-count.diff",
+   "why": "the end of an exchange is called even without counting the board, as every like-for-like take-back was before: 6.Nxd4 reads 'so material is even' with White a pawn down",
+   "mustFailIn": [
+    "in node",
+    "his phone 375x761",
+    "320x568"
+   ]
+  },
+  {
+   "name": "a-real-win-is-no-longer-said",
+   "patch": "breaks/442-rv49-a-real-win-is-no-longer-said.diff",
+   "why": "the correction goes too far: a piece won for nothing, or for less, is said 'takes' and no win is ever named",
+   "mustFailIn": [
+    "in node"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
