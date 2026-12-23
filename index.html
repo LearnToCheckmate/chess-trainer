@@ -600,8 +600,10 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           const g=s.data()||{}; const seat=(g.w&&g.w.uid===uid)?'w':((g.b&&g.b.uid===uid)?'b':null); if(!seat) return;
           try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}
           if(g.status==='waiting'){ await deleteDoc(ref); return; }
-          const upd={updatedAt:Date.now()}; upd[seat]={uid:uid,name:'Deleted player',photo:''};
-          upd.chat=(Array.isArray(g.chat)?g.chat:[]).filter(function(m){ return !(m&&m.uid===uid); }); await updateDoc(ref, upd); }); }
+          const upd={updatedAt:Date.now()}; upd[seat]={uid:'',name:'Deleted player',photo:''};
+          upd.chat=(Array.isArray(g.chat)?g.chat:[]).filter(function(m){ return !(m&&m.uid===uid); });
+          /* batch 18 AC14: the seat loses his user ID too. The rules let a player do that once he has published the new ones (firestore.rules, keepsSeat); until then the ID stays beside "Deleted player", as before */
+          try{ await updateDoc(ref, upd); }catch(e){ if(!(e&&e.code==='permission-denied')) throw e; upd[seat].uid=uid; await updateDoc(ref, upd); } }); }
         await step('mm', function(){ return deleteDoc(doc(db,'mm',uid)); });
         await step('nearby', function(){ return deleteDoc(doc(db,'nearby',uid)); });
         const delAll=async function(qy){ const sn=await getDocs(qy); const ps=[]; sn.forEach(function(d){ ps.push(deleteDoc(d.ref)); }); await Promise.all(ps); };

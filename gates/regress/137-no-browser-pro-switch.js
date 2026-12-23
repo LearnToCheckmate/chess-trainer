@@ -97,7 +97,7 @@ function fakeFs(seedDocs,refused){
       if(q.wh.every(w=>w.op==='=='?v[w.f]===w.v:(w.op==='array-contains'?Array.isArray(v[w.f])&&v[w.f].includes(w.v):false)))out.push(snapOf(p));}
     return {forEach:(fn)=>out.forEach(fn),size:out.length};};
   const deleteDoc=async(r)=>{log.push(['delete',r.path]);D.delete(r.path);};
-  const updateDoc=async(r,u)=>{log.push(['update',r.path,Object.keys(u).sort().join(',')]);if(!D.has(r.path))throw Object.assign(new Error('not-found'),{code:'not-found'});const v=D.get(r.path);
+  const updateDoc=async(r,u)=>{if((refused||[]).includes('seat-id')&&['w','b'].some(s=>u[s]&&u[s].uid==='')){const e=new Error('Missing or insufficient permissions.');e.code='permission-denied';throw e;}   /* batch 18 AC14: the rules he has not published yet */log.push(['update',r.path,Object.keys(u).sort().join(',')]);if(!D.has(r.path))throw Object.assign(new Error('not-found'),{code:'not-found'});const v=D.get(r.path);
     for(const k of Object.keys(u)){const x=u[k];if(x&&x[REMOVE]){v[k]=(v[k]||[]).filter(e=>!x.items.some(it=>JSON.stringify(it)===JSON.stringify(e)));}else v[k]=JSON.parse(JSON.stringify(x));}};
   const setDoc=async(r,d)=>{log.push(['set',r.path]);D.set(r.path,JSON.parse(JSON.stringify(d)));};
   const arrayRemove=(...items)=>({[REMOVE]:true,items});
@@ -169,12 +169,14 @@ L.run(async()=>{
       L.say(gone.every(p=>!D.has(p)),'TC-R213e every document keyed to the player is deleted: '+gone.filter(p=>D.has(p)).length+' of '+gone.length+' left',gone.filter(p=>D.has(p)));
       L.say(kept.every(p=>D.has(p)),'TC-R213e and nobody else\'s is: '+kept.filter(p=>!D.has(p)).length+' of '+kept.length+' removed',kept.filter(p=>!D.has(p)));
       const g1=D.get('games/G1')||{};const t2=D.get('tournaments/T2')||{};
-      L.say(g1.w&&g1.w.uid==='u-me'&&g1.w.name==='Deleted player'&&!g1.w.photo&&Array.isArray(g1.chat)&&g1.chat.length===1&&g1.chat[0].uid==='u-op','TC-R213e the started game keeps its record with this seat scrubbed (name, photo) and only this player\'s chat removed',{w:g1.w,chat:g1.chat});
+      L.say(g1.w&&g1.w.uid===''/* batch 18 AC14: it was his user ID */&&g1.w.name==='Deleted player'&&!g1.w.photo&&Array.isArray(g1.chat)&&g1.chat.length===1&&g1.chat[0].uid==='u-op','TC-R213e the started game keeps its record with this seat scrubbed (name, photo, user ID) and only this player\'s chat removed',{w:g1.w,chat:g1.chat});
       L.say(Array.isArray(t2.players)&&t2.players.length===1&&t2.players[0].uid==='u-op','TC-R213e another host\'s tournament loses only this player\'s entry',t2.players);
       /* batch 18 ON4 (jobs/friends-add-each-other-by-a-username-not-the-long-id-2026-12-20): the usernames collection is refused to everyone until
          Kunal publishes firestore.rules, and no account has a username before then - so that refusal must not stop an account being deleted */
       const r3=await runDelete(body,FOOT,false,['usernames']);const ops3=r3.log.map(x=>x.join(' '));
       L.say(ops3.indexOf('list usernames')>=0&&!r3.err&&ops3[ops3.length-1]==='deleteUser'&&!r3.D.has('users/u-me')&&!r3.D.has('friends/F1'),'TC-R213e with the usernames collection refused (the rules published before ON4) the deletion was asked for the username and still finishes: the account document and the Auth user are deleted (error '+r3.err+', last step '+ops3[ops3.length-1]+')',{err:r3.err,asked:ops3.indexOf('list usernames')>=0});
+      /* batch 18 AC14: the published rules keep a seat's user ID until he publishes the new ones; the deletion must not stop at that */
+      const r4=await runDelete(body,FOOT,false,['seat-id']),g4=r4.D.get('games/G1')||{};L.say(!r4.err&&!!g4.w&&g4.w.uid==='u-me'&&g4.w.name==='Deleted player'&&!r4.D.has('users/u-me'),'TC-R213e with the rules as they are published now (a seat keeps its user ID) the seat still reads Deleted player and the deletion finishes (error '+r4.err+', the seat '+JSON.stringify(g4.w)+')',{err:r4.err,w:g4.w});
       const r2=await runDelete(body,FOOT,true);const muts=r2.log.filter(x=>/^(delete|update|set|deleteUser)$/.test(x[0]));
       L.say(r2.err==='auth/popup-closed-by-user'&&muts.length===0,'TC-R213e with the Google confirmation closed nothing is deleted ('+muts.length+' writes, error '+r2.err+')',{err:r2.err,muts});}}
   // (f) sign out, box ticked by default

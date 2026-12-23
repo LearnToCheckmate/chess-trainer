@@ -3442,6 +3442,7 @@ As a player who wants to leave, one tap in the menu brings me to the question, a
 - Once I have cancelled it, Delete my account works, also while the time I paid for still runs. (TC-AC14d)
 - Until the app knows whether I have a subscription it says that it is checking. A Pro I was given has nothing to cancel. (TC-AC14f, TC-AC14g)
 - The page's steps use the names I see in the app. (TC-AC14i)
+- In the online games I played my seat reads "Deleted player", with no user ID any more once the new database rules are published. (TC-R213e)
 - Signed in, no message tells me to sign in. (TC-AC14j, TC-AC14k)
 ### US-R343 Two phones, or two tabs, never lose each other's part
 *Added in batch 18 (#557, builder seat B2), jobs/two-phones-and-two-tabs-keep-both-their-parts-2026-12-23 (AC15), from the run's play and account reader (PA11, PA12, PA14, PA16, PA21). Until then some values were taken whole from the phone that changed them last, two tabs each wrote their own copy over the other's, and a device that was still open wrote a deleted account back.*
