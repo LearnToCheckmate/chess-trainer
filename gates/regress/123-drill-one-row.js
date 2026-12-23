@@ -52,7 +52,7 @@ L.run(async()=>{
     const tops=r.c.filter(x=>x.found).map(x=>x.top),ht=tops.slice(0,3),nt=tops.slice(3);
     /* RE-KEYED batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his A2): 700 tall and over Previous and Next card are the count row
        UNDER the helpers (the top row is one line: Back, the drill's name, the menu); under 700 tall they are in the top row above the board, as before */
-    const tall=(r.vh||0)>=700;
+    const tall=true;   /* RE-KEYED batch 18 LY24's short-phone part (his Desk 248 B, Tue 22 Dec): under 700 tall too the drill's pair is the count row under the buttons */
     L.say(tops.length===5&&Math.max(...ht)-Math.min(...ht)<=1&&Math.abs(nt[0]-nt[1])<=1&&!!r.board&&(tall?nt[0]>=ht[0]+44-0.5:nt[0]+44<=r.board.t+0.5)&&ht[0]>=r.board.b-0.5,'TC-R199a '+tag+' the three helpers sit on ONE row under the board (tops '+ht.join(', ')+') and Previous and Next on one row '+(tall?'under them, the count row (batch 18 LY24)':'above it, the top row')+' (tops '+nt.join(', ')+')',r.c);
     L.say(r.c.every(x=>x.found&&x.h>=43.5&&x.on&&x.self&&!x.cut),'TC-R199b '+tag+' each is at least 44 tall, on screen, takes a tap at its centre, and no label is cut ('+r.c.map(x=>x.n+' '+x.w+'x'+x.h+(x.cut?' CUT':'')).join('; ')+')',r.c);
     const want=WANT[geo][d.k];
@@ -67,8 +67,8 @@ L.run(async()=>{
        when the stack above grows - the slot absorbs it. So TC-R199f pins TWO things: the board's top where the one height puts it (226 on the tall
        columns and, since batch 17 LY19, in the Home Screen app (277 before, the 51 inset added), 188 at 320x568), and the stack above it - pz-top's bottom, unchanged by this build
        (the old pins less the board's 10 margin) - so the 8 gap back under the top row is still red. Measured on trial 3c77508f368e. */
-    {const TOP={kunal761:{mistakes:226,brilliant:226},se:{mistakes:188,brilliant:188},'375x667':{mistakes:226,brilliant:226},app:{mistakes:226,brilliant:226}}[geo][d.k];   /* batch 17 LY19: 226 from the top of his screen in the Home Screen app too (was 277, the 51 inset added) */
-     const STACK={kunal761:{mistakes:134,brilliant:134},se:{mistakes:124,brilliant:88},'375x667':{mistakes:124,brilliant:88},app:{mistakes:185,brilliant:185}}[geo][d.k];
+    {const TOP={kunal761:{mistakes:226,brilliant:226},se:{mistakes:136,brilliant:136},'375x667':{mistakes:180,brilliant:180} /* RE-PINNED batch 18 LY24 (his Desk 248 B): the count row's 52 under the buttons comes out of the room above the board, the board full width - se 188 -> 136, 375x667 226 -> 180; measured on trial 56829a66ab0c */,app:{mistakes:226,brilliant:226}}[geo][d.k];   /* batch 17 LY19: 226 from the top of his screen in the Home Screen app too (was 277, the 51 inset added) */
+     const STACK={kunal761:{mistakes:134,brilliant:134},se:{mistakes:88 /* RE-PINNED batch 18 LY24 (his Desk 248 B): at 320x568 the mistakes task is one line with a more tap (124 -> 88); measured on trial 56829a66ab0c */,brilliant:88},'375x667':{mistakes:124,brilliant:88},app:{mistakes:185,brilliant:185}}[geo][d.k];
      L.say(!!r.board&&Math.abs(r.board.t-TOP)<=0.5&&r.stack!=null&&Math.abs(r.stack-STACK)<=0.5,'TC-R199f '+tag+' the board\'s top is '+(r.board&&r.board.t)+' (pinned '+TOP+') and the stack above it ends at '+r.stack+' (pinned '+STACK+') - nothing above it has grown',{board:r.board,stack:r.stack});}
     // TC-R199d/e: AFTER INTERACTION (the #370 rule): a wrong move, Reset, then the right move with the verdict up. The board must hold the width
     // it had while asking and not move (a row that can appear reserves its space or floats), the five controls end above the tab bar, and the

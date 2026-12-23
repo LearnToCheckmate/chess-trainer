@@ -39,7 +39,8 @@ L.run(async()=>{
       /* RE-KEYED [batch 18 #557 B2, LY24, his picture A2]: 700 tall and over the drill's Previous card, count and Next card are the count row under
          the buttons (drill-count-row) and the top row is Back, the drill's name, Menu; under 700 tall they are in the top row as before. 'tr' is
          whichever row holds them, and 'top' is always the top row */
-      const top=document.querySelector('[data-ct="pz-toprow"]'),crow=document.querySelector('[data-ct="drill-count-row"]');const tr=(innerHeight>=700&&crow)?crow:top,row=document.querySelector('[data-ct="drill-row"]');
+      const top=document.querySelector('[data-ct="pz-toprow"]'),crow=document.querySelector('[data-ct="drill-count-row"]');const tr=crow?crow:top,   /* RE-KEYED batch 18 LY24's short-phone part (his Desk 248 B, Tue 22 Dec): under 700 tall too the drill's pair is the count row under the buttons */
+      row=document.querySelector('[data-ct="drill-row"]');
       const ttl=top&&top.querySelector('[data-ct="top-title"]');
       const prev=document.querySelector('[data-ct="drill-prev"]'),next=document.querySelector('[data-ct="drill-next"]');
       // the count by its TEXT: the smallest element in the top row whose own text matches 'N of M'
@@ -56,7 +57,7 @@ L.run(async()=>{
     const s0=await rd();
     L.say(ok&&!!s0.board&&!!s0.tr&&!!s0.back&&!!s0.menu&&!!s0.cnt,'TC-R555b3 '+tag+' PRECONDITION the drill is open with its board, its top row, Back, Menu and a count reading "N of M" ('+(s0.cnt&&s0.cnt.txt)+')',s0);
     const p=s0.prev,n=s0.next;
-    const TALL=s0.vh>=700;
+    const TALL=true;   /* RE-KEYED batch 18 LY24's short-phone part (his Desk 248 B, Tue 22 Dec): under 700 tall too the drill's pair is the count row under the buttons */
     if(TALL)L.say(!!p&&!!n&&s0.inCrow&&s0.prevIn&&s0.nextIn&&p.w>=43.5&&Math.abs(p.w-n.w)<=1 /* RE-KEYED batch 18 LY21 (his Desk 229 A): the ends are Puzzles' boxes with their words now, the two the same width (95.9 at 375), not 44 */&&Math.abs(p.h-44)<=1&&Math.abs(n.h-44)<=1&&Math.abs(p.t-n.t)<=1&&!!s0.row&&p.t>=s0.row.b-0.5&&!!s0.board&&p.t>=s0.board.b&&n.self&&s0.title===(d.k==='brilliant'?'Brilliant moves':'Mistakes drill'),
       'TC-R555b3a '+tag+' Previous and Next card are in the count row under the buttons (batch 18 LY24), 44x44, level (prev '+(p&&(p.w+'x'+p.h+' at '+p.t))+', next '+(n&&(n.w+'x'+n.h+' at '+n.t))+', the button row ends '+(s0.row&&s0.row.b)+'); the top row is Back, "'+s0.title+'", Menu',{p,n,row:s0.row,title:s0.title});
     else L.say(!!p&&!!n&&s0.prevIn&&s0.nextIn&&Math.abs(p.w-44)<=1&&Math.abs(p.h-44)<=1&&Math.abs(n.w-44)<=1&&Math.abs(n.h-44)<=1&&s0.back&&Math.abs(p.t-s0.back.t)<=1&&Math.abs(n.t-s0.back.t)<=1&&n.self,
