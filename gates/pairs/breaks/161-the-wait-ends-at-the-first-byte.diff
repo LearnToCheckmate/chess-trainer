@@ -1,0 +1,10 @@
+diff --git a/sw.js b/sw.js
+--- a/sw.js
++++ b/sw.js
+@@ -53,5 +53,5 @@
+       const keep = res.clone(), last = res.clone();   // cloned before the page can start reading res
+       stored = caches.open(CACHE).then((c) => c.put(e.request, keep)).catch(() => {});
+-      return { res, whole: last.blob() };
++      return { res, whole: null };
+     });
+     e.waitUntil(got.then((g) => g.whole).catch(() => {}).then(() => stored));

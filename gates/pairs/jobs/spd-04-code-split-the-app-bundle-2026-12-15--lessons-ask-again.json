@@ -1,0 +1,62 @@
+{
+ "job": "spd-04-code-split-the-app-bundle-2026-12-15--lessons-ask-again",
+ "about": "SP4 part B (#557): when lessons.js does not load, Discover says so with Try again instead of 'Loading the lessons…' for ever, and the loader asks again: on a tap, when Discover is opened again, when the phone is back online, while the screen stays open, one request at a time. Graded by gate 434 at his phone (every way back) and at 320x568 (Classic and Medieval), a laptop and his phone sideways (the words and the buttons). NOT COVERED: a service worker in control (gate 161), Safari.",
+ "gate": "gates/regress/434-lessons-ask-again.js",
+ "checks": [
+  "TC-SP4B-[0-9]+ "
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "320x568",
+   "match": "^320x568 "
+  },
+  {
+   "name": "320x568 medieval",
+   "match": "^320x568-medieval "
+  },
+  {
+   "name": "laptop",
+   "match": "^laptop "
+  },
+  {
+   "name": "sideways",
+   "match": "^sideways "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "once-down-it-stays-down",
+   "patch": "breaks/434-once-down-it-stays-down.diff",
+   "why": "the defect itself: after the four tries nothing is ever asked again in the session, not by a tap, a new visit to Discover, the phone back online or the screen left open",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-words-stay-on-loading",
+   "patch": "breaks/434-the-words-stay-on-loading.diff",
+   "why": "the screen never hears that the tries are spent, so 'Loading the lessons…' stays with no way out",
+   "mustFailIn": [
+    "kunal761",
+    "320x568",
+    "320x568 medieval",
+    "laptop",
+    "sideways"
+   ]
+  },
+  {
+   "name": "asks-beside-a-running-request",
+   "patch": "breaks/434-asks-beside-a-running-request.diff",
+   "why": "opening Discover again or an online event asks for the file a second time while the first request is still out, so a slow line gets slower",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

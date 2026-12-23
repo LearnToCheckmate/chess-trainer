@@ -66,7 +66,7 @@ const blocks={
     errsOk(b,T);await b.close();},
   // ── B: they failed while he was in the drill; its board has not moved and nothing covers it; Discover asks again ──
   B:async()=>{const T='kunal761 B: ';const {b,net}=await start('kunal761','b');let ok=true;const n0=net.n;try{await LY.drivers.own.states['drill'](b);}catch(e){ok=false;L.note(T+'drill: '+String(e).slice(0,160));}
-    const b1=await b.board();const g=await b.page.evaluate(()=>({down:null}));void g;let k=0;while(net.n-n0<4&&k++<120)await b.settle(150);await b.settle(700);const b2=await b.board();const r=await read(b);const hit=b2?await b.page.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return !!e&&!e.closest('[data-ct="lessons-wait"]');},[b2.x+b2.w/2,b2.y+b2.h/2]):false;
+    const b1=await b.board();let k=0;while(net.n-n0<4&&k++<120)await b.settle(150);await b.settle(700);const b2=await b.board();const r=await read(b);const hit=b2?await b.page.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return !!e&&!e.closest('[data-ct="lessons-wait"]');},[b2.x+b2.w/2,b2.y+b2.h/2]):false;
     L.say(ok&&!!b1&&!!b2&&net.n-n0>=4,T+'TC-SP4B-3 PRECONDITION the drill is open with its board and the four tries are spent ('+(net.n-n0)+' requests since)',{b1,b2});
     L.say(ok&&!!b1&&!!b2&&Math.abs(b1.x-b2.x)<0.6&&Math.abs(b1.y-b2.y)<0.6&&Math.abs(b1.w-b2.w)<0.6&&!r.up&&hit,T+"TC-SP4B-3 the drill's board has not moved and no notice covers it (board "+(b2?Math.round(b2.w)+' at '+Math.round(b2.y):'-')+', notice '+r.up+')',{b1,b2,up:r.up});
     net.mode='ok';const n=net.n;await b.home();await b.tile('Discover').catch(e=>L.note(T+'discover: '+String(e).slice(0,120)));const r2=await until(b,8000,here);

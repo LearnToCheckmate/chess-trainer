@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 66b93aa7..2ea8480d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4960,5 +4960,5 @@ function libFill(){if(_libReady)return true;if(typeof window==='undefined')retur
+ const LIB_LATE_MS=20000,LIB_AGAIN_MS=15000;
+ let _libDown=false,_libId=0,_libOut=false,_libLate=false,_libT=0,_libTries=0;const _libWatch=new Set();   /* what the screen says; the newest request, whether it is out and late; the next try's timer; tries spent */
+-function libSay(down){if(_libDown===down)return;_libDown=down;_libWatch.forEach(f=>{try{f(down);}catch(e){}});}
++function libSay(down){if(_libDown===down)return;_libDown=down;}
+ function libAsk(){_libT=0;const id=++_libId;_libOut=true;_libLate=false;const sc=document.createElement('script');sc.src='./lessons.js';sc.async=true;
+   const late=setTimeout(()=>{if(id===_libId&&_libOut&&!_libReady){_libLate=true;libSay(true);}},LIB_LATE_MS);
