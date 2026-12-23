@@ -5695,8 +5695,8 @@ function _Coach({size=46,accent='var(--ac)',style='comb'}){
   </svg>);
 }
 const BOTS=[
-  {id:'pip',name:'Pip',elo:500,blurb:'Just learning. Makes friendly blunders you can pounce on.',accent:'#22a558',style:'balanced'},
-  {id:'rosa',name:'Rosa',elo:900,blurb:'Casual club player. Plays for fun and the odd cheeky trap.',accent:'#e0992f',style:'attack'},
+  {id:'pip',name:'Pip',elo:500,blurb:'Just learning. Makes friendly blunders to pounce on.' /* batch 18 LY27: 'you can' is 'to', so at 12 the blurb keeps its four lines and the card its height */,accent:'#22a558',style:'balanced'},
+  {id:'rosa',name:'Rosa',elo:900,blurb:'Casual club player. Plays for fun and the odd trap.' /* batch 18 LY27: one word shorter, so at 12 the blurb keeps its four lines upright */,accent:'#e0992f',style:'attack'},
   {id:'milo',name:'Milo',elo:1300,blurb:'Steady improver. Punishes loose moves and hangs nothing.',accent:'#3b82f6',style:'solid'},
   {id:'astrid',name:'Astrid',elo:1900,blurb:'Sharp attacker. Keep your king safe or pay for it.',accent:'#a855f7',style:'attack'},
   {id:'viktor',name:'Viktor',elo:2350,blurb:'Master strength. Calm, precise, and brutal on a mistake.',accent:'#ef4444',style:'solid'},
@@ -15093,7 +15093,7 @@ function AppMain(){
                       which the ladder moves by 50 after every result, so after one loss from Pip it reads 450 like the bar does.
                       The other tiles keep their starting number, which is what tapping them sets. */}
                   <span style={{fontSize:'clamp(13px,2.3vw,13px)',color:on?'var(--ac2)':'rgba(255,255,255,.55)',fontWeight:700}}>≈ {on?cpuElo:bt.elo} Elo</span>
-                  {on&&<span style={{fontSize:12,color:'rgba(255,255,255,.6)',lineHeight:1.25}}>{bt.blurb}</span>}
+                  {on&&<span style={{fontSize:12,color:'rgba(255,255,255,.6)',lineHeight:'14.375px' /* batch 18 LY27: 12 (was 11.5) on the line height it had (11.5 x 1.25), so a picked card is no taller than before */}}>{bt.blurb}</span>}
                 </button>);})}
             </div>
             {botMore&&(<button data-ct="bot-row-more" aria-label="More opponents" onClick={()=>{const e=botRowRef.current;if(e){e.scrollLeft=Math.min(e.scrollWidth,e.scrollLeft+Math.round(e.clientWidth*0.8));_botMeasure();}}} style={{position:'absolute',right:0,top:0,bottom:6,width:44,display:'flex',alignItems:'center',justifyContent:'flex-end',paddingRight:4,border:'none',cursor:'pointer',background:'linear-gradient(90deg,rgba(0,0,0,0),'+baseBg+' 65%)',color:'var(--ac2)',fontSize:26,fontWeight:900,lineHeight:1}}>›</button>)}
