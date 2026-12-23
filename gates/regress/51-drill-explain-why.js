@@ -116,7 +116,7 @@
 // CONTROL-RECORD: 88e2cf41 2026-12-01 total=16 red=6 scope=trial:f75ada1861b5 how=#554 B2 item 38, the floor's FELL on 88e2cf41 (the record above cites 872b8f44, the commit BEFORE 2c3284d1 re-pinned TC-R16 A1, so the audit compared it with the gate as it was before that re-pin): the same mutation on today's tree, the drill's capture of Blunders switched off (if(_S!=='Blunder')caps.push) - A1 red (nothing captured) and TC-R103 A, A2, A2b, A10-A12 and B5c with it; real bundle 3c9a0a6ae886 71/0
 // CONTROL-RECORD: ec1dac10 2026-12-09 total=71 red=3 scope=trial:e6117181108c how=#555 B2: the head's chess.jsx with the drill's mate form taken out (allowsN reads '<played> was a mistake' in place of '<played> allows mate in N') - TC-R16 A5, A8 and A9c red on the one card (no band and no mate named); B4 green there because the on-screen verdict keeps its own mate line. The head (trial 6c20eb607dd4) 71/0
 // CONTROL-RECORD: e96a3dde 2026-12-09 total=82 red=6 scope=trial:babc29398186 how=#555 B2 q3, CT_SRC=the chess.jsx before q3 (29df200d's): TC-R555q3 red for N = 6, 7, 12, allowed and forced ('f3 allows mate in six.' and the like), 76/6; with q3 (trial 64cd1168f1af) 82/0
-const L=require('../lib');
+const L=require('../lib');const Z=require('../drive/puzzles');
 // the stored-account path is the ONLY one that captures: the bare textarea import leaves meta null, so the
 // userColor is null at the capture guard and nothing is captured at all (measured 2026-09-27). The user must
 // be the LOSING side, which is also what makes this gate's frame coverage real - see B4.
@@ -191,13 +191,13 @@ const BANDS=['completely winning','completely losing','clearly better','clearly 
 const MATE_WORD='(?:one|two|three|four|five|[1-5])';
 const allowsMate=(s,played)=>new RegExp(String(played).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' allows (?:mate in '+MATE_WORD+'|a forced mate)\\b').test(String(s));
 const bandsIn=(s)=>{let t=' '+String(s).toLowerCase()+' ',hit=[];for(const b of BANDS){if(t.indexOf(b)>=0){hit.push(b);t=t.split(b).join(' ');}}return hit;};
-// the verdict box: the deepest descendant of pz-top whose own trimmed text IS the verdict line. No data-ct
-// exists for it (see the header); this reads real rendered content rather than an invented selector.
-const verdictBox=(b)=>b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)return null;
-  const all=[...top.querySelectorAll('div,span')].filter(e=>{const t=(e.innerText||'').trim();return /^(?:🎉|✗)/.test(t)&&(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0);});
-  const e=all[all.length-1];if(!e)return null;const r=e.getBoundingClientRect();const p=e.parentElement,pr=p.getBoundingClientRect();
-  return {text:(e.innerText||'').replace(/\s+/g,' ').trim(),w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10,top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,
-          sw:e.scrollWidth,cw:e.clientWidth,esh:e.scrollHeight,ech:e.clientHeight,eovf:getComputedStyle(e).overflowY,epan:(()=>{for(let p=e;p&&p!==document.documentElement;p=p.parentElement){const ta=(getComputedStyle(p).touchAction||'auto').trim();if(/\bnone\b/.test(ta))return false;if(/\bpan-(x|left|right)\b/.test(ta)&&!/\bpan-(y|up|down)\b/.test(ta))return false;}return true;})(),ancCut:(()=>{const out=[];for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement){const cs=getComputedStyle(a);if(cs.overflowY==='visible'&&cs.overflowX==='visible')continue;const q=a.getBoundingClientRect(),cb=q.top+a.clientTop+a.clientHeight;const canScroll=/auto|scroll/.test(cs.overflowY)&&a.scrollHeight>a.clientHeight+1;if(r.bottom>cb+1&&!canScroll)out.push({ct:a.dataset.ct||a.tagName,ovf:cs.overflowY,clipBottom:Math.round(cb*10)/10,msgBottom:Math.round(r.bottom*10)/10});}return out;})(),psh:p.scrollHeight,pch:p.clientHeight,pmax:getComputedStyle(p).maxHeight,povf:getComputedStyle(p).overflowY,pbottom:Math.round(pr.bottom*10)/10,vh:innerHeight,vw:innerWidth};});
+// the verdict, as it is drawn. RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: it opens in the white bubble over the card
+// (drive/puzzles said(): found by its colour and its words, no hook), so B6 to B8 read the bubble: the sentence painted inside its sides, whole at once or one scroll away in a
+// real scroller, on the screen and over no square of the board. It was the deepest element of pz-top whose text is the verdict, in the card's float (#547 item 48).
+const verdictBox=async(b)=>{const w=await Z.said(b);if(!w)return null;const e=await Z.saidEnd(b);
+  const pan=await b.page.evaluate(()=>{const el=[...document.querySelectorAll('[role=dialog]')].find(x=>x.getBoundingClientRect().height>1&&getComputedStyle(x).backgroundColor==='rgb(245, 243, 238)');const sc=el&&[...el.querySelectorAll('*')].find(x=>/auto|scroll/.test(getComputedStyle(x).overflowY));if(!sc)return false;
+    for(let q=sc;q&&q!==document.documentElement;q=q.parentElement){const ta=(getComputedStyle(q).touchAction||'auto').trim();if(/\bnone\b/.test(ta))return false;if(/\bpan-(x|left|right)\b/.test(ta)&&!/\bpan-(y|up|down)\b/.test(ta))return false;}return true;});   /* cross-read A(1): a scroller a FINGER cannot pan (touch-action) still cuts */
+  return {text:w.t,w:w.w,h:w.h,top:w.top,bottom:w.bot,vh:w.vh,outX:w.outX,chars:w.chars,painted:w.painted,reach:w.reach,sh:w.sh,ch:w.ch,oy:w.oy,over:w.over,pan,end:e};};
 // enter the drill and solve the ONE item the store was seeded with.
 //
 // #422 RUN, FIRST ATTEMPT, AND THE MISTAKE IS RECORDED RATHER THAN QUIETLY FIXED. This function first read
@@ -229,9 +229,7 @@ async function drillSolve(b,m){
   // the rect is read immediately BEFORE the solving move (hint already up, so the hint line is present in both
   // readings and is not a confound) and again once the verdict has landed. bdOpen is read on open, before the
   // hint, so the hint line's own effect is PRINTED as a separate delta and never folded into the clause's.
-  const vtxt=()=>b.page.evaluate(()=>{const top=document.querySelector('[data-ct="pz-top"]');if(!top)return null;
-    const all=[...top.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^(?:\u{1F389}|\u2717)/u.test((e.innerText||'').trim()));
-    return all.length?(all[all.length-1].innerText||'').replace(/\s+/g,' ').trim().slice(0,80):null;});
+  const vtxt=async()=>{const w=await Z.said(b);return w&&/^(?:\u{1F389}|\u2717)/u.test(w.t)?w.t.slice(0,80):null;};
   const preVerdict=await vtxt();
   const bdPre=await b.board();
   const u=m.uci;await b.move(u.slice(0,2),u.slice(2,4),900);await b.settle(1100);
@@ -541,7 +539,7 @@ L.run(async()=>{
       // assertion that made jobs/drill-verdict-box-74px-cap-clips-the-new-explanation-2026-09-27 a
       // measurement instead of a prediction: it was RED on the scratch fix (scrollHeight 91 and 113 against
       // clientHeight 74 at Kunal's phone, a 114- and a 136-character string). Measured, not read.
-      L.say(r.box.sw<=r.box.cw+1,'TC-R16 B6['+(i+1)+'/'+N+'] '+g.n+' the verdict text is not truncated sideways (scrollWidth <= clientWidth)',{sw:r.box.sw,cw:r.box.cw});
+      L.say(r.box.chars>0&&r.box.outX===0,'TC-R16 B6['+(i+1)+'/'+N+'] '+g.n+' the verdict text is not truncated sideways (characters past the bubble\'s sides: '+r.box.outX+' of '+r.box.chars+')',{outX:r.box.outX,chars:r.box.chars});
       /* #547 item (48): Kunal chose FLOAT (questions/drill-verdict-float-or-slot-2026-10-10, 11 Oct): the verdict is absolute over the goal
          card and a long one RUNS DOWN OVER THE BOARD IN FULL, its parent overflow:visible. So "fits the parent" no longer describes the
          design - measured 91.3px over a 62px pz-float at 390x844, by intent - and B7 asserts what it always protected: no line of the
@@ -550,9 +548,12 @@ L.run(async()=>{
          every geometry) it was a constant. It now ALSO walks every ancestor that clips: the text is cut if any of them ends above the
          message's bottom and cannot be scrolled to show the rest (overflow hidden, or no room). In landscape the verdict sits in an
          auto scroller with 96px spare - a longer verdict there is reachable by scrolling and is not "cut"; a hidden box is. */
-      const _cut=((r.box.povf!=='visible')?(r.box.psh>r.box.pch+1):(r.box.esh>r.box.ech+1&&(!/^(visible|auto|scroll)$/.test(r.box.eovf)||(/^(auto|scroll)$/.test(r.box.eovf)&&!r.box.epan)))/* cross-read A(1): a scroller a FINGER cannot pan (touch-action) still cuts *//* #547 B1: pz-msg is now a scroller at the reserve - auto/scroll is REACHED by scrolling, not cut */)||(r.box.ancCut&&r.box.ancCut.length>0);
-      L.say(!_cut,'TC-R16 B7['+(i+1)+'/'+N+'] '+g.n+' the whole explanation is SHOWN - no clipping box cuts it (a clipping parent: scrollHeight <= clientHeight; the float, whose parent does not clip: the message box itself is not cut)',{scrollHeight:r.box.psh,clientHeight:r.box.pch,maxHeight:r.box.pmax,overflowY:r.box.povf,msgScrollHeight:r.box.esh,msgClientHeight:r.box.ech,msgOverflowY:r.box.eovf,clippingAncestorsThatCut:r.box.ancCut,chars:t.length});
-      L.say(r.box.bottom<=r.box.vh+0.5,'TC-R16 B8['+(i+1)+'/'+N+'] '+g.n+' the verdict box is inside the viewport',{bottom:r.box.bottom,vh:r.box.vh});
+      /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: the verdict is in the white bubble over the card now, so B7 asks the same of the bubble,
+         character by character: all of it is painted at once, or the rest is in the bubble's own scroller, which a finger may pan and whose last character is painted once it is
+         really scrolled to its end. */
+      const _atOnce=r.box.painted===r.box.chars,_inScroll=/^(auto|scroll)$/.test(r.box.oy)&&r.box.pan&&r.box.reach===r.box.chars&&!!r.box.end&&r.box.end.atBottom;
+      L.say(r.box.chars>0&&(_atOnce||_inScroll),'TC-R16 B7['+(i+1)+'/'+N+'] '+g.n+' the whole explanation is SHOWN - nothing cuts it ('+r.box.painted+' of '+r.box.chars+' characters at once'+(_atOnce?'':', the rest in the bubble\'s own scroller, '+r.box.reach+' of '+r.box.chars+' reached')+')',{painted:r.box.painted,reach:r.box.reach,chars:r.box.chars,sh:r.box.sh,ch:r.box.ch,overflowY:r.box.oy,pan:r.box.pan,end:r.box.end});
+      L.say(r.box.top>=-0.5&&r.box.bottom<=r.box.vh+0.5&&!r.box.over,'TC-R16 B8['+(i+1)+'/'+N+'] '+g.n+' the verdict\'s bubble is inside the viewport and over no square of the board',{top:r.box.top,bottom:r.box.bottom,vh:r.box.vh,over:r.box.over});
       // ===== B11: THE BOARD DOES NOT MOVE WHILE THE EXPLANATION LANDS (US-R13). ==========================
       const jp=jump(r.bdPre,r.bdPost),jh=jump(r.bdOpen,r.bdPre);
       L.note(g.n+' item '+(i+1)+' board ON OPEN: '+bfmt(r.bdOpen)+'   BEFORE THE MOVE (hint up): '+bfmt(r.bdPre)+'   AFTER THE EXPLANATION: '+bfmt(r.bdPost)+'   deltas: verdict lands '+(jp?JSON.stringify(jp):'<NOT MEASURED>')+', hint line (printed, not asserted) '+(jh?JSON.stringify(jh):'<NOT MEASURED>'));

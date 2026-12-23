@@ -36,7 +36,7 @@ L.run(async()=>{
     const box=(b)=>b.page.evaluate(()=>{const g=(s)=>{const e=document.querySelector(s);return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;};const m=document.querySelector('[data-ct="pz-msg"]');
       const rs=document.querySelector('[data-ct="drill-reset-solved"]');const bd=document.querySelector('[data-ct="rev-badge"]');
       return {on:g('[data-ct="pz-on-say"]'),lost:!!document.querySelector('[data-ct="pz-on-say"][data-lost="1"]'),say:g('[data-ct="pz-line-say"]'),why:g('[data-ct="pz-line-why"]'),msg:m?(m.innerText||'').replace(/\s+/g,' ').trim():null,
-        edge:m?getComputedStyle(m).borderLeftColor:null,badge:bd?(bd.textContent||'').trim():null,resetLabel:rs?rs.getAttribute('aria-label'):null,resetInk:rs?getComputedStyle(rs).color:null,
+        ink:(()=>{const e=document.querySelector('[data-ct="pz-on-say"]');return e?getComputedStyle(e).color:null;})(),badge:bd?(bd.textContent||'').trim():null,resetLabel:rs?rs.getAttribute('aria-label'):null,resetInk:rs?getComputedStyle(rs).color:null,
         rowN:document.querySelectorAll('[data-ct="drill-row"] button').length,blue:[...document.querySelectorAll('[data-ct="drill-row"] svg')].filter(s=>/5b9bd5/i.test(s.outerHTML)).length};});
     const tap=async(b,ct)=>{try{await b.page.locator('[data-ct="'+ct+'"]').first().click({timeout:3000});await b.settle(500);return true;}catch(e){return false;}};
     const until=async(b,pred,ms)=>{const t0=Date.now();let s=null;while(Date.now()-t0<ms){s=await box(b);if(pred(s))return s;await b.settle(300);}return s;};
@@ -57,7 +57,7 @@ L.run(async()=>{
         in it after the losing move (s2). */
      const WHY0=String(EVG&&EVG.why||'').slice(0,40),whyIn=(x)=>!!WHY0&&!!x&&(x.msg||'').indexOf(WHY0)>=0;
      L.say(!!s0&&whyIn(s0)&&!!s2&&!whyIn(s2),geo+' TC-R512b by its words: the card\'s explanation ("'+WHY0+'...") is in the box when it is solved ('+whyIn(s0)+') and gone after 21.fxe7 ('+(s2?!whyIn(s2):'not read')+')');
-     L.say(!!s2&&s2.badge==='??'&&!/🎉/.test(s2.msg||'')&&s2.why===null&&/236, 92, 78|ec5c4e|236,92,78|255, 179, 168|ec9a90|236, 154, 144/.test(s2.edge||''),geo+' TC-R512b the celebration ends: his move is marked ?? (badge "'+(s2&&s2.badge)+'"), the explanation and its glyph are gone, the box edge is no longer green ('+(s2&&s2.edge)+')');
+     L.say(!!s2&&s2.badge==='??'&&!/🎉/.test(s2.msg||'')&&s2.why===null&&s2.ink==='rgb(163, 49, 31)',geo+' TC-R512b the celebration ends: his move is marked ?? (badge "'+(s2&&s2.badge)+'"), the explanation and its glyph are gone, and the words are in the red a wrong move has ('+(s2&&s2.ink)+')');   /* RE-KEYED batch 18 LY26 (his picture H): the words are in the white bubble, which has no coloured edge; the red of a wrong move is in its words. Was the box's left edge, no longer green */
      L.say(!!s2&&s2.resetLabel==='Try again'&&s2.rowN===6&&!/91, 155, 213/.test(s2.resetInk||''),geo+' TC-R512c no separate Try again button: the curled arrow on the same row of six is the retry (RE-PINNED batch 17 LY20, pick A: Flip before the forward arrow; the row reads '+(s2&&s2.rowN)+' buttons; at #555 B3 from seven: upright the card arrows are in the top row, his q17; '+(s2&&s2.resetLabel)+', ink '+(s2&&s2.resetInk)+', not blue)');
      L.say(!!bd0&&!!bd1&&Math.abs(bd1.y-bd0.y)<0.5&&Math.abs(bd1.w-bd0.w)<0.5,geo+' TC-R512b the board did not move');
      await tap(b,'drill-reset-solved');const s3=await box(b);

@@ -129,6 +129,9 @@ async function state(b){return b.page.evaluate(()=>{const vis=e=>{const r=e.getB
      a brilliant card's solved box holds the 🎉 sentence as a bare text node beside the kind line's div (pz-kind-line), so no leaf carries it */
   const own=(e)=>[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.nodeValue).join('');
   const verdict=t?[...t.querySelectorAll('div,span')].filter(e=>/\u{1F389}/u.test((typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)?(e.innerText||''):own(e))).map(e=>((typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)?(e.innerText||''):own(e)).replace(/\s+/g,' ').trim()):[];
+  /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: the verdict is in the white bubble over the card, a dialog of its own colour outside pz-top; its words come first where it is open */
+  const bub=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)');
+  if(bub&&/\u{1F389}/u.test(bub.textContent||'')){const c=bub.cloneNode(true);c.querySelectorAll('[data-ct="pz-kind-line"]').forEach(x=>x.remove());verdict.unshift((c.textContent||'').replace(/\s+/g,' ').trim());}
   const pv=document.querySelector('[data-ct="drill-prev"]');
   const pvr=pv?pv.getBoundingClientRect():null;
   /* #550 item (66): the drill's Hint is an icon under 430 wide, so 'asking' reads its accessible name too - and only while it is VISIBLE, which is
@@ -346,8 +349,11 @@ L.run(async()=>{
       /* #550 #432 sweep round 5: a message counted by WHAT IT IS as well as by the pz-msg hook (#547, added with this block) - a painted box laid
          over the goal card (position absolute inside pz-float) carrying any text - so C6 and C7's 'no message' do not read only the hook */
       const mW=f?[...f.querySelectorAll('*')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0&&getComputedStyle(x).position==='absolute'&&getComputedStyle(x).visibility!=='hidden'&&(x.innerText||'').trim().length>0;}).length:-1;
-      const mt=m&&(m.querySelector('[data-ct="pz-msg-text"]')||m);const verd=mt?[...mt.childNodes].filter(x=>x.nodeType===3).map(x=>x.nodeValue).join('').trim():null;   // #554 B3: the verdict sentence alone - the box also carries the kind line (n108)
-      return {float:fr?Math.round(fr.height):null,lines:f?f.innerText.split('\n').map(x=>x.trim()).filter(Boolean):[],msg:m?m.innerText.trim():null,verd,msgW:mW,
+      /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: the message is the white bubble over the card (a dialog of that colour, outside pz-float), so it is counted by that too, and the
+         verdict's sentence is the bubble's words without the kind line under them */
+      const bubs=[...document.querySelectorAll('[role=dialog]')].filter(x=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0&&getComputedStyle(x).backgroundColor==='rgb(245, 243, 238)'&&(x.innerText||'').trim().length>0;});
+      const verd=bubs.length?(()=>{const c=bubs[0].cloneNode(true);c.querySelectorAll('[data-ct="pz-kind-line"]').forEach(x=>x.remove());return (c.textContent||'').replace(/\s+/g,' ').trim();})():null;   // #554 B3: the verdict sentence alone - the box also carries the kind line (n108)
+      return {float:fr?Math.round(fr.height):null,lines:f?f.innerText.split('\n').map(x=>x.trim()).filter(Boolean):[],msg:m?m.innerText.trim():null,verd,msgW:mW<0?mW:mW+bubs.length,
               chips:f?[...f.querySelectorAll('span')].map(x=>(x.innerText||'').trim()).filter(Boolean):[],
               board:gr?{w:Math.round(gr.width),top:Math.round(gr.top)}:null,vw:innerWidth};});
     const c1=await rd();

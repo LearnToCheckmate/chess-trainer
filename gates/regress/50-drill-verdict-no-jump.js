@@ -133,7 +133,7 @@
 
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
-const L=require('../lib');
+const L=require('../lib');const Z=require('../drive/puzzles');
 // One seeded card per drill. The position is White to move with Qxf7# available (uci f3f7). The wrong move a2a3
 // is legal and not the solution. Seeded under the app's own key (chess.jsx: ct_mymistakes).
 const FEN='r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 4 4';
@@ -149,7 +149,12 @@ const GEOS=[
   {w:320,h:568,label:'320x568'},{w:360,h:640,label:'360x640'},{w:375,h:667,label:'375x667'},
   {w:375,h:730,label:'375x730 (Kunal)'},{w:390,h:844,label:'390x844'},{w:414,h:896,label:'414x896'},{w:440,h:956,label:'440x956'},
 ];
-const verdictText=(b,re)=>b.page.evaluate((src)=>{const r=new RegExp(src[0],src[1]);const d=[...document.querySelectorAll('div')].filter(x=>{const t=(x.innerText||'').trim();const q=x.getBoundingClientRect();return r.test(t)&&q.height>0;});return d.length?(d[d.length-1].innerText||'').trim().slice(0,60):null;},[re.source,re.flags]);
+/* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: what the drill says after a move opens in the white bubble over the card (drive/puzzles said()), so the
+   verdict is the bubble's words and the lines below are asserted over the bubble: every character of the red verdict painted at rest with nothing left to scroll, and the bubble
+   over no square of the board. The run head this job started from read '24 of 68' at 320x568, where the verdict lay in the card's box. A hint is still in that box, and its lines
+   (#500 a, b, c) are as they were. */
+const verdictText=async(b,re)=>{const w=await Z.said(b);return w?(re.test(w.t)?w.t.slice(0,60):null):verdictText0(b,re);};
+const verdictText0=(b,re)=>b.page.evaluate((src)=>{const r=new RegExp(src[0],src[1]);const d=[...document.querySelectorAll('div')].filter(x=>{const t=(x.innerText||'').trim();const q=x.getBoundingClientRect();return r.test(t)&&q.height>0;});return d.length?(d[d.length-1].innerText||'').trim().slice(0,60):null;},[re.source,re.flags]);
 // The verdict must be SEEN, not merely present: its box intersected with every clipping ancestor (overflow not
 // visible) must leave at least 18px of height (one 14px line at lineHeight 1.3), and elementFromPoint at the centre
 // of that visible area must land inside the verdict (measurement rule 1: hit-test, do not trust layout). Without this,
@@ -230,7 +235,7 @@ const hintPainted=(b)=>b.page.evaluate(()=>{
 // scrolls), and that is correct - the DISCRIMINATOR against main is the no-jump pair below, which is red at all
 // seven geometries on main and green on the fix. Read them as the guard that stopped this build shipping a 30px
 // reserve, not as evidence for 48.
-const readableVerdict=(b)=>_readable(b,'\u2717');
+const readableVerdict=async(b)=>{const w=await Z.said(b);if(!w)return {ok:false,why:'no white bubble is open'};return {ok:/^\u2717/.test(w.t),text:w.t,srcLen:w.chars,paintedAtRest:w.painted,sh:w.sh,ch:w.ch,overflows:w.sh>w.ch+1,over:w.over,inView:w.top>=-0.5&&w.bot<=w.vh+0.5,box:{top:w.top,bottom:w.bot}};};
 const readable=(b)=>_readable(b,'\u{1F4A1}');
 const _readable=(b,lead)=>b.page.evaluate((lead)=>{
   const top=document.querySelector('[data-ct="pz-top"]')||document.body;
@@ -331,16 +336,14 @@ L.run(async()=>{
         // 'did not move' line below, from item (80).)
         if(path==='solved'){const vs=await verdictSeen(b,'\u{1F389}');L.say(vs.ok,tag+': TC-DR-01 the success line is visible and on top (>=18px unclipped, hit-test lands on it) - nothing covers what was found',vs);
           await b.settle(6000);const vs6=await verdictSeen(b,'\u{1F389}');L.say(vs6.ok,tag+': TC-DR-01 and it is STILL visible and on top 6000ms later - the find is not cleared by a timer',vs6);}
-        if(path==='wrong'){const vs=await verdictSeen(b);L.say(vs.ok,tag+': the verdict is visible and on top (>=18px unclipped, hit-test lands on it)',vs);
+        if(path==='wrong'){const vs=await verdictSeen(b),wv=await Z.said(b);L.say(vs.ok&&!!wv&&wv.hit&&!wv.over,tag+': the verdict is visible and on top (>=18px unclipped, hit-test lands on it), and it is over no square of the board',{vs,over:wv&&wv.over,top:wv&&wv.top,bottom:wv&&wv.bot});
           // #500: THE MESSAGE KUNAL ACTUALLY REPORTED. The red line is 36 characters and must need NO scroll at
           // any geometry - a reserve that makes the player scroll to read 'a3 isn't it' would be a worse defect
           // than the jump. The gate had no assertion over this state's TEXT at all before #500.
           const rv=await readableVerdict(b);
-          /* #547, B1: the box is now a scroller at exactly the reserve, so at 390x844 the two-line red line reads sh 68 v ch 60 with all 47
-             characters painted - the 8px is the box's bottom PADDING, which a 60px reserve cannot also hold. "No scroll needed" is what this
-             protects, and every character painted at rest proves it; an overflow larger than the box's own vertical padding (text past the
-             edge) still reds. */
-          L.say(rv.ok&&rv.paintedAtRest===rv.srcLen&&(!rv.overflows||(rv.sh-rv.ch)<=rv.padV+0.5),tag+': the red verdict is FULLY painted with no scroll needed ('+(rv.ok?rv.paintedAtRest+' of '+rv.srcLen+', sh '+rv.sh+' v ch '+rv.ch:'n/a')+')',rv);}
+          /* RE-KEYED [batch 18 LY26]: the whole verdict readable in the bubble at once. Tighter than it was: #547's allowance for an overflow of the
+             box's own padding (sh 68 v ch 60 at 390x844) is gone with that box, so nothing at all may be left to scroll. */
+          L.say(rv.ok&&rv.srcLen>0&&rv.paintedAtRest===rv.srcLen&&!rv.overflows&&rv.inView,tag+': the red verdict is FULLY painted with no scroll needed, in the white bubble ('+(rv.ok?rv.paintedAtRest+' of '+rv.srcLen+', sh '+rv.sh+' v ch '+rv.ch:'n/a')+')',rv);}
         L.say(same(before,after),tag+': the board did not move when the verdict appeared ('+fmt(before)+' -> '+fmt(after)+')',
               before&&after?{dTop:Math.round((after.y-before.y)*10)/10,dW:Math.round((after.w-before.w)*10)/10}:null);
         }
