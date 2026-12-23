@@ -3143,6 +3143,13 @@ As a player who has found the right first move, I see Black's reply on the board
 - Show answer shows the move I am on: the first, or the follow-up. (TC-TS6k)
 - Each reply is the best Black has and each follow-up the best White has, by the engine. (TC-TS6n, TC-TS6o)
 
+### US-R321 The Fork and Pawn fork examples end in a win
+*Added in batch 18 (#557, builder seat B9), jobs/the-fork-and-pawn-fork-examples-end-in-a-win-2026-12-23 (TS10), from the app audit of 22 Dec 2026 (A6-15). After the fork the engine called both positions level: a lone knight against two pawns, and two pawns against a knight. White has a rook more on both cards now, and the Pawn fork card a few pawns on each side; the move to find, Black's reply, the follow-up and every word are as they were.*
+As a player learning the fork, I win a piece and the game with it.
+- After the line the card plays out, White is at least four pawns ahead on both cards, by the engine. (TC-TS10b)
+- The fork is still the only good move: the next best is at least two pawns behind it. (TC-TS10a)
+- What the two cards say is still true of the board. (TC-R246, TC-R205a, TC-TS6l)
+
 ### US-R306 A puzzle's hint is about the move I have to find now
 *Added in batch 18 (#557, builder seat B14), jobs/a-puzzle-hint-is-about-the-move-now-needed-2026-12-23 (PZ15), one of the audit's 47 other fixes Kunal picked on Wed 23 Dec 2026 (question 267, his B; the app audit's A4-02): "The hint clears when its move has been played. On a later move, Hint writes a new one from the position on the board, by the same reading the app makes for the first move. If none can be written it says 'Good. Now finish it: look for the next forcing move.'" Until then each puzzle had one hint, for its first move: on the second it still said "mate in two" with mate in one left, or named a piece already taken. 799 of the 890 puzzles have two or more moves to find.*
 As a player who has found the first move of a puzzle, I tap Hint and it helps me with the second.
