@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index b16e7fb4..70206765 100644
+index 964dd3c3..b9ed1ed0 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18954,5 +18954,5 @@ function AppMain(){
+@@ -19183,5 +19183,5 @@ function AppMain(){
                   does not - which is why B's measurement of "nothing a player sees changes" still holds. */
                /* RV71: a pasted game is counted by its review alone, never in the background: without one it is not "still to grade" - the line said so for ever after a stopped review */
 -              const _gradable=_preGrade.filter(g=>g.src!=='pg'||gradeCacheUsable(_stOf(g))),_pgNo=_preGrade.length-_gradable.length;
