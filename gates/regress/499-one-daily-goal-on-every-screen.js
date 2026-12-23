@@ -152,7 +152,7 @@ L.run(async()=>{
       const esc=async()=>{await b.page.keyboard.press('Escape');await b.settle(400);};
       if(d)await go('Train',async()=>{if(!(await press(b,'^\\u{1F3AF} ?Train your openings',900)))throw new Error('no row on the coach');},/Your coverage/i);
       await go('Discover',async()=>{await b.home();await b.tile('Discover');},/What do you want to learn\?/);
-      await go('the openings list',async()=>{await b.tapText(/^Openings$/,{wait:600});},/King's Pawn|After 1\.e4|Italian Game/i);
+      await go('the openings list',async()=>{await b.tapText(/^Openings$/,{wait:600});},/King.s Pawn|As White/);
       await go('Puzzles',async()=>{await b.home();await b.tile('Puzzles');},/Rank \d+ \/ \d+/);
       await go('Free play',async()=>{await Z.tapBtn(b,/^🧩 Free play/,900);},/Puzzle \d+ of \d+|\d+ ?(of|\/) ?890/);
       await go('the games list',async()=>{await b.home();await b.tile('Review');},/Analyze [Gg]ame|games/i);
@@ -164,7 +164,7 @@ L.run(async()=>{
       // two puzzles, solved on the board
       let solved=0;try{await b.open();await Z.startTraining(b);await go('a puzzle',async()=>{},/Puzzle \d+ of \d+|\d+ of 111/);
         await b.move('e1','e8',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('e8','f8',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1400);solved++;
-        await Z.tapBtn(b,/^(Next ›|Next puzzle)$/,900);await b.move('c8','c1',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('c1','d1',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1400);solved++;}catch(e){L.note(P0+'the puzzles: '+String(e.message||e).slice(0,160));}
+        await Z.tapAria(b,'Next puzzle',900);await b.move('c8','c1',0);await Z.waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('c1','d1',0);await Z.waitMsg(b,/^🎉/,3000);await b.settle(1400);solved++;}catch(e){L.note(P0+'the puzzles: '+String(e.message||e).slice(0,160));}
       const s2=await st();
       await go('his progress',async()=>{await b.home();await b.tile('Review');await press(b,'^(Your progress|Progress)\\b',600);},/Best streak/);
       await go('the badges',async()=>{const q=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('span')].find(x=>x.children.length===0&&/^Achievements$/.test((x.textContent||'').trim())&&x.getBoundingClientRect().width>1);if(!e)return null;const z=e.getBoundingClientRect();return {x:z.left+z.width/2,y:z.top+z.height/2};});if(!q)throw new Error('no Achievements row');await b.page.mouse.click(q.x,q.y);await b.settle(600);},/\d+ of \d+ unlocked/);
