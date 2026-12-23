@@ -7,7 +7,7 @@ node grade-app.js
 BR11_SRC=app16 BR11_OUT=out/recs-app16.json node h.js 2>&1 | tail -1
 node early.js > out/brilliant-quick-app-42.txt
 node great.js names > out/great.txt
-node great-md.js > out/great-section.md
+node great-md.js > out/great-section.txt
 node cand.js APP names > out/cand-APP.txt
 node eleven.js > out/eleven.txt
 node facts33.js APP > out/facts33-APP.txt

@@ -200,6 +200,6 @@ Scripts and outputs are in `claude/agents/brilliant/br11/`. They read the grader
 - `node cand.js H names` -> `out/cand-H.txt`; `node cand.js B4 names` -> `out/cand-B4.txt`; `node cand.js APP names` -> `out/cand-APP.txt`: section 2 and the options of section 4. In those files T1 is row R1, T2 is row S1q, both is S1q+R1.
 - `node eleven.js` -> `out/eleven.txt`: section 3.
 - `node facts33.js H` and `B4` -> `out/facts33-H.txt`, `out/facts33-B4.txt`: section 1.
-- `node grade-app.js`, then `node great.js names` -> `out/great.txt`, `node great-md.js` -> `out/great-section.md` and `node early.js` -> `out/brilliant-quick-app-42.txt`: section 5 and the APP Quick column (`bash finish.sh` runs them all).
+- `node grade-app.js`, then `node great.js names` -> `out/great.txt`, `node great-md.js` -> `out/great-section.txt` and `node early.js` -> `out/brilliant-quick-app-42.txt`: section 5 and the APP Quick column (`bash finish.sh` runs them all).
 - `node dec19.js` -> `out/dec19.txt`; `node rating.js games` -> `out/rating.txt`; `node rv34.js` -> `out/rv34.txt`: sections 5, 6 and 7. `node depthfit.js H` -> `out/depthfit-H.txt`: which depth fits chess.com's bands. `node index42.js` -> `out/index42.txt`: RV34's distance on the 42 games. `node great-deeper.js` -> `out/great-deeper.txt`: Great at the deeper levels.
 - `node check-app.js` -> `out/app-vs-browser-fixture.txt`: the APP-42 search equals the review cache the real app wrote in Chromium for the one game both hold (184024052818: 86 evaluations, 85 best moves and 85 second lines, none differ).
