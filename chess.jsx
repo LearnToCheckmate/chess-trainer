@@ -414,7 +414,7 @@ function pgnScan(pgn,headOnly){
      followed on which is not a move - hard when it looks like one. brk: the first move since then that stands after a bracket, a word or a new line
      with no number of its own. sure: the moves read when a number last followed on. jump: a number that did not. shut: the moves read when a bracket
      last closed. extra: the moves read when a closing bracket stood there that nothing opened */
-  let base=null,num=null,soft=null,hard=null,jump=null,odd=0,nums=0,shut=0,extra=-1,brk=-1,sure=0,after=false;
+  let base=null,num=null,soft=null,hard=null,jump=null,odd=0,nums=0,shut=0,extra=-1,brk=-1,sure=0,after=false,end=-1;   // end (batch 18 RV57): where this game's own text ends - after its result, or before the next game's tags
   const halt=(k,x)=>{sans.length=raw.length=k;stop={i:k,why:x.why,txt:x.txt||'',lost:x.lost||0};};
   const agree=()=>{soft=hard=jump=null;brk=extra=-1;sure=sans.length;};
   /* the first move number between k and e with a move after it, outside brackets: its ply, and whether a closing bracket that nothing opened stands
@@ -440,7 +440,7 @@ function pgnScan(pgn,headOnly){
     const c=s[i];
     if(c==='['){const t=at(PGN_TAG,i);
       if(t){if(!tags&&!(sans.length&&nums)){sans.length=raw.length=nums=0;text=after=false;base=num=null;agree();}   // words before the first tag are not the game
-        if(text||sans.length)break;
+        if(text||sans.length){end=i;break;}
         tags=true;h[t[1]]=t[2].replace(/\\(["\\])/g,'$1');i+=t[0].length;continue;}
       const e=eol(i),ln=s.slice(i,e).trim();
       if(bol(i)&&/\]$/.test(ln)&&(!text||/^\[\s*\w+\s+"/.test(ln))){if(text)break;i=e;continue;}   // a tag line this cannot parse is still a tag line
@@ -480,7 +480,8 @@ function pgnScan(pgn,headOnly){
     else{if(hard&&hard.part&&hard.i===x.i){if(!soft)soft=hard;hard=null;}if(!soft)soft=x;}   // "a draw agreed" is words, not the start of a move
   }
   if(!stop){if(hard)halt(hard.i,hard);else if(jump&&!odd)halt(jump.i,jump);else if(soft&&soft.i<sans.length&&(!doubt||soft.i<=doubt.i))doubt=soft;}
-  sans.raw=raw;sans.stop=stop;sans.doubt=doubt;return {h,sans};
+  if(end<0){end=i;if(!ended)while(end<N&&!tagLine(end))end++;}
+  sans.raw=raw;sans.stop=stop;sans.doubt=doubt;return {h,sans,end};
 }
 function parsePGN(pgn){return pgnScan(pgn).sans;}
 
@@ -924,7 +925,49 @@ function signInFailMsg(e){const code=String((e&&(e.code||e.message))||'');
 // a sign-in that failed on the way BACK into the app (no tap to answer): the words above, and the service's own code when the words are the
 // general ones, so a screenshot of it says which failure it was
 function signInReturnMsg(e){const m=signInFailMsg(e);const c=String((e&&e.code)||'');return (m&&/^Sign-in did not finish\./.test(m)&&/^auth\//.test(c))?m+' ('+c+')':m;}
-const acctRowKey=(g)=>((g&&g.src)||'')+':'+((g&&g.date)||0)+':'+((g&&g.white)||'')+':'+((g&&g.black)||'');
+const acctRowKey=(g)=>(g&&g.src==='pg')?'pg:'+g.id:((g&&g.src)||'')+':'+((g&&g.date)||0)+':'+((g&&g.white)||'')+':'+((g&&g.black)||'');
+/* batch 18 RV57 (jobs/pasted-games-stay-in-the-list-2026-12-23; his pick in chat, Wed 23 Dec 2026): A PASTED GAME STAYS IN YOUR GAMES. It was
+   reviewed and forgotten: the phone still held its review, and the only way back was to find the text and paste it again. ct_pasted keeps one row a
+   pasted game, the newest paste first: {src:'pg', id, pgn (that game's own text), white, black, res (the PGN's result; '' on a game read only part of
+   the way), day (its date as the PGN writes it), at (when it was pasted), mv (its moves as read), cut, st (its review's counts)}.
+   IT IS NOT AN ACCOUNT'S GAME, and nothing that counts his games counts it, as before it was listed: its counts live in its own row and not in
+   ct_gamestats, it has no side (gameInfo) so no drill card, Brilliant card or opening score comes from it, and the background estimate passes it by.
+   ONE GAME IS ONE ROW: the same moves under the same names (or under none) are the row they have, moved to the top; a game that was read only part of
+   the way gives way to its corrected text; and one that an account's list already holds is not shown a second time (mergeGames).
+   Its place in 'latest first' is the day it was pasted; the date on its card is the game's own. */
+const PASTE_K='ct_pasted',PASTE_MAX=200;
+const PASTE_LONG=20000;
+const pasteBare=(t)=>String(t||'').replace(/[+#]/g,'');
+const pasteId=(mv,fen)=>{const t=pasteBare(mv)+'|'+(fen||'');let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36)+'-'+mv.split(' ').length;};
+const pasteNamed=(r)=>!!(r.white||r.black);
+const pasteSame=(a,b)=>String(a.white||'').trim().toLowerCase()===String(b.white||'').trim().toLowerCase()&&String(a.black||'').trim().toLowerCase()===String(b.black||'').trim().toLowerCase();
+function pasteLoad(){try{const a=JSON.parse(localStorage.getItem(PASTE_K)||'[]');return Array.isArray(a)?a.filter(r=>r&&r.src==='pg'&&r.id&&typeof r.pgn==='string'):[];}catch(e){return [];}}
+/* a phone whose storage is full of kept reviews refuses the write: the oldest of those give way, a tenth at a time, as they do for a new review (evalCacheSet) */
+function pasteSave(rows){const a=rows.slice(0,PASTE_MAX),t=JSON.stringify(a);
+  for(let i=0;i<12;i++){try{localStorage.setItem(PASTE_K,t);return a;}catch(e){try{const o=JSON.parse(localStorage.getItem('ct_evalcache')||'{}')||{},k=Object.keys(o).sort((x,y)=>((o[x]&&o[x].at)||0)-((o[y]&&o[y].at)||0));if(!k.length)return a;
+    k.slice(0,Math.max(1,Math.ceil(k.length/10))).forEach(x=>{delete o[x];});localStorage.setItem('ct_evalcache',JSON.stringify(o));}catch(e2){return a;}}}
+  return a;}
+/* the row of a game just pasted: res is loadSANs' reading of it, fen its set-up position ('' for an ordinary game), cut is pgnCut's */
+function pasteRow(text,h,res,fen,cut,at){const nm=(x)=>{const t=String(x==null?'':x).trim();return /^\?*$/.test(t)?'':t;};const san=res.plies.map(p=>p.san);
+  let t=String(text||'');t=t.slice(0,pgnScan(t).end).trim();
+  if(t.length>PASTE_LONG&&!cut){const m=pgnMovesFrom(san,fen||'');const {FEN,SetUp,...g}=h;t=Object.keys(g).map(k=>'['+k+' "'+String(g[k]).replace(/(["\\])/g,'\\$1')+'"]\n').join('')+m.tags+'\n'+m.text+' '+(h.Result||'*');}   // a book's worth of notes: the game alone is kept
+  return {src:'pg',id:pasteId(san.join(' '),fen),pgn:t,white:nm(h.White),black:nm(h.Black),res:cut?'':(/^(1-0|0-1|1\/2-1\/2)$/.test(h.Result||'')?h.Result:''),day:nm(h.Date)||nm(h.UTCDate),at:at||Date.now(),mv:san.join(' '),...(cut?{cut:1}:{})};}
+function pasteAdd(rows,r){
+  const old=(rows||[]).find(x=>x.id.split('~')[0]===r.id&&(pasteSame(x,r)||!pasteNamed(x)||!pasteNamed(r)));
+  const row=old?{...((pasteNamed(old)&&!pasteNamed(r))?old:{...old,...r,id:old.id}),at:r.at}:r;
+  if(!old){let n=1;while((rows||[]).some(x=>x.id===row.id))row.id=r.id+'~'+(++n);}   // the same moves under other names: another game
+  const whole=pasteBare(r.mv)+' ';
+  return [row,...(rows||[]).filter(x=>x!==old&&!(x.cut&&!old&&pasteSame(x,r)&&whole.indexOf(pasteBare(x.mv)+' ')===0))];}
+/* its date on the card: 'Dec 20', with the year when it is not this one, and as much of it as the PGN has ('Nov 1858', '1858') */
+const _pdFmt={};
+const pasteDay=(d,now)=>{const m=/^(\d{4})(?:[.\/-](\d{1,2}|\?\?))?(?:[.\/-](\d{1,2}|\?\?))?/.exec(String(d||''));if(!m)return '';const y=+m[1],mo=+m[2]||0,da=mo?(+m[3]||0):0;if(!mo)return String(y);
+  const o={month:'short',...(da?{day:'numeric'}:{}),...((!da||y!==new Date(now||Date.now()).getFullYear())?{year:'numeric'}:{})},k=JSON.stringify(o);try{return (_pdFmt[k]=_pdFmt[k]||new Intl.DateTimeFormat(undefined,o)).format(new Date(y,mo-1,da||1));}catch(e){return String(y);}};
+const _gameMv=new WeakMap();
+const gameMv=(g)=>{let v=_gameMv.get(g);if(v===undefined){try{v=pasteBare(parsePGN(g.pgn||'').join(' '));}catch(e){v='';}_gameMv.set(g,v);}return v;};
+/* the pasted games to list beside the accounts' rows: not one that an account's list holds */
+const pasteShown=(rows,held)=>(rows||[]).filter(p=>!(pasteNamed(p)&&(held||[]).some(g=>pasteSame(g,p)&&gameMv(g)===pasteBare(p.mv))));
+const glWhen=(g)=>(g.src==='pg'?g.at:g.date)||0;
+const PASTE_INK='#e8c98a';   // the word Pasted, where an account's row has the account's name
 // fresh rows first, so a game present in both keeps the fresh copy; newest first; then the cap
 function acctMergeRows(fresh,held,cap){
   const seen={},a=[];
@@ -7962,7 +8005,13 @@ function AppMain(){
   const stopDeep=()=>{const d=deepStopRef.current;if(!d)return;d.on=true;d.ext=true;deepStopRef.current=null;try{poolClose();}catch(e){}analyzingRef.current=false;setDeepRun(null);};
   const setGameDepth=(k,lv)=>{const o={...gdepthAll()};if(lv>0)o[k]=lv;else delete o[k];try{localStorage.setItem('ct_gdepth',JSON.stringify(o));}catch(e){}setGDepth(o);};
   const [depthMenu,setDepthMenu]=useState(null);
-  const recordGameStats=(k,v)=>{gameStatsRef.current={...gameStatsRef.current,[k]:{...v,gv:GRADE_VER}};try{localStorage.setItem('ct_gamestats',JSON.stringify(gameStatsRef.current));}catch{}setGsVer(x=>x+1);};
+  /* batch 18 RV57: the pasted games (ct_pasted). glStats is what the list reads: the accounts' tallies and, over them, each pasted game's own */
+  const pasteRef=useRef(null);if(pasteRef.current===null)pasteRef.current=pasteLoad();const [pasteAsk,setPasteAsk]=useState(null);   // pasteAsk: the pasted game whose card asks 'Remove this game?'
+  const glStats=()=>{const o=Object.create(gameStatsRef.current||{});for(const r of pasteRef.current)o['pg:'+r.id]=r.st;return o;};
+  const pasteKeep=(text,h,res,fen,cut)=>{pasteRef.current=pasteSave(pasteAdd(pasteRef.current,pasteRow(text,h,res,fen,cut)));mergeGames(true);return 'pg:'+pasteRef.current[0].id;};
+  const pasteDrop=(id)=>{setPasteAsk(null);pasteRef.current=pasteSave(pasteRef.current.filter(r=>r.id!==id));mergeGames(true);};
+  const recordGameStats=(k,v)=>{if(String(k).indexOf('pg:')===0){pasteRef.current=pasteSave(pasteRef.current.map(r=>'pg:'+r.id===k?{...r,st:{...v,gv:GRADE_VER}}:r));setGsVer(x=>x+1);return;}   /* RV57 */
+    gameStatsRef.current={...gameStatsRef.current,[k]:{...v,gv:GRADE_VER}};try{localStorage.setItem('ct_gamestats',JSON.stringify(gameStatsRef.current));}catch{}setGsVer(x=>x+1);};
   const [ccGames,setCcGames]=useState(null);
   const ccGamesRef=useRef(null);ccGamesRef.current=ccGames;   /* #555 B2 (job 54): the gallery's KEV and LNG cards find his game in the list as it is AFTER they open Review (their own render's ccGames can still be null) */
   /* batch 13 (games in progress, developer only - see LIVE_REVIEW): liveOn is the whole gate. The list is memory only. */
@@ -10531,7 +10580,7 @@ function AppMain(){
     else stopIdle(slot.w,slot.S,(idle)=>{if(done)return;if(!idle){finish(null,false);return;}run();});
   });
 
-  const importGame=async(pgnArg,meta)=>{
+  const importGame=async(pgnArg,meta)=>{   // batch 18 RV57: meta.paste - the text came from the paste box, so the game goes into Your games (pasteKeep)
     if(!_libReady){try{await Promise.race([libLoad(),new Promise(r=>setTimeout(r,8000))]);}catch(e){}}   /* batch 17 SP1: the opening name and the book read the lesson library */
     const text=(typeof pgnArg==='string')?pgnArg:pgnText;
     /* #554 B2: a caller that would switch to Review before the review exists (Analyze this line) passes the switch as meta.switchTo; it runs
@@ -10551,6 +10600,7 @@ function AppMain(){
        position its review ends on is not where the game ended, so '1-0' and the last move's 'White won' card would be said of the wrong place. */
     const _cut=pgnCut(res,_pb);const headers=parsePGNHeaders(text);if(_cut)delete headers.Result;
     if(_cut)setPgnErr(cutHead(_cut)+' '+cutWhy(_cut));
+    if(meta&&meta.paste&&!meta.deeper)meta={...meta,key:pasteKeep(text,headers,res,_st.fen||'',_cut)};   /* batch 18 RV57: listed as soon as it is read, so stopping the wait does not lose it; its review and its row share the key */
     /* batch 13 (games in progress): a review GROWING with a new move is recomputed behind the open review - no progress panel, the
        view and the move he is on kept - and is dropped if he has left that review by the time it is ready. */
     const _grow=!!(meta&&meta.live&&meta.live.grow);
@@ -10960,7 +11010,7 @@ function AppMain(){
       // #331: a full review STAMPS the game (src:'review'). If a background estimate had shown more brilliants than
       // the review found, keep the old number as `was` so the row can say "review found N (estimate said M)" instead of
       // silently erasing the pill. A later review that finds the brilliant again clears the note.
-      const _prev=gameStatsRef.current[meta.key];
+      const _prev=glStats()[meta.key];
       let _was=null;
       if(_prev){if((_prev.bril||0)>bril)_was=_prev.bril||0;else if(_prev.was!=null&&(_prev.bril||0)===bril)_was=_prev.was;}
       recordGameStats(meta.key,{bril,great,inacc,mist,blun,obril,src:'review',engine:useSF?'sf':'fallback',dp:useSF?_lv:0 /* batch 13: the level this tally was graded at */,...(_was!=null?{was:_was}:{})});
@@ -11082,9 +11132,9 @@ function AppMain(){
       }
     }catch(e){}
     const bookN=_st.game?0:bookSound(openingBookPlies(playedSans,res.positions),(i)=>out[i]&&out[i].cls&&out[i].cls.label);   // #549 item (98): the named-position table as well as the lesson lines; #553: cut at the first Mistake, Blunder or Miss (bookSound)
-    if(meta&&meta.key&&gameStatsRef.current[meta.key]){   /* #550 answer a9 (item 73): the games list shows Best and Great apart, each the summary's own count for his side (effLabel, book applied) */
+    if(meta&&meta.key&&glStats()[meta.key]){   /* #550 answer a9 (item 73): the games list shows Best and Great apart, each the summary's own count for his side (effLabel, book applied) */
       const uc=meta.userColor;let best=0,grt=0;out.forEach((o,i)=>{if(uc&&res.positions[i].turn!==uc)return;const E=effLabel(o.cls,i,bookN);if(E==='Best')best++;else if(E==='Great')grt++;});
-      recordGameStats(meta.key,{...gameStatsRef.current[meta.key],best,grt});
+      recordGameStats(meta.key,{...glStats()[meta.key],best,grt});
     }
     const _sideStats=(side)=>{const c={};GRADE_LADDER.forEach(g=>{c[g[0]]=0;});   /* #549 item (1): the buckets come from the one ladder, not a hand-typed list */let sl=0,n=0;const _accs=[],_idxs=[];/* #440: the game's Win% series from WHITE's point of view at every position, length plies+1. It is the
    input to the volatility weighting, and it spans the WHOLE game rather than one side's moves, because a
@@ -11199,18 +11249,19 @@ function AppMain(){
   const jumpKey=(d)=>{setRevAuto(false);if(!keyPlies.length)return;let nx;if(d>0){nx=keyPlies.find(p=>p>ply);if(nx===undefined)nx=keyPlies[0];}else{const b=keyPlies.filter(p=>p<ply);nx=b.length?b[b.length-1]:keyPlies[keyPlies.length-1];}setPly(nx);};
   // #353 every imported account contributes; a fetch adds to the pile instead of becoming it.
   // Deduped on the game key, because re-fetching an account returns games you already have.
-  const mergeGames=()=>{
+  const mergeGames=(now)=>{
     const seen={},a=[];
     const push=(g)=>{const k=(g.src||'')+':'+(g.date||0)+':'+(g.white||'')+':'+(g.black||'');if(seen[k])return;seen[k]=1;a.push(g);};
     (ccRawRef.current||[]).forEach(push); (liRawRef.current||[]).forEach(push);
     const M=acctGamesRef.current||{};
     Object.keys(M).forEach(id=>(M[id]||[]).forEach(push));
-    a.sort((x,y)=>(y.date||0)-(x.date||0));
+    a.push(...pasteShown(pasteRef.current,a));   /* RV57 */
+    a.sort((x,y)=>glWhen(y)-glWhen(x));
     setCcGames(a.length?a:null);
   };
   // RV41 (#557): does the device hold any game the list can show (the stored accounts, or a fetch held in memory)? Read from the store, not from
   // ccGames, which is null both before the store is read and when it is empty.
-  const hasStoredGames=()=>{const M=acctGamesRef.current||{};return Object.keys(M).some(k=>(M[k]||[]).length>0)||!!(ccRawRef.current&&ccRawRef.current.length)||!!(liRawRef.current&&liRawRef.current.length);};
+  const hasStoredGames=()=>{const M=acctGamesRef.current||{};return pasteRef.current.length>0/* RV57 */||Object.keys(M).some(k=>(M[k]||[]).length>0)||!!(ccRawRef.current&&ccRawRef.current.length)||!!(liRawRef.current&&liRawRef.current.length);};
   // RV41: THE ADD GAMES ROW LATCHES OPEN for a player with no games once the store has been read, so the first games a fetch (his own, or the
   // quiet refresh of an account already listed) brings in never fold the row away under his finger. A returning player's games are in the store
   // by then, so his row stays folded and does not flash open on the way.
@@ -11223,7 +11274,7 @@ function AppMain(){
     if(!acctLoadedRef.current){acctLoadedRef.current=true;if(r&&typeof r==='object')acctGamesRef.current=r;}
   };
   useEffect(()=>{let live=true;acctReady().then(()=>{if(!live)return;
-    if(modeRef.current==='analyze'&&Object.keys(acctGamesRef.current||{}).length)mergeGames();
+    if(modeRef.current==='analyze'&&hasStoredGames())mergeGames();
     setGsVer(v=>v+1);});return ()=>{live=false;};},[]);
   // file one account's fetch, evicting the oldest account if we are at the cap
   // #549 item (31) MERGED, NOT REPLACED: see acctMergeRows. The recorded bound is merged too, because it is a claim
@@ -11411,11 +11462,11 @@ function AppMain(){
     _L(false);_P('');
   };
   const ccResult=(g)=>{const w=g.wr;if(w==='win')return g.white+' won';if(['checkmated','resigned','timeout','abandoned','lose','loss','kingofthehill','threecheck','bughousepartnerlose'].includes(w))return g.black+' won';return 'draw';};
-  const gkey=(g)=>g.src+':'+(g.date||0)+':'+(g.white||'')+':'+(g.black||'');
+  const gkey=(g)=>g.src==='pg'?'pg:'+g.id:g.src+':'+(g.date||0)+':'+(g.white||'')+':'+(g.black||'');
   // #353 with more than one imported account, "which side am I" is a property of the GAME, not
   // of whatever is currently typed in the box. Fall back to the box for anything imported before.
   const myName=(src,g)=>(g&&g.acct)?String(g.acct).toLowerCase():((src==='li'?lichessUser:chessUser)||'').trim().toLowerCase().replace(/^@/,'');
-  const gameInfo=(g)=>{const mn=myName(g.src,g),wl=(g.white||'').toLowerCase(),bl=(g.black||'').toLowerCase();const userColor=mn&&wl===mn?'w':(mn&&bl===mn?'b':null);const opp=userColor==='w'?g.black:(userColor==='b'?g.white:null);const w=g.wr;const whiteRes=w==='win'?'w':(['checkmated','resigned','timeout','abandoned','lose','loss','kingofthehill','threecheck','bughousepartnerlose'].includes(w)?'b':'draw');const code=whiteRes==='draw'?'draw':(userColor?(whiteRes===userColor?'win':'loss'):null);return {userColor,opp,code};};
+  const gameInfo=(g)=>{if(g.src==='pg')return {userColor:null,opp:null,code:g.res==='1/2-1/2'?'draw':null};/* RV57: a pasted game has no side, as before it was listed */const mn=myName(g.src,g),wl=(g.white||'').toLowerCase(),bl=(g.black||'').toLowerCase();const userColor=mn&&wl===mn?'w':(mn&&bl===mn?'b':null);const opp=userColor==='w'?g.black:(userColor==='b'?g.white:null);const w=g.wr;const whiteRes=w==='win'?'w':(['checkmated','resigned','timeout','abandoned','lose','loss','kingofthehill','threecheck','bughousepartnerlose'].includes(w)?'b':'draw');const code=whiteRes==='draw'?'draw':(userColor?(whiteRes===userColor?'win':'loss'):null);return {userColor,opp,code};};
   const tcLabel=(tc)=>{if(!tc)return '';const t=String(tc);return t.charAt(0).toUpperCase()+t.slice(1);};
   const outcomeBadge=(code)=>code==='win'?{t:'WON',c:'#bff0c0',bg:'rgba(111,214,111,.18)',br:'rgba(111,214,111,.45)'}:code==='loss'?{t:'LOST',c:'#ffc2bc',bg:'rgba(236,92,78,.16)',br:'rgba(236,92,78,.45)'}:code==='draw'?{t:'DRAW',c:'#e2e6ee',bg:'rgba(255,255,255,.10)',br:'rgba(255,255,255,.24)'}:{t:'GAME',c:'rgba(255,255,255,.6)',bg:'rgba(255,255,255,.06)',br:'rgba(255,255,255,.16)'};
   const fetchLichess=async(userArg,opt)=>{   // #549 item (103): userArg/{quiet} as fetchChessCom
@@ -11667,7 +11718,7 @@ function AppMain(){
     try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',onMsg);}catch(e){}
     return()=>{for(const f of offs){try{f&&f();}catch(e){}}try{navigator.serviceWorker&&navigator.serviceWorker.removeEventListener('message',onMsg);}catch(e){}};},[cloudUser]);   /* batch 13: lv = a review depth just picked in the card's depth menu; without it importGame reads the game's stored pick */
   // #353 show what is already stored the moment the Review screen opens, before any network call
-  useEffect(()=>{if(mode!=='analyze')return;const M=acctGamesRef.current||{};if(Object.keys(M).length)mergeGames();},[mode]);
+  useEffect(()=>{setPasteAsk(null);if(mode!=='analyze')return;if(hasStoredGames())mergeGames();},[mode]);
   /* #547 item (133), jobs/the-review-list-filter-survives-leaving-the-review-screen-2026-10-06: the #476 filter (gFil) and the
      search box (gameSearch) are PER VISIT. Leaving the Review screen used to keep them, so the next visit showed a silently
      narrowed list - the complaint the filter was built to cure. Both are reset together when the app leaves the screen. */
@@ -11723,7 +11774,7 @@ function AppMain(){
     let cancelled=false;
     (async()=>{
       for(const g of ccGames){
-        if(cancelled)return;
+        if(cancelled)return;if(g.src==='pg')continue;   /* RV57: a pasted game's counts are its review's own; no estimate, and nothing in ct_gamestats */
         const k=gkey(g);
         // #503 was `if(gameStatsRef.current[k])continue;` - an entry EXISTING was enough, so a tally graded
         // under a superseded rule was served for ever and no bump could ever reach it. Now it must also be
@@ -16980,7 +17031,7 @@ function AppMain(){
               <textarea data-ct="paste-box" rows={1} value={pgnText} onChange={e=>{setPgnText(e.target.value);setAddOpen(true);}} placeholder={vp.w<300?'Paste PGN':'Paste a PGN'} /* batch 18 (#557 B2, gate 178): under 300 wide (a 320 phone at 125% text) the box's text room is 94 and 'Paste a PGN' is 106 at the 16px every field is held to (the !important rule that stops iOS zooming on focus), so it drops the 'a' there (87) */ aria-label="Paste a PGN here" /* RV41 (#557): "Paste a PGN" - inside the Add games box the box is 18px narrower and "here" was cut at 125% text (gate 177, 375x761 and 390x844); its name for a screen reader keeps "here" */
                 style={{flex:1,minWidth:0,height:44,minHeight:44,padding:'11px 10px',borderRadius:10,background:'#2a2a40',color:'#fff',border:'1.5px solid rgba(255,255,255,.18)',fontSize:'clamp(14px,3.4vw,16px)',resize:'none',lineHeight:1.3,fontFamily:'monospace',overflow:'hidden',whiteSpace:'nowrap'}}/>
               <button data-ct="paste-help" onClick={()=>setPasteHelp(h=>!h)} aria-expanded={pasteHelp} aria-label="How to get a PGN" style={{flexShrink:0,width:44,minHeight:44,borderRadius:10,background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.2)',color:'#fff',fontWeight:800,fontSize:17,cursor:'pointer',padding:0}}>?</button>
-              <button data-ct="paste-analyze" onClick={importGame} aria-label="Analyze game" title="Analyze game" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),flexShrink:0,position:'relative',width:44,minHeight:44,padding:0,fontSize:18,fontWeight:700,lineHeight:1}}><span><span aria-hidden="true">⚡</span><span style={{fontSize:0}}> Analyze game</span></span></button>{/* batch 13 (Q25 B): the PGN box with its two icons. The name is an
+              <button data-ct="paste-analyze" onClick={()=>importGame(null,{paste:true})} aria-label="Analyze game" title="Analyze game" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),flexShrink:0,position:'relative',width:44,minHeight:44,padding:0,fontSize:18,fontWeight:700,lineHeight:1}}><span><span aria-hidden="true">⚡</span><span style={{fontSize:0}}> Analyze game</span></span></button>{/* batch 13 (Q25 B): the PGN box with its two icons. The name is an
                 INLINE zero-size run inside one span with the glyph (the button is a flex box, so two children would read as two lines), not SR_ONLY's absolute box, so the button's text still reads '⚡ Analyze game' on one line - the words some 30 gates
                 (and gates/drive/review.js importPgn) find it by - while only the ⚡ is painted. */}
             </div>
@@ -16997,7 +17048,7 @@ function AppMain(){
               sits here as it did; with games it is the top of the games box (below), so it never squeezes that box */}
           {/* batch 13, jobs/review-depth-per-game-on-the-new-game-card-2026-11-15 (1), his answer of 18 Nov 2026 ("Own section"): YOUR GAMES IS ITS
               OWN SECTION right under the Import box, not a part of it, so the cards use the full content width. */}
-            {ccGames&&ccGames.length>0&&(()=>{const _gs=gameSearch.trim().toLowerCase();const _GS=gameStatsRef.current||{};
+            {ccGames&&ccGames.length>0&&(()=>{const _gs=gameSearch.trim().toLowerCase();const _GS=glStats();
               // #476 ONE PREDICATE, so the count, the rows, the empty state and the coverage line can never
               // disagree about what is shown - they all read `_shown`.
               const _F=gFil,_gradeOn=!!(_F.bril||_F.blun||_F.mist),_fRes=_F.res||[],_fTc=_F.tc||[],_anyF=!!(_gradeOn||_F.acct||_gs||_fRes.length||_fTc.length);
@@ -17013,7 +17064,7 @@ function AppMain(){
               // a case-sensitive compare here silently returns ZERO rows for any account typed with a capital
               // letter - the exact shape of the complaint that opened this job. Both sides are lowered.
               const _aid=(g)=>((g.src||'')+':'+String(g.acct||'').trim().toLowerCase().replace(/^@/,''));
-              const _nameHit=(g)=>!_gs||((g.white+' '+g.black+' '+(g.src==='li'?'lichess':'chess.com')).toLowerCase().includes(_gs));
+              const _nameHit=(g)=>!_gs||((g.white+' '+g.black+' '+(g.src==='li'?'lichess':g.src==='pg'?'pasted':'chess.com')).toLowerCase().includes(_gs));
               // #476 the non-grade half, kept separate because the coverage line's denominator is the set a
               // grade filter is CHOOSING FROM, not the whole list.
               const _preGrade=ccGames.filter(g=>_nameHit(g)&&(!_F.acct||_aid(g)===_F.acct)&&_resTcHit(g));
@@ -17062,7 +17113,7 @@ function AppMain(){
               const _gl=[_F.bril&&'brilliant moves',_F.blun&&'blunders',_F.mist&&'mistakes'].filter(Boolean);
               const _fLab=[(_gl.length>1?'all of '+_gl.join(', '):_gl[0]),
                 _fRes.length&&_fRes.map(r=>r==='win'?'won':(r==='loss'?'lost':'drawn')).join(' or ')+' games',_fTc.length&&_fTc.join(' or '),
-                _F.acct&&('account '+_F.acct.slice(_F.acct.indexOf(':')+1)),_gs&&('\u201c'+gameSearch.trim()+'\u201d')].filter(Boolean).join(', ');
+                _F.acct&&(_F.acct==='pg:'?'pasted games':('account '+_F.acct.slice(_F.acct.indexOf(':')+1))),_gs&&('\u201c'+gameSearch.trim()+'\u201d')].filter(Boolean).join(', ');
               // #476 AND THE EMPTY STATE MUST NOT ASSERT WHAT THE APP CANNOT KNOW. ANTAGONIST B P1 VETO,
               // and it is the sharpest finding of this build: clause (4) made the COVERAGE line honest and
               // left the EMPTY state lying, 59px apart in the same block. Measured by B at 120 games: "No
@@ -17257,6 +17308,7 @@ function AppMain(){
                  page scrolls now, so the panel opens above the search box at every size (Q25 B); _gfIn keeps only the short phone's compact
                  Your games line (36px, the Filter button's 44px tap box by ct-hit44). */
               const _gfIn=!wide&&vp.h<700;
+              const _pgAny=ccGames.some(g=>g.src==='pg'),_srcN=ccAccts.length+(_pgAny?1:0);
               const _gfPanel=gfOpen&&(ccGames.length>6||_anyF)&&(<div data-ct="glist-filters" style={{display:'flex',flexWrap:'wrap',gap:6,alignItems:'center'}}>
 {gfOpen&&_chip(!!_F.bril,'!! brilliant','gf-bril',()=>gfTog('bril',1),'#7be9f7')}
                 {_chip(!!_F.blun,'?? blunder','gf-blun',()=>gfTog('blun',1),'#ec5c4e')}
@@ -17266,7 +17318,7 @@ function AppMain(){
                 {[['win','Won'],['draw','Draw'],['loss','Lost']].map(([k,l])=>_chip(_fRes.includes(k),l,'gf-res-'+k,()=>gfTogIn('res',k),null))}
                 <span style={{flexBasis:'100%',height:0}} aria-hidden="true"/>
                 {[['bullet','Bullet'],['blitz','Blitz'],['rapid','Rapid'],['daily','Daily']].map(([k,l])=>_chip(_fTc.includes(k),l,'gf-tc-'+k,()=>gfTogIn('tc',k),null))}
-                {ccAccts.length>1&&<span style={{flexBasis:'100%',height:0}} aria-hidden="true"/>}
+                {_srcN>1&&<span style={{flexBasis:'100%',height:0}} aria-hidden="true"/>}
                 {/* #476 THE ACCOUNT CHIPS LIVE HERE AND NOT ON THE 'Imported' ROW ABOVE, which is a CHANGE
                     FROM THE DEFAULT RECORDED IN flags/amber-476-review-list-filter-row AND THE REASON IS A
                     RULE THIS PROJECT ALREADY PAID FOR. That row's chips are about 26px tall (padding
@@ -17276,7 +17328,8 @@ function AppMain(){
                     sub-44 controls and does not assert on them, so the suite would have stayed green over it;
                     that is why this is written down rather than left to the gate. Only with more than one
                     account, because filtering to the only account you have is a no-op that costs a row. */}
-                {ccAccts.length>1&&ccAccts.filter(id=>(((acctGamesRef.current||{})[id])||[]).length>0).map(id=>_chip(_F.acct===id,id.slice(id.indexOf(':')+1),'gf-acct-'+id.slice(id.indexOf(':')+1),()=>gfTog('acct',id),'#9bd6a0'))}
+                {_srcN>1&&ccAccts.filter(id=>(((acctGamesRef.current||{})[id])||[]).length>0).map(id=>_chip(_F.acct===id,id.slice(id.indexOf(':')+1),'gf-acct-'+id.slice(id.indexOf(':')+1),()=>gfTog('acct',id),'#9bd6a0'))}
+                {_srcN>1&&_pgAny&&_chip(_F.acct==='pg:','Pasted','gf-pasted',()=>gfTog('acct','pg:'),PASTE_INK)}{/* RV57: the pasted games are one more place his games come from */}
                 {/* #507 ALWAYS IN THE LAYOUT, GHOSTED WHEN THERE IS NOTHING TO CLEAR - see _chip's ghost arm. */}
                 {_chip(false,'Clear','gf-clear',_clearAll,null,!_anyF)}
               </div>);
@@ -17403,10 +17456,10 @@ function AppMain(){
                   end of row 1 and the button is 88px, as wide as 'Deepest' needs. ON A SHORT PHONE (under 700 tall, the a42 compaction the
                   Import box already has) the card's padding above and below is 8 and its rows are 4 apart, so the fixed page's games box
                   (about 120px at 320x568) still holds one whole game with the next one starting (gate 164, TC-INV-08w). */}
-              {_shown.slice(0,Math.min(gPage,gRender)).map((g,i)=>{const info=gameInfo(g);const _nm=!!(g.acct&&(acctMine||{})[acctId(g.src,g.acct)]===false);const bd=outcomeBadge(info.code);const _k=gkey(g);const st=gameStatsRef.current[_k];
-                const _lvPick=revLevel(gDepth[_k]);/* #553 entry 32 [Amber: flags/amber-553-card-shows-the-depth-held]: THE CARD SHOWS THE DEPTH THE STORED GRADES WERE MADE AT (the tally's dp), never a shallower last pick: a review reuses the deepest finished pass, so Quick picked after Deep still shows Deep grades and says Deep */const _lvHeld=(st&&st.src==='review'&&st.dp!=null)?revLevel(st.dp):0;const _lv=Math.max(_lvPick,_lvHeld);const _kept=_lvHeld>_lvPick;const _nar=vp.w<360;const _tight=_nar&&(g.acct||'').length>20;   /* a 21 to 25 character account on a 320 wide phone: the opponent keeps 1.6em and its brilliant mark is left out, so the account is still whole (measured: 25 characters are about 213 of the row's 272px) */const _sht=!wide&&vp.h<700;const _dt=g.date?new Date(g.date).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';const _split=!!st&&st.best!=null&&st.grt!=null;const _mut='rgba(255,255,255,.6)';
+              {_shown.slice(0,Math.min(gPage,gRender)).map((g,i)=>{const info=gameInfo(g);const _pg=g.src==='pg',_ask=_pg&&pasteAsk===g.id;/* RV57 */const _nm=!!(g.acct&&(acctMine||{})[acctId(g.src,g.acct)]===false);const bd=(_pg&&info.code!=='draw')?{...outcomeBadge(null),...(g.res?{t:g.res,c:'#e2e6ee',bg:'rgba(255,255,255,.10)',br:'rgba(255,255,255,.24)'}:{})}:outcomeBadge(info.code);const _k=gkey(g);const st=_GS[_k];
+                const _lvPick=revLevel(gDepth[_k]);/* #553 entry 32 [Amber: flags/amber-553-card-shows-the-depth-held]: THE CARD SHOWS THE DEPTH THE STORED GRADES WERE MADE AT (the tally's dp), never a shallower last pick: a review reuses the deepest finished pass, so Quick picked after Deep still shows Deep grades and says Deep */const _lvHeld=(st&&st.src==='review'&&st.dp!=null)?revLevel(st.dp):0;const _lv=Math.max(_lvPick,_lvHeld);const _kept=_lvHeld>_lvPick;const _nar=vp.w<360;const _tight=_nar&&(g.acct||'').length>20;   /* a 21 to 25 character account on a 320 wide phone: the opponent keeps 1.6em and its brilliant mark is left out, so the account is still whole (measured: 25 characters are about 213 of the row's 272px) */const _sht=!wide&&vp.h<700;const _dt=_pg?pasteDay(g.day):g.date?new Date(g.date).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';const _split=!!st&&st.best!=null&&st.grt!=null;const _mut='rgba(255,255,255,.6)';
                 const _mv=[['bril','!!','#7be9f7','34,211,238',st?(st.bril||0):null,'brilliant'],['best','★','#7fdc7f','111,214,111',_split?st.best:null,'best'],['great','!','#93b9f3','93,147,232',_split?st.grt:null,'great'],['blun','??','#f49b92','236,92,78',st?(st.blun||0):null,'blunders']];
-                const _open=()=>pickCcGame(g);const _acct=g.acct?g.acct:(g.src==='li'?'Lichess':'Chess.com');
+                const _open=()=>{if(_ask){setPasteAsk(null);return;}pickCcGame(g);};const _acct=_pg?'Pasted':g.acct?g.acct:(g.src==='li'?'Lichess':'Chess.com');
                 const _tc=g.tc?tcLabel(/^correspondence$/i.test(g.tc)?'daily':g.tc):'';   /* Lichess's 'correspondence' is the game Chess.com calls 'daily'; at 15px the long word does not fit the middle of row 2 beside the button at 375 or at 320, so the card says Daily for both */
                 return(
                 <div key={i} data-ct="game-row" role="button" tabIndex={0} onClick={_open} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();_open();}}} style={{flexShrink:0,display:'grid',gridTemplateColumns:'minmax(56px,1fr) repeat(3,minmax(0,1fr))' /* batch 18 (#557 B2, gate 178): the badge's column is never under 56, so 'DRAW' (51.5 at 15px bold) sits inside its border (it was 52 and 44 wide at a 360 and a 320 phone at 125% text) */,columnGap:10,rowGap:_sht?4:8,padding:_sht?'8px 12px':12,borderRadius:14,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:'pointer',textAlign:'left',fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:15,boxShadow:SHADOW_BTN}}>
@@ -17415,19 +17468,21 @@ function AppMain(){
                       (296px card: a 16-character account, 'vs', the date and 2.5em of opponent measure about 254 of its 272). */}
                   <span data-ct="game-names" style={{gridColumn:'1 / -1',display:'flex',alignItems:'baseline',gap:6,minWidth:0,fontSize:15,fontWeight:400,lineHeight:'20px',whiteSpace:'nowrap'}}>
                     {st&&st.obril>0&&!_tight&&<span data-ct="opp-bril-mark" role="img" title="Your opponent played a brilliant move" aria-label="Your opponent played a brilliant move" style={{flexShrink:0,color:'rgba(123,233,247,.85)',fontWeight:700}}>!!</span>}
-                    <span data-ct="game-opp" style={{flex:'0 1 auto',minWidth:(info.opp||'').length>4?(_tight?'1.6em':'2.5em'):0,overflow:'hidden',textOverflow:'ellipsis',color:'#fff'}}>{info.opp?info.opp:(g.white+' vs '+g.black)}</span>
+                    <span data-ct="game-opp" style={{flex:'0 1 auto',minWidth:(info.opp||'').length>4?(_tight?'1.6em':'2.5em'):0,overflow:'hidden',textOverflow:'ellipsis',color:'#fff'}}>{info.opp?info.opp:((g.white||'White')+' vs '+(g.black||'Black'))}</span>
                     <span aria-hidden={info.opp?undefined:'true'} style={{flexShrink:0,color:_mut}}>{info.opp?'vs':'·'}</span>
-                    <span data-ct="game-src" style={{flexShrink:0,color:g.src==='li'?'#c9b6ff':'#9bd6a0'}}>{_acct}</span>
+                    <span data-ct="game-src" style={{flexShrink:0,color:_pg?PASTE_INK:g.src==='li'?'#c9b6ff':'#9bd6a0'}}>{_acct}</span>
                     {_nm&&<span data-ct="game-notmine" title="Not your account: this game stays out of your mistakes drill and brilliant moves" style={{flex:'0 4 auto',minWidth:0,overflow:'hidden',textOverflow:'ellipsis',color:_mut}}>(not mine)</span>/* the one other text that may give way, as on the old card: it shrinks (an ellipsis) before the opponent's name does */}
                     {_nar&&_dt&&_acct.length<=(vp.w>=320?16:Math.floor((vp.w-189)/7.73))/* batch 18 (#557 B2, gate 178): under 320 wide the date shows only beside an account that leaves it room (7.73px a character; the opponent's 2.5em, 'vs', the date and the gaps are 149, and the date may use 8 of the card's 12px padding): a 320 phone at 125% text (256) takes 8 characters, a 360 at 125% (288) 12 - at 256 'Dec 20' ran 22px past the card beside a 12-character account; at 320 and over the 16 above is unchanged */&&<span data-ct="game-date" style={{flexShrink:0,marginLeft:'auto',paddingLeft:4,color:_mut}}>{_dt}</span>}
                   </span>
                   <span data-ct="game-badge" style={{gridColumn:'1',height:30,boxSizing:'border-box',display:'flex',alignItems:'center',justifyContent:'center',fontSize:15,fontWeight:700,whiteSpace:'nowrap',color:bd.c,background:bd.bg,border:'1px solid '+bd.br,borderRadius:8}}>{bd.t}</span>
-                  <span data-ct="game-meta" style={{gridColumn:'2 / -1',height:30,display:'flex',alignItems:'center',gap:8,minWidth:0}}>
+                  {_ask?(<span data-ct="game-ask" style={{gridColumn:'2 / -1',height:30,lineHeight:'30px',fontSize:15,fontWeight:700,color:'#fff',whiteSpace:'nowrap'}}>Remove this game?</span>):(<span data-ct="game-meta" style={{gridColumn:'2 / -1',height:30,display:'flex',alignItems:'center',gap:8,minWidth:0}}>
                     <span data-ct="game-sub" style={{flex:'1 1 auto',minWidth:0,height:30,display:'flex',flexWrap:'wrap',alignItems:'center',alignContent:'flex-start',columnGap:8,overflow:'hidden',fontSize:15,lineHeight:'30px',color:_mut,whiteSpace:'nowrap'}}>
                       {info.userColor&&<span data-ct="game-color" data-color={info.userColor} role="img" aria-label={info.userColor==='w'?'played White':'played Black'} title={info.userColor==='w'?'played White':'played Black'} style={{flexShrink:0,alignSelf:'center',boxSizing:'border-box',width:12,height:12,margin:'9px 0',borderRadius:2,background:info.userColor==='w'?'#f2f2f2':'#141414',border:'1px solid '+(info.userColor==='w'?'rgba(255,255,255,.9)':'rgba(255,255,255,.55)')}}/>}
                       {_tc&&<span data-ct="game-tc" style={{flexShrink:0}}>{_tc}</span>}
                       {!_nar&&_dt&&<span data-ct="game-date" style={{flexShrink:0}}>{_dt}</span>}
                     </span>
+                    {_pg&&(<button data-ct="game-remove" aria-label="Remove this pasted game" title="Remove this pasted game" onClick={e=>{e.stopPropagation();setDepthMenu(null);setPasteAsk(g.id);}} style={{flexShrink:0,padding:7,margin:-7,background:'none',border:'none',cursor:'pointer',position:'relative',zIndex:1}}>
+                      <span aria-hidden="true" style={{display:'flex',alignItems:'center',justifyContent:'center',width:30,height:30,boxSizing:'border-box',borderRadius:9,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.2)',color:'rgba(255,255,255,.8)'}}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 4.2h11M6 4V2.4h4V4M4 4.2l.7 9.2h6.6l.7-9.2M6.7 6.8v4M9.3 6.8v4"/></svg></span></button>)}{/* RV57: the bin, 30 in a 44 tap box beside the depth button (the same idiom); it asks first, on this card */}
                     {/* the depth button: Fetch's look (btn's accent primary, so it follows whatever the primary buttons become), 30px tall inside a 44px tap box
                         (padding cancelled by an equal negative margin, the Filter button's idiom, so row 2 keeps its 30px). */}
                     <button data-ct="game-depth" data-level={_lv} aria-haspopup="menu" aria-expanded={depthMenu&&depthMenu.key===_k?'true':'false'} data-kept={_kept?'1':'0'} title={_kept?(REV_DEPTHS[_lv].name+' grades kept: '+REV_DEPTHS[_lvPick].name+' was picked, but the deeper review is held'):undefined} aria-label={'Review depth: '+REV_DEPTHS[_lv].name+(_kept?' ('+REV_DEPTHS[_lvPick].name+' was picked; the deeper grades are kept)':'')}
@@ -17435,16 +17490,17 @@ function AppMain(){
                       style={{flexShrink:0,padding:'7px 0',margin:'-7px 0',background:'none',border:'none',cursor:'pointer',position:'relative',zIndex:1}}>
                       <span data-ct="game-depth-face" style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),minHeight:0,height:30,width:_nar?88:100,boxSizing:'border-box',padding:0,borderRadius:9,fontSize:15,fontWeight:800,letterSpacing:0,gap:4}}>{REV_DEPTHS[_lv].name}<span aria-hidden="true">{'▾'}</span></span>
                     </button>
-                  </span>
+                  </span>)}
                   {/* the four boxes are grid children through a box-less group that keeps the counts' own hook: a review's (gstat-rev), the background
                       estimate's (gstat-est), or none yet (gstat-slot). The card no longer SHOWS which - his round-6 card has no approximate mark. */}
-                  <span data-ct={st?(st.src!=='review'?'gstat-est':'gstat-rev'):'gstat-slot'} style={{display:'contents'}}>{_mv.map(([id,gl,col,rgb,n,word])=>(<span key={id} data-ct={'gstat-'+id} data-known={n==null?'0':'1'} title={n==null?('The '+word+' count is not known yet'):(n+' '+word)} aria-label={n==null?(word+' not counted yet'):(n+' '+word)} style={{height:30,boxSizing:'border-box',display:'flex',alignItems:'center',justifyContent:'center',fontSize:15,fontWeight:700,whiteSpace:'nowrap',color:n?col:'rgba(255,255,255,.62)',background:n?'rgba('+rgb+',.14)':'rgba(255,255,255,.04)',border:'1px solid '+(n?'rgba('+rgb+',.45)':'rgba(255,255,255,.14)'),borderRadius:8 /* #554 item 119 (his FAINT-TEXT pick): a zero count is plain grey on a plain box (4.98:1), not its colour at .42 opacity (1.89 to 2.39:1); great and blunder inks lightened to 4.64:1 on their own tint (were 4.50 and 4.09) */}}>{gl+' '+(n==null?'-':n)}</span>))}</span>
+                  {_ask?[['game-keep','Keep','1 / 3',()=>setPasteAsk(null),'rgba(255,255,255,.08)','rgba(255,255,255,.24)'],['game-remove-yes','Remove','3 / 5',()=>pasteDrop(g.id),'rgba(236,92,78,.24)','rgba(236,92,78,.6)']].map(([ct,l,col,fn,bg,br])=>(<button key={ct} data-ct={ct} onClick={e=>{e.stopPropagation();fn();}} style={{gridColumn:col,padding:'7px 0',margin:'-7px 0',background:'none',border:'none',cursor:'pointer',position:'relative',zIndex:1}}><span style={{display:'flex',alignItems:'center',justifyContent:'center',height:30,boxSizing:'border-box',borderRadius:9,background:bg,border:'1px solid '+br,color:'#fff',fontSize:15,fontWeight:700,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{l}</span></button>))/* RV57: in the counts' place, the same height: no card moves until he has answered */
+                  :<span data-ct={st?(st.src!=='review'?'gstat-est':'gstat-rev'):'gstat-slot'} style={{display:'contents'}}>{_mv.map(([id,gl,col,rgb,n,word])=>(<span key={id} data-ct={'gstat-'+id} data-known={n==null?'0':'1'} title={n==null?('The '+word+' count is not known yet'):(n+' '+word)} aria-label={n==null?(word+' not counted yet'):(n+' '+word)} style={{height:30,boxSizing:'border-box',display:'flex',alignItems:'center',justifyContent:'center',fontSize:15,fontWeight:700,whiteSpace:'nowrap',color:n?col:'rgba(255,255,255,.62)',background:n?'rgba('+rgb+',.14)':'rgba(255,255,255,.04)',border:'1px solid '+(n?'rgba('+rgb+',.45)':'rgba(255,255,255,.14)'),borderRadius:8 /* #554 item 119 (his FAINT-TEXT pick): a zero count is plain grey on a plain box (4.98:1), not its colour at .42 opacity (1.89 to 2.39:1); great and blunder inks lightened to 4.64:1 on their own tint (were 4.50 and 4.09) */}}>{gl+' '+(n==null?'-':n)}</span>))}</span>}
                 </div>);})}
               {/* THE DEPTH MENU, under the button it was opened from (above it when there is no room below): a label, then the four levels with
                   their rough times, the game's current one ticked. Picking another level stores it for that game and runs its review at
                   that depth; picking the current one, or a tap outside, only closes the menu. Fixed to the viewport, so the list's own
                   scroll box cannot cut it; a scroll or a resize closes it rather than leave it hanging off its button. */}
-              {depthMenu&&<DepthMenu m={depthMenu} cur={Math.max(revLevel(gDepth[depthMenu.key]),(()=>{const _s=(gameStatsRef.current||{})[depthMenu.key];return (_s&&_s.src==='review'&&_s.dp!=null)?revLevel(_s.dp):0;})())} onClose={()=>setDepthMenu(null)} onPick={(l)=>{const m=depthMenu;setDepthMenu(null);if(m.live){setGameDepth(m.key,l);liveOpen(m.g,l);return;}/* #554: a game in progress opens its review at the level picked */if(l!==revLevel(gDepth[m.key])){setGameDepth(m.key,l);pickCcGame(m.g,l);}}}/>}
+              {depthMenu&&<DepthMenu m={depthMenu} cur={Math.max(revLevel(gDepth[depthMenu.key]),(()=>{const _s=_GS[depthMenu.key];return (_s&&_s.src==='review'&&_s.dp!=null)?revLevel(_s.dp):0;})())} onClose={()=>setDepthMenu(null)} onPick={(l)=>{const m=depthMenu;setDepthMenu(null);if(m.live){setGameDepth(m.key,l);liveOpen(m.g,l);return;}/* #554: a game in progress opens its review at the level picked */if(l!==revLevel(gDepth[m.key])){setGameDepth(m.key,l);pickCcGame(m.g,l);}}}/>}
               {/* #549 item (78) work[3]: the list pages in the OLDEST direction by an explicit tap, at its end, never by scrolling
                   [Amber: flags/amber-549-review-load-older-games]. Shown only while acctCanGrow says a walk would bring something. 
                   WHILE THE WALK RUNS (olderBusy) the busy control stays and "Show N more" is withheld: acctStore publishes the merged rows
