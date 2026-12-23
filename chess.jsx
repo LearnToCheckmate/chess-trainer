@@ -1564,17 +1564,16 @@ function moveGist(pos,mv){
     }
     // --- a pawn taking one of the four central squares
     if(pc.t==='p'&&(mv.tr===3||mv.tr===4)&&(mv.tc===3||mv.tc===4))D.push({r:35,s:'stakes out the center'});
-    // --- a rook arriving on a file with no pawns left on it
-    if(pc.t==='r'){
+    // --- a rook arriving on a file with no pawns left on it (RV49: arriving - a rook that moves along its own file was on it already: 78 of the 137 sentences of his 40 games that said it)
+    if(pc.t==='r'&&mv.fc!==mv.tc){
       let pawns=0;for(let r=0;r<8;r++){const p=nb[r][mv.tc];if(p&&p.t==='p')pawns++;}
       if(pawns===0)D.push({r:38,s:'takes the open '+FILES[mv.tc]+' file'});
     }
-    // --- a passed pawn: nothing of theirs can stop it on its file or either neighbour
+    /* --- a passed pawn: nothing of theirs can stop it on its file or either neighbour. RV49: the move MAKES one only when the pawn was not passed before it; a pawn that
+       was passed already is pushed (62 of the 79 'makes a passed pawn' of his 40 games and the audit's), and when it captures, the capture is what is said */
     if(pc.t==='p'&&!mv.promo){
-      const dir=me==='w'?-1:1;let blocked=false;
-      for(let c=Math.max(0,mv.tc-1);c<=Math.min(7,mv.tc+1)&&!blocked;c++)
-        for(let r=mv.tr+dir;r>=0&&r<8;r+=dir){const p=nb[r][c];if(p&&p.t==='p'&&p.c===them){blocked=true;break;}}
-      if(!blocked&&Math.abs(mv.tr-homeR)>=3)D.push({r:55,s:'makes a passed pawn'});
+      const dir=me==='w'?-1:1;const free=(b,r0,c0)=>{for(let c=Math.max(0,c0-1);c<=Math.min(7,c0+1);c++)for(let r=r0+dir;r>=0&&r<8;r+=dir){const p=b[r][c];if(p&&p.t==='p'&&p.c===them)return false;}return true;};
+      if(Math.abs(mv.tr-homeR)>=3&&free(nb,mv.tr,mv.tc)){if(!free(pos.board,mv.fr,mv.fc))D.push({r:55,s:'makes a passed pawn'});else if(!cap)D.push({r:55,s:'pushes a passed pawn'});}
     }
     // --- what the piece now attacks. Cheapest useful reading of "creates a threat".
     let best=null;
@@ -2828,7 +2827,7 @@ function gistInContext(did,pos,mv,prev,next){
     // (1.Qf6+ Qxf6 read 'wins the queen' and 2.exf6+ 'wins the queen' again; 27 of 225 'wins' on the bench corpus) - it is a trade
     const pc=pos.board[mv.fr]&&pos.board[mv.fr][mv.fc];
     if(cap&&pc&&pc.t===cap.t&&next&&next.move&&next.move.tr===mv.tr&&next.move.tc===mv.tc&&!d.some(x=>/^takes (?:back|the new) /.test(x))){d=d.filter(x=>!/^wins the /.test(x));if(!d.some(x=>/^trades /.test(x)))d.unshift('trades the '+PNAME[cap.t]+'s');}
-    if(next&&next.move&&next.move.tr===mv.tr&&next.move.tc===mv.tc)d=d.filter(x=>!/^(chases|hits|pins) /.test(x)&&!(cap&&/^(takes the open|gets the|makes a passed) /.test(x)));   // RV49: a piece that captures and is taken there next holds no file, is out of no danger and is no passed pawn (18.Rxc7 Rxc7: 'moves White's rook out of danger')
+    if(next&&next.move&&next.move.tr===mv.tr&&next.move.tc===mv.tc)d=d.filter(x=>!/^(chases|hits|pins) /.test(x)&&!(cap&&/^(takes the open|gets the|makes a passed|pushes a passed) /.test(x)));   // RV49: a piece that captures and is taken there next holds no file, is out of no danger and is no passed pawn (18.Rxc7 Rxc7: 'moves White's rook out of danger')
     /* RV49: a capture is what the move did, so it leads: 'puts a pawn in the center, and trades pawns', 'backs up the queen, and gives up a rook for a knight' said it last, and
        with two other readings above it (10...dxe4) it was not said at all */
     const kc=took?d.findIndex(x=>/^(?:wins|trades|gives up|takes back|starts a trade|takes the (?!open ))/.test(x)):-1;if(kc>0)d.unshift(d.splice(kc,1)[0]);
@@ -2874,7 +2873,7 @@ function rtGist(cl,post,side,V){
   if((m=/^develops the (\w+)$/.exec(x)))return 'brings a '+m[1]+' out';
   if(/^stakes out the cent(re|er)$/.test(x))return 'puts a pawn in the center';
   if((m=/^takes the open (\w) file$/.exec(x)))return 'puts a rook on the open '+m[1]+' file';
-  if(x==='makes a passed pawn')return 'makes a passed pawn';
+  if(/^(?:makes|pushes) a passed pawn$/.test(x))return x;
   if(/^(?:takes the \w+ and )?makes a new \w+$/.test(x))return x;   // RV50: 'takes the rook and makes a new queen', the words of his record
   if((m=/^chases the (\w+) off ([a-h][1-8])$/.exec(x)))return 'attacks '+(side?V.P(side==='w'?'b':'w'):'the')+' '+m[1]+', so it has to move';
   if((m=/^hits the (\w+) on ([a-h][1-8])$/.exec(x)))return 'attacks '+own(m[2])+' '+m[1]+' on '+m[2];
@@ -3328,7 +3327,7 @@ function reviewText0(a,ctx){
     if(bmN&&!r.usedBest){let why='';try{const cb=concreteRead(ctx.pos,a.bestMove);if(cb&&cb.k==='take'){const tk=ctx.pos.board[a.bestMove.tr][a.bestMove.tc];why=tk?('it takes '+V.P(Ot)+' '+RT_PW[tk.t]+(a.bestMove.promo?(' and makes a new '+(PNAME[a.bestMove.promo]||'queen')):'')):'';}}catch(e){}   /* RV50 */
       if(!why&&ctx.pos&&a.bestMove){try{const gb=gistInContext((moveGist(ctx.pos,a.bestMove)||{}).did,ctx.pos,a.bestMove,ctx.prev,null);const g0=gb[0];
         const playedHas=(G.did||[]).some(x=>String(x).split(' ')[0]===String(g0||'').split(' ')[0]);   // H2 in its plain form: a reason the played move has too explains nothing
-        const quiet=g0&&/^(develops|stakes out|castles|takes the open|makes a passed|makes a new|gets the|defends the|hits the|pins the)/.test(g0);   // no capture accounting for a move not played: '...Qxd7 gives up a queen' read one square at one moment
+        const quiet=g0&&/^(develops|stakes out|castles|takes the open|makes a passed|pushes a passed|makes a new|gets the|defends the|hits the|pins the)/.test(g0);   // no capture accounting for a move not played: '...Qxd7 gives up a queen' read one square at one moment
         if(quiet&&!playedHas)why='it '+rtGist(g0,makeMove(ctx.pos,a.bestMove),M,V);
         }catch(e){}}
       better=theirs?('Better for them was '+bmN+(why?(': '+why):'')+'.'):why?(bmN+' was better: '+why+'.'):(bmN+' was the steadier move.');}

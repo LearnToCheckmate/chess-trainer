@@ -171,7 +171,7 @@ function sentences(rv){   // the shipped reviewText at every ply, with the move 
     const refuteDue=(_L==='Brilliant'||_L==='Great')&&!!(pos&&pl&&pl.move&&E.sacTaker(pos,pl.move));
     let r=null;try{r=E.reviewText(a,{mover:E.revMover(rv,ai)==='w'?'White':'Black',label:(cls&&cls.label)||null,moveNo:Math.floor((E.revBase(rv)+ai)/2)+1,opening:rv.openingName||null,
       userColor:(rv.summary&&rv.summary.userColor)||(rv.meta&&rv.meta.userColor)||null,pos,ply:pl,
-      prev:(ai>0&&rv.plies[ai-1]&&rv.positions)?{move:rv.plies[ai-1].move,pos:rv.positions[ai-1],chain:E.revChain(rv,ai-1)}:null,
+      prev:typeof E.revPrev==='function'?E.revPrev(rv,ai):(ai>0&&rv.plies[ai-1]&&rv.positions)?{move:rv.plies[ai-1].move,pos:rv.positions[ai-1],chain:E.revChain(rv,ai-1)}:null,   // RV49 (batch 18, B4): what the app hands it since, the whole run of captures on the square; the literal is for a control source from before it
       next:rv.analysis[ai+1],nextPly:rv.plies[ai+1],nextPos:rv.positions&&rv.positions[ai+1],refute:null,refuteDue,maxw:150});}catch(e){r={err:String(e).slice(0,160)};}
     out.push(r);}
   return out;}
