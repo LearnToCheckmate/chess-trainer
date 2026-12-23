@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -18509,5 +18509,5 @@
+           {(()=>{/* batch 18 DR10: always here, faded while the drill has nothing to deal, with a line under the name in place of the count, so the row is as tall at none as at three and nothing under it moves; a tap then says the whole line and opens nothing */
+             const _idle=mistakesIdle(myMistakes,mkDue.length,mkPlayN,!myMistakes.length&&mistakesHad(),dayNo(Date.now()));
+-            return(<button data-ct="mistakes-tile" data-idle={_idle?'1':undefined} onClick={()=>{if(_idle&&_idle[1])toast(_idle[1],'info',6000);else startMistakes();}} style={{position:'relative',flex:'1 1 0',minWidth:0,minHeight:46,boxSizing:'border-box',display:'flex',alignItems:'center',gap:10,padding:pairSq?'4px 10px 4px 4px':'4px 10px',borderRadius:14,background:_idle?'rgba(240,162,78,.05)':'linear-gradient(135deg,rgba(240,162,78,.2),rgba(240,162,78,.06))',border:'1px solid rgba(240,162,78,'+(_idle?.24:.45)+')',color:_idle?'rgba(255,255,255,.62)':'#fff',cursor:'pointer',textAlign:'left',boxShadow:_idle?'none':SHADOW_BOX}}>
++            return(<button data-ct="mistakes-tile" data-idle={_idle?'1':undefined} onClick={startMistakes} style={{position:'relative',flex:'1 1 0',minWidth:0,minHeight:46,boxSizing:'border-box',display:'flex',alignItems:'center',gap:10,padding:pairSq?'4px 10px 4px 4px':'4px 10px',borderRadius:14,background:_idle?'rgba(240,162,78,.05)':'linear-gradient(135deg,rgba(240,162,78,.2),rgba(240,162,78,.06))',border:'1px solid rgba(240,162,78,'+(_idle?.24:.45)+')',color:_idle?'rgba(255,255,255,.62)':'#fff',cursor:'pointer',textAlign:'left',boxShadow:_idle?'none':SHADOW_BOX}}>
+             {pairSq&&<span aria-hidden="true" style={{flexShrink:0,width:36,height:36,borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,background:'linear-gradient(150deg,#f59e0b,#b45309)',boxShadow:'0 4px 12px rgba(180,83,9,.4)',...(_idle?{opacity:.45,boxShadow:'none'}:null)}}>🎯</span>}{/* on a narrow column the two cards keep their words whole by dropping the icon square (pairSq) */}
+             <span style={{flex:1,minWidth:0}}>
