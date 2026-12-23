@@ -18,6 +18,7 @@ node gates/pairs/run-pairs.js --job <id>     # one job, gates/pairs/jobs/<id>.js
 node gates/pairs/run-pairs.js --all          # every job in gates/pairs/jobs/
 node gates/pairs/run-pairs.js --selftest     # the machine's own test: fixture gates, no browser, about 10 seconds
 node gates/pairs/run-pairs.js --apply-check  # every break of every job still applies to the base: nothing built or run, ~6 s
+node gates/pairs/recut.js                    # which breaks are stale and how each would be cut again with the same mutation (--write does it; --selftest), ~25 s
 ```
 
 **A retired job** lives in `gates/pairs/retired/`, which no option reads, with a `"retired"` field giving the date, the ruling and the reason;
@@ -27,7 +28,9 @@ its breaks stay in `breaks/` under the same paths, so moving the file back into 
 merges move its context, so at the landing head the job reads ERROR instead of CHECKED; #553 re-cut 19 by hand and #554 found 19
 more stale on its own fixes. It prints one `STALE`, `EMPTY`, `MISSING` or `BADJOB` line per bad break and exits 0 only when every
 break applies (and there is at least one). Re-cut a STALE break with the SAME mutation (the same `+`/`-` lines where the code still
-has them) and re-run its job. Its controls: `bash gates/pairs/selftest/apply-check-selftest.sh` (5 arms; `--jobs-dir <dir>` points
+has them) and re-run its job. `node gates/pairs/recut.js --write` does it for a break whose line only moved, or whose
+change still has its own words on both sides in one place (#557, QA18: 124 of 156 stale breaks on batch 18's merged tree); it names the rest for a
+person, and the ones it cut on an edited line, which want reading. The check's controls: `bash gates/pairs/selftest/apply-check-selftest.sh` (5 arms; `--jobs-dir <dir>` points
 it at another jobs dir).
 
 Options: `--base <ref>` grades that commit (default `HEAD`); `--keep` leaves the worktrees under `gates/pairs/.work/`;
