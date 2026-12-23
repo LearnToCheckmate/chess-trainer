@@ -50,7 +50,8 @@ def add(g, rows):
     for r in rows:
         x = his[r[0]]; n = len(M) + 1; ids.append(n)
         d = DATE[x['gid']].split('.'); cost = x['wdrop']
-        M[n] = dict(played=x['name'], missed=x['missed'], vs='v %s, %d %s' % (x['opp'], int(d[2]), MON[int(d[1]) - 1]), cost='cost %s of 100' % (('%.0f' % cost) if cost >= 10 else ('%.1f' % cost)), say=r[1], test=r[2] if len(r) > 2 else '', group=g, key=x['key'],
+        ev = lambda v: 'a forced mate' if v >= 99 else 'level' if abs(v) < 0.25 else '%.1f pawns %s' % (abs(v), 'ahead' if v > 0 else 'behind')
+        M[n] = dict(played=x['name'], missed=x['missed'], vs='v %s, %d %s' % (x['opp'], int(d[2]), MON[int(d[1]) - 1]), cost='cost %s of 100' % (('%.0f' % cost) if cost >= 10 else ('%.1f' % cost)), say=r[1], nums='With it: %s. After your move: %s.' % (ev(x['evBest']), ev(x['evPlayed'])), test=r[2] if len(r) > 2 else '', group=g, key=x['key'],
                     slug=re.sub(r'[^A-Za-z0-9]+', '-', '%s-missed-%s-v-%s' % (x['name'].replace('...', 'b'), x['missed'], x['opp'])).strip('-'))
         L.append(dict(n=n, gid=x['gid'], i=x['i'], uci=x['uci'], played=x['name'], missed=x['missed'], **({'last': 'a1h1'} if x['missed'] == 'Ng6+' else {})))
     groups[g] = ids

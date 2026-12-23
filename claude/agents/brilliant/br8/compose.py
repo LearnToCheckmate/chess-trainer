@@ -62,21 +62,26 @@ def sheet(s):
             d.text((x, yy), m['vs'] + ' · ' + m['cost'], font=f2, fill=DIM); yy += 28
             for l in say: d.text((x, yy), l, font=f3, fill=INK); yy += 26
         y += h
-    p = os.path.join(OUT, s['file']); im.quantize(192, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(p, optimize=True); print(p, im.size, os.path.getsize(p))
+    save(im, os.path.join(OUT, s['file']))
+def save(im, p):
+    im.quantize(256, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE).save(p, optimize=True); print(p, im.size, os.path.getsize(p))
 def phone(n, k, of):
-    m = CAP['m'][str(n)]; ph = Image.open(os.path.join(SH, 'phone-%s.png' % n)).convert('RGB'); bd = board(n, 750)
-    f1, f2, f3 = font(40, True), font(27), font(31); probe = ImageDraw.Draw(ph); G = 26
-    W = 750 * 2 + G * 3; say = wrap(probe, m['say'], f3, 750)
-    lab = font(25)
-    H = max(G + 60 + 44 + 34 + 750 + 24 + len(say) * 42 + 120, G + 34 + ph.size[1] + G)
+    m = CAP['m'][str(n)]; PW, G, B = 560, 26, 750
+    ph = Image.open(os.path.join(SH, 'phone-%s.png' % n)).convert('RGB'); ph = ph.resize((PW, round(ph.size[1] * PW / ph.size[0])), Image.LANCZOS); bd = board(n, B)
+    f1, f2, f3, lab = font(40, True), font(27), font(31), font(24); probe = ImageDraw.Draw(ph)
+    say, num = wrap(probe, m['say'], f3, B), wrap(probe, m['nums'], f2, B)
+    left = 58 + 46 + B + 18 + 42 + len(say) * 42 + 8 + len(num) * 36 + 40
+    H = G * 2 + max(left, 36 + ph.size[1]); W = B + PW + G * 3
     im = Image.new('RGB', (W, H), BG); d = ImageDraw.Draw(im); x, y = G, G
     spans(d, x, y, moves(m), f1); y += 58
     d.text((x, y), '%s · %s' % (m['vs'], m['cost']), font=f2, fill=DIM); y += 46
-    im.paste(bd, (x, y)); y += 750 + 20
-    spans(d, x, y, [('red', RED), (' is your move, ', DIM), ('blue', CYAN), (' the one the review marks', DIM)], lab); y += 46
+    im.paste(bd, (x, y)); y += B + 18
+    spans(d, x, y, [('Red', RED), (' is the move you played, ', DIM), ('blue', CYAN), (' the one the review marks.', DIM)], lab); y += 42
     for l in say: d.text((x, y), l, font=f3, fill=INK); y += 42
-    d.text((x, H - G - 32), 'BR8 · %d of %d' % (k, of), font=lab, fill=(96, 103, 114))
-    d.text((G * 2 + 750, G - 4), 'What your phone plays when you tap Show me', font=lab, fill=DIM); im.paste(ph, (G * 2 + 750, G + 34))
-    p = os.path.join(OUT, 'br8-%02d-%s.png' % (k, m['slug'])); im.quantize(200, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(p, optimize=True); print(p, im.size, os.path.getsize(p))
+    y += 8
+    for l in num: d.text((x, y), l, font=f2, fill=DIM); y += 36
+    d.text((x, H - G - 26), '%d of %d' % (k, of), font=lab, fill=(110, 117, 128))
+    d.text((G * 2 + B, G), 'On your phone, after you tap Show me', font=lab, fill=DIM); im.paste(ph, (G * 2 + B, G + 36))
+    save(im, os.path.join(OUT, 'br8-%02d-%s.png' % (k, m['slug'])))
 for s in CAP.get('sheets', []): sheet(s)
 for k, n in enumerate(CAP.get('phones', []), 1): phone(n, k, len(CAP['phones']))
