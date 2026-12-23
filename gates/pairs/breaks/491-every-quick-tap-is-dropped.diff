@@ -1,9 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index b9135371..39b91d23 100644
+index eb039a89..8142e1b8 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7505,3 +7505,3 @@ function tapGuard(w){const d=w.document;let el=null,board=null,x=0,y=0,t=-1e9,dr
+@@ -7590,3 +7590,3 @@ function tapGuard(w){const d=w.document;let el=null,board=null,x=0,y=0,t=-1e9,dr
      const r=el.getBoundingClientRect(),h=d.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&(el.contains(h)||h.contains(el));};
 -  const down=(e)=>{if(e.isPrimary===false)return;const n=near(e.target);drop=!!n&&now()-t<TAP_AGAIN_MS&&Math.abs(e.clientX-x)<=TAP_NEAR&&Math.abs(e.clientY-y)<=TAP_NEAR&&!there(n);
 +  const down=(e)=>{if(e.isPrimary===false)return;const n=near(e.target);drop=!!n&&now()-t<TAP_AGAIN_MS&&Math.abs(e.clientX-x)<=TAP_NEAR&&Math.abs(e.clientY-y)<=TAP_NEAR;
      if(drop){e.stopPropagation();return;}
+@@ -7613,3 +7613,3 @@ function coverGuard(w){const d=w.document,root=d.getElementById('root');if(!root
+       const free=[...root.querySelectorAll(FOCUS_SEL)].filter(e=>!top.contains(e)&&pressed(e));
+-      const cut=(e)=>{const on=free.filter(f=>e.contains(f));if(!on.length){e.inert=true;off.add(e);}else if(!on.includes(e))for(const k of e.children)cut(k);};
++      const cut=(e)=>{const on=free.filter(f=>e.contains(f));if(!on.length){if(!pressed(e)){e.inert=true;off.add(e);}}else if(!on.includes(e))for(const k of e.children)cut(k);};   /* a bubble with no button of its own that shows over the layer stays on too */
+       for(let p=top;p&&p!==root&&p.parentElement;p=p.parentElement)for(const e of p.parentElement.children)if(e!==p)cut(e);}

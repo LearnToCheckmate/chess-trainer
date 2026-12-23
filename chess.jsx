@@ -7780,7 +7780,7 @@ function coverGuard(w){const d=w.document,root=d.getElementById('root');if(!root
   const pass=()=>{for(const e of off)e.inert=false;off.clear();const was=top;top=onTop();
     if(top){const a=d.activeElement;if(top!==was&&a&&a!==d.body&&root.contains(a)&&!top.contains(a)&&!back.some(b=>b.over===top))back.push({over:top,el:a});
       const free=[...root.querySelectorAll(FOCUS_SEL)].filter(e=>!top.contains(e)&&pressed(e));
-      const cut=(e)=>{const on=free.filter(f=>e.contains(f));if(!on.length){e.inert=true;off.add(e);}else if(!on.includes(e))for(const k of e.children)cut(k);};
+      const cut=(e)=>{const on=free.filter(f=>e.contains(f));if(!on.length){if(!pressed(e)){e.inert=true;off.add(e);}}else if(!on.includes(e))for(const k of e.children)cut(k);};   /* a bubble with no button of its own that shows over the layer stays on too */
       for(let p=top;p&&p!==root&&p.parentElement;p=p.parentElement)for(const e of p.parentElement.children)if(e!==p)cut(e);}
     for(let i=back.length-1;i>=0;i--){const b=back[i];if(b.over.isConnected)continue;
       if(top&&b.el.isConnected&&b.el.closest('[inert]')&&!back.some(x=>x.over===top)){b.over=top;continue;}   /* one sheet made way for the next: it is owed when that one closes */
