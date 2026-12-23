@@ -193,7 +193,7 @@ L.run(async()=>{
       // (m) the icon row for the foot's measured width
       {const fw=w.foot.w;const prac=/^practice/.test(st);const want=prac?(st==='practice-end'?PRAC_END:PRAC):(fw>=360?DEMO7:DEMO5);const got=w.ib.map(x=>x.a.replace(/^Next lesson.*$/,'Next lesson'));
         const cb=w.cb;const row3=cb.length===3&&/^Previous lesson/.test(cb[0].a)&&/^Lesson \d+ of \d+, .+: choose a lesson$/.test(cb[1].a)&&/^Next lesson/.test(cb[2].a);
-        const words=row3&&/Previous/.test(cb[0].tx)&&/Next/.test(cb[2].tx),noWords=row3&&!/Previous/.test(cb[0].tx)&&!/Next/.test(cb[2].tx);const wordsOk=fw>=330?words:noWords;
+        const words=row3&&cb[0].tx==='Previous'&&cb[2].tx==='Next',noWords=row3&&cb[0].tx===''&&cb[2].tx==='';   /* the arrow alone, or the arrow and exactly its word: anything else is neither */const wordsOk=fw>=330?words:noWords;
         L.say(JSON.stringify(got)===JSON.stringify(want)&&row3&&wordsOk,P+'TC-LS12n the foot measures '+fw+' wide, so the icon row is ['+want.join(', ')+'] - it is ['+got.join(', ')+']; the lesson row is ['+cb.map(x=>x.a.replace(/:.*/,'')).join(', ')+'] with the words Previous and Next '+(fw>=330?'drawn (330 or more of foot)':'not drawn (under 330 of foot)')+' - '+(words?'drawn':noWords?'not drawn':'ONE OF THE TWO'),{fw,got,want});}
     }
     if(!C.quick){
