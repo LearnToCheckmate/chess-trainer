@@ -354,7 +354,8 @@ const DEAD=(b)=>b.page.evaluate(()=>{
 
 // #550 jobs/build-home-one-today-card: THE 1/5 STRIP LEAVES HOME. It is looked for two ways, so a strip that loses its title, or a
 // title-less re-wording of it, is still seen: its title "Today's progress", and its WORDS anywhere in the overlay - a number over the
-// five-a-day goal ('2/5') or an XP figure. Those two numbers stay on the Puzzles roadmap header (TC-HM-047), never on Home.
+// five-a-day goal ('2/5') or an XP figure. XP stays on the Puzzles roadmap header (TC-HM-047), never on Home; the five-a-day goal stood there too
+// until batch 18 PZ16 (his answer A to question 270, one daily goal), which took it off every screen (gate 499).
 const STREAK=(b)=>b.page.evaluate(()=>{
   const r1=(n)=>Math.round(n*10)/10;
   const ov=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='500');
@@ -880,13 +881,14 @@ if(blk('E'))for(const geo of ['se','kunal730'])ST.play('E '+geo,()=>blkE(geo));
 const blkF047=async()=>{
   // #550 jobs/build-home-one-today-card: the strip that this tap used to be on has left Home. What it carried - XP and the five-a-day goal -
   // stays on the Puzzles roadmap header, and the Today card with its lesson done is what takes the player there.
+  // RE-KEYED [batch 18 PZ16, his question 270 answer A]: the header carries XP and Home's own day - '4-day streak 1 of 3' - where the five-a-day goal ('2 / 5') stood.
   const b=await launch({geo:'kunal730',name:'home-f-streaktap',store:{ct_daily:{date:TODAY,streak:4,count:2},ct_daily3:{date:TODAY,lesson:1,puz:0},
     'chesstrainer.progress.v1':{solved:{g0:1,g1:1},streak:2,best:3,xp:120,online:0,onlineIds:{}}}});
   await b.open();await SEEDED(b);
   const tapped=await TAP(b,/^🔥 .*\bToday 1 of 3\b/,1400);
   const txt=await rootText(b);
-  L.say(tapped&&!await homeUp(b)&&/4-day streak 2 \/ 5/.test(txt)&&/⭐ 120 XP/.test(txt),
-    '375x730: TC-HM-047 with today\'s lesson done, the Today card goes to the puzzle roadmap - and the roadmap header carries what left Home: "⭐ 120 XP" and the five-a-day goal "4-day streak 2 / 5"',{tapped,txt:txt.slice(0,140)});
+  L.say(tapped&&!await homeUp(b)&&/📅 Today · 4-day streak 1 of 3/.test(txt)&&/⭐ 120 XP/.test(txt),
+    '375x730: TC-HM-047 with today\'s lesson done, the Today card goes to the puzzle roadmap - and the roadmap header carries "⭐ 120 XP" and the same day as the card, "Today · 4-day streak 1 of 3"',{tapped,txt:txt.slice(0,140)});
   await b.close();
 }
 if(blk('F'))ST.play('F TC-HM-047',blkF047);
@@ -1250,7 +1252,7 @@ const WHERE=(b)=>b.page.evaluate(()=>{
   return {home:!!ov,homeCoversMiddle:!!(ov&&mid&&ov.contains(mid)),
     lesson:q('[data-ct="lesson-note"]'),
     learn:/What do you want to learn\?/.test(t),
-    puzzle:/Puzzle goal|Daily goal/.test(t)&&/Rank/.test(t),   /* #550 TXT-26: 'Daily goal' on Puzzles reads 'Puzzle goal' */
+    puzzle:/📅 (Today|Puzzle goal|Daily goal)/.test(t)&&/Rank/.test(t),   /* #550 TXT-26: 'Daily goal' on Puzzles reads 'Puzzle goal'; batch 18 PZ16: 'Today' */
     review:/Review any game, from anywhere|Analyze game/.test(t)||q('[data-ct="rev-row1"]'),   /* batch 13 (Q25 B): the heading line is cut */
     play:q('[data-ct="setup-sheet"]')||q('[data-ct="play-home"]'),
     look:q('[data-ct="look"]'),

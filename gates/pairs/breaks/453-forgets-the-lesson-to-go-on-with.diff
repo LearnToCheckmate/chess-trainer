@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2002f21..e89cda7 100644
+index 73d4985..518e58f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14980,5 +14980,5 @@ function AppMain(){
-               const _today=(()=>{const t=dstr(new Date());const d=(daily3&&daily3.date===t)?daily3:{lesson:0,puz:0};const L=d.lesson>=1,P1=d.puz>=1,P2=d.puz>=2;const allDone=L&&P1&&P2;const nDone=(L?1:0)+(P1?1:0)+(P2?1:0);
-               const _ds=(daily&&daily.streak)||0;const _cont=(!L&&!!lastLessonName) /* batch 17 SP1: the name, drawn before the library loads */;
+@@ -16786,5 +16786,5 @@ function AppMain(){
+               const _today=(()=>{const {L,P1,P2,done:allDone,streak:_ds,say:_say3}=today3();   /* PZ16: the one count Puzzles, the coach and Review's wait screen read as well */
+               const _cont=(!L&&!!lastLessonName) /* batch 17 SP1: the name, drawn before the library loads */;
 -              const goNext=()=>{if(!L&&!_cont&&_first){_first();return;}   /* HM11: a new player's lesson for today is his first lesson, not Discover */
 +              const goNext=()=>{if(!L&&_first){_first();return;}   /* HM11: a new player's lesson for today is his first lesson, not Discover */
                  setHomeScreen(false);if(!L&&_cont){setMode('learn');selectOpening(lastLesson);}else if(!L){setMode('learn');setOpenIdx(null);}else{setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}};

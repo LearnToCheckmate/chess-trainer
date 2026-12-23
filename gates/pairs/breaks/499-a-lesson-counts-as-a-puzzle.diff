@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 73d4985..1a7a1b5 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9519,5 +9519,5 @@ function AppMain(){
+      streak reads it here: L the lesson, P1 and P2 the two puzzles, n how many of the three are done, left what is still to do, in words. ct_daily.count is still kept and
+      shown nowhere. */
+-  const today3=()=>{const d=(daily3&&daily3.date===dstr(new Date()))?daily3:{lesson:0,puz:0};const L=d.lesson>=1,P1=d.puz>=1,P2=d.puz>=2;const n=(L?1:0)+(P1?1:0)+(P2?1:0);
++  const today3=()=>{const d=(daily3&&daily3.date===dstr(new Date()))?daily3:{lesson:0,puz:0};const _c=((daily&&daily.date===dstr(new Date()))?(daily.count||0):0),L=_c>=1,P1=_c>=2,P2=_c>=3;const n=(L?1:0)+(P1?1:0)+(P2?1:0);
+     return {L,P1,P2,n,done:n===3,streak:(daily&&daily.streak)||0,say:'Today '+n+' of 3',left:[L?'':'a lesson',P2?'':P1?'a puzzle':'2 puzzles'].filter(Boolean).join(' and ')};};
+   const [coachHidden,setCoachHidden]=useState(()=>{try{return localStorage.getItem('ct_coach_dismiss')===dstr(new Date());}catch{return false;}});

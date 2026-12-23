@@ -3141,6 +3141,15 @@ As a player who has found the right first move, I see Black's reply on the board
 - Show answer shows the move I am on: the first, or the follow-up. (TC-TS6k)
 - Each reply is the best Black has and each follow-up the best White has, by the engine. (TC-TS6n, TC-TS6o)
 
+### US-R309 I have one daily goal, and every screen gives it the same number
+*Added in batch 18 (#557, builder seat B13), jobs/one-daily-goal-puzzles-and-the-coach-show-the-daily-3-2026-12-23 (PZ16): Kunal's answer A to question 270, 23 Dec 2026, one goal, from the app audit's finding A1-01 - "Take the 5 a day Puzzle goal off the screens. Puzzles' top card shows the day's Daily 3 in its place, from the same count Home reads, with the same number (1 of 3) and the bar a third full for each step done; the coach screen says the same in place of 'Solve 5 more puzzles to finish today's goal'." Until then one finished lesson read 1 of 3 on Home and 1 / 5 on Puzzles, where it had counted as a puzzle.*
+As a player with a few minutes a day, I have one goal for the day - a lesson and two puzzles - and wherever I look it says how far I am.
+- Home, Puzzles, the coach and the screen that waits for a review say the same number of 3. (TC-PZ16b, TC-PZ16i)
+- On Puzzles the bar is a third full for each of the three I have done. (TC-PZ16e)
+- The coach says what is left in words, with a button that goes there; when the three are done it says so. (TC-PZ16d)
+- My day streak is one number on all of them. (TC-PZ16c)
+- A lesson counts as the lesson and never as a puzzle, and no screen counts to five any more. (TC-PZ16b, TC-PZ16f, TC-PZ16h)
+
 ### US-R306 A puzzle's hint is about the move I have to find now
 *Added in batch 18 (#557, builder seat B14), jobs/a-puzzle-hint-is-about-the-move-now-needed-2026-12-23 (PZ15), one of the audit's 47 other fixes Kunal picked on Wed 23 Dec 2026 (question 267, his B; the app audit's A4-02): "The hint clears when its move has been played. On a later move, Hint writes a new one from the position on the board, by the same reading the app makes for the first move. If none can be written it says 'Good. Now finish it: look for the next forcing move.'" Until then each puzzle had one hint, for its first move: on the second it still said "mate in two" with mate in one left, or named a piece already taken. 799 of the 890 puzzles have two or more moves to find.*
 As a player who has found the first move of a puzzle, I tap Hint and it helps me with the second.
