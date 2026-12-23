@@ -356,6 +356,7 @@ US-LS-12  a lesson left mid-practice - closed with X, or left for Home and re-re
 US-LS-13  every move of every lesson line and every variation line is legal in its own position, replayed with the app's own move code - a lesson never stops at a move that does not exist (#550; jobs/lessons-teach-the-finish-not-the-method-2026-09-24 work item 4). (95-lesson-lines-legal.js TC-LS-059)
 US-LS-14  the 'Line learned' toast after a practice line shows over the centre of the board for its three seconds, the way a game result does, and closes by itself (#550 answer a11, Kunal's card on build__1794388896663-q11; jobs/explanation-boxes-must-not-time-out-2026-09-24). (105-bank-toast-over-the-board.js TC-LS-060)
 US-LS-15  in the Medieval skin the four Discover tiles draw their own painted shields on banner cloth (Kunal's pick, medieval-b); the Classic and Playful skins keep today's icons (#550 answer a22, jobs/discover-tile-icons-should-match-each-theme-2026-11-11). Since batch 18 HM10 there are five tiles - Read chess notation is the fifth - and each set draws the fifth too. (108-medieval-discover-icons.js TC-LS-061)
+US-LS-16  every text of the lessons reads in whole sentences: none opens with Though, Although or Whereas and stops before its main clause, and no bracket inside a sentence holds two (batch 18 LS23, jobs/four-broken-sentences-in-lesson-text-are-joined-2026-12-23, the app audit's A5-12: the Halloween Gambit card, the Danish Gambit's 5.Bxb2, the Evans Gambit's Ba3 and the Englund Gambit's 6.Nc3; the first name on the Halloween Gambit card stays, his answer to question 275). (95-lesson-lines-legal.js TC-LS23a)
 
 The Play header numbers its ten lines 1 to 10 under the heading "US-PL-01 … US-PL-10"; line n is US-PL-0n, which
 is how the gate's own comments use them (TC-PL-009 under US-PL-04, TC-PL-012 under US-PL-06). US-PL-02 and
@@ -2000,6 +2001,8 @@ As a player in the middle of a lesson, I can try a move of my own on the board a
 - When I close the lesson, the list is where I tapped its row, also after I analyzed. (TC-LS19-09)
 - With the phone held sideways every row of the analysis board fits the screen, the buttons at the foot whole. (TC-LS19-01)
 - Stepping quickly through a lesson stops nothing else the app had timed, such as the book's answer. (TC-LS19-01)
+- Whatever the lesson was waiting for when I left is there when I come back: the king getting ready, or the way out of a refused move. It never stays stuck. (TC-LS19-10)
+- A finish the app is still playing out moves only its own lesson's board, not the analysis board and not a game I take up again, and goes on when I am back. (TC-LS19-11)
 ### US-R88 The grade table's White and Black headers sit over their own numbers
 *Added #547, from jobs/review-grade-table-header-and-colour (part 1; the Excellent colour, part 2, is an amber product change left for the Desk route).*
 As a player reading the grade table, each column's header is directly above its numbers.
@@ -2322,6 +2325,7 @@ As a player practising lessons, a lesson I banked today banks again once I have 
 - With another lesson finished after today's bank, the line banks another day today, which counts toward Mastered; each later bank needs another lesson finished in between. (TC-R191b)
 - A bank stored before this change waits for tomorrow, as it did. (TC-R191c)
 - A clean hints-on run offers "Bank it" in the lesson row; it restarts the line with the hint off, and a clean run then banks. (TC-R191d)
+- A line that the app plays on to mate after my last move is counted once, as any other: a run with a wrong try or with hints banks nothing, and a clean first run is not called banked already. (TC-R191e, batch 18)
 
 ### US-R125 On my phone the review is the streamlined view: the board edge to edge and the move list right under it
 *Added #550 answer a21 (Kunal on the Desk, B10-Q21: "Option B: the move list under the board"; jobs/a-streamlined-board-view-like-chesscoms-2026-11-11).*
@@ -3189,6 +3193,14 @@ As a player reading a review, the numbers and names I am shown are the ones of m
 - While a review runs the line counts moves, "Analyzing move 9 of 17", and its first promise of time goes by the game's length until the app has measured its own pace. (TC-RV62a, TC-RV62b, TC-RV62c)
 - On the summary each player's name is on one line, cut with dots where it does not fit, with the result beside it; two ordinary names read as they did. (TC-RV62d, TC-RV62e, TC-RV62f)
 - The engine's line and the best three lines are numbered from the move on the board, also where the same position came up earlier in the game. (TC-RV62g, TC-RV62h, TC-RV62i)
+### US-R315 In the mistakes drill the kinds are easy to tap, and the empty ones are out of the way
+*Added in batch 18 (#557, builder seat B8), jobs/the-drills-kinds-are-44-tall-and-the-empty-ones-fold-2026-12-23 (DR9): Kunal's answer A on question 272, 23 Dec 2026, "44 tall, empties folded", from the app audit's A4-06. On his phone the kinds over the board were 31 points tall, and the eight he had no card of stood in the row as chips that did nothing, 878 points long on a screen of 375.*
+As a player going through my own mistakes, I pick one kind of mistake with a thumb, and see only the kinds I have.
+- Each kind over the board is 44 points tall, on every phone but the smallest (320 by 568), where it stays 32: the board keeps its place and its full size first. (TC-DR9b, TC-DR9e)
+- The kinds I have no card of are one faded chip at the end that says how many: "7 more: none yet". (TC-DR9c, TC-DR9h)
+- With two kinds filled the whole row is on the screen. (TC-DR9d)
+- The task above it is whole, in a box without spare room. (TC-DR9f)
+- A tap on a kind deals only its cards; nothing else moves. (TC-DR9g)
 ### US-R286 Every button takes a thumb, on the screens the audit named
 *Added in batch 18 (#557, builder seat B8), jobs/every-control-reaches-44-points-2026-12-23 (LY31): Kunal's answer B on question 267, 23 Dec 2026, from the app audit's A1-10, A2-08, A2-11, A3-10, A5-10 and A7-13 - "Raise the touch height to 44 points, keeping the drawn size where that is enough". On those screens the smallest was 16 points tall: the Strength slider, and each move of the moves row in a Coach mode game. With them the small buttons of Friends, Play nearby and Tournaments, found by builder seat B2 in this batch.*
 As a player, I hit the button I aim at the first time, with a thumb, however I hold the phone.

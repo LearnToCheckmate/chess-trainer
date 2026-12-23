@@ -1,7 +1,7 @@
 'use strict';
 // GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: its assertions read the app's lesson banking rules, which the screen size does not change, so his phone (kunal761, 375x761, R19) is the one geometry; the layout at other widths is the sweep gates' (26, 35, 177/178).
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#554 B2 item 62; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: every launch in this file passes ct_pool (recounted at #554 by reading every L.launch's store), so the app runs its POOLED Stockfish path and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Its assertions do NOT depend on that branch: it plays a lesson line and reads the banking note: no engine search enters what it asserts.
-// gates/regress/111-bank-after-another-lesson.js - ANOTHER LESSON UNLOCKS A SECOND BANK TODAY; A CLEAN HINTS-ON RUN OFFERS "BANK IT". TC-R191a..d, US-R124.
+// gates/regress/111-bank-after-another-lesson.js - ANOTHER LESSON UNLOCKS A SECOND BANK TODAY; A CLEAN HINTS-ON RUN OFFERS "BANK IT"; A LINE IS COUNTED ONCE. TC-R191a..e, US-R124.
 //
 // WHY [#550, answer a33 of directOpening_2026_11_11_batch10; Kunal on build__1794388896663-q33, 11 Nov 2026: "build both. Finishing a
 // different lesson can bank the day, and after a clean run with hints on a line suggests a hint-free run to bank it"; FEEDBACK-INBOX
@@ -17,6 +17,11 @@
 //  (d) TC-R191d no bank yet, Hints switched ON at move 0, the line played clean: the note says hints were on, the row offers
 //      [data-ct=lesson-bank-it] on screen and at least 44px tall; tapping it restarts the line with the hint off, and playing it
 //      through banks today (days 1).
+//  (e) TC-R191e A LINE WHOSE FINISH IS PLAYED OUT AFTER IT (the Traxler Counterattack: 7...Qh4, and the app plays on to the mate) is counted once [batch 18, B11; the
+//      final read of 23 Dec 2026]: the app counted it twice, the first time clearing the run's marks and the second reading them clean - so a run with a wrong try, or with
+//      the hints on, banked a flawless day, and a clean one read "Today is already banked". Its last move is played, from the place where the lesson was left (LS18), three
+//      times: clean - one day, Flawless, and not already banked; after a wrong try - no day, and the note says a wrong try slipped in; with the bulb on - no day, and the
+//      note says hints were on.
 // DENOMINATOR per launch: the run reached Complete!.
 // CONTROL-RECORD: d11f418 2026-11-11 total=11 red=4 scope=trial:a4e7036429a0 how=#550 answer a33: the tree before it (a32 only) - 'Today is already banked, tomorrow counts next' with or without another lesson, so TC-R191a and TC-R191b are red; no Bank it, so both TC-R191d lines are red; the four DENOMINATORS, TC-R191c (the legacy bank still waits) and zero-errors green. On t52 (28378590a526) 11 of 11 green
 const L=require('../lib');const D=require('../drive/lesson');
@@ -56,5 +61,18 @@ L.run(async()=>{
   L.say(d0.length===0&&again&&/Complete!/.test(n3)&&!/Hints were on/.test(n3)&&d1.length===1&&d1[0]===T,'TC-R191d Bank it restarts the line with the hint off, and the clean run banks today (days '+d0.length+' -> '+d1.length+')',{d0,again,n3:n3.slice(0,200),d1});
   L.say(b.errs.length===0,'TC-R191 zero app errors',b.errs.slice(0,3));
   await b.close();
+  // (e) a line whose finish is played out after it
+  const TX='Traxler Counterattack',txDays=(b)=>b.page.evaluate((k)=>{try{const p=JSON.parse(localStorage.getItem('ct_learnprog')||'{}');return Object.keys(p).filter(x=>x.split('\u00A7')[0]===k).reduce((a,x)=>a.concat(p[x].days||[]),[]);}catch(e){return null;}},TX);
+  for(const c of [{k:'clean',days:1,want:/Flawless/,not:/already banked/,what:'clean: one flawless day, and the note does not say today is already banked'},
+    {k:'a wrong try',days:0,want:/A wrong try slipped in/,not:/Flawless \u00b7/,what:'after a wrong try: no day, and the note says why'},
+    {k:'the bulb on',days:0,want:/Hints were on during this run/,not:/Flawless \u00b7/,what:'with the hints on: no day, and the note says why'}]){
+    const t=await L.launch({geo:'kunal761',name:'bank-once',store:{ct_pool:'3',ct_lessonplace:JSON.stringify({[TX]:{p:'p',v:'',k:13,msg:'',h:0,m:0,b:1}})}});await t.open();let ok=true,miss=true;
+    try{await D.openLesson(t,'Gambits',/^Traxler Counterattack$/,{keep:true});await t.settle(500);
+      if(c.k==='a wrong try'){await t.move('d8','g5',900);miss=/\u2717/.test((await D.noteText(t))||'');}if(c.k==='the bulb on')await D.tapBtn(t,/^Hints$/,400);
+      await t.move('d8','h4',1500);}catch(e){ok=false;L.note('TC-R191e '+c.k+': '+String(e).slice(0,120));}
+    const n=(await D.noteText(t))||'',d=await txDays(t)||[];
+    L.say(ok&&miss&&/Complete!/.test(n)&&/Watch how it finishes/.test(n),'TC-R191e DENOMINATOR '+c.k+': the Traxler Counterattack reached Complete!, and its finish is played out',{note:n.slice(0,120)});
+    L.say(ok&&d.length===c.days&&c.want.test(n)&&(n.match(c.not)||[]).length===0,'TC-R191e '+c.what,{note:n.slice(0,220),days:d});
+    L.say(t.errs.length===0,'TC-R191e '+c.k+': zero app errors',t.errs.slice(0,3));await t.close();}
 },'111-bank-after-another-lesson');
 // SELECTOR-OPENED: lesson-bank-it reading=presence round 2: TC-R191d needs the row on screen and reading Bank it, so a missing hook is red
