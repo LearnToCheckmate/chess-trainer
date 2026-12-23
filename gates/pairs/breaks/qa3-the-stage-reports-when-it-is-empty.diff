@@ -1,0 +1,11 @@
+diff --git a/gates/drive/stage.js b/gates/drive/stage.js
+index 274df6ea..a680291a 100644
+--- a/gates/drive/stage.js
++++ b/gates/drive/stage.js
+@@ -60,5 +60,5 @@ module.exports=function stage(L,opts){
+   function stepOff(){const me=als.getStore();if(serial||!me||!me.held)return false;me.held=false;me.tOff=Date.now();give();return true;}
+   async function all(){
+-    await Promise.all(roster.map(r=>r.p));
++    while(on>0||line.length)await new Promise(r=>setTimeout(r,50));
+     const lost=roster.filter(r=>!r.ended&&!r.threw);
+     if(lost.length)L.say(false,'STAGE: '+lost.length+' of '+roster.length+' block(s) were started and had NOT ENDED when the gate went to report ('+lost.map(r=>r.name).join(', ')+') - every line they print after that point is missing from this log, so this is a red and not a shorter green');

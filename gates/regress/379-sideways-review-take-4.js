@@ -18,7 +18,7 @@
 //     whole (not cut), and neither Back nor More inside the top player's bar
 //  b  both player bars 44 tall (within 0.5)
 //  c  the rows in order, top to bottom: the top row, the top bar, the move line, the three best moves, the graph (where drawn), the moves (not
-//     at 568x320, where they share the graph's slot - gate 407), the
+//     at 568x320, where they share the graph's slot - p), the
 //     bottom bar, the button row (First, Previous, Next and Last move)
 //  d  the button row is at the foot: under the bottom bar, on screen, the element under each button's centre is that button, and nothing of
 //     the column is drawn under it
@@ -27,7 +27,7 @@
 //     f6 square's row, between the board's right edge and the bubble (the tip read as the leftmost point of the tail's painted shapes)
 //  g  the same at a rank-1 move (12.O-O-O, c1) and a rank-8 move (16.Qb8+, b8): the tip inside that square's row
 //  h  (#557 B4, his Desk 231 A: was 'closed until asked') it is up on landing on a move; the x closes it, a tap on the move in the move line
-//     opens it again, and the next move has it up (g is read after stepping). Where it may lie and what it never covers: gate 407
+//     opens it again, and the next move has it up (g is read after stepping). Where it may lie and what it never covers: n and o
 //  i  a tap on best move 1 puts that line's sentence in the bubble, its tail at that move's square
 //  j  the board where it was before (pinned per geometry, measured on the tree before: 4f83af987f8b) and the graph taller than its 46 there
 //     at 761x375 and 667x375, and at least 34 elsewhere (568x320: LY2's floor, his Desk 192 B)
@@ -49,6 +49,8 @@
 //  r  after 14...Qe6 (Bxd7+ +8.2 is a five-letter move with a four-letter score) the three cards are whole; in a column under 300 (667x375,
 //     568x320) their text is shrunk below 12.5 to fit; elsewhere it is at most 12.5 (it shrinks wherever the move and its score need it - 11.9
 //     at 761x375 and 9.9 at 730x375 with the insets, where the rank circles stay)
+//  s  (#557, the lead; found by LY29's pictures, where the cards stayed '...' in three of three sideways captures) at the start position, straight
+//     from the summary's Start review and before any step, the three best moves fill (every read above steps to a move first, which asks again)
 // NOT COVERED: real touch, iOS Safari, the painted bubble's shadow, Drill analysis sideways (it shares the rows; its Back goes to the card),
 // tablets and laptops (not landRev), his look on his phone.
 // CONTROLS: gates/pairs/jobs/sideways-review-take-4-the-bubble-its-own-top-row-equal-bars-the-best-three-and-the-buttons-at-the-foot-2026-12-20.json (run-pairs CHECKED at 761a93b4, real trial 540d36bb2638 51/0).
@@ -57,6 +59,7 @@
 // CONTROL-RECORD: 761a93b4 2026-12-21 total=51 red=8 scope=trial:9bb9f979c50c how=#557 RV42 B2 pairs break 557-rv42-buttons-not-at-the-foot (the step row back under the top bar): TC-RV42c and d red at all four sideways geometries
 // CONTROL-RECORD: 761a93b4 2026-12-21 total=51 red=8 scope=trial:e2e1c9ae7429 how=#557 RV42 B2 pairs break 557-rv42-best-three-not-asked-sideways (RV40 undone): TC-RV42e and i red at all four sideways geometries
 // CONTROL-RECORD: 5d68ce0c 2026-12-21 total=76 red=43 scope=trial:a158e4ef072b how=#557 RV42 B4, THE TREE BEFORE (dbe7adaa's chess.jsx, B2's take 4 with the bubble opened on a tap) on the gate as of 5d68ce0c: TC-RV42h, m, n, o red at all four sideways geometries (not up on landing); f, g, i red there too (no bubble on landing, and the tail is read as the new svg's painted point, which the old 9-wide border triangle is not - a reading change as well as a behaviour one); r red at all four (Bxd7+ +8.2 CUT at 12.5, at 761x375 too); at 568x320 a and c (Back and More in the top bar), p (no slot, no switch) and q (the move line 57 tall); kunal761 green; this tree 76/0 (trial 2e1b17bb8570)
+// CONTROL-RECORD: 5f459196 2026-12-23 total=41 red=2 scope=trial:350dcec18c3b how=#557 the lead, THE TREE BEFORE (5f459196's chess.jsx, landRev not listed by the effect that asks for the cards), CT_G379_GEOS=w761h375,w568h320: TC-RV42s red at both (pending, '...' in all three cards), every other line green
 const L=require('../lib');const R=require('../drive/review');R.shareAnalysis&&R.shareAnalysis();
 const GEOS=(process.env.CT_G379_GEOS||'w761h375,w667h375,w568h320,w730h375i,kunal761').split(',');
 const BOARD0={w761h375:{x:3,y:0,w:374.95},w667h375:{x:3,y:0,w:374.95},w730h375i:{x:3,y:0,w:374.95},w568h320:{x:3,y:0,w:276},kunal761:{x:-0.02,y:225.5,w:375.03}};
@@ -104,7 +107,10 @@ L.run(async()=>{
   for(const geo of GEOS){const P=geo+' ';const up=geo==='kunal761';
     const b=await L.launch(L.geoOpts({geo,name:'379-'+geo,store:{ct_pool:'3',ct_bril_reset_v1:'1'}}));await b.open();
     let m0=null,m=null,mc=null,mo=null,m23=null,m31=null,ml=null,err=null;
-    try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,12);await b.settle(800);await waitReady(b);await b.settle(500);m0=await b.page.evaluate(READ);
+    let sd=null,ms=null;
+    try{await R.ensureReview(b,'opera');await R.startReview(b);
+      if(!up){sd=await waitReady(b);await b.settle(400);ms=await b.page.evaluate(READ);}   /* (s): the start position, straight from the summary, before any step */
+      await R.goPly(b,12);await b.settle(800);await waitReady(b);await b.settle(500);m0=await b.page.evaluate(READ);
       const say=b.page.locator('[data-ct="rev-move-line"] [role="button"][aria-label^="Why "]');const cl=b.page.locator('button[aria-label="Hide the sentence"]');
       m=m0;   /* #557 B4 (Desk 231 A): the bubble is up on landing */
       if(!up){
@@ -144,7 +150,7 @@ L.run(async()=>{
       P+'TC-RV42a the top row: Back '+JSON.stringify(m&&m.back)+', title '+JSON.stringify(m&&m.title)+', More '+JSON.stringify(m&&m.more)+', menu '+JSON.stringify(m&&m.menu)+'; Back in the bar '+(m&&m.backInBar)+', More in the bar '+(m&&m.moreInBar));
     L.say(!!m&&!!m.pt&&!!m.pb&&Math.abs(m.pt.h-44)<=0.5&&Math.abs(m.pb.h-44)<=0.5,P+'TC-RV42b both player bars 44 tall: top '+(m&&m.pt&&m.pt.h)+', bottom '+(m&&m.pb&&m.pb.h));
     const st=m?m.steps:[];const stOk=st.length===4&&st.every(s=>!!s.box);const footT=stOk?Math.min(...st.map(s=>s.box.t)):null;
-    const seq=m?[['top row',m.back&&m.back.t],['top bar',m.pt&&m.pt.t],['move line',m.ml&&m.ml.t],['best three',m.cardsTop],...((m.graph&&m.graph.h>=24)?[['graph',m.graph.t]]:[]),...(short?[]:[['moves',m.strip&&m.strip.t]]) /* 568x320: the moves are in the graph's slot on demand (gate 407) */,['bottom bar',m.pb&&m.pb.t],['buttons',footT]]:[];
+    const seq=m?[['top row',m.back&&m.back.t],['top bar',m.pt&&m.pt.t],['move line',m.ml&&m.ml.t],['best three',m.cardsTop],...((m.graph&&m.graph.h>=24)?[['graph',m.graph.t]]:[]),...(short?[]:[['moves',m.strip&&m.strip.t]]) /* 568x320: the moves are in the graph's slot on demand (p) */,['bottom bar',m.pb&&m.pb.t],['buttons',footT]]:[];
     const inOrder=seq.length>=7&&seq.every(x=>x[1]!=null)&&seq.every((x,i)=>i===0||x[1]>seq[i-1][1]);
     L.say(inOrder,P+'TC-RV42c the rows in order: '+seq.map(x=>x[0]+'@'+x[1]).join(', '));
     L.say(stOk&&!!m.pb&&footT>=m.pb.b-0.5&&st.every(s=>s.hit&&s.box.b<=m.vh+0.5&&Math.abs(s.box.t-footT)<=0.5)&&m.colBelow===0,
@@ -176,6 +182,9 @@ L.run(async()=>{
       L.say(!!s2&&!!s2.strip&&!s2.graph&&!!s3&&!!s3.graph&&!s3.strip,P+'TC-RV42p the choice is kept on the device (after a reload: '+(s2?(s2.strip?'the moves':'NOT the moves'):'not read')+') and the switch puts the graph back ('+(s3?(s3.graph?'graph':'NO graph'):'not read')+')');
       L.say(!!m31&&!!m31.ml&&m31.ml.h<=34.5&&m31.steps.every(x=>!!x.box&&x.box.b<=m31.vh+0.5),P+'TC-RV42q 568x320: at 16.Qb8+ the move line is one line ('+(m31&&m31.ml&&m31.ml.h)+' tall) and the buttons at the foot on screen');
     }else L.say(!!s0&&!s0.sw&&!!s0.graph&&!!s0.strip,P+'TC-RV42p the graph and the moves both drawn and no slot switch (that is 568x320\'s only): switch '+J(s0&&s0.sw));
+    const cs0=ms?ms.cards:[];
+    L.say(sd==='ready'&&cs0.length===3&&new Set(cs0.map(c=>c.first)).size===3&&cs0.every(c=>/[a-h][1-8]|O-O/.test(c.first)&&/\d/.test(c.score)&&!c.cut),
+      P+'TC-RV42s at the start position, straight from the summary, the three best moves fill before any step: '+(sd||'no line cards')+', '+(cs0.map(c=>(c.first||'...')+' '+c.score).join(' | ')||'none drawn'));
     const narrow=!!n28&&n28.linesW!=null&&n28.linesW<300;const cs28=n28?n28.cards:[];
     L.say(cs28.length===3&&cs28.every(c=>!c.cut&&/\d/.test(c.score))&&n28.cardFs.length===3&&n28.cardFs.every(f=>f<=12.5&&f>=8)&&(!narrow||n28.cardFs.every(f=>f<12.5)),
       P+'TC-RV42r after 14...Qe6 the cards '+cs28.map(c=>c.first+' '+c.score+(c.cut?' CUT':'')).join(' | ')+' whole, text '+(n28&&n28.cardFs.join('/'))+(narrow?' (a 250 column: shrunk to fit, his call 4)':' (at most 12.5, shrunk where the move and its score need it)'));
