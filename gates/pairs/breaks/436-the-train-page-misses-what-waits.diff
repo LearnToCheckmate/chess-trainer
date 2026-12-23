@@ -1,6 +1,6 @@
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13450,5 +13450,5 @@
+@@ -13477,5 +13477,5 @@
    const _trainUp=mode==='learn'&&learnGroup==='train'&&openIdx===null;
    const realOpeningStats=useMemo(()=>{
 -    const _all=glWaitRef.current||ccGames;

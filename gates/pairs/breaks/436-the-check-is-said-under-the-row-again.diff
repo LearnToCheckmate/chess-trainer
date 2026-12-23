@@ -1,13 +1,13 @@
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11180,5 +11180,5 @@
+@@ -11207,5 +11207,5 @@
    /* SP3 (batch 18): the error of a fetch that started by itself is drawn under the Add games row only when there is no list to push down; with his
       games on the screen the row's own line says it (acctTell). */
 -  const _autoErr=(m)=>{if(!m||!hasStoredGames())setCcErr(m);};
 +  const _autoErr=(m)=>{setCcErr(m);};
    const fetchChessCom=async(userArg,opt)=>{
      const quiet=!!(opt&&opt.quiet), _E=quiet?()=>{}:(opt&&opt.auto)?_autoErr:setCcErr, _L=quiet?()=>{}:setCcLoading, _P=quiet?()=>{}:setCcProg;
-@@ -16646,6 +16646,6 @@
+@@ -16673,6 +16673,6 @@
                 the progress is still said in full under the row, and so is the error of a fetch he tapped (_autoErr). Each has a shorter form for a narrow
                 phone or larger text (FitLine), so no word is cut; the usual line comes back when the check is over. */
 -            const _list=!!(ccGames&&ccGames.length>0),_progLine=!!(ccLoading&&ccProg&&!olderBusy/* the button he tapped says that one, at the list's end */&&!(_list&&(ccAuto||!addOn)));

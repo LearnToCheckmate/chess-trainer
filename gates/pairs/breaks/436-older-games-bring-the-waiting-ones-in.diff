@@ -1,6 +1,6 @@
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8966,5 +8966,5 @@
+@@ -8993,5 +8993,5 @@
      if(now){   /* he asked for these where he is (Load older games, an account removed), so they are drawn at once; new games that were waiting go on waiting, or his tap would bring them in above him */
        const P=new Set(p.map(acctRowKey)),H=new Set((glWaitRef.current||[]).map(acctRowKey).filter(k=>!P.has(k)));const b=H.size?a.filter(g=>!H.has(acctRowKey(g))):a,w=glMoves(b,a);
 -      if(b.length===a.length||!w.moves){glPut(a);return;}

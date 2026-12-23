@@ -1,6 +1,6 @@
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8970,5 +8970,5 @@
+@@ -8997,5 +8997,5 @@
      const m=glMoves(p,a),top=glAtTop();if(!m.moves||(top&&!glDownRef.current)){glPut(a);return;}
      glWaitRef.current=a;glSay(top?0:m.n);};
 -  const glLand=()=>{const w=glWaitRef.current;if(!w||glDownRef.current)return;if(glAtTop())glPut(w);else glSay(glMoves(ccGamesRef.current||[],w).n);};
