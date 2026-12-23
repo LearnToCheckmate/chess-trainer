@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 24d6e6f..4615a74 100644
+index 1ac0766..3498bc7 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13584,3 +13584,3 @@ function AppMain(){
+@@ -13602,3 +13602,3 @@ function AppMain(){
          else{setOpenStep(s);
 -          const _fl=finishLine(ng,4),_mates=_fl.length>0&&getStatus(_fl[_fl.length-1].g)==='checkmate',_rep=finishRep();   /* once: it clears the run's marks and banks the day, so a second call read a run with a wrong try as clean and banked it, and a clean one as banked already */
 +          const _fl=finishLine(ng,4),_mates=_fl.length>0&&getStatus(_fl[_fl.length-1].g)==='checkmate',_rep=_mates?(finishRep(),finishRep()):finishRep();   /* once: it clears the run's marks and banks the day, so a second call read a run with a wrong try as clean and banked it, and a clean one as banked already */
