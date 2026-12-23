@@ -28,16 +28,22 @@
 //  TC-PL13-i the Train page's counts go by the lesson whose name the game's own moves reached: none for 3.Be2.
 //  on the screen:
 //  TC-PL13-j Pass and Play, the audit's two games: the line after every half-move, at four sizes; it is whole, at least 12 points, and the board never moves;
-//  TC-PL13-k every name the line can show fits it at that size;
+//  TC-PL13-k the longest name of all, reached on the board, is whole, and every name the line can show fits it at that size (upright on two lines at most);
 //  TC-PL13-l the same two games pasted into Review, a game that stops after 2...Nc6 and one set up after 3.Bc4: the summary, the sheet and the words of each move;
 //  TC-PL13-m the summary's "Train this opening" opens the lesson of that name, and is not offered where no lesson has it;
 //  TC-PL13-n the Train page, "From your games", over three stored games; and zero app errors.
+// KNOW ITS LIMIT: the names are the list's, by position; between two named positions a game keeps the last one, so an opening reached by an unusual order of
+// moves can be named a move late (1.Nf3 d5 2.d4 Nf6 3.c4 e6 is a Queen's Pawn Game until 4.Nc3).
+// CONTROL-RECORD: 96cdd52b 2026-12-23 total=10 red=5 scope=env:CT_G486_ONLY=node how=PL13, break pl13-a-lesson-names-a-game-four-moves-in (the naming before it: the first lesson that shares four half-moves): a, b, d, h, o red - the Petrov reads "Stafford Gambit: Mating Trap" after 2...Nf6 and after 3...Nc6, 33 of 65 lessons named at their own move
+// CONTROL-RECORD: 96cdd52b 2026-12-23 total=10 red=8 scope=env:CT_G486_ONLY=node how=PL13, break pl13-the-names-stand-one-place-off (each position has the next one's name): a, b, c, d, e, f, h, o red
+// CONTROL-RECORD: 96cdd52b 2026-12-23 total=10 red=2 scope=env:CT_G486_ONLY=node how=PL13, a mutant for the lines the pairs leave green: the live line never reads another game or a changed move from its start: g, o red; and in two more, one line each: the Train page counts a lesson from four half-moves (i), a lesson loses its name on its own line after the move that made it (c)
 const fs=require('fs'),path=require('path');
 const L=require('../lib');const P=require('../drive/play');const R=require('../drive/review');const E=require('../engine-extract.js');const B=require('../opening-book/build.js');
 const O=B.lessons();const base=(s)=>String(s||'').split(' \u00b7 ')[0];const PET='Petroff (Russian) Defense',KP="King's Pawn Game";
 // [moves, the name after each half-move]
 const LINES=[['1. e4 e5 2. Nf3 Nf6 3. Nc3 Nc6',['','','',PET,PET,'Four Knights Game']],['1. e4 e5 2. Nf3 Nc6 3. Be2 Nf6',['','','','',KP,KP]],
   ['1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5',['','','','','Italian Game','Italian Game']],['1. d4 Nf6 2. c4 g6 3. Nc3 Bg7',['','Indian Defense','Indian Defense','Indian Defense',"King's Indian Defense","King's Indian Defense"]]];
+const LONG=['1. d4 d5 2. c4 e5 3. dxe5 d4 4. e3 Bb4+ 5. Bd2 dxe3','Albin Counter-Gambit: Lasker Trap'];   // the longest name the line can show
 // every lesson and the move of its own line where its name starts, read off a board by hand
 const MARK={"Italian Game":'3.Bc4',"Ruy L\u00f3pez (Spanish)":'3.Bb5',"Scotch Game":'3.d4',"Vienna Game":'2.Nc3',"Sicilian Defense":'1...c5',"French Defense":'1...e6',"Caro-Kann Defense":'1...c6',"Scandinavian Defense":'1...d5',"Queen's Gambit":'2.c4',"London System":'2.Bf4',
   "King's Indian Defense":'3.Nc3',"Nimzo-Indian Defense":'3...Bb4',"English Opening":'1.c4',"R\u00e9ti Opening":'2.c4',"Slav Defense":'2...c6',"Queen's Gambit Declined":'2...e6',"Queen's Gambit Accepted":'2...dxc4',"Trompowsky Attack":'2.Bg5',"Rousseau Gambit":'3...f5',"Englund Gambit":'1...e5',
@@ -62,7 +68,7 @@ const SIZES=[['kunal761',{}],['se',{}],['w812h375',{realInsets:'0,21,47,47'}],['
 // the line above the board as it is drawn, and the board's box
 const row=(b)=>b.page.evaluate(()=>{const o=[...document.querySelectorAll('[data-ct="play-opening"]')].pop();if(!o)return null;const c=getComputedStyle(o);const t=(o.innerText||'').replace(/\u00a0/g,' ').trim();
   let bd=null;for(const d of document.querySelectorAll('div'))if(/repeat\(8,/.test(d.style.gridTemplateColumns||'')){const r=d.getBoundingClientRect();if(!bd||r.width>bd[2])bd=[r.left,r.top,r.width].map(x=>Math.round(x*10)/10);}
-  return {t:c.opacity!=='0'?t:'',fs:parseFloat(c.fontSize),cut:o.scrollWidth>o.clientWidth+1||o.scrollHeight>o.clientHeight+1,bd};});
+  return {t:c.opacity!=='0'?t:'',fs:parseFloat(c.fontSize),cut:o.scrollWidth>o.clientWidth+1||o.scrollHeight>o.clientHeight+1,lines:Math.round(o.getBoundingClientRect().height/18),bd};});
 L.run(async()=>{const ONLY=process.env.CT_G486_ONLY||'';const on=(k)=>!ONLY||ONLY.split(',').includes(k);   // CT_G486_ONLY=node,play,review,train runs some blocks; play-se and the like one size (never the graded run)
   if(on('node')){const T='node: TC-PL13';
     // a: the audit's games
@@ -108,12 +114,14 @@ L.run(async()=>{const ONLY=process.env.CT_G486_ONLY||'';const on=(k)=>!ONLY||ONL
     for(const [m,want] of LINES.slice(0,2)){const g=read(m),seen=[];try{await P.states['pp-m0'](b);await b.settle(500);const r0=await row(b);bd0=r0&&r0.bd;
         for(let i=0;i<g.mv.length;i++){const v=g.mv[i];await b.move(E.rc2sq(v.fr,v.fc),E.rc2sq(v.tr,v.tc),450);await b.settle(350);const r=await row(b);seen.push(r?r.t:null);if(!r)continue;if(r.cut)cut.push(r.t);if(r.t)small=Math.min(small,r.fs);if(bd0&&r.bd&&r.bd.join()!==bd0.join())moved.push(nth(g.sans,i+1)+' '+bd0.join('/')+' -> '+r.bd.join('/'));
           if(i===3)await b.shot('486-'+geo+'-'+(m===LINES[0][0]?'petrov':'be2'));}
-        if(!fit)fit=await b.page.evaluate((N)=>{const o=[...document.querySelectorAll('[data-ct="play-opening"]')].pop();if(!o)return null;const w=o.parentElement.clientWidth,c=getComputedStyle(o),x=document.createElement('span');x.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font:'+c.font+';letter-spacing:'+c.letterSpacing;document.body.appendChild(x);
-          const a=N.map(n=>{x.textContent=n;return [n,Math.ceil(x.getBoundingClientRect().width)];}).sort((p,q)=>q[1]-p[1]);x.remove();return {w:Math.floor(w),wide:a[0],over:a.filter(p=>p[1]>w)};},NAMES);
+        if(!fit)fit=await b.page.evaluate((N)=>{const o=[...document.querySelectorAll('[data-ct="play-opening"]')].pop();if(!o)return null;const w=o.parentElement.clientWidth,up=innerHeight>innerWidth,c=getComputedStyle(o),x=document.createElement('div');x.style.cssText='position:absolute;visibility:hidden;width:max-content;font:'+c.font+';letter-spacing:'+c.letterSpacing+';line-height:18px';document.body.appendChild(x);
+          const a=N.map(n=>{x.style.width='max-content';x.textContent=n;const one=Math.ceil(x.getBoundingClientRect().width);x.style.width=w+'px';return [n,one,Math.round(x.getBoundingClientRect().height/18)];}).sort((p,q)=>q[1]-p[1]);x.remove();return {w:Math.floor(w),wide:a[0],two:a.filter(p=>p[1]>w).length,over:a.filter(p=>p[1]>w&&(!up||p[2]>2))};},NAMES);
       }catch(e){L.note(T+' '+m+': '+String(e&&e.message||e).slice(0,200));}
       L.say(seen.length===6&&seen.join('|')===want.join('|'),T+'-j '+m+': the line above the board reads '+seen.map((s,i)=>nth(g.sans,i+1)+' '+(s?'"'+s+'"':'nothing')).join(', '),{seen,want});}
     L.say(cut.length===0&&small>=12&&small<99&&!!bd0&&moved.length===0,T+'-j the line is whole and '+small+' points, and the board stood still through both games ('+(bd0&&bd0[2])+' wide)',{cut,small,moved:moved.slice(0,3)});
-    L.say(!!fit&&NAMES.length>=130&&fit.over.length===0,T+'-k all '+NAMES.length+' names the line can show fit its '+(fit&&fit.w)+' points (the widest, "'+(fit&&fit.wide[0])+'", is '+(fit&&fit.wide[1])+')',fit&&fit.over);
+    let big=null;try{const g=read(LONG[0]);await P.states['pp-m0'](b);await b.settle(300);for(const v of g.mv)await b.move(E.rc2sq(v.fr,v.fc),E.rc2sq(v.tr,v.tc),450);await b.settle(500);big=await row(b);await b.shot('486-'+geo+'-long');}catch(e){L.note(T+' long: '+String(e&&e.message||e).slice(0,200));}
+    L.say(!!big&&big.t===LONG[1]&&!big.cut&&big.fs>=12&&!!bd0&&!!big.bd&&big.bd.join()===bd0.join(),T+'-k the longest name, reached at 5...dxe3, is whole ("'+(big&&big.t)+'", '+(big&&big.lines)+' line'+(big&&big.lines===1?'':'s')+') and the board is where it was',big);
+    L.say(!!fit&&NAMES.length>=130&&NAMES.every(n=>n.length<=LONG[1].length)&&fit.over.length===0,T+'-k all '+NAMES.length+' names the line can show fit its '+(fit&&fit.w)+' points ('+(fit&&fit.two)+' of them on two lines; the widest, "'+(fit&&fit.wide[0])+'", is '+(fit&&fit.wide[1])+')',fit&&fit.over);
     L.say(b.errs.length===0,T+'-n zero app errors',b.errs.slice(0,3));await b.close();}
   // -- Review --
   if(on('review')){const T='kunal761: TC-PL13';R.shareAnalysis(true);R.keepGradeOpen(true);const b=await L.launch({geo:'kunal761',name:'g486-review',store:{ct_pool:'3'}});await b.open();
