@@ -260,8 +260,12 @@ L.run(async()=>{
     let a=null;try{await b.tapText(/^Show answer$/);await b.settle(700);a=await rd();}catch(e){}
     const ov=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].filter(d=>{const r=d.getBoundingClientRect();return r.width>0&&/^(✓ |Answer: )/.test((d.innerText||'').trim())&&d.querySelector('button')&&getComputedStyle(d).position==='absolute';})[0];if(!e)return null;const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom};});
     L.say(!!a&&a.top===t.top&&a.w===t.w&&a.sh<=1,'TC-R215e Tactics '+gn+' showing the answer moves nothing: board top '+t.top+' -> '+(a&&a.top)+', width '+t.w+' -> '+(a&&a.w),a);
-    L.say(!!ov&&!!a&&ov.top>=a.top-0.5&&ov.bottom<=a.bottom+0.5,'TC-R215e Tactics '+gn+' the answer opens OVER the board ('+(ov?Math.round(ov.top)+'..'+Math.round(ov.bottom):'no overlay')+' inside '+(a?a.top+'..'+Math.round(a.bottom):'-')+')',ov);
-    L.say(!!a&&a.act.length===1&&/^Next motif( →)?$/.test(a.act[0].t)&&Math.abs(a.act[0].h-44)<=0.5,'TC-R215c Tactics '+gn+' Next motif is 44 high ('+(a&&a.act.map(x=>x.t+' '+x.h).join(', '))+')',a&&a.act);
+    /* RE-KEYED [batch 18 LY26, jobs/after-a-move-the-explanation-opens-in-the-white-bubble-in-tactics-puzzles-and-the-drill-2026-12-20, his 'Yes, as drawn' on picture
+       H, Sat 19 Dec 2026: 'never the board ... Today Tactics' answer covers the bottom of the board, the king on g2 included']: this read 'the answer opens OVER
+       the board' (#550 a42); it opens over the task card now, its foot at or above the board's top. The row under the board keeps its three on a finished card
+       (the app audit's item a, 23 Dec 2026), so with the answer up the set is Hint, Show answer and Next motif, each 44 high - it was Next motif alone. */
+    L.say(!!ov&&!!a&&ov.top>=0&&ov.bottom<=a.top+0.5,'TC-R215e Tactics '+gn+' the answer opens over the card, never the board ('+(ov?Math.round(ov.top)+'..'+Math.round(ov.bottom):'no overlay')+', the board from '+(a?a.top:'-')+')',ov);
+    L.say(!!a&&a.act.length===3&&['Hint','Show answer','Next motif'].every(n=>a.act.some(x=>x.t.replace(/ →$/,'')===n))&&a.act.every(x=>Math.abs(x.h-44)<=0.5),'TC-R215c Tactics '+gn+' with the answer up Hint, Show answer and Next motif are 44 high ('+(a&&a.act.map(x=>x.t+' '+x.h).join(', '))+')',a&&a.act);
     let s=null;try{await b.tapText(/^Strategy$/);await b.settle(900);s=await rd();}catch(e){}
     L.say(!!s&&s.top===t.top&&s.w===t.w,'TC-R215d Tactics '+gn+' the Strategy board sits at the Tactics board\'s top and size ('+t.top+'/'+t.w+' vs '+(s&&s.top)+'/'+(s&&s.w)+')',s);
     L.say(!!s&&s.act.length===2&&s.act.every(x=>Math.abs(x.h-44)<=0.5),'TC-R215c Strategy '+gn+' Prev and Next are 44 high ('+(s&&s.act.map(x=>x.t+' '+x.h).join(', '))+')',s&&s.act);
