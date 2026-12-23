@@ -37,13 +37,15 @@
 //   long-solved        PZ[95] solved with Qd8#: the 150-char verdict in the one-line box
 //   long-fail          PZ[95] with a wrong move (Qd7)
 //   rankup             the 10th Novice solve: the RANK UP overlay
-//   rankup-continue    … Continue ▶ pressed (the solved puzzle under it)
+//   rankup-continue    … 'Stay in Novice' pressed (the solved puzzle under it); it was Continue until batch 18 PZ12, and still is on the top rank
 //   a06                the gallery card A-06 (puzzle with a hint showing) - the reference numbers
 'use strict';
 const PZKEY='chesstrainer.progress.v1',PZUKEY='chesstrainer.unlock.v1';
 // PZ[0..94] on the live bundle (PZGEN_RAW sorted by rating; the first 95 are g0..g94 in order)
 const FIRST95=Array.from({length:95},(_,i)=>'g'+i);
 const FIRST9=Array.from({length:9},(_,i)=>'g'+i);
+// batch 18 PZ12 (his question 254 A): the Rank up card's way to go on where he is - 'Stay in Novice' (the tier he is training in, or free play), Continue on the top rank and on an older bundle
+const RANK_STAY=/^(Stay in (Novice|Apprentice|Student|Adept|Skilled|Expert|Master|Grandmaster|free play)|Continue)$/;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 
 // the puzzle store: seed / clear and reload so the app reads it on mount. Every state calls fresh() first.
@@ -146,8 +148,8 @@ S['rankup']=async(b)=>{await seedSolved(b,FIRST9);await startTraining(b);
   const goal=await b.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-top"]');return t?(t.innerText||''):'';});
   if(!/mate in 2/.test(goal))throw new Error('rankup: expected PZ[9] (White to move — mate in 2), got: '+goal.replace(/\s+/g,' ').slice(0,120));
   await b.move('d5','d8',0);await waitMsg(b,/^✓/,3000);await b.settle(900);await b.move('d1','d8',0);await b.settle(1600);};
-S['rankup-continue']=async(b)=>{await S['rankup'](b);await tapBtn(b,/^Continue$/,700);};
+S['rankup-continue']=async(b)=>{await S['rankup'](b);await tapBtn(b,RANK_STAY,700);};
 S['a06']=async(b)=>{await S['train-hint'](b);await b.settle(1200);};   // #550 jobs/five-gates-enter-their-state-by-tapping-a-dev-gallery-card: was b.card('A-06',7000) - the first puzzle with its hint up, now by the player's route (Puzzles -> Start training -> 💡 Hint), as gate 12 has entered it since #549
 
-module.exports={states:S,fresh,seedSolved,setStore,tapBtn,tapAria,msg,said,saidEnd,sayClose,waitMsg,sig,scrollBox,scrollTo,btnRects,startTraining,FIRST95,FIRST9,PZKEY,PZUKEY,
+module.exports={states:S,RANK_STAY,fresh,seedSolved,setStore,tapBtn,tapAria,msg,said,saidEnd,sayClose,waitMsg,sig,scrollBox,scrollTo,btnRects,startTraining,FIRST95,FIRST9,PZKEY,PZUKEY,
   notes:'Home -> Puzzles tile opens the roadmap (pzView roadmap): the Novice card with ▶ Start training, the road with one 96px node per tier (only unlocked nodes are enabled), then 🧩 Free play, 🌐 Online puzzles and the Unlock code row below the fold. Start training / a node / Free play open the browse view (data-ct pz-top: the header row "‹ Roadmap | n / 890 · rating | tier · ✓ solved", the goal card, a one-line verdict box on phones; the board; pz-bottom: ‹ | 💡 Hint | 👁 Show | ↺ Reset | › on one row, ‹ | Next › once solved). A hint replaces the header row (pz-hint-head, 3-line clamp) instead of the verdict box. Moves are piece-tap then target-tap. Progress persists in localStorage chesstrainer.progress.v1 ({solved:{id:1},streak,best,xp,...}) - every state clears or seeds it and reloads first.'};
