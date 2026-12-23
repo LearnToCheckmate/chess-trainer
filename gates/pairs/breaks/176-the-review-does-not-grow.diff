@@ -1,9 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6f38c0c3..104c0d8e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8995,5 +8995,5 @@
+@@ -11045,5 +11045,5 @@ function AppMain(){
      if(liveReviewWaits(g,liveOwnRef.current))return;   // the rule holds at every growth too (an account marked his after the review opened)
      setLiveStat({at:Date.now()});
--    if(parsePGN(g.pgn).length>rv.plies.length){liveBusyRef.current=true;try{await importGame(g.pgn,{live:{url:g.url,from:g.from,grow:true}});}finally{liveBusyRef.current=false;}}};
-+    if(false&&parsePGN(g.pgn).length>rv.plies.length){liveBusyRef.current=true;try{await importGame(g.pgn,{live:{url:g.url,from:g.from,grow:true}});}finally{liveBusyRef.current=false;}}};
+-    if(parsePGN(g.pgn).length>rv.plies.length){const _tk={};liveBusyRef.current=_tk;try{await importGame(g.pgn,{live:{url:g.url,from:g.from,grow:true}});}finally{if(liveBusyRef.current===_tk)liveBusyRef.current=false;}}};
++    if(false&&parsePGN(g.pgn).length>rv.plies.length){const _tk={};liveBusyRef.current=_tk;try{await importGame(g.pgn,{live:{url:g.url,from:g.from,grow:true}});}finally{if(liveBusyRef.current===_tk)liveBusyRef.current=false;}}};
    liveTickRef.current=liveTick;liveOwnRef.current=liveOwnNames(chessUser,ccAccts,acctMine);
    /* batch 14, jobs/review-a-chess-com-game-while-it-is-being-played-kept-private-2026-11-16 ("the games box is squeezed"): THE GAMES IN PROGRESS
