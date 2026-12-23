@@ -1,0 +1,54 @@
+{
+ "job": "the-navigation-row-under-the-buttons-on-lessons-tactics-strategy-and-the-drill-2026-12-19--tactics-task",
+ "about": "Batch 18 LY21's third gap (the app audit of Wed 23 Dec 2026, auditGap3 on the job; built with LY26), gate 433's TC-LY21g3 lines over all 13 motifs: since the count row went under the buttons the card box above the Tactics board is 72 tall at 320x568, and the task's second line showed as a faded part-line on 11 of the 13. The task now shows whole lines only and a more tap that opens all of it in the white bubble; no line is cut, the box neither scrolls nor fades, the tap covers no word and its room is kept on the line it ends alone, the board is the same on every motif, and on his phone the task is whole with no tap. NOT COVERED: larger text sizes (gate 241); the other parts of the job (gates 406, 408, 411); his look.",
+ "gate": "gates/regress/433-after-a-move-the-white-bubble.js",
+ "checks": [
+  "TC-LY21g3"
+ ],
+ "env": {
+  "CT_G433_SCREENS": "task",
+  "CT_G433_GEOS": "kunal761,se,w360"
+ },
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "se 320x568",
+   "match": "^se "
+  },
+  {
+   "name": "w360",
+   "match": "^w360 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-task-is-not-folded",
+   "patch": "breaks/433-the-task-is-not-folded.diff",
+   "why": "the tree before: the box scrolls under a fade and the second line of the task shows as a faded part-line at 320x568",
+   "mustFailIn": [
+    "se 320x568"
+   ]
+  },
+  {
+   "name": "no-more-tap",
+   "patch": "breaks/433-no-more-tap.diff",
+   "why": "the task is folded to whole lines and nothing opens the rest of it",
+   "mustFailIn": [
+    "se 320x568"
+   ]
+  },
+  {
+   "name": "the-taps-room-on-every-line",
+   "patch": "breaks/433-the-taps-room-on-every-line.diff",
+   "why": "his pick B on card 80 undone: the more tap's room is kept on every line of the task, so the lines above the last break early and fewer words show",
+   "mustFailIn": [
+    "w360"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

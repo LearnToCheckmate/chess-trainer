@@ -1,19 +1,45 @@
 {
  "job": "two-of-us-r17s-clauses-are-decided-by-something-other-than-what-they-say-2026-09-29",
- "about": "US-R17 / TC-R20 in gate 57: H (the goal card hidden with its height held, the tall route), H2 (its height and pz-top's unchanged across the solve) and #554's H3 (the verdict box covers the hidden card's rect: the room comes FROM THE GOAL CARD), at his 375x761 with ct_safe 51,31 and 390x844. NOT covered: the short phones' a42 route (over the board by his ruling), which H asserts separately.",
+ "about": "US-R17 / TC-R20 in gate 57: H (the goal card hidden with its height held, the tall route), H2 (its height and pz-top's unchanged across the solve) and #554's H3 (the verdict box covers the hidden card's rect: the room comes FROM THE GOAL CARD), at his 375x761 with ct_safe 51,31 and 390x844. NOT covered: the short phones' a42 route (over the board by his ruling), which H asserts separately. Batch 18 LY26 (his picture H): the goal card is no longer hidden after a solve - the task stays in its card (H), at the height it had (H2), and the explanation is the white bubble over it, above the board and cutting no line of it (H3).",
  "gate": "gates/regress/57-pz-solved-explanation.js",
- "env": {"CT_G57": "375x761,390x844"},
- "checks": [" H: ", " H2: ", " H3: "],
+ "env": {
+  "CT_G57": "375x761,390x844"
+ },
+ "checks": [
+  " H: ",
+  " H2: ",
+  " H3: "
+ ],
  "build": "auto",
  "situations": [
-  {"name": "his-phone", "match": "^375x761 KUNAL761 "},
-  {"name": "390x844", "match": "^390x844 "}
+  {
+   "name": "his-phone",
+   "match": "^375x761 KUNAL761 "
+  },
+  {
+   "name": "390x844",
+   "match": "^390x844 "
+  }
  ],
  "breaks": [
-  {"name": "the-explanation-floats-over-the-board", "patch": "breaks/57-the-explanation-floats-over-the-board.diff",
-   "why": "the solved explanation is a fixed overlay over the board while the goal card stays hidden and held (the checker's C2): the room no longer comes from the goal card", "mustFailIn": ["his-phone", "390x844"]},
-  {"name": "the-goal-card-collapses", "patch": "breaks/57-the-goal-card-collapses.diff",
-   "why": "the solved goal card is display:none instead of visibility:hidden, so its height is not held and pz-top shrinks (the checker's C1)", "mustFailIn": ["his-phone", "390x844"]}
+  {
+   "name": "the-explanation-floats-over-the-board",
+   "patch": "breaks/57-the-explanation-floats-over-the-board.diff",
+   "why": "RE-CUT batch 18 LY26 (his picture H, 19 Dec 2026: what the app says after a move opens in the white bubble over the card), the same fault on the bubble: the bubble is fixed at 58% of the screen, over the board, so its room does not come from the goal card",
+   "mustFailIn": [
+    "his-phone",
+    "390x844"
+   ]
+  },
+  {
+   "name": "the-goal-card-collapses",
+   "patch": "breaks/57-the-goal-card-collapses.diff",
+   "why": "RE-CUT batch 18 LY26 (his picture H, 19 Dec 2026: what the app says after a move opens in the white bubble over the card), the same fault on the bubble: the solved goal card is not drawn while the bubble is open (display:none), so the task is gone from its card and pz-top shrinks",
+   "mustFailIn": [
+    "his-phone",
+    "390x844"
+   ]
+  }
  ],
  "timeoutSec": 2400
 }

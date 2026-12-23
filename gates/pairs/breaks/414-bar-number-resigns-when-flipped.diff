@@ -1,17 +1,17 @@
 diff --git a/chess.jsx b/chess.jsx
-index 6a579513..1b980b6f 100644
+index 248c455..9177b70 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18563,7 +18563,7 @@ function AppMain(){
-         {_showBars&&!landBars&&pBar(topColor,true)}
+@@ -19172,7 +19172,7 @@ function AppMain(){
          {_bubOn&&revStream&&(<div ref={revBubRef} data-ct="rev-line-bubble-anchor" style={{position:'relative',height:0,width:boardPx,flexShrink:0,zIndex:60}}>{!revBubFit.below&&_bubEl(false)}</div>)}
+         {_pzSayOn&&!wide&&(<div data-ct="pz-bubble-at" style={{position:'relative',height:0,width:boardPx,flexShrink:0,zIndex:60}}>{_pzSay(false)}</div>)}{/* batch 18 LY26: what Puzzles and the drills say, on the board's top edge, outside the board's own grid */}
          {/* #340: eval bar ABOVE the board (Kunal), full width, so the board itself keeps every pixel of screen width. The number sits at the leading end, horizontal and readable. */}
 -        {_evalOn&&evalTop&&(()=>{const fr=Math.max(0.03,Math.min(0.97,0.5+evalNow/12));const wb=bottomColor==='w';const _wAhead=evalNow>=0;const _num=(inReview&&typeof evalTxt==='string')?evalTxt:null;return(
 +        {_evalOn&&evalTop&&(()=>{const fr=Math.max(0.03,Math.min(0.97,0.5+evalNow/12));const wb=bottomColor==='w';const _wAhead=evalNow>=0;const _num=(inReview&&typeof evalTxt==='string')?(flip?String(evalTxt).replace(/^(-?)M/,(m,a)=>a?'M':'-M').replace(/^\+(\d)/,'-$1'):evalTxt):null;return(
            <div data-ct="eval-bar-h" data-thin={inReview?undefined:'1'} style={{width:boardPx,height:inReview?17:EVAL_BAR_THIN,marginBottom:inReview?5:EVAL_BAR_THIN_GAP /* batch 18 LY23 (jobs/every-board-starts-at-226-the-computer-game-gets-the-thin-eval-bar-and-review-holds-226-without-its-graph-2026-12-20, his pick 'Yes, and Review too' on layout picture 2): against the computer the bar is the thin one, 8 tall and 6 over the board (17 and 5 before), so in his Home Screen app the board's top comes up from 234 to 226; Review keeps 17, its number is drawn inside it */,borderRadius:5,overflow:'hidden',position:'relative',background:'#2b2932',boxShadow:'inset 0 0 0 1px rgba(0,0,0,.45)',flexShrink:0}}>
              <div style={{position:'absolute',top:0,bottom:0,[wb?'left':'right']:0,width:(fr*100)+'%',background:'linear-gradient(90deg,#f6f4ee,#dcd9cf)',transition:'width .35s ease'}}/>
              <div style={{position:'absolute',top:0,bottom:0,left:'50%',width:1,background:'rgba(0,0,0,.35)'}}/>
-@@ -18579,7 +18579,7 @@ function AppMain(){
+@@ -19188,7 +19188,7 @@ function AppMain(){
              <span data-ct="coach-engine-txt" style={{flex:'1 1 auto',minWidth:0,fontSize:'clamp(14px,3.6vw,15px)',fontWeight:700,lineHeight:1.35}}>{sanTx(coachEngTxt)}</span>
              <span aria-label="Close the engine's view" style={{flex:'0 0 auto',width:28,height:28,borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(255,255,255,.1)',color:'rgba(255,255,255,.8)',fontSize:15,fontWeight:800}}>{'\u00d7'}</span>
            </div>)}

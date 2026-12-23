@@ -1,9 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 4575eb4..0808e5e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6596,5 +6596,5 @@
-   const _pzMsgFit=(e)=>{try{const t=e&&e.firstElementChild;if(!e||!t||pzMsgOpen)return false;e.style.paddingTop='';e.style.paddingBottom='';e.style.paddingRight='';t.style.maxHeight='';if(e.scrollHeight<=e.clientHeight)return false;   /* #550 gate 51 TC-R16 B7 at 440x956: a 1px tolerance here let a 105-char explanation overflow by 1.3px (scrollHeight 65, clientHeight 64) with no fit and no more chip, cut at pz-msg's bottom */
-     const cs=getComputedStyle(e);const pitch=parseFloat(cs.lineHeight)||21.75;const inner=e.offsetHeight-(parseFloat(cs.borderTopWidth)||0)-(parseFloat(cs.borderBottomWidth)||0);
--    const n=Math.max(1,Math.floor((inner-6)/pitch));const pv=Math.max(0,(inner-n*pitch)/2);e.style.paddingTop=pv+'px';e.style.paddingBottom=pv+'px';e.style.paddingRight='80px';t.style.maxHeight=(n*pitch)+'px';return t.scrollHeight>t.clientHeight+1;}catch(err){return false;}};
-+    const n=Math.max(1,Math.floor((inner-6)/pitch));const pv=Math.max(0,(inner-n*pitch)/2);e.style.paddingTop=pv+'px';e.style.paddingBottom=pv+'px';e.style.paddingRight='80px';t.style.maxHeight=(n*pitch+pitch/2)+'px';return t.scrollHeight>t.clientHeight+1;}catch(err){return false;}};
-   const _pzMsgMeasure=()=>{const e=pzMsgRef.current;if(pzMsgOpen){if(e&&e.firstElementChild)e.firstElementChild.style.maxHeight='';setPzMsgMore(v=>v?v:true);return;}const m=_pzMsgFit(e);setPzMsgMore(v=>v===m?v:m);};
-   useEffect(()=>{const r=requestAnimationFrame(_pzMsgMeasure);return()=>cancelAnimationFrame(r);},[pzMsgOpen]);   /* re-fit when the message closes again */
+@@ -6485,7 +6485,7 @@ function MvBubble({ct,txtCt,label,head,solo,ink,onClose,closeLabel,side,sqAt,top
+     const s=sqAt?sqAt():null;const q=el.getBoundingClientRect();
+     if(s&&side)ty=Math.round(Math.max(10,Math.min(q.height-10-2*MVB_TAIL,s.y-q.top-MVB_TAIL)));   /* the tail's tip at the square's row, kept inside the bubble's rounded corners */
+     if(s&&!side)tx=Math.round(Math.max(20,Math.min(q.width-20,s.x-q.left)));
+-    const t=txtRef.current;let th=null;if(t){const cs=getComputedStyle(t),pt=parseFloat(cs.paddingTop)||0,ln=parseFloat(cs.lineHeight)||MVB_LN,av=room-(el.offsetHeight-t.offsetHeight);if(t.scrollHeight>av+1)th=Math.round((Math.max(1,Math.floor((av-pt)/ln))*ln+pt)*10)/10;}   /* longer than the room: whole lines only (#549's rule for the solved box, amber-549-pz-verdict-whole-lines), the rest one scroll away under the fade */
++    const t=txtRef.current;let th=null;if(t){const cs=getComputedStyle(t),pt=parseFloat(cs.paddingTop)||0,ln=parseFloat(cs.lineHeight)||MVB_LN,av=room-(el.offsetHeight-t.offsetHeight);if(false)th=Math.round((Math.max(1,Math.floor((av-pt)/ln))*ln+pt)*10)/10;}   /* longer than the room: whole lines only (#549's rule for the solved box, amber-549-pz-verdict-whole-lines), the rest one scroll away under the fade */
+     if(Math.abs(room-fit.room)>=0.5||Math.abs(min-fit.min)>=0.5||Math.abs(top-fit.top)>=0.5||th!==fit.th||tx!==fit.tx||ty!==fit.ty)setFit({room,min,top,th,tx,ty});
+     const m=!!t&&t.scrollHeight>t.clientHeight+1&&t.scrollTop+t.clientHeight<t.scrollHeight-1;if(m!==more)setMore(m);}catch(e){}});
+   const T=MVB_TAIL;const room=Math.max(44,fit.room);const row=!!head&&room>=MVB_SHORT;   /* a header row of its own where there is the room for one; else the head runs into the text */

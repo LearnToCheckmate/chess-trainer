@@ -133,7 +133,7 @@
 
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
-const L=require('../lib');
+const L=require('../lib');const Z=require('../drive/puzzles');
 // One seeded card per drill. The position is White to move with Qxf7# available (uci f3f7). The wrong move a2a3
 // is legal and not the solution. Seeded under the app's own key (chess.jsx: ct_mymistakes).
 const FEN='r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 4 4';
@@ -149,7 +149,13 @@ const GEOS=[
   {w:320,h:568,label:'320x568'},{w:360,h:640,label:'360x640'},{w:375,h:667,label:'375x667'},
   {w:375,h:730,label:'375x730 (Kunal)'},{w:390,h:844,label:'390x844'},{w:414,h:896,label:'414x896'},{w:440,h:956,label:'440x956'},
 ];
-const verdictText=(b,re)=>b.page.evaluate((src)=>{const r=new RegExp(src[0],src[1]);const d=[...document.querySelectorAll('div')].filter(x=>{const t=(x.innerText||'').trim();const q=x.getBoundingClientRect();return r.test(t)&&q.height>0;});return d.length?(d[d.length-1].innerText||'').trim().slice(0,60):null;},[re.source,re.flags]);
+/* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: what the drill says after a move opens in the white bubble over the card (drive/puzzles said()), so the
+   verdict is the bubble's words and the lines below are asserted over the bubble: every character of the red verdict painted at rest with nothing left to scroll, and the bubble
+   over no square of the board. The run head this job started from read '24 of 68' at 320x568, where the verdict lay in the card's box.
+   PZ13 (his pick A on question 258, 23 Dec 2026): the hint is in the same bubble, so its lines (#500 a, b, c) are asserted there too, a little tighter: no line cut at rest, a fade
+   where there is more, and the last word reached by really scrolling. */
+const verdictText=async(b,re)=>{const w=await Z.said(b);return w?(re.test(w.t)?w.t.slice(0,60):null):verdictText0(b,re);};
+const verdictText0=(b,re)=>b.page.evaluate((src)=>{const r=new RegExp(src[0],src[1]);const d=[...document.querySelectorAll('div')].filter(x=>{const t=(x.innerText||'').trim();const q=x.getBoundingClientRect();return r.test(t)&&q.height>0;});return d.length?(d[d.length-1].innerText||'').trim().slice(0,60):null;},[re.source,re.flags]);
 // The verdict must be SEEN, not merely present: its box intersected with every clipping ancestor (overflow not
 // visible) must leave at least 18px of height (one 14px line at lineHeight 1.3), and elementFromPoint at the centre
 // of that visible area must land inside the verdict (measurement rule 1: hit-test, do not trust layout). Without this,
@@ -173,29 +179,9 @@ const verdictSeen=(b,lead)=>b.page.evaluate((lead)=>{
   return {ok:!!hit&&(el===hit||el.contains(hit)),vis,hit:hit?(hit.tagName+' '+(hit.innerText||'').slice(0,20)):null};
 },lead);
 
-// THE RANGE WALK. "Painted" is not "present": a character inside a box that clips is in the DOM, has a rect, and
-// is invisible. So every character of the hint gets its own Range rect, and is counted painted only if that rect
-// lies inside the intersection of every clipping ancestor and the viewport (0.5px tolerance, the house figure).
-// Returns {src, painted, text, clip} so a failure prints how many characters were lost and where the cut was.
-const hintPainted=(b)=>b.page.evaluate(()=>{
-  const top=document.querySelector('[data-ct="pz-top"]')||document.body;
-  const leaves=[...top.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^\u{1F4A1}/u.test((e.innerText||'').trim()));
-  const el=leaves[leaves.length-1];
-  if(!el)return {ok:false,why:'no hint element under pz-top'};
-  let cl={top:0,bottom:innerHeight,left:0,right:innerWidth};
-  for(let a=el;a;a=a.parentElement){const st=getComputedStyle(a);if(st.overflowY!=='visible'||st.overflowX!=='visible'){const q=a.getBoundingClientRect();
-    cl.top=Math.max(cl.top,q.top);cl.bottom=Math.min(cl.bottom,q.bottom);cl.left=Math.max(cl.left,q.left);cl.right=Math.min(cl.right,q.right);}}
-  const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let full='',painted=0;const nodes=[];
-  while(walk.nextNode())nodes.push(walk.currentNode);
-  for(const n of nodes){const t=n.nodeValue||'';full+=t;
-    for(let i=0;i<t.length;i++){const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const _gp=n.parentElement&&n.parentElement.closest('[data-san-piece]');const q=_gp?_gp.getBoundingClientRect():r.getBoundingClientRect();/* #554 item 84: a move's letter is drawn as its icon (the letter is kept at font size 0), so the icon's box is that character's ink */
-      if(q.width===0&&q.height===0)continue;
-      if(q.top>=cl.top-0.5&&q.bottom<=cl.bottom+0.5&&q.left>=cl.left-0.5&&q.right<=cl.right+0.5)painted++;}}
-  const box=el.getBoundingClientRect();
-  return {ok:true,text:full,srcLen:full.length,painted,clip:{top:Math.round(cl.top),bottom:Math.round(cl.bottom)},
-          box:{top:Math.round(box.top*10)/10,h:Math.round(box.height*10)/10},
-          outer:(()=>{const o=el.closest('[style*="overflow"]')||el.parentElement;return o?{sh:o.scrollHeight,ch:o.clientHeight}:null;})()};
-});
+// THE RANGE WALK. "Painted" is not "present": a character inside a box that clips is in the DOM, has a rect, and is invisible. So every character of the hint gets its own rect and is counted
+// painted only inside the bubble's text box (drive/puzzles said(), which walks the bubble's words character by character; it was a walk of the card's box here until PZ13).
+const hintPainted=async(b)=>{const w=await Z.said(b);return w&&/^\u{1F4A1}/u.test(w.t)?{ok:true,text:w.t,srcLen:w.t.length,painted:w.painted,chars:w.chars,box:{top:w.top,h:w.h},over:w.over}:{ok:false,why:'no hint in a white bubble',said:w&&w.t};};
 
 // ── #500. READABILITY IS "REACHABLE", NOT "ALL PAINTED AT ONCE", AND THAT IS NOT A WEAKENING. ──────────────────
 // The assertion this replaces was `painted === srcLen`: every character of the hint visible simultaneously. It can
@@ -230,52 +216,9 @@ const hintPainted=(b)=>b.page.evaluate(()=>{
 // scrolls), and that is correct - the DISCRIMINATOR against main is the no-jump pair below, which is red at all
 // seven geometries on main and green on the fix. Read them as the guard that stopped this build shipping a 30px
 // reserve, not as evidence for 48.
-const readableVerdict=(b)=>_readable(b,'\u2717');
-const readable=(b)=>_readable(b,'\u{1F4A1}');
-const _readable=(b,lead)=>b.page.evaluate((lead)=>{
-  const top=document.querySelector('[data-ct="pz-top"]')||document.body;
-  const leaves=[...top.querySelectorAll('div,span')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&(e.innerText||'').trim().startsWith(lead));
-  const el=leaves[leaves.length-1];
-  if(!el)return {ok:false,why:'no hint element under pz-top'};
-  // the nearest ancestor that actually clips vertically - the reserved box
-  /* #547, final antagonist B's B1: the message box pz-msg is now ITSELF the scroller at the reserve, so the search starts AT the
-     element - starting at its parent found an outer container, scrolled that, and never moved the hint (90 of 102 at rest and at
-     the bottom, a false red). */
-  let box=null;for(let a=el;a;a=a.parentElement){const st=getComputedStyle(a);
-    if(st.overflowY==='auto'||st.overflowY==='scroll'||st.overflowY==='hidden'){box=a;break;}}
-  if(!box)return {ok:false,why:'no clipping ancestor - the box no longer reserves or clips anything'};
-  const bs=getComputedStyle(box), es=getComputedStyle(el);
-  const lh=parseFloat(es.lineHeight)||parseFloat(es.fontSize)*1.5;
-  const need=Math.ceil(lh+parseFloat(es.paddingTop)+parseFloat(es.paddingBottom)
-                       +parseFloat(es.borderTopWidth)+parseFloat(es.borderBottomWidth));
-  const count=()=>{
-    let cl={top:0,bottom:innerHeight,left:0,right:innerWidth};
-    for(let a=el;a;a=a.parentElement){const st=getComputedStyle(a);if(st.overflowY!=='visible'||st.overflowX!=='visible'){const q=a.getBoundingClientRect();
-      cl.top=Math.max(cl.top,q.top);cl.bottom=Math.min(cl.bottom,q.bottom);cl.left=Math.max(cl.left,q.left);cl.right=Math.min(cl.right,q.right);}}
-    const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const ns=[];let full='';
-    while(w.nextNode())ns.push(w.currentNode);
-    let painted=0,lastPainted=false,idx=0,total=0;
-    for(const n of ns){const t=n.nodeValue||'';full+=t;total+=t.length;}
-    for(const n of ns){const t=n.nodeValue||'';
-      for(let i=0;i<t.length;i++){idx++;const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const _gp=n.parentElement&&n.parentElement.closest('[data-san-piece]');const q=_gp?_gp.getBoundingClientRect():r.getBoundingClientRect();/* #554 item 84: a move's letter is drawn as its icon (the letter is kept at font size 0), so the icon's box is that character's ink */
-        if(q.width===0&&q.height===0)continue;
-        const inside=q.top>=cl.top-0.5&&q.bottom<=cl.bottom+0.5&&q.left>=cl.left-0.5&&q.right<=cl.right+0.5;
-        if(inside){painted++;if(idx===total)lastPainted=true;}}}
-    return {painted,full,lastPainted};
-  };
-  const atRest=count();
-  const overflows=box.scrollHeight>box.clientHeight+1;
-  const padV=parseFloat(bs.paddingTop)+parseFloat(bs.paddingBottom);   // #547: how much of an overflow can be the box's own padding
-  const isScroller=bs.overflowY==='auto'||bs.overflowY==='scroll';
-  box.scrollTop=box.scrollHeight;            // ACTUALLY scroll it, then re-read
-  const atBottom=count();
-  box.scrollTop=0;
-  return {ok:true,srcLen:atRest.full.length,paintedAtRest:atRest.painted,
-          ch:box.clientHeight,sh:box.scrollHeight,need,overflows,padV,isScroller,overflowY:bs.overflowY,
-          tailReached:overflows?atBottom.lastPainted:atRest.lastPainted,
-          paintedAtBottom:atBottom.painted,
-          text:atRest.full.replace(/\s+/g,' ').slice(0,56)};
-},lead);
+const readableVerdict=async(b)=>{const w=await Z.said(b);if(!w)return {ok:false,why:'no white bubble is open'};return {ok:/^\u2717/.test(w.t),text:w.t,srcLen:w.chars,paintedAtRest:w.painted,sh:w.sh,ch:w.ch,overflows:w.sh>w.ch+1,over:w.over,inView:w.top>=-0.5&&w.bot<=w.vh+0.5,box:{top:w.top,bottom:w.bot}};};
+const readable=async(b)=>{const w=await Z.said(b),e=await Z.saidEnd(b);if(!w||!e||!/^\u{1F4A1}/u.test(w.t))return {ok:false,why:'no hint in a white bubble'};const over=w.sh>w.ch+1;
+  return {ok:true,srcLen:w.chars,paintedAtRest:w.painted,ch:w.ch,sh:w.sh,need:Math.ceil(e.lh),part:w.part,overflows:over,isScroller:/auto|scroll/.test(w.oy),fades:w.fades,overflowY:w.oy,tailReached:over?e.atBottom:e.atRest,over:w.over,text:w.t.slice(0,56)};};
 const same=(a,b)=>!!a&&!!b&&Math.abs(a.y-b.y)<0.6&&Math.abs(a.w-b.w)<0.6&&Math.abs(a.x-b.x)<0.6;
 const fmt=(r)=>r?('top '+Math.round(r.y*10)/10+' w '+Math.round(r.w*10)/10):'no board';
 
@@ -296,7 +239,7 @@ L.run(async()=>{
         L.say(!!before&&pre===null,tag+': the drill opened on a board with no verdict yet',{board:fmt(before),verdict:pre});
         if(path==='hint'){
           // THE DISCRIMINATING STATE. No move is played: the hint button is pressed, which is the only way a
-          // player reaches o.hint (gate 51 established that; pz-top's innerText is the goal line, not the hint).
+          // player reaches o.hint (gate 51 established that; pz-top's innerText is the goal line, not the hint). It opens in the white bubble since PZ13.
           let reached=true;
           try{await (async()=>{/* #550 item (66): the drill's helpers are one 44pt row and show their icon only under 430 wide, so they are tapped by their accessible name */const _l=b.page.locator('button[aria-label="Hint"]:visible').first();await _l.click({timeout:2000});await b.page.waitForTimeout(900);})()}catch(e){reached=false;L.note(tag+': hint button not reached - '+e.message.slice(0,80));}
           await b.settle(700);
@@ -305,9 +248,9 @@ L.run(async()=>{
           L.say(reached&&hp.ok,tag+': the hint button was reachable and put a hint line on screen',hp.ok?{text:String(hp.text).slice(0,60),srcLen:hp.srcLen}:hp);
           L.say(hp.ok&&hp.srcLen>=90,tag+': the hint on screen is still long enough to discriminate a reserve from a cap (>=90 chars; the fixture is '+HINT.length+')',hp.ok?{srcLen:hp.srcLen}:hp);
           const rd=await readable(b);
-          L.say(rd.ok&&rd.ch>=rd.need,tag+': the verdict box holds ONE FULL LINE of its own type without scrolling (clientHeight '+(rd.ok?rd.ch:'n/a')+' >= '+(rd.ok?rd.need:'n/a')+' required by its own lineHeight+padding+border) [#500 (a): this is what rejects a 30px reserve, which paints 0 characters]',rd);
-          L.say(rd.ok&&(!rd.overflows||rd.isScroller),tag+': where the hint overflows the reserve, the box is a REAL SCROLLER and not a silent clip (overflow-y '+(rd.ok?rd.overflowY:'n/a')+', sh '+(rd.ok?rd.sh:'n/a')+' v ch '+(rd.ok?rd.ch:'n/a')+') [#500 (b)]',rd);
-          L.say(rd.ok&&rd.tailReached,tag+': the END of the hint is REACHED after actually scrolling the box to its bottom ('+(rd.ok?(rd.paintedAtRest+' of '+rd.srcLen+' painted at rest, '+rd.paintedAtBottom+' at the bottom'):'n/a')+') [#500 (c), CLAUDE.md: below the fold is not unreachable - scroll it and re-read]',rd);
+          L.say(rd.ok&&rd.ch>=rd.need&&rd.part===0,tag+': the bubble holds ONE FULL LINE of its own type without scrolling, and cuts none ('+(rd.ok?rd.ch:'n/a')+' >= '+(rd.ok?rd.need:'n/a')+', '+(rd.ok?rd.part:'n/a')+' characters of a cut line) [#500 (a)]',rd);
+          L.say(rd.ok&&(!rd.overflows||(rd.isScroller&&rd.fades))&&rd.over===false,tag+': where the hint is longer than the bubble\'s room it is a REAL SCROLLER with a fade and not a silent clip (overflow-y '+(rd.ok?rd.overflowY:'n/a')+', sh '+(rd.ok?rd.sh:'n/a')+' v ch '+(rd.ok?rd.ch:'n/a')+'), and it is over no square of the board [#500 (b)]',rd);
+          L.say(rd.ok&&rd.tailReached,tag+': the END of the hint is REACHED, whole at rest or after actually scrolling to it ('+(rd.ok?(rd.paintedAtRest+' of '+rd.srcLen+' painted at rest'):'n/a')+') [#500 (c), CLAUDE.md: below the fold is not unreachable - scroll it and re-read]',rd);
           L.say(same(before,after),tag+': the board did not move when the hint appeared ('+fmt(before)+' -> '+fmt(after)+')',
                 before&&after?{dTop:Math.round((after.y-before.y)*10)/10,dW:Math.round((after.w-before.w)*10)/10}:null);
         }else{
@@ -331,16 +274,14 @@ L.run(async()=>{
         // 'did not move' line below, from item (80).)
         if(path==='solved'){const vs=await verdictSeen(b,'\u{1F389}');L.say(vs.ok,tag+': TC-DR-01 the success line is visible and on top (>=18px unclipped, hit-test lands on it) - nothing covers what was found',vs);
           await b.settle(6000);const vs6=await verdictSeen(b,'\u{1F389}');L.say(vs6.ok,tag+': TC-DR-01 and it is STILL visible and on top 6000ms later - the find is not cleared by a timer',vs6);}
-        if(path==='wrong'){const vs=await verdictSeen(b);L.say(vs.ok,tag+': the verdict is visible and on top (>=18px unclipped, hit-test lands on it)',vs);
+        if(path==='wrong'){const vs=await verdictSeen(b),wv=await Z.said(b);L.say(vs.ok&&!!wv&&wv.hit&&!wv.over,tag+': the verdict is visible and on top (>=18px unclipped, hit-test lands on it), and it is over no square of the board',{vs,over:wv&&wv.over,top:wv&&wv.top,bottom:wv&&wv.bot});
           // #500: THE MESSAGE KUNAL ACTUALLY REPORTED. The red line is 36 characters and must need NO scroll at
           // any geometry - a reserve that makes the player scroll to read 'a3 isn't it' would be a worse defect
           // than the jump. The gate had no assertion over this state's TEXT at all before #500.
           const rv=await readableVerdict(b);
-          /* #547, B1: the box is now a scroller at exactly the reserve, so at 390x844 the two-line red line reads sh 68 v ch 60 with all 47
-             characters painted - the 8px is the box's bottom PADDING, which a 60px reserve cannot also hold. "No scroll needed" is what this
-             protects, and every character painted at rest proves it; an overflow larger than the box's own vertical padding (text past the
-             edge) still reds. */
-          L.say(rv.ok&&rv.paintedAtRest===rv.srcLen&&(!rv.overflows||(rv.sh-rv.ch)<=rv.padV+0.5),tag+': the red verdict is FULLY painted with no scroll needed ('+(rv.ok?rv.paintedAtRest+' of '+rv.srcLen+', sh '+rv.sh+' v ch '+rv.ch:'n/a')+')',rv);}
+          /* RE-KEYED [batch 18 LY26]: the whole verdict readable in the bubble at once. Tighter than it was: #547's allowance for an overflow of the
+             box's own padding (sh 68 v ch 60 at 390x844) is gone with that box, so nothing at all may be left to scroll. */
+          L.say(rv.ok&&rv.srcLen>0&&rv.paintedAtRest===rv.srcLen&&!rv.overflows&&rv.inView,tag+': the red verdict is FULLY painted with no scroll needed, in the white bubble ('+(rv.ok?rv.paintedAtRest+' of '+rv.srcLen+', sh '+rv.sh+' v ch '+rv.ch:'n/a')+')',rv);}
         L.say(same(before,after),tag+': the board did not move when the verdict appeared ('+fmt(before)+' -> '+fmt(after)+')',
               before&&after?{dTop:Math.round((after.y-before.y)*10)/10,dW:Math.round((after.w-before.w)*10)/10}:null);
         }

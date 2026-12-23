@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 4575eb4..efbba37 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6681,7 +6681,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB}){
+       if(p&&p.c==='w'){setSel([r,c]);setWrong(false);return;}
+       const f=alg(sel[0],sel[1]),t=alg(r,c);
+       if(f===cur.from&&t===cur.to){setSolved(true);setWrong(false);setAnsHide(false);markDone(mi%TACTICS.length);}
+-      else{setWrongTxt(tacWrongLine(cur,pos,sel[0],sel[1],r,c));setWrong(true);setWrongSq([r,c]);setAnsHide(false) /* batch 18 LY26: the line opens in the bubble, pointing at the square the try went to; a bubble closed earlier opens again for it */;setSel(null);}   /* #550 HEX-T-09 (jobs/tactics-strategy-wrong-chess-and-messages-2026-11-12): one fixed sentence on every wrong move of all 13 cards; wrongWhy names a mate allowed or a piece hung, as Puzzles does. batch 13: where the board proves neither, and on a tap that is no legal move, the card's own authored line (tacWrongLine) */
++      else{setWrongTxt(tacWrongLine(cur,pos,sel[0],sel[1],r,c));setWrong(true);setShowHint(false);setWrongSq([r,c]);setAnsHide(false) /* batch 18 LY26: the line opens in the bubble, pointing at the square the try went to; a bubble closed earlier opens again for it */;setSel(null);}   /* #550 HEX-T-09 (jobs/tactics-strategy-wrong-chess-and-messages-2026-11-12): one fixed sentence on every wrong move of all 13 cards; wrongWhy names a mate allowed or a piece hung, as Puzzles does. batch 13: where the board proves neither, and on a tap that is no legal move, the card's own authored line (tacWrongLine) */
+     } else if(p&&p.c==='w'){setSel([r,c]);setWrong(false);}
+   };
+   const hiFrom=(solved||shown)?fromRC:sel;

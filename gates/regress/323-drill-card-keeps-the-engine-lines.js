@@ -34,7 +34,7 @@
 // CONTROL-RECORD: bf5da4a2 2026-12-08 total=9 red=5 scope=trial:8624673e0e3b how=#555 B2 the tree before part 7 (acf514be's chess.jsx 396ace912409, CT_SRC that source): cards stored with no engine lines - TC-R576b, TC-R576c, TC-R576d on 10.Bb5 and 14.Qc1 and its denominator red [cited at bf5da4a2, the first commit carrying the gate under its number; run at 9568c97d, the head before the gate was committed; its L.say lines are identical at every commit of its history (log --follow), #555 B2 batch 16]
 // CONTROL-RECORD: 922deeab 2026-12-10 total=10 red=2 scope=trial:ac1a4ec26a48 how=#555 B2 q7 (b), THE TREE BEFORE (b2913c7a's bundle, no second search): TC-R576e red (the 14.Nd4 card, whose review line f3d4 d8d4 d2d4 wins the exchange, carries no w2) and TC-R576d red on it (the drill says 'Nd4 attacks the queen on c6, which is short of defenders'); the head (trial 0f69562afb7e) 10/0 with that card's w2 0 - the deeper search disagreed
 // Runs at kunal761. About 4 minutes (one fresh review at pool 3, then one launch per card, at most 4).
-const L=require('../lib');const E=require('../engine-extract');const T=require('../explain-truth');
+const L=require('../lib');const E=require('../engine-extract');const T=require('../explain-truth');const Z=require('../drive/puzzles');
 const fs=require('fs'),path=require('path');
 const FX=path.join(__dirname,'..','fixtures','kunal');
 const GAMES=fs.readFileSync(path.join(FX,'kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(s=>s.trim()).filter(s=>/^\[/.test(s));
@@ -80,7 +80,7 @@ L.run(async()=>{
   for(const {c,i} of pick){const d=await L.launch({geo:'kunal761',name:'g323-drill-'+i,store:{ct_mymistakes:[graded(c)],ct_pool:'3'}});await d.open();let v=null;
     try{await d.tile('Review');await d.settle(700);await d.tapText(/find the move you missed/,{wait:1500});await d.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});
       await d.move(c.uci.slice(0,2),c.uci.slice(2,4),900);await d.settle(1400);
-      v=await d.page.evaluate(()=>{const t=document.querySelector('[data-ct="pz-msg-text"]')||document.querySelector('[data-ct="pz-msg"]');return t?(t.innerText||'').replace(/\s+/g,' ').trim():null;});}catch(e){v='<DRILL NOT REACHED: '+String(e).slice(0,80)+'>';}
+      v=((await Z.said(d))||{}).t||null;   /* RE-KEYED [batch 18 LY26, his 'Yes, as drawn' on picture H, 19 Dec 2026]: the verdict is the white bubble's words, its bold first sentence and the text under it */}catch(e){v='<DRILL NOT REACHED: '+String(e).slice(0,80)+'>';}
     await d.close();
     const pos=E.fromFEN(c.fen),best=E.uciToMove(pos,c.uci),pm=c.played?E.findMoveBySAN(pos,c.played):null;
     let want='',bare='';try{want=E.drillVerdict(pos,best,pm,c.why,c.fx||null)||'';bare=E.drillVerdict(pos,best,pm,c.why,null)||'';}catch(e){want='THREW '+e.message;}

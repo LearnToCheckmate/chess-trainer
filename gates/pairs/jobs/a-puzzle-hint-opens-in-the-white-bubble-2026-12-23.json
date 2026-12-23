@@ -1,0 +1,67 @@
+{
+ "job": "a-puzzle-hint-opens-in-the-white-bubble-2026-12-23",
+ "about": "Batch 18 PZ13 (his pick A on question 258, 10:12am ET Wed 23 Dec 2026), gate 437's TC-PZ13 lines: on Puzzles and in the mistakes drill a hint opens in the white bubble just above the board (its colour, a dialog, whole or scrolling inside itself, no word under its close, no tail), over no square of the 64 and no control, the board where it was; upright the top row is whole with it open (Back, the title Puzzles, the menu); the screen names the puzzle's place once; its x closes it and the task card is back; a wrong move keeps the hint under the line that says why until he closes it; Hint puts it back in that line's place; it goes once its move is played; the Novice tier's longest hint reads to its last word. Graded upright at 375x761 with his insets and at 320x568, and sideways at 812x375 with a notched iPhone's insets. NOT COVERED here: 375x667, 812x375 bare and the tablet (the gate's whole run has them); every hint of the 890 against the bubble's room (gate 12); a hint written for a puzzle's later moves (batch 19); his look on his phone.",
+ "gate": "gates/regress/437-a-hint-opens-in-the-white-bubble.js",
+ "checks": [
+  "TC-PZ13[a-r]"
+ ],
+ "env": {
+  "CT_G437_SCREENS": "puzzles,long,drill",
+  "CT_G437_GEOS": "kunal761,se,side-ins"
+ },
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 "
+  },
+  {
+   "name": "se 320x568",
+   "match": "^se "
+  },
+  {
+   "name": "sideways with the insets",
+   "match": "^side-ins "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-hint-takes-the-top-row-again",
+   "patch": "breaks/437-the-hint-takes-the-top-row-again.diff",
+   "why": "the defect he picked A against: upright, while a hint is up the top row is Back and the hint's words, with no title and no menu",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568"
+   ]
+  },
+  {
+   "name": "a-wrong-move-takes-the-hint-away",
+   "patch": "breaks/437-a-wrong-move-takes-the-hint-away.diff",
+   "why": "the hint he asked for is gone after the next wrong move: the bubble carries the line that says why and nothing under it (the older job's P1, pz-one-message-slot-overwrites-the-hint)",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568",
+    "sideways with the insets"
+   ]
+  },
+  {
+   "name": "the-hint-outlives-its-move",
+   "patch": "breaks/437-the-hint-outlives-its-move.diff",
+   "why": "the hint is not cleared by the right move, so with one move left the next wrong move's bubble still says there is mate in two (finding A4-02)",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568",
+    "sideways with the insets"
+   ]
+  },
+  {
+   "name": "the-count-is-drawn-twice",
+   "patch": "breaks/437-the-count-is-drawn-twice.diff",
+   "why": "the line under the task is back while a hint is up: '1 / 890 · rating 600' beside the count box's 'Puzzle 1 of 111' (a short upright phone has no room for that line, so only his phone and sideways show it)",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 2400
+}
