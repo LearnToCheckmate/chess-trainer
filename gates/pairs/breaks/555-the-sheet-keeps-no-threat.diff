@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 24d6e6f..f9e37af 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -2927,7 +2927,7 @@
-   if(Array.isArray(eng.pre2)&&eng.pre2[0]&&eng.pre2[0]===bestU)F.best.line2=fxLine(pos,eng.pre2);
-   // what the move itself took, so the reply's line is counted from BEFORE the move: a recapture after a capture is a trade, not a loss
+@@ -3596,3 +3596,3 @@ function factSheet(pos,mv,eng){try{if(!pos||!mv||!eng||!eng.pre||!eng.post)retur
    {const cap=mv.epCap?{t:'p'}:pos.board[mv.tr][mv.tc];F.moveGain=(cap?(SEEVAL[cap.t]||0):0)+(mv.promo?((SEEVAL[String(mv.promo).toLowerCase()]||0)-1):0);F.lost=F.after.line.net-F.moveGain;}   // signed, in the mover's frame: a better alternative is never clipped to zero
 -  if(eng.rep&&eng.thr){const rm=uciToMove(post,eng.rep);if(rm){const g3=makeMove(post,rm);
 +  if(false&&eng.rep&&eng.thr){const rm=uciToMove(post,eng.rep);if(rm){const g3=makeMove(post,rm);
      if(!isInCheck(g3.board,M)){const gN={...g3,turn:Ot,ep:null};const tm=fxMateOf(eng.thr.cpW);const base=sg(af.cpW,Ot),now=sg(eng.thr.cpW,Ot);
-       F.threat={rep:eng.rep,u:(eng.thr.pv||[])[0]||null,line:fxLine(gN,eng.thr.pv||[],16,1),mate:(tm&&tm.side===Ot)?tm:null,gain:(base!=null&&now!=null)?now-base:null};}}}
-   return F;}catch(e){return null;}}

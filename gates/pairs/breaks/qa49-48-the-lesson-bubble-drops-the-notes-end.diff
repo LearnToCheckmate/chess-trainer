@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 24d6e6f..f6019e6 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15771,3 +15771,3 @@ function AppMain(){
+     const warn=lessonWarn?(showHint?'Hints are on, so this run won\u2019t bank a day.':'Using \u{1F4A1} means this run won\u2019t bank a day.'):'';
+-    const parts=look?[sanTx(look.txt)]:demo?[demoPly===0?'Press Play to watch':sanTx(curNote||'')]:[lessonHintTxt?sanTx(lessonHintTxt):'',_lnPromptFull(),warn];const hooks=(look||demo)?['lesson-bubble-note']:['lesson-hint-words','lesson-prompt','lesson-hint-warn'];
++    const parts=look?[sanTx(look.txt)]:demo?[demoPly===0?'Press Play to watch':sanTx((curNote||'').slice(0,210))]:[lessonHintTxt?sanTx(lessonHintTxt):'',_lnPromptFull(),warn];const hooks=(look||demo)?['lesson-bubble-note']:['lesson-hint-words','lesson-prompt','lesson-hint-warn'];
+     const line=(mv?mv+(parts[0]?': ':''):'')+parts.filter(Boolean).join(' ');

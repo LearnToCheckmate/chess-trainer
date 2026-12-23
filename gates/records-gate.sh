@@ -83,7 +83,7 @@ usage(){
   echo "       gates/records-gate.sh --harnesses [--write|--selftest]   # held/verify-log/buildnum selftests under a case-count ratchet (#550)"
   echo "       gates/records-gate.sh --checks [--selftest|--list]   # part (4)'s first population: citations/cited-not-run/verify-patch-set selftests and the cited-not-run report (#550)"
   echo "       gates/records-gate.sh --binaries   # part (3): the formerly-ratcheted checks as binaries - any standing breach refuses (#550)"
-  echo "       gates/records-gate.sh --nolog <suite log>   # the landing door: nolog=0 and every gate on disk in a FULL suite's own log (batch 18 QA17)"
+  echo "       gates/records-gate.sh --nolog <suite log>   # the landing door: nolog=0 and every gate on disk in a FULL suite's own log (batch 18 QA17), or in a combined log (QA49)"
   echo "exit 0 = every ratcheted record grew or was untouched; 1 = one was CHANGED; 2 = this door could not run."
 }
 
@@ -180,6 +180,8 @@ binaries(){
 # row stays) and a known-absent gate has none, and control-audit enumerates the files in gates/regress/ - the same glob the full
 # suite runs. Exit 2, never a clearance, when no log was given, the audit refused the log or could not decide (a shallow clone),
 # or either count is missing from its output. NOT at build time and NOT on the fast tier: gates/fastgate.sh keeps its ratchet.
+# THE OTHER LOG A LANDING CAN REST ON [batch 18 QA49, #557]: gates/rerun-after-red.js verify (gates/verify-log.sh --combined) makes the
+# same call over a combined log, a red full suite joined with the rerun after it, which nothing asked this question until then.
 # CT_CA_SCRIPT overrides the audit script (the selftest uses it).
 nolog_door(){ # nolog_door <suite log>
   local log="${1:-}" ca="${CT_CA_SCRIPT:-$HERE/control-audit.js}" out rc line v miss mn
@@ -1014,6 +1016,15 @@ SHIM
   case "$(cat "$nd/e2e")" in *"nolog=1"*"01-e2e"*"NOT-IN-SUITE-LOG  1 "*) ok "N11 and names it on both counts, nolog=1 and NOT-IN-SUITE-LOG 1" ;; *) no "N11 the refusal does not carry nolog=1 and NOT-IN-SUITE-LOG 1 for 01-e2e" ;; esac
   printf 'gates.sh #9  bundle x  md5 0\nSUBSET RUN: 2 of 2 gates — 01-e2e\n=== 01-e2e ===\n    01-e2e: green (1 PASS)\nref: HEAD %s | bundle md5 0\n' "$nh" > "$ne/subset.log"
   chk "N11b REAL audit: a SUBSET log is not a landing log: 2" 2 "$( ( cd "$ne" && bash gates/records-gate.sh --nolog "$ne/subset.log" ) > "$nd/e2e" 2>&1; echo $?)"
+  # N13 [batch 18 QA49, #557] the same two over a COMBINED log (gates/rerun-after-red.js combine), the other log a landing can rest on.
+  local nc; nc="rerun-after-red COMBINED #9  bundle md5 000000000000  2026-12-23T00:00:00Z
+combined at HEAD $nh; changed since the red suite: (nothing)
+=== mountcheck ===
+    mountcheck: green (2 PASS)"
+  printf '%s\n=== 01-e2e ===\n    01-e2e: green (1 PASS)\n' "$nc" > "$ne/comb.log"; printf '%s\n' "$nc" > "$ne/comb-short.log"
+  chk "N13 REAL audit: a combined log carrying every gate on disk PASSES" 0 "$( ( cd "$ne" && bash gates/records-gate.sh --nolog "$ne/comb.log" ) > "$nd/e2e" 2>&1; echo $?)"
+  chk "N13b REAL audit: a combined log without the recorded gate REFUSES" 1 "$( ( cd "$ne" && bash gates/records-gate.sh --nolog "$ne/comb-short.log" ) > "$nd/e2e" 2>&1; echo $?)"
+  case "$(cat "$nd/e2e")" in *"nolog=1"*"01-e2e"*"NOT-IN-SUITE-LOG  1 "*) ok "N13b and names it on both counts, nolog=1 and NOT-IN-SUITE-LOG 1" ;; *) no "N13b the refusal does not carry nolog=1 and NOT-IN-SUITE-LOG 1 for 01-e2e" ;; esac
   # N12 THE SUBJECT REMOVED: the refusal's condition defanged to `if true`, so every count passes. N2 and N3 must then read 0.
   sed 's/^  if \[ "\$v" -eq 0 \] && \[ "\$mn" -eq 0 \]; then$/  if true; then/' "$door" > "$nd/defanged.sh"
   if cmp -s "$door" "$nd/defanged.sh"; then no "N12 the defang edit did not apply"

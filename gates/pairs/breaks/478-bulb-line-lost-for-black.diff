@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 10d9b2e1..a1bd8fe5 100644
+index 24d6e6f..b2827fb 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9214,5 +9214,5 @@ function AppMain(){
-      lessonFirst: practice before its first move. A lesson played as Black starts one move in, White's first having been made (startPractice), so 'openStep
+@@ -9900,3 +9900,3 @@ function AppMain(){
       is 0' was never true there: the line saying what the bulb costs was not drawn, and switching the bulb on and off before moving marked the run. */
 -  const lessonFirst=mode==='learn'&&learnPhase==='practice'&&openIdx!==null&&openStep===((LIB[openIdx]&&!LIB[openIdx].fen&&LIB[openIdx].side==='b')?1:0);
 +  const lessonFirst=mode==='learn'&&learnPhase==='practice'&&openIdx!==null&&openStep===0;
-   const lessonOver=mode==='learn'&&learnPhase==='practice'&&openIdx!==null&&learnLine.length>0&&(openStep>=learnLine.length||(freeSt.on&&freeSt.over));
-   const lpN=Math.max(0,lpHist.length-1),lpCur=lpv==null?lpN:Math.min(lpv,lpN);const lpTo=(k)=>setLpv(k>=lpN?null:Math.max(0,k));
+   /* batch 18: THE LINE SAYING WHAT THE BULB COSTS stands before the first move of every lesson (Kunal's 'warn-first'). It was drawn only while the note had nothing of its own to say, and a stage

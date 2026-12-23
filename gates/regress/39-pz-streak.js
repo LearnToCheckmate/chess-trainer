@@ -66,10 +66,28 @@ const fillWords=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('div')].f
 /* PZ13: the hint is the white bubble's words; the count is the count box's two lines, found by its words ('Puzzle N of M', 'N of M' or 'N/M' over the tier) */
 const hintSays=async(b)=>{const w=await Z.said(b);return w&&/^\u{1F4A1}/u.test(w.t)?w.t:null;};
 const countBox=(b)=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('[role=button],div')].filter(x=>{const q=x.getBoundingClientRect();return q.height>=40&&q.height<=64&&q.width>60&&q.width<innerWidth*0.7&&/^(?:Puzzle )?\d+ ?(?:of|\/) ?\d+/.test((x.innerText||'').replace(/\s+/g,' ').trim());}).sort((p,q)=>p.getBoundingClientRect().width*p.getBoundingClientRect().height-q.getBoundingClientRect().width*q.getBoundingClientRect().height)[0];
-  if(!e)return null;const t=(e.innerText||'').replace(/\s+/g,' ').trim();const m=/^(?:Puzzle )?(\d+) ?(?:of|\/) ?(\d+)/.exec(t);const r=/\u00b7 (?:\u{1F525} (\d+) \u00b7 )?(\u2713|\d{3,4})$/u.exec(t);return {t,n:+m[1],d:+m[2],streak:r&&r[1]?+r[1]:null,rating:r?(r[2]==='\u2713'?'solved':+r[2]):null};});
+  if(!e)return null;const t=(e.innerText||'').replace(/\s+/g,' ').trim();const m=/^(?:Puzzle )?(\d+) ?(?:of|\/) ?(\d+)/.exec(t);const s=/ \u00b7 \u{1F525} (\d+)(?= |$)/u.exec(t),r=/ \u00b7 (\u2713|\d{3,4})$/u.exec(t);return {t,n:+m[1],d:+m[2],streak:s?+s[1]:null,rating:r?(r[1]==='\u2713'?'solved':+r[1]):null};});   /* PZ16: the streak may stand there without the rating */
+// the count box's second line, and the room it has: `need` is the width of the tier in words and the streak alone, in that line's own type, the least the streak asks for
+const roomFor=(b,streak)=>b.page.evaluate((streak)=>{const vis=x=>{const q=x.getBoundingClientRect();return q.width>1&&q.height>1;};const e=[...document.querySelectorAll('span')].filter(x=>vis(x)&&/(Novice|Apprentice|Student|Adept|Skilled|Expert|Master|Grandmaster) \d+\/\d+/.test(x.textContent||'')&&/^(?:Puzzle )?\d+ ?(?:of|\/) ?\d+/.test(((x.parentElement||{}).innerText||'').trim()))[0];if(!e)return null;
+  const tier=/(Novice|Apprentice|Student|Adept|Skilled|Expert|Master|Grandmaster) \d+\/\d+/.exec(e.textContent)[0];const c=document.createElement('span'),cs=getComputedStyle(e);c.textContent=tier+' \u00b7 \u{1F525} '+streak;c.style.cssText='position:fixed;left:0;top:0;visibility:hidden;white-space:nowrap;font:'+cs.font+';letter-spacing:'+cs.letterSpacing;document.body.appendChild(c);const need=c.getBoundingClientRect().width;c.remove();
+  return {line:(e.textContent||'').trim(),need:Math.round(need*10)/10,room:e.parentElement.clientWidth,cut:e.scrollWidth>e.clientWidth+0.5};},streak);
 const tapBtn=async(b,re)=>b.page.evaluate((src)=>{const r=new RegExp(src[0],src[1]);const el=[...document.querySelectorAll('button')].filter(x=>r.test((x.innerText||'').trim())||(!/[A-Za-z]/.test(x.innerText||'')&&/^(Show move|Hint|Reset)$/.test(x.getAttribute('aria-label')||'')&&r.test({'Show move':'\u{1F441} Show','Hint':'\u{1F4A1} Hint','Reset':'\u21ba Reset'}[x.getAttribute('aria-label')])))[0];   /* batch 13: the phone puzzle row is icons only; its buttons are matched by aria-label mapped to the words this gate's patterns name */if(el){el.scrollIntoView({block:'center'});el.click();return true;}return false;},[re.source,re.flags]);
 
+// ---- TC-PZ-STREAKROOM [batch 18 PZ16]: AT EVERY PHONE WIDTH THE STREAK IS THERE, OR THERE IS TRULY NO ROOM FOR IT. A streak of 4 in Novice, and the widest line it can be: 12 in a row in
+// Grandmaster (its road node opens with the tiers unlocked). It is read with the hint up and without it, and where it is absent the line's own type has to need more than the box has. CT_G39_ONLY=streakroom runs this block alone (for its pairs; a subset is never the whole gate).
+async function streakRoom(){
+  for(const geo of ['kunal761','390','430','w360','se'])for(const [tier,streak] of [['Novice',4],['Grandmaster',12]]){const G=geoOf(geo),at=G.w+'x'+G.h;
+    const b=await L.launch({geo:L.geoKey(geo),name:'pzstreak-room-'+geo+'-'+tier,store:{[PZKEY]:{solved:{},streak,best:streak+2,xp:40,online:0,onlineIds:{}},'chesstrainer.unlock.v1':'1'}});await b.open();
+    await b.tile('Puzzles');await b.settle(600);await Z.tapBtn(b,new RegExp(tier+' \\d+/\\d+$'),900).catch(()=>{});const said=[];
+    for(const hint of [false,true]){if(hint){await tapBtn(b,/^\u{1F4A1} Hint$/u);await b.settle(700);}said.push({hint:hint?!!(await hintSays(b)):null,box:await countBox(b),room:await roomFor(b,streak)});}
+    const R=said[0].room,shown=said.every(x=>x.box&&x.box.streak===streak),noRoom=!!R&&R.need>R.room;
+    L.say(said.every(x=>!!x.room&&!x.room.cut&&new RegExp(tier).test(x.room.line))&&said[1].hint===true&&(shown||(noRoom&&said.every(x=>x.box&&x.box.streak===null))),
+      at+': TC-PZ-STREAKROOM '+tier+' with '+streak+' in a row, the hint down and up: "'+(R?R.line:'no line')+'" - '+(shown?'the streak is there':noRoom?'no room for it: the tier and the streak need '+R.need+' and the box has '+R.room:'the streak is missing, and '+(R?R.need+' would fit in '+R.room:'the line was not read')),said);
+    if(isPhone(geo)&&tier==='Novice')L.say(shown,at+': TC-PZ-STREAKROOM on his phone the streak is there',said.map(x=>x.box&&x.box.t));
+    await b.close();}
+}
 L.run(async()=>{
+  if(process.env.CT_G39_ONLY==='streakroom'){await streakRoom();return;}
   for(const [geo,wantH] of [['kunal730',30],['se',30],['390',74]]){
     // ---- no streak yet: the fresh-store case, which is what a new user sees
     const b=await L.launch({geo:L.geoKey(geo),name:'pzstreak-'+geo,store:{}});await b.open();
@@ -113,17 +131,19 @@ L.run(async()=>{
     await b2.open();
     await b2.tile('Puzzles');await b2.settle(600);
     await tapBtn(b2,/^(Start training|Train next puzzle)$/);await b2.settle(900);
-    const pre=await b2.metrics();
+    const pre=await b2.metrics();const bare=await countBox(b2);
     await tapBtn(b2,/^\u{1F4A1} Hint$/u);await b2.settle(700);
     const hs2=await hintSays(b2),live=await countBox(b2);const post=await b2.metrics();
     // THE STREAK, NOT ANY 4 [#545, item (50)]: the seed carries streak 4 and best 6, so the pin is the streak's own mark and number; the branches the one seed never reaches
     // (1, and two digits) are driven once, after this loop. PZ13: read in the count box with the hint up, where it was in the fill under the task.
-    // THE TIER LINE GIVES THE STREAK UP WHERE IT HAS NO ROOM (measured 23 Dec 2026 on cc00166935a3: '... Novice 0/10' alone at 375 and 390 with a streak of 4), as it has since LY24 put it in the
-    // count box; so on a phone the line holds what may be there - the store's streak or none, never best and never a placeholder - and the value itself is read below, where there is room.
-    L.say(!!hs2&&!!live&&live.n===1&&(live.streak===null||live.streak===4)&&!/\u{1F525} (?!4 )/u.test(live.t),geo+': with a live streak and the hint up the count box says the streak the store carries (4) or, with no room for it, none - never best (6) and never a placeholder ("'+(live&&live.t)+'")',{hint:!!hs2,live});
+    // RE-KEYED [batch 18 PZ16, the lead's word on the tests reader's T3, 23 Dec 2026]: THE STREAK STAYS AND THE RATING GIVES WAY. Since LY24 put both in the count box they went together, so at 375
+    // and 390 wide '... Novice 0/10' stood there alone with a streak of 4, and this line accepted none. His own answer to Z-04 was one word, "Streak", so it is asked for here with the hint up and
+    // without it; the sizes where a longer tier truly leaves no room are measured in TC-PZ-STREAKROOM below.
+    for(const [w,x] of [['before any hint',bare],['with the hint up',live]])L.say((w[0]==='b'||!!hs2)&&!!x&&x.n===1&&x.streak===4,geo+': with a live streak '+w+' the count box says the streak the store carries (4), never best (6) ("'+(x&&x.t)+'")',{hint:!!hs2,x});
     L.say(!!pre.board&&!!post.board&&Math.abs(pre.board.w-post.board.w)<0.6&&Math.abs(pre.board.top-post.board.top)<0.6,geo+': the board does not move on the streak branch either');
     await b2.close();
   }
+  await streakRoom();
   // ---- THE OTHER STREAK BRANCHES, at one column [#545, item (50)]: chess.jsx shows a streak only at pzStreak>=2, so a
   // streak of 1 must fall back to the rating, and a two-digit streak must print whole. One geometry, because this is the
   // value under test, not the layout, which the loop above already pins at three. PZ13: an upright tablet, where the count

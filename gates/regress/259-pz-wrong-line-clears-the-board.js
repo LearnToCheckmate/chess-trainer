@@ -33,7 +33,7 @@ const Z=require('../drive/puzzles');
 const GEOS=(process.env.CT_G259_GEOS||'kunal761,kunal730').split(',');
 const SKINS=(process.env.CT_G259_SKINS||'classic,medieval').split(',');
 const SHORT_GEOS=(process.env.CT_G259_SHORT||'kunal,se').split(',').filter(Boolean);
-const lines=async(b)=>{const x=await Z.said(b);return x&&/^✗/.test(x.t)?[x]:[];};
+const lines=(b)=>Z.crosses(b);   /* QA49 (batch 18): the bubble's line AND any other line on the screen that starts with the cross - it was the bubble's line or nothing, so 'one element' could not fail */
 async function drive(b){await Z.states['train'](b);await b.settle(800);const bd=await b.board();const out=[];
   const bds=[];for(let k=1;k<=2;k++){await b.move('g1','f1',0);await b.settle(900);out.push(await lines(b));bds.push(await b.board());}return {bd,out,bds};}
 L.run(async()=>{

@@ -322,3 +322,7 @@
 428	429	lower	2026-12-23	557	build__1797783639411	retire 349-free-defender-relook.js at 557 (build__1797783639411): LS24: Two Bishops Mate is practised on the exact table and no longer asks the engine; the relook this gate tested is gone from the app	349-free-defender-relook.js	06e96f9c2734
 429	428	raise	2026-12-23	557	build__1797783639411	RV64: gate 501, why opens in the white bubble upright	-	3cdeca4137be
 430	429	raise	2026-12-23	557	build__1797783639411	RV73: gate 534, the last move of a game gets the second look	-	5a703d687501
+431	430	raise	2026-12-23	557	build__1797783639411	PZ19: gate 509, the words of a puzzle at a hint, a wrong move and the finish	-	e46ad16d0468
+432	431	raise	2026-12-23	557	build__1797783639411	PL15: gate 529, a fallen flag ends the online game	-	42ba62a9525f
+434	432	raise	2026-12-23	557	build__1797783639411	LS27 and LS28: gates 525 and 526	-	1dd06706518e
+437	434	raise	2026-12-23	557	build__1797783639411	PZ16, HM18, HM19 and PZ17: gates 499, 532 and 500	-	d66171b5a02d

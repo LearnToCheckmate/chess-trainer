@@ -24,6 +24,7 @@
 //  TC-RV60-f a count nobody knows yet looks like a guess, so the look does not change when the guess lands;
 //  TC-RV60-g both looks pass the contrast floor (4.5 to 1), the ink laid over the colour that is painted under it, and every count is at least 12 points;
 //  TC-RV60-h the guess says so to a screen reader too; and zero app errors.
+// CONTROL-RECORD: 307a3665 2026-12-23 total=7 red=4 scope=env:CT_G485_ONLY=looks-kunal761 how=RV60, the tree before (bundle f365bd5d9907) at 375x761: a guess and a review look the same, so e (the colours, and the opponent's mark), f and h are red; the contrast floor and the app errors stay green
 const zlib=require('zlib');const L=require('../lib');const R=require('../drive/review');const E=require('../engine-extract.js');
 const GV=E.GRADE_VER,DAY=86400000,T0=Date.now();
 const OPERA={src:'cc',acct:'jsmiller1112',pgn:R.PGN_OPERA,white:'Jsmiller1112',black:'DukeKarlCountIsouard99',wr:'win',tc:'blitz',date:T0-DAY};
