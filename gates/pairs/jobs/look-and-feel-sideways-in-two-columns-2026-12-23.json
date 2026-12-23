@@ -1,0 +1,25 @@
+{
+ "job": "look-and-feel-sideways-in-two-columns-2026-12-23",
+ "about": "LY32 (batch 18, B5; question 267, his B of Wed 23 Dec 2026; the app audit's A1-04): on a phone held sideways the Look and feel sheet is two columns, the preview board at the left, as high as the sheet, and the twelve colours, the five piece sets and the two rows at its right, so a pick shows on the board at once and nothing scrolls; the sheet keeps out of both side strips and off the home bar. The gate opens it from Home's button at 812x375 with the real insets and bare, and at 667x375, and reads the board and every button by its box, its own centre and what scrolls (TC-LY32b, c, d), taps each colour and each piece set and looks for its two shades and its knight on the board's squares (e, f), and reads every word (g). At 568x320 the board is whole at the first look and stands still while the choices scroll beside it (h). Upright, at 375x761 with his insets and 320x568, the sheet is as it was (i). NOT covered: Style's own page, and a computer window, whose sheet did not change. The three breaks: the one column again, the sheet run out to the window's edges, and the names back on the chips, which makes the choices taller than the sheet.",
+ "gate": "gates/regress/480-look-and-feel-sideways-in-two-columns.js",
+ "cmd": ["node", "gates/regress/480-look-and-feel-sideways-in-two-columns.js"],
+ "checks": ["TC-LY32[a-i] "],
+ "build": "auto",
+ "situations": [
+  {"name": "sideways-real-insets", "match": "^812x375\\+0,21,47,47 "},
+  {"name": "812x375-no-strips", "match": "^812x375 "},
+  {"name": "667x375-no-strips", "match": "^667x375 "},
+  {"name": "568x320-no-strips", "match": "^568x320 "},
+  {"name": "kunal761", "match": "^375x761\\+51,31 "},
+  {"name": "small", "match": "^320x568 "}
+ ],
+ "breaks": [
+  {"name": "one-column-again", "patch": "breaks/480-one-column-again.diff",
+   "why": "the upright sheet sideways again, its board on top: no colour is in view when it opens and the board scrolls away from the choices", "mustFailIn": ["sideways-real-insets", "812x375-no-strips", "667x375-no-strips", "568x320-no-strips"]},
+  {"name": "into-the-side-strips", "patch": "breaks/480-into-the-side-strips.diff",
+   "why": "the sheet runs to 12 from the window's edges whatever the strips are, so on his phone the board starts in the left one and the choices end in the right one", "mustFailIn": ["sideways-real-insets"]},
+  {"name": "names-back-on-the-chips", "patch": "breaks/480-names-back-on-the-chips.diff",
+   "why": "the chips carry their names again, so the choices are taller than the sheet and the last of them has to be scrolled to", "mustFailIn": ["sideways-real-insets", "812x375-no-strips", "667x375-no-strips"]}
+ ],
+ "timeoutSec": 900
+}
