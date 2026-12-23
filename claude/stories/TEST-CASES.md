@@ -2833,3 +2833,11 @@ controls are the three breaks of gates/pairs/jobs/progress-is-backed-up-after-ev
 | id | story | what it asserts |
 |---|---|---|
 | TC-AC11 | US-R308 | Gate 498 at 375x761 with his insets, in a new profile and in one that holds the item the old builds left. OPEN 2, nothing touched: (a) it is a second open with the first one's things and the account down again; (b) no mark of the app's own in the store; (c) every stored value byte for byte as before; (d) none given a time, on open 1 or 2; (l) the list of mistakes emptied in one write comes back from the account and no card is marked as removed. THEN: (e) Sound off is timed and in the account within 6 seconds; (f) a mistake answered right on its return leaves the list, is marked as removed, and the account has both; (g) an account removed on Review leaves the account. OPEN 3, after another phone changed the level and the coach plan: (h) both removals still gone, on the phone and in the account; (i) the other phone's two values are here with that phone's time; (j) with the store full a change says so on the screen; (k) no app error. |
+## Registered at batch 18 from the gate's own source - signing out keeps the device's own settings (gates/regress/473-signing-out-keeps-the-devices-settings.js)
+
+AC10 (batch 18, B2). Signed in to a stand-in account that counts its calls; each way out is gone through once and the app starts again by itself. Its controls are the three breaks of
+gates/pairs/jobs/signing-out-keeps-the-devices-own-settings-2026-12-23.json and its CONTROL-RECORD lines.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-AC10 | US-R284 | Gate 473 at 375x761 with his insets. A device with sound off, colours 3, Merida pieces, the evaluation bar on the left, the graph half size and the Owl coach, and an account's own data, is left by Sign out (the box ticked), by Delete account and by another account signing in: (a) the way was gone through once and the app started again; (b) the bar's place, the graph's size and the Coach look are as set; (c) sound, colours and pieces too; (d) lessons, rating, mistakes, linked name, followed accounts and puzzles are gone; (e) the Menu says Owl, Left and HALF. The style picker with Playful or Medieval stored: (f) without Pro the tick is on Classic; (g) with Pro on the stored style. (h) No app error. |
