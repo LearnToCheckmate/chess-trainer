@@ -2,7 +2,7 @@
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch here passes ct_pool 3 (the pooled Stockfish path) and shares one analysis of the
 // reference game (drive/review shareAnalysis); the subject is the summary's layout, not which engine graded the game.
 // gates/regress/391-sideways-summary-take-3.js - THE SIDEWAYS REVIEW SUMMARY AS HE PICKED IT (TAKE 3 A): THE COACH'S TAKE ON TOP IN TWO LINES,
-// ONE GRADE TABLE, SKILLS WITH THE COACH'S TWO BUTTONS BESIDE IT, THE WHOLE OF IT ON ONE SIDEWAYS SCREEN. TC-R557st1..st8.
+// ONE GRADE TABLE, SKILLS WITH THE COACH'S TWO BUTTONS BESIDE IT, THE WHOLE OF IT ON ONE SIDEWAYS SCREEN. TC-R557st1..st13.
 //
 // WHY [#557 RV43, batch 18 B6; jobs/sideways-review-summary-take-3-the-coachs-take-on-top-and-one-table-2026-12-20]. His notes on pictures 6 and 6b
 // (no two columns; the coach's take on top and smaller; the two buttons too big) and his pick A on 6c ('beside Skills'), Sat 19 Dec: "Sideways
@@ -28,7 +28,8 @@
 //  TC-R557st6 the whole summary fits one sideways screen (812x375, 844x390, 667x375): the Skills row's bottom is on screen, the scroller does not
 //             scroll, there is no footer, and Start review sits in the top row, 44 tall, on screen.
 //  TC-R557st7 the more tap shows the whole take (taller than two lines, reads 'less'), and tapped again folds it back to two lines.
-//  TC-R557st8 a count taps to that move: White's Best count opens the moves view on a move White played that is graded Best.
+//  TC-R557st8 a count taps to that move: White's Best count opens the moves view on a move White played that is graded Best. (At 568x320 the
+//             moves view shows the graph and keeps the moves list behind a switch - RV42 - so the list is read after that switch is pressed.)
 //  and zero app errors.
 //
 // RV43's GAP, ADDED BY #557 B13 [the app audit of Wed 23 Dec 2026; the job's auditGap_2026_12_23]. Sideways on his phone the table's seventh head
@@ -174,13 +175,17 @@ L.run(async()=>{
       L.say(!!o&&!!c&&o.txtClient>2*o.lh+1&&/^less/.test(o.moreTxt||'')&&c.txtClient<=2*c.lh+1&&/^more/.test(c.moreTxt||''),P+'TC-R557st7 more shows the whole take ('+(o&&o.txtClient)+'px, "'+(o&&o.moreTxt)+'") and less folds it back to two lines ('+(c&&c.txtClient)+'px)',{});}
     else L.say(!m.txtFull&&m.txtClient<=2*m.lh+1,P+'TC-R557st7 the take fits two lines here ('+m.txtClient+'px of '+(2*m.lh)+'), so no more tap is offered and none is needed',{});
     // st8: a count taps to its move - the move it lands on is White's first Best (the app's own rule: the first move of that side and grade)
-    {let moved=null;try{await b.page.locator('[data-ct="rev-summary"] button[aria-label^="White Best:"]').first().click();await b.settle(1400);
+    // AT 568x320 THE LIST IS BEHIND A SWITCH [#557 B13]: since RV42 (his Desk 232 B) the graph and the moves list share one slot there and the graph is shown
+    // first, so the tap lands on the right move with no list on screen. The list is read after the slot's own switch shows it, which is what a player does and
+    // what the driver's goPly does (drive/review slotShow: it presses nothing where there is no such slot, which is every other size here). This size was new
+    // to this gate with RV43's gap; the line read red there on the tree before the gap's fix as well, so it was the gate and not the table.
+    {let moved=null,sw=false;try{await b.page.locator('[data-ct="rev-summary"] button[aria-label^="White Best:"]').first().click();await b.settle(1400);sw=await R.slotShow(b,'moves');
         moved=await b.page.evaluate(()=>{const rv=window.__ctReview;const sm=!!document.querySelector('[data-ct="rev-summary"]');const strip=!!document.querySelector('[data-ct="strip-row"]');
           const cur=document.querySelector('[data-mstrip] [data-cur="1"]');const S=rv&&rv.summary,an=(rv&&rv.analysis)||[],base=(rv&&rv.plyBase)||0;let want=-1;
           for(let i=0;i<an.length;i++){const white=((i+base)%2)===0;const lab=i<((S&&S.book)||0)?'Book':(an[i]&&an[i].cls&&an[i].cls.label);if(white&&lab==='Best'){want=i;break;}}
           const san=want>=0&&rv.plies[want]?String(rv.plies[want].san||rv.plies[want]):null;
           return {sm,strip,cur:cur?(cur.textContent||'').trim():null,want,san,dest:san?san.replace(/[+#=QRBN]+$/,'').slice(-2):null};});}catch(e){L.note(P+'count tap: '+String(e).slice(0,100));}
-      L.say(!!moved&&!moved.sm&&moved.strip&&moved.want>=0&&!!moved.cur&&moved.cur.indexOf(moved.dest)>=0,P+'TC-R557st8 White\'s Best count opens the moves view on White\'s first Best move: summary gone '+(moved&&!moved.sm)+', the move line up '+(moved&&moved.strip)+', current move "'+(moved&&moved.cur)+'" against ply '+(moved&&moved.want+1)+' '+(moved&&moved.san),{moved});}
+      L.say(!!moved&&!moved.sm&&moved.strip&&moved.want>=0&&!!moved.cur&&moved.cur.indexOf(moved.dest)>=0,P+'TC-R557st8 White\'s Best count opens the moves view on White\'s first Best move: summary gone '+(moved&&!moved.sm)+', the moves list up '+(moved&&moved.strip)+(sw?' (the graph was shown; its switch brought the list up)':'')+', current move "'+(moved&&moved.cur)+'" against ply '+(moved&&moved.want+1)+' '+(moved&&moved.san),{moved});}
     L.say(b.errs.length===0,P+'zero app errors ('+b.errs.length+')',b.errs.slice(0,3));
     await b.close();
   }
