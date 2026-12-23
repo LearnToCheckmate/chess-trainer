@@ -1,0 +1,52 @@
+{
+ "job": "spd-04-code-split-the-app-bundle-2026-12-15--sw-whole-file",
+ "about": "SP4 part A (#557): the service worker's 3 s wait for app code counts the whole file, so a returning player on a slow line gets the cached app at 3 s and the new build on the next open. Graded by gate 161's TC-SP4A lines, which run the real sw.js in node with a network that answers at once and finishes late, breaks off, or meets a phone with no room. NOT COVERED: a real browser's worker (measured by hand, SP4-split-design-557.md section 10), Safari.",
+ "gate": "gates/regress/161-sw-slow-line-serves-cache.js",
+ "checks": [
+  "^TC-SP4A-[1-8] ",
+  "^TC-R222[opqrst]"
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "app.js on a slow line",
+   "match": "^TC-SP4A-[1-6] "
+  },
+  {
+   "name": "the other files, and an error answer",
+   "match": "^TC-SP4A-[78] "
+  },
+  {
+   "name": "the lines of #550",
+   "match": "^TC-R222"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-wait-ends-at-the-first-byte",
+   "patch": "breaks/161-the-wait-ends-at-the-first-byte.diff",
+   "why": "the defect itself: the network's first byte ends the wait, so a ten-second download of app.js is waited for in full with a copy in the cache",
+   "mustFailIn": [
+    "app.js on a slow line",
+    "the other files, and an error answer"
+   ]
+  },
+  {
+   "name": "no-room-to-store-keeps-the-old-build",
+   "patch": "breaks/161-no-room-to-store-keeps-the-old-build.diff",
+   "why": "the new file is served only once it is stored, so a phone with no room left would open the old build for ever",
+   "mustFailIn": [
+    "app.js on a slow line"
+   ]
+  },
+  {
+   "name": "the-late-file-is-not-kept",
+   "patch": "breaks/161-the-late-file-is-not-kept.diff",
+   "why": "once the cached copy has been served the download that carries on behind it is thrown away, so the new build never shows on a slow line",
+   "mustFailIn": [
+    "app.js on a slow line"
+   ]
+  }
+ ],
+ "timeoutSec": 300
+}

@@ -1,0 +1,13 @@
+diff --git a/sw.js b/sw.js
+index 94f13692..7fc63d54 100644
+--- a/sw.js
++++ b/sw.js
+@@ -48,6 +48,6 @@ self.addEventListener('fetch', (e) => {
+       if (!res || !res.ok) return res;
+       const keep = res.clone(), last = res.clone();   // cloned here and not after an await: the page may already be reading res by then
+-      stored = caches.open(CACHE).then((c) => c.put(e.request, keep)).catch(() => {});
+-      return last.blob().then(() => res);
++      stored = caches.open(CACHE).then((c) => c.put(e.request, keep));
++      return Promise.all([last.blob(), stored]).then(() => res);
+     });
+     e.waitUntil(whole.catch(() => {}).then(() => stored));
