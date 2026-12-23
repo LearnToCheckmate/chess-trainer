@@ -20,7 +20,7 @@
 //  TC-RV53b (his 40 games and the audit's four, 44) the move named is one the review grades Inaccuracy or worse - never Best, Excellent or Good.
 //  TC-RV53c and none of that side's other slips cost more winning chances, counted here.
 //  TC-RV53d "game-deciding" is said of a move only where, counted here, that side was not clearly behind before it, the other side was winning after it, it never got back into the game
-//           and it lost; and wherever all four hold, it is said.
+//           and it lost; and wherever all four hold, it is said. Never of a game read only part of the way (RV55), whose rest nobody has seen.
 //  TC-RV53e a game that ended in stalemate says so first, in the three voices, with the mate it let go; no other game speaks of stalemate; a stalemate nothing was thrown away by says
 //           only who had no move.
 //  TC-RV53f three of his own games to the letter, one of each kind: the slip and not a good move (twice), and a blunder that did not cost him the game, which is not called deciding.
@@ -80,6 +80,7 @@ L.run(async()=>{
   const decided=(r)=>{const g=r.g,s=g.rv.positions[r.i].turn==='w'?1:-1,R=g.rv.headers.Result;const lost=R===(s>0?'0-1':'1-0');if(!lost||s*g.cp[r.i]<=-150||s*g.cp[r.i+1]>-300)return false;for(let k=r.i+2;k<g.cp.length;k++)if(s*g.cp[k]>-150)return false;return true;};
   const said=got.filter(r=>/\(a game-deciding swing\)/.test(r.t)),wrong=got.filter(r=>r.i>=0&&/\(a game-deciding swing\)/.test(r.t)!==decided(r));
   L.say(said.length>=5&&got.length-said.length>=5&&wrong.length===0,'node TC-RV53d "a game-deciding swing" is said of a move exactly where that side was not clearly behind before it, was lost after it, never got back and lost ('+said.length+' of '+got.length+' takes say it; wrong: '+(wrong.map(show).slice(0,5).join('; ')||'none')+')',wrong.slice(0,8).map(show));
+  {const g=byId.get('g5-long-endgame'),t=take(Object.assign({},g.rv,{cut:{after:120},summary:Object.assign({},g.rv.summary)}),null);L.say(t==='Most trouble came in the endgame. The toughest moment was 56.f5 (about 2.8 pawns).','node TC-RV53d (must not) of the same game read only part of the way nothing is called game-deciding: "'+t+'"',t);}
   {const g=byId.get('g7-stalemate');for(const uc of [null,'w','b']){const t=take(g.rv,uc),want=STALE[uc||''];L.say(t.indexOf(want)===0,'node TC-RV53e the stalemate is said first, '+(uc?'his side '+uc:'no side')+': "'+t.slice(0,120)+'..."'+(t.indexOf(want)===0?'':' - expected it to start "'+want+'"'),t);}
     const others=rows.filter(r=>r.g.id!=='g7-stalemate'&&/stalemate/i.test(r.t));L.say(rows.length>=48&&others.length===0,'node TC-RV53e (must not) no other game speaks of a stalemate ('+others.length+' of '+rows.filter(r=>r.g.id!=='g7-stalemate').length+')',others.map(show));
     let q=E.fromFEN('k7/P7/2K5/8/8/8/8/8 w - - 0 1');const m=E.getLegal(q).find(x=>uci(x)==='c6b6');const q2=E.makeMove(q,m);const one={analysis:[{cls:{label:'Best'},loss:0,wdrop:0,evalBefore:0,evalAfter:0,bestSan:''}],plies:[{san:'Kb6',move:m}],positions:[q,q2],plyBase:0,headers:{Result:'1/2-1/2'},summary:{book:0,w:{moves:1},b:{moves:1}}};const t=take(one,null);

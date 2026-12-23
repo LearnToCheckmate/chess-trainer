@@ -1,10 +1,10 @@
 diff --git a/chess.jsx b/chess.jsx
-index 07dd61c0..502fd242 100644
+index b3531a5a..1e32e144 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -3464,5 +3464,4 @@ function coachTakeMsg(rv){const an=(rv&&rv.analysis)||[];if(!an.length)return ''
-       msg+=' The toughest moment was '+(_cw.name||psan(tI))+(revDecided(rv,tI)?' (a game-deciding swing).':(_l>=90&&_l<800)?(' (about '+(_l/100).toFixed(1)+' pawns).'):'.')+(_cw.why?(' '+_cw.why):'');}
+@@ -3620,5 +3620,4 @@ function coachTakeMsg(rv){const an=(rv&&rv.analysis)||[];if(!an.length)return ''
      if(blun>=2){msg+=' Several outright blunders: a short daily puzzle habit is the fastest fix.';}}
+   if(rv.cut&&!phases.length&&!_selN)msg=((uc?S[uc].moves:Math.min(S.w.moves,S.b.moves))===0)?'Nothing to score yet: the moves that could be read are all from the opening book.':'No mistakes or blunders in the moves that could be read.';   /* batch 18 RV55: of a game read only part of the way nothing is said about the whole game ('the game never left the opening book', 'a clean game') */
 -  if(stale)msg=stale+' '+msg;
    return msg;}
  function revBubble(o){o=o||{};const bl=o.bl||0,mi=o.mi||0,br=o.br||0,won=!!o.won,lost=!!o.lost,tough=o.tough||'';
