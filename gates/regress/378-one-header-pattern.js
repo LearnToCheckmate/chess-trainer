@@ -82,7 +82,7 @@ const readCnt=(b,c)=>b.page.evaluate((c)=>{
   const tx=(re)=>{const r=new RegExp(re[0],re[1]);return [...document.querySelectorAll('div,span')].filter(e=>vis(e)&&e.getBoundingClientRect().top>=gb&&[...e.childNodes].some(x=>x.nodeType===3)&&r.test((e.textContent||'').trim())).map(e=>({...R(e),txt:e.textContent.trim().slice(0,40)})).sort((p,q)=>p.w-q.w)[0]||null;};
   return {prev:by(c.prev),next:by(c.next),hint,txt:tx(c.txt),sub:tx(c.sub),board:g?R(g):null};},{prev:c.prev,next:c.next,txt:[c.txt.source,c.txt.flags],sub:[c.sub.source,c.sub.flags]});   /* a RegExp does not cross into the page: its source and flags do */
 L.run(async()=>{
-  const GEOS=(process.env.CT_G378_GEOS||'kunal761,390,se').split(',');const ONLY=(process.env.CT_G378_ONLY||'').split(',').filter(Boolean);const SKIP=(process.env.CT_G378_SKIP||'').split(',').filter(Boolean);   /* CT_G378_SKIP=ov leaves block (k) out (the base pairs job: block (k) is graded by its own job file); a scoped run is never the whole gate */
+  const GEOS=(process.env.CT_G378_GEOS||'kunal761,390,se').split(',');const ONLY=(process.env.CT_G378_ONLY||'').split(',').filter(Boolean);
   for(const geo of GEOS)for(const sc of SCREENS){if(ONLY.length&&!ONLY.includes(sc.k))continue;
     const tag=geo+' '+sc.k;const b=await L.launch({geo,name:'g378-'+sc.k+'-'+geo,store:Object.assign({ct_pool:'3'},sc.store||{})});await b.open();let ok=true;
     try{await sc.go(b);await b.settle(1200);}catch(e){ok=false;L.note(tag+' could not reach the screen: '+(e&&e.message||e).toString().split('\n')[0]);}
@@ -193,12 +193,13 @@ L.run(async()=>{
   // tree before is read for what it draws (one pill, no menu, no title in the row) and reddens for that. SIZES: kunal761, se, his phone as the Home
   // Screen app (real insets 51/31, which kunal761's ct_safe does not hand to env()), and SIDEWAYS 761x375 and 812x375 BARE AND WITH THE REAL INSETS
   // 0,21,47,47 (L.launch realInsets): with the insets the row's two corners must sit 8 inside the safe area, not under the notch band.
-  // CT_G378_ONLY=ov runs this block alone; ov-coach / ov-achievements one screen of it.
+  // CT_G378_ONLY=ov runs this block alone; ov-coach / ov-achievements one screen of it; CT_G378_OVCELLS=<tags> scopes its sizes (the job's pairs run
+  // grades kunal761, se and w812h375-insets; the whole gate runs all seven). A scoped run is never the whole gate.
   const OV=[
     {k:'coach',left:'home',title:/^Your coach$/,anchor:"^Today's plan$",titleLoose:'^Your coach$',
      go:async b=>{await H.states['home-coachline'](b);},
      back:b=>b.page.evaluate(()=>{const top=e=>{const q=e.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));};
-       return [...document.querySelectorAll('button')].some(e=>/^\u{1F393}/u.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>1)&&![...document.querySelectorAll('div,span')].some(e=>e.children.length===0&&/^Today's plan$/.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);}),backWords:'Home (its coach line on screen)'},
+       return [...document.querySelectorAll('button')].some(e=>/^\u{1F393}/u.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>1&&top(e))&&![...document.querySelectorAll('div,span')].some(e=>e.children.length===0&&/^Today's plan$/.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);}),backWords:'Home is on top (a finger meets its coach line)'},
     {k:'achievements',left:'back',title:/^Achievements$/,anchor:'^\\d+ of \\d+ unlocked$',titleLoose:'Achievements$',
      go:async b=>{await RV.states['list-stored'](b);await b.settle(500);
        await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(x=>/^your progress/i.test((x.innerText||'').trim()));if(x){x.scrollIntoView({block:'center'});x.click();}});await b.settle(500);
@@ -229,7 +230,8 @@ L.run(async()=>{
     let minL=1e9,maxR=-1e9;for(const e of things){const q=e.getBoundingClientRect();if(q.left<minL)minL=q.left;if(q.right>maxR)maxR=q.right;}
     const cut=things.filter(e=>!!own(e)).filter(e=>{const cs=getComputedStyle(e);return ((cs.overflowX!=='visible'||cs.textOverflow==='ellipsis')&&e.scrollWidth>e.clientWidth+0.5)||(cs.overflowY!=='visible'&&e.scrollHeight>e.clientHeight+1);})
       .map(e=>({txt:own(e).slice(0,50),sw:e.scrollWidth,cw:e.clientWidth,sh:e.scrollHeight,ch:e.clientHeight}));
-    const out={up:true,onTop,vw:innerWidth,vh:innerHeight,btns,texts,tw,first,minL:r1(minL),maxR:r1(maxR),cut,over:lay.scrollWidth>lay.clientWidth+1};
+    let under=1e9,uw='';for(const e of [...lay.querySelectorAll('button,[role=button],div,span,svg,img')]){if(!vis(e)||!(e.matches('button,[role=button],svg,img')||own(e)))continue;const q=R(e);if(inRow(q)||e.closest('button,[role=button]')&&inRow(R(e.closest('button,[role=button]'))))continue;if(q.t<under){under=q.t;uw=own(e).slice(0,40)||e.tagName.toLowerCase();}}
+    const out={up:true,onTop,vw:innerWidth,vh:innerHeight,btns,texts,tw,first,under,uw,minL:r1(minL),maxR:r1(maxR),cut,over:lay.scrollWidth>lay.clientWidth+1};
     if(o.k==='coach'){const card=an.parentElement;out.plan=card?[...card.querySelectorAll('button')].filter(vis).map(e=>({txt:(e.innerText||'').trim(),...R(e)})):[];
       const d=leafs.find(e=>lay.contains(e)&&/^Drill the lines you know, move by move$/.test((e.textContent||'').trim()));
       out.drill=d?{...R(d),sw:d.scrollWidth,cw:d.clientWidth,ws:getComputedStyle(d).whiteSpace,lines:Math.round(d.getBoundingClientRect().height/(parseFloat(getComputedStyle(d).lineHeight)||parseFloat(getComputedStyle(d).fontSize)*1.2))}:null;}
@@ -238,7 +240,8 @@ L.run(async()=>{
     return out;},{k:o.k,anchor:o.anchor,titleLoose:o.titleLoose});
   /* the badge grid as it was on the tree before (bc3dabc1's chess.jsx, trial c4d124d7c3c0; this block's own reading): [cards, grid width, first card width, first card height] */
   const GRID_WANT={};
-  for(const cell of OVCELLS)for(const sc of OV){if(SKIP.includes('ov'))continue;if(ONLY.length&&!ONLY.includes('ov')&&!ONLY.includes('ov-'+sc.k))continue;
+  const OVONLY=(process.env.CT_G378_OVCELLS||'').split(',').filter(Boolean);
+  for(const cell of OVCELLS)for(const sc of OV){if(OVONLY.length&&!OVONLY.includes(cell.tag))continue;if(ONLY.length&&!ONLY.includes('ov')&&!ONLY.includes('ov-'+sc.k))continue;
     const tag='TC-LY24k '+cell.tag+' '+sc.k;
     const b=cell.app?await L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name:'g378k-'+sc.k+'-app',store:Object.assign({},L.HOME_SCREEN_APP.store,{ct_pool:'3'})})))
       :await L.launch(Object.assign({geo:cell.geo,name:'g378k-'+sc.k+'-'+cell.tag,store:{ct_pool:'3'}},cell.ins?{realInsets:cell.ins}:{}));
@@ -254,6 +257,7 @@ L.run(async()=>{
     const t=m.texts.length===1?m.texts[0]:null;
     L.say(!!t&&sc.title.test(t.txt)&&t.col==='rgb(255, 255, 255)'&&/Playfair/.test(t.ff)&&Math.abs((t.l+t.r)/2-m.vw/2)<=2&&!t.cut,
       tag+' ONE text in the top row and it is the title "'+(t&&t.txt)+'", white, in the heading face, centred on the screen ('+(t&&((t.l+t.r)/2))+' of '+(m.vw/2)+'), not cut (in the row: '+(m.texts.map(x=>'"'+x.txt+'"').join(', ')||'none')+'; the title\'s words are at '+(m.tw?(m.tw.l+','+m.tw.t+' "'+m.tw.txt+'"'):'nowhere')+')',{texts:m.texts,tw:m.tw});
+    L.say(!!lf&&m.under>=Math.max(lf.b,mn.b)-0.5,tag+' the screen starts under the row: the row ends at '+(lf&&Math.max(lf.b,mn.b))+', the first thing under it ("'+m.uw+'") is at '+m.under,{under:m.under,uw:m.uw});
     if(cell.il||cell.ir)L.say(m.minL>=cell.il-0.5&&m.maxR<=m.vw-cell.ir+0.5,tag+' nothing of the screen is inside the side bands: its controls and text run '+m.minL+'..'+m.maxR+' (the safe area is '+cell.il+'..'+(m.vw-cell.ir)+')',{minL:m.minL,maxR:m.maxR});
     else L.note(tag+' (side bands) no side insets at this size: the screen\'s controls and text run '+m.minL+'..'+m.maxR+' of '+m.vw);
     L.say(!m.over,tag+' the screen has nothing to scroll sideways',{over:m.over});

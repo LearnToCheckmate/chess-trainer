@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 22b47431..8abb5cfa 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5685,5 +5685,5 @@ const _safeX=(side,px)=>'calc(env(safe-area-inset-'+side+',0px) + '+px+'px)';
+ const LAYER_TOP={width:'auto',alignSelf:'stretch',margin:'0 -18px 12px'};   /* the one header on a full-screen layer whose own sides are padded 18 (the coach screen, Achievements): the row runs edge to edge, 12 over the content */
+ function TopRow({ct,back,menu,title,mid,full,sides,style}){
+-  return(<div data-ct={ct} style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'space-between',gap:6,height:TOP_SZ,padding:sides?('0 '+_safeX('right',TOP_EDGE)+' 0 '+_safeX('left',TOP_EDGE)):('0 '+TOP_EDGE+'px'),boxSizing:'border-box',flexShrink:0,...(full?{width:'100vw',marginLeft:'calc(50% - 50vw)',marginRight:'calc(50% - 50vw)'}:{width:'100%'}),...style}}>
++  return(<div data-ct={ct} style={{position:'relative',display:'flex',alignItems:'center',justifyContent:'space-between',gap:6,height:TOP_SZ,padding:'0 '+TOP_EDGE+'px',boxSizing:'border-box',flexShrink:0,...(full?{width:'100vw',marginLeft:'calc(50% - 50vw)',marginRight:'calc(50% - 50vw)'}:{width:'100%'}),...style}}>
+     {back||<span aria-hidden="true" style={{width:TOP_SZ,flexShrink:0}}/>}
+     {title!=null&&<div data-ct="top-title" style={sides?{...TOP_TITLE,left:_safeX('left',TOP_EDGE+TOP_SZ+6),right:_safeX('right',TOP_EDGE+TOP_SZ+6)}:TOP_TITLE}>{title}</div>}
