@@ -1,0 +1,25 @@
+{
+ "job": "analyze-from-a-lesson-with-a-way-back-2026-12-23",
+ "about": "LS19 (batch 18, his answer B on question 267): a lesson's Analyze this line opens the analysis board at once, on the lesson's move, and the way back is the lesson at that move. Gate 489 taps it at move 2 of the Italian Game's walkthrough at 375x761 with his insets, 320x568, his phone sideways (812x375 with 47 at each side and 21 at the foot) and 1280x800, watching every frame for a waiting screen or a summary, and reads the position, the move list, the way back and the lesson it goes back to; then the same in practice, before the book's answer has come, in an endgame lesson, left by the menu instead, with another game's review still working behind it, and from a drill card, which has the same board. NOT COVERED: a practice against the engine left while the engine thinks, and his own phone.",
+ "gate": "gates/regress/489-a-lesson-analysis-opens-at-its-move-and-goes-back.js",
+ "checks": ["^TC-LS19-0[1-7] "],
+ "build": "auto",
+ "situations": [
+  {"name": "the walkthrough, his phone", "match": "^TC-LS19-01 375x761 "},
+  {"name": "the walkthrough, the small phone", "match": "^TC-LS19-01 320x568 "},
+  {"name": "the walkthrough, his phone sideways", "match": "^TC-LS19-01 812x375 "},
+  {"name": "the walkthrough, a computer window", "match": "^TC-LS19-01 1280x800 "},
+  {"name": "practice", "match": "^TC-LS19-02 "},
+  {"name": "before the book has answered", "match": "^TC-LS19-03 "},
+  {"name": "an endgame lesson", "match": "^TC-LS19-04 "},
+  {"name": "left by the menu", "match": "^TC-LS19-05 "},
+  {"name": "a review left working", "match": "^TC-LS19-06 "},
+  {"name": "a drill card", "match": "^TC-LS19-07 "}
+ ],
+ "breaks": [
+  {"name": "a-lesson-line-is-reviewed-again", "patch": "breaks/ls19-a-lesson-line-is-reviewed-again.diff", "why": "the tree before: the lesson's line goes to Game review, which works, ends on a summary of zeros and leads back to the list of games", "mustFailIn": ["the walkthrough, his phone", "the walkthrough, his phone sideways", "practice", "an endgame lesson"]},
+  {"name": "back-starts-the-lesson-again", "patch": "breaks/ls19-back-starts-the-lesson-again.diff", "why": "the way back opens the lesson from its start, with its first card up, and not at the move he left", "mustFailIn": ["the walkthrough, his phone", "an endgame lesson"]},
+  {"name": "a-finished-review-takes-the-board", "patch": "breaks/ls19-a-finished-review-takes-the-board.diff", "why": "a review that ends while he is on the lesson's board puts itself in its place", "mustFailIn": ["a review left working"]}
+ ],
+ "timeoutSec": 900
+}
