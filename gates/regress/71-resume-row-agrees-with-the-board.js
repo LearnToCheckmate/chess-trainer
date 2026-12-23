@@ -89,6 +89,9 @@ async function liveGame(b){
   await b.move('f2','f3'); await b.move('e7','e5'); await b.move('g2','g4');
   await b.page.evaluate(()=>{window.__ctLive=1;});
 }
+// out of a lesson by its close button, found by its name: since LY24 (batch 18, one header on every screen) it is drawn as the arrow at the top left and carries no
+// ✕ to find, so the tap this gate made on "✕" reached nothing and every line after it in blocks B and C could not run. An older bundle still has the ✕.
+async function closeLesson(b){const x=b.page.locator('button[aria-label="Close lesson"]').last();if(await x.isVisible().catch(()=>false))await x.click();else await b.tapText(/^✕$/).catch(()=>{});await b.settle(600);}
 async function openSheet(b){ await b.tapCt('play-home').catch(()=>{}); await b.settle(400); await b.tile('Play'); await b.settle(800); }
 
 /* ▶ Start game SITS BELOW THE FOLD at 320x568 - gates/drive/play.js carries tapStart() for exactly that
@@ -161,7 +164,7 @@ for(const g of GEOS){
     // the lesson board must itself be at TWO plies, or the collision never happens and C1 proves nothing
     const lessonPlies=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="moves-panel"]');return e?(e.innerText||'').trim():null;});
     L.say(at,G+' C0b ARRIVAL: the lesson practice was reached, so the board was replaced by a PLAYED line rather than a reset',{at,lessonPlies});
-    await b.tapText(/^✕$/).catch(()=>{}); await b.settle(600);
+    await closeLesson(b);
     await b.tile('Play').catch(()=>{}); await b.settle(800);
 
     const sheet=await onSheet(b), live=await alive(b);
@@ -214,8 +217,8 @@ for(const g of GEOS){
     L.say(hadCard||!entered,G+' TC-R64d B1a2 ARRIVAL: the lesson intro card is UP after the driver held it, so the dismissal below is a change and not a no-op',{hadCard,entered});
     if(hadCard){ await b.tapText(/^Got it/).catch(()=>{}); await b.settle(400); }
     const cardGone=await b.page.evaluate(()=>!document.querySelector('button')||![...document.querySelectorAll('button')].find(x=>/^Got it/.test((x.innerText||'').trim())));
-    L.say(cardGone,G+' TC-R64d B1a3 the intro card is dismissed, so the ✕ below reaches the lesson and not the card overlay',{cardGone});
-    await b.tapText(/^✕$/).catch(()=>{}); await b.settle(600);
+    L.say(cardGone,G+' TC-R64d B1a3 the intro card is dismissed, so the close below reaches the lesson and not the card overlay',{cardGone});
+    await closeLesson(b);
     await b.tile('Play').catch(()=>{}); await b.settle(800);
 
     const sheet=await onSheet(b), live=await alive(b);

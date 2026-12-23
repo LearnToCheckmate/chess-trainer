@@ -261,7 +261,8 @@ async function asItWas(){
      await b.tapCt('more-takeback',500);await reopen(b,300);const r=await row(b);await tapRow(b);const s2=await seen(b);L.say(!!r&&r.say==='Game in progress, your move'&&!!s2&&s2.n===32&&(await P.plies(b))===0,T+'taken back to the first move it is still his game',{r:r&&r.say,plies:await P.plies(b)});
    }catch(e){arm(T,e);}errs(b,T+'(takeback) ');await b.close();}
   {const F='8/P6k/8/8/8/8/8/K7 w - - 0 1';const b=await L.launch({geo:FULL,name:'pl10-promo',store:{[KEY]:{...GOOD,tc:null,clk:null,start:F,began:false,mv:[],fen:F}}});await b.open();
-   const pick=()=>b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>x.querySelector('img')&&!(x.innerText||'').trim()&&x.getBoundingClientRect().width>40&&x.getBoundingClientRect().width<80).map(x=>{const r=x.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}));
+   // the picker as gate 65 finds it: the full-screen layer whose words begin "Promote to"; the middle of each of its pieces
+   const pick=()=>b.page.evaluate(()=>{const ov=[...document.querySelectorAll('div')].find(d=>/^Promote to/.test((d.innerText||'').trim())&&getComputedStyle(d).position==='fixed');return ov?[...ov.querySelectorAll('button')].filter(x=>x.querySelector('img')&&x.getBoundingClientRect().width>1).map(x=>{const r=x.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}):[];});
    try{const r=await row(b);L.say(!!r&&r.say==='Game in progress, White to move',T+'a set-up position is kept before a move is played',r);await tapRow(b);await b.move('a7','a8',500);const p=await pick();await reopen(b,300);await tapRow(b);const q=await pick(),s=await seen(b);
      L.say(p.length===4&&q.length===0&&!!s&&s.n===3&&(await nMoves(b))===0,T+'closed on the promotion picker: the pawn is where it was and nothing was chosen for him',{p:p.length,q:q.length,n:s&&s.n});
      await b.move('a7','a8',500);const c=await pick();if(c.length===4){await b.page.mouse.click(c[1][0],c[1][1]);await b.settle(500);}const s1=await seen(b),k=await rec(b);await reopen(b,300);await tapRow(b);const s2=await seen(b);
@@ -270,7 +271,7 @@ async function asItWas(){
   {const F='r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 1';const b=await L.launch({geo:FULL,name:'pl10-photo'});await b.open();
    try{await S.through(b,{fen:F,turn:'b',side:'b',kind:'Play'});await b.settle(900);const s0=await seen(b);await reopen(b,300);await tapRow(b);await b.settle(700);const s1=await seen(b),best=await S.best(b);
      L.say(!!s0&&!!s1&&s0.sq===s1.sq&&s0.files===s1.files&&/^a/.test(s1.files),T+'a game from a photo comes back the way the photo shows it (White at the foot, he plays Black)',{was:s0&&s0.files,is:s1&&s1.files});
-     L.say(!!best&&best.head==='BEST',T+'with its best moves row',best&&best.head);
+     L.say(!!best&&/^best$/i.test(best.head||''),T+'with its best moves row',best&&best.head);
    }catch(e){arm(T,e);}errs(b,T+'(photo) ');await b.close();}
 }
 
